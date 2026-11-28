@@ -794,6 +794,47 @@ await check('Nova\'s course record, "T-Minus" (launch-day anthem): a race on Nov
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('Vera\'s course record, "Vector Heart" (a vector cabinet and an outrun night): a race on Vera starts on it; the power-on, the verse, the hook, the build and the last lap play clean and on the beat; a tunnel is its own part, by the written form and by where the listener is', async () => {
+  json(await call('race_setup', { course: 'Vera', character: 'tonyGuido', seed: 3 })); json(await call('race_start'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};
+  try {
+    // the race starts on the course's own record, from the top (the race is held still, so the record plays its written form)
+    const a0 = json(await call('race_audio', { seconds: 6, file: path.join(dir, 'start.webm') })), an0 = a0.analysis; got.power = an0;
+    assert.equal(a0.style, 'VECTOR HEART', 'a race on Vera starts on its course record: ' + a0.style); assert.equal(a0.section, 'power', 'from the top: ' + a0.section);
+    assert.ok(a0.bytes > 20000 && an0.clippedSamples === 0 && an0.gaps.length === 0 && an0.loudnessDbfs > -36 && an0.loudnessDbfs < -22, 'the power-on plays clean: ' + JSON.stringify(an0).slice(0, 300));
+    // (the night drive, the heartline, the charge into the last lap, the drop on the line, the run to the line)
+    for (const [bar, sec, tight] of [[8, 'drive', 0.35], [16, 'heart', 0.35], [41, 'build', 0.25], [46, 'over', 0.35], [62, 'line', 0.35]]) {
+      const a = json(await call('race_audio', { seconds: 6, style: 'courseVera', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
+      assert.equal(a.style, 'VECTOR HEART', 'its own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
+      assert.ok(a.bytes > 20000 && an.clippedSamples === 0 && an.gaps.length === 0, 'bar ' + bar + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
+      assert.ok(an.loudnessDbfs > -36 && an.loudnessDbfs < -22 && an.beat.bpm === 136 && an.beat.tightness >= tight, 'bar ' + bar + ' sits at the level of the other records, on the beat: ' + an.loudnessDbfs + ' dBFS, ' + an.beat.tightness);
+    }
+    // the last lap is where the record is going: louder than the power-on (which is the arpeggio behind a closed filter) and far brighter
+    assert.ok(got.over.loudnessDbfs > got.power.loudnessDbfs && got.over.tone.high > got.power.tone.high * 2, 'the drop on the line lands: ' + JSON.stringify([got.power.loudnessDbfs, got.power.tone, got.over.loudnessDbfs, got.over.tone]));
+    // a tunnel, by the written form (bars 5 and 6 are the first; the scheduler runs ahead of the speakers, so by the time the
+    // recording starts it may have the way out loaded): a part of its own, and not a hole in the record
+    const t = json(await call('race_audio', { seconds: 1.8, style: 'courseVera', bar: 5, file: path.join(dir, 'tube.webm') })), tn = t.analysis;
+    assert.ok(t.section === 'tube' || t.section === 'drive', 'bar 5 is the first tunnel, the night drive beyond it: ' + t.section);
+    assert.ok(tn.clippedSamples === 0 && tn.gaps.length === 0 && tn.loudnessDbfs > -36 && tn.loudnessDbfs < -22, 'in the tube the beat goes on: ' + JSON.stringify(tn).slice(0, 300));
+    // ...and by the listener (the page's own clock, so the course is telling the record where the kart is): parked in the second
+    // tunnel the record is in the tube whatever bar it was asked for, and parked beyond it the record is out, in that stretch's part
+    // (a software GPU draws a frame or two a second, so the course speaks seldom: each is asked twice before it is believed)
+    json(await call('race_realtime', { manual: false }));
+    const parked = async (to, bar, want, name) => { let a = null;
+      for (let k = 0; k < 2 && !(a && a.section === want); k++) { json(await call('race_warp', { to })); await new Promise(r => setTimeout(r, 1500)); a = json(await call('race_audio', { seconds: 2.5, style: 'courseVera', bar, file: path.join(dir, name + '.webm') })); }
+      return a; };
+    const li = await parked(0.64, 16, 'tube', 'in');
+    assert.equal(li.section, 'tube', 'a kart in the second tunnel: the record plays ' + li.section);
+    assert.ok(li.analysis.gaps.length === 0 && li.analysis.clippedSamples === 0, 'and plays on in there: ' + JSON.stringify(li.analysis).slice(0, 300));
+    const lo = await parked(0.8, 5, 'heart', 'out');
+    assert.equal(lo.section, 'heart', 'a kart on the run home: the record plays ' + lo.section);
+    const l3 = await parked(2.1, 5, 'over', 'last');
+    assert.equal(l3.section, 'over', 'a kart on its third lap: the record plays ' + l3.section);
+    json(await call('race_realtime', { manual: true }));
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the record');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 await check('Big Shot Darius stands on his base at the line, fists on his hips, and flies level, nose first, arms swept back; a boost flashes off his base and throws his fists out ahead', async () => {
   json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
   const round = json(await call('scene_graph', { root: 'ksh-round', depth: 3, maxNodes: 400 })).root, names = [];
