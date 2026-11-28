@@ -617,6 +617,30 @@ await check('the depth of the air: least straight up and most at the horizon, a 
   const d = json(await call('race_fx', {})).lux.light; assert.equal(d.aer, 0); assert.equal(d.lit, 0); assert.equal(d.mist, 0);
 });
 
+await check('Felicia at nightfall: a valley under the whole lap, the sewing box on the course and out of the road, an air that follows the race, and none of it on her sisters', async () => {
+  json(await call('race_setup', { course: 'Felicia', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async n => json(await call('scene_graph', { root: n, depth: 0 })).root;
+  const land = await node('felTerrain');
+  assert.ok(land.vertices > 30000, 'the land spans the lap (the square it replaced had 23,409 vertices): ' + land.vertices);
+  for (const n of ['felNeedle', 'felThread', 'felStrings', 'felSampler']) assert.ok((await node(n)).type, n + ' is on the course');
+  const bunting = await node('felBunting'), buttons = await node('felButtons');
+  assert.ok(bunting.instances > 60 && buttons.instances > 20, `bunting and buttons in number (${bunting.instances}, ${buttons.instances})`);
+  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^fel|Lathe|Cylinder|Sphere|Box/.test(o.name));
+  assert.ok(au.onRoadCount <= 86, 'no more stands on the road than the wool kerb did before: ' + au.onRoadCount);
+  assert.equal(mine.length, 0, 'none of the sewing box is on the road: ' + JSON.stringify(mine.slice(0, 3)));
+  json(await call('race_warp', { to: 0.2 })); json(await call('race_drive', { seconds: 0.6 }));
+  const early = json(await call('race_fx', {})).lux.light, li = json(await call('race_light', {}));
+  assert.ok(li.glowMean < 0.12, 'Felicia is not washed out: ' + JSON.stringify(li));
+  json(await call('race_warp', { to: 3.7 })); json(await call('race_drive', { seconds: 0.6 }));
+  const late = json(await call('race_fx', {})).lux.light;
+  assert.ok(early.mist < 0.45 && late.aerSun < early.aerSun - 0.15 && late.mistH > early.mistH + 1.5,
+    `night comes down over the race (the air toward the afterglow ${early.aerSun} -> ${late.aerSun}, the mist's depth ${early.mistH} -> ${late.mistH})`);
+  for (const c of ['Felicity', 'Aurora']) {   // the two courses that share the felt kit are built by none of it
+    json(await call('race_setup', { course: c, character: 'king', seed: 3 })); json(await call('race_start'));
+    assert.ok((await callRaw('scene_graph', { root: 'felBunting', depth: 0 })).isError, c + ' has no bunting');
+    assert.ok((await callRaw('scene_graph', { root: 'felTerrain', depth: 0 })).isError, c + ' keeps her own land'); }
+});
+
 await check('the warp: a boost opens a tunnel of the course\'s air round where the player is headed, a tool can hold it open, and a reference sheet never sees it', async () => {
   json(await call('race_setup', { course: 'Delilah', character: 'neoProto', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 1 }));
   assert.equal(json(await call('race_fx', {})).lux.warp, 0, 'no boost, no warp');
