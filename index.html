@@ -54186,7 +54186,7 @@ function feltTerrain(inner){
 
 /* ============== FELICIA — NIGHTFALL IN THE SEWING BOX ============== *
  * Felicia as re-dressed. In one sentence: you race the hem of a felt valley while night comes down on it, out under
- * the bunting, through the eye of a needle on the summit, and home along button row toward a button moon.
+ * the bunting, under the needle on the summit, and home along button row toward a button moon.
  * What was wrong with the course as it stood, and what each part of this kit answers:
  *  1. THE VALLEY WAS GONE. feltTerrain is a 1,900-unit square and feltHeight walls its bowl in at r>760. Both were
  *     drawn for the circuit before the race-length pass made it 2.44 times the size. The road (2,100 units across
@@ -54204,8 +54204,8 @@ function feltTerrain(inner){
  *  3. NO STRETCH WAS A PLACE. Twenty-five frames round the lap could not be told apart. The lap is now three acts,
  *     each with its own dye lot (felAct, FEL_DYE, FEL_STRATA) and one piece from the sewing box at the road's scale:
  *       the fair      (0.93 - 0.21)  bunting on dressmaker's pins over the grid and the first climb, every colour;
- *       the needle    (0.21 - 0.48)  embers: on the summit the road goes through the eye of a needle 480 high,
- *                                    its thread run off a spool on the downs;
+ *       the needle    (0.21 - 0.48)  embers: spools of thread either side of the summit run, one thread taken over
+ *                                    the road from spool to spool, a needle laid across two of them at the top;
  *       button row    (0.48 - 0.93)  moonlight: buttons stood on edge beside the road and strung over it.
  *  4. THE SKY HAD NO SUBJECT, and on an upright phone the sky is the top third of the frame. felSky keeps the
  *     poster banding and tells the hour by bearing: the west still ember where the sun went down (the summit run
@@ -54218,7 +54218,7 @@ let FELT_FIT=false;                       // Felicia's valley fitted to the lap 
 const FEL_D2R=Math.PI/180;
 const FEL_GLOW=new T.Vector3(Math.sin(-100*FEL_D2R),0,Math.cos(-100*FEL_D2R));   // where the sun went down: west and a little north
 const FEL_MOON_AZ=98*FEL_D2R;             // where the moon comes up: east and a little north
-const felMoonDir=(night,v)=>{ const el=(7+9.5*night)*FEL_D2R, c=Math.cos(el); return v.set(Math.sin(FEL_MOON_AZ)*c, Math.sin(el), Math.cos(FEL_MOON_AZ)*c); };
+const felMoonDir=(night,v)=>{ const el=(4.2+3.4*night)*FEL_D2R, c=Math.cos(el); return v.set(Math.sin(FEL_MOON_AZ)*c, Math.sin(el), Math.cos(FEL_MOON_AZ)*c); };
 // a colour written as it should show on screen, as the linear light a lit material needs (the output encode gives it back)
 const felLin=h=>{ const f=v=>{ v/=255; return Math.round((v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4))*255); }; return (f((h>>16)&255)<<16)|(f((h>>8)&255)<<8)|f(h&255); };
 // The lap's three acts by position round it: the weights of [the fair, the needle, button row], summing to 1
@@ -54352,7 +54352,7 @@ function felSky(){
         vec3 cloud=mix(mix(vec3(0.330,0.180,0.500),vec3(0.640,0.440,0.760),lit), mix(vec3(0.640,0.110,0.300),vec3(1.000,0.700,0.400),lit), west);
         c=mix(c, cloud, smoothstep(0.50,0.72,n)*smoothstep(0.03,0.24,el)*0.82);
         vec3 M=normalize(uMoon), R=normalize(vec3(M.z,0.0,-M.x)), U=cross(M,R);
-        vec2 mp=vec2(dot(d,R),dot(d,U))/0.085; float mr=length(mp)+(1.0-step(0.0,dot(d,M)))*99.0;
+        vec2 mp=vec2(dot(d,R),dot(d,U))/0.074; float mr=length(mp)+(1.0-step(0.0,dot(d,M)))*99.0;
         c+=vec3(0.50,0.42,0.62)*exp(-mr*0.85)*0.55*(0.6+0.4*uNight);       // the halo
         c=mix(vec3(0.392,0.125,0.235), c, smoothstep(-0.012,0.045,el));    // the foot of the sky
         c=floor(c*13.0+0.5)/13.0;                       // the poster banding
@@ -54451,10 +54451,13 @@ function felDress(B, inner){
     B.sph.push({x:head.x, y:head.y, z:head.z, s:r*4.4, sy:r*4.4, sz:r*4.4, c:felLin(col)}); };
   // a line strung over the road between two pins, sagging; hang() puts on it what it carries
   const strings=[], Q=(A,Bq,sag,t,v)=>v.copy(A).lerp(Bq,t).addScaledVector(UP,-sag*4*t*(1-t));
-  // (the chase camera rides 13 to 22 over the road, 78 in the flight off the jump: a line's lowest thing is 36 over the
-  //  centreline at least, and no line stands between 0.115 and 0.205 of the lap)
+  // (the chase camera rides 13 to 22 over the road, 78 in the flight off the jump: a line's lowest thing is 32 over the
+  //  centreline at least, and no line stands between 0.115 and 0.205 of the lap. No higher than it need be: an upright
+  //  phone's frame ends 10 degrees over the horizon, so a line 50 up is in the picture from 300 off and one 70 up is not)
   const line=(i,k,heads,hang,up)=>{
-    const la=IN+9+((k*7)%5), lb=-(OUT+8+((k*11)%4)), hA=62+((k*13)%9)+(up||0), hB=54+((k*5)%8)+(up||0), sag=10+((k*3)%4);
+    // (the road is banked: a head stands that much higher where its own edge of the corridor is the raised one)
+    const bk=Math.sin(SAMP[wrap(i)].bank||0)*inner, la=IN+9+((k*7)%5), lb=-(OUT+8+((k*11)%4)), sag=10+((k*3)%4);
+    const hA=57+((k*13)%9)+(up||0)+Math.max(0,bk*IN), hB=50+((k*5)%8)+(up||0)+Math.max(0,-bk*OUT);
     const fa=P(i,la,0), fb=P(i,lb,0); fa.y=ground(fa)-3; fb.y=ground(fb)-3;
     const A=P(i+((k%3)-1), la+5, hA), Bq=P(i-((k%3)-1), lb-4, hB);
     pin(fa, A, 1.0, heads[k%heads.length]); pin(fb, Bq, 1.0, heads[(k+3)%heads.length]);
@@ -54472,7 +54475,7 @@ function felDress(B, inner){
     for(let j=0;j<n;j++){ const t=(j+0.5)/n; if(Math.abs(t-tb)*A.distanceTo(Bq)<27) continue;
       const c=frame(A,Bq,sag,t), w=6.6-((j+k)%3)*0.5, dr=9.6+((j*7+k*3)%4)*0.7;
       pen.push(Object.assign({x:c.x, y:c.y-0.3, z:c.z, s:w, sy:dr, sz:dr, c:felLin(FEL_DYE[0][(j*3+k*5)%7])}, rot(qa))); } };
-  [650,667,684,14,31,50,69].forEach((i,k)=>line(i, k, FEL_DYE[0], pennants, k===3 ? 9 : 0));
+  [650,667,684,14,31,50,69].forEach((i,k)=>line(i, k, FEL_DYE[0], pennants, k===3 ? 13 : 0));
 
   // ---- ACT THREE, BUTTON ROW: buttons stood on edge beside the road, and strung over it ----
   const btn=[];
@@ -54490,36 +54493,52 @@ function felDress(B, inner){
     c=P(i,side*L,0); c.y=ground(c)-8+R;
     const yaw=(((k*7)%5)-2)*0.07, back=(((k*3)%4)-1.5)*0.06, ax=new T.Vector3(s.t.x*Math.cos(yaw)+s.n.x*Math.sin(yaw), back, s.t.z*Math.cos(yaw)+s.n.z*Math.sin(yaw)).normalize();
     button(c, ax, R, BCOL[k%BCOL.length][0], BCOL[k%BCOL.length][1]); };
-  [[362,1,56],[367,1,34],[398,-1,48],[428,1,44],[433,-1,60],[518,-1,52],[523,-1,30],[552,1,62],[588,-1,44],[593,1,50],[626,1,58],[631,1,36]]
+  [[362,1,52],[367,1,32],[398,-1,46],[428,1,42],[433,-1,54],[518,-1,50],[523,-1,30],[552,1,54],[588,-1,42],[593,1,48],[626,1,52],[631,1,34]]
     .forEach(([i,side,R],k)=>stand(i,side,R,k));
   const strung=(A,Bq,sag,k,i)=>{ const n=3+(k%2), s=SAMP[wrap(i)];
     for(let j=0;j<n;j++){ const c=Q(A,Bq,sag,(j+1)/(n+1),v0).clone(), r=6.6+((j*5+k*3)%4)*0.8, q=((j+k)%3)-1, bc=BCOL[(j*2+k)%BCOL.length];
       B.box.push({x:c.x, y:c.y-0.8, z:c.z, s:0.5, sy:1.8, sz:0.5, c:CREAM});
       c.y-=r+1.4; button(c, new T.Vector3(s.t.x+s.n.x*0.14*q, 0, s.t.z+s.n.z*0.14*q).normalize(), r, bc[0], null); } };
-  [380,412,538,572,608].forEach((i,k)=>line(i, k+2, [0xefe6d6,0x1f8f96,0x7a52c8,0xe85a9c,0x3350c8], strung, 6));
+  [380,412,538,572,608].forEach((i,k)=>line(i, k+2, [0xefe6d6,0x1f8f96,0x7a52c8,0xe85a9c,0x3350c8], strung, 10));
 
-  // ---- ACT TWO, THE NEEDLE: on the summit the road goes through its eye ----
-  { const iN=Math.round(0.39*STEPS), s=SAMP[iN], C=11, SL=43;   // the eye stands 11 toward the infield, as the reed's arches do
-    const cr=new T.CatmullRomCurve3([[56,-34],[56,10],[55,70],[53,112],[48,152],[39,205],[27,275],[16,352],[7,424],[0,478]].map(p=>new T.Vector3(p[0],p[1],0)), false, 'centripetal').getPoints(26);
-    const sh=new T.Shape(); sh.moveTo(cr[0].x, cr[0].y);
-    for(let k=1;k<cr.length;k++) sh.lineTo(Math.max(0,cr[k].x), cr[k].y);
-    for(let k=cr.length-2;k>=0;k--) sh.lineTo(-Math.max(0,cr[k].x), cr[k].y);
-    sh.closePath();
-    const eye=new T.Path(); eye.moveTo(-SL,-30); eye.lineTo(-SL,95);
-    for(let k=1;k<=14;k++){ const a=Math.PI*(1-k/14); eye.lineTo(SL*Math.cos(a), 95+55*Math.sin(a)); }
-    eye.lineTo(SL,-30); eye.closePath(); sh.holes.push(eye);
-    const g=new T.ExtrudeGeometry(sh, {depth:9, steps:1, bevelEnabled:true, bevelThickness:1.6, bevelSize:1.2, bevelSegments:1}); g.translate(0,0,-4.5);
-    // steel: the one hard thing in a soft valley, so the one thing with a glint on it
-    const nm=new T.Mesh(g, new T.MeshPhongMaterial({color:felLin(0xd6d3e0), specular:0x4a4458, shininess:28}));
-    nm.position.copy(P(iN,C,0)); nm.rotation.y=Math.atan2(-s.n.z*inner, s.n.x*inner); nm.frustumCulled=false; nm.name='felNeedle'; trackGroup.add(nm);
-    // its thread: off a spool on the downs, up through the eye over the road, and down to lie on the far verge
-    const sc=P(iN-30,150,0), sg=ground(sc), spool=harbClearOK(sc.x,sc.z,34);
-    if(spool){ B.spools.push({x:sc.x, y:sg+0.5, z:sc.z, s:30, sy:5, sz:30, c:WOOD}, {x:sc.x, y:sg+32, z:sc.z, s:21, sy:58, sz:21, c:GOLD}, {x:sc.x, y:sg+63.5, z:sc.z, s:30, sy:5, sz:30, c:WOOD},
-                             {x:sc.x, y:sg+66.2, z:sc.z, s:7, sy:0.8, sz:7, c:HOLE}); }
-    const pts=[[-30,129,null,spool?50:2],[-22,104,34],[-10,54,88],[0,C,120],[9,-28,98],[17,-72,42],[22,-102,null,3],[27,-120,null,2],[30,-104,null,2]]
-      .map(([di,lat,h,gh])=>{ const v=P(iN+di,lat,h||0); if(h==null) v.y=ground(v)+gh; return v; });
-    const th=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'), 84, 2.1, 6, false), new T.MeshLambertMaterial({color:GOLD}));
-    th.frustumCulled=false; th.name='felThread'; trackGroup.add(th); }
+  // ---- ACT TWO, THE NEEDLE: spools of thread stood either side of the summit run, one thread taken from spool to spool
+  //      over the road, and at the top a needle laid across two of them with that thread through its eye ----
+  /* (The first cut of this act stood a needle 480 high astride the road, to be driven through at the eye. On a wide screen
+     it was two steel posts by the time it was near enough to matter, and on an upright phone, whose frame ends 10 degrees
+     over the horizon and is 32 wide, it was never anything else. What that frame does hold is a thing 50 high and 200 wide
+     seen from 300 to 600 off: so the needle lies down, in a needle's own proportion, and the spools carry it.) */
+  { const EM=[0xc81e32,0xf07228,0xf0b030,0xc4207e,0xe23a2a,0x7a1638];
+    // a spool stood on the ground with its top at `top`; returns the middle of its top
+    const spoolAt=(c, r, top, col)=>{ const gy=ground(c)-2, h=top-gy; if(h<8) return null;
+      B.spools.push({x:c.x, y:gy+2, z:c.z, s:r*1.34, sy:4, sz:r*1.34, c:WOOD}, {x:c.x, y:gy+h/2, z:c.z, s:r, sy:h-6, sz:r, c:felLin(col)},
+                    {x:c.x, y:top-2, z:c.z, s:r*1.34, sy:4, sz:r*1.34, c:WOOD}, {x:c.x, y:top+0.25, z:c.z, s:r*0.3, sy:0.6, sz:r*0.3, c:HOLE});
+      return new T.Vector3(c.x, top, c.z); };
+    const PAIR=[[246,19,50],[261,22,58],[283,21,52],[299,18,46],[322,23,56]], tops=[];      // [sample, radius, top over the road]
+    PAIR.forEach(([i,r,ht],k)=>{ const s=SAMP[i], rIn=r, rOut=r-2-(k%2)*2, top=s.p.y+ht;
+      const a=spoolAt(P(i, IN+rIn*1.34+5+(k*3)%4, 0), rIn, top+(k===2?0:((k*5)%7)-3), EM[k%EM.length]);
+      const b=spoolAt(P(i+((k%2)?2:-1), -(OUT+rOut*1.34+5+(k*5)%3), 0), rOut, top, EM[(k+3)%EM.length]);
+      tops.push((k%2) ? b : a); if(k===2) tops.needle=[a,b,s]; });
+    // the mother spool, out on the downs before the first pair: where the thread comes from
+    const sc=P(232,150,0), mother=harbClearOK(sc.x,sc.z,44) ? spoolAt(sc, 26, ground(sc)+64, 0xf0b030) : null;
+    const pts=[]; if(mother) pts.push(mother.clone().add(new T.Vector3(0,-8,0)));
+    let eyeAt=null;
+    tops.forEach((t,k)=>{ if(!t) return;
+      if(pts.length){ const a=pts[pts.length-1]; pts.push(a.clone().lerp(t,0.5).add(new T.Vector3(0,-7,0))); }   // the sag between two spools
+      if(k===2 && tops.needle[0] && tops.needle[1]){ // the needle, eye end past the infield spool, point past the other; the thread goes up through the eye
+        const [a,b,s]=tops.needle, dir=b.clone().sub(a).setY(0).normalize(), L=a.distanceTo(b)+58, e0=a.clone().addScaledVector(dir,-28); e0.y=a.y+4.6;
+        const ng=new T.LatheGeometry([[0,0],[3.2,3],[4.4,10],[4.6,26],[3.8,44],[3.3,L*0.55],[2.4,L*0.8],[1.0,L*0.96],[0,L]].map(q=>new T.Vector2(q[0],q[1])), 10); ng.scale(1,1,0.62);
+        // steel: the one hard thing in a soft valley, so the one thing with a glint on it
+        const nm=new T.Mesh(ng, new T.MeshPhongMaterial({color:felLin(0xd6d3e0), specular:0x4a4458, shininess:30}));
+        Z.set(s.t.x,0,s.t.z).normalize(); X.crossVectors(dir,Z).normalize(); m4.makeBasis(X,dir,Z); nm.quaternion.setFromRotationMatrix(m4); nm.position.copy(e0);
+        nm.frustumCulled=false; nm.name='felNeedle'; trackGroup.add(nm);
+        eyeAt=e0.clone().addScaledVector(dir,18); qa.setFromRotationMatrix(m4);
+        B.box.push(Object.assign({x:eyeAt.x, y:eyeAt.y, z:eyeAt.z, s:2.4, sy:15, sz:6.4, c:HOLE}, rot(qa)));
+        pts.push(t.clone().add(new T.Vector3(0,1.5,0)), eyeAt.clone()); }
+      else pts.push(t.clone().add(new T.Vector3(0,1.5,0))); });
+    if(pts.length>2){ const last=pts[pts.length-1], end=P(322+9, IN+70, 0), end2=P(322+14, IN+92, 0); end.y=ground(end)+2; end2.y=ground(end2)+2;
+      pts.push(last.clone().lerp(end,0.5).add(new T.Vector3(0,6,0)), end, end2);
+      const th=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'), pts.length*9, 1.5, 6, false), new T.MeshLambertMaterial({color:GOLD}));
+      th.frustumCulled=false; th.name='felThread'; trackGroup.add(th); } }
 
   // ---- the strings, one ribbon; the pennants, stirring; the buttons ----
   { const SEG=14, pos=[], idx=[]; let b0=0;
