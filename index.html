@@ -44475,6 +44475,7 @@ function drawDial(dial, pend){
 
 /* ============== TRACK ============== */
 const HW=22;                                       // road half-width
+const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -54081,13 +54082,13 @@ function feltWet(x,z,y){
   return y < L.y+1.5 && Math.hypot(x-L.x, z-L.z) < L.r;
 }
 function feltField(x,z){
-  let best=1e18, by=0, ysum=0, wsum=0, blat=0;
+  let best=1e18, by=0, ysum=0, wsum=0, blat=0, bk=0;
   for(let k=0;k<FELT_GEO.length;k++){
     const s=FELT_GEO[k], dx=x-s.x, dz=z-s.z, d2=dx*dx+dz*dz;
-    if(d2<best){ best=d2; by=s.y; blat=dx*s.nx+dz*s.nz; }
+    if(d2<best){ best=d2; by=s.y; blat=dx*s.nx+dz*s.nz; bk=k; }
     const w=1/(d2*d2+4e5); ysum+=w*s.y; wsum+=w;
   }
-  return {d:Math.sqrt(best), ny:by, sy:ysum/wsum, lat:blat};
+  return {d:Math.sqrt(best), ny:by, sy:ysum/wsum, lat:blat, k:bk};   // (k: which sample was nearest, for Felicia's acts)
 }
 // h(x,z) for the felted valley. `f` is a feltField() result so callers that need to place
 // a prop can reuse the one lookup for both the height and the corridor test.
@@ -54100,6 +54101,7 @@ function feltNotch(x,z){
 }
 function feltHeight(x,z,f,inner){
   f=f||feltField(x,z);
+  if(FELT_FIT) return felHeight(x,z,f,inner);    // Felicia's valley, fitted to the lap as raced; false on every other build
   const t=fSm(64, 300, f.d);                     // 0 hard against the road, 1 out in the hills
   const infield=(f.lat*inner>0);
   // the causeway shelf: the roadbed always stands on a bank, and the bank always wins
@@ -54175,6 +54177,211 @@ function feltTerrain(inner){
   const m=new T.Mesh(g, new T.MeshLambertMaterial({vertexColors:true}));
   m.frustumCulled=false;
   return m;
+}
+
+/* ============== FELICIA — NIGHTFALL IN THE SEWING BOX ============== *
+ * Felicia as re-dressed. In one sentence: you race the hem of a felt valley while night comes down on it, out under
+ * the bunting, through the eye of a needle on the summit, and home along button row toward a button moon.
+ * What was wrong with the course as it stood, and what each part of this kit answers:
+ *  1. THE VALLEY WAS GONE. feltTerrain is a 1,900-unit square and feltHeight walls its bowl in at r>760. Both were
+ *     drawn for the circuit before the race-length pass made it 2.44 times the size. The road (2,100 units across
+ *     now) ran along the square's edge and off it: the "ranges" were four corner scraps standing as slabs beside the
+ *     road, the crowns hung over nothing, and the lower half of most frames was the clear colour with the air's
+ *     mauve laid over it. felHeight / felTerrain fit the land to the lap as it is raced: downs inside the loop, an
+ *     amphitheatre of low ranges outside it (6 to 12 degrees high from the road, so the sky's foot stays in view),
+ *     and a rim past them so the horizon is land all the way round.
+ *  2. THE DYE WAS WASHED OUT. The kit's colours are hexes taken as linear light and then encoded for the screen,
+ *     so plum shows as mauve and the fog (0x64203c) as a pale pink-grey: the one deep, saturated thing in the frame
+ *     was the road, whose sheet is a canvas and so is decoded. Here the land is dyed in the colour it should SHOW
+ *     and decoded in its shader (felTerrain), as are the tufts and everything this kit adds (felLin); the strata are
+ *     cut per fragment, so every sheet keeps a crisp pressed lip at any slope; and the fog fades the land into the
+ *     band at the foot of the sky, not into a haze paler than the land.
+ *  3. NO STRETCH WAS A PLACE. Twenty-five frames round the lap could not be told apart. The lap is now three acts,
+ *     each with its own dye lot (felAct, FEL_DYE, FEL_STRATA) and one piece from the sewing box at the road's scale:
+ *       the fair      (0.93 - 0.21)  bunting on dressmaker's pins over the grid and the first climb, every colour;
+ *       the needle    (0.21 - 0.48)  embers: on the summit the road goes through the eye of a needle 480 high,
+ *                                    its thread run off a spool on the downs;
+ *       button row    (0.48 - 0.93)  moonlight: buttons stood on edge beside the road and strung over it.
+ *  4. THE SKY HAD NO SUBJECT, and on an upright phone the sky is the top third of the frame. felSky keeps the
+ *     poster banding and tells the hour by bearing: the west still ember where the sun went down (the summit run
+ *     drives into it), the east already violet with a pearl button for a moon (the run home drives at it). Over
+ *     the race the ember draws in, cross-stitch stars come out and the moon climbs (felTick).
+ * Everything here runs for Felicia alone (felt, not loom, not dawn) and only while FEL_ON: ?felicia=0 builds the
+ * course exactly as it stood. Felicity and Aurora pass through none of it.
+ * ---------------------------------------------------------------------------------- */
+let FELT_FIT=false;                       // Felicia's valley fitted to the lap as raced (felHeight); false on every other build
+const FEL_D2R=Math.PI/180;
+const FEL_GLOW=new T.Vector3(Math.sin(-100*FEL_D2R),0,Math.cos(-100*FEL_D2R));   // where the sun went down: west and a little north
+const FEL_MOON_AZ=98*FEL_D2R;             // where the moon comes up: east and a little north
+const felMoonDir=(night,v)=>{ const el=(7+9.5*night)*FEL_D2R, c=Math.cos(el); return v.set(Math.sin(FEL_MOON_AZ)*c, Math.sin(el), Math.cos(FEL_MOON_AZ)*c); };
+// a colour written as it should show on screen, as the linear light a lit material needs (the output encode gives it back)
+const felLin=h=>{ const f=v=>{ v/=255; return Math.round((v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4))*255); }; return (f((h>>16)&255)<<16)|(f((h>>8)&255)<<8)|f(h&255); };
+// The lap's three acts by position round it: the weights of [the fair, the needle, button row], summing to 1
+function felAct(u){ u=((u%1)+1)%1;
+  const e=fSm(0.195,0.235,u)*(1-fSm(0.455,0.505,u)), m=fSm(0.455,0.505,u)*(1-fSm(0.895,0.935,u));
+  return [Math.max(0,1-e-m), e, m]; }
+// each act's dye lot for wool (tufts, fleece, pennants, buttons), in screen colour
+const FEL_DYE=[
+  [0xe8408c,0xf2b632,0x1f8a8c,0xf1e8d4,0xd42a3c,0x3350c8,0xf07a2a,0xc4207e],     // the fair: every colour in the box
+  [0xc81e32,0xf07228,0xf0b030,0x7a1638,0xd42a3c,0xc4207e,0x4a1a50,0xf1e8d4],     // the needle: embers
+  [0x2f48c0,0x1f8f96,0x7a52c8,0xefe6d6,0xe85a9c,0x1b2350,0x5a6bb4,0x1f8f96]];    // button row: moonlight
+// ...and for the land's pressed sheets, fourteen to a lot, dark and bright by turns so each bright sheet lies between two deep ones
+const FEL_STRATA=[
+  [0x3a1440,0xe8408c,0x1b2350,0xf2b632,0x2a0f34,0xc4207e,0x2438a8,0xd42a3c,0x3a1440,0xf07a2a,0x1f6b70,0xf1e8d4,0x1b2350,0xe23a2a],
+  [0x2a0f34,0xc81e32,0x4a1a50,0xf07228,0x170a24,0xd42a3c,0x7a1638,0xf0b030,0x2a0f34,0xc4207e,0x4a1a50,0xe86a22,0x170a24,0xf1e8d4],
+  [0x1b2350,0x5a6bb4,0x241a5a,0x1f7f86,0x170a24,0x2f48c0,0x3a1440,0xa9b8c8,0x1b2350,0x7a52c8,0x14383c,0xefe6d6,0x241a5a,0xe85a9c]];
+// the dye for the k-th piece of wool at lap position u: its act's lot, the lots mingling where two acts meet
+function felDye(u,k){ const w=felAct(u), r=(k*0.6180339887)%1, L=FEL_DYE[r<w[0]?0:r<w[0]+w[1]?1:2]; return felLin(L[k%L.length]); }
+
+// h(x,z) for Felicia's valley; f is a feltField() result. Near the road it is the kit's own causeway shelf (17 under
+// the deck), so the embankment, the verge and every placement rule that reads feltHeight hold as they did.
+function felHeight(x,z,f,inner){
+  const d=f.d, infield=(f.lat*inner>0), t=fSm(56,380,d);
+  let h=f.sy-17;
+  h+=(fFbm(x*0.0030,z*0.0030,4,FELT_SEED+55)-0.5)*(infield?64:46)*t;            // the downs
+  h+=(fFbm(x*0.0125,z*0.0125,3,FELT_SEED+777)-0.5)*8*(0.3+0.7*t);               // felt lumps, at every distance
+  if(infield){ const k=fSm(150,520,d); h+=fRidged(x*0.0021,z*0.0021,4,FELT_SEED+91)*96*k*k; }   // low hills well inside the loop
+  else { const k=fSm(96,560,d);
+    h+=k*k*(26+fRidged(x*0.0019,z*0.0019,5,FELT_SEED+91)*150);                  // the ranges
+    h+=fRidged(x*0.0050+40,z*0.0050-22,4,FELT_SEED+404)*34*k;
+    if(d>600) h+=(d-600)*0.2; }                                                  // and the rim behind them
+  return Math.min(h, f.ny-13+Math.max(0,d-58)*1.1);                             // nothing the noise does lifts ground into the roadbed
+}
+function felPalTex(){
+  if(felPalTex.t) return felPalTex.t;     // one strip, 14 x 3, kept for good
+  const d=new Uint8Array(14*3*4);
+  FEL_STRATA.forEach((row,r)=>row.forEach((h,i)=>{ const o=(r*14+i)*4; d[o]=(h>>16)&255; d[o+1]=(h>>8)&255; d[o+2]=h&255; d[o+3]=255; }));
+  const t=new T.DataTexture(d,14,3,T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true;
+  return (felPalTex.t=t);
+}
+/* The land. One shell over the lap's own bounds and 780 beyond them (the square's far corners, further from the road
+   than the fog lets anything be seen, are not drawn). A vertex carries only smooth things: how deep in the basin it
+   lies and which act it belongs to. The sheets are cut in the fragment shader from the height itself, so a seam is a
+   clean contour line on a cliff and on a flat alike, with a lip of one width along the ground (the slope is known:
+   the surface's own, and the seam's wander's). */
+function felTerrain(inner){
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(const s of SAMP){ x0=Math.min(x0,s.p.x); x1=Math.max(x1,s.p.x); z0=Math.min(z0,s.p.z); z1=Math.max(z1,s.p.z); }
+  const RIM=780, CELL=18.5, W=x1-x0+RIM*2, D=z1-z0+RIM*2;
+  const g=new T.PlaneGeometry(W,D,Math.round(W/CELL),Math.round(D/CELL)); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2,0,(z0+z1)/2);
+  const pos=g.attributes.position, N=pos.count, aS=new Float32Array(N), aR=new Float32Array(N*2), far=new Uint8Array(N), gs=FELT_GEO.step||9;
+  for(let i=0;i<N;i++){
+    const x=pos.getX(i), z=pos.getZ(i), f=feltField(x,z), y=felHeight(x,z,f,inner);
+    pos.setY(i,y);
+    aS[i]=1-fSm(-8,58,y-f.sy);                   // THE VALUE LADDER, as the kit has it: deep by the road, full dye on the heights
+    const w=felAct(f.k*gs/STEPS); aR[i*2]=w[1]; aR[i*2+1]=w[2];
+    far[i]=(f.d>RIM+30 && f.lat*inner<=0) ? 1 : 0;
+  }
+  const idx=g.index.array, keep=[];
+  for(let k=0;k<idx.length;k+=3){ const a=idx[k], b=idx[k+1], c=idx[k+2]; if(far[a] && far[b] && far[c]) continue; keep.push(a,b,c); }
+  g.setIndex(keep);
+  g.setAttribute('aFelS', new T.BufferAttribute(aS,1));
+  g.setAttribute('aFelR', new T.BufferAttribute(aR,2));
+  g.computeVertexNormals(); g.userData.feltTerrain=true;
+  const mat=new T.MeshLambertMaterial({color:0xffffff}), pal=felPalTex();
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uFelPal={value:pal};
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nattribute float aFelS; attribute vec2 aFelR; varying vec3 vFelW; varying float vFelS; varying vec2 vFelR; varying vec2 vFelG;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvFelW=(modelMatrix*vec4(transformed,1.0)).xyz; vFelS=aFelS; vFelR=aFelR; vFelG=-normal.xz/max(normal.y,0.25);');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nuniform sampler2D uFelPal; varying vec3 vFelW; varying float vFelS; varying vec2 vFelR; varying vec2 vFelG;')
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );',`vec4 diffuseColor = vec4( diffuse, opacity );
+        { // the seam between two sheets wanders, as poured felt does
+          float u1=vFelW.x*0.0098+vFelW.z*0.0052, u2=vFelW.z*0.0121-vFelW.x*0.0067+2.0;
+          float lT=(vFelW.y+13.0*sin(u1)+10.0*sin(u2)+440.0)/22.0, b=floor(lT), fr=lT-b;
+          vec2 gr=vFelG+13.0*cos(u1)*vec2(0.0098,0.0052)+10.0*cos(u2)*vec2(-0.0067,0.0121);
+          float per=max(length(gr),0.012)/22.0;                          // sheets passed per unit of ground here
+          float pu=(mod(b,14.0)+0.5)/14.0;
+          vec3 c=texture2D(uFelPal,vec2(pu,0.1667)).rgb*(1.0-vFelR.x-vFelR.y)+texture2D(uFelPal,vec2(pu,0.5)).rgb*vFelR.x+texture2D(uFelPal,vec2(pu,0.8333)).rgb*vFelR.y;
+          float hb=fract(sin(b*12.9898)*43758.5453);
+          float lip=1.0-smoothstep(0.75,1.0,(1.0-fr)/(per*5.0));          // five units of pressed cream on a sheet's upper edge
+          float shd=1.0-smoothstep(0.4,1.0,fr/(per*4.0));                 // and four of shadow from the sheet above
+          c=mix(c, vec3(0.930,0.900,0.835), lip*(0.45+0.40*hb));
+          c*=1.0-0.42*shd*(1.0-lip);
+          c=mix(c, c*0.52+vec3(0.045,0.012,0.070), vFelS*0.86);           // the lowland: the same sheets at the deep end of the dye
+          diffuseColor.rgb*=pow(c, vec3(2.2)); }`);
+  };
+  mat.customProgramCacheKey=()=>'felTerrain';
+  const m=new T.Mesh(g, mat); m.frustumCulled=false; m.name='felTerrain';
+  return m;
+}
+/* The sky, Felicia's poster banding kept. By bearing: ember toward FEL_GLOW (gold on the hills, crimson, magenta
+   overhead), night away from it (rose low down, violet, indigo overhead), and one dusk-plum band at the foot of it all
+   the way round, which is the colour the fog takes the land to. Its painted cloud is lit from under on the ember
+   side and lavender on the night side: nothing in it is grey. The moon is a four-hole pearl button with its thread
+   crossed, drawn after the banding so its edge is clean; its halo is drawn before, so the halo comes out in rings.
+   uNight (0..1, the race so far) draws the ember in, brings the stars out and lifts the moon. */
+function felSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:{ uTime:{value:0}, uNight:{value:0}, uGlow:{value:FEL_GLOW.clone()}, uMoon:{value:felMoonDir(0,new T.Vector3())} },
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uTime; uniform float uNight; uniform vec3 uGlow; uniform vec3 uMoon;
+      vec3 h3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),
+        dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453123)*2.0-1.0; }
+      float gn(vec3 p){ vec3 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);
+        return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),
+                   mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+                   mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),
+                   mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z)*0.5+0.5; }
+      float fbm3(vec3 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*gn(p); p*=2.07; a*=0.5; } return v; }
+      float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0)); }
+      void main(){
+        vec3 d=normalize(vP - cameraPosition); float el=d.y;   // view direction, so the horizon stays level
+        float west=smoothstep(-0.50,0.90,dot(normalize(d.xz+vec2(1e-5)), uGlow.xz))*(1.0-0.40*uNight);
+        vec3 nh=vec3(0.600,0.200,0.520), nm=vec3(0.300,0.110,0.450), nz=vec3(0.105,0.060,0.270);
+        vec3 eh=vec3(1.000,0.600,0.220), em=vec3(0.925,0.180,0.240), ez=vec3(0.640,0.080,0.430);
+        float a=smoothstep(0.03,0.36,el), b=smoothstep(0.30,0.95,el);
+        vec3 c=mix(mix(mix(nh,nm,a),nz,b), mix(mix(eh,em,a),ez,b), west);
+        vec3 q=vec3(d.x*2.6, d.y*11.0, d.z*2.6)+vec3(uTime*0.008,0.0,uTime*0.005);
+        float n=fbm3(q), lit=smoothstep(0.45,0.85,n);
+        vec3 cloud=mix(mix(vec3(0.330,0.180,0.500),vec3(0.640,0.440,0.760),lit), mix(vec3(0.640,0.110,0.300),vec3(1.000,0.700,0.400),lit), west);
+        c=mix(c, cloud, smoothstep(0.50,0.72,n)*smoothstep(0.03,0.24,el)*0.82);
+        vec3 M=normalize(uMoon), R=normalize(vec3(M.z,0.0,-M.x)), U=cross(M,R);
+        vec2 mp=vec2(dot(d,R),dot(d,U))/0.085; float mr=length(mp)+(1.0-step(0.0,dot(d,M)))*99.0;
+        c+=vec3(0.50,0.42,0.62)*exp(-mr*0.85)*0.55*(0.6+0.4*uNight);       // the halo
+        c=mix(vec3(0.392,0.125,0.235), c, smoothstep(-0.012,0.045,el));    // the foot of the sky
+        c=floor(c*13.0+0.5)/13.0;                       // the poster banding
+        { // stars: a cross-stitch here and there on the night side, more of them as the race goes
+          vec2 sp=vec2(atan(d.z,d.x)*17.0, d.y*24.0), id=floor(sp); float hs=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453);
+          vec2 sf=fract(sp)-0.5-(vec2(fract(hs*13.7),fract(hs*29.3))-0.5)*0.5;
+          float arm=0.10+0.09*fract(hs*7.3);
+          float cr=max(step(abs(sf.x),0.030)*step(abs(sf.y),arm*1.42), step(abs(sf.y),0.043)*step(abs(sf.x),arm));
+          c=mix(c, vec3(0.980,0.930,0.800), cr*step(0.87,hs)*(1.0-smoothstep(0.0,0.45,west))*smoothstep(0.10,0.24,el)
+            *(0.30+0.70*uNight)*(1.0-smoothstep(0.50,0.66,n))*step(1.3,mr)); }
+        if(mr<1.02){ // the button
+          vec3 bt=mr<0.74 ? vec3(0.925,0.880,0.800) : (mr<0.79 ? vec3(0.800,0.730,0.690) : (mr<0.96 ? vec3(1.000,0.975,0.910) : vec3(0.965,0.930,0.845)));
+          bt*=1.0-0.10*smoothstep(-0.6,0.9,dot(mp,vec2(0.70,-0.70)))*step(mr,0.74);
+          float hole=length(abs(mp)-vec2(0.25))-0.105;
+          float th=min(seg(mp,vec2(-0.25,-0.25),vec2(0.25,0.25)), seg(mp,vec2(-0.25,0.25),vec2(0.25,-0.25)))-0.052;
+          bt=mix(bt, vec3(0.170,0.085,0.300), 1.0-smoothstep(-0.012,0.012,hole));
+          bt=mix(bt, vec3(0.910,0.640,0.180), 1.0-smoothstep(-0.012,0.012,th));
+          c=mix(c, bt, 1.0-smoothstep(0.985,1.01,mr)); }
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  const m=new T.Mesh(new T.SphereGeometry(1150,36,24), mat);   // < camera.far (1400)
+  m.frustumCulled=false; return m;
+}
+// Felicia's light: the afterglow for a key (low, from where the sun went down), the moon for a rim, the sky's rose
+// over a plum bounce. Every lamp re-set; the same total as the felt rig's (~2.2).
+function applyFeliciaLighting(){
+  hemi.color.setHex(0xf2b6d0); hemi.groundColor.setHex(0x1c0a2c); hemi.intensity=0.58;
+  sun.color.setHex(0xffb890);  sun.intensity=0.86; sun.position.set(FEL_GLOW.x*200, 120, FEL_GLOW.z*200);
+  rim.color.setHex(0xb8a8ff);  rim.intensity=0.42; rim.position.set(Math.sin(FEL_MOON_AZ)*180, 80, Math.cos(FEL_MOON_AZ)*180);
+  fill.color.setHex(0x2438a8); fill.intensity=0.22; fill.position.set(40,-60,-120);
+  flesh.color.setHex(0xe86a22);flesh.intensity=0.14;flesh.position.set(90,20,-60);
+}
+// What moves on Felicia, all of it slow. night is the race so far (0 on the grid, 1 at the flag), eased after the player
+// and snapped by race_warp, as the other courses' hours are.
+function felTick(P, tsec){
+  const m=racers.find(r=>r.you)||null; let u=0;
+  if(m && trackLoop){ const pr=(!m._cp && (m.prog||0)>0.6) ? 0 : (m.prog||0); u=Math.max(0, Math.min(1, ((m.lap|0)+pr)/(lapsOf()||1))); }
+  const d=P.t==null ? 0 : Math.max(0, Math.min(0.5, tsec-P.t)); P.t=tsec;
+  if(P.night==null || SIM.warped) P.night=u; else P.night+=(u-P.night)*(1-Math.exp(-d/1.5));
+  const U=P.sky.uniforms; U.uTime.value=tsec; U.uNight.value=P.night; felMoonDir(P.night, U.uMoon.value);
+  if(P.bunt) P.bunt.value=tsec;
 }
 
 /* ============== AURORA — FELICIA IN NEGATIVE ============== *
@@ -65791,6 +65998,7 @@ function buildTrack(idx){
   const macro =!!TRACKS[idx].macro;      // ...or as a tilt-shift toy pond on a windowsill
   const dawn  =!!TRACKS[idx].dawn;       // ...and on Aurora, the felt valley in negative
   const loom  =!!TRACKS[idx].loom;       // ...and on Felicity, the felt valley by a master's hand
+  const felicia=felt && !dawn && !loom && FEL_ON;   // ...and Felicia herself, at nightfall (see FELICIA — NIGHTFALL IN THE SEWING BOX)
   const oph   =!!TRACKS[idx].ophelia;    // ...or as Millais' stream in high summer
   const arc   =!!TRACKS[idx].arcade;     // ...and on Trixie, a whole 16-bit world of blocks
   const hana  =!!TRACKS[idx].hana;       // ...or as a Hokusai woodblock of a coast road
@@ -65813,6 +66021,7 @@ function buildTrack(idx){
   applyTrackLighting(bead, pool, coil, paint, felt, macro, TRACKS[idx]);
   if(dawn) applyDawnLighting();          // overrides the felt rig; every light re-set
   if(loom) applyLoomLighting();          // likewise: a low sun in the north-west
+  if(felicia) applyFeliciaLighting();    // likewise: the afterglow and the moon
   if(oph) applyOpheliaLighting();        // likewise: every light re-set
   if(arc) applyArcadeLighting();         // likewise
   if(hana) applyHanaLighting();          // likewise
@@ -65820,6 +66029,7 @@ function buildTrack(idx){
   if(tc) applyTcLighting();              // likewise: a neutral key, bar-coloured rims
   if(sho) applyShoreLighting();          // likewise: the low sun over the sea
   FELT_NOTCH=null;                       // set again, for Aurora only, in the felt branch
+  FELT_FIT=false;                        // likewise, for Felicia only
   FELT_LAKE=null;                        // likewise
   // Snapshot the rig the moment it is set, so frame()'s cloud-shadow modulation always
   // works off the authored values rather than off whatever it left behind last frame.
@@ -66262,7 +66472,12 @@ function buildTrack(idx){
   } else if(felt){
     // The pressed-sheet state: the tube becomes a bank of marbled strata, and the same
     // texture runs everywhere so road, walls and ridges read as one poured material.
-    skyDome=dawn ? dawnSky() : loom ? loomSky() : feltSky(); trackGroup.add(skyDome);
+    skyDome=dawn ? dawnSky() : loom ? loomSky() : felicia ? felSky() : feltSky(); trackGroup.add(skyDome);
+    // Felicia: her moving parts (felTick), and the land fades into the band at the foot of her sky. The fog's range and
+    // colour were set for every build at the top of this function; these are hers on top of that. (The colour is
+    // decoded: fog is mixed before the output encode, and 0x64203c given raw shows as a pink-grey paler than the land.)
+    if(felicia){ TRACK_PULSE.felicia={sky:skyDome.material, night:null, t:null};
+      scene.fog.color.setHex(0x64203c).convertSRGBToLinear(); scene.fog.near=300; scene.fog.far=1280; }
     if(loom) TRACK_PULSE.loom={sky:skyDome.material, shuttles:[], wheels:[]};   // Felicity's moving parts
     const tubeMat=feltMat(0x7d6c86, feltTex);   // tinted down so it sits under the road
     const tube=new T.Mesh(new T.TubeGeometry(curve,STEPS,11,12,loop), tubeMat);
@@ -66281,9 +66496,11 @@ function buildTrack(idx){
     // causeway dips into and the shore is simply where the ground climbs back out.
     if(dawn){ let lo=0; for(let i=1;i<STEPS;i++) if(SAMP[i].p.y<SAMP[lo].p.y) lo=i;
       FELT_LAKE={x:SAMP[lo].p.x, z:SAMP[lo].p.z, y:SAMP[lo].p.y-5, r:430}; }
-    for(let i=0;i<STEPS;i+=9){ const s2=SAMP[i];
+    // (every ninth sample was 35 units of road when the field was written and is 86 now: Felicia reads every third)
+    FELT_GEO.step=felicia ? 3 : 9; FELT_FIT=felicia;
+    for(let i=0;i<STEPS;i+=FELT_GEO.step){ const s2=SAMP[i];
       FELT_GEO.push({x:s2.p.x, y:s2.p.y, z:s2.p.z, nx:s2.n.x, nz:s2.n.z}); }
-    trackGroup.add(loom ? loomTerrain(innerSign) : feltTerrain(innerSign));
+    trackGroup.add(loom ? loomTerrain(innerSign) : felicia ? felTerrain(innerSign) : feltTerrain(innerSign));
 
     /* THE EMBANKMENT. Once the world has a floor, a road hanging seventeen units above it
        on an eleven-unit tube is a shelf with nothing holding up its edges — the same bug
@@ -66346,7 +66563,7 @@ function buildTrack(idx){
       const CPD=[0x1f4a52,0x243e5c,0x2f5a4c,0x1a3348,0x3a5670,0x163a40,0x2c4a5e,0xc98a48];
       if(dawn){ dawnSpire(tiers, ledges, cx, gy, cz, H, R, i); continue; }
       ridge.push({x:cx, y:gy+H*0.5-H*0.28, z:cz, s:R, sy:H, sz:R*(0.78+((i*41)%40)/100),
-                  ry:((i*13)%628)/100, c:(dawn?CPD:CP)[(i/11|0)%CP.length]});
+                  ry:((i*13)%628)/100, c:felicia ? felLin(CP[(i/11|0)%CP.length]) : (dawn?CPD:CP)[(i/11|0)%CP.length]});
     }
     if(ridge.length){ const rm=feltBatch(new T.ConeGeometry(1,1,7,1), ridge);
       if(dawn) rm.userData.dawnKeep=true; trackGroup.add(rm); }
@@ -66385,6 +66602,8 @@ function buildTrack(idx){
                    // horizon: warm cream tops, apricot bellies. Kept out of the
                    // negative pass, because inverted they come back as storm cloud.
                    c:dawn ? (((i+j)%3) ? 0xfff1e2 : 0xf5bf9c)
+                          // Felicia: dusk wool, rose where the last light finds it and violet where it does not
+                          : felicia ? felLin(((i+j)%3) ? 0xd98aa6 : 0x8a5aa8)
                           : (((i+j)%3) ? 0xd8dde0 : 0xa294ac)});
         }
       }
@@ -66396,6 +66615,7 @@ function buildTrack(idx){
       // than a dusty lavender on its shade side; a lavender-rose emissive sets that floor
       // and the key adds the apricot on the side facing the sun.
       if(dawn) cm.material.emissive.setHex(0x4e4250);
+      if(felicia) cm.material.emissive.setHex(felLin(0x3c1c48));   // and a plum floor under them, so a belly is never grey
       const cg=new T.Group(); cg.position.set(ccx,0,ccz);
       cm.position.set(-ccx,0,-ccz); cg.add(cm);
       trackGroup.add(cg); TRACK_PULSE.feltClouds=cg;
@@ -67385,7 +67605,8 @@ function buildTrack(idx){
                       z:s2.p.z+s2.n.z*side*out+(((i*29+b*3)%12)-6)*0.25,
                       s:sz, sy:sz*(0.62+((i*31+b*11)%40)/80), rx:((i*3)%628)/100,
                       ry:((i*7+b)%628)/100, rz:((i*5+b*3)%628)/100,
-                      c:FELT_WOOL[(i+b)%FELT_WOOL.length]});
+                      // (Felicia: the wool at the roadside is dyed in its act's lot, so a stretch is known by its colour)
+                      c:felicia ? felDye(i/STEPS, i+b*5+(side>0?3:0)) : FELT_WOOL[(i+b)%FELT_WOOL.length]});
         }
         // Just PAST each side's wall, not on it. The car is hard-clamped to the corridor
         // so it can never touch these, but the chase camera swings wide of the car in a
@@ -67403,7 +67624,7 @@ function buildTrack(idx){
                       z:s2.p.z+s2.n.z*side*out+(((i*29+b*3)%14)-7)*0.5,
                       s:sz, sy:sz*(0.58+((i*31+b*11)%44)/80), rx:((i*3)%628)/100,
                       ry:((i*7+b)%628)/100, rz:((i*5+b*3)%628)/100,
-                      c:FELT_BANK[(i+b*3)%FELT_BANK.length]});
+                      c:felicia ? felDye(i/STEPS, i*3+b*7+(side>0?1:0)) : FELT_BANK[(i+b*3)%FELT_BANK.length]});
         }
       }
     }
@@ -104623,6 +104844,8 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   // centre of the swing as Felicia's drift.
   if(TRACK_PULSE.feltClouds) TRACK_PULSE.feltClouds.rotation.y = TRACK_PULSE.feltCloudsSway
     ? Math.sin(tsec*0.086)*0.10 : tsec*0.0086;
+  // Felicia: night comes down over the race (the ember draws in, the stars come out, the moon climbs); the bunting stirs
+  if(TRACK_PULSE.felicia) felTick(TRACK_PULSE.felicia, tsec);
   // Aurora. Balloons climb and circle; mist banks slide a few units and breathe; the
   // cranes cross on a slow lap; dew twinkles. All of it slow enough to be noticed only
   // when you look for it.
