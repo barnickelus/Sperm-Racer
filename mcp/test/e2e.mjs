@@ -176,6 +176,24 @@ await check('race_select shows Tex on the select stage', async () => {
   // (on a software GPU the stage judges the device too slow and falls back to 2D — for every racer — so no image check)
 });
 
+await check('the roster is trading cards: a racer in the cards\' table has its name, epithet and emblem, a version wears its original\'s, and one with no row still gets a whole card', async () => {
+  const k = json(await call('race_select', { character: 'king', screenshot: false })).card;
+  assert.equal(k.name, 'Darius King'); assert.equal(k.epithet, 'THE KINGPIN'); assert.equal(k.emblem, 'crown');
+  assert.ok(k.picked && k.seal && k.portrait && k.wings === 2, 'the picked card, with its seal, portrait and wings');
+  assert.ok(k.fits, 'the name and the epithet sit inside the plate');
+  const j = json(await call('race_select', { character: 'kingJr', screenshot: false }));   // no row of his own: his original's, through the table
+  assert.equal(j.card.name, 'Darius King Jr.'); assert.equal(j.card.epithet, 'THE KINGPIN'); assert.equal(j.card.emblem, 'crown'); assert.ok(j.card.fits);
+  const v = json(await call('race_select', { character: 'vikingJr', screenshot: false })).card;   // ...and through the Neo registry
+  assert.equal(v.epithet, 'THE STRAIGHT FACE'); assert.equal(v.emblem, 'gear'); assert.ok(v.fits, 'a long name fits by the rule');
+  const long = json(await call('race_select', { character: 'sheikh', screenshot: false })).card;
+  assert.equal(long.name, 'Sheikh Tariq Al-Dhahab'); assert.ok(long.fits, 'the longest name on the roster fits its plate');
+  const n = j.cardNoRow;   // a racer nobody has written a row for yet
+  assert.equal(n.row, false); assert.equal(n.epithet, ''); assert.equal(n.emblem, 'swimmer'); assert.equal(n.name, 'Someone Brand New Jr.');
+  assert.ok(n.sound && n.fits && n.seal && n.wings === 2 && n.width > 60 && n.height > n.width, 'a whole card: ' + JSON.stringify(n));
+  assert.ok(n.hues.every(h => Number.isFinite(h)), 'colours from its hue');
+  json(await call('race_select', { character: 'cowboy', screenshot: false }));   // (Tex back on the stage for the checks after this one)
+});
+
 await check('Rusty Malone races, and his face is driven by the race (and reported)', async () => {
   json(await call('race_setup', { course: 'Ophelia', character: 'outlaw', difficulty: 'hard', seed: 5 }));   // (seeded: an unseeded race can be rough enough that he spends it angry and injured)
   const g = json(await call('race_start'));

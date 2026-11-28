@@ -1860,8 +1860,8 @@
     color:var(--cl);text-shadow:0 .7cqw 0 hsl(var(--g) 60% 4% / .85);}
   .tc-name small{font-size:.56em;font-weight:800;vertical-align:.5em;color:var(--ca);}
   .tc-mac{position:relative;display:inline-block;} .tc-mac::after{content:"";position:absolute;left:24%;right:6%;top:-.03em;height:.09em;background:currentColor;transform:skewX(-10deg);}
-  .tc-epi{display:flex;align-items:center;justify-content:center;gap:1.8cqw;height:5.8cqw;margin-top:1.8cqw;}
-  .tc-epi b{flex:none;font:italic 600 7px/1 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-size:calc(6.4cqw*var(--k));letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
+  .tc-epi{display:flex;align-items:center;justify-content:center;gap:1.7cqw;height:6cqw;margin-top:1.7cqw;}
+  .tc-epi b{flex:none;font:italic 600 7px/1 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-size:calc(6.8cqw*var(--k));letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
   .tc-wing{flex:1 1 0;min-width:0;height:5cqw;background:linear-gradient(180deg,var(--ca) 0 21%,transparent 21% 39.5%,var(--ca) 39.5% 60.5%,transparent 60.5% 79%,var(--ca) 79% 100%);}
   .tc-wing:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 1.5cqw) 100%,62% 100%);}
   .tc-wing:last-child{clip-path:polygon(1.5cqw 0,100% 0,38% 100%,0 100%);}
@@ -106994,7 +106994,7 @@ function cardNameHTML(nm){
   let h=''; for(const ch of nm.nm){ const d=ch.normalize('NFD'); h+=(d.length===2 && d[1]==='̄') ? '<span class="tc-mac">'+cardEsc(d[0])+'</span>' : cardEsc(ch); }
   return h+(nm.sfx?' <small>'+cardEsc(nm.sfx)+'</small>':'');
 }
-const CARD_NAME_EM=7.25, CARD_EPI_EM=11.3;   // the plate's measure, in the name's ems and in the epithet's (see .tc-name, .tc-epi)
+const CARD_NAME_EM=7.25, CARD_EPI_EM=11.4;   // the plate's measure, in the name's ems and in the epithet's (see .tc-name, .tc-epi)
 function cardNameStyle(nm){ return cardLine(nm.nm, 800, CARD_NAME_EM, 56, 118, 0, nm.sfx); }
 function cardEpiStyle(ep){ return cardLine(ep, 600, CARD_EPI_EM, 56, 116, 0.14); }
 function cardEmblem(g, cls){ return '<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#tcg-'+g+'"/></svg>'; }
@@ -110028,7 +110028,17 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       if(state==='count'||state==='race'||state==='done'){ state='menu'; SIM.cam=null; }   // leave the race for the menus
       chosenType=t; showSelect(); selMark(t);
       await new Promise(r=>setTimeout(r,2500));   // the stage builds the model and eases its camera in
-      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats } };   // (live:false = the stage judged this device too slow and fell back to 2D)
+      // the roster's card for this racer, read off the grid (see THE RACER CARDS, AS TRADING CARDS): its name, epithet and emblem, whether both lines sit inside
+      // the plate; and cardNoRow: the card a racer with no row in CARD_META gets, put on the grid for a moment and read the same way
+      const cardRead=c=>{ if(!c) return null; const q=s=>c.querySelector(s), n=q('.tc-name'), e=q('.tc-epi b'), u=q('.tc-tab use'), pl=q('.tc-plate'); if(!n||!pl) return { plain:true };
+        const pr=pl.getBoundingClientRect(), g=document.createRange(); g.selectNodeContents(n); const nr=g.getBoundingClientRect(), er=e?e.getBoundingClientRect():null, cr=c.getBoundingClientRect();
+        return { name:n.textContent, epithet:e?e.textContent:'', emblem:u?(u.getAttribute('href')||'').replace('#tcg-',''):'', seal:!!q('.tc-seal use'), wings:c.querySelectorAll('.tc-wing').length, portrait:!!q('.opsvg'),
+          locked:c.classList.contains('locked'), picked:c.classList.contains('sel'), width:Math.round(cr.width), height:Math.round(cr.height),
+          fits:pr.width>0 && nr.width>0 && nr.left>=pr.left-0.5 && nr.right<=pr.right+0.5 && (!er || (er.left>=pr.left-0.5 && er.right<=pr.right+0.5)) }; };
+      const card=cardRead(document.querySelector('#sperm-grid .opcard[data-id="'+t.id+'"]'));
+      let cardNoRow=null; if(card && !card.plain){ const nt={ id:'zzNoRowYet', name:'Someone Brand New Jr.', hue:205, desc:'' }, d=document.createElement('div'); d.className='opcard tc'; const m=cardDress(d,nt); d.innerHTML=cardHTML(nt,false);
+        $('sperm-grid').appendChild(d); cardNoRow=Object.assign(cardRead(d), { row:m.row, hues:[m.h,m.gr,m.w], sound:!/undefined|NaN|null/.test(d.innerHTML+' '+d.getAttribute('style')) }); d.remove(); }
+      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats }, card, cardNoRow };   // (live:false = the stage judged this device too slow and fell back to 2D)
     },
 
     /* — SURFACE: what reads as plastic. An ID pass by material over the frame (one racer, the course, or all of it): each
