@@ -22667,13 +22667,17 @@ SONG_ENGINE.songs.vectorHeart=(function(){
   const partOf=(z)=>(z%5)&1 ? 'tube' : PARTS[Math.min(2,Math.floor(z/5))][(z%5)>>1];
   // ---- THE LISTENER. The course says where its listener is (song.hear(u): laps and the fraction of a lap, for the racer the
   //      music is about), every frame of a race that moves; the record keeps how fast that is climbing, in real time. Anything
-  //      older than 0.7 s is no listener at all (the menus, another course, a race held still, an offline render)
-  const EAR={t:0,u:0,v:0};
+  //      older than 0.7 s is no listener at all (the menus, another course, a race held still, an offline render); but a
+  //      station that was following one keeps them where they were last heard for five seconds more (a long frame, a
+  //      pause: held there, not lost, and still moving for the first second and a half)
+  const EAR={t:0,u:0,v:0}, HELD={t:0,u:0,v:0};
   function hear(u){ if(typeof performance==='undefined' || !isFinite(u)) return; const now=performance.now(), dt=(now-EAR.t)/1000, du=u-EAR.u;
-    if(!(EAR.t>0) || dt>0.5 || du<-0.02 || du>0.06){ EAR.t=now; EAR.u=u; EAR.v=0; return; }      // first sight, a pause, a respawn, a new race: begin again
+    if(!(EAR.t>0) || dt>1.5 || du<-0.02 || du>0.08*dt+0.004){ EAR.t=now; EAR.u=u; EAR.v=0; return; }   // first sight, a pause, a respawn, a new race: begin again
     if(dt<0.008) return;                                                                         // (frames closer than this are taken together)
     EAR.v+=(Math.max(0,du/dt)-EAR.v)*Math.min(1,dt*6); EAR.u=u; EAR.t=now; }
-  const listener=()=>(typeof performance!=='undefined' && EAR.t>0 && performance.now()-EAR.t<700) ? EAR : null;
+  const listener=(was)=>{ if(typeof performance==='undefined' || !(EAR.t>0)) return null; const now=performance.now(), age=now-EAR.t;
+    if(age<700) return EAR; if(!was || age>=5000) return null;
+    HELD.t=now; HELD.u=EAR.u; HELD.v=age<1500 ? EAR.v : 0; return HELD; };
   // ---- THE WRITTEN FORM: a listener at the written pace. Each stretch begins on the whole beat nearest to where it begins on
   //      the road, so the pulse never breaks; a bar is one stretch, or two where the road changes inside it
   const cutBeat=(z)=>Math.round(zStart(z)*LAPB*4);
@@ -22892,7 +22896,7 @@ SONG_ENGINE.songs.vectorHeart=(function(){
       // ---- the tube's switch, as the planner writes it (no listener: the written form), and as the listener throws it
       tun(t,p){ if(p.reset){ TN.on=false; return; } const sw=tube(!!p.on,t,p.quiet); if(p.wow && TN.on && !sw) wow(t); },
       // the listener: where they will be when this eighth sounds; in a tunnel or out of one, the tube follows them, not the plan
-      ear(t,p){ const L=listener(); if(!L) return; const U=L.u+L.v*(t-ctx.currentTime+(performance.now()-L.t)/1000), on=!!inTube(U);
+      ear(t,p){ const L=listener(true); if(!L) return; const U=L.u+L.v*(t-ctx.currentTime+(performance.now()-L.t)/1000), on=!!inTube(U);
         const sw=tube(on,t,false); if(on && p.wow && !sw) wow(t); },
       // ---- the rest
       crash(t,p){ const v=p.v||1, g=G(0); N(t,2.0,g); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22*v,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+1.9); g.connect(FX.crash); sends(g,{spr:0.5},C.fx); },
@@ -22945,8 +22949,8 @@ SONG_ENGINE.songs.vectorHeart=(function(){
      the listener is in it. With no listener it plays the written form. */
   function plan(n,R,env){
     const lite=!!(env && env.lite), sd=(env && env.sd) || 60/BPM/4, barT=env && env.barT!=null ? env.barT : 0, ahead=env && env.ahead!=null ? env.ahead : 0.3;
-    const L=listener(); let st=env.vh;
-    const cont=!!st && st.n===n-1 && Math.abs(barT-(st.t+16*st.sd))<0.08;
+    let st=env.vh;
+    const cont=!!st && st.n===n-1 && Math.abs(barT-(st.t+16*st.sd))<0.08, L=listener(cont && st.follow);
     let segs, quiet=false;
     if(L){ const vb=L.v*4*sd, Ud=L.u+L.v*(ahead+(performance.now()-L.t)/1000), toB=(z)=>vb>1e-7 ? Math.round((zStart(z+1)-Ud)/vb) : (Ud>=zStart(z+1) ? 0 : Infinity);
       const keep=cont && (st.follow || zoneOf(Math.max(0,Ud))===st.z);                       // (the same run, or a listener found in the stretch the form is in)
@@ -48421,8 +48425,15 @@ function veraPhosphor(P, ccx, ccz){
 }
 function veraTick(P, tsec){
   // THE BEAT: the display throbs on the downbeat; a ring runs out over the grid from the phage each bar; the glow with it
-  { const B=beatOf(tsec), still=wlRM(), ph=B.phase||0, bar=B.bar||0, beat=still?0:Math.exp(-ph*5.0)*(bar<1?1.0:0.6);
+  { const B=beatOf(tsec), still=wlRM(), ph=B.phase||0, bar=B.bar||0; let beat=still?0:Math.exp(-ph*5.0)*(bar<1?1.0:0.6);
     const me=racers.find(r=>r.you), boost=me && me.boostT>0 ? 1 : 0;
+    // ...and with the course's own record on the air ("Vector Heart", which says what its light is: song.lights) the throb and
+    // the glow are the record's, not the plain clock's: low through the power-on and the verses, up in the heartline, a ping a
+    // beat inside a tunnel, a flash on the way out of one and on the line into the last lap (the ring keeps the bar's clock)
+    const vh=SONG_ENGINE.songs.vectorHeart;
+    if(vh && vh.lights && !still && B.src==='station' && B.h && B.h.song===vh){ const x=B.beats+(B.k||0), n=Math.floor(x/4), L=vh.lights(n, x-4*n, P.vl||(P.vl={}));
+      if(L && L.lvl===L.lvl) beat=Math.min(1.3, Math.max(0, (L.lvl-0.3)*0.75)); }
+    if(tsec!==P.lt){ P.lt=tsec; veraListen(vh, me); }   // (a frame that stands still, a race held by a tool, tells the record nothing: it hears no listener, not a frozen one)
     VERA_U.uT.value=tsec; VERA_U.uThrob.value=1+0.22*beat;
     if(P.ringC){ const k=bar/4; VERA_U.uRing.value.set(P.ringC[0], P.ringC[1], 30+k*1500, still?0:(1-k)*(1-k)); }
     if(P.motes) P.motes.uniforms.uH.value=(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height;
@@ -48434,6 +48445,13 @@ function veraTick(P, tsec){
   if(P.phage) P.phage.rotation.y=tsec*0.07;
   if(P.helix) for(const h of P.helix) h.g.rotation.y=tsec*h.w;
 }
+// FOR THE COURSE RECORD ("Vector Heart"): where its listener is (you, or the kart you are watching), in laps, on every frame of a
+// race on Vera that moves. The record is told (song.hear) and does not look: it touches nothing of the game's, so the deploy can
+// set it in a file of its own (tools/slim-page.mjs), and until that file has come there is no one to tell
+function veraListen(vh, me){
+  if(!vh || !vh.hear || state!=='race') return;
+  const r=me && me.spectator && me._specT ? me._specT : me; if(!r || !isFinite(r.prog)) return;
+  vh.hear((r.lap|0)+((!r._cp && r.prog>0.6) ? 0 : r.prog)); }   // (behind the line with no lap begun: still the start)
 
 /* ============== ARCADE KIT (Trixie) ============== *
  * Trixie is Pixie's circuit taken the whole way: not voxel PROPS standing on a void, but a
