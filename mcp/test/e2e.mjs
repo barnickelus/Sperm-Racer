@@ -875,12 +875,10 @@ await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang 
   const me = json(await call('race_options')).characters.find(c => c.id === 'junseo');
   assert.ok(me && me.name === 'Kwon Jun-seo', 'he is on the roster');
   json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3 })); json(await call('race_start'));
-  const gr = json(await call('scene_graph', { depth: 12, maxNodes: 2500 })), names = [];
-  const walk = n => { if (n.name) names.push(n.name); (n.children || []).forEach(walk); }; walk(gr.root);
-  for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.ok(names.includes(k), 'he has his ' + k + ': ' + names.filter(n => /^kwn/.test(n)).join(','));
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
   for (const k of ['flick', 'bowed', 'heart', 'point', 'phones']) assert.ok(ex.includes(k), 'his own pose ' + k);
-  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
   const cup = async () => (await node('kwn-cup-l')).position;   // (in the body rig's frame: y up, z ahead; the head's centre is at y 3.2, z 0)
   json(await call('race_drive', { seconds: 3 }));
   const c0 = await cup(); assert.ok(c0[2] < -3.5 && c0[1] < 2.6, 'cruising, the cups hang round his neck: ' + JSON.stringify(c0));
