@@ -99921,15 +99921,15 @@ const KWN_POSE=(()=>{ const Y=HEAD_CY; return {
   cross: { h:[-1.4,Y-2.9,4.6], e:[2.6,Y-2.9,1.2], w:0 },           // across himself, low
   front: { h:[5.0,Y+3.4,4.6], e:[5.6,Y-0.4,-0.6], w:0 },           // at the road ahead: out to the side, up and forward
   pump:  { h:[5.2,Y+5.8,1.4], e:[5.9,Y+0.7,-2.4], w:0 },           // punched at the sky
-  heart: { h:[5.5,Y+3.6,-3.4], e:[5.8,Y-0.8,-4.4], w:1.57 },       // held up at his side, for whoever is behind
-  cup:   { h:[5.5,Y+0.2,-1.0], e:[6.2,Y-2.4,-3.4], w:-1.2 },       // a hand to the headphone
+  heart: { h:[6.7,Y+4.7,-3.8], e:[6.3,Y+0.2,-4.7], w:1.57 },       // held up and out at his side, for whoever is behind (clear of his face when he looks back at them)
+  cup:   { h:[4.7,Y+2.0,0.3], e:[6.3,Y-1.2,-2.6], w:-1.2 },        // a hand on top of the headphone (its ring left clear)
   sweep0:{ h:[2.4,Y+4.4,3.2], e:[5.2,Y+0.8,0.8], w:-1.2 }, sweep1:{ h:[0.9,Y+6.8,-1.6], e:[5.2,Y+2.6,-1.8], w:-1.2 },   // through the quiff, front to back
   wide:  { h:[6.8,Y+0.9,-1.2], e:[4.9,Y-0.5,-3.2], w:0.6 },        // thrown wide before the bow
   chest: { h:[-0.3,Y-2.5,4.5], e:[3.7,Y-3.0,1.3], w:-0.8 } }; })();
 // the headphones' two places. Round his neck (in the body rig): the cups low at the sides just behind the collar, turned out,
 // back and up so the chase camera sees their rings; the band over the top of his shoulders. Over his ears (in the face rig:
 // they go round with the face): the cups on the sides of his head, the band riding over the quiff, tipped back.
-const KWN_PH={ n:{ c:[0,HEAD_CY-1.45,-4.65], a:3.25, b:4.5, tilt:0.17, yaw:0.55, pit:0.3 }, h:{ c:[0,HEAD_CY-0.15,-0.35], a:3.95, b:5.7, tilt:0.33, yaw:0.2, pit:0.05 } };
+const KWN_PH={ n:{ c:[0,HEAD_CY-1.45,-4.65], a:3.25, b:4.5, tilt:0.17, yaw:0.55, pit:0.3 }, h:{ c:[0,HEAD_CY-0.15,-0.35], a:4.0, b:5.7, tilt:0.33, yaw:0.62, pit:0.12 } };
 const _kwV=new T.Vector3(), _kwW=new T.Vector3(), _kwU=new T.Vector3(), _kwX=new T.Vector3(), _kwQ=new T.Quaternion(), _kwQ2=new T.Quaternion(), _kwM=new T.Matrix4(), _kwC=new T.Color(), _kwE=new T.Euler(), _kwY=new T.Vector3(0,1,0), _kwS=new T.Vector3(1,1,1);
 function kwnArmPose(U, a0, e, hand, elbow){ const e1=Math.min(1,e);
   U.uA0.value.set(a0[0],a0[1],a0[2]); U.uA2.value.set(a0[0]+(hand[0]-a0[0])*e1, a0[1]+(hand[1]-a0[1])*e1, a0[2]+(hand[2]-a0[2])*e1); U.uA1.value.set(a0[0]+(elbow[0]-a0[0])*e1, a0[1]+(elbow[1]-a0[1])*e1, a0[2]+(elbow[2]-a0[2])*e1);
@@ -100027,7 +100027,7 @@ function kwnTick(o, R, now, dt, S, C, q){
   if(cur!==D.pCur){
     if(cur==='pass' && !P && q.racing && !spin && !D.muss && now-D.hrT>3){ D.hrWant=now; D.hrS=kwnSideOf(R); }
     D.pCur=cur; }
-  if(D.hrWant && !P){ if(spin || D.muss || now-D.hrWant>3) D.hrWant=0; else if(!looking){ D.hrB=Math.ceil(x+0.5); D.hrT=now; D.hrWant=0; D.hrPop=false; } }
+  if(D.hrWant && !P){ if(spin || D.muss || now-D.hrWant>3) D.hrWant=0; else { D.hrB=Math.ceil(x+0.5); D.hrT=now; D.hrWant=0; D.hrPop=false; } }
   let hu=P ? (pHeart ? 0.7 : -9) : (D.hrB>-99 ? x-D.hrB : -9);
   if(!P && D.hrB>-99 && (hu>2.3 || now-D.hrT>3.5 || spin || D.muss)){ D.hrB=-99; hu=-9; }
   const hearting=hu>=-0.45 && hu<2.1, hS=P ? 1 : D.hrS;
@@ -100119,7 +100119,7 @@ function kwnTick(o, R, now, dt, S, C, q){
   if(firing){ arm[0]=G(PZ.front,-1,'point',[0,0.4,1.2]); }
   if(hearting){ const i=hS>0 ? 1 : 0, k=P ? 1 : kwSm(-0.4,0.0,hu)*(1-kwSm(1.6,2.1,hu)); arm[i]=G(PZ.heart, hS, 'heart', [0,-2.2*(1-k)+0.35*Math.exp(-Math.max(0,hu)*5),0]); }
   if(fb>=0.2 && fb<1.55){ const k=P ? 0.55 : kwSm(0.42,1.2,fb), a=PZ.sweep0, b=PZ.sweep1; arm[1]=[kwMix(a.h,b.h,k), kwMix(a.e,b.e,k), a.w, 'open']; arm[0]=null; }   // the hair flick: a hand through the quiff, front to back
-  if(looking && !win){ arm[0]=arm[1]=null; }
+  if(looking && !win){ const keep=hearting ? (hS>0 ? 1 : 0) : -1; for(let i=0;i<2;i++) if(i!==keep) arm[i]=null; }   // (a look back: the arms step aside; the heart, held out at his side, stays up)
   for(let i=0;i<2;i++){ const A=D.arms[i], a=arm[i];
     if(a && a[3]!==A.kind && (A.e<0.08 || !A.on || P)){ A.kind=a[3]; A.m.geometry=kwnArmGeo(A.skin, A.sx, A.kind); }
     kitArmSpring(A, !!a, dt, P);
