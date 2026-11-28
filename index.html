@@ -54309,7 +54309,7 @@ function felTerrain(inner){
           float hb=fract(sin(b*12.9898)*43758.5453);
           float lip=1.0-smoothstep(0.75,1.0,(1.0-fr)/(per*5.0));          // five units of pressed cream on a sheet's upper edge
           float shd=1.0-smoothstep(0.4,1.0,fr/(per*4.0));                 // and four of shadow from the sheet above
-          c=mix(c, deep, vFelS*0.94);                                     // the lowland: the same sheets at the deep end of the dye
+          c=mix(c, deep*0.80, vFelS*0.94);                                // the lowland: the same sheets at the deep end of the dye
           c=mix(c, vec3(0.930,0.900,0.835), lip*(0.45+0.40*hb)*(1.0-0.45*vFelS));
           c*=1.0-0.42*shd*(1.0-lip);
           diffuseColor.rgb*=pow(c, vec3(2.2)); }`);
@@ -54394,6 +54394,168 @@ function felTick(P, tsec){
   if(P.night==null || SIM.warped) P.night=u; else P.night+=(u-P.night)*(1-Math.exp(-d/1.5));
   const U=P.sky.uniforms; U.uTime.value=tsec; U.uNight.value=P.night; felMoonDir(P.night, U.uMoon.value);
   if(P.bunt) P.bunt.value=tsec;
+}
+
+/* THE START, as a gate that is one. The felt kit's warp beam is laid along the road (its long axis is turned to the
+   tangent), 14 to 17 over the centreline, and its posts stand at HW+3, inside the corridor on both sides. The
+   countdown's camera hangs 39 over the line and comes back through it between 20 and 37 as the race goes; the chase
+   camera crosses at 15 to 20 every lap. So that beam lay across the countdown's picture and the camera flew along it.
+   Felicia's is the same object set right: the posts outside the corridor on each side and down to the ground, the beam
+   and its woven strips across the road between them, and all of it over the camera's air (nothing under 44).
+   gl and pom are the gate's own two batches. */
+function felGate(gl, pom, s0, inner){
+  const IN=HW*2.2+4, OUT=HW*1.28+4, ry=Math.atan2(s0.n.x*inner, s0.n.z*inner), mid=(IN-OUT)/2, span=IN+OUT, TOP=52;
+  const at=(lat,h)=>({x:s0.p.x+s0.n.x*inner*lat, y:s0.p.y+h, z:s0.p.z+s0.n.z*inner*lat});
+  gl.push(Object.assign(at(mid,TOP), {s:3.6, sy:3.2, sz:span+12, ry, c:felLin(0x5a4030)}));
+  [0xc4207e,0xf2b632,0x3350c8].forEach((c,b)=>gl.push(Object.assign(at(mid,TOP-3-b*1.7), {s:2.8, sy:1.5, sz:span-6, ry, c:felLin(c)})));
+  for(const lat of [IN,-OUT]){
+    const p=at(lat,0), gy=feltHeight(p.x,p.z,null,inner)-2, top=s0.p.y+TOP+0.4;
+    gl.push({x:p.x, y:(gy+top)/2, z:p.z, s:4.2, sy:top-gy, sz:5.2, ry, c:felLin(0x47301f)});
+    for(let k=0;k<3;k++) pom.push({x:p.x, y:top+1.6+k*3.0, z:p.z, s:2.9-k*0.55, sy:(2.9-k*0.55)*0.9, ry:(k*2.1+(lat>0?1.3:0))%6.28, rz:(k*1.7)%6.28,
+                                   c:felLin([0xe8408c,0xf1e8d4,0xf2b632][k])});
+  }
+}
+/* The sampler, hung from the first line of bunting past the gate (where the countdown's camera is not, and the first thing
+   in front of a racer when the flag drops): the motto every sewing room has on its wall, with the house's own ending. Two faces, as a
+   sampler sets them: the line in script (Pacifico, cream, the chain stitch), its turn in tracked capitals (Bodoni,
+   gold, the cross stitch), an egg either side of the capitals, a running stitch for a border. Drawn again once the
+   page's faces have arrived (vicFontsWarm), as the feed's sheets are. */
+function felSampler(c){
+  const g=c.getContext('2d'), W=c.width, H=c.height;
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.fillStyle='#a81c6c'; g.fillRect(0,0,W,H);
+  g.globalAlpha=0.06; for(let i=0;i<4200;i++){ g.fillStyle=(i&1)?'#000':'#fff'; g.fillRect(Math.random()*W, Math.random()*H, 2, 1); } g.globalAlpha=1;
+  g.strokeStyle='#f2b632'; g.lineWidth=5; g.lineCap='round'; g.setLineDash([15,12]);
+  { const m=15, r=16, x0=m, y0=m, x1=W-m, y1=H-m; g.beginPath(); g.moveTo(x0+r,y0); g.lineTo(x1-r,y0); g.quadraticCurveTo(x1,y0,x1,y0+r); g.lineTo(x1,y1-r);
+    g.quadraticCurveTo(x1,y1,x1-r,y1); g.lineTo(x0+r,y1); g.quadraticCurveTo(x0,y1,x0,y1-r); g.lineTo(x0,y0+r); g.quadraticCurveTo(x0,y0,x0+r,y0); g.stroke(); }
+  g.setLineDash([]);
+  vicText(g, 'Home is where', W/2, H*0.385, {f:'script', s:H*0.335, fill:'#f8eedb', al:'c', mw:W*0.80, sh:1});
+  const wd=vicText(g, 'THE EGG IS', W/2, H*0.735, {f:'serif', w:700, s:H*0.165, fill:'#f2b632', al:'c', ls:0.24, mw:W*0.56});
+  for(const sg of [-1,1]){ g.save(); g.translate(W/2+sg*(wd/2+H*0.135), H*0.728); g.rotate(sg*0.16);
+    g.fillStyle='rgba(21,17,43,0.30)'; g.beginPath(); g.ellipse(2,3,H*0.050,H*0.066,0,0,6.2832); g.fill();
+    g.fillStyle='#f8eedb'; g.beginPath(); g.ellipse(0,0,H*0.050,H*0.066,0,0,6.2832); g.fill(); g.restore(); }
+}
+/* THE SEWING BOX: the three acts' pieces at the road's scale. B is the felt branch's own batches (box, spools, sph):
+   what is put in them costs no draw of its own. Lateral offsets are + toward the infield; the corridor is 48.4 on that
+   side and 28.2 on the other, and nothing here stands in it or hangs lower than 26 over it. Returns what moves. */
+function felDress(B, inner){
+  const IN=HW*2.2, OUT=HW*1.28, UP=new T.Vector3(0,1,0), out={bunt:{value:0}};
+  const wrap=i=>((Math.round(i)%STEPS)+STEPS)%STEPS;
+  const P=(i,lat,h)=>{ const s=SAMP[wrap(i)]; return new T.Vector3(s.p.x+s.n.x*inner*lat, s.p.y+(h||0), s.p.z+s.n.z*inner*lat); };
+  const ground=v=>feltHeight(v.x,v.z,null,inner);
+  const eul=new T.Euler(), qa=new T.Quaternion(), m4=new T.Matrix4(), X=new T.Vector3(), Y=new T.Vector3(), Z=new T.Vector3(), v0=new T.Vector3(), v1=new T.Vector3();
+  const rot=q=>{ eul.setFromQuaternion(q,'XYZ'); return {rx:eul.x, ry:eul.y, rz:eul.z}; };
+  const STEEL=felLin(0xcfcbd8), CREAM=felLin(0xf1e8d4), GOLD=felLin(0xf0b030), HOLE=felLin(0x140a2c), WOOD=felLin(0xa86a36);
+  // a dressmaker's pin: a steel shaft from its point in the ground up to a glass head
+  const pin=(foot, head, r, col)=>{ const v=head.clone().sub(foot), L=v.length(), m=foot.clone().add(head).multiplyScalar(0.5);
+    B.spools.push(Object.assign({x:m.x, y:m.y, z:m.z, s:r, sy:L, sz:r, c:STEEL}, rot(qa.setFromUnitVectors(UP, v.multiplyScalar(1/L)))));
+    B.sph.push({x:head.x, y:head.y, z:head.z, s:r*4.4, sy:r*4.4, sz:r*4.4, c:felLin(col)}); };
+  // a line strung over the road between two pins, sagging; hang() puts on it what it carries
+  const strings=[], Q=(A,Bq,sag,t,v)=>v.copy(A).lerp(Bq,t).addScaledVector(UP,-sag*4*t*(1-t));
+  // (the chase camera rides 13 to 22 over the road, 78 in the flight off the jump: a line's lowest thing is 36 over the
+  //  centreline at least, and no line stands between 0.115 and 0.205 of the lap)
+  const line=(i,k,heads,hang,up)=>{
+    const la=IN+9+((k*7)%5), lb=-(OUT+8+((k*11)%4)), hA=62+((k*13)%9)+(up||0), hB=54+((k*5)%8)+(up||0), sag=10+((k*3)%4);
+    const fa=P(i,la,0), fb=P(i,lb,0); fa.y=ground(fa)-3; fb.y=ground(fb)-3;
+    const A=P(i+((k%3)-1), la+5, hA), Bq=P(i-((k%3)-1), lb-4, hB);
+    pin(fa, A, 1.0, heads[k%heads.length]); pin(fb, Bq, 1.0, heads[(k+3)%heads.length]);
+    strings.push([A,Bq,sag]); hang(A,Bq,sag,k,i); };
+  // the frame of the string at t: v0 the point, qa the turn that lays X along it and keeps Y as near up as it can be
+  const frame=(A,Bq,sag,t)=>{ Q(A,Bq,sag,Math.max(0,t-0.01),X); Q(A,Bq,sag,Math.min(1,t+0.01),v1); X.subVectors(v1,X).normalize();
+    Y.copy(UP).addScaledVector(X,-X.dot(UP)).normalize(); Z.crossVectors(X,Y); m4.makeBasis(X,Y,Z); qa.setFromRotationMatrix(m4); return Q(A,Bq,sag,t,v0); };
+
+  // ---- ACT ONE, THE FAIR: bunting over the grid and the first climb (never over the jump) ----
+  const pen=[]; let banner=null;
+  const pennants=(A,Bq,sag,k,i)=>{ const n=Math.max(5, Math.floor(A.distanceTo(Bq)/7.6)), s=SAMP[wrap(i)];
+    // the line that carries the sampler: the board hangs where the string crosses the centreline, and no pennant hangs over it
+    const tb=k===3 ? (()=>{ let bt=0.5, bd=1e9; for(let t=0.2;t<=0.8;t+=0.01){ Q(A,Bq,sag,t,v0); const d=Math.abs((v0.x-s.p.x)*s.n.x+(v0.z-s.p.z)*s.n.z); if(d<bd){ bd=d; bt=t; } } return bt; })() : -9;
+    if(tb>0) banner={c:Q(A,Bq,sag,tb,new T.Vector3()), s};
+    for(let j=0;j<n;j++){ const t=(j+0.5)/n; if(Math.abs(t-tb)*A.distanceTo(Bq)<27) continue;
+      const c=frame(A,Bq,sag,t), w=6.6-((j+k)%3)*0.5, dr=9.6+((j*7+k*3)%4)*0.7;
+      pen.push(Object.assign({x:c.x, y:c.y-0.3, z:c.z, s:w, sy:dr, sz:dr, c:felLin(FEL_DYE[0][(j*3+k*5)%7])}, rot(qa))); } };
+  [650,667,684,14,31,50,69].forEach((i,k)=>line(i, k, FEL_DYE[0], pennants, k===3 ? 9 : 0));
+
+  // ---- ACT THREE, BUTTON ROW: buttons stood on edge beside the road, and strung over it ----
+  const btn=[];
+  const button=(c, axis, r, col, thr)=>{ qa.setFromUnitVectors(UP, axis); const e=rot(qa), u=new T.Vector3(1,0,0).applyQuaternion(qa), v=new T.Vector3(0,0,1).applyQuaternion(qa);
+    btn.push(Object.assign({x:c.x, y:c.y, z:c.z, s:r, sy:r, sz:r, c:felLin(col)}, e));
+    for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])
+      B.spools.push(Object.assign({x:c.x+(u.x*a+v.x*b)*0.25*r, y:c.y+(u.y*a+v.y*b)*0.25*r, z:c.z+(u.z*a+v.z*b)*0.25*r, s:0.115*r, sy:0.27*r, sz:0.115*r, c:HOLE}, e));
+    if(thr!=null) for(const sg of [1,-1]){ X.copy(u).addScaledVector(v,sg).normalize(); Z.crossVectors(X,axis).normalize(); m4.makeBasis(X,axis,Z); qa.setFromRotationMatrix(m4);
+      B.box.push(Object.assign({x:c.x, y:c.y, z:c.z, s:0.80*r, sy:0.33*r, sz:0.09*r, c:felLin(thr)}, rot(qa))); } };
+  const BCOL=[[0xefe6d6,0x2f48c0],[0x1f8f96,0xf1e8d4],[0x3350c8,0xf0b030],[0xe85a9c,0xf1e8d4],[0x7a52c8,0xf0b030],[0xf0b030,0x7a1638]];   // [button, its thread]
+  // one stood on edge, face to the traffic, sunk eight into the felt; far enough out that where its rim crosses the
+  // corridor's edge it is 16 over the road as banked there
+  const stand=(i,side,R,k)=>{ const s=SAMP[wrap(i)], lim=side>0 ? IN : OUT, yEdge=s.p.y+Math.sin(s.bank||0)*inner*side*lim; let L=lim+R, c=null;
+    for(let it=0;it<3;it++){ c=P(i,side*L,0); c.y=ground(c)-8+R; const need=c.y-yEdge-16; L=lim+5+(need<=0 ? R : need>=R ? 0 : Math.sqrt(R*R-need*need)); }
+    c=P(i,side*L,0); c.y=ground(c)-8+R;
+    const yaw=(((k*7)%5)-2)*0.07, back=(((k*3)%4)-1.5)*0.06, ax=new T.Vector3(s.t.x*Math.cos(yaw)+s.n.x*Math.sin(yaw), back, s.t.z*Math.cos(yaw)+s.n.z*Math.sin(yaw)).normalize();
+    button(c, ax, R, BCOL[k%BCOL.length][0], BCOL[k%BCOL.length][1]); };
+  [[362,1,56],[367,1,34],[398,-1,48],[428,1,44],[433,-1,60],[518,-1,52],[523,-1,30],[552,1,62],[588,-1,44],[593,1,50],[626,1,58],[631,1,36]]
+    .forEach(([i,side,R],k)=>stand(i,side,R,k));
+  const strung=(A,Bq,sag,k,i)=>{ const n=3+(k%2), s=SAMP[wrap(i)];
+    for(let j=0;j<n;j++){ const c=Q(A,Bq,sag,(j+1)/(n+1),v0).clone(), r=6.6+((j*5+k*3)%4)*0.8, q=((j+k)%3)-1, bc=BCOL[(j*2+k)%BCOL.length];
+      B.box.push({x:c.x, y:c.y-0.8, z:c.z, s:0.5, sy:1.8, sz:0.5, c:CREAM});
+      c.y-=r+1.4; button(c, new T.Vector3(s.t.x+s.n.x*0.14*q, 0, s.t.z+s.n.z*0.14*q).normalize(), r, bc[0], null); } };
+  [380,412,538,572,608].forEach((i,k)=>line(i, k+2, [0xefe6d6,0x1f8f96,0x7a52c8,0xe85a9c,0x3350c8], strung, 6));
+
+  // ---- ACT TWO, THE NEEDLE: on the summit the road goes through its eye ----
+  { const iN=Math.round(0.39*STEPS), s=SAMP[iN], C=11, SL=43;   // the eye stands 11 toward the infield, as the reed's arches do
+    const cr=new T.CatmullRomCurve3([[56,-34],[56,10],[55,70],[53,112],[48,152],[39,205],[27,275],[16,352],[7,424],[0,478]].map(p=>new T.Vector3(p[0],p[1],0)), false, 'centripetal').getPoints(26);
+    const sh=new T.Shape(); sh.moveTo(cr[0].x, cr[0].y);
+    for(let k=1;k<cr.length;k++) sh.lineTo(Math.max(0,cr[k].x), cr[k].y);
+    for(let k=cr.length-2;k>=0;k--) sh.lineTo(-Math.max(0,cr[k].x), cr[k].y);
+    sh.closePath();
+    const eye=new T.Path(); eye.moveTo(-SL,-30); eye.lineTo(-SL,95);
+    for(let k=1;k<=14;k++){ const a=Math.PI*(1-k/14); eye.lineTo(SL*Math.cos(a), 95+55*Math.sin(a)); }
+    eye.lineTo(SL,-30); eye.closePath(); sh.holes.push(eye);
+    const g=new T.ExtrudeGeometry(sh, {depth:9, steps:1, bevelEnabled:true, bevelThickness:1.6, bevelSize:1.2, bevelSegments:1}); g.translate(0,0,-4.5);
+    // steel: the one hard thing in a soft valley, so the one thing with a glint on it
+    const nm=new T.Mesh(g, new T.MeshPhongMaterial({color:felLin(0xd6d3e0), specular:0x4a4458, shininess:28}));
+    nm.position.copy(P(iN,C,0)); nm.rotation.y=Math.atan2(-s.n.z*inner, s.n.x*inner); nm.frustumCulled=false; nm.name='felNeedle'; trackGroup.add(nm);
+    // its thread: off a spool on the downs, up through the eye over the road, and down to lie on the far verge
+    const sc=P(iN-30,150,0), sg=ground(sc), spool=harbClearOK(sc.x,sc.z,34);
+    if(spool){ B.spools.push({x:sc.x, y:sg+0.5, z:sc.z, s:30, sy:5, sz:30, c:WOOD}, {x:sc.x, y:sg+32, z:sc.z, s:21, sy:58, sz:21, c:GOLD}, {x:sc.x, y:sg+63.5, z:sc.z, s:30, sy:5, sz:30, c:WOOD},
+                             {x:sc.x, y:sg+66.2, z:sc.z, s:7, sy:0.8, sz:7, c:HOLE}); }
+    const pts=[[-30,129,null,spool?50:2],[-22,104,34],[-10,54,88],[0,C,120],[9,-28,98],[17,-72,42],[22,-102,null,3],[27,-120,null,2],[30,-104,null,2]]
+      .map(([di,lat,h,gh])=>{ const v=P(iN+di,lat,h||0); if(h==null) v.y=ground(v)+gh; return v; });
+    const th=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'), 84, 2.1, 6, false), new T.MeshLambertMaterial({color:GOLD}));
+    th.frustumCulled=false; th.name='felThread'; trackGroup.add(th); }
+
+  // ---- the strings, one ribbon; the pennants, stirring; the buttons ----
+  { const SEG=14, pos=[], idx=[]; let b0=0;
+    for(const [A,Bq,sag] of strings){
+      for(let j=0;j<=SEG;j++){ Q(A,Bq,sag,j/SEG,v0); pos.push(v0.x,v0.y+0.45,v0.z, v0.x,v0.y-0.45,v0.z); }
+      for(let j=0;j<SEG;j++){ const a=b0+j*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+      b0+=(SEG+1)*2; }
+    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+    const m=new T.Mesh(g, new T.MeshLambertMaterial({color:CREAM, side:T.DoubleSide})); m.frustumCulled=false; m.name='felStrings'; trackGroup.add(m); }
+  { const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-0.5,0,0, 0.5,0,0, 0,-1,0],3));
+    g.setAttribute('normal', new T.Float32BufferAttribute([0,0,1, 0,0,1, 0,0,1],3));
+    const pm=feltBatch(g, pen); pm.material.side=T.DoubleSide; pm.name='felBunting';
+    // a pennant hangs from its top edge (y 0) and its point (y -1) stirs: a lean and two slow swings, each on its own phase
+    pm.material.onBeforeCompile=sh2=>{ sh2.uniforms.uFelT=out.bunt;
+      sh2.vertexShader=sh2.vertexShader.replace('#include <common>','#include <common>\nuniform float uFelT;')
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        { float fph=instanceMatrix[3].x*0.31+instanceMatrix[3].z*0.23;
+          transformed.z+=-position.y*(0.14+0.19*sin(uFelT*1.9+fph)+0.06*sin(uFelT*4.3+fph*1.7)); }
+        #endif`); };
+    pm.material.customProgramCacheKey=()=>'felBunting';
+    trackGroup.add(pm); }
+  { const bg=new T.LatheGeometry([[0,-0.07],[0.66,-0.07],[0.74,-0.11],[0.92,-0.11],[1,-0.04],[1,0.04],[0.92,0.11],[0.74,0.11],[0.66,0.07],[0,0.07]].map(p=>new T.Vector2(p[0],p[1])), 22);
+    const bm=feltBatch(bg, btn); bm.material.side=T.DoubleSide; bm.name='felButtons'; trackGroup.add(bm); }
+
+  // ---- the sampler, on two threads from its line ----
+  if(banner){ const s0=banner.s, c=document.createElement('canvas'); c.width=512; c.height=256;
+    const tex=new T.CanvasTexture(c); tex.encoding=T.sRGBEncoding; tex.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const paint=()=>{ felSampler(c); tex.needsUpdate=true; }; paint(); out.sampler=tex;
+    if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ if(TRACK_PULSE.felicia && TRACK_PULSE.felicia.sampler===tex) paint(); });
+    const W=46, H=23, g=new T.PlaneGeometry(W,H), yaw=Math.atan2(-s0.t.x,-s0.t.z), bc=banner.c;
+    const front=new T.Mesh(g, new T.MeshLambertMaterial({map:tex})), back=new T.Mesh(g, new T.MeshLambertMaterial({color:felLin(0x7a1650)}));
+    front.position.set(bc.x, bc.y-3.4-H/2, bc.z); front.rotation.y=yaw; back.position.copy(front.position); back.rotation.y=yaw+Math.PI;
+    front.name='felSampler'; back.name='felSamplerBack'; trackGroup.add(front); trackGroup.add(back);
+    for(const sg of [-1,1]) B.box.push({x:bc.x+s0.n.x*sg*W*0.42, y:bc.y-1.4, z:bc.z+s0.n.z*sg*W*0.42, s:0.5, sy:5.2, sz:0.5, c:CREAM}); }
+  return out;
 }
 
 /* ============== AURORA — FELICIA IN NEGATIVE ============== *
@@ -67317,6 +67479,7 @@ function buildTrack(idx){
                   s:2.9-k*0.55, sy:(2.9-k*0.55)*0.9, ry:(k*2.1+(side>0?1.3:0))%6.28,
                   rz:(k*1.7)%6.28, c:(dawn?[0xe8607a,0xf4a27c,0xfff0dc]:[0xe8408c,0xe8e4d9,0xc4207e])[k]});
     }
+    if(felicia){ gl.length=0; pom.length=0; felGate(gl, pom, s0, innerSign); }   // Felicia: the same gate, set across the road and stood outside it (see felGate)
     const gm=feltBatch(new T.BoxGeometry(1,1,1), gl), pm2=feltBatch(FELT_PUFF, pom);
     if(dawn){ gm.userData.dawnKeep=true; pm2.userData.dawnKeep=true; }
     trackGroup.add(gm); trackGroup.add(pm2);
@@ -68738,7 +68901,7 @@ function buildTrack(idx){
       if(feltWet(cx,cz,feltHeight(cx,cz,null,innerSign))) continue;
       clumps.push({x:cx, y:feltHeight(cx,cz,null,innerSign)+sz*0.30, z:cz,
                    s:sz, sy:sz*(0.52+((k*7)%30)/70), sz:sz*(0.86+((k*5)%20)/70),
-                   ry:((k*19)%628)/100, c:FELT_BANK[k%FELT_BANK.length]});
+                   ry:((k*19)%628)/100, c:felicia ? felDye(((k*37)%STEPS)/STEPS, k) : FELT_BANK[k%FELT_BANK.length]});
     }
 
     /* THE LOOMS. The review's verdict was "they read as billboards rather than looms",
@@ -68937,6 +69100,7 @@ function buildTrack(idx){
       }
     }
 
+    if(felicia) Object.assign(TRACK_PULSE.felicia, felDress({box, spools, sph}, innerSign));   // the sewing box: bunting, the needle, button row
     const BOX=new T.BoxGeometry(1,1,1);
     trackGroup.add(feltBatch(FELT_PUFF, clumps));
     trackGroup.add(feltBatch(BOX.clone(), box));
