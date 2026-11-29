@@ -316,6 +316,14 @@
   body.hz.booting #start.hidden{display:block!important;}
   body.booting #ui{visibility:hidden;}
   body.booting #start{pointer-events:none;}
+  /* ...except a tap on one of the deck's five main buttons, which is KEPT (see bootDeck: __srWant): the button lights, a line says the
+     game is on its way, and the tap is answered the moment the game can */
+  body.booting #startbtn,body.booting #quickbtn,body.booting #mpbtn,body.booting #circuitbtn,body.booting #racerbtn{pointer-events:auto;}
+  body.booting #start .sr-want{opacity:1!important;animation:srWant .8s ease-in-out infinite alternate;}
+  @keyframes srWant{from{filter:brightness(1);}to{filter:brightness(1.4);}}
+  body.booting.sr-wanting::before{content:"Got it \2014  starting when the game has loaded";position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:71;
+    padding:8px 14px;border-radius:999px;background:rgba(8,6,10,.92);border:1px solid #ffc94a;color:#ffe9b8;font:700 12px/1.2 'Space Mono',ui-monospace,Menlo,monospace;letter-spacing:.03em;
+    max-width:92vw;width:max-content;text-align:center;pointer-events:none;box-shadow:0 0 18px rgba(255,170,70,.35);}
   body.booting #hzrk,body.booting #diffpick{min-height:44px;}   /* (the racers' strip and the difficulty picker are made by the game: their room is kept, so nothing moves when they arrive) */
   body.hz #start .hz-row,body.hz #start .hz-modes,body.hz #start #startbtn,body.hz #start .hz-top .hz-slot,body.hz #start .hz-nav{transition:opacity .4s ease;}
   body.booting #start .hz-row,body.booting #start .hz-modes,body.booting #start #startbtn,body.booting #start .hz-top .hz-slot,body.booting #start .hz-nav{opacity:.5;}
@@ -2985,6 +2993,23 @@
     var ms=0; try{ ms=+localStorage.getItem('sr_boot_ms')||0; }catch(_){}
     B.style.setProperty('--boot-ms', Math.max(1200,Math.min(9000,ms||3500))+'ms');
     B.classList.add('booting');
+    /* A TAP IS KEPT. The deck is on screen seconds before the game can answer it, and a tap in that time used to fall on nothing.
+       A tap on one of the five main buttons (Race, Quick Race, Multiplayer, Circuit Cup, the racer's card) is now remembered
+       (window.__srWant, the button's id; a second tap on it takes it back; a tap on another moves it), the button lights and a
+       line says so, and the game presses that button itself the moment it is up (see where it takes `booting` off). The tap is
+       the player's gesture, and a later press by the game is not one, so what needs a gesture is done HERE: the sound is
+       unlocked (an AudioContext the game adopts: __srActx, see initAudio) and, for Race, the full page asked for. */
+    var KEEP={startbtn:1,quickbtn:1,mpbtn:1,circuitbtn:1,racerbtn:1};
+    st.addEventListener('click', function(ev){ if(!B.classList.contains('booting')) return;
+      var t=ev.target, el=t&&t.closest ? t.closest('button') : null; if(!el||!KEEP[el.id]) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var was=window.__srWant, prev=was&&$(was); if(prev) prev.classList.remove('sr-want');
+      if(was===el.id){ window.__srWant=null; B.classList.remove('sr-wanting'); return; }
+      window.__srWant=el.id; el.classList.add('sr-want'); B.classList.add('sr-wanting');
+      try{ if(!window.__srActx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC){ var ac=window.__srActx=new AC(), bf=ac.createBuffer(1,1,22050), sr=ac.createBufferSource();
+            sr.buffer=bf; sr.connect(ac.destination); sr.start(0); if(ac.state!=='running'&&ac.resume){ var pr=ac.resume(); if(pr&&pr.catch) pr.catch(function(){}); } } } }catch(_){}
+      if(el.id==='startbtn'){ try{ var de=D.documentElement; if(!(D.fullscreenElement||D.webkitFullscreenElement)){ var rq=de.requestFullscreen||de.webkitRequestFullscreen||de.webkitRequestFullScreen; if(rq){ var fp=rq.call(de); if(fp&&fp.catch) fp.catch(function(){}); } } }catch(_){} }
+    }, true);
     var vv=window.visualViewport; window.__srVS=vv ? {w:Math.round(vv.width), h:Math.round(vv.height)} : {w:D.documentElement.clientWidth, h:D.documentElement.clientHeight};   // (the deck's first layout, done here: see BOOTING in the game)
     var nmE=$('hznm'), sc2=$('hzscreen');   // the course's name, at the size the game will give it for this window (fitName)
     if(nmE && sc2 && nmE.textContent){ var rr=sc2.getBoundingClientRect(), nn=Math.max(4,nmE.textContent.length), rw=Math.round(rr.width), rh=Math.round(rr.height);
@@ -3114,7 +3139,7 @@ function unlockOrient(){ try{ screen.orientation && screen.orientation.unlock &&
 let actx=null, masterGain=null, engineOsc=null, engineGain=null;
 function initAudio(){
   if(actx){ if(actx.state!=='running' && actx.resume) actx.resume(); return; }
-  try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  try{ actx=window.__srActx||new (window.AudioContext||window.webkitAudioContext)(); window.__srActx=null; }catch(e){ return; }   // (__srActx: unlocked by a tap the deck kept while the game was arriving, see bootDeck)
   masterGain=actx.createGain(); masterGain.gain.value=0.45; masterGain.connect(actx.destination);
   // iOS unlock: play a 1-sample silent buffer inside this gesture + resume
   try{ const b=actx.createBuffer(1,1,22050); const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(0); }catch(e){}
@@ -110896,6 +110921,9 @@ for(const id of ['hzrk','diffpick']){ const e=$(id); if(e) e.style.minHeight='';
 if(BOOTING){ BOOTING=false; queueMicrotask(()=>{ resize(); if(trackRecentre) trackRecentre(); if(hzHooks) hzHooks.racer(); }); }   // what stood aside while the script ran (see BOOTING): once it is off the stack
 try{ localStorage.setItem('sr_boot_ms', String(Math.round(performance.now()))); }catch(_){}
 state='menu';
+// a tap the deck kept while the game was arriving (see bootDeck) is answered now: the button is pressed once this script has run to its end
+{ const w=window.__srWant; window.__srWant=null; document.body.classList.remove('sr-wanting'); const e=w&&$(w);
+  if(e){ e.classList.remove('sr-want'); setTimeout(()=>{ try{ e.click(); }catch(err){ console.error(err); } },0); } }
 previewTune(true); PREBUILD.due=true; previewProg(0.45);   // (the bar takes over from the boot's estimate, which the boot script left at two fifths)
 if(SAFE.crashed||SAFE.ctx) setTimeout(()=>showToast(SAFE.level>=2 ? 'Running light after a crash on this device' : 'Running a little lighter after a crash'),1600);   // (see SAFE)
 // (...and not at once: the course is the longest single piece of the boot (a sixth of a second on a desktop, several times that on
