@@ -176,6 +176,24 @@ await check('race_select shows Tex on the select stage', async () => {
   // (on a software GPU the stage judges the device too slow and falls back to 2D — for every racer — so no image check)
 });
 
+await check('the roster is trading cards: a racer in the cards\' table has its name, epithet and emblem, a version wears its original\'s, and one with no row still gets a whole card', async () => {
+  const k = json(await call('race_select', { character: 'king', screenshot: false })).card;
+  assert.equal(k.name, 'Darius King'); assert.equal(k.epithet, 'THE KINGPIN'); assert.equal(k.emblem, 'crown');
+  assert.ok(k.picked && k.seal && k.portrait && k.wings === 2, 'the picked card, with its seal, portrait and wings');
+  assert.ok(k.fits, 'the name and the epithet sit inside the plate');
+  const j = json(await call('race_select', { character: 'kingJr', screenshot: false }));   // no row of his own: his original's, through the table
+  assert.equal(j.card.name, 'Darius King Jr.'); assert.equal(j.card.epithet, 'THE KINGPIN'); assert.equal(j.card.emblem, 'crown'); assert.ok(j.card.fits);
+  const v = json(await call('race_select', { character: 'vikingJr', screenshot: false })).card;   // ...and through the Neo registry
+  assert.equal(v.epithet, 'THE STRAIGHT FACE'); assert.equal(v.emblem, 'gear'); assert.ok(v.fits, 'a long name fits by the rule');
+  const long = json(await call('race_select', { character: 'sheikh', screenshot: false })).card;
+  assert.equal(long.name, 'Sheikh Tariq Al-Dhahab'); assert.ok(long.fits, 'the longest name on the roster fits its plate');
+  const n = j.cardNoRow;   // a racer nobody has written a row for yet
+  assert.equal(n.row, false); assert.equal(n.epithet, ''); assert.equal(n.emblem, 'swimmer'); assert.equal(n.name, 'Someone Brand New Jr.');
+  assert.ok(n.sound && n.fits && n.seal && n.wings === 2 && n.width > 60 && n.height > n.width, 'a whole card: ' + JSON.stringify(n));
+  assert.ok(n.hues.every(h => Number.isFinite(h)), 'colours from its hue');
+  json(await call('race_select', { character: 'cowboy', screenshot: false }));   // (Tex back on the stage for the checks after this one)
+});
+
 await check('Rusty Malone races, and his face is driven by the race (and reported)', async () => {
   json(await call('race_setup', { course: 'Ophelia', character: 'outlaw', difficulty: 'hard', seed: 5 }));   // (seeded: an unseeded race can be rough enough that he spends it angry and injured)
   const g = json(await call('race_start'));
@@ -794,6 +812,47 @@ await check('Nova\'s course record, "T-Minus" (launch-day anthem): a race on Nov
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('Vera\'s course record, "Vector Heart" (a vector cabinet and an outrun night): a race on Vera starts on it; the power-on, the verse, the hook, the build and the last lap play clean and on the beat; a tunnel is its own part, by the written form and by where the listener is', async () => {
+  json(await call('race_setup', { course: 'Vera', character: 'tonyGuido', seed: 3 })); json(await call('race_start'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};
+  try {
+    // the race starts on the course's own record, from the top (the race is held still, so the record plays its written form)
+    const a0 = json(await call('race_audio', { seconds: 6, file: path.join(dir, 'start.webm') })), an0 = a0.analysis; got.power = an0;
+    assert.equal(a0.style, 'VECTOR HEART', 'a race on Vera starts on its course record: ' + a0.style); assert.equal(a0.section, 'power', 'from the top: ' + a0.section);
+    assert.ok(a0.bytes > 20000 && an0.clippedSamples === 0 && an0.gaps.length === 0 && an0.loudnessDbfs > -36 && an0.loudnessDbfs < -22, 'the power-on plays clean: ' + JSON.stringify(an0).slice(0, 300));
+    // (the night drive, the heartline, the charge into the last lap, the drop on the line, the run to the line)
+    for (const [bar, sec, tight] of [[8, 'drive', 0.35], [16, 'heart', 0.35], [41, 'build', 0.25], [46, 'over', 0.35], [62, 'line', 0.35]]) {
+      const a = json(await call('race_audio', { seconds: 6, style: 'courseVera', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
+      assert.equal(a.style, 'VECTOR HEART', 'its own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
+      assert.ok(a.bytes > 20000 && an.clippedSamples === 0 && an.gaps.length === 0, 'bar ' + bar + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
+      assert.ok(an.loudnessDbfs > -36 && an.loudnessDbfs < -22 && an.beat.bpm === 136 && an.beat.tightness >= tight, 'bar ' + bar + ' sits at the level of the other records, on the beat: ' + an.loudnessDbfs + ' dBFS, ' + an.beat.tightness);
+    }
+    // the last lap is where the record is going: louder than the power-on (which is the arpeggio behind a closed filter) and far brighter
+    assert.ok(got.over.loudnessDbfs > got.power.loudnessDbfs && got.over.tone.high > got.power.tone.high * 2, 'the drop on the line lands: ' + JSON.stringify([got.power.loudnessDbfs, got.power.tone, got.over.loudnessDbfs, got.over.tone]));
+    // a tunnel, by the written form (bars 5 and 6 are the first; the scheduler runs ahead of the speakers, so by the time the
+    // recording starts it may have the way out loaded): a part of its own, and not a hole in the record
+    const t = json(await call('race_audio', { seconds: 1.8, style: 'courseVera', bar: 5, file: path.join(dir, 'tube.webm') })), tn = t.analysis;
+    assert.ok(t.section === 'tube' || t.section === 'drive', 'bar 5 is the first tunnel, the night drive beyond it: ' + t.section);
+    assert.ok(tn.clippedSamples === 0 && tn.gaps.length === 0 && tn.loudnessDbfs > -36 && tn.loudnessDbfs < -22, 'in the tube the beat goes on: ' + JSON.stringify(tn).slice(0, 300));
+    // ...and by the listener (the page's own clock, so the course is telling the record where the kart is): parked in the second
+    // tunnel the record is in the tube whatever bar it was asked for, and parked beyond it the record is out, in that stretch's part
+    // (a software GPU draws a frame or two a second, so the course speaks seldom: each is asked twice before it is believed)
+    json(await call('race_realtime', { manual: false }));
+    const parked = async (to, bar, want, name) => { let a = null;
+      for (let k = 0; k < 2 && !(a && a.section === want); k++) { json(await call('race_warp', { to })); await new Promise(r => setTimeout(r, 1500)); a = json(await call('race_audio', { seconds: 2.5, style: 'courseVera', bar, file: path.join(dir, name + '.webm') })); }
+      return a; };
+    const li = await parked(0.64, 16, 'tube', 'in');
+    assert.equal(li.section, 'tube', 'a kart in the second tunnel: the record plays ' + li.section);
+    assert.ok(li.analysis.gaps.length === 0 && li.analysis.clippedSamples === 0, 'and plays on in there: ' + JSON.stringify(li.analysis).slice(0, 300));
+    const lo = await parked(0.8, 5, 'heart', 'out');
+    assert.equal(lo.section, 'heart', 'a kart on the run home: the record plays ' + lo.section);
+    const l3 = await parked(2.1, 5, 'over', 'last');
+    assert.equal(l3.section, 'over', 'a kart on its third lap: the record plays ' + l3.section);
+    json(await call('race_realtime', { manual: true }));
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the record');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 await check('Big Shot Darius stands on his base at the line, fists on his hips, and flies level, nose first, arms swept back; a boost flashes off his base and throws his fists out ahead', async () => {
   json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
   const round = json(await call('scene_graph', { root: 'ksh-round', depth: 3, maxNodes: 400 })).root, names = [];
@@ -869,6 +928,34 @@ await check('Victoria: two laps of the longer lap, twelve poster sets in lap ord
       assert.equal(au.section, id, `in ${id} the record plays ${au.section}`);
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang round his neck, go up over his ears for a boost and come down again; a pass raises the finger heart; a hit, and the hair flick puts the quiff right', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'junseo');
+  assert.ok(me && me.name === 'Kwon Jun-seo', 'he is on the roster');
+  json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3 })); json(await call('race_start'));
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  const ex = json(await call('race_pose')).expressions;
+  for (const k of ['flick', 'bowed', 'heart', 'point', 'phones']) assert.ok(ex.includes(k), 'his own pose ' + k);
+  const cup = async () => (await node('kwn-cup-l')).position;   // (in the body rig's frame: y up, z ahead; the head's centre is at y 3.2, z 0)
+  json(await call('race_drive', { seconds: 3 }));
+  const c0 = await cup(); assert.ok(c0[2] < -3.5 && c0[1] < 2.6, 'cruising, the cups hang round his neck: ' + JSON.stringify(c0));
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
+  const c1 = await cup(); assert.ok(c1[2] > -1.6 && c1[1] > c0[1] + 0.8, 'on a boost they are up over his ears: ' + JSON.stringify(c1));
+  const hR = (await node('kwn-hand-r')).position; assert.ok(hR[1] > 6.5, 'and his right hand is punched at the sky: ' + JSON.stringify(hR));
+  let c2 = await cup(); for (let i = 0; i < 16 && !(c2[2] < -3.5); i++) { json(await call('race_drive', { seconds: 0.5 })); c2 = await cup(); }
+  assert.ok(c2[2] < -3.5, 'the boost over, they come back down: ' + JSON.stringify(c2));
+  // a pass: the finger heart goes up at his side (either arm: the side whoever he passed is on)
+  json(await call('race_pose', { expression: 'pass', hold: 2 }));
+  const m1 = json(await call('race_motion', { seconds: 2.5 })), p1 = Object.fromEntries(m1.probes.map(q => [q.probe, q]));
+  assert.ok(Math.max(p1.handL.travel, p1.handR.travel) > 6, 'a pass: a hand goes up with the heart: ' + JSON.stringify([p1.handL.travel, p1.handR.travel]));
+  // a hit: the quiff is mussed, and on a beat after he has stopped spinning his left hand goes through it (the hair flick)
+  json(await call('race_pose', {})); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { hit: 1 }));
+  const m2 = json(await call('race_motion', { seconds: 5 })), p2 = Object.fromEntries(m2.probes.map(q => [q.probe, q]));
+  assert.ok(p2.handL.travel > 8, 'after a hit, the hair flick: his left hand through the quiff: ' + JSON.stringify(p2.handL));
+  assert.ok(p2.neck.snaps <= 2, 'and his neck eases through it: ' + p2.neck.snaps);
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
 await check('no page errors through all of it', async () => {

@@ -52,6 +52,9 @@
   @font-face{font-family:'Fredoka';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fredoka-400.woff2) format('woff2');}
   @font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2) format('woff2');}
   @font-face{font-family:'Pacifico';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pacifico-400.woff2) format('woff2');}
+  /* the racer cards' name plate (see THE RACER CARDS, AS TRADING CARDS): one variable file, a heavy italic whose WIDTH is an axis,
+     so a short name is set wide and a long one condensed at the same height. Fetched when a card is first shown. */
+  @font-face{font-family:'Anybody';font-style:italic;font-weight:100 900;font-stretch:50% 150%;font-display:swap;src:url(fonts/anybody-italic.woff2) format('woff2');}
   :root{ --signal:#6df2d0; --bone:#eafff8; --ink:#8fb7b0; --dim:#2b6e66;
     /* how far a notch / rounded corner / home indicator pushes the HUD past its usual 12px
        margin: max(0, inset - 12), so a device without insets gets exactly the old layout */
@@ -1840,6 +1843,115 @@
     body.hz #racebtn{padding:10px 12px 9px;}
   }
 
+  /* ================= THE RACER CARDS, AS TRADING CARDS =================
+     (the script's block of the same name says what a card is made of; these are its looks, the same under Classic and Horizon)
+     A card's colours are four numbers its element carries: --h the frame's hue, --g the ground's, --w the glow's, --al the frame
+     colour's lightness. Everything inside is sized in the card's own width (cqw), so one card is right at 104px and at 220px. */
+  .tc-sprites{position:absolute;width:0;height:0;overflow:hidden;}
+  .tc{--h:28;--g:300;--w:28;--al:62%;--k:1;
+    --ca:hsl(var(--h) 94% var(--al));--cl:hsl(var(--h) 100% 90%);--cd:hsl(var(--g) 48% 7%);--cp:hsl(var(--g) 52% 13%);--cm:hsl(var(--g) 60% 25%);
+    --cw1:hsl(var(--w) 96% 62%);--cw2:hsl(var(--w) 88% 46%);}
+  #sperm-grid .tc{container-type:inline-size;display:block;padding:0;aspect-ratio:var(--tc-ar,3/4);min-height:0;border:1.5px solid var(--ca);border-radius:10px;
+    background:var(--cd);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55);transition:border-color .12s,box-shadow .12s,transform .08s;}
+  /* the field: the ground, a glow behind the head, and bands across it */
+  #sperm-grid .tc::before{inset:4px;height:auto;border-radius:6px;opacity:1;filter:none;
+    background:repeating-linear-gradient(180deg,transparent 0 3px,hsl(var(--g) 70% 6% / .2) 3px 4.5px),
+      radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),
+      linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
+  body.hz #sperm-grid .tc::before{background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),
+      linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}   /* (the cabinet lays its own scanlines over the screen) */
+  /* the portrait: as drawn, large; its tail runs down behind the plate */
+  #sperm-grid .tc .opsvg{position:absolute;z-index:1;left:50%;top:6cqw;width:auto;height:calc(100% - 24cqw);margin:0;transform:translateX(-50%);filter:none;}
+  #sperm-grid .tc .tc-noart{top:16cqw;height:calc(100% - 62cqw);fill:var(--ca);fill-rule:evenodd;color:var(--ca);opacity:.9;}
+  #sperm-grid .tc .opsvg .optail{animation:none;}
+  #sperm-grid .tc.sel .opsvg .optail,#sperm-grid.swayall .tc .opsvg .optail{animation:opsway 3.6s ease-in-out infinite;}
+  @media (prefers-reduced-motion:reduce){ #sperm-grid .tc.sel .opsvg .optail,#sperm-grid.swayall .tc .opsvg .optail{animation:none;} }
+  /* the corner tab and its emblem; the chevrons */
+  .tc-tab{position:absolute;z-index:2;left:3px;top:3px;width:29.75cqw;height:26.25cqw;color:var(--ca);border-top-left-radius:7px;overflow:hidden;}
+  .tc-tab .tb{fill:var(--cd);} .tc-tab .tl{fill:none;stroke:var(--ca);stroke-width:1.5;stroke-linejoin:round;}
+  .tc-tab use,.tc-seal,.st-seal svg,.tc-em{fill:currentColor;fill-rule:evenodd;}
+  .tc-chev{position:absolute;z-index:2;right:7.5cqw;top:7.5cqw;width:15cqw;height:6.4cqw;fill:var(--ca);}
+  /* the name plate: a chamfered plate, the name, the epithet between two wings of speed stripes */
+  .tc-plate{position:absolute;z-index:2;left:3cqw;right:3cqw;bottom:10.4cqw;padding:2.8cqw 3.2cqw 2.4cqw;text-align:center;background:var(--ca);
+    --c:3.6cqw;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));}
+  .tc-plate::before{content:"";position:absolute;z-index:-1;inset:1px;background:linear-gradient(180deg,var(--cp),var(--cd));
+    clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));}
+  .tc-name{display:block;font:italic 800 13px/1 'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif;font-size:calc(11.8cqw*var(--k));letter-spacing:0;text-transform:uppercase;white-space:nowrap;
+    color:var(--cl);text-shadow:0 .7cqw 0 hsl(var(--g) 60% 4% / .85);}
+  .tc-name small{font-size:.56em;font-weight:800;vertical-align:.5em;color:var(--ca);}
+  .tc-mac{position:relative;display:inline-block;} .tc-mac::after{content:"";position:absolute;left:24%;right:6%;top:-.03em;height:.09em;background:currentColor;transform:skewX(-10deg);}
+  .tc-epi{display:flex;align-items:center;justify-content:center;gap:1.7cqw;height:6cqw;margin-top:1.7cqw;}
+  .tc-epi b{flex:none;font:italic 600 7px/1 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-size:calc(6.8cqw*var(--k));letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
+  .tc-wing{flex:1 1 0;min-width:0;height:5cqw;background:linear-gradient(180deg,var(--ca) 0 21%,transparent 21% 39.5%,var(--ca) 39.5% 60.5%,transparent 60.5% 79%,var(--ca) 79% 100%);}
+  .tc-wing:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 1.5cqw) 100%,62% 100%);}
+  .tc-wing:last-child{clip-path:polygon(1.5cqw 0,100% 0,38% 100%,0 100%);}
+  /* the seal at the foot: the emblem again, breaking the frame's inner line */
+  .tc-seal{position:absolute;z-index:2;left:50%;bottom:1cqw;width:8.6cqw;height:8.6cqw;margin-left:-7.3cqw;padding:.5cqw 3cqw;box-sizing:content-box;color:var(--ca);background:var(--cd);
+    clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);}
+  #sperm-grid .tc .opdesc,#sperm-grid .tc .oplock{display:none;}
+  /* picked: the frame runs white-hot and glows, the plate lights, a tick takes the chevrons' corner. Hover: the frame brightens */
+  #sperm-grid .tc.sel{border-color:var(--cl);background:var(--cd);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px var(--ca),0 0 0 1.5px var(--ca),0 0 16px 1px hsl(var(--h) 96% 58% / .8);}
+  #sperm-grid .tc.sel .tc-plate{background:var(--cl);} #sperm-grid .tc.sel .tc-plate::before{background:linear-gradient(180deg,hsl(var(--h) 98% calc(var(--al) + 8%)),hsl(var(--h) 92% calc(var(--al) - 8%)));}
+  #sperm-grid .tc.sel .tc-name{color:hsl(var(--g) 60% 7%);text-shadow:0 .6cqw 0 hsl(var(--h) 100% 88% / .7);} #sperm-grid .tc.sel .tc-name small,#sperm-grid .tc.sel .tc-epi b{color:hsl(var(--g) 62% 13%);}
+  #sperm-grid .tc.sel .tc-wing{background:linear-gradient(180deg,hsl(var(--g) 62% 13%) 0 21%,transparent 21% 39.5%,hsl(var(--g) 62% 13%) 39.5% 60.5%,transparent 60.5% 79%,hsl(var(--g) 62% 13%) 79% 100%);}
+  #sperm-grid .tc.sel .tc-chev{display:none;}
+  #sperm-grid .tc.sel::after{top:6px;right:6px;width:20px;height:20px;font-size:12px;line-height:20px;background:var(--cl);color:hsl(var(--g) 60% 8%);box-shadow:0 0 0 1.5px hsl(var(--g) 60% 8%),0 0 8px hsl(var(--h) 96% 60% / .8);}
+  @media (hover:hover){ #sperm-grid .tc:not(.sel):not(.locked):hover{border-color:var(--cl);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px var(--ca),0 0 12px hsl(var(--h) 96% 58% / .5);} }
+  /* locked: the colour is drained, a padlock sits in the tab, and the epithet's line says how to open it */
+  #sperm-grid .tc.locked{--ca:#9a94a6;--cl:#d6d2dd;--cd:#0f0d13;--cp:#1a1720;--cm:#2c2935;--cw1:#4a4654;--cw2:#33303c;border-color:#676273;box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px rgba(154,148,166,.4);}
+  #sperm-grid .tc.locked .opsvg{filter:grayscale(1) brightness(.5);}
+  #sperm-grid .tc.locked::before,body.hz #sperm-grid .tc.locked::before{background:radial-gradient(74% 50% at 50% 37%,hsl(var(--g) 22% 30%) 0,hsl(var(--g) 20% 20% / 0) 100%),linear-gradient(180deg,hsl(var(--g) 20% 17%),hsl(var(--g) 22% 8%));}
+  #sperm-grid .tc.locked .tc-name{color:#b9b4c2;}
+  #select{--tc-ar:3/4;}
+  @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){ #select.tcs{--cw:128px;} }   /* (a card is taller than the tile it replaces: on a wide screen four to a row, so as many racers are in view as before) */
+  @media (orientation:landscape) and (max-height:560px){ #select{--tc-ar:5/6;} #sperm-grid .tc .opsvg{height:calc(100% - 21cqw);} }
+  /* the stage's title block wears the plate: the emblem in a seal, the name in the plate's face, the epithet and a wing of stripes */
+  .st-seal:empty,.st-epi:empty{display:none;}
+  #stinfo.tc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;row-gap:2px;align-items:center;align-content:center;}
+  #stinfo.tc .st-seal{grid-column:1;grid-row:1 / span 2;position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--ca);background:var(--ca);
+    clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);}
+  #stinfo.tc .st-seal::before{content:"";position:absolute;inset:1.5px;background:linear-gradient(180deg,var(--cp),var(--cd));clip-path:polygon(8.4px 0,100% 0,100% calc(100% - 8.4px),calc(100% - 8.4px) 100%,0 100%,0 8.4px);}
+  #stinfo.tc .st-seal svg{position:relative;width:23px;height:23px;}
+  #stinfo.tc .st-name{grid-column:2;align-self:end;font-family:'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif;font-style:italic;font-weight:800;font-stretch:108%;letter-spacing:.012em;line-height:1.06;
+    text-transform:uppercase;color:var(--cl);}
+  #stinfo.tc .st-epi{grid-column:2;align-self:start;display:flex;align-items:center;gap:10px;min-width:0;height:13px;overflow:hidden;font:italic 600 10.5px/13px 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-stretch:112%;
+    letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
+  #stinfo.tc .st-epi::after{content:"";flex:0 1 58px;height:7px;background:linear-gradient(180deg,var(--ca) 0 21%,transparent 21% 39.5%,var(--ca) 39.5% 60.5%,transparent 60.5% 79%,var(--ca) 79% 100%);
+    clip-path:polygon(2.5px 0,100% 0,40% 100%,0 100%);}
+  #stinfo.tc .st-desc,#stinfo.tc .st-read{grid-column:1 / -1;}
+  #stinfo.tc .st-desc{margin-top:6px;}
+  body.hz #stinfo.tc{border-top-color:var(--ca);background:linear-gradient(180deg,hsl(var(--g) 52% 11%),var(--hz-bg) 88%);}
+  body.hz #stinfo.tc .st-desc{margin-top:5px;}
+  @media (orientation:portrait) and (max-width:599px){
+    #stinfo.tc .st-seal{width:34px;height:34px;} #stinfo.tc .st-seal svg{width:20px;height:20px;}
+    body.hz #select.tcs .sel-stage{height:calc(clamp(290px,41dvh,560px) - 55px);}   /* (the epithet's line is added to the stage, so the window keeps its height) */
+    /* a locked racer: how to open it takes the epithet's line (the lock chip, set as a line of the plate) */
+    body.hz #stinfo.tc.islk .st-epi{display:none;} body.hz #stinfo.tc.islk .st-read{grid-column:2;grid-row:2;align-self:start;height:13px;margin:0;}
+    body.hz #stinfo.tc.islk .rd{flex:0 1 auto;height:13px;padding:0;border:0;background:none;font-size:10.5px;line-height:13px;letter-spacing:.03em;color:var(--ca);}
+  }
+  @media (orientation:portrait) and (min-width:600px){ body.hz #stinfo.tc{border-left-color:var(--ca);} }
+  @media (orientation:landscape) and (max-height:560px){
+    #stinfo.tc{column-gap:9px;} #stinfo.tc .st-seal{width:30px;height:30px;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);}
+    #stinfo.tc .st-seal::before{clip-path:polygon(6.4px 0,100% 0,100% calc(100% - 6.4px),calc(100% - 6.4px) 100%,0 100%,0 6.4px);} #stinfo.tc .st-seal svg{width:18px;height:18px;}
+    #stinfo.tc .st-epi{height:11px;font-size:9px;line-height:11px;} #stinfo.tc .st-desc{--dl:1;margin-top:4px;}
+  }
+  /* the Horizon home's racer card (the corner of the live window): a card like the roster's, its portrait a picture */
+  .hz-pip.tc{container-type:inline-size;aspect-ratio:3/4;border:1.5px solid var(--ca);border-radius:9px;overflow:hidden;background:var(--cd);
+    box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55),0 0 14px hsl(var(--h) 96% 58% / .5);}
+  .hz-pip.tc::before{content:"";position:absolute;inset:4px;border-radius:6px;
+    background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
+  .hz-pip.tc .hz-pa{position:absolute;inset:6cqw 4px 14cqw;height:auto;background-color:transparent;background-size:auto 100%;background-position:50% 0;}
+  .hz-pip.tc .hz-pn{border:0;line-height:1;font-size:inherit;color:inherit;}
+  .hz-pip.tc .tc-name{font-size:calc(11.8cqw*var(--k));overflow:visible;}
+  .hz-pip.tc .tc-mac{display:inline-block;color:inherit;}
+  .hz-pip.tc .tc-kick{position:absolute;z-index:2;right:3px;top:3px;display:block;padding:1.6cqw 3cqw 1.8cqw 6cqw;border-top-right-radius:7px;background:var(--cd);color:var(--ca);
+    font:700 6.4cqw/1.2 var(--hz-mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 100%,4.5cqw 100%);}
+  /* ...its strip of racers: each tile on its racer's ground. The Classic home's tile: the portrait in a small card of its own */
+  .hz-rt.tc{background-color:hsl(var(--g) 58% 17%);}
+  #racerbtn .rt-art.tc{width:36px;height:48px;margin:-9px 0 -3px 2px;border:1.5px solid var(--ca);border-radius:6px;overflow:hidden;transform:rotate(-5deg);
+    background:radial-gradient(80% 56% at 50% 38%,var(--cw1) 0,var(--cw2) 40%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm),hsl(var(--g) 56% 12%));box-shadow:0 4px 9px -3px rgba(0,0,0,.7);}
+  #racerbtn .rt-art.tc svg{width:112%;height:112%;margin:3% -6% 0;}
+
   /* ---- THE LOBBY (and Quick Race) ---- */
   body.hz #mp{display:block;padding:0;background:var(--hz-bg);backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left;
     font-family:var(--hz-mono);color:var(--hz-ink);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;}
@@ -2457,7 +2569,9 @@
       <button type="button" class="st-tog" id="sttog" aria-pressed="false" aria-label="3D preview" title="3D preview on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.2l7.6 4.3v9L12 20.8l-7.6-4.3v-9z"/><path d="M12 12l7.6-4.5M12 12v8.8M12 12L4.4 7.5"/><path class="tg-x" d="M4 20L20 4" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="st-info" id="stinfo">
+      <span class="st-seal" id="stseal" aria-hidden="true"></span>
       <b class="st-name" id="stname"></b>
+      <i class="st-epi" id="stepi"></i>
       <div class="st-desc" id="stdesc"></div>
       <div class="st-read" id="stread"></div>
     </div>
@@ -3699,6 +3813,19 @@ const MUSIC_STYLES={
               hihat:0, beatGroup:4, tempoMul:0.6, station:'88.8 GRID FM',
               stab:{inst:'house', wave:'sawtooth', note:12, steps:[6,14], dur:0.14, vol:0.22},
               mel:[0,7,10,12,10,7,5,3], melB:[12,15,19,15,12,10,7,3] },
+  /* Vera's COURSE station — PRODUCED (see "Vector Heart" in the SONG_ENGINE): the course's own song, a vector cabinet
+     and an outrun night in C-sharp minor (her key) at 136 bpm, played untransposed, whose form is the lap (a part to
+     each open stretch, a breakdown in each tunnel, a drop on each way out) and follows the listener round it.
+     `course` marks it as a course song (TRACKS Vera's courseStyle points here). The grid fields are for the shared
+     code that reads every style: the hook's heartbeat bar (the line, the bump, the dip, the spike an octave up, the
+     deeper dip) and the same a third higher as the high answer, over the A-B-C#m-E bass, a four-on-the-floor with the
+     snare on two and four; the victory fanfare climbs out of the hook on a synth voice. */
+  courseVera:{ engine:'vectorHeart', station:'VECTOR HEART', course:true,
+              inst:'synthwave', melWave:'sawtooth', bassWave:'square', bassInst:'pluck',
+              drums:{kick:[0,4,8,12],snare:[4,12]}, bass:[-4,-2,0,3],
+              hihat:2, beatGroup:4, tempoMul:0.6,
+              mel: [15,null,null,17, 15,null,12,null, 24,null,null,8,  15,null,null,null],
+              melB:[19,null,null,20, 19,null,15,null, 27,null,null,12, 19,null,null,null] },
   /* Play-Doh Juan's HOME station — PRODUCED (see "Recta Final (Plastilina Mix)" in the SONG
      ENGINE): Antonio Stallion's salsa record re-moulded in clay — kazoo horns, marimba montunos, an
      ocarina sonero, a rubber-band bass, still on the clave. `engine` hands the station to
@@ -22572,6 +22699,552 @@ SONG_ENGINE.songs.superFreakWire=(function(){
     lag:{snare:0.002, clap:0.003, pluck:0.002, brass:0.006, lead:0.008, vox:0.01, bell:0.004},
     form:FORM, bars:TOTAL, loopFrom:LOOP, plan, mix:MIX,
     courseNote:'deferred: produced station keeps its own tune, in the course key',
+  };
+})();
+/* "VECTOR HEART" — Vera's course record (MUSIC_STYLES.courseVera, station VECTOR HEART): the sound of a 1980s vector
+   arcade cabinet and the outrun night that followed it, in C-sharp minor (the course's key, TRACKS key 4: song.key -8,
+   so n=0 sounds as C#3; it plays untransposed) at 136 bpm (the course's own grid step, 184 ms at the usual 0.6, is a
+   sixteenth at 135.9), written for this engine. Analogue arpeggios in sixteenths, a drum machine with a gated snare, a
+   bass that pumps under a four-on-the-floor, a lead with glide, and the arcade itself as percussion: blips on the
+   off-sixteenths, a shot and its answer, a credit going in. No borrowed tune, no voice, no words, no quotation of any
+   music or of any game's sounds. It is not Vector Freak's record ("Neon on the One", a funk remix in E at 110): this one
+   is a night drive, four on the floor, and its tune is the course's own picture.
+
+   THE HOOK IS THE HORIZON. Vera's skyline is a heartbeat, an ECG trace that a write-head draws right round the sky.
+   The hook is that trace, sung by the lead: a bar of the beat itself (the level line, the small bump before the beat,
+   the dip, the spike an octave up that the glide turns into a swoop, the deeper dip after it, the line again) and a
+   bar of the slow hill that follows every beat; then both a third higher; then an answer that climbs the hill and
+   comes home to C-sharp. Over A, B, C#m, E (and A, B, C#m, C#m). The night drive between has its own plainer tune (a
+   dotted figure falling, long notes over the arpeggio) on C#m, C#m, A, B.
+
+   THE ROAD IS THE FORM. A lap of Vera has two tunnels (0.22 to 0.30 of the lap and 0.60 to 0.68), so it has three open
+   stretches, and the record gives each stretch of each lap its part; the tunnels are the joints:
+     lap 1   Power On (the cabinet comes on a bar at a time: the arpeggio through a closed filter, the kick, the hats,
+             the bass, and the hook's first two bars called once)  |tunnel|  Night Drive (the verse: the gated snare
+             arrives)  |tunnel|  Heartline (the hook, whole, on the beam lead)
+     lap 2   Second Lap (the verse's higher half, open hats, the bell)  |tunnel|  Heartline, Brighter (the hook on the
+             supersaw, the bell on its long notes)  |tunnel|  Charging (the breakdown and the build into the last lap)
+     lap 3   Overdrive (the drop on the line: the hook in octaves over a galloping sixteenth bass)  |tunnel|
+             Afterglow (the hook's answer first, a falling bell figure)  |tunnel|  Flat Out (everything, and a roll
+             and a riser into the line)
+   The game's rule gives the final lap to the racer's own record, so lap 3 is the last this record plays in a race and
+   it is written as its climax; where it stays on the air (a spectator, a dial turned back) the third lap's parts go
+   round again.
+
+   THE TUBE. A tunnel is a part of its own, exactly as long as the tunnel. Going in, the whole band is shut behind a
+   resonant low-pass (the master's own), the tape echo runs on longer, the hall comes up round it and a zap falls away
+   down the bore; inside there is the heart (a kick on every beat and, every other beat, the second half of the beat
+   three sixteenths later: lub-dub), the root held under it, the arpeggio on the home chord gone into the echo, a sonar
+   bell climbing the chord a note a beat, and the filter opening a little and closing on every beat (the hoops going
+   by); the last four beats pull a cymbal in backwards and the last two are a tom fill; coming out, the filter flies
+   open, a zap climbs out with it and the next part lands on a crash: every tunnel is a breakdown and every way out is
+   a drop.
+
+   THE LISTENER. The record touches nothing but the song engine (the deploy lifts it out into a file of its own: see
+   tools/slim-page.mjs), so the course tells IT where the listener is and not the other way round: song.hear(u), every
+   frame of a race on Vera that moves (veraListen, VECTOR VEIN), u in laps for the racer the music is about. Two things
+   follow the listener, each as late as it can decide:
+     the conductor   plans each bar a moment before it sounds (env.ahead), works out where the listener will be on its
+                     downbeat and how many beats off the end of their stretch is, and puts the change of part on the
+                     whole beat nearest to it: on the bar line, or on beat two, three or four of the bar (the old part
+                     plays up to the cut and the new one from it, landing on the dominant with the tune's pickup, so
+                     the tune itself still starts on a bar line). The pulse never breaks and no bar is ever cut short:
+                     the engine's bars, and everything in the game that dances to them, stay in four. A part holds for
+                     as long as the listener is in it (the tune goes round again), and the conductor never goes back
+                     (a spin, a wall or a respawn behind only holds it). Charging is written by how many beats off the
+                     line is, so its roll and its beat of dark come out at the line for a driver at any pace.
+     the tube        is thrown by the listener, not by the plan: every eighth, a third of a second before it sounds,
+                     the record asks where the listener will be then, and shuts or opens the filter on that eighth. A
+                     driver who stops in a tunnel stays inside it; one who is knocked back out of it hears it open.
+   With no listener (the menus, another course's dial, a race held still by a tool, an offline render: anything older
+   than two seconds) it plays the written form: a listener at the written pace, 23 bars a lap (40.6 s; a medium driver laps
+   in 41), 69 bars = 2:02 for three laps, looping from the third lap (bar 46). song.trace keeps the conductor's last 96
+   bars for anyone checking it.
+
+   THE BAND, built here (song.voices):
+     kick, pump      the four-on-the-floor: a sine falling 170 to 46 Hz, a knock a phone can hear, a click; every kick
+                     dips the bass, the sub, the arpeggio and the pad and lets them back up
+     snr, roll, toms the gated snare (the crack, the body, and its room as a plateau of noise held open for an eighth
+                     and slammed shut: no reverb is run for it), rolls, and synth toms down the kit for the fills
+     hats            sixteenths on one noise a bar, the off-beat open, each choked by the next
+     blp             the arcade: one square wave a bar, blips, a shot (falling), its answer (rising), a credit going in
+     sub, bas        a sine on the root; a saw and a square through a filter that snaps open: eighths, then the gallop
+     arp             sixteenths on an analogue pluck, one filter a bar that the record opens and closes
+     pad             a string machine's chord, two saws a note, left and right
+     ld              the lead, one voice with glide: the beam (a square and a saw: the cabinet's voice) and the
+                     supersaw (two saws apart and a square an octave up: the outrun night's)
+     bel             a glass bell and its octave: the tube's sonar, the tune's sparkle
+     crash, boom, rise, rev, zap   the hits, the drop's boom, the riser, a cymbal backwards, the tube's zap
+   It plays into the void the lines hang in (a generated dark hall where the engine's spring tank stands), with the tape
+   echo on a dotted eighth.
+
+   THE LIGHT (song.lights, for Vera's own glow and for the costumes that follow a record): read from what the conductor
+   decided for that bar, so it is what is sounding wherever the listener has moved the form: a glimmer rising through
+   Power On, a pulse on every beat, a sweep on the hook's spike, a ping a beat inside the tube, a flash on every way out
+   and the biggest on the line into the last lap, a strobe through the roll and a beat of dark before it.
+
+   Every bar draws from an RNG keyed to its absolute bar number: the hats' touch, the bass's octave pops, the snare's
+   ghost strokes, the arpeggio's last beat, the blips' pattern and which of them is a shot, so no bar of a race repeats.
+   On a phone (env.lite): the kick has no click; the bass, the arpeggio and the lead are one oscillator and the lead has
+   no vibrato; the pad is one saw a note, in the middle; the bell has no octave; the zap one saw; the hall is 1.5 s. */
+SONG_ENGINE.songs.vectorHeart=(function(){
+  const BPM=136;
+  // ---- THE ROAD (TRACKS Vera). Where a lap's five stretches begin, as fractions of the lap: the line, tunnel one, the back
+  //      stretch, tunnel two, the run home; and a lap as it was written, LAPB bars (23 bars is 40.6 s: a medium driver laps in 41)
+  const EDGE=[0,0.22,0.30,0.60,0.68], LAPB=23;
+  const zoneOf=(U)=>{ const l=Math.floor(U), f=U-l; let k=0; for(let i=1;i<5;i++) if(f>=EDGE[i]) k=i; return 5*l+k; };   // a stretch's number: five to a lap
+  const zStart=(z)=>Math.floor(z/5)+EDGE[z%5];
+  const inTube=(U)=>(zoneOf(U)%5)&1;
+  // what the band plays on each open stretch, lap by lap (the third lap's goes round for as long as the record is on); a tunnel is the tube
+  const PARTS=[['power','drive','heart'],['drive2','heart2','build'],['over','over2','line']];
+  const NAME={power:'Power On', tube:'The Tube', drive:'Night Drive', heart:'Heartline', drive2:'Second Lap', heart2:'Heartline, Brighter',
+    build:'Charging', over:'Overdrive', over2:'Afterglow', line:'Flat Out'};
+  const partOf=(z)=>(z%5)&1 ? 'tube' : PARTS[Math.min(2,Math.floor(z/5))][(z%5)>>1];
+  // ---- THE LISTENER. The course says where its listener is (song.hear(u): laps and the fraction of a lap, for the racer the
+  //      music is about), every frame of a race that moves; the record keeps how fast that is climbing, in real time. Anything
+  //      older than two seconds is no listener at all (the menus, another course, a race held still, an offline render);
+  //      but a station that was following one keeps them where they were last heard for five seconds (a long frame, a
+  //      pause: held there, not lost)
+  const EAR={t:0,u:0,v:0}, HELD={t:0,u:0,v:0};
+  function hear(u){ if(typeof performance==='undefined' || !isFinite(u)) return; const now=performance.now(), dt=(now-EAR.t)/1000, du=u-EAR.u;
+    if(!(EAR.t>0) || dt>1.5 || du<-0.02 || du>0.08*dt+0.004){ EAR.t=now; EAR.u=u; EAR.v=0; return; }   // first sight, a pause, a respawn, a new race: begin again
+    if(dt<0.008) return;                                                                         // (frames closer than this are taken together)
+    EAR.v+=(Math.max(0,du/dt)-EAR.v)*Math.min(1,dt*6); EAR.u=u; EAR.t=now; }
+  const listener=(was)=>{ if(typeof performance==='undefined' || !(EAR.t>0)) return null; const now=performance.now(), age=now-EAR.t;
+    if(age<700) return EAR; if(age>=(was ? 5000 : 2000)) return null;
+    HELD.t=now; HELD.u=EAR.u+EAR.v*0.7; HELD.v=age<1500 ? EAR.v : 0; return HELD; };            // (a long frame: the kart did not move through it)
+  // ---- THE WRITTEN FORM: a listener at the written pace. Each stretch begins on the whole beat nearest to where it begins on
+  //      the road, so the pulse never breaks; a bar is one stretch, or two where the road changes inside it
+  const cutBeat=(z)=>Math.round(zStart(z)*LAPB*4);
+  function zoneAtBeat(a){ let z=zoneOf(Math.max(0,a)/(LAPB*4)); while(cutBeat(z+1)<=a) z++; while(z>0 && cutBeat(z)>a) z--; return z; }
+  // a bar as the conductor hands it to the band, a list of stretches: z (the stretch), id (its part), lo..hi (steps of the bar),
+  // b (the part's bar: -1 for a bar the part begins inside), entry (it begins here), toB (beats from this bar's downbeat to
+  // the stretch's end), tb (beats of it already played)
+  function written(n){ const segs=[]; let S=null;
+    for(let q=0;q<4;q++){ const z=zoneAtBeat(4*n+q); if(S && S.z===z) S.hi=4*q+4; else { S={z, id:partOf(z), lo:4*q, hi:4*q+4}; segs.push(S); } }
+    for(const S of segs){ const c=cutBeat(S.z); S.b=n-Math.ceil(c/4); S.entry=c===4*n+S.lo/4; S.toB=cutBeat(S.z+1)-4*n; S.tb=4*n+S.lo/4-c; }
+    return segs; }
+  const TOTAL=LAPB*3, LOOP=LAPB*2, FORM=[];
+  { let run=null; for(let n=0;n<TOTAL;n++){ const W=written(n), id=W[W.length-1].id; if(run && run.id===id) run.bars++; else { run={id, name:NAME[id], bars:1, start:n}; FORM.push(run); } } }
+  const posOf=(S)=>{ const z=S.z<15 ? S.z : 10+S.z%5; return Math.max(0,Math.min(TOTAL-1,Math.ceil(cutBeat(z)/4)+S.b)); };
+
+  // ---- THE HARMONY, in C-sharp minor (n counts semitones over C#3): pv the pad's close voicing round middle C, b the bass
+  const CH={ i:{pv:[12,15,19],b:-12}, VI:{pv:[12,15,20],b:-16}, VII:{pv:[10,14,17],b:-14}, III:{pv:[10,15,19],b:-9},
+    iv:{pv:[12,17,20],b:-19}, Vs:{pv:[12,14,19],b:-17}, V:{pv:[11,14,19],b:-17} };
+  const PV=['i','i','VI','VII'];                                       // the night drive: C#m, C#m, A, B
+  const PC=['VI','VII','i','III','VI','VII','i','i'];                  // the heartline: A, B, C#m, E; A, B, C#m, C#m
+  const tones=(c)=>[c.pv[0],c.pv[1],c.pv[2],c.pv[0]+12,c.pv[1]+12,c.pv[2]+12,c.pv[0]+24];
+  const SC=[0,2,3,5,7,8,10];
+  const below=(n,k)=>{ let x=n; for(let i=0;i<k;i++){ x--; while(SC.indexOf(((x%12)+12)%12)<0) x--; } return x; };   // k steps down the scale
+  /* THE HOOK is the trace on Vera's horizon, a heartbeat as a monitor draws it, sung: a bar of the beat itself (the level
+     line, the small bump before the beat, the dip, the spike an octave up, the deeper dip after it, the line again) and
+     a bar of the slow hill that follows every beat; then both a third higher; then the answer, which climbs the hill and
+     comes home. [step, note, length] */
+  const HOOK=[
+    [[0,15,3],[3,17,1],[4,15,2],[6,12,2],[8,24,3],[11,8,1],[12,15,4]],
+    [[0,17,4],[4,22,6],[10,19,2],[12,17,4]],
+    [[0,19,3],[3,20,1],[4,19,2],[6,15,2],[8,27,3],[11,12,1],[12,19,4]],
+    [[0,22,4],[4,27,6],[10,26,2],[12,22,4]],
+    [[0,15,3],[3,17,1],[4,15,2],[6,12,2],[8,24,3],[11,8,1],[12,15,4]],
+    [[0,17,4],[4,22,4],[8,24,4],[12,26,4]],
+    [[0,27,6],[6,26,2],[8,24,4],[12,19,4]],
+    [[0,24,10],[12,12,2],[14,14,2]]];
+  // the night drive's tune: long notes over the arpeggio, a dotted figure falling, the second four bars higher
+  const DRIVE=[
+    [[0,19,6],[6,17,2],[8,15,6],[14,12,2]],
+    [[0,15,4],[4,19,8]],
+    [[0,20,6],[6,19,2],[8,17,6],[14,15,2]],
+    [[0,17,4],[4,14,4],[8,17,4],[12,22,4]],
+    [[0,24,6],[6,22,2],[8,19,6],[14,15,2]],
+    [[0,19,4],[4,24,8]],
+    [[0,27,6],[6,24,2],[8,20,6],[14,24,2]],
+    [[0,26,4],[4,22,4],[8,26,2],[10,27,2],[12,29,4]]];
+  // the arpeggio's shapes (which of the chord's seven stacked tones each sixteenth plays), and the blips' places in the bar
+  const SHAPE=[[0,2,3,2, 4,2,3,2, 0,2,3,2, 5,2,3,2],[0,1,2,3, 1,2,3,4, 2,3,4,5, 3,4,5,6],[0,2,3,4, 5,4,3,2, 0,2,3,4, 6,4,3,2],[0,3,0,3, 2,5,2,5, 0,3,0,3, 4,3,2,3]];
+  const BLIPS=[[3,6,10,11,14],[2,7,9,14,15],[3,5,11,13],[1,6,7,13,14],[3,10,14],[6,9,11,15]];
+  // the tube's sonar, a note a beat: up the chord; down it and up; in leaps; up through the seventh (a tunnel takes the next)
+  const PING=[[12,15,19,24,27,31,36,31],[24,19,15,12,15,19,24,31],[12,19,15,24,19,27,24,31],[12,15,19,22,24,27,31,36]];
+  // what the band is on each open stretch: the snare's level, the hats (c8 closed eighths, c16 sixteenths, o16 with the
+  // off-beat open), the bass (o8 off-beat eighths, e8 eighths, p8 eighths with octave pops, g16 the gallop), the arpeggio
+  // [level, how open, shape], the pad [level, how open], the lead [0 the beam, 1 the supersaw; level], its octave double, the
+  // bell (1 on the tune's long notes, 2 a falling figure in eighths), the blips, where the tune starts in its eight bars
+  const SET={
+    power: {snr:0,    hats:'c8',  bass:'o8',  arp:[0.9,1.0,0],  pad:[0.7,1300], lead:[0,0.8],  dbl:0,    bel:0, blp:0.9, tune:HOOK,  off:0},
+    drive: {snr:1,    hats:'c16', bass:'e8',  arp:[0.9,0.8,0],  pad:[0.6,1500], lead:[0,1],    dbl:0,    bel:0, blp:0.8, tune:DRIVE, off:0},
+    heart: {snr:1,    hats:'o16', bass:'p8',  arp:[0.95,1.1,1], pad:[0.9,2400], lead:[0,1.05], dbl:0,    bel:0, blp:0.7, tune:HOOK,  off:0},
+    drive2:{snr:1,    hats:'o16', bass:'p8',  arp:[0.9,1.0,3],  pad:[0.7,1800], lead:[0,1],    dbl:0,    bel:1, blp:1,   tune:DRIVE, off:4},
+    heart2:{snr:1.05, hats:'o16', bass:'p8',  arp:[0.95,1.2,2], pad:[0.95,2800],lead:[1,1],    dbl:0,    bel:1, blp:0.8, tune:HOOK,  off:0},
+    over:  {snr:1.1,  hats:'o16', bass:'g16', arp:[1,1.4,1],    pad:[1,3200],   lead:[1,1],    dbl:0.5,  bel:1, blp:1,   tune:HOOK,  off:0},
+    over2: {snr:1.1,  hats:'o16', bass:'g16', arp:[1,1.4,2],    pad:[1,3200],   lead:[1,1],    dbl:0.5,  bel:2, blp:1,   tune:HOOK,  off:4},
+    line:  {snr:1.1,  hats:'o16', bass:'g16', arp:[1,1.5,1],    pad:[1,3400],   lead:[1,1],    dbl:0.55, bel:2, blp:1,   tune:HOOK,  off:0}};
+  const ENERGY={power:0.86, tube:0.9, drive:0.84, heart:0.96, drive2:0.88, heart2:1.0, build:0.9, over:1.1, over2:1.1, line:1.14};
+
+  function voices(ctx,bus,noise,live,lite){
+    const C=bus.ch;
+    const G=(v)=>{ const n=ctx.createGain(); n.gain.value=v; return n; };
+    const F=(type,f,q)=>{ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; return n; };
+    function O(w,f,t,end,to,det){ const o=ctx.createOscillator(); o.type=w;
+      o.frequency.setValueAtTime(f,t); if(det) o.detune.setValueAtTime(det,t);
+      o.connect(to); o.start(t); o.stop(end); live.push([o,end]); return o; }
+    function N(t,dur,to){ const s=ctx.createBufferSource(); s.buffer=noise; s.connect(to);
+      if(dur>noise.duration-0.3){ s.loop=true; s.start(t,Math.random()*(noise.duration-0.1)); s.stop(t+dur+0.02); }
+      else s.start(t,Math.random()*(noise.duration-dur-0.1),dur+0.02);
+      live.push([s,t+dur+0.03]); return s; }
+    const AD=(g,t,a,pk,d)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,pk),t+a);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); };
+    const sends=(node,p,c)=>{ if(p.throw){ const s=G(p.throw); node.connect(s); s.connect(c.thr); }
+      if(p.spr){ const s=G(p.spr); node.connect(s); s.connect(c.thrS); } };
+    const AT=(t,s0,sd)=>{ const z=t-s0*sd; return (s)=>z+s*sd; };
+    /* THE VOID THE LINES HANG IN. The engine's spring tank is a surf guitar's; a vector cabinet's picture hangs in nothing,
+       so every channel's spring send goes into a big dark hall instead: a few far walls, then a long tail that is bright
+       for a moment and darkens as it goes, different at each ear. Unit energy. */
+    const hallIR=(sec)=>{ const sr=ctx.sampleRate, len=Math.floor(sr*sec), buf=ctx.createBuffer(2,len,sr), Rn=SONG_ENGINE.rngOf(1981);
+      for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); let y=0, al=0, e=0;
+        for(let k=0;k<9;k++){ const tt=0.012+k*0.0083+Rn()*0.005, i=Math.floor(tt*sr*(ch ? 1.04 : 0.97)); if(i<len) d[i]+=(Rn()<0.5 ? -1 : 1)*0.45*Math.exp(-tt/0.06); }
+        for(let i=0;i<len;i++){ const tm=i/sr; if((i&63)===0) al=1-Math.exp(-2*Math.PI*(900+7500*Math.exp(-tm*1.8))/sr);
+          y+=al*((Rn()*2-1)-y); d[i]+=y*0.5*Math.exp(-tm*6.9/sec)*(1-Math.exp(-tm/0.025)); }
+        for(let i=0;i<len;i++) e+=d[i]*d[i];
+        const k=1/Math.sqrt(e); for(let i=0;i<len;i++) d[i]*=k; }
+      return buf; };
+    const rIn=F('highpass',240,0.7), rPre=ctx.createDelay(0.1), conv=ctx.createConvolver(), rLP=F('lowpass',7500,0.6), rRet=G(MIX.roomRet);
+    rPre.delayTime.value=0.028; conv.normalize=false; conv.buffer=hallIR(lite ? 1.5 : 2.1);
+    try{ bus.springIn.disconnect(); }catch(e){}
+    bus.springIn.connect(rIn); rIn.connect(rPre); rPre.connect(conv); conv.connect(rLP); rLP.connect(rRet); rRet.connect(bus.mix);
+    bus.autos.push([rRet.gain,MIX.roomRet]);
+    // the pump: the bass, the sub, the arpeggio and the pad duck under every kick (one gain each, ridden by the 'pump' event)
+    const DK={bass:G(1), sub:G(1), arp:G(1), padL:G(1), padR:G(1)};
+    DK.bass.connect(C.bass.in); DK.sub.connect(C.sub.in); DK.arp.connect(C.arp.in); DK.padL.connect(C.pad.L); DK.padR.connect(C.pad.R);
+    for(const k in DK) bus.autos.push([DK[k].gain,1]);
+    // shared filters: a fixed filter serves every stroke of its family
+    const SF=(type,f,q,to)=>{ const n=F(type,f,q); n.connect(to); return n; };
+    const FX={hat:SF('highpass',7400,0.8,C.hats.in), ohat:SF('highpass',5800,0.7,C.hats.in), snr:SF('highpass',650,0.7,C.snare.in),
+      click:SF('highpass',3000,0.7,C.kick.in), crash:SF('highpass',3600,0.6,C.fx.in), tom:SF('bandpass',900,0.8,C.toms.in)};
+    /* THE TUBE. Going into a tunnel the whole band is shut behind a resonant filter (the master's own low-pass), the echo
+       runs on longer and the hall comes up round it, and a zap falls away down the bore; coming out, the filter flies open
+       and a zap climbs out with it. Inside, the filter opens a little and closes again on every beat: the hoops going by. */
+    const TN={on:false};
+    const zap=(t,up,v)=>{ const d=up ? 0.2 : 0.3, g=G(0), lp=F('lowpass',6000,2.5), o=O('sawtooth',up ? 240 : 2800,t,t+d+0.06,lp);
+      o.frequency.exponentialRampToValueAtTime(up ? 3400 : 150,t+d); if(!lite){ const o2=O('square',up ? 121 : 1404,t,t+d+0.06,lp); o2.frequency.exponentialRampToValueAtTime(up ? 1710 : 76,t+d); }
+      lp.connect(g); AD(g,t,0.004,0.17*v,d); g.connect(C.fx.in); sends(g,{throw:0.5,spr:0.35},C.fx); };
+    const tube=(on,t,quiet)=>{ if(TN.on===on) return false; TN.on=on; const f=bus.dubLP.frequency, q=bus.dubLP.Q;
+      if(on){ f.setValueAtTime(20000,t); f.exponentialRampToValueAtTime(900,t+0.15); q.setValueAtTime(0.9,t); q.linearRampToValueAtTime(2.4,t+0.15); }
+      else { f.setValueAtTime(900,t); f.exponentialRampToValueAtTime(20000,t+0.09); q.setValueAtTime(2.4,t); q.linearRampToValueAtTime(0.9,t+0.12); }
+      rRet.gain.setTargetAtTime(MIX.roomRet*(on ? 1.9 : 1),t,0.05); bus.fb.gain.setTargetAtTime(on ? 0.55 : MIX.echoFb,t,0.05);
+      if(!quiet) zap(t,!on,on ? 1 : 0.9); return true; };
+    const wow=(t)=>{ const f=bus.dubLP.frequency; f.setTargetAtTime(1700,t,0.02); f.setTargetAtTime(900,t+0.05,0.08); };
+    // a line on one synth voice: rows [step, note, length, level]; every note strikes the filter and the gain afresh (a
+    // pluck). c: the waves, their detune, the filter's floor and peak (multiples of the note) and its decay, the gain's
+    function seq(t,p,sd,hz,to,ch,c){ const ns=p.ns; if(!ns || !ns.length) return; const at=AT(t,ns[0][0],sd), Z=ns[ns.length-1], end=at(Z[0]+Z[2])+c.rel+0.05, v=p.v||1, cut=p.cut||1;
+      const lp=F('lowpass',1000,c.q), g=G(0), P=g.gain, os=(lite ? c.w.slice(0,1) : c.w).map((w,i)=>O(w,hz(ns[0][1]),t,end,lp,c.det ? (i ? c.det : -c.det) : 0));
+      lp.connect(g); g.connect(to); sends(g,p,ch); P.setValueAtTime(0,t);
+      if(c.fixed) lp.frequency.setValueAtTime(Math.min(12000,hz(ns[0][1])*c.fixed*cut),t);                    // (one filter a bar: the pluck is in the gain)
+      ns.forEach(([s,n,l,lv],i)=>{ const a=at(s), nx=ns[i+1], nxA=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxA-0.003), f=hz(n), pk=c.pk*v*(lv||1)*(lite ? 1.25 : 1);
+        for(const o of os) o.frequency.setValueAtTime(f,a);
+        if(!c.fixed){ const fl=lp.frequency, hi=Math.min(14000,f*c.hi*cut), lo=Math.min(11000,f*c.lo*cut); fl.setValueAtTime(lo,a); fl.linearRampToValueAtTime(hi,a+0.004); fl.setTargetAtTime(lo,a+0.004,c.fd); }
+        P.setValueAtTime(0.0001,a); P.linearRampToValueAtTime(pk,a+0.003);
+        const sus=Math.max(a+0.004,e-0.01), rel=Math.max(0.008,Math.min(c.rel,nxA-sus-0.004));
+        if(c.gd) P.setTargetAtTime(pk*c.sus,a+0.003,c.gd);
+        P.setValueAtTime(c.gd ? pk*c.sus*0.9 : pk,sus); P.linearRampToValueAtTime(0.0001,sus+rel); }); }
+    return {
+      // ---- the drum machine. The kick: a sine falling 170 to 46 Hz, a knock a phone can hear, a click
+      kick(t,p){ const v=p.v||1, g=G(0), o=O('sine',170,t,t+0.4,g);
+        o.frequency.exponentialRampToValueAtTime(58,t+0.04); o.frequency.exponentialRampToValueAtTime(46,t+0.32);
+        AD(g,t,0.002,0.95*v,0.34); g.connect(C.kick.in);
+        const kn=G(0), o2=O('triangle',320,t,t+0.07,kn); o2.frequency.exponentialRampToValueAtTime(120,t+0.035); AD(kn,t,0.001,(lite ? 0.5 : 0.42)*v,0.04); kn.connect(C.kick.in);
+        if(lite) return; const b=G(0); N(t,0.02,b); AD(b,t,0.0008,0.4*v,0.012); b.connect(FX.click); },
+      // the pump: each listed step dips the bass, the sub, the arpeggio and the pad and lets them back up (d: how deep)
+      pump(t,p,sd){ const d=p.d||0.5, at=AT(t,p.at[0],sd);
+        for(const k in DK){ const gp=DK[k].gain, dd=k==='arp' ? d*0.5 : k==='bass' || k==='sub' ? d : d*0.8;
+          for(const s of p.at){ const a=at(s); gp.setTargetAtTime(1-dd,a,0.003); gp.setTargetAtTime(1,a+0.03,0.07); } } },
+      /* THE GATED SNARE: the crack, the drum's body, and the big room it was hit in held wide open for an eighth and then
+         slammed shut (the room is the noise's own plateau: no reverb is run for it). p.g: how long the gate stays open, in steps */
+      snr(t,p,sd){ const v=p.v||1, gl=(p.g||2)*sd, g=G(0), P=g.gain; N(t,gl+0.08,g); g.connect(FX.snr); sends(g,p,C.snare);
+        P.setValueAtTime(0,t); P.linearRampToValueAtTime(1.15*v,t+0.001); P.setTargetAtTime(0.4*v,t+0.004,0.022); P.setTargetAtTime(0,t+gl,0.006);
+        const b=G(0), o=O('triangle',215,t,t+0.15,b); o.frequency.exponentialRampToValueAtTime(168,t+0.09); AD(b,t,0.001,1.3*v,0.11); b.connect(C.snare.in); },
+      // a roll on the snare ([step, level]) on one noise: short strokes, no gate
+      roll(t,p,sd){ const H=p.h, at=AT(t,H[0][0],sd), zT=at(H[H.length-1][0]), g=G(0), P=g.gain, v=p.v||1; N(t,zT-t+0.2,g); P.setValueAtTime(0,t);
+        for(const [s,vv] of H){ const th=at(s); P.setTargetAtTime(0.75*v*(vv||1),th,0.001); P.setTargetAtTime(0.03*v,th+0.005,0.016); }
+        P.setTargetAtTime(0,zT+0.03,0.03); g.connect(FX.snr); },
+      // the toms, a fill of them ([step, Hz, level]) on one oscillator and one noise: a sine dropping into each note, its skin
+      toms(t,p,sd){ const H=p.h, at=AT(t,H[0][0],sd), endT=at(H[H.length-1][0])+0.3, v=p.v||1, g=G(0), P=g.gain, o=O('sine',H[0][1],t,endT,g), ng=G(0), Q=ng.gain;
+        N(t,endT-t,ng); ng.connect(FX.tom); g.connect(C.toms.in); sends(g,p,C.toms); P.setValueAtTime(0,t); Q.setValueAtTime(0,t);
+        for(const [s,f,lv] of H){ const th=at(s), a=v*(lv||1); o.frequency.setValueAtTime(f*1.7,th); o.frequency.exponentialRampToValueAtTime(f,th+0.045);
+          P.setTargetAtTime(0.9*a,th,0.002); P.setTargetAtTime(0,th+0.012,0.07); Q.setTargetAtTime(0.5*a,th,0.001); Q.setTargetAtTime(0,th+0.004,0.02); } },
+      // the hats, a bar of them ([step, level, open]) on one noise, each choked by the next
+      hats(t,p,sd){ const H=p.h, at=AT(t,H[0][0],sd), g=G(0), P=g.gain, v=p.v||1, go=G(0), Po=go.gain, nz=G(1); N(t,at(H[H.length-1][0])-t+0.3,nz);
+        nz.connect(g); nz.connect(go); g.connect(FX.hat); go.connect(FX.ohat); P.setValueAtTime(0,t); Po.setValueAtTime(0,t);
+        for(const [s,vv,o] of H){ const th=at(s); Po.setTargetAtTime(0,th,0.004);
+          if(o){ Po.setTargetAtTime(0.22*v*(vv||1),th,0.0008); Po.setTargetAtTime(0,th+0.02,0.055); } else { P.setTargetAtTime(0.3*v*(vv||1),th,0.0008); P.setTargetAtTime(0,th+0.004,0.012); } } },
+      /* THE ARCADE, as percussion: one square wave a bar ([step, note, kind, level]). kind 0 a blip, 1 a shot (falling),
+         2 its answer (rising), 3 a credit going in (the note, its fifth and its octave, in thirty-seconds) */
+      blp(t,p,sd,hz){ const H=p.h, at=AT(t,H[0][0],sd), endT=at(H[H.length-1][0])+0.16, v=p.v||1, g=G(0), P=g.gain, o=O('square',hz(H[0][1]),t,endT,g), q=o.frequency;
+        g.connect(C.blip.in); sends(g,p,C.blip); P.setValueAtTime(0,t);
+        for(const [s,n,k,lv] of H){ const th=at(s), f=hz(n), a=0.2*v*(lv||1), d=k===3 ? 0.1 : k ? 0.075 : 0.03;
+          if(k===1){ q.setValueAtTime(f*2.2,th); q.exponentialRampToValueAtTime(f*0.45,th+d); }
+          else if(k===2){ q.setValueAtTime(f*0.5,th); q.exponentialRampToValueAtTime(f*2,th+d); }
+          else if(k===3){ q.setValueAtTime(f,th); q.setValueAtTime(f*1.4983,th+0.033); q.setValueAtTime(f*2,th+0.066); }
+          else q.setValueAtTime(f,th);
+          P.setValueAtTime(0,th); P.linearRampToValueAtTime(a,th+0.002); P.setValueAtTime(a,th+d); P.linearRampToValueAtTime(0,th+d+0.006); } },
+      // ---- the low end. The sub: one sine on the root, held ([step, note, length, level]), kept between 38 and 78 Hz
+      sub(t,p,sd,hz){ const L=p.ns, at=AT(t,L[0][0],sd), Z=L[L.length-1], end=at(Z[0]+Z[2])+0.2, g=G(0), P=g.gain, v=p.v||1;
+        const fo=(n)=>{ let f=hz(n); while(f<38) f*=2; while(f>=78) f/=2; return f; };
+        const o=O('sine',fo(L[0][1]),t,end,g); P.setValueAtTime(0,t);
+        L.forEach(([s,n,l,lv],i)=>{ const a=at(s), e=at(s+l), nx=L[i+1], pk=0.85*v*(lv||1);
+          o.frequency.setValueAtTime(fo(n),a); P.setTargetAtTime(pk,a,0.006);
+          if(!nx || at(nx[0])-e>0.01) P.setTargetAtTime(0,e-0.02,0.025); });
+        g.connect(DK.sub); },
+      // the bass: a saw and a square through a filter that snaps open on every note; it pumps under the kick
+      bas(t,p,sd,hz){ seq(t,p,sd,hz,DK.bass,C.bass,{w:['sawtooth','square'], det:6, lo:2.2, hi:9, q:1.6, fd:0.05, pk:0.42, rel:0.05}); },
+      // the arpeggio: sixteenths on an analogue pluck, one filter a bar that the record opens and closes
+      arp(t,p,sd,hz){ seq(t,p,sd,hz,DK.arp,C.arp,{w:['sawtooth','square'], det:7, fixed:3.2, q:1.5, gd:0.05, sus:0.12, pk:0.2, rel:0.04}); },
+      // the pad: a string machine's chord (two saws a note, left and right; lite one), its filter opening as it swells; l steps
+      pad(t,p,sd,hz){ const v=p.v||1, dur=p.l*sd, end=t+dur+0.3, pk=0.09*v/Math.sqrt(p.ns.length)*(lite ? 1.4 : 1);
+        for(const [to,d] of (lite ? [[null,0]] : [[DK.padL,-9],[DK.padR,9]])){ const lp=F('lowpass',500,0.7), g=G(0), P=g.gain;
+          for(const n of p.ns) O('sawtooth',hz(n),t,end,lp,d);
+          lp.frequency.setValueAtTime(500,t); lp.frequency.exponentialRampToValueAtTime(p.cut||2400,t+Math.min(0.5,dur*0.5));
+          lp.connect(g); if(to) g.connect(to); else { g.connect(DK.padL); g.connect(DK.padR); }
+          P.setValueAtTime(0,t); P.linearRampToValueAtTime(pk,t+0.08); P.setValueAtTime(pk,t+Math.max(0.09,dur-0.04)); P.linearRampToValueAtTime(0,t+dur+0.25); } },
+      /* THE LEAD: one voice with glide. Every note after the first is slid into from the one before it, quicker for a
+         step and slower for a leap (the spike of the hook is a swoop up an octave and a dive off it); touching notes are
+         not struck again; a vibrato arrives late on the held ones. p.k 0 the beam (a square and a saw: the cabinet's own
+         voice), 1 the supersaw (two saws apart and a square an octave up: the outrun night's). [step, note, length] */
+      ld(t,p,sd,hz){ const ns=p.ns; if(!ns || !ns.length) return; const at=AT(t,ns[0][0],sd), Z=ns[ns.length-1], end=at(Z[0]+Z[2])+0.22, v=p.v||1, up=p.up||0, sup=p.k===1;
+        const lp=F('lowpass',2000,sup ? 0.9 : 1.6), g=G(0), P=g.gain, vg=G(0), f0=hz(ns[0][1]+up), os=[];
+        const W=sup ? (lite ? [['sawtooth',1,0]] : [['sawtooth',1,-9],['sawtooth',1,9],['square',2,0]]) : (lite ? [['square',1,0]] : [['square',1,-5],['sawtooth',1,5]]);
+        for(const [w,m,d] of W){ const og=G(m===2 ? 0.28 : 1), o=O(w,f0*m,t,end,og,d); og.connect(lp); vg.connect(o.detune); os.push([o,m]); }
+        if(!lite){ const l=ctx.createOscillator(); l.frequency.value=5.4+Math.random()*0.5; l.connect(vg); l.start(t); l.stop(end); live.push([l,end]); }
+        lp.connect(g); g.connect(C.lead.in); sends(g,p,C.lead); P.setValueAtTime(0,t); vg.gain.setValueAtTime(0,t);
+        let pf=p.from!=null ? hz(p.from+up) : null, pe=-9; const pk0=(sup ? 0.2 : 0.19)*v*(lite ? 1.3 : 1);
+        ns.forEach(([s,n,l],i)=>{ const a=at(s), nx=ns[i+1], nxA=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxA), f=hz(n+up), touch=a-pe<0.02, tie=nxA-e<0.02;
+          const gl=pf ? Math.min(0.11,(e-a)*0.45,0.028+0.0055*Math.abs(12*Math.log2(f/pf))) : 0;
+          for(const [o,m] of os){ const q=o.frequency; if(gl>0){ q.setValueAtTime(pf*m,a); q.exponentialRampToValueAtTime(f*m,a+gl); } else q.setValueAtTime(f*m,a); }
+          const fl=lp.frequency, cut=p.cut||1; fl.setValueAtTime(Math.min(9000,f*2.2*cut),a); fl.linearRampToValueAtTime(Math.min(12000,f*7*cut),a+0.015); fl.setTargetAtTime(Math.min(10000,f*3.6*cut),a+0.015,0.14);
+          if(!touch){ P.setValueAtTime(0,a); P.linearRampToValueAtTime(pk0,a+0.012); } else { P.setValueAtTime(pk0*0.62,a); P.linearRampToValueAtTime(pk0,a+0.03); }
+          if(e-a>0.36){ vg.gain.setValueAtTime(0,a+0.14); vg.gain.linearRampToValueAtTime(15,a+Math.min(e-a-0.02,0.5)); vg.gain.setValueAtTime(15,Math.max(a+0.15,e-0.02)); vg.gain.linearRampToValueAtTime(0,e); }
+          if(!tie){ const rel=Math.max(0.01,Math.min(0.1,nxA-e-0.006)); P.setValueAtTime(pk0,Math.max(a+0.014,e-0.015)); P.linearRampToValueAtTime(0,e+rel); }
+          pf=f; pe=e; }); },
+      // the bell: a glass tone and its octave, struck ([step, note, level]) on one voice: the tube's sonar, the tune's sparkle
+      bel(t,p,sd,hz){ const H=p.h, at=AT(t,H[0][0],sd), endT=at(H[H.length-1][0])+0.5, v=p.v||1, g=G(0), P=g.gain, o=O('triangle',hz(H[0][1]),t,endT,g);
+        let o2=null, g2=null; if(!lite){ g2=G(0); o2=O('sine',hz(H[0][1])*2,t,endT,g2); g2.connect(C.bell.in); }
+        g.connect(C.bell.in); sends(g,p,C.bell); P.setValueAtTime(0,t); if(g2) g2.gain.setValueAtTime(0,t);
+        for(const [s,n,lv] of H){ const th=at(s), f=hz(n), a=0.2*v*(lv||1); o.frequency.setValueAtTime(f,th); P.setTargetAtTime(a,th,0.0015); P.setTargetAtTime(0,th+0.008,0.11);
+          if(o2){ o2.frequency.setValueAtTime(f*2,th); g2.gain.setTargetAtTime(a*0.35,th,0.001); g2.gain.setTargetAtTime(0,th+0.005,0.045); } } },
+      // ---- the tube's switch, as the planner writes it (no listener: the written form), and as the listener throws it
+      tun(t,p){ if(p.reset){ TN.on=false; return; } const sw=tube(!!p.on,t,p.quiet); if(p.wow && TN.on && !sw) wow(t); },
+      // the listener: where they will be when this eighth sounds; in a tunnel or out of one, the tube follows them, not the plan
+      ear(t,p){ const L=listener(true); if(!L) return; const U=L.u+L.v*(t-ctx.currentTime+(performance.now()-L.t)/1000), on=!!inTube(U);
+        const sw=tube(on,t,false); if(on && p.wow && !sw) wow(t); },
+      // ---- the rest
+      crash(t,p){ const v=p.v||1, g=G(0); N(t,2.0,g); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22*v,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+1.9); g.connect(FX.crash); sends(g,{spr:0.5},C.fx); },
+      boom(t,p){ const v=p.v||1, d=p.d||1.4, g=G(0), o=O('sine',95,t,t+d+0.4,g); o.frequency.exponentialRampToValueAtTime(36,t+0.6); AD(g,t,0.004,0.9*v,d+0.2); g.connect(C.sub.in); },
+      // a riser: noise swept up through a band-pass over l steps, from f0 to f1 and v0 to v1 (a stretch of a longer one)
+      rise(t,p,sd){ const dur=p.l*sd, g=G(0), bp=F('bandpass',p.f0||400,2.2); N(t,dur+0.05,bp); bp.connect(g); g.connect(C.fx.in); sends(g,{spr:0.4},C.fx);
+        bp.frequency.setValueAtTime(p.f0||400,t); bp.frequency.exponentialRampToValueAtTime(p.f1||7000,t+dur);
+        g.gain.setValueAtTime(Math.max(0.0001,0.4*(p.v0||0.0003)),t); g.gain.exponentialRampToValueAtTime(0.4*(p.v1||1),t+dur); g.gain.linearRampToValueAtTime(0,t+dur+0.04); },
+      // a cymbal backwards, sucking in to the cut
+      rev(t,p,sd){ const v=p.v||1, dur=p.l*sd, g=G(0), hp=F('highpass',2500,0.7); N(t,dur+0.02,hp); hp.connect(g); g.connect(C.fx.in);
+        hp.frequency.setValueAtTime(2500,t); hp.frequency.exponentialRampToValueAtTime(7000,t+dur);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2*v,t+Math.max(0.02,dur-0.01)); g.gain.linearRampToValueAtTime(0,t+dur+0.01); },
+      zap(t,p){ zap(t,!!p.up,p.v||1); },
+    };
+  }
+
+  // ---- THE LIGHT, bar by bar: what the conductor decided for each bar it planned (so the light is what is sounding, wherever
+  //      the listener has moved the form), kept in a ring; a bar it has not planned reads the written form
+  const RING=Array.from({length:16},()=>({n:-1, segs:null}));
+  function lights(n, beat, o){
+    const q=RING[((n%16)+16)%16], segs=q.n===n && q.segs ? q.segs : written(Math.max(0,n));
+    let S=segs[0]; for(let i=1;i<segs.length;i++) if(beat*4>=segs[i].lo) S=segs[i];
+    const id=S.id, b=S.b, bi=Math.min(3,Math.floor(beat)), f=beat-bi, Pk=Math.exp(-f*4.5), since=beat-S.lo/4, g=S.toB-beat;   // (beats since this stretch began in the bar; beats to its end)
+    let lvl=0.3, ph=S.z*16+Math.max(0,b)*4+bi, dim=0, wave=-1;
+    if(id==='tube'){ lvl=0.16+0.5*Math.exp(-f*5.5); ph=S.z*16+S.tb+bi; if(g<=1 && g>0) lvl+=0.5*(1-g)*Math.exp(-((beat*4)%1)*3); }      // inside: a ping of light a beat, the hoops going by
+    else if(id==='build'){
+      if(g<=1 && g>0){ lvl=0.02; dim=1; }                                                                                            // the dark before the line
+      else if(g<=4){ lvl=0.9+0.25*(4-g)+0.5*Math.exp(-((beat*4)%1)*3); ph=S.z*16+60+Math.floor(beat*4); }                         // the roll: a strobe on every sixteenth
+      else if(g<=8){ lvl=0.7+0.05*(8-g)+0.45*Math.exp(-((beat*2)%1)*3.5); ph=S.z*16+40+Math.floor(beat*2); }
+      else if(g<=16){ lvl=0.5+0.02*(16-g)+0.4*Pk; ph=S.z*16+20+bi; }
+      else lvl=0.2+0.08*(0.5-0.5*Math.cos(beat*Math.PI/2))+(bi%2 ? 0 : 0.22*Math.exp(-f*5)); }                                    // the breakdown: a slow breath, and the heart
+    else { const top=id==='over' || id==='over2' || id==='line', cho=top || id==='heart' || id==='heart2';
+      lvl=(id==='power' ? 0.32+0.07*Math.min(4,Math.max(0,b)) : top ? 1.02 : cho ? 0.9 : 0.7)+(top ? 0.46 : cho ? 0.42 : 0.38)*Pk;
+      if(cho && b>=0 && (b&1)===0 && bi===2){ lvl+=0.55*Math.exp(-f*3); wave=f; }                                                   // the hook's spike, on three of its beat bars
+      if(id==='line' && g<=8) lvl+=0.04*(8-g)+0.2*Math.exp(-((beat*4)%1)*3);
+      if(g<=2 && g>0 && id!=='line') lvl+=0.25*Math.exp(-((beat*4)%1)*3); }                                                      // the fill into the tunnel
+    if(S.entry && id!=='tube' && since>=0 && since<2.5 && (n>0 || beat<2.5)){ const k=id==='over' ? 2.2 : id==='power' ? 1.6 : 1.5; lvl+=k*Math.exp(-since*1.5); wave=since; }   // out of the tunnel, over the line: the drop
+    o.lvl=lvl; o.ph=ph; o.dim=dim; o.wave=wave; o.sec=segs[segs.length-1].id; o.pos=posOf(segs[segs.length-1]); o.tube=id==='tube' ? 1 : 0; return o;
+  }
+
+  const CHANNELS=['kick','sub','bass','snare','toms','hats','blip','arp','pad','lead','bell','fx'];
+  const TRACE=[];   // what the conductor decided, bar by bar, for whoever wants to check it (the last 96 bars, any station)
+
+  /* THE CONDUCTOR AND THE BAND. env.vh is this station's memory: the stretch it is in (z), the part's bar (b), the beats it
+     has spent in a tunnel (tb). Each bar is planned a moment before it sounds (env.ahead). Where the course is telling,
+     the conductor works out where the listener will be on this bar's downbeat and how many beats off the stretch's end
+     is: an end that falls on beat two, three or four of this bar cuts the bar there (the old part plays up to the cut, the
+     new one from it), one within half a beat of the downbeat changes the part on the bar line, and one a bar away is
+     given its fill. It never goes back (a spin or a respawn behind only holds the part), and a part holds for as long as
+     the listener is in it. With no listener it plays the written form. */
+  function plan(n,R,env){
+    const lite=!!(env && env.lite), sd=(env && env.sd) || 60/BPM/4, barT=env && env.barT!=null ? env.barT : 0, ahead=env && env.ahead!=null ? env.ahead : 0.3;
+    let st=env.vh;
+    const cont=!!st && st.n===n-1 && Math.abs(barT-(st.t+16*st.sd))<0.08, L=listener(cont && st.follow);
+    let segs, quiet=false;
+    if(L){ const vb=L.v*4*sd, Ud=L.u+L.v*(ahead+(performance.now()-L.t)/1000), toB=(z)=>vb>1e-7 ? Math.round((zStart(z+1)-Ud)/vb) : (Ud>=zStart(z+1) ? 0 : Infinity);
+      const keep=cont && (st.follow || zoneOf(Math.max(0,Ud))===st.z);                       // (the same run, or a listener found in the stretch the form is in)
+      let z=keep ? st.z : zoneOf(Math.max(0,Ud)), b=keep ? st.b+1 : 0, tb=keep ? st.tb : 0, entry=!keep;
+      quiet=entry && n>0;
+      for(let k=0;k<60 && toB(z)<=0;k++){ z++; b=0; tb=0; entry=true; quiet=false; }
+      const r=toB(z);
+      if(r>=1 && r<=3) segs=[{z, id:partOf(z), lo:0, hi:4*r, b, entry, toB:r, tb}, {z:z+1, id:partOf(z+1), lo:4*r, hi:16, b:-1, entry:true, toB:toB(z+1), tb:0}];
+      else segs=[{z, id:partOf(z), lo:0, hi:16, b, entry, toB:r, tb}];
+    } else { segs=written(n); if(!cont && n>0) quiet=true; }
+    const Z=segs[segs.length-1];
+    st=env.vh={n, t:barT, sd, z:Z.z, b:Z.b, tb:Z.tb+(Z.hi-Z.lo)/4, follow:!!L};
+    { const q=RING[((n%16)+16)%16]; q.n=n; q.segs=segs; }
+
+    const ev=[], A=(s,p)=>ev.push({s,v:'@',p});
+    const hum=(x)=>x*(0.92+R()*0.16);
+    const pass=Math.max(0,Math.floor(Z.z/5)-2);
+    // ---- a bar of an open stretch: the kit, the low end, the arpeggio, the pad, the tune, the arcade
+    function band(S){ const {id,b,lo,hi,toB}=S, Lz=[], E=(s,v,p)=>Lz.push({s,v,p:p||{}}), X=SET[id], pick=b<0, verse=X.tune===DRIVE || id==='power';
+      const hb=pick ? 0 : (b+X.off)&7, cn=pick ? 'V' : verse ? PV[b&3] : PC[hb], c=CH[cn], T=tones(c);
+      const intro=id==='power' && !pick ? Math.min(b,4) : 9;                                    // the cabinet coming on, a bar at a time
+      const go=(q)=>toB-q;                                                                       // beats from beat q to the stretch's end
+      const fillQ=[]; for(let q=lo/4;q<hi/4;q++) if(go(q)<=2 && go(q)>0) fillQ.push(q);          // the last two beats before it: the fill
+      const rollQ=[]; if(id==='line') for(let q=lo/4;q<hi/4;q++) if(go(q)<=4 && go(q)>0) rollQ.push(q);   // ...and into the line itself, a roll
+      // the kit
+      const K=intro===0 ? [0] : intro===1 ? [0,8] : [0,4,8,12];
+      for(const s of K) E(s,'kick',{v:(s===0 ? 1 : 0.9)*(intro<2 ? 0.85 : 1)}); E(K[0],'pump',{at:K, d:0.55});
+      if(pick){ E(12,'snr',{v:hum(0.95),spr:0.2}); if(hi-lo>=8) E(14,'roll',{h:[[14,0.6],[15,0.85]],v:0.9}); }
+      else if(X.snr || b>=6){ const sv=X.snr || 0.8; for(const s of [4,12]) if(!fillQ.includes(s/4) || id==='line') E(s,'snr',{v:hum(sv),spr:s===12 ? 0.18 : 0.08,g:id==='over' || id==='over2' || id==='line' ? 2.5 : 2});
+        if(X.bass!=='o8' && R()<0.3) E(15,'roll',{h:[[15,0.5]],v:0.8}); if(X.bass==='g16' && R()<0.35) E(7,'roll',{h:[[7,0.35]],v:0.8}); }
+      { const mode=intro<1 ? '' : intro<3 ? 'c8' : intro<9 ? 'c16' : X.hats, h=[];
+        if(mode==='c8') for(const s of [2,6,10,14]) h.push([s,hum(0.9),0]);
+        else if(mode) for(let s=0;s<16;s++){ const ob=s%4===2; if(ob && mode==='o16') h.push([s,0.9,1]); else h.push([s,(s%4===0 ? 0.55 : ob ? 0.85 : 0.4)*(0.85+R()*0.3),0]); }
+        const hh=h.filter(x=>!fillQ.includes(Math.floor(x[0]/4)) || id==='line'); if(hh.length) E(hh[0][0],'hats',{h:hh,v:intro<9 ? 0.8 : 1}); }
+      if(fillQ.length && id!=='line'){ const h=[], n0=fillQ.length*4; let k=0;                   // the toms, down the kit: eighths, then sixteenths on the last beat
+        for(const q of fillQ) for(let s=0;s<4;s+=(go(q)<=1 ? 1 : 2)){ h.push([q*4+s,[235,205,180,160,140,122,108,96][Math.min(7,Math.floor(k*8/n0))]*(0.97+R()*0.06),0.6+0.4*k/n0]); k+=go(q)<=1 ? 1 : 2; }
+        E(h[0][0],'toms',{h,v:1,spr:0.25}); E(fillQ[0]*4,'rev',{l:fillQ.length*4,v:0.6}); }
+      if(rollQ.length){ const h=[]; for(const q of rollQ) for(let s=0;s<4;s+=(go(q)<=1 ? 0.5 : 1)) h.push([q*4+s,0.45+0.55*(1-(go(q)-s/4)/4)]);
+        E(h[0][0],'roll',{h,v:1}); const g0=go(rollQ[0]), g1=go(rollQ[rollQ.length-1])-1; E(rollQ[0]*4,'rise',{l:rollQ.length*4,f0:400*Math.pow(17,1-g0/4),f1:400*Math.pow(17,1-g1/4),v0:Math.max(0.02,1-g0/4),v1:1-g1/4}); }
+      // the low end
+      if(intro>=2){ E(lo,'sub',{ns:[[lo,c.b,hi-lo]],v:intro<9 ? 0.85 : 1});
+        const m=pick ? 'e8' : X.bass, ns=[];
+        if(m==='o8') for(const s of [2,6,10,14]) ns.push([s,c.b,2,hum(1)]);
+        else if(m==='g16') for(let s=0;s<16;s++) ns.push([s,c.b+(s%4===2 ? 12 : 0),1,s%4===0 ? 0.8 : s%4===2 ? 1 : 0.72]);
+        else { for(let s=0;s<16;s+=2) ns.push([s,c.b+(m==='p8' && s===14 && R()<0.5 ? 12 : 0),2,hum(s%4 ? 1 : 0.85)]); if(m==='p8' && R()<0.5){ const z=ns[5]; z[2]=1; ns.splice(6,0,[11,c.b+12,1,0.6]); } }
+        E(ns[0][0],'bas',{ns,v:intro<9 || m==='g16' ? 0.85 : 1}); }
+      // the arpeggio, and the pad
+      { const sh=SHAPE[pick ? 1 : X.arp[2]].slice(); if(!pick && R()<0.4){ const alt=SHAPE[(X.arp[2]+1+Math.floor(R()*3))%4]; for(let s=12;s<16;s++) sh[s]=alt[s]; }
+        const cut=X.arp[1]*(intro<9 ? [0.42,0.55,0.7,0.85,1][intro] : 1);
+        E(0,'arp',{ns:sh.map((k,s)=>[s,T[k],1,s%4===0 ? 1 : 0.7]),v:X.arp[0]*(intro<9 ? 0.85 : 1),cut,throw:0.12}); }
+      E(lo,'pad',{ns:c.pv,l:hi-lo,v:X.pad[0],cut:X.pad[1]});
+      // the tune (the power-on only calls the hook's first two bars, every four); the bar a part begins inside has its pickup
+      let tune=pick ? null : id==='power' ? (b>=2 && (b&3)>=2 ? HOOK[(b&3)-2] : null) : X.tune[hb];
+      if(pick && id!=='power'){ const n0=X.tune[X.off][0][1]; tune=[[12,below(n0,2),2],[14,below(n0,1),2]]; }
+      if(tune){ const last=toB<=4 && id!=='line';                                                // the last notes before a tunnel are thrown down it
+        E(tune[0][0],'ld',{ns:tune,k:X.lead[0],v:X.lead[1],throw:last ? 0.45 : 0.16,spr:0.25});
+        if(X.dbl && !pick) E(tune[0][0],'ld',{ns:tune,k:1,v:X.dbl,up:12,cut:0.8,spr:0.3});
+        if(X.bel===1 && !pick){ const h=tune.filter(x=>x[2]>=4).map(x=>[x[0],x[1]+12,1]); if(h.length) E(h[0][0],'bel',{h,v:0.7,throw:0.3,spr:0.4}); } }
+      if(X.bel===2 && !pick){ const h=[]; for(let s=0;s<16;s+=2) h.push([s,T[6-((s>>1)+hb)%4],s%4 ? 0.7 : 1]); E(0,'bel',{h,v:0.55,throw:0.25,spr:0.4}); }
+      // the arcade: a credit going in as the part begins, blips on the off-sixteenths, a shot or its answer now and then
+      { const pat=BLIPS[Math.floor(R()*BLIPS.length)], h=[]; if(S.entry && !pick && lo===0 && !quiet) h.push([2,T[3]+12,3,1]);
+        if(intro>=1) for(const s of pat){ if(h.length && s-h[h.length-1][0]<2) continue; const k=s>=13 && R()<0.4 ? (R()<0.5 ? 1 : 2) : 0; h.push([s,T[3+Math.floor(R()*4)]+12,k,k ? 0.9 : hum(0.8)]); }
+        if(pick) h.length=0;
+        if(h.length) E(h[0][0],'blp',{h,v:X.blp,throw:0.2}); }
+      // where it begins: the drop
+      if(S.entry && !quiet){ E(lo,'crash',{v:id==='over' ? 1 : id==='power' ? 0.5 : 0.8}); E(lo,'boom',{v:id==='over' ? 1 : 0.75,d:id==='over' ? 1.8 : 1.3}); }
+      else if(!pick && b>0 && (b&3)===0 && X.snr) E(0,'crash',{v:0.45});
+      return Lz; }
+    // ---- a tunnel, beat by beat: the heart (a kick on every beat, the second half of its beat every other one: every one
+    //      on the last lap), the root held under it, the arpeggio on the home chord gone into the echo, the sonar climbing
+    //      (each tunnel its own way up); from the second lap the bass's off-beats come in with it; then the way out
+    function tube(S){ const {lo,hi,toB}=S, Lz=[], E=(s,v,p)=>Lz.push({s,v,p:p||{}}), c=CH.i, T=tones(c), K=[], ping=[], th=[], bs=[];
+      const lap=Math.floor(S.z/5), k=lap*2+(S.z%5>>1), PG=PING[k%4], sh=SHAPE[[0,3,2,0][k%4]].slice();
+      if(R()<0.5){ const alt=SHAPE[1+Math.floor(R()*3)]; for(let s=12;s<16;s++) sh[s]=alt[s]; }
+      for(let q=lo/4;q<hi/4;q++){ const g=toB-q, i=S.tb+q-lo/4;
+        E(q*4,'kick',{v:hum(0.92)}); K.push(q*4); if(((i&1)===0 || lap>=2) && g>1) E(q*4+3,'kick',{v:hum(0.5)});
+        if(lap>=1 && g>1) bs.push([q*4+2,c.b,2,hum(0.9)]);
+        ping.push([q*4,PG[i%PG.length],0.8+0.2*Math.min(1,i/6)]);
+        if(g<=4 && (g>3 || (q===lo/4 && S.entry))) E(q*4,'rev',{l:4*g,v:0.8});                                 // four beats from the way out (or all there is)
+        if(g===2) for(const s of [0,2]) th.push([q*4+s,[150,128][s>>1]*(0.96+R()*0.08),0.7]);
+        if(g===1){ for(let s=0;s<4;s++) th.push([q*4+s,[205,172,140,112][s]*(0.96+R()*0.08),0.75+0.08*s]); E(q*4+2,'snr',{v:0.8,g:1.6,spr:0.3}); } }
+      E(K[0],'pump',{at:K,d:0.5});
+      E(lo,'sub',{ns:[[lo,c.b,hi-lo]],v:0.95}); E(lo,'pad',{ns:c.pv,l:hi-lo,v:0.7,cut:1100});
+      if(bs.length) E(bs[0][0],'bas',{ns:bs,v:0.8});
+      E(0,'arp',{ns:sh.map((j,s)=>[s,T[j],1,s%4===0 ? 1 : 0.7]),v:0.9,cut:0.9,throw:0.4});
+      E(ping[0][0],'bel',{h:ping,v:1,throw:0.45,spr:0.4});
+      if(th.length) E(th[0][0],'toms',{h:th,v:1,spr:0.3});
+      return Lz; }
+    // ---- the charge into the last lap, by how many beats off the line is: the heart alone under the pad and one long
+    //      note; then the kit comes back and the snare doubles, eighths, sixteenths, thirty-seconds, the riser under it,
+    //      the note a step higher every bar; and a beat of dark before the line
+    function build(S){ const {lo,hi,toB,b}=S, Lz=[], E=(s,v,p)=>Lz.push({s,v,p:p||{}}), g0=toB-lo/4, K=[], roll=[];
+      const cn=g0>16 ? (b&1 ? 'VII' : 'VI') : g0>8 ? 'iv' : g0>4 ? 'Vs' : 'V', c=CH[cn], T=tones(c), m=Math.ceil(g0/4);
+      let dark=-1;
+      for(let q=lo/4;q<hi/4;q++){ const g=toB-q;
+        if(g<=1){ dark=q*4; continue; }
+        if(g>16){ if((q&1)===0){ E(q*4,'kick',{v:0.8}); E(q*4+3,'kick',{v:0.45}); K.push(q*4); } continue; }
+        E(q*4,'kick',{v:0.9}); K.push(q*4);
+        if(g>8) roll.push([q*4,0.6],[q*4+2,0.35+0.03*(16-g)]);
+        else if(g>4) for(let s=0;s<4;s++) roll.push([q*4+s,(s%2 ? 0.4 : 0.6)+0.04*(8-g)]);
+        else if(g>2) for(let s=0;s<4;s++) roll.push([q*4+s,0.7+0.05*(4-g)+(s ? 0 : 0.1)]);
+        else for(let s=0;s<4;s+=0.5) roll.push([q*4+s,0.8+0.05*s]); }
+      const end=dark>=0 ? dark : hi;
+      if(K.length) E(K[0],'pump',{at:K,d:0.5});
+      if(roll.length) E(roll[0][0],'roll',{h:roll,v:1});
+      if(end>lo){ E(lo,'sub',{ns:[[lo,c.b,end-lo]],v:0.9}); E(lo,'pad',{ns:c.pv,l:end-lo,v:0.95,cut:g0>16 ? 1500 : 1500+250*(16-g0)});
+        const open=g0>16 ? 0.5+0.04*Math.min(6,Math.max(0,b)) : 0.75+0.05*(16-g0);
+        E(0,'arp',{ns:SHAPE[g0>16 ? 0 : 1].map((k,s)=>[s,T[k],1,s%4===0 ? 1 : 0.7]).filter(x=>x[0]<end),v:0.9,cut:open,throw:0.2});
+        if(g0<=16){ const ns=[]; for(let s=lo;s<end;s+=(g0>8 ? 2 : 1)) ns.push([s,c.b,g0>8 ? 2 : 1,g0>8 ? 1 : (s%4===2 ? 1 : 0.75)]); if(ns.length) E(ns[0][0],'bas',{ns,v:0.8+0.02*(16-g0)}); }
+        const note=[19,22,24,27,31,35][Math.max(0,Math.min(5,6-m))], sus=g0>16 ? [20,22][b&1] : note;                    // the long note, a step up the chord a bar
+        E(lo,'ld',{ns:[[lo,sus,end-lo]],k:g0>8 ? 0 : 1,v:0.8+0.03*Math.max(0,8-m),spr:0.35,throw:0.2});
+        if(g0>16){ const h=[[0,T[3],1],[6,T[4],0.7],[8,T[5],0.8],[14,T[4],0.6]]; E(0,'bel',{h,v:0.7,throw:0.35,spr:0.45}); }
+        if(g0<=16){ const g1=toB-end/4; E(lo,'rise',{l:end-lo,f0:400*Math.pow(17,1-g0/16),f1:400*Math.pow(17,1-g1/16),v0:Math.max(0.02,1-g0/16),v1:Math.max(0.03,1-g1/16)}); }
+        if(g0>16 && S.entry && !quiet){ E(lo,'crash',{v:0.6}); E(lo,'boom',{v:0.8,d:1.6}); } }
+      if(dark>=0){ const m0={}; for(const k of CHANNELS) m0[k]=k==='fx' ? 1 : 0; A(dark-0.1,{a:'mix',m:m0,tc:0.015}); E(dark,'rev',{l:hi-dark,v:1.1}); E(dark,'zap',{up:1,v:1}); }
+      return Lz; }
+    // a bar's events kept to the steps lo..hi of a stretch that begins or ends inside the bar: rows that start outside it
+    // go, and a note or a held sound that would ring past the cut stops there
+    const clip=(Lz,lo,hi)=>{ if(lo<=0 && hi>=16) return Lz; const out=[], inn=(s)=>s>=lo-1e-6 && s<hi-1e-6, cut=hi<16;
+      for(const e of Lz){ const p=e.p;
+        if(p.at){ const at=p.at.filter(inn); if(at.length) out.push({s:at[0],v:e.v,p:Object.assign({},p,{at})}); continue; }
+        const k=p.h ? 'h' : p.ns && Array.isArray(p.ns[0]) ? 'ns' : null;
+        if(k){ const r=p[k].filter(x=>inn(x[0])).map(x=>{ if(cut && k==='ns' && x[0]+x[2]>hi){ const y=x.slice(); y[2]=hi-x[0]; return y; } return x; });
+          if(r.length) out.push({s:r[0][0],v:e.v,p:Object.assign({},p,{[k]:r})}); continue; }
+        if(!inn(e.s)) continue;
+        out.push(cut && p.l!=null && e.s+p.l>hi ? {s:e.s,v:e.v,p:Object.assign({},p,{l:hi-e.s})} : e); }
+      return out; };
+    if(!cont) ev.push({s:-0.18,v:'tun',p:{reset:1}});
+    for(const S of segs){ const Lz=S.id==='tube' ? tube(S) : S.id==='build' ? build(S) : band(S);
+      for(const e of clip(Lz,S.lo,S.hi)) ev.push(e);
+      const m={}; for(const k of CHANNELS) m[k]=1;
+      A(S.lo-0.2,{a:'mix',m,tc:0.01}); A(S.lo-0.2,{a:'energy',v:ENERGY[S.id]});
+      if(!L){ ev.push({s:S.lo,v:'tun',p:{on:S.id==='tube' ? 1 : 0,quiet:quiet && S.lo===0 ? 1 : 0}}); if(S.id==='tube') for(let s=S.lo+(S.entry ? 4 : 0);s<S.hi;s+=4) ev.push({s,v:'tun',p:{on:1,wow:1}}); } }
+    if(L) for(let s=0;s<16;s+=2) ev.push({s,v:'ear',p:{wow:s%4===0 ? 1 : 0}});
+    const info={n, segs:segs.map(S=>S.id+(S.b<0 ? '^' : '')+':'+S.lo+'-'+S.hi+(isFinite(S.toB) ? '/'+S.toB : '')).join(' '), follow:!!L, u:L ? +L.u.toFixed(4) : null, v:L ? +L.v.toFixed(5) : null, t:barT, ahead};
+    TRACE.push(info); if(TRACE.length>96) TRACE.shift();
+    return {ev, label:NAME[Z.id], sec:Z.id, pos:posOf(Z), pass, vh:info};
+  }
+  const MIX={ makeup:0.45, lowMid:-1.5, air:2.5, echoFb:0.32, echoRet:0.5, springRet:0.5, roomRet:0.6,
+    channels:{
+      kick:  {level:1.9,  pan:0,     echo:0,    spring:0,    chain:[['hp',28],['peak',55,2.5,1.1],['peak',300,-2,1],['lp',7000]]},
+      sub:   {level:0.5,  pan:0,     echo:0,    spring:0,    chain:[['hp',30],['drive',2.0],['trim',0.4],['lp',600]]},
+      bass:  {level:0.8,  pan:0,     echo:0,    spring:0.02, chain:[['hp',45],['peak',120,2,1],['peak',320,-3,1],['lp',3500]]},
+      snare: {level:1.25, pan:0,     echo:0.02, spring:0.16, chain:[['hp',170],['peak',1100,2.5,1],['hshelf',7000,-3]]},
+      toms:  {level:1.3,  pan:0,     echo:0.04, spring:0.22, chain:[['hp',70],['peak',180,2,1],['lp',5000]]},
+      hats:  {level:1.15, pan:0.2,   echo:0,    spring:0.06, chain:[['hp',5000],['hshelf',9000,-2]]},
+      blip:  {level:1.6,  pan:-0.3,  echo:0.16, spring:0.16, chain:[['hp',700],['lp',6500]]},
+      arp:   {level:1.5,  pan:0.15,  echo:0.2,  spring:0.18, chain:[['hp',220],['peak',2600,-2.5,1],['lp',8000]]},
+      pad:   {level:1.9,  pan:0, spread:0.6, echo:0, spring:0.3, chain:[['hp',150],['peak',400,-2,1],['peak',2800,-2,1]]},
+      lead:  {level:0.95, pan:0,     echo:0.16, spring:0.3,  chain:[['hp',180],['peak',2800,-1.5,1.2],['lp',9000]]},
+      bell:  {level:1.0,  pan:0.12,  echo:0.25, spring:0.4,  chain:[['hp',250]]},
+      fx:    {level:0.9,  pan:0,     echo:0.05, spring:0.3,  chain:[['hp',40]]},
+    } };
+  return {
+    title:'Vector Heart', bpm:BPM, key:-8, swing:0, echoSteps:3, voices,
+    lag:{ld:0.004, pad:0.006},
+    form:FORM, bars:TOTAL, loopFrom:LOOP, plan, lights, mix:MIX, hear, ear:EAR, road:EDGE, trace:TRACE,
+    courseNote:'the course song itself, produced, in the course key; it follows the listener through the tunnels and into the last lap',
   };
 })();
 /* "RECTA FINAL (PLASTILINA MIX)" — Play-Doh Juan's record: a claymation remix of Antonio
@@ -44198,8 +44871,57 @@ ${[...Array(9)].map((_,i)=>{ const a=(0.2+0.6*i/8)*Math.PI, x=100+64*Math.cos(a)
 `;   // (Ankhamun's card)
 
 // ---- NEO SLOT spartan ----
-// NIKANDROS's card (placeholder)
-OP_ART.spartan=`<circle cx="100" cy="110" r="80" fill="#c4202c" stroke="#141016" stroke-width="5"/>
+// NIKANDROS's card: a crimson disc ringed in bronze behind him (his shield's colours); the tall black horsehair crest on its
+// crimson holder; the dark bronze Corinthian helmet worn down, its openings cut wide (a nose guard between the eyes, two long
+// cheek guards framing the mouth), so the Neo head's star eyes act inside it: one brow level and one raised, one lid half
+// down, a set mouth with the corner of a smirk; sun-bleached hair falling either side, tied in crimson; the crimson cloak
+// pinned at the shoulder over the bronze cuirass; the aspis with its lambda at his side
+OP_ART.spartan=`<defs>
+  <radialGradient id="spaDisc" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#e8503e"/><stop offset=".55" stop-color="#b8222e"/><stop offset="1" stop-color="#7c101c"/></radialGradient>
+  <linearGradient id="spaBrz" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#b68636"/><stop offset=".4" stop-color="#7c5626"/><stop offset="1" stop-color="#46301a"/></linearGradient>
+</defs>
+<circle cx="100" cy="110" r="88" fill="url(#spaDisc)" stroke="#c9963c" stroke-width="4"/>
+<circle cx="100" cy="110" r="79" fill="none" stroke="#f3d27a" stroke-width="1.6" opacity=".55"/>
+<path d="M77,70 C70,48 60,32 57,15 C68,18 73,13 79,7 C85,13 94,13 100,5 C106,13 115,13 121,7 C127,13 132,18 143,15 C140,32 130,48 123,70 Z" fill="#1c1720" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M85,62 C81,44 76,30 73,19 M93,62 C91,44 88,28 87,16 M100,62 L100,14 M107,62 C109,44 112,28 113,16 M115,62 C119,44 124,30 127,19" fill="none" stroke="#4c4458" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M12,262 L22,216 C30,198 60,190 100,190 C140,190 170,198 178,216 L188,262 Z" fill="#b8222e" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M148,196 C166,202 174,210 178,218 L188,262 L158,262 C164,240 162,216 148,196 Z" fill="#7c101c" opacity=".6"/>
+<path d="M68,193 C78,189 122,189 132,193 L126,262 L74,262 Z" fill="url(#spaBrz)" stroke="#141016" stroke-width="4" stroke-linejoin="round"/>
+<path d="M100,202 L100,262 M80,212 C88,221 94,223 100,223 C106,223 112,221 120,212 M82,238 C90,243 96,244 100,244 C104,244 110,243 118,238" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+<path d="M22,216 C30,198 52,192 68,193 L72,214 C56,214 40,220 30,232 Z" fill="#d23a3a" opacity=".5"/>
+<circle cx="60" cy="205" r="8.5" fill="#c9963c" stroke="#141016" stroke-width="3.5"/><circle cx="60" cy="205" r="3" fill="#7c101c"/>
+<g stroke="#141016" stroke-width="4.5" stroke-linejoin="round">
+<path d="M46,134 C30,152 26,190 34,226 L57,222 C52,196 54,168 63,152 Z" fill="#e6c670"/>
+<path d="M154,134 C170,152 174,190 166,226 L143,222 C148,196 146,168 137,152 Z" fill="#e6c670"/>
+</g>
+<path d="M40,164 C36,184 38,204 42,220 M48,160 C46,182 48,204 51,218 M160,164 C164,184 162,204 158,220 M152,160 C154,182 152,204 149,218" fill="none" stroke="#b08d3e" stroke-width="2" stroke-linecap="round"/>
+<g fill="#b8222e" stroke="#141016" stroke-width="2.6" stroke-linejoin="round"><rect x="32" y="204" width="25" height="7.5" rx="2" transform="rotate(-8 44 208)"/><rect x="143" y="204" width="25" height="7.5" rx="2" transform="rotate(8 156 208)"/></g>
+<ellipse cx="100" cy="132" rx="60" ry="55" fill="#d6a06e" stroke="#141016" stroke-width="5"/>
+<path d="M155,110 C165,146 147,180 100,185 C134,176 152,150 150,122 Z" fill="#a66b42" opacity=".55"/>
+<path d="M62,101 C70,97 82,97 90,101" fill="none" stroke="#141016" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M108,96 C114,86 128,85 137,93" fill="none" stroke="#141016" stroke-width="6.5" stroke-linecap="round"/>
+<g transform="rotate(7 79 126)"><ellipse cx="79" cy="126" rx="13.5" ry="18.5" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="81" cy="131" rx="8.2" ry="11" fill="#141016"/><path d="M84,121.5 L85.5,125.3 L89.3,126.8 L85.5,128.3 L84,132.1 L82.5,128.3 L78.7,126.8 L82.5,125.3 Z" fill="#fdfbf4"/>
+<path d="M65,121 C68,106 90,106 93,121 C86,116 72,116 65,121 Z" fill="#c68a58" stroke="#141016" stroke-width="3.6" stroke-linejoin="round"/></g>
+<g transform="rotate(-7 121 124)"><ellipse cx="121" cy="124" rx="13.5" ry="19.5" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="123" cy="129" rx="8.2" ry="11.5" fill="#141016"/><path d="M126,118.5 L127.5,122.3 L131.3,123.8 L127.5,125.3 L126,129.1 L124.5,125.3 L120.7,123.8 L124.5,122.3 Z" fill="#fdfbf4"/></g>
+<path d="M84,163 C93,168 106,167 117,158" fill="none" stroke="#141016" stroke-width="4.6" stroke-linecap="round"/>
+<path d="M117,153 C121,155 121,160 118,162" fill="none" stroke="#141016" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M96,176 C99,178 101,178 104,176" fill="none" stroke="#141016" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<path d="M36,150 C30,120 34,92 48,76 C60,62 80,54 100,54 C120,54 140,62 152,76 C166,92 170,120 164,150 L156,176 C153,186 143,188 139,180 C134,170 133,158 134,146 C147,141 152,124 147,108 C142,97 124,93 112,98 L107,99 L105,142 C104,149 96,149 95,142 L93,99 L88,98 C76,93 58,97 53,108 C48,124 53,141 66,146 C67,158 66,170 61,180 C57,188 47,186 44,176 Z" fill="url(#spaBrz)" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M50,100 C52,80 72,65 96,62" fill="none" stroke="#f3d27a" stroke-width="3.2" stroke-linecap="round" opacity=".7"/>
+<path d="M44,150 C40,134 40,118 44,104 M156,150 C160,134 160,118 156,104" fill="none" stroke="#2c1e10" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+<path d="M56,90 C68,84 84,84 93,90 M107,90 C116,84 132,84 144,90" fill="none" stroke="#e0b455" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+<g fill="#f3d27a" stroke="#141016" stroke-width="1.6"><circle cx="50" cy="168" r="2.6"/><circle cx="150" cy="168" r="2.6"/></g>
+<path d="M73,72 C82,62 118,62 127,72 L125,56 C116,50 84,50 75,56 Z" fill="#b8222e" stroke="#141016" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M77,60 C86,55 114,55 123,60" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round"/>
+<g transform="translate(160,216)">
+<circle r="36" fill="url(#spaBrz)" stroke="#141016" stroke-width="5"/>
+<circle r="27.5" fill="#c9963c" stroke="#141016" stroke-width="2.6"/>
+<path d="M0,-20 L16,17 H7.5 L0,-2 L-7.5,17 H-16 Z" fill="#b8222e" stroke="#141016" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M-27,-15 A31,31 0 0 1 -8,-30" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</g>
+<path d="M30,34 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2 Z" fill="#fffdf2" stroke="#f3d27a" stroke-width="1"/>
 `;   // (Nikandros's card)
 
 // ---- NEO SLOT khan ----
@@ -44269,6 +44991,61 @@ OP_ART.khan=`<defs>
 <circle cx="8" cy="2" r="2.2" fill="#141016" stroke="none"/><path d="M12,8 C14,12 18,12 18,8" fill="none" stroke="#cf9424" stroke-width="2.4"/></g>
 <path d="M28,32 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2 Z" fill="#fffdf2" stroke="#f4cd62" stroke-width="1"/>
 `;   // (Bataar Khan's card)
+
+// ---- NEO SLOT junseo ----
+// KWON JUN-SEO's card: a club-light disc ringed in gold, grooved like a record; the
+// white track jacket and its tall collar with the two black stripes; the headphones round his neck, black and gold, each cup
+// a ring of purple light; the Neo head in a golden tan, star eyes under lazy lids, one brow up, the knowing smirk; the shaved
+// side with its razor line and the silver hoop; the two-tone quiff swept up and over, its tips flicked; and on his shoulder
+// the Taegeuk patch, to its construction (the disc's red above and blue below, the four trigrams on the diagonals)
+OP_ART.junseo=`<defs>
+  <radialGradient id="kwnBg" cx=".5" cy=".45" r=".62"><stop offset="0" stop-color="#ffd9f4"/><stop offset=".42" stop-color="#c77dff"/><stop offset=".8" stop-color="#6a2fd0"/><stop offset="1" stop-color="#35157e"/></radialGradient>
+  <clipPath id="kwnUp"><rect x="-.6" y="0" width="1.2" height=".6"/></clipPath>
+</defs>
+<circle cx="100" cy="112" r="88" fill="url(#kwnBg)" stroke="#f8d86c" stroke-width="4"/>
+<g fill="none" stroke="#fff4ff" opacity=".42"><circle cx="100" cy="112" r="80" stroke-width="1.4"/><circle cx="100" cy="112" r="69" stroke-width="1"/><circle cx="100" cy="112" r="58" stroke-width="1"/></g>
+<path d="M22,40 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2 Z" fill="#fffdf2" stroke="#f8d86c" stroke-width="1"/><path d="M178,58 l1.5,4.5 4.5,1.5 -4.5,1.5 -1.5,4.5 -1.5,-4.5 -4.5,-1.5 4.5,-1.5 Z" fill="#fffdf2"/>
+<path d="M14,262 L22,216 C30,198 60,190 100,190 C140,190 170,198 178,216 L186,262 Z" fill="#f7f5f0" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M152,197 C168,202 176,212 178,222 L184,262 L162,262 C166,236 162,212 152,197 Z" fill="#bdbbd8" opacity=".5"/>
+<g fill="none" stroke="#1a181e" stroke-width="3.2" stroke-linecap="round"><path d="M31,216 C27,232 25,246 23,260 M39,211 C35,228 33,246 31,260"/><path d="M169,216 C173,232 175,246 177,260"/></g>
+<g fill="none" stroke-linecap="round"><path d="M44,196 C36,180 33,166 34,152 M156,196 C164,180 167,166 166,152" stroke="#141016" stroke-width="10"/><path d="M44,196 C36,180 33,166 34,152 M156,196 C164,180 167,166 166,152" stroke="#d6a02a" stroke-width="3"/></g>
+<path d="M22,146 C14,190 52,224 100,224 C148,224 186,190 178,146 L160,142 C162,176 132,198 100,198 C68,198 38,176 40,142 Z" fill="#f7f5f0" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M176,160 C174,192 142,220 100,221 C124,216 160,198 166,158 Z" fill="#bdbbd8" opacity=".5"/>
+<g fill="none" stroke="#1a181e" stroke-width="3.6"><path d="M27,150 C22,188 58,217 100,217 C142,217 178,188 173,150"/><path d="M33,149 C30,184 62,210 100,210 C138,210 170,184 167,149"/></g>
+<ellipse cx="100" cy="132" rx="62" ry="56" fill="#df9b49" stroke="#141016" stroke-width="5"/>
+<path d="M156,108 C166,146 146,182 100,186 C136,176 154,150 152,120 Z" fill="#a8642a" opacity=".5"/>
+<ellipse cx="62" cy="148" rx="11" ry="7" fill="#ee7a52" opacity=".4"/><ellipse cx="138" cy="146" rx="11" ry="7" fill="#ee7a52" opacity=".4"/>
+<path d="M146,92 C155,100 161,114 162,134 L150,136 C150,119 146,105 138,96 Z" fill="#553622" opacity=".82"/>
+<path d="M145,106 L160,119" fill="none" stroke="#f2bc70" stroke-width="3" stroke-linecap="round"/>
+<circle cx="165" cy="155" r="9" fill="none" stroke="#141016" stroke-width="7.4"/><circle cx="165" cy="155" r="9" fill="none" stroke="#c9cfdd" stroke-width="3.8"/><path d="M157.6,150.5 C159.4,147.6 162,146.2 165,146" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><path d="M172.4,159.5 C170.6,162.4 168,163.8 165,164" fill="none" stroke="#7d8496" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M64,101 C73,96 85,96 93,100 M107,95 C114,86 128,86 137,94" fill="none" stroke="#141016" stroke-width="6.5" stroke-linecap="round"/>
+<g transform="rotate(8 85 118)"><ellipse cx="85" cy="118" rx="14" ry="20" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="89" cy="124" rx="8.5" ry="12" fill="#141016"/><path d="M92,112.5 L93.5,116.3 L97.3,117.8 L93.5,119.3 L92,123.1 L90.5,119.3 L86.7,117.8 L90.5,116.3 Z" fill="#fdfbf4"/>
+<path d="M71.44,113 A14,20 0 0,1 98.56,113 Z" fill="#c9853a" stroke="#141016" stroke-width="4.5" stroke-linejoin="round"/></g>
+<g transform="rotate(-8 115 118)"><ellipse cx="115" cy="118" rx="14" ry="20" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="119" cy="124" rx="8.5" ry="12" fill="#141016"/><path d="M122,112.5 L123.5,116.3 L127.3,117.8 L123.5,119.3 L122,123.1 L120.5,119.3 L116.7,117.8 L120.5,116.3 Z" fill="#fdfbf4"/>
+<path d="M102.17,110 A14,20 0 0,1 127.83,110 Z" fill="#c9853a" stroke="#141016" stroke-width="4.5" stroke-linejoin="round"/></g>
+<path d="M70,152 C82,174 120,172 134,144 C118,158 90,162 70,152 Z" fill="#3a1214" stroke="#141016" stroke-width="4" stroke-linejoin="round"/>
+<path d="M81,158.5 C96,163 114,160 126,151.5 L123,157 C112,164 96,166 85,163 Z" fill="#fdfbf4"/>
+<path d="M92,168 C99,163 108,163 114,166 C108,170 98,171 92,168 Z" fill="#e0584a"/>
+<path d="M131,139 C136,139 139,143 138,148 M66,154 C67,150 70,148 73,150" fill="none" stroke="#141016" stroke-width="3" stroke-linecap="round"/>
+<path d="M146,92 C150,74 146,58 134,48 C142,40 138,28 126,26 C108,4 72,2 54,20 C38,24 24,38 18,58 C28,50 38,50 44,54 C32,64 26,78 28,92 C36,80 46,76 54,76 C50,84 50,94 54,102 C62,92 74,86 86,86 C104,78 128,82 140,94 C142,93 144,92 146,92 Z" fill="#1c1418" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M133,47 C113,20 70,14 32,46 C68,22 110,27 133,47 Z M137,69 C114,45 74,42 37,80 C70,50 110,51 137,69 Z M126,85 C108,73 84,71 62,84 C82,76 106,77 126,85 Z" fill="#c98a48"/>
+<g fill="none" stroke-linecap="round" stroke="#42323c" stroke-width="2.4"><path d="M138,58 C120,34 84,28 50,44 M132,79 C112,62 82,60 56,72"/></g>
+<path d="M18,58 C26,49 35,48 42,52 C33,52 25,54 18,58 Z M28,92 C33,80 42,75 51,75 C42,78 34,84 28,92 Z M54,102 C57,95 62,90 68,88 C62,92 58,96 54,102 Z" fill="#e2aa62"/>
+<g stroke="#141016"><circle cx="58" cy="208" r="21" fill="#1e1b24" stroke-width="4.5"/><circle cx="142" cy="208" r="21" fill="#1e1b24" stroke-width="4.5"/></g>
+<g fill="none"><circle cx="58" cy="208" r="18" stroke="#d6a02a" stroke-width="2.4"/><circle cx="142" cy="208" r="18" stroke="#d6a02a" stroke-width="2.4"/>
+<circle cx="58" cy="208" r="11" stroke="#7a2fe0" stroke-width="8" opacity=".55"/><circle cx="142" cy="208" r="11" stroke="#7a2fe0" stroke-width="8" opacity=".55"/>
+<circle cx="58" cy="208" r="11" stroke="#b45cff" stroke-width="4.6"/><circle cx="142" cy="208" r="11" stroke="#b45cff" stroke-width="4.6"/>
+<circle cx="58" cy="208" r="11" stroke="#f4d8ff" stroke-width="1.5"/><circle cx="142" cy="208" r="11" stroke="#f4d8ff" stroke-width="1.5"/></g>
+<path d="M44,196 C46,192 49,189 53,188 M128,196 C130,192 133,189 137,188" fill="none" stroke="#6c6680" stroke-width="2.2" stroke-linecap="round"/>
+<g transform="translate(165,242) rotate(-12) scale(11.5,-11.5)"><rect x="-1.62" y="-1.12" width="3.24" height="2.24" rx=".12" fill="#ffffff" stroke="#141016" stroke-width=".16"/>
+<g transform="rotate(146.31) scale(1,-1)"><circle r=".5" fill="#0047a0"/><circle r=".5" fill="#cd2e3a" clip-path="url(#kwnUp)"/><circle cx=".25" r=".25" fill="#cd2e3a"/><circle cx="-.25" r=".25" fill="#0047a0"/></g>
+<g fill="#000000"><g transform="rotate(146.31)"><rect x=".75" y="-.25" width=".0833" height=".5"/><rect x=".875" y="-.25" width=".0833" height=".5"/><rect x="1" y="-.25" width=".0833" height=".5"/></g>
+<g transform="rotate(326.31)"><path d="M.75,-.25h.0833v.2292h-.0833Z M.75,.0208h.0833v.2292h-.0833Z M.875,-.25h.0833v.2292h-.0833Z M.875,.0208h.0833v.2292h-.0833Z M1,-.25h.0833v.2292h-.0833Z M1,.0208h.0833v.2292h-.0833Z"/></g>
+<g transform="rotate(33.69)"><path d="M.75,-.25h.0833v.2292h-.0833Z M.75,.0208h.0833v.2292h-.0833Z M.875,-.25h.0833v.5h-.0833Z M1,-.25h.0833v.2292h-.0833Z M1,.0208h.0833v.2292h-.0833Z"/></g>
+<g transform="rotate(213.69)"><path d="M.75,-.25h.0833v.5h-.0833Z M.875,-.25h.0833v.2292h-.0833Z M.875,.0208h.0833v.2292h-.0833Z M1,-.25h.0833v.5h-.0833Z"/></g></g></g>
+`;   // (Kwon Jun-seo's card)
 
 const OP_SVG={}; for(const k in OP_ART) OP_SVG[k]=opSvg(k);
 
@@ -44645,7 +45422,7 @@ const TRACKS=[
   // wireframe over near-black. No lit surfaces anywhere on this course — the road is an
   // unlit neon grid, the understructure is a lattice of light, the scenery is floating
   // wireframe solids, and the tunnels are hoops of pure line. vector:true drives all of it.
-  {name:'Vera', sc:2.00, wig:0.22, laps:4, vector:true, key:4, tempo:184, sky:0x05060f, tunnels:[[0.22,0.30],[0.60,0.68]],
+  {name:'Vera', sc:2.00, wig:0.22, laps:4, vector:true, key:4, tempo:184, sky:0x05060f, tunnels:[[0.22,0.30],[0.60,0.68]], courseStyle:'courseVera',
    // the phosphor (VECTOR VEIN, third pass): the lines glow and leave an afterglow, a violet haze lit by them lies about the
    // road and fills the void below it, and far off the trace shimmers
    lux:{bloom:1.55, thr:0.96, knee:0.3, persist:0.8, vig:0.22, mist:0.42, mistH:55, mistDen:0.0024, mistAir:0.00014, mistCol:0x2c1868,
@@ -47893,8 +48670,15 @@ function veraPhosphor(P, ccx, ccz){
 }
 function veraTick(P, tsec){
   // THE BEAT: the display throbs on the downbeat; a ring runs out over the grid from the phage each bar; the glow with it
-  { const B=beatOf(tsec), still=wlRM(), ph=B.phase||0, bar=B.bar||0, beat=still?0:Math.exp(-ph*5.0)*(bar<1?1.0:0.6);
+  { const B=beatOf(tsec), still=wlRM(), ph=B.phase||0, bar=B.bar||0; let beat=still?0:Math.exp(-ph*5.0)*(bar<1?1.0:0.6);
     const me=racers.find(r=>r.you), boost=me && me.boostT>0 ? 1 : 0;
+    // ...and with the course's own record on the air ("Vector Heart", which says what its light is: song.lights) the throb and
+    // the glow are the record's, not the plain clock's: low through the power-on and the verses, up in the heartline, a ping a
+    // beat inside a tunnel, a flash on the way out of one and on the line into the last lap (the ring keeps the bar's clock)
+    const vh=SONG_ENGINE.songs.vectorHeart;
+    if(vh && vh.lights && !still && B.src==='station' && B.h && B.h.song===vh){ const x=B.beats+(B.k||0), n=Math.floor(x/4), L=vh.lights(n, x-4*n, P.vl||(P.vl={}));
+      if(L && L.lvl===L.lvl) beat=Math.min(1.3, Math.max(0, (L.lvl-0.3)*0.75)); }
+    if(tsec!==P.lt){ P.lt=tsec; veraListen(vh, me); }   // (a frame that stands still, a race held by a tool, tells the record nothing: it hears no listener, not a frozen one)
     VERA_U.uT.value=tsec; VERA_U.uThrob.value=1+0.22*beat;
     if(P.ringC){ const k=bar/4; VERA_U.uRing.value.set(P.ringC[0], P.ringC[1], 30+k*1500, still?0:(1-k)*(1-k)); }
     if(P.motes) P.motes.uniforms.uH.value=(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height;
@@ -47906,6 +48690,13 @@ function veraTick(P, tsec){
   if(P.phage) P.phage.rotation.y=tsec*0.07;
   if(P.helix) for(const h of P.helix) h.g.rotation.y=tsec*h.w;
 }
+// FOR THE COURSE RECORD ("Vector Heart"): where its listener is (you, or the kart you are watching), in laps, on every frame of a
+// race on Vera that moves. The record is told (song.hear) and does not look: it touches nothing of the game's, so the deploy can
+// set it in a file of its own (tools/slim-page.mjs), and until that file has come there is no one to tell
+function veraListen(vh, me){
+  if(!vh || !vh.hear || state!=='race') return;
+  const r=me && me.spectator && me._specT ? me._specT : me; if(!r || !isFinite(r.prog)) return;
+  vh.hear((r.lap|0)+((!r._cp && r.prog>0.6) ? 0 : r.prog)); }   // (behind the line with no lap begun: still the start)
 
 /* ============== ARCADE KIT (Trixie) ============== *
  * Trixie is Pixie's circuit taken the whole way: not voxel PROPS standing on a void, but a
@@ -99527,6 +100318,648 @@ Object.defineProperty(NEO_BASE, 'khan', { enumerable:true, configurable:true, ge
 NEO_LOOK.khan={react:7.0, zeta:0.9, turn:1.0, chin:0.2, lid:0.95, smug:1.2, smirk:0.2, wink:0.2, tilt:0.1, grump:0.3, det:0.8, wary:0.35, cur:1.0, blink:4.5, nod:0, ov:2.65, ovH:1.0, idle:6.5};   // BATAAR: an easy, generous look round; a grin over the shoulder every few seconds; a long memory for faces
 NEO_HEAVY.khan=2;
 
+// ---- NEO SLOT junseo ----
+/* ============== KWON JUN-SEO (id junseo): a new racer on the Neo Proto template ============== *
+ * A young Seoul idol who also plays the club's last set, as a 1930s cartoon, on the Neo kit (Proto's flow body, Sammy's cel
+ * light, Dash's face and beat, the look back). All confidence: a lazy, knowing smirk, a finger heart for whoever is behind
+ * him, and every move a piece of choreography landed ON the beat. He is nobody's version: a new character with his own
+ * tables (bark, comic text, item, tail style, look, station), all keyed on junseo. Drawn from the owner's picture: the big
+ * two-tone quiff over a shaved side, a silver hoop, a white track jacket with a tall striped collar and the Taegeuk on it,
+ * studio headphones with rings of purple light.
+ * TASTE (the rules this kit is built to): the face is the template's; his character is in the hair, the jacket, the
+ * headphones, the hoop and how he moves. The flag is drawn to its official construction (the disc's red above and blue
+ * below with their heads by the hoist and the fly, the four trigrams on the diagonals in their places, white, red, blue and
+ * black only), upright to the chase camera, never bent into a pattern, never tinted or flashed by his light show (it
+ * only shares the cloth's shade and the dark), never a gag. No real
+ * performer, group, song, label or light stick; his lines are plain English with one Korean word (gaja: "let's go").
+ *   SKIN      a golden tan, the tail the same. An undercut painted in the skin (it turns with the face as it looks back):
+ *             a fade from the temples round the nape, and on his left side one clean razor line.
+ *   HAIR      the quiff: nine flat tapered locks over a cap, swept up off the brow and back and over to his right, their
+ *             tips flicked; near-black, a caramel streak along the back of the big locks and caramel tips. On the tuft's
+ *             spring: it bounces on the beat, streams with speed, and flops over his brow when he is hit.
+ *   HOOP      a silver ring in his left ear, in the face rig (it turns with the face), on a spring of its own; polished
+ *             metal (bands of sky and ground that move as he does, a hard highlight).
+ *   JACKET    a white track jacket bound to the skin (it bends with the swim): puffed, two black stripes down each side,
+ *             a ribbed striped hem, and a tall collar round the back of his head, white with two black stripes. The
+ *             collar folds down on the side he looks back over, so it never crosses his face. On the back, where the
+ *             chase camera sees it: the Taegeuk patch.
+ *   PHONES    his co-star: big studio headphones, black with gold trim, each cup a ring of purple light. They hang round
+ *             his neck (the cups pumping like speakers on every beat), and slide up over his ears when he boosts or
+ *             wins, the band riding over the quiff. One mesh: the band is laid along an arch by its shader, the cups
+ *             set by two matrices, so it can be narrow round a neck and wide over a head.
+ *   ARMS      two rubber hoses (Tony's bend) in white sleeves with ribbed cuffs, and bare toon hands in his own skin
+ *             (three fingers and a thumb): a pointing hand, an open hand, and the finger heart. Out only for a gag.
+ *   HIS LIGHT his showpiece is THE RINGS, and they follow the music. One uniform (uKwGl) lights the two rings, the spill
+ *             of violet they throw on the white collar and jacket, and his halo. While the record is quiet: a comet of
+ *             light runs round each ring, a step a beat. In the drops the rings blaze whole, violet to pink to white, and
+ *             the white jacket takes the colour. On an accent they flash. Where the record stops they go dark, then
+ *             relight. A record that says what its light is (song.lights) is followed bar by bar; with any other music
+ *             he keeps the plain beat clock (a step a beat, a flash on the one of every fourth bar).
+ *   GAGS      BOOST: THE DROP. The headphones slide up over his ears, his left hand goes to the cup, his right arm
+ *             punches a point at the sky on every beat, and the rings blaze.
+ *             PASS: a wink, and on the next beat a FINGER HEART (thumb and forefinger crossed) held up at his side for
+ *             whoever he passed, on the side they are on; a little heart pops off his fingertips and drifts back to them.
+ *             PASSED: one brow up, "oh?": he is not bothered.
+ *             LOOK BACK: the smirk over the shoulder; the collar folds down on that side.
+ *             HIT: the quiff flops over his brow and the rings flicker out. When he has stopped, on the next beat: THE
+ *             HAIR FLICK (his own phrase, kwFlick): the chin drops, the head snaps up and round, his hand goes through
+ *             the quiff front to back, it springs up again with a glint, and the rings relight. (Never longer than a few
+ *             seconds of wall time.)
+ *             GRID (and the select stage): the booth nod (kwNod), and the POINT CHOREOGRAPHY (kwPoint): four hits on four
+ *             beats, the hips snapping one way and the other: point up and out, point across, the other hand up and
+ *             out, both at the road ahead.
+ *             WIN: the headphones up, the point choreography, then THE BOW (kwBow): arms thrown wide, a hand to his
+ *             chest and a deep bow held for two beats. Only the winner: a loser's quiff droops, his rings go dark and
+ *             the headphones stay round his neck.
+ *             HIS ITEM: the Hit Single, a record that spins down the road with its label alight.
+ *   MANNER    (THE NEO ACTOR, KWN.act) a performer: quick, precise, on every beat, chin up. The arms follow the actor's
+ *             phrase, so wherever kwPoint, kwBow or kwFlick plays (the grid, a lap, the finish, the select stage's tap)
+ *             the hands do their part.
+ * He has no produced record yet: his station (107.1 FINGER HEART FM) is a house groove on the grid synth with a hook of
+ * its own. Everything here keeps time with the shared beat clock. */
+const kwSm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+const kwMix=(A,B,t)=>[A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t];
+const kwMir=(p,s)=>[p[0]*s, p[1], p[2]];
+const KWN_EXPR={
+  rest:   {lidL:0.4,lidR:0.52,slant:0.08,lidD:-0.95,lidDC:0.3,brL:0.1,brR:0.44,brT:0.1,brA:0.3,mW:1.14,mO:0,mC:0.62,mS:0.7,chk:0.5,gx:0.25,ht:0.05,hp:-0.03},      // the lazy, knowing smirk
+  pass:   {lidL:-0.95,lidR:0.64,slant:0.06,lidD:-0.9,lidDC:0.5,brL:0.04,brR:0.52,brT:0.04,brA:0.4,mW:1.32,mO:0.34,mC:1.02,mT:1,mS:0.45,chk:0.9,ht:0.1},        // a wink and a grin (the heart is the hand's)
+  passed: {lidL:0.92,lidR:0.86,lidD:-1.0,brL:0.7,brR:0.26,brT:-0.08,brA:0.3,mW:0.66,mO:0.14,mC:-0.1,mR:0.6,chk:0,gx:0.4},                                  // "oh?"
+  hit:    {lidL:1.1,lidR:1.1,pup:0.6,eyeS:1.08,brL:0.7,brR:0.66,brT:-0.25,brA:0.15,mW:0.7,mO:0.5,mC:-0.1,mR:0.8,chk:0},
+  take:   {lidL:1.2,lidR:1.2,pup:0.42,eyeS:1.2,pop:0.8,brL:0.82,brR:0.8,brT:-0.3,brA:0.25,mW:0.9,mO:1.0,mC:0,mR:0.8,chk:0,hp:-0.06},
+  angry:  {lidL:0.5,lidR:0.5,slant:0.2,lidD:-0.9,lidDC:0.2,brL:-0.04,brR:-0.04,brT:0.34,brA:0,mW:0.76,mO:0,mC:-0.35,chk:0},                               // "not the hair"
+  boost:  {lidL:0.72,lidR:0.72,slant:0.16,lidD:-0.85,lidDC:0.5,brL:0.14,brR:0.14,brT:0.2,brA:0.3,mW:1.42,mO:0.72,mC:1.05,mT:1,mTg:0.25,chk:0.9,hp:-0.08},  // the drop
+  fire:   {lidL:-0.9,lidR:0.64,slant:0.12,lidD:-0.95,lidDC:0.3,brL:0,brR:0.36,brT:0.2,brA:0.1,mW:0.9,mO:0,mC:0.45,mS:0.5,chk:0.4},
+  win:    {lidL:0.95,lidR:0.95,lidD:0.3,lidDC:1,brL:0.56,brR:0.56,brT:-0.16,brA:0.5,mW:1.5,mO:0.85,mC:1.2,mT:1,mTg:0.3,chk:1,hp:-0.12},
+  lose:   {lidL:0.5,lidR:0.5,slant:-0.2,lidD:-1.0,lidDC:0.1,brL:0.32,brR:0.32,brT:-0.34,brA:0.1,mW:0.74,mO:0,mC:-0.4,chk:0,gy:-0.3,hp:0.14},
+  tired:  {lidL:0.36,lidR:0.4,lidD:-0.85,lidDC:0.1,brL:0.16,brR:0.2,brT:-0.22,brA:0.1,mW:0.84,mO:0.12,mC:0.05,chk:0.15,gy:-0.15,hp:0.06},
+  check:  {lidL:0.5,lidR:0.64,lidD:-0.9,lidDC:0.4,brL:0.1,brR:0.52,brT:0.05,brA:0.4,mW:1.22,mO:0.14,mC:0.86,mT:1,mS:0.6,chk:0.7},                        // the look back: the smirk over the shoulder
+  // his own: the hair flick (eyes shut, chin up, pleased with it) and the bow (eyes shut over a small smile)
+  flick:  {lidL:-0.9,lidR:-0.9,lidD:-1.0,brL:0.5,brR:0.56,brT:-0.1,brA:0.5,mW:1.06,mO:0,mC:0.7,mS:0.5,chk:0.6,hp:-0.12},
+  bowed:  {lidL:0.95,lidR:0.95,lidD:0.28,lidDC:1,brL:0.36,brR:0.36,brT:-0.12,brA:0.5,mW:1.14,mO:0,mC:0.9,chk:0.8},
+};
+// and for a sheet or a film (race_pose): the heart, the point, the headphones up, the drop, the dark
+Object.assign(KWN_EXPR, { back:KWN_EXPR.check, heart:KWN_EXPR.pass, point:Object.assign({}, KWN_EXPR.rest, {brL:0.4, brR:0.5, mW:1.3, mO:0.3, mC:0.95, mT:1, chk:0.8, hp:-0.08}),
+  phones:KWN_EXPR.boost, drop:Object.assign({}, KWN_EXPR.rest, {brT:0.14, mW:1.26, mC:0.85, chk:0.7}), dim:KWN_EXPR.rest,
+  wary:Object.assign({}, NEO_LOOKS.wary, {brL:0.46, brR:0.46, mW:0.86, mO:0.16}) });
+const KWN_LIST=NEO_LIST.concat(['flick','bowed','heart','point','phones','drop','dim']);
+const KWN_EV=neoEV(KWN_EXPR, KWN_LIST, 0);
+// his own phrases for THE NEO ACTOR. The booth nod (kwNod): the chin down ON every beat, the shoulders rolling over two bars.
+// The point choreography (kwPoint): four hits on four beats, the hips snapping to one side and the other, the head tilted
+// against them, a little drop into each. The bow (kwBow): down over a beat, held for two, up. The hair flick (kwFlick): the
+// chin drops, then the head snaps up and round ON the beat (the quiff thrown back), and settles.
+NEO_MOVES.kwNod={n:8, f(c,b,u){ const w=NA_W(u,0.08,0.12), k=Math.cos(Math.PI*b); c.hp=0.2*k*k*w-0.03*w; c.br=0.07*NA_S(b/4)*w; c.hr=0.05*NA_S(b/4)*w; c.sw=1.3*w; c.happy=0.3*w; }};
+NEO_MOVES.kwPoint={n:4, face:'smug', f(c,b,u,n,d){ const w=NA_W(u,0.05,0.12), i=Math.floor(b), f=b-i, s=(i===3 ? 0 : (i%2 ? -1 : 1))*d, snap=1-Math.exp(-f*9), hit=Math.exp(-f*7);
+  c.bw=0.15*s*snap*w; c.hr=-0.15*s*snap*w; c.br=0.08*s*snap*w; c.by=(0.14-0.3*hit)*w; c.sq=0.06*hit*w; c.hp=(i===3 ? -0.14 : -0.05)*w; c.happy=0.6*w; c.calm=0.7*w; }};
+NEO_MOVES.kwBow={n:4, face:'calm', f(c,b){ const w=dbSm5((b-0.5)/0.7)*(1-dbSm5((b-2.9)/0.9)), up=NA_P(b/0.7); c.hp=0.58*w-0.1*up; c.by=-0.32*w+0.2*up; c.bp=0.1*w; c.calm=1; c.happy=0.5; }};
+NEO_MOVES.kwFlick={n:2.5, face:'sly', f(c,b,u,n,d){ const a=NA_P(b/0.62), k=dbSm5((b-0.42)/0.16)*(1-dbSm5((b-1.5)/0.9)); c.hp=0.26*a-0.24*k; c.hy=0.34*d*k; c.hr=0.12*d*k; c.sq=0.06*a-0.03*k; c.flick=b>0.46&&b<0.68?1:0; c.blink=b<0.2?1:0; c.calm=0.8; }};
+
+// ---- HIS LIGHT, for every shader of his that it reaches. uKwGl: how lit (0.15 a glimmer, 1 full, past 1.5 a flash), the
+// count (the comet steps round the rings with it, an eighth of a turn a step), dark (1: off), and a flash (0..1). kwnTick
+// writes it, from his record's own light score when one is playing (song.lights).
+// METAL is polished: bands of sky and ground taken from where the surface mirrors (they move as he does), a hard highlight.
+const KWN_GLSL=(()=>{ const V=tonyV3; return `
+uniform vec4 uKwGl;
+const vec3 KW_V=${V('#a24bff')}, KW_VD=${V('#2c0f5c')}, KW_P=${V('#ff62c8')}, KW_WH=${V('#fff4ff')}, KW_NIGHT=${V('#06040e')},
+  KW_GD=${V('#6a430e')}, KW_G=${V('#d6a02a')}, KW_GL=${V('#f8d86c')}, KW_GH=${V('#fff8d8')},
+  KW_SD=${V('#3c4050')}, KW_S=${V('#a4acc0')}, KW_SL=${V('#e8ecf6')}, KW_SH=${V('#ffffff')},
+  KW_W=${V('#f7f5f0')}, KW_WS=${V('#bdbbd8')}, KW_BK=${V('#26232c')}, KW_BKS=${V('#0e0d12')};
+float kwHeat(){ return clamp((uKwGl.x-0.45)/0.55,0.0,1.0)*(1.0-uKwGl.z); }
+vec3 kwNight(vec3 c){ return mix(c, c*0.16+KW_NIGHT, 0.85*uKwGl.z); }
+vec3 kwLight(float a){
+  float lit=1.0-uKwGl.z, h=kwHeat(), t=fract(a-uKwGl.y*0.125), comet=pow(1.0-t,2.6), b=mix(0.22+1.0*comet, 1.0, h);
+  vec3 c=mix(KW_V, KW_P, 0.4*comet*(1.0-h)+0.28*h); c=mix(c, KW_WH, clamp(0.18*h*h+0.75*uKwGl.w,0.0,0.85));
+  return c*(0.3+0.85*b*(0.4+0.6*min(uKwGl.x,1.6)))*lit+KW_VD*0.3*(1.0-lit); }
+vec3 kwMetal(vec3 dk, vec3 md, vec3 lt, vec3 hi, vec3 n, vec3 v, float hr){
+  float e=reflect(-v,n).y, ew=fwidth(e)*0.7+2e-3, hw=fwidth(hr)*0.7+1e-4;
+  vec3 c=mix(dk, md, smoothstep(-0.4-ew,-0.4+ew,e)); c=mix(c, lt, smoothstep(0.1-ew,0.1+ew,e)); c=mix(c, md, 0.55*smoothstep(0.6-ew,0.6+ew,e));
+  c=mix(c, hi, smoothstep(0.95-hw,0.95+hw,hr)); return kwNight(c); }`; })();
+
+// ---- the paint: in the skin's fragment shader. On the head (turned with the face as it looks back, as kitBeardFx's beard
+// is): THE UNDERCUT. From the temples round the nape, from under the quiff down to a clean line: stubble in a fade (darker
+// up under the hair, lighter to its edge), and on his left side one razor line of bare skin, slanting down to the back. And a
+// warm shine on his skin (the template's white gloss softened in his own uGloss and warmed here).
+const KWN_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEAD_RZ).toFixed(3);
+  return { key:'kwn-1',
+  vpars:'attribute vec3 aZT; varying vec3 vZT;', vmain:' vZT=aZT;',
+  fpars:'varying vec3 vZT; uniform float uKwTurn; uniform vec4 uNeoSq;'+KWN_GLSL,
+  fmain:`{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l;
+    vec3 kwN=normalize(vNormal)*(gl_FrontFacing?1.0:-1.0);
+    if(uNeoSq.z<0.99 && z>-4.9){
+      float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uKwTurn), sn=sin(uKwTurn); vec3 d=vec3(e*sd, e*up, z/${RZ});
+      vec3 r=vec3(d.x*ct-d.z*sn, d.y, d.x*sn+d.z*ct);
+      float az=atan(r.x, r.z), el=asin(clamp(r.y,-1.0,1.0)), aa=abs(az);
+      float lo=-0.16-0.3*smoothstep(1.5,2.7,aa), fr=1.02+0.5*(1.0-smoothstep(-0.3,-0.05,el));              // its lower line (down to the nape at the back), its front edge (a short sideburn)
+      float dU=max(fr-aa, lo-el), aw=fwidth(dU)*0.75+0.004, m=1.0-smoothstep(-aw,aw,dU);
+      float fade=0.74+0.2*smoothstep(lo+0.02,lo+0.45,el);                                                // the fade
+      float dL=max(abs(el-(0.24-0.17*(az-1.15)))-0.045, max(1.15-az, az-2.45)), lw=fwidth(dL)*0.75+0.003; // the razor line: his left only
+      m*=smoothstep(-lw,lw,dL);
+      diffuseColor.rgb=mix(diffuseColor.rgb, ${V('#3a2a2c')}*diffuse, fade*m); }
+    diffuseColor.rgb*=1.0-0.35*uKwGl.z;
+    { vec2 gq=kwN.xy-vec2(-0.36,0.44), gr=vec2(0.8*gq.x+0.6*gq.y, -0.6*gq.x+0.8*gq.y); float ga=uGloss.x, gb=ga*0.5, gw=(fwidth(kwN.x)+fwidth(kwN.y))*0.8+0.004;
+      float ov=(length(gr/vec2(ga,gb))-1.0)*gb, dt=length(kwN.xy-vec2(-0.14,0.6))-ga*0.24, gg=max(1.0-smoothstep(-gw,gw,ov), 1.0-smoothstep(-gw,gw,dt));
+      totalEmissiveRadiance+=${V('#ffd9a0')}*0.3*gg*smoothstep(0.2,0.4,kwN.z)*(1.0-uKwGl.z); } }` }; })();
+
+/* ---- THE QUIFF. Two soft masses (the pomp, standing up off the brow and a little over it; the crown, lower, back to the
+   nape) and, laid over them, locks: a lock is a flat tapered tube along a curve, wide across and thin through, its flat back
+   turned away from the head, a point at its tip. Four big locks run from the hairline up the face of the pomp, over it and
+   down the crown to the nape, side by side, so the chase camera reads one combed sweep; three flicks swing out past his
+   right temple; and three thin caramel strands lie in the grooves between the big locks, from the brow to the nape. The
+   colour is in the vertices (kwnHairPaint lays them over the tuft's one colour): near-black, caramel strands and tips. */
+const KWN_HAIR={ dk:'#2a1c22', cm:'#c98a48', tp:'#e6b06a' };
+function kwLock(P, W, TH, o){ o=o||{};
+  const cv=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(p[0],p[1],p[2])), false, 'centripetal'), NS=28, NR=12, pos=[], col=[], fx=[], idx=[];
+  const T0=HEAD_CY+HEAD_RY, C0=new T.Vector3(0, HEAD_CY, -0.3), c=new T.Vector3(), tg=new T.Vector3(), n=new T.Vector3(), b=new T.Vector3(), dk=dbLin(o.col||KWN_HAIR.dk), cm=dbLin(KWN_HAIR.cm), tp=dbLin(KWN_HAIR.tp), cc=new T.Color();
+  for(let i=0;i<=NS;i++){ const u=i/NS; cv.getPointAt(u,c); cv.getTangentAt(u,tg);
+    n.copy(c).sub(C0); n.addScaledVector(tg,-n.dot(tg)); if(n.lengthSq()<1e-6) n.set(0,1,0); n.normalize(); b.crossVectors(tg,n).normalize();
+    const tap=Math.pow(Math.max(0,1-u),0.55)*(0.6+0.4*kwSm(0,0.22,u)), w=W*tap+0.02, t=TH*tap+0.02, kt=(o.tip==null ? 0.3 : o.tip)*kwSm(0.74,0.98,u);
+    for(let j=0;j<NR;j++){ const a=j/NR*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+      pos.push(c.x+b.x*w*ca+n.x*t*sa, c.y+b.y*w*ca+n.y*t*sa, c.z+b.z*w*ca+n.z*t*sa);
+      cc.copy(dk).lerp(cm, kt).lerp(tp, 0.5*kt); col.push(cc.r,cc.g,cc.b);
+      fx.push((o.fl==null ? 0.5 : o.fl)*kwSm(0.02,0.3,u)*(0.25+0.75*kwSm(T0-0.5, T0+3.0, c.y))+0.2*u*u); } }   // (its flex: by how high it stands over the head, so the pomp flops furthest; nothing at its root)
+  for(let i=0;i<NS;i++) for(let j=0;j<NR;j++){ const a=i*NR+j, b2=i*NR+(j+1)%NR, c2=a+NR, d2=b2+NR; idx.push(a,c2,b2, b2,c2,d2); }
+  const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); g.userData={ col, fx }; return g; }
+function kwMass(c, r){ const T0=HEAD_CY+HEAD_RY, g=new T.SphereGeometry(1,26,18), p=g.attributes.position, fx=[]; g.scale(r[0],r[1],r[2]); g.translate(c[0],c[1],c[2]);
+  for(let i=0;i<p.count;i++) fx.push(0.5*kwSm(T0-0.5, T0+3.0, p.getY(i))); g.userData={ fx }; return g; }
+function kwnHair(col){
+  const T0=HEAD_CY+HEAD_RY, parts=[], cols=[], dk=dbLin(KWN_HAIR.dk);
+  const put=(g)=>{ const ud=g.userData; parts.push([g, dk, ud.fx ? (i=>ud.fx[i]) : 0]); if(ud.col) cols.push(...ud.col); else { const n=g.attributes.position.count; for(let i=0;i<n;i++) cols.push(dk.r,dk.g,dk.b); } };
+  put(tonyKeep('kwnPomp', ()=>kwMass([-0.3, T0+1.2, 0.15], [2.45, 2.3, 2.4])));
+  put(tonyKeep('kwnCrown', ()=>kwMass([-0.2, T0+0.0, -1.5], [2.5, 1.45, 2.5])));
+  // a lock's way from the hairline up the pomp, over it and down the crown to the nape, at x0 across the head (lower toward the sides; dy: how proud it lies)
+  const way=(x0, dy)=>{ const k=1-0.3*(x0/1.8)*(x0/1.8), Yk=y=>T0+(y+dy)*k; return [[x0*0.9+0.15,T0-0.35,1.2],[x0,Yk(1.95),2.55],[x0-0.3,Yk(3.55),1.3],[x0-0.5,Yk(2.7),-0.6],[x0-0.5,Yk(1.65),-2.0],[x0-0.4,Yk(1.1),-3.1],[x0-0.45,Yk(0.8),-4.0]]; };
+  [1.7,0.55,-0.6,-1.8].forEach((x0,i)=>put(tonyKeep('kwnLock'+i, ()=>kwLock(way(x0,0), 1.08, 0.52, {fl:0.5, tip:0.25}))));
+  // past his right temple: three flicks, caramel at their tips
+  const F=[ [[[-1.9,T0+0.3,1.3],[-3.0,T0+1.4,1.6],[-3.9,T0+1.4,0.4],[-4.6,T0+2.0,-0.8]], 0.9, 0.45],
+            [[[-2.3,T0-0.4,0.8],[-3.3,T0+0.0,0.8],[-4.1,T0-0.1,-0.3],[-5.0,T0+0.4,-1.4]], 0.82, 0.42],
+            [[[-2.6,T0-0.7,-0.2],[-3.5,T0-0.6,-0.9],[-4.2,T0-0.8,-1.9],[-5.0,T0-0.3,-2.9]], 0.76, 0.4] ];
+  F.forEach((q,i)=>put(tonyKeep('kwnFlick'+i, ()=>kwLock(q[0], q[1], q[2], {fl:0.6, tip:0.9}))));
+  // the caramel: three thin strands in the grooves between the big locks
+  [1.12,-0.02,-1.2].forEach((x0,i)=>put(tonyKeep('kwnStrand'+i, ()=>kwLock(way(x0,0.3), 0.3, 0.24, {fl:0.5, tip:0.9, col:KWN_HAIR.cm}))));
+  kwnHair.cols=new Float32Array(cols);
+  return { parts, tip:new T.Vector3(-0.5, T0+3.55, 1.3), root:new T.Vector3(0, T0-0.5, 0.2) };
+}
+function kwnHairPaint(geo){ const c=geo.attributes.color; if(kwnHair.cols && kwnHair.cols.length===c.array.length){ c.array.set(kwnHair.cols); c.needsUpdate=true; } }
+
+/* ---- THE JACKET, ITS HEM AND ITS COLLAR: one mesh of three pieces built round the body at rest and bound to the skin by
+   flowKeep (it bends with the swim). The jacket (kind 0): from under the collar to the hem, puffed, fuller at the shoulders.
+   The hem (1): a ribbed band gathered round the body. The collar (2): a tall band standing forward round the back of his head
+   (lower under the chin), from its rim (v 0) down to its base (v 1); it is ahead of the skin's join, so it rides rigid with
+   the head, and kwnTick folds it down on the side he looks back over by moving its vertices in the binding itself.
+   aQ: the angle round the spine from the top (+ his left), v down the piece, the kind, the rest z. THE PATCH is drawn by the
+   shader on the jacket's back: KWC.pa, pz its centre (angle, rest z), ph half its height, pr the back's radius there. */
+const KWC={ j0:-3.95, j1:-9.3, h0:-9.25, h1:-10.15, c0:-4.5, cT:-2.2, cF:-3.3, pa:0, pz:-7.2, ph:0.84, pr:2.5, NU:56, CV:6, cv0:0 };
+const kwJackOff=(v,A)=>0.36+0.36*Math.pow(Math.sin(Math.PI*Math.pow(v,0.85)),0.8)+0.2*Math.pow(1-v,2)*Math.sin(A)*Math.sin(A)-0.1*kwSm(0.88,1,v);
+function kwnClothBuild(FK){
+  const pos=[], aq=[], idx=[], CY=HEAD_CY, seams=[];
+  const ring=(NU, NV, kind, f)=>{ const v0=pos.length/3; seams.push([v0,NU,NV]);
+    for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const v=j/NV, A=-Math.PI+i/NU*Math.PI*2, q=f(v,A), r=flowR(q[0],FK);
+      pos.push((r[0]+q[1])*Math.sin(A), CY+(r[1]+q[1])*Math.cos(A), q[0]); aq.push(A, v, kind, q[0]); }
+    for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=v0+j*(NU+1)+i, b=a+1, c=a+NU+1, d=c+1; idx.push(a,b,c, b,d,c); } return v0; };
+  ring(KWC.NU, 14, 0, (v,A)=>[KWC.j0+(KWC.j1-KWC.j0)*v, kwJackOff(v,A)]);
+  ring(KWC.NU, 3, 1, (v,A)=>[KWC.h0+(KWC.h1-KWC.h0)*v, 0.5-0.12*v+0.05*Math.sin(Math.PI*v)]);
+  KWC.cv0=ring(KWC.NU, KWC.CV, 2, (v,A)=>{ const zt=KWC.cT+(KWC.cF-KWC.cT)*kwSm(0.45,1,Math.abs(A)/Math.PI); return [zt+(KWC.c0-zt)*v, 0.5-0.06*v]; });
+  { const r=flowR(KWC.pz,FK); KWC.pr=r[1]+kwJackOff((KWC.pz-KWC.j0)/(KWC.j1-KWC.j0), 0); }
+  const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(pos,3)); geo.setAttribute('aQ',new T.Float32BufferAttribute(aq,4)); geo.setIndex(idx); geo.computeVertexNormals();
+  { const n=geo.attributes.normal; for(const [v0,NU,NV] of seams) for(let j=0;j<=NV;j++){ const a=v0+j*(NU+1), b=a+NU, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } }   // (each ring's seam: one normal both sides)
+  return geo;
+}
+// uPf: the jacket's puff on the beat
+const KWN_CLOTH_VS=`
+attribute vec4 aQ; uniform float uPf;
+varying vec3 vNv, vV; varying vec4 vQ;
+#include <fog_pars_vertex>
+void main(){ vQ=aQ; vec3 p=position, n=normalize(normal);
+  if(aQ.z<0.5) p+=n*uPf*sin(3.14159*aQ.y);
+  vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+// THE TAEGEUKGI, to its construction: a field three wide and two high (p: x from the hoist to the fly, -1.5..1.5; y up,
+// -1..1). The disc: half the height across, at the centre; the line through it runs from the hoist's upper corner to the
+// fly's lower one; red above that line and blue below, the red's head a half-size disc on the hoist's side of the centre
+// swelling down into the blue, the blue's a half-size disc on the fly's side swelling up into the red. The four trigrams
+// stand on the diagonals, a quarter of the disc's width off it, each three bars (a bar a twelfth of the disc's width thick,
+// half of it long, a twenty-fourth between bars and in a broken bar's gap): geon (heaven, three whole bars) by the hoist
+// above, gon (earth, three broken) by the fly below, gam (water, broken whole broken) by the fly above, ri (fire, whole
+// broken whole) by the hoist below. White, red, blue and black.
+const KWN_CLOTH_FS=DB_GLSL_L+KWN_GLSL+(()=>{ const V=tonyV3; return `
+uniform vec3 uInk; uniform vec4 uSp; uniform vec4 uPt;
+varying vec3 vNv, vV; varying vec4 vQ;
+#include <fog_pars_fragment>
+const vec2 KW_E1=vec2(-0.83205,0.55470), KW_E2=vec2(0.55470,0.83205), KW_F1=vec2(0.83205,0.55470), KW_F2=vec2(-0.55470,0.83205);
+float kwL(float d, float w, float aw){ return 1.0-smoothstep(w, w+aw, abs(d)); }
+float kwBars(vec2 q, vec3 brk, float aw){
+  float yc=q.y-0.91667, i=clamp(floor(yc/0.125+0.5),-1.0,1.0), d=max(abs(yc-i*0.125)-0.04167, abs(q.x)-0.25);
+  float bk=i<-0.5 ? brk.x : (i<0.5 ? brk.y : brk.z); if(bk>0.5) d=max(d, 0.02083-abs(q.x));
+  return 1.0-smoothstep(-aw,aw,d); }
+vec3 kwFlag(vec2 p, float aw){
+  float a=dot(p,KW_E1), b=dot(p,KW_E2), f=dot(p,KW_F1), g=dot(p,KW_F2);
+  float red=smoothstep(-aw,aw,b); red=max(red, 1.0-smoothstep(-aw,aw,length(vec2(a-0.25,b))-0.25)); red=min(red, smoothstep(-aw,aw,length(vec2(a+0.25,b))-0.25));
+  vec3 c=mix(vec3(1.0), mix(${V('#0047a0')}, ${V('#cd2e3a')}, red), 1.0-smoothstep(-aw,aw,length(p)-0.5));
+  float k=max(max(kwBars(vec2(b,a), vec3(0.0), aw), kwBars(vec2(b,-a), vec3(1.0), aw)), max(kwBars(vec2(g,f), vec3(1.0,0.0,1.0), aw), kwBars(vec2(g,-f), vec3(0.0,1.0,0.0), aw)));
+  return mix(c, vec3(0.0), k); }
+void main(){
+  vec3 n=normalize(vNv), Vd=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n;
+  float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), ks=smoothstep(-0.5,0.35,d), sh=0.4*ks+0.6*k, K=vQ.z, v=vQ.y, z=vQ.w, A=vQ.x;
+  float vw=fwidth(v)*0.75+1e-4, aw=fwidth(A)*0.75+1e-3, nv=abs(dot(n,Vd)), rf=fwidth(nv)+1e-4, ink=0.0, rk=0.16, h=kwHeat(), lit=1.0-uKwGl.z;
+  vec3 wht=mix(KW_WS, KW_W, sh), blk=mix(KW_BKS, KW_BK, sh), c=wht;
+  float ribs=1.0-0.1*smoothstep(0.25,0.45,abs(fract(A*13.369)-0.5))*(1.0-smoothstep(0.25,0.7,fwidth(A*13.369)));   // (84 ribs round him, faded out where they would crawl)
+  if(K<0.5){   // THE JACKET: white, two black stripes down each side, the patch on the back
+    float sa=abs(A), st=max(kwL(sa-1.26,0.05,aw), kwL(sa-1.44,0.05,aw));
+    c=mix(c, blk, st*(1.0-smoothstep(0.93,0.97,v)));
+    vec2 p=vec2(-(A-uPt.x)*uPt.w, z-uPt.y)/uPt.z; float pw=(fwidth(p.x)+fwidth(p.y))*0.6+1e-3; vec2 e=abs(p)-vec2(1.62,1.12); float dP=max(e.x,e.y);
+    if(fr && dP<0.3){ vec3 fl=kwFlag(p, pw)*mix(vec3(0.78,0.77,0.88), vec3(1.0), sh);
+      c=mix(c, fl, 1.0-smoothstep(-pw,pw,dP)); ink=max(ink, 0.9*kwL(dP,0.0,pw*1.5+0.012)); }
+    else {   // the rings' light on the white: a pool of violet by each cup, and the whole jacket tinted in the drops
+      float sp=exp(-(pow(sa-1.85,2.0)*2.0+pow(z+4.8,2.0)*0.2)), wm=1.0-st; c+=KW_V*(0.6*sp*uSp.x+0.08*h*uSp.y)*lit*wm; c=mix(c, c*vec3(0.9,0.84,1.0), 0.6*h*uSp.y*wm); }
+    if(!fr) c=KW_WS*0.7; }
+  else if(K<1.5){   // THE HEM: a ribbed band, two black stripes round it
+    float bs=max(kwL(v-0.32,0.1,vw), kwL(v-0.68,0.1,vw));
+    c=mix(wht, blk, bs)*ribs; ink=max(kwL(v,0.0,vw*2.0+0.02), kwL(v-1.0,0.0,vw*2.0+0.03)); if(!fr) c=KW_WS*0.6; }
+  else {   // THE COLLAR: tall, white, two black stripes under its rim; ribbed
+    float bs=max(kwL(v-0.2,0.07,vw), kwL(v-0.46,0.07,vw));
+    c=mix(wht, blk, bs)*ribs; ink=kwL(v,0.0,vw*1.6+0.02);
+    c+=KW_V*(0.22*h+0.12*uSp.x)*uSp.y*lit*(1.0-bs);
+    if(!fr){ c=KW_WS*0.78+KW_V*(0.2*uSp.x+0.25*h)*lit; ink=0.0; } }
+  c=kwNight(c);
+  c=mix(c, uInk, clamp(ink,0.0,1.0));
+  c=mix(uInk, c, smoothstep(rk-rf,rk+rf,nv));
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+
+/* ---- HIS GEAR: the headphones, the hoop and the little heart, in one program. What a vertex is made of (aK): 0 the cups'
+   shell (gloss black), 1 the cushion (matte), 2 gold, 3 a cup's face, 4 the light itself (a tube standing off the face: no
+   ink, brighter than white when it blazes), 5 the band (black, a gold line along each edge), 6 silver (the hoop), 7 the
+   heart. Where it is (aS): 1 his left cup, -1 his right (each set whole by its matrix, uCupL / uCupR), 0 the band (laid
+   along a half ellipse by the shader: uBc its centre, uBr / uBu / uBd its axes across, up and through, uBab its half
+   width and its rise; aB: the way round the arch, the way round its section), 2 as built. */
+function kwnPhonesGeo(){ return tonyKeep('kwnPhones', ()=>{
+  const items=[], side=[], ab=[], c0=dbLin('#1a181e'), LV=(pts,seg)=>{ const g=new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])), seg||28); g.rotateZ(-Math.PI/2); return g; };
+  const add=(g, kind, s, th)=>{ items.push([g, null, c0, kind]); const n=g.attributes.position.count; for(let i=0;i<n;i++){ side.push(s); ab.push(0,0); } };
+  for(const s of [1,-1]){
+    add(LV([[0.001,-0.46],[0.8,-0.5],[1.14,-0.64],[1.4,-0.5],[1.44,-0.24]]), 1, s);                    // the cushion
+    add(LV([[1.44,-0.24],[1.52,-0.1],[1.52,0.3],[1.4,0.45]]), 0, s);                                   // the shell
+    add(LV([[1.4,0.45],[1.33,0.53],[1.2,0.54]], 28), 2, s);                                            // its gold rim
+    add(LV([[1.2,0.54],[0.6,0.58],[0.001,0.6]]), 3, s);                                                // its face
+    { const t=new T.TorusGeometry(0.8,0.17,10,36); t.rotateY(Math.PI/2); t.translate(0.6,0,0); add(t, 4, s); }   // the ring of light
+    { const y=new T.CylinderGeometry(0.2,0.24,0.9,10); y.translate(0,1.55,0); add(y, 2, s); } }        // the yoke, up to the band
+  { const NS=44, NR=10, pos=[], nor=[], idx=[], b2=[];
+    for(let i=0;i<=NS;i++) for(let j=0;j<=NR;j++){ pos.push(0,0,0); nor.push(0,1,0); b2.push(0.1+(Math.PI-0.2)*i/NS, j/NR*Math.PI*2); }
+    for(let i=0;i<NS;i++) for(let j=0;j<NR;j++){ const a=i*(NR+1)+j, b=a+1, c=a+NR+1, d=c+1; idx.push(a,c,b, b,c,d); }
+    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2)); g.setIndex(idx);
+    items.push([g, null, c0, 5]); for(let i=0;i<b2.length/2;i++){ side.push(0); ab.push(b2[i*2], b2[i*2+1]); } }
+  const G=kitMerge(items); G.setAttribute('aS', new T.Float32BufferAttribute(side,1)); G.setAttribute('aB', new T.Float32BufferAttribute(ab,2));
+  G.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,-2), 14); return G; }); }
+function kwnPlainGeo(key, make, kind){ return tonyKeep(key, ()=>{ const g=make(), G=kitMerge([[g, null, dbLin('#ffffff'), kind]]), n=G.attributes.position.count;
+  G.setAttribute('aS', new T.Float32BufferAttribute(new Array(n).fill(2),1)); G.setAttribute('aB', new T.Float32BufferAttribute(new Array(n*2).fill(0),2)); return G; }); }
+const kwnHoopGeo=()=>kwnPlainGeo('kwnHoop', ()=>{ const t=new T.TorusGeometry(0.6,0.16,12,30); t.rotateY(Math.PI/2); t.translate(0,-0.6,0); return t; }, 6);
+const kwnHeartGeo=()=>kwnPlainGeo('kwnHeart', ()=>{ const s=new T.Shape(); s.moveTo(0,-0.9); s.bezierCurveTo(-0.5,-0.45,-1.15,0.05,-1.15,0.5); s.bezierCurveTo(-1.15,1.0,-0.4,1.2,0,0.62); s.bezierCurveTo(0.4,1.2,1.15,1.0,1.15,0.5); s.bezierCurveTo(1.15,0.05,0.5,-0.45,0,-0.9);
+  const g=new T.ExtrudeGeometry(s, { depth:0.34, bevelEnabled:true, bevelThickness:0.16, bevelSize:0.16, bevelSegments:3, curveSegments:14 }); g.translate(0,0,-0.17); return g; }, 7);
+const KWN_GEAR_VS=`
+attribute float aK, aS; attribute vec2 aB;
+uniform mat4 uCupL, uCupR; uniform vec3 uBc, uBr, uBu, uBd; uniform vec2 uBab;
+varying vec3 vNv, vV, vL; varying float vK;
+#include <fog_pars_vertex>
+void main(){
+  vec3 p=position, n=normal; vL=position;
+  if(aS>1.5){ }
+  else if(aS>0.5){ p=(uCupL*vec4(position,1.0)).xyz; n=mat3(uCupL)*normal; }
+  else if(aS<-0.5){ p=(uCupR*vec4(position,1.0)).xyz; n=mat3(uCupR)*normal; }
+  else { float th=aB.x, ph=aB.y; vec3 c=uBc+uBr*(uBab.x*cos(th))+uBu*(uBab.y*sin(th)), nr=normalize(uBr*(uBab.y*cos(th))+uBu*(uBab.x*sin(th)));
+    p=c+nr*(0.17*cos(ph))+uBd*(0.52*sin(ph)); n=normalize(nr*(cos(ph)/0.17)+uBd*(sin(ph)/0.52)); vL=vec3(ph, th, 0.0); }
+  vK=aK; vNv=normalize(normalMatrix*normalize(n)); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const KWN_GEAR_FS=DB_GLSL_L+KWN_GLSL+(()=>{ const V=tonyV3; return `
+uniform vec3 uInk;
+varying vec3 vNv, vV, vL; varying float vK;
+#include <fog_pars_fragment>
+void main(){
+  vec3 n=normalize(vNv), Vd=normalize(vV); if(!gl_FrontFacing) n=-n;
+  float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), ks=smoothstep(-0.4,0.4,d), hr=dot(n,normalize(DB_L+Vd)), nv=abs(dot(n,Vd)), rf=fwidth(nv)+1e-4, hw=fwidth(hr)*0.7+1e-4, rk=0.2;
+  vec3 c, bk=mix(KW_BKS, KW_BK, ks)+${V('#8f86b0')}*0.4*smoothstep(0.965-hw,0.965+hw,hr);   // gloss black: a soft shade, a hard streak of light
+  if(vK<0.5){ c=kwNight(bk+KW_V*0.1*kwHeat()); }
+  else if(vK<1.5){ c=kwNight(mix(${V('#0c0b10')}, ${V('#2e2a38')}, ks)); rk=0.12; }
+  else if(vK<2.5){ c=kwMetal(KW_GD, KW_G, KW_GL, KW_GH, n, Vd, hr); }
+  else if(vK<3.5){ float r=length(vL.yz), a=atan(vL.z,vL.y)/6.28318+0.5; c=kwNight(bk); c+=kwLight(a)*0.5*exp(-pow((r-0.8)/0.3,2.0)); rk=0.1; }   // the face, lit by its ring
+  else if(vK<4.5){ c=kwLight(atan(vL.z,vL.y)/6.28318+0.5); rk=-1.0; }
+  else if(vK<5.5){ float s=abs(sin(vL.x)), sw=fwidth(s)*0.75+1e-3; c=kwNight(bk); c=mix(c, kwMetal(KW_GD, KW_G, KW_GL, KW_GH, n, Vd, hr), smoothstep(0.8-sw,0.8+sw,s)*step(0.0,cos(vL.x)+0.35)); rk=0.14; }
+  else if(vK<6.5){ c=kwMetal(KW_SD, KW_S, KW_SL, KW_SH, n, Vd, hr); rk=0.16; }
+  else { c=mix(${V('#c21858')}, ${V('#ff4f8f')}, k)+${V('#ffd0e0')}*0.6*smoothstep(0.95-hw,0.95+hw,hr); rk=0.22; }
+  if(rk>=0.0) c=mix(uInk, c, smoothstep(rk-rf,rk+rf,nv));
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+
+/* ---- THE ARMS: a rubber hose (Tony's bend) in a white sleeve with a ribbed cuff (two black bands), and a bare hand in his
+   own skin (toonHand: three fingers and a thumb, the wrist flowing into the hose; it turns on its wrist: KIT_WRIST).
+   Three hands: the point (the forefinger out along the arm), the open hand, and the FINGER HEART: the forefinger a little
+   bent and leaned out, the thumb laid up across it, so the two tips make the heart's two lobes over a crossed X; the other
+   fingers shut. sx: -1 his right, 1 his left. */
+const KWN_HANDS={ point:{ pose:'point', size:1.12 }, open:{ pose:'rest', thumb:'out', spread:[0.03,0,-0.02,-0.06], size:1.1 },
+  heart:{ curl:[0.3,1,1,1], spread:[0.22,0,0,0], thumbPath:{ d1:[-0.1,0.84,0.53], d2:[-0.58,0.8,0.14], L:[1.2,1.35] }, size:1.2, fat:1.05 } };
+function kwnArmGeo(skin, sx, hand){ return tonyKeep('kwnArm'+(sx<0?'R':'L')+hand, ()=>{
+  const items=[], aT=[], wht=dbLin('#f4f2ee'), blk=dbLin('#1a181e');
+  const add=(geo,m,c,t)=>{ items.push([geo,m||new T.Matrix4(),c]); const n=geo.attributes.position.count; for(let i=0;i<n;i++) aT.push(typeof t==='function'?t(i):t); };
+  { const tube=new T.CylinderGeometry(1,1,1,12,14,true), p=tube.attributes.position, ts=[]; for(let i=0;i<p.count;i++){ ts.push((p.getY(i)+0.5)*0.97); p.setY(i,0); } add(tube, null, wht, i=>ts[i]); }
+  { const b=new T.CylinderGeometry(1.2,1.2,1.5,14,1,true); add(b, null, wht, 0.86); }                                                              // the cuff
+  for(const y of [-0.42,0.3]){ const t=new T.TorusGeometry(1.2,0.2,6,16); t.rotateX(Math.PI/2); t.translate(0,y,0); add(t, null, blk, 0.86); }   // its two bands
+  // the hand (toonHand): the thumb on +x, the palm to -sx z (his right hand's palm +z; his left a left hand, turned round)
+  { const m=sx<0 ? new T.Matrix4() : new T.Matrix4().makeRotationY(Math.PI);
+    for(const [g,part] of toonHand(Object.assign({ sx:sx<0 ? 1 : -1, wristXf:m }, KWN_HANDS[hand])).parts) add(g, m, part==='ink' ? dbLin(DB_INK) : skin, 1); }
+  const g=kingMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0), 16); return g; }); }
+
+// the shoulders (his right first), and for each gesture where the hand is and the elbow's pull, in the body rig's frame,
+// written for his LEFT arm (x mirrored for the other); the last number is the turn of the wrist
+const KWN_A0=[[-2.6, HEAD_CY+0.3, -4.2],[2.6, HEAD_CY+0.3, -4.2]];
+const KWN_POSE=(()=>{ const Y=HEAD_CY; return {
+  up:    { h:[6.4,Y+5.3,-2.2], e:[5.4,Y+0.9,-3.8], w:0 },          // the point: up and out
+  cross: { h:[-1.4,Y-2.9,4.6], e:[2.6,Y-2.9,1.2], w:0 },           // across himself, low
+  front: { h:[5.0,Y+3.4,4.6], e:[5.6,Y-0.4,-0.6], w:0 },           // at the road ahead: out to the side, up and forward
+  pump:  { h:[5.2,Y+5.8,1.4], e:[5.9,Y+0.7,-2.4], w:0 },           // punched at the sky
+  heart: { h:[6.7,Y+4.7,-3.8], e:[6.3,Y+0.2,-4.7], w:1.57 },       // held up and out at his side, for whoever is behind (clear of his face when he looks back at them)
+  cup:   { h:[4.7,Y+2.0,0.3], e:[6.3,Y-1.2,-2.6], w:-1.2 },        // a hand on top of the headphone (its ring left clear)
+  sweep0:{ h:[2.4,Y+4.4,3.2], e:[5.2,Y+0.8,0.8], w:-1.2 }, sweep1:{ h:[0.9,Y+6.8,-1.6], e:[5.2,Y+2.6,-1.8], w:-1.2 },   // through the quiff, front to back
+  wide:  { h:[6.8,Y+0.9,-1.2], e:[4.9,Y-0.5,-3.2], w:0.6 },        // thrown wide before the bow
+  chest: { h:[-0.3,Y-2.5,4.5], e:[3.7,Y-3.0,1.3], w:-0.8 } }; })();
+// the headphones' two places. Round his neck (in the body rig): the cups low at the sides just behind the collar, turned out,
+// back and up so the chase camera sees their rings; the band over the top of his shoulders. Over his ears (in the face rig:
+// they go round with the face): the cups on the sides of his head, the band riding over the quiff, tipped back.
+const KWN_PH={ n:{ c:[0,HEAD_CY-1.45,-4.65], a:3.25, b:4.5, tilt:0.17, yaw:0.55, pit:0.3 }, h:{ c:[0,HEAD_CY-0.15,-0.35], a:4.0, b:5.7, tilt:0.33, yaw:0.62, pit:0.12 } };
+const _kwV=new T.Vector3(), _kwW=new T.Vector3(), _kwU=new T.Vector3(), _kwX=new T.Vector3(), _kwQ=new T.Quaternion(), _kwQ2=new T.Quaternion(), _kwM=new T.Matrix4(), _kwC=new T.Color(), _kwE=new T.Euler(), _kwY=new T.Vector3(0,1,0), _kwS=new T.Vector3(1,1,1);
+function kwnArmPose(U, a0, e, hand, elbow){ const e1=Math.min(1,e);
+  U.uA0.value.set(a0[0],a0[1],a0[2]); U.uA2.value.set(a0[0]+(hand[0]-a0[0])*e1, a0[1]+(hand[1]-a0[1])*e1, a0[2]+(hand[2]-a0[2])*e1); U.uA1.value.set(a0[0]+(elbow[0]-a0[0])*e1, a0[1]+(elbow[1]-a0[1])*e1, a0[2]+(elbow[2]-a0[2])*e1);
+  U.uAr.value=TONY_ARM.r*(0.25+0.75*Math.min(1.15,e)); U.uAq.value=0;
+  _kwV.copy(U.uA1.value).sub(U.uA0.value); _kwW.copy(U.uA2.value).sub(U.uA1.value); _kwV.cross(_kwW); if(_kwV.lengthSq()>1e-6) U.uAn.value.copy(_kwV.normalize()); }
+// which side of him the racer he just passed is on (+1 his left), from the nearest one behind
+function kwnSideOf(R){ if(typeof racers==='undefined' || !R || R.x==null) return 1;
+  const hd=R.head||0, fx=Math.sin(hd), fz=Math.cos(hd); let bd=60, side=1;
+  for(const q of racers){ if(q===R) continue; const dx=q.x-R.x, dz=q.z-R.z, lon=dx*fx+dz*fz, d=Math.hypot(dx,dz); if(lon<2 && d<bd){ bd=d; side=(dx*fz-dz*fx)>=0?1:-1; } }
+  return side; }
+// sparks of violet, pink and white, from a point in the body rig's frame (and, for the player, a ripple)
+const KWN_SPARK=[0xa24bff,0xff62c8,0xfff4ff,0xf8d86c];
+function kwnBurst(D, o, R, k, at){
+  o.updateWorldMatrix(true,false); const c=o.localToWorld(_kwV.set(at ? at[0] : 0, at ? at[1] : HEAD_CY+4, at ? at[2] : 0)), n=Math.round(18*k);
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+D.nr()*0.5, s=7+12*D.nr();
+    emit(c.x, c.y, c.z, {color:KWN_SPARK[i%7===6 ? 3 : i%3], life:0.4+0.4*D.nr(), vx:Math.cos(a)*s, vy:4+10*D.nr(), vz:Math.sin(a)*s, s0:1.5, s1:0.2, grav:18, op:0.95}); }
+  if(R.you && k>=0.5 && typeof luxRipple==='function') luxRipple(c, 0.3*k, 1.2);
+}
+function kwnDress(g, K, X){
+  const ud=g.userData, rig=X.rig, S=X.S, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K }, skin=X.skin.clone().convertSRGBToLinear(), GL=X.cel.uKwGl, INK={ value:dbLin(DB_INK) };
+  const g0=ud.glow ? ud.glow.material.color.clone().multiplyScalar(0.8) : null;
+  if(ud.glow){ ud.glow.material.color.copy(g0);
+    // the quiff, the collar and the headphones stand further off him than the halo is deep: a flat sprite at his centre would
+    // cut them along a straight line. Drawn from further back, at the same size on screen, it lies behind all of it (Ray's fix)
+    const gl=ud.glow, _p=new T.Vector3(), _c=new T.Vector3();
+    gl.onBeforeRender=(r, sc, cam)=>{ const m=gl.matrixWorld.elements, sx=Math.hypot(m[0],m[1],m[2]);
+      _p.set(m[12],m[13],m[14]); _c.setFromMatrixPosition(cam.matrixWorld); const d=_p.distanceTo(_c); if(!(d>1e-3)) return;
+      const k=(d+0.9*sx)/d; _p.sub(_c).multiplyScalar(k).add(_c);
+      for(let j=0;j<11;j++) if(j%4!==3) m[j]*=k;
+      m[12]=_p.x; m[13]=_p.y; m[14]=_p.z; }; }
+  const rigB=new T.Group(); rigB.name='kwn-body-rig'; g.add(rigB); S.rigB=rigB;   // (squashes with the head, does not turn with the face: the headphones, the arms, the heart)
+  // the hoop: in his left ear, in the face's rig (it goes round with the face), swinging from the lobe
+  const lobe=kitHeadPt(1.78, -0.3, 0.02), hoop=new T.Group(); hoop.name='kwn-hoop'; hoop.position.set(lobe[0], lobe[1], lobe[2]); hoop.rotation.order='YXZ'; rig.add(hoop);
+  const GU=()=>({ uInk:INK, uKwGl:GL, uCupL:{value:new T.Matrix4()}, uCupR:{value:new T.Matrix4()}, uBc:{value:new T.Vector3()}, uBr:{value:new T.Vector3(1,0,0)}, uBu:{value:new T.Vector3(0,1,0)}, uBd:{value:new T.Vector3(0,0,1)}, uBab:{value:new T.Vector2(3,4)} });
+  const hm=new T.Mesh(kwnHoopGeo(), dbShader(KWN_GEAR_VS, KWN_GEAR_FS, GU(), { side:T.DoubleSide })); hm.name='kwn-hoop-ring'; hm.frustumCulled=false; hoop.add(hm);
+  // the jacket, its hem and its collar: a body part, bound to the skin by flowKeep
+  const CU={ uInk:INK, uKwGl:GL, uPf:{value:0}, uSp:{value:new T.Vector4(0.2,1,0,0)}, uPt:{value:new T.Vector4(KWC.pa, KWC.pz, KWC.ph, KWC.pr)} };
+  const cloth=new T.Mesh(tonyKeep('kwnCloth'+(FK.neck ? FK.neck.join('_') : 'n')+'_'+FK.k, ()=>kwnClothBuild(FK)), dbShader(KWN_CLOTH_VS, KWN_CLOTH_FS, CU, { side:T.DoubleSide }));
+  CU.uPt.value.w=KWC.pr; cloth.name='kwn-jacket'; cloth.frustumCulled=false; g.add(bodyPart(cloth));
+  // the headphones: one mesh in the body rig; the tick sets the band and the cups, round his neck or over his ears
+  const PU=GU(), phones=new T.Mesh(kwnPhonesGeo(), dbShader(KWN_GEAR_VS, KWN_GEAR_FS, PU, { side:T.DoubleSide })); phones.name='kwn-phones'; phones.frustumCulled=false; rigB.add(phones);
+  const cupL=new T.Object3D(), cupR=new T.Object3D(); cupL.name='kwn-cup-l'; cupR.name='kwn-cup-r'; rigB.add(cupL); rigB.add(cupR);   // (where the cups are: for a probe, a film, a check)
+  // the heart that pops off his fingertips
+  const heart=new T.Mesh(kwnHeartGeo(), dbShader(KWN_GEAR_VS, KWN_GEAR_FS, GU(), { side:T.DoubleSide })); heart.name='kwn-heart'; heart.visible=false; heart.frustumCulled=false; rigB.add(heart);
+  // the arms
+  const arms=[-1,1].map((sx,i)=>{ const AU=Object.assign(kitArmUniforms(), { uAw:{value:0} }), m=new T.Mesh(kwnArmGeo(skin, sx, 'point'), tonyPropMat({TONY_BEND:'', KIT_WRIST:''}, AU));
+    m.name=sx<0?'kwn-arm-r':'kwn-arm-l'; m.frustumCulled=false; m.visible=false; rigB.add(m); const hand=new T.Object3D(); hand.name=sx<0?'kwn-hand-r':'kwn-hand-l'; rigB.add(hand);
+    return { m, AU, hand, sx, skin, a0:KWN_A0[i], e:0, eV:0, hp:[0,0,0], ep:[0,0,0], on:false, wr:0, kind:'point' }; });
+  ud.motionProbes.push(['phones',cupL,'pos'],['hoop',hm,'pos'],['handR',arms[0].hand,'pos'],['handL',arms[1].hand,'pos']);
+  let rs=73561; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
+  S.kwn={ g, rig, rigB, turnU:X.cel.uKwTurn, GL:GL.value, glow:ud.glow||null, g0, hoop, hm, cloth, CU, phones, PU, cupL, cupR, heart, arms, nr, t:0, fc:0,
+    // his light
+    L:{lvl:0, ph:0, dim:0, wave:-1, sec:null}, sync:0, ph:0, phT:0, phB:-99, waveT:-9, boostT:-9, pBoost:false, pTw:99, pBeat:-99,
+    // the headphones: how far up over his ears (a spring), the cups' pump, their swing
+    up:0, upV:0, pm:0, pmV:0, cs:0, csV:0,
+    // the quiff's droop (a hit, a loss), the hoop's swing, the collar's fold (and its vertices in the binding, at rest)
+    dp:0, dpV:0, hs:0, hsV:0, cf:0, cfS:1, cfP:-9, B:null, d0:null,
+    // the gags: a hit and the hair flick; the heart of a pass; the item
+    pTake:-9, hitT:-9, muss:false, fxB:null, fxT:-9, fxP:false, upT:-9, pCur:'rest', hrWant:0, hrB:-99, hrT:-9, hrS:1, hrPop:false, hpT:-9, hpS:1, hpP:new T.Vector3(), pFire:-9, pItem:null, drT:-9 };
+  kwnTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });   // (posed before its first frame)
+}
+
+function kwnTick(o, R, now, dt, S, C, q){
+  const D=S.kwn; if(!D) return;
+  const ud=o.userData, B=C.beats, x=B+(C.k||0), b4=((x%4)+4)%4, bf=x-Math.floor(x), P=!!q.portrait, E=S.ev||{}, cur=S.cur;
+  const real=!P && R!==DB_NOR && typeof emit==='function', spd=q.spd||0, boost=(R.boostT||0)>0 && !P, spin=!!q.spin && !P, st=typeof state!=='undefined' ? state : 'race';
+  // only the winner celebrates: a loser (the race's own flag, or his face) keeps the headphones down, the rings dark, the arms in
+  const lost=!P && (!!q.lost || cur==='lose'), win=!P && !lost && !!(q.fin||q.celeb), rd=S.rd||0, phi=S.phi||0, rate=Math.max(0.3, C.rate||2), sp=P ? 0 : (S.sp||0), swT=P ? 0 : (S.ty||0), sqH=P ? 0 : (q.sq||0);
+  const looking=!P && (rd>0.2 || !!(q.lk && q.lk.g && q.lk.g.ov));
+  const kick=P ? 0 : Math.exp(-bf*4.5)*Math.sin(Math.PI*Math.min(1,bf*3)), bar=Math.floor(x/4), gb=((bar%4)+4)%4, PZ=KWN_POSE, Y=HEAD_CY;
+  const pPhones=P && (cur==='phones'||cur==='boost'||cur==='drop'||cur==='win'), pHeart=P && (cur==='heart'||cur==='pass'), pPoint=P && (cur==='point'||cur==='win'||cur==='fire'),
+    pFlick=P && cur==='flick', pBow=P && cur==='bowed', pHit=P && (cur==='hit'||cur==='take'), pBack=P && cur==='back', pLose=P && cur==='lose';
+  D.turnU.value=phi; D.t+=dt;
+  const beat=Math.floor(x), newBeat=!P && beat!==D.pBeat && dt>0; D.pBeat=beat;
+  // ---- the actor's phrase, if it is one of his: the arms follow it (b: where it is, in beats)
+  const AL=!P && S.act ? S.act.cur : null, ab=AL && AL.out==null ? (now-AL.t0)*(C.rate||2)/(AL.tempo||1) : -9, an=AL && AL.out==null ? AL.name : '';
+  const pb=P ? (pPoint ? 0.6 : -9) : (an==='kwPoint' ? ab : -9), bb=P ? (pBow ? 1.7 : -9) : (an==='kwBow' ? ab : -9), fb=P ? (pFlick ? 0.95 : -9) : (an==='kwFlick' ? ab : -9);
+  // ---- a hit: the quiff flops over his brow and the rings flicker out
+  if(!P && st==='count'){ D.muss=false; D.fxB=null; }
+  if((E.takeT||-9)!==D.pTake){ D.pTake=E.takeT||-9;
+    if(!P && now-D.pTake<0.2){ D.hitT=now; D.muss=true; D.fxB=null; D.fxP=false; D.hrB=-99; D.hrWant=0; D.dpV+=5; D.hsV+=9; } }
+  // ... and put right: when he has stopped, on the next beat, the hair flick (the actor's phrase: its snap lands ON the beat)
+  if(!P && D.muss && D.fxB==null && !spin && now-D.hitT>0.9 && !looking){ D.fxB=Math.ceil(x+0.8); D.fxT=now; D.fxP=false; }
+  if(!P && D.fxB!=null){ const fu=x-D.fxB;
+    if(spin){ D.fxB=null; }
+    else { if(fu>=-0.45 && !D.fxP){ D.fxP=true; if(ud.act) ud.act.play('kwFlick'); }
+      if(fu>=0 && D.muss){ D.muss=false; D.upT=now; D.dpV-=6;
+        if(real){ o.updateWorldMatrix(true,false); const c=o.localToWorld(_kwV.set(-0.5, Y+6.5, 1.5)); for(let i=0;i<6;i++) emit(c.x, c.y, c.z, {color:i%2 ? 0xfff4ff : 0xf8d86c, life:0.35+0.3*D.nr(), vx:(D.nr()-0.5)*9, vy:3+6*D.nr(), vz:(D.nr()-0.5)*9, s0:1.3, s1:0.2, grav:8, op:0.95}); } }
+      if(fu>=1.8 || now-D.fxT>3.4){ D.muss=false; D.fxB=null; } } }   // (never longer than that in wall time, whatever the beat clock does)
+  if(!P && D.muss && !spin && now-D.hitT>9){ D.muss=false; D.fxB=null; }
+  const muss=P ? pHit : D.muss;
+  if(!P && fb>=0.3 && fb<1.7 && !ud.expr.forced) ud.expr.set('flick', Math.max(0.12,(1.75-fb)/rate));
+  if(!P && bb>=0.6 && bb<3.2 && !ud.expr.forced) ud.expr.set('bowed', Math.max(0.12,(3.25-bb)/rate));
+  // ---- a pass: the wink (the race's own face), and on the next beat the finger heart held up for whoever it was
+  if(cur!==D.pCur){
+    if(cur==='pass' && !P && q.racing && !spin && !D.muss && now-D.hrT>3){ D.hrWant=now; D.hrS=kwnSideOf(R); }
+    D.pCur=cur; }
+  if(D.hrWant && !P){ if(spin || D.muss || now-D.hrWant>3) D.hrWant=0; else { D.hrB=Math.ceil(x+0.5); D.hrT=now; D.hrWant=0; D.hrPop=false; } }
+  let hu=P ? (pHeart ? 0.7 : -9) : (D.hrB>-99 ? x-D.hrB : -9);
+  if(!P && D.hrB>-99 && (hu>2.3 || now-D.hrT>3.5 || spin || D.muss)){ D.hrB=-99; hu=-9; }
+  const hearting=hu>=-0.45 && hu<2.1, hS=P ? 1 : D.hrS;
+  // ---- a boost: THE DROP. And his item: one point down the road as the record goes (in wall time)
+  if(boost && !D.pBoost){ D.boostT=now; if(real) kwnBurst(D, o, R, 0.6, [0, Y+1, -5]); }
+  D.pBoost=boost;
+  { const was=D.pItem; D.pItem=P ? null : (R.item||null);
+    if((E.fireT||-9)!==D.pFire){ D.pFire=E.fireT||-9; if(!P && D.pFire>now+0.5 && was==='signature' && !spin && !D.muss && !win) D.drT=now; } }
+  const firing=!P && now-D.drT>=0 && now-D.drT<0.7 && !muss;
+  // ---- the headphones: up over his ears for a boost and a win
+  const upT=P ? (pPhones ? 1 : 0) : ((boost || win) && !muss && !spin ? 1 : 0);
+  if(P){ D.up=upT; D.upV=0; } else dbSpring(D,'up','upV',upT,12,0.55,dt);
+  const up=ldClamp(D.up,0,1.12), ue=dbSm5(ldClamp(D.up,0,1));
+  // ---- HIS LIGHT: how lit, the count, dark, the flash
+  let lvl, dim=0, tw=99, sph=0;
+  if(P){ lvl=cur==='drop' ? 1.25 : pPhones ? 1.3 : pPoint||pBow ? 1.0 : pHeart ? 0.8 : 0.34; if(pHit){ lvl=0.05; dim=0.6; } if(cur==='dim'||pLose){ lvl=0; dim=1; } D.ph=D.phT=2; }
+  else {
+    // on the plain beat clock: a step a beat (the one a little brighter), a flash on the one of every fourth bar
+    lvl=0.2+0.3*kick*(b4<1 ? 1.25 : 0.85); sph=Math.floor(x); let wv=gb===0 && b4<2 ? b4 : -1;
+    // a record that says what its light is on the air (song.lights): he follows it bar by bar: the comet while it is quiet,
+    // the blaze in the drops, the flash on its accents, dark where it stops. A boost and a win still light him over it; a
+    // hit still knocks the rings out
+    const sg=C.src==='station' && C.h && C.h.song && typeof C.h.song.lights==='function' ? C.h.song : null;
+    if(sg){ const L=sg.lights(bar, b4, D.L); if(L && L.lvl===L.lvl){ lvl=L.lvl; sph=L.ph||0; dim=L.dim||0; wv=L.wave==null ? -1 : L.wave; } }
+    D.sync=sg ? 1 : 0;
+    if(win){ lvl=Math.max(sg ? lvl : 0, 0.8+0.9*kick); dim=0; if(newBeat){ D.phB=beat; D.phT+=1; } if(!sg) wv=b4<2 ? b4 : -1; }
+    if(boost){ lvl=Math.max(sg ? lvl : 0, 1.0+1.0*Math.exp(-(now-D.boostT)*4)+0.4*kick); dim=0; if(newBeat){ D.phB=beat; D.phT+=1; } }
+    if(wv>=0) tw=wv/rate;
+    tw=Math.min(tw, now-D.waveT>=0 ? now-D.waveT : 99);
+    if(D.muss){ const t=now-D.hitT; lvl=t<0.4 && Math.sin(t*83)>0.1 ? 0.9*(1-t/0.4) : 0.04; dim=lvl>0.1 ? 0 : 0.7*kwSm(0.04,0.34,t); tw=99; }     // knocked: a flicker, and out
+    else { const t=now-D.upT; if(t>=0 && t<0.6){ dim=0; lvl=Math.max(lvl, 1.9*Math.exp(-t*5.5)); } }                                          // the flick: a flash settling
+    if(lost){ lvl=Math.min(lvl,0.08); dim=Math.max(dim,0.8); tw=99; }                                                                          // beaten: dark
+    if(D.phT>400){ D.phT-=400; D.ph-=400; }
+    { let pd=D.phT+sph-D.ph; if(Math.abs(pd)>4){ pd-=8*Math.round(pd/8); D.ph=D.phT+sph-pd; }   // (eight steps a turn: a jump in the record's count is at most half way round)
+      D.ph+=pd*(1-Math.exp(-dt*18)); }
+    // an accent the record strikes: sparks off the cups
+    if(real && tw<0.12 && D.pTw>0.3 && now-D.waveT>0.3 && !lost) kwnBurst(D, o, R, 0.22, [0, Y+(up>0.5 ? 0 : -1), up>0.5 ? -0.4 : -4.6]);
+    D.pTw=tw; }
+  const lit=1-dim, acc=tw<0.8 ? Math.exp(-tw*5) : 0, heat=ldClamp((lvl-0.45)/0.55,0,1)*lit;
+  D.GL.set(lvl, D.ph, dim, P ? 0 : ldClamp(0.9*acc+0.25*kick*heat,0,1));
+  if(D.glow){ const w=P ? 0 : ldClamp((lvl-0.5)/0.9,0,1)*lit; D.glow.material.color.copy(D.g0).lerp(_kwC.setRGB(0.75,0.42,1), 0.75*w).multiplyScalar(1+0.5*w-0.5*dim); }   // his halo takes the rings' light
+  D.CU.uSp.value.set((1-ue)*lit*(0.22+0.55*heat+0.3*kick), lit, 0, 0);
+  D.CU.uPf.value=P ? 0 : 0.07*kick*(b4<1 ? 1.3 : 0.9);
+  for(const A of D.arms) A.m.material.uniforms.uGl.value=0;
+  // ---- the quiff: it droops over his brow while it is mussed, hangs a little when he has lost, and springs back past where
+  //      it was when he flicks it (the tuft's own spring is the kit's: this is added to its pitch)
+  if(P){ D.dp=pHit ? 1 : pLose ? 0.55 : pFlick ? -0.15 : 0; D.dpV=0; } else dbSpring(D,'dp','dpV', muss ? 1 : lost ? 0.55 : 0, 13, 0.34, dt);
+  if(S.HU && S.HU.uFlex) S.HU.uFlex.value.y+=1.9*ldClamp(D.dp,-0.5,1.3);
+  // ---- the hoop: swings from the lobe (a turn, the beat, a hit), never through his head
+  if(newBeat && !spin) D.hsV+=1.6;
+  if(P){ D.hs=0; D.hsV=0; } else dbSpring(D,'hs','hsV', ldClamp(-2.2*swT+(spin ? 0.6*Math.sin(now*15) : 0),-0.8,0.8), 11, 0.22, dt);
+  D.hoop.rotation.set(ldClamp(0.5*D.hs,-0.5,0.5)-0.35*sp, 0.25, 0.12+Math.abs(ldClamp(D.hs,-0.9,0.9))*0.5);
+  // ---- the collar: folded down on the side he looks back over (its vertices are moved in the binding itself, at rest)
+  if(!D.B && ud.flow && ud.flow.bound){ D.B=ud.flow.bound.find(b=>b.o===D.cloth)||null;
+    if(D.B){ const n=(KWC.NU+1)*(KWC.CV+1); D.d0=new Float32Array(n*3); for(let i=0;i<n;i++){ const q7=(KWC.cv0+i)*7; D.d0[i*3]=D.B.d[q7]; D.d0[i*3+1]=D.B.d[q7+1]; D.d0[i*3+2]=D.B.d[q7+2]; } } }
+  { const tgt=P ? (pBack ? 1 : 0) : ldClamp(rd*1.3,0,1); if(P) D.cf=tgt; else D.cf+=(tgt-D.cf)*(1-Math.exp(-dt*14)); if(Math.abs(phi)>0.05) D.cfS=phi>0 ? 1 : -1;
+    const key=Math.round(D.cf*200)*D.cfS;
+    if(D.B && D.d0 && key!==D.cfP){ D.cfP=key; const d=D.B.d, d0=D.d0, NU1=KWC.NU+1, base=KWC.CV*NU1;
+      for(let j=0;j<KWC.CV;j++) for(let i=0;i<NU1;i++){ const A=-Math.PI+i/KWC.NU*Math.PI*2, f=0.78*D.cf*kwSm(-0.45,0.4,Math.sin(A)*D.cfS+0.25*Math.cos(A)), a=(j*NU1+i)*3, b=(base+i)*3, q7=(KWC.cv0+j*NU1+i)*7;
+        d[q7]=d0[a]+(d0[b]-d0[a])*f; d[q7+1]=d0[a+1]+(d0[b+1]-d0[a+1])*f; d[q7+2]=d0[a+2]+(d0[b+2]-d0[a+2])*f; } } }
+  // ---- the headphones. Round his neck: the band over his shoulders, the cups low at the sides, pumping on the beat, the
+  //      one on the side he looks back over dropped clear of his face. Over his ears: in the face's frame (turned with it),
+  //      the band over the quiff. Between: a slide forward and up his neck, and a little hop
+  if(newBeat && !spin) D.pmV+=5*(b4<1 ? 1.3 : 0.9);
+  dbSpring(D,'pm','pmV',0,20,0.3,dt); if(P){ D.pm=0; D.pmV=0; }
+  if(P){ D.cs=0; D.csV=0; } else dbSpring(D,'cs','csV', ldClamp(-1.6*swT+(spin ? 0.5*Math.sin(now*13) : 0),-0.6,0.6), 9, 0.25, dt);
+  { const N=KWN_PH.n, H=KWN_PH.h, PU=D.PU, ya=phi*ue, ca=Math.cos(ya), sa=Math.sin(ya);
+    const hx=H.c[0]*ca+H.c[2]*sa, hz=-H.c[0]*sa+H.c[2]*ca;                                   // (the head's place, turned with the face)
+    const cx=N.c[0]+(hx-N.c[0])*ue, cy=N.c[1]+(H.c[1]-N.c[1])*ue+1.1*Math.sin(Math.PI*ldClamp(D.up,0,1))+0.25*(up-ue)*4+0.9*sqH*ue, cz=N.c[2]+(hz-N.c[2])*ue-0.9*(P ? (pBack ? 1 : 0) : rd)*(1-ue);   // (round his neck they sit back a little as he looks back: the band clear of his cheek)
+    const tilt=N.tilt+(H.tilt-N.tilt)*ue, roll=(1-ue)*(-0.3*ldClamp(phi/1.2,-1,1)*rd+0.25*ldClamp(D.cs,-0.6,0.6));
+    _kwQ.setFromEuler(_kwE.set(-tilt, ya, roll, 'YZX'));
+    PU.uBr.value.set(1,0,0).applyQuaternion(_kwQ); PU.uBu.value.set(0,1,0).applyQuaternion(_kwQ); PU.uBd.value.set(0,0,1).applyQuaternion(_kwQ);
+    const a=N.a+(H.a-N.a)*ue+0.35*Math.sin(Math.PI*ldClamp(D.up,0,1)), b=N.b+(H.b-N.b)*ue;
+    PU.uBc.value.set(cx, cy, cz); PU.uBab.value.set(a, b);
+    const yw=N.yaw+(H.yaw-N.yaw)*ue, pt=N.pit+(H.pit-N.pit)*ue, pump=1+ldClamp(D.pm,-0.5,0.8)*0.1*(1-0.5*ue);
+    for(const s of [1,-1]){ const M=s>0 ? PU.uCupL.value : PU.uCupR.value, O=s>0 ? D.cupL : D.cupR;
+      _kwQ2.setFromEuler(_kwE.set(0, (s>0 ? 0 : Math.PI)+s*yw, pt, 'YZX')); _kwQ2.premultiply(_kwQ);
+      _kwV.copy(PU.uBr.value).multiplyScalar(s*a).add(PU.uBc.value); _kwV.y+=(1-ue)*0.12*ldClamp(D.pm,-1,1);
+      M.compose(_kwV, _kwQ2, _kwS.set(1, pump, pump)); O.position.copy(_kwV); } }
+  // ---- the arms. Each gesture says where a hand is, the elbow's pull, the wrist's turn and which hand it is
+  const arm=[null,null], G=(p,sd,kind,dh)=>[kwMir(dh ? [p.h[0]+dh[0],p.h[1]+dh[1],p.h[2]+dh[2]] : p.h, sd), kwMir(p.e, sd), p.w, kind];
+  if(pb>=0 && pb<4){ const i=Math.floor(pb), f=pb-i, pop=0.5*Math.exp(-f*6);   // the point choreography: up and out, across, the other hand up and out, both at the road ahead
+    if(i===0) arm[0]=G(PZ.up,-1,'point',[0,pop,0]);
+    else if(i===1) arm[0]=G(PZ.cross,-1,'point',[0,-pop,pop]);
+    else if(i===2) arm[1]=G(PZ.up,1,'point',[0,pop,0]);
+    else { arm[0]=G(PZ.front,-1,'point',[0,0,1.6*pop]); arm[1]=G(PZ.front,1,'point',[0,0,1.6*pop]); } }
+  if(bb>=0 && bb<3.3){ if(bb<0.75){ arm[0]=G(PZ.wide,-1,'open'); arm[1]=G(PZ.wide,1,'open'); } else { arm[0]=G(PZ.chest,-1,'open'); arm[1]=G(PZ.wide,1,'open',[-1.2,-1.6,0.6]); } }   // the bow: thrown wide, then a hand to his chest
+  if((P ? pPhones && !pPoint : boost && !muss) ){ arm[1]=G(PZ.cup,1,'open'); arm[0]=G(PZ.pump,-1,'point',[0,1.4*kick-0.5,0.5*kick]); }   // the drop: a hand to the cup, a point punched ahead on every beat
+  if(firing){ arm[0]=G(PZ.front,-1,'point',[0,0.4,1.2]); }
+  if(hearting){ const i=hS>0 ? 1 : 0, k=P ? 1 : kwSm(-0.4,0.0,hu)*(1-kwSm(1.6,2.1,hu)); arm[i]=G(PZ.heart, hS, 'heart', [0,-2.2*(1-k)+0.35*Math.exp(-Math.max(0,hu)*5),0]); }
+  if(fb>=0.2 && fb<1.55){ const k=P ? 0.55 : kwSm(0.42,1.2,fb), a=PZ.sweep0, b=PZ.sweep1; arm[1]=[kwMix(a.h,b.h,k), kwMix(a.e,b.e,k), a.w, 'open']; arm[0]=null; }   // the hair flick: a hand through the quiff, front to back
+  if(looking && !win){ const keep=hearting ? (hS>0 ? 1 : 0) : -1; for(let i=0;i<2;i++) if(i!==keep) arm[i]=null; }   // (a look back: the arms step aside; the heart, held out at his side, stays up)
+  for(let i=0;i<2;i++){ const A=D.arms[i], a=arm[i];
+    if(a && a[3]!==A.kind){ A.kind=a[3]; A.m.geometry=kwnArmGeo(A.skin, A.sx, A.kind); }   // (the hand changes with the gesture, at once: a cartoon's snap)
+    kitArmSpring(A, !!a, dt, P);
+    if(a){ if(P || !A.on){ A.hp=a[0].slice(); A.ep=a[1].slice(); } else { const k=1-Math.exp(-dt*26); A.hp=kwMix(A.hp, a[0], k); A.ep=kwMix(A.ep, a[1], k); }
+      A.on=true; A.wr=a[2]*-A.sx; } else if(A.e<0.02) A.on=false;
+    A.m.visible=A.e>0.02;
+    kwnArmPose(A.AU, A.a0, A.e, A.on ? A.hp : A.a0, A.on ? A.ep : A.a0); A.AU.uAw.value=A.wr||0;
+    _kwW.copy(A.AU.uA2.value).sub(A.AU.uA1.value).normalize(); A.hand.position.copy(A.AU.uA2.value).addScaledVector(_kwW, 1.3*A.AU.uAr.value); }
+  // ---- the little heart: it pops off his fingertips ON the beat, swells, and drifts back toward whoever it is for
+  if(!P && hearting && hu>=0 && !D.hrPop){ D.hrPop=true; D.hpT=now; D.hpS=hS; D.hpP.copy(D.arms[hS>0 ? 1 : 0].hand.position);
+    if(real){ o.updateWorldMatrix(true,false); const c=o.localToWorld(_kwV.copy(D.hpP)); c.y+=2; for(let i=0;i<8;i++) emit(c.x, c.y, c.z, {color:i%3 ? 0xff62c8 : 0xfff4ff, life:0.4+0.3*D.nr(), vx:(D.nr()-0.5)*10, vy:4+7*D.nr(), vz:(D.nr()-0.5)*10, s0:1.2, s1:0.2, grav:10, op:0.95}); } }
+  { const t=P ? (pHeart ? 0.28 : -9) : now-D.hpT, on=t>=0 && t<1.25, H=D.heart; H.visible=on;
+    if(on){ if(P) D.hpP.copy(D.arms[1].hand.position);
+      const s=1.15*(1-Math.exp(-t*16))*(1+0.35*Math.exp(-t*7)*Math.sin(t*26))*(1-kwSm(0.95,1.25,t));
+      H.position.set(D.hpP.x+0.4*D.hpS*t, D.hpP.y+2.3+2.2*t, D.hpP.z-0.6-3.2*t*t); H.rotation.set(0.1, Math.PI+0.5*Math.sin(t*5), 0.18*Math.sin(t*9)); H.scale.setScalar(Math.max(0.001,s)); } }
+  // ---- sparks: off his pointing hand on the hits of a win; violet dust streaming from the cups in a boost
+  if(win && real && newBeat && pb>=0) kwnBurst(D, o, R, b4<1 ? 0.45 : 0.28, [0, Y+3.5, -1.5]);
+  if(boost && real && !muss && (D.fc++%4)===0){ o.updateWorldMatrix(true,false); const p=o.localToWorld(_kwV.set((D.nr()<0.5 ? -1 : 1)*4.2, Y+(D.nr()-0.5)*2, -1-7*D.nr()));
+    emit(p.x, p.y, p.z, {color:KWN_SPARK[D.fc%3], life:0.45, vx:(D.nr()-0.5)*5, vy:2+4*D.nr(), vz:(D.nr()-0.5)*5, s0:1.2, s1:0.2, grav:6, op:0.9}); }
+}
+const KWN=Object.assign({}, NEO, { skin:[33,0.7,0.58], tuftCol:KWN_HAIR.dk, browL:0.72, browTh:0.24, flexK:0.8, hairGloss:[0.1,0.12,0,0], ev:KWN_EV, list:KWN_LIST,
+  // his manner (THE NEO ACTOR): a performer: quick, precise, on every beat, chin up. The booth nod and the point choreography
+  // while he waits and when he is alone on the road; the points again for a lap; nothing for a pass (the heart is the kit's)
+  // or for being passed but a shake of the head; the points and the bow when he wins, a sulk when he loses. The arms follow
+  // kwPoint, kwBow and kwFlick wherever they play
+  act:{ amp:1.05, tempo:1, fidget:1.15, lean:1.15, accel:1.1, hop:1.1, wag:1.1, wagF:1.15, carry:{hp:-0.06, hr:0.03, dy:0.03},
+    idle:{kwNod:3, kwPoint:1.3, strut:0.8, still:0.4}, cruise:{kwNod:1.5, groove:0.6, strut:0.6},
+    on:{ pass:[], passed:['no'], hit:['still'], laugh:['laugh'], boost:['launch'], go:['launch'], threat:['snap'], bump:['bump'], lap:['kwPoint'], item:['yes'], win:['kwPoint','kwBow'], lose:['sulk','sigh'] },
+    show:['kwPoint','kwNod','kwFlick','kwBow'] },
+  face:{ sknS:'#9a5a22', wht:'#fdfbf4', whtS:'#dcd6cc', mth:'#3a1214', tng:'#e0584a' },
+  paint:(g,lin)=>kitPaint(g, lin, '#f4c98c', '#c8842e', '#d08c34'), skinFx:KWN_SKIN_FX, hair:kwnHair, hairPaint:kwnHairPaint, dress:kwnDress, tick:kwnTick });
+function dressJunseo(g, K){
+  KWN.skinU={ uGloss:{ value:new T.Vector4(0.16, 0.1, 0, 0) }, uKwTurn:{ value:0 }, uKwGl:{ value:new T.Vector4(0.34, 2, 0, 0) } };
+  return dressNeo(g, K, KWN);
+}
+// ---- his own tables (no NEO_BASE original: every row is keyed on junseo and inert for everyone else)
+// his station: no produced record yet. A club's last set on the grid synth (the house voice): four on the floor, a clap on
+// the backbeat, open hats on the off-beats, an octave bass, and a hook of its own in a minor pentatonic (call and answer,
+// two bars each). Nobody's tune: written here.
+MUSIC_STYLES.junseo={ inst:'house', melWave:'square', bassWave:'square', station:'107.1 FINGER HEART FM',
+  drums:{kick:[0,4,8,12],snare:[4,12],openhat:[2,6,10,14]}, bass:[0,0,-4,-2], hihat:0, beatGroup:4, tempoMul:0.44,
+  mel:[12,null,10,12, null,7,null,10, 12,null,15,12, null,10,7,null, 12,null,10,12, null,7,null,10, 5,null,7,10, null,7,null,null],
+  melB:[15,null,15,12, null,10,12,null, 17,null,15,12, null,10,null,12, 15,null,15,12, null,10,12,null, 10,null,7,5, null,7,null,null] };
+TAIL_STYLE.junseo={f:1.12, a:0.9, w:1.1, p:1.1, sh:0.9, sweep:0.75, hop:0.5};   // quick and sharp: a dancer's counts
+// his signature item, the Hit Single: a record that spins down the road, tipped on its edge like a thrown disc, its label a
+// ring of violet light, trailing sparks
+function kwnDiscGeo(){ return new T.CylinderGeometry(1.7,1.7,0.5,12); }
+function kwnDiscFly(m){   // the item's own mesh stays as the shot (its hit and its halo); what is seen is the record, bigger and flying a little above the road
+  m.material.visible=false;
+  for(const c of m.children) if(c.isSprite){ c.scale.multiplyScalar(0.75); c.material.color.setHex(0xa24bff); }
+  const it=[], blk=dbLin('#16141a'), grv=dbLin('#3a3644'), vio=dbLin('#a24bff'), wht=dbLin('#fff4ff'), I=new T.Matrix4();
+  { const d=new T.CylinderGeometry(2.0,2.0,0.16,40); it.push([d, I, blk]); }
+  for(const r of [1.25,1.5,1.75]){ const t=new T.TorusGeometry(r,0.035,4,40); t.rotateX(Math.PI/2); for(const y of [0.08,-0.08]){ const g=t.clone(); g.translate(0,y,0); it.push([g, I, grv]); } }
+  { const l=new T.CylinderGeometry(0.82,0.82,0.2,28); it.push([l, I, vio]); const h=new T.CylinderGeometry(0.14,0.14,0.24,10); it.push([h, I, blk]); }
+  { const s=new T.BoxGeometry(0.5,0.22,0.12); s.translate(0.45,0,0); it.push([s, I, wht]); }
+  const geo=kingMerge(it), mat=tonyPropMat({TONY_GLINT:''}); mat.uniforms.uGl.value=0.7; mat.side=T.DoubleSide;
+  const disc=new T.Mesh(geo, mat); disc.frustumCulled=false;
+  const rg=new T.TorusGeometry(0.98,0.1,6,28); rg.rotateX(Math.PI/2); const rm=new T.MeshBasicMaterial({color:0xc48aff, transparent:true, opacity:0.9, depthWrite:false, blending:T.AdditiveBlending}), ring=new T.Mesh(rg, rm); ring.frustumCulled=false; disc.add(ring);
+  const sc=new T.Group(); sc.scale.setScalar(1.7); sc.position.y=1.4; sc.add(disc); m.add(sc);
+  let k=0, sd=4409, yaw=0, px=null, pz=0; const Rn=()=>{ sd=(sd*16807)%2147483647; return (sd-1)/2147483646-0.5; };
+  disc.onBeforeRender=()=>{ k++; const t=k/60;
+    if(px!==null){ const dx=m.position.x-px, dz=m.position.z-pz; if(dx*dx+dz*dz>1e-4) yaw=Math.atan2(dx,dz); } px=m.position.x; pz=m.position.z;
+    m.rotation.set(0,0,0); sc.rotation.set(0, yaw, 0.95+0.08*Math.sin(t*6)); disc.rotation.y=t*9; ring.scale.setScalar(1+0.12*Math.sin(t*14)); rm.opacity=0.7+0.25*Math.sin(t*14);
+    if(typeof emit==='function' && k%2===0) emit(m.position.x+Rn()*2, m.position.y+1.4+Rn()*2.4, m.position.z+Rn()*2, {color:KWN_SPARK[(k/2)%3|0], life:0.4, vx:Rn()*3, vy:1.5, vz:Rn()*3, s0:1.1, s1:0.2, op:0.9}); };
+  m.userData.pop=()=>{ const p=m.position;
+    emit(p.x,p.y+1,p.z,{color:0xfff4ff, life:0.25, s0:8, s1:17, op:0.9});
+    for(let i=0;i<30;i++){ const an=i/30*Math.PI*2+Rn(), s=10+(Rn()+0.5)*15; emit(p.x,p.y+1,p.z,{color:KWN_SPARK[i%4], life:0.6+Rn()*0.3, vx:Math.cos(an)*s, vy:8+(Rn()+0.5)*12, vz:Math.sin(an)*s, s0:1.8, s1:0.4, grav:26}); }
+    mat.dispose(); geo.dispose(); rg.dispose(); rm.dispose(); };
+}
+// the bark, the comic text and the signature item live in tables the page declares after the slots. The registry reads NEO_BASE
+// once, after all of them exist (its copy loop), so his entry hands his rows over as it is read (Migizi's pattern). He is
+// nobody's version: his NEO_BASE is himself, so the copy loop finds every row already his.
+function kwnRows(){ if(kwnRows.done) return; kwnRows.done=true;
+  if(BARKS.junseo===undefined) BARKS.junseo='Gaja!';
+  if(FX_RACER.junseo===undefined) FX_RACER.junseo={ whip:'GAJA!', hit:'AIGOO!', outer:'#a24bff', inner:'#ffffff', dotO:'#ff62c8', dotI:'#f8d86c', word:'#ffffff', hitDot:'#1c1418', hitWord:'#a24bff', prop:'stars' };
+  if(SIGNATURE_ITEMS.junseo===undefined) SIGNATURE_ITEMS.junseo={ name:'Hit Single', icon:'💿', color:0xa24bff, emissive:0x2c0f5c, geo:kwnDiscGeo, init:kwnDiscFly }; }
+NEO_KITS.junseo=dressJunseo;
+FLOW_IDS.junseo={};
+Object.defineProperty(NEO_BASE, 'junseo', { enumerable:true, configurable:true, get(){ kwnRows(); return 'junseo'; } });
+NEO_LOOK.junseo={react:8.0, zeta:0.85, turn:1.0, chin:0.25, lid:0.8, smug:1.4, smirk:0.55, wink:0.5, tilt:0.2, grump:0.2, det:0.6, wary:0.3, cur:1.0, blink:4.0, nod:0, ov:2.6, ovH:1.0, idle:6.0};   // JUN-SEO: he knows he is being watched: a quick, sure look over the shoulder, the smirk, a wink for the camera
+NEO_HEAVY.junseo=2;
+
 // the racers made from another Neo racer's profile carry its manner (the profile's act); those whose own kit moves the
 // whole body take less of the actor's body channels: Big Shot Darius (a cartridge that struts and leans by itself) none,
 // the dragons on their four legs some
@@ -100714,6 +102147,9 @@ const SPERM_TYPES = [
 
   // ---- NEO SLOT khan ----
   {id:'khan', name:'Bataar Khan', hue:212, desc:'A great khan of the steppe in a very good mood. A fur-brimmed hat with streaming ribbons, a deep blue silk deel, and red lacquer plates that gallop with gold light when the music drops; a horse-head fiddle at his side. A booming laugh and a province for whoever he passes. RIDE ON!', stats:{skill:1.0, maxV:1.14, accel:1.1, turn:1.04}},
+
+  // ---- NEO SLOT junseo ----
+  {id:'junseo', name:'Kwon Jun-seo', hue:276, desc:'A Seoul idol who also plays the club\'s last set, and knows exactly how good he looks doing both. A two-tone quiff over a shaved side, a silver hoop, a white track jacket with a tall striped collar, and studio headphones whose rings of purple light follow the music; they go up over his ears when the beat drops. A finger heart for whoever he passes, a hair flick after every knock, a bow at the line. GAJA!', stats:{skill:0.99, accel:1.2, turn:1.12, boostLen:1.15, spinResist:1.12}},
 
 ];
 /* LOCKED RACERS: five style variants (8-Bit Salty, Play-Doh Juan, Vector Freak, Mosaic Seamus, 64-Bit Darius), each
@@ -106690,6 +108126,222 @@ function cupForceEnd(){
   });
   addEventListener('pageshow',cupMark);
 })();
+/* ============== THE RACER CARDS, AS TRADING CARDS ==============
+ * The roster's card (and the same plate under the select stage and on the home's racer card) is a trading card built from the
+ * racer's own data, so every racer has one and nobody draws eighty frames: a double frame in the racer's colours, a notched tab
+ * in the top-left corner holding the racer's EMBLEM, speed chevrons top-right, the portrait (OP_ART, as drawn) large on a banded
+ * field with a glow behind the head, a NAME PLATE across the foot with the name big over an EPITHET in spaced small caps
+ * between two wings of speed stripes, and the emblem again as a seal at the foot.
+ *   CARD_META   the epithets, emblems and colours, keyed by racer id: a table of its own beside the roster (SPERM_TYPES rows are
+ *               not touched). A row is {e: the epithet, g: the emblem (a CARD_GLYPH), p: [frame hue, ground hue, glow hue]},
+ *               or {of: another racer, ...} for a version with a line of its own, or just the other racer's id. A racer with no
+ *               row is looked up through the Neo registry (NEO_BASE) and the Fluid copies (FLUID_COPIES), so a "Jr." wears its
+ *               original's epithet and emblem; a racer with no row anywhere still gets a whole card: the swimmer for an emblem,
+ *               no epithet (the wings close up under the name), colours from its hue.
+ *   CARD_GLYPH  the emblems: one-colour glyphs on a 24 x 24 field, made into <symbol>s once and <use>d by every card.
+ *   THE NAME    is set in Anybody Italic (fonts/anybody-italic.woff2: one variable file whose WIDTH is an axis). Every name is the
+ *               same height and on one line: cardLine works out, from the face's own advance widths (CARD_ADV), the width at
+ *               which the name fills the plate, so "Juan" is set wide and "Sheikh Tariq Al-Dhahab" condensed, and nothing is
+ *               measured in the page. A trailing "Jr." (or "· Fluid") is set small beside the name; a nickname in quotes is
+ *               lifted out of the name (it is an epithet already, and is used as one when the table gives none).
+ *   COST        no canvas, no filter and no blur on a card at rest; type sizes are container units (cqw), so a card is laid out
+ *               once at any width; only the picked card glows, and only its tail sways (CARD_SWAY_ALL brings back all of them).
+ * The plain tiles the roster had are kept: localStorage sr_cards=plain shows them again (CARD_PLAIN). */
+const CARD_PLAIN=(()=>{ try{ return localStorage.getItem('sr_cards')==='plain'; }catch(_){ return false; } })();
+const CARD_SWAY_ALL=false;   // the plain tiles swayed every card's tail at once (some forty animations painting behind a 3D scene): now only the picked card's
+const CARD_GLYPH={
+  swimmer:`<ellipse cx="8.2" cy="8.4" rx="5.6" ry="4.8" transform="rotate(38 8.2 8.4)"/><path d="M11.6,12.2 C15.6,14 12.4,18.2 16.2,19.4 C18.6,20.2 19.6,18.4 21.8,20.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  crown:`<path d="M2.6,8.6 L7.6,12.6 L12,5.8 L16.4,12.6 L21.4,8.6 L19.8,17.6 H4.2 Z M4.2,19.2 H19.8 V21.6 H4.2 Z"/><circle cx="2.6" cy="7.2" r="1.6"/><circle cx="12" cy="4.2" r="1.7"/><circle cx="21.4" cy="7.2" r="1.6"/>`,
+  comb:`<g transform="rotate(-14 12 12)"><path d="M1.6,7.2 a2,2 0 0 1 2,-2 h16.8 a2,2 0 0 1 2,2 V10.4 H1.6 Z M1.6,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M5.9,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M10.2,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M14.5,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M18.8,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z"/></g>`,
+  horseshoe:`<path d="M12,2 C5.6,2 2.4,6.6 2.4,11.6 C2.4,15.4 3.8,18.6 5.2,21.6 H10 L9.2,18.6 C8.2,16.4 7.4,14.2 7.4,11.6 C7.4,8.6 9.2,6.8 12,6.8 C14.8,6.8 16.6,8.6 16.6,11.6 C16.6,14.2 15.8,16.4 14.8,18.6 L14,21.6 H18.8 C20.2,18.6 21.6,15.4 21.6,11.6 C21.6,6.6 18.4,2 12,2 Z"/>`,
+  clover:`<circle cx="8" cy="7.6" r="4.6"/><circle cx="16" cy="7.6" r="4.6"/><circle cx="8" cy="15.2" r="4.6"/><circle cx="16" cy="15.2" r="4.6"/><circle cx="12" cy="11.4" r="2.6"/><path d="M12,12 C12.2,16.8 14.2,20 18.4,21.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  wave:`<path d="M1.6,20.6 C2.4,11.4 7.6,4 14.6,4 C19.2,4 22.6,7.2 22.2,11.4 C21.4,9.2 19.6,8.2 17.6,8.6 C15,9.2 13.8,12 15.2,14.4 C16.6,16.8 20,17.4 22.4,15.6 V20.6 Z"/>`,
+  anchor:`<path d="M12,7.4 V20.4 M7.6,10.8 H16.4 M4.4,13.6 C4.8,17.8 8,20.6 12,20.6 C16,20.6 19.2,17.8 19.6,13.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,2.4 a2.4,2.4 0 1 0 0.01,0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,15.6 L4.2,11 L7.2,14.8 Z M22,15.6 L19.8,11 L16.8,14.8 Z"/>`,
+  star:`<path d="M12,1.8 L14.7,9.1 L22.5,9.4 L16.4,14.2 L18.5,21.7 L12,17.4 L5.5,21.7 L7.6,14.2 L1.5,9.4 L9.3,9.1 Z"/>`,
+  bolt:`<path d="M14.2,1.6 L4.6,13.4 H10.4 L8.6,22.4 L19.4,10 H13.2 Z"/>`,
+  diamond:`<path d="M7,3.2 H17 L21.6,8.6 H2.4 Z M2.8,10.4 H21.2 L12,21.6 Z"/>`,
+  flame:`<path d="M12.4,1.4 C13.2,6 19,8.6 19,14.8 A7,7 0 0 1 5,14.8 C5,11.8 6.4,9.6 8,8 C8.4,10 9.2,11.2 10.4,11.6 C9.8,8 10.6,4.4 12.4,1.4 Z M12,20.4 a3,3 0 0 0 3,-3 c0,-2 -1.8,-2.6 -3,-5 c-1.2,2.4 -3,3 -3,5 a3,3 0 0 0 3,3 Z"/>`,
+  crescent:`<path d="M15.4,2.2 A10.2,10.2 0 1 0 21.6,16.4 A8.2,8.2 0 1 1 15.4,2.2 Z"/>`,
+  feather:`<path d="M20.8,2.2 C13,2.4 6.6,7 5.4,14.6 L3.9,16.1 L7.9,20.1 L9.4,18.6 C13.2,18 16.2,16.2 18.4,13.6 L15.6,13.4 L19.8,11.4 C21,9 21.7,6.2 21.8,3.2 Z M17.9,6.1 L7.6,16.4 L8.6,17.4 L18.9,7.1 Z"/><path d="M2.2,21.8 L6,18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ankh:`<path d="M12,11 V21.8 M5.2,13.2 H18.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,11.2 C9.2,9 8,7.4 8,5.6 a4,4 0 0 1 8,0 C16,7.4 14.8,9 12,11.2 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  shield:`<path d="M12,1.6 a10.4,10.4 0 1 0 0.01,0 Z M12,5.6 L17.6,18 H14.6 L12,11.8 L9.4,18 H6.4 Z"/>`,
+  fleur:`<path d="M12,1.4 C14.8,4.8 15.4,8.8 13.4,13 H10.6 C8.6,8.8 9.2,4.8 12,1.4 Z M9.6,13 C9.4,9.8 7.8,7.4 5.4,7.4 C3.2,7.4 1.8,9 2,10.8 C2.2,12.4 3.8,13.2 5,12.4 C4.6,13.8 5.6,14.6 7,14 Z M14.4,13 C14.6,9.8 16.2,7.4 18.6,7.4 C20.8,7.4 22.2,9 22,10.8 C21.8,12.4 20.2,13.2 19,12.4 C19.4,13.8 18.4,14.6 17,14 Z M6.4,14.4 H17.6 V16.4 H6.4 Z M12,22.6 L9.6,17.6 H14.4 Z M8.2,17.6 C8,19.6 6.8,20.8 5,20.8 C6.2,19.8 6.4,18.8 6.2,17.6 Z M15.8,17.6 C16,19.6 17.2,20.8 19,20.8 C17.8,19.8 17.6,18.8 17.8,17.6 Z"/>`,
+  sombrero:`<path d="M7.9,12.4 C8.2,7 9.8,3 12,3 C14.2,3 15.8,7 16.1,12.4 C14.6,13.6 9.4,13.6 7.9,12.4 Z M1.4,15.2 C1.4,13.4 3.8,12.6 6.4,13.2 C8,15.8 16,15.8 17.6,13.2 C20.2,12.6 22.6,13.4 22.6,15.2 C22.6,18.4 17.8,20.6 12,20.6 C6.2,20.6 1.4,18.4 1.4,15.2 Z"/>`,
+  hat:`<path d="M6.6,13.6 C6.8,9 7.4,5.6 9.2,4.8 C10.4,4.3 11.2,5.6 12,5.6 C12.8,5.6 13.6,4.3 14.8,4.8 C16.6,5.6 17.2,9 17.4,13.6 C15.6,14.8 8.4,14.8 6.6,13.6 Z M1.4,12.6 C3.6,15.6 7.6,17 12,17 C16.4,17 20.4,15.6 22.6,12.6 C22.4,16.8 17.8,20 12,20 C6.2,20 1.6,16.8 1.4,12.6 Z"/>`,
+  tie:`<path d="M9.2,2 H14.8 L13.4,6.8 H10.6 Z M10.5,8.2 H13.5 L16.4,17.4 L12,22.4 L7.6,17.4 Z"/>`,
+  atom:`<circle cx="12" cy="12" r="2.6"/><path d="M12,7.6 C17.8,7.6 22.2,9.6 22.2,12 C22.2,14.4 17.8,16.4 12,16.4 C6.2,16.4 1.8,14.4 1.8,12 C1.8,9.6 6.2,7.6 12,7.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-50 12 12)"/><path d="M12,7.6 C17.8,7.6 22.2,9.6 22.2,12 C22.2,14.4 17.8,16.4 12,16.4 C6.2,16.4 1.8,14.4 1.8,12 C1.8,9.6 6.2,7.6 12,7.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="rotate(50 12 12)"/>`,
+  wings:`<path d="M0.6,6 H9.2 V8.8 H3 Z M3.2,10 H9.2 V12.8 H5.6 Z M5.8,14 H9.2 V16.8 H8.2 Z M23.4,6 H14.8 V8.8 H21 Z M20.8,10 H14.8 V12.8 H18.4 Z M18.2,14 H14.8 V16.8 H15.8 Z M12,4.6 L13.6,6.4 V16.4 L12,19.6 L10.4,16.4 V6.4 Z"/>`,
+  glove:`<path d="M6.4,3 C10.4,1.2 16.4,2.2 17.6,6.8 C19.9,6.6 21.3,8.4 20.9,10.8 C20.5,13.2 18.9,14.4 16.8,14.2 V16.4 H7 L6.4,14.4 C3.6,12.6 3.2,5 6.4,3 Z M7,18 H16.8 V21.8 H7 Z"/>`,
+  flower:`<circle cx="19.2" cy="12" r="3"/><circle cx="17.1" cy="17.1" r="3"/><circle cx="12" cy="19.2" r="3"/><circle cx="6.9" cy="17.1" r="3"/><circle cx="4.8" cy="12" r="3"/><circle cx="6.9" cy="6.9" r="3"/><circle cx="12" cy="4.8" r="3"/><circle cx="17.1" cy="6.9" r="3"/><circle cx="12" cy="12" r="3.3"/>`,
+  note:`<ellipse cx="6.4" cy="18.6" rx="3.6" ry="2.8" transform="rotate(-18 6.4 18.6)"/><ellipse cx="17.4" cy="16.4" rx="3.6" ry="2.8" transform="rotate(-18 17.4 16.4)"/><path d="M8,4.4 L21,1.8 V16.4 H19 V6.8 L10,8.6 V18.6 H8 Z"/>`,
+  gear:`<path d="M10.2,4.6 L10.4,1.5 L13.6,1.5 L13.8,4.6 L16,5.5 L18.3,3.5 L20.5,5.7 L18.5,8 L19.4,10.2 L22.5,10.4 L22.5,13.6 L19.4,13.8 L18.5,16 L20.5,18.3 L18.3,20.5 L16,18.5 L13.8,19.4 L13.6,22.5 L10.4,22.5 L10.2,19.4 L8,18.5 L5.7,20.5 L3.5,18.3 L5.5,16 L4.6,13.8 L1.5,13.6 L1.5,10.4 L4.6,10.2 L5.5,8 L3.5,5.7 L5.7,3.5 L8,5.5 Z M8.8,12 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z"/>`,
+  jug:`<path d="M9.6,1.6 H14.4 V3.2 H9.6 Z M9.2,4.4 H14.8 V7.4 L17,9.4 C19.4,11 20,13.4 20,16 C20,19.6 18,22.2 12,22.2 C6,22.2 4,19.6 4,16 C4,13.4 4.6,11 7,9.4 L9.2,7.4 Z M8.4,13.8 L10,12.2 L12,14.2 L14,12.2 L15.6,13.8 L13.6,15.8 L15.6,17.8 L14,19.4 L12,17.4 L10,19.4 L8.4,17.8 L10.4,15.8 Z"/><path d="M15.4,6 C18.6,5 20.4,7 19,9.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  dice:`<g transform="rotate(-10 12 12)"><path d="M6.4,2.8 H17.6 a3.6,3.6 0 0 1 3.6,3.6 V17.6 a3.6,3.6 0 0 1 -3.6,3.6 H6.4 a3.6,3.6 0 0 1 -3.6,-3.6 V6.4 a3.6,3.6 0 0 1 3.6,-3.6 Z M7.6,5.8 a1.8,1.8 0 1 0 0.01,0 Z M16.4,5.8 a1.8,1.8 0 1 0 0.01,0 Z M12,10.2 a1.8,1.8 0 1 0 0.01,0 Z M7.6,14.6 a1.8,1.8 0 1 0 0.01,0 Z M16.4,14.6 a1.8,1.8 0 1 0 0.01,0 Z"/></g>`,
+  shades:`<path d="M1,6.8 H23 V9 H1 Z M2,9 H10.8 V12 C10.8,15.2 9.2,17.6 6.4,17.6 C3.6,17.6 2,15.2 2,12 Z M13.2,9 H22 V12 C22,15.2 20.4,17.6 17.6,17.6 C14.8,17.6 13.2,15.2 13.2,12 Z"/>`,
+  horse:`<path d="M8.6,21.8 C8.4,17.6 9.8,15.4 11.6,13.6 C10,14.2 8.8,15.4 7.2,15.8 C5.4,16.2 3.6,15.4 3.2,13.8 L8,7.8 C8.4,5.8 9.6,4.4 11.2,3.6 L11,1.4 L13.8,3 C18,3.4 20.8,7.4 20.8,12.6 V21.8 Z M10.6,6.6 a1.1,1.1 0 1 0 0.01,0 Z"/>`,
+  heart:`<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12,17.6 C7.2,14.2 6,11.6 6.6,9.4 C7.3,7 10.4,6.6 12,9 C13.6,6.6 16.7,7 17.4,9.4 C18,11.6 16.8,14.2 12,17.6 Z"/>`,   // (Kwon Jun-seo's: the finger heart, in a ring of his headphones' light)
+  lock:`<path d="M5,10.4 H19 a1.6,1.6 0 0 1 1.6,1.6 V20.4 a1.6,1.6 0 0 1 -1.6,1.6 H5 a1.6,1.6 0 0 1 -1.6,-1.6 V12 a1.6,1.6 0 0 1 1.6,-1.6 Z M12,13.4 a1.9,1.9 0 0 0 -1,3.5 V19.4 H13 V16.9 a1.9,1.9 0 0 0 -1,-3.5 Z"/><path d="M7.4,10.2 V7.2 a4.6,4.6 0 0 1 9.2,0 V10.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const CARD_META={
+  // the characters: e the epithet, g the emblem, p the card's colours as hues [the frame and the type, the ground, the glow behind the head (optional)]
+  guido:      {e:'THE SHORE THING',     g:'comb',      p:[34,338]},
+  irish:      {e:'THE LUCKY DIP',       g:'clover',    p:[132,172]},
+  latin:      {e:'THE THOROUGHBRED',    g:'horseshoe', p:[44,350]},
+  juan:       {e:'THE SHOWSTOPPER',     g:'sombrero',  p:[50,164]},
+  dragon:     {e:'THE STILL POINT',     g:'flame',     p:[150,352,8]},
+  king:       {e:'THE KINGPIN',         g:'crown',     p:[38,292,18]},
+  chad:       {e:'THE DAWN PATROL',     g:'wave',      p:[184,226]},
+  hillbilly:  {e:'THE SLOW BURN',       g:'jug',       p:[86,30]},
+  wall:       {e:'THE INSIDE TRACK',    g:'diamond',   p:[202,246]},
+  korean:     {e:'THE BOTTOM LINE',     g:'tie',       p:[48,226]},
+  parkExec:   {e:'THE CORNER OFFICE',   g:'tie',       p:[154,212]},
+  rick:       {e:'THE ENCORE',          g:'star',      p:[312,266]},
+  french:     {e:'THE SHRUG',           g:'fleur',     p:[354,230]},
+  sailor:     {e:'THE EVEN KEEL',       g:'anchor',    p:[202,230]},
+  cholo:      {e:'THE THREE-WHEELER',   g:'dice',      p:[4,240]},
+  desi:       {e:'THE LEADING MAN',     g:'flower',    p:[36,234]},
+  rasta:      {e:'THE SUNDAY DRIVER',   g:'note',      p:[52,142]},
+  nerd:       {e:'THE SLIDE RULER',     g:'atom',      p:[194,258]},
+  samurai:    {e:'THE CLEAN CUT',       g:'crescent',  p:[46,354]},
+  aviator:    {e:'THE BARNSTORMER',     g:'wings',     p:[184,24]},
+  punk:       {e:'THE DEBT COLLECTOR',  g:'bolt',      p:[338,260]},
+  sheikh:     {e:'THE VIP LANE',        g:'wings',     p:[46,10]},
+  viking:     {e:'THE STRAIGHT FACE',   g:'gear',      p:[38,208]},
+  fighter:    {e:'THE BREAKER',         g:'glove',     p:[24,160]},
+  cowboy:     {e:'THE REAL MCCOY',      g:'hat',       p:[38,18]},
+  outlaw:     {e:'THE QUICK DRAW',      g:'hat',       p:[16,218]},
+  kasi:       {e:'THE RUSH HOUR',       g:'shades',    p:[292,204], n:'Kasi Mwangi'},
+  naija:      {e:'THE GRAND ENTRANCE',  g:'star',      p:[44,250]},
+  proto:      {e:'THE FIRST DRAFT',     g:'swimmer',   p:[172,208]},
+  rayBegay:   {e:'THE UNFLAPPABLE',     g:'crescent',  p:[338,262]},
+  migizi:     {e:'THE BASS DROP',       g:'feather',   p:[316,266]},
+  pharaoh:    {e:'THE LEARNER DRIVER',  g:'ankh',      p:[46,224]},
+  spartan:    {e:'THE LAST WORD',       g:'shield',    p:[30,354]},
+  khan:       {e:'THE VERY GOOD MOOD',  g:'horse',     p:[44,216]},
+  junseo:     {e:'THE HEADLINER',       g:'heart',     p:[276,318]},
+  beadBosun:  {e:'THE OPEN BOOK',       g:'anchor',    p:[322,226]},
+  beadBandido:{e:'THE LOOSE THREAD',    g:'sombrero',  p:[24,282]},
+  // versions with a line of their own (of: whose card they are a version of: the emblem and the colours come down from it unless given)
+  voxel:      {of:'sailor',    e:'THE SQUARE RIG'},
+  kingVox:    {of:'king',      e:'THE HIGH ROLLER'},
+  wire:       {of:'rick',      e:'THE LIVE WIRE'},
+  dough:      {of:'juan',      e:'THE SOFT TOUCH'},
+  mosaic:     {of:'irish',     e:'THE LUCKY BREAK'},
+  bead:       {of:'cholo',     e:'THE HIGHLY STRUNG'},
+  beadSalty:  {of:'sailor',    e:'THE STRING OF KNOTS'},
+  beadJuan:   {of:'juan',      e:'THE COMMON THREAD'},
+  paint:      {of:'french',    e:'THE WET PAINT'},
+  felt:       {of:'hillbilly', e:'DYED IN THE WOOL'},
+  paper:      {of:'dragon',    e:'THE CLEAN FOLD'},
+  ukiyo:      {of:'samurai',   e:'THE KEY LINE',     p:[202,224]},
+  ryuKenji:   {of:'samurai',   e:'THE UNDERCURRENT', g:'flame', p:[92,172]},
+  dragoTony:  {of:'guido',     e:'THE BLOWOUT',      g:'flame'},
+  rastaDragon:{of:'rasta',     e:'THE GROUNDSWELL',  g:'flame'},
+  neoProto:   {of:'proto',     e:'THE SECOND DRAFT'},
+  // the four Neo racers made before the registry: their originals' cards (the registry's own versions, and the Fluid copies, need no row)
+  tonyGuido:'guido', kingJr:'king', chadJr:'chad', rastaJr:'rasta',
+};
+const CARD_ADV={ch:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .-'’·\"&!ÉÅ,:¿?/",
+  800:[[344,337,337,337,229,229,338,337,171,335,347,231,548,435,335,337,337,341,340,282,339,350,555,367,358,233,338,297,336,331,362,332,331,292,332,331,95,177,218,133,126,179,226,436,204,229,344,197,185,355,355,257],
+       [1180,1079,1075,1080,957,875,1111,1107,493,1066,1014,863,1378,1229,1125,1015,1125,1054,1082,1055,1125,1098,1582,1084,1124,988,943,911,973,978,932,960,973,880,956,976,425,346,739,255,306,357,404,1258,366,957,1180,467,357,921,962,777]],
+  600:[[262,258,260,257,180,180,260,259,133,260,267,180,421,332,257,257,265,261,261,217,263,268,432,282,271,183,258,227,256,252,276,253,252,226,252,253,83,148,180,105,105,149,178,331,165,180,262,161,153,279,279,208],
+       [1144,1050,1054,1044,946,871,1082,1059,448,1017,952,842,1308,1160,1113,971,1113,1006,1039,1022,1097,1057,1517,1043,1079,966,880,842,901,924,879,893,905,825,893,899,425,290,706,210,257,299,323,1217,303,946,1144,404,300,817,853,633]]};
+const cardEsc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// whose card a racer's is a version of: its row says (a name, or of:), else the Neo registry, else the Fluid copies
+function cardBaseOf(id){
+  const m=CARD_META[id]; if(typeof m==='string') return m; if(m && m.of) return m.of;
+  const d=Object.getOwnPropertyDescriptor(NEO_BASE,id); if(d && typeof d.value==='string' && d.value!==id) return d.value;   // (a getter there is a racer who is nobody's version: not read)
+  const f=FLUID_COPIES.find(c=>c[0]===id); return f?f[1]:null;
+}
+// a racer's card: {e epithet, g emblem, h/gr/w the frame, ground and glow hues, al the frame colour's lightness, n a call name of its own, row: it has (or inherits) a row}
+function cardMeta(t){
+  const rows=[]; for(let id=t.id, n=0; id && n<6; id=cardBaseOf(id), n++){ const m=CARD_META[id]; if(m && typeof m==='object') rows.push(m); }
+  const o={e:'', g:'swimmer', n:'', row:rows.length>0}; let p=null;
+  for(let i=rows.length-1;i>=0;i--){ const m=rows[i]; if(m.e) o.e=m.e; if(m.g && CARD_GLYPH[m.g]) o.g=m.g; if(m.p) p=m.p; }
+  const own=CARD_META[t.id]; if(own && typeof own==='object' && own.n) o.n=own.n;   // (a call name is never handed down)
+  const arc=(a,b)=>((a-b+540)%360)-180, hue=+t.hue||0;
+  o.h=p?p[0]:hue;
+  if(p) o.gr=p[1]; else { const d=arc(265,hue); o.gr=(hue+(Math.abs(d)<28?-48:Math.sign(d)*Math.min(Math.abs(d),64))+360)%360; }   // no row: a dusk ground, the hue turned toward violet
+  if(p && p[2]!==undefined) o.w=p[2]; else { const d=arc(o.h,o.gr); o.w=Math.abs(d)<=80?o.h:(o.gr+Math.sign(d)*30+360)%360; }   // the glow: the frame's colour when it sits near the ground's, else the ground's own, lit
+  o.al=Math.round(62+14*Math.max(0,1-Math.abs(arc(o.h,245))/75));   // (blues and violets are dark at the lightness an orange is bright at)
+  return o;
+}
+// the colours, on any element that wears the card's dress (a roster card, the stage's title block, the home's racer card)
+function cardDress(el, t){ const m=cardMeta(t), s=el.style; s.setProperty('--h',m.h); s.setProperty('--g',m.gr); s.setProperty('--w',m.w); s.setProperty('--al',m.al+'%'); return m; }
+// the plate's name: the roster name (or the row's call name), a nickname in quotes lifted out, a trailing "Jr." or "· Fluid" apart
+function cardName(t, m){
+  let nm=String((m&&m.n)||t.name||''), nick='', sfx='';
+  const q=nm.match(/\s*["“]([^"”]+)["”]\s*/); if(q){ nick=q[1]; nm=nm.replace(q[0],' ').trim(); }
+  const s=nm.match(/^(.*\S)\s+(Jr\.?)$/) || nm.match(/^(.*\S)\s*·\s*(\S.*)$/); if(s){ nm=s[1]; sfx=s[2]; }
+  return {nm, nick, sfx};
+}
+function cardEpithet(t, m, locked){ return locked ? lockHint(t).replace(/^[^A-Za-z0-9]+/,'') : (m.e || (cardName(t,m).nick||'').toUpperCase()); }   // (a locked card's line is how to open it)
+// a line's two widths in ems, at the narrow and the wide end of the face's width axis (the sum of its letters: kerning only ever tightens it)
+function cardAdv(txt, wt){
+  const T=CARD_ADV[wt], C=CARD_ADV.ch; let a=0, b=0;
+  for(const ch of String(txt).toUpperCase()){ let i=C.indexOf(ch); if(i<0) i=C.indexOf(ch.normalize('NFD')[0]); if(i<0) i=12; a+=T[0][i]; b+=T[1][i]; }   // (an unknown letter is given an M's room)
+  return [a/1000, b/1000];
+}
+// fits a line to `avail` ems by the width axis (w, between lo and hi %), and only then by size (k < 1): ls is its tracking in ems, sfx a suffix set at 0.56 of the size. cardLine: as a style
+function cardFit(txt, wt, avail, lo, hi, ls, sfx){
+  let [a,b]=cardAdv(txt,wt); const n=String(txt).length; a+=ls*n; b+=ls*n;
+  if(sfx){ const s=cardAdv(' '+sfx,wt); a+=s[0]*0.56; b+=s[1]*0.56; }
+  let w=b>a?50+100*(avail-a)/(b-a):hi, k=1;
+  if(w<lo){ k=Math.min(1, avail/(a+(b-a)*(lo-50)/100)); w=lo; }
+  return {w:Math.floor(Math.min(hi,w)/2)*2, k};   // (even steps down: fewer instances of the face to shape and to cache)
+}
+function cardLine(txt, wt, avail, lo, hi, ls, sfx){ const f=cardFit(txt,wt,avail,lo,hi,ls,sfx); return 'font-stretch:'+f.w+'%'+(f.k<1?';--k:'+f.k.toFixed(3):''); }
+// the name's letters (a macron is drawn over its letter: the face's Latin file has no ū), and its suffix
+function cardNameHTML(nm){
+  let h=''; for(const ch of nm.nm){ const d=ch.normalize('NFD'); h+=(d.length===2 && d[1]==='̄') ? '<span class="tc-mac">'+cardEsc(d[0])+'</span>' : cardEsc(ch); }
+  return h+(nm.sfx?' <small>'+cardEsc(nm.sfx)+'</small>':'');
+}
+const CARD_NAME_EM=7.25, CARD_EPI_EM=11.4;   // the plate's measure, in the name's ems and in the epithet's (see .tc-name, .tc-epi)
+function cardNameStyle(nm){ return cardLine(nm.nm, 800, CARD_NAME_EM, 56, 118, 0, nm.sfx); }
+function cardEpiStyle(ep){ return cardLine(ep, 600, CARD_EPI_EM, 56, 116, 0.14); }
+function cardEmblem(g, cls){ return '<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#tcg-'+g+'"/></svg>'; }
+// the glyphs, as symbols, once
+function cardSprites(){
+  if(cardSprites.done) return; cardSprites.done=true;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('aria-hidden','true'); s.setAttribute('class','tc-sprites');
+  s.innerHTML=Object.keys(CARD_GLYPH).map(k=>'<symbol id="tcg-'+k+'" viewBox="0 0 24 24">'+CARD_GLYPH[k]+'</symbol>').join('');
+  document.body.appendChild(s);
+  try{ if(document.fonts && document.fonts.load) document.fonts.load('italic 800 16px Anybody').catch(()=>{}); }catch(_){}   // the plate's face, asked for before a card is on screen
+}
+const CARD_TAB=g=>'<svg class="tc-tab" viewBox="0 0 34 30" aria-hidden="true"><path class="tb" d="M0,0H34L25,20H8L0,28Z"/><path class="tl" d="M34,0L25,20H8L0,28"/><use href="#tcg-'+g+'" x="4.4" y="2.6" width="14.4" height="14.4"/></svg>';
+// the select stage's title block wears the plate: the emblem in a seal, the name in the plate's face (SEL3D's fitName fits it), the epithet under it
+function cardStage(t, locked){
+  const info=$('stinfo'), seal=$('stseal'), epi=$('stepi'); if(!info||!seal||!epi||CARD_PLAIN) return;
+  cardSprites(); const m=cardDress(info,t);
+  info.classList.add('tc'); $('select').classList.add('tcs');
+  seal.innerHTML=cardEmblem(locked?'lock':m.g,'tc-em'); epi.textContent=cardEpithet(t,m,false);
+}
+// the Horizon home's racer card (in the corner of the live window) is a card like the roster's: its own nodes are dressed, and the tab, the epithet and the seal are added once
+function cardPip(t){
+  const pip=document.querySelector('.hz-pip'), pn=pip&&pip.querySelector('.hz-pn'), nm=$('hzpname'), no=$('hzpno'); if(!pip||!pn||!nm||CARD_PLAIN) return;
+  cardSprites(); const m=cardDress(pip,t), n=cardName(t,m), ep=cardEpithet(t,m,false);
+  if(!pip.classList.contains('tc')){
+    pip.classList.add('tc'); pn.classList.add('tc-plate'); nm.classList.add('tc-name'); if(no){ no.classList.add('tc-kick'); pip.appendChild(no); }
+    pn.insertAdjacentHTML('beforeend','<div class="tc-epi"><i class="tc-wing"></i><b></b><i class="tc-wing"></i></div>');
+    pip.insertAdjacentHTML('beforeend',CARD_TAB(m.g)+cardEmblem(m.g,'tc-seal')); }
+  for(const u of pip.querySelectorAll('use')) u.setAttribute('href','#tcg-'+m.g);
+  nm.innerHTML=cardNameHTML(n); nm.setAttribute('style',cardNameStyle(n));
+  const eb=pn.querySelector('.tc-epi b'); if(eb){ eb.textContent=ep; eb.setAttribute('style',ep?cardEpiStyle(ep):'display:none'); }
+}
+// the Classic home's racer tile: its portrait stands in a small card of the racer's colours
+function cardTile(t){ const a=$('racerart'); if(!a||CARD_PLAIN) return; cardDress(a,t); a.classList.add('tc'); }
+// a roster card's inside: the portrait, the corner tab and its emblem, the chevrons, the plate (name, epithet between its wings), the seal
+function cardHTML(t, locked){
+  const m=cardMeta(t), nm=cardName(t,m), ep=cardEpithet(t,m,locked), g=locked?'lock':m.g;
+  return (OP_SVG[t.id] || '<svg class="opsvg tc-noart" viewBox="0 0 24 24" aria-hidden="true"><use href="#tcg-swimmer"/></svg>')+
+    CARD_TAB(g)+
+    '<svg class="tc-chev" viewBox="0 0 28 12" aria-hidden="true"><path d="M6,0h4.6l-6,12h-4.6z M14.6,0h4.6l-6,12h-4.6z M23.2,0h4.6l-6,12h-4.6z"/></svg>'+
+    '<div class="tc-plate"><div class="tc-name" style="'+cardNameStyle(nm)+'">'+cardNameHTML(nm)+'</div>'+
+      '<div class="tc-epi"><i class="tc-wing"></i>'+(ep?'<b style="'+cardEpiStyle(ep)+'">'+cardEsc(ep)+'</b>':'')+'<i class="tc-wing"></i></div></div>'+
+    cardEmblem(g,'tc-seal')+
+    '<div class="opdesc">'+t.desc+'</div>'+
+    (locked?'<div class="oplock">'+lockHint(t)+'</div>':'');
+}
 // ============== CHARACTER SELECT LOGIC ==============
 // A tap on a card previews that racer (the stage shows it, the card is marked); Select (#racebtn) confirms it — chosenType, sr_racer, the home
 // deck's racer tile and RACE summary, the lobby — and returns to wherever the screen was opened from (the home deck, the Circuit Cup's chooser,
@@ -106716,6 +108368,7 @@ function selGrid(){
   MENU_MUSIC.brace('step');
   const grid = $('sperm-grid');
   grid.innerHTML = '';
+  cardSprites(); grid.classList.toggle('swayall',CARD_SWAY_ALL); $('select').classList.toggle('tcs',!CARD_PLAIN);   // (the cards' emblems; see THE RACER CARDS, AS TRADING CARDS)
   // One Piece cel-shaded portraits (hand-built SVG kit above)
   const cardVisual = OP_SVG;
 
@@ -106725,10 +108378,11 @@ function selGrid(){
     if(t.hidden) return;
     const locked = isLocked(t);
     const card = document.createElement('div');
-    card.className = 'opcard'+(locked?' locked':'');
+    card.className = 'opcard'+(locked?' locked':'')+(CARD_PLAIN?'':' tc');
     card.dataset.id = t.id;
     card.style.setProperty('--hue',t.hue);
-    card.innerHTML = `
+    if(!CARD_PLAIN){ const m=cardDress(card,t), ep=cardEpithet(t,m,locked); card.title=t.name; card.setAttribute('aria-label',t.name+(ep?', '+ep:'')); }
+    card.innerHTML = !CARD_PLAIN ? cardHTML(t, locked) : `
       ${cardVisual[t.id] || `<div style="width:54px;height:54px;border-radius:50%;background:hsl(${t.hue} 85% 62%);box-shadow:0 0 18px hsl(${t.hue} 85% 55%);margin-bottom:6px;border:3px solid #eafff8;"></div>`}
       <div class="opname">${t.name}</div>
       <div class="opdesc">${t.desc}</div>
@@ -107210,6 +108864,7 @@ function paintRacer(){
     a.innerHTML=svg||'<span style="display:block;width:34px;height:34px;margin:8px 2px;border-radius:50%;background:hsl('+t.hue+' 85% 62%)"></span>';
     a.dataset.for=t.id;
   }
+  cardTile(t);
   n.textContent=t.name;
   $('racerbtn').style.setProperty('--hue',t.hue);
   if(hzHooks) hzHooks.racer();
@@ -107525,7 +109180,7 @@ const SEL3D=(function(){
   function lockText(t){ return lockHint(t); }
   function setHue(h){ stage.style.setProperty('--hue',h); }
   function paintInfo(t,locked){
-    setHue(t.hue); nameEl.textContent=t.name; descEl.textContent=t.desc; $('stinfo').classList.toggle('islk',!!locked); fitName();
+    setHue(t.hue); nameEl.textContent=t.name; descEl.textContent=t.desc; $('stinfo').classList.toggle('islk',!!locked); cardStage(t,locked); fitName();
     if(hzNo){ const all=selOrdered().filter(x=>!x.hidden); hzNo.textContent=(locked?'Locked':'Racer')+' \u00b7 '+String(all.indexOf(t)+1).padStart(2,'0')+' / '+all.length; }   // the Horizon stage's caption
     const st=MUSIC_STYLES[t.id], sg=SIGNATURE_ITEMS[t.id];
     readEl.innerHTML=locked?'<span class="rd lk">'+esc(lockText(t))+'</span>':
@@ -107534,7 +109189,8 @@ const SEL3D=(function(){
     win.setAttribute('aria-label',(locked?'Locked racer: ':'Preview of ')+t.name+(locked||!live?'':'. Drag to turn or tilt it, tap to make it show off.'));
   }
   // a long name steps its font down to fit its one line (to 13px at the least) rather than being cut short
-  function fitName(){ nameEl.style.fontSize=''; if(!nameEl.clientWidth) return; let fs=parseFloat(getComputedStyle(nameEl).fontSize)||20;
+  function fitName(){ nameEl.style.fontSize=''; nameEl.style.fontStretch=''; if(!nameEl.clientWidth) return; let fs=parseFloat(getComputedStyle(nameEl).fontSize)||20;
+    if($('stinfo').classList.contains('tc')) nameEl.style.fontStretch=cardFit(nameEl.textContent,800,nameEl.clientWidth/fs*0.96,60,108,0.012).w+'%';   // (in the plate's face a long name is condensed before it is made smaller)
     while(nameEl.scrollWidth>nameEl.clientWidth+1 && fs>13){ fs-=1; nameEl.style.fontSize=fs+'px'; } }
   function paintPh(t,locked){
     ph.className='st-ph'+(locked?' locked':''); ph.style.setProperty('--hue',t.hue);
@@ -108699,6 +110355,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
       const b=document.createElement('button'); b.type='button'; b.className='hz-rt nojoy'+(t===chosenType?' on':''); b._t=t;
       b.setAttribute('aria-label',t.name+(t===chosenType?' (your racer)':'')); b.title=t.name;
       const a=art(t); if(a) b.style.backgroundImage=a; else b.style.background='hsl('+t.hue+' 70% 45%)';
+      if(a && !CARD_PLAIN){ cardDress(b,t); b.classList.add('tc'); }   // (the tile's ground is the racer's card's)
       b.onclick=()=>pickRacer(t); rk.appendChild(b);
     }
     const m=document.createElement('button'); m.type='button'; m.className='hz-rmore nojoy'; m.textContent='›'; m.setAttribute('aria-label','All racers');
@@ -108712,6 +110369,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
     const pa=$('hzpa'); if(pa) pa.style.backgroundImage=art(t)||'none';
     const pn=$('hzpname'); if(pn) pn.textContent=t.name;
     const po=$('hzpno'); if(po) po.textContent=String(k+1).padStart(2,'0')+' · Your racer';
+    cardPip(t);
     paintStrip(false);
   }
   if(window.ResizeObserver&&rk) new ResizeObserver(()=>paintStrip(false)).observe(rk);
@@ -109672,7 +111330,17 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       if(state==='count'||state==='race'||state==='done'){ state='menu'; SIM.cam=null; }   // leave the race for the menus
       chosenType=t; showSelect(); selMark(t);
       await new Promise(r=>setTimeout(r,2500));   // the stage builds the model and eases its camera in
-      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats } };   // (live:false = the stage judged this device too slow and fell back to 2D)
+      // the roster's card for this racer, read off the grid (see THE RACER CARDS, AS TRADING CARDS): its name, epithet and emblem, whether both lines sit inside
+      // the plate; and cardNoRow: the card a racer with no row in CARD_META gets, put on the grid for a moment and read the same way
+      const cardRead=c=>{ if(!c) return null; const q=s=>c.querySelector(s), n=q('.tc-name'), e=q('.tc-epi b'), u=q('.tc-tab use'), pl=q('.tc-plate'); if(!n||!pl) return { plain:true };
+        const pr=pl.getBoundingClientRect(), g=document.createRange(); g.selectNodeContents(n); const nr=g.getBoundingClientRect(), er=e?e.getBoundingClientRect():null, cr=c.getBoundingClientRect();
+        return { name:n.textContent, epithet:e?e.textContent:'', emblem:u?(u.getAttribute('href')||'').replace('#tcg-',''):'', seal:!!q('.tc-seal use'), wings:c.querySelectorAll('.tc-wing').length, portrait:!!q('.opsvg'),
+          locked:c.classList.contains('locked'), picked:c.classList.contains('sel'), width:Math.round(cr.width), height:Math.round(cr.height),
+          fits:pr.width>0 && nr.width>0 && nr.left>=pr.left-0.5 && nr.right<=pr.right+0.5 && (!er || (er.left>=pr.left-0.5 && er.right<=pr.right+0.5)) }; };
+      const card=cardRead(document.querySelector('#sperm-grid .opcard[data-id="'+t.id+'"]'));
+      let cardNoRow=null; if(card && !card.plain){ const nt={ id:'zzNoRowYet', name:'Someone Brand New Jr.', hue:205, desc:'' }, d=document.createElement('div'); d.className='opcard tc'; const m=cardDress(d,nt); d.innerHTML=cardHTML(nt,false);
+        $('sperm-grid').appendChild(d); cardNoRow=Object.assign(cardRead(d), { row:m.row, hues:[m.h,m.gr,m.w], sound:!/undefined|NaN|null/.test(d.innerHTML+' '+d.getAttribute('style')) }); d.remove(); }
+      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats }, card, cardNoRow };   // (live:false = the stage judged this device too slow and fell back to 2D)
     },
 
     /* — SURFACE: what reads as plastic. An ID pass by material over the frame (one racer, the course, or all of it): each
