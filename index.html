@@ -45252,6 +45252,7 @@ function drawDial(dial, pend){
 
 /* ============== TRACK ============== */
 const HW=22;                                       // road half-width
+const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -45463,9 +45464,16 @@ const TRACKS=[
 
    // WOOL-GATHERING: where Felicity is the hot end of the day, Felicia is its cool one. A violet mist in big soft tufts
    // comes in low and climbs a little higher every lap, under a horizon still red from the sun
-   lux:{mist:0.5, mistH:5, mistDen:0.006, mistCol:0x8a4a84, mistWisp:0.95, mistScale:0.012, mistRise:0.2, mistGlow:0.7,
+   // (FEL_ON, the course as re-dressed: the same mist, thinner and in the deep end of the dye, so it lies in the valley as
+   // dusk does and not over it as milk; the air lit toward the afterglow, less of it every lap, and measured from the valley
+   // floor (aerY) and not from the player's road: from the summit, 90 up, the air under the road was what greyed the whole
+   // lowland out. Without FEL_ON, as it stood.)
+   lux:FEL_ON ? {mist:0.28, mistH:3.5, mistDen:0.004, mistCol:0x3a2a78, mistWisp:0.95, mistScale:0.012, mistRise:0.2, mistGlow:0.7,
+        aer:0.2, aerY:0, aerH:130, aerDen:0.0007, aerCol:0x8a2a5a, aerZen:0x3a1a5a, aerSun:0.75, aerSunP:4.5, aerSky:0, lit:0.4}
+      : {mist:0.5, mistH:5, mistDen:0.006, mistCol:0x8a4a84, mistWisp:0.95, mistScale:0.012, mistRise:0.2, mistGlow:0.7,
         aer:0.45, aerH:90, aerDen:0.0011, aerCol:0xe85a58, aerZen:0x7a3a78, aerSun:0.3, aerSky:0.3, lit:0.4},
-   air:(S,X)=>{ X.mistH=4.5+5*S.u; X.mist=0.45+0.2*S.u; X.mistCol=luxMix(0x8a4a84,0x6a4a9a,S.u); X.litCol=luxMix(0xff9a90,0xa080e0,S.u); },
+   air:FEL_ON ? (S,X)=>{ X.mistH=3.5+4*S.u; X.mist=0.26+0.14*S.u; X.mistCol=luxMix(0x3a2a78,0x2a2a86,S.u); X.aerSun=0.75-0.35*S.u; X.litCol=luxMix(0xff9a90,0xa890f0,S.u); }
+      : (S,X)=>{ X.mistH=4.5+5*S.u; X.mist=0.45+0.2*S.u; X.mistCol=luxMix(0x8a4a84,0x6a4a9a,S.u); X.litCol=luxMix(0xff9a90,0xa080e0,S.u); },
    song:{ name:'The Shuttle',
           mel: [7,4,7,4,   9,7,4,2,   0,2,4,7,   4,null,2,null],
           melB:[12,9,12,9, 14,12,9,7, 9,12,14,16, 14,null,12,null],
@@ -54875,13 +54883,13 @@ function feltWet(x,z,y){
   return y < L.y+1.5 && Math.hypot(x-L.x, z-L.z) < L.r;
 }
 function feltField(x,z){
-  let best=1e18, by=0, ysum=0, wsum=0, blat=0;
+  let best=1e18, by=0, ysum=0, wsum=0, blat=0, bk=0;
   for(let k=0;k<FELT_GEO.length;k++){
     const s=FELT_GEO[k], dx=x-s.x, dz=z-s.z, d2=dx*dx+dz*dz;
-    if(d2<best){ best=d2; by=s.y; blat=dx*s.nx+dz*s.nz; }
+    if(d2<best){ best=d2; by=s.y; blat=dx*s.nx+dz*s.nz; bk=k; }
     const w=1/(d2*d2+4e5); ysum+=w*s.y; wsum+=w;
   }
-  return {d:Math.sqrt(best), ny:by, sy:ysum/wsum, lat:blat};
+  return {d:Math.sqrt(best), ny:by, sy:ysum/wsum, lat:blat, k:bk};   // (k: which sample was nearest, for Felicia's acts)
 }
 // h(x,z) for the felted valley. `f` is a feltField() result so callers that need to place
 // a prop can reuse the one lookup for both the height and the corridor test.
@@ -54894,6 +54902,7 @@ function feltNotch(x,z){
 }
 function feltHeight(x,z,f,inner){
   f=f||feltField(x,z);
+  if(FELT_FIT) return felHeight(x,z,f,inner);    // Felicia's valley, fitted to the lap as raced; false on every other build
   const t=fSm(64, 300, f.d);                     // 0 hard against the road, 1 out in the hills
   const infield=(f.lat*inner>0);
   // the causeway shelf: the roadbed always stands on a bank, and the bank always wins
@@ -54969,6 +54978,401 @@ function feltTerrain(inner){
   const m=new T.Mesh(g, new T.MeshLambertMaterial({vertexColors:true}));
   m.frustumCulled=false;
   return m;
+}
+
+/* ============== FELICIA — NIGHTFALL IN THE SEWING BOX ============== *
+ * Felicia as re-dressed. In one sentence: you race the hem of a felt valley while night comes down on it, out under
+ * the bunting, under the needle on the summit, and home along button row toward a button moon.
+ * What was wrong with the course as it stood, and what each part of this kit answers:
+ *  1. THE VALLEY WAS GONE. feltTerrain is a 1,900-unit square and feltHeight walls its bowl in at r>760. Both were
+ *     drawn for the circuit before the race-length pass made it 2.44 times the size. The road (2,100 units across
+ *     now) ran along the square's edge and off it: the "ranges" were four corner scraps standing as slabs beside the
+ *     road, the crowns hung over nothing, and the lower half of most frames was the clear colour with the air's
+ *     mauve laid over it. felHeight / felTerrain fit the land to the lap as it is raced: downs inside the loop, an
+ *     amphitheatre of low ranges outside it (6 to 12 degrees high from the road, so the sky's foot stays in view),
+ *     and a rim past them so the horizon is land all the way round.
+ *  2. THE DYE WAS WASHED OUT. The kit's colours are hexes taken as linear light and then encoded for the screen,
+ *     so plum shows as mauve and the fog (0x64203c) as a pale pink-grey: the one deep, saturated thing in the frame
+ *     was the road, whose sheet is a canvas and so is decoded. Here the land is dyed in the colour it should SHOW
+ *     and decoded in its shader (felTerrain), as are the tufts and everything this kit adds (felLin); the strata are
+ *     cut per fragment, so every sheet keeps a crisp pressed lip at any slope; and the fog fades the land into the
+ *     band at the foot of the sky, not into a haze paler than the land.
+ *  3. NO STRETCH WAS A PLACE. Twenty-five frames round the lap could not be told apart. The lap is now three acts,
+ *     each with its own dye lot (felAct, FEL_DYE, FEL_STRATA) and one piece from the sewing box at the road's scale:
+ *       the fair      (0.93 - 0.21)  bunting on dressmaker's pins over the grid and the first climb, every colour;
+ *       the needle    (0.21 - 0.48)  embers: spools of thread either side of the summit run, one thread taken over
+ *                                    the road from spool to spool, a needle laid across two of them at the top;
+ *       button row    (0.48 - 0.93)  moonlight: buttons stood on edge beside the road and strung over it.
+ *  4. THE SKY HAD NO SUBJECT, and on an upright phone the sky is the top third of the frame. felSky keeps the
+ *     poster banding and tells the hour by bearing: the west still ember where the sun went down (the summit run
+ *     drives into it), the east already violet with a pearl button for a moon (the run home drives at it). Over
+ *     the race the ember draws in, cross-stitch stars come out and the moon climbs (felTick).
+ * Everything here runs for Felicia alone (felt, not loom, not dawn) and only while FEL_ON: ?felicia=0 builds the
+ * course exactly as it stood. Felicity and Aurora pass through none of it.
+ * ---------------------------------------------------------------------------------- */
+let FELT_FIT=false;                       // Felicia's valley fitted to the lap as raced (felHeight); false on every other build
+const FEL_D2R=Math.PI/180;
+const FEL_GLOW=new T.Vector3(Math.sin(-100*FEL_D2R),0,Math.cos(-100*FEL_D2R));   // where the sun went down: west and a little north
+const FEL_MOON_AZ=98*FEL_D2R;             // where the moon comes up: east and a little north
+const felMoonDir=(night,v)=>{ const el=(4.2+3.4*night)*FEL_D2R, c=Math.cos(el); return v.set(Math.sin(FEL_MOON_AZ)*c, Math.sin(el), Math.cos(FEL_MOON_AZ)*c); };
+// a colour written as it should show on screen, as the linear light a lit material needs (the output encode gives it back)
+const felLin=h=>{ const f=v=>{ v/=255; return Math.round((v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4))*255); }; return (f((h>>16)&255)<<16)|(f((h>>8)&255)<<8)|f(h&255); };
+// The lap's three acts by position round it: the weights of [the fair, the needle, button row], summing to 1
+function felAct(u){ u=((u%1)+1)%1;
+  const e=fSm(0.195,0.235,u)*(1-fSm(0.455,0.505,u)), m=fSm(0.455,0.505,u)*(1-fSm(0.895,0.935,u));
+  return [Math.max(0,1-e-m), e, m]; }
+// each act's dye lot for wool (tufts, fleece, pennants, buttons), in screen colour
+const FEL_DYE=[
+  [0xe8408c,0xf2b632,0x1f8a8c,0xf1e8d4,0xd42a3c,0x3350c8,0xf07a2a,0xc4207e],     // the fair: every colour in the box
+  [0xc81e32,0xf07228,0xf0b030,0x7a1638,0xd42a3c,0xc4207e,0x4a1a50,0xf1e8d4],     // the needle: embers
+  [0x2f48c0,0x1f8f96,0x7a52c8,0xefe6d6,0xe85a9c,0x1b2350,0x5a6bb4,0x1f8f96]];    // button row: moonlight
+// ...and for the land's pressed sheets, fourteen to a lot, dark and bright by turns so each bright sheet lies between two deep ones
+const FEL_STRATA=[
+  [0x3a1440,0xe8408c,0x1b2350,0xf2b632,0x2a0f34,0xc4207e,0x2438a8,0xd42a3c,0x3a1440,0xf07a2a,0x1f6b70,0xf1e8d4,0x1b2350,0xe23a2a],
+  [0x2a0f34,0xc81e32,0x4a1a50,0xf07228,0x170a24,0xd42a3c,0x7a1638,0xf0b030,0x2a0f34,0xc4207e,0x4a1a50,0xe86a22,0x170a24,0xf1e8d4],
+  [0x1b2350,0x4a5cc0,0x241a5a,0x1f7f86,0x170a24,0x2f48c0,0x3a1440,0x1f8f96,0x1b2350,0x7a52c8,0x14383c,0xefe6d6,0x241a5a,0xe85a9c],
+  // the same three lots at the deep end of the dye, for the lowland the road crosses: on a flat one sheet can fill half
+  // the frame, so down here every sheet is a dark jewel (wine, aubergine, indigo, bottle) whatever it is on the heights
+  [0x2a0f34,0x6a1238,0x1b2350,0x5a1a5a,0x170a24,0x7a1648,0x1a2a6a,0x6a1420,0x2a0f34,0x5a2a1a,0x123a40,0x4a2a50,0x1b2350,0x6a1420],
+  [0x220a2a,0x6a1024,0x3a1040,0x7a2a14,0x170a24,0x5a0f28,0x4a0e2e,0x6a3a10,0x220a2a,0x5a1048,0x3a1040,0x6a2412,0x170a24,0x4a2a3a],
+  [0x141a40,0x2a2f6a,0x1c1448,0x123c44,0x120a20,0x1e2c74,0x2a1040,0x2c3a5a,0x141a40,0x3a2468,0x0f2a30,0x3a3050,0x1c1448,0x5a1e48]];
+// the dye for the k-th piece of wool at lap position u: its act's lot, the lots mingling where two acts meet
+function felDye(u,k){ const w=felAct(u), r=(k*0.6180339887)%1, L=FEL_DYE[r<w[0]?0:r<w[0]+w[1]?1:2]; return felLin(L[k%L.length]); }
+
+// h(x,z) for Felicia's valley; f is a feltField() result. Near the road it is the kit's own causeway shelf (17 under
+// the deck), so the embankment, the verge and every placement rule that reads feltHeight hold as they did.
+function felHeight(x,z,f,inner){
+  const d=f.d, infield=(f.lat*inner>0), t=fSm(56,380,d);
+  let h=f.sy-17;
+  h+=(fFbm(x*0.0030,z*0.0030,4,FELT_SEED+55)-0.5)*(infield?64:46)*t;            // the downs
+  h+=(fFbm(x*0.0125,z*0.0125,3,FELT_SEED+777)-0.5)*8*(0.3+0.7*t);               // felt lumps, at every distance
+  if(infield){ const k=fSm(150,520,d); h+=fRidged(x*0.0021,z*0.0021,4,FELT_SEED+91)*96*k*k; }   // low hills well inside the loop
+  else { const k=fSm(96,560,d);
+    h+=k*k*(26+fRidged(x*0.0019,z*0.0019,5,FELT_SEED+91)*150);                  // the ranges
+    h+=fRidged(x*0.0050+40,z*0.0050-22,4,FELT_SEED+404)*34*k;
+    if(d>600) h+=(d-600)*0.2; }                                                  // and the rim behind them
+  return Math.min(h, f.ny-13+Math.max(0,d-58)*1.1);                             // nothing the noise does lifts ground into the roadbed
+}
+function felPalTex(){
+  if(felPalTex.t) return felPalTex.t;     // one strip, 14 x 6 (the three lots, then their deep ends), kept for good
+  const d=new Uint8Array(14*6*4);
+  FEL_STRATA.forEach((row,r)=>row.forEach((h,i)=>{ const o=(r*14+i)*4; d[o]=(h>>16)&255; d[o+1]=(h>>8)&255; d[o+2]=h&255; d[o+3]=255; }));
+  const t=new T.DataTexture(d,14,6,T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true;
+  return (felPalTex.t=t);
+}
+/* The land. One shell over the lap's own bounds and 780 beyond them (the square's far corners, further from the road
+   than the fog lets anything be seen, are not drawn). A vertex carries only smooth things: how deep in the basin it
+   lies and which act it belongs to. The sheets are cut in the fragment shader from the height itself, so a seam is a
+   clean contour line on a cliff and on a flat alike, with a lip of one width along the ground (the slope is known:
+   the surface's own, and the seam's wander's). */
+function felTerrain(inner){
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(const s of SAMP){ x0=Math.min(x0,s.p.x); x1=Math.max(x1,s.p.x); z0=Math.min(z0,s.p.z); z1=Math.max(z1,s.p.z); }
+  const RIM=780, CELL=18.5, W=x1-x0+RIM*2, D=z1-z0+RIM*2;
+  const g=new T.PlaneGeometry(W,D,Math.round(W/CELL),Math.round(D/CELL)); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2,0,(z0+z1)/2);
+  const pos=g.attributes.position, N=pos.count, aS=new Float32Array(N), aR=new Float32Array(N*2), far=new Uint8Array(N), gs=FELT_GEO.step||9;
+  for(let i=0;i<N;i++){
+    const x=pos.getX(i), z=pos.getZ(i), f=feltField(x,z), y=felHeight(x,z,f,inner);
+    pos.setY(i,y);
+    aS[i]=1-fSm(-8,58,y-f.sy);                   // THE VALUE LADDER, as the kit has it: deep by the road, full dye on the heights
+    const w=felAct(f.k*gs/STEPS); aR[i*2]=w[1]; aR[i*2+1]=w[2];
+    far[i]=(f.d>RIM+30 && f.lat*inner<=0) ? 1 : 0;
+  }
+  const idx=g.index.array, keep=[];
+  for(let k=0;k<idx.length;k+=3){ const a=idx[k], b=idx[k+1], c=idx[k+2]; if(far[a] && far[b] && far[c]) continue; keep.push(a,b,c); }
+  g.setIndex(keep);
+  g.setAttribute('aFelS', new T.BufferAttribute(aS,1));
+  g.setAttribute('aFelR', new T.BufferAttribute(aR,2));
+  g.computeVertexNormals(); g.userData.feltTerrain=true;
+  const mat=new T.MeshLambertMaterial({color:0xffffff}), pal=felPalTex();
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.uFelPal={value:pal};
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nattribute float aFelS; attribute vec2 aFelR; varying vec3 vFelW; varying float vFelS; varying vec2 vFelR; varying vec2 vFelG;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvFelW=(modelMatrix*vec4(transformed,1.0)).xyz; vFelS=aFelS; vFelR=aFelR; vFelG=-normal.xz/max(normal.y,0.25);');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nuniform sampler2D uFelPal; varying vec3 vFelW; varying float vFelS; varying vec2 vFelR; varying vec2 vFelG;')
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );',`vec4 diffuseColor = vec4( diffuse, opacity );
+        { // the seam between two sheets wanders, as poured felt does
+          float u1=vFelW.x*0.0098+vFelW.z*0.0052, u2=vFelW.z*0.0121-vFelW.x*0.0067+2.0;
+          float lT=(vFelW.y+13.0*sin(u1)+10.0*sin(u2)+440.0)/22.0, b=floor(lT), fr=lT-b;
+          vec2 gr=vFelG+13.0*cos(u1)*vec2(0.0098,0.0052)+10.0*cos(u2)*vec2(-0.0067,0.0121);
+          float per=max(length(gr),0.012)/22.0;                          // sheets passed per unit of ground here
+          float pu=(mod(b,14.0)+0.5)/14.0;
+          float w0=1.0-vFelR.x-vFelR.y;
+          vec3 c=texture2D(uFelPal,vec2(pu,0.0833)).rgb*w0+texture2D(uFelPal,vec2(pu,0.25)).rgb*vFelR.x+texture2D(uFelPal,vec2(pu,0.4167)).rgb*vFelR.y;
+          vec3 deep=texture2D(uFelPal,vec2(pu,0.5833)).rgb*w0+texture2D(uFelPal,vec2(pu,0.75)).rgb*vFelR.x+texture2D(uFelPal,vec2(pu,0.9167)).rgb*vFelR.y;
+          float hb=fract(sin(b*12.9898)*43758.5453);
+          float lip=1.0-smoothstep(0.75,1.0,(1.0-fr)/(per*5.0));          // five units of pressed cream on a sheet's upper edge
+          float shd=1.0-smoothstep(0.4,1.0,fr/(per*4.0));                 // and four of shadow from the sheet above
+          c=mix(c, deep*0.80, vFelS*0.94);                                // the lowland: the same sheets at the deep end of the dye
+          c=mix(c, vec3(0.930,0.900,0.835), lip*(0.45+0.40*hb)*(1.0-0.45*vFelS));
+          c*=1.0-0.42*shd*(1.0-lip);
+          diffuseColor.rgb*=pow(c, vec3(2.2)); }`);
+  };
+  mat.customProgramCacheKey=()=>'felTerrain';
+  const m=new T.Mesh(g, mat); m.frustumCulled=false; m.name='felTerrain';
+  return m;
+}
+/* The sky, Felicia's poster banding kept. By bearing: ember toward FEL_GLOW (gold on the hills, crimson, magenta
+   overhead), night away from it (rose low down, violet, indigo overhead), and one dusk-plum band at the foot of it all
+   the way round, which is the colour the fog takes the land to. Its painted cloud is lit from under on the ember
+   side and lavender on the night side: nothing in it is grey. The moon is a four-hole pearl button with its thread
+   crossed, drawn after the banding so its edge is clean; its halo is drawn before, so the halo comes out in rings.
+   uNight (0..1, the race so far) draws the ember in, brings the stars out and lifts the moon. */
+function felSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:{ uTime:{value:0}, uNight:{value:0}, uGlow:{value:FEL_GLOW.clone()}, uMoon:{value:felMoonDir(0,new T.Vector3())} },
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uTime; uniform float uNight; uniform vec3 uGlow; uniform vec3 uMoon;
+      vec3 h3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),
+        dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453123)*2.0-1.0; }
+      float gn(vec3 p){ vec3 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);
+        return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),
+                   mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
+                   mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),
+                   mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z)*0.5+0.5; }
+      float fbm3(vec3 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*gn(p); p*=2.07; a*=0.5; } return v; }
+      float seg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0)); }
+      void main(){
+        vec3 d=normalize(vP - cameraPosition); float el=d.y;   // view direction, so the horizon stays level
+        float west=smoothstep(-0.50,0.90,dot(normalize(d.xz+vec2(1e-5)), uGlow.xz))*(1.0-0.40*uNight);
+        vec3 nh=vec3(0.600,0.200,0.520), nm=vec3(0.300,0.110,0.450), nz=vec3(0.105,0.060,0.270);
+        vec3 eh=vec3(1.000,0.600,0.220), em=vec3(0.925,0.180,0.240), ez=vec3(0.640,0.080,0.430);
+        float a=smoothstep(0.03,0.36,el), b=smoothstep(0.30,0.95,el);
+        vec3 c=mix(mix(mix(nh,nm,a),nz,b), mix(mix(eh,em,a),ez,b), west);
+        vec3 q=vec3(d.x*2.6, d.y*11.0, d.z*2.6)+vec3(uTime*0.008,0.0,uTime*0.005);
+        float n=fbm3(q), lit=smoothstep(0.45,0.85,n);
+        vec3 cloud=mix(mix(vec3(0.330,0.180,0.500),vec3(0.640,0.440,0.760),lit), mix(vec3(0.640,0.110,0.300),vec3(1.000,0.700,0.400),lit), west);
+        c=mix(c, cloud, smoothstep(0.50,0.72,n)*smoothstep(0.03,0.24,el)*0.82);
+        vec3 M=normalize(uMoon), R=normalize(vec3(M.z,0.0,-M.x)), U=cross(M,R);
+        vec2 mp=vec2(dot(d,R),dot(d,U))/0.074; float mr=length(mp)+(1.0-step(0.0,dot(d,M)))*99.0;
+        c+=vec3(0.50,0.42,0.62)*exp(-mr*0.85)*0.55*(0.6+0.4*uNight);       // the halo
+        c=mix(vec3(0.392,0.125,0.235), c, smoothstep(-0.012,0.045,el));    // the foot of the sky
+        c=floor(c*13.0+0.5)/13.0;                       // the poster banding
+        { // stars: a cross-stitch here and there on the night side, more of them as the race goes
+          vec2 sp=vec2(atan(d.z,d.x)*17.0, d.y*24.0), id=floor(sp); float hs=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453);
+          vec2 sf=fract(sp)-0.5-(vec2(fract(hs*13.7),fract(hs*29.3))-0.5)*0.5;
+          float arm=0.10+0.09*fract(hs*7.3);
+          float cr=max(step(abs(sf.x),0.030)*step(abs(sf.y),arm*1.42), step(abs(sf.y),0.043)*step(abs(sf.x),arm));
+          c=mix(c, vec3(0.980,0.930,0.800), cr*step(0.87,hs)*(1.0-smoothstep(0.0,0.45,west))*smoothstep(0.10,0.24,el)
+            *(0.30+0.70*uNight)*(1.0-smoothstep(0.50,0.66,n))*step(1.3,mr)); }
+        if(mr<1.02){ // the button
+          vec3 bt=mr<0.74 ? vec3(0.925,0.880,0.800) : (mr<0.79 ? vec3(0.800,0.730,0.690) : (mr<0.96 ? vec3(1.000,0.975,0.910) : vec3(0.965,0.930,0.845)));
+          bt*=1.0-0.10*smoothstep(-0.6,0.9,dot(mp,vec2(0.70,-0.70)))*step(mr,0.74);
+          float hole=length(abs(mp)-vec2(0.25))-0.105;
+          float th=min(seg(mp,vec2(-0.25,-0.25),vec2(0.25,0.25)), seg(mp,vec2(-0.25,0.25),vec2(0.25,-0.25)))-0.052;
+          bt=mix(bt, vec3(0.170,0.085,0.300), 1.0-smoothstep(-0.012,0.012,hole));
+          bt=mix(bt, vec3(0.910,0.640,0.180), 1.0-smoothstep(-0.012,0.012,th));
+          c=mix(c, bt, 1.0-smoothstep(0.985,1.01,mr)); }
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  const m=new T.Mesh(new T.SphereGeometry(1150,36,24), mat);   // < camera.far (1400)
+  m.frustumCulled=false; return m;
+}
+// Felicia's light: the afterglow for a key (low, from where the sun went down), the moon for a rim, the sky's rose
+// over a plum bounce. Every lamp re-set; the same total as the felt rig's (~2.2).
+function applyFeliciaLighting(){
+  hemi.color.setHex(0xf2b6d0); hemi.groundColor.setHex(0x1c0a2c); hemi.intensity=0.58;
+  sun.color.setHex(0xffb890);  sun.intensity=0.86; sun.position.set(FEL_GLOW.x*200, 120, FEL_GLOW.z*200);
+  rim.color.setHex(0xb8a8ff);  rim.intensity=0.42; rim.position.set(Math.sin(FEL_MOON_AZ)*180, 80, Math.cos(FEL_MOON_AZ)*180);
+  fill.color.setHex(0x2438a8); fill.intensity=0.22; fill.position.set(40,-60,-120);
+  flesh.color.setHex(0xe86a22);flesh.intensity=0.14;flesh.position.set(90,20,-60);
+}
+// What moves on Felicia, all of it slow. night is the race so far (0 on the grid, 1 at the flag), eased after the player
+// and snapped by race_warp, as the other courses' hours are.
+function felTick(P, tsec){
+  const m=racers.find(r=>r.you)||null; let u=0;
+  if(m && trackLoop){ const pr=(!m._cp && (m.prog||0)>0.6) ? 0 : (m.prog||0); u=Math.max(0, Math.min(1, ((m.lap|0)+pr)/(lapsOf()||1))); }
+  const d=P.t==null ? 0 : Math.max(0, Math.min(0.5, tsec-P.t)); P.t=tsec;
+  if(P.night==null || SIM.warped) P.night=u; else P.night+=(u-P.night)*(1-Math.exp(-d/1.5));
+  const U=P.sky.uniforms; U.uTime.value=tsec; U.uNight.value=P.night; felMoonDir(P.night, U.uMoon.value);
+  if(P.bunt) P.bunt.value=tsec;
+}
+
+/* THE START, as a gate that is one. The felt kit's warp beam is laid along the road (its long axis is turned to the
+   tangent), 14 to 17 over the centreline, and its posts stand at HW+3, inside the corridor on both sides. The
+   countdown's camera hangs 39 over the line and comes back through it between 20 and 37 as the race goes; the chase
+   camera crosses at 15 to 20 every lap. So that beam lay across the countdown's picture and the camera flew along it.
+   Felicia's is the same object set right: the posts outside the corridor on each side and down to the ground, the beam
+   and its woven strips across the road between them, and all of it over the camera's air (nothing under 44).
+   gl and pom are the gate's own two batches. */
+function felGate(gl, pom, s0, inner){
+  const IN=HW*2.2+4, OUT=HW*1.28+4, ry=Math.atan2(s0.n.x*inner, s0.n.z*inner), mid=(IN-OUT)/2, span=IN+OUT, TOP=52;
+  const at=(lat,h)=>({x:s0.p.x+s0.n.x*inner*lat, y:s0.p.y+h, z:s0.p.z+s0.n.z*inner*lat});
+  gl.push(Object.assign(at(mid,TOP), {s:3.6, sy:3.2, sz:span+12, ry, c:felLin(0x5a4030)}));
+  [0xc4207e,0xf2b632,0x3350c8].forEach((c,b)=>gl.push(Object.assign(at(mid,TOP-3-b*1.7), {s:2.8, sy:1.5, sz:span-6, ry, c:felLin(c)})));
+  for(const lat of [IN,-OUT]){
+    const p=at(lat,0), gy=feltHeight(p.x,p.z,null,inner)-2, top=s0.p.y+TOP+0.4;
+    gl.push({x:p.x, y:(gy+top)/2, z:p.z, s:4.2, sy:top-gy, sz:5.2, ry, c:felLin(0x47301f)});
+    for(let k=0;k<3;k++) pom.push({x:p.x, y:top+1.6+k*3.0, z:p.z, s:2.9-k*0.55, sy:(2.9-k*0.55)*0.9, ry:(k*2.1+(lat>0?1.3:0))%6.28, rz:(k*1.7)%6.28,
+                                   c:felLin([0xe8408c,0xf1e8d4,0xf2b632][k])});
+  }
+}
+/* The sampler, hung from the first line of bunting past the gate (where the countdown's camera is not, and the first thing
+   in front of a racer when the flag drops): the motto every sewing room has on its wall, with the house's own ending. Two faces, as a
+   sampler sets them: the line in script (Pacifico, cream, the chain stitch), its turn in tracked capitals (Bodoni,
+   gold, the cross stitch), an egg either side of the capitals, a running stitch for a border. Drawn again once the
+   page's faces have arrived (vicFontsWarm), as the feed's sheets are. */
+function felSampler(c){
+  const g=c.getContext('2d'), W=c.width, H=c.height;
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.fillStyle='#a81c6c'; g.fillRect(0,0,W,H);
+  // (its nap from the kit's own hash, not Math.random: a seeded build lays its breakables off that stream after the scenery,
+  //  and what this kit draws must not move them)
+  g.globalAlpha=0.06; for(let i=0;i<4200;i++){ g.fillStyle=(i&1)?'#000':'#fff'; g.fillRect(fIHash(i,1,77)*W, fIHash(i,2,77)*H, 2, 1); } g.globalAlpha=1;
+  g.strokeStyle='#f2b632'; g.lineWidth=5; g.lineCap='round'; g.setLineDash([15,12]);
+  { const m=15, r=16, x0=m, y0=m, x1=W-m, y1=H-m; g.beginPath(); g.moveTo(x0+r,y0); g.lineTo(x1-r,y0); g.quadraticCurveTo(x1,y0,x1,y0+r); g.lineTo(x1,y1-r);
+    g.quadraticCurveTo(x1,y1,x1-r,y1); g.lineTo(x0+r,y1); g.quadraticCurveTo(x0,y1,x0,y1-r); g.lineTo(x0,y0+r); g.quadraticCurveTo(x0,y0,x0+r,y0); g.stroke(); }
+  g.setLineDash([]);
+  vicText(g, 'Home is where', W/2, H*0.385, {f:'script', s:H*0.335, fill:'#f8eedb', al:'c', mw:W*0.80, sh:1});
+  const wd=vicText(g, 'THE EGG IS', W/2, H*0.735, {f:'serif', w:700, s:H*0.165, fill:'#f2b632', al:'c', ls:0.24, mw:W*0.56});
+  for(const sg of [-1,1]){ g.save(); g.translate(W/2+sg*(wd/2+H*0.135), H*0.728); g.rotate(sg*0.16);
+    g.fillStyle='rgba(21,17,43,0.30)'; g.beginPath(); g.ellipse(2,3,H*0.050,H*0.066,0,0,6.2832); g.fill();
+    g.fillStyle='#f8eedb'; g.beginPath(); g.ellipse(0,0,H*0.050,H*0.066,0,0,6.2832); g.fill(); g.restore(); }
+}
+/* THE SEWING BOX: the three acts' pieces at the road's scale. B is the felt branch's own batches (box, spools, sph):
+   what is put in them costs no draw of its own. Lateral offsets are + toward the infield; the corridor is 48.4 on that
+   side and 28.2 on the other, and nothing here stands in it or hangs lower than 26 over it. Returns what moves. */
+function felDress(B, inner){
+  const IN=HW*2.2, OUT=HW*1.28, UP=new T.Vector3(0,1,0), out={bunt:{value:0}};
+  const wrap=i=>((Math.round(i)%STEPS)+STEPS)%STEPS;
+  const P=(i,lat,h)=>{ const s=SAMP[wrap(i)]; return new T.Vector3(s.p.x+s.n.x*inner*lat, s.p.y+(h||0), s.p.z+s.n.z*inner*lat); };
+  const ground=v=>feltHeight(v.x,v.z,null,inner);
+  const eul=new T.Euler(), qa=new T.Quaternion(), m4=new T.Matrix4(), X=new T.Vector3(), Y=new T.Vector3(), Z=new T.Vector3(), v0=new T.Vector3(), v1=new T.Vector3();
+  const rot=q=>{ eul.setFromQuaternion(q,'XYZ'); return {rx:eul.x, ry:eul.y, rz:eul.z}; };
+  const STEEL=felLin(0xcfcbd8), CREAM=felLin(0xf1e8d4), GOLD=felLin(0xf0b030), HOLE=felLin(0x140a2c), WOOD=felLin(0xa86a36);
+  // a dressmaker's pin: a steel shaft from its point in the ground up to a glass head
+  const pin=(foot, head, r, col)=>{ const v=head.clone().sub(foot), L=v.length(), m=foot.clone().add(head).multiplyScalar(0.5);
+    B.spools.push(Object.assign({x:m.x, y:m.y, z:m.z, s:r, sy:L, sz:r, c:STEEL}, rot(qa.setFromUnitVectors(UP, v.multiplyScalar(1/L)))));
+    B.sph.push({x:head.x, y:head.y, z:head.z, s:r*4.4, sy:r*4.4, sz:r*4.4, c:felLin(col)}); };
+  // a line strung over the road between two pins, sagging; hang() puts on it what it carries
+  const strings=[], Q=(A,Bq,sag,t,v)=>v.copy(A).lerp(Bq,t).addScaledVector(UP,-sag*4*t*(1-t));
+  // (the chase camera rides 13 to 22 over the road, 78 in the flight off the jump: a line's lowest thing is 32 over the
+  //  centreline at least, and no line stands between 0.115 and 0.205 of the lap. No higher than it need be: an upright
+  //  phone's frame ends 10 degrees over the horizon, so a line 50 up is in the picture from 300 off and one 70 up is not)
+  const line=(i,k,heads,hang,up)=>{
+    // (the road is banked: a head stands that much higher where its own edge of the corridor is the raised one)
+    const bk=Math.sin(SAMP[wrap(i)].bank||0)*inner, la=IN+9+((k*7)%5), lb=-(OUT+8+((k*11)%4)), sag=10+((k*3)%4);
+    const hA=57+((k*13)%9)+(up||0)+Math.max(0,bk*IN), hB=50+((k*5)%8)+(up||0)+Math.max(0,-bk*OUT);
+    const fa=P(i,la,0), fb=P(i,lb,0); fa.y=ground(fa)-3; fb.y=ground(fb)-3;
+    const A=P(i+((k%3)-1), la+5, hA), Bq=P(i-((k%3)-1), lb-4, hB);
+    pin(fa, A, 1.0, heads[k%heads.length]); pin(fb, Bq, 1.0, heads[(k+3)%heads.length]);
+    strings.push([A,Bq,sag]); hang(A,Bq,sag,k,i); };
+  // the frame of the string at t: v0 the point, qa the turn that lays X along it and keeps Y as near up as it can be
+  const frame=(A,Bq,sag,t)=>{ Q(A,Bq,sag,Math.max(0,t-0.01),X); Q(A,Bq,sag,Math.min(1,t+0.01),v1); X.subVectors(v1,X).normalize();
+    Y.copy(UP).addScaledVector(X,-X.dot(UP)).normalize(); Z.crossVectors(X,Y); m4.makeBasis(X,Y,Z); qa.setFromRotationMatrix(m4); return Q(A,Bq,sag,t,v0); };
+
+  // ---- ACT ONE, THE FAIR: bunting over the grid and the first climb (never over the jump) ----
+  const pen=[]; let banner=null;
+  const pennants=(A,Bq,sag,k,i)=>{ const n=Math.max(5, Math.floor(A.distanceTo(Bq)/7.6)), s=SAMP[wrap(i)];
+    // the line that carries the sampler: the board hangs where the string crosses the centreline, and no pennant hangs over it
+    const tb=k===3 ? (()=>{ let bt=0.5, bd=1e9; for(let t=0.2;t<=0.8;t+=0.01){ Q(A,Bq,sag,t,v0); const d=Math.abs((v0.x-s.p.x)*s.n.x+(v0.z-s.p.z)*s.n.z); if(d<bd){ bd=d; bt=t; } } return bt; })() : -9;
+    if(tb>0) banner={c:Q(A,Bq,sag,tb,new T.Vector3()), s};
+    for(let j=0;j<n;j++){ const t=(j+0.5)/n; if(Math.abs(t-tb)*A.distanceTo(Bq)<27) continue;
+      const c=frame(A,Bq,sag,t), w=6.6-((j+k)%3)*0.5, dr=9.6+((j*7+k*3)%4)*0.7;
+      pen.push(Object.assign({x:c.x, y:c.y-0.3, z:c.z, s:w, sy:dr, sz:dr, c:felLin(FEL_DYE[0][(j*3+k*5)%7])}, rot(qa))); } };
+  [650,667,684,14,31,50,69].forEach((i,k)=>line(i, k, FEL_DYE[0], pennants, k===3 ? 13 : 0));
+
+  // ---- ACT THREE, BUTTON ROW: buttons stood on edge beside the road, and strung over it ----
+  const btn=[];
+  const button=(c, axis, r, col, thr)=>{ qa.setFromUnitVectors(UP, axis); const e=rot(qa), u=new T.Vector3(1,0,0).applyQuaternion(qa), v=new T.Vector3(0,0,1).applyQuaternion(qa);
+    btn.push(Object.assign({x:c.x, y:c.y, z:c.z, s:r, sy:r, sz:r, c:felLin(col)}, e));
+    for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])
+      B.spools.push(Object.assign({x:c.x+(u.x*a+v.x*b)*0.25*r, y:c.y+(u.y*a+v.y*b)*0.25*r, z:c.z+(u.z*a+v.z*b)*0.25*r, s:0.115*r, sy:0.27*r, sz:0.115*r, c:HOLE}, e));
+    if(thr!=null) for(const sg of [1,-1]){ X.copy(u).addScaledVector(v,sg).normalize(); Z.crossVectors(X,axis).normalize(); m4.makeBasis(X,axis,Z); qa.setFromRotationMatrix(m4);
+      B.box.push(Object.assign({x:c.x, y:c.y, z:c.z, s:0.80*r, sy:0.33*r, sz:0.09*r, c:felLin(thr)}, rot(qa))); } };
+  const BCOL=[[0xefe6d6,0x2f48c0],[0x1f8f96,0xf1e8d4],[0x3350c8,0xf0b030],[0xe85a9c,0xf1e8d4],[0x7a52c8,0xf0b030],[0xf0b030,0x7a1638]];   // [button, its thread]
+  // one stood on edge, face to the traffic, sunk eight into the felt; far enough out that where its rim crosses the
+  // corridor's edge it is 16 over the road as banked there
+  const stand=(i,side,R,k)=>{ const s=SAMP[wrap(i)], lim=side>0 ? IN : OUT, yEdge=s.p.y+Math.sin(s.bank||0)*inner*side*lim; let L=lim+R, c=null;
+    for(let it=0;it<3;it++){ c=P(i,side*L,0); c.y=ground(c)-8+R; const need=c.y-yEdge-16; L=lim+5+(need<=0 ? R : need>=R ? 0 : Math.sqrt(R*R-need*need)); }
+    c=P(i,side*L,0); c.y=ground(c)-8+R;
+    const yaw=(((k*7)%5)-2)*0.07, back=(((k*3)%4)-1.5)*0.06, ax=new T.Vector3(s.t.x*Math.cos(yaw)+s.n.x*Math.sin(yaw), back, s.t.z*Math.cos(yaw)+s.n.z*Math.sin(yaw)).normalize();
+    button(c, ax, R, BCOL[k%BCOL.length][0], BCOL[k%BCOL.length][1]); };
+  [[362,1,52],[367,1,32],[398,-1,46],[428,1,42],[433,-1,54],[518,-1,50],[523,-1,30],[552,1,54],[588,-1,42],[593,1,48],[626,1,52],[631,1,34]]
+    .forEach(([i,side,R],k)=>stand(i,side,R,k));
+  const strung=(A,Bq,sag,k,i)=>{ const n=3+(k%2), s=SAMP[wrap(i)];
+    for(let j=0;j<n;j++){ const c=Q(A,Bq,sag,(j+1)/(n+1),v0).clone(), r=6.6+((j*5+k*3)%4)*0.8, q=((j+k)%3)-1, bc=BCOL[(j*2+k)%BCOL.length];
+      B.box.push({x:c.x, y:c.y-0.8, z:c.z, s:0.5, sy:1.8, sz:0.5, c:CREAM});
+      c.y-=r+1.4; button(c, new T.Vector3(s.t.x+s.n.x*0.14*q, 0, s.t.z+s.n.z*0.14*q).normalize(), r, bc[0], null); } };
+  [380,412,538,572,608].forEach((i,k)=>line(i, k+2, [0xefe6d6,0x1f8f96,0x7a52c8,0xe85a9c,0x3350c8], strung, 10));
+
+  // ---- ACT TWO, THE NEEDLE: spools of thread stood either side of the summit run, one thread taken from spool to spool
+  //      over the road, and at the top a needle laid across two of them with that thread through its eye ----
+  /* (The first cut of this act stood a needle 480 high astride the road, to be driven through at the eye. On a wide screen
+     it was two steel posts by the time it was near enough to matter, and on an upright phone, whose frame ends 10 degrees
+     over the horizon and is 32 wide, it was never anything else. What that frame does hold is a thing 50 high and 200 wide
+     seen from 300 to 600 off: so the needle lies down, in a needle's own proportion, and the spools carry it.) */
+  { const EM=[0xc81e32,0xf07228,0xf0b030,0xc4207e,0xe23a2a,0x7a1638];
+    // a spool stood on the ground with its top at `top`; returns the middle of its top
+    const spoolAt=(c, r, top, col)=>{ const gy=ground(c)-2, h=top-gy; if(h<8) return null;
+      B.spools.push({x:c.x, y:gy+2, z:c.z, s:r*1.34, sy:4, sz:r*1.34, c:WOOD}, {x:c.x, y:gy+h/2, z:c.z, s:r, sy:h-6, sz:r, c:felLin(col)},
+                    {x:c.x, y:top-2, z:c.z, s:r*1.34, sy:4, sz:r*1.34, c:WOOD}, {x:c.x, y:top+0.25, z:c.z, s:r*0.3, sy:0.6, sz:r*0.3, c:HOLE});
+      return new T.Vector3(c.x, top, c.z); };
+    const PAIR=[[246,19,50],[261,22,58],[283,21,52],[299,18,46],[322,23,56]], tops=[];      // [sample, radius, top over the road]
+    PAIR.forEach(([i,r,ht],k)=>{ const s=SAMP[i], rIn=r, rOut=r-2-(k%2)*2, top=s.p.y+ht;
+      const a=spoolAt(P(i, IN+rIn*1.34+5+(k*3)%4, 0), rIn, top+(k===2?0:((k*5)%7)-3), EM[k%EM.length]);
+      const b=spoolAt(P(i+((k%2)?2:-1), -(OUT+rOut*1.34+5+(k*5)%3), 0), rOut, top, EM[(k+3)%EM.length]);
+      tops.push((k%2) ? b : a); if(k===2) tops.needle=[a,b,s]; });
+    // the mother spool, out on the downs before the first pair: where the thread comes from
+    const sc=P(232,150,0), mother=harbClearOK(sc.x,sc.z,44) ? spoolAt(sc, 26, ground(sc)+64, 0xf0b030) : null;
+    const pts=[]; if(mother) pts.push(mother.clone().add(new T.Vector3(0,-8,0)));
+    let eyeAt=null;
+    tops.forEach((t,k)=>{ if(!t) return;
+      if(pts.length){ const a=pts[pts.length-1]; pts.push(a.clone().lerp(t,0.5).add(new T.Vector3(0,-7,0))); }   // the sag between two spools
+      if(k===2 && tops.needle[0] && tops.needle[1]){ // the needle, eye end past the infield spool, point past the other; the thread goes up through the eye
+        const [a,b,s]=tops.needle, dir=b.clone().sub(a).setY(0).normalize(), L=a.distanceTo(b)+58, e0=a.clone().addScaledVector(dir,-28); e0.y=a.y+4.6;
+        const ng=new T.LatheGeometry([[0,0],[3.2,3],[4.4,10],[4.6,26],[3.8,44],[3.3,L*0.55],[2.4,L*0.8],[1.0,L*0.96],[0,L]].map(q=>new T.Vector2(q[0],q[1])), 10); ng.scale(1,1,0.62);
+        // steel: the one hard thing in a soft valley, so the one thing with a glint on it
+        const nm=new T.Mesh(ng, new T.MeshPhongMaterial({color:felLin(0xd6d3e0), specular:0x4a4458, shininess:30}));
+        Z.set(s.t.x,0,s.t.z).normalize(); X.crossVectors(dir,Z).normalize(); m4.makeBasis(X,dir,Z); nm.quaternion.setFromRotationMatrix(m4); nm.position.copy(e0);
+        nm.frustumCulled=false; nm.name='felNeedle'; trackGroup.add(nm);
+        eyeAt=e0.clone().addScaledVector(dir,18); qa.setFromRotationMatrix(m4);
+        B.box.push(Object.assign({x:eyeAt.x, y:eyeAt.y, z:eyeAt.z, s:2.4, sy:15, sz:6.4, c:HOLE}, rot(qa)));
+        pts.push(t.clone().add(new T.Vector3(0,1.5,0)), eyeAt.clone()); }
+      else pts.push(t.clone().add(new T.Vector3(0,1.5,0))); });
+    if(pts.length>2){ const last=pts[pts.length-1], end=P(322+9, IN+70, 0), end2=P(322+14, IN+92, 0); end.y=ground(end)+2; end2.y=ground(end2)+2;
+      pts.push(last.clone().lerp(end,0.5).add(new T.Vector3(0,6,0)), end, end2);
+      const th=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false,'centripetal'), pts.length*9, 1.5, 6, false), new T.MeshLambertMaterial({color:GOLD}));
+      th.frustumCulled=false; th.name='felThread'; trackGroup.add(th); } }
+
+  // ---- the strings, one ribbon; the pennants, stirring; the buttons ----
+  { const SEG=14, pos=[], idx=[]; let b0=0;
+    for(const [A,Bq,sag] of strings){
+      for(let j=0;j<=SEG;j++){ Q(A,Bq,sag,j/SEG,v0); pos.push(v0.x,v0.y+0.45,v0.z, v0.x,v0.y-0.45,v0.z); }
+      for(let j=0;j<SEG;j++){ const a=b0+j*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+      b0+=(SEG+1)*2; }
+    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+    const m=new T.Mesh(g, new T.MeshLambertMaterial({color:CREAM, side:T.DoubleSide})); m.frustumCulled=false; m.name='felStrings'; trackGroup.add(m); }
+  { const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-0.5,0,0, 0.5,0,0, 0,-1,0],3));
+    g.setAttribute('normal', new T.Float32BufferAttribute([0,0,1, 0,0,1, 0,0,1],3));
+    const pm=feltBatch(g, pen); pm.material.side=T.DoubleSide; pm.name='felBunting';
+    // a pennant hangs from its top edge (y 0) and its point (y -1) stirs: a lean and two slow swings, each on its own phase
+    pm.material.onBeforeCompile=sh2=>{ sh2.uniforms.uFelT=out.bunt;
+      sh2.vertexShader=sh2.vertexShader.replace('#include <common>','#include <common>\nuniform float uFelT;')
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        { float fph=instanceMatrix[3].x*0.31+instanceMatrix[3].z*0.23;
+          transformed.z+=-position.y*(0.14+0.19*sin(uFelT*1.9+fph)+0.06*sin(uFelT*4.3+fph*1.7)); }
+        #endif`); };
+    pm.material.customProgramCacheKey=()=>'felBunting';
+    trackGroup.add(pm); }
+  { const bg=new T.LatheGeometry([[0,-0.07],[0.66,-0.07],[0.74,-0.11],[0.92,-0.11],[1,-0.04],[1,0.04],[0.92,0.11],[0.74,0.11],[0.66,0.07],[0,0.07]].map(p=>new T.Vector2(p[0],p[1])), 22);
+    const bm=feltBatch(bg, btn); bm.material.side=T.DoubleSide; bm.name='felButtons'; trackGroup.add(bm); }
+
+  // ---- the sampler, on two threads from its line ----
+  if(banner){ const s0=banner.s, c=document.createElement('canvas'); c.width=512; c.height=256;
+    const tex=new T.CanvasTexture(c); tex.encoding=T.sRGBEncoding; tex.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const paint=()=>{ felSampler(c); tex.needsUpdate=true; }; paint(); out.sampler=tex;
+    if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ if(TRACK_PULSE.felicia && TRACK_PULSE.felicia.sampler===tex) paint(); });
+    const W=46, H=23, g=new T.PlaneGeometry(W,H), yaw=Math.atan2(-s0.t.x,-s0.t.z), bc=banner.c;
+    const front=new T.Mesh(g, new T.MeshLambertMaterial({map:tex})), back=new T.Mesh(g, new T.MeshLambertMaterial({color:felLin(0x7a1650)}));
+    front.position.set(bc.x, bc.y-3.4-H/2, bc.z); front.rotation.y=yaw; back.position.copy(front.position); back.rotation.y=yaw+Math.PI;
+    front.name='felSampler'; back.name='felSamplerBack'; trackGroup.add(front); trackGroup.add(back);
+    for(const sg of [-1,1]) B.box.push({x:bc.x+s0.n.x*sg*W*0.42, y:bc.y-1.4, z:bc.z+s0.n.z*sg*W*0.42, s:0.5, sy:5.2, sz:0.5, c:CREAM}); }
+  return out;
 }
 
 /* ============== AURORA — FELICIA IN NEGATIVE ============== *
@@ -66585,6 +66989,7 @@ function buildTrack(idx){
   const macro =!!TRACKS[idx].macro;      // ...or as a tilt-shift toy pond on a windowsill
   const dawn  =!!TRACKS[idx].dawn;       // ...and on Aurora, the felt valley in negative
   const loom  =!!TRACKS[idx].loom;       // ...and on Felicity, the felt valley by a master's hand
+  const felicia=felt && !dawn && !loom && FEL_ON;   // ...and Felicia herself, at nightfall (see FELICIA — NIGHTFALL IN THE SEWING BOX)
   const oph   =!!TRACKS[idx].ophelia;    // ...or as Millais' stream in high summer
   const arc   =!!TRACKS[idx].arcade;     // ...and on Trixie, a whole 16-bit world of blocks
   const hana  =!!TRACKS[idx].hana;       // ...or as a Hokusai woodblock of a coast road
@@ -66607,6 +67012,7 @@ function buildTrack(idx){
   applyTrackLighting(bead, pool, coil, paint, felt, macro, TRACKS[idx]);
   if(dawn) applyDawnLighting();          // overrides the felt rig; every light re-set
   if(loom) applyLoomLighting();          // likewise: a low sun in the north-west
+  if(felicia) applyFeliciaLighting();    // likewise: the afterglow and the moon
   if(oph) applyOpheliaLighting();        // likewise: every light re-set
   if(arc) applyArcadeLighting();         // likewise
   if(hana) applyHanaLighting();          // likewise
@@ -66614,6 +67020,7 @@ function buildTrack(idx){
   if(tc) applyTcLighting();              // likewise: a neutral key, bar-coloured rims
   if(sho) applyShoreLighting();          // likewise: the low sun over the sea
   FELT_NOTCH=null;                       // set again, for Aurora only, in the felt branch
+  FELT_FIT=false;                        // likewise, for Felicia only
   FELT_LAKE=null;                        // likewise
   // Snapshot the rig the moment it is set, so frame()'s cloud-shadow modulation always
   // works off the authored values rather than off whatever it left behind last frame.
@@ -67056,7 +67463,12 @@ function buildTrack(idx){
   } else if(felt){
     // The pressed-sheet state: the tube becomes a bank of marbled strata, and the same
     // texture runs everywhere so road, walls and ridges read as one poured material.
-    skyDome=dawn ? dawnSky() : loom ? loomSky() : feltSky(); trackGroup.add(skyDome);
+    skyDome=dawn ? dawnSky() : loom ? loomSky() : felicia ? felSky() : feltSky(); trackGroup.add(skyDome);
+    // Felicia: her moving parts (felTick), and the land fades into the band at the foot of her sky. The fog's range and
+    // colour were set for every build at the top of this function; these are hers on top of that. (The colour is
+    // decoded: fog is mixed before the output encode, and 0x64203c given raw shows as a pink-grey paler than the land.)
+    if(felicia){ TRACK_PULSE.felicia={sky:skyDome.material, night:null, t:null};
+      scene.fog.color.setHex(0x64203c).convertSRGBToLinear(); scene.fog.near=300; scene.fog.far=1280; }
     if(loom) TRACK_PULSE.loom={sky:skyDome.material, shuttles:[], wheels:[]};   // Felicity's moving parts
     const tubeMat=feltMat(0x7d6c86, feltTex);   // tinted down so it sits under the road
     const tube=new T.Mesh(new T.TubeGeometry(curve,STEPS,11,12,loop), tubeMat);
@@ -67075,9 +67487,11 @@ function buildTrack(idx){
     // causeway dips into and the shore is simply where the ground climbs back out.
     if(dawn){ let lo=0; for(let i=1;i<STEPS;i++) if(SAMP[i].p.y<SAMP[lo].p.y) lo=i;
       FELT_LAKE={x:SAMP[lo].p.x, z:SAMP[lo].p.z, y:SAMP[lo].p.y-5, r:430}; }
-    for(let i=0;i<STEPS;i+=9){ const s2=SAMP[i];
+    // (every ninth sample was 35 units of road when the field was written and is 86 now: Felicia reads every third)
+    FELT_GEO.step=felicia ? 3 : 9; FELT_FIT=felicia;
+    for(let i=0;i<STEPS;i+=FELT_GEO.step){ const s2=SAMP[i];
       FELT_GEO.push({x:s2.p.x, y:s2.p.y, z:s2.p.z, nx:s2.n.x, nz:s2.n.z}); }
-    trackGroup.add(loom ? loomTerrain(innerSign) : feltTerrain(innerSign));
+    trackGroup.add(loom ? loomTerrain(innerSign) : felicia ? felTerrain(innerSign) : feltTerrain(innerSign));
 
     /* THE EMBANKMENT. Once the world has a floor, a road hanging seventeen units above it
        on an eleven-unit tube is a shelf with nothing holding up its edges — the same bug
@@ -67140,7 +67554,7 @@ function buildTrack(idx){
       const CPD=[0x1f4a52,0x243e5c,0x2f5a4c,0x1a3348,0x3a5670,0x163a40,0x2c4a5e,0xc98a48];
       if(dawn){ dawnSpire(tiers, ledges, cx, gy, cz, H, R, i); continue; }
       ridge.push({x:cx, y:gy+H*0.5-H*0.28, z:cz, s:R, sy:H, sz:R*(0.78+((i*41)%40)/100),
-                  ry:((i*13)%628)/100, c:(dawn?CPD:CP)[(i/11|0)%CP.length]});
+                  ry:((i*13)%628)/100, c:felicia ? felLin(CP[(i/11|0)%CP.length]) : (dawn?CPD:CP)[(i/11|0)%CP.length]});
     }
     if(ridge.length){ const rm=feltBatch(new T.ConeGeometry(1,1,7,1), ridge);
       if(dawn) rm.userData.dawnKeep=true; trackGroup.add(rm); }
@@ -67179,6 +67593,8 @@ function buildTrack(idx){
                    // horizon: warm cream tops, apricot bellies. Kept out of the
                    // negative pass, because inverted they come back as storm cloud.
                    c:dawn ? (((i+j)%3) ? 0xfff1e2 : 0xf5bf9c)
+                          // Felicia: dusk wool, rose where the last light finds it and violet where it does not
+                          : felicia ? felLin(((i+j)%3) ? 0xd98aa6 : 0x8a5aa8)
                           : (((i+j)%3) ? 0xd8dde0 : 0xa294ac)});
         }
       }
@@ -67190,6 +67606,7 @@ function buildTrack(idx){
       // than a dusty lavender on its shade side; a lavender-rose emissive sets that floor
       // and the key adds the apricot on the side facing the sun.
       if(dawn) cm.material.emissive.setHex(0x4e4250);
+      if(felicia) cm.material.emissive.setHex(felLin(0x3c1c48));   // and a plum floor under them, so a belly is never grey
       const cg=new T.Group(); cg.position.set(ccx,0,ccz);
       cm.position.set(-ccx,0,-ccz); cg.add(cm);
       trackGroup.add(cg); TRACK_PULSE.feltClouds=cg;
@@ -67879,6 +68296,7 @@ function buildTrack(idx){
                   s:2.9-k*0.55, sy:(2.9-k*0.55)*0.9, ry:(k*2.1+(side>0?1.3:0))%6.28,
                   rz:(k*1.7)%6.28, c:(dawn?[0xe8607a,0xf4a27c,0xfff0dc]:[0xe8408c,0xe8e4d9,0xc4207e])[k]});
     }
+    if(felicia){ gl.length=0; pom.length=0; felGate(gl, pom, s0, innerSign); }   // Felicia: the same gate, set across the road and stood outside it (see felGate)
     const gm=feltBatch(new T.BoxGeometry(1,1,1), gl), pm2=feltBatch(FELT_PUFF, pom);
     if(dawn){ gm.userData.dawnKeep=true; pm2.userData.dawnKeep=true; }
     trackGroup.add(gm); trackGroup.add(pm2);
@@ -68179,7 +68597,8 @@ function buildTrack(idx){
                       z:s2.p.z+s2.n.z*side*out+(((i*29+b*3)%12)-6)*0.25,
                       s:sz, sy:sz*(0.62+((i*31+b*11)%40)/80), rx:((i*3)%628)/100,
                       ry:((i*7+b)%628)/100, rz:((i*5+b*3)%628)/100,
-                      c:FELT_WOOL[(i+b)%FELT_WOOL.length]});
+                      // (Felicia: the wool at the roadside is dyed in its act's lot, so a stretch is known by its colour)
+                      c:felicia ? felDye(i/STEPS, i+b*5+(side>0?3:0)) : FELT_WOOL[(i+b)%FELT_WOOL.length]});
         }
         // Just PAST each side's wall, not on it. The car is hard-clamped to the corridor
         // so it can never touch these, but the chase camera swings wide of the car in a
@@ -68197,7 +68616,7 @@ function buildTrack(idx){
                       z:s2.p.z+s2.n.z*side*out+(((i*29+b*3)%14)-7)*0.5,
                       s:sz, sy:sz*(0.58+((i*31+b*11)%44)/80), rx:((i*3)%628)/100,
                       ry:((i*7+b)%628)/100, rz:((i*5+b*3)%628)/100,
-                      c:FELT_BANK[(i+b*3)%FELT_BANK.length]});
+                      c:felicia ? felDye(i/STEPS, i*3+b*7+(side>0?1:0)) : FELT_BANK[(i+b*3)%FELT_BANK.length]});
         }
       }
     }
@@ -69299,7 +69718,7 @@ function buildTrack(idx){
       if(feltWet(cx,cz,feltHeight(cx,cz,null,innerSign))) continue;
       clumps.push({x:cx, y:feltHeight(cx,cz,null,innerSign)+sz*0.30, z:cz,
                    s:sz, sy:sz*(0.52+((k*7)%30)/70), sz:sz*(0.86+((k*5)%20)/70),
-                   ry:((k*19)%628)/100, c:FELT_BANK[k%FELT_BANK.length]});
+                   ry:((k*19)%628)/100, c:felicia ? felDye(((k*37)%STEPS)/STEPS, k) : FELT_BANK[k%FELT_BANK.length]});
     }
 
     /* THE LOOMS. The review's verdict was "they read as billboards rather than looms",
@@ -69498,6 +69917,7 @@ function buildTrack(idx){
       }
     }
 
+    if(felicia) Object.assign(TRACK_PULSE.felicia, felDress({box, spools, sph}, innerSign));   // the sewing box: bunting, the needle, button row
     const BOX=new T.BoxGeometry(1,1,1);
     trackGroup.add(feltBatch(FELT_PUFF, clumps));
     trackGroup.add(feltBatch(BOX.clone(), box));
@@ -106062,6 +106482,8 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   // centre of the swing as Felicia's drift.
   if(TRACK_PULSE.feltClouds) TRACK_PULSE.feltClouds.rotation.y = TRACK_PULSE.feltCloudsSway
     ? Math.sin(tsec*0.086)*0.10 : tsec*0.0086;
+  // Felicia: night comes down over the race (the ember draws in, the stars come out, the moon climbs); the bunting stirs
+  if(TRACK_PULSE.felicia) felTick(TRACK_PULSE.felicia, tsec);
   // Aurora. Balloons climb and circle; mist banks slide a few units and breathe; the
   // cranes cross on a slow lap; dew twinkles. All of it slow enough to be noticed only
   // when you look for it.
