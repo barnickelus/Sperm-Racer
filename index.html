@@ -52,6 +52,9 @@
   @font-face{font-family:'Fredoka';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fredoka-400.woff2) format('woff2');}
   @font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2) format('woff2');}
   @font-face{font-family:'Pacifico';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pacifico-400.woff2) format('woff2');}
+  /* the racer cards' name plate (see THE RACER CARDS, AS TRADING CARDS): one variable file, a heavy italic whose WIDTH is an axis,
+     so a short name is set wide and a long one condensed at the same height. Fetched when a card is first shown. */
+  @font-face{font-family:'Anybody';font-style:italic;font-weight:100 900;font-stretch:50% 150%;font-display:swap;src:url(fonts/anybody-italic.woff2) format('woff2');}
   :root{ --signal:#6df2d0; --bone:#eafff8; --ink:#8fb7b0; --dim:#2b6e66;
     /* how far a notch / rounded corner / home indicator pushes the HUD past its usual 12px
        margin: max(0, inset - 12), so a device without insets gets exactly the old layout */
@@ -1820,6 +1823,115 @@
     body.hz #racebtn{padding:10px 12px 9px;}
   }
 
+  /* ================= THE RACER CARDS, AS TRADING CARDS =================
+     (the script's block of the same name says what a card is made of; these are its looks, the same under Classic and Horizon)
+     A card's colours are four numbers its element carries: --h the frame's hue, --g the ground's, --w the glow's, --al the frame
+     colour's lightness. Everything inside is sized in the card's own width (cqw), so one card is right at 104px and at 220px. */
+  .tc-sprites{position:absolute;width:0;height:0;overflow:hidden;}
+  .tc{--h:28;--g:300;--w:28;--al:62%;--k:1;
+    --ca:hsl(var(--h) 94% var(--al));--cl:hsl(var(--h) 100% 90%);--cd:hsl(var(--g) 48% 7%);--cp:hsl(var(--g) 52% 13%);--cm:hsl(var(--g) 60% 25%);
+    --cw1:hsl(var(--w) 96% 62%);--cw2:hsl(var(--w) 88% 46%);}
+  #sperm-grid .tc{container-type:inline-size;display:block;padding:0;aspect-ratio:var(--tc-ar,3/4);min-height:0;border:1.5px solid var(--ca);border-radius:10px;
+    background:var(--cd);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55);transition:border-color .12s,box-shadow .12s,transform .08s;}
+  /* the field: the ground, a glow behind the head, and bands across it */
+  #sperm-grid .tc::before{inset:4px;height:auto;border-radius:6px;opacity:1;filter:none;
+    background:repeating-linear-gradient(180deg,transparent 0 3px,hsl(var(--g) 70% 6% / .2) 3px 4.5px),
+      radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),
+      linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
+  body.hz #sperm-grid .tc::before{background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),
+      linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}   /* (the cabinet lays its own scanlines over the screen) */
+  /* the portrait: as drawn, large; its tail runs down behind the plate */
+  #sperm-grid .tc .opsvg{position:absolute;z-index:1;left:50%;top:6cqw;width:auto;height:calc(100% - 24cqw);margin:0;transform:translateX(-50%);filter:none;}
+  #sperm-grid .tc .tc-noart{top:16cqw;height:calc(100% - 62cqw);fill:var(--ca);fill-rule:evenodd;color:var(--ca);opacity:.9;}
+  #sperm-grid .tc .opsvg .optail{animation:none;}
+  #sperm-grid .tc.sel .opsvg .optail,#sperm-grid.swayall .tc .opsvg .optail{animation:opsway 3.6s ease-in-out infinite;}
+  @media (prefers-reduced-motion:reduce){ #sperm-grid .tc.sel .opsvg .optail,#sperm-grid.swayall .tc .opsvg .optail{animation:none;} }
+  /* the corner tab and its emblem; the chevrons */
+  .tc-tab{position:absolute;z-index:2;left:3px;top:3px;width:29.75cqw;height:26.25cqw;color:var(--ca);border-top-left-radius:7px;overflow:hidden;}
+  .tc-tab .tb{fill:var(--cd);} .tc-tab .tl{fill:none;stroke:var(--ca);stroke-width:1.5;stroke-linejoin:round;}
+  .tc-tab use,.tc-seal,.st-seal svg,.tc-em{fill:currentColor;fill-rule:evenodd;}
+  .tc-chev{position:absolute;z-index:2;right:7.5cqw;top:7.5cqw;width:15cqw;height:6.4cqw;fill:var(--ca);}
+  /* the name plate: a chamfered plate, the name, the epithet between two wings of speed stripes */
+  .tc-plate{position:absolute;z-index:2;left:3cqw;right:3cqw;bottom:10.4cqw;padding:2.8cqw 3.2cqw 2.4cqw;text-align:center;background:var(--ca);
+    --c:3.6cqw;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));}
+  .tc-plate::before{content:"";position:absolute;z-index:-1;inset:1px;background:linear-gradient(180deg,var(--cp),var(--cd));
+    clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));}
+  .tc-name{display:block;font:italic 800 13px/1 'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif;font-size:calc(11.8cqw*var(--k));letter-spacing:0;text-transform:uppercase;white-space:nowrap;
+    color:var(--cl);text-shadow:0 .7cqw 0 hsl(var(--g) 60% 4% / .85);}
+  .tc-name small{font-size:.56em;font-weight:800;vertical-align:.5em;color:var(--ca);}
+  .tc-mac{position:relative;display:inline-block;} .tc-mac::after{content:"";position:absolute;left:24%;right:6%;top:-.03em;height:.09em;background:currentColor;transform:skewX(-10deg);}
+  .tc-epi{display:flex;align-items:center;justify-content:center;gap:1.7cqw;height:6cqw;margin-top:1.7cqw;}
+  .tc-epi b{flex:none;font:italic 600 7px/1 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-size:calc(6.8cqw*var(--k));letter-spacing:.14em;margin-right:-.14em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
+  .tc-wing{flex:1 1 0;min-width:0;height:5cqw;background:linear-gradient(180deg,var(--ca) 0 21%,transparent 21% 39.5%,var(--ca) 39.5% 60.5%,transparent 60.5% 79%,var(--ca) 79% 100%);}
+  .tc-wing:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 1.5cqw) 100%,62% 100%);}
+  .tc-wing:last-child{clip-path:polygon(1.5cqw 0,100% 0,38% 100%,0 100%);}
+  /* the seal at the foot: the emblem again, breaking the frame's inner line */
+  .tc-seal{position:absolute;z-index:2;left:50%;bottom:1cqw;width:8.6cqw;height:8.6cqw;margin-left:-7.3cqw;padding:.5cqw 3cqw;box-sizing:content-box;color:var(--ca);background:var(--cd);
+    clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);}
+  #sperm-grid .tc .opdesc,#sperm-grid .tc .oplock{display:none;}
+  /* picked: the frame runs white-hot and glows, the plate lights, a tick takes the chevrons' corner. Hover: the frame brightens */
+  #sperm-grid .tc.sel{border-color:var(--cl);background:var(--cd);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px var(--ca),0 0 0 1.5px var(--ca),0 0 16px 1px hsl(var(--h) 96% 58% / .8);}
+  #sperm-grid .tc.sel .tc-plate{background:var(--cl);} #sperm-grid .tc.sel .tc-plate::before{background:linear-gradient(180deg,hsl(var(--h) 98% calc(var(--al) + 8%)),hsl(var(--h) 92% calc(var(--al) - 8%)));}
+  #sperm-grid .tc.sel .tc-name{color:hsl(var(--g) 60% 7%);text-shadow:0 .6cqw 0 hsl(var(--h) 100% 88% / .7);} #sperm-grid .tc.sel .tc-name small,#sperm-grid .tc.sel .tc-epi b{color:hsl(var(--g) 62% 13%);}
+  #sperm-grid .tc.sel .tc-wing{background:linear-gradient(180deg,hsl(var(--g) 62% 13%) 0 21%,transparent 21% 39.5%,hsl(var(--g) 62% 13%) 39.5% 60.5%,transparent 60.5% 79%,hsl(var(--g) 62% 13%) 79% 100%);}
+  #sperm-grid .tc.sel .tc-chev{display:none;}
+  #sperm-grid .tc.sel::after{top:6px;right:6px;width:20px;height:20px;font-size:12px;line-height:20px;background:var(--cl);color:hsl(var(--g) 60% 8%);box-shadow:0 0 0 1.5px hsl(var(--g) 60% 8%),0 0 8px hsl(var(--h) 96% 60% / .8);}
+  @media (hover:hover){ #sperm-grid .tc:not(.sel):not(.locked):hover{border-color:var(--cl);box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px var(--ca),0 0 12px hsl(var(--h) 96% 58% / .5);} }
+  /* locked: the colour is drained, a padlock sits in the tab, and the epithet's line says how to open it */
+  #sperm-grid .tc.locked{--ca:#9a94a6;--cl:#d6d2dd;--cd:#0f0d13;--cp:#1a1720;--cm:#2c2935;--cw1:#4a4654;--cw2:#33303c;border-color:#676273;box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px rgba(154,148,166,.4);}
+  #sperm-grid .tc.locked .opsvg{filter:grayscale(1) brightness(.5);}
+  #sperm-grid .tc.locked::before,body.hz #sperm-grid .tc.locked::before{background:radial-gradient(74% 50% at 50% 37%,hsl(var(--g) 22% 30%) 0,hsl(var(--g) 20% 20% / 0) 100%),linear-gradient(180deg,hsl(var(--g) 20% 17%),hsl(var(--g) 22% 8%));}
+  #sperm-grid .tc.locked .tc-name{color:#b9b4c2;}
+  #select{--tc-ar:3/4;}
+  @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){ #select.tcs{--cw:128px;} }   /* (a card is taller than the tile it replaces: on a wide screen four to a row, so as many racers are in view as before) */
+  @media (orientation:landscape) and (max-height:560px){ #select{--tc-ar:5/6;} #sperm-grid .tc .opsvg{height:calc(100% - 21cqw);} }
+  /* the stage's title block wears the plate: the emblem in a seal, the name in the plate's face, the epithet and a wing of stripes */
+  .st-seal:empty,.st-epi:empty{display:none;}
+  #stinfo.tc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;row-gap:2px;align-items:center;align-content:center;}
+  #stinfo.tc .st-seal{grid-column:1;grid-row:1 / span 2;position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--ca);background:var(--ca);
+    clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);}
+  #stinfo.tc .st-seal::before{content:"";position:absolute;inset:1.5px;background:linear-gradient(180deg,var(--cp),var(--cd));clip-path:polygon(8.4px 0,100% 0,100% calc(100% - 8.4px),calc(100% - 8.4px) 100%,0 100%,0 8.4px);}
+  #stinfo.tc .st-seal svg{position:relative;width:23px;height:23px;}
+  #stinfo.tc .st-name{grid-column:2;align-self:end;font-family:'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif;font-style:italic;font-weight:800;font-stretch:108%;letter-spacing:.012em;line-height:1.06;
+    text-transform:uppercase;color:var(--cl);}
+  #stinfo.tc .st-epi{grid-column:2;align-self:start;display:flex;align-items:center;gap:10px;min-width:0;height:13px;overflow:hidden;font:italic 600 10.5px/13px 'Anybody','Arial Narrow','Helvetica Neue',sans-serif;font-stretch:112%;
+    letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;color:var(--ca);}
+  #stinfo.tc .st-epi::after{content:"";flex:0 1 58px;height:7px;background:linear-gradient(180deg,var(--ca) 0 21%,transparent 21% 39.5%,var(--ca) 39.5% 60.5%,transparent 60.5% 79%,var(--ca) 79% 100%);
+    clip-path:polygon(2.5px 0,100% 0,40% 100%,0 100%);}
+  #stinfo.tc .st-desc,#stinfo.tc .st-read{grid-column:1 / -1;}
+  #stinfo.tc .st-desc{margin-top:6px;}
+  body.hz #stinfo.tc{border-top-color:var(--ca);background:linear-gradient(180deg,hsl(var(--g) 52% 11%),var(--hz-bg) 88%);}
+  body.hz #stinfo.tc .st-desc{margin-top:5px;}
+  @media (orientation:portrait) and (max-width:599px){
+    #stinfo.tc .st-seal{width:34px;height:34px;} #stinfo.tc .st-seal svg{width:20px;height:20px;}
+    body.hz #select.tcs .sel-stage{height:calc(clamp(290px,41dvh,560px) - 55px);}   /* (the epithet's line is added to the stage, so the window keeps its height) */
+    /* a locked racer: how to open it takes the epithet's line (the lock chip, set as a line of the plate) */
+    body.hz #stinfo.tc.islk .st-epi{display:none;} body.hz #stinfo.tc.islk .st-read{grid-column:2;grid-row:2;align-self:start;height:13px;margin:0;}
+    body.hz #stinfo.tc.islk .rd{flex:0 1 auto;height:13px;padding:0;border:0;background:none;font-size:10.5px;line-height:13px;letter-spacing:.03em;color:var(--ca);}
+  }
+  @media (orientation:portrait) and (min-width:600px){ body.hz #stinfo.tc{border-left-color:var(--ca);} }
+  @media (orientation:landscape) and (max-height:560px){
+    #stinfo.tc{column-gap:9px;} #stinfo.tc .st-seal{width:30px;height:30px;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);}
+    #stinfo.tc .st-seal::before{clip-path:polygon(6.4px 0,100% 0,100% calc(100% - 6.4px),calc(100% - 6.4px) 100%,0 100%,0 6.4px);} #stinfo.tc .st-seal svg{width:18px;height:18px;}
+    #stinfo.tc .st-epi{height:11px;font-size:9px;line-height:11px;} #stinfo.tc .st-desc{--dl:1;margin-top:4px;}
+  }
+  /* the Horizon home's racer card (the corner of the live window): a card like the roster's, its portrait a picture */
+  .hz-pip.tc{container-type:inline-size;aspect-ratio:3/4;border:1.5px solid var(--ca);border-radius:9px;overflow:hidden;background:var(--cd);
+    box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55),0 0 14px hsl(var(--h) 96% 58% / .5);}
+  .hz-pip.tc::before{content:"";position:absolute;inset:4px;border-radius:6px;
+    background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
+  .hz-pip.tc .hz-pa{position:absolute;inset:6cqw 4px 14cqw;height:auto;background-color:transparent;background-size:auto 100%;background-position:50% 0;}
+  .hz-pip.tc .hz-pn{border:0;line-height:1;font-size:inherit;color:inherit;}
+  .hz-pip.tc .tc-name{font-size:calc(11.8cqw*var(--k));overflow:visible;}
+  .hz-pip.tc .tc-mac{display:inline-block;color:inherit;}
+  .hz-pip.tc .tc-kick{position:absolute;z-index:2;right:3px;top:3px;display:block;padding:1.6cqw 3cqw 1.8cqw 6cqw;border-top-right-radius:7px;background:var(--cd);color:var(--ca);
+    font:700 6.4cqw/1.2 var(--hz-mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 100%,4.5cqw 100%);}
+  /* ...its strip of racers: each tile on its racer's ground. The Classic home's tile: the portrait in a small card of its own */
+  .hz-rt.tc{background-color:hsl(var(--g) 58% 17%);}
+  #racerbtn .rt-art.tc{width:36px;height:48px;margin:-9px 0 -3px 2px;border:1.5px solid var(--ca);border-radius:6px;overflow:hidden;transform:rotate(-5deg);
+    background:radial-gradient(80% 56% at 50% 38%,var(--cw1) 0,var(--cw2) 40%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm),hsl(var(--g) 56% 12%));box-shadow:0 4px 9px -3px rgba(0,0,0,.7);}
+  #racerbtn .rt-art.tc svg{width:112%;height:112%;margin:3% -6% 0;}
+
   /* ---- THE LOBBY (and Quick Race) ---- */
   body.hz #mp{display:block;padding:0;background:var(--hz-bg);backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left;
     font-family:var(--hz-mono);color:var(--hz-ink);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;}
@@ -2436,7 +2548,9 @@
       <button type="button" class="st-tog" id="sttog" aria-pressed="false" aria-label="3D preview" title="3D preview on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.2l7.6 4.3v9L12 20.8l-7.6-4.3v-9z"/><path d="M12 12l7.6-4.5M12 12v8.8M12 12L4.4 7.5"/><path class="tg-x" d="M4 20L20 4" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="st-info" id="stinfo">
+      <span class="st-seal" id="stseal" aria-hidden="true"></span>
       <b class="st-name" id="stname"></b>
+      <i class="st-epi" id="stepi"></i>
       <div class="st-desc" id="stdesc"></div>
       <div class="st-read" id="stread"></div>
     </div>
@@ -44736,8 +44850,57 @@ ${[...Array(9)].map((_,i)=>{ const a=(0.2+0.6*i/8)*Math.PI, x=100+64*Math.cos(a)
 `;   // (Ankhamun's card)
 
 // ---- NEO SLOT spartan ----
-// NIKANDROS's card (placeholder)
-OP_ART.spartan=`<circle cx="100" cy="110" r="80" fill="#c4202c" stroke="#141016" stroke-width="5"/>
+// NIKANDROS's card: a crimson disc ringed in bronze behind him (his shield's colours); the tall black horsehair crest on its
+// crimson holder; the dark bronze Corinthian helmet worn down, its openings cut wide (a nose guard between the eyes, two long
+// cheek guards framing the mouth), so the Neo head's star eyes act inside it: one brow level and one raised, one lid half
+// down, a set mouth with the corner of a smirk; sun-bleached hair falling either side, tied in crimson; the crimson cloak
+// pinned at the shoulder over the bronze cuirass; the aspis with its lambda at his side
+OP_ART.spartan=`<defs>
+  <radialGradient id="spaDisc" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#e8503e"/><stop offset=".55" stop-color="#b8222e"/><stop offset="1" stop-color="#7c101c"/></radialGradient>
+  <linearGradient id="spaBrz" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#b68636"/><stop offset=".4" stop-color="#7c5626"/><stop offset="1" stop-color="#46301a"/></linearGradient>
+</defs>
+<circle cx="100" cy="110" r="88" fill="url(#spaDisc)" stroke="#c9963c" stroke-width="4"/>
+<circle cx="100" cy="110" r="79" fill="none" stroke="#f3d27a" stroke-width="1.6" opacity=".55"/>
+<path d="M77,70 C70,48 60,32 57,15 C68,18 73,13 79,7 C85,13 94,13 100,5 C106,13 115,13 121,7 C127,13 132,18 143,15 C140,32 130,48 123,70 Z" fill="#1c1720" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M85,62 C81,44 76,30 73,19 M93,62 C91,44 88,28 87,16 M100,62 L100,14 M107,62 C109,44 112,28 113,16 M115,62 C119,44 124,30 127,19" fill="none" stroke="#4c4458" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M12,262 L22,216 C30,198 60,190 100,190 C140,190 170,198 178,216 L188,262 Z" fill="#b8222e" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M148,196 C166,202 174,210 178,218 L188,262 L158,262 C164,240 162,216 148,196 Z" fill="#7c101c" opacity=".6"/>
+<path d="M68,193 C78,189 122,189 132,193 L126,262 L74,262 Z" fill="url(#spaBrz)" stroke="#141016" stroke-width="4" stroke-linejoin="round"/>
+<path d="M100,202 L100,262 M80,212 C88,221 94,223 100,223 C106,223 112,221 120,212 M82,238 C90,243 96,244 100,244 C104,244 110,243 118,238" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+<path d="M22,216 C30,198 52,192 68,193 L72,214 C56,214 40,220 30,232 Z" fill="#d23a3a" opacity=".5"/>
+<circle cx="60" cy="205" r="8.5" fill="#c9963c" stroke="#141016" stroke-width="3.5"/><circle cx="60" cy="205" r="3" fill="#7c101c"/>
+<g stroke="#141016" stroke-width="4.5" stroke-linejoin="round">
+<path d="M46,134 C30,152 26,190 34,226 L57,222 C52,196 54,168 63,152 Z" fill="#e6c670"/>
+<path d="M154,134 C170,152 174,190 166,226 L143,222 C148,196 146,168 137,152 Z" fill="#e6c670"/>
+</g>
+<path d="M40,164 C36,184 38,204 42,220 M48,160 C46,182 48,204 51,218 M160,164 C164,184 162,204 158,220 M152,160 C154,182 152,204 149,218" fill="none" stroke="#b08d3e" stroke-width="2" stroke-linecap="round"/>
+<g fill="#b8222e" stroke="#141016" stroke-width="2.6" stroke-linejoin="round"><rect x="32" y="204" width="25" height="7.5" rx="2" transform="rotate(-8 44 208)"/><rect x="143" y="204" width="25" height="7.5" rx="2" transform="rotate(8 156 208)"/></g>
+<ellipse cx="100" cy="132" rx="60" ry="55" fill="#d6a06e" stroke="#141016" stroke-width="5"/>
+<path d="M155,110 C165,146 147,180 100,185 C134,176 152,150 150,122 Z" fill="#a66b42" opacity=".55"/>
+<path d="M62,101 C70,97 82,97 90,101" fill="none" stroke="#141016" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M108,96 C114,86 128,85 137,93" fill="none" stroke="#141016" stroke-width="6.5" stroke-linecap="round"/>
+<g transform="rotate(7 79 126)"><ellipse cx="79" cy="126" rx="13.5" ry="18.5" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="81" cy="131" rx="8.2" ry="11" fill="#141016"/><path d="M84,121.5 L85.5,125.3 L89.3,126.8 L85.5,128.3 L84,132.1 L82.5,128.3 L78.7,126.8 L82.5,125.3 Z" fill="#fdfbf4"/>
+<path d="M65,121 C68,106 90,106 93,121 C86,116 72,116 65,121 Z" fill="#c68a58" stroke="#141016" stroke-width="3.6" stroke-linejoin="round"/></g>
+<g transform="rotate(-7 121 124)"><ellipse cx="121" cy="124" rx="13.5" ry="19.5" fill="#fdfbf4" stroke="#141016" stroke-width="5"/>
+<ellipse cx="123" cy="129" rx="8.2" ry="11.5" fill="#141016"/><path d="M126,118.5 L127.5,122.3 L131.3,123.8 L127.5,125.3 L126,129.1 L124.5,125.3 L120.7,123.8 L124.5,122.3 Z" fill="#fdfbf4"/></g>
+<path d="M84,163 C93,168 106,167 117,158" fill="none" stroke="#141016" stroke-width="4.6" stroke-linecap="round"/>
+<path d="M117,153 C121,155 121,160 118,162" fill="none" stroke="#141016" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M96,176 C99,178 101,178 104,176" fill="none" stroke="#141016" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<path d="M36,150 C30,120 34,92 48,76 C60,62 80,54 100,54 C120,54 140,62 152,76 C166,92 170,120 164,150 L156,176 C153,186 143,188 139,180 C134,170 133,158 134,146 C147,141 152,124 147,108 C142,97 124,93 112,98 L107,99 L105,142 C104,149 96,149 95,142 L93,99 L88,98 C76,93 58,97 53,108 C48,124 53,141 66,146 C67,158 66,170 61,180 C57,188 47,186 44,176 Z" fill="url(#spaBrz)" stroke="#141016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M50,100 C52,80 72,65 96,62" fill="none" stroke="#f3d27a" stroke-width="3.2" stroke-linecap="round" opacity=".7"/>
+<path d="M44,150 C40,134 40,118 44,104 M156,150 C160,134 160,118 156,104" fill="none" stroke="#2c1e10" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+<path d="M56,90 C68,84 84,84 93,90 M107,90 C116,84 132,84 144,90" fill="none" stroke="#e0b455" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+<g fill="#f3d27a" stroke="#141016" stroke-width="1.6"><circle cx="50" cy="168" r="2.6"/><circle cx="150" cy="168" r="2.6"/></g>
+<path d="M73,72 C82,62 118,62 127,72 L125,56 C116,50 84,50 75,56 Z" fill="#b8222e" stroke="#141016" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M77,60 C86,55 114,55 123,60" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linecap="round"/>
+<g transform="translate(160,216)">
+<circle r="36" fill="url(#spaBrz)" stroke="#141016" stroke-width="5"/>
+<circle r="27.5" fill="#c9963c" stroke="#141016" stroke-width="2.6"/>
+<path d="M0,-20 L16,17 H7.5 L0,-2 L-7.5,17 H-16 Z" fill="#b8222e" stroke="#141016" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M-27,-15 A31,31 0 0 1 -8,-30" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</g>
+<path d="M30,34 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2 Z" fill="#fffdf2" stroke="#f3d27a" stroke-width="1"/>
 `;   // (Nikandros's card)
 
 // ---- NEO SLOT khan ----
@@ -107939,6 +108102,220 @@ function cupForceEnd(){
   });
   addEventListener('pageshow',cupMark);
 })();
+/* ============== THE RACER CARDS, AS TRADING CARDS ==============
+ * The roster's card (and the same plate under the select stage and on the home's racer card) is a trading card built from the
+ * racer's own data, so every racer has one and nobody draws eighty frames: a double frame in the racer's colours, a notched tab
+ * in the top-left corner holding the racer's EMBLEM, speed chevrons top-right, the portrait (OP_ART, as drawn) large on a banded
+ * field with a glow behind the head, a NAME PLATE across the foot with the name big over an EPITHET in spaced small caps
+ * between two wings of speed stripes, and the emblem again as a seal at the foot.
+ *   CARD_META   the epithets, emblems and colours, keyed by racer id: a table of its own beside the roster (SPERM_TYPES rows are
+ *               not touched). A row is {e: the epithet, g: the emblem (a CARD_GLYPH), p: [frame hue, ground hue, glow hue]},
+ *               or {of: another racer, ...} for a version with a line of its own, or just the other racer's id. A racer with no
+ *               row is looked up through the Neo registry (NEO_BASE) and the Fluid copies (FLUID_COPIES), so a "Jr." wears its
+ *               original's epithet and emblem; a racer with no row anywhere still gets a whole card: the swimmer for an emblem,
+ *               no epithet (the wings close up under the name), colours from its hue.
+ *   CARD_GLYPH  the emblems: one-colour glyphs on a 24 x 24 field, made into <symbol>s once and <use>d by every card.
+ *   THE NAME    is set in Anybody Italic (fonts/anybody-italic.woff2: one variable file whose WIDTH is an axis). Every name is the
+ *               same height and on one line: cardLine works out, from the face's own advance widths (CARD_ADV), the width at
+ *               which the name fills the plate, so "Juan" is set wide and "Sheikh Tariq Al-Dhahab" condensed, and nothing is
+ *               measured in the page. A trailing "Jr." (or "· Fluid") is set small beside the name; a nickname in quotes is
+ *               lifted out of the name (it is an epithet already, and is used as one when the table gives none).
+ *   COST        no canvas, no filter and no blur on a card at rest; type sizes are container units (cqw), so a card is laid out
+ *               once at any width; only the picked card glows, and only its tail sways (CARD_SWAY_ALL brings back all of them).
+ * The plain tiles the roster had are kept: localStorage sr_cards=plain shows them again (CARD_PLAIN). */
+const CARD_PLAIN=(()=>{ try{ return localStorage.getItem('sr_cards')==='plain'; }catch(_){ return false; } })();
+const CARD_SWAY_ALL=false;   // the plain tiles swayed every card's tail at once (some forty animations painting behind a 3D scene): now only the picked card's
+const CARD_GLYPH={
+  swimmer:`<ellipse cx="8.2" cy="8.4" rx="5.6" ry="4.8" transform="rotate(38 8.2 8.4)"/><path d="M11.6,12.2 C15.6,14 12.4,18.2 16.2,19.4 C18.6,20.2 19.6,18.4 21.8,20.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  crown:`<path d="M2.6,8.6 L7.6,12.6 L12,5.8 L16.4,12.6 L21.4,8.6 L19.8,17.6 H4.2 Z M4.2,19.2 H19.8 V21.6 H4.2 Z"/><circle cx="2.6" cy="7.2" r="1.6"/><circle cx="12" cy="4.2" r="1.7"/><circle cx="21.4" cy="7.2" r="1.6"/>`,
+  comb:`<g transform="rotate(-14 12 12)"><path d="M1.6,7.2 a2,2 0 0 1 2,-2 h16.8 a2,2 0 0 1 2,2 V10.4 H1.6 Z M1.6,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M5.9,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M10.2,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M14.5,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z M18.8,10.4 h2.6 v8.2 a1.3,1.3 0 0 1 -2.6,0 Z"/></g>`,
+  horseshoe:`<path d="M12,2 C5.6,2 2.4,6.6 2.4,11.6 C2.4,15.4 3.8,18.6 5.2,21.6 H10 L9.2,18.6 C8.2,16.4 7.4,14.2 7.4,11.6 C7.4,8.6 9.2,6.8 12,6.8 C14.8,6.8 16.6,8.6 16.6,11.6 C16.6,14.2 15.8,16.4 14.8,18.6 L14,21.6 H18.8 C20.2,18.6 21.6,15.4 21.6,11.6 C21.6,6.6 18.4,2 12,2 Z"/>`,
+  clover:`<circle cx="8" cy="7.6" r="4.6"/><circle cx="16" cy="7.6" r="4.6"/><circle cx="8" cy="15.2" r="4.6"/><circle cx="16" cy="15.2" r="4.6"/><circle cx="12" cy="11.4" r="2.6"/><path d="M12,12 C12.2,16.8 14.2,20 18.4,21.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  wave:`<path d="M1.6,20.6 C2.4,11.4 7.6,4 14.6,4 C19.2,4 22.6,7.2 22.2,11.4 C21.4,9.2 19.6,8.2 17.6,8.6 C15,9.2 13.8,12 15.2,14.4 C16.6,16.8 20,17.4 22.4,15.6 V20.6 Z"/>`,
+  anchor:`<path d="M12,7.4 V20.4 M7.6,10.8 H16.4 M4.4,13.6 C4.8,17.8 8,20.6 12,20.6 C16,20.6 19.2,17.8 19.6,13.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,2.4 a2.4,2.4 0 1 0 0.01,0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M2,15.6 L4.2,11 L7.2,14.8 Z M22,15.6 L19.8,11 L16.8,14.8 Z"/>`,
+  star:`<path d="M12,1.8 L14.7,9.1 L22.5,9.4 L16.4,14.2 L18.5,21.7 L12,17.4 L5.5,21.7 L7.6,14.2 L1.5,9.4 L9.3,9.1 Z"/>`,
+  bolt:`<path d="M14.2,1.6 L4.6,13.4 H10.4 L8.6,22.4 L19.4,10 H13.2 Z"/>`,
+  diamond:`<path d="M7,3.2 H17 L21.6,8.6 H2.4 Z M2.8,10.4 H21.2 L12,21.6 Z"/>`,
+  flame:`<path d="M12.4,1.4 C13.2,6 19,8.6 19,14.8 A7,7 0 0 1 5,14.8 C5,11.8 6.4,9.6 8,8 C8.4,10 9.2,11.2 10.4,11.6 C9.8,8 10.6,4.4 12.4,1.4 Z M12,20.4 a3,3 0 0 0 3,-3 c0,-2 -1.8,-2.6 -3,-5 c-1.2,2.4 -3,3 -3,5 a3,3 0 0 0 3,3 Z"/>`,
+  crescent:`<path d="M15.4,2.2 A10.2,10.2 0 1 0 21.6,16.4 A8.2,8.2 0 1 1 15.4,2.2 Z"/>`,
+  feather:`<path d="M20.8,2.2 C13,2.4 6.6,7 5.4,14.6 L3.9,16.1 L7.9,20.1 L9.4,18.6 C13.2,18 16.2,16.2 18.4,13.6 L15.6,13.4 L19.8,11.4 C21,9 21.7,6.2 21.8,3.2 Z M17.9,6.1 L7.6,16.4 L8.6,17.4 L18.9,7.1 Z"/><path d="M2.2,21.8 L6,18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ankh:`<path d="M12,11 V21.8 M5.2,13.2 H18.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,11.2 C9.2,9 8,7.4 8,5.6 a4,4 0 0 1 8,0 C16,7.4 14.8,9 12,11.2 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  shield:`<path d="M12,1.6 a10.4,10.4 0 1 0 0.01,0 Z M12,5.6 L17.6,18 H14.6 L12,11.8 L9.4,18 H6.4 Z"/>`,
+  fleur:`<path d="M12,1.4 C14.8,4.8 15.4,8.8 13.4,13 H10.6 C8.6,8.8 9.2,4.8 12,1.4 Z M9.6,13 C9.4,9.8 7.8,7.4 5.4,7.4 C3.2,7.4 1.8,9 2,10.8 C2.2,12.4 3.8,13.2 5,12.4 C4.6,13.8 5.6,14.6 7,14 Z M14.4,13 C14.6,9.8 16.2,7.4 18.6,7.4 C20.8,7.4 22.2,9 22,10.8 C21.8,12.4 20.2,13.2 19,12.4 C19.4,13.8 18.4,14.6 17,14 Z M6.4,14.4 H17.6 V16.4 H6.4 Z M12,22.6 L9.6,17.6 H14.4 Z M8.2,17.6 C8,19.6 6.8,20.8 5,20.8 C6.2,19.8 6.4,18.8 6.2,17.6 Z M15.8,17.6 C16,19.6 17.2,20.8 19,20.8 C17.8,19.8 17.6,18.8 17.8,17.6 Z"/>`,
+  sombrero:`<path d="M7.9,12.4 C8.2,7 9.8,3 12,3 C14.2,3 15.8,7 16.1,12.4 C14.6,13.6 9.4,13.6 7.9,12.4 Z M1.4,15.2 C1.4,13.4 3.8,12.6 6.4,13.2 C8,15.8 16,15.8 17.6,13.2 C20.2,12.6 22.6,13.4 22.6,15.2 C22.6,18.4 17.8,20.6 12,20.6 C6.2,20.6 1.4,18.4 1.4,15.2 Z"/>`,
+  hat:`<path d="M6.6,13.6 C6.8,9 7.4,5.6 9.2,4.8 C10.4,4.3 11.2,5.6 12,5.6 C12.8,5.6 13.6,4.3 14.8,4.8 C16.6,5.6 17.2,9 17.4,13.6 C15.6,14.8 8.4,14.8 6.6,13.6 Z M1.4,12.6 C3.6,15.6 7.6,17 12,17 C16.4,17 20.4,15.6 22.6,12.6 C22.4,16.8 17.8,20 12,20 C6.2,20 1.6,16.8 1.4,12.6 Z"/>`,
+  tie:`<path d="M9.2,2 H14.8 L13.4,6.8 H10.6 Z M10.5,8.2 H13.5 L16.4,17.4 L12,22.4 L7.6,17.4 Z"/>`,
+  atom:`<circle cx="12" cy="12" r="2.6"/><path d="M12,7.6 C17.8,7.6 22.2,9.6 22.2,12 C22.2,14.4 17.8,16.4 12,16.4 C6.2,16.4 1.8,14.4 1.8,12 C1.8,9.6 6.2,7.6 12,7.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-50 12 12)"/><path d="M12,7.6 C17.8,7.6 22.2,9.6 22.2,12 C22.2,14.4 17.8,16.4 12,16.4 C6.2,16.4 1.8,14.4 1.8,12 C1.8,9.6 6.2,7.6 12,7.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="rotate(50 12 12)"/>`,
+  wings:`<path d="M0.6,6 H9.2 V8.8 H3 Z M3.2,10 H9.2 V12.8 H5.6 Z M5.8,14 H9.2 V16.8 H8.2 Z M23.4,6 H14.8 V8.8 H21 Z M20.8,10 H14.8 V12.8 H18.4 Z M18.2,14 H14.8 V16.8 H15.8 Z M12,4.6 L13.6,6.4 V16.4 L12,19.6 L10.4,16.4 V6.4 Z"/>`,
+  glove:`<path d="M6.4,3 C10.4,1.2 16.4,2.2 17.6,6.8 C19.9,6.6 21.3,8.4 20.9,10.8 C20.5,13.2 18.9,14.4 16.8,14.2 V16.4 H7 L6.4,14.4 C3.6,12.6 3.2,5 6.4,3 Z M7,18 H16.8 V21.8 H7 Z"/>`,
+  flower:`<circle cx="19.2" cy="12" r="3"/><circle cx="17.1" cy="17.1" r="3"/><circle cx="12" cy="19.2" r="3"/><circle cx="6.9" cy="17.1" r="3"/><circle cx="4.8" cy="12" r="3"/><circle cx="6.9" cy="6.9" r="3"/><circle cx="12" cy="4.8" r="3"/><circle cx="17.1" cy="6.9" r="3"/><circle cx="12" cy="12" r="3.3"/>`,
+  note:`<ellipse cx="6.4" cy="18.6" rx="3.6" ry="2.8" transform="rotate(-18 6.4 18.6)"/><ellipse cx="17.4" cy="16.4" rx="3.6" ry="2.8" transform="rotate(-18 17.4 16.4)"/><path d="M8,4.4 L21,1.8 V16.4 H19 V6.8 L10,8.6 V18.6 H8 Z"/>`,
+  gear:`<path d="M10.2,4.6 L10.4,1.5 L13.6,1.5 L13.8,4.6 L16,5.5 L18.3,3.5 L20.5,5.7 L18.5,8 L19.4,10.2 L22.5,10.4 L22.5,13.6 L19.4,13.8 L18.5,16 L20.5,18.3 L18.3,20.5 L16,18.5 L13.8,19.4 L13.6,22.5 L10.4,22.5 L10.2,19.4 L8,18.5 L5.7,20.5 L3.5,18.3 L5.5,16 L4.6,13.8 L1.5,13.6 L1.5,10.4 L4.6,10.2 L5.5,8 L3.5,5.7 L5.7,3.5 L8,5.5 Z M8.8,12 a3.2,3.2 0 1 0 6.4,0 a3.2,3.2 0 1 0 -6.4,0 Z"/>`,
+  jug:`<path d="M9.6,1.6 H14.4 V3.2 H9.6 Z M9.2,4.4 H14.8 V7.4 L17,9.4 C19.4,11 20,13.4 20,16 C20,19.6 18,22.2 12,22.2 C6,22.2 4,19.6 4,16 C4,13.4 4.6,11 7,9.4 L9.2,7.4 Z M8.4,13.8 L10,12.2 L12,14.2 L14,12.2 L15.6,13.8 L13.6,15.8 L15.6,17.8 L14,19.4 L12,17.4 L10,19.4 L8.4,17.8 L10.4,15.8 Z"/><path d="M15.4,6 C18.6,5 20.4,7 19,9.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  dice:`<g transform="rotate(-10 12 12)"><path d="M6.4,2.8 H17.6 a3.6,3.6 0 0 1 3.6,3.6 V17.6 a3.6,3.6 0 0 1 -3.6,3.6 H6.4 a3.6,3.6 0 0 1 -3.6,-3.6 V6.4 a3.6,3.6 0 0 1 3.6,-3.6 Z M7.6,5.8 a1.8,1.8 0 1 0 0.01,0 Z M16.4,5.8 a1.8,1.8 0 1 0 0.01,0 Z M12,10.2 a1.8,1.8 0 1 0 0.01,0 Z M7.6,14.6 a1.8,1.8 0 1 0 0.01,0 Z M16.4,14.6 a1.8,1.8 0 1 0 0.01,0 Z"/></g>`,
+  shades:`<path d="M1,6.8 H23 V9 H1 Z M2,9 H10.8 V12 C10.8,15.2 9.2,17.6 6.4,17.6 C3.6,17.6 2,15.2 2,12 Z M13.2,9 H22 V12 C22,15.2 20.4,17.6 17.6,17.6 C14.8,17.6 13.2,15.2 13.2,12 Z"/>`,
+  horse:`<path d="M8.6,21.8 C8.4,17.6 9.8,15.4 11.6,13.6 C10,14.2 8.8,15.4 7.2,15.8 C5.4,16.2 3.6,15.4 3.2,13.8 L8,7.8 C8.4,5.8 9.6,4.4 11.2,3.6 L11,1.4 L13.8,3 C18,3.4 20.8,7.4 20.8,12.6 V21.8 Z M10.6,6.6 a1.1,1.1 0 1 0 0.01,0 Z"/>`,
+  lock:`<path d="M5,10.4 H19 a1.6,1.6 0 0 1 1.6,1.6 V20.4 a1.6,1.6 0 0 1 -1.6,1.6 H5 a1.6,1.6 0 0 1 -1.6,-1.6 V12 a1.6,1.6 0 0 1 1.6,-1.6 Z M12,13.4 a1.9,1.9 0 0 0 -1,3.5 V19.4 H13 V16.9 a1.9,1.9 0 0 0 -1,-3.5 Z"/><path d="M7.4,10.2 V7.2 a4.6,4.6 0 0 1 9.2,0 V10.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const CARD_META={
+  // the characters: e the epithet, g the emblem, p the card's colours as hues [the frame and the type, the ground, the glow behind the head (optional)]
+  guido:      {e:'THE SHORE THING',     g:'comb',      p:[34,338]},
+  irish:      {e:'THE LUCKY DIP',       g:'clover',    p:[132,172]},
+  latin:      {e:'THE THOROUGHBRED',    g:'horseshoe', p:[44,350]},
+  juan:       {e:'THE SHOWSTOPPER',     g:'sombrero',  p:[50,164]},
+  dragon:     {e:'THE STILL POINT',     g:'flame',     p:[150,352,8]},
+  king:       {e:'THE KINGPIN',         g:'crown',     p:[38,292,18]},
+  chad:       {e:'THE DAWN PATROL',     g:'wave',      p:[184,226]},
+  hillbilly:  {e:'THE SLOW BURN',       g:'jug',       p:[86,30]},
+  wall:       {e:'THE INSIDE TRACK',    g:'diamond',   p:[202,246]},
+  korean:     {e:'THE BOTTOM LINE',     g:'tie',       p:[48,226]},
+  parkExec:   {e:'THE CORNER OFFICE',   g:'tie',       p:[154,212]},
+  rick:       {e:'THE ENCORE',          g:'star',      p:[312,266]},
+  french:     {e:'THE SHRUG',           g:'fleur',     p:[354,230]},
+  sailor:     {e:'THE EVEN KEEL',       g:'anchor',    p:[202,230]},
+  cholo:      {e:'THE THREE-WHEELER',   g:'dice',      p:[4,240]},
+  desi:       {e:'THE LEADING MAN',     g:'flower',    p:[36,234]},
+  rasta:      {e:'THE SUNDAY DRIVER',   g:'note',      p:[52,142]},
+  nerd:       {e:'THE SLIDE RULER',     g:'atom',      p:[194,258]},
+  samurai:    {e:'THE CLEAN CUT',       g:'crescent',  p:[46,354]},
+  aviator:    {e:'THE BARNSTORMER',     g:'wings',     p:[184,24]},
+  punk:       {e:'THE DEBT COLLECTOR',  g:'bolt',      p:[338,260]},
+  sheikh:     {e:'THE VIP LANE',        g:'wings',     p:[46,10]},
+  viking:     {e:'THE STRAIGHT FACE',   g:'gear',      p:[38,208]},
+  fighter:    {e:'THE BREAKER',         g:'glove',     p:[24,160]},
+  cowboy:     {e:'THE REAL MCCOY',      g:'hat',       p:[38,18]},
+  outlaw:     {e:'THE QUICK DRAW',      g:'hat',       p:[16,218]},
+  kasi:       {e:'THE RUSH HOUR',       g:'shades',    p:[292,204], n:'Kasi Mwangi'},
+  naija:      {e:'THE GRAND ENTRANCE',  g:'star',      p:[44,250]},
+  proto:      {e:'THE FIRST DRAFT',     g:'swimmer',   p:[172,208]},
+  rayBegay:   {e:'THE UNFLAPPABLE',     g:'crescent',  p:[338,262]},
+  migizi:     {e:'THE BASS DROP',       g:'feather',   p:[316,266]},
+  pharaoh:    {e:'THE LEARNER DRIVER',  g:'ankh',      p:[46,224]},
+  spartan:    {e:'THE LAST WORD',       g:'shield',    p:[30,354]},
+  khan:       {e:'THE VERY GOOD MOOD',  g:'horse',     p:[44,216]},
+  beadBosun:  {e:'THE OPEN BOOK',       g:'anchor',    p:[322,226]},
+  beadBandido:{e:'THE LOOSE THREAD',    g:'sombrero',  p:[24,282]},
+  // versions with a line of their own (of: whose card they are a version of: the emblem and the colours come down from it unless given)
+  voxel:      {of:'sailor',    e:'THE SQUARE RIG'},
+  kingVox:    {of:'king',      e:'THE HIGH ROLLER'},
+  wire:       {of:'rick',      e:'THE LIVE WIRE'},
+  dough:      {of:'juan',      e:'THE SOFT TOUCH'},
+  mosaic:     {of:'irish',     e:'THE LUCKY BREAK'},
+  bead:       {of:'cholo',     e:'THE HIGHLY STRUNG'},
+  beadSalty:  {of:'sailor',    e:'THE STRING OF KNOTS'},
+  beadJuan:   {of:'juan',      e:'THE COMMON THREAD'},
+  paint:      {of:'french',    e:'THE WET PAINT'},
+  felt:       {of:'hillbilly', e:'DYED IN THE WOOL'},
+  paper:      {of:'dragon',    e:'THE CLEAN FOLD'},
+  ukiyo:      {of:'samurai',   e:'THE KEY LINE',     p:[202,224]},
+  ryuKenji:   {of:'samurai',   e:'THE UNDERCURRENT', g:'flame', p:[92,172]},
+  dragoTony:  {of:'guido',     e:'THE BLOWOUT',      g:'flame'},
+  rastaDragon:{of:'rasta',     e:'THE GROUNDSWELL',  g:'flame'},
+  neoProto:   {of:'proto',     e:'THE SECOND DRAFT'},
+  // the four Neo racers made before the registry: their originals' cards (the registry's own versions, and the Fluid copies, need no row)
+  tonyGuido:'guido', kingJr:'king', chadJr:'chad', rastaJr:'rasta',
+};
+const CARD_ADV={ch:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .-'’·\"&!ÉÅ,:¿?/",
+  800:[[344,337,337,337,229,229,338,337,171,335,347,231,548,435,335,337,337,341,340,282,339,350,555,367,358,233,338,297,336,331,362,332,331,292,332,331,95,177,218,133,126,179,226,436,204,229,344,197,185,355,355,257],
+       [1180,1079,1075,1080,957,875,1111,1107,493,1066,1014,863,1378,1229,1125,1015,1125,1054,1082,1055,1125,1098,1582,1084,1124,988,943,911,973,978,932,960,973,880,956,976,425,346,739,255,306,357,404,1258,366,957,1180,467,357,921,962,777]],
+  600:[[262,258,260,257,180,180,260,259,133,260,267,180,421,332,257,257,265,261,261,217,263,268,432,282,271,183,258,227,256,252,276,253,252,226,252,253,83,148,180,105,105,149,178,331,165,180,262,161,153,279,279,208],
+       [1144,1050,1054,1044,946,871,1082,1059,448,1017,952,842,1308,1160,1113,971,1113,1006,1039,1022,1097,1057,1517,1043,1079,966,880,842,901,924,879,893,905,825,893,899,425,290,706,210,257,299,323,1217,303,946,1144,404,300,817,853,633]]};
+const cardEsc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// whose card a racer's is a version of: its row says (a name, or of:), else the Neo registry, else the Fluid copies
+function cardBaseOf(id){
+  const m=CARD_META[id]; if(typeof m==='string') return m; if(m && m.of) return m.of;
+  const d=Object.getOwnPropertyDescriptor(NEO_BASE,id); if(d && typeof d.value==='string' && d.value!==id) return d.value;   // (a getter there is a racer who is nobody's version: not read)
+  const f=FLUID_COPIES.find(c=>c[0]===id); return f?f[1]:null;
+}
+// a racer's card: {e epithet, g emblem, h/gr/w the frame, ground and glow hues, al the frame colour's lightness, n a call name of its own, row: it has (or inherits) a row}
+function cardMeta(t){
+  const rows=[]; for(let id=t.id, n=0; id && n<6; id=cardBaseOf(id), n++){ const m=CARD_META[id]; if(m && typeof m==='object') rows.push(m); }
+  const o={e:'', g:'swimmer', n:'', row:rows.length>0}; let p=null;
+  for(let i=rows.length-1;i>=0;i--){ const m=rows[i]; if(m.e) o.e=m.e; if(m.g && CARD_GLYPH[m.g]) o.g=m.g; if(m.p) p=m.p; }
+  const own=CARD_META[t.id]; if(own && typeof own==='object' && own.n) o.n=own.n;   // (a call name is never handed down)
+  const arc=(a,b)=>((a-b+540)%360)-180, hue=+t.hue||0;
+  o.h=p?p[0]:hue;
+  if(p) o.gr=p[1]; else { const d=arc(265,hue); o.gr=(hue+(Math.abs(d)<28?-48:Math.sign(d)*Math.min(Math.abs(d),64))+360)%360; }   // no row: a dusk ground, the hue turned toward violet
+  if(p && p[2]!==undefined) o.w=p[2]; else { const d=arc(o.h,o.gr); o.w=Math.abs(d)<=80?o.h:(o.gr+Math.sign(d)*30+360)%360; }   // the glow: the frame's colour when it sits near the ground's, else the ground's own, lit
+  o.al=Math.round(62+14*Math.max(0,1-Math.abs(arc(o.h,245))/75));   // (blues and violets are dark at the lightness an orange is bright at)
+  return o;
+}
+// the colours, on any element that wears the card's dress (a roster card, the stage's title block, the home's racer card)
+function cardDress(el, t){ const m=cardMeta(t), s=el.style; s.setProperty('--h',m.h); s.setProperty('--g',m.gr); s.setProperty('--w',m.w); s.setProperty('--al',m.al+'%'); return m; }
+// the plate's name: the roster name (or the row's call name), a nickname in quotes lifted out, a trailing "Jr." or "· Fluid" apart
+function cardName(t, m){
+  let nm=String((m&&m.n)||t.name||''), nick='', sfx='';
+  const q=nm.match(/\s*["“]([^"”]+)["”]\s*/); if(q){ nick=q[1]; nm=nm.replace(q[0],' ').trim(); }
+  const s=nm.match(/^(.*\S)\s+(Jr\.?)$/) || nm.match(/^(.*\S)\s*·\s*(\S.*)$/); if(s){ nm=s[1]; sfx=s[2]; }
+  return {nm, nick, sfx};
+}
+function cardEpithet(t, m, locked){ return locked ? lockHint(t).replace(/^[^A-Za-z0-9]+/,'') : (m.e || (cardName(t,m).nick||'').toUpperCase()); }   // (a locked card's line is how to open it)
+// a line's two widths in ems, at the narrow and the wide end of the face's width axis (the sum of its letters: kerning only ever tightens it)
+function cardAdv(txt, wt){
+  const T=CARD_ADV[wt], C=CARD_ADV.ch; let a=0, b=0;
+  for(const ch of String(txt).toUpperCase()){ let i=C.indexOf(ch); if(i<0) i=C.indexOf(ch.normalize('NFD')[0]); if(i<0) i=12; a+=T[0][i]; b+=T[1][i]; }   // (an unknown letter is given an M's room)
+  return [a/1000, b/1000];
+}
+// fits a line to `avail` ems by the width axis (w, between lo and hi %), and only then by size (k < 1): ls is its tracking in ems, sfx a suffix set at 0.56 of the size. cardLine: as a style
+function cardFit(txt, wt, avail, lo, hi, ls, sfx){
+  let [a,b]=cardAdv(txt,wt); const n=String(txt).length; a+=ls*n; b+=ls*n;
+  if(sfx){ const s=cardAdv(' '+sfx,wt); a+=s[0]*0.56; b+=s[1]*0.56; }
+  let w=b>a?50+100*(avail-a)/(b-a):hi, k=1;
+  if(w<lo){ k=Math.min(1, avail/(a+(b-a)*(lo-50)/100)); w=lo; }
+  return {w:Math.floor(Math.min(hi,w)/2)*2, k};   // (even steps down: fewer instances of the face to shape and to cache)
+}
+function cardLine(txt, wt, avail, lo, hi, ls, sfx){ const f=cardFit(txt,wt,avail,lo,hi,ls,sfx); return 'font-stretch:'+f.w+'%'+(f.k<1?';--k:'+f.k.toFixed(3):''); }
+// the name's letters (a macron is drawn over its letter: the face's Latin file has no ū), and its suffix
+function cardNameHTML(nm){
+  let h=''; for(const ch of nm.nm){ const d=ch.normalize('NFD'); h+=(d.length===2 && d[1]==='̄') ? '<span class="tc-mac">'+cardEsc(d[0])+'</span>' : cardEsc(ch); }
+  return h+(nm.sfx?' <small>'+cardEsc(nm.sfx)+'</small>':'');
+}
+const CARD_NAME_EM=7.25, CARD_EPI_EM=11.4;   // the plate's measure, in the name's ems and in the epithet's (see .tc-name, .tc-epi)
+function cardNameStyle(nm){ return cardLine(nm.nm, 800, CARD_NAME_EM, 56, 118, 0, nm.sfx); }
+function cardEpiStyle(ep){ return cardLine(ep, 600, CARD_EPI_EM, 56, 116, 0.14); }
+function cardEmblem(g, cls){ return '<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#tcg-'+g+'"/></svg>'; }
+// the glyphs, as symbols, once
+function cardSprites(){
+  if(cardSprites.done) return; cardSprites.done=true;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('aria-hidden','true'); s.setAttribute('class','tc-sprites');
+  s.innerHTML=Object.keys(CARD_GLYPH).map(k=>'<symbol id="tcg-'+k+'" viewBox="0 0 24 24">'+CARD_GLYPH[k]+'</symbol>').join('');
+  document.body.appendChild(s);
+  try{ if(document.fonts && document.fonts.load) document.fonts.load('italic 800 16px Anybody').catch(()=>{}); }catch(_){}   // the plate's face, asked for before a card is on screen
+}
+const CARD_TAB=g=>'<svg class="tc-tab" viewBox="0 0 34 30" aria-hidden="true"><path class="tb" d="M0,0H34L25,20H8L0,28Z"/><path class="tl" d="M34,0L25,20H8L0,28"/><use href="#tcg-'+g+'" x="4.4" y="2.6" width="14.4" height="14.4"/></svg>';
+// the select stage's title block wears the plate: the emblem in a seal, the name in the plate's face (SEL3D's fitName fits it), the epithet under it
+function cardStage(t, locked){
+  const info=$('stinfo'), seal=$('stseal'), epi=$('stepi'); if(!info||!seal||!epi||CARD_PLAIN) return;
+  cardSprites(); const m=cardDress(info,t);
+  info.classList.add('tc'); $('select').classList.add('tcs');
+  seal.innerHTML=cardEmblem(locked?'lock':m.g,'tc-em'); epi.textContent=cardEpithet(t,m,false);
+}
+// the Horizon home's racer card (in the corner of the live window) is a card like the roster's: its own nodes are dressed, and the tab, the epithet and the seal are added once
+function cardPip(t){
+  const pip=document.querySelector('.hz-pip'), pn=pip&&pip.querySelector('.hz-pn'), nm=$('hzpname'), no=$('hzpno'); if(!pip||!pn||!nm||CARD_PLAIN) return;
+  cardSprites(); const m=cardDress(pip,t), n=cardName(t,m), ep=cardEpithet(t,m,false);
+  if(!pip.classList.contains('tc')){
+    pip.classList.add('tc'); pn.classList.add('tc-plate'); nm.classList.add('tc-name'); if(no){ no.classList.add('tc-kick'); pip.appendChild(no); }
+    pn.insertAdjacentHTML('beforeend','<div class="tc-epi"><i class="tc-wing"></i><b></b><i class="tc-wing"></i></div>');
+    pip.insertAdjacentHTML('beforeend',CARD_TAB(m.g)+cardEmblem(m.g,'tc-seal')); }
+  for(const u of pip.querySelectorAll('use')) u.setAttribute('href','#tcg-'+m.g);
+  nm.innerHTML=cardNameHTML(n); nm.setAttribute('style',cardNameStyle(n));
+  const eb=pn.querySelector('.tc-epi b'); if(eb){ eb.textContent=ep; eb.setAttribute('style',ep?cardEpiStyle(ep):'display:none'); }
+}
+// the Classic home's racer tile: its portrait stands in a small card of the racer's colours
+function cardTile(t){ const a=$('racerart'); if(!a||CARD_PLAIN) return; cardDress(a,t); a.classList.add('tc'); }
+// a roster card's inside: the portrait, the corner tab and its emblem, the chevrons, the plate (name, epithet between its wings), the seal
+function cardHTML(t, locked){
+  const m=cardMeta(t), nm=cardName(t,m), ep=cardEpithet(t,m,locked), g=locked?'lock':m.g;
+  return (OP_SVG[t.id] || '<svg class="opsvg tc-noart" viewBox="0 0 24 24" aria-hidden="true"><use href="#tcg-swimmer"/></svg>')+
+    CARD_TAB(g)+
+    '<svg class="tc-chev" viewBox="0 0 28 12" aria-hidden="true"><path d="M6,0h4.6l-6,12h-4.6z M14.6,0h4.6l-6,12h-4.6z M23.2,0h4.6l-6,12h-4.6z"/></svg>'+
+    '<div class="tc-plate"><div class="tc-name" style="'+cardNameStyle(nm)+'">'+cardNameHTML(nm)+'</div>'+
+      '<div class="tc-epi"><i class="tc-wing"></i>'+(ep?'<b style="'+cardEpiStyle(ep)+'">'+cardEsc(ep)+'</b>':'')+'<i class="tc-wing"></i></div></div>'+
+    cardEmblem(g,'tc-seal')+
+    '<div class="opdesc">'+t.desc+'</div>'+
+    (locked?'<div class="oplock">'+lockHint(t)+'</div>':'');
+}
 // ============== CHARACTER SELECT LOGIC ==============
 // A tap on a card previews that racer (the stage shows it, the card is marked); Select (#racebtn) confirms it — chosenType, sr_racer, the home
 // deck's racer tile and RACE summary, the lobby — and returns to wherever the screen was opened from (the home deck, the Circuit Cup's chooser,
@@ -107965,6 +108342,7 @@ function selGrid(){
   MENU_MUSIC.brace('step');
   const grid = $('sperm-grid');
   grid.innerHTML = '';
+  cardSprites(); grid.classList.toggle('swayall',CARD_SWAY_ALL); $('select').classList.toggle('tcs',!CARD_PLAIN);   // (the cards' emblems; see THE RACER CARDS, AS TRADING CARDS)
   // One Piece cel-shaded portraits (hand-built SVG kit above)
   const cardVisual = OP_SVG;
 
@@ -107974,10 +108352,11 @@ function selGrid(){
     if(t.hidden) return;
     const locked = isLocked(t);
     const card = document.createElement('div');
-    card.className = 'opcard'+(locked?' locked':'');
+    card.className = 'opcard'+(locked?' locked':'')+(CARD_PLAIN?'':' tc');
     card.dataset.id = t.id;
     card.style.setProperty('--hue',t.hue);
-    card.innerHTML = `
+    if(!CARD_PLAIN){ const m=cardDress(card,t), ep=cardEpithet(t,m,locked); card.title=t.name; card.setAttribute('aria-label',t.name+(ep?', '+ep:'')); }
+    card.innerHTML = !CARD_PLAIN ? cardHTML(t, locked) : `
       ${cardVisual[t.id] || `<div style="width:54px;height:54px;border-radius:50%;background:hsl(${t.hue} 85% 62%);box-shadow:0 0 18px hsl(${t.hue} 85% 55%);margin-bottom:6px;border:3px solid #eafff8;"></div>`}
       <div class="opname">${t.name}</div>
       <div class="opdesc">${t.desc}</div>
@@ -108459,6 +108838,7 @@ function paintRacer(){
     a.innerHTML=svg||'<span style="display:block;width:34px;height:34px;margin:8px 2px;border-radius:50%;background:hsl('+t.hue+' 85% 62%)"></span>';
     a.dataset.for=t.id;
   }
+  cardTile(t);
   n.textContent=t.name;
   $('racerbtn').style.setProperty('--hue',t.hue);
   if(hzHooks) hzHooks.racer();
@@ -108774,7 +109154,7 @@ const SEL3D=(function(){
   function lockText(t){ return lockHint(t); }
   function setHue(h){ stage.style.setProperty('--hue',h); }
   function paintInfo(t,locked){
-    setHue(t.hue); nameEl.textContent=t.name; descEl.textContent=t.desc; $('stinfo').classList.toggle('islk',!!locked); fitName();
+    setHue(t.hue); nameEl.textContent=t.name; descEl.textContent=t.desc; $('stinfo').classList.toggle('islk',!!locked); cardStage(t,locked); fitName();
     if(hzNo){ const all=selOrdered().filter(x=>!x.hidden); hzNo.textContent=(locked?'Locked':'Racer')+' \u00b7 '+String(all.indexOf(t)+1).padStart(2,'0')+' / '+all.length; }   // the Horizon stage's caption
     const st=MUSIC_STYLES[t.id], sg=SIGNATURE_ITEMS[t.id];
     readEl.innerHTML=locked?'<span class="rd lk">'+esc(lockText(t))+'</span>':
@@ -108783,7 +109163,8 @@ const SEL3D=(function(){
     win.setAttribute('aria-label',(locked?'Locked racer: ':'Preview of ')+t.name+(locked||!live?'':'. Drag to turn or tilt it, tap to make it show off.'));
   }
   // a long name steps its font down to fit its one line (to 13px at the least) rather than being cut short
-  function fitName(){ nameEl.style.fontSize=''; if(!nameEl.clientWidth) return; let fs=parseFloat(getComputedStyle(nameEl).fontSize)||20;
+  function fitName(){ nameEl.style.fontSize=''; nameEl.style.fontStretch=''; if(!nameEl.clientWidth) return; let fs=parseFloat(getComputedStyle(nameEl).fontSize)||20;
+    if($('stinfo').classList.contains('tc')) nameEl.style.fontStretch=cardFit(nameEl.textContent,800,nameEl.clientWidth/fs*0.96,60,108,0.012).w+'%';   // (in the plate's face a long name is condensed before it is made smaller)
     while(nameEl.scrollWidth>nameEl.clientWidth+1 && fs>13){ fs-=1; nameEl.style.fontSize=fs+'px'; } }
   function paintPh(t,locked){
     ph.className='st-ph'+(locked?' locked':''); ph.style.setProperty('--hue',t.hue);
@@ -109948,6 +110329,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
       const b=document.createElement('button'); b.type='button'; b.className='hz-rt nojoy'+(t===chosenType?' on':''); b._t=t;
       b.setAttribute('aria-label',t.name+(t===chosenType?' (your racer)':'')); b.title=t.name;
       const a=art(t); if(a) b.style.backgroundImage=a; else b.style.background='hsl('+t.hue+' 70% 45%)';
+      if(a && !CARD_PLAIN){ cardDress(b,t); b.classList.add('tc'); }   // (the tile's ground is the racer's card's)
       b.onclick=()=>pickRacer(t); rk.appendChild(b);
     }
     const m=document.createElement('button'); m.type='button'; m.className='hz-rmore nojoy'; m.textContent='›'; m.setAttribute('aria-label','All racers');
@@ -109961,6 +110343,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
     const pa=$('hzpa'); if(pa) pa.style.backgroundImage=art(t)||'none';
     const pn=$('hzpname'); if(pn) pn.textContent=t.name;
     const po=$('hzpno'); if(po) po.textContent=String(k+1).padStart(2,'0')+' · Your racer';
+    cardPip(t);
     paintStrip(false);
   }
   if(window.ResizeObserver&&rk) new ResizeObserver(()=>paintStrip(false)).observe(rk);
@@ -110921,7 +111304,17 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       if(state==='count'||state==='race'||state==='done'){ state='menu'; SIM.cam=null; }   // leave the race for the menus
       chosenType=t; showSelect(); selMark(t);
       await new Promise(r=>setTimeout(r,2500));   // the stage builds the model and eases its camera in
-      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats } };   // (live:false = the stage judged this device too slow and fell back to 2D)
+      // the roster's card for this racer, read off the grid (see THE RACER CARDS, AS TRADING CARDS): its name, epithet and emblem, whether both lines sit inside
+      // the plate; and cardNoRow: the card a racer with no row in CARD_META gets, put on the grid for a moment and read the same way
+      const cardRead=c=>{ if(!c) return null; const q=s=>c.querySelector(s), n=q('.tc-name'), e=q('.tc-epi b'), u=q('.tc-tab use'), pl=q('.tc-plate'); if(!n||!pl) return { plain:true };
+        const pr=pl.getBoundingClientRect(), g=document.createRange(); g.selectNodeContents(n); const nr=g.getBoundingClientRect(), er=e?e.getBoundingClientRect():null, cr=c.getBoundingClientRect();
+        return { name:n.textContent, epithet:e?e.textContent:'', emblem:u?(u.getAttribute('href')||'').replace('#tcg-',''):'', seal:!!q('.tc-seal use'), wings:c.querySelectorAll('.tc-wing').length, portrait:!!q('.opsvg'),
+          locked:c.classList.contains('locked'), picked:c.classList.contains('sel'), width:Math.round(cr.width), height:Math.round(cr.height),
+          fits:pr.width>0 && nr.width>0 && nr.left>=pr.left-0.5 && nr.right<=pr.right+0.5 && (!er || (er.left>=pr.left-0.5 && er.right<=pr.right+0.5)) }; };
+      const card=cardRead(document.querySelector('#sperm-grid .opcard[data-id="'+t.id+'"]'));
+      let cardNoRow=null; if(card && !card.plain){ const nt={ id:'zzNoRowYet', name:'Someone Brand New Jr.', hue:205, desc:'' }, d=document.createElement('div'); d.className='opcard tc'; const m=cardDress(d,nt); d.innerHTML=cardHTML(nt,false);
+        $('sperm-grid').appendChild(d); cardNoRow=Object.assign(cardRead(d), { row:m.row, hues:[m.h,m.gr,m.w], sound:!/undefined|NaN|null/.test(d.innerHTML+' '+d.getAttribute('style')) }); d.remove(); }
+      return { screen:'select', character:{ id:t.id, name:t.name }, stage:{ visible:!!SEL3D.vis, live:!!SEL3D.live, mode:SEL3D.mode, ...SEL3D.stats }, card, cardNoRow };   // (live:false = the stage judged this device too slow and fell back to 2D)
     },
 
     /* — SURFACE: what reads as plastic. An ID pass by material over the frame (one racer, the course, or all of it): each
