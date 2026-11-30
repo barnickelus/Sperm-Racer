@@ -497,6 +497,15 @@
   .opname{font-weight:700;letter-spacing:.5px;text-shadow:0 2px 4px rgba(0,0,0,.6);}
   .opdesc{text-shadow:0 1px 3px rgba(0,0,0,.7);}
   .opcard.locked{filter:grayscale(.85) brightness(.6);cursor:not-allowed;}
+  /* the classic racers' pane of sea glass (see isCovered): frosted aqua, 60% opaque, the card dimly seen through it; a sheen at the top
+     left as tumbled glass catches light, deeper green where it is thickest, a fine pebbling, and the soft bright rim of a worn edge */
+  .opcard.covered{cursor:not-allowed;}
+  .opglass{position:absolute;inset:0;z-index:8;pointer-events:auto;border-radius:inherit;opacity:.6;
+    background:radial-gradient(110% 70% at 16% 8%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 42%),
+      radial-gradient(85% 65% at 88% 96%,rgba(26,104,96,.55) 0,rgba(26,104,96,0) 62%),
+      repeating-radial-gradient(circle at 28% 36%,rgba(255,255,255,.07) 0 1.5px,rgba(255,255,255,0) 1.5px 5px),
+      linear-gradient(152deg,#d6f2e8 0%,#a9dccd 34%,#86c8b7 66%,#5fae9c 100%);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.42),inset 0 0 22px 2px rgba(255,255,255,.4),inset 0 -10px 24px rgba(20,90,82,.35);}
   /* .oplock is pinned absolute to the card's bottom edge (doesn't take flow space),
      so reserve room under the description or the badge covers/clips the last line */
   .opcard.locked .opdesc{margin-bottom:40px;}
@@ -3046,7 +3055,7 @@
     if(snap && snap.v===1 && snap.t){ for(var i in snap.t){ var e=$(i); if(e && typeof snap.t[i]==='string') e.textContent=snap.t[i]; }
       var scr=$('hzscreen'); if(scr && /^[0-9.]+px$/.test(snap.nm||'')) scr.style.setProperty('--hz-nm',snap.nm);
       if(snap.h && snap.w===innerWidth && snap.hh===innerHeight) for(var j in snap.h){ var g=$(j); if(g && snap.h[j]>=0 && snap.h[j]<400) g.style.minHeight=snap.h[j]+'px'; } }
-    else { var first={picksum:'Nova · Guido Tony · medium', hznm:'Nova', hzpname:'Guido Tony'};   // a first visit: what the game will say of its own first picks, so each line already has its room
+    else { var first={picksum:'Nova · Tony the Guido · medium', hznm:'Nova', hzpname:'Tony the Guido'};   // a first visit: what the game will say of its own first picks, so each line already has its room
       for(var q in first){ var f1=$(q); if(f1 && !f1.textContent) f1.textContent=first[q]; } }
     var ds=$('hzrdesc'); if(ds && !ds.textContent) ds.textContent='\u00a0';   // (the racer's line of description: its height is kept until the game writes it)
     var win=$('hzwin'), tu=hd.querySelector('.hz-tune'), p='nova'; try{ p=localStorage.getItem('sr_poster')||p; }catch(_){}
@@ -102743,7 +102752,13 @@ const SEL_VARIANTS=new Set(['guidoFluid','punkFluid','voxel','kingVox','wire','d
 const NEO_FRONT=new Set(['tonyGuido','kingJr','chadJr','rastaJr']);
 function selRank(t){ if(t.id==='neoProto') return 9; if(NEO_FRONT.has(t.id) || NEO_KITS[t.id]) return -1; return SEL_VARIANTS.has(t.id)?(isLocked(t)?2+(t.reward||0)/10:1):0; }
 function selOrdered(){ return SPERM_TYPES.map((t,i)=>[t,i]).sort((a,b)=>selRank(a[0])-selRank(b[0])||a[1]-b[1]).map(x=>x[0]); }
-let chosenType = SPERM_TYPES[0]; // default Guido energy
+/* THE CLASSIC RACERS, UNDER GLASS. The Neo racers (NEO_FRONT and every kit that registers in NEO_KITS) are the game's racers now. On the
+   select screen every other racer (the originals, their style variants) stands behind a pane of sea glass, 60% opaque, and cannot be
+   picked there or from the home's strip of racers; a saved pick of one comes back as the first Neo racer, Tony the Guido. They still
+   race as rivals, and a lobby peer's or a ghost's pick of one still resolves. GLASS_ON=false takes the glass away. */
+const GLASS_ON=true;
+function isCovered(t){ return GLASS_ON && !!t && !t.hidden && !(NEO_FRONT.has(t.id) || NEO_KITS[t.id]); }
+let chosenType = SPERM_TYPES.find(t=>t.id==='tonyGuido') || SPERM_TYPES[0];   // the first Neo racer, Tony the Guido (see isCovered)
 // Circuit Cup state (the cup module, after endRace): the live run's lineup, scores and eggs
 let gpActive=false, gpIndex=0, gpLineup=null, gpScores=null, gpEggs=null;
 let gpRun=null, cupHome=null, cupPause=false, cupDirty=false, cupUnlocked=false, selReturn=null;   // (declared here, early: the lobby's invite-link boot can reach cupStop before the cup module below has run)
@@ -108950,9 +108965,10 @@ function selGrid(){
   // still defined, so a lobby peer on an older build who picked them still resolves.
   selOrdered().forEach((t, idx) => {
     if(t.hidden) return;
-    const locked = isLocked(t);
+    const locked = isLocked(t), covered = isCovered(t);
     const card = document.createElement('div');
-    card.className = 'opcard'+(locked?' locked':'')+(CARD_PLAIN?'':' tc');
+    card.className = 'opcard'+(locked?' locked':'')+(covered?' covered':'')+(CARD_PLAIN?'':' tc');
+    if(covered) card.setAttribute('aria-disabled','true');
     card.dataset.id = t.id;
     card.style.setProperty('--hue',t.hue);
     if(!CARD_PLAIN){ const m=cardDress(card,t), ep=cardEpithet(t,m,locked); card.title=t.name; card.setAttribute('aria-label',t.name+(ep?', '+ep:'')); }
@@ -108962,7 +108978,9 @@ function selGrid(){
       <div class="opdesc">${t.desc}</div>
       ${locked?`<div class="oplock">${lockHint(t)}</div>`:''}
     `;
+    if(covered) card.insertAdjacentHTML('beforeend','<div class="opglass" aria-hidden="true"></div>');   // the sea glass (see isCovered)
     card.onclick = () => {
+      if(covered){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; }   // behind the glass: not to be picked
       if(locked){
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
         try{ SEL3D.peek(t); }catch(e){ console.error(e); }
@@ -108980,17 +108998,17 @@ function selGrid(){
 }
 function setupSelect(keepPick){
   const keep=keepPick?chosenType:null;
-  let first=null; for(const t of selOrdered()){ if(!t.hidden && !isLocked(t)){ first=t; break; } }
+  let first=null; for(const t of selOrdered()){ if(!t.hidden && !isLocked(t) && !isCovered(t)){ first=t; break; } }
   const made=!selGridStale || !$('select').classList.contains('hidden');   // (already made, or on screen: made again now)
   selGridStale=true; if(made) selGrid();
-  // the pick: the racer you have (default: the first card, Guido), never a locked one
-  if(!keep || isLocked(keep)) chosenType = first || chosenType;
+  // the pick: the racer you have (default: the first card, Tony the Guido), never a locked one or one under glass
+  if(!keep || isLocked(keep) || isCovered(keep)) chosenType = first || chosenType;
   selMark(chosenType);
   paintRacer();
   updateScrollHint();
 
   $('racebtn').onclick = () => {
-    const t=selPick||chosenType; if(!t || isLocked(t)) return;
+    const t=selPick||chosenType; if(!t || isLocked(t) || isCovered(t)) return;
     chosenType=t;
     try{ localStorage.setItem('sr_racer',t.id); }catch(_){}
     paintRacer();
@@ -110352,7 +110370,7 @@ try{
   else { const f=TRACKS.findIndex(t=>t.name===(TRACK_FRONT[0]||TRACK_FIRST[0])); if(f>=0) selTrack=f; }   // first visit: the strip's first card
   const df=localStorage.getItem('sr_diff'); if(df==='easy'||df==='medium'||df==='hard') difficulty=df;
   const rid=localStorage.getItem('sr_racer');
-  const rt=SPERM_TYPES.find(t=>t.id===rid&&!t.hidden&&!isLocked(t)); if(rt) chosenType=rt;
+  const rt=SPERM_TYPES.find(t=>t.id===rid&&!t.hidden&&!isLocked(t)&&!isCovered(t)); if(rt) chosenType=rt;   // (a classic racer, under glass now: the first Neo racer instead)
 }catch(_){}
 for(const [c,b] of FLUID_COPIES) for(const R of [OP_ART,OP_SVG,FX_RACER,BARKS,SIGNATURE_ITEMS]) if(R && R[b]!==undefined && R[c]===undefined) R[c]=R[b];
 for(const R of [FX_RACER,BARKS,SIGNATURE_ITEMS,MUSIC_STYLES,ALT_MAP,FINAL_LAP_CUE]) if(R && R.guido!==undefined && R.tonyGuido===undefined) R.tonyGuido=R.guido;   // Tony the Guido is Guido Tony: his record and its dial, his bark, his comic text, his meatball
@@ -110969,14 +110987,14 @@ window.addEventListener('pointerdown', initAudio, {once:false});
     return urls[t.id]=u;
   }
   function pickRacer(t){
-    if(!t||isLocked(t)) return; if(chosenType===t) return;
+    if(!t||isLocked(t)||isCovered(t)) return; if(chosenType===t) return;
     chosenType=t; try{ localStorage.setItem('sr_racer',t.id); }catch(_){}
     selMark(t); paintRacer(); previewRacerSoon(PREVIEW_DELAY);
     if(window.netAnnouncePick) netAnnouncePick();
   }
   function paintStrip(force){
     if(!rk||!chosenType||!document.body.classList.contains('hz')) return;
-    const pool=selOrdered().filter(t=>!t.hidden&&!isLocked(t));
+    const pool=selOrdered().filter(t=>!t.hidden&&!isLocked(t)&&!isCovered(t));
     const w=BOOTING?0:rk.clientWidth; if(!w) return;
     const tile=44+6, n=Math.max(1,Math.floor((w+6)/tile)-1);
     const p0=0;   // always the first page of the roster (racers 1-8 of the row), whichever racer is picked; the pick is outlined when it is on that page
@@ -111251,7 +111269,7 @@ function acctApply(p){
   if(typeof state!=='undefined' && state!=='race' && state!=='count'){
     try{
       const rid=localStorage.getItem('sr_racer');
-      const rt=SPERM_TYPES.find(t=>t.id===rid && !t.hidden && !isLocked(t));
+      const rt=SPERM_TYPES.find(t=>t.id===rid && !t.hidden && !isLocked(t) && !isCovered(t));
       if(rt) chosenType=rt;
       const tr=parseInt(localStorage.getItem('sr_track'),10);
       if(tr>=0 && tr<TRACKS.length) selTrack=tr;
