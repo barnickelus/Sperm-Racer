@@ -318,7 +318,7 @@
   body.booting #start{pointer-events:none;}
   /* ...except a tap on one of the deck's five main buttons, which is KEPT (see bootDeck: __srWant): the button lights, a line says the
      game is on its way, and the tap is answered the moment the game can */
-  body.booting #startbtn,body.booting #quickbtn,body.booting #mpbtn,body.booting #circuitbtn,body.booting #racerbtn{pointer-events:auto;}
+  body.booting #startbtn,body.booting #quickbtn,body.booting #mpbtn,body.booting #circuitbtn,body.booting #racerbtn,body.booting #courseall{pointer-events:auto;}
   body.booting #start .sr-want{opacity:1!important;animation:srWant .8s ease-in-out infinite alternate;}
   @keyframes srWant{from{filter:brightness(1);}to{filter:brightness(1.4);}}
   body.booting.sr-wanting::before{content:"Got it \2014  starting when the game has loaded";position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:71;
@@ -1030,20 +1030,33 @@
      (body.booting: up to two fifths, over about as long as the last load took), and on the build's real steps after that. */
   .hz-win.nudge{animation:hzNudge 1.1s ease-out 2;}
   @keyframes hzNudge{0%{box-shadow:0 0 0 0 rgba(255,181,52,.0)}35%{box-shadow:0 0 0 4px rgba(255,181,52,.9),0 0 26px 6px rgba(255,181,52,.55)}100%{box-shadow:0 0 0 0 rgba(255,181,52,0)}}
-  .hz-load{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(14,8,6,.55);opacity:0;transition:opacity .25s;overflow:hidden;}
-  .hz-load i{display:block;height:100%;transform-origin:0 50%;transform:scaleX(var(--hz-p,0));background:linear-gradient(90deg,#ffc94a,#ff7a3c);box-shadow:0 0 10px rgba(255,170,70,.8);transition:transform .45s cubic-bezier(.2,.7,.3,1);}
+  .hz-load{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(14,8,6,.6);opacity:0;transition:opacity .25s;overflow:hidden;}
+  .hz-load i{position:relative;display:block;height:100%;overflow:hidden;transform-origin:0 50%;transform:scaleX(var(--hz-p,0));background:linear-gradient(90deg,#ffc94a,#ff7a3c);box-shadow:0 0 10px rgba(255,170,70,.8);transition:transform .45s cubic-bezier(.2,.7,.3,1);}
+  /* ...and a highlight that runs along the filled part all the time, so the bar moves even while a step is slow */
+  .hz-load i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));transform:translateX(-100%);}
+  .hz-win.tuning .hz-load i::after{animation:hzShine 1.15s ease-in-out infinite;}
+  @keyframes hzShine{to{transform:translateX(100%);}}
   .hz-win.tuning .hz-load{opacity:1;transition-delay:.55s;}
   body.booting .hz-load i{animation:hzLoadBoot var(--boot-ms,3500ms) cubic-bezier(.12,.55,.25,1) both;}
   @keyframes hzLoadBoot{from{transform:scaleX(.03);}to{transform:scaleX(.4);}}
   body.bootfailed .hz-load{display:none;}
   @media (prefers-reduced-motion:reduce){ .hz-load i{transition:none;} body.booting .hz-load i{animation:none;transform:scaleX(.3);} }
-  .hz-tl{position:absolute;left:10px;top:8px;padding:2px 7px;border-radius:3px;background:rgba(14,8,6,.72);font:700 11px/1.3 var(--hz-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--hz-ink);}
+  /* "Tuning...": a pill big enough to read at a glance on a phone, with a spinner in it, so a wait never looks like a freeze (the owner
+     asked for it: at 11px, with only its dots blinking, it read as stuck). The spinner and the dots run only while the card is up. */
+  .hz-tl{position:absolute;left:10px;top:9px;z-index:2;display:flex;align-items:center;gap:0;padding:6px 13px 6px 9px;border-radius:999px;
+    background:rgba(14,8,6,.86);border:1.5px solid rgba(255,201,74,.6);box-shadow:0 0 16px rgba(255,160,60,.35);
+    font:700 clamp(14px,3.7vw,17px)/1.2 var(--hz-mono);letter-spacing:.08em;text-transform:uppercase;color:#FFE3A6;}
+  .hz-tl::before{content:"";flex:none;margin-right:.6em;width:1.05em;height:1.05em;box-sizing:border-box;border-radius:50%;border:.17em solid rgba(255,201,74,.22);border-top-color:#FFC94A;border-right-color:#FF8A1E;}
+  .hz-win.tuning .hz-tl::before{animation:hzSpin .75s linear infinite;}
+  .hz-win.tuning .hz-tl{animation:hzTlGlow 1.6s ease-in-out infinite alternate;}
+  @keyframes hzSpin{to{transform:rotate(360deg)}}
+  @keyframes hzTlGlow{from{box-shadow:0 0 10px rgba(255,160,60,.25);}to{box-shadow:0 0 22px rgba(255,160,60,.6);}}
   .hz-tl i{font-style:normal;} .hz-win.tuning .hz-tl i{animation:hzDots 1.2s steps(1) infinite;} .hz-tl i:nth-child(2){animation-delay:.4s;} .hz-tl i:nth-child(3){animation-delay:.8s;}
   @keyframes hzDots{0%,99%{opacity:0}50%{opacity:1}}
   .hz-ta{width:52%;height:62%;} .hz-win.tuning .hz-ta{animation:hzTune 1.3s ease-in-out infinite alternate;}   /* (the card's motion runs only while it is up: an animation in a hidden layer still costs a frame) */
   .hz-ta svg{width:100%;height:100%;}
   @keyframes hzTune{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-  @media (prefers-reduced-motion:reduce){ .hz-ta,.hz-tl i{animation:none;} }
+  @media (prefers-reduced-motion:reduce){ .hz-ta,.hz-tl i,.hz-win.tuning .hz-tl,.hz-win.tuning .hz-load i::after{animation:none;} .hz-win.tuning .hz-tl::before{animation-duration:2.4s;} }
   .hz-nm{position:absolute;left:clamp(10px,1.6vw,16px);bottom:clamp(6px,1.4vh,14px);z-index:1;max-width:calc(100% - 20px);font:400 var(--hz-nm,64px)/1.08 var(--hz-neon);letter-spacing:.02em;white-space:nowrap;
     color:#FFD15A;text-shadow:0 0 6px #FFB534,0 0 20px #FF8A1E,0 0 40px rgba(255,90,30,.6);pointer-events:none;}
   .hz-pip{position:absolute;right:12px;top:12px;z-index:1;width:var(--hz-pip);background:var(--hz-bg);border:2px solid var(--hz-gold);box-shadow:0 0 14px rgba(255,201,74,.45);}
@@ -1770,6 +1783,67 @@
     transform-origin:50% 0;transform:perspective(110px) rotateX(55deg);
     background:repeating-linear-gradient(90deg,rgba(255,138,30,.85) 0 2px,transparent 2px 30px),repeating-linear-gradient(0deg,rgba(255,138,30,.85) 0 2px,transparent 2px 14px);}
 
+  /* ---- ALL COURSES (#coursesel, see courseAllOpen): every course as a card, one tap to pick it ---- */
+  .dk-all{flex:none;height:44px;margin:-6px 4px -6px 0;padding:0 14px;border-radius:22px;border:1px solid var(--edge);background:var(--pane);color:var(--signal);
+    font-family:inherit;font-weight:700;font-size:12px;line-height:1;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;}
+  .dk-all:active{background:rgba(109,242,208,.25);}
+  #hzdeck #courseall{position:relative;flex:none;height:18px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--hz-gold);
+    font:700 12px/18px var(--hz-mono);letter-spacing:0;text-transform:none;cursor:pointer;}
+  #hzdeck #courseall::after{content:"\00a0\2192";}
+  #hzdeck #courseall::before{content:"";position:absolute;inset:-13px -12px;}   /* (a 44px target round an 18px line) */
+  #hzdeck #courseall:active{opacity:.6;}
+  #coursesel{display:grid;align-items:stretch;justify-content:stretch;text-align:left;overflow:hidden;
+    --bg:#05181f;--cs-ink:var(--bone);--cs-sub:var(--ink);--cs-rule:rgba(109,242,208,.26);--cs-pick:#ffd15a;--px:max(16px,env(safe-area-inset-left));
+    padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    gap:clamp(8px,1.6dvh,14px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "grid" "foot";
+    background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;}
+  #coursesel .sel-head h1{margin:0;font-size:clamp(17px,1.8vw,22px);letter-spacing:.16em;font-weight:800;line-height:1.1;text-shadow:none;color:var(--bone);}
+  .cs-scroll{grid-area:grid;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+    margin:0 -6px;padding:4px 6px 10px;}
+  .cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--csw,168px)),1fr));gap:clamp(10px,1.6vw,16px);}
+  @media (min-width:700px){ .cs-grid{--csw:200px;} }
+  @media (min-width:1100px){ .cs-grid{--csw:220px;} }
+  .cs-card{position:relative;display:flex;flex-direction:column;min-width:0;margin:0;padding:0;border:2px solid var(--cs-rule);border-radius:14px;overflow:hidden;
+    background:#0b0708;color:var(--cs-ink);text-align:left;cursor:pointer;font:inherit;transition:transform .12s ease,border-color .15s;contain:layout paint;}
+  @media (hover:hover){ .cs-card:hover{border-color:var(--ac);} }
+  .cs-card:active{transform:scale(.97);}
+  .cs-card:focus-visible{outline:3px solid var(--cs-pick);outline-offset:2px;}
+  .cs-card.on{border-color:var(--cs-pick);box-shadow:0 0 0 2px var(--cs-pick),0 0 22px rgba(255,190,70,.45);}
+  .cs-pic{position:relative;display:block;aspect-ratio:5/4;background:var(--plate);overflow:hidden;}
+  .cs-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .cs-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(8,5,6,.85) 100%);pointer-events:none;}
+  .cs-no{position:absolute;z-index:1;left:8px;top:7px;font:700 12px/1 'Space Mono',ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  .cs-new,.cs-on{position:absolute;z-index:1;right:7px;top:6px;padding:4px 8px;border-radius:999px;font:700 11px/1 'Space Mono',ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;}
+  .cs-new{background:#FF3B2F;color:#fff;}
+  .cs-on{background:var(--cs-pick);color:#1a0f05;}
+  .cs-card.on .cs-new{display:none;}
+  .cs-trk{position:absolute;z-index:1;right:6px;bottom:4px;width:34%;max-width:62px;aspect-ratio:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));opacity:.95;}
+  .cs-trk svg{width:100%;height:100%;display:block;}
+  .cs-txt{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 10px 11px;}
+  .cs-nm{display:block;font:italic 800 clamp(18px,4.8vw,22px)/1.05 'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif;font-stretch:104%;letter-spacing:.005em;
+    color:var(--cs-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cs-vb{display:block;font:italic 400 13px/1.25 'Bodoni Moda',Georgia,serif;color:var(--cs-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cs-ch{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;}
+  .cs-ch i{padding:2px 7px;border:1px solid var(--cs-rule);border-radius:999px;font:700 11px/1.35 'Space Mono',ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.01em;
+    color:var(--cs-sub);white-space:nowrap;}
+  .cs-ch i.bst{border-color:rgba(255,209,90,.55);color:var(--cs-pick);}
+  #coursesel .sel-foot{grid-area:foot;align-items:center;gap:14px;}
+  #csback{flex:none;width:56px;min-height:56px;padding:0;border-radius:28px;display:flex;align-items:center;justify-content:center;}
+  .cs-tip{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);}
+  /* the Horizon home's manner: the sunset title strip, the neon title, the warm rules, square back button, scanlines */
+  body.hz #coursesel{--bg:var(--hz-bg);--cs-ink:var(--hz-ink);--cs-sub:var(--hz-grey);--cs-rule:var(--hz-rule);--cs-pick:#FFD15A;
+    --ht:min(clamp(24px,4.6vh,40px),5.9vw);--px:clamp(14px,3vw,40px);--py:clamp(12px,2.2vh,22px);row-gap:clamp(10px,1.8vh,18px);
+    padding:calc(var(--py) + var(--st)) calc(var(--px) + var(--sr)) calc(var(--py) + var(--sb)) calc(var(--px) + var(--sl));font-family:var(--hz-mono);color:var(--hz-ink);}
+  body.hz #coursesel::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);}
+  body.hz #coursesel .sel-head h1{font:400 var(--ht)/1.05 var(--hz-neon);letter-spacing:.01em;text-transform:lowercase;white-space:nowrap;color:#FFD15A;
+    text-shadow:0 0 5px #FFB534,0 0 14px #FF8A1E,0 0 30px rgba(255,90,30,.6);}
+  body.hz #coursesel .cs-card{border-radius:12px;background:#140C0A;}
+  body.hz #csback{border-radius:0;border:2px solid var(--hz-rule);background:#140C0A;color:var(--hz-gold);font-family:var(--hz-mono);}
+  body.hz #csback:active{transform:none;background:#1c110c;}
+  body.hz .cs-tip{color:var(--hz-grey);font-family:var(--hz-mono);}
+  @media (max-height:460px){ .cs-grid{--csw:128px;gap:8px;} .cs-pic{aspect-ratio:16/10;} .cs-vb{display:none;} .cs-txt{padding:7px 8px 8px;gap:3px;} .cs-nm{font-size:16px;}
+    .cs-ch i:nth-child(n+2):not(.bst){display:none;} #csback{width:48px;min-height:48px;} body.hz #coursesel{--ht:clamp(20px,6vh,28px);} }
+  @media (prefers-reduced-motion:reduce){ .cs-card{transition:none;} .cs-card:active{transform:none;} }
   /* ---- PICK YOUR SPERM ---- */
   body.hz #select{--bg:var(--hz-bg);--edge:var(--hz-rule);--rail:var(--hz-red);--ht:clamp(24px,4.6vh,40px);--race:clamp(26px,4.2vh,36px);
     --px:clamp(14px,3vw,40px);--py:clamp(12px,2.2vh,22px);row-gap:clamp(10px,1.8vh,18px);
@@ -2395,7 +2469,7 @@
     <div class="dk-r">
       <section class="dk-course" aria-label="Choose a course">
         <div class="dk-lbl"><span class="lbl"><i class="stp">2</i>pick a course <b id="courseno">01 / 25</b></span>
-          <span class="dk-arrows"><button class="dk-arrow nojoy" id="courseprev" aria-label="Previous course">‹</button><button class="dk-arrow nojoy" id="coursenext" aria-label="Next course">›</button></span></div>
+          <span class="dk-arrows"><button class="dk-all nojoy" id="courseall" aria-label="All courses">All</button><button class="dk-arrow nojoy" id="courseprev" aria-label="Previous course">‹</button><button class="dk-arrow nojoy" id="coursenext" aria-label="Next course">›</button></span></div>
         <div class="cr-wrap" id="crwrap"><div class="carousel" id="trackpick"></div><div class="cr-hint" aria-hidden="true"><b id="crcount">25 courses</b><span id="crsw">swipe ›</span></div></div>
         <div class="dk-cap" id="coursecap" aria-live="polite"></div>
       </section>
@@ -2427,7 +2501,7 @@
       </section>
       <section class="hz-row c2" aria-label="Choose a course">
         <i class="hz-no" aria-hidden="true">02</i>
-        <div class="hz-lb"><span>Course <b class="hz-cn"><span class="hz-slot" data-slot="courseno"></span></b></span><span class="hz-pf" id="hzfacts2"></span></div>
+        <div class="hz-lb"><span>Course <b class="hz-cn"><span class="hz-slot" data-slot="courseno"></span></b></span><span class="hz-pf" id="hzfacts2"></span><span class="hz-slot" data-slot="courseall"></span></div>
         <div class="hz-trk"><span class="hz-slot" data-slot="courseprev"></span><span class="hz-slot" data-slot="crwrap"></span><span class="hz-slot" data-slot="coursenext"></span></div>
         <span class="hz-slot" data-slot="coursecap"></span>
       </section>
@@ -2630,6 +2704,15 @@
 </div>
 
 <!-- MULTIPLAYER LOBBY -->
+<!-- ALL COURSES: every course as a card (its still, its name, what it is), one tap to pick it (see courseAllOpen) -->
+<div class="screen hidden" id="coursesel" role="dialog" aria-modal="true" aria-labelledby="cshead">
+  <div class="sel-head"><h1 id="cshead">PICK YOUR COURSE</h1><span class="sel-count" id="cscount"></span></div>
+  <div class="cs-scroll" id="csscroll"><div class="cs-grid" id="csgrid" role="list"></div></div>
+  <div class="sel-foot">
+    <button class="go alt" id="csback" aria-label="Back (keep your course)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="cs-tip">Tap a course to pick it</span>
+  </div>
+</div>
 <div class="screen hidden" id="mp">
   <div class="tag">race war · online</div>
   <h1>MULTIPLAYER<small id="mpsub">— room code —</small></h1>
@@ -2999,7 +3082,7 @@
        line says so, and the game presses that button itself the moment it is up (see where it takes `booting` off). The tap is
        the player's gesture, and a later press by the game is not one, so what needs a gesture is done HERE: the sound is
        unlocked (an AudioContext the game adopts: __srActx, see initAudio) and, for Race, the full page asked for. */
-    var KEEP={startbtn:1,quickbtn:1,mpbtn:1,circuitbtn:1,racerbtn:1};
+    var KEEP={startbtn:1,quickbtn:1,mpbtn:1,circuitbtn:1,racerbtn:1,courseall:1};
     st.addEventListener('click', function(ev){ if(!B.classList.contains('booting')) return;
       var t=ev.target, el=t&&t.closest ? t.closest('button') : null; if(!el||!KEEP[el.id]) return;
       ev.preventDefault(); ev.stopPropagation();
@@ -3024,11 +3107,11 @@
    recalc 3.08 ms a frame, 0.14 without). */
 (function screenClasses(){
   const B=document.body, H=document.documentElement, up=id=>{ const e=document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
-  const sync=()=>{ const boot=B.classList.contains('booting'), menu=boot||up('start')||up('select')||up('mp');   // (booting: the deck is up before the game is, see bootDeck)
+  const sync=()=>{ const boot=B.classList.contains('booting'), menu=boot||up('start')||up('select')||up('mp')||up('coursesel');   // (booting: the deck is up before the game is, see bootDeck)
     B.classList.toggle('scr-menu', menu); B.classList.toggle('scr-start', boot||up('start')); B.classList.toggle('scr-finish', up('finish'));
     H.classList.toggle('hz-scr-menu', menu && B.classList.contains('hz')); };
   const mo=new MutationObserver(sync);
-  for(const id of ['start','select','mp','finish']){ const e=document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); }
+  for(const id of ['start','select','mp','finish','coursesel']){ const e=document.getElementById(id); if(e) mo.observe(e, { attributes:true, attributeFilter:['class'] }); }
   mo.observe(B, { attributes:true, attributeFilter:['class'] });
   sync();
 })();
@@ -109302,7 +109385,7 @@ function setupJoystick(){
 const COURSE_VIBE={Ophelia:'sunny valley',Seraphina:'big flowing loop',Delilah:'figure-8 crossover',Bianca:'tall narrow loop',Eve:'night-garden run',Valentina:'mountain & freefall',
   Pixie:'8-bit blocks',Trixie:'arcade blocks',Vera:'neon wireframe',Clara:'plasticine clay',Tessa:'mosaic tiles',Felicia:'wool & felt',Felicity:'woven loom',Iris:'painted desert',
   Lily:'giant garden',Perla:'glossy beads',Marina:'swimming pool',Sienna:'misty harbour',Paige:'folded paper',Aurora:'felt at dawn',Namie:'flower fields',Stacey:'TV test card',
-  Rosalie:'boardwalk & pier',Ariadne:'a new maze each race',Penelope:'six-gate maze',Victoria:'twelve poster sets',Lucy:'boardwalk games & rides'};
+  Rosalie:'boardwalk & pier',Ariadne:'a new maze each race',Penelope:'six-gate maze',Victoria:'twelve poster sets',Lucy:'boardwalk games & rides',Nova:'the run into the star'};
 const COURSE_NEW=['Stacey','Ariadne','Penelope','Victoria','Nova','Lucy'];
 function courseLenWord(t){   // the whole race, laps x the lap's length along its control points, against the rest of the roster
   const P=t.ctrl||[]; let L=0; for(let i=1;i<P.length;i++) L+=Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
@@ -109320,7 +109403,7 @@ function bestFmt(s){ return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0
 function bestShort(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }   // a card has room for m:ss
 // ---- launch deck: course carousel, racer tile, pick summary, settings sheet ----
 // Colours are derived from each course's own sky tint and ctrl-point outline — no 3D is rendered.
-let paintCapHook=null;
+let paintCapHook=null, trackPickSet=null;   // (trackPickSet: the strip's own commit, for the All page: see setupTrackPick)
 let hzHooks=null, trackRecentre=null;   // the Horizon home's painters, and the course strip's re-centring (see setupHomeStyle)   // the course strip's caption repaints with the summary (a maze's number changes with "Mazes: ...")
 function paintSummary(){
   if(paintCapHook) paintCapHook();
@@ -110032,6 +110115,7 @@ function setupTrackPick(){
   wrap.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ wrap.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
   $('courseprev').onclick=()=>toCard(ord[Math.max(0,posOf(nearest())-1)],true);
   $('coursenext').onclick=()=>toCard(ord[Math.min(ord.length-1,posOf(nearest())+1)],true);
+  trackPickSet=i=>commit(i,true);   // (the All page's pick: the home centres the strip on it and builds its preview when it comes back, see below)
   // whenever the home screen (re)appears, show what is actually selected (a Circuit Cup or a lobby may have moved selTrack)
   new MutationObserver(()=>{ if(!$('start').classList.contains('hidden')){ mark(selTrack); toCard(selTrack,false); paintSummary();
     if(state==='menu' && PREVIEW.built!==selTrack) previewSoon(120);   // (the pick moved on while the deck was away: a lobby, a cup)
@@ -110040,6 +110124,44 @@ function setupTrackPick(){
   mark(selTrack); toCard(selTrack,false); paintSummary();
 }
 
+/* ============== ALL COURSES (the course strip's "All") ==============
+   Every course on one page, in the strip's order: its still (posters/<name>.jpg, the same picture the home window shows while it
+   tunes in), its number, its name, what it is and how long, your best time on it, NEW, and its outline. One tap picks it and goes back
+   to the home, where the window tunes in to it; Back (or Escape) leaves the pick as it was. The page is made each time it opens (it
+   is twenty-eight cards: the best times and a maze's number are then always current), the pictures load as they scroll into view,
+   and nothing behind it is drawn while it is up (it is opaque: HZV.cover). */
+function courseAllOpen(){
+  const scr=$('coursesel'), grid=$('csgrid'); if(!scr||!grid||!TRACKS.length) return;
+  const ord=courseStripOrder(), frag=document.createDocumentFragment();
+  ord.forEach((i,pos)=>{ const t=TRACKS[i], a=courseArt(t), f=courseFacts(t), best=bestOf(t), on=i===selTrack, nw=COURSE_NEW.includes(t.name);
+    const b=document.createElement('button'); b.type='button'; b.className='cs-card nojoy'+(on?' on':'')+(best?' best':''); b.setAttribute('role','listitem');
+    b.style.setProperty('--plate',a.plate); b.style.setProperty('--ac',a.ac);
+    b.setAttribute('aria-label',t.name+(f.vibe?', '+f.vibe:'')+', '+f.chips.join(', ')+(best?', your best '+bestFmt(best):'')+(on?', picked':''));
+    if(on) b.setAttribute('aria-current','true');
+    b.innerHTML='<span class="cs-pic"><img alt="" loading="lazy" decoding="async" src="posters/'+t.name.toLowerCase()+'.jpg" onerror="this.remove()">'
+      +'<span class="cs-no">'+String(pos+1).padStart(2,'0')+'</span>'+(nw?'<span class="cs-new">New</span>':'')+(on?'<span class="cs-on">✓ Picked</span>':'')
+      +'<span class="cs-trk">'+a.svg+'</span></span>'
+      +'<span class="cs-txt"><b class="cs-nm">'+t.name+'</b>'+(f.vibe?'<i class="cs-vb">'+f.vibe+'</i>':'')
+      +'<span class="cs-ch">'+f.chips.map(c=>'<i>'+c+'</i>').join('')+(best?'<i class="bst">★ '+bestFmt(best)+'</i>':'')+'</span></span>';
+    b.onclick=()=>courseAllClose(i);
+    frag.appendChild(b); });
+  grid.replaceChildren(frag);
+  $('cscount').textContent=TRACKS.length+' courses';
+  $('start').classList.add('hidden'); scr.classList.remove('hidden');
+  if(state==='menu') HZV.cover=true;   // (opaque: nothing behind it is drawn while it is up)
+  const sc=$('csscroll'), cur=grid.querySelector('.cs-card.on');   // the picked course is in view, a little below the top
+  if(sc){ sc.scrollTop=0; if(cur) sc.scrollTop=Math.max(0,cur.offsetTop-sc.offsetTop-sc.clientHeight*0.25); }
+  try{ (cur||grid.firstElementChild).focus({preventScroll:true}); }catch(_){}
+}
+function courseAllClose(i){
+  const scr=$('coursesel'); if(!scr||scr.classList.contains('hidden')) return;
+  if(i!=null && i!==selTrack && trackPickSet) trackPickSet(i);
+  scr.classList.add('hidden'); HZV.cover=false;
+  $('start').classList.remove('hidden');   // (the home then centres its strip on the pick and tunes its window in to it)
+  try{ $('courseall').focus({preventScroll:true}); }catch(_){}
+}
+(function(){ const b=$('courseall'), bk=$('csback'); if(b) b.onclick=()=>{ initAudio(); courseAllOpen(); }; if(bk) bk.onclick=()=>courseAllClose(null);
+  addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('coursesel').classList.contains('hidden')){ e.preventDefault(); courseAllClose(null); } }); })();
 // ---- difficulty picker ----
 function setupDifficulty(){
   const wrap=$('diffpick'); if(!wrap) return;
@@ -110447,7 +110569,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
 
 // the HUD hides itself behind any menu screen (class flips on #start/#select/#mp/#finish drive it)
 (function(){
-  const ids=['start','select','mp','finish','cupscr','cuppre','cuptrophy'];
+  const ids=['start','select','mp','finish','cupscr','cuppre','cuptrophy','coursesel'];
   const sync=()=>document.body.classList.toggle('inmenu',ids.some(i=>!$(i).classList.contains('hidden')));
   const mo=new MutationObserver(sync);
   ids.forEach(i=>mo.observe($(i),{attributes:true,attributeFilter:['class']}));
@@ -110754,7 +110876,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
 // frame() (see HZV); this block keeps the window's rectangle, the racer strip, the captions and the swipe in step with the picks.
 (function setupHomeStyle(){
   const st=$('start'), hd=$('hzdeck'), hb=$('homebtn'); if(!st||!hd) return;
-  const SLOTS=['quick','helpbtn','racerbtn','courseno','courseprev','crwrap','coursenext','coursecap','diffpick','startbtn','circuitbtn','quickbtn','mpbtn','invitebtn'];
+  const SLOTS=['quick','helpbtn','racerbtn','courseno','courseall','courseprev','crwrap','coursenext','coursecap','diffpick','startbtn','circuitbtn','quickbtn','mpbtn','invitebtn'];
   const marks=window.__hzMarks||{};   // (the boot script has already marked and moved the controls it found: see bootDeck)
   for(const id of SLOTS){ if(marks[id]) continue; const el=$(id); if(!el||!el.parentNode) continue; const m=document.createComment('home:'+id); el.parentNode.insertBefore(m,el); marks[id]=m; }
   function move(h){
