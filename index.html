@@ -109153,6 +109153,25 @@ const _origBuildRacers = buildRacers;
 // new course's grid; a slot whose racer changed (a new pick) is the one slot rebuilt. Six character models were being built from
 // scratch on every flick of the course strip — up to half a second of the stall on an iPad — for a preview whose cast had not changed.
 // A race start never passes it: every race builds its own fresh line-up and state.
+/* A RACER'S REACH ROUND THE HEAD. How far its head, hair and hat reach out to the side (a straw brim, a sombrero, a crown, an afro, a
+   dragon's whiskers), measured once from the model as built, in its rest pose (obj.userData.foot). The karts used to be kept 7 apart
+   and the grid set 7.5 across and 8 back whatever they wore, so a wide hat went through the racer beside it on the grid (and in the
+   home window, which shows the grid). Now the grid steps each racer back far enough that its reach and its neighbour's do not meet
+   (most pairs still stand 8 back, as before). Racing, the karts are still kept 7 apart whatever they wear: keeping wide hats further
+   apart there was tried, and it shoved them about (a kart's look-back eased less smoothly after a hit), so it was left as it was. */
+const FOOT_DEF=4.1;
+function racerFoot(obj){
+  if(!obj) return FOOT_DEF; const ud=obj.userData||(obj.userData={}); if(ud.foot) return ud.foot;
+  let rx=0;
+  try{ obj.updateMatrixWorld(true); const inv=new T.Matrix4().copy(obj.matrixWorld).invert(), v=new T.Vector3(), M=new T.Matrix4(), im=new T.Matrix4();
+    obj.traverse(m=>{ if(!(m.isMesh||m.isInstancedMesh) || !m.visible) return; const P=m.geometry&&m.geometry.attributes&&m.geometry.attributes.position; if(!P) return;
+      M.multiplyMatrices(inv, m.matrixWorld);
+      if(m.isInstancedMesh){ if(!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const br=m.geometry.boundingSphere?m.geometry.boundingSphere.radius:0, n=m.count, st=Math.max(1,Math.floor(n/600));
+        for(let i=0;i<n;i+=st){ m.getMatrixAt(i,im); v.setFromMatrixPosition(im).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)+br); } return; }
+      const st=Math.max(1,Math.floor(P.count/3000));
+      for(let i=0;i<P.count;i+=st){ v.fromBufferAttribute(P,i).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)); } });   // (the head end only: the tail trails behind)
+  }catch(_){ rx=0; }
+  return ud.foot=Math.round(Math.min(9,Math.max(3,rx||FOOT_DEF))*10)/10; }
 buildRacers = function(reuse){
   if(!reuse && (PREBUILD.job || PREBUILD.cast)){ PREBUILD.job=null; PREVIEW.pending=false; previewPoolDrop(); }   // a race builds its own field: what the home's boot made ahead goes
   if(MCP_SEED!=null && !reuse) mcpReseed(3);   // (seeded: the line-up and the field drawn from their own stream, whatever the course build used)
@@ -109241,6 +109260,7 @@ buildRacers = function(reuse){
   // (dental dams are no longer course-authored: the membrane is now only the Dental Dam
   // item, dropped behind a racer as a trap — see useItem)
 
+  const GRIDB={b:45, f:0};   // (how far back the grid has come, and the last racer's reach: see racerFoot)
   racers=lineup.map((t,k)=>{
     const np = netSlots ? netSlots[k] : null;
     const you = netSlots ? (np && np.id===NET.self) : (k===0);
@@ -109259,7 +109279,8 @@ buildRacers = function(reuse){
     // A point-to-point course has no "behind the start" to walk into — wrapping would put
     // the grid on the FINISH line — so there the walk stops at the first sample and the
     // remainder runs straight back off it, exactly as before.
-    const want=45+k*8, wrap=TRACKS[selTrack].loop!==false;
+    const foot=racerFoot(obj); if(k>0) GRIDB.b+=Math.max(8, Math.sqrt(Math.max(0, (GRIDB.f+foot+0.5)**2-7.5*7.5))); GRIDB.f=foot;   // (8 back, or more: as far as the two reaches need)
+    const want=GRIDB.b, wrap=TRACKS[selTrack].loop!==false;
     let g=2, back=0;
     while(back<want && (wrap || g>0)){ const q=(g-1+STEPS)%STEPS; back+=SAMP[g].p.distanceTo(SAMP[q].p); g=q; }
     const sg=SAMP[g];
@@ -109278,7 +109299,7 @@ buildRacers = function(reuse){
       new T.MeshBasicMaterial({map:TEX_SHADOW,transparent:true,depthWrite:false,opacity:0.7,
         polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));   // wins depth ties with the road
     if(!keep){ shadow.rotation.x=-Math.PI/2; scene.add(shadow); if(obj.userData.shadowMap) shadow.material.map=obj.userData.shadowMap; }   // (a character can cast its own kind of shadow: Rusty's is engraved)
-    return {you, id:t.id, name:(np&&np.name)||t.name, hue:t.hue, obj, shadow,
+    return {you, id:t.id, name:(np&&np.name)||t.name, hue:t.hue, obj, shadow, foot,
       netId: np ? np.id : null,
       // nk: the kart's key on the wire — its slot in the host's lineup, the same on every peer.
       // An AI slot is simulated by the host and played back (remote) on every client.
