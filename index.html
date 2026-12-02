@@ -103197,6 +103197,19 @@ function draftFxTick(dt){
   F.mesh.instanceMatrix.needsUpdate=true;
 }
 
+// slideFits: whether a kart d radians off its line should be drifting here. A drift turns at most about two thirds as hard as full lock
+// (a committed slide plus a little trim), and the rivals used to start one whenever they were half a radian off the line, that is just
+// when they were already losing the bend: they ran wide onto the verge, the more so the faster they went, which is why hard was soft on
+// the sweeping courses (Bianca, Lucy, Valentina). Now a drift starts only where the road ahead turns enough to be worth a slide and
+// gently enough for the slide to hold it at this speed, in the direction of the bend, and it is let go if the kart falls off the line.
+// The rivals drive by it, and so does the test bridge's autopilot (autoKeys), which stands in for a player in the course diagnostics.
+function slideFits(r,d){
+  const i=r.idx|0, at=k=>SAMP[trackLoop?(i+k)%STEPS:Math.min(i+k,STEPS-1)], here=at(0), look=at(16), far=at(32), hd=v=>Math.atan2(v.t.x,v.t.z);
+  const tr=TURN*(1.02-0.24*Math.min(1,Math.abs(r.spd)/MAXV))*(r.hs||HANDLING_FLAT).turn;   // full lock's turn rate at this speed
+  const kOf=(a,b)=>Math.abs(angDiff(hd(b),hd(a)))/Math.max(8,Math.hypot(b.p.x-a.p.x,b.p.z-a.p.z));   // the road's bend per unit of distance
+  const need=Math.abs(r.spd)*Math.max(kOf(here,look),kOf(look,far)), dir=Math.sign(angDiff(hd(look),hd(here)));
+  return r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.08));
+}
 function updateRacer(r,dt){
   const H=r.hs||HANDLING_FLAT;   // this character's handling (see HANDLING)
   if(r.spectator){ specTick(r); return; }   // the spectator's hidden kart rides the one it watches (see SPEC); nothing below applies
@@ -103308,15 +103321,7 @@ function updateRacer(r,dt){
     // was most of what made them easy)
     steer=Math.max(-1,Math.min(1,d*3.3));
     gas=true;
-    // (a drift: only into a bend the slide can hold. A drift turns at most about two thirds as hard as full lock (it is a committed
-    // slide plus a little trim), and a rival used to start one whenever it was half a radian off its line, that is just when it was
-    // already losing the bend: it ran wide onto the verge, the more so the faster it went, which is why hard was soft on the sweeping
-    // courses (Bianca, Lucy, Valentina). Now it slides only where the road ahead turns enough to be worth it and gently enough for the
-    // slide, in the direction of the bend, and lets go if it starts to fall off the line.)
-    { const tr=TURN*(1.02-0.24*Math.min(1,Math.abs(r.spd)/MAXV));
-      const kOf=(a,b)=>Math.abs(angDiff(hd(b),hd(a)))/Math.max(8,Math.hypot(b.p.x-a.p.x,b.p.z-a.p.z));
-      const need=Math.abs(r.spd)*Math.max(kOf(here,look),kOf(look,far)), dir=Math.sign(angDiff(hd(look),hd(here)));
-      drift = r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.08)); }
+    drift=slideFits(r,d);   // (only into a bend the slide can hold: see slideFits)
     r._aiD=d;   // (how far it has to turn: it lifts off for a tight bend, below)
     // ...and if a boost is carrying it wide in a bend (a big turn still to make, and already well out towards the outside edge), the
     // boost is cut short and it brakes: a pad at the mouth of a long bend (Lucy, 0.46 and 0.95 of the lap) used to fire the rivals
@@ -111437,7 +111442,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     const d=angDiff(Math.atan2(look.p.x-r.x, look.p.z-r.z), r.head);
     const k=['arrowup'];
     if(d>0.04) k.push('arrowleft'); else if(d<-0.04) k.push('arrowright');   // (left key = positive steer)
-    if(Math.abs(d)>0.5 && r.spd>70) k.push('shift');
+    if(slideFits(r,d)) k.push('shift');                                         // (drifts the way the rivals do: see slideFits)
     if(r.item && !(r._roll>0) && step%30<15) k.push(' ');                      // use an item once the roulette stops
     return k;
   }
