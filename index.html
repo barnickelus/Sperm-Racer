@@ -103208,7 +103208,7 @@ function slideFits(r,d){
   const tr=TURN*(1.02-0.24*Math.min(1,Math.abs(r.spd)/MAXV))*(r.hs||HANDLING_FLAT).turn;   // full lock's turn rate at this speed
   const kOf=(a,b)=>Math.abs(angDiff(hd(b),hd(a)))/Math.max(8,Math.hypot(b.p.x-a.p.x,b.p.z-a.p.z));   // the road's bend per unit of distance
   const need=Math.abs(r.spd)*Math.max(kOf(here,look),kOf(look,far)), dir=Math.sign(angDiff(hd(look),hd(here)));
-  return r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.08));
+  return r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.05));
 }
 function updateRacer(r,dt){
   const H=r.hs||HANDLING_FLAT;   // this character's handling (see HANDLING)
@@ -111439,7 +111439,12 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
   // the racing line, read the way the AI reads it: steer for a point 16 samples ahead
   function autoKeys(r, step){
     const look=SAMP[trackLoop?((r.idx|0)+16)%STEPS:Math.min((r.idx|0)+16,STEPS-1)];
-    const d=angDiff(Math.atan2(look.p.x-r.x, look.p.z-r.z), r.head);
+    // ...and round a hazard lying on the line ahead, as a player would (on the line it drove into the same Plan B pill on Seraphina every
+    // lap, and the course diagnostic read that as the course being hard): the aim moves 12 to the far side of it
+    let aim=0; { const fx=Math.sin(r.head), fz=Math.cos(r.head);
+      for(const h of hazards){ if(h.owner===r) continue; const dx=h.x-r.x, dz=h.z-r.z, along=dx*fx+dz*fz; if(along<4 || along>70) continue;
+        const lat=(h.x-look.p.x)*look.n.x+(h.z-look.p.z)*look.n.z; if(Math.abs(lat)<10){ aim=lat>0 ? Math.max(-(HW-6), lat-12) : Math.min(HW-6, lat+12); break; } } }
+    const d=angDiff(Math.atan2(look.p.x+look.n.x*aim-r.x, look.p.z+look.n.z*aim-r.z), r.head);
     const k=['arrowup'];
     if(d>0.04) k.push('arrowleft'); else if(d<-0.04) k.push('arrowright');   // (left key = positive steer)
     if(slideFits(r,d)) k.push('shift');                                         // (drifts the way the rivals do: see slideFits)
