@@ -103308,7 +103308,13 @@ function updateRacer(r,dt){
     if(MAZE){ steer=mzAISteer(r,dt); gas=true; drift=mzAIDrift(r,steer); } else {   // the maze: a way picked at every fork (and a drift round the bends)
     // AI steer toward lookahead centerline point (clamp at the end on open courses)
     const look=SAMP[trackLoop ? (r.idx+16)%STEPS : Math.min(r.idx+16, STEPS-1)];
-    const wob=Math.sin((r.wob+=dt*1.8))*30;
+    // the weave across the road (so the field spreads out and the racers are not one train): it used to swing 30 either side of the
+    // centreline, wider than the road (22), whatever the road ahead did, so in a tight bend a rival aimed off the road and ran wide
+    // onto the slow verge (the course diagnostic: on Lucy and Delilah the rivals lost a tenth of a race that way, and hard was not
+    // hard there). Now it stays on the road (16 either side) and narrows as the road ahead bends, to almost nothing in a hairpin.
+    const far=SAMP[trackLoop ? (r.idx+32)%STEPS : Math.min(r.idx+32, STEPS-1)], here=SAMP[trackLoop ? (r.idx|0)%STEPS : Math.min(r.idx|0, STEPS-1)];
+    const hd=v=>Math.atan2(v.t.x, v.t.z), bend=Math.max(Math.abs(angDiff(hd(look),hd(here))), 0.7*Math.abs(angDiff(hd(far),hd(look))));
+    const wob=Math.sin((r.wob+=dt*1.8))*Math.min(30, HW-6)*Math.max(0.12, 1-bend/0.5);
     const tx=look.p.x+look.n.x*wob, tz=look.p.z+look.n.z*wob;
     const want=Math.atan2(tx-r.x, tz-r.z);
     const d=angDiff(want,r.head);
