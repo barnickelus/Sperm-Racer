@@ -66616,7 +66616,7 @@ function mzPlace(r,dt){   // height on the terraces, where am I, how far to go; 
   if(r.spinT>0) mzCollideRacer(r);      // a spinning kart skips the steering path, not the walls
   const fy=mzFloorAt(r.x,r.z);
   r.surfY=fy;
-  if(!r.air){ r.y += ((fy+HOVER_H) - r.y)*Math.min(1, 20*dt); r.y=Math.max(r.y, fy+HOVER_H*0.55); }
+  if(!r.air){ r.y += ((fy+HOVER_H) - r.y)*Math.min(1, 20*dt); r.y=Math.max(r.y, fy+racerFloor(r)); }
   const c=mzLocate(M,r.x,r.z), R=mzRemainAt(M,r.x,r.z,c);
   r._mzCell=c; r._mzR=R;
   r.total=r.prog=Math.max(0,Math.min(1,1-R/M.Rstart));
@@ -103247,11 +103247,16 @@ function updateRacer(r,dt){
       if(pk){ const e=(pk.lat-lt)*Math.min(1,1.6*dt); r.x+=s0.n.x*e; r.z+=s0.n.z*e; lt+=e; }   // (and eased the last of the way into its lane, where steering has too little speed left to do it)
       const inS=innerSign, lim=(lt*inS>0)?HW*2.2:HW*1.28;
       if(Math.abs(lt)>lim){ const ex=lt-Math.sign(lt)*lim; r.x-=s0.n.x*ex; r.z-=s0.n.z*ex; } }
-    const sF=SAMP[r.idx];
-    const latF=(r.x-sF.p.x)*sF.n.x + (r.z-sF.p.z)*sF.n.z;
+    // ...and its height as placeOnTrack finds it in the race: along the segment it is on (not the nearest sample's, a staircase),
+    // followed as fast, and never below the road. It used to follow the nearest sample's height at a third of the race's rate with
+    // no floor, so a finisher rolling on down a slope past the line sank into the road through the celebration.
+    const sF=SAMP[r.idx], i1F=trackLoop?((r.idx+1)%STEPS):Math.min(r.idx+1,STEPS-1), sG=SAMP[i1F];
+    const vxF=sG.p.x-sF.p.x, vzF=sG.p.z-sF.p.z; let tfF=((r.x-sF.p.x)*vxF+(r.z-sF.p.z)*vzF)/((vxF*vxF+vzF*vzF)||1); tfF=Math.max(0,Math.min(1,tfF));
+    const latF=(r.x-sF.p.x)*sF.n.x + (r.z-sF.p.z)*sF.n.z, bankF=(sF.bank||0)+((sG.bank||0)-(sF.bank||0))*tfF;
     r.air=false; r.vy=0;
-    r.surfY = sF.p.y + Math.sin(sF.bank||0)*latF;
-    r.y += ((r.surfY+HOVER_H) - r.y)*Math.min(1, 5*dt);
+    r.surfY = sF.p.y + (sG.p.y-sF.p.y)*tfF + Math.sin(bankF)*latF;
+    r.y += ((r.surfY+HOVER_H) - r.y)*Math.min(1, 20*dt);
+    r.y = Math.max(r.y, r.surfY + racerFloor(r));
     return;
   }
   let steer=0, gas=false, brake=false, reverse=false, drift=false, fire=false;
@@ -103630,7 +103635,7 @@ function placeOnTrack(r,dt){
   r.surfY = baseY + Math.sin(bank)*lat;                       // and across the banking
   if(!r.air){
     r.y += ((r.surfY+HOVER_H) - r.y)*Math.min(1, 20*dt);
-    r.y = Math.max(r.y, r.surfY + HOVER_H*0.55);              // never inside the road
+    r.y = Math.max(r.y, r.surfY + racerFloor(r));             // never inside the road (its own underside: see racerFloor)
   }
   const denom = trackLoop?STEPS:(STEPS-1);
   const u=(i0+tf)/denom;
@@ -104106,8 +104111,15 @@ function collide(){
   for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i],b=racers[j];
     if(a.spectator||b.spectator) continue;   // the spectator's kart sits on the one it watches: no body to trade paint with
+    if(Math.abs(b.x-a.x)>40 || Math.abs(b.z-a.z)>40) continue;
     const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
     const rad=(a.megaT>0||b.megaT>0)?10:7;    // mega body is physically bigger
+    // the two bodies' own reach (see racerGap): beyond the old 7, a kart is eased out of the other over a few frames rather than
+    // moved at once, so a pack settles apart smoothly and a hit does not jerk anybody (their glances at each other ease, see syncObjects)
+    if(!a.finished && !b.finished && !(a.megaT>0) && !(b.megaT>0) && !a.remote && !b.remote){ const G=racerGap(a,b), pen=G.need-G.d;
+      if(pen>0){ const k=pen*0.5*0.3; a.x-=G.ux*k; a.z-=G.uz*k; b.x+=G.ux*k; b.z+=G.uz*k; }   // (three tenths of the way each frame: settled in about a tenth of a second)
+      if(pen>1){ const atk=a.spd>=b.spd?a:b, vic=atk===a?b:a, nowW=performance.now();
+        if(!atk.you && !atk._wh && vic.spinT<=0 && pen>2 && (nowW-(atk._whip||0))>900) whipStart(atk,vic); } }   // (the AI's auto whip, deep in the other's body as it was within 6)
     if(d<rad&&d>0.01){ const push=(rad-d)/2, ux=dx/d,uz=dz/d;
       // mega ram: a grown racer bulldozes normal-size rivals aside instead of trading a soft push
       const am=a.megaT>0, bm=b.megaT>0;
@@ -109213,21 +109225,51 @@ const _origBuildRacers = buildRacers;
    dragon's whiskers), measured once from the model as built, in its rest pose (obj.userData.foot). The karts used to be kept 7 apart
    and the grid set 7.5 across and 8 back whatever they wore, so a wide hat went through the racer beside it on the grid (and in the
    home window, which shows the grid). Now the grid steps each racer back far enough that its reach and its neighbour's do not meet
-   (most pairs still stand 8 back, as before). Racing, the karts are still kept 7 apart whatever they wear: keeping wide hats further
-   apart there was tried, and it shoved them about (a kart's look-back eased less smoothly after a hit), so it was left as it was. */
-const FOOT_DEF=4.1;
+   (most pairs still stand 8 back, as before). Racing, each kart is now held apart by its own size (see racerGap): out to 7 at once
+   as before, and beyond that eased apart over a few frames (shoving wide hats apart all at once jerked the karts' glances). */
+const FOOT_DEF=4.1, NOSE_DEF=5;
 function racerFoot(obj){
   if(!obj) return FOOT_DEF; const ud=obj.userData||(obj.userData={}); if(ud.foot) return ud.foot;
-  let rx=0;
+  let rx=0, rz=0, ry=0;
   try{ obj.updateMatrixWorld(true); const inv=new T.Matrix4().copy(obj.matrixWorld).invert(), v=new T.Vector3(), M=new T.Matrix4(), im=new T.Matrix4();
     obj.traverse(m=>{ if(!(m.isMesh||m.isInstancedMesh) || !m.visible) return; const P=m.geometry&&m.geometry.attributes&&m.geometry.attributes.position; if(!P) return;
       M.multiplyMatrices(inv, m.matrixWorld);
       if(m.isInstancedMesh){ if(!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const br=m.geometry.boundingSphere?m.geometry.boundingSphere.radius:0, n=m.count, st=Math.max(1,Math.floor(n/600));
-        for(let i=0;i<n;i+=st){ m.getMatrixAt(i,im); v.setFromMatrixPosition(im).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)+br); } return; }
+        for(let i=0;i<n;i+=st){ m.getMatrixAt(i,im); v.setFromMatrixPosition(im).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)+br); rz=Math.max(rz,v.z+br); ry=Math.min(ry,v.y-br); } return; }
       const st=Math.max(1,Math.floor(P.count/3000));
-      for(let i=0;i<P.count;i+=st){ v.fromBufferAttribute(P,i).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)); } });   // (the head end only: the tail trails behind)
-  }catch(_){ rx=0; }
+      for(let i=0;i<P.count;i+=st){ v.fromBufferAttribute(P,i).applyMatrix4(M); if(v.z<-3.5) continue; rx=Math.max(rx,Math.abs(v.x)); rz=Math.max(rz,v.z); ry=Math.min(ry,v.y); } });   // (the head end only: the tail trails behind)
+  }catch(_){ rx=0; rz=0; ry=0; }
+  ud.under=Math.round(Math.min(4,Math.max(0,-ry))*100)/100;   // (and how far it reaches down below its own centre: see racerFloor)
+  ud.nose=Math.round(Math.min(10,Math.max(3,rz||NOSE_DEF))*10)/10;   // (and how far its nose reaches ahead: see racerGap)
   return ud.foot=Math.round(Math.min(9,Math.max(3,rx||FOOT_DEF))*10)/10; }
+/* HOW FAR APART TWO RACING KARTS HAVE TO BE. They were kept 7 apart centre to centre whichever way they lay, which is less than
+   two bodies side by side (most reach 4 to 6 to a side, hats and hair and arms) and less than nose to tail (a nose some 5 ahead,
+   the body 3.5 behind before the tail starts), so in a pack they ran through each other. Each kart is now an ellipse its own size
+   (racerFoot's reach to the side, and from its nose back to where its tail starts), and two are held apart by as much as their two
+   ellipses reach towards each other along the line between them. The tail is left out: it is thirty long and lies on the road
+   where its kart has been, and drafting is riding right behind it. A kart grown by the mega item is that much bigger. */
+/* HOW LOW A KART MAY RIDE. It floats HOVER_H over the road and is never let below 0.55 of that, but most racers reach 2 to 3 below
+   their centre (the kart's belly, a chain, a medallion), so on a fast descent, where the follow lags, the floor alone let them run
+   half into the road; and a few hang lower than it floats (Winston's and Wyrmston's locks, Leif's braids, Ravi's tassel), so they
+   ran through the road all the time. The floor is the racer's own underside instead (racerFoot measures it), and a little more. */
+function racerFloor(r){
+  const o=r.obj, ud=o&&o.userData; if(!ud) return HOVER_H*0.55; if(!ud.foot) racerFoot(o);
+  return Math.max(HOVER_H*0.55, Math.min(3.9, (ud.under||0)*(r._ms||1)+0.45));   // (+0.45: a chain or a medallion swings lower than it hangs at rest)
+}
+function racerBody(r){
+  const o=r.obj; if(!o) return {a:FOOT_DEF, b:4.25, c:0.75};
+  const ud=o.userData||(o.userData={}); if(!ud.foot) racerFoot(o);
+  const k=(ud.dragonRig ? (o.scale.x||1) : (r._ms||1)), nose=ud.nose||NOSE_DEF;
+  return {a:ud.foot*k, b:(nose+3.5)/2*k, c:(nose-3.5)/2*k};   // (semi-axes across and along, and how far ahead of the kart's origin its centre is)
+}
+function racerGap(a,b){   // the centre-to-centre distance two karts need, their centres, and the unit line between them
+  const A=racerBody(a), B=racerBody(b), fa=[Math.sin(a.head),Math.cos(a.head)], fb=[Math.sin(b.head),Math.cos(b.head)];
+  const ax=a.x+fa[0]*A.c, az=a.z+fa[1]*A.c, bx=b.x+fb[0]*B.c, bz=b.z+fb[1]*B.c;
+  let dx=bx-ax, dz=bz-az, d=Math.hypot(dx,dz); if(d<1e-3){ dx=b.x-a.x; dz=b.z-a.z; d=Math.hypot(dx,dz)||1e-3; }
+  const ux=dx/d, uz=dz/d;
+  const reach=(E,f)=>{ const al=ux*f[0]+uz*f[1], ac=ux*f[1]-uz*f[0]; return 1/Math.sqrt((ac/E.a)**2+(al/E.b)**2); };   // the ellipse's radius towards the other
+  return { need:reach(A,fa)+reach(B,fb), d, ux, uz };
+}
 buildRacers = function(reuse){
   if(!reuse && (PREBUILD.job || PREBUILD.cast)){ PREBUILD.job=null; PREVIEW.pending=false; previewPoolDrop(); }   // a race builds its own field: what the home's boot made ahead goes
   if(MCP_SEED!=null && !reuse) mcpReseed(3);   // (seeded: the line-up and the field drawn from their own stream, whatever the course build used)
