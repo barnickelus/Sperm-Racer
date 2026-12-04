@@ -1003,12 +1003,14 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings and a tail f
   let top = 0; for (let i = 0; i < 14; i++) { json(await call('race_drive', { seconds: 0.2 })); const w = await wings(); top = Math.max(top, w.L[1], w.R[1]); }
   assert.ok(top > 8.5, `the fist-pump: a wing goes up (a wrist at ${top.toFixed(1)}; the shoulder is at 4.2)`);
   json(await call('race_pose', {})); json(await call('race_drive', { seconds: 1.5 }));
-  // a boost: both wings swept back into the stoop (the wrists in and back, the tips up past them); as it ends they are thrown open
+  // a boost: the wings are swept back into the stoop (the wrists in and back, the tips up past them; a wing on the side he is
+  // looking back over is folded onto his back instead); as it ends they are thrown open
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
   const b = await wings();
-  assert.ok([b.L, b.R].every(p => Math.abs(p[0]) < 4.8 && p[2] < -6.6) && b.tL[1] > b.L[1] + 1 && b.tR[1] > b.R[1] + 1 && b.tL[2] < -10 && b.tR[2] < -10, 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
-  let wide = 0; for (let i = 0; i < 30 && wide < 7; i++) { json(await call('race_drive', { seconds: 0.2 })); const w = await wings(); wide = Math.max(wide, Math.min(Math.abs(w.L[0]), Math.abs(w.R[0]))); }
-  assert.ok(wide >= 7, `the boost over, both wings are thrown open (${wide.toFixed(1)})`);
+  const swept = (h, t) => Math.abs(h[0]) < 4.8 && h[2] < -6.6 && t[1] > h[1] + 1 && t[2] < -10, tucked = (h, t) => Math.abs(h[0]) < 3.2 && h[2] < -8.5 && Math.abs(t[0]) < 2.5;
+  assert.ok((swept(b.L, b.tL) || swept(b.R, b.tR)) && (swept(b.L, b.tL) || tucked(b.L, b.tL)) && (swept(b.R, b.tR) || tucked(b.R, b.tR)), 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
+  let wide = 0; for (let i = 0; i < 30 && wide < 8.2; i++) { json(await call('race_drive', { seconds: 0.2 })); const w = await wings(); wide = Math.max(wide, Math.abs(w.L[0]), Math.abs(w.R[0])); }
+  assert.ok(wide >= 8.2, `the boost over, the wings are thrown open (a wrist out to ${wide.toFixed(1)})`);
   // a drift round the banked bend (it turns to his right): the inside wing reaches down to the road and never into it, the other is high
   json(await call('race_warp', { to: 0.822 })); json(await call('race_drive', { seconds: 0.6 }));
   let low = 9, inY = 0, outY = 0, n = 0;
