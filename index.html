@@ -86806,6 +86806,7 @@ function tonyDress(g, K, X){
   const lows=TONY_CHAINS.map(c=>{ const a=tonyChainPath(FK, c), b=tonyChainPath(FK, Object.assign({}, c, c.alt)); return { low:a.low, drop:a.drop, lowA:b.low, dropA:b.drop }; });
   const pend=new T.Group(); pend.add(new T.Mesh(tonyHornGeo(), tonyPropMat())); pend.name='tony-horn'; rigB.add(pend);
   const medal=new T.Group(); medal.add(new T.Mesh(tonyMedalGeo(), tonyPropMat())); medal.name='tony-medal'; rigB.add(medal);
+  pend.userData.hangSwing=medal.userData.hangSwing=true; (ud.hang=ud.hang||[]).push(pend, medal);   // (a loser's charms rest on the road, not in it: hangLift)
   const pick=new T.Group(); pick.add(new T.Mesh(tonyPickGeo(), tonyPropMat())); pick.name='tony-pick'; rig.add(pick);
   const AU={ uA0:{value:new T.Vector3(...TONY_ARM.a0)}, uA1:{value:new T.Vector3(...TONY_ARM.a0)}, uA2:{value:new T.Vector3(...TONY_ARM.a0)}, uAn:{value:new T.Vector3(0,0,1)}, uAr:{value:0}, uAq:{value:0} };
   const arm=new T.Mesh(tonyArmGeo(tan), tonyPropMat({TONY_BEND:''}, AU)); arm.name='tony-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
@@ -87090,6 +87091,7 @@ function dkjDress(g, K, X){
   chain.name='dkj-chain'; chain.frustumCulled=false; g.add(chain);
   const lows=DKJ_CHAINS.map(c=>{ const a=tonyChainPath(FK, c), b=tonyChainPath(FK, Object.assign({}, c, c.alt)); return { low:a.low, drop:a.drop, lowA:b.low, dropA:b.drop }; });
   const medal=new T.Group(); medal.add(new T.Mesh(dkjMedalGeo(), tonyPropMat())); medal.name='dkj-medal'; rigB.add(medal);
+  medal.userData.hangSwing=true; (g.userData.hang=g.userData.hang||[]).push(medal);   // (a loser's medallion rests on the road, not in it: hangLift)
   // the champagne arm: a rubber hose (Tony's), a bottle in the fist, a cork that flies
   const AU={ uA0:{value:new T.Vector3(...TONY_ARM.a0)}, uA1:{value:new T.Vector3(...TONY_ARM.a0)}, uA2:{value:new T.Vector3(...TONY_ARM.a0)}, uAn:{value:new T.Vector3(0,0,1)}, uAr:{value:0}, uAq:{value:0} };
   const arm=new T.Mesh(tonyArmGeo(skin, 'dkjArm', DKJ_HAND), tonyPropMat({TONY_BEND:''}, AU)); arm.name='dkj-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
@@ -87889,6 +87891,7 @@ function rkjDress(g, K, X){
   chain.name='rkj-chain'; chain.frustumCulled=false; g.add(chain);
   const lows=RKJ_CHAINS.map(c=>{ const a=tonyChainPath(FK, c), b=tonyChainPath(FK, Object.assign({}, c, c.alt)); return { low:a.low, drop:a.drop, lowA:b.low, dropA:b.drop }; });
   const medal=new T.Group(); medal.add(new T.Mesh(rkjMedalGeo(), tonyPropMat({TONY_GLINT:''}))); medal.name='rkj-medal'; rigB.add(medal);
+  medal.userData.hangSwing=true; (g.userData.hang=g.userData.hang||[]).push(medal);   // (a loser's medallion rests on the road, not in it: hangLift)
   // the arm: two hands on one hose (only one is ever drawn), in a group a mirror can take to his left side
   const AU=kitArmUniforms(), armG=new T.Group(); armG.name='rkj-arm'; rigB.add(armG);
   const armM=tonyPropMat({TONY_BEND:'', TONY_GLINT:''}, AU), hSk=X.skin.clone().convertSRGBToLinear(), arms={ point:new T.Mesh(rkjArmGeo('point', hSk), armM), nyah:new T.Mesh(rkjArmGeo('nyah', hSk), armM) };
@@ -92059,7 +92062,7 @@ function tglDress(g, K, X){
     mat.customProgramCacheKey=()=>key+'-tgl'; }
   // the beak and the fry, in the face's rig
   const BU={ uInk:INK, uBk:{value:new T.Vector4(0.2,0.7,0.5,1)}, uBo:{value:new T.Vector3(0, TGL_BK.y, TGL_BK.z)} };
-  const beak=new T.Mesh(tglBeakGeo(), tglMat('TGL_BEAK', BU)); beak.name='tgl-beak'; rig.add(beak);
+  const beak=new T.Mesh(tglBeakGeo(), tglMat('TGL_BEAK', BU)); beak.name='tgl-beak'; rig.add(beak);  (ud.hang=ud.hang||[]).push(beak);   // (a loser's face-down sob keeps his beak on the road, not in it: hangLift)
   const fry=new T.Group(); fry.name='tgl-fry'; fry.add(new T.Mesh(tglFryGeo(), tonyPropMat())); rig.add(fry);
   // the wings. The spindle's: in the head's body rig (they squash with the head). The bird's: in a rig of their own on his
   // BODY, which squashes as the head's does and keeps the body's line while the head nods and turns on its short neck
@@ -92314,7 +92317,7 @@ function tglTick(o, R, now, dt, S, C, q){
     // the road under him, in his own frame; and what the game does to him after this tick (the loser's sink and sway)
     let hasRoad=false, sinkL=0; const Nm=_tglN2, N=_tglN;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ hasRoad=true; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, o.quaternion, o.scale); _tglQ.copy(o.quaternion).invert(); Nm.copy(N).applyQuaternion(_tglQ);
-      if(R.loseT>0) sinkL=(0.55+((R.finP||9)>=4 ? Math.abs(Math.sin(now*13))*0.32*Math.max(0, Math.sin(now*2.6+(R.phase||0))+0.35) : 0))*Math.min(1,(R.loseT+dt)/0.9)+0.12; }
+      if(R.loseT>0) sinkL=(0.55+((R.finP||9)>=4 ? Math.abs(Math.sin(now*13))*0.32*Math.max(0, Math.sin(now*2.6+(R.phase||0))+0.35) : 0))*Math.min(1,(R.loseT+dt)/0.9)+0.12-(R._hl||0); }   // (less what holds him up so his chain's charms stay on the road: hangLift, a frame behind)
     else Nm.set(0,1,0);
     const xl=x+0.035*rate, gs=tglSm(2,34,spd), fb=x-Math.floor(x), bq=(b4+0.04*rate)%4;
     const tapE=!P && !rm && !win && (bar&1) ? tglSm(0.45,0.8,fb)*(1-tglSm(0.9,0.99,fb)) : 0;   // waiting: a foot taps the beat, every other bar
@@ -104627,6 +104630,35 @@ function tearsTick(dt){
     const sz=q.size*(1-0.35*q.age/q.life); TEARS.m.makeScale(sz*0.78, sz*1.2, sz*0.78).setPosition(q.x,q.y,q.z); im.setMatrixAt(n, TEARS.m); n++; }
   L.length=n; im.count=n; im.visible=n>0; im.instanceMatrix.needsUpdate=true;
 }
+/* A loser's sink (and the slump of its pose) must not take what hangs from it into the road: Tony's chain charms went a
+   unit into the boards. What a kit lists in userData.hang is measured as it is posed this frame against the road's own
+   plane under the racer, and so is a Neo racer's head (its shell, an ellipsoid squashed with the face's rig: a losing move
+   that drops the body, a sob, the sink, put the bottom of the head through the boards). A charm (userData.hangSwing) that
+   would go in swings up about where it hangs from (the least it must: it rests on the boards, as a pendant does when its
+   wearer slumps); whatever still lacks room holds the racer up by that much.
+   r._hl keeps the lift for a kit that sets something on the road before this runs (the gull's feet, a frame behind). */
+const _hgN=new T.Vector3(), _hgV=new T.Vector3(), _hgM=new T.Matrix4(), _hgQ=new T.Quaternion();
+function hangHead(r){ const ud=r.obj.userData, nr=ud.neo && ud.neo.rig; if(!nr || !nr.parent || !nr.parent.visible) return 1e9;
+  nr.parent.updateWorldMatrix(true, false); _hgM.compose(nr.position, _hgQ.identity(), nr.scale).premultiply(nr.parent.matrixWorld);   // (the shell squashes as the rig does, and does not turn with the face)
+  const e=_hgM.elements, N=_hgN; _hgV.set(0, HEAD_CY, 0).applyMatrix4(_hgM);
+  const s=Math.hypot((e[0]*N.x+e[1]*N.y+e[2]*N.z)*HEAD_RX, (e[4]*N.x+e[5]*N.y+e[6]*N.z)*HEAD_RY, (e[8]*N.x+e[9]*N.y+e[10]*N.z)*HEAD_RZ);
+  return (_hgV.x-r.x)*N.x+(_hgV.y-r.surfY)*N.y+(_hgV.z-r.z)*N.z-s; }
+function hangClear(h, r){ h.updateWorldMatrix(true, true); let c=1e9;
+  h.traverseVisible(m=>{ if(!m.isMesh || m.frustumCulled===false) return; const g=m.geometry; if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox;
+    for(let i=0;i<8;i++){ _hgV.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z).applyMatrix4(m.matrixWorld);
+      const d=(_hgV.x-r.x)*_hgN.x+(_hgV.y-r.surfY)*_hgN.y+(_hgV.z-r.z)*_hgN.z; if(d<c) c=d; } });
+  return c; }
+function hangLift(r){
+  const ud=r.obj.userData, H=ud.hang||[]; r._hl=0;
+  if(!(H.length || ud.neo) || r.surfY==null || r.idx==null || !SAMP.length) return 0;
+  roadShadowFrame(r.idx, r.x, r.z, _hgN); const M=0.2*Math.max(1, r.obj.scale.y||1); let c=hangHead(r);
+  for(const h of H){ if(!h.visible) continue; let ch=hangClear(h, r);
+    if(ch<M && h.userData.hangSwing){ const x0=h.rotation.x; h.rotation.x=x0+0.3; const a=hangClear(h, r); h.rotation.x=x0-0.3; const sg=a>=hangClear(h, r) ? 1 : -1;   // (the way that lifts it)
+      let lo=0, hi=1.5; for(let i=0;i<7;i++){ const mid=0.5*(lo+hi); h.rotation.x=x0+sg*mid; if(hangClear(h, r)<M) lo=mid; else hi=mid; }
+      h.rotation.x=x0+sg*hi; ch=hangClear(h, r); }
+    if(ch<c) c=ch; }
+  return r._hl = c<M ? (M-c)/Math.max(0.5, _hgN.y) : 0;
+}
 function finLoser(r, dt, now){
   const L=r.loseT, p=r.finP||r.place||9, sc=Math.max(1, r.obj.scale.x||1), hd=r.head, fx=Math.sin(hd), fz=Math.cos(hd), rx=fz, rz=-fx;
   if(L<0.7) return;
@@ -106082,6 +106114,7 @@ function syncObjects(dt,now){
     if(r.loseT>0){ r.loseT+=dt; const k=Math.min(1,r.loseT/0.9), bawl=(r.finP||9)>=4, sob=Math.max(0, Math.sin(now*2.6+(r.phase||0))+0.35);
       r.obj.position.y -= (0.55 + (bawl ? Math.abs(Math.sin(now*13))*0.32*sob : 0))*k;
       r.obj.rotation.z += Math.sin(now*1.3+(r.phase||0))*0.05*k;
+      r.obj.position.y += hangLift(r);   // (nothing that hangs from him goes into the road)
       if(state==='race') finLoser(r, dt, now); else if(r._cloud && state!=='done') r._cloud.visible=false;
     }
     // the luck dragons' bodies trail the head's path (after the celebration bounce has
