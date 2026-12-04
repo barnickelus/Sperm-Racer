@@ -44264,6 +44264,13 @@ OP_ART.tonyDragonJr=`<g transform="translate(186,176) rotate(-14)"><path d="M0,0
 <g fill="#ffc935" stroke="#141016" stroke-width="1.6">${[...Array(15)].map((_,i)=>{ const t=i/14, u=1-t, x=u*u*u*38+3*u*u*t*52+3*u*t*t*148+t*t*t*162, y=u*u*u*118+3*u*u*t*176+3*u*t*t*176+t*t*t*118; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3.6" transform="rotate(${(i%2?24:-24)+(t-0.5)*-110} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('')}</g>
 <path d="M100,166 C96,178 100,192 113,198 C107,188 106,178 108,168 Z" fill="#e2412f" stroke="#141016" stroke-width="2.6" stroke-linejoin="round"/><circle cx="103" cy="165" r="5.2" fill="#ffc935" stroke="#141016" stroke-width="1.8"/>`;
 // ---- NEO SLOT tonyGull ----
+/* TONY GABBIANO's LOOK. The owner asked for a bird's own torso in place of the long body and its tail, for legs, and for a
+   smack or a kick in place of the tail whip: so both looks stand. 'bird' (the default): a gull's body (a deep breast under the
+   back of the head, a back sloping down to a short rump, the fan close behind it), two legs with webbed feet that tuck when
+   he flies, and a feather smack or a kick where the others lash a tail. 'spindle': the body he first had (a long spindle with
+   the fan on the end of it), no legs, and the tail's own lash, exactly as it was. Set it by adding ?gull=spindle or
+   ?gull=bird to the address once (it is remembered: sr_tgl_look). */
+const TGL_LOOK=(()=>{ let v=null; try{ const q=new URLSearchParams(location.search).get('gull'); if(q==='bird'||q==='spindle'){ localStorage.setItem('sr_tgl_look',q); v=q; } else v=localStorage.getItem('sr_tgl_look'); }catch(_){} return v==='spindle'?'spindle':'bird'; })();
 OP_ART.tonyGull=`<g transform="translate(9,30) scale(.87)">
 <g stroke="#141016" stroke-linejoin="round" stroke-linecap="round"><path d="M150,150 C176,138 190,104 186,70" fill="none" stroke-width="27"/><path d="M150,150 C176,138 190,104 186,70" fill="none" stroke="#a9b4c3" stroke-width="20"/>
 <path d="M158,152 C170,160 186,160 196,150 C192,142 194,134 200,128 C194,122 194,112 198,104 C190,102 186,94 187,86 L170,96 C172,118 168,136 158,152 Z" fill="#a9b4c3" stroke-width="3"/>
@@ -91544,7 +91551,8 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *            cheeks sit at its corners; the eyes and brows are the template's.
  *   FRY      a stolen french fry in the corner of the beak, where the toothpick was, riding it wherever it goes.
  *   PLUMAGE  in the skin's own shader, clean edges: his tan on the head, a white breast from the tank's neckline back, and
- *            a silver-grey mantle down the back to a white rump. The body is a bird's spindle (FLOW_IDS.tonyGull.tailR).
+ *            a silver-grey mantle down the back to a white rump.
+ *   BODY     a gull's torso, not a tail (see THE BODY and TGL_LOOK; 'spindle' is the long body he first had).
  *   WINGS    two, at the shoulders: one mesh each, laid along a rubber hose and bent in its shader (tglWingAt is the same
  *            sum in the page, for the wingtips' places): a hose from the shoulder to the wrist, a sheet of secondaries
  *            off it (silver-grey, a white trailing edge), and a HAND of four big primaries (black from the knuckle, a
@@ -91586,8 +91594,54 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *            held still, and the springs do not overshoot; the poses remain.
  * He shares Tony the Guido's record and its dial, his item and his look; the bark and the comic text are his own. */
 const tglSm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
-const tglTailR=ndrProfile({ neck:2.05, sh:2.7, zs:-9.6, waist:2.35, zw:-14, hip:1.45, zh:-18.6, end:0.55 });
-const TGL_COL={ grey:'#a9b4c3', blk:'#1c1a22', wht:'#fbfaf4', yel:'#ffab12', yelD:'#e2700a', red:'#e2412f', mth:'#3a1016', fry:'#ffe793', fryD:'#d8962c', tng:'#e0584a' };
+const TGL_BIRD=TGL_LOOK!=='spindle';
+/* ---- THE BODY. 'spindle' (his first look): the flow body as a long spindle, the fan on the end of it. 'bird': a gull's
+   torso. The flow body cannot be cut short (its spine is the template's, twenty-three long, and the game asks it for a
+   tail), so the bird's body is the front of it and the rest is not there to be seen: tglBirdR, its radius down its
+   length, closes round into a rump at TGL_BODY.end and is nothing behind that (no skin, no ink: tglTorso), and
+   tglTailHook lays the spine out straight, so nothing swims, lashes or is carried behind him. tglTorso then gives the
+   round section a bird's: wider through the breast, flatter along the back, and deep below the spine under the back of
+   the head (the breast), shallowing to the rump. */
+const TGL_BODY={ end:-14.2, cap:1.3, fanZ:-13.4, hipZ:-7.6 };
+const tglBirdR=z=>{ const K=[[-7.5,2.4],[-9.2,2.38],[-11.4,1.8],[-12.9,1.1]]; if(z<=TGL_BODY.end) return 0;
+  let r=K[K.length-1][1];
+  if(z>=K[0][0]) r=K[0][1]; else for(let i=0;i<K.length-1;i++) if(z<=K[i][0] && z>K[i+1][0]){ const t=(K[i][0]-z)/(K[i][0]-K[i+1][0]), e=t*t*(3-2*t); r=K[i][1]+(K[i+1][1]-K[i][1])*e; break; }
+  const c=(z-TGL_BODY.end)/TGL_BODY.cap; return c<1 ? r*Math.sqrt(Math.max(0,1-(1-c)*(1-c))) : r; };
+const tglTailR=TGL_BIRD ? tglBirdR : ndrProfile({ neck:2.05, sh:2.7, zs:-9.6, waist:2.35, zw:-14, hip:1.45, zh:-18.6, end:0.55 });
+// the torso's section over the flow body's round one, at z: how much wider, how much shallower above the spine, how much deeper below it
+const tglSec=(z,o)=>{ o[0]=1+0.2*tglSm(-4.4,-7,z); o[1]=1-0.2*tglSm(-4.6,-7.5,z); o[2]=1+0.42*tglSm(-2.2,-4.75,z)+0.34*tglSm(-4.75,-6.6,z)-0.52*tglSm(-8.0,-12.6,z); return o; };
+function tglTorso(g){
+  const F=g.userData.flow; if(!F) return; const S=FLOW.S, S1=S+1, n=F.n, o=[1,1,1], SY=HEAD_RY/HEAD_RX, SZ=HEAD_RZ/HEAD_RX, OW=FLOW.OW;
+  // the body's rings (the tail's): the section, the ink's width (none where there is no body), and their normals again
+  for(let i=0,c=0;i<n;i++){ tglSec(F.z[i],o); let rm=0; for(let j=0;j<S1;j++,c++){ F.pa[c]*=o[0]; F.pb[c]*=F.pb[c]>=0 ? o[1] : o[2]; rm=Math.max(rm,Math.abs(F.pa[c])); }
+    F.ow[i]=rm>1e-4 ? OW*Math.max(0.3,Math.min(1,rm/0.5)) : 0; }
+  const a=[0,0,0], b=[0,0,0], e=[0,0,0], f=[0,0,0];
+  const TP=(i,j,out)=>{ const c=i*S1+((j%S)+S)%S, k=i===0 ? 1/0.94 : 1; out[0]=F.pa[c]*k; out[1]=F.pb[c]*k; out[2]=F.z[i]; return out; };   // (the first ring is tucked a little inside the head's skin: its true place)
+  const nrm=(out)=>{ const tx=a[0]-b[0], ty=a[1]-b[1], zx=e[0]-f[0], zy=e[1]-f[1], zz=e[2]-f[2]; out[0]=ty*zz; out[1]=-tx*zz; out[2]=tx*zy-ty*zx; const l=Math.hypot(out[0],out[1],out[2]); if(l<1e-6) return false; out[0]/=l; out[1]/=l; out[2]/=l; return true; };
+  const nv=[0,0,0];
+  for(let i=1;i<n;i++) for(let j=0;j<S1;j++){ const c=i*S1+j; TP(i,j+1,a); TP(i,j-1,b); TP(i-1,j,e); TP(Math.min(n-1,i+1),j,f); if(nrm(nv)){ F.na[c]=nv[0]; F.nb[c]=nv[1]; F.nc[c]=nv[2]; } }
+  for(let j=0;j<S1;j++){ F.na[j]=F.na[S1+j]; F.nb[j]=F.nb[S1+j]; F.nc[j]=F.nc[S1+j]; }
+  // the back of the head (its own mesh, rigid, in the stock head's frame): the same section from where the breast begins, to the join
+  const HZ=F.hz, hp=F.hgeo.attributes.position, hn=F.hgeo.attributes.normal, ho=F.hol && F.hol.geometry ? F.hol.geometry.attributes.position : null;
+  const HP=(r,j,out)=>{ const p=r*S+((j%S)+S)%S; out[0]=hp.getX(p); out[1]=hp.getY(p)*SY; out[2]=hp.getZ(p)*SZ; return out; };
+  for(let r=0;r<HZ.length;r++){ const z=HZ[r][0]; if(z>-2.2) continue; tglSec(z,o); for(let j=0;j<S;j++){ const p=r*S+j, y=hp.getY(p); hp.setX(p, hp.getX(p)*o[0]); hp.setY(p, y*(y>=0 ? o[1] : o[2])); } }
+  for(let r=0;r<HZ.length;r++){ const z=HZ[r][0]; if(z>-2.2) continue;
+    for(let j=0;j<S;j++){ const p=r*S+j; HP(r,j+1,a); HP(r,j-1,b); HP(r-1,j,e); if(r<HZ.length-1) HP(r+1,j,f); else TP(2,j,f);
+      if(!nrm(nv)) continue; { const ax=nv[0], ay=nv[1]*SY, az=nv[2]*SZ, l=Math.hypot(ax,ay,az)||1; hn.setXYZ(p, ax/l, ay/l, az/l); }
+      if(ho){ HP(r,j,a); ho.setXYZ(p, a[0]+nv[0]*OW, (a[1]+nv[1]*OW)/SY, (a[2]+nv[2]*OW)/SZ); } } }
+  hp.needsUpdate=true; hn.needsUpdate=true; if(ho) ho.needsUpdate=true; if(F.hp0) F.hp0.set(hp.array); if(F.hn0) F.hn0.set(hn.array);
+}
+// the bird's own answer where the game poses a tail: the spine laid out straight behind him. No swim, no lash, no kick or
+// recoil, none of the tail's feelings (they are his wings', his legs' and his fan's to act); it trails a turn and a drift a
+// little, as a body does on its neck
+function tglTailHook(g, phase, amp, lift, st){
+  const F=g.userData.flow; if(!F) return; const A=F.a, AX=F.ax||null;
+  if(A){ A.kick=0; A.kickV=0; A.kp=0; A.snap=0; A.snapT=0; A.coil=0; A.spinT=0; A.any=0; }
+  const sw=F.sw, dr=F.dr, vy=F.vy, ty=AX ? AX.ty : 0, sx=AX ? AX.sw : 0; F.sw*=0.3; F.dr*=0.3; F.vy*=0.3; if(AX){ AX.ty=0; AX.sw*=0.25; }
+  _WL.on=false; _WL.s=1; flowWave(g, 0, 0, (lift||0)*0.2, null);
+  F.sw=sw; F.dr=dr; F.vy=vy; if(AX){ AX.ty=ty; AX.sw=sx; }
+}
+const TGL_COL={ grey:'#a9b4c3', blk:'#1c1a22', wht:'#fbfaf4', yel:'#ffab12', yelD:'#e2700a', red:'#e2412f', mth:'#3a1016', fry:'#ffe793', fryD:'#d8962c', tng:'#e0584a', org:'#ff7f1c', orgD:'#d2520c' };
 const TGL_EXPR=Object.assign({}, TONY_EXPR, {
   // his own, for a sheet or a film (race_pose): each wears a face of Tony's and sets the wings (see tglTick's portrait)
   stoop:TONY_EXPR.boost, flare:Object.assign({}, TONY_EXPR.boost, {mO:0.7, brL:0.4, brR:0.4, brT:-0.2}), bank:TONY_EXPR.check, fly:TONY_EXPR.win,
@@ -91603,7 +91657,7 @@ const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the 
   return Object.assign({}, TONY_SKIN_FX, { key:'tgl-1', fmain:head+`// the plumage
     { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       float dN=z+2.9+1.3*up, aw=fwidth(dN)*0.75+0.004, body=1.0-smoothstep(-aw,aw,dN);
-      float e1=up-0.1, w1=fwidth(e1)*0.75+0.002, e2=z+17.8-2.4*(1.0-up), w2=fwidth(e2)*0.75+0.004;
+      float e1=up-0.1, w1=fwidth(e1)*0.75+0.002, e2=z+${TGL_BIRD ? '11.9-1.5' : '17.8-2.4'}*(1.0-up), w2=fwidth(e2)*0.75+0.004;
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2);
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW,TG,mant)*diffuse, body);
       { vec2 q=vec2(ang*1.5915, (-4.4-z)/2.5); float row=floor(q.y); vec2 f=vec2(fract(q.x+0.5*mod(row,2.0))-0.5, fract(q.y)-0.34);   // (five to the top half; every other row stepped across)
@@ -91658,15 +91712,16 @@ function tglHairPaint(geo){ const c=geo.attributes.color;
              plane (uFn: the fan's middle and its step, the roots' spacing, the secondaries' chord), runs straight for a knuckle's length and then curls toward the palm
              by its own angle (uCu, for a feather five long: a longer one turns further, so all four roll to one fist; plus the bend uBd.y the air gives them all); uBd.x sweeps it in the plane, uBd.zw is the
              flutter. uLf lifts the wing from the wrist out (the road's clearance). `position` is the wing at rest, folded.
+   TGL_LEG   a leg: laid exactly as a wing is (the same bend, the same hand; its hand is a foot of three lobes), painted orange.
    TGL_FAN   the tail's fan: seven feathers from one root, uFn.x apart, flat; uFn.y its wag, uFn.zw the flutter, uBd.x a cup.
    TGL_BEAK  the beak: the lower half turns down about the hinge (uBo) by uBk.x and the upper lifts a little; the corners go
              where the mouth's would (uBk.y the smile, uBk.z the smirk); uBk.w its width at the face. */
 const TGL_VS=`
 varying vec3 vNv, vV; varying vec4 vQ;
-#if defined(TGL_WING) || defined(TGL_FAN)
+#if defined(TGL_WING) || defined(TGL_LEG) || defined(TGL_FAN)
 attribute vec4 aP, aO; attribute vec3 aN; uniform vec4 uFn, uBd;
 #endif
-#ifdef TGL_WING
+#if defined(TGL_WING) || defined(TGL_LEG)
 uniform vec3 uA0, uA1, uA2, uTr, uHt, uHn, uLf; uniform vec4 uCu;
 #endif
 #ifdef TGL_BEAK
@@ -91675,7 +91730,7 @@ attribute vec4 aP; uniform vec4 uBk; uniform vec3 uBo;
 #include <fog_pars_vertex>
 void main(){
   vec3 p=position, n=normal; vQ=vec4(0.0);
-#ifdef TGL_WING
+#if defined(TGL_WING) || defined(TGL_LEG)
   { float k=aP.w, t=aP.x; vQ=aP;
     if(k<1.5){ float u=1.0-t; vec3 c=u*u*uA0+2.0*u*t*uA1+t*t*uA2, tg=normalize(2.0*u*(uA1-uA0)+2.0*t*(uA2-uA1)+vec3(0.0,1e-4,0.0));
       vec3 B=normalize(uTr-tg*dot(uTr,tg)), N=cross(tg,B);
@@ -91710,7 +91765,7 @@ const TGL_FS=(()=>{ const V=tonyV3; return DB_GLSL_L+`
 uniform vec3 uInk;
 varying vec3 vNv, vV; varying vec4 vQ;
 #include <fog_pars_fragment>
-const vec3 G_GREY=${V(TGL_COL.grey)}, G_BLK=${V(TGL_COL.blk)}, G_WHT=${V(TGL_COL.wht)}, G_YEL=${V(TGL_COL.yel)}, G_YELD=${V(TGL_COL.yelD)}, G_RED=${V(TGL_COL.red)}, G_MTH=${V(TGL_COL.mth)}, G_TNG=${V(TGL_COL.tng)}, G_LAV=${V('#b9adc4')};
+const vec3 G_GREY=${V(TGL_COL.grey)}, G_BLK=${V(TGL_COL.blk)}, G_WHT=${V(TGL_COL.wht)}, G_YEL=${V(TGL_COL.yel)}, G_YELD=${V(TGL_COL.yelD)}, G_RED=${V(TGL_COL.red)}, G_MTH=${V(TGL_COL.mth)}, G_TNG=${V(TGL_COL.tng)}, G_ORG=${V(TGL_COL.org)}, G_ORGD=${V(TGL_COL.orgD)}, G_LAV=${V('#b9adc4')};
 void main(){
   vec3 n=normalize(vNv), ve=normalize(vV); if(dot(n,ve)<0.0) n=-n;   // (toward the eye, whichever way a face is wound: the right wing is the left one mirrored)
   float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,ve), rf=fwidth(rim)+1e-4, edge=1.0, rk=0.3;
@@ -91727,6 +91782,12 @@ void main(){
   { float s=vQ.x, a=vQ.y, sb=s+0.05*a*a, sw=fwidth(sb)*0.75+1e-4; base=mix(G_WHT,G_BLK,smoothstep(0.58-sw,0.58+sw,sb)*(1.0-smoothstep(0.84-sw,0.84+sw,sb)));
     float e=(1.0-abs(a))*vQ.z, ew=fwidth(e)*0.75+1e-4; edge=smoothstep(0.06-ew,0.06+ew,e); }
 #endif
+#ifdef TGL_LEG
+  { base=G_ORG; rk=0.34;
+    if(vQ.w<1.5){ if(vQ.y>0.5) base=G_WHT; }   // (the thigh's feathers, where it leaves the belly)
+    else { float a=vQ.y, e=(1.0-abs(a))*vQ.z, ew=fwidth(e)*0.75+1e-4, aw=fwidth(a)*0.75+1e-4; edge=smoothstep(0.05-ew,0.05+ew,e);
+      base=mix(G_ORGD,G_ORG,smoothstep(0.17-aw,0.17+aw,abs(a))); } }   // the web, and a toe down the middle of each lobe of it
+#endif
 #ifdef TGL_BEAK
   { base=G_YEL; rk=0.15;
     if(vQ.w>0.5){ float xr=abs(vQ.y-0.5)*2.0, xw=fwidth(xr)*0.75+1e-4, uw=fwidth(vQ.x)*0.75+1e-4;   // inside: a lip of beak round the dark of the mouth, and (on its floor) the tongue
@@ -91735,6 +91796,9 @@ void main(){
     if(vQ.w<0.5){ float ds=length(vec2((vQ.x-0.66)/0.085,(min(vQ.y,1.0-vQ.y)-0.03)/(vQ.z>0.5 ? 0.26 : 0.13)))-1.0, dw=fwidth(ds)*0.75+1e-4; base=mix(G_RED,base,smoothstep(-dw,dw,ds)); } }   // the red spot: on each side near the tip, across where the two halves meet
 #endif
   shd=mix(base*0.62, G_LAV, 0.25*smoothstep(0.03,0.3,dot(base,vec3(0.3,0.6,0.1))));
+#ifdef TGL_LEG
+  if(base.b<0.2) shd=base*vec3(0.74,0.6,0.5);   // (the orange shades to a deeper orange)
+#endif
 #ifdef TGL_BEAK
   if(base.g>0.3) shd=mix(G_YELD,base,0.25);   // (the yellow shades to orange, not to grey)
 #endif
@@ -91784,12 +91848,24 @@ function tglWingAt(W, k, t, ox, oy, oz, L, out){
   const i=k-2, ang=W.fn[0]+(i-1.5)*W.fn[1], ca=Math.cos(ang), sa=Math.sin(ang), ht=W.ht, hn=W.hn;
   const hbx=hn[1]*ht[2]-hn[2]*ht[1], hby=hn[2]*ht[0]-hn[0]*ht[2], hbz=hn[0]*ht[1]-hn[1]*ht[0];
   const dx=ht[0]*ca+hbx*sa, dy=ht[1]*ca+hby*sa, dz=ht[2]*ca+hbz*sa, lx=hbx*ca-ht[0]*sa, ly=hby*ca-ht[1]*sa, lz=hbz*ca-ht[2]*sa;
-  const kap=(W.cu[i]*L*0.2+W.bd[1])/0.8, sc=Math.max(t-0.2,0), th=kap*sc; let S1=Math.min(t,0.2)+sc, S2=0.5*kap*sc*sc;
+  const kap=(W.cu[i<0.5 ? 0 : i<1.5 ? 1 : i<2.5 ? 2 : 3]*L*0.2+W.bd[1])/0.8, sc=Math.max(t-0.2,0), th=kap*sc; let S1=Math.min(t,0.2)+sc, S2=0.5*kap*sc*sc;
   if(Math.abs(kap)>1e-3){ S1=Math.min(t,0.2)+Math.sin(th)/kap; S2=(1-Math.cos(th))/kap; }
   const ct=Math.cos(th), sn=Math.sin(th), o1=(i-1.5)*(0.1+0.6*Math.abs(W.fn[1])+W.fn[2])+oy+W.bd[0]*L*t*t, o2=(i-1.5)*0.06+S2*L+W.bd[2]*Math.sin(W.bd[3]-5*t+i*1.3)*t*t*L, o3=S1*L;
   out[0]=W.a2[0]+lx*o1+hn[0]*o2+dx*o3+(hn[0]*ct-dx*sn)*oz+lf[0]; out[1]=W.a2[1]+ly*o1+hn[1]*o2+dy*o3+(hn[1]*ct-dy*sn)*oz+lf[1]; out[2]=W.a2[2]+lz*o1+hn[2]*o2+dz*o3+(hn[2]*ct-dz*sn)*oz+lf[2]; return out; }
 const tglChord=t=>TGL_W.CH*(0.3+0.7*tglSm(0,0.3,t))*(1-0.62*tglSm(0.5,1,t))*(0.86+0.14*Math.pow(Math.abs(Math.sin(Math.PI*TGL_W.NS*(t-0.1)/0.85)),0.55));
 const tglFeatherW=(i,s)=>TGL_W.FW[i]*(0.7+0.3*tglSm(0,0.4,s))*Math.pow(Math.max(0,1-Math.pow(s,2.8)),0.62);
+// the points of a limb that are measured against the road, six numbers each: its kind, how far along, how far across, a
+// primary's (or a toe's) length, how much of the lift reaches it, and its own thickness there
+const TGL_WPR=(()=>{ const a=[0,0.5,0,0,0.5,0.35, 0,0.75,0,0,0.75,0.35, 0,1,0,0,1,0.35, 1,0.5,tglChord(0.5),0,0.5,0.35, 1,0.75,tglChord(0.75),0,0.75,0.35];
+  for(let f=0;f<4;f++) for(const s of [0.45,0.7,0.88,1]) a.push(2+f,s,0,TGL_W.FL[f],1,0.3); return a; })();
+// a limb against the road's own plane under him (N, through R's place on it): how much lift it lacks (in the world's units),
+// its lowest point's clearance, and its hand's (or foot's) alone. me: the limb's frame in the world; sg: -1 for his right
+const _tglR={ need:0, clear:9, tip:9 };
+function tglRoad(W, sg, me, R, N, sink, PR, base){ let need=0, clear=9, tip=9;
+  for(let i=0;i<PR.length;i+=6){ const p=tglWingAt(W, PR[i], PR[i+1], 0, PR[i+2], 0, PR[i+3], _tglO), px=p[0]*sg;
+    const c=(me[0]*px+me[4]*p[1]+me[8]*p[2]+me[12]-R.x)*N.x+(me[1]*px+me[5]*p[1]+me[9]*p[2]+me[13]-sink-R.surfY)*N.y+(me[2]*px+me[6]*p[1]+me[10]*p[2]+me[14]-R.z)*N.z;
+    if(c<clear) clear=c; if(PR[i]>1.5 && c<tip) tip=c; const nd=(base+PR[i+5]-c)/PR[i+4]; if(nd>need) need=nd; }
+  _tglR.need=need; _tglR.clear=clear; _tglR.tip=tip; return _tglR; }
 // a wing's own record, as numbers: the pose it is in (what the shader is given, and what tglWingAt reads)
 function tglWingRec(){ return { a0:TGL_W.A0.slice(), a1:[0,0,0], a2:[0,0,0], tr:[0,-1,0], ht:[0,0,-1], hn:[1,0,0], cu:[0,0,0,0], fn:[0,0.04,0,1], bd:[0,0,0,0], lf:[0,0,0] }; }
 function tglWingSet(W, p){   // a pose, at once (no springs): for the rest geometry and a sheet
@@ -91901,7 +91977,8 @@ function tglDress(g, K, X){
     return { sgn, m, U, hand, tip, W:tglWingRec(), T:new Float32Array(TGL_POSE.fold), first:true, e:[0,0,0], ev:[0,0,0], w:[0,0,0], wv:[0,0,0], tr:[0,-1,0], trv:[0,0,0], ht:[0,0,-1], htv:[0,0,0], hb:[0,1,0], hbv:[0,0,0],
       fc:0, fcV:0, fs:0.04, fsV:0, fp:0, fpV:0, c0:0, c0V:0, c1:0, c1V:0, c2:0, c2V:0, c3:0, c3V:0, ch:0.7, chV:0, bo:0, boV:0, bi:0, biV:0, pw:0, gw:0, lift:0, dip:0, clear:9 }; });
   // the tail's fan, riding the tip of the tail
-  const tailTip=new T.Group(); tailTip.name='tgl-tail'; bodyPart(tailTip); const tz=-23.0; tailTip.position.set(0, HEAD_CY+0.1, tz); g.add(tailTip); if(F) flowRide(g, tailTip, tz);
+  if(TGL_BIRD){ tglTorso(g); ud.tailHook=tglTailHook; if(ud.flame){ ud.flame[0].position.z=-14.6; if(ud.flame[1]) ud.flame[1].position.z=-17; } }   // (the bird's own body; the boost's glow close behind it, not where a tail's end would be)
+  const tailTip=new T.Group(); tailTip.name='tgl-tail'; bodyPart(tailTip); const tz=TGL_BIRD ? TGL_BODY.fanZ : -23.0; tailTip.position.set(0, HEAD_CY+(TGL_BIRD ? 0.3 : 0.1), tz); g.add(tailTip); if(F) flowRide(g, tailTip, tz);
   const FU={ uInk:INK, uFn:{value:new T.Vector4(TGL_FAN.rest,0,0,0)}, uBd:{value:new T.Vector4()} }, fan=new T.Mesh(tglFanGeo(), tglMat('TGL_FAN', FU)); fan.name='tgl-fan'; fan.frustumCulled=false; tailTip.add(fan);
   // his reach in a race: at rest his wings are folded behind where a racer is measured (racerFoot reads the head end), but racing
   // he carries them half-open at his sides. One hidden sliver as wide as their wrists then, so the grid and the karts beside him
@@ -92063,12 +92140,8 @@ function tglTick(o, R, now, dt, S, C, q){
     W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9, tipC=9;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){
       const N=_tglN; roadShadowFrame(R.idx, R.x, R.z, N); S.rigB.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale).multiply(S.rigB.matrix);
-      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6]));
-      const probe=(kk, t, oy, L, wt)=>{ const p=tglWingAt(W, kk, t, 0, oy, 0, L, _tglO), px=p[0]*sg, wx=me[0]*px+me[4]*p[1]+me[8]*p[2]+me[12], wy=me[1]*px+me[5]*p[1]+me[9]*p[2]+me[13], wz=me[2]*px+me[6]*p[1]+me[10]*p[2]+me[14];
-        const c=(wx-R.x)*N.x+(wy-sink-R.surfY)*N.y+(wz-R.z)*N.z; if(c<clear) clear=c; if(kk>1.5 && c<tipC) tipC=c; const nd=(TGL_W.CLEAR+(kk<1.5 ? 0.35 : 0.3)-c)/wt; if(nd>need) need=nd; };   // (a point on the hose or down a feather's middle: its own thickness is added)
-      probe(0,0.5,0,0,0.5); probe(0,0.75,0,0,0.75); probe(0,1,0,0,1); probe(1,0.5,tglChord(0.5),0,0.5); probe(1,0.75,tglChord(0.75),0,0.75);
-      for(let f=0;f<4;f++){ const L=TGL_W.FL[f]; probe(2+f,0.45,0,L,1); probe(2+f,0.7,0,L,1); probe(2+f,0.88,0,L,1); probe(2+f,1,0,L,1); }
-      need/=sc;
+      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6])), rd=tglRoad(W, sg, me, R, N, sink, TGL_WPR, TGL_W.CLEAR);
+      need=rd.need/sc; clear=rd.clear; tipC=rd.tip;
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
       if(Wg.lift>1e-4){ _tglQ.copy(o.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
