@@ -104648,15 +104648,16 @@ function hangClear(h, r){ h.updateWorldMatrix(true, true); let c=1e9;
     for(let i=0;i<8;i++){ _hgV.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z).applyMatrix4(m.matrixWorld);
       const d=(_hgV.x-r.x)*_hgN.x+(_hgV.y-r.surfY)*_hgN.y+(_hgV.z-r.z)*_hgN.z; if(d<c) c=d; } });
   return c; }
-function hangLift(r){
+function hangLift(r, swingOnly){   // (swingOnly, while racing: a charm still swings up off the road, and nothing holds the kart up)
   const ud=r.obj.userData, H=ud.hang||[]; r._hl=0;
   if(!(H.length || ud.neo) || r.surfY==null || r.idx==null || !SAMP.length) return 0;
-  roadShadowFrame(r.idx, r.x, r.z, _hgN); const M=0.2*Math.max(1, r.obj.scale.y||1); let c=hangHead(r);
-  for(const h of H){ if(!h.visible) continue; let ch=hangClear(h, r);
+  roadShadowFrame(r.idx, r.x, r.z, _hgN); const M=0.2*Math.max(1, r.obj.scale.y||1); let c=swingOnly ? 1e9 : hangHead(r);
+  for(const h of H){ if(!h.visible || (swingOnly && !h.userData.hangSwing)) continue; let ch=hangClear(h, r);
     if(ch<M && h.userData.hangSwing){ const x0=h.rotation.x; h.rotation.x=x0+0.3; const a=hangClear(h, r); h.rotation.x=x0-0.3; const sg=a>=hangClear(h, r) ? 1 : -1;   // (the way that lifts it)
       let lo=0, hi=1.5; for(let i=0;i<7;i++){ const mid=0.5*(lo+hi); h.rotation.x=x0+sg*mid; if(hangClear(h, r)<M) lo=mid; else hi=mid; }
       h.rotation.x=x0+sg*hi; ch=hangClear(h, r); }
     if(ch<c) c=ch; }
+  if(swingOnly) return 0;
   return r._hl = c<M ? (M-c)/Math.max(0.5, _hgN.y) : 0;
 }
 function finLoser(r, dt, now){
@@ -106102,6 +106103,7 @@ function syncObjects(dt,now){
     if(r.obj.userData.scarf) updateScarf(r.obj, r, now); // Birdie's scarf streams, swings and lifts
     if(r.obj.userData.flow) flowFlush(r.obj, dt);        // the flow body's skin, once every tick above has had its say about the neck
     }catch(e){ hookFault(r.obj, e); }
+    if(!r.finished && r.obj.userData.hang) hangLift(r, true);   // (a chain's charm that would swing into the road rests on it instead)
     // celebration body language: happy bounce + side-to-side victory sway
     if(r.celebT>0){ r.celebT-=dt;
       r.obj.position.y += Math.abs(Math.sin(now*7))*2.2;

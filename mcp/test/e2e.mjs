@@ -1010,10 +1010,10 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   const ffmt = (f) => JSON.stringify([f.L, f.R].map(p => p.map(v => +v.toFixed(1)))) + ' clear ' + f.clear.toFixed(2);
   let lowFoot = 9; const seen = (f) => { lowFoot = Math.min(lowFoot, f.clear); return f; };
   json(await call('race_drive', { seconds: 0.1 }));
-  const down = (f) => [f.L, f.R].every(p => p[1] < -0.4 && p[2] > -9 && p[2] < -4) && f.clear > 0.03 && f.clear < 1.2;
+  const feetDown = (f) => [f.L, f.R].every(p => p[1] < -0.4 && p[2] > -9 && p[2] < -4) && f.clear > 0.03 && f.clear < 1.2;
   let gf = seen(await feet());
-  for (let i = 0; i < 8 && !down(gf); i++) { json(await call('race_drive', { seconds: 0.05 })); gf = seen(await feet()); }   // (his feet run and tap on the beat, and where the beat falls in the first steps is not fixed: a foot caught in the air is looked at again)
-  assert.ok(down(gf), 'on the grid his feet are down, on the road: ' + ffmt(gf));   // (how far below him the road is depends on how low he is crouched for the start)
+  for (let i = 0; i < 8 && !feetDown(gf); i++) { json(await call('race_drive', { seconds: 0.05 })); gf = seen(await feet()); }   // (his feet run and tap on the beat, and where the beat falls in the first steps is not fixed: a foot caught in the air is looked at again)
+  assert.ok(feetDown(gf), 'on the grid his feet are down, on the road: ' + ffmt(gf));   // (how far below him the road is depends on how low he is crouched for the start)
   // cruising: half-open at his sides
   json(await call('race_drive', { seconds: 3 }));
   // the fist-pump: Tony's own, on a wing (the laugh's face sets him pumping on the beat): a wrist goes up past his crest
