@@ -91580,7 +91580,7 @@ NEO_HEAVY.tonyDragonJr=2.5;
  * He shares Tony the Guido's record and its dial, his item and his look; the bark and the comic text are his own. */
 const tglSm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
 const tglTailR=ndrProfile({ neck:2.05, sh:2.7, zs:-9.6, waist:2.35, zw:-14, hip:1.45, zh:-18.6, end:0.55 });
-const TGL_COL={ grey:'#a9b4c3', blk:'#1c1a22', wht:'#fbfaf4', yel:'#ffbe1c', yelD:'#e8860c', red:'#e2412f', mth:'#3a1016', fry:'#f6cf5a', fryD:'#d99a2a' };
+const TGL_COL={ grey:'#a9b4c3', blk:'#1c1a22', wht:'#fbfaf4', yel:'#ffab12', yelD:'#e2700a', red:'#e2412f', mth:'#3a1016', fry:'#ffe793', fryD:'#d8962c', tng:'#e0584a' };
 const TGL_EXPR=Object.assign({}, TONY_EXPR, {
   // his own, for a sheet or a film (race_pose): each wears a face of Tony's and sets the wings (see tglTick's portrait)
   stoop:TONY_EXPR.boost, flare:Object.assign({}, TONY_EXPR.boost, {mO:0.7, brL:0.4, brR:0.4, brT:-0.2}), bank:TONY_EXPR.check, fly:TONY_EXPR.win,
@@ -91599,6 +91599,10 @@ const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the 
       float e1=up-0.1, w1=fwidth(e1)*0.75+0.002, e2=z+17.8-2.4*(1.0-up), w2=fwidth(e2)*0.75+0.004;
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2);
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW,TG,mant)*diffuse, body);
+      { vec2 q=vec2(ang*1.5915, (-4.4-z)/2.5); float row=floor(q.y); vec2 f=vec2(fract(q.x+0.5*mod(row,2.0))-0.5, fract(q.y)-0.34);   // (five to the top half; every other row stepped across)
+        float r=length(f*vec2(1.0,1.25)), cw=max(fwidth(q.x),fwidth(q.y))+1e-4, dl=abs(r-0.46)-0.035, lw=cw*0.8+1e-3;
+        float sc=(1.0-smoothstep(-lw,lw,dl))*step(0.0,f.y)*(1.0-smoothstep(0.1,0.3,cw))*mant*body*smoothstep(0.1,0.3,up)*smoothstep(-4.9,-5.6,z);
+        diffuseColor.rgb=mix(diffuseColor.rgb, ${V('#7c889b')}*diffuse, 0.75*sc); }
       float pen=max((1.0-smoothstep(0.016-w1,0.016+w1,abs(e1)))*step(0.0,e2), (1.0-smoothstep(0.05-w2,0.05+w2,abs(e2)))*step(0.0,e1))*body;
       pen=max(pen, 1.0-smoothstep(0.06-aw,0.06+aw,abs(dN)));
       diffuseColor.rgb=mix(diffuseColor.rgb, uTonyInk*diffuse, 0.8*pen); } }` }); })();
@@ -91699,7 +91703,7 @@ const TGL_FS=(()=>{ const V=tonyV3; return DB_GLSL_L+`
 uniform vec3 uInk;
 varying vec3 vNv, vV; varying vec4 vQ;
 #include <fog_pars_fragment>
-const vec3 G_GREY=${V(TGL_COL.grey)}, G_BLK=${V(TGL_COL.blk)}, G_WHT=${V(TGL_COL.wht)}, G_YEL=${V(TGL_COL.yel)}, G_YELD=${V(TGL_COL.yelD)}, G_RED=${V(TGL_COL.red)}, G_MTH=${V(TGL_COL.mth)}, G_LAV=${V('#b9adc4')};
+const vec3 G_GREY=${V(TGL_COL.grey)}, G_BLK=${V(TGL_COL.blk)}, G_WHT=${V(TGL_COL.wht)}, G_YEL=${V(TGL_COL.yel)}, G_YELD=${V(TGL_COL.yelD)}, G_RED=${V(TGL_COL.red)}, G_MTH=${V(TGL_COL.mth)}, G_TNG=${V(TGL_COL.tng)}, G_LAV=${V('#b9adc4')};
 void main(){
   vec3 n=normalize(vNv), ve=normalize(vV); if(dot(n,ve)<0.0) n=-n;   // (toward the eye, whichever way a face is wound: the right wing is the left one mirrored)
   float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,ve), rf=fwidth(rim)+1e-4, edge=1.0, rk=0.3;
@@ -91717,12 +91721,15 @@ void main(){
     float e=(1.0-abs(a))*vQ.z, ew=fwidth(e)*0.75+1e-4; edge=smoothstep(0.06-ew,0.06+ew,e); }
 #endif
 #ifdef TGL_BEAK
-  { base=vQ.w>0.5 ? G_MTH : G_YEL; rk=0.15;
-    if(vQ.z>0.5 && vQ.w<0.5){ float ds=length(vec2((vQ.x-0.6)/0.1,(abs(vQ.y-0.5)-0.3)/0.2))-1.0, dw=fwidth(ds)*0.75+1e-4; base=mix(G_RED,base,smoothstep(-dw,dw,ds)); } }   // the red spot, on each side of the lower half
+  { base=G_YEL; rk=0.15;
+    if(vQ.w>0.5){ float xr=abs(vQ.y-0.5)*2.0, xw=fwidth(xr)*0.75+1e-4, uw=fwidth(vQ.x)*0.75+1e-4;   // inside: a lip of beak round the dark of the mouth, and (on its floor) the tongue
+      base=mix(G_MTH,G_YEL,max(smoothstep(0.74-xw,0.74+xw,xr), smoothstep(0.8-uw,0.8+uw,vQ.x)));
+      if(vQ.z>0.5) base=mix(G_TNG,base,max(smoothstep(0.4-xw,0.4+xw,xr), smoothstep(0.62-uw,0.62+uw,vQ.x))); }
+    if(vQ.w<0.5){ float ds=length(vec2((vQ.x-0.66)/0.085,(min(vQ.y,1.0-vQ.y)-0.03)/(vQ.z>0.5 ? 0.26 : 0.13)))-1.0, dw=fwidth(ds)*0.75+1e-4; base=mix(G_RED,base,smoothstep(-dw,dw,ds)); } }   // the red spot: on each side near the tip, across where the two halves meet
 #endif
   shd=mix(base*0.62, G_LAV, 0.25*smoothstep(0.03,0.3,dot(base,vec3(0.3,0.6,0.1))));
 #ifdef TGL_BEAK
-  if(vQ.w<0.5 && base.g>0.3) shd=mix(G_YELD,base,0.25);   // (the yellow shades to orange, not to grey)
+  if(base.g>0.3) shd=mix(G_YELD,base,0.25);   // (the yellow shades to orange, not to grey)
 #endif
   gl_FragColor=vec4(mix(uInk, mix(shd,base,lit), smoothstep(rk-rf,rk+rf,rim)*edge),1.0);
   #include <fog_fragment>
@@ -91834,14 +91841,14 @@ function tglBeakGeo(){ return tonyKeep('tglBeak', ()=>{
       // round the outside (the dome or the keel), then back across the flat inside
       for(let j=0;j<=NR;j++){ const f=j/NR*Math.PI, x=-w*Math.cos(f), y=y0+sgn*h*Math.sin(f), q=place(x,y,z), nl=Math.hypot(Math.cos(f)*h, Math.sin(f)*w)||1, n=[-Math.cos(f)*h/nl, sgn*Math.sin(f)*w/nl, 0.38+0.5*u*u];
         const nm=Math.hypot(n[0],n[1],n[2]); pos.push(...q); nor.push(n[0]/nm, (n[1]*cp-n[2]*sp)/nm, (n[1]*sp+n[2]*cp)/nm); uv.push(uu/U1, j/NR); aP.push(u, w>1e-3 ? x/K.W : 0, lower ? 1 : 0, 0); nv++; }
-      for(let j=0;j<=2;j++){ const x=w*(1-j), q=place(x,y0,z); pos.push(...q); nor.push(0, -sgn*cp, -sgn*sp); uv.push(uu/U1, 0.5); aP.push(u, w>1e-3 ? x/K.W : 0, lower ? 1 : 0, 1); nv++; } }
+      for(let j=0;j<=2;j++){ const x=w*(1-j), q=place(x,y0,z); pos.push(...q); nor.push(0, -sgn*cp, -sgn*sp); uv.push(uu/U1, 0.5+0.5*(1-j)); aP.push(u, w>1e-3 ? x/K.W : 0, lower ? 1 : 0, 1); nv++; } }
     const row=NR+1+3; for(let i=0;i<NU;i++){ for(let j=0;j<NR;j++){ const a=v0+i*row+j, b=a+1, c=a+row, d=c+1; idx.push(a,c,b, b,c,d); } for(let j=NR+1;j<NR+3;j++){ const a=v0+i*row+j, b=a+1, c=a+row, d=c+1; idx.push(a,c,b, b,c,d); } } };
   half(false); half(true);
   const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor,3));
   g.setAttribute('uv', new T.Float32BufferAttribute(uv,2)); g.setAttribute('aP', new T.Float32BufferAttribute(aP,4)); g.setIndex(idx); g.computeBoundingSphere(); g.boundingSphere.radius+=1.5; return g; }); }
 // the fry: a square stick with a bend in it, a crisp end
-function tglFryGeo(){ return tonyKeep('tglFry', ()=>{ const g=new T.BoxGeometry(0.5,2.3,0.44,1,6,1), p=g.attributes.position, c=[], gold=dbLin(TGL_COL.fry), crisp=dbLin(TGL_COL.fryD);
-  g.translate(0,0.85,0); for(let i=0;i<p.count;i++){ const y=p.getY(i), k=Math.max(0,y)/2.1; p.setX(i, p.getX(i)*(1-0.12*k)+0.16*k*k); p.setZ(i, p.getZ(i)*(1-0.12*k)-0.1*k*k); const cc=y>1.9 ? crisp : gold; c.push(cc.r,cc.g,cc.b); }
+function tglFryGeo(){ return tonyKeep('tglFry', ()=>{ const g=new T.BoxGeometry(0.58,3.0,0.5,1,6,1), p=g.attributes.position, c=[], gold=dbLin(TGL_COL.fry), crisp=dbLin(TGL_COL.fryD);
+  g.translate(0,1.1,0); for(let i=0;i<p.count;i++){ const y=p.getY(i), k=Math.max(0,y)/2.6; p.setX(i, p.getX(i)*(1-0.12*k)+0.16*k*k); p.setZ(i, p.getZ(i)*(1-0.12*k)-0.1*k*k); const cc=y>2.45 ? crisp : gold; c.push(cc.r,cc.g,cc.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c,3)); g.computeVertexNormals(); g.computeBoundingSphere(); g.boundingSphere.radius+=1; return g; }); }
 
 // his own phrases for THE NEO ACTOR (the wings follow them wherever they play: tglTick). tglSlick: the chin dips, then up
@@ -91885,7 +91892,7 @@ function tglDress(g, K, X){
     const m=new T.Mesh(tglWingGeo(), tglMat('TGL_WING', U)); m.name=sgn>0 ? 'tgl-wing-l' : 'tgl-wing-r'; m.frustumCulled=false; m.scale.x=sgn; rigB.add(m);
     const hand=new T.Object3D(); hand.name=sgn>0 ? 'tgl-hand-l' : 'tgl-hand-r'; rigB.add(hand); const tip=new T.Object3D(); tip.name=sgn>0 ? 'tgl-tip-l' : 'tgl-tip-r'; rigB.add(tip);
     return { sgn, m, U, hand, tip, W:tglWingRec(), T:new Float32Array(TGL_POSE.fold), first:true, e:[0,0,0], ev:[0,0,0], w:[0,0,0], wv:[0,0,0], tr:[0,-1,0], trv:[0,0,0], ht:[0,0,-1], htv:[0,0,0], hb:[0,1,0], hbv:[0,0,0],
-      fc:0, fcV:0, fs:0.04, fsV:0, fp:0, fpV:0, c0:0, c0V:0, c1:0, c1V:0, c2:0, c2V:0, c3:0, c3V:0, ch:0.7, chV:0, bo:0, boV:0, bi:0, biV:0, pw:0, gw:0, lift:0, clear:9 }; });
+      fc:0, fcV:0, fs:0.04, fsV:0, fp:0, fpV:0, c0:0, c0V:0, c1:0, c1V:0, c2:0, c2V:0, c3:0, c3V:0, ch:0.7, chV:0, bo:0, boV:0, bi:0, biV:0, pw:0, gw:0, lift:0, dip:0, clear:9 }; });
   // the tail's fan, riding the tip of the tail
   const tailTip=new T.Group(); tailTip.name='tgl-tail'; bodyPart(tailTip); const tz=-23.0; tailTip.position.set(0, HEAD_CY+0.1, tz); g.add(tailTip); if(F) flowRide(g, tailTip, tz);
   const FU={ uInk:INK, uFn:{value:new T.Vector4(TGL_FAN.rest,0,0,0)}, uBd:{value:new T.Vector4()} }, fan=new T.Mesh(tglFanGeo(), tglMat('TGL_FAN', FU)); fan.name='tgl-fan'; fan.frustumCulled=false; tailTip.add(fan);
@@ -91956,7 +91963,7 @@ function tglTick(o, R, now, dt, S, C, q){
       : spin ? 0.44 : lost ? 0.07 : win ? 0.36+0.1*kick : air ? 0.44 : boost ? 0.09 : now<D.flareT ? 0.48 : drift ? 0.4 : 0.17+0.05*kick+0.06*sp;
     if(P){ D.fs=ft; D.fsV=0; } else dbSpring(D,'fs','fsV',ft,12,0.4,dt);
     D.FU.uFn.value.set(ldClamp(D.fs,0.04,0.56), P ? 0 : (0.22*Math.sin(Math.PI*x)*mo+0.5*D.bk), P ? 0 : (0.012+0.05*sp)*mo, D.t*(13+9*sp)); D.FU.uBd.value.x=0.05+0.25*Math.abs(D.bk);
-    const pt=P ? (cur==='flare' ? -0.85 : cur==='stoop'||cur==='boost' ? -0.08 : cur==='lose'||cur==='droop' ? -0.95 : cur==='win'||cur==='spread' ? 0.95 : -0.45) : spin ? 0.6 : lost ? -0.95 : win ? 0.95 : now<D.flareT ? -0.9 : boost ? -0.08 : air ? -0.55 : -0.42-0.12*kick;   // hung a little (from behind and above a level fan is a line): level for a stoop, down and wide to brake, up for a win
+    const pt=P ? (cur==='flare' ? -0.85 : cur==='stoop'||cur==='boost' ? -0.08 : cur==='lose'||cur==='droop' ? -0.95 : -0.45) : spin ? 0.6 : lost ? -0.95 : win ? -0.3 : now<D.flareT ? -0.9 : boost ? -0.08 : air ? -0.55 : -0.42-0.12*kick;   // hung a little (from behind and above a level fan is a line): level for a stoop, down and wide to brake
     if(P){ D.fa=pt; D.faV=0; } else dbSpring(D,'fa','faV',pt,11,0.45,dt); D.fan.rotation.x=D.fa; }
 
   // ---- THE WINGS. What he is doing says where they are (the modes, each eased in and out); a gesture is laid over that
@@ -92003,7 +92010,7 @@ function tglTick(o, R, now, dt, S, C, q){
       for(let i=0;i<24;i++) Tp[i]+=w*ps[i]; }
     // the cruise's lazy flap (the elbow leads, the wrist follows), a wobble on the skimming tip
     { const cw=M.cruise; Tp[1]+=0.45*flapE*cw; Tp[4]+=0.95*flapW*cw; Tp[3]+=0.3*flapW*cw; Tp[10]+=-0.25*flapW*cw; Tp[16]+=0.03*Math.max(0,-flapW)*cw;
-      if(M.bank>0.05 && inside && !rm) Tp[4]+=0.12*Math.sin(D.t*17)*M.bank; }
+      if(M.bank>0.05 && inside){ Tp[4]-=Wg.dip*M.bank; Tp[1]-=0.4*Wg.dip*M.bank; if(!rm) Tp[4]+=0.1*Math.sin(D.t*17)*M.bank; } }
     // the gestures, laid over for the wing each is for
     let gw=0;
     if(stb>=0 && stb<4){ const w=tglSm(0.2,1.2,stb)*(1-tglSm(2.8,3.8,stb)); if(w>0.001){ tglMixP(Tp, Tp, PZ.stretch, w); if(stb>1.4 && stb<2.6 && !rm){ Tp[5]+=0.16*Math.sin(D.t*56)*w; Tp[16]+=0.05*Math.sin(D.t*56)*w; } gw=Math.max(gw,w); } }
@@ -92039,18 +92046,19 @@ function tglTick(o, R, now, dt, S, C, q){
     W.bd[0]=Wg.bi; W.bd[1]=Wg.bo; W.bd[2]=P || rm ? 0 : Tp[22]; W.bd[3]=D.t*(15+11*sp)+(sg>0 ? 0 : 1.9);
     // ---- the road: the lowest of the wing's points against the road's own plane under him; the wing is lifted from the
     //      wrist out by what it lacks (at once when it is needed, let go slowly)
-    W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9;
+    W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9, tipC=9;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){
       const N=_tglN; roadShadowFrame(R.idx, R.x, R.z, N); S.rigB.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale).multiply(S.rigB.matrix);
       const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6]));
       const probe=(kk, t, oy, L, wt)=>{ const p=tglWingAt(W, kk, t, 0, oy, 0, L, _tglO), px=p[0]*sg, wx=me[0]*px+me[4]*p[1]+me[8]*p[2]+me[12], wy=me[1]*px+me[5]*p[1]+me[9]*p[2]+me[13], wz=me[2]*px+me[6]*p[1]+me[10]*p[2]+me[14];
-        const c=(wx-R.x)*N.x+(wy-sink-R.surfY)*N.y+(wz-R.z)*N.z; if(c<clear) clear=c; const nd=(TGL_W.CLEAR+(kk<1.5 ? 0.35 : 0.3)-c)/wt; if(nd>need) need=nd; };   // (a point on the hose or down a feather's middle: its own thickness is added)
+        const c=(wx-R.x)*N.x+(wy-sink-R.surfY)*N.y+(wz-R.z)*N.z; if(c<clear) clear=c; if(kk>1.5 && c<tipC) tipC=c; const nd=(TGL_W.CLEAR+(kk<1.5 ? 0.35 : 0.3)-c)/wt; if(nd>need) need=nd; };   // (a point on the hose or down a feather's middle: its own thickness is added)
       probe(0,0.5,0,0,0.5); probe(0,0.75,0,0,0.75); probe(0,1,0,0,1); probe(1,0.5,tglChord(0.5),0,0.5); probe(1,0.75,tglChord(0.75),0,0.75);
       for(let f=0;f<4;f++){ const L=TGL_W.FL[f]; probe(2+f,0.45,0,L,1); probe(2+f,0.7,0,L,1); probe(2+f,0.88,0,L,1); probe(2+f,1,0,L,1); }
       need/=sc;
+      if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
       if(Wg.lift>1e-4){ _tglQ.copy(o.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
-    } else Wg.lift=0;
+    } else { Wg.lift=0; Wg.dip*=Math.exp(-dt*5); }
     Wg.clear=clear; if(clear<low) low=clear;
     // ---- to the shader, and the places a check or a film reads
     const U=Wg.U; U.uA0.value.fromArray(W.a0); U.uA1.value.fromArray(W.a1); U.uA2.value.fromArray(W.a2); U.uTr.value.fromArray(W.tr); U.uHt.value.fromArray(W.ht); U.uHn.value.fromArray(W.hn); U.uLf.value.fromArray(W.lf);
