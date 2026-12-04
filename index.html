@@ -91914,12 +91914,13 @@ const tglFeatherW=(i,s)=>TGL_W.FW[i]*(0.7+0.3*tglSm(0,0.4,s))*Math.pow(Math.max(
 const TGL_WPR=(()=>{ const a=[0,0.5,0,0,0.5,0.35, 0,0.75,0,0,0.75,0.35, 0,1,0,0,1,0.35, 1,0.5,tglChord(0.5),0,0.5,0.35, 1,0.75,tglChord(0.75),0,0.75,0.35];
   for(let f=0;f<4;f++) for(const s of [0.45,0.7,0.88,1]) a.push(2+f,s,0,TGL_W.FL[f],1,0.3); return a; })();
 // a limb against the road's own plane under him (N, through R's place on it): how much lift it lacks (in the world's units),
-// its lowest point's clearance, and its hand's (or foot's) alone. me: the limb's frame in the world; sg: -1 for his right
+// its lowest point's clearance, and its hand's (or foot's) alone. me: the limb's frame in the world; sg: -1 for his right;
+// sc: how big he is drawn (the mega item grows him: a limb's own thickness and its margin grow with him)
 const _tglR={ need:0, clear:9, tip:9 };
-function tglRoad(W, sg, me, R, N, sink, PR, base){ let need=0, clear=9, tip=9;
+function tglRoad(W, sg, me, R, N, sink, PR, base, sc){ let need=0, clear=9, tip=9;
   for(let i=0;i<PR.length;i+=6){ const p=tglWingAt(W, PR[i], PR[i+1], 0, PR[i+2], 0, PR[i+3], _tglO), px=p[0]*sg;
     const c=(me[0]*px+me[4]*p[1]+me[8]*p[2]+me[12]-R.x)*N.x+(me[1]*px+me[5]*p[1]+me[9]*p[2]+me[13]-sink-R.surfY)*N.y+(me[2]*px+me[6]*p[1]+me[10]*p[2]+me[14]-R.z)*N.z;
-    if(c<clear) clear=c; if(PR[i]>1.5 && c<tip) tip=c; const nd=(base+PR[i+5]-c)/PR[i+4]; if(nd>need) need=nd; }
+    if(c<clear) clear=c; if(PR[i]>1.5 && c<tip) tip=c; const nd=((base+PR[i+5])*sc-c)/PR[i+4]; if(nd>need) need=nd; }
   _tglR.need=need; _tglR.clear=clear; _tglR.tip=tip; return _tglR; }
 // a wing's own record, as numbers: the pose it is in (what the shader is given, and what tglWingAt reads)
 function tglWingRec(){ return { a0:TGL_W.A0.slice(), a1:[0,0,0], a2:[0,0,0], tr:[0,-1,0], ht:[0,0,-1], hn:[1,0,0], cu:[0,0,0,0], fn:[0,0.04,0,1], bd:[0,0,0,0], lf:[0,0,0] }; }
@@ -92114,12 +92115,12 @@ function tglTick(o, R, now, dt, S, C, q){
   //      it is needed, let go slowly), as a soft thing set down on a road is
   if(D.belly){ const Fb=ud.flow, BL=D.belly, RI=BL.rings, nr=RI.length, nd=BL.nd, S1=FLOW.S+1, live=!P && Fb && Fb.defer; nd.fill(0);
     if(live && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ const N=_tglN, nk=ud.neck, SM=BL.smp, CY=HEAD_CY; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, o.quaternion, o.scale);
-      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), un=Math.max(0.4, me[4]*N.x+me[5]*N.y+me[6]*N.z); let qx=0, qy=0, qz=0, qw=1, hx=0, hy=0, hz=0;   // (un: how far a unit of his own height lifts a point off the road, squashed and rolled as he is)
+      const me=_tglM.elements, sc=Math.max(0.2, o.scale.y||1), sink=(R.loseT>0 ? 0.9 : 0), un=Math.max(0.4, me[4]*N.x+me[5]*N.y+me[6]*N.z); let qx=0, qy=0, qz=0, qw=1, hx=0, hy=0, hz=0;   // (un: how far a unit of his own height lifts a point off the road, squashed and rolled as he is)
       if(nk){ const q=Fb.sq||nk.quaternion, p=_tglV.copy(FLOW_PIV).applyQuaternion(q); qx=q.x; qy=q.y; qz=q.z; qw=q.w; hx=FLOW_PIV.x-p.x; hy=FLOW_PIV.y-p.y; hz=FLOW_PIV.z-p.z; }
       const yx=2*(qx*qy-qw*qz), yy=1-2*(qx*qx+qz*qz), yz=2*(qy*qz+qw*qx), zx=2*(qx*qz+qw*qy), zy=2*(qy*qz-qw*qx), zz=1-2*(qx*qx+qy*qy);
       for(let k=0;k<SM.length;k+=3){ const r=SM[k], i=RI[r], w=Fb.w[i], z=Fb.z[i], bx=Fb.bx[i], by=CY+Fb.by[i], bz=Fb.bz[i];
         const px=bx+(hx+yx*CY+zx*z-bx)*w+SM[k+1], py=by+(hy+yy*CY+zy*z-by)*w+SM[k+2], pz=bz+(hz+yz*CY+zz*z-bz)*w;
-        const c=(me[0]*px+me[4]*py+me[8]*pz+me[12]-R.x)*N.x+(me[1]*px+me[5]*py+me[9]*pz+me[13]-sink-R.surfY)*N.y+(me[2]*px+me[6]*py+me[10]*pz+me[14]-R.z)*N.z, need=(TGL_BODY.clear-c)/(un*Math.max(0.6,-SM[k+2])); if(need>nd[r]) nd[r]=need; } }   // (the share of its depth this ring must give up)
+        const c=(me[0]*px+me[4]*py+me[8]*pz+me[12]-R.x)*N.x+(me[1]*px+me[5]*py+me[9]*pz+me[13]-sink-R.surfY)*N.y+(me[2]*px+me[6]*py+me[10]*pz+me[14]-R.z)*N.z, need=(TGL_BODY.clear*sc-c)/(un*Math.max(0.6,-SM[k+2])); if(need>nd[r]) nd[r]=need; } }   // (the share of its depth this ring must give up)
     for(let r=0;r<nr;r++){ let t=nd[r]; if(r>0) t=Math.max(t, 0.75*nd[r-1]); if(r<nr-1) t=Math.max(t, 0.75*nd[r+1]);   // (a ring's neighbours give a little with it: no step in the belly)
       const b0=BL.bn[r], b1=t>b0 ? t : b0+(t-b0)*(1-Math.exp(-dt*7)); BL.bn[r]=b1;
       const kq=Math.max(0.3, 1-b1); if(Math.abs(kq-BL.k[r])>5e-4 && Fb){ BL.k[r]=kq; const c0=RI[r]*S1; for(let j=0;j<S1;j++){ const v=BL.pb0[c0+j]; if(v<0) Fb.pb[c0+j]=v*kq; } } } }
@@ -92276,7 +92277,7 @@ function tglTick(o, R, now, dt, S, C, q){
     W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9, tipC=9;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){
       const N=_tglN, BR=D.BR; roadShadowFrame(R.idx, R.x, R.z, N); BR.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale); if(BR.parent && BR.parent!==o){ BR.parent.updateMatrix(); _tglM.multiply(BR.parent.matrix); } _tglM.multiply(BR.matrix);
-      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6])), rd=tglRoad(W, sg, me, R, N, sink, TGL_WPR, TGL_W.CLEAR);
+      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6])), rd=tglRoad(W, sg, me, R, N, sink, TGL_WPR, TGL_W.CLEAR, sc);
       need=rd.need/sc; clear=rd.clear; tipC=rd.tip;
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
@@ -92346,7 +92347,7 @@ function tglTick(o, R, now, dt, S, C, q){
       W.fn[0]=0; W.fn[1]=ldClamp(Lg.fs,0.04,0.7); W.fn[2]=0; W.fn[3]=1; W.cu[0]=W.cu[1]=W.cu[2]=W.cu[3]=Lg.cu; W.bd[0]=0; W.bd[1]=Lg.bo; W.bd[2]=0; W.bd[3]=0;
       // ---- the road
       W.lf[0]=W.lf[1]=W.lf[2]=0; let clear=9;
-      if(hasRoad){ const sc=Math.max(0.2, o.scale.y||1), rd=tglRoad(W, sg, _tglM.elements, R, N, sinkL, TGL_LPR, TL.CLEAR), need=rd.need/sc; clear=rd.clear;
+      if(hasRoad){ const sc=Math.max(0.2, o.scale.y||1), rd=tglRoad(W, sg, _tglM.elements, R, N, sinkL, TGL_LPR, TL.CLEAR, sc), need=rd.need/sc; clear=rd.clear;
         Lg.lift=need>Lg.lift ? need : Lg.lift+(need-Lg.lift)*(1-Math.exp(-dt*18));
         if(Lg.lift>1e-4){ W.lf[0]=nx*Lg.lift; W.lf[1]=ny*Lg.lift; W.lf[2]=nz*Lg.lift; clear+=Lg.lift*sc; } }
       else Lg.lift=0;
