@@ -962,7 +962,9 @@ await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang 
   for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
   for (const k of ['flick', 'bowed', 'heart', 'point', 'phones']) assert.ok(ex.includes(k), 'his own pose ' + k);
-  const cup = async () => (await node('kwn-cup-l')).position;   // (in the body rig's frame: y up, z ahead; the head's centre is at y 3.2, z 0)
+  // (in the body rig's frame: y up, z ahead; the head's centre is at y 3.2, z 0. The middle of the two cups: over his ears they turn with
+  //  his face, so one cup alone swings back when he glances over his shoulder, as he does with another line-up of rivals behind him)
+  const cup = async () => { const l = (await node('kwn-cup-l')).position, r = (await node('kwn-cup-r')).position; return [(l[0] - r[0]) / 2, (l[1] + r[1]) / 2, (l[2] + r[2]) / 2]; };
   json(await call('race_drive', { seconds: 3 }));
   const c0 = await cup(); assert.ok(c0[2] < -3.5 && c0[1] < 2.6, 'cruising, the cups hang round his neck: ' + JSON.stringify(c0));
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
