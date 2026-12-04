@@ -92278,8 +92278,11 @@ function tglTick(o, R, now, dt, S, C, q){
     //      wrist out by what it lacks (at once when it is needed, let go slowly)
     W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9, tipC=9;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){
-      const N=_tglN, BR=D.BR; roadShadowFrame(R.idx, R.x, R.z, N); BR.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale); if(BR.parent && BR.parent!==o){ BR.parent.updateMatrix(); _tglM.multiply(BR.parent.matrix); } _tglM.multiply(BR.matrix);
-      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6])), rd=tglRoad(W, sg, me, R, N, sink, TGL_WPR, TGL_W.CLEAR, sc);
+      const N=_tglN, BR=D.BR; roadShadowFrame(R.idx, R.x, R.z, N); BR.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale);
+      if(BR.parent && BR.parent!==o){ const nk=BR.parent, Fq=ud.flow && ud.flow.sq;   // (the spindle's wings ride his head: the neck as it last settled, not as it is asked for this frame)
+        if(Fq){ _tglV.copy(FLOW_PIV).applyQuaternion(Fq); _tglM2.compose(_tglN2.copy(FLOW_PIV).sub(_tglV), Fq, nk.scale); _tglM.multiply(_tglM2); } else { nk.updateMatrix(); _tglM.multiply(nk.matrix); } }
+      _tglM.multiply(BR.matrix);
+      const me=_tglM.elements, sink=(R.loseT>0 ? 0.9 : 0), sc=Math.max(0.2, Math.hypot(me[4],me[5],me[6])), rd=tglRoad(W, sg, me, R, N, sink, TGL_WPR, TGL_W.CLEAR+(BR.parent!==o ? 0.25 : 0), sc);
       need=rd.need/sc; clear=rd.clear; tipC=rd.tip;
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
