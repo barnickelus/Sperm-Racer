@@ -895,6 +895,12 @@ await check('Big Shot Darius stands on his base at the line, fists on his hips, 
   assert.ok(caseY && liftP && caseY[2] < -4, 'the case is out behind him: ' + JSON.stringify([caseY, liftP]));
   // (cruising: once whatever he is acting at the rivals round him has passed, a shrug as one goes by, a fist out ahead when he leads)
   let fin = await hand('left'); for (let i = 0; i < 16 && !(Math.abs(fin[0]) > 5.2 && fin[1] < 6); i++) { json(await call('race_drive', { seconds: 0.5 })); fin = await hand('left'); }
+  // (in a race he leads the whole while, he keeps that fist out ahead: which rivals a seed draws changes with the roster, so if he
+  // is still out in front he is set at the back of the field, where he cruises)
+  if (!(Math.abs(fin[0]) > 5.2 && fin[1] < 6)) {
+    json(await call('race_warp', { to: json(await call('race_state')).standings.find(s => s.you).total, you: 'back' }));
+    for (let i = 0; i < 16 && !(Math.abs(fin[0]) > 5.2 && fin[1] < 6); i++) { json(await call('race_drive', { seconds: 0.5 })); fin = await hand('left'); }
+  }
   assert.ok(Math.abs(fin[0]) > 5.2 && fin[1] < 6, 'flying, his arms are swept back like fins: ' + JSON.stringify(fin));
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.15 }));
   const fl = (await node('ksh-flash')).scale; assert.ok(fl && fl[0] > 2, 'the boost flashes off his base: ' + JSON.stringify(fl));
