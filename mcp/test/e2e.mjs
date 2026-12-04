@@ -1011,7 +1011,7 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   let lowFoot = 9; const seen = (f) => { lowFoot = Math.min(lowFoot, f.clear); return f; };
   json(await call('race_drive', { seconds: 0.1 }));
   const gf = seen(await feet());
-  assert.ok([gf.L, gf.R].every(p => p[1] < -1.2 && p[2] > -9 && p[2] < -4) && gf.clear > 0.03 && gf.clear < 1.2, 'on the grid his feet are down, on the road: ' + ffmt(gf));
+  assert.ok([gf.L, gf.R].every(p => p[1] < -0.4 && p[2] > -9 && p[2] < -4) && gf.clear > 0.03 && gf.clear < 1.2, 'on the grid his feet are down, on the road: ' + ffmt(gf));   // (how far below him the road is depends on how low he is crouched for the start)
   // cruising: half-open at his sides
   json(await call('race_drive', { seconds: 3 }));
   // the fist-pump: Tony's own, on a wing (the laugh's face sets him pumping on the beat): a wrist goes up past his crest
@@ -1021,16 +1021,16 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   json(await call('race_pose', {})); json(await call('race_drive', { seconds: 1.5 }));
   // a boost: the wings are swept back into the stoop (the wrists in and back, the tips up past them; a wing on the side he is
   // looking back over is folded onto his back instead); as it ends they are thrown open
-  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
-  const b = await wings();
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.55 }));
   const swept = (h, t) => Math.abs(h[0]) < 4.8 && h[2] < -6.6 && t[1] > h[1] + 1 && t[2] < -10, tucked = (h, t) => Math.abs(h[0]) < 3.2 && h[2] < -8.5 && Math.abs(t[0]) < 2.5;
-  assert.ok((swept(b.L, b.tL) || swept(b.R, b.tR)) && (swept(b.L, b.tL) || tucked(b.L, b.tL)) && (swept(b.R, b.tR) || tucked(b.R, b.tR)), 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
+  const sweptBack = (b) => (swept(b.L, b.tL) || swept(b.R, b.tR)) && (swept(b.L, b.tL) || tucked(b.L, b.tL)) && (swept(b.R, b.tR) || tucked(b.R, b.tR));
+  let b = await wings(); for (let i = 0; i < 4 && !sweptBack(b); i++) { json(await call('race_drive', { seconds: 0.15 })); b = await wings(); }   // (a salute, or a wing on its way to or from a look back, may be caught between two poses: looked at again while the boost lasts)
+  assert.ok(sweptBack(b), 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
   const isTucked = (f) => [f.L, f.R].every(p => p[2] < -9.5 && p[1] > -0.8), isForward = (f) => [f.L, f.R].every(p => p[2] > -6.6 && p[1] < -0.6);
   const bf = seen(await feet());
   assert.ok(isTucked(bf), 'on a boost his feet are tucked back under his tail: ' + ffmt(bf));
-  let wide = 0; for (let i = 0; i < 30 && wide < 8.2; i++) { json(await call('race_drive', { seconds: 0.2 })); const w = await wings(); wide = Math.max(wide, Math.abs(w.L[0]), Math.abs(w.R[0])); }
+  let wide = 0, fwd = null, more = 0; for (let i = 0; i < 30 && (wide < 8.2 || (!fwd && more++ < 4)); i++) { json(await call('race_drive', { seconds: wide < 8.2 ? 0.2 : 0.1 })); const w = await wings(), f = seen(await feet()); wide = Math.max(wide, Math.abs(w.L[0]), Math.abs(w.R[0])); if (isForward(f)) fwd = f; }
   assert.ok(wide >= 8.2, `the boost over, the wings are thrown open (a wrist out to ${wide.toFixed(1)})`);
-  let fwd = null; for (let i = 0; i < 4 && !fwd; i++) { const f = seen(await feet()); if (isForward(f)) fwd = f; else json(await call('race_drive', { seconds: 0.1 })); }
   assert.ok(fwd, 'and his feet are thrown forward with them, his landing gear');
   // a drift round the banked bend (it turns to his right): the inside wing reaches down to the road and never into it, the other is high
   json(await call('race_warp', { to: 0.822 })); json(await call('race_drive', { seconds: 0.6 }));
@@ -1046,9 +1046,9 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   for (let i = 0; i < 50 && !down; i++) { json(await call('race_drive', { seconds: 0.1 })); const f = seen(await feet()); if (f.clear > 8.9 && isTucked(f)) up++; else if (up >= 4 && f.clear < 4 && isForward(f)) down = f; }
   assert.ok(up >= 4, 'in the air his feet are tucked (' + up + ' tenths of a second of it)');
   assert.ok(down, 'and they come forward for the landing');
-  // his whip. A rival beside him: the wing on that side smacks (its wrist well out past where he carries it), and nothing lashes behind him
+  // his whip. A rival at his side (anywhere but behind him): the wing on that side smacks (its wrist well out past where he carries it), and nothing lashes behind him
   const strike = async () => (await node('tgl-strike')).position, tailX = async () => Math.abs((await node('tgl-tail')).position[0]);
-  json(await call('race_drive', { seconds: 2 })); json(await call('race_warp', { to: 0.3, spread: 2, you: 'order' }));
+  json(await call('race_drive', { seconds: 2 })); json(await call('race_warp', { to: 0.3, spread: 10 })); json(await call('race_drive', { seconds: 0.02 }));   // (at the back of the field, a length apart: the nearest is in the next lane and not behind him. One step, for the game to see who is near him now)
   const n0 = (await strike())[2]; json(await call('race_drive', { seconds: 0.05, keys: ['j'] }));
   let st = await strike(), out = 0, sway = 0;
   assert.ok(st[2] > n0 && st[0] === 1, 'beside a rival, his whip is a smack: ' + JSON.stringify(st));
@@ -1056,7 +1056,7 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   assert.ok(out > 8, `the wing on that side lands it (its wrist out to ${out.toFixed(1)})`);
   assert.ok(sway < 1.2, `and no tail lashes (the fan stays behind him: ${sway.toFixed(2)} aside at most)`);
   // a rival behind him: both feet
-  json(await call('race_drive', { seconds: 1.5 })); json(await call('race_warp', { to: 0.31, spread: 11, you: 'front' }));
+  json(await call('race_drive', { seconds: 1.5 })); json(await call('race_warp', { to: 0.31, spread: 10, you: 'front' })); json(await call('race_drive', { seconds: 0.02 }));
   const n1 = (await strike())[2]; json(await call('race_drive', { seconds: 0.05, keys: ['j'] }));
   st = await strike(); let back = 0; sway = 0;
   assert.ok(st[2] > n1 && st[0] === 2, 'a rival behind him gets a kick: ' + JSON.stringify(st));
