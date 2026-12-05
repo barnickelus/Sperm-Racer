@@ -92353,8 +92353,8 @@ function tglTick(o, R, now, dt, S, C, q){
   //      ...and on each side the roof where that wing is (an arch is lower towards the walls) and the wall itself: in a tunnel, or
   //      low over the road, a wing that would reach through the wall is drawn in and swept back
   const GF=tglFly(), reach=(TGL_W.span*ST.span+TGL_W.FL[3])*Math.max(0.2,o.scale.y||1), wCapS=[9,9], wOut=[1,1]; let roomUp=99;
-  if(air && GF && R.flier && !HD.on && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
-    const lat=(R.x-s.p.x)*s.n.x+(R.z-s.p.z)*s.n.z, hd=(R.head||0)+(R.slip||0), rn=Math.cos(hd)*s.n.x-Math.sin(hd)*s.n.z, shY=R.y+TGL_W.A0[1], roofed=!!RF.k[ri] || (RF.cb||RF.c)[ri]<GF.CEIL-0.01, A=RF.a[ri];
+  if(GF && R.flier && !HD.on && !P && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && (air || flyRoof().k[Math.max(0,Math.min(STEPS-1,R.idx|0))])){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
+    const lat=(R.x-s.p.x)*s.n.x+(R.z-s.p.z)*s.n.z, hd=(R.head||0)+(R.slip||0), rn=Math.cos(hd)*s.n.x-Math.sin(hd)*s.n.z, osc=Math.max(0.2,o.scale.y||1), shY=R.y+TGL_W.A0[1]*osc+(TGL_BIRD && !air ? TGB.stance.lift*ldClamp(D.sw||0,0,1.15) : 0), roofed=!!RF.k[ri] || (RF.cb||RF.c)[ri]<GF.CEIL-0.01, A=RF.a[ri];
     const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-lt*lt)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-RF.b[ri])*Math.min(1,(lt/HW)*(lt/HW));
     if(roofed) roomUp=flyCeil(R, true)-hgt;
     for(let q=0;q<2;q++){ const sg=q ? -1 : 1, dir=sg*rn;
@@ -92614,6 +92614,15 @@ function tglTick(o, R, now, dt, S, C, q){
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
       if(Wg.lift>1e-4){ _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
+      // ...and under a ROOF (a tunnel, a bridge: FLY.ROOF) the wing, as it is drawn, is measured against it too and pressed down by
+      // what it lacks: whatever he is doing (a flare on the road, a stroke caught by a spring), no feather goes through the roof
+      if(R.flier && TGL_BIRD && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));
+        if(RF.k[ri] && RF.t && RF.t[ri]){ const s=SAMP[ri], A=RF.a[ri], Bv=RF.b[ri], dl=_tglN2.set(0,-1,0);   // (a tunnel's own roof: a figure-8's crossing is the flight's to keep him under) _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); dl.applyQuaternion(_tglQ);
+          const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-Math.min(A-0.5,Math.abs(lt))**2)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-Bv)*Math.min(1,(lt/HW)*(lt/HW)), PR=TGL_WPR;
+          for(let it=0;it<3;it++){ let nd=0; for(let i=0;i<PR.length;i+=6){ const p=tglWingAt(W, PR[i], PR[i+1], 0, PR[i+2], 0, PR[i+3], _tglO), px=p[0]*sg;
+              const wx=me[0]*px+me[4]*p[1]+me[8]*p[2]+me[12], wy=me[1]*px+me[5]*p[1]+me[9]*p[2]+me[13], wz=me[2]*px+me[6]*p[1]+me[10]*p[2]+me[14];
+              const c=roofY((wx-s.p.x)*s.n.x+(wz-s.p.z)*s.n.z)-wy-(PR[i+5]+0.5)*sc, q=-c/PR[i+4]; if(q>nd) nd=q; }
+            if(nd<=1e-3) break; const am=nd*1.05/sc; W.lf[0]+=dl.x*am*sg; W.lf[1]+=dl.y*am; W.lf[2]+=dl.z*am; } } }
     } else { Wg.lift=0; Wg.dip*=Math.exp(-dt*5); }
     Wg.clear=clear; if(clear<low) low=clear;
     // ---- to the shader, and the places a check or a film reads
