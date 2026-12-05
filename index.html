@@ -104228,9 +104228,11 @@ const FLY={
   COST:0.035,        // climbing costs speed: this share of it for a full beat
   DRAG:0.985,        // holding height costs top speed: up HIGH on his own wings the air is this much slower than the road
   STOOP_G:1.7,       // the stoop: gravity times this
-  STOOP_GAIN:0.8,    // ...and each unit of height given up in it is this much speed (never past the boost speed)
+  STOOP_GAIN:0.4,    // ...and each unit of height given up in it is this much speed (never past the boost speed). With LAND_T,
+                     // measured: climbing to a height and stooping from it, over and over, is as fast as never leaving the road
   STOOP_MIN:8,       // a stoop from this high or higher is a real one: touching down out of it gives a boost
-  LAND_T:[0.18,0.42],// that boost, in seconds: for a stoop of STOOP_MIN, and for one from the ceiling
+  LAND_T:[0,0.2],    // that boost, in seconds: for a stoop of STOOP_MIN, and for one from the ceiling (a boost is worth far more
+                     // than its seconds: 0.42 from the ceiling made climb-and-stoop 9% faster than the road)
   SLOPE:0.1,         // the ceiling comes down to a roof (and lifts after it) by this much height to a unit of road
   PUSH:60,           // ...and a flier found over it is brought under at this speed at the most
   CREST:9, SPAN:8, CLEAR:1.2,   // what he needs of a roof: his crest above his own centre, half his wings' spread, and a margin
@@ -104250,6 +104252,7 @@ const FLY={
   CRUISE:13,         // how high it climbs to glide a clear straight
   CRUISE_EVERY:[7,16],   // ...and how often it thinks of it (seconds, between these)
   HOLD:10,           // the autopilot's 'always': the height it holds
+  STOOP_TO:19,       // the autopilot's 'stoop': the height it climbs to before each dive (to measure what a stoop is worth)
   // the camera and the shadow
   CAM_UP:0.1,        // the chase lens stays by the road as he climbs: it rises by only this much of his height,
   CAM_LOOK:0.28,     // ...aims this much of it higher (between him and his shadow),
@@ -104373,11 +104376,12 @@ function flyFall(r,dt){
   if(r.vy<=0 && r.y<=g0){ const vy=r.vy; r.y=g0; r.air=false; r.vy=0; flyDown(r); r._flyLand=Math.min(14, Math.abs(vy)*0.1);
     flyFx(()=>burst(r.x,r.y-1,r.z,0xe8eef0,8,24,0.35,3)); if(r.you) kickShake(0.4); }
 }
-// his top speed in the air: a little less up HIGH on his own wings, and in a stoop whatever the dive has made it
+// his top speed in the air: a little less up HIGH on his own wings, and in a stoop the road's top speed and what the dive has
+// added to it so far (only that: a stoop does not hold on to a boost's speed, or a dive after a pad would keep it for good)
 function flyPace(r,target,H){
   if(!r.air || !r._flyOwn) return target;
   if(!(r.boostT>0) && flyH(r)>=FLY.BAND) target*=FLY.DRAG;
-  if(r.stoop) target=Math.max(target, Math.min(r.spd, BOOSTV*H.boostV));
+  if(r.stoop) target=Math.min(BOOSTV*H.boostV, Math.max(target, target+(r._flyDrop||0)*FLY.STOOP_GAIN));
   return target;
 }
 // ---- THE RIVAL'S BRAIN (and the autopilot's): whether Flap is held this step, and the stoop. A beat is a press, so to
@@ -104411,7 +104415,7 @@ function flyThink(r,dt,mode){
   if(mode==='always') want=Math.min(F.HOLD, ceil-0.5);
   else if(mode==='stoop'){   // (to measure a stoop's worth: up to the ceiling, down in a dive, again)
     if(B.m===3){ if(r.air){ O.stoop=true; B.held=false; return O; } B.m=0; }
-    want=Math.min(F.CEIL-1, ceil-0.5); if(r.air && h>=want-1.5 && want>=F.STOOP_MIN+2){ B.m=3; O.stoop=true; B.held=false; return O; }
+    want=Math.min(F.STOOP_TO, ceil-0.5); if(r.air && h>=want-1.5 && want>=F.STOOP_MIN+1){ B.m=3; O.stoop=true; B.held=false; return O; }
   } else {
     if((B.look-=dt)<=0){ B.look=0.1; flyScan(r,B); }
     const T=B.th, G=B.gd, room=ceil>=F.BAND+2.5;
