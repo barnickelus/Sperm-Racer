@@ -1737,6 +1737,31 @@
     flex-direction:column-reverse;gap:3px;cursor:pointer;background:rgba(14,10,6,.8);border-bottom-width:4px;padding:0;}   /* (dark enough to read over any course: race_hud) */
   body:not(.touch) #whipbtn .wk{display:block;font-family:inherit;font-size:28px;font-weight:700;line-height:1;letter-spacing:0;padding:0;border:0;background:none;color:inherit;}
   body:not(.touch) #whipbtn .wl{font-size:8.5px;letter-spacing:.18em;opacity:.8;}
+  /* THE FLAP BUTTON: a flier's (FLY, in the script), shown only when your racer can fly (syncHUD). Sky blue, so it is never
+     taken for Drift or Item. Press to beat, hold to glide. On a phone held upright it lies at the foot of the screen just
+     inside Drift, where the right thumb rolls onto it; on a tablet it is over Item; on a phone held sideways over Whip;
+     with a keyboard it is its key, I, beside the whip's J. */
+  #flapbtn{position:absolute;right:calc(158px + var(--sr));bottom:calc(129px + var(--sb));width:92px;height:92px;font-size:15px;
+    border-color:#8fd8ff;color:#e2f5ff;background:rgba(8,30,50,.78);box-shadow:0 0 14px rgba(120,200,255,.28);text-shadow:0 1px 2px rgba(0,0,0,.8);touch-action:none;}
+  #flapbtn:active{background:rgba(120,200,255,.42);transform:scale(.95);}
+  #flapbtn .wk{display:none;}
+  body.spectating #flapbtn{display:none!important;}
+  @media (pointer:coarse) and (orientation:portrait) and (min-width:501px){ #flapbtn{bottom:calc(181px + var(--sb));} }
+  @media (pointer:coarse) and (orientation:landscape){ #flapbtn{right:calc(170px + var(--sr));bottom:calc(147px + var(--sb));} }
+  @media (orientation:portrait) and (max-width:500px){
+    #flapbtn{width:84px;height:84px;font-size:13px;right:calc(126px + var(--sr));bottom:calc(58px + var(--sb));}
+    body.lefty #flapbtn{right:auto;left:calc(126px + var(--sl));}
+  }
+  @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+    #flapbtn{width:64px;height:64px;font-size:12px;right:calc(104px + var(--sr));bottom:calc(92px + var(--sb));}
+    body.slider #flapbtn{right:calc(164px + var(--sr));bottom:calc(102px + var(--sb));}
+    body.lefty #flapbtn{right:auto;left:calc(104px + var(--sl));}
+    body.lefty.slider #flapbtn{right:auto;left:calc(164px + var(--sl));}
+  }
+  body:not(.touch) #flapbtn{right:calc(94px + var(--sr));bottom:calc(22px + var(--sb));width:62px;height:62px;border-radius:13px;
+    flex-direction:column-reverse;gap:3px;cursor:pointer;border-bottom-width:4px;padding:0;}
+  body:not(.touch) #flapbtn .wk{display:block;font-family:inherit;font-size:28px;font-weight:700;line-height:1;letter-spacing:0;padding:0;border:0;background:none;color:inherit;}
+  body:not(.touch) #flapbtn .wl{font-size:8.5px;letter-spacing:.18em;opacity:.8;}
   /* Ariadne: no minimap and no distance readout — your place alone, where the lap counter sits,
      and the standings list moves up into the map's corner */
   body.maze-course:not(.maze-radar) #mapwrap, body.maze-course #lap{display:none;}
@@ -2371,6 +2396,7 @@
   <div class="pad" id="act"><button class="btn" id="drift">Drift</button></div>
   <div class="pad" id="itemWrap"><button class="btn" id="fire">Item</button></div>
   <button class="btn pad nojoy" id="whipbtn" title="Tail whip (J)"><span class="wl">Whip!</span><kbd class="wk">J</kbd></button>
+  <button class="btn pad nojoy" id="flapbtn" title="Flap (I): press to beat, hold to glide" style="display:none"><span class="wl">Flap</span><kbd class="wk">I</kbd></button>
   <!-- mirrored action buttons in the lower-LEFT corner -->
   <div class="pad" id="actL"><button class="btn" id="driftL">Drift</button></div>
   <div class="pad" id="itemWrapL"><button class="btn" id="fireL">Item</button></div>
@@ -103599,7 +103625,7 @@ const SPERM_TYPES = [
   // ---- NEO SLOT tonyDragonJr ----
   {id:'tonyDragonJr', name:'Tony Dragone Jr.', hue:23, desc:'Tony the Guido as a dragon: bronze scales, ivory horns up through the pompadour, slick black quiffs all the way down his back and a gold spade on the end of his tail. Still got the shades and the chain.', stats:{skill:0.96, driftMult:1.35, boostLen:1.15}},
   // ---- NEO SLOT tonyGull ----
-  {id:'tonyGull', name:'Tony Gabbiano', hue:23, desc:'Tony the Guido as a boardwalk seagull: spray tan, a frosted pompadour of a crest, the shades, the chain, and a stolen french fry in his beak where the toothpick was. Fist-pumps with his wings on the beat, banks into a drift with a wingtip skimming the road, really flies off every ramp, and fixes his hair with a feather after every knock. BADA-WING!', stats:{skill:0.97, driftMult:1.3, accel:1.1}},
+  {id:'tonyGull', name:'Tony Gabbiano', hue:23, desc:'Tony the Guido as a boardwalk seagull: spray tan, a frosted pompadour of a crest, the shades, the chain, and a stolen french fry in his beak where the toothpick was. Fist-pumps with his wings on the beat, banks into a drift with a wingtip skimming the road, really flies off every ramp, and fixes his hair with a feather after every knock. BADA-WING!', stats:{skill:0.97, driftMult:1.3, accel:1.1}, flier:true},
   // ---- NEO SLOT rastaDragonJr ----
   {id:'rastaDragonJr', name:'Wyrmston Irie Jr.', hue:140, desc:'Winston Irie Jr. as a dragon: the tam still on, his locks carried on down his back, a belly striped red, gold and green. Treads on the off-beat and never hurries.', stats:{skill:1.0, spinResist:0.55, brake:0.72, driftMult:1.15}},
 
@@ -103759,7 +103785,7 @@ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 // input needs the same reset.
 addEventListener('blur', ()=>keys.clear());
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) keys.clear(); });
-const touch={left:false,right:false,drift:false,fire:false,whip:false};
+const touch={left:false,right:false,drift:false,fire:false,whip:false,flap:false};
 function bind(id,prop){
   const el=$(id);
   const on=e=>{e.preventDefault();touch[prop]=true;};
@@ -103770,6 +103796,7 @@ function bind(id,prop){
 bind('bl','left'); bind('br','right'); bind('drift','drift'); bind('fire','fire');
 bind('driftL','drift'); bind('fireL','fire');   // lower-left mirror
 bind('whipbtn','whip');
+bind('flapbtn','flap');   // a flier's wingbeat (see FLY): shown only when your racer can fly
 let firePrev=false, whipPrev=false;
 
 /* ============== ITEMS ============== */
@@ -104037,7 +104064,7 @@ function useItem(r){
     for(const o of racers){
       if(o===r||o.finished||o.shieldT>0)continue;
       const dx=o.x-r.x,dz=o.z-r.z,dd=Math.hypot(dx,dz);
-      if(dd<RAD){ const ux=dx/(dd||1),uz=dz/(dd||1);
+      if(flyReach(r,o,dd)<RAD){ const ux=dx/(dd||1),uz=dz/(dd||1);   // (a ball, where a flier's height comes into it: see FLY)
         if(NET.on && netVictim(null,o,'clap',{sp:0.9,px:+(ux*10).toFixed(2),pz:+(uz*10).toFixed(2),by:r.nk})) continue;
         o.x+=ux*10; o.z+=uz*10; o.spinT=Math.max(o.spinT,0.9);
         if(o.you){ kickShake(0.6); } }
@@ -104074,9 +104101,9 @@ function angDiff(a,b){ let d=a-b; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI
  * your kart, brighter the deeper you sit in it (DRAFT_FX). */
 const DRAFT={ RANGE:40, NEAR:6, LANE:5.5, MINSPD:70, CHARGE:1.4, SLING:0.7, GAIN:0.06, AI:0.65 };
 function draftOf(r){
-  if(MAZE || r.air || Math.abs(r.spd)<DRAFT.MINSPD) return 0;
+  if(MAZE || (r.air && !flyLow(r)) || Math.abs(r.spd)<DRAFT.MINSPD) return 0;   // (a flier skimming LOW is a kart to it: see FLY)
   let best=0;
-  for(const o of racers){ if(o===r || o.finished || o.spectator || o.air || Math.abs(o.spd)<DRAFT.MINSPD*0.8) continue;
+  for(const o of racers){ if(o===r || o.finished || o.spectator || (o.air && !flyLow(o)) || Math.abs(o.spd)<DRAFT.MINSPD*0.8) continue;
     const dx=o.x-r.x, dz=o.z-r.z, fx=Math.sin(o.head), fz=Math.cos(o.head), along=dx*fx+dz*fz;
     if(along<DRAFT.NEAR || along>DRAFT.RANGE) continue;
     const lat=Math.abs(dx*fz-dz*fx); if(lat>DRAFT.LANE || Math.abs((o.y||0)-(r.y||0))>6) continue;
@@ -104117,6 +104144,330 @@ function slideFits(r,d){
   const need=Math.abs(r.spd)*Math.max(kOf(here,look),kOf(look,far)), dir=Math.sign(angDiff(hd(look),hd(here)));
   return r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.05));
 }
+/* ============== FLIGHT (FLY): a flier races the course in three dimensions ============== *
+ * A racer whose roster row says flier:true can leave the road and fly along it. (Today: Tony Gabbiano, the gull. He is the
+ * prototype for a field of birds.) This note is the how-to: the model, the numbers, the rules, and how a racer is made a flier.
+ *
+ * THE MODEL. A flier still races ALONG THE COURSE: the same road, the same steering, the same speed rules, the same laps.
+ * What is new is height. He flies in a corridor over the road: as wide as the road (its walls hold him in the air exactly
+ * as they hold a kart on the ground, and past the road's edge the air is as slow as the verge is, and the off-road rescue
+ * still sets him back), from the road up to a ceiling (FLY.CEIL, lower under a roof: see THE ROOF). Height is a trade:
+ *   LOW   (less than FLY.BAND above riding height)  everything on the road treats him as a kart: boost pads, item boxes,
+ *         hazards, traps, bumps, whips, the slipstream, a ramp.
+ *   HIGH  (FLY.BAND and up)  nothing on the road reaches him and he reaches nothing on it. What flies still finds him:
+ *         height is never immunity (THE ITEMS, below).
+ *   Climbing costs speed (every beat a little), holding height costs a little top speed, a stoop turns the height he
+ *   gives up into speed (never past the game's boost speed), and touching down out of a real stoop gives a short boost.
+ *   A hop and a landing gives nothing: only a ramp's landing and a real stoop's are paid.
+ *
+ * THE CONTROLS. Flap: the I key (or F), and a Flap button on a touch screen, shown only when your racer is a flier.
+ *   a PRESS    one wingbeat (r.flapN counts them): an upward kick; on the road it is the take-off. On the music's beat
+ *              (within FLY.BEATWIN of it) it is a full one; any other is FLY.OFFBEAT of that.
+ *   HELD       he glides: wings spread, sinking FLY.SINK a second (a fall is caught and eased to that).
+ *   let go     he comes down under the game's own gravity (FLY.G, a ramp's too).
+ *   BRAKE in the air (S or down; on a touch screen the stick pulled straight back): the stoop. He dives at FLY.STOOP_G
+ *              times gravity and each unit of height becomes FLY.STOOP_GAIN of speed. (In the air the brake never brakes.)
+ *   Steering, the drift, the item and the whip are as on the ground.
+ * A RAMP throws him as it throws a kart (flyLaunch 'pad'), and until he beats, glides or stoops that arc is the game's own
+ * ballistic jump in every respect (no verge, no walls, the landing boost): a flier who never touches Flap IS a kart.
+ * From the first beat, glide or stoop the flight is his (r._flyOwn) and everything here applies. A ramp may throw him
+ * above the ceiling: up there a beat lifts nothing and the wings do not hold, so he comes back down to it.
+ * A HIT in the air (r.spinT) and he falls to the road, spinning (flyFall: the spin's early return skips the air physics).
+ *
+ * THE ROOF (flyRoof). The ceiling is FLY.CEIL over open road. In a tunnel it is the tunnel's own headroom less his crest
+ * and a margin, lower towards the tunnel's sides as its arch is (FLY.TUN: the roof over the middle of the road and over
+ * its edge, measured per kind of tunnel with the bridge's race.flyroom); under the deck of a figure-8's bridge it is what
+ * the deck leaves. It comes down ahead of a mouth and lifts after it at FLY.SLOPE of height to a unit of road, so he is
+ * eased under the roof, never knocked. The chase camera is held under the same roof and over the road (flyCamHold).
+ *
+ * THE ITEMS, against a flier up HIGH (LOW, he is a kart to all of them):
+ *   boost, shield, mega   his own: they work in the air as on the road (a mega flier up HIGH rams nobody below).
+ *   spore, signature      a homing shot FLIES: it finds him at any height (the shot climbs to him: flyShot) and spins him,
+ *                         and a spin in the air is a fall to the road.
+ *   glue                  the same shot, the same reach: he is glued (half speed) where he flies.
+ *   clap                  a shockwave, a ball of FLY-true distance: it reaches him if he is within its radius in three
+ *                         dimensions (and a flier's own clap reaches the road only if he is that near it).
+ *   cyst, slick, dam      lie on the road (the dam stands 7 off it): they do not reach him, nor do a course's own
+ *                         crabs, pills and slalom cysts. Dropped BY a flier they still fall to the road under him.
+ *   a rival's mega        a ram is a bump: it does not reach him.
+ *   the whip              neither lands nor is taken unless the two are within FLY.BAND of each other in height.
+ *
+ * THE RIVAL (flyThink) is a few lines of state: it takes off to clear a hazard in its lane or a knot of karts, now and
+ * then glides a clear straight, and comes down for a pad, a box or a ramp. It never leaves the corridor (the walls are
+ * the same walls) and its pace is what its skill makes it. The test bridge's autopilot can fly the same way (race.drive's
+ * `fly`: 'never', the default, so every other test and diagnostic drives as it always did; 'smart', the rival's brain;
+ * 'always', which holds a height; 'stoop', which climbs and dives over and over, to measure what a stoop is worth).
+ *
+ * MAKING A RACER A FLIER. Put flier:true on its SPERM_TYPES row. That is all the game needs: the racer gets r.flier at the
+ * race build (never in the maze, and not while FLY_ON is off: ?fly=0 / ?fly=1 in the address, remembered), the key and
+ * the button fly it, a rival flies itself, the network carries it. Its kit then acts on what the physics exposes (the
+ * kit READS these and never writes them; the rival and a remote player's copy set the same fields):
+ *   r.flier        true for a racer that can fly
+ *   r.air, r.vy    off the road; vertical speed (the game's own)
+ *   height         r.y-(r.surfY+HOVER_H): 0 riding on the road (flyH)
+ *   r.flapN        +1 at each wingbeat, the take-off included: ONE downstroke per increment
+ *   r.flapK        the strength of the last beat, 0..1 (weak near the ceiling, 1 on the music's beat)
+ *   r.glide        1 while the wings are held spread (Flap held, in the air), else 0
+ *   r.stoop        1 while diving, else 0
+ *   r.flyLaunch    'flap' or 'pad': what put him in the air this time
+ * Nothing here changes anything for a racer that is not a flier: every hook below is behind r.flier (or r._flyOwn, which
+ * only a flier has). */
+let FLY_ON=(()=>{ let v=null; try{ const q=new URLSearchParams(location.search).get('fly'); if(q==='0'||q==='1'){ localStorage.setItem('sr_fly',q); v=q; } else v=localStorage.getItem('sr_fly'); }catch(_){} return v!=='0'; })();
+const FLY={
+  BAND:4,            // LOW under this above riding height, HIGH from it up (fixed with the kits: the flight contract)
+  CEIL:20,           // the ceiling over open road
+  G:95,              // gravity: the game's own (a ramp's arc falls under the same)
+  KICK:37,           // a wingbeat on the music's beat: the upward speed it gives
+  OFFBEAT:0.87,      // any other beat is this much of one (so r.flapK is 0.87, or 1 on the beat)
+  BEATWIN:0.1,       // how near the music's beat counts as on it (in beats, either side)
+  CARRY:0.3,         // a beat while falling: this much of the fall is kept, the rest arrested
+  SINK:6,            // gliding, he sinks this fast and no faster
+  CATCH:6,           // ...and a fall is eased to that at this rate (1/s) once the wings are open
+  COST:0.035,        // climbing costs speed: this share of it for a full beat
+  DRAG:0.985,        // holding height costs top speed: up HIGH on his own wings the air is this much slower than the road
+  STOOP_G:1.7,       // the stoop: gravity times this
+  STOOP_GAIN:0.8,    // ...and each unit of height given up in it is this much speed (never past the boost speed)
+  STOOP_MIN:8,       // a stoop from this high or higher is a real one: touching down out of it gives a boost
+  LAND_T:[0.18,0.42],// that boost, in seconds: for a stoop of STOOP_MIN, and for one from the ceiling
+  SLOPE:0.14,        // the ceiling comes down to a roof (and lifts after it) by this much height to a unit of road
+  PUSH:60,           // ...and a flier found over it is brought under at this speed at the most
+  CREST:9, SPAN:8, CLEAR:1.2,   // what he needs of a roof: his crest above his own centre, half his wings' spread, and a margin
+  DECK:3,            // a bridge's deck (a figure-8's crossing) is this thick under its road
+  // the roofs of the tunnels, above the road: over its middle and over its edge. The default is the ring tunnel the
+  // courses share (a torus of HW+5.5 about a point 1 over the road, its tube 3 thick); a course with a tunnel of its own
+  // names it (TRACKS[i].flyRoof=[middle, edge]), or is listed here by the flag that builds it.
+  TUN:{ ring:[25.5, 11.8] },
+  // the rival's brain (and the autopilot's 'smart')
+  OVER:8.5,          // how high it goes to clear something on the road
+  CRUISE:13,         // how high it climbs to glide a clear straight
+  CRUISE_EVERY:[7,16],   // ...and how often it thinks of it (seconds, between these)
+  HOLD:10,           // the autopilot's 'always': the height it holds
+  // the camera and the shadow
+  CAM_UP:0.22,       // the chase lens rises by this much of his height (on top of following him up)
+  CAM_DOWN:0.55,     // ...and aims this much of it lower, so the road under and ahead of him stays in the picture
+  CAM_EASE:4,        // how fast it takes his height up (1/s)
+  CAM_FLOOR:3,       // the lens is never nearer the road than this
+  CAM_ROOF:2,        // ...nor nearer a roof
+  SHADOW:[0.5,0.38]  // at the ceiling his shadow is this much of its size, and this much of its strength
+};
+// how high above his riding height a racer is (0 on the road)
+function flyH(r){ return r.y-((r.surfY!==undefined?r.surfY:r.y-HOVER_H)+HOVER_H); }
+function flyHigh(r){ return !!(r.flier && r.air && flyH(r)>=FLY.BAND); }
+function flyLow(r){ return !!(r.flier && r.air && r._flyOwn && flyH(r)<FLY.BAND); }   // flying, and still a kart to the road
+// two racers the road's rules do not join: one of them is a flier up HIGH and the other is not within the band of his height
+function flyApart(a,b){
+  if(!(a.flier||b.flier)) return false;
+  const ha=a.air?flyH(a):0, hb=b.air?flyH(b):0;
+  return ((a.flier && ha>=FLY.BAND) || (b.flier && hb>=FLY.BAND)) && Math.abs(ha-hb)>=FLY.BAND;
+}
+// a distance over the road, made the true distance where a flier's height is part of it (the clap's ball)
+function flyReach(a,b,d){ if(!((a.flier&&a.air)||(b.flier&&b.air))) return d; return Math.hypot(d, (b.air?flyH(b):0)-(a.air?flyH(a):0)); }
+// the flight's own effects draw their random numbers from a stream of their own: a flier in the field leaves the race's
+// stream (a seeded race's item rolls) exactly where it would have been without him
+const _flyRnd=(()=>{ let s=0x9E3779B9; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; })();
+function flyFx(fn){ const keep=Math.random; Math.random=_flyRnd; try{ fn(); } finally { Math.random=keep; } }
+// is the music on its beat now? The kits' shared beat clock (DBC), read as it stands: it is advanced once a frame by
+// whichever kit asks first, and a flier's own kit does. A stale clock (nobody asked) is never on the beat. A seeded race
+// (the tests) counts 120 to the minute on the race's own clock instead, so the same race flies the same twice.
+function flyOnBeat(){
+  let ph;
+  if(MCP_SEED!=null) ph=(raceTime*2)%1;
+  else { if(typeof DBC==='undefined' || !(DBC.t===DBC.t) || Math.abs(performance.now()/1000-DBC.real)>0.3) return false; ph=DBC.phase; }
+  return ph<FLY.BEATWIN || ph>1-FLY.BEATWIN;
+}
+// ---- THE ROOF: how high he may fly over each sample of the road (c over its middle, e over its edge), and the roof
+// itself over the road where there is one (rt, re: for the camera). Built once a course, when a flier first asks.
+const FLY_ROOF={ key:null, n:0, c:null, e:null, rt:null, re:null };
+function flyRoof(){
+  const R=FLY_ROOF; if(R.key===SAMP[0] && R.n===STEPS && R.trk===selTrack) return R;
+  const F=FLY, N=STEPS, T2=TRACKS[selTrack]||{}, body=HOVER_H+F.CREST+F.CLEAR;
+  const c=new Float32Array(N).fill(F.CEIL), e=new Float32Array(N).fill(F.CEIL), rt=new Float32Array(N).fill(1e9), re=new Float32Array(N).fill(1e9);
+  const roof=(i,top,edge)=>{ if(top<rt[i]){ rt[i]=top; re[i]=edge; } c[i]=Math.min(c[i], Math.max(0,top-body)); e[i]=Math.min(e[i], Math.max(0,edge-body)); };
+  let tun=T2.flyRoof||null; if(!tun) for(const k in F.TUN) if(k!=='ring' && T2[k]){ tun=F.TUN[k]; break; }
+  if(!tun) tun=F.TUN.ring;
+  if(T2.tunnels) for(const [a,b] of T2.tunnels){ const i0=Math.floor(a*N), i1=Math.floor(b*N);
+    for(let i=i0;i<=i1;i++){ if(!trackLoop && i>=N) break; roof(((i%N)+N)%N, tun[0], tun[1]); } }
+  // a strand of the same course passing overhead: the deck of a figure-8's bridge
+  if(trackCross) for(let i=0;i<N;i++){ const p=SAMP[i].p;
+    for(let j=0;j<N;j+=2){ const dj=Math.abs(j-i); if(dj<40 || N-dj<40) continue;   // (not the same strand, climbing)
+      const q=SAMP[j].p, dy=q.y-p.y; if(dy<8 || dy>70) continue; const dx=q.x-p.x, dz=q.z-p.z;
+      if(dx*dx+dz*dz<HW*HW*2.6) roof(i, dy-F.DECK, dy-F.DECK); } }
+  // ...and the ceiling comes down to a roof ahead of it, and lifts after it, at SLOPE: a pass each way along the road
+  const seg=i=>SAMP[i].p.distanceTo(SAMP[(i+1)%N].p)*F.SLOPE, last=trackLoop?2*N:N-1;
+  for(let k=0;k<last;k++){ const i=k%N, j=(i+1)%N, d=seg(i); if(c[i]+d<c[j]) c[j]=c[i]+d; if(e[i]+d<e[j]) e[j]=e[i]+d; }
+  for(let k=last-1;k>=0;k--){ const i=k%N, j=(i+1)%N, d=seg(i); if(c[j]+d<c[i]) c[i]=c[j]+d; if(e[j]+d<e[i]) e[i]=e[j]+d; }
+  R.key=SAMP[0]; R.n=N; R.trk=selTrack; R.c=c; R.e=e; R.rt=rt; R.re=re; return R;
+}
+// his ceiling where he is: the road's, lower towards its edge under an arched roof (his wings' spread counted)
+function flyCeil(r){
+  const R=flyRoof(), i=Math.max(0, Math.min(STEPS-1, r.idx|0)), c=R.c[i], e=R.e[i]; if(!(e<c)) return c;
+  const s=SAMP[i], q=Math.min(1, (Math.abs((r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z)+FLY.SPAN)/HW); return c-(c-e)*q*q;
+}
+// the road's height (and his riding height on it) right under him: the landing test's own sum (see the airborne physics)
+function flyGround(r){
+  const s=SAMP[r.idx], i1=trackLoop?((r.idx+1)%STEPS):Math.min(r.idx+1,STEPS-1), s2=SAMP[i1], a=s.p, b=s2.p, vx=b.x-a.x, vz=b.z-a.z;
+  let tf=((r.x-a.x)*vx+(r.z-a.z)*vz)/((vx*vx+vz*vz)||1); tf=Math.max(0,Math.min(1,tf));
+  const lat=(r.x-a.x)*s.n.x+(r.z-a.z)*s.n.z, bank=(s.bank||0)+((s2.bank||0)-(s.bank||0))*tf;
+  return a.y+(b.y-a.y)*tf+Math.sin(bank)*lat+HOVER_H;
+}
+// ---- ONE BEAT of the wings: the kick (never past what would carry him over the ceiling), its count and strength for
+// the kit, and its cost in speed
+function flyBeat(r, h, ceil){
+  const F=FLY, k0=flyOnBeat()?1:F.OFFBEAT, want=F.KICK*k0, cap=Math.sqrt(2*F.G*Math.max(0,ceil-h)), k=k0*Math.min(1, cap/want);
+  if(cap>0 && r.vy<=cap) r.vy=Math.min(cap, Math.max(r.vy, (r.vy<0 ? r.vy*F.CARRY : 0)+want));   // (at the ceiling, or thrown over it by a ramp, a beat lifts nothing)
+  r.flapN=(r.flapN|0)+1; r.flapK=k; r.spd*=1-F.COST*k;
+}
+// a ramp has thrown him (or a hit, the off-road rescue, the finish has grounded him): the flight is not his own
+function flyPad(r){ r._flyOwn=false; r.flyLaunch='pad'; r.glide=0; r.stoop=0; r._flyDrop=0; }
+function flyDown(r){ r._flyOwn=false; r.glide=0; r.stoop=0; r._flyDrop=0; r._fWas=!!r._fIn; }
+// ---- THE FLIGHT, once a step, in the place of the game's airborne physics. Returns false while a ramp's arc is still
+// the game's own (so the old physics runs it), true when it has flown him itself.
+function flyTick(r,dt,H){
+  const F=FLY, held=!!r._fIn, press=held && !r._fWas, dive=!!r._sIn; r._fWas=held;
+  if(!r.air){
+    r.glide=0; r.stoop=0; r._flyOwn=false; if(!press) return false;
+    r.air=true; r.vy=0; r._flyOwn=true; r.flyLaunch='flap'; r._flyDrop=0;   // the take-off: his first beat, off the road
+    flyBeat(r, 0, flyCeil(r)); if(r.you) buzz(HAPTIC.bump);
+  } else {
+    if(!r._flyOwn){ if(!(held||dive)) return false; r._flyOwn=true; r._flyDrop=0; }   // off a ramp: he takes the arc over
+    if(press) flyBeat(r, r.y-flyGround(r), flyCeil(r));
+  }
+  const g0=flyGround(r), ceil=flyCeil(r), h0=r.y-g0;
+  r.stoop=dive?1:0; r.glide=(held && !dive)?1:0;
+  if(dive){ r.vy-=F.G*F.STOOP_G*dt; }
+  else if(held && h0<=ceil+0.5){ if(r.vy>-F.SINK) r.vy=Math.max(-F.SINK, r.vy-F.G*dt); else r.vy+=(-F.SINK-r.vy)*Math.min(1,F.CATCH*dt); }
+  else r.vy-=F.G*dt;
+  const dy=r.vy*dt; r.y+=dy;
+  if(dive && dy<0){ r._flyDrop=(r._flyDrop||0)-dy; r.spd=Math.min(BOOSTV*H.boostV, r.spd-dy*F.STOOP_GAIN); } else if(!dive) r._flyDrop=0;
+  // under a roof the ceiling is hard: he is brought under it (at PUSH at the most), not left to pass through it
+  if(ceil<F.CEIL && r.y>g0+ceil){ r.y=Math.max(g0+ceil, r.y-F.PUSH*dt); if(r.vy>0) r.vy=0; }
+  if(r.vy<=0 && r.y<=g0){   // touching down
+    const drop=r._flyDrop||0, real=dive && drop>=F.STOOP_MIN, pad=r.flyLaunch==='pad', vy=r.vy;
+    r.y=g0; r.air=false; r.vy=0; flyDown(r);
+    r._flyLand=Math.min(14, Math.abs(vy)*0.1);   // (the camera's landing dip: by how hard he came down)
+    if(real){ const q=Math.min(1,(drop-F.STOOP_MIN)/Math.max(1,F.CEIL-F.STOOP_MIN)); boostGive(r, F.LAND_T[0]+(F.LAND_T[1]-F.LAND_T[0])*q, 'land'); }
+    else if(pad) boostGive(r,BOOST.land.t,'land');    // (off a ramp, the game's own landing boost, as a kart gets)
+    if(real||pad){ flyFx(()=>burst(r.x,r.y+1,r.z,0xffc6dd,12,45,0.4,4)); if(r.you){ kickShake(real?0.35:0.5); SFX.boost(); buzz(HAPTIC.land); } }
+    else if(vy<-30) flyFx(()=>burst(r.x,r.y-1,r.z,0xe8eef0,5,18,0.3,3));   // (a hard landing kicks up a little dust; no boost for it)
+  }
+  return true;
+}
+// a hit in the air: he falls to the road while he spins (called from the spin's early return, which skips the rest)
+function flyFall(r,dt){
+  r.glide=0; r.stoop=0; r._flyOwn=true; r._flyDrop=0; r._fWas=true;
+  r.vy-=FLY.G*dt; r.y+=r.vy*dt; const g0=flyGround(r);
+  if(r.vy<=0 && r.y<=g0){ const vy=r.vy; r.y=g0; r.air=false; r.vy=0; flyDown(r); r._flyLand=Math.min(14, Math.abs(vy)*0.1);
+    flyFx(()=>burst(r.x,r.y-1,r.z,0xe8eef0,8,24,0.35,3)); if(r.you) kickShake(0.4); }
+}
+// his top speed in the air: a little less up HIGH on his own wings, and in a stoop whatever the dive has made it
+function flyPace(r,target,H){
+  if(!r.air || !r._flyOwn) return target;
+  if(!(r.boostT>0) && flyH(r)>=FLY.BAND) target*=FLY.DRAG;
+  if(r.stoop) target=Math.max(target, Math.min(r.spd, BOOSTV*H.boostV));
+  return target;
+}
+// ---- THE RIVAL'S BRAIN (and the autopilot's): whether Flap is held this step, and the stoop. A beat is a press, so to
+// beat again it lets go for a step first. mode: 'smart' (the rivals), 'always' (holds FLY.HOLD), 'stoop' (climbs and dives).
+const _flyOut={flap:false, stoop:false};
+function flyScan(r,B){
+  const fx=Math.sin(r.head), fz=Math.cos(r.head), sp=Math.max(60,Math.abs(r.spd)), reach=sp*0.8; let th=0, gd=0, n=0, near=0;
+  for(const hz of hazards){ if(hz.owner===r && hz.arm>0) continue; if(hz.drop && hz.life<0.5) continue;
+    const dx=hz.x-r.x, dz=hz.z-r.z, al=dx*fx+dz*fz; if(al<2 || al>reach) continue;
+    const w=(hz.critter||hz.pill) ? HW : hz.dam ? hz.halfW+4 : hz.slick ? 10 : 8;   // (a crab or a pill sweeps the whole road)
+    if(Math.abs(dx*fz-dz*fx)<w && (!th || al<th)) th=al; }
+  for(const o of racers){ if(o===r || o.finished || o.spectator || flyHigh(o)) continue;
+    const dx=o.x-r.x, dz=o.z-r.z, al=dx*fx+dz*fz; if(al<8 || al>Math.min(reach,64) || Math.abs(dx*fz-dz*fx)>10) continue;
+    if(o.spinT>0 || o.megaT>0) n+=2; else if(Math.abs(o.spd)<Math.abs(r.spd)-6) n++; else continue; if(!near || al<near) near=al; }
+  if(n>=2 && (!th || near<th)) th=near;   // a knot of karts in his lane (or one spun out, or grown huge): over them
+  const good=(x,z,w)=>{ const dx=x-r.x, dz=z-r.z, al=dx*fx+dz*fz; if(al<0 || al>sp*1.15) return; if(Math.abs(dx*fz-dz*fx)<w && (!gd || al<gd)) gd=al; };
+  for(const p of boostPads) good(p.x,p.z,p.r+5);
+  for(const p of jumpPads) good(p.x,p.z,p.r+5);
+  if(!r.item) for(const it of items) if(it.live) good(it.base.x,it.base.z,9);
+  B.th=th; B.gd=gd;
+}
+function flyStraight(r){ const i=r.idx|0, at=k=>SAMP[trackLoop?(i+k)%STEPS:Math.min(i+k,STEPS-1)], hd=v=>Math.atan2(v.t.x,v.t.z);
+  return Math.abs(angDiff(hd(at(20)),hd(at(0))))<0.16 && Math.abs(angDiff(hd(at(44)),hd(at(20))))<0.24; }
+function flyThink(r,dt,mode){
+  const F=FLY, O=_flyOut; O.flap=false; O.stoop=false;
+  const B=r._fb||(r._fb={ s:(Math.imul((r._li|0)+1,2654435761)^Math.imul(selTrack+1,40503))>>>0, m:0, look:0, th:0, gd:0, since:9, held:false, cruise:5, until:0, top:false });
+  const rnd=()=>{ B.s=(Math.imul(B.s,1664525)+1013904223)>>>0; return B.s/4294967296; };
+  B.since+=dt;
+  const h=r.air?flyH(r):0, ceil=flyCeil(r), sp=Math.max(60,Math.abs(r.spd)); let want=0, beats=true;
+  if(r.spinT>0){ B.m=0; B.held=false; return O; }
+  if(mode==='always') want=Math.min(F.HOLD, ceil-0.5);
+  else if(mode==='stoop'){   // (to measure a stoop's worth: up to the ceiling, down in a dive, again)
+    if(B.m===3){ if(r.air){ O.stoop=true; B.held=false; return O; } B.m=0; }
+    want=Math.min(F.CEIL-1, ceil-0.5); if(r.air && h>=want-1.5 && want>=F.STOOP_MIN+2){ B.m=3; O.stoop=true; B.held=false; return O; }
+  } else {
+    if((B.look-=dt)<=0){ B.look=0.1; flyScan(r,B); }
+    const T=B.th, G=B.gd, room=ceil>=F.BAND+2.5;
+    if(B.m===3){ if(r.air && r._flyOwn){ O.stoop=true; B.held=false; return O; } B.m=0; }
+    if(B.m===0){ B.cruise-=dt;
+      if(T && room && T/sp<0.6 && !(G && G<T)){ B.m=1; B.until=T/sp+0.3; }
+      else if(B.cruise<=0){ B.cruise=F.CRUISE_EVERY[0]+rnd()*(F.CRUISE_EVERY[1]-F.CRUISE_EVERY[0]);
+        if(!r.air && !T && !G && ceil>=F.CRUISE && Math.abs(r.spd)>MAXV*0.7 && !(r.boostT>0) && !r.drift && !(r.glueT>0) && flyStraight(r)){ B.m=2; B.top=false; } else B.cruise=1.5; } }
+    if(B.m===1){ B.until-=dt; if(T && !(G && G<T)) B.until=Math.max(B.until, T/sp+0.3);   // (still something under him: stay over it)
+      if(B.until<=0 || !room) B.m=0; else want=Math.min(F.OVER, ceil-0.5); }
+    else if(B.m===2){ want=Math.min(F.CRUISE, ceil-0.5); if(h>=want-1.5) B.top=true; if(B.top) beats=false;
+      const down=(G && G/sp<0.7) || (B.top && h<2.5) || ceil<h-0.5 || (B.top && !r.air);
+      if(down){ if(r.air && h>=F.STOOP_MIN+0.5 && !T){ B.m=3; O.stoop=true; B.held=false; return O; } B.m=0; want=0; } }
+  }
+  if(want>0){
+    const need=beats && h<want-1.2 && (r.vy||0)<F.KICK*0.3 && (!r.air || r._flyOwn || mode!=='smart');
+    if(need && B.since>=0.2){ if(B.held) B.held=false; else { B.held=true; B.since=0; } }   // (a beat is a press: let go a step, then press)
+    else B.held=!!r.air || B.held;
+  } else B.held=false;
+  O.flap=B.held; return O;
+}
+// ---- what is drawn: the shadow, the camera, a shot's climb ----
+// His shadow stays on the road under him and tells how high he is: smaller and fainter the higher he flies
+function flyShadow(r){
+  const k=Math.max(0, Math.min(1, flyH(r)/FLY.CEIL)), S=FLY.SHADOW, m=r.shadow;
+  m.scale.multiplyScalar(1-(1-S[0])*k); m.material.opacity*=1-(1-S[1])*k;
+}
+// the chase camera: his height, eased (CAMFX.fh), lifts the lens a little and tips its aim down, so the road under and
+// ahead of him (and his shadow on it) stays in the picture when he is high
+function flyCamH(me,dt){ const h=(me.air && !me.finished)?Math.max(0,flyH(me)):0; CAMFX.fh=(CAMFX.fh||0)+(h-(CAMFX.fh||0))*Math.min(1,FLY.CAM_EASE*dt); if(me._camSnap) CAMFX.fh=h; if(CAMFX.fh<0.02 && h===0) CAMFX.fh=0; return CAMFX.fh; }
+// ...and it is never under the road nor through a roof: held between the road where the lens is and the roof over it
+function flyCamHold(me){
+  if(!(CAMFX.fh>0)) return;
+  const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position; let bi=i0, bd=1e18;
+  for(let k=-30;k<=6;k++){ let i=i0+k; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
+  const s=SAMP[bi], lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z, floor=s.p.y+Math.sin(s.bank||0)*lat+FLY.CAM_FLOOR, R=flyRoof();
+  let y=Math.max(cp.y, floor);
+  if(R.rt[bi]<1e8){ const q=Math.min(1,Math.abs(lat)/HW); y=Math.min(y, Math.max(floor, s.p.y+R.rt[bi]-(R.rt[bi]-R.re[bi])*q*q-FLY.CAM_ROOF)); }
+  cp.y=y;
+}
+// a homing shot climbs to a flier it is after (and one a flier fires comes down from where he is): what is drawn of it,
+// its reach over the road being what it always was
+function flyShot(p,best){
+  if(p._fy===undefined) p._fy=(p.owner && p.owner.flier && p.owner.air) ? Math.max(0,flyH(p.owner)) : 0;
+  const to=(best && best.flier && best.air) ? Math.max(0,flyH(best)) : 0; p._fy+=Math.max(-0.9, Math.min(0.9, to-p._fy));
+}
+let FLY_ANY=false;   // is a flier in this race at all (set at the race build)
+// the switch, thrown while a race stands (the tests; ?fly= sets it for a visit): fliers become karts, or fliers again
+function flySwitch(on){
+  FLY_ON=!!on; FLY_ANY=false;
+  for(const r of racers){ const t=SPERM_TYPES.find(q=>q.id===r.id); r.flier=FLY_ON && !!(t && t.flier) && !MAZE;
+    if(r.flier) FLY_ANY=true; else if(r._flyOwn){ r._flyOwn=false; r.glide=0; r.stoop=0; } }
+  return FLY_ON;
+}
+// ---- the network: what a remote copy of a flier needs, sent with his snapshot (a few bytes, and only for a flier): the count
+// of his beats and the last one's strength, and while he is up that he is, how high over the road, gliding or stooping,
+// and whether a ramp threw him. The copy sets the same fields the physics does here, so a kit animates it the same way;
+// its vertical speed is read off its own eased height.
+function flySnap(r,o){ o.fn=r.flapN|0; if(r.air){ o.ar=1; o.fh=+Math.max(0,flyH(r)).toFixed(1); o.fk=+(r.flapK||0).toFixed(2); if(r.glide) o.gd=1; if(r.stoop) o.sd=1; if(r.flyLaunch==='pad') o.fp=1; } }
+function flySnapApply(r,s,dt){
+  r.air=!!s.ar; r.glide=s.gd?1:0; r.stoop=s.sd?1:0; if(r.air) r.flyLaunch=s.fp?'pad':'flap'; r._flyOwn=r.air && !s.fp;
+  if(s.fk!==undefined) r.flapK=s.fk; if(s.fn!==undefined) r.flapN=s.fn;
+  r.surfY=r.y-HOVER_H-(r.air?(s.fh||0):0);                    // (the road under the copy: his shadow, and how high he is, for the kit and the hazards)
+  r.vy=(dt>0 && r._ny!==undefined) ? (r.y-r._ny)/dt : 0; r._ny=r.y;
+}
+// what the test bridge reports of a flier
+function flyView(r){ const s=SAMP[Math.max(0,Math.min(STEPS-1,r.idx|0))], f=v=>Math.round(v*100)/100;
+  return { air:!!r.air, own:!!r._flyOwn, height:f(r.air?flyH(r):0), vy:f(r.vy||0), band:flyHigh(r)?'high':'low', ceiling:f(flyCeil(r)), flapN:r.flapN|0, flapK:f(r.flapK||0), glide:r.glide|0, stoop:r.stoop|0, launch:r.flyLaunch,
+    lat:s?f((r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z):0, on:FLY_ON }; }
+// ---- end of FLIGHT ----
 function updateRacer(r,dt){
   const H=r.hs||HANDLING_FLAT;   // this character's handling (see HANDLING)
   if(r.spectator){ specTick(r); return; }   // the spectator's hidden kart rides the one it watches (see SPEC); nothing below applies
@@ -104160,7 +104511,7 @@ function updateRacer(r,dt){
     const sF=SAMP[r.idx], i1F=trackLoop?((r.idx+1)%STEPS):Math.min(r.idx+1,STEPS-1), sG=SAMP[i1F];
     const vxF=sG.p.x-sF.p.x, vzF=sG.p.z-sF.p.z; let tfF=((r.x-sF.p.x)*vxF+(r.z-sF.p.z)*vzF)/((vxF*vxF+vzF*vzF)||1); tfF=Math.max(0,Math.min(1,tfF));
     const latF=(r.x-sF.p.x)*sF.n.x + (r.z-sF.p.z)*sF.n.z, bankF=(sF.bank||0)+((sG.bank||0)-(sF.bank||0))*tfF;
-    r.air=false; r.vy=0;
+    r.air=false; r.vy=0; if(r.flier) flyDown(r);
     r.surfY = sF.p.y + (sG.p.y-sF.p.y)*tfF + Math.sin(bankF)*latF;
     r.y += ((r.surfY+HOVER_H) - r.y)*Math.min(1, 20*dt);
     r.y = Math.max(r.y, r.surfY + racerFloor(r));
@@ -104208,6 +104559,8 @@ function updateRacer(r,dt){
     const whip = keys.has('j')||touch.whip;
     if(whip && !whipPrev && !r._wh && (performance.now()-(r._whip||0))>WHIP_CD) whipStart(r, whipTarget);
     whipPrev=whip;
+    // a flier (see FLY): Flap held (each press is a beat), and in the air the brake is the stoop, never a brake
+    if(r.flier){ r._fIn=keys.has('i')||keys.has('f')||touch.flap; r._sIn=!!r.air && brake; if(r._sIn){ gas=true; brake=false; reverse=false; r._revHoldT=0; } }
   } else {
     if(MAZE){ steer=mzAISteer(r,dt); gas=true; drift=mzAIDrift(r,steer); } else {   // the maze: a way picked at every fork (and a drift round the bends)
     // AI steer toward lookahead centerline point (clamp at the end on open courses)
@@ -104240,6 +104593,7 @@ function updateRacer(r,dt){
     // straight into the outside wall every lap
     { const sc=SAMP[r.idx|0], lat=(r.x-sc.p.x)*sc.n.x+(r.z-sc.p.z)*sc.n.z, out=lat*-Math.sign(d);   // (+n is the kart's left: a right-hand turn (d<0) carries it out to +n)
       if(r.boostT>0 && Math.abs(d)>0.5 && out>HW*0.5){ r.spd=Math.max(MAXV*0.85, r.spd*Math.pow(0.35,dt)); if(r.boostT>0.1) r.boostT=0.1; } }   // (on a boost only: elsewhere the rivals hold their bends)
+    if(r.flier){ const q=flyThink(r,dt,'smart'); r._fIn=q.flap; r._sIn=q.stoop; }   // a rival that can fly decides for itself (see FLY)
     }
     // rubber-band
     r.aiDelay-=dt;
@@ -104262,13 +104616,13 @@ function updateRacer(r,dt){
 
   if(r.spinT>0){ r.spinT-=dt/H.spin; r.head+=dt*16; r.spd*=Math.pow(0.2,dt);
     r.x+=Math.sin(r.head)*r.spd*dt; r.z+=Math.cos(r.head)*r.spd*dt;
-    placeOnTrack(r,dt); return; }
+    placeOnTrack(r,dt); if(r.flier && r.air) flyFall(r,dt); return; }   // (a flier hit in the air falls to the road: see FLY)
 
   // off-road check
-  const ci=MAZE?(r.idx|0):nearest(r.x,r.z, r.air?null:r.y); r.idx=ci;   // ignore height while airborne (the maze keeps its own)
+  const ci=MAZE?(r.idx|0):nearest(r.x,r.z, r.air?(r._flyOwn?r.surfY+HOVER_H:null):r.y); r.idx=ci;   // ignore height while airborne (the maze keeps its own; a flier on his own wings keeps to the strand under him)
   const cs=SAMP[ci];
   const off=MAZE?0:Math.hypot(r.x-cs.p.x, r.z-cs.p.z);   // the maze has no road edge: its walls hold you
-  const onRoad = r.air ? true : off<HW;   // airborne keeps full speed (flying over things)
+  const onRoad = (r.air && !r._flyOwn) ? true : off<HW;   // airborne keeps full speed (flying over things); a flier on his own wings does not: the air past the road's edge is as slow as the verge (see FLY)
   if(MAZE) mzRescue(r,dt);                // the maze's own rescue (a stuck kart, set back in its corridor)
 
   // off-track rescue: if stuck off the road too long (e.g. spun around), snap
@@ -104281,6 +104635,7 @@ function updateRacer(r,dt){
       r.head=Math.atan2(cs.t.x, cs.t.z);          // face forward along the track
       r.spd=Math.min(Math.max(r.spd,30),60);
       r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r.offT=0;
+      if(r._flyOwn){ r.air=false; r.vy=0; flyDown(r); }   // (a flier is set back on the road, not over it)
       if(r.you){ showToast('Repositioned'); kickShake(0.4); }
     }
   }
@@ -104308,6 +104663,7 @@ function updateRacer(r,dt){
   // boost
   r.boostT=Math.max(0,r.boostT-dt);
   if(r.boostT>0) target=BOOSTV*H.boostV;
+  if(r.flier) target=flyPace(r,target,H);   // (up HIGH a little slower; in a stoop, what the dive has made it)
   if(MAZE && !r.you && r._mzCap!=null) target=Math.min(target, r._mzCap);   // the maze AI slows for its corners
   if(MAZE && r._mzPiv) target=Math.min(target, MZA.PIVOT_HOLD);         // pivoting: it turns on the spot rather than drive off in a circle
 
@@ -104399,7 +104755,7 @@ function updateRacer(r,dt){
   // sign flowing in to cancel the downstream negation and come out as +s.bank in the end.
   let bankWant=-(SAMP[r.idx].bank||0)/0.85;
   if(MAZE) mzCollideRacer(r,dt);        // the maze: its walls, islands and the egg (a slide, not a stop)
-  else if(!r.air){ const s=SAMP[r.idx];   // no walls while airborne — jump over barriers/gaps
+  else if(!r.air || r._flyOwn){ const s=SAMP[r.idx];   // no walls while airborne — jump over barriers/gaps (a flier on his own wings is held by them: see FLY)
     const lat=(r.x-s.p.x)*s.n.x + (r.z-s.p.z)*s.n.z;   // +lat toward +normal
     if(TRACKS[selTrack].berm && tunnelAt(r.prog)){
       // gravitational-distortion berm (experimental, Valentina's tunnels): the tube wall
@@ -104407,7 +104763,7 @@ function updateRacer(r,dt){
       // No wall penalty in here at all; just a soft ceiling on how far up you can stick.
       const lim=HW*1.5;
       bankWant=Math.max(-1,Math.min(1, lat/HW));               // roll with lateral offset
-      r.y += Math.max(0,(Math.abs(lat)-HW*0.6))*0.35;          // ride visibly up the tube wall
+      if(!r.air) r.y += Math.max(0,(Math.abs(lat)-HW*0.6))*0.35;          // ride visibly up the tube wall
       if(Math.abs(lat)>lim){ const ex=Math.abs(lat)-lim, sgn=Math.sign(lat);
         r.x-=s.n.x*sgn*ex; r.z-=s.n.z*sgn*ex; }                // soft clamp, zero speed cost
     } else if(trackLoop && !trackCross){
@@ -104444,6 +104800,7 @@ function updateRacer(r,dt){
   if(MAZE) mzPads(r);                   // the maze's pads kick only on the way back out of a loop
   // boost pads — drive over a chevron strip for a speed kick
   for(const p of boostPads){
+    if(flyHigh(r)) break;   // (a flier up HIGH is over the pad, not on it: see FLY)
     if(Math.hypot(r.x-p.x, r.z-p.z) < p.r){
       boostGive(r,BOOST.pad.t,'pad');
       const now=performance.now();
@@ -104458,6 +104815,7 @@ function updateRacer(r,dt){
   // smashable trackside cells — burst through a shoulder blob for a little spray + crowd-pleaser
   for(const b of breakables){
     if(!b.alive) continue;
+    if(flyHigh(r)) break;
     if(Math.hypot(r.x-b.x, r.z-b.z) < b.r){
       b.alive=false; b.mesh.visible=false;
       burst(b.x, b.y, b.z, b.hue!=null?new T.Color(`hsl(${b.hue}, 70%, 62%)`).getHex():0xff7ab0, 22, 70, 0.6, 5);
@@ -104467,10 +104825,11 @@ function updateRacer(r,dt){
   }
 
   // jump ramps — launch into the air
-  if(!r.air){
+  if(!r.air || flyLow(r)){   // (a flier skimming LOW takes a ramp as a kart does)
     for(const p of jumpPads){
       if(Math.hypot(r.x-p.x, r.z-p.z) < p.r){
         r.air=true; r.vy=82 + Math.abs(r.spd)*0.2;     // big, satisfying launch
+        if(r.flier) flyPad(r);                          // (the arc is the game's own until he beats: see FLY)
         r.spd=Math.max(r.spd, MAXV*0.9);                // carry momentum off the ramp
         if(r.you){ kickShake(0.6); SFX.boost(); showToast('Liftoff!'); }
         burst(r.x, r.y+1, r.z, 0x7dffaa, 16, 60, 0.5, 5);
@@ -104479,7 +104838,8 @@ function updateRacer(r,dt){
     }
   }
   // airborne physics: rise, fall under gravity, land back on the track (lighter gravity = more hang time)
-  if(r.air){
+  // (a flier flies himself, flyTick: this is still a ramp's arc for him until he beats, glides or stoops)
+  if(r.flier && flyTick(r,dt,H)); else if(r.air){
     r.vy -= 95*dt; r.y += r.vy*dt;
     /* Land at hover height, not bare ground — otherwise it touches down low and then
        visibly pops up to the hover height a few frames later.
@@ -104762,7 +105122,7 @@ function whipStart(r, lock){
     r._wh={t:0, side:whipSide(r), hit:[], lock:r.you?null:(lock||null)};
     return;
   }
-  const v=(lock && !lock.finished && lock.spinT<=0 && Math.hypot(lock.x-r.x,lock.z-r.z)<13) ? lock : null;
+  const v=(lock && !lock.finished && lock.spinT<=0 && Math.hypot(lock.x-r.x,lock.z-r.z)<13 && !flyApart(r,lock)) ? lock : null;   // (a flier up HIGH is out of a whip's reach, and his of the road: see FLY)
   whipLashStart(r,v);                             // the tail plays the move (the look only: see whipLashStart)
   if(v) doWhip(r,v);
   else {                                          // a whip at thin air: a swish off the tail, shown at its crack
@@ -104779,7 +105139,7 @@ function whipTick(r){
   const b=r.obj.userData.dragonRig.body, cw=b.cw; if(!cw) return;
   const sc=r.obj.scale.x||1;
   for(const o of racers){
-    if(o===r || o.finished || o.spinT>0 || w.hit.includes(o)) continue;
+    if(o===r || o.finished || o.spinT>0 || w.hit.includes(o) || flyApart(r,o)) continue;
     // reach round each link: body radius + a rival's + a little grace, widest at the
     // shoulders where the coil throws its weight, narrowing to the tip
     const base=(o.megaT>0?8:5.5)+1.5*(sc-1);
@@ -105034,14 +105394,14 @@ function collide(){
   const me=racers.find(r=>r.you);
   if(me && !me.finished){
     let nd=1e9,nr=null;
-    for(const o of racers){ if(o===me||o.finished)continue; const dd=Math.hypot(o.x-me.x,o.z-me.z); if(dd<nd){nd=dd;nr=o;} }
+    for(const o of racers){ if(o===me||o.finished||flyApart(me,o))continue; const dd=Math.hypot(o.x-me.x,o.z-me.z); if(dd<nd){nd=dd;nr=o;} }
     if(nr && nd<13 && nr.spinT<=0){ whipReady=true; whipTarget=nr; }
     // a dragon's lash sweeps the flanks and the space behind, not the road ahead: its cue
     // is a rival beside or behind within the tail's reach
     if(isDragonRacer(me)){
       whipReady=false;
       const fx=Math.sin(me.head), fz=Math.cos(me.head);
-      for(const o of racers){ if(o===me||o.finished||o.spinT>0) continue;
+      for(const o of racers){ if(o===me||o.finished||o.spinT>0||flyApart(me,o)) continue;
         const dx=o.x-me.x, dz=o.z-me.z; if(Math.hypot(dx,dz)<20*(me.obj.scale.x||1) && dx*fx+dz*fz<2){ whipReady=true; break; } }
     }
   }
@@ -105049,6 +105409,7 @@ function collide(){
   for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i],b=racers[j];
     if(a.spectator||b.spectator) continue;   // the spectator's kart sits on the one it watches: no body to trade paint with
+    if(flyApart(a,b)) continue;              // a flier up HIGH is over the pack, not in it (see FLY)
     if(Math.abs(b.x-a.x)>40 || Math.abs(b.z-a.z)>40) continue;
     const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
     const rad=(a.megaT>0||b.megaT>0)?10:7;    // mega body is physically bigger
@@ -105095,7 +105456,7 @@ function collide(){
     if(!it.live){ it.respawn-=1/60; if(it.respawn<=0){it.live=true;it.mesh.visible=true; if(NET.on) netBoxLive(it);} continue; }
     for(const r of racers){
       if(r.finished)continue;
-      if(Math.hypot(r.x-it.base.x,r.z-it.base.z)<6 && !r.item){
+      if(Math.hypot(r.x-it.base.x,r.z-it.base.z)<6 && !r.item && !flyHigh(r)){
         if(NET.on && netBoxTouch(it,r)) continue;   // networked: the host grants (see netBoxTouch)
         giveItem(r); it.live=false; it.mesh.visible=false; it.respawn=4/(r.hs||HANDLING_FLAT).luck;
         burst(it.base.x,it.base.y,it.base.z,0x6df2d0,14,42,0.5,4);
@@ -105135,6 +105496,7 @@ function collide(){
       if(h.drop && h.life<0.5)break;    // popping: no longer catches anyone
       if(r.finished||r.spinT>0||r.shieldT>0||r.megaT>0)continue;   // mega plows through hazards
       if(h.arm>0 && r===h.owner)continue;
+      if(flyHigh(r))continue;           // what lies on the road does not reach a flier up HIGH (see FLY)
       if(h.slick){
         // a puddle, not a one-shot mine: stays live and can catch several different
         // racers over its lifetime, but each racer only pays the speed penalty once
@@ -105189,11 +105551,12 @@ function collide(){
       const dd=Math.hypot(r.x-p.x,r.z-p.z); const ahead=Math.cos(p.head)*(r.z-p.z)+Math.sin(p.head)*(r.x-p.x);
       if(ahead>0&&dd<bd){bd=dd;best=r;} }
     if(best && (!MAZE || mzClearLine(MAZE,p.x,p.z,best.x,best.z,0))){ const want=Math.atan2(best.x-p.x,best.z-p.z); p.head+=angDiff(want,p.head)*0.06; }   // the maze: only at a rival in plain sight
+    if(FLY_ANY) flyShot(p,best);   // (it climbs to a flier it is after: see FLY)
   }
   projectiles=projectiles.filter(p=>{
     p.life-=1/60; p.x+=Math.sin(p.head)*p.spd/60; p.z+=Math.cos(p.head)*p.spd/60;
     if(MAZE){ p.mesh.position.set(p.x,mzFloorAt(p.x,p.z)+3,p.z); if(mzNear(MAZE,p.x,p.z)<1.6) p.life=0; }   // the maze: a shot dies on a wall
-    else { const ci=nearest(p.x,p.z); p.mesh.position.set(p.x,SAMP[ci].p.y+3,p.z); }
+    else { const ci=nearest(p.x,p.z); p.mesh.position.set(p.x,SAMP[ci].p.y+3+(p._fy||0),p.z); }
     for(const r of racers){ if(r===p.owner||r.finished||r.spinT>0||r.shieldT>0||r.megaT>0)continue;
       if(Math.hypot(r.x-p.x,r.z-p.z)<5){
         if(NET.on){ const nv=netVictim(p,r,p.glue?'glue':'spin',p.glue?{gl:3.5}:{sp:1.2});
@@ -105978,6 +106341,7 @@ function syncObjects(dt,now){
       const sc=1 - Math.min(0.4, lift*0.1);
       r.shadow.scale.setScalar(sc);
       r.shadow.material.opacity=0.82*sc*sfade;
+      if(r.flier && r.air) flyShadow(r);   // smaller and fainter the higher he flies (see FLY)
     }
     // tail wiggle scaled by speed (smooth per-vertex, no segments)
     // each character swims in their own way (TAIL_STYLE); no entry = the plain sine as ever
@@ -106589,7 +106953,7 @@ function updateCameraCore(dt){
     const rate=dt>0?ldClamp(dh/dt,-3,3):0; CAMFX.rate+=(rate-CAMFX.rate)*Math.min(1,5*dt);
     const swingT=state==='race' && !me.finished ? ldClamp(-(me.slip||0)*0.75, -0.42, 0.42)*(pc ? pc.swing : 1) : 0;
     CAMFX.swing+=(swingT-CAMFX.swing)*Math.min(1,3.2*dt);
-    if(me.air) CAMFX.wasAir=true; else if(CAMFX.wasAir){ CAMFX.wasAir=false; CAMFX.landV-=Math.min(14, 5+Math.abs(me.vy||0)*0.08); }
+    if(me.air) CAMFX.wasAir=true; else if(CAMFX.wasAir){ CAMFX.wasAir=false; CAMFX.landV-=(me.flier && me._flyLand!=null) ? me._flyLand : Math.min(14, 5+Math.abs(me.vy||0)*0.08); if(me.flier) me._flyLand=null; }   // (a flier's own landing dips by how hard he came down: see FLY)
     CAMFX.landV=(CAMFX.landV-CAMFX.land*90*dt)*Math.exp(-9*dt); CAMFX.land+=CAMFX.landV*dt; }
   const pcBack=pc ? (mega?pc.backMega:(tube?(pcFar?-19:pc.backTube):(boost?pc.backBoost:pc.back)))*(pcFar && !tube ? pc.far : 1) : 0;
   const see=pc && !tube && !MAZE ? camSee(me, camHead, pcBack, mega, hold, dt) : null;   // the portrait view adapts to the racer and the road (PCAM)
@@ -106597,6 +106961,7 @@ function updateCameraCore(dt){
   const back=fwd.clone().multiplyScalar((pc ? pcBack-(see ? see.pull : 0) : close ? (mega?-28:(tube?-15:(boost?-16:-17))) : (mega?-42:(tube?-19:(boost?-27:-30))))-6*hold);
   if(CAMFX.swing) back.applyAxisAngle(_vY, CAMFX.swing);
   const want=new T.Vector3(me.x,me.y,me.z).add(back).add(new T.Vector3(0,(see ? see.up : pc ? (mega?pc.upMega:(tube?pc.upTube:(boost?pc.upBoost:pc.up))) : close ? (mega?12:(tube?8.5:(boost?8.5:8))) : (mega?18:(tube?8.5:(boost?11.5:13))))+6*hold+CAMFX.land*1.4,0));
+  const fh=me.flier ? flyCamH(me,dt) : 0; if(fh) want.y+=fh*FLY.CAM_UP;   // a flier up high: the lens a little higher over him, its aim lower (below), so the road under him stays in the picture
   // a spectator's first frame, and each kart it switches to, is a cut: a lerp from wherever the lens sat
   // (the menu, or thirty units of road away) would sweep it through the scenery
   { const dx=me.x-(CAMFX.px??me.x), dy=me.y-CAMFX.py, dz=me.z-CAMFX.pz; CAMFX.px=me.x; CAMFX.py=me.y; CAMFX.pz=me.z;
@@ -106607,6 +106972,7 @@ function updateCameraCore(dt){
   // out of a respawn), easing straight to the new spot passes close over them. It is held out at most of its distance
   if(!tube && state==='race' && raceTime>2.5 && !me.finished){ const dx=camera.position.x-me.x, dz=camera.position.z-me.z, r=Math.hypot(dx,dz), rMin=0.62*Math.hypot(back.x,back.z);
     if(r<rMin){ const k=r>0.01 ? rMin/r : 0; if(k){ camera.position.x=me.x+dx*k; camera.position.z=me.z+dz*k; } else { camera.position.x=me.x+back.x; camera.position.z=me.z+back.z; } } }
+  if(fh) flyCamHold(me);   // ...and never under the road, nor through a tunnel's roof (see FLY)
   if(camShake>0){
     camera.position.x += camTremor(0)*camShake*1.25;
     camera.position.y += camTremor(1)*camShake*1.25;
@@ -106620,6 +106986,7 @@ function updateCameraCore(dt){
   if(see){ const cx=camera.position.x, cz=camera.position.z, lx=look.x-cx, lz=look.z-cz; let dl=Math.atan2(lx,lz)-Math.atan2(me.x-cx,me.z-cz);
     if(dl>Math.PI) dl-=6.283185; else if(dl<-Math.PI) dl+=6.283185;
     if(Math.abs(dl)>pc.frame){ const rot=(dl>0 ? pc.frame : -pc.frame)-dl, c=Math.cos(rot), sn=Math.sin(rot); look.x=cx+lx*c+lz*sn; look.z=cz+lz*c-lx*sn; } }
+  if(fh) look.y-=fh*FLY.CAM_DOWN;
   camAim(look.x,look.y,look.z);
   if(tube && me._bank) camera.rotateZ(_camRoll=-me._bank*0.28);   // lens rolls with the berm bank
   else { const rollT=state==='race' && !me.finished ? ldClamp(-CAMFX.rate*0.035, -0.055, 0.055) : 0;   // lean into the turn
@@ -106757,6 +107124,7 @@ function syncHUD(){
   // and mouse it's the lower-right indicator showing its key, and still clickable.
   { const d=!me.finished ? 'inline-flex' : 'none', b=$('whipbtn'); if(b.style.display!==d) b.style.display=d; }
   $('whipbtn').classList.toggle('ready', whipReady);
+  { const d=(me.flier && !me.finished) ? 'inline-flex' : 'none', b=$('flapbtn'); if(b && b.style.display!==d) b.style.display=d; }   // the Flap button: a flier's only (see FLY)
   // seek knobs only enabled for characters that actually have more than one station —
   // the screen itself (station/clock/speed) always shows regardless
   { const hasAlts=!!chosenType;   // (every racer's dial has the whole band on it now)
@@ -108531,6 +108899,7 @@ function netSnapOf(r){
   // status flags, only when set, so an idle kart costs nothing extra on the wire: the host
   // reads them when it settles hits, everyone draws them (shield, swell, drip, shocked face)
   if(r.shieldT>0) o.sh=1; if(r.megaT>0) o.mg=1; if(r.glueT>0) o.gl=1; if(r.spinT>0) o.sn=1;
+  if(r.flier) flySnap(r,o);   // a flier's flight: his beats, and while he is up how high, gliding or stooping (see FLY)
   // turn rate (rad/s), so a kart mid-corner is extrapolated along its arc rather than off the
   // road; measured between this snapshot and the last, not during a spin, and clamped
   { const now=performance.now(), q=(now-(r._lsT||0))/1000; let w=0;
@@ -108605,6 +108974,7 @@ function netApplySnap(r, dt){
   r.spd=s.sp; r.slip=s.sl; r._bank=s.bk;
   r.lap=s.lap; r.total=s.tot; r.prog=s.prog;
   r.boostT=s.bo?0.6:0; r.drift=s.dr;
+  if(r.flier) flySnapApply(r,s,dt);
   // Status the owner reports: shield, mega swell, glue crawl, a spin. The host skips a kart
   // that is already spinning or shielded when it settles hits, so these stand in for the
   // timers it cannot see — except for a moment after it has just told this kart it was hit,
@@ -110346,6 +110716,7 @@ buildRacers = function(reuse){
       remote: !!(np && (np.ai ? !NET.host : np.id!==NET.self)),
       human: !!(np && !np.ai),
       x:pos.x, z:pos.z, y:pos.y, surfY:gSurf, _bank:-(sg.bank||0)/0.85,
+      flier:FLY_ON && !!t.flier && !MAZE, flapN:0, flapK:0, glide:0, stoop:0, flyLaunch:'flap',   // a racer that can fly (see FLY)
       head:mzG?mzG.head:Math.atan2(sg.t.x,sg.t.z),    // facing along the road where it stands (the maze: its gate)
       spd:0, idx:2, prog:s.u, lap:0, total:0,
       drift:0, driftDir:0, driftCharge:0, hop:0, slip:0,
@@ -110356,6 +110727,7 @@ buildRacers = function(reuse){
       hs: (you || (np && !np.ai && np.id!==NET.self)) ? handlingOf(t.stats) : HANDLING_FLAT
     };
   });
+  FLY_ANY=racers.some(r=>r.flier);
   // a spectator (see SPEC): the host's lineup has no slot of ours, so a hidden kart of our own rides the one we watch
   if(NET.spectate && netSlots && !racers.some(r=>r.you)){
     const t=chosenType||SPERM_TYPES[0], s0=SAMP[2], obj=makeCell(t.hue,t.id); obj.visible=false; scene.add(obj);
@@ -112414,12 +112786,16 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
   const view=r=>({ name:r.name, character:r.id, you:!!r.you, place:r.place, lap:r.lap, total:r3(r.total||0),
     speed:r1(r.spd||0), x:r1(r.x), z:r1(r.z), item:r.item||null, offRoad:!r.air && offOf(r)>HW,
     spinning:(r.spinT||0)>0, boosting:(r.boostT||0)>0, finished:!!r.finished, time:r.finished?r1(r.finishT):null, draft:r3(r.draft||0), slingshots:r.slingN||0,
+    ...(r.flier?{ flier:true, fly:flyView(r) }:{}),   // a flier's flight (see FLY)
     ...(r.obj&&r.obj.userData.expr?{ expression:r.obj.userData.expr.cur }:{}),
     ...(r.obj&&r.obj.userData.beatOf?{ beat:(b=>{ const S=r.obj.userData.db||r.obj.userData.neo; return { bpm:+b.bpm.toFixed(2), phase:+b.phase.toFixed(3), bar:+b.bar.toFixed(3), src:b.src, lockErr:+(b.e||0).toFixed(3), gear:S?(S.gOn?[S.g0,S.g1]:S.g0):null, stroke:S?+S.sig.toFixed(3):null }; })(r.obj.userData.beatOf()) }:{}) });
   const course=()=>({ index:selTrack, name:TRACKS[selTrack].name, laps:lapsOf(), loop:trackLoop, maze:!!MAZE });
   const waitFor=(fn,ms,what)=>new Promise((res,rej)=>{ const t0=performance.now();
     const go=()=>{ if(fn()) return res(); if(performance.now()-t0>ms) return rej(new Error('timed out waiting for '+what+' (state: '+state+')')); setTimeout(go,50); }; go(); });
   // the racing line, read the way the AI reads it: steer for a point 16 samples ahead
+  // ...and, for a flier, it flies by a policy the caller picks (race.drive's `fly`): 'never' (the default: every other test and
+  // diagnostic drives as it always did), 'smart' (the rivals' own brain), 'always' (holds a height), 'stoop' (climbs and dives)
+  let autoFly='never';
   function autoKeys(r, step){
     const look=SAMP[trackLoop?((r.idx|0)+16)%STEPS:Math.min((r.idx|0)+16,STEPS-1)];
     // ...and round a hazard lying on the line ahead, as a player would (on the line it drove into the same Plan B pill on Seraphina every
@@ -112432,6 +112808,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     if(d>0.04) k.push('arrowleft'); else if(d<-0.04) k.push('arrowright');   // (left key = positive steer)
     if(slideFits(r,d)) k.push('shift');                                         // (drifts the way the rivals do: see slideFits)
     if(r.item && !(r._roll>0) && step%30<15) k.push(' ');                      // use an item once the roulette stops
+    if(r.flier && autoFly!=='never'){ const q=flyThink(r,1/60,autoFly); if(q.flap) k.push('i'); if(q.stoop) k.push('arrowdown'); }   // (Flap held or not; the brake in the air is the stoop)
     return k;
   }
   const STUDIO={on:false, lights:[], course:[]};
@@ -112477,14 +112854,16 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     'race.state': ()=>({ state, manual:SIM.manual, raceTime:r1(raceTime), course:course(), music:musicBeat(),
       standings:[...racers].sort((a,b)=>a.place-b.place).map(view) }),
 
-    'race.drive': async ({seconds=5, autopilot=true, keys:extra=[], untilFinish=false}={})=>{
+    'race.drive': async ({seconds=5, autopilot=true, keys:extra=[], untilFinish=false, fly='never'}={})=>{
       if(state!=='race') throw new Error('no race is running (state: '+state+') — race_start first');
+      if(!['never','smart','always','stoop'].includes(fly)) throw new Error('fly is never, smart, always or stoop'); autoFly=fly;
       if(autopilot && MAZE) throw new Error('autopilot does not know the maze — drive it with keys');
       if(!SIM.manual){ SIM.manual=true; SIM.t=performance.now()/1000; }
       const m=me(), dt=1/60, n=Math.round(seconds/dt), t0=raceTime;
       const M={ distance:0, offRoadSeconds:0, airSeconds:0, minSpeed:Infinity, maxSpeed:0, speedSum:0, steps:0,
                 laps:[], spins:0, placeChanges:[], itemsPicked:[], itemsUsed:[], boosts:0, faces:{} };
       let px=m.x, pz=m.z, lap=m.lap, place=m.place, item=m.item, spin=(m.spinT||0)>0, boost=(m.boostT||0)>0, lapT=t0;
+      const FM=m.flier ? { beats:m.flapN|0, high:0, own:0, glide:0, stoop:0, top:0, lat:0, off:0 } : null;   // a flier: what his flight did over the stretch
       let ended='time';
       // whole frames, not just the race: the course's own world runs every step too (Victoria's posters tearing as the pack
       // passes, Eve's garden answering it), so a drive leaves the course exactly as playing it would; nothing is drawn
@@ -112496,6 +112875,8 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         M.steps++; M.distance+=Math.hypot(m.x-px, m.z-pz); px=m.x; pz=m.z;
         M.speedSum+=m.spd; M.minSpeed=Math.min(M.minSpeed,m.spd); M.maxSpeed=Math.max(M.maxSpeed,m.spd);
         if(m.air) M.airSeconds+=dt; else if(offOf(m)>HW) M.offRoadSeconds+=dt;
+        if(FM && m.air){ const fh=flyH(m); if(m._flyOwn) FM.own+=dt; if(fh>=FLY.BAND) FM.high+=dt; if(m.glide) FM.glide+=dt; if(m.stoop) FM.stoop+=dt; if(fh>FM.top) FM.top=fh;
+          const q=flyView(m); if(Math.abs(q.lat)>FM.lat) FM.lat=Math.abs(q.lat); if(m._flyOwn && Math.abs(q.lat)>HW) FM.off+=dt; }
         if(m.lap>lap){ M.laps.push({ lap:m.lap, at:r1(raceTime), split:r1(raceTime-lapT) }); lapT=raceTime; lap=m.lap; }
         if(m.place!==place){ M.placeChanges.push({ at:r1(raceTime), from:place, to:m.place }); place=m.place; }
         if(m.item!==item){ if(m.item) M.itemsPicked.push(m.item); else M.itemsUsed.push(item); item=m.item; }
@@ -112504,13 +112885,14 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         if(m.obj && m.obj.userData.expr){ const f=m.obj.userData.expr.cur; M.faces[f]=(M.faces[f]||0)+dt; }   // what his face did, and for how long
         if(untilFinish && m.finished){ ended='finished'; break; }
         if(i%240===239) await new Promise(r=>setTimeout(r,0));   // let the page breathe (and the socket answer) on long drives
-      } } finally { SIM.busy=false; }
+      } } finally { SIM.busy=false; autoFly='never'; }
       hold([]);
       const secs=M.steps*dt;
       return { simulated:r1(secs), ended, raceTime:r1(raceTime), state,
         you:{ ...view(m), distance:Math.round(M.distance), avgSpeed:r1(M.steps?M.speedSum/M.steps:0),
               minSpeed:r1(M.steps?M.minSpeed:0), maxSpeed:r1(M.maxSpeed), offRoadSeconds:r1(M.offRoadSeconds), airSeconds:r1(M.airSeconds),
               lapsCompleted:M.laps, spins:M.spins, boosts:M.boosts, placeChanges:M.placeChanges, itemsPicked:M.itemsPicked, itemsUsed:M.itemsUsed,
+              ...(FM?{ flight:{ policy:fly, beats:(m.flapN|0)-FM.beats, ownSeconds:r1(FM.own), highSeconds:r1(FM.high), glideSeconds:r1(FM.glide), stoopSeconds:r1(FM.stoop), topHeight:r1(FM.top), widest:r1(FM.lat), offRoadSeconds:r1(FM.off) } }:{}),
               ...(Object.keys(M.faces).length?{ expressions:Object.fromEntries(Object.entries(M.faces).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,r1(v)])) }:{}) },
         standings:[...racers].sort((a,b)=>a.place-b.place).map(r=>({ place:r.place, name:r.name, character:r.id, lap:r.lap, total:r3(r.total||0), finished:!!r.finished, time:r.finished?r1(r.finishT):null })) };
     },
@@ -113009,7 +113391,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         const lane=((((r.you && typeof at==='number' && k>0)? k-1 : k)%3)-1)*Math.min(6, HW*0.4);   // (a staged place sits in the tow of the racer ahead)
         r.x=sp.p.x+sp.n.x*lane; r.z=sp.p.z+sp.n.z*lane; r.y=sp.p.y+Math.sin(sp.bank||0)*lane+HOVER_H; r.surfY=r.y-HOVER_H;
         r.head=Math.atan2(sp.t.x, sp.t.z); r.idx=idx; r.lap=lap; r.prog=u; r.total=lap+u; r._cp=trackLoop && u>0.4;
-        r.spd=Math.max(r.spd||0, MAXV*0.75); r.air=false; r.vy=0; r.hop=0; r.spinT=0; r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r.offT=0;
+        r.spd=Math.max(r.spd||0, MAXV*0.75); r.air=false; r.vy=0; r.hop=0; r.spinT=0; r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r.offT=0; if(r.flier){ flyDown(r); r._fb=null; }
         r.finished=false; r.draft=0; r.draftCharge=0; });
       rank(); const m=me(); if(m) m._camSnap=true; CAMFX.prevHead=null; CAMFX.px=null; SIM.warped=3;
       syncObjects(0, SIM.manual?SIM.t:performance.now()/1000);
@@ -113101,7 +113483,17 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
           note:'overBright: share of the picture brighter than the threshold (what blooms). glowArea: share where the glow adds more than 4% of white. Map: the picture in grey, glow in yellow, over-bright with no glow in pink.' };
       } finally { SIM.hold=wasHold; }
     },
-    'race.fx': ({slipstream, edenLive, flowBody:fb, tail, lux, boost, hit}={})=>{ let paced;
+    'race.fx': ({slipstream, edenLive, flowBody:fb, tail, lux, boost, hit, fly}={})=>{ let paced;
+      // fly: stage a flier's flight (see FLY). {on:false} throws the switch (fliers are karts; true: fliers again). {height:h} puts
+      // YOUR racer (or `racer`) h above his riding height, flying on his own wings (glide:true as if Flap were already held, so a
+      // held key glides and does not beat; vy: his vertical speed); {hazard:d} lays a spin hazard on the road d ahead of him
+      let flew; if(fly){ if(fly.on!==undefined) flySwitch(!!fly.on);
+        const m=racers.find(r=>fly.racer?(r.name===fly.racer||r.id===fly.racer):r.you); if(!m) throw new Error('no such racer');
+        if(fly.height!==undefined){ if(!m.flier) throw new Error(m.name+' is not a flier'); if(state!=='race') throw new Error('no race is running');
+          const h=Math.max(0,+fly.height||0); m.y=flyGround(m)+h; m.vy=+fly.vy||0; m.air=h>0; m._flyOwn=h>0; m.flyLaunch='flap'; m.glide=0; m.stoop=0; m._flyDrop=0; m._fWas=!!fly.glide; m._fIn=!!fly.glide; m.spinT=0; }
+        if(fly.hazard!==undefined){ const d=+fly.hazard||40, bx=m.x+Math.sin(m.head)*d, bz=m.z+Math.cos(m.head)*d, i=nearest(bx,bz,m.y), mesh=new T.Mesh(new T.IcosahedronGeometry(3,0), new T.MeshPhongMaterial({color:0xb06dff,emissive:0x3a1a66,flatShading:true}));
+          mesh.position.set(bx, SAMP[i].p.y+2.5, bz); scene.add(mesh); hazards.push({mesh, x:bx, z:bz, life:+fly.life||8, owner:null, arm:0}); }
+        flew={ on:FLY_ON, racer:m.name, flier:!!m.flier, ...(m.flier?flyView(m):{}) }; }
       // hit: spin YOUR racer out for that many seconds, as a rival's item does (half its speed gone)
       if(hit!==undefined){ const m=racers.find(r=>r.you); if(!m || state!=='race') throw new Error('no race is running'); m.spinT=Math.max(m.spinT||0, Math.max(0.1,Math.min(3,+hit||1))); m.spd*=0.5; }
       // boost: give YOUR racer a boost of that kind, as the game does (BOOST: driftS, driftL, land, sling, pad, start, item)
@@ -113128,7 +113520,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       const me=racers.find(r=>r.you), fa=me&&me.obj&&me.obj.userData.flow&&me.obj.userData.flow.a, act={};   // what your tail is acting right now
       if(fa) for(const k of FLOW_ACT.keys.concat(['kick','snap'])) act[k]=+fa[k].toFixed(3);
       { const m0=racers.find(r=>r.you), rc=!!m0 && (state==='race'||state==='done'); luxAirNow(0, m0, rc); if(SIM.manual) luxWarpStep(0, m0, rc); }   // (a tool steps the game without drawing every step: the air as it stands now, not as of the last frame drawn)
-      return { slipstream:DRAFT_FX.force, edenLive:EDEN_CALL.gain>0, flowBody:FLOW.all?'all':FLOW.on, flowIds:Object.keys(FLOW_IDS), tail:FLOW.force, tailAct:fa?act:null,
+      return { ...(flew?{ fly:flew }:{}), slipstream:DRAFT_FX.force, edenLive:EDEN_CALL.gain>0, flowBody:FLOW.all?'all':FLOW.on, flowIds:Object.keys(FLOW_IDS), tail:FLOW.force, tailAct:fa?act:null,
         lux:{ on:LUX.on, ok:LUX.ok, why:LUX.why||undefined, target:LUX.type, msaa:LUX.msaa, aa:LUX.msaa?'msaa':'fxaa', scale:LUX.scale, size:[LUX.w,LUX.h], auto:LUX.auto, pace:{ ms:+LUX.ema.toFixed(1), base:LUX.base==null?null:+LUX.base.toFixed(1), lite:LUX.lite, trials:LUX.trials }, paced, depth:LUX.depth, smoothing:!!(LUX.mOut && LUX.mOut.uniforms.uFxaa.value>0.5), light:Object.assign({bloom:LUX.bloom, thr:LUX.thr, knee:LUX.knee, vig:LUX.vig}, LUX.air, (TRACKS[selTrack]||{}).lux, LUX.live, LUX.force), ripples:LUX.rip.length, warp:+LUX.wp.toFixed(3) }, boosts:BOOST }; },
 
     'race.motion': async ({racer, seconds=3, still=false, autopilot=true, series=false}={})=>{
