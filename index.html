@@ -92345,7 +92345,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      fast up or down, how many beats he has been given, are the wings held, is he diving. The kit reads; it never writes
   const ST=BIRD_STYLES[D.styleF||TGL_FLAP||TGB.style]||BIRD_STYLES.gull, HD=D.hand, SK=D.sk, EM=D.em, FP=D.fp, FLY=HD.on ? HD : R, flier=HD.on || !!R.flier;
   const hgt=!air ? 0 : HD.on ? HD.h : (R.y!=null && R.surfY!=null ? Math.max(0, R.y-(R.surfY+HOVER_H)) : 0), vyA=air ? (FLY.vy||0) : 0, stooping=air && !!FLY.stoop, kite=air && !stooping && (HD.on ? !!HD.kite : flier && sp<0.26) ? 1 : 0;
-  let tdn=9; if(air && vyA<0) tdn=HD.on ? hgt/-vyA : (vyA+Math.sqrt(vyA*vyA+190*hgt))/95;   // (how long until he is down)
+  let tdn=9; if(air && vyA<0) tdn=HD.on || FLY.glide ? hgt/-vyA : (vyA+Math.sqrt(vyA*vyA+190*hgt))/95;   // (held, the wings hold his sink: he does not fall faster)   // (how long until he is down)
   if(air && !D.pAf && flier && FLY.flyLaunch!=='pad') D.toT=now; D.pAf=air;
   // ---- a ROOF over him (a tunnel, a bridge; or the ceiling coming down ahead of one: FLY.ROOF, flyRoof). Up against it the
   //      physics may push him down hard: that is not a landing. And his wings must stay under it: the room over his shoulders
@@ -92378,7 +92378,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      glides, he beats by himself: on the music's beat, or one beat after another for a style that runs on
   D.rest=false;   // (set again below, each frame, while a burst's glide lasts)
   { const m=EM, fN=FLY.flapN|0, press=(k, kt)=>{ const un=m.uneven>0.05 ? 1+0.7*m.uneven*(D.nr()-0.5) : 1; SK.cnt++; const fail=m.fail>0.5 && SK.cnt%3===0, pw=now-D.toT<1.2 || vyA>9;
-        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n; SK.x0=FP.x; SK.sw0=FP.sw; if(air && !stooping){ const MM=D.M; for(const k3 in MM) if(k3!=='mill') MM[k3]=k3==='fly' ? Math.max(MM[k3], 1-MM.mill) : 0; for(const Wq of D.wings){ Wq.ev[1]=Math.min(0,Wq.ev[1]); Wq.wv[1]=Math.min(0,Wq.wv[1]); } }   // (the wings are the beat's from this frame: it starts from where they are)
+        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n; SK.x0=FP.x; SK.sw0=FP.sw; if(air && !stooping) for(const Wq of D.wings){ Wq.ev[1]=Math.min(0,Wq.ev[1]); Wq.wv[1]=Math.min(0,Wq.wv[1]); }   // (the wings are the beat's from this frame: it starts from where they are, an upward swing stopped)
         { const a=D.wings[0].w, b=D.wings[1].w, eL=Math.atan2(a[1], Math.hypot(a[0],a[2])||1), eR=Math.atan2(b[1], Math.hypot(b[0],b[2])||1); SK.a0=0.5*(eL+eR); SK.d0[0]=eL-SK.a0; SK.d0[1]=eR-SK.a0; } };   // (the downstroke starts from where each wing IS, on the frame of the press)
     if(D.pN!==fN){ if(D.pN!=null && fN>D.pN && flier && !P) press(FLY.flapK!=null ? FLY.flapK : 1, 1); D.pN=fN; }
     else if(air && !P && !rm && !stooping && !landing){ const drv=HD.on ? !HD.auto : (!!R.flier && R.flyLaunch!=='pad'), done=now>=SK.t0+SK.T*SK.n;
