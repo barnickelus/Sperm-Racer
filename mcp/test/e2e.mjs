@@ -1107,8 +1107,8 @@ await check('flight: Tony Gabbiano is a flier; on the grid he is on the road; a 
   assert.ok(glide.glide === 1 && glide.vy > -6.5 && glide.vy < -5, 'held, he glides, sinking slowly: ' + JSON.stringify(glide));
   assert.ok(fall.fly.vy < -30 && glide.height > fall.fly.height + 3, `let go he comes down faster (after 0.4 s he is at ${fall.fly.height}, gliding at ${glide.height})`);
   // the stoop: faster down than a fall, and the height becomes speed; touching down out of it is paid with a boost
-  await open(); await stage({ height: 12 }); d = await byHand(0.3, ['arrowdown']); const stoop = await you();
-  await open(); await stage({ height: 12 }); await byHand(0.3, []); const drop = await you();
+  await open(); await stage({ height: 16 }); d = await byHand(0.4, ['arrowdown']); const stoop = await you();   // (a dive of about 13: the speed it makes is 0.4 a unit of height)
+  await open(); await stage({ height: 16 }); await byHand(0.4, []); const drop = await you();
   assert.ok(stoop.fly.stoop === 1 && stoop.fly.vy < drop.fly.vy - 10 && stoop.fly.height < drop.fly.height - 1.5, `the stoop is faster down (vy ${stoop.fly.vy} against ${drop.fly.vy})`);
   assert.ok(stoop.speed > drop.speed + 2, `and adds speed (${stoop.speed} against ${drop.speed})`);
   await open(); await stage({ height: 16 }); d = await byHand(0.9, ['arrowdown']); me = await you();
