@@ -1074,6 +1074,84 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
+await check('flight: Tony Gabbiano is a flier; on the grid he is on the road; a beat of his wings lifts him and is counted; held, he sinks slower than let go; a stoop is faster down, adds speed and is paid on landing, a hop is not; up HIGH a boost pad and a hazard under him do nothing and LOW they do; he cannot pass the ceiling by flapping nor leave the corridor in the air; hit in the air he comes down; switched off, a press does nothing; a racer that is not a flier ignores the key', async () => {
+  const you = async () => json(await call('race_state')).standings.find(r => r.you);
+  const drive = async (seconds, keys = [], more = {}) => json(await call('race_drive', { seconds, keys, ...more })).you;
+  const byHand = async (seconds, keys = []) => json(await call('race_drive', { seconds, autopilot: false, keys: ['arrowup', ...keys] })).you;   // (straight on: no drift's mini-turbo, no swerve round a hazard)
+  const stage = async (fly) => json(await call('race_fx', { fly })).fly;
+  json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', difficulty: 'medium', seed: 3 })); json(await call('race_start'));
+  await stage({ quiet: true });   // (the rivals keep their items: a stray shot would end a flight staged for something else)
+  let me = await you();
+  assert.ok(me.flier === true && me.fly && me.fly.on, 'he is a flier');
+  assert.ok(!me.fly.air && me.fly.height === 0 && me.fly.flapN === 0, 'on the grid he is on the road: ' + JSON.stringify(me.fly));
+  const BAND = 4;   // (the flight contract's: LOW under 4 above his riding height, HIGH from 4 up)
+  // a stretch of open road with nothing on it: the widest gap between the course's pads, boxes, ramps and hazards that is under open sky
+  const F = json(await call('race_features'));
+  const marks = [0, 1, ...F.jumps.map(j => j.at), ...F.boostPads, ...F.itemBoxes, ...F.hazards.map(h => h.at)].sort((a, b) => a - b);
+  const gaps = marks.slice(1).map((m, i) => ({ a: marks[i], len: m - marks[i] })).sort((x, y) => y.len - x.len);
+  let at = null, CEIL = 0;
+  for (const g of gaps.slice(0, 6)) { json(await call('race_warp', { to: g.a + Math.min(0.012, g.len * 0.15), you: 'front', spread: 60 })); const q = (await you()).fly; if (q.ceiling >= 19.9) { at = g.a + Math.min(0.012, g.len * 0.15); CEIL = q.ceiling; break; } }
+  assert.ok(at != null, 'a stretch of open road to fly over');
+  const open = async () => { json(await call('race_warp', { to: at, you: 'front', spread: 60 })); };
+  // a beat: one press lifts him off the road and is counted
+  let d = await drive(0.05, ['i']); me = await you();
+  assert.ok(me.fly.air && me.fly.own && me.fly.flapN === 1 && me.fly.flapK > 0.8 && me.fly.launch === 'flap' && me.fly.vy > 20, 'a press is one beat, and lifts him: ' + JSON.stringify(me.fly));
+  d = await drive(0.15); me = await you();
+  assert.ok(me.fly.height > 3 && me.fly.flapN === 1, 'he is off the road on it: ' + JSON.stringify(me.fly));
+  // ...and a hop and a landing is paid nothing
+  d = await byHand(1.2, []); me = await you();
+  assert.ok(!me.fly.air && d.boosts === 0 && !me.boosting, 'a hop and a landing gives no boost: ' + JSON.stringify({ boosts: d.boosts, fly: me.fly }));
+  // held he glides; let go he falls: from the same height over the same road
+  await open(); await stage({ height: 12, glide: true }); await byHand(0.4, ['i']); const glide = (await you()).fly;
+  await open(); await stage({ height: 12 }); await byHand(0.4, []); const fall = await you();
+  assert.ok(glide.glide === 1 && glide.vy > -6.5 && glide.vy < -5, 'held, he glides, sinking slowly: ' + JSON.stringify(glide));
+  assert.ok(fall.fly.vy < -30 && glide.height > fall.fly.height + 3, `let go he comes down faster (after 0.4 s he is at ${fall.fly.height}, gliding at ${glide.height})`);
+  // the stoop: faster down than a fall, and the height becomes speed; touching down out of it is paid with a boost
+  await open(); await stage({ height: 12 }); d = await byHand(0.3, ['arrowdown']); const stoop = await you();
+  await open(); await stage({ height: 12 }); await byHand(0.3, []); const drop = await you();
+  assert.ok(stoop.fly.stoop === 1 && stoop.fly.vy < drop.fly.vy - 10 && stoop.fly.height < drop.fly.height - 1.5, `the stoop is faster down (vy ${stoop.fly.vy} against ${drop.fly.vy})`);
+  assert.ok(stoop.speed > drop.speed + 2, `and adds speed (${stoop.speed} against ${drop.speed})`);
+  await open(); await stage({ height: 16 }); d = await byHand(0.9, ['arrowdown']); me = await you();
+  assert.ok(!me.fly.air && d.boosts >= 1, 'touching down out of a real stoop gives a boost: ' + JSON.stringify({ boosts: d.boosts, fly: me.fly }));
+  // the ceiling: beat after beat, he does not pass it
+  await open(); let top = 0, beats = 0;
+  for (let i = 0; i < 36; i++) { const a = await drive(0.05, ['i']), b = await drive(0.1); top = Math.max(top, a.flight.topHeight, b.flight.topHeight); beats += a.flight.beats; }
+  assert.ok(beats >= 30, 'he beat ' + beats + ' times');
+  assert.ok(top > CEIL * 0.7 && top <= CEIL + 1, `and cannot pass the ceiling by flapping (he reached ${top}; the ceiling is ${CEIL}, and the road may fall away under him by a little)`);
+  // the corridor: full lock in the air, and the walls hold him as they hold a kart; past the road's edge the air is slow
+  await open(); await stage({ height: 16, glide: true }); d = await byHand(2.5, ['i', 'arrowleft']);
+  assert.ok(d.flight.ownSeconds > 1.2, 'he is in the air for it: ' + JSON.stringify(d.flight));   // (the glide ends where the banking brings the road up to him)
+  assert.ok(d.flight.widest > 22 && d.flight.widest <= 22 * 2.2 + 1, `he cannot leave the corridor in the air (${d.flight.widest} from the middle of the road at the most; the wall is at ${(22 * 2.2).toFixed(1)} inside the bend and ${(22 * 1.28).toFixed(1)} outside it)`);
+  assert.ok(d.flight.offRoadSeconds > 0.4 && d.minSpeed < 95, `and past the road's edge the air is as slow as the verge (down to ${d.minSpeed})`);
+  // up HIGH a hazard under him does nothing; LOW it spins him, and spun in the air he comes down
+  await open(); await stage({ height: 11, glide: true, hazard: 60, life: 1.5 }); d = await byHand(0.9, ['i']); me = await you();
+  assert.ok(d.spins === 0 && me.fly.air && me.fly.band === 'high', 'up HIGH he passes over a hazard: ' + JSON.stringify({ spins: d.spins, fly: me.fly }));
+  await open(); await stage({ height: 3, glide: true, hazard: 30, life: 1.5 }); d = await byHand(0.5, ['i']); me = await you();
+  assert.ok(d.spins === 1, 'LOW, the same hazard spins him: ' + JSON.stringify({ spins: d.spins, fly: me.fly }));
+  await open(); await stage({ height: 12, glide: true }); json(await call('race_fx', { hit: 1.2 })); d = await drive(0.75, ['i']); me = await you();
+  assert.ok(me.spinning && !me.fly.air && me.fly.height === 0 && me.fly.glide === 0, 'hit in the air he comes down to the road, Flap held or not: ' + JSON.stringify(me.fly));
+  json(await call('race_drive', { seconds: 1.5 }));
+  // a boost pad: up HIGH he is over it, LOW he is on it
+  let pad = -1;
+  for (let k = 0; k < F.boostPads.length && pad < 0; k++) { json(await call('race_warp', { pad: k, lead: 45, you: 'front', spread: 60 })); if ((await you()).fly.ceiling >= 19.9) pad = k; }
+  assert.ok(pad >= 0, 'a boost pad under open sky');
+  await stage({ height: 13, glide: true }); d = await byHand(1.0, ['i']); me = await you();
+  assert.ok(d.boosts === 0 && !me.boosting && me.fly.height >= BAND, 'up HIGH a boost pad under him does nothing: ' + JSON.stringify({ boosts: d.boosts, fly: me.fly }));
+  json(await call('race_warp', { pad, lead: 45, you: 'front', spread: 60 })); await stage({ height: 3.5, glide: true }); d = await byHand(0.6, ['i']);
+  assert.ok(d.boosts >= 1 && d.flight.topHeight < BAND, 'LOW, he takes it as a kart does: ' + JSON.stringify({ boosts: d.boosts, flight: d.flight }));
+  // the switch: off, he is a kart and a press does nothing
+  await open(); let sw = await stage({ on: false }); me = await you();
+  assert.ok(sw.on === false && !me.flier, 'flight switched off: he is no flier');
+  d = await drive(0.5, ['i', 'f']);
+  assert.ok(d.airSeconds === 0, 'and a press does nothing (' + d.airSeconds + ' s in the air)');
+  sw = await stage({ on: true }); await drive(0.05); d = await drive(0.2, ['i']);   // (a beat is a press: the key let go first)
+  assert.ok(sw.on === true && d.airSeconds > 0, 'switched on again, he flies');
+  // a racer that is not a flier ignores the key
+  json(await call('race_setup', { course: 'Victoria', character: 'guido', difficulty: 'medium', seed: 3 })); json(await call('race_start'));
+  json(await call('race_warp', { to: at, you: 'front', spread: 60 })); d = await drive(0.6, ['i', 'f']); me = await you();
+  assert.ok(!me.flier && !me.fly && d.airSeconds === 0 && !d.flight, 'Tony the Guido ignores the key: ' + JSON.stringify({ air: d.airSeconds }));
+});
+
 await check('no page errors through all of it', async () => {
   const l = json(await call('page_logs', { level: 'error' }));
   assert.deepEqual(l.entries, []);

@@ -104175,10 +104175,12 @@ function slideFits(r,d){
  * A HIT in the air (r.spinT) and he falls to the road, spinning (flyFall: the spin's early return skips the air physics).
  *
  * THE ROOF (flyRoof). The ceiling is FLY.CEIL over open road. In a tunnel it is the tunnel's own headroom less his crest
- * and a margin, lower towards the tunnel's sides as its arch is (FLY.TUN: the roof over the middle of the road and over
- * its edge, measured per kind of tunnel with the bridge's race.flyroom); under the deck of a figure-8's bridge it is what
- * the deck leaves. It comes down ahead of a mouth and lifts after it at FLY.SLOPE of height to a unit of road, so he is
- * eased under the roof, never knocked. The chase camera is held under the same roof and over the road (flyCamHold).
+ * and a margin, lower towards the tunnel's sides as its arch is (FLY.ROOF: each course's tunnels as measured, with the
+ * bridge's race.flyroom: a course whose scenery changes over the road should be measured again); under a figure-8's
+ * bridge it is what the deck, or the hoops under it, leave. It comes down ahead of a mouth and lifts after it at
+ * FLY.SLOPE of height to a unit of road, so he is eased under the roof, never knocked. The chase camera is held under
+ * the same roof and over the road (flyCamHold). Only tunnels and bridges are roofs: a gantry, a banner or a lamp over
+ * open road is not (he flies through it), and race.flyroom lists those too.
  *
  * THE ITEMS, against a flier up HIGH (LOW, he is a kart to all of them):
  *   boost, shield, mega   his own: they work in the air as on the road (a mega flier up HIGH rams nobody below).
@@ -104229,26 +104231,34 @@ const FLY={
   STOOP_GAIN:0.8,    // ...and each unit of height given up in it is this much speed (never past the boost speed)
   STOOP_MIN:8,       // a stoop from this high or higher is a real one: touching down out of it gives a boost
   LAND_T:[0.18,0.42],// that boost, in seconds: for a stoop of STOOP_MIN, and for one from the ceiling
-  SLOPE:0.14,        // the ceiling comes down to a roof (and lifts after it) by this much height to a unit of road
+  SLOPE:0.1,         // the ceiling comes down to a roof (and lifts after it) by this much height to a unit of road
   PUSH:60,           // ...and a flier found over it is brought under at this speed at the most
   CREST:9, SPAN:8, CLEAR:1.2,   // what he needs of a roof: his crest above his own centre, half his wings' spread, and a margin
   DECK:3,            // a bridge's deck (a figure-8's crossing) is this thick under its road
-  // the roofs of the tunnels, above the road: over its middle and over its edge. The default is the ring tunnel the
-  // courses share (a torus of HW+5.5 about a point 1 over the road, its tube 3 thick); a course with a tunnel of its own
-  // names it (TRACKS[i].flyRoof=[middle, edge]), or is listed here by the flag that builds it.
-  TUN:{ ring:[25.5, 11.8] },
+  // THE ROOFS, by course (its name): what its tunnels (TRACKS[i].tunnels) put over the road, measured with the bridge's
+  // race.flyroom (rays straight up from the road, across its width, all along it). A course not listed has the ring tunnel
+  // most courses share: hoops of HW+5.5 about a point 1 over the road, their tube 3 thick, so HW+2.5 inside. 0: nothing
+  // within reach over its tunnels (a set of posters, a canyon, an arch 38 up). [middle, edge]: a roof that high over the
+  // middle of the road and over its edge (the lowest found, the banking in it). {R, spans}: hoops of that inner radius
+  // over those stretches of the lap, where the course lists no tunnel (Nova's tube).
+  ROOF:{ ring:{R:HW+2.5}, Victoria:0, Pixie:0, Vera:0, Perla:0, Ophelia:0, Eve:0, Stacey:0, Iris:0, Tessa:0, Namie:0,
+    Trixie:[22.2,22.2], Sienna:[22.4,22.4], Rosalie:[22.9,22.9], Marina:[19.4,19.4], Lily:[30.6,30.6], Felicity:[27.1,27.1], Lucy:[29,29],
+    Felicia:[28.6,15.2], Aurora:[28.6,15.2], Nova:{R:23, spans:[[0.872,0.985]]} },
+  HOOP:30.5,         // a figure-8's bridge: where the road above is in a ring tunnel its hoops hang this far under it
   // the rival's brain (and the autopilot's 'smart')
   OVER:8.5,          // how high it goes to clear something on the road
   CRUISE:13,         // how high it climbs to glide a clear straight
   CRUISE_EVERY:[7,16],   // ...and how often it thinks of it (seconds, between these)
   HOLD:10,           // the autopilot's 'always': the height it holds
   // the camera and the shadow
-  CAM_UP:0.22,       // the chase lens rises by this much of his height (on top of following him up)
-  CAM_DOWN:0.55,     // ...and aims this much of it lower, so the road under and ahead of him stays in the picture
-  CAM_EASE:4,        // how fast it takes his height up (1/s)
+  CAM_UP:0.1,        // the chase lens stays by the road as he climbs: it rises by only this much of his height,
+  CAM_LOOK:0.28,     // ...aims this much of it higher (between him and his shadow),
+  CAM_BACK:1.1,      // ...and draws back by this much of it, so he climbs up the picture and his shadow stays in it on the road
+  CAM_EASE:10,       // how fast it takes his height up (1/s)
   CAM_FLOOR:3,       // the lens is never nearer the road than this
   CAM_ROOF:2,        // ...nor nearer a roof
-  SHADOW:[0.5,0.38]  // at the ceiling his shadow is this much of its size, and this much of its strength
+  SHADOW:[0.65,0.7], // at the ceiling his shadow is this much of its size, and this much of its strength
+  RING:[1.3,1.05,0.9] // the ring round it: its size by the road and at the ceiling (1: a ring of radius 3.5), and its strength
 };
 // how high above his riding height a racer is (0 on the road)
 function flyH(r){ return r.y-((r.surfY!==undefined?r.surfY:r.y-HOVER_H)+HOVER_H); }
@@ -104275,33 +104285,37 @@ function flyOnBeat(){
   else { if(typeof DBC==='undefined' || !(DBC.t===DBC.t) || Math.abs(performance.now()/1000-DBC.real)>0.3) return false; ph=DBC.phase; }
   return ph<FLY.BEATWIN || ph>1-FLY.BEATWIN;
 }
-// ---- THE ROOF: how high he may fly over each sample of the road (c over its middle, e over its edge), and the roof
-// itself over the road where there is one (rt, re: for the camera). Built once a course, when a flier first asks.
-const FLY_ROOF={ key:null, n:0, c:null, e:null, rt:null, re:null };
+// ---- THE ROOF: how high he may fly over each sample of the road (c over its middle, e over its edge: the ceiling, already
+// eased down to a roof and up from it), and the roof itself where there is one (k its kind: 1 a ring of inner radius a about a
+// point 1 over the road, 2 an arch a over the middle and b over the edge). Built once a course, when a flier first asks.
+const FLY_ROOF={ key:null, n:0, trk:-1, c:null, e:null, k:null, a:null, b:null };
 function flyRoof(){
   const R=FLY_ROOF; if(R.key===SAMP[0] && R.n===STEPS && R.trk===selTrack) return R;
   const F=FLY, N=STEPS, T2=TRACKS[selTrack]||{}, body=HOVER_H+F.CREST+F.CLEAR;
-  const c=new Float32Array(N).fill(F.CEIL), e=new Float32Array(N).fill(F.CEIL), rt=new Float32Array(N).fill(1e9), re=new Float32Array(N).fill(1e9);
-  const roof=(i,top,edge)=>{ if(top<rt[i]){ rt[i]=top; re[i]=edge; } c[i]=Math.min(c[i], Math.max(0,top-body)); e[i]=Math.min(e[i], Math.max(0,edge-body)); };
-  let tun=T2.flyRoof||null; if(!tun) for(const k in F.TUN) if(k!=='ring' && T2[k]){ tun=F.TUN[k]; break; }
-  if(!tun) tun=F.TUN.ring;
-  if(T2.tunnels) for(const [a,b] of T2.tunnels){ const i0=Math.floor(a*N), i1=Math.floor(b*N);
-    for(let i=i0;i<=i1;i++){ if(!trackLoop && i>=N) break; roof(((i%N)+N)%N, tun[0], tun[1]); } }
-  // a strand of the same course passing overhead: the deck of a figure-8's bridge
+  const c=new Float32Array(N).fill(F.CEIL), e=new Float32Array(N).fill(F.CEIL), k=new Uint8Array(N), a=new Float32Array(N), b=new Float32Array(N);
+  const put=(i,kind,A,B)=>{ const top=kind===1?1+A:A, edge=kind===1?1+Math.sqrt(Math.max(0,A*A-HW*HW)):B;
+    if(k[i] && (k[i]===1?1+a[i]:a[i])<=top) return; k[i]=kind; a[i]=A; b[i]=B; c[i]=Math.min(c[i],Math.max(0,top-body)); e[i]=Math.min(e[i],Math.max(0,edge-body)); };
+  const span=(u0,u1,q)=>{ const i0=Math.floor(u0*N), i1=Math.floor(u1*N); for(let i=i0;i<=i1;i++){ if(!trackLoop && i>=N) break; const j=((i%N)+N)%N; if(q.R) put(j,1,q.R,0); else put(j,2,q[0],q[1]); } };
+  const row=F.ROOF[T2.name], q=row===undefined ? F.ROOF.ring : row;   // (a course not listed has the ring tunnel)
+  if(q && q.spans) for(const [u0,u1] of q.spans) span(u0,u1,q); else if(q && T2.tunnels) for(const [u0,u1] of T2.tunnels) span(u0,u1,q);
+  // a strand of the same course passing overhead: a figure-8's bridge. Its deck, or the hoops of its tunnel hanging under it
   if(trackCross) for(let i=0;i<N;i++){ const p=SAMP[i].p;
     for(let j=0;j<N;j+=2){ const dj=Math.abs(j-i); if(dj<40 || N-dj<40) continue;   // (not the same strand, climbing)
-      const q=SAMP[j].p, dy=q.y-p.y; if(dy<8 || dy>70) continue; const dx=q.x-p.x, dz=q.z-p.z;
-      if(dx*dx+dz*dz<HW*HW*2.6) roof(i, dy-F.DECK, dy-F.DECK); } }
+      const s2=SAMP[j].p, dy=s2.y-p.y; if(dy<8 || dy>70) continue; const dx=s2.x-p.x, dz=s2.z-p.z;
+      if(dx*dx+dz*dz<HW*HW*2.6){ const top=dy-((q && q.R && tunnelAt(j/N)) ? F.HOOP : F.DECK); put(i,2,top,top); } } }
   // ...and the ceiling comes down to a roof ahead of it, and lifts after it, at SLOPE: a pass each way along the road
   const seg=i=>SAMP[i].p.distanceTo(SAMP[(i+1)%N].p)*F.SLOPE, last=trackLoop?2*N:N-1;
-  for(let k=0;k<last;k++){ const i=k%N, j=(i+1)%N, d=seg(i); if(c[i]+d<c[j]) c[j]=c[i]+d; if(e[i]+d<e[j]) e[j]=e[i]+d; }
-  for(let k=last-1;k>=0;k--){ const i=k%N, j=(i+1)%N, d=seg(i); if(c[j]+d<c[i]) c[i]=c[j]+d; if(e[j]+d<e[i]) e[i]=e[j]+d; }
-  R.key=SAMP[0]; R.n=N; R.trk=selTrack; R.c=c; R.e=e; R.rt=rt; R.re=re; return R;
+  for(let m=0;m<last;m++){ const i=m%N, j=(i+1)%N, d=seg(i); if(c[i]+d<c[j]) c[j]=c[i]+d; if(e[i]+d<e[j]) e[j]=e[i]+d; }
+  for(let m=last-1;m>=0;m--){ const i=m%N, j=(i+1)%N, d=seg(i); if(c[j]+d<c[i]) c[i]=c[j]+d; if(e[j]+d<e[i]) e[i]=e[j]+d; }
+  R.key=SAMP[0]; R.n=N; R.trk=selTrack; R.c=c; R.e=e; R.k=k; R.a=a; R.b=b; return R;
 }
-// his ceiling where he is: the road's, lower towards its edge under an arched roof (his wings' spread counted)
+// his ceiling where he is: the road's, lower towards its edge under an arched roof (his wings' spread counted; under a ring,
+// the ring itself: a circle in the world, so on a banked road it is nearer the high side)
 function flyCeil(r){
-  const R=flyRoof(), i=Math.max(0, Math.min(STEPS-1, r.idx|0)), c=R.c[i], e=R.e[i]; if(!(e<c)) return c;
-  const s=SAMP[i], q=Math.min(1, (Math.abs((r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z)+FLY.SPAN)/HW); return c-(c-e)*q*q;
+  const R=flyRoof(), i=Math.max(0, Math.min(STEPS-1, r.idx|0)); let c=R.c[i]; const e=R.e[i]; if(!(e<c) && !R.k[i]) return c;
+  const s=SAMP[i], lat=(r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z, L=Math.abs(lat)+FLY.SPAN, q=Math.min(1,L/HW); c-=(c-e)*q*q;
+  if(R.k[i]===1){ const A=R.a[i]; c=Math.min(c, 1+Math.sqrt(Math.max(0,A*A-L*L))-Math.sin(s.bank||0)*lat-(HOVER_H+FLY.CREST+FLY.CLEAR)); }
+  return Math.max(0,c);
 }
 // the road's height (and his riding height on it) right under him: the landing test's own sum (see the airborne physics)
 function flyGround(r){
@@ -104343,7 +104357,7 @@ function flyTick(r,dt,H){
   if(ceil<F.CEIL && r.y>g0+ceil){ r.y=Math.max(g0+ceil, r.y-F.PUSH*dt); if(r.vy>0) r.vy=0; }
   if(r.vy<=0 && r.y<=g0){   // touching down
     const drop=r._flyDrop||0, real=dive && drop>=F.STOOP_MIN, pad=r.flyLaunch==='pad', vy=r.vy;
-    r.y=g0; r.air=false; r.vy=0; flyDown(r);
+    r.y=g0; r.air=false; r.vy=0; flyDown(r); if(dive) r._flyHold=0.4;
     r._flyLand=Math.min(14, Math.abs(vy)*0.1);   // (the camera's landing dip: by how hard he came down)
     if(real){ const q=Math.min(1,(drop-F.STOOP_MIN)/Math.max(1,F.CEIL-F.STOOP_MIN)); boostGive(r, F.LAND_T[0]+(F.LAND_T[1]-F.LAND_T[0])*q, 'land'); }
     else if(pad) boostGive(r,BOOST.land.t,'land');    // (off a ramp, the game's own landing boost, as a kart gets)
@@ -104420,22 +104434,48 @@ function flyThink(r,dt,mode){
   O.flap=B.held; return O;
 }
 // ---- what is drawn: the shadow, the camera, a shot's climb ----
-// His shadow stays on the road under him and tells how high he is: smaller and fainter the higher he flies
-function flyShadow(r){
-  const k=Math.max(0, Math.min(1, flyH(r)/FLY.CEIL)), S=FLY.SHADOW, m=r.shadow;
-  m.scale.multiplyScalar(1-(1-S[0])*k); m.material.opacity*=1-(1-S[1])*k;
+// His shadow stays on the road under him and tells how high he is: a little smaller and fainter the higher he flies, and
+// while he is on his own wings a ring is drawn round it (light, edged dark, so it reads on any road), closing as he
+// climbs. From the chase camera the gap between him and that ring IS his height. The ring is the shadow's child (it goes
+// wherever the shadow goes, and is thrown away with it).
+let _flyRingTex=null;
+function flyRing(sh){
+  let g=sh.userData.flyRing; if(g) return g;
+  if(!_flyRingTex){ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+    x.beginPath(); x.arc(64,64,50,0,6.2832); x.lineWidth=14; x.strokeStyle='rgba(6,16,26,0.6)'; x.stroke();
+    x.beginPath(); x.arc(64,64,50,0,6.2832); x.lineWidth=6; x.strokeStyle='rgba(255,255,255,0.96)'; x.stroke(); _flyRingTex=new T.CanvasTexture(c); }
+  g=new T.Mesh(new T.PlaneGeometry(9,9), new T.MeshBasicMaterial({map:_flyRingTex, transparent:true, depthWrite:false, opacity:0, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+  g.name='fly-ring'; g.position.z=0.05; g.visible=false; sh.add(g); sh.userData.flyRing=g; return g;
 }
-// the chase camera: his height, eased (CAMFX.fh), lifts the lens a little and tips its aim down, so the road under and
-// ahead of him (and his shadow on it) stays in the picture when he is high
-function flyCamH(me,dt){ const h=(me.air && !me.finished)?Math.max(0,flyH(me)):0; CAMFX.fh=(CAMFX.fh||0)+(h-(CAMFX.fh||0))*Math.min(1,FLY.CAM_EASE*dt); if(me._camSnap) CAMFX.fh=h; if(CAMFX.fh<0.02 && h===0) CAMFX.fh=0; return CAMFX.fh; }
-// ...and it is never under the road nor through a roof: held between the road where the lens is and the roof over it
+function flyShadow(r, fade){
+  const m=r.shadow, on=r.air && r._flyOwn && !r.finished, g=on ? flyRing(m) : m.userData.flyRing;
+  if(!on){ if(g) g.visible=false; return; }
+  const h=Math.max(0,flyH(r)), k=Math.min(1,h/FLY.CEIL), S=FLY.SHADOW, R=FLY.RING, sc=m.scale.x*(1-(1-S[0])*k)||1;
+  m.scale.setScalar(sc); m.material.opacity*=1-(1-S[1])*k;
+  g.visible=true; g.scale.setScalar((R[0]+(R[1]-R[0])*k)/sc); g.material.opacity=Math.min(1,h/1.5)*fade*R[2];
+}
+// the chase camera. A kart's lens rides its kart; a flier's stays by the ROAD: as he climbs on his own wings it rises by only a
+// part of his height and draws back, so he climbs up the picture and his shadow stays in it on the road under him: the gap
+// between them is how high he is. (His height, eased: CAMFX.fh. A ramp's arc is followed as a kart's is.)
+function flyCamWant(me,want,back,dt){
+  const F=FLY, h=(me.air && me._flyOwn && !me.finished) ? Math.min(F.CEIL, Math.max(0,flyH(me))) : 0, p=CAMFX.fh||0;
+  let fh=p+(h-p)*Math.min(1,F.CAM_EASE*dt); if(me._camSnap) fh=h; if(fh<0.02 && !h) fh=0;
+  CAMFX.fh=fh; if(!fh && !p) return 0;
+  camera.position.y-=(fh-p)*0.85*(1-F.CAM_UP);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
+  const bl=Math.hypot(back.x,back.z)||1; want.y-=fh*(1-F.CAM_UP); want.x+=back.x/bl*fh*F.CAM_BACK; want.z+=back.z/bl*fh*F.CAM_BACK;
+  return fh;
+}
+// ...and it is never under the road nor through a roof: held between the road where the lens is and the roof over it (the
+// same ceiling he has, with what he needs of it given back; a ring is a circle in the world, about the middle of the road)
 function flyCamHold(me){
   if(!(CAMFX.fh>0)) return;
-  const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position; let bi=i0, bd=1e18;
-  for(let k=-30;k<=6;k++){ let i=i0+k; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
-  const s=SAMP[bi], lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z, floor=s.p.y+Math.sin(s.bank||0)*lat+FLY.CAM_FLOOR, R=flyRoof();
+  const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position, F=FLY; let bi=i0, bd=1e18;
+  for(let m=-30;m<=6;m++){ let i=i0+m; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
+  const s=SAMP[bi], lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z, lift=Math.sin(s.bank||0)*lat, floor=s.p.y+lift+F.CAM_FLOOR, R=flyRoof();
   let y=Math.max(cp.y, floor);
-  if(R.rt[bi]<1e8){ const q=Math.min(1,Math.abs(lat)/HW); y=Math.min(y, Math.max(floor, s.p.y+R.rt[bi]-(R.rt[bi]-R.re[bi])*q*q-FLY.CAM_ROOF)); }
+  if(R.c[bi]<F.CEIL || R.k[bi]){ const q=Math.min(1,Math.abs(lat)/HW), body=HOVER_H+F.CREST+F.CLEAR; let top=s.p.y+Math.min(0,lift)+R.c[bi]-(R.c[bi]-R.e[bi])*q*q+body;
+    if(R.k[bi]===1) top=Math.min(top, s.p.y+1+Math.sqrt(Math.max(0,R.a[bi]*R.a[bi]-lat*lat)));
+    y=Math.min(y, Math.max(floor, top-F.CAM_ROOF)); }
   cp.y=y;
 }
 // a homing shot climbs to a flier it is after (and one a flier fires comes down from where he is): what is drawn of it,
@@ -104560,7 +104600,9 @@ function updateRacer(r,dt){
     if(whip && !whipPrev && !r._wh && (performance.now()-(r._whip||0))>WHIP_CD) whipStart(r, whipTarget);
     whipPrev=whip;
     // a flier (see FLY): Flap held (each press is a beat), and in the air the brake is the stoop, never a brake
-    if(r.flier){ r._fIn=keys.has('i')||keys.has('f')||touch.flap; r._sIn=!!r.air && brake; if(r._sIn){ gas=true; brake=false; reverse=false; r._revHoldT=0; } }
+    // (...and for a moment after he touches down out of a stoop, so a brake still held does not throw the landing away)
+    if(r.flier){ r._fIn=keys.has('i')||keys.has('f')||touch.flap; r._sIn=!!r.air && brake; if(r._flyHold>0) r._flyHold-=dt;
+      if(r._sIn || (r._flyHold>0 && brake)){ gas=true; brake=false; reverse=false; r._revHoldT=0; } }
   } else {
     if(MAZE){ steer=mzAISteer(r,dt); gas=true; drift=mzAIDrift(r,steer); } else {   // the maze: a way picked at every fork (and a drift round the bends)
     // AI steer toward lookahead centerline point (clamp at the end on open courses)
@@ -106341,7 +106383,7 @@ function syncObjects(dt,now){
       const sc=1 - Math.min(0.4, lift*0.1);
       r.shadow.scale.setScalar(sc);
       r.shadow.material.opacity=0.82*sc*sfade;
-      if(r.flier && r.air) flyShadow(r);   // smaller and fainter the higher he flies (see FLY)
+      if(r.flier) flyShadow(r, sfade);   // a flier's: smaller the higher he flies, in a ring that closes as he climbs (see FLY)
     }
     // tail wiggle scaled by speed (smooth per-vertex, no segments)
     // each character swims in their own way (TAIL_STYLE); no entry = the plain sine as ever
@@ -106961,7 +107003,7 @@ function updateCameraCore(dt){
   const back=fwd.clone().multiplyScalar((pc ? pcBack-(see ? see.pull : 0) : close ? (mega?-28:(tube?-15:(boost?-16:-17))) : (mega?-42:(tube?-19:(boost?-27:-30))))-6*hold);
   if(CAMFX.swing) back.applyAxisAngle(_vY, CAMFX.swing);
   const want=new T.Vector3(me.x,me.y,me.z).add(back).add(new T.Vector3(0,(see ? see.up : pc ? (mega?pc.upMega:(tube?pc.upTube:(boost?pc.upBoost:pc.up))) : close ? (mega?12:(tube?8.5:(boost?8.5:8))) : (mega?18:(tube?8.5:(boost?11.5:13))))+6*hold+CAMFX.land*1.4,0));
-  const fh=me.flier ? flyCamH(me,dt) : 0; if(fh) want.y+=fh*FLY.CAM_UP;   // a flier up high: the lens a little higher over him, its aim lower (below), so the road under him stays in the picture
+  const fh=me.flier ? flyCamWant(me,want,back,dt) : 0;   // a flier on his own wings: the lens stays by the road and draws back, so he climbs up the picture over his shadow (see FLY)
   // a spectator's first frame, and each kart it switches to, is a cut: a lerp from wherever the lens sat
   // (the menu, or thirty units of road away) would sweep it through the scenery
   { const dx=me.x-(CAMFX.px??me.x), dy=me.y-CAMFX.py, dz=me.z-CAMFX.pz; CAMFX.px=me.x; CAMFX.py=me.y; CAMFX.pz=me.z;
@@ -106986,7 +107028,7 @@ function updateCameraCore(dt){
   if(see){ const cx=camera.position.x, cz=camera.position.z, lx=look.x-cx, lz=look.z-cz; let dl=Math.atan2(lx,lz)-Math.atan2(me.x-cx,me.z-cz);
     if(dl>Math.PI) dl-=6.283185; else if(dl<-Math.PI) dl+=6.283185;
     if(Math.abs(dl)>pc.frame){ const rot=(dl>0 ? pc.frame : -pc.frame)-dl, c=Math.cos(rot), sn=Math.sin(rot); look.x=cx+lx*c+lz*sn; look.z=cz+lz*c-lx*sn; } }
-  if(fh) look.y-=fh*FLY.CAM_DOWN;
+  if(fh) look.y-=fh*(1-FLY.CAM_LOOK);
   camAim(look.x,look.y,look.z);
   if(tube && me._bank) camera.rotateZ(_camRoll=-me._bank*0.28);   // lens rolls with the berm bank
   else { const rollT=state==='race' && !me.finished ? ldClamp(-CAMFX.rate*0.035, -0.055, 0.055) : 0;   // lean into the turn
@@ -113366,6 +113408,30 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
             o.push([+((s.p.x-x0)/sc+(sc-(x1-x0))/sc/2).toFixed(4), +((s.p.z-z0)/sc+(sc-(z1-z0))/sc/2).toFixed(4)]); } return o; })() };
     },
 
+    /* — FLYROOM: what is over the road, for a flier's ceiling (FLY.ROOF, flyRoof). Rays straight up from the road (starting
+         `from` over it, clear of what stands on it) at seven places across it, every `step` samples. Per tunnel of the course:
+         the lowest thing found at each place across, and what the flight model allows there (his ceiling over the middle of
+         the road, and the roof it takes that from). Outside the tunnels: every stretch with something under `under` over
+         the road (a gantry, a banner: the model treats those as open sky). — */
+    'race.flyroom': ({step=2, from=8.5, under=48}={})=>{
+      if(MAZE || !SAMP.length) throw new Error('a course with a road first (race_start)');
+      const rc=new T.Raycaster(); rc.far=70; const up=new T.Vector3(0,1,0), meshes=[], skip=new Set(), o3=new T.Vector3(); for(const q of racers){ if(q.obj) q.obj.traverse(o=>skip.add(o)); if(q.shadow) skip.add(q.shadow); }
+      scene.traverse(o=>{ if(skip.has(o) || !(o.isMesh||o.isInstancedMesh) || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return; for(let q=o;q;q=q.parent) if(q.visible===false) return;
+        const m=Array.isArray(o.material)?o.material[0]:o.material; if(!m || m.visible===false || m.blending===T.AdditiveBlending || (m.transparent && m.opacity<0.3)) return;
+        if(o===skyDome || /particles|tears|slipstream/.test(o.name||'')) return; meshes.push(o); });
+      const N=STEPS, lats=[-20,-14,-8,0,8,14,20], R=flyRoof(), rows=[], f1=v=>+v.toFixed(1);
+      for(let i=0;i<N;i+=Math.max(1,step|0)){ const sp=SAMP[i], row=[]; let what=null, low=1e9;
+        for(const La of lats){ rc.set(o3.set(sp.p.x+sp.n.x*La, sp.p.y+Math.sin(sp.bank||0)*La+from, sp.p.z+sp.n.z*La), up); const h=rc.intersectObjects(meshes,false)[0], d=h?h.distance+from:null; row.push(d);
+          if(d!=null && d<low){ low=d; what=(h.object.name||(h.object.parent&&h.object.parent.name)||h.object.geometry.type||'?').slice(0,24); } }
+        rows.push({ i, u:i/N, t:tunnelAt(i/N), row, low, what }); }
+      const tn=(TRACKS[selTrack].tunnels||[]).map(([u0,u1])=>{ const q=rows.filter(v=>v.u>=u0 && v.u<=u1), i=Math.floor((u0+u1)/2*N)%N;
+        return { from:u0, to:u1, lowest:lats.map((_,k)=>{ const v=q.map(w=>w.row[k]).filter(w=>w!=null); return v.length?f1(Math.min(...v)):null; }),
+          model:{ ceiling:f1(R.c[i]), roof:R.k[i]===1?{ring:f1(R.a[i])}:R.k[i]===2?{middle:f1(R.a[i]), edge:f1(R.b[i])}:null } }; });
+      const open=[]; for(const v of rows){ if(v.t || !(v.low<under)) continue; const l=open[open.length-1];
+        if(l && v.i-l.i1<=3*step){ l.i1=v.i; l.to=+v.u.toFixed(4); if(v.low<l.lowest){ l.lowest=f1(v.low); l.what=v.what; } } else open.push({ at:+v.u.toFixed(4), to:+v.u.toFixed(4), i1:v.i, lowest:f1(v.low), what:v.what, ceiling:f1(R.c[v.i]) }); }
+      return { course:TRACKS[selTrack].name, across:lats, needs:f1(HOVER_H+FLY.CREST+FLY.CLEAR), tunnels:tn, open:open.map(({i1,...v})=>v), listed:FLY.ROOF[TRACKS[selTrack].name]!==undefined };
+    },
+
     /* — WARP: jump the race to any point, so a late part of a course (or a late hour) can be looked at without driving
          there: `to` is in laps on a lap course (2.5 = halfway round the third lap), a fraction on a point-to-point one.
          You are put there and the field around you in race order (`spread` units apart), at speed, lap counts and
@@ -113484,10 +113550,11 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       } finally { SIM.hold=wasHold; }
     },
     'race.fx': ({slipstream, edenLive, flowBody:fb, tail, lux, boost, hit, fly}={})=>{ let paced;
-      // fly: stage a flier's flight (see FLY). {on:false} throws the switch (fliers are karts; true: fliers again). {height:h} puts
+      // fly: stage a flier's flight (see FLY). {on:false} throws the switch (fliers are karts; true: fliers again). {quiet:true} has the rivals use no items. {height:h} puts
       // YOUR racer (or `racer`) h above his riding height, flying on his own wings (glide:true as if Flap were already held, so a
       // held key glides and does not beat; vy: his vertical speed); {hazard:d} lays a spin hazard on the road d ahead of him
       let flew; if(fly){ if(fly.on!==undefined) flySwitch(!!fly.on);
+        if(fly.quiet!==undefined) for(const o of racers) if(!o.you){ o.aiDelay=fly.quiet?1e9:0; if(fly.quiet) o.item=null; }   // (quiet: the rivals keep their items to themselves, so a staged flight is not ended by a stray shot)
         const m=racers.find(r=>fly.racer?(r.name===fly.racer||r.id===fly.racer):r.you); if(!m) throw new Error('no such racer');
         if(fly.height!==undefined){ if(!m.flier) throw new Error(m.name+' is not a flier'); if(state!=='race') throw new Error('no race is running');
           const h=Math.max(0,+fly.height||0); m.y=flyGround(m)+h; m.vy=+fly.vy||0; m.air=h>0; m._flyOwn=h>0; m.flyLaunch='flap'; m.glide=0; m.stoop=0; m._flyDrop=0; m._fWas=!!fly.glide; m._fIn=!!fly.glide; m.spinT=0; }
