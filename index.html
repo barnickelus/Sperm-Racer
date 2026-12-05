@@ -92681,7 +92681,11 @@ function tglTick(o, R, now, dt, S, C, q){
       W.lf[0]=W.lf[1]=W.lf[2]=0; let clear=9;
       if(hasRoad){ const sc=Math.max(0.2, o.scale.y||1), rd=tglRoad(W, sg, _tglM.elements, R, N, sinkL, TGL_LPR, TL.CLEAR, sc), need=rd.need/sc; clear=rd.clear;
         Lg.lift=need>Lg.lift ? need : Lg.lift+(need-Lg.lift)*(1-Math.exp(-dt*18));
-        if(Lg.lift>1e-4){ W.lf[0]=nx*Lg.lift; W.lf[1]=ny*Lg.lift; W.lf[2]=nz*Lg.lift; clear+=Lg.lift*sc; } }
+        if(Lg.lift>1e-4){ W.lf[0]=nx*Lg.lift; W.lf[1]=ny*Lg.lift; W.lf[2]=nz*Lg.lift; clear+=Lg.lift*sc;
+          // (measured again as lifted: squashed or stretched, his frame does not carry a lift straight along the road's normal, and a
+          //  big one, a foot hung low over a climbing road, came up short of it)
+          for(let it=0;it<3;it++){ const r2=tglRoad(W, sg, _tglM.elements, R, N, sinkL, TGL_LPR, TL.CLEAR, sc); clear=r2.clear; if(r2.need<=1e-3) break;
+            Lg.lift+=r2.need/sc*1.1; W.lf[0]=nx*Lg.lift; W.lf[1]=ny*Lg.lift; W.lf[2]=nz*Lg.lift; } } }
       else Lg.lift=0;
       Lg.clear=clear; if(clear<lowF) lowF=clear;
       const U=Lg.U; U.uA0.value.fromArray(W.a0); U.uA1.value.fromArray(W.a1); U.uA2.value.fromArray(W.a2); U.uTr.value.fromArray(W.tr); U.uHt.value.fromArray(W.ht); U.uHn.value.fromArray(W.hn); U.uLf.value.fromArray(W.lf);
@@ -104787,7 +104791,7 @@ function flyCamWant(me,want,back,dt){
   const tw0=flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
   CAMFX.fh=fh; CAMFX.fa=fa; if(!fh && !p && !fa) return 0;
   camera.position.y-=(fh-p)*0.85*(1-up);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
-  const bl=Math.hypot(back.x,back.z)||1, bk=(fh*F.CAM_BACK+fa*F.CAM_AIR[0])*ft; want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;
+  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK*ft+fa*F.CAM_AIR[0]; want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;   // (his spread wings want the lens drawn back everywhere: in a tunnel too)
   return fh||1e-6;
 }
 // his shadow's ring no lower in the picture than RING_Y below its middle: the aim is lowered as far as that needs (eased in off the road)
