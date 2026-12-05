@@ -313,10 +313,11 @@ tool('race_drive', {
     keys: z.array(z.string()).default([]).describe('Keys held for the whole stretch (with autopilot:false), or added on top of autopilot (e.g. [" "] to fire as soon as an item arrives).'),
     untilFinish: z.boolean().default(false),
     screenshot: z.boolean().default(false),
+    fly: z.enum(['never', 'smart', 'always', 'stoop']).default('never').describe('a flier on the autopilot (a racer whose row says flier:true, e.g. tonyGull): never leaves the road (the default), flies as the rivals do (smart: over a hazard or a knot of karts, a glide down a clear straight, down for a pad or a box), always holds a height, or climbs and stoops over and over. By hand: key i (or f) is Flap (a press is a wingbeat, held it glides) and arrowdown in the air is the stoop. The reply\'s `flight` says what his flight did'),
   },
-}, async ({ page, seconds, autopilot, keys, untilFinish, screenshot }) => {
+}, async ({ page, seconds, autopilot, keys, untilFinish, screenshot, fly }) => {
   const p = pick(page, 'race.drive');
-  const r = await call(p, 'race.drive', { seconds, autopilot, keys, untilFinish }, 60000 + seconds * 4000);
+  const r = await call(p, 'race.drive', { seconds, autopilot, keys, untilFinish, fly }, 60000 + seconds * 4000);
   const out = [text(r)];
   if (screenshot) out.push(...await shot(p));
   return ok(...out);
@@ -647,6 +648,7 @@ tool('race_fx', {
   description: 'Hold a racing effect up on your kart so it can be looked at or filmed: slipstream (0..1, the wind lines of a rival\'s tow). null hands it back to the race.',
   inputSchema: { page: pageArg, boost: z.enum(['driftS', 'driftL', 'land', 'sling', 'pad', 'start', 'item']).optional().describe('give YOUR racer a boost of that kind, as the game does: a short or long drift\'s mini-turbo, landing a jump, a slingshot, a boost pad, a rocket start, the boost item. Each opens the warp to its own degree (the reply\'s `boosts` lists seconds and degree; `lux.warp` is how far open it is now)'),
     hit: z.number().min(0.1).max(3).optional().describe('spin YOUR racer out for that many seconds, as a rival\'s item does (half its speed gone): to look at how a racer takes a hit'),
+    fly: z.record(z.any()).optional().describe('stage a flier\'s flight: {on:false} throws the flight switch (fliers race as karts; true: fliers again); {height:h} puts YOUR racer (or `racer`: a name or id) h above his riding height, flying on his own wings ({glide:true} as if Flap were already held, {vy} his vertical speed); {hazard:d} lays a spin hazard on the road d ahead of him (for {life} seconds, 8 by default); {quiet:true} has the rivals use no items (so a staged flight is not ended by a stray shot). The reply\'s `fly` is his flight as it stands (race_state gives the same for every flier)'),
     slipstream: z.number().min(0).max(1).nullable().optional(), edenLive: z.boolean().optional().describe('Eve: the garden\'s living light (the racers\' wake and the egg\'s call) on or off, for an A/B look'),
     lux: z.record(z.any()).optional().describe('the light pipeline (LUX): {on:false} draws straight to the screen as before, {scale:0.7} sets the scene target\'s resolution, {bloom, thr, knee, vig} override the course\'s light ({reset:true} hands it back), {ripple:1} throws a shockwave from your racer, {flash:0.3} a flash. The reply\'s `lux` says what the GPU gave it (half-float or 8-bit, MSAA) and the light in force'),
     tail: z.record(z.number()).nullable().optional().describe('hold the flow body tail\'s acting on YOUR racer, to look at or film: any of stiff (speed burst), happy, angry, fear, limp, brake, air, each 0..1, e.g. {happy:1}; {} or null lets the race drive it again'),
