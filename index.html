@@ -92305,7 +92305,7 @@ function tglDress(g, K, X){
   ud.motionProbes.push(['wingL',wings[0].hand,'pos'],['wingR',wings[1].hand,'pos'],['tipL',wings[0].tip,'pos'],['tipR',wings[1].tip,'pos'],['fan',tailTip,'pos']);
   let rs=90217; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
   S.tgl={ wings, legs, BR, belly, flight, stand, hand:{ on:false, air:false, h:0, vy:0, flapN:0, flapK:1, glide:0, stoop:0, kite:0, auto:false, presses:0, p:0, flyLaunch:'flap' },
-    sk:{ t0:-9, T:0.6, n:1, k:1, a0:0.5, d0:[0,0], fail:false, cnt:0 }, em:Object.assign({}, BIRD_EM0), ew:{ cocky:1, angry:0, joyful:0, frightened:0, tired:0, smug:0, determined:0 }, et:{}, fp:{ aE:0.2, aW:0.2, aH:0.2, sw:0.3, x:1, sp:0.1, cu:0, fl:0, dW:0, u:0 },
+    sk:{ t0:-9, T:0.6, n:1, k:1, a0:0.5, d0:[0,0], fail:false, cnt:0, x0:1, sw0:0.3 }, em:Object.assign({}, BIRD_EM0), ew:{ cocky:1, angry:0, joyful:0, frightened:0, tired:0, smug:0, determined:0 }, et:{}, fp:{ aE:0.2, aW:0.2, aH:0.2, sw:0.3, x:1, sp:0.1, cu:0, fl:0, dW:0, u:0 },
     emoF:null, styleF:null, pN:null, pBi:-1, beats:0, dep:0, fmin:1, toT:-9, wa:0.5, gl:0, sw:null, swV:0, bp:0, bpV:0, br:0, brV:0, bpL:0, brL:0, bl:0, faL:0, pAf:false, xw:false, CR, BU, beak, fry, fan, FU, tailTip, road, strike, nr, t:0,
     LM:{ stand:1, run:0, tuck:0, land:0, buckle:0, hang:0 }, lq:0, pAir:false, landT:-9, stK:0, stS:1, stN:0, stP:-1, stCr:true, tip:TGL_BIRD ? new T.Vector3(0, HEAD_CY, TGL_BODY.end-0.8) : null,
     M:{ fold:1, cruise:0, stoop:0, flare:0, bank:0, fly:0, mill:0, spread:0, droop:0 }, bk:0, bkV:0, bkS:1, millA:0,
@@ -92378,7 +92378,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      glides, he beats by himself: on the music's beat, or one beat after another for a style that runs on
   D.rest=false;   // (set again below, each frame, while a burst's glide lasts)
   { const m=EM, fN=FLY.flapN|0, press=(k, kt)=>{ const un=m.uneven>0.05 ? 1+0.7*m.uneven*(D.nr()-0.5) : 1; SK.cnt++; const fail=m.fail>0.5 && SK.cnt%3===0, pw=now-D.toT<1.2 || vyA>9;
-        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n;
+        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n; SK.x0=FP.x; SK.sw0=FP.sw; if(air && !stooping){ const MM=D.M; for(const k3 in MM) if(k3!=='mill') MM[k3]=k3==='fly' ? Math.max(MM[k3], 1-MM.mill) : 0; for(const Wq of D.wings){ Wq.ev[1]=Math.min(0,Wq.ev[1]); Wq.wv[1]=Math.min(0,Wq.wv[1]); } }   // (the wings are the beat's from this frame: it starts from where they are)
         { const a=D.wings[0].w, b=D.wings[1].w, eL=Math.atan2(a[1], Math.hypot(a[0],a[2])||1), eR=Math.atan2(b[1], Math.hypot(b[0],b[2])||1); SK.a0=0.5*(eL+eR); SK.d0[0]=eL-SK.a0; SK.d0[1]=eR-SK.a0; } };   // (the downstroke starts from where each wing IS, on the frame of the press)
     if(D.pN!==fN){ if(D.pN!=null && fN>D.pN && flier && !P) press(FLY.flapK!=null ? FLY.flapK : 1, 1); D.pN=fN; }
     else if(air && !P && !rm && !stooping && !landing){ const drv=HD.on ? !HD.auto : (!!R.flier && R.flyLaunch!=='pad'), done=now>=SK.t0+SK.T*SK.n;
@@ -92391,12 +92391,13 @@ function tglTick(o, R, now, dt, S, C, q){
   //      half folded and falling
   { const m=EM, s=(now-SK.t0)/Math.max(0.03,SK.T), act=!P && s>=0 && s<SK.n, bi=Math.floor(s), ph=P ? (cur==='glide' ? 2 : 0.2) : act ? s-bi : 1, since=act || P ? 0 : Math.max(0,(s-SK.n)*SK.T);
     const kk=(P ? 1 : SK.k)*(act && SK.n>ST.n && bi===SK.n-1 ? 0.5 : 1), mid=0.5*(ST.up+ST.dn)+0.45*kite+0.3*m.high, half=0.5*(ST.up-ST.dn)*kk*(kite ? 0.45 : 1), top=mid+half, bot=mid-half*(SK.fail && !P ? 0.2 : 1);
-    const dsf=ldClamp(ST.dsf+m.dsf,0.25,0.6), a0=P ? top : bi<=0 ? SK.a0 : top, lw=ST.lw*m.lag, lp=ST.lp*m.lag, fold=ldClamp(ST.fold+m.fold,0,0.9), U=tglUp(ph-lw,dsf);
+    const first=act && bi<=0 && !P, dsf=ldClamp(ST.dsf+m.dsf,0.25,0.6), a0=P ? top : bi<=0 ? SK.a0 : top, lw=ST.lw*m.lag*(first ? 0.35 : 1), lp=ST.lp*m.lag*(first ? 0.5 : 1), fold=ldClamp(ST.fold+m.fold,0,0.9), U=tglUp(ph-lw,dsf);
     let aE=tglBeat(ph,a0,top,bot,dsf), aW=tglBeat(ph-lw,a0,top,bot,dsf), aH=tglBeat(ph-lp,a0,top,bot,dsf)+0.4*m.flick*tglSm(0.72,0.9,ph)*(1-tglSm(0.94,1.02,ph))-0.45*m.drag-(SK.fail && !P ? 0.5*tglSm(0,dsf,ph) : 0);
     let xx=(1-fold*U)*(1-0.14*m.tight), sw=ST.sweep+0.6*fold*U+0.25*m.tight, spv=ST.sp[0]+(ST.sp[1]-ST.sp[0])*U+0.12*m.bristle, cu=0.25*U-0.25*(ph<dsf ? Math.sin(Math.PI*ph/dsf) : 0)+0.7*m.drag;
     if(!act){ const g=P ? (ph>1.5 ? 1 : 0) : D.gl, G=ST.gl, hb=P ? (ph>1.5 ? 1 : 0) : tglSm(0.02,0.3,since), ga=G.a+0.3*m.high;
       const hE=0.5+(ga-0.5)*g, hW=0.25+(ga+0.5*G.h-0.25)*g, hH=-0.1+(ga+G.h-0.45*m.drag+0.1)*g, hx=(0.55+(G.x-0.55)*g)*(1-0.14*m.tight), hs=0.8+(G.sw-0.8)*g, hp=0.04+(G.sp+0.12*m.bristle-0.04)*g;
       aE+=(hE-aE)*hb; aW+=(hW-aW)*hb; aH+=(hH-aH)*hb; xx+=(hx-xx)*hb; sw+=(hs-sw)*hb; spv+=(hp-spv)*hb; cu+=((g>0.5 ? -0.2 : 0.3)-cu)*hb; }
+    if(first){ const e2=tglSm(0,dsf*0.8,ph); xx=SK.x0+(xx-SK.x0)*e2; sw=SK.sw0+(sw-SK.sw0)*e2; }   // (the press's own beat unfolds the wing on the way down, not first: the wrist goes down with the shoulder)
     FP.u=half>1e-3 ? ldClamp((aE-mid)/half,-1.2,1.2) : 0;
     if(ST.plane){ sw-=ST.plane*(aE-mid)*0.8; aE=aW=aH=0.12; }   // (a hummingbird's stroke goes fore and aft, not up and down)
     FP.aE=aE; FP.aW=aW; FP.aH=aH; FP.sw=sw; FP.x=xx; FP.sp=spv; FP.cu=cu; FP.fl=Math.max(0, ST.flut*(1+m.flut))+(kite ? 0.02 : 0); FP.dW=act && ph<dsf ? Math.sin(Math.PI*ph/dsf) : 0; FP.dk=act && bi<=0 ? 1-tglSm(0,dsf,ph) : 0;
