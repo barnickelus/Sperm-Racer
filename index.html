@@ -91601,7 +91601,7 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *            frame, on the shared beat clock like the wings:
  *              on the road  down under him, each foot set ON the road (its sole laid to the road's own plane). Racing, he
  *                         runs: a foot comes down ON every beat (each foot on every beat at speed), heel first, with a
- *                         slap. Waiting, he stands, and every other bar a foot taps the beat.
+ *                         slap. Waiting, he stands, and a foot taps the beat.
  *              flying     tucked back flat under his tail, the webs shut: in the air, in a drift's hop, in the stoop.
  *              landing    coming down they drop and reach forward for the road, wide, toes up, webs spread; so they do
  *                         as a boost ends (the flare: his landing gear) and for a hard stop.
@@ -91726,12 +91726,14 @@ const TGL_BIRD=TGL_LOOK!=='spindle';
      swag   a roll from side to side with the beat            snap   how stiffly the wing follows (1: no lag at all)
      carry  his wings on the road (0 folded, 1 half open)     gflap  the lazy beat he gives them there
      wad    the waddle of his walk      cont  beats run on, one after another (it does not wait for the music's beat)
+     burst  flap and glide, when he beats by himself (thrown by a ramp): so many beats, then the glide for so many of the
+            music's beats (none: he beats on)
      plane  a stroke that goes fore and aft (a hummingbird's)        hover  how far the body is tipped up while it beats (to hang in the air)
    An EMOTION (BIRD_EMOTIONS) is laid over whatever style and gait is playing: what it multiplies or adds to (BIRD_EM0 is no
    emotion at all). A bird's profile says how strongly each one colours him (feel). */
 const BIRD_STYLES={
-  gull:  { T:0.62, n:1, up:0.95, dn:-0.6,  dsf:0.42, fold:0.45, lw:0.09, lp:0.17, span:1,    sweep:0.3,  gl:{a:0.2, h:-0.38, x:1,    sw:0.25, sp:0.12}, sp:[0.2,0.1],   flut:0.03, bob:0.35, tail:[0.2,0.1],   swag:0.1,  snap:0.35, carry:1,    gflap:1,    wad:0.03 },
-  raptor:{ T:0.85, n:1, up:0.62, dn:-0.42, dsf:0.46, fold:0.2,  lw:0.06, lp:0.13, span:1.12, sweep:0.04, gl:{a:0.1, h:0.24,  x:1.04, sw:0,    sp:0.36}, sp:[0.34,0.3],  flut:0.05, bob:0.2,  tail:[0.3,0.05],  swag:0.04, snap:0.3,  carry:0.15, gflap:0.3,  wad:0.02 },
+  gull:  { T:0.62, n:1, up:0.95, dn:-0.6,  dsf:0.42, fold:0.45, lw:0.09, lp:0.17, span:1,    sweep:0.3,  gl:{a:0.2, h:-0.38, x:1,    sw:0.25, sp:0.12}, sp:[0.2,0.1],   flut:0.03, bob:0.35, tail:[0.2,0.1],   swag:0.1,  snap:0.35, carry:1,    gflap:1,    wad:0.03, burst:[3,2] },
+  raptor:{ T:0.85, n:1, up:0.62, dn:-0.42, dsf:0.46, fold:0.2,  lw:0.06, lp:0.13, span:1.12, sweep:0.04, gl:{a:0.1, h:0.24,  x:1.04, sw:0,    sp:0.36}, sp:[0.34,0.3],  flut:0.05, bob:0.2,  tail:[0.3,0.05],  swag:0.04, snap:0.3,  carry:0.15, gflap:0.3,  wad:0.02, burst:[2,4] },
   pigeon:{ T:0.2,  n:2, up:1.42, dn:-0.95, dsf:0.5,  fold:0.7,  lw:0.03, lp:0.06, span:0.86, sweep:0.15, gl:{a:0.5, h:0.05,  x:0.95, sw:0.1,  sp:0.16}, sp:[0.2,0.08],  flut:0,    bob:0.25, tail:[0.25,0.2],  swag:0.02, snap:0.9,  carry:0,    gflap:0.4,  wad:0.05, cont:1 },
   duck:  { T:0.12, n:3, up:0.5,  dn:-0.5,  dsf:0.5,  fold:0.25, lw:0.02, lp:0.03, span:0.78, sweep:0.25, gl:{a:0.1, h:0,     x:0.9,  sw:0.25, sp:0.06}, sp:[0.08,0.05], flut:0,    bob:0.12, tail:[0.08,0.03], swag:0,    snap:1,    carry:0,    gflap:0.2,  wad:0.14, cont:1, noglide:0.6 },
   swan:  { T:0.95, n:1, up:1.05, dn:-0.95, dsf:0.5,  fold:0.1,  lw:0.02, lp:0.05, span:1.18, sweep:0.1,  gl:{a:0.04,h:-0.06, x:1.06, sw:0.05, sp:0.14}, sp:[0.16,0.14], flut:0,    bob:0.5,  tail:[0.1,0.04],  swag:0,    snap:0.55, carry:0.45, gflap:0.15, wad:0.04 },
@@ -91832,7 +91834,7 @@ const TGL_FACE_FS=NEO_FACE_FS.replace('    lay(uMth,dM);\n','').replace(/    lay
 // lower in front, as the tank was) a white breast, and over the back a silver-grey mantle that ends in a point at the rump
 const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the tank:'),
     head=cut>0 ? TONY_SKIN_FX.fmain.slice(0,cut) : '{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd), az=fwidth(z)*0.75+0.004;\n';
-  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-5' : 'tgl-1', fmain:head+`// the plumage
+  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-6' : 'tgl-1', fmain:head+`// the plumage
 ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       // the hood: his tan, to one line that runs back over the nape and comes forward under the chin round a bib of white
       float zh=-3.3-1.3*max(up,0.0)+4.6*smoothstep(-0.25,-0.95,up)*(1.0-0.3*sd*sd);
@@ -91844,7 +91846,7 @@ ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2)*smoothstep(-w3,w3,e3);
       // (his white held a shade lower underneath, where the low light and a camera under him make it bloom: one soft grade, no edge)
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW*(0.84+0.16*smoothstep(-0.75,0.35,up)),TG,mant)*diffuse, body);
-      tplFeat=max(tplFeat, body*(0.45+0.4*mant));   // (the template's gloss held back on his plumage: on the white it blooms, on the grey back it reads as paint)
+      tplFeat=max(tplFeat, body*(0.75+0.15*mant));   // (the template's gloss held back on his plumage: on the white it blooms, on the grey back it reads as paint)
       float pen=(1.0-smoothstep(0.02-w1,0.02+w1,abs(e1)))*step(0.0,e2)*step(0.0,e3);
       pen=max(pen, (1.0-smoothstep(0.05-w2,0.05+w2,abs(e2)))*step(0.0,e1));
       pen=max(pen, (1.0-smoothstep(0.05-w3,0.05+w3,abs(e3)))*step(0.0,e1)*step(0.0,e2));
@@ -92328,6 +92330,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      of the press from wherever the wing is (its anticipation was the last beat's recovery, which ends with the wing
   //      raised), shaped by the style, the emotion and the press's strength. Thrown by a ramp, kiting, or a bird that never
   //      glides, he beats by himself: on the music's beat, or one beat after another for a style that runs on
+  D.rest=false;   // (set again below, each frame, while a burst's glide lasts)
   { const m=EM, fN=FLY.flapN|0, press=(k, kt)=>{ const un=m.uneven>0.05 ? 1+0.7*m.uneven*(D.nr()-0.5) : 1; SK.cnt++; const fail=m.fail>0.5 && SK.cnt%3===0, pw=now-D.toT<1.2 || vyA>9;
         SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n;
         { const a=D.wings[0].w, b=D.wings[1].w, eL=Math.atan2(a[1], Math.hypot(a[0],a[2])||1), eR=Math.atan2(b[1], Math.hypot(b[0],b[2])||1); SK.a0=0.5*(eL+eR); SK.d0[0]=eL-SK.a0; SK.d0[1]=eR-SK.a0; } };   // (the downstroke starts from where each wing IS, on the frame of the press)
@@ -92335,7 +92338,8 @@ function tglTick(o, R, now, dt, S, C, q){
     else if(air && !P && !rm && !stooping && !landing){ const drv=HD.on ? !HD.auto : (!!R.flier && R.flyLaunch!=='pad'), done=now>=SK.t0+SK.T*SK.n;
       if(kite){ if(done) press(0.5, 0.5); }
       else if(FLY.glide ? !!ST.noglide && done : !drv){ if(ST.cont || m.rate>1.4){ if(done) press(FLY.glide ? ST.noglide : 0.8, 1); }
-        else { const per=Math.max(1, Math.round(ST.T*rate/m.rate)), bi=Math.floor((x+ST.T*ST.dsf*0.5*rate)/per); if(bi!==D.pBi){ D.pBi=bi; press(0.8, 1); } } } } }
+        else { const per=Math.max(1, Math.round(ST.T*rate/m.rate)), bi=Math.floor((x+ST.T*ST.dsf*0.5*rate)/per), B=ST.burst, cy=B ? B[0]+B[1] : 0, bp=B ? ((bi%cy)+cy)%cy : 0;
+          D.rest=!!B && bp>=B[0]; if(bi!==D.pBi){ D.pBi=bi; if(!D.rest) press(0.8, 1); } } } } }   // (flap and glide: a burst of beats, then the style's glide for a few of the music's beats)
   // ---- where the stroke has the wing now (the arm leads, the wrist and the primaries run behind it; the wrist lets the
   //      wing in coming up); and between beats, the ready wing settling into what is held: the style's glide, or, let go,
   //      half folded and falling
@@ -92350,7 +92354,7 @@ function tglTick(o, R, now, dt, S, C, q){
     FP.u=half>1e-3 ? ldClamp((aE-mid)/half,-1.2,1.2) : 0;
     if(ST.plane){ sw-=ST.plane*(aE-mid)*0.8; aE=aW=aH=0.12; }   // (a hummingbird's stroke goes fore and aft, not up and down)
     FP.aE=aE; FP.aW=aW; FP.aH=aH; FP.sw=sw; FP.x=xx; FP.sp=spv; FP.cu=cu; FP.fl=Math.max(0, ST.flut*(1+m.flut))+(kite ? 0.02 : 0); FP.dW=act && ph<dsf ? Math.sin(Math.PI*ph/dsf) : 0; FP.dk=act && bi<=0 ? 1-tglSm(0,dsf,ph) : 0;
-    D.dep=2*half; D.fmin=1-fold; if(!P){ D.wa=ST.plane ? top : aE; D.gl+=((air && FLY.glide ? 1 : 0)-D.gl)*(1-Math.exp(-dt*9)); } }
+    D.dep=2*half; D.fmin=1-fold; if(!P){ D.wa=ST.plane ? top : aE; D.gl+=((air && (FLY.glide || D.rest) ? 1 : 0)-D.gl)*(1-Math.exp(-dt*9)); } }
   // one wing's flying pose: the stroke or the hold; the inside wing of a turn dropped and drawn in, the outside one raised and reached;
   // smug, the wing that is not doing the talking is held out in the glide
   const flyPose=(out, sg)=>{ const bk=ldClamp(D.br,-0.6,0.6)*sg, g2=EM.asym>0.3 && sg!==D.salS ? Math.min(1,EM.asym)*(1-D.gl) : 0; const d0=SK.d0[sg>0 ? 0 : 1]*(FP.dk||0); let aE=FP.aE+d0, aW=FP.aW+d0, aH=FP.aH+d0, xx=FP.x, sw=FP.sw, spv=FP.sp;
@@ -92371,7 +92375,7 @@ function tglTick(o, R, now, dt, S, C, q){
     const wag=rm ? 0 : air ? ST.swag*Math.sin(Math.PI*x)*(1-0.6*D.gl) : ST.wad*Math.sin(Math.PI*x)*tglSm(2,30,spd)+0.5*ST.swag*EM.flick*Math.sin(Math.PI*x*0.5)*tglSm(6,34,spd);
     if(Math.abs(D.bp)+Math.abs(D.br)+Math.abs(wag)>1e-4) tglTurn(o, D.bp, D.br+wag, HEAD_CY, -4);
     if(TGL_BIRD && !lost && SWg>1e-3) tglTurn(o, (SN.tilt||0)*SWg, 0, TGL_L.hip[1], TGL_BODY.hipZ);   // (the stance: tipped up about his hips)
-    o.position.y+=(TGL_BIRD ? SN.lift*SWg : 0)+(HD.on ? HD.h : 0)+(air && !rm ? -0.5*ST.bob*SK.k*FP.u*(1-D.gl) : 0)+1.1*hopE+1.3*kkW*Math.sin(Math.PI*ldClamp(tau/0.45,0,1))+(rm || air ? 0 : 0.25*EM.bounce*Math.abs(Math.sin(Math.PI*x)));
+    o.position.y+=(TGL_BIRD ? SN.lift*SWg : 0)+(HD.on ? HD.h : 0)+(air && !rm ? -0.5*ST.bob*SK.k*FP.u*(1-D.gl) : 0)+2.2*hopE+1.3*kkW*Math.sin(Math.PI*ldClamp(tau/0.45,0,1))+(rm || air ? 0 : 0.25*EM.bounce*Math.abs(Math.sin(Math.PI*x)));
     // his head is a bird's: it holds its own level a moment longer than the body under it
     const nk=ud.neck; if(nk && Math.abs(D.bp-D.bpL)+Math.abs(D.br-D.brL)>1e-3){ nk.quaternion.multiply(_tglQ.setFromEuler(_tglE.set(0.85*(D.bp-D.bpL), 0, -0.85*(D.br-D.brL)))); if(S.nkOut) S.nkOut.copy(nk.quaternion); } }
   // (a portrait is not set again every frame as a racer is: the stance's tip is laid on as a change)
@@ -92585,7 +92589,7 @@ function tglTick(o, R, now, dt, S, C, q){
       if(R.loseT>0) sinkL=(0.55+((R.finP||9)>=4 ? Math.abs(Math.sin(now*13))*0.32*Math.max(0, Math.sin(now*2.6+(R.phase||0))+0.35) : 0))*Math.min(1,(R.loseT+dt)/0.9)+0.12-(R._hl||0); }   // (less what holds him up so his chain's charms stay on the road: hangLift, a frame behind)
     else Nm.set(0,1,0);
     const xl=x+0.035*rate, gs=tglSm(2,34,spd), fb=x-Math.floor(x), bq=(b4+0.04*rate)%4;
-    const tapE=!P && !rm && !win && (bar&1) ? tglSm(0.45,0.8,fb)*(1-tglSm(0.9,0.99,fb)) : 0;   // waiting: a foot taps the beat, every other bar
+    const tapE=!P && !rm && !win ? tglSm(0.4,0.75,fb)*(1-tglSm(0.9,0.99,fb)) : 0;   // waiting: a foot taps the beat (big enough to read from the camera behind him)
     const hipDrop=slope*Lf(FLOW.ZJ-TL.hip[2])*(1-(D.belly ? D.belly.hipW : 0)), ext=SN.lift*SWg-hipDrop;   // (the stance: his hips go down with his back, and he stands that much taller on his legs)
     // a stride, at u of it (0: the foot comes down): how far fore and aft, how high, the toes' pitch (up for the slap, hung as it leaves)
     const gait=(u, St, H, out, kb)=>{ if(u<0.5){ out[0]=St*(1-4*u); out[1]=0; out[2]=0.5*Math.max(0,1-u/0.05); out[3]=0; return; }
@@ -92597,7 +92601,7 @@ function tglTick(o, R, now, dt, S, C, q){
           else if(spin){ gait((((D.millA*0.21+ph)%1)+1)%1, 1.3, 0.9, A, 0.5); A[1]+=0.6; }   // (spun out: they pedal the air)
           else { gait((((xl*0.5+ph)%1)+1)%1, 0.45+0.85*gs, 0.4+0.35*gs, A, gs); if(D.lq>0.01){ gait((((xl+ph)%1)+1)%1, 1.25, 0.7, B, gs); for(let c=0;c<4;c++) A[c]+=(B[c]-A[c])*D.lq; } if(rm){ A[0]*=0.3; A[1]*=0.3; A[2]*=0.3; A[3]=0; } }
           ps[5]+=A[0]; ps[4]+=A[1]; ps[3]+=0.9*A[3]; ps[0]+=0.5*A[3]; ps[2]+=0.45*A[0]-0.5*A[1]; ps[1]+=0.35*A[1]; ps[10]+=A[2]; dig+=w*(1-Math.min(1,A[1]/0.25)); tpi+=w*Math.abs(A[2]); }
-        else if(key==='stand'){ if(hopE>0.001){ ps=tglMixP(_tglG, LZ.stand, LZ.hop, hopE); dig+=w*(1-hopE); tpi+=w*hopE; } else { dig+=w; if(tapE>0.001 && sg>0){ ps=_tglG; ps.set(LZ.stand); ps[10]+=0.5*tapE; ps[4]+=0.8*tapE; ps[1]+=0.4*tapE; ps[5]+=0.3*tapE; tpi+=w*tapE; dig-=w*Math.min(1,tapE*4); } } }
+        else if(key==='stand'){ if(hopE>0.001){ ps=tglMixP(_tglG, LZ.stand, LZ.hop, hopE); dig+=w*(1-hopE); tpi+=w*hopE; } else { dig+=w; if(tapE>0.001 && sg>0){ ps=_tglG; ps.set(LZ.stand); ps[10]+=0.9*tapE; ps[4]+=1.5*tapE; ps[1]+=0.7*tapE; ps[5]+=0.6*tapE; tpi+=w*tapE; dig-=w*Math.min(1,tapE*4); } } }
         else if(key==='buckle'){ dig+=w; if(!P && !rm){ ps=_tglG; ps.set(LZ.buckle); ps[0]+=0.07*Math.sin(D.t*14+sg); } }
         else if(key==='land'){ if(!air) dig+=w; tpi+=w; }
         for(let i=0;i<24;i++) Tp[i]+=w*ps[i]; }
