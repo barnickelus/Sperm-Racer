@@ -44274,7 +44274,7 @@ const TGL_LOOK=(()=>{ let v=null; try{ const q=new URLSearchParams(location.sear
 /* HIS FLAPPING STYLE: the wing language has several (BIRD_STYLES, in his kit: gull, raptor, pigeon, duck, swan, hummer), one
    for each kind of bird to come. His own is the gull's. Adding ?flap=raptor (or any of them) to the address once plays him
    in that one, so the range can be seen on this one bird (it is remembered: sr_tgl_flap; ?flap=gull puts it back). */
-const TGL_FLAP=(()=>{ const ok=/^(gull|raptor|pigeon|duck|swan|hummer)$/; let v=null; try{ const q=new URLSearchParams(location.search).get('flap'); if(q && ok.test(q)){ localStorage.setItem('sr_tgl_flap',q); v=q; } else v=localStorage.getItem('sr_tgl_flap'); }catch(_){} return v && ok.test(v) ? v : 'gull'; })();
+const TGL_FLAP=(()=>{ const ok=/^(gull|raptor|pigeon|duck|swan|hummer)$/; let v=null; try{ const q=new URLSearchParams(location.search).get('flap'); if(q && ok.test(q)){ localStorage.setItem('sr_tgl_flap',q); v=q; } else v=localStorage.getItem('sr_tgl_flap'); }catch(_){} return v && ok.test(v) ? v : null; })();   // (none chosen: the bird's own, BIRD.<his>.style)
 /* his card. The head, the crest, the beak with its fry, the raised wing and its feather fist, the folded wing: one drawing for both looks.
    Behind them, the spindle's long body down to its fan, or the bird's: a round white breast under the head and a grey back
    to a short fan, on two orange legs, one webbed foot lifted to show its web. */
@@ -91667,11 +91667,13 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *       body     where the torso ends and how it closes, its radius down its length (prof) and its section (wide, flat, deep):
  *                a heron is long and slim, a robin a ball; hipZ is where the legs leave it, fanZ where the tail sits
  *       stance   the slope of its back on its feet and how tall it stands (a penguin: steep and low; a heron: level and very tall)
- *       wing     the shoulder, the primaries' lengths (FL: up to four; their count and lengths are the wingtip's shape: long and
- *                few for a gull's point, even and wide apart for an eagle's fingers), the chord, span (its reach)
- *       fan      the tail's feathers (their lengths are its shape: a fork is long at the sides, a wedge long in the middle)
- *       legs     the hip, the thickness, the toes (TL: three lengths; TW their width: wide for a web, thin for talons or
- *                perching toes; web says whether the lobes are drawn as one web)
+ *       wing     the shoulder, the primaries' lengths (FL: always four, as the mesh and its shader are built; their lengths
+ *                are the wingtip's shape: graded to a point for a gull, even for an eagle, whose style splays them as
+ *                fingers), their widths, the chord, span (its reach)
+ *       fan      the tail's feathers (always seven; their lengths are its shape: a fork is long at the sides, a wedge long in
+ *                the middle; W their width)
+ *       legs     the hip, the thickness, the toes (TL: three lengths; TW their width: wide lobes for a web; web:false draws
+ *                them thin, for talons or perching toes)
  *       beak     its width, heights and length         colours  every colour he is painted with, by name
  *       style    one of BIRD_STYLES (or a new row there)        feel     how strongly each emotion colours him (0..1.5)
  *       lines    his bark and his comic words
@@ -91712,7 +91714,7 @@ const TGL_BIRD=TGL_LOOK!=='spindle';
      swag   a roll from side to side with the beat            snap   how stiffly the wing follows (1: no lag at all)
      carry  his wings on the road (0 folded, 1 half open)     gflap  the lazy beat he gives them there
      wad    the waddle of his walk      cont  beats run on, one after another (it does not wait for the music's beat)
-     plane  a stroke that goes fore and aft (a hummingbird's)
+     plane  a stroke that goes fore and aft (a hummingbird's)        hover  how far the body is tipped up while it beats (to hang in the air)
    An EMOTION (BIRD_EMOTIONS) is laid over whatever style and gait is playing: what it multiplies or adds to (BIRD_EM0 is no
    emotion at all). A bird's profile says how strongly each one colours him (feel). */
 const BIRD_STYLES={
@@ -91721,7 +91723,7 @@ const BIRD_STYLES={
   pigeon:{ T:0.2,  n:2, up:1.42, dn:-0.95, dsf:0.5,  fold:0.7,  lw:0.03, lp:0.06, span:0.86, sweep:0.15, gl:{a:0.5, h:0.05,  x:0.95, sw:0.1,  sp:0.16}, sp:[0.2,0.08],  flut:0,    bob:0.25, tail:[0.25,0.2],  swag:0.02, snap:0.9,  carry:0,    gflap:0.4,  wad:0.05, cont:1 },
   duck:  { T:0.12, n:3, up:0.5,  dn:-0.5,  dsf:0.5,  fold:0.25, lw:0.02, lp:0.03, span:0.78, sweep:0.25, gl:{a:0.1, h:0,     x:0.9,  sw:0.25, sp:0.06}, sp:[0.08,0.05], flut:0,    bob:0.12, tail:[0.08,0.03], swag:0,    snap:1,    carry:0,    gflap:0.2,  wad:0.14, cont:1, noglide:0.6 },
   swan:  { T:0.95, n:1, up:1.05, dn:-0.95, dsf:0.5,  fold:0.1,  lw:0.02, lp:0.05, span:1.18, sweep:0.1,  gl:{a:0.04,h:-0.06, x:1.06, sw:0.05, sp:0.14}, sp:[0.16,0.14], flut:0,    bob:0.5,  tail:[0.1,0.04],  swag:0,    snap:0.55, carry:0.45, gflap:0.15, wad:0.04 },
-  hummer:{ T:0.07, n:6, up:0.5,  dn:-0.5,  dsf:0.5,  fold:0,    lw:0,    lp:0,    span:0.62, sweep:0,    gl:{a:0.15,h:0,     x:1,    sw:0,    sp:0.05}, sp:[0.05,0.05], flut:0,    bob:0.05, tail:[0.3,0],     swag:0,    snap:1,    carry:0,    gflap:0,    wad:0,    cont:1, noglide:0.85, plane:1.6 } };
+  hummer:{ T:0.07, n:6, up:0.5,  dn:-0.5,  dsf:0.5,  fold:0,    lw:0,    lp:0,    span:0.62, sweep:0,    gl:{a:0.15,h:0,     x:1,    sw:0,    sp:0.05}, sp:[0.05,0.05], flut:0,    bob:0.05, tail:[0.3,0],     swag:0,    snap:1,    carry:0,    gflap:0,    wad:0,    cont:1, noglide:0.85, plane:1.6, hover:0.55 } };
 const BIRD_EM0={ rate:1, amp:1, dsf:0, fold:0, lag:1, high:0, tight:0, flick:0, bristle:0, uneven:0, fail:0, drag:0, dbl:0, tailp:0, asym:0, flut:0, bounce:0 };
 const BIRD_EMOTIONS={
   cocky:     { rate:0.92, fold:0.12, lag:1.3, flick:1 },                                           // lazy, loose-wristed, a showy flick at the top of the stroke
@@ -91741,7 +91743,7 @@ const BIRD={ gull:{
   // on his feet: the body's slope down to the tail (radians), how much taller he stands, and how much of both is left in a
   // boost on the road (low) and in a loss (lost). In the air he is flat
   stance:{ pitch:0.3, lift:2.9, low:0.3, lost:0.5 },
-  // the wing: the shoulder, the arm's thickness, the primaries (their lengths: how many is how many there are, to four),
+  // the wing: the shoulder, the arm's thickness, the primaries (four: their lengths are the shape of the tip),
   // their widths and thickness, the secondaries' chord and scallops, its room over the road, and its reach (span)
   wing:Object.assign({ A0:[1.9, HEAD_CY+1.0, -3.9], R:0.52, FL:[3.4,4.5,5.5,6.2], FW:[0.52,0.56,0.58,0.54], FT:0.19, CH:3.3, NS:3, CLEAR:0.42 }, { span:7.3 }),
   fan:{ L:[3.4,3.9,4.3,4.5,4.3,3.9,3.4], W:0.72, rest:0.2 },                                              // the tail: its feathers' lengths, their width, how wide it rests
@@ -91817,16 +91819,18 @@ const TGL_FACE_FS=NEO_FACE_FS.replace('    lay(uMth,dM);\n','').replace(/    lay
 // lower in front, as the tank was) a white breast, and over the back a silver-grey mantle that ends in a point at the rump
 const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the tank:'),
     head=cut>0 ? TONY_SKIN_FX.fmain.slice(0,cut) : '{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd), az=fwidth(z)*0.75+0.004;\n';
-  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-2' : 'tgl-1', fmain:head+`// the plumage
+  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-4' : 'tgl-1', fmain:head+`// the plumage
 ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       // the hood: his tan, to one line that runs back over the nape and comes forward under the chin round a bib of white
       float zh=-3.3-1.3*max(up,0.0)+4.6*smoothstep(-0.25,-0.95,up)*(1.0-0.3*sd*sd);
       float dN=z-zh, aw=fwidth(dN)*0.75+0.004, body=1.0-smoothstep(-aw,aw,dN);
       // the mantle: silver-grey over the back, from a white collar to a point on the rump; its lower edge one row of coverts' scallops
-      float sc=pow(abs(sin(3.14159*(z+0.3)/1.9)),0.6);
+      // (each a round lobe hanging down, the points between them up: a feather's tip, not a tooth)
+      float sc=1.0-pow(abs(sin(3.14159*(z+0.3)/1.9)),0.6);
       float e1=up+0.02-0.09*sc, w1=fwidth(e1)*0.75+0.002, e2=z+12.3-3.3*(1.0-up), w2=fwidth(e2)*0.75+0.004, e3=-z-5.5-0.9*(1.0-up), w3=fwidth(e3)*0.75+0.004;
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2)*smoothstep(-w3,w3,e3);
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW,TG,mant)*diffuse, body);
+      tplFeat=max(tplFeat, body*(0.45+0.4*mant));   // (the template's gloss held back on his plumage: on the white it blooms, on the grey back it reads as paint)
       float pen=(1.0-smoothstep(0.02-w1,0.02+w1,abs(e1)))*step(0.0,e2)*step(0.0,e3);
       pen=max(pen, (1.0-smoothstep(0.05-w2,0.05+w2,abs(e2)))*step(0.0,e1));
       pen=max(pen, (1.0-smoothstep(0.05-w3,0.05+w3,abs(e3)))*step(0.0,e1)*step(0.0,e2));
@@ -92084,7 +92088,7 @@ function tglWingGeo(){ return tonyKeep('tglWing', ()=>{
    mirrored. A pose is the wing's 24 numbers (the hock's pull and the ankle, from the hip; the way the toes point; the
    web's spread; its curl). */
 const TGL_L=TGB.legs;
-const tglToeW=s=>TGL_L.TW*(0.5+0.5*tglSm(0,0.55,s))*Math.pow(Math.max(0,1-Math.pow(s,3.4)),0.6);
+const tglToeW=s=>TGL_L.TW*(TGL_L.web===false ? 0.32 : 1)*(0.5+0.5*tglSm(0,0.55,s))*Math.pow(Math.max(0,1-Math.pow(s,3.4)),0.6);   // (no web: thin toes)
 const TGL_LPOSE=(()=>{ const p=(e,w,ht,fs,cu)=>{ const a=new Float32Array(24); a.set(e,0); a.set(w,3); a.set([1,0,0],6); a.set(ht,9); a.set([1,0,0],12); a[16]=fs; a.fill(cu||0,17,21); a[21]=1; return a; };
   return {
   stand: p([0.05,-1.5,-0.5],  [0.15,-2.72,-0.15], [0.22,-0.04,1],   0.42, 0),      // under the breast, the feet a little out
@@ -92173,6 +92177,8 @@ function tglWingFrom(out, ST, aE, aW, aH, sw, x, sp, cu, fl){
   out[15]=-0.25; out[16]=sp; out[17]=out[18]=out[19]=out[20]=cu; out[21]=1; out[22]=fl; out[23]=0; return out; }
 // where a beat has the wing, f of the way through it (0 the press; dsf the bottom; 1 the top again), from the elevation a0 it started at
 const tglBeat=(f, a0, top, bot, dsf)=>f<=0 ? a0 : f<dsf ? bot+(a0-bot)*0.5*(1+Math.cos(Math.PI*f/dsf)) : f<1 ? bot+(top-bot)*0.5*(1-Math.cos(Math.PI*(f-dsf)/(1-dsf))) : top;
+// an elevation eased into its limits (a beat as strong as it gets, a flourish on top of it, stops short of the vertical)
+const tglLim=(a, lo, hi)=>a>hi-0.25 ? hi-0.25*Math.exp(-(a-hi+0.25)/0.25) : a<lo+0.25 ? lo+0.25*Math.exp((a-lo-0.25)/0.25) : a;
 const tglUp=(f, dsf)=>f>dsf && f<1 ? Math.sin(Math.PI*(f-dsf)/(1-dsf)) : 0;
 // the whole of him turned about a point of his own (nose up by pitch, rolled by roll), as he is drawn this frame
 // how he will be turned once the game has had its say after this tick (syncObjects: a winner's sway from side to side, a
@@ -92292,7 +92298,7 @@ function tglTick(o, R, now, dt, S, C, q){
   if(!D.xw && ud.expr){ D.xw=true; const E2=ud.expr, s0=E2.set; E2.set=function(n, h, f){ if(f){ if(n==='flap') D.hand.presses++; if(BIRD_STYLES[n]) D.styleF=n; } return s0.apply(this, arguments); }; }   // (a forced 'flap' is a press; a style's name plays him in it)
   // ---- THE FLIGHT. What the physics says of him (FLIGHT.md; or the demonstration's copy of it): is he up, how high, how
   //      fast up or down, how many beats he has been given, are the wings held, is he diving. The kit reads; it never writes
-  const ST=BIRD_STYLES[D.styleF||TGL_FLAP]||BIRD_STYLES.gull, HD=D.hand, SK=D.sk, EM=D.em, FP=D.fp, FLY=HD.on ? HD : R, flier=HD.on || !!R.flier;
+  const ST=BIRD_STYLES[D.styleF||TGL_FLAP||TGB.style]||BIRD_STYLES.gull, HD=D.hand, SK=D.sk, EM=D.em, FP=D.fp, FLY=HD.on ? HD : R, flier=HD.on || !!R.flier;
   const hgt=!air ? 0 : HD.on ? HD.h : (R.y!=null && R.surfY!=null ? Math.max(0, R.y-(R.surfY+HOVER_H)) : 0), vyA=air ? (FLY.vy||0) : 0, stooping=air && !!FLY.stoop, kite=air && !stooping && (HD.on ? !!HD.kite : flier && sp<0.26) ? 1 : 0;
   let tdn=9; if(air && vyA<0) tdn=HD.on ? hgt/-vyA : (vyA+Math.sqrt(vyA*vyA+190*hgt))/95;   // (how long until he is down)
   if(air && !D.pAf && flier && FLY.flyLaunch!=='pad') D.toT=now; D.pAf=air;
@@ -92334,7 +92340,7 @@ function tglTick(o, R, now, dt, S, C, q){
   // smug, the wing that is not doing the talking is held out in the glide
   const flyPose=(out, sg)=>{ const bk=ldClamp(D.br,-0.6,0.6)*sg, g2=EM.asym>0.3 && sg!==D.salS ? Math.min(1,EM.asym)*(1-D.gl) : 0; const d0=SK.d0[sg>0 ? 0 : 1]*(FP.dk||0); let aE=FP.aE+d0, aW=FP.aW+d0, aH=FP.aH+d0, xx=FP.x, sw=FP.sw, spv=FP.sp;
     if(g2>0.01){ const G=ST.gl; aE+=(G.a-aE)*g2; aW+=(G.a+0.5*G.h-aW)*g2; aH+=(G.a+G.h-aH)*g2; xx+=(G.x-xx)*g2; sw+=(G.sw-sw)*g2; spv+=(G.sp-spv)*g2; }
-    return tglWingFrom(out, ST, aE-0.3*bk, aW-0.36*bk, aH-0.4*bk, sw, xx*(1+0.1*bk), spv, FP.cu, FP.fl); };
+    return tglWingFrom(out, ST, tglLim(aE-0.3*bk,-1.25,1.3), tglLim(aW-0.36*bk,-1.3,1.4), tglLim(aH-0.4*bk,-1.4,1.5), sw, xx*(1+0.1*bk), spv, FP.cu, FP.fl); };   // (however hard the beat, a wing never goes over the top of him or under him into the other)
   // ---- HOW HE CARRIES HIMSELF. On his feet a gull stands tall, his body sloping down from his head to his tail (the stance:
   //      the spine laid down behind the neck, the wings' rig and the hips with it, and the whole of him lifted, on legs that
   //      reach the road); in the air he is flat, and the whole of him pitches with his climb and his dive and rolls into a
@@ -92345,7 +92351,7 @@ function tglTick(o, R, now, dt, S, C, q){
     if(P || D.sw==null || !(dt>0)){ D.sw=tg; D.swV=0; } else dbSpring(D,'sw','swV',tg,8,0.9,dt); }
   const SWg=ldClamp(D.sw,0,1.15), slope=Math.tan(SN.pitch)*SWg, hopE=win && !rm && !P ? (bq=>Math.max(tglSm(1.5,1.72,bq)*(1-tglSm(1.86,2,bq)), tglSm(2.5,2.72,bq)*(1-tglSm(2.86,3,bq))))((b4+0.04*rate)%4) : 0;   // (winning: a hop into each of the two pumps)
   if(!P && o.parent){ const turn=FB && FB.d ? (FB.d.t2||0) : 0, cl=air ? Math.atan2(vyA, Math.max(55,spd)) : 0;
-    const pT=(air ? ldClamp(0.85*cl,-0.75,0.6)+(stooping ? -0.28 : 0)+0.3*kite+(now-D.toT<0.35 ? 0.3 : 0)+(landing ? 0.25 : 0) : 0)-0.55*kkW*kbk, rT=air ? ldClamp(-0.4*turn,-0.6,0.6) : 0;
+    const pT=(air ? ldClamp(0.85*cl,-0.75,0.6)+(stooping ? -0.28 : 0)+0.3*kite+(now-D.toT<0.35 ? 0.3 : 0)+(landing ? 0.25 : 0)+(stooping ? 0 : (ST.hover||0)*(1-D.gl)) : 0)-0.55*kkW*kbk, rT=air ? ldClamp(-0.4*turn,-0.6,0.6) : 0;
     dbSpring(D,'bp','bpV',pT,9,0.75,dt); dbSpring(D,'br','brV',rT,7,0.8,dt); { const e=1-Math.exp(-dt*3.2); D.bpL+=(D.bp-D.bpL)*e; D.brL+=(D.br-D.brL)*e; }
     const wag=rm ? 0 : air ? ST.swag*Math.sin(Math.PI*x)*(1-0.6*D.gl) : ST.wad*Math.sin(Math.PI*x)*tglSm(2,30,spd)+0.5*ST.swag*EM.flick*Math.sin(Math.PI*x*0.5)*tglSm(6,34,spd);
     if(Math.abs(D.bp)+Math.abs(D.br)+Math.abs(wag)>1e-4) tglTurn(o, D.bp, D.br+wag, HEAD_CY, -4);
