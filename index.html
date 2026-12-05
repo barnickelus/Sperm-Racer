@@ -104536,6 +104536,9 @@ const FLY={
   SLOPE:0.1,         // the ceiling comes down to a roof (and lifts after it) by this much height to a unit of road
   PUSH:60,           // ...and a flier found over it is brought under at this speed at the most
   CREST:9, SPAN:8, CLEAR:1.2,   // what he needs of a roof: his crest above his own centre, half his wings' spread, and a margin
+  LENS:16,           // ...and in a TUNNEL, what the chase lens needs over his riding point to look down on him as it does on the
+                     // open road (with CAM_ROOF under the roof): a flier keeps that low in a tunnel, so the view from above holds. A
+                     // tunnel too low for it keeps him near the road (his ceiling there is 0: a beat lifts nothing)
   DECK:3,            // a bridge's deck (a figure-8's crossing) is this thick under its road
   // THE ROOFS, by course (its name): what its tunnels (TRACKS[i].tunnels) put over the road, measured with the bridge's
   // race.flyroom (rays straight up from the road, across its width, all along it). A course not listed has the ring tunnel
@@ -104564,7 +104567,9 @@ const FLY={
   CAM_BACK:0.45,     // ...and draws back by this much of it, so he is a little smaller the higher he is
   CAM_AIR:[9,3.5],   // and as soon as he is flying on his own wings (spread, twice as wide as folded) it draws back this far and
                      // rises this much, so his wings sit inside an upright phone's frame
-  CAM_TUBE:10,       // in a tunnel the lens rides no more than this over him
+  CAM_TUBE:2,        // in a tunnel the lens rides no more than LENS and this over him
+  RING_Y:0.33,       // as he climbs, the lens looks down far enough that his shadow's ring stays this far below the middle of the
+                     // picture (a share of its half-height) and no lower: on an upright phone, above the touch buttons (he climbs up the picture over it)
   CAM_EASE:10,       // how fast it takes his height up (1/s)
   CAM_FLOOR:3,       // the lens is never nearer the road than this
   CAM_ROOF:2,        // ...nor nearer a roof
@@ -104602,11 +104607,11 @@ function flyOnBeat(){
 const FLY_ROOF={ key:null, n:0, trk:-1, c:null, e:null, k:null, a:null, b:null };
 function flyRoof(){
   const R=FLY_ROOF; if(R.key===SAMP[0] && R.n===STEPS && R.trk===selTrack) return R;
-  const F=FLY, N=STEPS, T2=TRACKS[selTrack]||{}, body=HOVER_H+F.CREST+F.CLEAR;
-  const c=new Float32Array(N).fill(F.CEIL), e=new Float32Array(N).fill(F.CEIL), k=new Uint8Array(N), a=new Float32Array(N), b=new Float32Array(N);
-  const put=(i,kind,A,B)=>{ const top=kind===1?1+A:A, edge=kind===1?1+Math.sqrt(Math.max(0,A*A-HW*HW)):B;
-    if(k[i] && (k[i]===1?1+a[i]:a[i])<=top) return; k[i]=kind; a[i]=A; b[i]=B; c[i]=Math.min(c[i],Math.max(0,top-body)); e[i]=Math.min(e[i],Math.max(0,edge-body)); };
-  const span=(u0,u1,q)=>{ const i0=Math.floor(u0*N), i1=Math.floor(u1*N); for(let i=i0;i<=i1;i++){ if(!trackLoop && i>=N) break; const j=((i%N)+N)%N; if(q.R) put(j,1,q.R,0); else put(j,2,q[0],q[1]); } };
+  const F=FLY, N=STEPS, T2=TRACKS[selTrack]||{}, body=HOVER_H+F.CREST+F.CLEAR, lens=HOVER_H+F.LENS+F.CAM_ROOF;
+  const c=new Float32Array(N).fill(F.CEIL), e=new Float32Array(N).fill(F.CEIL), k=new Uint8Array(N), a=new Float32Array(N), b=new Float32Array(N), t=new Uint8Array(N);
+  const put=(i,kind,A,B,tun)=>{ const top=kind===1?1+A:A, edge=kind===1?1+Math.sqrt(Math.max(0,A*A-HW*HW)):B, nd=tun ? Math.max(body,lens) : body; if(tun) t[i]=1;
+    if(k[i] && (k[i]===1?1+a[i]:a[i])<=top) return; k[i]=kind; a[i]=A; b[i]=B; c[i]=Math.min(c[i],Math.max(0,top-nd)); e[i]=Math.min(e[i],Math.max(0,edge-nd)); };
+  const span=(u0,u1,q)=>{ const i0=Math.floor(u0*N), i1=Math.floor(u1*N); for(let i=i0;i<=i1;i++){ if(!trackLoop && i>=N) break; const j=((i%N)+N)%N; if(q.R) put(j,1,q.R,0,true); else put(j,2,q[0],q[1],true); } };
   const row=F.ROOF[T2.name], q=row===undefined ? F.ROOF.ring : row;   // (a course not listed has the ring tunnel)
   if(q && q.spans) for(const [u0,u1] of q.spans) span(u0,u1,q); else if(q && T2.tunnels) for(const [u0,u1] of T2.tunnels) span(u0,u1,q);
   // a strand of the same course passing overhead: a figure-8's bridge. Its deck, or the hoops of its tunnel hanging under it
@@ -104618,14 +104623,15 @@ function flyRoof(){
   const seg=i=>SAMP[i].p.distanceTo(SAMP[(i+1)%N].p)*F.SLOPE, last=trackLoop?2*N:N-1;
   for(let m=0;m<last;m++){ const i=m%N, j=(i+1)%N, d=seg(i); if(c[i]+d<c[j]) c[j]=c[i]+d; if(e[i]+d<e[j]) e[j]=e[i]+d; }
   for(let m=last-1;m>=0;m--){ const i=m%N, j=(i+1)%N, d=seg(i); if(c[j]+d<c[i]) c[i]=c[j]+d; if(e[j]+d<e[i]) e[i]=e[j]+d; }
-  R.key=SAMP[0]; R.n=N; R.trk=selTrack; R.c=c; R.e=e; R.k=k; R.a=a; R.b=b; return R;
+  R.key=SAMP[0]; R.n=N; R.trk=selTrack; R.c=c; R.e=e; R.k=k; R.a=a; R.b=b; R.t=t; return R;
 }
 // his ceiling where he is: the road's, lower towards its edge under an arched roof (his wings' spread counted; under a ring,
 // the ring itself: a circle in the world, so on a banked road it is nearer the high side)
 function flyCeil(r){
   const R=flyRoof(), i=Math.max(0, Math.min(STEPS-1, r.idx|0)); let c=R.c[i]; const e=R.e[i]; if(!(e<c) && !R.k[i]) return c;
   const s=SAMP[i], lat=(r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z, L=Math.abs(lat)+FLY.SPAN, q=Math.min(1,L/HW); c-=(c-e)*q*q;
-  if(R.k[i]===1){ const A=R.a[i]; c=Math.min(c, 1+Math.sqrt(Math.max(0,A*A-L*L))-Math.sin(s.bank||0)*lat-(HOVER_H+FLY.CREST+FLY.CLEAR)); }
+  if(R.k[i]===1){ const A=R.a[i], la=Math.abs(lat); c=Math.min(c, 1+Math.sqrt(Math.max(0,A*A-L*L))-Math.sin(s.bank||0)*lat-(HOVER_H+FLY.CREST+FLY.CLEAR));
+    if(R.t[i]) c=Math.min(c, 1+Math.sqrt(Math.max(0,A*A-la*la))-Math.sin(s.bank||0)*lat-(HOVER_H+FLY.LENS+FLY.CAM_ROOF)); }   // (in a tunnel: the lens's room over him, under the ring where he is)
   return Math.max(0,c);
 }
 // the road's height (and his riding height on it) right under him: the landing test's own sum (see the airborne physics)
@@ -104770,15 +104776,26 @@ function flyShadow(r, fade){
 // the chase camera. A kart's lens rides its kart; a flier's stays by the ROAD: as he climbs on his own wings it rises by only a
 // part of his height and draws back, so he climbs up the picture and his shadow stays in it on the road under him: the gap
 // between them is how high he is. (His height, eased: CAMFX.fh. A ramp's arc is followed as a kart's is.)
+// how much a racer at road index i is in a tunnel, for the lens (1 inside one, easing to 0 over the road before its mouth and after it)
+function flyTubeW(i){ const T2=TRACKS[selTrack]; if(!T2 || !T2.tunnels || !SAMP.length) return 0; const N=SAMP.length; i=i|0; let w=0;
+  for(let k=-24;k<=48;k+=6){ const j=trackLoop ? ((i+k)%N+N)%N : Math.max(0,Math.min(N-1,i+k)); if(tunnelAt(j/N)) w=Math.max(w, 1-Math.max(0,k<0 ? -k-6 : k)/54); } return Math.max(0,w); }
 function flyCamWant(me,want,back,dt){
   const F=FLY, on=me.air && me._flyOwn && !me.finished, h=on ? Math.min(F.CEIL, Math.max(0,flyH(me))) : 0, p=CAMFX.fh||0;
   let fh=p+(h-p)*Math.min(1,F.CAM_EASE*dt); if(me._camSnap) fh=h; if(fh<0.02 && !h) fh=0;
   let fa=(CAMFX.fa||0)+((on ? 1 : 0)-(CAMFX.fa||0))*Math.min(1,F.CAM_EASE*0.4*dt); if(me._camSnap) fa=on ? 1 : 0; if(fa<0.002 && !on) fa=0;   // (on his wings: eased in and out)
+  // ...in or near a tunnel it is the road's own view raised by his height (he keeps low enough there for it: LENS), eased in
+  const tw0=flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
   CAMFX.fh=fh; CAMFX.fa=fa; if(!fh && !p && !fa) return 0;
-  camera.position.y-=(fh-p)*0.85*(1-F.CAM_UP);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
-  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK+fa*F.CAM_AIR[0]; want.y-=fh*(1-F.CAM_UP)-fa*F.CAM_AIR[1]; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;
+  camera.position.y-=(fh-p)*0.85*(1-up);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
+  const bl=Math.hypot(back.x,back.z)||1, bk=(fh*F.CAM_BACK+fa*F.CAM_AIR[0])*ft; want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;
   return fh||1e-6;
 }
+// his shadow's ring no lower in the picture than RING_Y below its middle: the aim is lowered as far as that needs (eased in off the road)
+function flyRingKeep(me, look, fh){
+  const cp=camera.position, sy=(me.surfY!==undefined ? me.surfY : me.y-HOVER_H), dx=me.x-cp.x, dz=me.z-cp.z, hs=Math.hypot(dx,dz)||1;
+  const lx=look.x-cp.x, lz=look.z-cp.z, hl=Math.hypot(lx,lz)||1, t=Math.tan(camera.fov*Math.PI/360);
+  const pS=Math.atan2(sy-cp.y, hs), allow=pS+Math.atan(FLY.RING_Y*t), pL=Math.atan2(look.y-cp.y, hl);
+  if(pL>allow){ const w=Math.min(1, fh/2); look.y+=(cp.y+Math.tan(allow)*hl-look.y)*w; } }
 // ...and it is never under the road nor through a roof: held between the road where the lens is and the roof over it (the
 // same ceiling he has, with what he needs of it given back; a ring is a circle in the world, about the middle of the road)
 function flyCamHold(me){
@@ -104792,8 +104809,7 @@ function flyCamHold(me){
     y=Math.min(y, Math.max(floor, top-F.CAM_ROOF)); }
   // ...and in or near any tunnel (a roof listed or not: a shell high over the road still meets a lens that rides high behind him
   // on a bend, or the face over its mouth) it comes down to a little over him, eased in over the road before the mouth
-  if(TRACKS[selTrack] && TRACKS[selTrack].tunnels){ let tw=0; for(let k=0;k<=48;k+=12){ const j=trackLoop ? (bi+k)%N : Math.min(N-1,bi+k); if(tunnelAt(j/N)){ tw=1-k/60; break; } }
-    if(tw>0) y=Math.min(y, Math.max(floor, me.y+F.CAM_TUBE+(1-tw)*40)); }
+  { const tw=flyTubeW(bi); if(tw>0) y=Math.min(y, Math.max(floor, me.y+F.LENS+F.CAM_TUBE+(1-tw)*40)); }
   cp.y=y;
 }
 // a homing shot climbs to a flier it is after (and one a flier fires comes down from where he is): what is drawn of it,
@@ -107352,6 +107368,7 @@ function updateCameraCore(dt){
     if(dl>Math.PI) dl-=6.283185; else if(dl<-Math.PI) dl+=6.283185;
     if(Math.abs(dl)>pc.frame){ const rot=(dl>0 ? pc.frame : -pc.frame)-dl, c=Math.cos(rot), sn=Math.sin(rot); look.x=cx+lx*c+lz*sn; look.z=cz+lz*c-lx*sn; } }
   if(fh) look.y-=fh*(1-FLY.CAM_LOOK);
+  if(fh) flyRingKeep(me, look, fh);   // (...and his shadow's ring is kept above the touch buttons: see FLY.RING_Y)
   camAim(look.x,look.y,look.z);
   if(tube && me._bank) camera.rotateZ(_camRoll=-me._bank*0.28);   // lens rolls with the berm bank
   else { const rollT=state==='race' && !me.finished ? ldClamp(-CAMFX.rate*0.035, -0.055, 0.055) : 0;   // lean into the turn
