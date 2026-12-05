@@ -92249,7 +92249,7 @@ function tglDress(g, K, X){
   ud.motionProbes.push(['wingL',wings[0].hand,'pos'],['wingR',wings[1].hand,'pos'],['tipL',wings[0].tip,'pos'],['tipR',wings[1].tip,'pos'],['fan',tailTip,'pos']);
   let rs=90217; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
   S.tgl={ wings, legs, BR, belly, flight, stand, hand:{ on:false, air:false, h:0, vy:0, flapN:0, flapK:1, glide:0, stoop:0, kite:0, auto:false, presses:0, p:0, flyLaunch:'flap' },
-    sk:{ t0:-9, T:0.6, n:1, k:1, a0:0.5, fail:false, cnt:0 }, em:Object.assign({}, BIRD_EM0), ew:{ cocky:1, angry:0, joyful:0, frightened:0, tired:0, smug:0, determined:0 }, et:{}, fp:{ aE:0.2, aW:0.2, aH:0.2, sw:0.3, x:1, sp:0.1, cu:0, fl:0, dW:0, u:0 },
+    sk:{ t0:-9, T:0.6, n:1, k:1, a0:0.5, d0:[0,0], fail:false, cnt:0 }, em:Object.assign({}, BIRD_EM0), ew:{ cocky:1, angry:0, joyful:0, frightened:0, tired:0, smug:0, determined:0 }, et:{}, fp:{ aE:0.2, aW:0.2, aH:0.2, sw:0.3, x:1, sp:0.1, cu:0, fl:0, dW:0, u:0 },
     emoF:null, styleF:null, pN:null, pBi:-1, beats:0, dep:0, fmin:1, toT:-9, wa:0.5, gl:0, sw:null, swV:0, bp:0, bpV:0, br:0, brV:0, bpL:0, brL:0, bl:0, faL:0, pAf:false, xw:false, CR, BU, beak, fry, fan, FU, tailTip, road, strike, nr, t:0,
     LM:{ stand:1, run:0, tuck:0, land:0, buckle:0, hang:0 }, lq:0, pAir:false, landT:-9, stK:0, stS:1, stN:0, stP:-1, stCr:true, tip:TGL_BIRD ? new T.Vector3(0, HEAD_CY, TGL_BODY.end-0.8) : null,
     M:{ fold:1, cruise:0, stoop:0, flare:0, bank:0, fly:0, mill:0, spread:0, droop:0 }, bk:0, bkV:0, bkS:1, millA:0,
@@ -92265,7 +92265,7 @@ function tglTick(o, R, now, dt, S, C, q){
   Tn.pick.visible=false; Tn.arm.visible=false;
   const x=(C.beats||0)+(C.k||0), bar=Math.floor(x/4), b4=((x%4)+4)%4, rate=Math.max(0.3, C.rate||2);
   const rm=typeof wlRM==='function' && wlRM(), mo=rm ? 0.25 : 1, st=typeof state!=='undefined' ? state : 'race';
-  const racing=!!q.racing && !P, spin=!!q.spin && !P, boost=(R.boostT||0)>0 && !P, air=(racing && !!R.air) || tglHand(D, ud, dt, P), spd=q.spd||0, sp=P ? 0 : ldClamp(spd/140,0,1.2);
+  const racing=!!q.racing && !P, spin=!!q.spin && !P, boost=(R.boostT||0)>0 && !P, air=tglHand(D, ud, dt, P) || (racing && !!R.air), spd=q.spd||0, sp=P ? 0 : ldClamp(spd/140,0,1.2);
   const lost=!P && (!!q.lost || cur==='lose'), win=!P && !lost && !!(q.fin||q.celeb), drift=racing && R.drift===1 ? (R.driftDir||0) : 0;
   const looking=!P && ((S.rd||0)>0.2 || !!(q.lk && q.lk.g && q.lk.g.ov)), real=!P && R!==DB_NOR && typeof emit==='function';
   D.t+=dt;
@@ -92303,7 +92303,8 @@ function tglTick(o, R, now, dt, S, C, q){
   //      raised), shaped by the style, the emotion and the press's strength. Thrown by a ramp, kiting, or a bird that never
   //      glides, he beats by himself: on the music's beat, or one beat after another for a style that runs on
   { const m=EM, fN=FLY.flapN|0, press=(k, kt)=>{ const un=m.uneven>0.05 ? 1+0.7*m.uneven*(D.nr()-0.5) : 1; SK.cnt++; const fail=m.fail>0.5 && SK.cnt%3===0, pw=now-D.toT<1.2 || vyA>9;
-        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.a0=D.wa; SK.fail=fail; D.beats+=SK.n; };
+        SK.t0=now; SK.T=Math.max(0.05, ST.T*kt/(m.rate*(pw ? 1.12 : 1))*un); SK.n=ST.n+(m.dbl>0.5 && ST.n===1 ? 1 : 0); SK.k=ldClamp((0.55+0.45*k)*m.amp*(pw ? 1.2 : 1)*(fail ? 0.45 : 1)*(2-un), 0.2, 1.6); SK.fail=fail; D.beats+=SK.n;
+        { const a=D.wings[0].w, b=D.wings[1].w, eL=Math.atan2(a[1], Math.hypot(a[0],a[2])||1), eR=Math.atan2(b[1], Math.hypot(b[0],b[2])||1); SK.a0=0.5*(eL+eR); SK.d0[0]=eL-SK.a0; SK.d0[1]=eR-SK.a0; } };   // (the downstroke starts from where each wing IS, on the frame of the press)
     if(D.pN!==fN){ if(D.pN!=null && fN>D.pN && flier && !P) press(FLY.flapK!=null ? FLY.flapK : 1, 1); D.pN=fN; }
     else if(air && !P && !rm && !stooping && !landing){ const drv=HD.on ? !HD.auto : (!!R.flier && R.flyLaunch!=='pad'), done=now>=SK.t0+SK.T*SK.n;
       if(kite){ if(done) press(0.5, 0.5); }
@@ -92322,11 +92323,11 @@ function tglTick(o, R, now, dt, S, C, q){
       aE+=(hE-aE)*hb; aW+=(hW-aW)*hb; aH+=(hH-aH)*hb; xx+=(hx-xx)*hb; sw+=(hs-sw)*hb; spv+=(hp-spv)*hb; cu+=((g>0.5 ? -0.2 : 0.3)-cu)*hb; }
     FP.u=half>1e-3 ? ldClamp((aE-mid)/half,-1.2,1.2) : 0;
     if(ST.plane){ sw-=ST.plane*(aE-mid)*0.8; aE=aW=aH=0.12; }   // (a hummingbird's stroke goes fore and aft, not up and down)
-    FP.aE=aE; FP.aW=aW; FP.aH=aH; FP.sw=sw; FP.x=xx; FP.sp=spv; FP.cu=cu; FP.fl=Math.max(0, ST.flut*(1+m.flut))+(kite ? 0.02 : 0); FP.dW=act && ph<dsf ? Math.sin(Math.PI*ph/dsf) : 0;
+    FP.aE=aE; FP.aW=aW; FP.aH=aH; FP.sw=sw; FP.x=xx; FP.sp=spv; FP.cu=cu; FP.fl=Math.max(0, ST.flut*(1+m.flut))+(kite ? 0.02 : 0); FP.dW=act && ph<dsf ? Math.sin(Math.PI*ph/dsf) : 0; FP.dk=act && bi<=0 ? 1-tglSm(0,dsf,ph) : 0;
     D.dep=2*half; D.fmin=1-fold; if(!P){ D.wa=ST.plane ? top : aE; D.gl+=((air && FLY.glide ? 1 : 0)-D.gl)*(1-Math.exp(-dt*9)); } }
   // one wing's flying pose: the stroke or the hold; the inside wing of a turn dropped and drawn in, the outside one raised and reached;
   // smug, the wing that is not doing the talking is held out in the glide
-  const flyPose=(out, sg)=>{ const bk=ldClamp(D.br,-0.6,0.6)*sg, g2=EM.asym>0.3 && sg!==D.salS ? Math.min(1,EM.asym)*(1-D.gl) : 0; let aE=FP.aE, aW=FP.aW, aH=FP.aH, xx=FP.x, sw=FP.sw, spv=FP.sp;
+  const flyPose=(out, sg)=>{ const bk=ldClamp(D.br,-0.6,0.6)*sg, g2=EM.asym>0.3 && sg!==D.salS ? Math.min(1,EM.asym)*(1-D.gl) : 0; const d0=SK.d0[sg>0 ? 0 : 1]*(FP.dk||0); let aE=FP.aE+d0, aW=FP.aW+d0, aH=FP.aH+d0, xx=FP.x, sw=FP.sw, spv=FP.sp;
     if(g2>0.01){ const G=ST.gl; aE+=(G.a-aE)*g2; aW+=(G.a+0.5*G.h-aW)*g2; aH+=(G.a+G.h-aH)*g2; xx+=(G.x-xx)*g2; sw+=(G.sw-sw)*g2; spv+=(G.sp-spv)*g2; }
     return tglWingFrom(out, ST, aE-0.3*bk, aW-0.36*bk, aH-0.4*bk, sw, xx*(1+0.1*bk), spv, FP.cu, FP.fl); };
   // ---- HOW HE CARRIES HIMSELF. On his feet a gull stands tall, his body sloping down from his head to his tail (the stance:
