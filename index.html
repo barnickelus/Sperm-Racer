@@ -104169,7 +104169,9 @@ function slideFits(r,d){
  *              times gravity and each unit of height becomes FLY.STOOP_GAIN of speed. (In the air the brake never brakes.)
  *   Steering, the drift, the item and the whip are as on the ground.
  * A RAMP throws him as it throws a kart (flyLaunch 'pad'), and until he beats, glides or stoops that arc is the game's own
- * ballistic jump in every respect (no verge, no walls, the landing boost): a flier who never touches Flap IS a kart.
+ * ballistic jump (its rise and fall, no verge, no walls, the landing boost), with two differences: up HIGH in it the road's
+ * things pass under him as they do in his own flight (the bands are about height, whatever put him there), and a hit in it
+ * brings him down. Otherwise a flier who never touches Flap races as a kart does.
  * From the first beat, glide or stoop the flight is his (r._flyOwn) and everything here applies. A ramp may throw him
  * above the ceiling: up there a beat lifts nothing and the wings do not hold, so he comes back down to it.
  * A HIT in the air (r.spinT) and he falls to the road, spinning (flyFall: the spin's early return skips the air physics).
@@ -104499,12 +104501,17 @@ function flySwitch(on){
 }
 // ---- the network: what a remote copy of a flier needs, sent with his snapshot (a few bytes, and only for a flier): the count
 // of his beats and the last one's strength, and while he is up that he is, how high over the road, gliding or stooping,
-// and whether a ramp threw him. The copy sets the same fields the physics does here, so a kit animates it the same way;
-// its vertical speed is read off its own eased height.
-function flySnap(r,o){ o.fn=r.flapN|0; if(r.air){ o.ar=1; o.fh=+Math.max(0,flyH(r)).toFixed(1); o.fk=+(r.flapK||0).toFixed(2); if(r.glide) o.gd=1; if(r.stoop) o.sd=1; if(r.flyLaunch==='pad') o.fp=1; } }
+// whether a ramp threw him and whether the flight is his own. The copy sets the same fields the physics does here, so a kit
+// animates it the same way; its vertical speed is read off its own eased height.
+// A copy is a flier when its owner's racer is one (his switch, not ours: a snapshot with fn in it), so a gull who flies on his
+// owner's screen flies on everyone's, and one whose owner switched flight off is a kart everywhere.
+function flySnap(r,o){ o.fn=r.flapN|0; if(r.air){ o.ar=1; o.fh=+Math.max(0,flyH(r)).toFixed(1); o.fk=+(r.flapK||0).toFixed(2); if(r.glide) o.gd=1; if(r.stoop) o.sd=1; if(r.flyLaunch==='pad') o.fp=1; if(r._flyOwn) o.fo=1; } }
 function flySnapApply(r,s,dt){
-  r.air=!!s.ar; r.glide=s.gd?1:0; r.stoop=s.sd?1:0; if(r.air) r.flyLaunch=s.fp?'pad':'flap'; r._flyOwn=r.air && !s.fp;
-  if(s.fk!==undefined) r.flapK=s.fk; if(s.fn!==undefined) r.flapN=s.fn;
+  const was=r.flier; r.flier=s.fn!==undefined && !MAZE;
+  if(!r.flier){ if(was){ r.air=false; r.vy=0; r.glide=0; r.stoop=0; r._flyOwn=false; } return; }
+  FLY_ANY=true;
+  r.air=!!s.ar; r.glide=s.gd?1:0; r.stoop=s.sd?1:0; if(r.air) r.flyLaunch=s.fp?'pad':'flap'; r._flyOwn=r.air && !!s.fo;
+  if(s.fk!==undefined) r.flapK=s.fk; r.flapN=s.fn;
   r.surfY=r.y-HOVER_H-(r.air?(s.fh||0):0);                    // (the road under the copy: his shadow, and how high he is, for the kit and the hazards)
   r.vy=(dt>0 && r._ny!==undefined) ? (r.y-r._ny)/dt : 0; r._ny=r.y;
 }
@@ -109021,7 +109028,7 @@ function netApplySnap(r, dt){
   r.spd=s.sp; r.slip=s.sl; r._bank=s.bk;
   r.lap=s.lap; r.total=s.tot; r.prog=s.prog;
   r.boostT=s.bo?0.6:0; r.drift=s.dr;
-  if(r.flier) flySnapApply(r,s,dt);
+  if(r.flier || s.fn!==undefined) flySnapApply(r,s,dt);   // (a flier's flight, as its owner flies it: see FLY)
   // Status the owner reports: shield, mega swell, glue crawl, a spin. The host skips a kart
   // that is already spinning or shielded when it settles hits, so these stand in for the
   // timers it cannot see — except for a moment after it has just told this kart it was hit,
@@ -109676,6 +109683,7 @@ function specTick(r){
   if(r._specT!==t){ r._specT=t; r._camSnap=true; }   // a new kart to ride (arrival, a tap, the lead changing): the chase camera cuts to it rather than sweeping across the course
   r.x=t.x; r.y=t.y; r.z=t.z; r.head=t.head; r.spd=t.spd; r.slip=t.slip||0; r._bank=t._bank||0; r.surfY=t.surfY; r.air=t.air; r.idx=t.idx;
   r.lap=t.lap; r.prog=t.prog; r.total=t.total; r.boostT=t.boostT; r.place=t.place; r.drift=0; r.item=null; r.spinT=0; r.glueT=0;
+  if(t.flier||r.flier){ r.flier=!!t.flier; r._flyOwn=!!t._flyOwn; }   // (watching a flier: the chase camera follows his flight as his own player's does, see FLY)
   if(r.obj) r.obj.visible=false; if(r.shadow) r.shadow.visible=false;
   if(state==='race' && !document.body.classList.contains('spectating')) document.body.classList.add('spectating');
   specLabel();
