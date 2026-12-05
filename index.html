@@ -104361,7 +104361,7 @@ function flyTick(r,dt,H){
     r._flyLand=Math.min(14, Math.abs(vy)*0.1);   // (the camera's landing dip: by how hard he came down)
     if(real){ const q=Math.min(1,(drop-F.STOOP_MIN)/Math.max(1,F.CEIL-F.STOOP_MIN)); boostGive(r, F.LAND_T[0]+(F.LAND_T[1]-F.LAND_T[0])*q, 'land'); }
     else if(pad) boostGive(r,BOOST.land.t,'land');    // (off a ramp, the game's own landing boost, as a kart gets)
-    if(real||pad){ flyFx(()=>burst(r.x,r.y+1,r.z,0xffc6dd,12,45,0.4,4)); if(r.you){ kickShake(real?0.35:0.5); SFX.boost(); buzz(HAPTIC.land); } }
+    if(real||pad) flyFx(()=>{ burst(r.x,r.y+1,r.z,0xffc6dd,12,45,0.4,4); if(r.you){ kickShake(real?0.35:0.5); SFX.boost(); buzz(HAPTIC.land); } });
     else if(vy<-30) flyFx(()=>burst(r.x,r.y-1,r.z,0xe8eef0,5,18,0.3,3));   // (a hard landing kicks up a little dust; no boost for it)
   }
   return true;
@@ -104421,9 +104421,10 @@ function flyThink(r,dt,mode){
       else if(B.cruise<=0){ B.cruise=F.CRUISE_EVERY[0]+rnd()*(F.CRUISE_EVERY[1]-F.CRUISE_EVERY[0]);
         if(!r.air && !T && !G && ceil>=F.CRUISE && Math.abs(r.spd)>MAXV*0.7 && !(r.boostT>0) && !r.drift && !(r.glueT>0) && flyStraight(r)){ B.m=2; B.top=false; } else B.cruise=1.5; } }
     if(B.m===1){ B.until-=dt; if(T && !(G && G<T)) B.until=Math.max(B.until, T/sp+0.3);   // (still something under him: stay over it)
-      if(B.until<=0 || !room) B.m=0; else want=Math.min(F.OVER, ceil-0.5); }
+      if(B.until<=0 || !room){ B.m=0; if(r.air && r._flyOwn && h>=F.STOOP_MIN+0.5 && !T){ B.m=3; O.stoop=true; B.held=false; return O; } }   // (past it: down, in a stoop if he has the height for one)
+      else want=Math.min(F.OVER, ceil-0.5); }
     else if(B.m===2){ want=Math.min(F.CRUISE, ceil-0.5); if(h>=want-1.5) B.top=true; if(B.top) beats=false;
-      const down=(G && G/sp<0.7) || (B.top && h<2.5) || ceil<h-0.5 || (B.top && !r.air);
+      const down=(G && G/sp<0.7) || (B.top && h<F.STOOP_MIN+1) || ceil<h-0.5 || (B.top && !r.air);   // (a short glide, and out of it in a stoop while he still has the height for one)
       if(down){ if(r.air && h>=F.STOOP_MIN+0.5 && !T){ B.m=3; O.stoop=true; B.held=false; return O; } B.m=0; want=0; } }
   }
   if(want>0){
