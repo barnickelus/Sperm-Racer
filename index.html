@@ -92513,11 +92513,12 @@ function tglTick(o, R, now, dt, S, C, q){
   //      for the wing it is for; then the springs.
   const M=D.M; let mode='cruise';
   if(P) mode=cur==='stoop'||cur==='boost' ? 'stoop' : cur==='flare' ? 'flare' : cur==='bank' ? 'bank' : cur==='fly'||cur==='glide'||cur==='flap'||cur==='kite' ? 'fly' : cur==='burst'||cur==='hit'||cur==='take' ? 'mill' : cur==='win'||cur==='spread'||cur==='stretch' ? 'spread' : cur==='lose'||cur==='droop' ? 'droop' : cur==='cruise' ? 'cruise' : 'fold';
-  else if(spin) mode='mill'; else if(lost) mode='droop'; else if(win) mode='spread'; else if(air) mode=stooping ? 'stoop' : landing ? 'flare' : 'fly'; else if(boost) mode='stoop';
+  const stroking=!P && air && now>=SK.t0 && now<SK.t0+SK.T*SK.n+0.04;   // (a beat is playing: a press is answered by its downstroke, even on the way down to the road)
+  if(P) ; else if(spin) mode='mill'; else if(lost) mode='droop'; else if(win) mode='spread'; else if(air) mode=stooping ? 'stoop' : landing && !stroking ? 'flare' : 'fly'; else if(boost) mode='stoop';
   else if(now<D.flareT) mode='flare'; else if(drift) mode='bank'; else if(q.idle || !racing) mode='fold';
   { const cz=mode==='cruise' ? (P ? 1 : tglSm(6,34,spd)*ST.carry) : 0; let sum=0;
     for(const key in M){ const tg=key===mode ? (key==='cruise' ? cz : 1) : (key==='fold' && mode==='cruise' ? 1-cz : 0);
-      if(P) M[key]=tg; else { const up=key==='mill'||key==='fly' ? 16 : key==='flare' ? 22 : key==='stoop' ? 12 : key==='bank' ? 8 : 6; M[key]+=(tg-M[key])*(1-Math.exp(-dt*(tg>M[key] ? up : 9))); }
+      if(P) M[key]=tg; else { const up=key==='mill' ? 16 : key==='fly' ? (stroking ? 45 : 16) : key==='flare' ? 22 : key==='stoop' ? 12 : key==='bank' ? 8 : 6; M[key]+=(tg-M[key])*(1-Math.exp(-dt*(tg>M[key] ? up : stroking && mode==='fly' ? 30 : 9))); }
       sum+=M[key]; }
     if(sum>1e-4) for(const key in M) M[key]/=sum; else M.fold=1; }
   if(P){ D.bk=mode==='bank' ? 1 : 0; D.bkV=0; } else dbSpring(D,'bk','bkV',drift,9,0.85,dt);
