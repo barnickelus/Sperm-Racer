@@ -990,20 +990,30 @@ await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang 
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
-await check('Tony Gabbiano: on the roster; a beak, a fry, two wings and a tail fan on Tony the Guido; the wings are folded on the grid, go up for the fist-pump, back for a boost and open as it ends, one down and one up in a drift with the low one just clear of the road; his neck eases through a hit', async () => {
+await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs and a tail fan on Tony the Guido; the wings are folded on the grid, go up for the fist-pump, back for a boost and open as it ends, one down and one up in a drift with the low one just clear of the road; his feet are down on the grid, tucked in a boost and in the air, forward for the flare and the landing, and never in the road; his whip is a feather smack at a rival beside him and a kick at one behind, not a tail\'s lash; his neck eases through a hit', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'tonyGull');
   assert.ok(me && me.name === 'Tony Gabbiano', 'he is on the roster');
   json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', seed: 3 })); json(await call('race_start'));
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
-  for (const k of ['tgl-beak', 'tgl-fry', 'tgl-wing-l', 'tgl-wing-r', 'tgl-hand-l', 'tgl-hand-r', 'tgl-tip-l', 'tgl-tip-r', 'tgl-tail', 'tgl-fan', 'tony-shades', 'tony-chain']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  for (const k of ['tgl-beak', 'tgl-fry', 'tgl-wing-l', 'tgl-wing-r', 'tgl-hand-l', 'tgl-hand-r', 'tgl-tip-l', 'tgl-tip-r', 'tgl-leg-l', 'tgl-leg-r', 'tgl-foot-l', 'tgl-foot-r', 'tgl-tail', 'tgl-fan', 'tony-shades', 'tony-chain']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
-  for (const k of ['pump', 'shades', 'stoop', 'flare', 'bank', 'fly', 'salute', 'slick']) assert.ok(ex.includes(k), 'his own pose ' + k);
+  for (const k of ['pump', 'shades', 'stoop', 'flare', 'bank', 'fly', 'salute', 'slick', 'smack', 'kick', 'tuck', 'land']) assert.ok(ex.includes(k), 'his own pose ' + k);
   // the wrists and the tips of the longest primaries, in the body rig's frame (x his left, y up, z ahead; a shoulder is at |x| 1.9, y 4.2, z -3.9)
   const wings = async () => ({ L: (await node('tgl-hand-l')).position, R: (await node('tgl-hand-r')).position, tL: (await node('tgl-tip-l')).position, tR: (await node('tgl-tip-r')).position });
   const fmt = (w) => JSON.stringify([w.L, w.R].map(p => p.map(v => +v.toFixed(1))));
   // on the grid: folded along his back, the tips over his rump
   const g = await wings();
   assert.ok([g.L, g.R].every(p => Math.abs(p[0]) < 3.2 && p[2] < -8.5) && [g.tL, g.tR].every(p => Math.abs(p[0]) < 2.5 && p[2] < -13), 'on the grid the wings are folded along his back: ' + fmt(g));
+  // his feet (the middle of each, in his own frame: a hip is at |x| 1.9, y 0.9, z -7.1; the road is some 2.4 under him) and how far
+  // the lower of them is above the road (tgl-road's z; 9 when he is well off it). On the grid: down under him, on the road and not in it
+  const feet = async () => ({ L: (await node('tgl-foot-l')).position, R: (await node('tgl-foot-r')).position, clear: (await node('tgl-road')).position[2] });
+  const ffmt = (f) => JSON.stringify([f.L, f.R].map(p => p.map(v => +v.toFixed(1)))) + ' clear ' + f.clear.toFixed(2);
+  let lowFoot = 9; const seen = (f) => { lowFoot = Math.min(lowFoot, f.clear); return f; };
+  json(await call('race_drive', { seconds: 0.1 }));
+  const feetDown = (f) => [f.L, f.R].every(p => p[1] < -0.4 && p[2] > -9 && p[2] < -4) && f.clear > 0.03 && f.clear < 1.2;
+  let gf = seen(await feet());
+  for (let i = 0; i < 8 && !feetDown(gf); i++) { json(await call('race_drive', { seconds: 0.05 })); gf = seen(await feet()); }   // (his feet run and tap on the beat, and where the beat falls in the first steps is not fixed: a foot caught in the air is looked at again)
+  assert.ok(feetDown(gf), 'on the grid his feet are down, on the road: ' + ffmt(gf));   // (how far below him the road is depends on how low he is crouched for the start)
   // cruising: half-open at his sides
   json(await call('race_drive', { seconds: 3 }));
   // the fist-pump: Tony's own, on a wing (the laugh's face sets him pumping on the beat): a wrist goes up past his crest
@@ -1013,12 +1023,17 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings and a tail f
   json(await call('race_pose', {})); json(await call('race_drive', { seconds: 1.5 }));
   // a boost: the wings are swept back into the stoop (the wrists in and back, the tips up past them; a wing on the side he is
   // looking back over is folded onto his back instead); as it ends they are thrown open
-  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
-  const b = await wings();
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.55 }));
   const swept = (h, t) => Math.abs(h[0]) < 4.8 && h[2] < -6.6 && t[1] > h[1] + 1 && t[2] < -10, tucked = (h, t) => Math.abs(h[0]) < 3.2 && h[2] < -8.5 && Math.abs(t[0]) < 2.5;
-  assert.ok((swept(b.L, b.tL) || swept(b.R, b.tR)) && (swept(b.L, b.tL) || tucked(b.L, b.tL)) && (swept(b.R, b.tR) || tucked(b.R, b.tR)), 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
-  let wide = 0; for (let i = 0; i < 30 && wide < 8.2; i++) { json(await call('race_drive', { seconds: 0.2 })); const w = await wings(); wide = Math.max(wide, Math.abs(w.L[0]), Math.abs(w.R[0])); }
+  const sweptBack = (b) => (swept(b.L, b.tL) || swept(b.R, b.tR)) && (swept(b.L, b.tL) || tucked(b.L, b.tL)) && (swept(b.R, b.tR) || tucked(b.R, b.tR));
+  let b = await wings(); for (let i = 0; i < 4 && !sweptBack(b); i++) { json(await call('race_drive', { seconds: 0.15 })); b = await wings(); }   // (a salute, or a wing on its way to or from a look back, may be caught between two poses: looked at again while the boost lasts)
+  assert.ok(sweptBack(b), 'on a boost the wings are swept back: ' + fmt(b) + ' tips ' + JSON.stringify([b.tL, b.tR].map(p => p.map(v => +v.toFixed(1)))));
+  const isTucked = (f) => [f.L, f.R].every(p => p[2] < -9.5 && p[1] > -0.8), isForward = (f) => [f.L, f.R].every(p => p[2] > -6.6 && p[1] < -0.6);
+  const bf = seen(await feet());
+  assert.ok(isTucked(bf), 'on a boost his feet are tucked back under his tail: ' + ffmt(bf));
+  let wide = 0, fwd = null, more = 0; for (let i = 0; i < 30 && (wide < 8.2 || (!fwd && more++ < 4)); i++) { json(await call('race_drive', { seconds: wide < 8.2 ? 0.2 : 0.1 })); const w = await wings(), f = seen(await feet()); wide = Math.max(wide, Math.abs(w.L[0]), Math.abs(w.R[0])); if (isForward(f)) fwd = f; }
   assert.ok(wide >= 8.2, `the boost over, the wings are thrown open (a wrist out to ${wide.toFixed(1)})`);
+  assert.ok(fwd, 'and his feet are thrown forward with them, his landing gear');
   // a drift round the banked bend (it turns to his right): the inside wing reaches down to the road and never into it, the other is high
   json(await call('race_warp', { to: 0.822 })); json(await call('race_drive', { seconds: 0.6 }));
   let low = 9, inY = 0, outY = 0, n = 0;
@@ -1027,6 +1042,30 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings and a tail f
   assert.ok(n >= 2, 'he drifts round the bend with a wing down by the road');
   assert.ok(outY / n > 8 && inY / n < outY / n - 3, `in a drift the inside wing is down and the outside one up (wrists at ${(inY / n).toFixed(1)} and ${(outY / n).toFixed(1)})`);
   assert.ok(low > 0.3 && low < 2, `and its lowest point skims the road without touching it (${low.toFixed(2)} above it)`);
+  // the jump: his feet are tucked while he is up, and come forward for the road as he comes down
+  json(await call('race_warp', { jump: 0, you: 'front', lead: 120 }));
+  let up = 0, down = null;
+  for (let i = 0; i < 50 && !down; i++) { json(await call('race_drive', { seconds: 0.1 })); const f = seen(await feet()); if (f.clear > 8.9 && isTucked(f)) up++; else if (up >= 4 && f.clear < 4 && isForward(f)) down = f; }
+  assert.ok(up >= 4, 'in the air his feet are tucked (' + up + ' tenths of a second of it)');
+  assert.ok(down, 'and they come forward for the landing');
+  // his whip. A rival at his side (anywhere but behind him): the wing on that side smacks (its wrist well out past where he carries it), and nothing lashes behind him
+  const strike = async () => (await node('tgl-strike')).position, tailX = async () => Math.abs((await node('tgl-tail')).position[0]);
+  json(await call('race_drive', { seconds: 2 })); json(await call('race_warp', { to: 0.3, spread: 10 })); json(await call('race_drive', { seconds: 0.02 }));   // (at the back of the field, a length apart: the nearest is in the next lane and not behind him. One step, for the game to see who is near him now)
+  const n0 = (await strike())[2]; json(await call('race_drive', { seconds: 0.05, keys: ['j'] }));
+  let st = await strike(), out = 0, sway = 0;
+  assert.ok(st[2] > n0 && st[0] === 1, 'beside a rival, his whip is a smack: ' + JSON.stringify(st));
+  for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.05 })); const w = await wings(); out = Math.max(out, st[1] > 0 ? w.L[0] : -w.R[0]); sway = Math.max(sway, await tailX()); seen(await feet()); }
+  assert.ok(out > 8, `the wing on that side lands it (its wrist out to ${out.toFixed(1)})`);
+  assert.ok(sway < 1.2, `and no tail lashes (the fan stays behind him: ${sway.toFixed(2)} aside at most)`);
+  // a rival behind him: both feet
+  json(await call('race_drive', { seconds: 1.5 })); json(await call('race_warp', { to: 0.31, spread: 10, you: 'front' })); json(await call('race_drive', { seconds: 0.02 }));
+  const n1 = (await strike())[2]; json(await call('race_drive', { seconds: 0.05, keys: ['j'] }));
+  st = await strike(); let back = 0; sway = 0;
+  assert.ok(st[2] > n1 && st[0] === 2, 'a rival behind him gets a kick: ' + JSON.stringify(st));
+  for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.05 })); const f = seen(await feet()); back = Math.min(back, f.L[2], f.R[2]); sway = Math.max(sway, await tailX()); }
+  assert.ok(back < -13, `with both feet (out to ${back.toFixed(1)} behind him)`);
+  assert.ok(sway < 1.2, `and no tail lashes (${sway.toFixed(2)})`);
+  assert.ok(lowFoot > 0.03, `through all of it his feet are never in the road (the lower one ${lowFoot.toFixed(2)} above it at the least)`);
   // a hit: the wings windmill, and his neck eases through it
   json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 }));
   const mo = json(await call('race_motion', { seconds: 4 })), pr = Object.fromEntries(mo.probes.map(q => [q.probe, q]));
