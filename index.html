@@ -104526,11 +104526,16 @@ const FLY={
   HOLD:10,           // the autopilot's 'always': the height it holds
   STOOP_TO:19,       // the autopilot's 'stoop': the height it climbs to before each dive (to measure what a stoop is worth)
   // the camera and the shadow
-  CAM_UP:0.3,        // the chase lens stays near the road as he climbs: it rises by only this much of his height,
-  CAM_LOOK:0.1,      // ...aims this much of it higher (low: between him and his shadow, nearer the shadow),
-  CAM_BACK:0.6,      // ...and draws back by this much of it, so he climbs up the picture and his shadow stays in it on the road
-                     // (photographed on the phone, upright: rising 0.1 and drawing back 1.1 put the lens down among the karts
-                     // behind him, a rival's head filling the bottom third, and aimed higher his ring sat under the Item button)
+  // (the first numbers kept the lens by the road, rising 0.3 of his height and drawing back 0.6: on the upright phone it was
+  // then level with him or under him at height, so a white belly and rump and two spread wings filled half the screen and a
+  // wing ran off its edge. Now it rises with him and a little more, so it keeps looking DOWN on him at the angle it has on
+  // the road: his grey back and the tops of his wings are what is seen, he stays where he is in the picture, and the road
+  // ahead stays in the top of it)
+  CAM_UP:1.3,        // the chase lens rises by this much of his height (more than he does: it is drawing back as well),
+  CAM_LOOK:0.9,      // ...aims this much of it higher (a little under him: the road ahead and his shadow stay in the picture),
+  CAM_BACK:0.45,     // ...and draws back by this much of it, so he is a little smaller the higher he is
+  CAM_AIR:[9,3.5],   // and as soon as he is flying on his own wings (spread, twice as wide as folded) it draws back this far and
+                     // rises this much, so his wings sit inside an upright phone's frame
   CAM_EASE:10,       // how fast it takes his height up (1/s)
   CAM_FLOOR:3,       // the lens is never nearer the road than this
   CAM_ROOF:2,        // ...nor nearer a roof
@@ -104737,17 +104742,18 @@ function flyShadow(r, fade){
 // part of his height and draws back, so he climbs up the picture and his shadow stays in it on the road under him: the gap
 // between them is how high he is. (His height, eased: CAMFX.fh. A ramp's arc is followed as a kart's is.)
 function flyCamWant(me,want,back,dt){
-  const F=FLY, h=(me.air && me._flyOwn && !me.finished) ? Math.min(F.CEIL, Math.max(0,flyH(me))) : 0, p=CAMFX.fh||0;
+  const F=FLY, on=me.air && me._flyOwn && !me.finished, h=on ? Math.min(F.CEIL, Math.max(0,flyH(me))) : 0, p=CAMFX.fh||0;
   let fh=p+(h-p)*Math.min(1,F.CAM_EASE*dt); if(me._camSnap) fh=h; if(fh<0.02 && !h) fh=0;
-  CAMFX.fh=fh; if(!fh && !p) return 0;
+  let fa=(CAMFX.fa||0)+((on ? 1 : 0)-(CAMFX.fa||0))*Math.min(1,F.CAM_EASE*0.4*dt); if(me._camSnap) fa=on ? 1 : 0; if(fa<0.002 && !on) fa=0;   // (on his wings: eased in and out)
+  CAMFX.fh=fh; CAMFX.fa=fa; if(!fh && !p && !fa) return 0;
   camera.position.y-=(fh-p)*0.85*(1-F.CAM_UP);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
-  const bl=Math.hypot(back.x,back.z)||1; want.y-=fh*(1-F.CAM_UP); want.x+=back.x/bl*fh*F.CAM_BACK; want.z+=back.z/bl*fh*F.CAM_BACK;
-  return fh;
+  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK+fa*F.CAM_AIR[0]; want.y-=fh*(1-F.CAM_UP)-fa*F.CAM_AIR[1]; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;
+  return fh||1e-6;
 }
 // ...and it is never under the road nor through a roof: held between the road where the lens is and the roof over it (the
 // same ceiling he has, with what he needs of it given back; a ring is a circle in the world, about the middle of the road)
 function flyCamHold(me){
-  if(!(CAMFX.fh>0)) return;
+  if(!(CAMFX.fh>0 || CAMFX.fa>0)) return;
   const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position, F=FLY; let bi=i0, bd=1e18;
   for(let m=-30;m<=6;m++){ let i=i0+m; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
   const s=SAMP[bi], lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z, lift=Math.sin(s.bank||0)*lat, floor=s.p.y+lift+F.CAM_FLOOR, R=flyRoof();
