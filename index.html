@@ -92159,7 +92159,7 @@ NEO_MOVES.tglSlick={n:3, face:'sly', f(c,b,u,n,d){ const a=NA_P(b/0.7), k=dbSm5(
 NEO_MOVES.tglCrack={n:4, face:'hmm', f(c,b,u){ const w=NA_W(u,0.1,0.15), i=Math.floor(b*2), f=b*2-i, hit=b>=0.5&&b<2.5 ? Math.exp(-f*5) : 0; c.hy=0.22*w; c.hr=0.07*w; c.hp=0.05*w+0.05*hit; c.sq=0.035*hit; c.calm=0.7*w; }};
 NEO_MOVES.tglStretch={n:4, face:'yawn', f(c,b,u){ const w=NA_W(u,0.25,0.22), sh=b>1.4&&b<2.6 ? Math.sin(b*38) : 0; c.sq=-0.15*w; c.dy=0.22*w; c.hp=-0.2*w; c.br=0.012*sh; c.calm=w; c.limp=0.2*w; }};
 
-const _tglV=new T.Vector3(), _tglN=new T.Vector3(), _tglQ=new T.Quaternion(), _tglM=new T.Matrix4(), _tglM2=new T.Matrix4(), _tglO=[0,0,0], _tglG=new Float32Array(24), _tglH=new Float32Array(24), _tglA=[0,0,0], _tglB=[0,0,0], _tglN2=new T.Vector3(), _tglGa=[0,0,0,0], _tglGb=[0,0,0,0], _tglE=new T.Euler();
+const _tglV=new T.Vector3(), _tglN=new T.Vector3(), _tglQ=new T.Quaternion(), _tglM=new T.Matrix4(), _tglM2=new T.Matrix4(), _tglO=[0,0,0], _tglG=new Float32Array(24), _tglH=new Float32Array(24), _tglA=[0,0,0], _tglB=[0,0,0], _tglN2=new T.Vector3(), _tglGa=[0,0,0,0], _tglGb=[0,0,0,0], _tglE=new T.Euler(), _tglE2=new T.Euler(), _tglQ2=new T.Quaternion();
 function tglSp3(p, v, T0, o, w, z, dt){ const n=Math.max(1,Math.ceil(dt*60-1e-6)), h=dt/n; for(let i=0;i<n;i++) for(let c=0;c<3;c++){ v[c]+=(w*w*(T0[o+c]-p[c])-2*z*w*v[c])*h; p[c]+=v[c]*h; } }
 const tglMixP=(out, a, b, t)=>{ for(let i=0;i<24;i++) out[i]=a[i]+(b[i]-a[i])*t; return out; };
 // ---- THE WING LANGUAGE's sums
@@ -92175,6 +92175,11 @@ function tglWingFrom(out, ST, aE, aW, aH, sw, x, sp, cu, fl){
 const tglBeat=(f, a0, top, bot, dsf)=>f<=0 ? a0 : f<dsf ? bot+(a0-bot)*0.5*(1+Math.cos(Math.PI*f/dsf)) : f<1 ? bot+(top-bot)*0.5*(1-Math.cos(Math.PI*(f-dsf)/(1-dsf))) : top;
 const tglUp=(f, dsf)=>f>dsf && f<1 ? Math.sin(Math.PI*(f-dsf)/(1-dsf)) : 0;
 // the whole of him turned about a point of his own (nose up by pitch, rolled by roll), as he is drawn this frame
+// how he will be turned once the game has had its say after this tick (syncObjects: a winner's sway from side to side, a
+// loser's slow rock), so that what is set on the road, or kept off it, is measured as it will be drawn
+function tglFinQ(o, R, now, P){ if(P || !(R.celebT>0 || R.loseT>0)) return o.quaternion; const e=_tglE2.copy(o.rotation);
+  if(R.celebT>0){ e.y+=Math.sin(now*4.5)*0.35; e.z+=Math.sin(now*4.5+1)*0.15; } else e.z+=Math.sin(now*1.3+(R.phase||0))*0.05*Math.min(1,(R.loseT+1/60)/0.9);
+  return _tglQ2.setFromEuler(e); }
 function tglTurn(o, pitch, roll, py, pz){ _tglV.set(0,py,pz).multiply(o.scale).applyQuaternion(o.quaternion); o.rotateX(-pitch); o.rotateZ(roll); _tglN2.set(0,py,pz).multiply(o.scale).applyQuaternion(o.quaternion); o.position.add(_tglV).sub(_tglN2); }
 /* THE DEMONSTRATION (for a check, a sheet, a film: nothing of the game's physics is written). Forced poses fly him where he
    is: 'fly' takes off and keeps him up on the style's own beats; every 'flap' is one press; 'glide' holds the wings; 'kite'
@@ -92349,13 +92354,14 @@ function tglTick(o, R, now, dt, S, C, q){
     const nk=ud.neck; if(nk && Math.abs(D.bp-D.bpL)+Math.abs(D.br-D.brL)>1e-3){ nk.quaternion.multiply(_tglQ.setFromEuler(_tglE.set(0.85*(D.bp-D.bpL), 0, -0.85*(D.br-D.brL)))); if(S.nkOut) S.nkOut.copy(nk.quaternion); } }
   // the stance's slope: the spine laid down behind the neck (in a portrait the skin is laid again, here; in a race it is about to be)
   if(TGL_BIRD && FB && (P ? !!ud.neck : FB.defer)){ if(P) flowWave(o, 0, 0, 0, null); if(slope>1e-4) for(let i=0;i<FB.n;i++) FB.by[i]-=slope*Lf(FLOW.ZJ-FB.z[i]); if(P) flowFlush(o); }
+  const OQ=tglFinQ(o, R, now, P);   // (as the game will have turned him when he is drawn)
   // ---- the belly, the head and the road. The actor rears the whole of him back for a boost, a descent's road rises behind
   //      him, a drift rolls him, a kick tips him on his beak; and his torso is deep where a racer's tail is slim. So the
   //      underside of every ring of it (where the skin is about to be laid: the head's line as it last settled, eased into
   //      the body's down the neck), the bottom of his head and the tip of his beak are measured against the road's own
   //      plane as his limbs are, and he is held up by what they lack (at once when it is needed, let go slowly)
   if(D.belly){ const BL=D.belly, RI=BL.rings, SM=BL.smp; let need=0;
-    if(!P && FB && FB.defer && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ const N=_tglN, nk=ud.neck, CY=HEAD_CY; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, o.quaternion, o.scale);
+    if(!P && FB && FB.defer && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ const N=_tglN, nk=ud.neck, CY=HEAD_CY; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, OQ, o.scale);
       const me=_tglM.elements, sc=Math.max(0.2, o.scale.y||1), sink=(R.loseT>0 ? Math.max(0, 0.9-(R._hl||0)) : 0); let qx=0, qy=0, qz=0, qw=1, hx=0, hy=0, hz=0;
       if(nk){ const q=FB.sq||nk.quaternion, p=_tglV.copy(FLOW_PIV).applyQuaternion(q); qx=q.x; qy=q.y; qz=q.z; qw=q.w; hx=FLOW_PIV.x-p.x; hy=FLOW_PIV.y-p.y; hz=FLOW_PIV.z-p.z; }
       const yx=2*(qx*qy-qw*qz), yy=1-2*(qx*qx+qz*qz), yz=2*(qy*qz+qw*qx), zx=2*(qx*qz+qw*qy), zy=2*(qy*qz-qw*qx), zz=1-2*(qx*qx+qy*qy);
@@ -92418,7 +92424,7 @@ function tglTick(o, R, now, dt, S, C, q){
     { const p2=pt+(0.65-pt)*kkW; if(P){ D.fa=p2; D.faV=0; } else dbSpring(D,'fa','faV',p2,11+14*kkW,0.45,dt); }
     // the fan and the road: its feathers' tips against the road's own plane (where the spine last carried it), and it is tipped up by what they lack
     if(!P && TGL_BIRD && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ const N=_tglN, TT=D.tailTip, fa=D.fa+D.faL, cf=Math.cos(fa), sf=Math.sin(fa), U4=D.FU.uFn.value, dr=D.FU.uBd.value.x, sc=Math.max(0.2,o.scale.y||1); let nd=0;
-      roadShadowFrame(R.idx, R.x, R.z, N); TT.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale).multiply(TT.matrix); const me=_tglM.elements;
+      roadShadowFrame(R.idx, R.x, R.z, N); TT.updateMatrix(); _tglM.compose(o.position, OQ, o.scale).multiply(TT.matrix); const me=_tglM.elements;
       for(let i=0;i<7;i++){ const L=TGL_FAN.L[i], ang=(i-3)*U4.x+U4.y, px=Math.sin(ang)*L, y0=-0.05*Math.abs(i-3)+dr*L-0.12, z0=-Math.cos(ang)*L, py=y0*cf-z0*sf, pz=y0*sf+z0*cf;
         const c=(me[0]*px+me[4]*py+me[8]*pz+me[12]-R.x)*N.x+(me[1]*px+me[5]*py+me[9]*pz+me[13]-(R.loseT>0 ? 0.9 : 0)-R.surfY)*N.y+(me[2]*px+me[6]*py+me[10]*pz+me[14]-R.z)*N.z; D.fanC=i ? Math.min(D.fanC,c) : c; nd=Math.max(nd,(0.3*sc-c)/(L*sc)); }
       D.faL=nd>0 ? Math.min(1.6, D.faL+nd) : D.faL*Math.exp(-dt*4); }
@@ -92498,7 +92504,8 @@ function tglTick(o, R, now, dt, S, C, q){
       const dk=rm ? 0 : 0.03, vx=ldClamp(Wg.wv[0]*dk,-0.8,0.8), vy=ldClamp(Wg.wv[1]*dk,-0.8,0.8), vz=ldClamp(Wg.wv[2]*dk,-0.8,0.8), A=_tglA;
       A[0]=Tp[9]-vx; A[1]=Tp[10]-vy; A[2]=Tp[11]-vz; { const m=1/(Math.hypot(A[0],A[1],A[2])||1); A[0]*=m; A[1]*=m; A[2]*=m; }
       tglSp3(Wg.ht, Wg.htv, A, 0, 15+22*smk+M.fly*(18+36*ST.snap), zq ? 1 : 0.42+0.3*M.fly*ST.snap, dt);
-      { const q=M.fly*ST.snap; if(q>0.5) for(let c=0;c<3;c++){ Wg.e[c]+=(Tp[c]-Wg.e[c])*q; Wg.w[c]+=(Tp[3+c]-Wg.w[c])*q; Wg.tr[c]+=(Tp[6+c]-Wg.tr[c])*q; Wg.ht[c]+=(A[c]-Wg.ht[c])*q; } }   // (a duck's wing, a hummingbird's: no lag at all) tglSp3(Wg.hb, Wg.hbv, Tp, 12, 13, 0.8, dt);
+      { const q=M.fly*ST.snap; if(q>0.5) for(let c=0;c<3;c++){ Wg.e[c]+=(Tp[c]-Wg.e[c])*q; Wg.w[c]+=(Tp[3+c]-Wg.w[c])*q; Wg.tr[c]+=(Tp[6+c]-Wg.tr[c])*q; Wg.ht[c]+=(A[c]-Wg.ht[c])*q; } }   // (a duck's wing, a hummingbird's: no lag at all)
+      tglSp3(Wg.hb, Wg.hbv, Tp, 12, 13, 0.8, dt);
       dbSpring(Wg,'fc','fcV',Tp[15],18,0.6,dt); dbSpring(Wg,'fs','fsV',Tp[16],18,zq ? 1 : 0.4,dt); dbSpring(Wg,'ch','chV',Tp[21],12,0.9,dt); dbSpring(Wg,'fp','fpV',Tp[23],18,0.7,dt);
       dbSpring(Wg,'c0','c0V',Tp[17],20,0.55,dt); dbSpring(Wg,'c1','c1V',Tp[18],20,0.55,dt); dbSpring(Wg,'c2','c2V',Tp[19],20,0.55,dt); dbSpring(Wg,'c3','c3V',Tp[20],20,0.55,dt); }
     for(let c=0;c<3;c++){ W.a1[c]=W.a0[c]+Wg.e[c]; W.a2[c]=W.a0[c]+Wg.w[c]; W.tr[c]=Wg.tr[c]; }
@@ -92515,7 +92522,7 @@ function tglTick(o, R, now, dt, S, C, q){
     //      wrist out by what it lacks (at once when it is needed, let go slowly)
     W.lf[0]=W.lf[1]=W.lf[2]=0; let need=0, clear=9, tipC=9;
     if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){
-      const N=_tglN, BR=D.BR; roadShadowFrame(R.idx, R.x, R.z, N); BR.updateMatrix(); _tglM.compose(o.position, o.quaternion, o.scale);
+      const N=_tglN, BR=D.BR; roadShadowFrame(R.idx, R.x, R.z, N); BR.updateMatrix(); _tglM.compose(o.position, OQ, o.scale);
       if(BR.parent && BR.parent!==o){ const nk=BR.parent, Fq=ud.flow && ud.flow.sq;   // (the spindle's wings ride his head: the neck as it last settled, not as it is asked for this frame)
         if(Fq){ _tglV.copy(FLOW_PIV).applyQuaternion(Fq); _tglM2.compose(_tglN2.copy(FLOW_PIV).sub(_tglV), Fq, nk.scale); _tglM.multiply(_tglM2); } else { nk.updateMatrix(); _tglM.multiply(nk.matrix); } }
       _tglM.multiply(BR.matrix);
@@ -92523,7 +92530,7 @@ function tglTick(o, R, now, dt, S, C, q){
       need=rd.need/sc; clear=rd.clear; tipC=rd.tip;
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
-      if(Wg.lift>1e-4){ _tglQ.copy(o.quaternion); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
+      if(Wg.lift>1e-4){ _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
     } else { Wg.lift=0; Wg.dip*=Math.exp(-dt*5); }
     Wg.clear=clear; if(clear<low) low=clear;
     // ---- to the shader, and the places a check or a film reads
@@ -92549,7 +92556,7 @@ function tglTick(o, R, now, dt, S, C, q){
     if(!P){ const want=sp>0.66 || now-D.landT<0.7 ? 1 : sp<0.52 ? 0 : D.lq>0.5 ? 1 : 0; D.lq+=(want-D.lq)*(1-Math.exp(-dt*7)); }
     // the road under him, in his own frame; and what the game does to him after this tick (the loser's sink and sway)
     let hasRoad=false, sinkL=0; const Nm=_tglN2, N=_tglN;
-    if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ hasRoad=true; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, o.quaternion, o.scale); _tglQ.copy(o.quaternion).invert(); Nm.copy(N).applyQuaternion(_tglQ);
+    if(!P && R.surfY!=null && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && o.parent){ hasRoad=true; roadShadowFrame(R.idx, R.x, R.z, N); _tglM.compose(o.position, OQ, o.scale); _tglQ.copy(OQ).invert(); Nm.copy(N).applyQuaternion(_tglQ);
       if(R.loseT>0) sinkL=(0.55+((R.finP||9)>=4 ? Math.abs(Math.sin(now*13))*0.32*Math.max(0, Math.sin(now*2.6+(R.phase||0))+0.35) : 0))*Math.min(1,(R.loseT+dt)/0.9)+0.12-(R._hl||0); }   // (less what holds him up so his chain's charms stay on the road: hangLift, a frame behind)
     else Nm.set(0,1,0);
     const xl=x+0.035*rate, gs=tglSm(2,34,spd), fb=x-Math.floor(x), bq=(b4+0.04*rate)%4;
