@@ -104564,6 +104564,7 @@ const FLY={
   CAM_BACK:0.45,     // ...and draws back by this much of it, so he is a little smaller the higher he is
   CAM_AIR:[9,3.5],   // and as soon as he is flying on his own wings (spread, twice as wide as folded) it draws back this far and
                      // rises this much, so his wings sit inside an upright phone's frame
+  CAM_TUBE:10,       // in a tunnel the lens rides no more than this over him
   CAM_EASE:10,       // how fast it takes his height up (1/s)
   CAM_FLOOR:3,       // the lens is never nearer the road than this
   CAM_ROOF:2,        // ...nor nearer a roof
@@ -104789,6 +104790,10 @@ function flyCamHold(me){
   if(R.c[bi]<F.CEIL || R.k[bi]){ const q=Math.min(1,Math.abs(lat)/HW), body=HOVER_H+F.CREST+F.CLEAR; let top=s.p.y+Math.min(0,lift)+R.c[bi]-(R.c[bi]-R.e[bi])*q*q+body;
     if(R.k[bi]===1) top=Math.min(top, s.p.y+1+Math.sqrt(Math.max(0,R.a[bi]*R.a[bi]-lat*lat)));
     y=Math.min(y, Math.max(floor, top-F.CAM_ROOF)); }
+  // ...and in or near any tunnel (a roof listed or not: a shell high over the road still meets a lens that rides high behind him
+  // on a bend, or the face over its mouth) it comes down to a little over him, eased in over the road before the mouth
+  if(TRACKS[selTrack] && TRACKS[selTrack].tunnels){ let tw=0; for(let k=0;k<=48;k+=12){ const j=trackLoop ? (bi+k)%N : Math.min(N-1,bi+k); if(tunnelAt(j/N)){ tw=1-k/60; break; } }
+    if(tw>0) y=Math.min(y, Math.max(floor, me.y+F.CAM_TUBE+(1-tw)*40)); }
   cp.y=y;
 }
 // a homing shot climbs to a flier it is after (and one a flier fires comes down from where he is): what is drawn of it,
