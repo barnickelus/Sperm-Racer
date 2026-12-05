@@ -91135,12 +91135,13 @@ function kshPost(g){
   const pBase=new T.Object3D(); shell.add(pBase);
   ud.motionProbes.push(['caseBase',pBase,'pos'],['caseTop',lift,'pos'],['handR',arms[0].probe,'pos'],['handL',arms[1].probe,'pos']);
   ud.ksh={ B, lift, shell, yoke, arms, toast, flash, capeU, ln:0, lnV:0, lnF:null, bk:0, bkV:0, bkF:null, sq:0, sqV:0, stv:0, stvV:0, hd:null, spdP:0, acc:0, yr:0, t:null, bT:-9, pBoost:false, w:0,
-    pSpin:false, wb:0, wbV:0, wph:0, rollT:-9, rollS:1, rollN:0, fly:false, tx:0, txV:0, txF:0, tz:0, tzV:0, tzF:0, ex:0, bal:false, wind:0, brkT:-9, leadT:0, pose:['',''] };
+    pSpin:false, wb:0, wbV:0, wph:0, rollT:-9, rollS:1, rollN:0, fly:false, tx:0, txV:0, txF:0, tz:0, tzV:0, tzF:0, ex:0, bal:false, bw:0, wind:0, brkT:-9, leadT:0, pose:['',''],
+    bx:0, bz:0, hop:null, hopE:-9, hopN:0, shoveN:0 };
   const inner=ud.tick; ud.tick=(o,r,now)=>{ if(inner) inner(o,r,now); kshTick(o,r,now); };
   kshTick(g, null, 0); ud.ksh.hd=null; ud.ksh.t=null;   // (posed before its first frame; the heading and the clock are the race's to give)
 }
 const _kshQ=new T.Quaternion(), _kshQ2=new T.Quaternion(), _kshA=new T.Vector3(), _kshV=new T.Vector3(), _kshW=new T.Vector3(), _kshX=new T.Vector3(1,0,0), _kshZ=new T.Vector3(0,0,1);
-const _kaH=new T.Vector3(), _kaE=new T.Vector3(), _kaN=new T.Vector3(), _ka1=new T.Vector3(), _ka2=new T.Vector3(), _ka3=new T.Vector3(), _kaC=new T.Vector3(0,KSH.H*0.78,0);
+const _kaA=new T.Vector3(), _kaB=new T.Vector3(), _kaM=new T.Vector3(), _kaH=new T.Vector3(), _kaE=new T.Vector3(), _kaN=new T.Vector3(), _ka1=new T.Vector3(), _ka2=new T.Vector3(), _ka3=new T.Vector3(), _kaC=new T.Vector3(0,KSH.H*0.78,0);
 /* HIS ARMS. One pose an arm at a time, by what he is doing; each hand rides a spring to it (so every change of pose has its
    follow-through), the elbow eases after, and the hand turns on its wrist to face its palm the way the pose says. All of
    it in the yoke's frame (y up the case: forward when he flies; z out of the buckle: down when he flies), outward as +o:
@@ -91179,13 +91180,18 @@ function kshArms(K, c, dt, now){
     } else {
       if(c.lose) set(R0+0.9,2.3,0.7, R0+1.7,4.8,0.2, -1,0,0, 'open', 'limp');
       else if(c.cel){ const pu=c.still ? 0.5 : Math.abs(Math.sin(Math.PI*B)); set(R0+2.2,H+0.4+2.2*pu,0.4, R0+4.9,6.4,-0.2, -1,0,0, 'fist', 'pump'); w=16; }
-      else if(c.bal){
-        // off balance: arms out and flat; the pair tips against his roll, swings against his pitch, and windmills as he goes over
+      else if(c.bw>0.02 && !c.count){
+        // off balance: arms out and flat by as much as he is off (bw, eased from the fists on his hips); the pair tips against
+        // his roll and swings against his pitch, each read as SIMBICON reads a fall, angle and rate together (θd = θd0 +
+        // cd·d + cv·v), so the arms lead his lean instead of trailing it; and they windmill as he goes over, and through a hop
+        akimbo(); _kaA.copy(_kaH); _kaB.copy(_kaE); _kaM.copy(_kaN);
         set(R0+4.7,7.3,0.4, R0+2.3,8.1,0, 0,-1,0, 'open', 'balance');
-        const az=(i?-1:1)*-1.7*c.roll, ax=-1.4*ldClamp(c.pitch,-0.5,0.5), wA=c.wind;
+        const az=(i?-1:1)*-1.7*ldClamp(c.roll+0.3*c.rollV,-0.6,0.6), ax=-1.4*ldClamp(c.pitch+0.3*c.pitchV,-0.5,0.5), wA=c.wind;
         for(const v of [_kaH,_kaE]){ v.sub(_kaC); let x=v.x*Math.cos(az)-v.y*Math.sin(az), y=v.x*Math.sin(az)+v.y*Math.cos(az); v.x=x; v.y=y;
           y=v.y*Math.cos(ax)-v.z*Math.sin(ax); const zz=v.y*Math.sin(ax)+v.z*Math.cos(ax); v.y=y; v.z=zz; v.add(_kaC); }
-        if(wA>0.01){ const ps=K.wind+i*1.3; _kaH.y+=2.7*wA*Math.cos(ps); _kaH.z-=2.7*wA*Math.sin(ps); w=18; } }
+        if(wA>0.01){ const ps=K.wind+i*1.3; _kaH.y+=2.7*wA*Math.cos(ps); _kaH.z-=2.7*wA*Math.sin(ps); w=18; }
+        const b=ldSmooth(0,1,c.bw); _kaH.lerpVectors(_kaA,_kaH,b); _kaE.lerpVectors(_kaB,_kaE,b); _kaN.lerpVectors(_kaM,_kaN,b);
+        if(b<0.5){ shape='fist'; pose='akimbo'; } }
       else if(c.count){ const pu=c.still ? 0 : Math.exp(-5*c.ph); set(R0*0.5,6.3+0.5*pu,R0+1.4, R0+2.9,4.6,0.9, -1,0,0, 'fist', 'set'); }
       else if(c.flex){ const pu=c.still ? 0 : Math.exp(-4*c.ph); set(R0+2.3,H+1.4+0.5*pu,0.2, R0+5.1,6.5,-0.3, -1,0,0, 'fist', 'flex'); w=16; z=0.45; }
       else akimbo();
@@ -91209,15 +91215,39 @@ function kshArms(K, c, dt, now){
      standing (the grid, the select stage, a crawl, the podium): a round on its base is top-heavy, and he moves like it. He
        struts by ROCKING from one edge of his rim to the other across two beats (the base pivots on its low edge, so the
        rock lifts him), with a squash on the beat; he leans back through the countdown; a turn on the spot tips him; and
-       whatever tips him rings on a loose spring (tx, tz), his arms out against it (kshArms);
+       whatever tips him rings on a loose spring (tx, tz), his arms out against it (kshArms); a start or a stop tips him too,
+       and a shove (race_fx); and if his weight is headed out past his rim he hops to catch it, then hops back onto his
+       mark (HIS BALANCE, above);
      the dive: at the green light he goes over his front rim, arms windmilling, and levels;
      flying: nose first, the case out behind him, the base and its flame to the rear, as a bullet flies. He rolls into a
        turn (about his own axis), lifts his nose a little under braking, and holds steady otherwise;
-     the landing: he comes back up onto his base with too much way on, rocks back past upright and catches himself;
+     the landing: he comes back up onto his base with too much way on, and if it would carry him over backwards he hops back
+       to catch himself;
      a boost: a muzzle flash off the base and a stretch along his length; a big one (a pad's degree or more) and the case
        spins once round its axis under him, the rifling's spin, while his head and his arms hold steady (never for a player
        who asked for less motion);
      a hit: he wobbles like a top. */
+/* HIS BALANCE, standing: a top-heavy round on a flat base, after two papers on balance for animated walkers, SIMBICON (Yin,
+   Loken & van de Panne, SIGGRAPH 2007) and Generalized Biped Walking Control (Coros, Beaudoin & van de Panne, SIGGRAPH 2010).
+     kshRock      a lean (pitch or roll) on its spring, the spring being his base pushing him back upright: but a base can
+                  only push so hard (AMAX), and once his weight is out past the rim (TC) it has nothing left to push with, and
+                  his weight takes him on over (G/HC, the inverted pendulum's own pull)
+     kshCapture   where his weight will come to rest if nothing stops it: d (how far it is out from his base) plus the capture
+                  distance v·√(h/g + v²/4g²) (Coros et al. §3.2). Past the rim (R) he cannot stop it standing, so he HOPS
+                  (Coros et al. §5.1: take a step when the weight is too near the edge of the support or moving too fast):
+                  the base goes to where his weight is headed, no further than 0.6 of his height, and he lands square on it
+                  (kshTick); steady again, he hops back onto his mark
+   His arms answer the same two numbers, his lean and how fast it is changing (kshArms). It is all kinematic: no physics engine,
+   the papers' rules for where to put a foot and when, applied to the springs he already had. */
+const KSB={ HC:6.0, G:96, R:KSH.RX*1.07, AMAX:20, HOP:0.3, HH:1.8 }; KSB.TC=Math.atan(KSB.R/KSB.HC);
+function kshRock(K, k, kv, target, lev, dt){
+  const w=7.5, z=0.22+0.6*lev, n=Math.max(1,Math.ceil(dt*60-1e-6)), h=dt/n;
+  for(let i=0;i<n;i++){ const th=K[k], rest=ldClamp(w*w*(target-th),-KSB.AMAX,KSB.AMAX), a=Math.abs(th);
+    const give=rest*th<0 ? 1-ldSmooth(KSB.TC-0.12,KSB.TC,a) : 1, over=Math.sign(th)*(KSB.G/KSB.HC)*Math.sin(Math.max(0,a-KSB.TC));
+    K[kv]+=(rest*give+over-2*z*w*K[kv])*h; K[k]+=K[kv]*h;
+    if(Math.abs(K[k])>1.2){ K[k]=Math.sign(K[k])*1.2; K[kv]=0; } } }   // (never further over than that: the hop has him long before)
+function kshCapture(th, thv){ const d=KSB.HC*Math.sin(th), v=KSB.HC*thv*Math.cos(th);
+  return d+Math.sign(v)*Math.abs(v)*Math.sqrt(KSB.HC/KSB.G+v*v/(4*KSB.G*KSB.G)); }
 function kshTick(o, r, now){
   const ud=o.userData, K=ud.ksh; if(!K) return;
   const R=r||DB_NOR, st=typeof state!=='undefined'?state:'race', NS=ud.neo, D=NS&&NS.dkj;
@@ -91238,16 +91268,35 @@ function kshTick(o, r, now){
   // (each target eased before its spring, as the flow body eases a look: nothing the kart does in one frame jolts the head)
   K.lnF=K.lnF==null||portrait ? lnT : K.lnF+(lnT-K.lnF)*Math.min(1,dt*5); K.bkF=K.bkF==null||portrait ? bkT : K.bkF+(bkT-K.bkF)*Math.min(1,dt*6);
   // (the dive settles level cleanly; the landing is looser: he rocks back past upright before he has it)
-  dbSpring(K,'ln','lnV',K.lnF, 6.5, K.fly ? 0.8 : 0.42, dt); dbSpring(K,'bk','bkV',K.bkF, 7, 0.75, dt);
+  dbSpring(K,'ln','lnV',K.lnF, K.hop ? 12 : 6.5, K.hop ? 1 : K.fly ? 0.8 : 0.42, dt); dbSpring(K,'bk','bkV',K.bkF, 7, 0.75, dt);
   if(portrait){ K.ln=0; K.lnV=0; K.bk=0; K.bkV=0; }
   // hit: a top's wobble, eased in and out
   K.pSpin=spin; dbSpring(K,'wb','wbV', spin && !portrait ? 0.3 : 0, 4.5, 0.85, dt); K.wph+=dt*6.5;
   const lv=ldClamp(K.ln/(Math.PI/2),0,1), lev=lv*lv*(3-2*lv), up=1-lev;
-  // balance, standing: the countdown's lean back and a turn's tip are the pushes; the loose springs are his weight
-  { const txT=portrait||still ? 0 : (count ? -0.13 : 0)*up, tzT=portrait||still ? 0 : -ldClamp(K.yr*0.09,-0.22,0.22)*up;
+  // BALANCE, standing (kshRock, kshCapture): the pushes are the countdown's lean back, a turn (he leans out of it), a start or
+  // a stop (he lags a start and pitches into a stop) and a shove (race_fx); the loose springs are his weight on his base
+  let hopY=0;
+  { const live=!portrait && !still, stand=live && !K.fly && lev<0.3;
+    if(R.shove && R.shove.n!==K.shoveN){ K.shoveN=R.shove.n; if(live){ K.tzV+=R.shove.x; K.txV+=R.shove.z; } }
+    const txT=live ? ((count ? -0.13 : 0)-(racing ? ldClamp(Math.atan2(K.acc,420),-0.25,0.25) : 0))*up : 0, tzT=live ? -ldClamp(K.yr*0.09,-0.22,0.22)*up : 0;
     K.txF+=(txT-K.txF)*Math.min(1,dt*8); K.tzF+=(tzT-K.tzF)*Math.min(1,dt*8);
-    dbSpring(K,'tx','txV',K.txF, 7.5, 0.22+0.6*lev, dt); dbSpring(K,'tz','tzV',K.tzF, 7.5, 0.22+0.6*lev, dt);
-    if(portrait){ K.tx=K.tz=K.txV=K.tzV=0; } }
+    if(K.hop){ dbSpring(K,'tx','txV',0, 12, 1, dt); dbSpring(K,'tz','tzV',0, 12, 1, dt); }   // (in the air he rights himself, to land square on his base)
+    else { kshRock(K,'tx','txV',K.txF,lev,dt); kshRock(K,'tz','tzV',K.tzF,lev,dt); }
+    if(portrait){ K.tx=K.tz=K.txV=K.tzV=0; }
+    // where his weight is headed, pitch (his total lean, the dive's included) and roll: past his rim, and he hops to catch it
+    const xp=kshCapture(K.ln+K.tx, K.lnV+K.txV), xq=kshCapture(K.tz, K.tzV), Rm=KSB.R;
+    if(K.hop){ const H=K.hop, u=(now-H.t)/H.T;
+      if(u>=1 || !stand){ K.bx=H.x1; K.bz=H.z1; K.hop=null; K.hopE=now; if(stand) K.sqV+=H.big ? 1.7 : 0.9; }   // (lands: a squash)
+      else { const e=u*u*(3-2*u); K.bx=H.x0+(H.x1-H.x0)*e; K.bz=H.z0+(H.z1-H.z0)*e; hopY=4*H.h*u*(1-u); } }
+    else if(stand && now-K.hopE>0.12 && (Math.abs(xp)>Rm || Math.abs(xq)>Rm)){
+      // the step (Coros et al. 2010, §3.2 and §5.1): the base goes where his weight is headed, no further than 0.6 of his height
+      const cp=0.6*KSB.HC, dz=Math.abs(xp)>Rm ? ldClamp(xp,-cp,cp) : 0, dx=Math.abs(xq)>Rm ? -ldClamp(xq,-cp,cp) : 0;
+      K.hop={ t:now, T:KSB.HOP, h:KSB.HH, x0:K.bx, z0:K.bz, x1:ldClamp(K.bx+dx,-6,6), z1:ldClamp(K.bz+dz,-6,6), big:true }; K.hopN++; }
+    else if(stand && now-K.hopE>0.45 && Math.hypot(K.bx,K.bz)>0.4 && Math.abs(xp)<Rm*0.4 && Math.abs(xq)<Rm*0.4){
+      // steady again, off his mark: a small hop back onto it
+      K.hop={ t:now, T:KSB.HOP*0.8, h:KSB.HH*0.45, x0:K.bx, z0:K.bz, x1:0, z1:0, big:false }; }
+    else if(!stand){ const k=Math.min(1,dt*6); K.bx-=K.bx*k; K.bz-=K.bz*k; }
+    if(!live){ K.bx=K.bz=0; K.hop=null; } }
   // the strut: a rock from rim edge to rim edge across two beats
   const ph=((B%1)+1)%1, wad=portrait||still ? 0 : 0.115*Math.sin(Math.PI*B)*up;
   // the rifling's spin: the case, one full turn about its axis, eased at both ends
@@ -91265,7 +91314,7 @@ function kshTick(o, r, now){
   _kshV.set(1,0,0).applyQuaternion(S.quaternion); _kshW.set(0,0,1).applyQuaternion(S.quaternion);
   const tip=Math.hypot(_kshV.y,_kshW.y), rim=KSH.RX*1.07*sxz*(Math.sqrt(tip*tip+0.0009)-0.03);
   const hop=portrait||still ? 0 : up*0.22*Math.pow(Math.sin(Math.PI*ph),2)+lev*0.07*0.5*(1-Math.cos(2*Math.PI*ph));
-  S.position.set(0, rim*up+KSH.YL*lev+hop, (KSH.ZL-(KSH.H+HEAD_RZ-KSH.SEATL))*lev); S.scale.set(sxz,sy,sxz);
+  S.position.set(K.bx, rim*up+KSH.YL*lev+hop+hopY, (KSH.ZL-(KSH.H+HEAD_RZ-KSH.SEATL))*lev+K.bz); S.scale.set(sxz,sy,sxz);
   // his shoulders: the case's frame, without its spin
   const Y=K.yoke; _kshQ.setFromAxisAngle(_kshZ, rl); Y.quaternion.copy(_kshQ).multiply(_kshQ2); Y.position.copy(S.position); Y.scale.copy(S.scale);
   // the head, seated in the mouth, facing the way he is going whatever the case does (it rolls with him)
@@ -91273,16 +91322,20 @@ function kshTick(o, r, now){
   K.lift.quaternion.setFromAxisAngle(_kshZ, rl*(0.7+0.3*lev));   // (the case's spin is the case's alone: his head holds steady through it)
   _kshW.set(0,HEAD_CY,0).applyQuaternion(K.lift.quaternion); K.lift.position.copy(_kshV).sub(_kshW);
   // how far off balance he is (standing, or going over): arms out past a little, back to his hips once it has passed
+  // (his lean and how fast it is changing, as the papers' d and v: the arms come out by degrees, and lead the lean)
   { const pv=K.lnV+K.txV, e=portrait||still ? 0 : (Math.abs(pitch)+0.1*Math.abs(pv)+1.2*Math.abs(K.tz)+0.12*Math.abs(K.tzV))*(1-ldSmooth(0.9,1.3,K.ln));
-    K.ex+=(e-K.ex)*Math.min(1,dt*(e>K.ex ? 14 : 5)); if(count) K.ex=Math.min(K.ex,0.15); K.bal=K.ex>(K.bal ? 0.07 : 0.17);
-    K.wind+=dt*13*ldClamp(pitch/0.2,-1,1); }
+    K.ex+=(e-K.ex)*Math.min(1,dt*(e>K.ex ? 14 : 5)); if(count) K.ex=Math.min(K.ex,0.15);
+    const bwT=count||portrait||still ? 0 : Math.max(ldSmooth(0.07,0.2,K.ex), K.hop && K.hop.big ? 1 : 0);
+    K.bw+=(bwT-K.bw)*Math.min(1,dt*(bwT>K.bw ? 12 : 4)); K.bal=K.bw>0.5;
+    K.wind+=dt*13*ldClamp((K.hop ? -K.hop.z1+K.hop.z0 : pitch)/0.2,-1,1); }
   if(K.acc<-80 && lev>0.5) K.brkT=now;
   K.leadT=racing && R.place===1 && spd>60 ? K.leadT+dt : 0;   // (in front for a moment before he flies like it: places swap back and forth in a pack)
   // (the champagne is in his own right hand: Darius King Jr.'s extra arm stays away)
   const cel=!!(D && D.arm.visible); if(D) D.arm.visible=false;
   const bb=((B%16)+16)%16, cue=NS ? NS.cur : '';
   kshArms(K, { portrait, still, B, ph, lev, air:!!R.air && racing, boost:boost && !portrait, w:K.w, spin:spin && !portrait, drift:R.drift===1 && racing ? Math.sign(R.driftDir||1) : 0,
-    brake:now-K.brkT<0.3, pass:cue==='pass' && racing, angry:cue==='angry' && racing, passed:cue==='passed' && racing, take:cue==='take' && racing, lead:K.leadT>1.2, lose:fin && cue==='lose', cel, bottle:cel ? D.AU.uA2.value : null, bal:K.bal, roll:K.tz, pitch, wind:ldSmooth(0.16,0.42,K.ex),
+    brake:now-K.brkT<0.3, pass:cue==='pass' && racing, angry:cue==='angry' && racing, passed:cue==='passed' && racing, take:cue==='take' && racing, lead:K.leadT>1.2, lose:fin && cue==='lose', cel, bottle:cel ? D.AU.uA2.value : null, bal:K.bal, bw:K.bw, roll:K.tz, rollV:K.tzV, pitch, pitchV:K.lnV+K.txV,
+    wind:Math.max(ldSmooth(0.16,0.42,K.ex), K.hop && K.hop.big ? 1 : 0),
     count, flex:st==='menu' && !portrait && !still && bb>=12 && bb<14.5 }, dt, now);
   // the cape streams with his speed; the muzzle flash: the shot as the boost lights, then a steady flame while it burns
   if(K.capeU) K.capeU.uFl.value=portrait ? 0.08 : 0.1+0.22*lev*Math.min(1,spd/120);
@@ -113101,7 +113154,11 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
           note:'overBright: share of the picture brighter than the threshold (what blooms). glowArea: share where the glow adds more than 4% of white. Map: the picture in grey, glow in yellow, over-bright with no glow in pink.' };
       } finally { SIM.hold=wasHold; }
     },
-    'race.fx': ({slipstream, edenLive, flowBody:fb, tail, lux, boost, hit}={})=>{ let paced;
+    'race.fx': ({slipstream, edenLive, flowBody:fb, tail, lux, boost, hit, shove}={})=>{ let paced;
+      // shove: push YOUR racer's body while it stands, [sideways (+ to its right), forward (+ ahead)] in rad/s of lean, to see how
+      // it keeps its balance (a racer with a balance model answers it: Big Shot Darius)
+      if(shove!==undefined){ const m=racers.find(r=>r.you); if(!m || state!=='race') throw new Error('no race is running'); const v=Array.isArray(shove) ? shove : [0,+shove||0];
+        m.shove={ x:+v[0]||0, z:+v[1]||0, n:((m.shove&&m.shove.n)||0)+1 }; }
       // hit: spin YOUR racer out for that many seconds, as a rival's item does (half its speed gone)
       if(hit!==undefined){ const m=racers.find(r=>r.you); if(!m || state!=='race') throw new Error('no race is running'); m.spinT=Math.max(m.spinT||0, Math.max(0.1,Math.min(3,+hit||1))); m.spd*=0.5; }
       // boost: give YOUR racer a boost of that kind, as the game does (BOOST: driftS, driftL, land, sling, pad, start, item)
@@ -113129,7 +113186,8 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       if(fa) for(const k of FLOW_ACT.keys.concat(['kick','snap'])) act[k]=+fa[k].toFixed(3);
       { const m0=racers.find(r=>r.you), rc=!!m0 && (state==='race'||state==='done'); luxAirNow(0, m0, rc); if(SIM.manual) luxWarpStep(0, m0, rc); }   // (a tool steps the game without drawing every step: the air as it stands now, not as of the last frame drawn)
       return { slipstream:DRAFT_FX.force, edenLive:EDEN_CALL.gain>0, flowBody:FLOW.all?'all':FLOW.on, flowIds:Object.keys(FLOW_IDS), tail:FLOW.force, tailAct:fa?act:null,
-        lux:{ on:LUX.on, ok:LUX.ok, why:LUX.why||undefined, target:LUX.type, msaa:LUX.msaa, aa:LUX.msaa?'msaa':'fxaa', scale:LUX.scale, size:[LUX.w,LUX.h], auto:LUX.auto, pace:{ ms:+LUX.ema.toFixed(1), base:LUX.base==null?null:+LUX.base.toFixed(1), lite:LUX.lite, trials:LUX.trials }, paced, depth:LUX.depth, smoothing:!!(LUX.mOut && LUX.mOut.uniforms.uFxaa.value>0.5), light:Object.assign({bloom:LUX.bloom, thr:LUX.thr, knee:LUX.knee, vig:LUX.vig}, LUX.air, (TRACKS[selTrack]||{}).lux, LUX.live, LUX.force), ripples:LUX.rip.length, warp:+LUX.wp.toFixed(3) }, boosts:BOOST }; },
+        lux:{ on:LUX.on, ok:LUX.ok, why:LUX.why||undefined, target:LUX.type, msaa:LUX.msaa, aa:LUX.msaa?'msaa':'fxaa', scale:LUX.scale, size:[LUX.w,LUX.h], auto:LUX.auto, pace:{ ms:+LUX.ema.toFixed(1), base:LUX.base==null?null:+LUX.base.toFixed(1), lite:LUX.lite, trials:LUX.trials }, paced, depth:LUX.depth, smoothing:!!(LUX.mOut && LUX.mOut.uniforms.uFxaa.value>0.5), light:Object.assign({bloom:LUX.bloom, thr:LUX.thr, knee:LUX.knee, vig:LUX.vig}, LUX.air, (TRACKS[selTrack]||{}).lux, LUX.live, LUX.force), ripples:LUX.rip.length, warp:+LUX.wp.toFixed(3) }, boosts:BOOST,
+        balance:(()=>{ const k=me && me.obj && me.obj.userData.ksh; return k ? { hops:k.hopN, hopping:!!k.hop, arms:+k.bw.toFixed(2), pose:k.pose.slice(), off:[+k.bx.toFixed(2),+k.bz.toFixed(2)], lean:{ roll:+k.tz.toFixed(3), pitch:+(k.ln+k.tx).toFixed(3) } } : null; })() }; },
 
     'race.motion': async ({racer, seconds=3, still=false, autopilot=true, series=false}={})=>{
       const r=racers.find(x=>racer?x.name===racer:x.you); if(!r) throw new Error('no racer "'+(racer||'you')+'"');
