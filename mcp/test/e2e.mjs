@@ -1112,7 +1112,8 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   json(await call('race_drive', { seconds: 0.2 })); if (isForward(seen(await feet()))) reach = true;
   assert.ok(reach && (await stance())[2] === 0, 'and he lands feet first');
   json(await call('race_pose', {})); json(await call('race_drive', { seconds: 1.5 }));
-  assert.ok((await stance())[0] > 0.2, 'and stands again');
+  { let s7 = await stance(); for (let i = 0; i < 16 && !(s7[0] > 0.2); i++) { json(await call('race_drive', { seconds: 0.25 })); s7 = await stance(); }   // (a boost pad under him on the way crouches him low for as long as it lasts)
+    assert.ok(s7[0] > 0.2, 'and stands again: ' + JSON.stringify(s7)); }
   assert.ok(lowFoot > 0.03, `flying, his feet are never in the road either (${lowFoot.toFixed(2)})`);
   // a hit: the wings windmill, and his neck eases through it
   json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 }));

@@ -91666,7 +91666,8 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *  1. COPY  BIRD.gull to BIRD.<yours> and change the numbers (each group is explained where it stands):
  *       body     where the torso ends and how it closes, its radius down its length (prof) and its section (wide, flat, deep):
  *                a heron is long and slim, a robin a ball; hipZ is where the legs leave it, fanZ where the tail sits
- *       stance   the slope of its back on its feet and how tall it stands (a penguin: steep and low; a heron: level and very tall)
+ *       stance   the slope of its back on its feet, how far the whole bird tips up about its hips, and how tall it stands
+ *                (a penguin: upright and low; a heron: level and very tall)
  *       wing     the shoulder, the primaries' lengths (FL: always four, as the mesh and its shader are built; their lengths
  *                are the wingtip's shape: graded to a point for a gull, even for an eagle, whose style splays them as
  *                fingers), their widths, the chord, span (its reach)
@@ -91686,10 +91687,21 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *     the skin's shader (TGL_SKIN_FX: where the hood, the bib, the collar and the mantle run), the wing's and the fan's
  *     paint (TGL_FS: the black tips and the mirrors), the crest (TGL_CREST), the card's drawing (OP_ART), and the toast
  *     lines of a landed whip (WHIP_TAUNTS_OF, by the game's own table).
+ *     And ONE BIRD AT A TIME: the kit reads its profile as constants made once, when the page loads (TGB is BIRD.gull; TGL_BODY,
+ *     TGL_W, TGL_L, TGL_FAN, TGL_BK and TGL_COL are its groups; the meshes are kept by name, tglWing, tglLeg, tglFan, tglBeak,
+ *     and the shaders have the colours written into them). To race two birds side by side, those become a bird's own: pass
+ *     the profile to tglDress, keep the meshes under the bird's name, and give each its own shader key (TGL_SKIN_FX's key,
+ *     tglMat's defines). Until then a second bird is this file with BIRD.gull's numbers changed.
+ *     To register one: the three NEO SLOT blocks as BRIEF.md and this racer's show (a card, the kit, a roster row);
+ *     NEO_KITS.<id>=dress<Name> (dressNeo with a profile like TGL: its dress tglDress, its tick tglTick), FLOW_IDS.<id> with
+ *     its tailR (tglTailR), NEO_LOOK, NEO_HEAVY, TAIL_STYLE and its lines (tglRows); and flier:true on its row for flight.
  *  4. PHOTOGRAPH, and look: six views at rest (race_sheet); the side view standing and flying; the chase camera on an upright
  *     phone, running and in the air; a silhouette strip of its style in cruise flapping and in the glide beside the other
  *     styles at the same scale (it must be told apart with the sound off); every emotion on its style; take-off, climb,
  *     glide, stoop, flare, landing; the whip (smack, kick, a miss); a win, a loss from the side; a bright course and a dark one.
+ *     The flight can be played without the flight's physics: race_pose 'fly' takes off and keeps him up on his style's beats,
+ *     each 'flap' is one press, 'glide' holds the wings, 'kite' hangs him low, 'stoop' dives, 'land' brings him down, and a
+ *     style's name ('raptor', ...) plays him in it (THE DEMONSTRATION, tglHand: it writes nothing of the game's).
  *  5. MEASURE: racerFoot (foot, nose, under: the legs and the tail are behind what it measures, on purpose); the TRUE clearance
  *     of every drawn vertex of the wings, the legs, the fan's tips and the torso over the road, after each finished frame,
  *     on a flat, a banked and a steep course, standing, drifting, boosted, hit, grown by the mega item, winning and losing;
@@ -91740,9 +91752,10 @@ const BIRD={ gull:{
   // the torso: where it ends and how its rump closes; where the fan and the hips sit; its neck; its room over the road;
   // its radius down its length (prof); and its section over the round one: wider, flatter on top, deeper below ([by, from z, to z])
   body:Object.assign({ end:-12.9, cap:1.4, fanZ:-12.1, hipZ:-7.1, neck:3.4, clear:0.4 }, { prof:[[-7.5,2.4],[-8.6,2.36],[-10.4,1.8],[-11.8,1.1]], wide:[0.22,-4.2,-6.6], flat:[0.18,-4.6,-7.5], deep:[[0.66,-1.6,-4.6],[0.16,-4.6,-6.2],[-0.7,-6.8,-11.6]] }),
-  // on his feet: the body's slope down to the tail (radians), how much taller he stands, and how much of both is left in a
-  // boost on the road (low) and in a loss (lost). In the air he is flat
-  stance:{ pitch:0.3, lift:2.9, low:0.3, lost:0.5 },
+  // on his feet: the slope of his back down to the tail (pitch: the spine laid down behind the neck, radians), the whole of
+  // him tipped up about his hips (tilt: breast out, head carried, the underside rising to the tail), how much taller he
+  // stands, and how much of all that is left in a boost on the road (low) and in a loss (lost). In the air he is flat
+  stance:{ pitch:0.24, tilt:0.16, lift:2.9, low:0.3, lost:0.5 },
   // the wing: the shoulder, the arm's thickness, the primaries (four: their lengths are the shape of the tip),
   // their widths and thickness, the secondaries' chord and scallops, its room over the road, and its reach (span)
   wing:Object.assign({ A0:[1.9, HEAD_CY+1.0, -3.9], R:0.52, FL:[3.4,4.5,5.5,6.2], FW:[0.52,0.56,0.58,0.54], FT:0.19, CH:3.3, NS:3, CLEAR:0.42 }, { span:7.3 }),
@@ -91819,7 +91832,7 @@ const TGL_FACE_FS=NEO_FACE_FS.replace('    lay(uMth,dM);\n','').replace(/    lay
 // lower in front, as the tank was) a white breast, and over the back a silver-grey mantle that ends in a point at the rump
 const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the tank:'),
     head=cut>0 ? TONY_SKIN_FX.fmain.slice(0,cut) : '{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd), az=fwidth(z)*0.75+0.004;\n';
-  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-4' : 'tgl-1', fmain:head+`// the plumage
+  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-5' : 'tgl-1', fmain:head+`// the plumage
 ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       // the hood: his tan, to one line that runs back over the nape and comes forward under the chin round a bib of white
       float zh=-3.3-1.3*max(up,0.0)+4.6*smoothstep(-0.25,-0.95,up)*(1.0-0.3*sd*sd);
@@ -91829,7 +91842,8 @@ ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       float sc=1.0-pow(abs(sin(3.14159*(z+0.3)/1.9)),0.6);
       float e1=up+0.02-0.09*sc, w1=fwidth(e1)*0.75+0.002, e2=z+12.3-3.3*(1.0-up), w2=fwidth(e2)*0.75+0.004, e3=-z-5.5-0.9*(1.0-up), w3=fwidth(e3)*0.75+0.004;
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2)*smoothstep(-w3,w3,e3);
-      diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW,TG,mant)*diffuse, body);
+      // (his white held a shade lower underneath, where the low light and a camera under him make it bloom: one soft grade, no edge)
+      diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW*(0.84+0.16*smoothstep(-0.75,0.35,up)),TG,mant)*diffuse, body);
       tplFeat=max(tplFeat, body*(0.45+0.4*mant));   // (the template's gloss held back on his plumage: on the white it blooms, on the grey back it reads as paint)
       float pen=(1.0-smoothstep(0.02-w1,0.02+w1,abs(e1)))*step(0.0,e2)*step(0.0,e3);
       pen=max(pen, (1.0-smoothstep(0.05-w2,0.05+w2,abs(e2)))*step(0.0,e1));
@@ -92164,7 +92178,8 @@ NEO_MOVES.tglCrack={n:4, face:'hmm', f(c,b,u){ const w=NA_W(u,0.1,0.15), i=Math.
 NEO_MOVES.tglStretch={n:4, face:'yawn', f(c,b,u){ const w=NA_W(u,0.25,0.22), sh=b>1.4&&b<2.6 ? Math.sin(b*38) : 0; c.sq=-0.15*w; c.dy=0.22*w; c.hp=-0.2*w; c.br=0.012*sh; c.calm=w; c.limp=0.2*w; }};
 
 const _tglV=new T.Vector3(), _tglN=new T.Vector3(), _tglQ=new T.Quaternion(), _tglM=new T.Matrix4(), _tglM2=new T.Matrix4(), _tglO=[0,0,0], _tglG=new Float32Array(24), _tglH=new Float32Array(24), _tglA=[0,0,0], _tglB=[0,0,0], _tglN2=new T.Vector3(), _tglGa=[0,0,0,0], _tglGb=[0,0,0,0], _tglE=new T.Euler(), _tglE2=new T.Euler(), _tglQ2=new T.Quaternion();
-function tglSp3(p, v, T0, o, w, z, dt){ const n=Math.max(1,Math.ceil(dt*60-1e-6)), h=dt/n; for(let i=0;i<n;i++) for(let c=0;c<3;c++){ v[c]+=(w*w*(T0[o+c]-p[c])-2*z*w*v[c])*h; p[c]+=v[c]*h; } }
+// (stepped finely enough that a stiff, well-damped spring cannot run away: w*h stays under 0.6)
+function tglSp3(p, v, T0, o, w, z, dt){ const n=Math.max(1,Math.ceil(dt*60-1e-6),Math.ceil(w*dt/0.6-1e-6)), h=dt/n; for(let i=0;i<n;i++) for(let c=0;c<3;c++){ v[c]+=(w*w*(T0[o+c]-p[c])-2*z*w*v[c])*h; p[c]+=v[c]*h; } }
 const tglMixP=(out, a, b, t)=>{ for(let i=0;i<24;i++) out[i]=a[i]+(b[i]-a[i])*t; return out; };
 // ---- THE WING LANGUAGE's sums
 // a wing's pose (the 24 numbers) from how a bird holds it: the arm's, the wrist's and the hand's own elevations (the phase
@@ -92254,7 +92269,7 @@ function tglDress(g, K, X){
   // and what his whip is this time (x: 0 nothing, 1 a smack, 2 a kick; y: the side, +1 his left; z: how many he has thrown)
   const strike=new T.Object3D(); strike.name='tgl-strike'; strike.position.set(0,1,0); g.add(strike);
   // and how he flies and how he stands, as numbers (tgl-flight: x the beats his wings have made, y the stroke's depth in radians, z how far
-  // the wrist is let in on the upstroke; tgl-stance: x the body's slope, y how much taller he stands, z his height in a demonstration)
+  // the wrist is let in on the upstroke; tgl-stance: x his back's slope down to his tail, y how much taller he stands, z his height in a demonstration)
   const flight=new T.Object3D(); flight.name='tgl-flight'; g.add(flight); const stand=new T.Object3D(); stand.name='tgl-stance'; g.add(stand);
   if(legs) ud.motionProbes.push(['footL',legs[0].foot,'pos'],['footR',legs[1].foot,'pos']);
   ud.motionProbes.push(['wingL',wings[0].hand,'pos'],['wingR',wings[1].hand,'pos'],['tipL',wings[0].tip,'pos'],['tipR',wings[1].tip,'pos'],['fan',tailTip,'pos']);
@@ -92340,7 +92355,7 @@ function tglTick(o, R, now, dt, S, C, q){
   // smug, the wing that is not doing the talking is held out in the glide
   const flyPose=(out, sg)=>{ const bk=ldClamp(D.br,-0.6,0.6)*sg, g2=EM.asym>0.3 && sg!==D.salS ? Math.min(1,EM.asym)*(1-D.gl) : 0; const d0=SK.d0[sg>0 ? 0 : 1]*(FP.dk||0); let aE=FP.aE+d0, aW=FP.aW+d0, aH=FP.aH+d0, xx=FP.x, sw=FP.sw, spv=FP.sp;
     if(g2>0.01){ const G=ST.gl; aE+=(G.a-aE)*g2; aW+=(G.a+0.5*G.h-aW)*g2; aH+=(G.a+G.h-aH)*g2; xx+=(G.x-xx)*g2; sw+=(G.sw-sw)*g2; spv+=(G.sp-spv)*g2; }
-    return tglWingFrom(out, ST, tglLim(aE-0.3*bk,-1.25,1.3), tglLim(aW-0.36*bk,-1.3,1.4), tglLim(aH-0.4*bk,-1.4,1.5), sw, xx*(1+0.1*bk), spv, FP.cu, FP.fl); };   // (however hard the beat, a wing never goes over the top of him or under him into the other)
+    return tglWingFrom(out, ST, tglLim(aE-0.3*bk,-1.2,1.15), tglLim(aW-0.36*bk,-1.25,1.25), tglLim(aH-0.4*bk,-1.35,1.35), sw, xx*(1+0.1*bk), spv, FP.cu, FP.fl); };   // (however hard the beat, a wing never goes over the top of him or under him into the other)
   // ---- HOW HE CARRIES HIMSELF. On his feet a gull stands tall, his body sloping down from his head to his tail (the stance:
   //      the spine laid down behind the neck, the wings' rig and the hips with it, and the whole of him lifted, on legs that
   //      reach the road); in the air he is flat, and the whole of him pitches with his climb and his dive and rolls into a
@@ -92355,9 +92370,12 @@ function tglTick(o, R, now, dt, S, C, q){
     dbSpring(D,'bp','bpV',pT,9,0.75,dt); dbSpring(D,'br','brV',rT,7,0.8,dt); { const e=1-Math.exp(-dt*3.2); D.bpL+=(D.bp-D.bpL)*e; D.brL+=(D.br-D.brL)*e; }
     const wag=rm ? 0 : air ? ST.swag*Math.sin(Math.PI*x)*(1-0.6*D.gl) : ST.wad*Math.sin(Math.PI*x)*tglSm(2,30,spd)+0.5*ST.swag*EM.flick*Math.sin(Math.PI*x*0.5)*tglSm(6,34,spd);
     if(Math.abs(D.bp)+Math.abs(D.br)+Math.abs(wag)>1e-4) tglTurn(o, D.bp, D.br+wag, HEAD_CY, -4);
+    if(TGL_BIRD && !lost && SWg>1e-3) tglTurn(o, (SN.tilt||0)*SWg, 0, TGL_L.hip[1], TGL_BODY.hipZ);   // (the stance: tipped up about his hips)
     o.position.y+=(TGL_BIRD ? SN.lift*SWg : 0)+(HD.on ? HD.h : 0)+(air && !rm ? -0.5*ST.bob*SK.k*FP.u*(1-D.gl) : 0)+1.1*hopE+1.3*kkW*Math.sin(Math.PI*ldClamp(tau/0.45,0,1))+(rm || air ? 0 : 0.25*EM.bounce*Math.abs(Math.sin(Math.PI*x)));
     // his head is a bird's: it holds its own level a moment longer than the body under it
     const nk=ud.neck; if(nk && Math.abs(D.bp-D.bpL)+Math.abs(D.br-D.brL)>1e-3){ nk.quaternion.multiply(_tglQ.setFromEuler(_tglE.set(0.85*(D.bp-D.bpL), 0, -0.85*(D.br-D.brL)))); if(S.nkOut) S.nkOut.copy(nk.quaternion); } }
+  // (a portrait is not set again every frame as a racer is: the stance's tip is laid on as a change)
+  if(P && TGL_BIRD && o.parent){ const want=(SN.tilt||0)*SWg, d=want-(D.pTl||0); if(Math.abs(d)>1e-5){ tglTurn(o, d, 0, TGL_L.hip[1], TGL_BODY.hipZ); D.pTl=want; } }
   // the stance's slope: the spine laid down behind the neck (in a portrait the skin is laid again, here; in a race it is about to be)
   if(TGL_BIRD && FB && (P ? !!ud.neck : FB.defer)){ if(P) flowWave(o, 0, 0, 0, null); if(slope>1e-4) for(let i=0;i<FB.n;i++) FB.by[i]-=slope*Lf(FLOW.ZJ-FB.z[i]); if(P) flowFlush(o); }
   const OQ=tglFinQ(o, R, now, P);   // (as the game will have turned him when he is drawn)
@@ -92379,7 +92397,7 @@ function tglTick(o, R, now, dt, S, C, q){
     D.bl=need>D.bl ? need : D.bl+(need-D.bl)*(1-Math.exp(-dt*5)); if(!P && D.bl>1e-4 && o.parent) o.position.y+=D.bl; }
   if(D.BR!==S.rigB){ const BR=D.BR, a=-Math.atan(slope), c=Math.cos(a), s=Math.sin(a), py=HEAD_CY, pz=FLOW.ZJ+0.4, dy=S.rigB.position.y-py, dz=-pz;   // (his wings' rig: on the body, squashed as the head's is, and sloped with his back about the nape)
     BR.scale.copy(S.rigB.scale); BR.quaternion.set(Math.sin(a/2), 0, 0, Math.cos(a/2)); BR.position.set(0, py+dy*c-dz*s, pz+dy*s+dz*c); }
-  D.flight.position.set(D.beats, D.dep, D.fmin); D.stand.position.set(Math.atan(slope), TGL_BIRD ? SN.lift*SWg : 0, HD.on ? HD.h : 0);
+  D.flight.position.set(D.beats, D.dep, D.fmin); D.stand.position.set(Math.atan(slope)+(TGL_BIRD && !lost ? (SN.tilt||0)*SWg : 0), TGL_BIRD ? SN.lift*SWg : 0, HD.on ? HD.h : 0);
   // ---- the actor's phrase, if the wings have a part in it (b: where it is, in beats)
   const AL=!P && S.act ? S.act.cur : null, ab=AL && AL.out==null ? (now-AL.t0)*(C.rate||2)/(AL.tempo||1) : -9, an=AL && AL.out==null ? AL.name : '';
   // ---- a hit: the crest bursts and loose feathers come off; when he has stopped, on a beat, the wingtip smooths it back
@@ -92496,7 +92514,8 @@ function tglTick(o, R, now, dt, S, C, q){
     const smk=sg===smS ? smW : 0;
     if(smk>0.001){ const g2=tau<0 ? PZ.smB : tau<WL_WIND+0.004 ? PZ.smA : tau<0.26 ? tglMixP(_tglG, PZ.smA, PZ.smB, tglSm(WL_WIND,0.152,tau)) : tglMixP(_tglG, PZ.smB, PZ.smC, tglSm(0.26,0.42,tau)); tglMixP(Tp, Tp, g2, smk); gw=Math.max(gw,smk); }
     if(kkW>0.001){ tglMixP(Tp, Tp, PZ.flyUp, 0.75*kkW); gw=Math.max(gw,0.75*kkW); }   // (a kick: both wings thrown up, for his balance)
-    { const tg=sg===D.pSide ? pumpW*(1-gw) : 0; if(P) Wg.pw=tg; else Wg.pw+=(tg-Wg.pw)*(1-Math.exp(-dt*20)); if(Wg.pw>0.002) tglMixP(Tp, Tp, pumpPose(hh, _tglG), Math.min(1,Wg.pw)); }
+    { const tg=sg===D.pSide ? pumpW*(1-gw) : 0; if(P) Wg.pw=tg; else Wg.pw+=(tg-Wg.pw)*(1-Math.exp(-dt*20)); if(Wg.pw>0.002){ const q=Math.min(1,Wg.pw); tglMixP(Tp, Tp, pumpPose(hh, _tglG), q);
+        Tp[4]+=(1.6*(EM.amp-1)+0.5*EM.high-1.2*EM.drag)*q*Math.max(0,hh+0.35); Tp[16]+=0.1*EM.bristle*q; } }   // (his feeling in the pump: punched higher when he is angry or joyful, the feathers bristled; lower when he is tired)
     // a look back: the wing on the side he looks over folds onto his back, out of the way of his face and his beak
     if(looking && !win && !spin && !air && sg*(S.phi||0)>0){ const lw=ldClamp(1.6*(S.rd||0),0,1)*(1-M.bank)*(1-M.fold)*(1-Math.max(smk,kkW)); if(lw>0.01){ tglMixP(Tp, Tp, PZ.fold, lw); Wg.pw*=1-lw; } }
     Tp[22]+=0.09*sp*(M.cruise+M.stoop+M.bank);
@@ -92504,8 +92523,8 @@ function tglTick(o, R, now, dt, S, C, q){
     const W=Wg.W;
     if(P || Wg.first || !(dt>0)){ Wg.first=false; for(let c=0;c<3;c++){ Wg.e[c]=Tp[c]; Wg.w[c]=Tp[3+c]; Wg.tr[c]=Tp[6+c]; Wg.ht[c]=Tp[9+c]; Wg.hb[c]=Tp[12+c]; Wg.ev[c]=Wg.wv[c]=Wg.trv[c]=Wg.htv[c]=Wg.hbv[c]=0; }
       Wg.fc=Tp[15]; Wg.fs=Tp[16]; Wg.fp=Tp[23]; Wg.fpV=0; Wg.c0=Tp[17]; Wg.c1=Tp[18]; Wg.c2=Tp[19]; Wg.c3=Tp[20]; Wg.ch=Tp[21]; Wg.fcV=Wg.fsV=Wg.c0V=Wg.c1V=Wg.c2V=Wg.c3V=Wg.chV=0; Wg.bo=Wg.bi=Wg.boV=Wg.biV=0; }
-    else { const zq=rm ? 1 : 0;
-      tglSp3(Wg.e, Wg.ev, Tp, 0, 21+M.fly*(16+30*ST.snap), 0.9, dt); tglSp3(Wg.w, Wg.wv, Tp, 3, 14+30*Math.max(Wg.pw, M.spread*wpW, smk)+M.fly*(22+36*ST.snap), zq ? 1 : 0.5+0.3*M.fly*ST.snap, dt); tglSp3(Wg.tr, Wg.trv, Tp, 6, 12+26*M.fly, 0.9, dt);   // (the wrist stiffer through a punch: it peaks on its beat)
+    else { const zq=rm ? 1 : 0, eK=ldClamp(1/Math.sqrt(EM.lag),0.75,1.25), eZ=Math.min(1.5, EM.lag<1 ? 1/EM.lag : 1);   // (his feeling in every gesture: stiff and quick when angry or set on something, loose and slow when cocky or tired)
+      tglSp3(Wg.e, Wg.ev, Tp, 0, (21+M.fly*(16+30*ST.snap))*eK, 0.9, dt); tglSp3(Wg.w, Wg.wv, Tp, 3, (14+30*Math.max(Wg.pw, M.spread*wpW, smk))*eK+M.fly*(22+36*ST.snap), zq ? 1 : Math.min(1, (0.5+0.3*M.fly*ST.snap)*eZ), dt); tglSp3(Wg.tr, Wg.trv, Tp, 6, 12+26*M.fly, 0.9, dt);   // (the wrist stiffer through a punch: it peaks on its beat)
       // the hand: aimed where the pose says, dragged back against the wrist's own motion
       const dk=rm ? 0 : 0.03, vx=ldClamp(Wg.wv[0]*dk,-0.8,0.8), vy=ldClamp(Wg.wv[1]*dk,-0.8,0.8), vz=ldClamp(Wg.wv[2]*dk,-0.8,0.8), A=_tglA;
       A[0]=Tp[9]-vx; A[1]=Tp[10]-vy; A[2]=Tp[11]-vz; { const m=1/(Math.hypot(A[0],A[1],A[2])||1); A[0]*=m; A[1]*=m; A[2]*=m; }
