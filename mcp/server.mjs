@@ -705,11 +705,12 @@ tool('race_audio', {
   inputSchema: { page: pageArg, seconds: z.number().positive().max(180).default(30), file: z.string(),
     style: z.string().optional().describe('a music style to play instead: a character id (their home station, e.g. king) or a station id'), bar: z.number().int().min(0).optional().describe('with style: the bar of a produced record to start from'),
     analyze: z.boolean().default(true).describe('measure what the speakers get: loudness, peak and clipping, loudness range, gaps, low/high balance, and whether the sound lands on the game\'s beat clock'),
-    sfxProbe: z.boolean().default(false).describe('fire every sound effect once over the music (and the engine at speed) and report how far each sits above the music') },
-}, async ({ page, seconds, file, style, bar, analyze, sfxProbe }) => {
-  const a = await call(pick(page, 'race.audio'), 'race.audio', { seconds, style, bar, analyze, sfxProbe }, (seconds + 40) * 1000);
+    sfxProbe: z.boolean().default(false).describe('fire every sound effect once over the music (and the engine at speed) and report how far each sits above the music'),
+    handover: z.number().min(0).optional().describe('this many seconds in, fire the final lap\'s song change as the "Final Lap" banner does (THE HANDOVER: the course record goes out on its own beat and your racer\'s record comes in on that beat at its final-lap cue). The reply\'s `handover` says how (cross, jump, wait, cut), from and to which record, at which bar, and when it was asked and when it landed in seconds from the recording\'s start (the analysis\'s own times); `after` is what plays at the end') },
+}, async ({ page, seconds, file, style, bar, analyze, sfxProbe, handover }) => {
+  const a = await call(pick(page, 'race.audio'), 'race.audio', { seconds, style, bar, analyze, sfxProbe, handover }, (seconds + 40) * 1000);
   const f = path.resolve(file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(a.data, 'base64'));
-  return ok(text({ file: f, bytes: fs.statSync(f).size, seconds, style: a.style, beat: a.beat, firstDownbeat: a.firstDownbeat, startBar: a.startBar, section: a.section, ...(a.analysis ? { analysis: a.analysis } : {}) }));
+  return ok(text({ file: f, bytes: fs.statSync(f).size, seconds, style: a.style, beat: a.beat, firstDownbeat: a.firstDownbeat, startBar: a.startBar, section: a.section, ...(a.handover ? { handover: a.handover, after: a.after } : {}), ...(a.analysis ? { analysis: a.analysis } : {}) }));
 });
 
 /* course snapshots: a seeded race, warped to fixed points of the lap, the chase camera's frame at each, against goldens */

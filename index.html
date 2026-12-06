@@ -3293,10 +3293,13 @@ function startEngine(){
   engineOsc.start();
 }
 function stopEngine(){ if(engineGain&&actx) engineGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.15); }
+// engineHold: a level the hum is held at whatever the kart does (race.audio holds it at nothing while it records the music,
+// and at full for its engine probe); null, the kart's own
+let engineHold=null;
 function updateEngine(spd,boosting){
   if(!engineOsc||!actx)return;
   engineOsc.frequency.setTargetAtTime(55 + spd*1.0 + (boosting?45:0), actx.currentTime, 0.06);
-  engineGain.gain.setTargetAtTime(0.05 + Math.min(0.12, spd*0.0009), actx.currentTime, 0.1);
+  engineGain.gain.setTargetAtTime(engineHold!=null ? engineHold : 0.05 + Math.min(0.12, spd*0.0009), actx.currentTime, engineHold!=null ? 0.01 : 0.1);
 }
 const SFX={
   boost(){ if(!actx)return; const t=actx.currentTime; const o=actx.createOscillator(),g=actx.createGain();
@@ -4959,8 +4962,9 @@ function switchSong(styleId, bar, lift){
 }
 let songBar=null;     // a produced record's starting bar for the next startMusic (switchSong only)
 let songLift=false;   // a grid station starts on its lift (the A strain a fourth up, see SONG FORM) instead of the top
+let songAt=null;      // the next startMusic's record comes in on this beat (the audio clock), not at once (handOver only)
 /* FINAL-LAP SONGS. The last lap is the player's: from the "Final Lap" banner their own station
-   plays (as they have it tuned), cued so the lap is its climax. A produced record starts at its
+   plays (as they have it tuned; handed over on the beat, see THE HANDOVER), cued so the lap is its climax. A produced record starts at its
    FINAL_LAP_CUE bar: as a rule the last bar or two of the build before its biggest closing chorus,
    so the lap opens on a riser or a fill and the drop lands a few seconds in, and the last chorus
    (often a key change up) carries the rest. A record with no cue here (an alt) picks up where it
@@ -5007,8 +5011,47 @@ function courseFinale(){ const cs=onCourseSong && !songFor && musicTimer && cour
 function finalLapSong(me){
   if(!me || me.spectator || !chosenType || courseFinale()) return;
   const s=homeStyleOf(me), st=s && MUSIC_STYLES[s]; if(!st) return;
-  if(st.engine) switchSong(s, FINAL_LAP_CUE[s]);
-  else switchSong(s, null, true);
+  if(st.engine) handOver(s, FINAL_LAP_CUE[s]);
+  else handOver(s, null, true);
+}
+/* THE HANDOVER. The last lap's record does not cut in over the course's: the course record hands it over on its own
+   beat, the way a DJ gets out of one record and into the next.
+     the lead-in   from the "Final Lap" banner to the next line on the course record's clock (its next bar, or its next
+                   half bar when the bar line is more than 2.6 s off; never less than two beats away) its floor lifts: the
+                   high-pass climbs to a resonant peak, a breath of noise swells under it in a band climbing with it, and
+                   its last beat goes whole into its tape echo
+     the line      its dry sound stops, and the racer's record comes in on that same beat at its FINAL_LAP_CUE (the riser
+                   into its last chorus), there at once, not faded in
+     the tail      under it the course record's echo repeats and climbs away, the feedback up, and is gone in about a bar
+                   and a half of repeats (SONG_ENGINE's cut: the station stops itself when its tail is out)
+   When the racer's record is the one already playing (a course with no record of its own, or tuned to it) it jumps to its
+   cue on its own line the same way, the throw echoing over the new bar. A record not yet arrived: the course plays on
+   until it comes, then hands over. A grid station coming in starts on the line; one going out (nothing on a beat to hand
+   over from) is cut as before. HANDOVER keeps the last one, for srNet.music and race.audio. */
+let HANDOVER=null;
+function handOver(styleId, bar, lift){
+  const st=MUSIC_STYLES[styleId]; if(!st) return;
+  const cur=curStyle && curStyle.engine, out=cur && producedStations[cur], asked=actx ? actx.currentTime : 0, b=bar==null ? null : bar;
+  const note=(mode, at)=>{ HANDOVER={from:cur||null, to:styleId, bar:b, mode, asked:+asked.toFixed(3), at:at==null ? null : +at.toFixed(3), bpm:out && out.stepDur ? +(15/out.stepDur).toFixed(1) : null}; };
+  if(!musicOn || !actx || !out || !out.running || songWait || songFor){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+  if(st.engine && st.engine!==cur && !SONG_ENGINE.songs[st.engine]){   // its record is on its way: the course plays on till it comes
+    note('wait', null);
+    songLoad(st.engine).then(()=>{ if(state==='race' && musicOn && !songFor && curStyle && curStyle.engine===cur && out.running) handOver(styleId, bar, lift); }, ()=>{});
+    return; }
+  const at=out.cutTime(Math.max(8*out.stepDur, 0.7));   // (two beats at least: room for the floor to lift)
+  if(at==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+  if(st.engine===cur){                               // the record already playing: it jumps to its cue on its own line
+    songFor=styleId;
+    if(b==null){ note('stay', null); return; }      // (no cue: it plays on where it is)
+    if(out.cut(at, {bar:b})==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+    note('jump', at); return; }
+  if(out.cut(at)==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }   // the course record goes out on its line...
+  producedResume[cur]=out.bar+1;
+  musicTimer=null;                                    // (it keeps its own clock to the end of its tail)
+  songFor=styleId; songBar=b; songLift=!!lift; songAt=at;
+  startMusic();                                       // ...and the racer's comes in on it
+  songBar=null; songLift=false; songAt=null;
+  note('cross', at);
 }
 function startMusic(){ if(!actx||musicTimer||!musicOn)return;
   // 0.5 — gameplay SFX (beep/noiseBurst/engine) connect straight to masterGain at full
@@ -5086,6 +5129,8 @@ function startMusic(){ if(!actx||musicTimer||!musicOn)return;
   musicStep=0; musicIvMs=(tk.tempo||210)*(curStyle.tempoMul||1);
   if(songLift && curStyle.melB){   // the second half's opening: up(M) follows M,M,B,M (whole bars)
     const bar=(curStyle.beatGroup||4)*4; musicStep=Math.floor((curStyle.mel.length*3+curStyle.melB.length)/bar)*bar; }
+  if(songAt!=null && actx){        // handed in on a beat (see THE HANDOVER): it starts on that line (one id, a timeout until then)
+    const iv=musicIvMs; musicTimer=setTimeout(()=>{ musicTimer=setInterval(musicTick, iv); musicTick(); }, Math.max(0,(songAt-actx.currentTime)*1000)); return; }
   musicTimer=setInterval(musicTick, musicIvMs); }
 /* PRODUCED STATIONS in the game. One SONG_ENGINE handle per song per AudioContext, built on
    first use and reused (its bus, echo and spring are never rebuilt); start/stop only
@@ -5136,16 +5181,18 @@ function startProducedStation(tk, late){
   h.setKey(curStyle.course ? 0 : (k>6?k-12:k));    // a course record is already in its course's key
   const fresh=late ? late.fresh : (state!=='race' || performance.now()-tStart<2000), bar0=late ? late.bar : songBar;
   if(fresh) producedResume={};
-  h.start({bar:bar0!=null ? bar0 : fresh?0:(producedResume[id]||0)});
+  const at=late ? null : songAt;                    // (handed in on a beat: it comes in there, at once; see THE HANDOVER)
+  h.start(Object.assign({bar:bar0!=null ? bar0 : fresh?0:(producedResume[id]||0)}, at!=null ? {when:at-0.11, fade:0.03} : {}));
   curStyle.courseSong=curStyle.songName||null;     // what the course asked for (deferred, see above)
   curStyle.songName=song.title;
   musicTimer=h.timer;                               // the engine's scheduler: truthy while it plays
 }
 /* The beat of whatever is playing (a produced station), or null: { bpm, phase (0..1 through the beat), bar, beats }. */
-function musicBeat(){ for(const id in producedStations){ const h=producedStations[id]; if(h.running && h.beat) return h.beat(); } return null; }
+function musicBeat(){ for(const id in producedStations){ const b=producedStations[id].beat(); if(b) return b; } return null; }   // (the one that is sounding: through a handover, the record going out until its line, then the one coming in)
 function stopProducedStations(){
   for(const id in producedStations){ const h=producedStations[id];
-    if(h.running) producedResume[id]=h.stop()+1; }
+    if(h.running) producedResume[id]=h.stop()+1;
+    else if(h.leaving) h.stop(); }                  // (a record still ringing off from a handover goes with the rest)
 }
 let hbTimer=null;
 function stopMusic(){ songWait=null; if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
@@ -5267,6 +5314,10 @@ const SONG_ENGINE=(function(){
     const mix=G(1), autos=[];
     const reg=(param,def)=>{ autos.push([param,def]); return param; };
     reg(mix.gain,1);
+    // the channels' dry sound comes in through one fader of its own (the effects' returns come straight into mix), and a
+    // send off it into the tape echo, shut: a way out on the beat can throw the whole record in and close its dry (see H.cut)
+    const dryBus=G(1), throwAll=G(0); reg(dryBus.gain,1); reg(throwAll.gain,0);
+    dryBus.connect(mix); dryBus.connect(throwAll);
     // ---- master: dub filters -> glue -> limiter -> clipper
     const dubHP=F('highpass',20,0.707), dubLP=F('lowpass',20000,0.9);
     reg(dubHP.frequency,20); reg(dubLP.frequency,20000); reg(dubLP.Q,0.9); reg(dubHP.Q,0.707);
@@ -5292,7 +5343,7 @@ const SONG_ENGINE=(function(){
     echoIn.connect(eHP); eHP.connect(ePre); ePre.connect(dL);
     dL.connect(lpL); lpL.connect(pL); lpL.connect(dR); dR.connect(lpR); lpR.connect(pR);
     lpR.connect(loopHP); loopHP.connect(fbSat); fbSat.connect(fb); fb.connect(dL);
-    pL.connect(echoRet); pR.connect(echoRet); echoRet.connect(mix);
+    pL.connect(echoRet); pR.connect(echoRet); echoRet.connect(mix); throwAll.connect(echoIn);
     const wow=ctx.createOscillator(), wowG=G(0.0022), flut=ctx.createOscillator(), flutG=G(0.0003);
     wow.frequency.value=0.43; flut.frequency.value=6.1;
     wow.connect(wowG); flut.connect(flutG);
@@ -5327,7 +5378,7 @@ const SONG_ENGINE=(function(){
       const dry=G(1), pan=P(c.pan||0), es=G(c.echo||0), ss=G(c.spring||0);
       let L=null, Rr=null;                  // fixed left/right feeds for sections that spread across the stereo field
       if(c.spread){ L=P(-c.spread); Rr=P(c.spread); L.connect(input); Rr.connect(input); }
-      node.connect(dry); dry.connect(pan); pan.connect(mix);
+      node.connect(dry); dry.connect(pan); pan.connect(dryBus);
       node.connect(es); es.connect(echoIn); node.connect(ss); ss.connect(springIn);
       // throw bus: single hits sent hard into the echo/spring. It rides the channel's fader
       // multiplier, so a muted channel cannot throw.
@@ -5337,7 +5388,7 @@ const SONG_ENGINE=(function(){
       reg(input.gain,c.level); reg(dry.gain,1); reg(es.gain,c.echo||0); reg(thr.gain,1); reg(thrS.gain,1);
       ch[name]={in:input, L:L||input, R:Rr||input, dry, echo:es, thr, thrS, base:c};
     }
-    return {ch, mix, out, echoIn, springIn, fb, dL, dR, dubHP, dubLP, autos, lfos:[wow,flut], conv, springJob};
+    return {ch, mix, dryBus, throwAll, out, echoIn, springIn, fb, dL, dR, dubHP, dubLP, autos, lfos:[wow,flut], conv, springJob};
   }
   // periodic waves: a 16' Hammond-ish drawbar set (played an octave down) and a free reed
   function waves(ctx){
@@ -5462,6 +5513,9 @@ const SONG_ENGINE=(function(){
     const level=opts.level!=null?opts.level:0.9;
     let key=0, tempoScale=1, running=false, timer=null, gen=0, connected=false;
     let bar=0, barT=0, sd=0.2, plan=null, idx=0, planInfo=null, disconnectTimer=null, lastPump=0, lookAhead=0.3, sched=0, gapMax=0;
+    // a way out on the beat (H.cut): the cut asked for, the time its tail is out once it is leaving, the time nothing new is
+    // written before (a jump's new bar), and the downbeat this station's sound begins on (beat() is quiet before it)
+    let cut=null, leaving=0, floorT=0, cutAt=0, startAt=0;
     // LOOK: how far ahead of the speakers this station keeps itself written (opts.look; 0.3 s unless asked). starve: the times the
     // page stood still for longer than that, so the record ran out of written notes (how often, for how long in all, the worst)
     const LOOK=Math.max(0.3,(opts&&opts.look)||0.3), starve={n:0,sec:0,max:0,log:[]};
@@ -5484,6 +5538,7 @@ const SONG_ENGINE=(function(){
     }
     function auto(p,t){
       const tc=p.tc||0.01;
+      if((p.a==='hp'||p.a==='lp') && cut && t<cut.at+0.01) return;   // the way out owns the filters (see H.cut)
       if(p.a==='mix'){ for(const name in bus.ch){ const c=bus.ch[name], lv=p.m[name]!=null?p.m[name]:1;
           c.in.gain.setTargetAtTime(c.base.level*lv,t,tc); c.dry.gain.setTargetAtTime(1,t,tc);
           c.thr.gain.setTargetAtTime(lv,t,tc); c.thrS.gain.setTargetAtTime(lv,t,tc);
@@ -5505,21 +5560,35 @@ const SONG_ENGINE=(function(){
     function timeOf(s){ const i=Math.round(s);
       const sw=(Math.abs(s-i)<1e-6 && (i&1)) ? (song.swing||0)*sd : 0;
       return barT+s*sd+sw; }
-    function pump(until){
-      if(!running) return;
-      const now=ctx.currentTime;
-      if(sched && now>sched+0.02){ const d=now-sched; starve.n++; starve.sec+=d; if(d>starve.max) starve.max=d; starve.log.push([Math.round(performance.now()),+d.toFixed(2)]); if(starve.log.length>8) starve.log.shift(); }
-      if(until>sched) sched=until;
-      for(let i=live.length-1;i>=0;i--) if(live[i][1]<now) live.splice(i,1);
+    function write(until,now){
       for(let guard=0;guard<4000;guard++){
         if(idx>=plan.ev.length){ const nextT=barT+16*sd; if(nextT>=until) break; barT=nextT; bar++; load(); continue; }
         const e=plan.ev[idx], t0=timeOf(e.s)+(lag[e.v]||0)*tempoScale,
-          t=Math.max(t0+(e.v==='@'||e.v==='kick'?0:(Math.random()-0.5)*0.006), now+0.005);
+          t=Math.max(t0+(e.v==='@'||e.v==='kick'?0:(Math.random()-0.5)*0.006), now+0.005, floorT);
         if(t>=until) break;
         idx++;
         if(t0<now-0.06 && e.v!=='@') continue;            // after a stall, drop late notes rather than pile them up
         if(e.v==='@') auto(e.p,t); else V[e.v](t,e.p,sd,hz);
       }
+    }
+    function pump(until){
+      if(!running) return;
+      const now=ctx.currentTime;
+      if(leaving){ if(now>leaving) H.stop(); return; }   // on its way out: nothing more is written, and once its tail is out it goes
+      if(sched && now>sched+0.02){ const d=now-sched; starve.n++; starve.sec+=d; if(d>starve.max) starve.max=d; starve.log.push([Math.round(performance.now()),+d.toFixed(2)]); if(starve.log.length>8) starve.log.shift(); }
+      if(until>sched) sched=until;
+      for(let i=live.length-1;i>=0;i--) if(live[i][1]<now) live.splice(i,1);
+      if(cut && until>=cut.at){ write(cut.at,now); turn(now); if(leaving) return; }
+      write(cut ? Math.min(until,cut.at) : until, now);
+    }
+    // the line of a cut reached (everything before it written): whatever still sounds of the old bars stops on it (its echo
+    // and its reverbs ring on), and the record either leaves, or starts again at the cut's bar
+    function turn(now){
+      const c=cut; cut=null;
+      for(const [s,end] of live) if(end>c.at-0.001) try{ s.stop(Math.max(now,c.at-0.001)); }catch(e){}
+      if(c.bar==null){ leaving=c.at+c.tail; return; }
+      resetParams(c.at-0.001);                          // its new bar opens on its own mix: the floor and the throw back where they sit
+      bar=c.bar; barT=c.at; floorT=c.at; load();
     }
     const fstate={};
     function resetParams(t){ for(const [p,d] of bus.autos){ p.cancelScheduledValues(t); p.setValueAtTime(d,t); }
@@ -5533,7 +5602,7 @@ const SONG_ENGINE=(function(){
     const H={
       song, get bus(){ return bus; },
       get ready(){ return !!V; },
-      get running(){ return running; },
+      get running(){ return running && !leaving; },
       get timer(){ return timer; },
       // the bar the scheduler has loaded (it runs ahead of the speakers): its index, its section
       // id, when its downbeat sounds on ctx.currentTime and its step length — enough to land a
@@ -5553,16 +5622,63 @@ const SONG_ENGINE=(function(){
           bus.conv.buffer=bus.springBuf; bus.springBuf=null; }
         return true; },
       setTempoScale(x){ tempoScale=x||1; if(running) setEcho(ctx.currentTime,0.35); },  // the tape warps to the new time
+      /* THE WAY OUT ON A BEAT (THE HANDOVER, in the game). cutTime(min): the next line on this record's own clock at least
+         `min` seconds off: its next bar line, or its next half bar if the bar line is more than 2.6 s away.
+         cut(at, o): from now to `at` (such a line) the record's floor lifts (the high-pass climbs to a resonant peak and a
+         breath of noise swells under it) and its last beat goes whole into the tape echo. On `at` its dry sound stops.
+         With o.bar it starts again there, on that beat, at that bar, the throw echoing over it (a jump within itself).
+         Without, it leaves: the echo's feedback comes up, the high-pass climbs on, and the echo and the reverbs ring off
+         for o.tail seconds (about a bar and a half of repeats) while another record plays; then it stops itself. A station
+         on its way out is no longer `running` (another is the music now), but stop() still silences it at once. */
+      cutTime(min){ if(!running || !sd) return null;
+        const now=ctx.currentTime, t=now+(min||0), barL=16*sd, k=Math.ceil((t-barT)/barL-1e-6), b=barT+k*barL;
+        if(b-now<=2.6) return b;
+        const h=barT+Math.ceil((t-barT)/(barL/2)-1e-6)*barL/2; return Math.min(b,h); },
+      cut(at, o){ o=o||{};
+        if(!running || leaving || cut) return null;
+        const now=ctx.currentTime, T0=now+0.01, beat=4*sd;
+        at=Math.max(at, now+0.12);
+        const tail=o.tail || Math.min(3.6, Math.max(1.8, 24*sd));
+        cut={at, bar:o.bar==null ? null : o.bar|0, tail}; cutAt=at;
+        // nothing the record has already written for after the line (the scheduler runs ahead) survives it
+        for(const [p] of bus.autos) p.cancelScheduledValues(at-0.0005);
+        // the floor lifts: the high-pass climbs to a peak (never past what a closed low-pass leaves)
+        const hp=bus.dubHP, rise=Math.max(120, Math.min(440, (fstate.lp||20000)/3)), h0=Math.max(20, fstate.hp||20);
+        hp.frequency.cancelScheduledValues(T0); hp.frequency.setValueAtTime(h0, T0); hp.frequency.exponentialRampToValueAtTime(Math.max(h0,rise), at-0.002);
+        hp.Q.cancelScheduledValues(T0); hp.Q.setValueAtTime(fstate.hpQ||0.707, T0); hp.Q.linearRampToValueAtTime(2.2, at-0.002);
+        // a breath of noise swells under it, through a band climbing with it (into the dry, so it is thrown and cut with the rest)
+        if(at-T0>0.2){ const src=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), g=ctx.createGain();
+          src.buffer=noise; src.loop=true; bp.type='bandpass'; bp.Q.value=1.3;
+          bp.frequency.setValueAtTime(500, T0); bp.frequency.exponentialRampToValueAtTime(8000, at);
+          g.gain.setValueAtTime(0.0001, T0); g.gain.exponentialRampToValueAtTime(o.swell!=null ? o.swell : 0.35, at-0.004);
+          src.connect(bp); bp.connect(g); g.connect(bus.dryBus); src.start(T0); src.stop(at+0.02); live.push([src, at+0.02]); }
+        // the last beat goes into the tape whole; then the dry closes on the line
+        const tw=bus.throwAll.gain, tb=Math.max(T0, at-beat);
+        tw.cancelScheduledValues(T0); tw.setValueAtTime(0, tb); tw.linearRampToValueAtTime(1, at-0.006); tw.linearRampToValueAtTime(0, at);
+        const dg=bus.dryBus.gain; dg.cancelScheduledValues(T0); dg.setValueAtTime(1, at-0.010); dg.linearRampToValueAtTime(0, at-0.002);
+        if(cut.bar==null){                               // leaving: the echo rings off, climbing away
+          const e=at+tail, f=bus.fb.gain, lp=bus.dubLP.frequency, r=Math.max(h0,rise);
+          f.setValueAtTime(Math.max(0.3, f.value), at); f.linearRampToValueAtTime(0.7, at+0.04); f.setValueAtTime(0.7, at+tail*0.5); f.linearRampToValueAtTime(0.25, e);
+          hp.frequency.setValueAtTime(r, at); hp.frequency.setValueAtTime(r, at+tail*0.3); hp.frequency.exponentialRampToValueAtTime(Math.max(r*2.5,1100), e);
+          lp.setValueAtTime(Math.min(20000, fstate.lp||20000), at); lp.exponentialRampToValueAtTime(2600, e);   // (narrowing to a band, going away)
+          const g=bus.out.gain; g.cancelScheduledValues(at); g.setValueAtTime(level, at+tail*0.55); g.linearRampToValueAtTime(0, e);
+        }
+        return at; },
+      get leaving(){ return !!leaving || !!(cut && cut.bar==null); },
+      // heard now: begun (a record handed in on a later beat is not, until it), and not yet gone out on its line
+      get sounding(){ if(!running) return false; const now=ctx.currentTime; return now>=startAt-0.01 && !(leaving && now>=cutAt); },
       start(o){ o=o||{};
-        if(running) return H;
+        if(running && !leaving) return H;
+        if(leaving) H.stop();                             // (a record still ringing off, asked back: it starts clean)
         if(!V) finish();                                  // (a deferred station started before it was ready)
         gen++; if(disconnectTimer){ clearTimeout(disconnectTimer); disconnectTimer=null; }
         const t0=(o.when!=null?o.when:ctx.currentTime)+0.05;
         tempoScale=o.tempoScale||1;
         resetParams(t0); setEcho(t0);
         if(!connected){ bus.out.connect(dest); connected=true; }
-        bus.out.gain.cancelScheduledValues(t0); bus.out.gain.setValueAtTime(0,t0); bus.out.gain.linearRampToValueAtTime(level,t0+0.25);
-        running=true; bar=o.bar|0; barT=t0+0.06; load();   // +0.06: bar 0's pre-downbeat mix lands after the reset
+        cut=null; leaving=0; floorT=0; cutAt=0;
+        bus.out.gain.cancelScheduledValues(t0); bus.out.gain.setValueAtTime(0,t0); bus.out.gain.linearRampToValueAtTime(level,t0+(o.fade||0.25));   // (o.fade: a record handed in on a beat is there at once)
+        running=true; bar=o.bar|0; barT=t0+0.06; startAt=o.when!=null ? barT : 0; load();   // +0.06: bar 0's pre-downbeat mix lands after the reset
         if(!o.manual){ lastPump=0; lookAhead=LOOK; sched=0; timer=setInterval(()=>pump(ctx.currentTime+look()),40); pump(t0+look()); }
         return H; },
       pump,
@@ -5574,6 +5690,7 @@ const SONG_ENGINE=(function(){
       stop(){
         if(!running) return bar;
         running=false; if(timer){ clearInterval(timer); timer=null; }
+        cut=null; leaving=0; floorT=0; cutAt=0;
         const now=ctx.currentTime, g=bus.out.gain;
         g.cancelScheduledValues(now); g.setValueAtTime(g.value,now); g.linearRampToValueAtTime(0,now+0.06);
         for(const [s] of live){ try{ s.stop(now+0.07); }catch(e){} }
@@ -5587,7 +5704,8 @@ const SONG_ENGINE=(function(){
         return bar; },
       // where the music is RIGHT NOW, on the audio clock: beats per minute as it is playing (a song's own tempo moves
       // included), and how far through the current beat (0..1) and bar (0..1). For anything that wants to move on the beat.
-      beat(){ if(!running||!sd) return null; const st=(ctx.currentTime-barT)/sd, b=st/4; return { bpm:+(15/sd).toFixed(1), phase:((b%1)+1)%1, bar:(((st/16)%1)+1)%1, beats:b }; },
+      beat(){ if(!H.sounding||!sd) return null; const now=ctx.currentTime;
+        const st=(now-barT)/sd, b=st/4; return { bpm:+(15/sd).toFixed(1), phase:((b%1)+1)%1, bar:(((st/16)%1)+1)%1, beats:b }; },
       info(){ return Object.assign({bpm:+(song.bpm*tempoScale).toFixed(1), key, voices:live.length,
         running, starve:{n:starve.n, sec:+starve.sec.toFixed(3), max:+starve.max.toFixed(3), log:starve.log.slice()}}, planInfo||{}); },
       dispose(){ H.stop(); for(const o of bus.lfos){ try{ o.stop(); }catch(e){} } try{ bus.out.disconnect(); }catch(e){} connected=false; },
@@ -85506,8 +85624,9 @@ function dbStation(){
   if(typeof producedStations==='undefined' || !musicOn || !actx) return null;
   if(typeof state!=='undefined' && state==='menu'){ const h=(typeof MENU_MUSIC!=='undefined') ? MENU_MUSIC.station : null; return (h && h.running && h.stepDur>0) ? h : null; }
   const e=curStyle&&curStyle.engine, h0=e?producedStations[e]:null;
+  if(h0 && h0.sounding && h0.ctx===actx && h0.stepDur>0) return h0;
+  for(const id in producedStations){ const h=producedStations[id]; if(h.sounding && h.ctx===actx && h.stepDur>0) return h; }   // (through a handover: the record going out until its line)
   if(h0 && h0.running && h0.ctx===actx && h0.stepDur>0) return h0;
-  for(const id in producedStations){ const h=producedStations[id]; if(h.running && h.ctx===actx && h.stepDur>0) return h; }
   return null;
 }
 // the station's count of beats at performance time `t` (seconds)
@@ -113458,18 +113577,19 @@ window.srNet={
   // What is actually playing: which tune, and whose arrangement of it. Read-only, and the
   // only practical way to check a course song is re-genring rather than overwriting.
   get music(){ if(!curStyle) return {playing:false};
+    const ho=HANDOVER && actx ? Object.assign({}, HANDOVER, {askedAgo:+(actx.currentTime-HANDOVER.asked).toFixed(3), atAgo:HANDOVER.at==null ? null : +(actx.currentTime-HANDOVER.at).toFixed(3)}) : null;   // (THE HANDOVER: the last one, and how long ago it was asked and landed)
     // the course's own record, when this course has one, and whether it is what is tuned
     const cs=courseStyleId(), cst=cs&&MUSIC_STYLES[cs],
       course=cs?{style:cs, station:stationLabel(cst), song:(songMeta(cst.engine)||{}).title, tuned:!!curStyle.course}:null;
     if(curStyle.engine){ const h=producedStations[curStyle.engine];
       return {playing:!!(h&&h.running), station:stationLabel(curStyle), song:curStyle.songName,
         waiting:!!(songWait && songWait.id===curStyle.engine), grid:!!(musicTimer && !songWait && !(h&&h.running)),   // (its record on its way; or it did not come and the racer's grid music plays: see songWait)
-        engine:curStyle.engine, soundtrack, course,
+        engine:curStyle.engine, soundtrack, course, handover:ho,
         courseSong:curStyle.course ? curStyle.songName+" (the course's own record, in the course key, untransposed)"
           : course ? course.song+" (the course's own record is first on the dial; this station keeps its own tune, in the course key)"
           : curStyle.courseSong?curStyle.courseSong+' ('+((songMeta(curStyle.engine)||{}).courseNote||'deferred: produced station keeps its own riddim, in the course key')+')':null,
         now:h?h.info():null}; }
-    return {playing:!!musicTimer, station:curStyle.station||null, soundtrack, course,
+    return {playing:!!musicTimer, station:curStyle.station||null, soundtrack, course, handover:ho,
       song:curStyle.songName||'(character tune)',
       arrangement:{inst:curStyle.inst, melWave:curStyle.melWave, bassInst:curStyle.bassInst||null,
         drums:curStyle.drums||null, hihat:curStyle.hihat, beatGroup:curStyle.beatGroup,
@@ -114156,7 +114276,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     /* — AUDIO: record what the speakers get (the produced songs play straight into the master bus) for `seconds` of real
          time, as webm/opus, with the engine's hum muted meanwhile (a frozen race fires no other effects). Starts the audio
          and the music if they are not running. — */
-    'race.audio': async ({seconds=30, style, bar, analyze=true, sfxProbe=false}={})=>{
+    'race.audio': async ({seconds=30, style, bar, analyze=true, sfxProbe=false, handover}={})=>{
       initAudio(); if(!actx) throw new Error('no audio context');
       if(actx.state!=='running') await actx.resume();
       if(style){ if(!MUSIC_STYLES[style]) throw new Error('no music style "'+style+'"'); musicOn=true; switchSong(style, bar==null?null:bar); await new Promise(r=>setTimeout(r,1500)); }   // (a produced record picks up on its next bar)
@@ -114164,7 +114284,8 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       await waitFor(()=>!!musicGain, 5000, 'the music');
       const dest=actx.createMediaStreamDestination(), lim=actx.createDynamicsCompressor();
       lim.threshold.value=-10; lim.ratio.value=8; masterGain.connect(lim); lim.connect(dest);
-      const eg=engineGain?engineGain.gain.value:null; if(engineGain) engineGain.gain.value=0;
+      // the engine hum out of it (held at nothing: the race loop would otherwise set it back every frame, a 55 Hz drone)
+      engineHold=0; if(engineGain){ engineGain.gain.cancelScheduledValues(actx.currentTime); engineGain.gain.value=0; }
       const rec=new MediaRecorder(dest.stream, { mimeType:'audio/webm;codecs=opus', audioBitsPerSecond:192000 }), parts=[];
       rec.ondataavailable=e=>{ if(e.data.size) parts.push(e.data); };
       const done=new Promise(res=>{ rec.onstop=res; });
@@ -114178,10 +114299,12 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       // sfxProbe: every sound effect fired once over the music (and the engine at racing speed), so the mix can be read
       const probes=[]; if(sfxProbe){ const list=['boost','item','hit','turbo','lap','bump','whip','finalLap','finish','engine'];
         list.forEach((nm,i)=>{ const at=1.5+i*Math.max(0.9,(seconds-3)/list.length); if(at>seconds-1) return;
-          probes.push({ name:nm, at }); setTimeout(()=>{ try{ if(nm==='engine'){ startEngine(); if(engineGain){ engineGain.gain.value=0.17; setTimeout(()=>{ engineGain.gain.value=0; },700); } } else SFX[nm](); }catch(_){} }, at*1000); }); }
+          probes.push({ name:nm, at }); setTimeout(()=>{ try{ if(nm==='engine'){ startEngine(); if(engineGain){ engineHold=0.17; engineGain.gain.value=0.17; setTimeout(()=>{ engineHold=0; engineGain.gain.value=0; },700); } } else SFX[nm](); }catch(_){} }, at*1000); }); }
+      // handover: the final lap's song change (finalLapSong, as the banner fires it) this many seconds in (see THE HANDOVER)
+      let hoAt=null; if(handover!=null){ HANDOVER=null; setTimeout(()=>{ const me=racers.find(r=>r.you); hoAt=actx.currentTime; if(me) finalLapSong(me); }, handover*1000); }
       await new Promise(r=>setTimeout(r, seconds*1000)); rec.stop(); await done;
-      try{ masterGain.disconnect(lim); }catch(_){} if(engineGain && eg!=null) engineGain.gain.value=eg;
-      let analysis=null;
+      try{ masterGain.disconnect(lim); }catch(_){} engineHold=null;   // (the kart's own hum again, from its next frame)
+      let analysis=null, hoM=null;
       if(cap){ try{ masterGain.disconnect(cap.sp); }catch(_){} try{ cap.sp.disconnect(); }catch(_){}
         const sr=actx.sampleRate, n=cap.L.reduce((a,c)=>a+c.length,0), L=new Float32Array(n), R=new Float32Array(n); let o=0; for(let i=0;i<cap.L.length;i++){ L.set(cap.L[i],o); R.set(cap.R[i],o); o+=cap.L[i].length; }
         const db=x=>x>0?+(20*Math.log10(x)).toFixed(1):-120, win=Math.round(sr*0.1), W=Math.floor(n/win), rms=new Float32Array(W);
@@ -114212,9 +114335,21 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         analysis={ seconds:+(n/sr).toFixed(1), loudnessDbfs:db(Math.sqrt(ss/Math.max(1,n))), peakDbfs:db(peak), clippedSamples:clip, crestDb:+(db(peak)-db(Math.sqrt(ss/Math.max(1,n)))).toFixed(1),
           shortTerm:{ loudest:sorted.length?sorted[sorted.length-1]:null, p10:pc(0.1), p95:pc(0.95), range:+(pc(0.95)-pc(0.1)).toFixed(1) }, gaps,
           tone:{ low:+(lo/Math.max(1e-9,all)).toFixed(2), high:+(hi/Math.max(1e-9,all)).toFixed(2) }, beat, ...(pr.length?{ sfx:pr }:{}),
-          curve:Array.from({length:Math.ceil(W/10)},(_,k)=>db(Math.sqrt(rms.slice(k*10,k*10+10).reduce((a,v)=>a+v*v,0)/Math.max(1,rms.slice(k*10,k*10+10).length)))) }; }
+          curve:Array.from({length:Math.ceil(W/10)},(_,k)=>db(Math.sqrt(rms.slice(k*10,k*10+10).reduce((a,v)=>a+v*v,0)/Math.max(1,rms.slice(k*10,k*10+10).length)))) };
+        // the handover, measured: the level and the share of it under 250 Hz just before it was asked, just before its line
+        // (the floor lifted), and just after (the record that came in)
+        if(handover!=null && hoAt!=null && HANDOVER && HANDOVER.at!=null){
+          const tc=cap.t0||ct0, ix=t=>Math.max(0,Math.min(n,Math.round((t-tc)*sr))), al=1-Math.exp(-2*Math.PI*250/sr);
+          const win=(a,b)=>{ let e=0, lo=0, y=0; const i0=ix(a), i1=ix(b); for(let i=i0;i<i1;i++){ const x=(L[i]+R[i])/2; y+=al*(x-y); e+=x*x; lo+=y*y; }
+            return {db:db(Math.sqrt(e/Math.max(1,i1-i0))), low:+(lo/Math.max(1e-12,e)).toFixed(2)}; };
+          hoM={ before:win(hoAt-0.6,hoAt), line:win(HANDOVER.at-0.3,HANDOVER.at-0.01), after:win(HANDOVER.at+0.02,HANDOVER.at+0.8) }; } }
       const buf=new Uint8Array(await new Blob(parts,{type:'audio/webm'}).arrayBuffer()); let bin=''; for(let i=0;i<buf.length;i+=0x8000) bin+=String.fromCharCode.apply(null, buf.subarray(i,i+0x8000));
-      return { mimeType:'audio/webm', data:btoa(bin), seconds, style:curStyle&&(curStyle.name||curStyle.station)||null, beat:musicBeat(), firstDownbeat:firstBar, startBar:atBar, section, analysis };
+      // the handover, timed in seconds from the recording's start (the analysis's own times: its curve, its gaps)
+      const lag0=cap&&cap.t0!=null ? cap.t0-ct0 : 0, rel=t=>t==null ? null : +(t-ct0-lag0).toFixed(3);
+      const ho=handover!=null ? Object.assign({}, HANDOVER||{}, {asked:rel(hoAt), at:HANDOVER ? rel(HANDOVER.at) : null, firstDownbeat:firstBar==null ? null : +(firstBar-lag0).toFixed(3)}, hoM ? {measured:hoM} : {}) : null;
+      const hNow=curStyle&&curStyle.engine ? producedStations[curStyle.engine] : null;
+      return { mimeType:'audio/webm', data:btoa(bin), seconds, style:curStyle&&(curStyle.name||curStyle.station)||null, beat:musicBeat(), firstDownbeat:firstBar, startBar:atBar, section, analysis,
+        ...(ho ? { handover:ho, after:{ style:curStyle&&(curStyle.name||curStyle.station)||null, bar:hNow&&hNow.running ? hNow.bar : null, section:hNow&&hNow.running ? hNow.sectionId : null } } : {}) };
     },
 
     /* — AUDIT: what on this course is where it shouldn't be. Every piece of scenery (each instance of an instanced batch
