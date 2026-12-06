@@ -151,6 +151,19 @@
     text-shadow:0 0 14px rgba(109,242,208,.4);transition:text-shadow .15s,color .15s;}
   #radioSpeedWrap span{display:block;font-size:8.5px;letter-spacing:.2em;color:var(--ink);margin-top:1px;}
   #radioPanel.boosting #radioSpeedWrap b{color:#ffd48a;text-shadow:0 0 16px rgba(255,178,74,.75);}
+  /* the camera's two buttons, outside the radio on either side and as tall as it: square glass tiles in the HUD's teal (the
+     radio's own knobs are amber), each the picture of the view it gives and its name. Where the radio is a strip across
+     an upright phone, or a landscape phone is too narrow for them beside it, they stand down (the View chip on the start
+     screen still sets the camera) */
+  .viewKnob{position:absolute;top:0;bottom:0;aspect-ratio:1/1;min-width:44px;padding:3px 2px;border-radius:12px;
+    border:1px solid rgba(109,242,208,.3);background:linear-gradient(160deg,rgba(8,34,42,.6),rgba(5,22,28,.45));color:var(--signal);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;pointer-events:auto;font-family:inherit;
+    box-shadow:0 6px 24px rgba(0,0,0,.3);transition:background .12s,transform .12s;-webkit-tap-highlight-color:transparent;}
+  #viewNear{right:calc(100% + 10px);} #viewFar{left:calc(100% + 10px);}
+  .viewKnob svg{width:86%;height:auto;max-height:60%;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(109,242,208,.35));}
+  .viewKnob span{font-size:7.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--bone);white-space:nowrap;line-height:1;}
+  .viewKnob:active{background:rgba(109,242,208,.32);transform:scale(.95);}
+  .viewKnob::after{content:'';position:absolute;inset:-6px;}
 
   /* item slot */
   #item{position:absolute;top:calc(12px + var(--st));left:50%;transform:translateX(-50%);width:74px;height:74px;
@@ -1504,6 +1517,9 @@
     body.slider #throttle,#throttle{right:calc(10px + var(--sr));top:calc(66px + var(--st));bottom:calc(52px + 104px + 10px + 72px + 10px + var(--sb));max-height:none;}
   }
   /* left-handed (Controls in the settings sheet): the one button set sits on the left and the free thumb's side is on the right */
+  @media (orientation:portrait) and (max-width:500px){ .viewKnob{display:none;} }
+  @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){ .viewKnob{border-radius:10px;min-width:36px;} .viewKnob span{display:none;} .viewKnob svg{max-height:70%;} }
+  @media (orientation:landscape) and (max-height:500px) and (pointer:coarse) and (max-width:799px){ .viewKnob{display:none;} }   /* (beside the radio they would run into the whip) */
   @media (orientation:portrait) and (max-width:500px){
     #radioScreen{pointer-events:none;}   /* (a steering thumb can land on the strip: the knobs tune here, tapped or held) */
     body.lefty #act{right:auto;left:calc(14px + var(--sl));}
@@ -2421,6 +2437,9 @@
        physical seek knobs (prev/next) so the station is actually adjustable from the unit
        itself — replaces both the old gauge-arc speedo AND the separate #radioBtn icon. -->
   <div class="hud glass" id="radioPanel">
+    <!-- the camera, either side of the radio: the two views he is not in (the nearer left, the wider right); a tap takes it (setupCamBtn) -->
+    <button class="viewKnob nojoy" id="viewNear" title="Camera view" aria-label="View"></button>
+    <button class="viewKnob nojoy" id="viewFar" title="Camera view" aria-label="View"></button>
     <button class="radioKnob nojoy" id="radioPrev" title="Previous station (Q) · hold to scan" aria-label="Previous station">◀</button>
     <div id="radioScreen" class="nojoy" title="Drag to tune · Q / E">
       <div id="radioTop"><span id="radioStation">— NO SIGNAL —</span><span id="radioClock">00:00.0</span></div>
@@ -92077,23 +92096,24 @@ const TGL_FACE_FS=NEO_FACE_FS.replace('    lay(uMth,dM);\n','').replace(/    lay
 // lower in front, as the tank was) a white breast, and over the back a silver-grey mantle that ends in a point at the rump
 const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the tank:'),
     head=cut>0 ? TONY_SKIN_FX.fmain.slice(0,cut) : '{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd), az=fwidth(z)*0.75+0.004;\n';
-  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-6' : 'tgl-1', fmain:head+`// the plumage
+  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-7' : 'tgl-1', fmain:head+`// the plumage
 ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
-      // the hood: his tan, to one line that runs back over the nape and comes forward under the chin round a bib of white
-      float zh=-3.3-1.3*max(up,0.0)+4.6*smoothstep(-0.25,-0.95,up)*(1.0-0.3*sd*sd);
+      // the hood: his tan, to one line that runs back over the nape (tucked under the chain there, and brought forward round
+      // the shoulders, so the wings rise out of grey on every side, not out of his tan) and comes forward under the chin round a bib of white
+      float zh=-3.3-0.45*smoothstep(0.62,0.95,up)+0.55*smoothstep(0.12,0.36,up)*(1.0-smoothstep(0.56,0.82,up))+4.6*smoothstep(-0.25,-0.95,up)*(1.0-0.3*sd*sd);
       float dN=z-zh, aw=fwidth(dN)*0.75+0.004, body=1.0-smoothstep(-aw,aw,dN);
-      // the mantle: silver-grey over the back, from a white collar to a point on the rump; its lower edge one row of coverts' scallops
+      // the mantle: silver-grey over the back and the shoulders, from the hood's line to a point on the rump (the scapulars
+      // the wings rise from are grey, as a gull's are); its lower edge one row of coverts' scallops
       // (each a round lobe hanging down, the points between them up: a feather's tip, not a tooth)
       float sc=1.0-pow(abs(sin(3.14159*(z+0.3)/1.9)),0.6);
-      float e1=up+0.02-0.09*sc, w1=fwidth(e1)*0.75+0.002, e2=z+12.3-3.3*(1.0-up), w2=fwidth(e2)*0.75+0.004, e3=-z-5.5-0.9*(1.0-up), w3=fwidth(e3)*0.75+0.004;
+      float e1=up+0.02-0.09*sc, w1=fwidth(e1)*0.75+0.002, e2=z+12.3-3.3*(1.0-up), w2=fwidth(e2)*0.75+0.004, e3=zh-z, w3=fwidth(e3)*0.75+0.004;
       float mant=smoothstep(-w1,w1,e1)*smoothstep(-w2,w2,e2)*smoothstep(-w3,w3,e3);
       // (his white held a shade lower underneath, where the low light and a camera under him make it bloom: one soft grade, no edge)
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(TW*(0.84+0.16*smoothstep(-0.75,0.35,up)),TG,mant)*diffuse, body);
       tplFeat=max(tplFeat, body*(0.75+0.15*mant));   // (the template's gloss held back on his plumage: on the white it blooms, on the grey back it reads as paint)
       float pen=(1.0-smoothstep(0.02-w1,0.02+w1,abs(e1)))*step(0.0,e2)*step(0.0,e3);
       pen=max(pen, (1.0-smoothstep(0.05-w2,0.05+w2,abs(e2)))*step(0.0,e1));
-      pen=max(pen, (1.0-smoothstep(0.05-w3,0.05+w3,abs(e3)))*step(0.0,e1)*step(0.0,e2));
-      pen=max(pen*body, 1.0-smoothstep(0.045-aw,0.045+aw,abs(dN)));
+      pen=max(pen*body, 1.0-smoothstep(0.045-aw,0.045+aw,abs(dN)));   // (the mantle's front edge is the hood's line, inked once)
       diffuseColor.rgb=mix(diffuseColor.rgb, uTonyInk*diffuse, 0.8*pen); } }` : `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       float dN=z+2.9+1.3*up, aw=fwidth(dN)*0.75+0.004, body=1.0-smoothstep(-aw,aw,dN);
       float e1=up-0.1, w1=fwidth(e1)*0.75+0.002, e2=z+17.8-2.4*(1.0-up), w2=fwidth(e2)*0.75+0.004;
@@ -112743,11 +112763,16 @@ const CAM_SHORT={chase:'Chase', close:'Close', fp:'1st person'};
 function setupCamBtn(){
   const b=$('cambtn'); if(!b) return;
   const pop=$('viewpop'), opts=pop?[...pop.querySelectorAll('.vp-opt')]:[];
-  const paint=()=>{ setBtn(b,'View',CAM_LABEL[camMode],null); const cv=b.querySelector('.cv'); if(cv) cv.textContent=CAM_SHORT[camMode]; b.dataset.cam=camMode; opts.forEach(o=>o.classList.toggle('on',o.dataset.cam===camMode)); };
+  // the race's two buttons beside the radio: the two views he is not in, nearer on the left and wider on the right, each drawn as the picker draws it
+  const hud=[$('viewNear'), $('viewFar')], icon=m=>{ const o=pop && pop.querySelector('.vp-opt[data-cam="'+m+'"] svg'); return o ? o.outerHTML : ''; };
+  const paint=()=>{ setBtn(b,'View',CAM_LABEL[camMode],null); const cv=b.querySelector('.cv'); if(cv) cv.textContent=CAM_SHORT[camMode]; b.dataset.cam=camMode; opts.forEach(o=>o.classList.toggle('on',o.dataset.cam===camMode));
+    const others=['fp','close','chase'].filter(m=>m!==camMode);
+    hud.forEach((el,i)=>{ const m=others[i]; if(!el || el.dataset.cam===m) return; el.dataset.cam=m; el.innerHTML=icon(m)+'<span>'+CAM_SHORT[m]+'</span>'; el.setAttribute('aria-label','View: '+CAM_LABEL[m]); el.title='Camera: '+CAM_LABEL[m]; }); };
   const pick=m=>{ camMode=m; _fpYaw=null; try{ localStorage.setItem('sr_cam',camMode); }catch(_){} paint(); };
   // a tap steps chase > close > first person, and the picker shows all three (tap one to jump straight to it)
   b.onclick=()=>{ pick(camMode==='chase'?'close':(camMode==='close'?'fp':'chase')); if(pop) popOpen(pop,b,3400); };
   opts.forEach(o=>{ o.onclick=()=>{ pick(o.dataset.cam); popOpen(pop,b,1500); }; });
+  hud.forEach(el=>{ if(el) el.onclick=e=>{ e.preventDefault(); if(el.dataset.cam) pick(el.dataset.cam); }; });
   paint();
 }
 
