@@ -92613,7 +92613,9 @@ function tglTick(o, R, now, dt, S, C, q){
       need=rd.need/sc; clear=rd.clear; tipC=rd.tip;
       if(M.bank>0.4 && inside && !spin){ Wg.dip=ldClamp(Wg.dip+(tipC/sc-TGL_W.CLEAR-0.45)*Math.min(1,dt*5),-0.6,3.5); } else Wg.dip*=Math.exp(-dt*5);   // (the skim: it reaches down until its lowest feather rides just over the road, however he is rolled)
       Wg.lift=need>Wg.lift ? need : Wg.lift+(need-Wg.lift)*(1-Math.exp(-dt*6));
-      if(Wg.lift>1e-4){ _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc; }
+      if(Wg.lift>1e-4){ _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); N.applyQuaternion(_tglQ); W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; clear+=Wg.lift*sc;
+        for(let it=0;it<2;it++){ roadShadowFrame(R.idx, R.x, R.z, _tglV); const r2=tglRoad(W, sg, me, R, _tglV, sink, TGL_WPR, TGL_W.CLEAR+(BR.parent!==o ? 0.25 : 0), sc); clear=r2.clear; if(r2.need<=1e-3) break;   // (measured again as lifted, as his feet are)
+          Wg.lift+=r2.need/sc*1.1; W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; } }
       // ...and under a ROOF (a tunnel, a bridge: FLY.ROOF) the wing, as it is drawn, is measured against it too and pressed down by
       // what it lacks: whatever he is doing (a flare on the road, a stroke caught by a spring), no feather goes through the roof
       if(R.flier && TGL_BIRD && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));
