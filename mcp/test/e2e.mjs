@@ -917,6 +917,33 @@ await check('Big Shot Darius stands on his base at the line, fists on his hips, 
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
+await check('Big Shot Darius keeps his balance: a small shove rocks him and his arms come out against it, ahead of the lean; a big one sends his weight past his rim, and he hops to catch it, then back onto his mark', async () => {
+  json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
+  await call('race_drive', { seconds: 1.5, autopilot: false, keys: [] });
+  const bal = async () => json(await call('race_fx', {})).balance, step = () => call('race_drive', { seconds: 0.06, autopilot: false, keys: [] });
+  const hand = async (side) => json(await call('scene_graph', { root: 'ksh-hand-' + side, depth: 0 })).root.position;   // (in his shoulders' frame: y up the case)
+  let b = await bal(); assert.ok(b && b.hops === 0 && b.arms < 0.05 && b.off[0] === 0 && b.off[1] === 0, 'standing easy, on his mark: ' + JSON.stringify(b));
+  // a small shove to his right: he rocks on his base, no hop; his arms come out by degrees, the right one up against the tip
+  json(await call('race_fx', { shove: [1.4, 0] }));
+  let arms = 0, roll = 0, against = false, ahead = false;
+  for (let i = 0; i < 8; i++) { await step(); b = await bal(); arms = Math.max(arms, b.arms); roll = Math.max(roll, b.lean.roll);
+    const r = await hand('right'), l = await hand('left');
+    if (b.lean.roll > 0.08 && r[1] > l[1] + 1.5) against = true;               // tipping right, his right hand is up
+    if (b.lean.roll > 0 && b.lean.roll < 0.04 && l[1] > r[1] + 1) ahead = true; } // swinging back, the left is up before he is upright
+  assert.ok(roll > 0.08 && b.hops === 0, `a small shove rocks him on his base (${roll.toFixed(3)} rad) and he does not hop: ` + JSON.stringify(b));
+  assert.ok(arms > 0.6 && against && ahead, 'his arms come out against the tip, and lead it back: ' + JSON.stringify({ arms, against, ahead }));
+  for (let i = 0; i < 40 && b.arms > 0.05; i++) { await step(); b = await bal(); }
+  assert.ok(b.arms <= 0.05 && Math.abs(b.lean.roll) < 0.03, 'and settled, his fists go back on his hips: ' + JSON.stringify(b));
+  // a big shove forward: his weight is headed past his rim, so he hops to where it is going, lands, and hops back onto his mark
+  json(await call('race_fx', { shove: [0, 4] }));
+  let hop = false, far = 0;
+  for (let i = 0; i < 14; i++) { await step(); b = await bal(); hop = hop || b.hopping; far = Math.max(far, b.off[1]); }
+  assert.ok(hop && b.hops === 1 && far > 2.5 && far <= 3.61, `a big shove: he hops forward to catch it, no further than 0.6 of his height (${far})`);
+  for (let i = 0; i < 40 && (b.hopping || Math.abs(b.off[1]) > 0.01); i++) { await step(); b = await bal(); }
+  assert.ok(Math.abs(b.off[0]) < 0.01 && Math.abs(b.off[1]) < 0.01 && b.hops === 1 && Math.abs(b.lean.pitch) < 0.05, 'and then back onto his mark, upright: ' + JSON.stringify(b));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+});
+
 await check('the Neo dragons (Ryū, Chad, Tony, Winston) each stand on four legs, swim with them, and ease their necks', async () => {
   for (const [id, tip] of [['ryuDragonJr', 'ryd-tuft'], ['chadDragonJr', 'chd-fluke'], ['tonyDragonJr', 'tdj-spade'], ['rastaDragonJr', 'wdj-tuft']]) {
     json(await call('race_setup', { course: 'Victoria', character: id, seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 1 }));
