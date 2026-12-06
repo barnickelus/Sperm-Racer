@@ -1782,6 +1782,30 @@
     flex-direction:column-reverse;gap:3px;cursor:pointer;border-bottom-width:4px;padding:0;}
   body:not(.touch) #flapbtn .wk{display:block;font-family:inherit;font-size:28px;font-weight:700;line-height:1;letter-spacing:0;padding:0;border:0;background:none;color:inherit;}
   body:not(.touch) #flapbtn .wl{font-size:8.5px;letter-spacing:.18em;opacity:.8;}
+  /* FREE FLIGHT's HUD (FREE, in the script): while your flier is off the course the race is not counting him, and says so.
+     A chip under the item slot (OFF COURSE, and how to come back: a tap on it, or R, carries him to the marker; the last
+     seconds before he is carried back anyway are counted on it), the lap and the place dimmed, and an arrow at the edge of
+     the screen toward the marker when the marker itself is out of the picture. In his own colour (--fc, set from his hue). */
+  #freechip{position:absolute;top:calc(62px + var(--st));left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:1px;
+    padding:6px 13px 5px;border-radius:12px;border:2px solid var(--fc,#ff8a3c);background:rgba(20,10,4,.82);color:#fff;font-family:inherit;
+    letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap;pointer-events:auto;cursor:pointer;touch-action:none;
+    box-shadow:0 0 16px color-mix(in srgb, var(--fc,#ff8a3c) 45%, transparent);text-shadow:0 1px 2px rgba(0,0,0,.8);}
+  #freechip.on{display:flex;animation:freechipIn .28s cubic-bezier(.2,1.4,.4,1);}
+  #freechip b{display:flex;align-items:center;gap:7px;font-weight:700;}
+  #freechip b::before{content:'';width:9px;height:9px;border-radius:50%;border:2px solid var(--fc,#ff8a3c);box-sizing:border-box;animation:freechipDot 1s ease-in-out infinite;}
+  #freechip i{font-style:normal;font-size:8.5px;letter-spacing:.24em;color:var(--fc,#ff8a3c);font-weight:400;}
+  #freechip.warn{background:var(--fc,#ff8a3c);color:#1a0d04;text-shadow:none;}
+  #freechip.warn i{color:#1a0d04;font-weight:700;} #freechip.warn b::before{border-color:#1a0d04;}
+  @keyframes freechipIn{from{transform:translateX(-50%) scale(.6);opacity:0;}to{transform:translateX(-50%) scale(1);opacity:1;}}
+  @keyframes freechipDot{0%,100%{transform:scale(.7);opacity:.6;}50%{transform:scale(1.15);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){ #freechip.on,#freechip b::before{animation:none;} }
+  #ui.offcourse #lap,#ui.offcourse #pos{opacity:.42;}
+  #freearrow{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;display:none;pointer-events:auto;cursor:pointer;touch-action:none;will-change:transform;}
+  #freearrow.on{display:block;}
+  #freearrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));}
+  body:not(.touch) #freechip{top:calc(72px + var(--st));}
+  body.spectating #freechip,body.spectating #freearrow{display:none!important;}
+  @media (orientation:landscape) and (max-height:500px){ #freechip{top:calc(52px + var(--st));font-size:11px;padding:4px 11px;} }
   /* Ariadne: no minimap and no distance readout — your place alone, where the lap counter sits,
      and the standings list moves up into the map's corner */
   body.maze-course:not(.maze-radar) #mapwrap, body.maze-course #lap{display:none;}
@@ -3290,10 +3314,13 @@ function startEngine(){
   engineOsc.start();
 }
 function stopEngine(){ if(engineGain&&actx) engineGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.15); }
+// engineHold: a level the hum is held at whatever the kart does (race.audio holds it at nothing while it records the music,
+// and at full for its engine probe); null, the kart's own
+let engineHold=null;
 function updateEngine(spd,boosting){
   if(!engineOsc||!actx)return;
   engineOsc.frequency.setTargetAtTime(55 + spd*1.0 + (boosting?45:0), actx.currentTime, 0.06);
-  engineGain.gain.setTargetAtTime(0.05 + Math.min(0.12, spd*0.0009), actx.currentTime, 0.1);
+  engineGain.gain.setTargetAtTime(engineHold!=null ? engineHold : 0.05 + Math.min(0.12, spd*0.0009), actx.currentTime, engineHold!=null ? 0.01 : 0.1);
 }
 const SFX={
   boost(){ if(!actx)return; const t=actx.currentTime; const o=actx.createOscillator(),g=actx.createGain();
@@ -4956,8 +4983,9 @@ function switchSong(styleId, bar, lift){
 }
 let songBar=null;     // a produced record's starting bar for the next startMusic (switchSong only)
 let songLift=false;   // a grid station starts on its lift (the A strain a fourth up, see SONG FORM) instead of the top
+let songAt=null;      // the next startMusic's record comes in on this beat (the audio clock), not at once (handOver only)
 /* FINAL-LAP SONGS. The last lap is the player's: from the "Final Lap" banner their own station
-   plays (as they have it tuned), cued so the lap is its climax. A produced record starts at its
+   plays (as they have it tuned; handed over on the beat, see THE HANDOVER), cued so the lap is its climax. A produced record starts at its
    FINAL_LAP_CUE bar: as a rule the last bar or two of the build before its biggest closing chorus,
    so the lap opens on a riser or a fill and the drop lands a few seconds in, and the last chorus
    (often a key change up) carries the rest. A record with no cue here (an alt) picks up where it
@@ -5004,8 +5032,47 @@ function courseFinale(){ const cs=onCourseSong && !songFor && musicTimer && cour
 function finalLapSong(me){
   if(!me || me.spectator || !chosenType || courseFinale()) return;
   const s=homeStyleOf(me), st=s && MUSIC_STYLES[s]; if(!st) return;
-  if(st.engine) switchSong(s, FINAL_LAP_CUE[s]);
-  else switchSong(s, null, true);
+  if(st.engine) handOver(s, FINAL_LAP_CUE[s]);
+  else handOver(s, null, true);
+}
+/* THE HANDOVER. The last lap's record does not cut in over the course's: the course record hands it over on its own
+   beat, the way a DJ gets out of one record and into the next.
+     the lead-in   from the "Final Lap" banner to the next line on the course record's clock (its next bar, or its next
+                   half bar when the bar line is more than 2.6 s off; never less than two beats away) its floor lifts: the
+                   high-pass climbs to a resonant peak, a breath of noise swells under it in a band climbing with it, and
+                   its last beat goes whole into its tape echo
+     the line      its dry sound stops, and the racer's record comes in on that same beat at its FINAL_LAP_CUE (the riser
+                   into its last chorus), there at once, not faded in
+     the tail      under it the course record's echo repeats and climbs away, the feedback up, and is gone in about a bar
+                   and a half of repeats (SONG_ENGINE's cut: the station stops itself when its tail is out)
+   When the racer's record is the one already playing (a course with no record of its own, or tuned to it) it jumps to its
+   cue on its own line the same way, the throw echoing over the new bar. A record not yet arrived: the course plays on
+   until it comes, then hands over. A grid station coming in starts on the line; one going out (nothing on a beat to hand
+   over from) is cut as before. HANDOVER keeps the last one, for srNet.music and race.audio. */
+let HANDOVER=null;
+function handOver(styleId, bar, lift){
+  const st=MUSIC_STYLES[styleId]; if(!st) return;
+  const cur=curStyle && curStyle.engine, out=cur && producedStations[cur], asked=actx ? actx.currentTime : 0, b=bar==null ? null : bar;
+  const note=(mode, at)=>{ HANDOVER={from:cur||null, to:styleId, bar:b, mode, asked:+asked.toFixed(3), at:at==null ? null : +at.toFixed(3), bpm:out && out.stepDur ? +(15/out.stepDur).toFixed(1) : null}; };
+  if(!musicOn || !actx || !out || !out.running || songWait || songFor){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+  if(st.engine && st.engine!==cur && !SONG_ENGINE.songs[st.engine]){   // its record is on its way: the course plays on till it comes
+    note('wait', null);
+    songLoad(st.engine).then(()=>{ if(state==='race' && musicOn && !songFor && curStyle && curStyle.engine===cur && out.running) handOver(styleId, bar, lift); }, ()=>{});
+    return; }
+  const at=out.cutTime(Math.max(8*out.stepDur, 0.7));   // (two beats at least: room for the floor to lift)
+  if(at==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+  if(st.engine===cur){                               // the record already playing: it jumps to its cue on its own line
+    songFor=styleId;
+    if(b==null){ note('stay', null); return; }      // (no cue: it plays on where it is)
+    if(out.cut(at, {bar:b})==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }
+    note('jump', at); return; }
+  if(out.cut(at)==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }   // the course record goes out on its line...
+  producedResume[cur]=out.bar+1;
+  musicTimer=null;                                    // (it keeps its own clock to the end of its tail)
+  songFor=styleId; songBar=b; songLift=!!lift; songAt=at;
+  startMusic();                                       // ...and the racer's comes in on it
+  songBar=null; songLift=false; songAt=null;
+  note('cross', at);
 }
 function startMusic(){ if(!actx||musicTimer||!musicOn)return;
   // 0.5 — gameplay SFX (beep/noiseBurst/engine) connect straight to masterGain at full
@@ -5083,6 +5150,8 @@ function startMusic(){ if(!actx||musicTimer||!musicOn)return;
   musicStep=0; musicIvMs=(tk.tempo||210)*(curStyle.tempoMul||1);
   if(songLift && curStyle.melB){   // the second half's opening: up(M) follows M,M,B,M (whole bars)
     const bar=(curStyle.beatGroup||4)*4; musicStep=Math.floor((curStyle.mel.length*3+curStyle.melB.length)/bar)*bar; }
+  if(songAt!=null && actx){        // handed in on a beat (see THE HANDOVER): it starts on that line (one id, a timeout until then)
+    const iv=musicIvMs; musicTimer=setTimeout(()=>{ musicTimer=setInterval(musicTick, iv); musicTick(); }, Math.max(0,(songAt-actx.currentTime)*1000)); return; }
   musicTimer=setInterval(musicTick, musicIvMs); }
 /* PRODUCED STATIONS in the game. One SONG_ENGINE handle per song per AudioContext, built on
    first use and reused (its bus, echo and spring are never rebuilt); start/stop only
@@ -5133,16 +5202,18 @@ function startProducedStation(tk, late){
   h.setKey(curStyle.course ? 0 : (k>6?k-12:k));    // a course record is already in its course's key
   const fresh=late ? late.fresh : (state!=='race' || performance.now()-tStart<2000), bar0=late ? late.bar : songBar;
   if(fresh) producedResume={};
-  h.start({bar:bar0!=null ? bar0 : fresh?0:(producedResume[id]||0)});
+  const at=late ? null : songAt;                    // (handed in on a beat: it comes in there, at once; see THE HANDOVER)
+  h.start(Object.assign({bar:bar0!=null ? bar0 : fresh?0:(producedResume[id]||0)}, at!=null ? {when:at-0.11, fade:0.03} : {}));
   curStyle.courseSong=curStyle.songName||null;     // what the course asked for (deferred, see above)
   curStyle.songName=song.title;
   musicTimer=h.timer;                               // the engine's scheduler: truthy while it plays
 }
 /* The beat of whatever is playing (a produced station), or null: { bpm, phase (0..1 through the beat), bar, beats }. */
-function musicBeat(){ for(const id in producedStations){ const h=producedStations[id]; if(h.running && h.beat) return h.beat(); } return null; }
+function musicBeat(){ for(const id in producedStations){ const b=producedStations[id].beat(); if(b) return b; } return null; }   // (the one that is sounding: through a handover, the record going out until its line, then the one coming in)
 function stopProducedStations(){
   for(const id in producedStations){ const h=producedStations[id];
-    if(h.running) producedResume[id]=h.stop()+1; }
+    if(h.running) producedResume[id]=h.stop()+1;
+    else if(h.leaving) h.stop(); }                  // (a record still ringing off from a handover goes with the rest)
 }
 let hbTimer=null;
 function stopMusic(){ songWait=null; if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
@@ -5264,6 +5335,10 @@ const SONG_ENGINE=(function(){
     const mix=G(1), autos=[];
     const reg=(param,def)=>{ autos.push([param,def]); return param; };
     reg(mix.gain,1);
+    // the channels' dry sound comes in through one fader of its own (the effects' returns come straight into mix), and a
+    // send off it into the tape echo, shut: a way out on the beat can throw the whole record in and close its dry (see H.cut)
+    const dryBus=G(1), throwAll=G(0); reg(dryBus.gain,1); reg(throwAll.gain,0);
+    dryBus.connect(mix); dryBus.connect(throwAll);
     // ---- master: dub filters -> glue -> limiter -> clipper
     const dubHP=F('highpass',20,0.707), dubLP=F('lowpass',20000,0.9);
     reg(dubHP.frequency,20); reg(dubLP.frequency,20000); reg(dubLP.Q,0.9); reg(dubHP.Q,0.707);
@@ -5289,7 +5364,7 @@ const SONG_ENGINE=(function(){
     echoIn.connect(eHP); eHP.connect(ePre); ePre.connect(dL);
     dL.connect(lpL); lpL.connect(pL); lpL.connect(dR); dR.connect(lpR); lpR.connect(pR);
     lpR.connect(loopHP); loopHP.connect(fbSat); fbSat.connect(fb); fb.connect(dL);
-    pL.connect(echoRet); pR.connect(echoRet); echoRet.connect(mix);
+    pL.connect(echoRet); pR.connect(echoRet); echoRet.connect(mix); throwAll.connect(echoIn);
     const wow=ctx.createOscillator(), wowG=G(0.0022), flut=ctx.createOscillator(), flutG=G(0.0003);
     wow.frequency.value=0.43; flut.frequency.value=6.1;
     wow.connect(wowG); flut.connect(flutG);
@@ -5324,7 +5399,7 @@ const SONG_ENGINE=(function(){
       const dry=G(1), pan=P(c.pan||0), es=G(c.echo||0), ss=G(c.spring||0);
       let L=null, Rr=null;                  // fixed left/right feeds for sections that spread across the stereo field
       if(c.spread){ L=P(-c.spread); Rr=P(c.spread); L.connect(input); Rr.connect(input); }
-      node.connect(dry); dry.connect(pan); pan.connect(mix);
+      node.connect(dry); dry.connect(pan); pan.connect(dryBus);
       node.connect(es); es.connect(echoIn); node.connect(ss); ss.connect(springIn);
       // throw bus: single hits sent hard into the echo/spring. It rides the channel's fader
       // multiplier, so a muted channel cannot throw.
@@ -5334,7 +5409,7 @@ const SONG_ENGINE=(function(){
       reg(input.gain,c.level); reg(dry.gain,1); reg(es.gain,c.echo||0); reg(thr.gain,1); reg(thrS.gain,1);
       ch[name]={in:input, L:L||input, R:Rr||input, dry, echo:es, thr, thrS, base:c};
     }
-    return {ch, mix, out, echoIn, springIn, fb, dL, dR, dubHP, dubLP, autos, lfos:[wow,flut], conv, springJob};
+    return {ch, mix, dryBus, throwAll, out, echoIn, springIn, fb, dL, dR, dubHP, dubLP, autos, lfos:[wow,flut], conv, springJob};
   }
   // periodic waves: a 16' Hammond-ish drawbar set (played an octave down) and a free reed
   function waves(ctx){
@@ -5459,6 +5534,9 @@ const SONG_ENGINE=(function(){
     const level=opts.level!=null?opts.level:0.9;
     let key=0, tempoScale=1, running=false, timer=null, gen=0, connected=false;
     let bar=0, barT=0, sd=0.2, plan=null, idx=0, planInfo=null, disconnectTimer=null, lastPump=0, lookAhead=0.3, sched=0, gapMax=0;
+    // a way out on the beat (H.cut): the cut asked for, the time its tail is out once it is leaving, the time nothing new is
+    // written before (a jump's new bar), and the downbeat this station's sound begins on (beat() is quiet before it)
+    let cut=null, leaving=0, floorT=0, cutAt=0, startAt=0;
     // LOOK: how far ahead of the speakers this station keeps itself written (opts.look; 0.3 s unless asked). starve: the times the
     // page stood still for longer than that, so the record ran out of written notes (how often, for how long in all, the worst)
     const LOOK=Math.max(0.3,(opts&&opts.look)||0.3), starve={n:0,sec:0,max:0,log:[]};
@@ -5481,6 +5559,7 @@ const SONG_ENGINE=(function(){
     }
     function auto(p,t){
       const tc=p.tc||0.01;
+      if((p.a==='hp'||p.a==='lp') && cut && t<cut.at+0.01) return;   // the way out owns the filters (see H.cut)
       if(p.a==='mix'){ for(const name in bus.ch){ const c=bus.ch[name], lv=p.m[name]!=null?p.m[name]:1;
           c.in.gain.setTargetAtTime(c.base.level*lv,t,tc); c.dry.gain.setTargetAtTime(1,t,tc);
           c.thr.gain.setTargetAtTime(lv,t,tc); c.thrS.gain.setTargetAtTime(lv,t,tc);
@@ -5502,21 +5581,35 @@ const SONG_ENGINE=(function(){
     function timeOf(s){ const i=Math.round(s);
       const sw=(Math.abs(s-i)<1e-6 && (i&1)) ? (song.swing||0)*sd : 0;
       return barT+s*sd+sw; }
-    function pump(until){
-      if(!running) return;
-      const now=ctx.currentTime;
-      if(sched && now>sched+0.02){ const d=now-sched; starve.n++; starve.sec+=d; if(d>starve.max) starve.max=d; starve.log.push([Math.round(performance.now()),+d.toFixed(2)]); if(starve.log.length>8) starve.log.shift(); }
-      if(until>sched) sched=until;
-      for(let i=live.length-1;i>=0;i--) if(live[i][1]<now) live.splice(i,1);
+    function write(until,now){
       for(let guard=0;guard<4000;guard++){
         if(idx>=plan.ev.length){ const nextT=barT+16*sd; if(nextT>=until) break; barT=nextT; bar++; load(); continue; }
         const e=plan.ev[idx], t0=timeOf(e.s)+(lag[e.v]||0)*tempoScale,
-          t=Math.max(t0+(e.v==='@'||e.v==='kick'?0:(Math.random()-0.5)*0.006), now+0.005);
+          t=Math.max(t0+(e.v==='@'||e.v==='kick'?0:(Math.random()-0.5)*0.006), now+0.005, floorT);
         if(t>=until) break;
         idx++;
         if(t0<now-0.06 && e.v!=='@') continue;            // after a stall, drop late notes rather than pile them up
         if(e.v==='@') auto(e.p,t); else V[e.v](t,e.p,sd,hz);
       }
+    }
+    function pump(until){
+      if(!running) return;
+      const now=ctx.currentTime;
+      if(leaving){ if(now>leaving) H.stop(); return; }   // on its way out: nothing more is written, and once its tail is out it goes
+      if(sched && now>sched+0.02){ const d=now-sched; starve.n++; starve.sec+=d; if(d>starve.max) starve.max=d; starve.log.push([Math.round(performance.now()),+d.toFixed(2)]); if(starve.log.length>8) starve.log.shift(); }
+      if(until>sched) sched=until;
+      for(let i=live.length-1;i>=0;i--) if(live[i][1]<now) live.splice(i,1);
+      if(cut && until>=cut.at){ write(cut.at,now); turn(now); if(leaving) return; }
+      write(cut ? Math.min(until,cut.at) : until, now);
+    }
+    // the line of a cut reached (everything before it written): whatever still sounds of the old bars stops on it (its echo
+    // and its reverbs ring on), and the record either leaves, or starts again at the cut's bar
+    function turn(now){
+      const c=cut; cut=null;
+      for(const [s,end] of live) if(end>c.at-0.001) try{ s.stop(Math.max(now,c.at-0.001)); }catch(e){}
+      if(c.bar==null){ leaving=c.at+c.tail; return; }
+      resetParams(c.at-0.001);                          // its new bar opens on its own mix: the floor and the throw back where they sit
+      bar=c.bar; barT=c.at; floorT=c.at; load();
     }
     const fstate={};
     function resetParams(t){ for(const [p,d] of bus.autos){ p.cancelScheduledValues(t); p.setValueAtTime(d,t); }
@@ -5530,7 +5623,7 @@ const SONG_ENGINE=(function(){
     const H={
       song, get bus(){ return bus; },
       get ready(){ return !!V; },
-      get running(){ return running; },
+      get running(){ return running && !leaving; },
       get timer(){ return timer; },
       // the bar the scheduler has loaded (it runs ahead of the speakers): its index, its section
       // id, when its downbeat sounds on ctx.currentTime and its step length — enough to land a
@@ -5550,16 +5643,63 @@ const SONG_ENGINE=(function(){
           bus.conv.buffer=bus.springBuf; bus.springBuf=null; }
         return true; },
       setTempoScale(x){ tempoScale=x||1; if(running) setEcho(ctx.currentTime,0.35); },  // the tape warps to the new time
+      /* THE WAY OUT ON A BEAT (THE HANDOVER, in the game). cutTime(min): the next line on this record's own clock at least
+         `min` seconds off: its next bar line, or its next half bar if the bar line is more than 2.6 s away.
+         cut(at, o): from now to `at` (such a line) the record's floor lifts (the high-pass climbs to a resonant peak and a
+         breath of noise swells under it) and its last beat goes whole into the tape echo. On `at` its dry sound stops.
+         With o.bar it starts again there, on that beat, at that bar, the throw echoing over it (a jump within itself).
+         Without, it leaves: the echo's feedback comes up, the high-pass climbs on, and the echo and the reverbs ring off
+         for o.tail seconds (about a bar and a half of repeats) while another record plays; then it stops itself. A station
+         on its way out is no longer `running` (another is the music now), but stop() still silences it at once. */
+      cutTime(min){ if(!running || !sd) return null;
+        const now=ctx.currentTime, t=now+(min||0), barL=16*sd, k=Math.ceil((t-barT)/barL-1e-6), b=barT+k*barL;
+        if(b-now<=2.6) return b;
+        const h=barT+Math.ceil((t-barT)/(barL/2)-1e-6)*barL/2; return Math.min(b,h); },
+      cut(at, o){ o=o||{};
+        if(!running || leaving || cut) return null;
+        const now=ctx.currentTime, T0=now+0.01, beat=4*sd;
+        at=Math.max(at, now+0.12);
+        const tail=o.tail || Math.min(3.6, Math.max(1.8, 24*sd));
+        cut={at, bar:o.bar==null ? null : o.bar|0, tail}; cutAt=at;
+        // nothing the record has already written for after the line (the scheduler runs ahead) survives it
+        for(const [p] of bus.autos) p.cancelScheduledValues(at-0.0005);
+        // the floor lifts: the high-pass climbs to a peak (never past what a closed low-pass leaves)
+        const hp=bus.dubHP, rise=Math.max(120, Math.min(440, (fstate.lp||20000)/3)), h0=Math.max(20, fstate.hp||20);
+        hp.frequency.cancelScheduledValues(T0); hp.frequency.setValueAtTime(h0, T0); hp.frequency.exponentialRampToValueAtTime(Math.max(h0,rise), at-0.002);
+        hp.Q.cancelScheduledValues(T0); hp.Q.setValueAtTime(fstate.hpQ||0.707, T0); hp.Q.linearRampToValueAtTime(2.2, at-0.002);
+        // a breath of noise swells under it, through a band climbing with it (into the dry, so it is thrown and cut with the rest)
+        if(at-T0>0.2){ const src=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), g=ctx.createGain();
+          src.buffer=noise; src.loop=true; bp.type='bandpass'; bp.Q.value=1.3;
+          bp.frequency.setValueAtTime(500, T0); bp.frequency.exponentialRampToValueAtTime(8000, at);
+          g.gain.setValueAtTime(0.0001, T0); g.gain.exponentialRampToValueAtTime(o.swell!=null ? o.swell : 0.35, at-0.004);
+          src.connect(bp); bp.connect(g); g.connect(bus.dryBus); src.start(T0); src.stop(at+0.02); live.push([src, at+0.02]); }
+        // the last beat goes into the tape whole; then the dry closes on the line
+        const tw=bus.throwAll.gain, tb=Math.max(T0, at-beat);
+        tw.cancelScheduledValues(T0); tw.setValueAtTime(0, tb); tw.linearRampToValueAtTime(1, at-0.006); tw.linearRampToValueAtTime(0, at);
+        const dg=bus.dryBus.gain; dg.cancelScheduledValues(T0); dg.setValueAtTime(1, at-0.010); dg.linearRampToValueAtTime(0, at-0.002);
+        if(cut.bar==null){                               // leaving: the echo rings off, climbing away
+          const e=at+tail, f=bus.fb.gain, lp=bus.dubLP.frequency, r=Math.max(h0,rise);
+          f.setValueAtTime(Math.max(0.3, f.value), at); f.linearRampToValueAtTime(0.7, at+0.04); f.setValueAtTime(0.7, at+tail*0.5); f.linearRampToValueAtTime(0.25, e);
+          hp.frequency.setValueAtTime(r, at); hp.frequency.setValueAtTime(r, at+tail*0.3); hp.frequency.exponentialRampToValueAtTime(Math.max(r*2.5,1100), e);
+          lp.setValueAtTime(Math.min(20000, fstate.lp||20000), at); lp.exponentialRampToValueAtTime(2600, e);   // (narrowing to a band, going away)
+          const g=bus.out.gain; g.cancelScheduledValues(at); g.setValueAtTime(level, at+tail*0.55); g.linearRampToValueAtTime(0, e);
+        }
+        return at; },
+      get leaving(){ return !!leaving || !!(cut && cut.bar==null); },
+      // heard now: begun (a record handed in on a later beat is not, until it), and not yet gone out on its line
+      get sounding(){ if(!running) return false; const now=ctx.currentTime; return now>=startAt-0.01 && !(leaving && now>=cutAt); },
       start(o){ o=o||{};
-        if(running) return H;
+        if(running && !leaving) return H;
+        if(leaving) H.stop();                             // (a record still ringing off, asked back: it starts clean)
         if(!V) finish();                                  // (a deferred station started before it was ready)
         gen++; if(disconnectTimer){ clearTimeout(disconnectTimer); disconnectTimer=null; }
         const t0=(o.when!=null?o.when:ctx.currentTime)+0.05;
         tempoScale=o.tempoScale||1;
         resetParams(t0); setEcho(t0);
         if(!connected){ bus.out.connect(dest); connected=true; }
-        bus.out.gain.cancelScheduledValues(t0); bus.out.gain.setValueAtTime(0,t0); bus.out.gain.linearRampToValueAtTime(level,t0+0.25);
-        running=true; bar=o.bar|0; barT=t0+0.06; load();   // +0.06: bar 0's pre-downbeat mix lands after the reset
+        cut=null; leaving=0; floorT=0; cutAt=0;
+        bus.out.gain.cancelScheduledValues(t0); bus.out.gain.setValueAtTime(0,t0); bus.out.gain.linearRampToValueAtTime(level,t0+(o.fade||0.25));   // (o.fade: a record handed in on a beat is there at once)
+        running=true; bar=o.bar|0; barT=t0+0.06; startAt=o.when!=null ? barT : 0; load();   // +0.06: bar 0's pre-downbeat mix lands after the reset
         if(!o.manual){ lastPump=0; lookAhead=LOOK; sched=0; timer=setInterval(()=>pump(ctx.currentTime+look()),40); pump(t0+look()); }
         return H; },
       pump,
@@ -5571,6 +5711,7 @@ const SONG_ENGINE=(function(){
       stop(){
         if(!running) return bar;
         running=false; if(timer){ clearInterval(timer); timer=null; }
+        cut=null; leaving=0; floorT=0; cutAt=0;
         const now=ctx.currentTime, g=bus.out.gain;
         g.cancelScheduledValues(now); g.setValueAtTime(g.value,now); g.linearRampToValueAtTime(0,now+0.06);
         for(const [s] of live){ try{ s.stop(now+0.07); }catch(e){} }
@@ -5584,7 +5725,8 @@ const SONG_ENGINE=(function(){
         return bar; },
       // where the music is RIGHT NOW, on the audio clock: beats per minute as it is playing (a song's own tempo moves
       // included), and how far through the current beat (0..1) and bar (0..1). For anything that wants to move on the beat.
-      beat(){ if(!running||!sd) return null; const st=(ctx.currentTime-barT)/sd, b=st/4; return { bpm:+(15/sd).toFixed(1), phase:((b%1)+1)%1, bar:(((st/16)%1)+1)%1, beats:b }; },
+      beat(){ if(!H.sounding||!sd) return null; const now=ctx.currentTime;
+        const st=(now-barT)/sd, b=st/4; return { bpm:+(15/sd).toFixed(1), phase:((b%1)+1)%1, bar:(((st/16)%1)+1)%1, beats:b }; },
       info(){ return Object.assign({bpm:+(song.bpm*tempoScale).toFixed(1), key, voices:live.length,
         running, starve:{n:starve.n, sec:+starve.sec.toFixed(3), max:+starve.max.toFixed(3), log:starve.log.slice()}}, planInfo||{}); },
       dispose(){ H.stop(); for(const o of bus.lfos){ try{ o.stop(); }catch(e){} } try{ bus.out.disconnect(); }catch(e){} connected=false; },
@@ -85503,8 +85645,9 @@ function dbStation(){
   if(typeof producedStations==='undefined' || !musicOn || !actx) return null;
   if(typeof state!=='undefined' && state==='menu'){ const h=(typeof MENU_MUSIC!=='undefined') ? MENU_MUSIC.station : null; return (h && h.running && h.stepDur>0) ? h : null; }
   const e=curStyle&&curStyle.engine, h0=e?producedStations[e]:null;
+  if(h0 && h0.sounding && h0.ctx===actx && h0.stepDur>0) return h0;
+  for(const id in producedStations){ const h=producedStations[id]; if(h.sounding && h.ctx===actx && h.stepDur>0) return h; }   // (through a handover: the record going out until its line)
   if(h0 && h0.running && h0.ctx===actx && h0.stepDur>0) return h0;
-  for(const id in producedStations){ const h=producedStations[id]; if(h.running && h.ctx===actx && h.stepDur>0) return h; }
   return null;
 }
 // the station's count of beats at performance time `t` (seconds)
@@ -92427,7 +92570,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      ...and on each side the roof where that wing is (an arch is lower towards the walls) and the wall itself: in a tunnel, or
   //      low over the road, a wing that would reach through the wall is drawn in and swept back
   const GF=tglFly(), reach=(TGL_W.span*ST.span+TGL_W.FL[3])*Math.max(0.2,o.scale.y||1), wCapS=[9,9], wOut=[1,1]; let roomUp=99;
-  if(GF && R.flier && !HD.on && !P && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && (air || flyRoof().k[Math.max(0,Math.min(STEPS-1,R.idx|0))])){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
+  if(GF && R.flier && !HD.on && !P && !R._free && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && (air || flyRoof().k[Math.max(0,Math.min(STEPS-1,R.idx|0))])){ /* (not flying free: then no roof is over him and no wall beside him, whatever road he is nearest: see FREE) */ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
     const lat=(R.x-s.p.x)*s.n.x+(R.z-s.p.z)*s.n.z, hd=(R.head||0)+(R.slip||0), rn=Math.cos(hd)*s.n.x-Math.sin(hd)*s.n.z, osc=Math.max(0.2,o.scale.y||1), shY=R.y+TGL_W.A0[1]*osc+(TGL_BIRD && !air ? TGB.stance.lift*ldClamp(D.sw||0,0,1.15) : 0), roofed=!!RF.k[ri] || (RF.cb||RF.c)[ri]<GF.CEIL-0.01, A=RF.a[ri];
     const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-lt*lt)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-RF.b[ri])*Math.min(1,(lt/HW)*(lt/HW));
     if(roofed) roomUp=flyCeil(R, true)-hgt;
@@ -92439,7 +92582,7 @@ function tglTick(o, R, now, dt, S, C, q){
   const wCap=roomUp<40 ? Math.asin(ldClamp((roomUp+GF.CREST+GF.CLEAR-TGL_W.A0[1]-2.2)/reach,-0.3,0.99)) : 9;   // (the reach: the arm and the longest primary)
   wCapS[0]=Math.min(wCapS[0],wCap); wCapS[1]=Math.min(wCapS[1],wCap);
   D.roomUp=roomUp; D.wCap=wCap; D.wCapS=wCapS; D.wOut=wOut;
-  const landing=air && !stooping && roomUp>1.5 && (roomUp>=40 || hgt<(GF ? GF.BAND : 4)) && (tdn<0.4 || (flier && vyA<1 && hgt<2.4 && now-D.toT>0.5));
+  const landing=air && !stooping && roomUp>1.5 && (roomUp>=40 || hgt<(GF ? GF.BAND : 4)) && (tdn<0.4 || (flier && vyA<1 && hgt<2.4 && now-D.toT>0.5)) && !(R._free && (R._fedge||0)>0.5);   // (flying free, away from the road, there is nothing to land on: no flare, no feet reaching for it: see FREE)
   // ---- his EMOTION: from what his face is doing (so the wings and the face agree), eased in over a few tenths of a second
   { const t=D.et, EW=D.ew, f=D.emoF; t.cocky=t.angry=t.joyful=t.frightened=t.tired=t.smug=t.determined=0;
     if(f && t[f]!=null) t[f]=1; else if(P) t.cocky=1; else if(lost || cur==='tired' || cur==='lose') t.tired=1; else if(spin || cur==='take' || cur==='wary') t.frightened=1; else if(D.burst || cur==='angry' || cur==='passed' || cur==='hit') t.angry=1;
@@ -92692,7 +92835,7 @@ function tglTick(o, R, now, dt, S, C, q){
           Wg.lift+=r2.need/sc*1.1; W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; } }
       // ...and under a ROOF (a tunnel, a bridge: FLY.ROOF) the wing, as it is drawn, is measured against it too and pressed down by
       // what it lacks: whatever he is doing (a flare on the road, a stroke caught by a spring), no feather goes through the roof
-      if(R.flier && TGL_BIRD && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));
+      if(R.flier && TGL_BIRD && !R._free && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));   // (not flying free: over a tunnel, outside it, its roof is under him, not over his wings: see FREE)
         if(RF.k[ri] && RF.t && RF.t[ri]){ const s=SAMP[ri], A=RF.a[ri], Bv=RF.b[ri], dl=_tglN2.set(0,-1,0);   // (a tunnel's own roof: a figure-8's crossing is the flight's to keep him under) _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); dl.applyQuaternion(_tglQ);
           const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-Math.min(A-0.5,Math.abs(lt))**2)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-Bv)*Math.min(1,(lt/HW)*(lt/HW)), PR=TGL_WPR;
           for(let it=0;it<3;it++){ let nd=0; for(let i=0;i<PR.length;i+=6){ const p=tglWingAt(W, PR[i], PR[i+1], 0, PR[i+2], 0, PR[i+3], _tglO), px=p[0]*sg;
@@ -104377,7 +104520,8 @@ function hazardSurfY(r,x,z){
      the boost item         the most and the longest: the whole tunnel, ribs and light at the end, and it closes slowest
    Whoever is already boosting keeps the higher degree until that boost is spent. */
 const BOOST={ driftS:{t:0.5,w:0.38}, driftL:{t:0.9,w:0.5}, land:{t:0.7,w:0.46}, sling:{t:0.7,w:0.6}, pad:{t:0.85,w:0.72}, start:{t:1.3,w:0.86}, item:{t:1.4,w:1.0} };
-function boostGive(r, secs, kind){ secs*=(r.hs||HANDLING_FLAT).boostLen; const w=(BOOST[kind]||BOOST.pad).w; r.wpL=r.boostT>0 ? Math.max(r.wpL||0, w) : w; r.boostT=Math.max(r.boostT, secs);
+function boostGive(r, secs, kind){ if(r._off) r._ob=1;   // (a boost taken off course is not kept: see FREE)
+  secs*=(r.hs||HANDLING_FLAT).boostLen; const w=(BOOST[kind]||BOOST.pad).w; r.wpL=r.boostT>0 ? Math.max(r.wpL||0, w) : w; r.boostT=Math.max(r.boostT, secs);
   if(r.you && kind==='item' && typeof LUX!=='undefined' && !wlRM()) LUX.flash=Math.max(LUX.flash, 0.14); }
 function useItem(r){
   if(r.you && r._roll>0) return;   // can't fire mid-roulette
@@ -104678,7 +104822,8 @@ function flyApart(a,b){
   return ((a.flier && ha>=FLY.BAND) || (b.flier && hb>=FLY.BAND)) && Math.abs(ha-hb)>=FLY.BAND;
 }
 // a distance over the road, made the true distance where a flier's height is part of it (the clap's ball)
-function flyReach(a,b,d){ if(!((a.flier&&a.air)||(b.flier&&b.air))) return d; return Math.hypot(d, (b.air?flyH(b):0)-(a.air?flyH(a):0)); }
+function flyReach(a,b,d){ if(a._free||b._free) return Math.hypot(d, b.y-a.y);   // (flying free: the true distance, see FREE)
+  if(!((a.flier&&a.air)||(b.flier&&b.air))) return d; return Math.hypot(d, (b.air?flyH(b):0)-(a.air?flyH(a):0)); }
 // the flight's own effects draw their random numbers from a stream of their own: a flier in the field leaves the race's
 // stream (a seeded race's item rolls) exactly where it would have been without him
 const _flyRnd=(()=>{ let s=0x9E3779B9; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; })();
@@ -104748,25 +104893,33 @@ function flyDown(r){ r._flyOwn=false; r.glide=0; r.stoop=0; r._flyDrop=0; r._fWa
 // the game's own (so the old physics runs it), true when it has flown him itself.
 function flyTick(r,dt,H){
   const F=FLY, held=!!r._fIn, press=held && !r._fWas, dive=!!r._sIn; r._fWas=held;
+  // (flying free the ground under him is the world's floor, the road's own surface where he is over the road, and the
+  // ceiling is the world's: see FREE. fr is null for every other flight)
+  const fr=(r._free && r.air) ? freeGround(r) : null;
   if(!r.air){
     r.glide=0; r.stoop=0; r._flyOwn=false; if(!press) return false;
     r.air=true; r.vy=0; r._flyOwn=true; r.flyLaunch='flap'; r._flyDrop=0;   // the take-off: his first beat, off the road
     flyBeat(r, 0, flyCeil(r)); if(r.you) buzz(HAPTIC.bump);
   } else {
-    if(!r._flyOwn){ if(!(held||dive)) return false; r._flyOwn=true; r._flyDrop=0; }   // off a ramp: he takes the arc over
-    if(press) flyBeat(r, r.y-flyGround(r), flyCeil(r));
+    if(!r._flyOwn){ if(!(held||dive)) return false; r._flyOwn=true; r._flyDrop=0; if(r._fe) freeTook(r); }   // off a ramp: he takes the arc over
+    if(press) flyBeat(r, r.y-(fr ? fr.g0 : flyGround(r)), fr ? fr.ceil : flyCeil(r));
   }
-  const g0=flyGround(r), ceil=flyCeil(r), h0=r.y-g0;
+  const g0=fr ? fr.g0 : flyGround(r), ceil=fr ? fr.ceil : flyCeil(r), h0=r.y-g0;
   r.stoop=dive?1:0; r.glide=(held && !dive)?1:0;
   if(dive){ r.vy-=F.G*F.STOOP_G*dt; }
   else if(held && h0<=ceil+0.5){ if(r.vy>-F.SINK) r.vy=Math.max(-F.SINK, r.vy-F.G*dt); else r.vy+=(-F.SINK-r.vy)*Math.min(1,F.CATCH*dt); }
   else r.vy-=F.G*dt;
+  if(fr && fr.skim>0){ const vmin=-Math.sqrt(2*FREE.CUSHION*Math.max(0, r.y-(g0+fr.skim))); if(r.vy<vmin) r.vy=vmin; }   // (the floor's cushion: the nearer it is, the slower he can come down on it)
   const dy=r.vy*dt; r.y+=dy;
-  if(dive && dy<0){ r._flyDrop=(r._flyDrop||0)-dy; r.spd=Math.min(BOOSTV*H.boostV, r.spd-dy*F.STOOP_GAIN); } else if(!dive) r._flyDrop=0;
+  if(dive && dy<0){ const was=r._flyDrop||0; r._flyDrop=was-dy;
+    if(r._fe) r.spd=Math.min(BOOSTV*H.boostV, r.spd+Math.max(0, Math.min(r._flyDrop,F.CEIL)-Math.min(was,F.CEIL))*F.STOOP_GAIN);   // (a stoop from the world's ceiling is paid as one from the corridor's: see FREE)
+    else r.spd=Math.min(BOOSTV*H.boostV, r.spd-dy*F.STOOP_GAIN); } else if(!dive) r._flyDrop=0;
   // under a roof the ceiling is hard: he is brought under it (at PUSH at the most), not left to pass through it
-  if(ceil<F.CEIL && r.y>g0+ceil){ r.y=Math.max(g0+ceil, r.y-F.PUSH*dt); if(r.vy>0) r.vy=0; }
-  if(r.vy<=0 && r.y<=g0){   // touching down
-    const drop=r._flyDrop||0, real=dive && drop>=F.STOOP_MIN, pad=r.flyLaunch==='pad', vy=r.vy;
+  if((ceil<F.CEIL || fr) && r.y>g0+ceil){ r.y=Math.max(g0+ceil, r.y-F.PUSH*dt); if(r.vy>0) r.vy=0; }
+  if(fr){ const low=g0+fr.skim; if(!fr.land && r.y<low){ r.y=Math.max(g0+0.2, Math.min(low, r.y+FREE.LIFT*dt)); if(r.vy<0) r.vy=0; }   // (away from the road he cannot land: he skims, and a floor that rises under him lifts him)
+    r.surfY=g0-HOVER_H; }
+  if(r.vy<=0 && r.y<=g0 && (!fr || fr.land)){   // touching down
+    const drop=r._flyDrop||0, real=dive && drop>=F.STOOP_MIN && !r._off, pad=r.flyLaunch==='pad' && !r._off, vy=r.vy;
     r.y=g0; r.air=false; r.vy=0; flyDown(r); if(dive) r._flyHold=0.4;
     r._flyLand=Math.min(14, Math.abs(vy)*0.1);   // (the camera's landing dip: by how hard he came down)
     if(real){ const q=Math.min(1,(drop-F.STOOP_MIN)/Math.max(1,F.CEIL-F.STOOP_MIN)); boostGive(r, F.LAND_T[0]+(F.LAND_T[1]-F.LAND_T[0])*q, 'land'); }
@@ -104788,7 +104941,7 @@ function flyFall(r,dt){
 function flyPace(r,target,H){
   if(!r.air || !r._flyOwn) return target;
   if(!(r.boostT>0) && flyH(r)>=FLY.BAND) target*=FLY.DRAG;
-  if(r.stoop) target=Math.min(BOOSTV*H.boostV, Math.max(target, target+(r._flyDrop||0)*FLY.STOOP_GAIN));
+  if(r.stoop) target=Math.min(BOOSTV*H.boostV, Math.max(target, target+(r._fe ? Math.min(r._flyDrop||0, FLY.CEIL) : (r._flyDrop||0))*FLY.STOOP_GAIN));
   return target;
 }
 // ---- THE RIVAL'S BRAIN (and the autopilot's): whether Flap is held this step, and the stoop. A beat is a press, so to
@@ -104877,14 +105030,16 @@ function flyCamWant(me,want,back,dt){
   let fh=p+(h-p)*Math.min(1,F.CAM_EASE*dt); if(me._camSnap) fh=h; if(fh<0.02 && !h) fh=0;
   let fa=(CAMFX.fa||0)+((on ? 1 : 0)-(CAMFX.fa||0))*Math.min(1,F.CAM_EASE*0.4*dt); if(me._camSnap) fa=on ? 1 : 0; if(fa<0.002 && !on) fa=0;   // (on his wings: eased in and out)
   // ...in or near a tunnel it is the road's own view raised by his height (he keeps low enough there for it: LENS), eased in
-  const tw0=flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
+  const tw0=me._free ? 0 : flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
+  const ff=CAMFX.ff=me._camSnap ? (me._free ? 1 : 0) : (CAMFX.ff||0)+((me._free ? 1 : 0)-(CAMFX.ff||0))*Math.min(1,2.5*dt);   // (flying free: eased in and out, see FREE.CAM_OUT)
   CAMFX.fh=fh; CAMFX.fa=fa; if(!fh && !p && !fa) return 0;
   camera.position.y-=(fh-p)*0.85*(1-up);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
-  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK*ft+fa*(F.CAM_AIR[0]+F.CAM_TUBE_BACK*tw); want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;   // (his spread wings want the lens drawn back everywhere: in a tunnel too)
+  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK*ft+fa*(F.CAM_AIR[0]+F.CAM_TUBE_BACK*tw); want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft-ff*FREE.CAM_OUT[1]; want.x+=back.x/bl*(bk+ff*FREE.CAM_OUT[0]); want.z+=back.z/bl*(bk+ff*FREE.CAM_OUT[0]);   // (his spread wings want the lens drawn back everywhere: in a tunnel too)
   return fh||1e-6;
 }
 // his shadow's ring no lower in the picture than RING_Y below its middle: the aim is lowered as far as that needs (eased in off the road)
 function flyRingKeep(me, look, fh){
+  if(me._free){ fh*=freeRingW(me); if(!(fh>0.01)) return; }   // (flying free: only while his shadow's ring is there to keep, see FREE)
   const cp=camera.position, sy=(me.surfY!==undefined ? me.surfY : me.y-HOVER_H), dx=me.x-cp.x, dz=me.z-cp.z, hs=Math.hypot(dx,dz)||1;
   const lx=look.x-cp.x, lz=look.z-cp.z, hl=Math.hypot(lx,lz)||1, t=Math.tan(camera.fov*Math.PI/360);
   const pS=Math.atan2(sy-cp.y, hs), allow=pS+Math.atan(FLY.RING_Y*t), pL=Math.atan2(look.y-cp.y, hl);
@@ -104893,6 +105048,7 @@ function flyRingKeep(me, look, fh){
 // same ceiling he has, with what he needs of it given back; a ring is a circle in the world, about the middle of the road)
 function flyCamHold(me){
   if(!(CAMFX.fh>0 || CAMFX.fa>0)) return;
+  if(me._free){ freeCamHold(me); return; }   // (flying free the lens is held by the world's floor and its outer bound, not by a road: see FREE)
   const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position, F=FLY; let bi=i0, bd=1e18;
   for(let m=-30;m<=6;m++){ let i=i0+m; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
   const s=SAMP[bi], R=flyRoof(); let lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z;
@@ -104927,26 +105083,466 @@ function flySwitch(on){
 // animates it the same way; its vertical speed is read off its own eased height.
 // A copy is a flier when its owner's racer is one (his switch, not ours: a snapshot with fn in it), so a gull who flies on his
 // owner's screen flies on everyone's, and one whose owner switched flight off is a kart everywhere.
-function flySnap(r,o){ o.fn=r.flapN|0; if(r.air){ o.ar=1; o.fh=+Math.max(0,flyH(r)).toFixed(1); o.fk=+(r.flapK||0).toFixed(2); if(r.glide) o.gd=1; if(r.stoop) o.sd=1; if(r.flyLaunch==='pad') o.fp=1; if(r._flyOwn) o.fo=1; } }
+function flySnap(r,o){ o.fn=r.flapN|0; if(r.air){ o.ar=1; o.fh=+Math.max(0,flyH(r)).toFixed(1); o.fk=+(r.flapK||0).toFixed(2); if(r.glide) o.gd=1; if(r.stoop) o.sd=1; if(r.flyLaunch==='pad') o.fp=1; if(r._flyOwn) o.fo=1; if(r._free) o.fr=+(r._fedge||0).toFixed(2)||0.01; }
+  if(r._off) o.oc=1; if(r._ret) o.rt=1; }   // (flying free: how far off the road, 0..1; off course; being carried back: see FREE. His true position is in the snapshot as ever)
 function flySnapApply(r,s,dt){
   const was=r.flier; r.flier=s.fn!==undefined && !MAZE;
   if(!r.flier){ if(was){ r.air=false; r.vy=0; r.glide=0; r.stoop=0; r._flyOwn=false; } return; }
   FLY_ANY=true;
   r.air=!!s.ar; r.glide=s.gd?1:0; r.stoop=s.sd?1:0; if(r.air) r.flyLaunch=s.fp?'pad':'flap'; r._flyOwn=r.air && !!s.fo;
   if(s.fk!==undefined) r.flapK=s.fk; r.flapN=s.fn;
+  r._free=r.air && s.fr!==undefined; r._fedge=r._free ? +s.fr||0 : 0; r._off=!!s.oc; r._ret=s.rt ? (r._ret||{copy:true}) : null;   // (a copy flying free is where its owner is, free of this screen's road too; off course nothing here homes on it, and nothing hits it on its way back: see FREE)
   r.surfY=r.y-HOVER_H-(r.air?(s.fh||0):0);                    // (the road under the copy: his shadow, and how high he is, for the kit and the hazards)
   r.vy=(dt>0 && r._ny!==undefined) ? (r.y-r._ny)/dt : 0; r._ny=r.y;
 }
 // what the test bridge reports of a flier
 function flyView(r){ const s=SAMP[Math.max(0,Math.min(STEPS-1,r.idx|0))], f=v=>Math.round(v*100)/100;
   return { air:!!r.air, own:!!r._flyOwn, height:f(r.air?flyH(r):0), vy:f(r.vy||0), band:flyHigh(r)?'high':'low', ceiling:f(flyCeil(r)), flapN:r.flapN|0, flapK:f(r.flapK||0), glide:r.glide|0, stoop:r.stoop|0, launch:r.flyLaunch,
-    lat:s?f((r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z):0, on:FLY_ON }; }
+    lat:s?f((r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z):0, on:FLY_ON, free:freeView(r) }; }
 // ---- end of FLIGHT ----
+/* ============== FREE FLIGHT: the Flap button unlocks the whole course's world (see FLY, above, for the flight itself) ==============
+ * With FREE_ON (the default; ?free=0 / ?free=1 in the address, remembered) the player's flier, once he is in the air on his
+ * own wings (r._flyOwn: a Flap press, or a ramp's arc he has taken over), is FREE of the road: no walls, no pull to the
+ * middle of it, no slow air past its edge, no off-road rescue, no corridor ceiling. He steers as he always did and goes
+ * where he points. On the road, and through a ramp's own arc, he is a kart exactly as before. The rival gull and the
+ * autopilot's flight policies keep to the corridor (r._fe, "may fly free", is the player's alone; r._corr holds the
+ * autopilot's to the corridor). Never in the maze. Switched off, the flight is the corridor flight as it was.
+ *
+ * THE WORLD HE FLIES IN (freeWorld, freeField, freeGround, freeBound). There is no collision with scenery; free flight
+ * has its own bounds, all of them soft:
+ *   a CEILING   FREE.CEIL over the course's highest road (a beat lifts less and less under it, as under the corridor's);
+ *   a FLOOR     the road's own surface where he is over the road, and away from it a smooth ground drawn through the
+ *               heights of all the course's road (each stretch weighted by the inverse fourth power of its distance, so it
+ *               lies at the nearest road's level and turns into the next one's about a third of the way across), never
+ *               lower than a course's own floor (FREE.COURSE). He lands only on the road, inside its edges; anywhere else
+ *               he skims FREE.SKIM over the floor on a cushion: the nearer the floor, the slower he can come down on it;
+ *   an OUTER BOUND   the course's bounding box and FREE.MARGIN: in the last FREE.SOFT of it he is turned back towards the
+ *               course, harder the further out he is, and never past its edge;
+ *   TUNNELS and a figure-8's BRIDGE are solid. From outside, a tunnel is a mound on the floor (its shell's top over its
+ *               width, falling away at FREE.MOUND) and another strand of road is a rise in it (FREE.SKIRT), so he is
+ *               carried over, never through. Inside: a flier on the road who comes under a roof's line (the corridor's own
+ *               eased ceiling ahead of a mouth, the roof's clearance under it: W.G, the gate) is in the TUBE (r._tube) and
+ *               flies it as the corridor flight does, held by its walls and roof, until the road is open again. So a
+ *               tunnel is entered and left by its mouths, and a bridge is passed under along the road below it.
+ *
+ * THE RACE IS RUN ALONG THE ROAD (freeProg). For a flier who may fly free the race keeps its own place for him (r._ri, a
+ * road sample) and moves it only while he is ON COURSE: within FREE.FAT road half-widths of the centreline, no higher
+ * than the corridor's ceiling and FREE.OVER, and within a short window of the place the race last had him (FREE.AHEAD
+ * on, FREE.BACK back), so it can never jump to another strand. Otherwise his place, lap and standing FREEZE where he left
+ * (r._off), a marker stands there (freeMark), and the race takes him up again only when he comes back through that
+ * place (a smaller window: FREE.AHEAD_IN, FREE.BACK_IN). The fastest way round is still the road. He may land on any
+ * road; off course he is a kart on it that the race is not counting.
+ *   Off course nothing pays: no boost pad, item box, ramp, slipstream or stoop's landing boost; a boost taken out
+ *   there is dropped as he comes back; a stoop from the world's ceiling makes the speed of one from the corridor's.
+ *   THE WAY BACK (freeReturn). Still off course after FREE.AWAY seconds (the last FREE.WARN are counted on the HUD), or
+ *   FREE.OVER_T after a rival has finished, or hit in the air away from any road, he is carried back to the marker: a
+ *   quick glide with the lens behind him, never a cut, and nothing can hit him on the way.
+ *
+ * THE ITEMS, against a flier who is flying free (the table in FLY, its free-flight column):
+ *   boost, shield, mega   his own, as ever (a boost taken off course ends as he comes back on course).
+ *   spore, signature, glue   a shot homes on a flier ON course at any height, as before. OFF course it does not home on
+ *                         him at all, and it hits him only if it truly reaches him: within 5 across and FREE.SHOT in height.
+ *   clap                  the true distance in three dimensions, both ways.
+ *   cyst, slick, dam, crabs, pills   lie on the road: they reach him LOW over the road, anywhere, and nowhere else.
+ *   a rival's mega, a bump, the whip   only within the band of his height over the same road, as before: so only on a road.
+ *   the slipstream        he takes none off course; a rival can take his LOW over the road, as before.
+ *   boost pad, item box, ramp   on course only.
+ *   a hit                 over a road he falls to it, as before; away from any road he is caught and carried back to the marker.
+ *
+ * THE COURSE'S OWN GROUND (freeTerrain). Where a course draws ground (hills, a valley, a sea, a town's slab) its height is
+ * read once, the first time a flier flies free on it, into a grid over the outer bound, and is one more term of the floor: he
+ * flies over a hill, not inside it. Ground standing well over the road (a hill the road runs under) is a cover: his ceiling
+ * if he is under it, his floor if he is over it. Ground higher than the world's ceiling lifts the ceiling over itself.
+ *
+ * BY COURSE (FREE.COURSE): free flight's own numbers for a course (its ceiling, its outer bound), and whether it is on there
+ * at all (on:false leaves that course on the corridor flight, exactly as published). No course is changed for free flight.
+ *
+ * WHAT IT COSTS A RACE WITHOUT HIM: flag tests. Nothing of free flight is built at load: the world's tables (freeWorld) the
+ * first step a flier who may fly free takes, the ground's grid (freeTerrain) the first time he flies free, the marker's
+ * meshes and the HUD's chip and arrow the first time he leaves the course. Each frame of a race in which nobody may fly
+ * free tests FREE_M.may once and FREE_M.on once (the minimap); each racer's step tests a handful of his own flags
+ * (r.flier, r._fe, r._free, r._off, r._ret), all of them absent on a racer that is not a flier.
+ *
+ * What the physics exposes, added to the flight contract's fields (a kit may read them, never write them):
+ *   r._free   true while he flies free (not in a tube)         r._off   true while the race is not counting him
+ *   r._ret    set while he is being carried back to the marker   r._fe   true for a flier who may fly free at all */
+let FREE_ON=(()=>{ let v=null; try{ const q=new URLSearchParams(location.search).get('free'); if(q==='0'||q==='1'){ localStorage.setItem('sr_free',q); v=q; } else v=localStorage.getItem('sr_free'); }catch(_){} return v!=='0'; })();
+const FREE={
+  CEIL:90,           // the world's ceiling: this far over the course's highest road
+  MARGIN:300,        // the outer bound: the course's bounding box and this much,
+  MARGIN_FOG:0.3, MARGIN_MIN:150,   // ...or this much of how far the course's fog lets one see, if that is less (and never less than this)
+  SOFT:170,          // ...he is turned back over the last this-much of it,
+  TURN:3.8,          // ...at up to this many radians a second (more than his own steering), and never past its edge
+  SKIM:3,            // away from the road he skims this far over the floor
+  CUSHION:420,       // ...on a cushion: the deceleration that holds him off it
+  LIFT:170,          // ...and a floor that rises under him lifts him at this speed at the most
+  LAND:1.15,         // he may land within this many road half-widths of the centreline
+  EDGE:1.0,          // ...and over this many more the road's surface turns into the world's floor
+  IDW:HW*HW*0.25,    // the floor's weights: 1/(d*d+this)^2 for a stretch of road d away
+  CELL:18, CELLS:36000,     // the course's own ground (freeTerrain): its grid's nodes this far apart at the least, and no more of them than this
+  GROUND_MIN:300,    // ...what is ground: a solid, single-sided mesh at least this wide both ways (and of it, what faces up)
+  COVER:12,          // ...ground standing more than the corridor's ceiling and this over the road is a cover: his ceiling under it, his floor over it
+  OVER_PEAK:40,      // ...and where it stands higher than the world's ceiling, the ceiling is this far over it
+  AHEAD_T:[0.3,0.6], // ...and it is met this many seconds ahead, less what he can climb by then
+  SKIRT:1,           // another strand of road stands in the floor as a rise falling away from 1.6 half-widths at this slope,
+  MOUND:0.6,         // ...and a tunnel as a mound over its shell, falling away at this one
+  RING_OUT:6, ARCH_OUT:5,   // a tunnel's shell beyond its inner radius (hoops of HW+5.5, their tube 3 thick), and over an arch's roof
+  GATE:8,            // a mouth's approach begins where the corridor's eased ceiling is this far under the open sky's,
+  APPROACH:70,       // ...and a bridge's (no eased ceiling to tell it by) this far along the road either side of its deck
+  FAT:2.5,           // on course: within this many road half-widths of the centreline,
+  OVER:6,            // ...no higher than the corridor's ceiling and this (over a tunnel's shell: its top, his skim and OVER_MOUND),
+  OVER_MOUND:12,
+  AHEAD:120, BACK:60,       // ...and within this window of the place the race last had him (units of road),
+  AHEAD_IN:40, BACK_IN:60,  // ...a smaller one to come back through,
+  SLACK:12,          // ...and no further past either end of it than this
+  GRID:260,          // (...but for the two ends of an open course: this far behind its first sample, where the grid stands, and past its last)
+  GRACE:0.3,         // out of all that for this long before the race stops counting him (the edge of it is not a switch)
+  AWAY:60,           // off course for this long, he is carried back to the marker
+  WARN:10,           // ...the last of them counted on the HUD
+  OVER_T:3,          // ...and for only this long once a rival has finished
+  RET:[1.1,2.4],     // the way back: how long it takes at the least and at the most,
+  RET_V:1500,        // ...its speed between the two,
+  RET_H:10,          // ...and how high over the marker's road it sets him down, gliding
+  SHOT:6,            // off course a shot reaches him only within this of his height
+  BANK:0.55,         // flying free he banks into his own turn by this much at full lock
+  // the marker (freeMark): a hoop across the road at the place he left, chevrons on the road pointing the way the course
+  // runs, and a beam over it
+  HOOP_R:17, HOOP_Y:13, BEAM:240,
+  // the camera (freeCam): see there
+  CAM_RING:[26,60],  // his shadow's ring is kept in the picture up to the first of these heights and let go by the second
+  CAM_SLACK:70,      // the lens may stand this far outside the outer bound (behind him as he is turned back)
+  CAM_OUT:[9,3.5],   // flying free the lens stands this much further back and higher than in the corridor: his banked wings inside an upright phone's frame, and more of the world in it
+  CAM_FOLLOW:9,      // how closely the lens keeps behind him (1/s: the chase lens's own is 4, an upright phone's 5.5), so a long turn at full lock does not carry him to the edge of the picture
+  CAM_DIVE:[0.1,12,5],   // the aim leans after his vertical speed by this much of it, no more than this far down, nor this far up
+  // BY COURSE (its name): on (false: no free flight there, the corridor flight as published), margin (the outer bound),
+  // ceil (the ceiling over its highest road), floor (the lowest the floor may lie, in the world's own height), ground
+  // (false: its drawn ground is not read into the floor). Free flight's own numbers only: no course is changed for it
+  COURSE:{
+    Marina:{ceil:50, margin:200},            // indoors: a roof at 100 over the pool, and the hall's walls 270 out
+    Aurora:{margin:80}, Felicity:{margin:80},   // their land ends a little outside the road: beyond it there is only the sky's colour
+    // the four courses in the body's own haze (their fog ends at 560): from the full height there is more fog than course
+    Seraphina:{ceil:50}, Bianca:{ceil:50}, Valentina:{ceil:50},
+    // two whose worst view from the air drew more than their worst from the road, until held lower and nearer (measured: draw
+    // calls and triangles round a lap from the road against sixteen views from the ceiling)
+    Delilah:{ceil:30, margin:60}, Namie:{ceil:55, margin:200},
+    // ...and one that no ceiling or bound brought under its road's worst (365 draw calls against 330): off, not to cost a frame
+    Nova:{on:false},
+    // ...and three whose haze leaves nothing to see from the air at any height (2000 across, fog to 560, an empty infield):
+    // free flight is off there, the corridor flight as published
+    Clara:{on:false}, Paige:{on:false}, Sienna:{on:false}
+  }
+};
+// may this racer fly free at all (now)?
+function freeOK(r){ return FREE_ON && !!r.flier && !!r.you && !r._corr && !MAZE && !r.finished && !r.spectator && freeHere(); }
+function freeHere(){ const row=FREE.COURSE[(TRACKS[selTrack]||{}).name]; return !(row && row.on===false); }   // (is free flight on for this course: FREE.COURSE)
+function freeU(r){ return (r.idx|0)/(trackLoop ? STEPS : Math.max(1,STEPS-1)); }   // where he IS along the lap (his place in the race may be frozen elsewhere)
+// ---- the world, measured once a course: its bounds, and for every road sample what stands there (the road, or a
+// tunnel's shell over it) and the gate under which a flier on the road is in the tube
+const FREE_W={ key:null, n:0, trk:-1 };
+function freeWorld(){
+  const W=FREE_W; if(W.key===SAMP[0] && W.n===STEPS && W.trk===selTrack && W.on===FREE.COURSE) return W;
+  const N=STEPS, R=flyRoof(), F=FLY, T2=TRACKS[selTrack]||{}, row=FREE.COURSE[T2.name]||{}, body=HOVER_H+F.CREST+F.CLEAR;
+  const X=new Float64Array(N), Y=new Float64Array(N), Z=new Float64Array(N), TOP=new Float64Array(N), WID=new Float64Array(N), MND=new Uint8Array(N), G=new Float32Array(N);
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9,len=0;
+  for(let i=0;i<N;i++){ const p=SAMP[i].p; X[i]=p.x; Y[i]=p.y; Z[i]=p.z; if(p.x<x0)x0=p.x; if(p.x>x1)x1=p.x; if(p.z<z0)z0=p.z; if(p.z>z1)z1=p.z; if(p.y<y0)y0=p.y; if(p.y>y1)y1=p.y;
+    if(i) len+=Math.hypot(p.x-X[i-1], p.z-Z[i-1]);
+    TOP[i]=p.y; WID[i]=HW*1.6;
+    if(R.k[i]===1){ TOP[i]=p.y+1+R.a[i]+FREE.RING_OUT; WID[i]=R.a[i]+FREE.RING_OUT; MND[i]=1; G[i]=R.cb[i]+1; }
+    else if(R.k[i]===2 && R.t[i]){ TOP[i]=p.y+R.a[i]+FREE.ARCH_OUT; WID[i]=HW+FREE.ARCH_OUT; MND[i]=1; G[i]=R.cb[i]+1; }
+    else if(R.k[i]===2) G[i]=Math.max(R.cb[i], R.a[i]-body)+1;                 // (a bridge's deck over this road)
+    else if(R.c[i]<F.CEIL-FREE.GATE) G[i]=R.c[i]+1; }                           // (the approach to a mouth: the corridor's own eased ceiling)
+  const sp=len/Math.max(1,N-1), nApp=Math.max(1,Math.round(FREE.APPROACH/sp));
+  // how high over each sample he is still on course: the corridor's ceiling and OVER, and over a tunnel's shell enough to
+  // fly along the top of it (he is carried over one he does not enter: that is still the course), eased along the road
+  const LINE=new Float32Array(N).fill(F.CEIL+FREE.OVER);
+  { for(let i=0;i<N;i++) if(MND[i]) LINE[i]=Math.max(LINE[i], TOP[i]-Y[i]+FREE.SKIM+FREE.OVER_MOUND);
+    const last=trackLoop ? 2*N : N-1, d=sp*FREE.MOUND;
+    for(let m=0;m<last;m++){ const i=m%N, j=(i+1)%N; if(LINE[i]-d>LINE[j]) LINE[j]=LINE[i]-d; }
+    for(let m=last-1;m>=0;m--){ const i=m%N, j=(i+1)%N; if(LINE[j]-d>LINE[i]) LINE[i]=LINE[j]-d; } }
+  // a bridge has no eased ceiling to tell its approach by: its gate reaches APPROACH along the road either side of the deck
+  { const g2=new Float32Array(N); for(let i=0;i<N;i++) if(R.k[i]===2 && !R.t[i]) for(let k=-nApp;k<=nApp;k++){ let j=i+k; if(trackLoop) j=((j%N)+N)%N; else if(j<0||j>=N) continue; if(G[i]>g2[j]) g2[j]=G[i]; }
+    for(let i=0;i<N;i++) if(!G[i] && g2[i]) G[i]=g2[i]; }
+  // (the outer bound: no further out than the course's own air lets it be seen from: a third of its fog's far distance)
+  const m=row.margin!=null ? row.margin : Math.max(FREE.MARGIN_MIN, Math.min(FREE.MARGIN, (scene.fog && scene.fog.far ? scene.fog.far : 1e9)*FREE.MARGIN_FOG));
+  Object.assign(W,{ key:SAMP[0], n:N, trk:selTrack, on:FREE.COURSE, loop:trackLoop, X,Y,Z,TOP,WID,MND,G,LINE, sp,
+    x0:x0-m, x1:x1+m, z0:z0-m, z1:z1+m, soft:Math.min(FREE.SOFT, m*0.6), cx:(x0+x1)/2, cz:(z0+z1)/2,
+    top:y1+(row.ceil!=null ? row.ceil : FREE.CEIL), base:row.floor!=null ? row.floor : -1e9, yMin:y0, yMax:y1,
+    skipN:Math.max(2,Math.round(60/sp)), nA:Math.max(3,Math.round(FREE.AHEAD/sp)), nB:Math.max(3,Math.round(FREE.BACK/sp)), nAi:Math.max(2,Math.round(FREE.AHEAD_IN/sp)), nBi:Math.max(2,Math.round(FREE.BACK_IN/sp)) });
+  return W;
+}
+// the world's floor at a point: t the ground drawn through the road's heights, e what stands on it there (another strand of
+// road, a tunnel's shell). skipI: the road sample he is over or beside, whose own stretch (skipN either side) is no obstacle to him
+const _ffO={t:0, e:0};
+function freeField(x,z,skipI,skipN){
+  const W=freeWorld(), N=W.n, X=W.X, Y=W.Y, Z=W.Z, TOP=W.TOP, WID=W.WID, MND=W.MND, e0=FREE.IDW, K=FREE.SKIRT, KM=FREE.MOUND, loop=W.loop;
+  let sw=0, sy=0, env=-1e9;
+  for(let i=0;i<N;i++){ const dx=X[i]-x, dz=Z[i]-z, d2=dx*dx+dz*dz, q=d2+e0, w=1/(q*q); sw+=w; sy+=w*Y[i];
+    const m=MND[i];
+    if(!m && skipI>=0){ let k=i-skipI; if(k<0) k=-k; if(loop && k>N-k) k=N-k; if(k<=skipN) continue; }
+    const v=TOP[i]-(m ? KM : K)*Math.max(0, Math.sqrt(d2)-WID[i]); if(v>env) env=v; }
+  _ffO.t=sy/sw; _ffO.e=env; return _ffO;
+}
+// ---- THE GROUND of a course that draws one (hills, a valley, a sea, a town's slab): its height over the whole of the
+// outer bound, read ONCE a course (when a flier first flies free on it) from what the course itself draws as ground, so he
+// never flies inside a hill or under a sea. This is no collision with scenery: it is one more term of the floor. What counts
+// as ground: a mesh the course draws that is wide both ways (GROUND_MIN), solid (not see-through, not additive, single-sided
+// as land is drawn: kerbs, banks, signs and props are double-sided here) and not the sky; of it, only what faces up. Its
+// heights are kept at the nodes of a grid (the highest thing on or by each node, so the floor errs upward) and read between them.
+const FREE_T={ key:null, trk:-1 };
+function freeTerrain(){
+  const Tn=FREE_T; if(Tn.key===SAMP[0] && Tn.trk===selTrack) return Tn;
+  const W=freeWorld(), t0=performance.now(), S=FREE.CAM_SLACK+40, gx0=W.x0-S, gz0=W.z0-S, gw=W.x1-W.x0+2*S, gd=W.z1-W.z0+2*S, cs=Math.max(FREE.CELL, Math.sqrt(gw*gd/FREE.CELLS)), nx=Math.ceil(gw/cs)+2, nz=Math.ceil(gd/cs)+2;
+  const H=new Float32Array(nx*nz).fill(-1e9), bb=new T.Box3(), sz=new T.Vector3(); let meshes=0, tris=0;
+  const row=FREE.COURSE[(TRACKS[selTrack]||{}).name]||{};
+  if(row.ground!==false){ scene.updateMatrixWorld(true);
+    scene.traverse(m=>{ if(!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+      for(let q=m;q;q=q.parent) if(!q.visible || q===skyDome || q.name==='free-marker') return;
+      const mt=Array.isArray(m.material) ? m.material[0] : m.material; if(!mt || mt.transparent || mt.wireframe || mt.depthWrite===false || mt.blending===T.AdditiveBlending || mt.side!==T.FrontSide) return;
+      const g=m.geometry; if(!g.boundingBox) g.computeBoundingBox(); bb.copy(g.boundingBox).applyMatrix4(m.matrixWorld); bb.getSize(sz); if(!(sz.x>=FREE.GROUND_MIN && sz.z>=FREE.GROUND_MIN)) return;
+      const P=g.attributes.position, I=g.index, n=I ? I.count : P.count, e=m.matrixWorld.elements; meshes++;
+      const wx=k=>e[0]*P.getX(k)+e[4]*P.getY(k)+e[8]*P.getZ(k)+e[12], wy=k=>e[1]*P.getX(k)+e[5]*P.getY(k)+e[9]*P.getZ(k)+e[13], wz=k=>e[2]*P.getX(k)+e[6]*P.getY(k)+e[10]*P.getZ(k)+e[14];
+      for(let i=0;i+2<n;i+=3){ const ia=I ? I.getX(i) : i, ib=I ? I.getX(i+1) : i+1, ic=I ? I.getX(i+2) : i+2;
+        const ax=wx(ia), ay=wy(ia), az=wz(ia), bx=wx(ib), by=wy(ib), bz=wz(ib), cx=wx(ic), cy=wy(ic), cz=wz(ic); if(!isFinite(ay+by+cy) || Math.min(ay,by,cy)<-1e5) continue;
+        const ux=bx-ax, uy=by-ay, uz=bz-az, vx=cx-ax, vy=cy-ay, vz=cz-az, px=uy*vz-uz*vy, py=uz*vx-ux*vz, pz=ux*vy-uy*vx; if(!(py>0.5*Math.hypot(px,py,pz))) continue;   // (what faces up)
+        tris++;
+        const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-gx0)/cs)), i1=Math.min(nx-1,Math.ceil((Math.max(ax,bx,cx)-gx0)/cs)), j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-gz0)/cs)), j1=Math.min(nz-1,Math.ceil((Math.max(az,bz,cz)-gz0)/cs)), top=Math.max(ay,by,cy);
+        if(i1-i0<=1 && j1-j0<=1){ for(let j=j0;j<=j1;j++) for(let ii=i0;ii<=i1;ii++){ const q=j*nx+ii; if(top>H[q]) H[q]=top; } continue; }   // (smaller than a cell: it stands at the nodes round it)
+        const den=uz*vx-ux*vz; if(Math.abs(den)<1e-9) continue;
+        for(let j=j0;j<=j1;j++) for(let ii=i0;ii<=i1;ii++){ const x=gx0+ii*cs-ax, z=gz0+j*cs-az, s=(z*vx-x*vz)/den, t=(x*uz-z*ux)/den; if(s<-0.02 || t<-0.02 || s+t>1.02) continue;
+          const y=ay+uy*s+vy*t, q=j*nx+ii; if(y>H[q]) H[q]=y; } } });
+    // ...and each node takes the highest of itself and its neighbours: a cliff's top reaches a node's width beyond its edge
+    const D=new Float32Array(H); for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ let v=H[j*nx+i]; for(let b=-1;b<=1;b++) for(let a=-1;a<=1;a++){ const ii=i+a, jj=j+b; if(ii<0||jj<0||ii>=nx||jj>=nz) continue; const q=H[jj*nx+ii]; if(q>v) v=q; } D[j*nx+i]=v; } H.set(D); }
+  Object.assign(Tn,{ key:SAMP[0], trk:selTrack, H, nx, nz, cs, x0:gx0, z0:gz0, meshes, tris, ms:performance.now()-t0 });
+  return Tn;
+}
+// the ground's height at a point (-1e9 where the course draws none)
+function freeHeight(x,z){
+  const Tn=freeTerrain(), fx=(x-Tn.x0)/Tn.cs, fz=(z-Tn.z0)/Tn.cs, i=Math.max(0,Math.min(Tn.nx-2,Math.floor(fx))), j=Math.max(0,Math.min(Tn.nz-2,Math.floor(fz))), a=Math.max(0,Math.min(1,fx-i)), b=Math.max(0,Math.min(1,fz-j)), H=Tn.H, q=j*Tn.nx+i;
+  const h00=H[q], h10=H[q+1], h01=H[q+Tn.nx], h11=H[q+Tn.nx+1], lo=Math.max(h00,h10,h01,h11); if(lo<-1e8) return -1e9;
+  const f=v=>v<-1e8 ? lo : v;   // (at the ground's edge: its own height, not the void's)
+  return (f(h00)*(1-a)+f(h10)*a)*(1-b)+(f(h01)*(1-a)+f(h11)*a)*b;
+}
+// ...and as he meets it: where he is, and where he will be in a moment less what he can climb by then, so a hillside lifts
+// him before he is at it
+function freeHeightAhead(r){
+  let h=freeHeight(r.x,r.z); const vx=Math.sin(r.head)*r.spd, vz=Math.cos(r.head)*r.spd;
+  for(const t of FREE.AHEAD_T){ const q=freeHeight(r.x+vx*t, r.z+vz*t)-FREE.LIFT*0.8*t; if(q>h) h=q; }
+  return h;
+}
+// where he is, flying on his own wings: the road sample he is over or nearest (r.idx), and whether he is free or in a
+// tube. Returns true when he is free (r._free)
+function freeLocate(r){
+  const W=freeWorld(), i=nearest(r.x, r.z, trackCross ? r.y-HOVER_H : null), s=SAMP[i], lat=(r.x-s.p.x)*s.n.x+(r.z-s.p.z)*s.n.z, g=W.G[i];
+  let tube=false;
+  if(g>0 && Math.abs(lat)<=HW*1.3){ if(r._tube) tube=true; else { const keep=r.idx; r.idx=i; tube=r.y-flyGround(r)<=g; r.idx=keep; } }
+  r._tube=tube; r._free=!tube; if(tube) return false;
+  r.idx=i; return true;
+}
+// ...and the ground under him there (after he has moved): g0 his riding height on it, ceil the world's ceiling over that,
+// land whether he may touch down (over the road, inside its edges, nothing standing on it), skim how far over it he is held
+const _fgO={g0:0, ceil:0, land:false, skim:0, lat:0, edge:0};
+function freeGround(r){
+  const W=freeWorld(), O=_fgO, i0=r.idx, s=SAMP[i0], i1=trackLoop?((i0+1)%STEPS):Math.min(i0+1,STEPS-1), s2=SAMP[i1], a=s.p, b=s2.p, vx=b.x-a.x, vz=b.z-a.z;
+  let tf=((r.x-a.x)*vx+(r.z-a.z)*vz)/((vx*vx+vz*vz)||1); tf=Math.max(0,Math.min(1,tf));
+  const lat=(r.x-a.x)*s.n.x+(r.z-a.z)*s.n.z, bank=(s.bank||0)+((s2.bank||0)-(s.bank||0))*tf, L=HW*FREE.LAND, lc=Math.max(-L,Math.min(L,lat));
+  const road=a.y+(b.y-a.y)*tf+Math.sin(bank)*lc, al=Math.abs(lat), far=Math.hypot(r.x-(a.x+vx*tf), r.z-(a.z+vz*tf));   // (far: from the road's own line, so past the end of an open course counts as away from it)
+  const u=Math.max(0,Math.min(1,(Math.max(al,far)-L)/(HW*FREE.EDGE))), bl=u*u*(3-2*u), Fd=freeField(r.x, r.z, i0, W.skipN);
+  // the course's own ground: away from the road it is the floor wherever it is the higher. Over the road itself the road is
+  // the floor, unless the ground stands well OVER the road there (a hill the road runs under): then he is either above that
+  // cover, and it is his floor, or under it (he came along the road), and it is his ceiling
+  const gh=freeHeightAhead(r), cover=bl<1 && gh>road+FLY.CEIL+FREE.COVER, under=cover && r.y<gh-FREE.COVER*0.5;
+  let fl=road+(Math.max(Fd.t, under ? -1e9 : gh)-road)*bl; if(cover && !under && gh>fl) fl=gh;
+  const ob=Fd.e>fl+0.5 || (cover && !under); if(Fd.e>fl) fl=Fd.e; if(fl<W.base) fl=W.base;
+  O.cover=under ? gh : 0;
+  const hold=!!(r._off && r._fIn && !r._sIn);   // (off course, with Flap held, he skims a road as he skims the floor: he lands on one by letting go, not by crossing it)
+  O.g0=fl+HOVER_H; O.ceil=(under ? gh-(FLY.CREST+FLY.CLEAR) : Math.max(W.top, fl+FREE.OVER_PEAK))-O.g0; O.land=bl===0 && !ob && !hold; O.skim=FREE.SKIM*(ob ? 1 : hold ? Math.max(bl,0.5) : bl); O.lat=lat; O.edge=bl; r._fedge=ob ? 1 : bl;
+  return O;
+}
+// the outer bound: turned back towards the course over the last SOFT of it, and never past its edge
+function freeBound(r,dt){
+  const W=freeWorld(), S=W.soft, ax=W.x0+S, bx=W.x1-S, az=W.z0+S, bz=W.z1-S;
+  const dx=r.x<ax ? r.x-ax : r.x>bx ? r.x-bx : 0, dz=r.z<az ? r.z-az : r.z>bz ? r.z-bz : 0, d=Math.hypot(dx,dz);
+  r._fbound=0; if(!(d>0)) return;
+  const q=Math.min(1,d/S), ix=-dx/d, iz=-dz/d, out=-(Math.sin(r.head)*ix+Math.cos(r.head)*iz);   // (out: 1 flying straight out, -1 straight back in)
+  const want=Math.atan2(ix,iz), dh=angDiff(want,r.head), k=q*Math.max(0,Math.min(1,(out+0.35)/1.0));
+  if(k>0 && Math.abs(dh)>1e-3){ const w=FREE.TURN*k*dt; r.head+=Math.max(-w,Math.min(w,dh)); }
+  r._fbound=q;
+  if(r.x<W.x0) r.x=W.x0; else if(r.x>W.x1) r.x=W.x1; if(r.z<W.z0) r.z=W.z0; else if(r.z>W.z1) r.z=W.z1;
+}
+// flying free he banks into his own turn (over the road, with the road's banking as before)
+function freeBank(r,road){ const e=r._fedge||0, own=-(r._st||0)*FREE.BANK*Math.min(1,Math.abs(r.spd)/MAXV)/0.85; return road*(1-e)+own; }
+function freeTook(r){ r._hiOK=true; }   // he has taken a ramp's arc over: on course at whatever height it threw him to, until he first comes under the line
+// ---- THE RACE'S OWN PLACE FOR HIM: the progress round the lap the race counts, or -1 while it is not counting him
+function freeProg(r,denom){
+  const W=freeWorld(), N=W.n, F=FREE;
+  if(r._ri==null || r._ri>=N){ r._ri=Math.max(0,Math.min(N-1,r.idx|0)); r._off=false; r._offG=0; }   // (taken up where he is: the grid, a warp)
+  const off=!!r._off, nb=off ? W.nBi : W.nB, na=off ? W.nAi : W.nA, y=r.air ? (r._flyOwn ? null : null) : r.y; let bi=-1, bd=1e18;
+  for(let k=-nb;k<=na;k++){ let i=r._ri+k; if(W.loop) i=((i%N)+N)%N; else if(i<0||i>=N) continue;
+    const p=SAMP[i].p, dx=p.x-r.x, dz=p.z-r.z, dy=(y==null ? 0 : p.y-y), d=dx*dx+dz*dz+dy*dy*4; if(d<bd){ bd=d; bi=i; } }
+  let on=false, tf=0;
+  if(bi>=0){ const s=SAMP[bi], i1=W.loop?((bi+1)%N):Math.min(bi+1,N-1), a=s.p, b=SAMP[i1].p, vx=b.x-a.x, vz=b.z-a.z, l2=(vx*vx+vz*vz)||1, sl=Math.sqrt(l2);
+    const t0=((r.x-a.x)*vx+(r.z-a.z)*vz)/l2; tf=Math.max(0,Math.min(1,t0));
+    const lat=(r.x-a.x)*s.n.x+(r.z-a.z)*s.n.z, past=(t0>1 ? (t0-1)*sl : t0<0 ? -t0*sl : 0), h=r.y-(a.y+(b.y-a.y)*tf+HOVER_H), line=W.LINE[bi];
+    if(r._hiOK && (!r.air || h<=line)) r._hiOK=false;
+    const ends=!W.loop && ((bi===0 && t0<0) || (bi===N-1 && t0>1)) && past<=F.GRID;   // (an open course: the grid stands back from its first sample, and its last is the finish)
+    on=Math.abs(lat)<=F.FAT*HW && (past<=F.SLACK || ends) && h>=-14 && (h<=line || !!r._hiOK || !(r.air && r._flyOwn)); }   // (the height counts only against a flight of his own: a ramp's arc is a kart's)
+  if(on){ if(off) freeBack(r); r._offG=0; r._ri=bi; return (bi+tf)/denom; }
+  if(!off){ r._offG=(r._offG||0)+1/60; if(r._offG<F.GRACE) return -1; freeLeft(r); }
+  return -1;
+}
+function freeLeft(r){ r._off=true; r._offT=0; r._ob=0; }   // (the HUD's chip says so: freeFrame)
+function freeBack(r){ r._off=false; r._offT=0; r._offG=0; if(r._ob){ r.boostT=0; r._ob=0; }   // (a boost taken out there is not kept)
+  if(r.you) showToast('Back on course','t-green'); }
+// ---- once a step, before anything else of his: may he fly free, and is it time to carry him back? Returns true when it
+// has flown him itself this step (the way back)
+function freeGate(r,dt){
+  if(!freeOK(r)){ if(r._fe){ r._fe=false; r._free=false; r._tube=false; r._off=false; r._ri=null; r._ret=null; r._hiOK=false; } return false; }
+  r._fe=true; FREE_M.may=true;
+  if(r._ret){ freeReturn(r,dt); return true; }
+  if(!(r.air && r._flyOwn)){ r._free=false; r._tube=false; }
+  if(!(r.spinT>0)) r._hitT=0;
+  if(r._off){ r._offT=(r._offT||0)+dt; const over=racers.some(o=>o!==r && o.finished && !o.spectator), call=FREE_M.call || keys.has('r'); FREE_M.call=false;
+    if(call || r._offT>(over ? FREE.OVER_T : FREE.AWAY)){ freeRetStart(r, call ? 'call' : over ? 'over' : 'away'); freeReturn(r,dt); return true; } }
+  else FREE_M.call=false;
+  return false;
+}
+// hit in the air while flying free: over a road he falls to it as any flier does (false: flyFall has him); away from any
+// road he falls a moment, spinning, and is caught and carried back to the marker
+function freeHit(r,dt){
+  if(!freeLocate(r)) return false;
+  const fr=freeGround(r); if(fr.land) return false;
+  r.glide=0; r.stoop=0; r._flyDrop=0; r._fWas=true;
+  r.vy-=FLY.G*dt; r.y=Math.max(fr.g0+1, r.y+r.vy*dt); r.surfY=fr.g0-HOVER_H; r._hitT=(r._hitT||0)+dt;
+  if(r._hitT>0.55 || r.y<=fr.g0+FREE.SKIM+1){ r.spinT=0; freeRetStart(r,'hit'); }
+  return true;
+}
+// ---- THE WAY BACK: a glide from where he is to the marker, eased at both ends, arched a little, the lens behind him
+function freeRetStart(r,why){
+  const N=STEPS, i=Math.max(0,Math.min(N-1,r._ri|0)), s=SAMP[i], tx=s.p.x, tz=s.p.z, ty=s.p.y+HOVER_H+FREE.RET_H, d=Math.hypot(tx-r.x, tz-r.z, ty-r.y);
+  r._ret={ t:0, T:Math.max(FREE.RET[0], Math.min(FREE.RET[1], FREE.RET[0]+d/FREE.RET_V)), x0:r.x, y0:r.y, z0:r.z, x1:tx, y1:ty, z1:tz, h0:r.head, h1:Math.atan2(s.t.x,s.t.z), arc:Math.min(46, d*0.12), i, beat:0, why };
+  r.air=true; r._flyOwn=true; r._free=true; r._tube=false; r.flyLaunch='flap'; r.stoop=0; r.spinT=0; r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r._st=0;
+  if(r.you){ showToast(why==='over' ? 'Race is finishing!' : why==='hit' ? 'Caught!' : 'Back to the race', why==='hit' ? 't-red' : 't-gold'); flyFx(()=>burst(r.x,r.y+2,r.z,0xffffff,14,40,0.5,4)); SFX.boost&&SFX.boost(); }
+}
+function freeReturn(r,dt){
+  const Q=r._ret, sm=x=>x*x*(3-2*x); Q.t+=dt; const u=Math.min(1,Q.t/Q.T), e=sm(u), px=r.x, pz=r.z;
+  r.x=Q.x0+(Q.x1-Q.x0)*e; r.z=Q.z0+(Q.z1-Q.z0)*e; r.y=Q.y0+(Q.y1-Q.y0)*e+Math.sin(Math.PI*e)*Q.arc;
+  // he faces the way he is going, and comes round to the way the course runs as he arrives
+  const go=Math.atan2(Q.x1-Q.x0, Q.z1-Q.z0), w=sm(Math.max(0,Math.min(1,(u-0.6)/0.4))), want=go+angDiff(Q.h1,go)*w;
+  r.head+=angDiff(want,r.head)*Math.min(1,(u<0.6 ? 6 : 10)*dt);
+  r.vy=dt>0 ? (r.y-(r._rpy==null ? r.y : r._rpy))/dt : 0; r._rpy=r.y;
+  r.spd=Math.max(MAXV*0.8, Math.min(BOOSTV, Math.hypot(r.x-px, r.z-pz)/Math.max(dt,1e-3)));
+  r.glide=1; r.stoop=0; r._flyDrop=0; r._fWas=!!r._fIn; r._bank=(r._bank||0)*Math.max(0,1-6*dt);
+  if((Q.beat-=dt)<=0 && u<0.8){ Q.beat=0.32; r.flapN=(r.flapN|0)+1; r.flapK=1; }   // (he beats his way there)
+  r.idx=nearest(r.x, r.z, trackCross ? r.y-HOVER_H : null); { const fr=freeGround(r); r.surfY=fr.g0-HOVER_H; if(r.y<fr.g0+FREE.SKIM && !fr.cover) r.y=fr.g0+FREE.SKIM; }
+  if(u>=1){ r._ret=null; r._rpy=null; r.head=Q.h1; r.spd=MAXV*0.8; r.vy=-FLY.SINK; r._offT=0; r._hitT=0; r.idx=Q.i; r._ob=0; r.boostT=0;
+    if(r.you) flyFx(()=>burst(r.x,r.y+1,r.z,0xffc6dd,12,40,0.4,4)); }
+}
+// the switch, thrown while a race stands (the tests; ?free= sets it for a visit)
+function freeSwitch(on){ FREE_ON=!!on; return FREE_ON; }
+// what the test bridge reports of free flight
+function freeView(r){ const f=v=>Math.round(v*100)/100, W=(typeof SAMP!=='undefined' && SAMP.length && !MAZE) ? freeWorld() : null, i=r._ri;
+  return { on:FREE_ON, here:freeHere(), may:!!r._fe, free:!!r._free, tube:!!r._tube, offCourse:!!r._off, away:f(r._off ? r._offT||0 : 0), returning:r._ret ? r._ret.why : null, y:f(r.y), floor:f((r.surfY||0)+HOVER_H),
+    at:f(freeU(r)), place:i==null ? null : f(i/(trackLoop ? STEPS : Math.max(1,STEPS-1))), marker:(r._off && i!=null && SAMP[i]) ? { x:f(SAMP[i].p.x), y:f(SAMP[i].p.y), z:f(SAMP[i].p.z) } : null,
+    bound:W ? { x:[f(W.x0),f(W.x1)], z:[f(W.z0),f(W.z1)], top:f(W.top) } : null, turnedBack:f(r._fbound||0),
+    x:f(r.x), z:f(r.z), head:f(r.head), road:W ? f(W.Y[r.idx|0]) : null, shell:(W && W.MND[r.idx|0]) ? { top:f(W.TOP[r.idx|0]-W.Y[r.idx|0]), half:f(W.WID[r.idx|0]) } : null }; }   // (road: the height of the road sample he is over or nearest; shell: a tunnel's there, its top over that road and its half-width)
+// ---- THE HUD AND THE MARKER of free flight: what tells the player the race is not counting him, and where to go back to.
+// In the world, at the place he left: a hoop standing across the road (it faces along the road, so it shows which way the
+// course runs), three chevrons on the road beyond it marching the way the course runs (they are what is seen from above),
+// and a beam over it with a pin on top (what is seen from far). In his own colour and white, unlit, clear of the fog. On the
+// screen: the chip (OFF COURSE), the lap and place dimmed, an arrow at the edge toward the marker while the marker is out
+// of the picture, and on the minimap the marker's ring where his place stands, with his own dot ringed.
+// (the marker's meshes are built the first time a flier leaves the course, and only then)
+const FREE_M={ g:null, hue:null, call:false, on:false, may:false, arrow:false, warn:null, sub:'', v:new T.Vector3() };   // (may: somebody in this race may fly free; on: he is off the course now. A race without a flier tests the one and never the other)
+function freeHud(r,off){
+  const M=FREE_M; if(off) freeDom(); const ui=$('ui'), chip=$('freechip'); if(!ui || !chip) return;
+  if(off && !M.on){ ui.style.setProperty('--fc', 'hsl('+(r.hue||23)+' 95% 56%)'); M.warn=null; M.sub=''; }
+  M.on=!!off; ui.classList.toggle('offcourse', M.on); chip.classList.toggle('on', M.on); if(!M.on){ chip.classList.remove('warn'); const a=$('freearrow'); if(a) a.classList.remove('on'); M.arrow=false; M.call=false; }
+}
+function freeMarkBuild(hue){
+  const g=new T.Group(); g.name='free-marker'; const col=new T.Color().setHSL(hue/360, 0.95, 0.56).convertSRGBToLinear(), R=FREE.HOOP_R, B=FREE.BEAM;   // (his own colour as the HUD's chip has it: the picture is drawn in sRGB)
+  const mat=(c,o,add)=>new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, fog:false, depthWrite:false, side:T.DoubleSide, blending:add ? T.AdditiveBlending : T.NormalBlending});
+  const halo=new T.Mesh(new T.TorusGeometry(R,2.6,10,64), mat(col,0.6)); halo.position.y=FREE.HOOP_Y; halo.name='free-halo'; g.add(halo);
+  const hoop=new T.Mesh(new T.TorusGeometry(R,1.05,10,64), mat(0xffffff,1)); hoop.position.y=FREE.HOOP_Y; g.add(hoop);
+  const chevG=(w,d,t)=>{ const sh=new T.Shape(); sh.moveTo(-w,0); sh.lineTo(0,d); sh.lineTo(w,0); sh.lineTo(w,-t); sh.lineTo(0,d-t); sh.lineTo(-w,-t); sh.closePath(); const q=new T.ShapeGeometry(sh); q.rotateX(Math.PI/2); return q; };
+  const cg=chevG(HW*0.74,13,6), cgu=chevG(HW*0.74+1.6,14.6,9.2), chev=[];   // (each chevron on a dark one a little larger, so it reads on a pale road and a dark one)
+  for(let k=0;k<3;k++){ const u=new T.Mesh(cgu, mat(0x1a0d04, 0.7)), m=new T.Mesh(cg, mat(k===1 ? 0xffffff : col, 0.95));
+    for(const [q,f] of [[u,-2],[m,-4]]){ q.material.polygonOffset=true; q.material.polygonOffsetFactor=f; q.material.polygonOffsetUnits=f*2; }
+    u.position.set(0, 0.6, 9.6+k*19); m.position.set(0, 0.75, 8+k*19); m.userData.under=u; g.add(u); g.add(m); chev.push(m); }
+  const beam=new T.Mesh(new T.CylinderGeometry(1.2,1.2,B,12,1,true), mat(col,0.75,true)); beam.position.y=FREE.HOOP_Y+R+B/2; g.add(beam);
+  const glow=new T.Mesh(new T.CylinderGeometry(4.5,4.5,B,12,1,true), mat(col,0.16,true)); glow.position.y=beam.position.y; g.add(glow);
+  const pin=new T.Mesh(new T.ConeGeometry(6,11,4), mat(col,1)); pin.rotation.x=Math.PI; pin.position.y=FREE.HOOP_Y+R+9; g.add(pin);
+  g.userData={halo, chev, beam, glow, pin}; g.visible=false; g.traverse(o=>{ o.frustumCulled=false; o.renderOrder=6; }); scene.add(g); return g;
+}
+// once a drawn frame: the marker stood where his place is, the arrow toward it, the chip's countdown
+function freeFrame(tsec){
+  const M=FREE_M, me=racers.find(r=>r.you), on=!!(me && me._fe && me._off && state==='race' && !me.finished && SAMP[me._ri|0]);
+  if(M.on!==on && me) freeHud(me,on); else if(!me && M.on) freeHud({},false);
+  if(!on){ if(M.g) M.g.visible=false; if(!(me && me._fe)) M.may=false; return; }   // (nobody here may fly free: this is not called again until somebody may)
+  if(!M.g || M.hue!==me.hue){ if(M.g){ scene.remove(M.g); disposeObject(M.g); } M.g=freeMarkBuild(me.hue||23); M.hue=me.hue; }
+  const g=M.g, U=g.userData, s=SAMP[me._ri|0], cp=camera.position, d=Math.hypot(s.p.x-cp.x, s.p.y-cp.y, s.p.z-cp.z), far=Math.max(1, d/240), pu=0.5+0.5*Math.sin(tsec*5);
+  g.visible=true; g.position.copy(s.p); g.rotation.y=Math.atan2(s.t.x, s.t.z);
+  U.halo.scale.setScalar(1+0.035*pu); U.halo.material.opacity=0.45+0.3*pu;
+  for(let k=0;k<3;k++){ const q=(tsec*1.6-k*0.33)%1, a=(q+1)%1, op=0.5+0.5*Math.max(0,1-a*1.6); U.chev[k].material.opacity=op; U.chev[k].userData.under.material.opacity=0.7*op; }
+  U.beam.scale.set(far,1,far); U.glow.scale.set(far,1,far); U.pin.scale.setScalar(Math.max(1,far*0.8)); U.pin.position.y=FREE.HOOP_Y+FREE.HOOP_R+9*Math.max(1,far*0.8)+1.5*pu; U.pin.rotation.y=tsec*1.4;
+  // the arrow at the screen's edge, while the marker is out of the picture
+  const el=$('freearrow'); if(el){ const v=M.v.set(s.p.x, s.p.y+FREE.HOOP_Y, s.p.z).applyMatrix4(camera.matrixWorldInverse), W=_vw||innerWidth, Hh=_vh||innerHeight;
+    const t=Math.tan(camera.fov*Math.PI/360), nx=v.z<0 ? v.x/(-v.z*t*camera.aspect) : 0, ny=v.z<0 ? v.y/(-v.z*t) : 0, seen=v.z<0 && Math.abs(nx)<0.9 && ny<0.82 && ny>-0.55;
+    if(seen){ if(M.arrow){ el.classList.remove('on'); M.arrow=false; } }
+    else { let dx=v.x, dy=-v.y; if(v.z<0){ dx=nx; dy=-ny/ (camera.aspect||1); } const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;   // (the way to it on the screen: for a marker behind the lens, the way to turn)
+      const touchy=document.body.classList.contains('touch'), x0=30, x1=W-30, y0=Math.min(Hh*0.3, 118), y1=Hh-(touchy ? Math.min(Hh*0.42, 300) : 96), cx=W/2, cy=(y0+y1)/2;
+      const k=Math.min(dx>0 ? (x1-cx)/dx : dx<0 ? (x0-cx)/dx : 1e9, dy>0 ? (y1-cy)/dy : dy<0 ? (y0-cy)/dy : 1e9);
+      el.style.transform='translate('+(cx+dx*k).toFixed(1)+'px,'+(cy+dy*k).toFixed(1)+'px) rotate('+(Math.atan2(dx,-dy)*180/Math.PI).toFixed(1)+'deg)';
+      if(!M.arrow){ el.classList.add('on'); M.arrow=true; } } }
+  // the chip: how to come back, and the last seconds before he is carried back counted
+  const over=racers.some(o=>o!==me && o.finished && !o.spectator), left=(over ? FREE.OVER_T : FREE.AWAY)-(me._offT||0), warn=left<=FREE.WARN, chip=$('freechip'), sub=$('freechipsub');
+  if(chip && sub){ const txt=me._ret ? 'going back' : warn ? 'back in '+Math.max(1,Math.ceil(left)) : (document.body.classList.contains('touch') ? 'tap to return' : 'R to return');
+    if(txt!==M.sub){ sub.textContent=txt; M.sub=txt; } if(warn!==M.warn){ chip.classList.toggle('warn', warn); M.warn=warn; } }
+}
+// the minimap: the marker where his place stands (a ring, and a tick the way the course runs), and his own dot ringed
+function freeMap(g,X,Z,W){
+  const me=racers.find(r=>r.you); if(!me || !me._off || !me._fe) return; const s=SAMP[me._ri|0]; if(!s) return;
+  const col='hsl('+(me.hue||23)+' 95% 60%)', mx0=X(s.p.x), mz0=Z(s.p.z), pu=0.5+0.5*Math.sin((SIM.manual ? SIM.t : performance.now()/1000)*5), tl=Math.hypot(s.t.x,s.t.z)||1;
+  g.save(); g.lineWidth=2.4; g.strokeStyle=col; g.shadowColor=col; g.shadowBlur=6;
+  g.beginPath(); g.arc(mx0,mz0,5.5+1.5*pu,0,7); g.stroke();
+  g.beginPath(); g.moveTo(mx0+s.t.x/tl*7, mz0+s.t.z/tl*7); g.lineTo(mx0+s.t.x/tl*13, mz0+s.t.z/tl*13); g.stroke();
+  // his own dot: ringed in the same colour, and held at the map's edge when he is beyond it
+  const px=Math.max(5,Math.min(W-5,X(me.x))), pz=Math.max(5,Math.min(W-5,Z(me.z)));
+  g.shadowBlur=0; g.setLineDash([3,3]); g.lineWidth=1.2; g.globalAlpha=0.7; g.beginPath(); g.moveTo(px,pz); g.lineTo(mx0,mz0); g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+  g.beginPath(); g.arc(px,pz,4.5,0,7); g.fillStyle='#fff'; g.fill(); g.lineWidth=2; g.beginPath(); g.arc(px,pz,7,0,7); g.stroke();
+  g.restore();
+}
+// the chip and the arrow are made (and listened to) the first time a flier leaves the course: a race without one has
+// neither, and nothing of free flight runs in it but the flag tests
+function freeDom(){
+  const ui=$('ui'); if(!ui || $('freechip')) return;
+  const chip=document.createElement('button'); chip.className='nojoy'; chip.id='freechip'; chip.title='Off course: the race is not counting you. Tap (R) to go back to the marker'; chip.setAttribute('aria-live','polite');
+  chip.innerHTML='<b>Off course</b><i id="freechipsub">tap to return</i>';
+  const arrow=document.createElement('div'); arrow.className='nojoy'; arrow.id='freearrow'; arrow.title='The way back to the course'; arrow.setAttribute('aria-hidden','true');
+  arrow.innerHTML='<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="var(--fc,#ff8a3c)" stroke="#fff" stroke-width="2.5"/><path d="M14 27 L23 15 L32 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const call=e=>{ e.preventDefault(); e.stopPropagation(); FREE_M.call=true; };
+  for(const el of [chip,arrow]){ el.addEventListener('pointerdown',call); el.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); }); ui.appendChild(el); }
+}
+// ---- THE CAMERA of free flight. The chase lens is the corridor flight's own (flyCamWant: above and behind him, looking
+// down on his back, the world ahead in the top of the picture), with what tied it to the road taken away: it is held over
+// the world's floor where the lens itself is and inside the outer bound (a little outside it, behind him as he is turned
+// back), it keeps his shadow's ring in the picture only while there is one, and it leans its aim after his climb or dive.
+function freeCamHold(me){
+  const cp=camera.position, W=freeWorld(), Fd=freeField(cp.x, cp.z, -1, 0), gh=freeHeight(cp.x, cp.z), under=gh>me.y+2, fl=Math.max(Fd.t, Fd.e, W.base, under ? -1e9 : gh)+FLY.CAM_FLOOR, S=FREE.CAM_SLACK;   // (under: he is under a cover of ground, and so is the lens)
+  if(cp.y<fl) cp.y=fl; if(under && cp.y>gh-FLY.CAM_ROOF) cp.y=Math.max(me.y+2, gh-FLY.CAM_ROOF);
+  if(cp.x<W.x0-S) cp.x=W.x0-S; else if(cp.x>W.x1+S) cp.x=W.x1+S; if(cp.z<W.z0-S) cp.z=W.z0-S; else if(cp.z>W.z1+S) cp.z=W.z1+S;
+}
+function freeRingW(me){ const h=Math.max(0,flyH(me)), u=Math.max(0,Math.min(1,(h-FREE.CAM_RING[0])/(FREE.CAM_RING[1]-FREE.CAM_RING[0]))); return (1-(me._fedge||0))*(1-u*u*(3-2*u)); }
+function freeCamLook(me,dt){
+  const want=(me._free && !me._ret) ? Math.max(-FREE.CAM_DIVE[1], Math.min(FREE.CAM_DIVE[2], (me.vy||0)*FREE.CAM_DIVE[0])) : 0;
+  CAMFX.fvy=(CAMFX.fvy||0)+(want-(CAMFX.fvy||0))*Math.min(1,3*dt); if(me._camSnap) CAMFX.fvy=0; return CAMFX.fvy;
+}
+// ---- end of FREE FLIGHT ----
 function updateRacer(r,dt){
   const H=r.hs||HANDLING_FLAT;   // this character's handling (see HANDLING)
   if(r.spectator){ specTick(r); return; }   // the spectator's hidden kart rides the one it watches (see SPEC); nothing below applies
   // A remote human's kart is authored on their machine; here it is pure playback.
   if(r.remote){ netApplySnap(r,dt); return; }
+  if((r.flier || r._fe) && freeGate(r,dt)) return;   // (FREE FLIGHT: whether this flier may fly free, and his return to the course when it is due)
   if(r.finished){                      // everyone coasts to a stop after finishing —
     // the status timers only tick in the racing branch below, so a kart that crossed the line
     // boosting, spun or mega kept that glow / spin / giant size for good: they run down here too
@@ -105092,13 +105688,13 @@ function updateRacer(r,dt){
 
   if(r.spinT>0){ r.spinT-=dt/H.spin; r.head+=dt*16; r.spd*=Math.pow(0.2,dt);
     r.x+=Math.sin(r.head)*r.spd*dt; r.z+=Math.cos(r.head)*r.spd*dt;
-    placeOnTrack(r,dt); if(r.flier && r.air) flyFall(r,dt); return; }   // (a flier hit in the air falls to the road: see FLY)
+    placeOnTrack(r,dt); if(r.flier && r.air){ if(!(r._free && freeHit(r,dt))) flyFall(r,dt); } return; }   // (a flier hit in the air falls to the road: see FLY; away from the road he is caught: see FREE)
 
   // off-road check
-  const ci=MAZE?(r.idx|0):nearest(r.x,r.z, r.air?(r._flyOwn?r.surfY+HOVER_H:null):r.y); r.idx=ci;   // ignore height while airborne (the maze keeps its own; a flier on his own wings keeps to the strand under him)
+  const ci=MAZE?(r.idx|0):(r._fe && r.air && r._flyOwn && freeLocate(r))?r.idx:nearest(r.x,r.z, r.air?(r._flyOwn?r.surfY+HOVER_H:null):r.y); r.idx=ci;   // ignore height while airborne (the maze keeps its own; a flier on his own wings keeps to the strand under him)
   const cs=SAMP[ci];
   const off=MAZE?0:Math.hypot(r.x-cs.p.x, r.z-cs.p.z);   // the maze has no road edge: its walls hold you
-  const onRoad = (r.air && !r._flyOwn) ? true : off<HW;   // airborne keeps full speed (flying over things); a flier on his own wings does not: the air past the road's edge is as slow as the verge (see FLY)
+  const onRoad = ((r.air && !r._flyOwn) || r._free) ? true : off<HW;   // airborne keeps full speed (flying over things); a flier on his own wings does not: the air past the road's edge is as slow as the verge (see FLY)
   if(MAZE) mzRescue(r,dt);                // the maze's own rescue (a stuck kart, set back in its corridor)
 
   // off-track rescue: if stuck off the road too long (e.g. spun around), snap
@@ -105131,7 +105727,7 @@ function updateRacer(r,dt){
   }
 
   // slipstream (see SLIPSTREAM): sitting in a rival's tow lifts the top speed and charges a slingshot
-  { const q=onRoad?draftOf(r):0; r.draft=(r.draft||0)+(q-(r.draft||0))*Math.min(1,5*dt);
+  { const q=(onRoad && !r._off)?draftOf(r):0; r.draft=(r.draft||0)+(q-(r.draft||0))*Math.min(1,5*dt);
     if(q>0.12){ r.draftCharge=(r.draftCharge||0)+dt*(0.5+0.5*q)*(r.you?1:DRAFT.AI); target*=1+DRAFT.GAIN*r.draft;
       if(r.draftCharge>=DRAFT.CHARGE){ r.draftCharge=0; boostGive(r,DRAFT.SLING,'sling'); r.slingN=(r.slingN||0)+1;
         if(r.you){ SFX.boost(); kickShake(0.22); showToast('Slingshot!','t-green'); } } }
@@ -105200,6 +105796,7 @@ function updateRacer(r,dt){
   // integrate
   r.x+=Math.sin(r.head)*r.spd*dt;
   r.z+=Math.cos(r.head)*r.spd*dt;
+  if(r._free) freeBound(r,dt);   // (flying free: the world's outer bound turns him back, see FREE)
 
   // ---- flux pinning: the racers are quantum-locked to the track ----
   // Not a rail — you can still place the kart anywhere across the road. It is a restoring
@@ -105207,7 +105804,7 @@ function updateRacer(r,dt){
   // HOLDING you rather than like you are balancing on it. Scaled by speed because a
   // pinned superconductor resists displacement harder the faster it is moving through the
   // field, and that also stops the pull fighting you when parking.
-  if(!MAZE){ const s=SAMP[r.idx];        // (no groove in the maze)
+  if(!MAZE && !r._free){ const s=SAMP[r.idx];        // (no groove in the maze, nor for a flier flying free: see FREE)
     const lat=(r.x-s.p.x)*s.n.x + (r.z-s.p.z)*s.n.z;
     const grip = onRoad ? (1.5 + 1.7*vfrac) : 0.45;
     const pull = Math.min(0.9, grip*dt) * lat;
@@ -105230,10 +105827,11 @@ function updateRacer(r,dt){
   // proven algebraically equal to Rodrigues' rotation formula), so this needs the opposite
   // sign flowing in to cancel the downstream negation and come out as +s.bank in the end.
   let bankWant=-(SAMP[r.idx].bank||0)/0.85;
+  if(r._free) bankWant=freeBank(r,bankWant);   // (flying free he banks with his own turn, not with a road that is not under him)
   if(MAZE) mzCollideRacer(r,dt);        // the maze: its walls, islands and the egg (a slide, not a stop)
-  else if(!r.air || r._flyOwn){ const s=SAMP[r.idx];   // no walls while airborne — jump over barriers/gaps (a flier on his own wings is held by them: see FLY)
+  else if((!r.air || r._flyOwn) && !r._free){ const s=SAMP[r.idx];   // no walls while airborne — jump over barriers/gaps (a flier on his own wings is held by them: see FLY)
     const lat=(r.x-s.p.x)*s.n.x + (r.z-s.p.z)*s.n.z;   // +lat toward +normal
-    if(TRACKS[selTrack].berm && tunnelAt(r.prog)){
+    if(TRACKS[selTrack].berm && tunnelAt(r._fe?freeU(r):r.prog)){
       // gravitational-distortion berm (experimental, Valentina's tunnels): the tube wall
       // is RIDEABLE — drift wide and you climb it, banking hard, riding above the floor.
       // No wall penalty in here at all; just a soft ceiling on how far up you can stick.
@@ -105252,7 +105850,7 @@ function updateRacer(r,dt){
       // Inside a tunnel the apron shortcut has to close: the rings only span the road, so
       // a 48.4 infield corridor lets you drive straight out through the tunnel wall. Berm
       // courses are exempt — their tunnel wall is rideable by design.
-      const inTun = tunnelAt(r.prog) && !TRACKS[selTrack].berm;
+      const inTun = tunnelAt(r._fe?freeU(r):r.prog) && !TRACKS[selTrack].berm;
       const inner=lat*innerSign, innerLim=inTun ? HW*1.28 : HW*2.2;
       // position correction runs every frame (keeps the car out of the wall), but the
       // speed penalty only fires once per contact — otherwise pinning against a wall
@@ -105276,7 +105874,7 @@ function updateRacer(r,dt){
   if(MAZE) mzPads(r);                   // the maze's pads kick only on the way back out of a loop
   // boost pads — drive over a chevron strip for a speed kick
   for(const p of boostPads){
-    if(flyHigh(r)) break;   // (a flier up HIGH is over the pad, not on it: see FLY)
+    if(flyHigh(r) || r._off) break;   // (a flier up HIGH is over the pad, not on it: see FLY; off course nothing pays: see FREE)
     if(Math.hypot(r.x-p.x, r.z-p.z) < p.r){
       boostGive(r,BOOST.pad.t,'pad');
       const now=performance.now();
@@ -105301,7 +105899,7 @@ function updateRacer(r,dt){
   }
 
   // jump ramps — launch into the air
-  if(!r.air || flyLow(r)){   // (a flier skimming LOW takes a ramp as a kart does)
+  if((!r.air || flyLow(r)) && !r._off){   // (a flier skimming LOW takes a ramp as a kart does; not off course: see FREE)
     for(const p of jumpPads){
       if(Math.hypot(r.x-p.x, r.z-p.z) < p.r){
         r.air=true; r.vy=82 + Math.abs(r.spd)*0.2;     // big, satisfying launch
@@ -105381,7 +105979,8 @@ function placeOnTrack(r,dt){
     r.y = Math.max(r.y, r.surfY + racerFloor(r));             // never inside the road (its own underside: see racerFloor)
   }
   const denom = trackLoop?STEPS:(STEPS-1);
-  const u=(i0+tf)/denom;
+  let u=(i0+tf)/denom;
+  if(r._fe){ const uf=freeProg(r,denom); if(uf<0) return; if(r.air && r._flyOwn) u=uf; }   // (a flier who may fly free: the race counts him only along the course, and not at all while he is off it: see FREE. On the road and on a ramp's arc it counts him exactly as it counts any kart)
   let done=false;
   if(trackLoop){
     // checkpoint-guarded lap: must pass the mid-lap point before the line counts a lap
@@ -105932,7 +106531,7 @@ function collide(){
     if(!it.live){ it.respawn-=1/60; if(it.respawn<=0){it.live=true;it.mesh.visible=true; if(NET.on) netBoxLive(it);} continue; }
     for(const r of racers){
       if(r.finished)continue;
-      if(Math.hypot(r.x-it.base.x,r.z-it.base.z)<6 && !r.item && !flyHigh(r)){
+      if(Math.hypot(r.x-it.base.x,r.z-it.base.z)<6 && !r.item && !flyHigh(r) && !r._off){
         if(NET.on && netBoxTouch(it,r)) continue;   // networked: the host grants (see netBoxTouch)
         giveItem(r); it.live=false; it.mesh.visible=false; it.respawn=4/(r.hs||HANDLING_FLAT).luck;
         burst(it.base.x,it.base.y,it.base.z,0x6df2d0,14,42,0.5,4);
@@ -105970,7 +106569,7 @@ function collide(){
     }
     for(const r of racers){
       if(h.drop && h.life<0.5)break;    // popping: no longer catches anyone
-      if(r.finished||r.spinT>0||r.shieldT>0||r.megaT>0)continue;   // mega plows through hazards
+      if(r.finished||r.spinT>0||r.shieldT>0||r.megaT>0||r._ret)continue;   // mega plows through hazards
       if(h.arm>0 && r===h.owner)continue;
       if(flyHigh(r))continue;           // what lies on the road does not reach a flier up HIGH (see FLY)
       if(h.slick){
@@ -106023,7 +106622,7 @@ function collide(){
   for(const p of projectiles){
     // gentle homing to nearest racer ahead
     let best=null,bd=120;
-    for(const r of racers){ if(r===p.owner||r.finished)continue;
+    for(const r of racers){ if(r===p.owner||r.finished||r._off||r._ret)continue;   // (nothing homes on a flier who is off course: see FREE)
       const dd=Math.hypot(r.x-p.x,r.z-p.z); const ahead=Math.cos(p.head)*(r.z-p.z)+Math.sin(p.head)*(r.x-p.x);
       if(ahead>0&&dd<bd){bd=dd;best=r;} }
     if(best && (!MAZE || mzClearLine(MAZE,p.x,p.z,best.x,best.z,0))){ const want=Math.atan2(best.x-p.x,best.z-p.z); p.head+=angDiff(want,p.head)*0.06; }   // the maze: only at a rival in plain sight
@@ -106033,8 +106632,8 @@ function collide(){
     p.life-=1/60; p.x+=Math.sin(p.head)*p.spd/60; p.z+=Math.cos(p.head)*p.spd/60;
     if(MAZE){ p.mesh.position.set(p.x,mzFloorAt(p.x,p.z)+3,p.z); if(mzNear(MAZE,p.x,p.z)<1.6) p.life=0; }   // the maze: a shot dies on a wall
     else { const ci=nearest(p.x,p.z); p.mesh.position.set(p.x,SAMP[ci].p.y+3+(p._fy||0),p.z); }
-    for(const r of racers){ if(r===p.owner||r.finished||r.spinT>0||r.shieldT>0||r.megaT>0)continue;
-      if(Math.hypot(r.x-p.x,r.z-p.z)<5){
+    for(const r of racers){ if(r===p.owner||r.finished||r.spinT>0||r.shieldT>0||r.megaT>0||r._ret)continue;
+      if(Math.hypot(r.x-p.x,r.z-p.z)<5 && !(r._off && Math.abs(r.y-p.mesh.position.y)>FREE.SHOT)){   // (off course a shot must truly reach him, height and all: see FREE)
         if(NET.on){ const nv=netVictim(p,r,p.glue?'glue':'spin',p.glue?{gl:3.5}:{sp:1.2});
           if(nv){ if(nv===1) p.life=0; continue; } }
         if(p.glue){ r.glueT=3.5; burst(r.x,r.y+2,r.z,0x7ddb4a,16,40,0.6,4);
@@ -106061,7 +106660,7 @@ function rank(){
     const now=performance.now();
     // cooldown so a place that flickers back and forth right at the pass doesn't spam
     // several banners for what's really one overtake
-    if(me._lastPlace!=null && me.place<me._lastPlace && now-(me._otCD||0)>1500){
+    if(me._lastPlace!=null && me.place<me._lastPlace && now-(me._otCD||0)>1500 && !me._off){   // (a flier off the course passes nobody: see FREE)
       showToast(OVERTAKE_CALLS[Math.floor(Math.random()*OVERTAKE_CALLS.length)],'t-gold');
       flashFx(0.12,'#6df2d0'); me._otCD=now;
     }
@@ -107188,6 +107787,7 @@ function camRoadAhead(me, dist){
 const _csO={up:0, ahead:0, lat:0, pull:0};
 function camSee(me, head, back, mega, hold, dt){
   const P=PCAM, d=-back, sc=Math.max(1,me.obj && me.obj.scale.y||1), t=camTopOf(me)*sc, Q=camRoadAhead(me, P.see);
+  if(me._free){ const k=1-(me._fedge||0); Q.dy*=k; Q.lat*=k; }   // (flying free, away from the road, there is no road ahead to read: see FREE)
   // LOW WHILE THERE IS ROOM: just over the top of his own head (a low lens is what makes the road rush). It goes up only
   // where the road asks for it: where it drops away ahead (by as much as keeps that stretch in sight) and into a bend
   // sharp enough that he would stand in front of the way through it
@@ -107416,7 +108016,7 @@ function updateCameraCore(dt){
   const pc=(close || pcFar) && camera.aspect<0.8 ? PCAM : null;
   // tube mode: inside a tunnel the camera closes in tight and low — claustrophobic,
   // and it rolls with the berm bank so wall-riding reads through the lens too
-  const tube=state==='race' && TRACKS[selTrack].berm && tunnelAt(me.prog);
+  const tube=state==='race' && TRACKS[selTrack].berm && !me._free && tunnelAt(me._fe ? freeU(me) : me.prog);
   // mega: pull the camera back and up so growing 1.8x actually READS as huge,
   // plus a constant low rumble while it lasts
   if(mega) camShake=Math.max(camShake,0.09);
@@ -107441,9 +108041,9 @@ function updateCameraCore(dt){
   // a spectator's first frame, and each kart it switches to, is a cut: a lerp from wherever the lens sat
   // (the menu, or thirty units of road away) would sweep it through the scenery
   { const dx=me.x-(CAMFX.px??me.x), dy=me.y-CAMFX.py, dz=me.z-CAMFX.pz; CAMFX.px=me.x; CAMFX.py=me.y; CAMFX.pz=me.z;
-    if(!me._camSnap && dx*dx+dy*dy+dz*dz<1600) camera.position.x+=dx*0.85, camera.position.y+=dy*0.85, camera.position.z+=dz*0.85; }   // ride along (not across a respawn)
+    if(!me._camSnap && (dx*dx+dy*dy+dz*dz<1600 || me._ret)) camera.position.x+=dx*0.85, camera.position.y+=dy*0.85, camera.position.z+=dz*0.85; }   // ride along (not across a respawn)
   if(me._camSnap){ camera.position.copy(want); me._camSnap=false; }
-  else camera.position.lerp(want, Math.min(1,(see ? pc.follow : 4)*dt));
+  else camera.position.lerp(want, Math.min(1,(me._free ? FREE.CAM_FOLLOW : see ? pc.follow : 4)*dt));   // (flying free it keeps closer behind him: his turns are long and at full lock, see FREE)
   // ...and it never cuts the corner across the racer: when they turn about faster than the lens can go round (off a wall,
   // out of a respawn), easing straight to the new spot passes close over them. It is held out at most of its distance
   if(!tube && state==='race' && raceTime>2.5 && !me.finished){ const dx=camera.position.x-me.x, dz=camera.position.z-me.z, r=Math.hypot(dx,dz), rMin=0.62*Math.hypot(back.x,back.z);
@@ -107463,6 +108063,7 @@ function updateCameraCore(dt){
     if(dl>Math.PI) dl-=6.283185; else if(dl<-Math.PI) dl+=6.283185;
     if(Math.abs(dl)>pc.frame){ const rot=(dl>0 ? pc.frame : -pc.frame)-dl, c=Math.cos(rot), sn=Math.sin(rot); look.x=cx+lx*c+lz*sn; look.z=cz+lz*c-lx*sn; } }
   if(fh) look.y-=fh*(1-FLY.CAM_LOOK);
+  if(me._fe) look.y+=freeCamLook(me,dt);   // (flying free it looks where he is going: down into a stoop, see FREE)
   if(fh) flyRingKeep(me, look, fh);   // (...and his shadow's ring is kept above the touch buttons: see FLY.RING_Y)
   camAim(look.x,look.y,look.z);
   if(tube && me._bank) camera.rotateZ(_camRoll=-me._bank*0.28);   // lens rolls with the berm bank
@@ -107521,6 +108122,7 @@ function drawMap(){
     else { mx.beginPath(); mx.arc(X(r.x),Z(r.z),3,0,7);
       mx.fillStyle=`hsl(${r.hue} 80% 62%)`; mx.fill(); }
   }
+  if(FREE_M.on) freeMap(mx,X,Z,W);   // (a flier off the course: the marker where his place stands, see FREE)
 }
 /* Maze radar (a lab-settings toggle; on by default, showing the whole maze — Close-up and
    Off are a tap away): the walls are drawn once per maze into an offscreen canvas, ring by ring in the
@@ -108114,7 +108716,7 @@ function luxState(dt, me, racing){
     const u=trackLoop ? Math.min(1,((me.lap|0)+pr)/S.laps) : pr, fin=trackLoop ? ((me.lap|0)>=S.laps-1 ? 1 : 0) : (pr>0.8 ? 1 : 0);
     S.u=u; S.lap=me.lap|0; S.prog=pr; S.place=me.place||1; S.done=!!me.finished;
     S.boost+=((me.boostT>0 ? 1 : 0)-S.boost)*e(6); S.speed+=(Math.min(1.3,Math.abs(me.spd||0)/140)-S.speed)*e(4); S.fly+=((me.air ? 1 : 0)-S.fly)*e(8); S.final+=(fin-S.final)*e(1.2);
-    S.y=LUX.gy; S.tunnel+=((trackLoop && tunnelAt(pr) ? 1 : 0)-S.tunnel)*e(3);
+    S.y=LUX.gy; S.tunnel+=((trackLoop && !me._free && tunnelAt(me._fe ? freeU(me) : pr) ? 1 : 0)-S.tunnel)*e(3);
     const egg=TRACK_PULSE.egg; if(egg && isFinite(me.x)){ egg.getWorldPosition(_luxV); const d=Math.hypot(_luxV.x-me.x, _luxV.z-me.z); if(S.d0==null || d>S.d0) S.d0=Math.max(d,1); S.near=Math.max(0,Math.min(1,1-d/S.d0)); } else S.near=0; }
   else { S.u=0; S.lap=0; S.prog=0; S.place=1; S.done=false; S.boost=0; S.speed=0; S.fly=0; S.final=0; S.y=LUX.gy; S.tunnel=0; S.near=0; S.d0=null; }
   return S;
@@ -108439,7 +109041,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(sim) try{ raceStep(dt); }catch(e){ fault('race', e); }   // (a cup's "leave?" question holds the race still; SIM.manual: an outside driver steps it — see raceStep)
   perfMark('sim');
   if(state==='count') countdownGlance(dt, now);
-  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
+  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); if(FREE_M.may) try{ freeFrame(tsec); }catch(e){ fault('free', e); } perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
   try{   // (the world's animation: a course's tick that throws stops only the rest of this, see FAULT)
   // keep the skydome centred on the viewer so it can never cross the far plane
   if(skyDome) skyDome.position.copy(camera.position);
@@ -110106,7 +110708,7 @@ function specTick(r){
   if(r._specT!==t){ r._specT=t; r._camSnap=true; }   // a new kart to ride (arrival, a tap, the lead changing): the chase camera cuts to it rather than sweeping across the course
   r.x=t.x; r.y=t.y; r.z=t.z; r.head=t.head; r.spd=t.spd; r.slip=t.slip||0; r._bank=t._bank||0; r.surfY=t.surfY; r.air=t.air; r.idx=t.idx;
   r.lap=t.lap; r.prog=t.prog; r.total=t.total; r.boostT=t.boostT; r.place=t.place; r.drift=0; r.item=null; r.spinT=0; r.glueT=0;
-  if(t.flier||r.flier){ r.flier=!!t.flier; r._flyOwn=!!t._flyOwn; }   // (watching a flier: the chase camera follows his flight as his own player's does, see FLY)
+  if(t.flier||r.flier){ r.flier=!!t.flier; r._flyOwn=!!t._flyOwn; r._free=!!t._free; r._fedge=t._fedge||0; r.vy=t.vy||0; }   // (watching a flier: the chase camera follows his flight as his own player's does, see FLY)
   if(r.obj) r.obj.visible=false; if(r.shadow) r.shadow.visible=false;
   if(state==='race' && !document.body.classList.contains('spectating')) document.body.classList.add('spectating');
   specLabel();
@@ -112999,18 +113601,19 @@ window.srNet={
   // What is actually playing: which tune, and whose arrangement of it. Read-only, and the
   // only practical way to check a course song is re-genring rather than overwriting.
   get music(){ if(!curStyle) return {playing:false};
+    const ho=HANDOVER && actx ? Object.assign({}, HANDOVER, {askedAgo:+(actx.currentTime-HANDOVER.asked).toFixed(3), atAgo:HANDOVER.at==null ? null : +(actx.currentTime-HANDOVER.at).toFixed(3)}) : null;   // (THE HANDOVER: the last one, and how long ago it was asked and landed)
     // the course's own record, when this course has one, and whether it is what is tuned
     const cs=courseStyleId(), cst=cs&&MUSIC_STYLES[cs],
       course=cs?{style:cs, station:stationLabel(cst), song:(songMeta(cst.engine)||{}).title, tuned:!!curStyle.course}:null;
     if(curStyle.engine){ const h=producedStations[curStyle.engine];
       return {playing:!!(h&&h.running), station:stationLabel(curStyle), song:curStyle.songName,
         waiting:!!(songWait && songWait.id===curStyle.engine), grid:!!(musicTimer && !songWait && !(h&&h.running)),   // (its record on its way; or it did not come and the racer's grid music plays: see songWait)
-        engine:curStyle.engine, soundtrack, course,
+        engine:curStyle.engine, soundtrack, course, handover:ho,
         courseSong:curStyle.course ? curStyle.songName+" (the course's own record, in the course key, untransposed)"
           : course ? course.song+" (the course's own record is first on the dial; this station keeps its own tune, in the course key)"
           : curStyle.courseSong?curStyle.courseSong+' ('+((songMeta(curStyle.engine)||{}).courseNote||'deferred: produced station keeps its own riddim, in the course key')+')':null,
         now:h?h.info():null}; }
-    return {playing:!!musicTimer, station:curStyle.station||null, soundtrack, course,
+    return {playing:!!musicTimer, station:curStyle.station||null, soundtrack, course, handover:ho,
       song:curStyle.songName||'(character tune)',
       arrangement:{inst:curStyle.inst, melWave:curStyle.melWave, bassInst:curStyle.bassInst||null,
         drums:curStyle.drums||null, hihat:curStyle.hihat, beatGroup:curStyle.beatGroup,
@@ -113305,12 +113908,16 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       characters: SPERM_TYPES.map(t=>({ id:t.id, name:t.name, desc:t.desc, locked:isLocked(t), hidden:!!t.hidden })),
       difficulties: Object.keys(DIFF), current:{ course:selTrack, character:chosenType.id, difficulty } }),
 
-    'race.setup': ({course:c, character, difficulty:d, seed}={})=>{
+    'race.setup': ({course:c, character, difficulty:d, seed, rivals}={})=>{
       if(seed!==undefined){ MCP_SEED=seed==null?null:(seed|0); mcpReseed(0); }
       if(c!=null){ const i=typeof c==='number'?c:TRACKS.findIndex(t=>t.name.toLowerCase().includes(String(c).toLowerCase()));
         if(!(i>=0 && i<TRACKS.length)) throw new Error('no course "'+c+'" (race_options lists them)'); selTrack=i; }
       if(character){ const t=SPERM_TYPES.find(t=>t.id===character); if(!t) throw new Error('no character "'+character+'"'); chosenType=t; }
       if(d){ if(DIFF[d]==null) throw new Error('difficulty is easy, medium or hard'); difficulty=d; }
+      // rivals: the five racers to race against, by id (until rivals:null gives the field back to the game's own draw)
+      if(rivals!==undefined){ if(rivals===null) SIM.lineup=null; else { if(!Array.isArray(rivals) || rivals.length!==5) throw new Error('rivals is five character ids, or null');
+        SIM.lineup=[chosenType, ...rivals.map(id=>{ const t=SPERM_TYPES.find(t=>t.id===id); if(!t) throw new Error('no character "'+id+'"'); return t; })]; } }
+      else if(SIM.lineup && SIM.lineup.length===6 && character) SIM.lineup[0]=chosenType;
       const running=state==='count'||state==='race';
       return { course:course(), character:{ id:chosenType.id, name:chosenType.name }, difficulty, seed:MCP_SEED, ...(running?{ note:'a race is running: this applies from the next race_start' }:{}) };
     },
@@ -113338,6 +113945,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     'race.drive': async ({seconds=5, autopilot=true, keys:extra=[], untilFinish=false, fly='never'}={})=>{
       if(state!=='race') throw new Error('no race is running (state: '+state+') — race_start first');
       if(!['never','smart','always','stoop'].includes(fly)) throw new Error('fly is never, smart, always or stoop'); autoFly=fly;
+      { const q=me(); if(q) q._corr=!!(autopilot && fly!=='never'); }   // (the autopilot's flight policies keep to the corridor: see FREE)
       if(autopilot && MAZE) throw new Error('autopilot does not know the maze — drive it with keys');
       if(!SIM.manual){ SIM.manual=true; SIM.t=performance.now()/1000; }
       const m=me(), dt=1/60, n=Math.round(seconds/dt), t0=raceTime;
@@ -113366,7 +113974,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         if(m.obj && m.obj.userData.expr){ const f=m.obj.userData.expr.cur; M.faces[f]=(M.faces[f]||0)+dt; }   // what his face did, and for how long
         if(untilFinish && m.finished){ ended='finished'; break; }
         if(i%240===239) await new Promise(r=>setTimeout(r,0));   // let the page breathe (and the socket answer) on long drives
-      } } finally { SIM.busy=false; autoFly='never'; }
+      } } finally { SIM.busy=false; autoFly='never'; m._corr=false; }
       hold([]);
       const secs=M.steps*dt;
       return { simulated:r1(secs), ended, raceTime:r1(raceTime), state,
@@ -113692,7 +114300,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     /* — AUDIO: record what the speakers get (the produced songs play straight into the master bus) for `seconds` of real
          time, as webm/opus, with the engine's hum muted meanwhile (a frozen race fires no other effects). Starts the audio
          and the music if they are not running. — */
-    'race.audio': async ({seconds=30, style, bar, analyze=true, sfxProbe=false}={})=>{
+    'race.audio': async ({seconds=30, style, bar, analyze=true, sfxProbe=false, handover}={})=>{
       initAudio(); if(!actx) throw new Error('no audio context');
       if(actx.state!=='running') await actx.resume();
       if(style){ if(!MUSIC_STYLES[style]) throw new Error('no music style "'+style+'"'); musicOn=true; switchSong(style, bar==null?null:bar); await new Promise(r=>setTimeout(r,1500)); }   // (a produced record picks up on its next bar)
@@ -113700,7 +114308,8 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       await waitFor(()=>!!musicGain, 5000, 'the music');
       const dest=actx.createMediaStreamDestination(), lim=actx.createDynamicsCompressor();
       lim.threshold.value=-10; lim.ratio.value=8; masterGain.connect(lim); lim.connect(dest);
-      const eg=engineGain?engineGain.gain.value:null; if(engineGain) engineGain.gain.value=0;
+      // the engine hum out of it (held at nothing: the race loop would otherwise set it back every frame, a 55 Hz drone)
+      engineHold=0; if(engineGain){ engineGain.gain.cancelScheduledValues(actx.currentTime); engineGain.gain.value=0; }
       const rec=new MediaRecorder(dest.stream, { mimeType:'audio/webm;codecs=opus', audioBitsPerSecond:192000 }), parts=[];
       rec.ondataavailable=e=>{ if(e.data.size) parts.push(e.data); };
       const done=new Promise(res=>{ rec.onstop=res; });
@@ -113714,10 +114323,12 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       // sfxProbe: every sound effect fired once over the music (and the engine at racing speed), so the mix can be read
       const probes=[]; if(sfxProbe){ const list=['boost','item','hit','turbo','lap','bump','whip','finalLap','finish','engine'];
         list.forEach((nm,i)=>{ const at=1.5+i*Math.max(0.9,(seconds-3)/list.length); if(at>seconds-1) return;
-          probes.push({ name:nm, at }); setTimeout(()=>{ try{ if(nm==='engine'){ startEngine(); if(engineGain){ engineGain.gain.value=0.17; setTimeout(()=>{ engineGain.gain.value=0; },700); } } else SFX[nm](); }catch(_){} }, at*1000); }); }
+          probes.push({ name:nm, at }); setTimeout(()=>{ try{ if(nm==='engine'){ startEngine(); if(engineGain){ engineHold=0.17; engineGain.gain.value=0.17; setTimeout(()=>{ engineHold=0; engineGain.gain.value=0; },700); } } else SFX[nm](); }catch(_){} }, at*1000); }); }
+      // handover: the final lap's song change (finalLapSong, as the banner fires it) this many seconds in (see THE HANDOVER)
+      let hoAt=null; if(handover!=null){ HANDOVER=null; setTimeout(()=>{ const me=racers.find(r=>r.you); hoAt=actx.currentTime; if(me) finalLapSong(me); }, handover*1000); }
       await new Promise(r=>setTimeout(r, seconds*1000)); rec.stop(); await done;
-      try{ masterGain.disconnect(lim); }catch(_){} if(engineGain && eg!=null) engineGain.gain.value=eg;
-      let analysis=null;
+      try{ masterGain.disconnect(lim); }catch(_){} engineHold=null;   // (the kart's own hum again, from its next frame)
+      let analysis=null, hoM=null;
       if(cap){ try{ masterGain.disconnect(cap.sp); }catch(_){} try{ cap.sp.disconnect(); }catch(_){}
         const sr=actx.sampleRate, n=cap.L.reduce((a,c)=>a+c.length,0), L=new Float32Array(n), R=new Float32Array(n); let o=0; for(let i=0;i<cap.L.length;i++){ L.set(cap.L[i],o); R.set(cap.R[i],o); o+=cap.L[i].length; }
         const db=x=>x>0?+(20*Math.log10(x)).toFixed(1):-120, win=Math.round(sr*0.1), W=Math.floor(n/win), rms=new Float32Array(W);
@@ -113748,9 +114359,21 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         analysis={ seconds:+(n/sr).toFixed(1), loudnessDbfs:db(Math.sqrt(ss/Math.max(1,n))), peakDbfs:db(peak), clippedSamples:clip, crestDb:+(db(peak)-db(Math.sqrt(ss/Math.max(1,n)))).toFixed(1),
           shortTerm:{ loudest:sorted.length?sorted[sorted.length-1]:null, p10:pc(0.1), p95:pc(0.95), range:+(pc(0.95)-pc(0.1)).toFixed(1) }, gaps,
           tone:{ low:+(lo/Math.max(1e-9,all)).toFixed(2), high:+(hi/Math.max(1e-9,all)).toFixed(2) }, beat, ...(pr.length?{ sfx:pr }:{}),
-          curve:Array.from({length:Math.ceil(W/10)},(_,k)=>db(Math.sqrt(rms.slice(k*10,k*10+10).reduce((a,v)=>a+v*v,0)/Math.max(1,rms.slice(k*10,k*10+10).length)))) }; }
+          curve:Array.from({length:Math.ceil(W/10)},(_,k)=>db(Math.sqrt(rms.slice(k*10,k*10+10).reduce((a,v)=>a+v*v,0)/Math.max(1,rms.slice(k*10,k*10+10).length)))) };
+        // the handover, measured: the level and the share of it under 250 Hz just before it was asked, just before its line
+        // (the floor lifted), and just after (the record that came in)
+        if(handover!=null && hoAt!=null && HANDOVER && HANDOVER.at!=null){
+          const tc=cap.t0||ct0, ix=t=>Math.max(0,Math.min(n,Math.round((t-tc)*sr))), al=1-Math.exp(-2*Math.PI*250/sr);
+          const win=(a,b)=>{ let e=0, lo=0, y=0; const i0=ix(a), i1=ix(b); for(let i=i0;i<i1;i++){ const x=(L[i]+R[i])/2; y+=al*(x-y); e+=x*x; lo+=y*y; }
+            return {db:db(Math.sqrt(e/Math.max(1,i1-i0))), low:+(lo/Math.max(1e-12,e)).toFixed(2)}; };
+          hoM={ before:win(hoAt-0.6,hoAt), line:win(HANDOVER.at-0.3,HANDOVER.at-0.01), after:win(HANDOVER.at+0.02,HANDOVER.at+0.8) }; } }
       const buf=new Uint8Array(await new Blob(parts,{type:'audio/webm'}).arrayBuffer()); let bin=''; for(let i=0;i<buf.length;i+=0x8000) bin+=String.fromCharCode.apply(null, buf.subarray(i,i+0x8000));
-      return { mimeType:'audio/webm', data:btoa(bin), seconds, style:curStyle&&(curStyle.name||curStyle.station)||null, beat:musicBeat(), firstDownbeat:firstBar, startBar:atBar, section, analysis };
+      // the handover, timed in seconds from the recording's start (the analysis's own times: its curve, its gaps)
+      const lag0=cap&&cap.t0!=null ? cap.t0-ct0 : 0, rel=t=>t==null ? null : +(t-ct0-lag0).toFixed(3);
+      const ho=handover!=null ? Object.assign({}, HANDOVER||{}, {asked:rel(hoAt), at:HANDOVER ? rel(HANDOVER.at) : null, firstDownbeat:firstBar==null ? null : +(firstBar-lag0).toFixed(3)}, hoM ? {measured:hoM} : {}) : null;
+      const hNow=curStyle&&curStyle.engine ? producedStations[curStyle.engine] : null;
+      return { mimeType:'audio/webm', data:btoa(bin), seconds, style:curStyle&&(curStyle.name||curStyle.station)||null, beat:musicBeat(), firstDownbeat:firstBar, startBar:atBar, section, analysis,
+        ...(ho ? { handover:ho, after:{ style:curStyle&&(curStyle.name||curStyle.station)||null, bar:hNow&&hNow.running ? hNow.bar : null, section:hNow&&hNow.running ? hNow.sectionId : null } } : {}) };
     },
 
     /* — AUDIT: what on this course is where it shouldn't be. Every piece of scenery (each instance of an instanced batch
@@ -113896,7 +114519,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         const lane=((((r.you && typeof at==='number' && k>0)? k-1 : k)%3)-1)*Math.min(6, HW*0.4);   // (a staged place sits in the tow of the racer ahead)
         r.x=sp.p.x+sp.n.x*lane; r.z=sp.p.z+sp.n.z*lane; r.y=sp.p.y+Math.sin(sp.bank||0)*lane+HOVER_H; r.surfY=r.y-HOVER_H;
         r.head=Math.atan2(sp.t.x, sp.t.z); r.idx=idx; r.lap=lap; r.prog=u; r.total=lap+u; r._cp=trackLoop && u>0.4;
-        r.spd=Math.max(r.spd||0, MAXV*0.75); r.air=false; r.vy=0; r.hop=0; r.spinT=0; r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r.offT=0; if(r.flier){ flyDown(r); r._fb=null; }
+        r.spd=Math.max(r.spd||0, MAXV*0.75); r.air=false; r.vy=0; r.hop=0; r.spinT=0; r.drift=0; r.driftDir=0; r.driftCharge=0; r.slip=0; r.offT=0; if(r.flier){ flyDown(r); r._fb=null; r._ri=null; r._off=false; r._ret=null; r._free=false; r._tube=false; r._hiOK=false; }
         r.finished=false; r.draft=0; r.draftCharge=0; });
       rank(); const m=me(); if(m) m._camSnap=true; CAMFX.prevHead=null; CAMFX.px=null; SIM.warped=3;
       syncObjects(0, SIM.manual?SIM.t:performance.now()/1000);
@@ -113992,14 +114615,22 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       // fly: stage a flier's flight (see FLY). {on:false} throws the switch (fliers are karts; true: fliers again). {quiet:true} has the rivals use no items. {height:h} puts
       // YOUR racer (or `racer`) h above his riding height, flying on his own wings (glide:true as if Flap were already held, so a
       // held key glides and does not beat; vy: his vertical speed); {hazard:d} lays a spin hazard on the road d ahead of him
-      let flew; if(fly){ if(fly.on!==undefined) flySwitch(!!fly.on);
+      let flew; if(fly){ if(fly.on!==undefined) flySwitch(!!fly.on); if(fly.free!==undefined) freeSwitch(!!fly.free);   // (free: the free-flight switch, see FREE)
         if(fly.quiet!==undefined) for(const o of racers) if(!o.you){ o.aiDelay=fly.quiet?1e9:0; if(fly.quiet) o.item=null; }   // (quiet: the rivals keep their items to themselves, so a staged flight is not ended by a stray shot)
         const m=racers.find(r=>fly.racer?(r.name===fly.racer||r.id===fly.racer):r.you); if(!m) throw new Error('no such racer');
         if(fly.height!==undefined){ if(!m.flier) throw new Error(m.name+' is not a flier'); if(state!=='race') throw new Error('no race is running');
           const h=Math.max(0,+fly.height||0); m.y=flyGround(m)+h; m.vy=+fly.vy||0; m.air=h>0; m._flyOwn=h>0; m.flyLaunch='flap'; m.glide=0; m.stoop=0; m._flyDrop=0; m._fWas=!!fly.glide; m._fIn=!!fly.glide; m.spinT=0; }
         if(fly.hazard!==undefined){ const d=+fly.hazard||40, bx=m.x+Math.sin(m.head)*d, bz=m.z+Math.cos(m.head)*d, i=nearest(bx,bz,m.y), mesh=new T.Mesh(new T.IcosahedronGeometry(3,0), new T.MeshPhongMaterial({color:0xb06dff,emissive:0x3a1a66,flatShading:true}));
           mesh.position.set(bx, SAMP[i].p.y+2.5, bz); scene.add(mesh); hazards.push({mesh, x:bx, z:bz, life:+fly.life||8, owner:null, arm:0}); }
-        flew={ on:FLY_ON, racer:m.name, flier:!!m.flier, ...(m.flier?flyView(m):{}) }; }
+        // free flight (see FREE): {free:false} throws its switch (the corridor flight as it was; true: free again). {place:{x,z,y,head}}
+        // puts him in the air on his own wings at that place in the world (y: his height there; head: his heading, radians).
+        // {look:u} (a lap fraction, or 'marker', or {x,z}) reports where that is from him: how far, and how far he has to turn (+ left)
+        if(fly.place){ if(!m.flier) throw new Error(m.name+' is not a flier'); if(state!=='race') throw new Error('no race is running'); const q=fly.place;
+          m.x=+q.x; m.z=+q.z; if(q.head!==undefined) m.head=+q.head; m.air=true; m._flyOwn=true; m.flyLaunch='flap'; m.vy=+q.vy||0; m.glide=0; m.stoop=0; m._flyDrop=0; m._fWas=!!q.glide; m._fIn=!!q.glide; m.spinT=0; m._tube=false; m._ret=null;
+          m.idx=nearest(m.x,m.z,null); m._free=freeOK(m); m._fe=m._free; if(q.spd!==undefined) m.spd=+q.spd; { const g0=m._free ? freeGround(m).g0 : flyGround(m); m.y=q.y!==undefined ? Math.max(g0+0.2, +q.y) : g0+(m._free ? 20 : 10); m.surfY=g0-HOVER_H; } m._camSnap=true; CAMFX.px=null; }   // (never under the floor there)
+        let look; if(fly.look!==undefined){ const L=fly.look, s=L==='marker' ? SAMP[m._ri|0] : typeof L==='number' ? SAMP[Math.max(0,Math.min(STEPS-1,Math.round((((L%1)+1)%1)*(trackLoop?STEPS:STEPS-1))%STEPS))] : null, tx=s ? s.p.x : +L.x, tz=s ? s.p.z : +L.z;
+          look={ x:Math.round(tx*10)/10, z:Math.round(tz*10)/10, y:s ? Math.round(s.p.y*10)/10 : null, dist:Math.round(Math.hypot(tx-m.x,tz-m.z)*10)/10, turn:Math.round(angDiff(Math.atan2(tx-m.x,tz-m.z), m.head)*1000)/1000, ...(s?{ n:[+s.n.x.toFixed(3),+s.n.z.toFixed(3)], t:[+s.t.x.toFixed(3),+s.t.z.toFixed(3)] }:{}) }; }
+        flew={ on:FLY_ON, racer:m.name, flier:!!m.flier, ...(m.flier?flyView(m):{}), ...(look?{look}:{}) }; }
       // shove: push YOUR racer's body while it stands, [sideways (+ to its right), forward (+ ahead)] in rad/s of lean, to see how
       // it keeps its balance (a racer with a balance model answers it: Big Shot Darius)
       if(shove!==undefined){ const m=racers.find(r=>r.you); if(!m || state!=='race') throw new Error('no race is running'); const v=Array.isArray(shove) ? shove : [0,+shove||0];
