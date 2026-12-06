@@ -1762,6 +1762,29 @@
     flex-direction:column-reverse;gap:3px;cursor:pointer;border-bottom-width:4px;padding:0;}
   body:not(.touch) #flapbtn .wk{display:block;font-family:inherit;font-size:28px;font-weight:700;line-height:1;letter-spacing:0;padding:0;border:0;background:none;color:inherit;}
   body:not(.touch) #flapbtn .wl{font-size:8.5px;letter-spacing:.18em;opacity:.8;}
+  /* FREE FLIGHT's HUD (FREE, in the script): while your flier is off the course the race is not counting him, and says so.
+     A chip under the item slot (OFF COURSE, and how to come back: a tap on it, or R, carries him to the marker; the last
+     seconds before he is carried back anyway are counted on it), the lap and the place dimmed, and an arrow at the edge of
+     the screen toward the marker when the marker itself is out of the picture. In his own colour (--fc, set from his hue). */
+  #freechip{position:absolute;top:calc(62px + var(--st));left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:1px;
+    padding:6px 13px 5px;border-radius:12px;border:2px solid var(--fc,#ff8a3c);background:rgba(20,10,4,.82);color:#fff;font-family:inherit;
+    letter-spacing:.2em;text-transform:uppercase;font-size:12px;font-weight:700;line-height:1.15;white-space:nowrap;pointer-events:auto;cursor:pointer;touch-action:none;
+    box-shadow:0 0 16px color-mix(in srgb, var(--fc,#ff8a3c) 45%, transparent);text-shadow:0 1px 2px rgba(0,0,0,.8);}
+  #freechip.on{display:flex;animation:freechipIn .28s cubic-bezier(.2,1.4,.4,1);}
+  #freechip b{display:flex;align-items:center;gap:7px;font-weight:700;}
+  #freechip b::before{content:'';width:9px;height:9px;border-radius:50%;border:2px solid var(--fc,#ff8a3c);box-sizing:border-box;animation:freechipDot 1s ease-in-out infinite;}
+  #freechip i{font-style:normal;font-size:8.5px;letter-spacing:.24em;color:var(--fc,#ff8a3c);font-weight:400;}
+  #freechip.warn{background:var(--fc,#ff8a3c);color:#1a0d04;text-shadow:none;}
+  #freechip.warn i{color:#1a0d04;font-weight:700;} #freechip.warn b::before{border-color:#1a0d04;}
+  @keyframes freechipIn{from{transform:translateX(-50%) scale(.6);opacity:0;}to{transform:translateX(-50%) scale(1);opacity:1;}}
+  @keyframes freechipDot{0%,100%{transform:scale(.7);opacity:.6;}50%{transform:scale(1.15);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){ #freechip.on,#freechip b::before{animation:none;} }
+  #ui.offcourse #lap,#ui.offcourse #pos{opacity:.42;}
+  #freearrow{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;display:none;pointer-events:auto;cursor:pointer;touch-action:none;will-change:transform;}
+  #freearrow.on{display:block;}
+  #freearrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));}
+  body.spectating #freechip,body.spectating #freearrow{display:none!important;}
+  @media (orientation:landscape) and (max-height:500px){ #freechip{top:calc(52px + var(--st));font-size:11px;padding:4px 11px;} }
   /* Ariadne: no minimap and no distance readout — your place alone, where the lap counter sits,
      and the standings list moves up into the map's corner */
   body.maze-course:not(.maze-radar) #mapwrap, body.maze-course #lap{display:none;}
@@ -2397,6 +2420,8 @@
   <div class="pad" id="itemWrap"><button class="btn" id="fire">Item</button></div>
   <button class="btn pad nojoy" id="whipbtn" title="Tail whip (J)"><span class="wl">Whip!</span><kbd class="wk">J</kbd></button>
   <button class="btn pad nojoy" id="flapbtn" title="Flap (I): press to beat, hold to glide" style="display:none"><span class="wl">Flap</span><kbd class="wk">I</kbd></button>
+  <button class="nojoy" id="freechip" title="Off course: the race is not counting you. Tap (R) to go back to the marker" aria-live="polite"><b>Off course</b><i id="freechipsub">tap to return</i></button>
+  <div class="nojoy" id="freearrow" title="The way back to the course" aria-hidden="true"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="var(--fc,#ff8a3c)" stroke="#fff" stroke-width="2.5"/><path d="M14 27 L23 15 L32 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <!-- mirrored action buttons in the lower-LEFT corner -->
   <div class="pad" id="actL"><button class="btn" id="driftL">Drift</button></div>
   <div class="pad" id="itemWrapL"><button class="btn" id="fireL">Item</button></div>
@@ -104866,14 +104891,16 @@ function flyCamWant(me,want,back,dt){
   let fh=p+(h-p)*Math.min(1,F.CAM_EASE*dt); if(me._camSnap) fh=h; if(fh<0.02 && !h) fh=0;
   let fa=(CAMFX.fa||0)+((on ? 1 : 0)-(CAMFX.fa||0))*Math.min(1,F.CAM_EASE*0.4*dt); if(me._camSnap) fa=on ? 1 : 0; if(fa<0.002 && !on) fa=0;   // (on his wings: eased in and out)
   // ...in or near a tunnel it is the road's own view raised by his height (he keeps low enough there for it: LENS), eased in
-  const tw0=flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
+  const tw0=me._free ? 0 : flyTubeW(me.idx), tw=CAMFX.tw=(CAMFX.tw==null || me._camSnap) ? tw0 : CAMFX.tw+(tw0-CAMFX.tw)*Math.min(1,4*dt), up=F.CAM_UP+(1-F.CAM_UP)*tw, ft=1-tw;
+  const ff=CAMFX.ff=me._camSnap ? (me._free ? 1 : 0) : (CAMFX.ff||0)+((me._free ? 1 : 0)-(CAMFX.ff||0))*Math.min(1,2.5*dt);   // (flying free: eased in and out, see FREE.CAM_OUT)
   CAMFX.fh=fh; CAMFX.fa=fa; if(!fh && !p && !fa) return 0;
   camera.position.y-=(fh-p)*0.85*(1-up);   // (the ride-along takes 0.85 of his own climb at once: its share of this goes back)
-  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK*ft+fa*(F.CAM_AIR[0]+F.CAM_TUBE_BACK*tw); want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft; want.x+=back.x/bl*bk; want.z+=back.z/bl*bk;   // (his spread wings want the lens drawn back everywhere: in a tunnel too)
+  const bl=Math.hypot(back.x,back.z)||1, bk=fh*F.CAM_BACK*ft+fa*(F.CAM_AIR[0]+F.CAM_TUBE_BACK*tw); want.y-=fh*(1-up)-fa*F.CAM_AIR[1]*ft-ff*FREE.CAM_OUT[1]; want.x+=back.x/bl*(bk+ff*FREE.CAM_OUT[0]); want.z+=back.z/bl*(bk+ff*FREE.CAM_OUT[0]);   // (his spread wings want the lens drawn back everywhere: in a tunnel too)
   return fh||1e-6;
 }
 // his shadow's ring no lower in the picture than RING_Y below its middle: the aim is lowered as far as that needs (eased in off the road)
 function flyRingKeep(me, look, fh){
+  if(me._free){ fh*=freeRingW(me); if(!(fh>0.01)) return; }   // (flying free: only while his shadow's ring is there to keep, see FREE)
   const cp=camera.position, sy=(me.surfY!==undefined ? me.surfY : me.y-HOVER_H), dx=me.x-cp.x, dz=me.z-cp.z, hs=Math.hypot(dx,dz)||1;
   const lx=look.x-cp.x, lz=look.z-cp.z, hl=Math.hypot(lx,lz)||1, t=Math.tan(camera.fov*Math.PI/360);
   const pS=Math.atan2(sy-cp.y, hs), allow=pS+Math.atan(FLY.RING_Y*t), pL=Math.atan2(look.y-cp.y, hl);
@@ -104882,6 +104909,7 @@ function flyRingKeep(me, look, fh){
 // same ceiling he has, with what he needs of it given back; a ring is a circle in the world, about the middle of the road)
 function flyCamHold(me){
   if(!(CAMFX.fh>0 || CAMFX.fa>0)) return;
+  if(me._free){ freeCamHold(me); return; }   // (flying free the lens is held by the world's floor and its outer bound, not by a road: see FREE)
   const N=SAMP.length, i0=((me.idx|0)%N+N)%N, cp=camera.position, F=FLY; let bi=i0, bd=1e18;
   for(let m=-30;m<=6;m++){ let i=i0+m; if(trackLoop) i=((i%N)+N)%N; else if(i<0 || i>=N) continue; const s=SAMP[i], dx=s.p.x-cp.x, dz=s.p.z-cp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; bi=i; } }
   const s=SAMP[bi], R=flyRoof(); let lat=(cp.x-s.p.x)*s.n.x+(cp.z-s.p.z)*s.n.z;
@@ -105020,6 +105048,9 @@ const FREE={
   // the camera (freeCam): see there
   CAM_RING:[26,60],  // his shadow's ring is kept in the picture up to the first of these heights and let go by the second
   CAM_SLACK:70,      // the lens may stand this far outside the outer bound (behind him as he is turned back)
+  CAM_OUT:[9,3.5],   // flying free the lens stands this much further back and higher than in the corridor: his banked wings inside an upright phone's frame, and more of the world in it
+  CAM_FOLLOW:9,      // how closely the lens keeps behind him (1/s: the chase lens's own is 4, an upright phone's 5.5), so a long turn at full lock does not carry him to the edge of the picture
+  CAM_DIVE:[0.1,12,5],   // the aim leans after his vertical speed by this much of it, no more than this far down, nor this far up
   // BY COURSE (its name): margin (the outer bound), ceil (the ceiling over its highest road), floor (the lowest the floor
   // may lie, in the world's own height: over a sea or a ground plane). Found by flying each course: see the survey
   COURSE:{}
@@ -105084,7 +105115,8 @@ function freeGround(r){
   const road=a.y+(b.y-a.y)*tf+Math.sin(bank)*lc, al=Math.abs(lat), far=Math.hypot(r.x-(a.x+vx*tf), r.z-(a.z+vz*tf));   // (far: from the road's own line, so past the end of an open course counts as away from it)
   const u=Math.max(0,Math.min(1,(Math.max(al,far)-L)/(HW*FREE.EDGE))), bl=u*u*(3-2*u), Fd=freeField(r.x, r.z, i0, W.skipN);
   let fl=road+(Fd.t-road)*bl; const ob=Fd.e>fl+0.5; if(Fd.e>fl) fl=Fd.e; if(fl<W.base) fl=W.base;
-  O.g0=fl+HOVER_H; O.ceil=W.top-O.g0; O.land=bl===0 && !ob; O.skim=FREE.SKIM*(ob ? 1 : bl); O.lat=lat; O.edge=bl; r._fedge=ob ? 1 : bl;
+  const hold=!!(r._off && r._fIn && !r._sIn);   // (off course, with Flap held, he skims a road as he skims the floor: he lands on one by letting go, not by crossing it)
+  O.g0=fl+HOVER_H; O.ceil=W.top-O.g0; O.land=bl===0 && !ob && !hold; O.skim=FREE.SKIM*(ob ? 1 : hold ? Math.max(bl,0.5) : bl); O.lat=lat; O.edge=bl; r._fedge=ob ? 1 : bl;
   return O;
 }
 // the outer bound: turned back towards the course over the last SOFT of it, and never past its edge
@@ -105118,19 +105150,20 @@ function freeProg(r,denom){
   if(!off){ r._offG=(r._offG||0)+1/60; if(r._offG<F.GRACE) return -1; freeLeft(r); }
   return -1;
 }
-function freeLeft(r){ r._off=true; r._offT=0; r._ob=0; if(r.you){ showToast('Off course','t-red'); freeHud(r,true); } }
+function freeLeft(r){ r._off=true; r._offT=0; r._ob=0; }   // (the HUD's chip says so: freeFrame)
 function freeBack(r){ r._off=false; r._offT=0; r._offG=0; if(r._ob){ r.boostT=0; r._ob=0; }   // (a boost taken out there is not kept)
-  if(r.you){ showToast('Back on course','t-green'); freeHud(r,false); } }
+  if(r.you) showToast('Back on course','t-green'); }
 // ---- once a step, before anything else of his: may he fly free, and is it time to carry him back? Returns true when it
 // has flown him itself this step (the way back)
 function freeGate(r,dt){
-  if(!freeOK(r)){ if(r._fe){ r._fe=false; r._free=false; r._tube=false; r._off=false; r._ri=null; r._ret=null; r._hiOK=false; if(r.you) freeHud(r,false); } return false; }
+  if(!freeOK(r)){ if(r._fe){ r._fe=false; r._free=false; r._tube=false; r._off=false; r._ri=null; r._ret=null; r._hiOK=false; } return false; }
   r._fe=true;
   if(r._ret){ freeReturn(r,dt); return true; }
   if(!(r.air && r._flyOwn)){ r._free=false; r._tube=false; }
   if(!(r.spinT>0)) r._hitT=0;
-  if(r._off){ r._offT=(r._offT||0)+dt; const over=racers.some(o=>o!==r && o.finished && !o.spectator);
-    if(r._offT>(over ? FREE.OVER_T : FREE.AWAY)){ freeRetStart(r, over ? 'over' : 'away'); freeReturn(r,dt); return true; } }
+  if(r._off){ r._offT=(r._offT||0)+dt; const over=racers.some(o=>o!==r && o.finished && !o.spectator), call=FREE_M.call || keys.has('r'); FREE_M.call=false;
+    if(call || r._offT>(over ? FREE.OVER_T : FREE.AWAY)){ freeRetStart(r, call ? 'call' : over ? 'over' : 'away'); freeReturn(r,dt); return true; } }
+  else FREE_M.call=false;
   return false;
 }
 // hit in the air while flying free: over a road he falls to it as any flier does (false: flyFall has him); away from any
@@ -105171,8 +105204,85 @@ function freeView(r){ const f=v=>Math.round(v*100)/100, W=(typeof SAMP!=='undefi
   return { on:FREE_ON, may:!!r._fe, free:!!r._free, tube:!!r._tube, offCourse:!!r._off, away:f(r._offT||0), returning:r._ret ? r._ret.why : null, y:f(r.y), floor:f((r.surfY||0)+HOVER_H),
     at:f(freeU(r)), place:i==null ? null : f(i/(trackLoop ? STEPS : Math.max(1,STEPS-1))), marker:(r._off && i!=null && SAMP[i]) ? { x:f(SAMP[i].p.x), y:f(SAMP[i].p.y), z:f(SAMP[i].p.z) } : null,
     bound:W ? { x:[f(W.x0),f(W.x1)], z:[f(W.z0),f(W.z1)], top:f(W.top) } : null, turnedBack:f(r._fbound||0) }; }
-// (the HUD, the marker and the camera of free flight are further down: freeHud, freeMark, freeCam)
-function freeHud(r,off){}
+// ---- THE HUD AND THE MARKER of free flight: what tells the player the race is not counting him, and where to go back to.
+// In the world, at the place he left: a hoop standing across the road (it faces along the road, so it shows which way the
+// course runs), three chevrons on the road beyond it marching the way the course runs (they are what is seen from above),
+// and a beam over it with a pin on top (what is seen from far). In his own colour and white, unlit, clear of the fog. On the
+// screen: the chip (OFF COURSE), the lap and place dimmed, an arrow at the edge toward the marker while the marker is out
+// of the picture, and on the minimap the marker's ring where his place stands, with his own dot ringed.
+const FREE_M={ g:null, hue:null, call:false, on:false, arrow:false, warn:null, sub:'', v:new T.Vector3() };
+function freeHud(r,off){
+  const M=FREE_M, ui=$('ui'), chip=$('freechip'); if(!ui || !chip) return;
+  if(off && !M.on){ ui.style.setProperty('--fc', 'hsl('+(r.hue||23)+' 95% 56%)'); M.warn=null; M.sub=''; }
+  M.on=!!off; ui.classList.toggle('offcourse', M.on); chip.classList.toggle('on', M.on); if(!M.on){ chip.classList.remove('warn'); const a=$('freearrow'); if(a) a.classList.remove('on'); M.arrow=false; M.call=false; }
+}
+function freeMarkBuild(hue){
+  const g=new T.Group(); g.name='free-marker'; const col=new T.Color().setHSL(hue/360, 0.95, 0.56), R=FREE.HOOP_R, B=FREE.BEAM;
+  const mat=(c,o,add)=>new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, fog:false, depthWrite:false, side:T.DoubleSide, blending:add ? T.AdditiveBlending : T.NormalBlending});
+  const halo=new T.Mesh(new T.TorusGeometry(R,2.6,10,64), mat(col,0.6)); halo.position.y=FREE.HOOP_Y; halo.name='free-halo'; g.add(halo);
+  const hoop=new T.Mesh(new T.TorusGeometry(R,1.05,10,64), mat(0xffffff,1)); hoop.position.y=FREE.HOOP_Y; g.add(hoop);
+  const sh=new T.Shape(), w=HW*0.62, d=10, t=4.6; sh.moveTo(-w,0); sh.lineTo(0,d); sh.lineTo(w,0); sh.lineTo(w,-t); sh.lineTo(0,d-t); sh.lineTo(-w,-t); sh.closePath();
+  const cg=new T.ShapeGeometry(sh); cg.rotateX(Math.PI/2); const chev=[];
+  for(let k=0;k<3;k++){ const m=new T.Mesh(cg, mat(k===1 ? 0xffffff : col, 0.9)); m.material.polygonOffset=true; m.material.polygonOffsetFactor=-2; m.material.polygonOffsetUnits=-4; m.position.set(0, 0.7, 8+k*15); g.add(m); chev.push(m); }
+  const beam=new T.Mesh(new T.CylinderGeometry(1.2,1.2,B,12,1,true), mat(col,0.75,true)); beam.position.y=FREE.HOOP_Y+R+B/2; g.add(beam);
+  const glow=new T.Mesh(new T.CylinderGeometry(4.5,4.5,B,12,1,true), mat(col,0.16,true)); glow.position.y=beam.position.y; g.add(glow);
+  const pin=new T.Mesh(new T.ConeGeometry(6,11,4), mat(0xffffff,1)); pin.rotation.x=Math.PI; pin.position.y=FREE.HOOP_Y+R+9; g.add(pin);
+  g.userData={halo, chev, beam, glow, pin}; g.visible=false; g.traverse(o=>{ o.frustumCulled=false; o.renderOrder=6; }); scene.add(g); return g;
+}
+// once a drawn frame: the marker stood where his place is, the arrow toward it, the chip's countdown
+function freeFrame(tsec){
+  const M=FREE_M, me=racers.find(r=>r.you), on=!!(me && me._fe && me._off && state==='race' && !me.finished && SAMP[me._ri|0]);
+  if(M.on!==on && me) freeHud(me,on); else if(!me && M.on) freeHud({},false);
+  if(!on){ if(M.g) M.g.visible=false; return; }
+  if(!M.g || M.hue!==me.hue){ if(M.g){ scene.remove(M.g); disposeObject(M.g); } M.g=freeMarkBuild(me.hue||23); M.hue=me.hue; }
+  const g=M.g, U=g.userData, s=SAMP[me._ri|0], cp=camera.position, d=Math.hypot(s.p.x-cp.x, s.p.y-cp.y, s.p.z-cp.z), far=Math.max(1, d/240), pu=0.5+0.5*Math.sin(tsec*5);
+  g.visible=true; g.position.copy(s.p); g.rotation.y=Math.atan2(s.t.x, s.t.z);
+  U.halo.scale.setScalar(1+0.035*pu); U.halo.material.opacity=0.45+0.3*pu;
+  for(let k=0;k<3;k++){ const q=(tsec*1.6-k*0.33)%1, a=(q+1)%1; U.chev[k].material.opacity=0.35+0.65*Math.max(0,1-a*1.6); }
+  U.beam.scale.set(far,1,far); U.glow.scale.set(far,1,far); U.pin.scale.setScalar(Math.max(1,far*0.8)); U.pin.position.y=FREE.HOOP_Y+FREE.HOOP_R+9*Math.max(1,far*0.8)+1.5*pu; U.pin.rotation.y=tsec*1.4;
+  // the arrow at the screen's edge, while the marker is out of the picture
+  const el=$('freearrow'); if(el){ const v=M.v.set(s.p.x, s.p.y+FREE.HOOP_Y, s.p.z).applyMatrix4(camera.matrixWorldInverse), W=_vw||innerWidth, Hh=_vh||innerHeight;
+    const t=Math.tan(camera.fov*Math.PI/360), nx=v.z<0 ? v.x/(-v.z*t*camera.aspect) : 0, ny=v.z<0 ? v.y/(-v.z*t) : 0, seen=v.z<0 && Math.abs(nx)<0.9 && ny<0.82 && ny>-0.55;
+    if(seen){ if(M.arrow){ el.classList.remove('on'); M.arrow=false; } }
+    else { let dx=v.x, dy=-v.y; if(v.z<0){ dx=nx; dy=-ny/ (camera.aspect||1); } const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;   // (the way to it on the screen: for a marker behind the lens, the way to turn)
+      const touchy=document.body.classList.contains('touch'), x0=30, x1=W-30, y0=Math.min(Hh*0.3, 118), y1=Hh-(touchy ? Math.min(Hh*0.42, 300) : 96), cx=W/2, cy=(y0+y1)/2;
+      const k=Math.min(dx>0 ? (x1-cx)/dx : dx<0 ? (x0-cx)/dx : 1e9, dy>0 ? (y1-cy)/dy : dy<0 ? (y0-cy)/dy : 1e9);
+      el.style.transform='translate('+(cx+dx*k).toFixed(1)+'px,'+(cy+dy*k).toFixed(1)+'px) rotate('+(Math.atan2(dx,-dy)*180/Math.PI).toFixed(1)+'deg)';
+      if(!M.arrow){ el.classList.add('on'); M.arrow=true; } } }
+  // the chip: how to come back, and the last seconds before he is carried back counted
+  const over=racers.some(o=>o!==me && o.finished && !o.spectator), left=(over ? FREE.OVER_T : FREE.AWAY)-(me._offT||0), warn=left<=FREE.WARN, chip=$('freechip'), sub=$('freechipsub');
+  if(chip && sub){ const txt=warn ? 'back in '+Math.max(0,Math.ceil(left)) : (document.body.classList.contains('touch') ? 'tap to return' : 'R to return');
+    if(txt!==M.sub){ sub.textContent=txt; M.sub=txt; } if(warn!==M.warn){ chip.classList.toggle('warn', warn); M.warn=warn; } }
+}
+// the minimap: the marker where his place stands (a ring, and a tick the way the course runs), and his own dot ringed
+function freeMap(g,X,Z,W){
+  const me=racers.find(r=>r.you); if(!me || !me._off || !me._fe) return; const s=SAMP[me._ri|0]; if(!s) return;
+  const col='hsl('+(me.hue||23)+' 95% 60%)', mx0=X(s.p.x), mz0=Z(s.p.z), pu=0.5+0.5*Math.sin((SIM.manual ? SIM.t : performance.now()/1000)*5), tl=Math.hypot(s.t.x,s.t.z)||1;
+  g.save(); g.lineWidth=2.4; g.strokeStyle=col; g.shadowColor=col; g.shadowBlur=6;
+  g.beginPath(); g.arc(mx0,mz0,5.5+1.5*pu,0,7); g.stroke();
+  g.beginPath(); g.moveTo(mx0+s.t.x/tl*7, mz0+s.t.z/tl*7); g.lineTo(mx0+s.t.x/tl*13, mz0+s.t.z/tl*13); g.stroke();
+  // his own dot: ringed in the same colour, and held at the map's edge when he is beyond it
+  const px=Math.max(5,Math.min(W-5,X(me.x))), pz=Math.max(5,Math.min(W-5,Z(me.z)));
+  g.shadowBlur=0; g.setLineDash([3,3]); g.lineWidth=1.2; g.globalAlpha=0.7; g.beginPath(); g.moveTo(px,pz); g.lineTo(mx0,mz0); g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+  g.beginPath(); g.arc(px,pz,4.5,0,7); g.fillStyle='#fff'; g.fill(); g.lineWidth=2; g.beginPath(); g.arc(px,pz,7,0,7); g.stroke();
+  g.restore();
+}
+{ const call=e=>{ e.preventDefault(); e.stopPropagation(); FREE_M.call=true; };
+  for(const id of ['freechip','freearrow']){ const el=$(id); if(el){ el.addEventListener('pointerdown',call); el.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); }); } } }
+// ---- THE CAMERA of free flight. The chase lens is the corridor flight's own (flyCamWant: above and behind him, looking
+// down on his back, the world ahead in the top of the picture), with what tied it to the road taken away: it is held over
+// the world's floor where the lens itself is and inside the outer bound (a little outside it, behind him as he is turned
+// back), it keeps his shadow's ring in the picture only while there is one, and it leans its aim after his climb or dive.
+function freeCamHold(me){
+  const cp=camera.position, W=freeWorld(), Fd=freeField(cp.x, cp.z, -1, 0), fl=Math.max(Fd.t, Fd.e, W.base)+FLY.CAM_FLOOR, S=FREE.CAM_SLACK;
+  if(cp.y<fl) cp.y=fl;
+  if(cp.x<W.x0-S) cp.x=W.x0-S; else if(cp.x>W.x1+S) cp.x=W.x1+S; if(cp.z<W.z0-S) cp.z=W.z0-S; else if(cp.z>W.z1+S) cp.z=W.z1+S;
+}
+function freeRingW(me){ const h=Math.max(0,flyH(me)), u=Math.max(0,Math.min(1,(h-FREE.CAM_RING[0])/(FREE.CAM_RING[1]-FREE.CAM_RING[0]))); return (1-(me._fedge||0))*(1-u*u*(3-2*u)); }
+function freeCamLook(me,dt){
+  const want=(me._free && !me._ret) ? Math.max(-FREE.CAM_DIVE[1], Math.min(FREE.CAM_DIVE[2], (me.vy||0)*FREE.CAM_DIVE[0])) : 0;
+  CAMFX.fvy=(CAMFX.fvy||0)+(want-(CAMFX.fvy||0))*Math.min(1,3*dt); if(me._camSnap) CAMFX.fvy=0; return CAMFX.fvy;
+}
 // ---- end of FREE FLIGHT ----
 function updateRacer(r,dt){
   const H=r.hs||HANDLING_FLAT;   // this character's handling (see HANDLING)
@@ -107424,6 +107534,7 @@ function camRoadAhead(me, dist){
 const _csO={up:0, ahead:0, lat:0, pull:0};
 function camSee(me, head, back, mega, hold, dt){
   const P=PCAM, d=-back, sc=Math.max(1,me.obj && me.obj.scale.y||1), t=camTopOf(me)*sc, Q=camRoadAhead(me, P.see);
+  if(me._free){ const k=1-(me._fedge||0); Q.dy*=k; Q.lat*=k; }   // (flying free, away from the road, there is no road ahead to read: see FREE)
   // LOW WHILE THERE IS ROOM: just over the top of his own head (a low lens is what makes the road rush). It goes up only
   // where the road asks for it: where it drops away ahead (by as much as keeps that stretch in sight) and into a bend
   // sharp enough that he would stand in front of the way through it
@@ -107652,7 +107763,7 @@ function updateCameraCore(dt){
   const pc=(close || pcFar) && camera.aspect<0.8 ? PCAM : null;
   // tube mode: inside a tunnel the camera closes in tight and low — claustrophobic,
   // and it rolls with the berm bank so wall-riding reads through the lens too
-  const tube=state==='race' && TRACKS[selTrack].berm && tunnelAt(me.prog);
+  const tube=state==='race' && TRACKS[selTrack].berm && !me._free && tunnelAt(me._fe ? freeU(me) : me.prog);
   // mega: pull the camera back and up so growing 1.8x actually READS as huge,
   // plus a constant low rumble while it lasts
   if(mega) camShake=Math.max(camShake,0.09);
@@ -107677,9 +107788,9 @@ function updateCameraCore(dt){
   // a spectator's first frame, and each kart it switches to, is a cut: a lerp from wherever the lens sat
   // (the menu, or thirty units of road away) would sweep it through the scenery
   { const dx=me.x-(CAMFX.px??me.x), dy=me.y-CAMFX.py, dz=me.z-CAMFX.pz; CAMFX.px=me.x; CAMFX.py=me.y; CAMFX.pz=me.z;
-    if(!me._camSnap && dx*dx+dy*dy+dz*dz<1600) camera.position.x+=dx*0.85, camera.position.y+=dy*0.85, camera.position.z+=dz*0.85; }   // ride along (not across a respawn)
+    if(!me._camSnap && (dx*dx+dy*dy+dz*dz<1600 || me._ret)) camera.position.x+=dx*0.85, camera.position.y+=dy*0.85, camera.position.z+=dz*0.85; }   // ride along (not across a respawn)
   if(me._camSnap){ camera.position.copy(want); me._camSnap=false; }
-  else camera.position.lerp(want, Math.min(1,(see ? pc.follow : 4)*dt));
+  else camera.position.lerp(want, Math.min(1,(me._free ? FREE.CAM_FOLLOW : see ? pc.follow : 4)*dt));   // (flying free it keeps closer behind him: his turns are long and at full lock, see FREE)
   // ...and it never cuts the corner across the racer: when they turn about faster than the lens can go round (off a wall,
   // out of a respawn), easing straight to the new spot passes close over them. It is held out at most of its distance
   if(!tube && state==='race' && raceTime>2.5 && !me.finished){ const dx=camera.position.x-me.x, dz=camera.position.z-me.z, r=Math.hypot(dx,dz), rMin=0.62*Math.hypot(back.x,back.z);
@@ -107699,6 +107810,7 @@ function updateCameraCore(dt){
     if(dl>Math.PI) dl-=6.283185; else if(dl<-Math.PI) dl+=6.283185;
     if(Math.abs(dl)>pc.frame){ const rot=(dl>0 ? pc.frame : -pc.frame)-dl, c=Math.cos(rot), sn=Math.sin(rot); look.x=cx+lx*c+lz*sn; look.z=cz+lz*c-lx*sn; } }
   if(fh) look.y-=fh*(1-FLY.CAM_LOOK);
+  if(me._fe) look.y+=freeCamLook(me,dt);   // (flying free it looks where he is going: down into a stoop, see FREE)
   if(fh) flyRingKeep(me, look, fh);   // (...and his shadow's ring is kept above the touch buttons: see FLY.RING_Y)
   camAim(look.x,look.y,look.z);
   if(tube && me._bank) camera.rotateZ(_camRoll=-me._bank*0.28);   // lens rolls with the berm bank
@@ -107757,6 +107869,7 @@ function drawMap(){
     else { mx.beginPath(); mx.arc(X(r.x),Z(r.z),3,0,7);
       mx.fillStyle=`hsl(${r.hue} 80% 62%)`; mx.fill(); }
   }
+  freeMap(mx,X,Z,W);   // (a flier off the course: the marker where his place stands, see FREE)
 }
 /* Maze radar (a lab-settings toggle; on by default, showing the whole maze — Close-up and
    Off are a tap away): the walls are drawn once per maze into an offscreen canvas, ring by ring in the
@@ -108675,7 +108788,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(sim) try{ raceStep(dt); }catch(e){ fault('race', e); }   // (a cup's "leave?" question holds the race still; SIM.manual: an outside driver steps it — see raceStep)
   perfMark('sim');
   if(state==='count') countdownGlance(dt, now);
-  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
+  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); try{ freeFrame(tsec); }catch(e){ fault('free', e); } perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
   try{   // (the world's animation: a course's tick that throws stops only the rest of this, see FAULT)
   // keep the skydome centred on the viewer so it can never cross the far plane
   if(skyDome) skyDome.position.copy(camera.position);
