@@ -92443,7 +92443,7 @@ function tglTick(o, R, now, dt, S, C, q){
   const wCap=roomUp<40 ? Math.asin(ldClamp((roomUp+GF.CREST+GF.CLEAR-TGL_W.A0[1]-2.2)/reach,-0.3,0.99)) : 9;   // (the reach: the arm and the longest primary)
   wCapS[0]=Math.min(wCapS[0],wCap); wCapS[1]=Math.min(wCapS[1],wCap);
   D.roomUp=roomUp; D.wCap=wCap; D.wCapS=wCapS; D.wOut=wOut;
-  const landing=air && !stooping && roomUp>1.5 && (roomUp>=40 || hgt<(GF ? GF.BAND : 4)) && (tdn<0.4 || (flier && vyA<1 && hgt<2.4 && now-D.toT>0.5));
+  const landing=air && !stooping && roomUp>1.5 && (roomUp>=40 || hgt<(GF ? GF.BAND : 4)) && (tdn<0.4 || (flier && vyA<1 && hgt<2.4 && now-D.toT>0.5)) && !(R._free && (R._fedge||0)>0.5);   // (flying free, away from the road, there is nothing to land on: no flare, no feet reaching for it: see FREE)
   // ---- his EMOTION: from what his face is doing (so the wings and the face agree), eased in over a few tenths of a second
   { const t=D.et, EW=D.ew, f=D.emoF; t.cocky=t.angry=t.joyful=t.frightened=t.tired=t.smug=t.determined=0;
     if(f && t[f]!=null) t[f]=1; else if(P) t.cocky=1; else if(lost || cur==='tired' || cur==='lose') t.tired=1; else if(spin || cur==='take' || cur==='wary') t.frightened=1; else if(D.burst || cur==='angry' || cur==='passed' || cur==='hit') t.angry=1;
@@ -114426,7 +114426,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
         // {look:u} (a lap fraction, or 'marker', or {x,z}) reports where that is from him: how far, and how far he has to turn (+ left)
         if(fly.place){ if(!m.flier) throw new Error(m.name+' is not a flier'); if(state!=='race') throw new Error('no race is running'); const q=fly.place;
           m.x=+q.x; m.z=+q.z; if(q.head!==undefined) m.head=+q.head; m.air=true; m._flyOwn=true; m.flyLaunch='flap'; m.vy=+q.vy||0; m.glide=0; m.stoop=0; m._flyDrop=0; m._fWas=!!q.glide; m._fIn=!!q.glide; m.spinT=0; m._tube=false; m._ret=null;
-          m.idx=nearest(m.x,m.z,null); m._free=freeOK(m); m._fe=m._free; if(q.spd!==undefined) m.spd=+q.spd; m.y=q.y!==undefined ? +q.y : (m._free ? freeGround(m).g0+20 : flyGround(m)+10); m._camSnap=true; CAMFX.px=null; }
+          m.idx=nearest(m.x,m.z,null); m._free=freeOK(m); m._fe=m._free; if(q.spd!==undefined) m.spd=+q.spd; { const g0=m._free ? freeGround(m).g0 : flyGround(m); m.y=q.y!==undefined ? Math.max(g0+0.2, +q.y) : g0+(m._free ? 20 : 10); m.surfY=g0-HOVER_H; } m._camSnap=true; CAMFX.px=null; }   // (never under the floor there)
         let look; if(fly.look!==undefined){ const L=fly.look, s=L==='marker' ? SAMP[m._ri|0] : typeof L==='number' ? SAMP[Math.max(0,Math.min(STEPS-1,Math.round((((L%1)+1)%1)*(trackLoop?STEPS:STEPS-1))%STEPS))] : null, tx=s ? s.p.x : +L.x, tz=s ? s.p.z : +L.z;
           look={ x:Math.round(tx*10)/10, z:Math.round(tz*10)/10, y:s ? Math.round(s.p.y*10)/10 : null, dist:Math.round(Math.hypot(tx-m.x,tz-m.z)*10)/10, turn:Math.round(angDiff(Math.atan2(tx-m.x,tz-m.z), m.head)*1000)/1000, ...(s?{ n:[+s.n.x.toFixed(3),+s.n.z.toFixed(3)], t:[+s.t.x.toFixed(3),+s.t.z.toFixed(3)] }:{}) }; }
         flew={ on:FLY_ON, racer:m.name, flier:!!m.flier, ...(m.flier?flyView(m):{}), ...(look?{look}:{}) }; }
