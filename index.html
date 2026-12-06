@@ -1783,6 +1783,7 @@
   #freearrow{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;display:none;pointer-events:auto;cursor:pointer;touch-action:none;will-change:transform;}
   #freearrow.on{display:block;}
   #freearrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));}
+  body:not(.touch) #freechip{top:calc(72px + var(--st));}
   body.spectating #freechip,body.spectating #freearrow{display:none!important;}
   @media (orientation:landscape) and (max-height:500px){ #freechip{top:calc(52px + var(--st));font-size:11px;padding:4px 11px;} }
   /* Ariadne: no minimap and no distance readout — your place alone, where the lap counter sits,
@@ -2420,8 +2421,6 @@
   <div class="pad" id="itemWrap"><button class="btn" id="fire">Item</button></div>
   <button class="btn pad nojoy" id="whipbtn" title="Tail whip (J)"><span class="wl">Whip!</span><kbd class="wk">J</kbd></button>
   <button class="btn pad nojoy" id="flapbtn" title="Flap (I): press to beat, hold to glide" style="display:none"><span class="wl">Flap</span><kbd class="wk">I</kbd></button>
-  <button class="nojoy" id="freechip" title="Off course: the race is not counting you. Tap (R) to go back to the marker" aria-live="polite"><b>Off course</b><i id="freechipsub">tap to return</i></button>
-  <div class="nojoy" id="freearrow" title="The way back to the course" aria-hidden="true"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="var(--fc,#ff8a3c)" stroke="#fff" stroke-width="2.5"/><path d="M14 27 L23 15 L32 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <!-- mirrored action buttons in the lower-LEFT corner -->
   <div class="pad" id="actL"><button class="btn" id="driftL">Drift</button></div>
   <div class="pad" id="itemWrapL"><button class="btn" id="fireL">Item</button></div>
@@ -105010,6 +105009,20 @@ function flyView(r){ const s=SAMP[Math.max(0,Math.min(STEPS-1,r.idx|0))], f=v=>M
  *   boost pad, item box, ramp   on course only.
  *   a hit                 over a road he falls to it, as before; away from any road he is caught and carried back to the marker.
  *
+ * THE COURSE'S OWN GROUND (freeTerrain). Where a course draws ground (hills, a valley, a sea, a town's slab) its height is
+ * read once, the first time a flier flies free on it, into a grid over the outer bound, and is one more term of the floor: he
+ * flies over a hill, not inside it. Ground standing well over the road (a hill the road runs under) is a cover: his ceiling
+ * if he is under it, his floor if he is over it. Ground higher than the world's ceiling lifts the ceiling over itself.
+ *
+ * BY COURSE (FREE.COURSE): free flight's own numbers for a course (its ceiling, its outer bound), and whether it is on there
+ * at all (on:false leaves that course on the corridor flight, exactly as published). No course is changed for free flight.
+ *
+ * WHAT IT COSTS A RACE WITHOUT HIM: flag tests. Nothing of free flight is built at load: the world's tables (freeWorld) the
+ * first step a flier who may fly free takes, the ground's grid (freeTerrain) the first time he flies free, the marker's
+ * meshes and the HUD's chip and arrow the first time he leaves the course. Each frame of a race in which nobody may fly
+ * free tests FREE_M.may once and FREE_M.on once (the minimap); each racer's step tests a handful of his own flags
+ * (r.flier, r._fe, r._free, r._off, r._ret), all of them absent on a racer that is not a flier.
+ *
  * What the physics exposes, added to the flight contract's fields (a kit may read them, never write them):
  *   r._free   true while he flies free (not in a tube)         r._off   true while the race is not counting him
  *   r._ret    set while he is being carried back to the marker   r._fe   true for a flier who may fly free at all */
@@ -105060,12 +105073,22 @@ const FREE={
   CAM_OUT:[9,3.5],   // flying free the lens stands this much further back and higher than in the corridor: his banked wings inside an upright phone's frame, and more of the world in it
   CAM_FOLLOW:9,      // how closely the lens keeps behind him (1/s: the chase lens's own is 4, an upright phone's 5.5), so a long turn at full lock does not carry him to the edge of the picture
   CAM_DIVE:[0.1,12,5],   // the aim leans after his vertical speed by this much of it, no more than this far down, nor this far up
-  // BY COURSE (its name): margin (the outer bound), ceil (the ceiling over its highest road), floor (the lowest the floor
-  // may lie, in the world's own height: over a sea or a ground plane). Found by flying each course: see the survey
-  COURSE:{ Marina:{ceil:50, margin:200} }   // (Marina is indoors: a roof at 100, and the hall's walls 270 out)
+  // BY COURSE (its name): on (false: no free flight there, the corridor flight as published), margin (the outer bound),
+  // ceil (the ceiling over its highest road), floor (the lowest the floor may lie, in the world's own height), ground
+  // (false: its drawn ground is not read into the floor). Free flight's own numbers only: no course is changed for it
+  COURSE:{
+    Marina:{ceil:50, margin:200},            // indoors: a roof at 100 over the pool, and the hall's walls 270 out
+    Aurora:{margin:80}, Felicity:{margin:80},   // their land ends a little outside the road: beyond it there is only the sky's colour
+    // the four courses in the body's own haze (their fog ends at 560): from the full height there is more fog than course
+    Seraphina:{ceil:50}, Delilah:{ceil:50}, Bianca:{ceil:50}, Valentina:{ceil:50},
+    // ...and three whose haze leaves nothing to see from the air at any height (2000 across, fog to 560, an empty infield):
+    // free flight is off there, the corridor flight as published
+    Clara:{on:false}, Paige:{on:false}, Sienna:{on:false}
+  }
 };
 // may this racer fly free at all (now)?
-function freeOK(r){ return FREE_ON && !!r.flier && !!r.you && !r._corr && !MAZE && !r.finished && !r.spectator; }
+function freeOK(r){ return FREE_ON && !!r.flier && !!r.you && !r._corr && !MAZE && !r.finished && !r.spectator && freeHere(); }
+function freeHere(){ const row=FREE.COURSE[(TRACKS[selTrack]||{}).name]; return !(row && row.on===false); }   // (is free flight on for this course: FREE.COURSE)
 function freeU(r){ return (r.idx|0)/(trackLoop ? STEPS : Math.max(1,STEPS-1)); }   // where he IS along the lap (his place in the race may be frozen elsewhere)
 // ---- the world, measured once a course: its bounds, and for every road sample what stands there (the road, or a
 // tunnel's shell over it) and the gate under which a flier on the road is in the tube
@@ -105227,7 +105250,7 @@ function freeBack(r){ r._off=false; r._offT=0; r._offG=0; if(r._ob){ r.boostT=0;
 // has flown him itself this step (the way back)
 function freeGate(r,dt){
   if(!freeOK(r)){ if(r._fe){ r._fe=false; r._free=false; r._tube=false; r._off=false; r._ri=null; r._ret=null; r._hiOK=false; } return false; }
-  r._fe=true;
+  r._fe=true; FREE_M.may=true;
   if(r._ret){ freeReturn(r,dt); return true; }
   if(!(r.air && r._flyOwn)){ r._free=false; r._tube=false; }
   if(!(r.spinT>0)) r._hitT=0;
@@ -105271,7 +105294,7 @@ function freeReturn(r,dt){
 function freeSwitch(on){ FREE_ON=!!on; return FREE_ON; }
 // what the test bridge reports of free flight
 function freeView(r){ const f=v=>Math.round(v*100)/100, W=(typeof SAMP!=='undefined' && SAMP.length && !MAZE) ? freeWorld() : null, i=r._ri;
-  return { on:FREE_ON, may:!!r._fe, free:!!r._free, tube:!!r._tube, offCourse:!!r._off, away:f(r._off ? r._offT||0 : 0), returning:r._ret ? r._ret.why : null, y:f(r.y), floor:f((r.surfY||0)+HOVER_H),
+  return { on:FREE_ON, here:freeHere(), may:!!r._fe, free:!!r._free, tube:!!r._tube, offCourse:!!r._off, away:f(r._off ? r._offT||0 : 0), returning:r._ret ? r._ret.why : null, y:f(r.y), floor:f((r.surfY||0)+HOVER_H),
     at:f(freeU(r)), place:i==null ? null : f(i/(trackLoop ? STEPS : Math.max(1,STEPS-1))), marker:(r._off && i!=null && SAMP[i]) ? { x:f(SAMP[i].p.x), y:f(SAMP[i].p.y), z:f(SAMP[i].p.z) } : null,
     bound:W ? { x:[f(W.x0),f(W.x1)], z:[f(W.z0),f(W.z1)], top:f(W.top) } : null, turnedBack:f(r._fbound||0),
     x:f(r.x), z:f(r.z), head:f(r.head), road:W ? f(W.Y[r.idx|0]) : null, shell:(W && W.MND[r.idx|0]) ? { top:f(W.TOP[r.idx|0]-W.Y[r.idx|0]), half:f(W.WID[r.idx|0]) } : null }; }   // (road: the height of the road sample he is over or nearest; shell: a tunnel's there, its top over that road and its half-width)
@@ -105281,9 +105304,10 @@ function freeView(r){ const f=v=>Math.round(v*100)/100, W=(typeof SAMP!=='undefi
 // and a beam over it with a pin on top (what is seen from far). In his own colour and white, unlit, clear of the fog. On the
 // screen: the chip (OFF COURSE), the lap and place dimmed, an arrow at the edge toward the marker while the marker is out
 // of the picture, and on the minimap the marker's ring where his place stands, with his own dot ringed.
-const FREE_M={ g:null, hue:null, call:false, on:false, arrow:false, warn:null, sub:'', v:new T.Vector3() };
+// (the marker's meshes are built the first time a flier leaves the course, and only then)
+const FREE_M={ g:null, hue:null, call:false, on:false, may:false, arrow:false, warn:null, sub:'', v:new T.Vector3() };   // (may: somebody in this race may fly free; on: he is off the course now. A race without a flier tests the one and never the other)
 function freeHud(r,off){
-  const M=FREE_M, ui=$('ui'), chip=$('freechip'); if(!ui || !chip) return;
+  const M=FREE_M; if(off) freeDom(); const ui=$('ui'), chip=$('freechip'); if(!ui || !chip) return;
   if(off && !M.on){ ui.style.setProperty('--fc', 'hsl('+(r.hue||23)+' 95% 56%)'); M.warn=null; M.sub=''; }
   M.on=!!off; ui.classList.toggle('offcourse', M.on); chip.classList.toggle('on', M.on); if(!M.on){ chip.classList.remove('warn'); const a=$('freearrow'); if(a) a.classList.remove('on'); M.arrow=false; M.call=false; }
 }
@@ -105306,7 +105330,7 @@ function freeMarkBuild(hue){
 function freeFrame(tsec){
   const M=FREE_M, me=racers.find(r=>r.you), on=!!(me && me._fe && me._off && state==='race' && !me.finished && SAMP[me._ri|0]);
   if(M.on!==on && me) freeHud(me,on); else if(!me && M.on) freeHud({},false);
-  if(!on){ if(M.g) M.g.visible=false; return; }
+  if(!on){ if(M.g) M.g.visible=false; if(!(me && me._fe)) M.may=false; return; }   // (nobody here may fly free: this is not called again until somebody may)
   if(!M.g || M.hue!==me.hue){ if(M.g){ scene.remove(M.g); disposeObject(M.g); } M.g=freeMarkBuild(me.hue||23); M.hue=me.hue; }
   const g=M.g, U=g.userData, s=SAMP[me._ri|0], cp=camera.position, d=Math.hypot(s.p.x-cp.x, s.p.y-cp.y, s.p.z-cp.z), far=Math.max(1, d/240), pu=0.5+0.5*Math.sin(tsec*5);
   g.visible=true; g.position.copy(s.p); g.rotation.y=Math.atan2(s.t.x, s.t.z);
@@ -105324,7 +105348,7 @@ function freeFrame(tsec){
       if(!M.arrow){ el.classList.add('on'); M.arrow=true; } } }
   // the chip: how to come back, and the last seconds before he is carried back counted
   const over=racers.some(o=>o!==me && o.finished && !o.spectator), left=(over ? FREE.OVER_T : FREE.AWAY)-(me._offT||0), warn=left<=FREE.WARN, chip=$('freechip'), sub=$('freechipsub');
-  if(chip && sub){ const txt=warn ? 'back in '+Math.max(0,Math.ceil(left)) : (document.body.classList.contains('touch') ? 'tap to return' : 'R to return');
+  if(chip && sub){ const txt=me._ret ? 'going back' : warn ? 'back in '+Math.max(1,Math.ceil(left)) : (document.body.classList.contains('touch') ? 'tap to return' : 'R to return');
     if(txt!==M.sub){ sub.textContent=txt; M.sub=txt; } if(warn!==M.warn){ chip.classList.toggle('warn', warn); M.warn=warn; } }
 }
 // the minimap: the marker where his place stands (a ring, and a tick the way the course runs), and his own dot ringed
@@ -105340,8 +105364,17 @@ function freeMap(g,X,Z,W){
   g.beginPath(); g.arc(px,pz,4.5,0,7); g.fillStyle='#fff'; g.fill(); g.lineWidth=2; g.beginPath(); g.arc(px,pz,7,0,7); g.stroke();
   g.restore();
 }
-{ const call=e=>{ e.preventDefault(); e.stopPropagation(); FREE_M.call=true; };
-  for(const id of ['freechip','freearrow']){ const el=$(id); if(el){ el.addEventListener('pointerdown',call); el.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); }); } } }
+// the chip and the arrow are made (and listened to) the first time a flier leaves the course: a race without one has
+// neither, and nothing of free flight runs in it but the flag tests
+function freeDom(){
+  const ui=$('ui'); if(!ui || $('freechip')) return;
+  const chip=document.createElement('button'); chip.className='nojoy'; chip.id='freechip'; chip.title='Off course: the race is not counting you. Tap (R) to go back to the marker'; chip.setAttribute('aria-live','polite');
+  chip.innerHTML='<b>Off course</b><i id="freechipsub">tap to return</i>';
+  const arrow=document.createElement('div'); arrow.className='nojoy'; arrow.id='freearrow'; arrow.title='The way back to the course'; arrow.setAttribute('aria-hidden','true');
+  arrow.innerHTML='<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="var(--fc,#ff8a3c)" stroke="#fff" stroke-width="2.5"/><path d="M14 27 L23 15 L32 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const call=e=>{ e.preventDefault(); e.stopPropagation(); FREE_M.call=true; };
+  for(const el of [chip,arrow]){ el.addEventListener('pointerdown',call); el.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); }); ui.appendChild(el); }
+}
 // ---- THE CAMERA of free flight. The chase lens is the corridor flight's own (flyCamWant: above and behind him, looking
 // down on his back, the world ahead in the top of the picture), with what tied it to the road taken away: it is held over
 // the world's floor where the lens itself is and inside the outer bound (a little outside it, behind him as he is turned
@@ -107942,7 +107975,7 @@ function drawMap(){
     else { mx.beginPath(); mx.arc(X(r.x),Z(r.z),3,0,7);
       mx.fillStyle=`hsl(${r.hue} 80% 62%)`; mx.fill(); }
   }
-  freeMap(mx,X,Z,W);   // (a flier off the course: the marker where his place stands, see FREE)
+  if(FREE_M.on) freeMap(mx,X,Z,W);   // (a flier off the course: the marker where his place stands, see FREE)
 }
 /* Maze radar (a lab-settings toggle; on by default, showing the whole maze — Close-up and
    Off are a tap away): the walls are drawn once per maze into an offscreen canvas, ring by ring in the
@@ -108861,7 +108894,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(sim) try{ raceStep(dt); }catch(e){ fault('race', e); }   // (a cup's "leave?" question holds the race still; SIM.manual: an outside driver steps it — see raceStep)
   perfMark('sim');
   if(state==='count') countdownGlance(dt, now);
-  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); try{ freeFrame(tsec); }catch(e){ fault('free', e); } perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
+  if(racers.length){ try{ syncObjects(dt,tsec); draftFxTick(dt); }catch(e){ fault('racers', e); } perfMark('racers'); try{ updateCamera(dt); }catch(e){ fault('camera', e); } if(SIM.cam) simCamApply(); if(SIM.tick) SIM.tick(); if(FREE_M.may) try{ freeFrame(tsec); }catch(e){ fault('free', e); } perfMark('camera'); if(!MAZE) drawMap(); else if(mazeRadar) drawMazeMap(); perfMark('minimap'); }   // no minimap in the maze unless the radar toggle is on
   try{   // (the world's animation: a course's tick that throws stops only the rest of this, see FAULT)
   // keep the skydome centred on the viewer so it can never cross the far plane
   if(skyDome) skyDome.position.copy(camera.position);
