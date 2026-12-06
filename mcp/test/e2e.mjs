@@ -877,6 +877,34 @@ await check('Vera\'s course record, "Vector Heart" (a vector cabinet and an outr
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('the final lap hands the music over on the beat: on a course with its own record the course record\'s floor lifts, it goes out on its own bar line and your record comes in on that beat at its final-lap cue, with no gap; on a course without one your record jumps to its cue on its own line', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-ho-'));
+  try {
+    const onLine = (h, what) => {   // the line is on the record's own clock: a whole number of half bars from a downbeat it heard
+      const bar = 240 / h.bpm, k = (h.at - h.firstDownbeat) / (bar / 2);
+      assert.ok(Math.abs(k - Math.round(k)) * bar / 2 < 0.012, what + ' lands on a line of the record\'s clock: ' + JSON.stringify(h));
+      const lead = h.at - h.asked; assert.ok(lead >= 2 * 60 / h.bpm - 0.02 && lead <= 2.65, what + ': two beats at least, never more than 2.6 s, from the banner to the line: ' + lead.toFixed(3)); };
+    // Eve has a record of its own (Night Bloom): Kasi's comes in over it at bar 50 (the Second Build's last two bars)
+    json(await call('race_setup', { course: 'Eve', character: 'kasi', seed: 3 })); json(await call('race_start'));
+    const a = json(await call('race_audio', { seconds: 9, handover: 3, file: path.join(dir, 'eve.webm') })), h = a.handover, an = a.analysis;
+    assert.equal(h.mode, 'cross', 'the course record hands over to another: ' + JSON.stringify(h));
+    assert.ok(h.from === 'nightBloom' && h.to === 'kasi' && h.bar === 50, 'from the course record to Kasi\'s, at his cue: ' + JSON.stringify(h));
+    onLine(h, 'the course record\'s way out');
+    assert.ok(h.measured.line.low < h.measured.before.low * 0.6, 'the floor lifts before the line (the share under 250 Hz): ' + JSON.stringify(h.measured));
+    assert.ok(Math.abs(h.measured.after.db - h.measured.before.db) < 8, 'his record comes in at the level the course record went out at: ' + JSON.stringify(h.measured));
+    assert.ok(an.gaps.length === 0 && an.clippedSamples === 0, 'no gap and no clipped sample through it: ' + JSON.stringify(an).slice(0, 300));
+    assert.ok(a.after.style === '98.4 NGANYA FM' && a.after.bar >= 50 && a.after.bar <= 53, 'his record plays on from its cue: ' + JSON.stringify(a.after));
+    // Delilah has none: his own record is already playing, and jumps to its cue on its own line
+    json(await call('race_setup', { course: 'Delilah', character: 'kasi', seed: 3 })); json(await call('race_start'));
+    const b = json(await call('race_audio', { seconds: 9, handover: 3, file: path.join(dir, 'delilah.webm') })), j = b.handover, bn = b.analysis;
+    assert.ok(j.mode === 'jump' && j.from === 'ngongRoad' && j.to === 'kasi' && j.bar === 50, 'his record jumps to its cue: ' + JSON.stringify(j));
+    onLine(j, 'the jump');
+    assert.ok(bn.clippedSamples === 0 && bn.gaps.every(g => g[1] <= j.asked), 'no gap after the banner (the record\'s own intro may open on one), no clipped sample: ' + JSON.stringify(bn.gaps));
+    assert.ok(b.after.bar >= 50 && b.after.bar <= 53, 'and plays on from it: ' + JSON.stringify(b.after));
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the handover');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 await check('Big Shot Darius stands on his base at the line, fists on his hips, and flies level, nose first, arms swept back; a boost flashes off his base and throws his fists out ahead', async () => {
   json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
   const round = json(await call('scene_graph', { root: 'ksh-round', depth: 3, maxNodes: 400 })).root, names = [];
