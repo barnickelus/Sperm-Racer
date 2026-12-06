@@ -105055,6 +105055,7 @@ const FREE={
   AHEAD:120, BACK:60,       // ...and within this window of the place the race last had him (units of road),
   AHEAD_IN:40, BACK_IN:60,  // ...a smaller one to come back through,
   SLACK:12,          // ...and no further past either end of it than this
+  GRID:260,          // (...but for the two ends of an open course: this far behind its first sample, where the grid stands, and past its last)
   GRACE:0.3,         // out of all that for this long before the race stops counting him (the edge of it is not a switch)
   AWAY:60,           // off course for this long, he is carried back to the marker
   WARN:10,           // ...the last of them counted on the HUD
@@ -105238,7 +105239,8 @@ function freeProg(r,denom){
     const t0=((r.x-a.x)*vx+(r.z-a.z)*vz)/l2; tf=Math.max(0,Math.min(1,t0));
     const lat=(r.x-a.x)*s.n.x+(r.z-a.z)*s.n.z, past=(t0>1 ? (t0-1)*sl : t0<0 ? -t0*sl : 0), h=r.y-(a.y+(b.y-a.y)*tf+HOVER_H), line=W.LINE[bi];
     if(r._hiOK && (!r.air || h<=line)) r._hiOK=false;
-    on=Math.abs(lat)<=F.FAT*HW && past<=F.SLACK && h>=-14 && (h<=line || !!r._hiOK || !(r.air && r._flyOwn)); }   // (the height counts only against a flight of his own: a ramp's arc is a kart's)
+    const ends=!W.loop && ((bi===0 && t0<0) || (bi===N-1 && t0>1)) && past<=F.GRID;   // (an open course: the grid stands back from its first sample, and its last is the finish)
+    on=Math.abs(lat)<=F.FAT*HW && (past<=F.SLACK || ends) && h>=-14 && (h<=line || !!r._hiOK || !(r.air && r._flyOwn)); }   // (the height counts only against a flight of his own: a ramp's arc is a kart's)
   if(on){ if(off) freeBack(r); r._offG=0; r._ri=bi; return (bi+tf)/denom; }
   if(!off){ r._offG=(r._offG||0)+1/60; if(r._offG<F.GRACE) return -1; freeLeft(r); }
   return -1;
