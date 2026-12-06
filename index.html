@@ -92431,7 +92431,7 @@ function tglTick(o, R, now, dt, S, C, q){
   //      ...and on each side the roof where that wing is (an arch is lower towards the walls) and the wall itself: in a tunnel, or
   //      low over the road, a wing that would reach through the wall is drawn in and swept back
   const GF=tglFly(), reach=(TGL_W.span*ST.span+TGL_W.FL[3])*Math.max(0.2,o.scale.y||1), wCapS=[9,9], wOut=[1,1]; let roomUp=99;
-  if(GF && R.flier && !HD.on && !P && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && (air || flyRoof().k[Math.max(0,Math.min(STEPS-1,R.idx|0))])){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
+  if(GF && R.flier && !HD.on && !P && !R._free && R.idx!=null && typeof SAMP!=='undefined' && SAMP.length && (air || flyRoof().k[Math.max(0,Math.min(STEPS-1,R.idx|0))])){ /* (not flying free: then no roof is over him and no wall beside him, whatever road he is nearest: see FREE) */ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0)), s=SAMP[ri];
     const lat=(R.x-s.p.x)*s.n.x+(R.z-s.p.z)*s.n.z, hd=(R.head||0)+(R.slip||0), rn=Math.cos(hd)*s.n.x-Math.sin(hd)*s.n.z, osc=Math.max(0.2,o.scale.y||1), shY=R.y+TGL_W.A0[1]*osc+(TGL_BIRD && !air ? TGB.stance.lift*ldClamp(D.sw||0,0,1.15) : 0), roofed=!!RF.k[ri] || (RF.cb||RF.c)[ri]<GF.CEIL-0.01, A=RF.a[ri];
     const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-lt*lt)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-RF.b[ri])*Math.min(1,(lt/HW)*(lt/HW));
     if(roofed) roomUp=flyCeil(R, true)-hgt;
@@ -92696,7 +92696,7 @@ function tglTick(o, R, now, dt, S, C, q){
           Wg.lift+=r2.need/sc*1.1; W.lf[0]=N.x*Wg.lift*sg; W.lf[1]=N.y*Wg.lift; W.lf[2]=N.z*Wg.lift; } }
       // ...and under a ROOF (a tunnel, a bridge: FLY.ROOF) the wing, as it is drawn, is measured against it too and pressed down by
       // what it lacks: whatever he is doing (a flare on the road, a stroke caught by a spring), no feather goes through the roof
-      if(R.flier && TGL_BIRD && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));
+      if(R.flier && TGL_BIRD && !R._free && typeof flyRoof==='function'){ const RF=flyRoof(), ri=Math.max(0,Math.min(RF.c.length-1,R.idx|0));   // (not flying free: over a tunnel, outside it, its roof is under him, not over his wings: see FREE)
         if(RF.k[ri] && RF.t && RF.t[ri]){ const s=SAMP[ri], A=RF.a[ri], Bv=RF.b[ri], dl=_tglN2.set(0,-1,0);   // (a tunnel's own roof: a figure-8's crossing is the flight's to keep him under) _tglQ.copy(OQ); if(BR.parent && BR.parent!==o) _tglQ.multiply(BR.parent.quaternion); _tglQ.multiply(BR.quaternion).invert(); dl.applyQuaternion(_tglQ);
           const roofY=lt=>RF.k[ri]===1 ? s.p.y+1+Math.sqrt(Math.max(0,A*A-Math.min(A-0.5,Math.abs(lt))**2)) : s.p.y+Math.sin(s.bank||0)*lt+A-(A-Bv)*Math.min(1,(lt/HW)*(lt/HW)), PR=TGL_WPR;
           for(let it=0;it<3;it++){ let nd=0; for(let i=0;i<PR.length;i+=6){ const p=tglWingAt(W, PR[i], PR[i+1], 0, PR[i+2], 0, PR[i+3], _tglO), px=p[0]*sg;
@@ -105288,16 +105288,18 @@ function freeHud(r,off){
   M.on=!!off; ui.classList.toggle('offcourse', M.on); chip.classList.toggle('on', M.on); if(!M.on){ chip.classList.remove('warn'); const a=$('freearrow'); if(a) a.classList.remove('on'); M.arrow=false; M.call=false; }
 }
 function freeMarkBuild(hue){
-  const g=new T.Group(); g.name='free-marker'; const col=new T.Color().setHSL(hue/360, 0.95, 0.56), R=FREE.HOOP_R, B=FREE.BEAM;
+  const g=new T.Group(); g.name='free-marker'; const col=new T.Color().setHSL(hue/360, 0.95, 0.56).convertSRGBToLinear(), R=FREE.HOOP_R, B=FREE.BEAM;   // (his own colour as the HUD's chip has it: the picture is drawn in sRGB)
   const mat=(c,o,add)=>new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, fog:false, depthWrite:false, side:T.DoubleSide, blending:add ? T.AdditiveBlending : T.NormalBlending});
   const halo=new T.Mesh(new T.TorusGeometry(R,2.6,10,64), mat(col,0.6)); halo.position.y=FREE.HOOP_Y; halo.name='free-halo'; g.add(halo);
   const hoop=new T.Mesh(new T.TorusGeometry(R,1.05,10,64), mat(0xffffff,1)); hoop.position.y=FREE.HOOP_Y; g.add(hoop);
-  const sh=new T.Shape(), w=HW*0.62, d=10, t=4.6; sh.moveTo(-w,0); sh.lineTo(0,d); sh.lineTo(w,0); sh.lineTo(w,-t); sh.lineTo(0,d-t); sh.lineTo(-w,-t); sh.closePath();
-  const cg=new T.ShapeGeometry(sh); cg.rotateX(Math.PI/2); const chev=[];
-  for(let k=0;k<3;k++){ const m=new T.Mesh(cg, mat(k===1 ? 0xffffff : col, 0.9)); m.material.polygonOffset=true; m.material.polygonOffsetFactor=-2; m.material.polygonOffsetUnits=-4; m.position.set(0, 0.7, 8+k*15); g.add(m); chev.push(m); }
+  const chevG=(w,d,t)=>{ const sh=new T.Shape(); sh.moveTo(-w,0); sh.lineTo(0,d); sh.lineTo(w,0); sh.lineTo(w,-t); sh.lineTo(0,d-t); sh.lineTo(-w,-t); sh.closePath(); const q=new T.ShapeGeometry(sh); q.rotateX(Math.PI/2); return q; };
+  const cg=chevG(HW*0.74,13,6), cgu=chevG(HW*0.74+1.6,14.6,9.2), chev=[];   // (each chevron on a dark one a little larger, so it reads on a pale road and a dark one)
+  for(let k=0;k<3;k++){ const u=new T.Mesh(cgu, mat(0x1a0d04, 0.7)), m=new T.Mesh(cg, mat(k===1 ? 0xffffff : col, 0.95));
+    for(const [q,f] of [[u,-2],[m,-4]]){ q.material.polygonOffset=true; q.material.polygonOffsetFactor=f; q.material.polygonOffsetUnits=f*2; }
+    u.position.set(0, 0.6, 9.6+k*19); m.position.set(0, 0.75, 8+k*19); m.userData.under=u; g.add(u); g.add(m); chev.push(m); }
   const beam=new T.Mesh(new T.CylinderGeometry(1.2,1.2,B,12,1,true), mat(col,0.75,true)); beam.position.y=FREE.HOOP_Y+R+B/2; g.add(beam);
   const glow=new T.Mesh(new T.CylinderGeometry(4.5,4.5,B,12,1,true), mat(col,0.16,true)); glow.position.y=beam.position.y; g.add(glow);
-  const pin=new T.Mesh(new T.ConeGeometry(6,11,4), mat(0xffffff,1)); pin.rotation.x=Math.PI; pin.position.y=FREE.HOOP_Y+R+9; g.add(pin);
+  const pin=new T.Mesh(new T.ConeGeometry(6,11,4), mat(col,1)); pin.rotation.x=Math.PI; pin.position.y=FREE.HOOP_Y+R+9; g.add(pin);
   g.userData={halo, chev, beam, glow, pin}; g.visible=false; g.traverse(o=>{ o.frustumCulled=false; o.renderOrder=6; }); scene.add(g); return g;
 }
 // once a drawn frame: the marker stood where his place is, the arrow toward it, the chip's countdown
@@ -105309,7 +105311,7 @@ function freeFrame(tsec){
   const g=M.g, U=g.userData, s=SAMP[me._ri|0], cp=camera.position, d=Math.hypot(s.p.x-cp.x, s.p.y-cp.y, s.p.z-cp.z), far=Math.max(1, d/240), pu=0.5+0.5*Math.sin(tsec*5);
   g.visible=true; g.position.copy(s.p); g.rotation.y=Math.atan2(s.t.x, s.t.z);
   U.halo.scale.setScalar(1+0.035*pu); U.halo.material.opacity=0.45+0.3*pu;
-  for(let k=0;k<3;k++){ const q=(tsec*1.6-k*0.33)%1, a=(q+1)%1; U.chev[k].material.opacity=0.35+0.65*Math.max(0,1-a*1.6); }
+  for(let k=0;k<3;k++){ const q=(tsec*1.6-k*0.33)%1, a=(q+1)%1, op=0.5+0.5*Math.max(0,1-a*1.6); U.chev[k].material.opacity=op; U.chev[k].userData.under.material.opacity=0.7*op; }
   U.beam.scale.set(far,1,far); U.glow.scale.set(far,1,far); U.pin.scale.setScalar(Math.max(1,far*0.8)); U.pin.position.y=FREE.HOOP_Y+FREE.HOOP_R+9*Math.max(1,far*0.8)+1.5*pu; U.pin.rotation.y=tsec*1.4;
   // the arrow at the screen's edge, while the marker is out of the picture
   const el=$('freearrow'); if(el){ const v=M.v.set(s.p.x, s.p.y+FREE.HOOP_Y, s.p.z).applyMatrix4(camera.matrixWorldInverse), W=_vw||innerWidth, Hh=_vh||innerHeight;
@@ -106478,7 +106480,7 @@ function rank(){
     const now=performance.now();
     // cooldown so a place that flickers back and forth right at the pass doesn't spam
     // several banners for what's really one overtake
-    if(me._lastPlace!=null && me.place<me._lastPlace && now-(me._otCD||0)>1500){
+    if(me._lastPlace!=null && me.place<me._lastPlace && now-(me._otCD||0)>1500 && !me._off){   // (a flier off the course passes nobody: see FREE)
       showToast(OVERTAKE_CALLS[Math.floor(Math.random()*OVERTAKE_CALLS.length)],'t-gold');
       flashFx(0.12,'#6df2d0'); me._otCD=now;
     }
