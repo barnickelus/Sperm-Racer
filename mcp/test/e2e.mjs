@@ -1156,7 +1156,7 @@ await check('flight: Tony Gabbiano is a flier; on the grid he is on the road; a 
   const byHand = async (seconds, keys = []) => json(await call('race_drive', { seconds, autopilot: false, keys: ['arrowup', ...keys] })).you;   // (straight on: no drift's mini-turbo, no swerve round a hazard)
   const stage = async (fly) => json(await call('race_fx', { fly })).fly;
   json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', difficulty: 'medium', seed: 3 })); json(await call('race_start'));
-  await stage({ quiet: true });   // (the rivals keep their items: a stray shot would end a flight staged for something else)
+  await stage({ quiet: true, free: false });   // (the rivals keep their items: a stray shot would end a flight staged for something else. Free flight is switched OFF for this check: it is the corridor flight's, as published; the next check is free flight's)
   let me = await you();
   assert.ok(me.flier === true && me.fly && me.fly.on, 'he is a flier');
   assert.ok(!me.fly.air && me.fly.height === 0 && me.fly.flapN === 0, 'on the grid he is on the road: ' + JSON.stringify(me.fly));
@@ -1226,6 +1226,89 @@ await check('flight: Tony Gabbiano is a flier; on the grid he is on the road; a 
   json(await call('race_setup', { course: 'Victoria', character: 'guido', difficulty: 'medium', seed: 3 })); json(await call('race_start'));
   json(await call('race_warp', { to: at, you: 'front', spread: 60 })); d = await drive(0.6, ['i', 'f']); me = await you();
   assert.ok(!me.flier && !me.fly && d.airSeconds === 0 && !d.flight, 'Tony the Guido ignores the key: ' + JSON.stringify({ air: d.airSeconds }));
+});
+
+await check('free flight: with it on, a Flap press on the road and a turn carry him over the wall and off the course, and he is not repositioned; his place in the race stops counting while he is away and the marker stands where he left; across the infield to a strand far ahead neither his lap nor his place moves, nor when he lands there; back at the marker the race counts again; he cannot land off the road, nor pass the world\'s ceiling, floor or outer bound, nor a tunnel\'s shell from outside; a rival flier and the autopilot\'s smart stay in the corridor; switched off, the wall holds him as before; a racer that is not a flier is untouched', async () => {
+  const HW = 22, WALL = 2.2 * HW + 1;   // (the road's half-width; the corridor's wall at its furthest, inside a bend)
+  const you = async () => json(await call('race_state')).standings.find(r => r.you);
+  const stage = async (fly) => json(await call('race_fx', { fly })).fly;
+  const byHand = async (seconds, keys = []) => json(await call('race_drive', { seconds, autopilot: false, keys: ['arrowup', ...keys] })).you;
+  const beats = async (n, keys = [], gap = 0.2) => { let w = 0; for (let i = 0; i < n; i++) { await byHand(0.05, ['i', ...keys]); const q = await byHand(gap, keys); if (q.flight) w = Math.max(w, q.flight.widest); } return w; };   // (a beat is a press: the key let go between them)
+  // by hand toward a place (a lap fraction, 'marker', or {x,z}), about `hh` over the floor, until within `near` of it
+  const flyTo = async (look, { hh = 14, near = 30, max = 40, until } = {}) => { let flap = false;
+    for (let t = 0; t < max; t += 0.15) { const f = await stage({ look }); if (f.look.dist < near || (until && until(f))) break;
+      const k = []; if (f.look.turn > 0.06) k.push('arrowleft'); else if (f.look.turn < -0.06) k.push('arrowright');
+      if (!f.air) k.push('i'); else if (f.height < hh - 2 && f.vy < 8) { flap = !flap; if (flap) k.push('i'); } else if (f.height < hh + 3) { k.push('i'); flap = true; } else flap = false;
+      await byHand(0.15, k); }
+    return stage({ look }); };
+  const START = 0.10, FAR = 0.72, TUNNEL = 0.51;   // (Seraphina: open road, a strand across the infield, the middle of her tunnel)
+  json(await call('race_setup', { course: 'Seraphina', character: 'tonyGull', difficulty: 'medium', seed: 3, rivals: null })); json(await call('race_start'));
+  let f = await stage({ quiet: true, free: true });
+  assert.ok(f.free.on, 'free flight is on');
+  json(await call('race_warp', { to: START, you: 'front', spread: 60 }));
+  // a Flap press on the road and a turn: over the wall and off the course
+  await byHand(0.3); await beats(10, ['arrowleft'], 0.25);
+  let me = await you(); f = me.fly;
+  assert.ok(f.free.may && f.air && f.own && f.free.free && Math.abs(f.lat) > WALL + 8, `a press and a turn carry him over the wall (${f.lat} from the middle of the nearest road; the wall was at ${WALL} at the most): ` + JSON.stringify(f.free));
+  assert.ok(f.free.offCourse && f.free.marker, 'he is off the course, and the marker stands: ' + JSON.stringify(f.free));
+  const t0 = me.total, lap0 = me.lap, mk = f.free.marker;
+  // ...and he is not repositioned (the rescue of a kart off the road comes after 3.2 s): four more seconds out there
+  await beats(14, [], 0.25); me = await you(); f = me.fly;
+  assert.ok(f.air && f.free.free && f.free.offCourse && f.free.away > 4, 'he is not repositioned: ' + JSON.stringify(f.free));
+  assert.ok(me.total === t0 && me.lap === lap0 && f.free.marker.x === mk.x && f.free.marker.z === mk.z, `his place in the race has stopped counting (${me.total} against ${t0}) and the marker stands where he left`);
+  // across the infield to a strand far ahead: neither his lap nor his place moves
+  f = await flyTo(FAR, { hh: 14, near: 16 }); me = await you();
+  assert.ok(f.look.dist < 20 && Math.abs(me.fly.lat) < HW && Math.abs(me.fly.free.at - FAR) < 0.03, 'he is over the road far ahead: ' + JSON.stringify({ look: f.look, lat: me.fly.lat, at: me.fly.free.at }));
+  assert.ok(me.total === t0 && me.lap === lap0 && me.fly.free.offCourse && Math.abs(me.fly.free.place - me.fly.free.at) > 0.3, `and it has gained him nothing (the race has him at ${me.fly.free.place} of the lap, he is at ${me.fly.free.at})`);
+  // ...nor when he lands there and drives on along it
+  let d = json(await call('race_drive', { seconds: 4 })).you; me = await you();
+  assert.ok(!me.fly.air && me.fly.free.offCourse && me.total === t0 && me.lap === lap0 && d.itemsPicked.length === 0, 'landed on the far strand he is a kart the race is not counting: ' + JSON.stringify({ air: me.fly.air, total: me.total, free: me.fly.free }));
+  // back at the marker the race counts again, from where he left
+  f = await flyTo('marker', { hh: 12, near: 8, max: 70, until: q => !q.free.offCourse }); me = await you();
+  assert.ok(!me.fly.free.offCourse && Math.abs(me.total - t0) < 0.03, `back at the marker the race takes him up where he left (${me.total} against ${t0}): ` + JSON.stringify(me.fly.free));
+  d = json(await call('race_drive', { seconds: 2.5 })).you; me = await you();
+  assert.ok(me.total > t0 + 0.02 && !me.fly.free.offCourse, `and counts again (${me.total})`);
+  // he cannot land off the road: let go over the infield he skims the floor, and a stoop does not take him through it
+  let L = (await stage({ look: 0.20 })).look, off = null;
+  for (const side of [1, -1]) { f = await stage({ place: { x: L.x + L.n[0] * side * 140, z: L.z + L.n[1] * side * 140, head: Math.atan2(L.t[0], L.t[1]) } });
+    await byHand(1.3, []); me = await you(); if (Math.abs(me.fly.lat) > 2 * HW) { off = { side, fly: me.fly }; break; } }
+  assert.ok(off, 'a place over the infield to let go at');
+  assert.ok(off.fly.air && off.fly.free.free && off.fly.height > 2 && off.fly.height < 4.5 && off.fly.free.y >= off.fly.free.floor, 'let go away from the road he does not land: he skims the floor: ' + JSON.stringify({ height: off.fly.height, y: off.fly.free.y, floor: off.fly.free.floor }));
+  f = await stage({ place: { x: L.x + L.n[0] * off.side * 140, z: L.z + L.n[1] * off.side * 140, head: Math.atan2(L.t[0], L.t[1]) } }); await byHand(1.0, ['arrowdown']); me = await you();
+  assert.ok(me.fly.air && me.fly.height > 1.5 && me.fly.free.y >= me.fly.free.floor, 'nor does a stoop take him through the floor: ' + JSON.stringify({ height: me.fly.height, vy: me.fly.vy }));
+  // the world's ceiling: beat after beat
+  const B = me.fly.free.bound;
+  await stage({ place: { x: L.x, z: L.z, y: B.top - 30 } }); await beats(22, [], 0.12); me = await you();
+  assert.ok(me.fly.free.y <= B.top + 0.5 && me.fly.free.y > B.top - 14, `he cannot pass the world's ceiling by flapping (he is at ${me.fly.free.y}; it is at ${B.top})`);
+  // the outer bound: flying straight out at it, he is turned back and never passes it
+  await stage({ place: { x: B.x[1] - 280, z: (B.z[0] + B.z[1]) / 2, y: B.top - 60, head: Math.PI / 2 } });
+  let turned = 0, most = -1e9; for (let i = 0; i < 9; i++) { await byHand(0.5, ['i']); f = (await you()).fly; turned = Math.max(turned, f.free.turnedBack); most = Math.max(most, f.free.x); }
+  assert.ok(most <= B.x[1] + 0.01 && turned > 0.2 && Math.cos(f.free.head - Math.PI / 2) < 0.2, `the outer bound turns him back (he got to ${most} of ${B.x[1]}, and now heads ${f.free.head})`);
+  // a tunnel's shell, from outside: flown at from either side he is carried over it, never through it, and is not in its tube
+  const Tn = (await stage({ look: TUNNEL })).look;
+  for (const side of [1, -1]) { await stage({ place: { x: Tn.x + Tn.n[0] * side * 150, z: Tn.z + Tn.n[1] * side * 150, head: Math.atan2(-Tn.n[0] * side, -Tn.n[1] * side) } });
+    let over = 0; for (let i = 0; i < 22; i++) { await byHand(0.1, ['i']); f = (await you()).fly;
+      if (f.free.shell && Math.abs(f.lat) < f.free.shell.half) { over++; assert.ok(!f.free.tube && f.free.free && f.free.y >= f.free.road + f.free.shell.top - 0.5, 'over a tunnel he is above its shell, not in it: ' + JSON.stringify({ lat: f.lat, y: f.free.y, road: f.free.road, shell: f.free.shell, tube: f.free.tube })); } }
+    assert.ok(over >= 2, 'he crossed the tunnel from side ' + side + ' (' + over + ' looks over it)'); }
+  // the autopilot's flight policies keep to the corridor, walls and all
+  json(await call('race_warp', { to: START, you: 'front', spread: 60 }));
+  for (const fly of ['smart', 'always']) { d = json(await call('race_drive', { seconds: fly === 'smart' ? 12 : 8, fly })).you; me = await you();
+    assert.ok(d.flight.widest <= WALL && !me.fly.free.offCourse && (fly !== 'always' || d.flight.ownSeconds > 4), `the autopilot's ${fly} stays in the corridor (${d.flight.widest} from the middle at the most): ` + JSON.stringify(d.flight)); }
+  // switched off, the flight is the corridor's: the wall holds him as before
+  json(await call('race_drive', { seconds: 1.5 })); json(await call('race_warp', { to: 0.80, you: 'front', spread: 60 })); f = await stage({ free: false });   // (a stretch with no crab in it: at START he would reach the one at 0.14 now that the wall keeps him on the road)
+  assert.ok(!f.free.on, 'free flight switched off');
+  await byHand(0.3); const widest = await beats(10, ['arrowleft'], 0.25); me = await you();
+  assert.ok(widest > HW * 0.5 && widest <= WALL && !me.fly.free.free && !me.fly.free.may && !me.fly.free.offCourse, `switched off, the wall holds him (${widest} from the middle at the most): ` + JSON.stringify(me.fly.free));
+  await stage({ free: true });
+  // a rival flier stays in the corridor; a racer that is not a flier is untouched
+  json(await call('race_setup', { course: 'Victoria', character: 'guido', difficulty: 'medium', seed: 3, rivals: ['tonyGull', 'rickJr', 'fighter', 'ukiyo', 'nerd'] })); json(await call('race_start'));
+  let flew = 0, looks = 0;
+  for (let i = 0; i < 14; i++) { d = json(await call('race_drive', { seconds: 1.5, keys: ['i', 'r'] }));
+    const g = json(await call('race_state')).standings.find(r => r.character === 'tonyGull'); looks++; if (g.fly.air && g.fly.own) flew++;
+    assert.ok(g.flier && !g.fly.free.may && !g.fly.free.free && !g.fly.free.offCourse && Math.abs(g.fly.lat) <= WALL, 'the rival gull keeps to the corridor: ' + JSON.stringify({ lat: g.fly.lat, free: g.fly.free })); }
+  me = await you();
+  assert.ok(!me.flier && !me.fly && !d.you.flight && me.total > 0.05, 'Tony the Guido is untouched: ' + JSON.stringify({ total: me.total }));
+  json(await call('race_setup', { rivals: null }));
 });
 
 await check('no page errors through all of it', async () => {
