@@ -943,6 +943,55 @@ await check('the final lap hands the music over on the beat: on a course with it
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('Sledge Ruckus\'s record, "Full Tank, Empty World" (heavy metal): every section plays clean and on the beat, and the band lands harder than the engine that starts it', async () => {
+  // (the record is asked for by its station, so the check runs whoever is on the roster: it races Rusty Malone Jr.)
+  json(await call('race_setup', { course: 'Victoria', character: 'outlawJr', seed: 3 })); json(await call('race_start'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};
+  try {
+    // (the engine starting, the main riff, the verse, the chorus, the war party, the breakdown, the solo, the final-lap cue, the last chorus a step up, the burnout looping to the riff)
+    for (const [bar, sec, tight] of [[1, 'ign', 0.45], [6, 'tank', 0.6], [14, 'verse', 0.6], [26, 'chorus', 0.6], [34, 'war', 0.6], [60, 'brk', 0.6], [68, 'solo', 0.6], [76, 'build', 0.55], [80, 'last', 0.6], [95, 'burn', 0.5]]) {
+      const a = json(await call('race_audio', { seconds: 6, style: 'sledge', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
+      assert.equal(a.style, '93.3 RUST & RUIN', 'his own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
+      assert.ok(a.bytes > 20000 && an.clippedSamples === 0 && an.gaps.length === 0, 'bar ' + bar + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
+      assert.ok(an.loudnessDbfs > -34 && an.loudnessDbfs < -22 && an.beat.bpm === 168 && an.beat.tightness >= tight, 'bar ' + bar + ' sits at the level of the other records, on the beat: ' + an.loudnessDbfs + ' dBFS, ' + an.beat.tightness);
+    }
+    // the band lands: the riff is louder than the engine and the wind it starts on, and so is the last chorus
+    assert.ok(got.tank.loudnessDbfs > got.ign.loudnessDbfs && got.last.loudnessDbfs > got.ign.loudnessDbfs, 'the band lands on the engine: ' + JSON.stringify([got.ign.loudnessDbfs, got.tank.loudnessDbfs, got.last.loudnessDbfs]));
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the record');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+await check('Seraphina\'s course record is "Full Tank, Empty World": a race there opens on it, and the final lap hands it over on its own bar line (to another racer\'s record, or to Sledge Ruckus\'s own cue in the same record, with no gap)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-sera-'));
+  const onLine = (h, what) => { const bar = 240 / h.bpm, k = (h.at - h.firstDownbeat) / (bar / 2);
+    assert.ok(Math.abs(k - Math.round(k)) * bar / 2 < 0.012, what + ' lands on a line of the record\'s clock: ' + JSON.stringify(h)); };
+  try {
+    json(await call('race_setup', { course: 'Seraphina', character: 'outlawJr', seed: 3 })); json(await call('race_start'));
+    // the race opens on the course's record, at its start: the engine catching in the wind
+    const a0 = json(await call('race_audio', { seconds: 6, file: path.join(dir, 'open.webm') }));
+    assert.ok(a0.style === 'FULL TANK, EMPTY WORLD' && a0.section === 'ign', 'Seraphina\'s own record opens the race: ' + JSON.stringify([a0.style, a0.section]));
+    assert.ok(a0.analysis.clippedSamples === 0 && a0.analysis.gaps.length === 0 && a0.analysis.loudnessDbfs > -34, 'and plays clean: ' + JSON.stringify(a0.analysis).slice(0, 300));
+    // ...and (the riff under way now) the final lap hands it over to Rusty's record at his cue, on its own line
+    const a = json(await call('race_audio', { seconds: 9, handover: 3, file: path.join(dir, 'cross.webm') })), h = a.handover, an = a.analysis;
+    assert.ok(h.mode === 'cross' && h.from === 'wasteMetal' && h.to === 'outlawJr' && h.bar === 50, 'the course record hands over to his: ' + JSON.stringify(h));
+    onLine(h, 'the course record\'s way out');
+    // (the floor's lift into the line is the handover's own, read by the check above in a window a busy machine can slip past: not asked here)
+    assert.ok(Math.abs(h.measured.after.db - h.measured.before.db) < 8 && an.gaps.length === 0 && an.clippedSamples === 0, 'his record comes in at the level the course\'s went out at, with no gap: ' + JSON.stringify([h.measured, an.gaps]));
+    assert.ok(a.after.style === '91.9 TUMBLEWEED AM' && a.after.bar >= 50 && a.after.bar <= 53, 'his record plays on from its cue: ' + JSON.stringify(a.after));
+    // Sledge Ruckus driving: the course record IS his record, so it jumps to its own cue on its own line, in its own key
+    if (json(await call('race_options')).characters.some(c => c.id === 'sledge')) {
+      json(await call('race_setup', { course: 'Seraphina', character: 'sledge', seed: 3 })); json(await call('race_start'));
+      json(await call('race_audio', { seconds: 6, file: path.join(dir, 'open2.webm') }));
+      const b = json(await call('race_audio', { seconds: 9, handover: 3, file: path.join(dir, 'jump.webm') })), j = b.handover, bn = b.analysis;
+      assert.ok(j.mode === 'jump' && j.from === 'wasteMetal' && j.to === 'sledge' && j.bar === 76, 'his record jumps to its cue: ' + JSON.stringify(j));
+      onLine(j, 'the jump');
+      assert.ok(bn.gaps.length === 0 && bn.clippedSamples === 0, 'no gap and no clipped sample through it: ' + JSON.stringify(bn.gaps));
+      assert.ok(b.after.bar >= 76 && b.after.bar <= 79 && b.after.style === 'FULL TANK, EMPTY WORLD', 'and plays on from it, still the course\'s record: ' + JSON.stringify(b.after));
+    } else console.log('        (Sledge Ruckus is not on this roster: his own jump on Seraphina is checked once he is)');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the course record');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 await check('Big Shot Darius stands on his base at the line, fists on his hips, and flies level, nose first, arms swept back; a boost flashes off his base and throws his fists out ahead', async () => {
   json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
   const round = json(await call('scene_graph', { root: 'ksh-round', depth: 3, maxNodes: 400 })).root, names = [];
