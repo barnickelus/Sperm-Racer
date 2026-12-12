@@ -54497,7 +54497,7 @@ function shSigns(list){
       I.push(base,base+1,base+2, base,base+2,base+3); } }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeBoundingSphere();
-  const m=new T.Mesh(g, new T.MeshBasicMaterial({map:shAtlasTex()})); trackGroup.add(m); return m;
+  const m=new T.Mesh(g, new T.MeshBasicMaterial({map:shDusk()?shAtlasTexSD():shAtlasTex()})); trackGroup.add(m); return m;
 }
 function shStripeTex(key, n, a, b){ return shTex(key,128,8,(g,W,H)=>{ for(let i=0;i<n;i++){ g.fillStyle=i%2?b:a; g.fillRect(i*W/n,0,W/n+0.5,H); } }); }
 // a tiny merge for the gondola: positions and normals of non-indexed parts in one geometry
@@ -54620,7 +54620,7 @@ function shStartArch(F, inS, iS){
     B.ink.push({x:q.x, y:by+23, z:q.z, s:0.5, sy:8, sz:0.5, c:SH.INK});
     B.flag.push({x:q.x+Math.sin(ry+Math.PI/2)*2.6, y:by+25.4, z:q.z+Math.cos(ry+Math.PI/2)*2.6, s:5, sy:2.6, sz:0.3, ry:ry+Math.PI/2, sw:0.6, c:SH.RED}); }
   B.ink.push({x:mid.x, y:by+9.6, z:mid.z, s:1.6, sy:1.6, sz:Wd, ry:ry+Math.PI/2, c:SH.INK});
-  const board=new T.Mesh(new T.PlaneGeometry(Wd-10,(Wd-10)/4), new T.MeshBasicMaterial({map:shStartTex(), side:T.DoubleSide}));
+  const board=new T.Mesh(new T.PlaneGeometry(Wd-10,(Wd-10)/4), new T.MeshBasicMaterial({map:shDusk()?shStartTexSD():shStartTex(), side:T.DoubleSide}));
   board.position.set(mid.x-s.t.x*0.7, by, mid.z-s.t.z*0.7); board.rotation.y=ry+Math.PI; trackGroup.add(board);
   B.ink.push({x:mid.x+s.t.x*0.2, y:by, z:mid.z+s.t.z*0.2, s:Wd-8, sy:(Wd-10)/4+2.4, sz:1.2, ry:ry+Math.PI, c:SH.INK});
   // the line itself: an ink band across the planks with a paper stripe in it
@@ -54999,7 +54999,8 @@ function shFlush(F){
   shBatch(box(), [].concat(B.paper,B.ink,B.red,B.gold,B.post,B.rail,B.slat), {name:'box', ink:0.0038, inkMax:2.8});
   shBatch(new T.CylinderGeometry(0.5,0.6,1,6,1,true), B.pile, {name:'pile', ink:0.0026});
   shBatch(new T.CylinderGeometry(0.5,0.5,1,8), B.cyl, {name:'cyl'});
-  shBatch(new T.SphereGeometry(1,6,4), [].concat(B.lamp,B.ball), {name:'lamp'});
+  if(!shDusk()) shBatch(new T.SphereGeometry(1,6,4), [].concat(B.lamp,B.ball), {name:'lamp'});
+  else shDuskLamps(B);                    // (at sundown the lamps are lit: see ROSALIE — SUNDOWN AT SALT POINT)
   shBatch(shRoofGeo(), B.roof, {name:'roof'});
   shBatch(box(), B.flag, {name:'flag', sway:true, ink:0.0022, inkMax:1});
   const umb=new T.ConeGeometry(1,1,12,1,true).translate(0,-0.5,0);
@@ -55287,6 +55288,52 @@ function shDuskDress(F, inS, P){
   });
   if(kites.length) shBatch(new T.OctahedronGeometry(1,0), kites, {name:'shdKite', noChunk:true, sway:true, ink:0.0032, inkMax:1.6});
   P.dusk={huts:placed, kites:kites.length};
+}
+/* THE LETTERING, set in the faces the page ships. The poster's fat red script is Pacifico, cased in cream and keyed in
+   green as before; the rest of the boards are block letters, Anton caps in cream on the blue or the red block over a
+   gold rule, so the boardwalk reads as a run of painted signs and not one sign sixteen times. A sheet painted before
+   the faces have arrived is painted again into the same canvas when they do (vicFontsWarm). */
+const SHD_SCRIPT=new Set([0,1,4,9,13,14,15]);   // Arcade, Saltwater Taffy, Custard, Fudge, Salt Point, Pier, Win!
+function shdLate(key, w, h, draw){ const t=shTex(key,w,h,draw);
+  if(!VIC_FONTS_OK && !t._shdLate){ t._shdLate=true;
+    vicFontsWarm().then(()=>{ const c=t.image; if(!c || !c.width || SH_TEX[key]!==t) return; const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); draw(g,c.width,c.height); t.needsUpdate=true; }); }
+  return t; }
+function shdScript(g, word, x, y, fs){
+  g.font=`400 ${fs}px ${VIC_FACE.script}`; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineCap='round';
+  g.lineWidth=fs*0.30; g.strokeStyle='#163f2e'; g.strokeText(word,x,y);
+  g.lineWidth=fs*0.16; g.strokeStyle='#f2e2c6'; g.strokeText(word,x,y);
+  g.fillStyle='#c63f2f'; g.fillText(word,x,y); }
+function shAtlasTexSD(){ return shdLate('atlasD',1024,1024,(g,W,H)=>{
+  SH_WORDS.forEach((w,k)=>{ const cx=(k%2)*512, cy=Math.floor(k/2)*128;
+    if(SHD_SCRIPT.has(k)){
+      g.fillStyle='#f2e2c6'; g.fillRect(cx,cy,512,128);
+      g.strokeStyle='#163f2e'; g.lineWidth=9; g.strokeRect(cx+6,cy+6,500,116); g.lineWidth=2.5; g.strokeRect(cx+17,cy+17,478,94);
+      let fs=70; g.font=`400 ${fs}px ${VIC_FACE.script}`; const tw=g.measureText(w).width; if(tw>390) fs*=390/tw;
+      shdScript(g,w,cx+256,cy+58,fs);
+    } else {
+      const bg=k%2?'#2f5aa0':'#c63f2f', sh=k%2?'#c63f2f':'#163f2e';
+      g.fillStyle='#163f2e'; g.fillRect(cx,cy,512,128); g.fillStyle=bg; g.fillRect(cx+7,cy+7,498,114);
+      g.strokeStyle='#e2ad49'; g.lineWidth=3; g.strokeRect(cx+16,cy+16,480,96);
+      const t=w.toUpperCase(); let fs=80; g.font=`400 ${fs}px ${VIC_FACE.cond}`; const tw=g.measureText(t).width; if(tw>420) fs*=420/tw;
+      g.font=`400 ${fs}px ${VIC_FACE.cond}`; g.textAlign='center'; g.textBaseline='middle';
+      g.fillStyle=sh; g.fillText(t,cx+256+4,cy+66+4); g.fillStyle='#f2e2c6'; g.fillText(t,cx+256,cy+66);
+    } });
+}); }
+function shStartTexSD(){ return shdLate('startD',1024,256,(g,W,H)=>{
+  g.fillStyle='#f2e2c6'; g.fillRect(0,0,W,H);
+  g.strokeStyle='#163f2e'; g.lineWidth=16; g.strokeRect(8,8,W-16,H-16); g.lineWidth=4; g.strokeRect(28,28,W-56,H-56);
+  g.fillStyle='#c63f2f'; for(let x=46;x<W-40;x+=32){ g.beginPath(); g.arc(x,44,4,0,6.3); g.arc(x,H-44,4,0,6.3); g.fill(); }
+  shdScript(g,"Rosalie's",W/2,H*0.47,128);
+  g.strokeStyle='#163f2e'; g.lineWidth=13; g.lineCap='round'; g.beginPath(); g.moveTo(210,H*0.80); g.quadraticCurveTo(520,H*0.96,820,H*0.76); g.stroke();
+  g.strokeStyle='#c63f2f'; g.lineWidth=6; g.stroke();
+}); }
+// THE LAMPS, lit: the boardwalk's and the arcade's globes printed gold and pushed a little past white, so each takes a
+// small bloom of its own along the verge (uncut: a lit globe has no shade side). Still; nothing flickers.
+function shDuskLamps(B){
+  const L=[].concat(B.lamp,B.ball); if(!L.length) return;
+  for(const v of L) v.c=0xffd27a;
+  const lm=shBatch(new T.SphereGeometry(1,6,4), L, {name:'lamp', noChunk:true, cut:false});
+  const a=lm.m.instanceColor.array; for(let i=0;i<a.length;i++) a[i]*=1.9; lm.m.instanceColor.needsUpdate=true;
 }
 
 /* ============== NEON VECTOR KIT (Vera) ============== *
