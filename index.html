@@ -45842,7 +45842,7 @@ const TRACKS=[
    // (SERA_WASTE, the wasteland: hot air that swims over the pan, a thin deep air that goes to the colour of the sky's foot and
    //  lights up toward the sun, a low ochre dust, and the fires' light on the racers on the beat: wsAir; the storm comes on over
    //  the race. Without SERA_WASTE, as she stands.)
-   lux:SERA_WASTE ? {bloom:1.0, thr:0.96, heat:0.6, heatNear:110, heatFar:560, aer:0.2, aerH:140, aerDen:0.0007, aerCol:0xf2b274, aerZen:0xeea060,
+   lux:SERA_WASTE ? {bloom:0.85, thr:1.0, heat:0.6, heatNear:110, heatFar:560, aer:0.2, aerH:140, aerDen:0.0007, aerCol:0xf2b274, aerZen:0xeea060,
         aerSun:0.5, aerSunP:8, aerSky:0, mist:0.14, mistH:4, mistDen:0.0025, mistCol:0xe8924c, mistWisp:0.85, mistScale:0.018, mistRise:0.7, mistGlow:0.6,
         lit:0.3, litCol:0xffa050}
       : {bloom:1.0, mist:0.42, mistH:8, mistDen:0.004, mistAir:0.0001, mistCol:0x7a4f86, mistWisp:0.7, mistScale:0.025, mistRise:0.4, mistGlow:1.2,
@@ -47732,7 +47732,7 @@ function bwTick(P, t, dt){
 const WS={ ASPH:0x2c2622, LINE:0xeadcc0, YEL:0xe2a83c, PAN:0xe6a66a, PAND:0xcc8450, CRACK:0x9c4e2c, SAND:0xf2bf80, APRON:0xc98654,
   ROCK:0xb4482a, ROCKD:0x7a2a18, ROCKL:0xd6703c, CAP:0xe8a062,
   RUST:0x9a4220, RUSTD:0x5a2212, RUSTL:0xc4682e, OIL:0x1e1916, TYRE:0x241d1a, BONE:0xf2e6cc, BONED:0x9a7a5a, CHROME:0xd8dcde, STEEL:0x76706a,
-  WOOD:0x6e4c32, BLUE:0x41606e, YELP:0xd9a441, RED:0xb83a22, CREAM:0xeadcc0, FOOT:0xf6ca92 };
+  WOOD:0x6e4c32, BLUE:0x41606e, YELP:0xd9a441, RED:0xb83a22, CREAM:0xeadcc0, FOOT:0xf6ca92, SALT:0xe6d6b8, SALTC:0xb88e68 };
 const wsDir=(az,el)=>{ const a=az*Math.PI/180, e=el*Math.PI/180; return new T.Vector3(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); };   // compass degrees: 0 north (-z), 90 east (+x)
 const WS_SUN=wsDir(340,13);      // the sun in the sky: north-north-west, 13 degrees up (ahead off the line, NNE of it the refinery)
 const WS_LAMP=wsDir(340,34);     // ...and the lamp that stands for it, lifted so the pan takes its light
@@ -47776,24 +47776,25 @@ function wsAt(x,z,o){
   o.k=bk; o.e=be; o.lat=bl; o.inner=bl*innerSign>0; o.py=F.Y[bk]+F.SB[bk]*lc; o.sy=ys/ws; o.tun=F.TU[bk]; return o;
 }
 // the buttes: [x, z, radius, height], each standing beyond the end of a straight (see the header); and the land under them
-const WS_BUTTES=[[-740,280,105,140],[-990,-560,150,185],[940,-70,120,125],[600,850,150,165],[-270,-1010,115,135]];
+const WS_BUTTES=[[-740,280,105,140,1.5,0.4],[-990,-560,150,185,1.7,-0.6],[940,-70,120,125,1.35,1.2],[600,850,150,165,1.9,0.2],[-270,-1010,115,135,1.45,-1.1]];   // [x, z, radius, height, stretch, turn]
 function wsBase(x,z,o){
   let h=(fFbm(x*0.0026,z*0.0026,4,911)-0.5)*12;                                          // the pan's long swells
   const dm=fSm(0.53,0.66,fFbm(x*0.0011+7.3,z*0.0011-3.1,3,377));                          // where the wind has heaped dunes,
   if(dm>0){ const w=x*WS_STORM.x+z*WS_STORM.z, r=0.5+0.5*Math.sin(w*0.031+fFbm(x*0.004,z*0.004,3,55)*5.5); h+=dm*20*Math.pow(r,2.4); }   // their crests across the wind
   let m=0, bm=0;
-  for(const [bx,bz,br,bh] of WS_BUTTES){ const dx=x-bx, dz=z-bz, d=Math.hypot(dx,dz); if(d>br*1.7) continue;
-    const a=Math.atan2(dz,dx), q=d/(br*(1+0.36*(fFbm(Math.cos(a)*1.7+bx*0.01,Math.sin(a)*1.7+bz*0.01,3,71)-0.5)));
-    const cliff=1-fSm(0.9,1.0,q), talus=1-fSm(1.0,1.6,q), tier=1-fSm(0.5,0.58,q);
-    const v=bh*(0.74*cliff+0.16*talus*talus)+bh*0.2*tier*cliff; if(v>m){ m=v; bm=cliff; } }
+  for(const [bx,bz,br,bh,st,tn] of WS_BUTTES){ const dx0=x-bx, dz0=z-bz; if(Math.abs(dx0)>br*st*1.8 && Math.abs(dz0)>br*st*1.8) continue;
+    const ct=Math.cos(tn), sn=Math.sin(tn), ex=(dx0*ct+dz0*sn)/st, ez=-dx0*sn+dz0*ct, d=Math.hypot(ex,ez); if(d>br*1.7) continue;   // (stretched along its own axis)
+    const a=Math.atan2(ez,ex), rim=1+0.42*(fFbm(Math.cos(a)*2.1+bx*0.01,Math.sin(a)*2.1+bz*0.01,4,71)-0.5)+0.08*(fFbm(x*0.03,z*0.03,2,72)-0.5), q=d/(br*rim);
+    const cliff=1-fSm(0.92,1.0,q), talus=1-fSm(1.0,1.55,q), tier=(1-fSm(0.46,0.53,q+0.18*(fFbm(x*0.008,z*0.008,2,73)-0.5)));
+    const v=bh*(0.7*cliff+0.17*talus*talus)+bh*0.26*tier*cliff; if(v>m){ m=v; bm=cliff; } }
   // the far rim: a broken wall of low mesas round the whole basin, well beyond anywhere a racer reaches
   const rc=Math.hypot(x-WS_F.cx, z-WS_F.cz); if(rc>1250){ const n=fFbm(x*0.0017+3,z*0.0017-9,4,515), k=fSm(1250,1650,rc);
     const v=k*(95*fSm(0.5,0.53,n)+55*fSm(0.62,0.65,n)); if(v>m){ m=v; bm=fSm(0.5,0.53,n); } }
-  if(o){ o.dune=dm; o.butte=bm; }
+  if(o){ o.dune=dm; o.butte=bm; o.salt=fSm(0.5,0.56,fFbm(x*0.0021+11,z*0.0021+4,3,808))*(1-dm)*(1-bm); }   // dry lake beds: salt crust in broad pans
   return h+m;
 }
 // h(x,z): over the corridor the road's own plane (just under the deck), past its edge a windrow, then out to the pan
-const _wsB={dune:0,butte:0};
+const _wsB={dune:0,butte:0,salt:0};
 function wsH(x,z,o,b){
   o=wsAt(x,z,o); const base=wsBase(x,z,b||_wsB); if(o.k<0) return base;
   const near=o.e<=2 ? o.py : o.py+(o.sy-o.py)*fSm(2,24,o.e), r=near-0.7;
@@ -47871,7 +47872,7 @@ function wsShadePatch(mat, key, vdecl, vbody, fdecl, frag){
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvWsP=(modelMatrix*vec4(transformed,1.0)).xyz; vWsN=normalize(mat3(modelMatrix)*objectNormal);\n'+(vbody||''));
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT, uStorm; varying vec3 vWsP; varying vec3 vWsN;\n'+WS_GLSL+(fdecl||''))
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(frag||''))
-      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directDiffuse*=wsShade(vWsP.xz);');
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{ float shd=wsShade(vWsP.xz); reflectedLight.directDiffuse*=shd; reflectedLight.indirectDiffuse*=0.45+0.55*smoothstep(0.1,0.42,shd); }');   // (deep shade, the pipe's, keeps the sky off too)
   };
   mat.customProgramCacheKey=()=>key;
   return mat;
@@ -47887,9 +47888,9 @@ function wsAxis(a0,a1,f0,f1){ const P=[]; for(let p=f0;p<f1;p+=12) P.push(p); P.
   return lo.reverse().concat(P); }
 function wsLand(){
   const F=WS_F, xs=wsAxis(F.bx0-1900,F.bx1+1900,F.bx0-280,F.bx1+280), zs=wsAxis(F.bz0-1900,F.bz1+1900,F.bz0-280,F.bz1+280), nx=xs.length, nz=zs.length;
-  const Hh=new Float32Array(nx*nz), A=new Float32Array(nx*nz*3), o={}, b={dune:0,butte:0};
+  const Hh=new Float32Array(nx*nz), A=new Float32Array(nx*nz*4), o={}, b={dune:0,butte:0,salt:0};
   for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const q=j*nx+i, x=xs[i], z=zs[j]; Hh[q]=wsH(x,z,o,b);
-    A[q*3]=Math.max(-60,Math.min(120,o.k<0?120:o.e)); A[q*3+1]=b.dune; A[q*3+2]=b.butte; }
+    A[q*4]=Math.max(-60,Math.min(120,o.k<0?120:o.e)); A[q*4+1]=b.dune; A[q*4+2]=b.butte; A[q*4+3]=b.salt; }
   const L={xs,zs,nx,nz,H:Hh};
   // carve: wherever the land under the corridor (or its first unit past the edge) stands within 0.45 of the road's plane,
   // the triangle there is let down by the difference (twice round: a corner can need it from two sides)
@@ -47903,21 +47904,23 @@ function wsLand(){
   const idx=[], far=(x,z)=>Math.hypot(x-F.cx,z-F.cz)>2500;
   for(let j=0;j<nz-1;j++) for(let i=0;i<nx-1;i++){ const a=j*nx+i, b2=a+1, c=a+nx, d=c+1; if(far(xs[i],zs[j]) && far(xs[i+1],zs[j+1]) && far(xs[i],zs[j+1]) && far(xs[i+1],zs[j])) continue;
     idx.push(a,c,b2, c,d,b2); }
-  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('aWs',new T.BufferAttribute(A,3));
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('aWs',new T.BufferAttribute(A,4));
   g.setIndex(idx); g.computeVertexNormals();
   return {g, L};
 }
 function wsLandMesh(g){
   const mat=wsShadePatch(new T.MeshLambertMaterial({color:0xffffff}), 'wsLand',
-    'attribute vec3 aWs; varying vec3 vWsA;', 'vWsA=aWs;', 'varying vec3 vWsA;',
-    `{ vec3 N=normalize(vWsN); float e=vWsA.x, dune=vWsA.y, butte=vWsA.z;
+    'attribute vec4 aWs; varying vec4 vWsA;', 'vWsA=aWs;', 'varying vec4 vWsA;',
+    `{ vec3 N=normalize(vWsN); float e=vWsA.x, dune=vWsA.y, butte=vWsA.z, salt=vWsA.w*smoothstep(0.9,0.97,N.y);
        float big=wsN2(vWsP.xz*0.0065), mid=wsN2(vWsP.xz*0.031+7.0);
        vec3 c=mix(${wsG3(WS.PAND)}, ${wsG3(WS.PAN)}, smoothstep(0.2,0.8,big*0.7+mid*0.3));
-       c=mix(c, ${wsG3(WS.SAND)}, smoothstep(0.15,0.7,dune)*smoothstep(0.85,0.97,N.y)+0.0);
-       c=mix(c, ${wsG3(WS.APRON)}, (1.0-smoothstep(-6.0,5.0,e))*0.7);
-       vec2 cp=vWsP.xz/7.0; float ew=fwidth(cp.x)+fwidth(cp.y);
-       float ck=(1.0-smoothstep(0.035,0.035+ew*1.3,wsCrack(cp)))*(1.0-smoothstep(0.12,0.45,ew))*smoothstep(0.94,0.985,N.y)*(1.0-dune)*(1.0-butte);
-       c=mix(c, ${wsG3(WS.CRACK)}, ck*0.75);
+       c=mix(c, ${wsG3(WS.SAND)}, smoothstep(0.15,0.7,dune)*smoothstep(0.85,0.97,N.y));
+       float sl=smoothstep(0.3,0.6,salt+(mid-0.5)*0.25);                       // the salt's own edge, ragged
+       c=mix(c, ${wsG3(WS.SALT)}*(0.94+0.1*mid), sl);
+       c=mix(c, ${wsG3(WS.APRON)}, (1.0-smoothstep(-6.0,5.0,e))*0.55*(1.0-0.5*sl));
+       vec2 cp=vWsP.xz/mix(4.6,3.6,sl); float ew=fwidth(cp.x)+fwidth(cp.y);
+       float ck=(1.0-smoothstep(0.03,0.03+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*smoothstep(0.94,0.985,N.y)*(1.0-dune)*(1.0-butte);
+       c=mix(c, mix(${wsG3(WS.CRACK)}, ${wsG3(WS.SALTC)}, sl), ck*mix(0.5,0.6,sl));
        float rock=1.0-smoothstep(0.5,0.78,N.y);
        float band=fract((vWsP.y+5.0*sin(vWsP.x*0.013)+4.0*sin(vWsP.z*0.011))/17.0);
        vec3 rc=band<0.46 ? ${wsG3(WS.ROCK)} : (band<0.72 ? ${wsG3(WS.ROCKL)} : ${wsG3(WS.ROCKD)});
@@ -48049,6 +48052,17 @@ function wsGeoPumpBeam(){ return bwMerge([{g:wsB(1.1,1.7,18), m:bwM(0,0,1.4,1), 
   {g:wsB(2.6,3,2.8), m:bwM(0,-1.2,-7.4,1), c:0x3a3430}, {g:new T.CylinderGeometry(0.16,0.16,9,4), m:bwM(0,-8,11.5,1), c:0xc8ccce}]); }
 
 const wsMatProps=()=>new T.MeshLambertMaterial({color:0xffffff, vertexColors:true});
+// corrugated sheet: ribs along each sheet's own length, rust run down from its top, its foot splashed dark (the walls' batch)
+function wsMatSheet(){ const m=wsMatProps(); m.extensions={derivatives:true};
+  m.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWsL; varying vec3 vWsS;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvWsL=position; vWsS=vec3(1.0);\n#ifdef USE_INSTANCING\nvWsS=vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), instanceMatrix[3].x+instanceMatrix[3].z);\n#endif');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWsL; varying vec3 vWsS;\nfloat wsSh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\nfloat wsSn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(wsSh(i),wsSh(i+vec2(1.0,0.0)),f.x), mix(wsSh(i+vec2(0.0,1.0)),wsSh(i+vec2(1.0,1.0)),f.x), f.y); }')
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        { float u=vWsL.x*vWsS.x, v=vWsL.y*vWsS.y, fw=fwidth(u)/1.15;
+          diffuseColor.rgb*=1.0+0.2*sin(u*6.2832/1.15)*(1.0-smoothstep(0.25,0.6,fw));
+          float n=wsSn(vec2(u*0.9+vWsS.z, v*0.22))*0.6+wsSn(vec2(u*3.1, v*0.9+vWsS.z))*0.4;
+          diffuseColor.rgb*=mix(0.72,1.1,n)*(0.72+0.28*smoothstep(0.0,1.8,v)); }`); };
+  m.customProgramCacheKey=()=>'wsSheet'; return m; }
 // a batch: records {x,y,z, s,sy,sz, rx,ry,rz, c} -> one instanced draw ('YXZ': heading, then pitch, then roll)
 function wsBatch(geo, list, name, mat){
   if(!list.length){ geo.dispose(); return null; }
@@ -48235,7 +48249,7 @@ function wsDress(){
       if(run>0 && run%5===0){ const cs=spot(k,side,e+3.5); if(free(cs.x,cs.z,5.5)){ const v=hulk(cs.x,cs.z,Math.atan2(t.x,t.z)+(R()-0.5)*0.3,'up',pal[(R()*pal.length)|0]); if(R()<0.7) hulk(cs.x,cs.z,v.ry+(R()-0.5)*0.4,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; i+=3; run++; continue; } }
       if(!free(sp.x,sp.z,2)){ i+=2; continue; }
       const len=9+R()*5, h=7+R()*5, y=wsGY(sp.x,sp.z);
-      L.panel.push({x:sp.x, y:y-0.8, z:sp.z, s:len, sy:h+0.8, sz:0.7, ry, rz:(R()-0.5)*0.05, rx:(R()-0.5)*0.08, c:[WS.RUST,WS.RUSTL,0x8a8278,WS.RUSTD,0xa8903a][(R()*5)|0]});
+      L.panel.push({x:sp.x, y:y-0.8, z:sp.z, s:len, sy:h+0.8, sz:0.7, ry, rz:(R()-0.5)*0.05, rx:(R()-0.5)*0.08, c:[WS.RUST,WS.RUSTL,0x8e877c,WS.RUSTD,0xa0442c,0x6e6458][(R()*6)|0]});
       for(let q=0;q<3;q++) L.spike.push({x:sp.x+t.x*(q-1)*len*0.33, y:y+h-0.4, z:sp.z+t.z*(q-1)*len*0.33, s:0.9+R()*0.5, ry:R(), rx:(R()-0.5)*0.5, rz:(R()-0.5)*0.5, c:WS.STEEL});
       SHL.push({poly:null, x:sp.x, z:sp.z, r:len*0.45, h, tip:1});
       if(run%4===2){ const p=spot(k,side,e+2.2), py=wsGY(p.x,p.z); L.post.push({x:p.x, y:py-0.5, z:p.z, s:1.1, sy:h+9, sz:1.1, ry, c:WS.RUSTD}); posts.push({x:p.x, y:py+h+8, z:p.z, side, k}); SHL.push({x:p.x,z:p.z,r:0.7,h:h+9,tip:1});
@@ -48364,7 +48378,7 @@ function wsDress(){
     const tex=wsRoadTex(); let lap=0; for(let i=0;i<N;i++) lap+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); tex.repeat.set(1, lap/40/84);
     P.road.material.dispose(); P.road.material=wsRoadMat(tex); }
   // — the batches —
-  wsBatch(wsGeoTyre(), L.tyre, 'wsTyres'); wsBatch(wsGeoDrum(), L.drum, 'wsDrums'); wsBatch(wsGeoHulk(), L.hulk, 'wsHulks'); wsBatch(wsGeoUnit(), L.panel.concat(L.post), 'wsWalls');
+  wsBatch(wsGeoTyre(), L.tyre, 'wsTyres'); wsBatch(wsGeoDrum(), L.drum, 'wsDrums'); wsBatch(wsGeoHulk(), L.hulk, 'wsHulks'); wsBatch(wsGeoUnit(), L.panel.concat(L.post), 'wsWalls', wsMatSheet());
   wsBatch(wsGeoSpike(), L.spike, 'wsSpikes'); wsBatch(wsGeoHog(), L.hog, 'wsHogs'); wsBatch(wsGeoPole(), L.pole, 'wsPoles'); wsBatch(wsGeoRock(), L.rock, 'wsRocks');
   wsBatch(wsGeoSkullPost(), L.skull, 'wsSkulls'); wsBatch(wsGeoPumpBase(), L.pumpS, 'wsPumps');
   P.beams={m:wsBatch(wsGeoPumpBeam(), L.pumpB, 'wsBeams'), list:L.pumpB};
@@ -48419,7 +48433,7 @@ function wsTick(P, t){
 function wsAir(S,X){ const st=fSm(0.1,0.95,S.u), o=1-S.tunnel;
   X.heat=(0.6-0.15*st)*o; X.aer=0.2+0.08*st; X.aerSun=(0.5-0.2*st)*o; X.aerCol=luxMix(0xf2b274,0xec9258,st); X.aerZen=luxMix(0xeea060,0xdc7a40,st);
   X.mist=(0.14+0.1*st)*o+0.22*S.tunnel; X.mistCol=luxMix(0xe8924c,0xd46a34,st); X.mistGlow=0.6+1.0*S.tunnel;
-  X.bloom=1.0+0.12*S.down; X.lit=0.28+0.22*S.down+0.35*S.boost; X.litCol=luxMix(0xffb060,0xff7a30,S.down); }
+  X.bloom=0.85+0.12*S.down; X.lit=0.28+0.22*S.down+0.35*S.boost; X.litCol=luxMix(0xffb060,0xff7a30,S.down); }
 
 function tunnelAt(u){ const tn=TRACKS[selTrack].tunnels; if(!tn)return false;
   for(const [a,b] of tn) if(u>=a&&u<=b) return true; return false; }
