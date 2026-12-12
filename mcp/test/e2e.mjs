@@ -986,9 +986,10 @@ await check('Seraphina\'s course record is "Full Tank, Empty World": a race ther
       assert.ok(j.mode === 'jump' && j.from === 'wasteMetal' && j.to === 'sledge' && j.bar === 76, 'his record jumps to its cue: ' + JSON.stringify(j));
       onLine(j, 'the jump');
       assert.ok(bn.gaps.length === 0 && bn.clippedSamples === 0, 'no gap and no clipped sample through it: ' + JSON.stringify(bn.gaps));
-      assert.ok(b.after.bar >= 76 && b.after.bar <= 79 && b.after.style === 'FULL TANK, EMPTY WORLD', 'and plays on from it, still the course\'s record: ' + JSON.stringify(b.after));
+      // (`after` is read at the recording's end, about 6 s after a jump asked 3 s in: at 168 bpm that is 4.2 bars, so bar 80 is a record playing on from 76)
+      assert.ok(b.after.bar >= 76 && b.after.bar <= 80 && b.after.style === 'FULL TANK, EMPTY WORLD', 'and plays on from it, still the course\'s record: ' + JSON.stringify(b.after));
     } else console.log('        (Sledge Ruckus is not on this roster: his own jump on Seraphina is checked once he is)');
-    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the course record');
+    { const E = json(await call('page_logs', { level: 'error' })).entries; assert.equal(E.length, 0, 'no page errors from the course record: ' + JSON.stringify(E).slice(0, 800)); }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
