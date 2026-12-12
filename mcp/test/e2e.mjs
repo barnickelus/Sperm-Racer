@@ -694,6 +694,34 @@ await check('Seraphina as a wasteland: a land under the whole lap, scrap and set
   const next = json(await call('race_fx', {})).lux.light; assert.equal(next.heat, 0, 'Delilah has no heat of the wasteland\'s'); assert.equal(next.mist, 0);
 });
 
+await check('Sienna at sundown: a sky and water of her own, lamps, barges and four landmarks off the road, her board on the line, an air that is not washed out and deepens over the race, and none of it on another course', async () => {
+  json(await call('race_setup', { course: 'Sienna', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async n => json(await call('scene_graph', { root: n, depth: 0 })).root;
+  for (const n of ['siennaSundown', 'snSky', 'snWater', 'snSolid']) assert.ok((await node(n)).type, n + ' is on the course');
+  const solid = await node('snSolid');
+  assert.ok(solid.vertices > 4000, 'the landmarks and the barges are built: ' + solid.vertices + ' vertices');
+  // nothing new on the road: her deck piles (under the deck by construction) are all the audit finds, as before
+  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^sn|sienna|Points|Sprite/i.test(o.name));
+  assert.ok(au.onRoadCount <= 76, 'no more on the road than her deck piles before: ' + au.onRoadCount);
+  assert.equal(mine.length, 0, 'none of the sundown stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
+  // the air: thin and warm, a mist on the water (not on the road above it), and not washed out
+  json(await call('race_warp', { to: 0.2 })); json(await call('race_drive', { seconds: 0.6 }));
+  const early = json(await call('race_fx', {})).lux.light, li = json(await call('race_light', {}));
+  assert.ok(early.aer < 0.4 && early.mist < 0.35 && early.mistY === -2 && early.lit > 0.3, 'a thin air, the mist on the water, the light on the racers: ' + JSON.stringify(early));
+  assert.ok(li.glowMean < 0.12, 'the harbour is not washed out: ' + JSON.stringify(li));
+  // the dusk deepens over the race: the mist on the water thickens and the light on the racers comes up
+  json(await call('race_warp', { to: 3.6 })); json(await call('race_drive', { seconds: 0.6 }));
+  const late = json(await call('race_fx', {})).lux.light;
+  assert.ok(late.mist > early.mist + 0.04, `the dusk comes on (mist ${early.mist} -> ${late.mist})`);
+  json(await call('race_drive', { seconds: 3 }));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors at the harbour');
+  // none of it on another course, and the next course's air is its own
+  for (const c of ['Ophelia', 'Delilah']) {
+    json(await call('race_setup', { course: c, character: 'king', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 0.3 }));
+    assert.ok((await callRaw('scene_graph', { root: 'siennaSundown', depth: 0 })).isError, c + ' has no sundown harbour'); }
+  const next = json(await call('race_fx', {})).lux.light; assert.notEqual(next.mistY, -2, 'Delilah\'s mist is not on Sienna\'s water'); assert.equal(next.mist, 0);
+});
+
 await check('the warp: a boost opens a tunnel of the course\'s air round where the player is headed, a tool can hold it open, and a reference sheet never sees it', async () => {
   json(await call('race_setup', { course: 'Delilah', character: 'neoProto', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 1 }));
   assert.equal(json(await call('race_fx', {})).lux.warp, 0, 'no boost, no warp');
