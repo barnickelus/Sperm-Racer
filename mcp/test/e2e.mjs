@@ -659,6 +659,41 @@ await check('Felicia at nightfall: a valley under the whole lap, the sewing box 
     assert.ok((await callRaw('scene_graph', { root: 'felTerrain', depth: 0 })).isError, c + ' keeps her own land'); }
 });
 
+await check('Seraphina as a wasteland: a land under the whole lap, scrap and set pieces off the road, a sky with its sun and storm, an air that follows the race and goes still in the pipe, the flesh gone, and none of it on another course', async () => {
+  json(await call('race_setup', { course: 'Seraphina', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async n => json(await call('scene_graph', { root: n, depth: 0 })).root;
+  const land = await node('wsLand');
+  assert.ok(land.vertices > 30000, 'the land spans the lap and its rim of mesas: ' + land.vertices);
+  for (const n of ['wsSky', 'wsPipe', 'wsSet', 'wsSigns', 'wsFire', 'wsSmoke', 'wsWires']) assert.ok((await node(n)).type, n + ' is on the course');
+  const tyres = await node('wsTyres'), walls = await node('wsWalls'), hulks = await node('wsHulks'), pumps = await node('wsBeams');
+  assert.ok(tyres.instances > 40 && walls.instances > 30 && hulks.instances > 10 && pumps.instances > 6, `the scrap in number (${tyres.instances} tyres, ${walls.instances} sheets, ${hulks.instances} wrecks, ${pumps.instances} pumpjacks)`);
+  // the flesh is off: the road is blacktop (a lit, opaque sheet), not the translucent membrane
+  const road = await node('road'); assert.ok(!/Phong/.test(JSON.stringify(road.material || road)), 'the road is re-skinned: ' + JSON.stringify(road.material || road).slice(0, 120));
+  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^ws|seraWaste/.test(o.name));
+  assert.ok(au.pieces > 300, 'the wasteland is built: ' + au.pieces + ' pieces');
+  assert.equal(mine.length, 0, 'none of the wasteland stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
+  // the air: heat over the pan, a thin deep air, no haze, not washed out
+  json(await call('race_warp', { to: 0.2 })); json(await call('race_drive', { seconds: 0.6 }));
+  const early = json(await call('race_fx', {})).lux.light, li = json(await call('race_light', {}));
+  assert.ok(early.heat > 0.3 && early.aer > 0.1 && early.aer < 0.4 && early.mist < 0.3, 'heat over the pan, and no haze: ' + JSON.stringify(early));
+  assert.ok(li.glowMean < 0.12, 'the wasteland is not washed out: ' + JSON.stringify(li));
+  // in the pipe the heat is gone and its dust takes the light of its holes
+  json(await call('race_warp', { to: 0.505 })); json(await call('race_drive', { seconds: 0.8 }));
+  const pipe = json(await call('race_fx', {})).lux.light;
+  assert.ok(pipe.heat < early.heat * 0.4 && pipe.mist > early.mist + 0.06, `in the pipe: no heat, its dust lit (heat ${early.heat} -> ${pipe.heat}, mist ${early.mist} -> ${pipe.mist})`);
+  // the storm comes on over the race: the air toward the sun dims, the heat drops
+  json(await call('race_warp', { to: 2.7 })); json(await call('race_drive', { seconds: 0.6 }));
+  const late = json(await call('race_fx', {})).lux.light;
+  assert.ok(late.aerSun < early.aerSun - 0.1 && late.heat < early.heat, `the storm comes on (toward the sun ${early.aerSun} -> ${late.aerSun}, heat ${early.heat} -> ${late.heat})`);
+  json(await call('race_drive', { seconds: 4 }));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the wasteland');
+  // none of it on another course, and the next course's air is its own
+  for (const c of ['Bianca', 'Delilah']) {
+    json(await call('race_setup', { course: c, character: 'king', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 0.3 }));
+    assert.ok((await callRaw('scene_graph', { root: 'seraWaste', depth: 0 })).isError, c + ' has no wasteland'); }
+  const next = json(await call('race_fx', {})).lux.light; assert.equal(next.heat, 0, 'Delilah has no heat of the wasteland\'s'); assert.equal(next.mist, 0);
+});
+
 await check('the warp: a boost opens a tunnel of the course\'s air round where the player is headed, a tool can hold it open, and a reference sheet never sees it', async () => {
   json(await call('race_setup', { course: 'Delilah', character: 'neoProto', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 1 }));
   assert.equal(json(await call('race_fx', {})).lux.warp, 0, 'no boost, no warp');
