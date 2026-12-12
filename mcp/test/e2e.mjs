@@ -1114,6 +1114,68 @@ await check('Antonio Stallion Jr.: on the roster; his mane, chain, horseshoe, ho
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
+await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
+  assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
+  // Race the field this check was written against (as Kwon Jun-seo's does): a racer added to the roster changes the shuffle, and with it when he passes and is hit.
+  const rivals = ['vinnyCorvo', 'bead', 'desi', 'tonyGuido', 'rastaDragon'];
+  json(await call('race_setup', { course: 'Victoria', character: 'sledge', seed: 3, rivals }));
+  try { json(await call('race_start')); }
+  finally { json(await call('race_setup', { rivals: null })); }
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['sdg-jacket', 'sdg-goggles', 'sdg-stacks', 'sdg-flame-l', 'sdg-flame-r', 'sdg-flame-fist', 'sdg-hubcap', 'sdg-lizard', 'sdg-frill', 'sdg-smoke', 'sdg-arm-r', 'sdg-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  const ex = json(await call('race_pose')).expressions;
+  for (const k of ['horns', 'cough', 'sooty', 'solo', 'rev', 'fist', 'column']) assert.ok(ex.includes(k), 'his own pose ' + k);
+  // a stack's fire: its flame's length is the mesh's y scale (and it is hidden when the fire is out)
+  const fire = async (k) => { const n = await node('sdg-flame-' + k); return n.visible === false ? 0 : (n.scale ? n.scale[1] : 1); };
+  json(await call('race_drive', { seconds: 2 }));
+  let lo = 99, hi = 0; for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.09 })); const f = await fire('l'); lo = Math.min(lo, f); hi = Math.max(hi, f); }
+  assert.ok(hi > 1.2 && hi - lo > 0.6, 'cruising, his left stack belches fire on the beat: ' + JSON.stringify({ lo, hi }));
+  // a boost: a column of flame out of both stacks, and the horns thrown at the sky
+  json(await call('race_fx', { boost: 'item' }));
+  let hR = 0; for (let i = 0; i < 6; i++) { json(await call('race_drive', { seconds: 0.1 })); hR = Math.max(hR, (await node('sdg-hand-r')).position[1]); }
+  const col = [await fire('l'), await fire('r')]; assert.ok(col[0] > 5 && col[1] > 5, 'a boost roars into a column of flame: ' + JSON.stringify(col));
+  assert.ok(hR > 7, 'and his right hand throws the horns at the sky: ' + hR);
+  for (let i = 0; i < 16 && (await fire('l')) > 4; i++) json(await call('race_drive', { seconds: 0.5 }));
+  assert.ok((await fire('l')) < 4, 'the boost over, the column dies back');
+  // a pass: on the next beat a fist goes up at his side, a flame bursting off it
+  json(await call('race_pose', { expression: 'pass', hold: 2 }));
+  let fist = 0, up = 0; for (let i = 0; i < 14; i++) { json(await call('race_drive', { seconds: 0.15 }));
+    const f = await node('sdg-flame-fist'); if (f.visible !== false) fist = Math.max(fist, f.scale ? f.scale[1] : 0);
+    up = Math.max(up, (await node('sdg-hand-l')).position[1], (await node('sdg-hand-r')).position[1]); }
+  assert.ok(fist > 1.5 && up > 6.5, 'a pass: the fist of flame: ' + JSON.stringify({ fist, up }));
+  // a hit: the fire blown out and black smoke; then, once he has stopped, the coughing and the soot on his face, and his left hand wipes it off
+  json(await call('race_pose', {})); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { hit: 1 }));
+  json(await call('race_drive', { seconds: 0.5 }));
+  assert.ok((await fire('l')) === 0 && (await fire('r')) === 0, 'hit, the fire is blown out');
+  const d = json(await call('race_drive', { seconds: 3.5 })), faces = d.you.expressions || {};
+  assert.ok((faces.cough || 0) > 0.2 && (faces.sooty || 0) > 0.2, 'sooty and coughing: ' + JSON.stringify(faces));
+  const m = json(await call('race_motion', { seconds: 4 })), P = Object.fromEntries(m.probes.map(q => [q.probe, q]));
+  assert.ok(P.handL.travel > 5, 'then the wipe: his left hand across his face: ' + JSON.stringify(P.handL));
+  assert.ok(P.neck.snaps <= 2, 'and his neck eases through it: ' + P.neck.snaps);
+  const after = json(await call('race_drive', { seconds: 1.5 })).you.expressions || {};
+  assert.ok(!after.sooty && !after.cough, 'and the soot is gone: ' + JSON.stringify(after));
+  // the winner plays the air solo, flames on the beat; a loser's fire goes out and his arms stay down
+  json(await call('race_setup', { course: 'Victoria', character: 'sledge', seed: 3, rivals }));
+  try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+  json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins');
+  r = json(await call('race_drive', { seconds: 4 }));
+  assert.ok((r.you.expressions || {}).solo > 1, 'the winner wails through his air solo: ' + JSON.stringify(r.you.expressions));
+  let wf = 0; for (let i = 0; i < 6; i++) { json(await call('race_drive', { seconds: 0.11 })); wf = Math.max(wf, await fire('l'), await fire('r')); }
+  assert.ok(wf > 1.5, 'with fire on the beat: ' + wf);
+  json(await call('race_setup', { course: 'Victoria', character: 'sledge', seed: 3, rivals }));
+  try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+  json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
+  r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place);
+  json(await call('race_drive', { seconds: 3 }));
+  let lf = 0, arms = false; for (let i = 0; i < 6; i++) { json(await call('race_drive', { seconds: 0.11 })); lf = Math.max(lf, await fire('l'), await fire('r'));
+    arms = arms || (await node('sdg-arm-r')).visible !== false || (await node('sdg-arm-l')).visible !== false; }
+  assert.ok(lf === 0 && !arms, 'a loser: no fire and no gestures: ' + JSON.stringify({ lf, arms }));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+});
+
 await check('Vinny Corvo can fly alongside Tony Gabbiano with independent bird rigs', async () => {
   const rivals = ['tonyGull', 'kingJr', 'chadJr', 'rastaJr', 'tonyGuido'];
   json(await call('race_setup', { course: 'Victoria', character: 'vinnyCorvo', seed: 3, rivals }));
