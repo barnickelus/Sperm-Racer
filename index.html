@@ -509,10 +509,10 @@
   @media (prefers-reduced-motion:reduce){ .opsvg .optail{animation:none} }
   .opname{font-weight:700;letter-spacing:.5px;text-shadow:0 2px 4px rgba(0,0,0,.6);}
   .opdesc{text-shadow:0 1px 3px rgba(0,0,0,.7);}
-  .opcard.locked{filter:grayscale(.85) brightness(.6);cursor:not-allowed;}
+  .opcard.locked{filter:grayscale(.85) brightness(.6);cursor:pointer;}
   /* the classic racers' pane of sea glass (see isCovered): frosted aqua, 60% opaque, the card dimly seen through it; a sheen at the top
      left as tumbled glass catches light, deeper green where it is thickest, a fine pebbling, and the soft bright rim of a worn edge */
-  .opcard.covered{cursor:not-allowed;}
+  .opcard.covered{cursor:pointer;}   /* (every racer can be picked: PICK_ALL) */
   .opglass{position:absolute;inset:0;z-index:8;pointer-events:auto;border-radius:inherit;opacity:.6;
     background:radial-gradient(110% 70% at 16% 8%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 42%),
       radial-gradient(85% 65% at 88% 96%,rgba(26,104,96,.55) 0,rgba(26,104,96,0) 62%),
@@ -1388,7 +1388,7 @@
   .opcard.sel{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal),0 0 22px -4px var(--signal);background:rgba(10,52,58,.9);}
   .opcard.sel .opname{color:var(--signal);font-weight:800;}
   .opcard.sel::after{content:"\2713";position:absolute;z-index:2;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--signal);color:#04201b;font-size:13px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5);}
-  .opcard.locked{filter:none;cursor:not-allowed;}
+  .opcard.locked{filter:none;cursor:pointer;}
   .opcard.locked .opsvg,.opcard.locked::before{filter:grayscale(1) brightness(.42);}
   .opcard.locked .opname{color:#7f9f99;}
   .opcard.locked .opdesc{margin-bottom:0;}
@@ -104220,6 +104220,10 @@ function selOrdered(){ return SPERM_TYPES.map((t,i)=>[t,i]).sort((a,b)=>selRank(
    race as rivals, and a lobby peer's or a ghost's pick of one still resolves. GLASS_ON=false takes the glass away. */
 const GLASS_ON=true;
 function isCovered(t){ return GLASS_ON && !!t && !t.hidden && !(NEO_FRONT.has(t.id) || NEO_KITS[t.id]); }
+/* EVERY RACER PLAYABLE. The glass and the locked cards' grey stay as they are drawn, but nothing refuses a pick any more: a racer
+   under glass or still locked is picked, saved and raced like any other. PICK_ALL=false brings the old refusal back. */
+const PICK_ALL=true;
+function pickable(t){ return !!t && !t.hidden && (PICK_ALL || (!isLocked(t) && !isCovered(t))); }
 let chosenType = SPERM_TYPES.find(t=>t.id==='tonyGuido') || SPERM_TYPES[0];   // the first Neo racer, Tony the Guido (see isCovered)
 // Circuit Cup state (the cup module, after endRace): the live run's lineup, scores and eggs
 let gpActive=false, gpIndex=0, gpLineup=null, gpScores=null, gpEggs=null;
@@ -111408,7 +111412,7 @@ function selGrid(){
     const locked = isLocked(t), covered = isCovered(t);
     const card = document.createElement('div');
     card.className = 'opcard'+(locked?' locked':'')+(covered?' covered':'')+(CARD_PLAIN?'':' tc');
-    if(covered) card.setAttribute('aria-disabled','true');
+    if(covered && !PICK_ALL) card.setAttribute('aria-disabled','true');
     card.dataset.id = t.id;
     card.style.setProperty('--hue',t.hue);
     if(!CARD_PLAIN){ const m=cardDress(card,t), ep=cardEpithet(t,m,locked); card.title=t.name; card.setAttribute('aria-label',t.name+(ep?', '+ep:'')); }
@@ -111420,8 +111424,8 @@ function selGrid(){
     `;
     if(covered) card.insertAdjacentHTML('beforeend','<div class="opglass" aria-hidden="true"></div>');   // the sea glass (see isCovered)
     card.onclick = () => {
-      if(covered){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; }   // behind the glass: not to be picked
-      if(locked){
+      if(covered && !PICK_ALL){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; }   // behind the glass: not to be picked (unless PICK_ALL)
+      if(locked && !PICK_ALL){
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
         try{ SEL3D.peek(t); }catch(e){ console.error(e); }
         return;
@@ -111442,13 +111446,13 @@ function setupSelect(keepPick){
   const made=!selGridStale || !$('select').classList.contains('hidden');   // (already made, or on screen: made again now)
   selGridStale=true; if(made) selGrid();
   // the pick: the racer you have (default: the first card, Tony the Guido), never a locked one or one under glass
-  if(!keep || isLocked(keep) || isCovered(keep)) chosenType = first || chosenType;
+  if(!keep || !pickable(keep)) chosenType = first || chosenType;
   selMark(chosenType);
   paintRacer();
   updateScrollHint();
 
   $('racebtn').onclick = () => {
-    const t=selPick||chosenType; if(!t || isLocked(t) || isCovered(t)) return;
+    const t=selPick||chosenType; if(!pickable(t)) return;
     chosenType=t;
     try{ localStorage.setItem('sr_racer',t.id); }catch(_){}
     paintRacer();
@@ -112847,7 +112851,7 @@ try{
   else { const f=TRACKS.findIndex(t=>t.name===(TRACK_FRONT[0]||TRACK_FIRST[0])); if(f>=0) selTrack=f; }   // first visit: the strip's first card
   const df=localStorage.getItem('sr_diff'); if(df==='easy'||df==='medium'||df==='hard') difficulty=df;
   const rid=localStorage.getItem('sr_racer');
-  const rt=SPERM_TYPES.find(t=>t.id===rid&&!t.hidden&&!isLocked(t)&&!isCovered(t)); if(rt) chosenType=rt;   // (a classic racer, under glass now: the first Neo racer instead)
+  const rt=SPERM_TYPES.find(t=>t.id===rid&&pickable(t)); if(rt) chosenType=rt;   // (a classic racer, under glass now: the first Neo racer instead)
 }catch(_){}
 for(const [c,b] of FLUID_COPIES) for(const R of [OP_ART,OP_SVG,FX_RACER,BARKS,SIGNATURE_ITEMS]) if(R && R[b]!==undefined && R[c]===undefined) R[c]=R[b];
 for(const R of [FX_RACER,BARKS,SIGNATURE_ITEMS,MUSIC_STYLES,ALT_MAP,FINAL_LAP_CUE]) if(R && R.guido!==undefined && R.tonyGuido===undefined) R.tonyGuido=R.guido;   // Tony the Guido is Guido Tony: his record and its dial, his bark, his comic text, his meatball
@@ -113464,7 +113468,7 @@ window.addEventListener('pointerdown', initAudio, {once:false});
     return urls[t.id]=u;
   }
   function pickRacer(t){
-    if(!t||isLocked(t)||isCovered(t)) return; if(chosenType===t) return;
+    if(!pickable(t)) return; if(chosenType===t) return;
     chosenType=t; try{ localStorage.setItem('sr_racer',t.id); }catch(_){}
     selMark(t); paintRacer(); previewRacerSoon(PREVIEW_DELAY);
     if(window.netAnnouncePick) netAnnouncePick();
@@ -113747,7 +113751,7 @@ function acctApply(p){
   if(typeof state!=='undefined' && state!=='race' && state!=='count'){
     try{
       const rid=localStorage.getItem('sr_racer');
-      const rt=SPERM_TYPES.find(t=>t.id===rid && !t.hidden && !isLocked(t) && !isCovered(t));
+      const rt=SPERM_TYPES.find(t=>t.id===rid && pickable(t));
       if(rt) chosenType=rt;
       const tr=parseInt(localStorage.getItem('sr_track'),10);
       if(tr>=0 && tr<TRACKS.length) selTrack=tr;
