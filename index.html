@@ -51902,7 +51902,7 @@ function hanaTerrain(F){
   g.setAttribute('aInk',new T.BufferAttribute(INK,1));
   g.setIndex(I); g.computeVertexNormals();
   // (NAMIE_ON: spring greens a full step deeper, so the land is the middle value between the road and the pines, not the road's twin)
-  const pal=NAMIE_ON ? {FOAM:0xf2eee2,SAND:0xd8bf8c,G1:0x86a055,G2:0x6c8c4a,G3:0x557645,G4:0x3f5d3d,ROCK:0x8f8672,ROCKD:0x4c463c,PET:0xecb4c3}
+  const pal=NAMIE_ON ? {FOAM:0xf2eee2,SAND:0xd8bf8c,G1:0x86a055,G2:0x6c8c4a,G3:0x557645,G4:0x3f5d3d,ROCK:0x8f8672,ROCKD:0x4c463c}
     : {FOAM:0xf2eee2,SAND:0xdccb9a,G1:0xb7b886,G2:0x98a672,G3:0x78905f,G4:0x5d7751,ROCK:0x9c9582,ROCKD:0x5f5a4e};
   const defs=Object.entries(pal).map(([k,v])=>`const vec3 ${k}=${arcL3(v)};`).join('\n');
   const frag=`{ vec3 Nn=normalize(vHN); float y=vHW.y-(${HANA_SEA.toFixed(1)}), sl=Nn.y;
@@ -51915,12 +51915,7 @@ function hanaTerrain(F){
         col=ROCK; if(st<0.13*(1.0-smoothstep(200.0,520.0,dist))) col=ROCKD; }
       else { float b=y+nz; float top;
         if(b<34.0){ col=G1; top=34.0; } else if(b<60.0){ col=G2; top=60.0; } else if(b<90.0){ col=G3; top=90.0; } else { col=G4; top=400.0; }
-        col*=1.0-0.13*smoothstep(top-7.0,top,b);${NAMIE_ON ? `
-        // (cherry season: fallen petals lying in drifts on the low grass, a flat printed tint with a crisp edge; the fine
-        //  scatter fades out with distance before it can crawl)
-        if(b<60.0){ float fn=1.0-smoothstep(110.0,280.0,dist);
-          float pk=hh(vHW.xz*0.043+7.0)*0.62+mix(0.5,hh(vHW.xz*0.17+3.0),fn)*0.38;
-          if(pk>0.70) col=PET; else if(pk>0.675) col=mix(col,PET,0.5); }` : ''} }
+        col*=1.0-0.13*smoothstep(top-7.0,top,b); }
       diffuseColor.rgb=col; }`;
   const hh=`float hh(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
       float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453), b=fract(sin(dot(i+vec2(1.0,0.0),vec2(127.1,311.7)))*43758.5453);
@@ -51928,7 +51923,14 @@ function hanaTerrain(F){
       return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }\n`+defs;
   const m=new T.Mesh(g, hanaPatch(new T.MeshBasicMaterial({color:0xffffff}), 'terrain', {shade:true, frag, fragPre:hh}));
   m.frustumCulled=false; trackGroup.add(m);
-  const hull=new T.Mesh(g, hanaPatch(new T.MeshBasicMaterial({color:hanaLin(0x2a3326), side:T.BackSide}),
+  // (NAMIE_ON: the hull leaves out the corridor's cells, where its push is nil and it lies behind the ground unseen: the
+  //  same picture for a third fewer triangles, which pays for the blossom. Its own index over the same attributes, made in
+  //  a stream of its own so a seeded race's breakables do not move)
+  const hullG=NAMIE_ON ? mcpIsolate(()=>{ const h=new T.BufferGeometry(), J=[];
+      for(let q=0;q<I.length;q+=3) if(INK[I[q]]>0 || INK[I[q+1]]>0 || INK[I[q+2]]>0) J.push(I[q],I[q+1],I[q+2]);
+      h.setAttribute('position',g.attributes.position); h.setAttribute('normal',g.attributes.normal); h.setAttribute('aInk',g.attributes.aInk);
+      h.setIndex(J); return h; }, 87) : g;
+  const hull=new T.Mesh(hullG, hanaPatch(new T.MeshBasicMaterial({color:hanaLin(0x2a3326), side:T.BackSide}),
     'terrain-hull', {hull:true, ink:0.0026, inkMax:1.6, inkAttr:true}));
   hull.frustumCulled=false; trackGroup.add(hull);
   return m;
@@ -51964,17 +51966,17 @@ function hanaRoadTex(){ if(NAMIE_ON) return namieRoadTex(); return hanaTex('road
    swept by the wheels into pink drifts along both edges inside the ink rule, a few blown across. Integer harmonics, as above. */
 function namieRoadTex(){ return hanaTex('road-n',128,512,(g,W,H)=>{
   const R=harbRnd(0x4A7B), TAU=Math.PI*2;
-  g.fillStyle='#c8a674'; g.fillRect(0,0,W,H);
+  g.fillStyle='#b88f5e'; g.fillRect(0,0,W,H);
   g.globalAlpha=0.30; g.lineWidth=1.4;
   for(let k=0;k<15;k++){ const x0=10+k*7.4+R()*3, p1=R()*6, p2=R()*6;
-    g.strokeStyle=k%3?'#a3814f':'#b08d5c'; g.beginPath();
+    g.strokeStyle=k%3?'#94704a':'#a07c50'; g.beginPath();
     for(let y=0;y<=H;y+=8){ const x=x0+Math.sin(y*TAU*2/H+p1)*3.2+Math.sin(y*TAU*5/H+p2)*1.3; if(y) g.lineTo(x,y); else g.moveTo(x,y); }
     g.stroke(); }
   g.globalAlpha=0.22;
-  for(let i=0;i<140;i++){ g.fillStyle=R()<0.5?'#b38f5c':'#dcc296'; const w=1+R()*3, h=24+R()*90, x=13+R()*(W-26), y=R()*H;
+  for(let i=0;i<140;i++){ g.fillStyle=R()<0.5?'#a5814f':'#caa978'; const w=1+R()*3, h=24+R()*90, x=13+R()*(W-26), y=R()*H;
     g.fillRect(x,y,w,h); if(y+h>H) g.fillRect(x,y-H,w,h); }
   g.globalAlpha=0.34;
-  for(const x0 of [30,W-34]) for(let y=0;y<H;y+=6){ if(R()<0.18) continue; g.fillStyle=R()<0.5?'#9f7c4c':'#a8855a';
+  for(const x0 of [30,W-34]) for(let y=0;y<H;y+=6){ if(R()<0.18) continue; g.fillStyle=R()<0.5?'#8c6a42':'#96734b';
     g.fillRect(x0+Math.sin(y*Math.PI*2*3/H)*2.5, y, 3.2+R()*1.5, 6); }
   g.globalAlpha=1;
   // the drifts: each edge carries a ragged bank of petals whose depth swells and thins on two harmonics
@@ -52029,7 +52031,7 @@ function hanaFallTex(){ return hanaTex('falls',64,256,(g,W,H)=>{
   g.fillStyle='#1d1b22'; g.fillRect(0,0,3,H); g.fillRect(W-3,0,3,H);
 }); }
 // the title cartouche: paper, a double ink rule, the character for the name, the name
-function hanaCartoucheTex(){ return hanaTex('cart',512,144,(g,W,H)=>{
+function hanaCartoucheTex(){ if(NAMIE_ON) return namieCartoucheTex(); return hanaTex('cart',512,144,(g,W,H)=>{
   g.fillStyle='#efe5cb'; g.fillRect(0,0,W,H);
   g.fillStyle='#d7a898'; g.fillRect(10,10,W-20,H-20); g.fillStyle='#efe5cb'; g.fillRect(16,16,W-32,H-32);
   g.strokeStyle='#1d1b22'; g.lineWidth=5; g.strokeRect(4,4,W-8,H-8); g.lineWidth=2; g.strokeRect(20,20,W-40,H-40);
@@ -52040,6 +52042,32 @@ function hanaCartoucheTex(){ return hanaTex('cart',512,144,(g,W,H)=>{
   g.font='bold 76px Georgia,"Times New Roman",serif'; g.fillText('HANA',292,H/2+6);
   g.fillStyle='#b24a34'; g.fillRect(420,40,62,62); g.fillStyle='#efe5cb';
   g.font='bold 40px Georgia,serif'; g.fillText('H',451,73);
+}); }
+/* NAMIE_ON: the cartouche gives her name. The flower character as before; NAMIE in Bodoni Moda's bold capitals, spaced by
+   hand and fitted to the panel; a line of its italic under it; a blossom-pink band inside the double rule; and the seal
+   carries 波, the wave. Drawn at once in whatever the device has, and again into the same sheet when the faces arrive. */
+const NM_CJK='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","IPAMincho","IPAGothic","WenQuanYi Zen Hei",serif';
+function nmCartDraw(g,W,H){
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#efe5cb'; g.fillRect(0,0,W,H);
+  g.fillStyle='#e7a3b4'; g.fillRect(10,10,W-20,H-20); g.fillStyle='#efe5cb'; g.fillRect(16,16,W-32,H-32);
+  g.strokeStyle='#1d1b22'; g.lineWidth=5; g.strokeRect(4,4,W-8,H-8); g.lineWidth=2; g.strokeRect(20,20,W-40,H-40);
+  g.fillStyle='#1d1b22'; g.textBaseline='middle'; g.textAlign='center';
+  g.font='bold 92px '+NM_CJK; g.fillText('花',82,H/2+4);
+  g.fillRect(140,30,2,H-60);
+  const word='NAMIE', sp=9, fit=(px)=>{ g.font='700 '+px+'px '+VIC_FACE.serif; let w=sp*(word.length-1); for(const ch of word) w+=g.measureText(ch).width; return w; };
+  let px=68; const w0=fit(px); if(w0>244){ px=Math.floor(px*244/w0); }
+  const w=fit(px); let x=279-w/2; g.textAlign='left';
+  for(const ch of word){ g.fillText(ch,x,H/2-9); x+=g.measureText(ch).width+sp; }
+  g.textAlign='center'; g.fillStyle='#5a2a3a';
+  let ip=20; g.font='italic 400 '+ip+'px '+VIC_FACE.serif; const iw=g.measureText('the coast road in cherry season').width; if(iw>246){ ip=Math.floor(ip*246/iw); g.font='italic 400 '+ip+'px '+VIC_FACE.serif; }
+  g.fillText('the coast road in cherry season',279,H/2+37);
+  g.fillStyle='#c4432e'; g.fillRect(420,38,64,64); g.strokeStyle='#efe5cb'; g.lineWidth=2; g.strokeRect(425,43,54,54);
+  g.fillStyle='#efe5cb'; g.font='bold 40px '+NM_CJK; g.fillText('波',452,72);
+}
+function namieCartoucheTex(){ return hanaTex('cart-n',512,144,(g,W,H)=>{
+  nmCartDraw(g,W,H);
+  if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ const t=HANA_TEX['cart-n']; if(t && t.image && t.image.width){ nmCartDraw(t.image.getContext('2d'),W,H); t.needsUpdate=true; } });
 }); }
 
 /* THE WAVE. A profile swept along a list of frames {p, n (toward the land), t}: it rises
@@ -52482,8 +52510,9 @@ function namieBloom(F, inS){
     for(const [tx,tz,tr] of Q.trees) if((tx-x)**2+(tz-z)**2<((r+tr)*0.72)**2) return false; return true; };
   const at=(i,lat)=>{ const s=SAMP[(i+S)%S]; return {x:s.p.x+s.n.x*lat*inS, z:s.p.z+s.n.z*lat*inS, s}; };
   // try a planned tree at lat out from sample i (a sign: + infield), stepping further out until its crown clears
+  // (outside, the foot no more than 12 under the road there, so the crown stands up over the road's edge, not under it)
   const stand=(i,side,P,extra,minG)=>{ for(let e=0;e<3;e++){ const lat=side*((side>0?HW*2.2:HW*1.28)+P.reach+1.5+extra+e*5);
-      const p=at(i,lat), g=F.footAt(p.x,p.z,1.2); if(g<minG || !roomy(p.x,p.z,P.reach)) continue;
+      const p=at(i,lat), g=F.footAt(p.x,p.z,1.2); if(g<minG || (side<0 && g<SAMP[(i+S)%S].p.y-12) || !roomy(p.x,p.z,P.reach)) continue;
       if(nmCherryPut(F,Q,P,p.x,g,p.z)) return true; } return false; };
   // how thick the blossom is along the lap: groves on the opening straight and by the hamlet, up the climb, down off the
   // headland, at the head of the inlet and after the bridge; a thinner scatter between (the headland is the pines' own)
@@ -52522,28 +52551,34 @@ function namieBloom(F, inS){
         D+=8; }
       if(done) break; } }
   // the gate in the sea: one great torii standing in the bay where the road points out over the water before a bend for
-  // the shore, its feet on the bed and the lintel high over the swell; the bend whose line finds water nearest
+  // the shore, its feet on the bed and the lintel high over the swell. Best on the run to the line, where it is seen from
+  // the grid and at the end of every lap; else wherever along the lap a line finds water nearest
+  // (only where the road runs low along the shore: from a bluff the gate would stand below the road's edge, out of sight;
+  //  and tall enough that its lintel stands ten over the road's level there)
   const seaGate=[]; let sg=null;
-  for(const a of [63,96,138,234,351,366,492,624,690]) for(const i0 of [a-26,a-20]){ let D=100; if(nearTun(i0,24) || nearTun(a,24)) continue;   // (not through the wave or the bridge)
+  const seaTry=list=>{ for(const i0 of list){ let D=100; if(nearTun(i0,24) || SAMP[(i0+S)%S].p.y>10) continue;   // (not through the wave or the bridge)
     while(D<330){ const p=ray(i0,D), ry=Math.atan2(p.dx,p.dz), nx=Math.cos(ry), nz=-Math.sin(ry);
-      const wet=[-1,0,1].every(sd=>F.footAt(p.x+nx*sd*13,p.z+nz*sd*13,3)<HANA_SEA-2);
-      if(wet && F.clear(p.x,p.z,26)>=1){ if(!sg || D<sg[1]) sg=[i0,D,p,ry]; break; }
-      D+=10; } }
-  if(sg){ nmTorii(F,Q,sg[2].x,sg[2].z,sg[3],34,26,HANA_SEA+0.2); seaGate.push([sg[0],Math.round(sg[1])]); }
+      const wet=[-1,0,1].every(sd=>F.footAt(p.x+nx*sd*15,p.z+nz*sd*15,3)<HANA_SEA-2);
+      if(wet && F.clear(p.x,p.z,30)>=1){ if(!sg || D<sg[1]) sg=[i0,D,p,ry]; break; }
+      D+=10; } } };
+  seaTry([672,676,680,684,688,692,696,0,4,8]);
+  if(!sg) seaTry(Array.from({length:S/4},(_,k)=>k*4));
+  if(sg){ const H=Math.max(36, SAMP[(sg[0]+S)%S].p.y-HANA_SEA+10); nmTorii(F,Q,sg[2].x,sg[2].z,sg[3],H,Math.round(H*0.76),HANA_SEA+0.2); seaGate.push([sg[0],Math.round(sg[1]),Math.round(H)]); }
   // the cherries
   let n=0;
   for(let i=0;i<S;){ const u=i/S, c=bend(i), d=Math.min(1, dens(u)+Math.max(0,Math.abs(c)-0.3)*0.6);
     if(!nearTun(i,6) && !(i>=24&&i<=50) && R()<d){
       // the outside of the bend first; on a straight either side. Infield, in front of the pine avenue; outside where the
-      // land holds (below the road on a high stretch: crowns at eye level over the fence), never on the headland the pines lean from
-      let side=c>0.25 ? 1 : c<-0.25 ? -1 : (R()<0.55?1:-1); if(i>=80 && i<=340) side=1;
+      // land holds, just past the fence, where an upright frame keeps them at its edge; on the headland only between the
+      // pines that lean from it, and fewer
+      let side=c>0.25 ? 1 : c<-0.25 ? -1 : (R()<0.55?1:-1); if(i>=80 && i<=340 && side<0 && R()<0.5) side=1;
       const P=nmCherryPlan(R, 1.0+R()*0.6, R()<0.14);
       if(stand(i, side, P, R()*(side>0?9:4), HANA_SEA+(side>0?8:6))) n++;
       else if(side<0 && stand(i, 1, P, R()*9, HANA_SEA+8)) n++; }
     i+=2+((R()*4)|0)+(R()<0.08?6:0); }
   const sph=()=>new T.SphereGeometry(1,8,4);
   hanaBatch(sph(), Q.bloom, {name:'bloom', sway:true, ink:0.0030, inkCol:NM_INKP});
-  hanaBatch(sph(), Q.shade, {name:'bshade', ink:false});
+  hanaBatch(new T.SphereGeometry(1,8,2), Q.shade, {name:'bshade', ink:false});   // (a lens: it is seen from below and the side only)
   hanaBatch(new T.CylinderGeometry(0.5,0.5,1,6,1,true), Q.bark, {name:'bark', ink:false});
   hanaBatch(new T.SphereGeometry(1,10,2), Q.carpet, {name:'carpet', ink:false});
   hanaBatch(new T.BoxGeometry(1,1,1), Q.box, {name:'torii'});
