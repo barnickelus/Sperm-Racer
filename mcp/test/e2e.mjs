@@ -949,7 +949,7 @@ await check('Sledge Ruckus\'s record, "Full Tank, Empty World" (heavy metal): ev
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};
   try {
     // (the engine starting, the main riff, the verse, the chorus, the war party, the breakdown, the solo, the final-lap cue, the last chorus a step up, the burnout looping to the riff)
-    for (const [bar, sec, tight] of [[1, 'ign', 0.45], [6, 'tank', 0.6], [14, 'verse', 0.6], [24, 'chorus', 0.6], [31, 'war', 0.6], [58, 'brk', 0.6], [66, 'solo', 0.6], [74, 'build', 0.55], [78, 'last', 0.6], [93, 'burn', 0.5]]) {
+    for (const [bar, sec, tight] of [[1, 'ign', 0.45], [6, 'tank', 0.6], [14, 'verse', 0.6], [26, 'chorus', 0.6], [34, 'war', 0.6], [60, 'brk', 0.6], [68, 'solo', 0.6], [76, 'build', 0.55], [80, 'last', 0.6], [95, 'burn', 0.5]]) {
       const a = json(await call('race_audio', { seconds: 6, style: 'sledge', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
       assert.equal(a.style, '93.3 RUST & RUIN', 'his own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
       assert.ok(a.bytes > 20000 && an.clippedSamples === 0 && an.gaps.length === 0, 'bar ' + bar + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
@@ -983,10 +983,10 @@ await check('Seraphina\'s course record is "Full Tank, Empty World": a race ther
       json(await call('race_setup', { course: 'Seraphina', character: 'sledge', seed: 3 })); json(await call('race_start'));
       json(await call('race_audio', { seconds: 6, file: path.join(dir, 'open2.webm') }));
       const b = json(await call('race_audio', { seconds: 9, handover: 3, file: path.join(dir, 'jump.webm') })), j = b.handover, bn = b.analysis;
-      assert.ok(j.mode === 'jump' && j.from === 'wasteMetal' && j.to === 'sledge' && j.bar === 74, 'his record jumps to its cue: ' + JSON.stringify(j));
+      assert.ok(j.mode === 'jump' && j.from === 'wasteMetal' && j.to === 'sledge' && j.bar === 76, 'his record jumps to its cue: ' + JSON.stringify(j));
       onLine(j, 'the jump');
       assert.ok(bn.gaps.length === 0 && bn.clippedSamples === 0, 'no gap and no clipped sample through it: ' + JSON.stringify(bn.gaps));
-      assert.ok(b.after.bar >= 74 && b.after.bar <= 77 && b.after.style === 'FULL TANK, EMPTY WORLD', 'and plays on from it, still the course\'s record: ' + JSON.stringify(b.after));
+      assert.ok(b.after.bar >= 76 && b.after.bar <= 79 && b.after.style === 'FULL TANK, EMPTY WORLD', 'and plays on from it, still the course\'s record: ' + JSON.stringify(b.after));
     } else console.log('        (Sledge Ruckus is not on this roster: his own jump on Seraphina is checked once he is)');
     assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors from the course record');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
