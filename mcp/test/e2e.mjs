@@ -984,7 +984,8 @@ await check('Sledge Ruckus\'s record, "Full Tank, Empty World" (heavy metal): ev
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};
   try {
     // (the engine starting, the main riff, the verse, the chorus, the war party, the breakdown, the solo, the final-lap cue, the last chorus a step up, the burnout looping to the riff)
-    for (const [bar, sec, tight] of [[1, 'ign', 0.45], [6, 'tank', 0.6], [14, 'verse', 0.6], [26, 'chorus', 0.6], [34, 'war', 0.6], [60, 'brk', 0.6], [68, 'solo', 0.6], [76, 'build', 0.55], [80, 'last', 0.6], [95, 'burn', 0.5]]) {
+    // (the war party is big drums under rigs revving past and a guitar's feedback: its onsets read 0.59 to 0.83 over nine takes, so it is asked 0.55, as the build is)
+    for (const [bar, sec, tight] of [[1, 'ign', 0.45], [6, 'tank', 0.6], [14, 'verse', 0.6], [26, 'chorus', 0.6], [34, 'war', 0.55], [60, 'brk', 0.6], [68, 'solo', 0.6], [76, 'build', 0.55], [80, 'last', 0.6], [95, 'burn', 0.5]]) {
       const a = json(await call('race_audio', { seconds: 6, style: 'sledge', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
       assert.equal(a.style, '93.3 RUST & RUIN', 'his own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
       assert.ok(a.bytes > 20000 && an.clippedSamples === 0 && an.gaps.length === 0, 'bar ' + bar + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
