@@ -55038,10 +55038,14 @@ function shTick(P,t){
  *  · Colours are written as they should SHOW: the dome and the sea write them raw, the batches decode them (shLin).
  * ---------------------------------------------------------------------------------------------------------------- */
 const SHD={ SKY:[0xf8d97f,0xf5b95d,0xf09552,0xe2714f,0xbc566b,0x7f4f88,0x4d4a8f,0x2c3b7b,0x1d2b5c],   // the roll, horizon to zenith
-  SEA:0x183568, SEA2:0x234d88, SEAL:0x86a9d8, GLINT:0xf8d06a, TOWN:0x3b3068, TOWN2:0x52427e, HAZE:0xeaa06c,
+  SEA:0x183568, SEA2:0x234d88, SEAL:0x86a9d8, GLINT:0xf8d06a, TOWN:0x3b3068, TOWN2:0x52427e, HAZE:0xf2bd78, FOGN:650, FOGF:1800,
   BOARD:[0x6a7dab,0x6276a5,0x7084b1,0x6679a8], SEAM:0x1c2850, APRON:0x52648e, SAND:0xe1ab6b, WET:0xb88859,
   HUT:[0xc63f2f,0x2f5aa0,0xe2ad49,0x163f2e,0xd9654f] };
 const shDusk=()=>!!(TRACKS[selTrack]||{}).saltDusk;
+// the colour the plain beyond the grid has where the camera's far plane cuts it (fog is mixed in linear): the dome
+// paints the land under the horizon in it, so the clip leaves no seam
+const shdClip=()=>{ const f=Math.max(0,Math.min(1,(1400-SHD.FOGN)/(SHD.FOGF-SHD.FOGN)));
+  return shLin(SHD.SAND).lerp(shLin(SHD.HAZE),f).convertLinearToSRGB().getHex(); };
 // the far water, in the sky dome under the horizon and in the sea past ~300: banded deep blue, the sun's road gold in it
 const SHD_SEABAND=`
   float shdWrap(float a){ return a-6.2831853*floor((a+3.14159265)/6.2831853); }
@@ -55081,7 +55085,10 @@ function shSkySD(){
         float la=shdWrap(az-1.5708), land=step(abs(la),1.62);
         float sw=0.5+0.5*cos(shdWrap(az-(${SH_SUN.az.toFixed(4)})));
         if(el<0.0){ float D=max(cameraPosition.y,4.0)/max(-el,0.0004); vec3 cs=shSeaBandD(D,az,uT);
-          if(land>0.5 && el>-0.02) cs=${arcG3(SHD.HAZE)}; if(el>-0.0012) cs=INK;
+          // where the ray meets the ground decides land or water (from the air the far land is land, not sea)
+          vec2 hit=cameraPosition.xz+vec2(cos(az),sin(az))*min(D,60000.0);
+          if(hit.y>10.0*sin(hit.x/300.0)+6.0*sin(hit.x/97.0+1.0)+30.0) cs=${arcG3(shdClip())};
+          if(el>-0.0012) cs=INK;
           gl_FragColor=vec4(cs,1.0); return; }
         // the roll: five warm bands within 'span' of the horizon, then the blues
         float span=mix(0.17,0.42,sw*sw);
@@ -69307,8 +69314,8 @@ function buildTrack(idx){
   if(TRACKS[idx].bit8) scene.fog.color.setHex(PIX_HOR).convertSRGBToLinear();
   // Rosalie: the land fades into the sheet, which the dome writes raw, so the fog takes it decoded
   if(TRACKS[idx].shore) scene.fog.color.setHex(SH.PAPER).convertSRGBToLinear();
-  // (at sundown the land fades, from further out, into the apricot haze the rolled sky stands on at the land horizon)
-  if(TRACKS[idx].saltDusk){ scene.fog.color.setHex(SHD.HAZE).convertSRGBToLinear(); scene.fog.near=520; scene.fog.far=1400; }
+  // (at sundown the land fades, from further out and never wholly, toward the gold the rolled sky stands on at the horizon)
+  if(TRACKS[idx].saltDusk){ scene.fog.color.setHex(SHD.HAZE).convertSRGBToLinear(); scene.fog.near=SHD.FOGN; scene.fog.far=SHD.FOGF; }
   hanaGrain(!!TRACKS[idx].hana || !!TRACKS[idx].shore || !!TRACKS[idx].victoria);   // the paper overlay: on for the two prints, off for every other build
   // Stacey: the land fades, a little, toward a lavender haze (decoded, as the domes write raw)
   if(TRACKS[idx].testcard) scene.fog.color.setHex(TC_HOR).convertSRGBToLinear();
