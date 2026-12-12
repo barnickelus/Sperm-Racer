@@ -9,7 +9,7 @@ with the world spliced in and switched to its own start: a cover card, no races,
 With no arguments it takes index.html as it stands on origin/main and writes atlantic-city.html at the top of the repo.
 The race game's own index.html never holds the world: the two are separate games that share an engine.
 
-The world's source is the eight parts beside this script (a_head.js ... h_tail.js), joined in order.
+The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order.
 """
 import pathlib, re, subprocess, sys
 
@@ -17,7 +17,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'h_tail.js']
+parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()

@@ -116892,7 +116892,7 @@ const ACW=(function(){
   // ---------- THE BIRDS: Tony and Vinny themselves (makeCell), flown on this world's own physics and drawn by their kit ----------
   // The kit (tglTick) reads a racer record the way the race fills it: in the air or not, how fast, climbing or sinking,
   // gliding or stooping, how many wingbeats, how high over the ground; it never writes. A free flier (r._free) has no road.
-  const FLT={ CRUISE:170, SLOW:85, FAST:230, DIVE:430, CLIMB:80, SINK:-9, DROP:-120, TURN:1.35, WALK:30, PADDLE:18, FLAP:0.34, GRAV:150 };
+  const FLT={ CRUISE:170, SLOW:85, FAST:230, DIVE:430, CLIMB:95, DROP:-120, TURN:1.35, WALK:30, PADDLE:18, FLAP:0.34, GRAV:150 };
   function makeBird(id){
     const t=SPERM_TYPES.find(q=>q.id===id); if(!t) return null;
     const o=makeCell(t.hue, t.id); o.traverse(c=>{ c.frustumCulled=false; });
@@ -116913,23 +116913,40 @@ const ACW=(function(){
       B.airT+=dt; B.groundT=0;
       const slow=1+0.6*(1-clamp((B.v-F.SLOW)/(F.CRUISE-F.SLOW),0,1));
       r.head=wrapA(r.head+I.turn*F.TURN*slow*dt);
+      if(I.landPress && !B.landing && B.airT>0.3){ B.landing=true; if(B===me()) hint(B.gull?'Coming down...':'Coming in to land...'); }
       r._bank+=(I.turn*0.62*(I.dive?0.5:1)-r._bank)*Math.min(1,4*dt);
-      // up and down: climbing on the wings, sinking in a glide, dropping, or the stoop
-      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : F.SINK;
-      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 40);
+      // up and down. Left alone he holds his height (the wings do it for him, the way a gull does: a few beats, then a long
+      // glide); up on the stick he climbs on steady beats, down he glides down, Shift is the stoop. A tap of Flap is a strong
+      // lift for a moment; holding it climbs hard. Land (E) takes him down to whatever is below and sets him on it.
+      if(B.landing && (I.pitch>0.1 || I.flapPress || I.flapHeld || I.dive)) B.landing=false;   // (he changes his mind)
+      const below=groundAt(r.x,r.z), hgt=r.y-HOVER_H-below;
+      if(B.landing && !B.gull && groundKind(r.x,r.z)==='sea' && hgt<90){ B.landing=false; if(B===me()) say(B, PICK(['Not in the drink, pal!','Crows don’t do water.','I ain’t landing in that!']), 2); }
+      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : 0;
+      if(B.landing) tvy=-clamp(hgt*1.3, 34, 240);
+      if(B.liftT>0){ B.liftT-=dt; if(!I.dive && !(I.pitch<-0.1) && !B.landing) tvy=Math.max(tvy, 80); }
+      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 95);
       B.vy+=(tvy-B.vy)*Math.min(1,(I.dive?1.4:2.4)*dt);
-      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+44; B.v+=24; flap(B,1); }
+      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+50; B.v+=30; B.liftT=0.7; B.beatsQ=Math.max(B.beatsQ||0, 2); flap(B,1); }
       let tv=I.dive ? F.DIVE : I.pitch>0.1 ? 140 : I.pitch<-0.1 ? F.FAST : F.CRUISE;
-      if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW;
-      B.v+=(tv-B.v)*Math.min(1,(B.v>tv?0.7:0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
-      // the wings: a beat whenever he climbs, holds the flap, or has slowed; held open in a glide; folded in the stoop
-      B.flapT-=dt; const working=!I.dive && (I.pitch>0.1 || I.flapHeld || B.v<120 || B.vy>12);
-      if(working && B.flapT<=0) flap(B, I.flapHeld?1:0.87);
+      if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW; if(B.landing) tv=hgt<70 ? F.SLOW*0.75 : 130;
+      B.v+=(tv-B.v)*Math.min(1,(B.v>tv?(B.landing?1.6:0.7):0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
+      // the wings. Climbing, lifting or slow: steady beats. Holding his height: the bird's own rhythm (Tony: two or three beats
+      // and a long glide; Vinny, a crow, rows along on slower beats with short glides). Going down: held open. The stoop: folded.
+      B.flapT-=dt; const beat=B.gull ? F.FLAP*1.1 : F.FLAP*1.25;
+      const climbing=!I.dive && (I.pitch>0.1 || I.flapHeld || B.liftT>0 || B.v<110 || B.vy>14);
+      const down=I.dive || B.landing || I.pitch<-0.1 || B.vy<-20;
+      if(!climbing && !down){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
+      let working=false;
+      if(climbing){ working=true; if(B.flapT<=0) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
+      else if(!down && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
+      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
-      if(feet<g){
+      if(B.noLandT>0) B.noLandT-=dt;
+      if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
+      else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v*=0.45; B.vy=Math.max(B.vy,30); ny=r.y;
@@ -116959,12 +116976,13 @@ const ACW=(function(){
     }
     r.vy=B.mode==='air'?B.vy:0;
   }
-  function land(B, g, k){ const r=B.r, hard=B.vy<-140;
+  function land(B, g, k){ const r=B.r, hard=B.vy<-140; B.landing=false; B.liftT=0; B.beatsQ=0;
     B.g=g; B.gk=k; B.mode=k==='sea'?'water':'ground'; r.y=g+HOVER_H+(B.mode==='water'?-5:0); r.surfY=g; B.v=Math.min(B.v*0.15, 20); B.vy=0; r.air=false; r._flyOwn=false;
     if(B.mode==='water') splash(B); else if(hard) burst(r.x,r.y-1,r.z,0xe8dcc0,8,30,0.4,4);
     if(B===me()){ sfxLand(); if(k==='rail'||k==='lamp') hint('Perched. Watch the people; Space to fly on.'); }
     sightNear(B, true); }
-  function takeOff(B){ const r=B.r; B.mode='air'; B.vy=58; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1); r.y+=2; B.airT=0; }
+  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.vy=72; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
+    r.y=Math.max(r.y, B.g+HOVER_H)+3; B.airT=0; B.liftT=0.8; B.noLandT=0.45; B.landing=false; B.flapT=FLT.FLAP; if(wet) splash(B); }   // (from the water too: up out of it, never straight back in)
   function splash(B){ const r=B.r; burst(r.x,1,r.z,0xeaf6ff,14,40,0.6,5); if(B===me()) sfxSplash(); }
 
   // the companion: on the leader's wing in the air; down beside him when he lands, and pottering about; up again when he goes
@@ -117339,11 +117357,148 @@ const ACW=(function(){
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
   function audStop(){ const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
+  // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
+  // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
+  // and now and then something better left where only a bird gets to it (a pocket watch on a hotel roof, pearls at a
+  // pier's end, a diamond ring on a steeple). Each one glints, so it can be seen from the air; fly low over it (or walk
+  // onto it) and it is his. Whichever bird you fly, the haul is the pair's: snacks counted, money in dollars and cents.
+  // A find taken turns up again somewhere else a little later. The haul is kept between visits.
+  const FIND_KINDS=[
+    // food: a snack each
+    {id:'dog',      food:1, w:6,   name:'a frankfurter',      at:['deck','deck','pier','sand']},
+    {id:'taffy',    food:1, w:5,   name:'salt water taffy',   at:['deck','deck','pier']},
+    {id:'fries',    food:1, w:5,   name:'a cone of fries',    at:['deck','pier','sand']},
+    {id:'popcorn',  food:1, w:4,   name:'a box of popcorn',   at:['deck','pier']},
+    {id:'pretzel',  food:1, w:3,   name:'a pretzel',          at:['deck','town']},
+    {id:'icecream', food:1, w:3,   name:'an ice cream cone',  at:['deck','sand']},
+    {id:'sandwich', food:1, w:2,   name:'a sandwich',         at:['sand','sand','bench']},
+    {id:'clam',     food:1, w:2,   name:'a clam',             at:['shore']},
+    {id:'fish',     food:1, w:1.5, name:'a fish',             at:['angler','pierEnd']},
+    // money, in cents
+    {id:'nickel',   cents:5,    w:9,   name:'a nickel',             at:['deck','deck','sand','pier','town']},
+    {id:'dime',     cents:10,   w:7,   name:'a dime',               at:['deck','sand','pier','bench']},
+    {id:'quarter',  cents:25,   w:5,   name:'a quarter',            at:['deck','pier','town','bench']},
+    {id:'dollar',   cents:100,  w:2,   name:'a silver dollar',      at:['deck','sand','pier','roof']},
+    {id:'wallet',   cents:200,  w:1.2, name:'somebody’s wallet',    at:['bench','sand','pier']},
+    {id:'watch',    cents:500,  w:0.7, name:'a gold pocket watch',  at:['roof']},
+    {id:'pearls',   cents:1000, w:0.5, name:'a string of pearls',   at:['roof','pierEnd']},
+    {id:'ring',     cents:2500, w:0.3, name:'a diamond ring',       at:['steeple','roof']} ];
+  const FIND_SAY={
+    tonyFood:['Mmm! Don’t mind if I do.','Fuhgeddaboudit, that’s good.','Lunch is served!','Ay, still warm!','Now we’re talking.','Mama mia, that’s the stuff.'],
+    tonyMoney:['Here, Vin, for the kitty.','Vinny’s gonna love this.','Shiny! That’s Vinny’s department.','Money! Who knew?'],
+    vinnyMoney:['Shiny! Come to papa.','Easy money.','Finders keepers.','Ka-ching!','Don’t mind if I do.','Another one for the nest egg.'],
+    vinnyFood:['A snack’s a snack.','Not bad, for people food.','Tony’ll be jealous.','Crumbs! Lovely crumbs.'],
+    people:['Hey! That was mine!','That bird stole my lunch!','Harold! The gull took your frankfurter!','Shoo! Shoo!','Well, I never!','My taffy!','Of all the nerve!'],
+    peopleMoney:['Hey, that’s my nickel!','Did that crow just take my change?','Stop, thief! ...It’s a bird.'],
+    mate:['Save some for me!','Nice one, pal.','Hey, split it?'] };
+  const FIND_LOOK={
+    dog:()=>[{g:new T.SphereGeometry(1,10,6), m:bwM(0,1.6,0,6.5,2,2.6), c:0xe2a95e}, {g:new T.CylinderGeometry(1.15,1.15,15,8), m:bwM(0,3.1,0,1,1,1,0,0,Math.PI/2), c:0xb4442c}, {g:new T.BoxGeometry(11,0.5,0.7), m:bwM(0,4.3,0,1), c:0xf0c419}],
+    taffy:()=>[{g:new T.CylinderGeometry(1.8,1.8,5,10), m:bwM(0,1.8,0,1,1,1,0,0,Math.PI/2), c:0xf29bb2}, {g:new T.ConeGeometry(1.8,2.6,8), m:bwM(3.6,1.8,0,1,1,1,0,0,Math.PI/2), c:0xfaf2e6}, {g:new T.ConeGeometry(1.8,2.6,8), m:bwM(-3.6,1.8,0,1,1,1,0,0,-Math.PI/2), c:0xfaf2e6}],
+    fries:()=>[{g:new T.ConeGeometry(3.2,8,10), m:bwM(0,4,0,1,1,1,Math.PI,0,0), c:0xf6eee0}, {g:new T.BoxGeometry(0.8,5,0.8), m:bwM(-1,8.5,0.3,1,1,1,0,0,0.25), c:0xf2c446}, {g:new T.BoxGeometry(0.8,5,0.8), m:bwM(0.9,8.7,-0.4,1,1,1,0.15,0,-0.2), c:0xf2c446}, {g:new T.BoxGeometry(0.8,5,0.8), m:bwM(0,9,0.8,1,1,1,-0.2,0,0.05), c:0xf2c446}],
+    popcorn:()=>[{g:new T.BoxGeometry(5,7,5), m:bwM(0,3.5,0,1), c:0xd6452f}, {g:new T.BoxGeometry(5.2,1.2,5.2), m:bwM(0,5.2,0,1), c:0xfaf2e6}, {g:new T.SphereGeometry(1,8,6), m:bwM(-1,7.4,0.6,1.6), c:0xfff6d8}, {g:new T.SphereGeometry(1,8,6), m:bwM(1.2,7.6,-0.6,1.5), c:0xfff6d8}, {g:new T.SphereGeometry(1,8,6), m:bwM(0,8.2,0,1.4), c:0xf8e7b0}],
+    pretzel:()=>[{g:new T.TorusGeometry(2.6,0.9,6,14), m:bwM(-1.6,1,0,1,1,1,Math.PI/2,0,0), c:0x9a5a2a}, {g:new T.TorusGeometry(2.6,0.9,6,14), m:bwM(1.6,1,0,1,1,1,Math.PI/2,0,0), c:0x9a5a2a}],
+    icecream:()=>[{g:new T.ConeGeometry(2,6.5,10), m:bwM(0,3.3,0,1,1,1,Math.PI,0,0), c:0xd8a35a}, {g:new T.SphereGeometry(2.4,10,8), m:bwM(0,7.4,0,1), c:0xf4b6c8}],
+    sandwich:()=>[{g:new T.BoxGeometry(8,1.4,6), m:bwM(0,0.7,0,1), c:0xe8c890}, {g:new T.BoxGeometry(8.6,0.7,6.4), m:bwM(0,1.7,0,1), c:0x6fae4f}, {g:new T.BoxGeometry(8,1.4,6), m:bwM(0,2.7,0,1), c:0xe8c890}],
+    clam:()=>[{g:new T.SphereGeometry(3,10,6,0,Math.PI*2,0,Math.PI/2), m:bwM(0,0,0,1,0.55,0.8), c:0xeadcc4}],
+    fish:()=>[{g:new T.SphereGeometry(1,10,6), m:bwM(0,1.6,0,6,1.6,2), c:0x9fb8c8}, {g:new T.ConeGeometry(2.2,3.2,6), m:bwM(-7,1.6,0,1,1,0.4,0,0,Math.PI/2), c:0x7a96a8}],
+    nickel:()=>[{g:new T.CylinderGeometry(3,3,0.7,16), m:bwM(0,0.4,0,1), c:0xc8ccd0}],
+    dime:()=>[{g:new T.CylinderGeometry(2.6,2.6,0.6,16), m:bwM(0,0.4,0,1), c:0xdfe3e8}],
+    quarter:()=>[{g:new T.CylinderGeometry(3.4,3.4,0.7,16), m:bwM(0,0.4,0,1), c:0xd4d8dc}],
+    dollar:()=>[{g:new T.CylinderGeometry(4.4,4.4,0.9,18), m:bwM(0,0.5,0,1), c:0xeef0f2}, {g:new T.CylinderGeometry(3.2,3.2,1,18), m:bwM(0,0.6,0,1), c:0xc9cdd2}],
+    wallet:()=>[{g:new T.BoxGeometry(8,1.8,5.5), m:bwM(0,0.9,0,1), c:0x6a3a22}, {g:new T.BoxGeometry(5,0.3,3.2), m:bwM(0.6,1.95,0,1), c:0x7cae6a}],
+    watch:()=>[{g:new T.CylinderGeometry(3.4,3.4,1.2,18), m:bwM(0,0.6,0,1), c:0xe8b93a}, {g:new T.CylinderGeometry(2.7,2.7,1.3,18), m:bwM(0,0.7,0,1), c:0xfaf6e8}, {g:new T.TorusGeometry(1,0.35,6,10), m:bwM(0,0.6,-4.2,1,1,1,Math.PI/2,0,0), c:0xe8b93a}],
+    pearls:()=>{ const a=[]; for(let i=0;i<14;i++){ const t=i/14*Math.PI*2; a.push({g:new T.SphereGeometry(0.95,8,6), m:bwM(Math.cos(t)*4.4,0.9,Math.sin(t)*3.4,1), c:0xf6f0e4}); } return a; },
+    ring:()=>[{g:new T.TorusGeometry(2.6,0.6,8,18), m:bwM(0,2.8,0,1), c:0xe8b93a}, {g:new T.OctahedronGeometry(1.5), m:bwM(0,5.8,0,1,1.2,1), c:0xe4f6ff}] };
+
+  // where one may lie: a spot of that kind, or null (the caller tries again)
+  function findSpot(at){
+    const Y=MAP.DECK_Y;
+    if(at==='deck'){ const x=R1(MAP.BW_X0+160, MAP.BW_X1-160), z=R1(28,272); return groundAt(x,z)<=Y+0.5 ? [x,Y,z] : null; }
+    if(at==='pier'){ const p=PICK(PIERS), x=p.x+R1(-p.w/2+26, p.w/2-26), z=R1(MAP.BW_Z1+60, p.z1-50); return Math.abs(groundAt(x,z)-Y)<0.5 ? [x,Y,z] : null; }
+    if(at==='pierEnd'){ const p=PICK(PIERS), x=p.x+R1(-p.w/2+20, p.w/2-20), z=p.z1-R1(14,44); return Math.abs(groundAt(x,z)-Y)<0.5 ? [x,Y,z] : null; }
+    if(at==='angler'){ if(!W.anglers) return null; const x=W.anglers[0]+R1(-60,60), z=W.anglers[1]+R1(-30,14); return Math.abs(groundAt(x,z)-Y)<0.5 ? [x,Y,z] : null; }
+    if(at==='sand'){ const x=R1(MAP.BW_X0+300, MAP.BW_X1-300), z=R1(MAP.BW_Z1+50, shoreZ(x)-70); return groundKind(x,z)==='sand' ? [x,groundAt(x,z),z] : null; }
+    if(at==='shore'){ const x=R1(MAP.BW_X0+300, MAP.BW_X1-300), z=shoreZ(x)-R1(4,36); return groundKind(x,z)==='sand' ? [x,groundAt(x,z),z] : null; }
+    if(at==='town'){ const x=R1(-6400,5400), z=R1(MAP.ARCTIC-200,-40); return groundKind(x,z)==='town' ? [x,MAP.TOWN_Y,z] : null; }
+    if(at==='bench'){ if(!W.benches || !W.benches.length) return null; const b=PICK(W.benches), x=b[0]+R1(-8,8), z=b[1]+R1(-3,3); const g=groundAt(x,z); return g>Y+2 && g<Y+20 ? [x,g,z] : null; }
+    if(at==='roof'){ const x=R1(-6400,6000), z=R1(-700,-20); if(groundKind(x,z)!=='roof') return null; const g=groundAt(x,z); return g>110 ? [x,g,z] : null; }
+    if(at==='steeple'){ if(!W.steeples || !W.steeples.length) return null; const s=PICK(W.steeples); return [s[0], Math.max(groundAt(s[0],s[2]), s[1]-40), s[2]]; }
+    return null;
+  }
+  function findKind(){ let t=0; for(const k of FIND_KINDS) t+=k.w; let v=Math.random()*t; for(const k of FIND_KINDS){ v-=k.w; if(v<=0) return k; } return FIND_KINDS[0]; }
+  // put a find down: a kind by weight (or the one given), at one of its spots (near a point, when asked)
+  function findPlace(it, kind, near){
+    const F=W.finds; let k=kind||findKind(), p=null;
+    for(let n=0;n<40 && !p;n++){ p=findSpot(PICK(k.at)); if(p && near && Math.hypot(p[0]-near[0], p[2]-near[1])>near[2]) p=null;
+      if(p && F.list.some(o=>o!==it && !o.gone && Math.hypot(o.x-p[0],o.z-p[2])<60)) p=null; }
+    if(!p){ k=FIND_KINDS[0]; for(let n=0;n<40 && !p;n++) p=findSpot('deck'); }
+    if(!p) p=[0,MAP.DECK_Y,150];
+    if(it.m && it.k!==k){ W.finds.root.remove(it.m); it.m=null; }
+    it.k=k; it.x=p[0]; it.y=p[1]; it.z=p[2]; it.gone=false; it.ph=Math.random()*6.28;
+    if(!it.m){ it.m=F.proto[k.id].clone(); F.root.add(it.m); }
+    it.m.position.set(it.x, it.y+0.2, it.z); it.m.rotation.y=Math.random()*6.28; it.m.visible=true;
+    it.gl.material=k.food ? F.glFood : F.glMoney; it.gl.visible=true;
+  }
+  function buildFinds(){
+    const F=W.finds={ list:[], proto:{}, root:new T.Group() }; F.root.name='acw-finds'; add(F.root);
+    for(const k of FIND_KINDS){ F.proto[k.id]=solid(bwMerge(FIND_LOOK[k.id]()), 0xffffff, {key:'find', inkW:0.8}); }
+    // the glint: a four-pointed star with an ink edge (gold over money, coral over food), always about the same size on the screen
+    const star=(key, fill, core)=>tex('glint:'+key, 128, 128, (g,w,h)=>{ g.clearRect(0,0,w,h); const c=w/2;
+      const pts=(R,r)=>{ g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4-Math.PI/2, q=i%2?r:R; g.lineTo(c+Math.cos(a)*q, c+Math.sin(a)*q); } g.closePath(); };
+      g.lineJoin='round'; pts(58,20); g.fillStyle='#141016'; g.fill(); g.lineWidth=9; g.strokeStyle='#141016'; g.stroke();
+      pts(50,15); g.fillStyle=fill; g.fill(); g.beginPath(); g.arc(c,c,9,0,Math.PI*2); g.fillStyle=core; g.fill(); }, {clamp:true});
+    const gm=t=>new T.SpriteMaterial({map:t, transparent:true, depthWrite:false, depthTest:false, fog:false});   // (over everything: what stands in the way is worked out in findsTick)
+    F.glMoney=gm(star('money','#f0c040','#fff8d8')); F.glFood=gm(star('food','#e8603c','#fff3d8'));
+    const N=Math.round(64*(W.quality||1)+6);
+    for(let i=0;i<N;i++){ const gl=new T.Sprite(F.glMoney); gl.renderOrder=12; F.root.add(gl); const it={gl, m:null}; F.list.push(it); }
+    // a few close to where the two of them start, so the first glints are in sight at once
+    const start=[196,232];
+    F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
+  }
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, best:null}; }
+  function haulSave(){ try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
+  const money=c=>'$'+(c/100).toFixed(2);
+  function findTake(it, B){
+    const k=it.k, r=B.r; it.gone=true; it.back=W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
+    const H=W.haul; if(k.food) H.food++; else { H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    haulSave(); hudHaul(true);
+    if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
+    else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
+    // what he says, and what the people nearby say about it
+    const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney');
+    if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(H.cents)+'.');
+    else if(k.food && H.food%10===0) toast(H.food+' snacks!', B.gull ? 'Tony is a gull with an appetite.' : 'Vinny’s eating like a gull.');
+    if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FIND_SAY[own]), 1.9);
+    else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FIND_SAY.mate), 1.8); }
+    if(Math.random()<0.7){ let best=null, bd=140; const rec={};
+      for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
+      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FIND_SAY.people:FIND_SAY.peopleMoney), 2.8, 'ppl', 'p'); } }
+  }
+  function findsTick(dt){
+    const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;
+    for(const it of F.list){
+      if(it.gone){ if(t>=it.back) findPlace(it); continue; }
+      const dx=it.x-c.x, dy=it.y-c.y, dz=it.z-c.z, d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      it.m.visible=d<1400; if(it.m.visible) it.m.rotation.y+=dt*0.5;
+      // its glint: about the same size on the screen near or far; hidden when a building stands between it and the lens
+      // (looked at a few times a second, in turn: the ground's heights along the line of sight)
+      if(d<3800){ const s=clamp(d*0.05,10,170)*(0.85+0.22*Math.sin(t*4.2+it.ph)), gy=it.y+8+s*0.4;
+        if(!(it.seeT>t)){ it.seeT=t+0.25+Math.random()*0.1; it.hid=false;
+          for(let q=1;q<=7;q++){ const f=q/8, x=c.x+(it.x-c.x)*f, z=c.z+(it.z-c.z)*f, y=c.y+(gy-c.y)*f; if(groundAt(x,z)>y+2){ it.hid=true; break; } } }
+        it.gl.visible=!it.hid; it.gl.scale.set(s,s,1); it.gl.position.set(it.x, gy, it.z); }
+      else it.gl.visible=false;
+      // the bird over it, low enough to snatch it (or walking onto it)
+      const bx=it.x-r.x, bz=it.z-r.z; if(bx*bx+bz*bz<22*22 && feet-it.y>-8 && feet-it.y<34 && !W.cover) findTake(it, B);
+    }
+  }
+  function sfxCoin(c){ if(!sfxOK()) return; const t=actx.currentTime, k=c>=100?1.4:1; note(W.au.out,'triangle',hz(31),t,0.12,0.07*k); note(W.au.out,'triangle',hz(36),t+0.07,0.35,0.07*k); if(c>=100) note(W.au.out,'sine',hz(43),t+0.16,0.7,0.05); }
+  function sfxMunch(){ if(!sfxOK()) return; const t=actx.currentTime; for(let i=0;i<3;i++) hit(W.au.out, t+i*0.09, 0.06, 0.09, 1300+i*320, 'bandpass'); }
+
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
   body.acw-on #ui, body.acw-on #fx, body.acw-on #start, body.acw-on #hzdeck{display:none !important;}
   #acw{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:"Bodoni Moda",Georgia,serif;color:#141016;user-select:none;-webkit-user-select:none;}
-  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock";gap:8px 10px;align-items:start;}
+  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock" ". . haul";gap:8px 10px;align-items:start;}
   #acw .plate{grid-area:plate;justify-self:start;background:#f3e3c0;border:3px solid #141016;border-radius:10px;padding:6px 14px 7px;box-shadow:4px 4px 0 #141016;transform:rotate(-1.2deg);}
   #acw .plate b{display:block;font:400 22px/1.05 Monoton,"Bodoni Moda",serif;color:#a3301f;letter-spacing:.02em;}
   #acw .plate i{display:block;font:italic 700 15px/1.2 "Bodoni Moda",serif;color:#2c3a6b;}
@@ -117354,6 +117509,9 @@ const ACW=(function(){
   #acw button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
   #acw button.red{background:#d6452f;color:#f6eee0;}
   #acw .clock{grid-area:clock;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:rgba(243,227,192,.9);border:2px solid #141016;border-radius:8px;padding:4px 10px;}
+  #acw .haul{grid-area:haul;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:#f3e3c0;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;transition:transform .18s;}
+  #acw .haul.pop{transform:scale(1.18) rotate(-2deg);}
+  #acw .journal .jh{margin:0 0 8px;font:italic 400 14px/1.35 "Bodoni Moda",serif;}
   #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}
   #acw .toast.on{transform:translate(-50%,0);}
   #acw.covered{visibility:hidden;}
@@ -117379,8 +117537,8 @@ const ACW=(function(){
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
   @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
-    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock{font-size:13px;padding:3px 8px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
-  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . .";} #acw .btns{justify-content:center;}
+    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
+  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul";} #acw .btns{justify-content:center;}
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} }
   `;
   function hudBuild(){
@@ -117388,14 +117546,14 @@ const ACW=(function(){
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
-      <div class="clock"></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
-      <div class="help"></div><div class="journal"><h3>Sights</h3><ul></ul></div>
+      <div class="clock"></div><div class="haul"></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
-      ? '<b>Stick</b> steer and climb &middot; <b>Flap</b> beat the wings (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around'
-      : '<kbd>W</kbd><kbd>S</kbd> climb / dive down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Space</kbd> flap &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+      ? '<b>Stick</b> steer and climb &middot; <b>Flap</b> beat the wings (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it'
+      : '<kbd>W</kbd><kbd>S</kbd> climb / dive down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Space</kbd> flap &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     // the touch stick and pads
     const st=el.querySelector('.stick'), kn=st.querySelector('i'); W.stick={x:0,y:0,id:null};
@@ -117411,6 +117569,10 @@ const ACW=(function(){
     hudWho(); hudSights(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(H.cents);
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(H.cents)+(H.best?'. Best find: '+H.best.name+'.':'.');
+    if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
+  function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
   function hudSights(){ if(!W.hud) return; const n=Object.keys(W.sights).length; W.hud.querySelector('[data-a="journal"]').textContent='Sights '+n+'/'+SIGHTS.length;
     W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); }
@@ -117469,7 +117631,7 @@ const ACW=(function(){
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
   function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.hullBase=null; BUB.pool.length=0;
-    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; rnd=bwRnd(0x1927AC); }
+    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.padAir=null; rnd=bwRnd(0x1927AC); }
   function build(){
     const t0=performance.now(); reset(); W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit();
@@ -117477,7 +117639,7 @@ const ACW=(function(){
     hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON');
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit();
+    bubInit(); W.haul=haulLoad(); buildFinds();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
@@ -117501,7 +117663,7 @@ const ACW=(function(){
     addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
-    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); if(W.solo) coverReady(); else toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); }
+    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -117537,7 +117699,7 @@ const ACW=(function(){
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); birdsTick(dt, ts); camTick(dt);
     if(PPL.u) PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1);
-    bubTick(dt);
+    bubTick(dt); findsTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
@@ -117551,13 +117713,14 @@ const ACW=(function(){
   const cover=()=>document.getElementById('acwcover');
   function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
+  function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
   function coverShow(){ const c=cover(); if(!c) return; W.cover=true; W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
     W.cover=false; c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
-    if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); }
+    if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); }
   }
   if(W.solo){
     W.cover=true;

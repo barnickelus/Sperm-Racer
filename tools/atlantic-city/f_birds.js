@@ -2,7 +2,7 @@
   // ---------- THE BIRDS: Tony and Vinny themselves (makeCell), flown on this world's own physics and drawn by their kit ----------
   // The kit (tglTick) reads a racer record the way the race fills it: in the air or not, how fast, climbing or sinking,
   // gliding or stooping, how many wingbeats, how high over the ground; it never writes. A free flier (r._free) has no road.
-  const FLT={ CRUISE:170, SLOW:85, FAST:230, DIVE:430, CLIMB:80, SINK:-9, DROP:-120, TURN:1.35, WALK:30, PADDLE:18, FLAP:0.34, GRAV:150 };
+  const FLT={ CRUISE:170, SLOW:85, FAST:230, DIVE:430, CLIMB:95, DROP:-120, TURN:1.35, WALK:30, PADDLE:18, FLAP:0.34, GRAV:150 };
   function makeBird(id){
     const t=SPERM_TYPES.find(q=>q.id===id); if(!t) return null;
     const o=makeCell(t.hue, t.id); o.traverse(c=>{ c.frustumCulled=false; });
@@ -23,23 +23,40 @@
       B.airT+=dt; B.groundT=0;
       const slow=1+0.6*(1-clamp((B.v-F.SLOW)/(F.CRUISE-F.SLOW),0,1));
       r.head=wrapA(r.head+I.turn*F.TURN*slow*dt);
+      if(I.landPress && !B.landing && B.airT>0.3){ B.landing=true; if(B===me()) hint(B.gull?'Coming down...':'Coming in to land...'); }
       r._bank+=(I.turn*0.62*(I.dive?0.5:1)-r._bank)*Math.min(1,4*dt);
-      // up and down: climbing on the wings, sinking in a glide, dropping, or the stoop
-      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : F.SINK;
-      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 40);
+      // up and down. Left alone he holds his height (the wings do it for him, the way a gull does: a few beats, then a long
+      // glide); up on the stick he climbs on steady beats, down he glides down, Shift is the stoop. A tap of Flap is a strong
+      // lift for a moment; holding it climbs hard. Land (E) takes him down to whatever is below and sets him on it.
+      if(B.landing && (I.pitch>0.1 || I.flapPress || I.flapHeld || I.dive)) B.landing=false;   // (he changes his mind)
+      const below=groundAt(r.x,r.z), hgt=r.y-HOVER_H-below;
+      if(B.landing && !B.gull && groundKind(r.x,r.z)==='sea' && hgt<90){ B.landing=false; if(B===me()) say(B, PICK(['Not in the drink, pal!','Crows don’t do water.','I ain’t landing in that!']), 2); }
+      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : 0;
+      if(B.landing) tvy=-clamp(hgt*1.3, 34, 240);
+      if(B.liftT>0){ B.liftT-=dt; if(!I.dive && !(I.pitch<-0.1) && !B.landing) tvy=Math.max(tvy, 80); }
+      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 95);
       B.vy+=(tvy-B.vy)*Math.min(1,(I.dive?1.4:2.4)*dt);
-      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+44; B.v+=24; flap(B,1); }
+      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+50; B.v+=30; B.liftT=0.7; B.beatsQ=Math.max(B.beatsQ||0, 2); flap(B,1); }
       let tv=I.dive ? F.DIVE : I.pitch>0.1 ? 140 : I.pitch<-0.1 ? F.FAST : F.CRUISE;
-      if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW;
-      B.v+=(tv-B.v)*Math.min(1,(B.v>tv?0.7:0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
-      // the wings: a beat whenever he climbs, holds the flap, or has slowed; held open in a glide; folded in the stoop
-      B.flapT-=dt; const working=!I.dive && (I.pitch>0.1 || I.flapHeld || B.v<120 || B.vy>12);
-      if(working && B.flapT<=0) flap(B, I.flapHeld?1:0.87);
+      if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW; if(B.landing) tv=hgt<70 ? F.SLOW*0.75 : 130;
+      B.v+=(tv-B.v)*Math.min(1,(B.v>tv?(B.landing?1.6:0.7):0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
+      // the wings. Climbing, lifting or slow: steady beats. Holding his height: the bird's own rhythm (Tony: two or three beats
+      // and a long glide; Vinny, a crow, rows along on slower beats with short glides). Going down: held open. The stoop: folded.
+      B.flapT-=dt; const beat=B.gull ? F.FLAP*1.1 : F.FLAP*1.25;
+      const climbing=!I.dive && (I.pitch>0.1 || I.flapHeld || B.liftT>0 || B.v<110 || B.vy>14);
+      const down=I.dive || B.landing || I.pitch<-0.1 || B.vy<-20;
+      if(!climbing && !down){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
+      let working=false;
+      if(climbing){ working=true; if(B.flapT<=0) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
+      else if(!down && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
+      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
-      if(feet<g){
+      if(B.noLandT>0) B.noLandT-=dt;
+      if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
+      else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v*=0.45; B.vy=Math.max(B.vy,30); ny=r.y;
@@ -69,12 +86,13 @@
     }
     r.vy=B.mode==='air'?B.vy:0;
   }
-  function land(B, g, k){ const r=B.r, hard=B.vy<-140;
+  function land(B, g, k){ const r=B.r, hard=B.vy<-140; B.landing=false; B.liftT=0; B.beatsQ=0;
     B.g=g; B.gk=k; B.mode=k==='sea'?'water':'ground'; r.y=g+HOVER_H+(B.mode==='water'?-5:0); r.surfY=g; B.v=Math.min(B.v*0.15, 20); B.vy=0; r.air=false; r._flyOwn=false;
     if(B.mode==='water') splash(B); else if(hard) burst(r.x,r.y-1,r.z,0xe8dcc0,8,30,0.4,4);
     if(B===me()){ sfxLand(); if(k==='rail'||k==='lamp') hint('Perched. Watch the people; Space to fly on.'); }
     sightNear(B, true); }
-  function takeOff(B){ const r=B.r; B.mode='air'; B.vy=58; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1); r.y+=2; B.airT=0; }
+  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.vy=72; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
+    r.y=Math.max(r.y, B.g+HOVER_H)+3; B.airT=0; B.liftT=0.8; B.noLandT=0.45; B.landing=false; B.flapT=FLT.FLAP; if(wet) splash(B); }   // (from the water too: up out of it, never straight back in)
   function splash(B){ const r=B.r; burst(r.x,1,r.z,0xeaf6ff,14,40,0.6,5); if(B===me()) sfxSplash(); }
 
   // the companion: on the leader's wing in the air; down beside him when he lands, and pottering about; up again when he goes
