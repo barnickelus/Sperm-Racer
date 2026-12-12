@@ -41607,7 +41607,7 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     let sec=FORM[0]; for(let i=0;i<FORM.length;i++) if(pos>=FORM[i].start) sec=FORM[i];
     return {pos,pass,sec,b:pos-sec.start}; }
   const TR={last:2, outro:2, burn:2};                                              // the last chorus on: a whole step up
-  const ENERGY={ign:0.95, tank:1.08, verse:1.0, pre:1.04, chorus:1.12, war:1.02, verse2:1.0, pre2:1.04, chorus2:1.14, brk:1.08, solo:1.1, build:1.04, last:1.2, outro:1.15, burn:1.15};
+  const ENERGY={ign:0.78, tank:1.1, verse:1.0, pre:1.04, chorus:1.14, war:1.1, verse2:1.0, pre2:1.04, chorus2:1.16, brk:1.1, solo:1.12, build:1.04, last:1.22, outro:1.15, burn:1.15};
 
   function voices(ctx,bus,noise,live,lite){
     const C=bus.ch;
@@ -41980,7 +41980,9 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     if(BS && BS.length) E(BS[0][0],'bs',{h:BS});
     A(-0.1,{a:'fb',v:0.3,tc:0.03});
     A(-0.2,{a:'mix',m:M,tc:0.008});
-    return {ev, label:sec.name, sec:id, pos, pass, energy:ENERGY[id]};
+    // the engine starting and the war drums sit back, so the band lands on them
+    const energy=(id==='war' && b<4) ? 0.84 : (id==='brk' && b>=4 && b<6) ? 0.95 : ENERGY[id];
+    return {ev, label:sec.name, sec:id, pos, pass, energy};
   }
 
   // ---- the record as light (see the header): a table a bar of the form, made once from the same riffs, shouts and
@@ -42033,7 +42035,7 @@ SONG_ENGINE.songs.wasteMetal=(function(){
   // not yet through its outro, so it plays on through its last chorus instead of going back for it
   function holds(n, cue){ const {pos}=locate(n); return cue===CUE && pos>=CUE && pos<HOLD_TO; }
 
-  const MIX={ makeup:0.5, lowMid:-2.5, air:2.5, echoFb:0.3, echoRet:0.45, springRet:0.55,
+  const MIX={ makeup:0.45, lowMid:-2.5, air:2.5, echoFb:0.3, echoRet:0.45, springRet:0.55,
     channels:{
       kick:  {level:0.45,  pan:0,     echo:0,    spring:0.02, chain:[['hp',42],['peak',78,2,1],['peak',380,-5,1],['peak',3300,6,1.2],['lp',9000]]},
       snare: {level:2.3,  pan:0.04,  echo:0.02, spring:0.24, chain:[['hp',110],['peak',210,3,1],['peak',900,-2,1],['peak',5000,3,1]]},
