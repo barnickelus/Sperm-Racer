@@ -44534,6 +44534,26 @@ const TGL_FLAP=(()=>{ const ok=/^(gull|raptor|pigeon|duck|swan|hummer)$/; let v=
 <path d="M64,164 C84,184 140,190 170,164 C152,180 100,184 64,164 Z" fill="#d6d1dc" stroke="none"/>
 <path d="M150,110 C172,120 180,142 172,160 C158,157 144,146 139,131 C137,122 142,114 150,110 Z" fill="#a9b4c3" stroke-width="2.600"/>
 <path d="M148,126 C152,136 160,144 168,148" fill="none" stroke="#7c889b" stroke-width="2"/></g>`;
+  // ---- NEO SLOT vinnyCorvo ----
+  OP_ART.vinnyCorvo=`<g stroke="#0c0b1c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#1c203d" d="M78 174Q25 166 10 111Q25 113 39 129Q14 95 21 73Q44 85 63 122L115 159Q146 104 193 65Q197 86 171 116Q183 111 194 99Q192 125 163 143L184 136Q179 155 125 181Z"/>
+    <path fill="#515b94" stroke="none" d="M25 84Q28 104 56 132ZM188 77Q156 107 140 142Q180 104 188 77M186 115L149 144Q172 137 186 115"/>
+    <path fill="#2a3155" d="M66 131Q36 173 80 202H142Q160 163 123 132Z"/>
+    <path fill="#f63726" d="M122 136Q165 117 189 140L167 146L180 159Q152 160 132 149L78 179Q61 170 53 142Z"/>
+    <path fill="#1d203a" d="M46 144Q17 117 36 82Q41 71 53 63L41 60Q64 41 84 42Q107 25 139 33L119 42Q152 38 166 46L140 56Q157 56 166 70L149 70Q183 111 145 144Q119 167 78 157Z"/>
+    <path fill="#505a98" stroke="none" d="M42 84Q53 54 97 53Q82 54 66 70Q94 48 132 48Q91 60 76 93Q51 72 42 84M114 147L150 119Q143 141 114 147"/>
+    <path fill="#97bfe1" stroke="none" d="M64 56Q96 34 124 35L95 44Z"/>
+    <path fill="#fff2c9" d="M78 101Q48 61 39 94Q34 121 63 127L82 117ZM80 101Q105 58 132 79Q154 104 111 123L81 118Z"/>
+    <g fill="#0e0c1e" stroke="none"><ellipse cx="60" cy="108" rx="12" ry="16"/><ellipse cx="111" cy="102" rx="16" ry="20"/></g>
+    <path fill="#fff4cf" stroke="none" d="M59 97Q60 105 66 106Q60 107 59 115Q58 107 52 106Q58 105 59 97M112 87Q114 98 123 99Q114 101 112 111Q110 101 101 99Q110 98 112 87"/>
+    <path fill="#3f4a6c" d="M116 116Q87 151 66 158L54 139L20 145Q37 118 69 113Q81 110 88 118Q96 123 116 116Z"/>
+    <path fill="#480e22" d="M58 137L111 121L67 154Z"/>
+    <path fill="#ff4226" stroke="none" d="M66 150Q69 135 89 135L69 152Z"/>
+    <path fill="#a4bdd1" stroke="none" d="M32 137Q50 119 73 117Z"/>
+    <circle fill="#ffcf3b" cx="122" cy="136" r="20"/><circle fill="none" stroke="#b65d10" stroke-width="2" cx="122" cy="136" r="15"/>
+    <path fill="#af5512" stroke="none" d="M122 124L126 132L134 133L128 139L129 147L122 143L114 147L116 139L110 133L118 132Z"/>
+    <path fill="#fff9ce" stroke="none" d="M138 104Q139 120 152 120Q139 121 138 133Q136 121 124 120Q136 119 138 104"/>
+  </g>`;
   OP_ART.tonyGull=TGL_LOOK==='spindle' ? `<g transform="translate(9,30) scale(.87)">
 ${ARM}
 ${TAIL}
@@ -91949,14 +91969,9 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *     the skin's shader (TGL_SKIN_FX: where the hood, the bib, the collar and the mantle run), the wing's and the fan's
  *     paint (TGL_FS: the black tips and the mirrors), the crest (TGL_CREST), the card's drawing (OP_ART), and the toast
  *     lines of a landed whip (WHIP_TAUNTS_OF, by the game's own table).
- *     And ONE BIRD AT A TIME: the kit reads its profile as constants made once, when the page loads (TGB is BIRD.gull; TGL_BODY,
- *     TGL_W, TGL_L, TGL_FAN, TGL_BK and TGL_COL are its groups; the meshes are kept by name, tglWing, tglLeg, tglFan, tglBeak,
- *     and the shaders have the colours written into them). To race two birds side by side, those become a bird's own: pass
- *     the profile to tglDress, keep the meshes under the bird's name, and give each its own shader key (TGL_SKIN_FX's key,
- *     tglMat's defines). Until then a second bird is this file with BIRD.gull's numbers changed.
- *     To register one: the three NEO SLOT blocks as BRIEF.md and this racer's show (a card, the kit, a roster row);
- *     NEO_KITS.<id>=dress<Name> (dressNeo with a profile like TGL: its dress tglDress, its tick tglTick), FLOW_IDS.<id> with
- *     its tailR (tglTailR), NEO_LOOK, NEO_HEAVY, TAIL_STYLE and its lines (tglRows); and flier:true on its row for flight.
+ *     registerBird closes over each profile once. The accessory and limb meshes use a separate cache suffix per
+ *     bird and skin programs have distinct keys. Per-racer animation state stays on S.tgl. To add another bird,
+ *     register the kit, add its card and append a roster row with flier:true. Keep old roster indices stable.
  *  4. PHOTOGRAPH, and look: six views at rest (race_sheet); the side view standing and flying; the chase camera on an upright
  *     phone, running and in the air; a silhouette strip of its style in cruise flapping and in the glide beside the other
  *     styles at the same scale (it must be told apart with the sound off); every emotion on its style; take-off, climb,
@@ -91970,7 +91985,6 @@ NEO_HEAVY.tonyDragonJr=2.5;
  *     draws, triangles and programs (race_review) beside a racer of the same family; and its e2e check (styles, stance, flight).
  *  The flight itself (physics, controls, camera, rules) is not here: this kit only READS the fields of FLIGHT.md. */
 const tglSm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
-const TGL_BIRD=TGL_LOOK!=='spindle';
 /* ================= THE WING LANGUAGE =================
    A STYLE is how a kind of bird beats its wings, as numbers (BIRD_STYLES). Every gait is played through it: the take-off
    and the power strokes after it, cruise flapping, the glide that is held, falling with the wings half shut, kiting,
@@ -92028,7 +92042,19 @@ const BIRD={ gull:{
   beak:{ W:1.4, HU:0.8, HL:0.58, LU:3.3, y:HEAD_CY+DB_MOUTH.y*NEO.k-0.05, pit:0.1, back:-0.3 },
   colours:{ grey:'#8f9cb3', blk:'#1c1a22', wht:'#e9e5d9', yel:'#ffab12', yelD:'#e2700a', red:'#e2412f', mth:'#3a1016', fry:'#ffe793', fryD:'#d8962c', tng:'#e0584a', org:'#ff7f1c', orgD:'#d2520c' },
   lines:{ bark:'Ay, that\'s MY fry!', whip:'BADA-WING!', hit:'SQUAWK!' } } };
-const TGB=BIRD.gull;
+// Vinny Corvo, the Boardwalk Bandit. Same flight physics, a longer glide pose and separated toes.
+BIRD.crow={ ...BIRD.gull, style:'raptor',
+  feel:{ ...BIRD.gull.feel, cocky:1.2, smug:1.2, determined:1.1 },
+  wing:{ ...BIRD.gull.wing, FL:[4.2,5.4,5.9,6.1], FW:[0.64,0.69,0.68,0.6] },
+  fan:{ L:[4,4.6,5,5.2,5,4.6,4], W:0.8, rest:0.23 },
+  legs:{ ...BIRD.gull.legs, web:false },
+  beak:{ ...BIRD.gull.beak, W:1.65, HU:0.94, LU:3.7, pit:0.18 },
+  colours:{ grey:'#354376', blk:'#101326', wht:'#222744', yel:'#22283e', yelD:'#111327', red:'#22283e',
+    mth:'#310d22', tng:'#ff4024', org:'#24243d', orgD:'#101326' },
+  lines:{ bark:'Finders keepers!', whip:'CAW-POW!', hit:'MY TOKEN!' } };
+
+function registerBird(id,TGB){
+const crow=TGB===BIRD.crow, prefix=crow ? 'vinny-' : 'tgl-', TGL_BIRD=crow || TGL_LOOK!=='spindle';
 /* ---- THE BODY. 'spindle' (his first look): the flow body as a long spindle, the fan on the end of it. 'bird': a gull's
    torso. The flow body cannot be cut short (its spine is the template's, twenty-three long, and the game asks it for a
    tail), so the bird's body is the front of it and the rest is not there to be seen: tglBirdR, its radius down its
@@ -92091,12 +92117,20 @@ const TGL_EXPR=Object.assign({}, TONY_EXPR, {
 const TGL_LIST=TONY_LIST.concat(['stoop','flare','bank','fly','burst','spread','droop','salute','slick','crack','stretch','cruise','smack','kick','tuck','land','run','flap','glide','kite','gull','raptor','pigeon','duck','swan','hummer']);
 const TGL_EV=(()=>{ const ev=neoEV(TGL_EXPR, TGL_LIST, 0.3); ev.burst=ev.hit; ev.droop=ev.lose; return ev; })();
 // the face: Neo's with the mouth left out (the beak is his mouth); the cheeks stay, at the beak's corners
-const TGL_FACE_FS=NEO_FACE_FS.replace('    lay(uMth,dM);\n','').replace(/    lay\(uTng,max\(dM,[^\n]*\n/,'').replace(/    lay\(wht,max\(dM,\(top-[^\n]*\n/,'').replace('    lay(mix(uInk,uAcc,uMC.y),abs(dM)-lw);\n','');
+// The crow's four-point glint follows his pupils through every expression.
+const birdFace=crow ? NEO_FACE_FS.replace(/m=mod\(a-1\.5708[^;]+;/,'rs=pr.y*0.46*(0.32+0.68*pow(abs(cos(2.0*a)),4.0));') : NEO_FACE_FS;
+const TGL_FACE_FS=birdFace.replace('    lay(uMth,dM);\n','').replace(/    lay\(uTng,max\(dM,[^\n]*\n/,'').replace(/    lay\(wht,max\(dM,\(top-[^\n]*\n/,'').replace('    lay(mix(uInk,uAcc,uMC.y),abs(dM)-lw);\n','');
 // the paint: Tony's hairline and fade on the head, then the plumage in place of the tank: behind the neckline (scooped
 // lower in front, as the tank was) a white breast, and over the back a silver-grey mantle that ends in a point at the rump
 const TGL_SKIN_FX=(()=>{ const V=tonyV3, cut=TONY_SKIN_FX.fmain.indexOf('// the tank:'),
     head=cut>0 ? TONY_SKIN_FX.fmain.slice(0,cut) : '{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd), az=fwidth(z)*0.75+0.004;\n';
-  return Object.assign({}, TONY_SKIN_FX, { key:TGL_BIRD ? 'tgl-7' : 'tgl-1', fmain:head+`// the plumage
+  return Object.assign({}, TONY_SKIN_FX, { key:crow ? 'vinny-1' : TGL_BIRD ? 'tgl-7' : 'tgl-1', fmain:crow ? `
+    { float z=vZT.x, up=vZT.z/max(length(vZT.yz),0.0001);
+      vec3 plumage=mix(${V('#191933')},${V('#3e4c80')},smoothstep(-0.4,1.0,up));
+      float fold=z+3.25+0.55*up+1.3*smoothstep(0.3,0.98,-up), aa=fwidth(fold)*0.7+0.005;
+      vec3 silk=mix(${V('#ae0e24')},${V('#ff3924')},smoothstep(-0.35,0.05,fold));
+      diffuseColor.rgb=mix(plumage,silk,1.0-smoothstep(0.85-aa,0.85+aa,abs(fold)))*diffuse;
+      tplFeat=max(tplFeat,0.64); }` : head+`// the plumage
 ${TGL_BIRD ? `    { const vec3 TW=${V(TGL_COL.wht)}, TG=${V(TGL_COL.grey)};
       // the hood: his tan, to one line that runs back over the nape (tucked under the chain there, and brought forward round
       // the shoulders, so the wings rise out of grey on every side, not out of his tan) and comes forward under the chin round a bib of white
@@ -92143,16 +92177,20 @@ function tglPlume(pts, W, TH){
   for(let i=0;i<NS;i++) for(let j=0;j<NR;j++){ const a=i*NR+j, b2=i*NR+(j+1)%NR, c2=a+NR, d2=b2+NR; idx.push(a,c2,b2, b2,c2,d2); }
   return { pos, idx, uu }; }
 function tglHair(col){
-  const parts=[], cols=[], splay=[], dk=col, fr=dbLin('#fbe9a8'), cc=new T.Color(); let tip=null;
-  TGL_CREST.forEach(([x,z,h,fw,bk,w], k)=>{ const y0=HEAD_CY+HEAD_RY*Math.sqrt(Math.max(0.05,1-(x/HEAD_RX)**2-(z/HEAD_RZ)**2))-0.5, sx=x*0.16;
-    const rest=[[x,y0,z],[x+sx*0.4,y0+h*0.55,z+fw],[x+sx*0.8,y0+h,z-bk*0.35],[x+sx,y0+h*0.8,z-bk]];   // up off the brow, over, and back down a little: a quiff
+  const parts=[], cols=[], splay=[], dk=col, fr=dbLin(crow ? '#85b8ea' : '#fbe9a8'), cc=new T.Color(); let tip=null;
+  TGL_CREST.forEach(([x,z,h,fw,bk,w], k)=>{
+    if(crow){ h*=k===0 ? 0.68 : 0.54; bk*=1.5; fw*=0.28; }
+    const y0=HEAD_CY+HEAD_RY*Math.sqrt(Math.max(0.05,1-(x/HEAD_RX)**2-(z/HEAD_RZ)**2))-0.5, sx=x*0.16;
+    // The crow's crest sweeps sideways, then lifts at the ends.
+    const rest=crow ? [[x,y0,z],[x+sx,y0+h*0.63,z+fw],[x+sx*1.4+0.5,y0+h*0.86,z-bk*0.57],
+      [x+sx*2+1.2,y0+h*(k%2 ? 1.02 : 1.26),z-bk]] : [[x,y0,z],[x+sx*0.4,y0+h*0.55,z+fw],[x+sx*0.8,y0+h,z-bk*0.35],[x+sx,y0+h*0.8,z-bk]];   // up off the brow, over, and back down a little: a quiff
     // on end: straight out from the crown, a little crooked, every other one a different way
     const d=new T.Vector3(x*0.62, 1.55, (z+0.5)*0.5).normalize(), L=h*1.08, zig=(k%2 ? 1 : -1)*0.22, burst=[0,0.38,0.76,1].map((f,i)=>[x+d.x*L*f+(i===2 ? zig : 0), y0+d.y*L*f, z+d.z*L*f+(i===1 ? -zig : 0)]);
     const A=tglPlume(rest, w, 0.3), Bq=tglPlume(burst, w*0.9, 0.3), g=new T.BufferGeometry();
     for(let i=0;i<A.pos.length;i++) A.pos[i]-=0.3*(Bq.pos[i]-A.pos[i]);   // (gelled: laid a little flatter than the curve it was drawn on, away from the burst)
     g.setAttribute('position', new T.Float32BufferAttribute(A.pos,3)); g.setIndex(A.idx); g.computeVertexNormals();
     parts.push([g, dk, i=>0.75*A.uu[i]]);
-    for(let i=0;i<A.uu.length;i++){ cc.copy(dk).lerp(fr, tglSm(0.86,0.93,A.uu[i])); cols.push(cc.r,cc.g,cc.b); splay.push(Bq.pos[i*3]-A.pos[i*3], Bq.pos[i*3+1]-A.pos[i*3+1], Bq.pos[i*3+2]-A.pos[i*3+2]); }
+    for(let i=0;i<A.uu.length;i++){ cc.copy(dk).lerp(fr, crow ? (k===1 ? 0.92 : 0.23)*tglSm(0.2,0.72,A.uu[i]) : tglSm(0.86,0.93,A.uu[i])); cols.push(cc.r,cc.g,cc.b); splay.push(Bq.pos[i*3]-A.pos[i*3], Bq.pos[i*3+1]-A.pos[i*3+1], Bq.pos[i*3+2]-A.pos[i*3+2]); }
     if(!tip) tip=new T.Vector3(...rest[3]); });
   tglHair.cols=new Float32Array(cols); tglHair.splay=new Float32Array(splay);
   return { parts, tip, root:new T.Vector3(0, HEAD_CY+HEAD_RY*0.86, 0) };
@@ -92237,7 +92275,12 @@ void main(){
     float e=(1.0-a)*vQ.z, ew=fwidth(e)*0.75+1e-4; edge=smoothstep(0.07-ew,0.07+ew,e); }
   else { float s=vQ.x, a=vQ.y, sb=s+0.06*a*a, sw=fwidth(sb)*0.75+1e-4;
     base=mix(G_GREY,G_BLK,smoothstep(0.34-sw,0.34+sw,sb));
+#ifdef VINNY
+    float sheen=1.0-smoothstep(0.05,0.23,abs(a-0.31));
+    base=mix(base,vec3(0.12,0.21,0.39),sheen*smoothstep(0.08,0.5,s)*(1.0-smoothstep(0.63,0.96,s)));
+#else
     float dm=length(vec2((s-0.79)/0.09,a/0.6))-1.0, mw=fwidth(dm)*0.75+1e-4; base=mix(G_WHT,base,smoothstep(-mw,mw,dm));   // the mirror
+#endif
     float e=(1.0-abs(a))*vQ.z, ew=fwidth(e)*0.75+1e-4; edge=smoothstep(0.06-ew,0.06+ew,e); }
 #endif
 #ifdef TGL_FAN
@@ -92255,7 +92298,12 @@ void main(){
     if(vQ.w>0.5){ float xr=abs(vQ.y-0.5)*2.0, xw=fwidth(xr)*0.75+1e-4, uw=fwidth(vQ.x)*0.75+1e-4;   // inside: a lip of beak round the dark of the mouth, and (on its floor) the tongue
       base=mix(G_MTH,G_YEL,max(smoothstep(0.74-xw,0.74+xw,xr), smoothstep(0.8-uw,0.8+uw,vQ.x)));
       if(vQ.z>0.5) base=mix(G_TNG,base,max(smoothstep(0.4-xw,0.4+xw,xr), smoothstep(0.62-uw,0.62+uw,vQ.x))); }
+#ifdef VINNY
+    if(vQ.w<0.5 && vQ.z<0.5) base=mix(base,vec3(0.14,0.2,0.32),1.0-smoothstep(0.015,0.065,abs(vQ.y-0.39)));
+  }
+#else
     if(vQ.w<0.5){ float ds=length(vec2((vQ.x-0.66)/0.085,(min(vQ.y,1.0-vQ.y)-0.03)/(vQ.z>0.5 ? 0.26 : 0.13)))-1.0, dw=fwidth(ds)*0.75+1e-4; base=mix(G_RED,base,smoothstep(-dw,dw,ds)); } }   // the red spot: on each side near the tip, across where the two halves meet
+#endif
 #endif
   shd=mix(base*0.62, G_LAV, 0.25*smoothstep(0.03,0.3,dot(base,vec3(0.3,0.6,0.1))));
 #ifdef TGL_LEG
@@ -92268,7 +92316,7 @@ void main(){
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`; })();
-function tglMat(def, U){ return dbShader(TGL_VS, TGL_FS, Object.assign({ uInk:{value:dbLin(DB_INK)} }, U), { defines:{ [def]:'' }, side:T.DoubleSide }); }
+function tglMat(def, U){ return dbShader(TGL_VS, TGL_FS, Object.assign({ uInk:{value:dbLin(DB_INK)} }, U), { defines:crow ? { [def]:'', VINNY:'' } : { [def]:'' }, side:T.DoubleSide }); }
 
 /* ---- THE WINGS. In the body rig's frame, written for his LEFT wing (x out to his left, y up, z ahead); his right is the
    same mesh mirrored. A pose is 24 numbers: the elbow's pull and the wrist (from the shoulder), the way the secondaries
@@ -92430,6 +92478,25 @@ function tglBeakGeo(){ return tonyKeep('tglBeak', ()=>{
   half(false); half(true);
   const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor,3));
   g.setAttribute('uv', new T.Float32BufferAttribute(uv,2)); g.setAttribute('aP', new T.Float32BufferAttribute(aP,4)); g.setIndex(idx); g.computeBoundingSphere(); g.boundingSphere.radius+=1.5; return g; }); }
+// One mesh per accessory, in the same cel shader as the gull's props.
+function tokenGeo(){ return tonyKeep('token', ()=>{
+  const at=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z), gold=dbLin('#ffcc36'), bronze=dbLin('#ad530b');
+  const disk=new T.CylinderGeometry(0.84,0.84,0.2,24).rotateX(Math.PI/2), star=new T.Shape();
+  for(let i=0;i<10;i++){ const a=i*Math.PI/5, r=i%2 ? 0.23 : 0.51; star[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a)); }
+  star.closePath();
+  return kingMerge([[disk,at(0,0,0),gold],[new T.TorusGeometry(0.69,0.062,6,24),at(0,0,0.1),bronze],
+    [new T.ExtrudeGeometry(star,{depth:0.26,bevelEnabled:false}),at(0,0,-0.13),bronze]]); }); }
+function scarfGeo(){ return tonyKeep('scarf', ()=>{
+  const I=new T.Matrix4(), red=dbLin('#ff3223'), shade=dbLin('#c71321');
+  // Two folded streamers taper behind the knot. Merge them so the scarf is one draw call.
+  const ribbon=(points,width)=>{
+    const strip=tglPlume(points,width,0.14), geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(strip.pos,3));
+    geo.setIndex(strip.idx); geo.computeVertexNormals(); return geo;
+  };
+  const top=ribbon([[0,0,0],[1.2,0.54,-1.2],[2.5,0.3,-2.5],[3.4,0.85,-4.8]],0.78);
+  const low=ribbon([[0,0,0],[1.2,0.12,-0.55],[2.3,-0.48,-1.25],[3.5,-0.28,-2.65]],0.62);
+  return kingMerge([[new T.SphereGeometry(0.64,10,7),I,red],[top,I,red],[low,I,shade]]); }); }
 // the fry: a square stick with a bend in it, a crisp end
 function tglFryGeo(){ return tonyKeep('tglFry', ()=>{ const g=new T.BoxGeometry(0.58,3.0,0.5,1,6,1), p=g.attributes.position, c=[], gold=dbLin(TGL_COL.fry), crisp=dbLin(TGL_COL.fryD);
   g.translate(0,1.1,0); for(let i=0;i<p.count;i++){ const y=p.getY(i), k=Math.max(0,y)/2.6; p.setX(i, p.getX(i)*(1-0.12*k)+0.16*k*k); p.setZ(i, p.getZ(i)*(1-0.12*k)-0.1*k*k); const cc=y>2.45 ? crisp : gold; c.push(cc.r,cc.g,cc.b); }
@@ -92506,44 +92573,50 @@ function tglDress(g, K, X){
     mat.customProgramCacheKey=()=>key+'-tgl'; }
   // the beak and the fry, in the face's rig
   const BU={ uInk:INK, uBk:{value:new T.Vector4(0.2,0.7,0.5,1)}, uBo:{value:new T.Vector3(0, TGL_BK.y, TGL_BK.z)} };
-  const beak=new T.Mesh(tglBeakGeo(), tglMat('TGL_BEAK', BU)); beak.name='tgl-beak'; rig.add(beak);  (ud.hang=ud.hang||[]).push(beak);   // (a loser's face-down sob keeps his beak on the road, not in it: hangLift)
-  const fry=new T.Group(); fry.name='tgl-fry'; fry.add(new T.Mesh(tglFryGeo(), tonyPropMat())); rig.add(fry);
+  const beak=new T.Mesh(tglBeakGeo(), tglMat('TGL_BEAK', BU)); beak.name=prefix+'beak'; rig.add(beak);  (ud.hang=ud.hang||[]).push(beak);   // (a loser's face-down sob keeps his beak on the road, not in it: hangLift)
+  const fry=new T.Group(); fry.name=crow ? 'vinny-token' : prefix+'fry'; fry.add(new T.Mesh(crow ? tokenGeo() : tglFryGeo(), tonyPropMat())); rig.add(fry);
+  let scarf=null;
+  if(crow){
+    Tn.shades.visible=Tn.chain.visible=Tn.medal.visible=Tn.pend.visible=false;
+    ud.hang=ud.hang.filter(m=>m!==Tn.pend && m!==Tn.medal);
+    scarf=new T.Mesh(scarfGeo(),tonyPropMat()); scarf.name='vinny-scarf'; scarf.position.set(1.95,HEAD_CY+2.22,-3.65); rigB.add(scarf);
+  }
   // the wings. The spindle's: in the head's body rig (they squash with the head). The bird's: in a rig of their own on his
   // BODY, which squashes as the head's does and keeps the body's line while the head nods and turns on its short neck
-  const BR=TGL_BIRD ? bodyPart(new T.Group()) : rigB; if(TGL_BIRD){ BR.name='tgl-body'; BR.userData.flowFree=true; g.add(BR); }
+  const BR=TGL_BIRD ? bodyPart(new T.Group()) : rigB; if(TGL_BIRD){ BR.name=prefix+'body'; BR.userData.flowFree=true; g.add(BR); }
   const limbU=()=>({ uInk:INK, uA0:{value:new T.Vector3()}, uA1:{value:new T.Vector3()}, uA2:{value:new T.Vector3()}, uTr:{value:new T.Vector3(0,-1,0)}, uHt:{value:new T.Vector3(0,0,-1)}, uHn:{value:new T.Vector3(1,0,0)}, uLf:{value:new T.Vector3()},
       uCu:{value:new T.Vector4()}, uFn:{value:new T.Vector4(0,0.04,0,1)}, uBd:{value:new T.Vector4()} });
   const wings=[1,-1].map(sgn=>{ const U=limbU();
-    const m=new T.Mesh(tglWingGeo(), tglMat('TGL_WING', U)); m.name=sgn>0 ? 'tgl-wing-l' : 'tgl-wing-r'; m.frustumCulled=false; m.scale.x=sgn; BR.add(m);
-    const hand=new T.Object3D(); hand.name=sgn>0 ? 'tgl-hand-l' : 'tgl-hand-r'; BR.add(hand); const tip=new T.Object3D(); tip.name=sgn>0 ? 'tgl-tip-l' : 'tgl-tip-r'; BR.add(tip);
+    const m=new T.Mesh(tglWingGeo(), tglMat('TGL_WING', U)); m.name=sgn>0 ? prefix+'wing-l' : prefix+'wing-r'; m.frustumCulled=false; m.scale.x=sgn; BR.add(m);
+    const hand=new T.Object3D(); hand.name=sgn>0 ? prefix+'hand-l' : prefix+'hand-r'; BR.add(hand); const tip=new T.Object3D(); tip.name=sgn>0 ? prefix+'tip-l' : prefix+'tip-r'; BR.add(tip);
     return { sgn, m, U, hand, tip, W:tglWingRec(), T:new Float32Array(TGL_POSE.fold), first:true, e:[0,0,0], ev:[0,0,0], w:[0,0,0], wv:[0,0,0], tr:[0,-1,0], trv:[0,0,0], ht:[0,0,-1], htv:[0,0,0], hb:[0,1,0], hbv:[0,0,0],
       fc:0, fcV:0, fs:0.04, fsV:0, fp:0, fpV:0, c0:0, c0V:0, c1:0, c1V:0, c2:0, c2V:0, c3:0, c3V:0, ch:0.7, chV:0, bo:0, boV:0, bi:0, biV:0, pw:0, gw:0, lift:0, dip:0, clear:9 }; });
   // the legs (the bird's), in the racer's own frame: the feet are the road's, whatever his head and his wings are doing
-  const legs=!TGL_BIRD ? null : [1,-1].map(sgn=>{ const U=limbU(), m=bodyPart(new T.Mesh(tglLegGeo(), tglMat('TGL_LEG', U))); m.name=sgn>0 ? 'tgl-leg-l' : 'tgl-leg-r'; m.frustumCulled=false; m.scale.x=sgn; m.userData.flowFree=true; g.add(m);
-    const foot=bodyPart(new T.Object3D()); foot.name=sgn>0 ? 'tgl-foot-l' : 'tgl-foot-r'; foot.userData.flowFree=true; g.add(foot);
+  const legs=!TGL_BIRD ? null : [1,-1].map(sgn=>{ const U=limbU(), m=bodyPart(new T.Mesh(tglLegGeo(), tglMat('TGL_LEG', U))); m.name=sgn>0 ? prefix+'leg-l' : prefix+'leg-r'; m.frustumCulled=false; m.scale.x=sgn; m.userData.flowFree=true; g.add(m);
+    const foot=bodyPart(new T.Object3D()); foot.name=sgn>0 ? prefix+'foot-l' : prefix+'foot-r'; foot.userData.flowFree=true; g.add(foot);
     return { sgn, m, U, foot, W:tglLegRec(), T:new Float32Array(TGL_LPOSE.stand), first:true, e:[0,0,0], ev:[0,0,0], w:[0,0,0], wv:[0,0,0], ht:[0,0,1], htv:[0,0,0], fs:0.42, fsV:0, cu:0, cuV:0, bo:0, boV:0, lift:0, clear:9, pl:0 }; });
   // the tail's fan, riding the tip of the tail
   let belly=null; if(TGL_BIRD){ belly=tglTorso(g)||null; ud.tailHook=tglTailHook; if(ud.flame){ ud.flame[0].position.z=-13.4; if(ud.flame[1]) ud.flame[1].position.z=-15.8; } }   // (the bird's own body; the boost's glow close behind it, not where a tail's end would be)
-  const tailTip=new T.Group(); tailTip.name='tgl-tail'; bodyPart(tailTip); const tz=TGL_BIRD ? TGL_BODY.fanZ : -23.0; tailTip.position.set(0, HEAD_CY+(TGL_BIRD ? 0.3 : 0.1), tz); g.add(tailTip); if(F) flowRide(g, tailTip, tz);
-  const FU={ uInk:INK, uFn:{value:new T.Vector4(TGL_FAN.rest,0,0,0)}, uBd:{value:new T.Vector4()} }, fan=new T.Mesh(tglFanGeo(), tglMat('TGL_FAN', FU)); fan.name='tgl-fan'; fan.frustumCulled=false; tailTip.add(fan);
+  const tailTip=new T.Group(); tailTip.name=prefix+'tail'; bodyPart(tailTip); const tz=TGL_BIRD ? TGL_BODY.fanZ : -23.0; tailTip.position.set(0, HEAD_CY+(TGL_BIRD ? 0.3 : 0.1), tz); g.add(tailTip); if(F) flowRide(g, tailTip, tz);
+  const FU={ uInk:INK, uFn:{value:new T.Vector4(TGL_FAN.rest,0,0,0)}, uBd:{value:new T.Vector4()} }, fan=new T.Mesh(tglFanGeo(), tglMat('TGL_FAN', FU)); fan.name=prefix+'fan'; fan.frustumCulled=false; tailTip.add(fan);
   // his reach in a race: at rest his wings are folded behind where a racer is measured (racerFoot reads the head end), but racing
   // he carries them half-open at his sides. One hidden sliver as wide as their wrists then, so the grid and the karts beside him
   // allow for them (nothing is drawn: a triangle of no area, on a layer no camera looks at)
   { const rg=new T.BufferGeometry(), wx=TGL_W.A0[0]+TGL_POSE.cruise[3], wy=TGL_W.A0[1]; rg.setAttribute('position', new T.Float32BufferAttribute([-wx,wy,-3.3, 0,wy,-3.3, wx,wy,-3.3],3));
-    const rm=new T.Mesh(rg, wings[0].m.material); rm.name='tgl-reach'; rm.frustumCulled=false; rm.layers.set(31); g.add(rm); }
+    const rm=new T.Mesh(rg, wings[0].m.material); rm.name=prefix+'reach'; rm.frustumCulled=false; rm.layers.set(31); g.add(rm); }
   // for a check: how far the lowest point of each wing is above the road this frame (x his left wing's, y his right's, in world units)
-  const road=new T.Object3D(); road.name='tgl-road'; road.position.set(9,9,9); g.add(road);   // (and z: the lower of his two feet's)
+  const road=new T.Object3D(); road.name=prefix+'road'; road.position.set(9,9,9); g.add(road);   // (and z: the lower of his two feet's)
   // and what his whip is this time (x: 0 nothing, 1 a smack, 2 a kick; y: the side, +1 his left; z: how many he has thrown)
-  const strike=new T.Object3D(); strike.name='tgl-strike'; strike.position.set(0,1,0); g.add(strike);
+  const strike=new T.Object3D(); strike.name=prefix+'strike'; strike.position.set(0,1,0); g.add(strike);
   // and how he flies and how he stands, as numbers (tgl-flight: x the beats his wings have made, y the stroke's depth in radians, z how far
   // the wrist is let in on the upstroke; tgl-stance: x his back's slope down to his tail, y how much taller he stands, z his height in a demonstration)
-  const flight=new T.Object3D(); flight.name='tgl-flight'; g.add(flight); const stand=new T.Object3D(); stand.name='tgl-stance'; g.add(stand);
+  const flight=new T.Object3D(); flight.name=prefix+'flight'; g.add(flight); const stand=new T.Object3D(); stand.name=prefix+'stance'; g.add(stand);
   if(legs) ud.motionProbes.push(['footL',legs[0].foot,'pos'],['footR',legs[1].foot,'pos']);
   ud.motionProbes.push(['wingL',wings[0].hand,'pos'],['wingR',wings[1].hand,'pos'],['tipL',wings[0].tip,'pos'],['tipR',wings[1].tip,'pos'],['fan',tailTip,'pos']);
   let rs=90217; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
   S.tgl={ wings, legs, BR, belly, flight, stand, hand:{ on:false, air:false, h:0, vy:0, flapN:0, flapK:1, glide:0, stoop:0, kite:0, auto:false, presses:0, p:0, flyLaunch:'flap' },
     sk:{ t0:-9, T:0.6, n:1, k:1, a0:0.5, d0:[0,0], fail:false, cnt:0, x0:1, sw0:0.3 }, em:Object.assign({}, BIRD_EM0), ew:{ cocky:1, angry:0, joyful:0, frightened:0, tired:0, smug:0, determined:0 }, et:{}, fp:{ aE:0.2, aW:0.2, aH:0.2, sw:0.3, x:1, sp:0.1, cu:0, fl:0, dW:0, u:0 },
-    emoF:null, styleF:null, pN:null, pBi:-1, beats:0, dep:0, fmin:1, toT:-9, wa:0.5, gl:0, sw:null, swV:0, bp:0, bpV:0, br:0, brV:0, bpL:0, brL:0, bl:0, faL:0, pAf:false, xw:false, CR, BU, beak, fry, fan, FU, tailTip, road, strike, nr, t:0,
+    emoF:null, styleF:null, pN:null, pBi:-1, beats:0, dep:0, fmin:1, toT:-9, wa:0.5, gl:0, sw:null, swV:0, bp:0, bpV:0, br:0, brV:0, bpL:0, brL:0, bl:0, faL:0, pAf:false, xw:false, CR, BU, beak, fry, scarf, fan, FU, tailTip, road, strike, nr, t:0,
     LM:{ stand:1, run:0, tuck:0, land:0, buckle:0, hang:0 }, lq:0, pAir:false, landT:-9, stK:0, stS:1, stN:0, stP:-1, stCr:true, tip:TGL_BIRD ? new T.Vector3(0, HEAD_CY, TGL_BODY.end-0.8) : null,
     M:{ fold:1, cruise:0, stoop:0, flare:0, bank:0, fly:0, mill:0, spread:0, droop:0 }, bk:0, bkV:0, bkS:1, millA:0,
     cr:0, crV:0, burst:false, pTake:-9, hitT:-9, fxB:null, fxT:-9, fxP:false, pBoost:false, boostT:-9, flareT:-9, pDrift:0, strokeT:-9, pCur:'rest', salB:-99, salT:-9, salS:1, salWant:0,
@@ -92580,7 +92653,7 @@ function tglTick(o, R, now, dt, S, C, q){
   if(!D.xw && ud.expr){ D.xw=true; const E2=ud.expr, s0=E2.set; E2.set=function(n, h, f){ if(f){ if(n==='flap') D.hand.presses++; if(BIRD_STYLES[n]) D.styleF=n; } return s0.apply(this, arguments); }; }   // (a forced 'flap' is a press; a style's name plays him in it)
   // ---- THE FLIGHT. What the physics says of him (FLIGHT.md; or the demonstration's copy of it): is he up, how high, how
   //      fast up or down, how many beats he has been given, are the wings held, is he diving. The kit reads; it never writes
-  const ST=BIRD_STYLES[D.styleF||TGL_FLAP||TGB.style]||BIRD_STYLES.gull, HD=D.hand, SK=D.sk, EM=D.em, FP=D.fp, FLY=HD.on ? HD : R, flier=HD.on || !!R.flier;
+  const ST=BIRD_STYLES[D.styleF||(!crow && TGL_FLAP)||TGB.style]||BIRD_STYLES.gull, HD=D.hand, SK=D.sk, EM=D.em, FP=D.fp, FLY=HD.on ? HD : R, flier=HD.on || !!R.flier;
   const hgt=!air ? 0 : HD.on ? HD.h : (R.y!=null && R.surfY!=null ? Math.max(0, R.y-(R.surfY+HOVER_H)) : 0), vyA=air ? (FLY.vy||0) : 0, stooping=air && !!FLY.stoop, kite=air && !stooping && (HD.on ? !!HD.kite : flier && sp<0.26) ? 1 : 0;
   let tdn=9; if(air && vyA<0) tdn=HD.on || FLY.glide ? hgt/-vyA : (vyA+Math.sqrt(vyA*vyA+190*hgt))/95;   // (held, the wings hold his sink: he does not fall faster)   // (how long until he is down)
   if(air && !D.pAf && flier && FLY.flyLaunch!=='pad') D.toT=now; D.pAf=air;
@@ -92729,7 +92802,15 @@ function tglTick(o, R, now, dt, S, C, q){
     S.FU.uMA.value.z=TGL_BK.W*wd/k*0.94;   // (the template's cheeks, at the beak's corners)
     // the fry: in that corner, wherever the beak takes it
     const fx=sgn*(TGL_BK.W*wd-0.2), fy=TGL_BK.y+(F[I.mC]*0.5+F[I.mS]*0.34*sgn)*k*0.9+0.02;
-    D.fry.position.set(fx, fy, headSurfZ(fx,fy)+0.15); D.fry.rotation.set(0.5+0.5*S.tp+0.25*Math.min(1,mO), 0, sgn*(-1.08-0.35*S.tp+(P ? 0 : 0.12*Math.cos(Math.PI*x)))); }
+    if(crow){
+      D.fry.position.set(fx+0.43,fy-0.18,headSurfZ(fx,fy)+0.42);
+      D.fry.rotation.set(0.12+0.3*S.tp,0.42,0.18+(P ? 0 : 0.16*Math.cos(Math.PI*x)));
+      D.scarf.rotation.x=P || rm ? 0 : 0.16*Math.sin(now*11)+0.15*D.gl;
+    } else {
+      D.fry.position.set(fx, fy, headSurfZ(fx,fy)+0.15);
+      D.fry.rotation.set(0.5+0.5*S.tp+0.25*Math.min(1,mO), 0, sgn*(-1.08-0.35*S.tp+(P ? 0 : 0.12*Math.cos(Math.PI*x))));
+    }
+  }
   // ---- the tail's fan: shut for a stoop, wide for a flare, a bank and the air, open and shut a little on the beat
   { const kick=P ? 0 : Math.exp(-(x-Math.floor(x))*4)*mo;
     const ft=P ? (cur==='flare'||cur==='fly'||cur==='spread'||cur==='win'||cur==='bank' ? 0.42 : cur==='stoop'||cur==='boost' ? 0.09 : cur==='glide'||cur==='flap'||cur==='kite' ? 0.3 : 0.07)
@@ -92959,20 +93040,22 @@ const TGL=Object.assign({}, TONY, { skinFx:TGL_SKIN_FX, faceFS:TGL_FACE_FS, ev:T
   act:Object.assign({}, NEO_MANNERS.tony, { idle:{tglSlick:2, tglCrack:1.6, tglStretch:1.4, strut:1.2, bounce:0.6}, cruise:{strut:2, groove:1},
     on:{ pass:[], passed:['no','rage'], hit:['rage'], lap:['yes'], win:['shimmy','cheer','strut'], lose:['sulk','sigh'] },
     show:['tglSlick','tglCrack','tglStretch','cheer','strut'] }) });
-function dressTonyGull(g, K){
-  TGL.skinU={ uTonyHair:{ value:dbLin('#24130b') }, uTonyInk:{ value:dbLin('#1a0f0a') }, uTonyTurn:{ value:0 } };
-  TONY_KEEP_SFX='-tgull'; try{ return dressNeo(g, K, TGL); } finally { TONY_KEEP_SFX=''; }
+if(crow) Object.assign(TGL,{skin:[230,0.4,0.22], tuftCol:'#1b2044', ink:'#0a0a18',
+  face:{sknS:'#171933',wht:'#fff1c4',whtS:'#e0c4a3',mth:'#380f19'}});
+NEO_KITS[id]=function dressBird(g,K){
+  TGL.skinU={ uTonyHair:{value:dbLin(TGL.tuftCol)}, uTonyInk:{value:dbLin(crow ? TGL.ink : '#1a0f0a')}, uTonyTurn:{value:0} };
+  const prev=TONY_KEEP_SFX;
+  TONY_KEEP_SFX='-'+id; try{ return dressNeo(g, K, TGL); } finally { TONY_KEEP_SFX=prev; }
+};
+FLOW_IDS[id]={tailR:tglTailR};
+NEO_BASE[id]='guido';
 }
-// his own lines (the tables are declared after the slots: the registry's copy loop reads NEO_BASE once they exist, and his
-// entry hands them over as it is read; everything else of his is Tony the Guido's)
-function tglRows(){ if(tglRows.done) return; tglRows.done=true;
-  try{ if(BARKS.tonyGull===undefined) BARKS.tonyGull=TGB.lines.bark;
-    if(FX_RACER.tonyGull===undefined && FX_RACER.guido) FX_RACER.tonyGull=Object.assign({}, FX_RACER.guido, { whip:TGB.lines.whip, hit:TGB.lines.hit }); }catch(_){ tglRows.done=false; } }
-NEO_KITS.tonyGull=dressTonyGull;
-FLOW_IDS.tonyGull={ tailR:tglTailR };
-Object.defineProperty(NEO_BASE, 'tonyGull', { enumerable:true, configurable:true, get(){ tglRows(); return 'guido'; } });
+registerBird('tonyGull',BIRD.gull);
+registerBird('vinnyCorvo',BIRD.crow);
 NEO_LOOK.tonyGull={react:11, zeta:0.72, turn:1.1, lid:1, smug:1.6, smirk:0.08, wink:0.55, tilt:0.24, grump:1.3, cur:1.2, wary:1.1, blink:3.6, nod:0, ov:2.8, ovH:1.0, idle:4.2};   // TONY GABBIANO: Tony the Guido's own
 NEO_HEAVY.tonyGull=2.5;
+NEO_LOOK.vinnyCorvo={...NEO_LOOK.tonyGull, react:13, tilt:0.31, wink:0.7, smug:1.8};
+NEO_HEAVY.vinnyCorvo=2.5;
 
 // ---- NEO SLOT rastaDragonJr ----
 /* ============== WYRMSTON IRIE JR. (id rastaDragonJr): Winston Irie Jr., as a dragon ============== *
@@ -104218,6 +104301,8 @@ const SPERM_TYPES = [
   // ---- NEO SLOT junseo ----
   {id:'junseo', name:'Kwon Jun-seo', hue:276, desc:'A Seoul idol who also plays the club\'s last set, and knows exactly how good he looks doing both. A two-tone quiff over a shaved side, a silver hoop, a white track jacket with a tall striped collar, and studio headphones whose rings of purple light follow the music; they go up over his ears when the beat drops. A finger heart for whoever he passes, a hair flick after every knock, a bow at the line. GAJA!', stats:{skill:0.99, accel:1.2, turn:1.12, boostLen:1.15, spinResist:1.12}},
 
+  // ---- NEO SLOT vinnyCorvo ----
+  {id:'vinnyCorvo', name:'Vinny Corvo', hue:232, desc:'The Boardwalk Bandit. A Jersey Shore crow with a stolen arcade token, a red scarf and a wicked wing slap. Flap to climb, hold to glide, brake to dive.', stats:{skill:0.97, driftMult:1.3, accel:1.1}, flier:true},
 ];
 /* LOCKED RACERS: five style variants (8-Bit Salty, Play-Doh Juan, Vector Freak, Mosaic Seamus, 64-Bit Darius), each
    earned by finishing one Circuit Cup (t.reward = that cup's number, saved in sr_unlocks); three podium finishes in
@@ -104700,8 +104785,8 @@ function slideFits(r,d){
   return r.spd>70 && Math.abs(d)<0.5 && need<tr*0.6 && (r.drift===1 || (need>tr*0.3 && Math.sign(d)===dir && Math.abs(d)>0.05));
 }
 /* ============== FLIGHT (FLY): a flier races the course in three dimensions ============== *
- * A racer whose roster row says flier:true can leave the road and fly along it. (Today: Tony Gabbiano, the gull. He is the
- * prototype for a field of birds.) This note is the how-to: the model, the numbers, the rules, and how a racer is made a flier.
+ * A racer whose roster row says flier:true can leave the road and fly along it. (Tony Gabbiano and Vinny Corvo.)
+ * This note is the how-to: the model, the numbers, the rules, and how a racer is made a flier.
  *
  * THE MODEL. A flier still races ALONG THE COURSE: the same road, the same steering, the same speed rules, the same laps.
  * What is new is height. He flies in a corridor over the road: as wide as the road (its walls hold him in the air exactly
@@ -106144,7 +106229,7 @@ function finLoser(r, dt, now){
 }
 
 const WHIP_TAUNTS=['WHIPPED!','SMACKED!','TAIL-SLAP!','SENT HIM!','CRACKED!'];
-const WHIP_TAUNTS_OF={ tonyGull:['WHACKED!','SMACKED!','WING-SLAP!','SENT HIM!','FEATHERED!'] };   // a racer whose whip is not a tail's (the same number of lines: the same draw picks one)
+const WHIP_TAUNTS_OF={ vinnyCorvo:['CAW-POW!','WINGED!','CLEAN SWEEP!','LIGHTS OUT!','PLUCKED!'], tonyGull:['WHACKED!','SMACKED!','WING-SLAP!','SENT HIM!','FEATHERED!'] };   // a racer whose whip is not a tail's (the same number of lines: the same draw picks one)
 // one signature bark per character — fired at YOU when an AI lands a whip, so rivals
 // have a voice mid-race instead of being silent traffic
 const BARKS={kasi:'Twende!', tplTessM:'Every piece in place!', tplTessF:'Every piece in place!', outlaw:'Reach for the sky!', cowboy:'Saddle up, pardner!', guido:'Ay, madone!', irish:'Luck\'s on my side, lads!', latin:'Giddy-up, gorgeous!', juan:'¡Arriba!',
@@ -111275,6 +111360,7 @@ const CARD_META={
   spartan:    {e:'THE LAST WORD',       g:'shield',    p:[30,354]},
   khan:       {e:'THE VERY GOOD MOOD',  g:'horse',     p:[44,216]},
   junseo:     {e:'THE HEADLINER',       g:'heart',     p:[276,318]},
+  vinnyCorvo: {of:'guido',     e:'BOARDWALK BANDIT', g:'feather',   p:[232,15]},
   tonyGull:   {of:'guido',     e:'THE FRY THIEF',    g:'feather',   p:[34,202]},
   beadBosun:  {e:'THE OPEN BOOK',       g:'anchor',    p:[322,226]},
   beadBandido:{e:'THE LOOSE THREAD',    g:'sombrero',  p:[24,282]},
@@ -112880,6 +112966,11 @@ try{
 for(const [c,b] of FLUID_COPIES) for(const R of [OP_ART,OP_SVG,FX_RACER,BARKS,SIGNATURE_ITEMS]) if(R && R[b]!==undefined && R[c]===undefined) R[c]=R[b];
 for(const R of [FX_RACER,BARKS,SIGNATURE_ITEMS,MUSIC_STYLES,ALT_MAP,FINAL_LAP_CUE]) if(R && R.guido!==undefined && R.tonyGuido===undefined) R.tonyGuido=R.guido;   // Tony the Guido is Guido Tony: his record and its dial, his bark, his comic text, his meatball
 for(const R of [FX_RACER,BARKS,SIGNATURE_ITEMS,MUSIC_STYLES,ALT_MAP,FINAL_LAP_CUE]) if(R && R.king!==undefined && R.kingJr===undefined) R.kingJr=R.king;
+// Use the birds' lines before filling in the rest of their inherited emotes and music.
+for(const [id,{lines}] of [['tonyGull',BIRD.gull],['vinnyCorvo',BIRD.crow]]){
+  BARKS[id]=lines.bark;
+  FX_RACER[id]={...FX_RACER.guido,whip:lines.whip,hit:lines.hit};
+}
 for(const [c,b] of Object.entries(NEO_BASE)) if(SR_BASE[c]===undefined) SR_BASE[c]=b;   // the Neo registry's versions: the original's tail style and emotes
 for(const [c,b] of [['chadJr','chad'],['rastaJr','rasta'],...Object.entries(NEO_BASE)]) for(const R of [FX_RACER,BARKS,SIGNATURE_ITEMS,MUSIC_STYLES,ALT_MAP,FINAL_LAP_CUE]) if(R && R[b]!==undefined && R[c]===undefined) R[c]=R[b];   // Chad Brody Jr. and Winston Irie Jr. are Chad and Winston: their records and dials, barks, comic text and items   // Darius King Jr. is Darius King: Coronation Drift and its dial, "Pay up!", his comic text, his champagne   // the Fluid copies wear the originals' cards, comic text, barks, signatures (before the grid is first built)
 setupSelect(true);

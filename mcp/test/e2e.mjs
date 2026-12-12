@@ -1045,10 +1045,35 @@ await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang 
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
+await check('Vinny Corvo can fly alongside Tony Gabbiano with independent bird rigs', async () => {
+  const rivals = ['tonyGull', 'kingJr', 'chadJr', 'rastaJr', 'tonyGuido'];
+  json(await call('race_setup', { course: 'Victoria', character: 'vinnyCorvo', seed: 3, rivals }));
+  try {
+    json(await call('race_start'));
+    const field = json(await call('race_state')).standings;
+    assert.ok(field.some(r => r.you && r.character === 'vinnyCorvo' && r.flier));
+    assert.ok(field.some(r => !r.you && r.character === 'tonyGull' && r.flier));
+    for (const root of ['vinny-token', 'vinny-scarf', 'vinny-wing-l', 'vinny-wing-r', 'vinny-beak', 'tgl-fry', 'tgl-beak'])
+      assert.equal(json(await call('scene_graph', { root, depth: 0 })).root.name, root);
+    const drive = async (seconds, key) => json(await call('race_drive', { seconds, autopilot: false, keys: ['arrowup', key] })).you.fly;
+    const lift = await drive(0.23, 'i');
+    assert.ok(lift.air && lift.height > 0 && lift.flapN === 1);
+    const glide = await drive(0.25, 'i');
+    assert.ok(glide.glide && glide.flapN === 1);
+    assert.ok(!(await drive(0.65, 'arrowdown')).air);
+  } finally {
+    json(await call('race_setup', { rivals: null, seed: null }));
+  }
+});
+
 await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs and a tail fan on Tony the Guido; the wings are folded on the grid, go up for the fist-pump, back for a boost and open as it ends, one down and one up in a drift with the low one just clear of the road; his feet are down on the grid, tucked in a boost and in the air, forward for the flare and the landing, and never in the road; his whip is a feather smack at a rival beside him and a kick at one behind, not a tail\'s lash; on the grid he stands tall, his back sloping to his tail; each of his six flapping styles beats in its own measure; a press is one wingbeat, a hold a glide, and he stoops and lands; his neck eases through a hit', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'tonyGull');
   assert.ok(me && me.name === 'Tony Gabbiano', 'he is on the roster');
-  json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', seed: 3 })); json(await call('race_start'));
+  // Keep the original seed-3 field. Adding a racer changes the shuffle and when Tony reaches the jump and the glide.
+  const rivals = ['rastaJr', 'viking', 'samurai', 'rasta', 'mosaic'];
+  json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', seed: 3, rivals }));
+  try { json(await call('race_start')); }
+  finally { json(await call('race_setup', { rivals: null })); }
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
   for (const k of ['tgl-beak', 'tgl-fry', 'tgl-wing-l', 'tgl-wing-r', 'tgl-hand-l', 'tgl-hand-r', 'tgl-tip-l', 'tgl-tip-r', 'tgl-leg-l', 'tgl-leg-r', 'tgl-foot-l', 'tgl-foot-r', 'tgl-tail', 'tgl-fan', 'tony-shades', 'tony-chain']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
