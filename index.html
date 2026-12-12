@@ -46580,6 +46580,7 @@ function drawDial(dial, pend){
 const HW=22;                                       // road half-width
 const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const SERA_WASTE=!/[?&]seraphina=0\b/.test(location.search);   // Seraphina as a wasteland (see SERAPHINA — LAST GAS); ?seraphina=0 is Seraphina exactly as she stands
+const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up book (see PAIGE — THE POP-UP BOOK); ?paige=0 is Paige exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -46905,9 +46906,16 @@ const TRACKS=[
          [-401,18,-81],[-320,12,180],[-88,8,342],[148,6,397],[299,6,334]]},
   {name:'Paige', aiPace:0.98, sc:2.10, wig:0.22, laps:4, paper:true, key:6, tempo:172, sky:0x9c8f74, tunnels:[[0.24,0.32],[0.62,0.70]],
 
+   pop:PAIGE_ON,   // dressed as a pop-up book over the same road (PAIGE — THE POP-UP BOOK); ?paige=0, as she stands
+
    // PAPER AIR: distance as sheets of tracing paper, one flat step behind another (mistSteps), with no wisps in it; the
    // racers under a desk lamp's warm light
-   lux:{aer:0.8, aerH:120, aerDen:0.0024, aerCol:0xe9dfc4, aerZen:0xb8ae96, mistSteps:4, mist:0.45, mistH:6, mistDen:0.007, mistCol:0xf0e8d2, mistWisp:0,
+   // (PAIGE_ON, the pop-up book: the same flat steps of air, thinner and the colour of the sky's foot, so the far hills step
+   //  back instead of going to cream; no mist on the road; the sky keeps its own horizon; the lamp's light on the racers.
+   //  Without PAIGE_ON, as she stands.)
+   lux:PAIGE_ON ? {bloom:0.7, aer:0.42, aerH:140, aerDen:0.001, aerCol:0xcfe3d2, aerZen:0x9cc9d6, aerSky:0, aerSun:0.35, aerSunP:6, aerSunCol:0xffd89a,
+        mistSteps:4, mist:0, lit:0.32, litCol:0xffe2b0}
+      : {aer:0.8, aerH:120, aerDen:0.0024, aerCol:0xe9dfc4, aerZen:0xb8ae96, mistSteps:4, mist:0.45, mistH:6, mistDen:0.007, mistCol:0xf0e8d2, mistWisp:0,
         lit:0.35, litCol:0xffe2b0},
    critters:[0.4], pills:[0.8],
    ctrl:[[343,8,238],[419,18,-29],[278,34,-289],[20,50,-400],[-250,42,-320],
@@ -68974,6 +68982,7 @@ function artLeave(idx){
   if(!tk.shore) for(const k in SH_TEX){ artFreeTex(SH_TEX[k]); delete SH_TEX[k]; }
   if(!tk.jersey) for(const k in BW_TEX){ artFreeTex(BW_TEX[k]); delete BW_TEX[k]; }
   if(!tk.waste) wsFreeArt();   // (Seraphina's wasteland: her road, her signs)
+  if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
 }
 function buildTrack(idx){
   if(camera.far!==1400){ camera.far=1400; camera.updateProjectionMatrix(); }   // (Nova sees further: its star is across the map)
@@ -72206,6 +72215,7 @@ function buildTrack(idx){
   // One pass over everything built above, instead of a branch at each dressing step
   if(clay)  clayifyScene(trackGroup, TRACK_PULSE, CLAY_STYLES.plasticine);
   if(paper) paperifyScene(trackGroup, TRACK_PULSE);
+  if(paper && TRACKS[idx].pop) TRACK_PULSE.paige=mcpIsolate(pgDress, 98);   // Paige: the pop-up book over the card she is cut in (PAIGE — THE POP-UP BOOK), its numbers its own
   if(paint) paintifyScene(trackGroup, TRACK_PULSE);
   // Aurora: Felicia's whole valley, turned into its own negative, then dressed for
   // morning with things only the dawn has (see dawnifyScene / dawnDressing).
@@ -72755,6 +72765,542 @@ function paperifyScene(root, pulse){
     o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);
   });
   if(pulse) for(const p of pulse) if(p.mat && remap.has(p.mat)) p.mat=remap.get(p.mat);
+}
+
+/* ============== PAIGE — THE POP-UP BOOK (her road, folded up off the page) ============== *
+ * Paige re-dressed, behind PAIGE_ON (?paige=0 builds her exactly as she stands: the stock dressing, cut in card by
+ * paperifyScene). In one sentence: a strip of manila card on folded paper trestles, run across the open page of a pop-up book
+ * at golden hour: a patchwork of coloured card for the land, cut-paper hills stepping back to a sky of paper bands under a
+ * paper sun, pop-up trees and houses, a castle, a rainbow and a windmill folded up off the page, and the road threading
+ * through the cut pages of a tunnel book.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED. The shared builder lays her as before (road, pads, the ramp, the breakables, all off
+ *    the same stream of numbers); pgDress then takes the flesh off (the tube, the fringe, the villi, the cells, the ribs, the
+ *    membrane, the motes, the gantry), re-skins the road and dresses round it. Nothing here draws from Math.random (bwRnd
+ *    streams of its own) and it runs isolated (mcpIsolate), so a seeded race is the same race with the switch on or off.
+ *  · VALUE FIRST. The sky is the lightest thing (gold at its foot, deepening to blue overhead), the hills step darker toward
+ *    you, the land is a middle green, and the card aprons either side of the road are the darkest band in the frame, so the
+ *    road is a light ribbon between darks. What was a cream page with nothing on it is now a picture with real darks.
+ *  · PAPER IS FLAT AND FOLDED: flat colour, no gloss, faceted where it is folded, hard cut edges, the white core showing
+ *    on a cut edge, and a shade where one layer lies over another. Nothing is a gradient a sheet of card could not be.
+ *  · LANDMARKS STAND WHERE AN UPRIGHT FRAME LOOKS (the phone sees 37 degrees across, and on this near-round lap the infield
+ *    is rarely in it): beyond the lap to the north, the south and the west, and the sun low ahead off the start.
+ *  · ONE DRAW A KIND: every kind is one instanced batch or one merged mesh; every sign is on one sheet.
+ * Every sign and slogan is the game's own.
+ * ---------------------------------------------------------------------------------- */
+const PG={ ROAD:0xdcbb86, TAB:0xb58b55, INK:0x1e2443, APRON:0x23606b, APROND:0x163e48, MUST:0xf2b23a, CORAL:0xe5573f, CREAM:0xf4e7c8,
+  FOREST:0x24503a, GREEN:0x3d7a46, LEAF:0x6fa34c, LIME:0xa6c45a, TEAL:0x2f8580, NAVY:0x28356a, PLUM:0x6b4a7c, PINK:0xee8b86, BLUE:0x3f8fc0,
+  ORANGE:0xef8a45, FOOT:0x77a593, FAR:0xa6c9bb, RING1:0x2c5644, RING2:0x3c786f };
+const PG_SUN=new T.Vector3(0.36,0.21,-0.9).normalize();     // the paper sun in the sky: low (12 degrees), ahead off the start line
+const PG_LAMP=new T.Vector3(0.36,0.62,-0.9).normalize();    // ...and the lamp that stands for it, lifted so the page takes its light
+const PG_U={ uT:{value:0} };
+let PG_ART=null;                                            // her painted sheets (the signs, the shade on the page): let go when she is
+let PG_GY=-2;                                               // the page's height: under the lowest the banked deck dips (set by pgDress)
+function pgFreeArt(){ if(PG_ART) for(const k in PG_ART) artFreeCanvas(PG_ART[k]); PG_ART=null; }
+const pgG3=h=>{ const c=new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };   // a screen colour into GLSL, raw
+
+/* — THE LAP'S FIELD: for a point on the page, how far it stands past the corridor (under 0: in it, where a racer may drive) and
+     the sample that governs it; and, round the lap's middle, how far out the lap and its outer corridor reach by bearing — */
+function pgField(){
+  const N=SAMP.length, C=60, F={N, C, iS:innerSign, X:new Float32Array(N), Y:new Float32Array(N), Z:new Float32Array(N), NX:new Float32Array(N), NZ:new Float32Array(N), SB:new Float32Array(N), LI:new Float32Array(N), TU:new Uint8Array(N)};
+  F.tn=(TRACKS[selTrack].tunnels||[]).map(([a,b])=>[Math.ceil(a*STEPS),Math.floor(b*STEPS)]);
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,cx=0,cz=0;
+  for(let i=0;i<N;i++){ const s=SAMP[i]; F.X[i]=s.p.x; F.Y[i]=s.p.y; F.Z[i]=s.p.z; F.NX[i]=s.n.x; F.NZ[i]=s.n.z; F.SB[i]=Math.sin(s.bank||0);
+    for(const [a,b] of F.tn) if(i>=a && i<=b) F.TU[i]=1;
+    F.LI[i]=F.TU[i] ? HW*1.28 : HW*2.2;
+    x0=Math.min(x0,s.p.x); x1=Math.max(x1,s.p.x); z0=Math.min(z0,s.p.z); z1=Math.max(z1,s.p.z); cx+=s.p.x; cz+=s.p.z; }
+  Object.assign(F,{bx0:x0,bx1:x1,bz0:z0,bz1:z1,cx:cx/N,cz:cz/N});
+  F.x0=x0-700; F.z0=z0-700; F.nx=Math.ceil((x1-x0+1400)/C)+1; F.nz=Math.ceil((z1-z0+1400)/C)+1; F.cell=new Array(F.nx*F.nz);
+  for(let i=0;i<N;i++){ const k=Math.floor((F.Z[i]-F.z0)/C)*F.nx+Math.floor((F.X[i]-F.x0)/C); (F.cell[k]||(F.cell[k]=[])).push(i); }
+  const NB=360, rr=new Float32Array(NB);
+  for(let i=0;i<N;i++){ const a=Math.atan2(F.X[i]-F.cx, F.Z[i]-F.cz), r=Math.hypot(F.X[i]-F.cx, F.Z[i]-F.cz)+HW*1.28+6, b=((Math.floor((a/(2*Math.PI)+0.5)*NB))%NB+NB)%NB; rr[b]=Math.max(rr[b],r); }
+  F.rOut=new Float32Array(NB); for(let b=0;b<NB;b++){ let m=0; for(let d=-8;d<=8;d++) m=Math.max(m, rr[(b+d+NB)%NB]); F.rOut[b]=m; }
+  F.rAt=a=>{ const f=(a/(2*Math.PI)+0.5)*NB, b=Math.floor(f), w=f-b; return F.rOut[((b%NB)+NB)%NB]*(1-w)+F.rOut[(((b+1)%NB)+NB)%NB]*w; };
+  return F;
+}
+const _pgO={e:0,k:-1,lat:0};
+function pgAt(F,x,z,R){ R=R||260; const o=_pgO; o.e=1e9; o.k=-1; o.lat=0;
+  const i0=Math.max(0,Math.floor((x-R-F.x0)/F.C)), i1=Math.min(F.nx-1,Math.floor((x+R-F.x0)/F.C)), j0=Math.max(0,Math.floor((z-R-F.z0)/F.C)), j1=Math.min(F.nz-1,Math.floor((z+R-F.z0)/F.C));
+  for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const L=F.cell[j*F.nx+i]; if(!L) continue;
+    for(const k of L){ const dx=x-F.X[k], dz=z-F.Z[k], d2=dx*dx+dz*dz; if(d2>R*R) continue;
+      const lat=dx*F.NX[k]+dz*F.NZ[k], lim=lat*F.iS>0 ? F.LI[k] : HW*1.28, e=Math.sqrt(d2)-lim; if(e<o.e){ o.e=e; o.k=k; o.lat=lat; } } }
+  return o; }
+
+/* — the kit's own merge: parts {g, m, c, cf} into one geometry, every part folded flat (its faces' own normals: card is
+     faceted where it is folded), colour per part or per vertex (cf(q) gives a hex for vertex q, or null for c) — */
+function pgMerge(parts){
+  let n=0; for(const p of parts){ let g=p.g; if(g.index) g=g.toNonIndexed(); if(p.m) g.applyMatrix4(p.m); g.computeVertexNormals(); p.g=g; n+=g.attributes.position.count; }
+  const P=new Float32Array(n*3), Nn=new Float32Array(n*3), C=new Float32Array(n*3); let o=0; const tmp=new T.Color();
+  for(const p of parts){ const g=p.g, a=g.attributes, cnt=a.position.count, base=bwLin(p.c==null?0xffffff:p.c);
+    P.set(a.position.array,o*3); Nn.set(a.normal.array,o*3);
+    const own=p.keep && a.color;
+    for(let q=0;q<cnt;q++){ let c=base; if(own) c=tmp.setRGB(a.color.getX(q),a.color.getY(q),a.color.getZ(q)); else if(p.cf){ const h=p.cf(q,g); if(h!=null) c=(typeof h==='number')?tmp.copy(bwLin(h)):h; } C[(o+q)*3]=c.r; C[(o+q)*3+1]=c.g; C[(o+q)*3+2]=c.b; }
+    o+=cnt; g.dispose(); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(Nn,3)); g.setAttribute('color',new T.BufferAttribute(C,3));
+  return g;
+}
+// a batch: records {x,y,z, s,sy,sz, rx,ry,rz | q, c} (or {m, c}) -> one instanced mesh in the kit's group
+function pgBatch(G, geo, list, name, mat){
+  if(!list.length){ geo.dispose(); return null; }
+  const m=new T.InstancedMesh(geo, mat, list.length), d=new T.Object3D();
+  list.forEach((v,i)=>{ if(v.m) m.setMatrixAt(i,v.m); else { d.position.set(v.x,v.y,v.z); if(v.q) d.quaternion.copy(v.q); else d.rotation.set(v.rx||0,v.ry||0,v.rz||0,'YXZ');
+      d.scale.set(v.s, v.sy!=null?v.sy:v.s, v.sz!=null?v.sz:v.s); d.updateMatrix(); m.setMatrixAt(i,d.matrix); }
+    m.setColorAt(i, bwLin(v.c!=null?v.c:0xffffff)); });
+  m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; m.frustumCulled=false; m.name=name; G.add(m); return m;
+}
+// a column of card folded like a fan (its cross-section a star), base at y=0, one unit tall and wide
+function pgFluteGeo(n){ const pos=[];
+  for(let k=0;k<2*n;k++){ const a0=k/(2*n)*Math.PI*2, a1=(k+1)/(2*n)*Math.PI*2, ra=k%2?0.3:0.5, rb=k%2?0.5:0.3, A=[Math.cos(a0)*ra,Math.sin(a0)*ra], B=[Math.cos(a1)*rb,Math.sin(a1)*rb];
+    pos.push(A[0],0,A[1], B[0],1,B[1], B[0],0,B[1],  A[0],0,A[1], A[0],1,A[1], B[0],1,B[1]); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); return pgMerge([{g, c:0xffffff}]); }
+// a pop-up tree: two cut-outs slotted together at right angles, one unit tall; its trunk a darker shade of the card it is cut from
+function pgTreeGeo(kind){
+  const cut=(pts)=>new T.ShapeGeometry(new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y))));
+  const circ=(cx,cy,rx,ry,n)=>{ const p=[]; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; p.push([cx+Math.cos(a)*rx, cy+Math.sin(a)*ry]); } return p; };
+  let crown, trunk;
+  if(kind==='pine'){ trunk=cut([[-0.035,0],[0.035,0],[0.035,0.17],[-0.035,0.17]]);
+    crown=[cut([[-0.31,0.13],[0.31,0.13],[0,0.56]]), cut([[-0.25,0.39],[0.25,0.39],[0,0.8]]), cut([[-0.18,0.62],[0.18,0.62],[0,1.0]])]; }
+  else if(kind==='poplar'){ trunk=cut([[-0.03,0],[0.03,0],[0.03,0.2],[-0.03,0.2]]); crown=[cut(circ(0,0.57,0.16,0.43,16))]; }
+  else { trunk=cut([[-0.045,0],[0.045,0],[0.04,0.42],[-0.04,0.42]]); crown=[cut(circ(0,0.66,0.33,0.33,14)), cut(circ(-0.17,0.5,0.17,0.15,10)), cut(circ(0.19,0.52,0.16,0.14,10))]; }
+  const parts=[]; for(const ry of [0,Math.PI/2]){ const m=new T.Matrix4().makeRotationY(ry);
+    parts.push({g:trunk.clone(), m, c:0x6a6a6a}); for(const c of crown) parts.push({g:c.clone(), m, c:0xffffff}); }
+  trunk.dispose(); crown.forEach(c=>c.dispose()); return pgMerge(parts);
+}
+// a cut-paper cloud standing on its flat foot: four lobes on a base, and the same shape a shade darker laid behind, offset
+function pgCloudGeo(){
+  const lobes=[[-0.32,0.16,0.2],[-0.08,0.28,0.27],[0.2,0.22,0.22],[0.4,0.12,0.15]], parts=[];
+  for(const [dx,dy,dz,c] of [[0.035,-0.035,-0.02,0xc9d8de],[0,0,0,0xffffff]]){
+    for(const [x,y,r] of lobes){ const g=new T.CircleGeometry(r,14); g.translate(x+dx,y+dy,dz); parts.push({g, c}); }
+    const b=new T.PlaneGeometry(0.86,0.14); b.translate(0.04+dx,0.07+dy,dz); parts.push({g:b, c}); }
+  return pgMerge(parts);
+}
+
+/* — THE SKY: a dome that rides the camera, as the backdrop page of a pop-up book is painted: bands of coloured paper laid one
+     over the next from a gold foot to a deep blue top, each band's lower edge cut in a long wave with the shade of the band
+     above it just under the cut; warmer toward the sun. The sun a disc of three cut circles with a crown of paper rays that
+     turns very slowly; clouds cut from white card, each laying its shade on the band behind, drifting at the edge of notice;
+     and at the foot two far ranges of hills, the furthest palest, standing over the colour the page's air goes to (the fog's) — */
+function pgSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:{ uT:PG_U.uT, uSun:{value:PG_SUN.clone()} },
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uT; uniform vec3 uSun;
+      float cutW(float a, float k){ return 0.009*sin(a*2.0+k*1.7)+0.005*sin(a*5.0+k*2.9)+0.0025*sin(a*11.0+k*0.7); }
+      float lobe(vec2 p, vec2 c, float r){ return 1.0-smoothstep(r-0.025,r+0.025,length(p-c)); }
+      float cloud(vec2 p){ float k=max(max(lobe(p,vec2(-0.95,0.0),0.54),lobe(p,vec2(-0.3,0.3),0.74)),max(lobe(p,vec2(0.42,0.18),0.62),lobe(p,vec2(1.0,-0.02),0.46)));
+        return k*smoothstep(-0.33,-0.29,p.y); }
+      void main(){
+        vec3 d=normalize(vP-cameraPosition); float el=d.y, az=atan(d.x,-d.z);
+        vec2 hz=normalize(d.xz+vec2(1e-5)); float ss=smoothstep(-0.25,0.9,dot(hz,normalize(uSun.xz)));
+        // the bands, foot to top, and the shade each throws on the one below
+        vec3 c=mix(${pgG3(0xf0c4a4)},${pgG3(0xf9b45c)},ss); float sh=0.0, e, on;
+        e=0.055+cutW(az,1.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,mix(${pgG3(0xeac9c2)},${pgG3(0xf8cd82)},ss),on);
+        e=0.12+cutW(az,2.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,mix(${pgG3(0xc8d4e4)},${pgG3(0xf3dfa6)},ss),on);
+        e=0.20+cutW(az,3.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,mix(${pgG3(0x9cc6e0)},${pgG3(0xb5dccf)},ss),on);
+        e=0.30+cutW(az,4.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,${pgG3(0x6cb3d4)},on);
+        e=0.44+cutW(az,5.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,${pgG3(0x4590c2)},on);
+        e=0.62+cutW(az,6.0); on=smoothstep(e-0.0012,e+0.0012,el); sh+=(1.0-on)*exp(-max(e-el,0.0)/0.005); c=mix(c,${pgG3(0x2d6ca4)},on);
+        c*=1.0-0.13*min(sh,1.0);
+        // the clouds, drifting
+        float cl=0.0, cs=0.0;
+        for(int i=0;i<7;i++){ float fi=float(i), ca=fi*0.8976+0.35+0.3*sin(fi*2.3)+uT*0.004, ce=0.10+0.12*fract(fi*0.618+0.1), s=0.030+0.024*fract(fi*0.43+0.27);
+          vec2 p=vec2(atan(sin(az-ca),cos(az-ca)), el-ce)/s; cl=max(cl,cloud(p)); cs=max(cs,cloud(p-vec2(0.12,-0.18))); }
+        c=mix(c, c*vec3(0.80,0.86,0.93), cs*(1.0-cl)); c=mix(c, ${pgG3(0xfcf3e0)}, cl);
+        // the sun: rays, then three circles of card
+        vec3 sn=normalize(uSun); float cosA=dot(d,sn), ang=acos(clamp(cosA,-1.0,1.0));
+        vec3 sx=normalize(cross(vec3(0.0,1.0,0.0),sn)), sy=cross(sn,sx); vec2 q=vec2(dot(d,sx),dot(d,sy));
+        float qa=atan(q.y,q.x)+uT*0.025, seg=6.2831853/12.0, k=floor(qa/seg), f=fract(qa/seg), tri=max(0.0,1.0-abs(f-0.5)*2.0/0.62);
+        float rl=mix(0.088,0.112,mod(k,2.0)), ray=step(0.0,cosA)*(1.0-smoothstep(0.0,0.0025,length(q)-(0.06+(rl-0.06)*tri)))*step(0.05,length(q));
+        c=mix(c,${pgG3(0xf3b44a)},ray*step(0.001,tri));
+        c=mix(c,${pgG3(0xf6c058)},1.0-smoothstep(0.059,0.0615,ang));
+        c=mix(c,${pgG3(0xfbd47c)},1.0-smoothstep(0.044,0.0465,ang));
+        c=mix(c,${pgG3(0xfff0c4)}*1.2,1.0-smoothstep(0.029,0.0315,ang));
+        // the far hills at the foot, palest furthest, a shade just over each cut
+        float hA=0.034+0.012*sin(az*5.0+0.4)+0.008*sin(az*11.0+2.1)+0.004*sin(az*23.0+0.9);
+        float hB=0.014+0.009*sin(az*7.0+2.6)+0.005*sin(az*15.0+1.1)+0.003*sin(az*29.0+0.2);
+        float onA=1.0-smoothstep(hA-0.0012,hA+0.0012,el), onB=1.0-smoothstep(hB-0.0012,hB+0.0012,el);
+        c*=1.0-0.12*(1.0-onA)*exp(-max(el-hA,0.0)/0.0035);
+        c=mix(c, mix(${pgG3(PG.FAR)},${pgG3(0x93b6ae)},ss)*(1.0-0.14*(1.0-onB)*exp(-max(el-hB,0.0)/0.0035)), onA);
+        c=mix(c, ${pgG3(PG.FOOT)}, onB);
+        gl_FragColor=vec4(c,1.0);
+      }` });
+  const m=new T.Mesh(new T.SphereGeometry(2200,48,24), mat); m.frustumCulled=false; m.renderOrder=-10; m.name='pgSky'; return m;
+}
+
+/* — THE PAGE: one sheet under everything, cut into a patchwork of coloured card (mostly greens, some wheat, a field of poppies
+     here and there), ploughed in stripes on some pieces, each piece's cut edge in the shade of the piece over it, and the shade
+     of everything that stands on the page painted in once (pgShadeMap). Lit by the scene's own lamps (Lambert), so it agrees
+     with all that stands on it. The stripes and the cut lines let go with distance before they can shimmer. — */
+function pgPage(F, shade){
+  const S=7200, g=new T.PlaneGeometry(S,S,1,1); g.rotateX(-Math.PI/2);
+  const mat=new T.MeshLambertMaterial({color:0xffffff});
+  mat.extensions={derivatives:true};
+  const U={ tPgSh:{value:shade.tex}, uPgShB:{value:new T.Vector4(shade.x0, shade.z0, shade.w, shade.d)} };
+  mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms, U);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPgW;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvPgW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vPgW; uniform sampler2D tPgSh; uniform vec4 uPgShB;
+      float pgH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }`)
+      .replace('#include <color_fragment>',`#include <color_fragment>
+      { vec2 w=vPgW.xz, p=w/150.0, ip=floor(p), fp=fract(p); float d1=8.0, d2=8.0; vec2 c1=vec2(0.0);
+        for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 gg=vec2(float(x),float(y)), o=vec2(pgH(ip+gg),pgH(ip+gg+19.1))*0.8+0.1; float dd=length(gg+o-fp);
+          if(dd<d1){ d2=d1; d1=dd; c1=ip+gg; } else if(dd<d2) d2=dd; }
+        float id=pgH(c1*1.37+3.1), id2=pgH(c1*2.71+7.7);
+        vec3 col=${bwG3(0x4f8a45)};
+        if(id<0.22) col=${bwG3(0x3f7a44)}; else if(id<0.40) col=${bwG3(0x5f9a4a)}; else if(id<0.56) col=${bwG3(0x7aae52)};
+        else if(id<0.68) col=${bwG3(0x4a8650)}; else if(id<0.80) col=${bwG3(0xd8b04c)}; else if(id<0.88) col=${bwG3(0xa9c463)};
+        else if(id<0.94) col=${bwG3(0xb8844e)}; else col=${bwG3(0xd9694a)};
+        // furrows across some pieces, each piece its own way
+        if(id2>0.45){ float a=id2*9.0; vec2 dir=vec2(cos(a),sin(a)); float u=dot(w,dir)/9.0, fu=fwidth(u);
+          col*=mix(1.0, mix(0.9,1.04,step(0.5,fract(u))), 1.0-smoothstep(0.18,0.4,fu)); }
+        // the cut edge, in the shade of the piece lying over it
+        float e=d2-d1, ae=fwidth(e), wd=0.013; float ln=1.0-smoothstep(wd-ae,wd+ae,e);
+        col*=1.0-0.3*ln*(1.0-smoothstep(0.5,1.1,ae/wd));
+        // the shade of what stands on the page
+        vec2 uv=(w-uPgShB.xy)/uPgShB.zw; float s=1.0; if(uv.x>0.0&&uv.y>0.0&&uv.x<1.0&&uv.y<1.0) s=texture2D(tPgSh,uv).r;
+        col*=mix(vec3(0.50,0.56,0.70),vec3(1.0),s);
+        diffuseColor.rgb*=col; }`); };
+  mat.customProgramCacheKey=()=>'pgPage';
+  const m=new T.Mesh(g,mat); m.position.set(F.cx,PG_GY,F.cz); m.name='pgPage'; m.frustumCulled=false; m.renderOrder=-5; return m;
+}
+/* — THE SHADE ON THE PAGE: everything that stands on it (the road's deck and its trestles, the trees, the houses, the set
+     pieces, the tunnel's pages) cast along the lamp in one sheet of hard-edged shade, the way cut paper throws it — */
+function pgShadeMap(F, polys){
+  const W=1024, x0=F.bx0-520, z0=F.bz0-520, w=F.bx1-F.bx0+1040, d=F.bz1-F.bz0+1040;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=W; const g=cv.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,W,W); g.fillStyle='#000';
+  for(const poly of polys){ if(poly.length<3) continue; g.beginPath(); poly.forEach(([x,z],k)=>{ const px=(x-x0)/w*W, py=(z-z0)/d*W; k?g.lineTo(px,py):g.moveTo(px,py); }); g.closePath(); g.fill(); }
+  const t=new T.CanvasTexture(cv); t.flipY=false; t.wrapS=t.wrapT=T.ClampToEdgeWrapping; t.anisotropy=4; PG_ART.shade=cv;
+  return {tex:t, x0, z0, w, d};
+}
+// the shade of a thing: its footprint and its top (points [x,y,z]) cast to the page along the lamp, as one convex outline
+function pgCast(pts){
+  const kx=PG_LAMP.x/PG_LAMP.y, kz=PG_LAMP.z/PG_LAMP.y, P=[];
+  for(const [x,y,z] of pts){ P.push([x,z]); const h=y-PG_GY; if(h>0.5) P.push([x-h*kx, z-h*kz]); }
+  P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); if(P.length<3) return P;
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]), lo=[], hi=[];
+  for(const p of P){ while(lo.length>=2 && cr(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); }
+  for(let i=P.length-1;i>=0;i--){ const p=P[i]; while(hi.length>=2 && cr(hi[hi.length-2],hi[hi.length-1],p)<=0) hi.pop(); hi.push(p); }
+  lo.pop(); hi.pop(); return lo.concat(hi);
+}
+const pgBoxPts=(x,y0,z,hw,h,hd,ry)=>{ const c=Math.cos(ry||0), s=Math.sin(ry||0), o=[]; for(const [a,b] of [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]]) for(const y of [y0,y0+h]) o.push([x+a*c+b*s, y, z-a*s+b*c]); return o; };
+
+/* — THE ROAD: a strip of manila card. Kraft, with a glued tab down each edge behind a ruled ink line, a tick at every ten
+     units along the tab like a rule, and a dashed fold line down the middle. Drawn at the sizes that read at speed — */
+function pgRoadTex(){
+  const cv=document.createElement('canvas'); cv.width=128; cv.height=512; const g=cv.getContext('2d'), R=bwRnd(0x7a9e), css=bwCss;
+  g.fillStyle=css(PG.ROAD); g.fillRect(0,0,128,512);
+  g.globalAlpha=0.07; for(let i=0;i<2600;i++){ g.fillStyle=R()<0.5?'#5a3e1e':'#fff4dc'; g.fillRect(R()*128,R()*512,1,1+R()*2); } g.globalAlpha=1;   // the fibre
+  g.fillStyle='rgba(110,78,40,0.10)'; for(let y=0;y<512;y+=64) g.fillRect(16,y,96,2);                                                   // the faint scoring
+  g.fillStyle=css(PG.TAB); g.fillRect(0,0,13,512); g.fillRect(115,0,13,512);                                                           // the tabs
+  g.fillStyle=css(PG.INK); g.fillRect(13,0,3,512); g.fillRect(112,0,3,512);                                                            // the ruled lines
+  for(let y=0;y<512;y+=64){ g.fillRect(16,y,12,5); g.fillRect(100,y,12,5); g.fillRect(16,y+32,6,4); g.fillRect(106,y+32,6,4); }       // the ticks
+  g.fillRect(61,24,6,104); g.fillRect(61,280,6,104);                                                                                    // the fold line
+  const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  PG_ART.road=cv; return t;
+}
+
+/* — THE SIGNS: one sheet, set in the game's own faces (Bodoni Moda for the title, as a book's; Anton for the warnings; Fredoka
+     and Space Mono for the small print). Drawn at once in whatever faces the device has, and again when the game's own arrive — */
+const PG_SIGN={ W:2048, H:1024, cells:{ title:[0,0,1024,340], back:[1024,0,1024,340],
+  pop:[0,512,512,256], cuts:[512,512,512,256], fold:[1024,512,512,256], bend:[1536,512,512,256],
+  tab:[0,768,512,256], some:[512,768,512,256], over:[1024,768,512,256], end:[1536,768,512,256] } };
+function pgSignDraw(g){
+  const C=PG_SIGN.cells, css=bwCss, T_=(t,x,y,o)=>vicText(g,t,x,y,o);
+  const card=(k,bg,rule)=>{ const [x,y,w,h]=C[k]; g.fillStyle=css(bg); g.fillRect(x,y,w,h); if(rule!=null){ g.strokeStyle=css(rule); g.lineWidth=10; g.strokeRect(x+16,y+16,w-32,h-32); } return [x,y,w,h]; };
+  { const [x,y,w,h]=card('title',PG.CREAM,PG.CORAL); T_('Turn the',x+w/2,y+h*0.27,{f:'serif',i:true,w:700,s:96,fill:css(PG.INK),al:'c',mw:w-120});
+    T_('Page',x+w/2,y+h*0.6,{f:'serif',i:true,w:700,s:132,fill:css(PG.INK),al:'c',mw:w-120});
+    T_('A RACE IN FOUR CHAPTERS',x+w/2,y+h*0.87,{f:'mono',w:700,s:28,fill:css(PG.CORAL),al:'c',mw:w-140,ls:0.14}); }
+  { const [x,y,w,h]=card('back',PG.NAVY,PG.MUST); T_('PAIGE',x+w/2,y+h*0.45,{f:'serif',w:700,s:150,fill:css(PG.CREAM),al:'c',mw:w-140,ls:0.16});
+    T_('CONTINUED OVERLEAF',x+w/2,y+h*0.82,{f:'mono',w:700,s:30,fill:css(PG.MUST),al:'c',mw:w-140,ls:0.18}); }
+  { const [x,y,w,h]=card('pop',PG.MUST,PG.INK); T_('POP-UP',x+w/2,y+h*0.40,{f:'cond',s:118,fill:css(PG.INK),al:'c',mw:w-70}); T_('AHEAD',x+w/2,y+h*0.76,{f:'round',w:600,s:56,fill:css(PG.CORAL),al:'c',mw:w-90,ls:0.12}); }
+  { const [x,y,w,h]=card('cuts',PG.CREAM,PG.CORAL); T_('PAPERCUTS',x+w/2,y+h*0.42,{f:'cond',s:96,fill:css(PG.CORAL),al:'c',mw:w-70}); T_('NEXT 2 PAGES',x+w/2,y+h*0.76,{f:'mono',w:700,s:34,fill:css(PG.INK),al:'c',mw:w-90,ls:0.1}); }
+  { const [x,y,w,h]=card('fold',PG.TEAL,null); T_('FOLD HERE',x+w/2,y+h*0.42,{f:'cond',s:100,fill:css(PG.CREAM),al:'c',mw:w-60});
+    g.strokeStyle=css(PG.CREAM); g.lineWidth=7; g.setLineDash([22,14]); g.beginPath(); g.moveTo(x+40,y+h*0.78); g.lineTo(x+w-40,y+h*0.78); g.stroke(); g.setLineDash([]); }
+  { const [x,y,w,h]=card('bend',PG.PINK,PG.INK); T_('Do not bend',x+w/2,y+h*0.44,{f:'serif',i:true,w:700,s:84,fill:css(PG.INK),al:'c',mw:w-70}); T_('(THE ROAD WILL)',x+w/2,y+h*0.76,{f:'mono',w:700,s:30,fill:css(PG.INK),al:'c',mw:w-90,ls:0.08}); }
+  { const [x,y,w,h]=card('tab',PG.NAVY,PG.MUST); T_('TAB A',x+w/2,y+h*0.36,{f:'cond',s:92,fill:css(PG.MUST),al:'c',mw:w-70}); T_('INTO SLOT B',x+w/2,y+h*0.74,{f:'round',w:600,s:54,fill:css(PG.CREAM),al:'c',mw:w-80}); }
+  { const [x,y,w,h]=card('some',PG.LIME,PG.INK); T_('SOME ASSEMBLY',x+w/2,y+h*0.40,{f:'cond',s:80,fill:css(PG.INK),al:'c',mw:w-60}); T_('REQUIRED',x+w/2,y+h*0.74,{f:'round',w:600,s:56,fill:css(PG.INK),al:'c',mw:w-80,ls:0.1}); }
+  { const [x,y,w,h]=card('over',PG.CORAL,PG.CREAM); T_('PLEASE',x+w/2,y+h*0.36,{f:'round',w:600,s:62,fill:css(PG.CREAM),al:'c',mw:w-80,ls:0.1}); T_('TURN OVER',x+w/2,y+h*0.72,{f:'cond',s:92,fill:css(PG.CREAM),al:'c',mw:w-60}); }
+  { const [x,y,w,h]=card('end',PG.CREAM,PG.INK); T_('The End',x+w/2,y+h*0.42,{f:'serif',i:true,w:700,s:100,fill:css(PG.INK),al:'c',mw:w-70}); T_('(OF THIS LAP)',x+w/2,y+h*0.77,{f:'mono',w:700,s:30,fill:css(PG.CORAL),al:'c',mw:w-90,ls:0.12}); }
+}
+function pgSignTex(){
+  const cv=document.createElement('canvas'); cv.width=PG_SIGN.W; cv.height=PG_SIGN.H; pgSignDraw(cv.getContext('2d'));
+  const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); PG_ART.sign=cv;
+  if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ if(PG_ART && PG_ART.sign===cv && cv.width){ const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height); pgSignDraw(g); t.needsUpdate=true; } });
+  return t; }
+// a sign's face: a quad w x h on the sheet's cell k, its middle at p, facing along f (a horizontal direction)
+function pgSignQuad(k, w, h, p, f){ const [x,y,cw,ch]=PG_SIGN.cells[k], W=PG_SIGN.W, H=PG_SIGN.H, g=new T.PlaneGeometry(w,h), uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++) uv.setXY(i, (x+uv.getX(i)*cw)/W, 1-(y+(1-uv.getY(i))*ch)/H);
+  return {g, m:new T.Matrix4().compose(p, new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1), f.clone().setY(0).normalize()), new T.Vector3(1,1,1))}; }
+
+function pgDress(){
+  pgFreeArt(); PG_ART={};
+  const P={ tun:0, hT:null, still:false }, N=SAMP.length, iS=innerSign, out=-iS;
+  // — off with the flesh: the tube and its lining, the fringe, the villi and the cells, the ribs of the tunnels, the membrane and
+  //   its rope, the edge glow, the motes, the gantry. Pads, the ramp, the smashables and the road stay (the road is re-skinned) —
+  const gone=new Set();
+  for(const c of [...trackGroup.children]){ const g=c.geometry, gt=g&&g.type, mt=c.material;
+    const membrane=c.isMesh && !c.isInstancedMesh && c.name!=='road' && gt==='BufferGeometry' && mt && mt.transparent && mt.opacity<0.6;
+    if(c.isPoints || c.isLine || gt==='TubeGeometry' || gt==='ConeGeometry' || gt==='TorusGeometry' || (c.isInstancedMesh && gt==='SphereGeometry')
+      || (c.isMesh && !c.isInstancedMesh && (gt==='BoxGeometry' || gt==='CylinderGeometry')) || membrane){
+      trackGroup.remove(c); if(mt){ gone.add(mt); mt.dispose(); } if(g) g.dispose(); continue; }
+    if(c.name==='road') P.road=c;
+    if(c.isSprite && mt && mt.color && mt.color.getHex()===0x7dffaa) mt.color.setHex(0xffc878);   // the ramp's glow, warm
+  }
+  for(let k=TRACK_PULSE.length-1;k>=0;k--) if(gone.has(TRACK_PULSE[k].mat)) TRACK_PULSE.splice(k,1);
+  TRACK_PULSE.motes=null; TRACK_PULSE.motesDim=0;
+  const G=new T.Group(); G.name='pgBook'; trackGroup.add(G); P.g=G;
+  const F=pgField(), R=bwRnd(0x9a6e), SHL=[], occ=[], set=[], signs=[];
+  // card: matte, both faces, and never quite out of its own colour in the shade (a floor of a fifth of it), as paper in shade stays a colour
+  const mat=new T.MeshLambertMaterial({vertexColors:true, side:T.DoubleSide}); P.mat=mat;
+  mat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance+=diffuseColor.rgb*0.18;'); };
+  mat.customProgramCacheKey=()=>'pgCard';
+  const ix=u=>((Math.round(u*N)%N)+N)%N;
+  const spot=(i,side,e)=>{ const s=SAMP[i], lim=side===iS ? F.LI[i] : HW*1.28, lat=side*(lim+e); return {x:s.p.x+s.n.x*lat, z:s.p.z+s.n.z*lat, s, i, lat}; };
+  const free=(x,z,r)=>pgAt(F,x,z,r+130).e>=r+1.5;
+  const room=(x,z,r)=>{ for(const o of occ) if(Math.hypot(o.x-x,o.z-z)<o.r+r) return false; return true; };
+  const take=(x,z,r)=>occ.push({x,z,r});
+  const deck=(i,lat)=>SAMP[i].p.y+F.SB[i]*lat;                                    // the deck's height at a lateral (along bn)
+  const dpt=(i,lat,up)=>{ const s=SAMP[i]; return s.p.clone().addScaledVector(s.bn,lat).add(new T.Vector3(0,up||0,0)); };
+  // the page lies under the lowest the deck reaches: on a banked low run the inner apron's rim dips well under the stock floor
+  let gy=1e9; for(let i=0;i<N;i++) gy=Math.min(gy, F.Y[i]-Math.abs(F.SB[i])*(F.LI[i]+6)); const GY=PG_GY=Math.floor(Math.min(-2, gy-3));
+
+  // — THE DECK: card aprons either side of the road out to the corridor's edge, a folded-up kerb at the edge (coral and cream,
+  //   so the limit reads at speed), a dark cut edge hanging under the apron's rim, and a dashed cut line printed on the apron —
+  { const pos=[], col=[], pushQ=(a,b,c,d,h)=>{ const k=bwLin(h); pos.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z, a.x,a.y,a.z, c.x,c.y,c.z, d.x,d.y,d.z); for(let q=0;q<6;q++) col.push(k.r,k.g,k.b); };
+    for(let i=0;i<N;i++){ const j=(i+1)%N, sa=SAMP[i], sb=SAMP[j];
+      for(const side of [iS,out]){ const la=side===iS?F.LI[i]:HW*1.28, lb=side===iS?F.LI[j]:HW*1.28, ea=side*(la+2.4), eb=side*(lb+2.4), r0=side*21.7;
+        const A0=dpt(i,r0,-0.02), B0=dpt(j,r0,-0.02), A1=dpt(i,ea,-0.02), B1=dpt(j,eb,-0.02);
+        pushQ(A0,B0,B1,A1,PG.APRON);
+        // the kerb: a tab folded up at the corridor's edge, standing just outside it
+        const ka=side*(la+0.4), kb=side*(lb+0.4), kc=(((i/2)|0)%2) ? PG.CORAL : PG.CREAM;
+        pushQ(dpt(i,ka,0), dpt(j,kb,0), dpt(j,kb,2.3), dpt(i,ka,2.3), kc);
+        pushQ(dpt(i,ka,2.3), dpt(j,kb,2.3), dpt(j,kb+side*1.6,2.3), dpt(i,ka+side*1.6,2.3), kc);
+        // the apron's cut edge, hanging under its rim
+        pushQ(A1,B1,dpt(j,eb,-3.2),dpt(i,ea,-3.2),PG.APROND);
+        // the printed cut line: dashes 3 units out from the road's edge
+        if(i%3!==2){ const c0=side*24.6, c1=side*25.6; pushQ(dpt(i,c0,0.03),dpt(j,c0,0.03),dpt(j,c1,0.03),dpt(i,c1,0.03),PG.CREAM); } }
+      // the road strip's own cut edge, under each of its sides
+      for(const side of [1,-1]) pushQ(dpt(i,side*21.95,0.02),dpt(j,side*21.95,0.02),dpt(j,side*21.95,-1.4),dpt(i,side*21.95,-1.4),PG.TAB);
+      // the deck's shade on the page
+      if(i%2===0){ const j2=(i+2)%N, L0=-iS*0, a=[[i,out*(HW*1.28+2.4)],[i,iS*(F.LI[i]+2.4)],[j2,iS*(F.LI[j2]+2.4)],[j2,out*(HW*1.28+2.4)]].map(([k,l])=>{ const p=dpt(k,l,0); return [p.x,p.y,p.z]; });
+        SHL.push(pgCast(a)); } }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.computeVertexNormals();
+    const m=new T.Mesh(g,mat); m.name='pgDeck'; m.frustumCulled=false; G.add(m); }
+
+  // — THE TRESTLES: two fan-folded card legs under the deck at an uneven step, braced across where they are tall —
+  const legs=[], braces=[];
+  for(let i=3;i<N;){ const s=SAMP[i], t0=Math.atan2(s.t.x,s.t.z), tun=F.TU[i];
+    for(const side of [-1,1]){ const L=side*(tun?17:13), top=deck(i,L)-1.4, h=top-GY; if(h<3) continue;
+      const p=dpt(i,L,0), w=4.2+Math.min(2.4,h*0.03); legs.push({x:p.x, y:GY, z:p.z, s:w, sy:h, sz:w, ry:t0, c:PG.CREAM});
+      SHL.push(pgCast([[p.x-w/2,GY,p.z],[p.x+w/2,GY,p.z],[p.x-w/2,top,p.z],[p.x+w/2,top,p.z],[p.x,GY,p.z-w/2],[p.x,top,p.z+w/2]])); }
+    const hc=deck(i,0)-GY; if(hc>24){ const p=dpt(i,0,0), yb=GY+hc*0.55; braces.push({x:p.x, y:yb, z:p.z, s:(tun?34:26)+4, sy:1.8, sz:1.0, ry:t0, c:PG.CORAL}); }
+    i+=9+((R()*7)|0); }
+
+  // — THE HILLS: two ranges of cut card standing round the lap, the nearer the darker, each shaded toward its foot (the shade
+  //   of the range in front) with its cut top catching the light —
+  { const parts=[], NS=540;
+    for(const [k,base,amp,h0,hA,colr] of [[0,250,110,30,42,PG.RING1],[1,620,190,72,96,PG.RING2]]){
+      const pos=[], cc=[], colB=bwLin(colr).clone(), rows=[0,0.4,0.78,0.94,1];
+      const rad=a=>F.rAt(a)+base+amp*(0.5+0.32*Math.sin(a*3+k*1.7)+0.18*Math.sin(a*8+k*0.6));
+      const hgt=a=>h0+hA*(0.5+0.5*(0.55*Math.sin(a*5+k*2.2)+0.3*Math.sin(a*13+k*0.9)+0.15*Math.sin(a*29+k*2.6)));
+      const V=[]; for(let q=0;q<=NS;q++){ const a=-Math.PI+q/NS*2*Math.PI, r=rad(a), h=hgt(a), x=F.cx+Math.sin(a)*r, z=F.cz+Math.cos(a)*r; V.push(rows.map(f=>[x,GY+f*(h+2),z,f])); }
+      const shadeAt=f=>{ const v=f<0.78 ? 0.5+0.5*(f/0.78) : f<0.95 ? 1.0 : 1.12; return colB.clone().multiplyScalar(v); };
+      for(let q=0;q<NS;q++) for(let r=0;r<rows.length-1;r++){ const a=V[q][r], b=V[q+1][r], c=V[q+1][r+1], d=V[q][r+1];
+        for(const v of [a,b,c,a,c,d]){ pos.push(v[0],v[1],v[2]); const s=shadeAt(v[3]); cc.push(s.r,s.g,s.b); } }
+      const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T.Float32BufferAttribute(cc,3)); g.computeVertexNormals();
+      const m=new T.Mesh(g, mat); m.name='pgHills'+k; m.frustumCulled=false; G.add(m); } }
+
+  // — THE TUNNEL BOOK: the road threads through pages stood on the page, each cut with an arch over the deck and scalloped
+  //   along its top, their colours stepping darker into the middle of the run and light again out of it; the white core of
+  //   the card shows on every cut edge. Each page stands on the page and the deck rests in its cut —
+  { const RAMP=[[PG.CORAL,PG.ORANGE,PG.MUST,PG.LEAF,PG.GREEN,PG.TEAL,PG.NAVY],[PG.PINK,PG.CORAL,PG.PLUM,PG.NAVY,PG.INK,PG.TEAL,PG.BLUE]];
+    F.tn.forEach(([a,b],ti)=>{ const n=Math.max(4,Math.round((b-a-4)/5.2)); for(let q=0;q<=n;q++){ const i=Math.round(a+2+(b-a-4)*q/n), s=SAMP[i];
+      const bk=s.bank||0, cb=Math.cos(bk), sb=Math.sin(bk), y0=s.p.y, HWc=60+((q*7)%3)*3, top=y0+50+((q*5)%4)*2.5;
+      const ramp=RAMP[ti%2], k=Math.min(ramp.length-1, Math.round(Math.sin(Math.PI*q/n)*(ramp.length-1))), colr=ramp[k];
+      const sh=new T.Shape(); sh.moveTo(-HWc,GY); sh.lineTo(HWc,GY);
+      const NB=Math.round(HWc*2/16), ph=q*0.7;
+      for(let m=0;m<=NB*6;m++){ const u=HWc-m*(HWc*2)/(NB*6), bump=Math.pow(Math.abs(Math.sin((m/6)*Math.PI+ph*0)),0.55)*5; sh.lineTo(u, (m===0||m===NB*6)?top-4:top+bump); }
+      sh.lineTo(-HWc,GY);
+      const hole=new T.Path(), Lh=34, H0=18, HA=23, pt=(L,H)=>[L*cb-H*sb, y0+L*sb+H*cb];
+      { let [u,v]=pt(-Lh,-0.3); hole.moveTo(u,v); for(let m=0;m<=8;m++){ const L=-Lh+m*Lh/4; [u,v]=pt(L,-0.3); hole.lineTo(u,v); }
+        [u,v]=pt(Lh,H0); hole.lineTo(u,v); for(let m=1;m<=20;m++){ const ph2=m/20*Math.PI; [u,v]=pt(Lh*Math.cos(ph2), H0+HA*Math.sin(ph2)); hole.lineTo(u,v); } }
+      sh.holes.push(hole);
+      const g=new T.ExtrudeGeometry(sh,{depth:1.6, bevelEnabled:false, curveSegments:1}); g.translate(0,0,-0.8);
+      const nh=new T.Vector3(s.n.x,0,s.n.z).normalize(), th=new T.Vector3(s.t.x,0,s.t.z).normalize(), M=new T.Matrix4().makeBasis(nh,new T.Vector3(0,1,0),th).setPosition(s.p.x,0,s.p.z);
+      const side0=(g.groups[1]||{start:1e9}).start;
+      set.push({g, m:M, c:colr, cf:q2=>q2>=side0 ? PG.CREAM : null});
+      const ends=[[-HWc,GY],[HWc,GY],[-HWc,top],[HWc,top]].map(([u,v])=>[s.p.x+nh.x*u, v, s.p.z+nh.z*u]); SHL.push(pgCast(ends));
+      take(s.p.x,s.p.z,HWc+6); } }); }
+
+  // — THE LINE: a banner across the road on two fan-folded poles stood well clear of both corridors, its title set as a book's
+  //   (both faces), its ends cut in swallowtails; a paper pinwheel on each pole turning in the breeze —
+  { const s=SAMP[0], f=new T.Vector3(s.t.x,0,s.t.z).normalize(), n=new T.Vector3(s.n.x,0,s.n.z).normalize(), BY=s.p.y+50, LAT=60;
+    for(const side of [-1,1]){ const c=s.p.clone().addScaledVector(n,side*LAT), h=BY+22-GY;
+      legs.push({x:c.x, y:GY, z:c.z, s:5.5, sy:h, sz:5.5, ry:0.3, c:PG.CORAL}); SHL.push(pgCast(pgBoxPts(c.x,GY,c.z,2.8,h,2.8,0)));
+      set.push({g:new T.ConeGeometry(4,7,6), m:bwM(c.x,GY+h+3.5,c.z,1), c:PG.MUST}); take(c.x,c.z,8); }
+    // (the board is as wide as an upright phone sees across at that range, so the title arrives whole; the beam spans pole to pole)
+    const mid=s.p.clone().setY(BY), gm=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(mid.x,mid.y,mid.z), BH=20.6, BWd=62;
+    set.push({g:new T.BoxGeometry(LAT*2+4,2.6,2.6), m:gm.clone().multiply(bwM(0,BH/2+9,0,1)), c:PG.CORAL});
+    set.push({g:new T.BoxGeometry(BWd+2.4,BH+2.4,0.9), m:gm.clone(), c:PG.CORAL});
+    for(const sx of [-BWd*0.38,BWd*0.38]) set.push({g:new T.BoxGeometry(0.5,9,0.5), m:gm.clone().multiply(bwM(sx,BH/2+4.6,0,1)), c:PG.INK});
+    for(const sd of [-1,1]){ const tail=new T.Shape([new T.Vector2(0,0),new T.Vector2(9,0),new T.Vector2(6,-6),new T.Vector2(9,-12),new T.Vector2(0,-12)]);
+      const tg=new T.ShapeGeometry(tail); if(sd<0) tg.scale(-1,1,1); set.push({g:tg, m:gm.clone().multiply(bwM(sd*(LAT-2),BH/2+7.8,0,1,1,1,0,0,-sd*0.1)), c:PG.MUST}); }
+    for(const sd of [1,-1]) signs.push(pgSignQuad(sd>0?'title':'back', BWd, BH, mid.clone().addScaledVector(f,-sd*0.55), f.clone().multiplyScalar(-sd)));
+    SHL.push(pgCast([[mid.x-n.x*BWd/2,BY-BH/2,mid.z-n.z*BWd/2],[mid.x+n.x*BWd/2,BY-BH/2,mid.z+n.z*BWd/2],[mid.x-n.x*BWd/2,BY+BH/2,mid.z-n.z*BWd/2],[mid.x+n.x*BWd/2,BY+BH/2,mid.z+n.z*BWd/2]]));
+    for(let x=-LAT;x<LAT;x+=6) SHL.push(pgCast([[mid.x+n.x*x,BY+BH/2+8,mid.z+n.z*x],[mid.x+n.x*(x+6),BY+BH/2+8,mid.z+n.z*(x+6)],[mid.x+n.x*x,BY+BH/2+10,mid.z+n.z*x]]));
+    // the pinwheels: four folded vanes each, turned on the beat's breeze (pgTick)
+    const pw=[]; for(let v=0;v<4;v++){ const tri=new T.BufferGeometry(); tri.setAttribute('position',new T.Float32BufferAttribute([0,0,0, 0,7,0, 5,5,2.2],3)); tri.applyMatrix4(new T.Matrix4().makeRotationZ(v*Math.PI/2)); pw.push({g:tri, c:[PG.CORAL,PG.MUST,PG.TEAL,PG.PINK][v]}); }
+    const pg=pgMerge(pw); P.pin=[];
+    for(const side of [-1,1]){ const c=s.p.clone().addScaledVector(n,side*LAT), hd=new T.Group(), m=new T.Mesh(side<0?pg:pg.clone(), mat); hd.position.set(c.x, BY+2, c.z).addScaledVector(f,-4.2); hd.lookAt(hd.position.clone().sub(f)); m.name='pgPinwheel'; hd.add(m); G.add(hd); P.pin.push(m); } }
+
+  // — THE SET PIECES, beyond the lap where an upright frame looks: a castle to the north, a rainbow to the west, a windmill to the
+  //   south, and inside the lap a lake of blue card with two paper boats on it —
+  // (a site on the bearing of (x0,z0), pushed out from the lap until its whole footprint, half wide and depth deep toward the lap, is clear of the corridor)
+  const site=(x0,z0,extra,half,depth)=>{ const a=Math.atan2(x0-F.cx, z0-F.cz), ux=Math.sin(a), uz=Math.cos(a); let r=F.rAt(a)+extra;
+    for(let k=0;k<30;k++){ const x=F.cx+ux*r, z=F.cz+uz*r, ok=[[0,-depth],[half,0],[-half,0],[half*0.7,-depth],[-half*0.7,-depth]].every(([t,dn])=>pgAt(F,x+uz*t+ux*dn, z-ux*t+uz*dn, 300).e>25); if(ok) break; r+=20; }
+    const x=F.cx+ux*r, z=F.cz+uz*r; return {a, x, z, face:Math.atan2(F.cx-x, F.cz-z)}; };
+  { // the castle: pink walls, navy roofs, a gold flag on every tower, on a mound of dark card
+    const S=site(100,1200,150,125,45), M=new T.Matrix4().makeRotationY(S.face).setPosition(S.x,GY,S.z), put=(g,x,y,z,c,sx,sy,sz)=>set.push({g, m:M.clone().multiply(bwM(x,y,z,sx||1,sy,sz)), c});
+    put(new T.BoxGeometry(46,82,34),0,41,-6,0xf0a49a);
+    for(const sx of [-1,1]){ put(new T.CylinderGeometry(13,13,104,8),sx*42,52,0,0xf4b8ad); put(new T.ConeGeometry(16.5,46,8),sx*42,127,0,PG.NAVY);
+      put(new T.CylinderGeometry(0.7,0.7,16,4),sx*42,156,0,PG.INK); put(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0, 0,-7,0, 13,-3.5,0],3)),sx*42+0.5,163,0,PG.MUST);
+      put(new T.BoxGeometry(5,9,1),sx*42,78,13.2,PG.INK); }
+    put(new T.ConeGeometry(20,40,4),0,102,-6,PG.NAVY,1.4,1,1);
+    put(new T.BoxGeometry(124,40,8),0,20,22,0xe8958b); for(let k=-6;k<=6;k++) if(k%2===0) put(new T.BoxGeometry(7,7,8),k*9.4,43.5,22,0xe8958b);
+    put(new T.BoxGeometry(20,26,1),0,13,26.2,PG.INK); put(new T.CylinderGeometry(10,10,1,14).rotateX(Math.PI/2),0,26,26.2,PG.INK);
+    for(const sx of [-1,1]) put(new T.BoxGeometry(6,9,1),sx*16,62,11.2,PG.INK);
+    const mound=new T.Shape(); mound.moveTo(-120,0); for(let k=0;k<=24;k++){ const u=-120+k*10; mound.lineTo(u, 14+9*Math.sin(k*0.9)+6*Math.sin(k*2.3)); } mound.lineTo(120,0);
+    put(new T.ShapeGeometry(mound),0,0,40,PG.FOREST);
+    SHL.push(pgCast(pgBoxPts(S.x,GY,S.z,62,90,28,S.face))); take(S.x,S.z,95); P.castle=S; }
+  { // the rainbow: six bands of card stood up on two clouds
+    const S=site(-1300,100,170,155,10), M=new T.Matrix4().makeRotationY(S.face).setPosition(S.x,GY,S.z), cols=[PG.CORAL,PG.ORANGE,PG.MUST,PG.LEAF,PG.BLUE,PG.PLUM];
+    cols.forEach((c,k)=>{ const ro=150-k*12, ri=ro-12; set.push({g:new T.RingGeometry(ri,ro,40,1,0,Math.PI), m:M.clone().multiply(bwM(0,20,-k*0.05,1)), c}); });
+    for(const sx of [-1,1]){ const cg=pgCloudGeo(); set.push({g:cg, m:M.clone().multiply(bwM(sx*114,-1,2.5,72,64,1)), keep:true}); }
+    SHL.push(pgCast([[S.x-150*Math.cos(S.face),GY,S.z+150*Math.sin(S.face)],[S.x+150*Math.cos(S.face),GY,S.z-150*Math.sin(S.face)],[S.x,GY+150,S.z]])); take(S.x,S.z,160); P.rainbow=S; }
+  { // the windmill: a faceted tower with a coral band, a navy cap, a door, and four lattice sails that turn slowly (pgTick)
+    const S=site(-250,-1300,140,40,30), M=new T.Matrix4().makeRotationY(S.face).setPosition(S.x,GY,S.z), put=(g,x,y,z,c)=>set.push({g, m:M.clone().multiply(bwM(x,y,z,1)), c});
+    put(new T.CylinderGeometry(10,17,78,8),0,39,0,PG.CREAM); put(new T.CylinderGeometry(12.6,13.2,7,8),0,52,0,PG.CORAL); put(new T.ConeGeometry(14,20,8),0,88,0,PG.NAVY);
+    put(new T.BoxGeometry(7,13,1),0,6.5,15.6,PG.INK); put(new T.BoxGeometry(4.5,6,1),0,62,11.4,PG.INK);
+    const sail=[]; for(let v=0;v<4;v++){ const R4=new T.Matrix4().makeRotationZ(v*Math.PI/2);
+      sail.push({g:new T.BoxGeometry(2,58,1), m:R4.clone().multiply(bwM(0,30,0,1)), c:PG.TRUNK||0x5a3a28});
+      sail.push({g:new T.BoxGeometry(10,44,0.5), m:R4.clone().multiply(bwM(6.5,36,0.6,1)), c:PG.CREAM});
+      for(let r=0;r<4;r++) sail.push({g:new T.BoxGeometry(10.6,0.9,0.7), m:R4.clone().multiply(bwM(6.5,18+r*11,1.0,1)), c:PG.CORAL}); }
+    sail.push({g:new T.CylinderGeometry(3,3,4,8).rotateX(Math.PI/2), m:new T.Matrix4(), c:PG.NAVY});
+    const sm=new T.Mesh(pgMerge(sail), mat); sm.position.set(0,76,17).applyMatrix4(M); sm.rotation.y=S.face; sm.name='pgSails'; G.add(sm); P.sails=sm;
+    SHL.push(pgCast(pgBoxPts(S.x,GY,S.z,16,98,16,S.face))); take(S.x,S.z,70); P.mill=S; }
+  { // the lake, inside the lap, and its boats
+    let best=null; for(let q=0;q<40;q++){ const a=R()*6.283, r=200+R()*(F.rAt(a)-500), x=F.cx+Math.sin(a)*r, z=F.cz+Math.cos(a)*r, e=pgAt(F,x,z,300).e; if(e>100 && room(x,z,90) && (!best || Math.abs(x-450)+Math.abs(z+800) < Math.abs(best.x-450)+Math.abs(best.z+800))) best={x,z}; }
+    if(best){ const sh=new T.Shape(); for(let k=0;k<28;k++){ const a=k/28*Math.PI*2, r=(70+12*Math.sin(a*3+1)+8*Math.sin(a*5))*1; const x=Math.cos(a)*r*1.5, y=Math.sin(a)*r; k?sh.lineTo(x,y):sh.moveTo(x,y); }
+      set.push({g:new T.ShapeGeometry(sh).rotateX(-Math.PI/2), m:bwM(best.x,GY+0.35,best.z,1), c:PG.BLUE});
+      for(let w=0;w<3;w++){ const wv=new T.Shape(); wv.moveTo(-40,0); for(let k=0;k<=16;k++) wv.lineTo(-40+k*5, 1.6*Math.sin(k*1.6)); for(let k=16;k>=0;k--) wv.lineTo(-40+k*5, -1.8); set.push({g:new T.ShapeGeometry(wv).rotateX(-Math.PI/2), m:bwM(best.x-20+w*18,GY+0.45,best.z-30+w*26,1), c:0x7cc0dc}); }
+      take(best.x,best.z,115); P.lake=best;
+      const hull=[]; { const s2=new T.Shape([new T.Vector2(-1,0.5),new T.Vector2(1,0.5),new T.Vector2(0.6,0),new T.Vector2(-0.6,0)]); hull.push({g:new T.ExtrudeGeometry(s2,{depth:0.5,bevelEnabled:false}).translate(0,0,-0.25), c:0xf6f0e4});
+        hull.push({g:new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-0.05,0.5,0, -0.05,1.5,0, 0.6,0.5,0],3)), c:PG.CORAL}); }
+      P.boats={list:[{x:best.x-30,z:best.z+10,ry:0.6,ph:0},{x:best.x+40,z:best.z-18,ry:2.4,ph:2.1}], m:null};
+      P.boats.m=pgBatch(G, pgMerge(hull), P.boats.list.map(v=>({x:v.x, y:GY+0.4, z:v.z, s:22, ry:v.ry, c:0xffffff})), 'pgBoats', mat); } }
+  // — the paper cranes: seven folded birds circling high over the lap where the frame looks up —
+  { const parts=[], tri=(a,b,c,col)=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c],3)); parts.push({g, c:col}); };
+    tri([0,0,-0.5],[0,0.22,0],[0,0,0.45],0xffffff); tri([0,0,-0.5],[0,-0.16,0],[0,0,0.45],0xd8d8d8);
+    tri([0,0,-0.25],[-1.0,0.2,0.05],[0,0,0.25],0xffffff); tri([0,0,-0.25],[1.0,0.2,0.05],[0,0,0.25],0xe6e6e6);
+    tri([0,0,0.3],[0,0.55,0.95],[0,0.05,0.4],0xffffff); tri([0,0.55,0.95],[0,0.4,1.15],[0,0.5,0.9],0xffffff); tri([0,0,-0.3],[0,0.5,-1.0],[0,0.05,-0.4],0xf0f0f0);
+    const cols=[PG.CREAM,PG.CORAL,PG.MUST,PG.PINK,PG.TEAL,PG.CREAM,PG.CORAL], L=[];
+    for(let k=0;k<7;k++){ const S=[P.castle,P.mill,P.rainbow][k%3]||{x:F.cx,z:F.cz}, cx=S.x+(F.cx-S.x)*0.35+(R()-0.5)*160, cz=S.z+(F.cz-S.z)*0.35+(R()-0.5)*160;
+      L.push({cx, cz, r:50+R()*70, h:120+R()*70, w:(0.12+R()*0.08)*(R()<0.5?1:-1), ph:R()*6.3, s:15+R()*7, c:cols[k]}); }
+    P.cranes={list:L, m:pgBatch(G, pgMerge(parts), L.map(v=>({x:v.cx, y:v.h, z:v.cz, s:v.s, c:v.c})), 'pgCranes', mat)}; }
+
+  // — THE SIGNS: tent cards of the game's own jokes on fan-folded posts, set back past the kerb, each facing whoever is coming —
+  const bill=(u,side,e,k)=>{ const i=ix(u), sp=spot(i,side,e), back=SAMP[(i-24+N)%N], face=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize();
+    if(!free(sp.x,sp.z,16) || !room(sp.x,sp.z,14)) return; take(sp.x,sp.z,16);
+    const yb=Math.max(GY+12, deck(i,sp.lat)+8), w=30, h=15, right=new T.Vector3(face.z,0,-face.x), base=new T.Matrix4().makeBasis(right,new T.Vector3(0,1,0),face).setPosition(sp.x,0,sp.z);
+    for(const sx of [-w*0.32,w*0.32]){ const p=new T.Vector3(sx,0,-1.2).applyMatrix4(base); legs.push({x:p.x, y:GY, z:p.z, s:2.4, sy:yb-GY+h*0.5, sz:2.4, ry:0, c:PG.CREAM}); }
+    set.push({g:new T.BoxGeometry(w+2.2,h+2.2,1.0), m:base.clone().multiply(bwM(0,yb+h/2,-0.2,1)), c:PG.INK});
+    signs.push(pgSignQuad(k,w,h,new T.Vector3(0,yb+h/2,0.36).applyMatrix4(base),face)); SHL.push(pgCast(pgBoxPts(sp.x,GY,sp.z,w/2,yb+h-GY,1,Math.atan2(face.x,face.z)))); };
+  bill(0.21,out,14,'pop'); bill(0.585,out,14,'cuts'); bill(0.12,out,16,'bend'); bill(0.36,out,14,'tab'); bill(0.47,out,15,'fold'); bill(0.78,out,14,'over'); bill(0.93,out,16,'some'); bill(0.975,iS,12,'end');
+
+  // — THE VERGE, at an uneven cadence: single trees and groves of them, now and then a house, a few tall poplars where the road
+  //   runs high, nothing in the corridor and nothing on the tunnel's pages —
+  const TR={round:[], pine:[], poplar:[]}, walls=[], roofs=[], doors=[], clouds=[];
+  const GREENS=[PG.FOREST,PG.GREEN,PG.LEAF,0x2f6f5a,PG.GREEN,0x4f8f3c], ACC=[PG.MUST,PG.CORAL,PG.PINK,PG.ORANGE,PG.LIME];
+  const tree=(x,z,h,kind,c)=>{ if(!free(x,z,h*0.3) || !room(x,z,h*0.25)) return false; const w=kind==='poplar'?h*0.95:h, ry=R()*6.28;
+    TR[kind].push({x, y:GY, z, s:w, sy:h, sz:w, ry, c}); SHL.push(pgCast([[x-w*0.25,GY,z],[x+w*0.25,GY,z],[x,GY,z-w*0.25],[x,GY,z+w*0.25],[x-w*0.18,GY+h*0.9,z],[x+w*0.18,GY+h*0.9,z]])); return true; };
+  const pickTree=()=>{ const r=R(); return r<0.5?'round':r<0.8?'pine':'poplar'; }, treeCol=kind=>R()<(kind==='pine'?0.06:0.16) ? ACC[(R()*ACC.length)|0] : GREENS[(R()*GREENS.length)|0];
+  const house=(x,z,ry,sc)=>{ const w=11*sc, h=8*sc, d=10*sc, r=Math.max(w,d)*0.62; if(!free(x,z,r) || !room(x,z,r)) return false; take(x,z,r);
+    const wc=[PG.CREAM,0xf2d79a,PG.PINK,0xe9e2d6][(R()*4)|0], rc=[PG.CORAL,PG.NAVY,PG.TEAL,PG.PLUM,PG.CORAL][(R()*5)|0];
+    walls.push({x, y:GY, z, s:w, sy:h, sz:d, ry, c:wc}); roofs.push({x, y:GY+h, z, s:w*1.12, sy:h*0.75, sz:d*1.1, ry, c:rc});
+    const fx=Math.sin(ry), fz=Math.cos(ry); doors.push({x:x+fx*(d/2+0.15), y:GY+h*0.26, z:z+fz*(d/2+0.15), s:w*0.2, sy:h*0.52, sz:0.3, ry, c:PG.INK});
+    doors.push({x:x+fx*(d/2+0.15)+Math.cos(ry)*w*0.27, y:GY+h*0.58, z:z+fz*(d/2+0.15)-Math.sin(ry)*w*0.27, s:w*0.2, sy:w*0.2, sz:0.3, ry, c:PG.INK});
+    SHL.push(pgCast(pgBoxPts(x,GY,z,w/2,h*1.5,d/2,ry))); return true; };
+  for(let i=0;i<N;){ const s=SAMP[i], high=s.p.y>36, tun=F.TU[i], side=R()<0.55?out:iS, e=4+R()*R()*120, sp=spot(i,side,e), pick=R();
+    if(!(tun && e<70)){
+      if(pick<0.5){ const k=pickTree(); tree(sp.x,sp.z,(k==='poplar'?30:20)+R()*26,k,treeCol(k)); }
+      else if(pick<0.72){ const n=3+((R()*4)|0), k0=pickTree(); for(let q=0;q<n;q++){ const a=R()*6.28, r=4+R()*20, k=R()<0.7?k0:pickTree(); tree(sp.x+Math.cos(a)*r, sp.z+Math.sin(a)*r, (k==='poplar'?28:18)+R()*24, k, treeCol(k)); } }
+      else if(pick<0.84){ const ry=Math.atan2(s.p.x-sp.x, s.p.z-sp.z)+(R()-0.5)*0.8; if(house(sp.x,sp.z,ry,0.9+R()*0.7) && R()<0.6){ const a=R()*6.28; tree(sp.x+Math.cos(a)*16, sp.z+Math.sin(a)*16, 22+R()*16, 'round', treeCol('round')); } }
+      else if(high && e<60){ tree(sp.x,sp.z,Math.min(105,Math.max(48,s.p.y*0.95)),'poplar',GREENS[(R()*GREENS.length)|0]); } }
+    i+=Math.max(2, Math.round(6*(0.35+R()*1.3))); }
+  // ...and out over the page: villages, orchards and woods, seen from the high road
+  for(let q=0;q<90;q++){ const a=R()*6.283, inner=R()<0.45, r=inner ? 120+R()*(F.rAt(a)-300) : F.rAt(a)+40+R()*200, x=F.cx+Math.sin(a)*r, z=F.cz+Math.cos(a)*r;
+    if(!free(x,z,30)) continue; const kind=R();
+    if(kind<0.3){ const ry0=R()*6.28; for(let h=0;h<5;h++){ const b=R()*6.28, rr=h?14+R()*26:0; house(x+Math.cos(b)*rr, z+Math.sin(b)*rr, ry0+(R()-0.5)*0.6, 0.8+R()*0.6); } }
+    else { const k0=pickTree(), n=5+((R()*8)|0); for(let t=0;t<n;t++){ const b=R()*6.28, rr=R()*40; tree(x+Math.cos(b)*rr, z+Math.sin(b)*rr, 18+R()*22, R()<0.75?k0:pickTree(), treeCol(k0)); } } }
+  // — clouds of card standing on the air either side of the high road, facing it (clouds may float) —
+  for(let i=0;i<N;i+=8+((R()*10)|0)){ const s=SAMP[i]; if(s.p.y<40 || F.TU[i]) continue; const side=R()<0.6?out:iS, e=40+R()*140, sp=spot(i,side,e), sc=30+R()*40;
+    if(!free(sp.x,sp.z,sc*0.5)) continue; const y=s.p.y-18+R()*34; if(y-sc*0.1<GY+20) continue;
+    const back=SAMP[(i-30+N)%N]; clouds.push({x:sp.x, y, z:sp.z, s:sc, ry:Math.atan2(back.p.x-sp.x, back.p.z-sp.z), c:0xffffff}); }
+
+  // — the smashables: three paper boxes apiece, one draw for all of them; each cluster's own group stays where the game keeps it
+  //   (empty), and when the game hides it (smashed) its boxes go too (pgTick) —
+  { const list=[], up=new T.Vector3(0,1,0), BOX=[PG.CORAL,PG.MUST,PG.TEAL,PG.PINK], HUE=[8,40,176,355];
+    breakables.forEach((b,i)=>{ for(const c of [...b.mesh.children]){ b.mesh.remove(c); if(c.geometry) c.geometry.dispose(); if(c.material && c.material.dispose) c.material.dispose(); }
+      b.hue=HUE[i%4]; const k=nearest(b.x,b.z,b.y), s=SAMP[k], ux=new T.Vector3().crossVectors(s.t,s.bn).normalize(); if(ux.y<0) ux.negate();
+      const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(s.bn.clone().normalize(), ux, new T.Vector3().crossVectors(s.bn,ux).normalize()));
+      [[0,0,0,3.8],[3.1,0,1.6,3.0],[-1.6,0,2.8,3.2]].forEach(([dx,dy,dz,sz],q2)=>{ const lat=(b.x-s.p.x)*s.n.x+(b.z-s.p.z)*s.n.z+dx, p=s.p.clone().addScaledVector(s.bn,lat).addScaledVector(s.t,dz).addScaledVector(ux,sz/2);
+        const qq=q.clone().multiply(new T.Quaternion().setFromAxisAngle(up,(i*1.7+q2*0.9)%6.28)); list.push({x:p.x,y:p.y,z:p.z,s:sz,q:qq,c:BOX[(i+q2)%4],b}); }); });
+    const m=pgBatch(G, pgMerge([{g:new T.BoxGeometry(1,1,1), c:0xffffff}]), list, 'pgSmash', mat); if(m) P.smash={m, list, gone:-1, d:new T.Object3D()}; }
+
+  // — the batches —
+  pgBatch(G, pgFluteGeo(6), legs, 'pgTrestles', mat);
+  pgBatch(G, pgMerge([{g:new T.BoxGeometry(1,1,1), c:0xffffff}]), braces, 'pgBraces', mat);
+  pgBatch(G, pgTreeGeo('round'), TR.round, 'pgTreesRound', mat); pgBatch(G, pgTreeGeo('pine'), TR.pine, 'pgTreesPine', mat); pgBatch(G, pgTreeGeo('poplar'), TR.poplar, 'pgTreesPoplar', mat);
+  pgBatch(G, pgMerge([{g:new T.BoxGeometry(1,1,1).translate(0,0.5,0), c:0xffffff}]), walls.concat(doors.map(v=>Object.assign(v,{y:v.y-v.sy/2}))), 'pgHouses', mat);
+  pgBatch(G, pgMerge([{g:bwGeo('gable'), c:0xffffff}]), roofs, 'pgRoofs', mat);
+  pgBatch(G, pgCloudGeo(), clouds, 'pgClouds', mat);
+  if(set.length){ const m=new T.Mesh(pgMerge(set), mat); m.name='pgSet'; m.frustumCulled=false; G.add(m); }
+  if(signs.length){ const m=new T.Mesh(bwMerge(signs), new T.MeshBasicMaterial({map:pgSignTex(), color:0xeeeeee, side:T.DoubleSide})); m.name='pgSigns'; m.frustumCulled=false; G.add(m); }
+  // — the page under it all, with every shade on it; the road re-skinned —
+  const shade=pgShadeMap(F, SHL); G.add(pgPage(F, shade));
+  if(P.road){ const tex=pgRoadTex(); let lap=0; for(let i=0;i<N;i++) lap+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); tex.repeat.set(1, Math.round(lap/84)/40);
+    P.road.material.dispose(); P.road.material=new T.MeshLambertMaterial({map:tex, color:0xffffff, side:T.DoubleSide}); }
+  // — the sky; the light and the air —
+  skyDome=pgSky(); G.add(skyDome); P.sky=skyDome;
+  groundPlane.visible=false;
+  camera.far=2600; camera.updateProjectionMatrix();
+  if(scene.fog){ scene.fog.color.setHex(PG.FOOT).convertSRGBToLinear(); scene.fog.near=1000; scene.fog.far=2600; }
+  if(scene.background && scene.background.isColor) scene.background.setHex(PG.FOOT);
+  hemi.color.setHex(0xd6e6ea); hemi.groundColor.setHex(0x8e8270); hemi.intensity=0.6;
+  sun.color.setHex(0xffe2b4); sun.intensity=1.05; sun.position.copy(PG_LAMP).multiplyScalar(400);
+  rim.color.setHex(0xa8bff0); rim.intensity=0.42; rim.position.set(-PG_LAMP.x*300, 120, -PG_LAMP.z*300);
+  fill.intensity=0; flesh.intensity=0;
+  P.light={sun:sun.intensity, hemi:hemi.intensity};
+  pgTick(P, 0);
+  return P;
+}
+/* — every frame: the clouds drift and the sun's crown turns (in the sky's shader), the windmill's sails and the pinwheels turn,
+     the cranes circle, the boats ride, the smashed boxes go, and in the tunnel book the lamp is a little off you — */
+const _pgD=new T.Object3D();
+function pgTick(P, t){
+  const still=wlRM(); PG_U.uT.value=t;
+  const d=Math.max(0, Math.min(0.25, t-(P.hT==null?t:P.hT))); P.hT=t;
+  if(P.sails) P.sails.rotation.z=still?0.4:-t*0.32;
+  if(P.pin) P.pin.forEach((m,k)=>{ m.rotation.z=still?0:t*(1.1+k*0.25); });
+  if(P.cranes && P.cranes.m){ const m=P.cranes.m; P.cranes.list.forEach((v,i)=>{ const a=v.ph+(still?0:t*v.w); _pgD.position.set(v.cx+Math.cos(a)*v.r, v.h+4*Math.sin(t*0.4+v.ph), v.cz+Math.sin(a)*v.r);
+    _pgD.rotation.set(0, -a+(v.w>0?0:Math.PI), (v.w>0?-1:1)*0.22, 'YXZ'); _pgD.scale.setScalar(v.s); _pgD.updateMatrix(); m.setMatrixAt(i,_pgD.matrix); }); m.instanceMatrix.needsUpdate=true; }
+  if(P.boats && P.boats.m){ const m=P.boats.m; P.boats.list.forEach((v,i)=>{ _pgD.position.set(v.x, PG_GY+0.4+(still?0:0.5*Math.sin(t*1.1+v.ph)), v.z); _pgD.rotation.set(still?0:0.05*Math.sin(t*0.9+v.ph), v.ry, still?0:0.06*Math.sin(t*1.3+v.ph*1.7), 'YXZ'); _pgD.scale.setScalar(22); _pgD.updateMatrix(); m.setMatrixAt(i,_pgD.matrix); }); m.instanceMatrix.needsUpdate=true; }
+  if(P.smash){ const S=P.smash; let n=0; for(const v of S.list) if(!v.b.mesh.visible) n++;
+    if(n!==S.gone){ S.gone=n; S.list.forEach((v,i)=>{ S.d.position.set(v.x,v.y,v.z); S.d.quaternion.copy(v.q); S.d.scale.setScalar(v.b.mesh.visible?v.s:0.0001); S.d.updateMatrix(); S.m.setMatrixAt(i,S.d.matrix); }); S.m.instanceMatrix.needsUpdate=true; } }
+  let me=null; if(state==='race'||state==='done') for(const r of racers) if(r.you){ me=r; break; }
+  const inT=me && !me.finished && tunnelAt(me.prog||0) ? 1 : 0; P.tun+=(inT-P.tun)*(SIM.warped?1:Math.min(1,d*3));
+  sun.intensity=P.light.sun*(1-0.3*P.tun); hemi.intensity=P.light.hemi*(1-0.12*P.tun);
 }
 
 // Re-sculpt a whole built scene as plasticine. Same idea as clayify() for a racer, but
@@ -112596,6 +113142,8 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(TRACK_PULSE.jersey) bwTick(TRACK_PULSE.jersey, tsec, dt);
   // Seraphina's wasteland: fires breathe on the beat, rags stir, pumpjacks nod, vultures turn, the storm comes on
   if(TRACK_PULSE.waste) wsTick(TRACK_PULSE.waste, tsec);
+  // Paige's pop-up book: the sails and pinwheels turn, the cranes circle, the boats ride, the clouds drift
+  if(TRACK_PULSE.paige) pgTick(TRACK_PULSE.paige, tsec);
   // Eve: glow breathes, fronds sway, water ripples, fireflies drift
   if(TRACK_PULSE.eden) edenTick(TRACK_PULSE.eden, tsec);
   // Iris: the sun breathes and the clouds drift, inside the dome's shader
