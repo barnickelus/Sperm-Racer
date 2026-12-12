@@ -103439,7 +103439,7 @@ function lsjTick(o, R, now, dt, S, C, q){
   const A=q.act, flk=A && A.flick>0.5;
   if(flk && now-D.flipT>0.5){ D.flipT=now; D.lfV+=13; D.twT=now+0.05; }
   // ---- THE MANE: its own lift, on top of the tuft's spring: thrown in a flip, streamed flat in a boost, a flop for a hit, a droop for a loss
-  { const tgt=P ? (cur==='flip' ? 0.5 : cur==='luck'||cur==='hit' ? -0.5 : 0) : (boost ? -0.18 : 0)+(spin || D.over && now-D.overT<2.5 ? -0.45 : 0)+(lost ? -0.4 : 0)+(cur==='tired' ? -0.15 : 0);
+  { const tgt=P ? (cur==='flip' ? 0.5 : cur==='luck'||cur==='hit' ? -0.5 : 0) : (boost ? -0.18 : 0)+(spin || D.over && now-D.overT<2.5 ? -0.45 : 0)+(lost ? -0.75 : 0)+(cur==='tired' ? -0.15 : 0);
     if(P){ D.lf=tgt; D.lfV=0; } else dbSpring(D,'lf','lfV',tgt,9,0.32,dt);
     const U=S.HU.uFlex.value, fx=S.P.flexK==null?1:S.P.flexK; U.y+=D.lf*fx; U.z+=(boost ? 0.18 : 0)*fx;
     if(P) U.set(0, D.lf, 0, 0); }
@@ -103464,7 +103464,8 @@ function lsjTick(o, R, now, dt, S, C, q){
     const fu=(now-D.sFlipT)/0.55, flip=fu>0 && fu<1 ? 2*Math.PI*lsjSm(0,1,fu) : 0;
     const overT=P ? (cur==='luck'||cur==='hit' ? 1 : 0) : (D.over || lost ? 1 : 0); if(P){ D.so=overT; D.soV=0; } else dbSpring(D,'so','soV',overT,12,0.4,dt);
     if(win) D.sSpin=2*Math.PI*(x/4); else if(!P) D.sSpin*=Math.max(0,1-dt*4);
-    sh.rotation.set(-0.5*S.tp+0.12, (P?0:D.sSpin)+flip, a+Math.PI*D.so);
+    sh.rotation.set(-0.5*S.tp+0.12, (P?0:D.sSpin)+flip, a);
+    { const th=Math.PI*D.so, cy=-1.08; D.sm.rotation.set(0,0,th); D.sm.position.set(cy*Math.sin(th), cy-cy*Math.cos(th), 0); }   // (turned over about its own middle: it still hangs below the chain)
     sh.scale.setScalar(1-0.25*rd);
     D.sm.material.uniforms.uGl.value=P ? 0 : 0.5+2.0*Math.exp(-6*b4)+(win ? 1 : 0);
     D.chain.material.uniforms.uGl.value=P ? 0 : 0.4+1.2*Math.exp(-5*ph);
