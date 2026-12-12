@@ -94190,7 +94190,8 @@ function cljTick(o, R, now, dt, S, C, q){
         if(jg<0.5 && cljKeepOut(D.jp, dd.normalize())) D.jv.multiplyScalar(0.9); } } }
   { const j=D.jug, dir=_cC.copy(pv).sub(D.jp), len=Math.max(0.05, dir.length()); dir.multiplyScalar(1/len);
     // hung along its rope, its X's turned out from his head; at his lips upright, its mouth tipped to them and the X's to the front
-    const upv=_cD.copy(dir).lerp(_cE.set(-0.08,1,0.32).normalize(), Math.min(1,jg)).normalize();
+    const kq=P ? (down?1:0) : ((now-D.hitT)>=0 && (now-D.hitT)<0.9 ? cljSm((now-D.hitT)/0.3)*(1-cljSm((now-D.hitT-0.6)/0.3)) : 0);   // (the klonk: it lands bottom first)
+    const upv=_cD.copy(dir).lerp(_cE.set(-0.08,1,0.32).normalize(), Math.min(1,jg)).lerp(_cE.set(0.3,1,0.1).normalize(), kq).normalize();
     _cQ.setFromUnitVectors(_cUp, upv);
     const out=_cE.set(D.jp.x, 0, D.jp.z).normalize().lerp(_cS.set(0.15,0,1).normalize(), Math.min(1,jg)), f0=_cS.set(0,0,1).applyQuaternion(_cQ);
     out.addScaledVector(upv, -out.dot(upv)); f0.addScaledVector(upv, -f0.dot(upv));
@@ -94207,7 +94208,7 @@ function cljTick(o, R, now, dt, S, C, q){
   // the blue flame out of the jug on a boost (good moonshine burns blue), streaming back as he goes
   if(real && boost && now-D.flameT>0.04){ D.flameT=now; const mp=_cC.set(0,0.3,0).applyQuaternion(D.jug.quaternion).add(D.jug.position).applyMatrix4(D.rig.matrix); o.updateWorldMatrix(true,false); o.localToWorld(mp);
     const hd=R.head||0, bk=-(0.7*spd+18);
-    for(let i=0;i<2;i++) emit(mp.x, mp.y, mp.z, {color:i?0x9ad8ff:0x3a8cff, life:0.32, vx:Math.sin(hd)*bk+(dbRnd(S)-0.5)*4, vy:2+dbRnd(S)*3, vz:Math.cos(hd)*bk+(dbRnd(S)-0.5)*4, s0:2.4-i*0.8, s1:0.5, op:0.9}); }
+    for(let i=0;i<3;i++) emit(mp.x, mp.y, mp.z, {color:i===2?0xbfe8ff:0x1e64ff, life:0.36, vx:Math.sin(hd)*bk+(dbRnd(S)-0.5)*5, vy:2+dbRnd(S)*3, vz:Math.cos(hd)*bk+(dbRnd(S)-0.5)*5, s0:i===2?2.0:3.6, s1:0.8, op:i===2?0.8:1}); }
   // ---- the rings of sound: one up out of the jug on every blow, rising, left behind as he goes, swelling and gone
   if(!P){
     if(D.puffNow){ const mp=_cC.set(0,0.3,0).applyQuaternion(D.jug.quaternion).add(D.jug.position).applyMatrix4(D.rig.matrix); cljRing(D, now, mp, _cD.set(-0.75,0.5,0.45), 7, 0.35, 1.9, 1.15); }   // (out to his right, away from his face)
