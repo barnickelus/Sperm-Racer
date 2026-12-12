@@ -47918,8 +47918,8 @@ function wsLandMesh(g){
        float sl=smoothstep(0.3,0.6,salt+(mid-0.5)*0.25);                       // the salt's own edge, ragged
        c=mix(c, ${wsG3(WS.SALT)}*(0.94+0.1*mid), sl);
        c=mix(c, ${wsG3(WS.APRON)}, (1.0-smoothstep(-6.0,5.0,e))*0.55*(1.0-0.5*sl));
-       vec2 cp=vWsP.xz/mix(4.6,3.6,sl); float ew=fwidth(cp.x)+fwidth(cp.y);
-       float ck=(1.0-smoothstep(0.03,0.03+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*smoothstep(0.94,0.985,N.y)*(1.0-dune)*(1.0-butte);
+       vec2 cp=vWsP.xz/mix(4.6,3.6,sl); float ew=fwidth(cp.x)+fwidth(cp.y), ck=0.0;
+       if(ew<0.4) ck=(1.0-smoothstep(0.03,0.03+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*smoothstep(0.94,0.985,N.y)*(1.0-dune)*(1.0-butte);   // (the cell search only where a crack can still be seen)
        c=mix(c, mix(${wsG3(WS.CRACK)}, ${wsG3(WS.SALTC)}, sl), ck*mix(0.5,0.6,sl));
        float rock=1.0-smoothstep(0.5,0.78,N.y);
        float band=fract((vWsP.y+5.0*sin(vWsP.x*0.013)+4.0*sin(vWsP.z*0.011))/17.0);
@@ -47989,8 +47989,10 @@ function wsRoadTex(){
   for(let i=0;i<4;i++){ const x0=W*(0.2+R()*0.6), y0=R()*H, sw=(R()-0.5)*W*0.7, L=160+R()*260;
     wrapY(()=>{ for(const off of [-15,15]){ g.strokeStyle='rgba(8,6,5,0.5)'; g.lineWidth=5+R()*3; g.beginPath(); g.moveTo(x0+off,y0); g.bezierCurveTo(x0+off+sw*0.3,y0+L*0.35,x0+off+sw*0.8,y0+L*0.7,x0+off+sw,y0+L); g.stroke(); } }); }
   // the edge lines, worn; the centre dash, faded
-  const worn=(x,w,col,dash)=>{ for(let y=0;y<H;y+=2){ if(dash && (y%512)>=146) continue; const keep=R(); if(keep<0.16) continue;
-    g.fillStyle=col; g.globalAlpha=0.55+0.45*R(); g.fillRect(x+(R()<0.1?R()*2:0),y,w-(R()<0.2?R()*w*0.5:0),2); } g.globalAlpha=1; };
+  const worn=(x,w,col,dash)=>{ let y=0; while(y<H){ const run=dash ? 146 : 40+R()*160, gap=dash ? 512-146 : (R()<0.55 ? 6+R()*30 : 0);
+      if(!dash || (y%512)<146){ g.fillStyle=col; g.globalAlpha=0.7+0.3*R(); g.fillRect(x,y,w,Math.min(run,H-y)); }
+      y+=run+gap; }
+    g.globalAlpha=1; for(let i=0;i<260;i++){ g.fillStyle='rgba(44,38,34,'+(0.3+0.5*R())+')'; g.fillRect(x-1+R()*w, R()*H, 1+R()*w*0.6, 2+R()*10); } };   // (the paint worn through to the blacktop)
   worn(W*0.045,W*0.026,'#e4d6b8',false); worn(W*0.929,W*0.026,'#e4d6b8',false); worn(W*0.492,W*0.018,'#d8a23e',true);
   for(let i=0;i<70;i++){ g.fillStyle='rgba(44,38,34,0.9)'; g.fillRect(R()*W,R()*H,3+R()*9,2+R()*6); }   // flecks out of the paint
   // the sand at the edges
@@ -48246,15 +48248,15 @@ function wsDress(){
   for(const side of [iS,out]){ let i=ix(0.912), run=0; const stop=ix(0.052)+N;
     while(i<stop){ const k=i%N, e=side===iS?8:7, sp=spot(k,side,e), t=sp.s.t, ry=Math.atan2(-t.z,t.x);
       if(Math.abs(k-0)<4 || Math.abs(k-N)<4){ i+=4; continue; }   // (the gate's own towers stand here)
-      if(run>0 && run%5===0){ const cs=spot(k,side,e+3.5); if(free(cs.x,cs.z,5.5)){ const v=hulk(cs.x,cs.z,Math.atan2(t.x,t.z)+(R()-0.5)*0.3,'up',pal[(R()*pal.length)|0]); if(R()<0.7) hulk(cs.x,cs.z,v.ry+(R()-0.5)*0.4,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; i+=3; run++; continue; } }
+      if(run>0 && run%5===0){ const cs=spot(k,side,e+5.5); if(free(cs.x,cs.z,5.5)){ const v=hulk(cs.x,cs.z,Math.atan2(t.x,t.z)+(R()-0.5)*0.3,'up',pal[(R()*pal.length)|0]); if(R()<0.7) hulk(cs.x,cs.z,v.ry+(R()-0.5)*0.4,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; i+=3; run++; continue; } }
       if(!free(sp.x,sp.z,2)){ i+=2; continue; }
       const len=9+R()*5, h=7+R()*5, y=wsGY(sp.x,sp.z);
       L.panel.push({x:sp.x, y:y-0.8, z:sp.z, s:len, sy:h+0.8, sz:0.7, ry, rz:(R()-0.5)*0.05, rx:(R()-0.5)*0.08, c:[WS.RUST,WS.RUSTL,0x8e877c,WS.RUSTD,0xa0442c,0x6e6458][(R()*6)|0]});
       for(let q=0;q<3;q++) L.spike.push({x:sp.x+t.x*(q-1)*len*0.33, y:y+h-0.4, z:sp.z+t.z*(q-1)*len*0.33, s:0.9+R()*0.5, ry:R(), rx:(R()-0.5)*0.5, rz:(R()-0.5)*0.5, c:WS.STEEL});
       SHL.push({poly:null, x:sp.x, z:sp.z, r:len*0.45, h, tip:1});
       if(run%4===2){ const p=spot(k,side,e+2.2), py=wsGY(p.x,p.z); L.post.push({x:p.x, y:py-0.5, z:p.z, s:1.1, sy:h+9, sz:1.1, ry, c:WS.RUSTD}); posts.push({x:p.x, y:py+h+8, z:p.z, side, k}); SHL.push({x:p.x,z:p.z,r:0.7,h:h+9,tip:1});
-        if(R()<0.6) drum(p.x+(R()-0.5)*3, p.z+(R()-0.5)*3, WS.RUST, false, true); }
-      if(R()<0.3){ const p=spot(k,side,e-3.5); if(free(p.x,p.z,2.5)) tyres(p.x,p.z,2+(R()*4|0)); }
+        if(R()<0.6){ const q=spot(k,side,e+4.2); drum(q.x, q.z, WS.RUST, false, true); } }
+      if(R()<0.3){ const q=spot((k+1)%N,side,e+3.4); if(free(q.x,q.z,2.5)) tyres(q.x,q.z,2+(R()*4|0)); }
       i+=Math.max(2, Math.round(len/4.8)); run++; } }
   // ...the rags strung from post to post along each wall (they stir in the wind and on the beat)
   const string=(a,b,sag,every)=>{ const n=Math.max(3, Math.round(Math.hypot(b.x-a.x,b.z-a.z)/every)), ry=Math.atan2(b.x-a.x,b.z-a.z)+Math.PI/2; let prev=null;
@@ -71422,7 +71424,9 @@ function buildTrack(idx){
 
   if(TRACKS[idx].nova) TRACK_PULSE.nova=novaDress();   // Nova: the launch-day dressing over the shared road (NOVA KIT)
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
-  if(TRACKS[idx].waste) TRACK_PULSE.waste=wsDress();     // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS)
+  if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
+                                                                      // its id from Math.random: seeded, it draws from a stream of its own, so a build after it, the
+                                                                      // countdown's, lays the same breakables as Seraphina as she stands)
   eggAnim=0;
   mapBounds=null;   // minimap recomputes for the new layout
 }
