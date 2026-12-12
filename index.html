@@ -73069,11 +73069,11 @@ function pgDress(){
   //   so the limit reads at speed), a dark cut edge hanging under the apron's rim, and a dashed cut line printed on the apron —
   { const pos=[], col=[], pushQ=(a,b,c,d,h)=>{ const k=bwLin(h); pos.push(a.x,a.y,a.z, b.x,b.y,b.z, c.x,c.y,c.z, a.x,a.y,a.z, c.x,c.y,c.z, d.x,d.y,d.z); for(let q=0;q<6;q++) col.push(k.r,k.g,k.b); };
     for(let i=0;i<N;i++){ const j=(i+1)%N, sa=SAMP[i], sb=SAMP[j];
-      for(const side of [iS,out]){ const la=side===iS?F.LI[i]:HW*1.28, lb=side===iS?F.LI[j]:HW*1.28, ea=side*(la+2.4), eb=side*(lb+2.4), r0=side*21.7;
+      for(const side of [iS,out]){ const la=side===iS?F.LI[i]:HW*1.28, lb=side===iS?F.LI[j]:HW*1.28, ea=side*(la+3.4), eb=side*(lb+3.4), r0=side*21.7;
         const A0=dpt(i,r0,-0.02), B0=dpt(j,r0,-0.02), A1=dpt(i,ea,-0.02), B1=dpt(j,eb,-0.02);
         pushQ(A0,B0,B1,A1,PG.APRON);
         // the kerb: a tab folded up at the corridor's edge, standing just outside it
-        const ka=side*(la+0.4), kb=side*(lb+0.4), kc=(((i/2)|0)%2) ? PG.CORAL : PG.CREAM;
+        const ka=side*(la+1.0), kb=side*(lb+1.0), kc=(((i/2)|0)%2) ? PG.CORAL : PG.CREAM;
         pushQ(dpt(i,ka,0), dpt(j,kb,0), dpt(j,kb,2.3), dpt(i,ka,2.3), kc);
         pushQ(dpt(i,ka,2.3), dpt(j,kb,2.3), dpt(j,kb+side*1.6,2.3), dpt(i,ka+side*1.6,2.3), kc);
         // the apron's cut edge, hanging under its rim
@@ -73083,7 +73083,7 @@ function pgDress(){
       // the road strip's own cut edge, under each of its sides
       for(const side of [1,-1]) pushQ(dpt(i,side*21.95,0.02),dpt(j,side*21.95,0.02),dpt(j,side*21.95,-1.4),dpt(i,side*21.95,-1.4),PG.TAB);
       // the deck's shade on the page
-      if(i%2===0){ const j2=(i+2)%N, L0=-iS*0, a=[[i,out*(HW*1.28+2.4)],[i,iS*(F.LI[i]+2.4)],[j2,iS*(F.LI[j2]+2.4)],[j2,out*(HW*1.28+2.4)]].map(([k,l])=>{ const p=dpt(k,l,0); return [p.x,p.y,p.z]; });
+      if(i%2===0){ const j2=(i+2)%N, a=[[i,out*(HW*1.28+3.4)],[i,iS*(F.LI[i]+3.4)],[j2,iS*(F.LI[j2]+3.4)],[j2,out*(HW*1.28+3.4)]].map(([k,l])=>{ const p=dpt(k,l,0); return [p.x,p.y,p.z]; });
         SHL.push(pgCast(a)); } }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.computeVertexNormals();
     const m=new T.Mesh(g,mat); m.name='pgDeck'; m.frustumCulled=false; G.add(m); }
@@ -73222,7 +73222,7 @@ function pgDress(){
   //   runs high, nothing in the corridor and nothing on the tunnel's pages —
   const TR={round:[], pine:[], poplar:[]}, walls=[], roofs=[], doors=[], clouds=[];
   const GREENS=[PG.FOREST,PG.GREEN,PG.LEAF,0x2f6f5a,PG.GREEN,0x4f8f3c], ACC=[PG.MUST,PG.CORAL,PG.PINK,PG.ORANGE,PG.LIME];
-  const tree=(x,z,h,kind,c)=>{ if(!free(x,z,h*0.3) || !room(x,z,h*0.25)) return false; const w=kind==='poplar'?h*0.95:h, ry=R()*6.28;
+  const tree=(x,z,h,kind,c)=>{ if(!free(x,z,h*0.36+2) || !room(x,z,h*0.34)) return false; const w=kind==='poplar'?h*0.95:h, ry=R()*6.28;
     TR[kind].push({x, y:GY, z, s:w, sy:h, sz:w, ry, c}); SHL.push(pgCast([[x-w*0.25,GY,z],[x+w*0.25,GY,z],[x,GY,z-w*0.25],[x,GY,z+w*0.25],[x-w*0.18,GY+h*0.9,z],[x+w*0.18,GY+h*0.9,z]])); return true; };
   const pickTree=()=>{ const r=R(); return r<0.5?'round':r<0.8?'pine':'poplar'; }, treeCol=kind=>R()<(kind==='pine'?0.06:0.16) ? ACC[(R()*ACC.length)|0] : GREENS[(R()*GREENS.length)|0];
   const house=(x,z,ry,sc)=>{ const w=11*sc, h=8*sc, d=10*sc, r=Math.max(w,d)*0.62; if(!free(x,z,r) || !room(x,z,r)) return false; take(x,z,r);
@@ -73235,7 +73235,7 @@ function pgDress(){
     if(!(tun && e<70)){
       if(pick<0.5){ const k=pickTree(); tree(sp.x,sp.z,(k==='poplar'?30:20)+R()*26,k,treeCol(k)); }
       else if(pick<0.72){ const n=3+((R()*4)|0), k0=pickTree(); for(let q=0;q<n;q++){ const a=R()*6.28, r=4+R()*20, k=R()<0.7?k0:pickTree(); tree(sp.x+Math.cos(a)*r, sp.z+Math.sin(a)*r, (k==='poplar'?28:18)+R()*24, k, treeCol(k)); } }
-      else if(pick<0.84){ const ry=Math.atan2(s.p.x-sp.x, s.p.z-sp.z)+(R()-0.5)*0.8; if(house(sp.x,sp.z,ry,0.9+R()*0.7) && R()<0.6){ const a=R()*6.28; tree(sp.x+Math.cos(a)*16, sp.z+Math.sin(a)*16, 22+R()*16, 'round', treeCol('round')); } }
+      else if(pick<0.84){ const ry=Math.atan2(s.p.x-sp.x, s.p.z-sp.z)+(R()-0.5)*0.8; if(house(sp.x,sp.z,ry,0.9+R()*0.7) && R()<0.6){ const a=R()*6.28; tree(sp.x+Math.cos(a)*24, sp.z+Math.sin(a)*24, 22+R()*16, 'round', treeCol('round')); } }
       else if(high && e<60){ tree(sp.x,sp.z,Math.min(105,Math.max(48,s.p.y*0.95)),'poplar',GREENS[(R()*GREENS.length)|0]); } }
     i+=Math.max(2, Math.round(6*(0.35+R()*1.3))); }
   // ...and out over the page: villages, orchards and woods, seen from the high road
