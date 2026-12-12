@@ -61322,14 +61322,16 @@ const SN_GLSL=`
   uniform vec3 uSnSun; uniform float uSnDusk;
   // the foot of the sky (the haze) by the direction looked across the water: gold toward the sun, sienna to the side, mauve away
   vec3 snHorz(vec2 h){ float s=dot(h, normalize(uSnSun.xz));
-    vec3 c=mix(vec3(0.55,0.44,0.50), vec3(0.84,0.56,0.40), smoothstep(-0.9,0.25,s));
+    vec3 c=mix(vec3(0.76,0.56,0.58), vec3(0.86,0.58,0.42), smoothstep(-0.9,0.25,s));
     c=mix(c, vec3(0.97,0.72,0.42), smoothstep(0.25,0.95,s));
     return c*(1.0-0.12*uSnDusk); }
-  // the sky's own gradient: lightest at its foot, through raw sienna (toward the sun) or slate violet (away) to a dusk blue overhead
+  // the sky's own gradient: lightest at its foot, through raw sienna (toward the sun) or a rose band and periwinkle (away, the
+  // evening's own complement to the sails) to a dusk blue overhead
   vec3 snSkyAt(vec3 d){ vec2 h=normalize(d.xz+1e-5); float s=dot(h, normalize(uSnSun.xz)), el=max(d.y,0.0), w=smoothstep(-0.8,1.0,s);
     vec3 c=snHorz(h);
-    c=mix(c, mix(vec3(0.40,0.37,0.47), vec3(0.84,0.50,0.30), w), smoothstep(0.0,0.17,el));
-    c=mix(c, mix(vec3(0.20,0.22,0.32), vec3(0.42,0.26,0.24), w), smoothstep(0.14,0.55,el));
+    c=mix(c, mix(vec3(0.82,0.56,0.60), vec3(0.90,0.58,0.36), w), smoothstep(0.0,0.06,el)*(1.0-0.5*w));
+    c=mix(c, mix(vec3(0.46,0.47,0.70), vec3(0.84,0.50,0.30), w), smoothstep(0.05,0.2,el));
+    c=mix(c, mix(vec3(0.25,0.28,0.50), vec3(0.44,0.27,0.26), w), smoothstep(0.16,0.55,el));
     return c*(1.0-0.16*uSnDusk*smoothstep(0.04,0.4,el)); }
 `;
 /* THE SKY AT SUNDOWN: a dome that rides the camera. The gradient (snSkyAt), long stratus laid in horizontal strokes (their bellies
@@ -61355,9 +61357,9 @@ function snSky(){
         if(el>0.012 && el<1.0){ vec3 st=texture2D(uStroke, vec2(az*0.95493, el*2.4+0.17)).rgb; float k=smoothstep(0.012,0.08,el)*(1.0-smoothstep(0.7,1.0,el));
           c*=1.0+(st.r-0.5)*0.14*k; c+=vec3(0.016,0.004,-0.014)*(st.g-0.5)*2.0*k; }
         float sd=distance(d,uSnSun);
-        c=mix(c, vec3(1.0,0.80,0.48), smoothstep(0.55,0.0,sd)*0.45);
-        c=mix(c, vec3(1.0,0.90,0.66), smoothstep(0.16,0.0,sd)*0.5);
-        c=mix(c, vec3(1.7,1.5,1.15), smoothstep(0.034,0.026,sd));
+        c=mix(c, vec3(1.0,0.78,0.46), exp(-sd*sd/0.05)*0.42);
+        c=mix(c, vec3(1.0,0.88,0.62), exp(-sd*sd/0.0035)*0.55);
+        c=mix(c, vec3(1.7,1.5,1.15), smoothstep(0.030,0.024,sd));
         float sh0=0.010+0.007*sin(az*3.7+1.9)+0.004*sin(az*9.3+0.4)+0.002*sin(az*19.0);
         float shore=smoothstep(sh0+0.002, sh0-0.002, el)*smoothstep(-0.004,0.002,el);
         vec3 land=mix(vec3(0.50,0.38,0.34), vec3(0.22,0.15,0.14), smoothstep(-0.2,0.9,s))*(1.0-0.2*uSnDusk);
@@ -61386,7 +61388,7 @@ function snWater(sc){
         vec3 V=vW-cameraPosition; float dist=length(V); vec3 v=V/max(dist,1e-3);
         vec2 hz=normalize(v.xz+1e-5), su=normalize(uSnSun.xz); float s=dot(hz,su), w=smoothstep(-0.8,1.0,s);
         float ct=clamp(-v.y,0.0,1.0), fr=0.04+0.96*pow(1.0-ct,4.0);
-        vec3 c=mix(mix(vec3(0.13,0.18,0.20), vec3(0.22,0.16,0.12), w), snSkyAt(vec3(v.x,-v.y,v.z))*0.86, fr);
+        vec3 c=mix(mix(vec3(0.12,0.16,0.26), vec3(0.22,0.16,0.12), w), snSkyAt(vec3(v.x,-v.y,v.z))*0.86, fr);
         vec2 wq=vec2(dot(vW.xz,SB), dot(vW.xz,SA));
         wq.y+=sin(wq.x*0.0041+wq.y*0.0013)*26.0+sin(wq.x*0.011-1.3)*7.0;
         float wA=smoothstep(0.35,0.65,abs(dot(hz,SA)));
@@ -61425,12 +61427,12 @@ function snLight(){
    dashes long, and the slab joints across for the speed. Drawn long in v, as the deck before it (eight repeats a lap). */
 function snDeckTex(old){
   const c=document.createElement('canvas'); c.width=64; c.height=256; const g=c.getContext('2d'), R=harbRnd(0xDEC4);
-  g.fillStyle='#75665a'; g.fillRect(0,0,64,256);
-  const WARM=['#86725e','#927a62','#7a6856','#9c8064','#8a6e58'], COOL=['#646270','#6c6872','#5e5c68'];
+  g.fillStyle='#9a8572'; g.fillRect(0,0,64,256);
+  const WARM=['#a88e74','#b4967a','#9c8470','#bc9c7c','#ac8a6c'], COOL=['#8a8490','#928a92','#847e8a'];
   g.globalAlpha=0.36;
   for(let i=0;i<300;i++){ const pal=(i%3)?WARM:COOL; g.fillStyle=pal[(R()*pal.length)|0]; const w=2+R()*7, h=26+R()*130; g.fillRect(R()*64-w*0.5, R()*256-h*0.5, w, h); }
-  g.globalAlpha=0.34;
-  for(let i=0;i<170;i++){ g.fillStyle=(i%4)?'#3e3229':'#2a221c'; const side=(i%2)?-2:52, w=3+R()*10, h=18+R()*90; g.fillRect(side+R()*10-3, R()*256-h*0.5, w, h); }
+  g.globalAlpha=0.30;
+  for(let i=0;i<120;i++){ g.fillStyle=(i%4)?'#5a4838':'#3e3229'; const w=2+R()*4, h=18+R()*90; g.fillRect((i%2)?R()*3-1:61-R()*3, R()*256-h*0.5, w, h); }
   g.globalAlpha=0.75; g.fillStyle='#dcc8a2';
   for(const x of [5.2,57.4]) for(let y=0;y<256;){ const h=10+R()*22; g.fillRect(x+(R()-0.5)*0.6, y, 1.5, h); y+=h+2+R()*5; }
   for(let y=0;y<256;y+=42){ const x=30+Math.sin(y*0.09)*1.4; g.globalAlpha=0.88; g.fillStyle='#f2e4c0'; g.fillRect(x-1.0, y+3, 6.0, 26);
@@ -61442,6 +61444,164 @@ function snDeckTex(old){
   g.globalAlpha=1;
   const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.encoding=T.sRGBEncoding; if(old) t.repeat.copy(old.repeat);
   t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy()); return t;
+}
+// a part of a merged piece: [unit geometry, its placing, its display colour]
+const _snP=new T.Vector3(), _snQ=new T.Quaternion(), _snE=new T.Euler(), _snS=new T.Vector3();
+function snM(x,y,z,sx,sy,sz,ry,rx,rz){ return new T.Matrix4().compose(_snP.set(x,y,z), _snQ.setFromEuler(_snE.set(rx||0,ry||0,rz||0,'YXZ')), _snS.set(sx,sy,sz)); }
+// the lit pieces in the harbour's painted tooth, the sky's fog by k; the lit-from-inside ones (lanterns, windows) unlit
+function snSolid(items, k){ const m=new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, map:paintTooth(), side:T.DoubleSide}); m.userData.noPaint=true; snFog(m,k);
+  const g=vkMerge(items.map(([geo,mx,hex])=>[geo,mx,snLin(hex,new T.Color())])); return new T.Mesh(g,m); }
+function snGlass(items){ const m=new T.MeshBasicMaterial({color:new T.Color(1.9,1.5,1.1), vertexColors:true}); m.userData.noPaint=true;   // (past white: the glow takes it)
+  return new T.Mesh(vkMerge(items.map(([geo,mx,hex])=>[geo,mx,hex])), m); }
+/* THE LAMPS ON THE CAUSEWAY: the quay's gas lamps coming on as the light goes, on posts that stand in the water clear of the
+   corridor (outside at 34 and more, the infield at 55: harbClearOK against the whole lap), on an uneven cadence, mostly on the
+   outside where the upright frame sees the verge run off ahead. A warm point every second or so at racing speed, leading the eye
+   down the road into the distance. Posts, caps and lanterns are three batches; the glow is a list of points (snLights). */
+function snLamps(G, iS, L){
+  const R=harbRnd(0x1A3B5), posts=[], caps=[], lan=[];
+  for(let i=4;i<STEPS-2;){ const s=SAMP[i], out=R()<0.72, side=out?-iS:iS, lat=out?34+R()*3:55+R()*3;
+    const x=s.p.x+s.n.x*side*lat, z=s.p.z+s.n.z*side*lat, ry=Math.atan2(s.t.x,s.t.z);
+    if(harbClearOK(x,z,1.4)){ const top=s.p.y+Math.sin(s.bank||0)*side*lat+9+R()*3, h=top-(-2.6);
+      posts.push({x, y:-2.6+h*0.5, z, s:0.62, sy:h, sz:0.62, c:snLin(SN.mast,new T.Color()).getHex()});
+      caps.push({x, y:top+3.0, z, s:1.5, sy:1.3, sz:1.5, ry, c:snLin(SN.cap,new T.Color()).getHex()});
+      lan.push({x, y:top+1.2, z, s:1.25, sy:2.3, sz:1.25, ry, c:0xffc878});
+      L.push([x, top+1.3, z, 0xffb45a, (L.length%3)]); }
+    i+=7+((R()*11)|0); }
+  G.add(harbBatch(new T.CylinderGeometry(0.55,1,1,6), harbMat(0xffffff), posts));
+  G.add(harbBatch(new T.ConeGeometry(1,1,4), harbMat(0xffffff), caps));
+  const lm=new T.MeshBasicMaterial({color:new T.Color(2.3,1.6,0.9)}); lm.userData.noPaint=true;   // (past white: the glow takes it)
+  G.add(harbBatch(new T.BoxGeometry(1,1,1), lm, lan));
+  return posts.length;
+}
+/* THE BARGES moored alongside the causeway: the near sails, the ones at eye level. Moored ALONG the deck, so their extent across
+   it is only their beam (outside from 39, the infield from 59), bow and stern checked as well as the middle (the loop folds back).
+   Tanned canvas, a spritsail and a foresail set to dry, a black hull with a cream sheer stripe, a leeboard on the side, a lantern
+   at the stern. Every barge in one draw. */
+function snBarges(S, iS, L){
+  const R=harbRnd(0xBA26E), HULL=harbHullGeo(), BOX=new T.BoxGeometry(1,1,1), CYL=new T.CylinderGeometry(0.6,1,1,6), WL=-2; let n=0;
+  for(let i=18+((R()*26)|0); i<STEPS-8; i+=40+((R()*48)|0)){
+    const s=SAMP[i], out=R()<0.75, side=out?-iS:iS, L0=34+R()*16, beam=6+R()*2, hgt=7+R()*2.5;
+    const lat=(out?33:53)+beam+R()*6, ry=Math.atan2(s.t.x,s.t.z)+(R()-0.5)*0.08+(R()<0.5?Math.PI:0);
+    const x=s.p.x+s.n.x*side*lat, z=s.p.z+s.n.z*side*lat, fx=Math.sin(ry), fz=Math.cos(ry);
+    if(!harbClearOK(x,z,beam) || !harbClearOK(x+fx*L0*0.6,z+fz*L0*0.6,beam) || !harbClearOK(x-fx*L0*0.5,z-fz*L0*0.5,beam)) continue;
+    const at=(f,y)=>[x+fx*L0*0.5*f, y, z+fz*L0*0.5*f], deck=WL+hgt*0.55, list=(R()-0.5)*0.04;
+    S.push([HULL, snM(x,WL-hgt*0.45,z, beam,hgt,L0*0.5, ry,0,list), pick3(R,[0x1e1a18,0x24201c,0x2a1e18,0x1c2222])]);
+    { const [a,,b]=at(0.0,0); S.push([BOX, snM(a,deck-0.35,b, beam*1.98,0.55,L0*0.98, ry,0,list), 0xd8c49a]); }        // the sheer stripe
+    { const [a,,b]=at(-0.05,0); S.push([BOX, snM(a+Math.cos(ry)*beam*1.02,deck-hgt*0.35,b-Math.sin(ry)*beam*1.02, 0.5,hgt*1.1,L0*0.2, ry,0,list), 0x241c16]); }   // leeboard
+    const mh=L0*(1.1+R()*0.25), [mx,,mz]=at(0.22,0);
+    S.push([CYL, snM(mx,deck+mh*0.5,mz, 0.55,mh,0.55, 0), 0x2a2019]);
+    const sh=mh*(0.68+R()*0.1), sw=sh*(0.42+R()*0.08), sc=pick3(R,[0x8e3f22,0xa5502a,0x9a4a26,0xb8783a,0x7a3a22]);
+    S.push([PAINT_SAIL, snM(mx-fx*sw*0.62,deck+sh*0.5+mh*0.12,mz-fz*sw*0.62, sw,sh*0.5,sw*0.5, ry+Math.PI/2,0,list), sc]);   // the main, aft of the mast
+    const [ax,,az]=at(0.78,0); S.push([PAINT_SAIL, snM(ax,deck+mh*0.32,az, sw*0.42,sh*0.3,sw*0.3, ry+Math.PI/2,0,list), pick3(R,[0x8e3f22,0xb8783a,0xc89a52])]);   // the foresail
+    const [tx,,tz]=at(-0.95,0); L.push([tx, deck+4, tz, 0xffb45a, (L.length%3)]);
+    n++; }
+  return n;
+}
+function pick3(R,a){ return a[(R()*a.length)|0]; }
+/* THE FOUR LANDMARKS, one beyond each side of the lap, where the upright frame looks (35 degrees across):
+     the LIGHTHOUSE on its mole, red and cream bands, at the end of the start straight (north-north-east of the line);
+     the SCHOONER at anchor in the west-north-west, three masts of tanned canvas against the sun as you climb toward it;
+     the MILL on the sea wall, south of the west side, its sails turning very slowly;
+     the WAREHOUSES of the quay, south-east, tall gables lit by the low sun along the south straight, a few windows lit.
+   Each stands on the water or on a wall it stands on (mole, dyke, quay), held 150 clear of the whole lap. Solids are one draw,
+   the lit glass another, the mill's sails a third (they turn). */
+function snLandmarks(S, Gl, L, G){
+  const BOX=new T.BoxGeometry(1,1,1), C8=n=>new T.CylinderGeometry(1,1,1,n||10), CONE=new T.ConeGeometry(1,1,10), HULL=harbHullGeo(), R=harbRnd(0x1A2D7);
+  const far=(x,z)=>harbTrackDist(x,z)>=150;
+  const out={};
+  // — the lighthouse —
+  { const x=1150, z=-700; if(far(x,z)){
+    S.push([BOX, snM(x-34,-4,z+20, 150,7,26, 0.55), 0x3a322c]); S.push([BOX, snM(x+6,-3,z-4, 50,9,42, 0.55), 0x342c26]);
+    S.push([C8(12), snM(x,2,z, 21,12,21), 0x3a3230]);
+    const H=92, n=7; for(let k=0;k<n;k++){ const y0=8+k*H/n, r0=14-5*k/n, r1=14-5*(k+1)/n;
+      S.push([new T.CylinderGeometry(r1,r0,H/n,14), snM(x,y0+H/n/2,z, 1,1,1), k%2 ? 0xa8442a : 0xe8d8b8]); }
+    S.push([C8(14), snM(x,101,z, 12,2.2,12), 0x2a2220]);
+    for(let k=0;k<10;k++){ const a=k/10*6.283; S.push([BOX, snM(x+Math.cos(a)*11.2,104,z+Math.sin(a)*11.2, 0.5,5,0.5), 0x2a2220]); }   // the gallery rail
+    Gl.push([C8(12), snM(x,107,z, 7,9,7), 0xffd890]);
+    S.push([CONE, snM(x,115.5,z, 8.6,8,8.6), 0x2a2220]); S.push([C8(8), snM(x,120.5,z, 1.1,2,1.1), 0x2a2220]);
+    out.light=[x,107,z]; } }
+  // — the schooner, at anchor, bow to the tide, just off the sun as you climb toward it —
+  { const x=-470, z=-1180, ry=0.35; if(far(x,z)){ const fx=Math.sin(ry), fz=Math.cos(ry), WL=-2, Lh=48, bm=11, hg=13, deck=WL+hg*0.55;
+    S.push([HULL, snM(x,WL-hg*0.45,z, bm,hg,Lh, ry), 0x1c1816]);
+    S.push([BOX, snM(x,deck-0.4,z, bm*1.98,0.8,Lh*1.9, ry), 0xb05a30]);
+    S.push([BOX, snM(x+fx*Lh*1.25,deck+3,z+fz*Lh*1.25, 0.8,0.8,Lh*0.5, ry,-0.25), 0x2a2019]);   // the bowsprit
+    for(const [f,mh,sw] of [[-0.55,88,21],[0.0,102,24],[0.55,92,20]]){ const mx=x+fx*Lh*f, mz=z+fz*Lh*f;
+      S.push([C8(6), snM(mx,deck+mh*0.5,mz, 1.3,mh,1.3), 0x241c16]);
+      const sh=mh*0.66; S.push([PAINT_SAIL, snM(mx-fx*sw*0.6,deck+sh*0.5+mh*0.16,mz-fz*sw*0.6, sw,sh*0.5,sw*0.5, ry+Math.PI/2), pick3(R,[0x8e3f22,0xa5502a,0x9a4a26])]);
+      S.push([BOX, snM(mx,deck+mh*0.94,mz, 0.6,0.6,sw*1.2, ry), 0x241c16]); }
+    L.push([x+fx*Lh*0.02, deck+104, z+fz*Lh*0.02, 0xffd08a, 0]); } }
+  // — the mill on the sea wall —
+  { const x=-1060, z=560, face=Math.atan2(-1000-x, -60-z); if(far(x,z)){
+    S.push([BOX, snM(x+10,-4.5,z-20, 52,9,260, 0.15), 0x3a3a28]); S.push([BOX, snM(x+10,-3,z-20, 60,4,270, 0.15), 0x4a4434]);
+    S.push([C8(12), snM(x,2,z, 19,8,19), 0x3e342c]);
+    S.push([new T.CylinderGeometry(9,14,50,8), snM(x,31,z, 1,1,1), 0x4a3428]);
+    S.push([C8(8), snM(x,19,z, 17,1.4,17), 0x2a2018]);
+    S.push([new T.ConeGeometry(11,13,8), snM(x,62.5,z, 1,1,1), 0x3a2a22]);
+    Gl.push([BOX, snM(x+Math.sin(face)*13,10,z+Math.cos(face)*13, 2.8,4,0.5, face), 0xffc46a]);
+    // the sails: four lattice blades with their cloth, about a hub on the cap's face toward the lap; they turn (snTick)
+    const sails=[], hub=new T.Group(); hub.position.set(x+Math.sin(face)*11, 61, z+Math.cos(face)*11); hub.rotation.set(0,face,0,'YXZ');
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2;
+      sails.push([BOX, new T.Matrix4().makeRotationZ(a).multiply(snM(0,23,0.7, 1.1,46,1.1)), 0x2a2018]);
+      sails.push([BOX, new T.Matrix4().makeRotationZ(a).multiply(snM(3.9,27,1.0, 7,34,0.3)), 0xd2b48a]); }
+    sails.push([C8(8), snM(0,0,0.3, 2,3,2, 0,Math.PI/2), 0x2a2018]);
+    const sm=snSolid(sails, 0.32); const piv=new T.Group(); piv.add(sm); hub.add(piv); G.add(hub); out.mill=piv; } }
+  // — the warehouses of the quay —
+  { const A=[372,1132], B=[700,1070], dx=B[0]-A[0], dz=B[1]-A[1], len=Math.hypot(dx,dz), ux=dx/len, uz=dz/len, nx=uz, nz=-ux, ry=Math.atan2(nx,nz);
+    if(far(A[0],A[1]) && far(B[0],B[1])){
+      S.push([BOX, snM((A[0]+B[0])/2+nx*4,-3,(A[1]+B[1])/2+nz*4, len+40,10,44, ry), 0x4a3c34]);       // the quay wall, under the houses and the street
+      const pal=[0x9a4e30,0xb8844e,0x6a4432,0xc8ae86,0x8a5a3a,0x5a4a3c,0xa86a3e];
+      let t=0, k=0;
+      while(t<len-14){ const w=22+R()*10, h=36+R()*24, d=26, cx=A[0]+ux*(t+w/2), cz=A[1]+uz*(t+w/2), col=pal[(k*3+((R()*2)|0))%pal.length], y0=2;
+        S.push([BOX, snM(cx,y0+h/2,cz, w,h,d, ry+Math.PI/2*0), col]);
+        // the gable, to the street: a box turned 45 degrees about the facade's normal
+        S.push([BOX, snM(cx,y0+h,cz, w*0.7071,w*0.7071,d*0.98, ry,0,Math.PI/4), R()<0.5?0x3a2a24:0x6a3424]);
+        // the windows: rows on the face to the lap, a few lit; a tall loading door up the middle with its hoist beam
+        const fx=cx+nx*(d/2+0.3), fz=cz+nz*(d/2+0.3), cols=Math.max(2,Math.round(w/8)), rows=Math.floor((h-8)/8.5);
+        for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const ox=(c-(cols-1)/2)*(w/cols), oy=y0+6+r*8.5;
+          if(Math.abs(ox)<2.5 && cols%2) continue;
+          const lit=R()<0.16, gx=fx+ux*ox, gz=fz+uz*ox;
+          (lit?Gl:S).push([BOX, snM(gx,oy,gz, 2.8,4.2,0.5, ry), lit?0xffc060:0x1e1816]); }
+        S.push([BOX, snM(fx,y0+h*0.45,fz, 3.4,h*0.8,0.6, ry), 0x2a1e18]);
+        S.push([BOX, snM(cx+nx*(d/2+3),y0+h-4,cz+nz*(d/2+3), 0.8,0.8,7, ry), 0x2a1e18]);
+        t+=w+1.5+R()*4; k++; }
+      // a crane at the quay's end
+      const cx=B[0]+ux*14+nx*10, cz=B[1]+uz*14+nz*10;
+      S.push([BOX, snM(cx,28,cz, 3,60,3, ry), 0x2a2019]); S.push([BOX, snM(cx+nx*12,56,cz+nz*12, 2,2,34, ry), 0x2a2019]);
+      S.push([BOX, snM(cx+nx*24,46,cz+nz*24, 0.4,20,0.4, ry), 0x2a2019]); } }
+  return out;
+}
+/* THE COURSE'S BOARD on the start footbridge, facing the field as it comes to the line: the course's name set in the page's own
+   Bodoni Moda (an italic display line, a tracked caps line under it), cream on burnt sienna with a cream rule, a dark frame. Drawn
+   at once in the fallback faces and again when the fonts land (vicFontsWarm). Its foot is 22 over the deck: clear of every lens. */
+function snBoard(G, S){
+  const s=SAMP[2], surf=lat=>s.p.y+Math.sin(s.bank||0)*lat; let top=-1e9; for(let l=-34;l<=54;l+=2) top=Math.max(top, surf(l*innerSign)+23);
+  const W=46, H=W*0.2, cv=document.createElement('canvas'); cv.width=1024; cv.height=Math.round(1024*H/W);
+  const draw=()=>{ const g=cv.getContext('2d'), w=cv.width, h=cv.height;
+    g.fillStyle='#8e3f22'; g.fillRect(0,0,w,h);
+    g.globalAlpha=0.16; const R=harbRnd(0xB0A2D); for(let i=0;i<220;i++){ g.fillStyle=i%2?'#b8603a':'#6a2a16'; g.fillRect(R()*w, R()*h, 30+R()*120, 2+R()*5); } g.globalAlpha=1;
+    g.strokeStyle='#f0e0bc'; g.lineWidth=4; g.strokeRect(14,14,w-28,h-28);
+    vicText(g, 'Slack Water', w/2, h*0.44, {f:'serif', s:h*0.5, w:700, i:true, fill:'#f4e6c4', al:'c', mw:w*0.8});
+    vicText(g, 'SIENNA · THE HARBOUR AT SUNDOWN', w/2, h*0.80, {f:'serif', s:h*0.12, w:400, fill:'#f0d8a8', al:'c', ls:0.28, mw:w*0.78}); };
+  draw();
+  const tex=new T.CanvasTexture(cv); tex.encoding=T.sRGBEncoding; tex.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  try{ vicFontsWarm().then(()=>{ if(cv.width){ draw(); tex.needsUpdate=true; } }); }catch(_){}
+  const mat=new T.MeshBasicMaterial({map:tex, color:0xe8e0d4}); mat.userData.noPaint=true;
+  const m=new T.Mesh(new T.PlaneGeometry(W,H), mat), y=top+H/2-1.2;
+  m.position.set(s.p.x-s.t.x*3.75, y, s.p.z-s.t.z*3.75); m.rotation.y=Math.atan2(-s.t.x,-s.t.z); G.add(m);
+  S.push([new T.BoxGeometry(1,1,1), snM(s.p.x-s.t.x*3.2, y, s.p.z-s.t.z*3.2, W+1.6, H+1.6, 0.9, m.rotation.y), 0x1e1612]);   // its frame, behind it
+  return {at:[s.p.x-s.t.x*3.55, y, s.p.z-s.t.z*3.55], w:W, h:H, ry:m.rotation.y};
+}
+/* THE LIGHTS: the lamps, the harbour lights on the corner marks (red over the sienna cones on the side you must not go, green
+   over the cans at the apex), the barges' stern lanterns, the schooner's riding light; three interleaved lists so they never
+   breathe together (snTick). The lighthouse's lantern is its own, a broad slow glow. */
+function snLights(G, L){
+  const sets=[[],[],[]];
+  for(const [x,y,z,hex,k] of L) sets[k%3].push([x,y,z,hex]);
+  return sets.map(list=>{ const p=new Float32Array(list.length*3), c=new Float32Array(list.length*3), col=new T.Color();
+    list.forEach(([x,y,z,hex],i)=>{ p[i*3]=x; p[i*3+1]=y; p[i*3+2]=z; col.setHex(hex); c[i*3]=col.r; c[i*3+1]=col.g; c[i*3+2]=col.b; });
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(p,3)); g.setAttribute('color',new T.BufferAttribute(c,3));
+    const m=new T.PointsMaterial({map:TEX_GLOW, size:17, sizeAttenuation:true, vertexColors:true, transparent:true, opacity:0.85, blending:T.AdditiveBlending, depthWrite:false});
+    const pts=new T.Points(g,m); pts.frustumCulled=false; G.add(pts); return m; });
 }
 /* THE PASS over the shared build (run through mcpIsolate: every object made here draws its id from Math.random). */
 function snDress(){
@@ -61459,7 +61619,10 @@ function snDress(){
   scene.fog.near=70; scene.fog.far=1250; scene.fog.color.setHex(SN.fog); scene.background.setHex(SN.bg);
   // — the deck —
   const road=trackGroup.getObjectByName('road');
-  if(road && road.material){ const old=road.material.map; road.material.map=snDeckTex(old); if(old) old.dispose(); road.material.needsUpdate=true; }
+  if(road && road.material){ const old=road.material.map; road.material.map=snDeckTex(old); if(old) old.dispose();
+    snLin(0xf2d8bc, road.material.color); road.material.needsUpdate=true; }   // (warmed: the dusk-blue sky light falls hardest on what faces up)
+  const spine=kids.find(c=>c.geometry && c.geometry.type==='TubeGeometry' && c.material && c.material.isMeshLambertMaterial);
+  if(spine) snLin(0x2a221c, spine.material.color);   // the causeway's spine, under the deck: umber, not olive
   // — the paint re-mixed. The batches are found as the builder laid them: the sails by their material (the one the beat drives),
   //   hulls, cabins, masts and booms just before them, the reflections, marks, weed and haze just after; each checked by shape —
   const done=new Set();
@@ -61488,13 +61651,28 @@ function snDress(){
     else if(g.type==='ConeGeometry' && p.radialSegments===7) recol(c,(k,q)=>snLin(SN.cone,q));
     else if(g.type==='CylinderGeometry' && p.radialSegments===9) recol(c,(k,q)=>snLin(SN.can,q));
     if(c.material.customProgramCacheKey && c.material.customProgramCacheKey()==='harbFar'){
-      recol(c,(k,q)=>snLin(g.type==='ConeGeometry' ? pick(SN.farRoof) : pick(SN.far), q)); c.material.userData.snFogK=0.72; }
+      recol(c,(k,q)=>snLin(g.type==='ConeGeometry' ? pick(SN.farRoof) : pick(SN.far), q)); c.material.userData.snFogK=0.5; }
   });
   for(const c of kids) if(c.isInstancedMesh && !done.has(c) && c.geometry.type==='BoxGeometry' && c.count>=60 && c.material && c.material.userData.noPaint) recol(c,(k,q)=>q.convertSRGBToLinear());   // (the footbridge, the shed)
   for(const c of kids) if(c.isMesh && !c.isInstancedMesh && c.material && c.material.userData.noPaint && c.material.isMeshLambertMaterial && c.material.color.getHex()===0x2a251c) snLin(SN.fascia, c.material.color);
   // the twelve near boats: the big ones, so the found ones: dark hull, dark mast, a red-ochre sail
   for(const b of TRACK_PULSE.harbBoats||[]){ const [hl,mm,ss]=b.g.children; if(hl) snLin(pick(SN.hull),hl.material.color); if(mm) snLin(SN.mast,mm.material.color); if(ss) snLin(pick([0x8e3f22,0xa5502a,0x9a4a26,0xb8783a]),ss.material.color); }
   if(TRACK_PULSE.harbGulls) snLin(SN.gull, TRACK_PULSE.harbGulls.mesh.material.color);
+  // — what is new: the lamps, the barges, the four landmarks, the board, and the lights (the corner marks' read off their batches) —
+  const G=new T.Group(); G.name='siennaSundown'; trackGroup.add(G);
+  const L=[], S=[], Gl=[];
+  P.lamps=snLamps(G, innerSign, L);
+  P.barges=snBarges(S, innerSign, L);
+  const lm=snLandmarks(S, Gl, L, G); P.mill=lm.mill||null;
+  { const mx=new T.Matrix4(), v=new T.Vector3(), sc=new T.Vector3(), q=new T.Quaternion();
+    for(const c of kids) if(c.isInstancedMesh && c.material && c.material.userData.noPaint){ const g=c.geometry, p=g.parameters||{};
+      const red=g.type==='ConeGeometry' && p.radialSegments===7, green=g.type==='CylinderGeometry' && p.radialSegments===9;
+      if(red || green) for(let i=0;i<c.count;i++){ c.getMatrixAt(i,mx); mx.decompose(v,q,sc); L.push([v.x, v.y+sc.y*0.5+1.4, v.z, red?0xff5a36:0x66ff99, i]); } } }
+  P.board=snBoard(G, S);
+  if(S.length){ const m=snSolid(S,0.32); m.name='snSolid'; G.add(m); }
+  if(Gl.length) G.add(snGlass(Gl));
+  P.glow=snLights(G, L);
+  if(lm.light){ const sp=glowSprite(0xffc070, 90); sp.material.color.setRGB(1.6,1.15,0.6); sp.position.set(lm.light[0],lm.light[1],lm.light[2]); G.add(sp); P.beacon=sp; }
   // — every harbour material's fog goes to the sky's foot in the direction looked —
   trackGroup.traverse(o=>{ const m=o.material; if(!m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.userData.noPaint) return;
     if(m.customProgramCacheKey && m.customProgramCacheKey()==='harbFar') m.userData.snFog=false;
@@ -61511,6 +61689,10 @@ function snTick(P, t){
   const a=SN_AZ*Math.PI/180, e=(SN_EL-3*k)*Math.PI/180, S=SN_U.uSun.value;
   S.set(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); SN_SUNDIR[0]=S.x; SN_SUNDIR[1]=S.y; SN_SUNDIR[2]=S.z;
   sun.intensity=P.light.sun*(1-0.16*k); sun.color.setRGB(P.sunCol.r, P.sunCol.g*(1-0.1*k), P.sunCol.b*(1-0.18*k)); hemi.intensity=P.light.hemi*(1-0.12*k);
+  // the lamps come up as the light goes, each third of them breathing on its own slow phase; the lighthouse's lantern; the mill
+  if(P.glow){ const b=0.6+0.4*k; for(let j=0;j<3;j++) P.glow[j].opacity=b*(0.88+0.12*Math.sin(t*(0.55+0.17*j)+j*2.1)); }
+  if(P.beacon) P.beacon.material.opacity=0.5+0.3*k+0.08*Math.sin(t*0.4);
+  if(P.mill) P.mill.rotation.z=-t*0.3;
 }
 // the air through the race (LUX.live): warm and thin, gold toward the sun; it reddens and the mist on the water thickens as the
 // dusk comes on; the sun's light on the racers, a touch more on a boost
