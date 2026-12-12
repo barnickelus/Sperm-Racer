@@ -48191,7 +48191,8 @@ function wsPipe(i0,i1){
 /* — THE DRESSING, in order: off with the flesh; the field, the land; the scrap and the set pieces laid round the lap (each
      act its own mix, at an uneven cadence, and every piece clear of every corridor by its own size); their shadows painted;
      the land, the road, the ramps and the smashables re-skinned; the light and the air. — */
-function wsFreeArt(){ if(!WS_ART) return; for(const k in WS_ART) artFreeCanvas(WS_ART[k]); WS_ART=null; }
+// (when another course is built: the painted sheets' canvases go, and the land's grid, the field and the shadow sheet's bytes with them)
+function wsFreeArt(){ if(WS_ART) for(const k in WS_ART) artFreeCanvas(WS_ART[k]); WS_ART=null; WS_F=null; WS_GRP=null; WS_SH=null; }
 function wsDress(){
   wsFreeArt(); WS_ART={};
   const P={ u:0, hT:null, tun:0, lt:null, still:false }, N=SAMP.length, iS=innerSign, out=-iS;
@@ -48237,9 +48238,10 @@ function wsDress(){
     const step={depot:9, high:22, west:14, yard:7}[A], side=R()<(A==='high'?0.72:0.5) ? out : iS;
     const sp=spot(i, side, 5+R()*R()*(A==='yard'?60:40));
     const pick=R();
-    if(A==='yard'){ if(pick<0.42 && free(sp.x,sp.z,8)) { const v=hulk(sp.x,sp.z,Math.atan2(sp.s.t.x,sp.s.t.z)+(R()-0.5)*1.4, ['up','up','roof','side','nose'][(R()*5)|0], pal[(R()*pal.length)|0]);
-          if(R()<0.3 && v.rz==null && v.y>wsGY(v.x,v.z)-1){ hulk(sp.x,sp.z,v.ry+(R()-0.5)*0.6,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; } }
-        else if(pick<0.62 && free(sp.x,sp.z,3)) tyres(sp.x,sp.z,3+(R()*5|0)); else if(pick<0.8 && free(sp.x,sp.z,6)) drums(sp.x,sp.z,2+(R()*3|0),0.3); else if(free(sp.x,sp.z,5)) hog(sp.x,sp.z); }
+    if(A==='yard'){ const q=spot(i, side, (pick<0.45 ? 9 : 4)+R()*R()*50);   // (each kind set back by its own size: a wreck needs 8 clear)
+      if(pick<0.45){ if(free(q.x,q.z,7.5)){ const v=hulk(q.x,q.z,Math.atan2(q.s.t.x,q.s.t.z)+(R()-0.5)*1.4, ['up','up','roof','side','nose'][(R()*5)|0], pal[(R()*pal.length)|0]);
+          if(R()<0.3 && v.rz==null && v.y>wsGY(v.x,v.z)-1){ hulk(q.x,q.z,v.ry+(R()-0.5)*0.6,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; } } }
+        else if(pick<0.64){ if(free(q.x,q.z,2.5)) tyres(q.x,q.z,3+(R()*5|0)); } else if(pick<0.82){ if(free(q.x,q.z,5)) drums(q.x,q.z,2+(R()*3|0),0.3); } else if(free(q.x,q.z,4)) hog(q.x,q.z); }
     else if(A==='west'){ if(pick<0.4 && free(sp.x,sp.z,5)) hog(sp.x,sp.z); else if(pick<0.6 && free(sp.x,sp.z,2)) skullPost(sp.x,sp.z); else if(pick<0.8 && free(sp.x,sp.z,3)) tyres(sp.x,sp.z,2+(R()*4|0)); else if(free(sp.x,sp.z,8)) hulk(sp.x,sp.z,R()*6.3,R()<0.5?'roof':'nose',pal[(R()*pal.length)|0]); }
     else if(A==='high'){ if(pick<0.35 && free(sp.x,sp.z,3)) tyres(sp.x,sp.z,2+(R()*5|0)); else if(pick<0.55 && free(sp.x,sp.z,5)) drums(sp.x,sp.z,1+(R()*3|0),0.25); else if(pick<0.7 && free(sp.x,sp.z,2)) skullPost(sp.x,sp.z); else if(pick<0.85 && free(sp.x,sp.z,8)) hulk(sp.x,sp.z,R()*6.3,['up','roof','nose'][(R()*3)|0],pal[(R()*pal.length)|0]); }
     i+=Math.max(2, Math.round(step*(0.45+R()*1.3))); }
@@ -48340,6 +48342,15 @@ function wsDress(){
       for(let y=0;y<h-6;y+=13){ const w0=hw(y), w1=hw(y+13); for(const [ax,az,bx,bz] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){ leg(ax*w1,az*w1,bx*w1,bz*w1,y+13,y+13,0.7,WS.RUST); leg(ax*w0,az*w0,bx*w1,bz*w1,y,y+13,0.5,WS.RUST); } }
       set.push({g:wsB(8,3,8), m:bwM(X,Y+h+1,Z,1), c:WS.RUSTD}); SHL.push({x:X,z:Z,r:b*0.8,h:h*0.6,tip:0.3}); }
     for(const [x,z] of [[-120,40],[140,30],[-100,-90],[120,-110],[0,120]]){ pump(cx+x,cz+z,R()*6.3); } }
+  // — the wreck yard's piles: wrecks two abreast, a third thrown on top, one stood on its nose against them, tyres round the foot —
+  const pile=(u,side,e)=>{ const sp=spot(ix(u),side,e); if(!free(sp.x,sp.z,16)) return; const ry=Math.atan2(sp.s.t.x,sp.s.t.z)+(R()-0.5)*0.8, cx=Math.cos(ry), sx=Math.sin(ry);
+    const a=hulk(sp.x+cx*3.1, sp.z-sx*3.1, ry+(R()-0.5)*0.2, 'up', pal[(R()*pal.length)|0]), b=hulk(sp.x-cx*3.1, sp.z+sx*3.1, ry+Math.PI+(R()-0.5)*0.2, 'up', pal[(R()*pal.length)|0]);
+    const top=hulk(sp.x, sp.z, ry+(R()-0.5)*0.7, 'up', pal[(R()*pal.length)|0]); top.y=Math.max(a.y,b.y)+4.9; top.rz=(R()-0.5)*0.25;
+    if(R()<0.6){ const t2=hulk(sp.x+sx*1.5, sp.z+cx*1.5, ry+(R()-0.5)*0.8, 'roof', pal[(R()*pal.length)|0]); t2.y=top.y+5.6+0.3; }
+    hulk(sp.x+sx*9.5, sp.z+cx*9.5, ry+Math.PI/2*(R()<0.5?1:-1), 'nose', pal[(R()*pal.length)|0]);
+    for(let k=0;k<3;k++){ const an=R()*6.3, r=10+R()*4; if(free(sp.x+Math.cos(an)*r,sp.z+Math.sin(an)*r,2.5)) tyres(sp.x+Math.cos(an)*r, sp.z+Math.sin(an)*r, 2+(R()*4|0)); }
+    if(R()<0.7) drum(sp.x-sx*7, sp.z-cx*7, WS.RUST, false, true); };
+  for(const [u,side,e] of [[0.615,out,26],[0.675,iS,34],[0.712,out,30],[0.765,out,24],[0.8,iS,30],[0.875,out,28]]) pile(u,side,e);
   // — the billboards, each where a straight ends, facing whoever is coming, set back past the windrow —
   const bill=(u,side,e,k,w,h,lift)=>{ const i=ix(u), sp=spot(i,side,e), gy=wsGY(sp.x,sp.z), back=SAMP[(i-26+N)%N], face=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize();
     if(!free(sp.x,sp.z,w*0.5+2)) return;
