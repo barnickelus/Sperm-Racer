@@ -1056,7 +1056,10 @@ await check('Victoria: two laps of the longer lap, twelve poster sets in lap ord
 await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang round his neck, go up over his ears for a boost and come down again; a pass raises the finger heart; a hit, and the hair flick puts the quiff right', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'junseo');
   assert.ok(me && me.name === 'Kwon Jun-seo', 'he is on the roster');
-  json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3 })); json(await call('race_start'));
+  // Keep the seed-3 field his check was written against: a racer added to the roster changes the shuffle, and with it when he passes and is hit.
+  json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3, rivals: ['vinnyCorvo', 'bead', 'desi', 'tonyGuido', 'rastaDragon'] }));
+  try { json(await call('race_start')); }
+  finally { json(await call('race_setup', { rivals: null })); }
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
   for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
