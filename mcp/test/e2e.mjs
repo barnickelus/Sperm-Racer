@@ -726,6 +726,44 @@ await check('Rusty Malone Jr. has a record of his own, "Two Holes in the Hat": e
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('Cleetus Jr.: on the roster with Cleetus\'s rows; the XXX jug hangs off his brim on its rope, comes up to his lips for the jug band while he waits, and streams back with its cork popped on a boost; a pass whirls his hat over his head; a hit knocks it over his eyes, brings the jug down on his crown, and the hat comes back up', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'hillbillyJr');
+  assert.ok(me && me.name === 'Cleetus Jr.', 'he is on the roster');
+  json(await call('race_setup', { course: 'Victoria', character: 'hillbillyJr', seed: 3 })); json(await call('race_start'));
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['clj-hat', 'clj-jug', 'clj-cork', 'clj-rope', 'clj-stalk', 'clj-arm', 'clj-hand', 'clj-voomp', 'clj-klonk']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  const ex = json(await call('race_pose')).expressions;
+  for (const k of ['blow', 'yeehaw', 'klonk', 'jug', 'hoedown', 'droop']) assert.ok(ex.includes(k), 'his own pose ' + k);
+  // (in the face rig's frame: y up, z ahead, x his left; the head's centre is at y 3.2, z 0; the hat rests at y 5.6)
+  const pos = async (k) => (await node(k)).position || [0, 0, 0];
+  // waiting on the grid (not moving): two bars in four the jug is up under his lips, in front of his face
+  let lips = false;
+  for (let i = 0; i < 24 && !lips; i++) { json(await call('race_drive', { seconds: 0.4, autopilot: false })); const j = await pos('clj-jug'); lips = j[2] > 3.5 && Math.abs(j[0]) < 1.5; }
+  assert.ok(lips, 'on the grid the jug comes up to his lips for the jug band');
+  json(await call('race_drive', { seconds: 3 }));
+  const j0 = await pos('clj-jug'); assert.ok(j0[0] < -1.5 && j0[2] < -1.5 && j0[1] < 5.5, 'racing, the jug hangs off the back of his brim, his right: ' + JSON.stringify(j0));
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.6 }));
+  const c1 = await pos('clj-cork'), j1 = await pos('clj-jug');
+  assert.ok(c1[1] > 0.8, 'on a boost the cork pops up off the jug: ' + JSON.stringify(c1));
+  assert.ok(j1[2] < j0[2] - 0.2, 'and the jug streams back on its rope: ' + JSON.stringify([j0, j1]));
+  for (let i = 0; i < 12 && (await pos('clj-cork'))[1] > 0.5; i++) json(await call('race_drive', { seconds: 0.5 }));
+  assert.ok((await pos('clj-cork'))[1] < 0.5, 'the boost over, the cork drops home');
+  // a pass: YEEHAW, the hat whirled over his head in his hand
+  json(await call('race_pose', { expression: 'pass', hold: 2 }));
+  const m1 = json(await call('race_motion', { seconds: 2.5 })), p1 = Object.fromEntries(m1.probes.map(q => [q.probe, q]));
+  assert.ok(p1.hand.travel > 6 && p1.hat.travel > 6, 'a pass: his hand takes the hat round over his head: ' + JSON.stringify([p1.hand.travel, p1.hat.travel]));
+  assert.ok(p1.neck.snaps <= 2, 'and his neck eases through it: ' + p1.neck.snaps);
+  // a hit: the hat down over his eyes, the jug up and over onto his crown; then the hat back up
+  json(await call('race_pose', {})); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { hit: 1 }));
+  let crown = false, low = false;
+  for (let i = 0; i < 8; i++) { json(await call('race_drive', { seconds: 0.1 })); const h = await pos('clj-hat'), j = await pos('clj-jug'); low = low || h[1] < 4.8; crown = crown || (j[1] > 7 && Math.abs(j[0]) < 2); }
+  assert.ok(low && crown, 'a hit: the hat down over his eyes and the jug on his crown: ' + JSON.stringify({ low, crown }));
+  json(await call('race_drive', { seconds: 5 }));
+  const h2 = await pos('clj-hat'); assert.ok(h2[1] > 5.2, 'and the hat back up on his head: ' + JSON.stringify(h2));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+});
+
 await check('Migizi\'s record, "Eagle Bass" (powwow-step): the lead, the drop, the honor beats, the final-lap cue and the tail play clean and on the beat', async () => {
   // (Migizi is on the roster: the check races as him, and asks for the record by its station)
   json(await call('race_setup', { course: 'Victoria', character: 'migizi', seed: 3 })); json(await call('race_start'));
@@ -1018,7 +1056,10 @@ await check('Victoria: two laps of the longer lap, twelve poster sets in lap ord
 await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang round his neck, go up over his ears for a boost and come down again; a pass raises the finger heart; a hit, and the hair flick puts the quiff right', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'junseo');
   assert.ok(me && me.name === 'Kwon Jun-seo', 'he is on the roster');
-  json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3 })); json(await call('race_start'));
+  // Keep the seed-3 field his check was written against: a racer added to the roster changes the shuffle, and with it when he passes and is hit.
+  json(await call('race_setup', { course: 'Victoria', character: 'junseo', seed: 3, rivals: ['vinnyCorvo', 'bead', 'desi', 'tonyGuido', 'rastaDragon'] }));
+  try { json(await call('race_start')); }
+  finally { json(await call('race_setup', { rivals: null })); }
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
   for (const k of ['kwn-jacket', 'kwn-phones', 'kwn-cup-l', 'kwn-cup-r', 'kwn-hoop', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions;
@@ -1042,6 +1083,34 @@ await check('Kwon Jun-seo: on the roster with his own rows; the headphones hang 
   const m2 = json(await call('race_motion', { seconds: 5 })), p2 = Object.fromEntries(m2.probes.map(q => [q.probe, q]));
   assert.ok(p2.handL.travel > 8, 'after a hit, the hair flick: his left hand through the quiff: ' + JSON.stringify(p2.handL));
   assert.ok(p2.neck.snaps <= 2, 'and his neck eases through it: ' + p2.neck.snaps);
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+});
+
+await check('Antonio Stallion Jr.: on the roster; his mane, chain, horseshoe, hoop and curl; a pass blows a kiss and flings it back with a heart; a hit turns the lucky horseshoe upside down, and once he has smoothed his hair it rights itself', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'latinJr');
+  assert.ok(me && me.name === 'Antonio Stallion Jr.', 'he is on the roster');
+  json(await call('race_setup', { course: 'Victoria', character: 'latinJr', seed: 3 })); json(await call('race_start'));
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['neo-tuft', 'lsj-chain', 'lsj-shoe', 'lsj-shoe-gold', 'lsj-hoop', 'lsj-curl', 'lsj-arm', 'lsj-hand', 'lsj-heart']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  const ex = json(await call('race_pose')).expressions;
+  for (const k of ['kiss', 'flip', 'smooth', 'luck', 'salsa', 'heart']) assert.ok(ex.includes(k), 'his own pose ' + k);
+  // (the horseshoe itself, turned over about its middle when his luck is out: 0 open end up, pi upside down)
+  const over = async () => Math.abs(((await node('lsj-shoe-gold')).rotation || [0, 0, 0])[2]);   // (a rotation of zero is left out)
+  json(await call('race_drive', { seconds: 3 }));
+  assert.ok(await over() < 0.3, 'racing, the horseshoe hangs open end up: ' + await over());
+  // a pass: his hand goes to his lips for the kiss, then flings it back over his shoulder
+  json(await call('race_pose', { expression: 'pass', hold: 0.3 }));
+  const m1 = json(await call('race_motion', { seconds: 2.5 })), p1 = Object.fromEntries(m1.probes.map(q => [q.probe, q]));
+  assert.ok(p1.hand && p1.hand.travel > 6, 'a pass: the kiss and the fling: ' + JSON.stringify(p1.hand));
+  // a hit: the horseshoe turns over (the luck spills out); out of it, his hand smooths the mane back and the horseshoe rights itself
+  json(await call('race_pose', {})); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { hit: 1 }));
+  json(await call('race_drive', { seconds: 0.6 }));
+  assert.ok(await over() > 2.6, 'hit, the horseshoe turns upside down: ' + await over());
+  const m2 = json(await call('race_motion', { seconds: 6 })), p2 = Object.fromEntries(m2.probes.map(q => [q.probe, q]));
+  assert.ok(p2.hand && p2.hand.travel > 6, 'then the smoothing: his hand over the mane: ' + JSON.stringify(p2.hand));
+  assert.ok(p2.neck.snaps <= 2, 'and his neck eases through it: ' + p2.neck.snaps);
+  assert.ok(await over() < 0.3, 'and his luck is back, open end up: ' + await over());
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
 });
 
