@@ -47800,7 +47800,7 @@ function wsH(x,z,o,b){
   const near=o.e<=2 ? o.py : o.py+(o.sy-o.py)*fSm(2,24,o.e), r=near-0.7;
   let h=r+(base-r)*fSm(4, 64+1.6*Math.abs(r-base), o.e);
   if(!o.tun) h+=(o.inner?3.6:2.8)*wsBump(o.e,10,8);   // the grader's windrow, just past the corridor's edge
-  else if(o.tun===1) h+=6*wsBump(o.e,16,11);            // sand heaped against the pipe
+  else if(o.tun===1) h+=9*wsBump(o.e,9,9);              // sand heaped against the pipe, over its foot
   return h;
 }
 
@@ -48127,10 +48127,10 @@ function wsFireMesh(list, smoke){
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(C,3)); g.setAttribute('aQ',new T.BufferAttribute(Q,2)); g.setAttribute('aF',new T.BufferAttribute(F,4)); g.setIndex(idx);
   const fog=scene.fog||{near:400,far:2300};
   const mat=new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:smoke?T.NormalBlending:T.AdditiveBlending, fog:false,
-    uniforms:{ uT:WS_U.uT, uBeat:WS_U.uBeat, uStorm:WS_U.uStorm, uFog:{value:new T.Vector2(fog.near,fog.far)}, uWind:{value:new T.Vector3(-WS_STORM.x,0,-WS_STORM.z)} },
+    uniforms:{ uT:WS_U.uT, uBeat:WS_U.uBeat, uStorm:WS_U.uStorm, uFog:{value:new T.Vector2(fog.near,fog.far)}, uWind:{value:wsDir(290,0)} },   // (the wind off the storm's flank: from the line its smoke leans left across the sky, toward the sun)
     vertexShader:`attribute vec2 aQ; attribute vec4 aF; uniform float uT, uBeat, uStorm; uniform vec2 uFog; uniform vec3 uWind; varying vec2 vQ; varying float vPh, vFog, vAge, vK;
       void main(){ vec3 c=position; float w=aF.x, h=aF.y; vQ=aQ; vPh=aF.z; vK=aF.w; vAge=0.0;
-        ${smoke ? `float age=fract(uT*0.045*(0.8+0.4*fract(aF.z*7.13))+aF.z); vAge=age; c+=uWind*age*h*(1.2+0.8*uStorm)+vec3(0.0,age*h*0.55,0.0); w*=0.5+1.6*age;`
+        ${smoke ? `float age=fract(uT*0.05+aF.z); vAge=age;   /* (one rate to a plume: its puffs evenly spaced, a stream) */ c+=uWind*age*h*(1.1+0.8*uStorm)+vec3(0.0,age*h*0.5,0.0); w*=0.45+2.2*age;`
                 : `float br=1.0+0.18*uBeat+0.06*sin(uT*5.3+aF.z*9.0); w*=br; h*=br*(1.0+0.1*sin(uT*7.7+aF.z*3.0));`}
         vec4 mv=modelViewMatrix*vec4(c,1.0);
         ${smoke ? 'mv.xy+=aQ*w;' : 'mv.xy+=vec2(aQ.x*w,(aQ.y*0.5+0.5)*h);'}
@@ -48139,9 +48139,9 @@ function wsFireMesh(list, smoke){
       float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1.0,0.0)),f.x), mix(h2(i+vec2(0.0,1.0)),h2(i+vec2(1.0,1.0)),f.x), f.y); }
       void main(){
-        ${smoke ? `float r=length(vQ), n=n2(vQ*2.2+vPh*13.0+vec2(0.0,-uT*0.2));
-          float a=(1.0-smoothstep(0.35+0.35*n,1.0,r))*(1.0-smoothstep(0.55,1.0,vAge))*smoothstep(0.0,0.08,vAge)*0.82*(1.0-vFog);
-          vec3 col=mix(vec3(0.16,0.10,0.08), vec3(0.46,0.30,0.22), smoothstep(0.1,0.9,vAge));
+        ${smoke ? `float r=length(vQ), n=n2(vQ*1.8+vPh*13.0+vec2(0.0,-uT*0.15))*0.65+n2(vQ*4.1-vPh*7.0)*0.35;
+          float a=pow(1.0-smoothstep(0.0,1.0,r+0.35*(n-0.5)),1.8)*(1.0-smoothstep(0.4,1.0,vAge))*smoothstep(0.0,0.12,vAge)*0.55*vK*(1.0-vFog);
+          vec3 col=mix(vec3(0.17,0.10,0.07), vec3(0.42,0.26,0.17), smoothstep(0.05,0.8,vAge));
           if(a<0.01) discard; gl_FragColor=vec4(col,a);`
               : `float y=vQ.y*0.5+0.5, x=vQ.x+sin(y*5.0-uT*8.0+vPh*6.0)*0.13*y;
           float wd=mix(0.92,0.04,pow(y,0.85)), n=n2(vec2(x*2.6, y*3.2-uT*4.6+vPh*7.0));
@@ -48156,7 +48156,7 @@ function wsFireMesh(list, smoke){
      apron is open road), radius 33 about a point 7 over the deck, so at a racer's height it stands 32 out where the corridor
      is 28.2; cut where it meets the sand. Rust outside; inside dark, ribbed, with the sun coming through its holes. A bolted
      flange rings each mouth (in the set). — */
-const WS_PIPE={ R:33, C:7, A0:-0.27 };
+const WS_PIPE={ R:33, C:7, A0:-0.55 };   // (its foot buried 11 under the deck, so a banked stretch never shows daylight under its low side)
 function wsPipe(i0,i1){
   const R=WS_PIPE.R, CY=WS_PIPE.C, A0=WS_PIPE.A0, NA=30, pos=[], nor=[], uv=[], idx=[]; let len=0;
   for(let i=i0;i<=i1;i++){ const s=SAMP[i], up=new T.Vector3().crossVectors(s.t,s.bn).normalize(); if(i>i0) len+=s.p.distanceTo(SAMP[i-1].p);
@@ -48224,7 +48224,7 @@ function wsDress(){
   const tyres=(x,z,n)=>{ const y=wsGY(x,z); for(let k=0;k<n;k++) L.tyre.push({x:x+(R()-0.5)*0.5, y:y+0.55+1.42*k, z:z+(R()-0.5)*0.5, s:1, ry:R()*6.3, rx:(R()-0.5)*0.1, rz:(R()-0.5)*0.1, c:(k===n-1 && R()<0.35) ? (R()<0.5?0xe8e0d0:WS.RED) : WS.TYRE});
     SHL.push({x,z,r:1.9,h:1.42*n}); };
   const drum=(x,z,c,lie,burn)=>{ const y=wsGY(x,z); if(lie){ L.drum.push({x, y:y+1.35, z, s:1, ry:R()*6.3, rx:Math.PI/2, c}); SHL.push({x,z,r:2.1,h:2.4,v:120}); }
-    else { L.drum.push({x, y:y-0.2, z, s:1, ry:R()*6.3, c}); SHL.push({x,z,r:1.5,h:3.8}); if(burn){ fire.push({x, y:y+3.9, z, w:1.4+R()*0.5, h:4.2+R()*2, ph:R()}); if(R()<0.5) smoke.push({x, y:y+7, z, w:1.6, h:12, ph:R()}); } } };
+    else { L.drum.push({x, y:y-0.2, z, s:1, ry:R()*6.3, c}); SHL.push({x,z,r:1.5,h:3.8}); if(burn){ fire.push({x, y:y+3.9, z, w:1.4+R()*0.5, h:4.2+R()*2, ph:R()}); if(R()<0.4){ const p0=R(); for(let q=0;q<5;q++) smoke.push({x, y:y+7, z, w:1.8, h:20, ph:p0+q/5, k:0.4}); } } } };
   const drums=(x,z,n,burnP)=>{ for(let k=0;k<n;k++){ const a=R()*6.3, r=k?2.9+R()*1.2:0; drum(x+Math.cos(a)*r, z+Math.sin(a)*r, pal[(R()*pal.length)|0], k>0 && R()<0.25, R()<burnP); } };
   const hulk=(x,z,ry,pose,c)=>{ const y=wsGY(x,z), v={x, z, s:1, ry, c};
     if(pose==='roof'){ v.y=y+6.0; v.rz=Math.PI; } else if(pose==='side'){ v.y=y+2.7; v.rz=Math.PI/2*(R()<0.5?1:-1); v.x+=0; } else if(pose==='nose'){ v.y=y-2.6; v.rx=0.62; } else v.y=y-0.15;
@@ -48275,7 +48275,7 @@ function wsDress(){
       for(let yy=4;yy<h-8;yy+=9) for(const sgn of [-1,1]) set.push({g:wsB(0.6,12.6,0.6), m:base.clone().multiply(bwM(sgn*4,yy+4.5,0,1,1,1,0.78*sgn,0,0)), c:WS.RUSTD});
       set.push({g:wsB(12,1.4,12), m:base.clone().multiply(bwM(0,h-1.2,0,1)), c:WS.RUSTD});
       for(let q=0;q<4;q++) L.tyre.push({x:c.x+n.x*(q%2?3:-3)+f.x*(q<2?6:-6), y:gy+0.6, z:c.z+n.z*(q%2?3:-3)+f.z*(q<2?6:-6), s:1.3, ry:R()*6, c:WS.TYRE});
-      drum(c.x+f.x*2, c.z+f.z*2, WS.RUST, false, false); fire.push({x:c.x, y:by+2.2, z:c.z, w:2.6, h:9, ph:R()}); smoke.push({x:c.x, y:by+12, z:c.z, w:3, h:26, ph:R()});
+      drum(c.x+f.x*2, c.z+f.z*2, WS.RUST, false, false); fire.push({x:c.x, y:by+2.2, z:c.z, w:2.6, h:9, ph:R()}); { const p0=R(); for(let q=0;q<8;q++) smoke.push({x:c.x, y:by+9, z:c.z, w:4, h:45, ph:p0+q/8, k:0.7}); }
       SHL.push({x:c.x,z:c.z,r:5.5,h:by-gy,tip:1}); ends.push(c.clone().setY(by)); }
     const mid=s.p.clone().setY(by), gm=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(mid.x,mid.y,mid.z);
     set.push({g:wsB(LAT*2+10,4.2,3.2), m:gm.clone().multiply(bwM(0,0,0,1)), c:WS.RUST}); set.push({g:wsB(LAT*2+10,0.8,4.0), m:gm.clone().multiply(bwM(0,2.4,0,1)), c:WS.RUSTD}); set.push({g:wsB(LAT*2+10,0.8,4.0), m:gm.clone().multiply(bwM(0,-2.4,0,1)), c:WS.RUSTD});
@@ -48311,7 +48311,7 @@ function wsDress(){
     if(free(sp.x,sp.z,16)){ const ry=Math.atan2(sp.s.t.x,sp.s.t.z)+0.5, M=new T.Matrix4().makeRotationY(ry).setPosition(sp.x,gy,sp.z);
       set.push({g:new T.CylinderGeometry(4.6,4.6,24,16), m:M.clone().multiply(bwM(0,6.4,-4,1,1,1,Math.PI/2,0,0.12)), c:0xc8c4bc});
       set.push({g:wsB(7,6.5,7), m:M.clone().multiply(bwM(5.5,3.6,12,1,1,1,0,1.1,0)), c:WS.RED}); set.push({g:wsB(6.4,2.6,4), m:M.clone().multiply(bwM(5.3,7.4,11.4,1,1,1,0,1.1,0)), c:0x2a2420});
-      SHL.push({x:sp.x,z:sp.z,r:8,h:10}); fire.push({x:sp.x+2, y:gy+10.5, z:sp.z, w:3, h:9, ph:0.37}); smoke.push({x:sp.x+2, y:gy+18, z:sp.z, w:4, h:34, ph:0.61}); } }
+      SHL.push({x:sp.x,z:sp.z,r:8,h:10}); fire.push({x:sp.x+2, y:gy+10.5, z:sp.z, w:3, h:9, ph:0.37}); for(let q=0;q<10;q++) smoke.push({x:sp.x+2, y:gy+16, z:sp.z, w:5.5, h:60, ph:q/10, k:0.85}); } }
   // — the telegraph line along the high road: leaning poles on the outside, wires between them —
   { let prev=null;
     for(let i=ix(0.065); i<ix(0.31); ){ const sp=spot(i,out,16+R()*5), gy=wsGY(sp.x,sp.z), n=sp.s.n, ry=Math.atan2(-n.z,n.x), lean=[(R()-0.5)*0.07,(R()-0.5)*0.07];
@@ -48332,7 +48332,7 @@ function wsDress(){
     for(const [x,z,r,h] of [[10,-30,5,92],[34,-50,4,74]]){ const [X,Y,Z]=M(x,z); set.push({g:new T.CylinderGeometry(r,r*1.15,h,12), m:bwM(X,Y+h/2,Z,1), c:0xb8b0a4});
       for(let yy=14;yy<h;yy+=16) set.push({g:new T.CylinderGeometry(r+2,r+2,0.9,12), m:bwM(X,Y+yy,Z,1), c:WS.RUSTD}); SHL.push({x:X,z:Z,r,h}); }
     { const [X,Y,Z]=M(-30,-70), h=140; set.push({g:new T.CylinderGeometry(1.5,2.4,h,8), m:bwM(X,Y+h/2,Z,1), c:0x8a8278}); set.push({g:new T.CylinderGeometry(2.6,2.6,4,8), m:bwM(X,Y+h,Z,1), c:WS.RUSTD});
-      fire.push({x:X, y:Y+h+1.5, z:Z, w:9, h:36, ph:0.2, k:1}); for(let q=0;q<9;q++) smoke.push({x:X, y:Y+h+26, z:Z, w:16, h:150, ph:q/9}); SHL.push({x:X,z:Z,r:2,h}); }
+      fire.push({x:X, y:Y+h+1.5, z:Z, w:9, h:36, ph:0.2, k:1}); for(let q=0;q<24;q++) smoke.push({x:X, y:Y+h+22, z:Z, w:17, h:170, ph:q/24, k:1}); SHL.push({x:X,z:Z,r:2,h}); }
     { const [X,Y,Z]=M(96,-28), h=86, b=13, t=3;   // the derrick: four legs leaning in, a girth every 13, braced across
       const leg=(ax,az,bx,bz,y0,y1,w,c)=>{ const A=new T.Vector3(X+ax,Y+y0,Z+az), B=new T.Vector3(X+bx,Y+y1,Z+bz), g=wsB(w,A.distanceTo(B),w); g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()))); const m=A.add(B).multiplyScalar(0.5); g.translate(m.x,m.y,m.z); set.push({g, c}); };
       const hw=y=>b+(t-b)*y/h;
