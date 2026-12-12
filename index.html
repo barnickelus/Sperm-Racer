@@ -46580,6 +46580,7 @@ function drawDial(dial, pend){
 const HW=22;                                       // road half-width
 const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const SERA_WASTE=!/[?&]seraphina=0\b/.test(location.search);   // Seraphina as a wasteland (see SERAPHINA — LAST GAS); ?seraphina=0 is Seraphina exactly as she stands
+const ROSALIE_ON=!/[?&]rosalie=0\b/.test(location.search);   // Rosalie pulled in her colour blocks at sundown (see ROSALIE — SUNDOWN AT SALT POINT); ?rosalie=0 is Rosalie exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -47000,8 +47001,12 @@ const TRACKS=[
      a high answer in the B. Produced in full as "Salt Water Taffy" (courseStyle; see the
      SONG_ENGINE). */
   {name:'Rosalie', exact:true, laps:4, shore:true, key:5, tempo:184, sky:0xead2b2, courseStyle:'courseRosalie',
+   saltDusk:ROSALIE_ON,   // pulled in her colour blocks at sundown (ROSALIE — SUNDOWN AT SALT POINT); ?rosalie=0, as she stands
    // a hot afternoon on the boards: the far end of the pier and the sea's lines wobble in the heat, under a thin glare the colour of the paper
-   lux:{bloom:1.08, thr:0.9, heat:1.2, heatNear:45, heatFar:300, mist:0.19, mistH:6, mistDen:0.002, mistCol:0xf3e6cc, mistWisp:0.35, mistGlow:0.3},
+   // (ROSALIE_ON, sundown: no glare and no paper mist; only what is truly brighter than white blooms, and the heat swims on the far
+   //  water only, so the middle distance where the wheel, the pavilion and the coaster stand stays a clean drawing)
+   lux:ROSALIE_ON ? {bloom:0.55, thr:1.0, heat:0.5, heatNear:260, heatFar:900}
+      : {bloom:1.08, thr:0.9, heat:1.2, heatNear:45, heatFar:300, mist:0.19, mistH:6, mistDen:0.002, mistCol:0xf3e6cc, mistWisp:0.35, mistGlow:0.3},
    song:{ name:"Rosalie's Boardwalk",
           mel: [4,null,7,9,    12,null,9,7,    5,null,9,7,    11,null,7,null],
           melB:[12,null,16,14, 12,null,9,12,   14,null,17,16, 14,null,11,null],
@@ -54316,7 +54321,7 @@ function shTerrain(F){
     const cx=x0+(ix0+ix1)/2*CS, cz=z0+(iz0+iz1)/2*CS, hx=(ix1-ix0)/2*CS, hz=(iz1-iz0)/2*CS;
     tg.boundingSphere=new T.Sphere(new T.Vector3(cx,(lo+hi)/2,cz), Math.hypot(hx,hz,(hi-lo)/2)+4);
     tiles.push(tg); }
-  const frag=`{ float y=vSW.y; float dist=length(vSW-cameraPosition);
+  const frag=shDusk() ? SHD_TERRAIN : `{ float y=vSW.y; float dist=length(vSW-cameraPosition);
       vec3 col=${arcL3(SH.SAND)};
       vec2 q=vSW.xz/1.7; vec2 qi=floor(q), qf=fract(q)-0.5; float r=shH(qi);
       float dd=length(qf+vec2(r-0.5,shH(qi+3.1)-0.5)*0.5);
@@ -54330,7 +54335,7 @@ function shTerrain(F){
     trackGroup.add(new T.Mesh(tg, hm)); }
   // the plain beyond the grid, a hair under it, and only landward of the beach
   const pg=new T.PlaneGeometry(7000,3600,1,1); pg.rotateX(-Math.PI/2);
-  const pl=new T.Mesh(pg, new T.MeshBasicMaterial({color:shLin(SH.SAND)}));
+  const pl=new T.Mesh(pg, new T.MeshBasicMaterial({color:shLin(shDusk()?SHD.SAND:SH.SAND)}));
   pl.position.set(0,0.35,40+1800); pl.frustumCulled=false; trackGroup.add(pl);
   return m;
 }
@@ -54397,7 +54402,7 @@ function shDeck(F, inS, isDeck, wideFn){
   const B=F.B, R=harbRnd(0xB0A4D), OUT=29.6;
   const runs=[]; { let cur=null; for(let i=0;i<STEPS;i++){ if(isDeck(i)){ if(!cur){ cur=[i,i]; runs.push(cur); } else cur[1]=i; } else cur=null; }
     if(runs.length>1 && runs[0][0]===0 && runs[runs.length-1][1]===STEPS-1){ const last=runs.pop(); runs[0][0]=last[0]-STEPS; } }
-  const tex=shDeckTex(), pp=[], pu=[], pi=[], fp=[], fi=[];      // all decks one mesh, all fascias another
+  const tex=shDusk()?shDeckTexSD():shDeckTex(), pp=[], pu=[], pi=[], fp=[], fi=[];      // all decks one mesh, all fascias another
   for(const [a,b] of runs){
     for(const side of [-1,1]){
       let v=0, prev=null; const base=pp.length/3;
@@ -54752,7 +54757,7 @@ function shScenery(F, inS){
       const ry=Math.atan2(s.t.x,s.t.z), sb=Math.sin(s.bank||0), lat=74, l=lat*inS;
       const x=s.p.x+s.n.x*l, z=s.p.z+s.n.z*l, gy=s.p.y+sb*l, h=10+R()*6, d=26;
       if(F.wide((i+step)%N)<60) break;
-      const red=R()<0.22, col=red?SH.RED:SH.PAPERL, fx=s.p.x+s.n.x*(lat-d/2)*inS, fz=s.p.z+s.n.z*(lat-d/2)*inS;
+      const r0=R(), red=r0<0.22, col=shDusk()?shDuskWall(r0*0.9):(red?SH.RED:SH.PAPERL), fx=s.p.x+s.n.x*(lat-d/2)*inS, fz=s.p.z+s.n.z*(lat-d/2)*inS;
       (red?B.red:B.paper).push({x, y:gy+h/2, z, s:d, sy:h, sz:w, ry, c:col});
       B.ink.push({x, y:gy+h+0.4, z, s:d+0.8, sy:0.8, sz:w+0.8, ry, c:SH.INK});
       // false front with the board on it, door and windows cut in ink, the striped awning
@@ -54860,8 +54865,8 @@ function shCarousel(F, inS, P, x, z){
    roofs and a door and two windows cut in ink, the odd one painted red; a water tower with
    the town's name on it; and on the west point a banded lighthouse on its rocks. */
 function shCottage(F, x, z, ry, R){
-  const B=F.B, w=10+R()*6, d=8+R()*4, h=5+R()*2.5, g=F.footAt(x,z,Math.max(w,d)*0.6)-0.2, red=R()<0.2;
-  (red?B.red:B.paper).push({x, y:g+h/2, z, s:w, sy:h, sz:d, ry, c:red?SH.RED:SH.PAPERL});
+  const B=F.B, w=10+R()*6, d=8+R()*4, h=5+R()*2.5, g=F.footAt(x,z,Math.max(w,d)*0.6)-0.2, r0=R(), red=r0<0.2;
+  (red?B.red:B.paper).push({x, y:g+h/2, z, s:w, sy:h, sz:d, ry, c:shDusk()?shDuskWall(r0):(red?SH.RED:SH.PAPERL)});
   B.roof.push({x, y:g+h, z, s:w*1.45, sy:5+R()*2.5, sz:d*1.5, ry, c:R()<0.75?SH.INK:SH.INK2});
   const fx=Math.sin(ry), fz=Math.cos(ry);
   B.ink.push({x:x+fx*(d/2+0.1), y:g+2.2, z:z+fz*(d/2+0.1), s:2, sy:4.2, sz:0.3, ry, c:SH.INK});
@@ -55014,6 +55019,267 @@ function shTick(P,t){
   if(P.coaster) shCoasterTick(P.coaster,dt);
   if(P.spin) for(const c of P.spin) c.g.rotation.y=t*c.w;
   if(P.boats) shBoatsTick(P.boats,t);
+}
+
+/* ============== ROSALIE — SUNDOWN AT SALT POINT (the poster pulled with its colour blocks) ============== *
+ * Rosalie as she stood was the key block alone: green drawing on cream paper, with the paper left bare across the sky,
+ * the sand and the road, so on an upright phone the three biggest shapes in the frame were all the lightest value there
+ * is and the bloom took the paper for light. In one sentence: the same linocut of the boardwalk and its pier, pulled at
+ * sundown with its colour blocks at last: a sky rolled from deep blue down to a burning gold horizon under the red sun,
+ * a deep blue sea with the sun's road laid across it in gold, the boards printed slate-blue in the evening shade, the
+ * dunes in gold sand, a row of striped bathing huts, and the green key block drawing over all of it.
+ *  · Behind ROSALIE_ON (the course's `saltDusk`): ?rosalie=0 builds her exactly as she stands. Every function above is
+ *    untouched; where one of them chooses between her two looks it keeps the original as its other arm, verbatim.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED: the same samples, deck, piles, rails, arcade, wheel and pavilion; only their ink
+ *    and paper change. The new pieces draw from harbRnd streams of their own, never Math.random.
+ *  · VALUE FIRST (light to dark): the horizon's gold band and the paper of walls, rails and foam; the gold sand; the sky's
+ *    warm half; the slate boards; the sky's blue top and the far town; the deep sea; the key block. The road is the
+ *    middle of the ladder, so the racers (warm, and lit warm from the sun) stand off it in value and in hue.
+ *  · Colours are written as they should SHOW: the dome and the sea write them raw, the batches decode them (shLin).
+ * ---------------------------------------------------------------------------------------------------------------- */
+const SHD={ SKY:[0xf8d97f,0xf5b95d,0xf09552,0xe2714f,0xbc566b,0x7f4f88,0x4d4a8f,0x2c3b7b,0x1d2b5c],   // the roll, horizon to zenith
+  SEA:0x183568, SEA2:0x234d88, SEAL:0x86a9d8, GLINT:0xf8d06a, TOWN:0x3b3068, TOWN2:0x52427e, HAZE:0xeaa06c,
+  BOARD:[0x6a7dab,0x6276a5,0x7084b1,0x6679a8], SEAM:0x1c2850, APRON:0x52648e, SAND:0xe1ab6b, WET:0xb88859,
+  HUT:[0xc63f2f,0x2f5aa0,0xe2ad49,0x163f2e,0xd9654f] };
+const shDusk=()=>!!(TRACKS[selTrack]||{}).saltDusk;
+// the far water, in the sky dome under the horizon and in the sea past ~300: banded deep blue, the sun's road gold in it
+const SHD_SEABAND=`
+  float shdWrap(float a){ return a-6.2831853*floor((a+3.14159265)/6.2831853); }
+  vec3 shSeaBandD(float D, float az, float t){
+    float w=log(max(D,1.0))*9.0+0.6*sin(az*5.0+log(max(D,1.0))*3.0)+t*0.05;
+    float f=fract(w), k=floor(w);
+    float j=fract(sin(k*91.7)*4375.85);
+    float path=smoothstep(0.26,0.05,abs(shdWrap(az-(${SH_SUN.az.toFixed(4)}))));
+    vec3 c=${arcG3(SHD.SEA)};
+    if(f>0.30+0.25*j && f<0.42+0.25*j) c=${arcG3(SHD.SEA2)};
+    float sl=0.10*smoothstep(1500.0,300.0,D)+0.16*path;
+    if(f>0.70 && f<0.70+sl) c=mix(${arcG3(SHD.SEAL)},mix(${arcG3(SHD.GLINT)},${arcG3(SH.RED)},step(0.62,j)),step(0.05,path));
+    return c; }`;
+/* THE SKY, rolled. A split-fountain roll is the printmaker's one gradient: two or three inks laid on the brayer side by
+   side and rolled into each other. Here it is stepped, as a cut block would hold it, into nine bands with wandering cut
+   edges and the gouge's strokes of each band carried up into the next; the warm half reaches higher toward the sun. The
+   disc keeps its cloud bands and wears a ring of bare paper, so it reads against any band. Clouds on the sun's side are
+   dark bars against the glow; on the land side they are lit gold. The town on the land horizon is in the far blue, its
+   windows lit. Under the horizon: the far water on the sea side, the haze on the land side. */
+function shSkySD(){
+  const S=SHD.SKY, band=S.map((h,i)=>i?`c=mix(c,${arcG3(h)},step(${(i-0.5).toFixed(1)},k));`:`vec3 c=${arcG3(h)};`).join(' ');
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:{ uT:SH_T },
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uT;
+      float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y); }
+      ${SHD_SEABAND}
+      vec3 roll(float k){ ${band} return c; }
+      void main(){
+        vec3 d=normalize(vP-cameraPosition);
+        float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.z,d.x);
+        vec3 PAP=${arcG3(SH.PAPERL)}, RED=${arcG3(SH.RED)}, INK=${arcG3(SH.INK)};
+        float la=shdWrap(az-1.5708), land=step(abs(la),1.62);
+        float sw=0.5+0.5*cos(shdWrap(az-(${SH_SUN.az.toFixed(4)})));
+        if(el<0.0){ float D=max(cameraPosition.y,4.0)/max(-el,0.0004); vec3 cs=shSeaBandD(D,az,uT);
+          if(land>0.5 && el>-0.02) cs=${arcG3(SHD.HAZE)}; if(el>-0.0012) cs=INK;
+          gl_FragColor=vec4(cs,1.0); return; }
+        // the roll: five warm bands within 'span' of the horizon, then the blues
+        float span=mix(0.17,0.42,sw*sw);
+        float e=el/span*5.0+0.16*sin(az*7.0+el*24.0)+0.07*sin(az*23.0+1.3);
+        float f=fract(e);
+        float row=floor(el*230.0), rf=fract(el*230.0);
+        float seg=floor(az*14.0+h21(vec2(row,1.0))*7.0);
+        float st=step(1.0-0.5*f*f, h21(vec2(row,seg)))*step(rf,0.55)*step(0.5,f);
+        vec3 c=roll(floor(e)+st);
+        c*=1.0-0.035*vn(vec2(az*9.0,el*14.0));
+        // cloud bars: dark against the glow on the sun's side, lit on the land's
+        vec3 cloud=mix(${arcG3(SHD.SKY[5])},${arcG3(SHD.SKY[1])},smoothstep(0.55,0.25,sw));
+        if(el>0.07 && el<0.24) for(int k=0;k<6;k++){ float fk=float(k), a0=0.4+fk*1.07+uT*0.0016, e0=0.085+0.11*fract(fk*0.618+0.1);
+          float dd=shdWrap(az-a0)*cos(el), ln=0.26+0.30*fract(fk*0.37);
+          float th=0.0040+0.0022*fract(fk*0.71)-0.0030*smoothstep(ln*0.55,ln,abs(dd));
+          if(abs(dd)<ln && abs(el-e0+0.004*sin(dd*9.0+fk))<th) c=cloud; }
+        // the sun, in sun-relative angle: x across (scaled by cos el), y up
+        float dz=shdWrap(az-(${SH_SUN.az.toFixed(4)}))*cos(el), ey=el-${SH_SUN.el.toFixed(4)};
+        if(abs(dz)<1.0 && ey<0.36){
+        float rr=length(vec2(dz,ey)), R=${SH_SUN.r.toFixed(4)};
+        if(rr>R && rr<R+0.016) c=PAP;
+        else if(rr>R+0.027 && rr<R+0.034) c=PAP;
+        if(rr<=R){
+          vec3 sunC=RED*(1.0-0.05*vn(vec2(dz*60.0,ey*60.0)));
+          float fl=step(0.80,h21(floor(vec2(dz,ey)*900.0)))*step(0.6,vn(vec2(dz,ey)*40.0));
+          sunC=mix(sunC,${arcG3(SHD.SKY[1])},fl*0.55);
+          float cut=0.0;
+          for(int k=0;k<6;k++){
+            float fk=float(k);
+            float y0=-0.155+fk*0.042+0.008*sin(fk*2.3);
+            float th=0.0075+0.004*fract(fk*0.618);
+            float x0=-0.42+0.10*fract(fk*0.37+0.2), x1=0.10+0.22*fract(fk*0.73+0.4);
+            float bump=0.0028*abs(sin(dz*95.0+fk*1.7));
+            float inY=step(abs(ey-y0),th*0.5+bump);
+            float ends=step(x0,dz)*step(dz,x1);
+            float cap=step(length(vec2((dz-x0)*0.35,ey-y0)),th*0.75)+step(length(vec2((dz-x1)*0.35,ey-y0)),th*0.75);
+            cut=max(cut,max(inY*ends,min(cap,1.0))); }
+          c = cut>0.5 ? ${arcG3(SHD.SKY[0])} : sunC; }
+        }
+        // the town on the land horizon, in the far blue: roofs, the odd tree, a tower; its windows lit
+        if(land>0.5 && el<0.05){
+          float hill=0.010+0.012*vn(vec2(az*6.0,1.0))+0.005*vn(vec2(az*23.0,4.0));
+          float crown=0.008*smoothstep(0.5,0.0,abs(fract(az*55.0)-0.5))*step(0.45,h21(vec2(floor(az*55.0),2.0)));
+          float bx=floor(az*70.0), hb=0.016+0.012*h21(vec2(bx,3.0))*step(0.45,h21(vec2(bx,7.0)));
+          float town=hb*smoothstep(0.75,0.2,abs(shdWrap(az-1.25)));
+          float top=max(hill+crown,town)*smoothstep(1.62,1.25,abs(la));
+          if(el<top){ c=${arcG3(SHD.TOWN)};
+            if(town>hill+crown && el>hill+crown && el<top-0.0016){ c=${arcG3(SHD.TOWN2)};
+              if(h21(floor(vec2(az*360.0,el*300.0)))>0.86) c=${arcG3(SHD.GLINT)}; } }
+        }
+        if(el<0.0012) c=INK;
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  const m=new T.Mesh(new T.SphereGeometry(1150,64,32), mat); m.frustumCulled=false; return m;
+}
+/* THE SEA, in the blue block: the same carved strokes in rows along the shore, the same swells and foam, printed deep
+   blue with a lighter blue for the long strokes; in the sun's road (the water between you and the disc) the strokes are
+   gold and vermilion and come closer together. */
+function shSeaSD(){
+  const mat=new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:{ uT:SH_T },
+    vertexShader:`varying vec3 vW; void main(){ vW=(modelMatrix*vec4(position,1.0)).xyz;
+      gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
+    fragmentShader:`
+      varying vec3 vW; uniform float uT;
+      float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      ${SHD_SEABAND}
+      void main(){
+        vec2 dv=vW.xz-cameraPosition.xz; float D=length(dv), az=atan(dv.y,dv.x);
+        float path=smoothstep(0.24,0.04,abs(shdWrap(az-(${SH_SUN.az.toFixed(4)}))));
+        float zz=vW.z+5.0*sin(vW.x*0.012+uT*0.21)+2.5*sin(vW.x*0.041-uT*0.33);
+        float P=9.0, row=floor(zz/P), fy=fract(zz/P);
+        float L=30.0+30.0*h21(vec2(row,1.7));
+        float sx=vW.x/L+h21(vec2(row,3.1))*9.0+uT*0.03*(h21(vec2(row,5.3))-0.5);
+        float si=floor(sx), fx=fract(sx);
+        float on=step(0.32-0.24*path,h21(vec2(si,row)));
+        float w=(0.10+0.10*h21(vec2(si,row+4.0))+0.06*path)*pow(max(sin(3.14159*fx),0.0),0.7)*on;
+        float aa=0.02+D*0.0009;
+        float stroke=1.0-smoothstep(w-aa,w+aa,abs(fy-0.5));
+        vec3 near=${arcG3(SHD.SEA)};
+        near=mix(near,${arcG3(SHD.SEA2)},step(0.62,h21(vec2(row,8.0)))*step(fy,0.30));
+        vec3 sc=mix(${arcG3(SHD.SEAL)},mix(${arcG3(SHD.GLINT)},${arcG3(SH.RED)},step(0.7,h21(vec2(si,row+9.0)))),step(0.05,path));
+        near=mix(near,sc,stroke*(1.0-smoothstep(160.0,300.0,D)));
+        float sh=10.0*sin(vW.x/300.0)+6.0*sin(vW.x/97.0+1.0);
+        float t=sh-vW.z;
+        if(t<32.0){ float ph=fract((t+uT*2.2)/9.0+0.15*sin(vW.x*0.03));
+          float fb=step(ph,0.22+0.20*smoothstep(32.0,0.0,t));
+          near=mix(near,${arcG3(SH.PAPERL)},fb*smoothstep(32.0,8.0,t)); }
+        vec3 c=mix(near, shSeaBandD(D,az,uT), smoothstep(240.0,420.0,D));
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  const g=new T.PlaneGeometry(3400,3400,1,1); g.rotateX(-Math.PI/2);
+  const m=new T.Mesh(g, mat); m.position.set(0,0,-200); m.frustumCulled=false;
+  return m;
+}
+/* THE BOARDS, printed slate-blue: four planks a sheet in slightly different pulls of the blue, their seams in the key
+   block with a hairline of bare paper along one lip where the low sun catches it, butt joints and nails on an irregular
+   cadence, the odd carved grain. The hem as before: the heavy ink rule, the vermilion line, the comb of board ends. */
+function shRoadTexSD(){ return shTex('roadD',128,512,(g,W,H)=>{
+  const R=harbRnd(0x5E0B), TAU=Math.PI*2, P=[0,33,64,95,128];
+  for(let k=0;k<4;k++){ g.fillStyle=shCss(SHD.BOARD[k]); g.fillRect(P[k],0,P[k+1]-P[k],H); }
+  for(let k=1;k<4;k++){ const x0=P[k];
+    g.fillStyle='rgba(28,40,80,0.85)';
+    for(let y=0;y<H;y+=4){ if(R()<0.15) continue; g.fillRect(x0+Math.sin(y*TAU*2/H+k)*0.6-0.4, y, 1.6, 4); }
+    g.fillStyle='rgba(242,226,198,0.55)';
+    for(let y=0;y<H;y+=4){ if(R()<0.45) continue; g.fillRect(x0+Math.sin(y*TAU*2/H+k)*0.6+1.4, y, 0.9, 4); } }
+  g.fillStyle='#163f2e';
+  for(let y=2;y<H;y+=7){ const l=(y/7)%3===0?9:5; g.fillRect(16,y,l,1.4); g.fillRect(W-16-l,y,l,1.4); }
+  for(let k=1;k<3;k++){ const a=P[k]+1.5, b=P[k+1];
+    let y=R()*160; while(y<H){ g.fillStyle='rgba(28,40,80,0.8)'; g.fillRect(a,y,b-a,1.2);
+      g.fillStyle='rgba(242,226,198,0.5)'; g.fillRect(a,y+1.2,b-a,0.7);
+      g.fillStyle='rgba(28,40,80,0.9)'; g.beginPath(); g.arc(a+3.2,y+3.6,0.9,0,6.3); g.fill(); g.beginPath(); g.arc(b-3.2,y+3.6,0.9,0,6.3); g.fill();
+      y+=150+R()*220; } }
+  g.globalAlpha=0.22; g.strokeStyle='#f2e2c6'; g.lineWidth=0.8;
+  for(let i=0;i<16;i++){ const k=1+((R()*2)|0), x=P[k]+3+R()*(P[k+1]-P[k]-6), y0=R()*H, L=40+R()*120, ph=R()*6;
+    g.beginPath(); for(let y=0;y<=L;y+=6){ const yy=(y0+y)%H, xx=x+Math.sin(y*0.05+ph)*1.4; if(y===0||yy<6) g.moveTo(xx,yy); else g.lineTo(xx,yy); } g.stroke(); }
+  g.globalAlpha=1;
+  g.fillStyle='#163f2e'; g.fillRect(0,0,9,H); g.fillRect(W-9,0,9,H);
+  g.fillStyle='#c63f2f'; g.fillRect(11.5,0,3.4,H); g.fillRect(W-14.9,0,3.4,H);
+  g.fillStyle='#f2e2c6'; for(const y of [60,316]) g.fillRect(W/2-2.5,y,5,64);
+}); }
+// the apron deck: the same blue a pull darker, wider quieter planks, the deck's own edge in ink
+function shDeckTexSD(){ return shTex('deckD',128,256,(g,W,H)=>{
+  const R=harbRnd(0xDEC5);
+  g.fillStyle=shCss(SHD.APRON); g.fillRect(0,0,W,H);
+  for(let x=10;x<W-4;x+=13+((R()*3)|0)){ g.fillStyle='rgba(28,40,80,0.7)'; for(let y=0;y<H;y+=4){ if(R()<0.2) continue; g.fillRect(x,y,1.0,4); }
+    let y=R()*160; while(y<H){ g.fillRect(x+0.8,y,12,0.9); y+=130+R()*160; } }
+  g.fillStyle='#163f2e'; g.fillRect(0,0,4,H); g.fillRect(W-4,0,4,H);
+}); }
+// Sundown over the sea: a gold key out of the sun low in the north, the sky's blue as the fill from above and the
+// boards' slate from below, and a cool rim, so the racers stand warm on the cool road
+function applyShoreDusk(){
+  hemi.color.setHex(0xffe6cc); hemi.groundColor.setHex(0x6a78a8); hemi.intensity=0.82;
+  sun.color.setHex(0xffc890);  sun.intensity=1.05; sun.position.copy(SH_LIGHT).multiplyScalar(200).setY(150);
+  rim.color.setHex(0x9fb0ff);  rim.intensity=0.45; rim.position.set(-SH_LIGHT.x*150,50,-SH_LIGHT.z*150);
+  fill.color.setHex(0xffffff); fill.intensity=0.0; fill.position.set(0,0,0);
+  flesh.color.setHex(0xffffff);flesh.intensity=0.0; flesh.position.set(0,0,0);
+}
+// the land in gold sand: stippled near, a wet band at the waterline ruled in the sea's blue, the cut doing the rest
+const SHD_TERRAIN=`{ float y=vSW.y; float dist=length(vSW-cameraPosition);
+      vec3 col=${arcL3(SHD.SAND)};
+      vec2 q=vSW.xz/1.7; vec2 qi=floor(q), qf=fract(q)-0.5; float r=shH(qi);
+      float dd=length(qf+vec2(r-0.5,shH(qi+3.1)-0.5)*0.5);
+      col=mix(col,SH_INKC,(1.0-smoothstep(0.09,0.15,dd))*step(0.66,r)*(1.0-smoothstep(70.0,210.0,dist))*0.85);
+      if(y<0.9){ float l=shLn(vSW.z+3.0*sin(vSW.x*0.05),2.6,0.32); col=mix(${arcL3(SHD.WET)},${arcL3(SHD.SEA)},l*0.8*(1.0-smoothstep(80.0,200.0,dist))); }
+      diffuseColor.rgb=col; }`;
+// Salt Point's walls at sundown, from the draw that used to choose red or paper (so the town stands where it stood):
+// a red house in five, then blue, gold, coral, and paper for the rest
+const shDuskWall=r=>r<0.2?SH.RED:r<0.36?SHD.HUT[1]:r<0.5?SH.GOLD:r<0.58?SHD.HUT[4]:SH.PAPERL;
+/* THE BATHING HUTS: a row of them on the sand below the boardwalk's seaward rail along the opening straight, in groups
+   of three to seven with gaps between, each hut a block of one colour (red, blue, gold, green, coral; never two the same
+   side by side) under a dark hipped roof, its cream door to the boards, one in three with a striped awning and the odd
+   pennant. They stand outside the 28.2 line by twelve units at least, on the sand, and go into the course's own box,
+   roof, awning and flag families, so they cost no draw of their own.
+   THE KITES: seven, over the dunes either side of the land road, in the band of sky an upright phone sees over the
+   horizon: a diamond in one colour on a keyline, a tail of bows, and a string down to a stake on the dune, all of it
+   outside the corridor in plan. The diamond and the bows flutter on the course's sway, and nothing else moves. */
+function shDuskDress(F, inS, P){
+  const B=F.B, R=harbRnd(0x5D05E), N=STEPS, S=SAMP, H=SHD.HUT;
+  const near=(L,x,z,r)=>L.some(v=>Math.hypot(v.x-x,v.z-z)<r);
+  // the huts: one row along the top of the beach, under the boardwalk's seaward rail and on between the pier's two
+  // legs, where the opening straight looks; their doors face the town. Gaps where the road, an umbrella or a
+  // lifeguard's stand is in the way, and a gap every few huts.
+  let last=-1, run=0, placed=0;
+  for(let x=-930; x<660;){
+    const w=9+R()*2.5, dp=7.5+R()*1.5, h=9+R()*2.8, z=shShore(x)+92+R()*7;
+    if(F.clear(x,z,Math.max(w,dp)*0.75)<10 || near(B.umbR,x,z,10) || near(B.umbG,x,z,10) || near(B.paper,x,z,9)){ x+=6; run=0; continue; }
+    const g=F.footAt(x,z,Math.max(w,dp)*0.6)-0.2;
+    let k=(R()*H.length)|0; if(k===last) k=(k+1+((R()*(H.length-1))|0))%H.length; last=k;
+    B.paper.push({x, y:g+h/2, z, s:w, sy:h, sz:dp, c:H[k]});
+    B.roof.push({x, y:g+h, z, s:w*1.24, sy:4+R()*1.5, sz:dp*1.32, c:R()<0.8?SH.INK:SH.REDD});
+    B.paper.push({x, y:g+3.0, z:z+dp/2+0.12, s:3.1, sy:6.0, sz:0.3, c:SH.PAPERL});          // the door, to the town
+    B.ink.push({x, y:g+4.2, z:z+dp/2+0.26, s:1.4, sy:1.6, sz:0.25, c:SH.INK});
+    if(R()<0.34) B.awn.push({x, y:g+h*0.8, z:z+dp/2+1.7, s:w*0.86, sy:0.4, sz:3.4, rx:0.42, c:0xffffff});
+    if(R()<0.3){ B.ink.push({x, y:g+h+6, z, s:0.3, sy:5, sz:0.3, c:SH.INK});
+      B.flag.push({x:x+1.6, y:g+h+7.7, z, s:3.2, sy:1.8, sz:0.2, sw:0.5, c:R()<0.5?SH.RED:SH.PAPERL}); }
+    placed++; run++; x+=w+2.4+R()*2.4;
+    if(run>=3+((R()*5)|0)){ run=0; last=-1; x+=26+R()*70; } }
+  // the kites: each set where the road is looking from a chosen sample, 230 to 340 on and off to one side, never
+  // over a corridor, its stake further out from the road than the kite
+  const KC=[SH.PAPERL,SHD.HUT[1],SH.GOLD,SH.RED,SHD.SEAL,SHD.HUT[4],SH.PAPERL], kites=[];
+  const at=[0.585,0.640,0.688,0.735,0.781,0.828,0.876];
+  at.forEach((u,q)=>{ const s=S[Math.round((u+(R()-0.5)*0.01)*N)%N], sd=q%2?1:-1;
+    let x=0, z=0, ok=false;
+    for(let tr=0;tr<12 && !ok;tr++){ const D=230+R()*110, lat=sd*(30+R()*46);
+      x=s.p.x+s.t.x*D+s.n.x*lat; z=s.p.z+s.t.z*D+s.n.z*lat; ok=F.clear(x,z,16)>=1; }
+    if(!ok) return;
+    const nr=F.SJ[F.nearest(x,z)], ax=x-nr.x, az=z-nr.z, al=Math.hypot(ax,az)||1, sx=x+ax/al*32, sz=z+az/al*32;   // the stake: away from the road
+    if(F.clear(sx,sz,2)<1) return;
+    const g=F.footAt(x,z,8), sg=F.groundAt(sx,sz), ky=g+24+R()*14, ry=Math.atan2(-s.t.x,-s.t.z)+(R()-0.5)*0.5, c=KC[q];
+    kites.push({x, y:ky, z, s:6.2, sy:8.6, sz:1.1, rx:-0.26, ry, rz:(R()-0.5)*0.3, sw:1.4, c});
+    B.ink.push(Object.assign(shLeg(new T.Vector3(x,ky-8.1,z), new T.Vector3(sx,sg+0.6,sz), 0.16, SH.INK), {iw:0.4}));
+    B.ink.push({x:sx, y:sg+0.9, z:sz, s:0.6, sy:1.8, sz:0.6, c:SH.INK});
+    // the tail: bows down a lazy curve below the diamond, alternating colours
+    for(let k=1;k<=6;k++){ const f=k/6, tx=x-ax/al*f*3+Math.sin(f*3+q)*3, tz=z-az/al*f*3+Math.cos(f*3+q)*3;
+      B.flag.push({x:tx, y:ky-8.4-f*17, z:tz, s:3.0, sy:1.5, sz:0.3, ry, rz:(k%2?0.45:-0.45), sw:1+f*1.4, c:k%2?SH.RED:SH.PAPERL}); }
+  });
+  if(kites.length) shBatch(new T.OctahedronGeometry(1,0), kites, {name:'kite', noChunk:true, sway:true, ink:0.0032, inkMax:1.6});
+  P.dusk={huts:placed, kites:kites.length};
 }
 
 /* ============== NEON VECTOR KIT (Vera) ============== *
@@ -69041,6 +69307,8 @@ function buildTrack(idx){
   if(TRACKS[idx].bit8) scene.fog.color.setHex(PIX_HOR).convertSRGBToLinear();
   // Rosalie: the land fades into the sheet, which the dome writes raw, so the fog takes it decoded
   if(TRACKS[idx].shore) scene.fog.color.setHex(SH.PAPER).convertSRGBToLinear();
+  // (at sundown the land fades, from further out, into the apricot haze the rolled sky stands on at the land horizon)
+  if(TRACKS[idx].saltDusk){ scene.fog.color.setHex(SHD.HAZE).convertSRGBToLinear(); scene.fog.near=520; scene.fog.far=1400; }
   hanaGrain(!!TRACKS[idx].hana || !!TRACKS[idx].shore || !!TRACKS[idx].victoria);   // the paper overlay: on for the two prints, off for every other build
   // Stacey: the land fades, a little, toward a lavender haze (decoded, as the domes write raw)
   if(TRACKS[idx].testcard) scene.fog.color.setHex(TC_HOR).convertSRGBToLinear();
@@ -69101,7 +69369,7 @@ function buildTrack(idx){
   if(hana) applyHanaLighting();          // likewise
   if(eden) applyEdenLighting();          // likewise: a moon, and the garden's own glow
   if(tc) applyTcLighting();              // likewise: a neutral key, bar-coloured rims
-  if(sho) applyShoreLighting();          // likewise: the low sun over the sea
+  if(sho) (TRACKS[idx].saltDusk ? applyShoreDusk : applyShoreLighting)();   // likewise: the low sun over the sea (at sundown, gold on the racers)
   FELT_NOTCH=null;                       // set again, for Aurora only, in the felt branch
   FELT_FIT=false;                        // likewise, for Felicia only
   FELT_LAKE=null;                        // likewise
@@ -69238,7 +69506,7 @@ function buildTrack(idx){
     TRACK_PULSE.tc={}; tcHour(TRACK_PULSE.tc, 0);
   } else if(sho){
     // Rosalie: the printed sky, the shore's ground grid, the sea, the deck and its piles (LINOCUT KIT)
-    skyDome=shSky(); trackGroup.add(skyDome);
+    skyDome=TRACKS[idx].saltDusk ? shSkySD() : shSky(); trackGroup.add(skyDome);
     const tunIdx=(TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]);
     const dA=Math.floor(0.95*STEPS), dB=Math.floor(0.558*STEPS);
     const isDeck=i=>i>=dA||i<=dB;
@@ -69247,7 +69515,7 @@ function buildTrack(idx){
     // the deck is wide along the opening straight, where the shops stand on it
     SK.wide=i=>{ const s=SAMP[i]; return (s.p.z>120 && s.p.z<200 && s.p.x<120) ? 96 : 49.6; };
     shTerrain(SK);
-    trackGroup.add(shSea());
+    trackGroup.add(TRACKS[idx].saltDusk ? shSeaSD() : shSea());
     SK.runs=shDeck(SK, innerSign, isDeck, SK.wide);
     TRACK_PULSE.shore={};
   } else if(eden){
@@ -70117,7 +70385,7 @@ function buildTrack(idx){
   if(tc){ rt=tcRoadTex(); let L=0; for(let i=0;i<STEPS;i++) L+=SAMP[i].p.distanceTo(SAMP[(i+1)%STEPS].p);
     rt.repeat.set(1, Math.round(L/70)/40); }
   // Rosalie: 38 sheets a lap (an integer, so the planks close at the line)
-  if(sho){ rt=shRoadTex(); rt.repeat.set(1, 38/40); }
+  if(sho){ rt=TRACKS[idx].saltDusk ? shRoadTexSD() : shRoadTex(); rt.repeat.set(1, 38/40); }
   if(hana){ rt=hanaRoadTex(); rt.repeat.set(1, 1.25);
     const [a,b]=HK.tunIdx[0], rc2=[];
     for(let i=0;i<=LAST;i++){ const k=Math.max(0,Math.min(1,(i-a)/10+0.2,(b-i)/10+0.2));
@@ -72022,6 +72290,7 @@ function buildTrack(idx){
     Object.assign(TRACK_PULSE.vic, vicScenery(innerSign, ccx, ccz, vicTun));
   } else if(sho){
     Object.assign(TRACK_PULSE.shore, shScenery(SK, innerSign));
+    if(TRACKS[idx].saltDusk) mcpIsolate(()=>shDuskDress(SK, innerSign, TRACK_PULSE.shore), 113);   // sundown: the bathing huts and the kites (ROSALIE — SUNDOWN AT SALT POINT)
     shFlush(SK);                          // every pile, post, plank and roof above
   } else if(hana){
     const P=hanaScenery(HK, innerSign);
