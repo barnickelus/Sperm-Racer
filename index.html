@@ -93882,7 +93882,7 @@ const CLJ_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
   vpars:'attribute vec3 aZT; varying vec3 vZT;', vmain:' vZT=aZT;',
   fpars:'varying vec3 vZT; uniform float uCljTurn; uniform vec4 uNeoSq;',
   fmain:`{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd);
-    const vec3 HAIR=${V('#b0602c')}, HAIRD=${V('#7a3a18')}, EDGE=${V('#5a2a10')}, RED=${V('#c23a2c')}, REDD=${V('#8a2018')},
+    const vec3 HAIR=${V('#c85a22')}, HAIRD=${V('#8a3a14')}, EDGE=${V('#5a2410')}, RED=${V('#c23a2c')}, REDD=${V('#8a2018')},
       DEN=${V('#3f6cb0')}, DENL=${V('#6a92cc')}, DEND=${V('#2a4a80')}, BRASS=${V('#f2c64a')}, INK=${V('#1a0f0a')};
     if(uNeoSq.z<0.99 && z>-4.9){
       float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uCljTurn), sn=sin(uCljTurn); vec3 d=vec3(e*sd, e*up, z/${RZ});
@@ -93891,7 +93891,7 @@ const CLJ_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
       // THE BEARD: a horseshoe round the face (rho: how far round from the face's centre; psi: which way, 0 up, pi under the
       // chin), from just under the lip round the jaw and up the sides; its outer edge in shaggy points, longest under the chin
       float rho=acos(clamp(r.z,-1.0,1.0)), psi=atan(abs(r.x), r.y), lo=-cos(psi);
-      float r1=0.86-0.3*smoothstep(0.0,1.0,lo), wB=0.4+0.22*smoothstep(0.0,1.0,lo);
+      float r1=0.7-0.2*smoothstep(0.0,1.0,lo), wB=0.5+0.34*smoothstep(0.0,1.0,lo);
       float tz=abs(fract(psi*4.6+0.25)*2.0-1.0), tz2=abs(fract(psi*7.0)*2.0-1.0);
       float dO=rho-(r1+wB+(0.05+0.12*smoothstep(-0.2,0.9,lo))*(1.0-tz));
       float dI=r1-0.035*(1.0-tz2)-rho;
@@ -93938,13 +93938,18 @@ function cljHair(col){
     const [tg, f]=tplStrand(pts, 14, 7, u=>0.52*Math.pow(1-u,0.7)+0.05); parts.push([tg, col, f]); if(!tip && i===11) tip=new T.Vector3(...pts[4]); }
   return { parts, tip:tip||new T.Vector3(0,HEAD_CY-1.5,-3.5), root:new T.Vector3(0, HEAD_CY+2.4, -0.6) };
 }
-function cljHairPaint(geo){ const col=geo.attributes.color, fx=geo.attributes.aFlex, dk=dbLin('#6a3014'), lt=dbLin('#e0904a'), c=new T.Color();   // dark at the roots, sun-bleached at the ends
-  for(let i=0;i<col.count;i++){ const u=fx.getX(i); c.setRGB(col.getX(i),col.getY(i),col.getZ(i)).lerp(dk, 0.55*Math.max(0,1-u/0.3)).lerp(lt, 0.5*Math.max(0,(u-0.55)/0.45)); col.setXYZ(i,c.r,c.g,c.b); } }
+function cljHairPaint(geo){ const col=geo.attributes.color, fx=geo.attributes.aFlex, dk=dbLin('#9a4418'), lt=dbLin('#f8a850'), c=new T.Color();   // dark at the roots, sun-bleached at the ends
+  for(let i=0;i<col.count;i++){ const u=fx.getX(i); c.setRGB(col.getX(i),col.getY(i),col.getZ(i)).lerp(dk, 0.45*Math.max(0,1-u/0.3)).lerp(lt, 0.6*Math.max(0,(u-0.5)/0.5)); col.setXYZ(i,c.r,c.g,c.b); } }
 /* THE HAT, from the base of its crown (y up, z to the front, x to his left): an oval to sit over the long head, a woven crown
    pinched at the front, creased and slumped; a band; a brim shoved up hard at the front, drooping round the sides and the
    back, frayed in a zig-zag at the edge with a bite torn out. Kinds (aK) for KIT_HAT: 1 the woven crown, 4 the brim (it lifts
    and flutters), 0 plain colour (the band, the patch, the hole, the tufts, the rope). pv: how far back of the crown's centre
    it tips about (the back of the brim on the back of his head); jugA: where round the brim the jug's rope runs off it */
+// his hat's material: the kit's (KIT_HAT), with the underside of the straw kept warm and light (the front of the brim is shoved up,
+// so its underside is what a front view sees: in the kit's shade for an underside it read as a dark olive)
+const CLJ_HAT_FS=KIT_HAT_FS.replace('if(!fr) c*=0.6;', 'if(!fr) c*=vec3(0.9,0.84,0.74);');
+function cljHatMat(){ return dbShader(KIT_HAT_VS, CLJ_HAT_FS, { uInk:{value:dbLin(DB_INK)}, uSag:{value:new T.Vector3()}, uFlap:{value:new T.Vector3()},
+  uRow:{value:[new T.Color(),new T.Color(),new T.Color(),new T.Color()]}, uPrint:{value:new T.Color(1,1,1)} }, { vertexColors:true, side:T.DoubleSide }); }
 const CLJ_HAT={ p:[0.05, HEAD_CY+2.28, -0.3], rx:-0.1, rz:0.09, s:1.05, ez:1.42, ezB:1.28, rIn:2.3, rOut:4.85, pv:3.5, jugA:-2.3 };
 const cljSm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
 const CLJ_CROWN=[[2.3,-0.35],[2.32,0.5],[2.27,1.3],[2.1,2.0],[1.78,2.5],[1.25,2.78],[0.62,2.86],[0.01,2.8]];
@@ -94025,14 +94030,14 @@ function cljArmGeo(skin){ return tonyKeep('cljArm', ()=>{
   toonHandAdd((g,m,c)=>add(g,m,c,1), {pose:'grip', size:1.12}, skin, null, new T.Matrix4().makeTranslation(0,0.2-0.62*1.12,0));
   const g=kingMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0), 16); return g; }); }
 const CLJ_STALK_PT={ rest:-0.12, pass:-0.42, yeehaw:-0.45, win:-0.45, hoedown:-0.45, fire:-0.3, boost:-0.5, angry:0.1, take:0.9, hit:0.6, klonk:0.6, tired:0.7,
-  lose:0.85, droop:0.85, whistle:0.25, passed:0.38, check:-0.12, back:-0.12, blow:0.45, jug:0.45, wary:0.4 };
+  lose:0.85, droop:0.85, whistle:0.25, passed:0.38, check:-0.12, back:-0.12, blow:0.12, jug:0.12, wary:0.4 };
 const _cA=new T.Vector3(), _cB=new T.Vector3(), _cC=new T.Vector3(), _cD=new T.Vector3(), _cE=new T.Vector3(), _cQ=new T.Quaternion(), _cQ2=new T.Quaternion(), _cUp=new T.Vector3(0,1,0),
   _cM=new T.Matrix4(), _cEu=new T.Euler(), _cS=new T.Vector3(), _cF=new T.Vector3();
 function cljDress(g, K, X){
   const ud=g.userData, rig=X.rig, S=X.S, skin=X.skin.clone().convertSRGBToLinear();
   if(ud.glow) ud.glow.material.color.multiplyScalar(0.75);
   const rigB=new T.Group(); rigB.name='clj-body-rig'; g.add(rigB); S.rigB=rigB;   // (squashes with the head, does not turn with the face: the arm)
-  const hat=new T.Group(); hat.name='clj-hat'; hat.rotation.order='YXZ'; rig.add(hat); const hm=new T.Mesh(cljHatGeo(), kitHatMat()); hm.name='clj-hat-straw'; hat.add(hm);
+  const hat=new T.Group(); hat.name='clj-hat'; hat.rotation.order='YXZ'; rig.add(hat); const hm=new T.Mesh(cljHatGeo(), cljHatMat()); hm.name='clj-hat-straw'; hat.add(hm);
   const pm=tonyPropMat();
   const jug=new T.Group(); jug.name='clj-jug'; rig.add(jug); const jm=new T.Mesh(cljJugGeo(), pm); jug.add(jm);
   const cork=new T.Mesh(cljCorkGeo(), pm); cork.name='clj-cork'; jug.add(cork);
@@ -94205,7 +94210,7 @@ function cljTick(o, R, now, dt, S, C, q){
     for(let i=0;i<2;i++) emit(mp.x, mp.y, mp.z, {color:i?0x9ad8ff:0x3a8cff, life:0.32, vx:Math.sin(hd)*bk+(dbRnd(S)-0.5)*4, vy:2+dbRnd(S)*3, vz:Math.cos(hd)*bk+(dbRnd(S)-0.5)*4, s0:2.4-i*0.8, s1:0.5, op:0.9}); }
   // ---- the rings of sound: one up out of the jug on every blow, rising, left behind as he goes, swelling and gone
   if(!P){
-    if(D.puffNow){ const mp=_cC.set(0,0.3,0).applyQuaternion(D.jug.quaternion).add(D.jug.position).applyMatrix4(D.rig.matrix); cljRing(D, now, mp, _cD.set(0,1,0.25), 6, 0.35, 1.9, 1.15); }
+    if(D.puffNow){ const mp=_cC.set(0,0.3,0).applyQuaternion(D.jug.quaternion).add(D.jug.position).applyMatrix4(D.rig.matrix); cljRing(D, now, mp, _cD.set(-0.75,0.5,0.45), 7, 0.35, 1.9, 1.15); }   // (out to his right, away from his face)
     const RP=D.RU.uRP.value, RQ=D.RU.uRQ.value, dz=(0.6+spd*0.11)*dt;
     D.ring.forEach((r,i)=>{ const a=now-r.t0;
       if(!r.on || a>r.life || a<0){ r.on=false; RP[i].set(0,0,0,0); RQ[i].set(0,0,0,0); return; }
@@ -94213,7 +94218,7 @@ function cljTick(o, R, now, dt, S, C, q){
       RP[i].set(r.p.x, r.p.y, r.p.z, r.s0+(r.s1-r.s0)*(1-(1-t)*(1-t)));
       RQ[i].set(r.ax+0.15*Math.sin(a*3+r.ph), r.ay, 0.12*Math.sin(a*9+r.ph), 0.9*Math.min(1,a/0.08)*Math.pow(1-t,1.2)); }); }
   else { const RP=D.RU.uRP.value, RQ=D.RU.uRQ.value; for(let i=0;i<RMJ_RN;i++){ RP[i].set(0,0,0,0); RQ[i].set(0,0,0,0); }
-    if(jb){ D.rig.updateMatrix(); const mp=_cC.copy(D.jp).add(_cD.set(0,1.6,0.4)).applyMatrix4(D.rig.matrix); RP[0].set(mp.x, mp.y, mp.z, 1.0); RQ[0].set(-1.2,0,0,0.85); } }
+    if(jb){ D.rig.updateMatrix(); const mp=_cC.copy(D.jp).add(_cD.set(-2.4,0.9,0.7)).applyMatrix4(D.rig.matrix); RP[0].set(mp.x, mp.y, mp.z, 0.9); RQ[0].set(-0.5,-1.0,0,0.85); } }
   // ---- the klonk's star on his crown
   { const t=(now-(D.starT==null?-9:D.starT))/0.4, on=!P && t>0 && t<1, gs=on?Math.sin(Math.PI*t):0; D.star.visible=on || (P && down);
     if(D.star.visible){ const tp=_cC.set(0.1, 2.9, -0.2).applyMatrix4(hat.matrix); D.star.position.copy(tp); D.star.scale.setScalar(P ? 3.6 : 4.6*gs); cljFaceCam(D.star); D.star.rotateZ(P ? 0.3 : t*3); D.star.material.uniforms.uK.value=P ? 1 : gs; } }
@@ -94226,7 +94231,7 @@ function cljTick(o, R, now, dt, S, C, q){
     D.stalk.position.set(cx, cy, headSurfZ(cx, cy)-0.08);
     D.stalk.quaternion.setFromUnitVectors(_cUp, _cC.set(Math.sin(yw)*Math.cos(p2), -Math.sin(p2), Math.cos(yw)*Math.cos(p2))); }
 }
-const CLJ=Object.assign({}, NEO, { skin:[25,0.66,0.67], tuftCol:'#a8582a', browL:0.68, browTh:0.24, flexK:0.7, ev:CLJ_EV, list:CLJ_LIST,
+const CLJ=Object.assign({}, NEO, { skin:[25,0.66,0.67], tuftCol:'#e07a30', browL:0.68, browTh:0.24, flexK:0.7, ev:CLJ_EV, list:CLJ_LIST,
   face:{ mth:'#4a1a14', wht:'#fbf6ea', blush:'#ef7a62', frk:'#b8602e' }, faceFS:CLJ_FACE_FS, hairGloss:[0.12,0.14,0,0],
   paint:(g,lin)=>kitPaint(g, lin, '#f6caa0', '#c87a4c', '#dc9a68'), skinFx:CLJ_SKIN_FX, hair:cljHair, hairPaint:cljHairPaint, dress:cljDress, tick:cljTick,
   // his manner (THE NEO ACTOR): slow and suspicious, at half time, while he waits and cruises: a slow chew on his stalk, a
