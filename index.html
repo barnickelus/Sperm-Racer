@@ -4563,6 +4563,25 @@ const MUSIC_STYLES={
               drums:{kick:[0,5],snare:[6]}, bass:[0,0,-3,-5], hihat:1, beatGroup:3, tempoMul:0.95, station:'83.2 OVERTONE GALLOP',
               mel: [12,null,null,14,null,16, 19,null,null,null,null,null, 21,null,19,16,null,null, 14,null,12,14,null,null],
               melB:[16,null,19,21,null,null, null,null,null,19,null,null, 16,null,null,14,null,16, 19,null,null,null,null,null] },
+  /* Sledge Ruckus's own record, "Full Tank, Empty World" (see SONG_ENGINE): heavy metal for a road war at the end of the
+     world. Double-tracked drop-C rhythm guitars (gallops, chugs, stabs), twin lead guitars a third apart, a bass on the riff,
+     a big kit with double-kick runs, a war party of drums and engines, and a gang that only shouts "HEY!" and "HOO!" (an
+     original record, in C minor at 168 bpm). It is also Seraphina's course record (courseSeraphina, below). The grid fields
+     are the first two bars of the twin guitars' hook over a gallop, for the shared code that reads every style (the victory
+     fanfare). */
+  sledge:   { engine:'wasteMetal', inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
+              drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5, station:'93.3 RUST & RUIN',
+              mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
+              melB:[15,null,null,null, null,null,14,null, 12,null,null,null, 10,null,11,null] },
+  /* Seraphina's COURSE station: the same record, "Full Tank, Empty World" (see SONG_ENGINE), as the wasteland's own song. It is
+     in C, Seraphina's key, so it plays untransposed. `course` marks it as a course song (Seraphina's courseStyle points here: see
+     the line after TRACKS, and ?seraphina=0 for the course as she stood). With Sledge driving it is his own record already on
+     the air, so the final lap's handover is a jump on its own line (see THE HANDOVER). The grid fields are his. */
+  courseSeraphina:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
+              inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
+              drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5,
+              mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
+              melB:[15,null,null,null, null,null,14,null, 12,null,null,null, 10,null,11,null] },
   /* The Winston Irie luck dragon — the first PRODUCED station. `engine` hands the whole
      station to SONG_ENGINE (see "Seven Scales" below): a mixed, spaced, arranged roots/dub
      record instead of this grid. The grid fields stay only so the shared code that reads
@@ -5021,6 +5040,7 @@ FINAL_LAP_CUE.rayBegay=46;                                  // the Second Build'
 FINAL_LAP_CUE.pharaoh=42;                                   // the Second Build's last two bars (the frame drum in sixteenths, the sistrum rolling, the riser, "ha" cut shorter and higher, everybody's "hey!", the harp running up, a breath of dark) → Full Sun, the second drop
 FINAL_LAP_CUE.spartan=50;                                   // the Second Build's last two bars (the snare's roll, the riser, the trumpet's signal, "la" cut shorter and higher, everybody's "e-le-LEU!" on two taps and a clang, the dark) → Hot Gates, the second drop
 FINAL_LAP_CUE.khan=46;                                       // the Second Build's last two bars (the drum in sixths, the roll, the riser, the whistle stuttered higher, "hey! hey! HOO!", the dark) → Thunder, the second drop
+FINAL_LAP_CUE.sledge=74;                                     // the Build's last two bars (B-flat stabs and "HEY!", a roll, a rig revving; A, the twin guitars running up D harmonic minor to a scream, "HEY!", half a beat of dark) → the Last Chorus, a whole step up
 /* A COURSE RECORD WITH ITS OWN FINALE. A course record whose style says `finale` is written to the end of its run and
    follows the driver there (Nova's "T-Minus": the countdown on the ten hoops, the nova at the star). While it is the
    record on the air it keeps the air: no hand-over to the racer's station at the banner or at the line, no heartbeat
@@ -5062,6 +5082,8 @@ function handOver(styleId, bar, lift){
   if(st.engine===cur){                               // the record already playing: it jumps to its cue on its own line
     songFor=styleId;
     if(b==null){ note('stay', null); return; }      // (no cue: it plays on where it is)
+    const sg=SONG_ENGINE.songs[cur];               // (already past its cue and into the climax it opens: it plays on, not back. Sledge's record says so: song.holds)
+    if(sg && typeof sg.holds==='function' && sg.holds(out.bar, b)){ note('stay', null); return; }
     if(out.cut(at, {bar:b})==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }
     note('jump', at); return; }
   if(out.cut(at)==null){ note('cut', asked); switchSong(styleId, bar, lift); return; }   // the course record goes out on its line...
@@ -5196,8 +5218,10 @@ function startProducedStation(tk, late){
   let h=producedStations[id];
   if(!h || h.ctx!==actx){                           // level 0.38 = about -20 LUFS, level with the grid stations
     h=SONG_ENGINE.produceStation(actx, masterGain, song, {lite:isTouch, level:0.38}); h.ctx=actx; producedStations[id]=h; }
-  const k=((musicRoot%12)+12)%12;
-  h.setKey(curStyle.course ? 0 : (k>6?k-12:k));    // a course record is already in its course's key
+  const k=((musicRoot%12)+12)%12, cs=courseStyleId();
+  // a course record is already in its course's key; so is a racer's own record when it IS this course's record (Sledge
+  // Ruckus's on Seraphina): his station and the course's play it in one key, and the handover between them keeps it
+  h.setKey((curStyle.course || (cs && MUSIC_STYLES[cs].engine===id)) ? 0 : (k>6?k-12:k));
   const fresh=late ? late.fresh : (state!=='race' || performance.now()-tStart<2000), bar0=late ? late.bar : songBar;
   if(fresh) producedResume={};
   const at=late ? null : songAt;                    // (handed in on a beat: it comes in there, at once; see THE HANDOVER)
@@ -47022,6 +47046,7 @@ const TRACKS=[
          [-610,3,200],[-760,3,200],[-814,3,200],[-850,3,200],[-888.3,3.39,192.4],[-920.7,4.41,170.7],[-942.4,5.85,138.3],[-950,7.5,100],
          [-942.4,9.15,61.7],[-920.7,10.59,29.3],[-888.3,11.61,7.6],[-850,12,0],[-814,12,0],[-736,12,0]]},
 ];
+{ const s=TRACKS.find(t=>t.name==='Seraphina'); if(s && !/[?&]seraphina=0\b/.test(location.search)) s.courseStyle='courseSeraphina'; }
 // Samples per course. 700 everywhere except where a course asks for more (Eve's run is ~26k
 // units long and carries 2,600 to keep the same ~10-unit spacing). Set on EVERY buildTrack.
 let STEPS=700;
