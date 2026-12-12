@@ -1,0 +1,182 @@
+
+  // ---------- THE BIRDS: Tony and Vinny themselves (makeCell), flown on this world's own physics and drawn by their kit ----------
+  // The kit (tglTick) reads a racer record the way the race fills it: in the air or not, how fast, climbing or sinking,
+  // gliding or stooping, how many wingbeats, how high over the ground; it never writes. A free flier (r._free) has no road.
+  const FLT={ CRUISE:170, SLOW:85, FAST:230, DIVE:430, CLIMB:80, SINK:-9, DROP:-120, TURN:1.35, WALK:30, PADDLE:18, FLAP:0.34, GRAV:150 };
+  function makeBird(id){
+    const t=SPERM_TYPES.find(q=>q.id===id); if(!t) return null;
+    const o=makeCell(t.hue, t.id); o.traverse(c=>{ c.frustumCulled=false; });
+    const r={id:t.id, name:t.name, hue:t.hue, you:false, spd:0, boostT:0, drift:0, driftDir:0, driftCharge:0, hop:0, slip:0, spinT:0, megaT:0, celebT:0, item:null,
+      phase:0, wob:1.3, x:0, y:0, z:0, head:0, idx:null, prog:null, lap:0, total:0, air:false, _li:id==='vinnyCorvo'?1:0, _bank:0, finished:false, place:1, skill:1, _glance:0, flick:0,
+      flier:true, _free:true, _fedge:0, vy:0, glide:0, stoop:0, flapN:0, flapK:1, flyLaunch:'flap', _flyOwn:false, surfY:0, loseT:0, obj:o};
+    add(o);
+    const B={id, o, r, name:id==='tonyGull'?'Tony':'Vinny', full:t.name, gull:id==='tonyGull', mode:'ground', v:0, vy:0, flapT:0, gk:'deck', g:MAP.DECK_Y, airT:0, groundT:0, ai:{}, wet:0, bob:Math.random()*6};
+    return B;
+  }
+  function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; }
+  function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()) sfxWing(0.5); }
+  const me=()=>W.birds[W.me], mate=()=>W.birds[1-W.me];
+  // one step of one bird under an input {turn, pitch, flapHeld, flapPress, dive, landPress} (a player's or the companion's)
+  function birdStep(B, I, dt){
+    const r=B.r, F=FLT;
+    if(B.mode==='air'){
+      B.airT+=dt; B.groundT=0;
+      const slow=1+0.6*(1-clamp((B.v-F.SLOW)/(F.CRUISE-F.SLOW),0,1));
+      r.head=wrapA(r.head+I.turn*F.TURN*slow*dt);
+      r._bank+=(I.turn*0.62*(I.dive?0.5:1)-r._bank)*Math.min(1,4*dt);
+      // up and down: climbing on the wings, sinking in a glide, dropping, or the stoop
+      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : F.SINK;
+      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 40);
+      B.vy+=(tvy-B.vy)*Math.min(1,(I.dive?1.4:2.4)*dt);
+      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+44; B.v+=24; flap(B,1); }
+      let tv=I.dive ? F.DIVE : I.pitch>0.1 ? 140 : I.pitch<-0.1 ? F.FAST : F.CRUISE;
+      if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW;
+      B.v+=(tv-B.v)*Math.min(1,(B.v>tv?0.7:0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
+      // the wings: a beat whenever he climbs, holds the flap, or has slowed; held open in a glide; folded in the stoop
+      B.flapT-=dt; const working=!I.dive && (I.pitch>0.1 || I.flapHeld || B.v<120 || B.vy>12);
+      if(working && B.flapT<=0) flap(B, I.flapHeld?1:0.87);
+      r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
+      // move, and meet what is there
+      const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; let ny=r.y+B.vy*dt;
+      const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
+      if(feet<g){
+        if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
+          const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
+          r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v*=0.45; B.vy=Math.max(B.vy,30); ny=r.y;
+          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, PICK(B.gull?['Oof!','Who put that there?','My pompadour!']:['Ow! Hey!','Fuggedaboutit...','That wall moved!']), 1.6); } }
+        } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
+          r.x=nx; r.z=nz; land(B, g, groundKind(nx,nz)); return; }
+      } else { r.x=nx; r.z=nz; r.y=ny; }
+      if(r.y>MAP.CEIL){ r.y=MAP.CEIL; B.vy=Math.min(B.vy,0); }
+      // the world's edge: the air turns him gently back toward the shore
+      const ex=r.x<MAP.X0+600 ? 1 : r.x>MAP.X1+1800 ? -1 : 0, ez=r.z<MAP.Z0-800 ? 1 : r.z>MAP.Z1-400 ? -1 : 0;
+      if(ex||ez){ const want=Math.atan2(ex||(-Math.sin(r.head)*0.1), ez||(-Math.cos(r.head)*0.1)); r.head=wrapA(r.head+clamp(wrapA(want-r.head),-1,1)*1.6*dt); if(B===me() && (!W.edgeT || W.t-W.edgeT>8)){ W.edgeT=W.t; toast(B.name+' won’t go further: the boardwalk is this way.'); } }
+      r.surfY=groundAt(r.x,r.z); r.air=true; r._flyOwn=true; r.flyLaunch='flap';
+      r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);
+    } else {
+      B.groundT+=dt; B.airT=0; r._bank*=Math.max(0,1-6*dt); r.glide=0; r.stoop=0; r.air=false; r._flyOwn=false;
+      const water=B.mode==='water';
+      r.head=wrapA(r.head+I.turn*(water?1.4:2.6)*dt);
+      const tv=I.pitch>0.1 ? (water?FLT.PADDLE:FLT.WALK)*I.pitch : I.pitch<-0.1 ? -12 : 0;
+      B.v+=(tv-B.v)*Math.min(1,7*dt);
+      if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, PICK(['Bah! Wet feathers!','Crows don’t swim, pal.','Get me outta here!']), 2); return; }
+      if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundAt(nx,nz), k2=groundKind(nx,nz);
+        if(g2>B.g+7){ B.v=0; }                                               // a step too high: he stops at it
+        else if(g2<B.g-9 && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); return; }   // off the edge: he spreads his wings
+        else { r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
+      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0); r.surfY=B.g;
+      r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
+    }
+    r.vy=B.mode==='air'?B.vy:0;
+  }
+  function land(B, g, k){ const r=B.r, hard=B.vy<-140;
+    B.g=g; B.gk=k; B.mode=k==='sea'?'water':'ground'; r.y=g+HOVER_H+(B.mode==='water'?-5:0); r.surfY=g; B.v=Math.min(B.v*0.15, 20); B.vy=0; r.air=false; r._flyOwn=false;
+    if(B.mode==='water') splash(B); else if(hard) burst(r.x,r.y-1,r.z,0xe8dcc0,8,30,0.4,4);
+    if(B===me()){ sfxLand(); if(k==='rail'||k==='lamp') hint('Perched. Watch the people; Space to fly on.'); }
+    sightNear(B, true); }
+  function takeOff(B){ const r=B.r; B.mode='air'; B.vy=58; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1); r.y+=2; B.airT=0; }
+  function splash(B){ const r=B.r; burst(r.x,1,r.z,0xeaf6ff,14,40,0.6,5); if(B===me()) sfxSplash(); }
+
+  // the companion: on the leader's wing in the air; down beside him when he lands, and pottering about; up again when he goes
+  const _ci={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
+  function companion(B, L, dt){
+    const r=B.r, A=B.ai, I=_ci; I.turn=0; I.pitch=0; I.flapHeld=false; I.flapPress=false; I.dive=false; I.landPress=false; I.slow=false;
+    const lr=L.r, dx0=lr.x-r.x, dz0=lr.z-r.z, dist=Math.hypot(dx0,dz0);
+    if(dist>3200 || !isFinite(r.x)){ birdPlace(B, lr.x-Math.sin(lr.head)*60+Math.cos(lr.head)*40, lr.z-Math.cos(lr.head)*60-Math.sin(lr.head)*40, lr.head); if(L.mode==='air'){ B.mode='air'; r.y=lr.y+10; B.v=L.v; } return; }
+    if(L.mode==='air'){
+      if(B.mode!=='air'){ A.wait=(A.wait||0)+dt; if(A.wait>0.5 || dist>120){ A.wait=0; takeOff(B); } return birdStep(B,I,dt); }
+      // a wingman's slot: off his left shoulder, a little behind and above; he flies to it
+      const s=Math.sin(lr.head), c=Math.cos(lr.head), side=A.side||(A.side=1);
+      const tx=lr.x-s*36+c*side*44, tz=lr.z-c*36-s*side*44, ty=lr.y+8+Math.sin(W.t*0.7)*6;
+      const dx=tx-r.x, dz=tz-r.z, d=Math.hypot(dx,dz), fwd=dx*Math.sin(r.head)+dz*Math.cos(r.head);
+      const want=d>8 ? Math.atan2(dx,dz) : lr.head;
+      r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.2,-2.2,2.2)*dt); r._bank+=(clamp(wrapA(want-r.head),-1,1)*0.6-r._bank)*Math.min(1,4*dt);
+      B.v+=((L.v+clamp(fwd*1.2,-70,160))-B.v)*Math.min(1,2.5*dt); B.v=clamp(B.v,50,FLT.DIVE+60);
+      B.vy+=(clamp((ty-r.y)*2.2,-320,140)-B.vy)*Math.min(1,3*dt);
+      B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0) flap(B,0.87);
+      r.glide=(!working && !L.r.stoop)?1:0; r.stoop=L.r.stoop && B.vy<-60 ? 1 : 0;
+      const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, ny=r.y+B.vy*dt, g=groundAt(nx,nz);
+      if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=40*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,30); } }
+      else { r.x=nx; r.z=nz; r.y=ny; }
+      r.air=true; r._flyOwn=true; r.surfY=groundAt(r.x,r.z); r.spd=clamp(B.v*0.72,20,175); r.vy=B.vy; B.mode='air'; return;
+    }
+    // the leader is down: find a spot beside him (where the ground is as high as his: the same roof, the same rail) and go to it
+    if(!A.spot || W.t-(A.spotT||0)>6 || Math.hypot(A.spot[0]-lr.x, A.spot[1]-lr.z)>70){
+      A.spotT=W.t; let best=null;
+      for(let k=0;k<10;k++){ const a=lr.head+(k%2?1:-1)*(0.9+0.25*k), d=22+k*3, x=lr.x+Math.sin(a)*d, z=lr.z+Math.cos(a)*d; if(Math.abs(groundAt(x,z)-L.g)<3){ best=[x,z]; break; } }
+      A.spot=best||[lr.x-Math.sin(lr.head)*26, lr.z-Math.cos(lr.head)*26]; }
+    const dx=A.spot[0]-r.x, dz=A.spot[1]-r.z, d=Math.hypot(dx,dz), gs=groundAt(A.spot[0],A.spot[1]);
+    if(B.mode==='air'){
+      const want=Math.atan2(dx,dz); r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.4,-2.6,2.6)*dt);
+      B.v+=(clamp(d*1.1,40,220)-B.v)*Math.min(1,2*dt);
+      const ty=gs+HOVER_H+clamp(d*0.35,0,200); B.vy+=(clamp((ty-r.y)*2,-160,120)-B.vy)*Math.min(1,3*dt);
+      B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0) flap(B,0.87);
+      r.glide=1; r.stoop=0;
+      let nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; if(d<B.v*dt){ nx=A.spot[0]; nz=A.spot[1]; }
+      const ny=r.y+B.vy*dt, g=groundAt(nx,nz);
+      if(ny-HOVER_H<=g+0.5 && (d<30 || Math.abs(g-gs)<3)){ r.x=nx; r.z=nz; land(B,g,groundKind(nx,nz)); return; }
+      if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=50*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H; } } else { r.x=nx; r.z=nz; r.y=ny; }
+      r.air=true; r._flyOwn=true; r.surfY=groundAt(r.x,r.z); r.spd=clamp(B.v*0.72,20,175); r.vy=B.vy; return;
+    }
+    // on the ground: walk to the spot; there, look about (at the leader now and then), peck, preen
+    if(Math.abs(gs-B.g)>12 || d>260){ takeOff(B); return; }
+    if(d>10){ I.turn=clamp(wrapA(Math.atan2(dx,dz)-r.head)*2,-1,1); I.pitch=Math.abs(wrapA(Math.atan2(dx,dz)-r.head))<0.8?1:0.2; }
+    else { A.idle=(A.idle||0)+dt; if(A.idle>2.5+Math.random()*3){ A.idle=0; A.look=wrapA(Math.atan2(lr.x-r.x,lr.z-r.z)+(Math.random()-0.5)*1.6); }
+      if(A.look!=null) I.turn=clamp(wrapA(A.look-r.head)*1.5,-1,1); }
+    birdStep(B, I, dt);
+  }
+
+  // ---------- the rig: what the race's syncObjects does for one racer, for these two (their kit thinks it is in a race) ----------
+  const _oFwd2=new T.Vector3(), _oUp2=new T.Vector3(), _oRt2=new T.Vector3(), _oTU2=new T.Vector3(), _oB2=new T.Matrix4(), _wUp2=new T.Vector3(0,1,0);
+  function birdSync(B, dt, now){
+    const r=B.r, o=B.o, ud=o.userData;
+    o.position.set(r.x, r.y, r.z);
+    const lk=(socialLook(r,o,dt,true), r._lk);
+    const headAngle=r.head+(r.slip||0)+(lk ? lk.tw : 0), rollAngle=-(r.slip||0)*0.5-(r._bank||0)*0.85;
+    if(lk){ const p=lk.pp; o.scale.set(1-0.5*p, 1+p, 1-0.5*p); if(lk.hy>0 && !r.air) o.position.y+=lk.hy; } else o.scale.setScalar(1);
+    _oFwd2.set(Math.sin(headAngle),0,Math.cos(headAngle)); _oUp2.copy(_wUp2).applyAxisAngle(_oFwd2, rollAngle);
+    _oRt2.crossVectors(_oUp2,_oFwd2).normalize(); _oTU2.crossVectors(_oFwd2,_oRt2).normalize(); _oB2.makeBasis(_oRt2,_oTU2,_oFwd2); o.quaternion.setFromRotationMatrix(_oB2);
+    if(lk) poseLook(o, lk);
+    r.phase+=dt*(4+Math.abs(r.spd)*0.06); let amp=2.4+Math.min(4.5,Math.abs(r.spd)*0.035);
+    { const F=ud.flow; if(F){ flowDrive(o, r, dt); F.ampS=F.ampS==null?amp:F.ampS+(amp-F.ampS)*Math.min(1,dt*5); amp=F.ampS; } }
+    wiggleTail(o, r.phase, amp, 0, null);
+    const h=ud.head && ud.head.material, be=ud.baseEmissive; if(h && h.emissive && be) h.emissive.copy(be);
+    const mo=ud.mouth, mb=ud.mouthBase;
+    if(mo && mb){ let fx=1, fy=1; if(lk){ fx=lk.mx; fy=lk.my; } if(B.sayT>0){ fx=0.9; fy=1.3+0.3*Math.sin(W.t*18); }
+      mo.scale.x+=(mb.x*fx-mo.scale.x)*Math.min(1,12*dt); mo.scale.y+=(mb.y*fy-mo.scale.y)*Math.min(1,12*dt);
+      if(lk){ if(ud._mrz0===undefined) ud._mrz0=mo.rotation.z; mo.rotation.z=ud._mrz0+lk.mrz; } mouthClear(o, mo, mb); }
+    const pu=ud.pupils; if(pu){ pu[0].rotation.z=0; pu[1].rotation.z=0; if(lk) lkPupils(ud, lk); }
+    const ey=ud.eyes; if(ey && lk){ const k=Math.min(1,26*dt); ey[1].scale.y+=(((lk.wk>0)?0.12:lk.lidR*lk.blink)-ey[1].scale.y)*k; ey[0].scale.y+=((lk.lidL*lk.blink)-ey[0].scale.y)*k; }
+    try{ if(ud.tick) ud.tick(o, r, now); if(ud.sway) updateSway(o, r, now); if(ud.scarf) updateScarf(o, r, now); if(ud.flow) flowFlush(o, dt); }
+    catch(e){ if(!B.fault){ B.fault=true; console.warn('acw bird', e); } }
+    const gl=ud.glow; if(gl){ gl.visible=false; } if(ud.flame) for(const f of ud.flame){ f.visible=false; }
+  }
+  // the kit, run as if in a race: it reads the game's state and its racers (the two of them, for the moment)
+  function birdsTick(dt, now){
+    const st0=state, rc0=racers, rt0=raceTime; state='race'; racers=W.birds.map(b=>b.r); raceTime=100;
+    try{ for(const B of W.birds) birdSync(B, dt, now); }
+    finally{ state=st0; racers=rc0; raceTime=rt0; }
+  }
+
+  // ---------- THE CAMERA: behind and above the bird you fly; drag to look round; nearer on the ground, to watch ----------
+  const _cT=new T.Vector3(), _cP=new T.Vector3(), _cL=new T.Vector3();
+  function camTick(dt, snap){
+    const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2;
+    const tall=Math.max(0, 1-camera.aspect);   // (a phone held upright: the lens stands further back and a little higher, and sees wider)
+    const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : 0.56+0.1*tall;   // (standing: over the hats, looking down at the two of them)
+    if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
+    const yawT=r.head+Math.PI+C.dyaw;
+    if(snap || !C.init){ C.yaw=yawT; C.pitch=baseP; C.dist=baseD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
+    C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air?2.6:4)*dt); C.pitch+=((baseP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
+    C.dist+=(baseD-C.dist)*Math.min(1,2.5*dt);
+    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(r.y-C.ly)*k; C.lz+=(r.z-C.lz)*k;
+    if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }
+    const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
+    let D=C.dist; const cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
+    // pull in where a building stands between the lens and the bird
+    for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundAt(x,z)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }
+    _cP.set(_cT.x+Math.sin(C.yaw)*cp*D, _cT.y+sp*D, _cT.z+Math.cos(C.yaw)*cp*D);
+    const gy=groundAt(_cP.x,_cP.z)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3;
+    camera.position.copy(_cP); camera.lookAt(_cT);
+    const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
+  }

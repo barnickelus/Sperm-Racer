@@ -1,0 +1,245 @@
+
+  // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
+  const CSS=`
+  body.acw-on #ui, body.acw-on #fx, body.acw-on #start, body.acw-on #hzdeck{display:none !important;}
+  #acw{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:"Bodoni Moda",Georgia,serif;color:#141016;user-select:none;-webkit-user-select:none;}
+  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock";gap:8px 10px;align-items:start;}
+  #acw .plate{grid-area:plate;justify-self:start;background:#f3e3c0;border:3px solid #141016;border-radius:10px;padding:6px 14px 7px;box-shadow:4px 4px 0 #141016;transform:rotate(-1.2deg);}
+  #acw .plate b{display:block;font:400 22px/1.05 Monoton,"Bodoni Moda",serif;color:#a3301f;letter-spacing:.02em;}
+  #acw .plate i{display:block;font:italic 700 15px/1.2 "Bodoni Moda",serif;color:#2c3a6b;}
+  #acw .who{grid-area:who;justify-self:start;margin-left:2px;font:italic 700 15px/1.2 "Bodoni Moda",serif;background:rgba(243,227,192,.9);border:2px solid #141016;border-radius:8px;padding:3px 10px;}
+  #acw .who small{font-weight:400;opacity:.75;}
+  #acw .btns{grid-area:btns;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;}
+  #acw button{font:700 14px/1 "Bodoni Moda",serif;color:#141016;background:#f3e3c0;border:2.5px solid #141016;border-radius:999px;padding:8px 13px;box-shadow:3px 3px 0 #141016;cursor:pointer;min-height:38px;}
+  #acw button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
+  #acw button.red{background:#d6452f;color:#f6eee0;}
+  #acw .clock{grid-area:clock;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:rgba(243,227,192,.9);border:2px solid #141016;border-radius:8px;padding:4px 10px;}
+  #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}
+  #acw .toast.on{transform:translate(-50%,0);}
+  #acw.covered{visibility:hidden;}
+  #acw .toast b{display:block;font:700 19px/1.2 "Bodoni Moda",serif;color:#a3301f;}
+  #acw .toast small{display:block;font:italic 400 14px/1.3 "Bodoni Moda",serif;margin-top:2px;}
+  #acw .help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(251,244,228,.93);border:2.5px solid #141016;border-radius:12px;padding:8px 16px;font:400 13.5px/1.5 "Bodoni Moda",serif;text-align:center;max-width:94vw;}
+  #acw .help b{font-weight:700;} #acw .help kbd{font:700 12px/1 "Space Mono",monospace;background:#141016;color:#f3e3c0;border-radius:4px;padding:2px 5px;margin:0 1px;}
+  #acw .hint{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);font:italic 700 15px/1.2 "Bodoni Moda",serif;background:rgba(20,16,22,.78);color:#f3e3c0;border-radius:8px;padding:5px 12px;opacity:0;transition:opacity .4s;}
+  #acw .hint.on{opacity:1;}
+  #acw .journal{position:absolute;right:12px;top:104px;width:min(330px,86vw);max-height:68vh;overflow:auto;background:#fbf4e4;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:10px 14px;pointer-events:auto;display:none;}
+  #acw .journal.on{display:block;}
+  #acw .journal h3{margin:0 0 6px;font:400 17px/1.2 Monoton,serif;color:#a3301f;}
+  #acw .journal li{list-style:none;font:400 14px/1.35 "Bodoni Moda",serif;padding:4px 0;border-bottom:1px dashed rgba(20,16,22,.3);}
+  #acw .journal li.no{opacity:.45;font-style:italic;} #acw .journal ul{margin:0;padding:0;}
+  #acw .journal li small{display:block;font-style:italic;opacity:.8;}
+  #acw .load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#2c3a6b;color:#f3e3c0;pointer-events:auto;}
+  #acw .load b{font:400 clamp(28px,6vw,54px)/1.1 Monoton,serif;color:#f0c050;text-align:center;} #acw .load i{font:italic 700 18px/1.4 "Bodoni Moda",serif;margin-top:10px;}
+  #acw .stick{position:absolute;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;background:rgba(243,227,192,.35);border:3px solid rgba(20,16,22,.7);pointer-events:auto;touch-action:none;display:none;}
+  #acw .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f3e3c0;border:3px solid #141016;}
+  #acw .pads{position:absolute;right:18px;bottom:22px;display:none;gap:10px;align-items:flex-end;pointer-events:auto;}
+  #acw .pads button{min-width:66px;min-height:66px;border-radius:50%;font-size:14px;touch-action:none;}
+  #acw.touch .stick, #acw.touch .pads{display:flex;} #acw.touch .stick{display:block;}
+  #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
+  /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
+  @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
+    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock{font-size:13px;padding:3px 8px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
+  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . .";} #acw .btns{justify-content:center;}
+    #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} }
+  `;
+  function hudBuild(){
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS; document.head.appendChild(s); }
+    const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
+    el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
+      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
+      <div class="clock"></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><ul></ul></div>
+      <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
+      <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
+    document.body.appendChild(el); W.hud=el;
+    el.querySelector('.help').innerHTML=isTouch
+      ? '<b>Stick</b> steer and climb &middot; <b>Flap</b> beat the wings (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around'
+      : '<kbd>W</kbd><kbd>S</kbd> climb / dive down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Space</kbd> flap &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+    el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
+    // the touch stick and pads
+    const st=el.querySelector('.stick'), kn=st.querySelector('i'); W.stick={x:0,y:0,id:null};
+    const sm2=e=>{ const r=st.getBoundingClientRect(); let x=(e.clientX-(r.left+r.width/2))/(r.width/2), y=(e.clientY-(r.top+r.height/2))/(r.height/2); const l=Math.hypot(x,y); if(l>1){ x/=l; y/=l; } W.stick.x=x; W.stick.y=y; kn.style.transform=`translate(${x*40}px,${y*40}px)`; };
+    st.addEventListener('pointerdown', e=>{ e.preventDefault(); st.setPointerCapture(e.pointerId); W.stick.id=e.pointerId; sm2(e); });
+    st.addEventListener('pointermove', e=>{ if(W.stick.id===e.pointerId) sm2(e); });
+    const su=e=>{ if(W.stick.id!==e.pointerId) return; W.stick.id=null; W.stick.x=W.stick.y=0; kn.style.transform=''; };
+    st.addEventListener('pointerup', su); st.addEventListener('pointercancel', su);
+    W.pad={};
+    el.querySelectorAll('.pads button').forEach(b=>{ const k=b.dataset.p;
+      b.addEventListener('pointerdown', e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); if(!W.pad[k]) W.pressed.add('pad:'+k); W.pad[k]=true; });
+      const up=e=>{ W.pad[k]=false; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); });
+    hudWho(); hudSights(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
+  }
+  function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
+  function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
+  function hudSights(){ if(!W.hud) return; const n=Object.keys(W.sights).length; W.hud.querySelector('[data-a="journal"]').textContent='Sights '+n+'/'+SIGHTS.length;
+    W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); }
+  function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>t.classList.remove('on'), note?5200:2600); }
+  function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am');
+    if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
+  function act(a){
+    if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
+    else if(a==='time') dayNext();
+    else if(a==='journal'){ W.hud.querySelector('.journal').classList.toggle('on'); }
+    else if(a==='sound'){ W.mute=!W.mute; W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
+    else if(a==='help'){ W.help=!W.help; W.hud.querySelector('.help').style.display=W.help?'':'none'; }
+    else if(a==='exit'){ if(W.solo) coverShow(); else exit(); }
+  }
+
+  // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
+  const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help'};
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t']);
+  function onKey(e){
+    if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k=(e.key||'').toLowerCase();
+    // (in the game of its own no key ever reaches the races' handlers: their arrows would flip the course behind the world)
+    if(W.cover){ e.stopImmediatePropagation();
+      if(k===' '||k==='enter'){ e.preventDefault(); const fb=e.target && e.target.closest && e.target.closest('#acwcover [data-b]'); if(e.type==='keydown' && !e.repeat) coverFly(fb ? +fb.dataset.b : W.me); }
+      return; }
+    if(!USED.has(k) && !KEYMAP[k]){ if(W.solo) e.stopImmediatePropagation(); return; }   // (the browser's own keys, F5 and the like, still answer)
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.type==='keydown'){ if(!W.keysDown.has(k)) W.pressed.add(k); W.keysDown.add(k);
+      if(e.repeat) return;
+      if(KEYMAP[k]) act(KEYMAP[k]);
+      else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
+      else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
+      else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
+    else W.keysDown.delete(k);
+  }
+  function onBlur(){ W.keysDown.clear(); }
+  function onPtr(e){
+    if(!W.on) return; const cv=renderer.domElement, C=W.cam;
+    if(e.type==='pointerdown'){ if(e.target!==cv && e.target!==W.hud) return; C.drag={x:e.clientX, y:e.clientY, id:e.pointerId}; }
+    else if(e.type==='pointermove'){ if(!C.drag || C.drag.id!==e.pointerId) return; const dx=e.clientX-C.drag.x, dy=e.clientY-C.drag.y; C.drag.x=e.clientX; C.drag.y=e.clientY;
+      C.dyaw-=dx*0.006; C.dpitch=clamp(C.dpitch+dy*0.004,-0.6,1.1); C.dragT=W.t; }
+    else { if(C.drag && C.drag.id===e.pointerId) C.drag=null; }
+  }
+  function onWheel(e){ if(!W.on) return; e.preventDefault(); W.cam.zoom=clamp(W.cam.zoom*Math.exp(e.deltaY*0.0012),0.35,4); }
+  const _in={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
+  function readInput(){
+    const K=W.keysDown, P=W.pressed, h=k=>K.has(k), I=_in, S=W.stick||{x:0,y:0}, pad=W.pad||{};
+    I.turn=((h('a')||h('arrowleft'))?1:0)-((h('d')||h('arrowright'))?1:0)-S.x;
+    I.pitch=((h('w')||h('arrowup'))?1:0)-((h('s')||h('arrowdown'))?1:0)-S.y;
+    I.turn=clamp(I.turn,-1,1); I.pitch=clamp(I.pitch,-1,1);
+    I.flapHeld=h(' ')||!!pad.flap; I.flapPress=P.has(' ')||P.has('pad:flap'); I.dive=h('shift')||!!pad.dive; I.landPress=P.has('e')||P.has('pad:land');
+    // (on the ground the stick walks: forward is up)
+    P.clear(); return I;
+  }
+
+  // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
+  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.hullBase=null; BUB.pool.length=0;
+    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; rnd=bwRnd(0x1927AC); }
+  function build(){
+    const t0=performance.now(); reset(); W.quality=isTouch?0.55:1;
+    W.root=new T.Group(); W.root.name='acw-root'; hfInit();
+    buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
+    hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON');
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
+    bubInit();
+    W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
+    const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
+    W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
+    try{ const s=JSON.parse(localStorage.getItem('acw_sights')||'[]'); for(const k of s) W.sights[k]=0; }catch(_){}
+    W.stats.buildMs=Math.round(performance.now()-t0); W.built=true; W.cam.init=false;
+  }
+
+  // ---------- ENTER / EXIT: the game's scene, camera and light are borrowed, and given back exactly ----------
+  function enter(){
+    if(W.on) return; if(SEL3D.vis) return;
+    W.on=true; W.built=false; W.t=0; W.hour=16.4; W.last=performance.now()/1000; W.mute=false; W.timeStop=false; W.sights={};
+    const S=W.saved={ kids:scene.children.slice(), fog:scene.fog, bg:scene.background, fov:camera.fov, near:camera.near, far:camera.far, pos:camera.position.clone(), quat:camera.quaternion.clone(),
+      hemi:{i:hemi.intensity, c:hemi.color.clone(), g:hemi.groundColor.clone()}, sun:{i:sun.intensity, c:sun.color.clone(), p:sun.position.clone()},
+      force:LUX.force, live:LUX.live, uT:BW_U.uT.value, uN:BW_U.uNight.value, uB:BW_U.uBeat.value.clone(), state };
+    S.removed=[]; for(const c of S.kids){ if(c===PARTS.mesh || c.isLight || c===sun.target) continue; scene.remove(c); S.removed.push(c); }
+    scene.fog=new T.Fog(0xdcdcc8, 1400, 16000); scene.background=new T.Color(0xdcdcc8);   // (a colour, never null: the game's own code sets it)
+    camera.near=1.5; camera.far=26000; camera.fov=62; camera.updateProjectionMatrix();
+    try{ MENU_MUSIC.leave(); }catch(_){} state='world';
+    document.body.classList.add('acw-on'); hudBuild(); menuRes(0);
+    addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
+    addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
+    renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
+    initAudio();
+    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); if(W.solo) coverReady(); else toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); }
+      catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
+    const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
+    let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
+    Promise.all(fonts).then(once, once); setTimeout(once, 2500);
+  }
+  function exit(){
+    if(!W.on) return; W.on=false;
+    removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
+    removeEventListener('pointerdown', onPtr, true); removeEventListener('pointermove', onPtr, true); removeEventListener('pointerup', onPtr, true); removeEventListener('pointercancel', onPtr, true);
+    renderer.domElement.removeEventListener('wheel', onWheel);
+    audStop();
+    if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
+    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    const S=W.saved; if(S){ for(const c of S.removed) scene.add(c); scene.fog=S.fog; scene.background=S.bg;
+      camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
+      hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
+      LUX.force=S.force; LUX.live=S.live; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
+    W.saved=null; W.built=false; reset();
+    if(W.hud){ W.hud.remove(); W.hud=null; }
+    document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
+    state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
+    try{ MENU_MUSIC.sync && MENU_MUSIC.sync(0.3); }catch(_){}
+  }
+
+  // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
+  function frame(now){
+    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05);
+    { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
+    if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
+    W.t+=dt; W.now=ts;
+    const I=readInput(), B=me(), O=mate();
+    birdStep(B, I, dt); if(O) companion(O, B, dt);
+    horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
+    dayTick(dt); birdsTick(dt, ts); camTick(dt);
+    if(PPL.u) PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1);
+    bubTick(dt);
+    W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
+    audTick(dt); hudClock(); updateParticles(dt);
+    LUX.t+=dt; LUX.dtLast=dt;
+    luxRender();
+  }
+
+  // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------
+  // The page opens on the card over a dusk-blue ground; the world is built behind it as soon as the engine is up, and then shows
+  // through. Fly as Tony / Fly as Vinny (or Space, Enter) puts the card away; Menu or Esc brings it back over the living world.
+  W.solo=!!window.ACW_SOLO;
+  const cover=()=>document.getElementById('acwcover');
+  function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
+    const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
+  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  function coverFly(b){
+    initAudio();   // (inside the click: the sound may start)
+    const c=cover(); if(!W.built || !c) return;
+    if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
+    W.cover=false; c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
+    if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); }
+  }
+  if(W.solo){
+    W.cover=true;
+    const wire=()=>{ const c=cover(); if(!c) return; c.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); coverFly(+b.dataset.b); })); };
+    wire();
+    // in as soon as the engine is up (the races' home is never shown: the page's own styles keep it hidden)
+    const go=()=>{ if(W.on) return; if(state==='menu' && !SEL3D.vis && !document.body.classList.contains('booting')) enter(); else setTimeout(go, 200); };
+    setTimeout(go, 100);
+  }
+
+  // ---------- read-only, for tests and the curious ----------
+  try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
+    get on(){ return W.on; }, get cover(){ return !!W.cover; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
+    get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
+    get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },
+    get badShaders(){ const gl=renderer.getContext(), o=[]; for(const p of (renderer.info.programs||[])){ if(gl.getProgramParameter(p.program, gl.LINK_STATUS)) continue;
+      const lg=sh=>{ if(!sh) return ''; const L=gl.getShaderInfoLog(sh)||''; const m=/ERROR: \d+:(\d+)/.exec(L); if(!m) return L.slice(0,300); const src=gl.getShaderSource(sh).split('\n'), n=+m[1];
+        return L.slice(0,400)+' @@ '+src.slice(Math.max(0,n-3),n+1).join(' | ').slice(0,500); };
+      o.push({name:p.name, key:String(p.cacheKey).slice(0,60), vs:lg(p.vertexShader), fs:lg(p.fragmentShader)}); } return o; },
+    get ground(){ const r=me()&&me().r; return r ? {y:groundAt(r.x,r.z), kind:groundKind(r.x,r.z)} : null; } }), configurable:true }); }catch(_){}
+
+  return { enter, exit, frame, get on(){ return W.on; } };
+})();
+/* ACW:END */

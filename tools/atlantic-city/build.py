@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Build Atlantic City, 1927 as a game of its own: atlantic-city.html.
+
+The page is the race game's engine (index.html as it stands on main: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
+with the world spliced in and switched to its own start: a cover card, no races, no race menus.
+
+    python3 tools/atlantic-city/build.py [path/to/index.html] [out.html]
+
+With no arguments it takes index.html as it stands on origin/main and writes atlantic-city.html at the top of the repo.
+The race game's own index.html never holds the world: the two are separate games that share an engine.
+
+The world's source is the eight parts beside this script (a_head.js ... h_tail.js), joined in order.
+"""
+import pathlib, re, subprocess, sys
+
+here = pathlib.Path(__file__).resolve().parent
+repo = here.parent.parent
+src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
+parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'h_tail.js']
+mod = ''.join((here / p).read_text() for p in parts)
+if src:
+    s = src.read_text()
+else:   # main's index.html (the engine as it is live)
+    s = subprocess.run(['git', 'show', 'origin/main:index.html'], cwd=repo, capture_output=True, text=True, check=True).stdout
+if '/* ACW:BEGIN */' in s:
+    sys.exit('the engine page already holds the world: build from the race game alone')
+
+
+def once(old, new, label):
+    global s
+    n = s.count(old)
+    if n != 1:
+        sys.exit(f'{label}: expected 1 match, found {n}')
+    s = s.replace(old, new)
+
+
+# 1. the world, after the select stage's IIFE (before courseArt)
+once('\nfunction courseArt(t){', '\n' + mod.strip() + '\nfunction courseArt(t){', 'module')
+# 2. the frame hook: while the world is open it has the canvas
+once("  if(SEL3D.vis){ last=now; try{ SEL3D.frame(now); }catch(e){ fault('stage', e); } diagTick(now, performance.now()-_f0); return; }",
+     "  if(SEL3D.vis){ last=now; try{ SEL3D.frame(now); }catch(e){ fault('stage', e); } diagTick(now, performance.now()-_f0); return; }\n"
+     "  if(ACW.on){ last=now; try{ ACW.frame(now); }catch(e){ fault('world', e); } diagTick(now, performance.now()-_f0); return; }   // Atlantic City, 1927 has the canvas (see ACW)",
+     'frame hook')
+# 3. the races' deferred course preview waits while the world is open (it would build a course into the borrowed scene)
+once("    if(PREBUILD.job!==steps){ loop(); return; }                             // (previewNow took over, or a race built its own field)\n    if(!alive()){",
+     "    if(PREBUILD.job!==steps){ loop(); return; }                             // (previewNow took over, or a race built its own field)\n"
+     "    if(ACW.on){ loop(); requestAnimationFrame(()=>setTimeout(run,0)); return; }   // the world is open: the build waits (the loop runs: the world draws in it; see ACW)\n"
+     "    if(!alive()){", 'preview wait')
+
+# 4. the page's own head: its name, no race-game install or link cards, the switch to its own start, and the cover's look
+m = re.search(r'<meta name="apple-mobile-web-app-capable".*?<meta name="twitter:image:alt"[^\n]*\n', s, flags=re.S)
+if not m:
+    sys.exit('head block')
+head = '''<meta name="theme-color" content="#2c3a6b">
+<meta name="description" content="Atlantic City, 1927: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers on a summer's day, and watch the people.">
+<title>Atlantic City, 1927</title>
+<meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
+<script>window.ACW_SOLO=1;</script>
+<style>
+  /* Atlantic City, 1927 as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
+  html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
+  html.acw-solo .screen, html.acw-solo .sheet{display:none !important;}
+  html.acw-solo:not(.acw-live) #app{visibility:hidden;}
+  html.acw-solo, html.acw-solo body{background:#2c3a6b;}
+  #acwcover{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    background:#2c3a6b;font-family:"Bodoni Moda",Georgia,serif;color:#141016;-webkit-user-select:none;user-select:none;}
+  #acwcover.on{display:flex;}
+  html.acw-live #acwcover{background:rgba(26,22,40,.22);}
+  #acwcover .card{background:#f3e3c0;border:3px solid #141016;border-radius:16px;box-shadow:6px 6px 0 #141016;padding:22px 26px 20px;
+    width:min(540px,100%);text-align:center;transform:rotate(-1deg);}
+  #acwcover .t{display:block;font:400 clamp(30px,7.4vw,54px)/1.05 Monoton,"Bodoni Moda",serif;color:#a3301f;letter-spacing:.02em;}
+  #acwcover .s{display:block;font:italic 700 clamp(16px,3.6vw,23px)/1.2 "Bodoni Moda",serif;color:#2c3a6b;margin-top:6px;}
+  #acwcover p{font:400 16px/1.45 "Bodoni Moda",Georgia,serif;margin:14px auto 0;max-width:30em;}
+  #acwcover .wait{font-style:italic;opacity:.75;}
+  #acwcover.ready .wait{display:none;}
+  #acwcover .go{display:none;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+  #acwcover.ready .go{display:flex;}
+  #acwcover button{font:700 17px/1 "Bodoni Moda",Georgia,serif;color:#141016;background:#fbf4e4;border:2.5px solid #141016;border-radius:999px;
+    padding:12px 22px;min-height:48px;box-shadow:3px 3px 0 #141016;cursor:pointer;}
+  #acwcover button.crow{background:#2c3a6b;color:#f3e3c0;}
+  #acwcover button:focus-visible{outline:3px solid #a3301f;outline-offset:3px;}
+  #acwcover button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
+  #acwcover small{display:block;margin-top:14px;font:italic 400 14px/1.4 "Bodoni Moda",Georgia,serif;color:#2c3a6b;letter-spacing:0;text-transform:none;}
+  #acwcover .again{display:none;} #acwcover.back .again{display:block;} #acwcover.back .first{display:none;}
+  @media (pointer:coarse){ #acwcover .keys{display:none;} }
+  @media (max-height:460px){ #acwcover .card{padding:12px 18px 12px;} #acwcover p{margin-top:8px;font-size:14.5px;} #acwcover .go{margin-top:10px;} #acwcover small{margin-top:8px;} }
+</style>
+'''
+s = s.replace(m.group(0), head, 1)
+once('<html lang="en">', '<html lang="en" class="acw-solo">', 'html class')
+
+# 5. the cover card, first thing in the body: it is up before the engine has loaded a byte of its script
+cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City, 1927">
+  <div class="card">
+    <b class="t">Atlantic City</b>
+    <i class="s">on the wing, summer of 1927</i>
+    <p class="first">Tony Gabbiano the gull and Vinny Corvo the crow have the boardwalk, the beach and the piers to themselves. Fly where you like, land anywhere, and watch the people.</p>
+    <p class="again">The boardwalk carries on without you.</p>
+    <p class="wait">Setting out the boardwalk&hellip;</p>
+    <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
+    <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; Esc for this card</small>
+  </div>
+</div>
+'''
+once('<body>\n', '<body>\n' + cover, 'cover')
+out.write_text(s)
+print('ok', out, len(s.encode()))

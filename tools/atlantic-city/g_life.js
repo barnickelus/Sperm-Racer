@@ -1,0 +1,268 @@
+
+  // ---------- THINGS THAT GO: the trolleys on Atlantic Avenue, the motor cars, a banner plane, the liner offshore, sailboats, a rum runner by night ----------
+  function buildTraffic(){
+    const A=MAP, Y=A.TOWN_Y;
+    // the overhead wire and its poles down Atlantic Avenue
+    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*52, s:3, sy:96, c:0x3a3440});
+    batch(bwGeo('box'), wp, {key:'pole'});
+    for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+92, A.ATLANTIC+s*19); add(w); }
+    const tg=bwMerge([{g:new T.BoxGeometry(46,30,150), m:bwM(0,22,0,1), c:0x2f7a5a}, {g:new T.BoxGeometry(47,8,151), m:bwM(0,30,0,1), c:BW.CREAM}, {g:new T.BoxGeometry(40,6,146), m:bwM(0,40,0,1), c:0x5a4a6a},
+      {g:new T.BoxGeometry(48,4,154), m:bwM(0,7,0,1), c:0x3a3440}, {g:new T.CylinderGeometry(0.8,0.8,60,5), m:bwM(0,62,-20,1,1,1,-0.9,0,0), c:0x141016},
+      {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,76,1), c:0xffe0a0}, {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,-76,1), c:0xffe0a0}]);
+    W.trolleys=[{s:-1, ph:0}, {s:1, ph:0.5}, {s:-1, ph:0.27}, {s:1, ph:0.77}].map(t=>Object.assign(t,{L:A.INLET_X-A.X0-2200, x0:A.X0+1300, sp:55}));
+    W.trolB=batch(tg, W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0xffffff})), {key:'trolley', noCull:true, noChunk:true});
+    // motor cars: black and bottle-green, up and down the avenues
+    const cg=bwMerge([{g:new T.BoxGeometry(22,12,46), m:bwM(0,12,0,1), c:0xffffff}, {g:new T.BoxGeometry(20,13,20), m:bwM(0,24,-6,1), c:0xffffff}, {g:new T.BoxGeometry(21,2,22), m:bwM(0,31,-6,1), c:0x141016},
+      ...[[-11,14],[11,14],[-11,-14],[11,-14]].map(([a,b])=>({g:new T.CylinderGeometry(6,6,3,10), m:bwM(a,6,b,1,1,1,0,0,Math.PI/2), c:0x141016})),
+      {g:new T.SphereGeometry(2.6,8,6), m:bwM(-7,15,23.5,1), c:0xfff0c0}, {g:new T.SphereGeometry(2.6,8,6), m:bwM(7,15,23.5,1), c:0xfff0c0}]);
+    W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({z:av+dir*(av===A.ATLANTIC?42:28), x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
+    W.carB=batch(cg, W.cars.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), {key:'car', noCull:true, noChunk:true, frag:`{ if(vSW.y>${(Y+28).toFixed(1)} || vSW.y<${(Y+5).toFixed(1)}) diffuseColor.rgb=diffuseColor.rgb; }`});
+    W.anim.push(dt=>{ const d=new T.Object3D();
+      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?-19:19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
+      W.trolB.m.instanceMatrix.needsUpdate=true;
+      W.cars.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir; d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.carB.m.setMatrixAt(i,d.matrix); });
+      W.carB.m.instanceMatrix.needsUpdate=true; });
+    // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
+    { const g=new T.Group(); add(g);
+      const pl=solid(bwMerge([{g:new T.BoxGeometry(8,8,40), m:bwM(0,0,0,1), c:BW.MUST}, {g:new T.BoxGeometry(70,1.6,11), m:bwM(0,6,3,1), c:BW.RED}, {g:new T.BoxGeometry(64,1.6,10), m:bwM(0,-4,3,1), c:BW.RED},
+        {g:new T.BoxGeometry(22,1.4,7), m:bwM(0,1,-18,1), c:BW.RED}, {g:new T.BoxGeometry(1.4,10,8), m:bwM(0,6,-18,1), c:BW.RED},
+        {g:new T.CylinderGeometry(1,1,10,6), m:bwM(-20,1,3,1), c:0x3a3440}, {g:new T.CylinderGeometry(1,1,10,6), m:bwM(20,1,3,1), c:0x3a3440}, {g:new T.SphereGeometry(4.6,10,8), m:bwM(0,0,21,1), c:0x3a3440}]), 0xffffff, {});
+      g.add(pl);
+      const prop=new T.Mesh(new T.CircleGeometry(11,18), new T.MeshBasicMaterial({color:0xd8d0c0, transparent:true, opacity:0.35, side:T.DoubleSide})); prop.position.set(0,0,24); g.add(prop);
+      const bt=tex('banner',1024,128,(c,w,h)=>{ c.fillStyle='#f6eee0'; c.fillRect(0,0,w,h); c.strokeStyle='#141016'; c.lineWidth=6; c.strokeRect(3,3,w-6,h-6); c.fillStyle='#d6452f'; c.font='700 70px "Bodoni Moda", Georgia, serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('SEE THE DIVING HORSE • GRAND PIER', w/2, h/2+4); }, {clamp:true});
+      const bn=new T.Mesh(new T.PlaneGeometry(260,32,16,1), mat({key:'bannerw', map:bt, cel:false, side:T.DoubleSide, vdecl:'', vtx:'bp.x+=sin(uT*7.0+bp.z*0.05)*3.0*smoothstep(0.0,260.0,-bp.z);'}));
+      bn.geometry.rotateY(Math.PI/2); bn.geometry.translate(0,-6,-190); g.add(bn);
+      const rope=new T.Mesh(new T.BoxGeometry(0.6,0.6,60), mat({color:0x3a3440})); rope.position.set(0,-3,-50); g.add(rope);
+      W.plane={g, prop, t:0}; }
+    // the liner offshore, three red funnels and her smoke; sailboats; the rum runner, out after dark
+    { const L=[]; const H=new T.Group(); add(H); W.noHF=true;
+      P_.box(L,-450,450,-30,60,-50,50,0x1c2448,0); P_.box(L,-450,450,-30,-8,-51,51,0xa3301f,0); P_.box(L,-330,330,60,120,-40,40,BW.WHITE,4); P_.box(L,-220,220,120,160,-34,34,BW.WHITE,4);
+      for(const fx of [-120,0,120]){ P_.cyl(L,fx,160,0,24,80,BW.RED,0,14); P_.cyl(L,fx,240,0,24.5,18,0x141016,0,14); }
+      const ship=winMesh(L,{name:'acw-liner'}); W.noHF=false; W.root.remove(ship); H.add(ship); H.position.set(0,0,6200); W.liner={g:H, x:-9000};
+      const sb=[]; W.sails=[]; for(let i=0;i<12;i++){ const s={x:R1(MAP.X0,MAP.X1), z:R1(2200,4800), a:rnd()*6, r:R1(200,600), w:R1(0.02,0.05)*(rnd()<0.5?1:-1), c:PICK([BW.WHITE,BW.CREAM,0xf0b8a8])}; W.sails.push(s); }
+      const sg=bwMerge([{g:new T.BoxGeometry(14,8,46), m:bwM(0,2,0,1), c:0x6a4a30}, {g:new T.CylinderGeometry(1,1,70,6), m:bwM(0,40,2,1), c:0x6a4a30}, {g:new T.ConeGeometry(18,62,3), m:bwM(0,40,-6,0.15,1,1,0,Math.PI/2,0), c:0xffffff}]);
+      W.sailB=batch(sg, W.sails.map(s=>({x:s.x,y:0,z:s.z,s:1,c:s.c})), {key:'sail', noCull:true, noChunk:true});
+      const rr=solid(bwMerge([{g:new T.BoxGeometry(18,8,60), m:bwM(0,4,0,1), c:0x2a2438}, {g:new T.BoxGeometry(14,8,14), m:bwM(0,12,-10,1), c:0x6a4a30}, {g:new T.BoxGeometry(10,6,10), m:bwM(0,10,12,1), c:0x8a6a4a}]), 0xffffff, {});
+      add(rr); W.rum={g:rr};
+      W.anim.push(dt=>{ const Ln=W.liner; Ln.x+=dt*34; if(Ln.x>14000) Ln.x=-14000; Ln.g.position.x=Ln.x; Ln.g.position.y=Math.sin(W.t*0.4)*1.5;
+        if(Math.random()<dt*3) for(const fx of [-120,0,120]) emit(Ln.x+fx-10, 270, 6200, {color:0x6a6478, vx:-20, vy:18+Math.random()*10, vz:0, life:4, s0:40, s1:150, op:0.35});
+        const d=new T.Object3D(); W.sails.forEach((s,i)=>{ s.a+=s.w*dt; const x=s.x+Math.cos(s.a)*s.r, z=s.z+Math.sin(s.a)*s.r; d.position.set(x, Math.sin(W.t+i)*1.5, z); d.rotation.set(Math.sin(W.t*0.8+i)*0.05,-s.a+(s.w>0?0:Math.PI),Math.sin(W.t*0.6+i)*0.08); d.updateMatrix(); W.sailB.m.setMatrixAt(i,d.matrix); s.px=x; s.pz=z; });
+        W.sailB.m.instanceMatrix.needsUpdate=true;
+        const R=W.rum, k=(W.t*0.012)%2, s=k<1?k:2-k; R.g.visible=W.night>0.55; R.g.position.set(MAP.INLET_X+380+Math.sin(W.t*0.2)*80, 0, -1500+s*3600); R.g.rotation.y=k<1?0:Math.PI; R.g.position.y=Math.abs(Math.sin(W.t*3))*1.5; }); }
+    // a flock of gulls wheeling over the piers and the beach, far off
+    { const fl=[]; W.flock=[]; for(let i=0;i<48;i++){ const p=PICK(PIERS); W.flock.push({cx:p.x+R1(-400,400), cz:R1(600,2600), y:R1(220,700), r:R1(90,300), w:R1(0.3,0.7)*(rnd()<0.5?1:-1), a:rnd()*6}); fl.push({x:0,y:0,z:0,s:1,c:BW.WHITE}); }
+      const fg=bwMerge([{g:new T.BoxGeometry(1,1,1), m:bwM(-6,1.6,0,12,1,4,0,0,0.3), c:BW.WHITE}, {g:new T.BoxGeometry(1,1,1), m:bwM(6,1.6,0,12,1,4,0,0,-0.3), c:BW.WHITE}, {g:new T.SphereGeometry(2,6,4), m:bwM(0,0,0,1,1,2.6), c:BW.WHITE}]);
+      W.flockB=batch(fg, fl, {key:'flock', noCull:true, noChunk:true, inkW:0.6});
+      W.anim.push(dt=>{ const d=new T.Object3D(); W.flock.forEach((f,i)=>{ f.a+=f.w*dt*0.6; d.position.set(f.cx+Math.cos(f.a)*f.r, f.y+Math.sin(W.t*0.5+i)*20, f.cz+Math.sin(f.a)*f.r); d.rotation.set(0,-f.a+(f.w>0?0:Math.PI),(f.w>0?-0.3:0.3)); d.scale.set(1,1+0.8*Math.sin(W.t*6+i*2),1); d.updateMatrix(); W.flockB.m.setMatrixAt(i,d.matrix); }); W.flockB.m.instanceMatrix.needsUpdate=true; }); }
+  }
+  function planeTick(dt){
+    const P=W.plane; if(!P) return; P.t+=dt; const L=13000, u=(P.t*120/L)%2, s=u<1?u:2-u, dir=u<1?1:-1, x=-6500+s*L, z=1750+(dir>0?0:600)+Math.sin(P.t*0.1)*60, y=560+Math.sin(P.t*0.35)*40;
+    P.g.position.set(x,y,z); P.g.rotation.set(0, dir>0?Math.PI/2:-Math.PI/2, Math.sin(P.t*0.35)*0.06); P.prop.rotation.z+=dt*40; W.planeAt=[x,y,z];
+  }
+
+  // ---------- THE DAY: the hour, the sky's colours, the lights, the air ----------
+  const _sky={}, _sd=new T.Vector3(), _fogC=new T.Color();
+  const HOURS=[16.2, 19.0, 21.8, 5.6];   // N steps through: afternoon, sunset, night, dawn
+  function dayTick(dt){
+    const rate=(W.hour>=21.2 || W.hour<5.0) ? 1/11 : (W.hour>=18 && W.hour<21.2) ? 1/26 : 1/38;
+    W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
+    skyAt(W.hour, _sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
+    sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
+    SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
+    _fogC.copy(_sky.fog); SKYU.uFogC.value.copy(_fogC).convertSRGBToLinear();
+    if(scene.fog){ scene.fog.color.copy(_fogC); scene.fog.near=1400; scene.fog.far=lerp(16000,9000,n); }
+    hemi.intensity=0.72-0.3*n; hemi.color.setRGB(1,0.97,0.92).lerp(_c.setRGB(0.55,0.6,0.9),n); hemi.groundColor.setRGB(0.55,0.47,0.4).lerp(_c.setRGB(0.18,0.16,0.3),n);
+    sun.intensity=1.0-0.55*n; sun.color.copy(_sky.glow).lerp(_c.setRGB(1,1,1),0.45); sun.position.copy(_sd).multiplyScalar(600); if(_sd.y<0.15) sun.position.y=Math.max(90, sun.position.y);
+    // the moon over the sea, up after sunset
+    const ma=clamp((W.hour>=18 ? W.hour-18 : W.hour+6)/12,0,1), mel=Math.sin(ma*Math.PI)*0.75;
+    SKYU.uMoon.value.set(0.25-0.7*ma, Math.max(0.05,Math.sin(mel)), 0.9).normalize();
+    W.moon.position.copy(camera.position).addScaledVector(SKYU.uMoon.value, 7600); W.moon.material.opacity=sm(0.2,0.6,n);
+    W.sky.position.copy(camera.position); W.sea.position.set(camera.position.x, 0, camera.position.z);
+    for(const c of W.clouds){ c.x+=c.v*dt; if(c.x>MAP.X1+3000) c.x=MAP.X0-3000; c.sp.position.set(c.x, c.y, c.z); c.sp.material.color.copy(_sky.hor).lerp(_c.setRGB(1,1,1), 0.5-0.3*n).multiplyScalar(1-0.55*n); }
+    // the air: bloom comes up as the bulbs take over; a little sea mist lies low at night
+    const X=W.lux||(W.lux={});
+    Object.assign(X, {bloom:0.85+0.55*n, thr:0.98-0.18*n, knee:0.3, vig:0.16+0.06*n, persist:0, heat:0, warp:0, mist:0, aer:0, lit:0});
+    LUX.force=X;
+    // the beat: the band's, everything dances on it (the kit's squash and lean)
+    const bt=W.t*BAND.BPM/60, ph=bt%1, bar=Math.floor(bt/4)%4, still=wlRM();
+    BW_U.uBeat.value.set(still?0:(0.05+0.025*(bar<1?1:0))*Math.exp(-ph*6.5)*Math.cos(ph*9.5), still?0:Math.cos(Math.PI*bt)*0.9, Math.floor(bt*2), bar);
+    BW_U.uT.value=W.t;
+    // the night's fireworks off the Grand Pier's end
+    if(n>0.7 && !still){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
+      burst(p.x+R1(-300,300), R1(700,1100), p.z1+R1(100,500), c, 40, 160, 1.4, 14); if(W.au) sfxBoom(); } }
+  }
+  function dayNext(){ let i=HOURS.findIndex(h=>Math.abs(h-W.hour)<0.6); i=(i<0 ? HOURS.findIndex(h=>h>W.hour) : i+1)%HOURS.length; if(i<0) i=0; W.hour=HOURS[i]; toast(['Afternoon','Sunset','Night on the boards','Dawn'][i]); }
+
+  // ---------- WHAT THEY SAY: speech bubbles over the people near the bird, and the birds' own asides ----------
+  const LINES={
+    tony:['Look, Mabel! A gull in sunglasses!','Is that bird wearing a gold chain?','Shoo! Not my frankfurter!','That gull’s got a French fry!','Mama, the birdie has sunglasses!','Watch your taffy, Harold!','Some bird, eh? Real smooth.','The cat’s pajamas, that gull!','What a swell pompadour!','He’s eyeing my popcorn!'],
+    vinny:['A crow in a scarf? Now I’ve seen everything.','That crow’s eyeing my wallet!','Keep your nickels in your pocket, dear.','Shoo, you rascal!','Look at the dapper crow!','He likes your earrings, Edna!','That bird’s the bee’s knees!','Is he... winking at me?','Mind your purse, Agnes!'],
+    bw:['Swell day for a stroll!','Salt water taffy! Ten cents a box!','Lindy did it! Clear across to Paris!','Have you seen the diving horse?','Let’s take a rolling chair, darling.','Twenty-three skidoo!','The ocean air does wonders.','The Babe hit another one, they say!','Dancing at the ballroom tonight!','My feet are killing me.','Ice cream! Get your ice cream!','Ain’t we got fun?','This is the berries!','Hotsy-totsy!','Don’t forget your hat, Harold.','Oh, look at the Sultana’s dome!'],
+    rail:['Look at those waves!','Can you see the steamer?','Smell that sea air!','A ship! Way out there!'],
+    beach:['The water’s swell!','Don’t go past the lifeline, Junior!','I’m getting a sunburn!','Pass the cold cream, will you?','Build me a castle, Daddy!','Whose bathing cap is this?','Isn’t this heaven?'],
+    surf:['Brrr! It’s cold!','Whee!','Here comes a big one!','Hold the rope, Sadie!','Splash!','Race you to the line!'],
+    shore:['Look, a starfish!','Mind the jellyfish!','What a swell day!'],
+    pier:['Look how far out we are!','Let’s ride the wheel!','I won a kewpie doll!','The carousel! Again, again!','You can see the whole town from here!'],
+    stand:['When does the horse dive?','I hear she never misses!','What a crowd!'],
+    angler:['Not a nibble all day.','The blues are running!','Keep your beak off my bait, bird!','Shh! You’ll scare the fish.'],
+    guard:['Stay between the lines!','No swimming past the rope!','Everybody in by six!'],
+    town:['Extra! Extra! Lindy lands in Paris!','Trolley’s late again.','Hot peanuts!','Shine, mister?','Read all about it!','Fill ’er up?'],
+    chair:['Faster, driver!','Isn’t this grand?','Mind the bump, mister!'],
+    bench:['Pull up a seat, bird.','Lovely afternoon.','My, what a view.'],
+    night:['What a night!','The lights! Look at all the lights!','One more dance, darling.','Let’s see the fireworks!','Shh! The speakeasy’s round the back.','Isn’t it romantic?'],
+    horseTop:['Here she goes!','Oh, I can’t look!','Hold on tight, girl!'], horseDive:['Ooooh!','Look out below!'], horseAfter:['Bravo! Bravo!','She did it!','What a show!'],
+    tonySelf:['Hey Vin, check out the boardwalk!','Fries at twelve o’clock!','This town’s got class, Vinny.','Nice view, huh?','Now this is living.','Smell that? Taffy.'],
+    vinnySelf:['Tony, that hotel’s got gold on the roof!','I could get used to this.','Watch it, wise guy.','Shiny stuff everywhere, Tony!','Keep your eyes peeled.'] };
+  const BUB={ pool:[], N:7 };
+  function bubInit(){
+    for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
+      const sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.visible=false; sp.renderOrder=20; add(sp);
+      BUB.pool.push({sp, cv, t, life:0, who:null}); }
+  }
+  function bubDraw(b, text, tone){
+    const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
+    g.font='italic 600 34px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
+    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>420 && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
+    const lw=Math.min(470, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*40+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
+    g.fillStyle=tone==='bird' ? '#fff4d8' : '#fbf4e4'; g.strokeStyle='#141016'; g.lineWidth=5; g.lineJoin='round';
+    g.beginPath(); const r=26; g.moveTo(x0+r,y0); g.arcTo(x0+lw,y0,x0+lw,y0+lh,r); g.arcTo(x0+lw,y0+lh,x0,y0+lh,r); g.lineTo(W2/2+18,y0+lh); g.lineTo(W2/2-6,y0+lh+34); g.lineTo(W2/2-8,y0+lh);
+    g.arcTo(x0,y0+lh,x0,y0,r); g.arcTo(x0,y0,x0+lw,y0,r); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle=tone==='bird' ? '#a3301f' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
+    lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
+  }
+  function sayAt(pos, text, life, tone, key){
+    if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
+    if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
+    b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
+  }
+  function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
+  const _pp={};
+  function bubTick(dt){
+    for(const b of BUB.pool){ if(b.life<=0){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
+      _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12,9,140), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
+      b.sp.position.set(p[0], p[1]+s*0.18, p[2]); b.sp.scale.set(s*2.56*pop, s*pop, 1);
+      // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
+      _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
+      b.sp.material.opacity=fade*top; }
+    for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
+    // a new remark now and then, from someone near the bird you fly (and in sight)
+    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
+    const Bm=me(), r=Bm.r, near=[]; let n=0;
+    for(const q of PPL.rec){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    if(!near.length) return;
+    near.sort((a,b)=>a[1]-b[1]);
+    const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
+    let L=null;
+    if(d<150 && rnd()<0.6) L=LINES[Bm.gull?'tony':'vinny'];
+    else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
+    else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LINES.night;
+    else L=LINES[q.say||q.where]||LINES.bw;
+    const line=PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
+    if(q.say==='guard' && W.au) sfxWhistle();
+    // and now and then the bird says something himself
+    W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LINES.tonySelf:LINES.vinnySelf), 2.6); }
+  }
+
+
+  // ---------- THE SIGHTS: a little journal of what the two of them have found ----------
+  const SIGHTS=[
+    {id:'lucy', name:'Lucy the Elephant', at:()=>W.lucy, r:700, note:'Six storeys of tin elephant on the sand at Margate. You can go up inside her.'},
+    {id:'horse', name:'The Diving Horse', at:()=>W.horseRig&&[W.horseRig.tx,W.horseRig.top,W.horseRig.tz], r:520, note:'Twice a day a horse and his rider dive forty feet into a tank. The crowd goes wild.'},
+    {id:'ballroom', name:'The Ballroom', at:()=>W.ballroom, r:520, note:'Under the red barrel roof the band plays till midnight.'},
+    {id:'hipp', name:'The Hippodrome', at:()=>W.hipp, r:560, note:'The circus, a revue, and a great green dome over the sea.'},
+    {id:'wheel', name:'The Big Wheel', at:()=>W.wheelAt, r:460, note:'Sixteen cars, round and round, lit up like a necklace at night.'},
+    {id:'carousel', name:'The Carousel', at:()=>W.carouselAt, r:300, note:'Painted horses up and down, round and round.'},
+    {id:'lighthouse', name:'The Inlet Lighthouse', at:()=>W.lighthouse, r:520, note:'Its beam sweeps the sea all night for the ships coming in.'},
+    {id:'sultana', name:'The Sultana’s Dome', at:()=>{ const h=HOTELS.find(q=>q.id==='sultana'); return h&&[h.cx,h.top-120,h.cz]; }, r:360, note:'A palace from a storybook, gold dome and all.'},
+    {id:'marigold', name:'The Marigold’s Twin Domes', at:()=>{ const h=HOTELS.find(q=>q.id==='marigold'); return h&&[h.cx,h.top-80,h.cz]; }, r:420, note:'Two domes and a chimney like a bell tower.'},
+    {id:'pelican', name:'The Pelican’s Spire', at:()=>{ const h=HOTELS.find(q=>q.id==='pelican'); return h&&[h.cx,h.top-60,h.cz]; }, r:300, note:'The tallest perch on the shore. What a view!'},
+    {id:'gull', name:'The Golden Gull Sign', at:()=>{ const h=HOTELS.find(q=>q.id==='gull'); return h&&[h.cx,h.top-200,h.cz]; }, r:320, note:'A hotel named for Tony, he says. Nobody can prove otherwise.'},
+    {id:'chair', name:'A Rolling Chair', test:B=>W.chairs && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'Pushed along the boards in wicker, like a king.'},
+    {id:'trolley', name:'The Atlantic Avenue Trolley', test:B=>W.trolleys && W.trolleys.some(t=>t.px!=null && Math.hypot(t.px-B.r.x,t.pz-B.r.z)<220 && B.r.y<300), note:'Clang, clang! All the way down the island.'},
+    {id:'plane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'SEE THE DIVING HORSE, it says. Subtle.'},
+    {id:'liner', name:'The Ocean Liner', test:B=>W.liner && Math.hypot(W.liner.x-B.r.x, 6200-B.r.z)<1100, note:'Bound for Europe, three funnels smoking.'},
+    {id:'sculpt', name:'The Sand Sculptures', test:B=>W.sculpts && W.sculpts.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<160 && B.r.y<s[1]+160), note:'Sculpted from sand by the boardwalk. Toss a coin!'},
+    {id:'guard', name:'The Beach Patrol', test:B=>W.guards && W.guards.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<140 && B.r.y<s[1]+200), note:'Red suits, a tall chair and a rowboat. Stay between the lines!'},
+    {id:'anglers', name:'Anglers at the Pier’s End', test:B=>W.anglers && Math.hypot(W.anglers[0]-B.r.x, W.anglers[1]-B.r.z)<220 && B.r.y<300, note:'Lines in the water and bait in the bucket. Tempting...'},
+    {id:'theatre', name:'The Picture Palace', test:B=>W.theatres && W.theatres.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<260), note:'Talking pictures! Whatever next?'},
+    {id:'steeple', name:'A Steeple Top', test:B=>W.steeples && W.steeples.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<80 && Math.abs(s[1]-B.r.y)<90), note:'The best seat in town, and quiet on a Tuesday.'},
+    {id:'night', name:'The Boardwalk by Night', test:B=>W.night>0.8 && B.r.y>420, note:'The whole shore strung with lights like pearls.'},
+    {id:'rum', name:'The Rum Runner', test:B=>W.rum && W.rum.g.visible && W.rum.g.position.distanceTo(B.o.position)<300, note:'Out past the inlet after dark, no lights, crates aboard. Not a word, Vinny.'},
+    {id:'swim', name:'A Swim with the Bathers', test:B=>B.mode==='water' && B.r.z<shoreZ(B.r.x)+300, note:'Tony bobs among the bathers. They are not sure about this.'},
+    {id:'perch', name:'A Perch on the Rail', test:B=>B.mode==='ground' && (B.gk==='rail' || B.gk==='lamp'), note:'The classic spot. Every gull on the shore wants it.'} ];
+  function sightNear(B, landed){
+    for(const s of SIGHTS){ if(W.sights[s.id]) continue; let ok=false;
+      if(s.test) ok=s.test(B); else { const p=s.at&&s.at(); if(p) ok=Math.hypot(p[0]-B.r.x, p[1]-B.r.y, p[2]-B.r.z)<s.r; }
+      if(ok){ W.sights[s.id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); }catch(_){}
+        toast('★ '+s.name, s.note); hudSights(); if(W.au) sfxChime(); break; } }
+  }
+
+  // ---------- THE SOUND: the surf, the crowd, the wind in his feathers, gulls, and a little dance band from the piers ----------
+  const BAND={ BPM:112 };
+  // (C major: I, VI7, II7, V7, the oldest turnaround on the boards. Notes as semitones from C4)
+  const CHORDS=[[0,4,7,12],[9,13,16,19],[2,6,9,12],[7,11,14,17],[0,4,7,12],[9,13,16,19],[2,5,9,14],[7,11,14,17]];
+  const ROOT=[0,-3,2,-5,0,-3,2,-5];
+  const MEL=[[7,0],[9,0.75],[12,1.5],[9,2.5],[7,3]],  MEL2=[[13,0],[12,0.5],[9,1],[7,2],[4,3]], MEL3=[[14,0],[12,0.75],[9,1.5],[6,2.5],[9,3]], MEL4=[[11,0],[14,1],[17,1.5],[14,2.5],[11,3]];
+  const MELS=[MEL, MEL2, MEL3, MEL4, MEL, MEL2, MEL3, [[12,0],[7,1],[4,2],[0,3]]];
+  function audInit(){
+    if(W.au || !actx || !masterGain) return; try{
+    const A=W.au={}; A.out=actx.createGain(); A.out.gain.value=0; A.out.connect(masterGain);
+    const nb=actx.createBuffer(1, actx.sampleRate*2, actx.sampleRate), d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; A.nb=nb;
+    const loop=(f)=>{ const s=actx.createBufferSource(); s.buffer=nb; s.loop=true; s.connect(f); s.start(); return s; };
+    const chain=(type,freq,q,g)=>{ const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; if(q) f.Q.value=q; const gn=actx.createGain(); gn.gain.value=g||0; f.connect(gn); gn.connect(A.out); return {f,gn}; };
+    A.surf=chain('lowpass',520,0.7,0); A.srcs=[loop(A.surf.f)];
+    A.crowd=chain('bandpass',850,0.9,0); A.srcs.push(loop(A.crowd.f));
+    A.wind=chain('highpass',900,0.5,0); A.srcs.push(loop(A.wind.f));
+    // the band, through a gramophone's horn: no deep bass, no top, a little bump in the middle
+    A.band=actx.createGain(); A.band.gain.value=0; const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=140; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3400;
+    const pk=actx.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=1200; pk.gain.value=4; A.band.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(A.out);
+    A.next=actx.currentTime+0.1; A.step=0; A.on=true;
+    }catch(e){ console.warn('acw audio', e); W.au=null; }
+  }
+  function note(dest, type, f, t, dur, g, o){ const os=actx.createOscillator(), gn=actx.createGain(); os.type=type; os.frequency.setValueAtTime(f,t);
+    if(o && o.vib){ const l=actx.createOscillator(), lg=actx.createGain(); l.frequency.value=5.5; lg.gain.value=f*0.012; l.connect(lg); lg.connect(os.frequency); l.start(t); l.stop(t+dur+0.1); }
+    if(o && o.slide) os.frequency.exponentialRampToValueAtTime(o.slide, t+dur);
+    gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(g, t+(o&&o.att||0.008)); gn.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    os.connect(gn); gn.connect(dest); os.start(t); os.stop(t+dur+0.05); }
+  function hit(dest, t, dur, g, freq, type){ const s=actx.createBufferSource(); s.buffer=W.au.nb; const f=actx.createBiquadFilter(); f.type=type||'highpass'; f.frequency.value=freq||3000; const gn=actx.createGain();
+    gn.gain.setValueAtTime(g,t); gn.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(f); f.connect(gn); gn.connect(dest); s.start(t, Math.random()*1.5); s.stop(t+dur+0.05); }
+  const hz=s=>261.63*Math.pow(2,s/12);
+  function bandTick(){
+    const A=W.au; if(!A || !A.on) return; const spb=60/BAND.BPM;
+    if(A.next<actx.currentTime-0.5) A.next=actx.currentTime+0.05;
+    while(A.next<actx.currentTime+0.25){ const t=A.next, st=A.step, beat=Math.floor(st/2)%4, bar=Math.floor(st/8)%8, half=st%2, ch=CHORDS[bar], D=A.band;
+      if(!half){ if(beat%2===0) note(D,'triangle',hz(ROOT[bar]+(beat===2?7:0)-24), t, spb*0.9, 0.34);             // the tuba: root, fifth
+        else { for(const s of ch.slice(0,3)) note(D,'square',hz(s), t, spb*0.32, 0.035); hit(D,t,0.12,0.07,2800); } // the banjo's chop, the brushes
+        for(const [s,at] of MELS[bar]) if(Math.abs(at-beat)<0.01) note(D,'sawtooth',hz(s+12), t, spb*(at%1?0.7:1.3), 0.05, {vib:true, att:0.03}); }
+      else { for(const [s,at] of MELS[bar]) if(Math.abs(at-(beat+0.5))<0.01 || Math.abs(at-(beat+0.75))<0.01) note(D,'sawtooth',hz(s+12), t+(at%1===0.75?spb*0.25:0), spb*0.6, 0.05, {vib:true, att:0.03}); hit(D,t,0.06,0.03,4000); }
+      A.next+=spb/2; A.step++; }
+  }
+  function audTick(dt){
+    const A=W.au; if(!A) return; const t=actx.currentTime, B=me(), r=B.r, on=!W.mute;
+    A.out.gain.setTargetAtTime(on?1:0, t, 0.3);
+    const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
+    const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
+    A.surf.gn.gain.setTargetAtTime(0.32*surf*swell, t, 0.2);
+    const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
+    A.crowd.gn.gain.setTargetAtTime(0.07*crowd, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
+    const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
+    const bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
+    A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); bandTick();
+    // gulls cry over the beach now and then; the trolley's bell when it is near
+    A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
+    if(W.trolleys){ for(const tr of W.trolleys){ if(tr.px==null) continue; const d=Math.hypot(tr.px-r.x, tr.pz-r.z); if(d<500 && (!tr.bell || W.t-tr.bell>6)){ tr.bell=W.t; sfxBell(1-d/500); } } }
+    if(W.horseSplashT && W.horseSplashT>(A.lastSplash||0)){ A.lastSplash=W.horseSplashT; const d=Math.hypot(W.horseRig.tx-r.x, W.horseRig.tankZ-r.z); if(d<1600){ const k=1-d/1600; for(let i=0;i<14;i++) hit(A.out, t+0.3+i*0.07+Math.random()*0.05, 0.18, 0.12*k, 1200, 'bandpass'); hit(A.out, t, 0.6, 0.3*k, 400, 'lowpass'); } }
+  }
+  const sfxOK=()=>W.au && !W.mute;
+  function sfxWing(k){ if(!sfxOK()) return; hit(W.au.out, actx.currentTime, 0.16, 0.05*(k||1), 600, 'bandpass'); }
+  function sfxBump(){ if(!sfxOK()) return; note(W.au.out,'triangle',180,actx.currentTime,0.18,0.2,{slide:90}); }
+  function sfxLand(){ if(!sfxOK()) return; hit(W.au.out, actx.currentTime, 0.1, 0.06, 900, 'bandpass'); }
+  function sfxSplash(){ if(!sfxOK()) return; hit(W.au.out, actx.currentTime, 0.5, 0.18, 1500, 'lowpass'); }
+  function sfxGull(k){ if(!sfxOK()) return; const t=actx.currentTime, f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1500; f.Q.value=2; f.connect(W.au.out);
+    for(let i=0;i<RI(2,4);i++){ const tt=t+i*0.32; note(f,'sawtooth',1700,tt,0.26,0.05*k,{slide:1050, att:0.02}); } }
+  function sfxBell(k){ if(!sfxOK()) return; const t=actx.currentTime; for(const dt of [0,0.22]) { note(W.au.out,'sine',1760,t+dt,0.8,0.08*k); note(W.au.out,'sine',2637,t+dt,0.5,0.03*k); } }
+  function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
+  function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
+  function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
+  function audStop(){ const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }

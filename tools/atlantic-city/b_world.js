@@ -1,0 +1,228 @@
+
+  // ---------- THE DAY: one table of the sky's colours by the hour, read every frame (dayTick) ----------
+  // [hour, zenith, middle, horizon, sun's glow, the air (fog), how far into night (uNight)]
+  const SKY=[
+    [ 4.6, 0x0e1440, 0x1c2860, 0x30386a, 0x2a2a60, 0x262c58, 1.0],
+    [ 5.6, 0x2a3470, 0x6a6aa0, 0xd8909a, 0xf08a70, 0x9a8aa8, 0.6],
+    [ 6.6, 0x4078b0, 0x98c2d0, 0xf6d2a8, 0xffc890, 0xd6d6d0, 0.12],
+    [ 9.0, 0x3c86c2, 0x8ecbd8, 0xe8eedf, 0xfff0c8, 0xd2e2e4, 0.0],
+    [16.0, 0x3c80ba, 0x8cc6d0, 0xf0e2bc, 0xffe0a0, 0xdcdcc8, 0.0],
+    [18.2, 0x3a6ea4, 0x88b4c0, 0xf6c48e, 0xffa060, 0xe4c4a0, 0.08],
+    [19.2, 0x2c4a86, 0x8a7aa8, 0xf4946a, 0xf0603a, 0xc08890, 0.42],
+    [20.1, 0x18205a, 0x3a3a7a, 0x8a5a8a, 0x8a4a86, 0x4a3e6a, 0.85],
+    [21.3, 0x0e1440, 0x1c2860, 0x30386a, 0x2a2a60, 0x262c58, 1.0] ];
+  const SKYC=SKY.map(r=>r.slice(1,6).map(h=>new T.Color(h)));
+  const _c=new T.Color();
+  function skyAt(h, out){   // out: {zen, mid, hor, glow, fog} (Colors, sRGB) and .night
+    let a=SKY.length-1, b=0, t=0;
+    for(let i=0;i<SKY.length;i++){ const j=(i+1)%SKY.length; let h0=SKY[i][0], h1=SKY[j][0]; if(h1<=h0) h1+=24; let hh=h; if(hh<h0) hh+=24; if(hh>=h0 && hh<h1){ a=i; b=j; t=(hh-h0)/(h1-h0); break; } }
+    t=t*t*(3-2*t); const A=SKYC[a], B=SKYC[b];
+    ['zen','mid','hor','glow','fog'].forEach((k,i)=>{ out[k]=out[k]||new T.Color(); out[k].copy(A[i]).lerp(B[i],t); });
+    out.night=lerp(SKY[a][6], SKY[b][6], t); return out;
+  }
+  // the sun by the hour: up over the sea in the morning, across the south, down over the town in the evening
+  function sunDir(h, out){ const f=(h-6)/12*Math.PI, E=[0.707,0.707], S=[-0.707,0.707], hx=Math.cos(f)*E[0]+Math.sin(f)*S[0], hz=Math.cos(f)*E[1]+Math.sin(f)*S[1], el=Math.sin(f)*0.95;
+    return out.set(hx*Math.cos(el), Math.sin(el), hz*Math.cos(el)).normalize(); }
+  const SKYU={ uSun:{value:new T.Vector3(0,1,0)}, uMoon:{value:new T.Vector3(0.3,0.4,0.8).normalize()}, uZen:{value:new T.Color()}, uMid:{value:new T.Color()}, uHor:{value:new T.Color()}, uGlow:{value:new T.Color()}, uFogC:{value:new T.Color()} };
+  const SKY_DECL='uniform vec3 uSun, uMoon, uZen, uMid, uHor, uGlow, uFogC;\n';
+
+  function buildSky(){
+    const S=new T.Mesh(new T.SphereGeometry(9000,48,24), mat({key:'sky', cel:false, side:T.BackSide, fog:false, depthWrite:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
+      vec3 d=normalize(vSW-cameraPosition); float h=d.y;
+      vec3 c=mix(uHor, uMid, smoothstep(0.0,0.2,h)); c=mix(c, uZen, smoothstep(0.2,0.75,h));
+      float sd=max(dot(d,uSun),0.0), up=smoothstep(-0.25,0.05,uSun.y);
+      c=mix(c, uGlow, pow(sd,6.0)*0.6*(1.0-smoothstep(0.0,0.5,h))*up);
+      // painted bands of cloud along the horizon, coloured by the light
+      float az=atan(d.z,d.x), bd=sin(h*80.0+sin(az*3.0)*2.0+uT*0.01);
+      c=mix(c, mix(uHor*1.08, uGlow, 0.35+0.4*pow(sd,2.0)), smoothstep(0.84,0.92,bd)*smoothstep(0.02,0.05,h)*(1.0-smoothstep(0.09,0.15,h))*0.75
+        *smoothstep(-0.1,0.7,dot(normalize(d.xz+vec2(1e-4)), normalize(uSun.xz+vec2(1e-4)))));   // (they lie along the sun's side of the sky, as the kit's do)
+      // the sun: a disc in two warm colours inside a broken ring of ink
+      float a=acos(clamp(dot(d,uSun),-1.0,1.0)), R=0.055;
+      float disc=1.0-smoothstep(R-0.002,R+0.002,a), core=1.0-smoothstep(R*0.6-0.002,R*0.6+0.002,a), ring=bwLine(a-R,0.003);
+      vec3 sc=mix(mix(${bwG3(0xffb050)}*1.4, ${bwG3(0xfff2c0)}*1.6, core), mix(${bwG3(0xf06a2a)}*1.25, ${bwG3(0xffc070)}*1.35, core), smoothstep(0.35,0.05,uSun.y));
+      c=mix(c, sc, disc*step(-0.02,h)); c=mix(c, ${bwG3(0x8a5a6a)}, ring*step(-0.02,h)*0.7*step(fract(atan(d.y-uSun.y, dot(d.xz,vec2(-uSun.z,uSun.x)))*6.366),0.62)*up);
+      // stars, out with the night, twinkling
+      if(h>0.04){ vec2 sp=vec2(az*110.0, h*190.0); vec2 ci=floor(sp), cf=fract(sp)-0.5; float r=bwH(ci);
+        if(r>0.958){ float tw=0.6+0.4*sin(uT*3.0+r*40.0), st=1.0-smoothstep(0.06,0.2,length(cf));
+          c+=vec3(1.0,0.95,0.8)*st*tw*smoothstep(0.04,0.3,h)*smoothstep(0.3,0.85,uNight)*1.5; } }
+      if(h<0.0) c=mix(uHor, uFogC, smoothstep(0.0,-0.05,h));
+      diffuseColor.rgb=c; }`}));
+    S.renderOrder=-10; S.frustumCulled=false; S.name='acw-sky'; add(S); W.sky=S;
+    // clouds: the period's puffs, cream on top and rose beneath, inked round in dashes; they drift and take the light
+    const ct=tex('cloud',512,256,(g,Wd,H)=>{
+      const P=[[150,150,62],[230,112,78],[320,124,70],[395,156,54],[100,176,40],[268,170,60],[350,178,46],[200,176,52]];
+      g.clearRect(0,0,Wd,H); g.strokeStyle='#8676a8'; g.lineWidth=7; g.lineCap='round'; g.setLineDash([20,15]);
+      P.forEach(([x,y,r],i)=>{ g.lineDashOffset=i*9; g.beginPath(); g.arc(x,y,r+4,0,7); g.stroke(); }); g.setLineDash([]);
+      g.fillStyle='#fbefd8'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+      g.save(); g.beginPath(); for(const [x,y,r] of P){ g.moveTo(x+r,y); g.arc(x,y,r,0,7); } g.clip();
+      g.fillStyle='#f0c8c0'; g.fillRect(0,168,Wd,H); g.fillStyle='#fffaf0'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x-r*0.3,y-r*0.35,r*0.28,0,7); g.fill(); }
+      g.restore(); }, {clamp:true});
+    W.clouds=[]; const cr=bwRnd(0xC10D);
+    for(let i=0;i<26;i++){ const sp=new T.Sprite(new T.SpriteMaterial({map:ct, fog:false, depthWrite:false, transparent:true}));
+      const s=1100+cr()*1400; sp.scale.set(s, s*0.5, 1); sp.renderOrder=-9;
+      const c={sp, x:MAP.X0-2000+cr()*(MAP.X1-MAP.X0+4000), z:-4000+cr()*11000, y:1900+cr()*1600, v:6+cr()*10}; W.clouds.push(c); add(sp); }
+    // the moon: a crescent with a sleepy face, up over the sea at night
+    const mt=tex('moon',256,256,(g,Wd,H)=>{
+      g.clearRect(0,0,Wd,H); g.fillStyle='#fbe9a8'; g.beginPath(); g.arc(128,128,100,0,7); g.fill();
+      g.strokeStyle='#8676a8'; g.lineWidth=7; g.lineCap='round'; g.setLineDash([16,13]); g.beginPath(); g.arc(128,128,103,0,7); g.stroke(); g.setLineDash([]);
+      g.globalCompositeOperation='destination-out'; g.beginPath(); g.arc(178,104,92,0,7); g.fill(); g.globalCompositeOperation='source-over';
+      g.lineWidth=7; g.strokeStyle='#5c4e80'; g.beginPath(); g.arc(70,96,16,0.2,Math.PI-0.2); g.stroke(); g.beginPath(); g.arc(84,150,26,0.3,Math.PI*0.75); g.stroke();
+      g.fillStyle='#f4a0a0'; g.beginPath(); g.arc(58,128,10,0,7); g.fill(); }, {clamp:true});
+    W.moon=new T.Sprite(new T.SpriteMaterial({map:mt, fog:false, depthWrite:false, transparent:true, color:new T.Color(1.3,1.25,1.05)}));
+    W.moon.scale.set(900,900,1); W.moon.renderOrder=-9; add(W.moon);
+  }
+
+  // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
+  function buildSea(){
+    const g=new T.PlaneGeometry(40000,40000,1,1); g.rotateX(-Math.PI/2);
+    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
+      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
+      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
+      float bay=step(p.y,-2000.0);
+      vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
+      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay));
+      c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
+      vec2 cs=p/80.0, ci=floor(cs), f=fract(cs)-0.5; float r=bwH(ci);
+      f+=(vec2(bwH(ci+3.1),bwH(ci+7.7))-0.5)*0.45; f.y+=0.07*sin(uT*2.2+r*6.28);
+      float arc=abs(length(f*vec2(1.0,2.6)+vec2(0.0,0.22))-0.26);
+      float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
+      mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
+      c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
+      // the surf: foam lines running in to the sand, scalloped, a lip of foam at the edge (none in the bay)
+      float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
+      float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
+      for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }
+      c=mix(c, mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), foam*step(-8.0,off)*(1.0-bay));
+      // glints: the sun's road by day, the moon's by night (past white: they glow)
+      { vec3 Rf=reflect(normalize(vSW-cameraPosition), vec3(0.0,1.0,0.0));
+        float gs=pow(max(dot(Rf, uSun),0.0), 60.0)*smoothstep(-0.05,0.1,uSun.y);
+        float gm=pow(max(dot(Rf, uMoon),0.0), 90.0)*smoothstep(0.3,0.8,uNight);
+        vec2 gc=floor(p/10.0); float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0));
+        vec2 gf=fract(p/10.0)-0.5; tw*=1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0)));
+        c+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; }
+      c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85);
+      diffuseColor.rgb=c; }`}));
+    m.renderOrder=-5; m.frustumCulled=false; m.name='acw-sea'; add(m); W.sea=m;
+  }
+
+  // ---------- THE SAND: from under the boards to the surf; wet and dark at the edge; shaded under the piers ----------
+  function buildSand(){
+    const x0=MAP.X0+300, x1=MAP.INLET_X+200, z0=MAP.BW_Z0-40, z1=1500, nx=260, nz=44;
+    const g=new T.PlaneGeometry(x1-x0, z1-z0, nx, nz); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2, 0, (z0+z1)/2);
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i); let y=sandY(x,Math.max(z,MAP.BW_Z1));
+      if(x>MAP.INLET_X-250) y-=(x-(MAP.INLET_X-250))*0.09; if(x<MAP.X0+700) y-=(MAP.X0+700-x)*0.09; p.setY(i, Math.max(-16,y)); }
+    g.computeVertexNormals();
+    const P=PIERS.map(q=>`step(abs(p.x-(${q.x.toFixed(1)})),${(q.w/2+10).toFixed(1)})*step(p.y,${q.z1.toFixed(1)})`).join('+');
+    const m=new T.Mesh(g, mat({key:'sand', frag:`{
+      vec2 p=vSW.xz; vec3 c=${bwG3(BW.SAND)};
+      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
+      c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
+      float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
+      c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
+      c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)
+      diffuseColor.rgb=c; }`}));
+    m.name='acw-sand'; add(m);
+  }
+
+  // ---------- THE TOWN'S GROUND: the avenues and the streets across them, sidewalks, the trolley's rails, the yards ----------
+  function buildTown(){
+    const x0=MAP.X0+400, x1=MAP.INLET_X, z0=MAP.BAY_Z-120, z1=MAP.BW_Z0+2;
+    const g=new T.BoxGeometry(x1-x0, 40, z1-z0, 1,1,1); g.translate((x0+x1)/2, MAP.TOWN_Y-20, (z0+z1)/2);
+    const A=MAP, AV=[A.PACIFIC, A.ATLANTIC, A.ARCTIC].map(v=>v.toFixed(1));
+    const m=new T.Mesh(g, mat({key:'town', frag:`{
+      vec2 p=vSW.xz; vec3 N=normalize(vSN); vec3 c=${bwG3(0x9c8ca8)};
+      if(N.y>0.5){
+        float ink=0.0;
+        // yards and lots: a dusty green-grey, patched
+        c=mix(${bwG3(0xa6b08c)}, ${bwG3(0x9c9a84)}, step(0.5,bwH(floor(p/180.0))));
+        // the sidewalks and the streets: avenues along the shore, streets across them every ${A.STREET} units
+        float ds=1e5; float av=1e5; for(int i=0;i<3;i++){ float zz=i==0?${AV[0]}:i==1?${AV[1]}:${AV[2]}; av=min(av, abs(p.y-zz)); }
+        float st=abs(mod(p.x+${(A.STREET/2).toFixed(1)}, ${A.STREET.toFixed(1)})-(${(A.STREET/2).toFixed(1)}));
+        float bw=abs(p.y-(${(A.BW_Z0-30).toFixed(1)}));
+        float road=min(av-(${(A.AVE_W/2).toFixed(1)}), st-42.0), walk=min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0);
+        walk=min(walk, bw-40.0);
+        if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); }
+        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6);
+          ink=max(ink, bwLine(road+1.0,0.9)); }
+        // the trolley's rails down the middle of Atlantic Avenue
+        { float d=abs(p.y-(${AV[1]})); c=mix(c, ${bwG3(0xb8b0c0)}, (1.0-step(1.1,abs(d-12.0)))+(1.0-step(1.1,abs(d-26.0))) ); }
+        c=mix(c, BW_INK, ink*0.8);
+      } else { c=${bwG3(0x8a7a6a)}; vec2 q=vec2(p.x+p.y, vSW.y)/vec2(26.0,13.0); c=mix(c, ${bwG3(0x6a5a50)}, max(bwLine(fract(q.y)-0.5,0.04), bwLine(fract(q.x+0.5*floor(q.y))-0.5,0.03))*0.7); }
+      diffuseColor.rgb=c; }`}));
+    m.name='acw-town'; add(m);
+    // the bay's marsh islands, low and green, far behind the town
+    const mr=bwRnd(0x3A45), L=[];
+    for(let i=0;i<14;i++) L.push({x:MAP.X0+800+mr()*15000, y:-1, z:MAP.BAY_Z-500-mr()*2600, s:300+mr()*900, sy:3+mr()*3, sz:150+mr()*400, ry:mr()*3, c:PICK([0x8aa070,0x9aa878,0x7a9468])});
+    batch(new T.CylinderGeometry(0.5,0.5,1,10).translate(0,0.5,0), L, {key:'marsh', ink:false});
+    // across the inlet: the next island's dunes, low, far, pale
+    const D=[]; for(let i=0;i<18;i++) D.push({x:MAP.INLET_X+1600+mr()*2200, y:-6, z:-3000+i*500+mr()*200, s:900+mr()*600, sy:40+mr()*50, sz:500+mr()*300, ry:mr(), c:PICK([0xe0c890,0xd8c088,0xc8b880])});
+    batch(bwGeo('sphlo'), D, {key:'dune', ink:false});
+  }
+
+  // ---------- THE BOARDWALK: the deck in herringbone, its pilings, the sea rail, the lamps, the benches ----------
+  function herring(scale){ return `{ vec2 pq=vSW.xz; vec3 N=normalize(vSN); vec3 c;
+      if(N.y>0.5){ float al=pq.x, ac=pq.y, q=(al+ac)*0.7071, r=(al-ac)*0.7071, Wd=${(2.2*scale).toFixed(2)}, L=${(11.0*scale).toFixed(2)}, row=floor(r/Wd), jo=row*3.7*${scale.toFixed(2)}, col=floor((q+jo)/L), t=bwH(vec2(row,col));
+        c=mix(${bwG3(BW.WOOD)}, ${bwG3(BW.WOOD2)}, step(0.5,t)); c=mix(c, ${bwG3(0xd9a46a)}, step(0.84,t)); c*=0.95+0.05*sin(q*0.5+t*30.0);
+        float ink=max(bwLine((fract(r/Wd+0.5)-0.5)*Wd, 0.12*${scale.toFixed(2)}), bwLine((fract((q+jo)/L+0.5)-0.5)*L, 0.12*${scale.toFixed(2)}))*bwRange(al+ac*0.6);
+        c=mix(c, BW_INK, ink*0.7);
+      } else { c=${bwG3(BW.WOODD)}; c=mix(c, BW_INK, bwLine((fract(vSW.y/5.0+0.5)-0.5)*5.0, 0.3)*0.6); }
+      diffuseColor.rgb=c; }`; }
+  function planks(){ return `{ vec3 N=normalize(vSN); vec3 c;
+      if(N.y>0.5){ float v=vSW.z/9.0, row=floor(v), t=bwH(vec2(row,floor((vSW.x+row*21.0)/60.0)));
+        c=mix(${bwG3(0xc6a078)}, ${bwG3(0xb08a62)}, step(0.5,t)); c*=0.95+0.05*sin(vSW.x*0.4+t*20.0);
+        c=mix(c, BW_INK, max(bwLine((fract(v+0.5)-0.5)*9.0,0.35), bwLine((fract((vSW.x+row*21.0)/60.0+0.5)-0.5)*60.0,0.35))*0.75*bwRange(vSW.x+vSW.z*0.6));
+      } else { c=${bwG3(BW.WOODD)}; c=mix(c, BW_INK, bwLine((fract(vSW.y/5.0+0.5)-0.5)*5.0, 0.3)*0.6); }
+      diffuseColor.rgb=c; }`; }
+  function buildBoardwalk(){
+    const A=MAP, Y=A.DECK_Y;
+    // the deck
+    const dg=new T.BoxGeometry(A.BW_X1-A.BW_X0, 8, A.BW_Z1-A.BW_Z0); dg.translate((A.BW_X0+A.BW_X1)/2, Y-4, (A.BW_Z0+A.BW_Z1)/2);
+    const deck=solid(dg, 0xffffff, {key:'herring', frag:herring(2.2)}); add(deck);
+    // the piers' decks: planks across
+    for(const p of PIERS){ const g=new T.BoxGeometry(p.w, 8, p.z1-A.BW_Z1); g.translate(p.x, Y-4, (A.BW_Z1+p.z1)/2); add(solid(g, 0xffffff, {key:'planks', frag:planks()})); }
+    // pilings: under the boards' sea edge and under every pier, in rows, braced
+    const pil=[], brace=[];
+    for(let x=A.BW_X0+20; x<A.BW_X1; x+=60){ if(onPier(x, A.BW_Z1+5)) continue; pil.push({x, y:-10, z:A.BW_Z1-8, s:7, sy:Y-8+10, c:BW.WOODD}); }
+    for(const p of PIERS){ for(let z=A.BW_Z1+60; z<p.z1; z+=80){ for(const sx of [-0.45,-0.15,0.15,0.45]) pil.push({x:p.x+sx*p.w, y:-20, z, s:9, sy:Y-8+20, c:BW.WOODD});
+      brace.push({x:p.x, y:Y-16, z, s:p.w*0.92, sy:5, sz:5, c:BW.WOODD}); } }
+    batch(bwGeo('box'), pil, {key:'pile'}); batch(bwGeo('box'), brace, {key:'pile'});
+    // the sea rail: white posts and two rails along the boards' sea edge and down both sides of every pier
+    const posts=[], rails=[];
+    const run=(x0,z0,x1,z1)=>{ const L=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(L/44)), a=Math.atan2(x1-x0,z1-z0);
+      for(let i=0;i<=n;i++){ const t=i/n; posts.push({x:lerp(x0,x1,t), y:Y, z:lerp(z0,z1,t), s:3.4, sy:24, c:BW.WHITE}); }
+      for(const [yy,hh] of [[Y+21,3.4],[Y+11,2.2]]) rails.push({x:(x0+x1)/2, y:yy, z:(z0+z1)/2, s:3.0, sy:hh, sz:L, ry:a, c:BW.WHITE});
+      // (its top a perch)
+      const c=Math.cos(a), s=Math.sin(a); for(let d=0; d<=L; d+=8){ const px=x0+s*d, pz=z0+c*d; hfBox(px-3,px+3,pz-3,pz+3, Y+24.4, 2); } };
+    let xa=A.BW_X0+6;
+    const gaps=PIERS.map(p=>[p.x-p.w/2, p.x+p.w/2]).sort((a,b)=>a[0]-b[0]);
+    for(const [g0,g1] of gaps){ run(xa, A.BW_Z1-4, g0, A.BW_Z1-4); xa=g1; }
+    run(xa, A.BW_Z1-4, A.BW_X1-6, A.BW_Z1-4);
+    for(const p of PIERS){ run(p.x-p.w/2+4, A.BW_Z1, p.x-p.w/2+4, p.z1-4); run(p.x+p.w/2-4, A.BW_Z1, p.x+p.w/2-4, p.z1-4); run(p.x-p.w/2+4, p.z1-4, p.x+p.w/2-4, p.z1-4); }
+    batch(bwGeo('box'), posts, {key:'rail'}); batch(bwGeo('boxc'), rails, {key:'rail', noCull:false});
+    // the lamps: fluted green posts, a crook and a white globe each side, lit at night
+    const lp=[], gl=[];
+    const lamp=(x,z,ry)=>{ lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); for(const sd of [-1,1]) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:0xffffff});
+      gl.push({x, y:Y+82, z, s:7, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6, Y+96, 3); W.lamps.push([x,Y+76,z]); };
+    W.lamps=[];
+    for(let x=A.BW_X0+120; x<A.BW_X1; x+=260){ if(!onPier(x, A.BW_Z1+5)) lamp(x, A.BW_Z1-26, 0); lamp(x+130, A.BW_Z0+34, 0); }
+    for(const p of PIERS) for(let z=A.BW_Z1+160; z<p.z1-60; z+=240){ lamp(p.x-p.w/2+22, z, Math.PI/2); if(z+120<p.z1-40) lamp(p.x+p.w/2-22, z+120, Math.PI/2); }
+    const lgeo=bwMerge([
+      {g:new T.CylinderGeometry(4.5,6.5,8,10), m:bwM(0,4,0,1), c:0x2f5a48}, {g:new T.CylinderGeometry(2.0,2.8,70,10), m:bwM(0,43,0,1), c:0x2f5a48},
+      {g:new T.CylinderGeometry(3.4,3.4,4,10), m:bwM(0,30,0,1), c:BW.GOLD}, {g:new T.BoxGeometry(34,2.6,2.6), m:bwM(0,77,0,1), c:0x2f5a48},
+      {g:new T.CylinderGeometry(3.4,2.4,5,10), m:bwM(0,80,0,1), c:BW.GOLD},
+      {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(-15,75,0,1), c:0x2f5a48}, {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(15,75,0,1), c:0x2f5a48} ]);
+    batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
+    const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
+    batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7}));
+    // benches facing the sea, between the lamps; and a few turned to the shops
+    const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:0, c:0xffffff}); }
+    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:0x6a8a5a}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:0x6a8a5a},
+      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:0x2f3a40}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:0x2f3a40}]);
+    batch(bgeo, bn, {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]);
+    // flags on tall poles along the boards
+    const fp=[]; for(let x=A.BW_X0+400; x<A.BW_X1; x+=780){ if(onPier(x,A.BW_Z1+5)) continue; fp.push({x, y:Y, z:A.BW_Z1-12, s:2.4, sy:150, c:BW.WHITE}); hfBox(x-5,x+5,A.BW_Z1-17,A.BW_Z1-7, Y+152, 4); }
+    batch(bwGeo('cyl'), fp, {key:'pole'});
+    W.flagSpots=fp.map(f=>[f.x, Y+140, f.z]);
+  }
