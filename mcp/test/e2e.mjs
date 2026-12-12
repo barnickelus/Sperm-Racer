@@ -478,7 +478,8 @@ await check('the air: a course gets heat and mist from the depth of the picture,
   json(await call('race_setup', { course: 'Rosalie', character: 'proto', seed: 3 })); json(await call('race_start'));
   json(await call('race_warp', { to: 0.1 })); json(await call('race_drive', { seconds: 1 }));
   const r = json(await call('race_fx', { lux: { reset: true } })).lux;
-  assert.equal(typeof r.depth, 'boolean', 'the pipeline says whether it reads depth'); assert.ok(r.light.heat > 1, 'Rosalie is hot: ' + r.light.heat); assert.ok(r.light.mist > 0);
+  // (Rosalie at sundown, ROSALIE_ON: still hot, over the far water only, and without her paper mist; ?rosalie=0 has heat 1.2 and mist 0.19)
+  assert.equal(typeof r.depth, 'boolean', 'the pipeline says whether it reads depth'); assert.ok(r.light.heat > 0.3, 'Rosalie is hot: ' + r.light.heat);
   // heat alone, against none: the far picture moves, the near road and the racer do not (the change is a band, not the frame)
   const none = { lux: { reset: true, heat: 0, mist: 0 } };
   const h = json(await call('race_ab', { a: none, b: { lux: { reset: true, mist: 0 } }, keep: 'a' }));
@@ -720,6 +721,42 @@ await check('Sienna at sundown: a sky and water of her own, lamps, barges and fo
     json(await call('race_setup', { course: c, character: 'king', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 0.3 }));
     assert.ok((await callRaw('scene_graph', { root: 'siennaSundown', depth: 0 })).isError, c + ' has no sundown harbour'); }
   const next = json(await call('race_fx', {})).lux.light; assert.notEqual(next.mistY, -2, 'Delilah\'s mist is not on Sienna\'s water'); assert.equal(next.mist, 0);
+});
+
+await check('Rosalie at sundown: the print pulled in its colour blocks (a rolled sky, a blue sea, kites over the dunes), not washed out, none of it in the lane, ?rosalie=0 builds her as she stood, and none of it on another course', async () => {
+  json(await call('race_setup', { course: 'Rosalie', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async n => json(await call('scene_graph', { root: n, depth: 0 })).root;
+  for (const n of ['shdSky', 'shdSea']) assert.ok((await node(n)).type, n + ' is on the course');
+  const kites = await node('shdKite'); assert.ok(kites.instances >= 5, 'kites over the dunes: ' + kites.instances);
+  const au = json(await call('race_audit', { top: 200 }));
+  assert.equal(au.onRoadCount, 0, 'nothing of the boardwalk stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
+  for (const u of [0.15, 0.7]) {   // the run out along the pier into the sun, and the dunes
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.6 }));
+    const li = json(await call('race_light', {}));
+    assert.ok(li.glowMean < 0.05 && li.overBright < 0.2 && li.pictureLuma < 0.62, `not washed out at ${u} (as she stood: glow 0.06, half the frame over white, luma 0.62 to 0.73): ` + JSON.stringify({ glow: li.glowMean, over: li.overBright, luma: li.pictureLuma })); }
+  const lx = json(await call('race_fx', {})).lux.light;
+  assert.ok(!lx.mist && lx.thr >= 1, 'no paper mist, and only what is truly over white blooms: ' + JSON.stringify({ mist: lx.mist, thr: lx.thr }));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors at sundown');
+  // ?rosalie=0, on a page of its own: Rosalie exactly as she stands (the tools talk to the newest page until it closes)
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n0 = sp.pages.length;
+    const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+    await p.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&rosalie=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n0; k++) await new Promise(r => setTimeout(r, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n0, 'the ?rosalie=0 page connected');
+    json(await call('race_setup', { course: 'Rosalie', character: 'king', seed: 3 })); json(await call('race_start'));
+    for (const n of ['shdSky', 'shdSea', 'shdKite']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, '?rosalie=0 has no ' + n);
+    const old = json(await call('race_fx', {})).lux.light;
+    assert.ok(old.thr === 0.9 && old.mist > 0.15 && old.heat > 1, 'and her light as it stood: ' + JSON.stringify({ thr: old.thr, mist: old.mist, heat: old.heat }));
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?rosalie=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(r => setTimeout(r, 500));
+  // none of it on another course
+  json(await call('race_setup', { course: 'Lucy', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const n of ['shdSky', 'shdKite']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'Lucy has no ' + n);
 });
 
 await check('the warp: a boost opens a tunnel of the course\'s air round where the player is headed, a tool can hold it open, and a reference sheet never sees it', async () => {
