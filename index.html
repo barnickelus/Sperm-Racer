@@ -52501,6 +52501,7 @@ function nmTorii(F, Q, x, z, ry, H, W, wl){
   for(const sd of [-1,1]) Q.box.push({x:x+nx*sd*(W/2+3.4*m), y:top+2.25*m, z:z+nz*sd*(W/2+3.4*m), s:2.6*m, sy:1.1*m, sz:1.9*m, ry, rz:sd*0.22, o:'YXZ', c:0x1d1b22});
 }
 function namieBloom(F, inS){
+  const n0=trackGroup.children.length;   // (everything made below is gathered into one group, namieBloom, at the end)
   const R=harbRnd(0x5A4B9), Q={bark:[], bloom:[], shade:[], carpet:[], box:[], cyl:[], trees:[]}, S=STEPS;
   const tun=F.tunIdx, nearTun=(i,m)=>tun.some(([a,b])=>i>=a-m&&i<=b+m);
   // what is there already: the pines (by their trunks) and the farmhouses
@@ -52529,18 +52530,18 @@ function namieBloom(F, inS){
   const ray=(i,D)=>{ const s=SAMP[(i+S)%S], l=Math.hypot(s.t.x,s.t.z); return {x:s.p.x+s.t.x/l*D, z:s.p.z+s.t.z/l*D, dx:s.t.x/l, dz:s.t.z/l}; };
   // the gates: a colonnade of torii on the run home, standing one behind another down the line the road points along
   // before it turns for the bridge, each facing up the line, so the player looks straight down it; irregular in height
-  const W=12, gates=[], why=[];
+  const W=12, gates=[];
   const gateOk=(p,ry)=>{ const nx=Math.cos(ry), nz=-Math.sin(ry);
-    if(F.clear(p.x,p.z,W/2+4.8)<1) return 'corridor'; if(F.footAt(p.x,p.z,W/2)<HANA_SEA+6) return 'sea';
-    for(const sd of [-1,0,1]){ const qx=p.x+nx*sd*W/2, qz=p.z+nz*sd*W/2; for(const [px,pz] of PT) if((px-qx)**2+(pz-qz)**2<36) return 'pine';
-      for(const [hx,hz] of HS) if((hx-qx)**2+(hz-qz)**2<256) return 'house'; }
+    if(F.clear(p.x,p.z,W/2+4.8)<1 || F.footAt(p.x,p.z,W/2)<HANA_SEA+6) return false;   // (clear of the corridor, on land)
+    for(const sd of [-1,0,1]){ const qx=p.x+nx*sd*W/2, qz=p.z+nz*sd*W/2; for(const [px,pz] of PT) if((px-qx)**2+(pz-qz)**2<36) return false;
+      for(const [hx,hz] of HS) if((hx-qx)**2+(hz-qz)**2<256) return false; }
     return true; };
   { let best=null;
     for(const i0 of [628,632,150,146,154,280,284,392,398]){ let D=40; while(D<400 && F.clear(ray(i0,D).x,ray(i0,D).z,W/2+4.8)<1) D+=4;
-      let c=0; const r=[]; for(let j=0;j<8;j++){ const p=ray(i0,D+j*15), ok=gateOk(p,Math.atan2(p.dx,p.dz)); if(ok===true) c++; r.push(ok===true?'ok':ok); }
-      why.push([i0,D,r.join(',')]); if(c>=5 && D>=100 && (!best || D<best[2])) best=[i0,c,D]; }   // (the nearest line that takes five: near enough to read)
-    if(best && best[1]>=5) for(let j=0;j<8;j++){ const p=ray(best[0],best[2]+j*15), ry=Math.atan2(p.dx,p.dz);
-      if(gateOk(p,ry)!==true) continue; nmTorii(F,Q,p.x,p.z,ry,15.5-j*0.35+((j*7919)%3)*0.5,W); gates.push(Math.round(best[2]+j*15)); Q.trees.push([p.x,p.z,W/2+3]); } }
+      let c=0; for(let j=0;j<8;j++){ const p=ray(i0,D+j*15); if(gateOk(p,Math.atan2(p.dx,p.dz))) c++; }
+      if(c>=5 && D>=100 && (!best || D<best[2])) best=[i0,c,D]; }   // (the nearest line that takes five: near enough to read)
+    if(best) for(let j=0;j<8;j++){ const p=ray(best[0],best[2]+j*15), ry=Math.atan2(p.dx,p.dz);
+      if(!gateOk(p,ry)) continue; nmTorii(F,Q,p.x,p.z,ry,15.5-j*0.35+((j*7919)%3)*0.5,W); gates.push(Math.round(best[2]+j*15)); Q.trees.push([p.x,p.z,W/2+3]); } }
   // the great old trees, each alone on its knoll where the road points before a bend that turns away from the infield (the
   // first of each bend's tries that finds land)
   const big=[];
@@ -52584,7 +52585,11 @@ function namieBloom(F, inS){
   hanaBatch(new T.BoxGeometry(1,1,1), Q.box, {name:'torii'});
   hanaBatch(new T.CylinderGeometry(0.5,0.5,1,8,1), Q.cyl, {name:'post'});
   const petals=nmPetals();
-  return {petals, trees:n, big, gates, seaGate, why};
+  const NM={bloom:'nmBloom', bshade:'nmShade', bark:'nmBark', carpet:'nmCarpet', torii:'nmTorii', post:'nmPost'}, G=new T.Group(); G.name='namieBloom';
+  for(const k of trackGroup.children.slice(n0)){ const key=(k.material&&k.material.customProgramCacheKey)?k.material.customProgramCacheKey().split('-'):[];
+    k.name=k.isPoints?'nmPetals':(NM[key[1]]||'nm')+(key[2]==='hull'?'Ink':''); trackGroup.remove(k); G.add(k); }
+  trackGroup.add(G);
+  return {petals, trees:n, big, gates, seaGate};
 }
 /* Falling petals, as few as can be noticed: world-anchored points wrapped round the camera (as the rain is), drifting
    downwind and falling slowly, each turning; faded at the wrap's edge and right at the lens. One draw. */
