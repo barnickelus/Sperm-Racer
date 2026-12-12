@@ -42041,7 +42041,9 @@ SONG_ENGINE.songs.wasteMetalHard=(function(){
   // past 1.5 a flash), ph where the colours have turned to (a whole number: one more at every hit), dim (1: the dark),
   // wave (beats since the last shout or stab, under two; -1 when none), sec, pos. Read through the station's handle.
   function lights(n, beat, o){
-    const {pos,sec}=locate(n), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
+    // (a racer's beat clock can stand a bar before the record's first while the station spins up: read that as bar 0, as
+    //  the other records do, never a bar off the front of the table)
+    const {pos,sec}=locate(n>=0 ? n : 0), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
     let hit=0, ph=pos*16, wave=-1;
     for(let i=0;i<m.hits.length;i++){ const s=m.hits[i][0]; if(s>st) break; const v=m.hits[i][1]*P((st-s)/4,3); if(v>hit) hit=v; ph++; }
     for(let i=0;i<m.acc.length;i++){ const s=m.acc[i]; if(s>st) break; if((st-s)/4<2) wave=(st-s)/4; }
@@ -42102,17 +42104,17 @@ SONG_ENGINE.songs.wasteMetalHard=(function(){
                    full bar chords with their third on the accents and in the choruses; tremolo picking re-picks them
      the amps      every take is one guitar into one amp: all its strings go in together and are driven through ONE
                    high-gain shaper (oversampled), so the notes of a chord beat against each other in the distortion;
-                   before it the input is tightened (a high-pass at 105 Hz, a push in the mids), after it a cabinet (a low
-                   cut, the thump at 115 Hz, the low-mid body, a little scooped at 650 Hz, presence at 2 and 3 kHz, two
-                   low-passes at 5 kHz so nothing fizzes above 6)
+                   before it the input is tightened (a high-pass at 90 Hz, a push in the mids), after it a cabinet (a low
+                   cut, the thump at 115 Hz, the body at 300, a little scooped at 700, a push at 1.5 kHz, two low-passes
+                   at 4.5 kHz so nothing fizzes above 6)
      the wall      two takes hard left and right, a few cents and milliseconds apart and voiced a little differently; in
                    the hook riff, the choruses, the howl, the outro and the burnout two more half left and half right play
                    the bar chords up the neck and let them ring over the chugs below (on a phone: one take, in the middle)
      the screams   on an amp of their own: the guitar's feedback swelling over a held chord, a pinch harmonic's squeal, a
                    dive-bomb (a chord and the bar pushed down), a bend high up on two strings, the pick scraped down (or
                    up) the strings. Short, and under the chords
-   THE CONVOY'S DRUMMERS play under every main section, not only the war party: big low drums, three players a hair
-   apart on each stroke (one on a phone), in the canyon: on the beats of the riff, on 1 and 3 under the verse, 3-3-2 under
+   THE CONVOY'S DRUMMERS play under every main section, not only the war party: big low drums (the head's note and its
+   first modes, the skin's slap), three players a hair apart on each stroke (one, without the slap, on a phone), in the canyon: on the beats of the riff, on 1 and 3 under the verse, 3-3-2 under
    the pre-chorus, on every beat and its answer under the choruses, every eighth under the howl. The kit is still there,
    heavy: a kick with a click, a snare that cracks, toms, crashes, a china, double-kick runs.
    THE REST of the band as before: a bass on the guitars' low string with grit on it, the gang, the war rigs (a V8 at its
@@ -42284,6 +42286,7 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     const pw=(amps)=>{ const re=new Float32Array(amps.length+1), im=new Float32Array(amps.length+1); amps.forEach((a,i)=>{ im[i+1]=a; }); return ctx.createPeriodicWave(re,im); };
     const W={}, wave=(k,f)=>Object.defineProperty(W,k,{configurable:true, get(){ const v=f(); Object.defineProperty(W,k,{value:v}); return v; }});
     wave('glot',()=>pw(Array.from({length:40},(_,i)=>Math.pow(i+1,-1.05))));       // a shouting throat: a hard pulse, nearly a saw
+    wave('drum',()=>pw([1,0.45,0.3,0.14,0.08]));                                   // a big drum's body: the head's note and its first modes
     /* THE CANYON (see the header): the spring tank's impulse replaced. A diffuse tail that darkens as it dies (a one-pole
        low-pass closing from about 3 kHz to 500 Hz), four slaps off the walls at each ear, unit energy like the tank's. */
     { const sr=ctx.sampleRate, sec=lite ? 1.0 : 1.6, len=Math.floor(sec*sr), b=ctx.createBuffer(2,len,sr), Rn=SONG_ENGINE.rngOf(6612), pre=Math.floor(0.022*sr), fd=Math.floor(0.12*sr);
@@ -42306,7 +42309,7 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     const BANK=[]; { const sr=ctx.sampleRate, Rn=SONG_ENGINE.rngOf(5150), st=Math.pow(2,(lite ? 7 : 5)/12);
       for(let f=50;f<1000;f*=st){ const L=Math.max(8,Math.round(sr/f-0.5)), fb=sr/(L+0.5), sec=(lite ? 0.7 : 1)*Math.max(1.2,2.8-0.35*Math.log2(fb/50)), n=Math.floor(sec*sr);
         const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0), ex=new Float32Array(L), pp=Math.max(1,Math.round(L*0.13)); let y=0;
-        for(let i=0;i<L;i++){ y+=0.6*((Rn()*2-1)-y); ex[i]=y; }                    // the burst: noise, a little darkened
+        for(let i=0;i<L;i++){ y+=0.35*((Rn()*2-1)-y); ex[i]=y; }                   // the burst: noise, darkened
         const rho=Math.pow(0.001,1/(fb*sec));                                        // (down 60 dB by the buffer's end)
         for(let i=0;i<n;i++){ let x=i<L ? ex[i]-(i>=pp ? ex[i-pp] : 0) : 0;            // picked an eighth of the way along
           if(i>L) x+=rho*0.5*(d[i-L]+d[i-L-1]); else if(i===L) x+=rho*d[0]; d[i]=x; } // the loop, losing its top on each pass
@@ -42317,16 +42320,16 @@ SONG_ENGINE.songs.wasteMetal=(function(){
       const s=ctx.createBufferSource(), r=f/BANK[j].f*Math.pow(2,(cents||0)/1200); s.buffer=BANK[j].buf; s.playbackRate.setValueAtTime(r,t); s._r=r;
       s.connect(to); s.start(t); s.stop(Math.max(t+0.02,end)); live.push([s,end]); return s; };
     /* THE AMPS (see the header): one high-gain shaper a guitar, oversampled (four times; twice on a phone), a little
-       asymmetric as a valve is, between the tightening and the cabinet. TK: the takes (0 left, 1 right, 2 half left,
+       asymmetric as a valve is, between the tightening (a high-pass at 90 Hz, a push at 800) and the cabinet. TK: the takes (0 left, 1 right, 2 half left,
        3 half right; on a phone one, in the middle); HOWL: the screams' own (a phone: the take's) */
     const CURVE=(()=>{ const n=4096, c=new Float32Array(n), k=16, bi=0.12, o=Math.tanh(k*bi); let m=0;
       for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*(x+bi))-o; m=Math.max(m,Math.abs(c[i])); }
       for(let i=0;i<n;i++) c[i]/=m; return c; })();
     const amp=(to)=>{ const inp=G(1), pick=F('bandpass',2600,0.9); pick.connect(inp);
-      const pre=[F('highpass',105,0.7),F('highpass',80,0.6),F('peaking',900,0.8)]; pre[2].gain.value=4;
+      const pre=[F('highpass',90,0.7),F('peaking',800,0.8)]; pre[1].gain.value=3;
       const ws=ctx.createWaveShaper(); ws.curve=CURVE; ws.oversample=lite ? '2x' : '4x';
-      const cab=[F('highpass',70,0.7),F('peaking',115,1),F('peaking',260,0.9),F('peaking',650,1),F('peaking',2000,0.9),F('peaking',3100,1.2),F('lowpass',5000,0.7),F('lowpass',5300,0.55)];
-      [3,2.5,-3,2,2].forEach((gn,i)=>{ cab[i+1].gain.value=gn; });
+      const cab=[F('highpass',70,0.7),F('peaking',115,1),F('peaking',300,0.8),F('peaking',700,1),F('peaking',1500,0.9),F('peaking',3200,1),F('lowpass',4500,0.7),F('lowpass',4800,0.55)];
+      [4,4.5,-1.5,1.5,-2].forEach((gn,i)=>{ cab[i+1].gain.value=gn; });
       let n=inp; for(const x of pre){ n.connect(x); n=x; } n.connect(ws); n=ws; for(const x of cab){ n.connect(x); n=x; } n.connect(to);
       return {inp, pick}; };
     const PAN=(v,to)=>{ const p=ctx.createStereoPanner ? ctx.createStereoPanner() : G(1); if(p.pan) p.pan.value=v; p.connect(to); return p; };
@@ -42378,7 +42381,7 @@ SONG_ENGINE.songs.wasteMetal=(function(){
         for(const [s,lv,op] of H){ const a=at(s), k=0.32*v*(lv==null ? 1 : lv); P.setTargetAtTime(k,a,0.0005); P.setTargetAtTime(0,a+0.002,op ? 0.1 : 0.016); }
         g.connect(FX.hat); },
       // the cymbals: k crash (side 0 left, 1 right), china, ride
-      cym(t,p){ const v=p.v||1, k=p.k||'crash', d=k==='china' ? 0.95 : k==='ride' ? 0.45 : (p.d||2.1), g=G(0);
+      cym(t,p){ const v=p.v||1, k=p.k||'crash', d=(k==='china' ? 0.95 : k==='ride' ? 0.45 : (p.d||2.1))*(lite ? 0.65 : 1), g=G(0);   // (a phone: shorter tails)
         N(t,d+0.1,g); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime((k==='china' ? 0.55 : k==='ride' ? 0.13 : 0.34)*v,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
         g.connect(k==='china' ? FX.china : k==='ride' ? FX.ride : (p.side ? FX.crR : FX.crL));
         if(k==='ride' && !lite){ const b=G(0); O('triangle',3150,t,t+0.4,b); AD(b,t,0.001,0.035*v,0.3); b.connect(C.cym.R); } },
@@ -42390,19 +42393,23 @@ SONG_ENGINE.songs.wasteMetal=(function(){
          begins) into the take's amp. p.take: which guitar */
       wall(t,p,sd,hz){ const H=p.h; if(!H || !H.length) return; const tk=lite ? 0 : (p.take|0), T=TK[tk], s0=H[0][0], v=p.v||1;
         const lag=tk ? 0.002+0.003*tk+Math.random()*0.005 : Math.random()*0.002, cents=[-4,5,-7,8][tk], at=(s)=>t+lag+(s-s0)*sd;
+        // one hand for the bar: a filter and a gain the hits share, each hit's strings stopped where the next begins; and one
+        // noise for the pick's click (not on a phone)
+        const lpB=F('lowpass',1500,0.7), gB=G(0), pkB=lite ? null : G(0); lpB.connect(gB); gB.connect(T.inp); gB.gain.setValueAtTime(0,at(s0));
+        if(pkB){ const Z=H[H.length-1]; N(at(s0),at(Z[0])-at(s0)+0.05,pkB); pkB.connect(T.pick); pkB.gain.setValueAtTime(0,at(s0)); }
         H.forEach(([s,n,l,k,mi],i)=>{ const a=at(s), nx=H[i+1], nxa=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxa)-0.004, f0=hz(n);
           const S=VOI(k,tk,mi), ring=(k==='o' || k==='B'), stab=(k==='a' || k==='b'), mute=!ring && !stab && k!=='n', trem=(k==='t' || k==='T');
           const gap=ring ? 0.007+Math.random()*0.004 : stab ? 0.004+Math.random()*0.002 : 0.0015+Math.random()*0.001;
-          const ps=(k==='T' ? 0.5 : 1)*sd, picks=trem ? Math.max(1,Math.round(l*sd/ps)) : 1;
+          const ps=(k==='T' ? 0.5 : 1)*sd, picks=trem ? Math.max(1,Math.round(l*sd/ps)) : 1, one=lite && trem;
+          if(one) for(const o of S) string(f0*Math.pow(2,o/12),a,e+0.004,lpB,cents);          // (a phone tremolo-picks one string held through the run)
           for(let j=0;j<picks;j++){ const pa=a+j*ps, pe=j<picks-1 ? pa+ps-0.003 : e, f1=ring ? 7000 : stab ? 6000 : k==='M' ? 1900 : trem ? 2200 : 1500;
-            const lp=F('lowpass',f1,0.7), g=G(0), P=g.gain, pk=(S.length>3 ? 0.24 : S.length>1 ? 0.3 : 0.38)*v*(trem ? (j%2 ? 0.85 : 1) : 1);
-            lp.connect(g); g.connect(T.inp);
-            S.forEach((o,q)=>string(f0*Math.pow(2,o/12),pa+q*gap,pe+0.08,lp,cents+(Math.random()-0.5)*6));
+            const lp=lpB, g=gB, P=g.gain, pk=(S.length>3 ? 0.24 : S.length>1 ? 0.3 : 0.38)*v*(trem ? (j%2 ? 0.85 : 1) : 1);
+            if(!one) S.forEach((o,q)=>string(f0*Math.pow(2,o/12),pa+q*gap,pe+0.004,lp,cents+(Math.random()-0.5)*6));
             lp.frequency.setValueAtTime(f1,pa); lp.frequency.exponentialRampToValueAtTime(mute ? (k==='M' ? 900 : 650) : (ring ? 4200 : 3600),pa+(mute ? 0.07 : 0.4));
-            P.setValueAtTime(0,pa); P.linearRampToValueAtTime(pk,pa+0.002);
-            if(k==='M') P.setTargetAtTime(pk*0.25,pa+0.01,0.09); else if(mute) P.setTargetAtTime(pk*0.015,pa+0.008,0.03);   // (the palm, and the gate)
-            P.setTargetAtTime(0,Math.max(pa+0.01,pe),ring ? 0.03 : 0.008);
-            if(!lite && j===0){ const c=G(0); N(pa,0.012,c); AD(c,pa,0.0005,0.35*v,0.008); c.connect(T.pick); } } }); },
+            P.setTargetAtTime(pk,pa,0.001);
+            if(k==='M') P.setTargetAtTime(pk*0.25,pa+0.01,0.09); else if(mute) P.setTargetAtTime(pk*(one ? 0.12 : 0.015),pa+0.008,0.03);   // (the palm, and the gate)
+            if(!one || j===picks-1) P.setTargetAtTime(0,Math.max(pa+0.01,pe),ring ? 0.03 : 0.008);
+            if(pkB && j===0){ pkB.gain.setTargetAtTime(0.35*v,pa,0.0005); pkB.gain.setTargetAtTime(0,pa+0.002,0.004); } } }); },
       // a pick scraped down the strings (p.up: up them), a narrow band of noise sweeping through the amp
       slide(t,p,sd){ const L=(p.l||6)*sd, v=p.v||1, g=G(0), bp=F('bandpass',3800,4); N(t,L+0.05,bp); bp.connect(g);
         bp.frequency.setValueAtTime(p.up ? 260 : 4200,t); bp.frequency.exponentialRampToValueAtTime(p.up ? 4200 : 260,t+L);
@@ -42497,15 +42504,15 @@ SONG_ENGINE.songs.wasteMetal=(function(){
         g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.35*v,t+L*0.2); g.gain.setValueAtTime(0.35*v,t+L*0.75); g.gain.linearRampToValueAtTime(0,t+L+0.4); g.connect(C.fx.in); },
       // the convoy's drummers: a bar of strokes ([step, B big | b answer | k rim, level]), each player one drum a bar
       // re-struck (three players a hair apart, left, middle, right; one on a phone), the skin's slap on each stroke
-      wdl(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], v=p.v||1, end=at(Z[0])+1.1;
+      wdl(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], v=p.v||1, end=at(Z[0])+(lite ? 0.7 : 1.1);
         const PL=lite ? [[0,C.war.in,1]] : [[0,C.war.L,1],[0.011,C.war.in,0.8],[0.019,C.war.R,0.9]];
-        PL.forEach(([dl,to,lv],j)=>{ const g=G(0), P=g.gain, o=O('sine',60,t+dl,end+dl,g), Q=o.frequency, sk=G(0), PS=sk.gain;
-          N(t+dl,end-t,sk); sk.connect(FX.skin); P.setValueAtTime(0,t+dl); PS.setValueAtTime(0,t+dl);
+        PL.forEach(([dl,to,lv],j)=>{ const g=G(0), P=g.gain, o=O(W.drum,60,t+dl,end+dl,g), Q=o.frequency, sk=G(0), PS=sk.gain;
+          if(!lite){ N(t+dl,end-t,sk); sk.connect(FX.skin); } P.setValueAtTime(0,t+dl); PS.setValueAtTime(0,t+dl);   // (a phone: the drum without its skin's slap)
           const D=H.filter(h=>h[1]!=='k');
           D.forEach(([s,k,l],i)=>{ const a=at(s)+dl+(Math.random()-0.5)*0.004, nx=D[i+1], gap=nx ? at(nx[0])-at(s) : 1, f=(k==='B' ? 54 : 74)*(1+j*0.045), amp=v*l*lv;
             Q.setValueAtTime(f*1.7,a); Q.exponentialRampToValueAtTime(f,a+0.045); Q.exponentialRampToValueAtTime(f*0.9,a+Math.max(0.05,Math.min(0.8,gap-0.01)));
             P.setTargetAtTime(0.95*amp,a,0.002); P.setTargetAtTime(0,a+0.01,k==='B' ? 0.28 : 0.15);
-            PS.setTargetAtTime(0.45*amp,a,0.0008); PS.setTargetAtTime(0,a+0.004,0.02); });
+            PS.setTargetAtTime(0.8*amp,a,0.0008); PS.setTargetAtTime(0,a+0.004,0.025); });
           g.connect(to); });
         for(const [s,k,l] of H) if(k==='k'){ const a=at(s), g=G(0); N(a,0.04,g); AD(g,a,0.0006,0.9*v*l,0.03); g.connect(FX.rimk); } },
     };
@@ -42753,7 +42760,9 @@ SONG_ENGINE.songs.wasteMetal=(function(){
   // past 1.5 a flash), ph where the colours have turned to (a whole number: one more at every hit), dim (1: the dark),
   // wave (beats since the last shout or stab, under two; -1 when none), sec, pos. Read through the station's handle.
   function lights(n, beat, o){
-    const {pos,sec}=locate(n), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
+    // (a racer's beat clock can stand a bar before the record's first while the station spins up: read that as bar 0, as
+    //  the other records do, never a bar off the front of the table)
+    const {pos,sec}=locate(n>=0 ? n : 0), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
     let hit=0, ph=pos*16, wave=-1;
     for(let i=0;i<m.hits.length;i++){ const s=m.hits[i][0]; if(s>st) break; const v=m.hits[i][1]*P((st-s)/4,3); if(v>hit) hit=v; ph++; }
     for(let i=0;i<m.acc.length;i++){ const s=m.acc[i]; if(s>st) break; if((st-s)/4<2) wave=(st-s)/4; }
@@ -42764,21 +42773,21 @@ SONG_ENGINE.songs.wasteMetal=(function(){
   }
   // the final lap's cue, asked of a record already on the air (THE HANDOVER): true when it is already past its cue and
   // not yet through its outro, so it plays on through its last chorus instead of going back for it
-  function holds(n, cue){ const {pos}=locate(n); return cue===CUE && pos>=CUE && pos<HOLD_TO; }
+  function holds(n, cue){ const {pos}=locate(n>=0 ? n : 0); return cue===CUE && pos>=CUE && pos<HOLD_TO; }
 
-  const MIX={ makeup:0.36, lowMid:-2, air:1.5, echoFb:0.3, echoRet:0.4, springRet:0.6,
+  const MIX={ makeup:0.41, lowMid:-2, air:1.5, echoFb:0.3, echoRet:0.4, springRet:0.6,
     channels:{
-      kick:  {level:0.45,  pan:0,     echo:0,    spring:0.02, chain:[['hp',42],['peak',78,3,1],['peak',380,-6,1],['peak',3800,7,1.1],['lp',10000]]},
+      kick:  {level:0.36,  pan:0,     echo:0,    spring:0.02, chain:[['hp',42],['peak',78,3,1],['peak',380,-6,1],['peak',3800,7,1.1],['lp',10000]]},
       snare: {level:2.3,  pan:0.04,  echo:0.02, spring:0.24, chain:[['hp',110],['peak',210,3,1],['peak',900,-2,1],['peak',2200,3,1.2],['peak',5000,3,1]]},
       toms:  {level:0.9,  pan:0, spread:0.45, echo:0, spring:0.18, chain:[['hp',55],['peak',350,-3,1],['peak',4000,2,1]]},
       hats:  {level:1.2,  pan:0.28,  echo:0,    spring:0.03, chain:[['hp',6500]]},
       cym:   {level:1.0,  pan:0, spread:0.55, echo:0, spring:0.08, chain:[['hp',2500],['hshelf',9000,-2]]},
-      wall:  {level:1.0,  pan:0, spread:1.0, echo:0,    spring:0.05, chain:[['hp',60],['trim',0.9]]},
-      howl:  {level:1.0,  pan:0.15,  echo:0.14, spring:0.2,  chain:[['hp',250],['trim',0.35]]},
-      bass:  {level:0.9,  pan:0,     echo:0,    spring:0,    chain:[['hp',40],['drive',7],['hp',50],['peak',105,2,1],['peak',320,-3,1],['peak',1300,6,1],['lp',4800],['trim',0.22]]},
+      wall:  {level:1.0,  pan:0, spread:1.0, echo:0,    spring:0.05, chain:[['hp',60],['trim',1.75]]},
+      howl:  {level:1.0,  pan:0.15,  echo:0.14, spring:0.2,  chain:[['hp',250],['trim',0.6]]},
+      bass:  {level:0.9,  pan:0,     echo:0,    spring:0,    chain:[['hp',40],['drive',7],['hp',50],['peak',105,2,1],['peak',320,-3,1],['peak',1300,6,1],['lp',4800],['trim',0.17]]},
       gang:  {level:1.3,  pan:0, spread:0.5, echo:0.08, spring:0.3, chain:[['hp',160],['peak',2300,3,1],['hshelf',8000,-3]]},
       eng:   {level:0.9,  pan:0, spread:0.85, echo:0.02, spring:0.1, chain:[['hp',35],['drive',2.8],['peak',140,3,1],['peak',2500,2,1],['lp',7000],['trim',0.6]]},
-      war:   {level:1.5,  pan:0, spread:0.55, echo:0, spring:0.36, chain:[['hp',32],['peak',65,4,1],['peak',400,-3,1],['lp',4000]]},
+      war:   {level:0.85, pan:0, spread:0.55, echo:0, spring:0.36, chain:[['hp',62,0.8],['peak',75,0,1],['peak',200,5,0.9],['peak',450,-2,1],['peak',1200,3,1],['lp',4000]]},
       fx:    {level:0.9,  pan:0, spread:0.4, echo:0.06, spring:0.25, chain:[['hp',60]]},
     } };
   return {
