@@ -46580,6 +46580,7 @@ function drawDial(dial, pend){
 const HW=22;                                       // road half-width
 const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const SERA_WASTE=!/[?&]seraphina=0\b/.test(location.search);   // Seraphina as a wasteland (see SERAPHINA — LAST GAS); ?seraphina=0 is Seraphina exactly as she stands
+const SIENNA_ON=!/[?&]sienna=0\b/.test(location.search);   // Sienna at sundown (see SIENNA — SLACK WATER AT SUNDOWN); ?sienna=0 is Sienna exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -46897,9 +46898,15 @@ const TRACKS=[
 
    // A PAINTER'S AIR (sfumato): the distance goes cool and grey before it goes pale, as a landscape painter lays it, and
    // the weather drifts: under the overcast the marsh mist sits close; when the cloud breaks, the air warms toward the sun
-   lux:{aer:0.62, aerH:130, aerDen:0.0014, aerCol:0xe8e0cc, aerZen:0x8a9aa6, aerSun:0.25, aerSunP:5,
+   // (SIENNA_ON, at sundown: a thin warm air that goes gold toward the low sun and dusky away from it, a mist lying on the
+   //  water itself (mistY), not on the road above it, and the sun's light on the racers; the dusk deepens over the race:
+   //  snAir. Without SIENNA_ON, as she stands.)
+   lux:SIENNA_ON ? {aer:0.3, aerH:160, aerDen:0.0011, aerCol:0xd49a6c, aerZen:0x8a7a8c, aerSun:0.55, aerSunP:6, aerSunCol:0xffb868, aerSky:0.1,
+        sunDir:[-0.901,0.105,-0.420], mist:0.22, mistY:-2, mistH:7, mistDen:0.004, mistCol:0xe2a874, mistWisp:0.7, mistScale:0.012, mistRise:0.15,
+        mistGlow:0.35, lit:0.42, litCol:0xffc890, vig:0.2}
+      : {aer:0.62, aerH:130, aerDen:0.0014, aerCol:0xe8e0cc, aerZen:0x8a9aa6, aerSun:0.25, aerSunP:5,
         mist:0.5, mistH:5, mistDen:0.008, mistCol:0xe6e2d4, mistWisp:0.7, mistScale:0.015, mistRise:0.2, mistGlow:0.3, lit:0.3},
-   air:(S,X)=>{ const w=0.5+0.5*Math.sin(S.t*0.085); X.aerSun=0.1+0.6*w; X.mist=0.55-0.22*w; X.vig=0.2-0.08*w; X.litCol=luxMix(0xc8d0d4,0xffe8c0,w); },
+   air:SIENNA_ON ? snAir : (S,X)=>{ const w=0.5+0.5*Math.sin(S.t*0.085); X.aerSun=0.1+0.6*w; X.mist=0.55-0.22*w; X.vig=0.2-0.08*w; X.litCol=luxMix(0xc8d0d4,0xffe8c0,w); },
    tunnels:[[0.38,0.46]], critters:[0.24], pills:[0.62],
    ctrl:[[351,6,243],[418,14,-18],[300,26,-300],[39,34,-420],[-249,28,-331],
          [-401,18,-81],[-320,12,180],[-88,8,342],[148,6,397],[299,6,334]]},
@@ -61272,6 +61279,247 @@ function harbFootbridge(innerSign){
   return harbBeams(B);
 }
 
+/* ============== SIENNA — SLACK WATER AT SUNDOWN ============== *
+ * Sienna re-lit, behind SIENNA_ON (?sienna=0 builds her exactly as she stands). In one sentence: the same harbour of moored
+ * sail painted in oils, at sundown: a burnt-sienna sky low over slack water, the fleet's tanned sails dark against the glow,
+ * the low sun laying a road of gold on the water, and the quay's lamps coming on along the causeway.
+ *  · WHY. On an upright phone she read as a blank sheet. The sky's foot was 0.94 white; the water was its plane colour taken as
+ *    linear and lifted by a near-white sky light and sun (both 0.82), so it sat a hair under the sky and there was no horizon;
+ *    and the road was the only dark in the frame. The glow was never the cause (glow mean 0.013 to 0.027), and the air only
+ *    a small part of it (mist, deep air and fog all off took the frame's mean luma from 0.57 to 0.52).
+ *  · THE VALUE PLAN, lightest to darkest: the sun and its road on the water > the sky's foot toward the sun > the far water >
+ *    the sunlit sails and the deck > the sky overhead and the near water > hulls, piles, masts and the shed. Warm light, cool
+ *    shade: a low gold sun in the west-north-west, six degrees up, and a dusk-blue sky filling every shadow.
+ *  · THE AIR HAS A DIRECTION. Toward the sun the haze is gold and everything against it a silhouette; away from it the sky's
+ *    foot is a dusky mauve and the sunlit sails stand warm against it. One function (snHorz, in SN_GLSL) gives that colour by
+ *    the direction looked: the dome paints its foot with it, the water fades into it, and every harbour material's fog goes
+ *    to it (snFog), so nowhere does the land meet the sky at a seam.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED. The shared builder lays her as before, every number off the same stream; snDress then
+ *    runs on a stream of its own (mcpIsolate) and swaps the sky and the water, re-lights, re-skins the deck, re-mixes the
+ *    fleet's paint and adds what is new. A seeded race is the same race with the switch on or off.
+ *  · THE DUSK DEEPENS OVER THE RACE (snTick, snAir): the sun sinks from six degrees to three, the sky darkens overhead, the
+ *    light reddens and the lamps come up. Nothing in it is fast enough to be watched.
+ * ---------------------------------------------------------------------------------- */
+const SN={   // colours as they should SHOW (snLin decodes them for the lit materials; the dome and the water write them raw)
+  sail:[0x8e3f22,0xa5502a,0x9a4a26,0xb8783a,0xc89a52,0x7a3a22,0xa5502a,0xb8783a,0xe0cca0,0x8e3f22],   // tanned canvas: red ochre, raw sienna, one in ten cream
+  hull:[0x2a201a,0x33261d,0x1e2226,0x4a2a1e,0x263430,0x3a2e22,0x2a201a],
+  cabin:[0x6a5440,0x7c6650,0x4e3e32,0x8a5a3a],
+  mast:0x2a2019, pile:0x3a2c22, cap:0x231a14, fascia:0x241c16,
+  far:[0x4a3a32,0x56443a,0x3e3230,0x5e4a3c], farRoof:[0x5a3a2c,0x4a3026,0x62402e],
+  refl:0x1c1916, glint:0xd89a5c, glintD:0x23201c, weed:[0x3a3826,0x34301f,0x42402a], haze:0xd89a68,
+  cone:0xc8502a, can:0x5e7486, gull:0x2a2220, fog:0xc8946e, bg:0x9a7a78
+};
+const _snC=new T.Color();
+function snLin(hex, c){ return (c||_snC).setHex(hex).convertSRGBToLinear(); }
+function snDir(az, el){ const a=az*Math.PI/180, e=el*Math.PI/180; return new T.Vector3(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); }   // compass degrees: 0 north (-z), 90 east (+x)
+const SN_AZ=295, SN_EL=6;                // the sun: west-north-west, six degrees up (ahead up the north side and into the net shed)
+const SN_LAMP=snDir(SN_AZ, 19);          // ...and the lamp that stands for it, lifted so the deck and the water take its light
+const SN_U={ uT:{value:0}, uDusk:{value:0}, uSun:{value:snDir(SN_AZ, SN_EL)} };   // the kit's clock, the dusk (0..1 over the race), the sun
+const SN_SUNDIR=[0,0,0];                 // (the sun, for the deep air's lobe: snTick keeps it where the dome's sun is)
+// THE SKY'S COLOUR BY DIRECTION, shared by the dome, the water and every harbour material's fog. Display colours (raw: the fog
+// is mixed after the encode in this build, and the dome and the water write theirs straight out).
+const SN_GLSL=`
+  uniform vec3 uSnSun; uniform float uSnDusk;
+  // the foot of the sky (the haze) by the direction looked across the water: gold toward the sun, sienna to the side, mauve away
+  vec3 snHorz(vec2 h){ float s=dot(h, normalize(uSnSun.xz));
+    vec3 c=mix(vec3(0.55,0.44,0.50), vec3(0.84,0.56,0.40), smoothstep(-0.9,0.25,s));
+    c=mix(c, vec3(0.97,0.72,0.42), smoothstep(0.25,0.95,s));
+    return c*(1.0-0.12*uSnDusk); }
+  // the sky's own gradient: lightest at its foot, through raw sienna (toward the sun) or slate violet (away) to a dusk blue overhead
+  vec3 snSkyAt(vec3 d){ vec2 h=normalize(d.xz+1e-5); float s=dot(h, normalize(uSnSun.xz)), el=max(d.y,0.0), w=smoothstep(-0.8,1.0,s);
+    vec3 c=snHorz(h);
+    c=mix(c, mix(vec3(0.40,0.37,0.47), vec3(0.84,0.50,0.30), w), smoothstep(0.0,0.17,el));
+    c=mix(c, mix(vec3(0.20,0.22,0.32), vec3(0.42,0.26,0.24), w), smoothstep(0.14,0.55,el));
+    return c*(1.0-0.16*uSnDusk*smoothstep(0.04,0.4,el)); }
+`;
+/* THE SKY AT SUNDOWN: a dome that rides the camera. The gradient (snSkyAt), long stratus laid in horizontal strokes (their bellies
+   violet-grey, warmer toward the sun, their edges lit gold where they thin near it), the brush's own strokes over all of it, the
+   sun a hot disc in a dirty gold halo (past white, so the glow takes it), and along the foot a low dark shore with the far fleet's
+   masts on it, darkest against the sun. Below the foot, the haze the water goes to. */
+function snSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:{ uT:SN_U.uT, uSnSun:SN_U.uSun, uSnDusk:SN_U.uDusk, uStroke:{value:paintStrokeTex()} },
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:SN_GLSL+`
+      varying vec3 vP; uniform float uT; uniform sampler2D uStroke;
+      float h21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+      float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<3;i++){ v+=a*vn(p); p*=2.11; a*=0.5; } return v+0.03125; }
+      void main(){
+        vec3 d=normalize(vP-cameraPosition); float el=d.y, az=atan(d.z,d.x);
+        vec2 hz=normalize(d.xz+1e-5); float s=dot(hz, normalize(uSnSun.xz)), w=smoothstep(-0.8,1.0,s);
+        vec3 c=snSkyAt(d);
+        if(el>0.015 && el<0.4){ float cl=fbm(vec2(az*2.6+uT*0.004, el*16.0+1.3)), band=smoothstep(0.03,0.09,el)*(1.0-smoothstep(0.24,0.38,el));
+          c=mix(c, mix(vec3(0.33,0.27,0.33), vec3(0.58,0.32,0.26), w), smoothstep(0.50,0.70,cl)*band*0.62);
+          c+=vec3(1.0,0.66,0.32)*pow(max(dot(d,uSnSun),0.0),5.0)*smoothstep(0.42,0.52,cl)*(1.0-smoothstep(0.52,0.66,cl))*band*0.9; }
+        if(el>0.012 && el<1.0){ vec3 st=texture2D(uStroke, vec2(az*0.95493, el*2.4+0.17)).rgb; float k=smoothstep(0.012,0.08,el)*(1.0-smoothstep(0.7,1.0,el));
+          c*=1.0+(st.r-0.5)*0.14*k; c+=vec3(0.016,0.004,-0.014)*(st.g-0.5)*2.0*k; }
+        float sd=distance(d,uSnSun);
+        c=mix(c, vec3(1.0,0.80,0.48), smoothstep(0.55,0.0,sd)*0.45);
+        c=mix(c, vec3(1.0,0.90,0.66), smoothstep(0.16,0.0,sd)*0.5);
+        c=mix(c, vec3(1.7,1.5,1.15), smoothstep(0.034,0.026,sd));
+        float sh0=0.010+0.007*sin(az*3.7+1.9)+0.004*sin(az*9.3+0.4)+0.002*sin(az*19.0);
+        float shore=smoothstep(sh0+0.002, sh0-0.002, el)*smoothstep(-0.004,0.002,el);
+        vec3 land=mix(vec3(0.50,0.38,0.34), vec3(0.22,0.15,0.14), smoothstep(-0.2,0.9,s))*(1.0-0.2*uSnDusk);
+        c=mix(c, land, shore*0.85);
+        float slot=az*52.0, si=floor(slot), sf=fract(slot), r1=h21(vec2(si,3.0)), r2=h21(vec2(si,9.0)), mh=(r1<0.42)?(0.006+0.028*r2):0.0;
+        c=mix(c, land*0.85, 0.7*smoothstep(0.10,0.05,abs(sf-0.5))*smoothstep(sh0+mh, sh0+mh-0.003, el)*smoothstep(sh0-0.004, sh0, el));
+        c=mix(c, snHorz(hz), smoothstep(0.0,-0.02,el));
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  mat.userData.noPaint=true;
+  const m=new T.Mesh(new T.SphereGeometry(1150,48,28), mat); m.frustumCulled=false; m.name='snSky'; return m;
+}
+/* THE WATER AT SUNDOWN, painted, unlit (it is all reflection): deep and cool where you look down into it, the sky where you look
+   across it (a Fresnel), laid on in the brush sheet's horizontal strokes (the same two world-anchored sets paintWater uses, each
+   across its own line of sight), the sun's road of broken gold dabs toward the sun, and the haze it fades into: snHorz, so it
+   meets the dome's foot exactly. */
+function snWater(sc){
+  const g=new T.PlaneGeometry(2400*sc,2400*sc,1,1); g.rotateX(-Math.PI/2);
+  const az=new T.Vector2(SN_U.uSun.value.x, SN_U.uSun.value.z).normalize();
+  const mat=new T.ShaderMaterial({ fog:false,
+    uniforms:{ uT:SN_U.uT, uSnSun:SN_U.uSun, uSnDusk:SN_U.uDusk, uStroke:{value:paintStrokeTex()} },
+    vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:SN_GLSL+`varying vec3 vW; uniform float uT; uniform sampler2D uStroke;
+      const vec2 SA=vec2(${az.x.toFixed(4)},${az.y.toFixed(4)}), SB=vec2(${(-az.y).toFixed(4)},${az.x.toFixed(4)});
+      void main(){
+        vec3 V=vW-cameraPosition; float dist=length(V); vec3 v=V/max(dist,1e-3);
+        vec2 hz=normalize(v.xz+1e-5), su=normalize(uSnSun.xz); float s=dot(hz,su), w=smoothstep(-0.8,1.0,s);
+        float ct=clamp(-v.y,0.0,1.0), fr=0.04+0.96*pow(1.0-ct,4.0);
+        vec3 c=mix(mix(vec3(0.13,0.18,0.20), vec3(0.22,0.16,0.12), w), snSkyAt(vec3(v.x,-v.y,v.z))*0.86, fr);
+        vec2 wq=vec2(dot(vW.xz,SB), dot(vW.xz,SA));
+        wq.y+=sin(wq.x*0.0041+wq.y*0.0013)*26.0+sin(wq.x*0.011-1.3)*7.0;
+        float wA=smoothstep(0.35,0.65,abs(dot(hz,SA)));
+        vec3 st=mix(texture2D(uStroke, vec2(wq.y/130.0+0.37, wq.x/52.0)).rgb, texture2D(uStroke, vec2(wq.x/130.0, wq.y/52.0)).rgb, wA);
+        c*=1.0+(st.r-0.5)*0.38; c+=vec3(0.03,0.0,-0.03)*(st.g-0.5)*2.0;
+        float daz=1.0-dot(hz,su), del=-v.y-uSnSun.y, path=exp(-daz/0.010)*exp(-del*del/0.05);
+        if(path>0.003){ float dab=texture2D(uStroke, vec2(wq.x/60.0+uT*0.006, wq.y/26.0)).b;
+          c+=vec3(1.0,0.72,0.38)*path*(0.3+1.3*clamp((dab-0.5)*3.0,0.0,1.0)); }
+        c=mix(c, snHorz(hz), (1.0-exp(-dist/700.0))*0.9);
+        gl_FragColor=vec4(c,1.0);
+      }`});
+  mat.userData.noPaint=true;
+  const m=new T.Mesh(g,mat); m.position.y=-2; m.name='snWater'; return m;
+}
+/* A lit material's fog, sent to the sky's foot in the direction looked (snHorz) instead of one colour, by k of the way. */
+function snFog(m, k){
+  if(!m || m.userData.snFog) return m;
+  m.onBeforeCompile=sh=>{ sh.uniforms.uSnSun=SN_U.uSun; sh.uniforms.uSnDusk=SN_U.uDusk;
+    sh.vertexShader='varying vec3 vSnV;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vSnV=mvPosition.xyz;');
+    sh.fragmentShader='varying vec3 vSnV;\n'+SN_GLSL+sh.fragmentShader.replace('#include <fog_fragment>',`#ifdef USE_FOG
+      { vec3 wd=(vec4(vSnV,0.0)*viewMatrix).xyz; gl_FragColor.rgb=mix(gl_FragColor.rgb, snHorz(normalize(wd.xz+1e-5)), smoothstep(fogNear,fogFar,fogDepth)*${k.toFixed(3)}); }
+      #endif`); };
+  m.customProgramCacheKey=()=>'snFog'+k.toFixed(3);
+  m.userData.snFog=true; m.needsUpdate=true; return m;
+}
+// the light at sundown: a low gold sun, a dusk-blue sky in every shadow, a cool rim off the sky behind, a warm bounce off the water
+function snLight(){
+  hemi.color.setHex(0x7d86aa); hemi.groundColor.setHex(0x3a2618); hemi.intensity=0.8;
+  sun.color.setHex(0xffb470);  sun.intensity=1.1; sun.position.copy(SN_LAMP).multiplyScalar(300);
+  rim.color.setHex(0x93a2d2);  rim.intensity=0.3; rim.position.set(-SN_LAMP.x*200, 70, -SN_LAMP.z*200);
+  fill.color.setHex(0xb87448); fill.intensity=0.16; fill.position.set(0,-40,0);
+  flesh.color.setHex(0xffffff);flesh.intensity=0.0; flesh.position.set(0,0,0);
+}
+/* THE DECK at sundown: wet warm stone, a clear step lighter than the near water and darker than the sky; warm streaks against cool
+   (the sky in the wet), broken dark shoulders, a pale broken kerb line just in from each edge (the found edge), the cream centre
+   dashes long, and the slab joints across for the speed. Drawn long in v, as the deck before it (eight repeats a lap). */
+function snDeckTex(old){
+  const c=document.createElement('canvas'); c.width=64; c.height=256; const g=c.getContext('2d'), R=harbRnd(0xDEC4);
+  g.fillStyle='#75665a'; g.fillRect(0,0,64,256);
+  const WARM=['#86725e','#927a62','#7a6856','#9c8064','#8a6e58'], COOL=['#646270','#6c6872','#5e5c68'];
+  g.globalAlpha=0.36;
+  for(let i=0;i<300;i++){ const pal=(i%3)?WARM:COOL; g.fillStyle=pal[(R()*pal.length)|0]; const w=2+R()*7, h=26+R()*130; g.fillRect(R()*64-w*0.5, R()*256-h*0.5, w, h); }
+  g.globalAlpha=0.34;
+  for(let i=0;i<170;i++){ g.fillStyle=(i%4)?'#3e3229':'#2a221c'; const side=(i%2)?-2:52, w=3+R()*10, h=18+R()*90; g.fillRect(side+R()*10-3, R()*256-h*0.5, w, h); }
+  g.globalAlpha=0.75; g.fillStyle='#dcc8a2';
+  for(const x of [5.2,57.4]) for(let y=0;y<256;){ const h=10+R()*22; g.fillRect(x+(R()-0.5)*0.6, y, 1.5, h); y+=h+2+R()*5; }
+  for(let y=0;y<256;y+=42){ const x=30+Math.sin(y*0.09)*1.4; g.globalAlpha=0.88; g.fillStyle='#f2e4c0'; g.fillRect(x-1.0, y+3, 6.0, 26);
+    g.globalAlpha=0.24; g.fillRect(x-2.6, y+6+R()*8, 9.8, 10); }
+  g.globalAlpha=0.30;
+  for(let k=0;k<4;k++){ const y=14+k*62+R()*22; g.fillStyle=(k%2)?'#4a3c30':'#3c3028'; let x=2+R()*6;
+    while(x<62){ const w=6+R()*20; g.fillRect(x, y+R()*2, Math.min(w,62-x), 2+R()*2); x+=w+2+R()*8; } }
+  g.globalAlpha=0.10; g.fillStyle='#241a12'; for(let i=0;i<520;i++) g.fillRect(R()*64, R()*256, 1+R()*2, 1);
+  g.globalAlpha=1;
+  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.encoding=T.sRGBEncoding; if(old) t.repeat.copy(old.repeat);
+  t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy()); return t;
+}
+/* THE PASS over the shared build (run through mcpIsolate: every object made here draws its id from Math.random). */
+function snDress(){
+  const P={ u:0, hT:null, light:null, sunCol:new T.Color(), glow:null, mill:null };
+  const kids=trackGroup.children, R=harbRnd(0x51E77B), cc=new T.Color();
+  const drop=c=>{ if(!c) return; trackGroup.remove(c); c.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); };
+  const pick=a=>a[(R()*a.length)|0];
+  // — the sky and the water —
+  const oldWater=kids.find(c=>c.material && c.material.customProgramCacheKey && c.material.customProgramCacheKey()==='paintWater');
+  drop(skyDome); drop(oldWater);
+  skyDome=snSky(); trackGroup.add(skyDome); TRACK_PULSE.paintSky=skyDome.material;
+  trackGroup.add(snWater(TRACKS[selTrack].sc||1));
+  // — the light and the air (the overcast's passing cloud, paintAir, is the old weather: the sundown has its own, snTick) —
+  snLight(); TRACK_PULSE.paintAir=null; P.light={sun:sun.intensity, hemi:hemi.intensity}; P.sunCol.copy(sun.color);
+  scene.fog.near=70; scene.fog.far=1250; scene.fog.color.setHex(SN.fog); scene.background.setHex(SN.bg);
+  // — the deck —
+  const road=trackGroup.getObjectByName('road');
+  if(road && road.material){ const old=road.material.map; road.material.map=snDeckTex(old); if(old) old.dispose(); road.material.needsUpdate=true; }
+  // — the paint re-mixed. The batches are found as the builder laid them: the sails by their material (the one the beat drives),
+  //   hulls, cabins, masts and booms just before them, the reflections, marks, weed and haze just after; each checked by shape —
+  const done=new Set();
+  const recol=(m, fn)=>{ if(!m || !m.isInstancedMesh || !m.instanceColor || done.has(m)) return false; done.add(m); for(let i=0;i<m.count;i++){ m.getColorAt(i,cc); fn(i,cc); m.setColorAt(i,cc); } m.instanceColor.needsUpdate=true; return true; };
+  const geo=(c,type,k,v)=>c && c.geometry && c.geometry.type===type && (k==null || (c.geometry.parameters && c.geometry.parameters[k]===v));
+  const sailP=TRACK_PULSE.find(p=>p.base===0x14110a), si=sailP ? kids.findIndex(c=>c.material===sailP.mat) : -1;
+  if(si>=4 && geo(kids[si-2],'CylinderGeometry','radiusBottom',1.35)){
+    recol(kids[si-4], (i,c)=>snLin(pick(SN.hull),c));
+    recol(kids[si-3], (i,c)=>snLin(pick(SN.cabin),c));
+    recol(kids[si-2], (i,c)=>snLin(SN.mast,c));
+    recol(kids[si-1], (i,c)=>snLin(SN.mast,c));
+    recol(kids[si],   (i,c)=>snLin(pick(SN.sail),c));
+    recol(kids[si+1], (i,c)=>snLin(SN.refl,c));
+    recol(kids[si+2], (i,c)=>snLin(c.r>0.62 ? SN.glint : SN.glintD, c));
+    recol(kids[si+3], (i,c)=>snLin(pick(SN.weed),c));
+    recol(kids[si+4], (i,c)=>snLin(SN.haze,c));
+    if(TRACK_PULSE.harbWaterBase) TRACK_PULSE.harbWaterBase=[0.62, 0.22, 0.16];
+  }
+  // the harbour's furniture, by shape: piles, dolphins and poles (cylinders), their caps and collars and the bents (the box batch
+  // after each), the corner topmarks; the timber of the footbridge and the shed keeps its own colours, decoded so they show as authored
+  kids.forEach((c,i)=>{ if(!c.isInstancedMesh || !c.material || !c.material.userData.noPaint) return;
+    const g=c.geometry, p=g.parameters||{}, next=kids[i+1];
+    if(g.type==='CylinderGeometry' && p.radiusBottom===1.25 && p.radialSegments===6){ recol(c,(k,q)=>snLin(SN.pile,q)); if(geo(next,'BoxGeometry')) recol(next,(k,q)=>snLin(SN.cap,q)); }
+    else if(g.type==='CylinderGeometry' && p.radiusBottom===1.2){ recol(c,(k,q)=>snLin(pick([SN.pile,0x2e241c,0x443428]),q)); if(geo(next,'BoxGeometry')) recol(next,(k,q)=>snLin(SN.cap,q)); }
+    else if(g.type==='CylinderGeometry' && p.radiusBottom===1.25 && p.radialSegments===7){ recol(c,(k,q)=>snLin(SN.mast,q)); if(geo(next,'BoxGeometry')) recol(next,(k,q)=>snLin(SN.cap,q)); }
+    else if(g.type==='ConeGeometry' && p.radialSegments===7) recol(c,(k,q)=>snLin(SN.cone,q));
+    else if(g.type==='CylinderGeometry' && p.radialSegments===9) recol(c,(k,q)=>snLin(SN.can,q));
+    if(c.material.customProgramCacheKey && c.material.customProgramCacheKey()==='harbFar'){
+      recol(c,(k,q)=>snLin(g.type==='ConeGeometry' ? pick(SN.farRoof) : pick(SN.far), q)); c.material.userData.snFogK=0.72; }
+  });
+  for(const c of kids) if(c.isInstancedMesh && !done.has(c) && c.geometry.type==='BoxGeometry' && c.count>=60 && c.material && c.material.userData.noPaint) recol(c,(k,q)=>q.convertSRGBToLinear());   // (the footbridge, the shed)
+  for(const c of kids) if(c.isMesh && !c.isInstancedMesh && c.material && c.material.userData.noPaint && c.material.isMeshLambertMaterial && c.material.color.getHex()===0x2a251c) snLin(SN.fascia, c.material.color);
+  // the twelve near boats: the big ones, so the found ones: dark hull, dark mast, a red-ochre sail
+  for(const b of TRACK_PULSE.harbBoats||[]){ const [hl,mm,ss]=b.g.children; if(hl) snLin(pick(SN.hull),hl.material.color); if(mm) snLin(SN.mast,mm.material.color); if(ss) snLin(pick([0x8e3f22,0xa5502a,0x9a4a26,0xb8783a]),ss.material.color); }
+  if(TRACK_PULSE.harbGulls) snLin(SN.gull, TRACK_PULSE.harbGulls.mesh.material.color);
+  // — every harbour material's fog goes to the sky's foot in the direction looked —
+  trackGroup.traverse(o=>{ const m=o.material; if(!m || Array.isArray(m) || !m.isMeshLambertMaterial || !m.userData.noPaint) return;
+    if(m.customProgramCacheKey && m.customProgramCacheKey()==='harbFar') m.userData.snFog=false;
+    snFog(m, m.userData.snFogK||1); });
+  return P;
+}
+/* the dusk over the race (as the wasteland's storm: the player's way through the whole race, eased), the sun going down with it */
+function snTick(P, t){
+  let me=null; if(state==='race'||state==='done') for(const r of racers) if(r.you){ me=r; break; }
+  const d=Math.max(0, Math.min(0.25, t-(P.hT==null?t:P.hT))); P.hT=t;
+  if(!me) P.u=0; else { const laps=lapsOf()||3, pr=(!me._cp && (me.prog||0)>0.6) ? 0 : (me.prog||0), u=Math.min(1, Math.max(0, ((me.lap|0)+pr)/laps));
+    if(SIM.warped) P.u=u; else if(u>P.u) P.u+=Math.min((u-P.u)*(1-Math.exp(-d/0.9)), d*0.03); }
+  const k=fSm(0.05,1.0,P.u); SN_U.uDusk.value=k;
+  const a=SN_AZ*Math.PI/180, e=(SN_EL-3*k)*Math.PI/180, S=SN_U.uSun.value;
+  S.set(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); SN_SUNDIR[0]=S.x; SN_SUNDIR[1]=S.y; SN_SUNDIR[2]=S.z;
+  sun.intensity=P.light.sun*(1-0.16*k); sun.color.setRGB(P.sunCol.r, P.sunCol.g*(1-0.1*k), P.sunCol.b*(1-0.18*k)); hemi.intensity=P.light.hemi*(1-0.12*k);
+}
+// the air through the race (LUX.live): warm and thin, gold toward the sun; it reddens and the mist on the water thickens as the
+// dusk comes on; the sun's light on the racers, a touch more on a boost
+function snAir(S,X){ const k=fSm(0.05,1.0,S.u);
+  X.aerCol=luxMix(0xd49a6c,0xc07a58,k); X.aerZen=luxMix(0x8a7a8c,0x6a6280,k); X.aerSun=(0.55+0.1*k)*(1-0.6*S.tunnel);
+  if(SN_SUNDIR[1]>0) X.sunDir=SN_SUNDIR;
+  X.mist=0.22+0.08*k; X.mistCol=luxMix(0xe2a874,0xd08a60,k);
+  X.lit=0.42+0.1*k+0.3*S.boost; X.litCol=luxMix(0xffc890,0xffa870,k); }
+
 /* ============== THE STREAM: Ophelia's dressing kit ============== *
  * The first course anyone plays, dressed as the setting of Millais' OPHELIA (1851-52):
  * a slow English stream in high summer, banks thick with botanically exact flowers, a
@@ -72213,6 +72461,7 @@ function buildTrack(idx){
 
   if(TRACKS[idx].nova) TRACK_PULSE.nova=novaDress();   // Nova: the launch-day dressing over the shared road (NOVA KIT)
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
+  if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
   if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
                                                                       // its id from Math.random: seeded, it draws from a stream of its own, so a build after it, the
                                                                       // countdown's, lays the same breakables as Seraphina as she stands)
@@ -112596,6 +112845,8 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(TRACK_PULSE.jersey) bwTick(TRACK_PULSE.jersey, tsec, dt);
   // Seraphina's wasteland: fires breathe on the beat, rags stir, pumpjacks nod, vultures turn, the storm comes on
   if(TRACK_PULSE.waste) wsTick(TRACK_PULSE.waste, tsec);
+  // Sienna at sundown: the dusk deepens over the race, the sun goes down, the lamps breathe
+  if(TRACK_PULSE.sienna) snTick(TRACK_PULSE.sienna, tsec);
   // Eve: glow breathes, fronds sway, water ripples, fireflies drift
   if(TRACK_PULSE.eden) edenTick(TRACK_PULSE.eden, tsec);
   // Iris: the sun breathes and the clouds drift, inside the dome's shader
