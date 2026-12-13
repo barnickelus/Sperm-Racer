@@ -195,6 +195,7 @@
       else if(next==='hat') toast('The Don’s favor','Snatch the hat off the revenue man in gray, and bring it back up here.'); });
   }
   function donPay(c, first){ const H=W.haul; if(H){ H.cents+=c; haulSave(); hudHaul(true); } if(W.au) sfxCoin(c);
+    if(first) timeDeed('square', me());
     if(first) toast('★ Friends of the Family', 'You did the Don a favor, and he did you one. And '+money(c)+' for your trouble.');
     else toast('The Don pays his friends', money(c)+' for your trouble.'); }
   // the hat delivered: the first one on Nicky's head (his cap off), the rest in a pile on the table
@@ -272,14 +273,14 @@
     burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
     sayAt(mobAt.agent, 'Hey! My hat!', 2.4, 'ppl', 'mob:agent'); setTimeout(()=>{ if(D.agent===A) sayAt(mobAt.agent, PICK(['Come back here with that!','That was a three-dollar hat!','Of all the... a bird!']), 2.8, 'ppl', 'mob:agent'); }, 2600);
     say(B, B.gull?'Got it! Nice hat, too.':'Ha! Got his lid!', 2.2);
-    donStage('carry'); hint('Now bring it up to the Don'); }
+    timeDeed('hat', B, A.x, A.y, A.z); donStage('carry'); hint('Now bring it up to the Don'); }
 
   // ---------- each frame: the family's manners, Sal's errands, the story's checks, the pin and the line on the screen ----------
   function donTick(dt){
     const D=W.don; if(!D) return;
     const B=me(), r=B.r, t=W.t, dx=D.x-r.x, dz=D.z-r.z, d=Math.hypot(dx,dz), onRoof=B.mode!=='air' && Math.abs(B.g-D.y)<14 && d<130;
     mobAnim(dt, B, d); talkTick(dt); salTick(dt); agentTick(dt);
-    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
+    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
     // the hat, carried: under the beak of whichever bird you fly
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
@@ -354,10 +355,12 @@
   // the line on the screen: what comes next, and an arrow that points the way to it
   const _jf=new T.Vector3();
   function hudJob(force){
-    if(!W.hud || !W.don) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const text=DON_JOB[D.stage]||''; if(force || el.dataset.s!==D.stage){ el.dataset.s=D.stage; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
+    if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
+    const F=timeJob();   // (Mr. Finch's errand first, while one is under way: g5_time)
+    const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
+    if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
-    const p=pinTarget(), a=el.querySelector('i');
+    const p=F ? F.pin : pinTarget(), a=el.querySelector('i');
     if(!p){ a.style.display='none'; return; } a.style.display='';
     camera.getWorldDirection(_jf); const c=camera.position, dx=p[0]-c.x, dz=p[2]-c.z, fl=Math.hypot(_jf.x,_jf.z)||1, fx=_jf.x/fl, fz=_jf.z/fl;
     const ang=Math.atan2(dx*(-fz)+dz*fx, dx*fx+dz*fz); a.style.transform='rotate('+ang.toFixed(3)+'rad)';

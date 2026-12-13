@@ -3,7 +3,7 @@
   const CSS=`
   body.acw-on #ui, body.acw-on #fx, body.acw-on #start, body.acw-on #hzdeck{display:none !important;}
   #acw{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:"Bodoni Moda",Georgia,serif;color:#141016;user-select:none;-webkit-user-select:none;}
-  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock" ". . haul" ". . job";gap:8px 10px;align-items:start;}
+  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock" ". . haul" ". . acct" ". . job";gap:8px 10px;align-items:start;}
   #acw .plate{grid-area:plate;justify-self:start;background:#f3e3c0;border:3px solid #141016;border-radius:10px;padding:6px 14px 7px;box-shadow:4px 4px 0 #141016;transform:rotate(-1.2deg);}
   #acw .plate b{display:block;font:400 22px/1.05 Monoton,"Bodoni Moda",serif;color:#a3301f;letter-spacing:.02em;}
   #acw .plate i{display:block;font:italic 700 15px/1.2 "Bodoni Moda",serif;color:#2c3a6b;}
@@ -51,16 +51,16 @@
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
   @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
     #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:19px;height:19px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
-  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
+  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" ". . acct" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
-      <div class="clock"></div><div class="haul"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
-      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><ul></ul></div>
+      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
@@ -69,6 +69,7 @@
       : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
+    el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
     // the touch stick and pads
     const st=el.querySelector('.stick'), kn=st.querySelector('i'); W.stick={x:0,y:0,id:null};
     const sm2=e=>{ const r=st.getBoundingClientRect(); let x=(e.clientX-(r.left+r.width/2))/(r.width/2), y=(e.clientY-(r.top+r.height/2))/(r.height/2); const l=Math.hypot(x,y); if(l>1){ x/=l; y/=l; } W.stick.x=x; W.stick.y=y; kn.style.transform=`translate(${x*40}px,${y*40}px)`; };
@@ -83,8 +84,8 @@
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(H.cents);
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(H.cents)+(H.best?'. Best find: '+H.best.name+'.':'.');
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(purse());
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(NOW()?' in today’s money':'')+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
@@ -105,7 +106,7 @@
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
   const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help'};
-  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t']);
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const k=(e.key||'').toLowerCase();
@@ -119,6 +120,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
+      else if(k==='1' || k==='2' || k==='3') bankAct(+k);   // (the bank's book, while it is open: g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -147,13 +149,13 @@
   function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0;
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); }
   function build(){
-    const t0=performance.now(); reset(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
+    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit();
     buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()) buildHotelsNow(); else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
@@ -177,7 +179,7 @@
     addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
-    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
+    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -213,7 +215,7 @@
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

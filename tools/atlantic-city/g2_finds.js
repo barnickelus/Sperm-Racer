@@ -97,22 +97,24 @@
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, best:null}; }
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, centsNow:h.centsNow|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, centsNow:0, best:null}; }
   function haulSave(){ try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
   const money=c=>'$'+(c/100).toFixed(2);
+  const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
   function findTake(it, B){
     const k=it.k, r=B.r; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
-    const H=W.haul; if(k.food) H.food++; else { H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
     // what he says, and what the people nearby say about it
     const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney'), FS=NOW()?FIND_SAY_NOW:FIND_SAY;
-    if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(H.cents)+'.');
+    if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(purse())+'.');
     else if(k.food && H.food%10===0) toast(H.food+' snacks!', B.gull ? 'Tony is a gull with an appetite.' : 'Vinny’s eating like a gull.');
     if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FS[own]), 1.9);
     else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FS.mate), 1.8); }
     if(it.onTake) it.onTake(it, B);
+    if(k.cents>=500) timeDeed('prize', B, it.x, it.y, it.z, {name:k.name});   // (a rich find is talked about: g5_time)
     if(!it.quiet && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
       if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }

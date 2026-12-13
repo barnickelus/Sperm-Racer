@@ -11,7 +11,7 @@
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT'];
+    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots'];
 
   // ---------- what they say today ----------
   const LINES_NOW={
@@ -474,7 +474,7 @@
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
         if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. Everything else has changed.'); setTimeout(()=>{ if(W.on && NOW() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
         else toast('Atlantic City, 1927','Back where it all began.');
-        if(W.au) sfxChime(); }
+        timeArrive(); if(W.au) sfxChime(); }
     }
     return false;
   }
@@ -498,14 +498,13 @@
     const B=me(), O=mate(); crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false);
     W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; if(W.portal) W.portal.hintT=W.t+9;
     W.sights.portal=W.sights.nportal=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
-    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal();
+    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
   function hudEra(){ if(!W.hud) return; const now=NOW();
     W.hud.classList.toggle('now', now);
     const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=now?'on the wing, these days':'on the wing, summer of 1927';
     const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=now?'Sights today':'Sights';
-    const j=W.hud.querySelector('.job'); if(j && !W.don){ j.classList.remove('on'); j.dataset.s=''; }
     const f=W.hud.querySelector('.journal .fam'); if(f) f.style.display=W.don?'':'none'; }
 
   // ---------- the sounds of the way through, and today's music out of the piers and the casinos ----------

@@ -4588,18 +4588,28 @@ const MUSIC_STYLES={
   /* Sledge Ruckus's own record, "Full Tank, Empty World" (see SONG_ENGINE): heavy metal for a road war at the end of the
      world. Double-tracked drop-C rhythm guitars (gallops, chugs, stabs), twin lead guitars a third apart, a bass on the riff,
      a big kit with double-kick runs, a war party of drums and engines, and a gang that only shouts "HEY!" and "HOO!" (an
-     original record, in C minor at 168 bpm). It is also Seraphina's course record (courseSeraphina, below). The grid fields
+     original record, in C minor at 168 bpm). It was Seraphina's course record until she had her own (courseSeraphinaFullTank, below; ?serasong=0). The grid fields
      are the first two bars of the twin guitars' hook over a gallop, for the shared code that reads every style (the victory
      fanfare). */
   sledge:   { engine:'wasteMetal', inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5, station:'93.3 RUST & RUIN',
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
               melB:[15,null,null,null, null,null,14,null, 12,null,null,null, 10,null,11,null] },
+  /* Seraphina's COURSE station — PRODUCED (see "Redline to Nowhere" in the SONG_ENGINE): her own record, a war convoy's riffs on a
+     wall of guitars over a line of drummers, in C (her key) at 176 bpm, played untransposed. `course` marks it as a course song (her
+     courseStyle points here: see the line after TRACKS; ?seraphina=0 for the course as she stood, ?serasong=0 for Full Tank as her
+     record again, see the switches after FINAL_LAP_CUE). The grid fields are the first bar of its first riff, for the shared code. */
+  courseSeraphina:{ engine:'seraConvoy', station:'REDLINE TO NOWHERE', course:true,
+              inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
+              drums:{kick:[0,2,3,4,5,6,8,9,10,11,12,13,14],snare:[4,12]}, bass:[0,0,6,8], hihat:2, beatGroup:4, tempoMul:0.5,
+              mel: [0,null,null,0, null,null,6,null, null,null,null,0, null,null,12,null],
+              melB:[0,null,null,null, 5,null,6,null, null,null,8,null, 7,null,12,10] },
   /* Seraphina's COURSE station: the same record, "Full Tank, Empty World" (see SONG_ENGINE), as the wasteland's own song. It is
      in C, Seraphina's key, so it plays untransposed. `course` marks it as a course song (Seraphina's courseStyle points here: see
      the line after TRACKS, and ?seraphina=0 for the course as she stood). With Sledge driving it is his own record already on
      the air, so the final lap's handover is a jump on its own line (see THE HANDOVER). The grid fields are his. */
-  courseSeraphina:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
+  // (her course station as it was before she had her own record, kept: ?serasong=0 puts it back as courseSeraphina)
+  courseSeraphinaFullTank:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
               inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5,
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
@@ -5063,7 +5073,14 @@ FINAL_LAP_CUE.pharaoh=42;                                   // the Second Build'
 FINAL_LAP_CUE.spartan=50;                                   // the Second Build's last two bars (the snare's roll, the riser, the trumpet's signal, "la" cut shorter and higher, everybody's "e-le-LEU!" on two taps and a clang, the dark) → Hot Gates, the second drop
 FINAL_LAP_CUE.khan=46;                                       // the Second Build's last two bars (the drum in sixths, the roll, the riser, the whistle stuttered higher, "hey! hey! HOO!", the dark) → Thunder, the second drop
 FINAL_LAP_CUE.sledge=76;                                     // the Build's last two bars (B-flat stabs and "HEY!", a roll, a rig revving; A, the twin guitars running up D harmonic minor to a scream, "HEY!", half a beat of dark) → the Last Chorus, a whole step up
-if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k]) MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
+/* THE SWITCHES for Seraphina's record and Sledge's. By default her course record is her own, "Redline to Nowhere" (seraConvoy),
+   and his station is "Full Tank, Empty World" as the wall of chords (wasteMetal): two records, so with him driving her final lap
+   crosses to his record at his cue like any racer's. ?serasong=0 makes her course record Full Tank again, exactly as it was (it is
+   then his own record, so with him driving the final lap jumps within it). ?fulltank=1 plays Full Tank as it was before the wall
+   (its lead on top, wasteMetalHard) wherever the wall would play: his station, and her course too only with ?serasong=0. They
+   combine freely; ?seraphina=0 (her old look) gives her no course record at all, whatever the others say. */
+if(/[?&]serasong=0\b/.test(location.search)) MUSIC_STYLES.courseSeraphina=MUSIC_STYLES.courseSeraphinaFullTank;   // ?serasong=0: her course record is Full Tank again
+if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k] && MUSIC_STYLES[k].engine==='wasteMetal') MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
 /* A COURSE RECORD WITH ITS OWN FINALE. A course record whose style says `finale` is written to the end of its run and
    follows the driver there (Nova's "T-Minus": the countdown on the ten hoops, the nova at the star). While it is the
    record on the air it keeps the air: no hand-over to the racer's station at the banner or at the line, no heartbeat
@@ -42188,13 +42205,13 @@ SONG_ENGINE.songs.wasteMetalHard=(function(){
    Every bar draws from an RNG keyed to its absolute bar number and the planner reads the pass count: the fills, the
    ghost notes, the hats' opens, the crashes' sides, the shouts that come and go, so no bar of a race repeats.
 
-   SERAPHINA. Her laps are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race hears the course record
-   for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
+   SERAPHINA. (It was her course record until she had her own, "Redline to Nowhere"; ?serasong=0 makes it hers again.) Her laps
+   are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race heard the course record for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
    and riser would have brought the band back in.
 
    THE FINAL LAP. FINAL_LAP_CUE.sledge is 76: the lap opens on the B-flat chords and "HEY!", the last chorus lands two bars
    in, and the outro carries the rest of a lap (the burnout, just past the line, is the victory shot's). On Seraphina with
-   Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
+   ?serasong=0 and Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
    same key (see startProducedStation); and a record already past its cue and not yet through its outro (song.holds) plays
    on through it instead of going back.
 
@@ -42817,6 +42834,569 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     // (each guitar is late by itself: see the wall); the gang a hair behind the band
     lag:{gg:0.006},
     form:FORM, bars:TOTAL, loopFrom:LOOP, cue:CUE, plan, lights, holds, mix:MIX,
+    courseNote:'deferred: produced station keeps its own tune, in the course key',
+  };
+})();
+/* "REDLINE TO NOWHERE" — Seraphina's own course record (MUSIC_STYLES.courseSeraphina, station REDLINE TO NOWHERE): the
+   wasteland's road under the race, a war convoy driven by one guitarist on a wall of amps and a line of drummers. An
+   original record in C (drop C, Seraphina's key: song.key -9 makes n=0 sound as C3, the low string C2) at 176 bpm, written
+   for this engine. It is RIFF-DRIVEN, not a song: short, heavy riff cells of one or two bars that repeat, mutate and stack,
+   on the low strings (the open low C under one finger, palm-muted chugs, fretted moves against it, bends that grind),
+   over big ensemble war drums; no melody, no lead line, no words. Its screams are the guitar's noises (feedback, a squeal,
+   a bend, a dive-bomb, the pick scraped), its accents a flame-thrower, and a war horn calls the convoy now and then.
+   Nothing is borrowed: every riff here is new, and nothing is taken from any film, game, band, song or recording.
+
+   THE RIFFS (steps of a sixteenth; notes over the low C: 0 C, 1 D-flat, 3 E-flat, 5 F, 6 G-flat, 7 G, 8 A-flat, 10 B-flat,
+   12 the octave; a palm-muted chug unless it says otherwise):
+     LOW ROAD (two bars)   one: the open chord struck and let ring, two chugs, a stab, two chugs, the TRITONE stabbed, then
+                           chugs with a stab on the "a" of three, and the chord an OCTAVE up on beat four: its accents fall
+                           3-3-2 across the bar. two: the open chord, two chugs, then F fretted and bent slowly up a half
+                           step to G-flat, grinding against the open string for a beat; chugs; then its own turnaround:
+                           A-flat, G, a muted C, the octave, B-flat. (On its second four bars the tritone becomes the flat
+                           sixth.)
+     GALLOWS (one bar)     the bar cut 3-3-3-3-4, each group an accent and two chugs: open, E-flat, open, G-flat, and the
+                           four a ringing chord with the octave and B-flat to turn; its answer puts D-flat, the octave and
+                           A-flat on the accents and rings an A-flat chord; the last bar rings the tritone
+     GRIND (two bars)      half time: a held heavy chug, then E-flat on the fourth string bent a minor third up to G-flat
+                           against the open low C (five sixteenths of grinding), a stab, the octave rung; its answer bends
+                           D-flat up a half step, then rings A-flat and G major (the harmonic minor's V)
+     SIXTH GEAR (two bars) octave jumps in sixteenths off the open chord, the flat sixth on the "and", A-flat and G, and the
+                           tritone rung; its answer puts E-flat in, a heavy chug, D-flat, and the C minor chord rung
+   None is "even hits on the open chord with a half step, a minor third and the half step again, then a bend": the rhythms
+   are the 3-3-2 and 3-3-3-3-4 groupings, gallops and half time, and the moves are the tritone, the flat sixth, octaves and
+   turnarounds of their own.
+
+   THE BAND (song.voices, all built here; the guitar's own parts are the same build as Sledge Ruckus's record):
+     the guitars    plucked strings from a bank made once per station (Karplus-Strong), strummed string by string, each
+                    take's strings into ONE oversampled high-gain amp (tightened before it, a cabinet after it): two
+                    takes hard left and right, two more up the neck in the big sections; the grind is two strings, the
+                    open one ringing and the fretted one bent slowly under the hand (on a phone: one take, in the middle)
+     the drummers   three players a stroke (one on a phone), big low drums in the canyon, in 3-3-2 and 3-3-3-3-4, a boom
+                    on the ones; the kit under them (a kick with a click, a snare that cracks, toms, crashes, a china,
+                    double-kick runs)
+     the bass       on the guitars' low string, with grit
+     the screams    feedback swelling over a held chord, a pinch harmonic's squeal, a bend high up, a dive-bomb, the pick
+                    scraped down (or up) the strings; short, and under the chords
+     the flame      the guitar that throws fire: a roar of burning gas (a band of noise thrown open and dying, crackling)
+                    on a low thump; on the big accents, where Sledge's stacks and the course's fire barrels fire
+     the convoy     war rigs going past (a V8 at its firing rate, the exhaust, the blower, backfires) and a war horn: a low
+                    brassy blast on C and then the fifth above, the bell's filter opening as it swells; sparingly
+   The canyon is the room (the engine's spring tank's impulse replaced) and the tape echo takes the horn and the screams.
+
+   FORM (a bar is one 4/4 measure, 1.36 s at 176; 64 bars = 1:27; it loops to Low Road: the War Horn plays once):
+      0 War Horn (2)    0:00  the horn on C and its fifth, a rig revving away; the drummers count in 3-3-2, the pick
+                              scraped, a flam and the kick into the first riff
+      2 Low Road (8)    0:03  the riff lands on a flame, a boom and a crash: two guitars, the drummers in 3-3-2, hats; a
+                              squeal; then four guitars, the ride, the tritone turned to the flat sixth, a second flame
+     10 Gallows (8)     0:14  the 3-3-3-3-4 riff, the drummers with it, then a double kick under it, four guitars, a china
+                              on the four, a bend, a squeal, a scrape
+     18 Grind (8)       0:25  half time, the bends grinding, four guitars, a boom every other bar, the feedback over the rung
+                              chords, a dive-bomb
+     26 Stack (4)       0:35  Low Road with everything: four guitars, the double kick, a flame and a crash on every bar
+     30 Breach (6)      0:41  the break, where a race's final lap goes over: the C minor chord rung with feedback blooming and
+                              a flame; then the drummers alone (3-3-3-3-4, a boom on the ones), the horn, the low C under
+                              them, two rigs going past; a roll, a riser, the pick scraped up, half a beat of dark
+     36 Sixth Gear (8)  0:49  the octave riff, then with four guitars and the double kick; a squeal, a bend, a dive
+     44 Convoy (8)      1:00  Gallows again over the convoy: rigs going past, the horn calling twice
+     52 Grind (4)       1:11  the bends with everything
+     56 Redline (8)     1:16  Low Road stacked, a flame every other bar; the last bar the chord rung with feedback and a
+                              dive-bomb, back to Low Road
+   Every bar draws from an RNG keyed to its absolute bar number (the fills, the ghost notes, the hats' opens, the crashes'
+   sides), so no bar of a race repeats.
+
+   SERAPHINA. A medium race reaches its final lap 40 to 48 s in, so its handover lands on a bar line between bars 31 and 36:
+   in the Breach, on the drummers, after the chord has rung out. The first 41 s build in steps: the horn, one riff with two
+   guitars, with four, the next riff, with the double kick, the grind, everything stacked.
+
+   THE LIGHT (song.lights, for Sledge's stacks, the course's fire barrels and the wasteland): read from the same tables as
+   the plan: a glow while the horn blows, a pulse on every beat, a hit on every stab and bend, a flash on every flame and
+   every landing, a wave from each flame and stab, and the dark half beat before Sixth Gear. A bar before the first (a
+   racer's beat clock can stand there while the station spins up), or NaN, reads as bar 0.
+
+   On a phone (env.lite): one guitar in the middle (a chug on one string, a power chord on two, a bar chord on three, the
+   grind on two) into one amp, the screams through it too; one drummer without the skin's slap; the horn on one saw; the
+   flame without its crackle; shorter tails. */
+SONG_ENGINE.songs.seraConvoy=(function(){
+  // ---- the riffs: [step, note (semitones over the guitar's low C2), length in steps, how]
+  //      how: m palm-muted chug, M a heavy chug let ring, q muted single note, o power chord ringing, a power chord
+  //           stabbed, B full bar chord ringing (with its third), b bar chord stabbed, G the grind: the open low C ringing
+  //           while this note, fretted, is bent up slowly (the fifth field: by how many semitones)
+  const RA=[                                                                                   // LOW ROAD (see the header)
+    [[0,0,2,'o'],[2,0,1,'m'],[3,0,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,6,2,'a'],[8,0,1,'m'],[9,0,1,'m'],[10,0,1,'m'],[11,0,1,'a'],[12,0,1,'m'],[13,0,1,'m'],[14,12,2,'a']],
+    [[0,0,2,'o'],[2,0,1,'m'],[3,0,1,'m'],[4,5,4,'G',1],[8,0,1,'m'],[9,0,1,'m'],[10,8,2,'a'],[12,7,1,'a'],[13,0,1,'q'],[14,12,1,'a'],[15,10,1,'a']]];
+  const RA0X=RA[0].map(h=>h[0]===6 ? [6,8,2,'a'] : h);                                         // (its second four bars: the flat sixth)
+  const RB=[                                                                                   // GALLOWS: 3-3-3-3-4
+    [[0,0,1,'a'],[1,0,1,'m'],[2,0,1,'m'],[3,3,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,0,1,'a'],[7,0,1,'m'],[8,0,1,'m'],[9,6,1,'a'],[10,0,1,'m'],[11,0,1,'m'],[12,0,2,'o'],[14,12,1,'a'],[15,10,1,'a']],
+    [[0,0,1,'a'],[1,0,1,'m'],[2,0,1,'m'],[3,1,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,12,1,'a'],[7,0,1,'m'],[8,0,1,'m'],[9,8,1,'a'],[10,0,1,'m'],[11,0,1,'m'],[12,8,4,'B']]];
+  const RB2X=RB[1].map(h=>h[0]===12 ? [12,6,4,'o'] : h);                                       // (the last bar rings the tritone)
+  const RC=[                                                                                   // GRIND: half time
+    [[0,0,3,'M'],[3,15,5,'G',3],[8,0,2,'a'],[10,0,2,'m'],[12,12,4,'o']],
+    [[0,0,3,'M'],[3,13,5,'G',1],[8,8,4,'B'],[12,7,4,'B']]];
+  const RD=[                                                                                   // SIXTH GEAR
+    [[0,0,1,'a'],[1,12,1,'a'],[2,0,1,'m'],[3,0,1,'m'],[4,8,2,'a'],[6,0,1,'m'],[7,12,1,'a'],[8,0,1,'m'],[9,0,1,'m'],[10,8,1,'a'],[11,7,1,'a'],[12,6,4,'o']],
+    [[0,0,1,'a'],[1,12,1,'a'],[2,0,1,'m'],[3,0,1,'m'],[4,3,2,'a'],[6,0,1,'m'],[7,12,1,'a'],[8,0,2,'M'],[10,1,2,'a'],[12,0,4,'B']]];
+  const HOLD=[[0,0,16,'B']];                                                                   // the chord rung out
+  // a bar chord's third, by its root: minor on C, D and F, major on the rest (G is the harmonic minor's)
+  const MINOR={0:1,2:1,5:1};
+  // ---- the drummers: [step, B big | b answer | k rim, level], by grouping
+  const WP={g332:[[0,'B',1],[3,'b',0.7],[6,'b',0.75],[8,'B',0.95],[11,'b',0.7],[14,'b',0.75]],
+    g33334:[[0,'B',1],[3,'b',0.7],[6,'B',0.85],[9,'b',0.7],[12,'B',0.95],[14,'b',0.5]],
+    ones:[[0,'B',1],[8,'b',0.65],[14,'b',0.45]]};
+  // ---- the flame-thrower's shots, by section and bar: [steps]
+  const FL={lowroad:{0:[0],4:[0]}, gallows:{0:[0],4:[0]}, grind:{0:[0],4:[0]}, stack:{0:[0],1:[0],2:[0],3:[0,12]}, breach:{0:[0]},
+    sixth:{0:[0],4:[0]}, convoy:{0:[0]}, grind2:{0:[0],2:[0]}, redline:{0:[0],2:[0],4:[0],6:[0]}};
+  const FORM=[
+    {id:'horn',     name:'War Horn',    bars:2},
+    {id:'lowroad',  name:'Low Road',    bars:8},
+    {id:'gallows',  name:'Gallows',     bars:8},
+    {id:'grind',    name:'Grind',       bars:8},
+    {id:'stack',    name:'Stack',       bars:4},
+    {id:'breach',   name:'Breach',      bars:6},
+    {id:'sixth',    name:'Sixth Gear',  bars:8},
+    {id:'convoy',   name:'Convoy',      bars:8},
+    {id:'grind2',   name:'Grind',       bars:4},
+    {id:'redline',  name:'Redline',     bars:8}];
+  let acc=0; for(const s of FORM){ s.start=acc; acc+=s.bars; }
+  const TOTAL=acc, LOOP=FORM.find(s=>s.id==='lowroad').start;
+  // a bar's place in the form (a bar before the first, or NaN, is bar 0: a beat clock can stand there while the station spins up)
+  function locate(n){ n=n>=0 ? Math.floor(n) : 0; let pos=n, pass=0;
+    if(n>=TOTAL){ const L=TOTAL-LOOP; pass=1+Math.floor((n-TOTAL)/L); pos=LOOP+(n-TOTAL)%L; }
+    let sec=FORM[0]; for(let i=0;i<FORM.length;i++) if(pos>=FORM[i].start) sec=FORM[i];
+    return {pos,pass,sec,b:pos-sec.start}; }
+  // the riff a bar plays (the plan and the light both read it)
+  function riffOf(id,b){
+    if(id==='lowroad') return (b%2) ? RA[1] : (b>=4 ? RA0X : RA[0]);
+    if(id==='stack') return RA[b%2];
+    if(id==='redline') return b===7 ? HOLD : RA[b%2];
+    if(id==='gallows') return b===7 ? RB2X : RB[b%2];
+    if(id==='convoy') return RB[b%2];
+    if(id==='grind' || id==='grind2') return RC[b%2];
+    if(id==='sixth') return RD[b%2];
+    if(id==='breach') return b===0 ? HOLD : null;
+    return null; }
+  // (the first 41 s build in steps: each riff a little more than the one before, up to the Stack)
+  const ENERGY={horn:0.85, lowroad:1.0, gallows:1.14, grind:1.2, stack:1.34, breach:1.05, sixth:1.16, convoy:1.1, grind2:1.22, redline:1.28};
+
+  function voices(ctx,bus,noise,live,lite){
+    const C=bus.ch;
+    const G=(v)=>{ const n=ctx.createGain(); n.gain.value=v; return n; };
+    const F=(type,f,q)=>{ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; return n; };
+    function O(w,f,t,end,to,det){ const o=ctx.createOscillator();
+      if(typeof w==='string') o.type=w; else o.setPeriodicWave(w);
+      o.frequency.setValueAtTime(f,t); if(det) o.detune.setValueAtTime(det,t);
+      o.connect(to); o.start(t); o.stop(end); live.push([o,end]); return o; }
+    function N(t,dur,to){ const s=ctx.createBufferSource(); s.buffer=noise; s.connect(to);
+      if(dur>noise.duration-0.3){ s.loop=true; s.start(t,Math.random()*(noise.duration-0.1)); s.stop(t+dur+0.02); }
+      else s.start(t,Math.random()*(noise.duration-dur-0.1),dur+0.02);
+      live.push([s,t+dur+0.03]); return s; }
+    const LFO=(f,t,end,to,type)=>{ const l=ctx.createOscillator(); if(type) l.type=type; l.frequency.value=f; l.connect(to); l.start(t); l.stop(end); live.push([l,end]); return l; };
+    const AD=(g,t,a,pk,d)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,pk),t+a);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); };
+    const sends=(node,p,c)=>{ if(p.throw){ const s=G(p.throw); node.connect(s); s.connect(c.thr); }
+      if(p.spr){ const s=G(p.spr); node.connect(s); s.connect(c.thrS); } };
+    const pw=(amps)=>{ const re=new Float32Array(amps.length+1), im=new Float32Array(amps.length+1); amps.forEach((a,i)=>{ im[i+1]=a; }); return ctx.createPeriodicWave(re,im); };
+    const W={}, wave=(k,f)=>Object.defineProperty(W,k,{configurable:true, get(){ const v=f(); Object.defineProperty(W,k,{value:v}); return v; }});
+    wave('glot',()=>pw(Array.from({length:40},(_,i)=>Math.pow(i+1,-1.05))));       // a shouting throat: a hard pulse, nearly a saw
+    wave('drum',()=>pw([1,0.45,0.3,0.14,0.08]));                                   // a big drum's body: the head's note and its first modes
+    /* THE CANYON (see the header): the spring tank's impulse replaced. A diffuse tail that darkens as it dies (a one-pole
+       low-pass closing from about 3 kHz to 500 Hz), four slaps off the walls at each ear, unit energy like the tank's. */
+    { const sr=ctx.sampleRate, sec=lite ? 1.0 : 1.6, len=Math.floor(sec*sr), b=ctx.createBuffer(2,len,sr), Rn=SONG_ENGINE.rngOf(6612), pre=Math.floor(0.022*sr), fd=Math.floor(0.12*sr);
+      for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let y=0, e=0;
+        for(let i=pre;i<len;i++){ const t=(i-pre)/sr, c=0.06+0.34*Math.exp(-t/0.35); y+=c*((Rn()*2-1)-y); d[i]=y*Math.exp(-t/0.42)*(1-Math.exp(-t/0.018))/Math.sqrt(c); }
+        for(const [tm,a] of (ch ? [[0.083,0.8],[0.147,-0.5],[0.233,0.36],[0.341,-0.22]] : [[0.071,0.8],[0.139,0.55],[0.221,-0.34],[0.329,0.2]])){
+          const i0=Math.floor(tm*sr); for(let i=0;i<36;i++) d[i0+i]+=a*7*Math.exp(-i/8)*(i%2 ? -0.45 : 1); }
+        for(let i=0;i<fd;i++) d[len-1-i]*=i/fd;
+        for(let i=0;i<len;i++) e+=d[i]*d[i];
+        const k=1/Math.sqrt(e); for(let i=0;i<len;i++) d[i]*=k; }
+      bus.springJob=null; bus.springBuf=null; bus.conv.buffer=b; }
+    // shared filters: one for a family of strokes, whether it plays one or a hundred
+    const SF=(type,f,q,to)=>{ const n=F(type,f,q); n.connect(to); return n; };
+    const FX={click:SF('highpass',2800,0.7,C.kick.in), wires:SF('highpass',1700,0.7,C.snare.in), crack:SF('bandpass',2400,1.1,C.snare.in),
+      tomS:SF('bandpass',1600,0.8,C.toms.in), hat:SF('highpass',7200,0.8,C.hats.in), crL:SF('highpass',3600,0.6,C.cym.L), crR:SF('highpass',3600,0.6,C.cym.R),
+      china:SF('bandpass',2900,0.8,C.cym.in), ride:SF('bandpass',6200,1.3,C.cym.R), skin:SF('lowpass',820,0.7,C.war.in), rimk:SF('bandpass',2300,1.6,C.war.in),
+      pop:SF('lowpass',1500,0.8,C.eng.in), stick:SF('bandpass',3100,2.2,C.snare.in)};
+    /* THE STRINGS (see the header): a bank of plucked strings, one every five semitones from 50 Hz (every seven, and
+       shorter, on a phone), each normalised and faded at its end; string() plays the nearest at the pitch asked */
+    const BANK=[]; { const sr=ctx.sampleRate, Rn=SONG_ENGINE.rngOf(5150), st=Math.pow(2,(lite ? 7 : 5)/12);
+      for(let f=50;f<1000;f*=st){ const L=Math.max(8,Math.round(sr/f-0.5)), fb=sr/(L+0.5), sec=(lite ? 0.7 : 1)*Math.max(1.2,2.8-0.35*Math.log2(fb/50)), n=Math.floor(sec*sr);
+        const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0), ex=new Float32Array(L), pp=Math.max(1,Math.round(L*0.13)); let y=0;
+        for(let i=0;i<L;i++){ y+=0.35*((Rn()*2-1)-y); ex[i]=y; }                   // the burst: noise, darkened
+        const rho=Math.pow(0.001,1/(fb*sec));                                        // (down 60 dB by the buffer's end)
+        for(let i=0;i<n;i++){ let x=i<L ? ex[i]-(i>=pp ? ex[i-pp] : 0) : 0;            // picked an eighth of the way along
+          if(i>L) x+=rho*0.5*(d[i-L]+d[i-L-1]); else if(i===L) x+=rho*d[0]; d[i]=x; } // the loop, losing its top on each pass
+        let m=0, z=0, px=0; for(let i=0;i<n;i++){ const x=d[i]; z=x-px+0.995*z; px=x; d[i]=z; if(Math.abs(z)>m) m=Math.abs(z); }
+        const fd=Math.floor(0.03*sr), k=0.9/(m||1); for(let i=0;i<n;i++) d[i]*=k*(i>n-fd ? (n-i)/fd : 1);
+        BANK.push({f:fb, buf}); } }
+    const string=(f,t,end,to,cents)=>{ let j=0; for(let i=1;i<BANK.length;i++) if(Math.abs(Math.log(BANK[i].f/f))<Math.abs(Math.log(BANK[j].f/f))) j=i;
+      const s=ctx.createBufferSource(), r=f/BANK[j].f*Math.pow(2,(cents||0)/1200); s.buffer=BANK[j].buf; s.playbackRate.setValueAtTime(r,t); s._r=r;
+      s.connect(to); s.start(t); s.stop(Math.max(t+0.02,end)); live.push([s,end]); return s; };
+    /* THE AMPS (see the header): one high-gain shaper a guitar, oversampled (four times; twice on a phone), a little
+       asymmetric as a valve is, between the tightening (a high-pass at 90 Hz, a push at 800) and the cabinet. TK: the takes (0 left, 1 right, 2 half left,
+       3 half right; on a phone one, in the middle); HOWL: the screams' own (a phone: the take's) */
+    const CURVE=(()=>{ const n=4096, c=new Float32Array(n), k=16, bi=0.12, o=Math.tanh(k*bi); let m=0;
+      for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*(x+bi))-o; m=Math.max(m,Math.abs(c[i])); }
+      for(let i=0;i<n;i++) c[i]/=m; return c; })();
+    const amp=(to)=>{ const inp=G(1), pick=F('bandpass',2600,0.9); pick.connect(inp);
+      const pre=[F('highpass',90,0.7),F('peaking',800,0.8)]; pre[1].gain.value=3;
+      const ws=ctx.createWaveShaper(); ws.curve=CURVE; ws.oversample=lite ? '2x' : '4x';
+      const cab=[F('highpass',70,0.7),F('peaking',115,1),F('peaking',300,0.8),F('peaking',700,1),F('peaking',1500,0.9),F('peaking',3200,1),F('lowpass',4500,0.7),F('lowpass',4800,0.55)];
+      [4,4.5,-1.5,1.5,-2].forEach((gn,i)=>{ cab[i+1].gain.value=gn; });
+      let n=inp; for(const x of pre){ n.connect(x); n=x; } n.connect(ws); n=ws; for(const x of cab){ n.connect(x); n=x; } n.connect(to);
+      return {inp, pick}; };
+    const PAN=(v,to)=>{ const p=ctx.createStereoPanner ? ctx.createStereoPanner() : G(1); if(p.pan) p.pan.value=v; p.connect(to); return p; };
+    const TK=lite ? [amp(C.wall.in)] : [amp(C.wall.L), amp(C.wall.R), amp(PAN(-0.55,C.wall.in)), amp(PAN(0.55,C.wall.in))];
+    const HOWL=lite ? TK[0] : amp(C.howl.in);
+    // the strings of a hit, from its root: by how it is played and which take plays it (2 and 3 play up the neck)
+    const VOI=(k,tk,mi)=>{ const t3=mi ? 15 : 16, bar=(k==='B' || k==='b'), pc=(k==='o' || k==='a');
+      if(lite) return bar ? [0,7,t3] : (pc || k==='M') ? [0,7] : [0];
+      if(tk>1) return [7,12,t3,19];
+      if(bar) return tk ? [0,7,12,t3,19] : [0,7,12,t3,19,24];
+      if(pc) return tk ? [0,7,12,19] : [0,7,12];
+      if(k==='M') return [0,7,12];
+      if(k==='m' || k==='t' || k==='T') return [0,7];
+      return [0]; };
+    return {
+      // ---- the kit
+      // the kick: a bar's strokes ([step, level]) on one oscillator and one noise for the beater, so a double-kick run
+      // costs no more than one stroke. Each falls from 175 Hz to the low 40s and is let go before the next.
+      kick(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], end=at(Z[0])+0.45, v=p.v||1;
+        const g=G(0), P=g.gain, o=O('sine',170,t,end,g), Q=o.frequency, c=G(0), Pc=c.gain; N(t,end-t,c); c.connect(FX.click);
+        P.setValueAtTime(0,t); Pc.setValueAtTime(0,t);
+        H.forEach(([s,lv],i)=>{ const a=at(s), nx=H[i+1], gap=nx ? at(nx[0])-a : 0.4, k=v*(lv==null ? 1 : lv);
+          Q.setValueAtTime(180,a); Q.exponentialRampToValueAtTime(66,a+Math.min(0.03,gap*0.4)); Q.exponentialRampToValueAtTime(50,a+Math.max(0.035,Math.min(0.2,gap-0.006)));
+          P.setTargetAtTime(0.95*k,a,0.0007); P.setTargetAtTime(0,a+0.012,Math.min(0.085,gap*0.4));
+          Pc.setTargetAtTime(1.15*k,a,0.0003); Pc.setTargetAtTime(0,a+0.002,0.0045); });
+        g.connect(C.kick.in); },
+      // the snare: the wires, the crack, the shell; gh a ghost stroke, fl a flam (a grace stroke just before)
+      sn(t,p){ const v=p.v||1, gh=p.gh;
+        const n=G(0); N(t,0.3,n); AD(n,t,0.001,(gh ? 0.2 : 0.62)*v,gh ? 0.06 : 0.2); n.connect(FX.wires);
+        const c=G(0); N(t,0.05,c); AD(c,t,0.0008,(gh ? 0.25 : 1.35)*v,0.035); c.connect(FX.crack);
+        const b=G(0), o=O('triangle',198,t,t+0.16,b); o.frequency.exponentialRampToValueAtTime(168,t+0.09); AD(b,t,0.001,(gh ? 0.18 : 0.62)*v,0.09); b.connect(C.snare.in);
+        if(p.fl){ const f=G(0); N(t-0.022,0.05,f); AD(f,t-0.022,0.001,0.3*v,0.04); f.connect(FX.wires); } },
+      // a roll: one noise re-struck every r steps (0.5: thirty-seconds), rising from v0 to v1
+      roll(t,p,sd){ const L=p.l*sd, r=(p.r||1)*sd, cnt=Math.max(2,Math.round(p.l/(p.r||1))), v0=p.v0!=null ? p.v0 : 0.3, v1=p.v1!=null ? p.v1 : 1, g=G(0), P=g.gain;
+        N(t,L+0.2,g); P.setValueAtTime(0,t);
+        for(let i=0;i<cnt;i++){ const th=t+i*r, a=0.55*(v0+(v1-v0)*i/(cnt-1))*(p.v||1); P.setTargetAtTime(a,th,0.0008); P.setTargetAtTime(a*0.15,th+0.006,0.028); }
+        P.setTargetAtTime(0,t+L,0.02); g.connect(FX.wires);
+        const b=G(0), o=O('triangle',190,t,t+L+0.1,b); b.gain.setValueAtTime(0.0001,t); b.gain.exponentialRampToValueAtTime(0.12*v1*(p.v||1),t+L); b.gain.exponentialRampToValueAtTime(0.0001,t+L+0.08); b.connect(C.snare.in); },
+      // the toms: k 0 high (left), 1 middle, 2 floor (right)
+      tom(t,p){ const v=p.v||1, k=p.k|0, f=[168,124,86][k], g=G(0), o=O('sine',f*1.6,t,t+0.62,g);
+        o.frequency.exponentialRampToValueAtTime(f,t+0.035); o.frequency.exponentialRampToValueAtTime(f*0.86,t+0.5);
+        AD(g,t,0.002,0.9*v,k===2 ? 0.5 : 0.38); g.connect(k===0 ? C.toms.L : k===2 ? C.toms.R : C.toms.in);
+        if(!lite){ const s=G(0); N(t,0.04,s); AD(s,t,0.001,0.32*v,0.03); s.connect(FX.tomS); } },   // (a phone: the drum without the stick)
+      // the hats: a bar's strokes ([step, level, open]) on one noise, each choked by the next
+      hh(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], g=G(0), P=g.gain, v=p.v||1;
+        N(t,at(Z[0])-t+0.45,g); P.setValueAtTime(0,t);
+        for(const [s,lv,op] of H){ const a=at(s), k=0.32*v*(lv==null ? 1 : lv); P.setTargetAtTime(k,a,0.0005); P.setTargetAtTime(0,a+0.002,op ? 0.1 : 0.016); }
+        g.connect(FX.hat); },
+      // the cymbals: k crash (side 0 left, 1 right), china, ride
+      cym(t,p){ const v=p.v||1, k=p.k||'crash', d=(k==='china' ? 0.95 : k==='ride' ? 0.45 : (p.d||2.1))*(lite ? 0.65 : 1), g=G(0);   // (a phone: shorter tails)
+        N(t,d+0.1,g); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime((k==='china' ? 0.55 : k==='ride' ? 0.13 : 0.34)*v,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+        g.connect(k==='china' ? FX.china : k==='ride' ? FX.ride : (p.side ? FX.crR : FX.crL));
+        if(k==='ride' && !lite){ const b=G(0); O('triangle',3150,t,t+0.4,b); AD(b,t,0.001,0.035*v,0.3); b.connect(C.cym.R); } },
+      // sticks clicked together: the count-in
+      stick(t,p){ const v=p.v||1, g=G(0); N(t,0.03,g); AD(g,t,0.0005,0.8*v,0.02); g.connect(FX.stick);
+        const b=G(0); O('triangle',2050,t,t+0.06,b); AD(b,t,0.0005,0.2*v,0.035); b.connect(C.snare.in); },
+      /* THE WALL (see the header): one take of a bar of the riff, [step, note, length, how, minor, (a grind:) bend, fretted note]: each hit strummed
+         down its strings from the bank, through the hand (the palm's filter, the strings stopped where the next hit
+         begins) into the take's amp. p.take: which guitar */
+      wall(t,p,sd,hz){ const H=p.h; if(!H || !H.length) return; const tk=lite ? 0 : (p.take|0), T=TK[tk], s0=H[0][0], v=p.v||1;
+        const lag=tk ? 0.002+0.003*tk+Math.random()*0.005 : Math.random()*0.002, cents=[-4,5,-7,8][tk], at=(s)=>t+lag+(s-s0)*sd;
+        // one hand for the bar: a filter and a gain the hits share, each hit's strings stopped where the next begins; and one
+        // noise for the pick's click (not on a phone)
+        const lpB=F('lowpass',1500,0.7), gB=G(0), pkB=lite ? null : G(0); lpB.connect(gB); gB.connect(T.inp); gB.gain.setValueAtTime(0,at(s0));
+        if(pkB){ const Z=H[H.length-1]; N(at(s0),at(Z[0])-at(s0)+0.05,pkB); pkB.connect(T.pick); pkB.gain.setValueAtTime(0,at(s0)); }
+        H.forEach(([s,n,l,k,mi,up,nf],i)=>{ const a=at(s), nx=H[i+1], nxa=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxa)-0.004, f0=hz(n);
+          if(k==='G'){ // the grind: the open string ringing, the fretted note (nf) on the next bent up slowly (up) against it
+            const pk=0.3*v, lt=Math.max(0.1,e-a); lpB.frequency.setValueAtTime(6000,a); lpB.frequency.exponentialRampToValueAtTime(3800,a+0.4);
+            string(f0,a,e+0.004,lpB,cents); if(!lite && tk===1) string(f0*1.4983,a+0.005,e+0.004,lpB,cents);
+            const sf=string(hz(nf),a+0.008,e+0.004,lpB,cents+(Math.random()-0.5)*4), r=sf._r;
+            sf.playbackRate.setValueAtTime(r,a+0.06); sf.playbackRate.linearRampToValueAtTime(r*Math.pow(2,(up||1)/12),a+0.06+lt*0.7);
+            gB.gain.setTargetAtTime(pk,a,0.001); gB.gain.setTargetAtTime(0,Math.max(a+0.01,e),0.03);
+            if(pkB){ pkB.gain.setTargetAtTime(0.35*v,a,0.0005); pkB.gain.setTargetAtTime(0,a+0.002,0.004); }
+            return; }
+          const S=VOI(k,tk,mi), ring=(k==='o' || k==='B'), stab=(k==='a' || k==='b'), mute=!ring && !stab && k!=='n', trem=(k==='t' || k==='T');
+          const gap=ring ? 0.007+Math.random()*0.004 : stab ? 0.004+Math.random()*0.002 : 0.0015+Math.random()*0.001;
+          const ps=(k==='T' ? 0.5 : 1)*sd, picks=trem ? Math.max(1,Math.round(l*sd/ps)) : 1, one=lite && trem;
+          if(one) for(const o of S) string(f0*Math.pow(2,o/12),a,e+0.004,lpB,cents);          // (a phone tremolo-picks one string held through the run)
+          for(let j=0;j<picks;j++){ const pa=a+j*ps, pe=j<picks-1 ? pa+ps-0.003 : e, f1=ring ? 7000 : stab ? 6000 : k==='M' ? 1900 : trem ? 2200 : 1500;
+            const lp=lpB, g=gB, P=g.gain, pk=(S.length>3 ? 0.24 : S.length>1 ? 0.3 : 0.38)*v*(trem ? (j%2 ? 0.85 : 1) : 1);
+            if(!one) S.forEach((o,q)=>string(f0*Math.pow(2,o/12),pa+q*gap,pe+0.004,lp,cents+(Math.random()-0.5)*6));
+            lp.frequency.setValueAtTime(f1,pa); lp.frequency.exponentialRampToValueAtTime(mute ? (k==='M' ? 900 : 650) : (ring ? 4200 : 3600),pa+(mute ? 0.07 : 0.4));
+            P.setTargetAtTime(pk,pa,0.001);
+            if(k==='M') P.setTargetAtTime(pk*0.25,pa+0.01,0.09); else if(mute) P.setTargetAtTime(pk*(one ? 0.12 : 0.015),pa+0.008,0.03);   // (the palm, and the gate)
+            if(!one || j===picks-1) P.setTargetAtTime(0,Math.max(pa+0.01,pe),ring ? 0.03 : 0.008);
+            if(pkB && j===0){ pkB.gain.setTargetAtTime(0.35*v,pa,0.0005); pkB.gain.setTargetAtTime(0,pa+0.002,0.004); } } }); },
+      // a pick scraped down the strings (p.up: up them), a narrow band of noise sweeping through the amp
+      slide(t,p,sd){ const L=(p.l||6)*sd, v=p.v||1, g=G(0), bp=F('bandpass',3800,4); N(t,L+0.05,bp); bp.connect(g);
+        bp.frequency.setValueAtTime(p.up ? 260 : 4200,t); bp.frequency.exponentialRampToValueAtTime(p.up ? 4200 : 260,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35*v,t+0.04); g.gain.setValueAtTime(0.35*v,t+L*0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+L);
+        g.connect(HOWL.inp); },
+      // the bass: a bar of notes ([step, note, length, how]) on one string, the filter snapping shut on each
+      bs(t,p,sd,hz){ const H=p.h; if(!H || !H.length) return; const s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], end=at(Z[0]+Z[2])+0.25, v=p.v||1, f0=hz(H[0][1]);
+        const lp=F('lowpass',900,1.1), g=G(0), P=g.gain, Fq=lp.frequency, os=[O('sawtooth',f0,t,end,lp,-4)]; if(!lite) os.push(O('square',f0,t,end,lp,5));
+        lp.connect(g); g.connect(C.bass.in); P.setValueAtTime(0,t);
+        H.forEach(([s,n,l,k],i)=>{ const a=at(s), nx=H[i+1], nxa=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxa)-0.008, f=hz(n), pk=0.5*v*(lite ? 1.25 : 1), mute=(k==='m' || k==='q');
+          for(const o of os) o.frequency.setValueAtTime(f,a);
+          Fq.setValueAtTime(Math.min(3000,f*40),a); Fq.exponentialRampToValueAtTime(Math.max(400,f*(mute ? 9 : 13)),a+0.1);
+          P.setTargetAtTime(pk,a,0.002); P.setTargetAtTime(pk*(mute ? 0.4 : 0.72),a+0.02,mute ? 0.07 : 0.35); P.setTargetAtTime(0,Math.max(a+0.03,e),0.012); }); },
+      // the screams. The guitar left to howl: feedback swelling (p.n), jumping to p.jn after p.j steps, a slow vibrato late
+      fb(t,p,sd,hz){ const L=p.l*sd, end=t+L+0.35, v=p.v||1, f=hz(p.n), g=G(0), lp=F('lowpass',2600,0.7), os=[O('sine',f,t,end,lp)]; if(!lite) os.push(O('triangle',f,t,end,lp,3));
+        lp.connect(g); g.connect(HOWL.inp);
+        const vg=G(0); LFO(5.2,t,end,vg); for(const o of os) vg.connect(o.detune);
+        if(p.j!=null){ const tj=t+p.j*sd, fj=hz(p.jn); for(const o of os){ o.frequency.setValueAtTime(f,tj); o.frequency.exponentialRampToValueAtTime(fj,tj+0.07); } }
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1*v,t+L*0.5); g.gain.setValueAtTime(0.1*v,t+L*0.85); g.gain.exponentialRampToValueAtTime(0.0001,t+L+0.3);
+        vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(32,t+L*0.8); },
+      // a pinch harmonic's squeal (p.n), bent up into it (p.b) with a wide vibrato, the string picked under it
+      sq(t,p,sd,hz){ const L=(p.l||4)*sd, v=p.v||1, f=hz(p.n), lo=f*Math.pow(2,-(p.b||1)/12), end=t+L+0.15, g=G(0), o=O('sine',lo,t,end,g), vg=G(0);
+        o.frequency.setValueAtTime(lo,t+0.03); o.frequency.exponentialRampToValueAtTime(f,t+0.13);
+        LFO(6.4,t,end,vg); vg.connect(o.detune); vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(40,t+Math.min(L,0.3));
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.1*v,t+0.01); g.gain.setTargetAtTime(0.07*v,t+0.05,0.2); g.gain.setTargetAtTime(0,t+L,0.04); g.connect(HOWL.inp);
+        const pg=G(0); string(f/4,t,t+0.3,pg); AD(pg,t,0.002,0.25*v,0.15); pg.connect(HOWL.inp); },
+      // a dive-bomb: a chord on p.n hit and the bar pushed down p.d semitones through its length
+      dive(t,p,sd,hz){ const L=p.l*sd, v=p.v||1, f=hz(p.n), end=t+L+0.1, g=G(0), d=Math.pow(2,-(p.d||24)/12);
+        for(const [o,i] of (lite ? [[0,0]] : [[0,0],[7,1],[12,2]])){ const s=string(f*Math.pow(2,o/12),t+i*0.006,end,g), r=s._r;
+          s.playbackRate.setValueAtTime(r,t+0.12); s.playbackRate.exponentialRampToValueAtTime(r*d,t+L); }
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.3*v,t+0.003); g.gain.setValueAtTime(0.3*v,t+L*0.8); g.gain.linearRampToValueAtTime(0,t+L); g.connect(HOWL.inp); },
+      // a bend high up: two strings, the lower pushed up a tone into p.n under the upper (a fourth over it) held
+      bend(t,p,sd,hz){ const L=(p.l||4)*sd, v=p.v||1, f=hz(p.n), end=t+L+0.1, g=G(0), lo=string(f*Math.pow(2,-2/12),t,end,g), r=lo._r;
+        if(!lite) string(f*Math.pow(2,5/12),t+0.006,end,g);
+        lo.playbackRate.setValueAtTime(r,t+0.04); lo.playbackRate.exponentialRampToValueAtTime(r*Math.pow(2,2/12),t+Math.min(0.22,L*0.5));
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.28*v,t+0.003); g.gain.setTargetAtTime(0,t+L,0.05); g.connect(HOWL.inp); },
+      /* A war rig: a V8 (four firings a turn: rpm / 15 Hz) for p.l steps along a throttle path p.r ([step from the start,
+         rpm, s set | l linear | e exponential]): a sawtooth at the firing rate behind a resonant low-pass that follows it,
+         a pulse at half the rate in its level (the lope), the exhaust's roar as a band of noise that follows it, the
+         blower's whine above. p.pan [from, to] takes it past; p.pops backfires; the last p.f steps fade it. */
+      eng(t,p,sd){ const L=p.l*sd, fade=(p.f||4)*sd, end=t+L+0.05, v=p.v||1, path=p.r, ff=(rpm)=>rpm/15, at=(s)=>t+s*sd, f0=ff(path[0][1]);
+        const lp=F('lowpass',Math.min(6000,f0*5),2.4), am=G(0.65), g=G(0), P=g.gain, o=O('sawtooth',f0,t,end,lp);
+        lp.connect(am); am.connect(g);
+        const qs=[[o.frequency,1,20000],[lp.frequency,5,6000]];
+        if(!lite){ const ad=G(0.35), m=O('sine',f0*0.5,t,end,ad); ad.connect(am.gain); qs.push([m.frequency,0.5,20000]);
+          const wg=G(0.06), w=O('triangle',f0*4.7,t,end,wg); wg.connect(g); qs.push([w.frequency,4.7,9000]); }
+        const ng=G(0.25), bp=F('bandpass',f0*2.6,1.3); N(t,L+0.05,bp); bp.connect(ng); ng.connect(g); qs.push([bp.frequency,2.6,9000]);
+        lp.frequency.setValueAtTime(Math.min(6000,f0*5),t); bp.frequency.setValueAtTime(Math.min(9000,f0*2.6),t); ng.gain.setValueAtTime(0.25,t);
+        const lv=(rpm)=>(0.2+0.5*Math.min(1,rpm/7000))*v;
+        P.setValueAtTime(0,t); P.linearRampToValueAtTime(lv(path[0][1]),t+0.04);
+        for(const [s,rpm,how] of path){ const a=at(s), f=ff(rpm);
+          for(const [q,k,mx] of qs){ const x=Math.min(mx,f*k); if(how==='s') q.setValueAtTime(x,a); else if(how==='l') q.linearRampToValueAtTime(x,a); else q.exponentialRampToValueAtTime(x,a); }
+          if(how==='s') P.setValueAtTime(lv(rpm),a); else P.linearRampToValueAtTime(lv(rpm),a);
+          ng.gain.linearRampToValueAtTime(0.12+0.45*Math.min(1,rpm/7000),a); }
+        P.setTargetAtTime(0,t+L-fade,fade/3);
+        if(p.pan){ const eq=(x)=>[Math.cos((x+1)*Math.PI/4),Math.sin((x+1)*Math.PI/4)], [l0,r0]=eq(p.pan[0]), [l1,r1]=eq(p.pan[1]), gl=G(l0), gr=G(r0);
+          gl.gain.setValueAtTime(l0,t); gl.gain.linearRampToValueAtTime(l1,t+L); gr.gain.setValueAtTime(r0,t); gr.gain.linearRampToValueAtTime(r1,t+L);
+          g.connect(gl); g.connect(gr); gl.connect(C.eng.L); gr.connect(C.eng.R); }
+        else g.connect(C.eng.in);
+        if(p.pops) for(const s of p.pops){ const a=at(s), pg=G(0); N(a,0.07,pg); AD(pg,a,0.001,0.9*v,0.05); pg.connect(FX.pop); } },
+      rise(t,p,sd){ const L=p.l*sd, g=G(0), bp=F('bandpass',320,1.6); N(t,L+0.05,bp); bp.connect(g);
+        bp.frequency.setValueAtTime(320,t); bp.frequency.exponentialRampToValueAtTime(6800,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3*(p.v||1),t+L); g.gain.linearRampToValueAtTime(0,t+L+0.02); g.connect(C.fx.in); },
+      boom(t,p){ const v=p.v||1, g=G(0), o=O('sine',64,t,t+1.5,g); o.frequency.exponentialRampToValueAtTime(31,t+1.2); AD(g,t,0.006,0.8*v,1.35); g.connect(C.kick.in); },
+      // the convoy's drummers: a bar of strokes ([step, B big | b answer | k rim, level]), each player one drum a bar
+      // re-struck (three players a hair apart, left, middle, right; one on a phone), the skin's slap on each stroke
+      wdl(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], v=p.v||1, end=at(Z[0])+(lite ? 0.7 : 1.1);
+        const PL=lite ? [[0,C.war.in,1]] : [[0,C.war.L,1],[0.011,C.war.in,0.8],[0.019,C.war.R,0.9]];
+        PL.forEach(([dl,to,lv],j)=>{ const g=G(0), P=g.gain, o=O(W.drum,60,t+dl,end+dl,g), Q=o.frequency, sk=G(0), PS=sk.gain;
+          if(!lite){ N(t+dl,end-t,sk); sk.connect(FX.skin); } P.setValueAtTime(0,t+dl); PS.setValueAtTime(0,t+dl);   // (a phone: the drum without its skin's slap)
+          const D=H.filter(h=>h[1]!=='k');
+          D.forEach(([s,k,l],i)=>{ const a=at(s)+dl+(Math.random()-0.5)*0.004, nx=D[i+1], gap=nx ? at(nx[0])-at(s) : 1, f=(k==='B' ? 54 : 74)*(1+j*0.045), amp=v*l*lv;
+            Q.setValueAtTime(f*1.7,a); Q.exponentialRampToValueAtTime(f,a+0.045); Q.exponentialRampToValueAtTime(f*0.9,a+Math.max(0.05,Math.min(0.8,gap-0.01)));
+            P.setTargetAtTime(0.95*amp,a,0.002); P.setTargetAtTime(0,a+0.01,k==='B' ? 0.28 : 0.15);
+            PS.setTargetAtTime(0.8*amp,a,0.0008); PS.setTargetAtTime(0,a+0.004,0.025); });
+          g.connect(to); });
+        for(const [s,k,l] of H) if(k==='k'){ const a=at(s), g=G(0); N(a,0.04,g); AD(g,a,0.0006,0.9*v*l,0.03); g.connect(FX.rimk); } },
+      // the flame-thrower: a roar of burning gas (a band of noise thrown open and dying, and a crackle in it; none on a
+      // phone) on a low thump
+      flame(t,p){ const v=p.v||1, L=p.l||0.75, g=G(0), bp=F('bandpass',380,0.7), lp=F('lowpass',5200,0.6); N(t,L+0.05,bp); bp.connect(lp); lp.connect(g);
+        bp.frequency.setValueAtTime(380,t); bp.frequency.exponentialRampToValueAtTime(2400,t+0.06); bp.frequency.exponentialRampToValueAtTime(700,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9*v,t+0.025); g.gain.exponentialRampToValueAtTime(0.25*v,t+L*0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+L);
+        g.connect(C.fire.in); sends(g,{spr:0.35},C.fire);
+        const b=G(0), o=O('sine',95,t,t+0.4,b); o.frequency.exponentialRampToValueAtTime(42,t+0.3); AD(b,t,0.004,0.9*v,0.32); b.connect(C.kick.in);
+        if(!lite){ const c=G(0), hp=F('highpass',3000,0.7); N(t+0.02,L*0.8,hp); hp.connect(c); c.gain.setValueAtTime(0,t);
+          for(let i=0,tc=t+0.03;i<10;i++,tc+=L*0.07*(0.7+0.6*Math.random())){ c.gain.setTargetAtTime(0.4*v,tc,0.001); c.gain.setTargetAtTime(0,tc+0.003,0.006); }
+          c.connect(C.fire.in); } },
+      // the war horn: a low brassy blast (two saws and a square an octave down; one saw on a phone), each note scooped up
+      // into its pitch, the bell's filter opening as it swells; p.ns [step, note, length]: C, then the fifth
+      horn(t,p,sd,hz){ const ns=p.ns, s0=ns[0][0], at=(s)=>t+(s-s0)*sd, Z=ns[ns.length-1], end=at(Z[0]+Z[2])+0.4, v=p.v||1;
+        const lp=F('lowpass',300,1.4), pk=F('peaking',520,1.2), g=G(0), P=g.gain, f0=hz(ns[0][1]); pk.gain.value=6;
+        const os=[[O('sawtooth',f0,t,end,lp,-6),1]]; if(!lite){ os.push([O('sawtooth',f0,t,end,lp,7),1]); os.push([O('square',f0/2,t,end,lp),0.5]); }
+        lp.connect(pk); pk.connect(g); g.connect(C.horn.in); sends(g,{throw:0.25,spr:0.4},C.horn); P.setValueAtTime(0,t);
+        ns.forEach(([s,n,l])=>{ const a=at(s), e=at(s+l), f=hz(n);
+          for(const [o,r] of os){ o.frequency.setValueAtTime(f*r*0.94,a); o.frequency.exponentialRampToValueAtTime(f*r,a+0.09); }
+          lp.frequency.setValueAtTime(250,a); lp.frequency.exponentialRampToValueAtTime(Math.min(2600,f*14),a+0.25); lp.frequency.exponentialRampToValueAtTime(Math.min(1800,f*9),e);
+          P.setTargetAtTime(0.35*v,a,0.05); P.setTargetAtTime(0,e,0.12); }); },
+    };
+  }
+
+  function plan(n,R,env){
+    const lite=!!(env && env.lite);
+    const {pos,pass,sec,b}=locate(n), id=sec.id, ev=[];
+    const E=(s,v,p)=>ev.push({s,v,p:p||{}}), A=(s,p)=>ev.push({s,v:'@',p});
+    const hum=(x)=>x*(0.9+R()*0.2);
+    const M={kick:1,snare:1,toms:1,hats:1,cym:1,wall:1,howl:1,bass:1,eng:1,war:1,fire:1,horn:1,fx:1};
+    const K=[], S=[], HH=[], CY=[], TM=[], GT=[], WD=[];
+    let BS=null, four=false;
+    const kick=(s,v)=>K.push([s,v==null ? 1 : v]);
+    const snare=(s,v,gh,fl)=>S.push([s,v==null ? 1 : v,gh ? 1 : 0,fl ? 1 : 0]);
+    const hat=(s,v,op)=>HH.push([s,v==null ? 1 : v,op ? 1 : 0]);
+    const cym=(s,k,v,side)=>CY.push([s,k||'crash',v==null ? 1 : v,side==null ? (R()<0.5 ? 1 : 0) : side]);
+    const tom=(s,k,v)=>TM.push([s,k,v==null ? 1 : v]);
+    // (a grind keeps the open C as its root and carries its fretted note and its bend)
+    const riff=(H)=>{ for(const h of H){ if(h[3]==='G') GT.push([h[0],0,h[2],'G',0,h[4]||1,h[1]]); else GT.push([h[0],h[1],h[2],h[3],MINOR[((h[1]%12)+12)%12] ? 1 : 0]); } };
+    const chordy=(k)=>k==='a' || k==='o' || k==='B' || k==='b';
+    const unison=(H,v)=>{ for(const [s,,,k] of H) if(k!=='q') kick(s,(chordy(k) || k==='G' ? 1 : 0.86)*(v||1)); };
+    const back=(v)=>{ snare(4,hum(v||1)); snare(12,hum(v||1)); };
+    const eighths=(kind,v)=>{ for(let s=0;s<16;s+=2){ const lv=hum(s%4 ? 0.65 : 1)*(v||1); if(kind==='ride') cym(s,'ride',lv,1); else hat(s,lv,0); } };
+    const dk=(v,from,to)=>{ for(let s=from||0;s<(to==null ? 16 : to);s++) kick(s,(s%4===0 ? 1 : 0.92)*(v||1)); };
+    const clearFrom=(s0)=>{ for(const X of [S,HH]) for(let i=X.length-1;i>=0;i--) if(X[i][0]>=s0) X.splice(i,1);
+      for(let i=CY.length-1;i>=0;i--) if(CY[i][0]>=s0 && CY[i][1]!=='crash') CY.splice(i,1); };
+    const fill=(s0,kind)=>{ clearFrom(s0); kind=kind||(R()<0.5 ? 'toms' : 'snare'); const n=16-s0;
+      if(kind==='toms'){ for(let s=s0;s<16;s++){ const u=(s-s0)/n; tom(s,u<0.34 ? 0 : u<0.67 ? 1 : 2,hum(0.9)); } for(let s=s0;s<16;s+=2) kick(s,0.8); }
+      else for(let s=s0;s<16;s++) snare(s,0.5+0.5*(s-s0)/n); };
+    const war=(v,H)=>{ for(const [s,k,l] of H) WD.push([s,k,hum(l*(v||1))]); };
+    const drums=(key,v)=>war(v||0.85,WP[key]);
+    const boom=(v)=>E(0,'boom',{v:v||1});
+    const horn=(v)=>E(0,'horn',{ns:[[0,-12,7],[8,-5,8]],v:v||1});             // C, then the fifth
+    { const L=(FL[id]||{})[b]; if(L) for(const s of L) E(s,'flame',{v:hum(1)}); }
+    const H=riffOf(id,b);
+
+    if(id==='horn'){
+      if(b===0){ horn(1); E(0,'bs',{h:[[0,-12,16,'o']],v:0.45});
+        E(2,'eng',{l:28,f:6,v:0.8,pan:[-0.6,0.3],pops:[12,13],r:[[0,900,'s'],[3,1000,'l'],[6,3800,'e'],[10,4600,'l'],[12,2200,'e'],[16,2400,'l'],[19,5800,'e'],[22,6200,'l']]}); }
+      else { war(1,[[0,'B',0.6],[3,'b',0.5],[6,'b',0.6],[8,'B',0.8],[11,'b',0.7],[14,'B',1],[15,'B',1]]);
+        snare(14,1,0,1); kick(14,0.9); kick(15,1); E(8,'slide',{l:6,v:0.8}); cym(14,'crash',0.8,0); E(0,'bs',{h:[[0,-12,14,'o']],v:0.5}); }
+    }
+    else if(id==='lowroad' || id==='stack' || id==='redline'){
+      if(H===HOLD){ riff(H); four=true; kick(0,1); snare(0,1); cym(0,'crash',1.2,0); cym(0,'crash',1.1,1); boom(1.1); war(1,[[0,'B',1],[8,'b',0.5]]);
+        E(0,'fb',{n:24,l:16,j:8,jn:31,v:0.55}); E(8,'dive',{n:-12,l:8,d:12,v:0.8}); }
+      else { riff(H); unison(H); back(); four=id!=='lowroad';
+        if(id!=='lowroad') dk(0.9);
+        if(id==='lowroad' && b<4) eighths('hat',0.9); else eighths('ride',1);
+        if(b%4===0 || id!=='lowroad') cym(0,'crash',id==='lowroad' ? 1.1 : 0.95,b%2);
+        if(b%4===0) boom(id==='lowroad' && b===0 ? 1.1 : 0.9);
+        drums('g332',id==='lowroad' ? (b<4 ? 0.8 : 0.9) : 1);
+        if(id==='lowroad' && b===3) E(12,'sq',{n:31,b:1,l:4,v:0.8});
+        if(id==='lowroad' && b===7){ fill(12,'toms'); E(12,'slide',{l:4,v:0.7}); }
+        if(id==='stack' && b===3) fill(12,'snare');
+        if(id==='redline' && b===5) E(12,'bend',{n:31,l:4,v:0.8}); }
+    }
+    else if(id==='gallows' || id==='convoy'){
+      riff(H); unison(H); back(); four=id==='gallows' && b>=4;
+      if(id==='gallows' && b>=4) dk(0.9);
+      eighths(b>=4 ? 'ride' : 'hat',0.9); cym(12,'china',0.7);
+      if(b%4===0){ cym(0,'crash',1.05,b%8 ? 1 : 0); boom(0.9); }
+      drums('g33334',0.9);
+      if(id==='gallows'){ if(b===3) E(12,'bend',{n:31,l:4,v:0.8}); if(b===5) E(12,'sq',{n:34,b:1,l:4,v:0.8}); if(b===7){ E(8,'slide',{l:6,v:0.75}); fill(12,'snare'); } }
+      else { if(b===0) E(0,'eng',{l:32,f:6,v:0.75,pan:[-0.95,0.95],pops:[17,18],r:[[0,2600,'s'],[8,5200,'e'],[15,6200,'l'],[16.5,3900,'e'],[24,3500,'l']]});
+        if(b===4) E(0,'eng',{l:32,f:6,v:0.75,pan:[0.95,-0.95],pops:[17],r:[[0,3000,'s'],[7,6000,'e'],[15,6600,'l'],[16.5,4200,'e'],[24,3600,'l']]});
+        if(b===2 || b===6) horn(0.8); if(b===7) fill(12,'toms'); }
+    }
+    else if(id==='grind' || id==='grind2'){
+      riff(H); unison(H); snare(8,1); four=true;
+      for(const s of [3,4,5,6,7]) kick(s,0.8);                                          // (the double kick under the bend)
+      cym(0,'china',1); cym(8,'china',0.9); if(b%4===0) cym(0,'crash',1.1,b%8 ? 1 : 0);
+      if(b%2===0) boom(1); drums('ones',1); tom(14,2,0.8); tom(15,2,0.9);
+      if(b%2===1 && id==='grind') E(0,'fb',{n:31,l:16,v:0.5});
+      if(b===7 || (id==='grind2' && b===3)) E(8,'dive',{n:-12,l:8,d:12,v:0.8});
+    }
+    else if(id==='breach'){
+      if(b===0){ riff(H); four=true; kick(0,1); snare(0,1); cym(0,'crash',1.2,0); cym(0,'china',1); boom(1.2); war(1,[[0,'B',1],[8,'b',0.5]]);
+        E(0,'fb',{n:24,l:16,j:8,jn:31,v:0.6}); }
+      else {                                                                             // the drummers alone, a boom on the ones
+        drums('g33334',1); boom(b===1 ? 1.1 : 0.9);
+        if(b>1) E(0,'bs',{h:[[0,-12,16,'o']],v:0.6});
+        if(b===1 || b===3) horn(1);
+        if(b===2) E(0,'eng',{l:32,f:6,v:0.8,pan:[-0.95,0.95],pops:[17,18],r:[[0,2600,'s'],[8,5200,'e'],[15,6200,'l'],[16.5,3900,'e'],[24,3500,'l']]});
+        if(b===4) E(0,'eng',{l:24,f:6,v:0.8,pan:[0.95,-0.95],pops:[17],r:[[0,3000,'s'],[7,6000,'e'],[15,6600,'l'],[16.5,4200,'e']]});
+        if(b===5){ WD.length=0; war(1,WP.g33334.filter(h=>h[0]<8)); E(8,'roll',{l:6,r:0.5,v0:0.3,v1:1.1}); E(0,'rise',{l:14,v:0.8}); E(2,'slide',{l:12,up:1,v:0.8});
+          for(const s of [8,10,12]) tom(s,s<10 ? 1 : 2,1); }
+        Object.assign(M,{hats:0}); }
+    }
+    else if(id==='sixth'){
+      riff(H); unison(H); back(); four=b>=4; if(b>=4) dk(0.9);
+      eighths('ride',0.95); if(b%4===0){ cym(0,'crash',1.1,b ? 1 : 0); boom(b ? 0.9 : 1.1); }
+      drums('g332',0.9);
+      if(b===1) E(12,'sq',{n:36,b:1,l:4,v:0.8}); if(b===5) E(12,'bend',{n:34,l:4,v:0.8}); if(b===7){ E(12,'dive',{n:-12,l:4,d:12,v:0.8}); fill(12,'toms'); }
+    }
+
+    // ---- written out
+    const uniq=(X)=>{ X.sort((x,y)=>x[0]-y[0]); const o=[]; for(const a of X){ const z=o[o.length-1]; if(z && Math.abs(z[0]-a[0])<1e-6){ if(a[1]>z[1]) o[o.length-1]=a; } else o.push(a); } return o; };
+    if(K.length){ const Hk=uniq(K); E(Hk[0][0],'kick',{h:Hk}); }
+    for(const [s,v,gh,fl] of S) E(s,'sn',{v,gh,fl});
+    if(HH.length){ const Hh=uniq(HH); E(Hh[0][0],'hh',{h:Hh}); }
+    for(const [s,k,v,side] of CY) E(s,'cym',{k,v,side});
+    for(const [s,k,v] of TM) E(s,'tom',{k,v});
+    if(WD.length){ WD.sort((x,y)=>x[0]-y[0]); E(WD[0][0],'wdl',{h:WD}); }
+    if(GT.length){ GT.sort((x,y)=>x[0]-y[0]);
+      const hits=GT.map(([s,r,l,k,mi,up,nf])=>k==='G' ? [s,r-12,l,k,mi,up,nf-12] : [s,r-12,l,k,mi]);
+      for(const tk of (lite ? [0] : [0,1])) E(hits[0][0],'wall',{h:hits,take:tk});
+      // the two high guitars: the chord hits only, up the neck, each let ring to the next (a stab still choked)
+      if(four && !lite){ const ch=hits.filter(h=>h[3]==='o' || h[3]==='B' || (chordy(h[3]) && h[0]%4===0));   // (the rung chords, and the stabs on a beat)
+        if(ch.length){ const up=ch.map((h,i)=>{ const nx=ch[i+1], st=(h[3]==='a' || h[3]==='b'); return [h[0],h[1],st ? h[2] : (nx ? nx[0]-h[0] : Math.max(h[2],16-h[0])),st ? 'b' : 'B',h[4]]; });
+          for(const tk of [2,3]) E(up[0][0],'wall',{h:up,take:tk,v:0.9}); } }
+      if(!BS) BS=GT.map(([s,r,l,k])=>[s,r-12,l,k==='G' ? 'o' : k]); }
+    if(BS && BS.length) E(BS[0][0],'bs',{h:BS});
+    A(-0.1,{a:'fb',v:0.3,tc:0.03});
+    A(-0.2,{a:'mix',m:M,tc:0.008});
+    const energy=(id==='lowroad' && b<4) ? 0.9 : (id==='gallows' && b<4) ? 1.06 : (id==='breach' && b===0) ? 1.2 : ENERGY[id];
+    return {ev, label:sec.name, sec:id, pos, pass, energy};
+  }
+
+  // ---- the record as light (see the header): a table a bar of the form, made from the same riffs, flames and drums as
+  // the plan: base (the floor), pulse (a gleam on every beat), hits ([step, how hard]), acc (the steps a wave runs
+  // from: the flames and the stabs), dark ([from, to]), fade (the last bar dying away)
+  const MK=[];
+  for(let pos=0;pos<TOTAL;pos++){ const {sec,b}=locate(pos), id=sec.id, m={base:0.7,pulse:0.3,hits:[],acc:[],dark:null,fade:0}, H=riffOf(id,b);
+    if(H) for(const h of H) if(chordy0(h[3])){ m.hits.push([h[0],0.45]); m.acc.push(h[0]); }
+    const fl=(FL[id]||{})[b]; if(fl) for(const s of fl){ m.hits.push([s,1.6]); m.acc.push(s); }
+    if(id==='horn'){ m.pulse=0; m.base=b ? 0.35 : 0.2; m.hits.push([0,0.6],[8,0.6]); if(b) for(const s of [0,3,6,8,11,14,15]) m.hits.push([s,0.3+0.03*s]); }
+    else if(id==='lowroad'){ m.base=b<4 ? 0.7 : 0.8; if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='gallows' || id==='convoy'){ m.base=0.8; for(const s of [0,3,6,9,12]) m.hits.push([s,0.35]); if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='grind' || id==='grind2'){ m.base=0.85; m.pulse=0.2; m.hits.push([8,0.6]); if(b%2===0) m.hits.push([0,0.9]); }
+    else if(id==='stack'){ m.base=1.05; m.pulse=0.4; }
+    else if(id==='redline'){ m.base=1.05; m.pulse=0.4; if(b===7){ m.base=0.6; m.pulse=0; m.hits.push([0,2.0]); m.acc.push(0); m.fade=0.6; } }
+    else if(id==='sixth'){ m.base=0.85; if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='breach'){ m.pulse=0;
+      if(b===0){ m.base=0.6; m.hits.push([0,2.0]); m.acc.push(0); m.fade=0.5; }
+      else { m.base=0.35; for(const [s,k] of WP.g33334) if(b<5 || s<8) m.hits.push([s,k==='B' ? 0.7 : 0.35]); m.hits.push([0,0.9]);
+        if(b===5){ for(let s=8;s<14;s++) m.hits.push([s,0.3+0.05*(s-8)]); m.dark=[14,16]; } } }
+    m.hits.sort((x,y)=>x[0]-y[0]); m.acc.sort((x,y)=>x-y); MK[pos]=m; }
+  function chordy0(k){ return k==='a' || k==='o' || k==='B' || k==='b' || k==='G'; }
+  // lights(n, beat, o): bar n, `beat` (0..4) into it, into `o` (nothing allocates): lvl how lit (0.15 a glimmer, 1 full,
+  // past 1.5 a flash), ph where the colours have turned to (a whole number: one more at every hit), dim (1: the dark),
+  // wave (beats since the last flame or stab, under two; -1 when none), sec, pos. Read through the station's handle.
+  function lights(n, beat, o){
+    // (a racer's beat clock can stand a bar before the record's first while the station spins up: read that, or NaN, as
+    //  bar 0, as the other records do, never a bar off the front of the table)
+    const {pos,sec}=locate(n>=0 ? n : 0), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
+    let hit=0, ph=pos*16, wave=-1;
+    for(let i=0;i<m.hits.length;i++){ const s=m.hits[i][0]; if(s>st) break; const v=m.hits[i][1]*P((st-s)/4,3); if(v>hit) hit=v; ph++; }
+    for(let i=0;i<m.acc.length;i++){ const s=m.acc[i]; if(s>st) break; if((st-s)/4<2) wave=(st-s)/4; }
+    let lvl=m.base+m.pulse*P(f,4)+hit, dim=0;
+    if(m.fade) lvl*=1-m.fade*Math.min(1,beat/4);
+    if(m.dark && st>=m.dark[0] && st<m.dark[1]){ lvl=0; dim=1; wave=-1; }
+    o.lvl=lvl; o.ph=ph; o.dim=dim; o.wave=wave; o.sec=sec.id; o.pos=pos; return o;
+  }
+
+  const MIX={ makeup:0.36, lowMid:-2, air:1.5, echoFb:0.3, echoRet:0.4, springRet:0.6,
+    channels:{
+      kick:  {level:0.36,  pan:0,     echo:0,    spring:0.02, chain:[['hp',42],['peak',78,3,1],['peak',380,-6,1],['peak',3800,7,1.1],['lp',10000]]},
+      snare: {level:2.3,  pan:0.04,  echo:0.02, spring:0.24, chain:[['hp',110],['peak',210,3,1],['peak',900,-2,1],['peak',2200,3,1.2],['peak',5000,3,1]]},
+      toms:  {level:0.9,  pan:0, spread:0.45, echo:0, spring:0.18, chain:[['hp',55],['peak',350,-3,1],['peak',4000,2,1]]},
+      hats:  {level:1.2,  pan:0.28,  echo:0,    spring:0.03, chain:[['hp',6500]]},
+      cym:   {level:1.0,  pan:0, spread:0.55, echo:0, spring:0.08, chain:[['hp',2500],['hshelf',9000,-2]]},
+      wall:  {level:1.0,  pan:0, spread:1.0, echo:0,    spring:0.05, chain:[['hp',60],['trim',1.75]]},
+      howl:  {level:1.0,  pan:0.15,  echo:0.14, spring:0.2,  chain:[['hp',250],['trim',0.6]]},
+      bass:  {level:0.9,  pan:0,     echo:0,    spring:0,    chain:[['hp',40],['drive',7],['hp',50],['peak',105,2,1],['peak',320,-3,1],['peak',1300,6,1],['lp',4800],['trim',0.17]]},
+      eng:   {level:0.9,  pan:0, spread:0.85, echo:0.02, spring:0.1, chain:[['hp',35],['drive',2.8],['peak',140,3,1],['peak',2500,2,1],['lp',7000],['trim',0.6]]},
+      war:   {level:0.85, pan:0, spread:0.55, echo:0, spring:0.36, chain:[['hp',62,0.8],['peak',75,0,1],['peak',200,5,0.9],['peak',450,-2,1],['peak',1200,3,1],['lp',4000]]},
+      fx:    {level:0.9,  pan:0, spread:0.4, echo:0.06, spring:0.25, chain:[['hp',60]]},
+      fire:  {level:1.0,  pan:0, spread:0.4, echo:0.03, spring:0.3, chain:[['hp',120],['drive',2],['peak',900,2,1],['lp',7000],['trim',0.6]]},
+      horn:  {level:1.0,  pan:-0.1,  echo:0.08, spring:0.4,  chain:[['hp',50],['drive',2.5],['peak',900,2,1],['lp',4000],['trim',0.5]]},
+    } };
+  return {
+    title:'Redline to Nowhere', bpm:176, key:-9, swing:0, echoSteps:3, voices,
+    lag:{},
+    form:FORM, bars:TOTAL, loopFrom:LOOP, plan, lights, mix:MIX,
     courseNote:'deferred: produced station keeps its own tune, in the course key',
   };
 })();
@@ -118888,7 +119468,8 @@ const ACW=(function(){
         else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ (now?hvac:tanks).push({x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
         if(rnd()<0.4 && !now) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
         if(shops){ const zf=face>0 ? z1 : z0; awn.push({x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])});
-          const ti=si++%shopTexts.length, t=shopTexts[ti], sc=PICK(shopCols); SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
+          const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), t=own?OWN_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
+          SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, own?OWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
@@ -119859,7 +120440,8 @@ const ACW=(function(){
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
-    const line=PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
+    const tale=NOW() && rnd()<0.1 ? timeGossip() : null;   // (now and then, today, a tale of 1927: g5_time)
+    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
     if(q.say==='guard' && W.au) sfxWhistle();
     // and now and then the bird says something himself
     W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LS.tonySelf:LS.vinnySelf), 2.6); }
@@ -120068,22 +120650,24 @@ const ACW=(function(){
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, best:null}; }
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, centsNow:h.centsNow|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, centsNow:0, best:null}; }
   function haulSave(){ try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
   const money=c=>'$'+(c/100).toFixed(2);
+  const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
   function findTake(it, B){
     const k=it.k, r=B.r; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
-    const H=W.haul; if(k.food) H.food++; else { H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
     // what he says, and what the people nearby say about it
     const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney'), FS=NOW()?FIND_SAY_NOW:FIND_SAY;
-    if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(H.cents)+'.');
+    if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(purse())+'.');
     else if(k.food && H.food%10===0) toast(H.food+' snacks!', B.gull ? 'Tony is a gull with an appetite.' : 'Vinny’s eating like a gull.');
     if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FS[own]), 1.9);
     else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FS.mate), 1.8); }
     if(it.onTake) it.onTake(it, B);
+    if(k.cents>=500) timeDeed('prize', B, it.x, it.y, it.z, {name:k.name});   // (a rich find is talked about: g5_time)
     if(!it.quiet && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
       if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }
@@ -120304,6 +120888,7 @@ const ACW=(function(){
       else if(next==='hat') toast('The Don’s favor','Snatch the hat off the revenue man in gray, and bring it back up here.'); });
   }
   function donPay(c, first){ const H=W.haul; if(H){ H.cents+=c; haulSave(); hudHaul(true); } if(W.au) sfxCoin(c);
+    if(first) timeDeed('square', me());
     if(first) toast('★ Friends of the Family', 'You did the Don a favor, and he did you one. And '+money(c)+' for your trouble.');
     else toast('The Don pays his friends', money(c)+' for your trouble.'); }
   // the hat delivered: the first one on Nicky's head (his cap off), the rest in a pile on the table
@@ -120381,14 +120966,14 @@ const ACW=(function(){
     burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
     sayAt(mobAt.agent, 'Hey! My hat!', 2.4, 'ppl', 'mob:agent'); setTimeout(()=>{ if(D.agent===A) sayAt(mobAt.agent, PICK(['Come back here with that!','That was a three-dollar hat!','Of all the... a bird!']), 2.8, 'ppl', 'mob:agent'); }, 2600);
     say(B, B.gull?'Got it! Nice hat, too.':'Ha! Got his lid!', 2.2);
-    donStage('carry'); hint('Now bring it up to the Don'); }
+    timeDeed('hat', B, A.x, A.y, A.z); donStage('carry'); hint('Now bring it up to the Don'); }
 
   // ---------- each frame: the family's manners, Sal's errands, the story's checks, the pin and the line on the screen ----------
   function donTick(dt){
     const D=W.don; if(!D) return;
     const B=me(), r=B.r, t=W.t, dx=D.x-r.x, dz=D.z-r.z, d=Math.hypot(dx,dz), onRoof=B.mode!=='air' && Math.abs(B.g-D.y)<14 && d<130;
     mobAnim(dt, B, d); talkTick(dt); salTick(dt); agentTick(dt);
-    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
+    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
     // the hat, carried: under the beak of whichever bird you fly
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
@@ -120463,10 +121048,12 @@ const ACW=(function(){
   // the line on the screen: what comes next, and an arrow that points the way to it
   const _jf=new T.Vector3();
   function hudJob(force){
-    if(!W.hud || !W.don) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const text=DON_JOB[D.stage]||''; if(force || el.dataset.s!==D.stage){ el.dataset.s=D.stage; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
+    if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
+    const F=timeJob();   // (Mr. Finch's errand first, while one is under way: g5_time)
+    const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
+    if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
-    const p=pinTarget(), a=el.querySelector('i');
+    const p=F ? F.pin : pinTarget(), a=el.querySelector('i');
     if(!p){ a.style.display='none'; return; } a.style.display='';
     camera.getWorldDirection(_jf); const c=camera.position, dx=p[0]-c.x, dz=p[2]-c.z, fl=Math.hypot(_jf.x,_jf.z)||1, fx=_jf.x/fl, fz=_jf.z/fl;
     const ang=Math.atan2(dx*(-fz)+dz*fx, dx*fx+dz*fz); a.style.transform='rotate('+ang.toFixed(3)+'rad)';
@@ -120495,7 +121082,7 @@ const ACW=(function(){
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT'];
+    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots'];
 
   // ---------- what they say today ----------
   const LINES_NOW={
@@ -120958,7 +121545,7 @@ const ACW=(function(){
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
         if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. Everything else has changed.'); setTimeout(()=>{ if(W.on && NOW() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
         else toast('Atlantic City, 1927','Back where it all began.');
-        if(W.au) sfxChime(); }
+        timeArrive(); if(W.au) sfxChime(); }
     }
     return false;
   }
@@ -120982,14 +121569,13 @@ const ACW=(function(){
     const B=me(), O=mate(); crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false);
     W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; if(W.portal) W.portal.hintT=W.t+9;
     W.sights.portal=W.sights.nportal=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
-    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal();
+    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
   function hudEra(){ if(!W.hud) return; const now=NOW();
     W.hud.classList.toggle('now', now);
     const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=now?'on the wing, these days':'on the wing, summer of 1927';
     const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=now?'Sights today':'Sights';
-    const j=W.hud.querySelector('.job'); if(j && !W.don){ j.classList.remove('on'); j.dataset.s=''; }
     const f=W.hud.querySelector('.journal .fam'); if(f) f.style.display=W.don?'':'none'; }
 
   // ---------- the sounds of the way through, and today's music out of the piers and the casinos ----------
@@ -121011,11 +121597,438 @@ const ACW=(function(){
       A.bnext+=spb/2; A.bstep++; }
   }
 
+  // ---------- TIME: one record of what the two of them do, and each year worked out from it ----------
+  // The two Atlantic Cities are a hundred years apart and the same two birds walk between them, so nothing about "today" is
+  // kept on its own: it would drift from the past it is supposed to follow. There is ONE list, the record, and every line in
+  // it is a thing that was done: who did it, in which year, where, and how many people were looking. Lines are only ever
+  // added. Each carries a short check number worked from its own words and the line before it, so a line that was damaged or
+  // cut out shows (a check against accidents; it is no lock against a determined cheat). Everything else is worked out from
+  // the record on the spot (fold), and so the two years can never disagree:
+  //   * the bank's book: what is put by in 1927 grows at 4½% a year until today; a lot bought in 1927 is a shop with their
+  //     names over the door today
+  //   * the family: Mr. Finch at the Penny Savings window speaks bird, and so does his great-granddaughter, but only if the
+  //     two of them carried his note to Miss Wren. Without that there is nobody today who can hear them, and the money waits
+  //   * history: a deed somebody saw is told today as a claim, with what backs it (the record's lines, the witnesses) and how
+  //     far it can be trusted (never all the way): on record, in the papers, or only a legend
+  //   * the check: a line that breaks the rules (a deposit before the account, a lot the book could not pay for) is set
+  //     aside and said so, never quietly used
+  // Every name here is the game's own.
+  const REC={ key:'acw_record', lines:[], set:0, fold:null };
+  function recHash(s){ let h1=0xdeadbeef^s.length, h2=0x41c6ce57^s.length;
+    for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0'); }
+  const recBody=e=>e.n+'|'+e.p+'|'+e.y+'|'+e.who+'|'+e.k+'|'+JSON.stringify(e.d);
+  // (read back: every line's number, its link to the one before and its check must hold; from the first that does not, the rest is set aside)
+  function recLoad(){ REC.lines=[]; REC.set=0; REC.fold=null; let raw=null; try{ raw=JSON.parse(localStorage.getItem(REC.key)||'[]'); }catch(_){ raw=null; }
+    if(!Array.isArray(raw)) return; let prev='start';
+    for(const e of raw){ if(!e || typeof e!=='object' || e.n!==REC.lines.length+1 || e.p!==prev || e.h!==recHash(recBody(e))){ REC.set=raw.length-REC.lines.length; break; } REC.lines.push(e); prev=e.h; } }
+  function recSave(){ try{ localStorage.setItem(REC.key, JSON.stringify(REC.lines)); }catch(_){} }
+  function recAdd(k, d, B){ const L=REC.lines, e={ n:L.length+1, p:L.length?L[L.length-1].h:'start', y:NOW()?NOW_YEAR:1927, who:B?(B.gull?'tony':'vinny'):'both', k, d:d||{} };
+    e.h=recHash(recBody(e)); L.push(e); REC.set=0; REC.fold=null; recSave(); return e; }
+
+  // ---------- the rules, and everything that follows from the record ----------
+  const GROW=()=>Math.pow(1.045, NOW_YEAR-1927), LOT_PRICE=n=>200+100*n, LOT_WORTH=35000000;   // (cents: $2 for the first lot, a dollar more each time; $350,000 a shop today)
+  const cash=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+  const esc=s=>String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const anyOf=a=>a[Math.floor(Math.random()*a.length)];
+  const lotName=t=>String(t||'shop').replace(/\s*\d+¢/g,'').replace(/\s*•\s*/g,' and ').toLowerCase().replace(/(^|\s)\S/g, m=>m.toUpperCase()).replace(/ And /g,' and ').replace(/ For /g,' for ').slice(0,30);
+  const OWN_SIGN=['TONY & VINNY’S', {font:'Anton', bg:'#141016', fg:'#f0c050'}];
+  // what people saw, and how it is told a hundred years on (w: 'a gull', 'a crow' or both; n: how many times)
+  const DEEDS={
+    hat:   { name:'The federal man’s hat',  max:6, t:(w,n)=>n>1 ? w+' snatched the hats off '+n+' federal men' : w+' snatched a federal man’s hat, in broad daylight' },
+    feast: { name:'The fishermen’s bucket', t:w=>w+' emptied the fishermen’s bait bucket on the Ocean Pier' },
+    square:{ name:'Friends of the family',  t:w=>w+' ran errands for Don Pellicano’s crowd' },
+    prize: { name:'The vanished jewels',    max:6, t:(w,n,e)=>w+' made off with '+esc(e.d.name||'something shiny') },
+    swim:  { name:'The swimming bird',      t:w=>w+' went swimming with the bathers, bold as brass' },
+    rum:   { name:'The rum boats',          t:w=>w+' watched the rum boats land, and never told' } };
+  const BOOK={open:1, dep:1, lot:1, note:1, match:1, heir:1};   // (the lines the bank's own book shows)
+  const whoOf=L=>{ const g=L.some(e=>e.who==='tony'), c=L.some(e=>e.who==='vinny'); return g&&c ? 'a gull and a crow' : c ? 'a crow' : 'a gull'; };
+  // how far a claim can be trusted, from what backs it: never nothing, never everything
+  const confOf=(wit,n,doc)=>Math.min(0.97, 1-0.7*Math.pow(0.9,wit)*Math.pow(0.8,n-1)*(doc?0.07:1));
+  const confWord=c=>c>=0.9?'on record':c>=0.6?'in the papers':'a legend';
+  const confLead=c=>c>=0.9?'It’s on record:':c>=0.6?'The old papers say':'Legend has it';
+  function fold(){
+    if(REC.fold) return REC.fold;
+    const S={ open:false, note:false, match:false, heir:false, bal27:0, put27:0, putNow:0, lots:[], bad:[], deeds:{}, book:[], src:{} };
+    for(const e of REC.lines){ const past=e.y===1927, d=e.d||{}; let ok=false;
+      if(e.k==='open'){ ok=past && !S.open; if(ok) S.open=true; }
+      else if(e.k==='dep'){ const c=d.c|0; ok=c>0 && S.open && (past || S.heir); if(ok){ if(past){ S.bal27+=c; S.put27+=c; } else S.putNow+=c; } }
+      else if(e.k==='lot'){ const c=LOT_PRICE(S.lots.length); ok=past && S.open && (d.c|0)===c && S.bal27>=c && isFinite(d.x0) && d.x1>d.x0 && !S.lots.some(l=>l.x0<d.x1 && d.x0<l.x1);
+        if(ok){ S.bal27-=c; S.lots.push({x0:+d.x0, x1:+d.x1, t:String(d.t||''), n:e.n}); } }
+      else if(e.k==='note'){ ok=past && S.open && !S.note; if(ok) S.note=true; }
+      else if(e.k==='match'){ ok=past && S.note && !S.match; if(ok) S.match=true; }
+      else if(e.k==='heir'){ ok=!past && S.match && !S.heir; if(ok) S.heir=true; }
+      else if(DEEDS[e.k]){ const L=S.deeds[e.k]=S.deeds[e.k]||[]; ok=past && L.length<(DEEDS[e.k].max||1); if(ok) L.push(e); }
+      if(!ok){ S.bad.push(e.n); continue; }
+      if(BOOK[e.k]) S.book.push(e); (S.src[e.k]=S.src[e.k]||[]).push(e); }
+    S.cash=Math.round(S.bal27*GROW())+S.putNow; S.land=S.lots.length*LOT_WORTH;
+    // history's claims: each with its words, what backs it, and how far to trust it
+    const C=S.claims=[];
+    for(const k of Object.keys(DEEDS)){ const L=S.deeds[k]; if(!L || !L.length) continue; const wit=L.reduce((a,e)=>a+((e.d&&e.d.w)|0),0), w=whoOf(L);
+      C.push({ id:k, name:DEEDS[k].name, text:DEEDS[k].t(w, L.length, L[L.length-1]), wit, n:L.length, doc:false, conf:confOf(wit, L.length, false), src:L.map(e=>e.n), both:w.length>8 }); }
+    if(S.note){ const L=S.src.note.concat(S.src.match||[]), wit=(L[0].d&&L[0].d.w)|0;
+      C.push({ id:'letter', name:'The love letter', text:whoOf(S.src.note)+' carried a shy clerk’s love letter up the boards', wit, n:L.length, doc:S.match, by:'the letter itself, kept in the family', conf:confOf(wit, L.length, S.match), src:L.map(e=>e.n) }); }
+    if(S.open){ const L=S.src.open.concat(S.src.dep||[]); C.push({ id:'open', name:'The birds’ bank account', text:'a gull and a crow opened a savings account, with real money', wit:0, n:L.length, doc:true, by:'the bank’s own book', conf:confOf(0, L.length, true), src:L.map(e=>e.n) }); }
+    if(S.lots.length){ const n=S.lots.length; C.push({ id:'lots', name:'The birds’ land', text:'a gull and a crow bought '+n+' lot'+(n===1?'':'s')+' on these boards, for pocket change', wit:0, n, doc:true, by:'the deeds, signed L. Finch, agent', conf:confOf(0, n, true), src:S.src.lot.map(e=>e.n) }); }
+    S.tell=C.filter(c=>!c.doc).concat(C.filter(c=>c.doc));   // (told in this order: what people saw first, then what is in the books)
+    return REC.fold=S;
+  }
+  const timeOwned=xc=>fold().lots.some(l=>xc>=l.x0 && xc<l.x1);   // (a shop standing today on a lot they bought: its sign carries their names)
+  // how many people were close enough to see it
+  const _sb={};
+  function seenBy(x,y,z){ let n=0; for(const q of PPL.rec){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
+      if(Math.hypot(_sb.x-x,_sb.z-z)<130 && Math.abs(_sb.y-y)<70 && ++n>=40) break; } return n; }
+  // a deed done in 1927 that people may tell of: written down once, with who was looking
+  function timeDeed(k, B, x, y, z, more){
+    if(NOW() || !DEEDS[k] || !B) return; const S=fold(); if((S.deeds[k]||[]).length>=(DEEDS[k].max||1)) return;
+    const r=B.r, px=x!=null?x:r.x, py=y!=null?y:r.y-HOVER_H, pz=z!=null?z:r.z, w=seenBy(px,py,pz);
+    recAdd(k, Object.assign({x:Math.round(px), z:Math.round(pz), w}, more||{}), B); timeHud();
+    setTimeout(()=>{ if(W.on) hint(w>=12 ? w+' people saw that. It will be in the papers.' : w>0 ? w+(w===1?' person':' people')+' saw that. It will be told for years.' : 'Nobody saw that. It may live on as a legend.'); }, 1600);
+  }
+
+  // ---------- the people of the story: jointed figures, in the family's way of building (a merged solid per part, inked) ----------
+  function makeFolk(o){
+    const SK=o.skin||0xf2cca6, root=new T.Group(), body=pivot(root,0,0,0), P=[];
+    P.push(pt(CYL(4.4,3.5,12.4,12), bwM(0,25.6,0, 1,1,0.7), o.top), pt(CYL(3.5,3.9,3.6,12), bwM(0,18.4,0, 1,1,0.74), o.skirt!=null?o.top:o.bot), pt(CYL(1.35,1.6,2.4,8), bwM(0,32.6,0,1), SK));
+    if(o.skirt!=null) P.push(pt(CYL(3.9,6.6,12,14), bwM(0,11.6,0, 1,1,0.82), o.skirt));
+    for(const q of (o.body||[])) P.push(q);
+    body.add(mobSolid(P));
+    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(BOX(3,2,5.6), bwM(0,-17.9,0.9,1), o.shoe||0x141016) ])); return p; });
+    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.4,0, 1.4,1.5,1.4), SK) ];
+      for(const q of (o.arm?o.arm(s):[])) L.push(q); p.add(mobSolid(L)); return p; });
+    const head=pivot(body,0,33.6,0), H=[ pt(SPH(12,9), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(6,5), bwM(-1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(0,3.1,3.75, 0.5,0.6,0.5), SK) ];
+    for(const q of (o.head||[])) H.push(q); head.add(mobSolid(H));
+    const mouth=mobSolid([ pt(BOX(1.7,0.5,0.4), bwM(0,0,0,1), 0x7a2a2a) ]); mouth.position.set(0,1.9,3.62); head.add(mouth);
+    return {root, body, legs, arms, head, mouth};
+  }
+  const SPECS=()=>[ pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(-1.45,4.3,3.72,1), 0xc89030), pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(1.45,4.3,3.72,1), 0xc89030), pt(BOX(0.7,0.16,0.16), bwM(0,4.4,3.78,1), 0xc89030) ];   // (the round spectacles every Finch wears)
+  // Mr. Leopold Finch, clerk: shirtsleeves and garters, a waistcoat, a bow tie, round spectacles and a green eyeshade
+  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016,
+    body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0x2f4a3a), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0x2f4a3a), pt(BOX(1.5,1.3,0.7), bwM(-0.9,31.3,2.9, 1,1,1, 0,0,0.35), 0xa3301f), pt(BOX(1.5,1.3,0.7), bwM(0.9,31.3,2.9, 1,1,1, 0,0,-0.35), 0xa3301f),
+      pt(SPH(5,4), bwM(0,28.6,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,25.8,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,23,3.15,0.42), 0xe6a83a) ],
+    arm:s=>[ pt(CYL(1.5,1.5,0.7,8), bwM(0,-4.4,0,1), 0x141016) ],
+    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.72,0.32,6,16), bwM(0,5.5,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
+      pt(CYL(3.5,3.5,0.35,14), bwM(0,5.3,3.9, 1,1,0.6, 0.38,0,0), 0x2f7a4a) ]) }); }
+  // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
+  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020,
+    body:[ pt(BOX(6.4,15,0.7), bwM(0,17.5,3.3,1), 0xf6eee0), pt(BOX(5,4.6,0.7), bwM(0,27.6,2.9,1), 0xf6eee0), pt(BOX(8,1.4,0.8), bwM(0,19.6,3.1,1), 0xf6eee0), pt(BOX(3,1.2,0.7), bwM(0,31.6,2.6,1), 0xf6eee0) ],
+    head:[ pt(SPH(10,7), bwM(0,4.7,-0.6, 4.15,3.75,4.15), 0x9a4a2a), pt(BOX(6.6,1.6,1.2), bwM(0,6.5,3.2,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(-3.75,2.9,0.6,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(3.75,2.9,0.6,1), 0x9a4a2a),
+      pt(SPH(5,4), bwM(2.2,7.8,1.4, 1.3,0.9,0.7), 0xf0a0b8), pt(SPH(5,4), bwM(3.9,7.5,1.4, 1.1,0.8,0.6), 0xf0a0b8), pt(SPH(5,4), bwM(-1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0), pt(SPH(5,4), bwM(1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0) ] }); }
+  // Robin Finch, today: her great-grandmother's hair up in a knot, her great-grandfather's spectacles, a denim jacket and a gold bird on it
+  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee,
+    body:[ pt(BOX(4.2,11,0.7), bwM(0,25.4,2.8,1), 0xf6f4ee), pt(SPH(5,4), bwM(2.7,28.6,3.05, 0.75,0.55,0.3), 0xf0c050), pt(BOX(1.1,0.5,0.3), bwM(3.5,28.75,3.1,1), 0xf0c050) ],
+    head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.9,-0.7, 3.95,3.5,3.95), 0x9a4a2a), pt(SPH(8,6), bwM(0,8.6,-1.6, 1.9,1.7,1.9), 0x9a4a2a), pt(BOX(6.2,1.3,1.1), bwM(0,6.7,3.1,1), 0x9a4a2a) ]) }); }
+  // the walking-tour man, today: a bright shirt, a cap, and a little flag on a stick so his party can find him
+  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880,
+    body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ],
+    arm:s=>s>0 ? [ pt(CYL(0.32,0.32,24,6), bwM(0,-22,1.4,1), 0x8a8a92), pt(BOX(0.5,5,8), bwM(0,-31,5.4,1), 0xd6452f) ] : [],
+    head:[ pt(SPH(10,6), bwM(0,5.9,-0.2, 3.95,2.7,3.95), 0x2c3a6b), pt(BOX(5.6,0.5,4), bwM(0,5.2,4.6,1), 0x2c3a6b), pt(BOX(2.6,0.6,0.5), bwM(0,2.75,3.6,1), 0x3a2a20) ] }); }
+
+  // ---------- the window on the boards: a little savings booth; and the taffy cart ----------
+  const FIN={ x:580, z:23, wx:1880, wz:28, gx:470, gz:74 };   // (the booth's front; her cart; where the walking tour stops today)
+  // (C: its paint; shut: boarded up)
+  function makeBooth(C, shut, sign, plate){
+    const g=new T.Group(), BR=0xe6a83a, P=[ pt(BOX(44,58,1.6), bwM(0,29,-19.2,1), C.wall), pt(BOX(1.6,58,20), bwM(-21.2,29,-10,1), C.wall), pt(BOX(1.6,58,20), bwM(21.2,29,-10,1), C.wall),
+      pt(BOX(44,17,1.6), bwM(0,8.5,-0.8,1), C.wall), pt(BOX(47,1.6,7), bwM(0,17.8,-0.5,1), C.trim), pt(BOX(44,12,1.6), bwM(0,52,-0.8,1), C.wall),
+      pt(BOX(52,2.2,27), bwM(0,59.1,-9,1), C.roof), pt(BOX(48,1,13), bwM(0,53.4,6.4, 1,1,1, 0.42,0,0), C.awn), pt(BOX(40,1.2,5), bwM(0,34,-16.4,1), C.trim) ];
+    [0x8a3a3a,0x3d5a6a,0x6a5a4a,0x2f5a48,0x8a3a3a,0xc8a060].forEach((c,i)=>P.push(pt(BOX(2.6,7.5-(i%3),4), bwM(-15+i*3.1,38.3-(i%3)/2,-16.4,1), shut?0x8a8478:c)));
+    if(shut){ for(let i=0;i<5;i++) P.push(pt(BOX(41,5.2,0.8), bwM(0,21.6+i*6,0.2, 1,1,1, 0,0,(i%2?0.035:-0.03)), i%2?0x8a7a66:0x9a8a74)); }
+    else { P.push(pt(CYL(1.5,2.2,1.5,10), bwM(-16,19.3,1,1), BR), pt(SPH(6,4), bwM(-16,20.3,1,0.5), BR),   // (a bell to ring for the clerk)
+      pt(CYL(0.42,0.42,5,6), bwM(11,21,1.6,1), BR), pt(CYL(0.42,0.42,5,6), bwM(19,21,1.6,1), BR), pt(CYL(0.42,0.42,10,6), bwM(15,23.4,1.6, 1,1,1, 0,0,Math.PI/2), BR),   // (and a brass rail to perch on)
+      pt(CYL(1.1,1.1,0.5,8), bwM(-6,18.9,1.4,1), BR), pt(CYL(1.1,1.1,0.5,8), bwM(-6,19.4,1.4,1), 0xd8d8d8), pt(CYL(1.1,1.1,0.5,8), bwM(-3.2,18.9,1.8,1), 0xd8d8d8)); }
+    g.add(mobSolid(P));
+    const pl=(w,h,y,z,t)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,h), mat({key:'tsign', map:t, cel:false})); m.position.set(0,y,z); g.add(m); };
+    pl(42,9.6,52,0.12, signTex('bt:'+sign[0], sign[0], {w:512,h:118,bg:sign[1],fg:sign[2],inner:sign[2]}));
+    if(plate) pl(36,10,8.6,0.12, signTex('bp:'+plate[0], plate[0], {w:512,h:142,bg:plate[1],fg:plate[2]}));
+    return g;
+  }
+  function makeCart(){
+    const WD=0x5a3a22, P=[ pt(BOX(26,9,13), bwM(0,15,0,1), 0xf6eee0), pt(BOX(27.4,1.4,14.4), bwM(0,20.2,0,1), 0xd6452f), pt(BOX(26.6,1.2,13.6), bwM(0,10.2,0,1), 0xd6452f),
+      pt(CYL(7,7,1.6,14), bwM(-8,7,7.6, 1,1,1, Math.PI/2,0,0), WD), pt(CYL(7,7,1.6,14), bwM(-8,7,-7.6, 1,1,1, Math.PI/2,0,0), WD), pt(CYL(1.4,1.4,17.4,8), bwM(-8,7,0, 1,1,1, Math.PI/2,0,0), 0x3a3440),
+      pt(BOX(1.6,10,1.6), bwM(10,5,4,1), WD), pt(BOX(1.6,10,1.6), bwM(10,5,-4,1), WD), pt(BOX(9,1.2,1.2), bwM(17,18,5.4,1), WD), pt(BOX(9,1.2,1.2), bwM(17,18,-5.4,1), WD), pt(BOX(1.2,1.2,12), bwM(21,18,0,1), WD),
+      pt(CYL(0.6,0.6,36,6), bwM(-2,38,0,1), WD), pt(new T.ConeGeometry(20,8,12), bwM(-2,58,0,1), 0xf0a0b8), pt(new T.ConeGeometry(20.6,1.6,12), bwM(-2,53.6,0,1), 0xf6eee0), pt(SPH(6,4), bwM(-2,62.4,0,0.9), 0xf6eee0) ];
+    [0xf0a0b8,0xf6eee0,0xa8dcc0,0xf2d88a].forEach((c,i)=>{ for(let j=0;j<2;j++) P.push(pt(BOX(2.6,1.4,5), bwM(-9.5+(i*2+j)*2.9,21.5,0,1), c)); });
+    const g=new T.Group(); g.add(mobSolid(P));
+    const m=new T.Mesh(new T.PlaneGeometry(24,7), mat({key:'tsign', map:signTex('taffy','SALT WATER\nTAFFY',{w:512,h:150,bg:'#f6eee0',fg:'#a3301f'}), cel:false})); m.position.set(0,15,6.62); g.add(m);
+    return g;
+  }
+  const makeNote=()=>mobSolid([ pt(BOX(5.4,3.5,0.5), bwM(0,0,0,1), 0xf6eee0), pt(SPH(6,4), bwM(0,0,0.3, 0.8,0.8,0.3), 0xd6452f) ]);
+  const makeGift=()=>mobSolid([ pt(BOX(5,2.6,3.6), bwM(0,0,0,1), 0xf0a0b8), pt(BOX(5.2,0.7,0.9), bwM(0,1.1,0,1), 0xf6eee0), pt(BOX(0.9,0.7,3.8), bwM(0,1.1,0,1), 0xf6eee0), pt(SPH(5,4), bwM(-0.8,1.9,0, 0.9,0.6,0.6), 0xf6eee0), pt(SPH(5,4), bwM(0.8,1.9,0, 0.9,0.6,0.6), 0xf6eee0) ]);
+  function pin2Tex(){ return tex('pin2', 96, 128, (g,w,h)=>{ g.clearRect(0,0,w,h); const c=w/2;
+    const shape=(R,ty)=>{ g.beginPath(); g.arc(c,R+6,R,Math.PI*0.82,Math.PI*0.18); g.lineTo(c,ty); g.closePath(); };
+    g.lineJoin='round'; shape(38,122); g.fillStyle='#141016'; g.fill(); shape(31,110); g.fillStyle='#2f8a5a'; g.fill();
+    g.beginPath(); g.arc(c,44,13,0,Math.PI*2); g.fillStyle='#f3e3c0'; g.fill(); }, {clamp:true}); }
+  // a lot that is theirs, in 1927: a little board on a post in front of the shop
+  function soldPost(L){ const F=W.finch; if(!F || NOW()) return; const g=new T.Group(), x=(L.x0+L.x1)/2;
+    g.add(mobSolid([ pt(BOX(1.4,21,1.4), bwM(0,10.5,0,1), 0x5a3a22), pt(BOX(24,10.4,0.9), bwM(0,21,0.6,1), 0x5a3a22) ]));
+    const m=new T.Mesh(new T.PlaneGeometry(22.4,8.8), mat({key:'tsign', map:signTex('sold','SOLD\nTONY & VINNY',{w:512,h:200,bg:'#f3e3c0',fg:'#a3301f'}), cel:false})); m.position.set(0,21,1.1); g.add(m);
+    g.position.set(x, F.y, 13); F.root.add(g); F.posts.push(g); }
+
+  function buildTime(){
+    const y=MAP.DECK_Y, now=NOW(), S=fold();
+    const F=W.finch={ x:FIN.x, y, z:FIN.z, root:new T.Group(), folk:[], at:{}, tone:{leo:'bird', robin:'bird'}, talk:null, talkAt:null, speaking:null, carry:null, item:null, panel:false, called:false, wait:now?7:20, hello:0, hintT:-99, posts:[], shutSeen:false, sighT:0, gT:3, gi:0 };
+    F.root.name='acw-time'; add(F.root);
+    const put=(id, fig, x, z, hd, pose)=>{ fig.root.position.set(x,y,z); fig.root.rotation.y=hd; F.root.add(fig.root); F.folk.push({id, fig, hd, pose}); F.at[id]=()=>[x, y+50, z]; F[id]=fig; return fig; };
+    hfBox(F.x-26, F.x+26, F.z-22, F.z+2, y+60.2, 1);
+    if(now){
+      // (both ways it could have gone are built, and the record says which one stands)
+      F.open=new T.Group(); F.shut=new T.Group(); F.root.add(F.open, F.shut);
+      const a=makeBooth({wall:0xf6f4ee, trim:0x2c3a6b, roof:0x2c3a6b, awn:0xf0c050}, false, ['FINCH & WREN TRUST','#2c3a6b','#f0c050'], ['SINCE 1927\nBIRDS WELCOME','#f6f4ee','#2c3a6b']); a.position.set(F.x,y,F.z); F.open.add(a);
+      const b=makeBooth({wall:0x9a9488, trim:0x6a665e, roof:0x5a5a5e, awn:0x8a8478}, true, ['PENNY SAVINGS','#8a8a80','#5a5a52'], ['CLOSED 1931','#b8b4a8','#5a5a52']); b.position.set(F.x,y,F.z); F.shut.add(b);
+      put('robin', makeRobin(), F.x, F.z-9, 0, 'desk'); F.open.add(F.robin.root);
+      put('guide', makeGuide(), FIN.gx, FIN.gz, 0.5, 'flag');
+    } else {
+      const a=makeBooth({wall:0x8a5a32, trim:0x5a3a22, roof:0x2f5a48, awn:0xe6a83a}, false, ['PENNY SAVINGS','#2f5a48','#f0c050'], ['L. FINCH, CLERK\n4½% ON SAVINGS','#f3e3c0','#141016']); a.position.set(F.x,y,F.z); F.root.add(a);
+      put('leo', makeLeo(), F.x, F.z-9, 0, 'desk');
+      F.flower=mobSolid([ pt(SPH(6,5), bwM(0,0,0, 1,1,0.6), 0xd6452f), pt(SPH(5,4), bwM(0,0,0.5,0.4), 0xf0c050) ]); F.flower.position.set(-2.6,28.6,3.4); F.leo.body.add(F.flower);
+      const c=makeCart(); c.position.set(FIN.wx, y, FIN.wz-10); F.root.add(c); hfDisc(FIN.wx-2, FIN.wz-10, 17, y+58, 2);
+      put('wren', makeWren(), FIN.wx+23, FIN.wz-9, 0, 'side');
+      for(const L of S.lots) soldPost(L);
+    }
+    const pin=new T.Sprite(new T.SpriteMaterial({map:pin2Tex(), transparent:true, depthWrite:false, depthTest:false, fog:false})); pin.renderOrder=14; pin.visible=false; F.root.add(pin); F.pin=pin;
+    bankShow(false);   // (a world built again starts with the book shut)
+  }
+
+  // ---------- talking: one line at a time over the speaker's head ('act' lines do something in between) ----------
+  function tmTalk(where, lines, done){ const F=W.finch; F.talk={lines, i:-1, t:0, done}; F.talkAt=where; bankShow(false); }
+  function tmTalkTick(dt){
+    const F=W.finch, K=F.talk; if(!K) return; K.t-=dt; if(K.t>0) return;
+    for(;;){ K.i++; if(K.i>=K.lines.length){ F.talk=null; F.speaking=null; if(K.done) K.done(); return; }
+      const [who, txt]=K.lines[K.i]; if(who==='act'){ txt(); continue; }
+      const text=typeof txt==='function'?txt():txt; if(!text) continue; const dur=clamp(1.5+text.length*0.052, 2.2, 4.8);
+      K.t=dur; F.speaking=who;
+      if(who==='me' || who==='mate'){ const B=who==='me'?me():mate(); if(B) say(B, text, dur); }
+      else sayAt(F.at[who], text, dur, F.tone[who]||'ppl', 'fin:'+who);
+      return; }
+  }
+  // what is carried: under the beak of whichever bird you fly
+  function carrySet(kind){ const F=W.finch; if(F.item){ unparent(F.item); F.item=null; } F.carry=kind||null; if(kind){ F.item=kind==='note'?makeNote():makeGift(); F.root.add(F.item); } }
+
+  function leoTalk(kind){
+    const F=W.finch, gull=()=>me().gull, S=fold(); let L, done=null;
+    if(kind==='meet'){
+      L=[ ['leo','Good afternoon! Please, don’t fly off.'], ['leo','I speak bird. All the Finches do.'], ['me',()=>gull()?'Vinny. The fella’s talking bird.':'Tony! The man talks bird!'],
+        ['leo','Leopold Finch. Penny Savings. Small accounts a specialty.'], ['leo','I’ve watched you two pick the boards clean of nickels.'], ['leo','A nest is no place for money. Let me open you a book.'],
+        ['me',()=>gull()?'A bank account. For a gull.':'What’s the catch, Mr. Finch?'], ['leo','Four and a half per cent a year. And somebody to talk to.'],
+        ['act',()=>{ const B=me(), H=W.haul, c=H.cents|0; recAdd('open',{x:F.x, z:F.z},B); if(c){ recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); } F.dep0=c; timeHud(); burst(F.x, F.y+24, F.z+2, 0xf0c040, 10, 30, 0.5, 4); }],
+        ['leo',()=>F.dep0 ? 'There. '+money(F.dep0)+' in the book of Tony and Vinny.' : 'There. The book of Tony and Vinny. Bring me your nickels.'],
+        ['mate',()=>gull()?'Interest, Tony! Money that makes money!':'I don’t get it, Vin. But I like it.'] ];
+      done=()=>toast('★ An account at the Penny Savings','Land at Mr. Finch’s window to put money by. What you save in 1927 has a hundred years to grow.'); }
+    else if(kind==='court'){
+      if(S.note) L=[ ['leo','Was there an answer? She keeps the taffy cart, up the boards!'] ];
+      else if(F.carry==='note') L=[ ['leo','The note! To Miss Wren, at the taffy cart. Oh, do hurry.'] ];
+      else { L=[ ['leo','Since you ask. There is a Miss Wren.'], ['leo','Adelaide. She keeps the taffy cart, up the boards.'], ['leo','Two years I’ve meant to say good morning to her.'], ['me',()=>gull()?'Two years?! Madonn’.':'Two years. Pal.'],
+          ['leo','I wrote her a note. I can’t seem to walk it over.'], ['leo','But you two fly.'], ['act',()=>{ carrySet('note'); if(W.au) sfxChime(); timeHud(); }], ['me',()=>gull()?'Leave it to us, Leo.':'We deliver. No charge. This once.'] ];
+        done=()=>toast('A note for Miss Wren','Carry it up the boards to the taffy cart with the pink umbrella. Follow the green pin.'); } }
+    else { // the answer, brought back
+      L=[ ['leo','She... she sent taffy?'], ['act',()=>{ carrySet(null); burst(F.x, F.y+24, F.z+2, 0xf0a0b8, 12, 30, 0.5, 4); }], ['me',()=>gull()?'Sunday. The bandstand. Four o’clock.':'Sunday at four. The bandstand. Wear a tie.'],
+        ['leo','Sunday! I shall need a new collar!'], ['leo','My friends. If I am ever blessed with children...'], ['leo','...they will hear about you two. And their children after.'],
+        ['act',()=>{ recAdd('match',{x:F.x, z:F.z},me()); timeHud(); if(W.au) sfxChime(); }], ['leo','And nobody closes your account. Not ever. I’ll see to it.'] ];
+      done=()=>toast('★ Matchmakers','The Finches will be talking to birds for a hundred years. Somebody will know you on the other side of the pipe.'); }
+    tmTalk('win', L, done);
+  }
+  function wrenTalk(kind){
+    const F=W.finch, gull=()=>me().gull; let L, done=null;
+    if(kind==='note'){
+      L=[ ['wren','Shoo! Not the taffy! ...Oh. Is that for me?'], ['act',()=>carrySet(null)], ['wren','“Dear Miss Wren. I am the clerk at the savings window.”'], ['wren','“I have admired you since the spring of 1925.” Oh my.'],
+        ['wren','Mr. Finch! With the green eyeshade!'], ['me',()=>gull()?'He’s a good egg, lady.':'Say yes. The man is made of nickels.'], ['wren',()=>gull()?'Such a noisy gull. Here. Take him this.':'Such a noisy crow. Here. Take him this.'],
+        ['act',()=>{ const B=me(); recAdd('note',{x:FIN.wx, z:FIN.wz, w:seenBy(FIN.wx, F.y, FIN.wz)},B); carrySet('reply'); if(W.au) sfxChime(); timeHud(); }], ['wren','And tell him: Sunday, the bandstand, at four.'],
+        ['me',()=>gull()?'She can’t hear a word we say, can she.':'She thinks we can tell him. She’s right!'] ];
+      done=()=>toast('Miss Wren’s answer','A box of taffy with a ribbon on it. Bring it back to Mr. Finch at the Penny Savings window.'); }
+    else L=[ ['wren','You again! Did you lose it? Here. Another box.'], ['act',()=>{ carrySet('reply'); timeHud(); }], ['wren','Sunday, the bandstand, at four. Go on!'] ];
+    tmTalk('wren', L, done);
+  }
+  function robinTalk(kind){
+    const F=W.finch, gull=()=>me().gull, S=fold(), n=S.lots.length; let L, done=null;
+    if(kind==='meet'){
+      L=[ ['robin','Tony! Vinny! It’s really you!'], ['me',()=>gull()?'Vinny. She talks bird.':'Tony! Another Finch!'], ['robin','Robin Finch. Leopold and Adelaide were my great-grandparents.'],
+        ['robin','He said you’d come out of a drainpipe. Nobody believed him.'], ['robin','He never closed your account. '+(NOW_YEAR-1927)+' years of interest.'],
+        ['act',()=>{ recAdd('heir',{},me()); timeHud(); if(W.au) sfxChime(); }],
+        ['robin', S.put27>0 ? 'What you left in the book is '+cash(S.cash)+' today.' : 'Not a nickel in it, mind. You never put anything by.'],
+        ['robin', n ? 'And '+n+' shop'+(n===1?'':'s')+' on these boards '+(n===1?'is':'are')+' yours. Look at the signs.' : 'A pity you never bought land. Two dollars a lot, it went for.'],
+        ['me',()=>gull()?'We’re rich, Vin! ...Are we rich?':'Compound interest, Tony. I told you.'], ['robin','Bring me anything you find. It goes in the trust.'] ];
+      done=()=>toast('★ The Finch & Wren Trust','Robin Finch keeps your account today. What you do in 1927 changes what she holds for you here.'); }
+    else { const C=S.tell.slice(0,3);
+      L=C.length ? [ ['robin','Oh, they still talk about you.'] ].concat(C.map(c=>['robin', confLead(c.conf)+' '+c.text+'.'])).concat([ ['me',()=>gull()?'They remember us, Vin!':'Fame, Tony. At last.'], ['robin','The rest is in your journal. Go back and add to it.'] ])
+        : [ ['robin','About you? Nothing. Nobody saw you do a thing.'], ['robin','Go back and give them something to talk about.'] ]; }
+    tmTalk('win', L, done);
+  }
+
+  // ---------- the bank's book on the screen, while one of them stands at the window ----------
+  const bookLine=e=>{ const d=e.d||{}, w=e.who==='tony'?'Tony':e.who==='vinny'?'Vinny':''; return e.k==='open' ? 'account opened' : e.k==='dep' ? 'put by '+money(d.c|0)+(w?' · '+w:'') : e.k==='lot' ? 'the '+esc(lotName(d.t))+' lot · '+money(d.c|0)
+      : e.k==='note' ? 'a note, carried to Miss Wren' : e.k==='match' ? 'Mr. Finch & Miss Wren: Sunday at four' : 'Robin Finch, great-granddaughter'; };
+  const checkLine=S=>{ const n=REC.lines.length, b=S.bad.length+REC.set; return 'The record, checked: '+n+' line'+(n===1?'':'s')+(b ? ', and '+b+' set aside (they did not add up).' : ', all in order.'); };
+  function lotNext(S){ const L=(W.lots||[]).filter(l=>!S.lots.some(o=>o.x0<l.x1 && l.x0<o.x1)); if(!L.length) return null;
+    return L.reduce((a,l)=>Math.abs((l.x0+l.x1)/2-FIN.x)<Math.abs((a.x0+a.x1)/2-FIN.x)?l:a); }
+  function bankShow(on){ const F=W.finch; if(!W.hud || !F) return; let el=W.hud.querySelector('.bank');
+    if(!on){ if(el) el.classList.remove('on'); F.panel=false; return; }
+    if(!el){ el=document.createElement('div'); el.className='bank'; W.hud.appendChild(el);
+      el.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('button[data-k]'); if(!b || b.disabled) return; e.preventDefault(); bankAct(+b.dataset.k); }); }
+    F.panel=true; bankDraw(); el.classList.add('on'); }
+  function bankDraw(){ const F=W.finch, el=W.hud && W.hud.querySelector('.bank'); if(!el || !F) return;
+    const S=fold(), H=W.haul||{}, key=k=>isTouch?'':'<kbd>'+k+'</kbd> ', n=S.lots.length; let h='';
+    if(NOW()){ const c=H.centsNow|0;
+      h+='<h3>Finch &amp; Wren Trust</h3><i>Robin Finch, keeper · the account of Tony &amp; Vinny, opened 1927</i>';
+      h+='<p class="bal">In cash <b>'+cash(S.cash)+'</b>'+(n ? '<br>In land <b>'+cash(S.land)+'</b> · '+n+' shop'+(n===1?'':'s')+' on the boards' : '')+'</p>';
+      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put in '+money(c)+' (what you found today)' : 'Nothing to put in yet')+'</button>';
+      h+='<button data-k="2">'+key(2)+'“What do they say about us?”</button>';
+      h+='<small>'+money(S.bal27)+' left in the book in 1927, at 4½% a year for '+(NOW_YEAR-1927)+' years'+(S.putNow ? ', and '+money(S.putNow)+' put in since' : '')+'.</small>'; }
+    else { const c=H.cents|0, L=lotNext(S), price=LOT_PRICE(n);
+      h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny</i>';
+      h+='<p class="bal">In the book <b>'+money(S.bal27)+'</b>'+(n ? '<br>'+n+' lot'+(n===1?'':'s')+' on the boards, bought and paid for' : '')+'</p>';
+      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
+      if(L) h+='<button data-k="2"'+(S.bal27>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+'</button>';
+      if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>'; }
+    h+='<ul>'+S.book.slice(-4).reverse().map(e=>'<li>No. '+e.n+' · '+(e.y===1927?'1927':'today')+' · '+bookLine(e)+'</li>').join('')+'</ul><small>'+checkLine(S)+'</small>';
+    el.innerHTML=h; }
+  function bankAct(k){
+    const F=W.finch; if(!F || !F.panel || F.talk || !W.haul) return; const S=fold(), H=W.haul, B=me();
+    if(NOW()){ if(!S.heir) return;
+      if(k===1){ const c=H.centsNow|0; if(!c) return; recAdd('dep',{c},B); H.centsNow=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); sayAt(F.at.robin, anyOf(['In it goes.','Every little helps the trust.','Great-grandpa would be proud.']), 2.4, 'bird', 'fin:robin'); }
+      else if(k===2){ robinTalk('history'); return; } else return; }
+    else { if(!S.open) return;
+      if(k===1){ const c=H.cents|0; if(!c) return; recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
+        sayAt(F.at.leo, anyOf(['Entered in the book. Thank you, gentlemen.','Every nickel counted. Twice.','Safe as houses.','It will grow. You’ll see.']), 2.6, 'bird', 'fin:leo'); }
+      else if(k===2){ const L=lotNext(S), c=LOT_PRICE(S.lots.length); if(!L || S.bal27<c) return;
+        recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
+        sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours. The deed is in your book.', 3.4, 'bird', 'fin:leo');
+        if(!S.lots.length) toast('★ Landowners','A lot on the boards, bought in 1927 money. See whose name is over the door on the other side of the pipe.'); }
+      else if(k===3 && !S.match){ leoTalk('court'); return; } else return; }
+    timeHud(); bankDraw();
+  }
+
+  // ---------- each frame ----------
+  function timeJob(){ const F=W.finch; if(!F) return null; const S=fold(), win=[F.x, F.y+64, F.z], wr=[FIN.wx+10, F.y+66, FIN.wz-9];
+    if(NOW()){ if(S.match && !S.heir) return F.called ? {key:'heir', text:'Somebody at the Finch & Wren window knows your names', pin:win} : null;
+      if(!S.match && F.shutSeen) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:[PORT.x, (W.portal?W.portal.y:16)+20, PORT.z]};
+      return null; }
+    if(!S.open) return F.called ? {key:'call', text:'The man at the Penny Savings window speaks bird · land by him', pin:win} : null;
+    if(F.carry==='note') return {key:'note', text:'Carry Mr. Finch’s note to Miss Wren · the taffy cart, up the boards', pin:wr};
+    if(F.carry==='reply') return {key:'reply', text:'Bring Miss Wren’s answer back to Mr. Finch', pin:win};
+    if(S.note && !S.match) return {key:'wren', text:'Miss Wren has an answer for Mr. Finch · the taffy cart', pin:wr};
+    return null; }
+  function folkAnim(dt, B){ const F=W.finch, t=W.t, r=B.r;
+    for(const q of F.folk){ const fig=q.fig, p=fig.root.position, d=Math.hypot(r.x-p.x, r.z-p.z), sp=F.speaking===q.id, h=fig.head;
+      const want=d<420 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-q.hd),-1.2,1.2) : Math.sin(t*0.3+p.x)*0.4, pitch=d<420 ? clamp(Math.atan2(p.y+38-r.y, Math.max(20,d)),-0.6,0.5)*0.45 : 0;
+      h.rotation.y+=(want-h.rotation.y)*Math.min(1,3.5*dt); h.rotation.x+=((pitch+(sp?Math.sin(t*5)*0.07:0))-h.rotation.x)*Math.min(1,5*dt);
+      fig.mouth.scale.y=sp ? 1+1.5*Math.abs(Math.sin(t*13)) : 1; fig.body.position.y=Math.sin(t*1.4+p.x)*0.2;
+      const a0=fig.arms[0], a1=fig.arms[1], g=sp ? Math.sin(t*6)*0.25 : 0;
+      if(q.pose==='desk'){ a0.rotation.x=-0.95+g*0.4; a1.rotation.x=sp?-1.2+g:-0.95; }
+      else if(q.pose==='flag'){ a1.rotation.x=-2.75+Math.sin(t*2)*0.08; a0.rotation.x=sp?-1.1+g:0; }
+      else { a0.rotation.x=sp?-1.2+g:0; a1.rotation.x=(q.id==='wren' && F.wrenReads)?-1.35:0; } } }
+  function timeTick(dt){
+    const F=W.finch; if(!F) return; const B=me(), r=B.r, t=W.t, S=fold(), now=NOW();
+    tmTalkTick(dt); folkAnim(dt, B);
+    if(F.flower) F.flower.visible=S.match; if(F.open){ F.open.visible=S.match; F.shut.visible=!S.match; }
+    if(F.item){ const h=F.item, s=Math.sin(r.head), c=Math.cos(r.head), air=B.mode==='air'; h.position.set(r.x+s*(air?6:6.5), r.y+(air?-5.6:5.2), r.z+c*(air?6:6.5)); h.rotation.set(air?0.5:0.15, r.head, Math.sin(t*3.3)*0.12); }
+    const grounded=B.mode==='ground' && !W.cover && !GATE.ph, onDeck=grounded && Math.abs(B.g-F.y)<3;
+    const dWin=Math.hypot(F.x-r.x, F.z+22-r.z), atWin=onDeck && dWin<60 && r.z>F.z, dWr=Math.hypot(FIN.wx+10-r.x, FIN.wz+16-r.z), atWr=!now && onDeck && dWr<58;
+    const busy=!!(W.don && W.don.talk) || !!F.talk;
+    if(!W.cover && F.wait>0) F.wait-=dt;
+    // a conversation walked away from stops where it is (what was already done stays done)
+    if(F.talk && (B.mode==='air' || (F.talkAt==='wren' ? dWr : dWin)>150)){ F.talk=null; F.speaking=null; F.wrenReads=false; }
+    if(F.talk){ const tx=F.talkAt==='wren'?FIN.wx+23:F.x, tz=(F.talkAt==='wren'?FIN.wz:F.z)-9; if(Math.abs(B.v)<1){ const want=Math.atan2(tx-r.x, tz-r.z); r.head=wrapA(r.head+clamp(wrapA(want-r.head),-1,1)*2.2*dt); } }
+    F.wrenReads=!!(F.talk && F.talkAt==='wren' && F.talk.i>=1 && F.talk.i<=4);
+    if(!busy && !W.cover && !GATE.ph){
+      if(now){
+        if(S.match){ if(!S.heir){ if(atWin) robinTalk('meet');
+            else if(!F.called && F.wait<=0 && dWin<380){ F.called=true; sayAt(F.at.robin, 'Tony? Vinny?! Over here!', 3.2, 'bird', 'fin:robin'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny... she knows our names.':'Tony! She’s talking BIRD.', 2.8); }, 2500); hudJob(true); } } }
+        else if(!F.shutSeen && grounded && dWin<110){ F.shutSeen=true; toast('The old Penny Savings window','Shut since 1931. The clerk, L. Finch, never married, and his accounts were never claimed.');
+          const Bq=B; setTimeout(()=>{ if(W.finch!==F || !W.on) return; say(Bq, S.open ? (Bq.gull?'Our money’s in there, Vin! And nobody here speaks bird.':'Our nest egg, Tony. Locked up. Nobody left who talks bird.') : (Bq.gull?'A fella that talked bird? Coulda used him.':'A clerk who spoke bird. In 1927. Hm.'), 3.4);
+            setTimeout(()=>{ const O=mate(); if(W.finch===F && W.on && O && S.open) say(O, O.gull?'Finch needed a wife, Vin. We gotta go back.':'Finch never had kids, Tony. We go back and fix that.', 3.4); }, 3600); }, 2200); hudJob(true); }
+      } else if(!S.open){
+        if(atWin) leoTalk('meet');
+        else if(!F.called && F.wait<=0 && dWin<340 && !(W.don && W.don.sal && W.don.sal.mode==='out')){ F.called=true; sayAt(F.at.leo, 'Psst! You two! The gull and the crow!', 3.2, 'bird', 'fin:leo');
+          const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny. That fella just talked BIRD.':'Tony! The man in the window speaks bird!', 2.8); }, 2500); hudJob(true); }
+      } else {
+        if(atWin && F.carry==='reply') leoTalk('match');
+        else if(atWr){ if(F.carry==='note') wrenTalk('note'); else if(S.note && !S.match && !F.carry) wrenTalk('again');
+          else if(t-F.hello>14){ F.hello=t; sayAt(F.at.wren, S.match ? anyOf(['Good morning, birds! Leopold says hello.','You two again! Have a taffy.','Sunday went very well, thank you.']) : F.carry ? 'Go on! Don’t keep him waiting!' : anyOf(['Shoo! Shoo! Not the taffy!','Mind the taffy, you two.']), 2.8, 'ppl', 'fin:wren'); } }
+      }
+    }
+    // the book, open while one of them stands at the window with nothing else going on
+    const want=atWin && !F.talk && !(W.don && W.don.talk) && (now ? S.heir : S.open) && F.carry!=='reply';
+    if(want!==F.panel){ bankShow(want); if(want && !now && !S.note && !F.carry && t-F.sighT>60){ F.sighT=t; sayAt(F.at.leo, 'I don’t suppose... no. Never mind.', 2.8, 'bird', 'fin:leo'); } }
+    if(!now && (F.chkT=(F.chkT||0)-dt)<=0){ F.chkT=0.5;   // (two things seen in passing that people tell of)
+      for(const id of ['swim','rum']){ if(S.deeds[id]) continue; const s=SIGHTS.find(q=>q.id===id); if(s && s.test && s.test(B)) timeDeed(id, B); } }
+    if(now) guideTick(dt, B);
+    if(!W.don) W.camFocus=null;
+    if((F.talk || F.panel) && B.mode!=='air') W.camFocus = F.talkAt==='wren' && F.talk ? [FIN.wx+16, F.y+26, FIN.wz-9] : [F.x, F.y+28, F.z-9];
+    // the pin over the next place to go, the same size on the screen near or far
+    const J=timeJob(), p=J&&J.pin, pin=F.pin;
+    if(!p || W.cover) pin.visible=false;
+    else { const c=camera.position, d=Math.hypot(p[0]-c.x, p[1]-c.y, p[2]-c.z), s=clamp(d*0.06, 12, 900), bob=Math.sin(t*3)*s*0.08; pin.visible=d>60; pin.scale.set(s*0.75, s, 1); pin.position.set(p[0], p[1]+s*0.5+bob, p[2]); }
+    if(!W.don) hudJob();
+  }
+  // the walking tour, today: he tells his party what history has kept of the summer of 1927, one claim at a time
+  function guideTick(dt, B){ const F=W.finch, S=fold(), r=B.r; F.gT-=dt; if(F.gT>0 || F.talk || Math.hypot(FIN.gx-r.x, FIN.gz-r.z)>300 || Math.abs(r.y-F.y)>260) return;
+    const C=S.tell, L=['Gather round, folks. The boardwalk, summer of 1927.'];
+    if(!C.length) L.push('On this very spot, in 1927... nothing happened.','Not one thing worth a plaque. I checked.');
+    for(const c of C){ L.push(confLead(c.conf)+' '+c.text+'.'); if(c.both) L.push('A gull, some say. A crow, say others. The record has both.'); }
+    if(S.lots.length) L.push('And a good piece of these boards belongs to a bird trust. Don’t ask.');
+    if(C.length) L.push('That’s the tour. Tips are welcome. Mind the gulls.');
+    const line=L[F.gi%L.length]; F.gi++; F.gT=clamp(2.6+line.length*0.05, 4, 7.2); F.speaking='guide'; sayAt(F.at.guide, line, F.gT-0.8, 'ppl', 'fin:guide'); setTimeout(()=>{ if(W.finch===F && F.speaking==='guide') F.speaking=null; }, (F.gT-0.8)*1000); }
+  // what a tourist may say today, out of the same claims
+  function timeGossip(){ const C=fold().tell; if(!C.length) return null; const c=anyOf(C);
+    return c.conf>=0.9 ? 'It’s true, I looked it up: '+c.text+'!' : c.conf>=0.6 ? 'They say '+c.text+'. In 1927!' : 'My grandpa swore '+c.text+'.'; }
+
+  // ---------- on the screen: the account's chip, the journal's page of history, and what changed since the last visit ----------
+  function timeHud(){ if(!W.hud) return; const S=fold(), now=NOW();
+    const el=W.hud.querySelector('.nestegg'); if(el){ const s=now ? (S.match ? 'Trust '+cash(S.cash+S.land) : S.open ? 'Unclaimed '+cash(S.cash) : '') : (S.open ? 'In the bank '+money(S.bal27)+(S.lots.length?' · '+S.lots.length+' lot'+(S.lots.length===1?'':'s'):'') : '');
+      el.textContent=s; el.classList.toggle('on', !!s); }
+    const J=W.hud.querySelector('.journal .hist'); if(J){ const C=S.claims; let h='';
+      J.querySelector('b').textContent=now ? 'What history says' : 'Your marks on 1927';
+      if(now){ J.querySelector('p').textContent=C.length ? 'The boardwalk, summer of 1927. Nothing here is certain: each tale is as good as what backs it.' : 'History has nothing to say about a gull and a crow. Yet.';
+        for(const c of C) h+='<div class="it"><b>'+c.name+'</b> · '+confWord(c.conf)+', '+Math.round(c.conf*100)+'%<small>'+confLead(c.conf)+' '+c.text+'. Backed by '+c.n+' line'+(c.n===1?'':'s')+' of the record'+(c.doc?' and '+c.by:c.wit?' and '+c.wit+' who saw it':', and nobody who saw it')+'.</small></div>'; }
+      else { J.querySelector('p').textContent=C.length ? 'What you do here is told on the other side of the pipe, a hundred years on.' : 'Nothing yet that anybody will remember. Do something worth telling.';
+        for(const c of C) h+='<div class="it"><b>'+c.name+'</b><small>'+(c.doc?'Kept in writing':c.wit?'Seen by '+c.wit:'Seen by nobody')+'. A hundred years on: '+confWord(c.conf)+'.</small></div>'; }
+      J.querySelector('.hl').innerHTML=h; J.querySelector('small.chk').textContent=checkLine(S); J.querySelector('button').style.display=REC.lines.length?'':'none'; }
+    if(W.finch && W.finch.panel) bankDraw();
+    hudJob(true);
+  }
+  function timeArrive(){ if(!NOW()) return; const S=fold(), cur={m:S.match?1:0, l:S.lots.length, c:S.cash, h:S.claims.length}; let old=null;
+    try{ old=JSON.parse(localStorage.getItem('acw_seen')||'null'); localStorage.setItem('acw_seen', JSON.stringify(cur)); }catch(_){}
+    if(!old || typeof old!=='object') old={m:0,l:0,c:0,h:0}; const ch=[];
+    if(cur.m && !old.m) ch.push('the old savings window is open, and a Finch is keeping it');
+    if(cur.l>old.l) ch.push((cur.l-old.l)+' more shop'+(cur.l-old.l===1?' has':'s have')+' your names over the door');
+    if(cur.m && cur.c>(old.c|0) && old.m) ch.push('the trust holds '+cash(S.cash));
+    if(cur.h>old.h) ch.push((cur.h-old.h)+' new tale'+(cur.h-old.h===1?' is':'s are')+' told about a gull and a crow');
+    if(ch.length) setTimeout(()=>{ if(W.on && NOW() && !W.cover) toast('History has changed', 'Since you were last here: '+ch.join('; ')+'.'); }, 6400); }
+  // the record wiped (the journal's button, pressed twice): nothing has happened yet
+  function recForget(btn){ if(btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='Sure? Press again to forget it all'; setTimeout(()=>{ btn.dataset.sure=''; btn.textContent='Start the record again'; }, 4000); return; }
+    btn.dataset.sure=''; btn.textContent='Start the record again'; REC.lines=[]; REC.set=0; REC.fold=null; recSave(); try{ localStorage.removeItem('acw_seen'); }catch(_){}
+    const F=W.finch; if(F){ carrySet(null); F.talk=null; F.speaking=null; F.called=false; F.shutSeen=false; F.wait=6; for(const g of F.posts) unparent(g); F.posts=[]; bankShow(false); }
+    timeHud(); toast('The record, wiped clean','Nothing has happened yet. Nobody knows your names.'); }
+  const TIME_CSS=`
+  #acw .nestegg{grid-area:acct;justify-self:end;margin:0 4px 12px 0;display:none;font:italic 700 14px/1 "Bodoni Moda",serif;color:#f6eee0;background:#2f5a48;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;}
+  #acw .nestegg.on{display:block;}
+  #acw .bank{position:absolute;left:12px;top:104px;width:min(310px,84vw);background:#fbf4e4;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:9px 13px 10px;pointer-events:auto;display:none;}
+  #acw .bank.on{display:block;}
+  #acw .bank h3{margin:0;font:400 16px/1.2 Monoton,serif;color:#2f5a48;}
+  #acw .bank i{display:block;font:italic 400 13px/1.3 "Bodoni Moda",serif;margin-bottom:6px;}
+  #acw .bank .bal{margin:0 0 7px;font:700 14.5px/1.4 "Bodoni Moda",serif;} #acw .bank .bal b{color:#a3301f;font-size:17px;}
+  #acw .bank button{display:block;width:100%;margin:0 0 6px;text-align:left;border-radius:9px;font-size:13px;line-height:1.25;padding:7px 10px;min-height:0;box-shadow:2px 2px 0 #141016;}
+  #acw .bank button[disabled]{opacity:.45;cursor:default;}
+  #acw .bank kbd{font:700 11px/1 "Space Mono",monospace;background:#141016;color:#f3e3c0;border-radius:4px;padding:2px 5px;margin-right:3px;}
+  #acw .bank ul{margin:4px 0 0;padding:0;} #acw .bank li{list-style:none;font:400 11.5px/1.45 "Space Mono",monospace;border-top:1px dashed rgba(20,16,22,.3);padding:2px 0;}
+  #acw .bank small{display:block;margin-top:5px;font:italic 400 12px/1.3 "Bodoni Moda",serif;opacity:.8;}
+  #acw.touch .bank{left:50%;transform:translateX(-50%);top:58px;}
+  #acw .journal .hist{margin:0 0 10px;padding:7px 9px;background:#2f5a48;color:#f6eee0;border-radius:8px;}
+  #acw .journal .hist>b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#f0c050;}
+  #acw .journal .hist p{margin:3px 0 0;font:italic 400 13.5px/1.35 "Bodoni Moda",serif;}
+  #acw .journal .hist .it{font:400 13.5px/1.35 "Bodoni Moda",serif;padding:4px 0;border-top:1px dashed rgba(246,238,224,.35);margin-top:4px;}
+  #acw .journal .hist .it b{color:#f0c050;} #acw .journal .hist small{display:block;font-style:italic;opacity:.9;}
+  #acw .journal .hist small.chk{margin-top:6px;font-size:12px;opacity:.75;}
+  #acw .journal .hist button{margin-top:6px;font-size:12px;padding:4px 10px;min-height:0;box-shadow:2px 2px 0 #141016;}
+  @media (max-width:560px) and (orientation:portrait){ #acw .bank, #acw.touch .bank{left:50%;transform:translateX(-50%);top:212px;} #acw .nestegg{font-size:12.5px;padding:3px 8px;} }
+  `;
+
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
   body.acw-on #ui, body.acw-on #fx, body.acw-on #start, body.acw-on #hzdeck{display:none !important;}
   #acw{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:"Bodoni Moda",Georgia,serif;color:#141016;user-select:none;-webkit-user-select:none;}
-  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock" ". . haul" ". . job";gap:8px 10px;align-items:start;}
+  #acw .top{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plate . btns" "who . clock" ". . haul" ". . acct" ". . job";gap:8px 10px;align-items:start;}
   #acw .plate{grid-area:plate;justify-self:start;background:#f3e3c0;border:3px solid #141016;border-radius:10px;padding:6px 14px 7px;box-shadow:4px 4px 0 #141016;transform:rotate(-1.2deg);}
   #acw .plate b{display:block;font:400 22px/1.05 Monoton,"Bodoni Moda",serif;color:#a3301f;letter-spacing:.02em;}
   #acw .plate i{display:block;font:italic 700 15px/1.2 "Bodoni Moda",serif;color:#2c3a6b;}
@@ -121063,16 +122076,16 @@ const ACW=(function(){
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
   @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
     #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:19px;height:19px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
-  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
+  @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" ". . acct" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
-      <div class="clock"></div><div class="haul"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
-      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><ul></ul></div>
+      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
@@ -121081,6 +122094,7 @@ const ACW=(function(){
       : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
+    el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
     // the touch stick and pads
     const st=el.querySelector('.stick'), kn=st.querySelector('i'); W.stick={x:0,y:0,id:null};
     const sm2=e=>{ const r=st.getBoundingClientRect(); let x=(e.clientX-(r.left+r.width/2))/(r.width/2), y=(e.clientY-(r.top+r.height/2))/(r.height/2); const l=Math.hypot(x,y); if(l>1){ x/=l; y/=l; } W.stick.x=x; W.stick.y=y; kn.style.transform=`translate(${x*40}px,${y*40}px)`; };
@@ -121095,8 +122109,8 @@ const ACW=(function(){
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(H.cents);
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(H.cents)+(H.best?'. Best find: '+H.best.name+'.':'.');
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(purse());
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(NOW()?' in today’s money':'')+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
@@ -121117,7 +122131,7 @@ const ACW=(function(){
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
   const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help'};
-  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t']);
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const k=(e.key||'').toLowerCase();
@@ -121131,6 +122145,7 @@ const ACW=(function(){
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
+      else if(k==='1' || k==='2' || k==='3') bankAct(+k);   // (the bank's book, while it is open: g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -121159,13 +122174,13 @@ const ACW=(function(){
   function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0;
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); }
   function build(){
-    const t0=performance.now(); reset(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
+    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit();
     buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()) buildHotelsNow(); else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
@@ -121189,7 +122204,7 @@ const ACW=(function(){
     addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
-    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
+    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -121225,7 +122240,7 @@ const ACW=(function(){
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
