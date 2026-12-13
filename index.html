@@ -4566,18 +4566,28 @@ const MUSIC_STYLES={
   /* Sledge Ruckus's own record, "Full Tank, Empty World" (see SONG_ENGINE): heavy metal for a road war at the end of the
      world. Double-tracked drop-C rhythm guitars (gallops, chugs, stabs), twin lead guitars a third apart, a bass on the riff,
      a big kit with double-kick runs, a war party of drums and engines, and a gang that only shouts "HEY!" and "HOO!" (an
-     original record, in C minor at 168 bpm). It is also Seraphina's course record (courseSeraphina, below). The grid fields
+     original record, in C minor at 168 bpm). It was Seraphina's course record until she had her own (courseSeraphinaFullTank, below; ?serasong=0). The grid fields
      are the first two bars of the twin guitars' hook over a gallop, for the shared code that reads every style (the victory
      fanfare). */
   sledge:   { engine:'wasteMetal', inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5, station:'93.3 RUST & RUIN',
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
               melB:[15,null,null,null, null,null,14,null, 12,null,null,null, 10,null,11,null] },
+  /* Seraphina's COURSE station — PRODUCED (see "Redline to Nowhere" in the SONG_ENGINE): her own record, a war convoy's riffs on a
+     wall of guitars over a line of drummers, in C (her key) at 176 bpm, played untransposed. `course` marks it as a course song (her
+     courseStyle points here: see the line after TRACKS; ?seraphina=0 for the course as she stood, ?serasong=0 for Full Tank as her
+     record again, see the switches after FINAL_LAP_CUE). The grid fields are the first bar of its first riff, for the shared code. */
+  courseSeraphina:{ engine:'seraConvoy', station:'REDLINE TO NOWHERE', course:true,
+              inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
+              drums:{kick:[0,2,3,4,5,6,8,9,10,11,12,13,14],snare:[4,12]}, bass:[0,0,6,8], hihat:2, beatGroup:4, tempoMul:0.5,
+              mel: [0,null,null,0, null,null,6,null, null,null,null,0, null,null,12,null],
+              melB:[0,null,null,null, 5,null,6,null, null,null,8,null, 7,null,12,10] },
   /* Seraphina's COURSE station: the same record, "Full Tank, Empty World" (see SONG_ENGINE), as the wasteland's own song. It is
      in C, Seraphina's key, so it plays untransposed. `course` marks it as a course song (Seraphina's courseStyle points here: see
      the line after TRACKS, and ?seraphina=0 for the course as she stood). With Sledge driving it is his own record already on
      the air, so the final lap's handover is a jump on its own line (see THE HANDOVER). The grid fields are his. */
-  courseSeraphina:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
+  // (her course station as it was before she had her own record, kept: ?serasong=0 puts it back as courseSeraphina)
+  courseSeraphinaFullTank:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
               inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5,
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
@@ -5041,7 +5051,14 @@ FINAL_LAP_CUE.pharaoh=42;                                   // the Second Build'
 FINAL_LAP_CUE.spartan=50;                                   // the Second Build's last two bars (the snare's roll, the riser, the trumpet's signal, "la" cut shorter and higher, everybody's "e-le-LEU!" on two taps and a clang, the dark) → Hot Gates, the second drop
 FINAL_LAP_CUE.khan=46;                                       // the Second Build's last two bars (the drum in sixths, the roll, the riser, the whistle stuttered higher, "hey! hey! HOO!", the dark) → Thunder, the second drop
 FINAL_LAP_CUE.sledge=76;                                     // the Build's last two bars (B-flat stabs and "HEY!", a roll, a rig revving; A, the twin guitars running up D harmonic minor to a scream, "HEY!", half a beat of dark) → the Last Chorus, a whole step up
-if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k]) MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
+/* THE SWITCHES for Seraphina's record and Sledge's. By default her course record is her own, "Redline to Nowhere" (seraConvoy),
+   and his station is "Full Tank, Empty World" as the wall of chords (wasteMetal): two records, so with him driving her final lap
+   crosses to his record at his cue like any racer's. ?serasong=0 makes her course record Full Tank again, exactly as it was (it is
+   then his own record, so with him driving the final lap jumps within it). ?fulltank=1 plays Full Tank as it was before the wall
+   (its lead on top, wasteMetalHard) wherever the wall would play: his station, and her course too only with ?serasong=0. They
+   combine freely; ?seraphina=0 (her old look) gives her no course record at all, whatever the others say. */
+if(/[?&]serasong=0\b/.test(location.search)) MUSIC_STYLES.courseSeraphina=MUSIC_STYLES.courseSeraphinaFullTank;   // ?serasong=0: her course record is Full Tank again
+if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k] && MUSIC_STYLES[k].engine==='wasteMetal') MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
 /* A COURSE RECORD WITH ITS OWN FINALE. A course record whose style says `finale` is written to the end of its run and
    follows the driver there (Nova's "T-Minus": the countdown on the ten hoops, the nova at the star). While it is the
    record on the air it keeps the air: no hand-over to the racer's station at the banner or at the line, no heartbeat
@@ -42166,13 +42183,13 @@ SONG_ENGINE.songs.wasteMetalHard=(function(){
    Every bar draws from an RNG keyed to its absolute bar number and the planner reads the pass count: the fills, the
    ghost notes, the hats' opens, the crashes' sides, the shouts that come and go, so no bar of a race repeats.
 
-   SERAPHINA. Her laps are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race hears the course record
-   for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
+   SERAPHINA. (It was her course record until she had her own, "Redline to Nowhere"; ?serasong=0 makes it hers again.) Her laps
+   are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race heard the course record for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
    and riser would have brought the band back in.
 
    THE FINAL LAP. FINAL_LAP_CUE.sledge is 76: the lap opens on the B-flat chords and "HEY!", the last chorus lands two bars
    in, and the outro carries the rest of a lap (the burnout, just past the line, is the victory shot's). On Seraphina with
-   Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
+   ?serasong=0 and Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
    same key (see startProducedStation); and a record already past its cue and not yet through its outro (song.holds) plays
    on through it instead of going back.
 
