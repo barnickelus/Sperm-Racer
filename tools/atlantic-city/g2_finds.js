@@ -107,15 +107,15 @@
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
     // what he says, and what the people nearby say about it
-    const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney');
+    const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney'), FS=NOW()?FIND_SAY_NOW:FIND_SAY;
     if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(H.cents)+'.');
     else if(k.food && H.food%10===0) toast(H.food+' snacks!', B.gull ? 'Tony is a gull with an appetite.' : 'Vinny’s eating like a gull.');
-    if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FIND_SAY[own]), 1.9);
-    else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FIND_SAY.mate), 1.8); }
+    if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FS[own]), 1.9);
+    else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FS.mate), 1.8); }
     if(it.onTake) it.onTake(it, B);
     if(!it.quiet && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
-      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FIND_SAY.people:FIND_SAY.peopleMoney), 2.8, 'ppl', 'p'); } }
+      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }
   }
   function findsTick(dt){
     const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;

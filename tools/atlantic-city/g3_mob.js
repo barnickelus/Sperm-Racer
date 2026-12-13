@@ -130,6 +130,7 @@
   // (a moment in between is not kept: coming back, the story picks up at the step before it)
   const DON_RESUME={summon:'new', talk1:'meet', call:'owe', again:'square', talk2:'job', carry:'hat', talk3:'hat'};
   function buildMob(){
+    if(NOW()){ W.don=null; buildStatue(); return; }   // (a hundred years on the family is a statue on the terrace: g4_now)
     const H=HOTELS.find(q=>q.id==='pelican'); if(!H){ W.don=null; return; }
     const x=H.cx, z=-112, y=groundAt(x,z);
     const D=W.don={ x, y, z, hd:0.05, stage:'new', jobs:0, waitT:30, talk:null, speaking:null, root:new T.Group(), hats:[], hello:false, hintT:-99, feast:null, agent:null, carrying:null };

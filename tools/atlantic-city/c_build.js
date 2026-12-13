@@ -11,9 +11,35 @@
     g.setAttribute('color',new T.BufferAttribute(C,3)); g.setAttribute('aWin',new T.BufferAttribute(WI,1)); g.computeBoundingSphere(); return g;
   }
   // the windows, drawn on any upright face by its world position: a storey every 70 units over the town's ground; lit at night
-  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0;\n',
+  // (styles 5 to 7 are today's: 5 a curtain wall of glass, its panes lit at random by night; 6 a parking garage's open decks;
+  //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
+  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; vec3 acwGC=vec3(0.0);\n',
     frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb;
-      if(vWin>0.5 && abs(N.y)<0.35){
+      if(vWin>6.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
+      else if(vWin>4.5 && abs(N.y)<0.35){
+        float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
+        if(vWin<5.5){ float CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
+          // curtain-wall glass: a pale panel band at every floor, mullions, each pane catching the sky a little differently;
+          // far off it settles to the average (no shimmer), and at night the offices light up floor by floor
+          float fw=clamp(max(fwidth(u/CW), fwidth(v/FL)),0.0,1.0), near=1.0-smoothstep(0.22,0.6,fw), w=max(fwidth(v/FL),0.002);
+          float pane=bwH(vec2(floor(u/CW), floor(v/FL))+floor(vSW.xz/900.0)*3.1);
+          vec3 g=c*mix(0.84,1.16,smoothstep(0.0,2400.0,v))*mix(1.0, 0.86+0.28*pane, near);
+          float band=fract((u*0.55+v)/620.0); g+=vec3(0.15,0.16,0.18)*smoothstep(0.0,0.06,band)*(1.0-smoothstep(0.12,0.24,band));   // (a slant of the sky)
+          g=mix(g, g*0.16+vec3(0.01,0.014,0.035), uNight);
+          vec3 spc=mix(c, vec3(0.82,0.82,0.8), 0.5)*mix(1.0,0.22,uNight);
+          float sp=1.0-smoothstep(0.26-w,0.26+w,gy);
+          vec3 gl=mix(mix(g,spc,0.26), mix(g,spc,sp), near);
+          float mu=bwLine(min(gx,1.0-gx)*CW,0.6)*near*(1.0-sp);
+          c=mix(gl, gl*0.5, mu);
+          float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.34)*(0.7+0.3*step(0.25,pane));
+          acwH=pane; vec3 wc=mix(vec3(1.0,0.86,0.62), vec3(0.84,0.92,1.0), step(0.62, bwH(vec2(floor(v/FL), floor(u/(CW*3.0))*0.37+floor(vSW.x/900.0)))));
+          acwGC=mix(vec3(1.0,0.9,0.72)*1.5, wc*mix(1.3,1.9,pane), near);
+          acwGlow=mix(0.24, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
+        else { float fy=fract(v/46.0), op=step(0.38,fy)*step(fy,0.86);
+          c=mix(c, vec3(0.045,0.042,0.05), op); c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
+          acwGC=vec3(1.5,1.25,0.7); acwGlow=op*smoothstep(0.3,0.8,uNight)*0.3; }
+      }
+      else if(vWin>0.5 && abs(N.y)<0.35){
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
         float st=floor(vWin+0.5), CW=st>2.5 && st<3.5 ? 70.0 : st>3.5 ? 40.0 : 36.0, sto=floor(v/70.0), fy=fract(v/70.0), cx=floor(u/CW), fx=fract(u/CW);
         float wx=0.27, y0=0.26, y1=0.8;
@@ -34,10 +60,10 @@
         c=mix(c, c*1.18+0.05, bwLine((fy-y0+0.035)*70.0,1.5)*step(abs(fx-0.5),wx+0.06)*step(st,2.5));
         c=mix(c, BW_INK, fr*0.75*bwRange(u+v));
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
-        acwGlow=inW*lit;
+        acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
       }
       diffuseColor.rgb=c; }`,
-    post:`diffuseColor.rgb=mix(diffuseColor.rgb, mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH), acwGlow);` };
+    post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
   function winMesh(parts, o){ o=o||{}; const g=mergeW(parts);
     const m=new T.Mesh(g, mat(Object.assign({vc:true}, WIN))); m.name=o.name||'acw-bld';
     m.add(new T.Mesh(hanaHullGeo(g), inkMat({inkW:o.inkW||1.2, ink:0.0022, inkMax:6}))); add(m); return m; }
@@ -162,20 +188,22 @@
 
   // ---------- the town: shop rows along the boards, and the blocks behind, every one a box with windows and a roof ----------
   function buildTownBlocks(){
-    const A=MAP, Y=A.TOWN_Y, bodies=[], flats=[], gables=[], awn=[], tanks=[], chims=[];
-    const BR=[0xb5634a,0xa85a48,0xc07a5a,0x9a5a4a], ST_=[0xe6c79a,0xf0dcc0,0xe8d0a8,0xd8c0a0], PA=[0xf0b8a8,0xb8dcc4,0xc0b0d8,0x9eb0c8,0xf2d88a,0xe8a890];
-    const shopTexts=['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
-    const shopCols=[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
+    const A=MAP, Y=A.TOWN_Y, bodies=[], flats=[], gables=[], awn=[], tanks=[], chims=[], hvac=[], now=NOW();
+    // (today: the old brick between concrete and stucco, flat roofs with their machinery, garages, signs in the bright colours)
+    const BR=now?[0xb5634a,0x9a5a4a,0xd8d4cc,0xc8c4bc,0xe8e4dc,0xa8b0b8]:[0xb5634a,0xa85a48,0xc07a5a,0x9a5a4a], ST_=now?[0xe8e0d0,0xf0ece4,0xd8d0c0,0xc0c4c8]:[0xe6c79a,0xf0dcc0,0xe8d0a8,0xd8c0a0],
+      PA=now?[0xf0c8b8,0xb8e0d0,0xd0c8e8,0xa8c8e0,0xf8e0a0,0xf6f4ee,0xe8a8b8]:[0xf0b8a8,0xb8dcc4,0xc0b0d8,0x9eb0c8,0xf2d88a,0xe8a890];
+    const shopTexts=now?SHOPS_NOW.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
+    const shopCols=now?SHOPS_NOW.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
     let si=0;
     const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
         const c=PICK(pal), win=shops ? 3 : 1;
         bodies.push({x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top,1);
-        if(roofs && rnd()<0.55){ gables.push({x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top+30,1); }
-        else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ tanks.push({x:x+w/2+R1(-w/4,w/4), y:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:R1(34,50), c:0x8a6a4a}); } }
-        if(rnd()<0.4) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
+        if(roofs && rnd()<(now?0.2:0.55)){ gables.push({x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top+30,1); }
+        else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ (now?hvac:tanks).push({x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
+        if(rnd()<0.4 && !now) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
         if(shops){ const zf=face>0 ? z1 : z0; awn.push({x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])});
-          const t=shopTexts[si++%shopTexts.length]; SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, PICK(shopCols)), bulbs:rnd()<0.5?1:0}); }
+          const ti=si++%shopTexts.length, t=shopTexts[ti], sc=PICK(shopCols); SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
@@ -188,6 +216,9 @@
     for(let k=Math.floor((A.X0+700)/A.STREET); k*A.STREET<A.INLET_X-300; k++){ const x0=k*A.STREET+72, x1=(k+1)*A.STREET-72;
       for(const [zt,zb,n0,n1,pal,kind] of bands){ const marg=x0<-6800, mid=(zt+zb)/2;
         if(marg && rnd()<0.45) continue;
+        if(now && kind<3 && rnd()<0.16){ const gx=(x0+x1)/2, gw=x1-x0-16, gd=Math.min(300,(zt-zb)-60), gt=Y+46*RI(4,7);   // (a parking garage: open decks)
+          bodies.push({x:gx, y:Y, z:mid, s:gw, sy:gt-Y, sz:gd, c:PICK([0xc8c4bc,0xd8d2c4,0xb8bcc0]), win:6}); hfBox(gx-gw/2,gx+gw/2,mid-gd/2,mid+gd/2,gt,1);
+          flats.push({x:gx, y:gt, z:mid, s:gw+4, sy:5, sz:gd+4, c:0xa8a8a8}); continue; }
         if(kind===3 && rnd()<0.06){ W.specials.push({k:'church', x:(x0+x1)/2, z:mid}); continue; }
         if(kind===3 && rnd()<0.05){ W.specials.push({k:'theatre', x:(x0+x1)/2, z:zt-24}); block(x0,x1,zb,zb+170,-1,n0,n1,pal,false,true); continue; }
         block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3);
@@ -198,7 +229,7 @@
     batch(bwGeo('cyl'), tanks, {key:'tank', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract(vSW.y/9.0+0.5)-0.5)*9.0,0.5)*0.5); }`});
     batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a})), {key:'tanktop'});
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
-    batch(bwGeo('boxc'), chims, {key:'chim'});
+    batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
     batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`});
     W.stats.buildings=bodies.length;
   }
@@ -213,8 +244,8 @@
         P_.box(L,s.x-130,s.x+130,Y,Y+220,s.z-200,s.z+20,0xe6c79a,0); P_.box(L,s.x-40,s.x+40,Y+60,Y+320,s.z+20,s.z+44,c,0);
         P_.box(L,s.x-120,s.x+120,Y+70,Y+86,s.z+20,s.z+80,0x2c3a6b,0);
         winMesh(L,{name:'acw-theatre'});
-        SIGN_ROWS.push({x:s.x, y:Y+190, z:s.z+45, w:70, h:240, ry:0, slot:signSlot('PICTURES',{bg:'#d6452f',fg:'#f6eee0',font:'Anton'}), bulbs:1});
-        SIGN_ROWS.push({x:s.x, y:Y+104, z:s.z+81, w:230, h:34, ry:0, slot:signSlot('TALKING PICTURES TONIGHT',{bg:'#141016',fg:'#f0c050'}), bulbs:1});
+        SIGN_ROWS.push({x:s.x, y:Y+190, z:s.z+45, w:70, h:240, ry:0, slot:signSlot(NOW()?'CINEMA':'PICTURES',{bg:'#d6452f',fg:'#f6eee0',font:'Anton'}), bulbs:1});
+        SIGN_ROWS.push({x:s.x, y:Y+104, z:s.z+81, w:230, h:34, ry:0, slot:signSlot(NOW()?'NOW SHOWING • 3 SCREENS':'TALKING PICTURES TONIGHT',{bg:'#141016',fg:'#f0c050'}), bulbs:1});
         W.theatres.push([s.x, Y+80, s.z+60]); }
     }
   }

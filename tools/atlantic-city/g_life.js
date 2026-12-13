@@ -1,6 +1,7 @@
 
   // ---------- THINGS THAT GO: the trolleys on Atlantic Avenue, the motor cars, a banner plane, the liner offshore, sailboats, a rum runner by night ----------
   function buildTraffic(){
+    if(NOW()) return buildTrafficNow();
     const A=MAP, Y=A.TOWN_Y;
     // the overhead wire and its poles down Atlantic Avenue
     const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*52, s:3, sy:96, c:0x3a3440});
@@ -152,15 +153,15 @@
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
-    let L=null;
-    if(d<150 && rnd()<0.6) L=LINES[Bm.gull?'tony':'vinny'];
+    let L=null; const LS=NOW()?LINES_NOW:LINES;
+    if(d<150 && rnd()<0.6) L=LS[Bm.gull?'tony':'vinny'];
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
-    else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LINES.night;
-    else L=LINES[q.say||q.where]||LINES.bw;
+    else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LS.night;
+    else L=LS[q.say||q.where]||LS.bw;
     const line=PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
     if(q.say==='guard' && W.au) sfxWhistle();
     // and now and then the bird says something himself
-    W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LINES.tonySelf:LINES.vinnySelf), 2.6); }
+    W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LS.tonySelf:LS.vinnySelf), 2.6); }
   }
 
 
@@ -248,7 +249,8 @@
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     const bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
-    A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); bandTick();
+    if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
+    else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
     A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
     if(W.trolleys){ for(const tr of W.trolleys){ if(tr.px==null) continue; const d=Math.hypot(tr.px-r.x, tr.pz-r.z); if(d<500 && (!tr.bell || W.t-tr.bell>6)){ tr.bell=W.t; sfxBell(1-d/500); } } }

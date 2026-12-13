@@ -156,6 +156,7 @@
     const lk=(socialLook(r,o,dt,true), r._lk);
     const headAngle=r.head+(r.slip||0)+(lk ? lk.tw : 0), rollAngle=-(r.slip||0)*0.5-(r._bank||0)*0.85;
     if(lk){ const p=lk.pp; o.scale.set(1-0.5*p, 1+p, 1-0.5*p); if(lk.hy>0 && !r.air) o.position.y+=lk.hy; } else o.scale.setScalar(1);
+    if(B.crawl>0){ const k=B.crawl; o.scale.set(o.scale.x*(1+0.12*k), o.scale.y*(1-0.32*k), o.scale.z*(1+0.1*k)); }   // (crouched, to get through the pipe)
     _oFwd2.set(Math.sin(headAngle),0,Math.cos(headAngle)); _oUp2.copy(_wUp2).applyAxisAngle(_oFwd2, rollAngle);
     _oRt2.crossVectors(_oUp2,_oFwd2).normalize(); _oTU2.crossVectors(_oFwd2,_oRt2).normalize(); _oB2.makeBasis(_oRt2,_oTU2,_oFwd2); o.quaternion.setFromRotationMatrix(_oB2);
     if(lk) poseLook(o, lk);

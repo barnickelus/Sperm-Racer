@@ -12,6 +12,7 @@
       sph=(r,x,y,z,part,slot,sx,sy,sz,w,h)=>parts.push({g:new T.SphereGeometry(r,w||8,h||6), m:bwM(x,y,z,sx||1,sy||1,sz||1), part, slot}),
       cyl=(r1,r2,h,x,y,z,part,slot,seg)=>parts.push({g:new T.CylinderGeometry(r1,r2,h,seg||8), m:bwM(x,y,z,1), part, slot});
     const bather=kind==='bather', woman=kind==='woman', kid=kind==='kid', guard=kind==='guard';
+    if(kind.charAt(0)==='n') personPartsNow(kind, box, sph, cyl); else {
     // legs (bare on a bather), shoes
     for(const s of [-1,1]){ const part=s<0?1:2; box(woman?2.6:3.4, 17, woman?2.8:3.8, s*2.1, 10.5, 0, part, (bather||guard)?0:2); if(!(bather||guard)) box(3.6,2.2,6, s*2.1,1.1,0.9, part, 4); else box(3,1.6,4.6, s*2.1,0.8,0.6, part, 0); }
     if(woman){ cyl(4.4,7.6,15, 0,15.5,0, 0,1,10); }                              // the dress: a drop waist and a pleated skirt to the knee
@@ -27,6 +28,7 @@
     else if(guard){ cyl(3.5,3.9,2.2, 0,40.8,0, 5,3,10); }                         // the lifeguard's cap
     else if(kid){ cyl(4.6,4.6,0.7, 0,40.4,0, 5,3,10); cyl(3.4,3.6,1.6, 0,41.4,0, 5,3,10); }   // a sailor's cap
     else { cyl(6,6,0.7, 0,40.3,0, 5,3,12); cyl(3.7,3.9,2.8, 0,41.9,0, 5,3,12); cyl(3.95,3.95,0.9, 0,41.0,0, 5,5,12); }   // a straw boater, its band
+    }
     // one indexed geometry: position, normal, the part and the colour slot per vertex
     let nv=0, ni=0; for(const p of parts){ p.g.applyMatrix4(p.m); nv+=p.g.attributes.position.count; ni+=p.g.index.count; }
     const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*2), I=new Uint16Array(ni); let o=0, oi=0;
@@ -97,9 +99,11 @@
   const SUITB=[0x1c2448,0x141016,0xa3301f,0x1d5f63,0x2c3a6b];
   // one record per person; the kind picks the mesh
   function person(kind, x, z, hd, y, L, sp, pose, o){
-    o=o||{}; const r={kind, x, z, hd, y, L:L||0, sp:sp||0, ph:o.ph!=null?o.ph:rnd(), pose:pose||0, sc:o.sc||R1(0.94,1.06)*(kind==='kid'?0.62:1), say:o.say||null, off:o.off||[0,0]};
+    o=o||{}; if(NOW() && NOW_KIND[kind]) kind=NOW_KIND[kind]();   // (today's crowd: the same places, today's clothes)
+    const r={kind, x, z, hd, y, L:L||0, sp:sp||0, ph:o.ph!=null?o.ph:rnd(), pose:pose||0, sc:o.sc||R1(0.94,1.06)*((kind==='kid'||kind==='nkid')?0.62:1), say:o.say||null, off:o.off||[0,0]};
     const C=(h)=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
-    if(kind==='woman'){ r.c1=C(o.c1||PICK(DRESS)); r.c2=C(0xe8c8a8); r.c3=C(o.c3||PICK(CLOCHE)); }
+    if(kind.charAt(0)==='n') personColsNow(r, kind, o, C);
+    else if(kind==='woman'){ r.c1=C(o.c1||PICK(DRESS)); r.c2=C(0xe8c8a8); r.c3=C(o.c3||PICK(CLOCHE)); }
     else if(kind==='bather'){ r.c1=C(PICK(SUITB)); r.c2=C(PICK(SUITB)); r.c3=C(PICK([0xd6452f,0xf6eee0,0xe6a83a,0x2f9a92,0x141016])); }
     else if(kind==='guard'){ r.c1=C(0xd6452f); r.c2=C(0xd6452f); r.c3=C(0xf6eee0); }
     else if(kind==='kid'){ r.c1=C(PICK([0xf6eee0,0xf6eee0,0xa8c8e8,0xf0b8a8])); r.c2=C(PICK([0x2c3a6b,0xf6eee0,0x6a6a7a])); r.c3=C(0xf6eee0); }
@@ -138,7 +142,7 @@
     // the piers: strollers out and back; the grandstand at the diving horse; anglers at the end of the Ocean Pier
     for(const p of PIERS){ for(let i=0;i<(p.z1-A.BW_Z1)/9*Q;i++){ const x=p.x+R1(-p.w/2+30, p.w/2-30), z=R1(A.BW_Z1+20, p.z1-120), e=rnd()<0.5?0:Math.PI;
       const r=person(K(), x, z, e, Y, fitZ(z,e,R1(150,700),A.BW_Z1+10,p.z1-40), R1(12,20), 1); r.where='pier'; } }
-    { const p=PIER('grand'); for(let row=0;row<3;row++) for(let i=0;i<26;i++){ if(rnd()<0.18) continue; const r=person(K(), p.x-150+i*12, 2490-row*30, 0, Y+9.5+row*12, 0, 0, 2); r.where='stand'; r.say='horse'; } }
+    if(!NOW()){ const p=PIER('grand'); for(let row=0;row<3;row++) for(let i=0;i<26;i++){ if(rnd()<0.18) continue; const r=person(K(), p.x-150+i*12, 2490-row*30, 0, Y+9.5+row*12, 0, 0, 2); r.where='stand'; r.say='horse'; } }
     if(W.anglers){ const [ax,az]=W.anglers, p=PIER('wheel'); for(let i=0;i<18;i++){ const x=ax+R1(-p.w/2+20,p.w/2-20), r=person('man', x, az+R1(-10,20), R1(-0.3,0.3), Y, 0, 0, 0, {c1:PICK([0x8a6a4a,0x6a6a7a,0x3d5a6a]), c3:0x6a6a7a}); r.where='angler'; r.say='angler'; } }
     // the town: along the sidewalks of the avenues and up the streets
     for(let i=0;i<520*Q;i++){ const q=rnd(); let x, z, e, L;
@@ -148,7 +152,7 @@
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); const by=new Map();
     for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}; for(const kind of ['man','woman','bather','kid','guard']) geos[kind]=personGeo(kind);
+    const geos={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))) geos[kind]=personGeo(kind);
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4);
