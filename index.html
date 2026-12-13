@@ -49558,11 +49558,14 @@ function wsRoadTex(){
   WS_ART.road=cv; return t;
 }
 function wsRoadMat(tex){
-  return wsShadePatch(new T.MeshLambertMaterial({map:tex, color:0xffffff, vertexColors:true, side:T.DoubleSide}), 'wsRoad', '', '', '',
+  return wsShadePatch(new T.MeshLambertMaterial({map:tex, color:0xffffff, vertexColors:true, side:T.DoubleSide}), 'wsRoad', 'attribute float aKerb; varying float vWsK;', 'vWsK=aKerb;', 'varying float vWsK;',
     `{ float big=wsN2(vWsP.xz*0.009); diffuseColor.rgb*=mix(0.8,1.2,smoothstep(0.25,0.85,big));
        float edge=min(vUv.x,1.0-vUv.x), dr=wsN2(vWsP.xz*0.045+3.0)*0.7+wsN2(vWsP.xz*0.16)*0.3;
        float sand=smoothstep(0.6,0.78, dr+(0.09-edge)*3.2);
-       diffuseColor.rgb=mix(diffuseColor.rgb, pow(${wsG3(WS.APRON)},vec3(2.2)), sand*0.85); }`);
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(${wsG3(WS.APRON)},vec3(2.2)), sand*0.85);
+       // the kerbs through a tight turn: the deck's outer 2.8 each side, red and bone blocks of 4.2
+       float kb=smoothstep(0.5,0.9,vWsK)*(1.0-step(0.064,min(vUv.x,1.0-vUv.x)));
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(mix(${wsG3(WS.RED)},${wsG3(0xe8dcc4)},step(0.5,fract(vUv.y*20.0))),vec3(2.2)), kb); }`);
 }
 /* — THE SCRAP, as geometry: each kind built once a build, its parts' colours in its vertices (a tint per instance on top) — */
 const wsB=(w,h,d)=>new T.BoxGeometry(w,h,d);
@@ -49960,14 +49963,7 @@ function wsDress(){
         last=place(ki,-Tn.side,11,CW,CH,[0,0.375],Tn.side<0,18)||last; } }
     const hp=F.turns.slice().sort((a,b)=>a.r-b.r)[0]; if(hp) place(w(hp.i0-22),-hp.side,15,24,16.1,[0.375,0.625],false,26);   // BRAKES OPTIONAL. WALL NOT.
     const m=wsBatch(wsGeoChev(), chev, 'wsChevrons', wsChevMat(wsChevTex())); if(m) m.geometry.setAttribute('aCell', new T.InstancedBufferAttribute(new Float32Array(cells),2)); }
-  // — ...and kerbs through them: red and bone blocks a sample long down both edges of the deck, lying on it (a marking, as paint is) —
-  { const P=[], C=[], red=bwLin(WS.RED), bone=bwLin(0xe8dcc4), w=k=>((k%N)+N)%N;
-    for(const Tn of F.turns) for(const sd of [1,-1]) for(let k=Tn.i0-6;k<Tn.i1+6;k++){ const A=SAMP[w(k)], B=SAMP[w(k+1)], c=(k&1)?red:bone;
-      const q=(S,l)=>[S.p.x+S.bn.x*sd*l, S.p.y+S.bn.y*sd*l+0.12, S.p.z+S.bn.z*sd*l], a=q(A,HW-2.8), b=q(A,HW), c2=q(B,HW-2.8), d=q(B,HW);
-      P.push(...a,...b,...c2, ...b,...d,...c2); for(let v=0;v<6;v++) C.push(c.r,c.g,c.b); }
-    if(P.length){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.computeVertexNormals();
-      const m=new T.Mesh(g, new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
-      m.name='wsKerbs'; m.frustumCulled=false; G.add(m); } }
+  // — ...and kerbs through them: red and bone blocks down both edges of the deck, painted by the road itself (aKerb, wsRoadMat) —
   // — rocks out on the pan, and skulls on posts at the edge of the infield —
   for(let q=0;q<170;q++){ const a=R()*6.283, r=260+R()*1100, x=F.cx+Math.cos(a)*r, z=F.cz+Math.sin(a)*r; if(free(x,z,18)) rock(x,z,2.5+R()*R()*9); }
   // — the culvert, and the flanges at its mouths; its floor in shade, with pools of sun under the holes —
@@ -49995,12 +49991,16 @@ function wsDress(){
   if(P.road){ const rg=P.road.geometry, n=rg.attributes.position.count, col=new Float32Array(n*3), [a,b]=F.tn[0];
     for(let v=0;v<n;v++){ const i=(v>>1)%N, k=Math.max(0,Math.min(1,(i-a+2)/7,(b+2-i)/7)), c=1-0.45*k; col[v*3]=c; col[v*3+1]=c*0.97; col[v*3+2]=c*0.94; }
     rg.setAttribute('color',new T.BufferAttribute(col,3));
+    { const kb=new Float32Array(n), w=k=>((k%N)+N)%N; for(const Tn of F.turns) for(let k=Tn.i0-6;k<=Tn.i1+6;k++){ const r=w(k); if(2*r+1<n){ kb[2*r]=1; kb[2*r+1]=1; } if(r===0 && n>2*N+1){ kb[2*N]=1; kb[2*N+1]=1; } }
+      rg.setAttribute('aKerb',new T.BufferAttribute(kb,1)); }   // (the rows through a tight turn take the kerbs)
     const tex=wsRoadTex(); let lap=0; for(let i=0;i<N;i++) lap+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); tex.repeat.set(1, lap/40/84);
     P.road.material.dispose(); P.road.material=wsRoadMat(tex); }
   // — the batches —
   wsBatch(wsGeoTyre(), L.tyre, 'wsTyres'); wsBatch(wsGeoDrum(), L.drum, 'wsDrums'); wsBatch(wsGeoHulk(), L.hulk, 'wsHulks'); wsBatch(wsGeoUnit(), L.panel.concat(L.post), 'wsWalls', wsMatSheet());
   wsBatch(wsGeoSpike(), L.spike, 'wsSpikes'); wsBatch(wsGeoHog(), L.hog, 'wsHogs'); wsBatch(wsGeoPole(), L.pole, 'wsPoles'); wsBatch(wsGeoRock(), L.rock, 'wsRocks');
-  wsBatch(wsGeoSkullPost(), L.skull, 'wsSkulls'); wsBatch(wsGeoPumpBase(), L.pumpS, 'wsPumps');
+  for(const v of L.skull){ const M0=new T.Matrix4().makeTranslation(v.x,v.y,v.z).multiply(new T.Matrix4().makeRotationY(v.ry));   // (the skulls on posts: few, still, so in the set and not a draw of their own)
+    set.push({g:wsB(0.6,8,0.6), m:M0.clone().multiply(bwM(0,4,0,1)), c:WS.WOOD}); for(const q of wsSkullParts(M0.clone().multiply(new T.Matrix4().makeTranslation(0,8.6,0)).multiply(new T.Matrix4().makeScale(0.3,0.3,0.3)))) set.push(q); }
+  wsBatch(wsGeoPumpBase(), L.pumpS, 'wsPumps');
   P.beams={m:wsBatch(wsGeoPumpBeam(), L.pumpB, 'wsBeams'), list:L.pumpB};
   P.vult={m:wsBatch(wsGeoVulture(), L.vult, 'wsVultures'), list:L.vult};
   { const rm=new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, side:T.DoubleSide});   // the rags, stirring
