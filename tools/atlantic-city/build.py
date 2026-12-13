@@ -9,7 +9,8 @@ with the world spliced in and switched to its own start: a cover card, no races,
 With no arguments it takes index.html as it stands on origin/main and writes atlantic-city.html at the top of the repo.
 The race game's own index.html never holds the world: the two are separate games that share an engine.
 
-The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order.
+The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order. g6_mapdata.js is made by
+make_map.py from OpenStreetMap data (see its header); never edit it by hand.
 """
 import pathlib, re, subprocess, sys
 
@@ -17,7 +18,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g5_time.js', 'h_tail.js']
+parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
@@ -100,7 +101,7 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
     <p class="again">The boardwalk carries on without you.</p>
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
-    <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; Esc for this card</small>
+    <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
   </div>
 </div>
 '''

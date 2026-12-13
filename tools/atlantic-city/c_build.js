@@ -203,8 +203,8 @@
         else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ (now?hvac:tanks).push({x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
         if(rnd()<0.4 && !now) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
         if(shops){ const zf=face>0 ? z1 : z0; awn.push({x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])});
-          const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), t=own?OWN_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
-          SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, own?OWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
+          const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
+          SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;

@@ -55,10 +55,10 @@
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
-      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
+      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
@@ -66,7 +66,7 @@
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
       ? '<b>Stick</b> steer &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it'
-      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
     el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
@@ -98,14 +98,15 @@
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
     else if(a==='time') dayNext();
-    else if(a==='journal'){ W.hud.querySelector('.journal').classList.toggle('on'); }
+    else if(a==='journal'){ if(AM.on) mapShow(false); W.hud.querySelector('.journal').classList.toggle('on'); }
+    else if(a==='map') mapToggle();
     else if(a==='sound'){ W.mute=!W.mute; W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
     else if(a==='help'){ W.help=!W.help; W.hud.querySelector('.help').style.display=W.help?'':'none'; }
     else if(a==='exit'){ if(W.solo) coverShow(); else exit(); }
   }
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
-  const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help'};
+  const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help','g':'map'};
   const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -119,8 +120,8 @@
     if(e.type==='keydown'){ if(!W.keysDown.has(k)) W.pressed.add(k); W.keysDown.add(k);
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
-      else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k==='1' || k==='2' || k==='3') bankAct(+k);   // (the bank's book, while it is open: g5_time)
+      else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
+      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, or the bank's book, whichever is open: g7_tales, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -155,7 +156,7 @@
     if(NOW()) buildHotelsNow(); else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime(); buildMap(); buildTales();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
@@ -215,7 +216,7 @@
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

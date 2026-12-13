@@ -52,7 +52,7 @@
   const confLead=c=>c>=0.9?'It’s on record:':c>=0.6?'The old papers say':'Legend has it';
   function fold(){
     if(REC.fold) return REC.fold;
-    const S={ open:false, note:false, match:false, heir:false, bal27:0, put27:0, putNow:0, lots:[], bad:[], deeds:{}, book:[], src:{} };
+    const S={ open:false, note:false, match:false, heir:false, bal27:0, put27:0, putNow:0, lots:[], bad:[], deeds:{}, book:[], src:{}, macPts:0, macN:0, macUp:false, deeN:0 };
     for(const e of REC.lines){ const past=e.y===1927, d=e.d||{}; let ok=false;
       if(e.k==='open'){ ok=past && !S.open; if(ok) S.open=true; }
       else if(e.k==='dep'){ const c=d.c|0; ok=c>0 && S.open && (past || S.heir); if(ok){ if(past){ S.bal27+=c; S.put27+=c; } else S.putNow+=c; } }
@@ -61,6 +61,8 @@
       else if(e.k==='note'){ ok=past && S.open && !S.note; if(ok) S.note=true; }
       else if(e.k==='match'){ ok=past && S.note && !S.match; if(ok) S.match=true; }
       else if(e.k==='heir'){ ok=!past && S.match && !S.heir; if(ok) S.heir=true; }
+      else if(e.k==='mac' || e.k==='dee'){ const f=d.f|0, c=d.c|0; ok=(e.k==='mac')===past && f>=0 && c>=0 && f+c>0 && f<=5 && c<=500; if(ok){ if(past){ S.macPts+=f*10+c; S.macN++; } else S.deeN++; } }   // (a snack or a coin for Mac in 1927, or for Dee today: g7_tales)
+      else if(e.k==='macup'){ ok=past && S.macPts>=100 && !S.macUp; if(ok) S.macUp=true; }   // (enough of them, and Mac means to open a kitchen)
       else if(DEEDS[e.k]){ const L=S.deeds[e.k]=S.deeds[e.k]||[]; ok=past && L.length<(DEEDS[e.k].max||1); if(ok) L.push(e); }
       if(!ok){ S.bad.push(e.n); continue; }
       if(BOOK[e.k]) S.book.push(e); (S.src[e.k]=S.src[e.k]||[]).push(e); }
@@ -73,6 +75,8 @@
       C.push({ id:'letter', name:'The love letter', text:whoOf(S.src.note)+' carried a shy clerk’s love letter up the boards', wit, n:L.length, doc:S.match, by:'the letter itself, kept in the family', conf:confOf(wit, L.length, S.match), src:L.map(e=>e.n) }); }
     if(S.open){ const L=S.src.open.concat(S.src.dep||[]); C.push({ id:'open', name:'The birds’ bank account', text:'a gull and a crow opened a savings account, with real money', wit:0, n:L.length, doc:true, by:'the bank’s own book', conf:confOf(0, L.length, true), src:L.map(e=>e.n) }); }
     if(S.lots.length){ const n=S.lots.length; C.push({ id:'lots', name:'The birds’ land', text:'a gull and a crow bought '+n+' lot'+(n===1?'':'s')+' on these boards, for pocket change', wit:0, n, doc:true, by:'the deeds, signed L. Finch, agent', conf:confOf(0, n, true), src:S.src.lot.map(e=>e.n) }); }
+    if(S.macUp){ const M=S.src.mac, L=M.concat(S.src.macup), wit=M.reduce((a,e)=>a+((e.d&&e.d.w)|0),0), w=whoOf(M);
+      C.push({ id:'kitchen', name:'The soldier’s kitchen', text:'an old soldier who slept on the beach opened a kitchen for the hungry, and swore '+w+' gave him the idea', wit, n:L.length, doc:false, conf:confOf(wit, L.length, false), src:L.map(e=>e.n), both:w.length>8 }); }
     S.tell=C.filter(c=>!c.doc).concat(C.filter(c=>c.doc));   // (told in this order: what people saw first, then what is in the books)
     return REC.fold=S;
   }
@@ -283,7 +287,7 @@
       if(L) h+='<button data-k="2"'+(S.bal27>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+'</button>';
       if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>'; }
     h+='<ul>'+S.book.slice(-4).reverse().map(e=>'<li>No. '+e.n+' · '+(e.y===1927?'1927':'today')+' · '+bookLine(e)+'</li>').join('')+'</ul><small>'+checkLine(S)+'</small>';
-    el.innerHTML=h; }
+    if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function bankAct(k){
     const F=W.finch; if(!F || !F.panel || F.talk || !W.haul) return; const S=fold(), H=W.haul, B=me();
     if(NOW()){ if(!S.heir) return;
