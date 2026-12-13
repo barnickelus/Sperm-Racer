@@ -102,5 +102,5 @@ const ACW=(function(){
     B.y=MAP.TOWN_Y; B.k='town'; return B;
   }
   // the top of everything at (x,z): what a bird's feet would stand on
-  function groundAt(x,z){ const b=baseAt(x,z), h=Math.max(hfAt(x,z), landTop(x,z)); return h>b.y ? h : b.y; }
-  function groundKind(x,z){ const b=baseAt(x,z), h=hfAt(x,z), l=landTop(x,z); if(l>h && l>b.y) return 'roof'; if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }
+  function groundAt(x,z){ if(IN.room && inBox(IN.room,x,z)) return inGround(IN.room,x,z); const b=baseAt(x,z), h=Math.max(hfAt(x,z), landTop(x,z)); return h>b.y ? h : b.y; }
+  function groundKind(x,z){ if(IN.room && inBox(IN.room,x,z)){ inGround(IN.room,x,z); return IN.k ? (IN.k.k||'floor') : 'floor'; } const b=baseAt(x,z), h=hfAt(x,z), l=landTop(x,z); if(l>h && l>b.y) return 'roof'; if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }

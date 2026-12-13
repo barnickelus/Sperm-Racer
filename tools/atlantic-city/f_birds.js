@@ -18,11 +18,11 @@
   const me=()=>W.birds[W.me], mate=()=>W.birds[1-W.me];
   // one step of one bird under an input {turn, pitch, flapHeld, flapPress, dive, landPress} (a player's or the companion's)
   function birdStep(B, I, dt){
-    const r=B.r, F=FLT;
+    const r=B.r, F=FLT; IN.y=r.y;   // (indoors, the floors and walls he meets are the ones at his own height)
     if(B.mode==='air'){
       B.airT+=dt; B.groundT=0;
       const slow=1+0.6*(1-clamp((B.v-F.SLOW)/(F.CRUISE-F.SLOW),0,1));
-      r.head=wrapA(r.head+I.turn*F.TURN*slow*dt);
+      r.head=wrapA(r.head+I.turn*F.TURN*slow*IN.tk*dt);
       if(I.landPress && !B.landing && B.airT>0.3){ B.landing=true; if(B===me()) hint(B.gull?'Coming down...':'Coming in to land...'); }
       r._bank+=(I.turn*0.62*(I.dive?0.5:1)-r._bank)*Math.min(1,4*dt);
       // up and down. Left alone he holds his height (the wings do it for him, the way a gull does: a few beats, then a long
@@ -55,7 +55,7 @@
       else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
-      const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; let ny=r.y+B.vy*dt;
+      const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
@@ -69,10 +69,11 @@
           r.x=nx; r.z=nz; land(B, g, groundKind(nx,nz)); return; }
       } else { r.x=nx; r.z=nz; r.y=ny; }
       if(r.y>MAP.CEIL){ r.y=MAP.CEIL; B.vy=Math.min(B.vy,0); }
+      if(IN.room) inCeilB(B);   // (indoors: the ceiling)
       // the world's edge: the air turns him gently back toward the shore
       // (with the land around built, the edge is the land's: the mainland's towns and the far end of Brigantine)
       const E=LAND.on ? LAND.ext : null, ex=r.x<(E?E[0]+1200:MAP.X0+600) ? 1 : r.x>(E?E[1]-1200:MAP.X1+1800) ? -1 : 0, ez=r.z<(E?E[2]+1200:MAP.Z0-800) ? 1 : r.z>MAP.Z1-400 ? -1 : 0;
-      if(ex||ez){ const want=Math.atan2(ex||(-Math.sin(r.head)*0.1), ez||(-Math.cos(r.head)*0.1)); r.head=wrapA(r.head+clamp(wrapA(want-r.head),-1,1)*1.6*dt); if(B===me() && (!W.edgeT || W.t-W.edgeT>8)){ W.edgeT=W.t; toast(B.name+' won’t go further: the boardwalk is this way.'); } }
+      if((ex||ez) && !IN.room){ const want=Math.atan2(ex||(-Math.sin(r.head)*0.1), ez||(-Math.cos(r.head)*0.1)); r.head=wrapA(r.head+clamp(wrapA(want-r.head),-1,1)*1.6*dt); if(B===me() && (!W.edgeT || W.t-W.edgeT>8)){ W.edgeT=W.t; toast(B.name+' won’t go further: the boardwalk is this way.'); } }
       r.surfY=groundAt(r.x,r.z); r.air=true; r._flyOwn=true; r.flyLaunch='flap';
       r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);
     } else {
@@ -83,7 +84,7 @@
       B.v+=(tv-B.v)*Math.min(1,7*dt);
       if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, PICK(['Bah! Wet feathers!','Crows don’t swim, pal.','Get me outta here!']), 2); return; }
       if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundAt(nx,nz), k2=groundKind(nx,nz);
-        if(g2>B.g+7){ B.v=0; }                                               // a step too high: he stops at it
+        if(g2>B.g+7){ if(!(IN.room && inSlide(B, dt))) B.v=0; }             // a step too high: he stops at it (indoors he slides along a wall)
         else if(g2<B.g-9 && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); return; }   // off the edge: he spreads his wings
         else { r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0); r.surfY=B.g;
@@ -185,14 +186,14 @@
   // ---------- THE CAMERA: behind and above the bird you fly; drag to look round; nearer on the ground, to watch ----------
   const _cT=new T.Vector3(), _cP=new T.Vector3(), _cL=new T.Vector3();
   function camTick(dt, snap){
-    const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2;
+    const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2; IN.y=r.y;
     const tall=Math.max(0, 1-camera.aspect);   // (a phone held upright: the lens stands further back and a little higher, and sees wider)
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : 0.56+0.1*tall;   // (standing: over the hats, looking down at the two of them)
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(baseD, 150*(1+0.3*tall), fk), BP=lerp(baseP, 0.12, fk);
+    const BD=lerp(baseD, 150*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, 0.12, fk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
-    const yawT=r.head+Math.PI+C.dyaw;
+    const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yawT=(cy==null ? r.head+Math.PI : cy)+C.dyaw;   // (on a spiral stair, the lens stands out in the open well)
     if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air?2.6:4)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
     C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
@@ -200,11 +201,12 @@
     if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
-    let D=C.dist; const cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
+    let D=C.dist, cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
     // pull in where a building stands between the lens and the bird
-    for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundAt(x,z)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }
+    if(IN.room){ inCamT(_cT, r); const q=inCamFit(_cT, C.yaw, C.pitch, D, dt||0.016); D=q[0]; cp=Math.cos(q[1]); sp=Math.sin(q[1]); }
+    else for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundAt(x,z)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }
     _cP.set(_cT.x+Math.sin(C.yaw)*cp*D, _cT.y+sp*D, _cT.z+Math.cos(C.yaw)*cp*D);
-    const gy=groundAt(_cP.x,_cP.z)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3;
+    if(!IN.room){ const gy=groundAt(_cP.x,_cP.z)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3; }
     camera.position.copy(_cP); camera.lookAt(_cT);
     const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
   }
