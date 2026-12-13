@@ -131,7 +131,7 @@
     const x0=MAP.X0+400, x1=MAP.INLET_X, z0=MAP.BAY_Z-120, z1=MAP.BW_Z0+2;
     const g=new T.BoxGeometry(x1-x0, 40, z1-z0, 1,1,1); g.translate((x0+x1)/2, MAP.TOWN_Y-20, (z0+z1)/2);
     const A=MAP, AV=[A.PACIFIC, A.ATLANTIC, A.ARCTIC].map(v=>v.toFixed(1));
-    const m=new T.Mesh(g, mat({key:'town', frag:`{
+    const m=new T.Mesh(g, mat(NOW() ? {key:'town-now', frag:townNowFrag()} : {key:'town', frag:`{
       vec2 p=vSW.xz; vec3 N=normalize(vSN); vec3 c=${bwG3(0x9c8ca8)};
       if(N.y>0.5){
         float ink=0.0;
@@ -208,11 +208,12 @@
     W.lamps=[];
     for(let x=A.BW_X0+120; x<A.BW_X1; x+=260){ if(!onPier(x, A.BW_Z1+5)) lamp(x, A.BW_Z1-26, 0); lamp(x+130, A.BW_Z0+34, 0); }
     for(const p of PIERS) for(let z=A.BW_Z1+160; z<p.z1-60; z+=240){ lamp(p.x-p.w/2+22, z, Math.PI/2); if(z+120<p.z1-40) lamp(p.x+p.w/2-22, z+120, Math.PI/2); }
+    const LC=NOW()?0x2a2a32:0x2f5a48, LG=NOW()?0xc4c6cc:BW.GOLD;
     const lgeo=bwMerge([
-      {g:new T.CylinderGeometry(4.5,6.5,8,10), m:bwM(0,4,0,1), c:0x2f5a48}, {g:new T.CylinderGeometry(2.0,2.8,70,10), m:bwM(0,43,0,1), c:0x2f5a48},
-      {g:new T.CylinderGeometry(3.4,3.4,4,10), m:bwM(0,30,0,1), c:BW.GOLD}, {g:new T.BoxGeometry(34,2.6,2.6), m:bwM(0,77,0,1), c:0x2f5a48},
-      {g:new T.CylinderGeometry(3.4,2.4,5,10), m:bwM(0,80,0,1), c:BW.GOLD},
-      {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(-15,75,0,1), c:0x2f5a48}, {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(15,75,0,1), c:0x2f5a48} ]);
+      {g:new T.CylinderGeometry(4.5,6.5,8,10), m:bwM(0,4,0,1), c:LC}, {g:new T.CylinderGeometry(2.0,2.8,70,10), m:bwM(0,43,0,1), c:LC},
+      {g:new T.CylinderGeometry(3.4,3.4,4,10), m:bwM(0,30,0,1), c:LG}, {g:new T.BoxGeometry(34,2.6,2.6), m:bwM(0,77,0,1), c:LC},
+      {g:new T.CylinderGeometry(3.4,2.4,5,10), m:bwM(0,80,0,1), c:LG},
+      {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(-15,75,0,1), c:LC}, {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(15,75,0,1), c:LC} ]);
     batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
     const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
     batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7}));
