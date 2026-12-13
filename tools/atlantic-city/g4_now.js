@@ -103,27 +103,40 @@
 
   // ---------- the people today: the same places, today's clothes, a telephone in the hand ----------
   const NOW_KIND={ man:()=>rnd()<0.5?'ntee':'nteeh', woman:()=>rnd()<0.55?'ntank':'nsun', kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
-  function personPartsNow(kind, box, sph, cyl){
-    const fem=kind==='ntank'||kind==='nsun'||kind==='nbikini', bare=kind==='ntrunks'||kind==='nbikini', tee=kind==='ntee'||kind==='nteeh'||kind==='nkid';
-    for(const s of [-1,1]){ const part=s<0?1:2, lw=fem?2.6:3.4, ld=fem?2.8:3.8;
-      if(kind==='nsun' || kind==='nbikini') box(lw,17,ld, s*2.1,10.5,0, part,0);                                  // bare legs
-      else { box(lw+0.4,8.6,ld+0.4, s*2.1,15.1,0, part,2); box(lw,9,ld, s*2.1,6.5,0, part,0); }                    // shorts to the knee, bare below
-      if(bare) box(3,1.6,4.6, s*2.1,0.8,0.6, part,0); else box(3.6,2.4,6, s*2.1,1.2,0.9, part,4); }                 // bare feet, or sneakers
-    if(kind==='nsun') cyl(4.4,7.2,13, 0,16.5,0, 0,1,10);                                                             // a sundress to the knee
-    else box(fem?8.2:8.8, 4.6, fem?5:5.2, 0,20.3,0, 0,2);                                                            // the seat of the shorts (or the bottoms)
-    box(fem?8:9, 12.5, fem?4.8:5.4, 0,26,0, 0, bare?0:1);                                                            // a T-shirt, a top, or nothing
-    if(kind==='nbikini') box(8.3,3.4,5.1, 0,28.4,0.1, 0,1);
-    for(const s of [-1,1]){ const part=s<0?3:4;
-      if(tee){ box(2.8,4.2,3, s*5.6,29.4,0, part,1); box(2.4,7.6,2.6, s*5.6,23.6,0, part,0); }                     // short sleeves
-      else box(2.4,11.5,2.6, s*5.6,25.6,0, part,0);
-      sph(1.5, s*5.6,19.2,0, part,0); }
-    if(!bare) box(1.6,3.2,0.6, 5.6,17.4,1.9, 4,4);                                                                    // the telephone, in the right hand (up it goes, at a bird)
-    cyl(1.4,1.6,2.4, 0,32.8,0, 0,0,6);
-    sph(3.9, 0,37,0, 5,0, 1,1.05,1, 10,8);
-    if(kind==='ntee'||kind==='nkid'){ sph(4.15, 0,38.6,0, 5,3, 1,0.6,1, 10,6); box(5,0.6,4.4, 0,38.9,4.6, 5,3); }    // a ball cap
-    else if(kind==='nteeh'||kind==='ntrunks') sph(4.12, 0,38.1,-0.5, 5,3, 1,0.82,1, 10,6);                          // short hair
-    else if(kind==='nsun'){ cyl(8.4,8.4,0.6, 0,40.0,0, 5,3,16); cyl(3.9,4.3,3.2, 0,41.6,0, 5,3,12); }                // a sun hat
-    else { sph(4.3, 0,38.2,-1.4, 5,3, 1,1,1, 10,8); box(6.6,9,2.2, 0,33.8,-3.3, 5,3); }                              // long hair, down her back
+  function personPartsNow(kind, F){
+    const fem=kind==='ntank'||kind==='nsun'||kind==='nbikini', bare=kind==='ntrunks'||kind==='nbikini', tee=kind==='ntee'||kind==='nteeh'||kind==='nkid', kid=kind==='nkid';
+    // legs: shorts to the knee (and socks and white sneakers), short shorts, board shorts, or bare to sandals or bare feet
+    if(kind==='nsun') pplLegs(F, {w:0.8, thigh:0, shin:0, shoe:12});
+    else if(kind==='nbikini') pplLegs(F, {w:0.8, thigh:0, shin:0, shoe:-1});
+    else if(kind==='ntank') pplLegs(F, {w:0.8, thigh:2, hem:16.8, low:0, shin:0, shoe:7});
+    else if(kind==='ntrunks') pplLegs(F, {thigh:2, hem:11.4, low:0, shin:0, shoe:-1, bag:0.35});
+    else pplLegs(F, {w:kid?0.95:1, thigh:2, hem:12.6, low:0, shin:0, sock:7, shoe:7, bag:0.2});
+    // the body: a loose T-shirt, a tank top, a sundress, bare (and a bikini)
+    if(tee){ F.lathe([[0,15.6],[4.15,15.7],[4.1,18.2],[0,18.3]], 0, 2, {sx:1.12}); F.lathe(TORSO_M, 0, 1, {sx:1.12, grow:1.04}); }
+    else if(kind==='ntank'){ F.lathe([[0,16.0],[4.0,16.1],[3.85,18.4],[0,18.5]], 0, 2, {sx:1.06}); F.lathe(TORSO_F, 0, 1, {y1:29.8, sx:1.05}); F.lathe(TORSO_F, 0, 0, {y0:29.6, sx:1.05});
+      for(const s of [-1,1]) F.box(1.0,3.0,6.6, s*2.2,30.7,0, 0,1); }
+    else if(kind==='nsun'){ F.lathe(TORSO_F, 0, 1, {y1:29.9, sx:1.05}); F.lathe(TORSO_F, 0, 0, {y0:29.7, sx:1.05}); F.lathe(SKIRT, 10, 1, {sx:1.06, sz:0.84});
+      for(const s of [-1,1]) F.box(0.6,3.0,6.5, s*2.2,30.8,0, 0,1); }
+    else if(kind==='ntrunks'){ F.lathe([[0,15.6],[4.2,15.7],[4.15,18.6],[3.95,20.4],[0,20.5]], 0, 2, {sx:1.12}); F.lathe(TORSO_M, 0, 0, {sx:1.08}); }
+    else { F.lathe(TORSO_F, 0, 0, {sx:1.04}); F.lathe([[0,16.6],[4.0,16.7],[3.85,19.3],[0,19.4]], 0, 2, {sx:1.07}); F.lathe(TORSO_F, 0, 1, {y0:26.9, y1:29.3, open:true, grow:1.05, sx:1.04}); }
+    // arms: short sleeves, or bare
+    if(tee) pplArms(F, {w:kid?0.95:1, up:1, hem:27.6, low:0, fore:0, loose:0.2});
+    else pplArms(F, {w:fem?0.8:1, x:fem?5.3:5.6, up:0, fore:0});
+    F.lim(fem?1.42:1.45, 1.6, 34.6, 32.2, 0,0.1, 0,0);
+    if(!bare) F.box(1.45,2.9,0.45, fem?5.3:5.6,17.3,1.35, 9,4);                                         // the telephone, in the right hand (up it goes, at a bird)
+    if(tee) F.box(5.8,7.0,2.6, 0,26.4,-4.25, 0,12, {opt:6});                                            // a backpack, for some
+    if(tee) for(const s of [-1,1]) F.box(1.0,0.5,6.2, s*2.5,32.0,-0.2, 0,12, {opt:6});
+    // the head, and what is on it
+    if(kid) F.at(0,33.6*(1-1.17),0, 0, 1.17);
+    pplHead(F, {r:fem?3.4:3.55});
+    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                         // dark glasses, for some
+    if(kind==='ntee'||kind==='nkid'){ pplHair(F, {});
+      F.at(0,kid?33.6*(1-1.17)+39.9*1.17:39.9,-0.1, -0.1, kid?1.17:1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3); F.at(); }   // a ball cap
+    else if(kind==='nteeh'||kind==='ntrunks') pplHair(F, {top:0.36, drop:0.58});                          // short hair
+    else if(kind==='nsun'){ pplHair(F, {wide:1.06, drop:0.74, gap:0.74, long:1.5});
+      F.lim(8.2,8.2, 40.4,39.9, 0,0, 5,3, {seg:12, closed:true}); F.lim(3.85,4.2, 42.6,40.0, 0,0, 5,3, {seg:10, closed:true}); F.lim(4.24,4.24, 40.9,40.2, 0,0, 5,12, {seg:10, nh:1}); }   // a sun hat
+    else pplHair(F, {wide:1.06, drop:0.78, gap:0.72, long:1.9});                                          // long hair, down her back
+    if(kid) F.at();
   }
   const NC={ TEE:[0xf6f6f2,0xe8303c,0x2a3a6a,0x9aa0a8,0xf8e040,0xff7ab0,0x2fc0a0,0x141418,0x6a9ae8,0xff8a3a,0x8ad060], SHORTS:[0xc8b48a,0x4a6a98,0x2a2a30,0x2c3a6b,0x7a7a80,0xe8e0d0,0x5a7a4a],
     CAPS:[0xe8303c,0x2c3a6b,0x141418,0xf6f6f2,0x2a8ad8,0x3d6a5a,0xf8d030], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xc89a5a,0xe8c888,0x141010,0x7a7a7a,0xa8402a],
