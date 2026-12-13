@@ -49289,13 +49289,25 @@ function wsField(){
     F.TU[i]=tu; F.LI[i]=tu===1 ? HW*1.28 : HW*2.2;
     x0=Math.min(x0,s.p.x); x1=Math.max(x1,s.p.x); z0=Math.min(z0,s.p.z); z1=Math.max(z1,s.p.z); cx+=s.p.x; cz+=s.p.z; }
   Object.assign(F,{bx0:x0,bx1:x1,bz0:z0,bz1:z1,cx:cx/N,cz:cz/N,tn});
+  // THE TIGHT TURNS (radius under 70, measured over a dozen samples): each with the 1.5 s of road before it (TR, and which side its inside
+  // is, TS: on the inside nothing stands and no windrow rises, so the road past the apex shows from the turn-in) and the stretch along its
+  // outside where its chevrons stand (CH)
+  { const K=6, rad=new Float32Array(N), sg=new Int8Array(N), w=k=>((k%N)+N)%N;
+    for(let i=0;i<N;i++){ const a=SAMP[w(i-K)].t, b=SAMP[w(i+K)].t; let L=0; for(let k=-K;k<K;k++) L+=SAMP[w(i+k)].p.distanceTo(SAMP[w(i+k+1)].p);
+      let d=Math.atan2(b.x,b.z)-Math.atan2(a.x,a.z); d=Math.atan2(Math.sin(d),Math.cos(d)); rad[i]=L/Math.max(1e-6,Math.abs(d));
+      sg[i]=((b.x-a.x)*SAMP[i].n.x+(b.z-a.z)*SAMP[i].n.z)>0 ? 1 : -1; }
+    F.turns=[]; F.TR=new Uint8Array(N); F.TS=new Int8Array(N); F.CH=new Int8Array(N);
+    for(let i=0;i<N;i++){ if(!(rad[i]<70 && rad[w(i-1)]>=70)) continue; let j=i; while(rad[w(j+1)]<70 && j-i<N) j++;
+      let m=i; for(let k=i;k<=j;k++) if(rad[w(k)]<rad[w(m)]) m=k; const Tn={i0:i, i1:j, apex:w(m), r:rad[w(m)], side:sg[w(m)]}; F.turns.push(Tn);
+      for(let k=i-45;k<=j+10;k++){ F.TR[w(k)]=1; F.TS[w(k)]=Tn.side; }
+      Tn.c0=i-(Tn.r<50 ? 16 : 10); for(let k=Tn.c0;k<=j+4;k++) F.CH[w(k)]=-Tn.side; } }   // (the tightest's row starts further out: it reads from 1.5 s off)
   F.x0=x0-300; F.z0=z0-300; F.nx=Math.ceil((x1-x0+600)/C)+1; F.nz=Math.ceil((z1-z0+600)/C)+1; F.cell=new Array(F.nx*F.nz);
   for(let i=0;i<N;i++){ const k=Math.floor((F.Z[i]-F.z0)/C)*F.nx+Math.floor((F.X[i]-F.x0)/C); (F.cell[k]||(F.cell[k]=[])).push(i); }
   return F;
 }
-const _wsO={k:-1,e:1e9,lat:0,inner:false,py:0,sy:0,tun:0};
+const _wsO={k:-1,e:1e9,lat:0,inner:false,py:0,sy:0,tun:0,tin:false,chev:false};
 function wsAt(x,z,o){
-  const F=WS_F, R=230; o=o||_wsO; o.k=-1; o.e=1e9; o.tun=0;
+  const F=WS_F, R=230; o=o||_wsO; o.k=-1; o.e=1e9; o.tun=0; o.tin=false; o.chev=false;
   const i0=Math.max(0,Math.floor((x-R-F.x0)/F.C)), i1=Math.min(F.nx-1,Math.floor((x+R-F.x0)/F.C)), j0=Math.max(0,Math.floor((z-R-F.z0)/F.C)), j1=Math.min(F.nz-1,Math.floor((z+R-F.z0)/F.C));
   if(i0>i1 || j0>j1) return o;
   let ws=0, ys=0, be=1e9, bk=-1, bl=0;
@@ -49306,7 +49318,8 @@ function wsAt(x,z,o){
       const lc=lat<-lim?-lim:lat>lim?lim:lat, w=1/(d2*d2+3e6); ws+=w; ys+=w*(F.Y[k]+F.SB[k]*lc); } }
   if(bk<0) return o;
   const lim=bl*innerSign>0 ? F.LI[bk] : HW*1.28, lc=bl<-lim?-lim:bl>lim?lim:bl;
-  o.k=bk; o.e=be; o.lat=bl; o.inner=bl*innerSign>0; o.py=F.Y[bk]+F.SB[bk]*lc; o.sy=ys/ws; o.tun=F.TU[bk]; return o;
+  o.k=bk; o.e=be; o.lat=bl; o.inner=bl*innerSign>0; o.py=F.Y[bk]+F.SB[bk]*lc; o.sy=ys/ws; o.tun=F.TU[bk];
+  o.tin=!!F.TR[bk] && (bl>0?1:-1)===F.TS[bk]; o.chev=F.CH[bk]!==0 && (bl>0?1:-1)===F.CH[bk]; return o;
 }
 // the buttes: [x, z, radius, height], each standing beyond the end of a straight (see the header); and the land under them
 const WS_BUTTES=[[-740,280,105,140,1.5,0.4],[-990,-560,150,185,1.7,-0.6],[940,-70,120,125,1.35,1.2],[600,850,150,165,1.9,0.2],[-270,-1010,115,135,1.45,-1.1]];   // [x, z, radius, height, stretch, turn]
@@ -49332,7 +49345,7 @@ function wsH(x,z,o,b){
   o=wsAt(x,z,o); const base=wsBase(x,z,b||_wsB); if(o.k<0) return base;
   const near=o.e<=2 ? o.py : o.py+(o.sy-o.py)*fSm(2,24,o.e), r=near-0.7;
   let h=r+(base-r)*fSm(4, 64+1.6*Math.abs(r-base), o.e);
-  if(!o.tun) h+=(o.inner?3.6:2.8)*wsBump(o.e,10,8);   // the grader's windrow, just past the corridor's edge
+  if(!o.tun && !o.tin) h+=(o.inner?3.6:2.8)*wsBump(o.e,10,8);   // the grader's windrow, just past the corridor's edge (none inside a tight turn: see TR)
   else if(o.tun===1) h+=9*wsBump(o.e,9,9);              // sand heaped against the pipe, over its foot
   return h;
 }
@@ -49431,6 +49444,16 @@ function wsLand(){
   for(let pass=0;pass<2;pass++) for(let k=0;k<N;k++){ const s=SAMP[k], sb=Math.sin(s.bank||0), li=WS_F.LI[k], lo=-(HW*1.28+1), hi=li+1;
     for(let l=-(HW*1.28+1); l<=li+1; l+=3){ const lat=innerSign>0?l:-l, x=s.p.x+s.n.x*lat, z=s.p.z+s.n.z*lat, yr=s.p.y+sb*lat-0.45, t=wsTri(L,x,z); if(!t) continue;
       const ex=t.h-yr; if(ex>0) for(const v of t.v) Hh[v]-=ex+0.05; } }
+  // SIGHT LINES through the tight turns: from where the upright phone's chase lens rides (37 back along the kart's way, 22 up) at places
+  // through each turn's approach, to the road ahead past its apex (its middle and both halves): wherever the land on the turn's inside,
+  // past the corridor, stands within 3 of such a line, it is let down under it (14 at the most)
+  { const w=k=>((k%N)+N)%N, o2={}, low=new Float32Array(nx*nz);
+    for(const Tn of F.turns) for(let k=Tn.i0-45;k<=Tn.i1;k+=4){ const s=SAMP[w(k)], hl=Math.hypot(s.t.x,s.t.z)||1, cx=s.p.x-s.t.x/hl*37, cy=s.p.y+22, cz=s.p.z-s.t.z/hl*37;
+      for(let a=6;a<=90;a+=4){ const q=SAMP[w(k+a)], sb=Math.sin(q.bank||0);
+        for(const lt of [-0.6*HW,0,0.6*HW]){ const tx=q.p.x+q.n.x*lt, ty=q.p.y+sb*lt+1, tz=q.p.z+q.n.z*lt, n=Math.ceil(Math.hypot(tx-cx,tz-cz)/9);
+          for(let m=1;m<n;m++){ const f=m/n, x=cx+(tx-cx)*f, z=cz+(tz-cz)*f, y=cy+(ty-cy)*f-3, t=wsTri(L,x,z); if(!t || t.h<=y) continue;
+            const at=wsAt(x,z,o2); if(!at.tin || at.e<=2) continue;
+            for(const v of t.v){ const d=Math.min(t.h-y+0.1, 14-low[v]); if(d>0){ Hh[v]-=d; low[v]+=d; } } } } } } }
   const pos=new Float32Array(nx*nz*3), uvs=new Float32Array(nx*nz*2);
   for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const q=j*nx+i; pos[q*3]=xs[i]; pos[q*3+1]=Hh[q]; pos[q*3+2]=zs[j]; uvs[q*2]=i; uvs[q*2+1]=j; }
   // the far corners, past where the fog has taken everything, are not drawn
@@ -49451,8 +49474,9 @@ function wsLandMesh(g){
        float sl=smoothstep(0.3,0.6,salt+(mid-0.5)*0.25);                       // the salt's own edge, ragged
        c=mix(c, ${wsG3(WS.SALT)}*(0.94+0.1*mid), sl);
        c=mix(c, ${wsG3(WS.APRON)}, (1.0-smoothstep(-6.0,5.0,e))*0.55*(1.0-0.5*sl));
-       vec2 cp=vWsP.xz/mix(4.6,3.6,sl); float ew=fwidth(cp.x)+fwidth(cp.y), ck=0.0;
-       if(ew<0.4) ck=(1.0-smoothstep(0.03,0.03+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*smoothstep(0.94,0.985,N.y)*(1.0-dune)*(1.0-butte);   // (the cell search only where a crack can still be seen)
+       vec2 cp=vWsP.xz/mix(4.6,3.6,sl); float ew=fwidth(cp.x)+fwidth(cp.y), ck=0.0, flt=smoothstep(0.86,0.93,N.y)*(1.0-dune)*(1.0-butte);
+       if(ew<0.4) ck=(1.0-smoothstep(0.03,0.03+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*flt;   // (the cell search only where a crack can still be seen)
+       else if(ew<1.8){ vec2 cq=cp*0.22+11.0; float eq=ew*0.22; ck=(1.0-smoothstep(0.025,0.025+eq*1.3,wsCrack(cq)))*smoothstep(0.3,0.5,ew)*(1.0-smoothstep(1.0,1.8,ew))*flt*0.85; }   // (further off, the pan's bigger plates: the land never goes to a blank slope)
        c=mix(c, mix(${wsG3(WS.CRACK)}, ${wsG3(WS.SALTC)}, sl), ck*mix(0.5,0.6,sl));
        float rock=1.0-smoothstep(0.5,0.78,N.y);
        float band=fract((vWsP.y+5.0*sin(vWsP.x*0.013)+4.0*sin(vWsP.z*0.011))/17.0);
@@ -49587,6 +49611,28 @@ function wsGeoPumpBeam(){ return bwMerge([{g:wsB(1.1,1.7,18), m:bwM(0,0,1.4,1), 
   {g:wsB(2.6,3,2.8), m:bwM(0,-1.2,-7.4,1), c:0x3a3430}, {g:new T.CylinderGeometry(0.16,0.16,9,4), m:bwM(0,-8,11.5,1), c:0xc8ccce}]); }
 
 const wsMatProps=()=>new T.MeshLambertMaterial({color:0xffffff, vertexColors:true});
+// a chevron board: a plate on two posts, 1 x 1 overall (the plate the upper 0.62), its face +z; every face but that one takes its rusted rim
+function wsGeoChev(){ const rim=g=>{ const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,0.01,0.02); return g; };
+  const plate=wsB(1,0.62,0.05); plate.translate(0,0.69,0); { const uv=plate.attributes.uv; for(let i=0;i<uv.count;i++) if(i<16 || i>=20) uv.setXY(i,0.01,0.02); }   // (a box's faces: +x -x +y -y +z -z)
+  return bwMerge([{g:plate}].concat([-0.3,0.3].map(x=>({g:rim(wsB(0.045,0.4,0.045).translate(x,0.2,-0.02))})))); }
+// its sheet: [0, 384) the chevron plate (pointing left: a right-hand turn's are mirrored), [384, 1024) the board of advice
+function wsChevDraw(g){ const R=bwRnd(0xc4e7), css=bwCss;
+  const plate=(x0,w)=>{ g.fillStyle='#7a3418'; g.fillRect(x0,0,w,256); g.fillStyle='#1d1814'; g.fillRect(x0+14,14,w-28,228);
+    for(let i=0;i<6;i++){ const px=x0+18+R()*(w-36), gr=g.createLinearGradient(px,0,px,256); gr.addColorStop(0,'rgba(140,60,24,0.55)'); gr.addColorStop(1,'rgba(140,60,24,0)'); g.fillStyle=gr; g.fillRect(px,14,3+R()*6,90+R()*120); }
+    g.fillStyle='#9a948c'; for(const [bx,by] of [[x0+30,30],[x0+w-30,30],[x0+30,226],[x0+w-30,226]]){ g.beginPath(); g.arc(bx,by,7,0,7); g.fill(); } };
+  plate(0,384);
+  g.fillStyle='#f7b52c'; g.beginPath(); g.moveTo(262,28); g.lineTo(112,128); g.lineTo(262,228); g.lineTo(330,228); g.lineTo(180,128); g.lineTo(330,28); g.closePath(); g.fill();
+  g.fillStyle='rgba(29,24,20,0.9)'; for(let i=0;i<70;i++){ const x=110+R()*220, y=30+R()*196; g.fillRect(x,y,1+R()*5,1+R()*4); }   // (chipped)
+  plate(384,640);
+  vicText(g,'BRAKES OPTIONAL.',704,92,{f:'cond',s:90,fill:css(WS.BONE),al:'c',mw:560,ls:0.03}); vicText(g,'WALL NOT.',704,180,{f:'cond',s:104,fill:'#f7b52c',al:'c',mw:560,ls:0.06}); }
+function wsChevTex(){ const cv=document.createElement('canvas'); cv.width=1024; cv.height=256; wsChevDraw(cv.getContext('2d'));
+  const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); WS_ART.chev=cv;
+  if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ if(WS_ART && WS_ART.chev===cv && cv.width){ const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height); wsChevDraw(g); t.needsUpdate=true; } });
+  return t; }
+// unlit paint a shade past white (the glow takes the yellow, as a reflector's in this sun); each board reads its own cell of the sheet (aCell)
+function wsChevMat(tex){ const m=new T.MeshBasicMaterial({map:tex, side:T.DoubleSide}); m.color.setScalar(1.12);
+  m.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>','#include <uv_vertex>\nvUv=vec2(aCell.x+vUv.x*aCell.y, vUv.y);'); };
+  m.customProgramCacheKey=()=>'wsChev'; return m; }
 // corrugated sheet: ribs along each sheet's own length, rust run down from its top, its foot splashed dark (the walls' batch)
 function wsMatSheet(){ const m=wsMatProps(); m.extensions={derivatives:true};
   m.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWsL; varying vec3 vWsS;')
@@ -49751,7 +49797,9 @@ function wsDress(){
   const R=bwRnd(0x5e2a), SHL=[], L={tyre:[], drum:[], hulk:[], panel:[], spike:[], hog:[], pole:[], rock:[], skull:[], rag:[], pumpS:[], pumpB:[], vult:[], post:[]}, fire=[], smoke=[], set=[], signs=[], wires=[];
   const at=u=>SAMP[((Math.round(u*N)%N)+N)%N], ix=u=>((Math.round(u*N)%N)+N)%N;
   const act=u=>{ u=((u%1)+1)%1; return (u>=0.905||u<0.058) ? 'depot' : u<0.30 ? 'high' : u<0.455 ? 'west' : u<0.565 ? 'pipe' : 'yard'; };
-  const free=(x,z,r)=>wsAt(x,z,{}).e>=r+1.5;
+  const freeAny=(x,z,r)=>wsAt(x,z,{}).e>=r+1.5;
+  // (and nothing on the inside of a tight turn or its approach, within 140 of its corridor; nothing but the chevrons along its outside)
+  const free=(x,z,r)=>{ const o=wsAt(x,z,{}); return o.e>=r+1.5 && !(o.tin && o.e<140) && !(o.chev && o.e<34); };
   const spot=(i,side,e)=>{ const s=SAMP[i], lim=side===iS ? F.LI[i] : HW*1.28, lat=side*(lim+e); return {x:s.p.x+s.n.x*lat, z:s.p.z+s.n.z*lat, s, lat}; };
   const pal=[WS.RUST,WS.RUST,WS.RUSTL,WS.RUSTD,WS.YELP,WS.OIL,WS.BLUE,WS.RED,WS.CREAM];
   // — the scrap's own pieces, each laid on the ground where it stands and throwing its shadow —
@@ -49781,8 +49829,12 @@ function wsDress(){
   // — the depot: walls of sheet and wrecks down both sides of the start straight, spiked, hung with rags; tyres and burning drums along them —
   const posts=[];
   for(const side of [iS,out]){ let i=ix(0.912), run=0; const stop=ix(0.052)+N;
-    while(i<stop){ const k=i%N, e=side===iS?8:7, sp=spot(k,side,e), t=sp.s.t, ry=Math.atan2(-t.z,t.x);
+    while(i<stop){ const k=i%N, low=!!F.TR[k] && side===F.TS[k], e=low ? 14 : side===iS?8:7, sp=spot(k,side,e), t=sp.s.t, ry=Math.atan2(-t.z,t.x);
       if(Math.abs(k-0)<4 || Math.abs(k-N)<4){ i+=4; continue; }   // (the gate's own towers stand here)
+      if(F.CH[k]===side){ i+=2; continue; }                      // (the start's chevrons stand here)
+      if(low){ if(freeAny(sp.x,sp.z,2)){ const len=9+R()*5, h=2.8+R()*1.6, y=wsGY(sp.x,sp.z);   // (inside the turn: a parapet the lens sees over)
+          L.panel.push({x:sp.x, y:y-0.8, z:sp.z, s:len, sy:h+0.8, sz:0.7, ry, rz:(R()-0.5)*0.05, rx:(R()-0.5)*0.08, c:[WS.RUST,WS.RUSTL,0x8e877c,WS.RUSTD,0xa0442c,0x6e6458][(R()*6)|0]}); SHL.push({x:sp.x, z:sp.z, r:len*0.45, h, tip:1});
+          i+=Math.max(2, Math.round(len/4.8)); } else i+=2; run++; continue; }
       if(run>0 && run%5===0){ const cs=spot(k,side,e+5.5); if(free(cs.x,cs.z,5.5)){ const v=hulk(cs.x,cs.z,Math.atan2(t.x,t.z)+(R()-0.5)*0.3,'up',pal[(R()*pal.length)|0]); if(R()<0.7) hulk(cs.x,cs.z,v.ry+(R()-0.5)*0.4,'up',pal[(R()*pal.length)|0]).y=v.y+4.9; i+=3; run++; continue; } }
       if(!free(sp.x,sp.z,2)){ i+=2; continue; }
       const len=9+R()*5, h=7+R()*5, y=wsGY(sp.x,sp.z);
@@ -49803,8 +49855,9 @@ function wsDress(){
   //   lens rides 21 to 24 over it: everything here passes over the lens), the course's board standing on it (both faces), the
   //   skull on top with its crossed pistons, rags hung under it, a fire on each tower —
   { const s=SAMP[0], f=new T.Vector3(s.t.x,0,s.t.z).normalize(), n=new T.Vector3(s.n.x,0,s.n.z).normalize(), GH=46, by=s.p.y+GH, LAT=60;
+    const LA=sd=>(F.TR[0] && sd===F.TS[0]) ? 84 : LAT, L1=LA(1), Lm=LA(-1);   // (the tower on the inside of the start's tight turn stands clear of the way past its apex)
     const ends=[];
-    for(const side of [-1,1]){ const c=s.p.clone().addScaledVector(n,side*LAT), gy=wsGY(c.x,c.z), h=by-gy+3, base=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(c.x,gy,c.z);
+    for(const side of [-1,1]){ const c=s.p.clone().addScaledVector(n,side*LA(side)), gy=wsGY(c.x,c.z), h=by-gy+3, base=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(c.x,gy,c.z);
       for(const [a,b] of [[-4,-4],[4,-4],[-4,4],[4,4]]) set.push({g:wsB(1.3,h,1.3), m:base.clone().multiply(bwM(a,h/2,b,1)), c:WS.RUSTD});
       for(let yy=8;yy<h-2;yy+=9) for(const [a,b,w,d] of [[0,-4,8,0.8],[0,4,8,0.8],[-4,0,0.8,8],[4,0,0.8,8]]) set.push({g:wsB(w,0.8,d), m:base.clone().multiply(bwM(a,yy,b,1)), c:WS.RUST});
       for(let yy=4;yy<h-8;yy+=9) for(const sgn of [-1,1]) set.push({g:wsB(0.6,12.6,0.6), m:base.clone().multiply(bwM(sgn*4,yy+4.5,0,1,1,1,0.78*sgn,0,0)), c:WS.RUSTD});
@@ -49813,8 +49866,8 @@ function wsDress(){
       drum(c.x+f.x*2, c.z+f.z*2, WS.RUST, false, false); fire.push({x:c.x, y:by+2.2, z:c.z, w:2.6, h:9, ph:R()}); { const p0=R(); for(let q=0;q<8;q++) smoke.push({x:c.x, y:by+9, z:c.z, w:4, h:45, ph:p0+q/8, k:0.7}); }
       SHL.push({x:c.x,z:c.z,r:5.5,h:by-gy,tip:1}); ends.push(c.clone().setY(by)); }
     const mid=s.p.clone().setY(by), gm=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(mid.x,mid.y,mid.z);
-    set.push({g:wsB(LAT*2+10,4.2,3.2), m:gm.clone().multiply(bwM(0,0,0,1)), c:WS.RUST}); set.push({g:wsB(LAT*2+10,0.8,4.0), m:gm.clone().multiply(bwM(0,2.4,0,1)), c:WS.RUSTD}); set.push({g:wsB(LAT*2+10,0.8,4.0), m:gm.clone().multiply(bwM(0,-2.4,0,1)), c:WS.RUSTD});
-    for(let x=-LAT;x<=LAT;x+=5.5) if(Math.abs(x)>37) L.spike.push({x:mid.x+n.x*x, y:by+2.4, z:mid.z+n.z*x, s:1.3, ry:0, rx:(R()-0.5)*0.4, rz:(R()-0.5)*0.4, c:WS.STEEL});
+    set.push({g:wsB(L1+Lm+10,4.2,3.2), m:gm.clone().multiply(bwM((L1-Lm)/2,0,0,1)), c:WS.RUST}); set.push({g:wsB(L1+Lm+10,0.8,4.0), m:gm.clone().multiply(bwM((L1-Lm)/2,2.4,0,1)), c:WS.RUSTD}); set.push({g:wsB(L1+Lm+10,0.8,4.0), m:gm.clone().multiply(bwM((L1-Lm)/2,-2.4,0,1)), c:WS.RUSTD});
+    for(let x=-Lm;x<=L1;x+=5.5) if(Math.abs(x)>37) L.spike.push({x:mid.x+n.x*x, y:by+2.4, z:mid.z+n.z*x, s:1.3, ry:0, rx:(R()-0.5)*0.4, rz:(R()-0.5)*0.4, c:WS.STEEL});
     // the board, standing on the girder
     set.push({g:wsB(70,15.8,1.2), m:gm.clone().multiply(bwM(0,11.5,0,1)), c:WS.RUSTD});
     for(const sx of [-28,0,28]) set.push({g:wsB(1.4,1.8,1.4), m:gm.clone().multiply(bwM(sx,3.0,0,1)), c:WS.STEEL});
@@ -49825,10 +49878,10 @@ function wsDress(){
     for(const sgn of [-1,1]){ const pm=gm.clone().multiply(bwM(0,27,2.6,1,1,1,0,0,sgn*0.72));
       set.push({g:new T.CylinderGeometry(1.7,1.7,24,12), m:pm.clone().multiply(bwM(0,-7,0,1)), c:WS.CHROME}); set.push({g:new T.CylinderGeometry(0.8,0.8,22,10), m:pm.clone().multiply(bwM(0,13,0,1)), c:0x9a9a9a});
       set.push({g:new T.CylinderGeometry(2.3,2.3,3,12), m:pm.clone().multiply(bwM(0,-19,0,1)), c:WS.STEEL}); set.push({g:new T.SphereGeometry(1.5,8,6), m:pm.clone().multiply(bwM(0,24,0,1)), c:WS.STEEL}); }
-    for(const sd of [-1,1]) for(let x=1.6;x<LAT-4;x+=3.1) L.rag.push({x:mid.x+n.x*x*sd, y:by-2.2, z:mid.z+n.z*x*sd, s:1.25, ry:Math.atan2(n.x,n.z)+Math.PI/2, c:[0xb83a22,0xe2a83c,0xeadcc0,0x7a3a28,0x41606e][(R()*5)|0]});
+    for(const sd of [-1,1]) for(let x=1.6;x<LA(sd)-4;x+=3.1) L.rag.push({x:mid.x+n.x*x*sd, y:by-2.2, z:mid.z+n.z*x*sd, s:1.25, ry:Math.atan2(n.x,n.z)+Math.PI/2, c:[0xb83a22,0xe2a83c,0xeadcc0,0x7a3a28,0x41606e][(R()*5)|0]});
     // the gate's shadow across the road and the pan: its girder, its skull
     { const hl=Math.hypot(WS_LAMP.x,WS_LAMP.z), dx=-WS_LAMP.x/hl*(GH/WS_LAMP.y*hl), dz=-WS_LAMP.z/hl*(GH/WS_LAMP.y*hl);
-      const a=s.p.clone().addScaledVector(n,-LAT-4), b=s.p.clone().addScaledVector(n,LAT+4), w=f.clone().multiplyScalar(2.2);
+      const a=s.p.clone().addScaledVector(n,-Lm-4), b=s.p.clone().addScaledVector(n,L1+4), w=f.clone().multiplyScalar(2.2);
       SHL.push({poly:[[a.x+dx-w.x,a.z+dz-w.z],[b.x+dx-w.x,b.z+dz-w.z],[b.x+dx+w.x,b.z+dz+w.z],[a.x+dx+w.x,a.z+dz+w.z]]}); SHL.push({x:s.p.x+dx*1.3,z:s.p.z+dz*1.3,r:9,h:0}); } }
   // — the price tower beside the straight's approach, facing whoever is coming —
   { const s=at(0.958), sp=spot(ix(0.958),out,22), gy=wsGY(sp.x,sp.z), back=at(0.93), face=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize();
@@ -49838,8 +49891,8 @@ function wsDress(){
     const V=new T.Vector3(); for(const [k,y,w,h] of [['gas',50,14,7],['price',42.5,15,7.2],['lol',35,15,7.2]]){ V.set(0,y,0.7).applyMatrix4(base); signs.push(wsSignQuad(k,w,h,V.clone(),face)); }
     SHL.push({x:sp.x,z:sp.z,r:1.6,h:56,tip:5}); }
   // — the depot's tanks behind the infield wall, and a jack-knifed tanker on the outside —
-  for(const [u,e,r,h] of [[0.94,48,11,14],[0.965,62,13,17],[0.99,44,9,12]]){ const sp=spot(ix(u),iS,e+r), gy=wsGY(sp.x,sp.z);
-    if(!free(sp.x,sp.z,r+2)) continue;
+  for(const [u,e,r,h] of [[0.935,48,11,14],[0.958,74,13,17],[0.982,96,9,12]]){ const sp=spot(ix(u),iS,e+r), gy=wsGY(sp.x,sp.z);
+    if(!freeAny(sp.x,sp.z,r+2)) continue;
     set.push({g:new T.CylinderGeometry(r,r,h,22), m:bwM(sp.x,gy+h/2-0.5,sp.z,1), c:0xe2d6bc}); set.push({g:new T.CylinderGeometry(r+0.2,r+0.2,h*0.22,22), m:bwM(sp.x,gy+h*0.55,sp.z,1), c:WS.RED});
     set.push({g:new T.CylinderGeometry(r*0.96,r,1.4,22), m:bwM(sp.x,gy+h+0.2,sp.z,1), c:0xb8ac98}); SHL.push({x:sp.x,z:sp.z,r,h}); }
   { const sp=spot(ix(0.04),out,44), gy=wsGY(sp.x,sp.z);
@@ -49859,7 +49912,7 @@ function wsDress(){
   // — pumpjacks nodding on the pan: by the high road, inside the start, and round the refinery —
   const pump=(x,z,ry)=>{ if(!free(x,z,13)) return; const y=wsGY(x,z), c=R()<0.5?WS.YELP:WS.RUST; L.pumpS.push({x, y:y-0.3, z, s:1.5, ry, c});
     L.pumpB.push({x, y:y-0.3+13.4*1.5, z, s:1.5, ry, c, ph:R()*6.3, w:(1.1+R()*0.35)}); SHL.push({x,z,r:4,h:18,tip:0.6}); };
-  for(const [u,side,e] of [[0.1,out,60],[0.135,out,105],[0.17,out,72],[0.24,out,90],[0.97,iS,120],[0.02,iS,150],[0.79,iS,70],[0.84,iS,95]]){ const sp=spot(ix(u),side,e); pump(sp.x,sp.z,R()*6.3); }
+  for(const [u,side,e] of [[0.1,out,60],[0.135,out,105],[0.17,out,72],[0.24,out,90],[0.97,iS,150],[0.02,iS,150],[0.79,iS,150],[0.84,iS,95]]){ const sp=spot(ix(u),side,e); pump(sp.x,sp.z,R()*6.3); }
   // — the refinery beyond the start straight: tanks, two columns, a derrick and the flare, its smoke leaning off the storm —
   { const cx=560, cz=-860, gy=wsGY(cx,cz), M=(x,z)=>[cx+x, wsGY(cx+x,cz+z), cz+z];
     for(const [x,z,r,h,c] of [[-60,30,22,22,0xe2d6bc],[-12,48,18,18,0xc8c4bc],[30,22,24,26,0xe2d6bc],[-40,-24,16,15,WS.RUSTL],[78,60,14,14,0xc8c4bc]]){ const [X,Y,Z]=M(x,z);
@@ -49883,7 +49936,7 @@ function wsDress(){
     hulk(sp.x+sx*9.5, sp.z+cx*9.5, ry+Math.PI/2*(R()<0.5?1:-1), 'nose', pal[(R()*pal.length)|0]);
     for(let k=0;k<3;k++){ const an=R()*6.3, r=10+R()*4; if(free(sp.x+Math.cos(an)*r,sp.z+Math.sin(an)*r,2.5)) tyres(sp.x+Math.cos(an)*r, sp.z+Math.sin(an)*r, 2+(R()*4|0)); }
     if(R()<0.7) drum(sp.x-sx*7, sp.z-cx*7, WS.RUST, false, true); };
-  for(const [u,side,e] of [[0.615,out,26],[0.675,iS,34],[0.712,out,30],[0.765,out,24],[0.8,iS,30],[0.875,out,28]]) pile(u,side,e);
+  for(const [u,side,e] of [[0.578,out,58],[0.675,iS,34],[0.738,out,30],[0.765,out,24],[0.742,iS,32],[0.875,out,28]]) pile(u,side,e);
   // — the billboards, each where a straight ends, facing whoever is coming, set back past the windrow —
   const bill=(u,side,e,k,w,h,lift)=>{ const i=ix(u), sp=spot(i,side,e), gy=wsGY(sp.x,sp.z), back=SAMP[(i-26+N)%N], face=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize();
     if(!free(sp.x,sp.z,w*0.5+2)) return;
@@ -49894,6 +49947,27 @@ function wsDress(){
     signs.push(wsSignQuad(k,w,h,new T.Vector3(0,lift+h/2,0.32).applyMatrix4(base),face)); SHL.push({poly:null,x:sp.x,z:sp.z,r:w*0.42,h:top,tip:1}); };
   bill(0.905,out,26,'fuel',42,10.5,15); bill(0.135,out,30,'brakes',40,10,16); bill(0.255,out,24,'limit',16,8,14); bill(0.425,out,24,'pipe',38,9.5,13);
   bill(0.648,out,28,'wrecks',36,9,14); bill(0.835,out,26,'nowhere',42,10.5,15);
+  // — THE TIGHT TURNS' CHEVRONS: along the outside of each, from 50 before its entry (80 before the hairpin) to its exit, salvaged plates on posts, oil-black in a
+  //   rusted rim with a fat chevron in fuel yellow pointing the way the road goes, each turned to the traffic coming at it and standing past
+  //   the windrow, clear of the outer wall; before the hairpin, a board of the course's own advice. One instanced draw (wsChevrons) —
+  { const chev=[], cells=[], w=k=>((k%N)+N)%N, CW=11.5, CH=12.6;
+    const place=(ki,side,e,W,Hh,cell,mirror,backK)=>{ const sp=spot(ki,side,e), back=SAMP[w(ki-backK)], f=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize(), r=new T.Vector3(f.z,0,-f.x);
+      if(!(freeAny(sp.x+r.x*W*0.5,sp.z+r.z*W*0.5,1) && freeAny(sp.x-r.x*W*0.5,sp.z-r.z*W*0.5,1) && freeAny(sp.x,sp.z,1))) return null;
+      chev.push({x:sp.x, y:wsGY(sp.x,sp.z)-0.4, z:sp.z, s:mirror?-W:W, sy:Hh, sz:12, ry:Math.atan2(f.x,f.z), c:0xffffff}); cells.push(cell[0],cell[1]);
+      SHL.push({x:sp.x,z:sp.z,r:W*0.4,h:Hh,tip:1}); return sp; };
+    for(const Tn of F.turns){ let last=null;
+      for(let k=Tn.c0;k<=Tn.i1+4;k++){ const ki=w(k), sp=spot(ki,-Tn.side,11); if(last && Math.hypot(sp.x-last.x,sp.z-last.z)<13.5) continue;
+        last=place(ki,-Tn.side,11,CW,CH,[0,0.375],Tn.side<0,18)||last; } }
+    const hp=F.turns.slice().sort((a,b)=>a.r-b.r)[0]; if(hp) place(w(hp.i0-22),-hp.side,15,24,16.1,[0.375,0.625],false,26);   // BRAKES OPTIONAL. WALL NOT.
+    const m=wsBatch(wsGeoChev(), chev, 'wsChevrons', wsChevMat(wsChevTex())); if(m) m.geometry.setAttribute('aCell', new T.InstancedBufferAttribute(new Float32Array(cells),2)); }
+  // — ...and kerbs through them: red and bone blocks a sample long down both edges of the deck, lying on it (a marking, as paint is) —
+  { const P=[], C=[], red=bwLin(WS.RED), bone=bwLin(0xe8dcc4), w=k=>((k%N)+N)%N;
+    for(const Tn of F.turns) for(const sd of [1,-1]) for(let k=Tn.i0-6;k<Tn.i1+6;k++){ const A=SAMP[w(k)], B=SAMP[w(k+1)], c=(k&1)?red:bone;
+      const q=(S,l)=>[S.p.x+S.bn.x*sd*l, S.p.y+S.bn.y*sd*l+0.12, S.p.z+S.bn.z*sd*l], a=q(A,HW-2.8), b=q(A,HW), c2=q(B,HW-2.8), d=q(B,HW);
+      P.push(...a,...b,...c2, ...b,...d,...c2); for(let v=0;v<6;v++) C.push(c.r,c.g,c.b); }
+    if(P.length){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.computeVertexNormals();
+      const m=new T.Mesh(g, new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
+      m.name='wsKerbs'; m.frustumCulled=false; G.add(m); } }
   // — rocks out on the pan, and skulls on posts at the edge of the infield —
   for(let q=0;q<170;q++){ const a=R()*6.283, r=260+R()*1100, x=F.cx+Math.cos(a)*r, z=F.cz+Math.sin(a)*r; if(free(x,z,18)) rock(x,z,2.5+R()*R()*9); }
   // — the culvert, and the flanges at its mouths; its floor in shade, with pools of sun under the holes —
