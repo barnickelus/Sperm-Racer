@@ -549,6 +549,20 @@
   .dk-tag span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
   .dk-mark{display:none;font-size:15px;font-weight:800;letter-spacing:.16em;color:var(--bone);white-space:nowrap;}
   .dk-mark b{color:var(--signal);font-weight:800;}
+  /* the origin story's door (see ORIGIN): a small pill in the Classic deck's top bar, and one on the Horizon deck's sky beside the title */
+  .ogbtn{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;margin-left:auto;padding:0 10px 0 9px;border-radius:11px;border:1px solid var(--edge);background:var(--pane);color:var(--signal);
+    font:700 10px/1.12 'Space Mono',ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .ogbtn::before{content:"";position:absolute;inset:-5px -3px;}   /* (the touch target: 44px tall) */
+  .ogbtn svg{flex:none;width:11px;height:11px;fill:currentColor;}
+  .ogbtn span{display:block;width:min-content;}                    /* (two short lines: it takes no more room than the help button) */
+  .ogbtn:hover,.ogbtn:focus-visible{border-color:var(--signal);outline:0;}
+  .ogbtn.hz{position:absolute;z-index:1;right:var(--hz-gap);top:50%;margin:-17px 0 0;border:1.5px solid var(--hz-gold);background:rgba(14,8,6,.66);color:var(--hz-gold);box-shadow:0 0 10px rgba(255,201,74,.35);font-family:var(--hz-mono);}
+  .ogbtn.hz:hover,.ogbtn.hz:focus-visible{background:var(--hz-gold);color:var(--hz-bg);}
+  .ogbtn.hz.bar{display:none;position:static;margin:0 auto 0 12px;}   /* (the Horizon deck sideways on a phone has no sky: there the door is in the top bar, beside the wordmark) */
+  @media (orientation:landscape) and (max-height:700px){ body.hz .ogbtn.hz.bar{display:inline-flex;} body.hz .hz-wm{margin-right:0;} }
+  /* where the top bar is short of room (a small phone, the Classic deck sideways) the door is its play mark alone */
+  @media (max-width:389px),(orientation:landscape) and (max-width:960px){ .ogbtn:not(.hz) span{display:none;} .ogbtn:not(.hz){padding:0 11px;} }
+  @media (max-width:359px){ .ogbtn.hz span{display:none;} .ogbtn.hz{padding:0 11px;} }
   .dk-help{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--pane);color:var(--signal);
     font-size:20px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07);}
@@ -2465,6 +2479,7 @@
       <header class="dk-head">
         <div class="dk-tag"><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><ellipse cx="8" cy="11.5" rx="6.4" ry="8.2" fill="#eafff8"/><ellipse cx="5.4" cy="8.2" rx="1.8" ry="2.8" fill="#fff"/><ellipse cx="9.6" cy="15" rx="3.6" ry="2.4" fill="#bfeee0" opacity=".7"/></svg><span>first to the egg wins</span></div>
         <div class="dk-mark" aria-hidden="true">RACE <b>WARS</b></div>
+        <button class="ogbtn nojoy" id="originbtn" aria-label="Watch the origin story: a short film" title="The origin story: a short film"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L11 6z"/></svg><span>Origin story</span></button>
         <button class="dk-help nojoy" id="helpbtn" aria-label="How to play" title="How to play">?</button>
       </header>
       <section class="dk-hero" aria-label="Race Wars">
@@ -2545,11 +2560,12 @@
   <div class="hzdeck" id="hzdeck">
     <header class="hz-top">
       <div class="hz-wm" aria-hidden="true">sperm racer<i>.</i></div>
+      <button class="ogbtn hz bar nojoy" id="originbtn3" aria-label="Watch the origin story: a short film" title="The origin story: a short film"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L11 6z"/></svg><span>Origin story</span></button>
       <span class="hz-slot" data-slot="quick"></span>
       <span class="hz-slot" data-slot="helpbtn"></span>
     </header>
     <div class="hz-l">
-      <div class="hz-hero"><h1 class="hz-title" aria-label="Race Wars"><span>race</span> <span>wars<i>.</i></span></h1></div>
+      <div class="hz-hero"><h1 class="hz-title" aria-label="Race Wars"><span>race</span> <span>wars<i>.</i></span></h1><button class="ogbtn hz nojoy" id="originbtn2" aria-label="Watch the origin story: a short film" title="The origin story: a short film"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L11 6z"/></svg><span>Origin story</span></button></div>
       <p class="hz-tag">First to the egg wins.</p>
       <section class="hz-row c1" aria-label="Your racer">
         <i class="hz-no" aria-hidden="true">01</i>
@@ -119669,18 +119685,20 @@ const ORIGIN=(function(){
   const lb=(i,t)=>(t-SEC[i].t0)*SEC[i].bpm/60;                                              // a section's own beat at t
 
   // ---------- the cast: who mutates, in what order, and what each was carrying (the game's words: a joke about the character) ----------
-  // gag: what it does with its two seconds. 'pass' = its kit's own answer to a pass (the hat tip, the shield, the finger heart);
-  // 'win' = its party piece at the line; a phrase name = one of the actor's (NEO_MOVES); face: the expression it lands with
+  // gag: what it does with its two seconds, always its kit's own business: 'x:<name>' one of its expressions (the hat tip, the royal wrist), 'win' its
+  // party piece at the line (the spear and the shield, the bottle), 'boost' what a boost does to it (the stacks' column of flame, the headphones going
+  // up), 'idle' what it does while it waits (the jug band; boff sets its bar so the jug comes up on the POP), 'a:<name>' one of the actor's phrases.
+  // face: the expression it lands with; bg: the hue behind it
   const CAST=[
-    {id:'hillbillyJr', vial:'07', carries:['a straw hat','a jug marked XXX','the urge to holler'], gag:'win', face:'glee'},
-    {id:'spartan',     vial:'12', carries:['a helmet','a shield','three words a year'], gag:'pass', face:'smug'},
-    {id:'juanJr',      vial:'19', carries:['a moustache with ambitions','a hat to match'], gag:'pass', face:'smug'},
-    {id:'pharaoh',     vial:'23', carries:['a crown','a pet cobra','no idea how to queue'], gag:'pass', face:'smug'},
-    {id:'sledge',      vial:'31', carries:['loud pipes','a short fuse','one lizard'], gag:'pass', face:'haha'},
-    {id:'junseo',      vial:'38', carries:['perfect hair','a late set','no doubts at all'], gag:'pass', face:'smug'},
-    {id:'kingShot',    vial:'44', carries:['a cape','a title belt','an entrance'], gag:'regal', face:'smug'},
-    {id:'rayBegay',    vial:'52', carries:['a good hat','mirror shades','nerves of ice'], gag:'pass', face:'sly'},
-    {id:'kasiJr',      vial:'60', carries:['loud paint','a louder wink','room for one more'], gag:'pass', face:'smug'},
+    {id:'hillbillyJr', vial:'07', carries:['a straw hat','a jug marked XXX','the urge to holler'], gag:'idle', face:'glee', bg:205, boff:14},
+    {id:'spartan',     vial:'12', carries:['a helmet','a shield','three words a year'], gag:'win', face:'smug', bg:356},
+    {id:'juanJr',      vial:'19', carries:['a moustache with ambitions','a hat to match'], gag:'x:pass', face:'smug', bg:168},
+    {id:'pharaoh',     vial:'23', carries:['a crown','a pet cobra','no idea how to queue'], gag:'x:flick', face:'smug', bg:232},
+    {id:'sledge',      vial:'31', carries:['loud pipes','a short fuse','one lizard'], gag:'boost', face:'haha', bg:22},
+    {id:'junseo',      vial:'38', carries:['perfect hair','a late set','no doubts at all'], gag:'boost', face:'smug', bg:276},
+    {id:'kingShot',    vial:'44', carries:['a cape','a title belt','an entrance'], gag:'win', face:'smug', bg:150},
+    {id:'rayBegay',    vial:'52', carries:['a good hat','mirror shades','nerves of ice'], gag:'boost', face:'sly', bg:338},
+    {id:'kasiJr',      vial:'60', carries:['loud paint','a louder wink','room for one more'], gag:'boost', face:'smug', bg:48},
   ];
   const SLOT=6, POPB=2, NSLOT=CAST.length, MONT0=SLOT*NSLOT, MUT=2, BRK=3, TTL=4;       // a mutation: six beats, the POP on its third
   const slotT=k=>tOf(MUT,SLOT*k), popT=k=>tOf(MUT,SLOT*k+POPB);
@@ -119725,13 +119743,14 @@ const ORIGIN=(function(){
   // at the place the shot has put it
   function sync(M, dt, now){
     const o=M.o, r=M.r, ud=o.userData;
+    if(M.late) for(const L of M.late) if(L.sv){ L.node.position.y=L.py; L.node.scale.copy(L.sc); L.node.visible=L.vis; L.sv=false; }   // (what the film did to a late prop last tick is undone before its kit moves it)
     r._glance+=(M.glance-r._glance)*Math.min(1,6*dt); r.head=M.yaw;
     socialLook(r,o,dt,false); const lk=r._lk, p=lk?lk.pp:0, ms=M.sc;
     o.scale.set(ms*M.sx*(1-0.5*p), ms*M.sy*(1+p), ms*M.sx*(1-0.5*p));
     o.rotation.set(M.pitch, M.yaw+(lk?lk.tw:0), M.roll, 'YXZ');
     o.position.set(OX+M.x, M.y+(lk&&lk.hy>0?lk.hy:0), OZ+M.z);
     if(lk) poseLook(o, lk);
-    r.phase+=dt*4; r.flick=Math.max(0,r.flick-dt*1.6);
+    r.phase+=dt*4; r.flick=Math.max(0,r.flick-dt*1.6); if(r.boostT>0) r.boostT=Math.max(0,r.boostT-dt);
     if(ud.flow) ud.flow.defer=true;
     wiggleTail(o, r.phase, M.amp*(1+1.4*r.flick), 0, null);
     const mo=ud.mouth, mb=ud.mouthBase;
@@ -119742,11 +119761,14 @@ const ORIGIN=(function(){
     if(ud.scarf) updateScarf(o,r,now);
     if(ud.flow) flowFlush(o, dt);
     if(r.celebT>0){ r.celebT-=dt; o.position.y+=Math.abs(Math.sin(now*7))*2.2; o.rotation.y+=Math.sin(now*4.5)*0.35; o.rotation.z+=Math.sin(now*4.5+1)*0.15; }   // (the generic finish bounce a Neo rig takes back out: see neoTick)
-    // a prop that arrives late (the hat that lands, the helmet that clangs on): dropped in from above after the kit has placed it
-    if(M.late){ for(const L of M.late){ const q=L.node; if(!q) continue; const u=(now-NOW0-L.t0)/L.dur;
-        if(u<0){ q.visible=false; continue; } q.visible=true; if(u>=1.6) continue;
-        const fall=u<1 ? (1-u)*(1-u) : 0, bnc=u>=1 ? Math.sin((u-1)/0.6*Math.PI)*Math.exp(-(u-1)*4)*0.12 : 0;
-        q.position.y+=L.h*fall+L.h*bnc*0.2; if(u>=1){ q.scale.y*=1-bnc; } } }
+    // a prop that arrives late (the hat that lands, the helmet that clangs on, the moustache that curls out), after its kit has placed it:
+    // 'drop' falls in from above and lands with a bounce, 'grow' swells out of nothing
+    if(M.late) for(const L of M.late){ const q=L.node, u=(now-NOW0-L.t0)/L.dur; if(u>=1.7) continue;
+      L.py=q.position.y; L.sc.copy(q.scale); L.vis=q.visible; L.sv=true;
+      if(u<0){ q.visible=false; continue; }
+      if(L.kind==='grow'){ q.scale.multiplyScalar(Math.max(0.001,back(u))); continue; }
+      const fall=u<1 ? (1-u)*(1-u) : 0, w=u>=1 ? Math.sin((u-1)/0.7*Math.PI*2)*Math.exp(-(u-1)*5) : 0;
+      q.position.y+=L.h*fall+0.5*Math.max(0,w); q.scale.y*=1-0.22*w*(u>=1?1:0); }
   }
   // the beat the rigs hear: written from the film's tempo map before each model ticks (a model may carry an offset, so its own bar starts where its shot does)
   function setClock(now, beats, rate){ const C=DBC; C.t=now; C.beats=beats; C.k=0; C.kWant=0; C.rate=rate; C.rv=0; C.e=0; C.bar=((beats%4)+4)%4; C.phase=C.bar%1; C.bpm=rate*60; C.src='internal'; C.h=null; C.aH=null; C.real=performance.now()/1000; C.still=0; }
@@ -119768,7 +119790,7 @@ const ORIGIN=(function(){
   // the cast is built again to go back in time (the rigs are springs: their past cannot be unwound, only replayed)
   function rebuildCast(){ for(const M of S.models){ attach(M,null); disposeObject(M.o); } S.models.length=0; buildCast(); cueSheet(); resetSim(); }
   function buildCast(){ S.blank=mkModel('neoProto', 0, true); S.models.push(S.blank); fitOf(S.blank);
-    S.cast=CAST.map((c,i)=>{ const M=mkModel(c.id, i+1, false); M.c=c; S.models.push(M); fitOf(M); lateProps(M); return M; }); }
+    S.cast=CAST.map((c,i)=>{ const M=mkModel(c.id, i+1, false); M.c=c; M.boff=c.boff||0; S.models.push(M); fitOf(M); lateProps(M); return M; }); }
   function seek(t){ t=cl(t,0,LEN); const n=Math.floor(t*HZ+1e-6); if(n<simN) rebuildCast(); let guard=0; while(simN<n){ step(); if(++guard>20000) break; } tNow=t; }
 
   // ---------- the sets: painted cutouts on planes (a multiplane camera's cels), with the real models between them ----------
@@ -119844,9 +119866,7 @@ const ORIGIN=(function(){
     ring(g,w){ circ(g,w/2,w/2,w*0.4); fs(g,null,w*0.07,'#fff'); },
     dot(g,w){ circ(g,w/2,w/2,w*0.4); fs(g,'rgba(255,255,255,.28)',w*0.08,'#fff'); circ(g,w*0.38,w*0.36,w*0.08); fs(g,'#fff'); },
     burst(g,w){ const c=w/2, n=13; g.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n-0.2, r=(i%2?0.56:0.94)*c*(0.92+0.1*hash(i)); g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r); } g.closePath(); fs(g,'#fff',14); },
-    edge(g,w,h){ for(const [x0,x1] of [[0,w*0.2],[w,w*0.8]]){ const q=g.createLinearGradient(x0,0,x1,0); q.addColorStop(0,'rgba(225,248,255,.7)'); q.addColorStop(0.5,'rgba(200,240,255,.18)'); q.addColorStop(1,'rgba(200,240,255,0)'); g.fillStyle=q; g.fillRect(Math.min(x0,x1),0,w*0.2,h); }
-      g.strokeStyle='rgba(255,255,255,.5)'; g.lineCap='round'; g.lineWidth=16; g.beginPath(); g.moveTo(w*0.115,h*0.1); g.lineTo(w*0.115,h*0.5); g.stroke(); g.lineWidth=12; g.beginPath(); g.moveTo(w*0.115,h*0.56); g.lineTo(w*0.115,h*0.62); g.stroke();
-      g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=8; g.beginPath(); g.moveTo(w*0.9,h*0.45); g.lineTo(w*0.9,h*0.86); g.stroke(); },
+    edge(g,w,h){ for(const [x0,x1] of [[0,w*0.24],[w,w*0.76]]){ const q=g.createLinearGradient(x0,0,x1,0); q.addColorStop(0,'rgba(232,250,255,.8)'); q.addColorStop(0.35,'rgba(210,244,255,.3)'); q.addColorStop(1,'rgba(200,240,255,0)'); g.fillStyle=q; g.fillRect(Math.min(x0,x1),0,w*0.24,h); } },
     cracks(g,w,h){ const R=rng(21); for(const [sx,sy,a0] of [[0,h*0.3,0.3],[w,h*0.6,Math.PI+0.2],[w*0.25,0,1.4],[w*0.8,h,-1.9]]){
         const walk=(x,y,a,len,lw,dep)=>{ g.beginPath(); g.moveTo(x,y); for(let i=0;i<len;i++){ a+=(R()-0.5)*1.1; x+=Math.cos(a)*w*0.05; y+=Math.sin(a)*w*0.05; g.lineTo(x,y); if(dep<2 && R()<0.3) { g.stroke(); walk(x,y,a+(R()<0.5?0.9:-0.9),3,lw*0.7,dep+1); g.beginPath(); g.moveTo(x,y); g.lineWidth=lw; } } g.stroke(); };
         g.strokeStyle='rgba(255,255,255,.9)'; g.lineJoin='round'; g.lineCap='round'; g.lineWidth=7; walk(sx,sy,a0,5,7,0); } },
@@ -119855,6 +119875,9 @@ const ORIGIN=(function(){
     brick(g,w,h){ g.fillStyle='#123452'; g.fillRect(0,0,w,h); g.strokeStyle='#0b2238'; g.lineWidth=5; for(let r=0;r<4;r++){ const y=r*h/4; g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); for(let c=0;c<2;c++){ const x=(c+(r%2)*0.5)*w/2; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+h/4); g.stroke(); } } },
     mouth(g,w){ const c=w/2; circ(g,c,c,c*0.93); fs(g,'#7d98a8',11); circ(g,c,c,c*0.76); const q=g.createRadialGradient(c,c*1.1,0,c,c,c*0.76); q.addColorStop(0,'#127a70'); q.addColorStop(0.5,'#06302f'); q.addColorStop(1,'#020a0c'); fs(g,q,10);
       for(let i=0;i<8;i++){ const a=i*TAU/8+0.2; circ(g,c+Math.cos(a)*c*0.845,c+Math.sin(a)*c*0.845,9); fs(g,'#3d5565',4); } g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); g.arc(c,c,c*0.86,Math.PI*1.1,Math.PI*1.45); g.stroke(); },
+    dusk(g,w,h){ const q=g.createLinearGradient(0,0,0,h); for(const [o,c] of [[0,'#0d0614'],[0.3,'#2a0f2e'],[0.5,'#7a1f3a'],[0.6,'#e4572e'],[0.655,'#ffc94a'],[0.665,'#3a1024'],[1,'#12060e']]) q.addColorStop(o,c); g.fillStyle=q; g.fillRect(0,0,w,h); },
+    egg(g,w){ const c=w/2; g.beginPath(); g.ellipse(c,c,c*0.62,c*0.86,0,0,TAU); const q=g.createRadialGradient(c*0.8,c*0.7,0,c,c,c*0.9); q.addColorStop(0,'#ffffff'); q.addColorStop(0.6,'#fff3d6'); q.addColorStop(1,'#f3c98a'); fs(g,q,9);
+      g.beginPath(); g.ellipse(c*0.74,c*0.6,c*0.13,c*0.2,-0.4,0,TAU); fs(g,'rgba(255,255,255,.9)'); },
     plate(txt){ return (g,w,h)=>{ rr(g,6,6,w-12,h-12,12); fs(g,'#ffd21f',8); vicText(g,txt,w/2,h/2+2,{f:'cond',s:h*0.56,fill:INK,al:'c',mw:w-40,ls:0.08}); }; },
   };
   // the board: "this vault has gone NNNN days without incident". Repainted only when what it shows changes (digits, and a flap part-way over)
@@ -119880,7 +119903,7 @@ const ORIGIN=(function(){
       S.ext.neonGlow=quad(TEX_GLOW,90,40,0,66,0.3,{g,add:true,color:0x2fd0ff,op:0.5,ro:-18}); S.ext.neon=quad(tex(1024,256,P.neon),46,11.5,0,66,0.5,{g,ro:-17});
       S.ext.lamp=quad(TEX_GLOW,26,26,0,20.4,0.6,{g,add:true,color:0xffc46a,op:0.55,ro:-16});
       S.ext.hglow=quad(TEX_GLOW,22,22,11.8,8.8,0.7,{g,add:true,color:0x8dff3a,op:0,ro:-15});
-      S.ext.drum=quad(tex(256,256,P.drum),7.4,7.4,-40,3.7,1.2,{g,ro:-12});
+      S.ext.drum=quad(tex(256,256,P.drum),9.4,9.4,-40,4.7,1.2,{g,ro:-12});
       S.ext.flap=quad(tex(256,128,P.flap),9.2,6.6,11.8,8.8,1.6,{g,ro:-11}); }
     // -- the vault: the wall of shelves, a swimmer in every vial (one model, drawn once to a small target, shown in all of them), the glass
     { const g=G('vault'); S.vault={};
@@ -119899,7 +119922,8 @@ const ORIGIN=(function(){
       quad(null,400,70,0,(VR/2)*VDY+35,-0.5,{g,a:false,color:0x0d2843,ro:-29});
       const c=document.createElement('canvas'); c.width=c.height=512; const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.minFilter=T.LinearFilter; t.generateMipmaps=false; S.tex.push(t); S.cans.push(c);
       S.board={g:c.getContext('2d'), tex:t, key:'', y:(VR/2)*VDY+30}; S.board.q=quad(t,30,30,0,S.board.y,0.6,{g,ro:-20});
-      S.vault.streak=quad(X.vign,7,26,0,S.board.y+60,1.4,{g,color:0xffd21f,op:0,ro:-9}); paintBoard('4015',-1,0); }
+      S.vault.streak=quad(X.vign,7,26,0,S.board.y+60,1.4,{g,color:0xffd21f,op:0,ro:-9}); paintBoard('4015',-1,0);
+      S.vault.pops=[]; for(let i=0;i<6;i++) S.vault.pops.push(quad(X.burst,10,10,0,0,1.3,{g,color:0xf4ffd0,op:0,ro:-8})); }
     // -- inside one vial: where a swimmer becomes somebody
     { const g=G('mut'); S.mut={};
       S.mut.bg=quad(X.vign,420,420,0,6,-60,{g,a:false,ro:-30}); S.mut.rays=quad(X.rays,300,300,0,6,-55,{g,ro:-28,op:0}); S.mut.halo=quad(TEX_GLOW,44,44,0,5,-12,{g,add:true,ro:-26,op:0.6});
@@ -119908,11 +119932,13 @@ const ORIGIN=(function(){
       S.mut.edge=quad(tex(512,512,P.edge),1,1,0,0,-8,{g:S.cam,front:true,ro:30,op:0}); S.mut.crack=quad(tex(512,512,P.cracks),1,1,0,0,-8,{g:S.cam,front:true,ro:31,op:0}); }
     // -- the pipe: its mouth in the wall, and the inside of it
     { const g=G('pin'); S.pin={}; quad(tex(256,256,P.brick,[10,10]),300,300,0,10,-2,{g,a:false,ro:-30}); quad(null,400,60,0,-36,-1,{g,a:false,color:0x071a2c,ro:-29});
-      quad(TEX_GLOW,70,40,0,-6,-0.5,{g,add:true,color:0x8dff3a,op:0.6,ro:-28}); S.pin.mouth=quad(tex(512,512,P.mouth),34,34,0,14,0,{g,ro:-20}); quad(tex(512,128,P.plate('OVERFLOW')),20,5,0,35.5,0.2,{g,ro:-19}); }
+      quad(TEX_GLOW,70,40,0,-6,-0.5,{g,add:true,color:0x8dff3a,op:0.6,ro:-28}); S.pin.mouth=quad(tex(512,512,P.mouth),40,40,0,13,0,{g,ro:-20}); quad(tex(512,128,P.plate('OVERFLOW')),20,5,0,37.5,0.2,{g,ro:-19}); }
     { const g=G('pipe'); S.pipe={}; const t=tex(256,256,P.pipe,[6,10]), ge=new T.CylinderGeometry(15,15,520,28,1,true); ge.rotateX(Math.PI/2); S.geos.push(ge);
       const m=new T.MeshBasicMaterial({map:t, side:T.BackSide, fog:false}); S.mats.push(m); const tube=new T.Mesh(ge,m); tube.position.set(0,5,-200); tube.renderOrder=-30; tube.frustumCulled=false; g.add(tube); S.pipe.t=t;
       S.pipe.end=quad(TEX_GLOW,60,60,0,5,-440,{g,add:true,color:0xbfffe0,op:0.9,ro:-29}); S.pipe.streak=[]; for(let i=0;i<10;i++) S.pipe.streak.push(quad(null,0.18,1,0,0,0,{g,color:0xeafff8,op:0.5,ro:-10})); }
-    { const g=G('title'); S.title={}; S.title.bg=quad(X.vign,420,420,0,0,-60,{g,a:false,color:0x3a1206,ro:-30}); S.title.rays=quad(X.rays,320,320,0,8,-55,{g,ro:-28,color:0xff8a1e,op:0.5}); }
+    // -- the title: the egg on the horizon, where they have been heading ever since
+    { const g=G('title'), Tt=S.title={}; Tt.sky=quad(tex(64,512,P.dusk),460,300,0,10,-60,{g,a:false,ro:-30}); Tt.rays=quad(X.rays,330,330,0,-3,-55,{g,ro:-28,color:0xffb23c,op:0.5,add:true});
+      Tt.glow=quad(TEX_GLOW,74,74,0,-3,-50,{g,add:true,color:0xffd98a,op:0.85,ro:-27}); Tt.egg=quad(tex(256,256,P.egg),19,25,0,-3,-48,{g,ro:-26}); }
   }
 
   // ---------- the shots (film seconds), and who is on stage where at every tick ----------
@@ -119922,27 +119948,28 @@ const ORIGIN=(function(){
     sh('mont',tOf(MUT,MONT0),tOf(BRK,0)); sh('burst',tOf(BRK,0),tOf(BRK,8)); sh('pin',tOf(BRK,8),tOf(BRK,14)); sh('pipe',tOf(BRK,14),tOf(TTL,0)); sh('title',tOf(TTL,0),LEN+1); }
   const shotAt=t=>{ for(const s of SH) if(t<s.t1) return s; return SH[SH.length-1]; };
   const BEATS={ext:'cold', vault:'cold', street:'accident', board:'accident', flood:'accident', mut:'mutation', mont:'mutation', burst:'breakout', pin:'breakout', pipe:'breakout', title:'title'};
-  const OUT=[[0,-27,9],[2,27,0],[4,-9,-9],[1,9,9],[5,27,-9],[3,-27,-9]];                       // the breakout: who leaves which vial (cast index, the vial's place on the rack)
-  const DIVE=[3,6,7,8,0], RUN=[[0,-5.6,2.2,9],[1,5.6,2.2,9],[2,0,6.5,-9],[4,-10,3.2,-20],[5,10,3.2,-20]], LAP=[[6,-13,0],[7,-22,0.7],[8,-6,1.4]];
+  const OUT=[[0,-18,9],[2,18,0],[4,0,-9],[1,0,18],[5,18,-18],[3,-18,-9]];                       // the breakout: who leaves which vial (cast index, the vial's place on the rack)
+  const DIVE=[3,6,7,8,0], RUN=[[0,-5.6,2.2,9],[1,5.6,2.2,9],[2,0,6.5,-9],[4,-10,3.2,-20],[5,10,3.2,-20]], LAP=[[6,-19,0],[8,-24,1.0],[7,-20,2.0],[3,-25,3.0]];
   const MUT_YAW=0.5;
   function stageAt(ts){
     const sh=shotAt(ts), tl=ts-sh.t0, B=S.blank;
     for(const M of S.models){ M.on=false; M.sx=M.sy=1; M.sc=1; M.pitch=M.roll=0; M.glance=0; M.amp=2.4; M.x=M.y=M.z=0; M.yaw=0; M.r.spd=0; }
     switch(sh.id){
       case 'ext': case 'vault': case 'street': case 'board': case 'flood': case 'mont':
-        B.on='imp'; B.yaw=0.95; if(sh.id==='flood' && tl>1.2){ const u=sm((tl-1.2)/1.5); B.sx=1+0.03*Math.sin(ts*40)*u; B.sy=1-0.03*Math.sin(ts*40)*u; } break;
+        B.on='imp'; B.yaw=0.6; if(sh.id==='flood' && tl>1.2){ const u=sm((tl-1.2)/1.5); B.sx=1+0.03*Math.sin(ts*40)*u; B.sy=1-0.03*Math.sin(ts*40)*u; } break;
       case 'mut': { const k=sh.k, M=S.cast[k], tp=popT(k)-sh.t0;
         if(tl<tp){ const u=tl/tp, e=u*u; B.on='main'; B.yaw=MUT_YAW; B.sc=1+0.16*e; B.sx=1+0.07*Math.sin(tl*44)*e; B.sy=1-0.07*Math.sin(tl*44)*e+0.04*Math.sin(tl*71)*e; B.roll=0.1*Math.sin(tl*31)*e; B.x=0.3*Math.sin(tl*57)*e; B.amp=2.4+5*e; }
         else { const v=tl-tp; M.on='main'; M.sc=0.5+0.5*back(v/0.34); M.yaw=MUT_YAW-0.4*(1-eo(v/0.55)); M.y=1.8*Math.sin(Math.PI*cl(v/0.42,0,1)); M.amp=2.4+3*(1-sm(v/0.6)); }
         break; }
-      case 'burst': for(const [i,[ci,vx,vy]] of OUT.entries()){ const M=S.cast[ci], v=(tl-0.2-0.42*i)/1.15; if(v<0||v>1) continue; const e=ei(v)*0.7+v*0.3, dir=vx<0?-1:vx>0?1:(i%2?1:-1);
-          M.on='main'; M.x=vx+dir*46*e+(vx===0?0:0); M.y=vy-3+34*e+10*Math.sin(Math.PI*v); M.z=2+34*e; M.sc=0.36+1.15*eo(v*1.4); M.yaw=dir*(0.55+0.5*v); M.pitch=-0.3*(1-v); M.roll=-dir*0.25*Math.sin(Math.PI*v); M.amp=5; M.r.spd=120; } break;
-      case 'pin': for(const [i,ci] of DIVE.entries()){ const M=S.cast[ci], v=(tl-0.1-0.33*i)/0.8; if(v<0||v>1) continue; const dir=i%2?1:-1, e=eo(v);
-          M.on='main'; M.x=dir*(34+6*i)*(1-e); M.y=14-34*(1-e)*(1-e)+8*Math.sin(Math.PI*v); M.z=44*(1-e)+1; M.sc=1.05-0.83*ei(v); M.yaw=Math.PI-dir*1.0*(1-e); M.pitch=0.25*(1-v); M.amp=5; M.r.spd=120; } break;
+      case 'burst': for(const [i,[ci,vx,vy]] of OUT.entries()){ const M=S.cast[ci], v=(tl-0.2-0.38*i)/1.0; if(v<0||v>1) continue; const e=ei(v)*0.6+v*0.4, dir=vx<0?-1:vx>0?1:(i%2?1:-1);   // out of its vial and past the camera
+          M.on='main'; M.x=vx+dir*11*e; M.y=vy-2.4+(9-vy*0.8)*e+4*Math.sin(Math.PI*v); M.z=2+0.84*S.camD*e; M.sc=0.42+0.7*eo(v*2.2); M.yaw=dir*(0.5-0.3*v); M.pitch=-0.25*(1-v); M.roll=-dir*0.3*Math.sin(Math.PI*v); M.amp=5; M.r.spd=120; } break;
+      case 'pin': for(const [i,ci] of DIVE.entries()){ const M=S.cast[ci], v=(tl-0.05-0.3*i)/0.95; if(v<0||v>1) continue; const dir=i%2?1:-1, e=eo(v);                                        // from beside the camera into the mouth
+          M.on='main'; M.x=dir*(26+4*i)*(1-e)*(1-e); M.y=13-30*(1-e)*(1-e)+7*Math.sin(Math.PI*v); M.z=0.62*S.camD*(1-e)+1; M.sc=1.25-0.95*ei(v); M.yaw=Math.PI-dir*0.9*(1-e); M.pitch=0.2*(1-v); M.amp=5; M.r.spd=120; } break;
       case 'pipe': { const b=lb(BRK,ts), look=win(b,16,20,0.5,0.4), go=ei((b-20.4)/3.6);
         for(const [j,[ci,x,y,z]] of RUN.entries()){ const M=S.cast[ci]; M.on='main'; M.x=x+0.7*Math.sin(ts*2.3+j*1.9)-(j<2?(j?-1:1)*1.2*look:0); M.y=y+0.6*Math.sin(ts*3.1+j); M.z=z+(j<2?112:70)*go+(j<2?0:4*Math.sin(ts*1.7+j));
             M.roll=0.08*Math.sin(ts*2.3+j*1.9); M.amp=4.4+3*go; M.r.spd=110+60*go; M.yaw=j<2?(j?-1:1)*0.22*look:0; M.glance=j<2?(j?-1:1)*1.15*look:0; } break; }
-      case 'title': for(const [j,[ci,y,dl]] of LAP.entries()){ const M=S.cast[ci], v=(tl-0.5-dl)/4.6; if(v<0||v>1) continue; M.on='main'; M.x=-78+156*v; M.y=y+1.4*Math.sin(ts*3+j*2); M.z=4*j; M.yaw=Math.PI/2-0.5; M.amp=5; M.r.spd=130; M.roll=0.06*Math.sin(ts*3+j*2); } break;
+      case 'title': for(const [j,[ci,y,dl]] of LAP.entries()){ const M=S.cast[ci], v=(tl-0.45-dl)/3.3; if(v<0||v>1) continue; const hw=S.viewW/2+16;                                              // across, under the title, one after another
+          const Pt=S.aspect<1; M.on='main'; M.sc=Pt?1.45:1.0; M.x=-hw+2*hw*v; M.y=(Pt?y:-17-(y+22)*0.5)+1.6*Math.sin(ts*3+j*2); M.z=6+3*j; M.yaw=Math.PI/2-0.62; M.amp=5; M.r.spd=130; M.roll=0.06*Math.sin(ts*3+j*2); } break;
     }
   }
   // the script: what the players are told, and when. Read once into S.cues (sorted); step() fires them as their time comes
@@ -119957,7 +119984,7 @@ const ORIGIN=(function(){
       at(slotT(k),()=>{ X(S.blank).set('eek',9,true); AC(S.blank).play('shiver'); });
       at(popT(k)-0.3,()=>X(S.blank).set('take',2,true));
       at(popT(k),()=>{ const M=S.cast[k]; X(M).set(c.face,0.45,true); M.r.flick=1; });
-      at(popT(k)+0.4,()=>{ const M=S.cast[k]; if(c.gag==='pass') X(M).set('pass',1.5); else if(c.gag==='win'){ M.r.finished=true; M.r.place=1; } else AC(M).play(c.gag); });
+      at(popT(k)+(c.gagAt||0.45),()=>{ const M=S.cast[k], g=c.gag||''; if(g.startsWith('x:')) X(M).set(g.slice(2),c.hold||1.5); else if(g.startsWith('a:')) AC(M).play(g.slice(2)); else if(g==='win'){ M.r.finished=true; M.r.place=1; } else if(g==='boost') M.r.boostT=c.hold||1.3; });
       at(slotT(k+1),()=>{ const M=S.cast[k]; M.r.finished=false; X(M).set(null); });
     }
     at(tOf(MUT,MONT0),()=>X(S.blank).set('eek',999));
@@ -119966,13 +119993,15 @@ const ORIGIN=(function(){
     at(tOf(BRK,16),()=>{ for(const j of [0,1]) X(S.cast[RUN[j][0]]).set('hmm',0.75); });
     at(tOf(BRK,18),()=>{ for(const j of [0,1]) X(S.cast[RUN[j][0]]).set('sly',0.8); });
     at(tOf(BRK,20.2),()=>{ for(const r of RUN){ const M=S.cast[r[0]]; X(M).set('keen',3); AC(M).play('launch'); } });
-    at(tOf(TTL,0),()=>{ for(const r of LAP) X(S.cast[r[0]]).set('glee',9); });
+    at(tOf(TTL,0),()=>{ for(const r of LAP) X(S.cast[r[0]]).set('keen',9); });
     Q.sort((a,b)=>a.t-b.t); S.cues=Q;
   }
-  // a prop that lands after its owner has appeared: [node name, how far above it starts, how long after the POP, how long the fall]
-  const LATE={};
-  function lateProps(M){ const L=LATE[M.id]; if(!L) return; const k=S.cast?S.cast.length:0, tp=popT(CAST.findIndex(c=>c.id===M.id)); M.late=[];
-    for(const [name,h,dl,dur] of L){ let node=null; M.o.traverse(o=>{ if(!node && o.name===name) node=o; }); if(node) M.late.push({node, h, t0:tp+dl, dur}); } }
+  // the props that arrive after their owner: [node name, 'drop' | 'grow', seconds after the POP, how long it takes, (drop) how far above it starts]
+  const LATE={ hillbillyJr:[['clj-hat','drop',0.1,0.24,13]], spartan:[['spa-helmet','drop',0.12,0.2,13],['spa-mane','drop',0.12,0.2,13]], juanJr:[['jj-hat','drop',0.08,0.24,13],['jj-moustache','grow',0.3,0.4]],
+    pharaoh:[['pha-nemes','drop',0.1,0.22,12],['pha-uraeus','grow',0.34,0.3]], sledge:[['sdg-goggles','drop',0.1,0.2,10]], junseo:[['kwn-phones','drop',0.1,0.22,11]], kingShot:[['dkj-crown','drop',0.14,0.24,12]],
+    rayBegay:[['rbj-hat','drop',0.1,0.22,12],['rbj-shades','grow',0.34,0.3]], kasiJr:[['kj-shades','drop',0.1,0.22,10]] };
+  function lateProps(M){ const L=LATE[M.id]; M.late=null; if(!L) return; const tp=popT(CAST.findIndex(c=>c.id===M.id)); M.late=[];
+    for(const [name,kind,dl,dur,h] of L){ let node=null; M.o.traverse(o=>{ if(!node && o.name===name) node=o; }); if(node) M.late.push({node, kind, h:h||0, t0:tp+dl, dur, py:0, sc:new T.Vector3(), vis:true, sv:false}); } }
 
   // ---------- one picture: the set, the camera, the lights and the type, all from t ----------
   const LIN=c=>new T.Color(c).convertSRGBToLinear(), _c1=new T.Color(), _c2=new T.Color();
@@ -120008,18 +120037,19 @@ const ORIGIN=(function(){
         fade=1-sm(t/0.6); break; }
       case 'street': { g.ext.visible=true; mood(S.L,'cold'); const b=lb(1,t), E=S.ext; E.neon.material.opacity=1; E.neonGlow.material.opacity=0.5; E.drum.visible=true;
         // the drum: rolls in, hits the kerb of the door step on beat 4, goes up and over, and drops into the hatch on beat 6
-        let x,y,rot; const R=3.7, hx=11.8, hy=8.8;
+        let x,y,rot; const R=4.7, hx=11.8, hy=8.8;
         if(b<4){ const v=b/4; x=mix(-46,-7.5,v); y=R; rot=-(x+46)/R; }
         else if(b<6){ const v=(b-4)/2; x=mix(-7.5,hx,v); y=mix(R,hy,v)+9*Math.sin(Math.PI*v); rot=-38.5/R-v*9; }
         else { x=hx; y=hy; rot=0; }
-        const inn=sm((b-5.75)/0.3); E.drum.position.set(x, b<6?y:hy-1.5*inn, 1.2); E.drum.rotation.z=rot; E.drum.scale.setScalar(7.4*(1-0.45*inn)); E.drum.material.opacity=1-sm((b-6)/0.12); E.drum.visible=b<6.2;
+        const inn=sm((b-5.75)/0.3); E.drum.position.set(x, b<6?y:hy-1.5*inn, 1.2); E.drum.rotation.z=rot; E.drum.scale.set(9.4*(1-0.5*inn),9.4*(1-0.3*inn),1); E.drum.material.opacity=1-sm((b-6)/0.12); E.drum.visible=b<6.2;
         const sw=b>5.7 ? Math.exp(-(b-5.7)*1.3)*Math.cos((b-5.7)*9) : 0; E.flap.scale.y=6.6*(1-0.55*Math.abs(sw)); E.flap.position.y=8.8+1.5*Math.abs(sw);
         E.hglow.material.opacity=0.85*sm((b-6.4)/1.2);
-        camBox(1, P?19:9.5, 0, 46, 30, {sx:shake(t,tOf(1,4),0.5,0.4)+shake(t,tOf(1,6),0.9,0.5), sy:shake(t,tOf(1,6),0.7,0.5)}); break; }
+        camBox(-1.5, P?17:9.5, 0, 40, 30, {sx:shake(t,tOf(1,4),0.5,0.4)+shake(t,tOf(1,6),0.9,0.5), sy:shake(t,tOf(1,6),0.7,0.5)}); break; }
       case 'vault': { g.vault.visible=true; mood(S.L,'cold'); mood(S.imp.L,'cold'); const e=sm(u);
         S.vault.flood.material.opacity=0; S.vault.spill.material.opacity=0; S.vault.streak.material.opacity=0;
         vialTint(()=>{ _vt.set([1,1,1,1, 0.78,0.93,1,1]); return _vt; });
-        camBox(0, mix(13.5,4.5,e), 0, mix(27,44,e), mix(24,40,e), {lift:P?0.02:0}); bg=0x0d2843; break; }
+        // one sleeper, held through its yawn; then back and back, until it is one of a wall of them
+        const q=sm((lb(0,t)-11.2)/4.4), w=mix(mix(19,23,e),P?56:112,q*q*(3-2*q)); camBox(0, mix(1.2,0,q), 0, w, w*(P?1.2:0.5), {lift:P?0.02*(1-q):0}); bg=0x0d2843; break; }
       case 'board': { g.vault.visible=true; mood(S.L,'cold'); mood(S.imp.L,'cold'); const b=lb(1,t), B=S.board;
         vialTint(()=>{ _vt.set([1,1,1,1, 0.78,0.93,1,1]); return _vt; });
         // the drum goes by (a yellow streak) on its way down; the thud; the flaps go over one by one, right to left
@@ -120027,13 +120057,13 @@ const ORIGIN=(function(){
         const fl=(b-10)/0.25, n=cl(Math.floor(fl),-1,3), ph=fl<0?0:Math.min(2,Math.floor((fl-Math.floor(fl))*3)); let d='4015'.split('');
         for(let i=0;i<=n;i++) d[3-i]='0'; paintBoard(d.join(''), fl>=0&&fl<4 ? 3-n : -1, fl>=0&&fl<4 ? ph+1 : 0);
         const th=tOf(1,9.5), v=t-th; B.q.rotation.z=v>0 ? -0.2*(1-Math.exp(-v*5))+0.12*Math.exp(-v*2.4)*Math.sin(v*13) : 0; B.q.position.y=B.y-(v>0?1.2*(1-Math.exp(-v*5)):0);
-        camBox(0, B.y-(P?3:0), 0, 36, 30, {sy:shake(t,th,1.6,0.6), sx:shake(t,th+0.03,0.8,0.5)}); bg=0x0d2843; break; }
+        camBox(0, B.y-(P?2:0), 0, 31, 27, {sy:shake(t,th,1.6,0.6), sx:shake(t,th+0.03,0.8,0.5)}); bg=0x0d2843; break; }
       case 'flood': { g.vault.visible=true; const b=lb(1,t), top=mix(-70,62,sm((tl-0.3)/4.2));                // the glow's upper edge climbs the rack
         mood(S.L,'cold','green',green); mood(S.imp.L,'cold','green',green);
         S.vault.streak.material.opacity=0; S.vault.spill.material.opacity=sm(tl/0.3); S.vault.flood.material.opacity=0.85; S.vault.flood.position.y=top-45; S.vault.flood.scale.y=90;
         vialTint((c,r,x,y)=>{ const k=sm((top-8-y)/14), p=0.5+0.5*Math.sin(t*9+c*1.3+r*0.7); _vt.set([mix(1,0.72,k),1,mix(1,0.6,k),1, mix(0.78,0.5+0.2*p,k),mix(0.93,1,k),mix(1,0.32,k),1]); return _vt; });
         const e=sm(u); camBox(0, mix(-34,0,e), 0, mix(46,P?19:30,e*e), mix(40,P?10:17,e*e), {lift:P?0.03:0, sx:0.25*Math.sin(t*23)*green, roll:0.012*Math.sin(t*5)*green}); bg=0x0d2843; flash=sm((u-0.94)/0.06)*0.9; break; }
-      case 'mut': { g.mut.visible=true; const k=sh.k, M=S.cast[k], c=CAST[k], tp=popT(k)-sh.t0, v=tl-tp, popped=v>=0, hue=M.t?M.t.hue:40, e=popped?1:0, Mu=S.mut;
+      case 'mut': { g.mut.visible=true; const k=sh.k, M=S.cast[k], c=CAST[k], tp=popT(k)-sh.t0, v=tl-tp, popped=v>=0, hue=c.bg, Mu=S.mut;
         mood(S.L,'green','warm',popped?sm(v/0.25):0);
         const pre=sm(tl/tp), glowG=_c1.setHSL(0.27,0.95,0.5), bgG=_c2.setHSL(0.36,0.75,0.12+0.1*pre);
         if(popped){ Mu.bg.material.color.setHSL(hue/360,0.7,0.34).convertSRGBToLinear(); Mu.rays.material.color.setHSL(hue/360,0.95,0.66).convertSRGBToLinear(); Mu.halo.material.color.setHSL(hue/360,0.9,0.6).convertSRGBToLinear(); }
@@ -120044,27 +120074,30 @@ const ORIGIN=(function(){
         Mu.ring.material.opacity=popped ? 0.9*(1-sm(v/0.4)) : 0; Mu.ring.scale.setScalar(10+70*eo(v/0.4)); Mu.burst.material.opacity=popped ? 1-sm((v-0.12)/0.3) : 0; Mu.burst.scale.setScalar(20+34*back(v/0.2)); Mu.burst.rotation.z=k*0.7+v*0.6;
         Mu.burst.material.color.setHSL(((hue+180)%360)/360,0.9,0.72).convertSRGBToLinear();
         // the camera: on the plain swimmer's head, then out to whatever the racer turned out to be wearing
-        const fb=S.blank.fit, fm=M.fit, w0=fb.w+7, h0=fb.h+6, w1=Math.max(fm.w+5,15), h1=fm.h+5, q=popped?eo(v/0.3):0, cx=mix(fb.cx,fm.cx,q)*Math.cos(MUT_YAW), cy=mix(fb.cy,fm.cy,q);
-        const d=camBox(cx, cy, 0, mix(w0,w1,q), mix(h0,h1,q), {lift:P?0.13:0.02, k:popped?1+0.07*Math.exp(-v*9):1-0.06*pre, sx:popped?shake(t,sh.t0+tp,0.5,0.4):0.12*Math.sin(tl*47)*pre, sy:popped?shake(t,sh.t0+tp+0.02,0.6,0.4):0, pit:0.04});
-        for(const o of [Mu.edge,Mu.crack]){ o.scale.set(S.viewW*8/d, S.viewH*8/d, 1); } Mu.edge.material.opacity=0.9; Mu.crack.material.opacity=popped?0.85:0;
+        const fb=S.blank.fit, fm=M.fit, w0=fb.w+5.5, h0=fb.h+5, w1=Math.max(fm.w+2.6,12.5), h1=fm.h+4, q=popped?eo(v/0.3):0, cx=mix(fb.cx,fm.cx,q)*Math.cos(MUT_YAW), cy=mix(fb.cy,fm.cy,q);
+        const d=camBox(cx, cy, 0, mix(w0,w1,q), mix(h0,h1,q), {lift:P?0.1:0.03, k:popped?1+0.07*Math.exp(-v*9):1-0.06*pre, sx:popped?shake(t,sh.t0+tp,0.5,0.4):0.12*Math.sin(tl*47)*pre, sy:popped?shake(t,sh.t0+tp+0.02,0.6,0.4):0, pit:0.04});
+        for(const o of [Mu.edge,Mu.crack]){ o.scale.set(S.viewW*8/d, S.viewH*8/d, 1); } Mu.edge.material.opacity=popped?0.35:0.8; Mu.crack.material.opacity=0;
         flash=popped ? Math.max(0,1-v/0.14)*0.95 : sm((tl-tp+0.06)/0.06)*0.5;
-        const nI=c.carries.length; read={k, vial:c.vial, items:c.carries, shown:cl(Math.floor((tl-0.12)/((tp-0.2)/nI))+1,0,nI), popped, v, name:M.r.name, hue, a:win(tl,0,sh.t1-sh.t0,0.12,0.14)};
+        const nI=c.carries.length; read={k, vial:c.vial, items:c.carries, shown:cl(Math.floor((tl-0.12)/((tp-0.2)/nI))+1,0,nI), popped, v, name:M.r.name, hue, ink:c.bg>40&&c.bg<70?'#fff6e0':'#ffe14a', a:win(tl,0,sh.t1-sh.t0,0.12,0.14)};
         bg=0x06140c; break; }
       case 'mont': { g.mut.visible=true; mood(S.L,'green'); mood(S.imp.L,'green'); const Mu=S.mut, b=lb(MUT,t)-MONT0, hue=(110+t*90)%360;
         Mu.bg.material.color.setHSL(hue/360,0.6,0.2).convertSRGBToLinear(); Mu.rays.material.color.setHSL(hue/360,0.9,0.6).convertSRGBToLinear(); Mu.rays.material.opacity=0.4; Mu.rays.rotation.z=t*0.6; Mu.rays.scale.setScalar(300);
         Mu.halo.material.opacity=0; for(const q of Mu.bub) q.material.opacity=0; Mu.ring.material.opacity=0; Mu.burst.material.opacity=0;
         camBox(0,6,0,40,40); mont=b; flash=Math.max(0,1-tl/0.12)*0.6+sm((b-9.7)/0.3)*0.9; break; }
       case 'burst': { g.vault.visible=true; mood(S.L,'green','warm',0.6); mood(S.imp.L,'green'); S.vault.streak.material.opacity=0; S.vault.spill.material.opacity=0; S.vault.flood.material.opacity=0.5; S.vault.flood.position.y=40; S.vault.flood.scale.y=200;
-        vialTint((c,r,x,y)=>{ let gone=0; for(const [i,[ci,vx,vy]] of OUT.entries()) if(Math.abs(vx-x)<1 && Math.abs(vy-y)<1) gone=sm((tl-0.2-0.42*i)/0.08); const p=0.5+0.5*Math.sin(t*11+c*1.3+r*0.7);
+        vialTint((c,r,x,y)=>{ let gone=0; for(const [i,[ci,vx,vy]] of OUT.entries()) if(Math.abs(vx-x)<1 && Math.abs(vy-y)<1) gone=sm((tl-0.2-0.38*i)/0.08); const p=0.5+0.5*Math.sin(t*11+c*1.3+r*0.7);
           _vt.set([0.72,1,0.6,1-gone, 0.5+0.25*p,1,0.32,1-0.75*gone]); return _vt; });
-        let sx=0, sy=0; for(let i=0;i<OUT.length;i++){ sx+=shake(t,sh.t0+0.2+0.42*i,0.8,0.35); sy+=shake(t,sh.t0+0.22+0.42*i,0.6,0.35); }
-        camBox(0,0,0,P?58:70,P?44:36,{sx,sy,lift:P?0.02:0}); bg=0x0d2843; flash=Math.max(0,1-tl/0.14)*0.8; break; }
-      case 'pin': { g.pin.visible=true; mood(S.L,'warm'); camBox(0,P?10:12,0,50,46,{lift:P?0.02:0}); bg=0x123452; break; }
+        let sx=0, sy=0; for(let i=0;i<OUT.length;i++){ sx+=shake(t,sh.t0+0.2+0.38*i,0.7,0.3); sy+=shake(t,sh.t0+0.22+0.38*i,0.5,0.3); }
+        for(const [i,q] of S.vault.pops.entries()){ const v=tl-0.2-0.38*i, o=OUT[i]; q.position.set(o[1],o[2]+0.9,1.3); q.material.opacity=v<0?0:1-sm(v/0.34); q.scale.setScalar(9+17*eo(v/0.26)); q.rotation.z=i*0.9+v; }
+        camBox(0,0,0,P?42:64,P?40:34,{sx,sy,lift:P?0.02:0}); bg=0x0d2843; flash=Math.max(0,1-tl/0.14)*0.8; break; }
+      case 'pin': { g.pin.visible=true; mood(S.L,'warm'); camBox(0,P?9:13,0,48,44,{lift:P?0.02:0}); bg=0x123452; break; }
       case 'pipe': { g.pipe.visible=true; mood(S.L,'warm'); const b=lb(BRK,t), go=ei((b-20.4)/3.6), look=win(b,16,20,0.5,0.4), sp=1.4+2.4*go;
         S.pipe.t.offset.y=(t*sp*0.9)%1; for(const [i,q] of S.pipe.streak.entries()){ const a=hash(i)*TAU, ph=(hash(i+4)+t*(0.7+0.5*hash(i+8))*(1+go))%1; q.position.set(Math.cos(a)*(9+4*hash(i+2)), 5+Math.sin(a)*(9+4*hash(i+2)), -260+360*ph); q.scale.set(0.2,1,1); q.rotation.x=Math.PI/2; q.scale.y=14+30*go; q.material.opacity=0.5*Math.sin(Math.PI*ph); }
-        camBox(0, 4.2, 4, mix(27,P?17:24,look), mix(25,20,look), {k:1+0.02*Math.sin(t*2), sx:0.4*Math.sin(t*1.3), sy:0.3*Math.sin(t*1.9), roll:0.02*Math.sin(t*1.1), lift:P?0.05:0}); bg=0x06302f; flash=sm((u-0.93)/0.07); break; }
-      case 'title': { g.title.visible=true; mood(S.L,'warm'); const b=lb(TTL,t); S.title.rays.rotation.z=t*0.12; S.title.rays.material.opacity=0.5*sm(tl/0.4);
-        camBox(0,P?6:-2,0,P?50:90,P?70:50); title=tl; flash=Math.max(0,1-tl/0.2); fade=sm((t-(LEN-0.9))/0.8); bg=0x1a0804; break; }
+        camBox(0, P?5.4:6.4, 4, mix(27,P?19:24,look), mix(25,20,look), {k:1+0.02*Math.sin(t*2), sx:0.4*Math.sin(t*1.3), sy:0.3*Math.sin(t*1.9), roll:0.02*Math.sin(t*1.1)}); bg=0x06302f; flash=sm((u-0.93)/0.07); break; }
+      case 'title': { g.title.visible=true; mood(S.L,'warm'); const Tt=S.title, hz=P?-9:-14.5, ew=P?16:9.6, eh=ew*1.31, k=back(tl/0.5);
+        Tt.sky.position.y=hz+46.5; Tt.rays.rotation.z=t*0.1; Tt.rays.material.opacity=0.55*sm(tl/0.4); Tt.rays.position.y=hz+eh*0.5; Tt.glow.position.y=hz+eh*0.5; Tt.glow.scale.setScalar((P?70:44)+4*Math.sin(t*2.3));
+        Tt.egg.position.y=hz+eh*0.5+0.4*Math.sin(t*1.7); Tt.egg.scale.set(ew*k,eh*k,1);
+        camBox(0,P?6:-2,0,P?50:90,P?70:50); title=tl; flash=Math.max(0,1-tl/0.2); fade=sm((t-(LEN-0.9))/0.8); bg=0x120818; break; }
     }
     S.bgHex=bg;
     stats.shot=id+(id==='mut'?sh.k:''); stats.beat=BEATS[id];
@@ -120236,7 +120269,7 @@ const ORIGIN=(function(){
 
   // ---------- the type: captions, the readout, the rest of the roster and the title, in the page's shipped faces (DOM over the canvas, posed from t) ----------
   const CSS=`
-#origin{position:fixed;inset:0;z-index:61;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;color:#fff6e0;font-family:Fredoka,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",Roboto,sans-serif;}
+#origin{position:fixed;inset:0;z-index:61;overflow:hidden;outline:0;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;color:#fff6e0;font-family:Fredoka,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Segoe UI",Roboto,sans-serif;}
 #origin *{box-sizing:border-box;}
 body.origin-up #app{z-index:60;}
 #origin .og-flash,#origin .og-fade{position:absolute;inset:0;opacity:0;pointer-events:none;} #origin .og-flash{background:#fffdf2;} #origin .og-fade{background:#05070d;}
@@ -120246,17 +120279,17 @@ body.origin-up #app{z-index:60;}
 #origin .og-read{position:absolute;left:50%;bottom:calc(5.5% + env(safe-area-inset-bottom,0px));width:min(88vw,430px);transform:translateX(-50%);opacity:0;pointer-events:none;}
 #origin .og-card{position:relative;padding:.55em .8em .6em;border-radius:14px;background:#fff6e0;border:3px solid #141016;color:#141016;box-shadow:0 5px 0 #141016;transform:rotate(-1.2deg);font-size:clamp(15px,min(4.5vw,3.6vh),22px);}
 #origin .og-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:.3em;font:700 .68em/1 "Space Mono",ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;}
-#origin .og-chip{padding:.36em .6em .32em;border-radius:99px;background:#e2412f;color:#fff6e0;font-weight:700;} #origin .og-read.pop .og-chip{background:#178a3c;}
+#origin .og-chip{padding:.36em .6em .32em;border-radius:99px;background:#e2412f;color:#fff6e0;font-weight:700;} #origin .og-read.og-lit .og-chip{background:#178a3c;}
 #origin .og-card ul{margin:0;padding:0;list-style:none;} #origin .og-card li{display:flex;align-items:baseline;gap:.45em;font-weight:600;line-height:1.24;opacity:.16;}
-#origin .og-card li::before{content:"+";font:700 .9em/1 "Space Mono",ui-monospace,monospace;color:#e2412f;} #origin .og-card li.on{opacity:1;} #origin .og-read.pop li::before{content:"\\2713";color:#178a3c;}
+#origin .og-card li::before{content:"+";font:700 .9em/1 "Space Mono",ui-monospace,monospace;color:#e2412f;} #origin .og-card li.og-on{opacity:1;} #origin .og-read.og-lit li::before{content:"\\2713";color:#178a3c;}
 #origin .og-name{position:relative;z-index:1;margin:0 0 -.16em .1em;font:400 clamp(34px,min(12.5vw,9vh),76px)/.95 Anton,"HelveticaNeue-CondensedBlack",Impact,"Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;transform-origin:8% 90%;
   text-shadow:-2px -2px 0 #141016,2px -2px 0 #141016,-2px 2px 0 #141016,2px 2px 0 #141016,0 -3px 0 #141016,-3px 0 0 #141016,3px 0 0 #141016,0 6px 0 #141016;opacity:0;}
 #origin .og-mont{position:absolute;inset:5% 4% 20%;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(7,1fr);gap:1.6vmin;pointer-events:none;}
 @media (orientation:landscape){ #origin .og-mont{inset:5% 5% 24%;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);} }
 #origin .og-cell{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:999px;border:3px solid #141016;background:hsl(var(--h) 70% 46%);box-shadow:inset 0 -.5em 0 rgba(0,0,0,.18),inset 0 .35em 0 rgba(255,255,255,.3);transform:scale(0);overflow:hidden;}
 #origin .og-cell svg{height:118%;width:auto;margin-top:14%;flex:none;}
-#origin .og-title{position:absolute;left:0;right:0;top:22%;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;}
-@media (orientation:landscape){ #origin .og-title{top:12%;} }
+#origin .og-title{position:absolute;left:0;right:0;top:10.5%;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;}
+@media (orientation:landscape){ #origin .og-title{top:7%;} }
 #origin .og-title i{font:700 clamp(13px,min(4vw,3.4vh),22px)/1 "Space Mono",ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.34em;text-transform:lowercase;color:#F3E6C8;} #origin .og-title i b{color:#FF3B2F;}
 #origin .og-title h2{margin:.12em 0 .1em;font:400 min(27vw,19vh)/.98 Monoton,"Arial Black",Impact,sans-serif;color:#FFD15A;text-shadow:0 0 5px #FFB534,0 0 16px #FF8A1E,0 0 34px rgba(255,90,30,.65);}
 #origin .og-title h2 span{display:block;} @media (orientation:landscape){ #origin .og-title h2{font-size:min(17vw,30vh);} #origin .og-title h2 span{display:inline;} #origin .og-title h2 span+span{margin-left:.22em;} }
@@ -120269,7 +120302,7 @@ body.origin-up #app{z-index:60;}
 #origin .og-load span{font:700 12px/1.4 "Space Mono",ui-monospace,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:#6fb6ff;}
 #origin .og-load i{display:block;width:min(60vw,260px);height:8px;border-radius:9px;border:1.5px solid #6fb6ff;overflow:hidden;} #origin .og-load u{display:block;width:100%;height:100%;background:#bfefff;transform-origin:0 50%;transform:scaleX(0);}
 #origin .og-play{display:none;min-height:52px;padding:0 26px;border-radius:999px;border:3px solid #141016;background:#ffd21f;color:#141016;box-shadow:0 4px 0 #141016;font:600 19px/1 Fredoka,ui-rounded,sans-serif;cursor:pointer;}
-#origin.need .og-play{display:block;} #origin.need .og-load i{display:none;} #origin.on .og-load{display:none;}
+#origin.og-need .og-play{display:block;} #origin.og-need .og-load i{display:none;} #origin.og-on .og-load{display:none;}
 `;
   function mkDom(){
     const st=document.createElement('style'); st.id='origin-css'; st.textContent=CSS; document.head.appendChild(st);
@@ -120282,9 +120315,9 @@ body.origin-up #app{z-index:60;}
     const q=s=>el.querySelector(s);
     D={el, st, cap:q('.og-cap'), capT:q('.og-cap span'), flash:q('.og-flash'), fade:q('.og-fade'), read:q('.og-read'), name:q('.og-name'), vial:q('.og-vial'), chip:q('.og-chip'), list:q('.og-card ul'), mont:q('.og-mont'), title:q('.og-title'), h2:q('.og-title h2'),
       bar:q('.og-load u'), play:q('.og-play'), skip:q('.og-skip'), cells:[], k:{}, kd:null};
-    el.addEventListener('click',e=>{ if(e.target===D.play){ e.stopPropagation(); initAudio(); el.classList.remove('need'); setTimeout(begin,60); return; } if(performance.now()-openedAt<350) return; close('tap'); });
+    el.addEventListener('click',e=>{ if(e.target===D.play){ e.stopPropagation(); initAudio(); el.classList.remove('og-need'); setTimeout(begin,60); return; } if(performance.now()-openedAt<350) return; close('tap'); });
     D.kd=e=>{ if(e.key==='Escape'){ e.preventDefault(); close('key'); } }; addEventListener('keydown',D.kd,true);
-    try{ D.skip.focus({preventScroll:true}); }catch(_){}
+    el.tabIndex=-1; try{ el.focus({preventScroll:true}); }catch(_){}
   }
   // the rest of the roster, for the montage: every other Neo racer's own card portrait, in a vial
   function mkMont(){ const ids=new Set(CAST.map(c=>c.id)), R=rng(8), list=SPERM_TYPES.filter(t=>!t.hidden && t.id!=='neoProto' && (NEO_FRONT.has(t.id)||NEO_KITS[t.id]) && !ids.has(t.id) && OP_SVG[t.id]);
@@ -120298,10 +120331,10 @@ body.origin-up #app{z-index:60;}
     setK('cap',o.cap,v=>{ if(v) D.capT.textContent=v; }); setK('capA',o.capA.toFixed(2),v=>{ D.cap.style.opacity=v; D.cap.style.transform='translateY('+((1-o.capA)*10).toFixed(1)+'px)'; });
     setK('flash',o.flash.toFixed(2),v=>{ D.flash.style.opacity=v; }); setK('fade',o.fade.toFixed(2),v=>{ D.fade.style.opacity=v; });
     const r=o.read;
-    if(r){ setK('rk',r.k,()=>{ D.vial.textContent='Vial No. '+r.vial; D.list.innerHTML=r.items.map(s=>'<li>'+s+'</li>').join(''); D.name.textContent=r.name; D.name.style.color='hsl('+r.hue+' 96% 68%)'; D.name.style.fontSize='';
+    if(r){ setK('rk',r.k,()=>{ D.vial.textContent='Vial No. '+r.vial; D.list.innerHTML=r.items.map(s=>'<li>'+s+'</li>').join(''); D.name.textContent=r.name; D.name.style.color=r.ink; D.name.style.fontSize='';
         const fit=(D.read.clientWidth*0.97)/Math.max(1,D.name.scrollWidth); if(fit<1) D.name.style.fontSize=(parseFloat(getComputedStyle(D.name).fontSize)*fit).toFixed(1)+'px'; });
-      setK('rshown',r.k+'/'+r.shown,()=>{ [...D.list.children].forEach((li,i)=>li.classList.toggle('on',i<r.shown)); });
-      setK('rpop',r.popped,v=>{ D.read.classList.toggle('pop',v); D.chip.textContent=v?'Switched on':'Carries'; });
+      setK('rshown',r.k+'/'+r.shown,()=>{ [...D.list.children].forEach((li,i)=>li.classList.toggle('og-on',i<r.shown)); });
+      setK('rpop',r.popped,v=>{ D.read.classList.toggle('og-lit',v); D.chip.textContent=v?'Switched on':'Carries'; });
       const ns=r.popped?back(r.v/0.28):0; setK('rname',ns.toFixed(3),()=>{ D.name.style.opacity=r.popped?1:0; D.name.style.transform='rotate(-3deg) scale('+ns.toFixed(3)+')'; });
       setK('ra',r.a.toFixed(2),v=>{ D.read.style.opacity=v; }); }
     else { setK('ra','0',v=>{ D.read.style.opacity=v; }); D.k.rk=null; }
@@ -120321,13 +120354,13 @@ body.origin-up #app{z-index:60;}
     try{ await vicFontsWarm(); }catch(_){}                                                 // (the signs are set in the page's own faces)
     if(my!==token) return false;
     const scene=new T.Scene(), cam=new T.PerspectiveCamera(FOVY,1,1,1200), root=new T.Group(); root.position.set(OX,0,OZ); scene.add(root, cam);
-    const imp={scene:new T.Scene(), cam:new T.OrthographicCamera(-15,15,7.5,-7.5,1,300)}; imp.cam.position.set(OX-7.6,3.3,OZ+90); imp.cam.lookAt(OX-7.6,3.3,OZ); imp.L=mkLights(imp.scene);
+    const imp={scene:new T.Scene(), cam:new T.OrthographicCamera(-10.8,10.8,5.4,-5.4,1,300)}; imp.cam.position.set(OX-4.4,3.3,OZ+90); imp.cam.lookAt(OX-4.4,3.3,OZ); imp.L=mkLights(imp.scene);
     S={scene, cam, root, imp, L:mkLights(scene), plane:new T.PlaneGeometry(1,1), tex:[], cans:[], mats:[], geos:[], g:{}, models:[], cast:null, blank:null, cues:[], rnd:null, bgCol:new T.Color(0x05070d), bgHex:0x05070d, aspect:1, camD:100, viewH:50, viewW:30};
     prog(0.08); await pause(); if(my!==token) return false;
     buildSets(); prog(0.2); await pause(); if(my!==token) return false;
     // the cast, one model a slice (each is a racer's whole build)
     S.blank=mkModel('neoProto',0,true); S.models.push(S.blank); fitOf(S.blank); S.cast=[];
-    for(const [i,c] of CAST.entries()){ await pause(); if(my!==token) return false; const M=mkModel(c.id,i+1,false); M.c=c; S.models.push(M); S.cast.push(M); fitOf(M); lateProps(M); prog(0.2+0.7*(i+1)/CAST.length); }
+    for(const [i,c] of CAST.entries()){ await pause(); if(my!==token) return false; const M=mkModel(c.id,i+1,false); M.c=c; M.boff=c.boff||0; S.models.push(M); S.cast.push(M); fitOf(M); lateProps(M); prog(0.2+0.7*(i+1)/CAST.length); }
     cueSheet(); resetSim(); if(D) mkMont();
     await pause(); if(my!==token) return false;
     // every program compiled and every buffer sent before the clock starts: one small picture of everything at once
@@ -120359,7 +120392,7 @@ body.origin-up #app{z-index:60;}
     stats.onStage=S.models.filter(M=>M.on).map(M=>M.id); const m=info.memory; if(m.geometries>stats.geoPeak) stats.geoPeak=m.geometries; if(m.textures>stats.texPeak) stats.texPeak=m.textures;
   }
   // ---------- opening, running, ending ----------
-  function begin(){ if(!vis||!built||playing||manual) return; D.el.classList.add('on'); playing=true; p0=performance.now(); pOff=tNow; if(!audioStart()) A=null; }
+  function begin(){ if(!vis||!built||playing||manual) return; D.el.classList.add('og-on'); playing=true; p0=performance.now(); pOff=tNow; if(!audioStart()) A=null; }
   function open(o){
     if(vis) return ready; o=o||{}; vis=true; manual=!!o.manual; playing=false; built=false; tNow=o.t||0; const my=++token; stats.opens++; stats.freed=null; openedAt=performance.now();
     document.body.classList.add('origin-up'); const st=$('start'); if(st) st.setAttribute('inert','');
@@ -120367,11 +120400,11 @@ body.origin-up #app{z-index:60;}
     const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); grab();
     ready=build(my, p=>{ if(D) D.bar.style.transform='scaleX('+p.toFixed(2)+')'; }).then(ok=>{
       if(!ok || my!==token) return false;
-      if(manual){ D.el.classList.add('on'); seek(tNow); draw(tNow); return true; }
+      if(manual){ D.el.classList.add('og-on'); seek(tNow); draw(tNow); return true; }
       // sound needs a gesture: one that came in by a button has had it; a page opened on ?origin=1 may not have
       if(musicOn && !o.user){ try{ initAudio(); }catch(_){} }
       const needs=musicOn && !(actx && actx.state==='running') && !o.user;
-      if(needs){ D.el.classList.add('need'); const w=setInterval(()=>{ if(my!==token){ clearInterval(w); return; } if(actx && actx.state==='running'){ clearInterval(w); D.el.classList.remove('need'); begin(); } },200); }
+      if(needs){ D.el.classList.add('og-need'); const w=setInterval(()=>{ if(my!==token){ clearInterval(w); return; } if(actx && actx.state==='running'){ clearInterval(w); D.el.classList.remove('og-need'); begin(); } },200); }
       else begin();
       return true; }).catch(e=>{ fault('origin', e); if(my===token) close('error'); return false; });
     return ready;
@@ -120399,13 +120432,13 @@ body.origin-up #app{z-index:60;}
   // a tool's picture: the film's frame at t, drawn inside an animation frame so that it is the one on the glass when the call returns
   function drawAt(t){ return new Promise(res=>requestAnimationFrame(()=>{ try{ if(vis && built){ seek(t); draw(t); } }catch(e){ fault('origin draw', e); } requestAnimationFrame(()=>res(info())); })); }
   function info(){ const sh=shotAt(tNow); return { open:vis, built, playing, manual, t:+tNow.toFixed(3), length:+LEN.toFixed(3), shot:stats.shot, beat:vis?stats.beat:null, onStage:stats.onStage.slice(),
-      caption:D&&+D.cap.style.opacity>0.5?D.capT.textContent:'', readout:D&&+D.read.style.opacity>0.5?{name:D.name.textContent, vial:D.vial.textContent, on:D.read.classList.contains('pop'), carries:[...D.list.children].filter(l=>l.classList.contains('on')).map(l=>l.textContent)}:null,
+      caption:D&&+D.cap.style.opacity>0.5?D.capT.textContent:'', readout:D&&+D.read.style.opacity>0.5?{name:D.name.textContent, vial:D.vial.textContent, on:D.read.classList.contains('og-lit'), carries:[...D.list.children].filter(l=>l.classList.contains('og-on')).map(l=>l.textContent)}:null,
       title:!!(D&&D.title.style.display==='flex'), draw:{calls:stats.calls, triangles:stats.tris}, sim:stats.sim, stats:Object.assign({},stats),
       sections:SEC.map(s=>({name:s.name, t0:+s.t0.toFixed(3), bpm:s.bpm, beats:s.n})), pops:CAST.map((c,k)=>({id:c.id, t:+popT(k).toFixed(3)})), titleAt:+tOf(TTL,0).toFixed(3),
       memory:{geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures}, audio:A?{rows:A.E.length, next:A.i, late:A.late, voices:A.bus.live.size}:stats.audio }; }
   // the doors: the buttons on the two home decks, and ?origin=1
   const enter=e=>{ if(e){ e.preventDefault(); e.stopPropagation(); } if(vis || state!=='menu') return; initAudio(); open({user:true}); };
-  for(const id of ['originbtn','originbtn2']){ const b=$(id); if(b) b.addEventListener('click',enter); }
+  for(const id of ['originbtn','originbtn2','originbtn3']){ const b=$(id); if(b) b.addEventListener('click',enter); }
   if(/[?&]origin=1(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); open({}); },200); }
   return { get vis(){ return vis; }, get ready(){ return ready; }, get built(){ return built; }, get stage(){ return S; }, LEN, SEC, CAST, stats, tOf, popT, slotT, shotAt, beatAt,
     open, close, frame, seek, draw, drawAt, info, begin, compose, renderScore };
