@@ -6851,10 +6851,13 @@ SONG_ENGINE.songs.copperCoil=(function(){
         if(!lite){ const ng=G(0); N(t,0.04,ng); ng.connect(FX.chop); AD(ng,t,0.001,0.16*v,0.03); } },
       // mandolin lead: a picked course (tremolo is the same course picked again and again)
       mando(t,p,sd,hz){ const v=p.v||1, k=slot(MD_OPEN,p.n-(p.cap||0)), n=pick('mando',k,hz(p.n),t,0.75*v,C.mando.in); settle(n,t,4); if(p.d) damp(n,t+p.d,0.03); },
-      // upright bass: the finger's thump on a heavy string (it rings sharp for a moment), the slap on the attack
+      // upright bass: the finger's thump on a heavy string (it rings sharp for a moment), the box's low end under it
+      // (the fundamental the body pumps out, which a string of this size gives more of than a small speaker shows), the slap
       ubass(t,p,sd,hz){ const v=p.v||1; let f=hz(p.n); while(f<40) f*=2;
         const dur=Math.max(0.16,Math.min(0.7,(p.l||4)*sd*0.92)), n=pick('bass',0,f,t,1.0*v,C.bass.in);
         settle(n,t,22); damp(n,t+dur,0.035);
+        const lg=G(0), lo=O('sine',f*1.013,t,t+dur+0.12,lg); lo.frequency.exponentialRampToValueAtTime(f,t+0.04);
+        lg.gain.setValueAtTime(0.0001,t); lg.gain.exponentialRampToValueAtTime(0.16*v,t+0.006); lg.gain.setTargetAtTime(0.1*v,t+0.03,0.12); lg.gain.setTargetAtTime(0,t+dur,0.03); lg.connect(C.bass.in);
         if(p.slap){ const ng=G(0); N(t,0.02,ng); ng.connect(FX.slap); AD(ng,t,0.0008,0.32*p.slap*v,0.014); } },
       slap(t,p){ const v=p.v||1, ng=G(0); N(t,0.025,ng); ng.connect(FX.slap); AD(ng,t,0.0008,0.32*v,0.016);
         const g=G(0); O('sine',95,t,t+0.06,g); AD(g,t,0.002,0.25*v,0.04); g.connect(C.bass.in); },
@@ -7204,13 +7207,14 @@ SONG_ENGINE.songs.copperCoil=(function(){
     else if(id==='tag'){
       kx=2; M.harp=0;
       if(b===0){ tempo=1.1;
-        // shave and a haircut ... two bits — and the last chord left ringing like it's over
-        fidLine(TAG.concat([[12,23,2],[14,24,10]]),{v:1,ds:true,slide:0,slur:0,vib:18});
+        // shave and a haircut ... two bits — and the last chord left ringing like it's over, on through the stop
+        fidLine(TAG.concat([[12,23,2],[14,24,14]]),{v:1,ds:true,slide:0,slur:0,vib:18});
         TAG.forEach(([s,x])=>E(s,'banjo',{n:reg(x),v:1})); E(12,'banjo',{n:11,v:1});
         [0,4,7,12,16].forEach((x,i)=>E(14+i*0.25,'banjo',{n:x,v:0.9}));
-        hits([[0,'G'],[4,'C'],[6,'G'],[12,'D'],[14,'G',12]],{jug:true});
-        E(14,'dobro',{n:12,from:9,gl:1,l:12,v:0.8}); }
-      else { tempo=0.62;                                                  // ...it isn't
+        hits([[0,'G'],[4,'C'],[6,'G'],[12,'D'],[14,'G',16]],{jug:true});
+        E(14,'dobro',{n:12,from:9,gl:1,l:16,v:0.8}); }
+      else { tempo=0.62; M.harp=1;                                        // ...it isn't: the harmonica can't leave it alone, and the boots count it back in
+        E(0,'harp',{n:19,l:12,v:0.55,bend:-1,wah:1});
         E(8,'stomp',{v:0.9}); E(12,'stomp',{v:1}); E(14,'stomp',{v:1});
         fidLine([[13,19,1],[14,21,1],[15,23,1]],{v:0.9,slide:0,slur:0}); }
     }
@@ -7250,9 +7254,9 @@ SONG_ENGINE.songs.copperCoil=(function(){
     // the banjo and mandolin sit on top of the beat, the dobro and harmonica lay back
     lag:{mchop:0.002, gtr:0.006, fid:0.004, dobro:0.012, harp:0.01, jug:0.008, ubass:0.003, wash:0.003, spoons:0.004, mando:0.002},
     form:FORM, bars:TOTAL, loopFrom:LOOP, plan,
-    mix:{ makeup:0.7, lowMid:-1.5, air:3, echoFb:0.3, echoRet:0.5, springRet:0,
+    mix:{ makeup:0.7, lowMid:-1, air:1.5, echoFb:0.3, echoRet:0.5, springRet:0,
       channels:{
-        banjo: {level:1.25, pan:-0.26, spring:0.14, chain:[['hp',140],['peak',2600,2,1.3],['hshelf',8000,-2]]},
+        banjo: {level:1.25, pan:-0.26, spring:0.14, chain:[['hp',140],['peak',380,1.5,1],['hshelf',7000,-3]]},
         fiddle:{level:0.55, pan:0.3,   spring:0.22, chain:[['hp',180],['peak',290,2,1.4],['peak',520,1.5,1.5],['peak',1400,-2,1.2],['peak',2900,3,1.1],['lp',9000]]},
         dobro: {level:1.6,  pan:-0.45, spring:0.22, chain:[['hp',110],['peak',1100,2,1.2]]},
         gtr:   {level:0.85, pan:0.12,  spring:0.14, chain:[['hp',70],['peak',110,2,1],['peak',260,-2,1],['hshelf',4500,2]]},
