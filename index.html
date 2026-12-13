@@ -4587,18 +4587,28 @@ const MUSIC_STYLES={
   /* Sledge Ruckus's own record, "Full Tank, Empty World" (see SONG_ENGINE): heavy metal for a road war at the end of the
      world. Double-tracked drop-C rhythm guitars (gallops, chugs, stabs), twin lead guitars a third apart, a bass on the riff,
      a big kit with double-kick runs, a war party of drums and engines, and a gang that only shouts "HEY!" and "HOO!" (an
-     original record, in C minor at 168 bpm). It is also Seraphina's course record (courseSeraphina, below). The grid fields
+     original record, in C minor at 168 bpm). It was Seraphina's course record until she had her own (courseSeraphinaFullTank, below; ?serasong=0). The grid fields
      are the first two bars of the twin guitars' hook over a gallop, for the shared code that reads every style (the victory
      fanfare). */
   sledge:   { engine:'wasteMetal', inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5, station:'93.3 RUST & RUIN',
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
               melB:[15,null,null,null, null,null,14,null, 12,null,null,null, 10,null,11,null] },
+  /* Seraphina's COURSE station — PRODUCED (see "Redline to Nowhere" in the SONG_ENGINE): her own record, a war convoy's riffs on a
+     wall of guitars over a line of drummers, in C (her key) at 176 bpm, played untransposed. `course` marks it as a course song (her
+     courseStyle points here: see the line after TRACKS; ?seraphina=0 for the course as she stood, ?serasong=0 for Full Tank as her
+     record again, see the switches after FINAL_LAP_CUE). The grid fields are the first bar of its first riff, for the shared code. */
+  courseSeraphina:{ engine:'seraConvoy', station:'REDLINE TO NOWHERE', course:true,
+              inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
+              drums:{kick:[0,2,3,4,5,6,8,9,10,11,12,13,14],snare:[4,12]}, bass:[0,0,6,8], hihat:2, beatGroup:4, tempoMul:0.5,
+              mel: [0,null,null,0, null,null,6,null, null,null,null,0, null,null,12,null],
+              melB:[0,null,null,null, 5,null,6,null, null,null,8,null, 7,null,12,10] },
   /* Seraphina's COURSE station: the same record, "Full Tank, Empty World" (see SONG_ENGINE), as the wasteland's own song. It is
      in C, Seraphina's key, so it plays untransposed. `course` marks it as a course song (Seraphina's courseStyle points here: see
      the line after TRACKS, and ?seraphina=0 for the course as she stood). With Sledge driving it is his own record already on
      the air, so the final lap's handover is a jump on its own line (see THE HANDOVER). The grid fields are his. */
-  courseSeraphina:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
+  // (her course station as it was before she had her own record, kept: ?serasong=0 puts it back as courseSeraphina)
+  courseSeraphinaFullTank:{ engine:'wasteMetal', station:'FULL TANK, EMPTY WORLD', course:true,
               inst:'pluck', melWave:'sawtooth', bassWave:'sawtooth', bassInst:'pluck', chug:true, volMul:1.12, drumVol:1.1,
               drums:{kick:[0,2,3,4,6,7,8,10,11,12,14,15],snare:[4,12]}, bass:[0,0,8,10], hihat:2, beatGroup:4, tempoMul:0.5,
               mel: [12,null,null,14, 15,null,null,null, 14,null,12,null, 17,null,null,null],
@@ -5062,7 +5072,14 @@ FINAL_LAP_CUE.pharaoh=42;                                   // the Second Build'
 FINAL_LAP_CUE.spartan=50;                                   // the Second Build's last two bars (the snare's roll, the riser, the trumpet's signal, "la" cut shorter and higher, everybody's "e-le-LEU!" on two taps and a clang, the dark) → Hot Gates, the second drop
 FINAL_LAP_CUE.khan=46;                                       // the Second Build's last two bars (the drum in sixths, the roll, the riser, the whistle stuttered higher, "hey! hey! HOO!", the dark) → Thunder, the second drop
 FINAL_LAP_CUE.sledge=76;                                     // the Build's last two bars (B-flat stabs and "HEY!", a roll, a rig revving; A, the twin guitars running up D harmonic minor to a scream, "HEY!", half a beat of dark) → the Last Chorus, a whole step up
-if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k]) MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
+/* THE SWITCHES for Seraphina's record and Sledge's. By default her course record is her own, "Redline to Nowhere" (seraConvoy),
+   and his station is "Full Tank, Empty World" as the wall of chords (wasteMetal): two records, so with him driving her final lap
+   crosses to his record at his cue like any racer's. ?serasong=0 makes her course record Full Tank again, exactly as it was (it is
+   then his own record, so with him driving the final lap jumps within it). ?fulltank=1 plays Full Tank as it was before the wall
+   (its lead on top, wasteMetalHard) wherever the wall would play: his station, and her course too only with ?serasong=0. They
+   combine freely; ?seraphina=0 (her old look) gives her no course record at all, whatever the others say. */
+if(/[?&]serasong=0\b/.test(location.search)) MUSIC_STYLES.courseSeraphina=MUSIC_STYLES.courseSeraphinaFullTank;   // ?serasong=0: her course record is Full Tank again
+if(/[?&]fulltank=1\b/.test(location.search)) for(const k of ['sledge','courseSeraphina']) if(MUSIC_STYLES[k] && MUSIC_STYLES[k].engine==='wasteMetal') MUSIC_STYLES[k].engine='wasteMetalHard';   // ?fulltank=1: Sledge's record as it was before the wall of chords (its lead on top), kept
 /* A COURSE RECORD WITH ITS OWN FINALE. A course record whose style says `finale` is written to the end of its run and
    follows the driver there (Nova's "T-Minus": the countdown on the ten hoops, the nova at the star). While it is the
    record on the air it keeps the air: no hand-over to the racer's station at the banner or at the line, no heartbeat
@@ -42187,13 +42204,13 @@ SONG_ENGINE.songs.wasteMetalHard=(function(){
    Every bar draws from an RNG keyed to its absolute bar number and the planner reads the pass count: the fills, the
    ghost notes, the hats' opens, the crashes' sides, the shouts that come and go, so no bar of a race repeats.
 
-   SERAPHINA. Her laps are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race hears the course record
-   for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
+   SERAPHINA. (It was her course record until she had her own, "Redline to Nowhere"; ?serasong=0 makes it hers again.) Her laps
+   are quick (about 26 s, then 22 s and 22 s for a medium driver), so a race heard the course record for about 49 s: the final lap is asked for in the War Party's drums and its handover lands on the bar where their roll
    and riser would have brought the band back in.
 
    THE FINAL LAP. FINAL_LAP_CUE.sledge is 76: the lap opens on the B-flat chords and "HEY!", the last chorus lands two bars
    in, and the outro carries the rest of a lap (the burnout, just past the line, is the victory shot's). On Seraphina with
-   Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
+   ?serasong=0 and Sledge driving, his record is the course's record already on the air, so the handover is a jump on its own line, in the
    same key (see startProducedStation); and a record already past its cue and not yet through its outro (song.holds) plays
    on through it instead of going back.
 
@@ -42816,6 +42833,569 @@ SONG_ENGINE.songs.wasteMetal=(function(){
     // (each guitar is late by itself: see the wall); the gang a hair behind the band
     lag:{gg:0.006},
     form:FORM, bars:TOTAL, loopFrom:LOOP, cue:CUE, plan, lights, holds, mix:MIX,
+    courseNote:'deferred: produced station keeps its own tune, in the course key',
+  };
+})();
+/* "REDLINE TO NOWHERE" — Seraphina's own course record (MUSIC_STYLES.courseSeraphina, station REDLINE TO NOWHERE): the
+   wasteland's road under the race, a war convoy driven by one guitarist on a wall of amps and a line of drummers. An
+   original record in C (drop C, Seraphina's key: song.key -9 makes n=0 sound as C3, the low string C2) at 176 bpm, written
+   for this engine. It is RIFF-DRIVEN, not a song: short, heavy riff cells of one or two bars that repeat, mutate and stack,
+   on the low strings (the open low C under one finger, palm-muted chugs, fretted moves against it, bends that grind),
+   over big ensemble war drums; no melody, no lead line, no words. Its screams are the guitar's noises (feedback, a squeal,
+   a bend, a dive-bomb, the pick scraped), its accents a flame-thrower, and a war horn calls the convoy now and then.
+   Nothing is borrowed: every riff here is new, and nothing is taken from any film, game, band, song or recording.
+
+   THE RIFFS (steps of a sixteenth; notes over the low C: 0 C, 1 D-flat, 3 E-flat, 5 F, 6 G-flat, 7 G, 8 A-flat, 10 B-flat,
+   12 the octave; a palm-muted chug unless it says otherwise):
+     LOW ROAD (two bars)   one: the open chord struck and let ring, two chugs, a stab, two chugs, the TRITONE stabbed, then
+                           chugs with a stab on the "a" of three, and the chord an OCTAVE up on beat four: its accents fall
+                           3-3-2 across the bar. two: the open chord, two chugs, then F fretted and bent slowly up a half
+                           step to G-flat, grinding against the open string for a beat; chugs; then its own turnaround:
+                           A-flat, G, a muted C, the octave, B-flat. (On its second four bars the tritone becomes the flat
+                           sixth.)
+     GALLOWS (one bar)     the bar cut 3-3-3-3-4, each group an accent and two chugs: open, E-flat, open, G-flat, and the
+                           four a ringing chord with the octave and B-flat to turn; its answer puts D-flat, the octave and
+                           A-flat on the accents and rings an A-flat chord; the last bar rings the tritone
+     GRIND (two bars)      half time: a held heavy chug, then E-flat on the fourth string bent a minor third up to G-flat
+                           against the open low C (five sixteenths of grinding), a stab, the octave rung; its answer bends
+                           D-flat up a half step, then rings A-flat and G major (the harmonic minor's V)
+     SIXTH GEAR (two bars) octave jumps in sixteenths off the open chord, the flat sixth on the "and", A-flat and G, and the
+                           tritone rung; its answer puts E-flat in, a heavy chug, D-flat, and the C minor chord rung
+   None is "even hits on the open chord with a half step, a minor third and the half step again, then a bend": the rhythms
+   are the 3-3-2 and 3-3-3-3-4 groupings, gallops and half time, and the moves are the tritone, the flat sixth, octaves and
+   turnarounds of their own.
+
+   THE BAND (song.voices, all built here; the guitar's own parts are the same build as Sledge Ruckus's record):
+     the guitars    plucked strings from a bank made once per station (Karplus-Strong), strummed string by string, each
+                    take's strings into ONE oversampled high-gain amp (tightened before it, a cabinet after it): two
+                    takes hard left and right, two more up the neck in the big sections; the grind is two strings, the
+                    open one ringing and the fretted one bent slowly under the hand (on a phone: one take, in the middle)
+     the drummers   three players a stroke (one on a phone), big low drums in the canyon, in 3-3-2 and 3-3-3-3-4, a boom
+                    on the ones; the kit under them (a kick with a click, a snare that cracks, toms, crashes, a china,
+                    double-kick runs)
+     the bass       on the guitars' low string, with grit
+     the screams    feedback swelling over a held chord, a pinch harmonic's squeal, a bend high up, a dive-bomb, the pick
+                    scraped down (or up) the strings; short, and under the chords
+     the flame      the guitar that throws fire: a roar of burning gas (a band of noise thrown open and dying, crackling)
+                    on a low thump; on the big accents, where Sledge's stacks and the course's fire barrels fire
+     the convoy     war rigs going past (a V8 at its firing rate, the exhaust, the blower, backfires) and a war horn: a low
+                    brassy blast on C and then the fifth above, the bell's filter opening as it swells; sparingly
+   The canyon is the room (the engine's spring tank's impulse replaced) and the tape echo takes the horn and the screams.
+
+   FORM (a bar is one 4/4 measure, 1.36 s at 176; 64 bars = 1:27; it loops to Low Road: the War Horn plays once):
+      0 War Horn (2)    0:00  the horn on C and its fifth, a rig revving away; the drummers count in 3-3-2, the pick
+                              scraped, a flam and the kick into the first riff
+      2 Low Road (8)    0:03  the riff lands on a flame, a boom and a crash: two guitars, the drummers in 3-3-2, hats; a
+                              squeal; then four guitars, the ride, the tritone turned to the flat sixth, a second flame
+     10 Gallows (8)     0:14  the 3-3-3-3-4 riff, the drummers with it, then a double kick under it, four guitars, a china
+                              on the four, a bend, a squeal, a scrape
+     18 Grind (8)       0:25  half time, the bends grinding, four guitars, a boom every other bar, the feedback over the rung
+                              chords, a dive-bomb
+     26 Stack (4)       0:35  Low Road with everything: four guitars, the double kick, a flame and a crash on every bar
+     30 Breach (6)      0:41  the break, where a race's final lap goes over: the C minor chord rung with feedback blooming and
+                              a flame; then the drummers alone (3-3-3-3-4, a boom on the ones), the horn, the low C under
+                              them, two rigs going past; a roll, a riser, the pick scraped up, half a beat of dark
+     36 Sixth Gear (8)  0:49  the octave riff, then with four guitars and the double kick; a squeal, a bend, a dive
+     44 Convoy (8)      1:00  Gallows again over the convoy: rigs going past, the horn calling twice
+     52 Grind (4)       1:11  the bends with everything
+     56 Redline (8)     1:16  Low Road stacked, a flame every other bar; the last bar the chord rung with feedback and a
+                              dive-bomb, back to Low Road
+   Every bar draws from an RNG keyed to its absolute bar number (the fills, the ghost notes, the hats' opens, the crashes'
+   sides), so no bar of a race repeats.
+
+   SERAPHINA. A medium race reaches its final lap 40 to 48 s in, so its handover lands on a bar line between bars 31 and 36:
+   in the Breach, on the drummers, after the chord has rung out. The first 41 s build in steps: the horn, one riff with two
+   guitars, with four, the next riff, with the double kick, the grind, everything stacked.
+
+   THE LIGHT (song.lights, for Sledge's stacks, the course's fire barrels and the wasteland): read from the same tables as
+   the plan: a glow while the horn blows, a pulse on every beat, a hit on every stab and bend, a flash on every flame and
+   every landing, a wave from each flame and stab, and the dark half beat before Sixth Gear. A bar before the first (a
+   racer's beat clock can stand there while the station spins up), or NaN, reads as bar 0.
+
+   On a phone (env.lite): one guitar in the middle (a chug on one string, a power chord on two, a bar chord on three, the
+   grind on two) into one amp, the screams through it too; one drummer without the skin's slap; the horn on one saw; the
+   flame without its crackle; shorter tails. */
+SONG_ENGINE.songs.seraConvoy=(function(){
+  // ---- the riffs: [step, note (semitones over the guitar's low C2), length in steps, how]
+  //      how: m palm-muted chug, M a heavy chug let ring, q muted single note, o power chord ringing, a power chord
+  //           stabbed, B full bar chord ringing (with its third), b bar chord stabbed, G the grind: the open low C ringing
+  //           while this note, fretted, is bent up slowly (the fifth field: by how many semitones)
+  const RA=[                                                                                   // LOW ROAD (see the header)
+    [[0,0,2,'o'],[2,0,1,'m'],[3,0,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,6,2,'a'],[8,0,1,'m'],[9,0,1,'m'],[10,0,1,'m'],[11,0,1,'a'],[12,0,1,'m'],[13,0,1,'m'],[14,12,2,'a']],
+    [[0,0,2,'o'],[2,0,1,'m'],[3,0,1,'m'],[4,5,4,'G',1],[8,0,1,'m'],[9,0,1,'m'],[10,8,2,'a'],[12,7,1,'a'],[13,0,1,'q'],[14,12,1,'a'],[15,10,1,'a']]];
+  const RA0X=RA[0].map(h=>h[0]===6 ? [6,8,2,'a'] : h);                                         // (its second four bars: the flat sixth)
+  const RB=[                                                                                   // GALLOWS: 3-3-3-3-4
+    [[0,0,1,'a'],[1,0,1,'m'],[2,0,1,'m'],[3,3,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,0,1,'a'],[7,0,1,'m'],[8,0,1,'m'],[9,6,1,'a'],[10,0,1,'m'],[11,0,1,'m'],[12,0,2,'o'],[14,12,1,'a'],[15,10,1,'a']],
+    [[0,0,1,'a'],[1,0,1,'m'],[2,0,1,'m'],[3,1,1,'a'],[4,0,1,'m'],[5,0,1,'m'],[6,12,1,'a'],[7,0,1,'m'],[8,0,1,'m'],[9,8,1,'a'],[10,0,1,'m'],[11,0,1,'m'],[12,8,4,'B']]];
+  const RB2X=RB[1].map(h=>h[0]===12 ? [12,6,4,'o'] : h);                                       // (the last bar rings the tritone)
+  const RC=[                                                                                   // GRIND: half time
+    [[0,0,3,'M'],[3,15,5,'G',3],[8,0,2,'a'],[10,0,2,'m'],[12,12,4,'o']],
+    [[0,0,3,'M'],[3,13,5,'G',1],[8,8,4,'B'],[12,7,4,'B']]];
+  const RD=[                                                                                   // SIXTH GEAR
+    [[0,0,1,'a'],[1,12,1,'a'],[2,0,1,'m'],[3,0,1,'m'],[4,8,2,'a'],[6,0,1,'m'],[7,12,1,'a'],[8,0,1,'m'],[9,0,1,'m'],[10,8,1,'a'],[11,7,1,'a'],[12,6,4,'o']],
+    [[0,0,1,'a'],[1,12,1,'a'],[2,0,1,'m'],[3,0,1,'m'],[4,3,2,'a'],[6,0,1,'m'],[7,12,1,'a'],[8,0,2,'M'],[10,1,2,'a'],[12,0,4,'B']]];
+  const HOLD=[[0,0,16,'B']];                                                                   // the chord rung out
+  // a bar chord's third, by its root: minor on C, D and F, major on the rest (G is the harmonic minor's)
+  const MINOR={0:1,2:1,5:1};
+  // ---- the drummers: [step, B big | b answer | k rim, level], by grouping
+  const WP={g332:[[0,'B',1],[3,'b',0.7],[6,'b',0.75],[8,'B',0.95],[11,'b',0.7],[14,'b',0.75]],
+    g33334:[[0,'B',1],[3,'b',0.7],[6,'B',0.85],[9,'b',0.7],[12,'B',0.95],[14,'b',0.5]],
+    ones:[[0,'B',1],[8,'b',0.65],[14,'b',0.45]]};
+  // ---- the flame-thrower's shots, by section and bar: [steps]
+  const FL={lowroad:{0:[0],4:[0]}, gallows:{0:[0],4:[0]}, grind:{0:[0],4:[0]}, stack:{0:[0],1:[0],2:[0],3:[0,12]}, breach:{0:[0]},
+    sixth:{0:[0],4:[0]}, convoy:{0:[0]}, grind2:{0:[0],2:[0]}, redline:{0:[0],2:[0],4:[0],6:[0]}};
+  const FORM=[
+    {id:'horn',     name:'War Horn',    bars:2},
+    {id:'lowroad',  name:'Low Road',    bars:8},
+    {id:'gallows',  name:'Gallows',     bars:8},
+    {id:'grind',    name:'Grind',       bars:8},
+    {id:'stack',    name:'Stack',       bars:4},
+    {id:'breach',   name:'Breach',      bars:6},
+    {id:'sixth',    name:'Sixth Gear',  bars:8},
+    {id:'convoy',   name:'Convoy',      bars:8},
+    {id:'grind2',   name:'Grind',       bars:4},
+    {id:'redline',  name:'Redline',     bars:8}];
+  let acc=0; for(const s of FORM){ s.start=acc; acc+=s.bars; }
+  const TOTAL=acc, LOOP=FORM.find(s=>s.id==='lowroad').start;
+  // a bar's place in the form (a bar before the first, or NaN, is bar 0: a beat clock can stand there while the station spins up)
+  function locate(n){ n=n>=0 ? Math.floor(n) : 0; let pos=n, pass=0;
+    if(n>=TOTAL){ const L=TOTAL-LOOP; pass=1+Math.floor((n-TOTAL)/L); pos=LOOP+(n-TOTAL)%L; }
+    let sec=FORM[0]; for(let i=0;i<FORM.length;i++) if(pos>=FORM[i].start) sec=FORM[i];
+    return {pos,pass,sec,b:pos-sec.start}; }
+  // the riff a bar plays (the plan and the light both read it)
+  function riffOf(id,b){
+    if(id==='lowroad') return (b%2) ? RA[1] : (b>=4 ? RA0X : RA[0]);
+    if(id==='stack') return RA[b%2];
+    if(id==='redline') return b===7 ? HOLD : RA[b%2];
+    if(id==='gallows') return b===7 ? RB2X : RB[b%2];
+    if(id==='convoy') return RB[b%2];
+    if(id==='grind' || id==='grind2') return RC[b%2];
+    if(id==='sixth') return RD[b%2];
+    if(id==='breach') return b===0 ? HOLD : null;
+    return null; }
+  // (the first 41 s build in steps: each riff a little more than the one before, up to the Stack)
+  const ENERGY={horn:0.85, lowroad:1.0, gallows:1.14, grind:1.2, stack:1.34, breach:1.05, sixth:1.16, convoy:1.1, grind2:1.22, redline:1.28};
+
+  function voices(ctx,bus,noise,live,lite){
+    const C=bus.ch;
+    const G=(v)=>{ const n=ctx.createGain(); n.gain.value=v; return n; };
+    const F=(type,f,q)=>{ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; return n; };
+    function O(w,f,t,end,to,det){ const o=ctx.createOscillator();
+      if(typeof w==='string') o.type=w; else o.setPeriodicWave(w);
+      o.frequency.setValueAtTime(f,t); if(det) o.detune.setValueAtTime(det,t);
+      o.connect(to); o.start(t); o.stop(end); live.push([o,end]); return o; }
+    function N(t,dur,to){ const s=ctx.createBufferSource(); s.buffer=noise; s.connect(to);
+      if(dur>noise.duration-0.3){ s.loop=true; s.start(t,Math.random()*(noise.duration-0.1)); s.stop(t+dur+0.02); }
+      else s.start(t,Math.random()*(noise.duration-dur-0.1),dur+0.02);
+      live.push([s,t+dur+0.03]); return s; }
+    const LFO=(f,t,end,to,type)=>{ const l=ctx.createOscillator(); if(type) l.type=type; l.frequency.value=f; l.connect(to); l.start(t); l.stop(end); live.push([l,end]); return l; };
+    const AD=(g,t,a,pk,d)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,pk),t+a);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); };
+    const sends=(node,p,c)=>{ if(p.throw){ const s=G(p.throw); node.connect(s); s.connect(c.thr); }
+      if(p.spr){ const s=G(p.spr); node.connect(s); s.connect(c.thrS); } };
+    const pw=(amps)=>{ const re=new Float32Array(amps.length+1), im=new Float32Array(amps.length+1); amps.forEach((a,i)=>{ im[i+1]=a; }); return ctx.createPeriodicWave(re,im); };
+    const W={}, wave=(k,f)=>Object.defineProperty(W,k,{configurable:true, get(){ const v=f(); Object.defineProperty(W,k,{value:v}); return v; }});
+    wave('glot',()=>pw(Array.from({length:40},(_,i)=>Math.pow(i+1,-1.05))));       // a shouting throat: a hard pulse, nearly a saw
+    wave('drum',()=>pw([1,0.45,0.3,0.14,0.08]));                                   // a big drum's body: the head's note and its first modes
+    /* THE CANYON (see the header): the spring tank's impulse replaced. A diffuse tail that darkens as it dies (a one-pole
+       low-pass closing from about 3 kHz to 500 Hz), four slaps off the walls at each ear, unit energy like the tank's. */
+    { const sr=ctx.sampleRate, sec=lite ? 1.0 : 1.6, len=Math.floor(sec*sr), b=ctx.createBuffer(2,len,sr), Rn=SONG_ENGINE.rngOf(6612), pre=Math.floor(0.022*sr), fd=Math.floor(0.12*sr);
+      for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let y=0, e=0;
+        for(let i=pre;i<len;i++){ const t=(i-pre)/sr, c=0.06+0.34*Math.exp(-t/0.35); y+=c*((Rn()*2-1)-y); d[i]=y*Math.exp(-t/0.42)*(1-Math.exp(-t/0.018))/Math.sqrt(c); }
+        for(const [tm,a] of (ch ? [[0.083,0.8],[0.147,-0.5],[0.233,0.36],[0.341,-0.22]] : [[0.071,0.8],[0.139,0.55],[0.221,-0.34],[0.329,0.2]])){
+          const i0=Math.floor(tm*sr); for(let i=0;i<36;i++) d[i0+i]+=a*7*Math.exp(-i/8)*(i%2 ? -0.45 : 1); }
+        for(let i=0;i<fd;i++) d[len-1-i]*=i/fd;
+        for(let i=0;i<len;i++) e+=d[i]*d[i];
+        const k=1/Math.sqrt(e); for(let i=0;i<len;i++) d[i]*=k; }
+      bus.springJob=null; bus.springBuf=null; bus.conv.buffer=b; }
+    // shared filters: one for a family of strokes, whether it plays one or a hundred
+    const SF=(type,f,q,to)=>{ const n=F(type,f,q); n.connect(to); return n; };
+    const FX={click:SF('highpass',2800,0.7,C.kick.in), wires:SF('highpass',1700,0.7,C.snare.in), crack:SF('bandpass',2400,1.1,C.snare.in),
+      tomS:SF('bandpass',1600,0.8,C.toms.in), hat:SF('highpass',7200,0.8,C.hats.in), crL:SF('highpass',3600,0.6,C.cym.L), crR:SF('highpass',3600,0.6,C.cym.R),
+      china:SF('bandpass',2900,0.8,C.cym.in), ride:SF('bandpass',6200,1.3,C.cym.R), skin:SF('lowpass',820,0.7,C.war.in), rimk:SF('bandpass',2300,1.6,C.war.in),
+      pop:SF('lowpass',1500,0.8,C.eng.in), stick:SF('bandpass',3100,2.2,C.snare.in)};
+    /* THE STRINGS (see the header): a bank of plucked strings, one every five semitones from 50 Hz (every seven, and
+       shorter, on a phone), each normalised and faded at its end; string() plays the nearest at the pitch asked */
+    const BANK=[]; { const sr=ctx.sampleRate, Rn=SONG_ENGINE.rngOf(5150), st=Math.pow(2,(lite ? 7 : 5)/12);
+      for(let f=50;f<1000;f*=st){ const L=Math.max(8,Math.round(sr/f-0.5)), fb=sr/(L+0.5), sec=(lite ? 0.7 : 1)*Math.max(1.2,2.8-0.35*Math.log2(fb/50)), n=Math.floor(sec*sr);
+        const buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0), ex=new Float32Array(L), pp=Math.max(1,Math.round(L*0.13)); let y=0;
+        for(let i=0;i<L;i++){ y+=0.35*((Rn()*2-1)-y); ex[i]=y; }                   // the burst: noise, darkened
+        const rho=Math.pow(0.001,1/(fb*sec));                                        // (down 60 dB by the buffer's end)
+        for(let i=0;i<n;i++){ let x=i<L ? ex[i]-(i>=pp ? ex[i-pp] : 0) : 0;            // picked an eighth of the way along
+          if(i>L) x+=rho*0.5*(d[i-L]+d[i-L-1]); else if(i===L) x+=rho*d[0]; d[i]=x; } // the loop, losing its top on each pass
+        let m=0, z=0, px=0; for(let i=0;i<n;i++){ const x=d[i]; z=x-px+0.995*z; px=x; d[i]=z; if(Math.abs(z)>m) m=Math.abs(z); }
+        const fd=Math.floor(0.03*sr), k=0.9/(m||1); for(let i=0;i<n;i++) d[i]*=k*(i>n-fd ? (n-i)/fd : 1);
+        BANK.push({f:fb, buf}); } }
+    const string=(f,t,end,to,cents)=>{ let j=0; for(let i=1;i<BANK.length;i++) if(Math.abs(Math.log(BANK[i].f/f))<Math.abs(Math.log(BANK[j].f/f))) j=i;
+      const s=ctx.createBufferSource(), r=f/BANK[j].f*Math.pow(2,(cents||0)/1200); s.buffer=BANK[j].buf; s.playbackRate.setValueAtTime(r,t); s._r=r;
+      s.connect(to); s.start(t); s.stop(Math.max(t+0.02,end)); live.push([s,end]); return s; };
+    /* THE AMPS (see the header): one high-gain shaper a guitar, oversampled (four times; twice on a phone), a little
+       asymmetric as a valve is, between the tightening (a high-pass at 90 Hz, a push at 800) and the cabinet. TK: the takes (0 left, 1 right, 2 half left,
+       3 half right; on a phone one, in the middle); HOWL: the screams' own (a phone: the take's) */
+    const CURVE=(()=>{ const n=4096, c=new Float32Array(n), k=16, bi=0.12, o=Math.tanh(k*bi); let m=0;
+      for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*(x+bi))-o; m=Math.max(m,Math.abs(c[i])); }
+      for(let i=0;i<n;i++) c[i]/=m; return c; })();
+    const amp=(to)=>{ const inp=G(1), pick=F('bandpass',2600,0.9); pick.connect(inp);
+      const pre=[F('highpass',90,0.7),F('peaking',800,0.8)]; pre[1].gain.value=3;
+      const ws=ctx.createWaveShaper(); ws.curve=CURVE; ws.oversample=lite ? '2x' : '4x';
+      const cab=[F('highpass',70,0.7),F('peaking',115,1),F('peaking',300,0.8),F('peaking',700,1),F('peaking',1500,0.9),F('peaking',3200,1),F('lowpass',4500,0.7),F('lowpass',4800,0.55)];
+      [4,4.5,-1.5,1.5,-2].forEach((gn,i)=>{ cab[i+1].gain.value=gn; });
+      let n=inp; for(const x of pre){ n.connect(x); n=x; } n.connect(ws); n=ws; for(const x of cab){ n.connect(x); n=x; } n.connect(to);
+      return {inp, pick}; };
+    const PAN=(v,to)=>{ const p=ctx.createStereoPanner ? ctx.createStereoPanner() : G(1); if(p.pan) p.pan.value=v; p.connect(to); return p; };
+    const TK=lite ? [amp(C.wall.in)] : [amp(C.wall.L), amp(C.wall.R), amp(PAN(-0.55,C.wall.in)), amp(PAN(0.55,C.wall.in))];
+    const HOWL=lite ? TK[0] : amp(C.howl.in);
+    // the strings of a hit, from its root: by how it is played and which take plays it (2 and 3 play up the neck)
+    const VOI=(k,tk,mi)=>{ const t3=mi ? 15 : 16, bar=(k==='B' || k==='b'), pc=(k==='o' || k==='a');
+      if(lite) return bar ? [0,7,t3] : (pc || k==='M') ? [0,7] : [0];
+      if(tk>1) return [7,12,t3,19];
+      if(bar) return tk ? [0,7,12,t3,19] : [0,7,12,t3,19,24];
+      if(pc) return tk ? [0,7,12,19] : [0,7,12];
+      if(k==='M') return [0,7,12];
+      if(k==='m' || k==='t' || k==='T') return [0,7];
+      return [0]; };
+    return {
+      // ---- the kit
+      // the kick: a bar's strokes ([step, level]) on one oscillator and one noise for the beater, so a double-kick run
+      // costs no more than one stroke. Each falls from 175 Hz to the low 40s and is let go before the next.
+      kick(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], end=at(Z[0])+0.45, v=p.v||1;
+        const g=G(0), P=g.gain, o=O('sine',170,t,end,g), Q=o.frequency, c=G(0), Pc=c.gain; N(t,end-t,c); c.connect(FX.click);
+        P.setValueAtTime(0,t); Pc.setValueAtTime(0,t);
+        H.forEach(([s,lv],i)=>{ const a=at(s), nx=H[i+1], gap=nx ? at(nx[0])-a : 0.4, k=v*(lv==null ? 1 : lv);
+          Q.setValueAtTime(180,a); Q.exponentialRampToValueAtTime(66,a+Math.min(0.03,gap*0.4)); Q.exponentialRampToValueAtTime(50,a+Math.max(0.035,Math.min(0.2,gap-0.006)));
+          P.setTargetAtTime(0.95*k,a,0.0007); P.setTargetAtTime(0,a+0.012,Math.min(0.085,gap*0.4));
+          Pc.setTargetAtTime(1.15*k,a,0.0003); Pc.setTargetAtTime(0,a+0.002,0.0045); });
+        g.connect(C.kick.in); },
+      // the snare: the wires, the crack, the shell; gh a ghost stroke, fl a flam (a grace stroke just before)
+      sn(t,p){ const v=p.v||1, gh=p.gh;
+        const n=G(0); N(t,0.3,n); AD(n,t,0.001,(gh ? 0.2 : 0.62)*v,gh ? 0.06 : 0.2); n.connect(FX.wires);
+        const c=G(0); N(t,0.05,c); AD(c,t,0.0008,(gh ? 0.25 : 1.35)*v,0.035); c.connect(FX.crack);
+        const b=G(0), o=O('triangle',198,t,t+0.16,b); o.frequency.exponentialRampToValueAtTime(168,t+0.09); AD(b,t,0.001,(gh ? 0.18 : 0.62)*v,0.09); b.connect(C.snare.in);
+        if(p.fl){ const f=G(0); N(t-0.022,0.05,f); AD(f,t-0.022,0.001,0.3*v,0.04); f.connect(FX.wires); } },
+      // a roll: one noise re-struck every r steps (0.5: thirty-seconds), rising from v0 to v1
+      roll(t,p,sd){ const L=p.l*sd, r=(p.r||1)*sd, cnt=Math.max(2,Math.round(p.l/(p.r||1))), v0=p.v0!=null ? p.v0 : 0.3, v1=p.v1!=null ? p.v1 : 1, g=G(0), P=g.gain;
+        N(t,L+0.2,g); P.setValueAtTime(0,t);
+        for(let i=0;i<cnt;i++){ const th=t+i*r, a=0.55*(v0+(v1-v0)*i/(cnt-1))*(p.v||1); P.setTargetAtTime(a,th,0.0008); P.setTargetAtTime(a*0.15,th+0.006,0.028); }
+        P.setTargetAtTime(0,t+L,0.02); g.connect(FX.wires);
+        const b=G(0), o=O('triangle',190,t,t+L+0.1,b); b.gain.setValueAtTime(0.0001,t); b.gain.exponentialRampToValueAtTime(0.12*v1*(p.v||1),t+L); b.gain.exponentialRampToValueAtTime(0.0001,t+L+0.08); b.connect(C.snare.in); },
+      // the toms: k 0 high (left), 1 middle, 2 floor (right)
+      tom(t,p){ const v=p.v||1, k=p.k|0, f=[168,124,86][k], g=G(0), o=O('sine',f*1.6,t,t+0.62,g);
+        o.frequency.exponentialRampToValueAtTime(f,t+0.035); o.frequency.exponentialRampToValueAtTime(f*0.86,t+0.5);
+        AD(g,t,0.002,0.9*v,k===2 ? 0.5 : 0.38); g.connect(k===0 ? C.toms.L : k===2 ? C.toms.R : C.toms.in);
+        if(!lite){ const s=G(0); N(t,0.04,s); AD(s,t,0.001,0.32*v,0.03); s.connect(FX.tomS); } },   // (a phone: the drum without the stick)
+      // the hats: a bar's strokes ([step, level, open]) on one noise, each choked by the next
+      hh(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], g=G(0), P=g.gain, v=p.v||1;
+        N(t,at(Z[0])-t+0.45,g); P.setValueAtTime(0,t);
+        for(const [s,lv,op] of H){ const a=at(s), k=0.32*v*(lv==null ? 1 : lv); P.setTargetAtTime(k,a,0.0005); P.setTargetAtTime(0,a+0.002,op ? 0.1 : 0.016); }
+        g.connect(FX.hat); },
+      // the cymbals: k crash (side 0 left, 1 right), china, ride
+      cym(t,p){ const v=p.v||1, k=p.k||'crash', d=(k==='china' ? 0.95 : k==='ride' ? 0.45 : (p.d||2.1))*(lite ? 0.65 : 1), g=G(0);   // (a phone: shorter tails)
+        N(t,d+0.1,g); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime((k==='china' ? 0.55 : k==='ride' ? 0.13 : 0.34)*v,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+        g.connect(k==='china' ? FX.china : k==='ride' ? FX.ride : (p.side ? FX.crR : FX.crL));
+        if(k==='ride' && !lite){ const b=G(0); O('triangle',3150,t,t+0.4,b); AD(b,t,0.001,0.035*v,0.3); b.connect(C.cym.R); } },
+      // sticks clicked together: the count-in
+      stick(t,p){ const v=p.v||1, g=G(0); N(t,0.03,g); AD(g,t,0.0005,0.8*v,0.02); g.connect(FX.stick);
+        const b=G(0); O('triangle',2050,t,t+0.06,b); AD(b,t,0.0005,0.2*v,0.035); b.connect(C.snare.in); },
+      /* THE WALL (see the header): one take of a bar of the riff, [step, note, length, how, minor, (a grind:) bend, fretted note]: each hit strummed
+         down its strings from the bank, through the hand (the palm's filter, the strings stopped where the next hit
+         begins) into the take's amp. p.take: which guitar */
+      wall(t,p,sd,hz){ const H=p.h; if(!H || !H.length) return; const tk=lite ? 0 : (p.take|0), T=TK[tk], s0=H[0][0], v=p.v||1;
+        const lag=tk ? 0.002+0.003*tk+Math.random()*0.005 : Math.random()*0.002, cents=[-4,5,-7,8][tk], at=(s)=>t+lag+(s-s0)*sd;
+        // one hand for the bar: a filter and a gain the hits share, each hit's strings stopped where the next begins; and one
+        // noise for the pick's click (not on a phone)
+        const lpB=F('lowpass',1500,0.7), gB=G(0), pkB=lite ? null : G(0); lpB.connect(gB); gB.connect(T.inp); gB.gain.setValueAtTime(0,at(s0));
+        if(pkB){ const Z=H[H.length-1]; N(at(s0),at(Z[0])-at(s0)+0.05,pkB); pkB.connect(T.pick); pkB.gain.setValueAtTime(0,at(s0)); }
+        H.forEach(([s,n,l,k,mi,up,nf],i)=>{ const a=at(s), nx=H[i+1], nxa=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxa)-0.004, f0=hz(n);
+          if(k==='G'){ // the grind: the open string ringing, the fretted note (nf) on the next bent up slowly (up) against it
+            const pk=0.3*v, lt=Math.max(0.1,e-a); lpB.frequency.setValueAtTime(6000,a); lpB.frequency.exponentialRampToValueAtTime(3800,a+0.4);
+            string(f0,a,e+0.004,lpB,cents); if(!lite && tk===1) string(f0*1.4983,a+0.005,e+0.004,lpB,cents);
+            const sf=string(hz(nf),a+0.008,e+0.004,lpB,cents+(Math.random()-0.5)*4), r=sf._r;
+            sf.playbackRate.setValueAtTime(r,a+0.06); sf.playbackRate.linearRampToValueAtTime(r*Math.pow(2,(up||1)/12),a+0.06+lt*0.7);
+            gB.gain.setTargetAtTime(pk,a,0.001); gB.gain.setTargetAtTime(0,Math.max(a+0.01,e),0.03);
+            if(pkB){ pkB.gain.setTargetAtTime(0.35*v,a,0.0005); pkB.gain.setTargetAtTime(0,a+0.002,0.004); }
+            return; }
+          const S=VOI(k,tk,mi), ring=(k==='o' || k==='B'), stab=(k==='a' || k==='b'), mute=!ring && !stab && k!=='n', trem=(k==='t' || k==='T');
+          const gap=ring ? 0.007+Math.random()*0.004 : stab ? 0.004+Math.random()*0.002 : 0.0015+Math.random()*0.001;
+          const ps=(k==='T' ? 0.5 : 1)*sd, picks=trem ? Math.max(1,Math.round(l*sd/ps)) : 1, one=lite && trem;
+          if(one) for(const o of S) string(f0*Math.pow(2,o/12),a,e+0.004,lpB,cents);          // (a phone tremolo-picks one string held through the run)
+          for(let j=0;j<picks;j++){ const pa=a+j*ps, pe=j<picks-1 ? pa+ps-0.003 : e, f1=ring ? 7000 : stab ? 6000 : k==='M' ? 1900 : trem ? 2200 : 1500;
+            const lp=lpB, g=gB, P=g.gain, pk=(S.length>3 ? 0.24 : S.length>1 ? 0.3 : 0.38)*v*(trem ? (j%2 ? 0.85 : 1) : 1);
+            if(!one) S.forEach((o,q)=>string(f0*Math.pow(2,o/12),pa+q*gap,pe+0.004,lp,cents+(Math.random()-0.5)*6));
+            lp.frequency.setValueAtTime(f1,pa); lp.frequency.exponentialRampToValueAtTime(mute ? (k==='M' ? 900 : 650) : (ring ? 4200 : 3600),pa+(mute ? 0.07 : 0.4));
+            P.setTargetAtTime(pk,pa,0.001);
+            if(k==='M') P.setTargetAtTime(pk*0.25,pa+0.01,0.09); else if(mute) P.setTargetAtTime(pk*(one ? 0.12 : 0.015),pa+0.008,0.03);   // (the palm, and the gate)
+            if(!one || j===picks-1) P.setTargetAtTime(0,Math.max(pa+0.01,pe),ring ? 0.03 : 0.008);
+            if(pkB && j===0){ pkB.gain.setTargetAtTime(0.35*v,pa,0.0005); pkB.gain.setTargetAtTime(0,pa+0.002,0.004); } } }); },
+      // a pick scraped down the strings (p.up: up them), a narrow band of noise sweeping through the amp
+      slide(t,p,sd){ const L=(p.l||6)*sd, v=p.v||1, g=G(0), bp=F('bandpass',3800,4); N(t,L+0.05,bp); bp.connect(g);
+        bp.frequency.setValueAtTime(p.up ? 260 : 4200,t); bp.frequency.exponentialRampToValueAtTime(p.up ? 4200 : 260,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35*v,t+0.04); g.gain.setValueAtTime(0.35*v,t+L*0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+L);
+        g.connect(HOWL.inp); },
+      // the bass: a bar of notes ([step, note, length, how]) on one string, the filter snapping shut on each
+      bs(t,p,sd,hz){ const H=p.h; if(!H || !H.length) return; const s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], end=at(Z[0]+Z[2])+0.25, v=p.v||1, f0=hz(H[0][1]);
+        const lp=F('lowpass',900,1.1), g=G(0), P=g.gain, Fq=lp.frequency, os=[O('sawtooth',f0,t,end,lp,-4)]; if(!lite) os.push(O('square',f0,t,end,lp,5));
+        lp.connect(g); g.connect(C.bass.in); P.setValueAtTime(0,t);
+        H.forEach(([s,n,l,k],i)=>{ const a=at(s), nx=H[i+1], nxa=nx ? at(nx[0]) : Infinity, e=Math.min(at(s+l),nxa)-0.008, f=hz(n), pk=0.5*v*(lite ? 1.25 : 1), mute=(k==='m' || k==='q');
+          for(const o of os) o.frequency.setValueAtTime(f,a);
+          Fq.setValueAtTime(Math.min(3000,f*40),a); Fq.exponentialRampToValueAtTime(Math.max(400,f*(mute ? 9 : 13)),a+0.1);
+          P.setTargetAtTime(pk,a,0.002); P.setTargetAtTime(pk*(mute ? 0.4 : 0.72),a+0.02,mute ? 0.07 : 0.35); P.setTargetAtTime(0,Math.max(a+0.03,e),0.012); }); },
+      // the screams. The guitar left to howl: feedback swelling (p.n), jumping to p.jn after p.j steps, a slow vibrato late
+      fb(t,p,sd,hz){ const L=p.l*sd, end=t+L+0.35, v=p.v||1, f=hz(p.n), g=G(0), lp=F('lowpass',2600,0.7), os=[O('sine',f,t,end,lp)]; if(!lite) os.push(O('triangle',f,t,end,lp,3));
+        lp.connect(g); g.connect(HOWL.inp);
+        const vg=G(0); LFO(5.2,t,end,vg); for(const o of os) vg.connect(o.detune);
+        if(p.j!=null){ const tj=t+p.j*sd, fj=hz(p.jn); for(const o of os){ o.frequency.setValueAtTime(f,tj); o.frequency.exponentialRampToValueAtTime(fj,tj+0.07); } }
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1*v,t+L*0.5); g.gain.setValueAtTime(0.1*v,t+L*0.85); g.gain.exponentialRampToValueAtTime(0.0001,t+L+0.3);
+        vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(32,t+L*0.8); },
+      // a pinch harmonic's squeal (p.n), bent up into it (p.b) with a wide vibrato, the string picked under it
+      sq(t,p,sd,hz){ const L=(p.l||4)*sd, v=p.v||1, f=hz(p.n), lo=f*Math.pow(2,-(p.b||1)/12), end=t+L+0.15, g=G(0), o=O('sine',lo,t,end,g), vg=G(0);
+        o.frequency.setValueAtTime(lo,t+0.03); o.frequency.exponentialRampToValueAtTime(f,t+0.13);
+        LFO(6.4,t,end,vg); vg.connect(o.detune); vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(40,t+Math.min(L,0.3));
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.1*v,t+0.01); g.gain.setTargetAtTime(0.07*v,t+0.05,0.2); g.gain.setTargetAtTime(0,t+L,0.04); g.connect(HOWL.inp);
+        const pg=G(0); string(f/4,t,t+0.3,pg); AD(pg,t,0.002,0.25*v,0.15); pg.connect(HOWL.inp); },
+      // a dive-bomb: a chord on p.n hit and the bar pushed down p.d semitones through its length
+      dive(t,p,sd,hz){ const L=p.l*sd, v=p.v||1, f=hz(p.n), end=t+L+0.1, g=G(0), d=Math.pow(2,-(p.d||24)/12);
+        for(const [o,i] of (lite ? [[0,0]] : [[0,0],[7,1],[12,2]])){ const s=string(f*Math.pow(2,o/12),t+i*0.006,end,g), r=s._r;
+          s.playbackRate.setValueAtTime(r,t+0.12); s.playbackRate.exponentialRampToValueAtTime(r*d,t+L); }
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.3*v,t+0.003); g.gain.setValueAtTime(0.3*v,t+L*0.8); g.gain.linearRampToValueAtTime(0,t+L); g.connect(HOWL.inp); },
+      // a bend high up: two strings, the lower pushed up a tone into p.n under the upper (a fourth over it) held
+      bend(t,p,sd,hz){ const L=(p.l||4)*sd, v=p.v||1, f=hz(p.n), end=t+L+0.1, g=G(0), lo=string(f*Math.pow(2,-2/12),t,end,g), r=lo._r;
+        if(!lite) string(f*Math.pow(2,5/12),t+0.006,end,g);
+        lo.playbackRate.setValueAtTime(r,t+0.04); lo.playbackRate.exponentialRampToValueAtTime(r*Math.pow(2,2/12),t+Math.min(0.22,L*0.5));
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.28*v,t+0.003); g.gain.setTargetAtTime(0,t+L,0.05); g.connect(HOWL.inp); },
+      /* A war rig: a V8 (four firings a turn: rpm / 15 Hz) for p.l steps along a throttle path p.r ([step from the start,
+         rpm, s set | l linear | e exponential]): a sawtooth at the firing rate behind a resonant low-pass that follows it,
+         a pulse at half the rate in its level (the lope), the exhaust's roar as a band of noise that follows it, the
+         blower's whine above. p.pan [from, to] takes it past; p.pops backfires; the last p.f steps fade it. */
+      eng(t,p,sd){ const L=p.l*sd, fade=(p.f||4)*sd, end=t+L+0.05, v=p.v||1, path=p.r, ff=(rpm)=>rpm/15, at=(s)=>t+s*sd, f0=ff(path[0][1]);
+        const lp=F('lowpass',Math.min(6000,f0*5),2.4), am=G(0.65), g=G(0), P=g.gain, o=O('sawtooth',f0,t,end,lp);
+        lp.connect(am); am.connect(g);
+        const qs=[[o.frequency,1,20000],[lp.frequency,5,6000]];
+        if(!lite){ const ad=G(0.35), m=O('sine',f0*0.5,t,end,ad); ad.connect(am.gain); qs.push([m.frequency,0.5,20000]);
+          const wg=G(0.06), w=O('triangle',f0*4.7,t,end,wg); wg.connect(g); qs.push([w.frequency,4.7,9000]); }
+        const ng=G(0.25), bp=F('bandpass',f0*2.6,1.3); N(t,L+0.05,bp); bp.connect(ng); ng.connect(g); qs.push([bp.frequency,2.6,9000]);
+        lp.frequency.setValueAtTime(Math.min(6000,f0*5),t); bp.frequency.setValueAtTime(Math.min(9000,f0*2.6),t); ng.gain.setValueAtTime(0.25,t);
+        const lv=(rpm)=>(0.2+0.5*Math.min(1,rpm/7000))*v;
+        P.setValueAtTime(0,t); P.linearRampToValueAtTime(lv(path[0][1]),t+0.04);
+        for(const [s,rpm,how] of path){ const a=at(s), f=ff(rpm);
+          for(const [q,k,mx] of qs){ const x=Math.min(mx,f*k); if(how==='s') q.setValueAtTime(x,a); else if(how==='l') q.linearRampToValueAtTime(x,a); else q.exponentialRampToValueAtTime(x,a); }
+          if(how==='s') P.setValueAtTime(lv(rpm),a); else P.linearRampToValueAtTime(lv(rpm),a);
+          ng.gain.linearRampToValueAtTime(0.12+0.45*Math.min(1,rpm/7000),a); }
+        P.setTargetAtTime(0,t+L-fade,fade/3);
+        if(p.pan){ const eq=(x)=>[Math.cos((x+1)*Math.PI/4),Math.sin((x+1)*Math.PI/4)], [l0,r0]=eq(p.pan[0]), [l1,r1]=eq(p.pan[1]), gl=G(l0), gr=G(r0);
+          gl.gain.setValueAtTime(l0,t); gl.gain.linearRampToValueAtTime(l1,t+L); gr.gain.setValueAtTime(r0,t); gr.gain.linearRampToValueAtTime(r1,t+L);
+          g.connect(gl); g.connect(gr); gl.connect(C.eng.L); gr.connect(C.eng.R); }
+        else g.connect(C.eng.in);
+        if(p.pops) for(const s of p.pops){ const a=at(s), pg=G(0); N(a,0.07,pg); AD(pg,a,0.001,0.9*v,0.05); pg.connect(FX.pop); } },
+      rise(t,p,sd){ const L=p.l*sd, g=G(0), bp=F('bandpass',320,1.6); N(t,L+0.05,bp); bp.connect(g);
+        bp.frequency.setValueAtTime(320,t); bp.frequency.exponentialRampToValueAtTime(6800,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3*(p.v||1),t+L); g.gain.linearRampToValueAtTime(0,t+L+0.02); g.connect(C.fx.in); },
+      boom(t,p){ const v=p.v||1, g=G(0), o=O('sine',64,t,t+1.5,g); o.frequency.exponentialRampToValueAtTime(31,t+1.2); AD(g,t,0.006,0.8*v,1.35); g.connect(C.kick.in); },
+      // the convoy's drummers: a bar of strokes ([step, B big | b answer | k rim, level]), each player one drum a bar
+      // re-struck (three players a hair apart, left, middle, right; one on a phone), the skin's slap on each stroke
+      wdl(t,p,sd){ const H=p.h, s0=H[0][0], at=(s)=>t+(s-s0)*sd, Z=H[H.length-1], v=p.v||1, end=at(Z[0])+(lite ? 0.7 : 1.1);
+        const PL=lite ? [[0,C.war.in,1]] : [[0,C.war.L,1],[0.011,C.war.in,0.8],[0.019,C.war.R,0.9]];
+        PL.forEach(([dl,to,lv],j)=>{ const g=G(0), P=g.gain, o=O(W.drum,60,t+dl,end+dl,g), Q=o.frequency, sk=G(0), PS=sk.gain;
+          if(!lite){ N(t+dl,end-t,sk); sk.connect(FX.skin); } P.setValueAtTime(0,t+dl); PS.setValueAtTime(0,t+dl);   // (a phone: the drum without its skin's slap)
+          const D=H.filter(h=>h[1]!=='k');
+          D.forEach(([s,k,l],i)=>{ const a=at(s)+dl+(Math.random()-0.5)*0.004, nx=D[i+1], gap=nx ? at(nx[0])-at(s) : 1, f=(k==='B' ? 54 : 74)*(1+j*0.045), amp=v*l*lv;
+            Q.setValueAtTime(f*1.7,a); Q.exponentialRampToValueAtTime(f,a+0.045); Q.exponentialRampToValueAtTime(f*0.9,a+Math.max(0.05,Math.min(0.8,gap-0.01)));
+            P.setTargetAtTime(0.95*amp,a,0.002); P.setTargetAtTime(0,a+0.01,k==='B' ? 0.28 : 0.15);
+            PS.setTargetAtTime(0.8*amp,a,0.0008); PS.setTargetAtTime(0,a+0.004,0.025); });
+          g.connect(to); });
+        for(const [s,k,l] of H) if(k==='k'){ const a=at(s), g=G(0); N(a,0.04,g); AD(g,a,0.0006,0.9*v*l,0.03); g.connect(FX.rimk); } },
+      // the flame-thrower: a roar of burning gas (a band of noise thrown open and dying, and a crackle in it; none on a
+      // phone) on a low thump
+      flame(t,p){ const v=p.v||1, L=p.l||0.75, g=G(0), bp=F('bandpass',380,0.7), lp=F('lowpass',5200,0.6); N(t,L+0.05,bp); bp.connect(lp); lp.connect(g);
+        bp.frequency.setValueAtTime(380,t); bp.frequency.exponentialRampToValueAtTime(2400,t+0.06); bp.frequency.exponentialRampToValueAtTime(700,t+L);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9*v,t+0.025); g.gain.exponentialRampToValueAtTime(0.25*v,t+L*0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+L);
+        g.connect(C.fire.in); sends(g,{spr:0.35},C.fire);
+        const b=G(0), o=O('sine',95,t,t+0.4,b); o.frequency.exponentialRampToValueAtTime(42,t+0.3); AD(b,t,0.004,0.9*v,0.32); b.connect(C.kick.in);
+        if(!lite){ const c=G(0), hp=F('highpass',3000,0.7); N(t+0.02,L*0.8,hp); hp.connect(c); c.gain.setValueAtTime(0,t);
+          for(let i=0,tc=t+0.03;i<10;i++,tc+=L*0.07*(0.7+0.6*Math.random())){ c.gain.setTargetAtTime(0.4*v,tc,0.001); c.gain.setTargetAtTime(0,tc+0.003,0.006); }
+          c.connect(C.fire.in); } },
+      // the war horn: a low brassy blast (two saws and a square an octave down; one saw on a phone), each note scooped up
+      // into its pitch, the bell's filter opening as it swells; p.ns [step, note, length]: C, then the fifth
+      horn(t,p,sd,hz){ const ns=p.ns, s0=ns[0][0], at=(s)=>t+(s-s0)*sd, Z=ns[ns.length-1], end=at(Z[0]+Z[2])+0.4, v=p.v||1;
+        const lp=F('lowpass',300,1.4), pk=F('peaking',520,1.2), g=G(0), P=g.gain, f0=hz(ns[0][1]); pk.gain.value=6;
+        const os=[[O('sawtooth',f0,t,end,lp,-6),1]]; if(!lite){ os.push([O('sawtooth',f0,t,end,lp,7),1]); os.push([O('square',f0/2,t,end,lp),0.5]); }
+        lp.connect(pk); pk.connect(g); g.connect(C.horn.in); sends(g,{throw:0.25,spr:0.4},C.horn); P.setValueAtTime(0,t);
+        ns.forEach(([s,n,l])=>{ const a=at(s), e=at(s+l), f=hz(n);
+          for(const [o,r] of os){ o.frequency.setValueAtTime(f*r*0.94,a); o.frequency.exponentialRampToValueAtTime(f*r,a+0.09); }
+          lp.frequency.setValueAtTime(250,a); lp.frequency.exponentialRampToValueAtTime(Math.min(2600,f*14),a+0.25); lp.frequency.exponentialRampToValueAtTime(Math.min(1800,f*9),e);
+          P.setTargetAtTime(0.35*v,a,0.05); P.setTargetAtTime(0,e,0.12); }); },
+    };
+  }
+
+  function plan(n,R,env){
+    const lite=!!(env && env.lite);
+    const {pos,pass,sec,b}=locate(n), id=sec.id, ev=[];
+    const E=(s,v,p)=>ev.push({s,v,p:p||{}}), A=(s,p)=>ev.push({s,v:'@',p});
+    const hum=(x)=>x*(0.9+R()*0.2);
+    const M={kick:1,snare:1,toms:1,hats:1,cym:1,wall:1,howl:1,bass:1,eng:1,war:1,fire:1,horn:1,fx:1};
+    const K=[], S=[], HH=[], CY=[], TM=[], GT=[], WD=[];
+    let BS=null, four=false;
+    const kick=(s,v)=>K.push([s,v==null ? 1 : v]);
+    const snare=(s,v,gh,fl)=>S.push([s,v==null ? 1 : v,gh ? 1 : 0,fl ? 1 : 0]);
+    const hat=(s,v,op)=>HH.push([s,v==null ? 1 : v,op ? 1 : 0]);
+    const cym=(s,k,v,side)=>CY.push([s,k||'crash',v==null ? 1 : v,side==null ? (R()<0.5 ? 1 : 0) : side]);
+    const tom=(s,k,v)=>TM.push([s,k,v==null ? 1 : v]);
+    // (a grind keeps the open C as its root and carries its fretted note and its bend)
+    const riff=(H)=>{ for(const h of H){ if(h[3]==='G') GT.push([h[0],0,h[2],'G',0,h[4]||1,h[1]]); else GT.push([h[0],h[1],h[2],h[3],MINOR[((h[1]%12)+12)%12] ? 1 : 0]); } };
+    const chordy=(k)=>k==='a' || k==='o' || k==='B' || k==='b';
+    const unison=(H,v)=>{ for(const [s,,,k] of H) if(k!=='q') kick(s,(chordy(k) || k==='G' ? 1 : 0.86)*(v||1)); };
+    const back=(v)=>{ snare(4,hum(v||1)); snare(12,hum(v||1)); };
+    const eighths=(kind,v)=>{ for(let s=0;s<16;s+=2){ const lv=hum(s%4 ? 0.65 : 1)*(v||1); if(kind==='ride') cym(s,'ride',lv,1); else hat(s,lv,0); } };
+    const dk=(v,from,to)=>{ for(let s=from||0;s<(to==null ? 16 : to);s++) kick(s,(s%4===0 ? 1 : 0.92)*(v||1)); };
+    const clearFrom=(s0)=>{ for(const X of [S,HH]) for(let i=X.length-1;i>=0;i--) if(X[i][0]>=s0) X.splice(i,1);
+      for(let i=CY.length-1;i>=0;i--) if(CY[i][0]>=s0 && CY[i][1]!=='crash') CY.splice(i,1); };
+    const fill=(s0,kind)=>{ clearFrom(s0); kind=kind||(R()<0.5 ? 'toms' : 'snare'); const n=16-s0;
+      if(kind==='toms'){ for(let s=s0;s<16;s++){ const u=(s-s0)/n; tom(s,u<0.34 ? 0 : u<0.67 ? 1 : 2,hum(0.9)); } for(let s=s0;s<16;s+=2) kick(s,0.8); }
+      else for(let s=s0;s<16;s++) snare(s,0.5+0.5*(s-s0)/n); };
+    const war=(v,H)=>{ for(const [s,k,l] of H) WD.push([s,k,hum(l*(v||1))]); };
+    const drums=(key,v)=>war(v||0.85,WP[key]);
+    const boom=(v)=>E(0,'boom',{v:v||1});
+    const horn=(v)=>E(0,'horn',{ns:[[0,-12,7],[8,-5,8]],v:v||1});             // C, then the fifth
+    { const L=(FL[id]||{})[b]; if(L) for(const s of L) E(s,'flame',{v:hum(1)}); }
+    const H=riffOf(id,b);
+
+    if(id==='horn'){
+      if(b===0){ horn(1); E(0,'bs',{h:[[0,-12,16,'o']],v:0.45});
+        E(2,'eng',{l:28,f:6,v:0.8,pan:[-0.6,0.3],pops:[12,13],r:[[0,900,'s'],[3,1000,'l'],[6,3800,'e'],[10,4600,'l'],[12,2200,'e'],[16,2400,'l'],[19,5800,'e'],[22,6200,'l']]}); }
+      else { war(1,[[0,'B',0.6],[3,'b',0.5],[6,'b',0.6],[8,'B',0.8],[11,'b',0.7],[14,'B',1],[15,'B',1]]);
+        snare(14,1,0,1); kick(14,0.9); kick(15,1); E(8,'slide',{l:6,v:0.8}); cym(14,'crash',0.8,0); E(0,'bs',{h:[[0,-12,14,'o']],v:0.5}); }
+    }
+    else if(id==='lowroad' || id==='stack' || id==='redline'){
+      if(H===HOLD){ riff(H); four=true; kick(0,1); snare(0,1); cym(0,'crash',1.2,0); cym(0,'crash',1.1,1); boom(1.1); war(1,[[0,'B',1],[8,'b',0.5]]);
+        E(0,'fb',{n:24,l:16,j:8,jn:31,v:0.55}); E(8,'dive',{n:-12,l:8,d:12,v:0.8}); }
+      else { riff(H); unison(H); back(); four=id!=='lowroad';
+        if(id!=='lowroad') dk(0.9);
+        if(id==='lowroad' && b<4) eighths('hat',0.9); else eighths('ride',1);
+        if(b%4===0 || id!=='lowroad') cym(0,'crash',id==='lowroad' ? 1.1 : 0.95,b%2);
+        if(b%4===0) boom(id==='lowroad' && b===0 ? 1.1 : 0.9);
+        drums('g332',id==='lowroad' ? (b<4 ? 0.8 : 0.9) : 1);
+        if(id==='lowroad' && b===3) E(12,'sq',{n:31,b:1,l:4,v:0.8});
+        if(id==='lowroad' && b===7){ fill(12,'toms'); E(12,'slide',{l:4,v:0.7}); }
+        if(id==='stack' && b===3) fill(12,'snare');
+        if(id==='redline' && b===5) E(12,'bend',{n:31,l:4,v:0.8}); }
+    }
+    else if(id==='gallows' || id==='convoy'){
+      riff(H); unison(H); back(); four=id==='gallows' && b>=4;
+      if(id==='gallows' && b>=4) dk(0.9);
+      eighths(b>=4 ? 'ride' : 'hat',0.9); cym(12,'china',0.7);
+      if(b%4===0){ cym(0,'crash',1.05,b%8 ? 1 : 0); boom(0.9); }
+      drums('g33334',0.9);
+      if(id==='gallows'){ if(b===3) E(12,'bend',{n:31,l:4,v:0.8}); if(b===5) E(12,'sq',{n:34,b:1,l:4,v:0.8}); if(b===7){ E(8,'slide',{l:6,v:0.75}); fill(12,'snare'); } }
+      else { if(b===0) E(0,'eng',{l:32,f:6,v:0.75,pan:[-0.95,0.95],pops:[17,18],r:[[0,2600,'s'],[8,5200,'e'],[15,6200,'l'],[16.5,3900,'e'],[24,3500,'l']]});
+        if(b===4) E(0,'eng',{l:32,f:6,v:0.75,pan:[0.95,-0.95],pops:[17],r:[[0,3000,'s'],[7,6000,'e'],[15,6600,'l'],[16.5,4200,'e'],[24,3600,'l']]});
+        if(b===2 || b===6) horn(0.8); if(b===7) fill(12,'toms'); }
+    }
+    else if(id==='grind' || id==='grind2'){
+      riff(H); unison(H); snare(8,1); four=true;
+      for(const s of [3,4,5,6,7]) kick(s,0.8);                                          // (the double kick under the bend)
+      cym(0,'china',1); cym(8,'china',0.9); if(b%4===0) cym(0,'crash',1.1,b%8 ? 1 : 0);
+      if(b%2===0) boom(1); drums('ones',1); tom(14,2,0.8); tom(15,2,0.9);
+      if(b%2===1 && id==='grind') E(0,'fb',{n:31,l:16,v:0.5});
+      if(b===7 || (id==='grind2' && b===3)) E(8,'dive',{n:-12,l:8,d:12,v:0.8});
+    }
+    else if(id==='breach'){
+      if(b===0){ riff(H); four=true; kick(0,1); snare(0,1); cym(0,'crash',1.2,0); cym(0,'china',1); boom(1.2); war(1,[[0,'B',1],[8,'b',0.5]]);
+        E(0,'fb',{n:24,l:16,j:8,jn:31,v:0.6}); }
+      else {                                                                             // the drummers alone, a boom on the ones
+        drums('g33334',1); boom(b===1 ? 1.1 : 0.9);
+        if(b>1) E(0,'bs',{h:[[0,-12,16,'o']],v:0.6});
+        if(b===1 || b===3) horn(1);
+        if(b===2) E(0,'eng',{l:32,f:6,v:0.8,pan:[-0.95,0.95],pops:[17,18],r:[[0,2600,'s'],[8,5200,'e'],[15,6200,'l'],[16.5,3900,'e'],[24,3500,'l']]});
+        if(b===4) E(0,'eng',{l:24,f:6,v:0.8,pan:[0.95,-0.95],pops:[17],r:[[0,3000,'s'],[7,6000,'e'],[15,6600,'l'],[16.5,4200,'e']]});
+        if(b===5){ WD.length=0; war(1,WP.g33334.filter(h=>h[0]<8)); E(8,'roll',{l:6,r:0.5,v0:0.3,v1:1.1}); E(0,'rise',{l:14,v:0.8}); E(2,'slide',{l:12,up:1,v:0.8});
+          for(const s of [8,10,12]) tom(s,s<10 ? 1 : 2,1); }
+        Object.assign(M,{hats:0}); }
+    }
+    else if(id==='sixth'){
+      riff(H); unison(H); back(); four=b>=4; if(b>=4) dk(0.9);
+      eighths('ride',0.95); if(b%4===0){ cym(0,'crash',1.1,b ? 1 : 0); boom(b ? 0.9 : 1.1); }
+      drums('g332',0.9);
+      if(b===1) E(12,'sq',{n:36,b:1,l:4,v:0.8}); if(b===5) E(12,'bend',{n:34,l:4,v:0.8}); if(b===7){ E(12,'dive',{n:-12,l:4,d:12,v:0.8}); fill(12,'toms'); }
+    }
+
+    // ---- written out
+    const uniq=(X)=>{ X.sort((x,y)=>x[0]-y[0]); const o=[]; for(const a of X){ const z=o[o.length-1]; if(z && Math.abs(z[0]-a[0])<1e-6){ if(a[1]>z[1]) o[o.length-1]=a; } else o.push(a); } return o; };
+    if(K.length){ const Hk=uniq(K); E(Hk[0][0],'kick',{h:Hk}); }
+    for(const [s,v,gh,fl] of S) E(s,'sn',{v,gh,fl});
+    if(HH.length){ const Hh=uniq(HH); E(Hh[0][0],'hh',{h:Hh}); }
+    for(const [s,k,v,side] of CY) E(s,'cym',{k,v,side});
+    for(const [s,k,v] of TM) E(s,'tom',{k,v});
+    if(WD.length){ WD.sort((x,y)=>x[0]-y[0]); E(WD[0][0],'wdl',{h:WD}); }
+    if(GT.length){ GT.sort((x,y)=>x[0]-y[0]);
+      const hits=GT.map(([s,r,l,k,mi,up,nf])=>k==='G' ? [s,r-12,l,k,mi,up,nf-12] : [s,r-12,l,k,mi]);
+      for(const tk of (lite ? [0] : [0,1])) E(hits[0][0],'wall',{h:hits,take:tk});
+      // the two high guitars: the chord hits only, up the neck, each let ring to the next (a stab still choked)
+      if(four && !lite){ const ch=hits.filter(h=>h[3]==='o' || h[3]==='B' || (chordy(h[3]) && h[0]%4===0));   // (the rung chords, and the stabs on a beat)
+        if(ch.length){ const up=ch.map((h,i)=>{ const nx=ch[i+1], st=(h[3]==='a' || h[3]==='b'); return [h[0],h[1],st ? h[2] : (nx ? nx[0]-h[0] : Math.max(h[2],16-h[0])),st ? 'b' : 'B',h[4]]; });
+          for(const tk of [2,3]) E(up[0][0],'wall',{h:up,take:tk,v:0.9}); } }
+      if(!BS) BS=GT.map(([s,r,l,k])=>[s,r-12,l,k==='G' ? 'o' : k]); }
+    if(BS && BS.length) E(BS[0][0],'bs',{h:BS});
+    A(-0.1,{a:'fb',v:0.3,tc:0.03});
+    A(-0.2,{a:'mix',m:M,tc:0.008});
+    const energy=(id==='lowroad' && b<4) ? 0.9 : (id==='gallows' && b<4) ? 1.06 : (id==='breach' && b===0) ? 1.2 : ENERGY[id];
+    return {ev, label:sec.name, sec:id, pos, pass, energy};
+  }
+
+  // ---- the record as light (see the header): a table a bar of the form, made from the same riffs, flames and drums as
+  // the plan: base (the floor), pulse (a gleam on every beat), hits ([step, how hard]), acc (the steps a wave runs
+  // from: the flames and the stabs), dark ([from, to]), fade (the last bar dying away)
+  const MK=[];
+  for(let pos=0;pos<TOTAL;pos++){ const {sec,b}=locate(pos), id=sec.id, m={base:0.7,pulse:0.3,hits:[],acc:[],dark:null,fade:0}, H=riffOf(id,b);
+    if(H) for(const h of H) if(chordy0(h[3])){ m.hits.push([h[0],0.45]); m.acc.push(h[0]); }
+    const fl=(FL[id]||{})[b]; if(fl) for(const s of fl){ m.hits.push([s,1.6]); m.acc.push(s); }
+    if(id==='horn'){ m.pulse=0; m.base=b ? 0.35 : 0.2; m.hits.push([0,0.6],[8,0.6]); if(b) for(const s of [0,3,6,8,11,14,15]) m.hits.push([s,0.3+0.03*s]); }
+    else if(id==='lowroad'){ m.base=b<4 ? 0.7 : 0.8; if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='gallows' || id==='convoy'){ m.base=0.8; for(const s of [0,3,6,9,12]) m.hits.push([s,0.35]); if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='grind' || id==='grind2'){ m.base=0.85; m.pulse=0.2; m.hits.push([8,0.6]); if(b%2===0) m.hits.push([0,0.9]); }
+    else if(id==='stack'){ m.base=1.05; m.pulse=0.4; }
+    else if(id==='redline'){ m.base=1.05; m.pulse=0.4; if(b===7){ m.base=0.6; m.pulse=0; m.hits.push([0,2.0]); m.acc.push(0); m.fade=0.6; } }
+    else if(id==='sixth'){ m.base=0.85; if(b%4===0) m.hits.push([0,0.9]); }
+    else if(id==='breach'){ m.pulse=0;
+      if(b===0){ m.base=0.6; m.hits.push([0,2.0]); m.acc.push(0); m.fade=0.5; }
+      else { m.base=0.35; for(const [s,k] of WP.g33334) if(b<5 || s<8) m.hits.push([s,k==='B' ? 0.7 : 0.35]); m.hits.push([0,0.9]);
+        if(b===5){ for(let s=8;s<14;s++) m.hits.push([s,0.3+0.05*(s-8)]); m.dark=[14,16]; } } }
+    m.hits.sort((x,y)=>x[0]-y[0]); m.acc.sort((x,y)=>x-y); MK[pos]=m; }
+  function chordy0(k){ return k==='a' || k==='o' || k==='B' || k==='b' || k==='G'; }
+  // lights(n, beat, o): bar n, `beat` (0..4) into it, into `o` (nothing allocates): lvl how lit (0.15 a glimmer, 1 full,
+  // past 1.5 a flash), ph where the colours have turned to (a whole number: one more at every hit), dim (1: the dark),
+  // wave (beats since the last flame or stab, under two; -1 when none), sec, pos. Read through the station's handle.
+  function lights(n, beat, o){
+    // (a racer's beat clock can stand a bar before the record's first while the station spins up: read that, or NaN, as
+    //  bar 0, as the other records do, never a bar off the front of the table)
+    const {pos,sec}=locate(n>=0 ? n : 0), m=MK[pos], st=beat*4, f=beat-Math.floor(beat), P=(x,k)=>Math.exp(-x*k);
+    let hit=0, ph=pos*16, wave=-1;
+    for(let i=0;i<m.hits.length;i++){ const s=m.hits[i][0]; if(s>st) break; const v=m.hits[i][1]*P((st-s)/4,3); if(v>hit) hit=v; ph++; }
+    for(let i=0;i<m.acc.length;i++){ const s=m.acc[i]; if(s>st) break; if((st-s)/4<2) wave=(st-s)/4; }
+    let lvl=m.base+m.pulse*P(f,4)+hit, dim=0;
+    if(m.fade) lvl*=1-m.fade*Math.min(1,beat/4);
+    if(m.dark && st>=m.dark[0] && st<m.dark[1]){ lvl=0; dim=1; wave=-1; }
+    o.lvl=lvl; o.ph=ph; o.dim=dim; o.wave=wave; o.sec=sec.id; o.pos=pos; return o;
+  }
+
+  const MIX={ makeup:0.36, lowMid:-2, air:1.5, echoFb:0.3, echoRet:0.4, springRet:0.6,
+    channels:{
+      kick:  {level:0.36,  pan:0,     echo:0,    spring:0.02, chain:[['hp',42],['peak',78,3,1],['peak',380,-6,1],['peak',3800,7,1.1],['lp',10000]]},
+      snare: {level:2.3,  pan:0.04,  echo:0.02, spring:0.24, chain:[['hp',110],['peak',210,3,1],['peak',900,-2,1],['peak',2200,3,1.2],['peak',5000,3,1]]},
+      toms:  {level:0.9,  pan:0, spread:0.45, echo:0, spring:0.18, chain:[['hp',55],['peak',350,-3,1],['peak',4000,2,1]]},
+      hats:  {level:1.2,  pan:0.28,  echo:0,    spring:0.03, chain:[['hp',6500]]},
+      cym:   {level:1.0,  pan:0, spread:0.55, echo:0, spring:0.08, chain:[['hp',2500],['hshelf',9000,-2]]},
+      wall:  {level:1.0,  pan:0, spread:1.0, echo:0,    spring:0.05, chain:[['hp',60],['trim',1.75]]},
+      howl:  {level:1.0,  pan:0.15,  echo:0.14, spring:0.2,  chain:[['hp',250],['trim',0.6]]},
+      bass:  {level:0.9,  pan:0,     echo:0,    spring:0,    chain:[['hp',40],['drive',7],['hp',50],['peak',105,2,1],['peak',320,-3,1],['peak',1300,6,1],['lp',4800],['trim',0.17]]},
+      eng:   {level:0.9,  pan:0, spread:0.85, echo:0.02, spring:0.1, chain:[['hp',35],['drive',2.8],['peak',140,3,1],['peak',2500,2,1],['lp',7000],['trim',0.6]]},
+      war:   {level:0.85, pan:0, spread:0.55, echo:0, spring:0.36, chain:[['hp',62,0.8],['peak',75,0,1],['peak',200,5,0.9],['peak',450,-2,1],['peak',1200,3,1],['lp',4000]]},
+      fx:    {level:0.9,  pan:0, spread:0.4, echo:0.06, spring:0.25, chain:[['hp',60]]},
+      fire:  {level:1.0,  pan:0, spread:0.4, echo:0.03, spring:0.3, chain:[['hp',120],['drive',2],['peak',900,2,1],['lp',7000],['trim',0.6]]},
+      horn:  {level:1.0,  pan:-0.1,  echo:0.08, spring:0.4,  chain:[['hp',50],['drive',2.5],['peak',900,2,1],['lp',4000],['trim',0.5]]},
+    } };
+  return {
+    title:'Redline to Nowhere', bpm:176, key:-9, swing:0, echoSteps:3, voices,
+    lag:{},
+    form:FORM, bars:TOTAL, loopFrom:LOOP, plan, lights, mix:MIX,
     courseNote:'deferred: produced station keeps its own tune, in the course key',
   };
 })();
