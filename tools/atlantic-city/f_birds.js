@@ -70,7 +70,8 @@
       } else { r.x=nx; r.z=nz; r.y=ny; }
       if(r.y>MAP.CEIL){ r.y=MAP.CEIL; B.vy=Math.min(B.vy,0); }
       // the world's edge: the air turns him gently back toward the shore
-      const ex=r.x<MAP.X0+600 ? 1 : r.x>MAP.X1+1800 ? -1 : 0, ez=r.z<MAP.Z0-800 ? 1 : r.z>MAP.Z1-400 ? -1 : 0;
+      // (with the land around built, the edge is the land's: the mainland's towns and the far end of Brigantine)
+      const E=LAND.on ? LAND.ext : null, ex=r.x<(E?E[0]+1200:MAP.X0+600) ? 1 : r.x>(E?E[1]-1200:MAP.X1+1800) ? -1 : 0, ez=r.z<(E?E[2]+1200:MAP.Z0-800) ? 1 : r.z>MAP.Z1-400 ? -1 : 0;
       if(ex||ez){ const want=Math.atan2(ex||(-Math.sin(r.head)*0.1), ez||(-Math.cos(r.head)*0.1)); r.head=wrapA(r.head+clamp(wrapA(want-r.head),-1,1)*1.6*dt); if(B===me() && (!W.edgeT || W.t-W.edgeT>8)){ W.edgeT=W.t; toast(B.name+' won’t go further: the boardwalk is this way.'); } }
       r.surfY=groundAt(r.x,r.z); r.air=true; r._flyOwn=true; r.flyLaunch='flap';
       r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);

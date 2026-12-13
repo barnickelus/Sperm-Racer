@@ -95,11 +95,12 @@ const ACW=(function(){
     const B=_base;
     if(x>=MAP.BW_X0 && x<=MAP.BW_X1 && z>=MAP.BW_Z0 && z<=MAP.BW_Z1){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
     if(onPier(x,z)){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
-    if(x>MAP.INLET_X+120*Math.sin(z*0.002) || x<MAP.X0+300){ B.y=0; B.k='sea'; return B; }
-    if(z>=MAP.BW_Z1-40 || (z>=MAP.BW_Z0 && (x<MAP.BW_X0 || x>MAP.BW_X1))){ const y=sandY(x,Math.max(z,MAP.BW_Z1)); if(y<=0.5){ B.y=0; B.k='sea'; } else { B.y=y; B.k='sand'; } return B; }
-    if(z<MAP.BAY_Z+60*Math.sin(x*0.0013)){ B.y=0; B.k='sea'; return B; }
+    // (where the town's own ground gives way to the sea, the land around may have ground of its own: g8_land)
+    if(x>MAP.INLET_X+120*Math.sin(z*0.002) || x<MAP.X0+300){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
+    if(z>=MAP.BW_Z1-40 || (z>=MAP.BW_Z0 && (x<MAP.BW_X0 || x>MAP.BW_X1))){ const y=sandY(x,Math.max(z,MAP.BW_Z1)); if(y<=0.5){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; } else { B.y=y; B.k='sand'; } return B; }
+    if(z<MAP.BAY_Z+60*Math.sin(x*0.0013)){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
     B.y=MAP.TOWN_Y; B.k='town'; return B;
   }
   // the top of everything at (x,z): what a bird's feet would stand on
-  function groundAt(x,z){ const b=baseAt(x,z), h=hfAt(x,z); return h>b.y ? h : b.y; }
-  function groundKind(x,z){ const b=baseAt(x,z), h=hfAt(x,z); if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }
+  function groundAt(x,z){ const b=baseAt(x,z), h=Math.max(hfAt(x,z), landTop(x,z)); return h>b.y ? h : b.y; }
+  function groundKind(x,z){ const b=baseAt(x,z), h=hfAt(x,z), l=landTop(x,z); if(l>h && l>b.y) return 'roof'; if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }

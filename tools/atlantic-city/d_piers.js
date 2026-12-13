@@ -130,7 +130,7 @@
   // ---------- LANDMARKS on land: the lighthouse at the inlet, Lucy down the shore at Margate ----------
   function buildLighthouse(){
     const x=6150, z=-900, Y=MAP.TOWN_Y, H=560, L=[];
-    L.push({g:new T.CylinderGeometry(36,60,H,20,8), m:bwM(x,Y+H/2,z,1), c:0xffffff});
+    L.push({g:new T.CylinderGeometry(36,60,H,20,8), m:bwM(x,Y+H/2,z,1), c:0xf2d27a});   // (yellow, a black band, yellow: its colours from the 1900s on, and again today)
     P_.cyl(L,x,Y+H,z,52,10,0x3a3440,0,20); P_.cyl(L,x,Y+H+10,z,30,48,0xfff0c0,0,16); P_.dome(L,x,Y+H+58,z,34,0.8,0x3a3440); P_.spire(L,x,Y+H+84,z,4,26,0x3a3440);
     P_.box(L,x-150,x-40,Y,Y+90,z-60,z+60,0xf0dcc0,1); P_.gable(L,x-95,Y+90,z,120,130,60,0x8a3a3a,0);
     hfDisc(x,z,56,Y+H+10,1);
