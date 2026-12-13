@@ -17,7 +17,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'h_tail.js']
+parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g5_time.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
@@ -96,7 +96,7 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
   <div class="card">
     <b class="t">Atlantic City</b>
     <i class="s">on the wing, summer of 1927</i>
-    <p class="first">Tony Gabbiano the gull and Vinny Corvo the crow have the boardwalk, the beach and the piers to themselves. Fly where you like, land anywhere, and watch the people.</p>
+    <p class="first">Tony Gabbiano the gull and Vinny Corvo the crow have the boardwalk, the beach and the piers to themselves. Fly where you like, land anywhere, and watch the people. And keep an eye out: somebody important in this town wants a word with you two. Oh, and something is glowing under the boardwalk.</p>
     <p class="again">The boardwalk carries on without you.</p>
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
