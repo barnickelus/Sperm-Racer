@@ -1213,6 +1213,65 @@ await check('Seraphina\'s own record, "Redline to Nowhere" (a war convoy\'s riff
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+await check('Cleetus\'s record, "Copper Coil Breakdown" (a hot string band on plucked and bowed strings): every section plays clean and on the beat, a race opens on a few seconds of porch and has the band in by about 5 s, the final lap jumps to the key change into the top end, and ?coppercoil=0 plays the record as it was', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-cc-'));
+  const onLine = (h, what) => { const bar = 240 / h.bpm, k = (h.at - h.firstDownbeat) / (bar / 2);
+    assert.ok(Math.abs(k - Math.round(k)) * bar / 2 < 0.012, what + ' lands on a line of the record\'s clock: ' + JSON.stringify(h)); };
+  const clean = (an, what) => assert.ok(an.clippedSamples === 0 && an.gaps.length === 0, what + ' plays without a gap or a clipped sample: ' + JSON.stringify(an).slice(0, 300));
+  try {
+    // a course with no record of its own: the race opens on his, at its start, on the porch (the harmonica, the dobro, the boots)...
+    json(await call('race_setup', { course: 'Delilah', character: 'hillbilly', seed: 3 })); json(await call('race_start'));
+    const a0 = json(await call('race_audio', { seconds: 5, file: path.join(dir, 'open.webm') })), c0 = a0.analysis.curve;
+    assert.ok(a0.style === '100.0 PROOF HI-FI' && a0.startBar <= 1 && ['porch', 'kick'].includes(a0.section), 'his record opens the race on its porch: ' + JSON.stringify([a0.style, a0.startBar, a0.section]));
+    clean(a0.analysis, 'the porch');
+    // ...and the band is in by about 5 s: the next seconds are the breakdown, louder than the porch was
+    const a1 = json(await call('race_audio', { seconds: 4, file: path.join(dir, 'band.webm') }));
+    assert.ok(a1.startBar >= 2 && a1.startBar <= 4 && a1.section === 'banjo', 'five seconds in, the breakdown is playing: ' + JSON.stringify([a1.startBar, a1.section]));
+    assert.ok(a1.analysis.loudnessDbfs > Math.max(c0[0], c0[1]) + 2 && Math.abs(a1.analysis.beat.bpm - 152) <= 1, 'the band comes in over the porch, at 152: ' + JSON.stringify([c0, a1.analysis.loudnessDbfs, a1.analysis.beat]));
+    clean(a1.analysis, 'the band coming in');
+    // the final lap: the record jumps to its cue, the key change (bar 82), on its own line, and goes on into the top end in A
+    const a2 = json(await call('race_audio', { seconds: 8, handover: 2, file: path.join(dir, 'cue.webm') })), h = a2.handover;
+    assert.ok(h.mode === 'jump' && h.from === 'copperCoil' && h.to === 'hillbilly' && h.bar === 82, 'the final lap jumps to the key change: ' + JSON.stringify(h));
+    onLine(h, 'the jump');
+    assert.ok(['shift', 'top'].includes(a2.after.section) && a2.after.bar >= 82 && a2.after.bar <= 87, 'and plays on into the top end: ' + JSON.stringify(a2.after));
+    clean(a2.analysis, 'the jump to the cue');
+    // every section, asked for by his station (the porch and the kick-off are the opening, above; the key change is the cue)
+    const got = {};
+    // (bpm: the record's own tempo there; the false ending and the ending are two bars each at two tempos, the second the stop or the last chord)
+    for (const [bar, sec, bpm, tight] of [[3, 'banjo', [152], 0.55], [20, 'fiddle', [152], 0.5], [36, 'mando', [152], 0.5], [44, 'dobro', [152], 0.45], [52, 'jug', [152], 0.45], [60, 'stop', [152], 0.45],
+      [68, 'gtr', [152], 0.5], [76, 'trade', [155], 0.5], [86, 'top', [161], 0.5], [99, 'tag', [167.2, 94.2], 0.3], [101, 'again', [170.2], 0.5], [105, 'end', [167.2, 83.6], 0.25]]) {
+      const a = json(await call('race_audio', { seconds: 6, style: 'hillbilly', bar, file: path.join(dir, bar + '.webm') })), an = a.analysis; got[sec] = an;
+      assert.equal(a.style, '100.0 PROOF HI-FI', 'his own station: ' + a.style); assert.equal(a.section, sec, 'bar ' + bar + ' is in ' + sec + ': ' + a.section);
+      clean(an, 'bar ' + bar);
+      assert.ok(an.loudnessDbfs > -34 && an.loudnessDbfs < -20 && bpm.some(x => Math.abs(an.beat.bpm - x) <= 1.2) && an.beat.tightness >= tight, 'bar ' + bar + ' sits at the level of the other records, on the beat: ' + an.loudnessDbfs + ' dBFS, ' + JSON.stringify(an.beat));
+    }
+    assert.ok(got.top.loudnessDbfs > got.banjo.loudnessDbfs && got.again.loudnessDbfs > got.banjo.loudnessDbfs, 'the top end is meaner than the breakdown: ' + JSON.stringify([got.banjo.loudnessDbfs, got.top.loudnessDbfs, got.again.loudnessDbfs]));
+    { const E = json(await call('page_logs', { level: 'error' })).entries; assert.equal(E.length, 0, 'no page errors from the record: ' + JSON.stringify(E).slice(0, 800)); }
+    // ?coppercoil=0, on a second page: his station plays the record as it was (the half-time porch stomp at bar 5), its final lap at 75
+    const { chromium } = await import('playwright');
+    const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+    const br = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+    try {
+      const pg = json(await call('scene_pages')), seen = new Set(pg.pages.map(p => p.page));
+      const tab = await br.newPage({ viewport: { width: 640, height: 400 } });
+      await tab.goto(`http://localhost:${pg.port}/index.html?mcp=${pg.port}&coppercoil=0`, { waitUntil: 'load', timeout: 180000 });
+      let id = null;
+      for (let k = 0; k < 180 && !id; k++) { const n = json(await call('scene_pages')).pages.find(p => !seen.has(p.page)); if (n) id = n.page; else await new Promise(r => setTimeout(r, 1000)); }
+      assert.ok(id, 'the ?coppercoil=0 page connects');
+      json(await call('race_setup', { page: id, course: 'Delilah', character: 'hillbilly', seed: 3 })); json(await call('race_start', { page: id }));
+      // (the opening first, then the final lap, then a section asked for by the station: asking for one takes the record off the race's own course)
+      const b0 = json(await call('race_audio', { page: id, seconds: 5, file: path.join(dir, 'oldopen.webm') }));
+      assert.ok(b0.style === '100.0 PROOF HI-FI' && b0.section === 'porch' && b0.startBar <= 1, '?coppercoil=0: his race opens on the long porch: ' + JSON.stringify([b0.style, b0.section, b0.startBar]));
+      clean(b0.analysis, '?coppercoil=0');
+      const b1 = json(await call('race_audio', { page: id, seconds: 6, handover: 2, file: path.join(dir, 'oldcue.webm') }));
+      assert.ok(b1.handover.mode === 'jump' && b1.handover.from === 'copperCoilPorch' && b1.handover.bar === 75, '?coppercoil=0: the record as it was, its final lap at its own cue, 75: ' + JSON.stringify(b1.handover));
+      const b2 = json(await call('race_audio', { page: id, seconds: 4, style: 'hillbilly', bar: 5, file: path.join(dir, 'old.webm') }));
+      assert.ok(b2.section === 'stomp', '?coppercoil=0: and its half-time porch stomp at bar 5: ' + b2.section);
+      { const E = json(await call('page_logs', { page: id, level: 'error' })).entries; assert.equal(E.length, 0, 'no page errors with ?coppercoil=0: ' + JSON.stringify(E).slice(0, 800)); }
+    } finally { await br.close(); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 await check('Big Shot Darius stands on his base at the line, fists on his hips, and flies level, nose first, arms swept back; a boost flashes off his base and throws his fists out ahead', async () => {
   json(await call('race_setup', { course: 'Victoria', character: 'kingShot', seed: 3 })); json(await call('race_start'));
   const round = json(await call('scene_graph', { root: 'ksh-round', depth: 3, maxNodes: 400 })).root, names = [];

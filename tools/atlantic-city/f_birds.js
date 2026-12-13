@@ -26,29 +26,32 @@
       if(I.landPress && !B.landing && B.airT>0.3){ B.landing=true; if(B===me()) hint(B.gull?'Coming down...':'Coming in to land...'); }
       r._bank+=(I.turn*0.62*(I.dive?0.5:1)-r._bank)*Math.min(1,4*dt);
       // up and down. Left alone he holds his height (the wings do it for him, the way a gull does: a few beats, then a long
-      // glide); up on the stick he climbs on steady beats, down he glides down, Shift is the stoop. A tap of Flap is a strong
-      // lift for a moment; holding it climbs hard. Land (E) takes him down to whatever is below and sets him on it.
+      // glide). Height is bought with wingbeats and nothing else: a tap of Flap is one beat and a lift; holding it beats on and
+      // climbs (steeper with the nose up). Up on the stick without beating only trades speed for a little height, and the stall
+      // wants beats. Down he glides down, Shift is the stoop. Land (E) takes him down to whatever is below and sets him on it.
       if(B.landing && (I.pitch>0.1 || I.flapPress || I.flapHeld || I.dive)) B.landing=false;   // (he changes his mind)
       const below=groundAt(r.x,r.z), hgt=r.y-HOVER_H-below;
       if(B.landing && !B.gull && groundKind(r.x,r.z)==='sea' && hgt<90){ B.landing=false; if(B===me()) say(B, PICK(['Not in the drink, pal!','Crows don’t do water.','I ain’t landing in that!']), 2); }
-      let tvy=I.dive ? -300 : I.pitch>0.1 ? F.CLIMB*I.pitch : I.pitch<-0.1 ? F.DROP*-I.pitch : 0;
+      const zoom=I.pitch>0.1 && !I.flapHeld && B.liftT<=0;   // (nose up, wings still: a short swoop up on his speed, and no more)
+      let tvy=I.dive ? -300 : I.pitch<-0.1 ? F.DROP*-I.pitch : zoom ? (B.v>128 ? 34*I.pitch : B.v<104 ? -14 : 0) : 0;
       if(B.landing) tvy=-clamp(hgt*1.3, 34, 240);
-      if(B.liftT>0){ B.liftT-=dt; if(!I.dive && !(I.pitch<-0.1) && !B.landing) tvy=Math.max(tvy, 80); }
-      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : 95);
+      if(B.liftT>0){ B.liftT-=dt; if(!I.dive && !(I.pitch<-0.1) && !B.landing) tvy=Math.max(tvy, 48); }
+      if(I.flapHeld && !I.dive) tvy=Math.max(tvy, I.pitch<-0.1 ? tvy*0.5 : I.pitch>0.1 ? F.CLIMB+30*I.pitch : F.CLIMB);
       B.vy+=(tvy-B.vy)*Math.min(1,(I.dive?1.4:2.4)*dt);
-      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+50; B.v+=30; B.liftT=0.7; B.beatsQ=Math.max(B.beatsQ||0, 2); flap(B,1); }
-      let tv=I.dive ? F.DIVE : I.pitch>0.1 ? 140 : I.pitch<-0.1 ? F.FAST : F.CRUISE;
+      if(I.flapPress && !I.dive){ B.vy=Math.max(B.vy,0)+34; B.v+=24; B.liftT=0.25; flap(B,1); B.flapT=FLT.FLAP*1.1; }
+      if(zoom && B.v<112 && B===me()){ B.stallT=(B.stallT||0)+dt; if(B.stallT>1.2 && (!W.flapHintT || W.t-W.flapHintT>14)){ W.flapHintT=W.t; hint(isTouch?'Beat your wings to climb: Flap':'Beat your wings to climb: Space'); } } else B.stallT=0;
+      let tv=I.dive ? F.DIVE : zoom ? 100 : I.pitch>0.1 ? 140 : I.pitch<-0.1 ? F.FAST : F.CRUISE;
       if(I.flapHeld) tv+=55; if(I.slow) tv=F.SLOW; if(B.landing) tv=hgt<70 ? F.SLOW*0.75 : 130;
       B.v+=(tv-B.v)*Math.min(1,(B.v>tv?(B.landing?1.6:0.7):0.9)*dt); B.v=clamp(B.v,40,F.DIVE+40);
       // the wings. Climbing, lifting or slow: steady beats. Holding his height: the bird's own rhythm (Tony: two or three beats
       // and a long glide; Vinny, a crow, rows along on slower beats with short glides). Going down: held open. The stoop: folded.
       B.flapT-=dt; const beat=B.gull ? F.FLAP*1.1 : F.FLAP*1.25;
-      const climbing=!I.dive && (I.pitch>0.1 || I.flapHeld || B.liftT>0 || B.v<110 || B.vy>14);
+      const climbing=!I.dive && (I.flapHeld || B.liftT>0 || (B.v<96 && !zoom));
       const down=I.dive || B.landing || I.pitch<-0.1 || B.vy<-20;
-      if(!climbing && !down){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
+      if(!climbing && !down && !zoom){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
       let working=false;
-      if(climbing){ working=true; if(B.flapT<=0) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
-      else if(!down && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
+      if(climbing){ working=true; if(B.flapT<=0 && (I.flapHeld || B.airT<0.7 || !(B.liftT>0))) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
+      else if(!down && !zoom && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
       else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
@@ -59,7 +62,8 @@
       else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
-          r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v*=0.45; B.vy=Math.max(B.vy,30); ny=r.y;
+          r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
+          r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
           if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, PICK(B.gull?['Oof!','Who put that there?','My pompadour!']:['Ow! Hey!','Fuggedaboutit...','That wall moved!']), 1.6); } }
         } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
           r.x=nx; r.z=nz; land(B, g, groundKind(nx,nz)); return; }
@@ -91,8 +95,8 @@
     if(B.mode==='water') splash(B); else if(hard) burst(r.x,r.y-1,r.z,0xe8dcc0,8,30,0.4,4);
     if(B===me()){ sfxLand(); if(k==='rail'||k==='lamp') hint('Perched. Watch the people; Space to fly on.'); }
     sightNear(B, true); }
-  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.vy=72; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
-    r.y=Math.max(r.y, B.g+HOVER_H)+3; B.airT=0; B.liftT=0.8; B.noLandT=0.45; B.landing=false; B.flapT=FLT.FLAP; if(wet) splash(B); }   // (from the water too: up out of it, never straight back in)
+  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.vy=62; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
+    r.y=Math.max(r.y, B.g+HOVER_H)+3; B.airT=0; B.liftT=0.6; B.noLandT=0.6; B.landing=false; B.flapT=FLT.FLAP; if(wet) splash(B); }   // (two or three beats lift him clear of the hats; higher than that he must beat for)   // (from the water too: up out of it, never straight back in)
   function splash(B){ const r=B.r; burst(r.x,1,r.z,0xeaf6ff,14,40,0.6,5); if(B===me()) sfxSplash(); }
 
   // the companion: on the leader's wing in the air; down beside him when he lands, and pottering about; up again when he goes
@@ -152,6 +156,7 @@
     const lk=(socialLook(r,o,dt,true), r._lk);
     const headAngle=r.head+(r.slip||0)+(lk ? lk.tw : 0), rollAngle=-(r.slip||0)*0.5-(r._bank||0)*0.85;
     if(lk){ const p=lk.pp; o.scale.set(1-0.5*p, 1+p, 1-0.5*p); if(lk.hy>0 && !r.air) o.position.y+=lk.hy; } else o.scale.setScalar(1);
+    if(B.crawl>0){ const k=B.crawl; o.scale.set(o.scale.x*(1+0.12*k), o.scale.y*(1-0.32*k), o.scale.z*(1+0.1*k)); }   // (crouched, to get through the pipe)
     _oFwd2.set(Math.sin(headAngle),0,Math.cos(headAngle)); _oUp2.copy(_wUp2).applyAxisAngle(_oFwd2, rollAngle);
     _oRt2.crossVectors(_oUp2,_oFwd2).normalize(); _oTU2.crossVectors(_oFwd2,_oRt2).normalize(); _oB2.makeBasis(_oRt2,_oTU2,_oFwd2); o.quaternion.setFromRotationMatrix(_oB2);
     if(lk) poseLook(o, lk);
@@ -182,14 +187,18 @@
     const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2;
     const tall=Math.max(0, 1-camera.aspect);   // (a phone held upright: the lens stands further back and a little higher, and sees wider)
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : 0.56+0.1*tall;   // (standing: over the hats, looking down at the two of them)
+    // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
+    const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
+    const BD=lerp(baseD, 150*(1+0.3*tall), fk), BP=lerp(baseP, 0.12, fk);
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     const yawT=r.head+Math.PI+C.dyaw;
-    if(snap || !C.init){ C.yaw=yawT; C.pitch=baseP; C.dist=baseD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
-    C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air?2.6:4)*dt); C.pitch+=((baseP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
-    C.dist+=(baseD-C.dist)*Math.min(1,2.5*dt);
+    if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
+    C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air?2.6:4)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
+    C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
     const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(r.y-C.ly)*k; C.lz+=(r.z-C.lz)*k;
     if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
+    if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
     let D=C.dist; const cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
     // pull in where a building stands between the lens and the bird
     for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundAt(x,z)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }

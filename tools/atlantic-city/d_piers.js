@@ -11,6 +11,7 @@
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+118, z:z-12, w:hw*1.5, h:24, ry:Math.PI, slot:signSlot(sub,{bg:'#f3e3c0',fg:'#2c3a6b'}), bulbs:0});
   }
   function buildPiers(){
+    if(NOW()) return buildPiersNow();
     const Y=MAP.DECK_Y;
     // the Grand Pier: an arch, the ballroom under its barrel roof, the theatre, and the diving horse at the end
     { const p=PIER('grand'); pierArch(p,'DIVING HORSE TWICE DAILY');
@@ -38,13 +39,7 @@
       W.horseRig={tx, tz, top, tankY:Y+44, tankZ:tz-150, foot:[tx+80,Y,2940]};
       W.horse=diveHorse(); add(W.horse.g); }
     // the Hippodrome Pier: a great domed hall
-    { const p=PIER('hipp'); pierArch(p,'HIPPODROME • CIRCUS & REVUE');
-      const L=[], hw=110;
-      P_.box(L,p.x-hw,p.x+hw,Y,Y+130,700,1600,BW.CREAM,2); P_.box(L,p.x-hw-8,p.x+hw+8,Y+130,Y+142,692,1608,0xc4704a,0);
-      P_.cyl(L,p.x,Y+142,1150,120,50,BW.CREAM,0,24); P_.dome(L,p.x,Y+192,1150,124,0.9,0x6aa890); P_.cyl(L,p.x,Y+300,1150,20,40,BW.CREAM,4,10); P_.dome(L,p.x,Y+340,1150,22,1.2,0xc4704a);
-      for(const sx of [-1,1]){ P_.box(L,p.x+sx*hw-30,p.x+sx*hw+30,Y,Y+210,680,740,BW.CREAM,4); P_.dome(L,p.x+sx*hw,Y+210,710,32,1.3,0x6aa890); }
-      winMesh(L,{name:'acw-hipp'}); W.hipp=[p.x,Y+300,1150];
-      SIGN_ROWS.push({x:p.x, y:Y+170, z:676, w:180, h:34, ry:Math.PI, slot:signSlot('HIPPODROME',{bg:'#1d5f63',fg:'#f0c050',font:'Monoton'}), bulbs:1}); }
+    pierHipp(PIER('hipp'), false);
     // the Ocean Pier: booths, the carousel, the wheel, the anglers at its end
     { const p=PIER('wheel'); pierArch(p,'RIDES • GAMES • FISHING');
       const B=[], bc=[BW.RED,BW.TEAL,BW.MUST,0x2c3a6b,BW.PINK];
@@ -52,6 +47,16 @@
       batch(bwGeo('box'), B, {key:'booth', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/10.0))*step(vSW.y,${(Y+18).toFixed(1)})); }`});
       batch(bwGeo('gable'), B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.CREAM})), {key:'roof'});
       buildCarousel(p.x, 960); buildWheel(p.x, 1480); W.anglers=[p.x, p.z1-40]; }
+  }
+  // the Hippodrome Pier: a great domed hall (today a concert hall, the same dome)
+  function pierHipp(p, now){
+    const Y=MAP.DECK_Y; if(now) pierArchNow(p,'LIVE MUSIC • COMEDY • SHOWS'); else pierArch(p,'HIPPODROME • CIRCUS & REVUE');
+    { const L=[], hw=110;
+      P_.box(L,p.x-hw,p.x+hw,Y,Y+130,700,1600,BW.CREAM,2); P_.box(L,p.x-hw-8,p.x+hw+8,Y+130,Y+142,692,1608,0xc4704a,0);
+      P_.cyl(L,p.x,Y+142,1150,120,50,BW.CREAM,0,24); P_.dome(L,p.x,Y+192,1150,124,0.9,0x6aa890); P_.cyl(L,p.x,Y+300,1150,20,40,BW.CREAM,4,10); P_.dome(L,p.x,Y+340,1150,22,1.2,0xc4704a);
+      for(const sx of [-1,1]){ P_.box(L,p.x+sx*hw-30,p.x+sx*hw+30,Y,Y+210,680,740,BW.CREAM,4); P_.dome(L,p.x+sx*hw,Y+210,710,32,1.3,0x6aa890); }
+      winMesh(L,{name:'acw-hipp'}); W.hipp=[p.x,Y+300,1150];
+      SIGN_ROWS.push({x:p.x, y:Y+170, z:676, w:180, h:34, ry:Math.PI, slot:signSlot(now?'HIPPODROME HALL':'HIPPODROME',now?{bg:'#141016',fg:'#6fe8ff',font:'Anton'}:{bg:'#1d5f63',fg:'#f0c050',font:'Monoton'}), bulbs:now?0:1}); }
   }
   // the diving horse and his rider (a white horse, a girl in a red bathing suit), animated on the pier's clock (horseTick)
   function horseGeo(col, mane){
@@ -100,19 +105,19 @@
     W.carouselAt=[x,Y+60,z];
   }
   // the wheel: two rims of bulbs on white spokes, sixteen cars that hang level as it turns
-  function buildWheel(x, z){
+  function buildWheel(x, z, led){
     const Y=MAP.DECK_Y, R=220, hy=Y+262, G=new T.Group(); G.position.set(x,hy,z); add(G);
     const parts=[]; for(const sz of [-26,26]){ parts.push({g:new T.TorusGeometry(R,4,6,64), m:bwM(0,0,sz,1), c:BW.WHITE}); parts.push({g:new T.TorusGeometry(R*0.55,3,6,48), m:bwM(0,0,sz,1), c:BW.WHITE});
       for(let i=0;i<16;i++){ const a=i*Math.PI/8; parts.push({g:new T.BoxGeometry(3,R,3), m:bwM(Math.cos(a)*R/2, Math.sin(a)*R/2, sz, 1,1,1,0,0,a-Math.PI/2), c:BW.WHITE}); } }
     parts.push({g:new T.CylinderGeometry(14,14,70,12), m:bwM(0,0,0,1,1,1,Math.PI/2,0,0), c:BW.RED});
-    const wheel=solid(bwMerge(parts), 0xffffff, {key:'wheel', frag:`{ float n=smoothstep(0.3,0.8,uNight); vec3 q=vSW-vec3(${x.toFixed(1)},${hy.toFixed(1)},${z.toFixed(1)}); float r=length(q.xy);
+    const wheel=solid(bwMerge(parts), 0xffffff, led ? {key:'wheel-now', frag:wheelNowFrag(x,hy,z,R)} : {key:'wheel', frag:`{ float n=smoothstep(0.3,0.8,uNight); vec3 q=vSW-vec3(${x.toFixed(1)},${hy.toFixed(1)},${z.toFixed(1)}); float r=length(q.xy);
       float a=atan(q.y,q.x); float bulb=(1.0-step(5.5,abs(r-(${R.toFixed(1)}))))*step(0.55,fract(a*96.0/6.2832))+(1.0-step(4.0,abs(r-(${(R*0.55).toFixed(1)}))))*step(0.55,fract(a*48.0/6.2832));
       float ch=0.6+0.4*step(0.5,fract(a*8.0/6.2832-uT*0.5));
       diffuseColor.rgb=mix(diffuseColor.rgb, mix(${bwG3(0xffd890)},${bwG3(0xff9ac0)},step(0.5,fract(a*4.0/6.2832)))*3.0*ch, bulb*n); }`});
     G.add(wheel);
     const legs=[]; for(const sz of [-40,40]) for(const sx of [-1,1]) legs.push(bwStick([x+sx*150,Y,z+sz*1.6],[x,hy,z+sz],10,BW.WHITE));
     batch(bwGeo('boxc'), legs, {key:'lattice'});
-    const cars=[]; for(let i=0;i<16;i++) cars.push({x, y:hy, z, s:1, c:[BW.RED,BW.TEAL,BW.MUST,0x2c3a6b][i%4]});
+    const cars=[]; for(let i=0;i<16;i++) cars.push({x, y:hy, z, s:1, c:(led?[0xff4ab0,0x2fd0e0,0xf0d040,0x7a5ae8]:[BW.RED,BW.TEAL,BW.MUST,0x2c3a6b])[i%4]});
     const cg=bwMerge([{g:new T.BoxGeometry(30,22,24), m:bwM(0,-26,0,1), c:0xffffff}, {g:new T.BoxGeometry(34,4,28), m:bwM(0,-13,0,1), c:BW.CREAM}, {g:new T.CylinderGeometry(1.2,1.2,14,6), m:bwM(0,-7,0,1), c:0x3a3440}]);
     const cb=batch(cg, cars, {key:'wcar', noCull:true, noChunk:true});
     hfDisc(x,z,40,hy+R+8,1);
@@ -160,13 +165,19 @@
   function buildBeach(){
     const Y=MAP.DECK_Y, um=[], pole=[], tents=[], tentR=[], stands=[], boats=[], lines=[], blankets=[];
     W.umbrellas=[]; W.guards=[]; W.sculpts=[];
-    const cols=[[BW.RED,BW.CREAM],[0x2c3a6b,BW.CREAM],[BW.MUST,BW.CREAM],[BW.TEAL,BW.CREAM],[BW.PINK,BW.WHITE],[0x3d6a5a,BW.MUST]];
+    const now=NOW(), chairs=[];
+    const cols=now ? [[0xff4a8a,BW.WHITE],[0x2a8ad8,BW.WHITE],[0xf8d030,BW.WHITE],[0x2fc0a0,BW.WHITE],[0xff7a2a,BW.WHITE],[0x8a5ae0,0xf8d030]]
+      : [[BW.RED,BW.CREAM],[0x2c3a6b,BW.CREAM],[BW.MUST,BW.CREAM],[BW.TEAL,BW.CREAM],[BW.PINK,BW.WHITE],[0x3d6a5a,BW.MUST]];
     for(let x=MAP.BW_X0+200; x<MAP.BW_X1-200; x+=R1(40,120)){
       if(onPier(x, 500) || Math.abs(x+7600)<260) continue; const sz=shoreZ(x);
       if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); hfDisc(x,z,26,y+62,1);
         if(rnd()<0.7) blankets.push({x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
+      if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
       tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); hfBox(x-20,x+20,z-20,z+20,y+60,1); }
+    if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
+      {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
+      chairs.filter(q=>Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
     for(let x=MAP.BW_X0+700; x<MAP.BW_X1-300; x+=880){ if(onPier(x,500)) continue; const sz=shoreZ(x), z=sz-150, y=sandY(x,z);
       stands.push({x, z, y}); W.guards.push([x,y,z]); boats.push({x:x+60, y:y, z:z+40, s:1, ry:0.2, c:BW.RED});
       for(const dx of [-170,170]) lines.push({x:x+dx, z0:sz-60, z1:sz+260}); }
