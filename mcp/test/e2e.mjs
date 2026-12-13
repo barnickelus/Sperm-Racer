@@ -668,6 +668,8 @@ await check('Seraphina as a wasteland: a land under the whole lap, scrap and set
   for (const n of ['wsSky', 'wsPipe', 'wsSet', 'wsSigns', 'wsFire', 'wsSmoke', 'wsWires']) assert.ok((await node(n)).type, n + ' is on the course');
   const tyres = await node('wsTyres'), walls = await node('wsWalls'), hulks = await node('wsHulks'), pumps = await node('wsBeams');
   assert.ok(tyres.instances > 40 && walls.instances > 30 && hulks.instances > 10 && pumps.instances > 6, `the scrap in number (${tyres.instances} tyres, ${walls.instances} sheets, ${hulks.instances} wrecks, ${pumps.instances} pumpjacks)`);
+  // her tight turns (radius under 70) are announced: a row of chevron boards along the outside of each, the hairpin's from 1.25 s off
+  const chev = await node('wsChevrons'); assert.ok(chev.instances >= 30, 'chevrons along the outsides of her tight turns: ' + chev.instances);
   // the flesh is off: the road is blacktop (a lit, opaque sheet), not the translucent membrane
   const road = await node('road'); assert.ok(!/Phong/.test(JSON.stringify(road.material || road)), 'the road is re-skinned: ' + JSON.stringify(road.material || road).slice(0, 120));
   const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^ws|seraWaste/.test(o.name));
