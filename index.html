@@ -120134,7 +120134,7 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
     switch(sh.id){
       case 'flood': if(tl>1.5){ const u=sm((tl-1.5)/1.5); B.sx=1+0.03*Math.sin(ts*40)*u; B.sy=1-0.03*Math.sin(ts*40)*u; } break;
       case 'chain': { const b=lb(MUT,ts), zc=chainZ(b); B.sx=1+0.03*Math.sin(ts*40); B.sy=1-0.03*Math.sin(ts*40);
-        for(const p of PLAN){ const M=S.cast[p.k], v=ts-p.t0, w=(ts-p.t1+Math.min(0.4,(p.t1-p.t0)*0.3))/0.55; if(v<0 || w>1) continue;                                           // out of its vial, its moment in front of the camera, then off past the lens
+        for(const p of PLAN){ const M=S.cast[p.k], v=ts-p.t0, w=(ts-p.t1+Math.min(0.5,(p.t1-p.t0)*0.45))/0.55; if(v<0 || w>1) continue;                                           // out of its vial, its moment in front of the camera, then off past the lens
           const rx=p.side*(P?1.2:4.4), ry=CAMY-5.3-M.fit.cy*0.25, e=eo(v/0.4), g=w>0?w*w*(3-2*w)*w:0;
           M.on='main'; M.x=mix(p.v[0]-p.side*1.2, rx+p.side*(P?5.5:9)*g, e); M.y=mix(p.v[1]-1.6, ry+2.2*g, e)+1.5*Math.sin(Math.PI*cl(v/0.45,0,1))+0.35*Math.sin(ts*2.6+p.k); M.z=mix(p.v[2], zc-DRIDE+(DRIDE+9)*g, e);
           M.sc=0.26+0.74*back(v/0.36); M.yaw=-p.side*0.42*(1-g)-p.side*0.7*(1-e); M.roll=p.side*(0.18*(1-e)-0.3*g); M.amp=2.4+3.2*(1-sm(v/0.7))+3*g; M.r.spd=30+120*g; }
@@ -120150,7 +120150,7 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
         for(const [j,[ci,x,y,z]] of RUN.entries()){ const M=S.cast[ci], a=eo((tl-0.05-0.07*j)/0.62), bk=1-Math.exp(-Math.max(0,tl-0.6)*3); M.on='main';
           M.x=x+0.5*Math.sin(ts*2.3+j*1.9)*(go<0?1:0.3)-(j<2?(j?-1:1)*1.1*look:0); M.y=y+0.5*Math.sin(ts*3.1+j)-0.5*cd*cd; M.z=mix(-62,z,a)+2.5*Math.sin(Math.PI*a)*(1-bk)+(go>=0?(8+j)*go+150*go*go:0);
           M.sc=mix(0.5,1,a); M.sy=1-0.05*cd*cd; M.sx=1+0.03*cd*cd; M.roll=0.07*Math.sin(ts*2.3+j*1.9); M.amp=go>=0?7:mix(6,3.2,a); M.r.spd=go>=0?160:mix(140,0,a);
-          M.yaw=j<2?(j?-1:1)*0.24*look:0; M.glance=j<2?(j?-1:1)*1.15*look:0; if(go>0.75) M.on=false; }
+          M.yaw=j<2?(j?-1:1)*0.16*look:0; M.glance=j<2?(j?-1:1)*0.82*look:0; if(go>0.75) M.on=false; }
         break; }
       case 'title': for(const [j,[ci,x,y]] of RUN.entries()){ const M=S.cast[ci], z=100+j*7+(120+6*j)*tl+6*tl*tl; if(z>520) continue; M.on='main'; M.x=x*(1+0.25*tl)+2.2*Math.sin(ts*1.6+j*1.9); M.y=y+0.6*Math.sin(ts*3.1+j); M.z=z;
           M.yaw=0.12*Math.sin(ts*1.6+j*1.9+0.8); M.roll=0.16*Math.sin(ts*1.6+j*1.9); M.amp=7; M.r.spd=170; } break;
@@ -120210,15 +120210,15 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
       case 'chain': { const b=lb(MUT,t), zc=chainZ(b), run=sm((b-CARD0)/2)*(1-sm((b-CARD1)/1.5)); let sx=0, sy=0; for(const p of PLAN){ sx+=shake(t,p.t0,0.55,0.35); sy+=shake(t,p.t0+0.02,0.45,0.35); }
         return camSet(0.3*hx(t,1.1)+sx, CAMY+0.25*hy(t,1.1)+sy+0.8*run, zc, 0.5*hx(t,0.45), CAMY-0.8-1.2*run, zc-DRIDE, vfov(P?32:60,32,64)+7*run, 0.012*hx(t,0.8)+0.05*sx); }
       case 'burst': { const zc=chainZ(32), w=sm((tl-0.95)/0.5), th=Math.PI*(w*w*(3-2*w)), push=sm((tl-1.45)/0.8), s=shake(t,sh.t0,0.9,0.5);   // the glass goes; they come past; the camera whips round after them and follows them in
-        const pz=mix(zc,VNEAR-12.5,push*push), py=mix(CAMY,9.2,push);
-        return camSet(s+0.2*hx(t,2), py+0.2*hy(t,2), pz, Math.sin(th)*30, mix(CAMY-0.8,9.2,w), pz-Math.cos(th)*30, vfov(P?32:60,32,64)+16*Math.sin(Math.PI*w)-8*push, 0.25*Math.sin(Math.PI*w)); }
+        const pz=mix(zc,VNEAR-12.5,push*push), py=mix(CAMY,9.2,push), s3=shake(t,sh.t0+0.6,1.1,0.4);
+        return camSet(s+s3+0.2*hx(t,2), py+0.2*hy(t,2), pz, Math.sin(th)*30, mix(CAMY-0.8,9.2,w), pz-Math.cos(th)*30, vfov(P?32:60,32,64)+16*Math.sin(Math.PI*w)-8*push, 0.25*Math.sin(Math.PI*w)); }
       case 'dive': { const sp=sm(tl/0.5);                                                                                              // down the pipe after them, a wide lens for the speed
         return camSet(1.4*Math.sin(t*1.7), 5+1.0*Math.sin(t*2.3), 0, 2*Math.sin(t*1.1), 5, -100, vfov(P?44:76,40,76)+5*sp, 0.16*Math.sin(t*1.7+0.5)); }
       case 'grid': { const b=lb(BRK,t), look=win(b,16.6,23.2,0.6,0.5), punch=[24,26,28].reduce((a,x)=>a+eo((b-x)/0.35)*(b>=x?1:0),0), go=b>=30 ? t-tOf(BRK,30) : -1, w=sm((go-0.12)/0.5), th=Math.PI*w, s=[24,26,28,30].reduce((a,x)=>a+shake(t,tOf(BRK,x),0.35,0.3),0);
         const pz=mix(P?55:43,P?49:37,sm((b-14)/10))-2.4*punch+6*w, py=mix(3.2,5.5,w);                                                // low, in front of the line; a punch in on every beep; at GO, round after them
         return camSet(0.15*hx(t,1.3)+s, py+0.12*hy(t,1.3), pz, Math.sin(th)*40*(go>=0?1:0)+0.3*hx(t,0.4)*(1-w), mix(P?9.4:6.4,9,w), pz+(go>=0?-Math.cos(th):-1)*40, vfov(P?mix(30,28,look):56,30,62)+14*Math.sin(Math.PI*w), 0.2*Math.sin(Math.PI*w)); }
       default: { const tl2=t-tOf(TTL,0), c=sm(tl2/5.5);                                                                                // behind them as they go: up, and the horizon
-        return camSet(0.2*hx(t,0.5), mix(5.5,P?19:13,c), mix(47,34,c), 0, mix(9,P?66:44,c), 460, vfov(P?30:56,30,60), 0.006*hx(t,0.4)); }
+        return camSet(0.2*hx(t,0.5), mix(5.5,P?19:13,c), mix(47,34,c), 0, mix(9,P?84:50,c), 460, vfov(P?30:56,30,60), 0.006*hx(t,0.4)); }
     }
   }
   // the drum on the pavement (accident, beat b): rolling in, off the delivery step on beat 4, up and into the hatch on beat 6. [x, y, z, roll, scale]
@@ -120284,7 +120284,7 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
         if(id==='flood') flash=0; if(id==='chain'){ const b=lb(MUT,t); for(const p of PLAN){ const v=t-p.t0, c=CAST[p.k]; if(v>=-0.08) flash=Math.max(flash,(1-Math.abs(v)/0.1)*0.55);
             if(v>=0.1 && v<Math.min(p.t1-p.t0+(p.k===NCAST-1?0.3:-0.02), c.hero?1.95:1.3)) o.tags.push({k:p.k, v:v-0.1, d:Math.min(p.t1-p.t0, c.hero?1.95:1.3)-0.1, side:p.side}); }
           o.cards=b; }
-        if(id==='burst'){ flash=Math.max(0,1-tl/0.16)*0.9; const w=sm((tl-0.95)/0.5); whip=Math.sin(Math.PI*w); fade=sm((tl-1.95)/0.3); }
+        if(id==='burst'){ flash=Math.max(Math.max(0,1-tl/0.16)*0.9, Math.max(0,1-Math.abs(tl-0.62)/0.12)*0.7); const w=sm((tl-0.95)/0.5); whip=Math.sin(Math.PI*w); fade=sm((tl-1.95)/0.3); }
         break; }
       case 'dive': { g.pipe.visible=true; mood(S.L,'warm'); const Q=S.pipe, sp=1.6+1.2*sm(tl/1); Q.t.offset.y=-(t*sp*1.3)%1; const d=_dm;
         for(let i=0;i<14;i++){ const z=20-((i*50+t*sp*150)%700); d.position.set(0,5,z); d.scale.setScalar(1); d.updateMatrix(); Q.hoop.setMatrixAt(i,d.matrix); } Q.hoop.instanceMatrix.needsUpdate=true;
@@ -120359,7 +120359,7 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
       on(tp,'gpop',0.9); on(tp,'crash',0.5,0.26); on(tp,'shatter',0.32,k+3); on(tp,'stab',[Rt+12,Rt+16,Rt+19,Rt+24],0.34,0.34); cue('POP '+c.id,tp);
       on(tp+0.33,k===1?'clank':'wood',k===1?0.5:(k===6?420:560),0.3);                                                              // what it wears, landing
       const sd=tp+(c.hero?0.5:0.3);
-      if(c.snd==='jug'){ for(const [i,iv] of [[0,-12],[1,-5],[2,-12]].entries()) on(tp+0.5+i*0.5,'toot',m2f(Rt+iv),0.24,0.34); for(const [b,iv,d] of TAG) on(tp+b*0.5,'twang',m2f(Rt+iv),d*0.5,0.3); }
+      if(c.snd==='jug'){ for(const [i,iv] of [-12,-5,-12].entries()) on(tp+0.5+i*0.5,'toot',m2f(Rt+iv),0.24,0.34); for(const [b,iv,d] of TAG) on(tp+b*0.5,'twang',m2f(Rt+iv),d*0.5,0.3); }
       else if(c.snd==='clang'){ on(tp+0.33,'tom',48,0.7); on(sd+0.25,'stab',[Rt,Rt+12],0.3,0.3); on(sd+0.25,'tom',60,0.6); }
       else if(c.snd==='twirl'){ on(tp+0.3,'boing',0.4,0.2); on(tp+0.85,'gzip',0.8); for(const [b,iv,d] of TAG) on(tp+b*0.5,'brass',m2f(Rt+iv),d*0.3,0.3); }
       else if(c.snd==='hiss'){ on(sd,'hiss',0.7,0.2); on(tp,'gong',m2f(Rt-12),0.4); }
@@ -120508,12 +120508,12 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
     const mg=ctx.createGain(); mg.gain.value=0.45; mg.connect(ctx.destination); const bus=scoreBus(ctx,mg,SCORE_LEVEL), X=compose(), E=X.E; for(const r of E) bus.play(r,0.05);
     const buf=await ctx.startRendering(); return {buf, rows:E.length, lead:0.05, cues:X.C}; }
   // ...and what a listener would hear, in numbers: its level, whether it clips, and how long after each cue (a POP, the thud, a beep, the
-  // title) its sound lands. A hit is found as the steepest rise in energy within 120 ms of its cue (2 ms hops, against the 20 ms before)
+  // title) its sound lands. A hit is found as the steepest rise in energy within 44 ms of its cue (2 ms hops, against the 20 ms before)
   async function measureScore(sr){ sr=sr||22050; const r=await renderScore(sr), buf=r.buf, L=buf.getChannelData(0), Rr=buf.getChannelData(1), n=L.length, hop=Math.round(sr*0.002), E=new Float32Array(Math.ceil(n/hop)+1);
     let peak=0, clip=0; const sq=SEC.map(()=>[0,0]);
     for(let i=0;i<n;i++){ const a=Math.max(Math.abs(L[i]),Math.abs(Rr[i])); if(a>peak) peak=a; if(a>=0.999) clip++; const m=(L[i]+Rr[i])*0.5, t=i/sr-r.lead; E[Math.floor(i/hop)]+=m*m; if(t>=0 && t<LEN){ const q=sq[secAt(t)]; q[0]+=m*m; q[1]++; } }
     const db=x=>+(10*Math.log10(Math.max(1e-12,x))).toFixed(1), all=sq.reduce((a,q)=>[a[0]+q[0],a[1]+q[1]],[0,0]);
-    const late=t=>{ const c=Math.round((t+r.lead)*sr/hop); let best=-1, bi=c; for(let i=c-60;i<=c+60;i++){ if(i<12||i>=E.length-4) continue; let a=0,b=0; for(let k=0;k<3;k++) a+=E[i+k]; for(let k=1;k<=10;k++) b+=E[i-k]; const d=a/3-b/10; if(d>best){ best=d; bi=i; } } return +(bi*hop/sr-r.lead-t).toFixed(4); };
+    const late=t=>{ const c=Math.round((t+r.lead)*sr/hop); let best=-1, bi=c; for(let i=c-22;i<=c+22;i++){ if(i<12||i>=E.length-4) continue; let a=0,b=0; for(let k=0;k<3;k++) a+=E[i+k]; for(let k=1;k<=10;k++) b+=E[i-k]; const d=a/3-b/10; if(d>best){ best=d; bi=i; } } return +(bi*hop/sr-r.lead-t).toFixed(4); };
     return { seconds:+(n/sr).toFixed(2), rows:r.rows, sampleRate:sr, peak:+peak.toFixed(3), peakDb:db(peak*peak), rmsDb:db(all[0]/Math.max(1,all[1])), clipped:clip, sections:SEC.map((s,i)=>({name:s.name, rmsDb:db(sq[i][0]/Math.max(1,sq[i][1]))})),
       cues:r.cues.map(c=>({name:c.name, t:c.t, late:late(c.t)})), pops:CAST.map((c,k)=>({id:c.id, t:+popT(k).toFixed(3), late:late(popT(k))})), title:{t:+tOf(TTL,0).toFixed(3), late:late(tOf(TTL,0))} }; }
   function audioStart(){
@@ -120669,7 +120669,7 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
     L.push([tOf(ACC,9.5), [-4.6,0.8,VFAR+9], 34, 14, 0.7, 0.42, 0, 0xffd21f, [0,0.5,0.3], 3]); L.push([tOf(ACC,11.5), [-3,3,VFAR+10], 48, 12, 1.2, 0.46, 0, 0x9dff4a, [0.2,0.7,0.4], 5]);
     for(const p of PLAN){ const d=[-p.side*0.8,0.15,0.1]; done.add(vialI(p.s,p.r,p.j)); L.push([p.t0, p.v, 30, 15, 0.85, 0.5, 1, 0xdff6ff, d, 10+p.k], [p.t0, p.v, 24, 12, 0.7, 0.42, 0, 0xa6ff5a, d, 30+p.k]); }
     for(const c of CARDS){ const d=[(c.s?-1:1)*0.8,0.1,0.2]; done.add(vialI(c.s,c.r,c.j)); L.push([c.t, c.v, 12, 13, 0.6, 0.46, 1, 0xdff6ff, d, 60+c.i], [c.t, c.v, 8, 10, 0.5, 0.38, 0, 0xa6ff5a, d, 90+c.i]); }
-    for(let s=0;s<2;s++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++){ const k=vialI(s,r,j); if(done.has(k)) continue; const d=[(s?-1:1)*0.9,0.1,0.5]; L.push([pa[k], vialAt(s,r,j), 7, 16, 0.8, 0.5, 1, 0xdff6ff, d, 200+k], [pa[k], vialAt(s,r,j), 3, 11, 0.55, 0.4, 0, 0xa6ff5a, d, 500+k]); }
+    for(let s=0;s<2;s++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++){ const k=vialI(s,r,j); if(done.has(k)) continue; const d=[(s?-1:1)*0.9,0.1,0.5]; const near=j<7; L.push([pa[k], vialAt(s,r,j), near?12:6, near?22:16, 1.0, near?0.78:0.5, 1, 0xdff6ff, d, 200+k], [pa[k], vialAt(s,r,j), 3, 12, 0.6, 0.4, 0, 0xa6ff5a, d, 500+k]); }
     S.vault.bursts=bursts(L, S.g.vault);
     S.grid.bursts=bursts([[tOf(BRK,14)+0.05,[0,7,-56],60,34,0.7,0.6,0,0xcffff2,[0,0.05,1.1],9],[tOf(BRK,30),[0,1.2,6],70,26,0.8,0.6,0,0xffb23c,[0,0.25,-0.3],7]], S.g.grid); }
   async function build(my, prog){
