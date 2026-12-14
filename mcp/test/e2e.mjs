@@ -1824,16 +1824,15 @@ await check('free flight: with it on, a Flap press on the road and a turn carry 
   json(await call('race_setup', { rivals: null }));
 });
 
-await check('the origin story: the film opens from the home deck and by ?origin=1, plays its four chapters on its own clock (the chain of racers popping on the score, each under the game\'s own plate; the cards; the countdown), a tap or Skip hands back a working home, its scene is freed, and ?origincut=1 still plays the first cut', async () => {
+await check('the origin story: the trailer opens from the home deck and by ?origin=1 and plays on the home record\'s bars (the cold open, the leak, the drop with every racer alone under its name, the crew, the countdown, the silence, the title) with none of the earlier cuts\' captions in it; a tap or Skip hands back a working home and frees its scene; ?origincut=2 and ?origincut=1 still play the second and first cuts', async () => {
   // out of whatever race the checks before left running, to the home, and in by the home deck's own button, as a player goes: it plays
   const m0 = json(await call('origin_film', { action: 'state' })).memory;
   const o = json(await call('origin_film', { action: 'open', via: 'button' }));
-  assert.equal(o.open, true); assert.equal(o.built, true); assert.equal(o.playing, true, 'opened by its button, it plays'); assert.equal(o.cut, 2, 'the chip opens the new cut');
+  assert.equal(o.open, true); assert.equal(o.built, true); assert.equal(o.playing, true, 'opened by its button, it plays'); assert.equal(o.cut, 3, 'the chip opens the trailer');
   assert.equal(o.buttons.length, 1, 'one Origin story button shows on the home deck: ' + o.buttons);
   assert.equal(o.home.state, 'menu'); assert.equal(o.home.shown, true, 'the home is not hidden, only covered'); assert.equal(o.home.inert, true); assert.equal(o.home.covered, true);
-  assert.ok(o.length > 55 && o.length < 80, 'about a minute: ' + o.length);
-  assert.deepEqual(o.sections.map(s => s.name), ['cold', 'accident', 'mutation', 'breakout', 'title']);
-  assert.ok(o.sections[3].t0 - o.sections[2].t0 <= 17, 'the mutation is half the length it was: ' + (o.sections[3].t0 - o.sections[2].t0));
+  assert.ok(o.length >= 45 && o.length <= 65, 'a trailer\'s length: ' + o.length);
+  assert.deepEqual(o.sections.map(s => s.name), ['cold', 'leak', 'drop', 'breakout', 'title']); assert.deepEqual([o.bars.bpm, o.bars.bar], [100, 2.4], 'cut on the home record\'s bars');
   assert.ok(o.memory.geometries > m0.geometries + 40, 'its scene is built when it opens: ' + JSON.stringify([m0, o.memory]));
   await new Promise(r => setTimeout(r, 2500));
   const o2 = json(await call('origin_film', { action: 'state' }));
@@ -1844,55 +1843,67 @@ await check('the origin story: the film opens from the home deck and by ?origin=
   assert.deepEqual([c.home.shown, c.home.inert, c.home.covered, c.home.state], [true, false, false, 'menu'], 'the home is back as it was');
   assert.ok(c.stats.freed.geometries > 40 && c.stats.freed.textures > 10, 'the tap freed its scene: ' + JSON.stringify(c.stats.freed));
   assert.ok(c.memory.geometries < o.memory.geometries - 40 && c.memory.textures < o.memory.textures - 10, 'its scene is off the GPU: ' + JSON.stringify([o.memory, c.memory]));
-  // held on the tool's clock: the chapters in order, each picture a function of its time
+  // held on the tool's clock: the movements in order, each picture a function of its time
   json(await call('origin_film', { action: 'open' }));
   const at = async (t) => json(await call('origin_film', { action: 'seek', t }));
-  const cast = ['hillbillyJr', 'spartan', 'juanJr', 'pharaoh', 'sledge', 'junseo', 'kingShot', 'rayBegay', 'kasiJr'], names = Object.fromEntries(json(await call('race_options')).characters.map(c => [c.id, c.name]));
-  const stars = (f) => f.onStage.filter(id => id !== 'neoProto'), norm = (x) => String(x).replace(/\s+/g, ' ').trim().toLowerCase();
-  let f = await at(3); assert.deepEqual([f.beat, f.shot, f.chapter], ['cold', 'ext', '01 cold storage']); assert.match(f.caption, /very small bank/);
-  f = await at(9); assert.deepEqual([f.beat, f.shot], ['cold', 'vaultA']); assert.deepEqual(f.onStage, ['neoProto'], 'cold storage: only the plain swimmer, in every vial');
-  f = await at(16); assert.deepEqual([f.beat, f.shot], ['accident', 'street']); assert.match(f.caption, /wrong door/);
-  f = await at(20); assert.deepEqual([f.beat, f.shot], ['accident', 'board']);
-  f = await at(24); assert.deepEqual([f.beat, f.shot, f.chapter], ['accident', 'flood', '02 the accident']);
-  assert.deepEqual(f.pops.map(p => p.id), cast, 'the cast, in order'); assert.equal(f.pops.filter(p => p.hero).length, 3, 'three of them are held');
-  for (let i = 1; i < f.pops.length; i++) assert.ok(f.pops[i].t - f.pops[i - 1].t <= 2.01, 'the chain does not wait: ' + JSON.stringify(f.pops.map(p => p.t)));
-  f = await at(f.pops[0].t - 0.3); assert.deepEqual([f.beat, f.shot, stars(f).length], ['mutation', 'chain', 0], 'before the first POP nobody is anybody');
-  let calls = 0, tris = 0; const seen = [];
+  const cast = ['sledge', 'spartan', 'juanJr', 'junseo', 'rayBegay', 'pharaoh', 'hillbillyJr', 'kasiJr', 'kingShot'], names = Object.fromEntries(json(await call('race_options')).characters.map(c => [c.id, c.name]));
+  const stars = (f) => f.onStage.filter(id => id !== 'neoProto'), norm = (x) => String(x).replace(/\s+/g, ' ').trim().toLowerCase(), words = [];
+  let calls = 0, tris = 0; const say = (f) => { if (f.type) words.push(f.type); calls = Math.max(calls, f.draw.calls); tris = Math.max(tris, f.draw.triangles); return f; };
+  let f = say(await at(1.2)); assert.deepEqual([f.beat, f.shot, f.type], ['cold', 'mono', ''], 'it opens on the monolith, and says nothing');
+  f = say(await at(3.2)); assert.deepEqual([f.beat, f.shot, f.type], ['cold', 'aisle', '200 VIALS.']); assert.deepEqual(f.onStage, ['neoProto'], 'cold storage: only the plain swimmer, in every vial');
+  f = say(await at(6.6)); assert.deepEqual([f.shot, f.type], ['vial', 'NOT ONE NAME.']);
+  f = say(await at(8.6)); assert.deepEqual([f.beat, f.shot], ['cold', 'read']);
+  f = say(await at(12.6)); assert.deepEqual([f.beat, f.shot, f.type], ['leak', 'crack', 'ONE CRACK.']);
+  f = say(await at(16.5)); assert.deepEqual([f.beat, f.shot], ['leak', 'creep']); assert.equal(stars(f).length, 0, 'before the drop nobody is anybody');
+  f = say(await at(18.8)); assert.deepEqual([f.shot, f.type], ['void', 'EVERYTHING WOKE.']);
+  assert.deepEqual(f.pops.map(p => p.id), cast, 'the cast, in order'); assert.equal(f.pops.filter(p => p.hero).length, 3, 'three of them get a bar of slow motion');
+  assert.ok(Math.abs(f.pops[0].t - f.sections[2].t0) < 0.001, 'the first of them on the drop');
+  const seen = [];
   for (const [k, p] of f.pops.entries()) {
-    const b = await at(p.t + 0.3);
-    assert.deepEqual([b.beat, b.shot], ['mutation', 'chain']); assert.ok(stars(b).includes(p.id), 'after its POP, ' + p.id + ' is out: ' + b.onStage); assert.ok(stars(b).length <= 3, 'never a crowd: ' + b.onStage);
-    const tag = b.tags.find(x => x.id === p.id); assert.ok(tag, 'under the game\'s plate: ' + JSON.stringify(b.tags));
+    assert.ok(p.hero ? p.len > 2 : p.len >= 0.5 && p.len <= 1.3, 'a slam is half a second to a second: ' + JSON.stringify(p));
+    const b = say(await at(p.t + (p.hero ? 1.6 : Math.min(0.4, p.len * 0.7))));
+    assert.deepEqual([b.beat, b.shot, b.star], ['drop', p.hero ? 'hero' : 'slam', p.id]); assert.deepEqual(stars(b), [p.id], 'each of them alone in its shot: ' + b.onStage);
+    assert.ok(norm(b.type).startsWith(norm(names[p.id]).split(' ')[0]), 'its name is the type: ' + b.type);
+    const tag = b.tags.find(x => x.id === p.id); assert.ok(tag, 'and the game\'s plate beside it: ' + JSON.stringify(b.tags));
     assert.ok(norm(tag.name).startsWith(norm(names[p.id]).split(' ')[0]) && tag.epithet.length > 3, 'its own name and epithet: ' + JSON.stringify(tag));
-    if (p.hero) assert.match(tag.carries, /carries/i, 'a held one says what it carries');
-    calls = Math.max(calls, b.draw.calls); tris = Math.max(tris, b.draw.triangles); if (k === 0) seen.push(b.draw);
+    if (k === 1) seen.push(b.draw);
   }
-  f = await at(f.cardsAt[0] + 1.4); assert.deepEqual([f.beat, f.shot], ['mutation', 'chain']); assert.ok(f.cards >= 20, 'the rest of the roster, as the game\'s cards: ' + f.cards); assert.match(f.caption, /every shelf/);
-  calls = Math.max(calls, f.draw.calls); tris = Math.max(tris, f.draw.triangles);
-  f = await at(f.sections[3].t0 + 0.75); assert.deepEqual([f.beat, f.shot, f.chapter], ['breakout', 'burst', '04 the breakout']); assert.ok(stars(f).length >= 1 && stars(f).every(id => cast.includes(id)), 'they pour out: ' + f.onStage);
-  calls = Math.max(calls, f.draw.calls); tris = Math.max(tris, f.draw.triangles);
-  f = await at(f.sections[3].t0 + 3.4); assert.deepEqual([f.beat, f.shot], ['breakout', 'dive']); assert.match(f.caption, /pipe/);
-  f = await at(f.countAt[1] + 0.25); assert.deepEqual([f.beat, f.shot, f.count], ['breakout', 'grid', '2'], 'the race\'s own countdown'); assert.equal(stars(f).length, 5, 'five on the line');
-  calls = Math.max(calls, f.draw.calls); tris = Math.max(tris, f.draw.triangles);
-  f = await at(f.countAt[3] + 0.2); assert.equal(f.count, 'GO!');
-  f = await at(f.titleAt + 2); assert.deepEqual([f.beat, f.shot, f.title], ['title', 'title', true]);
-  assert.ok(calls < 200 && tris < 240000, 'a phone can draw it: ' + JSON.stringify({ calls, tris }));
+  f = say(await at(f.cardsAt[0] + 0.5)); assert.deepEqual([f.shot, f.type], ['cards', 'EVERY LAST ONE.']); assert.ok(f.cards >= 12 && f.card >= 0, 'the rest of the roster, as the game\'s cards, one at a time: ' + JSON.stringify([f.cards, f.card]));
+  f = say(await at(f.crewAt + 0.2)); assert.equal(f.shot, 'crew');
+  f = say(await at(f.crewAt + 2.6)); assert.deepEqual([f.beat, f.shot], ['drop', 'crew']); assert.equal(stars(f).length, 9, 'the lot of them walk out: ' + f.onStage);
+  f = say(await at(f.crewAt + 4.1)); assert.equal(f.type, 'THEY WALKED OUT.');
+  f = say(await at(f.sections[3].t0 + 1)); assert.deepEqual([f.beat, f.shot], ['breakout', 'dive']);
+  f = say(await at(f.countAt[1] + 0.25)); assert.deepEqual([f.beat, f.shot, f.count], ['breakout', 'grid', '2'], 'the countdown, on the beat'); assert.equal(stars(f).length, 5, 'five on the line');
+  assert.ok(Math.abs((f.countAt[1] - f.countAt[0]) - 0.6) < 0.001, 'a beep a beat');
+  f = say(await at(f.countAt[3] + 0.2)); assert.equal(f.count, 'GO');
+  f = say(await at(f.titleAt - 0.6)); assert.deepEqual([f.shot, f.type], ['black', ''], 'black before the title');
+  f = say(await at(f.titleAt + 3)); assert.deepEqual([f.beat, f.shot, f.title], ['title', 'title', true]); assert.match(f.type, /^RACE WARS/);
+  assert.ok(calls < 200 && tris < 300000, 'a phone can draw it: ' + JSON.stringify({ calls, tris }));
+  assert.ok(words.length > 15 && !words.some(w => /cold night|small bank|wrong door|carries|every shelf|found a pipe|looked at each other|deposits|isotope/i.test(w)), 'none of the earlier cuts\' captions or signs: ' + words.join(' | '));
   // back in time: the cast is rebuilt and stepped again from nought, to the same picture
-  f = await at(f.pops[0].t + 0.3); assert.ok(stars(f).includes(cast[0])); assert.deepEqual(f.draw, seen[0], 'the same frame, drawn the same');
-  // its score and effects: no clipping, and a sound on every POP, on the thud, the glass, the beeps and the title within a frame
+  f = await at(f.pops[1].t + Math.min(0.4, f.pops[1].len * 0.7)); assert.deepEqual(stars(f), [cast[1]]); assert.deepEqual(f.draw, seen[0], 'the same frame, drawn the same');
+  // its score: the home record's hook under a trailer's weight. No clipping; both silences silent; a sound on every cut the picture makes, within a frame
   const sc = json(await call('origin_film', { action: 'score' })).score;
-  assert.equal(sc.clipped, 0); assert.ok(sc.peak < 0.9 && sc.rmsDb > -32 && sc.rmsDb < -16, 'its level: ' + JSON.stringify([sc.peak, sc.rmsDb]));
-  for (const p of sc.pops.concat([sc.title])) assert.ok(p.late >= -0.005 && p.late < 0.034, 'the hit lands on the POP: ' + JSON.stringify(p));
-  for (const n of ['the hatch', 'the thud', 'the lid', 'the glass goes', 'beep 3', 'beep 2', 'beep 1', 'GO']) { const q = sc.cues.find(x => x.name === n); assert.ok(q && q.late >= -0.005 && q.late < 0.034, 'the effect lands on its picture: ' + JSON.stringify(q || n)); }
+  assert.equal(sc.clipped, 0); assert.ok(sc.peak < 0.9 && sc.rmsDb > -30 && sc.rmsDb < -14, 'its level: ' + JSON.stringify([sc.peak, sc.rmsDb]));
+  assert.ok(sc.silences.length === 2 && sc.silences.every(s => s.rmsDb < -60), 'dead silence before the drop and before the title: ' + JSON.stringify(sc.silences));
+  const cold = sc.sections.find(s => s.name === 'cold').rmsDb, drop = sc.sections.find(s => s.name === 'drop').rmsDb; assert.ok(drop > cold + 3, 'it opens quiet and drops loud: ' + JSON.stringify([cold, drop]));
+  const must = ['the vault', 'the readout goes', 'ONE CRACK', 'the drop', 'the cards', 'the glass goes', 'into the pipe', 'beep 3', 'beep 2', 'beep 1', 'GO', 'the title'].concat(cast.map(id => (f.pops.find(p => p.id === id).hero ? id + ' lit' : 'slam ' + id)));
+  for (const n of must) { const q = sc.cues.find(x => x.name === n); assert.ok(q && q.late >= -0.008 && q.late < 0.034, 'the sound lands on its picture: ' + JSON.stringify(q || n)); }
   // shown again, the same pictures: Skip hands the home back, and nothing more is left behind than the showing before left
   // (what stays after a first showing is what the racers' kits keep for themselves once drawn, as after any race with them in it)
   const m2 = json(await call('origin_film', { action: 'close' })).memory;
   json(await call('origin_film', { action: 'open' }));
   for (const p of f.pops) await at(p.t + 0.3);
-  await at(f.countAt[1] + 0.25);
+  await at(f.crewAt + 2.6); await at(f.countAt[1] + 0.25);
   const e = json(await call('origin_film', { action: 'skip' }));
   assert.equal(e.open, false); assert.equal(e.stats.freed.why, 'tap'); assert.deepEqual([e.home.shown, e.home.inert, e.home.covered], [true, false, false]);
   assert.ok(e.stats.freed.geometries > 40 && e.memory.geometries <= m2.geometries + 5 && e.memory.textures <= m2.textures + 5, 'another showing leaves nothing more behind: ' + JSON.stringify([m2, e.memory, e.stats.freed]));
-  // the first cut, kept: on the test bridge it is cut 1, as it was published (its own length, its own shots, its readout card)
+  // the cuts before it, kept: on the test bridge they are cut 2 and cut 1, each as it was published (its own length, its own shots, its own words)
+  const c2 = json(await call('origin_film', { action: 'open', cut: 2 }));
+  assert.equal(c2.cut, 2); assert.ok(Math.abs(c2.length - 62.833) < 0.01, 'the second cut is its own length: ' + c2.length);
+  const c2b = json(await call('origin_film', { action: 'seek', t: 27.6 }));
+  assert.deepEqual([c2b.cut, c2b.shot], [2, 'chain']); assert.ok(c2b.onStage.includes('hillbillyJr')); assert.match((c2b.tags.find(x => x.id === 'hillbillyJr') || {}).carries || '', /carries/i, 'its plates still say what each carries');
+  const c2c = json(await call('origin_film', { action: 'close' })); assert.equal(c2c.open, false); assert.deepEqual([c2c.home.shown, c2c.home.inert, c2c.home.covered], [true, false, false]);
   const c1 = json(await call('origin_film', { action: 'open', cut: 1 }));
   assert.equal(c1.cut, 1); assert.ok(Math.abs(c1.length - 74.333) < 0.01, 'the first cut is its own length: ' + c1.length);
   const c1b = json(await call('origin_film', { action: 'seek', t: 27.6 }));
@@ -1901,8 +1912,8 @@ await check('the origin story: the film opens from the home deck and by ?origin=
   json(await call('race_setup', { course: 'Ophelia', character: 'kasiJr', difficulty: 'medium', seed: 3 }));
   const r = json(await call('race_start')); assert.equal(r.state, 'race');
   const d = json(await call('race_drive', { seconds: 3 })); assert.ok(d.you.distance > 100, 'and the race runs: ' + d.you.distance);
-  // ?origin=1: a visitor's own page opens straight into the new cut (waiting on a tap for its sound where the browser asks for one);
-  // ?origincut=1 into the first; a plain visit into neither
+  // ?origin=1: a visitor's own page opens straight into the trailer (waiting on a tap for its sound where the browser asks for one);
+  // ?origincut=2 and ?origincut=1 into the cuts before it; a plain visit into none
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), at2 = port || json(await call('scene_pages')).port;   // (the server's own port, when this check runs without the one that reads it)
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -1916,7 +1927,7 @@ await check('the origin story: the film opens from the home deck and by ?origin=
     assert.equal(await p.evaluate(() => !!document.getElementById('origin')), false, 'a plain visit does not play it');
     const vis = await p.evaluate(() => ['originbtn', 'originbtn2', 'originbtn3'].filter(id => { const x = document.getElementById(id); return x && x.checkVisibility(); }));
     assert.equal(vis.length, 1, 'one door on the home at the owner\'s phone size: ' + vis);
-    for (const [q, mark, gone] of [['origin=1', '.og-bar', '.og-read'], ['origincut=1', '.og-read', '.og-bar']]) {
+    for (const [q, mark, gone] of [['origin=1', '.og-tc', '.og-low, #origin .og-read'], ['origincut=2', '.og-low', '.og-tc, #origin .og-read'], ['origincut=1', '.og-read', '.og-tc, #origin .og-low']]) {
       await p.goto(`http://localhost:${at2}/index.html?${q}`, { waitUntil: 'load', timeout: 120000 });
       await p.waitForSelector('#origin.og-on, #origin.og-need', { timeout: 180000 });
       assert.deepEqual(await p.evaluate(([m, g]) => [!!document.querySelector('#origin ' + m), !!document.querySelector('#origin ' + g)], [mark, gone]), [true, false], '?' + q + ' opens its own cut');

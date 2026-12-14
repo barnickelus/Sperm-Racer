@@ -120182,6 +120182,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
         M.on='main'; M.x=side*(P?0.3:5.4)*(1-0.2*v); M.y=5.6-M.fit.cy*0.3+0.25*Math.sin(ts*2.4+sh.k); M.z=mix(-7,0,e)+1.6*v; M.sc=mix(0.8,1,e); M.yaw=-side*(0.36-0.12*v); M.roll=side*0.06*(1-v); M.amp=2.8+3*(1-e); M.r.spd=40; break; }
       case 'crew': { const u=tl/(sh.t1-sh.t0);
         for(const [i,ci] of CREW.entries()){ const M=S.cast[ci], r=Math.ceil(i/2), side=i===0?0:(i%2?-1:1), ph=i*1.7;
+          if(i>4 && tl<0.7) continue;                                                                                      // (the back rows come in behind the glass going: the two together are more than a phone should be asked to draw)
           M.on='main'; M.x=side*[0,4.6,2.5,5.0,2.8][r]+0.25*Math.sin(tl*0.9+ph); M.y=[4.4,7.3,11,15,19.4][r]-M.fit.cy*0.15+0.35*Math.sin(tl*1.3+ph); M.z=-41-8.6*r+10*u;
           M.yaw=-side*0.1; M.roll=0.05*Math.sin(tl*0.9+ph); M.amp=3; M.r.spd=50; M.sc=i===0?1.06:1; }
         break; }
@@ -120313,7 +120314,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
         U.uTint.value.setRGB(1,1,1); U.uAir.value.setRGB(0,0,0); U.uAirR.value.set(100,900,0,0);
         K.line.material.color.copy(LC(hue)); K.haze.material.color.copy(LC(hue)); K.haze.material.opacity=0.34; K.smoke.material.uniforms.uCol.value.copy(LC(hue)); K.smoke.material.uniforms.uA.value=cards?0.1:0.08+0.1*lit;
         if(M){ const d=S.cam.position.z-OZ+22, hh=2*d*Math.tan(S.cam.fov*Math.PI/360), ww=hh*S.aspect*(P?1.04:0.8), wt=S.names[sh.k].wall, ta=wt.userData.asp; if(K.wall.material.map!==wt){ K.wall.material.map=wt; K.wall.material.needsUpdate=true; }
-          K.wall.scale.set(P?ww:ww*0.56, (P?ww:ww*0.56)/ta, 1); K.wall.position.set(P?0:-(sh.k%2?1:-1)*0.2*ww, P?(ta>2?16:17.2):8.5, -22); K.disc.material.color.copy(LC(hue)); K.disc.material.opacity=lit?0.3:0.95; K.disc.position.set(M.x,M.y+0.6,M.z-9); K.disc.visible=true; K.wall.material.color.copy(LC(0xffffff)); K.wall.material.opacity=lit?0.5+0.45*s:1; K.wall.visible=true;
+          K.wall.scale.set(P?ww:ww*0.56, (P?ww:ww*0.56)/ta, 1); K.wall.position.set(P?0:-(sh.k%2?1:-1)*0.2*ww, P?(ta>2?18.2:20.4):8.5, -22); K.disc.material.color.copy(LC(hue)); K.disc.material.opacity=lit?0.3:0.95; K.disc.position.set(M.x,M.y+0.6,M.z-9); K.disc.visible=true; K.wall.material.color.copy(LC(0xffffff)); K.wall.material.opacity=lit?0.5+0.45*s:1; K.wall.visible=true;
           lights(L, 0x4a3c78, 0x000000, 0.42*lit, 0xfff0dc, 0.78*lit, hue, lit?1.4+0.8*s:0);
           K.flare.material.color.copy(LC(hue)); K.flare.material.opacity=lit*(0.5+0.5*s); K.flare.position.set(M.x,M.y+2,M.z-4); K.flare.scale.set(46+40*s,3.4,1);
           strobe(hue, 0.4*hit(t,sh.t0,0.12)+0.55*s); G.ab+=1.6*hit(t,sh.t0+0.15,0.14); G.tear=Math.max(G.tear,0.7*hit(t,sh.t0+0.15,0.07)); typ=S.names[sh.k].words.join(' ');
@@ -120360,7 +120361,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
     const hook=[]; for(let i=0;i<8;i++) hook.push(plan(H0+i)); const root=i=>{ const b=hook[i].find(e=>e.v==='sbass'); return b ? b.p.n : -12; };
     const head=(hook[0].find(e=>e.v==='lead')||{p:{ns:[[0,19,3],[3,24,3],[6,26,2],[8,27,6]]}}).p.ns, arpN=[...new Set(hook[0].filter(e=>e.v==='arp').map(e=>e.p.n))].sort((a,b)=>a-b); if(arpN.length<3) arpN.splice(0,9,12,15,19,22,26);
     // ---- 1. cold open (bars 0-3): a drone, the neon catching, one hit on the cut to the vault, the hook's head far off on the bell
-    on(0,'drone',T_(4,0)+0.3,0.5); on(0,'wind',T_(4,0),0.1); for(const [t,d] of [[0.5,0.1],[0.7,0.14],[0.93,1.4]]) on(t,'neon',d,0.34); cue('the neon catches',0.5);
+    on(0,'drone',T_(4,0)+0.3,0.3); on(0,'wind',T_(4,0),0.06); for(const [t,d] of [[0.5,0.1],[0.7,0.14],[0.93,1.4]]) on(t,'neon',d,0.34); cue('the neon catches',0.5);
     on(T_(1,0),'hit',1); on(T_(1,0),'sub',HZ0(-12),1.6,0.95); Sg('boom',T_(1,0),{v:0.8}); cue('the vault',T_(1,0));
     for(const [i,nt] of head.slice(0,4).entries()) Sg('bell',T_(2,8)+[0,3,6,8][i]*STEP*1.0,{n:nt[1]+12, v:0.75-0.08*i, d:2.2, throw:0.5, spr:0.5}); cue('NOT ONE NAME',T_(2,8));
     for(const s of [0,3,16,19]) Sg('kk',T_(3,s),{v:s%16?0.3:0.42});                                                                              // (a pulse, under the readout)
@@ -120370,8 +120371,8 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
     for(let i=0;i<4;i++){ const t=T_(4,i*4); on(t,'tick',0.7,1500-120*i); on(t,'glitch',0.2,0.4); if(i) on(t,'sub',HZ0(-12),0.3,0.5); for(let k=0;k<5;k++) on(t+0.03+k*0.045,'tick',0.25,2600+300*k); if(i) cue('digit '+(i+1),t); }
     on(T_(5,0),'hit',0.9); on(T_(5,0),'glass',0.5,3); on(T_(5,0),'sub',HZ0(-17),1.4,0.9); on(T_(5,0)+0.05,'hiss',2.2,0.2); cue('ONE CRACK',T_(5,0));
     { const ga=T_(5,0)+0.2, gb=T_(7,10); let t=ga; while(t<gb){ const u=(t-ga)/(gb-ga), rate=3+46*Math.pow(u,2); on(t,'geiger',0.16+0.16*R()); t+=(0.3+1.4*R())/rate; } }
-    for(let k=0, t=T_(5,8); t<T_(7,10)-0.2; k++, t+=4*STEP) on(t,'alarm',HZ0(k%2?3:0),0.5,0.3+0.012*k); cue('the alarm',T_(5,8));
-    Sg('rise',T_(6,0),{l:26, v:1.5}); for(let s=0;s<26;s++){ const u=s/26; Sg('arp',T_(6,s),{n:arpN[[0,1,2,3,4,3,2,1][s%8]%arpN.length]-12*(s<8?1:0), v:0.5+0.9*u, br:2+8*u, d:0.14}); }
+    for(let k=0, t=T_(5,8); t<T_(7,10)-0.2; k++, t+=4*STEP) on(t,'alarm',HZ0(k%2?3:0),0.5,0.42+0.03*k); cue('the alarm',T_(5,8));
+    Sg('rise',T_(6,0),{l:26, v:2.6}); for(let s=0;s<26;s++){ const u=s/26; Sg('arp',T_(6,s),{n:arpN[[0,1,2,3,4,3,2,1][s%8]%arpN.length]-12*(s<8?1:0), v:0.7+1.5*u, br:2+8*u, d:0.14}); }
     for(let s=0;s<16;s+=4) Sg('kk',T_(6,s),{v:0.7}); for(let s=0;s<6;s+=2) Sg('kk',T_(7,s),{v:0.8}); for(let s=6;s<10;s++) Sg('kk',T_(7,s),{v:0.85});
     Sg('roll',T_(7,0),{h:Array.from({length:20},(_,i)=>[i*0.5,0.35+0.035*i,0])}); Sg('swell',T_(7,6),{l:4, v:1.3}); on(T_(7,10),'mute',6*STEP);
     // ---- 3. the drop (bars 8-15): the hook on the driven lead, half-time drums, the 808; a hit for every racer
@@ -120386,7 +120387,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
       h.sort((a,c)=>a[0]-c[0]); Sg('hats',T_(b,0),{h}); }
     for(const [k,c] of CAST.entries()){ const t=popT(k);
       if(c.hero){ on(t-0.12,'whoosh',0.5,0.16,200,900); on(t+HERO_HIT,'hit',0.7); if(k) on(t,'braam',-24,1.2,0.6); cue(c.id+' lit',t+HERO_HIT); }
-      else { on(t,'hit',0.5); on(t,'tick',0.5,900+140*k); on(t+0.15,'tick',0.4,3200); Sg('sn',t+0.15,{k:'x', v:0.8}); cue('slam '+c.id,t); } }
+      else { on(t,'hit',0.8); on(t,'tick',0.6,900+140*k); on(t+0.15,'tick',0.4,3200); Sg('sn',t+0.15,{k:'x', v:0.8}); cue('slam '+c.id,t); } }
     Sg('rise',T_(CARDB,0),{l:16, v:1.1}); cue('the cards',T_(CARDB,0));
     on(T_(CREWB,0),'hit',1); on(T_(CREWB,0),'glass',1,1); on(T_(CREWB,0)+0.12,'glass',0.7,2); on(T_(CREWB,0)+0.32,'glass',0.5,5); Sg('crash',T_(CREWB,0),{v:1.2}); on(T_(CREWB,0),'braam',-24,2.4,0.7); cue('the glass goes',T_(CREWB,0));
     on(T_(CREWB,2),'whoosh',4.2,0.1,120,420); on(T_(15,8),'hit',0.7); cue('THEY WALKED OUT',T_(15,8)); Sg('swell',T_(15,12),{l:4, v:1.2});
@@ -120412,7 +120413,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
     const shape=(k)=>{ const n=ctx.createWaveShaper(), c=new Float32Array(1024), d=Math.tanh(k); for(let i=0;i<1024;i++) c[i]=Math.tanh(k*(i/511.5-1))/d; n.curve=c; return n; };
     const cmp=(th,kn,ra,at,re)=>{ const n=ctx.createDynamicsCompressor(); n.threshold.value=th; n.knee.value=kn; n.ratio.value=ra; n.attack.value=at; n.release.value=re; return n; };
     // the desk: everything to mix; a gate for the film's two silences; glue, a limiter, a soft clip
-    const out=G(level), mix=G(1), gate=G(1), hp=F('highpass',27,0.7), glue=cmp(-15,10,2.6,0.012,0.22), mk=G(1.55), lim=cmp(-4,1,20,0.001,0.1), clip=shape(1.2);
+    const out=G(level), mix=G(0.42), gate=G(1), hp=F('highpass',27,0.7), glue=cmp(-14,10,2.4,0.012,0.22), mk=G(1.25), lim=cmp(-3,1,20,0.001,0.1), clip=shape(1.2), LAT=0.012;   // (LAT: the two compressors look ahead 6 ms each, so every voice is written that much early)
     mix.connect(gate); gate.connect(hp); hp.connect(glue); glue.connect(mk); mk.connect(lim); lim.connect(clip); clip.connect(out); out.connect(dest);
     // the echo (the record's own three-step ping-pong) and a hall (a seeded burst of decaying noise)
     const echoIn=G(1), dL=ctx.createDelay(1.5), dR=ctx.createDelay(1.5), eLP=F('lowpass',3000,0.5), eHP=F('highpass',240,0.6), fb=G(song.mix.echoFb||0.4), eRet=G(0.6), pL=Pn(-0.7), pR=Pn(0.7);
@@ -120462,7 +120463,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
       mute(t,d){ const p=gate.gain; p.setValueAtTime(1,Math.max(0,t-0.012)); p.linearRampToValueAtTime(0,t+0.012); p.setValueAtTime(0,t+d-0.012); p.linearRampToValueAtTime(1,t+d); },                                              // silence: the desk shut for d seconds, tails and all
     };
     function filt2(type,f,q){ return F(type,f,q); }
-    return { out, live, play(r, base){ const t=base+r[0], n=r[1]; if(n.charCodeAt(0)===115 && n.charCodeAt(1)===46){ const f=V[n.slice(2)]; if(f) f(t, r[2]||{}, STEP, hz); } else OWN[n](t, r[2], r[3], r[4], r[5]); },
+    return { out, live, play(r, base){ const t=Math.max(0,base+r[0]-LAT), n=r[1]; if(n.charCodeAt(0)===115 && n.charCodeAt(1)===46){ const f=V[n.slice(2)]; if(f) f(t, r[2]||{}, STEP, hz); } else OWN[n](t, r[2], r[3], r[4], r[5]); },
       stop(){ for(const n of [...live]){ try{ n.onended=null; n.stop(); }catch(_){} } live.clear(); try{ out.disconnect(); }catch(_){} } };
   }
   const SCORE_LEVEL=0.62, AHEAD=1.0, LONG={drone:1, wind:1, rush:1, engine:1, 's.pad':1, 's.rise':1, braam:1, mute:1};   // (LONG: a voice that sounds for seconds is begun even when its start was missed)
@@ -120515,6 +120516,7 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
 #origin .og-seal::before{content:"";position:absolute;inset:1.5px;background:linear-gradient(180deg,var(--cp),var(--cd));clip-path:polygon(3.4cqw 0,100% 0,100% calc(100% - 3.4cqw),calc(100% - 3.4cqw) 100%,0 100%,0 3.4cqw);}
 #origin .og-seal svg{position:relative;width:10.4cqw;height:10.4cqw;}
 #origin .og-tag .tc-plate{position:relative;left:auto;right:auto;bottom:auto;flex:1 1 0;min-width:0;padding:3.2cqw 3.4cqw 2.6cqw;filter:drop-shadow(0 0 10px hsl(var(--h) 96% 58% / .55));}
+#origin .og-tag .tc-name{font-size:calc(10.6cqw*var(--k));} #origin .og-tag .tc-epi b{font-size:calc(5.6cqw*var(--k));} #origin .og-tag .tc-epi{height:5.4cqw;margin-top:1.5cqw;} #origin .og-tag .tc-wing{height:4.4cqw;}
 @media (orientation:landscape){ #origin .og-tag{bottom:calc(clamp(30px,10vh,60px) + env(safe-area-inset-bottom,0px));width:min(34vw,290px);} }
 /* the rest of the roster: the game's own cards, one at a time in the middle of the glass */
 #origin .og-rc{position:absolute;left:50%;top:50%;width:96px;margin:-64px 0 0 -48px;aspect-ratio:3/4;container-type:inline-size;border:1.5px solid var(--ca);border-radius:10px;background:var(--cd);overflow:hidden;visibility:hidden;
