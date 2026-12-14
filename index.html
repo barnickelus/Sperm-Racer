@@ -120577,7 +120577,7 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
 #origin .og-carry b{font-weight:700;color:var(--ca);text-transform:uppercase;letter-spacing:.07em;font-size:.86em;} #origin .og-tag.r{text-align:right;} #origin .og-tag.r .og-carry{border-left:0;border-right:2px solid var(--ca);}
 @media (orientation:landscape){ #origin .og-tag{bottom:calc(clamp(54px,17vh,96px) + env(safe-area-inset-bottom,0px));width:min(34vw,290px);} }
 /* the rest of the roster: the game's own cards */
-#origin .og-rc{position:absolute;left:0;top:0;width:96px;aspect-ratio:3/4;container-type:inline-size;border:1.5px solid var(--ca);border-radius:10px;background:var(--cd);overflow:hidden;opacity:0;will-change:transform,opacity;
+#origin .og-rc{position:absolute;left:0;top:0;width:96px;aspect-ratio:3/4;container-type:inline-size;border:1.5px solid var(--ca);border-radius:10px;background:var(--cd);overflow:hidden;opacity:0;visibility:hidden;will-change:transform,opacity;
   box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55),0 0 16px 1px hsl(var(--h) 96% 58% / .8);}
 #origin .og-rc::before{content:"";position:absolute;inset:4px;border-radius:6px;background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
 #origin .og-rc .opsvg{position:absolute;z-index:1;left:50%;top:6cqw;width:auto;height:calc(100% - 24cqw);margin:0;transform:translateX(-50%);filter:none;}
@@ -120636,6 +120636,9 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
     T2.carry.innerHTML=c.carries?'<b>carries</b> '+esc(c.carries):''; T2.k=k; }
   const setK=(key,val,fn)=>{ if(D.k[key]!==val){ D.k[key]=val; fn(val); } };
   const _pv=new T.Vector3();
+  // (a card that has gone is put back exactly as it was before it came: left where it flew to, unseen, it stays a layer of its own over the picture,
+  // and the browser then mixes the row, the vignette and the scanlines a grey level or two differently from then on)
+  const cardOff=c=>{ c.el.style.opacity='0'; c.el.style.transform=''; c.el.style.visibility=''; };
   function domPose(t, o){
     const W=_vw, H=_vh;
     setK('chap',o.chap+(o.title>=0?'t':''),()=>{ D.row.className='og-row c'+o.chap; D.no.textContent='0'+o.chap; D.lb.textContent=CHN[o.chap]; D.lbs.textContent=CHS[o.chap]; D.barN.textContent='Origin · 0'+o.chap+' / 04'; D.barC.textContent=o.title>=0?'race wars':CHN[o.chap]; });
@@ -120652,8 +120655,8 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
       for(const [i,c] of D.rc.entries()){ const C=CARDS[i]; let s=''; const v=C?(o.cards-C.b)/1.9:-1;
         if(v>=0 && v<1){ const sx=C.s?1:-1, e=eo(v/0.5); _pv.set(OX+C.v[0]-sx*(2+5.2*e), C.v[1]+1.2*e+0.8*Math.sin(v*6+i), OZ+C.v[2]+16*v*v).applyMatrix4(cam.matrixWorldInverse);
           const d=-_pv.z; if(d>3){ const px=W/2+_pv.x/d*f, py=H/2-_pv.y/d*f, sc=Math.min(2.4,H*0.4/128,4.3*f/d/96)*back(v/0.22), al=Math.min(1,v/0.08,(1-v)/0.16,(d-3)/5); s='translate('+(px-48).toFixed(1)+'px,'+(py-64).toFixed(1)+'px) rotate('+((hash(i)-0.5)*14*(1-e)+sx*4).toFixed(1)+'deg) scale('+sc.toFixed(3)+')|'+al.toFixed(2); } }
-        if(c.s!==s){ c.s=s; if(s){ const q=s.split('|'); c.el.style.transform=q[0]; c.el.style.opacity=q[1]; } else c.el.style.opacity='0'; } } }
-    else if(D.k.cardsOn!==false){ for(const c of D.rc) if(c.s){ c.s=''; c.el.style.opacity='0'; } } D.k.cardsOn=o.cards>=CARD0-0.1;
+        if(c.s!==s){ c.s=s; if(s){ const q=s.split('|'); c.el.style.transform=q[0]; c.el.style.opacity=q[1]; c.el.style.visibility='visible'; } else cardOff(c); } } }
+    else if(D.k.cardsOn!==false){ for(const c of D.rc) if(c.s){ c.s=''; cardOff(c); } } D.k.cardsOn=o.cards>=CARD0-0.1;
     // the countdown, as the race counts: each number lands big and settles
     { const c=o.count; setK('cnt',c?c.txt:'',v=>{ if(v) D.count.textContent=v; }); let a=0, s=1; if(c){ const w=c.v; s=w<0.3?mix(0.4,1.1,w/0.3):mix(1.1,1,cl((w-0.3)/0.4,0,1)); a=Math.min(1,w/0.2)*(c.go?1-sm((w-0.55)/0.4):1); }
       setK('cnta',a.toFixed(2)+s.toFixed(3),()=>{ D.count.style.opacity=a.toFixed(2); D.count.style.transform='scale('+s.toFixed(3)+')'; }); }
