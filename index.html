@@ -116125,7 +116125,7 @@ function frameRun(now){
   // the race's music (its course, your finish, the winner's results) plays in a race and on its results only:
   // the menus are reached by many doors (home, the cup's screens, change racer...), and they have their own record
   if(state==='menu'){ if(musicTimer) stopMusic(); songFor=null; }
-  if(ORIGIN.vis || ORIGIN_CUT1.vis){ last=now; try{ (ORIGIN.vis?ORIGIN:ORIGIN_CUT1).frame(now); }catch(e){ fault('origin', e); } diagTick(now, performance.now()-_f0); return; }   // the origin story is up (either cut): the film owns the canvas (see ORIGIN)
+  if(ORIGIN.vis || ORIGIN_CUT1.vis || ORIGIN_CUT2.vis){ last=now; try{ (ORIGIN.vis?ORIGIN:ORIGIN_CUT2.vis?ORIGIN_CUT2:ORIGIN_CUT1).frame(now); }catch(e){ fault('origin', e); } diagTick(now, performance.now()-_f0); return; }   // the origin story is up (any of its cuts): the film owns the canvas (see ORIGIN)
   if(SEL3D.vis){ last=now; try{ SEL3D.frame(now); }catch(e){ fault('stage', e); } diagTick(now, performance.now()-_f0); return; }   // the select screen is up: its stage owns the canvas, and the course preview behind it is not drawn
   const dtWall=Math.min(0.033,(now-last)/1000), dt=(SIM.hold||SIM.manual) ? 0 : dtWall; last=now;   // (a tool is driving: this loop draws, and adds no time of its own. What a tool captures is exactly the state its last step left, however long the call took)
   if(hitStopT>0){   // brief full freeze-frame — sells the finish-line impact before the
@@ -119642,7 +119642,1064 @@ const SEL3D=(function(){
     get want(){ return want; }, get coachSeen(){ return coachSeen; }, setLive, showOff, fitAt:(E,a,e)=>{ fitAt(E,a,e); return fitD; }, E0, PHI,
   };
 })();
-/* ============== THE ORIGIN STORY (ORIGIN): a short film, made in the game's own engine ==============
+/* ============== THE ORIGIN STORY (ORIGIN): the trailer ==============
+ * The origin of the racers, cut as a trailer and played straight: plain swimmers on ice in a bank's cold vault, one leak, and each of
+ * them switched on into the racer it was carrying; they walk out, and line up for the first race. About 59 seconds, drawn in the game's
+ * own engine with the game's own models, opened from the home deck's "Origin story" chip or by ?origin=1. (The two cuts before it are
+ * kept below, whole: ?origincut=2 and ?origincut=1.)
+ *
+ * THE LOOK is the Horizon home deck's: black and deep violet, lit only by coloured light (cyan, a toxic green, the alarm's red, the
+ * deck's neon orange and gold), the horizon grid and its sun, a tube's scanlines and glow. The whole picture goes through one last
+ * pass (LOOK, below): a glow off everything bright, crushed blacks, scanlines, a vignette, bars; a hit is a coloured strobe and a tear
+ * in the picture, never a white screen. The type is the game's: the trading cards' name face for the words and the names, the deck's
+ * neon face for RACE WARS, its typewriter face for labels.
+ *
+ * THE SCORE is the home deck's record ("Egg on the Horizon", SONG_ENGINE.songs.homeTheme) remade heavy: its hook read from the song's
+ * own plan and played by the song's own voices, under a drone, sub booms, a braam, half-time drums and an 808 (SCORE, below).
+ *
+ * ONE CLOCK. Everything is a function of the film's time t: the camera, the sets, the light, the type and the last pass are posed from
+ * t; the racers' rigs (springs, which have a past) are stepped at a fixed 60 a second from t=0 with the beat clock, the camera and
+ * Math.random all given to them by the film, and stepped slowly where the film runs in slow motion (WARP); the score is written to the
+ * audio clock from the same bars. So the film plays the same on every machine and frame by frame for a recording, and going back in
+ * time rebuilds the cast and replays it. Timing is in bars of the record (2.4 s at 100) and its sixteenth steps (0.15 s): T(bar, step).
+ *
+ * Nothing of it exists until it is opened; closing it frees every geometry, texture, target and sound it made.
+ * No real brand, person, artwork or song is in it; the caricature is costume and manner only. */
+const ORIGIN=(function(){
+  const TAU=Math.PI*2, HZ=60, DT=1/HZ, NOW0=4000, OX=-4000, OZ=-4000, INK='#141016';
+  const cl=(x,a,b)=>x<a?a:x>b?b:x, sm=x=>{ x=cl(x,0,1); return x*x*(3-2*x); }, mix=(a,b,u)=>a+(b-a)*u;
+  const eo=x=>1-Math.pow(1-cl(x,0,1),3), ei=x=>{ x=cl(x,0,1); return x*x*x; }, back=x=>{ x=cl(x,0,1); const c=1.9; return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); };
+  const win=(t,a,b,fi,fo)=>sm((t-a)/(fi||0.3))*(1-sm((t-b+(fo||0.3))/(fo||0.3)));         // 1 from a to b, eased in over fi and out over fo
+  const rng=seed=>{ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; };
+  const RMQ=matchMedia('(prefers-reduced-motion:reduce)');
+  const hash=n=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+
+  // ---------- the clock: bars of the home deck's record (100 beats a minute: a bar is 2.4 s, a sixteenth step 0.15 s) ----------
+  const BPM=100, BAR=240/BPM, STEP=BAR/16, NBAR=24, LEN=NBAR*BAR+1.0;                      // (a second after the last downbeat for the last chord to ring)
+  const T_=(bar,step)=>bar*BAR+(step||0)*STEP;                                               // the time of a bar (and a step of it)
+  const SEC=[['cold',0,4],['leak',4,4],['drop',8,8],['breakout',16,4],['title',20,4]].map(a=>({name:a[0], bpm:BPM, n:a[2]*4, t0:a[1]*BAR, b0:a[1]*4}));
+  const tOf=(i,beat)=>SEC[i].t0+beat*60/BPM, secAt=t=>{ let i=0; while(i<SEC.length-1 && t>=SEC[i+1].t0) i++; return i; }, beatAt=t=>t*BPM/60;
+
+  // ---------- the cast, in the order they are shown. hero: a bar of slow motion in the vault; the rest a slam in the limbo. face: the
+  // look it lands with (the game face, the mean one, the sly one, the raised brow: never a grin). gag: its kit's own business, where that is cool ('boost' what a boost does to it: the stacks'
+  // flame, the headphones up; 'win' the spear and the shield; 'x:<name>' one of its expressions). words: its name as the wall sets it ----------
+  const CAST=[
+    {id:'sledge',      hero:1, bar:8,  step:0, len:16, face:'grr',   gag:'boost'},
+    {id:'spartan',     hero:0, bar:9,  step:0, len:4,  face:'grr',   gag:'win'},
+    {id:'juanJr',      hero:0, bar:9,  step:4, len:4,  face:'sly',   gag:''},
+    {id:'junseo',      hero:0, bar:9,  step:8, len:4,  face:'check', gag:''},
+    {id:'rayBegay',    hero:0, bar:9,  step:12,len:4,  face:'sly',   gag:''},
+    {id:'pharaoh',     hero:1, bar:10, step:0, len:16, face:'sly',   gag:''},
+    {id:'hillbillyJr', hero:0, bar:11, step:0, len:8,  face:'sly',   gag:''},
+    {id:'kasiJr',      hero:0, bar:11, step:8, len:8,  face:'check', gag:''},
+    {id:'kingShot',    hero:1, bar:12, step:0, len:16, face:'check', gag:''},
+  ];
+  const NCAST=CAST.length, popT=k=>T_(CAST[k].bar,CAST[k].step), dwell=k=>CAST[k].len*STEP, CARDB=13, CREWB=14;   // (the bar of the roster's cards, and the bar the glass goes)
+
+  let vis=false, ready=null, built=false, manual=false, token=0, S=null, D=null, A=null, saved=null;
+  let simN=0, tNow=0, evI=0, p0=0, pOff=0, playing=false, openedAt=0;
+  const stats={opens:0, buildMs:0, calls:0, tris:0, onStage:[], shot:'', beat:'', geo0:0, tex0:0, geo1:0, tex1:0, geoPeak:0, texPeak:0, freed:null, audio:null, sim:0, cards:0, type:'', count:'', star:''};
+
+  // ---------- the players: the real models (makeCell), each with the little racer record the rigs read ----------
+  function mkModel(id, k, blank){
+    const t=SPERM_TYPES.find(x=>x.id===id), o=makeCell(t?t.hue:172, id), ud=o.userData;
+    o.traverse(c=>{ c.frustumCulled=false; });
+    if(ud.flame) for(const f of ud.flame){ f.scale.setScalar(0); f.material.opacity=0; }
+    if(ud.glow) ud.glow.visible=false;                                                       // (the road's halo: the film lights its own)
+    const r={id, name:t?t.name:id, hue:t?t.hue:172, you:false, spd:0, boostT:0, drift:0, driftDir:0, driftCharge:0, hop:0, slip:0, spinT:0, megaT:0, celebT:0, item:null,
+      phase:k*1.7, wob:1.3, x:0, y:0, z:0, head:0, idx:0, prog:null, lap:0, total:0, air:false, _li:k, _bank:0, finished:false, place:1, skill:1, _glance:0, flick:0};
+    const M={id, k, t, o, r, blank:!!blank, on:false, where:null, x:0, y:0, z:0, yaw:0, pitch:0, roll:0, sc:1, sx:1, sy:1, amp:2.4, glance:0, boff:0, fit:null, late:null, tris:0};
+    if(blank) blankify(M);
+    return M;
+  }
+  // the plain swimmer: Neo Proto with nothing of its own. The tuft comes off, the skin's paint is drained to a cold pale, the face's lids with it
+  function blankify(M){
+    const ud=M.o.userData, N=ud.neo, pale=new T.Color('#cfe3ec').convertSRGBToLinear(), c=new T.Color();
+    M.o.traverse(o=>{ if(o.name==='neo-tuft'){ o.visible=false; for(const s of o.parent.children) if(s.geometry===o.geometry) s.visible=false; } });
+    for(const m of [ud.head, ud.tailMesh]){ const a=m&&m.geometry&&m.geometry.attributes.color; if(!a) continue;
+      for(let i=0;i<a.count;i++){ c.setRGB(a.getX(i),a.getY(i),a.getZ(i)); c.lerp(pale,0.86); a.setXYZ(i,c.r,c.g,c.b); } a.needsUpdate=true; }
+    if(N){ N.FU.uSkn.value.copy(pale).multiplyScalar(0.8); N.FU.uSknS.value.copy(pale).multiplyScalar(0.5); }
+  }
+  // where a model's front is, for the camera: the box round the head and what it wears (everything forward of the neck), in the model's own space
+  function fitOf(M){
+    const o=M.o; o.position.set(0,0,0); o.rotation.set(0,0,0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,tris=0; const v=new T.Vector3();
+    o.traverse(c=>{ if(!c.isMesh||!c.geometry||!c.geometry.attributes.position||c.userData.isOutline) return; for(let p=c;p;p=p.parent) if(!p.visible) return;
+      const pa=c.geometry.attributes.position, g=c.geometry, st=Math.max(1,Math.floor(pa.count/400)); tris+=(g.index?g.index.count:pa.count)/3*(c.isInstancedMesh?c.count:1);
+      if(c.isInstancedMesh) return;
+      for(let i=0;i<pa.count;i+=st){ v.fromBufferAttribute(pa,i).applyMatrix4(c.matrixWorld); if(v.z<-5.5||v.y>30||Math.abs(v.x)>30) continue;
+        if(v.x<x0)x0=v.x; if(v.x>x1)x1=v.x; if(v.y<y0)y0=v.y; if(v.y>y1)y1=v.y; } });
+    if(x0>x1){ x0=-4; x1=4; y0=0; y1=7; }
+    M.tris=Math.round(tris); M.fit={x0,x1,y0,y1, cx:(x0+x1)/2, cy:(y0+y1)/2, w:x1-x0, h:y1-y0};
+  }
+  // one tick of one model: what the select stage does for a racer standing on the grid (the social look, the neck, the tail, the kit's own rig),
+  // at the place the shot has put it
+  function sync(M, dt, now){
+    const o=M.o, r=M.r, ud=o.userData;
+    if(M.late) for(const L of M.late) if(L.sv){ L.node.position.y=L.py; L.node.scale.copy(L.sc); L.node.visible=L.vis; L.sv=false; }   // (what the film did to a late prop last tick is undone before its kit moves it)
+    r._glance+=(M.glance-r._glance)*Math.min(1,6*dt); r.head=M.yaw;
+    socialLook(r,o,dt,false); const lk=r._lk, p=lk?lk.pp:0, ms=M.sc;
+    o.scale.set(ms*M.sx*(1-0.5*p), ms*M.sy*(1+p), ms*M.sx*(1-0.5*p));
+    o.rotation.set(M.pitch, M.yaw+(lk?lk.tw:0), M.roll, 'YXZ');
+    o.position.set(OX+M.x, M.y+(lk&&lk.hy>0?lk.hy:0), OZ+M.z);
+    if(lk) poseLook(o, lk);
+    r.phase+=dt*4; r.flick=Math.max(0,r.flick-dt*1.6); if(r.boostT>0) r.boostT=Math.max(0,r.boostT-dt);
+    if(ud.flow) ud.flow.defer=true;
+    wiggleTail(o, r.phase, M.amp*(1+1.4*r.flick), 0, null);
+    const mo=ud.mouth, mb=ud.mouthBase;
+    if(mo&&mb){ const k=Math.min(1,12*dt), fx=lk?lk.mx:1, fy=lk?lk.my:1; mo.scale.x+=(mb.x*fx-mo.scale.x)*k; mo.scale.y+=(mb.y*fy-mo.scale.y)*k; mouthClear(o,mo,mb); }
+    if(ud.pupils && lk) lkPupils(ud,lk);
+    if(ud.tick) ud.tick(o,r,now);
+    if(ud.sway) updateSway(o,r,now);
+    if(ud.scarf) updateScarf(o,r,now);
+    if(ud.flow) flowFlush(o, dt);
+    if(r.celebT>0){ r.celebT-=dt; o.position.y+=Math.abs(Math.sin(now*7))*2.2; o.rotation.y+=Math.sin(now*4.5)*0.35; o.rotation.z+=Math.sin(now*4.5+1)*0.15; }   // (the generic finish bounce a Neo rig takes back out: see neoTick)
+    // a prop that arrives late (the hat that lands, the helmet that clangs on, the moustache that curls out), after its kit has placed it:
+    // 'drop' falls in from above and lands with a bounce, 'grow' swells out of nothing
+    if(M.late) for(const L of M.late){ const q=L.node, u=(now-NOW0-L.t0)/L.dur; if(u>=1.7) continue;
+      L.py=q.position.y; L.sc.copy(q.scale); L.vis=q.visible; L.sv=true;
+      if(u<0){ q.visible=false; continue; }
+      if(L.kind==='grow'){ q.scale.multiplyScalar(Math.max(0.001,back(u))); continue; }
+      const fall=u<1 ? (1-u)*(1-u) : 0, w=u>=1 ? Math.sin((u-1)/0.7*Math.PI*2)*Math.exp(-(u-1)*5) : 0;
+      q.position.y+=L.h*fall+0.5*Math.max(0,w); q.scale.y*=1-0.22*w*(u>=1?1:0); }
+  }
+  // the beat the rigs hear: written from the film's tempo map before each model ticks (a model may carry an offset, so its own bar starts where its shot does)
+  function setClock(now, beats, rate){ const C=DBC; C.t=now; C.beats=beats; C.k=0; C.kWant=0; C.rate=rate; C.rv=0; C.e=0; C.bar=((beats%4)+4)%4; C.phase=C.bar%1; C.bpm=rate*60; C.src='internal'; C.h=null; C.aH=null; C.real=performance.now()/1000; C.still=0; }
+  function attach(M, where){ if(M.where===where) return; M.where=where; const par=where==='main'?S.scene:where==='imp'?S.imp.scene:null;
+    if(par) par.add(M.o); else if(M.o.parent) M.o.parent.remove(M.o); }
+  // one tick of the film's simulation: the script's cues that fall due, then every model on stage
+  function step(){
+    const ts=(simN+1)*DT, tw=warp(ts), dt=Math.max(1e-5,tw-warp(ts-DT)), now=NOW0+tw, rate=BPM/60*dt/DT, B=beatAt(tw);   // (the rigs' own time: slower than the film's where it runs in slow motion)
+    while(evI<S.cues.length && S.cues[evI].t<=ts){ try{ S.cues[evI].f(ts); }catch(e){ fault('origin cue', e); } evI++; }
+    stageAt(ts);
+    const mr=Math.random; Math.random=S.rnd;
+    camAt(ts); S.cam.updateMatrixWorld(); camera.position.copy(S.cam.position); camera.quaternion.copy(S.cam.quaternion); camera.updateMatrixWorld();   // (a kit's camera-facing cards look at the film's camera, where it is at this tick)
+    try{ for(const M of S.models){ attach(M, M.on?M.on:null); if(!M.on) continue; setClock(now, B+M.boff, rate);
+        try{ sync(M, dt, now); }catch(e){ M.bad=(M.bad||0)+1; if(M.bad<3) fault('origin '+M.id, e); } } }
+    finally{ Math.random=mr; }
+    simN++; stats.sim=simN;
+  }
+  function resetSim(){ simN=0; evI=0; S.rnd=rng(20240607); for(const M of S.models){ M.on=false; attach(M,null); } }
+  // the cast is built again to go back in time (the rigs are springs: their past cannot be unwound, only replayed)
+  function rebuildCast(){ for(const M of S.models){ attach(M,null); disposeObject(M.o); } S.models.length=0; buildCast(); cueSheet(); resetSim(); }
+  function buildCast(){ S.blank=mkModel('neoProto', 0, true); S.models.push(S.blank); fitOf(S.blank);
+    S.cast=CAST.map((c,i)=>{ const M=mkModel(c.id, i+1, false); M.c=c; M.boff=c.boff||0; S.models.push(M); fitOf(M); lateProps(M); return M; }); }
+  function seek(t){ t=cl(t,0,LEN); S.aspect=_vw/Math.max(1,_vh); const n=Math.floor(t*HZ+1e-6); if(n<simN) rebuildCast(); let guard=0; while(simN<n){ step(); if(++guard>20000) break; } tNow=t; }
+
+  // ---------- the sets. Paint first: canvases drawn once (the bank's front, its signs, the textures of the vault and the grid) ----------
+  const pot=n=>(n&(n-1))===0;
+  function tex(w,h,paint,rep){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); paint(g,w,h);
+    const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.magFilter=T.LinearFilter;
+    if(pot(w)&&pot(h)){ t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; if(rep){ t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } } else { t.minFilter=T.LinearFilter; t.generateMipmaps=false; }
+    t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy()); S.tex.push(t); S.cans.push(c); return t; }
+  // a cutout: o = {g: its group, op, color, add (additive), a:false (opaque), ro (render order), front (over everything)}
+  function quad(t,w,h,x,y,z,o){ o=o||{};
+    const m=new T.MeshBasicMaterial({map:t||null, color:new T.Color(o.color!=null?o.color:0xffffff).convertSRGBToLinear(), transparent:o.a!==false, depthWrite:o.a===false, depthTest:!o.front, opacity:o.op!=null?o.op:1, blending:o.add?T.AdditiveBlending:T.NormalBlending, fog:false});
+    const q=new T.Mesh(S.plane,m); q.scale.set(w,h,1); q.position.set(x,y,z); q.renderOrder=o.ro!=null?o.ro:(o.front?20:-5); (o.g||S.root).add(q); S.mats.push(m); return q; }
+  const rr=(g,x,y,w,h,r)=>{ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const fs=(g,fill,lw,stroke)=>{ if(fill){ g.fillStyle=fill; g.fill(); } if(lw){ g.lineWidth=lw; g.strokeStyle=stroke||INK; g.lineJoin='round'; g.lineCap='round'; g.stroke(); } };
+  const circ=(g,x,y,r)=>{ g.beginPath(); g.arc(x,y,r,0,TAU); };
+  // the generic radiation trefoil: three blades and a dot
+  function trefoil(g,x,y,r,col){ g.fillStyle=col||INK; for(let i=0;i<3;i++){ const a=-Math.PI/2+i*TAU/3; g.beginPath(); g.arc(x,y,r,a-Math.PI/6,a+Math.PI/6); g.arc(x,y,r*0.3,a+Math.PI/6,a-Math.PI/6,true); g.closePath(); g.fill(); } circ(g,x,y,r*0.19); g.fill(); }
+  const PAINT={
+    rays(g,w){ const c=w/2, n=14; g.fillStyle='#fff'; for(let i=0;i<n;i++){ const a=i*TAU/n; g.beginPath(); g.moveTo(c,c); g.arc(c,c,w,a,a+TAU/n*0.5); g.closePath(); g.fill(); }
+      g.globalCompositeOperation='destination-in'; const q=g.createRadialGradient(c,c,0,c,c,c); q.addColorStop(0,'rgba(0,0,0,0)'); q.addColorStop(0.18,'rgba(0,0,0,.5)'); q.addColorStop(0.9,'rgba(0,0,0,1)'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.fillRect(0,0,w,w); g.globalCompositeOperation='source-over'; },
+    sky(g,w,h){ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#040a24'); q.addColorStop(0.55,'#0c1f5c'); q.addColorStop(1,'#2a56a6'); g.fillStyle=q; g.fillRect(0,0,w,h);
+      const R=rng(11); for(let i=0;i<110;i++){ const x=R()*w, y=R()*h*0.72, r=0.5+R()*1.3; g.globalAlpha=0.35+R()*0.6; g.fillStyle='#eaf6ff'; circ(g,x,y,r); g.fill(); } g.globalAlpha=1; },
+    moon(g,w){ const c=w/2; circ(g,c,c,c*0.8); fs(g,'#f2fbff'); g.save(); circ(g,c,c,c*0.8); g.clip(); circ(g,c+c*0.42,c+c*0.2,c*0.8); fs(g,'#d3e8f6'); g.restore();
+      for(const [x,y,r] of [[-0.3,-0.25,0.12],[0.05,0.3,0.09],[-0.38,0.22,0.06]]){ circ(g,c+x*c,c+y*c,r*c); fs(g,'#dcedf8'); } },
+    skyline(g,w,h){ const R=rng(5); let x=0; while(x<w){ const bw=40+R()*90, bh=h*(0.3+R()*0.6); g.fillStyle='#081542'; g.fillRect(x,h-bh,bw+1,bh); g.fillStyle='#2b4f9a';
+        for(let i=0;i<5;i++) if(R()<0.5) g.fillRect(x+8+R()*(bw-20),h-bh+10+R()*(bh-30),6,9); x+=bw; } },
+    building(g,w,h){
+      g.beginPath(); g.rect(112,176,800,h); fs(g,'#1a4068'); g.beginPath(); g.moveTo(700,176); g.lineTo(912,176); g.lineTo(912,h); g.lineTo(620,h); g.closePath(); fs(g,'#12304f');
+      g.beginPath(); g.rect(112,176,800,h+40); fs(g,null,10);
+      rr(g,80,128,864,56,8); fs(g,'#2b6294',10); rr(g,352,66,320,70,10); fs(g,'#225381',10);
+      const R=rng(3); for(let r=0;r<4;r++) for(let c=0;c<5;c++){ const x=172+c*152, y=236+r*150, lit=R()<0.62; rr(g,x,y,96,108,12);
+          if(lit){ const q=g.createLinearGradient(0,y,0,y+108); q.addColorStop(0,'#e4fbff'); q.addColorStop(1,'#74d6ff'); fs(g,q,7); g.save(); rr(g,x,y,96,108,12); g.clip();
+            g.fillStyle='rgba(20,90,140,.5)'; for(let k=0;k<3;k++){ rr(g,x+16,y+22+k*28,64,16,8); g.fill(); } g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=7; g.beginPath(); g.moveTo(x-10,y+50); g.lineTo(x+60,y-10); g.stroke(); g.restore(); }
+          else fs(g,'#0a1e36',7); }
+      g.fillStyle='#2b6294'; g.fillRect(112,860,800,14); g.strokeStyle=INK; g.lineWidth=5; g.strokeRect(112,860,800,14); },
+    base(g,w,h){
+      g.beginPath(); g.rect(112,0,800,h); fs(g,'#1f4a75'); g.beginPath(); g.moveTo(690,0); g.lineTo(912,0); g.lineTo(912,h); g.lineTo(640,h); g.closePath(); fs(g,'#163a5e');
+      g.strokeStyle=INK; g.lineWidth=10; g.beginPath(); g.moveTo(112,0); g.lineTo(112,h); g.moveTo(912,0); g.lineTo(912,h); g.stroke();
+      // the door, its portholes, the lamp over it
+      rr(g,404,180,216,h,14); fs(g,'#0a1c30',9); g.beginPath(); g.moveTo(512,186); g.lineTo(512,h); fs(g,null,6);
+      for(const x of [460,564]){ circ(g,x,300,30); fs(g,'#8fe4ff',7); g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=5; g.beginPath(); g.moveTo(x-14,306); g.lineTo(x+6,286); g.stroke(); }
+      rr(g,424,112,176,46,8); fs(g,'#f6ecd2',6); vicText(g,'EST. 1931',512,136,{f:'mono',w:700,s:24,fill:INK,al:'c',ls:0.08});
+      g.beginPath(); g.moveTo(512,30); g.lineTo(512,62); fs(g,null,7); circ(g,512,78,20); fs(g,'#ffe2a0',7);
+      // deliveries belong next door
+      rr(g,138,150,246,190,14); fs(g,'#ffd21f',9); trefoil(g,180,196,26);
+      vicText(g,'ISOTOPE',290,186,{f:'cond',s:46,fill:INK,al:'c',mw:150}); vicText(g,'DELIVERIES',261,246,{f:'cond',s:50,fill:INK,al:'c',mw:214}); vicText(g,'NEXT DOOR',238,304,{f:'cond',s:46,fill:'#c0281c',al:'c',mw:160});
+      g.fillStyle='#c0281c'; g.beginPath(); g.moveTo(326,288); g.lineTo(326,320); g.lineTo(364,304); g.closePath(); g.fill();
+      // the night-deposit hatch
+      rr(g,646,160,236,62,10); fs(g,'#f6ecd2',8); vicText(g,'NIGHT DEPOSITS',764,193,{f:'cond',s:42,fill:INK,al:'c',mw:206});
+      rr(g,662,250,204,150,14); fs(g,'#93abbc',9); rr(g,682,272,164,108,8); fs(g,'#04090f',6); },
+    neon(g,w,h){ rr(g,10,10,w-20,h-20,26); fs(g,'#06102c',10); rr(g,26,26,w-52,h-52,16); fs(g,null,3,'#1f4a9a');
+      const glow=(txt,y,o,c1,c2)=>{ g.save(); g.shadowColor=c2; g.shadowBlur=o.s*0.34; vicText(g,txt,w/2,y,Object.assign({al:'c',fill:c2},o)); g.shadowBlur=o.s*0.12; vicText(g,txt,w/2,y,Object.assign({al:'c',fill:c1},o)); g.restore(); };
+      glow('SMALL DEPOSITS',96,{f:'neon',s:112,mw:w-110},'#f4ffff','#35e2ff'); glow('SAVINGS  &  LOAN',178,{f:'cond',s:52,ls:0.16,mw:w-240},'#fff2cf','#ffb43c');
+      vicText(g,'YOUR FUTURE, ON ICE',w/2,224,{f:'mono',w:700,s:22,fill:'#8fe4ff',al:'c',ls:0.22}); },
+    drum(g,w){ const c=w/2; circ(g,c,c,c*0.88); fs(g,'#ffd21f',9); g.save(); circ(g,c,c,c*0.88); g.clip(); circ(g,c+c*0.5,c+c*0.5,c*0.9); fs(g,'rgba(214,150,10,.55)'); g.restore();
+      circ(g,c,c,c*0.7); fs(g,null,5); trefoil(g,c,c,c*0.56); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.arc(c,c,c*0.79,Math.PI*1.08,Math.PI*1.4); g.stroke(); },
+    flap(g,w,h){ rr(g,8,8,w-16,h-16,10); fs(g,'#c2d2dd',8); rr(g,w*0.3,h*0.62,w*0.4,h*0.14,6); fs(g,'#5c7384',5); g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=6; g.beginPath(); g.moveTo(24,30); g.lineTo(w-70,30); g.stroke(); },
+    vign(g,w){ const c=w/2, q=g.createRadialGradient(c,c*0.9,0,c,c,c*1.25); q.addColorStop(0,'#ffffff'); q.addColorStop(0.45,'#d2d2d2'); q.addColorStop(1,'#4a4a4a'); g.fillStyle=q; g.fillRect(0,0,w,w); },
+    ring(g,w){ circ(g,w/2,w/2,w*0.4); fs(g,null,w*0.07,'#fff'); },
+    dot(g,w){ circ(g,w/2,w/2,w*0.4); fs(g,'rgba(255,255,255,.28)',w*0.08,'#fff'); circ(g,w*0.38,w*0.36,w*0.08); fs(g,'#fff'); },
+    brick(g,w,h){ g.fillStyle='#123452'; g.fillRect(0,0,w,h); g.strokeStyle='#0b2238'; g.lineWidth=5; for(let r=0;r<4;r++){ const y=r*h/4; g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); for(let c=0;c<2;c++){ const x=(c+(r%2)*0.5)*w/2; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+h/4); g.stroke(); } } },
+    mouth(g,w){ const c=w/2; circ(g,c,c,c*0.93); fs(g,'#7d98a8',11); circ(g,c,c,c*0.76); const q=g.createRadialGradient(c,c*1.1,0,c,c,c*0.76); q.addColorStop(0,'#127a70'); q.addColorStop(0.5,'#06302f'); q.addColorStop(1,'#020a0c'); fs(g,q,10);
+      for(let i=0;i<8;i++){ const a=i*TAU/8+0.2; circ(g,c+Math.cos(a)*c*0.845,c+Math.sin(a)*c*0.845,9); fs(g,'#3d5565',4); } g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); g.arc(c,c,c*0.86,Math.PI*1.1,Math.PI*1.45); g.stroke(); },
+    egg(g,w){ const c=w/2; g.beginPath(); g.ellipse(c,c,c*0.62,c*0.86,0,0,TAU); const q=g.createRadialGradient(c*0.8,c*0.7,0,c,c,c*0.9); q.addColorStop(0,'#ffffff'); q.addColorStop(0.6,'#fff3d6'); q.addColorStop(1,'#f3c98a'); fs(g,q,9);
+      g.beginPath(); g.ellipse(c*0.74,c*0.6,c*0.13,c*0.2,-0.4,0,TAU); fs(g,'rgba(255,255,255,.9)'); },
+    plate(txt){ return (g,w,h)=>{ rr(g,6,6,w-12,h-12,12); fs(g,'#ffd21f',8); vicText(g,txt,w/2,h/2+2,{f:'cond',s:h*0.56,fill:INK,al:'c',mw:w-40,ls:0.08}); }; },
+    // the vault's floor: sealed concrete, a hazard line down each side of the aisle, the lights' long smears
+    floor(g,w,h){ g.fillStyle='#0a2033'; g.fillRect(0,0,w,h); const R=rng(31); for(let i=0;i<260;i++){ g.globalAlpha=0.05+R()*0.08; g.fillStyle=R()<0.5?'#16395a':'#061422'; g.fillRect(R()*w,R()*h,2+R()*26,1+R()*2); } g.globalAlpha=1;
+      for(const x of [w*0.2,w*0.8]){ g.fillStyle='#ffd21f'; g.fillRect(x-7,0,14,h); g.fillStyle=INK; for(let y=-20;y<h;y+=64){ g.beginPath(); g.moveTo(x-7,y); g.lineTo(x+7,y+14); g.lineTo(x+7,y+34); g.lineTo(x-7,y+20); g.closePath(); g.fill(); } }
+      const q=g.createLinearGradient(w*0.3,0,w*0.7,0); q.addColorStop(0,'rgba(120,200,255,0)'); q.addColorStop(0.5,'rgba(150,215,255,.16)'); q.addColorStop(1,'rgba(120,200,255,0)'); g.fillStyle=q; g.fillRect(w*0.3,0,w*0.4,h); },
+    panel(g,w,h){ g.fillStyle='#0e2a45'; g.fillRect(0,0,w,h); g.fillStyle='#123452'; g.fillRect(6,0,w-12,h); g.fillStyle='#0a2136'; g.fillRect(0,0,4,h); for(const y of [h*0.25,h*0.75]){ circ(g,16,y,3.4); fs(g,'#1f5b86'); circ(g,w-16,y,3.4); fs(g,'#1f5b86'); } },
+    anon(g,w,h){ rr(g,3,3,w-6,h-6,5); fs(g,'#fffaf0',4); vicText(g,'ANON.',w/2,h/2+1,{f:'mono',w:700,s:h*0.5,fill:INK,al:'c',ls:0.06}); },
+    beam(g,w,h){ const q=g.createLinearGradient(0,0,w,0); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(0.5,'rgba(255,255,255,1)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.fillRect(0,0,w,h);
+      g.globalCompositeOperation='destination-in'; const v=g.createLinearGradient(0,0,0,h); v.addColorStop(0,'rgba(0,0,0,.95)'); v.addColorStop(0.75,'rgba(0,0,0,.28)'); v.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=v; g.fillRect(0,0,w,h); g.globalCompositeOperation='source-over'; },
+    noise(g,w,h){ const im=g.createImageData(w,h), R=rng(57), d=im.data; for(let i=0;i<w*h;i++){ const v=Math.floor(R()*256); d[i*4]=d[i*4+1]=d[i*4+2]=v; d[i*4+3]=255; } g.putImageData(im,0,0);
+      g.globalAlpha=0.55; g.filter='blur(2px)'; g.drawImage(g.canvas,0,0); g.filter='none'; g.globalAlpha=1; },
+    // the vault's high window: frosted panes, the street's lamp behind them
+    pane(g,w,h){ const q=g.createLinearGradient(0,0,w,h); q.addColorStop(0,'#dff6ff'); q.addColorStop(0.55,'#9fdcff'); q.addColorStop(1,'#ffe2a6'); rr(g,6,6,w-12,h-12,10); fs(g,q,10);
+      g.save(); rr(g,6,6,w-12,h-12,10); g.clip(); const R=rng(77); g.fillStyle='#fff'; for(let i=0;i<220;i++){ const e=R()<0.5, x=e?(R()<0.5?R()*w*0.2:w-R()*w*0.2):R()*w, y=e?R()*h:(R()<0.5?R()*h*0.24:h-R()*h*0.24); g.globalAlpha=0.25+R()*0.5; circ(g,x,y,1.5+R()*5); g.fill(); } g.restore(); g.globalAlpha=1;
+      g.strokeStyle=INK; g.lineWidth=9; g.beginPath(); g.moveTo(w/3,6); g.lineTo(w/3,h-6); g.moveTo(w*2/3,6); g.lineTo(w*2/3,h-6); g.moveTo(6,h/2); g.lineTo(w-6,h/2); g.stroke(); },
+    // the drum's side: its ribs, the trefoil, a way-bill that was for next door
+    drumSide(g,w,h){ g.fillStyle='#ffd21f'; g.fillRect(0,0,w,h); g.fillStyle='rgba(190,130,0,.5)'; g.fillRect(0,h*0.62,w,h*0.38); g.fillStyle=INK; for(const y of [0.04,0.34,0.66,0.96]) g.fillRect(0,h*y-3,w,6);
+      for(const x of [w*0.25,w*0.75]){ trefoil(g,x,h*0.5,h*0.12); } rr(g,w*0.44,h*0.4,w*0.14,h*0.2,4); fs(g,'#fffaf0',4); vicText(g,'No. 12',w*0.51,h*0.47,{f:'mono',w:700,s:h*0.055,fill:INK,al:'c'}); vicText(g,'NEXT DOOR',w*0.51,h*0.54,{f:'mono',w:700,s:h*0.04,fill:'#c0281c',al:'c'}); },
+    // the desk's clipboard: the deposits' log, in the game's own mono
+    clip(g,w,h){ rr(g,6,6,w-12,h-12,10); fs(g,'#8a5a2b',6); rr(g,22,34,w-44,h-56,4); fs(g,'#fffaf0',4); rr(g,w/2-34,8,68,34,8); fs(g,'#9fb6c6',5);
+      vicText(g,'DEPOSITS LOG',w/2,70,{f:'mono',w:700,s:20,fill:INK,al:'c',ls:0.04}); g.fillStyle=INK; for(let i=0;i<7;i++){ g.globalAlpha=0.75; g.fillRect(38,98+i*24,w-76-(i%3)*30,3); g.globalAlpha=1; g.strokeStyle='#178a3c'; g.lineWidth=4; g.beginPath(); g.moveTo(w-58,94+i*24); g.lineTo(w-52,102+i*24); g.lineTo(w-40,88+i*24); g.stroke(); } },
+    // the horizon grid's floor (the home deck's own: orange lines on the cabinet's black) and its sky (the home's dusk, the gold line at the horizon)
+    grid(g,w,h){ g.fillStyle='#120609'; g.fillRect(0,0,w,h); g.fillStyle='rgba(255,138,30,.95)'; g.fillRect(0,h/2-1.5,w,3); g.fillRect(w/2-1.5,0,3,h); g.fillStyle='rgba(255,200,110,.9)'; g.fillRect(0,h/2-0.5,w,1); g.fillRect(w/2-0.5,0,1,h); },
+    heroSky(g,w,h){ const q=g.createLinearGradient(0,0,0,h); for(const [o,c] of [[0,'#0E0806'],[0.42,'#170a14'],[0.68,'#2a0f1e'],[0.86,'#8a2a2c'],[0.95,'#E4572E'],[0.992,'#FFC94A'],[1,'#ffe9a8']]) q.addColorStop(o,c); g.fillStyle=q; g.fillRect(0,0,w,h);
+      const R=rng(19); g.fillStyle='#F3E6C8'; for(let i=0;i<120;i++){ g.globalAlpha=0.25+R()*0.6; circ(g,R()*w,R()*h*0.6,0.5+R()*1.1); g.fill(); } g.globalAlpha=1; },
+    chev(g,w,h){ g.clearRect(0,0,w,h); g.strokeStyle='#ffd15a'; g.lineWidth=h*0.16; g.lineJoin='miter'; g.beginPath(); g.moveTo(w*0.14,h*0.78); g.lineTo(w*0.5,h*0.24); g.lineTo(w*0.86,h*0.78); g.stroke(); },
+    tube(g,w,h){ g.fillStyle='#0b2f3a'; g.fillRect(0,0,w,h); g.fillStyle='#0f4250'; for(let i=0;i<6;i++) g.fillRect(12+i*42,0,8,h); g.fillStyle='#072028'; g.fillRect(0,0,w,20); g.fillStyle='#6df2d0'; g.fillRect(0,20,w,5); g.fillStyle=INK; g.fillRect(0,0,w,3); for(let i=0;i<4;i++){ circ(g,32+i*64,10,5); fs(g,'#04161b'); } },
+    hazard(g,w,h){ g.fillStyle='#ffd21f'; g.fillRect(0,0,w,h); g.fillStyle=INK; for(let x=-h;x<w;x+=h*0.8){ g.beginPath(); g.moveTo(x,h); g.lineTo(x+h*0.4,h); g.lineTo(x+h*1.4,0); g.lineTo(x+h,0); g.closePath(); g.fill(); } g.fillStyle='#03080f'; g.fillRect(h*0.28,h*0.28,w-h*0.56,h*0.44); },
+    lamp(g,w,h){ g.strokeStyle=INK; g.lineCap='round'; g.lineWidth=18; g.beginPath(); g.moveTo(w*0.5,h); g.lineTo(w*0.5,h*0.16); g.quadraticCurveTo(w*0.5,h*0.05,w*0.74,h*0.06); g.stroke(); g.strokeStyle='#1c3d73'; g.lineWidth=9; g.beginPath(); g.moveTo(w*0.5,h); g.lineTo(w*0.5,h*0.16); g.quadraticCurveTo(w*0.5,h*0.05,w*0.74,h*0.06); g.stroke();
+      g.beginPath(); g.ellipse(w*0.78,h*0.075,w*0.13,h*0.022,0,0,TAU); fs(g,'#ffe2a0',7); rr(g,w*0.36,h*0.93,w*0.28,h*0.07,6); fs(g,'#1c3d73',7); },
+    street(g,w,h){ g.fillStyle='#07122a'; g.fillRect(0,0,w,h); const R=rng(41); for(let i=0;i<300;i++){ g.globalAlpha=0.06+R()*0.1; g.fillStyle=R()<0.5?'#1c3d73':'#030814'; g.fillRect(R()*w,R()*h,3+R()*40,1+R()*2); } g.globalAlpha=1;
+      g.fillStyle='#0d1c3f'; g.fillRect(0,0,w,h*0.2); g.fillStyle='#2b4f9a'; g.fillRect(0,h*0.2-5,w,5); g.fillStyle='rgba(255,226,160,.5)'; for(let x=40;x<w;x+=170) g.fillRect(x,h*0.62,80,7); },
+  };
+  // the board: "this vault has gone NNNN days without incident". Repainted only when what it shows changes (digits, and a flap part-way over)
+  // ---------- the set's own materials: a cel light with the air's colour in the distance, the vials' glass, and the particles ----------
+  const LIN=c=>new T.Color(c).convertSRGBToLinear();
+  const FLAT_VS=`varying vec3 vN; varying float vD; varying vec2 vUv;
+void main(){ vec4 p=vec4(position,1.0); vec3 n=normal;
+#ifdef USE_INSTANCING
+  p=instanceMatrix*p; n=mat3(instanceMatrix)*n;
+#endif
+  vec4 mv=modelViewMatrix*p; vD=-mv.z; vN=normalize(normalMatrix*n); vUv=uv; gl_Position=projectionMatrix*mv; }`;
+  const FLAT_FS=`uniform vec3 uCol, uAir, uEmC, uTint; uniform vec4 uAirR; uniform vec2 uRep, uOff; uniform float uK, uMap, uEm; uniform sampler2D map; varying vec3 vN; varying float vD; varying vec2 vUv;
+#include <common>
+void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n;
+  float lit=smoothstep(-0.05,0.05,dot(n,normalize(vec3(-0.3,0.66,0.68))));
+  vec3 c=uCol; if(uMap>0.5){ c*=pow(texture2D(map,vUv*uRep+uOff).rgb,vec3(2.2)); }
+  c=c*mix(uK,1.0,lit)*uTint+uEmC*uEm;
+  c=mix(c,uAir,clamp((vD-uAirR.x)/(uAirR.y-uAirR.x),0.0,1.0)*uAirR.z);
+  gl_FragColor=vec4(c,1.0);
+  #include <encodings_fragment>
+}`;
+  // o: {color, map, rep, k (how dark the shade side is), em/emC (its own light), side}
+  function flatMat(o){ o=o||{};
+    const U={ uCol:{value:LIN(o.color!=null?o.color:0xffffff)}, uK:{value:o.k!=null?o.k:0.58}, map:{value:o.map||null}, uMap:{value:o.map?1:0}, uRep:{value:new T.Vector2(o.rep?o.rep[0]:1,o.rep?o.rep[1]:1)}, uOff:{value:new T.Vector2()},
+      uEm:{value:o.em||0}, uEmC:{value:LIN(o.emC!=null?o.emC:0xffffff)}, uAir:S.U.uAir, uAirR:S.U.uAirR, uTint:S.U.uTint };
+    const m=new T.ShaderMaterial({uniforms:U, vertexShader:FLAT_VS, fragmentShader:FLAT_FS, side:o.side||T.FrontSide}); S.mats.push(m); return m; }
+  const GLASS_VS=`attribute vec2 aS; attribute float aPh; uniform float uT; varying vec3 vN, vV, vO; varying vec2 vS; varying float vPh;
+void main(){ float k=1.0-step(0.995,aS.y), sh=aS.x*(1.0-aS.y); vec3 p=position*k; p.x+=sin(uT*61.0+aPh*90.0)*0.05*sh; p.y+=cos(uT*47.0+aPh*70.0)*0.05*sh;
+  vec4 mv=modelViewMatrix*(instanceMatrix*vec4(p,1.0)); vN=normalize(normalMatrix*(mat3(instanceMatrix)*normal)); vV=normalize(-mv.xyz); vO=position; vS=aS; vPh=aPh; gl_Position=projectionMatrix*mv; }`;
+  const GLASS_FS=`uniform vec3 uCold, uGreen; uniform float uT, uFrost; uniform sampler2D uNoise; varying vec3 vN, vV, vO; varying vec2 vS; varying float vPh;
+#include <common>
+void main(){ float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0), ang=atan(vO.y,vO.x);
+  float n=texture2D(uNoise,vec2(vO.z*0.09+vPh*3.7,ang*0.16+vPh)).r, edge=smoothstep(0.6,3.6,abs(vO.z)), reach=uFrost*(0.42+0.58*edge);
+  float frost=smoothstep(1.0-reach-0.12,1.0-reach+0.1,n)*(1.0-vS.x);                                   // frost, creeping in from the ends
+  float streak=smoothstep(0.86,0.95,sin(ang-0.75))*smoothstep(2.9,1.2,abs(vO.z+0.5));                    // the light along the top of the glass
+  float pulse=0.72+0.28*sin(uT*7.0+vPh*40.0);
+  vec3 c=mix(uCold,uGreen,vS.x)*(0.5+1.0*fr)+vec3(0.9,0.97,1.0)*(frost*0.55+streak*0.8)+uGreen*vS.x*0.7*pulse;
+  float a=(0.05+0.6*fr+frost*0.4+streak*0.6+vS.x*0.24*pulse)*(1.0-vS.y);
+  gl_FragColor=vec4(c,a);
+  #include <encodings_fragment>
+}`;
+  // dust, ice, snow, spray, embers: points adrift in a box that travels with the camera (each a function of the film's time)
+  const MOTE_VS=`attribute vec4 aR; uniform float uT, uSize, uPx; uniform vec3 uCam, uBox, uDrift; varying float vA;
+void main(){ vec3 p=position+uDrift*uT*(0.5+aR.y)+vec3(sin(uT*0.7+aR.x*6.28),cos(uT*0.5+aR.x*9.0),sin(uT*0.6+aR.w*6.28))*0.9;
+  p=uCam+mod(p-uCam+uBox*0.5,uBox)-uBox*0.5; vec4 mv=modelViewMatrix*vec4(p,1.0); vec3 q=abs(p-uCam)/(uBox*0.5);
+  vA=(0.45+0.55*sin(uT*(0.8+aR.w*2.0)+aR.x*40.0))*smoothstep(1.5,7.0,-mv.z)*(1.0-smoothstep(0.75,1.0,max(q.x,max(q.y,q.z))));
+  gl_PointSize=uSize*(0.5+aR.z)*uPx/max(1.0,-mv.z); gl_Position=projectionMatrix*mv; }`;
+  const MOTE_FS=`uniform vec3 uCol; uniform float uA; varying float vA;
+#include <common>
+void main(){ float a=smoothstep(0.5,0.08,length(gl_PointCoord-0.5))*vA*uA; gl_FragColor=vec4(uCol*a,a);
+  #include <encodings_fragment>
+}`;
+  function motes(n, seed, col, size, box, g){ const R=rng(seed), pos=new Float32Array(n*3), ar=new Float32Array(n*4); for(let i=0;i<n;i++){ pos.set([(R()-0.5)*box[0],(R()-0.5)*box[1],(R()-0.5)*box[2]],i*3); ar.set([R(),R(),R(),R()],i*4); }
+    const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.BufferAttribute(pos,3)); ge.setAttribute('aR',new T.BufferAttribute(ar,4)); S.geos.push(ge);
+    const m=new T.ShaderMaterial({uniforms:{uT:S.U.uT, uPx:S.U.uPx, uCam:S.U.uCam, uSize:{value:size}, uBox:{value:new T.Vector3(...box)}, uDrift:{value:new T.Vector3()}, uCol:{value:LIN(col)}, uA:{value:1}}, vertexShader:MOTE_VS, fragmentShader:MOTE_FS,
+      transparent:true, depthWrite:false, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneFactor}); S.mats.push(m);
+    const p=new T.Points(ge,m); p.frustumCulled=false; p.renderOrder=12; g.add(p); return p; }
+  // sparks and shards: every burst of the film, baked with its own start time, so the whole lot is one draw and a function of t
+  const BURST_VS=`attribute vec3 aV, aC; attribute vec4 aB; uniform float uT, uPx, uG; varying vec4 vC; varying float vK;
+void main(){ float tau=uT-aB.x, u=clamp(tau/aB.y,0.0,1.0), on=step(0.0,tau)*step(tau,aB.y);
+  vec3 p=position+aV*tau*(1.0-0.3*u)+vec3(0.0,-11.0*uG*tau*tau*(0.3+0.7*fract(aB.w)),0.0); vec4 mv=modelViewMatrix*vec4(p,1.0);
+  gl_PointSize=on*aB.z*(1.0-0.55*u)*uPx/max(1.0,-mv.z); vC=vec4(aC,(1.0-u*u)*on); vK=aB.w; gl_Position=projectionMatrix*mv; }`;
+  const BURST_FS=`varying vec4 vC; varying float vK;
+#include <common>
+void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,0.5) : smoothstep(0.5,0.05,length(q)))*vC.a; gl_FragColor=vec4(vC.rgb*a,a);
+  #include <encodings_fragment>
+}`;
+  // list: [t0, [x,y,z], n, speed, life, size, kind (0 spark, 1 shard), colour, dir (a bias), seed]
+  function bursts(list, g){ let n=0; for(const b of list) n+=b[2]; const pos=new Float32Array(n*3), vel=new Float32Array(n*3), col=new Float32Array(n*3), ab=new Float32Array(n*4), c=new T.Color(); let i=0;
+    for(const [t0,o,m,sp,life,size,kind,colr,dir,seed] of list){ const R=rng(seed||1); c.set(colr).convertSRGBToLinear();
+      for(let k=0;k<m;k++,i++){ const a=R()*TAU, e=Math.acos(2*R()-1), s=sp*(0.35+0.65*R()); pos.set(o,i*3); vel.set([Math.sin(e)*Math.cos(a)*s+(dir?dir[0]:0)*sp, Math.cos(e)*s*0.8+(dir?dir[1]:0)*sp+sp*0.25, Math.sin(e)*Math.sin(a)*s+(dir?dir[2]:0)*sp],i*3);
+        const w=0.6+0.8*R(); col.set([c.r*w,c.g*w,c.b*w],i*3); ab.set([t0+R()*0.05, life*(0.5+0.5*R()), size*(0.5+R()), kind+R()*0.99],i*4); } }
+    const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.BufferAttribute(pos,3)); ge.setAttribute('aV',new T.BufferAttribute(vel,3)); ge.setAttribute('aC',new T.BufferAttribute(col,3)); ge.setAttribute('aB',new T.BufferAttribute(ab,4)); S.geos.push(ge);
+    const m=new T.ShaderMaterial({uniforms:{uT:S.U.uT, uPx:S.U.uPx, uG:S.U.uG}, vertexShader:BURST_VS, fragmentShader:BURST_FS, transparent:true, depthWrite:false, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneFactor}); S.mats.push(m);
+    const p=new T.Points(ge,m); p.frustumCulled=false; p.renderOrder=13; g.add(p); S.stat.particles+=n; return p; }
+  // many quads as one mesh: each {c centre, r half-width vector, u half-height vector, uv [u0,v0,u1,v1], col [r,g,b,a]}
+  function quads(list, map, o){ o=o||{}; const n=list.length, pos=new Float32Array(n*12), uv=new Float32Array(n*8), col=new Float32Array(n*16), idx=[];
+    list.forEach((q,k)=>{ const [cx,cy,cz]=q.c, [rx,ry,rz]=q.r, [ux,uy,uz]=q.u, t=q.uv||[0,0,1,1], c=q.col||[1,1,1,1];
+      pos.set([cx-rx-ux,cy-ry-uy,cz-rz-uz, cx+rx-ux,cy+ry-uy,cz+rz-uz, cx+rx+ux,cy+ry+uy,cz+rz+uz, cx-rx+ux,cy-ry+uy,cz-rz+uz],k*12);
+      uv.set([t[0],t[1], t[2],t[1], t[2],t[3], t[0],t[3]],k*8); for(let v=0;v<4;v++) col.set(c,k*16+v*4); idx.push(k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3); });
+    const ge=new T.BufferGeometry(); ge.setAttribute('position',new T.BufferAttribute(pos,3)); ge.setAttribute('uv',new T.BufferAttribute(uv,2)); ge.setAttribute('color',new T.BufferAttribute(col,4)); ge.setIndex(idx); S.geos.push(ge);
+    const m=new T.MeshBasicMaterial({map:map||null, transparent:true, depthWrite:false, vertexColors:true, side:T.DoubleSide, blending:o.add?T.AdditiveBlending:T.NormalBlending, fog:false, opacity:o.op!=null?o.op:1}); S.mats.push(m);
+    const q=new T.Mesh(ge,m); q.frustumCulled=false; q.renderOrder=o.ro||0; (o.g||S.root).add(q); return q; }
+  const geo=g=>{ S.geos.push(g); return g; };
+  function inst(g, mat, list, grp){ const m=new T.InstancedMesh(g, mat, list.length), d=new T.Object3D(); list.forEach((q,i)=>{ d.position.set(q[0],q[1],q[2]); d.scale.set(q[3]||1,q[4]||1,q[5]||1); d.rotation.set(0,q[6]||0,0); d.updateMatrix(); m.setMatrixAt(i,d.matrix); }); m.frustumCulled=false; grp.add(m); return m; }
+
+  // ---------- the vault: an aisle between two racks, a vial in every bay, a window at one end and the board at the other ----------
+  const VA=8.5, VRD=4.6, NYR=5, VY0=3.0, VDY=4.6, NZC=20, VZ0=4, VDZ=9, VNEAR=16, VFAR=-178, VCEIL=26.6, VX=VA+2.35;
+  const vialAt=(s,r,j)=>[(s?1:-1)*VX, VY0+VDY*r+2.05, VZ0-VDZ*j], vialI=(s,r,j)=>(s*NYR+r)*NZC+j, NV=2*NYR*NZC;
+  function buildVault(g){ const P=PAINT, V=S.vault={}, L=VNEAR-VFAR, zc=(VNEAR+VFAR)/2;
+    // the room
+    const floor=new T.Mesh(geo(new T.PlaneGeometry(2*(VA+VRD), L)), flatMat({map:tex(256,256,P.floor,[1,14]), rep:[1,14], k:0.5})); floor.rotation.x=-Math.PI/2; floor.position.set(0,0,zc); g.add(floor);
+    const ceil=new T.Mesh(S.plane, flatMat({color:0x071a2c, side:T.DoubleSide})); ceil.rotation.x=Math.PI/2; ceil.scale.set(2*(VA+VRD), L, 1); ceil.position.set(0,VCEIL,zc); g.add(ceil);
+    const pm=flatMat({map:tex(128,128,P.panel,[22,1]), rep:[22,1], k:0.7, side:T.DoubleSide});
+    for(const sx of [-1,1]){ const w=new T.Mesh(S.plane, pm); w.scale.set(L, VCEIL, 1); w.rotation.y=-sx*Math.PI/2; w.position.set(sx*(VA+VRD),VCEIL/2,zc); g.add(w); }
+    const box=geo(new T.BoxGeometry(1,1,1)), shelves=[], posts=[];
+    for(const sx of [-1,1]){ for(let r=0;r<NYR;r++) shelves.push([sx*(VA+VRD/2+0.1), VY0+VDY*r, zc, VRD, 0.34, L]); for(let j=0;j<=NZC;j++) posts.push([sx*(VA+0.25), VCEIL/2, VZ0+VDZ/2-VDZ*j, 0.5, VCEIL, 0.5]); }
+    inst(box, flatMat({color:0x2470a4, k:0.5}), shelves, g); inst(box, flatMat({color:0x163f63, k:0.55}), posts, g);
+    // the lights: a tube over every third bay, a glow under it, a shaft of cold air in its light
+    const lights=[], glows=[], shafts=[], beam=tex(64,128,P.beam); V.lz=[];
+    for(let j=1;j<NZC;j+=3){ const z=VZ0-VDZ*j; V.lz.push(z); lights.push([0,VCEIL-0.25,z,1.3,0.3,6.5]); glows.push({c:[0,VCEIL-0.5,z], r:[7,0,0], u:[0,0,7], col:[0.7,0.92,1,0.5]});
+      shafts.push({c:[0,VCEIL/2,z], r:[5.4,0,0], u:[0,VCEIL/2,0], uv:[0,0,1,1], col:[0.62,0.86,1,0.2]}, {c:[0,VCEIL/2,z], r:[0,0,5.4], u:[0,VCEIL/2,0], uv:[0,0,1,1], col:[0.62,0.86,1,0.14]}); }
+    V.tubes=inst(box, flatMat({color:0xdff6ff, em:1, emC:0xdff6ff, k:1}), lights, g); V.glows=quads(glows, TEX_GLOW, {g, add:true, ro:6}); V.shafts=quads(shafts, beam, {g, add:true, ro:7});
+    // the vials: glass, a steel cap, a tag, and the swimmer inside (one model, drawn once to a small target, shown in every one)
+    const pr=[], RV=1.72, HL=2.25; for(let i=0;i<=4;i++){ const a=-Math.PI/2+i/4*Math.PI/2; pr.push(new T.Vector2(Math.max(0.001,RV*Math.cos(a)), -HL+RV*Math.sin(a))); } for(let i=0;i<=4;i++){ const a=i/4*Math.PI/2; pr.push(new T.Vector2(Math.max(0.001,RV*Math.cos(a)), HL+RV*Math.sin(a))); }
+    const cg=geo(new T.LatheGeometry(pr, 10)); cg.rotateX(Math.PI/2);
+    const aS=new T.InstancedBufferAttribute(new Float32Array(NV*2),2), aPh=new T.InstancedBufferAttribute(new Float32Array(NV),1), R=rng(71); aS.setUsage(T.DynamicDrawUsage); for(let i=0;i<NV;i++) aPh.array[i]=R(); cg.setAttribute('aS',aS); cg.setAttribute('aPh',aPh); V.aS=aS;
+    V.gm=new T.ShaderMaterial({uniforms:{uT:S.U.uT, uFrost:{value:0.5}, uCold:{value:LIN(0x9fdcff)}, uGreen:{value:LIN(0x8dff3a)}, uNoise:{value:tex(128,128,P.noise,[1,1])}}, vertexShader:GLASS_VS, fragmentShader:GLASS_FS, transparent:true, depthWrite:false}); S.mats.push(V.gm);
+    const vl=[], caps=[], sw=[], tags=[], anon=tex(128,64,P.anon);
+    for(let s=0;s<2;s++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++){ const [x,y,z]=vialAt(s,r,j), sx=s?1:-1; vl.push([x,y,z]); caps.push([x,y,z+HL+RV+0.25,1,1,1]);
+      sw.push({c:[x,y+0.05,z-0.2], r:[0,0,3.05], u:[0,1.52,0]}); tags.push({c:[sx*(VA+0.04),y-2.0,z-1.7], r:[0,0,sx*0.95], u:[0,0.42,0]}); }
+    V.swim=quads(sw, S.rt.texture, {g, ro:1}); V.glass=inst(cg, V.gm, vl, g); V.glass.renderOrder=2;
+    const capG=geo(new T.CylinderGeometry(1.5,1.5,0.9,10)); capG.rotateX(Math.PI/2); inst(capG, flatMat({color:0x9fb6c6, k:0.5}), caps, g); V.tags=quads(tags, anon, {g, ro:3});
+    // the near end: the high window and the street's light through it, the overflow pipe
+    const nw=new T.Mesh(S.plane, flatMat({map:tex(256,256,P.brick,[6,4]), rep:[6,4], color:0x9fc4e8, side:T.DoubleSide})); nw.scale.set(2*(VA+VRD), VCEIL, 1); nw.rotation.y=Math.PI; nw.position.set(0,VCEIL/2,VNEAR); g.add(nw);
+    V.pane=quad(tex(256,128,P.pane),9.5,4.6,0,23.2,VNEAR-0.08,{g,ro:4,color:0x4a6a96}); V.pane.rotation.y=Math.PI;
+    V.wshaft=quads([0,1,2].map(i=>({c:[(i-1)*3.1,13.5,VNEAR-13-i*0.4], r:[1.5,0,0], u:[0,10.2,-13.4], col:[0.75,0.9,1,0.34-0.06*i]})), beam, {g, add:true, ro:7});
+    V.mouth=quad(S.X.mouth,18,18,0,9.2,VNEAR-0.1,{g,ro:4}); V.mouth.rotation.y=Math.PI; const pl=quad(tex(512,128,P.plate('OVERFLOW')),9,2.25,0,19.3,VNEAR-0.12,{g,ro:4}); pl.rotation.y=Math.PI;
+    // the far end: the readout, the hatch in the ceiling, the beacon
+    const fw=new T.Mesh(S.plane, flatMat({map:tex(256,256,P.brick,[6,4]), rep:[6,4], color:0x9fc4e8})); fw.scale.set(2*(VA+VRD), VCEIL, 1); fw.position.set(0,VCEIL/2,VFAR); g.add(fw);
+    const c=document.createElement('canvas'); c.width=c.height=512; const bt=new T.CanvasTexture(c); bt.encoding=T.sRGBEncoding; bt.minFilter=T.LinearFilter; bt.generateMipmaps=false; S.tex.push(bt); S.cans.push(c);
+    S.board={g:c.getContext('2d'), tex:bt, key:'', y:16.4}; S.board.q=quad(bt,15,15,0,S.board.y,VFAR+0.3,{g,ro:4});
+    V.duct=quad(tex(256,128,P.hazard),8.5,4.25,-4.6,VCEIL-0.06,VFAR+9,{g,ro:4}); V.duct.rotation.x=Math.PI/2;
+    V.beacon=new T.Mesh(geo(new T.SphereGeometry(0.75,12,8)), flatMat({color:0xff3b2f, em:0, emC:0xff5a40, k:0.6})); V.beacon.position.set(7.2,22.4,VFAR+0.9); g.add(V.beacon);
+    V.bglow=quad(TEX_GLOW,26,26,7.2,22.4,VFAR+1.2,{g,add:true,color:0xff3b2f,op:0,ro:8});
+    // the drum, its lid, and what was in it
+    V.drum=mkDrum(g); V.lid=new T.Mesh(geo(new T.CylinderGeometry(2.75,2.75,0.3,20)), [flatMat({color:0xffd21f,k:0.6}),S.drumM[1],S.drumM[1]]); g.add(V.lid);
+    V.spill=quad(TEX_GLOW,10,10,0,0.07,VFAR+12,{g,add:true,color:0x8dff3a,op:0,ro:5}); V.spill.rotation.x=-Math.PI/2;
+    V.tide=quad(tex(64,256,(gg,w,h)=>{ const q=gg.createLinearGradient(0,0,0,h); q.addColorStop(0,'rgba(150,255,70,0)'); q.addColorStop(0.2,'rgba(150,255,70,.95)'); q.addColorStop(1,'rgba(90,240,60,.5)'); gg.fillStyle=q; gg.fillRect(0,0,w,h); }),2*VA,60,0,0.09,VFAR+30,{g,add:true,op:0,ro:5}); V.tide.rotation.x=-Math.PI/2;
+    V.gl=[]; for(let i=0;i<5;i++) V.gl.push(quad(TEX_GLOW,40,40,0,8,VFAR+10,{g,add:true,color:0x8dff3a,op:0,ro:9}));
+    // the air: ice and dust adrift in the lights, then embers of the green
+    V.dust=motes(220, 5, 0xcfeeff, 0.3, [26,24,60], g); V.dust.material.uniforms.uDrift.value.set(0.05,-0.12,0.1);
+    V.ember=motes(150, 9, 0x9dff4a, 0.34, [22,24,70], g); V.ember.material.uniforms.uDrift.value.set(0,1.5,0.6);
+  }
+  function mkDrum(g){ const D={}, P=PAINT; if(!S.drumM){ S.drumM=[flatMat({map:tex(512,256,P.drumSide), k:0.62}), flatMat({map:tex(256,256,P.drum), k:0.72})]; S.drumG=geo(new T.CylinderGeometry(2.7,2.7,4.4,20)); }
+    D.m=new T.Mesh(S.drumG, [S.drumM[0],S.drumM[1],S.drumM[1]]); D.g=new T.Group(); D.g.add(D.m); g.add(D.g); return D; }
+  // ---------- the overflow pipe: a run of hoops, the floor's arrows, the spray ----------
+  function buildPipe(g){ const P=PAINT, Q=S.pipe={}; Q.t=tex(256,256,P.tube,[6,14]);
+    const ge=geo(new T.CylinderGeometry(15,15,760,28,1,true)); ge.rotateX(Math.PI/2); const m=new T.MeshBasicMaterial({map:Q.t, side:T.BackSide, fog:false}); S.mats.push(m);
+    const tube=new T.Mesh(ge,m); tube.position.set(0,5,-300); tube.renderOrder=-30; tube.frustumCulled=false; g.add(tube);
+    Q.hoop=new T.InstancedMesh(geo(new T.TorusGeometry(14.5,0.34,6,40)), flatMat({color:0x6df2d0, em:1, emC:0x6df2d0, k:1}), 14); Q.hoop.frustumCulled=false; g.add(Q.hoop);
+    Q.chev=quads(Array.from({length:12},(_,i)=>({c:[0,-9.4,-i*30], r:[3.4,0,0], u:[0,0,-3.4]})), tex(128,128,P.chev), {g, add:true, ro:-9});
+    Q.end=quad(TEX_GLOW,70,70,0,5,-640,{g,add:true,color:0xffc94a,op:0.9,ro:-29});
+    Q.spray=motes(300, 13, 0xcffff2, 0.7, [26,26,150], g); Q.spray.material.uniforms.uDrift.value.set(0,0,95);
+  }
+  // ---------- the horizon grid: the home deck's own world (its dusk, its gold line, its orange grid), with the egg where the sun would be ----------
+  function buildGrid(g){ const P=PAINT, G=S.grid={};
+    const sky=new T.Mesh(geo(new T.CylinderGeometry(900,900,620,40,1,true)), new T.MeshBasicMaterial({map:tex(64,512,P.heroSky), side:T.BackSide, fog:false})); S.mats.push(sky.material); sky.position.y=309.5; sky.renderOrder=-30; sky.frustumCulled=false; g.add(sky);
+    const gt=tex(64,64,P.grid,[150,150]); gt.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const fl=new T.Mesh(S.plane, new T.MeshBasicMaterial({map:gt, fog:false})); S.mats.push(fl.material); fl.rotation.x=-Math.PI/2; fl.scale.set(2400,2400,1); fl.renderOrder=-29; g.add(fl);
+    G.haze=quads([0,1,2,3].map(i=>({c:[Math.sin(i*Math.PI/2)*880,16,Math.cos(i*Math.PI/2)*880], r:[Math.cos(i*Math.PI/2)*900,0,-Math.sin(i*Math.PI/2)*900], u:[0,16,0], uv:[0,1,1,0], col:[1,0.62,0.2,0.55]})), tex(64,128,P.beam), {g, add:true, ro:-28});
+    // the egg, on the horizon the way they are headed; its light
+    G.rays=quad(S.X.rays,700,700,0,90,872,{g,add:true,color:0xffb23c,op:0.45,ro:-27}); G.rays.rotation.y=Math.PI;
+    G.glow=quad(TEX_GLOW,520,520,0,70,868,{g,add:true,color:0xffd98a,op:0.9,ro:-26});
+    G.egg=quad(tex(256,256,P.egg),118,154,0,77,864,{g,ro:-25}); G.egg.rotation.y=Math.PI;
+    // the start: a neon arch (the first course's own), the line under it
+    G.arch=new T.Mesh(geo(new T.TorusGeometry(21,0.75,8,48,Math.PI)), flatMat({color:0x6df2d0, em:1, emC:0x7ff6dc, k:1})); G.arch.position.set(0,0,130); g.add(G.arch);
+    G.archG=quads([{c:[0,11,130.4], r:[27,0,0], u:[0,15,0], col:[0.43,0.95,0.82,0.45]}], S.X.ring2, {g, add:true, ro:-8});
+    G.line=quad(tex(256,32,(gg,w,h)=>{ for(let i=0;i<16;i++) for(let j=0;j<2;j++){ gg.fillStyle=(i+j)%2?'#fff6e0':'#141016'; gg.fillRect(i*16,j*16,16,16); } }),46,2.6,0,0.06,13,{g,ro:-20}); G.line.rotation.x=-Math.PI/2;
+    // where they came out: the overflow's end
+    G.out=quad(S.X.mouth,34,34,0,14,-70,{g,ro:-21});
+    G.shadow=[0,1,2,3,4].map(()=>{ const q=quad(TEX_SHADOW,13,13,0,0.08,0,{g,ro:-19,op:0.8}); q.rotation.x=-Math.PI/2; return q; });
+    G.trail=[0,1,2,3,4].map(()=>{ const q=quad(S.X.beamT,3,40,0,0.5,0,{g,add:true,op:0,ro:-9}); q.rotation.x=-Math.PI/2; return q; });
+    G.dust=motes(160, 23, 0xffd9a0, 0.5, [70,34,90], g); G.dust.material.uniforms.uDrift.value.set(0,0.4,-3);
+  }
+  function buildSets(){
+    const P=PAINT, G=n=>{ const g=new T.Group(); g.name='origin-'+n; g.visible=false; S.root.add(g); S.g[n]=g; return g; };
+    S.X={ rays:tex(512,512,P.rays), ring2:tex(128,128,(g,w)=>{ const q=g.createRadialGradient(w/2,w,0,w/2,w,w*0.95); q.addColorStop(0.55,'rgba(255,255,255,0)'); q.addColorStop(0.72,'rgba(255,255,255,.9)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.fillRect(0,0,w,w); }),
+      mouth:tex(512,512,P.mouth), beamT:tex(32,128,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(1,'rgba(255,255,255,1)'); g.fillStyle=q; g.fillRect(0,0,w,h); }) };
+    buildVault(G('vault')); buildPipe(G('pipe')); buildGrid(G('grid')); buildLook();
+  }
+  // ---------- LOOK: the deck's colours as light, the type, the limbo and the monolith, and the last pass every picture goes through ----------
+  const PAL={ red:0xFF3B2F, green:0x3BE07A, blue:0x5b80ff, gold:0xFFC94A, org:0xFF8A1E, violet:0x8A4BFF, cyan:0x6df2d0, tox:0x8dff3a, ink:0xF3E6C8, bg:0x0E0806 };
+  const hexs=h=>'#'+h.toString(16).padStart(6,'0');
+  const HUE={ sledge:PAL.org, spartan:PAL.red, juanJr:PAL.green, junseo:PAL.violet, rayBegay:PAL.cyan, pharaoh:PAL.gold, hillbillyJr:PAL.blue, kasiJr:PAL.red, kingShot:PAL.violet };   // each racer's own light, from the deck's rails
+  const WORDS={ vials:'200 VIALS.', name:'NOT ONE NAME.', crack:'ONE CRACK.', woke:'EVERYTHING WOKE.', last:'EVERY LAST ONE.', out:'THEY WALKED OUT.', egg:'ONE EGG.', winner:'ONE WINNER.' };
+  const NAMEF="'Anybody','Arial Black','Helvetica Neue',Impact,sans-serif", MONOF="'Space Mono',ui-monospace,Menlo,Consolas,monospace", NEONF="Monoton,'Arial Black',Impact,sans-serif";
+  async function lookFonts(){ try{ await Promise.race([Promise.all(["italic 900 64px Anybody","400 64px Monoton","700 32px 'Space Mono'"].map(f=>document.fonts.load(f))), new Promise(r=>setTimeout(r,2500))]); }catch(_){} }
+  // words as a picture: each line as large as its band and the width allow; o: {fam, st (style and weight), fill (a colour, or [top, bottom]), glow, pad, k}
+  function typeTex(w,h,lines,o){ o=o||{}; const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'), fam=o.fam||NAMEF, st=o.st||'italic 900', pad=o.pad!=null?o.pad:0.07, lh=h*(1-2*pad)/lines.length;
+    g.textAlign='center'; g.textBaseline='alphabetic'; g.lineJoin='round';
+    lines.forEach((ln,i)=>{ let s=lh*(o.k||0.96); g.font=st+' '+s+'px '+fam; const mw=g.measureText(ln).width, lim=w*(1-2*pad); if(mw>lim) s*=lim/mw; g.font=st+' '+s.toFixed(1)+'px '+fam;
+      const y=h*pad+lh*(i+0.5)+s*0.35; let fill=o.fill||hexs(PAL.ink); if(Array.isArray(fill)){ const q=g.createLinearGradient(0,y-s*0.8,0,y+s*0.1); q.addColorStop(0,fill[0]); q.addColorStop(1,fill[1]); fill=q; }
+      if(o.glow){ g.shadowColor=o.glow; g.shadowBlur=s*0.14; } g.fillStyle=fill; g.fillText(ln,w/2,y); g.shadowBlur=0; });
+    const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.minFilter=t.magFilter=T.LinearFilter; t.generateMipmaps=false; t.userData={asp:w/h}; S.tex.push(t); S.cans.push(c); return t; }
+  const nameLines=nm=>{ nm=nm.toUpperCase(); const w=nm.split(' '); if(w.length<2 || nm.length<=9) return [nm]; let best=1, bd=1e9; for(let i=1;i<w.length;i++){ const a=w.slice(0,i).join(' ').length, b=w.slice(i).join(' ').length, d=Math.abs(a-b)+(w[i]==='JR.'?50:0); if(d<bd){ bd=d; best=i; } }
+    return bd>=50 ? [nm] : [w.slice(0,best).join(' '), w.slice(best).join(' ')]; };
+  // the type that sits on the glass (drawn after the scene, through the same last pass): a card per word, per count, the title
+  function mkHud(){ const H=S.hud={scene:new T.Scene(), cam:new T.OrthographicCamera(-1,1,1,-1,0,10), q:{}}; S.names=[];                                // (half the screen's height is 1)
+    const card=(key,tex,add)=>{ const m=new T.MeshBasicMaterial({map:tex, transparent:true, depthTest:false, depthWrite:false, blending:add===false?T.NormalBlending:T.AdditiveBlending, fog:false, opacity:0}); S.mats.push(m);
+      const q=new T.Mesh(S.plane,m); q.visible=false; q.frustumCulled=false; q.userData.asp=tex.userData.asp; H.scene.add(q); H.q[key]=q; return q; };
+    const ink=hexs(PAL.ink), neon={fam:NEONF, st:'400', fill:['#FFE27A','#FF8A1E'], glow:'#FF6A1E', pad:0.1};
+    { const t=typeTex(256,64,[''],{}), g=t.image.getContext('2d'), q=g.createRadialGradient(0,0,0,0,0,128); q.addColorStop(0,'rgba(8,4,6,.9)'); q.addColorStop(0.5,'rgba(8,4,6,.6)'); q.addColorStop(1,'rgba(8,4,6,0)'); g.translate(128,32); g.scale(1,0.25); g.fillStyle=q; g.fillRect(-128,-128,256,256); t.needsUpdate=true; card('shade', t, false); }   // (a shadow to set the title against the sun)
+    for(const k in WORDS) card('w:'+k, typeTex(1024,256,[WORDS[k]],{fill:ink, glow:'rgba(255,138,30,.85)'}));
+    for(const [i,c] of ['3','2','1','GO'].entries()) card('c:'+i, typeTex(i<3?256:512,256,[c],{fill:i<3?hexs(PAL.cyan):'#FFE27A', glow:i<3?hexs(PAL.cyan):'#FF8A1E', pad:0.04}));
+    card('title1', typeTex(1024,256,['RACE WARS'],neon)); card('title2', typeTex(1024,640,['RACE','WARS'],Object.assign({k:1.02},neon)));
+    card('tag', typeTex(1024,96,['FIRST TO THE EGG WINS.'],{fam:MONOF, st:'700', fill:ink, pad:0.12}));
+    card('rails', typeTex(512,64,[''],{}));                                                                                                // (painted below: the deck's three rails)
+    { const g=H.q.rails.material.map.image.getContext('2d'); for(const [i,c] of [PAL.red,PAL.green,PAL.blue].entries()){ g.fillStyle=hexs(c); g.shadowColor=hexs(c); g.shadowBlur=6; g.fillRect(22,12+i*18,478,4); g.beginPath(); g.arc(14,14+i*18,7,0,TAU); g.lineWidth=3; g.strokeStyle=hexs(c); g.stroke(); } H.q.rails.material.map.needsUpdate=true; }
+    for(const [k,M] of S.cast.entries()){ let nm=M.t?M.t.name:M.id; try{ const d=document.createElement('i'); nm=cardNameHTML(cardName(M.t,cardDress(d,M.t))).replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()||nm; }catch(_){} const words=nameLines(String(nm).replace(/<[^>]*>/g,'')), two=words.length>1;
+      S.names[k]={words, wall:typeTex(768,two?448:256,words,{fill:hexs(HUE[M.id]||PAL.org), pad:0.05})}; card('n:'+k, typeTex(1024,two?448:256,words,{fill:ink, glow:hexs(HUE[M.id]||PAL.org)})); } }
+  // put a card on the glass: fw its width as a share of the screen's, at (x, y) in half-heights from the middle; s a scale on top, a its light
+  function hudShow(key, fw, x, y, a, s, rot){ const q=S.hud.q[key]; if(!q || a<=0.004) return; const w=2*S.aspect*fw*(s||1); q.visible=true; q.scale.set(w, w/q.userData.asp, 1); q.position.set(x*S.aspect, y, -1); q.rotation.z=rot||0; q.material.opacity=a; }
+  // the readout on the vault's far wall: days without incident, in the deck's typewriter face
+  function paintReadout(dg, hot){ const B=S.board, key=dg+'|'+hot; if(B.key===key) return; B.key=key; const g=B.g, w=512; g.clearRect(0,0,w,w);
+    rr(g,18,128,476,256,8); g.fillStyle='#060308'; g.fill(); g.lineWidth=3; g.strokeStyle='rgba(255,59,47,.6)'; g.stroke();
+    g.textAlign='center'; g.textBaseline='alphabetic'; g.font="700 148px "+MONOF; g.fillStyle=hot?'#ff7a4a':'#ff3b2f'; g.shadowColor='#ff3b2f'; g.shadowBlur=hot?34:20; for(let i=0;i<4;i++) g.fillText(dg[i],103+i*102,296); g.shadowBlur=0;
+    g.font="700 25px "+MONOF; g.fillStyle='#F3E6C8'; g.fillText('DAYS WITHOUT INCIDENT',w/2,350); g.font="700 17px "+MONOF; g.fillStyle='rgba(243,230,200,.55)'; g.textAlign='left'; g.fillText('VAULT 7 · COLD STORAGE',36,160);
+    g.fillStyle=hot?'#ff3b2f':'#3BE07A'; g.beginPath(); g.arc(466,153,6,0,TAU); g.fill(); B.tex.needsUpdate=true; }
+  const streak=(g,w,h)=>{ const q=g.createLinearGradient(0,0,w,0); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(0.5,'rgba(255,255,255,1)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.fillRect(0,h*0.42,w,h*0.16);
+    const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,h/2); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(w/2-h/2,0,h,h); };
+  function buildLook(){ const P=PAINT, K=S.look={}, G=n=>{ const g=new T.Group(); g.name='origin-'+n; g.visible=false; S.root.add(g); S.g[n]=g; return g; };
+    K.streak=tex(256,32,streak);
+    // the vault's own: smoke for the coloured light to fall through, a flare where the far glow is
+    { const V=S.vault, g=S.g.vault; V.smoke=motes(26, 41, 0xffffff, 15, [34,22,74], g); V.smoke.material.uniforms.uDrift.value.set(0.25,0.5,1.1); V.smoke.renderOrder=11;
+      V.back=quad(TEX_GLOW,90,60,0,9,VFAR+2,{g,add:true,color:PAL.tox,op:0,ro:8}); V.flare=quad(K.streak,150,9,0,9,VFAR+6,{g,add:true,color:PAL.tox,op:0,ro:10}); V.rimF=quad(K.streak,60,4,0,9,0,{g,add:true,color:PAL.cyan,op:0,ro:14}); }
+    // the limbo: black, the deck's grid for a floor and its gold line for a horizon, a racer's name for a wall
+    { const g=G('limbo'), L=S.limbo={};
+      L.floor=quad(tex(64,64,P.grid,[40,40]),480,480,0,0,-120,{g,add:true,op:0.5,ro:-20}); L.floor.rotation.x=-Math.PI/2;
+      L.line=quad(K.streak,520,5,0,0.6,-330,{g,add:true,color:PAL.gold,op:0.9,ro:-19}); L.haze=quad(TEX_GLOW,420,90,0,6,-332,{g,add:true,color:PAL.org,op:0.3,ro:-21});
+      L.wall=quad(null,40,20,0,9,-22,{g,add:true,op:0,ro:-10}); L.disc=quad(TEX_GLOW,30,30,0,6,-9,{g,add:true,color:PAL.org,op:0,ro:-9}); L.flare=quad(K.streak,70,5,0,8,-6,{g,add:true,color:PAL.cyan,op:0,ro:14});
+      L.smoke=motes(22, 57, 0xffffff, 13, [40,20,50], g); L.smoke.material.uniforms.uDrift.value.set(0.6,0.5,0.2); L.smoke.renderOrder=-9; }
+    // the monolith: the bank, from the street, as the night grid sees it
+    { const g=G('mono'), M=S.mono={}, vg=tex(64,64,(q,w)=>{ q.fillStyle='#000'; q.fillRect(0,0,w,w); q.strokeStyle='rgba(138,75,255,.9)'; q.lineWidth=2.4; q.strokeRect(0,0,w,w); },[60,60]);
+      M.floor=quad(vg,900,900,0,0,-300,{g,add:true,op:0.55,ro:-20}); M.floor.rotation.x=-Math.PI/2;
+      M.haze=quad(TEX_GLOW,700,150,0,20,-520,{g,add:true,color:PAL.violet,op:0.5,ro:-21}); M.hz=quad(K.streak,900,4,0,0.8,-500,{g,add:true,color:PAL.violet,op:0.8,ro:-19});
+      const slab=new T.Mesh(geo(new T.BoxGeometry(46,118,30)), flatMat({color:0x0a0810, k:0.35})); slab.position.set(0,59,-150); g.add(slab);
+      const E=[]; for(const sx of [-1,1]) E.push({c:[sx*23.2,59,-134.8], r:[0.35,0,0], u:[0,59,0], col:[0.43,0.95,0.82,1]}); E.push({c:[0,118.2,-134.8], r:[23.4,0,0], u:[0,0.35,0], col:[0.43,0.95,0.82,1]});
+      for(let i=0;i<7;i++) E.push({c:[0,14+i*14,-134.8], r:[15,0,0], u:[0,0.12,0], col:[0.43,0.95,0.82,0.16]});
+      M.neon=quads(E, null, {g, add:true, ro:-12}); M.glow=quad(TEX_GLOW,150,200,0,60,-136,{g,add:true,color:PAL.cyan,op:0.16,ro:-13});
+      M.sign=quad(typeTex(512,64,['COLD STORAGE'],{fam:MONOF, st:'700', fill:hexs(PAL.cyan), glow:hexs(PAL.cyan), pad:0.14}),26,3.25,0,9.5,-134.6,{g,add:true,ro:-11});
+      M.door=quad(K.streak,16,1.2,0,0.7,-134.6,{g,add:true,color:PAL.cyan,op:0.9,ro:-11}); M.wet=quad(TEX_GLOW,60,130,0,0.2,-110,{g,add:true,color:PAL.cyan,op:0.12,ro:-18}); M.wet.rotation.x=-Math.PI/2;
+      M.snow=motes(120, 3, 0xbfd8ff, 0.8, [110,90,140], g); M.snow.material.uniforms.uDrift.value.set(-1.2,-4.5,0.5); }
+  }
+  // ---- the last pass: the scene and its type are drawn to a target; a glow is taken off what is bright; then the grade, the tube and the hits ----
+  const POST_VS=`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy*2.0,0.0,1.0); }`;
+  const GLOW_FS=`uniform sampler2D tS; uniform vec2 uD; uniform float uThr; varying vec2 vUv;
+vec3 bp(vec2 uv){ vec3 c=texture2D(tS,uv).rgb; float l=max(c.r,max(c.g,c.b)); return c*smoothstep(uThr,uThr+0.4,l); }
+void main(){ vec3 a=bp(vUv)*0.227; a+=(bp(vUv+uD*1.385)+bp(vUv-uD*1.385))*0.316; a+=(bp(vUv+uD*3.231)+bp(vUv-uD*3.231))*0.0703; gl_FragColor=vec4(a,1.0); }`;
+  const COMP_FS=`uniform sampler2D tS, tG; uniform float uT, uAb, uGl, uTear, uScan, uVig, uBars, uExp, uCrush, uSat, uFade; uniform vec3 uStrobe, uTone; varying vec2 vUv;
+float h1(float n){ return fract(sin(n*127.1+311.7)*43758.5453); }
+void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
+  if(uTear>0.001){ float band=floor(uv.y*24.0+h1(fr)*7.0), n=h1(band*3.1+fr*1.7); uv.x+=step(1.0-0.6*uTear,n)*(h1(band+fr)-0.5)*0.24*uTear; uv.y+=step(0.9,h1(fr*2.3))*uTear*0.025; }
+  vec2 d=(uv-0.5)*uAb*0.03+vec2(uTear*0.016+uAb*0.0012,0.0);
+  vec3 c=vec3(texture2D(tS,uv+d).r, texture2D(tS,uv).g, texture2D(tS,uv-d).b);
+  vec3 g=vec3(texture2D(tG,uv+d*1.6).r, texture2D(tG,uv).g, texture2D(tG,uv-d*1.6).b);
+  c+=g*uGl; c*=uExp; c=max(c-uCrush,0.0)/(1.0-uCrush);
+  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,uSat);
+  c*=mix(uTone,vec3(1.0),smoothstep(0.0,0.55,l));                                 // what is left of the shadows leans to the deck's violet
+  c+=uStrobe*(0.04+0.6*l)+uStrobe*g*0.8;                                           // a strobe is coloured light on what is there, never a fill
+  float sl=0.5+0.5*sin(gl_FragCoord.y*2.0943951); c*=1.0-uScan*sl*(0.5+0.5*(1.0-clamp(l,0.0,1.0)));   // a line every three pixels of the glass
+  c*=1.0-uVig*smoothstep(0.5,1.5,length((vUv-0.5)*2.0));
+  c*=step(uBars,vUv.y)*step(vUv.y,1.0-uBars)*(1.0-uFade);
+  gl_FragColor=vec4(c,1.0); }`;
+  function mkPost(){ const R=renderer, pr=R.getPixelRatio(), w=Math.max(4,Math.round(_vw*pr)), h=Math.max(4,Math.round(_vh*pr)), P=S.post||(S.post={});
+    if(P.w===w && P.h===h) return; for(const k of ['a','b','c']) if(P[k]) P[k].dispose();
+    const ms=R.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget, o={depthBuffer:true, stencilBuffer:false};
+    P.a=ms ? new T.WebGLMultisampleRenderTarget(w,h,o) : new T.WebGLRenderTarget(w,h,o); P.a.texture.encoding=R.outputEncoding; P.a.texture.minFilter=P.a.texture.magFilter=T.LinearFilter; P.a.texture.generateMipmaps=false;
+    const w4=Math.max(2,w>>2), h4=Math.max(2,h>>2); for(const k of ['b','c']){ P[k]=new T.WebGLRenderTarget(w4,h4,{depthBuffer:false, stencilBuffer:false}); P[k].texture.minFilter=P[k].texture.magFilter=T.LinearFilter; P[k].texture.generateMipmaps=false; }
+    P.w=w; P.h=h; P.w4=w4; P.h4=h4;
+    if(!P.scene){ P.scene=new T.Scene(); P.cam=new T.Camera();
+      P.mG=new T.ShaderMaterial({uniforms:{tS:{value:null}, uD:{value:new T.Vector2()}, uThr:{value:0.5}}, vertexShader:POST_VS, fragmentShader:GLOW_FS, depthTest:false, depthWrite:false});
+      P.mC=new T.ShaderMaterial({uniforms:{tS:{value:null}, tG:{value:null}, uT:S.U.uT, uAb:{value:0}, uGl:{value:0.8}, uTear:{value:0}, uScan:{value:0.2}, uVig:{value:0.5}, uBars:{value:0.05}, uExp:{value:1}, uCrush:{value:0.04}, uSat:{value:1}, uFade:{value:0},
+        uStrobe:{value:new T.Color(0,0,0)}, uTone:{value:new T.Color(0.7,0.55,1)}}, vertexShader:POST_VS, fragmentShader:COMP_FS, depthTest:false, depthWrite:false});
+      S.mats.push(P.mG,P.mC); P.q=new T.Mesh(S.plane,P.mG); P.q.frustumCulled=false; P.scene.add(P.q); } }
+  // one picture: the scene and the type into the target, the glow off it, and the lot to the glass
+  function drawPost(){ const R=renderer, P=S.post, H=S.hud; H.cam.left=-S.aspect; H.cam.right=S.aspect; H.cam.updateProjectionMatrix();
+    R.setRenderTarget(P.a); R.setClearColor(S.bgCol.set(S.bgHex),1); R.clear(true,true,false); R.render(S.scene,S.cam); R.clearDepth(); R.render(H.scene,H.cam);
+    P.q.material=P.mG; const u=P.mG.uniforms; u.tS.value=P.a.texture; u.uD.value.set(1.7/P.w4,0); u.uThr.value=S.grade.thr; R.setRenderTarget(P.b); R.render(P.scene,P.cam);
+    u.tS.value=P.b.texture; u.uD.value.set(0,1.7/P.h4); u.uThr.value=-1; R.setRenderTarget(P.c); R.render(P.scene,P.cam);
+    P.q.material=P.mC; const c=P.mC.uniforms, G=S.grade; c.tS.value=P.a.texture; c.tG.value=P.c.texture; c.uAb.value=G.ab; c.uGl.value=G.glow; c.uTear.value=RMQ.matches?G.tear*0.25:G.tear; c.uScan.value=G.scan; c.uVig.value=G.vig; c.uBars.value=G.bars;
+    c.uExp.value=G.exp; c.uCrush.value=G.crush; c.uSat.value=G.sat; c.uFade.value=G.fade; c.uStrobe.value.copy(G.strobe).multiplyScalar(RMQ.matches?0.3:1); c.uTone.value.copy(G.tone);
+    R.setRenderTarget(null); R.setViewport(0,0,_vw,_vh); R.render(P.scene,P.cam); }
+
+  // ---------- the shots (film seconds, from the bars), and where the film runs slow ----------
+  const SH=[]; { const sh=(id,b0,s0,b1,s1,o)=>SH.push(Object.assign({id, t0:T_(b0,s0), t1:T_(b1,s1)}, o||{}));
+    sh('mono',0,0,1,0); sh('aisle',1,0,2,0); sh('vial',2,0,3,0); sh('read',3,0,5,0); sh('crack',5,0,6,0); sh('creep',6,0,7,10); sh('void',7,10,8,0);
+    for(const [k,c] of CAST.entries()) sh(c.hero?'hero':'slam', c.bar, c.step, c.bar, c.step+c.len, {k});
+    sh('cards',CARDB,0,CARDB+1,0); sh('crew',CREWB,0,16,0); sh('dive',16,0,17,0); sh('grid',17,0,19,8); sh('black',19,8,20,0); sh('title',20,0,NBAR+2,0);
+    SH.sort((a,b)=>a.t0-b.t0); }
+  const shotAt=t=>{ for(const s of SH) if(t<s.t1) return s; return SH[SH.length-1]; };
+  const T_GO=T_(18,12), T_TTL=T_(20,0), T_END=T_(NBAR,0), HERO_HIT=8*STEP-1e-6;                   // (a hero is lit on the snare, half-way through its bar)
+  // WARP: the rigs' own time against the film's. A hero's bar and the crew's two run at about a third; a held frame on the hero's snare
+  const RATE=[]; { let w=0; const seg=(a,b,r)=>{ RATE.push([a,b,r,w]); w+=(b-a)*r; };
+    for(const s of SH){ if(s.id==='hero'){ seg(s.t0,s.t0+HERO_HIT,0.36); seg(s.t0+HERO_HIT,s.t0+HERO_HIT+0.3,0.04); seg(s.t0+HERO_HIT+0.3,s.t1,0.42); } else seg(s.t0,s.t1,s.id==='crew'?0.3:s.id==='vial'?0.6:1); } }
+  const warp=t=>{ if(t<=0) return t; for(const q of RATE) if(t<q[1]) return q[3]+(t-q[0])*q[2]; const q=RATE[RATE.length-1]; return q[3]+(q[1]-q[0])*q[2]+(t-q[1]); };
+  const heroT=tl=>tl<HERO_HIT ? tl : tl<HERO_HIT+0.3 ? HERO_HIT+(tl-HERO_HIT)*0.1 : HERO_HIT+0.03+(tl-HERO_HIT-0.3)*1.15;   // the hero shot's own time: the frame held on the snare, then on a touch quicker
+  // when each vial's glass goes: the lot in one wave up the aisle, on the bar the crew walks out
+  function popTimes(){ const a=new Float32Array(NV), t0=T_(CREWB,0); for(let s=0;s<2;s++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++) a[vialI(s,r,j)]=t0+0.02+0.5*(1-j/(NZC-1))+0.05*hash(s*31+r*7+j); return a; }
+  const CREW=[0,5,8,1,3,2,4,6,7], RUN=[[0,-5.6,2.2,7],[5,5.6,2.2,7],[8,0,5.6,-7],[1,-11.5,3.0,-11],[7,11.5,3.0,-11]], DIVE=[0,5,8], HZS=[-78,-104,-58];   // the crew's order from the front; the grid; the pipe; where each hero's shot is in the aisle
+  function stageAt(ts){
+    const sh=shotAt(ts), tl=ts-sh.t0, B=S.blank, P=S.aspect<1;
+    for(const M of S.models){ M.on=false; M.sx=M.sy=1; M.sc=1; M.pitch=M.roll=0; M.glance=0; M.amp=2.4; M.x=M.y=M.z=0; M.yaw=0; M.r.spd=0; }
+    B.on='imp'; B.yaw=0.6;
+    switch(sh.id){
+      case 'creep': { const u=sm((tl-1.6)/1.2); B.sx=1+0.025*Math.sin(ts*44)*u; B.sy=1-0.025*Math.sin(ts*44)*u; break; }
+      case 'hero': { const M=S.cast[sh.k], h=CAST.slice(0,sh.k).filter(c=>c.hero).length, side=h%2?1:-1, pt=heroT(tl), u=cl(pt/(sh.t1-sh.t0),0,1), e=1-Math.pow(1-u,2.2), zc=HZS[h%3];
+        M.on='main'; M.x=side*(1.6-1.2*e)+0.25*Math.sin(pt*1.3); M.y=mix(2.6,7.6-M.fit.cy*0.2,e)+0.3*Math.sin(pt*1.9); M.z=zc+mix(-36,P?-12.5:-21,e); M.yaw=side*0.34*(1-e)-side*0.1; M.pitch=-0.3*(1-e); M.roll=side*0.1*(1-e);
+        M.amp=3.4; M.r.spd=60; B.sx=1+0.02*Math.sin(ts*40); break; }
+      case 'slam': { const M=S.cast[sh.k], side=sh.k%2?1:-1, v=tl/(sh.t1-sh.t0), e=eo(tl/0.14);
+        M.on='main'; M.x=side*(P?0.3:5.4)*(1-0.2*v); M.y=5.6-M.fit.cy*0.3+0.25*Math.sin(ts*2.4+sh.k); M.z=mix(-7,0,e)+1.6*v; M.sc=mix(0.8,1,e); M.yaw=-side*(0.36-0.12*v); M.roll=side*0.06*(1-v); M.amp=2.8+3*(1-e); M.r.spd=40; break; }
+      case 'crew': { const u=tl/(sh.t1-sh.t0);
+        for(const [i,ci] of CREW.entries()){ const M=S.cast[ci], r=Math.ceil(i/2), side=i===0?0:(i%2?-1:1), ph=i*1.7;
+          if(i>4 && tl<0.7) continue;                                                                                      // (the back rows come in behind the glass going: the two together are more than a phone should be asked to draw)
+          M.on='main'; M.x=side*[0,4.6,2.5,5.0,2.8][r]+0.25*Math.sin(tl*0.9+ph); M.y=[4.4,7.3,11,15,19.4][r]-M.fit.cy*0.15+0.35*Math.sin(tl*1.3+ph); M.z=-41-8.6*r+10*u;
+          M.yaw=-side*0.1; M.roll=0.05*Math.sin(tl*0.9+ph); M.amp=3; M.r.spd=50; M.sc=i===0?1.06:1; }
+        break; }
+      case 'dive': for(const [i,ci] of DIVE.entries()){ const M=S.cast[ci]; M.on='main'; M.x=[-5.2,5.4,0.4][i]+1.6*Math.sin(ts*2.1+i*2.2); M.y=[1.2,2.4,6.2][i]+0.9*Math.sin(ts*3.1+i); M.z=-[20,27,37][i]-4*Math.sin(ts*1.3+i*1.7)-8*sm(tl/2.2);
+          M.yaw=Math.PI+0.2*Math.sin(ts*2.1+i*2.2+0.6); M.roll=0.22*Math.sin(ts*2.1+i*2.2); M.amp=6; M.r.spd=150; } break;
+      case 'grid': { const go=ts>=T_GO ? ts-T_GO : -1, b=(ts-T_(18,0))/(4*STEP), cd=b>=0&&b<3 ? 1-(b%1) : 0;
+        for(const [j,[ci,x,y,z]] of RUN.entries()){ const M=S.cast[ci], a=eo((tl-0.05-0.07*j)/0.62), bk=1-Math.exp(-Math.max(0,tl-0.6)*3); M.on='main';
+          M.x=x+0.4*Math.sin(ts*2.3+j*1.9)*(go<0?1:0.3); M.y=y+0.4*Math.sin(ts*3.1+j)-0.5*cd*cd; M.z=mix(-62,z,a)+2.5*Math.sin(Math.PI*a)*(1-bk)+(go>=0?(8+j)*go+150*go*go:0);
+          M.sc=mix(0.5,1,a); M.sy=1-0.05*cd*cd; M.sx=1+0.03*cd*cd; M.roll=0.06*Math.sin(ts*2.3+j*1.9); M.amp=go>=0?7:mix(6,3.2,a); M.r.spd=go>=0?160:mix(140,0,a); if(go>0.95) M.on=false; }
+        break; }
+      case 'title': { const tl2=ts-T_TTL; for(const [j,[ci,x,y]] of RUN.entries()){ const M=S.cast[ci], z=120+j*7+(130+6*j)*tl2+6*tl2*tl2; if(z>520) continue; M.on='main'; M.x=x*(1+0.25*tl2)+2.2*Math.sin(ts*1.6+j*1.9); M.y=y+0.6*Math.sin(ts*3.1+j); M.z=z;
+          M.yaw=0.12*Math.sin(ts*1.6+j*1.9+0.8); M.roll=0.16*Math.sin(ts*1.6+j*1.9); M.amp=7; M.r.spd=170; } break; }
+    }
+  }
+  // the script: what the players are told, and when. Read once into S.cues (sorted); step() fires them as their time comes
+  function cueSheet(){
+    const Q=[], at=(t,f)=>Q.push({t,f}), X=M=>M.o.userData.expr, AC=M=>M.o.userData.act;
+    at(0,()=>X(S.blank).set('calm',999,true));
+    at(T_(2,9),()=>X(S.blank).set('hmm',0.7)); at(T_(2,9)+0.7,()=>X(S.blank).set('calm',999));                           // one eye opens, on nothing, and shuts
+    at(T_(6,10),()=>X(S.blank).set('take',0.4,true)); at(T_(6,10)+0.4,()=>X(S.blank).set('wary',999));
+    for(const [k,c] of CAST.entries()){ const t0=popT(k), g=c.gag||'', tg=t0+(c.hero?HERO_HIT:0.15);
+      at(t0,()=>{ const M=S.cast[k]; M.r.finished=false; M.r.boostT=0; X(M).set(c.face,999,true); M.r.flick=c.hero?0:1; });
+      at(tg,()=>{ const M=S.cast[k]; if(g.startsWith('x:')) X(M).set(g.slice(2),1.2); else if(g==='win'){ M.r.finished=true; M.r.place=1; } else if(g==='boost') M.r.boostT=c.hero?0.9:0.5; });
+      at(t0+dwell(k)+0.02,()=>{ const M=S.cast[k]; M.r.finished=false; M.r.boostT=0; X(M).set(c.face,999,true); }); }
+    at(T_(CREWB,0),()=>{ for(const [i,ci] of CREW.entries()){ const M=S.cast[ci]; M.r.finished=false; M.r.boostT=0; X(M).set(['grr','sly','check'][i%3],999,true); } });
+    at(T_(16,0),()=>{ for(const [k,M] of S.cast.entries()) X(M).set(k%2?'grr':CAST[k].face,999,true); });
+    at(T_GO,()=>{ for(const r of RUN){ const M=S.cast[r[0]]; AC(M).play('launch'); M.r.boostT=1.2; } });
+    Q.sort((a,b)=>a.t-b.t); S.cues=Q;
+  }
+  // the props that arrive after their owner, in the rigs' own time (so a hero's lands in slow motion): [node name, 'drop' | 'grow', how far above it starts]
+  const LATE={ hillbillyJr:[['clj-hat','drop',13]], spartan:[['spa-helmet','drop',13],['spa-mane','drop',13]], juanJr:[['jj-hat','drop',13]], pharaoh:[['pha-nemes','drop',12],['pha-uraeus','grow']], sledge:[['sdg-goggles','drop',10]],
+    junseo:[['kwn-phones','drop',11]], kingShot:[['dkj-crown','drop',12]], rayBegay:[['rbj-hat','drop',12],['rbj-shades','grow']], kasiJr:[['kj-shades','drop',10]] };
+  function lateProps(M){ const L=LATE[M.id], k=CAST.findIndex(c=>c.id===M.id), c=CAST[k]; M.late=null; if(!L) return; M.late=[]; const t0=popT(k);
+    for(const [name,kind,h] of L){ let node=null; M.o.traverse(o=>{ if(!node && o.name===name) node=o; }); if(!node) continue;
+      const a=c.hero ? warp(t0+HERO_HIT-0.5) : warp(t0+0.1), dur=c.hero ? (kind==='grow'?0.2:0.2) : 0.13; M.late.push({node, kind, h:h||0, t0:a+(kind==='grow'?dur:0), dur, py:0, sc:new T.Vector3(), vis:true, sv:false}); } }
+
+  // ---------- the camera: a lens, a place and a look, all from t (the picture reads it, and so does the simulation) ----------
+  const vfov=(h,lo,hi)=>cl(2*Math.atan(Math.tan(h*Math.PI/360)/S.aspect)*180/Math.PI, lo||22, hi||66);   // the lens (vertical, in degrees) that sees h degrees across on this screen
+  const hx=(t,f)=>Math.sin(t*1.31*f)+0.5*Math.sin(t*2.93*f+1.3), hy=(t,f)=>Math.sin(t*1.71*f+2.1)+0.5*Math.sin(t*3.67*f+0.4);   // a hand on the camera
+  const shake=(t,t0,amp,dur)=>{ const v=t-t0; return v<0||v>dur ? 0 : amp*Math.sin(v*70)*Math.exp(-v*9); };
+  const hit=(t,t0,dur)=>{ const v=t-t0; return v<0||v>=dur ? 0 : 1-v/dur; };
+  function camSet(px,py,pz,tx,ty,tz,fov,roll){ const c=S.cam; c.position.set(OX+px,py,OZ+pz); c.up.set(0,1,0); c.lookAt(OX+tx,ty,OZ+tz); if(roll) c.rotateZ(roll); if(Math.abs(c.fov-fov)>1e-4){ c.fov=fov; c.updateProjectionMatrix(); } }
+  const VIAL=[1,2,3], DRUM=[-4.6,2.25,VFAR+9];                                              // the vial the cold open looks into; where the drum stands
+  function camAt(t){
+    const sh=shotAt(t), tl=t-sh.t0, u=tl/(sh.t1-sh.t0), P=S.aspect<1, e=sm(u);
+    switch(sh.id){
+      case 'mono': return camSet(mix(7,3,e), 2.6, mix(58,34,e), 0, mix(44,52,e), -150, vfov(P?24:44,30,60), 0.01*hx(t,0.5));                       // low, up the slab, creeping in
+      case 'aisle': return camSet(0.3*hx(t,0.4), 4.4, mix(9,-3,u), 0, 9.6, -150, vfov(P?40:66,34,64), 0.006*hx(t,0.4));                               // on the floor, down the aisle
+      case 'vial': { const v=vialAt(...VIAL); return camSet(mix(-0.5,2.2,e), v[1]+0.2+0.05*hy(t,0.6), v[2]-0.2, v[0], v[1]+0.1, v[2]-1.3, vfov(P?30:50,30,60), 0.004*hx(t,0.4)); }   // into one of them
+      case 'read': { const tr=T_(4,0), s=shake(t,tr,0.9,0.5)+shake(t,tr+4*STEP,0.5,0.4)+shake(t,tr+8*STEP,0.5,0.4)+shake(t,tr+12*STEP,0.7,0.4);
+        return camSet(0.9+0.4*s, mix(13.6,15.2,e)+s, mix(VFAR+36,VFAR+25,e), 0, 16.4+0.4*s, VFAR, vfov(P?24:46,28,56), 0.01*hx(t,0.5)+0.03*s); }                                  // a push on the readout; it jolts as each digit goes
+      case 'crack': return camSet(mix(3.2,1.2,e)+0.1*hx(t,2), 1.3, mix(VFAR+24,VFAR+19.5,e), DRUM[0]+1, 3.4, DRUM[2], vfov(P?34:56,32,60), 0.02+0.008*hx(t,1));                  // from the floor, at the drum
+      case 'creep': { const r=Math.pow(u,2.4), z=mix(VFAR+46,-36,r), k=0.1+0.5*u, a=hit(t,sh.t1-0.6,0.6);                                                                         // backing away from it up the aisle, faster and faster
+        return camSet(k*hx(t,2.4), mix(5,10.5,r)+k*hy(t,2.4), z, 0.6*hx(t,0.5), mix(5.5,8,r), z-30, vfov(P?32:60,32,64)+10*r, 0.05*hx(t,1.7)*u); }
+      case 'hero': { const h=CAST.slice(0,sh.k).filter(c=>c.hero).length, side=h%2?1:-1, pt=heroT(tl), q=cl(pt/(sh.t1-sh.t0),0,1), zc=HZS[h%3], s=shake(t,sh.t0+HERO_HIT,0.5,0.35);     // from the floor, up at it as it comes
+        const up=Math.max(0,S.cast[sh.k].fit.h-9.5)*0.75; return camSet(side*mix(2.6,1.4,q)+s, mix(1.5,2.3,q)+up*1.5, zc+mix(1,-1.4,q)+up*0.9, -side*0.4, mix(6.4,8.1,q)+0.5*s+up*0.75, zc-16, (P?vfov(30,28,58):42)-3*q, side*(0.05-0.03*q)); }
+      case 'slam': { const side=sh.k%2?1:-1, e2=eo(tl/0.16), v=tl/(sh.t1-sh.t0), s=shake(t,sh.t0,0.5,0.3)+shake(t,sh.t0+0.15,0.35,0.25);
+        return camSet(side*(1.8-0.6*v)+s, 3.0, mix(31,25.5,e2)-1.4*v, 0, (P?8.8:6.2)+0.4*s, 0, vfov(P?30:54,28,58), side*0.03); }                                                           // low, a shove in on the cut, then drifting
+      case 'cards': return camSet(0.3*hx(t,1), 3.4, 28, 0, 8, 0, vfov(P?30:54,28,58), 0.01*hx(t,1));
+      case 'crew': { const s=shake(t,sh.t0,1.1,0.5)+shake(t,sh.t0+0.3,0.6,0.4); return camSet(0.25*hx(t,0.5)+s, 1.7+0.1*hy(t,0.5), mix(8,5,u), 0, (P?7.6:6.6)+0.5*s, -60, vfov(P?21:40,24,58), 0.012*hx(t,0.4)); }   // on the floor, a long lens, backing off slowly
+      case 'dive': { const sp=sm(tl/0.5); return camSet(1.4*Math.sin(t*1.7), 5+1.0*Math.sin(t*2.3), 0, 2*Math.sin(t*1.1), 5, -100, vfov(P?44:76,40,76)+5*sp, 0.16*Math.sin(t*1.7+0.5)); }
+      case 'grid': case 'black': { const b=(t-T_(18,0))/(4*STEP), punch=[0,1,2].reduce((a,x)=>a+eo((b-x)/0.4)*(b>=x?1:0),0), go=t>=T_GO ? t-T_GO : -1, w=sm((go-0.1)/0.5), th=Math.PI*w, s=[0,1,2,3].reduce((a,x)=>a+shake(t,T_(18,x*4),0.35,0.3),0);
+        const pz=mix(P?50:44,P?44:38,sm(tl/2.4))-2.4*punch+6*w, py=mix(2.6,5.5,w);                                                                                                  // low, in front of the line; a punch in on every beep; at GO, round after them
+        return camSet(0.15*hx(t,1.3)+s, py+0.12*hy(t,1.3), pz, Math.sin(th)*40*(go>=0?1:0), mix(P?5.6:8.6,9,w), pz+(go>=0?-Math.cos(th):-1)*40, vfov(P?30:56,30,62)+14*Math.sin(Math.PI*w), 0.2*Math.sin(Math.PI*w)); }
+      default: { const tl2=Math.max(0,t-T_TTL), c=sm(tl2/6);                                                                                                                         // behind them as they go: up, and the horizon
+        return camSet(0.2*hx(t,0.5), mix(5.5,P?19:13,c), mix(47,34,c), 0, mix(9,P?84:62,c), 460, vfov(P?30:56,30,60), 0.006*hx(t,0.4)); }
+    }
+  }
+
+  // ---------- one picture: the set, the light, the smoke, the type and the grade, all from t ----------
+  const _dm=new T.Object3D(), _c1=new T.Color(), LC=h=>_c1.set(h).convertSRGBToLinear();
+  // the light on the players: [sky, ground, how much] [key, how much] [rim, how much]
+  function lights(L, sky, gnd, hi, key, ki, rim, ri){ L.hemi.color.copy(LC(sky)); L.hemi.groundColor.copy(LC(gnd)); L.hemi.intensity=hi; L.key.color.copy(LC(key)); L.key.intensity=ki; L.rim.color.copy(LC(rim)); L.rim.intensity=ri; }
+  // the vault as the film has it at t: how much light is on it and what colour (tint), how far the green has come (front), which glass has gone
+  function vaultLook(t, o){ const V=S.vault, U=S.U, a=V.aS.array, col=V.swim.geometry.attributes.color, pa=V.popAt, zf=o.front, dim=o.dim, gk=o.glassG!=null?o.glassG:0.9, tk=o.tideK!=null?o.tideK:1; let k=0; V.tags.material.color.setScalar(Math.min(1,dim*1.3));
+    for(let s=0;s<2;s++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++,k++){ const z=VZ0-VDZ*j, g=sm((zf-z+1.5*Math.sin(r*2.1+s))/9), gone=t>=pa[k]?1:0;
+      a[k*2]=Math.min(1.6,g*(1+0.3*Math.sin(t*9+k))); a[k*2+1]=gone; const al=gone?0:1; for(let v=0;v<4;v++) col.setXYZW(k*4+v, dim*mix(1,0.55,g), dim*mix(1,1.5,g), dim*mix(1.15,0.5,g), al); }
+    V.aS.needsUpdate=true; col.needsUpdate=true;
+    U.uTint.value.setRGB(o.tint[0],o.tint[1],o.tint[2]); U.uAir.value.setRGB(o.air[0],o.air[1],o.air[2]); U.uAirR.value.set(18,o.far||120,0.96,0);
+    V.gm.uniforms.uFrost.value=o.frost; V.gm.uniforms.uCold.value.copy(LC(0x9fdcff)).multiplyScalar(o.glass); V.gm.uniforms.uGreen.value.copy(LC(PAL.tox)).multiplyScalar(gk);
+    const fl=o.tubes*((hash(Math.floor(t*17))>0.7 && (t%2.3)<0.6)?0.25:1); V.tubes.material.uniforms.uEm.value=fl; V.glows.material.opacity=fl*0.8; V.shafts.material.opacity=fl*0.7; V.wshaft.material.opacity=o.win;
+    V.dust.material.uniforms.uA.value=o.dust; V.ember.material.uniforms.uA.value=o.grn; V.ember.visible=o.grn>0.01;
+    V.smoke.material.uniforms.uCol.value.copy(LC(o.smokeC)); V.smoke.material.uniforms.uA.value=o.smoke; V.smoke.visible=o.smoke>0.004;
+    V.back.material.opacity=o.back; V.back.material.color.copy(LC(o.backC||PAL.tox)); V.flare.material.opacity=o.back*0.7*(0.85+0.15*Math.sin(t*23)); V.flare.material.color.copy(V.back.material.color); V.rimF.material.opacity=0;
+    V.drum.g.visible=true; V.drum.g.position.set(DRUM[0],DRUM[1],DRUM[2]); V.drum.g.rotation.set(0,0.5,0); V.lid.visible=false;
+    const lk=o.leak; V.spill.material.opacity=0.95*sm(lk/1.2); V.spill.scale.setScalar(6+30*sm(lk/3)); V.spill.position.set(DRUM[0]+1.6,0.07,DRUM[2]+1.5);
+    V.tide.material.opacity=0.85*sm(lk/1.5)*o.grn*tk; if(zf>40){ V.tide.position.z=(VNEAR+VFAR)/2-20; V.tide.scale.y=VNEAR-VFAR+40; } else { V.tide.position.z=zf-28; V.tide.scale.y=60; } V.glass.visible=V.swim.visible=true;
+    for(const [i,q] of V.gl.entries()){ const z=Math.min(zf-4,VFAR+10+i*(zf-VFAR)/5), pu=0.75+0.25*Math.sin(t*5+i*1.7); q.position.set(Math.sin(i*2.4)*4,6+2*Math.sin(i),z); q.scale.setScalar(30+8*pu); q.material.opacity=0.16*o.grn*pu*tk; }
+    V.beacon.material.uniforms.uEm.value=1.8*o.alarm; V.bglow.material.opacity=0.8*o.alarm; }
+  const ALARM0=T_(5,8), alarm=t=>t<ALARM0 ? 0 : 0.5+0.5*Math.sin((t-ALARM0)*Math.PI*2/(4*STEP)-Math.PI/2);    // the beacon turns once a beat
+  function pose(t){
+    const sh=shotAt(t), tl=t-sh.t0, u=tl/(sh.t1-sh.t0), P=S.aspect<1, g=S.g, id=sh.id, U=S.U, G=S.grade, H=S.hud, L=S.L; camAt(t); S.cam.updateMatrixWorld(); S.cam.matrixWorldInverse.copy(S.cam.matrixWorld).invert();
+    for(const k in g) g[k].visible=false; for(const k in H.q) H.q[k].visible=false;
+    U.uT.value=t; U.uPx.value=S.pxH/(2*Math.tan(S.cam.fov*Math.PI/360)); U.uCam.value.set(S.cam.position.x-OX, S.cam.position.y, S.cam.position.z-OZ); U.uG.value=1;
+    // the grade's rest state; a cut tears the picture for a frame or two and splits its colours
+    const cutH=t>0.2 ? hit(t,sh.t0,0.1) : 0; G.exp=1; G.crush=0.05; G.sat=1.08; G.glow=0.8; G.thr=0.68; G.scan=0.2; G.vig=0.6; G.bars=P?0.046:0.085; G.fade=0; G.ab=0.12+1.3*hit(t,sh.t0,0.14)*(t>0.2?1:0); G.tear=0.75*cutH; G.strobe.setRGB(0,0,0); G.tone.setRGB(0.66,0.52,1.0);
+    let bg=0x000000, typ='', cnt=''; const o={tags:[], card:-1}, W=(key,a,b,y,fw)=>{ if(t>=a && t<b){ const v=t-a; hudShow('w:'+key, fw||(P?0.9:0.56), 0.012*hx(t,9)*hit(t,a,0.2), y||0, 1, 1+0.7*(1-eo(v/0.1))); typ=WORDS[key]; G.ab+=1.4*hit(t,a,0.16); G.tear=Math.max(G.tear,0.5*hit(t,a,0.07)); } };
+    const strobe=(hex,k)=>{ if(k>0){ const c=LC(hex); G.strobe.r+=c.r*k; G.strobe.g+=c.g*k; G.strobe.b+=c.b*k; } };
+    switch(id){
+      case 'mono': { g.mono.visible=true; const M=S.mono, on=t<0.5?0:t<0.62?1:t<0.7?0.1:t<0.86?1:t<0.93?0.3:1, hum=0.94+0.06*Math.sin(t*41);                       // the neon catches, and holds
+        M.neon.material.opacity=on*hum; M.glow.material.opacity=0.16*on; M.sign.material.opacity=on*hum; M.door.material.opacity=0.9*on; M.wet.material.opacity=0.12*on;
+        U.uTint.value.setRGB(1,1,1); U.uAir.value.setRGB(0,0,0); U.uAirR.value.set(100,900,0,0); bg=0x040208; G.fade=1-sm(t/0.9); G.glow=1.2; break; }
+      case 'aisle': case 'vial': case 'read': case 'crack': case 'creep': case 'hero': case 'crew': { g.vault.visible=true; const V=S.vault, B=S.board;
+        const leak=t-T_(5,0), grn=id==='creep'?sm(tl/2.4):id==='crack'?0.25*sm(tl/1.2):(id==='hero'||id==='crew')?1:0, al=alarm(t)*(id==='crack'||id==='creep'?1:0);
+        const front=id==='creep'?S.cam.position.z-OZ-30+mix(-60,26,Math.pow(u,1.5)):id==='crack'?VFAR+mix(4,22,u):grn>0?60:VFAR-40, crew=id==='crew', hero=id==='hero';
+        const dk=id==='aisle'||id==='vial'||id==='read' ? 1 : 0, lit=hero&&tl>=HERO_HIT ? 1 : 0;
+        vaultLook(t, { front, dim:dk?0.34:crew?0.2:hero?0.3:mix(0.3,0.6,grn), tint:dk?[0.14,0.11,0.3]:crew?[0.05,0.1,0.07]:hero?[0.07,0.2,0.09]:[mix(0.08,0.06,grn),mix(0.1,0.24,grn),mix(0.2,0.08,grn)], air:dk?[0.006,0.003,0.016]:[0,0.008+0.012*grn,0.002], far:dk?110:crew?100:90,
+          frost:dk?0.42:0.15, glass:dk?0.32:hero?0.5:crew?0.3:0.4, tubes:id==='aisle'?0.5:id==='vial'?0.35:id==='read'?0.22:0.06, win:dk?0.5:0.1, dust:dk?0.7:0.25, grn, smoke:hero?0.05:crew?0.07:id==='creep'?0.08*grn:0, smokeC:crew?PAL.violet:PAL.tox, glassG:hero?0.4:0.9, tideK:hero?0.2:crew?0.22:1,
+          back:hero?0.7:crew?0.62:id==='creep'?0.5*grn:id==='crack'?0.3*grn:0, backC:crew?PAL.org:PAL.tox, leak:leak, alarm:al });
+        { const tr=T_(4,0), q=(t-tr)/(4*STEP), n=cl(Math.floor(q)+1,0,4), fl=q>=0&&q<4; let dg='4015'.split(''); for(let i=0;i<n;i++) dg[3-i]='0'; if(fl){ const i=3-Math.floor(q); if(q%1<0.5) dg[i]=String(Math.floor(hash(Math.floor(t*30)+i)*10)); }
+          if(t>=tr+16*STEP && hash(Math.floor(t*15))>0.82) dg=['0','0','0','0'].map((d,i)=>hash(Math.floor(t*15)*7+i)>0.8?'8':d); paintReadout(dg.join(''), t>=tr?1:0); B.q.position.y=B.y; B.q.rotation.z=0; }
+        lights(S.imp.L, dk?0x8fb4ff:0xa8ffb0, 0x000000, dk?0.5:0.6+0.3*grn, dk?0x9fd8ff:PAL.tox, dk?0.55:0.9, PAL.cyan, 0.9);
+        if(hero){ const M=S.cast[sh.k], hue=HUE[M.id], k2=lit?1:0, s=hit(t,sh.t0+HERO_HIT,0.5);
+          lights(L, 0x4a3c78, 0x000000, 0.04+0.4*k2, 0xfff0dc, 0.02+0.72*k2, lit?hue:PAL.tox, 0.9+0.5*k2+1.0*s);
+          V.rimF.material.opacity=0.85*k2*(0.4+0.6*s); V.rimF.material.color.copy(LC(hue)); V.rimF.position.set(M.x,M.y+1.6,M.z-3); V.rimF.scale.set(34+30*s,3.2,1);
+          if(lit){ const v=tl-HERO_HIT; hudShow('n:'+sh.k, P?0.92:(S.names[sh.k].words.length>1?0.36:0.46), (P?0:-0.5)+0.01*hx(t,9)*hit(t,sh.t0+HERO_HIT,0.25), P?-0.47:-0.3, 1, 1+0.8*(1-eo(v/0.11))); typ=S.names[sh.k].words.join(' '); o.tags.push({k:sh.k, v, d:sh.t1-sh.t0-HERO_HIT, side:1}); }
+          strobe(hue, 0.6*s); G.ab+=1.8*hit(t,sh.t0+HERO_HIT,0.16); G.tear=Math.max(G.tear,0.8*hit(t,sh.t0+HERO_HIT,0.08)); G.exp=0.92; }
+        else if(crew){ const s=hit(t,sh.t0,0.6); lights(L, 0x3a2c60, 0x000000, 0.1, 0xffe2c0, 0.1+0.3*sm((tl-2.4)/2), PAL.org, 1.7); U.uG.value=0.03; G.exp=0.96; strobe(PAL.org,0.6*s); strobe(PAL.tox,0.4*hit(t,sh.t0+0.3,0.3)); G.ab+=1.6*s; V.glass.visible=V.swim.visible=tl<0.7;
+          W('out', T_(15,8), sh.t1, P?-0.52:-0.56); }
+        else lights(L, 0x202838, 0x000000, 0.2, 0x8fb4ff, 0.2, PAL.cyan, 0.5);
+        if(id==='aisle'){ W('vials', sh.t0, T_(1,14)); strobe(PAL.cyan, 0.5*hit(t,sh.t0,0.35)); }
+        if(id==='vial') W('name', T_(2,8), sh.t1, P?-0.34:-0.5);
+        if(id==='read'){ const tr=T_(4,0); for(let i=0;i<4;i++){ const s=hit(t,tr+i*4*STEP,0.22); strobe(PAL.red,0.7*s); G.tear=Math.max(G.tear,0.9*hit(t,tr+i*4*STEP,0.1)); G.ab+=1.8*s; } }
+        if(id==='crack'){ W('crack', sh.t0, T_(5,12), P?0.3:0.34); strobe(PAL.tox,0.6*hit(t,sh.t0,0.3)); strobe(PAL.red,0.3*al); }
+        if(id==='creep'){ strobe(PAL.red,0.42*al*al); strobe(PAL.tox,0.25*grn*(0.5+0.5*Math.sin(t*31))); G.tear=Math.max(G.tear, u*u*0.55*(hash(Math.floor(t*30))>0.55?1:0.15)); G.ab+=1.6*u*u; G.exp=0.82+0.12*u; }
+        bg=0x000000; break; }
+      case 'void': case 'black': { W('woke', T_(7,10), T_(8,0)); if(id==='black') G.fade=1; break; }
+      case 'slam': case 'cards': { g.limbo.visible=true; const K=S.limbo, cards=id==='cards', M=cards?null:S.cast[sh.k], hue=cards?[PAL.red,PAL.green,PAL.blue,PAL.gold][Math.floor(tl/STEP)%4]:HUE[M.id], lit=cards?0:(tl>=0.15?1:0), s=hit(t,sh.t0+0.15,0.3);
+        U.uTint.value.setRGB(1,1,1); U.uAir.value.setRGB(0,0,0); U.uAirR.value.set(100,900,0,0);
+        K.line.material.color.copy(LC(hue)); K.haze.material.color.copy(LC(hue)); K.haze.material.opacity=0.34; K.smoke.material.uniforms.uCol.value.copy(LC(hue)); K.smoke.material.uniforms.uA.value=cards?0.1:0.08+0.1*lit;
+        if(M){ const d=S.cam.position.z-OZ+22, hh=2*d*Math.tan(S.cam.fov*Math.PI/360), ww=hh*S.aspect*(P?1.04:0.8), wt=S.names[sh.k].wall, ta=wt.userData.asp; if(K.wall.material.map!==wt){ K.wall.material.map=wt; K.wall.material.needsUpdate=true; }
+          K.wall.scale.set(P?ww:ww*0.56, (P?ww:ww*0.56)/ta, 1); K.wall.position.set(P?0:-(sh.k%2?1:-1)*0.2*ww, P?(ta>2?18.2:20.4):8.5, -22); K.disc.material.color.copy(LC(hue)); K.disc.material.opacity=lit?0.3:0.95; K.disc.position.set(M.x,M.y+0.6,M.z-9); K.disc.visible=true; K.wall.material.color.copy(LC(0xffffff)); K.wall.material.opacity=lit?0.5+0.45*s:1; K.wall.visible=true;
+          lights(L, 0x4a3c78, 0x000000, 0.42*lit, 0xfff0dc, 0.78*lit, hue, lit?1.4+0.8*s:0);
+          K.flare.material.color.copy(LC(hue)); K.flare.material.opacity=lit*(0.5+0.5*s); K.flare.position.set(M.x,M.y+2,M.z-4); K.flare.scale.set(46+40*s,3.4,1);
+          strobe(hue, 0.4*hit(t,sh.t0,0.12)+0.55*s); G.ab+=1.6*hit(t,sh.t0+0.15,0.14); G.tear=Math.max(G.tear,0.7*hit(t,sh.t0+0.15,0.07)); typ=S.names[sh.k].words.join(' ');
+          if(lit) o.tags.push({k:sh.k, v:tl-0.15, d:sh.t1-sh.t0-0.15, side:sh.k%2?-1:1}); }
+        else { K.wall.visible=false; K.disc.visible=false; K.flare.material.opacity=0; lights(L, hue, 0, 0.3, 0xffffff, 0.5, hue, 1); const i=Math.floor(tl/STEP), v=tl-i*STEP; o.card=i; hudShow('w:last', P?0.94:0.6, 0, P?0.62:0.66, 0.85, 1); typ=WORDS.last; strobe(hue,0.5*hit(v,0,STEP)); G.ab+=1.2*hit(v,0,0.1); }
+        bg=0x000000; G.glow=1.1; break; }
+      case 'dive': { g.pipe.visible=true; lights(L, PAL.cyan, 0x000000, 0.35, 0xffe2c0, 0.5, PAL.cyan, 1.5); const Q=S.pipe, sp=1.7+1.3*sm(tl/1); Q.t.offset.y=-(t*sp*1.3)%1; const d=_dm;
+        for(let i=0;i<14;i++){ const z=20-((i*50+t*sp*150)%700); d.position.set(0,5,z); d.scale.setScalar(1); d.updateMatrix(); Q.hoop.setMatrixAt(i,d.matrix); } Q.hoop.instanceMatrix.needsUpdate=true;
+        Q.chev.position.z=(t*sp*150)%30; Q.end.material.opacity=0.5+0.5*sm(tl/2); Q.end.scale.setScalar(70+360*ei((tl-1.4)/1.0)); Q.spray.material.uniforms.uA.value=0.9;
+        U.uTint.value.setRGB(0.5,0.5,0.5); U.uAir.value.setRGB(0,0,0); U.uAirR.value.set(100,700,0,0); bg=0x020a0c; G.exp=0.86; G.ab+=0.3; G.glow=1.1; strobe(PAL.cyan,0.6*hit(t,sh.t0,0.3)); strobe(PAL.gold, 0.9*ei((tl-1.7)/0.7)); break; }
+      default: { g.grid.visible=true; const Gd=S.grid, tt=id==='title', tl2=t-T_TTL, go=t-T_GO;
+        lights(L, 0xffd9a8, 0x1a0a18, 0.5, 0xffe0a8, 0.75, PAL.org, 1.5);
+        Gd.rays.rotation.z=t*0.08; Gd.glow.scale.setScalar(520+26*Math.sin(t*2.1)); Gd.egg.position.y=77+1.5*Math.sin(t*1.3);
+        const n=Gd.shadow.length; for(let j=0;j<n;j++){ const M=S.cast[RUN[j][0]], q=Gd.shadow[j], tr=Gd.trail[j], on=M.on==='main'; q.visible=on; tr.visible=on&&(tt||go>=0);
+          if(on){ q.position.set(M.x,0.08,M.z-2); q.scale.setScalar(13*M.sc); const sp=tt?1:sm(go/0.4); tr.position.set(M.x,1.2,M.z-22-16*sp); tr.scale.set(3.2,mix(10,62,sp),1); tr.material.opacity=0.6*sp; tr.material.color.copy(LC(HUE[M.id]||PAL.org)); } }
+        U.uTint.value.setRGB(1,1,1); U.uAir.value.setRGB(0,0,0); U.uAirR.value.set(100,900,0,0); bg=PAL.bg; G.crush=0.07; G.glow=1.05;
+        if(!tt){ strobe(PAL.gold,0.7*hit(t,sh.t0,0.3)); W('egg', T_(17,0), T_(17,7), P?0.5:0.56); W('winner', T_(17,8), T_(17,15), P?0.5:0.56);
+          for(let i=0;i<4;i++){ const a=T_(18,i*4), b=i<3?a+4*STEP:T_(19,3); if(t>=a && t<b){ const v=t-a; hudShow('c:'+i, i<3?(P?0.36:0.16):(P?0.74:0.36), 0, P?0.46:0.5, 1, 1+0.9*(1-eo(v/0.12))); cnt=['3','2','1','GO'][i]; strobe(i<3?PAL.cyan:PAL.gold, (i<3?0.5:1)*hit(t,a,0.25)); G.ab+=(i<3?1.2:2.4)*hit(t,a,0.2); if(i===3) G.tear=Math.max(G.tear,0.8*hit(t,a,0.1)); } }
+          if(go>=0){ const w=sm((go-0.1)/0.5); G.ab+=1.5*Math.sin(Math.PI*w); } }
+        else { const v=tl2, s=hit(t,T_TTL,0.5), e2=1+0.5*(1-eo(v/0.16)), fl=v<0.5 ? (hash(Math.floor(v*30))>0.3?1:0.4) : 1, end=sm((t-T_END-0.25)/0.7);
+          hudShow('shade', 0.86, 0, 0.42, P?0:0.9, 1); hudShow(P?'title2':'title1', P?0.9:0.62, 0, P?0.38:0.42, fl, e2); typ='RACE WARS'; strobe(PAL.org,0.9*s); G.ab+=2.4*hit(t,T_TTL,0.3); G.tear=Math.max(G.tear,0.9*hit(t,T_TTL,0.09));
+          const ra=sm((t-T_(21,8))/0.5), ta=sm((t-T_(22,0))/0.5); hudShow('rails', (P?0.86:0.36)*(0.3+0.7*eo((t-T_(21,8))/0.5)), 0, P?-0.56:-0.6, ra*(P?1:0.7), 1); hudShow('tag', P?0.82:0.44, 0, P?-0.645:-0.71, ta, 1); if(ta>0.5) typ+=' / FIRST TO THE EGG WINS.';
+          strobe(PAL.org,0.7*hit(t,T_END,0.5)); G.fade=end; }
+        break; }
+    }
+    S.bgHex=bg; stats.shot=id; stats.beat=SEC[secAt(t)].name; stats.type=typ; stats.count=cnt; stats.star=(id==='hero'||id==='slam')?CAST[sh.k].id:'';
+    if(D) domPose(t, o);
+  }
+
+  /* ---------- SCORE: the home deck's record ("Egg on the Horizon", SONG_ENGINE.songs.homeTheme) remade as a trailer cue ----------
+     Its notes are not copied here: the hook, its bell, its pad and its bass roots are read from the song's own plan (the "Horizon" bars for
+     the drop, the last four bars of "Egg on the Horizon", everything in, under the title), and they are played by the song's own voices
+     (song.voices: lead, bell, pad, arp, sbass, kick, snare and clap, hats, crash, boom, riser, swell) through the song's own channel
+     strips, with the lead driven hard. What is added is a trailer's weight, all on the same bars: a drone and near-silence to open, a
+     sub boom and a braam on the big cuts, a riser into a stop, half-time drums with an 808 under the hook and rolling hats, a bar of
+     dead silence before the title; and the film's effects made heavy (the readout's digits, the crack, a Geiger tick rising, a low
+     two-tone alarm, glass, the pipe's rush, engines, the game's own countdown beeps).
+     compose() is the whole cue as rows [seconds, voice, ...] and the cues the picture is cut to; scoreBus makes the voices on any
+     AudioContext (the game's, written ahead of the picture by pump, or an OfflineAudioContext for the film's video file and for measuring). */
+  function compose(){
+    const E=[], C=[], on=(t,...a)=>{ if(t>=0 && t<LEN) E.push([t,...a]); }, cue=(name,t)=>C.push({name, t:+t.toFixed(4)}), Sg=(v,t,p)=>on(t,'s.'+v,p), R=rng(5);
+    const song=SONG_ENGINE.songs.homeTheme, plan=n=>{ try{ return song.plan(n, SONG_ENGINE.rngOf(n*7919+13), {lite:false, ahead:1, sd:STEP, barT:0}).ev.filter(e=>e.v!=='@').sort((a,b)=>a.s-b.s); }catch(e){ fault('origin score plan', e); return []; } };
+    const HZ0=n=>220*Math.pow(2,(n+(song.key||0))/12), H0=song.form.find(s=>s.id==='horizon').start, G0=song.form.find(s=>s.id==='egg').start+12;   // the hook's first bar; the last four bars of the hook with everything in
+    const hook=[]; for(let i=0;i<8;i++) hook.push(plan(H0+i)); const root=i=>{ const b=hook[i].find(e=>e.v==='sbass'); return b ? b.p.n : -12; };
+    const head=(hook[0].find(e=>e.v==='lead')||{p:{ns:[[0,19,3],[3,24,3],[6,26,2],[8,27,6]]}}).p.ns, arpN=[...new Set(hook[0].filter(e=>e.v==='arp').map(e=>e.p.n))].sort((a,b)=>a-b); if(arpN.length<3) arpN.splice(0,9,12,15,19,22,26);
+    // ---- 1. cold open (bars 0-3): a drone, the neon catching, one hit on the cut to the vault, the hook's head far off on the bell
+    on(0,'drone',T_(4,0)+0.3,0.3); on(0,'wind',T_(4,0),0.06); for(const [t,d] of [[0.5,0.1],[0.7,0.14],[0.93,1.4]]) on(t,'neon',d,0.34); cue('the neon catches',0.5);
+    on(T_(1,0),'hit',1); on(T_(1,0),'sub',HZ0(-12),1.6,0.95); Sg('boom',T_(1,0),{v:0.8}); cue('the vault',T_(1,0));
+    for(const [i,nt] of head.slice(0,4).entries()) Sg('bell',T_(2,8)+[0,3,6,8][i]*STEP*1.0,{n:nt[1]+12, v:0.75-0.08*i, d:2.2, throw:0.5, spr:0.5}); cue('NOT ONE NAME',T_(2,8));
+    for(const s of [0,3,16,19]) Sg('kk',T_(3,s),{v:s%16?0.3:0.42});                                                                              // (a pulse, under the readout)
+    for(let s=0;s<16;s+=4) on(T_(3,s),'tick',0.2,2400);
+    // ---- 2. the leak (bars 4-7): the readout goes, digit by digit; the crack; the alarm; a riser into a stop
+    on(T_(4,0),'hit',1); on(T_(4,0),'braam',-12,2.1,1.1); Sg('boom',T_(4,0),{v:0.5}); cue('the readout goes',T_(4,0));
+    for(let i=0;i<4;i++){ const t=T_(4,i*4); on(t,'tick',1.2,1500-120*i); on(t,'glitch',0.2,0.7); if(i) on(t,'sub',HZ0(0),0.25,0.4); for(let k=0;k<5;k++) on(t+0.05+k*0.045,'tick',0.28,2600+300*k); if(i) cue('digit '+(i+1),t); }
+    on(T_(5,0),'hit',0.9); on(T_(5,0),'glass',0.5,3); on(T_(5,0),'sub',HZ0(-5),0.7,0.6); on(T_(5,0)+0.05,'hiss',2.2,0.2); cue('ONE CRACK',T_(5,0));
+    { const ga=T_(5,0)+0.2, gb=T_(7,10); let t=ga; while(t<gb){ const u=(t-ga)/(gb-ga), rate=3+46*Math.pow(u,2); on(t,'geiger',0.3+0.3*R()); t+=(0.3+1.4*R())/rate; } }
+    for(let k=0, t=T_(5,8); t<T_(7,10)-0.2; k++, t+=4*STEP) on(t,'alarm',HZ0(k%2?3:0),0.5,0.8+0.05*k); cue('the alarm',T_(5,8));
+    Sg('rise',T_(6,0),{l:26, v:3.6}); for(let s=0;s<26;s++){ const u=s/26; Sg('arp',T_(6,s),{n:arpN[[0,1,2,3,4,3,2,1][s%8]%arpN.length]-12*(s<8?1:0), v:1+2.2*u, br:2+8*u, d:0.14}); }
+    for(let s=0;s<16;s+=4) Sg('kk',T_(6,s),{v:0.7}); for(let s=0;s<6;s+=2) Sg('kk',T_(7,s),{v:0.8}); for(let s=6;s<10;s++) Sg('kk',T_(7,s),{v:0.85});
+    Sg('roll',T_(7,0),{h:Array.from({length:20},(_,i)=>[i*0.5,0.35+0.035*i,0])}); Sg('swell',T_(7,6),{l:4, v:1.3}); on(T_(7,10),'mute',6*STEP);
+    // ---- 3. the drop (bars 8-15): the hook on the driven lead, half-time drums, the 808; a hit for every racer
+    on(T_(8,0),'hit',1); on(T_(8,0),'braam',-12,1.6,0.8); Sg('crash',T_(8,0),{v:1.2}); cue('the drop',T_(8,0));
+    for(let i=0;i<8;i++){ const b=8+i, r=root(i), f=HZ0(r), odd=i%2, crew=b>=CREWB, cards=b===CARDB;
+      for(const e of hook[i]){ if(e.v==='lead') Sg('lead',T_(b,e.s),Object.assign({},e.p,{v:(e.p.v||1)*1.15})); else if(e.v==='bell') Sg('bell',T_(b,e.s),Object.assign({},e.p,{v:(e.p.v||1)*0.8})); else if(e.v==='pad') Sg('pad',T_(b,e.s),Object.assign({},e.p,{cut:1000, v:(e.p.v||1)*0.8})); }
+      for(const [s,d,v] of (odd?[[0,0.7,1],[6,0.22,0.7],[10,0.45,0.9],[14,0.18,0.6]]:[[0,1.0,1],[10,0.45,0.9]])){ on(T_(b,s),'sub',f,d,v); Sg('sbass',T_(b,s),{n:r+12, l:Math.max(1,d/STEP*0.8), v:0.7, br:5}); }
+      for(const s of (odd?[0,6,10]:[0,10])) Sg('kk',T_(b,s),{v:s?0.85:1}); if(cards) for(const s of [4,8,12]) Sg('kk',T_(b,s),{v:0.8});
+      Sg('sn',T_(b,8),{k:'clap', v:1, spr:0.5}); Sg('sn',T_(b,8),{v:0.9});
+      const h=[]; for(let s=0;s<16;s++){ if(crew && s%2) continue; h.push([s, s%4===0?1:s%2?0.5:0.75, s===12&&!cards?1:0]); }
+      if(cards) for(let s=0;s<16;s++) h.push([s+0.5,0.45+0.02*s,0]); else if(!crew){ if(odd) for(const s of [14.33,14.66,15.25,15.5,15.75]) h.push([s,0.6,0]); else for(const s of [6.5,7.5]) h.push([s,0.55,0]); }
+      h.sort((a,c)=>a[0]-c[0]); Sg('hats',T_(b,0),{h}); }
+    for(const [k,c] of CAST.entries()){ const t=popT(k);
+      if(c.hero){ on(t-0.12,'whoosh',0.5,0.16,200,900); on(t+HERO_HIT,'hit',0.7); if(k) on(t,'braam',-12,1.2,0.6); cue(c.id+' lit',t+HERO_HIT); }
+      else { on(t,'hit',0.8); on(t,'tick',0.6,900+140*k); on(t+0.15,'tick',0.4,3200); Sg('sn',t+0.15,{k:'x', v:0.8}); cue('slam '+c.id,t); } }
+    Sg('rise',T_(CARDB,0),{l:16, v:1.1}); cue('the cards',T_(CARDB,0));
+    on(T_(CREWB,0),'hit',1); on(T_(CREWB,0),'glass',1,1); on(T_(CREWB,0)+0.12,'glass',0.7,2); on(T_(CREWB,0)+0.32,'glass',0.5,5); Sg('crash',T_(CREWB,0),{v:1.2}); on(T_(CREWB,0),'braam',-12,2.4,0.7); cue('the glass goes',T_(CREWB,0));
+    on(T_(CREWB,2),'whoosh',4.2,0.1,120,420); on(T_(15,8),'hit',0.7); cue('THEY WALKED OUT',T_(15,8)); Sg('swell',T_(15,12),{l:4, v:1.2});
+    // ---- 4. the breakout (bars 16-19): the pipe, the grid, the game's countdown on the beat, GO; then nothing
+    on(T_(16,0),'hit',0.9); on(T_(16,0),'whoosh',0.7,0.3,300,2400); on(T_(16,0)+0.06,'rush',BAR-0.06,0.42); on(T_(16,0)+0.06,'engine',BAR-0.06,110,260,0.3); on(T_(16,0),'sub',HZ0(-12),0.6,0.7); cue('into the pipe',T_(16,0));
+    for(let s=0;s<16;s++){ Sg('arp',T_(16,s),{n:arpN[[0,2,1,3,2,4,3,1][s%8]%arpN.length], v:1.4, br:7, d:0.13}); if(s%4===0){ Sg('kk',T_(16,s),{v:0.9}); if(s) on(T_(16,s),'sub',HZ0(0),0.25,0.4); } }
+    on(T_(17,0),'hit',1); Sg('boom',T_(17,0),{v:0.5}); on(T_(17,0),'sub',HZ0(-12),0.7,0.7); on(T_(17,0)+0.1,'engine',T_GO-T_(17,0)-0.16,82,96,0.13); Sg('pad',T_(17,0),{ns:[-12,-5,0,3], l:28, cut:520, v:0.8}); cue('out on the grid',T_(17,0));
+    on(T_(17,8),'hit',0.7); Sg('tom',T_(17,8),{f:70, v:0.9}); cue('ONE WINNER',T_(17,8));
+    for(let i=0;i<3;i++){ const t=T_(18,i*4); on(t,'beep',440,0.16,0.6); Sg('tom',t,{f:110, v:0.7+0.1*i}); on(t,'sub',HZ0(0),0.25,0.45); on(t+0.1,'engine',0.4,70+18*i,150+40*i,0.3+0.04*i); cue('beep '+(3-i),t); }
+    on(T_GO,'beep',900,0.3,0.65); on(T_GO,'hit',1); on(T_GO,'sub',HZ0(-12),0.9,1); Sg('crash',T_GO,{v:1.1}); on(T_GO+0.02,'engine',T_(19,8)-T_GO,110,360,0.6); on(T_GO,'whoosh',0.8,0.4,500,3000); cue('GO',T_GO);
+    Sg('rise',T_(19,0),{l:8, v:1.2}); on(T_(19,8),'mute',8*STEP);
+    // ---- 5. the title (bars 20-24): the hook in full, as the record has it with everything in; one last hit
+    on(T_TTL,'hit',1); on(T_TTL,'braam',-12,1.4,0.7); Sg('boom',T_TTL,{v:1}); Sg('crash',T_TTL,{v:1.3}); cue('the title',T_TTL);
+    for(let i=0;i<4;i++){ const ev=plan(G0+i), b=20+i, sb=ev.find(e=>e.v==='sbass'); for(const e of ev) Sg(e.v,T_(b,e.s),e.v==='lead'?Object.assign({},e.p,{v:(e.p.v||1)*1.1}):e.p); on(T_(b,0),'sub',HZ0(sb?sb.p.n:-12),0.6,0.8); }
+    on(T_END,'hit',1); on(T_END,'sub',HZ0(-12),1.2,1); Sg('boom',T_END,{v:1}); Sg('crash',T_END,{v:1.1}); Sg('pad',T_END,{ns:[-12,0,7,12], l:5, cut:1600, rel:0.5, atk:0.02, v:1.5}); Sg('bell',T_END,{n:24, v:0.9, d:1.2}); cue('the last chord',T_END);
+    on(LEN-0.32,'mute',1);
+    E.sort((a,b)=>a[0]-b[0]); return {E, C};
+  }
+  function scoreBus(ctx, dest, level){
+    const song=SONG_ENGINE.songs.homeTheme, sr=ctx.sampleRate, R=rng(77), live=new Set(), keep=n=>{ live.add(n); n.onended=()=>{ live.delete(n); }; return n; };
+    const G=v=>{ const n=ctx.createGain(); n.gain.value=v; return n; }, F=(type,f,q)=>{ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; return n; };
+    const Pn=v=>{ if(!ctx.createStereoPanner) return G(1); const n=ctx.createStereoPanner(); n.pan.value=v; return n; };
+    const shape=(k)=>{ const n=ctx.createWaveShaper(), c=new Float32Array(1024), d=Math.tanh(k); for(let i=0;i<1024;i++) c[i]=Math.tanh(k*(i/511.5-1))/d; n.curve=c; return n; };
+    const cmp=(th,kn,ra,at,re)=>{ const n=ctx.createDynamicsCompressor(); n.threshold.value=th; n.knee.value=kn; n.ratio.value=ra; n.attack.value=at; n.release.value=re; return n; };
+    // the desk: everything to mix; a gate for the film's two silences; glue, a limiter, a soft clip
+    const out=G(level), mix=G(0.42), gate=G(1), hp=F('highpass',27,0.7), glue=cmp(-14,10,2.4,0.012,0.22), mk=G(1.25), lim=cmp(-3,1,20,0.001,0.1), clip=shape(1.2), LAT=0.012;   // (LAT: the two compressors look ahead 6 ms each, so every voice is written that much early)
+    mix.connect(gate); gate.connect(hp); hp.connect(glue); glue.connect(mk); mk.connect(lim); lim.connect(clip); clip.connect(out); out.connect(dest);
+    // the echo (the record's own three-step ping-pong) and a hall (a seeded burst of decaying noise)
+    const echoIn=G(1), dL=ctx.createDelay(1.5), dR=ctx.createDelay(1.5), eLP=F('lowpass',3000,0.5), eHP=F('highpass',240,0.6), fb=G(song.mix.echoFb||0.4), eRet=G(0.6), pL=Pn(-0.7), pR=Pn(0.7);
+    dL.delayTime.value=dR.delayTime.value=(song.echoSteps||3)*STEP; echoIn.connect(eHP); eHP.connect(dL); dL.connect(eLP); eLP.connect(pL); eLP.connect(dR); dR.connect(pR); dR.connect(fb); fb.connect(dL); pL.connect(eRet); pR.connect(eRet); eRet.connect(mix);
+    const il=Math.floor(sr*3.0), ir=ctx.createBuffer(2,il,sr); for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<il;i++){ const u=i/il; d[i]=(R()*2-1)*Math.pow(1-u,3.2)*(i<sr*0.006?i/(sr*0.006):1); } }
+    const hallIn=G(1), conv=ctx.createConvolver(), hLP=F('lowpass',5200,0.5), hRet=G(0.5); conv.buffer=ir; hallIn.connect(conv); conv.connect(hLP); hLP.connect(hRet); hRet.connect(mix);
+    // the record's channel strips, as its own mix has them (the lead driven; the kick and the bass up for the weight)
+    const TRIM={lead:1.25, kick:1.25, bass:1.3, hats:0.8, pad:1.1, bell:0.9, fx:1.2}, ch={};
+    for(const name in song.mix.channels){ const c=song.mix.channels[name], input=G(c.level*(TRIM[name]||1)); let node=input;
+      for(const [k,a,b,q] of (c.chain||[])){ let n; if(k==='drive') n=shape(a); else if(k==='peak'){ n=F('peaking',a,q||1); n.gain.value=b; } else if(k==='hshelf'||k==='lshelf'){ n=F(k==='hshelf'?'highshelf':'lowshelf',a); n.gain.value=b; } else if(k==='trim') n=G(a); else n=F(k==='hp'?'highpass':'lowpass',a,b!=null?b:0.707); node.connect(n); node=n; }
+      if(name==='lead'){ const pre=G(3.2), dr=shape(2.6), post=G(0.42), lp=F('lowpass',5200,0.7); node.connect(pre); pre.connect(dr); dr.connect(post); post.connect(lp); node=lp; }
+      const pan=Pn(c.pan||0), es=G(c.echo||0), ss=G((c.spring||0)*0.7); node.connect(pan); pan.connect(mix); node.connect(es); es.connect(echoIn); node.connect(ss); ss.connect(hallIn);
+      let L=input, Rr=input; if(c.spread && ctx.createStereoPanner){ L=Pn(-c.spread); Rr=Pn(c.spread); L.connect(input); Rr.connect(input); }
+      const thr=G(1), thrS=G(1); thr.connect(echoIn); thrS.connect(hallIn); ch[name]={in:input, L, R:Rr, thr, thrS}; }
+    const nb=ctx.createBuffer(1,Math.floor(sr*2.5),sr); { const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=R()*2-1; }
+    const V=song.voices(ctx, {ch}, nb, {push(x){ keep(x[0]); }}, false), hz=n=>220*Math.pow(2,(n+(song.key||0))/12);
+    // the film's own voices
+    const osc=(type,f,t,stop,det)=>{ const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if(det) o.detune.value=det; keep(o); o.start(t); o.stop(stop); return o; };
+    const noise=(t,d)=>{ const n=ctx.createBufferSource(); n.buffer=nb; n.loop=true; keep(n); n.start(t,(t*0.37)%1.7); n.stop(t+d); return n; };
+    const env=(t,a,d,v,hold)=>{ const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+a); if(hold) g.gain.setValueAtTime(v,t+a+hold); g.gain.exponentialRampToValueAtTime(0.0001,t+a+(hold||0)+d); return g; };
+    const to=(g,dryV,hallV,pan)=>{ let n=g; if(pan){ const p=Pn(pan); g.connect(p); n=p; } const a=G(dryV); n.connect(a); a.connect(mix); if(hallV){ const w=G(hallV); n.connect(w); w.connect(hallIn); } };
+    const OWN={
+      sub(t,f,d,v){ const g=env(t,0.004,0.12+d*0.5,v*0.85,d*0.5), o=osc('sine',f*2.3,t,t+d+0.7), dr=shape(1.8); o.frequency.exponentialRampToValueAtTime(f,t+0.055); o.connect(g); g.connect(dr); to(dr,0.8,0); },                                 // the 808: a sine that falls into its note, driven
+      hit(t,v){ const g=env(t,0.002,0.7,v*1.2), lp=filt2('lowpass',1100,0.6); noise(t,0.9).connect(lp); lp.frequency.setValueAtTime(4200,t); lp.frequency.exponentialRampToValueAtTime(260,t+0.6); lp.connect(g); to(g,0.6,0.7);
+        const b=env(t,0.003,0.6,v*0.6), o=osc('sine',120,t,t+0.8); o.frequency.exponentialRampToValueAtTime(48,t+0.5); o.connect(b); to(b,0.8,0); const c=env(t,0.0008,0.02,v*0.3); noise(t,0.05).connect(c); to(c,0.7,0.3); },                    // an impact: a slam of low noise into the hall, a thump under it, a click on top
+      braam(t,n,d,v){ const f=hz(n), lp=filt2('lowpass',160,1.2), dr=shape(3), g=ctx.createGain(); for(const [m,dt] of [[1,-9],[1,8],[2,-5],[2,6],[3,4],[4,3]]) osc('sawtooth',f*m,t,t+d+0.7,dt).connect(lp);
+        lp.frequency.setValueAtTime(140,t); lp.frequency.exponentialRampToValueAtTime(2400,t+Math.min(0.5,d*0.4)); lp.frequency.exponentialRampToValueAtTime(520,t+d+0.5);
+        g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v*0.27,t+0.03); g.gain.setValueAtTime(v*0.27,t+d); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.6); lp.connect(dr); dr.connect(g); to(g,0.8,0.5); },                  // low brass that is not brass: five saws opening
+      drone(t,d,v){ const lp=filt2('lowpass',170,0.8), g=ctx.createGain(); for(const [n,dt] of [[-24,-6],[-24,7],[-12,3]]) osc('sawtooth',hz(n),t,t+d+0.1,dt).connect(lp); const nz=filt2('bandpass',320,0.6), ng=G(0.3); noise(t,d+0.1).connect(nz); nz.connect(ng); ng.connect(lp);
+        lp.frequency.setValueAtTime(110,t); lp.frequency.linearRampToValueAtTime(260,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v*0.3,t+1.6); g.gain.setValueAtTime(v*0.3,t+d-0.8); g.gain.linearRampToValueAtTime(0.0001,t+d); lp.connect(g); to(g,0.8,0.4); },
+      wind(t,d,v){ const g=ctx.createGain(), bp=filt2('bandpass',520,0.6); noise(t,d+0.1).connect(bp); bp.frequency.setValueAtTime(420,t); bp.frequency.linearRampToValueAtTime(700,t+d*0.5); bp.frequency.linearRampToValueAtTime(380,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.8); g.gain.setValueAtTime(v,t+d-0.5); g.gain.linearRampToValueAtTime(0.0001,t+d); bp.connect(g); to(g,0.7,0.3); },
+      neon(t,d,v){ const g=env(t,0.004,0.05,v*0.14,d), bp=filt2('bandpass',2300,3); osc('sawtooth',100,t,t+d+0.1).connect(bp); bp.connect(g); to(g,0.8,0.2,-0.2); },
+      tick(t,v,f){ const g=env(t,0.0008,0.028,v*0.2); osc('square',f||1800,t,t+0.05).connect(g); to(g,0.8,0.25,0.1); const c=env(t,0.0005,0.006,v*0.25), h=filt2('highpass',3000,0.7); noise(t,0.02).connect(h); h.connect(c); to(c,0.8,0.1); },
+      glitch(t,d,v){ const n=Math.max(2,Math.round(d/0.03)); for(let i=0;i<n;i++){ const a=t+i*d/n, g=env(a,0.001,0.012,v*0.12); osc('square',300+2600*((i*0.618+0.3)%1),a,a+0.03).connect(g); to(g,0.8,0.1,(i%2?0.5:-0.5)); } },
+      hiss(t,d,v){ const g=env(t,0.05,d,v*0.3), h=filt2('highpass',5200,0.7); noise(t,d+0.1).connect(h); h.connect(g); to(g,0.7,0.3,-0.3); },
+      geiger(t,v){ const g=env(t,0.0004,0.005,v), h=filt2('highpass',2600,0.8); noise(t,0.012).connect(h); h.connect(g); to(g,0.7,0.12,0.3); },
+      alarm(t,f,d,v){ const g=env(t,0.02,0.1,v*0.32,d-0.1), bp=filt2('bandpass',f*3,2.2), dr=shape(2); osc('square',f,t,t+d+0.1).connect(bp); osc('sawtooth',f*1.006,t,t+d+0.1).connect(bp); osc('sawtooth',f*0.5,t,t+d+0.1).connect(bp); bp.connect(dr); dr.connect(g); to(g,0.7,0.55); },   // a low two-tone klaxon, down the hall
+      glass(t,v,seed){ const Rg=rng(seed||1), g=env(t,0.001,0.5,v*0.5), h=filt2('highpass',2800,0.7); noise(t,0.6).connect(h); h.connect(g); to(g,0.7,0.6);
+        for(let i=0;i<9;i++){ const a=t+Rg()*0.22, f=1900+5200*Rg(), p=env(a,0.0008,0.12+0.3*Rg(),v*0.09); osc('sine',f,a,a+0.5).connect(p); to(p,0.7,0.6,Rg()*1.4-0.7); } },
+      whoosh(t,d,v,f0,f1){ const g=ctx.createGain(), bp=filt2('bandpass',f0,1.1); noise(t,d+0.1).connect(bp); bp.frequency.setValueAtTime(f0,t); bp.frequency.exponentialRampToValueAtTime(f1,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+d*0.7); g.gain.linearRampToValueAtTime(0.0001,t+d); bp.connect(g); to(g,0.8,0.4); },
+      rush(t,d,v){ const g=ctx.createGain(), bp=filt2('bandpass',900,0.5), lp=filt2('lowpass',140,0.7), lg=G(0.4); const n=noise(t,d+0.1); n.connect(bp); n.connect(lp); lp.connect(lg); lg.connect(g); bp.frequency.setValueAtTime(700,t); bp.frequency.linearRampToValueAtTime(1700,t+d);
+        g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.12); g.gain.setValueAtTime(v,t+d-0.12); g.gain.linearRampToValueAtTime(0.0001,t+d); bp.connect(g); to(g,0.8,0.3); },
+      engine(t,d,f0,f1,v){ const g=ctx.createGain(), lp=filt2('lowpass',650,1), dr=shape(1.6), o=osc('sawtooth',f0,t,t+d+0.1), o2=osc('square',f0*0.5,t,t+d+0.1,7); for(const x of [o,o2]){ x.frequency.exponentialRampToValueAtTime(x===o?f1:f1*0.5,t+d); x.connect(lp); }
+        const tr=ctx.createOscillator(), tg=G(0.3); tr.frequency.value=23; keep(tr); tr.start(t); tr.stop(t+d+0.1); tr.connect(tg); tg.connect(g.gain); lp.frequency.setValueAtTime(700,t); lp.frequency.linearRampToValueAtTime(1800,t+d);
+        g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.05); g.gain.setValueAtTime(v,t+Math.max(0.06,d-0.08)); g.gain.linearRampToValueAtTime(0.0001,t+d); lp.connect(dr); dr.connect(g); to(g,0.8,0.25); },     // the game's kart engine (a saw through a low-pass), with a body under it
+      beep(t,f,d,v){ const g=env(t,0.004,0.05,v*0.3,d), g2=env(t,0.004,0.1,v*0.3,d); osc('square',f,t,t+d+0.2).connect(g); osc('sine',f*0.5,t,t+d+0.3).connect(g2); to(g,0.75,0.45); to(g2,0.8,0.2); },                              // the race's own count (a square, 440 then 900), an octave under it, in the hall
+      mute(t,d){ const p=gate.gain; p.setValueAtTime(1,Math.max(0,t-0.012)); p.linearRampToValueAtTime(0,t+0.012); p.setValueAtTime(0,t+d-0.012); p.linearRampToValueAtTime(1,t+d); },                                              // silence: the desk shut for d seconds, tails and all
+    };
+    function filt2(type,f,q){ return F(type,f,q); }
+    return { out, live, play(r, base){ const t=Math.max(0,base+r[0]-LAT), n=r[1]; if(n.charCodeAt(0)===115 && n.charCodeAt(1)===46){ const f=V[n.slice(2)]; if(f) f(t, r[2]||{}, STEP, hz); } else OWN[n](t, r[2], r[3], r[4], r[5]); },
+      stop(){ for(const n of [...live]){ try{ n.onended=null; n.stop(); }catch(_){} } live.clear(); try{ out.disconnect(); }catch(_){} } };
+  }
+  const SCORE_LEVEL=0.62, AHEAD=1.0, LONG={drone:1, wind:1, rush:1, engine:1, 's.pad':1, 's.rise':1, braam:1, mute:1};   // (LONG: a voice that sounds for seconds is begun even when its start was missed)
+  // the whole cue on an OfflineAudioContext (through the game's master level), for the film's video file and for measuring it
+  async function renderScore(sr){ sr=sr||44100; const Cx=window.OfflineAudioContext||window.webkitOfflineAudioContext, ctx=new Cx(2,Math.ceil((LEN+0.6)*sr),sr);
+    const mg=ctx.createGain(); mg.gain.value=0.45; mg.connect(ctx.destination); const bus=scoreBus(ctx,mg,SCORE_LEVEL), X=compose(), E=X.E; for(const r of E) bus.play(r,0.05);
+    const buf=await ctx.startRendering(); return {buf, rows:E.length, lead:0.05, cues:X.C}; }
+  // ...and what a listener would hear, in numbers: its level, whether it clips, how quiet the two silences are, and how long after each cue (a
+  // cut, a slam, a beep, the title) its sound lands. A hit is found as the steepest rise in energy within 44 ms of its cue (2 ms hops, against the 44 ms before: a turn of the engines' throb)
+  async function measureScore(sr){ sr=sr||22050; const r=await renderScore(sr), buf=r.buf, L=buf.getChannelData(0), Rr=buf.getChannelData(1), n=L.length, hop=Math.round(sr*0.002), E=new Float32Array(Math.ceil(n/hop)+1);
+    let peak=0, clip=0; const sq=SEC.map(()=>[0,0]), sil=[[T_(7,10)+0.05,T_(8,0)-0.03,0,0],[T_(19,8)+0.05,T_TTL-0.03,0,0]];
+    for(let i=0;i<n;i++){ const a=Math.max(Math.abs(L[i]),Math.abs(Rr[i])); if(a>peak) peak=a; if(a>=0.999) clip++; const m=(L[i]+Rr[i])*0.5, t=i/sr-r.lead; E[Math.floor(i/hop)]+=m*m; if(t>=0 && t<LEN){ const q=sq[secAt(t)]; q[0]+=m*m; q[1]++; for(const s of sil) if(t>=s[0] && t<s[1]){ s[2]+=m*m; s[3]++; } } }
+    const db=x=>+(10*Math.log10(Math.max(1e-12,x))).toFixed(1), all=sq.reduce((a,q)=>[a[0]+q[0],a[1]+q[1]],[0,0]);
+    const late=t=>{ const c=Math.round((t+r.lead)*sr/hop); let best=-1, bi=c; for(let i=c-22;i<=c+22;i++){ if(i<24||i>=E.length-4) continue; let a=0,b=0; for(let k=0;k<3;k++) a+=E[i+k]; for(let k=1;k<=22;k++) b+=E[i-k]; const d=a/3-b/22; if(d>best){ best=d; bi=i; } } return +(bi*hop/sr-r.lead-t).toFixed(4); };
+    return { seconds:+(n/sr).toFixed(2), rows:r.rows, sampleRate:sr, peak:+peak.toFixed(3), peakDb:db(peak*peak), rmsDb:db(all[0]/Math.max(1,all[1])), clipped:clip, sections:SEC.map((s,i)=>({name:s.name, rmsDb:db(sq[i][0]/Math.max(1,sq[i][1]))})),
+      silences:sil.map(s=>({from:+s[0].toFixed(2), to:+s[1].toFixed(2), rmsDb:db(s[2]/Math.max(1,s[3]))})), cues:r.cues.map(c=>({name:c.name, t:c.t, late:late(c.t)})), title:{t:+T_TTL.toFixed(3), late:late(T_TTL)} }; }
+  function audioStart(){
+    if(!musicOn || !actx || actx.state!=='running' || !masterGain) return false;
+    try{ const bus=scoreBus(actx, masterGain, SCORE_LEVEL), E=compose().E; A={bus, E, i:0, t0:actx.currentTime+0.12-tNow, late:0, iv:0};
+      while(A.i<E.length && E[A.i][0]<tNow-0.02) A.i++;                                   // (opened part-way by a tool: what has gone is not played)
+      pump(tNow+4); A.iv=setInterval(()=>{ if(A) pump(actx.currentTime-A.t0+AHEAD); },200); return true; }catch(e){ fault('origin score', e); A=null; return false; }   // (written well ahead, and by a timer too: a slow frame must not make a note late)
+  }
+  // rows are written to the audio clock well ahead. One the page was too busy to write in time is played at once if it is a moment late, and left out if more
+  function pump(until){ if(!A) return; const E=A.E, now=actx.currentTime; while(A.i<E.length && E[A.i][0]<until){ const r=E[A.i++], due=A.t0+r[0]; let base=A.t0;
+      if(due<now+0.004){ A.late++; if(due<now-0.35 && !LONG[r[1]]) continue; base=now+0.004-r[0]; } try{ A.bus.play(r, base); }catch(e){ fault('origin voice', e); } } }
+  function audioStop(){ if(!A) return; stats.audio={rows:A.E.length, played:A.i, late:A.late}; const bus=A.bus; clearInterval(A.iv); A=null;
+    try{ const g=bus.out.gain, n=actx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value,n); g.linearRampToValueAtTime(0,n+0.06); }catch(_){}
+    setTimeout(()=>bus.stop(),90); }
+  // ---------- what sits over the picture, in the deck's dress: a tube's corner label and Skip, a racer's name on the game's own plate (the
+  // roster card's classes and helpers), a bar of the rest of the roster as the game's own cards, and the card the film waits on while
+  // it is made. The words and the title are in the picture itself (LOOK), so the glow and the tearing take them too ----------
+  const CSS=`
+#origin{position:fixed;inset:0;z-index:61;overflow:hidden;outline:0;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+  --bg:#0E0806;--ink:#F3E6C8;--grey:#a8957e;--red:#FF3B2F;--gold:#FFC94A;--org:#FF8A1E;--green:#3BE07A;--blue:#5b80ff;--violet:#8A4BFF;--signal:#6df2d0;
+  --mono:'Space Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;--neon:Monoton,"Arial Black",Impact,sans-serif;color:var(--ink);font-family:var(--mono);}
+#origin *{box-sizing:border-box;}
+body.origin-up #app{z-index:60;} body.origin-up #start{visibility:hidden;}
+body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,body.origin-up #start *::after{animation-play-state:paused!important;}
+#origin .og-l{position:absolute;inset:0;pointer-events:none;}
+#origin .og-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:calc(34px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 2px 0 12px;
+  font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);pointer-events:none;}
+#origin .og-live{display:flex;align-items:center;gap:8px;opacity:.8;} #origin .og-live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);} #origin .og-tc{color:var(--grey);letter-spacing:.06em;}
+#origin .og-skip{pointer-events:auto;flex:none;min-width:64px;min-height:34px;margin:0;padding:0 12px;border:0;background:none;color:var(--gold);font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;opacity:.85;}
+#origin .og-skip:focus-visible,#origin .og-play:focus-visible{outline:2px solid var(--signal);outline-offset:-2px;}
+/* a racer's name: the roster card's plate (the game's own classes, sized by the tag's width), its emblem in the stage's seal, one line of what it carries */
+#origin .og-tag{position:absolute;bottom:calc(clamp(40px,7.4vh,70px) + env(safe-area-inset-bottom,0px));width:min(66vw,292px);container-type:inline-size;opacity:0;pointer-events:none;}
+#origin .og-tag.l{left:clamp(12px,3.6vw,36px);transform-origin:0 100%;} #origin .og-tag.r{right:clamp(12px,3.6vw,36px);transform-origin:100% 100%;}
+#origin .og-tg{display:flex;align-items:stretch;gap:2.4cqw;} #origin .og-tag.r .og-tg{flex-direction:row-reverse;}
+#origin .og-seal{flex:none;position:relative;width:17cqw;display:flex;align-items:center;justify-content:center;color:var(--ca);background:var(--ca);clip-path:polygon(3.6cqw 0,100% 0,100% calc(100% - 3.6cqw),calc(100% - 3.6cqw) 100%,0 100%,0 3.6cqw);}
+#origin .og-seal::before{content:"";position:absolute;inset:1.5px;background:linear-gradient(180deg,var(--cp),var(--cd));clip-path:polygon(3.4cqw 0,100% 0,100% calc(100% - 3.4cqw),calc(100% - 3.4cqw) 100%,0 100%,0 3.4cqw);}
+#origin .og-seal svg{position:relative;width:10.4cqw;height:10.4cqw;}
+#origin .og-tag .tc-plate{position:relative;left:auto;right:auto;bottom:auto;flex:1 1 0;min-width:0;padding:3.2cqw 3.4cqw 2.6cqw;filter:drop-shadow(0 0 10px hsl(var(--h) 96% 58% / .55));}
+#origin .og-tag .tc-name{font-size:calc(10.6cqw*var(--k));} #origin .og-tag .tc-epi b{font-size:calc(5.6cqw*var(--k));} #origin .og-tag .tc-epi{height:5.4cqw;margin-top:1.5cqw;} #origin .og-tag .tc-wing{height:4.4cqw;}
+@media (orientation:landscape){ #origin .og-tag{bottom:calc(clamp(30px,10vh,60px) + env(safe-area-inset-bottom,0px));width:min(34vw,290px);} }
+/* the rest of the roster: the game's own cards, one at a time in the middle of the glass */
+#origin .og-rc{position:absolute;left:50%;top:50%;width:96px;margin:-64px 0 0 -48px;aspect-ratio:3/4;container-type:inline-size;border:1.5px solid var(--ca);border-radius:10px;background:var(--cd);overflow:hidden;visibility:hidden;
+  box-shadow:inset 0 0 0 2px var(--cd),inset 0 0 0 3px hsl(var(--h) 92% 74% / .55),0 0 16px 1px hsl(var(--h) 96% 58% / .8);}
+#origin .og-rc::before{content:"";position:absolute;inset:4px;border-radius:6px;background:radial-gradient(74% 50% at 50% 37%,var(--cw1) 0,var(--cw2) 36%,hsl(var(--w) 80% 36% / .45) 62%,hsl(var(--w) 80% 30% / 0) 100%),linear-gradient(180deg,var(--cm) 0,hsl(var(--g) 64% 30%) 40%,hsl(var(--g) 56% 12%) 100%);}
+#origin .og-rc .opsvg{position:absolute;z-index:1;left:50%;top:6cqw;width:auto;height:calc(100% - 24cqw);margin:0;transform:translateX(-50%);filter:none;}
+#origin .og-rc .optail{animation:none!important;} #origin .og-rc .opdesc,#origin .og-rc .oplock{display:none;}
+/* before it starts: the window tuning */
+#origin .og-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(90% 80% at 50% 50%,#1b1016 0%,#120a0d 60%,#0E0806 100%);text-align:center;padding:0 8vw;}
+#origin .og-load b{font:400 clamp(28px,min(10vw,8vh),60px)/1.05 var(--neon);color:#FFD15A;text-shadow:0 0 5px #FFB534,0 0 16px #FF8A1E,0 0 34px rgba(255,90,30,.65);}
+#origin .og-load span{display:flex;align-items:center;gap:8px;padding:6px 13px 6px 9px;border-radius:999px;border:1px solid #3A2A22;font:700 11px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);}
+#origin .og-load span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);}
+#origin .og-load em{display:block;width:min(62vw,280px);height:8px;background:rgba(58,42,34,.6);overflow:hidden;} #origin .og-load u{display:block;height:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ffc94a,#ff7a3c);box-shadow:0 0 10px rgba(255,170,70,.8);}
+#origin .og-play{display:none;align-items:flex-end;justify-content:center;min-height:56px;padding:13px 22px 12px;border:0;border-radius:0;background:linear-gradient(180deg,#FFE58A 0%,#FFB534 45%,#F0661F 100%);color:#1A0B04;
+  box-shadow:0 0 22px rgba(255,138,30,.45),inset 0 0 0 2px rgba(255,240,190,.6);font:400 clamp(26px,7vw,36px)/.85 var(--neon);letter-spacing:.02em;cursor:pointer;}
+#origin .og-play::after{content:"\\2192";margin-left:.25em;font:400 .8em/1 system-ui,-apple-system,sans-serif;}
+#origin.og-need .og-play{display:flex;} #origin.og-need .og-load em{display:none;} #origin.og-on .og-load{display:none;}
+`;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function mkDom(){
+    const st=document.createElement('style'); st.id='origin-css'; st.textContent=CSS; document.head.appendChild(st);
+    const el=document.createElement('div'); el.id='origin'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','The origin story: a short film. Tap, click or press Escape to skip.');
+    const tag=s=>'<div class="og-tag tc '+s+'"><div class="og-tg"><span class="og-seal"></span><div class="tc-plate"><div class="tc-name"></div><div class="tc-epi"><i class="tc-wing"></i><b></b><i class="tc-wing"></i></div></div></div></div>';
+    el.innerHTML='<div class="og-l og-cards" aria-hidden="true"></div>'+tag('l')+tag('r')+
+      '<div class="og-bar"><span class="og-live"><i></i><span>Origin</span><span class="og-tc">00:00</span></span><button class="og-skip" type="button" aria-label="Skip the film">skip ›</button></div>'+
+      '<div class="og-load"><b>origin story</b><span>Tuning</span><em><u></u></em><button class="og-play" type="button">Play</button></div>';
+    document.body.appendChild(el);
+    const q=s=>el.querySelector(s), tg=[...el.querySelectorAll('.og-tag')].map(e=>({el:e, seal:e.querySelector('.og-seal'), name:e.querySelector('.tc-name'), epi:e.querySelector('.tc-epi b'), k:-1, a:''}));
+    D={el, st, tc:q('.og-tc'), cards:q('.og-cards'), tags:tg, bar:q('.og-load u'), play:q('.og-play'), skip:q('.og-skip'), rc:[], k:{}, kd:null};
+    // Play (a page opened on ?origin=1, where sound still wants a gesture): the audio is unlocked inside this tap, and the film begins as soon as it runs (or without it, if it does not)
+    el.addEventListener('click',e=>{ if(e.target===D.play){ e.stopPropagation(); initAudio(); const my=token; setTimeout(()=>{ if(my===token && D) begin(); },1200); return; } if(performance.now()-openedAt<350) return; close('tap'); });
+    D.kd=e=>{ if(e.key==='Escape'){ e.preventDefault(); close('key'); } }; addEventListener('keydown',D.kd,true);
+    el.tabIndex=-1; try{ el.focus({preventScroll:true}); }catch(_){}
+  }
+  // the rest of the roster: sixteen other Neo racers' own cards, as the select screen deals them (cardHTML, cardDress)
+  function rosterIds(){ const ids=new Set(CAST.map(c=>c.id)), R=rng(8), list=SPERM_TYPES.filter(t=>!t.hidden && t.id!=='neoProto' && (NEO_FRONT.has(t.id)||NEO_KITS[t.id]) && !ids.has(t.id) && OP_SVG[t.id]);
+    for(let i=list.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; } return list.slice(0,16); }
+  function mkCards(list){ try{ cardSprites(); }catch(_){}
+    let h=''; for(const t of list){ let c=cardHTML(t,false);
+      (c.match(/ id="[^"]+"/g)||[]).forEach(m=>{ const k=m.slice(5,-1); c=c.split(' id="'+k+'"').join(' id="'+k+'_og"').split('url(#'+k+')').join('url(#'+k+'_og)').split('href="#'+k+'"').join('href="#'+k+'_og"'); });
+      h+='<div class="og-rc tc" data-id="'+t.id+'">'+c+'</div>'; }
+    D.cards.innerHTML=h; D.rc=[...D.cards.children].map((e,i)=>{ cardDress(e,list[i]); return {el:e, s:''}; }); stats.cards=D.rc.length; }
+  function tagFill(T2, k){ const M=S.cast[k], t=M.t, m=cardDress(T2.el,t), nm=cardName(t,m), ep=cardEpithet(t,m,false);
+    T2.seal.innerHTML=cardEmblem(m.g,'tc-em'); T2.name.innerHTML=cardNameHTML(nm); T2.name.setAttribute('style',cardNameStyle(nm)); T2.epi.textContent=ep; T2.epi.setAttribute('style',ep?cardEpiStyle(ep):'display:none'); T2.k=k; }
+  const setK=(key,val,fn)=>{ if(D.k[key]!==val){ D.k[key]=val; fn(val); } };
+  function domPose(t, o){
+    const H=_vh;
+    setK('tc',Math.floor(t),v=>{ D.tc.textContent='00:'+String(v).padStart(2,'0'); });
+    // the plates: one slot a side, the racer's own dress put on as it comes; small, under the name
+    for(const T2 of D.tags){ const side=T2.el.classList.contains('l')?-1:1, g=o.tags.find(x=>x.side===side); let a='0', tr='';
+      if(g){ if(T2.k!==g.k) tagFill(T2,g.k); const i=cl(g.v/0.1,0,1), s=eo(i); a=g.v<g.d-0.02?Math.min(i*2,1).toFixed(2):'0'; tr='translateX('+(side*(1-s)*-14).toFixed(1)+'px) skewX('+(side*(1-s)*12).toFixed(1)+'deg) scale(0.78)'; }
+      const key=a+tr; if(T2.a!==key){ T2.a=key; T2.el.style.opacity=a; T2.el.style.transform=tr; } }
+    // the cards: one on each sixteenth, big, in the middle
+    const n=D.rc.length, ci=o.card>=0 && n ? o.card%n : -1, sc=Math.min(H*0.5/128, _vw*0.6/96), s=ci>=0 ? 'scale('+sc.toFixed(3)+') rotate('+((ci%2?1:-1)*(2+3*hash(ci))).toFixed(1)+'deg)' : '';
+    setK('card',ci+'|'+s,()=>{ for(const [i,c] of D.rc.entries()){ if(i===ci){ c.el.style.transform=s; c.el.style.visibility='visible'; } else if(c.el.style.visibility){ c.el.style.visibility=''; c.el.style.transform=''; } } });
+    D.el.dataset.t=t.toFixed(2); D.el.dataset.shot=stats.shot; D.el.dataset.beat=stats.beat;
+  }
+
+  // ---------- the stage: built when the film is opened, freed when it ends ----------
+  function mkLights(sc){ const hemi=new T.HemisphereLight(0xffffff,0x202020,1), key=new T.DirectionalLight(0xffffff,0.9), rim=new T.DirectionalLight(0xffffff,0.8);
+    key.position.set(OX-26,38,OZ+48); rim.position.set(OX+34,22,OZ-44); for(const l of [key,rim]){ l.target.position.set(OX,0,OZ); sc.add(l.target); } sc.add(hemi,key,rim); return {hemi,key,rim}; }
+  const pause=()=>new Promise(r=>setTimeout(r,0));
+  // every spark and shard of the film, baked with its time: the readout going, the crack, the glass (slow: the crew's bars run in slow motion), the start
+  function bakeBursts(){ const L=[], pa=S.vault.popAt;
+    L.push([T_(4,0), [0,16.4,VFAR+1], 40, 12, 0.8, 0.4, 0, PAL.red, [0,0.2,0.9], 3]); L.push([T_(5,0), [DRUM[0]+1.2,2.4,DRUM[2]+2], 50, 9, 1.4, 0.44, 0, PAL.tox, [0.2,0.7,0.5], 5]);
+    for(let s2=0;s2<2;s2++) for(let r=0;r<NYR;r++) for(let j=0;j<NZC;j++){ const k=vialI(s2,r,j), d=[(s2?-1:1)*0.9,0.15,0.6], near=j<8;
+      L.push([pa[k], vialAt(s2,r,j), near?5:2, near?3.4:2.4, 6, near?0.4:0.3, 1, 0x5f8ea0, d, 200+k], [pa[k], vialAt(s2,r,j), 2, 2.6, 5, 0.3, 0, k%2?PAL.tox:PAL.org, d, 500+k]); }
+    S.vault.bursts=bursts(L, S.g.vault);
+    S.grid.bursts=bursts([[T_(17,0)+0.05,[0,7,-56],60,34,0.7,0.6,0,PAL.cyan,[0,0.05,1.1],9],[T_GO,[0,1.2,6],80,26,0.8,0.6,0,PAL.org,[0,0.25,-0.3],7]], S.g.grid); }
+  async function build(my, prog){
+    const t0=performance.now(), ri=renderer.info.memory; stats.geo0=ri.geometries; stats.tex0=ri.textures;
+    try{ await vicFontsWarm(); }catch(_){} await lookFonts();                                                 // (the signs are set in the page's own faces)
+    if(my!==token) return false;
+    const scene=new T.Scene(), cam=new T.PerspectiveCamera(40,1,0.6,2400), root=new T.Group(); root.position.set(OX,0,OZ); scene.add(root, cam);
+    const imp={scene:new T.Scene(), cam:new T.OrthographicCamera(-10.8,10.8,5.4,-5.4,1,300)}; imp.cam.position.set(OX-4.4,3.3,OZ+90); imp.cam.lookAt(OX-4.4,3.3,OZ); imp.L=mkLights(imp.scene);
+    S={scene, cam, root, imp, L:mkLights(scene), plane:new T.PlaneGeometry(1,1), tex:[], cans:[], mats:[], geos:[], g:{}, models:[], cast:null, blank:null, cues:[], rnd:null, bgCol:new T.Color(0x05070d), bgHex:0x05070d, aspect:_vw/Math.max(1,_vh), pxH:1000, stat:{particles:0},
+      U:{ uT:{value:0}, uPx:{value:1000}, uCam:{value:new T.Vector3()}, uAir:{value:new T.Color(0x061426)}, uAirR:{value:new T.Vector4(40,160,0.9,0)}, uTint:{value:new T.Color(1,1,1)}, uG:{value:1} },
+      grade:{exp:1, crush:0.05, sat:1, glow:0.9, thr:0.5, scan:0.2, vig:0.6, bars:0.05, fade:0, ab:0, tear:0, strobe:new T.Color(0,0,0), tone:new T.Color(0.66,0.52,1)} };
+    const rt=new T.WebGLRenderTarget(768,384,{depthBuffer:true}); rt.texture.minFilter=T.LinearFilter; rt.texture.generateMipmaps=false; S.rt=rt;
+    prog(0.08); await pause(); if(my!==token) return false;
+    buildSets(); prog(0.22); await pause(); if(my!==token) return false;
+    // the cast, one model a slice (each is a racer's whole build)
+    S.blank=mkModel('neoProto',0,true); S.models.push(S.blank); fitOf(S.blank); S.cast=[];
+    for(const [i,c] of CAST.entries()){ await pause(); if(my!==token) return false; const M=mkModel(c.id,i+1,false); M.c=c; M.boff=c.boff||0; S.models.push(M); S.cast.push(M); fitOf(M); lateProps(M); prog(0.22+0.68*(i+1)/CAST.length); }
+    // the rest of the roster (the cards), when each vial's glass goes, and every spark and shard of the film
+    { if(D) mkCards(rosterIds()); S.vault.popAt=popTimes(); bakeBursts(); mkHud(); const w=S.limbo.wall; w.material.map=S.names[0].wall; w.material.needsUpdate=true; mkPost(); }
+    cueSheet(); resetSim();
+    await pause(); if(my!==token) return false;
+    // every program compiled and every buffer sent before the clock starts: one small picture of everything at once
+    { const R=renderer; for(const M of S.models){ S.scene.add(M.o); M.o.position.set(OX,0,OZ); } for(const k in S.g) S.g[k].visible=true;
+      S.cam.position.set(OX,10,OZ+160); S.cam.lookAt(OX,10,OZ); R.setRenderTarget(S.rt); R.setClearColor(0x000000,0); R.clear(true,true,false); try{ R.render(S.scene,S.cam); for(const k in S.hud.q) S.hud.q[k].visible=true; drawPost(); }catch(e){ fault('origin warm', e); } R.setRenderTarget(null); for(const k in S.hud.q) S.hud.q[k].visible=false;
+      for(const M of S.models){ S.scene.remove(M.o); M.where=null; } for(const k in S.g) S.g[k].visible=false; }
+    stats.buildMs=Math.round(performance.now()-t0); stats.geoPeak=ri.geometries; stats.texPeak=ri.textures; stats.models=S.models.map(M=>({id:M.id, tris:M.tris})); stats.particles=S.stat.particles;
+    prog(1); built=true; return true;
+  }
+  function free(){
+    if(!S) return; const X=S; S=null; built=false;
+    for(const M of X.models){ if(M.o.parent) M.o.parent.remove(M.o); try{ disposeObject(M.o); }catch(e){ console.error(e); } M.o=null; }
+    X.root.traverse(o=>{ if(o.isInstancedMesh) o.dispose(); });
+    for(const t of X.tex) t.dispose(); for(const c of X.cans) artFreeCanvas(c); for(const m of X.mats) m.dispose(); for(const g of X.geos) g.dispose(); X.plane.dispose(); if(X.rt) X.rt.dispose(); if(X.post) for(const k of ['a','b','c']) if(X.post[k]) X.post[k].dispose();
+  }
+  function grab(){ if(saved) return; saved={ac:renderer.autoClear, cp:camera.position.clone(), cq:camera.quaternion.clone(), dbc:Object.assign({},DBC)};
+    let pr=Math.min(devicePixelRatio||1,2); if(_vw*_vh*pr*pr>4.3e6) pr=Math.sqrt(4.3e6/(_vw*_vh)); renderer.setPixelRatio(pr); renderer.autoClear=false; }
+  function release(){ if(!saved) return; const R=renderer;
+    R.setRenderTarget(null); R.autoClear=saved.ac; R.setScissorTest(false); R.setClearColor(0x1c1218); R.setViewport(0,0,_vw,_vh); R.setPixelRatio(Math.min((devicePixelRatio||1),2)*RES*menuK()); R.info.autoReset=true;
+    camera.position.copy(saved.cp); camera.quaternion.copy(saved.cq); camera.updateMatrixWorld();
+    Object.assign(DBC, saved.dbc); DBC.t=NaN;                                               // (the beat clock as it was; its next reader takes it as first sight and locks to whatever is playing)
+    saved=null; HZV.dirty=true; }
+  function draw(t){
+    const R=renderer, info=R.info; S.aspect=_vw/Math.max(1,_vh); if(S.cam.aspect!==S.aspect){ S.cam.aspect=S.aspect; S.cam.updateProjectionMatrix(); } S.pxH=_vh*R.getPixelRatio();
+    pose(t);
+    info.autoReset=false; info.reset();
+    if(S.g.vault.visible){ R.setRenderTarget(S.rt); R.setClearColor(0x000000,0); R.clear(true,true,false); R.render(S.imp.scene,S.imp.cam); R.setRenderTarget(null); }
+    R.setScissorTest(false); mkPost(); drawPost();
+    stats.calls=info.render.calls; stats.tris=info.render.triangles; info.autoReset=true;
+    stats.onStage=S.models.filter(M=>M.on).map(M=>M.id); const m=info.memory; if(m.geometries>stats.geoPeak) stats.geoPeak=m.geometries; if(m.textures>stats.texPeak) stats.texPeak=m.textures;
+  }
+  // ---------- opening, running, ending ----------
+  let lateA=0;
+  function begin(){ if(!vis||!built||playing||manual) return; D.el.classList.remove('og-need'); D.el.classList.add('og-on'); playing=true; lateA=0; p0=performance.now(); pOff=tNow; if(!audioStart()) A=null; }
+  function open(o){
+    if(vis) return ready; o=o||{}; vis=true; manual=!!o.manual; playing=false; built=false; tNow=o.t||0; const my=++token; stats.opens++; stats.freed=null; openedAt=performance.now();
+    document.body.classList.add('origin-up'); const st=$('start'); if(st) st.setAttribute('inert','');
+    mkDom(); try{ MENU_MUSIC.sync(0.3); }catch(_){}
+    const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); grab();
+    if(ORIGIN_CUT1.vis) ORIGIN_CUT1.close('other'); if(ORIGIN_CUT2.vis) ORIGIN_CUT2.close('other');
+    ready=build(my, p=>{ if(D) D.bar.style.transform='scaleX('+p.toFixed(2)+')'; }).then(ok=>{
+      if(!ok || my!==token) return false;
+      if(manual){ D.el.classList.add('og-on'); seek(tNow); draw(tNow); return true; }
+      // sound needs a gesture: one that came in by a button has had it; a page opened on ?origin=1 may not have
+      if(musicOn && !o.user){ try{ initAudio(); }catch(_){} }
+      const needs=musicOn && !(actx && actx.state==='running') && !o.user;
+      if(needs){ D.el.classList.add('og-need'); const w=setInterval(()=>{ if(my!==token || playing){ clearInterval(w); return; } if(actx && actx.state==='running'){ clearInterval(w); begin(); } },200); }
+      else begin();
+      return true; }).catch(e=>{ fault('origin', e); if(my===token) close('error'); return false; });
+    return ready;
+  }
+  function close(why){
+    if(!vis) return; vis=false; token++; playing=false; manual=false; audioStop();
+    const m0=renderer.info.memory, g0=m0.geometries, x0=m0.textures;
+    free(); release();
+    if(D){ removeEventListener('keydown',D.kd,true); D.el.remove(); D.st.remove(); D=null; }
+    document.body.classList.remove('origin-up'); const st=$('start'); if(st) st.removeAttribute('inert');
+    stats.geo1=m0.geometries; stats.tex1=m0.textures; stats.freed={why:why||'', geometries:g0-m0.geometries, textures:x0-m0.textures, at:+tNow.toFixed(2)};
+    try{ MENU_MUSIC.sync(); }catch(_){}
+  }
+  // one animation frame from the game's loop while the film is up
+  function frame(now){
+    const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize();
+    if(!built || manual || !playing) return;
+    let t=(now-p0)/1000+pOff;
+    if(!A && lateA<3 && musicOn && actx && actx.state==='running' && now-p0>150){ lateA++; tNow=cl(t,0,LEN); audioStart(); }   // (the sound came up a moment after the picture: the score joins where the film is)
+    if(A){ const lat=Math.min(0.2, actx.outputLatency||actx.baseLatency||0), ta=actx.currentTime-A.t0-lat, err=ta-t; if(Math.abs(err)>0.12){ pOff+=err; t=ta; } else pOff+=err*0.05; pump(ta+lat+AHEAD); }
+    if(t>=LEN){ close('end'); return; }
+    if(t<tNow) t=tNow;
+    seek(t); draw(t);
+  }
+  document.addEventListener('visibilitychange',()=>{ if(vis && document.hidden && !manual) close('hidden'); });
+  // a tool's picture: the film's frame at t, drawn inside an animation frame so that it is the one on the glass when the call returns
+  function drawAt(t){ return new Promise(res=>requestAnimationFrame(()=>{ try{ if(vis && built){ seek(t); draw(t); } }catch(e){ fault('origin draw', e); } requestAnimationFrame(()=>res(info())); })); }
+  function info(){ return { open:vis, built, playing, manual, t:+tNow.toFixed(3), length:+LEN.toFixed(3), shot:stats.shot, beat:vis?stats.beat:null, onStage:stats.onStage.slice(),
+      type:vis?stats.type:'', count:vis?stats.count:'', star:vis?stats.star:'', title:vis && stats.shot==='title', draw:{calls:stats.calls, triangles:stats.tris}, sim:stats.sim, stats:Object.assign({},stats),
+      tags:D?D.tags.filter(T2=>T2.k>=0 && +T2.el.style.opacity>0.5).map(T2=>({id:CAST[T2.k].id, name:T2.name.textContent.trim(), epithet:T2.epi.textContent})):[], cards:stats.cards, card:D?D.rc.findIndex(c=>c.el.style.visibility==='visible'):-1,
+      bars:{bpm:BPM, bar:+BAR.toFixed(3), step:+STEP.toFixed(3), n:NBAR}, sections:SEC.map(s=>({name:s.name, t0:+s.t0.toFixed(3), bpm:s.bpm, beats:s.n})), shots:SH.map(s=>({id:s.id, t0:+s.t0.toFixed(3), t1:+Math.min(s.t1,LEN).toFixed(3), star:s.k!=null?CAST[s.k].id:undefined})),
+      pops:CAST.map((c,k)=>({id:c.id, t:+popT(k).toFixed(3), hero:!!c.hero, len:+dwell(k).toFixed(3)})), titleAt:+T_TTL.toFixed(3), countAt:[0,4,8,12].map(x=>+T_(18,x).toFixed(3)), crewAt:+T_(CREWB,0).toFixed(3), cardsAt:[+T_(CARDB,0).toFixed(3),+T_(CARDB+1,0).toFixed(3)],
+      memory:{geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures}, audio:A?{rows:A.E.length, next:A.i, late:A.late, voices:A.bus.live.size}:stats.audio }; }
+  const enter=e=>{ if(e){ e.preventDefault(); e.stopPropagation(); } if(vis || state!=='menu') return; initAudio(); open({user:true}); };
+  for(const id of ['originbtn','originbtn2','originbtn3']){ const b=$(id); if(b) b.addEventListener('click',enter); }
+  if(/[?&]origin=1(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); open({}); },200); }
+  return { get vis(){ return vis; }, get ready(){ return ready; }, get built(){ return built; }, get stage(){ return S; }, LEN, SEC, CAST, stats, tOf, popT, shotAt, beatAt, T_, warp,
+    open, close, frame, seek, draw, drawAt, info, begin, compose, renderScore, measureScore };
+})();
+/* ============== THE ORIGIN STORY, SECOND CUT (ORIGIN_CUT2): the film as it was published then ==============
+ * Kept whole and playable (?origincut=2, and cut 2 of origin.film on the test bridge): nothing that existed is deleted. It is the block
+ * below exactly as it was published, but for its doors (the home's chip and ?origin=1 open the cut at the top). None of it runs, and nothing of
+ * it is made, until it is asked for. */
+const ORIGIN_CUT2=(function(){
+  let C=null; const film=()=>C||(C=originSecondCut());
+  if(/[?&]origincut=2(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); if(!ORIGIN.vis && !ORIGIN_CUT1.vis) film().open({}); },200); }
+  return { get vis(){ return !!C && C.vis; }, get film(){ return film(); }, frame(now){ if(C) C.frame(now); }, close(why){ if(C) C.close(why); } };
+})();
+/* ---- the second cut, as it was published (THE ORIGIN STORY, second cut): a short film, made in the game's own engine ==============
  * How the racing began, in four chapters and about a minute (63 s). This is its second cut; the first is kept below
  * (ORIGIN_CUT1, ?origincut=1).
  *   01 COLD STORAGE   night at Small Deposits Savings & Loan (the game's own bank: "your future, on ice"). The camera cranes down the
@@ -119679,7 +120736,7 @@ const SEL3D=(function(){
  *
  * Doors: the "Origin story" chips on the two home decks, ?origin=1, and origin.film on the test bridge. A tap, a click, Escape or
  * Skip ends it at any moment. */
-const ORIGIN=(function(){
+function originSecondCut(){
   const TAU=Math.PI*2, HZ=60, DT=1/HZ, NOW0=4000, OX=-4000, OZ=-4000, INK='#141016';
   const cl=(x,a,b)=>x<a?a:x>b?b:x, sm=x=>{ x=cl(x,0,1); return x*x*(3-2*x); }, mix=(a,b,u)=>a+(b-a)*u;
   const eo=x=>1-Math.pow(1-cl(x,0,1),3), ei=x=>{ x=cl(x,0,1); return x*x*x; }, back=x=>{ x=cl(x,0,1); const c=1.9; return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); };
@@ -120773,20 +121830,16 @@ body.origin-up #start,body.origin-up #start *,body.origin-up #start *::before,bo
       tags:D?D.tags.filter(T2=>T2.k>=0 && +T2.el.style.opacity>0.5).map(T2=>({id:CAST[T2.k].id, name:T2.name.textContent.trim(), epithet:T2.epi.textContent, carries:T2.carry.textContent})):[], count:D&&+D.count.style.opacity>0.3?D.count.textContent:'', cards:stats.cards,
       sections:SEC.map(s=>({name:s.name, t0:+s.t0.toFixed(3), bpm:s.bpm, beats:s.n})), pops:CAST.map((c,k)=>({id:c.id, t:+popT(k).toFixed(3), hero:!!c.hero})), titleAt:+tOf(TTL,0).toFixed(3), countAt:[24,26,28,30].map(b=>+tOf(BRK,b).toFixed(3)), cardsAt:[+tOf(MUT,CARD0).toFixed(3),+tOf(MUT,CARD1).toFixed(3)],
       memory:{geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures}, audio:A?{rows:A.E.length, next:A.i, late:A.late, voices:A.bus.live.size}:stats.audio }; }
-  // the doors: the buttons on the two home decks, and ?origin=1
-  const enter=e=>{ if(e){ e.preventDefault(); e.stopPropagation(); } if(vis || state!=='menu') return; initAudio(); open({user:true}); };
-  for(const id of ['originbtn','originbtn2','originbtn3']){ const b=$(id); if(b) b.addEventListener('click',enter); }
-  if(/[?&]origin=1(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); open({}); },200); }
   return { get vis(){ return vis; }, get ready(){ return ready; }, get built(){ return built; }, get stage(){ return S; }, LEN, SEC, CAST, stats, tOf, popT, shotAt, beatAt,
     open, close, frame, seek, draw, drawAt, info, begin, compose, renderScore, measureScore };
-})();
-/* ============== THE ORIGIN STORY, FIRST CUT (ORIGIN_CUT1): the film as it was first published ==============
+}
+/* ============== THE ORIGIN STORY, FIRST CUT (ORIGIN_CUT1): the film as it was published then ==============
  * Kept whole and playable (?origincut=1, and cut 1 of origin.film on the test bridge): nothing that existed is deleted. It is the block
- * below exactly as it was published, but for its doors (the home's chip and ?origin=1 open the cut above). None of it runs, and nothing of
+ * below exactly as it was published, but for its doors (the home's chip and ?origin=1 open the cut at the top). None of it runs, and nothing of
  * it is made, until it is asked for. */
 const ORIGIN_CUT1=(function(){
   let C=null; const film=()=>C||(C=originFirstCut());
-  if(/[?&]origincut=1(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); if(!ORIGIN.vis) film().open({}); },200); }
+  if(/[?&]origincut=1(&|$)/.test(location.search)){ const w=setInterval(()=>{ const st=$('start'); if(document.body.classList.contains('booting') || state!=='menu' || !st || st.classList.contains('hidden')) return; clearInterval(w); if(!ORIGIN.vis && !ORIGIN_CUT2.vis) film().open({}); },200); }
   return { get vis(){ return !!C && C.vis; }, get film(){ return film(); }, frame(now){ if(C) C.frame(now); }, close(why){ if(C) C.close(why); } };
 })();
 /* ---- the first cut, as it was published (THE ORIGIN STORY, first cut): a short film, made in the game's own engine ==============
@@ -123852,12 +124905,12 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
          Every action answers with the film's state (its shot and beat, who is on stage, the type on screen, what it draws and holds) and the home's. */
     'origin.film': async ({action='state', t=0, via='tool', cut=0}={})=>{
       const wait=ms=>new Promise(r=>setTimeout(r,ms)), vis=e=>!!e && (e.checkVisibility ? e.checkVisibility() : e.offsetParent!==null);
-      const first=+cut===1 || (action!=='open' && ORIGIN_CUT1.vis), OG=first ? ORIGIN_CUT1.film : ORIGIN;   // (cut 1: the first cut, kept as published; anything after its open goes to whichever is up)
+      const kept=+cut===1||+cut===2 ? +cut : action==='open' ? 0 : ORIGIN_CUT1.vis ? 1 : ORIGIN_CUT2.vis ? 2 : 0, OG=kept===1 ? ORIGIN_CUT1.film : kept===2 ? ORIGIN_CUT2.film : ORIGIN;   // (cut 1, cut 2: the earlier cuts, kept as published; anything after an open goes to whichever is up)
       let score=null;
       if(action==='open'){
         if(state==='count'||state==='race'||state==='done'){ SIM.cam=null; quitToHome(); await wait(250); }
         if(!$('select').classList.contains('hidden')) selLeave();
-        if(ORIGIN.vis) ORIGIN.close('tool'); if(ORIGIN_CUT1.vis) ORIGIN_CUT1.close('tool');
+        for(const f of [ORIGIN, ORIGIN_CUT1, ORIGIN_CUT2]) if(f.vis) f.close('tool');
         if(via==='button'){ const b=['originbtn','originbtn2','originbtn3'].map($).find(vis); if(!b) throw new Error('no origin story button is showing on the home screen'); b.click(); await ORIGIN.ready; await wait(120); }
         else await OG.open({manual:true, t:+t||0}); }
       else if(action==='seek'){ if(!OG.vis) throw new Error('the film is not open'); await OG.drawAt(+t||0); }
@@ -123866,7 +124919,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
       else if(action==='score') score=await OG.measureScore(22050);
       else if(action!=='state') throw new Error('no action "'+action+'"');
       const st=$('start');
-      return Object.assign(OG.info(), { cut:first?1:2, score, buttons:['originbtn','originbtn2','originbtn3'].filter(id=>vis($(id))), dom:!!$('origin'), css:!!$('origin-css'),
+      return Object.assign(OG.info(), { cut:kept||3, score, buttons:['originbtn','originbtn2','originbtn3'].filter(id=>vis($(id))), dom:!!$('origin'), css:!!$('origin-css'),
         home:{ state, shown:!st.classList.contains('hidden'), inert:st.hasAttribute('inert'), covered:document.body.classList.contains('origin-up'), style:document.body.classList.contains('hz')?'horizon':'classic', menuMusic:MENU_MUSIC.info().playing } });
     },
 
