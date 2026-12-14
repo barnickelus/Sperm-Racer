@@ -120072,6 +120072,7 @@ void main(){ vec2 q=abs(gl_PointCoord-0.5); float a=(vK>=1.0 ? step(q.x*1.6+q.y,
     const card=(key,tex,add)=>{ const m=new T.MeshBasicMaterial({map:tex, transparent:true, depthTest:false, depthWrite:false, blending:add===false?T.NormalBlending:T.AdditiveBlending, fog:false, opacity:0}); S.mats.push(m);
       const q=new T.Mesh(S.plane,m); q.visible=false; q.frustumCulled=false; q.userData.asp=tex.userData.asp; H.scene.add(q); H.q[key]=q; return q; };
     const ink=hexs(PAL.ink), neon={fam:NEONF, st:'400', fill:['#FFE27A','#FF8A1E'], glow:'#FF6A1E', pad:0.1};
+    { const t=typeTex(256,64,[''],{}), g=t.image.getContext('2d'), q=g.createRadialGradient(0,0,0,0,0,128); q.addColorStop(0,'rgba(8,4,6,.9)'); q.addColorStop(0.5,'rgba(8,4,6,.6)'); q.addColorStop(1,'rgba(8,4,6,0)'); g.translate(128,32); g.scale(1,0.25); g.fillStyle=q; g.fillRect(-128,-128,256,256); t.needsUpdate=true; card('shade', t, false); }   // (a shadow to set the title against the sun)
     for(const k in WORDS) card('w:'+k, typeTex(1024,256,[WORDS[k]],{fill:ink, glow:'rgba(255,138,30,.85)'}));
     for(const [i,c] of ['3','2','1','GO'].entries()) card('c:'+i, typeTex(i<3?256:512,256,[c],{fill:i<3?hexs(PAL.cyan):'#FFE27A', glow:i<3?hexs(PAL.cyan):'#FF8A1E', pad:0.04}));
     card('title1', typeTex(1024,256,['RACE WARS'],neon)); card('title2', typeTex(1024,640,['RACE','WARS'],Object.assign({k:1.02},neon)));
@@ -120290,7 +120291,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
         const front=id==='creep'?S.cam.position.z-OZ-30+mix(-60,26,Math.pow(u,1.5)):id==='crack'?VFAR+mix(4,22,u):grn>0?60:VFAR-40, crew=id==='crew', hero=id==='hero';
         const dk=id==='aisle'||id==='vial'||id==='read' ? 1 : 0, lit=hero&&tl>=HERO_HIT ? 1 : 0;
         vaultLook(t, { front, dim:dk?0.34:crew?0.2:hero?0.3:mix(0.3,0.6,grn), tint:dk?[0.1,0.13,0.26]:crew?[0.05,0.1,0.07]:hero?[0.07,0.2,0.09]:[mix(0.08,0.06,grn),mix(0.1,0.24,grn),mix(0.2,0.08,grn)], air:dk?[0.004,0.004,0.014]:[0,0.008+0.012*grn,0.002], far:dk?110:crew?100:90,
-          frost:dk?0.42:0.15, glass:dk?0.32:hero?0.5:crew?0.3:0.4, tubes:id==='aisle'?0.5:id==='vial'?0.35:id==='read'?0.22:0.06, win:dk?0.5:0.1, dust:dk?0.7:0.25, grn, smoke:hero?0.1:crew?0.07:id==='creep'?0.08*grn:0, smokeC:crew?PAL.violet:PAL.tox, glassG:hero?0.4:0.9, tideK:hero?0.45:crew?0.22:1,
+          frost:dk?0.42:0.15, glass:dk?0.32:hero?0.5:crew?0.3:0.4, tubes:id==='aisle'?0.5:id==='vial'?0.35:id==='read'?0.22:0.06, win:dk?0.5:0.1, dust:dk?0.7:0.25, grn, smoke:hero?0.05:crew?0.07:id==='creep'?0.08*grn:0, smokeC:crew?PAL.violet:PAL.tox, glassG:hero?0.4:0.9, tideK:hero?0.2:crew?0.22:1,
           back:hero?0.7:crew?0.62:id==='creep'?0.5*grn:id==='crack'?0.3*grn:0, backC:crew?PAL.org:PAL.tox, leak:leak, alarm:al });
         { const tr=T_(4,0), q=(t-tr)/(4*STEP), n=cl(Math.floor(q)+1,0,4), fl=q>=0&&q<4; let dg='4015'.split(''); for(let i=0;i<n;i++) dg[3-i]='0'; if(fl){ const i=3-Math.floor(q); if(q%1<0.5) dg[i]=String(Math.floor(hash(Math.floor(t*30)+i)*10)); }
           if(t>=tr+16*STEP && hash(Math.floor(t*15))>0.82) dg=['0','0','0','0'].map((d,i)=>hash(Math.floor(t*15)*7+i)>0.8?'8':d); paintReadout(dg.join(''), t>=tr?1:0); B.q.position.y=B.y; B.q.rotation.z=0; }
@@ -120299,7 +120300,7 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
           lights(L, 0x4a3c78, 0x000000, 0.04+0.4*k2, 0xfff0dc, 0.02+0.72*k2, lit?hue:PAL.tox, 0.9+0.5*k2+1.0*s);
           V.rimF.material.opacity=0.85*k2*(0.4+0.6*s); V.rimF.material.color.copy(LC(hue)); V.rimF.position.set(M.x,M.y+1.6,M.z-3); V.rimF.scale.set(34+30*s,3.2,1);
           if(lit){ const v=tl-HERO_HIT; hudShow('n:'+sh.k, P?0.92:(S.names[sh.k].words.length>1?0.36:0.46), (P?0:-0.5)+0.01*hx(t,9)*hit(t,sh.t0+HERO_HIT,0.25), P?-0.47:-0.3, 1, 1+0.8*(1-eo(v/0.11))); typ=S.names[sh.k].words.join(' '); o.tags.push({k:sh.k, v, d:sh.t1-sh.t0-HERO_HIT, side:1}); }
-          strobe(hue, 0.6*s); G.ab+=1.8*hit(t,sh.t0+HERO_HIT,0.16); G.tear=Math.max(G.tear,0.8*hit(t,sh.t0+HERO_HIT,0.08)); }
+          strobe(hue, 0.6*s); G.ab+=1.8*hit(t,sh.t0+HERO_HIT,0.16); G.tear=Math.max(G.tear,0.8*hit(t,sh.t0+HERO_HIT,0.08)); G.exp=0.92; }
         else if(crew){ const s=hit(t,sh.t0,0.6); lights(L, 0x3a2c60, 0x000000, 0.1, 0xffe2c0, 0.1+0.3*sm((tl-2.4)/2), PAL.org, 1.7); U.uG.value=0.03; G.exp=0.96; strobe(PAL.org,0.6*s); strobe(PAL.tox,0.4*hit(t,sh.t0+0.3,0.3)); G.ab+=1.6*s; V.glass.visible=V.swim.visible=tl<0.7;
           W('out', T_(15,8), sh.t1, P?-0.52:-0.56); }
         else lights(L, 0x202838, 0x000000, 0.2, 0x8fb4ff, 0.2, PAL.cyan, 0.5);
@@ -120335,8 +120336,8 @@ void main(){ vec2 uv=vUv; float fr=floor(uT*30.0);
           for(let i=0;i<4;i++){ const a=T_(18,i*4), b=i<3?a+4*STEP:T_(19,3); if(t>=a && t<b){ const v=t-a; hudShow('c:'+i, i<3?(P?0.36:0.16):(P?0.74:0.36), 0, P?0.46:0.5, 1, 1+0.9*(1-eo(v/0.12))); cnt=['3','2','1','GO'][i]; strobe(i<3?PAL.cyan:PAL.gold, (i<3?0.5:1)*hit(t,a,0.25)); G.ab+=(i<3?1.2:2.4)*hit(t,a,0.2); if(i===3) G.tear=Math.max(G.tear,0.8*hit(t,a,0.1)); } }
           if(go>=0){ const w=sm((go-0.1)/0.5); G.ab+=1.5*Math.sin(Math.PI*w); } }
         else { const v=tl2, s=hit(t,T_TTL,0.5), e2=1+0.5*(1-eo(v/0.16)), fl=v<0.5 ? (hash(Math.floor(v*30))>0.3?1:0.4) : 1, end=sm((t-T_END-0.25)/0.7);
-          hudShow(P?'title2':'title1', P?0.9:0.62, 0, P?0.38:0.42, fl, e2); typ='RACE WARS'; strobe(PAL.org,0.9*s); G.ab+=2.4*hit(t,T_TTL,0.3); G.tear=Math.max(G.tear,0.9*hit(t,T_TTL,0.09));
-          const ra=sm((t-T_(21,8))/0.5), ta=sm((t-T_(22,0))/0.5); hudShow('rails', (P?0.86:0.5)*(0.3+0.7*eo((t-T_(21,8))/0.5)), 0, P?-0.56:-0.46, ra, 1); hudShow('tag', P?0.82:0.44, 0, P?-0.645:-0.6, ta, 1); if(ta>0.5) typ+=' / FIRST TO THE EGG WINS.';
+          hudShow('shade', 0.86, 0, 0.42, P?0:0.9, 1); hudShow(P?'title2':'title1', P?0.9:0.62, 0, P?0.38:0.42, fl, e2); typ='RACE WARS'; strobe(PAL.org,0.9*s); G.ab+=2.4*hit(t,T_TTL,0.3); G.tear=Math.max(G.tear,0.9*hit(t,T_TTL,0.09));
+          const ra=sm((t-T_(21,8))/0.5), ta=sm((t-T_(22,0))/0.5); hudShow('rails', (P?0.86:0.36)*(0.3+0.7*eo((t-T_(21,8))/0.5)), 0, P?-0.56:-0.6, ra*(P?1:0.7), 1); hudShow('tag', P?0.82:0.44, 0, P?-0.645:-0.71, ta, 1); if(ta>0.5) typ+=' / FIRST TO THE EGG WINS.';
           strobe(PAL.org,0.7*hit(t,T_END,0.5)); G.fade=end; }
         break; }
     }
