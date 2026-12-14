@@ -74,13 +74,13 @@
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
   function buildSea(){
-    const g=new T.PlaneGeometry(40000,40000,1,1); g.rotateX(-Math.PI/2);
+    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
     const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
       vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
       float bay=step(p.y,-2000.0);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
-      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay));
+      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
       vec2 cs=p/80.0, ci=floor(cs), f=fract(cs)-0.5; float r=bwH(ci);
       f+=(vec2(bwH(ci+3.1),bwH(ci+7.7))-0.5)*0.45; f.y+=0.07*sin(uT*2.2+r*6.28);
@@ -111,7 +111,7 @@
     const g=new T.PlaneGeometry(x1-x0, z1-z0, nx, nz); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2, 0, (z0+z1)/2);
     const p=g.attributes.position;
     for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i); let y=sandY(x,Math.max(z,MAP.BW_Z1));
-      if(x>MAP.INLET_X-250) y-=(x-(MAP.INLET_X-250))*0.09; if(x<MAP.X0+700) y-=(MAP.X0+700-x)*0.09; p.setY(i, Math.max(-16,y)); }
+      if(x>MAP.INLET_X-250) y-=(x-(MAP.INLET_X-250))*0.09; p.setY(i, Math.max(-16,y)); }   // (at the Inlet the sand goes under; past Lucy the beach runs on: g8_land)
     g.computeVertexNormals();
     const P=PIERS.map(q=>`step(abs(p.x-(${q.x.toFixed(1)})),${(q.w/2+10).toFixed(1)})*step(p.y,${q.z1.toFixed(1)})`).join('+');
     const m=new T.Mesh(g, mat({key:'sand', frag:`{
@@ -152,13 +152,9 @@
       } else { c=${bwG3(0x8a7a6a)}; vec2 q=vec2(p.x+p.y, vSW.y)/vec2(26.0,13.0); c=mix(c, ${bwG3(0x6a5a50)}, max(bwLine(fract(q.y)-0.5,0.04), bwLine(fract(q.x+0.5*floor(q.y))-0.5,0.03))*0.7); }
       diffuseColor.rgb=c; }`}));
     m.name='acw-town'; add(m);
-    // the bay's marsh islands, low and green, far behind the town
-    const mr=bwRnd(0x3A45), L=[];
-    for(let i=0;i<14;i++) L.push({x:MAP.X0+800+mr()*15000, y:-1, z:MAP.BAY_Z-500-mr()*2600, s:300+mr()*900, sy:3+mr()*3, sz:150+mr()*400, ry:mr()*3, c:PICK([0x8aa070,0x9aa878,0x7a9468])});
-    batch(new T.CylinderGeometry(0.5,0.5,1,10).translate(0,0.5,0), L, {key:'marsh', ink:false});
-    // across the inlet: the next island's dunes, low, far, pale
-    const D=[]; for(let i=0;i<18;i++) D.push({x:MAP.INLET_X+1600+mr()*2200, y:-6, z:-3000+i*500+mr()*200, s:900+mr()*600, sy:40+mr()*50, sz:500+mr()*300, ry:mr(), c:PICK([0xe0c890,0xd8c088,0xc8b880])});
-    batch(bwGeo('sphlo'), D, {key:'dune', ink:false});
+    // (the bay's marshes and the island across the Inlet are the real ones now: g8_land. The painted ones that stood here
+    //  drew 32 numbers from the town's dice; they still do, so the town is laid out exactly as it always was)
+    for(let i=0;i<32;i++) rnd();
   }
 
   // ---------- THE BOARDWALK: the deck in herringbone, its pilings, the sea rail, the lamps, the benches ----------

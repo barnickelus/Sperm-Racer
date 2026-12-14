@@ -128,9 +128,21 @@
   }
 
   // ---------- LANDMARKS on land: the lighthouse at the inlet, Lucy down the shore at Margate ----------
+  // its yard, on Pacific Avenue: a lawn, a brick path to the door, a low iron fence along the avenue with a gate in it. Called
+  // from the town's blocks, once the row laid over it is left out: the ground there is cleared, then the tower's own put back
+  function lighthouseYard(){ const YD=W.lhYard, Y=MAP.TOWN_Y, x=6150, z=-900, now=NOW(); if(!YD || !HF.h) return;
+    const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; }
+    if(W.lhHF) W.lhHF();
+    const L=[{g:new T.BoxGeometry(YD[1]-YD[0]-8,1,YD[3]-YD[2]-6), m:bwM((YD[0]+YD[1])/2,Y+0.5,(YD[2]+YD[3])/2-2,1), c:now?0x8ab070:0x9ab878},
+      {g:new T.BoxGeometry(30,1.2,96), m:bwM(x,Y+0.7,-795,1), c:0xb5634a}, {g:new T.CylinderGeometry(70,70,1.1,28), m:bwM(x,Y+0.6,z,1), c:0xb5634a}];
+    for(const [a,b] of [[YD[0]+4,x-20],[x+20,YD[1]-4]]){ L.push({g:new T.BoxGeometry(b-a,2,2), m:bwM((a+b)/2,Y+14,-750,1), c:0x2a2438}, {g:new T.BoxGeometry(b-a,2,2), m:bwM((a+b)/2,Y+4,-750,1), c:0x2a2438});
+      for(let q=a;q<=b;q+=10) L.push({g:new T.BoxGeometry(1.4,17,1.4), m:bwM(q,Y+8.5,-750,1), c:0x2a2438}); hfBox(a,b,-752,-748,Y+15,2); }
+    for(const s of [-1,1]) L.push({g:new T.BoxGeometry(6,24,6), m:bwM(x+s*22,Y+12,-750,1), c:0xf0dcc0}, {g:new T.SphereGeometry(4,8,6), m:bwM(x+s*22,Y+27,-750,1), c:0xf0dcc0});
+    add(solid(bwMerge(L), 0xffffff, {key:'lhyard', inkW:0.9})); }
   function buildLighthouse(){
     const x=6150, z=-900, Y=MAP.TOWN_Y, H=560, L=[];
-    L.push({g:new T.CylinderGeometry(36,60,H,20,8), m:bwM(x,Y+H/2,z,1), c:0xffffff});
+    L.push({g:new T.CylinderGeometry(36,60,H,20,8), m:bwM(x,Y+H/2,z,1), c:0xf2d27a});   // (yellow, a black band, yellow: its colours from the 1900s on, and again today)
     P_.cyl(L,x,Y+H,z,52,10,0x3a3440,0,20); P_.cyl(L,x,Y+H+10,z,30,48,0xfff0c0,0,16); P_.dome(L,x,Y+H+58,z,34,0.8,0x3a3440); P_.spire(L,x,Y+H+84,z,4,26,0x3a3440);
     P_.box(L,x-150,x-40,Y,Y+90,z-60,z+60,0xf0dcc0,1); P_.gable(L,x-95,Y+90,z,120,130,60,0x8a3a3a,0);
     hfDisc(x,z,56,Y+H+10,1);
@@ -148,6 +160,7 @@
       g.setAttribute('color', new T.BufferAttribute(C,3)); return g.rotateZ(sd*Math.PI/2); };
     for(const s of [1,-1]){ const c=new T.Mesh(beamGeo(s), bm); beam.add(c); }
     W.beam={g:beam, m:bm}; W.lighthouse=[x,Y+H+30,z];
+    W.lhHF=()=>{ hfDisc(x,z,56,Y+H+10,1); hfBox(x-150,x-40,z-60,z+60,Y+90,1); hfBox(x-155,x-35,z-65,z+65,Y+90+36,1); };   // (its own footprint, again, once its yard is cleared)
     W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3; });
   }
   function buildLucy(){

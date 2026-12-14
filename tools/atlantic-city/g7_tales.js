@@ -87,7 +87,7 @@
     if(TL.play){ const P=TL.play; P.t-=dt; if(P.t>0) return; P.i++;
       if(P.i>=P.lines.length){ TL.play=null; return; }
       const [k, txt]=P.lines[P.i], who=birdOf(k), life=clamp(1.7+txt.length*0.052, 2.3, 5.4); if(who) say(who, txt, life); P.t=life+0.3; W.selfT=Math.max(W.selfT||0, 14); return; }
-    const free=!W.cover && !GATE.ph && !TL.talk && !TL.panel && !(W.don && W.don.talk) && !(W.finch && (W.finch.talk || W.finch.panel)) && !(W.don && W.don.sal && W.don.sal.mode==='out');
+    const free=!W.cover && !GATE.ph && !IN.room && !IN.talk && !IN.ph && !TL.talk && !TL.panel && !(W.don && W.don.talk) && !(W.finch && (W.finch.talk || W.finch.panel)) && !(W.don && W.don.sal && W.don.sal.mode==='out');
     if(!free) return; if(Math.hypot(B.r.x-O.r.x, B.r.y-O.r.y, B.r.z-O.r.z)>300) return;
     TL.bT-=dt; if(TL.bT>0) return; TL.bT=35+Math.random()*25;
     const b=banterPick(); if(!b) return; TL.recent.push(b.id); if(TL.recent.length>14) TL.recent.shift(); if(b.once) TL.done[b.id]=1;
