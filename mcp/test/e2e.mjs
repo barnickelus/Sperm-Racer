@@ -53,7 +53,7 @@ let port;
 
 await check('lists every tool', async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(t => t.name).sort(), ['page_logs', 'race_ab', 'race_alias', 'race_audio', 'race_audit', 'race_camera', 'race_drive', 'race_features', 'race_film', 'race_framing', 'race_fx', 'race_hud', 'race_light', 'race_motion', 'race_options', 'race_palette', 'race_perf', 'race_pose',
+  assert.deepEqual(tools.map(t => t.name).sort(), ['origin_film', 'page_logs', 'race_ab', 'race_alias', 'race_audio', 'race_audit', 'race_camera', 'race_drive', 'race_features', 'race_film', 'race_framing', 'race_fx', 'race_hud', 'race_light', 'race_motion', 'race_options', 'race_palette', 'race_perf', 'race_pose',
     'race_realtime', 'race_record', 'race_regress', 'race_review', 'race_season', 'race_select', 'race_setup', 'race_sheet', 'race_soak', 'race_start', 'race_state', 'race_studio', 'race_surface', 'race_warp', 'scene_close', 'scene_graph', 'scene_open', 'scene_page',
     'scene_pages', 'scene_profile', 'scene_screenshot', 'scene_stats'].sort());
 });
@@ -1822,6 +1822,96 @@ await check('free flight: with it on, a Flap press on the road and a turn carry 
   me = await you();
   assert.ok(!me.flier && !me.fly && !d.you.flight && me.total > 0.05, 'Tony the Guido is untouched: ' + JSON.stringify({ total: me.total }));
   json(await call('race_setup', { rivals: null }));
+});
+
+await check('the origin story: the film opens from the home deck and by ?origin=1, plays its four beats on its own clock with the right racers popping on the score\'s hits, a tap or Skip hands back a working home, and its scene is freed', async () => {
+  // out of whatever race the checks before left running, to the home, and in by the home deck's own button, as a player goes: it plays
+  const m0 = json(await call('origin_film', { action: 'state' })).memory;
+  const o = json(await call('origin_film', { action: 'open', via: 'button' }));
+  assert.equal(o.open, true); assert.equal(o.built, true); assert.equal(o.playing, true, 'opened by its button, it plays');
+  assert.equal(o.buttons.length, 1, 'one Origin story button shows on the home deck: ' + o.buttons);
+  assert.equal(o.home.state, 'menu'); assert.equal(o.home.shown, true, 'the home is not hidden, only covered'); assert.equal(o.home.inert, true); assert.equal(o.home.covered, true);
+  assert.ok(o.length > 60 && o.length < 80, 'sixty to eighty seconds: ' + o.length);
+  assert.deepEqual(o.sections.map(s => s.name), ['cold', 'accident', 'mutation', 'breakout', 'title']);
+  assert.ok(o.memory.geometries > m0.geometries + 40, 'its scene is built when it opens: ' + JSON.stringify([m0, o.memory]));
+  await new Promise(r => setTimeout(r, 2500));
+  const o2 = json(await call('origin_film', { action: 'state' }));
+  assert.ok(o2.t > o.t && o2.sim > 0 && o2.beat === 'cold', 'its clock runs: ' + JSON.stringify([o.t, o2.t, o2.beat]));
+  // a tap anywhere ends it: the home as it was, nothing of the film left in the page or on the GPU
+  const c = json(await call('origin_film', { action: 'tap' }));
+  assert.equal(c.open, false); assert.equal(c.dom, false); assert.equal(c.css, false); assert.equal(c.stats.freed.why, 'tap');
+  assert.deepEqual([c.home.shown, c.home.inert, c.home.covered, c.home.state], [true, false, false, 'menu'], 'the home is back as it was');
+  assert.ok(c.stats.freed.geometries > 40 && c.stats.freed.textures > 10, 'the tap freed its scene: ' + JSON.stringify(c.stats.freed));
+  assert.ok(c.memory.geometries < o.memory.geometries - 40 && c.memory.textures < o.memory.textures - 10, 'its scene is off the GPU: ' + JSON.stringify([o.memory, c.memory]));
+  // held on the tool's clock: the four beats in order, each picture a function of its time
+  json(await call('origin_film', { action: 'open' }));
+  const at = async (t) => json(await call('origin_film', { action: 'seek', t }));
+  const cast = ['hillbillyJr', 'spartan', 'juanJr', 'pharaoh', 'sledge', 'junseo', 'kingShot', 'rayBegay', 'kasiJr'], names = Object.fromEntries(json(await call('race_options')).characters.map(c => [c.id, c.name]));
+  let f = await at(3); assert.deepEqual([f.beat, f.shot], ['cold', 'ext']); assert.match(f.caption, /very small bank/);
+  f = await at(9); assert.deepEqual([f.beat, f.shot], ['cold', 'vault']); assert.deepEqual(f.onStage, ['neoProto'], 'cold storage: only the plain swimmer, in every vial');
+  f = await at(16); assert.deepEqual([f.beat, f.shot], ['accident', 'street']); assert.match(f.caption, /wrong door/);
+  f = await at(20); assert.deepEqual([f.beat, f.shot], ['accident', 'board']);
+  f = await at(24); assert.deepEqual([f.beat, f.shot], ['accident', 'flood']);
+  assert.deepEqual(f.pops.map(p => p.id), cast, 'the cast, in order');
+  let calls = 0, tris = 0; const seen = [];
+  for (const [k, p] of f.pops.entries()) {
+    const a = await at(p.t - 0.4);
+    assert.deepEqual([a.beat, a.shot, a.onStage.join()], ['mutation', 'mut' + k, 'neoProto'], 'before its POP it is a plain swimmer');
+    assert.ok(a.readout && !a.readout.on && a.readout.carries.length >= 1, 'and the readout says what it carries: ' + JSON.stringify(a.readout));
+    const b = await at(p.t + 0.8);
+    assert.deepEqual(b.onStage, [p.id], 'after it, ' + p.id);
+    assert.equal(b.readout.name, names[p.id], 'under its own name'); assert.equal(b.readout.on, true); assert.ok(b.readout.carries.length >= 2);
+    calls = Math.max(calls, b.draw.calls); tris = Math.max(tris, b.draw.triangles); if (k === 0) seen.push(b.draw);
+  }
+  f = await at(56.2); assert.deepEqual([f.beat, f.shot], ['mutation', 'mont']); assert.ok(f.stats.montage >= 20, 'the rest of the roster: ' + f.stats.montage);
+  f = await at(59.2); assert.deepEqual([f.beat, f.shot], ['breakout', 'burst']); assert.ok(f.onStage.length >= 1 && f.onStage.every(id => cast.includes(id)), 'they pour out: ' + f.onStage);
+  f = await at(64.5); assert.deepEqual([f.beat, f.shot], ['breakout', 'pipe']); assert.equal(f.onStage.length, 5, 'five of them in the pipe'); assert.match(f.caption, /looked at each other/);
+  calls = Math.max(calls, f.draw.calls); tris = Math.max(tris, f.draw.triangles);
+  f = await at(f.titleAt + 2); assert.deepEqual([f.beat, f.shot, f.title], ['title', 'title', true]);
+  assert.ok(calls < 260 && tris < 220000, 'a phone can draw it: ' + JSON.stringify({ calls, tris }));
+  // back in time: the cast is rebuilt and stepped again from nought, to the same picture
+  f = await at(f.pops[0].t + 0.8); assert.deepEqual(f.onStage, [cast[0]]); assert.deepEqual(f.draw, seen[0], 'the same frame, drawn the same');
+  // its score: no clipping, and a hit on every POP and on the title within a frame
+  const sc = json(await call('origin_film', { action: 'score' })).score;
+  assert.equal(sc.clipped, 0); assert.ok(sc.peak < 0.9 && sc.rmsDb > -32 && sc.rmsDb < -16, 'its level: ' + JSON.stringify([sc.peak, sc.rmsDb]));
+  for (const p of sc.pops.concat([sc.title])) assert.ok(p.late >= -0.005 && p.late < 0.034, 'the hit lands on the POP: ' + JSON.stringify(p));
+  // shown again, the same pictures: Skip hands the home back, and nothing more is left behind than the showing before left
+  // (what stays after a first showing is what the racers' kits keep for themselves once drawn, as after any race with them in it)
+  const m2 = json(await call('origin_film', { action: 'close' })).memory;
+  json(await call('origin_film', { action: 'open' }));
+  for (const p of f.pops) await at(p.t + 0.8);
+  await at(64.5);
+  const e = json(await call('origin_film', { action: 'skip' }));
+  assert.equal(e.open, false); assert.equal(e.stats.freed.why, 'tap'); assert.deepEqual([e.home.shown, e.home.inert, e.home.covered], [true, false, false]);
+  assert.ok(e.stats.freed.geometries > 40 && e.memory.geometries <= m2.geometries + 5 && e.memory.textures <= m2.textures + 5, 'another showing leaves nothing more behind (a showing holds some 57 geometries and 28 textures): ' + JSON.stringify([m2, e.memory, e.stats.freed]));
+  json(await call('race_setup', { course: 'Ophelia', character: 'kasiJr', difficulty: 'medium', seed: 3 }));
+  const r = json(await call('race_start')); assert.equal(r.state, 'race');
+  const d = json(await call('race_drive', { seconds: 3 })); assert.ok(d.you.distance > 100, 'and the race runs: ' + d.you.distance);
+  // ?origin=1: a visitor's own page opens straight into it (waiting on a tap for its sound where the browser asks for one); a plain visit never does
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), at2 = port || json(await call('scene_pages')).port;   // (the server's own port, when this check runs without the one that reads it)
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('sr_seen_home', '1'); } catch (_) {} });
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', x => errs.push(x.message));
+    await p.goto(`http://localhost:${at2}/index.html`, { waitUntil: 'load', timeout: 120000 });
+    await p.waitForFunction(() => { const s = document.getElementById('start'); return s && !s.classList.contains('hidden') && !document.body.classList.contains('booting'); }, null, { timeout: 120000 });
+    await p.waitForTimeout(2500);
+    assert.equal(await p.evaluate(() => !!document.getElementById('origin')), false, 'a plain visit does not play it');
+    const vis = await p.evaluate(() => ['originbtn', 'originbtn2', 'originbtn3'].filter(id => { const x = document.getElementById(id); return x && x.checkVisibility(); }));
+    assert.equal(vis.length, 1, 'one door on the home at the owner\'s phone size: ' + vis);
+    await p.goto(`http://localhost:${at2}/index.html?origin=1`, { waitUntil: 'load', timeout: 120000 });
+    await p.waitForSelector('#origin.og-on, #origin.og-need', { timeout: 180000 });
+    if (await p.evaluate(() => document.getElementById('origin').classList.contains('og-need'))) await p.click('#origin .og-play');
+    await p.waitForFunction(() => { const x = document.getElementById('origin'); return x && x.classList.contains('og-on') && +x.dataset.t > 0.3; }, null, { timeout: 120000 });
+    assert.equal(await p.evaluate(() => document.getElementById('origin').dataset.beat), 'cold');
+    await p.waitForTimeout(500);
+    await p.click('#origin .og-skip');
+    await p.waitForFunction(() => !document.getElementById('origin'), null, { timeout: 30000 });
+    assert.deepEqual(await p.evaluate(() => { const s = document.getElementById('start'); return [s.classList.contains('hidden'), s.hasAttribute('inert'), document.body.classList.contains('origin-up')]; }), [false, false, false], 'and Skip hands the home back');
+    assert.deepEqual(errs, [], 'no page errors on the visitor\'s page');
+  } finally { await b.close(); }
 });
 
 await check('no page errors through all of it', async () => {
