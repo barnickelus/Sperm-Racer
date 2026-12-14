@@ -154,7 +154,7 @@
     const tag=(p, txt, op, must)=>place(p, txt, Object.assign({sz:11, wt:700, edge:2}, op||{}), SIDES, must);
     // first every mark is put down and its room kept, then the names find room among them: Tony's (or Vinny's) first, then the pipe, the errand, the people, the other bird, the sights
     // the two of them: where their arrows go
-    const BD=W.birds.map(Bd=>{ const r=Bd.r, mine=Bd===me(), p=at(r.x, r.z); g2m(r.x+Math.sin(r.head)*80, r.z+Math.cos(r.head)*80, q); const p2=amS(q[0], q[1], [0,0]);
+    const BD=W.birds.map(Bd=>{ const r=Bd.r, mine=Bd===me(), xz=inXZ(Bd), p=at(xz[0], xz[1]); g2m(xz[0]+Math.sin(r.head)*80, xz[1]+Math.cos(r.head)*80, q); const p2=amS(q[0], q[1], [0,0]);
       const m=16, off=p[0]<m || p[0]>w-m || p[1]<m || p[1]>h-m, x=clamp(p[0], m, w-m), y=clamp(p[1], m, h-m), sz=mine?11:8.5;
       B.push([x-sz-2, y-sz-2, x+sz+2, y+sz+2]); return {Bd, mine, x, y, sz, off, rot:off ? Math.atan2(p[1]-y, p[0]-x) : Math.atan2(p2[1]-p[1], p2[0]-p[0])}; });
     // the people they know, and the pipe, glowing
@@ -165,7 +165,7 @@
     if(W.mac) P.push([at(W.mac.x, W.mac.z), now ? 'Dee' : 'Mac', '#8a5a32']);
     for(const [p, , c] of P) if(c) dot(p, c);
     // sights found (Lucy and the lighthouse are starred where they really stand)
-    const SG=[]; for(const s of SIGHTS){ if(W.sights[s.id]==null || !s.at || /lucy|lighthouse/.test(s.id)) continue; const a=s.at(); if(!a) continue; const p=at(a[0], a[2]);
+    const SG=[]; for(const s of SIGHTS){ if(W.sights[s.id]==null || !s.at || s.inside || /lucy|lighthouse/.test(s.id)) continue; const a=s.at(); if(!a) continue; const p=at(a[0], a[2]);
       g.font=amFont(S, 13, 700); g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=3; g.strokeStyle=S.halo; g.strokeText('★', p[0], p[1]); g.fillStyle='#d09a20'; g.fillText('★', p[0], p[1]); B.push([p[0]-6, p[1]-6, p[0]+6, p[1]+6]); SG.push([p, s.name]); }
     // the next errand: a red pin, bobbing
     const J=amJob(); let JP=null; if(J && J.pin){ const p=at(J.pin[0], J.pin[2]), y=p[1]-Math.abs(Math.sin(t*3))*4;
@@ -192,7 +192,7 @@
   const amKmin=()=>Math.min(AM.w/(ACMAP.box[2]-ACMAP.box[0]), AM.h/(ACMAP.box[3]-ACMAP.box[1]));
   const amKtown=()=>clamp(Math.max(AM.w, AM.h*1.2)/6500, amKmin(), AM.w/900);
   function amClampV(){ const b=ACMAP.box; AM.cu=clamp(AM.cu, b[0], b[2]); AM.cv=clamp(AM.cv, b[1], b[3]); }
-  function amCentre(){ const r=me().r, o=g2m(r.x, r.z); AM.cu=o[0]; AM.cv=o[1]+90/AM.k*0.6; amClampV(); AM.dirty=true; }
+  function amCentre(){ const xz=inXZ(me()), o=g2m(xz[0], xz[1]); AM.cu=o[0]; AM.cv=o[1]+90/AM.k*0.6; amClampV(); AM.dirty=true; }
   function amZoomAt(sx, sy, f){ const k2=clamp(AM.k*f, amKmin()*0.92, AM.w/900); if(Math.abs(k2-AM.k)<1e-9) return;
     const u=AM.cu+(sx-AM.w/2)/AM.k, v=AM.cv-(sy-AM.h/2)/AM.k; AM.k=k2; AM.cu=u-(sx-AM.w/2)/k2; AM.cv=v+(sy-AM.h/2)/k2; amClampV(); AM.dirty=true; }
   function amBtn(m){ if(m==='x'){ mapShow(false); return; }

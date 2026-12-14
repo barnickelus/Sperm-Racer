@@ -774,6 +774,18 @@ tool('race_select', {
   return ok(...out);
 });
 
+tool('origin_film', {
+  title: 'The origin story (the short film)',
+  description: 'The game\'s origin-story film (ORIGIN in index.html): how the racing began, in four beats on one deterministic clock. action "open" opens it held on this tool\'s clock at t seconds (via "button": by the home screen\'s own Origin story button, as a player does, and it plays); "seek" draws its picture at t; "state" reads it (shot, beat, who is on stage, the caption and readout, draw calls, what it holds); "tap" and "skip" end it as a player does; "close" ends it; "score" renders its score offline and measures it (level, clipping, how late each hit lands after its POP).',
+  inputSchema: { page: pageArg, action: z.enum(['open', 'seek', 'state', 'tap', 'skip', 'close', 'score']).default('state'), t: z.number().min(0).optional().describe('film seconds (open, seek)'),
+    via: z.enum(['tool', 'button']).default('tool'), screenshot: z.boolean().default(false).describe('also return the whole page as it shows (headless pages)') },
+}, async ({ page, screenshot, ...a }) => {
+  const p = pick(page, 'origin.film');
+  const out = [text(await call(p, 'origin.film', a, 240000))];
+  if (screenshot && p.headless && p.headless.tab) { const buf = await p.headless.tab.screenshot({ type: 'jpeg', quality: 82 }); out.push({ type: 'image', data: await fit(p, buf.toString('base64')), mimeType: 'image/jpeg' }); }
+  return ok(...out);
+});
+
 tool('race_camera', {
   title: 'Point the camera',
   description: 'mode "free" puts the camera at a world point `from`, looking at `at` (or round a hazard by index). mode "chase" is the game\'s own camera. mode "photo" orbits one racer relative to its heading — azimuth 0 = in front looking at its face, 90 = its left side, 180 = behind — at elevation degrees and distance units (a racer\'s head is ~7 units long), aimed `height` above its origin. Use photo to inspect a character model; then scene_screenshot.',
