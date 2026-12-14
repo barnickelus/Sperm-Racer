@@ -55,7 +55,7 @@
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
@@ -84,8 +84,12 @@
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'); el.textContent='Snacks '+H.food+' · '+money(purse());
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(NOW()?' in today’s money':'')+(H.best?'. Best find: '+H.best.name+'.':'.');
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW();
+    // (today, what they still carry from 1927 is shown beside today's money: the old purse, and any keepsakes)
+    const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
+    el.textContent='Snacks '+H.food+' · '+money(purse())+old;
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?' in today’s money'+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
@@ -121,7 +125,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, or the bank's book, whichever is open: g7_tales, g5_time)
+      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k) && !pawnAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, or the bank's book, whichever is open: g7_tales, g9b_pawn, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);

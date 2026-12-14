@@ -48,6 +48,13 @@
     {id:'love',    w:c=>!c.now && c.open && !c.note ? 2.5 : 0, L:[['v','Finch keeps lookin’ up the boards at that taffy girl.'],['t','Somebody oughta help that fella.'],['v','Somebody with wings.']]},
     {id:'purse',   w:c=>!c.now && c.open && c.purse>=100 ? 3 : 0, L:[['v','We’re carryin’ a lot of loose change, Tony.'],['t','Bank it before some gull gets ideas.'],['v','YOU’RE a gull.'],['t','Exactly.']]},
     {id:'purse0',  w:c=>!c.now && !c.open && c.purse>=100 ? 2 : 0, L:[['t','What do birds do with money, Vin?'],['v','Find a fella who’ll keep it for us. And talks bird.']]},
+    // the pawn shop over the pipe, and old things to bring it
+    {id:'pawn0',   w:c=>c.now && !c.pawnMet ? (c.old ? 4 : 1.5) : 0, L:[['t','See the three gold balls over that shop by the pipe, Vin? That’s a pawn shop.'],['v','They buy old stuff. Gold. Coins.'],['t','Everything we carry from ’27 is old over here.']]},
+    {id:'pawnold', w:c=>c.now && c.pawnMet && c.old ? 3 : 0, L:[['v','Tony, we’re still carryin’ 1927 money.'],['t','Then let’s see the lady with the loupe.']]},
+    {id:'pawn27',  w:c=>!c.now && c.pawnMet ? 2.5 : 0, L:[['v','That pawn lady over the pipe pays a buck fifty for a nickel.'],['t','And here a nickel buys a frankfurter.'],['v','So we eat later. Pick up nickels now.']]},
+    {id:'pawn27g', w:c=>!c.now && c.gate && !c.pawnMet && c.purse>=25 ? 2 : 0, L:[['t','Vin, over the pipe I seen a shop with three gold balls over the door.'],['v','A pawn shop. They buy old stuff.'],['t','Everything here is old stuff, Vin.'],['v','Tony... you’re a genius. Don’t let it go to your head.']]},
+    {id:'keep27',  w:c=>!c.now && c.pawnMet && c.keepN<3 ? 1.5 : 0, L:[['t','People leave all kinds of things in them big old buildings.'],['v','The lighthouse. The elephant. The Sultana. Let’s have a look-see.']]},
+    {id:'bills',   w:c=>!c.now && c.pawnMet && c.purse>=100 ? 1.5 : 0, L:[['v','Hang onto the paper money, Tony. The big bills.'],['t','Why?'],['v','Come July of ’29 they make ’em small. Then the big ones are antiques.']]},
     {id:'shut',    w:c=>c.now && c.open && !c.match ? 3 : 0, L:[['t','Our money’s sittin’ in a shut bank, Vin.'],['v','Nobody left who talks bird.'],['t','We gotta fix that. Back in ’27.']]},
     {id:'trust',   w:c=>c.now && c.match ? 2 : 0, L:[['v','The trust says we’re worth plenty now.'],['t','Compound interest, Vin. Eighth wonder of the world.']]},
     {id:'guide',   w:c=>c.now && c.claims ? 1.5 : 0, L:[['t','That tour fella’s tellin’ stories about us again.'],['v','Half of ’em are even true.']]},
@@ -77,7 +84,7 @@
 
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
     return { now, S, lots:S.lots.length, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
-      purse:now ? (H.centsNow|0) : (H.cents|0), don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
+      purse:now ? (H.centsNow|0) : (H.cents|0), old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
     for(const b of BANTER){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
@@ -107,6 +114,7 @@
       else if(!S.macUp) L.push('Somebody’s been bringing the old soldier his supper. Birds, he says!');
       else L.push('The old soldier says he’s opening a soup kitchen. With what, I’d like to know!');
       if(S.lots.length) L.push('Somebody bought a lot on the boards for a gull and a crow. The town’s gone mad.');
+      L.push('Some swell left his spyglass up the lighthouse stairs. Two hundred steps, and he forgets it at the top!', 'The bandleader at the Sultana keeps losing his records. Dropped one right off the bandstand.');
     } else {
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
       if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! Now they’re millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
@@ -114,6 +122,7 @@
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
       if(!S.deeN) L.push('Be nice to Dee by the boards. She looks out for everybody.');
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');
+      L.push('The pawn shop by the pipe pays crazy money for old coins. Silver ones especially.', 'Three gold balls over a door means pawn shop. Always has.');
     }
     return L.length ? anyOf(L) : null; }
 

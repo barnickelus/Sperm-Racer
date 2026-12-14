@@ -17,6 +17,9 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | HABS-B | Blenheim Hotel, HABS NJ-864: https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf |
 | NPS | National Park Service, resorts and recreation, chapter 4: https://npshistory.com/publications/new-jersey/resorts-recreation/chap4.htm |
 | MB | Wikipedia, Marlborough-Blenheim Hotel (its demolition; looked up again by a web search, not read in full): https://en.wikipedia.org/wiki/Marlborough-Blenheim_Hotel |
+| S28 | Wikipedia, Series of 1928 (U.S. currency), the first small-size notes (found by a web search, not read in full): https://en.wikipedia.org/wiki/Series_of_1928_(U.S._Currency) |
+| APX | APMEX, the history of small-size notes and of 90% silver coins (found by a web search, not read in full): https://learn.apmex.com/learning-guide/history/about-us-currency-small-sized-notes/ and https://learn.apmex.com/learning-guide/history/the-history-of-90-precent-silver-coins/ |
+| GS | Greysheet, 1927 Peace dollar and large-size 1923 silver certificate prices (found by a web search, not read in full): https://www.greysheet.com/coin-prices/item/1927-united-states-peace-dollar/7895 and https://www.greysheet.com/prices/sp/united-states-paper-money-silver-certificates-large/9212/1923 |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
 
 ## The land around the town
@@ -95,6 +98,29 @@ Survey's description of the Marlborough-Blenheim [HABS-B]:
 The real Blenheim was imploded in the fall of 1978, after a preservation group won a short stay for its rotunda; one
 listing gives 1979, so the year is **uncertain** [MB]. The game keeps its Sultana standing today as a casino: slot
 machines in the old lobby and a bar under the dome. That is invented too.
+
+## Old money, and the pawn shop today (invented)
+
+Low Tide Pawn & Coin, its pawnbroker and its prices are the game's own. The shop stands on the boards over the pipe, in
+today's town only. What she says about the money of 1927 follows these sources:
+
+- The paper money of 1927 was the large size. The smaller notes we use now, Series 1928, reached the Federal Reserve
+  banks on July 10, 1929, and the big ones went out of use after that [S28, APX]. Collectors call the big notes "horse
+  blankets" [GS]. The framed bill in the shop says "series of 1923", the last large one-dollar note [GS].
+- The coins in a 1927 pocket: the Buffalo nickel (1913 to 1938, no silver in it), the Mercury dime (1916 to 1945), the
+  Standing Liberty quarter (1916 to 1930) and the Peace dollar (1921 to 1928, and again 1934 to 1935). Dimes, quarters
+  and dollars were 90% silver; dimes and quarters stayed silver until 1964 [APX].
+- A Peace dollar holds about 0.77 of an ounce of silver; worn 1927 ones sell a little above their silver, and fine ones
+  for much more [GS]. A large 1923 dollar note sells for about $25 and up, by condition [GS].
+
+The game's offers are rounded and fixed, and are not a price guide: a nickel $1.50, a dime $4, a quarter $11, a silver
+dollar $50, big paper money thirty times its face, loose change twenty times its face, a gold pocket watch $650, a
+string of pearls $300, an old-cut diamond ring $1,500. The three keepsakes (a brass spyglass on the lighthouse's top
+landing, a silver souvenir spoon in Lucy's hall, a dance record on the Sultana's bandstand) are invented, and so are
+their prices: $120, $45 and $35. Silver and collector prices move from year to year.
+
+The shop buys things from 1927, the game's past. The year 1929 comes in only as the year the big bills went out; the
+crash of October 1929 is left for later.
 
 ## What was left out, for now
 
