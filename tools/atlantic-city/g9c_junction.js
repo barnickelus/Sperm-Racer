@@ -55,8 +55,8 @@
         const sw=jnSwirl(G, m, R.ox+px+s*6, R.oz+pz+c*6, cy, Math.cos(m.a), -Math.sin(m.a), JN.PR-1.5); sw.position.set(px+s*6, cy, pz+c*6); sw.rotation.y=m.a+Math.PI; G.add(sw);
         glow(G, px-s*8, cy, pz-c*8, 120, 0.42);
         // the plate over it: bronze, the year cast in it, and what the year was
-        pic(G, 56, 22, signTex('jnplate:'+m.label, m.label, {w:512,h:200,bg:'#6a4422',fg:'#f6e0a0',inner:'#c89a5a'}), (RJ-1.5)*s, cy+JN.PR+20, (RJ-1.5)*c, m.a+Math.PI);
-        pic(G, 70, 8, signTex('jnsub:'+m.label, m.sub, {w:1024,h:118,bg:'#2a2422',fg:m.css}), (RJ-1.5)*s, cy+JN.PR+6, (RJ-1.5)*c, m.a+Math.PI);
+        pic(G, 56, 22, signTex('jnplate:'+m.label, m.label, {w:512,h:200,bg:'#6a4422',fg:'#f6e0a0',inner:'#c89a5a'}), (RJ-4.5)*s, cy+JN.PR+20, (RJ-4.5)*c, m.a+Math.PI);   // (off the wall: flat plates on a round wall would sink their ends into the brick)
+        pic(G, 62, 7.2, signTex('jnsub:'+m.label, m.sub, {w:1024,h:118,bg:'#2a2422',fg:m.css}), (RJ-4.5)*s, cy+JN.PR+6, (RJ-4.5)*c, m.a+Math.PI);
       } else {
         // bricked up, with a guess chalked on it
         F.push({g:new T.CircleGeometry(JN.PR-1,24), m:bwM(px+s*4,cy,pz+c*4,1,1,1,0,m.a+Math.PI,0), c:0x5a3428});

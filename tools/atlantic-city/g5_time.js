@@ -197,7 +197,7 @@
     hfBox(F.x-26, F.x+26, F.z-22, F.z+2, y+60.2, 1);
     if(Y89()){
       // 1989: the old window is a land office; Leopold's son keeps it, and keeps the deeds his father signed
-      const a=makeBooth({wall:0xf4ece0, trim:0x7a2a4a, roof:0x7a2a4a, awn:0x2fb8b8}, false, [S.match ? 'FINCH & WREN LAND' : 'FINCH LAND & TITLE','#7a2a4a','#f6f0e8'], ['SINCE 1927\nWE BUY • WE SELL','#f4ece0','#7a2a4a']); a.position.set(F.x,y,F.z); F.root.add(a);
+      const a=makeBooth({wall:0xf4ece0, trim:0x7a2a4a, roof:0x7a2a4a, awn:0x2fb8b8}, false, ['SINCE 1927','#7a2a4a','#f6f0e8'], [S.match ? 'FINCH & WREN\nLAND' : 'FINCH LAND\n& TITLE','#f4ece0','#7a2a4a']); a.position.set(F.x,y,F.z); F.root.add(a);
       put('walter', makeWalter(), F.x, F.z-9, 0, 'desk');
     } else if(now){
       // (both ways it could have gone are built, and the record says which one stands)
