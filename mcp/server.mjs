@@ -778,7 +778,7 @@ tool('origin_film', {
   title: 'The origin story (the short film)',
   description: 'The game\'s origin-story film (ORIGIN in index.html): how the racing began, in four beats on one deterministic clock. action "open" opens it held on this tool\'s clock at t seconds (via "button": by the home screen\'s own Origin story button, as a player does, and it plays); "seek" draws its picture at t; "state" reads it (shot, beat, who is on stage, the caption and readout, draw calls, what it holds); "tap" and "skip" end it as a player does; "close" ends it; "score" renders its score offline and measures it (level, clipping, how late each hit lands after its POP).',
   inputSchema: { page: pageArg, action: z.enum(['open', 'seek', 'state', 'tap', 'skip', 'close', 'score']).default('state'), t: z.number().min(0).optional().describe('film seconds (open, seek)'),
-    via: z.enum(['tool', 'button']).default('tool'), cut: z.number().int().min(0).max(2).default(0).describe('1: the first cut, kept as published (open); 0 or 2: the current cut'),
+    via: z.enum(['tool', 'button']).default('tool'), cut: z.number().int().min(0).max(3).default(0).describe('1, 2: the first and second cuts, kept as published (open); 0 or 3: the current cut'),
     screenshot: z.boolean().default(false).describe('also return the whole page as it shows (headless pages)') },
 }, async ({ page, screenshot, ...a }) => {
   const p = pick(page, 'origin.film');
