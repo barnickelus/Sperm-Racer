@@ -136,7 +136,7 @@
     const loose=(H.cents|0)-oldFace(O); if(loose>0) L.push({k:'loose', n:1, name:'Old loose change, '+money(loose), c:loose*LOOSE_BUY});
     for(const id of H.keep||[]){ const q=KEEPS[id]; if(q) L.push({k:id, n:1, name:q.name.charAt(0).toUpperCase()+q.name.slice(1), c:q.buy, keep:1}); }
     return L; }
-  const money=c=>'$'+(c/100).toFixed(2);
+  const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});   // (with commas: a lot sold in 1989 fills a purse with millions)
   const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
   function findTake(it, B){
     const k=it.k, r=B.r; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;

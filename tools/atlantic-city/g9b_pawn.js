@@ -113,7 +113,7 @@
   };
   PWR.band=()=>0.12;
   // the shop front, today: the three gold balls on a bracket over the sign, the windows, the door
-  PWR.doorsMake=function(R){ R.doors=[]; const P=W.pawnAt; if(!NOW() || !P) return;
+  PWR.doorsMake=function(R){ R.doors=[]; const P=W.pawnAt; if(!TODAY() || !P) return;
     const Y=MAP.TOWN_Y, x=(P.x0+P.x1)/2, zf=P.z, bx=P.x0+14, F=[];
     F.push({g:new T.BoxGeometry(2.4,2.4,30), m:bwM(bx,Y+140,zf+15,1), c:0x2a2034}, {g:new T.BoxGeometry(1.6,12,1.6), m:bwM(bx,Y+133,zf+3,1,1,1,0.9,0,0), c:0x2a2034},
       {g:new T.BoxGeometry(16,1.6,1.6), m:bwM(bx,Y+138,zf+28,1), c:0x2a2034});

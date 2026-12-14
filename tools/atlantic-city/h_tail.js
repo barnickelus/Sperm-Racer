@@ -88,7 +88,7 @@
     // (today, what they still carry from 1927 is shown beside today's money: the old purse, and any keepsakes)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
     el.textContent='Snacks '+H.food+' · '+money(purse())+old;
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?' in today’s money'+(c27?', and '+money(c27)+' of 1927 money':''):'')
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(Y89()?' in modern money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
       +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
@@ -157,7 +157,7 @@
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit();
     buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
-    if(NOW()) buildHotelsNow(); else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
+    if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime(); buildMap(); buildTales();

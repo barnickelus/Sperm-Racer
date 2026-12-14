@@ -83,11 +83,11 @@
     {id:'idle2',   w:()=>0.6, L:[['v','Tony. Your feathers are a mess.'],['t','It’s called windswept. Look it up.']]} ];
 
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
-    return { now, S, lots:S.lots.length, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
+    return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
       purse:now ? (H.centsNow|0) : (H.cents|0), old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
-    for(const b of BANTER){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
+    for(const b of (c.y89 ? BANTER_89 : BANTER)){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
     if(!sum) return null; let x=Math.random()*sum; for(const [b,w] of L){ x-=w; if(x<=0) return b; } return L[L.length-1][0]; }
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   function banterTick(dt){ const B=me(), O=mate(); if(!O) return;
@@ -102,6 +102,7 @@
 
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
   function peopleHint(){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
+    if(Y89()) return anyOf(hints89(S));
     if(!now){
       if(!S.open) L.push('They say the clerk at the Penny Savings talks to the gulls like they’re customers.', 'Old Finch at the savings window? Chats with pigeons. Harmless.');
       else if(!S.note) L.push('Poor Mr. Finch. Sweet on the taffy girl and too shy to say boo.');
@@ -141,6 +142,7 @@
   function buildTales(){
     const now=NOW(), y=sandY(MACP.x, MACP.z);
     TL.talk=null; TL.panel=false; TL.play=null; TL.bT=Math.max(TL.bT, 30); macShow(false);
+    if(Y89()){ W.mac=null; return; }   // (1989: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
     const M=W.mac={ x:MACP.x, z:MACP.z, y, hd:-0.2, root:new T.Group(), fig:null, glow:null, speaking:false, hello:-99, called:false };
     M.root.name='acw-tales'; add(M.root);
     const fig=M.fig=now ? makeDee() : makeMac(); fig.root.position.set(M.x, y, M.z); fig.root.rotation.y=M.hd; M.root.add(fig.root);

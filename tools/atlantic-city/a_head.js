@@ -34,8 +34,11 @@ const ACW=(function(){
   const W={ on:false, built:false, root:null, t:0, now:0, last:0, birds:[], me:0, saved:null, hud:null, keysDown:new Set(), pressed:new Set(),
     hour:16.5, night:0, dayK:1, cam:{ yaw:0, pitch:0.18, dist:120, dyaw:0, dpitch:0, drag:null, dragT:-9, mode:0, zoom:1, lx:0, ly:0, lz:0, init:false },
     sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1927' };
-  // which Atlantic City: '1927', or 'now' (a hundred years on, through the drainpipe under the boards: g4_now)
-  const NOW=()=>W.era==='now';
+  // which Atlantic City: '1927', '1989' (the casino boom: g4b_89) or 'now' (a hundred years on); the drainpipe under the
+  // boards leads to the Junction, a chamber with a tunnel to each (g9c_junction). NOW() is any modern year: 1989 is built
+  // as today is, with its own differences (Y89); what is only today's asks TODAY()
+  const NOW=()=>W.era!=='1927', Y89=()=>W.era==='1989', TODAY=()=>W.era==='now';
+  const eraYear=e=>e==='1927' ? 1927 : e==='1989' ? 1989 : NOW_YEAR;
   // ---------- its own canvas textures (never the kit's BW_TEX: those go when a course is changed) ----------
   function tex(key, w, h, draw, o){
     if(W.tex[key]) return W.tex[key];

@@ -153,7 +153,7 @@
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
-    let L=null; const LS=NOW()?LINES_NOW:LINES;
+    let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):LINES;
     if(d<150 && rnd()<0.6) L=LS[Bm.gull?'tony':'vinny'];
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LS.night;

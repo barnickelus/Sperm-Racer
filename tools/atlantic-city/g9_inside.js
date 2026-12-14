@@ -230,6 +230,7 @@
     const Y=MAP.TOWN_Y, L=[{g:new T.CylinderGeometry(58.6,60.6,48,10,1,true,-0.24,0.48), m:bwM(LH.x,Y+24,LH.z,1), c:0x3a2a20}, {g:new T.CylinderGeometry(58.6,59.2,6,10,1,false,-0.3,0.6), m:bwM(LH.x,Y+50,LH.z,1), c:0xf3e3c0},
       {g:new T.CylinderGeometry(30.6,30.6,30,8,1,true,LH.ag-0.3,0.6), m:bwM(LH.x,Y+585,LH.z,1), c:0x3a2a20}];
     W.noHF=true; add(things(L,'lhdoor')); W.noHF=false;
+    if(Y89()){ R.mx=LH.x; R.mz=LH.z; return; }   // (in 1989 the lighthouse is dark and locked: it was put right and opened again later)
     R.doors=[{x:LH.x, z:LH.z+66, y:Y, hd:0, r:20, h:48, ent:0, hint:()=>NOW() ? 'The lighthouse is open: a museum now. Walk in at the door.' : 'The keeper’s door stands open. Walk in.'},
       {x:LH.x+Math.sin(LH.ag)*34, z:LH.z+Math.cos(LH.ag)*34, y:Y+570, hd:LH.ag, r:16, h:44, ent:1, hint:()=>'A little door in the lantern. Walk in to the lens.'}];
     R.mx=LH.x; R.mz=LH.z; };
@@ -497,6 +498,8 @@
   SIGHTS_NOW.push({id:'ninlh', inside:1, name:'Top of the Lighthouse', at:()=>LHR.lensAt, r:120, note:'Still 228 steps. The same Paris lens, lit every night, though ships stopped steering by it in 1933.'},
     {id:'ninlucy', inside:1, name:'Inside Lucy, Today', at:()=>LUR.hallAt, r:150, note:'Restored and still pink inside. A tour costs more than a dime now.'},
     {id:'ninsultana', inside:1, name:'The Casino Floor', at:()=>SUR.rotAt, r:200, note:'The old lobby is all slot machines. Up under the dome, the coloured windows are still there.'});
+  SIGHTS_89.push({id:'yinlucy', inside:1, name:'Inside Lucy, 1989', at:()=>LUR.hallAt, r:150, note:'Saved from the wreckers and pink inside again. The tours are back.'},
+    {id:'yinsultana', inside:1, name:'The New Casino Floor', at:()=>SUR.rotAt, r:200, note:'Brand-new slot machines all through the old lobby, still in their plastic. The coloured windows are still up under the dome.'});
 
   // ---------- the doors in the town, made with the town ----------
   function buildInside(){ inReset(); for(const R of IN.rooms){ R.doors=[]; try{ R.doorsMake(R); }catch(e){ console.warn('acw door '+R.id, e); } } }
@@ -521,7 +524,7 @@
   function doorEl(){ let d=W.hud && W.hud.querySelector('.door'); if(!d && W.hud){ d=document.createElement('div'); d.className='door'; d.innerHTML='<b></b><small></small>'; W.hud.appendChild(d); } return d; }
   function inGo(R, ent){ if(IN.ph) return; IN.ph='dim'; IN.t=0; IN.next=R; IN.ent=ent||0; const d=doorEl(), B=me();
     B.landing=false; W.camFocus=null;
-    if(d){ d.querySelector('b').textContent=R ? R.title() : (NOW() ? 'Atlantic City, today' : 'Atlantic City, 1927'); d.querySelector('small').textContent=R ? R.line() : (IN.exit && IN.exit.top ? 'Out on top' : 'Back outside'); d.classList.add('on'); }
+    if(d){ d.querySelector('b').textContent=R ? R.title() : eraTitle(W.era); d.querySelector('small').textContent=R ? R.line() : (IN.exit && IN.exit.top ? 'Out on top' : IN.exit && IN.exit.era ? 'Back up the pipe, onto the sand' : 'Back outside'); d.classList.add('on'); }
     if(W.au && !W.mute){ const t=actx.currentTime; note(W.au.out,'triangle',R?hz(7):hz(12),t,0.3,0.05); note(W.au.out,'triangle',R?hz(12):hz(7),t+0.12,0.4,0.05); } }
   function inPlace(B, x, y, z, hd){ const r=B.r; IN.y=y+HOVER_H+4; const g=inGround(IN.room, x, z), gg=g>1e4 ? y : g;
     r.x=x; r.z=z; r.head=hd; B.g=gg; B.gk='floor'; r.y=gg+HOVER_H; r.surfY=gg; B.mode='ground'; B.v=0; B.vy=0; B.landing=false; B.crawl=0;
@@ -536,7 +539,7 @@
       const e=R.ents[IN.ent]||R.ents[0]; inPlace(B, e.x, e.y, e.z, e.hd);
       if(O) inPlace(O, e.x-Math.sin(e.hd)*16+Math.cos(e.hd)*12, e.y, e.z-Math.cos(e.hd)*16-Math.sin(e.hd)*12, e.hd);
       IN.coolT=W.t+1.2;
-      if(!R.said){ R.said=1; const L=NOW() ? {lh:['tony','Two hundred and twenty-eight steps, Vin. Or we fly.'], lucy:['vinny','Still pink in here. A hundred years and still pink.'], sultana:['tony','Vin... the lobby’s full of slot machines.']}
+      if(!R.said){ R.said=1; const L=NOW() ? {lh:['tony','Two hundred and twenty-eight steps, Vin. Or we fly.'], lucy:['vinny',Y89() ? 'Still pink in here. Sixty years and still pink.' : 'Still pink in here. A hundred years and still pink.'], sultana:['tony','Vin... the lobby’s full of slot machines.']}
           : {lh:['vinny','Two hundred and twenty-eight steps? I got wings, pal.'], lucy:['tony','We’re inside an elephant, Vin. Inside one.'], sultana:['vinny','Swanky. Wipe your feet, Tony.']}; const q=L[R.id]; if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='tony')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
     } else { const X=IN.exit, R=IN.room;
       for(const o of IN.keep) W.root.add(o); IN.keep=[];
@@ -578,9 +581,9 @@
         f.head.rotation.y+=(want-f.head.rotation.y)*Math.min(1,3*dt); f.mouth.scale.y=IN.who===n ? 1+1.5*Math.abs(Math.sin(W.t*12)) : 1; f.arms[1].rotation.x=IN.who===n ? -0.6+Math.sin(W.t*5)*0.25 : 0;
         if(!n.done && !IN.talk && !IN.ph && B.mode==='ground' && d<n.r && Math.abs(r.y-HOVER_H-n.y)<30){ n.done=true; IN.talk={ lines:n.lines(), i:-1, t:0.3, npc:n }; } }
       if(IN.talk && IN.talk.npc && Math.hypot(r.x-IN.talk.npc.x, r.z-IN.talk.npc.z)>320){ IN.talk=null; IN.who=null; }
-      if(!IN.ph && W.t>IN.coolT) for(const X of R.exits){ const dx=r.x-X.x, dz=r.z-X.z, dy=r.y-HOVER_H-X.y; if(dx*dx+dz*dz>X.r*X.r || dy<-8 || dy>(X.h||30)) continue;
+      if(!IN.ph && !GATE.ph && W.t>IN.coolT) for(const X of R.exits){ const dx=r.x-X.x, dz=r.z-X.z, dy=r.y-HOVER_H-X.y; if(dx*dx+dz*dz>X.r*X.r || dy<-8 || dy>(X.h||30)) continue;
         if(X.dir!=null){ const tw=Math.sin(r.head)*Math.sin(X.dir)+Math.cos(r.head)*Math.cos(X.dir); if(tw<0.2 || (B.mode==='ground' && Math.abs(B.v)<2)) continue; }
-        IN.exit=X; inGo(null); break; }
+        IN.exit=X; if(X.era && X.era!==W.era) junctionGo(X.era); else inGo(null); break; }   // (in the Junction, a pipe to another year: g9c_junction)
       return; }
     // in the town: a door near, a word about it; walk (or fly low) in through it
     if(IN.ph || GATE.ph || W.cover || W.t<IN.coolT) return;

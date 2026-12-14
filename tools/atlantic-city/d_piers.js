@@ -161,7 +161,7 @@
     for(const s of [1,-1]){ const c=new T.Mesh(beamGeo(s), bm); beam.add(c); }
     W.beam={g:beam, m:bm}; W.lighthouse=[x,Y+H+30,z];
     W.lhHF=()=>{ hfDisc(x,z,56,Y+H+10,1); hfBox(x-150,x-40,z-60,z+60,Y+90,1); hfBox(x-155,x-35,z-65,z+65,Y+90+36,1); };   // (its own footprint, again, once its yard is cleared)
-    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3; });
+    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3 && !Y89(); });   // (dark from 1933 till it was lit again: dark in 1989)
   }
   function buildLucy(){
     const x=-7600, z=640, y=sandY(x,z)-13;

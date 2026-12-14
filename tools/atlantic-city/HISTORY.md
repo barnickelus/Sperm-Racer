@@ -1,4 +1,4 @@
-# Atlantic City, 1927 and today: what the game draws on
+# Atlantic City, 1927, 1989 and today: what the game draws on
 
 These notes say what the game draws from history and where it takes liberties. A research pass gathered them from the
 sources listed below. They have not been checked again by hand. Where the sources disagree, or where nothing was found,
@@ -20,6 +20,17 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | S28 | Wikipedia, Series of 1928 (U.S. currency), the first small-size notes (found by a web search, not read in full): https://en.wikipedia.org/wiki/Series_of_1928_(U.S._Currency) |
 | APX | APMEX, the history of small-size notes and of 90% silver coins (found by a web search, not read in full): https://learn.apmex.com/learning-guide/history/about-us-currency-small-sized-notes/ and https://learn.apmex.com/learning-guide/history/the-history-of-90-precent-silver-coins/ |
 | GS | Greysheet, 1927 Peace dollar and large-size 1923 silver certificate prices (found by a web search, not read in full): https://www.greysheet.com/coin-prices/item/1927-united-states-peace-dollar/7895 and https://www.greysheet.com/prices/sp/united-states-paper-money-silver-certificates-large/9212/1923 |
+| RUT | Rutgers, Center on the American Governor, Atlantic City and casino gambling (found by a web search, not read in full): https://governors.rutgers.edu/atlantic-city-and-casino-gambling-history/ |
+| ANN | Sternlieb and Hughes, on Atlantic City's casino boom, *Annals of the AAPSS* 474 (1984), abstract only: https://ideas.repec.org/a/sae/anname/v474y1984i1p61-71.html |
+| CWL | Commonweal, on Atlantic City (found by a web search, not read in full): https://www.commonwealmagazine.org/node/70440 |
+| NVR | Wikipedia, List of Atlantic City casinos that never opened (found by a web search, not read in full): https://en.wikipedia.org/wiki/List_of_Atlantic_City_casinos_that_never_opened |
+| UPI | UPI, April 28, 1983, the $40 million shopping pier (found by a web search, not read in full): https://www.upi.com/Archives/1983/04/28/40-million-shopping-pier-arrives-as-famed-Atlantic-City-fun-piers-fade/4043420350400/ |
+| SJ | SouthJersey.com, the ocean-liner-shaped mall closing (found by a web search, not read in full): https://www.southjersey.com/article/6001/ACs-Ocean-LinerShaped-Mall-Closing- |
+| INQ | Philadelphia Inquirer archives, the 1990 opening of the domed casino (found by a web search, not read in full): https://www.inquirer.com/philly/business/tourism_casinos/Archives_Trump_Taj_Mahal_Donald_Trump_Atlantic_City_1990_Opening.html |
+| CAS | Casino.org blog, the domed casino's rise and fall (found by a web search, not read in full): https://www.casino.org/blog/the-taj-mahal-the-rise-and-fall-of-the-eighth-wonder-of-the-world/ |
+| MAR | Wikipedia, Marven Gardens (found by a web search, not read in full): https://en.wikipedia.org/wiki/Marven_Gardens |
+| NJG | New Jersey Casino Control Commission, gaming in New Jersey; NJ101.5, the first legal casino; Atlantic City Free Public Library, casino gambling history (found by a web search, not read in full): https://nj.gov/casinos/law/gamingnj , https://nj1015.com/the-first-legal-casino-in-new-jersey/ , https://acfpl.org/ac-history-menu/archival-collections/15-heston-archives/68-history-of-casino-gambling-in-atlantic-city |
+| BLT | Arizona Daily Star and Time magazine on Atlantic City's empty lots in the boom (found by a web search, not read in full): https://tucson.com/rac/blight/article_b74e5ad6-fd10-579e-bbbb-40f435a6d400.html and https://content.time.com/time/subscriber/article/0,33009,958614-2,00.html |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
 
 ## The land around the town
@@ -122,7 +133,36 @@ their prices: $120, $45 and $35. Silver and collector prices move from year to y
 The shop buys things from 1927, the game's past. The year 1929 comes in only as the year the big bills went out; the
 crash of October 1929 is left for later.
 
+## The Junction and 1989 (mostly invented)
+
+The drainpipe under the boards now comes out in the Junction, a round brick chamber with a pipe for each year: 1927,
+1989 and today. Two more are bricked up, one chalked "1929?". The Junction, its pipes and its plates are invented.
+
+What 1989 draws on:
+
+- New Jersey voted for casino gambling in Atlantic City on November 2, 1976, and the first casino opened on May 26,
+  1978 [NJG, RUT]. Land prices went wild after the vote, and speculators held empty lots on and near the Boardwalk
+  waiting for a casino to buy them out; some casinos were announced and never built [ANN, BLT, NVR, CWL].
+- In 1983 a $40 million shopping mall built like an ocean liner opened on an old amusement pier [UPI]. It was replaced
+  in 2006 [SJ]. The game's S.S. Sea Queen, on the Grand Pier, is its own.
+- The biggest domed casino on the boards opened on April 2, 1990, at a cost of more than a billion dollars, with onion
+  domes and minarets [INQ, CAS]. The game's Sultana Palace stands in for it, and has its grand opening a summer early.
+  It takes nothing from the real casino but domes and the size of the occasion: no name, no owner, no sign.
+- The lots are named by the real cross streets of the Boardwalk ("on the Boardwalk at Kentucky Avenue"). A well-known
+  property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
+  [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
+  itself is used: not its name, its board, its cards or its look.
+- Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
+- Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
+
+Invented: Walter Finch and the Finch Land & Title office (Finch & Wren Land, if Mr. Finch married Miss Wren in 1927);
+the casino men's offers, from about $800,000 to $2.9 million a lot by its width, highest near the Sultana; every casino, motel, shop
+and billboard name; the 1989 crowd, its talk and its finds; the music. Held lots are worth $350,000 each today; sold
+lots belong to the casinos. Nothing in 1989 names a real business or a real person.
+
 ## What was left out, for now
+
+- **The crash of 1929** (one of the bricked-up pipes is chalked "1929?") and buying lots back cheap today.
 
 - **Convention Hall** (today Boardwalk Hall) was being built in 1927 and opened in May 1929. How far along it was in the
   summer of 1927 is **uncertain**: probably a large pit with piling and foundations.
