@@ -194,7 +194,7 @@
       if(next==='feast') toast('A favor from the Don','The fishermen’s bucket at the end of the Ocean Pier is yours. Follow the red pin.');
       else if(next==='hat') toast('The Don’s favor','Snatch the hat off the revenue man in gray, and bring it back up here.'); });
   }
-  function donPay(c, first){ const H=W.haul; if(H){ H.cents+=c; haulSave(); hudHaul(true); } if(W.au) sfxCoin(c);
+  function donPay(c, first){ const H=W.haul; if(H){ H.cents+=c; oldAdd(H, 'bills', c); haulSave(); hudHaul(true); } if(W.au) sfxCoin(c);
     if(first) timeDeed('square', me());
     if(first) toast('★ Friends of the Family', 'You did the Don a favor, and he did you one. And '+money(c)+' for your trouble.');
     else toast('The Don pays his friends', money(c)+' for your trouble.'); }

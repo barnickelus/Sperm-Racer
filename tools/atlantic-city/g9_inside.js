@@ -148,7 +148,7 @@
       const ri=(land?rw-50:r0)+1, p0=[Math.sin(a)*ri, y+26, Math.cos(a)*ri], p1=[Math.sin(a+span)*ri, y+26+(s<N?rise:0), Math.cos(a+span)*ri];
       rail.push(bwStick(p0,p1,1.6,0x2a2438)); if(s%2===0 || land) post.push(bwStick([p0[0],y,p0[2]],p0,1.0,0x2a2438));
       a+=span; }
-    const aEnd=a;
+    const aEnd=a; R.wins=wins;
     batch(bwGeo('box'), tr, {key:'in-tread', parent:G, noChunk:true}); batch(bwGeo('boxc'), rail.concat(post), {key:'in-rail', parent:G, noChunk:true});
     G.add(things(landG,'land'));
     // the watch room's floor: a ring, open in the middle (to fly up through) and over the last flight of the stair
@@ -504,12 +504,12 @@
     if(IN.grp){ if(IN.grp.parent) IN.grp.parent.remove(IN.grp); try{ disposeObject(IN.grp); }catch(_){} }
     if(W.birds) for(const b of W.birds) if(b.o) b.o.visible=true;
     IN.grp=null; IN.room=null; IN.ph=null; IN.next=null; IN.exit=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.keep=[]; IN.coolT=0;
-    for(const R of IN.rooms){ R.grp=null; R.vols=null; R.sols=null; R.met={}; R.npcs=[]; R.dance=null; }
+    for(const R of IN.rooms){ R.grp=null; R.vols=null; R.sols=null; R.met={}; R.npcs=[]; R.dance=null; R.keeps=null; } pawnShow(false);
     const d=W.hud && W.hud.querySelector('.door'); if(d) d.classList.remove('on'); }
   function inMake(R){ R.vols=[]; R.sols=[]; R.exits=[]; R.ents=[]; R.npcs=[]; R.met={};
     R.grp=new T.Group(); R.grp.name='acw-in-'+R.id; R.grp.position.set(R.ox,0,R.oz);
     if(!IN.grp){ IN.grp=new T.Group(); IN.grp.name='acw-inside'; IN.grp.visible=false; scene.add(IN.grp); }
-    IN.grp.add(R.grp); W.noHF=true; try{ R.make(R); } finally { W.noHF=false; } rbb(R); }
+    IN.grp.add(R.grp); W.noHF=true; try{ R.make(R); keepMake(R); } finally { W.noHF=false; } rbb(R); }
 
   // ---------- going in, coming out ----------
   const INSIDE_CSS=`
@@ -541,10 +541,10 @@
     } else { const X=IN.exit, R=IN.room;
       for(const o of IN.keep) W.root.add(o); IN.keep=[];
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
-      IN.room=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.who=null;
+      IN.room=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.who=null; pawnShow(false);
       const [x,z,hd]=X.to(); birdPlace(B, x, z, hd); if(O) birdPlace(O, x-Math.sin(hd)*18+Math.cos(hd)*16, z-Math.cos(hd)*18-Math.sin(hd)*16, hd);
       IN.coolT=W.t+2.5; if(R && X.top) setTimeout(()=>{ if(W.on && !IN.room) say(me(), me().gull ? 'What a view!' : 'Up top, Tony! Look at it all.', 2.4); }, 700); }
-    W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; W.cam.lift=0; W.camFocus=null; }
+    W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; W.cam.lift=0; W.cam.fk=0; W.camFocus=null; }   // (and whatever the lens was watching in there, a counter or a face, it lets go of at once)
   // the companion, indoors: no formation flying in here. He keeps to the way the leader came, twenty-odd steps of it behind
   // him (so up the same stair, through the same door, and out of the lens's way); just in, he waits where he stood
   function inMate(O, L, dt){ const r=O.r, lr=L.r, T=IN.trail, last=T[T.length-1];
@@ -572,7 +572,7 @@
     if(IN.room){ const R=IN.room;
       if(scene.fog){ scene.fog.color.setHex(R.fog[0]); scene.fog.near=R.fog[1]; scene.fog.far=R.fog[2]; } scene.background.setHex(R.bg);
       W.selfT=Math.max(W.selfT||0, 4); inMateLens();
-      if(R.tick) R.tick(R, dt); inTalkTick(dt);
+      if(R.tick) R.tick(R, dt); keepTick(R, B); inTalkTick(dt);
       if(IN.talk && IN.talk.npc && B.mode!=='air'){ const n=IN.talk.npc; W.camFocus=[n.x, n.y+30, n.z]; }   // (a conversation: the lens steps back to take in both of them)
       for(const n of R.npcs){ const f=n.fig, d=Math.hypot(r.x-n.x, r.z-n.z), want=d<260 ? clamp(wrapA(Math.atan2(r.x-n.x, r.z-n.z)-n.hd),-1.1,1.1) : Math.sin(W.t*0.3)*0.3;
         f.head.rotation.y+=(want-f.head.rotation.y)*Math.min(1,3*dt); f.mouth.scale.y=IN.who===n ? 1+1.5*Math.abs(Math.sin(W.t*12)) : 1; f.arms[1].rotation.x=IN.who===n ? -0.6+Math.sin(W.t*5)*0.25 : 0;

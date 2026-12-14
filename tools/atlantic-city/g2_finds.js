@@ -97,13 +97,50 @@
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)) return {food:h.food|0, cents:h.cents|0, centsNow:h.centsNow|0, best:h.best||null}; }catch(_){} return {food:0, cents:0, centsNow:0, best:null}; }
-  function haulSave(){ try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, centsNow:h.centsNow|0, best:h.best||null,
+      old:h.old && typeof h.old==='object' ? Object.assign({}, h.old) : {}, keep:Array.isArray(h.keep) ? h.keep.filter(k=>KEEPS[k]) : [], pawn:h.pawn && typeof h.pawn==='object' ? {n:h.pawn.n|0, sold:h.pawn.sold|0, met:h.pawn.met|0} : {}};
+      oldFix(H); return H; } }catch(_){} return {food:0, cents:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}}; }
+  function haulSave(){ if(W.haul) oldFix(W.haul); try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
+
+  // ---------- what the 1927 money is, piece by piece, and what it fetches a hundred years on ----------
+  // The 1927 purse is counted in cents, and beside it the pieces it is made of: so many nickels, dimes, quarters and silver
+  // dollars, so much in paper (the big bills of before July 1929), and the watch, the pearls, the ring. Whenever the purse
+  // goes down (put by at the bank, a coin for Mac) the pieces go with it, the small change first; cents not counted out as
+  // pieces (an old saved game, change from a bill) are loose change. Over the pipe a collector pays for each piece: the
+  // coins of 1927 were silver (all but the nickel), and these are as good as new. The prices are the game's own.
+  const OLD={
+    nickel: {face:5,    buy:150,    one:'a Buffalo nickel',                   many:'Buffalo nickels'},
+    dime:   {face:10,   buy:400,    one:'a Mercury dime (silver)',            many:'Mercury dimes (silver)'},
+    quarter:{face:25,   buy:1100,   one:'a Standing Liberty quarter (silver)', many:'Standing Liberty quarters (silver)'},
+    bills:  {face:1,    buy:30,     one:'big old paper money'},
+    dollar: {face:100,  buy:5000,   one:'a Peace dollar (silver)',            many:'Peace dollars (silver)'},
+    watch:  {face:500,  buy:65000,  one:'a gold pocket watch',                many:'gold pocket watches'},
+    pearls: {face:1000, buy:30000,  one:'a string of pearls',                 many:'strings of pearls'},
+    ring:   {face:2500, buy:150000, one:'a diamond ring, old cut',            many:'diamond rings, old cut'} };
+  const OLD_ORDER=['nickel','dime','quarter','bills','dollar','watch','pearls','ring'], LOOSE_BUY=20;   // (loose change: twenty times its face)
+  // the keepsakes: three old things in the three old buildings, in 1927 only; not money, so the bank won't take them
+  const KEEPS={
+    spyglass:{room:'lh',      buy:12000, name:'a brass spyglass',            note:'Somebody climbed 228 steps for the view and left this on the sill.'},
+    spoon:   {room:'lucy',    buy:4500,  name:'a silver souvenir spoon',     note:'An elephant on the handle. Ten cents a tour, and somebody dropped this.'},
+    record:  {room:'sultana', buy:3500,  name:'a dance record, 78 rpm',      note:'Fresh from the bandstand, still in its paper sleeve.'} };
+  function oldFace(O){ let f=0; for(const k of OLD_ORDER) f+=(O[k]|0)*OLD[k].face; return f; }
+  function oldAdd(H, id, c){ const O=H.old||(H.old={}); if(id==='wallet') O.bills=(O.bills|0)+c; else if(OLD[id]) O[id]=(O[id]|0)+(id==='bills' ? c : 1); }
+  function oldFix(H){ const O=H.old && typeof H.old==='object' ? H.old : (H.old={}); for(const k of Object.keys(O)) if(!OLD[k] || !((O[k]|0)>0)) delete O[k]; else O[k]|=0;
+    let over=oldFace(O)-Math.max(0, H.cents|0);
+    for(const k of OLD_ORDER){ if(over<=0) break; if(k==='bills'){ const t=Math.min(O.bills|0, Math.ceil(over/100)*100); O.bills=(O.bills|0)-t; over-=t; } else while(over>0 && (O[k]|0)>0){ O[k]--; over-=OLD[k].face; } }
+    for(const k of Object.keys(O)) if(!(O[k]>0)) delete O[k]; }
+  // what the collector sees on the counter: a line for each kind, with the offer (cents of today's money)
+  function oldLots(H){ oldFix(H); const L=[], O=H.old;
+    for(const k of OLD_ORDER){ const n=O[k]|0; if(!n) continue; const q=OLD[k];
+      L.push(k==='bills' ? {k, n:1, name:'Big old paper money, '+money(n)+' of it', c:n*q.buy} : {k, n, name:n>1 ? n+' '+q.many : q.one.charAt(0).toUpperCase()+q.one.slice(1), c:n*q.buy}); }
+    const loose=(H.cents|0)-oldFace(O); if(loose>0) L.push({k:'loose', n:1, name:'Old loose change, '+money(loose), c:loose*LOOSE_BUY});
+    for(const id of H.keep||[]){ const q=KEEPS[id]; if(q) L.push({k:id, n:1, name:q.name.charAt(0).toUpperCase()+q.name.slice(1), c:q.buy, keep:1}); }
+    return L; }
   const money=c=>'$'+(c/100).toFixed(2);
   const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
   function findTake(it, B){
     const k=it.k, r=B.r; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
-    const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else H.cents+=k.cents; if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
