@@ -256,8 +256,11 @@ What the game makes of them is invented:
 - Twos are the likeliest to share a snack. A Three with a camera pays a coin if the bird holds still for the picture.
   Sixes raise the alarm and the people around them turn. Sevens call friends over. Eights chase, and catching the bird on
   the ground knocks a snack loose. Nines hardly look up.
-- When the bird stands still beside someone, the other bird sizes them up out loud. The journal keeps the natures met so
-  far, nine in all.
+- When the bird stands still beside someone, the other bird sizes them up out loud, the way two wiseguys would: never by
+  a number or by letters, but in slang ("Bleeding heart over here", "Oh, I know that type of guy", "She's a sucker for a
+  sad face"). Each nature has a street name: the fussbudget, the bleeding heart, the big shot, the moody type, the
+  egghead, the worrywart, the live wire, the tough customer and the cool cucumber. The journal keeps the kinds met so
+  far, nine in all, by those names. The numbers and letters above stay behind the scenes.
 
 ## What was left out, for now
 

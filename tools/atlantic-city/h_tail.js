@@ -29,7 +29,6 @@
   #acw .journal .kinds>b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#a3301f;}
   #acw .journal .kinds p{margin:3px 0 6px;font:italic 400 13px/1.35 "Bodoni Moda",serif;}
   #acw .journal .kinds .kl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 6px;font:400 12.5px/1.2 "Bodoni Moda",serif;}
-  #acw .journal .kinds .kl b{font:700 13px/1 "Space Mono",monospace;color:#a3301f;margin-right:2px;}
   #acw .journal .kinds .kl small{display:block;font:italic 400 11.5px/1.2 "Bodoni Moda",serif;opacity:.8;}
   #acw .journal .kinds .kl .no{opacity:.45;}
   #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}

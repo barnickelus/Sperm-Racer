@@ -9,8 +9,8 @@
   const ENN_PCT=[8.9, 8.5, 10.5, 15.0, 4.8, 16.1, 13.7, 6.3, 16.2];
   const MBTI_PCT=[['ISFJ',13.8],['ESFJ',12.3],['ISTJ',11.6],['ISFP',8.8],['ESTJ',8.7],['ESFP',8.5],['ENFP',8.1],['ISTP',5.4],
     ['INFP',4.4],['ESTP',4.3],['INTP',3.3],['ENTP',3.2],['ENFJ',2.5],['INTJ',2.1],['ENTJ',1.8],['INFJ',1.5]];
-  const TYPE_NAME=['', 'the Stickler', 'the Helper', 'the Achiever', 'the Romantic', 'the Observer', 'the Worrier', 'the Enthusiast', 'the Boss', 'the Peacemaker'];
-  const TYPE_NUM=['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+  // the birds never say a type's number or letters: to them each nature has a name off the street
+  const TYPE_NAME=['', 'fussbudget', 'bleeding heart', 'big shot', 'moody type', 'egghead', 'worrywart', 'live wire', 'tough customer', 'cool cucumber'];
   const TYPE_WANT=['', 'wants it done right', 'wants to be needed', 'wants to be admired', 'wants to be understood', 'wants to understand',
     'wants to feel safe', 'wants fun', 'wants control', 'wants peace'];
   const TYPE_NOTE=['',
@@ -23,7 +23,7 @@
     'Wants fun. Calls friends over to see.',
     'Wants control. Chases you, and knocks a snack loose if you stay on the ground.',
     'Wants peace. Hardly looks up.'];
-  const anN=e=>(e===8?'an ':'a ')+TYPE_NUM[e];
+  const aName=e=>(/^[aeiou]/.test(TYPE_NAME[e])?'an ':'a ')+TYPE_NAME[e];
   const FEM_KINDS=new Set(['woman','ntank','nsun','nleg','nsenw','nbikini']), NAMED_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg']);
   const NAMES={
     '27':{m:['Harold','Walter','Frank','Earl','Clarence','Herbert','Albert','Leo','Ralph','Howard','Chester','Arthur'],
@@ -182,33 +182,61 @@
     brokeG:['Joke’s on you. I’m broke.'], brokeV:['Nothing to take, pal.'],
     giftG:['Now that’s hospitality.','You’re a sweetheart.','Grazie!'], giftV:['Much obliged.','Don’t mind if I do.','Finally, some manners.'],
     payG:['Pleasure doing business.','I’m a natural.'], payV:['Modeling pays.','Same time tomorrow?'],
-    warnG:['That’s an Eight, Vin. Up, up!','Eight coming! Fly!'], warnV:['That one’s an Eight. Get off the ground!','Tony! The Eight!'] };
-  // the two of them sizing people up, out loud
+    warnG:['Tough customer, Vin. Up, up!','Hothead coming! Fly!','Here comes the muscle! Wings, Vin!'],
+    warnV:['Here comes the bruiser. Get off the ground!','Tony! The tough customer! Move!','Heads up. That hothead’s coming.'] };
+  // the two of them sizing people up, out loud, the way two wiseguys would: no numbers, no letters, just what kind of a so-and-so.
+  // Before a '|': m or f, for a man or a woman only; k, for a child only; 27, 89 or nw, for that time only.
+  // {Hes} {Hell} {he} {him} {his} {guy} become He’s or She’s, he or she, guy or gal (and guy becomes kid for a child).
   const READ={
-    V:['', ['That one? A One. Wants the whole world ironed flat.','A One. Lives by the rules, and judges the rest of us.'],
-      ['A Two. Wants to be needed. Stick close: that kind shares.','Soft touch, that one. A Two.'],
-      ['A Three. Everything’s for the picture. Hold still, maybe get paid.','A Three. All shine.'],
-      ['A Four. Feels everything twice.','A Four. Thinks nobody understands. Might be right.'],
-      ['A Five. Watching us more than we’re watching them.','That’s a Five. Takes notes, keeps their distance.'],
-      ['A Six. Checks the exits twice. Spook that one and the whole boardwalk hears about it.','A Six. Expects the worst, and tells everybody.'],
-      ['A Seven. Always after the next good time. They’ll call their friends over.','A Seven. Can’t sit still.'],
-      ['An Eight. Watch it. That one chases.','That’s an Eight. Don’t get caught on the ground near that one.'],
-      ['A Nine. Wouldn’t notice if we landed on their head.','A Nine. Peace at any price.']],
-    G:['', ['This one? A One. Straight as a ruler, and twice as much fun.','A One. Bet they fold their napkins.'],
-      ['A Two! My kind of people. Free lunch, Vin.','A Two. Heart of gold. And a sandwich, I hope.'],
-      ['A Three. Show-off. I respect that.','A Three. Smile for the camera, Vin.'],
-      ['A Four. Deep. Sad. Probably writes poems about me.','A Four. Heavy, man.'],
-      ['A Five. Quiet type. Knows too much.','A Five. Just watching. Creepy.'],
-      ['A Six. One wrong move and they scream.','A Six. Nervous as a clam at a chowder party.'],
-      ['A Seven! Party animal. Let’s go, Vin!','A Seven. This one’s fun.'],
-      ['An Eight. Tough customer. I’d keep my distance.','An Eight. Don’t make eye contact.'],
-      ['A Nine. Asleep with their eyes open.','A Nine. Nothing bothers this one.']] };
-  const LETTER={ E:'Loud with it, too.', I:'Keeps it all inside, though.', S:'Eyes on what’s right in front.', N:'Head in the clouds.', T:'All business.', F:'Big heart.',
-    J:'Got the whole day planned.', P:'Making it up as they go.' };
+    V:['',
+      ['Oh, I know that type of {guy}. Straightens the pictures in other people’s houses.','Fussbudget. Wants the whole world ironed flat.','Hall monitor. Every boardwalk’s got one.',
+       'Stickler. {Hes} gonna write us a ticket.','Goody two-shoes. Lives by the rules, and judges the rest of us.','89|Neat freak. Bet {he} irons {his} jeans.','k|Teacher’s pet, that kid.'],
+      ['Bleeding heart over here. Stick close, that kind shares.','{Hes} a sucker for a sad face. Look hungry, Tony.','Soft touch. Give {him} the eyes.',
+       'f|Mother hen. She’ll feed the whole flock.','m|Big softie. He’ll feed the whole flock.','Pushover. In the nicest way.','k|Sweet kid. That kind shares.'],
+      ['Big shot. Everything’s for the picture. Hold still, maybe get paid.','Show-off. All shine.','Glory hound. If nobody sees it, it didn’t happen.',
+       '27|A real swell. Look at the shine on them shoes.','89|Yuppie. Corner office or bust.','nw|Influencer. We’re content now, Tony.','m|Mister Big Deal.','f|Miss Big Deal.'],
+      ['Moody type. Feels everything twice.','Tortured soul. Thinks nobody understands {him}. Might be right.','Artistic type. I like {him}.',
+       'Sad sack. Don’t take it personal, Tony.','89|Brooding type. Sad records, I bet.'],
+      ['Egghead. Watching us more than we’re watching {him}.','Clams up and takes notes. Smart cookie.','Wallflower. Keeps {his} distance.',
+       'Brainy type. Don’t try nothing cute.','nw|Lurker. Watches everything, says nothing.'],
+      ['Worrywart. Spook that one and the whole boardwalk hears about it.','Nervous Nellie. Checks the exits twice.','Scaredy-cat. Expects the worst, and tells everybody.',
+       'Jumpy. Real jumpy. Easy, Tony.'],
+      ['Live wire. {Hell} bring the whole gang over.','Party animal. Can’t sit still.','Always after the next good time, that one.',
+       'm|Good-time Charlie. Always after the next good time.','27,f|A flapper. Can’t sit still.','f|Life of the party, that one.'],
+      ['Tough customer. Watch it. That one chases.','Hothead. Don’t get caught on the ground near that one.','m|Bruiser. I know that type of guy. Don’t make eye contact.',
+       'f|Tough cookie. Don’t get caught on the ground near her.','Bully. Feet off the ground, Tony.','k|Little hothead. Watch your tail feathers.'],
+      ['Out to lunch. Wouldn’t notice if we landed on {his} head.','Cool cucumber. Peace at any price.','Easy-going. Nothing bothers {him}.',
+       'Lights on, nobody home.','nw|Earbuds in, world off.']],
+    G:['',
+      ['Fussbudget. Bet {he} folds {his} napkins.','Goody two-shoes. No crumbs from this one, Vin.','Oh, I know the type. Tsk-tsk-tsk, all day long.',
+       'Wet blanket. Straight as a ruler, and twice as much fun.','Stickler. Bet {he} counts the boards.'],
+      ['Bleeding heart over here! Free lunch, Vin!','{Hes} a sucker for a hungry bird. Watch this.','Soft touch. Heart of gold, and a sandwich, I hope.',
+       'Pushover. My kind of people.','f|She’s a sucker for a sad face. Look pitiful, Vin.','m|He’s a sucker for a sad face. Look pitiful, Vin.','k|Nice kid. Bet the kid shares.'],
+      ['Big shot. Strike a pose, Vin, there’s money in it.','Show-off. I respect that.','Oh, I know that type. Smile for the camera.',
+       'Glory hound. Stick with me, Vin, we’re gonna be famous.','m|Mister Big Deal over here.','f|Miss Big Deal over here.','89|Hotshot. Shoulder pads and all.','nw|Influencer. Get my good side.'],
+      ['Moody type. Probably writes poems about me.','Sad sack. Heavy, man.','Big feelings on this one. Tread light.',
+       'Artistic type. Moody. I dig it.','89|Brooding type. Bet {he} listens to sad records.'],
+      ['Egghead. Knows too much.','Quiet type. Just watching. Creepy.','Know-it-all. Bet {he} could name every bird on this beach.',
+       'Bookworm. Nothing in it for us.','nw|Lurker. Watches everything, never posts.'],
+      ['Nervous Nellie. Make a move and {he} screams the place down.','Jumpy. Nervous as a clam at a chowder party.',
+       'Oh, I know that type of {guy}. Sees a bird, thinks it’s the end of the world.','Worrywart. Don’t sneeze, Vin.','Scaredy-cat. Watch this. Boo! Kidding.'],
+      ['Party animal! Let’s go, Vin!','Live wire. This one’s fun.','Oh, I know that type. Never met a good time {he} didn’t like.',
+       'Live wire! Bet {he} brings friends.','89|Party animal! Totally radical.','k|Wild kid. I like this kid.'],
+      ['m|Tough guy. I’d keep my distance.','f|Tough cookie. I’d keep my distance.','Hothead. Don’t make eye contact.',
+       'Muscle. That one’ll take the food right outta your beak.','Oh, I know that type of {guy}. Fly first, ask questions later.','Tough customer. Not on the ground, Vin.'],
+      ['Out to lunch. Asleep with {his} eyes open.','Cool cucumber. Nothing bothers this one.','Lights on, nobody home.',
+       'Easy-going. Could land on {his} hat.','Daydreamer. We could steal {his} lunch and {he}’d thank us.']] };
+  // and now and then a word on how they go about it (one of the four sides of their nature, said in slang)
+  const MANNER={ E:['Loudmouth, too.','And {he} never shuts up.'], I:['Keeps it all bottled up, though.','Clams up around strangers.'],
+    S:['Feet on the ground, that one.','No-nonsense.'], N:['Head in the clouds.','Dreamer, too.'], T:['Cold fish, though.','All business.'],
+    F:['Heart on {his} sleeve.','Soft as butter underneath.'], J:['Runs on a schedule.','Got the whole day planned to the minute.'],
+    P:['Wings it. Like us.','Flies by the seat of {his} pants.'] };
+  const PRON={ m:{Hes:'He’s', Hell:'He’ll', he:'he', him:'him', his:'his', guy:'guy'}, f:{Hes:'She’s', Hell:'She’ll', he:'she', him:'her', his:'her', guy:'gal'}, k:{guy:'kid'} };
   // (each line is read once into its tags and its words)
   const prep=a=>a.map(s=>{ const i=s.indexOf('|'); return i<0 ? {tg:[], s} : {tg:s.slice(0,i).split(','), s:s.slice(i+1)}; });
   const prepAll=o=>{ for(const k in o) o[k]=prep(o[k]); return o; };
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
+  for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); prepAll(MANNER);
   const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','89|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
   const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE);
 
@@ -369,7 +397,7 @@
     const had=H && H.food>0; if(had){ H.food--; haulSave(); hudHaul(true); burst(B.r.x, B.r.y+4, B.r.z, 0xe8c890, 10, 34, 0.5, 3); }
     const line=mindLine(had ? CAUGHT_P : CAUGHT_NONE_P, c); if(line) mindSay(q, line, 'ppl', 0.15);
     say(B, PICK_M(BIRD_LINES[(had?'caught':'broke')+(B.gull?'G':'V')]), 2);
-    if(had && !W.caughtOnce){ W.caughtOnce=true; toast('Caught on the ground!', 'Someone who wants control got hold of you and knocked a snack loose. When one comes at you, take off.'); } }
+    if(had && !W.caughtOnce){ W.caughtOnce=true; toast('Caught on the ground!', 'A tough customer got hold of you and knocked a snack loose. When one comes at you, take off.'); } }
   function mindWarn(q, m, B){ if(m.e!==8 || !m.read || W.t<MIND.warnT) return; const O=mate(); if(!O || Math.hypot(O.r.x-B.r.x,O.r.z-B.r.z)>260) return;
     MIND.warnT=W.t+20; mindLater(0.4, ()=>say(O, PICK_M(BIRD_LINES[O.gull?'warnG':'warnV']), 2)); }
 
@@ -377,15 +405,23 @@
   function kindsLoad(){ if(W.kinds) return W.kinds; let k={}; try{ k=JSON.parse(localStorage.getItem('acw_kinds')||'{}'); }catch(_){ k={}; }
     const K={}; if(k && typeof k==='object') for(let e=1;e<=9;e++) if((k[e]|0)>0) K[e]=k[e]|0; return W.kinds=K; }
   function kindsAdd(e){ const K=kindsLoad(), first=!K[e]; K[e]=(K[e]|0)+1; try{ localStorage.setItem('acw_kinds', JSON.stringify(K)); }catch(_){}
-    if(first){ const n=Object.keys(K).length; toast('★ Sized up: '+anN(e)+', '+TYPE_NAME[e], TYPE_NOTE[e]+(n===9 ? ' That makes all nine.' : ' ('+n+' of 9 sized up.)')); }
+    if(first){ const n=Object.keys(K).length; toast('★ Sized up: '+aName(e), TYPE_NOTE[e]+(n===9 ? ' That makes all nine kinds.' : ' ('+n+' of 9 kinds so far.)')); }
     mindJournal(); }
+  // a line that fits the person (man, woman, child; a 1927 bather in a wool suit could be either, so no he or she), in their time
+  const readOk=(o, sx)=>{ for(const t of o.tg){ if(t==='m'||t==='f'||t==='k'){ if(t!==sx) return false; } else if(t==='27'||t==='89'||t==='nw'){ if(t!==ERA()) return false; } }
+    const P=PRON[sx]||{}; return !/\{(\w+)\}/.test(o.s.replace(/\{(\w+)\}/g, (w,k)=>P[k]!=null?'':w)); };
+  const READ_SAID=[];
+  function readPick(pool, sx){ const ok=pool.filter(o=>readOk(o, sx)); if(!ok.length) return null; const fresh=ok.filter(o=>READ_SAID.indexOf(o.s)<0);
+    const o=PICK_M(fresh.length ? fresh : ok); READ_SAID.push(o.s); if(READ_SAID.length>12) READ_SAID.shift(); const P=PRON[sx]||{};
+    return o.s.replace(/\{(\w+)\}/g, (w,k)=>P[k]); }
   function mindRead(q, B){ const m=mindOf(q); m.read=true; MIND.readT=W.t+7; const O=mate(), R=O && Math.hypot(O.r.x-B.r.x,O.r.z-B.r.z)<220 ? O : B;
-    let line=PICK_M(READ[R.gull?'G':'V'][m.e]); if(Math.random()<0.35) line+=' '+LETTER[m.lt.charAt(Math.floor(Math.random()*4))];
-    else if(Math.random()<0.2) line+=' '+m.lt+', I’d say.';
+    const sx=m.kid ? 'k' : q.kind==='bather' ? '' : m.fem ? 'f' : 'm';
+    let line=readPick(READ[R.gull?'G':'V'][m.e], sx) || 'Oh, I know that type.';
+    if(Math.random()<0.35){ const add=readPick(MANNER[m.lt.charAt(Math.floor(Math.random()*4))], sx); if(add) line+=' '+add; }
     say(R, line, clamp(2.2+line.length*0.035, 2.6, 4.6)); mindLater(0.6, ()=>kindsAdd(m.e)); }
   function mindJournal(){ if(!W.hud) return; const el=W.hud.querySelector('.journal .kinds'); if(!el) return; const K=kindsLoad(); let n=0, h='';
-    for(let e=1;e<=9;e++){ if(K[e]) n++; h+=K[e] ? `<span><b>${e}</b> ${TYPE_NAME[e]}<small>${TYPE_WANT[e]}</small></span>` : `<span class="no"><b>${e}</b> ? ? ?</span>`; }
-    el.querySelector('b').textContent='People, sized up: '+n+' of 9';
+    for(let e=1;e<=9;e++){ if(K[e]) n++; h+=K[e] ? `<span>${TYPE_NAME[e].charAt(0).toUpperCase()+TYPE_NAME[e].slice(1)}<small>${TYPE_WANT[e]}</small></span>` : `<span class="no">? ? ?</span>`; }
+    el.querySelector('b').textContent='People, sized up: '+n+' of 9 kinds';
     el.querySelector('p').textContent=n ? 'Everyone here has a nature: what they want, and how they go about it.' : 'Land near someone and stand still: the other bird will size them up.';
     el.querySelector('.kl').innerHTML=h; }
   const mindTalking=()=>MIND.talk.some(e=>e>W.t+0.4);
