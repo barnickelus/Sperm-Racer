@@ -15,6 +15,11 @@
   }
   function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; }
   function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()) sfxWing(0.5); }
+  // the stroke the kit is drawing (its clock is the frame's, in seconds: W.last). Each beat starts a stroke from wherever the
+  // wing is; asked for again before that stroke is done, beat after beat, the wing never gets back up and only trembles. So
+  // a run of beats (Flap held, the take-off, the glide's rhythm, the flare, the companion's) waits for the last stroke to
+  // finish, and every beat is a whole one, up and down. A press of Flap never waits: it is the player's, and shows at once
+  function strokeDone(B){ const N=B.o && B.o.userData.neo, S=N && N.tgl && N.tgl.sk; return !S || !(S.T>0) || !(S.n>0) || W.last>=S.t0+S.T*S.n-0.02; }
   const me=()=>W.birds[W.me], mate=()=>W.birds[1-W.me];
   // one step of one bird under an input {turn, pitch, flapHeld, flapPress, dive, landPress} (a player's or the companion's)
   function birdStep(B, I, dt){
@@ -50,9 +55,9 @@
       const down=I.dive || B.landing || I.pitch<-0.1 || B.vy<-20;
       if(!climbing && !down && !zoom){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
       let working=false;
-      if(climbing){ working=true; if(B.flapT<=0 && (I.flapHeld || B.airT<0.7 || !(B.liftT>0))) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
-      else if(!down && !zoom && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
-      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
+      if(climbing){ working=true; if(B.flapT<=0 && strokeDone(B) && (I.flapHeld || B.airT<0.7 || !(B.liftT>0))) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
+      else if(!down && !zoom && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0 && strokeDone(B)){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
+      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0 && strokeDone(B)) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
@@ -117,7 +122,7 @@
       r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.2,-2.2,2.2)*dt); r._bank+=(clamp(wrapA(want-r.head),-1,1)*0.6-r._bank)*Math.min(1,4*dt);
       B.v+=((L.v+clamp(fwd*1.2,-70,160))-B.v)*Math.min(1,2.5*dt); B.v=clamp(B.v,50,FLT.DIVE+60);
       B.vy+=(clamp((ty-r.y)*2.2,-320,140)-B.vy)*Math.min(1,3*dt);
-      B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0) flap(B,0.87);
+      B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=(!working && !L.r.stoop)?1:0; r.stoop=L.r.stoop && B.vy<-60 ? 1 : 0;
       const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, ny=r.y+B.vy*dt, g=groundAt(nx,nz);
       if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=40*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,30); } }
@@ -134,7 +139,7 @@
       const want=Math.atan2(dx,dz); r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.4,-2.6,2.6)*dt);
       B.v+=(clamp(d*1.1,40,220)-B.v)*Math.min(1,2*dt);
       const ty=gs+HOVER_H+clamp(d*0.35,0,200); B.vy+=(clamp((ty-r.y)*2,-160,120)-B.vy)*Math.min(1,3*dt);
-      B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0) flap(B,0.87);
+      B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=1; r.stoop=0;
       let nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; if(d<B.v*dt){ nx=A.spot[0]; nz=A.spot[1]; }
       const ny=r.y+B.vy*dt, g=groundAt(nx,nz);
