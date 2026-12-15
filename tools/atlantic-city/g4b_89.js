@@ -39,6 +39,8 @@
     {id:'ygull', name:'The Golden Gull Casino', at:hotelAt('gull',150), r:420, note:'Tony’s hotel is a casino now: twenty-odd floors of gold mirror glass.'},
     {id:'ymarigold', name:'The Marigold Casino', at:hotelAt('marigold',100), r:440, note:'Bronze glass and a marquee of bulbs where the twin domes stood. Two little domes kept, for old times’ sake.'},
     {id:'ypelican', name:'The Old Pelican', at:hotelAt('pelican',60), r:320, note:'Still standing, strung with neon. The casino men keep making offers. She keeps saying no.'},
+    {id:'ybus', name:'The Casino Buses', at:()=>[-5200, MAP.TOWN_Y+40, -300], r:380, note:'Bus after bus from Philadelphia and New York, a roll of quarters with every ticket. They park on the lot where the next casino is coming.'},
+    {id:'yback', name:'Behind the Casinos', test:B=>!!W.emptyAt && B.r.y<MAP.TOWN_Y+400 && B.r.z<-150 && W.emptyAt.some(e=>Math.abs(e.x-B.r.x)<e.w/2+20 && Math.abs(e.z-B.r.z)<e.d/2+20), note:'Two blocks back from the glitter, empty lots and boarded houses. The money stays on the boards.'},
     {id:'ylot', name:'An Empty Lot on the Boards', test:B=>!!W.lots89 && W.lots89.some(l=>Math.abs(l[0]-B.r.x)<l[1] && B.r.z<-30 && B.r.z>-540 && B.r.y<MAP.TOWN_Y+300), note:'Weeds, a fence and a billboard promising a casino. Somebody is sitting on this lot, waiting for the price to go up.'},
     {id:'yship', name:'The Ship on the Pier', at:()=>W.ballroom, r:560, note:'A shopping mall built like an ocean liner, on the pier where the ballroom was. It never sails.'},
     {id:'ywheel', name:'The Old Wheel', at:()=>W.wheelAt, r:460, note:'Still turning on the Ocean Pier, bulbs and all.'},
@@ -90,14 +92,17 @@
     CAPS:[0xff3aa0,0x30d0e0,0xf6f6f2,0x141418,0x7a3ad8,0xe8f040], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xd8b070,0xf0d898,0x141010,0xa8402a],
     TOPS:[0xff3aa0,0x30d0e0,0xe8f040,0x7a3ad8,0xf6f6f2,0xff7060,0x141418], SHORTSW:[0x8aa8c8,0xf6f6f2,0xff3aa0,0x141418,0x30d0e0],
     DRESS:[0xff8ac8,0xf8f0a0,0x80e8d8,0xf6f6f2,0xff9a7a,0xb898f8], HAT:[0xf6f6f2,0xff3aa0,0x141418,0x30d0e0],
-    BOARD:[0xff3aa0,0x30d0e0,0xe8f040,0xff7a2a,0x7a3ad8,0x141418], BIKINI:[0xff3aa0,0xe8f040,0x30d0e0,0xff7a2a,0x7a3ad8,0xf6f6f2,0x141418] };
+    BOARD:[0xff3aa0,0x30d0e0,0xe8f040,0xff7a2a,0x7a3ad8,0x141418], BIKINI:[0xff3aa0,0xe8f040,0x30d0e0,0xff7a2a,0x7a3ad8,0xf6f6f2,0x141418],
+    // (off the casino buses: windbreakers in teal, navy, red and tan; slacks; pastel cardigans and blouses)
+    WIND:[0x2a9a9a,0x2c3a6b,0xc83a3a,0xc8b48a,0xd8ccb0,0x6a4a9a,0xf0f0ea,0x3a6a4a], SLACK:[0x8a8a80,0x5a5a60,0xc8b48a,0x2c3a6b,0x6a5a4a,0xe8e2d4], SCAP:[0xf6f6f2,0x2c3a6b,0xc83a3a,0x3a6a4a],
+    CARD:[0xf0c8d8,0xb8d8f0,0xf6f0e0,0xd8c8f0,0xf8e0b0,0xe8b8a8,0xc8e8d0,0xc83a5a], SLACKW:[0xf6f2e8,0xc8b8a8,0x8a8a90,0x2c3a6b,0xd8c8e0,0xb8a8c8], BAG:[0xf6f2e8,0x8a5a3a,0x141418,0xc8302a,0x6a3a2a] };
   const NOWB89={ BPM:124, PROG:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]], ROOT:[0,-3,-7,-5] };   // (C, A minor, F, G: a synthesizer on every radio)
 
   // ---------- THE BOARDS IN 1989: casinos of gold and bronze glass, two empty lots, and the Sultana's grand opening ----------
   function buildHotels89(){
     const Y=MAP.TOWN_Y;
     towerNow(-6300, {id:'vic', name:'SANDPIPER MOTOR INN', w:380, pod:1, stone:0xe8d8b8, led:0xff5ab4, sign:{bg:'#ff3aa0'}, towers:[{w:320,d:200,n:5,glass:0xe8d8b8,win:1}]});
-    lot89(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1991 • ANOTHER FINE PROPERTY');
+    lot89(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1991 • ANOTHER FINE PROPERTY', 5);   // (rented out meanwhile, to park the casino buses)
     towerNow(-3600, {id:'marigold', name:'MARIGOLD CASINO', w:780, pod:4, glass:0x9a6a3a, led:0xff9a2a, frame:0xd8c8a8, sign:{fg:'#ffb43a'}, topSign:true,
       towers:[{dx:230,w:280,d:230,n:24}],
       extra:(L,x,zc,pod)=>{ for(const dx of [-260,-60]){ P_.cyl(L,x+dx,pod,zc-60,62,26,0xf2ece0,0,20); P_.dome(L,x+dx,pod+26,zc-60,64,0.95,0x8ab8c0); } } });
@@ -126,7 +131,7 @@
     towerNow(6250, {id:'vic', name:null, w:300, pod:1, stone:0xd8c0a8, led:0xf8d030, towers:[{w:260,d:200,n:4,glass:0xd8c0a8,win:1}]});
   }
   // an empty lot on the boards: bare fill and weeds behind a fence, and a billboard on legs promising what is coming
-  function lot89(x, w, a, b){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
+  function lot89(x, w, a, b, buses){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
     P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0xa89a78,0);
     for(let i=0;i<14;i++){ const wx=x+R1(-hw+20,hw-20), wz=R1(z0+30,z1-30); P_.box(L,wx-R1(6,16),wx+R1(6,16),Y+1,Y+R1(4,10),wz-R1(6,14),wz+R1(6,14),PICK([0x6a8a3a,0x7a9a48,0x5a7a32]),0); }   // (weeds)
     P_.box(L,x-hw*0.4,x+hw*0.1,Y,Y+18,z0+80,z0+170,0x9a8a6a,0);   // (a heap of fill)
@@ -137,6 +142,11 @@
     const bw=Math.min(w*0.8, 440);
     for(const s of [-1,1]) P_.box(L,x+s*bw*0.36-3,x+s*bw*0.36+3,Y,Y+190,z1-64,z1-58,0x5a5048,0);
     P_.box(L,x-bw/2-6,x+bw/2+6,Y+120,Y+204,z1-62,z1-58,0x3a3440,0);
+    if(buses){ const br=bwRnd(0xB05), Pk=a=>a[Math.floor(br()*a.length)];   // the casino buses, nose to the fence: millions came by bus in the eighties (HISTORY.md)
+      for(let k=0;k<buses;k++){ const bx=x-hw+110+k*(w-220)/(buses-1), bz=-300, st=Pk([0x2a9a9a,0xc83a3a,0x2a48c8,0x6a4a9a,0xe89a2a]);
+        P_.box(L,bx-13,bx+13,Y+4,Y+38,bz-62,bz+62,0xf4f2ec,0); P_.box(L,bx-11,bx+11,Y,Y+4,bz-56,bz+56,0x2a2830,0);
+        P_.box(L,bx-13.3,bx+13.3,Y+13,Y+19,bz-62.3,bz+62.3,st,0); P_.box(L,bx-13.2,bx+13.2,Y+23,Y+33,bz-58,bz+50,0x2a3442,0);
+        P_.box(L,bx-12,bx+12,Y+18,Y+35,bz+61.6,bz+62.6,0x2a3442,0); } }
     winMesh(L,{name:'acw-lot89'});
     SIGN_ROWS.push({x, y:Y+172, z:z1-57, w:bw, h:56, ry:0, slot:signSlot(a,{bg:'#f6f2e8',fg:'#7a2ad8',font:'Anton'}), bulbs:0});
     SIGN_ROWS.push({x, y:Y+136, z:z1-57, w:bw*0.8, h:22, ry:0, slot:signSlot(b,{bg:'#7a2ad8',fg:'#ffffff',font:'Anton'}), bulbs:0});
@@ -188,6 +198,9 @@
     {id:'ysold',  w:c=>c.sold ? 3 : 0, L:[['v','We sold a strip of sand for a fortune, Tony.'],['t','Bought for two bucks.'],['v','I love this game.']]},
     {id:'ysold2', w:c=>c.sold && c.held ? 2 : 0, L:[['t','We still got lots on the boards.'],['v','Sell ’em, or keep ’em?'],['t','Prices don’t stay up forever, Vin.'],['v','Says the gull who never sold nothin’.']]},
     {id:'ydomes', w:()=>1.5, L:[['t','Look at them domes on the Sultana, Vin.'],['v','In ’27 it had one dome. Now look at it.'],['t','Class.']]},
+    {id:'ybus',   w:()=>1.4, L:[['v','Bus after bus, Tony. From Philly, from New York.'],['t','A roll of quarters with every ticket, and they put it all back in the slots.'],['v','The house always wins.']]},
+    {id:'yback',  w:()=>1.2, L:[['t','Two blocks back from the boards, Vin. Look. Empty lots. Boarded houses.'],['v','The money stays on the boards.']]},
+    {id:'yalmanac',w:c=>c.sold || c.held ? 1.5 : 0, L:[['t','A guy goes back in time, buys up the town, builds a big gold casino...'],['v','That’s us, Tony.'],['t','Except we got taste.']]},
     {id:'yhair',  w:()=>1.2, L:[['v','Tony. The hair on these people.'],['t','I seen nests smaller than that.']]},
     {id:'yquart', w:()=>1.2, L:[['t','Everybody’s carryin’ a bucket of quarters.'],['v','And they put ’em all in the machines.'],['t','We should be the machines.']]},
     {id:'ycrash', w:c=>c.gate ? 1.5 : 0, L:[['v','In ’27 everybody bought stocks. Then came ’29.'],['t','And here everybody’s buyin’ land.'],['v','What goes up, Tony...']]},

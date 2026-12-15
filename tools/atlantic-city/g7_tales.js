@@ -77,6 +77,13 @@
     {id:'swim',    w:c=>!c.now && c.sea && !c.S.deeds.swim ? 2 : 0, L:[['v','Bet you won’t go swimmin’ with the bathers.'],['t','Bet I will.'],['v','In front of everybody?'],['t','Specially in front of everybody.']]},
     {id:'night',   w:c=>c.night && !c.now ? 1.5 : 0, L:[['v','This town never sleeps.'],['t','Neither does the Don. Keep movin’.']]},
     {id:'nightnow',w:c=>c.night && c.now ? 1.5 : 0, L:[['t','All them lights, Vin.'],['v','In ’27 it was bulbs. Now the whole town’s a jukebox.']]},
+    {id:'gullgone',w:c=>c.now ? 2.5 : 0, L:[['t','Vin. VIN. Where’s the Gull?'],['v','That’s it, Tony. The parking lot.'],['t','They knocked down my hotel? For CARS?'],['v','Twenty bucks a car, though.']]},
+    {id:'herondark',w:c=>c.now ? 1.5 : 0, L:[['v','The Heron’s dark. Every window.'],['t','In ’89 it was a motel with a pool. Then a casino. Now nothin’.'],['v','Somebody bet the whole building and lost.']]},
+    {id:'domesgone',w:c=>c.now ? 1.5 : 0, L:[['t','Where’d the Sultana’s domes go?'],['v','New owners. Took ’em down and painted the place black.'],['t','A palace with no domes. What’s the point?']]},
+    {id:'peak',    w:c=>c.now && c.gate>1 ? 2 : 0, L:[['v','In ’89 this place was packed, Tony. Buses, quarters, searchlights.'],['t','And now half the shops got FOR LEASE signs.'],['v','The top was the top. Told ya.']]},
+    {id:'emptylot',w:c=>c.now ? 1.2 : 0, L:[['v','Look at all the empty lots in town, Tony.'],['t','Sixty-six thousand people lived here when we was young. Now it’s more like thirty-eight.'],['v','More room for birds.']]},
+    {id:'almanac', w:c=>c.now && (c.sold || c.lots) ? 1.5 : 0, L:[['t','Think about it, Vin. A guy goes back in time, buys up the whole town, builds a big gold casino with his name on it.'],['v','Sounds like a movie.'],['t','Nah. Who’d believe it?']]},
+    {id:'filming', w:c=>c.now ? 1.2 : 0, L:[['t','Everybody’s readin’ them little screens.'],['v','Hold still, Tony. That one’s filmin’ you.'],['t','Get my good side.']]},
     {id:'phones',  w:c=>c.now ? 1.5 : 0, L:[['v','Nobody looks up anymore, Tony. We could take every fry on this boardwalk.'],['t','We could. We should. We will.']]},
     {id:'map',     w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where’s that taffy cart again?'],['t','Look at the map, Vin. Real streets and everything.']]},
     {id:'idle',    w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','With what? A pension of bread crusts?']]},
@@ -118,8 +125,9 @@
       L.push('Some swell left his spyglass up the lighthouse stairs. Two hundred steps, and he forgets it at the top!', 'The bandleader at the Sultana keeps losing his records. Dropped one right off the bandstand.');
     } else {
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
-      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! Now they’re millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
+      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! In the eighties they went for millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
       else L.push('Some bird trust owns those shops. I’m serious. Look at the sign!');
+      L.push('Sell at the top, my father always said. The top was 1989.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
       if(!S.deeN) L.push('Be nice to Dee by the boards. She looks out for everybody.');
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');

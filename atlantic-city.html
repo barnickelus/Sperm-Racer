@@ -123050,7 +123050,12 @@ const ACW=(function(){
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
   const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; vec3 acwGC=vec3(0.0);\n',
     frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb;
-      if(vWin>6.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
+      if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
+      else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
+        float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
+        float pane=bwH(vec2(floor(u/CW), floor(v/FL))+floor(vSW.xz/900.0)*3.1);
+        vec3 g=c*mix(0.6,0.86,pane); g=mix(g, c*0.95, (1.0-smoothstep(0.2,0.26,gy))*0.6); g=mix(g, vec3(0.05,0.05,0.06), step(0.93,pane));
+        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); }
       else if(vWin>4.5 && abs(N.y)<0.35){
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
         if(vWin<5.5){ float CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
@@ -123185,7 +123190,7 @@ const ACW=(function(){
   const SIGNS={ list:[], n:0, NS:64 };
   function signSlot(text, o){ const k=text+'|'+JSON.stringify(o||{}); let i=SIGNS.list.findIndex(s=>s.k===k); if(i>=0) return i; if(SIGNS.list.length>=SIGNS.NS) return SIGNS.list.length%SIGNS.NS; SIGNS.list.push({k,text,o:o||{}}); return SIGNS.list.length-1; }
   const SIGN_ROWS=[];   // {x,y,z,w,h,ry,slot}
-  function roofSign(x,y,z,w,h,text,o){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:1});
+  function roofSign(x,y,z,w,h,text,o,dark){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:dark?0:1});   // (dark: its bulbs out, on a casino that shut)
     // its frame: two legs and a bar behind
     W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfBox(x-w/2,x+w/2,z-8,z+2,y+h/2,2); }
   function buildSigns(){
@@ -123230,24 +123235,32 @@ const ACW=(function(){
     const SHOPS_M=Y89() ? SHOPS_89 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
     const shopCols=now?SHOPS_M.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
     let si=0;
-    const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
+    // (lots: the row may have empty lots in it, later on. A building that is gone is still laid out, dice and all, and only left
+    //  undrawn, so every other one stands where it stood; on the boards a shop stands empty instead, FOR LEASE behind a gate)
+    const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y89()?0.09:0); };
+    const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops,lots)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
-        const c=PICK(pal), win=shops ? 3 : 1;
-        bodies.push({x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top,1);
-        if(roofs && rnd()<(now?0.2:0.55)){ gables.push({x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top+30,1); }
-        else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ (now?hvac:tanks).push({x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
-        if(rnd()<0.4 && !now) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
-        if(shops){ const zf=face>0 ? z1 : z0; awn.push({x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])});
+        const c=PICK(pal), win=shops ? 3 : 1, gone=!!lots && vacant(x+w/2, zc), put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1); };
+        put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
+        if(roofs && rnd()<(now?0.2:0.55)){ put(gables, {x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top+30); }
+        else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
+        if(rnd()<0.4 && !now) put(chims, {x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
+        if(gone) empties.push({x:x+w/2, z:zc, w:w-4, d, face});
+        if(shops){ const zf=face>0 ? z1 : z0, aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
           const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
-          SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
+          const shut=TODAY() && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
+          if(shut) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf]);
+          if(!shut) put(awn, aw); else gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
+          const bl=(rnd()<0.5 && !now)?1:0;
+          if(!gone) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut ? signSlot('FOR LEASE',{bg:'#f6f2e8',fg:'#c0302a',font:'Anton'}) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl}); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
     const gaps=[]; for(const h of H){ if(h.x0>xa+120) gaps.push([xa,h.x0]); xa=Math.max(xa,h.x1); } if(A.BW_X1-60>xa+120) gaps.push([xa,A.BW_X1-60]);
     for(const [g0,g1] of gaps){ const marg=g0<-6600;
       block(g0,g1,-150,-14,1,marg?1:2,marg?2:3,marg?PA:PA.concat(ST_),true,!marg);
-      block(g0,g1,-540,-180,1,marg?2:4,marg?3:8,marg?PA:BR.concat(ST_),true,false); }
+      block(g0,g1,-540,-180,1,marg?2:4,marg?3:8,marg?PA:BR.concat(ST_),true,false,true); }
     // the blocks behind: along the avenues, on both sides; taller along Atlantic, houses further back
     const bands=[[A.PACIFIC-A.AVE_W/2-40, A.ATLANTIC+A.AVE_W/2+40, 3,6,BR.concat(ST_),3],[A.ATLANTIC-A.AVE_W/2-40, A.ARCTIC+A.AVE_W/2+40, 2,4,ST_.concat(PA),2],[A.ARCTIC-A.AVE_W/2-40, A.BAY_Z+80, 1,3,PA,1]];
     for(let k=Math.floor((A.X0+700)/A.STREET); k*A.STREET<A.INLET_X-300; k++){ const x0=k*A.STREET+72, x1=(k+1)*A.STREET-72;
@@ -123258,13 +123271,13 @@ const ACW=(function(){
           flats.push({x:gx, y:gt, z:mid, s:gw+4, sy:5, sz:gd+4, c:0xa8a8a8}); continue; }
         if(kind===3 && rnd()<0.06){ W.specials.push({k:'church', x:(x0+x1)/2, z:mid}); continue; }
         if(kind===3 && rnd()<0.05){ W.specials.push({k:'theatre', x:(x0+x1)/2, z:zt-24}); block(x0,x1,zb,zb+170,-1,n0,n1,pal,false,true); continue; }
-        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3);
-        block(x0,x1,zb,zb+Math.min(170,(zt-zb)/2-10),-1,marg?1:n0,marg?2:n1,pal,true,kind===3 || kind===2&&rnd()<0.3); } }
+        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3,true);
+        block(x0,x1,zb,zb+Math.min(170,(zt-zb)/2-10),-1,marg?1:n0,marg?2:n1,pal,true,kind===3 || kind===2&&rnd()<0.3,true); } }
     // the lighthouse stands in its own yard on Pacific Avenue, as it did: the row of shops laid out over it is left undrawn, and
     // the ground there cleared (the row is still laid out exactly as before, dice and all, so the rest of the town is the same;
     // its signs are left out where they are drawn)
     const YD=W.lhYard=[5952,6228,-936,-745], inYd=o=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2;
-    for(const L of [bodies,flats,gables,awn,tanks,chims,hvac]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
+    for(const L of [bodies,flats,gables,awn,tanks,chims,hvac,empties,gates]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
     lighthouseYard();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.1}));
@@ -123273,6 +123286,7 @@ const ACW=(function(){
     batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a})), {key:'tanktop'});
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
     batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
+    if(empties.length || gates.length) emptyLots(empties, gates, Y);
     batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`});
     W.stats.buildings=bodies.length;
   }
@@ -123686,12 +123700,14 @@ const ACW=(function(){
     if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); bodyY=j*7.0-1.4*(1.0-j); armZR=1.1+0.5*sin(uT*10.0+ph*3.0); armZL=-armZR; elL=elR=-0.4;
       legL=sin(uT*10.0+ph*9.0)*0.4; legR=-legL; knL=knR=0.7*(1.0-j); }                                                                  // playing
     if(pose>5.5 && pose<6.5){ lie=1.0; armZL=-0.35; armZR=0.35; elL=elR=-0.1; if(h3<0.5){ legR=-0.9; knR=1.8; } }                         // lying in the sun
+    float phn=step(0.12,fract(pose));                                                                     // (today: reading the telephone, held up in front)
+    if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; }
     vec3 wp0=vec3(pos.x, aPose.w, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
     float look=uBird.w*(1.0-smoothstep(170.0,280.0,length(tb)))*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
-    float headY=mix(0.4*sin(uT*0.37+ph*13.0)*(1.0-walk*0.6), clamp(rel,-1.35,1.35), look);
-    float headP=-clamp(atan(tb.y-38.0, max(bd,1.0)),-0.2,0.7)*look;
-    float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*step(0.45,fract(ph*7.0))*step(pose,2.5);
+    float headY=mix(0.4*sin(uT*0.37+ph*13.0)*(1.0-walk*0.6)*(1.0-0.8*phn), clamp(rel,-1.35,1.35), look);
+    float headP=mix(0.45*phn, -clamp(atan(tb.y-38.0, max(bd,1.0)),-0.2,0.7), look);
+    float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*max(step(0.45,fract(ph*7.0)),phn)*step(pose,2.5);   // (and one reading the telephone holds it up at the bird, filming)
     if(pt>0.01){ armR=mix(armR,-2.5,pt); elR=mix(elR,-0.05,pt); armZR=mix(armZR,0.12,pt); }
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z;
@@ -123723,8 +123739,8 @@ const ACW=(function(){
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
     else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
-    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else c=${bwG3(0x2c3a6b)};
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : 0.0);
+    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else c=vec3(0.72,0.86,1.0);
+    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; varying float vR;
@@ -123745,13 +123761,17 @@ const ACW=(function(){
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
     PPL.u={ uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n',
-      frag:`{ vec3 c=vPC.rgb; c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), vec3(0.74,0.64,0.6), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), inkW:0.85, ink:0.0021, inkMax:3.0, inkMin:0.11});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
   }
   const SKIN=[0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e];
+  // (today: the town as the census has it now, about a third Black, a third Hispanic, one in six Asian and one in five white; a
+  //  skin tone is not who anybody is, so this is only a painter's mix, a little of every tone in about those shares: HISTORY.md)
+  const SKIN_NOW=[0xf2cca6,0xeec4a0,0xe8b890,0xf0c8a8, 0xe8c49a,0xdcb48a,0xe0ba90, 0xd8a27c,0xc89068,0xb87e5a,0xcc9a70,0xbe8660,0xd4a078,
+    0x8a5a3e,0x6a432e,0x7a4e34,0x5a3826,0x9a6a48,0x744a32,0x60402c];
   const DRESS=[0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898,0xf3e3c0,0x9fd8bc];
   const SUIT=[0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0xf6eee0,0x4a5a7a,0xc8b8a0];
   const TROU=[0xf6eee0,0xe8dcc8,0x6a6a7a,0x2c3a6b,0x8a7a6a,0xf3e3c0];
@@ -123768,14 +123788,19 @@ const ACW=(function(){
     else if(kind==='guard'){ r.c1=C(0xd6452f); r.c2=C(0xd6452f); r.c3=C(0xf6eee0); }
     else if(kind==='kid'){ r.c1=C(PICK([0xf6eee0,0xf6eee0,0xa8c8e8,0xf0b8a8])); r.c2=C(PICK([0x2c3a6b,0xf6eee0,0x6a6a7a])); r.c3=C(0xf6eee0); }
     else { r.c1=C(o.c1||PICK(SUIT)); r.c2=C(o.c2||PICK(TROU)); r.c3=C(o.c3||(rnd()<0.72?0xe8c878:PICK([0x6a6a7a,0x8a6a4a,0x3a3440]))); }
-    r.sk=C(PICK(SKIN)); r.hr=pplHairOf(r, C); PPL.rec.push(r); return r;
+    r.sk=C(PICK(TODAY()?SKIN_NOW:SKIN)); r.hr=pplHairOf(r, C);
+    // (today about half of those standing, strolling or sitting have the telephone up in front of them, reading it; drawn by their own
+    //  number, so nobody moves)
+    if(TODAY() && PHONE_KINDS.has(r.kind) && (r.pose<=2 || r.pose===7) && Math.abs(Math.sin(r.ph*91.17+r.x*0.0031)*43758.5453)%1<0.48) r.phone=1;
+    PPL.rec.push(r); return r;
   }
   // hair: worn under the hat, or for today's crowd often the colour already chosen; otherwise from the person's own number
   // (no new draw from the shuffle, so everyone stands where they stood)
   const HAIR=[0x1c1410,0x2e2018,0x4a3020,0x6e4626,0x9a6a3a,0xc8a060,0x8a3a1e,0x8e8a8a];
   function pplHairOf(r, C){
-    if(r.kind==='nteeh'||r.kind==='ntank'||r.kind==='ntrunks'||r.kind==='nbikini') return r.c3;
+    if(r.kind==='nteeh'||r.kind==='ntank'||r.kind==='ntrunks'||r.kind==='nbikini'||r.kind==='nleg') return r.c3;
     const h=Math.abs(Math.sin(r.ph*12.9898+r.x*0.00731)*43758.5453)%1;
+    if(r.kind==='nsen'||r.kind==='nsenw') return C([0xb8b4b0,0xd8d4cc,0x9a968e,0xeae6de,0x7a7068][Math.floor(h*5)]);   // (the bus crowd of 1989: grey, or white)
     const i=r.sk[0]<0.3 ? (h<0.75?0:1) : h<0.2?0 : h<0.42?1 : h<0.6?2 : h<0.72?3 : h<0.82?4 : h<0.89?5 : h<0.95?6 : (r.kind==='kid'||r.kind==='nkid')?5:7;
     return C(HAIR[i]); }
   // where everyone is right now (the shader's walk, in the page): for the speech bubbles and the sights
@@ -123787,12 +123812,13 @@ const ACW=(function(){
   // the crowd, placed
   function buildPeople(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
+    const D=TODAY() ? 0.74 : Y89() ? 1.1 : 1;   // (fewer on the boards today than at the 1989 peak: HISTORY.md)
     // (a beat that stays on its own ground: along the heading from where they start, never past lo or hi)
     const fitX=(x,e,L,lo,hi)=>Math.max(0, Math.min(L, Math.sin(e)>0 ? hi-x : x-lo)), fitZ=(z,e,L,lo,hi)=>Math.max(0, Math.min(L, Math.cos(e)>0 ? hi-z : z-lo));
     // the boardwalk: strollers both ways, idlers at the rail, sitters on the benches
-    for(let i=0;i<1300*Q;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80), z=R1(30,268), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(240,1600),A.BW_X0+40,A.BW_X1-40);
+    for(let i=0;i<1300*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80), z=R1(30,268), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(240,1600),A.BW_X0+40,A.BW_X1-40);
       const r=person(K(), x, z, e, Y, L, R1(13,22), 1); r.where='bw'; }
-    for(let i=0;i<260*Q;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80); if(onPier(x,A.BW_Z1+5)) continue; const r=person(K(), x, A.BW_Z1-R1(14,24), R1(-0.5,0.5), Y, 0, 0, rnd()<0.08?3:0); r.where='rail'; }
+    for(let i=0;i<260*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80); if(onPier(x,A.BW_Z1+5)) continue; const r=person(K(), x, A.BW_Z1-R1(14,24), R1(-0.5,0.5), Y, 0, 0, rnd()<0.08?3:0); r.where='rail'; }
     for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, bz+2, 0, Y+9, 0, 0, 2); r.where='bench'; } }
     // the rolling chairs: a wicker chair for two, pushed along the boards; its riders sit in it and go where it goes
     W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=R1(70,230), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
@@ -123802,9 +123828,9 @@ const ACW=(function(){
     for(const [ux,uy,uz] of W.umbrellas){ const n=RI(0,3); for(let k=0;k<n;k++){ const a=R1(0,6.28), d=R1(8,30), x=ux+Math.cos(a)*d, z=uz+Math.sin(a)*d, q=rnd();
       const kind=q<0.4?'bather':q<0.75?'woman':q<0.9?'man':'kid', pose=kind==='kid'?5:(rnd()<0.6?2:rnd()<0.5?6:0);
       const r=person(kind, x, z, R1(-0.6,0.6), sandY(x,z), 0, 0, pose===2?7:pose); r.where='beach'; } }
-    for(let i=0;i<320*Q;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=R1(sz-60, sz+180), y=Math.max(-12, sandY(x,z));
+    for(let i=0;i<320*Q*D;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=R1(sz-60, sz+180), y=Math.max(-12, sandY(x,z));
       const r=person(rnd()<0.85?'bather':'kid', x, z, R1(-1,1)+(rnd()<0.5?0:Math.PI), y, 0, 0, z>sz+50?4:(rnd()<0.4?5:0)); r.where='surf'; }
-    for(let i=0;i<180*Q;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=sz-R1(10,60), e=rnd()<0.5?Math.PI/2:-Math.PI/2;
+    for(let i=0;i<180*Q*D;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=sz-R1(10,60), e=rnd()<0.5?Math.PI/2:-Math.PI/2;
       const r=person(rnd()<0.5?'bather':K(), x, z, e, sandY(x,z), R1(120,320), R1(10,16), 1); r.where='shore'; }
     for(const [gx,gy,gz] of W.guards){ const r=person('guard', gx, gz, 0, gy+71, 0, 0, 2); r.where='guard'; r.say='guard'; const r2=person('guard', gx+70, gz+30, 0.3, gy, 0, 0, 0); r2.where='guard'; r2.say='guard'; }
     // the piers: strollers out and back; the grandstand at the diving horse; anglers at the end of the Ocean Pier
@@ -123813,7 +123839,7 @@ const ACW=(function(){
     if(!NOW()){ const p=PIER('grand'); for(let row=0;row<3;row++) for(let i=0;i<26;i++){ if(rnd()<0.18) continue; const r=person(K(), p.x-150+i*12, 2490-row*30, 0, Y+9.5+row*12, 0, 0, 2); r.where='stand'; r.say='horse'; } }
     if(W.anglers){ const [ax,az]=W.anglers, p=PIER('wheel'); for(let i=0;i<18;i++){ const x=ax+R1(-p.w/2+20,p.w/2-20), r=person('man', x, az+R1(-10,20), R1(-0.3,0.3), Y, 0, 0, 0, {c1:PICK([0x8a6a4a,0x6a6a7a,0x3d5a6a]), c3:0x6a6a7a}); r.where='angler'; r.say='angler'; } }
     // the town: along the sidewalks of the avenues and up the streets
-    for(let i=0;i<520*Q;i++){ const q=rnd(); let x, z, e, L;
+    for(let i=0;i<520*Q*(TODAY()?0.85:1);i++){ const q=rnd(); let x, z, e, L;
       if(q<0.7){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]); x=R1(A.X0+900, A.INLET_X-400); z=av+(rnd()<0.5?-1:1)*(A.AVE_W/2+14); e=rnd()<0.5?Math.PI/2:-Math.PI/2; L=fitX(x,e,R1(200,900),A.X0+500,A.INLET_X-200); }
       else { const k=RI(Math.floor((A.X0+900)/A.STREET), Math.floor((A.INLET_X-400)/A.STREET)); x=k*A.STREET+(rnd()<0.5?-1:1)*56; z=R1(A.ARCTIC, -190); e=rnd()<0.5?0:Math.PI; L=fitZ(z,e,R1(150,500),A.ARCTIC-200,-170); }
       const r=person(K(), x, z, e, A.TOWN_Y, L, R1(12,20), 1); r.where='town'; }
@@ -123825,7 +123851,7 @@ const ACW=(function(){
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-30); y1=Math.max(y1,r.y+50); });
       const IA=(arr,sz)=>new T.InstancedBufferAttribute(arr,sz);
@@ -124918,13 +124944,13 @@ const ACW=(function(){
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt'];
+    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots89','lotsNow','shutAt','emptyAt'];
 
   // ---------- what they say today ----------
   const LINES_NOW={
     tony:['Watch your fries! The gulls here are criminals!','Get a picture, he’s posing!','Is that gull wearing sunglasses?','Ma, the seagull has a gold chain!','Don’t feed it, Kevin!','A gull in shades. Going viral.','He’s eyeing your pizza, babe.','Okay, that gull is iconic.','He took my funnel cake!'],
     vinny:['A crow in a scarf? This town, I swear.','He’s looking at my phone!','Crows remember faces, you know.','Is that crow judging me?','Mind your earrings, he likes shiny stuff.','Hey, crow! Smile!','Most stylish crow I ever saw.','Get a video of the crow!'],
-    bw:['Where’d we park?','My phone’s at three percent.','Text me when you’re at the casino.','You can still ride the rolling chairs!','Is it hot or is it me?','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on sunscreen?','I’m down twenty bucks already.','Selfie! Everybody squeeze in!','Fries! Get your fries!','This boardwalk is a hundred years old, you know.','Let’s hit the outlets after.','Free Wi-Fi out here!'],
+    bw:['Where’d we park?','My phone’s at three percent.','Text me when you’re at the casino.','You can still ride the rolling chairs!','Is it hot or is it me?','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on sunscreen?','I’m down twenty bucks already.','Remember when the Golden Gull was right there?','Half these stores are empty now.','My grandma came down on the bus every month in the eighties.','They should build something on that lot.','The Backbeat used to be the Sultana, you know. Domes and everything.','Selfie! Everybody squeeze in!','Fries! Get your fries!','This boardwalk is a hundred years old, you know.','Let’s hit the outlets after.','Free Wi-Fi out here!'],
     rail:['Look, dolphins!','Is that a cruise ship?','The ocean’s so loud.','Smell that sea air!'],
     beach:['Who has the sunscreen?','Keep the gulls off the cooler!','Put the phone down, we’re at the beach!','Who brought the speaker?','I buried the car keys. Again.','Is the water cold?'],
     surf:['It’s freezing!','Wave!','Boogie board race!','Whoa!','Here comes a big one!'],
@@ -124933,12 +124959,12 @@ const ACW=(function(){
     stand:['What a crowd!'],
     angler:['Not a bite all morning.','Stripers running yet?','Hey! Beak off the bait, bird!','Shh. You’ll spook ’em.'],
     guard:['Swim near the stand!','Red flag, out of the water!','Everybody out by five!'],
-    town:['Jitney’s here!','Two bucks to the other end of town?','Anybody got a charger?','Is this the bus to the casino?','Green light, let’s go!'],
+    town:['Jitney’s here!','Two bucks to the other end of town?','Anybody got a charger?','Is this the bus to the casino?','Green light, let’s go!','Another empty lot.','This block used to be all houses.'],
     chair:['Faster, buddy!','My grandma rode in one of these!','Is there a cup holder in this thing?'],
     bench:['Taking a break.','My feet!','Nice day, huh, bird?'],
     night:['Look at all the lights!','Let’s hit the casino!','The wheel’s doing the rainbow thing!','Is the club open yet?','Fireworks tonight!'],
-    tonySelf:['Vin, everybody’s got a little TV in their hand!','A hundred years and still fries. Beautiful.','The Gull’s a casino now! Told ya. Class.','They never look up from them little screens.','Where’d all the hats go?'],
-    vinnySelf:['Shiny stuff everywhere, Tony. Everywhere!','Tony, the buildings are made of mirrors!','This the future? Smells like fries.','Nobody wears a hat no more.','The Pelican’s still standing. The Don’d be proud.'] };
+    tonySelf:['Vin, everybody’s got a little TV in their hand!','A hundred years and still fries. Beautiful.','They knocked down the Gull, Vin. MY Gull. It’s a parking lot!','They never look up from them little screens.','Where’d all the hats go?','Half the shops on the boards got FOR LEASE signs.'],
+    vinnySelf:['Shiny stuff everywhere, Tony. Everywhere!','Tony, the buildings are made of mirrors!','This the future? Smells like fries.','Nobody wears a hat no more.','The Pelican’s still standing. The Don’d be proud.','The Heron’s all dark, Tony. Somebody lost a fortune.','Look at the empty lots, Tony. Somebody oughta buy ’em.'] };
 
   // ---------- the sights: 1927's, and today's ----------
   // (and the Junction, the chamber under the boards the pipe comes out in: in the journal of every year, g9c_junction)
@@ -124949,8 +124975,12 @@ const ACW=(function(){
   const SIGHTS_NOW=[
     {id:'nportal', name:'The Pipe Back to 1927', test:()=>false, note:'The same old pipe under the boards. Crawl back in to the Junction, and home.'},
     SIGHT_JN,
-    {id:'ngull', name:'The Golden Gull Casino', at:hotelAt('gull',200), r:420, note:'Tony’s hotel made it: thirty-odd floors of gold glass. Named for him, he says.'},
-    {id:'nsultana', name:'The Sultana’s Domes', at:hotelAt('sultana',160), r:420, note:'The old palace grew two towers and a casino. The gold domes are still on top.'},
+    {id:'ngull', name:'Where the Golden Gull Stood', at:hotelAt('gullLot',110), r:420, note:'Tony’s hotel stood here for ninety-odd years, a casino for the last forty. They blew it up and paved the spot. Twenty dollars to park.'},
+    {id:'nsultana', name:'The Backbeat', at:hotelAt('sultana',160), r:420, note:'The Sultana Palace, sold and named for music. Down came the onion domes and the minarets, and the palace was painted black. The 1927 lobby is still inside.'},
+    {id:'nheron', name:'The Shut Casino', at:hotelAt('heron',220), r:400, note:'The Heron closed one summer and never opened again. Dull glass, plywood on the doors, two letters gone from the sign. For sale.'},
+    {id:'nosprey', name:'The Towers That Never Came', at:hotelAt('ospreyLot',120), r:380, note:'The billboard from 1989 is still up, peeling. Nothing was ever built. Forty years of weeds, and a few trees.'},
+    {id:'nlease', name:'For Lease', test:B=>!!W.shutAt && B.r.y<MAP.TOWN_Y+240 && W.shutAt.some(s=>Math.abs(s[0]-B.r.x)<s[1]/2+30 && Math.abs(s[2]-B.r.z)<120), note:'About one shop in four on the boards stands empty behind a roll-down gate.'},
+    {id:'nempty', name:'Empty Lots in Town', test:B=>!!W.emptyAt && B.r.y<MAP.TOWN_Y+400 && B.r.z<-150 && W.emptyAt.some(e=>Math.abs(e.x-B.r.x)<e.w/2+20 && Math.abs(e.z-B.r.z)<e.d/2+20), note:'Where houses and shops came down and nothing went up. About sixty-six thousand people lived here in 1930; now it is about thirty-eight thousand.'},
     {id:'npelican', name:'The Old Pelican', at:hotelAt('pelican',60), r:320, note:'Still standing after a hundred years, and lit up at night like a wedding cake.'},
     {id:'nstatue', name:'A Statue of the Don', test:B=>W.statue && Math.hypot(W.statue[0]-B.r.x, W.statue[2]-B.r.z)<110 && Math.abs(W.statue[1]-B.r.y)<120, note:'Bronze, on the Pelican’s terrace: DON PELLICANO, FRIEND OF THE BOARDWALK. Nobody remembers why.'},
     {id:'nscreen', name:'The Big Screen', at:()=>W.screenAt, r:440, note:'A wall of lights as big as a hotel, and it never stops talking.'},
@@ -125012,8 +125042,13 @@ const ACW=(function(){
     FIND_KINDS.splice(0, FIND_KINDS.length, ...(y89?FIND_89:now?FIND_NOW:FIND_1927)); }
 
   // ---------- the people today: the same places, today's clothes, a telephone in the hand ----------
-  const NOW_KIND={ man:()=>rnd()<0.5?'ntee':'nteeh', woman:()=>rnd()<0.55?'ntank':'nsun', kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
+  // (one draw each, as before, so everyone stands where they stood: in 1989 one in four is off a casino bus, grey and in a windbreaker
+  //  or a cardigan with a cup of quarters; today one in three is in a hoodie and joggers, or leggings and sneakers)
+  const NOW_KIND={ man:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.32?'nhood':q<0.66?'ntee':'nteeh'); },
+    woman:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.34?'nleg':q<0.7?'ntank':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
+  const PHONE_KINDS=new Set(['ntee','nteeh','ntank','nsun','nkid','nhood','nleg']);
   function personPartsNow(kind, F){
+    if(kind==='nhood'||kind==='nleg'||kind==='nsen'||kind==='nsenw') return personPartsMore(kind, F);
     const fem=kind==='ntank'||kind==='nsun'||kind==='nbikini', bare=kind==='ntrunks'||kind==='nbikini', tee=kind==='ntee'||kind==='nteeh'||kind==='nkid', kid=kind==='nkid';
     // legs: shorts to the knee (and socks and white sneakers), short shorts, board shorts, or bare to sandals or bare feet
     if(kind==='nsun') pplLegs(F, {w:0.8, thigh:0, shin:0, shoe:12});
@@ -125033,7 +125068,7 @@ const ACW=(function(){
     if(tee) pplArms(F, {w:kid?0.95:1, up:1, hem:27.6, low:0, fore:0, loose:0.2});
     else pplArms(F, {w:fem?0.8:1, x:fem?5.3:5.6, up:0, fore:0});
     F.lim(fem?1.42:1.45, 1.6, 34.6, 32.2, 0,0.1, 0,0);
-    if(!bare && !Y89()) F.box(1.45,2.9,0.45, fem?5.3:5.6,17.3,1.35, 9,4);                               // the telephone, in the right hand (up it goes, at a bird; not in 1989)
+    if(!bare && !Y89()) phoneNow(F, fem?5.3:5.6);                                                          // the telephone, in the right hand (up it goes, at a bird; not in 1989)
     if(tee) F.box(5.8,7.0,2.6, 0,26.4,-4.25, 0,12, {opt:6});                                            // a backpack, for some
     if(tee) for(const s of [-1,1]) F.box(1.0,0.5,6.2, s*2.5,32.0,-0.2, 0,12, {opt:6});
     // the head, and what is on it
@@ -125048,16 +125083,53 @@ const ACW=(function(){
     else pplHair(F, {wide:1.06, drop:0.78, gap:0.72, long:1.9});                                          // long hair, down her back
     if(kid) F.at();
   }
+  // the telephone: a slab in the hand, its screen lit (it faces the one holding it when the arm comes up)
+  function phoneNow(F, x){ F.box(1.8,3.5,0.42, x,17.1,1.4, 9,4); F.pl(1.5,3.1, x,17.1,1.62, 9,14); }
+  // the new clothes: a hoodie and joggers, leggings and sneakers (today); a windbreaker, a cardigan, slacks and white sneakers (1989, off the bus)
+  function personPartsMore(kind, F){
+    const fem=kind==='nleg'||kind==='nsenw', sen=kind==='nsen'||kind==='nsenw', w=fem?0.82:1, ax=fem?5.3:5.6;
+    if(kind==='nhood') pplLegs(F, {thigh:2, shin:2, shin1:1.75, shin2:1.2, sock:2, shoe:7});                // joggers, gathered at the ankle; white sneakers
+    else if(kind==='nleg') pplLegs(F, {w:0.8, thigh:2, shin:2, shin1:1.55, shin2:1.05, shoe:7});             // leggings to the ankle
+    else pplLegs(F, {w:fem?0.85:1, thigh:2, shin:2, shoe:7});                                              // slacks, and the white sneakers of a long day's walking
+    if(kind==='nhood'){ F.lathe(TORSO_M, 0, 1, {sx:1.14, grow:1.08}); F.lathe([[0,16.0],[4.45,16.1],[4.35,18.1],[0,18.2]], 0, 1, {sx:1.15});   // the hoodie, baggy
+      F.box(5.2,3.2,0.7, 0,21.4,3.3, 0,1); for(const sx of [-1,1]) F.box(0.32,3.4,0.32, sx*0.95,29.0,3.7, 0,7);   // its pocket, its strings
+      F.sph(3.5, 0,32.4,-2.5, 0,1, {sx:1.3, sy:0.72, sz:0.95}); }                                          // the hood, down
+    else if(kind==='nleg'){ F.lathe([[0,16.9],[3.95,17.0],[3.8,19.8],[0,19.9]], 0, 2, {sx:1.06}); F.lathe(TORSO_F, 0, 1, {y0:19.4, sx:1.04});
+      F.box(0.5,14.0,0.4, 0,25.0,3.35, 0,12, {rz:-0.5}); F.box(3.0,2.5,1.2, 3.7,18.9,2.6, 0,12); }          // a bag across the body, on its strap
+    else if(kind==='nsen'){ F.lathe(TORSO_M, 0, 1, {sx:1.14, grow:1.07}); F.lathe([[0,17.6],[4.5,17.7],[4.45,19.4],[0,19.5]], 0, 1, {sx:1.15});   // the windbreaker
+      F.lim(1.95,2.35, 33.7,32.2, 0,0, 0,1); F.box(0.28,12.5,0.3, 0,25.4,3.4, 0,7); }                    // its collar, its zip
+    else { F.lathe([[0,16.9],[4.05,17.0],[3.95,19.6],[0,19.7]], 0, 2, {sx:1.1}); F.lathe(TORSO_F, 0, 1, {y0:19.2, sx:1.1, grow:1.05});   // slacks to the waist, a cardigan
+      F.at(0,32.6,0.4, 0.75); F.tor(2.3,0.32, 0,0,0, 0,7, {arc:Math.PI, rx:Math.PI/2, sx:1.1, sy:1.5, opt:4, nh:1}); F.at(); }   // beads, for some
+    if(kind==='nleg') pplArms(F, {w:0.8, x:ax, up:1, hem:28.2, low:0, fore:0});                             // a short sleeve
+    else pplArms(F, {w, x:ax, up:1, fore:1, cuff:1, loose:kind==='nhood'?0.15:0});                         // long sleeves to the wrist
+    F.lim(fem?1.42:1.45, 1.6, 34.6, 32.2, 0,0.1, 0,0);
+    if(!sen) phoneNow(F, ax);
+    else { F.lim(1.55,1.2, 19.4,15.6, sen&&fem?ax:-ax,1.5, sen&&fem?9:8,7, {seg:8, closed:true});               // a plastic cup of quarters from the slots
+      if(fem) F.box(1.2,3.0,3.0, -6.0,18.5,0.3, 8,12); }                                                   // ... and a handbag
+    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw'});
+    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                           // dark glasses, for some
+    if(kind==='nhood'){ pplHair(F, {top:0.36, drop:0.58}); for(const sx of [-1,1]) F.sph(0.45, sx*3.45,37.2,0.35, 5,7, {nh:1}); }   // short hair; earbuds
+    else if(kind==='nleg'){ pplHair(F, {wide:1.04, drop:0.55, top:0.34}); F.sph(1.5, 0,35.8,-4.2, 5,8, {sx:0.85, sy:2.1, sz:0.8}); F.sph(0.75, 0,38.5,-3.75, 5,12); }   // pulled back, a ponytail
+    else if(kind==='nsen'){ pplHair(F, {top:0.28, drop:0.52});
+      F.at(0,39.9,-0.1, -0.1, 1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3, opt:6}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3, {opt:6}); F.at(); }   // thin on top; a cap, for some
+    else { pplHair(F, {wide:1.1, drop:0.58, top:0.4, r:1.06}); F.sph(3.7, 0,40.3,-0.9, 5,8, {sx:1.12, sy:0.72, sz:1.04}); }   // a set and a perm
+  }
   const NC_TODAY={ TEE:[0xf6f6f2,0xe8303c,0x2a3a6a,0x9aa0a8,0xf8e040,0xff7ab0,0x2fc0a0,0x141418,0x6a9ae8,0xff8a3a,0x8ad060], SHORTS:[0xc8b48a,0x4a6a98,0x2a2a30,0x2c3a6b,0x7a7a80,0xe8e0d0,0x5a7a4a],
     CAPS:[0xe8303c,0x2c3a6b,0x141418,0xf6f6f2,0x2a8ad8,0x3d6a5a,0xf8d030], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xc89a5a,0xe8c888,0x141010,0x7a7a7a,0xa8402a],
     TOPS:[0xff7ab0,0xf6f6f2,0x2fc0a0,0xf8e040,0x8a5ae0,0xe8303c,0x6ac8f0,0x141418,0xffb070], SHORTSW:[0x6a8ac0,0x4a6a98,0xf6f6f2,0x141418,0xe8b0c0],
     DRESS:[0xf8d0e0,0xffe08a,0xb8e8d8,0xf6f6f2,0xff9a7a,0xa8c8f8,0xe0b8f0], HAT:[0xe8d8a8,0xf6f2e8,0x141418,0xd8a8b0], BOARD:[0xff5a3a,0x2a8ad8,0x2fc0a0,0xf8d030,0x141418,0x8a5ae0,0xff4a8a],
-    BIKINI:[0xff4a8a,0x141418,0xf8d030,0x2fc0a0,0xe8303c,0x6ac8f0,0xf6f6f2] };
+    BIKINI:[0xff4a8a,0x141418,0xf8d030,0x2fc0a0,0xe8303c,0x6ac8f0,0xf6f6f2],
+    HOOD:[0x9aa0a8,0x1c1c22,0x2a3450,0x5a6248,0x6a2a34,0xe8e2d4,0xc8303a,0x2e4a3a,0x8a7a6a], JOG:[0x2a2a30,0x4a4a52,0x7a7a82,0x1c1c22,0x3a4a5a,0x9aa0a8],
+    LTOP:[0xf6f6f2,0x141418,0xff7ab0,0x6ac8f0,0x8a5ae0,0xe8303c,0xf8e040,0x9aa0a8,0xb8e8d8], LEGS:[0x141418,0x2a2a30,0x3a3a48,0x5a6a8a,0x8a5a7a,0x2a4a5a,0x141418] };
   function personColsNow(r, kind, o, C){ const NC=Y89() ? NC89 : NC_TODAY;   // (1989: the eighties' colours, g4b_89)
     if(kind==='ntee'||kind==='nteeh'||kind==='nkid'){ r.c1=C(o.c1||PICK(NC.TEE)); r.c2=C(o.c2||PICK(NC.SHORTS)); r.c3=C(o.c3||(kind==='nteeh'?PICK(NC.HAIR):PICK(NC.CAPS))); }
     else if(kind==='ntank'){ r.c1=C(o.c1||PICK(NC.TOPS)); r.c2=C(PICK(NC.SHORTSW)); r.c3=C(PICK(NC.HAIR)); }
     else if(kind==='nsun'){ r.c1=C(o.c1||PICK(NC.DRESS)); r.c2=C(0xe8c8a8); r.c3=C(PICK(NC.HAT)); }
     else if(kind==='ntrunks'){ r.c1=C(0xffffff); r.c2=C(PICK(NC.BOARD)); r.c3=C(PICK(NC.HAIR)); }
+    else if(kind==='nhood'){ r.c1=C(o.c1||PICK(NC_TODAY.HOOD)); r.c2=C(o.c2||PICK(NC_TODAY.JOG)); r.c3=C(PICK(NC_TODAY.HAIR)); }
+    else if(kind==='nleg'){ r.c1=C(o.c1||PICK(NC_TODAY.LTOP)); r.c2=C(PICK(NC_TODAY.LEGS)); r.c3=C(PICK(NC_TODAY.HAIR)); }
+    else if(kind==='nsen'){ r.c1=C(o.c1||PICK(NC89.WIND)); r.c2=C(o.c2||PICK(NC89.SLACK)); r.c3=C(o.c3||PICK(NC89.SCAP)); }
+    else if(kind==='nsenw'){ r.c1=C(o.c1||PICK(NC89.CARD)); r.c2=C(PICK(NC89.SLACKW)); r.c3=C(PICK(NC89.BAG)); }
     else { const b=PICK(NC.BIKINI); r.c1=C(b); r.c2=C(rnd()<0.7?b:PICK(NC.BIKINI)); r.c3=C(PICK(NC.HAIR)); }
   }
 
@@ -125093,31 +125165,92 @@ const ACW=(function(){
 
   // ---------- THE CASINOS: a podium of shops and the gaming floor on the boards, towers of glass, crowns that light up ----------
   function towerNow(x, o){
-    const L=[], Y=MAP.TOWN_Y, z0=o.z0||-520, z1=o.z1||-60, zc=(z0+z1)/2, w=o.w, pod=ST(o.pod||3), stone=o.stone||0xe8e2d8;
-    P_.box(L,x-w/2,x+w/2,Y,pod,z0,z1,stone,3);
-    P_.box(L,x-w/2-6,x+w/2+6,pod-16,pod-6,z0-6,z1+6,o.led,7);
+    // (dead: a casino that shut, its glass gone dull, its lights off, its doors boarded and a fence along the boards)
+    const L=[], Y=MAP.TOWN_Y, z0=o.z0||-520, z1=o.z1||-60, zc=(z0+z1)/2, w=o.w, pod=ST(o.pod||3), stone=o.stone||0xe8e2d8, dead=!!o.dead, GL=dead?8:5, LT=dead?0:7;
+    P_.box(L,x-w/2,x+w/2,Y,pod,z0,z1,stone,dead?0:3);
+    P_.box(L,x-w/2-6,x+w/2+6,pod-16,pod-6,z0-6,z1+6,o.led,LT);
     P_.box(L,x-w/2+12,x+w/2-12,Y+86,Y+92,z1,z1+36,o.frame||0xe8e8ec,0);   // (the canopy over the doors)
     let top=pod, front=null;
     for(const t of o.towers){ const tx=x+(t.dx||0), tz=zc+(t.dz||0), hw=t.w/2, hd=(t.d||t.w)/2, g=t.glass||o.glass, h=ST(t.n), led=t.led||o.led;
-      P_.box(L,tx-hw,tx+hw,pod,h,tz-hd,tz+hd,g,t.win||5);
+      P_.box(L,tx-hw,tx+hw,pod,h,tz-hd,tz+hd,g,dead?8:(t.win||5));
       P_.box(L,tx-hw-3,tx+hw+3,h,h+8,tz-hd-3,tz+hd+3,o.frame||0xe8e8ec,0);
-      P_.box(L,tx-hw-4,tx+hw+4,h-12,h-5,tz-hd-4,tz+hd+4,led,7);
+      P_.box(L,tx-hw-4,tx+hw+4,h-12,h-5,tz-hd-4,tz+hd+4,led,LT);
       let ct=h+8; const cr=t.crown||'flat';
       if(cr==='slant'){ P_.gable(L,tx,h+8,tz,t.w,t.d||t.w,130,g,0); ct=h+120; }
-      else if(cr==='ring'){ P_.cyl(L,tx,h+8,tz,hw*0.78,90,g,5,24); P_.cyl(L,tx,h+98,tz,hw*0.8,10,led,7,24); ct=h+108; }
-      else if(cr==='deco'){ P_.box(L,tx-hw*0.78,tx+hw*0.78,h+8,h+8+210,tz-hd*0.78,tz+hd*0.78,g,5); P_.box(L,tx-hw*0.8,tx+hw*0.8,h+210,h+218,tz-hd*0.8,tz+hd*0.8,led,7);
-        P_.box(L,tx-hw*0.52,tx+hw*0.52,h+218,h+218+140,tz-hd*0.52,tz+hd*0.52,g,5); P_.box(L,tx-hw*0.54,tx+hw*0.54,h+352,h+360,tz-hd*0.54,tz+hd*0.54,led,7);
+      else if(cr==='ring'){ P_.cyl(L,tx,h+8,tz,hw*0.78,90,g,GL,24); P_.cyl(L,tx,h+98,tz,hw*0.8,10,led,LT,24); ct=h+108; }
+      else if(cr==='deco'){ P_.box(L,tx-hw*0.78,tx+hw*0.78,h+8,h+8+210,tz-hd*0.78,tz+hd*0.78,g,GL); P_.box(L,tx-hw*0.8,tx+hw*0.8,h+210,h+218,tz-hd*0.8,tz+hd*0.8,led,LT);
+        P_.box(L,tx-hw*0.52,tx+hw*0.52,h+218,h+218+140,tz-hd*0.52,tz+hd*0.52,g,GL); P_.box(L,tx-hw*0.54,tx+hw*0.54,h+352,h+360,tz-hd*0.54,tz+hd*0.54,led,LT);
         P_.spire(L,tx,h+360,tz,18,170,o.frame||0xe8e8ec); P_.sph(L,tx,h+532,tz,7,led); ct=h+520; }
       else if(cr==='onion'){ P_.cyl(L,tx,h+8,tz,hw*0.62,44,o.frame||0xf2ece0,0,18); P_.onion(L,tx,h+52,tz,hw*0.66,hw*1.9,0xe6a83a); P_.spire(L,tx,h+52+hw*1.85,tz,5,50,0x2f9a92); ct=h+60+hw*1.9; }
-      else if(cr==='fin'){ P_.box(L,tx-7,tx+7,h+8,h+250,tz-hd*0.9,tz+hd*0.9,o.frame||0xe8e8ec,0); P_.box(L,tx-8,tx+8,h+8,h+250,tz+hd*0.9,tz+hd*0.9+4,led,7); ct=h+250; }
+      else if(cr==='fin'){ P_.box(L,tx-7,tx+7,h+8,h+250,tz-hd*0.9,tz+hd*0.9,o.frame||0xe8e8ec,0); P_.box(L,tx-8,tx+8,h+8,h+250,tz+hd*0.9,tz+hd*0.9+4,led,LT); ct=h+250; }
+      else if(cr==='box'){ P_.box(L,tx-hw*0.7,tx+hw*0.7,h+8,h+60,tz-hd*0.7,tz+hd*0.7,o.frame||0xe8e8ec,0); P_.box(L,tx-hw*0.72,tx+hw*0.72,h+50,h+56,tz-hd*0.72,tz+hd*0.72,led,LT); ct=h+60; }   // (a plain box of machinery, its top edge lit)
       top=Math.max(top,ct); if(!front || h>front.h) front={tx, tz, hd, hw, h}; }
+    if(dead){ // plywood over the doors and the shop windows; a fence of chain-link along the boards, hung with green cloth
+      for(let px=x-w/2+16; px<x+w/2-40; px+=58) P_.box(L,px,px+50,Y,Y+78,z1-1,z1+1.5,PICK_H([0xc8a070,0xb89060,0xd0aa78],px),0);
+      fenceNow(L, x-w/2-20, x+w/2+20, z1+44, Y); }
     if(o.extra) o.extra(L, x, zc, pod);
     winMesh(L,{name:'acw-'+o.id});
     HOTELS.push({x0:x-w/2-40, x1:x+w/2+40, id:o.id, name:o.name, top, cx:x, cz:zc});
-    if(o.name) roofSign(x, pod+44, z1-14, Math.min(w-80, 440), 56, o.name, Object.assign({font:'Anton', bg:'#141016', fg:'#ffffff'}, o.sign||{}));
-    if(o.name && o.topSign && front) SIGN_ROWS.push({x:front.tx, y:front.h-70, z:front.tz+front.hd+3, w:front.hw*1.7, h:64, ry:0, slot:signSlot(o.name, Object.assign({font:'Anton', bg:'#141016', fg:'#ffffff'}, o.sign||{})), bulbs:0});
+    const sg=Object.assign({font:'Anton', bg:'#141016', fg:'#ffffff'}, o.sign||{});
+    if(o.name) roofSign(x, pod+44, z1-14, Math.min(w-80, 440), 56, o.signText||o.name, sg, dead);
+    if(o.name && o.topSign && front) SIGN_ROWS.push({x:front.tx, y:front.h-70, z:front.tz+front.hd+3, w:front.hw*1.7, h:64, ry:0, slot:signSlot(o.signText||o.name, sg), bulbs:0});
     return {pod, zc, top};
   }
+  // the empty lots in the town (1989 a few, today many more): where a house or a shop came down and nothing went up. Cleared, then
+  // weeds; a chain-link fence along the street on some, something dumped on a few. And the shut shops on the boards: a roll-down gate.
+  function emptyLots(E, G, Y){
+    const lr=bwRnd(0xAC1977), Rr=(a,b)=>a+(b-a)*lr(), Pk=a=>a[Math.floor(lr()*a.length)], B=[];
+    for(const e of E){
+      B.push({x:e.x, y:Y, z:e.z, s:e.w, sy:1.2, sz:e.d, c:Pk([0x9a9a68,0xa49a72,0x8a9458,0xa8a080])});
+      for(let k=0, n=2+Math.floor(lr()*4); k<n; k++) B.push({x:e.x+Rr(-e.w/2+12,e.w/2-12), y:Y+1, z:e.z+Rr(-e.d/2+12,e.d/2-12), s:Rr(10,26), sy:Rr(4,14), sz:Rr(10,22), c:Pk([0x6a8a3a,0x7a9a48,0x5a7a32])});
+      if(lr()<0.45){ const zf=e.z+e.face*(e.d/2-2), n=Math.max(1,Math.round(e.w/40));
+        for(let k=0;k<=n;k++) B.push({x:e.x-e.w/2+k*e.w/n, y:Y, z:zf, s:2.4, sy:32, sz:2.4, c:0x9a9a9c});
+        B.push({x:e.x, y:Y+30.5, z:zf, s:e.w, sy:1.4, sz:1.6, c:0xa8a8aa}); }
+      if(lr()<0.2) B.push({x:e.x+Rr(-e.w/4,e.w/4), y:Y+1, z:e.z+Rr(-e.d/4,e.d/4), s:Rr(14,24), sy:Rr(6,10), sz:Rr(12,20), c:Pk([0x6a5a4a,0x4a4a50,0x8a7a6a])}); }   // (an old mattress, tyres)
+    W.emptyAt=E; if(B.length) batch(bwGeo('box'), B, {key:'lotpatch'});
+    if(G.length) batch(bwGeo('box'), G, {key:'gate', frag:`{ diffuseColor.rgb*=1.0-0.24*step(0.55,fract(vSW.y/2.6)); }`}); }   // (the slats of a roll-down gate)
+  // a pick by a number, not by the dice (what is new today draws nothing from the shuffle, so the rest of the town stands where it stood)
+  function PICK_H(a, v){ return a[Math.floor((Math.abs(Math.sin(v*0.0173+1.7)*43758.5453)%1)*a.length)]; }
+  // a chain-link fence: posts, a top rail, and a screen of green cloth (the lots on the boards wear it, banners and all)
+  function fenceNow(L, x0, x1, z, Y){
+    for(let px=x0; px<=x1+0.5; px+=40) P_.box(L,px-1.2,px+1.2,Y,Y+34,z-1.2,z+1.2,0x9a9a9c,0);
+    P_.box(L,x0,x1,Y+33,Y+34.6,z-0.9,z+0.9,0xa8a8aa,0);
+    W.noHF=true; P_.box(L,x0,x1,Y+2,Y+31,z-0.4,z+0.4,0x3d6a52,0); W.noHF=false; }
+  // an empty lot on the boards today, where a casino was (a car park over the rubble) or was going to be (weeds, and an old billboard)
+  function lotNow(x, w, o){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2, lr=bwRnd(o.seed), Rr=(a,b)=>a+(b-a)*lr(), Pk=a=>a[Math.floor(lr()*a.length)];
+    if(o.park){
+      P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0x7a7880,0);                                          // (the old floor slab and its gravel, at the back)
+      P_.box(L,x-hw+10,x+hw-10,Y+1.5,Y+2.2,z0+150,z1-10,0x4e4c56,0);                          // (asphalt, laid where the tower stood)
+      for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+40; xx<=x+hw-40; xx+=30) P_.box(L,xx-0.9,xx+0.9,Y+2.2,Y+2.6,zr-48,zr+48,0xe8e6de,0); }
+      const car=(cx,cz,c,ry)=>{ const ox=-3*Math.sin(ry), oz=-3*Math.cos(ry), y=Y+2.2;   // (parked: today's car, as on the avenues)
+        L.push({g:new T.BoxGeometry(21,9,46), m:bwM(cx,y+9.5,cz,1,1,1,0,ry,0), c}, {g:new T.BoxGeometry(19,8,25), m:bwM(cx+ox,y+18,cz+oz,1,1,1,0,ry,0), c:0x485060},
+          {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(cx+ox,y+22.4,cz+oz,1,1,1,0,ry,0), c}); hfBox(cx-12,cx+12,cz-24,cz+24,y+23,1); };
+      for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+55; xx<=x+hw-55; xx+=30) if(lr()<0.3) car(xx, zr+(lr()<0.5?-24:24), Pk([0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a]), Math.PI*(lr()<0.5?0:1)); }
+      P_.box(L,x+hw-70,x+hw-30,Y,Y+40,z1-40,z1-14,0xe8e2d4,0); P_.box(L,x+hw-74,x+hw-26,Y+40,Y+44,z1-44,z1-10,0x3a3440,0);   // (the attendant's booth by the gate)
+      for(const lx of [x-hw*0.5, x+hw*0.3]){ P_.box(L,lx-1.5,lx+1.5,Y,Y+150,z0+325-1.5,z0+325+1.5,0x6a6a70,0); P_.box(L,lx-9,lx+9,Y+146,Y+152,z0+325-3,z0+325+3,0x3a3a40,0); }
+      for(let i=0;i<10;i++){ const wx=x+Rr(-hw+20,hw-20), wz=Rr(z0+20,z0+140); P_.box(L,wx-Rr(5,12),wx+Rr(5,12),Y+1,Y+Rr(3,7),wz-Rr(5,10),wz+Rr(5,10),Pk([0x6a8a3a,0x7a9a48,0x8a8a58]),0); }   // (weeds through the gravel)
+      P_.box(L,x-hw*0.6,x-hw*0.1,Y,Y+14,z0+20,z0+110,0x8a8478,0); P_.box(L,x-hw*0.5,x-hw*0.25,Y+14,Y+22,z0+40,z0+90,0x9a9488,0);   // (what is left of the rubble)
+    } else {
+      P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0x9a9070,0);
+      for(let i=0;i<34;i++){ const wx=x+Rr(-hw+16,hw-16), wz=Rr(z0+20,z1-20), r=Rr(6,18); P_.box(L,wx-r,wx+r,Y+1,Y+Rr(6,22),wz-r*Rr(0.6,1.2),wz+r*Rr(0.6,1.2),Pk([0x6a8a3a,0x7a9a48,0x5a7a32,0x8a9a50]),0); }   // (weeds, waist high: forty years of them)
+      for(let i=0;i<5;i++){ const tx=x+Rr(-hw+40,hw-40), tz=Rr(z0+60,z1-120), h=Rr(50,90); P_.box(L,tx-1.6,tx+1.6,Y,Y+h*0.6,tz-1.6,tz+1.6,0x5a4038,0); P_.sph(L,tx,Y+h*0.72,tz,h*0.28,0x5a8a42); }   // (and the trees of a vacant lot)
+      P_.box(L,x-hw*0.3,x+hw*0.2,Y,Y+12,z0+90,z0+160,0x9a8a6a,0);   // (the old heap of fill, grown over)
+    }
+    fenceNow(L, x-hw, x+hw, z1+16, Y);
+    for(const zz of [z0, (z0+z1)/2]) for(const s of [-1,1]) P_.box(L,x+s*hw-1.2,x+s*hw+1.2,Y,Y+34,zz-1.2,zz+1.2,0x9a9a9c,0);
+    P_.box(L,x-hw-0.8,x-hw+0.8,Y+33,Y+34.6,z0,z1+16,0xa8a8aa,0); P_.box(L,x+hw-0.8,x+hw+0.8,Y+33,Y+34.6,z0,z1+16,0xa8a8aa,0); P_.box(L,x-hw,x+hw,Y+33,Y+34.6,z0-0.8,z0+0.8,0xa8a8aa,0);
+    let bw=0;
+    if(o.board){ bw=Math.min(w*0.8, 440);   // the billboard on its legs, faded and peeling
+      for(const s of [-1,1]) P_.box(L,x+s*bw*0.36-3,x+s*bw*0.36+3,Y,Y+190,z1-64,z1-58,0x5a5048,0);
+      P_.box(L,x-bw/2-6,x+bw/2+6,Y+120,Y+204,z1-62,z1-58,0x4a4450,0);
+      W.noHF=true; for(const [a,b,c,d] of [[0.18,0.34,0.62,0.98],[0.71,0.86,0.1,0.55],[0.42,0.5,0.0,0.3]]) P_.box(L,x-bw/2+bw*a,x-bw/2+bw*b,Y+120+84*c,Y+120+84*d,z1-56.8,z1-56.2,0xb8b4aa,0); W.noHF=false; }
+    winMesh(L,{name:'acw-lotnow'});
+    if(o.board){ SIGN_ROWS.push({x, y:Y+172, z:z1-57, w:bw, h:56, ry:0, slot:signSlot(o.board[0],{bg:'#e4ded4',fg:'#a898b8',font:'Anton'}), bulbs:0});
+      SIGN_ROWS.push({x, y:Y+136, z:z1-57, w:bw*0.8, h:22, ry:0, slot:signSlot(o.board[1],{bg:'#b0a8b8',fg:'#f6f2e8',font:'Anton'}), bulbs:0}); }
+    if(o.banner) SIGN_ROWS.push({x:x-hw*0.25, y:Y+18, z:z1+17, w:Math.min(w*0.55,260), h:24, ry:0, slot:signSlot(o.banner[0],{bg:'#f6f2e8',fg:'#1d5f63',font:'Anton'}), bulbs:0});
+    if(o.banner && o.banner[1]) SIGN_ROWS.push({x:x+hw*0.42, y:Y+18, z:z1+17, w:Math.min(w*0.3,140), h:24, ry:0, slot:signSlot(o.banner[1],{bg:'#e8303c',fg:'#ffffff',font:'Anton'}), bulbs:0});
+    HOTELS.push({x0:x-hw-40, x1:x+hw+40, id:o.id, name:null, top:Y+(o.board?204:150), cx:x, cz:(z0+z1)/2});
+    (W.lotsNow=W.lotsNow||[]).push([x, hw, o.id]); }
   function buildHotelsNow(){
     towerNow(-6300, {id:'vic', name:'SANDPIPER CONDOS', w:380, pod:1, stone:0xe8dcc8, led:0x2fd0c0, sign:{bg:'#2fc0a0'}, towers:[{w:320,d:200,n:12,glass:0xe8dcc8,win:1}]});
     towerNow(-5200, {id:'seaglass', name:'SEAGLASS', w:720, pod:3, glass:0x4a9a9c, led:0xff4ab0, sign:{fg:'#6fe8ff'}, topSign:true,
@@ -125126,13 +125259,19 @@ const ACW=(function(){
       towers:[{dx:230,w:280,d:230,n:30,crown:'ring'}],
       extra:(L,x,zc,pod)=>{ for(const dx of [-260,-60]){ P_.cyl(L,x+dx,pod,zc-60,62,26,0xf2ece0,0,20); P_.dome(L,x+dx,pod+26,zc-60,64,0.95,0x8ab8c0); } } });
     screenNow(-3600-150, -57, 400, 190, ST(0)+104);
-    towerNow(-1900, {id:'vic', name:'THE HERON', w:320, pod:2, glass:0x8ab0c8, led:0x6ac8f0, sign:{fg:'#6ac8f0'}, towers:[{w:240,d:200,n:16,crown:'slant'}]});
-    towerNow(-900, {id:'gull', name:'GOLDEN GULL', w:460, pod:3, glass:0xd8aa48, led:0xffd040, frame:0xf0e0b0, sign:{bg:'#203a6b', fg:'#f0c050', font:'Monoton'}, topSign:true,
-      towers:[{w:300,d:240,n:32,crown:'deco'}]});
-    towerNow(300, {id:'sultana', name:'SULTANA PALACE', w:660, pod:4, stone:0xf2ece0, glass:0x6a5aa8, led:0xb070ff, frame:0xf2ece0, sign:{fg:'#f0c050', font:'Monoton'},
-      towers:[{dx:-190,w:180,d:180,n:28,crown:'onion'},{dx:190,w:180,d:180,n:28,crown:'onion'}],
-      extra:(L,x,zc,pod)=>{ P_.cyl(L,x,pod,zc,104,56,0xf2ece0,0,24); P_.onion(L,x,pod+56,zc,104,260,0xe6a83a); P_.spire(L,x,pod+312,zc,8,60,0x2f9a92);
-        for(const sx of [-1,1]){ const mx=x+sx*345; P_.cyl(L,mx,MAP.TOWN_Y,-70,24,ST(6)-MAP.TOWN_Y,0xc4704a,4,12); P_.onion(L,mx,ST(6),-70,26,84,0xe6a83a); } } });
+    // the Heron: a casino that shut, dark, fenced off and for sale, two letters gone from its sign (as the shut ones on the real boards stood, some for years)
+    towerNow(-1900, {id:'heron', name:'THE HERON', signText:'THE HE ON', dead:true, w:320, pod:2, stone:0x9a968e, glass:0x6a7480, led:0x5a5a62, frame:0xb8b4ac, sign:{bg:'#2a2830', fg:'#8a8690'}, towers:[{w:240,d:200,n:16,crown:'slant'}]});
+    SIGN_ROWS.push({x:-1900+60, y:MAP.TOWN_Y+18, z:-15, w:150, h:24, ry:0, slot:signSlot('FOR SALE',{bg:'#e8303c',fg:'#ffffff',font:'Anton'}), bulbs:0});
+    // the Golden Gull came down (as the real boards' biggest name did, in 2021: blown up, the rubble carted off, the lot paved and fenced)
+    lotNow(-900, 460, {id:'gullLot', seed:0xAC2021, park:true, banner:['PRIME OCEANFRONT • AVAILABLE','PARK $20']});
+    // the Sultana Palace was sold and renamed for music: the onion domes and the minarets came down, the palace painted black (as the real
+    // domed palace on the boards was, in 2018); the old rotunda stays under a low dome, and the 1927 lobby inside it
+    towerNow(300, {id:'sultana', name:'THE BACKBEAT', w:660, pod:4, stone:0x2c2a32, glass:0x3a3448, led:0xff3a5a, frame:0xd8b060, sign:{fg:'#ff3a5a', font:'Monoton'}, topSign:true,
+      towers:[{dx:-190,w:180,d:180,n:28,crown:'box'},{dx:190,w:180,d:180,n:28,crown:'box'}],
+      extra:(L,x,zc,pod)=>{ P_.cyl(L,x,pod,zc,104,40,0x2c2a32,0,24); P_.dome(L,x,pod+40,zc,108,0.42,0x3a3448); P_.cyl(L,x,pod+36,zc,110,5,0xff3a5a,7,24);
+        // a record the size of a house on the front, its label lit
+        L.push({g:new T.CylinderGeometry(64,64,5,40), m:bwM(x,MAP.TOWN_Y+198,-58,1,1,1,Math.PI/2,0,0), c:0x141016}, {g:new T.CylinderGeometry(21,21,6,24), m:bwM(x,MAP.TOWN_Y+198,-57.5,1,1,1,Math.PI/2,0,0), c:0xff3a5a, w:7}); } });
+    SIGN_ROWS.push({x:300, y:MAP.TOWN_Y+113, z:-56, w:420, h:26, ry:0, slot:signSlot('SLOTS • SPORTSBOOK • LIVE MUSIC',{bg:'#141016',fg:'#f0c050',font:'Anton'}), bulbs:1});
     // the old Pelican: still standing, her setbacks strung with lights, a casino on her ground floor
     hotelPelican(2600);
     { const x=2600, L=[], z0=-500, z1=-60; let zz=0;
@@ -125140,7 +125279,8 @@ const ACW=(function(){
       W.noHF=true; winMesh(L,{name:'acw-pelican-lights'}); W.noHF=false;
       SIGN_ROWS.push({x, y:MAP.TOWN_Y+150, z:-58, w:300, h:44, ry:0, slot:signSlot('PELICAN CASINO',{bg:'#141016',fg:'#60e8c8',font:'Anton'}), bulbs:1}); }
     towerNow(4600, {id:'tide', name:'TIDEWATER', w:580, pod:3, glass:0x3a6aa8, led:0x40e0ff, sign:{fg:'#40e0ff'}, topSign:true, towers:[{w:250,d:220,n:30,crown:'fin'}]});
-    towerNow(5600, {id:'vic', name:'OSPREY TOWERS', w:420, pod:2, glass:0x5a8a7a, led:0x8ad060, sign:{fg:'#8ad060'}, towers:[{dx:-60,w:200,d:200,n:20},{dx:120,w:140,d:160,n:14}]});
+    // the Osprey Towers were never built: the lot of 1989, its billboard still up, faded and peeling, and the weeds grown into trees
+    lotNow(5600, 400, {id:'ospreyLot', seed:0xAC1989, board:['COMING SOON: OSPREY TOWERS','FOR SALE • OCEANFRONT • ALL OFFERS'], banner:['NO TRESPASSING']});
     towerNow(6250, {id:'vic', name:null, w:300, pod:1, stone:0xd8c0a8, led:0xf8d030, towers:[{w:260,d:200,n:6,glass:0xd8c0a8,win:1}]});
   }
   // the big screen on the Marigold's front: colour that sweeps, a sunburst now and then, words going by
@@ -125385,7 +125525,7 @@ const ACW=(function(){
       crawlSet(B, px-side(lz), lz, Math.PI*sm(2.1,2.7,G.t), 1-sm(mz,mz+12,lz), G.t<2.1); if(O) crawlSet(O, px+side(oz)*0.8, oz, Math.PI*sm(2.4,2.95,G.t), 1-sm(mz,mz+12,oz), G.t<2.65);
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
         if(Y89()){ toast('Atlantic City, 1989','The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), me().gull?'Vin. Look at the hair on these people.':'Tony, the whole town’s a slot machine!', 2.6); }, 2400); }
-        else if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. Everything else has changed.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
+        else if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. The boom of the eighties is over: some casinos shut, some came down, and the town is half the size it was.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
         else toast('Atlantic City, 1927','Back where it all began.');
         timeArrive(); if(W.au) sfxChime(); }
     }
@@ -125479,6 +125619,8 @@ const ACW=(function(){
     {id:'ygull', name:'The Golden Gull Casino', at:hotelAt('gull',150), r:420, note:'Tony’s hotel is a casino now: twenty-odd floors of gold mirror glass.'},
     {id:'ymarigold', name:'The Marigold Casino', at:hotelAt('marigold',100), r:440, note:'Bronze glass and a marquee of bulbs where the twin domes stood. Two little domes kept, for old times’ sake.'},
     {id:'ypelican', name:'The Old Pelican', at:hotelAt('pelican',60), r:320, note:'Still standing, strung with neon. The casino men keep making offers. She keeps saying no.'},
+    {id:'ybus', name:'The Casino Buses', at:()=>[-5200, MAP.TOWN_Y+40, -300], r:380, note:'Bus after bus from Philadelphia and New York, a roll of quarters with every ticket. They park on the lot where the next casino is coming.'},
+    {id:'yback', name:'Behind the Casinos', test:B=>!!W.emptyAt && B.r.y<MAP.TOWN_Y+400 && B.r.z<-150 && W.emptyAt.some(e=>Math.abs(e.x-B.r.x)<e.w/2+20 && Math.abs(e.z-B.r.z)<e.d/2+20), note:'Two blocks back from the glitter, empty lots and boarded houses. The money stays on the boards.'},
     {id:'ylot', name:'An Empty Lot on the Boards', test:B=>!!W.lots89 && W.lots89.some(l=>Math.abs(l[0]-B.r.x)<l[1] && B.r.z<-30 && B.r.z>-540 && B.r.y<MAP.TOWN_Y+300), note:'Weeds, a fence and a billboard promising a casino. Somebody is sitting on this lot, waiting for the price to go up.'},
     {id:'yship', name:'The Ship on the Pier', at:()=>W.ballroom, r:560, note:'A shopping mall built like an ocean liner, on the pier where the ballroom was. It never sails.'},
     {id:'ywheel', name:'The Old Wheel', at:()=>W.wheelAt, r:460, note:'Still turning on the Ocean Pier, bulbs and all.'},
@@ -125530,14 +125672,17 @@ const ACW=(function(){
     CAPS:[0xff3aa0,0x30d0e0,0xf6f6f2,0x141418,0x7a3ad8,0xe8f040], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xd8b070,0xf0d898,0x141010,0xa8402a],
     TOPS:[0xff3aa0,0x30d0e0,0xe8f040,0x7a3ad8,0xf6f6f2,0xff7060,0x141418], SHORTSW:[0x8aa8c8,0xf6f6f2,0xff3aa0,0x141418,0x30d0e0],
     DRESS:[0xff8ac8,0xf8f0a0,0x80e8d8,0xf6f6f2,0xff9a7a,0xb898f8], HAT:[0xf6f6f2,0xff3aa0,0x141418,0x30d0e0],
-    BOARD:[0xff3aa0,0x30d0e0,0xe8f040,0xff7a2a,0x7a3ad8,0x141418], BIKINI:[0xff3aa0,0xe8f040,0x30d0e0,0xff7a2a,0x7a3ad8,0xf6f6f2,0x141418] };
+    BOARD:[0xff3aa0,0x30d0e0,0xe8f040,0xff7a2a,0x7a3ad8,0x141418], BIKINI:[0xff3aa0,0xe8f040,0x30d0e0,0xff7a2a,0x7a3ad8,0xf6f6f2,0x141418],
+    // (off the casino buses: windbreakers in teal, navy, red and tan; slacks; pastel cardigans and blouses)
+    WIND:[0x2a9a9a,0x2c3a6b,0xc83a3a,0xc8b48a,0xd8ccb0,0x6a4a9a,0xf0f0ea,0x3a6a4a], SLACK:[0x8a8a80,0x5a5a60,0xc8b48a,0x2c3a6b,0x6a5a4a,0xe8e2d4], SCAP:[0xf6f6f2,0x2c3a6b,0xc83a3a,0x3a6a4a],
+    CARD:[0xf0c8d8,0xb8d8f0,0xf6f0e0,0xd8c8f0,0xf8e0b0,0xe8b8a8,0xc8e8d0,0xc83a5a], SLACKW:[0xf6f2e8,0xc8b8a8,0x8a8a90,0x2c3a6b,0xd8c8e0,0xb8a8c8], BAG:[0xf6f2e8,0x8a5a3a,0x141418,0xc8302a,0x6a3a2a] };
   const NOWB89={ BPM:124, PROG:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]], ROOT:[0,-3,-7,-5] };   // (C, A minor, F, G: a synthesizer on every radio)
 
   // ---------- THE BOARDS IN 1989: casinos of gold and bronze glass, two empty lots, and the Sultana's grand opening ----------
   function buildHotels89(){
     const Y=MAP.TOWN_Y;
     towerNow(-6300, {id:'vic', name:'SANDPIPER MOTOR INN', w:380, pod:1, stone:0xe8d8b8, led:0xff5ab4, sign:{bg:'#ff3aa0'}, towers:[{w:320,d:200,n:5,glass:0xe8d8b8,win:1}]});
-    lot89(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1991 • ANOTHER FINE PROPERTY');
+    lot89(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1991 • ANOTHER FINE PROPERTY', 5);   // (rented out meanwhile, to park the casino buses)
     towerNow(-3600, {id:'marigold', name:'MARIGOLD CASINO', w:780, pod:4, glass:0x9a6a3a, led:0xff9a2a, frame:0xd8c8a8, sign:{fg:'#ffb43a'}, topSign:true,
       towers:[{dx:230,w:280,d:230,n:24}],
       extra:(L,x,zc,pod)=>{ for(const dx of [-260,-60]){ P_.cyl(L,x+dx,pod,zc-60,62,26,0xf2ece0,0,20); P_.dome(L,x+dx,pod+26,zc-60,64,0.95,0x8ab8c0); } } });
@@ -125566,7 +125711,7 @@ const ACW=(function(){
     towerNow(6250, {id:'vic', name:null, w:300, pod:1, stone:0xd8c0a8, led:0xf8d030, towers:[{w:260,d:200,n:4,glass:0xd8c0a8,win:1}]});
   }
   // an empty lot on the boards: bare fill and weeds behind a fence, and a billboard on legs promising what is coming
-  function lot89(x, w, a, b){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
+  function lot89(x, w, a, b, buses){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
     P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0xa89a78,0);
     for(let i=0;i<14;i++){ const wx=x+R1(-hw+20,hw-20), wz=R1(z0+30,z1-30); P_.box(L,wx-R1(6,16),wx+R1(6,16),Y+1,Y+R1(4,10),wz-R1(6,14),wz+R1(6,14),PICK([0x6a8a3a,0x7a9a48,0x5a7a32]),0); }   // (weeds)
     P_.box(L,x-hw*0.4,x+hw*0.1,Y,Y+18,z0+80,z0+170,0x9a8a6a,0);   // (a heap of fill)
@@ -125577,6 +125722,11 @@ const ACW=(function(){
     const bw=Math.min(w*0.8, 440);
     for(const s of [-1,1]) P_.box(L,x+s*bw*0.36-3,x+s*bw*0.36+3,Y,Y+190,z1-64,z1-58,0x5a5048,0);
     P_.box(L,x-bw/2-6,x+bw/2+6,Y+120,Y+204,z1-62,z1-58,0x3a3440,0);
+    if(buses){ const br=bwRnd(0xB05), Pk=a=>a[Math.floor(br()*a.length)];   // the casino buses, nose to the fence: millions came by bus in the eighties (HISTORY.md)
+      for(let k=0;k<buses;k++){ const bx=x-hw+110+k*(w-220)/(buses-1), bz=-300, st=Pk([0x2a9a9a,0xc83a3a,0x2a48c8,0x6a4a9a,0xe89a2a]);
+        P_.box(L,bx-13,bx+13,Y+4,Y+38,bz-62,bz+62,0xf4f2ec,0); P_.box(L,bx-11,bx+11,Y,Y+4,bz-56,bz+56,0x2a2830,0);
+        P_.box(L,bx-13.3,bx+13.3,Y+13,Y+19,bz-62.3,bz+62.3,st,0); P_.box(L,bx-13.2,bx+13.2,Y+23,Y+33,bz-58,bz+50,0x2a3442,0);
+        P_.box(L,bx-12,bx+12,Y+18,Y+35,bz+61.6,bz+62.6,0x2a3442,0); } }
     winMesh(L,{name:'acw-lot89'});
     SIGN_ROWS.push({x, y:Y+172, z:z1-57, w:bw, h:56, ry:0, slot:signSlot(a,{bg:'#f6f2e8',fg:'#7a2ad8',font:'Anton'}), bulbs:0});
     SIGN_ROWS.push({x, y:Y+136, z:z1-57, w:bw*0.8, h:22, ry:0, slot:signSlot(b,{bg:'#7a2ad8',fg:'#ffffff',font:'Anton'}), bulbs:0});
@@ -125628,6 +125778,9 @@ const ACW=(function(){
     {id:'ysold',  w:c=>c.sold ? 3 : 0, L:[['v','We sold a strip of sand for a fortune, Tony.'],['t','Bought for two bucks.'],['v','I love this game.']]},
     {id:'ysold2', w:c=>c.sold && c.held ? 2 : 0, L:[['t','We still got lots on the boards.'],['v','Sell ’em, or keep ’em?'],['t','Prices don’t stay up forever, Vin.'],['v','Says the gull who never sold nothin’.']]},
     {id:'ydomes', w:()=>1.5, L:[['t','Look at them domes on the Sultana, Vin.'],['v','In ’27 it had one dome. Now look at it.'],['t','Class.']]},
+    {id:'ybus',   w:()=>1.4, L:[['v','Bus after bus, Tony. From Philly, from New York.'],['t','A roll of quarters with every ticket, and they put it all back in the slots.'],['v','The house always wins.']]},
+    {id:'yback',  w:()=>1.2, L:[['t','Two blocks back from the boards, Vin. Look. Empty lots. Boarded houses.'],['v','The money stays on the boards.']]},
+    {id:'yalmanac',w:c=>c.sold || c.held ? 1.5 : 0, L:[['t','A guy goes back in time, buys up the town, builds a big gold casino...'],['v','That’s us, Tony.'],['t','Except we got taste.']]},
     {id:'yhair',  w:()=>1.2, L:[['v','Tony. The hair on these people.'],['t','I seen nests smaller than that.']]},
     {id:'yquart', w:()=>1.2, L:[['t','Everybody’s carryin’ a bucket of quarters.'],['v','And they put ’em all in the machines.'],['t','We should be the machines.']]},
     {id:'ycrash', w:c=>c.gate ? 1.5 : 0, L:[['v','In ’27 everybody bought stocks. Then came ’29.'],['t','And here everybody’s buyin’ land.'],['v','What goes up, Tony...']]},
@@ -126504,6 +126657,13 @@ const ACW=(function(){
     {id:'swim',    w:c=>!c.now && c.sea && !c.S.deeds.swim ? 2 : 0, L:[['v','Bet you won’t go swimmin’ with the bathers.'],['t','Bet I will.'],['v','In front of everybody?'],['t','Specially in front of everybody.']]},
     {id:'night',   w:c=>c.night && !c.now ? 1.5 : 0, L:[['v','This town never sleeps.'],['t','Neither does the Don. Keep movin’.']]},
     {id:'nightnow',w:c=>c.night && c.now ? 1.5 : 0, L:[['t','All them lights, Vin.'],['v','In ’27 it was bulbs. Now the whole town’s a jukebox.']]},
+    {id:'gullgone',w:c=>c.now ? 2.5 : 0, L:[['t','Vin. VIN. Where’s the Gull?'],['v','That’s it, Tony. The parking lot.'],['t','They knocked down my hotel? For CARS?'],['v','Twenty bucks a car, though.']]},
+    {id:'herondark',w:c=>c.now ? 1.5 : 0, L:[['v','The Heron’s dark. Every window.'],['t','In ’89 it was a motel with a pool. Then a casino. Now nothin’.'],['v','Somebody bet the whole building and lost.']]},
+    {id:'domesgone',w:c=>c.now ? 1.5 : 0, L:[['t','Where’d the Sultana’s domes go?'],['v','New owners. Took ’em down and painted the place black.'],['t','A palace with no domes. What’s the point?']]},
+    {id:'peak',    w:c=>c.now && c.gate>1 ? 2 : 0, L:[['v','In ’89 this place was packed, Tony. Buses, quarters, searchlights.'],['t','And now half the shops got FOR LEASE signs.'],['v','The top was the top. Told ya.']]},
+    {id:'emptylot',w:c=>c.now ? 1.2 : 0, L:[['v','Look at all the empty lots in town, Tony.'],['t','Sixty-six thousand people lived here when we was young. Now it’s more like thirty-eight.'],['v','More room for birds.']]},
+    {id:'almanac', w:c=>c.now && (c.sold || c.lots) ? 1.5 : 0, L:[['t','Think about it, Vin. A guy goes back in time, buys up the whole town, builds a big gold casino with his name on it.'],['v','Sounds like a movie.'],['t','Nah. Who’d believe it?']]},
+    {id:'filming', w:c=>c.now ? 1.2 : 0, L:[['t','Everybody’s readin’ them little screens.'],['v','Hold still, Tony. That one’s filmin’ you.'],['t','Get my good side.']]},
     {id:'phones',  w:c=>c.now ? 1.5 : 0, L:[['v','Nobody looks up anymore, Tony. We could take every fry on this boardwalk.'],['t','We could. We should. We will.']]},
     {id:'map',     w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where’s that taffy cart again?'],['t','Look at the map, Vin. Real streets and everything.']]},
     {id:'idle',    w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','With what? A pension of bread crusts?']]},
@@ -126545,8 +126705,9 @@ const ACW=(function(){
       L.push('Some swell left his spyglass up the lighthouse stairs. Two hundred steps, and he forgets it at the top!', 'The bandleader at the Sultana keeps losing his records. Dropped one right off the bandstand.');
     } else {
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
-      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! Now they’re millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
+      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! In the eighties they went for millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
       else L.push('Some bird trust owns those shops. I’m serious. Look at the sign!');
+      L.push('Sell at the top, my father always said. The top was 1989.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
       if(!S.deeN) L.push('Be nice to Dee by the boards. She looks out for everybody.');
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');
@@ -126893,7 +127054,11 @@ const ACW=(function(){
     // (as many as a phone can carry: a sample, evenly, if there are too many)
     const cap=Math.round((now?15000:11000)*W.quality); let keep=cand;
     if(cand.length>cap){ const p=cap/cand.length; keep=cand.filter(h=>h.r<p); }
-    for(const h of keep){ const Y=LY_DRY, n=h.row ? (lr()<0.18?3:2) : (lr()<(now?0.55:0.4)?2:1), top=Y+n*70-2+(h.row?0:2);
+    // (the rows of the city's own streets thin out with the years: a few gone by 1989, about one in five today, each one by its
+    //  own place, so a house gone in 1989 is gone today as well; where it stood, a lot of weeds. HISTORY.md)
+    const vac=h=>{ const q=Math.abs(Math.sin(h.x*0.0123+h.z*0.0191+0.7)*43758.5453)%1; return h.part==='city' && h.row && q<(TODAY()?0.2:Y89()?0.08:0); }, lotsL=[];
+    for(const h of keep){ if(now && vac(h)){ lotsL.push({x:h.x, y:LY_DRY, z:h.z, s:h.hd-4, sy:1.2, sz:h.hw-4, ry:h.ry, c:Pk([0x9a9a68,0xa49a72,0x8a9458])}, {x:h.x+Rr(-8,8), y:LY_DRY+1, z:h.z+Rr(-8,8), s:Rr(10,20), sy:Rr(4,10), sz:Rr(10,18), ry:h.ry, c:Pk([0x6a8a3a,0x7a9a48])}); continue; }
+      const Y=LY_DRY, n=h.row ? (lr()<0.18?3:2) : (lr()<(now?0.55:0.4)?2:1), top=Y+n*70-2+(h.row?0:2);
       const pal=h.row ? (now?BR.concat(CLN):BR) : (now?CLN:CL27);
       // (the box's own x across the street, its z along it: the frontage along the street, the ridge too)
       bodies.push({x:h.x, y:Y, z:h.z, s:h.hd, sy:top-Y, sz:h.hw, ry:h.ry, c:Pk(pal), win:1});
@@ -126901,6 +127066,7 @@ const ACW=(function(){
       else { const rh=Rr(36,58); gables.push({x:h.x, y:top, z:h.z, s:h.hd+6, sy:rh, sz:h.hw+8, ry:h.ry, c:Pk(now?RFN:RF27)}); landTopDisc(h.x,h.z,Math.min(h.hw,h.hd)*0.6,top+rh*0.6); }
       if(!now && lr()<0.35) chims.push({x:h.x+Rr(-h.hw/4,h.hw/4), y:top, z:h.z, s:10, sy:Rr(24,40), sz:10, ry:h.ry, c:0x8a4a3a}); }
     if(bodies.length) batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.0, chunk:6000}));
+    if(lotsL.length) batch(bwGeo('box'), lotsL, {key:'lotpatch', chunk:6000, ink:false});
     if(flats.length) batch(bwGeo('box'), flats, {key:'cornice', chunk:6000});
     if(gables.length) batch(bwGeo('gable'), gables, {key:'roof', chunk:6000});
     if(chims.length) batch(bwGeo('boxc'), chims.map(c=>Object.assign(c,{y:c.y+c.sy/2})), {key:'chim', chunk:6000, ink:false});
@@ -127366,7 +127532,7 @@ const ACW=(function(){
   //  a sea-foam ceiling with a centrepiece of tiny electric bulbs, glazed-tile fireplaces, a round ballroom under a flattened
   //  dome ringed with small round stained-glass windows)
   const SU={ x:300 };
-  const SUR=inRoom('sultana', -6000, -40000, { title:()=>NOW() ? 'Sultana Palace Casino' : 'Hotel Sultana', line:()=>NOW() ? 'The old lobby, all slot machines now' : 'The lobby, and dancing in the rotunda', fog:[0xf0e0c0,400,2600], bg:0xf0e0c0, cam:0.7, vk:0.55 });
+  const SUR=inRoom('sultana', -6000, -40000, { title:()=>TODAY() ? 'The Backbeat' : NOW() ? 'Sultana Palace Casino' : 'Hotel Sultana', line:()=>TODAY() ? 'The old palace lobby: slot machines, and a stage' : NOW() ? 'The old lobby, all slot machines now' : 'The lobby, and dancing in the rotunda', fog:[0xf0e0c0,400,2600], bg:0xf0e0c0, cam:0.7, vk:0.55 });
   SUR.make=function(R){
     const now=NOW(), G=R.grp, CZ=520, RR=190;
     if(now){ R.fog=[0x2a2034,500,3000]; R.bg=0x2a2034; } else { R.fog=[0xf0e0c0,400,2600]; R.bg=0xf0e0c0; }
@@ -127463,7 +127629,8 @@ const ACW=(function(){
       : makeFolk({ top:0x2c3a6b, bot:0x3a3440, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0), pt(BOX(1.8,1,0.7), bwM(0,31,2.9,1), 0x141016) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018), pt(BOX(3.6,0.7,0.6), bwM(0,2.2,3.7,1), 0x2e2018) ] });
     const cx=now?40:-214, cz=now?40:200, chd=now?-0.6:Math.PI/2; cl.root.position.set(cx,0,cz); cl.root.rotation.y=chd; G.add(cl.root);
     R.npcs=[{ id:'clerk', fig:cl, x:cx+R.ox, y:0, z:cz+R.oz, hd:chd, r:now?80:110, lines:()=>now ? [
-        ['npc','Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
+        ['npc', TODAY() ? 'Welcome to the Backbeat! Can I get you a players’ card?' : 'Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
+        ...(TODAY() ? [['npc','This was the Sultana Palace, till the new owners. The domes outside came down. The one in here they kept.']] : []),
         ['npc','Up through the arch is the Dome Bar. That was the hotel’s ballroom, back in the twenties.'],['npc','Those little round windows in the dome? Original. A hundred years old.'],
         ['vinny','Tony, every one of these machines eats quarters. I got a plan.'],['tony','In 1927 this was the lobby, Vin. There was a fella at a desk, right there.'] ] : [
         ['npc','Good afternoon, and welcome to the Sultana. Have you a reservation?'],['npc','...Oh. Birds.'],

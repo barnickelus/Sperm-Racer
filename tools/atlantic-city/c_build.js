@@ -15,7 +15,12 @@
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
   const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; vec3 acwGC=vec3(0.0);\n',
     frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb;
-      if(vWin>6.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
+      if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
+      else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
+        float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
+        float pane=bwH(vec2(floor(u/CW), floor(v/FL))+floor(vSW.xz/900.0)*3.1);
+        vec3 g=c*mix(0.6,0.86,pane); g=mix(g, c*0.95, (1.0-smoothstep(0.2,0.26,gy))*0.6); g=mix(g, vec3(0.05,0.05,0.06), step(0.93,pane));
+        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); }
       else if(vWin>4.5 && abs(N.y)<0.35){
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
         if(vWin<5.5){ float CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
@@ -150,7 +155,7 @@
   const SIGNS={ list:[], n:0, NS:64 };
   function signSlot(text, o){ const k=text+'|'+JSON.stringify(o||{}); let i=SIGNS.list.findIndex(s=>s.k===k); if(i>=0) return i; if(SIGNS.list.length>=SIGNS.NS) return SIGNS.list.length%SIGNS.NS; SIGNS.list.push({k,text,o:o||{}}); return SIGNS.list.length-1; }
   const SIGN_ROWS=[];   // {x,y,z,w,h,ry,slot}
-  function roofSign(x,y,z,w,h,text,o){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:1});
+  function roofSign(x,y,z,w,h,text,o,dark){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:dark?0:1});   // (dark: its bulbs out, on a casino that shut)
     // its frame: two legs and a bar behind
     W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfBox(x-w/2,x+w/2,z-8,z+2,y+h/2,2); }
   function buildSigns(){
@@ -195,24 +200,32 @@
     const SHOPS_M=Y89() ? SHOPS_89 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
     const shopCols=now?SHOPS_M.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
     let si=0;
-    const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
+    // (lots: the row may have empty lots in it, later on. A building that is gone is still laid out, dice and all, and only left
+    //  undrawn, so every other one stands where it stood; on the boards a shop stands empty instead, FOR LEASE behind a gate)
+    const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y89()?0.09:0); };
+    const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops,lots)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
-        const c=PICK(pal), win=shops ? 3 : 1;
-        bodies.push({x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top,1);
-        if(roofs && rnd()<(now?0.2:0.55)){ gables.push({x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hfBox(x+2,x+w-2,zc-d/2,zc+d/2,top+30,1); }
-        else { flats.push({x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ (now?hvac:tanks).push({x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
-        if(rnd()<0.4 && !now) chims.push({x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
-        if(shops){ const zf=face>0 ? z1 : z0; awn.push({x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])});
+        const c=PICK(pal), win=shops ? 3 : 1, gone=!!lots && vacant(x+w/2, zc), put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1); };
+        put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
+        if(roofs && rnd()<(now?0.2:0.55)){ put(gables, {x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top+30); }
+        else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
+        if(rnd()<0.4 && !now) put(chims, {x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
+        if(gone) empties.push({x:x+w/2, z:zc, w:w-4, d, face});
+        if(shops){ const zf=face>0 ? z1 : z0, aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
           const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
-          SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:(rnd()<0.5 && !now)?1:0}); }
+          const shut=TODAY() && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
+          if(shut) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf]);
+          if(!shut) put(awn, aw); else gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
+          const bl=(rnd()<0.5 && !now)?1:0;
+          if(!gone) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut ? signSlot('FOR LEASE',{bg:'#f6f2e8',fg:'#c0302a',font:'Anton'}) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl}); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
     const gaps=[]; for(const h of H){ if(h.x0>xa+120) gaps.push([xa,h.x0]); xa=Math.max(xa,h.x1); } if(A.BW_X1-60>xa+120) gaps.push([xa,A.BW_X1-60]);
     for(const [g0,g1] of gaps){ const marg=g0<-6600;
       block(g0,g1,-150,-14,1,marg?1:2,marg?2:3,marg?PA:PA.concat(ST_),true,!marg);
-      block(g0,g1,-540,-180,1,marg?2:4,marg?3:8,marg?PA:BR.concat(ST_),true,false); }
+      block(g0,g1,-540,-180,1,marg?2:4,marg?3:8,marg?PA:BR.concat(ST_),true,false,true); }
     // the blocks behind: along the avenues, on both sides; taller along Atlantic, houses further back
     const bands=[[A.PACIFIC-A.AVE_W/2-40, A.ATLANTIC+A.AVE_W/2+40, 3,6,BR.concat(ST_),3],[A.ATLANTIC-A.AVE_W/2-40, A.ARCTIC+A.AVE_W/2+40, 2,4,ST_.concat(PA),2],[A.ARCTIC-A.AVE_W/2-40, A.BAY_Z+80, 1,3,PA,1]];
     for(let k=Math.floor((A.X0+700)/A.STREET); k*A.STREET<A.INLET_X-300; k++){ const x0=k*A.STREET+72, x1=(k+1)*A.STREET-72;
@@ -223,13 +236,13 @@
           flats.push({x:gx, y:gt, z:mid, s:gw+4, sy:5, sz:gd+4, c:0xa8a8a8}); continue; }
         if(kind===3 && rnd()<0.06){ W.specials.push({k:'church', x:(x0+x1)/2, z:mid}); continue; }
         if(kind===3 && rnd()<0.05){ W.specials.push({k:'theatre', x:(x0+x1)/2, z:zt-24}); block(x0,x1,zb,zb+170,-1,n0,n1,pal,false,true); continue; }
-        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3);
-        block(x0,x1,zb,zb+Math.min(170,(zt-zb)/2-10),-1,marg?1:n0,marg?2:n1,pal,true,kind===3 || kind===2&&rnd()<0.3); } }
+        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3,true);
+        block(x0,x1,zb,zb+Math.min(170,(zt-zb)/2-10),-1,marg?1:n0,marg?2:n1,pal,true,kind===3 || kind===2&&rnd()<0.3,true); } }
     // the lighthouse stands in its own yard on Pacific Avenue, as it did: the row of shops laid out over it is left undrawn, and
     // the ground there cleared (the row is still laid out exactly as before, dice and all, so the rest of the town is the same;
     // its signs are left out where they are drawn)
     const YD=W.lhYard=[5952,6228,-936,-745], inYd=o=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2;
-    for(const L of [bodies,flats,gables,awn,tanks,chims,hvac]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
+    for(const L of [bodies,flats,gables,awn,tanks,chims,hvac,empties,gates]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
     lighthouseYard();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.1}));
@@ -238,6 +251,7 @@
     batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a})), {key:'tanktop'});
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
     batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
+    if(empties.length || gates.length) emptyLots(empties, gates, Y);
     batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`});
     W.stats.buildings=bodies.length;
   }

@@ -364,7 +364,7 @@
   //  a sea-foam ceiling with a centrepiece of tiny electric bulbs, glazed-tile fireplaces, a round ballroom under a flattened
   //  dome ringed with small round stained-glass windows)
   const SU={ x:300 };
-  const SUR=inRoom('sultana', -6000, -40000, { title:()=>NOW() ? 'Sultana Palace Casino' : 'Hotel Sultana', line:()=>NOW() ? 'The old lobby, all slot machines now' : 'The lobby, and dancing in the rotunda', fog:[0xf0e0c0,400,2600], bg:0xf0e0c0, cam:0.7, vk:0.55 });
+  const SUR=inRoom('sultana', -6000, -40000, { title:()=>TODAY() ? 'The Backbeat' : NOW() ? 'Sultana Palace Casino' : 'Hotel Sultana', line:()=>TODAY() ? 'The old palace lobby: slot machines, and a stage' : NOW() ? 'The old lobby, all slot machines now' : 'The lobby, and dancing in the rotunda', fog:[0xf0e0c0,400,2600], bg:0xf0e0c0, cam:0.7, vk:0.55 });
   SUR.make=function(R){
     const now=NOW(), G=R.grp, CZ=520, RR=190;
     if(now){ R.fog=[0x2a2034,500,3000]; R.bg=0x2a2034; } else { R.fog=[0xf0e0c0,400,2600]; R.bg=0xf0e0c0; }
@@ -461,7 +461,8 @@
       : makeFolk({ top:0x2c3a6b, bot:0x3a3440, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0), pt(BOX(1.8,1,0.7), bwM(0,31,2.9,1), 0x141016) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018), pt(BOX(3.6,0.7,0.6), bwM(0,2.2,3.7,1), 0x2e2018) ] });
     const cx=now?40:-214, cz=now?40:200, chd=now?-0.6:Math.PI/2; cl.root.position.set(cx,0,cz); cl.root.rotation.y=chd; G.add(cl.root);
     R.npcs=[{ id:'clerk', fig:cl, x:cx+R.ox, y:0, z:cz+R.oz, hd:chd, r:now?80:110, lines:()=>now ? [
-        ['npc','Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
+        ['npc', TODAY() ? 'Welcome to the Backbeat! Can I get you a players’ card?' : 'Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
+        ...(TODAY() ? [['npc','This was the Sultana Palace, till the new owners. The domes outside came down. The one in here they kept.']] : []),
         ['npc','Up through the arch is the Dome Bar. That was the hotel’s ballroom, back in the twenties.'],['npc','Those little round windows in the dome? Original. A hundred years old.'],
         ['vinny','Tony, every one of these machines eats quarters. I got a plan.'],['tony','In 1927 this was the lobby, Vin. There was a fella at a desk, right there.'] ] : [
         ['npc','Good afternoon, and welcome to the Sultana. Have you a reservation?'],['npc','...Oh. Birds.'],
