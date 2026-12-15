@@ -122,13 +122,13 @@
   }
   function bubDraw(b, text, tone){
     const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
-    g.font='italic 600 34px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
+    const mut=tone==='mut'; g.font=mut ? 'italic 400 31px "Bodoni Moda", Georgia, serif' : 'italic 600 34px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
     for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>420 && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
     const lw=Math.min(470, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*40+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
-    g.fillStyle=tone==='bird' ? '#fff4d8' : '#fbf4e4'; g.strokeStyle='#141016'; g.lineWidth=5; g.lineJoin='round';
+    g.fillStyle=tone==='bird' ? '#fff4d8' : mut ? '#e6e0d4' : '#fbf4e4'; g.strokeStyle=mut ? '#6a6468' : '#141016'; g.lineWidth=mut ? 3.5 : 5; g.lineJoin='round';
     g.beginPath(); const r=26; g.moveTo(x0+r,y0); g.arcTo(x0+lw,y0,x0+lw,y0+lh,r); g.arcTo(x0+lw,y0+lh,x0,y0+lh,r); g.lineTo(W2/2+18,y0+lh); g.lineTo(W2/2-6,y0+lh+34); g.lineTo(W2/2-8,y0+lh);
     g.arcTo(x0,y0+lh,x0,y0,r); g.arcTo(x0,y0,x0+lw,y0,r); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle=tone==='bird' ? '#a3301f' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
     lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
   }
   function sayAt(pos, text, life, tone, key){
@@ -147,14 +147,14 @@
       b.sp.material.opacity=fade*top; }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight)
-    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
+    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9); if(mindTalking()) return;   // (g_mind.js)
     const Bm=me(), r=Bm.r, near=[]; let n=0;
     for(const q of PPL.rec){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
     let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):LINES;
-    if(d<150 && rnd()<0.6) L=LS[Bm.gull?'tony':'vinny'];
+    if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;

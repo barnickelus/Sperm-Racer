@@ -133,14 +133,26 @@
   }
   // where one stands now and which way it faces: its walk, its swim, the crowd parting for the lens, the room it leaves a
   // bird standing on the boards (the figure and its shadow on the ground both ask)
+  // (and what one is doing about the bird, when anything: g_mind. aAct: which action, its start and end, the seconds of walk
+  //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
+  //  again after; one sent to a mark walks there, then back onto the beat when it is over.)
   const PPL_WHERE=`uniform vec4 uBird;
+    float acwOn, acwMv, acwId, acwTa, acwTW, acwGo;
     vec2 acwR(vec2 v, float a){ float c=cos(a), s=sin(a); return vec2(c*v.x-s*v.y, s*v.x+c*v.y); }
     vec2 pplWhere(out float hd){
       float pose=aMove.w, L=aMove.x, ph=aMove.z; hd=aPose.z; vec2 dir=vec2(sin(hd),cos(hd)), pos=aPose.xy;
-      float d=uT*aMove.y+ph*L*2.0;
+      acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0;
+      acwTW=uT-aAct.w-(acwId>0.5 ? clamp(acwTa,0.0,aAct.z-aAct.y) : 0.0);
+      acwOn=acwId>0.5 ? smoothstep(0.0,0.2,acwTa)*(1.0-smoothstep(aAct.z,aAct.z+0.6,uT)) : 0.0;
+      float d=acwTW*aMove.y+ph*L*2.0;
       if(L>0.5){ float u=mod(d, 2.0*L); float s=u<L ? u : 2.0*L-u; pos=aPose.xy+dir*s; if(u>=L) hd+=3.14159; }
       { vec2 dc=vec2(sin(hd),cos(hd)); pos+=dc*aOff.x+vec2(dc.y,-dc.x)*aOff.y; }
       if(pose>3.5 && pose<4.5) pos+=dir*sin(uT*0.15+ph*50.0)*24.0;
+      if(acwId>0.5){ vec2 dv=aAim.xy-pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
+        if(dl>0.5 && aAim.z>0.0){ float go=min(dl, aAim.z*max(0.0,acwTa)); acwMv=go*back; pos+=dv/dl*acwMv;
+          if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
+        if(fc<0.5){ vec2 tb=uBird.xz-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>13.5 ? 0.5 : 1.0); }
+        hd+=(mod(tg-hd+3.14159,6.28318)-3.14159)*fc; }
       // (the crowd parts for the lens: whoever stands on the line from the camera to the bird steps aside off it, only where
       //  that line runs at body height, so from the air nobody moves)
       { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0); vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
@@ -151,7 +163,7 @@
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec3 aHr;
+  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec3 aHr; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying float vGd;
   `+PPL_WHERE;
   // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair)
@@ -159,7 +171,8 @@
   const PPL_VTX=()=>`{
     float hd; vec2 pos=pplWhere(hd);
     float pose=aMove.w, L=aMove.x, ph=aMove.z;
-    float d=uT*aMove.y+ph*L*2.0, wph=d/6.5, walk=step(0.5,pose)*step(pose,1.5);
+    float d=acwTW*aMove.y+ph*L*2.0, wph=d/6.5, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
+    if(acwGo>0.5){ walk=1.0; wph=acwMv/(acwId>8.5 && acwId<9.5 ? 9.0 : 6.5); }
     float h1=fract(ph*53.17), h2=fract(ph*171.31), h3=fract(ph*7.713+0.31);
     // the joints: thighs and knees, shoulders and elbows (positive swings back), the arms' lift out to the side
     float legL=0.0, legR=0.0, knL=0.04, knR=0.04, armL=0.03, armR=0.03, armZL=-0.08, armZR=0.08, elL=-0.2, elR=-0.2, elZR=0.0, bodyY=0.0, lie=0.0, lap=0.0;
@@ -176,12 +189,30 @@
     float phn=step(0.12,fract(pose));                                                                     // (today: reading the telephone, held up in front)
     if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; }
     vec3 wp0=vec3(pos.x, aPose.w, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
-    float look=uBird.w*(1.0-smoothstep(170.0,280.0,length(tb)))*(1.0-lie);
+    float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
     float headY=mix(0.4*sin(uT*0.37+ph*13.0)*(1.0-walk*0.6)*(1.0-0.8*phn), clamp(rel,-1.35,1.35), look);
     float headP=mix(0.45*phn, -clamp(atan(tb.y-38.0, max(bd,1.0)),-0.2,0.7), look);
     float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*max(step(0.45,fract(ph*7.0)),phn)*step(pose,2.5);   // (and one reading the telephone holds it up at the bird, filming)
     if(pt>0.01){ armR=mix(armR,-2.5,pt); elR=mix(elR,-0.05,pt); armZR=mix(armZR,0.12,pt); }
+    // what one does about the bird (g_mind): 1 shoo, 2 step back, 3 come closer, 4 toss a crumb, 5 hold the food close, 6 call a
+    // friend over, 7 walk off, 8 film it (or point), 9 chase it, 10 clap and laugh, 11 jump, 12 wag a finger, 13 a hand to the
+    // heart, 14 shrug
+    if(acwOn>0.001){ float o=acwOn, ta=acwTa;
+      if(acwId<1.5){ float w=sin(uT*13.0); armZL=mix(armZL,-2.2-0.35*w,o); armZR=mix(armZR,2.2+0.35*sin(uT*13.0+1.3),o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); }
+      else if(acwId<2.5){ armL=mix(armL,-1.25,o); armR=mix(armR,-1.25,o); elL=mix(elL,-1.1,o); elR=mix(elR,-1.1,o); armZL=mix(armZL,-0.25,o); armZR=mix(armZR,0.25,o); }
+      else if(acwId<3.5){ armR=mix(armR,-0.95,o); elR=mix(elR,-0.15,o); armZR=mix(armZR,0.1,o); }
+      else if(acwId<4.5){ float s=max(0.0,sin(ta*4.2)); armR=mix(armR,0.35-1.5*s,o); elR=mix(elR,-0.5+0.3*s,o); armZR=mix(armZR,0.1,o); }
+      else if(acwId<5.5){ armL=mix(armL,-0.85,o); armR=mix(armR,-0.85,o); elL=mix(elL,-2.0,o); elR=mix(elR,-2.0,o); armZL=mix(armZL,0.3,o); armZR=mix(armZR,-0.3,o); }
+      else if(acwId<6.5){ armZL=mix(armZL,-2.1,o); armL=mix(armL,-0.3,o); elL=mix(elL,-0.6-0.5*(0.5+0.5*sin(uT*9.0)),o); }
+      else if(acwId<7.5){ }
+      else if(acwId<8.5){ armR=mix(armR,-2.5,o); elR=mix(elR,-0.05,o); armZR=mix(armZR,0.12,o); }
+      else if(acwId<9.5){ armR=mix(armR,-2.6,o); elR=mix(elR,-0.9+0.4*sin(uT*14.0),o); armZR=mix(armZR,0.15,o); }
+      else if(acwId<10.5){ float c=abs(sin(uT*9.0)); armL=mix(armL,-1.0,o); armR=mix(armR,-1.0,o); elL=mix(elL,-0.9,o); elR=mix(elR,-0.9,o); armZL=mix(armZL,0.05+0.35*c,o); armZR=mix(armZR,-0.05-0.35*c,o); bodyY+=o*0.8*abs(sin(uT*4.5))*(1.0-sit); }
+      else if(acwId<11.5){ float k=1.0-smoothstep(0.0,1.2,ta), u=0.35+0.65*k; armZL=mix(armZL,-2.5,o*u); armZR=mix(armZR,2.5,o*u); elL=mix(elL,-0.4,o); elR=mix(elR,-0.4,o); bodyY+=4.0*(1.0-sit)*sin(clamp(ta*7.0,0.0,3.14159)); }
+      else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(uT*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
+      else if(acwId<13.5){ armR=mix(armR,-0.55,o); elR=mix(elR,-1.95,o); armZR=mix(armZR,-0.25,o); }
+      else { armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); } }
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z;
     float show=opt<0.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
@@ -216,7 +247,7 @@
     vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
-  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; varying float vR;
+  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
   `+PPL_WHERE;
   const PPL_SVTX=`{
     float hd; vec2 pos=pplWhere(hd); float pose=aMove.w, ph=aMove.z;
@@ -277,10 +308,12 @@
     const i=r.sk[0]<0.3 ? (h<0.75?0:1) : h<0.2?0 : h<0.42?1 : h<0.6?2 : h<0.72?3 : h<0.82?4 : h<0.89?5 : h<0.95?6 : (r.kind==='kid'||r.kind==='nkid')?5:7;
     return C(HAIR[i]); }
   // where everyone is right now (the shader's walk, in the page): for the speech bubbles and the sights
-  function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd;
-    if(r.L>0.5){ const d=W.t*r.sp+r.ph*r.L*2, u=((d%(2*r.L))+2*r.L)%(2*r.L), s=u<r.L?u:2*r.L-u; x=r.x+Math.sin(r.hd)*s; z=r.z+Math.cos(r.hd)*s; if(u>=r.L) hd+=Math.PI; }
+  function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
+    const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
+    if(r.L>0.5){ const d=tw*r.sp+r.ph*r.L*2, u=((d%(2*r.L))+2*r.L)%(2*r.L), s=u<r.L?u:2*r.L-u; x=r.x+Math.sin(r.hd)*s; z=r.z+Math.cos(r.hd)*s; if(u>=r.L) hd+=Math.PI; }
     if(r.off[0]||r.off[1]){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*r.off[0]+cz*r.off[1]; z+=cz*r.off[0]-sx*r.off[1]; }
     if(r.pose===4){ x+=Math.sin(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; z+=Math.cos(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; }
+    if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t); x+=dx/dl*go*back; z+=dz/dl*go*back; } }
     out.x=x; out.z=z; out.hd=hd; out.y=r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; return out; }
   // the crowd, placed
   function buildPeople(){
@@ -322,28 +355,30 @@
     const geos={}, hulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true)); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
-      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3);
+      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
       list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-30); y1=Math.max(y1,r.y+50); });
       const IA=(arr,sz)=>new T.InstancedBufferAttribute(arr,sz);
       g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,3)); g.setAttribute('aC2',IA(c2,3)); g.setAttribute('aC3',IA(c3,3)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of,2)); g.setAttribute('aHr',IA(hr,3));
+      g.setAttribute('aAct',IA(Ac,4)); g.setAttribute('aAim',IA(Am,3)); list.forEach((r,i)=>{ r.gA=g; r.gi=i; });
       g.instanceCount=n; g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Math.hypot(x1-x0,y1-y0,z1-z0)/2+60);
       const m=new T.Mesh(g, PPL.mf); m.name='acw-ppl-'+k; add(m);
       const hg=new T.InstancedBufferGeometry(), hb=hulls[kind]; hg.index=hb.index;
-      for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr']) hg.setAttribute(a, g.getAttribute(a));
+      for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr','aAct','aAim']) hg.setAttribute(a, g.getAttribute(a));
       hg.instanceCount=n; hg.boundingSphere=g.boundingSphere.clone();
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h); }
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
     for(const r of PPL.rec){ if(r.pose===2 || r.pose===4) continue; const k=Math.floor(r.x/2600); let a=byX.get(k); if(!a){ a=[]; byX.set(k,a); } a.push(r); }
     for(const [k,list] of byX){ const n=list.length, g=new T.InstancedBufferGeometry(); g.index=disc.index; g.setAttribute('position', disc.getAttribute('position'));
-      const Po=new Float32Array(n*4), Mo=new Float32Array(n*4), sk=new Float32Array(n*4), Of=new Float32Array(n*2); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
+      const Po=new Float32Array(n*4), Mo=new Float32Array(n*4), sk=new Float32Array(n*4), Of=new Float32Array(n*2), Ac=new Float32Array(n*4), Am=new Float32Array(n*3); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
       list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose],i*4); sk.set([0,0,0,r.sc],i*4); Of.set(r.off,i*2);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-5); y1=Math.max(y1,r.y+5); });
       g.setAttribute('aPose', new T.InstancedBufferAttribute(Po,4)); g.setAttribute('aMove', new T.InstancedBufferAttribute(Mo,4)); g.setAttribute('aSk', new T.InstancedBufferAttribute(sk,4)); g.setAttribute('aOff', new T.InstancedBufferAttribute(Of,2));
+      g.setAttribute('aAct', new T.InstancedBufferAttribute(Ac,4)); g.setAttribute('aAim', new T.InstancedBufferAttribute(Am,3)); list.forEach((r,i)=>{ r.sA=g; r.si=i; });
       g.instanceCount=n; g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Math.hypot(x1-x0,y1-y0,z1-z0)/2+60);
       const m=new T.Mesh(g, PPL.ms); m.name='acw-pplsh-'+k; m.renderOrder=-1; add(m); PPL.meshes.push(m); }
     W.stats.people=PPL.rec.length;

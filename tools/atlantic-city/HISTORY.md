@@ -47,6 +47,10 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | SLN | Shore Local News, the casino bus trips (found by a web search, not read in full): https://shorelocalnews.com/?p=82020 |
 | NOW | Next City, PhillyVoice and Marketplace on the town today (found by a web search, not read in full): https://nextcity.org/forefront/view/has-atlantic-city-reached-the-end , https://www.phillyvoice.com/whats-next-ac/ and https://www.marketplace.org/story/2014/09/08/rise-and-fall-and-rise-and-fall-atlantic-city |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
+| MBM | The MBTI Manual (1998), table of type shares in a US sample, as quoted by mrob.com (https://mrob.com/pub/MBTI-16.html), Practice Aptitude Tests (https://www.practiceaptitudetests.com/resources/the-rarest-and-most-common-personality-types/) and ThinkImpact (https://www.thinkimpact.com/most-common-personality-types/). The manual itself was not read |
+| ENS | The Enneagram Population Distribution Survey (189,957 people answering online), as quoted by HiPeople (https://www.hipeople.io/blog/most-common-enneagram-type) and TestGorilla (https://testgorilla.com/blog/most-common-enneagram-type). The survey itself was not read |
+| TRU | Truity on how common each Enneagram type is, with shares that differ from ENS: https://www.truity.com/blog/node/18298 |
+| VAL | On how well such tests hold up: a systematic review of Enneagram studies (https://pubmed.ncbi.nlm.nih.gov/33332604/) and Scientific American (https://scientificamerican.com/article/personality-tests-arent-all-the-same-some-work-better-than-others) |
 
 ## The land around the town
 
@@ -223,6 +227,37 @@ How the game shows it (every name and number the game's own):
 
 **Uncertain:** how mixed the 1927 boardwalk crowd should be. The 1927 crowd was not changed this round, and it does not
 yet show the Black workers in the hotels or behind the rolling chairs.
+
+## The people's natures (invented, on published shares)
+
+Everyone on the boards, the beach, the piers and the streets now has a nature of their own, in all three years. It is
+two things. One of the nine Enneagram types says what they want (to be right, to be needed, to be admired, and so on).
+One of the sixteen Myers-Briggs types says how they go about it: outgoing or inward, practical or dreamy, head or heart,
+planned or loose. Each is drawn by the person's own number, apart from their looks, so a person keeps their nature for as
+long as the town stands.
+
+The shares drawn follow the published ones:
+
+- **Myers-Briggs** [MBM]: ISFJ 13.8%, ESFJ 12.3, ISTJ 11.6, ISFP 8.8, ESTJ 8.7, ESFP 8.5, ENFP 8.1, ISTP 5.4, INFP 4.4,
+  ESTP 4.3, INTP 3.3, ENTP 3.2, ENFJ 2.5, INTJ 2.1, ENTJ 1.8, INFJ 1.5. These come from one US sample of the 1990s and are
+  used for 1927 and 1989 too: whether people then would have answered the same way is **uncertain**.
+- **Enneagram** [ENS]: One 8.9%, Two 8.5, Three 10.5, Four 15.0, Five 4.8, Six 16.1, Seven 13.7, Eight 6.3, Nine 16.2.
+  These come from people who chose to take a test online, so they are **uncertain**. Truity's shares differ [TRU].
+
+Neither test is a settled science. Reviews find the Enneagram's evidence mixed and the Myers-Briggs types less reliable
+than the trait measures psychologists use [VAL]. The game uses them as a way to give a crowd many different characters,
+not as a claim about people.
+
+What the game makes of them is invented:
+
+- Near the birds a person notices them, and answers by their nature with a line and a gesture: a scold, a step back, a
+  crumb tossed, a camera raised, a call to friends, a chase. The lines are written by hand for each nature and year.
+  Outgoing people speak more often; inward people sometimes only mutter.
+- Twos are the likeliest to share a snack. A Three with a camera pays a coin if the bird holds still for the picture.
+  Sixes raise the alarm and the people around them turn. Sevens call friends over. Eights chase, and catching the bird on
+  the ground knocks a snack loose. Nines hardly look up.
+- When the bird stands still beside someone, the other bird sizes them up out loud. The journal keeps the natures met so
+  far, nine in all.
 
 ## What was left out, for now
 

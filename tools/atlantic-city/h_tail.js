@@ -25,6 +25,13 @@
   #acw .journal .fam p{margin:3px 0 0;font:italic 400 13.5px/1.35 "Bodoni Moda",serif;}
   #acw .journal .fam button{margin-top:6px;font-size:12px;padding:4px 10px;min-height:0;box-shadow:2px 2px 0 #141016;}
   #acw .journal .jh{margin:0 0 8px;font:italic 400 14px/1.35 "Bodoni Moda",serif;}
+  #acw .journal .kinds{margin:0 0 10px;padding:7px 9px;background:#f3e3c0;border:2px solid #141016;border-radius:8px;}
+  #acw .journal .kinds>b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#a3301f;}
+  #acw .journal .kinds p{margin:3px 0 6px;font:italic 400 13px/1.35 "Bodoni Moda",serif;}
+  #acw .journal .kinds .kl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 6px;font:400 12.5px/1.2 "Bodoni Moda",serif;}
+  #acw .journal .kinds .kl b{font:700 13px/1 "Space Mono",monospace;color:#a3301f;margin-right:2px;}
+  #acw .journal .kinds .kl small{display:block;font:italic 400 11.5px/1.2 "Bodoni Moda",serif;opacity:.8;}
+  #acw .journal .kinds .kl .no{opacity:.45;}
   #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}
   #acw .toast.on{transform:translate(-50%,0);}
   #acw.covered{visibility:hidden;}
@@ -60,13 +67,13 @@
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
-      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><ul></ul></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
-      ? '<b>Stick</b> steer &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it'
-      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+      ? '<b>Stick</b> steer &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it &middot; land by someone and stand still: the other bird sizes them up'
+      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it &middot; land by someone and stand still: the other bird sizes them up<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
     el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
@@ -94,7 +101,7 @@
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
   function hudSights(){ if(!W.hud) return; const n=SIGHTS.filter(s=>W.sights[s.id]!=null).length; W.hud.querySelector('[data-a="journal"]').textContent='Sights '+n+'/'+SIGHTS.length;
-    W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); }
+    W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
   function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am');
@@ -151,7 +158,7 @@
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0;
+  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
@@ -222,7 +229,7 @@
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

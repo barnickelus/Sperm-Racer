@@ -76,7 +76,7 @@
     if(!p){ k=FIND_KINDS[0]; for(let n=0;n<40 && !p;n++) p=findSpot('deck'); }
     if(!p) p=[0,MAP.DECK_Y,150];
     if(it.m && it.k!==k){ W.finds.root.remove(it.m); it.m=null; }
-    it.k=k; it.x=p[0]; it.y=p[1]; it.z=p[2]; it.gone=false; it.ph=Math.random()*6.28;
+    it.k=k; it.x=p[0]; it.y=p[1]; it.z=p[2]; it.gone=false; it.ph=Math.random()*6.28; it.gift=null;
     if(!it.m){ it.m=F.proto[k.id].clone(); F.root.add(it.m); }
     it.m.position.set(it.x, it.y+0.2, it.z); it.m.rotation.y=Math.random()*6.28; it.m.visible=true;
     it.gl.material=k.food ? F.glFood : F.glMoney; it.gl.visible=true;
@@ -139,7 +139,7 @@
   const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});   // (with commas: a lot sold in 1989 fills a purse with millions)
   const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
   function findTake(it, B){
-    const k=it.k, r=B.r; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
+    const k=it.k, r=B.r, gift=it.gift; it.gift=null; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
     const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
@@ -152,7 +152,8 @@
     else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FS.mate), 1.8); }
     if(it.onTake) it.onTake(it, B);
     if(k.cents>=500) timeDeed('prize', B, it.x, it.y, it.z, {name:k.name});   // (a rich find is talked about: g5_time)
-    if(!it.quiet && Math.random()<0.7){ let best=null, bd=140; const rec={};
+    if(gift) mindGift(gift, it, B);   // (tossed to him: g_mind.js)
+    else if(!it.quiet && !mindSnatch(it, B) && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
       if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }
   }
