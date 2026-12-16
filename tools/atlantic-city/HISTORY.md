@@ -55,6 +55,9 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | FIN | Financial History, the run on the Atlantic City National Bank, January 1933 (found by a web search, not read in full): https://finhist.com/bank-runs/episodes/13900.html |
 | ENC | Encyclopedia.com, housing 1929 to 1941 (found by a web search, not read in full): https://www.encyclopedia.com/education/news-and-education-magazines/housing-1929-1941 |
 | HOT | Wikipedia, the Shelburne Hotel and the Claridge Hotel (found by a web search, not read in full): https://en.wikipedia.org/wiki/Shelburne_Hotel_(Atlantic_City,_New_Jersey) and https://en.wikipedia.org/wiki/The_Claridge_Hotel_(Atlantic_City) |
+| WACN | The West Atlantic City News, August 31, 1927, "Convention Hall Steel" (the page's transcript at the New Jersey Archive, read in full): https://www.njarchive.org/periodicals/NJA-P-Q617M4A4/1927-08-31?view=transcript |
+| TTA | *Through the Ages* (a magazine of the National Association of Marble Dealers): its photo captions as listed by Quarries and Beyond, January 1924 (Vol. 1, No. 9, pp. 3-5) and July 1923 (Vol. 1, No. 3, "Stairways in Marble", p. 6): https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1924.html and https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1923.html. The scanned issue (https://www.usmodernist.org/TTA/TTA-1924-01.pdf) could not be opened, so the article itself was not read. |
+| TRM | Wikipedia, Traymore Hotel, and Guinness World Records, largest demolition (found by a web search, not read in full): https://en.wikipedia.org/wiki/Traymore_Hotel and https://www.guinnessworldrecords.com/world-records/69369-largest-demolition |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
 | MBM | The MBTI Manual (1998), table of type shares in a US sample, as quoted by mrob.com (https://mrob.com/pub/MBTI-16.html), Practice Aptitude Tests (https://www.practiceaptitudetests.com/resources/the-rarest-and-most-common-personality-types/) and ThinkImpact (https://www.thinkimpact.com/most-common-personality-types/). The manual itself was not read |
 | ENS | The Enneagram Population Distribution Survey (189,957 people answering online), as quoted by HiPeople (https://www.hipeople.io/blog/most-common-enneagram-type) and TestGorilla (https://testgorilla.com/blog/most-common-enneagram-type). The survey itself was not read |
@@ -138,6 +141,26 @@ The real Blenheim was imploded in the fall of 1978, after a preservation group w
 listing gives 1979, so the year is **uncertain** [MB]. The game keeps its Sultana standing today as a casino: slot
 machines in the old lobby and a bar under the dome. That is invented too. Today it is called The Backbeat and has lost its
 onion domes and minarets outside (see the next section); 1989 still has them all.
+
+### The Marigold's lobby (1927 and 1929; invented, after the Traymore's)
+
+The Marigold is the game's own hotel. Its lobby is drawn from what a marble trade magazine printed under its photographs of
+the lobby and stair of the Hotel Traymore on the Boardwalk [TTA]:
+
+- "Part of Main Lobby of the Hotel Traymore at Atlantic City, N.J. All the standing marbles is Verde Antique" (January
+  1924), with "another view of the Lobby" on the next page. The game's columns, their bases and capitals, the low walls
+  and the sides of the stair are Verde Antique: a dark green marble with pale veins.
+- "Stairway in Hotel Traymore, Atlantic City, N.J. Severe in line, but richly massive. A combination of Verde Antique and
+  Special Silvestre. The floors are of Venoso marble" (July 1923). The game's stair is broad and plain, with solid sides
+  and fourteen treads up to a landing.
+
+From a summary of the January 1924 article that was passed on to us and could not be checked against the article itself:
+the walls are panelled in the lighter Silvestre, and the floor tiles are laid with the grain turned a quarter on every
+other tile. The game draws both. The colours of Silvestre and Venoso are **uncertain**: the game makes them pale and warm,
+with soft veins. The photographs were not seen, so the room's shape is invented: two rows of four columns, windows on
+the sea, the stair hall behind. So are the desk, the clerk, the chairs, the palms, the lamps and the guests. In 1929 the
+lobby is emptier, with trunks by the door and a man behind a newspaper. In 1989 and today the Marigold is a casino, and
+there is no way into the lobby. The real Traymore was brought down by controlled implosions in April and May 1972 [TRM].
 
 ## Old money, and the pawn shop today (invented)
 
@@ -284,6 +307,13 @@ What 1929 draws on:
 - The crash began on Thursday, October 24, 1929, when the ticker ran hours behind the trading; the big bankers bought
   that afternoon to steady the market, and Tuesday the 29th was worse [WSC]. Many had bought shares on margin, paying a
   small part down [WSC]; "a dime on the dollar" is the game's way of saying it, and the share is **uncertain**.
+- In late August 1927 the hall's site was ready for its steel: "Steel is arriving for the superstructure of the Convention
+  hall." The frame of Section No. 1, the front of the hall with the great ballroom, came to 27 carloads; "the steel units
+  will be delivered to the site in trucks. Construction will be started in the next few days" [WACN]. So the game's 1927
+  shows the block as a building site behind a board fence, on the same spot as its 1929 hall: footings in rows, piles of
+  steel in red primer on timbers, two trucks unloading, a derrick being rigged, a hoist engine in a shed, the foreman's
+  shack, and eleven men, with lines of their own. No frame is up. **Invented:** the layout of the site, the fence and its
+  signs, the derrick, the primer's colour, the men and what they say.
 - Convention Hall was dedicated on May 31, 1929: a hall 650 by 350 feet on the Boardwalk, under one arched roof [BWH,
   NHL]. The game builds it in 1929 only, a block off its real spot: where it really stands, the game has its own
   Marigold hotel, so the hall takes the next block along. Its shape is drawn freely: a long front with five tall arched
@@ -311,7 +341,6 @@ people tell of today happened in 1927.
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].
 - **Buying lots back cheap today**, and the Depression years after 1929.
 
-- **Convention Hall** (today Boardwalk Hall) was being built in 1927 and opened in May 1929; the game shows it in 1929
-  only. How far along it was in the summer of 1927 is **uncertain**: probably a large pit with piling and foundations.
-  The 1927 town has its shops there instead.
-- **The Traymore:** nothing was found on what its rooms looked like.
+- **Convention Hall** (today Boardwalk Hall) is shown as a building site in 1927 and finished in 1929; in 1989 and today
+  the game has shops and casinos on its block instead.
+- **The Traymore** itself, and the photographs of its lobby: the game's Marigold borrows only what the captions say.

@@ -151,15 +151,27 @@
     winMesh(L,{name:'acw-vic'}); HOTELS.push({x0:x-w/2-30,x1:x+w/2+30, id:'vic', name, top:ST(n)+90, cx:x, cz:(z0+z1)/2});
     if(name) roofSign(x, Y+150, z1+48, Math.min(w-80,300), 50, name, {bg:'#f3e3c0', fg:'#3a2a4a'}); }
 
-  // ---------- signs: one atlas of 64 painted boards, each a plane batch instance picking its own slot ----------
-  const SIGNS={ list:[], n:0, NS:64 };
-  function signSlot(text, o){ const k=text+'|'+JSON.stringify(o||{}); let i=SIGNS.list.findIndex(s=>s.k===k); if(i>=0) return i; if(SIGNS.list.length>=SIGNS.NS) return SIGNS.list.length%SIGNS.NS; SIGNS.list.push({k,text,o:o||{}}); return SIGNS.list.length-1; }
+  // ---------- signs: one atlas of 128 painted boards, each a plane batch instance picking its own slot ----------
+  const SIGNS={ list:[], n:0, NS:128, over:0, miss:0 };   // (the sheet has NS places: see buildSigns for a town with more signs than that)
+  function signSlot(text, o){ const k=text+'|'+JSON.stringify(o||{}); let i=SIGNS.list.findIndex(s=>s.k===k); if(i>=0) return i;
+    SIGNS.list.push({k,text,o:o||{}}); return SIGNS.list.length-1; }
   const SIGN_ROWS=[];   // {x,y,z,w,h,ry,slot}
   function roofSign(x,y,z,w,h,text,o,dark){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:dark?0:1});   // (dark: its bulbs out, on a casino that shut)
     // its frame: two legs and a bar behind
     W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfBox(x-w/2,x+w/2,z-8,z+2,y+h/2,2); }
   function buildSigns(){
     const NS=SIGNS.NS, SW=512, SH=64;
+    // (more signs than places: every set of words gets a place first, then the colours they come in, as many as fit, in the
+    //  order they were hung; a sign whose colours did not fit wears its words in colours that did. Once, every sign past the
+    //  64th wore the first one on the sheet: a row of taffy shops all called HOTEL CORMORANT)
+    SIGNS.over=SIGNS.miss=0;
+    if(SIGNS.list.length>NS){ const L0=SIGNS.list, first=new Map(); L0.forEach((s,i)=>{ if(!first.has(s.text)) first.set(s.text,i); });
+      const words=[...first.values()], put=new Set(words.slice(0,NS));
+      for(let i=0;i<L0.length && put.size<NS;i++) put.add(i);
+      const order=[...put].sort((a,b)=>a-b), at=new Map(order.map((i,j)=>[i,j]));
+      const to=L0.map((s,i)=>{ if(at.has(i)) return at.get(i); SIGNS.over++; const f=first.get(s.text); if(at.has(f)) return at.get(f); SIGNS.miss++; return 0; });
+      for(const r of SIGN_ROWS) r.slot=to[r.slot]; if(W.hallSlot!=null) W.hallSlot=to[W.hallSlot];
+      SIGNS.list=order.map(i=>L0[i]); }
     const atlas=tex('signs', SW*2, SH*NS/2, (g)=>{
       SIGNS.list.forEach((s,i)=>{ const ox=(i%2)*SW, oy=Math.floor(i/2)*SH, o=s.o;
         g.save(); g.translate(ox,oy); g.fillStyle=o.bg||'#f3e3c0'; g.fillRect(0,0,SW,SH);
@@ -205,7 +217,7 @@
     const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y89()?0.09:0); };
     const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops,lots)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
-        const c=PICK(pal), win=shops ? 3 : 1, hall=hall29Hides(x+w/2), gone=(!!lots && vacant(x+w/2, zc)) || hall, put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1); };
+        const c=PICK(pal), win=shops ? 3 : 1, hall=hallHides(x+w/2, zc), gone=(!!lots && vacant(x+w/2, zc)) || hall, put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1); };
         put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
         if(roofs && rnd()<(now?0.2:0.55)){ put(gables, {x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top+30); }
         else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }

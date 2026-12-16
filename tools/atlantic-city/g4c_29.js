@@ -36,7 +36,7 @@
   const SIGHTS_29X=[
     {id:'hall29', name:'Convention Hall', at:()=>W.hall29, r:560, note:'Opened on the Boardwalk in May of 1929: one great hall under one arched roof, built to bring the whole country’s conventions to town. Then came October.'},
     {id:'news29', name:'The Newsboys’ Cry', at:()=>W.news29, r:260, note:'“Extra! Extra!” A boy on the boards with a bundle of papers, and every one of them bad news.'} ];
-  const SUMMER_ONLY=new Set(['horse','guard','swim','sculpt']);
+  const SUMMER_ONLY=new Set(['horse','guard','swim','sculpt','hallsite']);   // (and the hall's building site of 1927: it is built by now)
   const sights29=()=>SIGHTS_1927.filter(s=>!SUMMER_ONLY.has(s.id)).concat(SIGHTS_29X);
 
   // ---------- what people tell each other in 1929 (g7_tales: peopleHint) ----------
@@ -102,10 +102,12 @@
       if(!W.news29) W.news29=[x, Y+40, 22]; } }
 
   // ---------- Convention Hall (opened May 1929): a long front on the boards, and a great arched roof behind ----------
-  const HALL29={ x0:-4672, x1:-4038, z0:-390, z1:-18 };   // (the gap between the Cormorant and the Marigold: c_build leaves its shops undrawn in 1929)
+  const HALL29={ x0:-4672, x1:-4038, z0:-390, z1:-18 };   // (the gap between the Cormorant and the Marigold: c_build leaves its shops undrawn in 1929, and
+                                                          //  in 1927, when it is a building site: g4d_site27)
   // (its name has a place kept for it on the sheet of signs before the shops fill it: h_tail, at the start of the build)
   const hall29Slot=()=>{ W.hallSlot=signSlot('CONVENTION HALL', {bg:'#efe2c4', fg:'#5a3422', inner:'#a8845a'}); };
-  const hall29Hides=(x)=>Y29() && x>HALL29.x0-10 && x<HALL29.x1+10;
+  // (only the two rows between the boards and Pacific Avenue: the blocks along the avenues behind stand as they stood)
+  const hallHides=(x,z)=>(Y29() || W.era==='1927') && z>-560 && x>HALL29.x0-10 && x<HALL29.x1+10;
   function buildHall29(){
     const L=[], H=HALL29, Y=MAP.TOWN_Y, cx=(H.x0+H.x1)/2, w=H.x1-H.x0, BU=0xe6d6b4, CR=0xf3ead6, GL=0x2a3442, RF=0x7a8a84, zf=H.z1, zb=H.z0;
     // the front block along the boards: lobbies, with a pavilion at each end and a cornice over all
