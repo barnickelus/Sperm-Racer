@@ -18,7 +18,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g_mind.js', 'h_tail.js']
+parts = ['a_head.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'e_people.js', 'f_birds.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g_mind.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()

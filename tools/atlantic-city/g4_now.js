@@ -105,7 +105,7 @@
     people:['Hey! That was my lunch!','That seagull stole my fries!','Somebody film this!','Shoo! Shoo!','Unbelievable.','My pizza!','The gulls here are criminals!','Did you get that on video?'],
     peopleMoney:['Hey, that’s my quarter!','Did that crow just take my chip?','Stop, thief! ...It’s a bird.','There goes my bus fare.'] });
   function eraLists(){ const now=NOW(), y89=Y89();
-    SIGHTS.splice(0, SIGHTS.length, ...(y89?SIGHTS_89:now?SIGHTS_NOW:SIGHTS_1927));
+    SIGHTS.splice(0, SIGHTS.length, ...(y89?SIGHTS_89:now?SIGHTS_NOW:Y29()?sights29():SIGHTS_1927));   // (1929: 1927's, less what is only summer's, and its own: g4c_29)
     FIND_KINDS.splice(0, FIND_KINDS.length, ...(y89?FIND_89:now?FIND_NOW:FIND_1927)); }
 
   // ---------- the people today: the same places, today's clothes, a telephone in the hand ----------
@@ -593,6 +593,8 @@
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
         if(Y89()){ toast('Atlantic City, 1989','The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), me().gull?'Vin. Look at the hair on these people.':'Tony, the whole town’s a slot machine!', 2.6); }, 2400); }
         else if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. The boom of the eighties is over: some casinos shut, some came down, and the town is half the size it was.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
+        else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
+          setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), me().gull?'Vin... why’s everybody so glum?':'Tony. The papers. Look at the papers.', 3); }, 2600); }
         else toast('Atlantic City, 1927','Back where it all began.');
         timeArrive(); if(W.au) sfxChime(); }
     }
@@ -621,10 +623,10 @@
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
-  function hudEra(){ if(!W.hud) return; const now=NOW(), y89=Y89();
-    W.hud.classList.toggle('now', now); W.hud.classList.toggle('y89', y89);
-    const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=y89?'on the wing, summer of 1989':now?'on the wing, these days':'on the wing, summer of 1927';
-    const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=y89?'Sights in 1989':now?'Sights today':'Sights';
+  function hudEra(){ if(!W.hud) return; const now=NOW(), y89=Y89(), y29=Y29();
+    W.hud.classList.toggle('now', now); W.hud.classList.toggle('y89', y89); W.hud.classList.toggle('y29', y29);
+    const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=y89?'on the wing, summer of 1989':now?'on the wing, these days':y29?'on the wing, autumn of 1929':'on the wing, summer of 1927';
+    const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=y89?'Sights in 1989':now?'Sights today':y29?'Sights in 1929':'Sights';
     const f=W.hud.querySelector('.journal .fam'); if(f) f.style.display=W.don?'':'none'; }
 
   // ---------- the sounds of the way through, and today's music out of the piers and the casinos ----------

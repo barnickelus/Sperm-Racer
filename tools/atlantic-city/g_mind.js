@@ -33,7 +33,7 @@
     old:{m:['Irving','Morty','Sid','Herb','Sol','Murray'], f:['Rose','Sylvia','Bea','Estelle','Fran','Ida']},
     nw:{m:['Jay','Tyler','Marcus','Dev','Luis','Kyle','Ethan','Omar','Jordan','Nate','Andre','Ryan'],
         f:['Jess','Ashley','Maya','Brianna','Sofia','Kayla','Priya','Megan','Tasha','Emma','Lauren','Nina']} };
-  const ERA=()=>Y89()?'89':TODAY()?'nw':'27';
+  const ERA=()=>Y89()?'89':TODAY()?'nw':Y29()?'29':'27';   // (1929 says 1927's lines too, all but the summer's: 'su')
 
   // a number of the person's own, 0..1, for the k-th thing drawn about them
   function mh(r, k){ const v=Math.sin(r.ph*(127.1+k*31.7)+r.x*0.01731+r.z*0.02719+r.y*0.0131+(r.off?r.off[1]:0)*0.37+k*7.13)*43758.5453; return v-Math.floor(v); }
@@ -42,7 +42,7 @@
   let _mindId=0;
   function mindOf(r){ if(r.mi) return r.mi;
     const e=1+byShare(ENN_PCT, mh(r,1)), lt=MBTI_PCT[byShare(MBTI_SH, mh(r,2))][0], kid=r.kind==='kid'||r.kind==='nkid', fem=FEM_KINDS.has(r.kind);
-    let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()][fem?'f':'m']; name=N[Math.floor(mh(r,3)*N.length)]; }
+    let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()==='29'?'27':ERA()][fem?'f':'m']; /* 1929's names are 1927's */ name=N[Math.floor(mh(r,3)*N.length)]; }
     return r.mi={e, lt, kid, fem, name, id:++_mindId, mem:{G:0,V:0}, read:false, lastNear:-99, nearT:0, lingered:false, buzzT:-99, busy:-99, tossed:false, paid:false, caught:false}; }
   // who takes part: not the riders of the rolling chairs, the lifeguards or the grandstand (they have their own business)
   const mindCan=q=>!!q.gA && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';
@@ -81,7 +81,7 @@
   // ag: they have met this bird before. fd / mo: it was food / money. fm: today, once the birds are in the history books.
   // e1..e9: for that nature only; k: for a child. Slots: {bird} {Bird} {acc} {food} {thing} {pal}.
   const L={
-    1:{ see:['There ought to be a law about birds on the boardwalk.','G|Sunglasses. On a gull. Ridiculous.','V|A crow in a scarf. In this heat. Honestly.',
+    1:{ see:['There ought to be a law about birds on the boardwalk.','G|Sunglasses. On a gull. Ridiculous.','V,su|A crow in a scarf. In this heat. Honestly.',
           '27|A bird in costume. Is nothing decent any more?','md|Somebody should report these birds.','J|Birds have a place, and it isn’t here.'],
       scold:['n|Off the boards! This is for people!','n|You’re not supposed to be here!','s,o,fd|That was MY {thing}. That is theft!','s,o,mo|My {thing}! That is theft, plain and simple!',
           's,o,nw|I am filing a complaint with somebody.','s,w|Did you see that? Pure theft!','s,w,T|Somebody should do something about these birds.','b|Watch where you’re flying!',
@@ -90,7 +90,7 @@
       shoo:['Go on! Get!','Shoo! Shoo, I said!','Not here. Not now. Shoo.','G|Take your sunglasses somewhere else.','V|Take your scarf and go.'],
       stare:['Hmph.','Look at the state of that bird.','I’m watching you.'], shrug:['s|Well. Some manners.','Typical.'], none:['Hmph.'],
       chase:['Get away from that!','Out! Out!'], back:['Keep your distance, please.'], jump:['b|Good heavens!','b|How dare you!'] },
-    2:{ see:['Oh, look at him! Isn’t he sweet?','G|A little gull in sunglasses! I could just squeeze him.','V|Poor crow, all wrapped up in a scarf in summer.','He looks hungry, doesn’t he?',
+    2:{ see:['Oh, look at him! Isn’t he sweet?','G|A little gull in sunglasses! I could just squeeze him.','V,su|Poor crow, all wrapped up in a scarf in summer.','He looks hungry, doesn’t he?',
           'C|{pal}, look, he’s adorable.'],
       toss:['Here you go, sweetheart!','You look starved. Here, have some {food}.','Here, here! Take it, it’s for you.','Share and share alike!',
           'F|I can’t eat with him looking at me like that. Here.','ag|You came back! I saved you some.','G|Here, Mister Sunglasses. Just for you.','V|Here, little crow. Don’t be shy.',
@@ -101,14 +101,14 @@
     3:{ see:['That bird has presence. Real presence.','G|Now there’s a gull who knows his angles.','89|That gull dresses better than my boss.','nw|That bird has better branding than I do.',
           '27|That gull’s got the look of a picture star.'],
       film:['Hold that pose! Perfect!','nw|Hold still. This is going to do numbers.','nw|Don’t move. Okay, one more. Content!','nw|Bird in sunglasses. That’s a million views, easy.',
-          '89|Honey, get the camcorder! No, I’ll get it.','89|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27|Picture of the summer, this.',
+          '89|Honey, get the camcorder! No, I’ll get it.','89|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27,su|Picture of the summer, this.',
           'G|Sunglasses on a gull. Now that’s a brand.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
           'fm|Wait. Are you the famous birds? From the old stories?','s,o|Ha. Fine. That’s going in the picture anyway.','s,w,nw|Did anybody get that? Please tell me somebody got that.',
           's,w,27|If only I’d had the camera ready!'],
       closer:['Come on, come closer, get in the light.'], scold:['s,o|Excuse me. Do you know who I am?','That is not a good look for you, bird.'],
       jump:['b|Whoa! Not the hair!','b,nw|Not the phone! Not the phone!'], stare:['Interesting. Very marketable.'], shrug:['s|Win some, lose some.'], none:['Busy. Sorry.'] },
     4:{ see:['They’re like us, really. Just trying to be seen.','G|A gull in sunglasses. Hiding something sad, probably.','V|A crow in a scarf. Finally, someone who gets it.',
-          'Nobody understands birds.','27|What a strange, sad, lovely summer.'],
+          'Nobody understands birds.','27,su|What a strange, sad, lovely summer.'],
       stare:['Look at his eyes. He’s been through things.','He’s different. Like me.','Even the birds are lonely here.','n|Do you see me? Really see me?','C|{pal}, don’t you think he looks a bit sad?',
           'ag|You came back. Nobody ever comes back.','nw|This would make a beautiful poem. Nobody would read it.','s,o|Of course. Even the birds take from me.','s,w|He only did it because he was hungry. I understand.',
           '89|All these lights, and everyone so lonely.'],
@@ -190,67 +190,95 @@
   const READ={
     V:['',
       ['Oh, I know that type of {guy}. Straightens the pictures in other people’s houses.','Fussbudget. Wants the whole world ironed flat.','Hall monitor. Every boardwalk’s got one.',
-       'Stickler. {Hes} gonna write us a ticket.','Goody two-shoes. Lives by the rules, and judges the rest of us.','89|Neat freak. Bet {he} irons {his} jeans.','k|Teacher’s pet, that kid.'],
+       'Stickler. {Hes} gonna write us a ticket.','Goody two-shoes. Lives by the rules, and judges the rest of us.','89|Neat freak. Bet {he} irons {his} jeans.','k|Teacher’s pet, that kid.','29|Penny-pincher. Counted every nickel before the crash, and twice since.'],
       ['Bleeding heart over here. Stick close, that kind shares.','{Hes} a sucker for a sad face. Look hungry, Tony.','Soft touch. Give {him} the eyes.',
-       'f|Mother hen. She’ll feed the whole flock.','m|Big softie. He’ll feed the whole flock.','Pushover. In the nicest way.','k|Sweet kid. That kind shares.'],
+       'f|Mother hen. She’ll feed the whole flock.','m|Big softie. He’ll feed the whole flock.','Pushover. In the nicest way.','k|Sweet kid. That kind shares.','29|Soft touch. Even this year, that kind shares.'],
       ['Big shot. Everything’s for the picture. Hold still, maybe get paid.','Show-off. All shine.','Glory hound. If nobody sees it, it didn’t happen.',
-       '27|A real swell. Look at the shine on them shoes.','89|Yuppie. Corner office or bust.','nw|Influencer. We’re content now, Tony.','m|Mister Big Deal.','f|Miss Big Deal.'],
+       '27|A real swell. Look at the shine on them shoes.','89|Yuppie. Corner office or bust.','nw|Influencer. We’re content now, Tony.','m|Mister Big Deal.','f|Miss Big Deal.','29|Paper millionaire. Was, anyway. Till Thursday.'],
       ['Moody type. Feels everything twice.','Tortured soul. Thinks nobody understands {him}. Might be right.','Artistic type. I like {him}.',
-       'Sad sack. Don’t take it personal, Tony.','89|Brooding type. Sad records, I bet.'],
+       'Sad sack. Don’t take it personal, Tony.','89|Brooding type. Sad records, I bet.','29|Down in the dumps. Can’t blame {him}, this week.'],
       ['Egghead. Watching us more than we’re watching {him}.','Clams up and takes notes. Smart cookie.','Wallflower. Keeps {his} distance.',
-       'Brainy type. Don’t try nothing cute.','nw|Lurker. Watches everything, says nothing.'],
+       'Brainy type. Don’t try nothing cute.','nw|Lurker. Watches everything, says nothing.','29|Egghead. Probably saw the crash coming and told nobody.'],
       ['Worrywart. Spook that one and the whole boardwalk hears about it.','Nervous Nellie. Checks the exits twice.','Scaredy-cat. Expects the worst, and tells everybody.',
-       'Jumpy. Real jumpy. Easy, Tony.'],
+       'Jumpy. Real jumpy. Easy, Tony.','29|Worrywart. Taking the crash personal.'],
       ['Live wire. {Hell} bring the whole gang over.','Party animal. Can’t sit still.','Always after the next good time, that one.',
-       'm|Good-time Charlie. Always after the next good time.','27,f|A flapper. Can’t sit still.','f|Life of the party, that one.'],
+       'm|Good-time Charlie. Always after the next good time.','27,f|A flapper. Can’t sit still.','f|Life of the party, that one.','29|Live wire. Didn’t hear about the crash, or don’t care.'],
       ['Tough customer. Watch it. That one chases.','Hothead. Don’t get caught on the ground near that one.','m|Bruiser. I know that type of guy. Don’t make eye contact.',
-       'f|Tough cookie. Don’t get caught on the ground near her.','Bully. Feet off the ground, Tony.','k|Little hothead. Watch your tail feathers.'],
+       'f|Tough cookie. Don’t get caught on the ground near her.','Bully. Feet off the ground, Tony.','k|Little hothead. Watch your tail feathers.','29|Tough customer. Lost money this week. Stay clear.'],
       ['Out to lunch. Wouldn’t notice if we landed on {his} head.','Cool cucumber. Peace at any price.','Easy-going. Nothing bothers {him}.',
-       'Lights on, nobody home.','nw|Earbuds in, world off.']],
+       'Lights on, nobody home.','nw|Earbuds in, world off.','29|Cool cucumber. Market fell, {he} didn’t notice.']],
     G:['',
       ['Fussbudget. Bet {he} folds {his} napkins.','Goody two-shoes. No crumbs from this one, Vin.','Oh, I know the type. Tsk-tsk-tsk, all day long.',
-       'Wet blanket. Straight as a ruler, and twice as much fun.','Stickler. Bet {he} counts the boards.'],
+       'Wet blanket. Straight as a ruler, and twice as much fun.','Stickler. Bet {he} counts the boards.','29|Penny-pincher. No crumbs from this one, Vin. Not this year.'],
       ['Bleeding heart over here! Free lunch, Vin!','{Hes} a sucker for a hungry bird. Watch this.','Soft touch. Heart of gold, and a sandwich, I hope.',
-       'Pushover. My kind of people.','f|She’s a sucker for a sad face. Look pitiful, Vin.','m|He’s a sucker for a sad face. Look pitiful, Vin.','k|Nice kid. Bet the kid shares.'],
+       'Pushover. My kind of people.','f|She’s a sucker for a sad face. Look pitiful, Vin.','m|He’s a sucker for a sad face. Look pitiful, Vin.','k|Nice kid. Bet the kid shares.','29|Bleeding heart. Hard times, and still a sucker for a hungry bird.'],
       ['Big shot. Strike a pose, Vin, there’s money in it.','Show-off. I respect that.','Oh, I know that type. Smile for the camera.',
-       'Glory hound. Stick with me, Vin, we’re gonna be famous.','m|Mister Big Deal over here.','f|Miss Big Deal over here.','89|Hotshot. Shoulder pads and all.','nw|Influencer. Get my good side.'],
+       'Glory hound. Stick with me, Vin, we’re gonna be famous.','m|Mister Big Deal over here.','f|Miss Big Deal over here.','89|Hotshot. Shoulder pads and all.','nw|Influencer. Get my good side.','29|Big shot. Was. Lost {his} shirt Thursday, I bet.'],
       ['Moody type. Probably writes poems about me.','Sad sack. Heavy, man.','Big feelings on this one. Tread light.',
-       'Artistic type. Moody. I dig it.','89|Brooding type. Bet {he} listens to sad records.'],
+       'Artistic type. Moody. I dig it.','89|Brooding type. Bet {he} listens to sad records.','29|Sad sack. Lost {his} shirt in the market, looks like.'],
       ['Egghead. Knows too much.','Quiet type. Just watching. Creepy.','Know-it-all. Bet {he} could name every bird on this beach.',
-       'Bookworm. Nothing in it for us.','nw|Lurker. Watches everything, never posts.'],
+       'Bookworm. Nothing in it for us.','nw|Lurker. Watches everything, never posts.','29|Egghead. Bet {he} sold in September.'],
       ['Nervous Nellie. Make a move and {he} screams the place down.','Jumpy. Nervous as a clam at a chowder party.',
-       'Oh, I know that type of {guy}. Sees a bird, thinks it’s the end of the world.','Worrywart. Don’t sneeze, Vin.','Scaredy-cat. Watch this. Boo! Kidding.'],
+       'Oh, I know that type of {guy}. Sees a bird, thinks it’s the end of the world.','Worrywart. Don’t sneeze, Vin.','Scaredy-cat. Watch this. Boo! Kidding.','29|Nervous Nellie. Checks {his} wallet every two steps.'],
       ['Party animal! Let’s go, Vin!','Live wire. This one’s fun.','Oh, I know that type. Never met a good time {he} didn’t like.',
-       'Live wire! Bet {he} brings friends.','89|Party animal! Totally radical.','k|Wild kid. I like this kid.'],
+       'Live wire! Bet {he} brings friends.','89|Party animal! Totally radical.','k|Wild kid. I like this kid.','29|Party animal! Didn’t hear about the crash, I guess.'],
       ['m|Tough guy. I’d keep my distance.','f|Tough cookie. I’d keep my distance.','Hothead. Don’t make eye contact.',
-       'Muscle. That one’ll take the food right outta your beak.','Oh, I know that type of {guy}. Fly first, ask questions later.','Tough customer. Not on the ground, Vin.'],
+       'Muscle. That one’ll take the food right outta your beak.','Oh, I know that type of {guy}. Fly first, ask questions later.','Tough customer. Not on the ground, Vin.','29|Tough customer. Bad week. Don’t make it worse, Vin.'],
       ['Out to lunch. Asleep with {his} eyes open.','Cool cucumber. Nothing bothers this one.','Lights on, nobody home.',
-       'Easy-going. Could land on {his} hat.','Daydreamer. We could steal {his} lunch and {he}’d thank us.']] };
-  // and now and then a word on how they go about it (one of the four sides of their nature, said in slang)
-  const MANNER={ E:['Loudmouth, too.','And {he} never shuts up.'], I:['Keeps it all bottled up, though.','Clams up around strangers.'],
-    S:['Feet on the ground, that one.','No-nonsense.'], N:['Head in the clouds.','Dreamer, too.'], T:['Cold fish, though.','All business.'],
-    F:['Heart on {his} sleeve.','Soft as butter underneath.'], J:['Runs on a schedule.','Got the whole day planned to the minute.'],
-    P:['Wings it. Like us.','Flies by the seat of {his} pants.'] };
+       'Easy-going. Could land on {his} hat.','Daydreamer. We could steal {his} lunch and {he}’d thank us.','29|Out to lunch. Whole market fell, and {he} slept through it.']] };
+  // and now and then a word on how they go about it (one of the four sides of their nature, said in slang). Before a '|', x and a
+  // number: not for that nature, where it would fight the line before it (no "Lights on, nobody home. Got the whole day planned.")
+  const MANNER={ E:['x5,x9|Loudmouth, too.','x5,x9|And {he} never shuts up.'], I:['x6,x7|Keeps it all bottled up, though.','x2,x3,x7|Clams up around strangers.'],
+    S:['x4,x9|Feet on the ground, that one.','x2,x4,x7,x9|No-nonsense.'], N:['x1,x6,x8|Head in the clouds.','x1,x6,x8|Dreamer, too.'],
+    T:['x2,x4,x7|Cold fish, though.','x4,x7,x9|All business.'], F:['x1,x5,x8|Heart on {his} sleeve.','Soft as butter underneath.'],
+    J:['x7,x9|Runs on a schedule.','x7,x9|Got the whole day planned to the minute.'], P:['x1,x6|Wings it. Like us.','x1,x6|Flies by the seat of {his} pants.'] };
+  // the one sized up, overhearing: nobody here speaks bird, but they know squawking aimed at them when they hear it, and answer by
+  // their nature as if they had caught every word (r, for 'read', in what each nature tends to do, below)
+  const BACK={
+    1:{ scold:['Are those birds squawking at me? The nerve.','Excuse me. I heard that. Well, I heard something.','Don’t you take that tone with me, bird.',
+          '27|I will not be squawked at on a public boardwalk.','nw|Is that bird judging me? Unbelievable.','89|Somebody ought to fine those birds for noise.'],
+        shoo:['Go on. Gossip somewhere else.','Shoo! Go talk about somebody else.'], stare:['I know what you’re saying. I don’t care for it.'] },
+    2:{ toss:['Aww, were you calling me? Here you go, honey.','You were talking about me, weren’t you? Here, have some {food}.','Is that a hello? Here, sweetheart.',
+          '89|Aw, he’s talking to me! Here, babe.','nw|Okay, okay, I hear you. Here.'],
+        closer:['Are you talking to me? Aren’t you sweet!','Hi! Yes, you! I hear you!','You two have a lot to say, don’t you?'], clap:['Oh, they’re chatty today!'] },
+    3:{ film:['Even the birds know who I am.','Talking about me? Good. Hold still, I’ll get you in the shot.','nw|They noticed me. Okay, film this.',
+          '89|See? Even the birds know a winner.','27|Ha! Fame at last. Hold still for the picture.'],
+        clap:['That’s right. Talk me up.'], closer:['Go on, tell me more.'], stare:['Was that about me? It was about me.'] },
+    4:{ stare:['Even the birds are talking about me.','They see it too. I knew it.','Go on. Say it. Everybody else does.','Nobody understands me. Not even the gulls.',
+          '89|Even the birds can tell.'], back:['Please. Not today.'], closer:['You understand, don’t you? You two understand.'] },
+    5:{ stare:['Interesting. They call out at particular people.','That was aimed at me. Curious.','Fascinating. I’m being discussed.','Hm. Noted.',
+          'nw|There’s a study on this, you know. Birds that know faces.'], back:['I’d rather not be discussed.'], none:['…'] },
+    6:{ back:['Why are they squawking at me? What do they know?','Is something on me? Is there something on me?','They’re talking about me. I knew it.'],
+        jump:['Aah! They’re plotting something!','What? What did I do?'], guard:['Not my lunch! I heard you!','They’re planning it. They’re planning it right now.'],
+        shoo:['Go away! Go gossip somewhere else!'] },
+    7:{ clap:['Ha! Are they talking about me? Say it again!','Ha! I love these birds!','Hey! What are you two saying?'],
+        call:['Guys! The birds are talking about me!','C|{pal}! The birds are talking about me!','nw|Guys, the birds are roasting me!','89|Dude! The birds are talking to me!',
+          '27|Fellas! The birds have taken a shine to me!'], closer:['Hey, buddy! Was that for me?'] },
+    8:{ chase:['You squawking at me? Huh?','What’d you say? Say it again!','Talking about me? Come here!','27|Say that to my face, bird!','89|You got a problem, bird?',
+          'nw|Oh, you want to talk? Let’s talk.'], scold:['Watch your mouth, bird.','I heard that.'], stare:['Keep talking. See what happens.'] },
+    9:{ none:['Mm?','Huh. Chatty birds.','…'], shrug:['Talk all you like.','Whatever you say, birds.','They’re probably right.'], stare:['Hi, birds.'] } };
+  // how likely each nature is to answer at all (the outgoing more, the inward less)
+  const BACK_PR=[0, 0.7, 0.6, 0.6, 0.5, 0.35, 0.7, 0.7, 0.75, 0.25];
   const PRON={ m:{Hes:'He’s', Hell:'He’ll', he:'he', him:'him', his:'his', guy:'guy'}, f:{Hes:'She’s', Hell:'She’ll', he:'she', him:'her', his:'her', guy:'gal'}, k:{guy:'kid'} };
   // (each line is read once into its tags and its words)
   const prep=a=>a.map(s=>{ const i=s.indexOf('|'); return i<0 ? {tg:[], s} : {tg:s.slice(0,i).split(','), s:s.slice(i+1)}; });
   const prepAll=o=>{ for(const k in o) o[k]=prep(o[k]); return o; };
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
-  for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); prepAll(MANNER);
+  for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); prepAll(MANNER); for(const e in BACK) prepAll(BACK[e]);
   const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','89|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
   const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE);
 
   // ---------- CHOOSING: what fits the moment, the person and the year ----------
   const ACT_W={   // what each nature tends to do: when the bird lands near (n), buzzes them (b), hangs about (l), takes their food (s), or someone else's (w)
-    1:{ n:{scold:3, shoo:3, stare:1, none:1}, b:{scold:3, jump:1, shoo:2}, l:{scold:3, shoo:2}, s:{scold:4, chase:1, shoo:2}, w:{scold:3, stare:2, shrug:1} },
-    2:{ n:{toss:4, closer:3, clap:1, none:0.5}, b:{jump:1, clap:1, stare:1, closer:1}, l:{toss:4, closer:2}, s:{shrug:2, toss:2, clap:1}, w:{stare:1, shrug:2, toss:1} },
-    3:{ n:{film:4, closer:1, none:1}, b:{film:2, jump:1, stare:1}, l:{film:4, closer:1}, s:{scold:1, film:2, shrug:1}, w:{film:3, clap:1} },
-    4:{ n:{stare:3, closer:2, none:1}, b:{stare:2, jump:1, back:1}, l:{stare:2, closer:2, toss:1}, s:{stare:2, shrug:1, back:1}, w:{stare:2, shrug:1} },
-    5:{ n:{stare:3, back:2, none:2}, b:{back:2, stare:2, jump:1}, l:{stare:2, back:2, none:1}, s:{stare:2, back:1, shrug:2}, w:{stare:3, none:1} },
-    6:{ n:{back:3, shoo:2, guard:3, stare:1}, b:{jump:3, back:2, guard:2, flee:1}, l:{guard:3, back:2, shoo:2}, s:{shoo:3, jump:2, scold:1}, w:{guard:3, back:2, stare:1} },
-    7:{ n:{call:3, clap:2, closer:2, film:1, toss:1}, b:{clap:3, call:2, jump:1}, l:{call:2, closer:2, toss:2}, s:{clap:3, shrug:1}, w:{clap:3, call:1} },
-    8:{ n:{chase:3, shoo:2, stare:1, scold:1}, b:{chase:2, shoo:2, scold:1}, l:{chase:4, shoo:1}, s:{chase:5, scold:1}, w:{scold:1, chase:1, stare:1} },
-    9:{ n:{none:5, shrug:1, stare:1, toss:1}, b:{none:3, jump:1, shrug:1}, l:{none:3, toss:1, shrug:1}, s:{shrug:3, none:2}, w:{none:4, shrug:1} } };
+    1:{ n:{scold:3, shoo:3, stare:1, none:1}, b:{scold:3, jump:1, shoo:2}, l:{scold:3, shoo:2}, s:{scold:4, chase:1, shoo:2}, w:{scold:3, stare:2, shrug:1}, r:{scold:4, shoo:2, stare:1} },
+    2:{ n:{toss:4, closer:3, clap:1, none:0.5}, b:{jump:1, clap:1, stare:1, closer:1}, l:{toss:4, closer:2}, s:{shrug:2, toss:2, clap:1}, w:{stare:1, shrug:2, toss:1}, r:{toss:3, closer:3, clap:1} },
+    3:{ n:{film:4, closer:1, none:1}, b:{film:2, jump:1, stare:1}, l:{film:4, closer:1}, s:{scold:1, film:2, shrug:1}, w:{film:3, clap:1}, r:{film:3, clap:1, closer:1, stare:1} },
+    4:{ n:{stare:3, closer:2, none:1}, b:{stare:2, jump:1, back:1}, l:{stare:2, closer:2, toss:1}, s:{stare:2, shrug:1, back:1}, w:{stare:2, shrug:1}, r:{stare:4, back:1, closer:1} },
+    5:{ n:{stare:3, back:2, none:2}, b:{back:2, stare:2, jump:1}, l:{stare:2, back:2, none:1}, s:{stare:2, back:1, shrug:2}, w:{stare:3, none:1}, r:{stare:4, back:1, none:1} },
+    6:{ n:{back:3, shoo:2, guard:3, stare:1}, b:{jump:3, back:2, guard:2, flee:1}, l:{guard:3, back:2, shoo:2}, s:{shoo:3, jump:2, scold:1}, w:{guard:3, back:2, stare:1}, r:{back:3, jump:2, guard:2, shoo:1} },
+    7:{ n:{call:3, clap:2, closer:2, film:1, toss:1}, b:{clap:3, call:2, jump:1}, l:{call:2, closer:2, toss:2}, s:{clap:3, shrug:1}, w:{clap:3, call:1}, r:{clap:3, call:2, closer:2} },
+    8:{ n:{chase:3, shoo:2, stare:1, scold:1}, b:{chase:2, shoo:2, scold:1}, l:{chase:4, shoo:1}, s:{chase:5, scold:1}, w:{scold:1, chase:1, stare:1}, r:{chase:4, scold:2, stare:1} },
+    9:{ n:{none:5, shrug:1, stare:1, toss:1}, b:{none:3, jump:1, shrug:1}, l:{none:3, toss:1, shrug:1}, s:{shrug:3, none:2}, w:{none:4, shrug:1}, r:{none:4, shrug:2, stare:1} } };
   const KID_W={ n:{closer:3, chase:2, clap:2, toss:1, none:1}, b:{jump:2, clap:2, flee:1, chase:1}, l:{closer:2, chase:2, toss:1}, s:{clap:2, chase:1, none:1}, w:{clap:2, none:1} };
   const KID_ACTS=new Set(['closer','chase','clap','toss','jump','flee','none']);
   function pickW(w){ let t=0; for(const k in w) t+=w[k]; if(!(t>0)) return null; let v=Math.random()*t; for(const k in w){ v-=w[k]; if(v<=0) return k; } return null; }
@@ -280,7 +308,8 @@
   function lineOk(tg, c){ let st=0, stOk=false, er=0, erOk=false, en=0;
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
-      else if(t==='27'||t==='89'||t==='nw'||t==='md'){ er=1; if(t===c.era || (t==='md' && c.era!=='27')) erOk=true; }
+      else if(t==='27'||t==='29'||t==='89'||t==='nw'||t==='md'){ er=1; if(t===c.era || (t==='27' && c.era==='29') || (t==='md' && (c.era==='89' || c.era==='nw'))) erOk=true; }
+      else if(t==='su'){ if(c.era==='29') return 0; }
       else if(t.length===1 && 'EISNTFJP'.indexOf(t)>=0){ if(c.lt.indexOf(t)<0) return 0; }
       else if(t==='G'){ if(!c.gull) return 0; } else if(t==='V'){ if(c.gull) return 0; }
       else if(t==='C'){ if(!c.pal) return 0; } else if(t==='ag'){ if(!c.ag) return 0; }
@@ -327,8 +356,8 @@
     const did=act!=='none' ? mindAct(q, act, B.r.x, B.r.z) : false;
     mi.busy=W.t+(ACTS[act]||ACTS.none).d+2.5;
     // the words, more often from the outgoing (and the inward ones now and then only mutter)
-    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if(stim==='s' && o.own) pr=1; if(o.peer) pr*=0.75;
-    if(Math.random()<pr){ const pool=o.pool || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
+    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r') pr=1; if(o.peer) pr*=0.75;
+    if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
       if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35); }
     // and what follows from it
@@ -408,17 +437,22 @@
     if(first){ const n=Object.keys(K).length; toast('★ Sized up: '+aName(e), TYPE_NOTE[e]+(n===9 ? ' That makes all nine kinds.' : ' ('+n+' of 9 kinds so far.)')); }
     mindJournal(); }
   // a line that fits the person (man, woman, child; a 1927 bather in a wool suit could be either, so no he or she), in their time
-  const readOk=(o, sx)=>{ for(const t of o.tg){ if(t==='m'||t==='f'||t==='k'){ if(t!==sx) return false; } else if(t==='27'||t==='89'||t==='nw'){ if(t!==ERA()) return false; } }
+  const readOk=(o, sx, e)=>{ for(const t of o.tg){ if(t==='m'||t==='f'||t==='k'){ if(t!==sx) return false; } else if(t==='27'||t==='29'||t==='89'||t==='nw'){ const E=ERA(); if(t!==E && !(t==='27' && E==='29')) return false; }
+      else if(t.charAt(0)==='x'){ if(+t.slice(1)===e) return false; } }
     const P=PRON[sx]||{}; return !/\{(\w+)\}/.test(o.s.replace(/\{(\w+)\}/g, (w,k)=>P[k]!=null?'':w)); };
   const READ_SAID=[];
-  function readPick(pool, sx){ const ok=pool.filter(o=>readOk(o, sx)); if(!ok.length) return null; const fresh=ok.filter(o=>READ_SAID.indexOf(o.s)<0);
+  function readPick(pool, sx, e){ const ok=pool.filter(o=>readOk(o, sx, e)); if(!ok.length) return null; const fresh=ok.filter(o=>READ_SAID.indexOf(o.s)<0);
     const o=PICK_M(fresh.length ? fresh : ok); READ_SAID.push(o.s); if(READ_SAID.length>12) READ_SAID.shift(); const P=PRON[sx]||{};
     return o.s.replace(/\{(\w+)\}/g, (w,k)=>P[k]); }
   function mindRead(q, B){ const m=mindOf(q); m.read=true; MIND.readT=W.t+7; const O=mate(), R=O && Math.hypot(O.r.x-B.r.x,O.r.z-B.r.z)<220 ? O : B;
     const sx=m.kid ? 'k' : q.kind==='bather' ? '' : m.fem ? 'f' : 'm';
-    let line=readPick(READ[R.gull?'G':'V'][m.e], sx) || 'Oh, I know that type.';
-    if(Math.random()<0.35){ const add=readPick(MANNER[m.lt.charAt(Math.floor(Math.random()*4))], sx); if(add) line+=' '+add; }
-    say(R, line, clamp(2.2+line.length*0.035, 2.6, 4.6)); mindLater(0.6, ()=>kindsAdd(m.e)); }
+    let line=readPick(READ[R.gull?'G':'V'][m.e], sx, m.e) || 'Oh, I know that type.';
+    // (one of their four sides that sits well with what was just said, if any does)
+    if(Math.random()<0.35){ const fit=m.lt.split('').filter(c=>MANNER[c].some(o=>readOk(o, sx, m.e)));
+      const add=fit.length ? readPick(MANNER[PICK_M(fit)], sx, m.e) : null; if(add) line+=' '+add; }
+    say(R, line, clamp(2.2+line.length*0.035, 2.6, 4.6)); mindLater(0.6, ()=>kindsAdd(m.e));
+    // and they may have heard it
+    if(!m.kid && Math.random()<BACK_PR[m.e]*(m.lt[0]==='E' ? 1.2 : 0.8)) mindReact(q, 'r', {delay:1.5+Math.random()*0.7}); }
   function mindJournal(){ if(!W.hud) return; const el=W.hud.querySelector('.journal .kinds'); if(!el) return; const K=kindsLoad(); let n=0, h='';
     for(let e=1;e<=9;e++){ if(K[e]) n++; h+=K[e] ? `<span>${TYPE_NAME[e].charAt(0).toUpperCase()+TYPE_NAME[e].slice(1)}<small>${TYPE_WANT[e]}</small></span>` : `<span class="no">? ? ?</span>`; }
     el.querySelector('b').textContent='People, sized up: '+n+' of 9 kinds';

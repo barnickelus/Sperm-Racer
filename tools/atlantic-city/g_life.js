@@ -67,7 +67,7 @@
   function dayTick(dt){
     const rate=(W.hour>=21.2 || W.hour<5.0) ? 1/11 : (W.hour>=18 && W.hour<21.2) ? 1/26 : 1/38;
     W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
-    skyAt(W.hour, _sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
+    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
     _fogC.copy(_sky.fog); SKYU.uFogC.value.copy(_fogC).convertSRGBToLinear();
@@ -153,7 +153,7 @@
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
-    let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):LINES;
+    let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
     if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf') L=LS.night;

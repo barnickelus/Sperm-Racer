@@ -319,6 +319,9 @@
     R.npcs=[{ id:'guide', fig:gd, x:gx+R.ox, y:hy, z:gz+R.oz, hd:-1.9, r:85, lines:()=>{ const S=fold(), carved=S.deeds && S.deeds.carve && S.deeds.carve.length;
       if(now) return [['npc','Welcome inside Lucy! She’s a National Historic Landmark, you know.'],['npc','In 1970 they moved her down the beach. On rollers!'],['npc','Her first howdah blew off in a storm in 1928. The one up top is a copy.']]
         .concat(carved ? [['npc','And see this, by the stairs? Nobody knows who scratched it. “T and V, 1927.” With little bird feet.'],['tony','Nobody knows, huh.'],['vinny','Heh. Nobody.']] : [['npc','In 1902 a whole family lived in here. There’s a bathtub in her shoulder!']]);
+      if(Y29()) return [['npc','Tour of the elephant! Ten cents! ...Five for you. It’s been a slow week.'],['npc','Built in 1881, she was. Cost thirty-eight thousand dollars!'],
+        ['npc','A storm took her howdah clean off. What’s up there now is a patch job.'],['npc','And now the stock market. Nobody’s got a dime for an elephant.']]
+        .concat(carved ? [['tony','Vin. By the stairs. “T and V, 1927.”'],['vinny','Still there. Two years. We’re history, Tony.']] : []);
       return [['npc','Tour of the elephant! Ten cents, ten cents!'],['npc','Built in 1881, she was. Cost thirty-eight thousand dollars!'],['npc','Up the stairs at the front, there’s the howdah. Finest view in Margate.'],['npc','The pavilion out back? A saloon, till Prohibition. Rooms to let now.'],
         ['vinny','A saloon. Closed. Tragic.']].concat(carved ? [] : [['tony','Vin. Soft wood, by the stairs there. Nobody’s lookin’.'],['vinny','You thinkin’ what I’m thinkin’? Land on it and give me a minute.']]); } }];
     // the initials: a soft spot in the wainscot by the howdah stair
@@ -340,7 +343,7 @@
     // the bathtub, spotted
     if(R.tubAt && !R.met.tub && B.mode==='ground' && Math.hypot(r.x-R.tubAt[0], r.z-R.tubAt[2])<34 && Math.abs(r.y-HOVER_H-R.tubAt[1])<8){ R.met.tub=1; hint('A little bathtub in a closet in her shoulder. In 1902 a family lived in here!'); }
     // 1927: stand at the soft spot a moment and the initials go in
-    if(!NOW() && R.carveAt && !R.carve.visible){ const c=R.carveAt, on=B.mode==='ground' && Math.hypot(r.x-c[0], r.z-c[2])<18 && Math.abs(r.y-HOVER_H-c[1])<8;
+    if(W.era==='1927' && R.carveAt && !R.carve.visible){   // (1927 only: what they do then is what is told of) const c=R.carveAt, on=B.mode==='ground' && Math.hypot(r.x-c[0], r.z-c[2])<18 && Math.abs(r.y-HOVER_H-c[1])<8;
       R.carveT=on ? (R.carveT||0)+dt : 0;
       if(on && !R.met.carveH){ R.met.carveH=1; hint('Soft wood. Stand still a moment...'); }
       if(R.carveT>1.8){ R.carve.visible=true; burst(c[0]-8, c[1]+22, c[2], 0xc89060, 12, 30, 0.5, 3); timeDeed('carve', B, c[0], c[1], c[2]); toast('T & V 1927','Scratched into the woodwork inside Lucy, with a beak and two sets of feet.'); if(W.au) sfxChime();

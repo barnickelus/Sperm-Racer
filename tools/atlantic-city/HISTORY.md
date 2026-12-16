@@ -1,4 +1,4 @@
-# Atlantic City, 1927, 1989 and today: what the game draws on
+# Atlantic City, 1927, 1929, 1989 and today: what the game draws on
 
 These notes say what the game draws from history and where it takes liberties. A research pass gathered them from the
 sources listed below. They have not been checked again by hand. Where the sources disagree, or where nothing was found,
@@ -46,6 +46,15 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | B80 | Washington Times (2008), PBS NewsHour and Time on the boom and the town behind it (found by a web search, not read in full): https://www.washingtontimes.com/news/2008/may/14/the-promise-of-casinos/ , https://www.pbs.org/newshour/nation/inside-atlantic-citys-boom-bust and https://content.time.com/time/subscriber/article/0,33009,958614-2,00.html |
 | SLN | Shore Local News, the casino bus trips (found by a web search, not read in full): https://shorelocalnews.com/?p=82020 |
 | NOW | Next City, PhillyVoice and Marketplace on the town today (found by a web search, not read in full): https://nextcity.org/forefront/view/has-atlantic-city-reached-the-end , https://www.phillyvoice.com/whats-next-ac/ and https://www.marketplace.org/story/2014/09/08/rise-and-fall-and-rise-and-fall-atlantic-city |
+| BP29 | Brad Parks on the town's earlier falls, the summer of 1929 its peak (found by a web search, not read in full): https://www.yahoo.com/news/atlantic-city-has-been-left-for-dead-before-96974778107.html |
+| RUT2 | Rutgers, Center on the American Governor, Atlantic City and casino gaming, the Depression years (found by a web search, not read in full): https://governors.rutgers.edu/wp-content/uploads/2020/07/AC_CasinoGaming.pdf |
+| BWH | Wikipedia, Boardwalk Hall, once Convention Hall (found by a web search, not read in full): https://en.wikipedia.org/wiki/Boardwalk_Hall |
+| NHL | National Park Service, National Historic Landmark nomination of Convention Hall (found by a web search, not read in full): https://npgallery.nps.gov/NRHP/GetAsset/NHLS/87000814_text |
+| WSC | Wikipedia, Wall Street crash of 1929 (found by a web search, not read in full): https://en.wikipedia.org/wiki/Wall_Street_crash_of_1929 |
+| FRH | Federal Reserve History, the banking panics of 1930 and 1931 (found by a web search, not read in full): https://www.federalreservehistory.org/essays/banking-panics-1930-31 |
+| FIN | Financial History, the run on the Atlantic City National Bank, January 1933 (found by a web search, not read in full): https://finhist.com/bank-runs/episodes/13900.html |
+| ENC | Encyclopedia.com, housing 1929 to 1941 (found by a web search, not read in full): https://www.encyclopedia.com/education/news-and-education-magazines/housing-1929-1941 |
+| HOT | Wikipedia, the Shelburne Hotel and the Claridge Hotel (found by a web search, not read in full): https://en.wikipedia.org/wiki/Shelburne_Hotel_(Atlantic_City,_New_Jersey) and https://en.wikipedia.org/wiki/The_Claridge_Hotel_(Atlantic_City) |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
 | MBM | The MBTI Manual (1998), table of type shares in a US sample, as quoted by mrob.com (https://mrob.com/pub/MBTI-16.html), Practice Aptitude Tests (https://www.practiceaptitudetests.com/resources/the-rarest-and-most-common-personality-types/) and ThinkImpact (https://www.thinkimpact.com/most-common-personality-types/). The manual itself was not read |
 | ENS | The Enneagram Population Distribution Survey (189,957 people answering online), as quoted by HiPeople (https://www.hipeople.io/blog/most-common-enneagram-type) and TestGorilla (https://testgorilla.com/blog/most-common-enneagram-type). The survey itself was not read |
@@ -156,7 +165,7 @@ crash of October 1929 is left for later.
 ## The Junction and 1989 (mostly invented)
 
 The drainpipe under the boards now comes out in the Junction, a round brick chamber with a pipe for each year: 1927,
-1989 and today. Two more are bricked up, one chalked "1929?". The Junction, its pipes and its plates are invented.
+1929, 1989 and today. One more is bricked up, chalked "?". The Junction, its pipes and its plates are invented.
 
 What 1989 draws on:
 
@@ -262,11 +271,47 @@ What the game makes of them is invented:
   egghead, the worrywart, the live wire, the tough customer and the cool cucumber. The journal keeps the kinds met so
   far, nine in all, by those names. The numbers and letters above stay behind the scenes.
 
+## 1929: the crash (some history, mostly invented)
+
+The pipe that was bricked up and chalked "1929?" now opens on Atlantic City in late October 1929, the week of the crash.
+It is the 1927 town two years on: the same streets, hotels and shops, built from the same dice, with the summer gone out
+of it.
+
+What 1929 draws on:
+
+- The summer of 1929 was the town's peak, with close to a million people on Labor Day [BP29]. The crash that autumn hurt
+  the tourist trade, and in the years after the city came close to bankruptcy [RUT2].
+- The crash began on Thursday, October 24, 1929, when the ticker ran hours behind the trading; the big bankers bought
+  that afternoon to steady the market, and Tuesday the 29th was worse [WSC]. Many had bought shares on margin, paying a
+  small part down [WSC]; "a dime on the dollar" is the game's way of saying it, and the share is **uncertain**.
+- Convention Hall was dedicated on May 31, 1929: a hall 650 by 350 feet on the Boardwalk, under one arched roof [BWH,
+  NHL]. The game builds it in 1929 only, a block off its real spot: where it really stands, the game has its own
+  Marigold hotel, so the hall takes the next block along. Its shape is drawn freely: a long front with five tall arched
+  windows, and the arched roof behind.
+- Banks failed across the country in 1930 and 1931 [FRH], and in Atlantic City at least two closed in one week in
+  January 1933 [FIN]. The Penny Savings, "closed 1931" in today's town unless Mr. Finch married, is invented; so is his
+  "safe as houses."
+- House prices across the country fell by about a third between 1929 and 1933 [ENC]. Nothing was found on land prices
+  on the Boardwalk in October 1929. **Invented:** a lot at Mr. Finch's window goes for half what it cost in 1927.
+- Prohibition lasted until the end of 1933, four more years.
+- Lucy the Elephant's howdah blew off in a storm in 1928 [LNR] or 1929 [LUCY5]. The game keeps it on her back in 1929;
+  the guide inside calls it a patch job.
+- Some of the grand hotels failed in the Depression (the Shelburne went bankrupt in 1931), while the Claridge was still
+  being finished and opened in 1930 [HOT]. The game's hotels are its own and none of this is shown.
+
+**Invented:** the crowd of 1929 (a third of the summer's, in overcoats and felt hats, fewer children, nobody in the water,
+no umbrellas or bathing tents, no lifeguards, no diving horse, newsboys on the boards); the grey sky; everything anybody
+says; the newsboys' headlines (no paper is named); Mr. Finch's news and his book with two years of interest at 4½%;
+Mrs. Finch, if the note was carried in 1927; land at half price. A lot bought in 1929 fetches the same from the casino
+men in 1989 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
+people tell of today happened in 1927.
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].
-- **The crash of 1929** (one of the bricked-up pipes is chalked "1929?") and buying lots back cheap today.
+- **Buying lots back cheap today**, and the Depression years after 1929.
 
-- **Convention Hall** (today Boardwalk Hall) was being built in 1927 and opened in May 1929. How far along it was in the
-  summer of 1927 is **uncertain**: probably a large pit with piling and foundations.
+- **Convention Hall** (today Boardwalk Hall) was being built in 1927 and opened in May 1929; the game shows it in 1929
+  only. How far along it was in the summer of 1927 is **uncertain**: probably a large pit with piling and foundations.
+  The 1927 town has its shops there instead.
 - **The Traymore:** nothing was found on what its rooms looked like.

@@ -1,15 +1,15 @@
   // ---------- THE JUNCTION: where the old drainpipe goes, under the boards ----------
   // Crawl into the pipe on the sand and it comes out in a round brick chamber, an old storm cistern, with water standing on
   // the floor and pipes coming in all round the wall. Each open pipe has a light turning in it and a plate over it with a
-  // year: 1927, 1989, today. Walk into one and crawl through, and that is the year that comes out the pipe on the sand.
-  // Two more are bricked up, with something chalked on the bricks: times for later. The pipe you came in by takes you back
+  // year: 1927, 1929, 1989, today. Walk into one and crawl through, and that is the year that comes out the pipe on the sand.
+  // One more is bricked up, with something chalked on the bricks: a time for later. The pipe you came in by takes you back
   // out to the year you left. Nothing here is history; it is the game's own.
   const JN={ R:190, H:118, DOME:72, PR:34 };   // (the chamber's radius, the wall's height, the dome over it, a pipe's mouth)
   const JN_MOUTHS=[
     { era:'1927', a:-1.25, label:'1927', sub:'THE ROARING TWENTIES', c1:[1.0,0.78,0.35], c2:[0.62,0.34,0.14], hi:[1.0,0.95,0.78], css:'#f0c050' },
     { era:'1989', a:0,     label:'1989', sub:'THE CASINO BOOM',      c1:[1.0,0.22,0.68], c2:[0.1,0.85,0.95],  hi:[1.0,1.0,0.6],  css:'#ff4ab0' },
     { era:'now',  a:1.25,  label:'TODAY', sub:'A HUNDRED YEARS ON',  c1:[0.3,0.62,1.0],  c2:[0.82,0.9,1.0],   hi:[1.0,1.0,1.0],  css:'#6ac8f0' },
-    { era:null,   a:-2.5,  chalk:'1929?' },
+    { era:'1929', a:-2.5,  label:'1929', sub:'THE CRASH',           c1:[0.6,0.78,0.6],  c2:[0.14,0.24,0.2],  hi:[0.94,1.0,0.86], css:'#9ad0a0' },
     { era:null,   a:2.5,   chalk:'?' } ];
   const JUN=inRoom('junction', 15000, -40000, { title:()=>'The Junction', line:()=>'Under the boards, where the old pipes meet', fog:[0x16202a,500,2200], bg:0x16202a, cam:0.7, vk:0.55 });
   JUN.doorsMake=R=>{ R.doors=[]; R.mx=PORT.x; R.mz=PORT.z; };   // (no door in the town: the way in is the pipe on the sand)
@@ -92,8 +92,8 @@
     if(W.t-(R.hintT||-99)>9){ let near=null, nd=1e9; for(const X of R.exits){ const d=Math.hypot(r.x-X.x, r.z-X.z); if(d<nd){ nd=d; near=X; } }
       if(near && nd<90){ R.hintT=W.t; hint(near.era===W.era ? 'Back the way you came: '+eraName(near.era)+'. Walk in.' : 'A pipe to '+eraName(near.era)+'. Walk in to crawl through.'); } }
   };
-  const eraName=e=>e==='1927' ? '1927' : e==='1989' ? '1989' : 'today';
-  const eraTitle=e=>e==='1927' ? 'Atlantic City, 1927' : e==='1989' ? 'Atlantic City, 1989' : 'Atlantic City, today';
+  const eraName=e=>e==='1927' || e==='1929' || e==='1989' ? e : 'today';
+  const eraTitle=e=>e==='now' ? 'Atlantic City, today' : 'Atlantic City, '+eraName(e);
 
   // ---------- in, and on: the crawl from the sand ends here; a pipe from here starts the crawl to another year ----------
   function junctionEnter(){
@@ -115,7 +115,7 @@
     g.querySelector('b').textContent=eraName(W.era)==='today' ? 'today' : eraName(W.era);
     g.querySelector('small').textContent=eraYear(era)>eraYear(W.era) ? 'Crawling through... the years go by' : 'Crawling back... the years roll back';
     if(W.au) sfxGate();
-    say(B, PICK(era==='1989' ? (B.gull?['Big hair, here we come!','Eighty-nine, Vin!']:['To the boom, Tony.','Casinos. Finally.']) : era==='1927' ? (B.gull?['Home sweet home!','Back to the good old days!']:['Back to 1927, pal.','Hold your hat, Tony.']) : (B.gull?['Here goes nothin’...','To the future!']:['After you, pal.','Today, Tony. Mind the phones.'])), 1.6);
+    say(B, PICK(era==='1929' ? (B.gull?['October ’29, Vin. Hold onto your wallet.','To the crash! ...Wait, why are we goin’ to the crash?']:['Buy low, Tony. Here we go.','Twenty-nine. Bring a coat.']) : era==='1989' ? (B.gull?['Big hair, here we come!','Eighty-nine, Vin!']:['To the boom, Tony.','Casinos. Finally.']) : era==='1927' ? (B.gull?['Home sweet home!','Back to the good old days!']:['Back to 1927, pal.','Hold your hat, Tony.']) : (B.gull?['Here goes nothin’...','To the future!']:['After you, pal.','Today, Tony. Mind the phones.'])), 1.6);
   }
   // the crawl into a pipe in the Junction: both of them, heads down, into the light
   function junctionCrawl(dt, B, O){
