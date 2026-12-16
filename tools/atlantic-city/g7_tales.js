@@ -91,7 +91,7 @@
 
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
     return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
-      purse:now ? (H.centsNow|0) : (H.cents|0), old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
+      purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
     for(const b of (c.y89 ? BANTER_89 : Y29() ? BANTER_29 : BANTER)){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }

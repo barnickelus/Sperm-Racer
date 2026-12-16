@@ -124526,9 +124526,9 @@ const ACW=(function(){
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, centsNow:h.centsNow|0, best:h.best||null,
-      old:h.old && typeof h.old==='object' ? Object.assign({}, h.old) : {}, keep:Array.isArray(h.keep) ? h.keep.filter(k=>KEEPS[k]) : [], pawn:h.pawn && typeof h.pawn==='object' ? {n:h.pawn.n|0, sold:h.pawn.sold|0, met:h.pawn.met|0} : {}};
-      oldFix(H); return H; } }catch(_){} return {food:0, cents:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}}; }
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, cents89:h.cents89|0, centsNow:h.centsNow|0, best:h.best||null,
+      old:h.old && typeof h.old==='object' ? Object.assign({}, h.old) : {}, keep:Array.isArray(h.keep) ? h.keep.filter(k=>KEEPS[k]) : [], sack:Array.isArray(h.sack) ? h.sack.filter(k=>MARVELS[k]).slice(0,8) : [], tr:h.tr && typeof h.tr==='object' ? h.tr : {}, pawn:h.pawn && typeof h.pawn==='object' ? {n:h.pawn.n|0, sold:h.pawn.sold|0, met:h.pawn.met|0} : {}};
+      oldFix(H); return H; } }catch(_){} return {food:0, cents:0, cents89:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}, sack:[], tr:{}}; }
   function haulSave(){ if(W.haul) oldFix(W.haul); try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
 
   // ---------- what the 1927 money is, piece by piece, and what it fetches a hundred years on ----------
@@ -124542,11 +124542,15 @@ const ACW=(function(){
     dime:   {face:10,   buy:400,    one:'a Mercury dime (silver)',            many:'Mercury dimes (silver)'},
     quarter:{face:25,   buy:1100,   one:'a Standing Liberty quarter (silver)', many:'Standing Liberty quarters (silver)'},
     bills:  {face:1,    buy:30,     one:'big old paper money'},
+    b5:     {face:500,  buy:6000,   one:'a big old five-dollar bill',          many:'big old five-dollar bills', paper:1},
+    b10:    {face:1000, buy:8000,   one:'a big old ten-dollar bill',           many:'big old ten-dollar bills', paper:1},
+    b20:    {face:2000, buy:10000,  one:'a big old twenty-dollar bill',        many:'big old twenty-dollar bills', paper:1},
     dollar: {face:100,  buy:5000,   one:'a Peace dollar (silver)',            many:'Peace dollars (silver)'},
     watch:  {face:500,  buy:65000,  one:'a gold pocket watch',                many:'gold pocket watches'},
     pearls: {face:1000, buy:30000,  one:'a string of pearls',                 many:'strings of pearls'},
-    ring:   {face:2500, buy:150000, one:'a diamond ring, old cut',            many:'diamond rings, old cut'} };
-  const OLD_ORDER=['nickel','dime','quarter','bills','dollar','watch','pearls','ring'], LOOSE_BUY=20;   // (loose change: twenty times its face)
+    ring:   {face:2500, buy:150000, one:'a diamond ring, old cut',            many:'diamond rings, old cut'},
+    gold:   {face:2000, buy:320000, one:'a twenty-dollar gold piece',          many:'twenty-dollar gold pieces', gold:1} };   // (nearly an ounce of gold: $20.67 an ounce then, some $3,700 now; she pays $3,200 for two a week: g9e_trade)
+  const OLD_ORDER=['nickel','dime','quarter','bills','b5','b10','b20','dollar','watch','pearls','ring','gold'], LOOSE_BUY=20;   // (loose change: twenty times its face)
   // the keepsakes: three old things in the three old buildings, in 1927 only; not money, so the bank won't take them
   const KEEPS={
     spyglass:{room:'lh',      buy:12000, name:'a brass spyglass',            note:'Somebody climbed 228 steps for the view and left this on the sill.'},
@@ -124555,21 +124559,39 @@ const ACW=(function(){
   function oldFace(O){ let f=0; for(const k of OLD_ORDER) f+=(O[k]|0)*OLD[k].face; return f; }
   function oldAdd(H, id, c){ const O=H.old||(H.old={}); if(id==='wallet') O.bills=(O.bills|0)+c; else if(OLD[id]) O[id]=(O[id]|0)+(id==='bills' ? c : 1); }
   function oldFix(H){ const O=H.old && typeof H.old==='object' ? H.old : (H.old={}); for(const k of Object.keys(O)) if(!OLD[k] || !((O[k]|0)>0)) delete O[k]; else O[k]|=0;
-    let over=oldFace(O)-Math.max(0, H.cents|0);
-    for(const k of OLD_ORDER){ if(over<=0) break; if(k==='bills'){ const t=Math.min(O.bills|0, Math.ceil(over/100)*100); O.bills=(O.bills|0)-t; over-=t; } else while(over>0 && (O[k]|0)>0){ O[k]--; over-=OLD[k].face; } }
+    let over=oldFace(O)-Math.max(0, H.cents|0), broke=false;
+    for(const k of OLD_ORDER){ if(over<=0) break; if(k==='bills'){ const t=Math.min(O.bills|0, Math.ceil(over/100)*100); O.bills=(O.bills|0)-t; over-=t; } else while(over>0 && (O[k]|0)>0){ O[k]--; over-=OLD[k].face; broke=true; } }
+    if(broke && over<=-100) O.bills=(O.bills|0)+Math.floor(-over/100)*100;   // (a piece broken to pay: the change comes back in ones, not loose coin)
     for(const k of Object.keys(O)) if(!(O[k]>0)) delete O[k]; }
   // what the collector sees on the counter: a line for each kind, with the offer (cents of today's money)
-  function oldLots(H){ oldFix(H); const L=[], O=H.old;
-    for(const k of OLD_ORDER){ const n=O[k]|0; if(!n) continue; const q=OLD[k];
-      L.push(k==='bills' ? {k, n:1, name:'Big old paper money, '+money(n)+' of it', c:n*q.buy} : {k, n, name:n>1 ? n+' '+q.many : q.one.charAt(0).toUpperCase()+q.one.slice(1), c:n*q.buy}); }
+  // (paper: she pays the full collector price for so much face value a week; past that she has a drawer full, and pays less: g9e_trade)
+  function oldLots(H){ oldFix(H); const L=[], O=H.old; let pf=paperWeek(), gw=goldWeek();
+    for(const k of OLD_ORDER){ const n=O[k]|0; if(!n) continue; const q=OLD[k], paper=k==='bills' || q.paper, face=k==='bills' ? n : n*q.face;
+      let full=n*q.buy, c=paper ? Math.round(full*paperRate(pf, face)) : full; if(paper) pf+=face;
+      let held=0; if(q.gold){ c=0; let ns=0; for(let i=0;i<n;i++){ const r=goldRate(gw+i); if(r>0){ c+=Math.round(q.buy*r); ns++; } } gw+=ns; held=n-ns; if(!ns) continue; full=ns*q.buy; }
+      const m=n-held; L.push(k==='bills' ? {k, n:1, name:'Big old paper money, '+money(n)+' of it', c, face, paper:1, low:c<full} : {k, n:m, name:m>1 ? m+' '+q.many : q.one.charAt(0).toUpperCase()+q.one.slice(1), c, face:m*q.face, paper:paper?1:0, gold:q.gold?m:0, held, low:c<full}); }
     const loose=(H.cents|0)-oldFace(O); if(loose>0) L.push({k:'loose', n:1, name:'Old loose change, '+money(loose), c:loose*LOOSE_BUY});
     for(const id of H.keep||[]){ const q=KEEPS[id]; if(q) L.push({k:id, n:1, name:q.name.charAt(0).toUpperCase()+q.name.slice(1), c:q.buy, keep:1}); }
     return L; }
   const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});   // (with commas: a lot sold in 1989 fills a purse with millions)
-  const purse=()=>NOW() ? (W.haul.centsNow|0) : (W.haul.cents|0);   // (each year's money is its own: what is found today cannot be put by in 1927)
+  // ---------- money belongs to its year: three pockets ----------
+  // Old money (1927's coins and big bills) spends in 1927 and 1929. 1989's money spends in 1989, and is still good money
+  // today: carried through, it goes in with today's. Today's money spends only today: in 1989 the bills look like play money
+  // (big off-centre portraits, colours, a ribbon that moves), and in the twenties nobody has seen a small bill at all, let
+  // alone one dated sixty years on. Money from later than the year they are in is carried, held, and good for nothing there.
+  const purse=()=>TODAY() ? (W.haul.centsNow|0) : Y89() ? (W.haul.cents89|0) : (W.haul.cents|0);
+  const heldLater=()=>{ const H=W.haul||{}; return TODAY() ? 0 : Y89() ? (H.centsNow|0) : (H.centsNow|0)+(H.cents89|0); };   // (later money, carried where it is no good)
+  function haulArrive(){ const H=W.haul; if(!H) return; const B=me();
+    if(TODAY() && (H.cents89|0)>0){ const c=H.cents89|0; H.centsNow=(H.centsNow|0)+c; H.cents89=0; haulSave(); hudHaul(true);
+      setTimeout(()=>{ if(W.on && TODAY()) toast('1989 money still spends', money(c)+' from 1989 goes in with today’s. A dollar’s a dollar, even an old one.'); }, 5600); return; }
+    const held=heldLater(); if(!held || !B) return;
+    setTimeout(()=>{ if(!W.on || !me()) return; const b=me(), O=mate(), y89=Y89();
+      say(b, b.gull ? (y89 ? 'Vin, our money’s got giant heads on it. Nobody’s gonna take that here.' : 'Vin. The money in my pocket ain’t been invented yet.')
+        : (y89 ? 'Tony, today’s money in 1989? They’ll think we printed it ourselves.' : 'Tony, this money’s from the future. In here it’s funny money.'), 3.2);
+      if(O) setTimeout(()=>{ if(W.on && O) say(O, O.gull ? 'So we spend what this year spends. Got it.' : 'Keep it in the sock, pal. It’s good back home.', 2.6); }, 3400); }, 7800); }
   function findTake(it, B){
     const k=it.k, r=B.r, gift=it.gift; it.gift=null; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
-    const H=W.haul; if(k.food) H.food++; else { if(NOW()) H.centsNow=(H.centsNow|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    const H=W.haul; if(k.food) H.food++; else { if(TODAY()) H.centsNow=(H.centsNow|0)+k.cents; else if(Y89()) H.cents89=(H.cents89|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
@@ -124772,6 +124794,7 @@ const ACW=(function(){
   // Sal goes out to find them (summon: the first word; call: the favor called in; again: another little job)
   function salSend(kind){ const D=W.don, S=D.sal; S.mode='out'; S.kind=kind; S.t=0; donStage(kind); sfxCoo(); }
   function salArrived(){ const D=W.don, S=D.sal, k=S.kind, gull=()=>me().gull;
+    if(k==='skua' || k==='news'){ tradeSalArrived(k); return; }   // (word of the rivals, and the Don's answers: g9e_trade)
     const L= k==='summon' ? [ ['sal','Psst! Hey, you two. New in town?'], ['sal','Don Pellicano wants a word with yous.'], ['me',()=>gull()?'Don who?':'Uh-oh.'], ['sal','Roof of the Hotel Pelican. Don’t keep him waiting.'] ]
       : k==='call' ? [ ['sal','Hey! The Don’s calling in his favor.'], ['me',()=>gull()?'That was quick.':'Here it comes.'], ['sal','Hotel Pelican. Now.'] ]
       : [ ['sal','The Don’s got another little job for yous.'], ['sal','Hotel Pelican, when you got a minute.'] ];
@@ -124895,8 +124918,9 @@ const ACW=(function(){
       if(st==='new'){ if(onRoof) donTalk('meet'); else { D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
       else if(st==='meet' || st==='job' || st==='carry'){ if(onRoof) donTalk(st); else if(air && d<300 && Math.abs(r.y-D.y)<140 && t-D.hintT>10){ D.hintT=t; hint(isTouch?'Land beside the Don: Land':'Land beside the Don: E'); }
         else if(air && d<900 && r.y<D.y-40 && t-D.hintT>12){ D.hintT=t; hint(isTouch?'He’s up on the roof. Flap to climb!':'He’s up on the roof. Hold Space to climb!'); } }
-      else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(D.waitT<=0){ if(onRoof) donStage(st==='owe'?'job':'job'); else salSend(st==='owe'?'call':'again'); }
-        if(st==='square'){ if(onRoof && !D.hello && !D.talk){ D.hello=true; sayAt(mobAt.don, PICK(['My friends! Sit, sit.','The gull and the crow! How’s the boardwalk?','Nicky, a crate for our friends.','You eat yet? Have a sardine.']), 3.2, 'bird', 'mob:don'); }
+      else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(st==='square' && (donCold() || D.sal.mode!=='perch')) D.waitT=Math.max(D.waitT, 20);   // (no jobs while he's cold, nor while Sal is out on the trade's errands: g9e_trade)
+        if(D.waitT<=0){ if(onRoof) donStage(st==='owe'?'job':'job'); else salSend(st==='owe'?'call':'again'); }
+        if(st==='square'){ if(onRoof && !D.hello && !D.talk){ D.hello=true; sayAt(mobAt.don, donCold() ? PICK(['Look who it is.','Nicky. We got company.','I’m busy.']) : PICK(['My friends! Sit, sit.','The gull and the crow! How’s the boardwalk?','Nicky, a crate for our friends.','You eat yet? Have a sardine.']), 3.2, 'bird', 'mob:don'); }
           if(!onRoof && d>300) D.hello=false; } }
       else if(st==='talk1' || st==='talk2' || st==='talk3'){
         if(d>320 || r.y>D.y+180){ if(D.talkOf==='carry' && !D.carrying) talkFinish();   // (the hat already handed over: the rest of it happens anyway)
@@ -124963,7 +124987,7 @@ const ACW=(function(){
   const _jf=new T.Vector3();
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=timeJob();   // (Mr. Finch's errand first, while one is under way: g5_time)
+    const F=timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob());   // (Mr. Finch's errand first, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
@@ -125581,7 +125605,7 @@ const ACW=(function(){
         else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
           setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), me().gull?'Vin... why’s everybody so glum?':'Tony. The papers. Look at the papers.', 3); }, 2600); }
         else toast('Atlantic City, 1927','Back where it all began.');
-        timeArrive(); if(W.au) sfxChime(); }
+        timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
   }
@@ -126436,26 +126460,28 @@ const ACW=(function(){
       h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put in '+money(c)+' (what you found today)' : 'Nothing to put in yet')+'</button>';
       h+='<button data-k="2">'+key(2)+'“What do they say about us?”</button>';
       h+='<small>'+money(S.bal27)+' left in the book in 1927, at 4½% a year for '+(NOW_YEAR-1927)+' years'+(S.putNow ? ', and '+money(S.putNow)+' put in since' : '')+'.</small>'; }
-    else if(Y29()){ const c=H.cents|0, L=lotNext(S), price=LOT_CRASH(n), bk=book29(S);
+    else if(Y29()){ const c=(H.cents|0)-goldFace(H), L=lotNext(S), price=LOT_CRASH(n), bk=book29(S);
       h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny · autumn 1929</i>';
       h+='<p class="bal">In the book <b>'+money(bk)+'</b>'+(n ? '<br>'+n+' lot'+(n===1?'':'s')+' on the boards, held' : '')+'</p>';
       h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
       if(L) h+='<button data-k="2"'+(bk>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+' (half price)</button>';
       h+='<button data-k="3">'+key(3)+'“What’s the news, Mr. Finch?”</button>';
+      h+='<button data-k="4"'+(goldCan() ? '' : ' disabled')+'>'+key(4)+'Twenty dollars of paper for a gold piece, at par'+goldNote()+'</button>';
       if(S.put27) h+='<small>With two years’ interest at 4½% on what you put by in 1927.</small>'; }
-    else { const c=H.cents|0, L=lotNext(S), price=LOT_PRICE(n);
+    else { const c=(H.cents|0)-goldFace(H), L=lotNext(S), price=LOT_PRICE(n);
       h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny</i>';
       h+='<p class="bal">In the book <b>'+money(S.bal27)+'</b>'+(n ? '<br>'+n+' lot'+(n===1?'':'s')+' on the boards, bought and paid for' : '')+'</p>';
       h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
       if(L) h+='<button data-k="2"'+(S.bal27>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+'</button>';
-      if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>'; }
+      if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>';
+      if(S.open) h+='<button data-k="4"'+(goldCan() ? '' : ' disabled')+'>'+key(4)+'Twenty dollars of paper for a gold piece, at par'+goldNote()+'</button>'; }
     h+='<ul>'+S.book.slice(-4).reverse().map(e=>'<li>No. '+e.n+' · '+yrOf(e)+' · '+bookLine(e)+'</li>').join('')+'</ul><small>'+checkLine(S)+'</small>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function bankAct(k){
     const F=W.finch; if(!F || !F.panel || F.talk || !W.haul) return; const S=fold(), H=W.haul, B=me();
     if(Y89()){ if(!S.w89) return;
       if(k===1){ const L=lotNextSell(S); if(!L) return; const c=LOT_BOOM(L), first=!S.soldN;
-        recAdd('sell',{n:L.n, c},B); H.centsNow=(H.centsNow|0)+c; haulSave(); hudHaul(true); if(W.au){ sfxCoin(5000); sfxChime(); } burst(F.x, F.y+40, F.z+2, 0x7adf8a, 16, 40, 0.7, 4);
+        recAdd('sell',{n:L.n, c},B); H.cents89=(H.cents89|0)+c; haulSave(); hudHaul(true); if(W.au){ sfxCoin(5000); sfxChime(); } burst(F.x, F.y+40, F.z+2, 0x7adf8a, 16, 40, 0.7, 4);
         sayAt(F.at.walter, anyOf(['Sold! Cash, too. Casino men always pay cash.','Signed and sealed. Dad would’ve laughed.','Two dollars in ’27. Mind the decimal point.']), 3.2, 'bird', 'fin:walter');
         if(first) toast('★ Sold at the top', 'A lot bought in 1927 for pocket change, sold to the casino men in 1989 for '+cash(c)+'. It’s in your purse.');
         setTimeout(()=>{ const O=mate(); if(W.on && O && Y89()) say(O, O.gull?'We’re millionaires, Vin!':'Sell high, Tony. Told ya.', 2.8); }, 3400); }
@@ -126464,22 +126490,26 @@ const ACW=(function(){
       if(k===1){ const c=H.centsNow|0; if(!c) return; recAdd('dep',{c},B); H.centsNow=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); sayAt(F.at.robin, anyOf(['In it goes.','Every little helps the trust.','Great-grandpa would be proud.']), 2.4, 'bird', 'fin:robin'); }
       else if(k===2){ robinTalk('history'); return; } else return; }
     else if(Y29()){ if(!S.open) return;
-      if(k===1){ const c=H.cents|0; if(!c) return; recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
-        sayAt(F.at.leo, anyOf(['In the book. Safe as houses.','Not a bank in the country safer. Thank you, gentlemen.','Every nickel counted. Twice.','Cash! Nobody’s brought me cash all week.']), 2.6, 'bird', 'fin:leo'); }
+      if(k===1){ const c=(H.cents|0)-goldFace(H); if(!(c>0)) return; recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
+        sayAt(F.at.leo, (c>=2000 && npcRespond('finch','deposit') && npcLine('finch')) || anyOf(['In the book. Safe as houses.','Not a bank in the country safer. Thank you, gentlemen.','Every nickel counted. Twice.','Cash! Nobody’s brought me cash all week.']), 2.6, 'bird', 'fin:leo'); }
       else if(k===2){ const L=lotNext(S), c=LOT_CRASH(S.lots.length); if(!L || book29(S)<c) return; const first=!S.lots.some(l=>l.y===1929);
         recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
         sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours, at half price. The fellow selling it wanted cash today.', 3.6, 'bird', 'fin:leo');
         if(first) toast('★ Bought in the crash','A lot on the boards, for half what it went for in 1927. See what the casino men pay for it in 1989.');
         setTimeout(()=>{ const O=mate(); if(W.on && O && Y29()) say(O, O.gull?'Buy low, Vin!':'Buy low, Tony. Now we wait sixty years.', 2.8); }, 3800); }
-      else if(k===3){ leoTalk('news'); return; } else return; }
+      else if(k===3){ leoTalk('news'); return; }
+      else if(k===4){ if(goldBuy()) sayAt(F.at.leo, anyOf(['Gold? Everybody wants gold this week.','A double eagle. Sound as the Treasury, they say.']), 3, 'bird', 'fin:leo'); }
+      else return; }
     else { if(!S.open) return;
-      if(k===1){ const c=H.cents|0; if(!c) return; recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
-        sayAt(F.at.leo, anyOf(['Entered in the book. Thank you, gentlemen.','Every nickel counted. Twice.','Safe as houses.','It will grow. You’ll see.']), 2.6, 'bird', 'fin:leo'); }
+      if(k===1){ const c=(H.cents|0)-goldFace(H); if(!(c>0)) return; recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
+        sayAt(F.at.leo, (c>=2000 && npcRespond('finch','deposit') && npcLine('finch')) || anyOf(['Entered in the book. Thank you, gentlemen.','Every nickel counted. Twice.','Safe as houses.','It will grow. You’ll see.']), 2.6, 'bird', 'fin:leo'); }
       else if(k===2){ const L=lotNext(S), c=LOT_PRICE(S.lots.length); if(!L || S.bal27<c) return;
         recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
         sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours. The deed is in your book.', 3.4, 'bird', 'fin:leo');
         if(!S.lots.length) toast('★ Landowners','A lot on the boards, bought in 1927 money. See whose name is over the door on the other side of the pipe.'); }
-      else if(k===3 && !S.match){ leoTalk('court'); return; } else return; }
+      else if(k===3 && !S.match){ leoTalk('court'); return; }
+      else if(k===4 && S.open){ if(goldBuy()) sayAt(F.at.leo, anyOf(['A twenty-dollar gold piece. Mind you don’t lose it.','Gold, at par. As good as the Treasury.','There. Heavier than it looks, eh?']), 3, 'bird', 'fin:leo'); }
+      else return; }
     timeHud(); bankDraw();
   }
 
@@ -126996,7 +127026,7 @@ const ACW=(function(){
 
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
     return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
-      purse:now ? (H.centsNow|0) : (H.cents|0), old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
+      purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
     for(const b of (c.y89 ? BANTER_89 : Y29() ? BANTER_29 : BANTER)){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
@@ -128237,6 +128267,8 @@ const ACW=(function(){
     if(has('watch')) S.push(['npc','A gold pocket watch... and it’s still ticking.']);
     if(has('pearls')) S.push(['npc','Pearls. Real ones. My grandmother had a string just like this.']);
     if(has('ring')) S.push(['npc','An old-cut diamond. They don’t cut them like this anymore.']);
+    if(has('gold')) S.push(['npc','A twenty-dollar gold piece. Nearly an ounce of gold, honey. Do you know what gold costs?'], ['npc','Two a week. I’m a small shop. More than that, I pay what I can.']);
+    if(has('b5') || has('b10') || has('b20')) S.push(['npc','Big old fives and tens and twenties. The higher the number, the more common they are.']);
     for(const id of H.keep||[]) if(KEEPS[id]) S.push(['npc', KEEP_PAWN[id]]);
     S.push(['npc', first ? 'A hundred years old and brand new. That’s not possible.' : 'Mint condition. Again. I’ve stopped asking.']);
     if(first) S.push(['tony','Don’t ask, lady.'], ['vinny','So what’ll you give us?']);
@@ -128252,10 +128284,13 @@ const ACW=(function(){
       ['npc','Gold is gold. And a watch like that, somebody made it by hand.'],
       ['vinny','Tony. Everything in 1927 is from before ’29.'], ['tony','Vin, I think we just found our business plan.'] ] }; }
   function pawnSell(){ const H=W.haul, n=PWR.npcs[0]; if(!H || IN.talk) return; const L=oldLots(H), c=L.reduce((a,l)=>a+l.c,0); if(!c) return;
-    H.centsNow=(H.centsNow|0)+c; H.cents=0; H.old={}; H.keep=[]; const P=H.pawn||(H.pawn={}); P.n=(P.n|0)+1; P.sold=(P.sold|0)+c;
+    const pw0=paperWeek(), pf=L.reduce((a,l)=>a+(l.paper ? l.face : 0),0), low=L.some(l=>l.low); paperSold(pf); goldSold(L.reduce((a,l)=>a+(l.gold|0),0));   // (her appetite this week: g9e_trade)
+    const pr=pf>0 && pw0>0 ? npcRespond('pawn', 'bills', {full:!low}) : null, pl=pr ? npcLine('pawn', pr) : null;   // (bills again this week: her nature picks the words, the rule the price)
+    const keepG=((H.old && H.old.gold)|0)-L.reduce((a,l)=>a+(l.gold|0),0);   // (gold she can't take this week stays in the pocket)
+    H.centsNow=(H.centsNow|0)+c; H.cents=0; H.old={}; H.keep=[]; if(keepG>0){ H.old={gold:keepG}; H.cents=keepG*2000; } const P=H.pawn||(H.pawn={}); P.n=(P.n|0)+1; P.sold=(P.sold|0)+c;
     haulSave(); hudHaul(true); timeHud(); if(W.au){ sfxCoin(500); sfxChime(); }
     burst(PWR.ox, 38, PWR.oz+PW.CZ-2, 0x7cae6a, 16, 34, 0.7, 3);
-    if(n) sayAt(()=>[n.x, n.y+46, n.z], anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
+    if(n) sayAt(()=>[n.x, n.y+46, n.z], pl || anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
     toast(P.n===1 ? '★ Sold, to Low Tide Pawn' : 'Sold, to Low Tide Pawn', cash(c)+' in today’s money, for things from 1927.');
     const B=me(); setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, B.gull ? anyOf(['A nickel for a buck fifty, Vin! We’re in business.','Vin. We gotta go back for more.']) : anyOf(['A hundred years of interest, Tony. And no bank.','Tony. I love the future.']), 3); }, 2600);
     pawnDraw(); }
@@ -128271,9 +128306,12 @@ const ACW=(function(){
     h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">Nothing old on the tray.</p>';
     h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell it all · '+cash(tot) : 'Nothing to sell: bring something from 1927')+'</button>';
     h+='<button data-k="2">'+key(2)+'“Why’s old money worth so much?”</button>';
+    if(L.some(l=>l.low)) h+='<small>She’s bought a lot of this lately: big bills and gold fetch less this week.</small>';
+    if(goldFace(H) && !L.some(l=>l.gold)) h+='<small>She’s bought all the gold she can this week. Keep it for another week.</small>';
+    h+=pawnStockHtml(key);   // (the odds and ends: g9e_trade)
     h+='<small>'+(P.sold ? 'Sold here so far: '+cash(P.sold)+'. ' : '')+'In 1927 a nickel is a nickel. Over here it’s a collector’s piece.</small>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
-  function pawnAct(k){ if(!PAWN.panel) return false; if(k===1) pawnSell(); else if(k===2) pawnWhy(); else return false; return true; }
+  function pawnAct(k){ if(!PAWN.panel) return false; if(k===1) pawnSell(); else if(k===2) pawnWhy(); else if(k>=3 && k<=6){ const id=stockToday()[k-3]; if(id) pawnBuy(id); } else return false; return true; }
   const PAWN_CSS=`
   #acw .pawn{position:absolute;left:12px;top:104px;width:min(330px,86vw);background:#f3ead2;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:9px 13px 10px;pointer-events:auto;display:none;}
   #acw .pawn.on{display:block;}
@@ -128594,6 +128632,481 @@ const ACW=(function(){
     R.doors=[{x, z:-44, y:Y, hd:0, r:14, h:70, ent:0, hint:()=>'The Marigold’s doors, under the arcade. Walk in.'}];
     R.mx=-3600; R.mz=-200; };
   SIGHTS_1927.push({id:'inmarigold', inside:1, name:'The Marigold’s Marble', at:()=>MGR.stairAt, r:180, note:'All the standing marble is verde antique, the dark green, lightened by panels of a paler marble. The floor tiles are laid with their veins at right angles; there are palms and figs, a fountain, and a broad stair, severe in line but richly massive.'});
+  // ---------- THE TRADE: cheap things from today, marvels in 1927 ----------
+  // Money belongs to its year (g2_finds), so what is made over here is no good back there. What does travel is things.
+  // Low Tide Pawn sells odds and ends for a few of today's dollars: a pocket radio, a solar calculator, a quartz watch,
+  // ballpoint pens, nylons, a bottle of the real stuff, a flashlight. Carried down the pipe (three to a sack), most of them
+  // are things nobody in 1927 has seen, and the Don's fence, a magpie named Augie Gazza on the Hotel Pelican's terrace,
+  // buys them in big old bills, less the family's cut. Each sale warms things up with the revenue men ("heat"), and the
+  // same kind fetches less each time this week. The prices are from what such things cost then (HISTORY.md, "The trade"),
+  // in the game's own round numbers; every name here is the game's own.
+  const MARVELS={
+    radio:{ buy:1500, p27:3500, heat:22, name:'a pocket radio', many:'pocket radios', what:'A radio the size of a sandwich. It plays the 1927 stations, too.' },
+    calc: { buy:500,  p27:2500, heat:18, name:'a solar calculator', many:'solar calculators', what:'Does sums by sunlight. In 1927 an adding machine costs a hundred dollars.' },
+    watch:{ buy:1500, p27:1200, heat:8,  name:'a quartz wristwatch', many:'quartz wristwatches', what:'A plain face, and it never needs winding. A good wristwatch costs $47.50 in 1927.' },
+    pens: { buy:300,  p27:600,  heat:4,  name:'a box of ballpoint pens', many:'boxes of ballpoint pens', what:'Ten pens that never need an ink bottle. Nobody sells one till 1945.' },
+    nylon:{ buy:600,  p27:400,  heat:1,  name:'three pairs of nylons', many:'nylons, three pairs at a time', what:'Smoother than silk, and nobody can tell. Nylon isn’t invented till the thirties.' },
+    hooch:{ buy:1400, p27:400,  heat:6,  name:'a bottle of real bourbon', many:'bottles of real bourbon', what:'The real stuff, sealed. In 1927 it’s against the law.' },
+    torch:{ buy:500,  p27:150,  heat:3,  name:'a flashlight', many:'flashlights', what:'Bright, but 1927 has flashlights already, at a dollar and up.' } };
+  const MV_ORDER=['radio','calc','watch','pens','nylon','hooch','torch'];
+  // the rules, in one place (cents; seconds of play; a game day is DAY seconds)
+  // (tuned on a simulation of players looking for loops: HISTORY.md, "The trade")
+  const TRD={ SACK:3, CUT:0.2, PROT:0.3, DAY:720, WEEK:5, PAPER:5000, GOLD:2, GLUT:0.75, GLUT_DAY:2, Y29:0.6, COOL:1/8,
+    SNOOP:40, SHUT:70, RAID:95, CREW:4, WAGE:100, SIGN:100, SKUA_V:210, SKUA_PAY:0.84, WAR:1000, FINE:500, LOW:150 };
+  const mvName=id=>MARVELS[id] ? MARVELS[id].name : 'something';
+  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+  // ---------- the trade's own book, kept with the haul ----------
+  function trS(){ const H=W.haul; if(!H) return null; const t=H.tr && typeof H.tr==='object' ? H.tr : (H.tr={});
+    for(const k of ['clk','heat','sold','take','riv','crew','paidAt','donUntil','trib','skuaN','robbed','raids','hired','lowUntil','protUntil','hatD','snoopD','goldD']) if(!(isFinite(t[k]) && t[k]>=0)) t[k]=0;
+    if(!t.glut || typeof t.glut!=='object') t.glut={}; if(!Array.isArray(t.pw)) t.pw=[]; if(!Array.isArray(t.gw)) t.gw=[];
+    if(['alone','prot','crew'].indexOf(t.path)<0) t.path=t.riv>=2 ? 'alone' : ''; if(['','respect','squeeze','freeze','war'].indexOf(t.don||'')<0) t.don='';
+    if(!Array.isArray(H.sack)) H.sack=[]; H.sack=H.sack.filter(k=>MARVELS[k]); return t; }
+  const sackCap=()=>{ const t=trS(); return TRD.SACK+(t ? t.crew|0 : 0); };
+  function sackHud(){ const H=W.haul, t=trS(); if(!H || !t) return ''; const n=H.sack.length;
+    let s=n ? ' · sack '+n+'/'+sackCap() : ''; if(!NOW() && t.heat>=8) s+=' · heat '+'▮'.repeat(Math.min(5, Math.ceil(t.heat/20)))+'▯'.repeat(Math.max(0, 5-Math.ceil(t.heat/20))); return s; }
+  function sackLine(){ const H=W.haul; if(!H || !H.sack || !H.sack.length) return ''; return '. In the sack: '+H.sack.map(mvName).join(', '); }
+  // the same kind fetches less each time: a glut wears off at one sale's worth a game day
+  function glutN(id){ const t=trS(), g=t && t.glut[id]; if(!g) return 0; return Math.max(0, (g.n||0)-(t.clk-(g.at||0))*TRD.GLUT_DAY/TRD.DAY); }
+  function glutAdd(id){ const t=trS(); t.glut[id]={n:glutN(id)+1, at:t.clk}; }
+  // the pawn shop's appetite this game week: paper by face value, gold by the piece
+  const weekAgo=()=>trS().clk-TRD.DAY*TRD.WEEK;
+  function paperWeek(){ const t=trS(); if(!t) return 0; const a=weekAgo(); t.pw=t.pw.filter(e=>e[0]>=a); return t.pw.reduce((s,e)=>s+e[1],0); }
+  function paperRate(f0, face){ if(!(face>0)) return 1; const P=TRD.PAPER, tiers=[[0,P,1],[P,2*P,0.5],[2*P,Infinity,0.25]]; let got=0;
+    for(const [a,b,r] of tiers){ const lo=Math.max(a,f0), hi=Math.min(b,f0+face); if(hi>lo) got+=(hi-lo)*r; } return got/face; }
+  function paperSold(face){ const t=trS(); if(t && face>0){ t.pw.push([t.clk, face]); } }
+  function goldWeek(){ const t=trS(); if(!t) return 0; const a=weekAgo(); t.gw=t.gw.filter(e=>e[0]>=a); return t.gw.reduce((s,e)=>s+e[1],0); }
+  const goldRate=k=>k<TRD.GOLD ? 1 : k<2*TRD.GOLD ? 0.5 : 0;   // (two at full price, two at half, then no more this week)
+  function goldSold(n){ const t=trS(); if(t && n>0) t.gw.push([t.clk, n]); }
+  // heat: the revenue men's interest; it cools while they play, wherever they are
+  function heatAdd(v){ const t=trS(); if(!t) return; t.heat=clamp(t.heat+v, 0, 100); hudHaul(); }
+
+  // ---------- today: the odds and ends at Low Tide Pawn ----------
+  // four kinds on any game day (the case is restocked every morning), each a few of today's dollars
+  function stockToday(){ const t=trS(), d=Math.floor((t ? t.clk : 0)/TRD.DAY); const L=MV_ORDER.slice(), out=[];
+    let s=(d*2654435761+17)>>>0; while(out.length<4 && L.length){ s=(s*1103515245+12345)>>>0; out.push(L.splice(s%L.length,1)[0]); }
+    if(!out.includes('radio') && d%2===0) out[0]='radio';   // (the radio every other day: the best of them)
+    return out.sort((a,b)=>MV_ORDER.indexOf(a)-MV_ORDER.indexOf(b)); }
+  const PAWN_BUY={ radio:'A pocket radio. Fifteen bucks. Batteries included, no refunds.', calc:'A calculator. Solar. Five bucks. Don’t ask me why a bird needs math.',
+    watch:'Quartz watch. Keeps better time than I do.', pens:'Ballpoints, box of ten. Three bucks. Sign something nice.', nylon:'Nylons? For a crow? I don’t judge, honey.',
+    hooch:'Bourbon. You’re over twenty-one, right? In bird years?', torch:'A flashlight. For finding your way home, sweetheart.' };
+  function pawnBuy(id){ const H=W.haul, m=MARVELS[id], n=PWR.npcs[0]; if(!H || !m || IN.talk) return; trS();
+    if(H.sack.length>=sackCap()){ hint('The sack is full: three things at most'+((trS().crew|0) ? ' (and one more for each of your boys)' : '')); return; }
+    if((H.centsNow|0)<m.buy){ hint('Not enough of today’s money for that'); return; }
+    H.centsNow-=m.buy; H.sack.push(id); haulSave(); hudHaul(true); if(W.au) sfxCoin(100);
+    if(n) sayAt(()=>[n.x, n.y+46, n.z], PAWN_BUY[id], 3, 'ppl', 'in:pawn');
+    const B=me(), first=!H.tr.bought; H.tr.bought=(H.tr.bought|0)+1;
+    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap today. In 1927 nobody has seen one. Take it down the pipe to the Don’s fence, on the Hotel Pelican’s terrace.');
+    else toast(cap1(m.name)+', in the sack', m.what);
+    setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, B.gull ? anyOf(['Fifteen bucks here. In 1927? A fortune.','Vin, this thing would knock ’em dead in ’27.']) : anyOf(['Buy low in the future, sell high in the past.','Tony. I love a pawn shop.']), 2.6); }, 2400);
+    pawnDraw(); }
+  function pawnStockHtml(key){ const H=W.haul||{}, L=stockToday(), full=(H.sack||[]).length>=sackCap(), c=H.centsNow|0;
+    let h='<h4>Odds and ends, for sale</h4>';
+    L.forEach((id,i)=>{ const m=MARVELS[id]; h+='<button data-k="'+(i+3)+'"'+(full || c<m.buy ? ' disabled' : '')+'>'+key(i+3)+'Buy '+esc(m.name)+' · '+cash(m.buy)+'</button>'; });
+    h+='<small>In the sack: '+((H.sack||[]).length ? H.sack.map(mvName).join(', ') : 'nothing')+' ('+(H.sack||[]).length+' of '+sackCap()+')</small>';
+    return h; }
+
+  // ---------- 1927 and 1929: Augie Gazza, the Don's fence ----------
+  // A magpie (they collect shiny things) in a jeweller's loupe, on an open steamer trunk at the far end of the Don's terrace.
+  function makeMagpie(){
+    const root=new T.Group(), body=pivot(root,0,0,0), BK=0x16161c, WH=0xf2f0ea, SH=0x1c2a48;
+    body.add(mobSolid([ pt(SPH(14,10), bwM(0,11,0, 5.4,5.4,8.2), BK), pt(SPH(12,8), bwM(0,9.6,1.6, 4.6,4.4,6), WH),
+      pt(SPH(), bwM(-5,13,-1.5, 1.7,2.8,5), WH), pt(SPH(), bwM(5,13,-1.5, 1.7,2.8,5), WH),
+      pt(SPH(), bwM(-5.3,12.4,-3.5, 2,4,8.5), SH), pt(SPH(), bwM(5.3,12.4,-3.5, 2,4,8.5), SH),
+      pt(BOX(3.4,0.8,17), bwM(0,10,-16, 1,1,1, 0.32,0,0), 0x1f4a52), pt(BOX(2.6,0.9,5), bwM(0,7.6,-23.5, 1,1,1, 0.32,0,0), 0x2a6a62),
+      pt(CYL(0.55,0.55,4.4,6), bwM(-1.7,2.6,0.6,1), 0x141016), pt(CYL(0.55,0.55,4.4,6), bwM(1.7,2.6,0.6,1), 0x141016),
+      pt(BOX(2.4,0.5,3.4), bwM(-1.7,0.4,1.6,1), 0x141016), pt(BOX(2.4,0.5,3.4), bwM(1.7,0.4,1.6,1), 0x141016),
+      pt(BOX(5.6,0.5,0.5), bwM(0,10.4,7.2, 1,1,1, 0,0,0.3), 0xe8b93a), pt(SPH(8,6), bwM(2.6,9.6,7.1, 0.9,0.9,0.5), 0xe8b93a) ]));
+    const head=pivot(body, 0,17,4.2);
+    head.add(mobSolid([ pt(SPH(12,10), bwM(0,1.5,0.8, 3.2,3.2,3.6), BK), pt(new T.ConeGeometry(1.1,4.6,8), bwM(0,1.1,5.4, 1,1,1, Math.PI/2,0,0), 0x141016),
+      pt(SPH(8,6), bwM(-1.9,2.3,2.6, 0.75,0.75,0.75), 0x2a1c14), pt(SPH(6,4), bwM(-2.1,2.4,2.9, 0.4,0.4,0.4), 0xfaf6e8),
+      pt(CYL(1.25,1.25,1.8,12), bwM(2.0,2.3,3.2, 1,1,1, Math.PI/2,0,0.35), 0xc89030), pt(CYL(1.0,1.0,1.9,12), bwM(2.0,2.3,3.25, 1,1,1, Math.PI/2,0,0.35), 0xbfe0f0) ]));
+    root.scale.setScalar(0.62);
+    return {root, body, head};
+  }
+  function makeTrunk(){ return mobSolid([ pt(BOX(26,12,15), bwM(0,6,0,1), 0x7a4a26), pt(BOX(26.6,1.4,15.6), bwM(0,6,0,1), 0x3a2a1c), pt(BOX(26.6,1.2,15.6), bwM(0,11.6,0,1), 0xc89030),
+    pt(BOX(1.4,12.4,1.4), bwM(-12.8,6,7.4,1), 0xc89030), pt(BOX(1.4,12.4,1.4), bwM(12.8,6,7.4,1), 0xc89030), pt(BOX(4,3,1), bwM(0,9,7.8,1), 0xc89030),
+    pt(BOX(26,15,1.6), bwM(0,19,-8.4, 1,1,1, -0.28,0,0), 0x6a4022), pt(BOX(22,11,0.6), bwM(0,19,-7.5, 1,1,1, -0.28,0,0), 0x7a1a2a),
+    pt(SPH(8,6), bwM(-7,12.6,1, 1.6,1.6,1.6), 0xe8b93a), pt(SPH(8,6), bwM(-3.5,12.8,-2, 1.3,1.3,1.3), 0xdfe3e8), pt(CYL(2.2,2.2,0.8,12), bwM(6,12.8,2, 1,1,1, 0.4,0,0), 0xe8b93a),
+    pt(new T.TorusGeometry(1.6,0.45,6,12), bwM(8.5,12.6,-3, 1,1,1, Math.PI/2,0,0), 0xe8b93a), pt(BOX(5,1.4,3.4), bwM(0,12.6,4,1), 0xbfe0dc) ]); }
+  const AUG={ panel:null, mood:null, moodT:-99, hello:false };
+  function augieAt(){ const A=W.don && W.don.augie; return A ? [A.x, A.y+30, A.z] : [0,0,0]; }
+  function buildAugie(){ const D=W.don; if(!D) return; const x=D.x-104, z=-100, y=groundAt(x,z);
+    const tr=makeTrunk(); tr.position.set(x,y,z); tr.rotation.y=0.25; D.root.add(tr);
+    const M=makeMagpie(); M.root.position.set(x+4, y+12, z+3); M.root.rotation.y=0.35; D.root.add(M.root);
+    D.augie={x, y, z, M, trunk:tr}; mobAt.augie=augieAt; }
+  // what the fence offers for each thing in the sack, in cents, before the family's cut
+  function fenceOffers(){ const H=W.haul, t=trS(), L=[], seen={}; const mood=AUG.mood||{f:1};
+    for(const id of H.sack){ const m=MARVELS[id]; const n=glutN(id)+(seen[id]|0); seen[id]=(seen[id]|0)+1;
+      let p=m.p27*Math.pow(TRD.GLUT, n)*(Y29() ? TRD.Y29 : 1)*((mood.k===id || !mood.k) && !(mood.f<1 && n>=1) ? mood.f : 1); L.push({id, c:Math.max(5, Math.round(p/5)*5), n}); }
+    return L; }
+  function tradeCut(){ const t=trS(), pr=t.pc>0 ? t.pc : TRD.PROT; return t.path==='prot' || t.clk<t.protUntil ? pr : TRD.CUT+(t.path==='crew' ? t.trib : 0); }
+  // the fence's mind, once a visit: how he feels about what they bring (g_mind's drives, if there; else a plain coin toss)
+  function augieMood(){ const H=W.haul, t=trS(); if(AUG.mood && W.t-AUG.moodT<90) return AUG.mood;
+    const top=H.sack.slice().sort((a,b)=>MARVELS[b].p27-MARVELS[a].p27)[0]||null, g=top ? glutN(top) : 0;
+    let r=npcRespond('augie', 'offer', {heat:t.heat, glut:g})||'pay_full';
+    if(t.heat>=TRD.SHUT) r='refuse_hot';
+    AUG.mood={r, k:top, f:r==='haggle' ? 0.85 : r==='premium' ? 1.15 : 1}; AUG.moodT=W.t; return AUG.mood; }
+  // pay out in big old bills, the biggest first, and the change in ones and coin
+  function oldPay(H, c){ H.cents=(H.cents|0)+c; const O=H.old||(H.old={}); let d=Math.floor(c/100);
+    for(const [k,f] of [['b20',20],['b10',10],['b5',5]]){ const n=Math.floor(d/f); if(n){ O[k]=(O[k]|0)+n; d-=n*f; } }
+    if(d>0) O.bills=(O.bills|0)+d*100; }
+  function fenceSell(){ const H=W.haul, t=trS(), D=W.don; if(!H || !H.sack.length || !D || D.talk) return;
+    if(fenceShut()) return;
+    const L=fenceOffers(), gross=L.reduce((a,l)=>a+l.c,0), cut=Math.round(gross*tradeCut()); let net=gross-cut, heat=0;
+    for(const l of L){ glutAdd(l.id); heat+=MARVELS[l.id].heat; }
+    t.sold+=L.length; const first=!t.take; H.sack=[];
+    const raid=t.heat+heat>=TRD.RAID; if(raid){ net=Math.round(net/2); t.raids++; }
+    t.take+=net; oldPay(H, net); t.heat=raid ? 60 : clamp(t.heat+heat, 0, 100); AUG.mood=null;
+    haulSave(); hudHaul(true); if(W.au){ sfxCoin(net); sfxChime(); }
+    burst(D.augie.x, D.augie.y+16, D.augie.z, 0x7cae6a, 14, 30, 0.6, 3);
+    if(raid){ t.lowUntil=t.clk+TRD.LOW; raidNow(); }
+    else talk([['augie', anyOf(['Pleasure. Big bills, the way the Don likes ’em.','Count it. Go on, I don’t mind.','Nice doing business. Tell nobody.'])],
+      ...(cut ? [['don', anyOf(['And the family’s piece. Grazie.','The family thanks you.','Nicky. The envelope.'])]] : []),
+      ['me', ()=>me().gull ? anyOf(['Fifteen bucks in, a fortune out.','Vin, we’re rich in two centuries.']) : anyOf(['The future’s junk is the past’s treasure.','Tony. I love this business.'])]]);
+    toast(first ? '★ Sold, to the Don’s fence' : 'Sold, to Augie Gazza', money(net)+' in big old bills'+(cut ? ', after the family’s cut of '+money(cut) : '')+'.'+(raid ? ' Then the whistles: a raid! Half of it lost in the scramble.' : ''));
+    if(!raid && t.heat>=TRD.SNOOP && t.heat-heat<TRD.SNOOP) setTimeout(()=>{ if(W.on && !NOW()) toast('Heat','People are talking. A revenue man is asking questions on the boards below the Pelican.'); }, 5200);
+    if(first && t.riv===0){ t.riv=1; t.rivT=t.clk; }   // (and somebody at the Inlet hears about it: the rivals)
+    tpDraw(); }
+  function fenceShut(){ const t=trS(); return t.clk<t.lowUntil || t.heat>=TRD.SHUT || donCold() || !!(AUG.mood && AUG.mood.r==='refuse_hot' && W.t-AUG.moodT<90); }
+  // the raid: whistles, Augie under the lid, the Don none too pleased
+  function raidNow(){ const D=W.don; if(!D) return; if(sfxOK()){ const t=actx.currentTime; for(let i=0;i<4;i++){ note(W.au.out,'square',hz(31),t+i*0.42,0.18,0.03); note(W.au.out,'square',hz(34),t+i*0.42+0.2,0.18,0.03); } }
+    const nr=npcRespond('nicky','raid'); talk([['augie','Raid! Scatter!'], ['nicky', npcLine('nicky', nr)||'Coppers! Everybody act natural.'], ['don','What did I say? Too much, too fast.'], ['don','Lay low. Come back when it’s quiet.']]); }
+
+  // ---------- the gold piece: Mr. Finch hands one over for twenty dollars of paper, at par ----------
+  // (gold is $20.67 an ounce in 1927 and 1929, and some $3,700 today: a gold piece carried forward is a fortune; HISTORY.md)
+  const cashFace=O=>['nickel','dime','quarter','bills','b5','b10','b20','dollar'].reduce((a,k)=>a+(O[k]|0)*(k==='bills' ? 1 : OLD[k].face), 0);
+  const goldDay=()=>Math.floor(trS().clk/TRD.DAY)+1;
+  const goldToday=()=>{ const t=trS(); return !!t && t.goldD===goldDay(); };   // (Mr. Finch lets go of one a day)
+  const goldNote=()=>goldToday() ? ' (one a day: come back tomorrow)' : '';
+  function goldCan(){ const H=W.haul; if(!H || goldToday()) return false; oldFix(H); const O=H.old||{}; return cashFace(O)+Math.max(0,(H.cents|0)-oldFace(O))>=2000; }
+  function goldBuy(){ const H=W.haul; if(!goldCan()) return false; const O=H.old; O.gold=(O.gold|0)+1; oldFix(H); haulSave(); hudHaul(true);
+    const first=!(trS().goldN|0); trS().goldN=(trS().goldN|0)+1; trS().goldD=goldDay(); haulSave(); if(W.au) sfxCoin(2000);
+    if(first) toast('★ A twenty-dollar gold piece', 'Twenty dollars of paper for a coin of gold, at par. Nearly an ounce of it. See what it fetches on the other side of the pipe.');
+    return true; }
+  const goldFace=H=>((H.old && H.old.gold)|0)*2000;
+
+  // ---------- the panel on the terrace (and the others like it: g9e below) ----------
+  const TP={ kind:null };
+  function tpShow(kind){ if(!W.hud) return; let el=W.hud.querySelector('.tpan');
+    if(!kind){ if(el) el.classList.remove('on'); TP.kind=null; return; }
+    if(!el){ el=document.createElement('div'); el.className='tpan'; W.hud.appendChild(el);
+      el.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('button[data-k]'); if(!b || b.disabled) return; e.preventDefault(); tpAct(+b.dataset.k); }); }
+    TP.kind=kind; tpDraw(); el.classList.add('on'); }
+  function tpDraw(){ const el=W.hud && W.hud.querySelector('.tpan'); if(!el || !TP.kind || !W.haul) return; const H=W.haul, t=trS(), key=k=>isTouch?'':'<kbd>'+k+'</kbd> '; let h='';
+    if(TP.kind==='fence'){ const mood=augieMood(), L=fenceOffers(), gross=L.reduce((a,l)=>a+l.c,0), cut=Math.round(gross*tradeCut()), shut=fenceShut();
+      h+='<h3>Augie Gazza</h3><i>The Don’s eye for shiny things · he pays in big old bills</i>';
+      if(L.length) h+='<ul>'+L.map(l=>'<li><span>'+esc(cap1(mvName(l.id)))+(l.n>=1 ? ' (he’s got some)' : '')+'</span><b>'+money(l.c)+'</b></li>').join('')+'</ul>';
+      else h+='<p class="bal">Nothing in the sack. He wants things nobody here has ever seen.</p>';
+      h+='<button data-k="1"'+(L.length && !shut ? '' : ' disabled')+'>'+key(1)+(shut ? (donCold() ? 'The Don says no business' : trS().clk<trS().lowUntil ? 'Augie’s lying low after the raid' : t.heat>=TRD.SHUT ? 'Too hot to sell: let it cool' : 'Augie won’t touch it today: too warm for him') : L.length ? 'Sell the sack · '+money(gross-cut)+(cut ? ' (the family’s cut: '+money(cut)+')' : '') : 'Nothing to sell: bring something from today')+'</button>';
+      h+='<button data-k="2">'+key(2)+'“What sells, Augie?”</button>';
+      h+='<small>'+(Y29() ? 'Since the crash nobody’s buying: half price, near enough. ' : '')+'Heat '+Math.round(t.heat)+' of 100'+(t.heat>=TRD.SNOOP ? ': the revenue men are asking around' : '')+'. Sold here so far: '+t.sold+' thing'+(t.sold===1?'':'s')+' for '+money(t.take)+'.</small>'; }
+    else if(typeof tpDrawMore==='function') h=tpDrawMore(TP.kind, key);
+    if(el._h!==h){ el._h=h; el.innerHTML=h; } }
+  function tpAct(k){ if(!TP.kind) return false; if(TP.kind==='fence'){ if(k===1) fenceSell(); else if(k===2) augieTips(); else return false; return true; }
+    return typeof tpActMore==='function' ? tpActMore(TP.kind, k) : false; }
+  function augieTips(){ const D=W.don; if(!D || D.talk) return;
+    talk([['augie', anyOf(['Things nobody’s seen. Music with no wires. Sums with no crank.','I pay for the new. The newer the better.'])],
+      ['augie', 'A radio that fits in your pocket? I’d pay thirty-five for that. A box that does sums in the sun? Twenty-five.'],
+      ['augie', 'Flashlights, forget it. Five-and-dime’s full of ’em. Hooch, everybody’s got hooch.'],
+      ['augie', 'And don’t bring me the same thing every day. Three of a kind and I’m the one stuck with ’em.'],
+      ['don', 'And keep it quiet. Quiet is money.']]); }
+
+  // ---------- the rivals: skuas from the Inlet ----------
+  // Skuas are the sea birds that rob other birds of their catch in flight. A gang of them hangs about the crates at the far
+  // end of the boards, by the Inlet, where the rum boats come in. After the birds' first sale to the fence, they notice; Sal
+  // brings word; the Don offers the family's protection. From then on the birds go one of three ways, and may change:
+  // on their own (the skuas come after what they carry), under the family's protection (a bigger cut, no skuas), or with a
+  // crew of their own (pigeons, hired by the day, who carry and fight; the Don takes that as he takes it, by his nature).
+  const SKB={ name:'Captain Scuff', short:'the Captain', x:6420, z:236 };
+  function makeSkua(boss){
+    const root=new T.Group(), body=pivot(root,0,0,0), BR=0x5a4636, DK=0x3e3026;
+    body.add(mobSolid([ pt(SPH(14,10), bwM(0,12,0, 6,6,10), BR), pt(SPH(12,8), bwM(0,10.5,2, 5,5,6.5), 0x7a6250),
+      pt(BOX(6,1,8), bwM(0,10,-11, 1,1,1, 0.2,0,0), DK), pt(CYL(2.6,3,2.6,10), bwM(0,16.6,3.6, 1,1,1, 0.3,0,0), 0xb8302a), pt(BOX(1.6,4,0.6), bwM(1.6,14.4,6.4, 1,1,1, 0.3,0,0.3), 0xb8302a),
+      pt(CYL(0.7,0.7,4,6), bwM(-2,2.6,0.5,1), 0x2a2420), pt(CYL(0.7,0.7,4,6), bwM(2,2.6,0.5,1), 0x2a2420), pt(BOX(3,0.5,4), bwM(-2,0.5,1.5,1), 0x2a2420), pt(BOX(3,0.5,4), bwM(2,0.5,1.5,1), 0x2a2420) ]));
+    const head=pivot(body, 0,19,5);
+    const hp=[ pt(SPH(12,10), bwM(0,1.4,0.8, 3.4,3.3,3.8), DK), pt(CYL(0.9,1.3,4.4,8), bwM(0,0.6,5.2, 1,1,1, Math.PI/2,0,0), 0x2a2420), pt(SPH(8,6), bwM(0,-0.2,7.3, 0.9,1.1,0.9), 0x2a2420),
+      pt(SPH(8,6), bwM(-2.2,2.2,2.4, 0.8,0.8,0.8), 0xd8c070), pt(SPH(8,6), bwM(2.2,2.2,2.4, 0.8,0.8,0.8), 0xd8c070), pt(SPH(6,4), bwM(-2.5,2.2,2.8, 0.4,0.4,0.4), 0x141016), pt(SPH(6,4), bwM(2.5,2.2,2.8, 0.4,0.4,0.4), 0x141016),
+      pt(BOX(3,0.5,1), bwM(-1.6,3.4,2.8, 1,1,1, 0,0,-0.35), 0x141016), pt(BOX(3,0.5,1), bwM(1.6,3.4,2.8, 1,1,1, 0,0,0.35), 0x141016) ];
+    if(boss) hp.push(pt(CYL(3.6,3.6,2.6,14), bwM(0,5,0.4,1), 0x1c2240), pt(CYL(3.7,3.7,0.6,14), bwM(0,6.4,0.4,1), 0xf2f0ea), pt(BOX(5,0.5,3), bwM(0,3.9,3.8, 1,1,1, 0.2,0,0), 0x141016), pt(CYL(0.25,0.25,4,4), bwM(1.4,-0.4,6.8, 1,1,1, 1.3,0.4,0), 0xe8d8b0));
+    else hp.push(pt(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), bwM(0,3.6,0.6, 3.5,1.4,3.9), 0x3a3440), pt(BOX(4.4,0.45,2.6), bwM(0,3.8,4.2, 1,1,1, 0.12,0,0), 0x2a2834));
+    head.add(mobSolid(hp));
+    const fold=[-1,1].map(s=>{ const p=pivot(body, s*5.8,14,-1); p.add(mobSolid([ pt(SPH(10,8), bwM(0,-1.5,-3, 2.2,4.8,10), BR), pt(BOX(2.4,0.9,4), bwM(s*0.4,-2.6,-9, 1,1,1, 0,0,0), 0xf2f0ea) ])); return p; });
+    const spread=[-1,1].map(s=>{ const p=pivot(body, s*5,14.5,0); p.add(mobSolid([ pt(BOX(19,0.9,8.5), bwM(s*9.5,0,-1,1), BR), pt(BOX(5,1,6.5), bwM(s*16,0,-2.4,1), DK), pt(BOX(3,1.05,4.6), bwM(s*14.5,0,-1.6,1), 0xf2f0ea) ]));
+      p.visible=false; p.userData.s=s; return p; });
+    root.scale.setScalar(boss ? 0.64 : 0.56);
+    return {root, body, head, fold, spread};
+  }
+  // a pigeon of the birds' own crew: Sal's sort, in a flat cap
+  function makeCrewBird(i){
+    const C=[[0x9aa4b4,0x5f9a86],[0x8a8a94,0x8a6a9a],[0xb4b0a8,0x5f8a9a],[0x6a7080,0x6a9a6a]][i%4], CAP=[0x4a4652,0x6a3a2a,0x2f4a3a,0x5a5040][i%4];
+    const root=new T.Group(), body=pivot(root,0,0,0);
+    body.add(mobSolid([ pt(SPH(12,10), bwM(0,11,0, 6.5,6.5,9.5), C[0]), pt(SPH(10,8), bwM(0,16,3, 4.2,4.6,4.2), C[1]),
+      pt(BOX(5,1,7), bwM(0,9,-10, 1,1,1, 0.25,0,0), 0x7a8494), pt(CYL(0.6,0.6,4,6), bwM(-1.8,3,0.5,1), 0xd06a6a), pt(CYL(0.6,0.6,4,6), bwM(1.8,3,0.5,1), 0xd06a6a) ]));
+    const head=pivot(body, 0,19,4);
+    head.add(mobSolid([ pt(SPH(10,8), bwM(0,1.5,1, 3,3,3.4), C[0]), pt(SPH(8,6), bwM(-2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a), pt(SPH(8,6), bwM(2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a),
+      pt(new T.ConeGeometry(0.75,3.4,6), bwM(0,0.9,5.4, 1,1,1, Math.PI/2,0,0), 0x3a3440),
+      pt(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), bwM(0,3.6,0.9, 3.4,1.5,3.8), CAP), pt(BOX(4.4,0.45,2.8), bwM(0,3.8,4.4, 1,1,1, 0.12,0,0), CAP) ]));
+    const fold=[-1,1].map(s=>{ const p=pivot(body, s*5.4,13.5,0); p.add(mobSolid([ pt(SPH(10,8), bwM(0,-1.5,-3, 2,4.5,9), C[0]) ])); return p; });
+    const spread=[-1,1].map(s=>{ const p=pivot(body, s*4.6,14,0); p.add(mobSolid([ pt(BOX(15,0.8,7.5), bwM(s*7.5,0,-1,1), C[0]), pt(BOX(5,0.9,6), bwM(s*13,0,-2.4,1), 0x6a7484) ])); p.visible=false; p.userData.s=s; return p; });
+    root.scale.setScalar(0.5);
+    return {root, body, head, fold, spread, x:0, y:0, z:0, hd:0};
+  }
+  function wingsTo(M, fly, t, k){ for(const w of M.fold) w.visible=!fly; for(const w of M.spread){ w.visible=fly; if(fly) w.rotation.z=w.userData.s*Math.sin(t*(k||14))*0.75; } M.body.rotation.x=fly ? 0.15 : 0; }
+  // the crates at the end of the boards, the Captain on top, a rum boat off the Inlet
+  function makeCrates(){ const P=[]; for(const [x,y,z,r] of [[0,0,0,0],[15,0,3,0.3],[6,11,1,0.15],[-14,0,-4,-0.2]]) P.push(pt(BOX(14,11,11), bwM(x,y+5.5,z, 1,1,1, 0,r,0), 0x8a6238), pt(BOX(14.4,1,11.4), bwM(x,y+8,z, 1,1,1, 0,r,0), 0x5a3a22));
+    P.push(pt(CYL(4,4,9,12), bwM(-26,4.5,6,1), 0x6a4a2a), pt(CYL(4.2,4.2,0.8,12), bwM(-26,7,6,1), 0x3a3440), pt(CYL(4.2,4.2,0.8,12), bwM(-26,2,6,1), 0x3a3440)); return mobSolid(P); }
+  function makeRumBoat(){ return mobSolid([ pt(BOX(26,10,90), bwM(0,3,0,1), 0x3a3a42), pt(new T.ConeGeometry(13,26,4), bwM(0,3,58, 1,0.38,1, Math.PI/2,Math.PI/4,0), 0x3a3a42),
+    pt(BOX(27,1.6,92), bwM(0,8.4,2,1), 0xd8d0c0), pt(BOX(16,13,22), bwM(0,15,-12,1), 0xe8e0d0), pt(BOX(17,1.6,23), bwM(0,22,-12,1), 0x5a3a22),
+    pt(BOX(8,6,8), bwM(-6,12,22,1), 0x8a6238), pt(BOX(8,6,8), bwM(5,12,26,1), 0x8a6238), pt(CYL(0.7,0.7,26,6), bwM(0,30,8,1), 0x5a3a22) ]); }
+
+  // ---------- the Don's terms, the news Sal brings, and what the Don makes of it ----------
+  const donCold=()=>{ const t=trS(); if(!t) return false; return t.don==='war' || (t.don==='freeze' && t.clk<t.donUntil) || (t.owe|0)>0; };
+  const pathName=t=>t.path==='prot' ? 'under the family’s protection' : t.path==='crew' ? 'with a crew of '+t.crew+' pigeon'+(t.crew===1?'':'s') : 'on your own';
+  // the Don hears: about the birds' own crew, or a sale to the skuas
+  function donHears(what, c){ const t=trS(); let r;
+    if(what==='crew') r=npcRespond('don','crew',{heat:t.heat, crew:t.crew, skuaN:t.skuaN})||'squeeze';
+    else { r=npcRespond('don','rival',{heat:t.heat, n:t.skuaN, forgave:t.forgave|0})||'fine';
+      if(r==='forgive_once' && t.forgave) r='fine'; }
+    if(r==='respect'){ t.don='respect'; t.trib=0.1; }
+    else if(r==='squeeze'){ t.don='squeeze'; t.trib=0.2; }
+    else if(r==='freeze'){ t.don='freeze'; t.donUntil=t.clk+2*TRD.DAY; if(!t.trib) t.trib=0.1; }
+    else if(r==='war'){ t.don='war'; if(!t.trib) t.trib=0.1; }
+    else if(r==='fine'){ t.owe=Math.max(TRD.FINE, Math.round((c||0)*0.5/100)*100); }
+    else if(r==='forgive_once'){ t.forgave=1; }
+    t.news={what, r, q:r==='fine' && t.owe>TRD.FINE ? null : npcLine('don', r)}; haulSave(); }
+  const DON_NEWS={
+    crew:{ respect:[['sal','The Don heard. Yous got your own boys now.'],['sal','He says: fine. A little something on every sale. Ten percent.'],['me',()=>me().gull?'That’s it?':'Fair enough.'],['sal','He likes yous. Don’t make him stop.']],
+      squeeze:[['sal','The Don heard about your pigeons.'],['sal','Twenty percent more on every sale. For the inconvenience.'],['me',()=>me().gull?'Twenty?!':'That’s steep, Sal.'],['sal','Take it up with him. I wouldn’t.']],
+      freeze:[['sal','The Don heard about your crew. He ain’t happy.'],['sal','No jobs, and Augie don’t buy. Two days. Let him cool off.'],['me',()=>me().gull?'Two days?':'He’ll come around.']],
+      war:[['sal','Yous hired a crew on the Don’s boardwalk?'],['sal','No jobs. No Augie. Nicky’s cracking his knuckles.'],['sal','Ten bucks on the Don’s table makes it right. Till then, stay off the roof.'],['me',()=>me().gull?'Ten bucks. For pigeons.':'That’s a declaration of war.']] },
+    rival:{ forgive_once:[['sal','The Don heard you sold to the skuas.'],['sal','He says once is a mistake. Twice is a choice.']],
+      fine:[['sal','The Don knows you sold to the Inlet.'],['sal',()=>money(trS().owe||TRD.FINE)+' on his table. Then it never happened.']],
+      freeze:[['sal','Selling to the skuas? The Don ain’t talking to yous.'],['sal','Two days. No jobs, no Augie.']],
+      war:[['sal','The skuas? Of all the birds on this shore?'],['sal','No jobs. No Augie. Ten bucks makes it right. Maybe.']] } };
+  function tradeSalArrived(k){ const D=W.don, S=D.sal, t=trS();
+    if(k==='skua'){ talk([['sal','Psst. Yous two. You been selling to Augie, huh?'],['sal','Word gets around. The skuas at the Inlet heard.'],['me',()=>me().gull?'Skuas? Who are they?':'The skuas. Great.'],
+        ['sal','They rob birds in the air. That’s their whole business.'],['sal','The Don wants a word. Roof of the Pelican.']], ()=>{ S.mode='home'; t.riv=2; haulSave(); hudJob(true);
+        toast('The skuas from the Inlet','A gang of sea birds that rob other birds in the air. The Don wants a word: the roof of the Hotel Pelican.'); }); return; }
+    const N=t.news; t.news=null; const L=N && DON_NEWS[N.what] && DON_NEWS[N.what][N.r], Q=L ? L.slice() : [['sal','The Don says hello.']];
+    if(N && N.q) Q.splice(1, 0, ['sal','His words: “'+N.q+'”']);
+    talk(Q, ()=>{ S.mode='home'; haulSave(); hudJob(true); if(donCold()) toast('The Don’s gone cold', t.don==='war' ? 'No jobs and no fence until you put ten dollars on his table.' : t.owe ? 'A '+money(t.owe)+' fine on his table, and it never happened.' : 'No jobs and no fence for two game days.'); }); }
+  function donSkuaTalk(){ const t=trS();
+    talk([['don','Sit. You heard about the skuas.'],['don','Birds who never caught a fish in their lives. They wait for yours.'],['nicky','I seen ’em take a sardine right out of a gull’s mouth.'],
+      ['don','Under my wing, nobody touches you. The family takes thirty, instead of twenty.'],['don','Or you fly on your own. Your business. Your risk.'],['don','Think it over. I’m not going anywhere.']],
+      ()=>{ t.riv=3; if(!t.path) t.path='alone'; haulSave(); hudJob(true); toast('The family’s terms','Stand by the Don to choose: his protection (the cut goes to 30%), or on your own. Or hire a crew: the pigeon coop on the roof by the pipe.'); }); }
+
+  // ---------- the panels: the Don's terms, the coop, the Captain ----------
+  function skuaOffers(){ const L=fenceOffers(); return L.map(l=>({id:l.id, n:l.n, c:Math.round(l.c*TRD.SKUA_PAY/5)*5})); }
+  function tpDrawMore(kind, key){ const H=W.haul, t=trS(); let h='';
+    if(kind==='don'){ const cold=donCold();
+      h+='<h3>Don Pellicano</h3><i>The family’s terms</i><p class="bal">You fly '+pathName(t)+'.<br>The family’s cut at Augie’s: <b>'+Math.round(tradeCut()*100)+'%</b>'
+        +(cold ? '<br>'+(t.don==='war' ? 'He isn’t doing business with you: ten dollars makes it right.' : t.owe ? 'A '+money(t.owe)+' fine is on his table.' : 'He isn’t doing business with you for now.') : '')+'</p>';
+      h+='<button data-k="1"'+(cold ? ' disabled' : '')+'>'+key(1)+(t.path==='prot' ? 'Drop the protection · the skuas again, and 20% from tomorrow' : 'Take the family’s protection · 30% or so'+(t.crew ? ' (your crew goes home)' : ''))+'</button>';
+      h+='<button data-k="2">'+key(2)+'“What about these skuas?”</button>';
+      if(cold && (t.don==='war' || t.owe)){ const c=t.owe ? t.owe : TRD.WAR; h+='<button data-k="3"'+(purse()>=c ? '' : ' disabled')+'>'+key(3)+'Put '+money(c)+' on his table</button>'; }
+      h+='<small>'+(t.path==='alone' ? 'On your own, a skua may come after what you carry. ' : '')+'A crew of your own: the coop on the roof by the pipe.</small>'; }
+    else if(kind==='coop'){ const n=t.crew|0, due=n ? Math.max(0, TRD.DAY-(t.clk-t.paidAt)) : 0;
+      h+='<h3>The Rooftop Boys</h3><i>Pigeons for hire, by the pipe · flat caps, no questions</i>';
+      h+='<p class="bal">Your crew: <b>'+n+' of '+TRD.CREW+'</b>'+(n ? '<br>Wages: '+money(n*TRD.WAGE)+' a day, from the old pocket · next in '+Math.ceil(due/60)+' min' : '')+'</p>';
+      h+='<button data-k="1"'+(n<TRD.CREW && purse()>=TRD.SIGN ? '' : ' disabled')+'>'+key(1)+(n>=TRD.CREW ? 'That’s the whole coop' : 'Hire a pigeon · '+money(TRD.SIGN)+' now, '+money(TRD.WAGE)+' a day'+(t.path==='prot' ? ' (no more protection)' : ''))+'</button>';
+      h+='<button data-k="2"'+(n ? '' : ' disabled')+'>'+key(2)+'Let one go</button>';
+      h+='<button data-k="3">'+key(3)+'“What can you boys do?”</button>';
+      h+='<small>Each one carries one more thing in the sack, and chases off skuas. The Don will hear about it.</small>'; }
+    else if(kind==='skua'){ const L=skuaOffers(), tot=L.reduce((a,l)=>a+l.c,0);
+      h+='<h3>'+SKB.name+'</h3><i>Runs the Inlet · buys anything, asks nothing</i>';
+      if(L.length) h+='<ul>'+L.map(l=>'<li><span>'+esc(cap1(mvName(l.id)))+'</span><b>'+money(l.c)+'</b></li>').join('')+'</ul>'; else h+='<p class="bal">Nothing in the sack. He’s not interested in conversation.</p>';
+      h+='<button data-k="1"'+(L.length ? '' : ' disabled')+'>'+key(1)+(L.length ? 'Sell him the sack · '+money(tot)+', no cut' : 'Nothing to sell')+'</button>';
+      h+='<button data-k="2">'+key(2)+'“What’s your beef with the Don?”</button>';
+      if(W.trade && W.trade.toll) h+='<button data-k="3"'+(purse()>=W.trade.toll ? '' : ' disabled')+'>'+key(3)+'Pay his toll · '+money(W.trade.toll)+'</button>';
+      h+='<small>'+(W.trade && W.trade.toll ? 'Leave without paying, and a skua comes after you. ' : '')+'The Don will hear about it. He usually does.</small>'; }
+    return h; }
+  function tpActMore(kind, k){ const D=W.don, t=trS(), H=W.haul; if(!D || D.talk) return true;
+    if(kind==='don'){ if(k===1){ if(donCold()) return true;
+        if(t.path==='prot'){ t.path='alone'; talk([['don','Your choice. The sky’s a big place.'],['don','The family’s piece stays the same till tomorrow. That’s how it works.'],['nicky','Watch your tail feathers.']]); }
+        else { const had=t.crew|0, r=npcRespond('don','protection')||'welcome'; t.pc=r==='squeeze' ? 0.35 : TRD.PROT; t.path='prot'; t.protUntil=t.clk+TRD.DAY; t.crew=0; crewSync(); const nr=npcRespond('nicky','protection_paid');
+          talk([['don', npcLine('don', r)||'Good. Under my wing, nobody touches you.'],['nicky', npcLine('nicky', nr)||'Anybody bothers yous, they bother me.'],...(had ? [['don','And send those pigeons home. I don’t need competition.']] : [])]); }
+        haulSave(); tpDraw(); hudHaul(true); return true; }
+      if(k===2){ talk([['don','The skuas work the Inlet. Rum boats come in, they take a piece. Birds fly by, they take a piece.'],['don','Me, I take a piece too. But I give something back.'],['nicky','Like me.']]); return true; }
+      if(k===3 && (t.don==='war' || t.owe)){ const c=t.owe ? t.owe : TRD.WAR; if(purse()<c) return true; H.cents-=c; oldFix(H); t.owe=0; if(t.don==='war'){ t.don='squeeze'; t.trib=0.2; }
+        haulSave(); hudHaul(true); if(W.au) sfxCoin(c); talk([['don','Good. Now we understand each other.'],['don', t.don==='squeeze' ? 'Twenty off every sale from now on. For my trouble.' : 'Business as usual. Augie! They’re friends again.']]); tpDraw(); return true; }
+      return false; }
+    if(kind==='coop'){ if(k===1){ if((t.crew|0)>=TRD.CREW || purse()<TRD.SIGN) return true; H.cents-=TRD.SIGN; oldFix(H);
+        const fresh=t.path!=='crew'; t.crew=(t.crew|0)+1; t.hired++; if(fresh){ t.path='crew'; t.paidAt=t.clk; } crewSync(); haulSave(); hudHaul(true); if(W.au) sfxCoo();
+        coopSay(t.crew===1 ? 'First one’s always the best one. Where to, boss?' : anyOf(['Another one! We’re a gang now.','Reporting for duty.','Who do we gotta scare?']));
+        if(fresh && !t.crewKnown){ t.crewKnown=1; setTimeout(()=>{ if(W.on) donHears('crew'); }, 1000); }
+        if(t.crew===1) toast('★ A crew of your own','A pigeon in a flat cap, at a dollar a day. Each one carries one more thing, and chases off skuas. The Don will hear about it.');
+        tpDraw(); return true; }
+      if(k===2){ if(!(t.crew>0)) return true; t.crew--; if(!t.crew && t.path==='crew') t.path='alone'; crewSync(); haulSave(); hudHaul(true); coopSay('No hard feelings, boss.'); tpDraw(); return true; }
+      if(k===3){ coopSay('We carry. We watch your back. A skua comes, we chase him off.'); setTimeout(()=>coopSay('A buck a day each. We eat a lot of bread.'), 2600); return true; }
+      return false; }
+    if(kind==='skua'){ const T0=W.trade; if(k===3 && T0 && T0.toll){ if(purse()<T0.toll) return true; H.cents-=T0.toll; oldFix(H); T0.toll=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(200);
+        talk([['skua', anyOf(['Pleasure. Fly safe, sport.','See? Easy. The Inlet’s friendly to friends.'])]]); tpDraw(); return true; }
+      if(k===1) skuaSell(); else if(k===2) talk([['skua','The Don? He takes a piece of everything, and calls it protection.'],['skua','I take a piece of everything, and call it what it is.'],['me',()=>me().gull?'Honest. In a way.':'At least you’re upfront.']]); else return false; return true; }
+    return false; }
+  function skuaMeet(){ const t=trS(), T0=W.trade, r=npcRespond('skuaboss','meet',{prot:t.path==='prot'}), line=npcLine('skuaboss', r);
+    if(line) sayAt(mobAt.skua, line, 3.4, 'bird', 'mob:skua');
+    if(r==='chase' || r==='test'){ T0.dare=1; T0.skuaNext=W.t+8; } else if(r==='shakedown') T0.toll=200; tpDraw(); }
+  function coopSay(s){ const C=W.trade && W.trade.coop; if(C) sayAt(()=>[C.x, C.y+26, C.z], s, 2.8, 'bird', 'coop'); }
+  function skuaSell(){ const H=W.haul, t=trS(), L=skuaOffers(); if(!L.length) return;
+    let r=npcRespond('skuaboss','offer',{crew:t.crew, heat:t.heat})||'deal';
+    if(r==='rob' && t.crew>=2 && Math.random()<0.5) r='lowball';
+    if(r==='deal' && donCold()) r='lowball';   // (he knows when the Don has turned his back on a bird)
+    if(r==='rob'){ H.sack=[]; t.robbed++; haulSave(); hudHaul(true);
+      talk([['skua', npcLine('skuaboss', r)||'Thanks for the delivery.'],['me',()=>me().gull?'Hey! You gotta pay for that!':'That’s robbery!'],['skua','That’s the Inlet, kid. Next time bring friends.']]); tpDraw(); return; }
+    const f=r==='lowball' ? 0.8 : 1, c=Math.round(L.reduce((a,l)=>a+l.c,0)*f); let heat=0; for(const l of L){ glutAdd(l.id); heat+=MARVELS[l.id].heat; }
+    H.sack=[]; oldPay(H, c); t.sold+=L.length; t.take+=c; t.skuaN++; t.heat=clamp(t.heat+heat,0,100); haulSave(); hudHaul(true); if(W.au) sfxCoin(c);
+    talk([['skua', npcLine('skuaboss', r) || (r==='lowball' ? 'Eighty cents on the dollar. Take it or swim home.' : 'No cut. No questions. Pleasure.')],['me',()=>me().gull?'Don’t tell the Don.':'This never happened.']]);
+    if(Math.random()<0.5+t.heat/200) setTimeout(()=>{ if(W.on) donHears('rival', c); }, 3000);
+    tpDraw(); }
+
+  // ---------- the build: Augie on the terrace, the coop by the pipe, the Captain at the Inlet ----------
+  function coopSpot(){ let best=null, bd=1e9;
+    for(let x=420;x<=1180;x+=20) for(let z=-80;z>=-520;z-=20){ if(groundKind(x,z)!=='roof') continue; const g=groundAt(x,z); if(g<MAP.TOWN_Y+40 || g>MAP.TOWN_Y+260) continue;
+      let flat=true; for(const [dx,dz] of [[-18,-14],[18,-14],[-18,14],[18,14]]) if(groundKind(x+dx,z+dz)!=='roof' || Math.abs(groundAt(x+dx,z+dz)-g)>0.5){ flat=false; break; }
+      if(!flat) continue; const d=Math.hypot(x-PORT.x, z+120); if(d<bd){ bd=d; best=[x,g,z]; } }
+    return best; }
+  function makeCoop(){ return mobSolid([ pt(BOX(36,20,22), bwM(0,10,0,1), 0x8a6238), pt(BOX(40,1.6,26), bwM(0,21.5,0, 1,1,1, 0.18,0,0), 0x5a3a22),
+    pt(BOX(30,12,0.6), bwM(0,11,11.2,1), 0x2a2420), pt(BOX(36,1,6), bwM(0,4,13.5,1), 0x6a4a2a), pt(BOX(0.8,12,0.8), bwM(-8,11,11.6,1), 0x8a6238), pt(BOX(0.8,12,0.8), bwM(8,11,11.6,1), 0x8a6238),
+    pt(CYL(0.5,0.5,40,6), bwM(0,24,15, 1,1,1, 0,0,Math.PI/2), 0x5a3a22), pt(CYL(0.6,0.6,10,6), bwM(-19,19,15,1), 0x5a3a22), pt(CYL(0.6,0.6,10,6), bwM(19,19,15,1), 0x5a3a22) ]); }
+  function buildTrade(){ const T0=W.trade={ crew:[], chase:null, snoop:null, coop:null, boss:null, skuaNext:W.t+25, snoopNext:W.t+10, newsT:W.t+8, saveT:W.t+10, bars:-1, roofSaid:0 };
+    tpShow(null); AUG.mood=null; AUG.hello=false; trS();
+    const D=W.don; if(NOW() || !D) return;
+    buildAugie();
+    // the Captain, on rum crates at the end of the boards, and the boat they came off
+    const y=groundAt(SKB.x, SKB.z), cr=makeCrates(); cr.position.set(SKB.x, y, SKB.z); cr.rotation.y=-0.4; D.root.add(cr);
+    const bs=makeSkua(true); bs.root.position.set(SKB.x+4, y+16, SKB.z+1); bs.root.rotation.y=-1.9; D.root.add(bs.root); T0.boss={x:SKB.x, y, z:SKB.z, M:bs};
+    for(const [dx,dz,ry] of [[30,-16,-2.4],[-24,18,-1.2]]){ const m=makeSkua(false); m.root.position.set(SKB.x+dx, y+(dx>0?0:11), SKB.z+dz); m.root.rotation.y=ry; D.root.add(m.root); }
+    const boat=makeRumBoat(); boat.position.set(MAP.INLET_X+60, -2, 520); boat.rotation.y=0.3; D.root.add(boat); T0.boat=boat;
+    mobAt.skua=()=>[SKB.x, y+42, SKB.z];
+    // the coop, and four pigeons on it: as many as are hired fly with the birds
+    const sp=coopSpot(); if(sp){ const c=makeCoop(); c.position.set(sp[0], sp[1], sp[2]); c.rotation.y=0; D.root.add(c); T0.coop={x:sp[0], y:sp[1], z:sp[2]+12}; }
+    for(let i=0;i<TRD.CREW;i++){ const M=makeCrewBird(i); D.root.add(M.root); T0.crew.push(M); }
+    crewSync(true); }
+  // where each pigeon is: with the birds if hired, on the coop if not
+  function crewSync(snap){ const T0=W.trade; if(!T0 || !T0.crew.length) return; const n=trS().crew|0, C=T0.coop;
+    T0.crew.forEach((M,i)=>{ M.hired=i<n; if((!M.hired || snap) && C){ M.x=C.x-12+i*8; M.y=C.y+22.5; M.z=C.z-10; M.hd=0; M.root.position.set(M.x,M.y,M.z); M.root.rotation.y=0; wingsTo(M,false,0); } M.root.visible=M.hired || !!C; }); }
+  function crewTick(dt){ const T0=W.trade, B=me(), r=B.r, t=W.t, air=B.mode==='air', sn=Math.sin(r.head), cs=Math.cos(r.head);
+    T0.crew.forEach((M,i)=>{ if(!M.hired){ M.root.visible=!!T0.coop && !IN.room; if(M.root.visible){ M.head.rotation.x=Math.max(0,Math.sin(t*2.1+i))*0.25; } return; }
+      M.root.visible=!IN.room; if(IN.room) return;
+      const side=i%2 ? 1 : -1, row=i<2 ? 1 : 2; let tx, ty, tz;
+      if(air){ tx=r.x-sn*30*row+cs*side*24*row; tz=r.z-cs*30*row-sn*side*24*row; ty=r.y+5*row; }
+      else { const a=r.head+Math.PI+side*(0.5+0.35*row), d=20+9*row; tx=r.x+Math.sin(a)*d; tz=r.z+Math.cos(a)*d; ty=groundAt(tx,tz)+0.2; }
+      const dx=tx-M.x, dy=ty-M.y, dz=tz-M.z, d3=Math.hypot(dx,dy,dz);
+      if(d3>1600){ M.x=tx; M.y=ty; M.z=tz; } else if(d3>0.3){ const sp=Math.min(d3/dt, 120+d3*3.2); M.x+=dx/d3*sp*dt; M.y+=dy/d3*sp*dt; M.z+=dz/d3*sp*dt; }
+      const g=groundAt(M.x,M.z); if(d3>20 && M.y<g+10) M.y=g+10;
+      const fly=air || d3>4; if(Math.hypot(dx,dz)>2) M.hd+=wrapA(Math.atan2(dx,dz)-M.hd)*Math.min(1,6*dt); else M.hd+=wrapA(r.head-M.hd)*Math.min(1,4*dt);
+      wingsTo(M, fly, t+i, 15); M.body.position.y=fly ? Math.sin(t*13+i)*0.8 : 0;
+      M.root.position.set(M.x, M.y, M.z); M.root.rotation.y=M.hd; }); }
+
+  // ---------- a skua after what they carry ----------
+  function skuaSpawn(){ const T0=W.trade, D=W.don, B=me(), r=B.r, M=makeSkua(false); D.root.add(M.root);
+    const fromE=r.x<MAP.INLET_X-900 ? 1 : -1, x=r.x+fromE*700, y=r.y+90, z=r.z+R1(-220,220);
+    T0.chase={M, x, y, z, vx:-fromE*120, vy:0, vz:0, t:0, near:0, mode:'chase', offT:0, cT:0};
+    wingsTo(M,true,0); if(W.au) sfxCoo();
+    sayAt(()=>{ const C=W.trade && W.trade.chase; return C ? [C.x, C.y+20, C.z] : [r.x,r.y,r.z]; }, anyOf(['Nice sack, kid. Hand it over!','Toll bridge, pal! Pay up!','The Inlet says hello!','Whatcha carrying, sweetheart?']), 2.6, 'bird', 'skua');
+    hint(isTouch ? 'A skua! Fly fast, dive, or get to the Don’s roof' : 'A skua! Hold Shift to fly fast, dive, or get to the Don’s roof');
+    setTimeout(()=>{ const O=mate(); if(W.on && O && W.trade && W.trade.chase) say(O, O.gull ? 'Skua! Six o’clock!' : 'Tony! Skua on our tail!', 2.2); }, 1200); }
+  function skuaOff(why){ const C=W.trade.chase; if(!C || C.mode!=='chase') return; C.mode='off'; C.offT=0; W.trade.skuaNext=W.t+R1(90,160);
+    const at=()=>{ const K=W.trade && W.trade.chase; return K ? [K.x, K.y+20, K.z] : [0,0,0]; };
+    if(why==='crew'){ burst(C.x, C.y+10, C.z, 0x9aa4b4, 12, 30, 0.5, 3); coopSayAt(anyOf(['Beat it, featherbrain!','Not on our watch!','Go rob a seagull!']), C); sayAt(at, 'Ow! Okay! Okay!', 2.2, 'bird', 'skua'); }
+    else if(why==='don'){ sayAt(at, 'Pellicano’s roof. Forget it.', 2.4, 'bird', 'skua'); setTimeout(()=>{ if(W.don) sayAt(mobAt.nicky, 'That’s right. Keep flying.', 2.4, 'bird', 'mob:nicky'); }, 1400); }
+    else if(why==='rob'){ sayAt(at, anyOf(['Thanks, pal!','Pleasure doing business!','See ya at the Inlet!']), 2.4, 'bird', 'skua'); }
+    else sayAt(at, anyOf(['Ah, forget it. Too fast.','Next time, kid.','You can’t fly forever!']), 2.4, 'bird', 'skua'); }
+  function coopSayAt(s, C){ sayAt(()=>[C.x+12, C.y+10, C.z], s, 2.2, 'bird', 'crew'); }
+  function skuaRob(){ const H=W.haul, t=trS(), B=me();
+    if(H.sack.length){ let bi=0; H.sack.forEach((k,i)=>{ if(MARVELS[k].p27>MARVELS[H.sack[bi]].p27) bi=i; }); const id=H.sack.splice(bi,1)[0]; toast('Robbed!','The skua made off with '+mvName(id)+', the best thing in the sack.'); }
+    else { const c=Math.min(500, Math.floor((H.cents|0)*0.25)); H.cents-=c; oldFix(H); toast('Robbed!','The skua made off with '+money(c)+' of old money.'); }
+    t.robbed++; haulSave(); hudHaul(true); if(W.au) sfxCoo(); say(B, B.gull ? anyOf(['Hey! Come back here!','That bum!']) : anyOf(['My stuff! You crook!','Tony! He took it!']), 2.4); skuaOff('rob'); }
+  function skuaChaseTick(dt){ const T0=W.trade, C=T0.chase; if(!C) return; const B=me(), r=B.r, M=C.M; C.t+=dt;
+    if(C.mode==='chase'){
+      const bv=B.mode==='air' ? B.v : 0, bx=Math.sin(r.head)*bv, bz=Math.cos(r.head)*bv, by=B.mode==='air' ? B.vy||0 : 0;
+      const tx=r.x+bx*0.35, ty=r.y+by*0.35+4, tz=r.z+bz*0.35, dx=tx-C.x, dy=ty-C.y, dz=tz-C.z, d=Math.hypot(dx,dy,dz)||1, V=TRD.SKUA_V;
+      const k=Math.min(1, 2.2*dt); C.vx+=(dx/d*V-C.vx)*k; C.vy+=(dy/d*V-C.vy)*k; C.vz+=(dz/d*V-C.vz)*k;
+      const dist=Math.hypot(r.x-C.x, r.y-C.y, r.z-C.z); if(dist<26) C.near+=dt; else C.near=Math.max(0, C.near-0.6*dt);
+      const D=W.don, dDon=D ? Math.hypot(D.x-r.x, D.z-r.z) : 1e9;
+      if(C.near>=2.5) skuaRob();
+      else if(IN.room || GATE.ph || W.cover) skuaOff('lost');
+      else if(B.mode!=='air' && dDon<170 && Math.abs(B.g-D.y)<14 && !donCold()) skuaOff('don');
+      else if(C.t>40 || dist>1300) skuaOff('lost');
+      else if((trS().crew|0)>0 && dist<420 && (C.cT+=dt)>=1){ C.cT=0; if(Math.random()<0.15*trS().crew) skuaOff('crew'); }
+    } else { C.offT+=dt; const fx=MAP.INLET_X-C.x; C.vx+=((fx>0?1:-1)*240-C.vx)*Math.min(1,dt); C.vy+=(70-C.vy)*Math.min(1,dt); C.vz*=0.98;
+      if(C.offT>7){ unparent(M.root); T0.chase=null; return; } }
+    C.x+=C.vx*dt; C.y+=C.vy*dt; C.z+=C.vz*dt; const g=groundAt(C.x,C.z); if(C.y<g+12) C.y=g+12;
+    M.root.position.set(C.x, C.y, C.z); M.root.rotation.y=Math.atan2(C.vx, C.vz); wingsTo(M, true, W.t, 16); }
+
+  // ---------- the revenue man, when things get warm ----------
+  function snoopTick(dt){ const T0=W.trade, D=W.don, t=trS(), B=me(), r=B.r;
+    if(!T0.snoop){ if(t.heat>=TRD.SNOOP && !D.agent && W.t>=T0.snoopNext && t.snoopD!==goldDay()){ t.snoopD=goldDay(); const A=makeAgent(); A.x=D.x+R1(-180,180); A.z=150; A.y=MAP.DECK_Y; A.x0=A.x; A.dir=1; A.ph=0; A.write=0; A.hatless=false; A.leaveT=0; A.hd=0;
+        A.root.position.set(A.x, A.y, A.z); D.root.add(A.root); T0.snoop=A; } return; }
+    const A=T0.snoop; let walk=0; if(t.heat<15 && !A.hatless){ A.hatless=true; A.leaveT=4.5; A.gone=1; }
+    if(A.hatless){ A.leaveT+=dt; if(A.leaveT<4.5){ A.arms[0].rotation.x=-2.6+Math.sin(W.t*12)*0.35; } else { walk=1; A.hd=Math.PI; A.z-=16*dt; if(A.z<10){ A.z=10; A.hd=-Math.PI/2; A.x-=16*dt; } }
+      if(A.leaveT>30 && camera.position.distanceTo(A.root.position)>900){ unparent(A.root); T0.snoop=null; T0.snoopNext=W.t+60; return; } }
+    else if(A.write>0){ A.write-=dt; A.arms[1].rotation.x=-1.25; A.arms[0].rotation.x=-0.9; A.head.rotation.x=0.32; }
+    else { walk=1; A.x+=A.dir*14*dt; A.hd=A.dir>0?Math.PI/2:-Math.PI/2; if(Math.abs(A.x-A.x0)>200){ A.dir*=-1; A.write=R1(2.5,4.5); } else if(Math.random()<dt*0.05) A.write=R1(2,4); }
+    if(walk){ A.ph+=dt*6.3; const s=Math.sin(A.ph); A.legs[0].rotation.x=s*0.55; A.legs[1].rotation.x=-s*0.55; A.arms[0].rotation.x=-s*0.45; A.arms[1].rotation.x=A.hatless?s*0.45:-0.5; A.head.rotation.x=0; A.body.position.y=Math.abs(Math.cos(A.ph))*0.9; }
+    else { A.legs[0].rotation.x*=0.8; A.legs[1].rotation.x*=0.8; A.body.position.y=0; }
+    A.root.position.set(A.x, A.y, A.z); A.root.rotation.y=A.hd;
+    if(!A.hatless && B.mode==='air' && !W.cover){ const top=A.y+44, feet=r.y-HOVER_H;
+      if(Math.hypot(r.x-A.x, r.z-A.z)<20 && feet-top>-8 && feet-top<32){ A.hatless=true; A.leaveT=0; unparent(A.hat); burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
+        if(t.hatD!==goldDay()){ t.hatD=goldDay(); heatAdd(-25); } sayAt(()=>[A.x, A.y+52, A.z], anyOf(['My hat! The department will hear of this!','Birds! Even the birds are in on it!']), 2.8, 'ppl', 'snoop'); say(B, B.gull ? 'Go home, flatfoot.' : 'Nothing to see here, mister.', 2.2);
+        toast('The revenue man goes home','Hatless, and with nothing in his notebook. The heat’s off a little.'); }
+      else if(Math.hypot(r.x-A.x, r.z-A.z)<380 && W.t-(T0.snoopHint||-99)>14){ T0.snoopHint=W.t; hint('The revenue man: fly low over his head to send him home'); } } }
+
+  // ---------- the line on the screen, when nothing else is under way ----------
+  function tradeJob(){ const t=trS(), H=W.haul; if(!t || !H) return null;
+    if(NOW()) return H.sack.length ? {key:'pipe', text:'A sack of marvels · down the pipe to 1927 or 1929, to the Don’s fence', pin:[PORT.x, MAP.DECK_Y+20, PORT.z]} : null;
+    const D=W.don; if(!D) return null;
+    if(t.riv===2 && D.stage==='square') return {key:'skua', text:'The Don wants a word about the skuas · the Hotel Pelican’s roof', pin:[D.x, D.y+46, D.z]};
+    if((t.owe|0)>0 || t.don==='war') return {key:'cold', text:(t.owe ? 'A '+money(t.owe)+' fine' : money(TRD.WAR))+' on the Don’s table makes it right', pin:[D.x, D.y+46, D.z]};
+    if(H.sack.length && D.augie && (D.jobs>0 || D.stage==='square') && !fenceShut()) return {key:'fence', text:'Augie Gazza buys what’s in the sack · the Don’s terrace', pin:[D.augie.x, D.augie.y+30, D.augie.z]};
+    return null; }
+
+  // ---------- each frame ----------
+  function tradeTick(dt){ const H=W.haul, t=trS(), T0=W.trade; if(!H || !t || !T0 || !W.on) return;
+    t.clk+=dt; t.heat=Math.max(0, t.heat-dt*TRD.COOL);
+    if(t.don==='freeze' && t.clk>=t.donUntil){ t.don=t.trib>=0.2 ? 'squeeze' : 'respect'; }
+    if((t.crew|0)>0 && t.clk-t.paidAt>=TRD.DAY){ t.paidAt+=TRD.DAY; const c=t.crew*TRD.WAGE;
+      if((H.cents|0)>=c){ H.cents-=c; oldFix(H); } else { t.crew--; if(!t.crew && t.path==='crew') t.path='alone'; crewSync(); toast('A pigeon quits','No wages, no pigeon. Keep some old money in the pocket for the boys: '+money(TRD.WAGE)+' a day each.'); }
+      haulSave(); hudHaul(true); }
+    const bars=NOW() ? -1 : Math.ceil(t.heat/20); if(bars!==T0.bars){ T0.bars=bars; hudHaul(); }
+    if(W.t>=T0.saveT){ T0.saveT=W.t+10; haulSave(); }
+    const D=W.don; if(NOW() || !D){ if(TP.kind) tpShow(null); return; }
+    const B=me(), r=B.r, gnd=B.mode!=='air', onRoof=gnd && Math.abs(B.g-D.y)<14 && Math.hypot(D.x-r.x, D.z-r.z)<170;
+    const A=D.augie, dA=A ? Math.hypot(A.x-r.x, A.z-r.z) : 1e9, dD=Math.hypot(D.x-r.x, D.z-r.z), friends=D.jobs>0 || D.stage==='square';
+    const C=T0.coop, dC=C ? Math.hypot(C.x-r.x, C.z-r.z)+Math.abs(B.g-C.y)*3 : 1e9, K=T0.boss, dK=K ? Math.hypot(K.x-r.x, K.z-r.z) : 1e9;
+    // Sal goes out: first with word of the skuas, then with whatever the Don made of the birds' doings
+    const S=D.sal; if(S.mode==='perch' && !D.talk && !W.cover && !IN.room && W.t>=T0.newsT){
+      if(t.riv===1 && t.clk-(t.rivT||0)>40 && D.stage==='square'){ S.mode='out'; S.kind='skua'; S.t=0; sfxCoo(); }
+      else if(t.news){ S.mode='out'; S.kind='news'; S.t=0; sfxCoo(); } }
+    // the panels: Augie, the Don's terms, the coop, the Captain (whichever they stand by)
+    let want=null; const busy=/^talk/.test(D.stage) || IN.room;
+    if(!busy){ if(onRoof && dA<50){ if(friends) want='fence'; else if(!AUG.hello){ AUG.hello=true; sayAt(augieAt, anyOf(['The Don don’t do business with strangers, kid.','Do the Don a favor first. Then we talk.']), 3, 'bird', 'mob:augie'); } }
+      else if(onRoof && dD<58 && D.stage==='square' && t.riv>=3) want='don';
+      else if(gnd && C && dC<52 && t.riv>=3) want='coop';
+      else if(gnd && K && dK<60 && t.riv>=2) want='skua'; }
+    if(want!==TP.kind){ if(TP.kind==='skua' && T0.toll){ T0.toll=0; T0.dare=1; T0.skuaNext=W.t+6; sayAt(mobAt.skua, anyOf(['Your funeral, sport.','No toll? See you in the air.']), 2.8, 'bird', 'mob:skua'); }
+      tpShow(want);
+      if(want==='fence' && !D.talk){ const m=augieMood(); if(AUG.said!==AUG.moodT){ AUG.said=AUG.moodT; const top=m.k;
+        sayAt(augieAt, m.r==='refuse_hot' ? (npcLine('augie','refuse_hot') || 'Too hot, kid. The revenue boys are crawling all over. Let it cool.') : !H.sack.length ? (t.sold ? 'Back again! What’d you bring me?' : 'Augie Gazza. The Don’s eye for shiny things. Bring me something nobody here’s ever seen.')
+          : (m.r==='premium' && Math.random()<0.5 && AUG_WOW[top]) || npcLine('augie', m.r) || anyOf(['Let’s have a look.','Put it on the trunk, kid.']), 3.4, 'bird', 'mob:augie'); } }
+      if(want) npcSize(want==='fence' ? 'augie' : want==='skua' ? 'skuaboss' : want==='don' ? 'don' : '');
+      if(want==='skua' && !T0.met){ T0.met=1; skuaMeet(); } }
+    else if(TP.kind) tpDraw();
+    if(t.riv===2 && onRoof && dD<130 && D.stage==='square' && !D.talk && !W.cover) donSkuaTalk();
+    if(want==='fence' && A) W.camFocus=[A.x, A.y+18, A.z]; else if(want==='skua') W.camFocus=[K.x, K.y+16, K.z]; else if(want==='coop') W.camFocus=[C.x, C.y+14, C.z];
+    // the skuas, the revenue man, the crew
+    if(!T0.chase && t.riv>=2 && (t.path!=='prot' || T0.dare) && B.mode==='air' && !IN.room && !GATE.ph && !W.cover && W.t>=T0.skuaNext && (T0.dare || ((H.sack.length || (H.cents|0)>=1000) && Math.random()<dt/90))){ T0.dare=0; skuaSpawn(); }
+    skuaChaseTick(dt); snoopTick(dt); crewTick(dt);
+    if(K){ const M=K.M; M.head.rotation.y=dK<300 ? clamp(wrapA(Math.atan2(r.x-K.x, r.z-K.z)+1.9),-1,1) : Math.sin(W.t*0.3)*0.6; }
+    if(A){ A.M.head.rotation.y=dA<300 ? clamp(wrapA(Math.atan2(r.x-A.x, r.z-A.z)-0.35),-1.1,1.1) : Math.sin(W.t*0.4)*0.7; A.M.body.position.y=Math.abs(Math.sin(W.t*1.7))*0.3; } }
+  const AUG_WOW={ radio:'Music out of a box no bigger than a sandwich? No tubes? No wires?', calc:'It does sums. In the sunlight. Without a crank. I’ll go a little over for this.',
+    watch:'It don’t tick. It hums. And no winding? Get outta here.', pens:'A pen with no nib and no ink bottle. Huh. I’ll take ’em.', nylon:'That ain’t silk. That’s better than silk. The dames’ll go crazy.',
+    hooch:'The real stuff, sealed. Not bathtub gin. Nice.', torch:'A flashlight. I got flashlights, kid.' };
+  const TRADE_CSS=PAWN_CSS.replace(/\.pawn/g,'.tpan')+`
+  #acw .pawn h4{margin:8px 0 5px;font:700 13px/1.2 "Bodoni Moda",serif;color:#17382c;border-top:2px solid #141016;padding-top:6px;}
+  #acw .tpan .bal b{color:#a3301f;}
+  `;
 
   // ---------- WHO THEY ARE: a nature for everyone on the boards ----------
   // Each person has one of the nine Enneagram types, for what they want, and one of the sixteen Myers-Briggs types, for how they
@@ -128900,7 +129413,7 @@ const ACW=(function(){
     const th=o.thing, nm=th ? String(th.name).replace(/^(a |an |some |half a |somebody’s )/,'') : null;
     return { stim, own:!!o.own, era, lt:mi.lt, e:mi.e, kid:mi.kid, gull:gl, ag:mi.mem[gl?'G':'V']>(stim==='n'?1:0) || o.again,
       pal:o.pal || null, fame:TODAY() && _fame, food:o.food ? String(o.food.name).replace(/^(a |an |some |half a )/,'') : (th && th.food ? nm : null),
-      thing:nm, isFood:th ? !!th.food : null }; }
+      thing:nm, isFood:th ? !!th.food : null, marvel:o.marvel||null, price:o.price||null }; }
   function lineOk(tg, c){ let st=0, stOk=false, er=0, erOk=false, en=0;
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
@@ -128923,7 +129436,7 @@ const ACW=(function(){
     if(!ok.length) return null; let v=Math.random()*t, pick=ok[ok.length-1][0]; for(const [l,w] of ok){ v-=w; if(v<=0){ pick=l; break; } }
     _recent.push(pick.s); if(_recent.length>14) _recent.shift();
     return pick.s.replace(/\{(\w+)\}/g, (m,k)=>k==='bird' ? (c.gull?'gull':'crow') : k==='Bird' ? (c.gull?'Gull':'Crow') : k==='acc' ? (c.gull?'sunglasses':'a scarf')
-      : k==='pal' ? (c.pal||'Hey') : k==='food' ? (c.food||'lunch') : k==='thing' ? (c.thing||'lunch') : m); }
+      : k==='pal' ? (c.pal||'Hey') : k==='food' ? (c.food||'lunch') : k==='thing' ? (c.thing||'lunch') : k==='marvel' ? (c.marvel||'thing') : k==='price' ? (c.price||'a dollar') : m); }
 
   // ---------- THE ENGINE: who notices, what they do, who answers ----------
   const MIND={ t:0, q:[], lineT:0, tossT:0, readT:0, still:0, talk:[], film:[], chase:[], fly:[], warnT:-99, caughtT:-99 };
@@ -128945,18 +129458,21 @@ const ACW=(function(){
     if(o.delay){ const d=o.delay; o.delay=0; mindLater(d, ()=>mindReact(q, stim, o)); return null; }
     const M=MIND, B=me(), mi=mindOf(q), gl=B.gull?'G':'V';
     if(stim==='n') mi.mem[gl]++;
-    let act=o.act || mindChoose(q, mi, stim, o);
+    // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
+    let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
+    if(!act) act=mindChoose(q, mi, stim, o);
     if(act==='toss'){ const F=mindFoods(); let t=0; for(const k of F) t+=k.w; let v=Math.random()*t; o.food=F[F.length-1]; for(const k of F){ v-=k.w; if(v<=0){ o.food=k; break; } } }
     o.pal=mindPal(q);
     const c=mindCtx(q, mi, stim, o, B); c.peerish=!!o.peer;
     const did=act!=='none' ? mindAct(q, act, B.r.x, B.r.z) : false;
     mi.busy=W.t+(ACTS[act]||ACTS.none).d+2.5;
     // the words, more often from the outgoing (and the inward ones now and then only mutter)
-    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r') pr=1; if(o.peer) pr*=0.75;
+    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
       if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35); }
     // and what follows from it
+    if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
     if(act==='film' && did && mi.e===3 && !mi.kid && !mi.paid && !M.film.some(f=>f.q===q)) M.film.push({q, still:0, t0:q.act.t0});
     if(act==='chase' && did && !mi.kid){ M.chase.push({q, t0:q.act.t0}); mindWarn(q, mi, B); }
@@ -129018,7 +129534,7 @@ const ACW=(function(){
   // an Eight on the run: caught on the ground, the bird loses a snack
   function chaseTick(){ const M=MIND, B=me(); for(let i=M.chase.length-1;i>=0;i--){ const c=M.chase[i], q=c.q; if(!q.act || q.act.t0!==c.t0 || W.t>q.act.t1+0.3){ M.chase.splice(i,1); continue; }
       if(B.mode==='air' || W.t<M.caughtT) continue; pplPos(q,_mf); if(Math.hypot(_mf.x-B.r.x,_mf.z-B.r.z)<30){ M.chase.splice(i,1); mindCaught(q, B); } } }
-  function mindCaught(q, B){ const m=mindOf(q), H=W.haul, c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6;
+  function mindCaught(q, B){ const m=mindOf(q), H=W.haul; if(marvelGrabbed(q, m, B)) return; const c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6;
     const had=H && H.food>0; if(had){ H.food--; haulSave(); hudHaul(true); burst(B.r.x, B.r.y+4, B.r.z, 0xe8c890, 10, 34, 0.5, 3); }
     const line=mindLine(had ? CAUGHT_P : CAUGHT_NONE_P, c); if(line) mindSay(q, line, 'ppl', 0.15);
     say(B, PICK_M(BIRD_LINES[(had?'caught':'broke')+(B.gull?'G':'V')]), 2);
@@ -129080,6 +129596,144 @@ const ACW=(function(){
       // (a few at a time: not the whole crowd in one breath)
       if(stim && started<2 && W.t>=m.busy && (stim!=='n' || Math.random()<(d<40?0.85:0.55))){ started++; mindReact(q, stim); }
       if(!readDone && M.still>=1 && W.t>=M.readT && !m.kid && !m.read && d<50 && q.pose!==4){ readDone=true; mindRead(q, B); } } }
+  // ---------- DRIVES: eight feelings under every nature, and what moves them ----------
+  // The nine natures and the letter-sets of g_mind are read here as a spectrum of eight drives: fear, greed, trust, anger,
+  // wonder, pride, duty and warmth. Each nature rests somewhere on them (a worrywart high in fear and duty, a tough customer
+  // high in anger and pride); each of its four letters leans it a little; and what happens (a marvel on the boards, the birds
+  // hiring their own crew, a sale to the skuas) pushes the drives, by a fixed amount and in proportion to what the person
+  // already is:   feeling = rest + letters + push + (stretch × rest), held between 0 and 1.
+  // Every possible response leans on the same eight. The closer a response matches the feeling, the likelier it is
+  // (exp(3 × match), shared out): a soft choice, never a sure one, so the same Don can be generous one day and sore the next.
+  // The numbers come from a simulation of the townspeople and the gangsters run for this game (HISTORY.md, "The trade").
+  // Order of the eight: fear, greed, trust, anger, wonder, pride, duty, warmth.
+  const DRV_REST={1:[0.3,0.1,0.35,0.55,0.2,0.45,0.95,0.3], 2:[0.4,0.1,0.55,0.15,0.25,0.3,0.5,0.95], 3:[0.25,0.55,0.45,0.25,0.4,0.95,0.3,0.4], 4:[0.4,0.3,0.25,0.3,0.8,0.5,0.15,0.6], 5:[0.4,0.15,0.2,0.1,0.9,0.25,0.25,0.15], 6:[0.85,0.2,0.25,0.35,0.25,0.2,0.75,0.45], 7:[0.1,0.4,0.65,0.15,0.95,0.4,0.15,0.6], 8:[0.05,0.65,0.2,0.8,0.25,0.8,0.3,0.25], 9:[0.2,0.1,0.75,0.05,0.2,0.1,0.25,0.55]};
+  const DRV_TILT={E:[-0.05,0,0.03,0.03,0.04,0.06,0,0.06], I:[0.05,0,-0.03,-0.03,0.02,-0.04,0.02,-0.05], S:[0.02,0.04,0,0,-0.1,0,0.07,0], N:[0,-0.03,0,0,0.12,0,-0.07,0], T:[0,0.06,-0.05,0.06,0,0.04,0,-0.12], F:[0.04,-0.04,0.04,-0.05,0,0,0,0.12], J:[0.04,0,0,0.03,-0.04,0,0.12,0], P:[-0.03,0.03,0.04,-0.02,0.07,0,-0.12,0]};
+  const DRV_TRIG={
+    marvel_seen:{add:[0.05,0.05,-0.15,0,0.1,0,0.1,0], mul:[0.15,0.3,-0.05,0.1,0.6,0.1,0.15,0.05]},
+    cop_near:{add:[0.15,-0.3,0.05,0,-0.1,-0.05,-0.05,-0.1], mul:[0.3,-0.1,-0.1,0.05,-0.05,-0.05,0.15,-0.1]},
+    crash_news:{add:[0.25,0.1,-0.05,0.05,-0.15,-0.15,0.05,0.05], mul:[0.4,0.3,-0.3,0.2,-0.2,-0.2,0.1,0.1]},
+    marvel_offered:{add:[0.15,0.35,-0.1,0,0.1,0.1,-0.05,0], mul:[0.15,0.4,-0.05,0,0.2,0.2,0.15,0]},
+    repeat_kind:{add:[0.1,0.05,-0.1,0.05,-0.3,-0.15,0,0], mul:[0.2,0.1,0,0,-0.4,-0.2,0,0]},
+    heat_high:{add:[0.25,-0.05,-0.05,0,-0.05,0,0.05,0], mul:[0.3,0,0,0,0,0,0.1,0]},
+    protection_paid:{add:[-0.05,0.1,0.15,-0.1,0,0.1,0.05,0.1], mul:[-0.1,0.15,0.2,-0.2,0,0.15,0.1,0.15]},
+    crew_hired:{add:[0.05,0,-0.15,0.15,0.05,0.1,0,-0.05], mul:[0.1,0.1,-0.2,0.25,0,0.1,0,-0.1]},
+    rival_sale:{add:[0.05,0.05,-0.3,0.25,0,0.1,0.05,-0.15], mul:[0.1,0.1,-0.4,0.35,0,0.15,0.1,-0.2]},
+    grudge:{add:[0,0,-0.2,0.15,0,0.05,0,-0.1], mul:[0,0,-0.2,0.15,0,0,0,-0.1]},
+    meet_protected:{add:[0.15,0.05,-0.1,0.1,0,0.1,0,0], mul:[0.25,0.1,0,0.15,0,0.1,0,0]},
+    meet_alone:{add:[-0.1,0.2,-0.05,0.05,0.1,0.05,0,-0.05], mul:[-0.2,0.3,0,0.1,0.1,0.05,0,-0.1]},
+    skua_offered:{add:[0.05,0.15,-0.05,0,0.1,0.1,0,0], mul:[0.1,0.25,0,0,0.1,0.1,0,0]},
+    escorted:{add:[0.3,0,0,0,0,0.05,0,0], mul:[0.3,0,0,0,0,0,0,0]},
+    bills_glut:{add:[0.05,0,-0.15,0,0.15,0,0.05,0], mul:[0.15,0,-0.15,0,0.15,0,0.1,0]},
+    big_deposit:{add:[0.1,0,-0.05,0,0.05,0,0.05,0.05], mul:[0.15,0,-0.05,0,0,0,0.1,0]},
+    raid:{add:[0.25,0,-0.15,0.2,-0.1,0.05,0.1,0], mul:[0.3,0,-0.2,0.25,0,0,0.15,0]} };
+  const TOWN_AFF={gawk:[0.05,-0.3,0,-0.25,0.9,-0.3,-0.1,0.2], call:[-0.85,-0.1,0.35,-0.4,0.6,0.25,-0.15,0.3], offer:[-0.2,0.7,-0.05,-0.5,0.05,0.4,-0.25,0.2], report:[0.4,-0.1,-0.5,0,-0.3,-0.15,0.85,-0.35], scold:[0,-0.2,-0.4,0.4,-0.5,0.25,0.35,0.55], flee:[0.95,-0.1,-0.4,-0.1,-0.35,-0.05,-0.15,-0.05], grab:[-0.15,0.35,-0.25,0.45,-0.15,0.1,-0.3,-0.15], shrug:[0.2,-0.35,1,0.05,0.1,-0.05,-0.3,0.05]};
+  const NPC_CH={
+    don:{e:8, lt:'ESTJ', own:[0,-0.05,0.05,-0.15,0,0,0.1,0.15]},
+    nicky:{e:6, lt:'ISTP', own:[-0.1,0,0.1,0.1,-0.1,0,0,0]},
+    sal:{e:7, lt:'ESFP', own:[0.1,0,0,0,0,0,0.1,0]},
+    augie:{e:3, lt:'ENTP', own:[-0.05,0.1,0,0,0,0,0,0]},
+    skuaboss:{e:8, lt:'ESTP', own:[0,0,0,0,0,0,0,-0.1]},
+    pawn:{e:5, lt:'ISTJ', own:[0,0.05,0,0,0,0,0,0.15]},
+    finch:{e:6, lt:'ISFJ', own:[-0.05,0,0.05,0,0,0,0,0.1]} };
+  const NPC_AFF={
+    don:{ protection_paid:{welcome:[-0.3,0,0.7,-0.4,0,0.5,0.3,0.7], squeeze:[0,0.9,-0.3,0.3,0,0.3,0,-0.3], warn:[0.2,0.05,-0.5,0.45,0,0.2,0.8,0]}, crew_hired:{respect:[-0.2,0.35,0.4,-0.2,0.25,0.45,0.3,0.45], squeeze:[0,0.95,-0.1,0.15,0,0.15,0.2,-0.2], freeze:[0.3,-0.05,-0.6,0.35,0,0.45,0.35,-0.2], war:[-0.3,-0.05,-0.8,0.95,0,0.25,-0.45,-0.5]}, rival_sale:{forgive_once:[-0.2,0.15,0.6,-0.4,0.05,0.55,0.55,0.8], fine:[0,0.75,0,0.2,0,0.1,0.5,0], freeze:[0.3,-0.05,-0.6,0.35,0,0.6,0.3,-0.2], war:[-0.3,-0.05,-0.8,0.95,0,0.35,-0.35,-0.5]}, rival_sale_2nd:{fine:[0,0.75,0,0.2,0,0.1,0.5,0], freeze:[0.3,-0.05,-0.6,0.35,0,0.6,0.3,-0.2], war:[-0.3,-0.05,-0.8,0.95,0,0.35,-0.35,-0.5]}, crew_hired_grudge:{respect:[-0.2,0.35,0.4,-0.2,0.25,0.45,0.3,0.45], squeeze:[0,0.95,-0.1,0.15,0,0.15,0.2,-0.2], freeze:[0.3,-0.05,-0.6,0.35,0,0.45,0.35,-0.2], war:[-0.3,-0.05,-0.8,0.95,0,0.25,-0.45,-0.5]} },
+    nicky:{ protection_paid:{steady:[-0.4,0,0.45,0.45,-0.25,0.3,1,0], uneasy:[1,0,-0.35,-0.05,0,-0.2,0,0.3]}, crew_hired:{steady:[-0.4,0,0.45,0.45,-0.25,0.3,1,0], uneasy:[1,0,-0.35,-0.05,0,-0.2,0,0.3]}, rival_sale:{steady:[-0.4,0,0.45,0.45,-0.25,0.3,1,0], uneasy:[1,0,-0.35,-0.05,0,-0.2,0,0.3]}, raid:{steady:[-0.4,0,0.45,0.45,-0.25,0.3,1,0], uneasy:[1,0,-0.35,-0.05,0,-0.2,0,0.3]} },
+    sal:{ protection_paid:{chipper:[-0.55,0.15,0.5,-0.25,0.45,0.05,-0.2,0.25], fret:[1.05,0.15,-0.2,0.2,-0.2,0.2,0.3,0.3]}, crew_hired:{chipper:[-0.55,0.15,0.5,-0.25,0.45,0.05,-0.2,0.25], fret:[1.05,0.15,-0.2,0.2,-0.2,0.2,0.3,0.3]}, rival_sale:{chipper:[-0.55,0.15,0.5,-0.25,0.45,0.05,-0.2,0.25], fret:[1.05,0.15,-0.2,0.2,-0.2,0.2,0.3,0.3]}, raid:{chipper:[-0.55,0.15,0.5,-0.25,0.45,0.05,-0.2,0.25], fret:[1.05,0.15,-0.2,0.2,-0.2,0.2,0.3,0.3]} },
+    augie:{ marvel_offered:{pay_full:[-0.2,-0.5,0.8,-0.25,0.2,0.25,0.3,0.55], haggle:[0,0.9,-0.35,0.25,-0.5,0.05,0,-0.25], premium:[-0.55,-0.2,0.1,-0.3,0.75,0.45,-0.25,0], ask_source:[0.75,0.05,-0.6,0,0.15,0.05,0.5,0]}, marvel_offered_4th:{pay_full:[-0.2,-0.5,0.8,-0.25,0.2,0.25,0.3,0.55], haggle:[0,0.9,-0.35,0.25,-0.5,0.05,0,-0.25], premium:[-0.55,-0.2,0.1,-0.3,0.75,0.45,-0.25,0], ask_source:[0.75,0.05,-0.6,0,0.15,0.05,0.5,0]}, marvel_offered_hot:{pay_full:[-0.2,-0.5,0.8,-0.25,0.2,0.25,0.3,0.55], haggle:[0,0.9,-0.35,0.25,-0.5,0.05,0,-0.25], premium:[-0.55,-0.2,0.1,-0.3,0.75,0.45,-0.25,0], ask_source:[0.75,0.05,-0.6,0,0.15,0.05,0.5,0], refuse_hot:[1.2,-0.25,-0.2,0.1,-0.1,0,0.45,0.1]}, marvel_offered_4th_hot:{pay_full:[-0.2,-0.5,0.8,-0.25,0.2,0.25,0.3,0.55], haggle:[0,0.9,-0.35,0.25,-0.5,0.05,0,-0.25], premium:[-0.55,-0.2,0.1,-0.3,0.75,0.45,-0.25,0], ask_source:[0.75,0.05,-0.6,0,0.15,0.05,0.5,0], refuse_hot:[1.2,-0.25,-0.2,0.1,-0.1,0,0.45,0.1]} },
+    skuaboss:{ meet_protected:{back_off:[1.05,0,0.25,-0.1,0.1,0,0.5,0.25], test:[-0.55,0.2,-0.35,0.35,0.15,0.4,-0.45,0], threaten:[0.25,0,-0.3,0.3,-0.05,0.4,-0.05,0]}, meet_alone:{chase:[-0.4,0.55,-0.3,0.45,0.25,0.15,-0.5,-0.3], shakedown:[0.1,0.55,-0.05,0,-0.1,0.45,0.25,0], ignore:[0.3,-0.3,0.45,-0.1,0.1,-0.2,0.05,0.4]}, skua_offered:{deal:[0,0.55,0.65,-0.25,0.35,0.55,0.25,0.3], lowball:[0,0.9,-0.3,0.1,-0.05,0.35,0,-0.2], rob:[-0.4,0.75,-0.7,0.6,-0.05,0.1,-0.65,-0.5]}, skua_offered_crew:{deal:[0,0.55,0.65,-0.25,0.35,0.55,0.25,0.3], lowball:[0,0.9,-0.3,0.1,-0.05,0.35,0,-0.2], rob:[-0.4,0.75,-0.7,0.6,-0.05,0.1,-0.65,-0.5]} },
+    pawn:{ bills_glut:{delighted:[-0.35,0.45,0.6,-0.3,0.45,0,-0.25,0.5], glut:[0.15,0.75,-0.2,0.25,-0.2,0.05,0.8,-0.15], suspicious:[0.4,-0.1,-0.5,-0.05,0.5,-0.1,0.15,-0.05]} },
+    finch:{ big_deposit:{delighted:[-0.4,0.25,0.85,-0.25,0.35,0.25,0.15,0.8], worried:[0.9,0,-0.6,-0.05,0,0,0.1,0.25], duty:[0.1,0,-0.25,-0.05,0,0.2,0.9,-0.05]} } };
+  const NPC_LINES={"don": {"protection_paid": {"welcome": ["Smart birds. You came to me. I like that.", "Thirty off the top, and nobody touches a feather.", "Nicky, they’re with us now. Pass the word.", "Sit, sit. You’re under my roof now. Have a sardine.", "A skua so much as looks at you, he answers to me."], "squeeze": ["Protection costs. This week it costs thirty-five.", "Thirty-five. The skuas are bold, and Nicky eats a lot.", "The best roof on the boardwalk ain’t cheap. Thirty-five.", "Don’t make that face. Thirty-five is a friendly price."], "warn": ["Thirty off the top. And you sell to nobody else.", "We protect you. You don’t embarrass me. That’s the deal.", "Thirty. I hear you went to the Inlet, the deal is off.", "Under my roof, you fly by my rules. Thirty."]}, "crew_hired": {"respect": ["Your own crew. Huh. You got some wing on you.", "A bird who stands on his own feet. I respect that.", "Ten off every sale, and we stay friends.", "Go on, run your pigeons. Ten per cent comes here."], "squeeze": ["A crew on my boardwalk costs. Twenty off every sale.", "You want to play boss? Bosses pay. Twenty.", "Pigeons. On my boards. Twenty per cent, no argument.", "Twenty. For the privilege. Don’t say I’m not fair."], "freeze": ["No jobs. No fence. Come back when you remember me.", "Augie’s closed to you. Two days. Think it over.", "You went around me. Now I go around you.", "Nicky, do you see a gull and a crow? Neither do I."], "war": ["Nicky. Show our friends the sky.", "You want a crew? Now you need one.", "Ten dollars, real money, or don’t land on this roof.", "Off my roof. Come back with ten bucks and a better idea."]}, "rival_sale": {"forgive_once": ["Once. I forgive once. I’m a generous bird.", "Everybody makes a mistake. Nobody makes it twice.", "I heard about the Inlet. We say no more. This time.", "Sit. Have a sardine. And never again, eh?"], "fine": ["Five dollars. For my feelings.", "The Inlet? Five bucks on the crate, and we forget it.", "You owe me a fin. Pay up and we’re square.", "Five dollars. Lessons cost money."], "freeze": ["You like the Inlet? Go live there. Two days.", "Augie don’t buy from skua friends. Not for two days.", "No jobs. Let the skua give you jobs.", "I don’t see you. Nicky, you see them? No."], "war": ["You sold to the skuas. Nicky, they ain’t welcome.", "Ten dollars, or Nicky chases you to the lighthouse.", "My fence, my roof, my boardwalk. Not yours. Not no more.", "Off my roof. Come back with ten dollars and an apology."]}, "rival_sale_2nd": {"fine": ["Five dollars. For my feelings.", "The Inlet? Five bucks on the crate, and we forget it.", "You owe me a fin. Pay up and we’re square.", "Five dollars. Lessons cost money."], "freeze": ["You like the Inlet? Go live there. Two days.", "Augie don’t buy from skua friends. Not for two days.", "No jobs. Let the skua give you jobs.", "I don’t see you. Nicky, you see them? No."], "war": ["You sold to the skuas. Nicky, they ain’t welcome.", "Ten dollars, or Nicky chases you to the lighthouse.", "My fence, my roof, my boardwalk. Not yours. Not no more.", "Off my roof. Come back with ten dollars and an apology."]}, "crew_hired_grudge": {"respect": ["Your own crew. Huh. You got some wing on you.", "A bird who stands on his own feet. I respect that.", "Ten off every sale, and we stay friends.", "Go on, run your pigeons. Ten per cent comes here."], "squeeze": ["A crew on my boardwalk costs. Twenty off every sale.", "You want to play boss? Bosses pay. Twenty.", "Pigeons. On my boards. Twenty per cent, no argument.", "Twenty. For the privilege. Don’t say I’m not fair."], "freeze": ["No jobs. No fence. Come back when you remember me.", "Augie’s closed to you. Two days. Think it over.", "You went around me. Now I go around you.", "Nicky, do you see a gull and a crow? Neither do I."], "war": ["Nicky. Show our friends the sky.", "You want a crew? Now you need one.", "Ten dollars, real money, or don’t land on this roof.", "Off my roof. Come back with ten bucks and a better idea."]}}, "augie": {"marvel_offered": {"pay_full": ["Book price, cash on the crate. Don’t say I never.", "Sold. The going rate, no haggling. I’m in a mood.", "Fair’s fair. Here’s your dough, kid.", "Full price. Tell your friends Augie’s a gentleman."], "haggle": ["Lovely. Lovely. Now let’s talk real numbers.", "It’s nice. I give you that. It ain’t THAT nice.", "Fifteen off. Don’t look at me like that, I got overhead.", "Kid, shiny things don’t feed a magpie. Fifteen off."], "premium": ["Nobody’s got one of these. NOBODY. I’ll pay extra.", "Wait till the swells at the Ballroom see this. Plus fifteen.", "This goes in the window. Here, a little extra.", "Kid, you just made my week. Take a bonus."], "ask_source": ["Hold on. Where does a bird find a thing like this?", "No maker’s mark I ever seen. Who makes these?", "Where’s it from, kid? Paris? The moon?", "I don’t ask much. I’m asking now. Where?"]}, "marvel_offered_4th": {"pay_full": ["Another one? Fine. Full price. Don’t make it a habit.", "Same as before, same price. I’m a bird of my word.", "Four today. Okay, okay. Here. Book price."], "haggle": ["Four of the same? Kid, I’m a fence, not a warehouse.", "The novelty wears off. So does the price.", "Four? Now it’s a bargain bin. Fifteen off.", "I got three already. Who am I, the five-and-dime?"], "premium": ["Another! I’ll make a set. A little extra, for the set.", "Keep ’em coming, kid. The swells can’t get enough.", "Four? I’ll start a club. Members only. Plus fifteen."], "ask_source": ["Four in a day. Kid, where’s the factory?", "You got a cousin somewhere making these?", "Four of a kind. You gonna tell me where, or what?"]}, "marvel_offered_hot": {"pay_full": ["Book price, cash on the crate. Don’t say I never.", "Sold. The going rate, no haggling. I’m in a mood.", "Fair’s fair. Here’s your dough, kid.", "Full price. Tell your friends Augie’s a gentleman."], "haggle": ["Lovely. Lovely. Now let’s talk real numbers.", "It’s nice. I give you that. It ain’t THAT nice.", "Fifteen off. Don’t look at me like that, I got overhead.", "Kid, shiny things don’t feed a magpie. Fifteen off."], "premium": ["Nobody’s got one of these. NOBODY. I’ll pay extra.", "Wait till the swells at the Ballroom see this. Plus fifteen.", "This goes in the window. Here, a little extra.", "Kid, you just made my week. Take a bonus."], "ask_source": ["Hold on. Where does a bird find a thing like this?", "No maker’s mark I ever seen. Who makes these?", "Where’s it from, kid? Paris? The moon?", "I don’t ask much. I’m asking now. Where?"], "refuse_hot": ["Too hot, kid. There’s a fed on every bench.", "Not today. The revenue men got noses like bloodhounds.", "I like it. I like my liberty more. Come back tomorrow.", "Bring it back when the boards cool off."]}, "marvel_offered_4th_hot": {"pay_full": ["Another one? Fine. Full price. Don’t make it a habit.", "Same as before, same price. I’m a bird of my word.", "Four today. Okay, okay. Here. Book price."], "haggle": ["Four of the same? Kid, I’m a fence, not a warehouse.", "The novelty wears off. So does the price.", "Four? Now it’s a bargain bin. Fifteen off.", "I got three already. Who am I, the five-and-dime?"], "premium": ["Another! I’ll make a set. A little extra, for the set.", "Keep ’em coming, kid. The swells can’t get enough.", "Four? I’ll start a club. Members only. Plus fifteen."], "ask_source": ["Four in a day. Kid, where’s the factory?", "You got a cousin somewhere making these?", "Four of a kind. You gonna tell me where, or what?"], "refuse_hot": ["Too hot, kid. There’s a fed on every bench.", "Not today. The revenue men got noses like bloodhounds.", "I like it. I like my liberty more. Come back tomorrow.", "Bring it back when the boards cool off."]}}, "skuaboss": {"meet_protected": {"back_off": ["The Don’s birds. Fine. Today you’re lucky.", "Tell the old pelican I said hello. From a distance.", "Not worth a scrap with the big beak. Not today.", "Go on, fly. I know where you roost."], "test": ["Protected, huh? Let’s see how fast protection flies.", "Just a little race, pals. Nothing personal.", "Let’s see if the cormorant can keep up.", "Protection’s a word. Wings are wings."], "threaten": ["The old pelican can’t watch you every minute.", "One day the Don takes a nap. I’ll be around.", "Enjoy the roof while it lasts, chum.", "Every umbrella closes, pal. Even his."]}, "meet_alone": {"chase": ["Hey, sport! That sack looks heavy! Let me help!", "Finders keepers. And I’m finding.", "Nice sack. Race you for it.", "Drop it and nobody gets wet."], "shakedown": ["Toll bridge, pals. Two bucks or one of them shiny things.", "Flying past the Inlet costs. Two dollars.", "Two bucks, or the sack gets lighter. Your pick.", "Pay the toll. Two, or a trinket. I ain’t fussy."], "ignore": ["Ah, you ain’t worth the flap.", "Not hungry today. Scram.", "Go on. I’ll catch you when you’re fatter."]}, "skua_offered": {"deal": ["Ha! The Don’s birds, shopping at my end! A little over.", "No cut, no crate, no old pelican. Here’s your dough.", "Smart birds. Better money at the Inlet.", "Deal. And tell your friends the Inlet pays."], "lowball": ["Goods from the Don’s birds? Twenty off. Risk money.", "Eighty cents on the dollar, pal. Take it or fly it.", "You came to me, sport. I set the price.", "Twenty off. Call it a welcome fee."], "rob": ["Thanks. I’ll take it from here.", "Pay? Who said anything about pay?", "Nice of you to bring it. Bye now.", "Inlet rules, pal. Mine now."]}, "skua_offered_crew": {"deal": ["Ha! The Don’s birds, shopping at my end! A little over.", "No cut, no crate, no old pelican. Here’s your dough.", "Smart birds. Better money at the Inlet.", "Deal. And tell your friends the Inlet pays."], "lowball": ["Goods from the Don’s birds? Twenty off. Risk money.", "Eighty cents on the dollar, pal. Take it or fly it.", "You came to me, sport. I set the price.", "Twenty off. Call it a welcome fee."], "rob": ["Thanks. I’ll take it from here.", "Pay? Who said anything about pay?", "Nice of you to bring it. Bye now.", "Inlet rules, pal. Mine now."]}}, "pawn": {"bills_glut": {"delighted": ["Again! Honey, you two are my best customers.", "More horse blankets! I’ll make room in the drawer.", "Full price. Don’t ask me why. I’m in a good mood.", "Crisp as the day they were printed. Here, sweetheart."], "glut": ["Honey, I’ve got a drawer full of these. Half price.", "Collectors aren’t made of money, sweetheart. Half.", "Third time this week. The market’s soaked. Half.", "I love you birds. My drawer doesn’t. Half price."], "suspicious": ["Full price. But where’s the mint, sweetheart?", "A hundred years old and brand new. Every time. How?", "Okay. Full price. One day you’re telling me.", "Same series, same crisp. You got a printing press?"]}}, "finch": {"big_deposit": {"delighted": ["Goodness! The biggest deposit of the week, and from friends!", "You’ll make a banker of me yet, boys.", "Four and a half per cent on all of it. Oh, my.", "29|Deposits! This week of all weeks! Bless you, boys."], "worried": ["That’s a great deal of money, boys. Where’s it from?", "This isn’t... from the Pelican’s terrace, is it?", "Boys. Is this honest money? Please say it’s honest.", "I don’t like to pry. I’m prying a little.", "29|All this cash, this week? People will talk, boys."], "duty": ["Every penny in the book. Date, sum and depositor.", "I won’t say a word to anyone. But I write it all down.", "Into the ledger. Ledgers don’t gossip.", "Received of Tony and Vinny. Noted. Initialed."]}}, "nicky": {"protection_paid": {"steady": ["I got your backs. Stay where I can see yous.", "Skuas come, they deal with me.", "Escort service. Nicky’s the escort."], "uneasy": ["More birds to watch. My eyes ain’t what they was.", "Skuas don’t scare easy, boss.", "I’ll watch ’em. Who’s watching me?"]}, "crew_hired": {"steady": ["Pigeons. Boss, want I should have a word?", "A crew. Cute. Real cute.", "Nobody runs a crew on this roof but the boss."], "uneasy": ["The boss ain’t gonna like this.", "A crew? What, we ain’t good enough?", "Pigeons talk, boss. Pigeons talk to everybody."]}, "rival_sale": {"steady": ["The Inlet? Boss, say the word.", "I seen ’em. Flying low by the Inlet.", "Skuas pay better? Skuas don’t pay at all, in the end."], "uneasy": ["Boss is quiet. Quiet’s bad.", "Sold to the skuas. Madonn’. What were they thinking?", "This don’t end nice."]}, "raid": {"steady": ["Feds on the stairs! Boss, behind me.", "Out the back. Nobody runs. Walk.", "Let ’em take the crate. They don’t get the boss."], "uneasy": ["Feds! Everywhere! I knew it! I knew it!", "Too much heat, boss. I said it was too much heat.", "They got Augie’s whole shelf!"]}}, "sal": {"protection_paid": {"chipper": ["Welcome to the family, fellas! Official!", "Now nobody touches yous. I love it!", "Thirty off the top, sure. But you can’t put a price on sleep."], "fret": ["Thirty per cent. Ouch. Don’t tell him I said ouch.", "Protection’s great till the bill comes.", "You sure about this? Ah, you’re sure."]}, "crew_hired": {"chipper": ["You hired PIGEONS? Them’s my cousins! Great birds!", "My cousin Benny’s on your crew? He owes me a dollar.", "Pigeons! Best crew money can buy. Cheap, too."], "fret": ["The boss heard about your crew. His feathers went flat.", "A crew? Oof. Don’t say I didn’t warn yous.", "Pigeons talk, fellas. Everybody knows by lunch."]}, "rival_sale": {"chipper": ["Word is you went to the Inlet. Word travels, fellas.", "The skuas paid better? Tell me everything.", "Ooh, you’re in it now. Best gossip all week."], "fret": ["The Inlet? Are yous crazy? The Don hears everything!", "I didn’t tell him. He just knew. He always knows.", "Fellas. Fellas. What did you do?"]}, "raid": {"chipper": ["A raid! Ha! The feds got Augie’s whole window!", "Everybody look innocent! I’m a pigeon. I’m always innocent.", "They took the shelf! Not the hats, thank goodness."], "fret": ["Feds! Feds on the stairs! Fly, fly, fly!", "Too much heat, fellas! I told yous! I told everybody!", "Somebody talked. It wasn’t me. Was it me?"]}}};
+  const TOWN_MV={1:{"seen": {"scold": ["27|Put that down this instant, bird. It isn’t yours.", "27|A {marvel}? On a public boardwalk? Disgraceful.", "29|Times are hard enough without birds showing off."], "report": ["27|That is not right. I’m fetching a policeman.", "27,J|There is a proper way to do things. Officer!", "29|Somebody ought to report this. I suppose it’s me."]}, "cop": {"report": ["27|Officer! That bird. Ask that bird.", "27,J|Officer, you’ll want a word with that {bird}.", "29|Officer! There’s your trouble, right there."], "scold": ["27|You’ll get decent people in trouble, bird.", "27|Not near me. I’m a respectable citizen.", "29|As if this week weren’t bad enough. Shoo!"]}}, 2:{"seen": {"scold": ["27|Oh, honey, hide that! Somebody’ll take it off you!", "27|Sweetheart, where did you get that? You’ll get in trouble!", "29|Put it away, sweetie. People are desperate this week."], "shrug": ["27|Well, as long as it makes him happy.", "27,F|Bless him. Everybody needs a little something.", "29|Let him have his little light. It’s a dark week."], "gawk": ["27|Oh, look at that. Isn’t he clever?", "27|A {marvel}! Wherever did you find it, sweetie?", "29|Well, isn’t that something. In a week like this."]}, "cop": {"shrug": ["27|Bird? What bird, officer? I didn’t see a bird.", "27|I wouldn’t know, officer. I mind my own business.", "29|Leave the poor birds be, officer. It’s a hard week."], "scold": ["27|Hide it, honey! The man in gray is asking questions!", "27|Go on, sweetie, fly! Before he sees you!", "29|Shoo, honey, shoo! He wants somebody to blame."]}}, 3:{"seen": {"offer": ["27|I’ll give you {price} for that. Don’t argue.", "27|Nobody at the club has one. I’ll pay {price}.", "29|I can still afford nice things. Here’s {price}."], "call": ["27|Look at this, everybody! I saw it first!", "27,C|{pal}! Get over here and see what I found!", "29|Gather round! Something to smile about for once!"]}, "cop": {"shrug": ["27|Nothing to do with me, officer. Lovely day.", "27|I don’t know the bird. Never met him.", "29|I have enough troubles this week, thank you."], "offer": ["27|Quick, bird, I’ll give you {price}. Before he looks.", "27|Sell it to me quick, for {price}. Hurry!", "29|Here’s {price}, quick, before the man in gray turns."], "scold": ["27|Not near me, bird. I have a reputation.", "27|Get away! People will think it’s mine!", "29|Shoo! I can’t afford a scandal this week."]}}, 4:{"seen": {"gawk": ["27|A {marvel}. It’s the loveliest thing I’ve seen.", "27,N|It’s like something from a dream I had once.", "29|Something beautiful, this week of all weeks."], "offer": ["27|I must have it. I’ll pay {price}. Nobody else would understand.", "27|Please. Here’s {price}. It’s meant for me, I can tell.", "29|I can’t afford {price}. I’ll pay it anyway."], "call": ["27|Somebody else has to see this. Please, look!", "27,C|{pal}, come quick. Tell me you see it too.", "29|Look, everyone. Look up from the papers for once."]}, "cop": {"gawk": ["27|Look at them, all of them hunting something.", "27|The man in gray and the bird. Like a poem.", "29|Everyone’s hunting somebody to blame this week."], "shrug": ["27|I didn’t see anything. I never do, apparently.", "27|Ask somebody else, officer. Nobody asks me.", "29|What does it matter, officer? What does any of it?"]}}, 5:{"seen": {"gawk": ["27|Fascinating. No flame, no filament. How?", "27|A {marvel}. I need to see inside it.", "29|Remarkable. Nobody else is even looking up."], "call": ["27|Excuse me. Does anyone else see this? Anyone?", "27,E|Professor! Come here. Bring your spectacles.", "29|Look, would you? Forget the stocks for one minute."]}, "cop": {"gawk": ["27|Interesting. He asks everyone but the bird.", "27|I’ll watch from here. This should be instructive.", "29|He’s asking about the bird. I’m saying nothing."], "shrug": ["27|I have no opinion on birds, officer. None whatever.", "27|I saw nothing of interest. Good afternoon.", "29|Not my concern, officer. I have my own sums to do."], "flee": ["27|I prefer not to be a witness. Good day.", "27|I’ll observe from a safer distance.", "29|Questions, this week? No, thank you."]}}, 6:{"seen": {"report": ["27|That’s not natural. I’m getting a policeman.", "27|Officer! Officer! The bird has a thing!", "29|First the market, now this. I’m telling the police."], "flee": ["27|Nope. A light with no fire. I’m going home.", "27|It’s some kind of trick. I’m leaving. Now.", "29|I can’t take any more surprises this week."], "scold": ["27|Get that away from me! Away!", "27,C|{pal}, don’t touch it! Get away, bird!", "29|Not now, bird! Nobody needs this right now!"]}, "cop": {"report": ["27|Officer! It’s that bird! It was always that bird!", "27|I’ll tell you everything, officer. Everything.", "29|Officer, I saw the whole thing. Ask me anything."], "flee": ["27|A policeman? I didn’t do anything! I’m going!", "27|Questions? I’ve got no answers. Goodbye.", "29|Not today. I can’t be mixed up in anything today."], "scold": ["27|Go away, bird! He’ll think you’re with me!", "27|Don’t look at me, bird. Don’t look at me!", "29|You’ll have us all arrested! Shoo!"]}}, 7:{"seen": {"call": ["27|Fellas! The bird’s got a {marvel}!", "27,C|{pal}! Get over here! You won’t believe it!", "29|Hey, everybody! Something fun, for a change!"], "gawk": ["27|Holy smokes. Do it again!", "27|What IS that? I want one. I want ten.", "29|Ha! Best thing I’ve seen all week. All month!"], "offer": ["27|I’ll give you {price} for it! Or more! I mean less!", "27|Sell it to me! Here’s {price}! It’s for a party!", "29|I’m broke, but who cares! Here’s {price}!"]}, "cop": {"shrug": ["27,su|Bird? What bird? I’m just here for the sun.", "27|Me? I don’t know nothing, officer. Swell hat!", "29|Officer, if I knew anything, I’d be rich. I’m not."], "gawk": ["27|Ooh, a dry agent! This is better than the pictures!", "27|Ha! Look at the bird play it cool!", "29|Finally, some excitement around here!"], "call": ["27|Fellas! Dry agent! Look natural!", "27,C|{pal}! Come watch! The fed’s after a bird!", "29|Hey, everybody! The revenue man’s out!"]}}, 8:{"seen": {"grab": ["27|Gimme that. Finders keepers.", "27|That’s mine now, bird. Beat it.", "29|Hard times, bird. I’ll take that."], "offer": ["27|I’ll give you {price}. That’s the offer. Take it.", "27|Final offer: {price}. I don’t haggle with birds.", "29|Times are tough, so’s my price. You get {price}."], "scold": ["27|Where’d you lift that, bird? Huh?", "27|Nobody flashes stuff on my end of the boards.", "29|Showing off in a week like this? Get lost."]}, "cop": {"scold": ["27|Scram, bird, before the fed sees you. Go!", "27|Don’t bring the law around me. Beat it.", "29|I’ve got enough troubles. Take yours elsewhere."], "grab": ["27|Give it here. I’ll mind it. Forever.", "27|I’ll hold that. The fed won’t search me twice.", "29|Hand it over. I’ll say it’s mine. It is now."]}}, 9:{"seen": {"shrug": ["27|Huh. A little light. Nice.", "27|Mm. Bird’s got a gadget. Good for him.", "29|Mm. Whatever cheers you up, bird."], "gawk": ["27|Huh. Would you look at that.", "27|Oh. Pretty. Huh.", "29|Huh. Never seen that before. Nice."], "call": ["27,C|{pal}, look. The bird’s got a thing.", "27|Hey. Somebody look at this. Or don’t. Either way.", "29|Oh, hey. Look at that, everybody. If you want."]}, "cop": {"shrug": ["27|Mm. Hello, officer. Nice day.", "27|Didn’t see a thing. Wasn’t looking.", "29|Huh? A bird? Sorry, officer. Miles away."], "gawk": ["27|Huh. The man’s asking questions.", "27|Oh. A fella in gray. Huh.", "29|Huh. Busy week for everybody."]}}};
+  const NPC_SIZE={"don": ["G|Tough customer. The toughest. But the fish are free.", "G|Big beak, bigger memory. Never cross him twice, Vin.", "G|Respect. That’s his favorite word, Vin. Use it a lot.", "V|Old tough customer. Wants control, and he’s got it.", "V|Runs the whole boardwalk from a fruit crate. That’s class.", "V|All business. Old-school business. Shake on it and mean it."], "nicky": ["G|Worrywart with muscles. Scary combination.", "G|Never says much. Never needs to.", "G|Jumpy as a cat, Vin. Big cat. Don’t startle him.", "V|Worrywart. But he worries for the boss, not himself.", "V|Loyal as they come. Cross the Don, you cross him.", "V|Hangs his wings out to dry and still looks dangerous."], "sal": ["G|Live wire. Couldn’t keep a secret if you glued his beak.", "G|Messenger. Every message gets a little bigger on the way.", "G|Party pigeon. Means well. Talks loud.", "V|Live wire. Knows everybody. Tells everybody.", "V|Whatever you tell Sal, you told the Don. By lunch.", "V|Good-time bird in a derby. Worth a laugh, not a secret."], "augie": ["G|Big shot. Everything shiny’s for show, and for sale.", "G|Talks fast, pays faster, if you dazzle him.", "G|Show-off with a loupe. Bring him something new, Vin.", "V|Big shot. Wants the swells to see what he’s got.", "V|Bring him a novelty, he pays extra. Bring four, he yawns.", "V|Magpie. Loves a shine more than a dollar. Almost."], "skuaboss": ["G|Tough customer. The pushy kind. Keep the sack shut.", "G|Young and hungry. Worse than the old one, Vin.", "G|He don’t catch fish. He catches birds who caught fish.", "V|That’s a pirate, Tony. Lives off other birds’ catch.", "V|Tough customer. Tests you just to see what you’ll do.", "V|Same want as the Don. No manners, though."], "pawn": ["G|Egghead. Sees everything through that little glass.", "G|Calls me honey. Pays like a bank. I’m in love.", "G|She knows something’s funny. She just likes the coins more.", "V|Egghead. Wants to know how it works. Asks once, then waits.", "V|Counts by the book. Rules is rules with her.", "V|Talks to us like we’re cats. Pays us like we’re people."], "finch": ["G|Worrywart. The nice kind.", "G|A real square, Vin. And I mean that nice.", "G|Scared of his own shadow. Brave for his friends, though.", "V|Worrywart. Writes everything down. Everything.", "V|Good egg. Honest as the day is long.", "V|Trusts us. Don’t make him regret it, Tony."]};
+  const MV_SAY={"radio": "radio the size of a sandwich", "calc": "little box that does sums", "watch": "watch that never needs winding", "pens": "box of pens that need no ink", "nylon": "pair of stockings like smoke", "hooch": "bottle of the real stuff", "torch": "flashlight bright as a headlamp"};
+  const PRICE_SAY={"5": "a nickel", "10": "a dime", "25": "a quarter", "50": "fifty cents", "100": "a dollar", "200": "two dollars", "300": "three dollars", "500": "five dollars", "1000": "ten dollars"};
+  const BANTER_TRADE=[[["t", "A flashlight’s five bucks over the pipe."], ["v", "And in ’27 they got flashlights. Sell ’em the stuff they ain’t got."], ["t", "The future, Vin. One box at a time."]], [["v", "Don’t wave that thing around the boards, Tony."], ["t", "Why not? They love it."], ["v", "So does the revenue man."]], [["t", "Augie paid less for the fourth radio."], ["v", "Four of the same ain’t a marvel, Tony. It’s a shipment."]], [["v", "Skuas, Tony. Off the Inlet."], ["t", "Birds that rob birds? In the air?"], ["v", "Pirates with feathers."], ["t", "I got feathers."]], [["t", "Thirty per cent to the Don, or pigeons at a buck a day?"], ["v", "Pigeons don’t get sore, Tony."], ["t", "The Don does."]], [["v", "Fella in gray on every bench. The heat’s up."], ["t", "Then we lay low. Pick up nickels like honest birds."], ["v", "Honest. Ha."]], [["t", "The skuas pay a little over at the Inlet. No cut."], ["v", "And the Don hears about it by lunch."], ["t", "Sal."], ["v", "Sal."]], [["v", "A box that does sums by sunlight, Tony."], ["t", "In ’27 an adding machine weighs more than me."], ["v", "Everything weighs more than you. You’re feathers and nerve."]], [["t", "In ’29 nobody’s got a dime for a marvel."], ["v", "Then we sell cheap, or we sell in ’27."], ["t", "Or we buy land."], ["v", "Now you’re talkin’."]], [["v", "With a crew we carry more."], ["t", "With the Don we sleep nights."], ["v", "On our own, we sleep never."], ["t", "I like sleep, Vin."]]];
+  const DRV_BETA=3;
+  function drvFeel(e, lt, own, stack){ const R=DRV_REST[e]||DRV_REST[9], out=new Array(8);
+    for(let i=0;i<8;i++){ let r=R[i]+(own ? own[i] : 0), tl=0, a=0, m=0;
+      for(const ch of String(lt||'')){ const T=DRV_TILT[ch]; if(T) tl+=T[i]; }
+      for(const [k,w] of stack){ const T=DRV_TRIG[k]; if(!T || !(w>0)) continue; a+=w*T.add[i]; m+=w*T.mul[i]; }
+      out[i]=clamp(r+tl+a+m*r, 0, 1); }
+    return out; }
+  function drvOdds(aff, emo, allow){ const o={}; let s=0;
+    for(const k in aff){ if(allow && !allow(k)) continue; const A=aff[k]; let d=0; for(let i=0;i<8;i++) d+=A[i]*emo[i]; o[k]=Math.exp(DRV_BETA*d); s+=o[k]; }
+    for(const k in o) o[k]/=s; return o; }
+  function drvPick(aff, emo, allow){ const o=drvOdds(aff, emo, allow); let v=Math.random(), last=null; for(const k in o){ last=k; v-=o[k]; if(v<=0) return k; } return last; }
+
+  // ---------- the trade's characters: the Don, Augie, the Captain, Nicky, Sal, the pawnbroker, Mr. Finch ----------
+  // Their rules (prices, cuts, fines) stay fixed in g9e_trade; their natures choose among the responses the rules allow, and the words.
+  const NPC={ last:{} };
+  function npcRespond(who, call, ctx){ ctx=ctx||{}; const C=NPC_CH[who], A=NPC_AFF[who]; if(!C || !A) return null;
+    let sit=null, stack=[], allow=null;
+    if(who==='augie'){ const g=ctx.glut||0, hot=(ctx.heat||0)>=TRD.SNOOP;
+      sit=(g>=3 ? 'marvel_offered_4th' : 'marvel_offered')+(hot ? '_hot' : ''); stack=[['marvel_offered',1]];
+      if(g>0) stack.push(['repeat_kind', Math.min(1, g/3)]); if(hot) stack.push(['heat_high',1]); }
+    else if(who==='don'){
+      if(call==='crew'){ const gr=(ctx.skuaN|0)>0; sit=gr ? 'crew_hired_grudge' : 'crew_hired'; stack=[['crew_hired',1]]; if(gr) stack.push(['grudge',1]); else allow=k=>k!=='war'; }   // (no war without a grudge)
+      else if(call==='rival'){ const gr=(ctx.n|0)>1 || !!ctx.forgave; sit=gr ? 'rival_sale_2nd' : 'rival_sale'; stack=[['rival_sale',1]]; if(gr) stack.push(['grudge',1]); }
+      else if(call==='protection'){ sit='protection_paid'; stack=[['protection_paid',1]]; } }
+    else if(who==='skuaboss'){
+      if(call==='offer'){ const c=ctx.crew|0; sit=c ? 'skua_offered_crew' : 'skua_offered'; stack=[['skua_offered',1]]; if(c) stack.push(['escorted', c/4]); }
+      else { sit=ctx.prot ? 'meet_protected' : 'meet_alone'; stack=[[sit,1]]; } }
+    else if(who==='nicky' || who==='sal'){ sit=call; stack=[[call,1]]; }
+    else if(who==='pawn'){ sit='bills_glut'; stack=[['bills_glut',1]]; allow=ctx.full ? k=>k!=='glut' : k=>k==='glut'; }   // (her price is the rule's; her nature picks the words)
+    else if(who==='finch'){ sit='big_deposit'; stack=[['big_deposit',1]]; }
+    if(!sit || !A[sit]) return null;
+    if(Y29()) stack.push(['crash_news',1]);
+    const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
+    NPC.last[who]={sit, r}; return r; }
+  // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
+  function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
+    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }
+  // and what the birds make of them, the first time they deal with each (the same slang as the sizing-up of people)
+  const NPC_SIZED={};
+  function npcSize(who){ if(NPC_SIZED[who] || !NPC_SIZE[who]) return; NPC_SIZED[who]=1; const O=mate(), B=me(), S=O && Math.hypot(O.r.x-B.r.x, O.r.z-B.r.z)<260 ? O : B;
+    const k=S.gull ? 'G' : 'V', ok=NPC_SIZE[who].filter(s=>s.charAt(0)===k).map(s=>s.slice(2)); if(ok.length) setTimeout(()=>{ if(W.on) say(S, anyOf(ok), 3); }, 3600); }
+
+  // ---------- the town and the marvels ----------
+  // A bird on the boards with a sack of things nobody here has seen: each passer-by feels it by their own nature and does
+  // one of eight things. Only one of them costs anything: a report brings the revenue men a little closer (by how strange the
+  // thing is); a grab, if it catches a bird on the ground, takes something out of the sack.
+  const MV_ODD={ radio:1, calc:1, watch:0.6, pens:0.6, nylon:0.5, hooch:0.5, torch:0.4 };
+  const TOWN_ACT={ gawk:'stare', call:'call', offer:'closer', report:'back', scold:'scold', flee:'flee', grab:'chase', shrug:'shrug' };
+  const TOWN_GEN={ gawk:['Well, I never.','What in the world has that {bird} got?','27|Is that from Paris?'], call:['{pal}! Come and look at this!','C|{pal}, quick! Look what the bird has!'],
+    offer:['I’d give you {price} for that, bird.','Here, bird. {price}, cash. What do you say?'], report:['That isn’t right. Officer!','27|I’m telling a policeman.'],
+    scold:['Put that back where you found it!','Thieving bird!'], flee:['I never saw a thing.','I’m not getting mixed up in this.'],
+    grab:['Give me that!','That’s mine now, bird!'], shrug:['Huh. Birds.','Whatever it is, it isn’t mine.'] };
+  const TOWN_P={}, TOWN_GEN_P=(()=>{ const o={}; for(const k in TOWN_GEN) o[k]=prep(TOWN_GEN[k]); return o; })();
+  const townPool=(e, sit, r)=>{ const key=e+sit+r; if(!(key in TOWN_P)){ const T=TOWN_MV[e], a=T && T[sit] && T[sit][r]; TOWN_P[key]=a ? prep(a) : null; } return TOWN_P[key]; };
+  const marvelOut=()=>{ const H=W.haul; return !!(H && H.sack && H.sack.length && !NOW() && !Y89()); };
+  const MVS={ repT:-99, told:false };
+  function marvelSeen(q, mi, stim){ if(mi.kid || !marvelOut() || !(stim==='n' || stim==='l' || stim==='b')) return null;
+    if(Math.random()>(stim==='b' ? 0.35 : 0.75)) return null;
+    const H=W.haul, id=H.sack[Math.floor(Math.random()*H.sack.length)], snoop=!!(W.trade && W.trade.snoop && !W.trade.snoop.hatless);
+    const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(Y29()) stack.push(['crash_news',1]);
+    const free=mindFree(q), r=drvPick(TOWN_AFF, drvFeel(mi.e, mi.lt, null, stack), k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
+    if(!r) return null;
+    const pool=(snoop && townPool(mi.e, 'cop', r)) || townPool(mi.e, 'seen', r) || TOWN_GEN_P[r];
+    const pr=[100,200,300,500][Math.min(3, Math.floor(MARVELS[id].p27/1000))];
+    return { r, act:TOWN_ACT[r], pool, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
+  function marvelAfter(q, mi, mv){ const B=me();
+    if(mv.r==='report' && !mi.reported && W.t-MVS.repT>6){ mi.reported=true; MVS.repT=W.t; const odd=Math.max(...W.haul.sack.map(k=>MV_ODD[k]||0.5));
+      heatAdd(Math.round(4*odd)); if(!MVS.told){ MVS.told=true; setTimeout(()=>{ if(W.on) toast('Somebody went for a policeman','A sack of marvels draws eyes on the boards. Every report warms things up with the revenue men: fly high over the crowd.'); }, 1800); } }
+    if(mv.r==='grab') mi.grab=true;
+    if(mv.r==='gawk' && Math.random()<0.4){ const O=mate(); if(O) setTimeout(()=>{ if(W.on) say(O, O.gull ? anyOf(['They’re lookin’ at the sack, Vin.','Easy. Don’t show ’em everything.']) : anyOf(['Tony. Eyes on the sack.','Cover it up, Tony.']), 2.4); }, 1600); } }
+  // caught on the ground by somebody who wanted the thing: out of the sack it goes
+  function marvelGrabbed(q, m, B){ const H=W.haul; if(!m.grab || !H || !H.sack || !H.sack.length) return false;
+    const id=H.sack.splice(Math.floor(Math.random()*H.sack.length),1)[0]; m.caught=true; MIND.caughtT=W.t+6; haulSave(); hudHaul(true); burst(B.r.x, B.r.y+4, B.r.z, 0xe8b93a, 10, 34, 0.5, 3);
+    mindSay(q, anyOf(['Finders keepers, bird.','That’s mine now.','I’ll be taking that.']), 'ppl', 0.15);
+    say(B, B.gull ? anyOf(['Hey! That’s ours!','Thief! There’s a thief on the boards!']) : anyOf(['Tony! He took the '+String(mvName(id)).replace(/^(a |an |three pairs of )/,'')+'!','Robbed. By a person.']), 2.4);
+    toast('Caught on the ground!', 'Somebody grabbed '+mvName(id)+' out of the sack. With marvels aboard, keep off the ground near a tough customer.'); return true; }
+
+  // ---------- Tony and Vinny on the trade (picked like the rest of their banter: g7_tales) ----------
+  // [line set, when (the banter context: the sack, the trade's book), in 1927, in 1929]
+  const glutHi=()=>{ const t=W.haul && W.haul.tr; return !!(t && t.glut && Object.keys(t.glut).some(k=>glutN(k)>=1.5)); };
+  [[0, c=>c.tr.sold || c.sack ? 2 : 0, 1, 0], [1, c=>c.sack ? 3 : 0, 1, 1], [2, c=>glutHi() ? 3 : 0, 1, 1], [3, c=>c.tr.riv>=2 ? 2 : 0, 1, 1],
+   [4, c=>c.tr.riv>=3 && c.tr.path==='alone' ? 2 : 0, 1, 1], [5, c=>c.tr.heat>=TRD.SNOOP ? 4 : 0, 1, 1], [6, c=>c.tr.riv>=2 && !c.tr.skuaN ? 1.5 : 0, 1, 1],
+   [7, c=>c.calc ? 3 : c.tr.sold ? 1 : 0, 1, 1], [8, c=>c.tr.sold || c.sack ? 3 : 0, 0, 1], [9, c=>c.tr.riv>=3 ? 1.5 : 0, 1, 1]].forEach(([i, w, y27, y29])=>{
+    const L=BANTER_TRADE[i]; if(!L) return; const b={id:'trade'+i, w, L};
+    if(y27) BANTER.push(b); if(y29) BANTER_29.push(b); });
 
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
@@ -129143,7 +129797,7 @@ const ACW=(function(){
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
@@ -129172,12 +129826,14 @@ const ACW=(function(){
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW();
-    // (today, what they still carry from 1927 is shown beside today's money: the old purse, and any keepsakes)
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y89=Y89();
+    // (the money that spends here first; then, small, what else they carry: old money and keepsakes over here, later money back there, held)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
-    el.textContent='Snacks '+H.food+' · '+money(purse())+old;
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(Y89()?' in modern money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
-      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+(H.best?'. Best find: '+H.best.name+'.':'.');
+    const later=held ? ' · '+(y89 ? 'today’s ' : 'modern ')+money(held)+', no good here' : '';
+    el.textContent='Snacks '+H.food+' · '+money(purse())+old+later+sackHud();
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(held ? ', and '+money(held)+' of '+(y89 ? 'today’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
+      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+sackLine()+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
@@ -129199,7 +129855,7 @@ const ACW=(function(){
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
   const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help','g':'map'};
-  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3','4','5','6']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const k=(e.key||'').toLowerCase();
@@ -129213,7 +129869,7 @@ const ACW=(function(){
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k) && !pawnAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, or the bank's book, whichever is open: g7_tales, g9b_pawn, g5_time)
+      else if(k>='1' && k<='6'){ if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -129248,7 +129904,7 @@ const ACW=(function(){
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime(); buildMap(); buildTales();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29();
@@ -129311,7 +129967,7 @@ const ACW=(function(){
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

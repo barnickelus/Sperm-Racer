@@ -304,7 +304,7 @@
     const th=o.thing, nm=th ? String(th.name).replace(/^(a |an |some |half a |somebody’s )/,'') : null;
     return { stim, own:!!o.own, era, lt:mi.lt, e:mi.e, kid:mi.kid, gull:gl, ag:mi.mem[gl?'G':'V']>(stim==='n'?1:0) || o.again,
       pal:o.pal || null, fame:TODAY() && _fame, food:o.food ? String(o.food.name).replace(/^(a |an |some |half a )/,'') : (th && th.food ? nm : null),
-      thing:nm, isFood:th ? !!th.food : null }; }
+      thing:nm, isFood:th ? !!th.food : null, marvel:o.marvel||null, price:o.price||null }; }
   function lineOk(tg, c){ let st=0, stOk=false, er=0, erOk=false, en=0;
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
@@ -327,7 +327,7 @@
     if(!ok.length) return null; let v=Math.random()*t, pick=ok[ok.length-1][0]; for(const [l,w] of ok){ v-=w; if(v<=0){ pick=l; break; } }
     _recent.push(pick.s); if(_recent.length>14) _recent.shift();
     return pick.s.replace(/\{(\w+)\}/g, (m,k)=>k==='bird' ? (c.gull?'gull':'crow') : k==='Bird' ? (c.gull?'Gull':'Crow') : k==='acc' ? (c.gull?'sunglasses':'a scarf')
-      : k==='pal' ? (c.pal||'Hey') : k==='food' ? (c.food||'lunch') : k==='thing' ? (c.thing||'lunch') : m); }
+      : k==='pal' ? (c.pal||'Hey') : k==='food' ? (c.food||'lunch') : k==='thing' ? (c.thing||'lunch') : k==='marvel' ? (c.marvel||'thing') : k==='price' ? (c.price||'a dollar') : m); }
 
   // ---------- THE ENGINE: who notices, what they do, who answers ----------
   const MIND={ t:0, q:[], lineT:0, tossT:0, readT:0, still:0, talk:[], film:[], chase:[], fly:[], warnT:-99, caughtT:-99 };
@@ -349,18 +349,21 @@
     if(o.delay){ const d=o.delay; o.delay=0; mindLater(d, ()=>mindReact(q, stim, o)); return null; }
     const M=MIND, B=me(), mi=mindOf(q), gl=B.gull?'G':'V';
     if(stim==='n') mi.mem[gl]++;
-    let act=o.act || mindChoose(q, mi, stim, o);
+    // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
+    let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
+    if(!act) act=mindChoose(q, mi, stim, o);
     if(act==='toss'){ const F=mindFoods(); let t=0; for(const k of F) t+=k.w; let v=Math.random()*t; o.food=F[F.length-1]; for(const k of F){ v-=k.w; if(v<=0){ o.food=k; break; } } }
     o.pal=mindPal(q);
     const c=mindCtx(q, mi, stim, o, B); c.peerish=!!o.peer;
     const did=act!=='none' ? mindAct(q, act, B.r.x, B.r.z) : false;
     mi.busy=W.t+(ACTS[act]||ACTS.none).d+2.5;
     // the words, more often from the outgoing (and the inward ones now and then only mutter)
-    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r') pr=1; if(o.peer) pr*=0.75;
+    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
       if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35); }
     // and what follows from it
+    if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
     if(act==='film' && did && mi.e===3 && !mi.kid && !mi.paid && !M.film.some(f=>f.q===q)) M.film.push({q, still:0, t0:q.act.t0});
     if(act==='chase' && did && !mi.kid){ M.chase.push({q, t0:q.act.t0}); mindWarn(q, mi, B); }
@@ -422,7 +425,7 @@
   // an Eight on the run: caught on the ground, the bird loses a snack
   function chaseTick(){ const M=MIND, B=me(); for(let i=M.chase.length-1;i>=0;i--){ const c=M.chase[i], q=c.q; if(!q.act || q.act.t0!==c.t0 || W.t>q.act.t1+0.3){ M.chase.splice(i,1); continue; }
       if(B.mode==='air' || W.t<M.caughtT) continue; pplPos(q,_mf); if(Math.hypot(_mf.x-B.r.x,_mf.z-B.r.z)<30){ M.chase.splice(i,1); mindCaught(q, B); } } }
-  function mindCaught(q, B){ const m=mindOf(q), H=W.haul, c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6;
+  function mindCaught(q, B){ const m=mindOf(q), H=W.haul; if(marvelGrabbed(q, m, B)) return; const c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6;
     const had=H && H.food>0; if(had){ H.food--; haulSave(); hudHaul(true); burst(B.r.x, B.r.y+4, B.r.z, 0xe8c890, 10, 34, 0.5, 3); }
     const line=mindLine(had ? CAUGHT_P : CAUGHT_NONE_P, c); if(line) mindSay(q, line, 'ppl', 0.15);
     say(B, PICK_M(BIRD_LINES[(had?'caught':'broke')+(B.gull?'G':'V')]), 2);

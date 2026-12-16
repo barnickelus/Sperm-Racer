@@ -63,6 +63,26 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | ENS | The Enneagram Population Distribution Survey (189,957 people answering online), as quoted by HiPeople (https://www.hipeople.io/blog/most-common-enneagram-type) and TestGorilla (https://testgorilla.com/blog/most-common-enneagram-type). The survey itself was not read |
 | TRU | Truity on how common each Enneagram type is, with shares that differ from ENS: https://www.truity.com/blog/node/18298 |
 | VAL | On how well such tests hold up: a systematic review of Enneagram studies (https://pubmed.ncbi.nlm.nih.gov/33332604/) and Scientific American (https://scientificamerican.com/article/personality-tests-arent-all-the-same-some-work-better-than-others) |
+| CPI | Federal Reserve Bank of Minneapolis, consumer price index since 1913: https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1913- |
+| FRX | Federal Reserve Bank of New York, circular on the new small-size notes, 1929: https://fraser.stlouisfed.org/title/federal-reserve-bank-new-york-circulars-466/937a-new-small-size-national-bank-notes-15606/fulltext |
+| USC | U.S. Currency Education Program, the history of the notes and their redesigns: https://www.uscurrency.gov/history and https://www.uscurrency.gov/denominations/1 |
+| ELG | Elgin wristwatches, a 1927 men's model at $47.50: https://elginwristwatches.com/page226.html |
+| ERH | Early Radio History, the broadcast band in the 1920s: https://www.earlyradiohistory.us/buildbcb.htm |
+| BPN | Literary Hub, the first ballpoint pen sold in New York, 1945: https://lithub.com/this-week-in-literary-history-the-first-ballpoint-pen-is-sold-in-new-york-city/ |
+| NYL | Smithsonian Magazine, nylon stockings, 1939 and 1940: https://www.smithsonianmag.com/arts-culture/stocking-series-part-1-wartime-rationing-and-nylon-riots-25391066/ |
+| LIQ | Liquor prices in New York, January 1926, from a history of Prohibition (the excerpt read online): https://erenow.org/modern/last-call-the-rise-and-fall-of-prohibition/15.php |
+| MOB | The Mob Museum on Prohibition: bathtub gin (https://prohibition.themobmuseum.org/the-history/the-prohibition-underworld/bootleggers-and-bathtub-gin/) and rum running (https://prohibition.themobmuseum.org/the-history/the-rise-of-organized-crime/rum-running/) |
+| NARA | National Archives, *Prologue*, smugglers and bootleggers (2011): https://www.archives.gov/publications/prologue/2011/fall/smugglers-bootleggers-scofflaws |
+| SEP | The Saturday Evening Post, the costs of a 1922 liquor run: https://www.saturdayeveningpost.com/2022/05/so-you-want-to-be-a-bootlegger/ |
+| SUN | Yankee Magazine, sunglasses first sold on the Boardwalk, 1929: https://newengland.com/yankee/magazine/shades-of-greatness-foster-grant-sunglasses/ |
+| GRA | Federal Reserve History, the Gold Reserve Act (gold at $20.67 an ounce until 1934): https://www.federalreservehistory.org/essays/gold-reserve-act |
+| DEA | Wikipedia, the twenty-dollar gold piece (0.9675 of an ounce of gold) and the 1933 gold order: https://en.wikipedia.org/wiki/Double_eagle and https://en.wikipedia.org/wiki/Executive_Order_6102 |
+| AU26 | Fortune, the price of gold and silver on December 11, 2026: https://fortune.com/article/current-price-of-gold-12-11-2026/ and https://fortune.com/article/current-price-of-silver-12-11-2026/ |
+| ADM | Portable adding machines of the 1920s: Burroughs Class 8 at $100 (https://burroughsinfo.com/group_f.htm) and a Smithsonian record of one at $65, 1924 (https://si.edu/es/object/portable-adding-machine%3Anmah_690313). Both found by a web search; prices not read on the page |
+| PRO | Protection rackets: Wikipedia (https://en.wikipedia.org/wiki/Protection_racket) and the Detroit Historical Society on the cleaners' and dyers' war (https://detroithistorical.org/learn/encyclopedia-of-detroit/cleaners-and-dyers-war) |
+| BOSS | Wikipedia, the town's political boss of the 1920s and 1930s, and what he was charged with taking from vice: https://en.wikipedia.org/wiki/Enoch_L._Johnson |
+| TAX | Weekly payments by horse rooms and numbers banks in the mid-1930s, as quoted from a book on the town (hearsay in the book itself): https://awesomestories.com/pdf/make/139486 |
+| NUM | Wikipedia, the numbers game (penny bets, paid at 600 to 1): https://en.wikipedia.org/wiki/Numbers_game |
 
 ## The land around the town
 
@@ -184,13 +204,18 @@ today's town only. What she says about the money of 1927 follows these sources:
   for much more [GS]. A large 1923 dollar note sells for about $25 and up, by condition [GS].
 
 The game's offers are rounded and fixed, and are not a price guide: a nickel $1.50, a dime $4, a quarter $11, a silver
-dollar $50, big paper money thirty times its face, loose change twenty times its face, a gold pocket watch $650, a
-string of pearls $300, an old-cut diamond ring $1,500. The three keepsakes (a brass spyglass on the lighthouse's top
-landing, a silver souvenir spoon in Lucy's hall, a dance record on the Sultana's bandstand) are invented, and so are
-their prices: $120, $45 and $35. Silver and collector prices move from year to year.
+dollar $50, big one-dollar notes thirty times their face, a big five $60, a big ten $80, a big twenty $100, loose change
+twenty times its face, a gold pocket watch $650, a string of pearls $300, an old-cut diamond ring $1,500. The three
+keepsakes (a brass spyglass on the lighthouse's top landing, a silver souvenir spoon in Lucy's hall, a dance record on
+the Sultana's bandstand) are invented, and so are their prices: $120, $45 and $35. Silver and collector prices move
+from year to year.
 
-The shop buys things from 1927, the game's past. The year 1929 comes in only as the year the big bills went out; the
-crash of October 1929 is left for later.
+Since the trade was added, the shop pays full price for only fifty dollars of old paper money a game week, and she
+also buys $20 gold pieces, a few a week. Her weekly appetite and the gold prices are under "The gold piece" in "The
+trade" below.
+
+The shop buys things from 1927 and 1929, the game's past. The crash of October 1929 is now in the game (see "1929"
+below).
 
 ## The Junction and 1989 (mostly invented)
 
@@ -343,10 +368,76 @@ Mrs. Finch, if the note was carried in 1927; land at half price. A lot bought in
 men in 1989 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
 people tell of today happened in 1927.
 
+## The trade: things across time, the fence and the rivals (some history, mostly invented)
+
+Money belongs to its year in the game. Money made today is no good in 1927 or 1929, and only today's one-dollar bill would
+pass in 1989; the notes changed size in July 1929 [FRX] and were redrawn from 1996 on, with colour from 2003 [USC], so a
+modern twenty would look like play money to anyone before. The game keeps three pockets: old money (1927 and 1929),
+1989 money, and today's. Later money carried back is shown as held, and spends nothing. 1989 money still spends today:
+all American notes since 1861 are still legal tender [USC].
+
+What does travel is things. Low Tide Pawn sells a few odds and ends for today's dollars; carried down the pipe, most of
+them are things nobody in 1927 has seen:
+
+- A pocket radio. A 1927 radio set was a piece of furniture, and the broadcast band was the same AM band (550 to 1500
+  kilocycles) that a pocket radio still picks up [ERH].
+- A solar calculator. A portable adding machine cost $65 to $100 in the mid-1920s [ADM].
+- A quartz wristwatch. A good wristwatch cost $47.50 in 1927 [ELG].
+- Ballpoint pens: the first were sold in New York in October 1945, at $12.50 [BPN].
+- Nylons: nylon stockings went on sale in 1939 and 1940 [NYL].
+- A bottle of real bourbon. Prohibition was the law; a case of Scotch cost $59 in New York in 1926 [LIQ], and most of
+  what was sold was cut or made in bathtubs [MOB].
+- A flashlight, the bad buy: 1927 already had them, "$1.00 up" [SUN is about sunglasses, the other bad buy: they were
+  first sold on this Boardwalk in 1929, at a dime store].
+
+The buyer is the Don's fence, Augie Gazza, a magpie on the Hotel Pelican's terrace. He pays in big old bills, less the
+family's cut. **Invented:** all of it, and the prices: the game's own round numbers, set from what such things cost then.
+He pays less for a kind he already has (the same kind fetches three-quarters of the last, and two sales' worth wears off
+each game day); 1929, after the crash, pays 60% of 1927. The Captain at the Inlet pays a little more than Augie does
+after the family's cut, takes no cut, and may lowball or rob.
+
+**Heat.** Every sale warms things up with the revenue men, by how strange the thing is; so does a passer-by who goes for a
+policeman. Heat cools with time. At 40 a revenue man walks the boards under the Pelican, once a game day (fly low over his head and
+he goes home without his hat); at 70 Augie buys nothing; a sale that takes it to 95 is a raid, and half the sale is lost.
+**Invented**, all of it.
+
+**The gold piece.** In 1927 and 1929 gold was $20.67 an ounce [GRA]; a twenty-dollar gold piece holds 0.9675 of an ounce
+[DEA]; on December 11, 2026, gold was $3,722 an ounce [AU26]. Mr. Finch swaps one for twenty dollars of paper, at par, and
+the pawn shop pays $3,200 for each of the first two in a game week, $1,600 for the next two, and then buys no more
+that week. Mr. Finch lets go of one a game day. In 1933 Americans had to
+hand in their gold coins, but not collectors' coins [DEA]; the game leaves that out. **Invented:** the shop's price and its
+weekly appetite. The same appetite holds for paper: full price for the first fifty dollars of old notes in a game week,
+then half, then a quarter. Big old bills fetch less than ones: there were more of them, and collectors pay for rarity.
+
+**The rivals and the family's terms.** Atlantic City's boss of the 1920s took money from the town's vice: bars that sold on
+Sundays, gambling rooms, and a share on liquor [BOSS]. Horse rooms and numbers banks paid by the week, about $100 to $160
+by one account of the mid-1930s, itself hearsay [TAX]. A protection racket sells safety from the gang that sells it, and
+its price is set so the payments keep coming [PRO]. Rum boats lay offshore, and their cargoes were hijacked, by sea and on
+the road, until the Navy cleared them in the mid-1920s [MOB, NARA, SEP]. **Invented:** the skuas (sea birds that rob other
+birds of their catch in flight) at the Inlet, their captain, his rum crates and his toll; the Don's offer of protection,
+for 30% instead of 20%; the pigeon crew from a rooftop coop, a dollar to sign and a dollar a day each, who carry one
+more thing each and chase off skuas; and what the Don does when he hears about the crew or a sale to the skuas.
+
+**The natures, as drives.** The people's nine natures and sixteen letter-sets (above) are read as eight drives (fear,
+greed, trust, anger, wonder, pride, duty, warmth), and each response leans on the same eight. When a bird lands with a
+sack of marvels, a worrywart most often goes for a policeman, a big shot offers to buy, a live wire calls a friend, a
+tough customer grabs, an egghead stares and a cool cucumber shrugs. The Don, Augie, the Captain, Nicky, Sal, the
+pawnbroker and Mr. Finch have natures too, and theirs choose among the answers the rules allow: whether the Don takes
+a crew in his stride or squeezes, whether Augie pays a premium or haggles, whether the Captain deals or robs. The rules
+(prices, cuts, fines) stay fixed. **Invented:** every number. They came from two simulations run for the game by AI
+agents (the players' one found that gold, the Captain's prices and switching protection off for a sale paid far too
+well, and the game was changed: the gold limits above, the Captain's price, and the family's cut holding for a game day
+once protection is taken): one played the trade from the players' side, looking for loops that pay without end; the other tried the
+natures of the townspeople and the gangsters against each new event and wrote their lines. Neither was checked by a
+person, and drives like these are a game's device, not psychology [VAL].
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].
 - **Buying lots back cheap today**, and the Depression years after 1929.
+- **The rest of the underworld and the stock market:** a broker's office in 1927 (the Dow stood near 170 to 185 that
+  summer, peaked at 381 on September 3, 1929, and was 230 on October 29 [FRC, WSC]), the numbers game [NUM], a bookie
+  room, a 1989 card shop, and turf for the birds' own crew. A note on how they might work is in `DESIGN-trade.md`.
 
 - **Convention Hall** (today Boardwalk Hall) is shown as a building site in 1927 and finished in 1929; in 1989 and today
   the game has shops and casinos on its block instead.

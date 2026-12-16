@@ -596,7 +596,7 @@
         else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
           setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), me().gull?'Vin... why’s everybody so glum?':'Tony. The papers. Look at the papers.', 3); }, 2600); }
         else toast('Atlantic City, 1927','Back where it all began.');
-        timeArrive(); if(W.au) sfxChime(); }
+        timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
   }

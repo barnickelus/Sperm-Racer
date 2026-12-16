@@ -61,7 +61,7 @@
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
@@ -90,12 +90,14 @@
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW();
-    // (today, what they still carry from 1927 is shown beside today's money: the old purse, and any keepsakes)
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y89=Y89();
+    // (the money that spends here first; then, small, what else they carry: old money and keepsakes over here, later money back there, held)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
-    el.textContent='Snacks '+H.food+' · '+money(purse())+old;
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(Y89()?' in modern money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
-      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+(H.best?'. Best find: '+H.best.name+'.':'.');
+    const later=held ? ' · '+(y89 ? 'today’s ' : 'modern ')+money(held)+', no good here' : '';
+    el.textContent='Snacks '+H.food+' · '+money(purse())+old+later+sackHud();
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(held ? ', and '+money(held)+' of '+(y89 ? 'today’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
+      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+sackLine()+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
@@ -117,7 +119,7 @@
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
   const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help','g':'map'};
-  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3','4','5','6']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const k=(e.key||'').toLowerCase();
@@ -131,7 +133,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k) && !pawnAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, or the bank's book, whichever is open: g7_tales, g9b_pawn, g5_time)
+      else if(k>='1' && k<='6'){ if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -166,7 +168,7 @@
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime(); buildMap(); buildTales();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29();
@@ -229,7 +231,7 @@
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

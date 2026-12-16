@@ -165,6 +165,7 @@
   // Sal goes out to find them (summon: the first word; call: the favor called in; again: another little job)
   function salSend(kind){ const D=W.don, S=D.sal; S.mode='out'; S.kind=kind; S.t=0; donStage(kind); sfxCoo(); }
   function salArrived(){ const D=W.don, S=D.sal, k=S.kind, gull=()=>me().gull;
+    if(k==='skua' || k==='news'){ tradeSalArrived(k); return; }   // (word of the rivals, and the Don's answers: g9e_trade)
     const L= k==='summon' ? [ ['sal','Psst! Hey, you two. New in town?'], ['sal','Don Pellicano wants a word with yous.'], ['me',()=>gull()?'Don who?':'Uh-oh.'], ['sal','Roof of the Hotel Pelican. Don’t keep him waiting.'] ]
       : k==='call' ? [ ['sal','Hey! The Don’s calling in his favor.'], ['me',()=>gull()?'That was quick.':'Here it comes.'], ['sal','Hotel Pelican. Now.'] ]
       : [ ['sal','The Don’s got another little job for yous.'], ['sal','Hotel Pelican, when you got a minute.'] ];
@@ -288,8 +289,9 @@
       if(st==='new'){ if(onRoof) donTalk('meet'); else { D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
       else if(st==='meet' || st==='job' || st==='carry'){ if(onRoof) donTalk(st); else if(air && d<300 && Math.abs(r.y-D.y)<140 && t-D.hintT>10){ D.hintT=t; hint(isTouch?'Land beside the Don: Land':'Land beside the Don: E'); }
         else if(air && d<900 && r.y<D.y-40 && t-D.hintT>12){ D.hintT=t; hint(isTouch?'He’s up on the roof. Flap to climb!':'He’s up on the roof. Hold Space to climb!'); } }
-      else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(D.waitT<=0){ if(onRoof) donStage(st==='owe'?'job':'job'); else salSend(st==='owe'?'call':'again'); }
-        if(st==='square'){ if(onRoof && !D.hello && !D.talk){ D.hello=true; sayAt(mobAt.don, PICK(['My friends! Sit, sit.','The gull and the crow! How’s the boardwalk?','Nicky, a crate for our friends.','You eat yet? Have a sardine.']), 3.2, 'bird', 'mob:don'); }
+      else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(st==='square' && (donCold() || D.sal.mode!=='perch')) D.waitT=Math.max(D.waitT, 20);   // (no jobs while he's cold, nor while Sal is out on the trade's errands: g9e_trade)
+        if(D.waitT<=0){ if(onRoof) donStage(st==='owe'?'job':'job'); else salSend(st==='owe'?'call':'again'); }
+        if(st==='square'){ if(onRoof && !D.hello && !D.talk){ D.hello=true; sayAt(mobAt.don, donCold() ? PICK(['Look who it is.','Nicky. We got company.','I’m busy.']) : PICK(['My friends! Sit, sit.','The gull and the crow! How’s the boardwalk?','Nicky, a crate for our friends.','You eat yet? Have a sardine.']), 3.2, 'bird', 'mob:don'); }
           if(!onRoof && d>300) D.hello=false; } }
       else if(st==='talk1' || st==='talk2' || st==='talk3'){
         if(d>320 || r.y>D.y+180){ if(D.talkOf==='carry' && !D.carrying) talkFinish();   // (the hat already handed over: the rest of it happens anyway)
@@ -356,7 +358,7 @@
   const _jf=new T.Vector3();
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=timeJob();   // (Mr. Finch's errand first, while one is under way: g5_time)
+    const F=timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob());   // (Mr. Finch's errand first, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
