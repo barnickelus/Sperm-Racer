@@ -56,7 +56,7 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | ENC | Encyclopedia.com, housing 1929 to 1941 (found by a web search, not read in full): https://www.encyclopedia.com/education/news-and-education-magazines/housing-1929-1941 |
 | HOT | Wikipedia, the Shelburne Hotel and the Claridge Hotel (found by a web search, not read in full): https://en.wikipedia.org/wiki/Shelburne_Hotel_(Atlantic_City,_New_Jersey) and https://en.wikipedia.org/wiki/The_Claridge_Hotel_(Atlantic_City) |
 | WACN | The West Atlantic City News, August 31, 1927, "Convention Hall Steel" (the page's transcript at the New Jersey Archive, read in full): https://www.njarchive.org/periodicals/NJA-P-Q617M4A4/1927-08-31?view=transcript |
-| TTA | *Through the Ages* (a magazine of the National Association of Marble Dealers): its photo captions as listed by Quarries and Beyond, January 1924 (Vol. 1, No. 9, pp. 3-5) and July 1923 (Vol. 1, No. 3, "Stairways in Marble", p. 6): https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1924.html and https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1923.html. The scanned issue (https://www.usmodernist.org/TTA/TTA-1924-01.pdf) could not be opened, so the article itself was not read. |
+| TTA | *Through the Ages* (a magazine of the National Association of Marble Dealers), January 1924 (Vol. 1, No. 9), "Creating 'Atmosphere' with Marble", pp. 3-5, with two photographs of the lobby: the scanned issue, read (https://www.usmodernist.org/TTA/TTA-1924-01.pdf, pages 5 and 6 of the file). The July 1923 issue's stair photograph (Vol. 1, No. 3, "Stairways in Marble", p. 6) is known only from its caption, as listed by Quarries and Beyond: https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1923.html |
 | TRM | Wikipedia, Traymore Hotel, and Guinness World Records, largest demolition (found by a web search, not read in full): https://en.wikipedia.org/wiki/Traymore_Hotel and https://www.guinnessworldrecords.com/world-records/69369-largest-demolition |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
 | MBM | The MBTI Manual (1998), table of type shares in a US sample, as quoted by mrob.com (https://mrob.com/pub/MBTI-16.html), Practice Aptitude Tests (https://www.practiceaptitudetests.com/resources/the-rarest-and-most-common-personality-types/) and ThinkImpact (https://www.thinkimpact.com/most-common-personality-types/). The manual itself was not read |
@@ -144,23 +144,30 @@ onion domes and minarets outside (see the next section); 1989 still has them all
 
 ### The Marigold's lobby (1927 and 1929; invented, after the Traymore's)
 
-The Marigold is the game's own hotel. Its lobby is drawn from what a marble trade magazine printed under its photographs of
-the lobby and stair of the Hotel Traymore on the Boardwalk [TTA]:
+The Marigold is the game's own hotel. Its lobby is drawn from an article in a marble trade magazine about the lobby of the
+Hotel Traymore on the Boardwalk, and from the article's two photographs [TTA]. The article says:
 
-- "Part of Main Lobby of the Hotel Traymore at Atlantic City, N.J. All the standing marbles is Verde Antique" (January
-  1924), with "another view of the Lobby" on the next page. The game's columns, their bases and capitals, the low walls
-  and the sides of the stair are Verde Antique: a dark green marble with pale veins.
-- "Stairway in Hotel Traymore, Atlantic City, N.J. Severe in line, but richly massive. A combination of Verde Antique and
-  Special Silvestre. The floors are of Venoso marble" (July 1923). The game's stair is broad and plain, with solid sides
-  and fourteen treads up to a landing.
+- "In the floors the field is of Venoso, a sharply veined marble, and the tiles are laid with the veining at right angles,
+  producing a warm tone which at the same time is full of life."
+- "For the walls, Vermont Verde Antique is arranged in plain massive fashion, lightened to the required degree by panels of
+  Special Sylvestre. By this means, and by the judicious use of plants and shrubbery, is the interior endowed with the deeply
+  rich and cool feeling which is a part of the atmosphere of this famous hotel."
+- Under the first photograph: "Part of Main Lobby of the Hotel Traymore at Atlantic City, N.J. All the standing marble is
+  Verde Antique." Under the second: "Another view of the Lobby of Hotel Traymore, Atlantic City."
+- An earlier issue's caption to a photograph of the stair, not seen: "Severe in line, but richly massive. A combination of
+  Verde Antique and Special Silvestre" (July 1923; the two issues spell the name differently).
 
-From a summary of the January 1924 article that was passed on to us and could not be checked against the article itself:
-the walls are panelled in the lighter Silvestre, and the floor tiles are laid with the grain turned a quarter on every
-other tile. The game draws both. The colours of Silvestre and Venoso are **uncertain**: the game makes them pale and warm,
-with soft veins. The photographs were not seen, so the room's shape is invented: two rows of four columns, windows on
-the sea, the stair hall behind. So are the desk, the clerk, the chairs, the palms, the lamps and the guests. In 1929 the
-lobby is emptier, with trunks by the door and a man behind a newspaper. In 1989 and today the Marigold is a casino, and
-there is no way into the lobby. The real Traymore was brought down by controlled implosions in April and May 1972 [TRM].
+What the game takes from the photographs, which are black and white: round columns, pale above, flaring at the top, standing
+on dark marble; square piers, dark marble below with lighter panels let in, pale above; bands of dark and light squares in
+the floor along the rows of columns; a fountain with a globe in the middle of the hall; globe lamps hanging from the
+ceiling; iron railings on the floor above; a broad stair of dark steps rising to it; an arched way through a dark marble wall
+under the landing; a tall fig in a wicker basket. Which marble is which in the photographs is read from the words, and the
+colours of the two pale marbles are **uncertain**: the game makes them pale and warm, with soft veins.
+
+The room's size and plan are invented: two rows of four columns, windows on the sea, the stair hall behind. So are the
+desk, the clerk, the chairs, the palms, and the guests. In 1929 the lobby is emptier, with trunks by the door and a man
+behind a newspaper. In 1989 and today the Marigold is a casino, and there is no way into the lobby. The real Traymore was
+brought down by controlled implosions in April and May 1972 [TRM].
 
 ## Old money, and the pawn shop today (invented)
 
