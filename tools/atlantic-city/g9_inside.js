@@ -538,7 +538,7 @@
     if(d){ d.querySelector('b').textContent=R ? R.title() : eraTitle(W.era); d.querySelector('small').textContent=R ? R.line() : (IN.exit && IN.exit.top ? 'Out on top' : IN.exit && IN.exit.era ? 'Back up the pipe, onto the sand' : 'Back outside'); d.classList.add('on'); }
     if(W.au && !W.mute){ const t=actx.currentTime; note(W.au.out,'triangle',R?hz(7):hz(12),t,0.3,0.05); note(W.au.out,'triangle',R?hz(12):hz(7),t+0.12,0.4,0.05); } }
   function inPlace(B, x, y, z, hd){ const r=B.r; IN.y=y+HOVER_H+4; const g=inGround(IN.room, x, z), gg=g>1e4 ? y : g;
-    r.x=x; r.z=z; r.head=hd; B.g=gg; B.gk='floor'; r.y=gg+HOVER_H; r.surfY=gg; B.mode='ground'; B.v=0; B.vy=0; B.landing=false; B.crawl=0;
+    r.x=x; r.z=z; r.head=hd; B.g=gg; B.gk='floor'; r.y=gg+HOVER_H; r.surfY=gg; B.mode='ground'; B.v=0; B.vy=0; B.landing=false; B.crawl=0; B.fall=0; B.fv=0;
     r.air=false; r._flyOwn=false; r.glide=0; r.stoop=0; r.spd=0; r.vy=0; r._bank=0; }
   function inSwap(){
     const B=me(), O=mate();

@@ -71,8 +71,8 @@
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
-      ? '<b>Stick</b> steer &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it &middot; land by someone and stand still: the other bird sizes them up'
-      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it &middot; land by someone and stand still: the other bird sizes them up<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+      ? '<b>Stick</b> steer (on the ground: walk and turn) &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it &middot; land by someone and stand still: the other bird sizes them up'
+      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down (on the ground: walk, step back) &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it &middot; land by someone and stand still: the other bird sizes them up<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
     el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
@@ -147,14 +147,14 @@
     else { if(C.drag && C.drag.id===e.pointerId) C.drag=null; }
   }
   function onWheel(e){ if(!W.on) return; e.preventDefault(); W.cam.zoom=clamp(W.cam.zoom*Math.exp(e.deltaY*0.0012),0.35,4); }
-  const _in={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
+  const _in={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false, kTurn:0,kWalk:0,sx:0,sy:0};
   function readInput(){
     const K=W.keysDown, P=W.pressed, h=k=>K.has(k), I=_in, S=W.stick||{x:0,y:0}, pad=W.pad||{};
-    I.turn=((h('a')||h('arrowleft'))?1:0)-((h('d')||h('arrowright'))?1:0)-S.x;
-    I.pitch=((h('w')||h('arrowup'))?1:0)-((h('s')||h('arrowdown'))?1:0)-S.y;
-    I.turn=clamp(I.turn,-1,1); I.pitch=clamp(I.pitch,-1,1);
+    I.kTurn=((h('a')||h('arrowleft'))?1:0)-((h('d')||h('arrowright'))?1:0); I.kWalk=((h('w')||h('arrowup'))?1:0)-((h('s')||h('arrowdown'))?1:0);
+    I.sx=S.x; I.sy=-S.y;
+    I.turn=clamp(I.kTurn-S.x,-1,1); I.pitch=clamp(I.kWalk-S.y,-1,1);
     I.flapHeld=h(' ')||!!pad.flap; I.flapPress=P.has(' ')||P.has('pad:flap'); I.dive=h('shift')||!!pad.dive; I.landPress=P.has('e')||P.has('pad:land');
-    // (on the ground the stick walks: forward is up)
+    // (on the ground the keys and the stick walk, forward is up, each in its own way: kTurn, kWalk, sx, sy; f_birds walkInput)
     P.clear(); return I;
   }
 
@@ -227,7 +227,7 @@
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
