@@ -337,7 +337,7 @@
   function mindSay(q, text, tone, delay){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
     mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
       const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id); }); }
+      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id); pplTalk(ref, Math.min(life, 0.6+text.length*0.06)); }); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;

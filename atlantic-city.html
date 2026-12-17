@@ -123555,11 +123555,13 @@ const ACW=(function(){
   // Some things are carried by some and not others (aPS.z): 1 a straw hat, 2 a felt one, 3 a handbag, 4 pearls, 5 a
   // walking stick, 6 a backpack, 7 dark glasses. The page picks by the person's own number, so nobody's place changes.
   function personGeo(kind, hull){
-    const lo=W.quality<0.8, parts=[]; let G=null;
-    const put=(g,m,part,slot,o)=>{ if(hull && o.nh){ g.dispose(); return; } parts.push({g, m:G?G.clone().multiply(m):m, part, slot, opt:o.opt||0}); };
+    const lo=W.quality<0.8, parts=[]; let G=null, Gs=1;
+    // (a part of the head carries the head's own frame, packed: its scale about the neck in hundredths, and its radius over
+    //  ten: the face is painted in that frame, and the nose and the ears are sized about their own centres in it)
+    const put=(g,m,part,slot,o)=>{ if(hull && o.nh){ g.dispose(); return; } parts.push({g, m:G?G.clone().multiply(m):m, part, slot, opt:o.opt||0, fh:o.fh ? Math.round(Gs*100)+o.fh/10 : 0}); };
     const F={
       // a group of parts placed together (a hat tipped, a child's bigger head): set, then clear with F.at()
-      at:(x,y,z,rx,s)=>{ G=x==null?null:bwM(x,y,z,s||1,s||1,s||1,rx||0,0,0); },
+      at:(x,y,z,rx,s)=>{ G=x==null?null:bwM(x,y,z,s||1,s||1,s||1,rx||0,0,0); Gs=x==null?1:(s||1); },
       box:(w,h,d,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.BoxGeometry(w,h,d), bwM(x,y,z,1,1,1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
       sph:(r,x,y,z,part,slot,o)=>{ o=o||{}; const w=o.w||(lo?6:8), h=o.h||(lo?4:6);
         put(new T.SphereGeometry(r, lo?Math.max(4,w-2):w, lo?Math.max(3,h-1):h, o.p0||0, o.pl||Math.PI*2, 0, o.tl||Math.PI), bwM(x,y,z,o.sx||1,o.sy||1,o.sz||1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
@@ -123577,10 +123579,10 @@ const ACW=(function(){
     if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
     // one indexed geometry: position, normal, and per vertex the part, the colour slot and what it hangs on
     let nv=0, ni=0; for(const p of parts){ p.g.applyMatrix4(p.m); nv+=p.g.attributes.position.count; ni+=p.g.index.count; }
-    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*3), I=new Uint16Array(ni); let o=0, oi=0;
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*4), I=new Uint16Array(ni); let o=0, oi=0;
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
-      for(let i=0;i<c;i++){ A[(o+i)*3]=p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt; } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
-    const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
+      for(let i=0;i<c;i++){ A[(o+i)*4]=p.part; A[(o+i)*4+1]=p.slot; A[(o+i)*4+2]=p.opt; A[(o+i)*4+3]=p.fh; } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
+    const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,4)); g.setIndex(new T.BufferAttribute(I,1));
     return g;
   }
   // the turned forms of the body: a man's chest, a woman's, a skirt to the knee
@@ -123595,7 +123597,7 @@ const ACW=(function(){
       const r1=o.shin1||1.8*w, r2=o.shin2||1.25*w;
       if(o.sock!=null){ F.lim(r1, r2*1.05, 11.5, 4.4, x,0, sh, o.shin); F.lim(r2*1.1, r2*1.0, 4.6, 1.4, x,0, sh, o.sock); }
       else F.lim(r1, r2, 11.5, 1.4, x,0, sh, o.shin);
-      if(o.shoe>=0) F.sph(1, x, 1.15, 0.95, sh, o.shoe, {sx:1.5*w+0.12, sy:1.2, sz:2.85*w+0.25, w:6, h:3});
+      if(o.shoe>=0) F.sph(1, x, 1.2, 1.15, sh, o.shoe, {sx:1.68*w+0.14, sy:1.32, sz:3.1*w+0.3, w:7, h:4});   // (round-toed, a size big)
       else F.sph(1, x, 0.75, 0.85, sh, 0, {sx:1.15*w+0.1, sy:0.85, sz:2.4*w+0.2, w:5, h:3}); } }
   // arms: a sleeve to a hem (or none), forearms, hands; a cap at the shoulder
   function pplArms(F, o){ const w=o.w||1;
@@ -123605,16 +123607,16 @@ const ACW=(function(){
       else F.lim(1.55*w, 1.3*w, 31.6, 24.2, x,0, ua, o.up);
       F.lim(1.3*w, 1.0*w, 25.5, 19.0, x,0, fa, o.fore);
       if(o.cuff!=null) F.lim(1.08*w, 1.08*w, 19.8, 18.9, x,0, fa, o.cuff, {open:true});
-      F.sph(1, x, 17.95, 0.2, fa, 0, {sx:0.82*w+0.1, sy:1.3, sz:0.95, w:5, h:3}); } }
-  // the head: an egg, a jaw, a nose and ears; eyes, brows and a mouth that are lost with distance (and have no line)
-  function pplHead(F, o){ o=o||{}; const r=o.r||3.55;
-    F.sph(r, 0,37.5,0.1, 5,0, {sx:0.93, sy:1.13, w:8, h:6});
-    F.sph(r*0.66, 0,35.3,0.85, 5,0, {sx:1.0, sy:0.85, sz:0.95, w:5, h:4});
-    F.sph(r*0.17, 0,37.0,r+0.02, 5,0, {sx:0.85, sy:1.45, sz:1.15, w:4, h:3, nh:1});
-    for(const s of [-1,1]){ F.sph(r*0.22, s*r*0.92,37.3,-0.1, 5,0, {sx:0.5, sy:1.15, sz:0.85, w:4, h:2, nh:1});
-      F.dot(r*0.085, s*r*0.31, 38.0, r*0.97, 5, 9, {sy:1.3});
-      F.pl(r*0.38, r*0.1, s*r*0.34, 38.9, r*0.93, 5, 8, {rz:-s*0.14, rx:-0.2}); }
-    F.pl(r*0.4, r*0.1, 0, 35.55, r*0.95, 5, o.lips?11:10, {rx:0.15}); }
+      F.sph(1, x, 17.75, 0.25, fa, 0, {sx:1.0*w+0.14, sy:1.5, sz:1.18, w:6, h:4}); } }   // (a cartoon's mitt of a hand)
+  // THE HEAD, on the Neo template: a round head and a jaw that carry the painted face (slot 15: the eyes, the lids, the brows and
+  // the mouth are not modelled but painted by the shader, PPL_FACE, as the race game paints Neo Proto's), a button of a nose
+  // (16) and the ears (17), each sized for the person by the shader. What the face wears goes in its slot's option: 8, and 1
+  // for a painted mouth, 2 for lashes, 4 for dark glasses (worn by some: the shader decides who)
+  function pplHead(F, o){ o=o||{}; const r=o.r||3.55, fo=8+(o.lips?1:0)+(o.lash?2:0)+(o.glasses?4:0);
+    F.sph(r, 0,37.5,0.1, 5,15, {sx:0.97, sy:1.06, w:12, h:9, opt:fo, fh:r});
+    F.sph(r*0.72, 0,35.5,0.75, 5,15, {sx:1.06, sy:0.86, sz:0.95, w:9, h:5, opt:fo, fh:r});
+    F.sph(r*0.2, 0,37.0,r*0.96, 5,16, {sx:1.0, sy:0.92, sz:1.05, w:6, h:4, nh:1, fh:r});
+    for(const s of [-1,1]) F.sph(r*0.24, s*r*0.93,37.3,-0.1, 5,17, {sx:0.5, sy:1.15, sz:0.85, w:5, h:3, nh:1, fh:r}); }
   // hair: a cap over the crown, and round the sides and back to the nape (or to the jaw, or past the shoulders)
   function pplHair(F, o){ o=o||{}; const r=3.72*(o.r||1), wd=o.wide||1, gap=Math.PI*(o.gap||0.9);
     F.sph(r, 0,37.75,-0.12, 5,8, {sx:0.95*wd, sy:1.1, sz:1.02, tl:Math.PI*(o.top||0.34), w:8, h:2});
@@ -123631,7 +123633,7 @@ const ACW=(function(){
       F.lim(1.42,1.6, 34.6, 32.2, 0,0.1, 0,0);                                                            // the neck
       F.at(0,32.6,0.4, 0.75); F.tor(2.3,0.32, 0,0,0, 0,7, {arc:Math.PI, rx:Math.PI/2, sx:1.1, sy:1.5, opt:4, nh:1}); F.at();   // a long string of pearls
       F.box(1.0,2.4,2.3, -6.1,16.5,0.3, 8,12, {opt:3});                                               // a handbag on her wrist
-      pplHead(F, {r:3.4, lips:1});
+      pplHead(F, {r:3.4, lips:1, lash:1});
       pplHair(F, {wide:1.08, drop:0.71, gap:0.74, top:0.3});                                              // bobbed, under the hat
       F.at(0,38.55,-0.05, -0.2); F.sph(4.0, 0,0,0, 5,3, {tl:Math.PI*0.56, sx:0.98, sy:0.97, w:9, h:3});   // a cloche, down to the brows
       F.lim(4.18,4.65, 0.15,-0.75, 0,0, 5,3, {seg:10}); F.lim(4.06,4.06, 0.95,0.2, 0,0, 5,12, {seg:10, nh:1}); F.at();
@@ -123704,10 +123706,110 @@ const ACW=(function(){
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec3 aHr; attribute vec4 aAct; attribute vec3 aAim;
-    varying vec4 vPC; varying float vGd;
+  const PPL_VDECL=`attribute vec4 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aC1; attribute vec4 aC2; attribute vec4 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; attribute vec4 aAct; attribute vec3 aAim;
+    varying vec4 vPC; varying float vGd; varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;
   `+PPL_WHERE;
-  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair)
+  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair, and
+  //  the smirk; aC1..3: the clothes' colours, and the face at rest in their spare places: how glad, how stern, how wide awake;
+  //  aOff: the offset from the beat, and the time their line ends. The card takes sixteen inputs a figure, and these are all)
+  // ---------- THE NEO FACE: Neo Proto's face, as the race game paints it, on every head in the crowd ----------
+  // The rules are the race game's own (its Neo template): flat colour and one shadow, inked in a warm near-black. The eyes are
+  // pie-cut: a black pupil with a slice of light cut out of it, under lids that slide; the brows float free above them; the
+  // mouth opens on teeth and a tongue, smiles up into round cheeks and frowns down. Nothing on the face is modelled: it is
+  // painted on the head's own skin, so it turns, squashes and shades with the head, and gives way to plain skin with distance.
+  // What it does comes from three places (PPL_FACE_V): the person's nature at rest (aC1.w, aC2.w, aC3.w, aHr.w: how glad or
+  // sour, how stern or worried, how wide awake, how smug; neoRest from their drives), what they are doing about the birds
+  // (aAct: a scold, a fright, an O of wonder, a laugh), and talking (aOff.z: the mouth goes while their line is up). They blink.
+  // Who they are shows too: the spacing and size of the eyes, the brows' weight, the mouth's width, the nose and the ears,
+  // each person's own (from their number, so nobody changes from visit to visit).
+  // The people of the story wear the same face, painted by the same code (g5_time: folkFace; NEO_H and NEO_CORE below).
+  const NEO_HS=1.32;   // the head, big for the body as a cartoon's is (about the neck)
+  // (the face's own numbers, from the person's: shared with the story's people, g5_time folkFace)
+  const NEO_H=`float h4=fract(ph*91.73+0.17), h5=fract(ph*233.9+0.61), h6=fract(ph*17.31+0.43), h7=fract(ph*409.1+0.29), h8=fract(ph*61.7+0.77);`;
+  // (the face from what moves it: va glad, ti stern, al wide awake, sk smug; mo the mouth open, te teeth shown, rd an O; kd a
+  //  child; fl what the face wears; sp the eyes' spacing; look the gaze up. Into vE1..vE5 for PPL_FACE_F)
+  const NEO_CORE=`
+      float P=2.6+2.8*h5, tb=fract(uT/P+h6)*P, bl=1.0-smoothstep(0.0,0.07,abs(tb-0.08));            // a blink, to its own clock
+      float lidU=mix(clamp(0.92+0.32*al-0.42*max(0.0,ti)-0.18*max(0.0,va)+0.2*rd, -0.1, 1.2), -0.12, bl);   // (a blink: the lids meet across the middle)
+      vE1=vec4(lidU, 0.5*ti*(1.0-bl), mix(-1.2+0.55*max(0.0,va)*(1.0-rd), -0.2, bl), 1.0-0.4*max(0.0,-ti)*max(0.0,al)-0.25*rd);   // upper lid, slant, lower lid, pupil
+      vE2=vec4(0.28*al+0.12*max(0.0,va)-0.2*max(0.0,ti)+0.25*rd, ti, (0.9+0.25*h4)*(1.0+0.1*al+0.12*rd)*(kd>0.5 ? 1.18 : 1.0), sp);   // brows up, brows' tilt, eye size, eye spacing
+      vE3=vec4((0.85+0.35*h5)*(1.0+0.22*va-0.3*rd), clamp(mo,0.0,1.2), 0.85*va-0.25*max(0.0,ti)*(1.0-te), max(te, smoothstep(0.35,0.9,va)*0.8));   // mouth: width, open, smile, teeth
+      vE4=vec4(max(0.0,va)*0.9, sk, rd, fl);                                                   // cheeks, smirk, an O, what the face wears
+      vE5=vec4(0.75+0.6*h8, 0.1+0.06*h6, -0.5-0.06*h4, look*0.3);                              // the brows' weight, the eyes' height, the mouth's, the gaze
+  `;
+  const PPL_FACE_V=`
+    ${NEO_H}
+    vHF=vec4(0.0); vE1=vec4(0.0); vE2=vec4(0.0); vE3=vec4(0.0); vE4=vec4(0.0); vE5=vec4(0.0);
+    if(aPS.y>14.5 && aPS.y<15.5){
+      float hs=floor(aPS.w)/100.0, hr=fract(aPS.w)*10.0; vec3 l=vec3(bp.x/hs, 33.6+(bp.y-33.6)/hs, bp.z/hs);   // (the head's own frame)
+      vHF=vec4(l.x/hr, (l.y-37.5)/hr, l.z/hr, 1.0-smoothstep(150.0,300.0,cd));
+      // the nature at rest, then what they are doing about the birds
+      float va=aC1.w, ti=aC2.w, al=aC3.w, sk=aHr.w, mo=0.0, te=0.0, rd=0.0;
+      if(acwOn>0.001){ vec4 R=vec4(va,ti,al,sk); float m=0.0, t=0.0, d=0.0, id=acwId;
+        if(id<1.5 || (id>4.5 && id<5.5) || (id>8.5 && id<9.5) || (id>11.5 && id<12.5)){ R=vec4(-0.9,1.0,0.35,0.0); m=(id<1.5 || id>11.5) ? 0.55 : 0.25; t=1.0; }   // shoo, guard, chase, scold: cross
+        else if(id<2.5 || (id>6.5 && id<7.5) || (id>10.5 && id<11.5)){ R=vec4(-0.7,-1.0,1.0,0.0); m=0.5; t=0.35; }   // step back, flee, jump: a fright
+        else if(id<3.5){ R=vec4(0.55,-0.1,0.55,0.45); m=0.15; }                              // come closer: sly interest
+        else if(id<4.5){ R=vec4(1.0,-0.45,0.1,0.0); m=0.35; t=0.6; }                          // toss a crumb: kindly
+        else if(id<6.5){ R=vec4(0.8,-0.3,0.9,0.0); m=0.85; t=0.5; }                           // call a friend: excited
+        else if(id<8.5){ R=vec4(0.45,0.1,0.35,0.35); m=0.1; }                                 // film it: pleased with themselves
+        else if(id<10.5){ R=vec4(1.0,-0.25,0.6,0.0); m=0.95; t=1.0; }                         // clap and laugh
+        else if(id<13.5){ R=vec4(0.0,-0.5,1.0,0.0); m=0.7; d=1.0; }                           // stare: an O of wonder
+        else { R=vec4(-0.25,0.25,-0.85,0.7); }                                                 // shrug: so what
+        float o=acwOn; va=mix(va,R.x,o); ti=mix(ti,R.y,o); al=mix(al,R.z,o); sk=mix(sk,R.w,o); mo=m*o; te=t*o; rd=d*o; }
+      if(uT<aOff.z) mo=max(mo, 0.16+0.34*abs(sin(uT*10.5+ph*20.0))*(0.6+0.4*sin(uT*3.1+ph*9.0)));   // talking
+      float fl=aPS.z-8.0; if(fl>3.5 && h3<0.55) fl-=4.0;                                     // (dark glasses: for some of those who might)
+      float kd=aSk.w<0.8 ? 1.0 : 0.0, sp=0.29+0.07*h7;
+      ${NEO_CORE} }
+  `;
+  const PPL_FACE_F=`
+    vec4 nfC=vec4(0.0);
+    void nfLay(vec3 c, float d, float aa){ float a=1.0-smoothstep(-aa,aa,d); nfC=vec4(c*a+nfC.rgb*(1.0-a), a+nfC.a*(1.0-a)); }
+    float nfE(vec2 p, vec2 r){ vec2 q=p/r; float l=length(q); vec2 g=q/(r*max(l,1e-4)); return (l-1.0)/max(length(g),1e-4); }
+    float nfSeg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h); }
+    vec3 neoFace(vec3 skin, float fw){
+      vec2 f=vHF.xy; nfC=vec4(0.0);
+      float iw=max(0.026, fw*1.1), fl=floor(vE4.w+0.5), lips=mod(fl,2.0), lash=step(1.5,mod(fl,4.0)), gl=step(3.5,fl);
+      vec3 INK=vec3(0.035,0.025,0.04), WHT=${bwG3(0xf4eee2)};
+      if(vHF.z<0.15) return skin;
+      // the mouth (in its own units: a third of the head)
+      { float ms=0.3; vec2 m=(f-vec2(0.0,vE5.z))/ms; float W=vE3.x, O=vE3.y, C=vE3.z, S=vE4.y*0.6, aa=fw/ms, xn=clamp(m.x/W,-1.0,1.0), miw=max(0.085,aa*1.1);
+        float yl=C*0.45*xn*xn+S*0.34*xn, top=yl+O*0.16*(1.0-xn*xn), bot=yl-O*0.95*pow(max(1.0-xn*xn,0.0),0.62);
+        float sl=(C*0.9*xn+S*0.34)/W, kk=inversesqrt(1.0+sl*sl), dB=max(bot-m.y,m.y-top)*kk, ye=C*0.45+S*0.34*sign(m.x);
+        float dM=abs(m.x)<W ? dB : length(vec2(abs(m.x)-W,m.y-ye));
+        vec2 rr=vec2(W*0.5,max(0.11,O*0.55+0.05)), rc=vec2(0.0,-O*0.4);
+        dM=mix(dM, nfE(m-rc,rr), vE4.z);                                                       // (an O of wonder)
+        nfLay(${bwG3(0x4a1418)}, dM, aa);
+        vec2 tc=mix(vec2(S*0.25*W,-O*0.62), rc-vec2(0.0,rr.y*0.55), vE4.z);
+        nfLay(${bwG3(0xd0505a)}, max(dM, length((m-tc)/vec2(1.0,0.8))-W*0.5), aa);              // the tongue
+        nfLay(WHT, max(dM, (top-0.34*vE3.w*min(1.0,O*1.6+0.25))-m.y+(1.0-step(0.01,vE3.w))*9.0), aa);   // the teeth
+        nfLay(mix(INK, ${bwG3(0xb8283a)}, lips), abs(dM)-mix(miw, miw*1.8, lips), aa);           // its line (a painted mouth, red)
+        if(vE4.x>0.05){ for(int s=0;s<2;s++){ float sx=s==0 ? -1.0 : 1.0; vec2 d=m-vec2(sx*(W+0.12), C*0.45+S*0.34*sx+0.3);   // cheeks, round when it smiles
+          float dd=max(abs(length(d)-0.28-0.14*vE4.x)-miw*0.85, -(d.x*sx*0.6+d.y)); nfLay(INK, dd+(1.0-vE4.x)*0.25, aa); } } }
+      // the eyes (or dark glasses), and the brows over them
+      for(int i=0;i<2;i++){ float sd=i==0 ? -1.0 : 1.0; vec2 A=vec2(0.155,0.205)*vE2.z, q=f-vec2(sd*vE2.w, vE5.y);
+        float ct=cos(0.12), st=-sin(0.12)*sd; q=vec2(ct*q.x-st*q.y, st*q.x+ct*q.y);           // (their tops lean in, a little)
+        if(gl>0.5){ vec2 b=abs(q-vec2(sd*0.02,0.0))-vec2(0.17,0.105); float dL=length(max(b,0.0))+min(max(b.x,b.y),0.0)-0.05;
+          nfLay(${bwG3(0x1c1c26)}, dL, fw); nfLay(WHT, max(dL+0.03, abs(q.x+q.y*0.7+0.06)-0.022), fw); nfLay(INK, abs(dL)-iw, fw);
+          if(i==1) nfLay(INK, nfSeg(f, vec2(-vE2.w+0.19,vE5.y+0.04), vec2(vE2.w-0.19,vE5.y+0.04))-iw*0.9, fw); }
+        else { float dE=nfE(q,A);
+          if(dE<0.15){ nfLay(WHT, dE, fw);
+            vec2 pr=A*vec2(0.7,0.74)*vE1.w, pc=vec2(0.0, (vE5.w-0.12)*A.y); float dP=max(nfE(q-pc,pr),dE);
+            nfLay(INK, dP, fw);
+            vec2 w=q-pc; float a=atan(w.y,w.x), da=abs(mod(a-2.2+3.14159,6.28318)-3.14159);      // the pie cut: a slice of light out of the pupil
+            nfLay(WHT, max(max(length(w)*sin(clamp(da-0.42,-1.5,1.5)), 0.2*pr.y-length(w)), dP+0.006), fw);
+            float yu=vE1.x*A.y+vE1.y*q.x*sd, yd=vE1.z*A.y+vE4.x*A.y*0.42*(1.0-q.x*q.x/(A.x*A.x));
+            nfLay(skin, max(yu-q.y,dE), fw); nfLay(INK, max(abs(q.y-yu)-iw*0.9, dE-iw), fw);       // the upper lid
+            nfLay(skin, max(q.y-yd,dE), fw); nfLay(INK, max(abs(q.y-yd)-iw*0.8, dE-iw), fw);       // the lower
+            nfLay(INK, max(abs(dE)-iw, (max(q.y-yu, yd-q.y)-iw)*step(yu,yd+0.01)), fw); }   // (shut: only the line where the lids meet)
+          if(lash>0.5){ for(int k=0;k<3;k++){ float th=0.42+0.42*float(k), cx=A.x*cos(th)*sd, cy=A.y*sin(th), yu=vE1.x*A.y+vE1.y*cx*sd;   // three lashes
+            vec2 an=vec2(cx,min(cy,yu+0.01)), dir=normalize(vec2(cos(th)*sd*1.3+0.25*sd, sin(th)+0.35)); float L=0.085, t=clamp(dot(q-an,dir)/L,0.0,1.0);
+            nfLay(INK, nfSeg(q,an,an+dir*L)-mix(0.022,0.008,t), fw); } } }
+        // the brow, floating: arched, tilted (inner end down when cross, up when worried), one raised by a smirk
+        { vec2 b=f-vec2(sd*vE2.w, vE5.y+0.205*vE2.z+0.1+0.09*vE2.x+(sd>0.0 ? vE4.y*0.05 : 0.0)); float bx=clamp(b.x*sd/0.15,-1.0,1.0);
+          float yb=0.03*(1.0-bx*bx)+vE2.y*0.055*bx, th=0.026*vE5.x*(1.0-0.45*bx*bx);
+          nfLay(INK, max(abs(b.y-yb)-th, (abs(b.x*sd/0.15)-1.0)*0.15), fw); } }
+      return mix(skin, nfC.rgb/max(nfC.a,1e-4), nfC.a*vHF.w); }
+  `;
   // Poses: 0 standing, 1 walking, 2 sitting on a seat, 3 waving, 4 swimming, 5 playing, 6 lying in the sun, 7 sitting on the sand
   const PPL_VTX=()=>`{
     float hd; vec2 pos=pplWhere(hd);
@@ -123754,9 +123856,11 @@ const ACW=(function(){
       else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(uT*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
       else if(acwId<13.5){ armR=mix(armR,-0.55,o); elR=mix(elR,-1.95,o); armZR=mix(armZR,-0.25,o); }
       else { armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); } }
+    // the face: what it is doing (PPL_FACE_V)
+    ${PPL_FACE_V}
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z;
-    float show=opt<0.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
+    float show=opt<0.5 || opt>7.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
     float bw=0.92+0.28*h2*h2;                                                                              // (stout or slight)
     vec3 p=bp, n=hn; float part=aPS.x;
     if(show<0.5) p=vec3(0.0,26.0,0.0);
@@ -123769,7 +123873,13 @@ const ACW=(function(){
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?0.0:elZR, sx=(lf?-5.6:5.6)*bw;
       if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
       p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
-    else if(part>4.5 && part<5.5){ p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
+    else if(part>4.5 && part<5.5){
+      if(aPS.y>15.5 && aPS.w>0.5){ float hs=floor(aPS.w)/100.0, hr=fract(aPS.w)*10.0; vec3 l=vec3(p.x/hs, 33.6+(p.y-33.6)/hs, p.z/hs);   // the nose, the ears: the person's own
+        bool nose=aPS.y<16.5; vec3 c=nose ? vec3(0.0,37.0,hr*0.96) : vec3(sign(l.x)*hr*0.93,37.3,-0.1);
+        float k=nose ? 0.75+0.8*h4*h4+0.25*h6 : 0.85+0.45*h5; vec3 ks=nose ? vec3(k*(0.85+0.35*h8), k*(0.9+0.3*h7), k*(0.9+0.45*h6)) : vec3(k);
+        l=c+(l-c)*ks; p=vec3(l.x*hs, 33.6+(l.y-33.6)*hs, l.z*hs); }
+      { float sq=uBeat.x*1.8*(1.0-lie); p.y-=33.8; p*=${NEO_HS.toFixed(2)}; p.y*=1.0-sq; p.xz*=1.0+0.5*sq; p.y+=33.8; }   // big for the body; it squashes on the band's beat
+      p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
     else if(part>9.5){                                                                                     // a skirt: over the knees when she sits; it sways as she walks
       float k=lap*smoothstep(-3.0,3.0,p.z)*clamp((19.6-p.y)/3.0,0.0,1.0), a=0.5*(legL+legR)*k;
       p.z*=1.0-0.5*k; p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0;
@@ -123781,11 +123891,11 @@ const ACW=(function(){
     bp=p+wp0; hn=n;
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=aPS.y, fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
-    if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
-    else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr;
+    if(sl<0.5) c=sk; else if(sl<1.5) c=aC1.rgb; else if(sl<2.5) c=aC2.rgb; else if(sl<3.5) c=aC3.rgb; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
+    else if(sl<5.5) c=aC2.rgb*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1.rgb; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr.rgb;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
-    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else c=vec3(0.72,0.86,1.0);
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    else if(sl<12.5) c=aC3.rgb*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5) c=vec3(0.72,0.86,1.0); else c=sk;
+    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : (sl>13.5 && sl<14.5) ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 15 the face, 16 the nose, 17 the ears: skin)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
@@ -123805,8 +123915,8 @@ const ACW=(function(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
     PPL.u={ uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n',
-      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd; varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n'+PPL_FACE_F,
+      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a), nfw=length(fwidth(vHF.xy))*0.75+1e-4; if(vHF.w>0.01) c=neoFace(c, nfw); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), inkW:0.85, ink:0.0021, inkMax:3.0, inkMin:0.11});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
@@ -123848,6 +123958,27 @@ const ACW=(function(){
     if(r.kind==='nsen'||r.kind==='nsenw') return C([0xb8b4b0,0xd8d4cc,0x9a968e,0xeae6de,0x7a7068][Math.floor(h*5)]);   // (the bus crowd of 1989: grey, or white)
     const i=r.sk[0]<0.3 ? (h<0.75?0:1) : h<0.2?0 : h<0.42?1 : h<0.6?2 : h<0.72?3 : h<0.82?4 : h<0.89?5 : h<0.95?6 : (r.kind==='kid'||r.kind==='nkid')?5:7;
     return C(HAIR[i]); }
+  // A FACE AT REST: the person's nature (g_mind's nine and the four letters) read through their eight drives at rest (g_drives),
+  // against the town's average, as four numbers for the face: how glad (+) or sour (-), how stern (+) or worried (-), how wide
+  // awake (+) or sleepy (-), how smug (0 to 1). Warmth and trust make a smile; anger and fear sour it. Anger and duty set the
+  // brows down at the middle, fear lifts them there. Wonder and fear open the eyes, warmth softens them. Pride and greed make
+  // the smirk. A child is brighter and wider-eyed; after the crash, everyone is a little sourer and more worried. A person's
+  // own number nudges all four, so two of a kind are never quite the same face.
+  let NEO_MEAN=null;
+  function neoRest(r){ const mi=mindOf(r), j=k=>(Math.abs(Math.sin(r.ph*(37.1+k*11.3)+r.x*0.0017)*43758.5453)%1-0.5)*0.3;
+    return neoRestOf(mi.e, mi.lt, null, j, mi.kid); }
+  // (a face at rest from a nature: e and lt, own leanings if any, a little jitter j(k) of each person's own; the story's people too)
+  function neoRestOf(e, lt, own, j, kid){
+    if(!NEO_MEAN){ NEO_MEAN=[0,0,0,0,0,0,0,0]; for(let e=1;e<=9;e++){ const E=drvFeel(e,'',null,[]); for(let i=0;i<8;i++) NEO_MEAN[i]+=E[i]/9; } }
+    const E=drvFeel(e, lt, own, []), d=i=>E[i]-NEO_MEAN[i]; j=j||(()=>0);
+    // (the eight: fear, greed, trust, anger, wonder, pride, duty, warmth)
+    let va=0.7*(1.5*d(7)+0.6*d(2)+0.35*d(1)-1.3*d(3)-0.9*d(0)-0.3*d(6))+j(0), ti=0.7*(1.4*d(3)+0.8*d(6)-1.6*d(0)-0.4*d(7))+j(1);
+    let al=0.7*(1.2*d(4)+0.9*d(0)-0.6*d(7)-0.5*d(2))+j(2), sm=1.6*d(5)+0.8*d(1)-0.4*d(7);
+    if(kid){ va+=0.3; al+=0.3; sm*=0.3; }
+    if(Y29()){ va-=0.4; ti-=0.3; }
+    return [clamp(va,-1,1), clamp(ti,-1,1), clamp(al,-1,1), clamp(sm,0,1)*0.8]; }
+  // their mouth goes while their line is up (the shader reads the time it ends)
+  function pplTalk(q, life){ const g=q && q.gA; if(!g) return; const A=g.getAttribute('aOff'); if(!A || A.itemSize<4) return; A.array[q.gi*4+2]=W.t+(life||2.5); A.needsUpdate=true; }
   // where everyone is right now (the shader's walk, in the page): for the speech bubbles and the sights
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
@@ -123898,13 +124029,14 @@ const ACW=(function(){
     const geos={}, hulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true)); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
-      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
+      const n=list.length, Of2=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*4), c2=new Float32Array(n*4), c3=new Float32Array(n*4), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4);
+        const f=neoRest(r); c1.set([r.c1[0],r.c1[1],r.c1[2],f[0]],i*4); c2.set([r.c2[0],r.c2[1],r.c2[2],f[1]],i*4); c3.set([r.c3[0],r.c3[1],r.c3[2],f[2]],i*4); hr.set([r.hr[0],r.hr[1],r.hr[2],f[3]],i*4); Of2.set([r.off[0],r.off[1],0,0],i*4);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-30); y1=Math.max(y1,r.y+50); });
       const IA=(arr,sz)=>new T.InstancedBufferAttribute(arr,sz);
-      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,3)); g.setAttribute('aC2',IA(c2,3)); g.setAttribute('aC3',IA(c3,3)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of,2)); g.setAttribute('aHr',IA(hr,3));
+      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,4)); g.setAttribute('aC2',IA(c2,4)); g.setAttribute('aC3',IA(c3,4)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of2,4)); g.setAttribute('aHr',IA(hr,4));
       g.setAttribute('aAct',IA(Ac,4)); g.setAttribute('aAim',IA(Am,3)); list.forEach((r,i)=>{ r.gA=g; r.gi=i; });
       g.instanceCount=n; g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Math.hypot(x1-x0,y1-y0,z1-z0)/2+60);
       const m=new T.Mesh(g, PPL.mf); m.name='acw-ppl-'+k; add(m);
@@ -124606,7 +124738,7 @@ const ACW=(function(){
     if(gift) mindGift(gift, it, B);   // (tossed to him: g_mind.js)
     else if(!it.quiet && !mindSnatch(it, B) && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
-      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }
+      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); pplTalk(q, 1.6); } }
   }
   function findsTick(dt){
     const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;
@@ -124868,7 +125000,7 @@ const ACW=(function(){
   function feastTake(it, B){ const D=W.don, E=D.feast; if(!E) return; E.n++;
     // the anglers know whose birds these are
     let best=null, bd=260; for(const q of PPL.rec){ if(q.where!=='angler') continue; const d=Math.hypot(q.x-it.x, q.z-it.z); if(d<bd){ bd=d; best=q; } }
-    if(best && (E.n===1 || E.n===3)){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, E.n===1?'The Don’s birds! Help yourselves, fellas.':'Tell the Don we said hello.', 3, 'ppl', 'p'); }
+    if(best && (E.n===1 || E.n===3)){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, E.n===1?'The Don’s birds! Help yourselves, fellas.':'Tell the Don we said hello.', 3, 'ppl', 'p'); pplTalk(q, 1.8); }
     if(E.n>=E.items.length) D.feastDone=B;   // (the step itself is taken in donTick, outside the finds' own loop)
   }
 
@@ -125149,8 +125281,7 @@ const ACW=(function(){
     if(tee) for(const s of [-1,1]) F.box(1.0,0.5,6.2, s*2.5,32.0,-0.2, 0,12, {opt:6});
     // the head, and what is on it
     if(kid) F.at(0,33.6*(1-1.17),0, 0, 1.17);
-    pplHead(F, {r:fem?3.4:3.55});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                         // dark glasses, for some
+    pplHead(F, {r:fem?3.4:3.55, lash:fem, glasses:1});                                                     // (dark glasses, for some: painted)
     if(kind==='ntee'||kind==='nkid'){ pplHair(F, {});
       F.at(0,kid?33.6*(1-1.17)+39.9*1.17:39.9,-0.1, -0.1, kid?1.17:1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3); F.at(); }   // a ball cap
     else if(kind==='nteeh'||kind==='ntrunks') pplHair(F, {top:0.36, drop:0.58});                          // short hair
@@ -125182,8 +125313,7 @@ const ACW=(function(){
     if(!sen) phoneNow(F, ax);
     else { F.lim(1.55,1.2, 19.4,15.6, sen&&fem?ax:-ax,1.5, sen&&fem?9:8,7, {seg:8, closed:true});               // a plastic cup of quarters from the slots
       if(fem) F.box(1.2,3.0,3.0, -6.0,18.5,0.3, 8,12); }                                                   // ... and a handbag
-    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw'});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                           // dark glasses, for some
+    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw', lash:fem, glasses:1});                                // (dark glasses, for some: painted)
     if(kind==='nhood'){ pplHair(F, {top:0.36, drop:0.58}); for(const sx of [-1,1]) F.sph(0.45, sx*3.45,37.2,0.35, 5,7, {nh:1}); }   // short hair; earbuds
     else if(kind==='nleg'){ pplHair(F, {wide:1.04, drop:0.55, top:0.34}); F.sph(1.5, 0,35.8,-4.2, 5,8, {sx:0.85, sy:2.1, sz:0.8}); F.sph(0.75, 0,38.5,-3.75, 5,12); }   // pulled back, a ponytail
     else if(kind==='nsen'){ pplHair(F, {top:0.28, drop:0.52});
@@ -126214,52 +126344,96 @@ const ACW=(function(){
       if(Math.hypot(_sb.x-x,_sb.z-z)<130 && Math.abs(_sb.y-y)<70 && ++n>=40) break; } return n; }
   // a deed done in 1927 that people may tell of: written down once, with who was looking
   function timeDeed(k, B, x, y, z, more){
-    if(W.era!=='1927' || !DEEDS[k] || !B) return;   // (only 1927 is told of: g7_tales, the guide today) const S=fold(); if((S.deeds[k]||[]).length>=(DEEDS[k].max||1)) return;
+    if(W.era!=='1927' || !DEEDS[k] || !B) return;   // (only 1927 is told of: g7_tales, the guide today)
+    const S=fold(); if((S.deeds[k]||[]).length>=(DEEDS[k].max||1)) return;
     const r=B.r, px=x!=null?x:r.x, py=y!=null?y:r.y-HOVER_H, pz=z!=null?z:r.z, w=seenBy(px,py,pz);
     recAdd(k, Object.assign({x:Math.round(px), z:Math.round(pz), w}, more||{}), B); timeHud();
     setTimeout(()=>{ if(W.on) hint(w>=12 ? w+' people saw that. It will be in the papers.' : w>0 ? w+(w===1?' person':' people')+' saw that. It will be told for years.' : 'Nobody saw that. It may live on as a legend.'); }, 1600);
   }
 
   // ---------- the people of the story: jointed figures, in the family's way of building (a merged solid per part, inked) ----------
+  // Drawn on the crowd's pattern (e_people: the Neo face): a big head, round mitts and shoes, and the crowd's own painted face,
+  // its look at rest set by their nature (o.face: e and lt, or drawn by their own number; lips, lash, glasses, sp the eyes'
+  // spacing, who for those whose answers in the trade show on it). Their mouth goes as it always did: mouth.scale.y.
   function makeFolk(o){
     const SK=o.skin||0xf2cca6, root=new T.Group(), body=pivot(root,0,0,0), P=[];
     P.push(pt(CYL(4.4,3.5,12.4,12), bwM(0,25.6,0, 1,1,0.7), o.top), pt(CYL(3.5,3.9,3.6,12), bwM(0,18.4,0, 1,1,0.74), o.skirt!=null?o.top:o.bot), pt(CYL(1.35,1.6,2.4,8), bwM(0,32.6,0,1), SK));
     if(o.skirt!=null) P.push(pt(CYL(3.9,6.6,12,14), bwM(0,11.6,0, 1,1,0.82), o.skirt));
     for(const q of (o.body||[])) P.push(q);
     body.add(mobSolid(P));
-    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(BOX(3,2,5.6), bwM(0,-17.9,0.9,1), o.shoe||0x141016) ])); return p; });
-    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.4,0, 1.4,1.5,1.4), SK) ];
+    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(SPH(8,5), bwM(0,-17.6,1.0, 1.85,1.4,3.2), o.shoe||0x141016) ])); return p; });
+    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.6,0.15, 1.5,1.7,1.5), SK) ];
       for(const q of (o.arm?o.arm(s):[])) L.push(q); p.add(mobSolid(L)); return p; });
-    const head=pivot(body,0,33.6,0), H=[ pt(SPH(12,9), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(6,5), bwM(-1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(0,3.1,3.75, 0.5,0.6,0.5), SK) ];
+    const head=pivot(body,0,33.6,0), H=[]; head.scale.setScalar(NEO_HS);
+    if(o.nose!==false) H.push(pt(SPH(6,5), bwM(0,3.17,3.6, 0.75,0.69,0.79), SK));                       // (a nose, and ears)
+    for(const s of [-1,1]) H.push(pt(SPH(5,4), bwM(s*3.49,3.5,-0.1, 0.45,1.04,0.77), SK));
     for(const q of (o.head||[])) H.push(q); head.add(mobSolid(H));
-    const mouth=mobSolid([ pt(BOX(1.7,0.5,0.4), bwM(0,0,0,1), 0x7a2a2a) ]); mouth.position.set(0,1.9,3.62); head.add(mouth);
-    return {root, body, legs, arms, head, mouth};
+    const mouth=new T.Object3D(); mouth.position.set(0,1.9,3.62); head.add(mouth);
+    const fig={root, body, legs, arms, head, mouth}, fo=Object.assign({}, o.face);
+    if(fo.seed==null) fo.seed=Math.abs(Math.sin((o.top|0)*0.000131+(o.bot|0)*0.000173+SK*0.000197+(o.shoe|0)*0.000113)*43758.5453)%1;   // (a face of their own, the same each visit)
+    fig.face=folkFace(fig, SK, fo);
+    return fig;
   }
+  // the face: the head's skin (and its jaw), painted by the crowd's own shader (NEO_H, NEO_CORE, PPL_FACE_F), one program for all
+  const FOLK_BY={};
+  const FOLK_MOODS={ glad:[0.9,-0.3,0.55,0, 0.25,0.6,0], worried:[-0.6,-1,0.75,0, 0.08,0.3,0], stern:[-0.15,0.7,0,0.15, 0,0,0],
+    sly:[0.3,0.3,0.4,0.7, 0,0,0], wonder:[0,-0.5,1,0, 0.6,0,1], cross:[-0.9,1,0.35,0, 0.45,1,0] };   // (glad, stern, awake, smug; open, teeth, an O)
+  // (the face's numbers from: M glad, stern, awake, smug; T2 open, teeth, an O, gaze; P seed, child, what it wears, spacing; L the
+  //  head's own frame. Uniforms for a figure; attributes for those merged into one, g9_inside inBake)
+  const FOLK_VTX=(M,T2,P,L)=>`{ float ph=${P}.x; ${NEO_H}
+        float va=${M}.x, ti=${M}.y, al=${M}.z, sk=${M}.w, mo=${T2}.x, te=${T2}.y, rd=${T2}.z, look=${T2}.w, kd=${P}.y, fl=${P}.z, sp=${P}.w>0.0 ? ${P}.w : 0.29+0.07*h7;
+        ${NEO_CORE}
+        vHF=vec4(${L}.x/3.75, (${L}.y-3.7)/3.75, ${L}.z/3.75, 1.0-smoothstep(150.0,300.0,distance(cameraPosition,(modelMatrix*vec4(bp,1.0)).xyz))); }`;
+  const FOLK_CAM={value:new T.Vector3()};   // (where the camera is: this kind of material is not told by itself; h_tail sets it each frame)
+  const FOLK_FD='varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n'+PPL_FACE_F;
+  const FOLK_FR='{ float nfw=length(fwidth(vHF.xy))*0.75+1e-4; if(vHF.w>0.01) diffuseColor.rgb=neoFace(diffuseColor.rgb, nfw); }';
+  function folkFace(fig, SK, f){
+    const seed=f.seed!=null ? f.seed : Math.random(), hh=k=>Math.abs(Math.sin(seed*(37.1+k*11.3)+0.5)*43758.5453)%1;
+    let e=f.e, lt=f.lt; if(!e){ e=1+byShare(ENN_PCT, hh(5)); lt=MBTI_PCT[byShare(MBTI_SH, hh(6))][0]; }
+    const U={ cameraPosition:FOLK_CAM, uFM:{value:new T.Vector4()}, uFT:{value:new T.Vector4()}, uFP:{value:new T.Vector4(seed, f.kid?1:0, (f.lips?1:0)+(f.lash?2:0)+(f.glasses?4:0), f.sp||0)} };
+    const m=solid(bwMerge([ pt(SPH(16,12), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(12,8), bwM(0,1.59,0.79, 2.86,2.32,2.57), SK) ]), 0xffffff, { key:'folkface', name:'folkface', inkW:0.9, uniforms:U,
+      vdecl:'uniform vec4 uFM, uFT, uFP;\nvarying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n', vtx:FOLK_VTX('uFM','uFT','uFP','bp'), fdecl:FOLK_FD, frag:FOLK_FR });
+    fig.head.add(m);
+    const F={ m, U, e, lt, own:f.own||null, kid:!!f.kid, rest:null, era:null, mood:null, until:-1, cur:null, tl:null, j:k=>(hh(k)-0.5)*0.3 };
+    m.userData.face=F; m.onBeforeRender=()=>folkFaceTick(F, fig);
+    if(f.who) FOLK_BY[f.who]=F;
+    return F;
+  }
+  // (each time it is drawn: the nature at rest, or a mood for a while, eased; the mouth as the figure's own talk sets it)
+  function folkFaceTick(F, fig){
+    const want=F.mood && W.t<F.until ? F.mood : folkRest(F), dt=F.tl==null ? 1 : clamp(W.t-F.tl,0,0.1); F.tl=W.t;
+    if(!F.cur) F.cur=want.slice(); const c=F.cur; for(let i=0;i<7;i++) c[i]+=(want[i]-c[i])*Math.min(1, dt*5);
+    const s=fig.mouth.scale.y, mo=s>1.001 ? 0.16+0.34*Math.min(1,(s-1)/1.5) : 0;
+    F.U.uFM.value.set(c[0],c[1],c[2],c[3]); F.U.uFT.value.set(Math.max(mo,c[4]), c[5], c[6], 0);
+  }
+  function folkRest(F){ if(F.era!==W.era){ F.rest=neoRestOf(F.e, F.lt, F.own, F.j, F.kid).concat([0,0,0]); F.era=W.era; } return F.rest; }
+  // a look on a story face for a while (FOLK_MOODS), by who they are in the trade
+  function folkMood(who, mood, secs){ const F=FOLK_BY[who], M=FOLK_MOODS[mood]; if(!F || !M) return; F.mood=M; F.until=W.t+(secs||6); }
   const SPECS=()=>[ pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(-1.45,4.3,3.72,1), 0xc89030), pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(1.45,4.3,3.72,1), 0xc89030), pt(BOX(0.7,0.16,0.16), bwM(0,4.4,3.78,1), 0xc89030) ];   // (the round spectacles every Finch wears)
   // Mr. Leopold Finch, clerk: shirtsleeves and garters, a waistcoat, a bow tie, round spectacles and a green eyeshade
-  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016,
+  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016, face:{who:'finch', e:NPC_CH.finch.e, lt:NPC_CH.finch.lt, own:NPC_CH.finch.own, sp:0.385},
     body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0x2f4a3a), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0x2f4a3a), pt(BOX(1.5,1.3,0.7), bwM(-0.9,31.3,2.9, 1,1,1, 0,0,0.35), 0xa3301f), pt(BOX(1.5,1.3,0.7), bwM(0.9,31.3,2.9, 1,1,1, 0,0,-0.35), 0xa3301f),
       pt(SPH(5,4), bwM(0,28.6,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,25.8,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,23,3.15,0.42), 0xe6a83a) ],
     arm:s=>[ pt(CYL(1.5,1.5,0.7,8), bwM(0,-4.4,0,1), 0x141016) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.72,0.32,6,16), bwM(0,5.5,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
-      pt(CYL(3.5,3.5,0.35,14), bwM(0,5.3,3.9, 1,1,0.6, 0.38,0,0), 0x2f7a4a) ]) }); }
+    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.6,0.32,6,16), bwM(0,6.05,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
+      pt(CYL(3.0,3.0,0.35,14), bwM(0,6.0,3.7, 1,1,0.6, 0.3,0,0), 0x2f7a4a) ]) }); }
   // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
-  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020,
+  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020, face:{e:7, lt:'ESFP', lips:1, lash:1},
     body:[ pt(BOX(6.4,15,0.7), bwM(0,17.5,3.3,1), 0xf6eee0), pt(BOX(5,4.6,0.7), bwM(0,27.6,2.9,1), 0xf6eee0), pt(BOX(8,1.4,0.8), bwM(0,19.6,3.1,1), 0xf6eee0), pt(BOX(3,1.2,0.7), bwM(0,31.6,2.6,1), 0xf6eee0) ],
     head:[ pt(SPH(10,7), bwM(0,4.7,-0.6, 4.15,3.75,4.15), 0x9a4a2a), pt(BOX(6.6,1.6,1.2), bwM(0,6.5,3.2,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(-3.75,2.9,0.6,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(3.75,2.9,0.6,1), 0x9a4a2a),
       pt(SPH(5,4), bwM(2.2,7.8,1.4, 1.3,0.9,0.7), 0xf0a0b8), pt(SPH(5,4), bwM(3.9,7.5,1.4, 1.1,0.8,0.6), 0xf0a0b8), pt(SPH(5,4), bwM(-1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0), pt(SPH(5,4), bwM(1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0) ] }); }
   // Robin Finch, today: her great-grandmother's hair up in a knot, her great-grandfather's spectacles, a denim jacket and a gold bird on it
-  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee,
+  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee, face:{e:2, lt:'ENFJ', lash:1, sp:0.385},
     body:[ pt(BOX(4.2,11,0.7), bwM(0,25.4,2.8,1), 0xf6f4ee), pt(SPH(5,4), bwM(2.7,28.6,3.05, 0.75,0.55,0.3), 0xf0c050), pt(BOX(1.1,0.5,0.3), bwM(3.5,28.75,3.1,1), 0xf0c050) ],
     head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.9,-0.7, 3.95,3.5,3.95), 0x9a4a2a), pt(SPH(8,6), bwM(0,8.6,-1.6, 1.9,1.7,1.9), 0x9a4a2a), pt(BOX(6.2,1.3,1.1), bwM(0,6.7,3.1,1), 0x9a4a2a) ]) }); }
   // Walter Finch, 1989: Leopold's boy, sixty, a grey suit with wide lapels, a maroon tie, his father's round spectacles, grey
   // at the sides and not much on top
-  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14,
+  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14, face:{e:1, lt:'ESTJ', sp:0.385},
     body:[ pt(BOX(3.6,10.4,0.7), bwM(0,25.6,2.8,1), 0xf6f2ea), pt(BOX(1.3,8.6,0.5), bwM(0,25.4,3.2,1), 0x7a2a3a), pt(BOX(1.9,1.3,0.5), bwM(0,30.4,3.25,1), 0x7a2a3a),
       pt(BOX(2.2,10.6,0.8), bwM(-2.3,25.4,2.95, 1,1,1, 0,0,0.12), 0x4e5060), pt(BOX(2.2,10.6,0.8), bwM(2.3,25.4,2.95, 1,1,1, 0,0,-0.12), 0x4e5060), pt(BOX(2,1,0.4), bwM(-3.1,28.2,3.3,1), 0xf0c050) ],
     head:SPECS().concat([ pt(SPH(10,6), bwM(0,4.3,-1.3, 3.95,2.6,3.4), 0x9a968e), pt(SPH(6,5), bwM(-3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e), pt(SPH(6,5), bwM(3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e) ]) }); }
   // the walking-tour man, today: a bright shirt, a cap, and a little flag on a stick so his party can find him
-  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880,
+  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880, face:{e:7, lt:'ENFP'},
     body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ],
     arm:s=>s>0 ? [ pt(CYL(0.32,0.32,24,6), bwM(0,-22,1.4,1), 0x8a8a92), pt(BOX(0.5,5,8), bwM(0,-31,5.4,1), 0xd6452f) ] : [],
     head:[ pt(SPH(10,6), bwM(0,5.9,-0.2, 3.95,2.7,3.95), 0x2c3a6b), pt(BOX(5.6,0.5,4), bwM(0,5.2,4.6,1), 0x2c3a6b), pt(BOX(2.6,0.6,0.5), bwM(0,2.75,3.6,1), 0x3a2a20) ] }); }
@@ -127072,13 +127246,13 @@ const ACW=(function(){
     return L.length ? anyOf(L) : null; }
 
   // ---------- Mac and Dee ----------
-  function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080,
+  function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080, nose:false, face:{e:9, lt:'INFP'},
     body:[ pt(SPH(5,4), bwM(0,28.4,3.1,0.42), 0xc89030), pt(SPH(5,4), bwM(0,25.2,3.2,0.42), 0xc89030), pt(SPH(5,4), bwM(0,22,3.1,0.42), 0xc89030),
       pt(BOX(0.5,2.2,2.2), bwM(4.75,29.6,0,1), 0x2c3a6b), pt(new T.TorusGeometry(2.1,0.85,6,12), bwM(0,32.1,0, 1,1,1, Math.PI/2,0,0), 0x8a3a2a) ],
     arm:s=>[ pt(CYL(1.5,1.5,1.2,8), bwM(0,-10.2,0,1), 0x4a4832) ],
     head:[ pt(SPH(10,7), bwM(0,2.0,0.9, 3.5,2.4,3.2), 0x8a8478), pt(SPH(10,6), bwM(0,5.9,-0.3, 3.95,2.3,3.95), 0x3e3c34), pt(BOX(5.6,0.6,2.2), bwM(0,5.2,3.6,1), 0x3e3c34),
       pt(SPH(5,4), bwM(0,3.3,3.9, 0.55,0.5,0.45), 0xc87860) ] }); }
-  function makeDee(){ return makeFolk({ top:0x8a4a6a, bot:0x3a3a4a, leg:0x3a3a4a, shoe:0xe8e4dc, skin:0x9a6040,
+  function makeDee(){ return makeFolk({ top:0x8a4a6a, bot:0x3a3a4a, leg:0x3a3a4a, shoe:0xe8e4dc, skin:0x9a6040, face:{e:2, lt:'ISFJ', lash:1},
     body:[ pt(BOX(4.6,10.6,0.7), bwM(0,25.4,2.8,1), 0xe8c060), pt(new T.TorusGeometry(2.1,0.7,6,12), bwM(0,32.2,0, 1,1,1, Math.PI/2,0,0), 0x2f8a8a) ],
     head:[ pt(SPH(10,7), bwM(0,4.6,-0.9, 3.95,3.5,3.9), 0x3a3a3a), pt(SPH(8,6), bwM(0,6.4,-3.4, 1.8,1.6,1.8), 0x3a3a3a), pt(CYL(6.6,6.6,0.5,16), bwM(0,6.4,0,1), 0xd8c070), pt(CYL(3.9,4.1,2.6,14), bwM(0,7.8,-0.2,1), 0xd8c070),
       pt(new T.TorusGeometry(4.0,0.35,6,16), bwM(0,6.9,-0.2, 1,1,1, Math.PI/2,0,0), 0xa3301f) ] }); }
@@ -127618,13 +127792,18 @@ const ACW=(function(){
       g.strokeStyle='#141016'; g.lineWidth=10; g.strokeRect(5,5,w-10,h); }, {clamp:true}); }
   // figures who stand still: posed, then merged into one solid with one ink line (they cost one draw, not fourteen)
   function inBake(figs, key){
-    const P=[], N=[], C=[], v=new T.Vector3(), nm=new T.Matrix3();
+    const P=[], N=[], C=[], v=new T.Vector3(), nm=new T.Matrix3(), Q={P:[], N:[], C:[], L:[], A:[], M:[]};
     for(const f0 of figs){ const f=f0.root||f0; f.updateMatrixWorld(true); f.traverse(o=>{ if(!o.isMesh || o.name==='ink' || !o.geometry.attributes.color) return; const g=o.geometry, p=g.attributes.position, n=g.attributes.normal, c=g.attributes.color; nm.getNormalMatrix(o.matrixWorld);
-      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); P.push(v.x,v.y,v.z); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); N.push(v.x,v.y,v.z); C.push(c.getX(i),c.getY(i),c.getZ(i)); } });
+      const F=o.name==='folkface' && o.userData.face, X=F ? Q : {P, N, C}, R=F && folkRest(F), U=F && F.U.uFP.value;   // (a face goes into one of its own, painted)
+      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); X.P.push(v.x,v.y,v.z); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); X.N.push(v.x,v.y,v.z); X.C.push(c.getX(i),c.getY(i),c.getZ(i));
+        if(F){ Q.L.push(p.getX(i),p.getY(i),p.getZ(i)); Q.A.push(U.x,U.y,U.z,U.w); Q.M.push(R[0],R[1],R[2],R[3]); } } });
       disposeObject(f); }
-    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P,3)); g.setAttribute('normal', new T.Float32BufferAttribute(N,3)); g.setAttribute('color', new T.Float32BufferAttribute(C,3));
-    g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));
-    return solid(g, 0xffffff, {key:'in-'+(key||'folk'), inkW:0.9}); }
+    const geo=(P,N,C)=>{ const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P,3)); g.setAttribute('normal', new T.Float32BufferAttribute(N,3)); g.setAttribute('color', new T.Float32BufferAttribute(C,3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); return g; };
+    const out=solid(geo(P,N,C), 0xffffff, {key:'in-'+(key||'folk'), inkW:0.9});
+    if(Q.P.length){ const g=geo(Q.P,Q.N,Q.C); g.setAttribute('aFL', new T.Float32BufferAttribute(Q.L,3)); g.setAttribute('aFP', new T.Float32BufferAttribute(Q.A,4)); g.setAttribute('aFM', new T.Float32BufferAttribute(Q.M,4));
+      out.add(solid(g, 0xffffff, {key:'folkfaceB', inkW:0.9, uniforms:{cameraPosition:FOLK_CAM}, vdecl:'attribute vec3 aFL; attribute vec4 aFP, aFM;\nvarying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n', vtx:FOLK_VTX('aFM','vec4(0.0)','aFP','aFL'), fdecl:FOLK_FD, frag:FOLK_FR})); }
+    return out; }
   // a figure placed and posed: standing, sitting (on a seat this high), or with its arms up (dancing, playing)
   function folkAt(f, x, y, z, hd, pose, seat){ f.root.position.set(x,y,z); f.root.rotation.y=hd||0;
     if(pose==='sit'){ f.body.position.y=(seat||16)-17; f.legs.forEach((l,i)=>{ l.rotation.x=-1.45; l.rotation.z=(i?-1:1)*0.06; }); f.arms.forEach(a=>{ a.rotation.x=-0.7; }); }
@@ -127634,13 +127813,14 @@ const ACW=(function(){
   const hsh=(i,k)=>{ const s=Math.sin(i*127.1+k*311.7)*43758.5453; return s-Math.floor(s); };   // (a figure's own number: no draw from the town's dice)
   function folk(i, now, o){ o=o||{}; const h=k=>hsh(i,k), pick=(a,k)=>a[Math.floor(h(k)*a.length)], skin=pick([0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e],1), hair=pick([0x1c1410,0x4a3020,0x9a6a3a,0xc8a060,0x8a3a1e],2);
     const woman=o.woman!=null ? o.woman : h(3)<0.5;
-    if(now) return makeFolk({ top:o.top||pick([0xf6f4ee,0x2a2a32,0xd6452f,0x3a6a9a,0xf0c050,0x8a4a8a,0x2fa08a],4), bot:o.bot||pick([0x2a2a32,0x3a5a8a,0xc8b080,0x6a6a72],5), shoe:pick([0xf6f4ee,0x2a2a32,0xd6452f],6), skin,
+    const face={seed:h(11), lips:woman && !now ? 1 : 0, lash:woman ? 1 : 0};
+    if(now) return makeFolk({ face, top:o.top||pick([0xf6f4ee,0x2a2a32,0xd6452f,0x3a6a9a,0xf0c050,0x8a4a8a,0x2fa08a],4), bot:o.bot||pick([0x2a2a32,0x3a5a8a,0xc8b080,0x6a6a72],5), shoe:pick([0xf6f4ee,0x2a2a32,0xd6452f],6), skin,
       skirt:woman && h(7)<0.4 ? pick([0x2a2a32,0xd6452f,0x3a5a8a],8) : null, leg:woman ? skin : null,
       head:[ pt(SPH(10,7), bwM(0,4.9,-0.6, 3.95,3.4,3.95), hair) ].concat(woman ? [ pt(SPH(8,6), bwM(0,2.6,-2.8, 3.2,4.4,1.6), hair) ] : []) });
-    if(woman) return makeFolk({ top:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4), skirt:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8],4), bot:0xe8c8a8, leg:0xe8c8a8, shoe:0x3a2a1c, skin,
+    if(woman) return makeFolk({ face, top:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4), skirt:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8],4), bot:0xe8c8a8, leg:0xe8c8a8, shoe:0x3a2a1c, skin,
       body:[ pt(BOX(5.6,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0) ],
-      head:[ pt(SPH(10,7), bwM(0,5.2,-0.4, 4.1,3.6,4.1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)), pt(CYL(4.6,4.6,0.5,14), bwM(0,3.9,0.5,1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)) ] });
-    return makeFolk({ top:o.top||pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4), bot:o.bot||pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5), shoe:0x141016, skin,
+      head:[ pt(SPH(10,7), bwM(0,5.6,-0.4, 4.1,3.6,4.1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)), pt(CYL(4.6,4.6,0.5,14), bwM(0,5.15,0.5,1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)) ] });
+    return makeFolk({ face, top:o.top||pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4), bot:o.bot||pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5), shoe:0x141016, skin,
       body:[ pt(BOX(3,5,0.6), bwM(0,28.6,2.5,1), 0xf6eee0), pt(BOX(1.2,4.4,0.7), bwM(0,28.2,2.8,1), o.tie||pick([0xa3301f,0x2c3a6b,0x1d5f63,0xe6a83a],6)) ],
       head:o.bare ? [ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), hair) ] : [ pt(CYL(3.5,3.7,3.4,12), bwM(0,7.6,0,1), o.hat||0xe8c878), pt(CYL(5.6,5.6,0.5,14), bwM(0,6.1,0,1), o.hat||0xe8c878), pt(CYL(3.75,3.75,0.9,12), bwM(0,6.9,0,1), 0x2c3a6b) ] }); }
 
@@ -127868,7 +128048,8 @@ const ACW=(function(){
     // the bathtub, spotted
     if(R.tubAt && !R.met.tub && B.mode==='ground' && Math.hypot(r.x-R.tubAt[0], r.z-R.tubAt[2])<34 && Math.abs(r.y-HOVER_H-R.tubAt[1])<8){ R.met.tub=1; hint('A little bathtub in a closet in her shoulder. In 1902 a family lived in here!'); }
     // 1927: stand at the soft spot a moment and the initials go in
-    if(W.era==='1927' && R.carveAt && !R.carve.visible){   // (1927 only: what they do then is what is told of) const c=R.carveAt, on=B.mode==='ground' && Math.hypot(r.x-c[0], r.z-c[2])<18 && Math.abs(r.y-HOVER_H-c[1])<8;
+    if(W.era==='1927' && R.carveAt && !R.carve.visible){   // (1927 only: what they do then is what is told of)
+      const c=R.carveAt, on=B.mode==='ground' && Math.hypot(r.x-c[0], r.z-c[2])<18 && Math.abs(r.y-HOVER_H-c[1])<8;
       R.carveT=on ? (R.carveT||0)+dt : 0;
       if(on && !R.met.carveH){ R.met.carveH=1; hint('Soft wood. Stand still a moment...'); }
       if(R.carveT>1.8){ R.carve.visible=true; burst(c[0]-8, c[1]+22, c[2], 0xc89060, 12, 30, 0.5, 3); timeDeed('carve', B, c[0], c[1], c[2]); toast('T & V 1927','Scratched into the woodwork inside Lucy, with a beak and two sets of feet.'); if(W.au) sfxChime();
@@ -128212,11 +128393,12 @@ const ACW=(function(){
     R.tray=things([{g:new T.CylinderGeometry(1.7,1.7,0.6,10), m:bwM(-6,0,0,1), c:0xdfe3e8}, {g:new T.CylinderGeometry(2.2,2.2,0.7,12), m:bwM(-1,0.6,2,1), c:0xeef0f2}, {g:new T.CylinderGeometry(1.5,1.5,0.6,10), m:bwM(3,0,-2,1), c:0xc8ccd0},
       {g:new T.BoxGeometry(10,0.4,5), m:bwM(7,0.4,2,1,1,1,0,0.3,0), c:0x7cae6a}, {g:new T.CylinderGeometry(1.8,1.8,0.6,10), m:bwM(-9,0.3,3,1), c:0xe8b93a}], 'pawntray');
     R.tray.position.set(0,32.4,CZ-2); R.tray.visible=false; G.add(R.tray);
-    // the woman behind the counter: a cardigan, her glasses on a chain, grey hair in a bun, a jeweller's loupe in one eye
-    const pb=makeFolk({ top:0x6a2a4a, bot:0x2a2a32, shoe:0x141016, skin:0xe8b890, skirt:0x2a2a32, leg:0xe8b890,
+    // the woman behind the counter: a cardigan, thin gold glasses, grey hair in a bun, a jeweller's loupe pushed up on her brow
+    const pb=makeFolk({ top:0x6a2a4a, bot:0x2a2a32, shoe:0x141016, skin:0xe8b890, skirt:0x2a2a32, leg:0xe8b890, face:{who:'pawn', e:NPC_CH.pawn.e, lt:NPC_CH.pawn.lt, own:NPC_CH.pawn.own, lash:1},
       body:[ pt(BOX(5.4,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0), pt(SPH(5,4), bwM(0,26,2.9,0.5), 0xe8b93a) ],
       head:[ pt(SPH(10,7), bwM(0,5.2,-0.6, 4.0,3.4,4.0), 0xc8c8c8), pt(SPH(8,6), bwM(0,6.6,-3.6, 1.9,1.9,1.9), 0xc8c8c8),
-        pt(BOX(5.8,0.5,0.4), bwM(0,4.2,3.9,1), 0x141016), pt(CYL(1.1,1.1,0.4,10), bwM(-1.4,4.2,3.95,1,1,1,Math.PI/2,0,0), 0xbfe0f0), pt(CYL(1.0,1.2,1.8,8), bwM(1.4,4.2,4.7,1,1,1,Math.PI/2,0,0), 0x141016) ] });
+        pt(new T.TorusGeometry(0.95,0.08,5,14), bwM(-1.25,4.3,3.75,1), 0xc89030), pt(new T.TorusGeometry(0.95,0.08,5,14), bwM(1.25,4.3,3.75,1), 0xc89030), pt(BOX(0.7,0.16,0.2), bwM(0,4.45,3.9,1), 0xc89030),
+        pt(CYL(0.7,0.85,1.2,10), bwM(1.3,5.75,3.45, 1,1,1, 1.0,0,0), 0x9a7a3a) ] });
     pb.root.position.set(0,5,PW.NZ); pb.root.rotation.y=Math.PI; G.add(pb.root);   // (on a step behind the counter, as they are)
     F.length=0; F.push({g:new T.BoxGeometry(70,5,20), m:bwM(0,2.5,PW.NZ,1), c:0x3a2a1c}); G.add(things(F,'pawnstep'));
     R.npcs=[{ id:'pawn', fig:pb, x:R.ox, y:5, z:R.oz+PW.NZ, hd:Math.PI, r:84, lines:pawnLines }];
@@ -129446,7 +129628,7 @@ const ACW=(function(){
   function mindSay(q, text, tone, delay){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
     mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
       const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id); }); }
+      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id); pplTalk(ref, Math.min(life, 0.6+text.length*0.06)); }); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -129664,6 +129846,7 @@ const ACW=(function(){
   // ---------- the trade's characters: the Don, Augie, the Captain, Nicky, Sal, the pawnbroker, Mr. Finch ----------
   // Their rules (prices, cuts, fines) stay fixed in g9e_trade; their natures choose among the responses the rules allow, and the words.
   const NPC={ last:{} };
+  const NPC_FACE={ finch:{delighted:'glad', worried:'worried', duty:'stern'}, pawn:{delighted:'glad', glut:'stern', suspicious:'sly'} };   // (g5_time FOLK_MOODS)
   function npcRespond(who, call, ctx){ ctx=ctx||{}; const C=NPC_CH[who], A=NPC_AFF[who]; if(!C || !A) return null;
     let sit=null, stack=[], allow=null;
     if(who==='augie'){ const g=ctx.glut||0, hot=(ctx.heat||0)>=TRD.SNOOP;
@@ -129682,7 +129865,8 @@ const ACW=(function(){
     if(!sit || !A[sit]) return null;
     if(Y29()) stack.push(['crash_news',1]);
     const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
-    NPC.last[who]={sit, r}; return r; }
+    NPC.last[who]={sit, r}; const fm=NPC_FACE[who]; if(fm && fm[r]) folkMood(who, fm[r], 7);   // (and it shows on their face)
+    return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
     const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }
@@ -129967,6 +130151,7 @@ const ACW=(function(){
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    camera.getWorldPosition(FOLK_CAM.value);
     bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);

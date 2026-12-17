@@ -14,11 +14,13 @@
   // Some things are carried by some and not others (aPS.z): 1 a straw hat, 2 a felt one, 3 a handbag, 4 pearls, 5 a
   // walking stick, 6 a backpack, 7 dark glasses. The page picks by the person's own number, so nobody's place changes.
   function personGeo(kind, hull){
-    const lo=W.quality<0.8, parts=[]; let G=null;
-    const put=(g,m,part,slot,o)=>{ if(hull && o.nh){ g.dispose(); return; } parts.push({g, m:G?G.clone().multiply(m):m, part, slot, opt:o.opt||0}); };
+    const lo=W.quality<0.8, parts=[]; let G=null, Gs=1;
+    // (a part of the head carries the head's own frame, packed: its scale about the neck in hundredths, and its radius over
+    //  ten: the face is painted in that frame, and the nose and the ears are sized about their own centres in it)
+    const put=(g,m,part,slot,o)=>{ if(hull && o.nh){ g.dispose(); return; } parts.push({g, m:G?G.clone().multiply(m):m, part, slot, opt:o.opt||0, fh:o.fh ? Math.round(Gs*100)+o.fh/10 : 0}); };
     const F={
       // a group of parts placed together (a hat tipped, a child's bigger head): set, then clear with F.at()
-      at:(x,y,z,rx,s)=>{ G=x==null?null:bwM(x,y,z,s||1,s||1,s||1,rx||0,0,0); },
+      at:(x,y,z,rx,s)=>{ G=x==null?null:bwM(x,y,z,s||1,s||1,s||1,rx||0,0,0); Gs=x==null?1:(s||1); },
       box:(w,h,d,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.BoxGeometry(w,h,d), bwM(x,y,z,1,1,1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
       sph:(r,x,y,z,part,slot,o)=>{ o=o||{}; const w=o.w||(lo?6:8), h=o.h||(lo?4:6);
         put(new T.SphereGeometry(r, lo?Math.max(4,w-2):w, lo?Math.max(3,h-1):h, o.p0||0, o.pl||Math.PI*2, 0, o.tl||Math.PI), bwM(x,y,z,o.sx||1,o.sy||1,o.sz||1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
@@ -36,10 +38,10 @@
     if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
     // one indexed geometry: position, normal, and per vertex the part, the colour slot and what it hangs on
     let nv=0, ni=0; for(const p of parts){ p.g.applyMatrix4(p.m); nv+=p.g.attributes.position.count; ni+=p.g.index.count; }
-    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*3), I=new Uint16Array(ni); let o=0, oi=0;
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*4), I=new Uint16Array(ni); let o=0, oi=0;
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
-      for(let i=0;i<c;i++){ A[(o+i)*3]=p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt; } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
-    const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
+      for(let i=0;i<c;i++){ A[(o+i)*4]=p.part; A[(o+i)*4+1]=p.slot; A[(o+i)*4+2]=p.opt; A[(o+i)*4+3]=p.fh; } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
+    const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,4)); g.setIndex(new T.BufferAttribute(I,1));
     return g;
   }
   // the turned forms of the body: a man's chest, a woman's, a skirt to the knee
@@ -54,7 +56,7 @@
       const r1=o.shin1||1.8*w, r2=o.shin2||1.25*w;
       if(o.sock!=null){ F.lim(r1, r2*1.05, 11.5, 4.4, x,0, sh, o.shin); F.lim(r2*1.1, r2*1.0, 4.6, 1.4, x,0, sh, o.sock); }
       else F.lim(r1, r2, 11.5, 1.4, x,0, sh, o.shin);
-      if(o.shoe>=0) F.sph(1, x, 1.15, 0.95, sh, o.shoe, {sx:1.5*w+0.12, sy:1.2, sz:2.85*w+0.25, w:6, h:3});
+      if(o.shoe>=0) F.sph(1, x, 1.2, 1.15, sh, o.shoe, {sx:1.68*w+0.14, sy:1.32, sz:3.1*w+0.3, w:7, h:4});   // (round-toed, a size big)
       else F.sph(1, x, 0.75, 0.85, sh, 0, {sx:1.15*w+0.1, sy:0.85, sz:2.4*w+0.2, w:5, h:3}); } }
   // arms: a sleeve to a hem (or none), forearms, hands; a cap at the shoulder
   function pplArms(F, o){ const w=o.w||1;
@@ -64,16 +66,16 @@
       else F.lim(1.55*w, 1.3*w, 31.6, 24.2, x,0, ua, o.up);
       F.lim(1.3*w, 1.0*w, 25.5, 19.0, x,0, fa, o.fore);
       if(o.cuff!=null) F.lim(1.08*w, 1.08*w, 19.8, 18.9, x,0, fa, o.cuff, {open:true});
-      F.sph(1, x, 17.95, 0.2, fa, 0, {sx:0.82*w+0.1, sy:1.3, sz:0.95, w:5, h:3}); } }
-  // the head: an egg, a jaw, a nose and ears; eyes, brows and a mouth that are lost with distance (and have no line)
-  function pplHead(F, o){ o=o||{}; const r=o.r||3.55;
-    F.sph(r, 0,37.5,0.1, 5,0, {sx:0.93, sy:1.13, w:8, h:6});
-    F.sph(r*0.66, 0,35.3,0.85, 5,0, {sx:1.0, sy:0.85, sz:0.95, w:5, h:4});
-    F.sph(r*0.17, 0,37.0,r+0.02, 5,0, {sx:0.85, sy:1.45, sz:1.15, w:4, h:3, nh:1});
-    for(const s of [-1,1]){ F.sph(r*0.22, s*r*0.92,37.3,-0.1, 5,0, {sx:0.5, sy:1.15, sz:0.85, w:4, h:2, nh:1});
-      F.dot(r*0.085, s*r*0.31, 38.0, r*0.97, 5, 9, {sy:1.3});
-      F.pl(r*0.38, r*0.1, s*r*0.34, 38.9, r*0.93, 5, 8, {rz:-s*0.14, rx:-0.2}); }
-    F.pl(r*0.4, r*0.1, 0, 35.55, r*0.95, 5, o.lips?11:10, {rx:0.15}); }
+      F.sph(1, x, 17.75, 0.25, fa, 0, {sx:1.0*w+0.14, sy:1.5, sz:1.18, w:6, h:4}); } }   // (a cartoon's mitt of a hand)
+  // THE HEAD, on the Neo template: a round head and a jaw that carry the painted face (slot 15: the eyes, the lids, the brows and
+  // the mouth are not modelled but painted by the shader, PPL_FACE, as the race game paints Neo Proto's), a button of a nose
+  // (16) and the ears (17), each sized for the person by the shader. What the face wears goes in its slot's option: 8, and 1
+  // for a painted mouth, 2 for lashes, 4 for dark glasses (worn by some: the shader decides who)
+  function pplHead(F, o){ o=o||{}; const r=o.r||3.55, fo=8+(o.lips?1:0)+(o.lash?2:0)+(o.glasses?4:0);
+    F.sph(r, 0,37.5,0.1, 5,15, {sx:0.97, sy:1.06, w:12, h:9, opt:fo, fh:r});
+    F.sph(r*0.72, 0,35.5,0.75, 5,15, {sx:1.06, sy:0.86, sz:0.95, w:9, h:5, opt:fo, fh:r});
+    F.sph(r*0.2, 0,37.0,r*0.96, 5,16, {sx:1.0, sy:0.92, sz:1.05, w:6, h:4, nh:1, fh:r});
+    for(const s of [-1,1]) F.sph(r*0.24, s*r*0.93,37.3,-0.1, 5,17, {sx:0.5, sy:1.15, sz:0.85, w:5, h:3, nh:1, fh:r}); }
   // hair: a cap over the crown, and round the sides and back to the nape (or to the jaw, or past the shoulders)
   function pplHair(F, o){ o=o||{}; const r=3.72*(o.r||1), wd=o.wide||1, gap=Math.PI*(o.gap||0.9);
     F.sph(r, 0,37.75,-0.12, 5,8, {sx:0.95*wd, sy:1.1, sz:1.02, tl:Math.PI*(o.top||0.34), w:8, h:2});
@@ -90,7 +92,7 @@
       F.lim(1.42,1.6, 34.6, 32.2, 0,0.1, 0,0);                                                            // the neck
       F.at(0,32.6,0.4, 0.75); F.tor(2.3,0.32, 0,0,0, 0,7, {arc:Math.PI, rx:Math.PI/2, sx:1.1, sy:1.5, opt:4, nh:1}); F.at();   // a long string of pearls
       F.box(1.0,2.4,2.3, -6.1,16.5,0.3, 8,12, {opt:3});                                               // a handbag on her wrist
-      pplHead(F, {r:3.4, lips:1});
+      pplHead(F, {r:3.4, lips:1, lash:1});
       pplHair(F, {wide:1.08, drop:0.71, gap:0.74, top:0.3});                                              // bobbed, under the hat
       F.at(0,38.55,-0.05, -0.2); F.sph(4.0, 0,0,0, 5,3, {tl:Math.PI*0.56, sx:0.98, sy:0.97, w:9, h:3});   // a cloche, down to the brows
       F.lim(4.18,4.65, 0.15,-0.75, 0,0, 5,3, {seg:10}); F.lim(4.06,4.06, 0.95,0.2, 0,0, 5,12, {seg:10, nh:1}); F.at();
@@ -163,10 +165,110 @@
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec3 aHr; attribute vec4 aAct; attribute vec3 aAim;
-    varying vec4 vPC; varying float vGd;
+  const PPL_VDECL=`attribute vec4 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aC1; attribute vec4 aC2; attribute vec4 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; attribute vec4 aAct; attribute vec3 aAim;
+    varying vec4 vPC; varying float vGd; varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;
   `+PPL_WHERE;
-  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair)
+  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair, and
+  //  the smirk; aC1..3: the clothes' colours, and the face at rest in their spare places: how glad, how stern, how wide awake;
+  //  aOff: the offset from the beat, and the time their line ends. The card takes sixteen inputs a figure, and these are all)
+  // ---------- THE NEO FACE: Neo Proto's face, as the race game paints it, on every head in the crowd ----------
+  // The rules are the race game's own (its Neo template): flat colour and one shadow, inked in a warm near-black. The eyes are
+  // pie-cut: a black pupil with a slice of light cut out of it, under lids that slide; the brows float free above them; the
+  // mouth opens on teeth and a tongue, smiles up into round cheeks and frowns down. Nothing on the face is modelled: it is
+  // painted on the head's own skin, so it turns, squashes and shades with the head, and gives way to plain skin with distance.
+  // What it does comes from three places (PPL_FACE_V): the person's nature at rest (aC1.w, aC2.w, aC3.w, aHr.w: how glad or
+  // sour, how stern or worried, how wide awake, how smug; neoRest from their drives), what they are doing about the birds
+  // (aAct: a scold, a fright, an O of wonder, a laugh), and talking (aOff.z: the mouth goes while their line is up). They blink.
+  // Who they are shows too: the spacing and size of the eyes, the brows' weight, the mouth's width, the nose and the ears,
+  // each person's own (from their number, so nobody changes from visit to visit).
+  // The people of the story wear the same face, painted by the same code (g5_time: folkFace; NEO_H and NEO_CORE below).
+  const NEO_HS=1.32;   // the head, big for the body as a cartoon's is (about the neck)
+  // (the face's own numbers, from the person's: shared with the story's people, g5_time folkFace)
+  const NEO_H=`float h4=fract(ph*91.73+0.17), h5=fract(ph*233.9+0.61), h6=fract(ph*17.31+0.43), h7=fract(ph*409.1+0.29), h8=fract(ph*61.7+0.77);`;
+  // (the face from what moves it: va glad, ti stern, al wide awake, sk smug; mo the mouth open, te teeth shown, rd an O; kd a
+  //  child; fl what the face wears; sp the eyes' spacing; look the gaze up. Into vE1..vE5 for PPL_FACE_F)
+  const NEO_CORE=`
+      float P=2.6+2.8*h5, tb=fract(uT/P+h6)*P, bl=1.0-smoothstep(0.0,0.07,abs(tb-0.08));            // a blink, to its own clock
+      float lidU=mix(clamp(0.92+0.32*al-0.42*max(0.0,ti)-0.18*max(0.0,va)+0.2*rd, -0.1, 1.2), -0.12, bl);   // (a blink: the lids meet across the middle)
+      vE1=vec4(lidU, 0.5*ti*(1.0-bl), mix(-1.2+0.55*max(0.0,va)*(1.0-rd), -0.2, bl), 1.0-0.4*max(0.0,-ti)*max(0.0,al)-0.25*rd);   // upper lid, slant, lower lid, pupil
+      vE2=vec4(0.28*al+0.12*max(0.0,va)-0.2*max(0.0,ti)+0.25*rd, ti, (0.9+0.25*h4)*(1.0+0.1*al+0.12*rd)*(kd>0.5 ? 1.18 : 1.0), sp);   // brows up, brows' tilt, eye size, eye spacing
+      vE3=vec4((0.85+0.35*h5)*(1.0+0.22*va-0.3*rd), clamp(mo,0.0,1.2), 0.85*va-0.25*max(0.0,ti)*(1.0-te), max(te, smoothstep(0.35,0.9,va)*0.8));   // mouth: width, open, smile, teeth
+      vE4=vec4(max(0.0,va)*0.9, sk, rd, fl);                                                   // cheeks, smirk, an O, what the face wears
+      vE5=vec4(0.75+0.6*h8, 0.1+0.06*h6, -0.5-0.06*h4, look*0.3);                              // the brows' weight, the eyes' height, the mouth's, the gaze
+  `;
+  const PPL_FACE_V=`
+    ${NEO_H}
+    vHF=vec4(0.0); vE1=vec4(0.0); vE2=vec4(0.0); vE3=vec4(0.0); vE4=vec4(0.0); vE5=vec4(0.0);
+    if(aPS.y>14.5 && aPS.y<15.5){
+      float hs=floor(aPS.w)/100.0, hr=fract(aPS.w)*10.0; vec3 l=vec3(bp.x/hs, 33.6+(bp.y-33.6)/hs, bp.z/hs);   // (the head's own frame)
+      vHF=vec4(l.x/hr, (l.y-37.5)/hr, l.z/hr, 1.0-smoothstep(150.0,300.0,cd));
+      // the nature at rest, then what they are doing about the birds
+      float va=aC1.w, ti=aC2.w, al=aC3.w, sk=aHr.w, mo=0.0, te=0.0, rd=0.0;
+      if(acwOn>0.001){ vec4 R=vec4(va,ti,al,sk); float m=0.0, t=0.0, d=0.0, id=acwId;
+        if(id<1.5 || (id>4.5 && id<5.5) || (id>8.5 && id<9.5) || (id>11.5 && id<12.5)){ R=vec4(-0.9,1.0,0.35,0.0); m=(id<1.5 || id>11.5) ? 0.55 : 0.25; t=1.0; }   // shoo, guard, chase, scold: cross
+        else if(id<2.5 || (id>6.5 && id<7.5) || (id>10.5 && id<11.5)){ R=vec4(-0.7,-1.0,1.0,0.0); m=0.5; t=0.35; }   // step back, flee, jump: a fright
+        else if(id<3.5){ R=vec4(0.55,-0.1,0.55,0.45); m=0.15; }                              // come closer: sly interest
+        else if(id<4.5){ R=vec4(1.0,-0.45,0.1,0.0); m=0.35; t=0.6; }                          // toss a crumb: kindly
+        else if(id<6.5){ R=vec4(0.8,-0.3,0.9,0.0); m=0.85; t=0.5; }                           // call a friend: excited
+        else if(id<8.5){ R=vec4(0.45,0.1,0.35,0.35); m=0.1; }                                 // film it: pleased with themselves
+        else if(id<10.5){ R=vec4(1.0,-0.25,0.6,0.0); m=0.95; t=1.0; }                         // clap and laugh
+        else if(id<13.5){ R=vec4(0.0,-0.5,1.0,0.0); m=0.7; d=1.0; }                           // stare: an O of wonder
+        else { R=vec4(-0.25,0.25,-0.85,0.7); }                                                 // shrug: so what
+        float o=acwOn; va=mix(va,R.x,o); ti=mix(ti,R.y,o); al=mix(al,R.z,o); sk=mix(sk,R.w,o); mo=m*o; te=t*o; rd=d*o; }
+      if(uT<aOff.z) mo=max(mo, 0.16+0.34*abs(sin(uT*10.5+ph*20.0))*(0.6+0.4*sin(uT*3.1+ph*9.0)));   // talking
+      float fl=aPS.z-8.0; if(fl>3.5 && h3<0.55) fl-=4.0;                                     // (dark glasses: for some of those who might)
+      float kd=aSk.w<0.8 ? 1.0 : 0.0, sp=0.29+0.07*h7;
+      ${NEO_CORE} }
+  `;
+  const PPL_FACE_F=`
+    vec4 nfC=vec4(0.0);
+    void nfLay(vec3 c, float d, float aa){ float a=1.0-smoothstep(-aa,aa,d); nfC=vec4(c*a+nfC.rgb*(1.0-a), a+nfC.a*(1.0-a)); }
+    float nfE(vec2 p, vec2 r){ vec2 q=p/r; float l=length(q); vec2 g=q/(r*max(l,1e-4)); return (l-1.0)/max(length(g),1e-4); }
+    float nfSeg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h); }
+    vec3 neoFace(vec3 skin, float fw){
+      vec2 f=vHF.xy; nfC=vec4(0.0);
+      float iw=max(0.026, fw*1.1), fl=floor(vE4.w+0.5), lips=mod(fl,2.0), lash=step(1.5,mod(fl,4.0)), gl=step(3.5,fl);
+      vec3 INK=vec3(0.035,0.025,0.04), WHT=${bwG3(0xf4eee2)};
+      if(vHF.z<0.15) return skin;
+      // the mouth (in its own units: a third of the head)
+      { float ms=0.3; vec2 m=(f-vec2(0.0,vE5.z))/ms; float W=vE3.x, O=vE3.y, C=vE3.z, S=vE4.y*0.6, aa=fw/ms, xn=clamp(m.x/W,-1.0,1.0), miw=max(0.085,aa*1.1);
+        float yl=C*0.45*xn*xn+S*0.34*xn, top=yl+O*0.16*(1.0-xn*xn), bot=yl-O*0.95*pow(max(1.0-xn*xn,0.0),0.62);
+        float sl=(C*0.9*xn+S*0.34)/W, kk=inversesqrt(1.0+sl*sl), dB=max(bot-m.y,m.y-top)*kk, ye=C*0.45+S*0.34*sign(m.x);
+        float dM=abs(m.x)<W ? dB : length(vec2(abs(m.x)-W,m.y-ye));
+        vec2 rr=vec2(W*0.5,max(0.11,O*0.55+0.05)), rc=vec2(0.0,-O*0.4);
+        dM=mix(dM, nfE(m-rc,rr), vE4.z);                                                       // (an O of wonder)
+        nfLay(${bwG3(0x4a1418)}, dM, aa);
+        vec2 tc=mix(vec2(S*0.25*W,-O*0.62), rc-vec2(0.0,rr.y*0.55), vE4.z);
+        nfLay(${bwG3(0xd0505a)}, max(dM, length((m-tc)/vec2(1.0,0.8))-W*0.5), aa);              // the tongue
+        nfLay(WHT, max(dM, (top-0.34*vE3.w*min(1.0,O*1.6+0.25))-m.y+(1.0-step(0.01,vE3.w))*9.0), aa);   // the teeth
+        nfLay(mix(INK, ${bwG3(0xb8283a)}, lips), abs(dM)-mix(miw, miw*1.8, lips), aa);           // its line (a painted mouth, red)
+        if(vE4.x>0.05){ for(int s=0;s<2;s++){ float sx=s==0 ? -1.0 : 1.0; vec2 d=m-vec2(sx*(W+0.12), C*0.45+S*0.34*sx+0.3);   // cheeks, round when it smiles
+          float dd=max(abs(length(d)-0.28-0.14*vE4.x)-miw*0.85, -(d.x*sx*0.6+d.y)); nfLay(INK, dd+(1.0-vE4.x)*0.25, aa); } } }
+      // the eyes (or dark glasses), and the brows over them
+      for(int i=0;i<2;i++){ float sd=i==0 ? -1.0 : 1.0; vec2 A=vec2(0.155,0.205)*vE2.z, q=f-vec2(sd*vE2.w, vE5.y);
+        float ct=cos(0.12), st=-sin(0.12)*sd; q=vec2(ct*q.x-st*q.y, st*q.x+ct*q.y);           // (their tops lean in, a little)
+        if(gl>0.5){ vec2 b=abs(q-vec2(sd*0.02,0.0))-vec2(0.17,0.105); float dL=length(max(b,0.0))+min(max(b.x,b.y),0.0)-0.05;
+          nfLay(${bwG3(0x1c1c26)}, dL, fw); nfLay(WHT, max(dL+0.03, abs(q.x+q.y*0.7+0.06)-0.022), fw); nfLay(INK, abs(dL)-iw, fw);
+          if(i==1) nfLay(INK, nfSeg(f, vec2(-vE2.w+0.19,vE5.y+0.04), vec2(vE2.w-0.19,vE5.y+0.04))-iw*0.9, fw); }
+        else { float dE=nfE(q,A);
+          if(dE<0.15){ nfLay(WHT, dE, fw);
+            vec2 pr=A*vec2(0.7,0.74)*vE1.w, pc=vec2(0.0, (vE5.w-0.12)*A.y); float dP=max(nfE(q-pc,pr),dE);
+            nfLay(INK, dP, fw);
+            vec2 w=q-pc; float a=atan(w.y,w.x), da=abs(mod(a-2.2+3.14159,6.28318)-3.14159);      // the pie cut: a slice of light out of the pupil
+            nfLay(WHT, max(max(length(w)*sin(clamp(da-0.42,-1.5,1.5)), 0.2*pr.y-length(w)), dP+0.006), fw);
+            float yu=vE1.x*A.y+vE1.y*q.x*sd, yd=vE1.z*A.y+vE4.x*A.y*0.42*(1.0-q.x*q.x/(A.x*A.x));
+            nfLay(skin, max(yu-q.y,dE), fw); nfLay(INK, max(abs(q.y-yu)-iw*0.9, dE-iw), fw);       // the upper lid
+            nfLay(skin, max(q.y-yd,dE), fw); nfLay(INK, max(abs(q.y-yd)-iw*0.8, dE-iw), fw);       // the lower
+            nfLay(INK, max(abs(dE)-iw, (max(q.y-yu, yd-q.y)-iw)*step(yu,yd+0.01)), fw); }   // (shut: only the line where the lids meet)
+          if(lash>0.5){ for(int k=0;k<3;k++){ float th=0.42+0.42*float(k), cx=A.x*cos(th)*sd, cy=A.y*sin(th), yu=vE1.x*A.y+vE1.y*cx*sd;   // three lashes
+            vec2 an=vec2(cx,min(cy,yu+0.01)), dir=normalize(vec2(cos(th)*sd*1.3+0.25*sd, sin(th)+0.35)); float L=0.085, t=clamp(dot(q-an,dir)/L,0.0,1.0);
+            nfLay(INK, nfSeg(q,an,an+dir*L)-mix(0.022,0.008,t), fw); } } }
+        // the brow, floating: arched, tilted (inner end down when cross, up when worried), one raised by a smirk
+        { vec2 b=f-vec2(sd*vE2.w, vE5.y+0.205*vE2.z+0.1+0.09*vE2.x+(sd>0.0 ? vE4.y*0.05 : 0.0)); float bx=clamp(b.x*sd/0.15,-1.0,1.0);
+          float yb=0.03*(1.0-bx*bx)+vE2.y*0.055*bx, th=0.026*vE5.x*(1.0-0.45*bx*bx);
+          nfLay(INK, max(abs(b.y-yb)-th, (abs(b.x*sd/0.15)-1.0)*0.15), fw); } }
+      return mix(skin, nfC.rgb/max(nfC.a,1e-4), nfC.a*vHF.w); }
+  `;
   // Poses: 0 standing, 1 walking, 2 sitting on a seat, 3 waving, 4 swimming, 5 playing, 6 lying in the sun, 7 sitting on the sand
   const PPL_VTX=()=>`{
     float hd; vec2 pos=pplWhere(hd);
@@ -213,9 +315,11 @@
       else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(uT*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
       else if(acwId<13.5){ armR=mix(armR,-0.55,o); elR=mix(elR,-1.95,o); armZR=mix(armZR,-0.25,o); }
       else { armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); } }
+    // the face: what it is doing (PPL_FACE_V)
+    ${PPL_FACE_V}
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z;
-    float show=opt<0.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
+    float show=opt<0.5 || opt>7.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
     float bw=0.92+0.28*h2*h2;                                                                              // (stout or slight)
     vec3 p=bp, n=hn; float part=aPS.x;
     if(show<0.5) p=vec3(0.0,26.0,0.0);
@@ -228,7 +332,13 @@
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?0.0:elZR, sx=(lf?-5.6:5.6)*bw;
       if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
       p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
-    else if(part>4.5 && part<5.5){ p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
+    else if(part>4.5 && part<5.5){
+      if(aPS.y>15.5 && aPS.w>0.5){ float hs=floor(aPS.w)/100.0, hr=fract(aPS.w)*10.0; vec3 l=vec3(p.x/hs, 33.6+(p.y-33.6)/hs, p.z/hs);   // the nose, the ears: the person's own
+        bool nose=aPS.y<16.5; vec3 c=nose ? vec3(0.0,37.0,hr*0.96) : vec3(sign(l.x)*hr*0.93,37.3,-0.1);
+        float k=nose ? 0.75+0.8*h4*h4+0.25*h6 : 0.85+0.45*h5; vec3 ks=nose ? vec3(k*(0.85+0.35*h8), k*(0.9+0.3*h7), k*(0.9+0.45*h6)) : vec3(k);
+        l=c+(l-c)*ks; p=vec3(l.x*hs, 33.6+(l.y-33.6)*hs, l.z*hs); }
+      { float sq=uBeat.x*1.8*(1.0-lie); p.y-=33.8; p*=${NEO_HS.toFixed(2)}; p.y*=1.0-sq; p.xz*=1.0+0.5*sq; p.y+=33.8; }   // big for the body; it squashes on the band's beat
+      p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
     else if(part>9.5){                                                                                     // a skirt: over the knees when she sits; it sways as she walks
       float k=lap*smoothstep(-3.0,3.0,p.z)*clamp((19.6-p.y)/3.0,0.0,1.0), a=0.5*(legL+legR)*k;
       p.z*=1.0-0.5*k; p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0;
@@ -240,11 +350,11 @@
     bp=p+wp0; hn=n;
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=aPS.y, fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
-    if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
-    else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr;
+    if(sl<0.5) c=sk; else if(sl<1.5) c=aC1.rgb; else if(sl<2.5) c=aC2.rgb; else if(sl<3.5) c=aC3.rgb; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
+    else if(sl<5.5) c=aC2.rgb*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1.rgb; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr.rgb;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
-    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else c=vec3(0.72,0.86,1.0);
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    else if(sl<12.5) c=aC3.rgb*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5) c=vec3(0.72,0.86,1.0); else c=sk;
+    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : (sl>13.5 && sl<14.5) ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 15 the face, 16 the nose, 17 the ears: skin)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
@@ -264,8 +374,8 @@
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
     PPL.u={ uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n',
-      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd; varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n'+PPL_FACE_F,
+      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a), nfw=length(fwidth(vHF.xy))*0.75+1e-4; if(vHF.w>0.01) c=neoFace(c, nfw); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), inkW:0.85, ink:0.0021, inkMax:3.0, inkMin:0.11});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
@@ -307,6 +417,27 @@
     if(r.kind==='nsen'||r.kind==='nsenw') return C([0xb8b4b0,0xd8d4cc,0x9a968e,0xeae6de,0x7a7068][Math.floor(h*5)]);   // (the bus crowd of 1989: grey, or white)
     const i=r.sk[0]<0.3 ? (h<0.75?0:1) : h<0.2?0 : h<0.42?1 : h<0.6?2 : h<0.72?3 : h<0.82?4 : h<0.89?5 : h<0.95?6 : (r.kind==='kid'||r.kind==='nkid')?5:7;
     return C(HAIR[i]); }
+  // A FACE AT REST: the person's nature (g_mind's nine and the four letters) read through their eight drives at rest (g_drives),
+  // against the town's average, as four numbers for the face: how glad (+) or sour (-), how stern (+) or worried (-), how wide
+  // awake (+) or sleepy (-), how smug (0 to 1). Warmth and trust make a smile; anger and fear sour it. Anger and duty set the
+  // brows down at the middle, fear lifts them there. Wonder and fear open the eyes, warmth softens them. Pride and greed make
+  // the smirk. A child is brighter and wider-eyed; after the crash, everyone is a little sourer and more worried. A person's
+  // own number nudges all four, so two of a kind are never quite the same face.
+  let NEO_MEAN=null;
+  function neoRest(r){ const mi=mindOf(r), j=k=>(Math.abs(Math.sin(r.ph*(37.1+k*11.3)+r.x*0.0017)*43758.5453)%1-0.5)*0.3;
+    return neoRestOf(mi.e, mi.lt, null, j, mi.kid); }
+  // (a face at rest from a nature: e and lt, own leanings if any, a little jitter j(k) of each person's own; the story's people too)
+  function neoRestOf(e, lt, own, j, kid){
+    if(!NEO_MEAN){ NEO_MEAN=[0,0,0,0,0,0,0,0]; for(let e=1;e<=9;e++){ const E=drvFeel(e,'',null,[]); for(let i=0;i<8;i++) NEO_MEAN[i]+=E[i]/9; } }
+    const E=drvFeel(e, lt, own, []), d=i=>E[i]-NEO_MEAN[i]; j=j||(()=>0);
+    // (the eight: fear, greed, trust, anger, wonder, pride, duty, warmth)
+    let va=0.7*(1.5*d(7)+0.6*d(2)+0.35*d(1)-1.3*d(3)-0.9*d(0)-0.3*d(6))+j(0), ti=0.7*(1.4*d(3)+0.8*d(6)-1.6*d(0)-0.4*d(7))+j(1);
+    let al=0.7*(1.2*d(4)+0.9*d(0)-0.6*d(7)-0.5*d(2))+j(2), sm=1.6*d(5)+0.8*d(1)-0.4*d(7);
+    if(kid){ va+=0.3; al+=0.3; sm*=0.3; }
+    if(Y29()){ va-=0.4; ti-=0.3; }
+    return [clamp(va,-1,1), clamp(ti,-1,1), clamp(al,-1,1), clamp(sm,0,1)*0.8]; }
+  // their mouth goes while their line is up (the shader reads the time it ends)
+  function pplTalk(q, life){ const g=q && q.gA; if(!g) return; const A=g.getAttribute('aOff'); if(!A || A.itemSize<4) return; A.array[q.gi*4+2]=W.t+(life||2.5); A.needsUpdate=true; }
   // where everyone is right now (the shader's walk, in the page): for the speech bubbles and the sights
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
@@ -357,13 +488,14 @@
     const geos={}, hulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true)); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
-      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
+      const n=list.length, Of2=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*4), c2=new Float32Array(n*4), c3=new Float32Array(n*4), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4);
+        const f=neoRest(r); c1.set([r.c1[0],r.c1[1],r.c1[2],f[0]],i*4); c2.set([r.c2[0],r.c2[1],r.c2[2],f[1]],i*4); c3.set([r.c3[0],r.c3[1],r.c3[2],f[2]],i*4); hr.set([r.hr[0],r.hr[1],r.hr[2],f[3]],i*4); Of2.set([r.off[0],r.off[1],0,0],i*4);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-30); y1=Math.max(y1,r.y+50); });
       const IA=(arr,sz)=>new T.InstancedBufferAttribute(arr,sz);
-      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,3)); g.setAttribute('aC2',IA(c2,3)); g.setAttribute('aC3',IA(c3,3)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of,2)); g.setAttribute('aHr',IA(hr,3));
+      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,4)); g.setAttribute('aC2',IA(c2,4)); g.setAttribute('aC3',IA(c3,4)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of2,4)); g.setAttribute('aHr',IA(hr,4));
       g.setAttribute('aAct',IA(Ac,4)); g.setAttribute('aAim',IA(Am,3)); list.forEach((r,i)=>{ r.gA=g; r.gi=i; });
       g.instanceCount=n; g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Math.hypot(x1-x0,y1-y0,z1-z0)/2+60);
       const m=new T.Mesh(g, PPL.mf); m.name='acw-ppl-'+k; add(m);

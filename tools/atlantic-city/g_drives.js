@@ -66,6 +66,7 @@
   // ---------- the trade's characters: the Don, Augie, the Captain, Nicky, Sal, the pawnbroker, Mr. Finch ----------
   // Their rules (prices, cuts, fines) stay fixed in g9e_trade; their natures choose among the responses the rules allow, and the words.
   const NPC={ last:{} };
+  const NPC_FACE={ finch:{delighted:'glad', worried:'worried', duty:'stern'}, pawn:{delighted:'glad', glut:'stern', suspicious:'sly'} };   // (g5_time FOLK_MOODS)
   function npcRespond(who, call, ctx){ ctx=ctx||{}; const C=NPC_CH[who], A=NPC_AFF[who]; if(!C || !A) return null;
     let sit=null, stack=[], allow=null;
     if(who==='augie'){ const g=ctx.glut||0, hot=(ctx.heat||0)>=TRD.SNOOP;
@@ -84,7 +85,8 @@
     if(!sit || !A[sit]) return null;
     if(Y29()) stack.push(['crash_news',1]);
     const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
-    NPC.last[who]={sit, r}; return r; }
+    NPC.last[who]={sit, r}; const fm=NPC_FACE[who]; if(fm && fm[r]) folkMood(who, fm[r], 7);   // (and it shows on their face)
+    return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
     const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }

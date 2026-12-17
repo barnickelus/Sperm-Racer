@@ -239,7 +239,7 @@
   function feastTake(it, B){ const D=W.don, E=D.feast; if(!E) return; E.n++;
     // the anglers know whose birds these are
     let best=null, bd=260; for(const q of PPL.rec){ if(q.where!=='angler') continue; const d=Math.hypot(q.x-it.x, q.z-it.z); if(d<bd){ bd=d; best=q; } }
-    if(best && (E.n===1 || E.n===3)){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, E.n===1?'The Don’s birds! Help yourselves, fellas.':'Tell the Don we said hello.', 3, 'ppl', 'p'); }
+    if(best && (E.n===1 || E.n===3)){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, E.n===1?'The Don’s birds! Help yourselves, fellas.':'Tell the Don we said hello.', 3, 'ppl', 'p'); pplTalk(q, 1.8); }
     if(E.n>=E.items.length) D.feastDone=B;   // (the step itself is taken in donTick, outside the finds' own loop)
   }
 

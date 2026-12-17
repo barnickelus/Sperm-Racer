@@ -140,8 +140,7 @@
     if(tee) for(const s of [-1,1]) F.box(1.0,0.5,6.2, s*2.5,32.0,-0.2, 0,12, {opt:6});
     // the head, and what is on it
     if(kid) F.at(0,33.6*(1-1.17),0, 0, 1.17);
-    pplHead(F, {r:fem?3.4:3.55});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                         // dark glasses, for some
+    pplHead(F, {r:fem?3.4:3.55, lash:fem, glasses:1});                                                     // (dark glasses, for some: painted)
     if(kind==='ntee'||kind==='nkid'){ pplHair(F, {});
       F.at(0,kid?33.6*(1-1.17)+39.9*1.17:39.9,-0.1, -0.1, kid?1.17:1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3); F.at(); }   // a ball cap
     else if(kind==='nteeh'||kind==='ntrunks') pplHair(F, {top:0.36, drop:0.58});                          // short hair
@@ -173,8 +172,7 @@
     if(!sen) phoneNow(F, ax);
     else { F.lim(1.55,1.2, 19.4,15.6, sen&&fem?ax:-ax,1.5, sen&&fem?9:8,7, {seg:8, closed:true});               // a plastic cup of quarters from the slots
       if(fem) F.box(1.2,3.0,3.0, -6.0,18.5,0.3, 8,12); }                                                   // ... and a handbag
-    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw'});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                           // dark glasses, for some
+    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw', lash:fem, glasses:1});                                // (dark glasses, for some: painted)
     if(kind==='nhood'){ pplHair(F, {top:0.36, drop:0.58}); for(const sx of [-1,1]) F.sph(0.45, sx*3.45,37.2,0.35, 5,7, {nh:1}); }   // short hair; earbuds
     else if(kind==='nleg'){ pplHair(F, {wide:1.04, drop:0.55, top:0.34}); F.sph(1.5, 0,35.8,-4.2, 5,8, {sx:0.85, sy:2.1, sz:0.8}); F.sph(0.75, 0,38.5,-3.75, 5,12); }   // pulled back, a ponytail
     else if(kind==='nsen'){ pplHair(F, {top:0.28, drop:0.52});

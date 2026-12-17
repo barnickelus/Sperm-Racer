@@ -326,6 +326,21 @@ What the game makes of them is invented:
   egghead, the worrywart, the live wire, the tough customer and the cool cucumber. The journal keeps the kinds met so
   far, nine in all, by those names. The numbers and letters above stay behind the scenes.
 
+**Their faces (invented, drawn the way the racers are).** The crowd is drawn on the same cartoon pattern as the racers
+in the main game: big heads, round mitts and shoes, pie-cut eyes with lids that slide, brows that float above them, and
+a mouth that grins, gapes or tightens. The head bobs with the band. Each face is set by the person's own number: eye
+size and spacing, how heavy the brows are, how wide the mouth, the nose, the ears. Women wear lashes and red lips in
+1927 and 1929; in 1989 and today some wear dark glasses, painted on the face. A person's resting face comes from the
+eight drives their nature is read as (under the trade, below): warm and trusting people smile, proud ones half-smile on
+one side, angry or dutiful ones frown, fearful ones look worried, and those who wonder look wide awake. Children look
+brighter than their elders, and in 1929, after the crash, everyone looks a little worse. On top of that rest, each
+answer to the birds has its own face (a stare with an O for a mouth, a scold with gritted teeth, a fright, a laugh, a
+shrug with drooping lids), the mouth moves while a person talks, and everyone blinks now and then, each at their own
+pace. The people of the story (Mr. Finch and his family, Miss Wren, Mac and Dee, the guide, the pawnbroker, and the
+people indoors) are drawn the same way, each with a nature of their own, and when Mr. Finch or the pawnbroker answers
+the birds in the trade, the answer shows on their face: glad, worried, stern or sly. **Invented:** all of it; a face is
+a game's way of showing a nature, not a reading of one.
+
 ## 1929: the crash (some history, mostly invented)
 
 The pipe that was bricked up and chalked "1929?" now opens on Atlantic City in late October 1929, the week of the crash.
