@@ -83,11 +83,11 @@
     else if(who==='finch'){ sit='big_deposit'; stack=[['big_deposit',1]]; }
     if(!sit || !A[sit]) return null;
     if(Y29()) stack.push(['crash_news',1]);
-    const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
-    NPC.last[who]={sit, r}; return r; }
+    const feelings=drvFeel(C.e, C.lt, C.own, stack), r=drvPick(A[sit], feelings, allow);
+    NPC.last[who]={sit, r, feelings}; return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
-    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }
+    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); L.text=ok.length ? anyOf(ok) : null; return L.text; }
   // and what the birds make of them, the first time they deal with each (the same slang as the sizing-up of people)
   const NPC_SIZED={};
   function npcSize(who){ if(NPC_SIZED[who] || !NPC_SIZE[who]) return; NPC_SIZED[who]=1; const O=mate(), B=me(), S=O && Math.hypot(O.r.x-B.r.x, O.r.z-B.r.z)<260 ? O : B;

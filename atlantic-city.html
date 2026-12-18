@@ -124288,10 +124288,11 @@ const ACW=(function(){
     g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
     lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
   }
-  function sayAt(pos, text, life, tone, key){
+  function sayAt(pos, text, life, tone, key, person){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
     if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
+    acSpeech.say(b,text,key,person,tone);
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -124316,7 +124317,7 @@ const ACW=(function(){
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
     const tale=(NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
-    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
+    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
     if(q.say==='guard' && W.au) sfxWhistle();
     // and now and then the bird says something himself
     W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LS.tonySelf:LS.vinnySelf), 2.6); }
@@ -124399,15 +124400,17 @@ const ACW=(function(){
   function audTick(dt){
     const A=W.au; if(!A) return; const t=actx.currentTime, B=me(), r=B.r, on=!W.mute;
     A.out.gain.setTargetAtTime(on?1:0, t, 0.3);
+    acSpeech.tick();
     const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
     A.surf.gn.gain.setTargetAtTime(0.32*surf*swell, t, 0.2);
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime(0.07*crowd, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime(0.07*crowd*acSpeech.duck, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     let bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
+    bandK*=acSpeech.duck;
     if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
     else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
@@ -124426,7 +124429,7 @@ const ACW=(function(){
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
   // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
   // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
@@ -124946,7 +124949,7 @@ const ACW=(function(){
     const D=W.don, t=W.t, r=B.r, K=D.don, N=D.nicky;
     const lookAt=(o, root, hd, max)=>{ const p=root.position, want=d<520 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-hd),-max,max) : Math.sin(t*0.23+p.x)*0.5; o.rotation.y+=(want-o.rotation.y)*Math.min(1,3*dt); };
     lookAt(K.head, K.root, D.hd, 1.1);
-    K.jaw.rotation.x = D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85;
+    K.jaw.rotation.x = acSpeech.jaw() ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
     K.head.rotation.x = D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03;
     K.body.position.y=Math.sin(t*1.3)*0.25;
     lookAt(N.head, N.root, -0.35, 1.3);
@@ -129446,7 +129449,7 @@ const ACW=(function(){
   function mindSay(q, text, tone, delay){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
     mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
       const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id); }); }
+      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref); }); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -129681,11 +129684,11 @@ const ACW=(function(){
     else if(who==='finch'){ sit='big_deposit'; stack=[['big_deposit',1]]; }
     if(!sit || !A[sit]) return null;
     if(Y29()) stack.push(['crash_news',1]);
-    const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
-    NPC.last[who]={sit, r}; return r; }
+    const feelings=drvFeel(C.e, C.lt, C.own, stack), r=drvPick(A[sit], feelings, allow);
+    NPC.last[who]={sit, r, feelings}; return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
-    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }
+    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); L.text=ok.length ? anyOf(ok) : null; return L.text; }
   // and what the birds make of them, the first time they deal with each (the same slang as the sizing-up of people)
   const NPC_SIZED={};
   function npcSize(who){ if(NPC_SIZED[who] || !NPC_SIZE[who]) return; NPC_SIZED[who]=1; const O=mate(), B=me(), S=O && Math.hypot(O.r.x-B.r.x, O.r.z-B.r.z)<260 ? O : B;
@@ -129734,6 +129737,170 @@ const ACW=(function(){
    [7, c=>c.calc ? 3 : c.tr.sold ? 1 : 0, 1, 1], [8, c=>c.tr.sold || c.sack ? 3 : 0, 0, 1], [9, c=>c.tr.riv>=3 ? 1.5 : 0, 1, 1]].forEach(([i, w, y27, y29])=>{
     const L=BANTER_TRADE[i]; if(!L) return; const b={id:'trade'+i, w, L};
     if(y27) BANTER.push(b); if(y29) BANTER_29.push(b); });
+  // Shared with the Voice Lab. Use active speech for level matching so a dramatic
+  // pause doesn't make the rest of that sentence louder. Leave room for the EQ.
+  function voiceLevel(samples, sr) {
+    let energy=0, count=0, peak=0;
+    const n=Math.round(sr*.04);
+    for(let i=0;i<samples.length;i+=n){
+      let sum=0, end=Math.min(i+n,samples.length);
+      for(let j=i;j<end;j++){ const x=samples[j]; sum+=x*x; peak=Math.max(peak,Math.abs(x)); }
+      if(sum>.0004*(end-i)){ energy+=sum; count+=end-i; }
+    }
+    return Math.min(1.28,.72/Math.max(.01,peak),.115/Math.sqrt(energy/Math.max(count,1)+1e-7));
+  }
+  function voiceTone(ctx, src, samples, drives, size, face, age) {
+    const [fear,greed,trust,anger,wonder,pride,duty,warm]=drives;
+    const bound=(x,m)=>Math.max(-m,Math.min(x,m));
+    const bass=bound(.035*(size-100)+.018*(face-100)+warm+trust-fear-.35,1.9);
+    const focus=bound(1.45*anger+.55*pride+.75*wonder-.75*warm-.013*(age-38)-.85,1.5);
+    let out=src;
+    for(const [type,freq,db] of [['highpass',65,0],['lowshelf',225,bass],['peaking',2500,focus],['highshelf',6100,-1.25]]){
+      const eq=ctx.createBiquadFilter(); eq.type=type; eq.frequency.value=freq;
+      eq.Q.value=type==='highpass'?-3:.72; eq.gain.value=db;
+      out.connect(eq); out=eq;
+    }
+    const level=ctx.createGain();
+    level.gain.value=voiceLevel(samples,src.buffer.sampleRate)*(.88+.07*anger-.055*fear);
+    out.connect(level); return level;
+  }
+  function voiceInflection(drives, letters, size, face, age) {
+    const [fear,greed,trust,anger,wonder,pride,duty,warm]=drives;
+    const body=(100-size)*.012+(100-face)*.007+(40-age)*.006;
+    const feel=.52*fear+.26*warm+.35*wonder-.25*pride+.33*anger+.18*greed-.22*duty-.16*trust+(letters[0]==='E'?.11:-.11)-.45;
+    return Math.min(1.35,Math.max(-1.35,body+feel));
+  }
+  // Atlantic City speech. No network work at the cover. Bubble text stays authoritative.
+  const acSpeech=(()=>{
+    const root='ac-voices/', labels=['All voices','Cast only','Voices off'];
+    const sizes={augie:[90,117,38],don:[120,99,64],skuaboss:[115,128,53],nicky:[86,90,31],
+                 sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
+    const roles={'mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
+                 'mob:skua':'skuaboss',skua:'skuaboss','fin:leo':'finch','in:pawn':'pawn'};
+    let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
+    const packs=new Map(), decoded=new Map(), recent=new Map();
+    function memo(cache,k,max,read){
+      if(cache.has(k)){ const v=cache.get(k); cache.delete(k); cache.set(k,v); return v; }
+      const p=read().catch(e=>{if(cache.get(k)===p) cache.delete(k); throw e;});
+      cache.set(k,p); if(cache.size>max) cache.delete(cache.keys().next().value);
+      return p;
+    }
+    async function get(name){
+      const res=await fetch(root+name);
+      if(!res.ok) throw Error('Speech asset unavailable');
+      return res;
+    }
+    function prime(){
+      if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
+      loading=get('cast-v1.json').then(r=>r.json()).then(data=>{table=data;})
+        .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
+      return loading;
+    }
+    function buffer([pack,start,length]){
+      return memo(decoded,pack+':'+start,12,async()=>{
+        const bytes=await memo(packs,pack,5,async()=>(await get(pack+'.bin')).arrayBuffer());
+        return actx.decodeAudioData(bytes.slice(start,start+length));
+      });
+    }
+    function fade(){
+      const v=active; if(!v) return; active=null;
+      const now=actx.currentTime;
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setTargetAtTime(0,now,.012);
+      v.src.stop(now+.07);
+    }
+    function stop(){pending=null; fade();}
+    function allowed(){return W.on && W.au && !W.mute && !W.cover && mode!==2 && !document.hidden &&
+      !GATE.ph && !IN.ph && actx && actx.state==='running';}
+    function change(){
+      mode=(mode+1)%3; stop();
+      try{localStorage.setItem('acVoiceMode',String(mode));}catch(_){}
+      prime(); return labels[mode];
+    }
+    function mix(v){
+      const p=typeof v.pos==='function'?v.pos():v.pos, r=me().r;
+      const x=p[0]-r.x,y=p[1]-r.y,z=p[2]-r.z,d=Math.hypot(x,y,z);
+      const e=camera.matrixWorld.elements;
+      const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
+      const gain=v.story ? .96 : v.named ? .86*clamp(1-(d-95)/470,0,1)
+        : (v.soft ? .32 : .58)*clamp(1-(d-50)/260,0,1);
+      return {pan,gain};
+    }
+    function current(v){
+      return allowed() && v.room===IN.room && v.era===W.era &&
+        (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
+        (v.named || (!mode && !(W.don && W.don.talk)));
+    }
+    function tick(){
+      if(pending && !current(pending)) pending=null;
+      const v=active; if(!v) return;
+      if(!current(v)){fade();return;}
+      const now=actx.currentTime;
+      if(now<v.next) return;
+      v.next=now+.05;
+      const {pan,gain}=mix(v);
+      v.gain.gain.setTargetAtTime(gain,now,.055);
+      if(v.pan) v.pan.pan.setTargetAtTime(pan,now,.07);
+    }
+    function jaw(){
+      const v=active;
+      if(!v || v.who!=='don') return null;
+      const pcm=v.src.buffer.getChannelData(0);
+      const start=Math.max(0,Math.floor((actx.currentTime-v.start)*v.speed)),end=Math.min(start+1000,pcm.length);
+      let energy=0;
+      for(let i=start;i<end;i+=4) energy+=pcm[i]*pcm[i];
+      return .27*clamp(Math.sqrt(energy*4/Math.max(1,end-start))*5.5,0,1);
+    }
+    async function speak(b,text,key,q,tone){
+      if(!allowed() || !text || text==='…') return;
+      const named=roles[key], now=actx.currentTime;
+      const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
+      if(!named && (!q || mode || pending || active || now-lastCrowd<3.6 || W.don?.talk)) return;
+      const mi=named?NPC_CH[named]:mindOf(q);
+      if(!mi || mi.kid) return;
+      const who=named || (mi.fem?'local_f':'local_m');
+      if(!named && now-(recent.get(text)??-Infinity)<30) return;
+      const v={named,story,line:story?.i,who,pos:b.pos,room:IN.room,era:W.era,soft:tone==='mut'};
+      if(mix(v).gain<.09) return;
+      if(!table) await prime();
+      const clip=table?.[who]?.[text];
+      if(!Array.isArray(clip) || !current(v) || b.pos!==v.pos || (!story && (active?.story || pending?.story))) return;
+      if(!named && (pending || active)) return;
+      pending=v;
+      try{
+        const audio=await buffer(clip);
+        if(pending!==v || !current(v) || b.pos!==v.pos || b.life<=0 || actx.currentTime-now>(named?1.4:.7)) return;
+        const {pan,gain}=mix(v); if(gain<.06) return;
+        const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
+          /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
+        const last=named && NPC.last[who];
+        const drives=last && last.text===text ? last.feelings : drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
+        const shift=voiceInflection(drives,mi.lt,size,face,age)+(named?0:(mh(q,19)-.5)*1.4);
+        const src=v.src=actx.createBufferSource(); src.buffer=audio;
+        src.playbackRate.value=2**(shift/12);
+        const level=voiceTone(actx,src,audio.getChannelData(0),drives,size,face,age);
+        v.gain=actx.createGain(); level.connect(v.gain);
+        if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
+        (v.pan||v.gain).connect(W.au.out);
+        const t=v.start=actx.currentTime; v.next=t+.05; v.speed=audio.sampleRate*src.playbackRate.value;
+        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.018);
+        src.onended=()=>{ if(active===v) active=null; (v.pan||v.gain).disconnect(); };
+        fade(); src.start(); active=v; played++;
+        if(!named){
+          lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
+        }
+        const duration=audio.duration/src.playbackRate.value+.15;
+        if(story) story.t=Math.max(story.t,duration);
+        b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
+      }finally{ if(pending===v) pending=null; }
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+    return {prime,stop,tick,jaw,change, get label(){return labels[mode];},
+      get duck(){return active ? active.named ? .44 : .72 : 1;},
+      get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
+      say(...args){speak(...args).catch(()=>{});}};
+  })();
 
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
@@ -129800,7 +129967,7 @@ const ACW=(function(){
     if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
-      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
+      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
@@ -129848,7 +130015,8 @@ const ACW=(function(){
     else if(a==='time') dayNext();
     else if(a==='journal'){ if(AM.on) mapShow(false); W.hud.querySelector('.journal').classList.toggle('on'); }
     else if(a==='map') mapToggle();
-    else if(a==='sound'){ W.mute=!W.mute; W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
+    else if(a==='voices'){ W.hud.querySelector('[data-a="voices"]').textContent=acSpeech.change(); }
+    else if(a==='sound'){ W.mute=!W.mute; if(W.mute) acSpeech.stop(); W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
     else if(a==='help'){ W.help=!W.help; W.hud.querySelector('.help').style.display=W.help?'':'none'; }
     else if(a==='exit'){ if(W.solo) coverShow(); else exit(); }
   }
@@ -129895,7 +130063,7 @@ const ACW=(function(){
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
+  function reset(){ acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
@@ -129963,7 +130131,7 @@ const ACW=(function(){
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
@@ -129982,12 +130150,12 @@ const ACW=(function(){
   function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
-  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
-    W.cover=false; c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
+    W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
     if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); }
   }
   if(W.solo){
@@ -130001,7 +130169,7 @@ const ACW=(function(){
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get voices(){ return acSpeech.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

@@ -64,7 +64,7 @@
     if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
-      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
+      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
@@ -112,7 +112,8 @@
     else if(a==='time') dayNext();
     else if(a==='journal'){ if(AM.on) mapShow(false); W.hud.querySelector('.journal').classList.toggle('on'); }
     else if(a==='map') mapToggle();
-    else if(a==='sound'){ W.mute=!W.mute; W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
+    else if(a==='voices'){ W.hud.querySelector('[data-a="voices"]').textContent=acSpeech.change(); }
+    else if(a==='sound'){ W.mute=!W.mute; if(W.mute) acSpeech.stop(); W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
     else if(a==='help'){ W.help=!W.help; W.hud.querySelector('.help').style.display=W.help?'':'none'; }
     else if(a==='exit'){ if(W.solo) coverShow(); else exit(); }
   }
@@ -159,7 +160,7 @@
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
+  function reset(){ acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
@@ -227,7 +228,7 @@
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
     if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
@@ -246,12 +247,12 @@
   function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
-  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
-    W.cover=false; c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
+    W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
     if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); }
   }
   if(W.solo){
@@ -265,7 +266,7 @@
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get voices(){ return acSpeech.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

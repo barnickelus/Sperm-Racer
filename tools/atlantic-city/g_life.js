@@ -131,10 +131,11 @@
     g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
     lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
   }
-  function sayAt(pos, text, life, tone, key){
+  function sayAt(pos, text, life, tone, key, person){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
     if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
+    acSpeech.say(b,text,key,person,tone);
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -159,7 +160,7 @@
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
     const tale=(NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
-    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p');
+    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
     if(q.say==='guard' && W.au) sfxWhistle();
     // and now and then the bird says something himself
     W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LS.tonySelf:LS.vinnySelf), 2.6); }
@@ -242,15 +243,17 @@
   function audTick(dt){
     const A=W.au; if(!A) return; const t=actx.currentTime, B=me(), r=B.r, on=!W.mute;
     A.out.gain.setTargetAtTime(on?1:0, t, 0.3);
+    acSpeech.tick();
     const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
     A.surf.gn.gain.setTargetAtTime(0.32*surf*swell, t, 0.2);
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime(0.07*crowd, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime(0.07*crowd*acSpeech.duck, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     let bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
+    bandK*=acSpeech.duck;
     if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
     else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
@@ -269,4 +272,4 @@
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }

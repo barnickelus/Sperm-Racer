@@ -317,7 +317,7 @@
     const D=W.don, t=W.t, r=B.r, K=D.don, N=D.nicky;
     const lookAt=(o, root, hd, max)=>{ const p=root.position, want=d<520 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-hd),-max,max) : Math.sin(t*0.23+p.x)*0.5; o.rotation.y+=(want-o.rotation.y)*Math.min(1,3*dt); };
     lookAt(K.head, K.root, D.hd, 1.1);
-    K.jaw.rotation.x = D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85;
+    K.jaw.rotation.x = acSpeech.jaw() ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
     K.head.rotation.x = D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03;
     K.body.position.y=Math.sin(t*1.3)*0.25;
     lookAt(N.head, N.root, -0.35, 1.3);
