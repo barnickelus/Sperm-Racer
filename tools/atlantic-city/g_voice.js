@@ -21,7 +21,7 @@
     }
     function prime(){
       if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
-      loading=get('cast-v1.json').then(r=>r.json()).then(data=>{table=data;})
+      loading=get('cast-v2.json').then(r=>r.json()).then(data=>{table=data;})
         .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
       return loading;
     }
@@ -32,7 +32,7 @@
       });
     }
     function fade(){
-      const v=active; if(!v) return; active=null;
+      const v=active; if(!v) return; active=null; acCameo.hide(v);
       const now=actx.currentTime;
       v.gain.gain.cancelScheduledValues(now);
       v.gain.gain.setTargetAtTime(0,now,.012);
@@ -87,18 +87,11 @@
       v.nod+=(open-v.nod)*(1-Math.exp(-dt*14));
       return {jaw:.27*open,head:lean+v.nod*(.08+.06*fear+.06*anger)};
     }
-    // Give ordinary reactions a small accent tied to the visible gesture.
-    // A specific event already has its own blend from the decision that chose it.
-    const accent={flee:0,back:0,jump:0,chase:1,closer:2,shoo:3,scold:3,
-                  stare:4,film:4,call:4,shrug:5,guard:6,toss:7,clap:7};
     function performanceDrives(named,text,mi,reaction){
       if(reaction?.feelings) return reaction.feelings;
       const last=named && NPC.last[named];
       if(last && last.text===text) return last.feelings;
-      const D=drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
-      const i=accent[reaction?.act];
-      if(i!==undefined) D[i]=Math.min(1,D[i]+.32);
-      return D;
+      return drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
     }
     async function speak(b,text,key,q,tone,reaction){
       // The same bubble and position callback can be reused for a different line.
@@ -115,15 +108,20 @@
       if(!named && (!q || mode || active || now-lastCrowd<(priority?1.5:3.6))) return;
       const mi=named?NPC_CH[named]:mindOf(q);
       if(!mi || mi.kid) return;
-      const who=named || (mi.fem?'local_f':'local_m');
+      const actor=named ? null : acCasting.actor(q,mi);
+      const who=named || acCasting.voices[actor.preset][0];
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
-               priority,person:named?null:q,poseTime:0,nod:0};
+               priority,person:named?null:q,actor,poseTime:0,nod:0};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
-      v.drives=performanceDrives(named,text,mi,reaction);
-      const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
-        /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
-      const p=performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:named?0:(mh(q,19)-.5)*1.4,pace:0});
+      const base=performanceDrives(named,text,mi,reaction);
+      v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
+      let p;
+      if(actor) p=acCasting.profile(actor,v.drives);
+      else {
+        const [size,face,age]=sizes[who];
+        p=performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0});
+      }
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
       try{
@@ -146,7 +144,7 @@
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.position=directPhrase(src,pcm,p,t);
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
-        src.onended=()=>{ if(active===v) active=null; (v.pan||v.gain).disconnect(); };
+        src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
         fade(); src.start(t); active=v; played++;
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
@@ -154,20 +152,23 @@
         const duration=src.buffer.duration/p.pitch+.165;
         if(story) story.t=Math.max(story.t,duration);
         b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
+        if(actor) acCameo.show(v,actor,q,mi);
       }finally{ if(pending===v) pending=null; }
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
     // One shared shader uniform selects the speaking instance, including its ink.
     function crowdPose(out){
       const q=active?.person;
-      if(!q || !current(active)){ out.set(0,0); return; }
-      out.set(q.speakerId,expression(active.who).head);
+      if(!q || !current(active)){ out.set(0,0,0); return; }
+      const pose=expression(active.who);
+      out.set(q.speakerId,pose.head,pose.jaw);
+      acCameo.move(active,pose.jaw);
     }
     return {prime,stop,tick,expression,crowdPose,change,
       get busy(){return !!(pending || active);},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
-      get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
+      get status(){return {mode:labels[mode],speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
   })();

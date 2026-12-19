@@ -2,15 +2,34 @@
 
 Serve the repository root over HTTP or HTTPS and open `atlantic-city.html`. Click Fly, stay near a talking adult and wait for Sal. The **All voices** button cycles through cast only, off and all. The separate sound switch mutes the whole mix. The console expression `srWorld.voices` shows the current speaker, mode, manifest status and count of started takes.
 
-Speech uses the game’s existing Web Audio context. The game requests a text index after the cover and loads small packs as needed. Each entry in `ac-voices/cast-v1.json` maps an exact speaker and displayed line to a pack stem, byte offset and byte length. A pack concatenates independent 24 kHz mono MP3s. The last eight hexadecimal characters of its stem are the beginning of its SHA-256 digest. Keep old offsets unchanged when appending, rename the pack using its new digest and update all references in the index.
+Speech uses the game’s existing Web Audio context. The game requests a text index after the cover and loads small packs as needed. Each entry in `ac-voices/cast-v2.json` maps an exact speaker and displayed line to a pack stem, byte offset and byte length. A pack concatenates independent 24 kHz mono MP3s. The last eight hexadecimal characters of its stem are the beginning of its SHA-256 digest. Keep old offsets unchanged when appending, rename the pack using its new digest and update all references in the index.
 
-The seven named voices use Kokoro-82M v1.0 neural speech generated offline through kokoro-onnx. Augie uses am_puck, the Don am_michael, Scuff am_fenrir, Nicky am_eric, Sal am_onyx, the pawnbroker af_bella and Finch am_echo. Boardwalk adults use am_michael and af_heart with small variations tied to each person. Model and voice assets came from https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX. Only the rendered takes ship.
+The seven named voices use Kokoro-82M v1.0 neural speech generated offline through kokoro-onnx. Augie uses am_puck, the Don am_michael, Scuff am_fenrir, Nicky am_eric, Sal am_onyx, the pawnbroker af_bella and Finch am_echo. The original local banks use am_michael and af_heart. Model and voice assets came from https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX. Only the rendered takes ship.
 
 The text still works for children, player birds, unrecorded lines, distant speakers, unavailable audio or late downloads. No microphone or external synthesis service is used. The 1927 boardwalk has the most coverage. Age, build, face length, personality and eight drives shape the recorded line at playback. The Voice Lab profile controls pitch, pace, EQ, gain and a phrase-length pitch contour. A waveform similarity search adjusts timing in short slices and checks for cancellation when it resumes. The Don's jaw and head and the heads of Nicky and Sal follow the active recording on the audio clock. They keep their scripted movement when there is no audio.
 
 Story conversations reserve the voice channel. Other cast members take precedence over local adults. A direct reaction can replace pending chatter, while an adult already speaking finishes before another adult starts. Reactions to inventions carry the feelings used to select the action. Other gestures such as scolding or fleeing add a small emphasis to the associated drive for that line only. The scheduler uses fixed priorities and never changes the NPC's decisions or persistent traits.
 
 After changes, run `python3 tools/atlantic-city/build.py index.html` and `node tools/atlantic-city/check-voices.mjs` from the root. Check a rooftop conversation, skip or walk away, toggle sound, open the cover and switch eras. Stale dialogue should stop, and the band should come back up.
+
+## Boardwalk casting
+
+Open `boardwalk-casting.html` to audition the same line across presets. Uncheck **Keep this line for comparison** for a different line per reaction. The editor changes the audition only. The game assigns stable identities using the same voice profiles and portrait parts. The 24 presets are three readings per source. Six extra banks contribute 1,676 takes. The audio was generated offline using Kokoro ONNX v1.0 int8, the [v1.0 voice styles](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and a weighted average of the two style vectors at the phoneme count for each line.
+
+| Bank | First voice | Second voice | First share | Speed | Enneagram types |
+| --- | --- | --- | ---: | ---: | --- |
+| pier0 | am_liam | bm_george | 78% | 1.01 | 1, 6, 8 |
+| pier1 | af_kore | af_aoede | 80% | 1.02 | 1, 6, 8 |
+| pier2 | bm_daniel | am_echo | 72% | 0.97 | 4, 5, 9 |
+| pier3 | bf_emma | af_sarah | 72% | 0.98 | 4, 5, 9 |
+| pier4 | am_fenrir | am_puck | 56% | 1.055 | 2, 3, 7 |
+| pier5 | af_nova | af_jessica | 62% | 1.025 | 2, 3, 7 |
+
+Each blend covers shared material and its own personality groups. Roughly one quarter of locals retain an original bank. Unrecorded lines remain text to keep the speaker consistent. The game fetches packs on demand.
+
+In `g_casting.js`, each temperament sets eight limits in drive order. Reaction intensity moves relevant drives toward targets within those limits. Repeating the same gesture within 90 seconds has 22% of its normal selection weight. Existing eligibility checks still apply. The scene uses a shared instanced attribute for physique, face proportions, clothing and accessories. Nearby speaking 1927 and 1929 pedestrians in standard men's and women's outfits get a temporary illustrated portrait within 155 world units, excluding the construction site. The mouth follows speech energy. A portrait disappears on interruption, mute or completion.
+
+Run `node tools/atlantic-city/check-casting.mjs` for deterministic identity, outfit coverage, repeat behavior, expression and audio reference checks. The repeat comparison uses the same random draw with the previous gesture remembered and forgotten.
 
 ## Synapse and NPC attention
 

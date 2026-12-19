@@ -285,9 +285,13 @@
   function mindFits(q, a){ if(q.pose===4 || q.pose===6) return a==='none'; if((q.pose===2 || q.pose===7) && MOVING.has(a)) return false; return true; }
   function mindChoose(q, mi, stim, o){
     const T=mi.kid ? KID_W : ACT_W[mi.e], w=Object.assign({}, T[stim==='s' ? (o.own?'s':'w') : stim] || T.n), Lt=mi.lt;
+    const a0=mi.kid ? null : acCasting.actor(q,mi);
+    // In a repeat encounter let quieter alternatives compete, without adding
+    // actions that conflict with this situation, pose, or the player's inventory.
+    const previous=W.t-mi.reactedAt<90 ? mi.previousGesture : null;
     if(mi.kid && mi.e===6) w.flee=(w.flee||0)+2;   // (a worried child runs to its mother)
     const free=mindFree(q);
-    for(const a in w){ let f=1;
+    for(const a in w){ let f=a0 ? acCasting.weight(a0,a,previous) : 1;
       if(Lt[0]==='E' && BIG.has(a)) f*=1.5; if(Lt[0]==='I' && SMALL.has(a)) f*=1.5;
       if(Lt[2]==='F'){ if(a==='toss') f*=1.6; if(a==='closer') f*=1.3; if(a==='scold') f*=0.7; }
       if(Lt[2]==='T'){ if(a==='scold') f*=1.3; if(a==='shoo') f*=1.2; if(a==='toss') f*=0.6; }
@@ -352,6 +356,9 @@
     // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
     let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
     if(!act) act=mindChoose(q, mi, stim, o);
+    const casting=mi.kid ? null : acCasting.actor(q,mi);
+    const familiar=mi.mem[gl]>1;
+    if(casting){mi.previousGesture=act; mi.reactedAt=W.t;}
     if(act==='toss'){ const F=mindFoods(); let t=0; for(const k of F) t+=k.w; let v=Math.random()*t; o.food=F[F.length-1]; for(const k of F){ v-=k.w; if(v<=0){ o.food=k; break; } } }
     o.pal=mindPal(q);
     const c=mindCtx(q, mi, stim, o, B); c.peerish=!!o.peer;
@@ -361,7 +368,8 @@
     let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
-      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35, {act,feelings:mv?.feelings}); }
+      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : .08+(casting?.delay||0)+Math.random()*.18,
+        {act,feelings:mv?.feelings,intensity:stim==='b'||stim==='s'?1.3:familiar?1.12:1}); }
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }

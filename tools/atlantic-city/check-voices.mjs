@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url));
 const assets='../../ac-voices/';
-const table=JSON.parse(read(assets+'cast-v1.json'));
+const table=JSON.parse(read(assets+'cast-v2.json'));
 const blobs=new Map(), ends=new Map();
 let count=0;
 for (const [actor,lines] of Object.entries(table)) {
@@ -31,7 +31,7 @@ for(const [who,bank] of Object.entries(lines))
   for(const s of Object.values(bank).flatMap(o=>Object.values(o).flat()))
     assert.ok(table[who][s.replace(/^[^|]{1,12}\|/,'')],who+' '+s);
 const game=read('../../atlantic-city.html').toString();
-for(const p of ['g_voice_tone.js','g_voice.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
+for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
   assert(game.includes(read(p).toString().trim()),'Rebuild after editing '+p);
 new vm.Script(game.slice(game.lastIndexOf('<script>')+8,game.lastIndexOf('</script>')));
 console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and game script checked.');
@@ -83,10 +83,10 @@ const env={W,IN,actx,GATE:{},document:{addEventListener(){}},camera:{matrixWorld
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async url=>({
     ok:true,json:async()=>table,arrayBuffer:async()=>blobs.get(url.slice(10,-4))
   })};
-const speech=vm.runInNewContext(drivers+'\n'+tone+'\n'+read('g_voice.js')+'\nacSpeech',env);
+const speech=vm.runInNewContext(drivers+'\n'+tone+'\n'+read('g_casting.js')+'\n'+read('g_cameo.js')+'\n'+read('g_voice.js')+'\nacSpeech',env);
 const bubble=()=>({pos:[0,0,0],life:3,max:3});
-const local={sc:1,mi:{e:3,lt:'ENTP'}};
-const line=Object.keys(table.local_m)[0],don=Object.keys(table.don)[0];
+const local={sc:1,kind:'man',mi:{e:3,lt:'ENTP',fem:false}};
+const line='Swell day for a stroll!',don=Object.keys(table.don)[0];
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 await speech.prime();
 speech.say(bubble(),line,'p',local);

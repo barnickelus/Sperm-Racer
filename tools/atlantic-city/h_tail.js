@@ -34,6 +34,14 @@
   #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}
   #acw .toast.on{transform:translate(-50%,0);}
   #acw.covered{visibility:hidden;}
+  #acw .cameo{position:absolute;left:18px;bottom:22px;width:clamp(112px,15vw,204px);border-radius:49% 49% 9px 9px;overflow:hidden;border:3px solid #211a21;background:#211a21;box-shadow:0 0 0 2px #e9cb92,0 6px 15px #110c1c70;}
+  #acw .cameo svg{display:block;width:100%;height:auto;filter:saturate(.7);}
+  #acw .cameo strong{display:block;text-align:center;color:#f6e4bd;font:italic 700 17px Georgia,serif;padding:3px 0 5px}
+  #acw.touch .cameo{left:auto;right:12px;bottom:176px;width:clamp(90px,14vw,164px)}
+  @media(max-height:570px){#acw .cameo,#acw.touch .cameo{width:82px;right:16px;left:auto;bottom:134px}}
+  @media(max-height:395px){#acw .cameo{display:none}}
+  @media(prefers-reduced-motion:no-preference){#acw .ac-lids{animation:acBlink 3s infinite}}
+  @keyframes acBlink{0%,56%,61%,100%{transform:scaleY(1)}58%{transform:scaleY(.06)}}
   #acw .toast b{display:block;font:700 19px/1.2 "Bodoni Moda",serif;color:#a3301f;}
   #acw .toast small{display:block;font:italic 400 14px/1.3 "Bodoni Moda",serif;margin-top:2px;}
   #acw .help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(251,244,228,.93);border:2.5px solid #141016;border-radius:12px;padding:8px 16px;font:400 13.5px/1.5 "Bodoni Moda",serif;text-align:center;max-width:94vw;}
