@@ -341,7 +341,7 @@
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
-    for(const p of PPL.rec){ if(p===q || Math.abs(p.x-x)>(p.L||0)+40 || Math.abs(p.z-z)>(p.L||0)+40) continue; const m=mindOf(p); if(!m.name) continue;
+    for(const p of attention.around(x,z)){ if(p===q || Math.abs(p.x-x)>(p.L||0)+40 || Math.abs(p.z-z)>(p.L||0)+40) continue; const m=mindOf(p); if(!m.name) continue;
       pplPos(p,_ms); const d=Math.hypot(_ms.x-x,_ms.z-z); if(d<bd){ bd=d; best=m.name; } }
     return best; }
   function mindFoods(){ return FIND_KINDS.filter(k=>k.food && k.id!=='clam' && k.id!=='fish' && W.finds && W.finds.proto[k.id]); }
@@ -375,7 +375,7 @@
     return act; }
   // the neighbours: those close by, free, and not already busy with the bird
   function mindPeers(src, cat, n, rad){ pplPos(src,_mp); const x=_mp.x, z=_mp.z, list=[];
-    for(const p of PPL.rec){ if(p===src || Math.abs(p.x-x)>(p.L||0)+rad || Math.abs(p.z-z)>(p.L||0)+rad || !mindCan(p)) continue; const m=mindOf(p); if(W.t<m.busy) continue;
+    for(const p of attention.around(x,z)){ if(p===src || Math.abs(p.x-x)>(p.L||0)+rad || Math.abs(p.z-z)>(p.L||0)+rad || !mindCan(p)) continue; const m=mindOf(p); if(W.t<m.busy) continue;
       pplPos(p,_ms); const d=Math.hypot(_ms.x-x,_ms.z-z); if(d<rad) list.push([p,d]); }
     list.sort((a,b)=>a[1]-b[1]); let k=0;
     for(const [p] of list){ if(k>=n) break; const m=mindOf(p); if(cat==='alarm' && m.e===9 && Math.random()>0.25) continue; k++; m.busy=W.t+3;
@@ -407,7 +407,7 @@
     if(q.gA && mindFree(q) && mindFits(q,'clap')) mindAct(q, m.kid ? 'clap' : (m.e===2||m.e===7) ? 'clap' : 'shrug', B.r.x, B.r.z); }
   // the bird takes something lying by someone: it was theirs, and a neighbour or two saw (from g2_finds.js)
   function mindSnatch(it, B){ let best=null, bd=60; const wit=[];
-    for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+100 || Math.abs(q.z-it.z)>(q.L||0)+100 || !mindCan(q)) continue; pplPos(q,_ms); if(Math.abs(_ms.y-it.y)>30) continue;
+    for(const q of attention.around(it.x,it.z)){ if(Math.abs(q.x-it.x)>(q.L||0)+100 || Math.abs(q.z-it.z)>(q.L||0)+100 || !mindCan(q)) continue; pplPos(q,_ms); if(Math.abs(_ms.y-it.y)>30) continue;
       const d=Math.hypot(_ms.x-it.x,_ms.z-it.z); if(d<bd){ if(best) wit.push([best,bd]); best=q; bd=d; } else if(d<90) wit.push([q,d]); }
     if(!best) return false;
     mindReact(best, 's', {own:true, thing:it.k}); wit.sort((a,b)=>a[1]-b[1]);
@@ -471,11 +471,12 @@
     for(let i=0;i<M.q.length;i++){ const e=M.q[i]; if(e.t<=W.t){ M.q.splice(i--,1); e.fn(); } }
     flyTick(); filmTick(dt); chaseTick();
     M.t-=dt; if(M.t>0) return; M.t=0.25;
-    if(!W.on || W.cover || IN.room || GATE.ph || IN.ph || !PPL.rec.length) return;
+    if(!W.on || W.cover || IN.room || GATE.ph || IN.ph || !PPL.rec.length){ attention.pause(); return; }
     const B=me(), r=B.r, gnd=B.mode!=='air', fast=B.mode==='air' && B.v>110;
+    attention.observe(B);
     if(gnd && Math.abs(B.v)<6) M.still+=0.25; else M.still=0;
     const near=[];
-    for(const q of PPL.rec){ if(Math.abs(q.x-r.x)>(q.L||0)+130 || Math.abs(q.z-r.z)>(q.L||0)+130 || !mindCan(q)) continue;
+    for(const q of attention.around(r.x,r.z)){ if(Math.abs(q.x-r.x)>(q.L||0)+130 || Math.abs(q.z-r.z)>(q.L||0)+130 || !mindCan(q)) continue;
       pplPos(q,_ms); const d=Math.hypot(_ms.x-r.x,_ms.z-r.z); if(d<120) near.push([q, d, r.y-(_ms.y+26*q.sc)]); }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]); if(near.length>30) near.length=30;

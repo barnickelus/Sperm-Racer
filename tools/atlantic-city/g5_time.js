@@ -98,7 +98,7 @@
   const timeOwned=xc=>fold().held.some(l=>xc>=l.x0 && xc<l.x1);   // (sold in 1989, it is the casino's after that)   // (a shop standing today on a lot they bought: its sign carries their names)
   // how many people were close enough to see it
   const _sb={};
-  function seenBy(x,y,z){ let n=0; for(const q of PPL.rec){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
+  function seenBy(x,y,z){ let n=0; for(const q of attention.around(x,z)){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
       if(Math.hypot(_sb.x-x,_sb.z-z)<130 && Math.abs(_sb.y-y)<70 && ++n>=40) break; } return n; }
   // a deed done in 1927 that people may tell of: written down once, with who was looking
   function timeDeed(k, B, x, y, z, more){

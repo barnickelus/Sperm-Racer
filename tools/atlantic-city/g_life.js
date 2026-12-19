@@ -133,7 +133,12 @@
   }
   function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
-    if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
+    if(!b){
+      // Evict an idle caption before the line currently being spoken.
+      for(const candidate of BUB.pool)
+        if(!acSpeech.owns(candidate) && (!b || candidate.life<b.life)) b=candidate;
+      if(!b) return;
+    }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
     acSpeech.say(b,text,key,person,tone,reaction);
   }
@@ -148,12 +153,13 @@
       b.sp.material.opacity=fade*top; }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight)
-    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9); if(mindTalking()) return;   // (g_mind.js)
+    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
+    if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
     const Bm=me(), r=Bm.r, near=[]; let n=0;
-    for(const q of PPL.rec){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
-    const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
+    const [q,d]=attention.pick(near,Bm,rnd());
     let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
     if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }

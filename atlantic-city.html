@@ -123704,10 +123704,10 @@ const ACW=(function(){
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec3 aHr; attribute vec4 aAct; attribute vec3 aAim;
+  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aHr; uniform vec2 uSpeaker; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying float vGd;
   `+PPL_WHERE;
-  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair)
+  // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair rgb and one-based speaker ID)
   // Poses: 0 standing, 1 walking, 2 sitting on a seat, 3 waving, 4 swimming, 5 playing, 6 lying in the sun, 7 sitting on the sand
   const PPL_VTX=()=>`{
     float hd; vec2 pos=pplWhere(hd);
@@ -123769,7 +123769,9 @@ const ACW=(function(){
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?0.0:elZR, sx=(lf?-5.6:5.6)*bw;
       if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
       p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
-    else if(part>4.5 && part<5.5){ p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
+    else if(part>4.5 && part<5.5){
+      if(aHr.w==uSpeaker.x) headP+=uSpeaker.y;
+      p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
     else if(part>9.5){                                                                                     // a skirt: over the knees when she sits; it sways as she walks
       float k=lap*smoothstep(-3.0,3.0,p.z)*clamp((19.6-p.y)/3.0,0.0,1.0), a=0.5*(legL+legR)*k;
       p.z*=1.0-0.5*k; p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0;
@@ -123782,7 +123784,7 @@ const ACW=(function(){
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=aPS.y, fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
-    else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr;
+    else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr.rgb;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
     else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else c=vec3(0.72,0.86,1.0);
     vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
@@ -123804,7 +123806,7 @@ const ACW=(function(){
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uSpeaker:{value:new T.Vector2()}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n',
       frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), inkW:0.85, ink:0.0021, inkMax:3.0, inkMin:0.11});
@@ -123893,18 +123895,18 @@ const ACW=(function(){
     if(Y29()) people29();   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
-    pplMats(); const by=new Map();
+    pplMats(); const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
     const geos={}, hulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true)); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
-      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*3), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
+      const n=list.length, Of=new Float32Array(n*2), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*3); sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*4); hr[i*4+3]=r.speakerId=++speakerId; sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*2);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-30); y1=Math.max(y1,r.y+50); });
       const IA=(arr,sz)=>new T.InstancedBufferAttribute(arr,sz);
-      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,3)); g.setAttribute('aC2',IA(c2,3)); g.setAttribute('aC3',IA(c3,3)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of,2)); g.setAttribute('aHr',IA(hr,3));
+      g.setAttribute('aPose',IA(Po,4)); g.setAttribute('aMove',IA(Mo,4)); g.setAttribute('aC1',IA(c1,3)); g.setAttribute('aC2',IA(c2,3)); g.setAttribute('aC3',IA(c3,3)); g.setAttribute('aSk',IA(sk,4)); g.setAttribute('aOff',IA(Of,2)); g.setAttribute('aHr',IA(hr,4));
       g.setAttribute('aAct',IA(Ac,4)); g.setAttribute('aAim',IA(Am,3)); list.forEach((r,i)=>{ r.gA=g; r.gi=i; });
       g.instanceCount=n; g.boundingSphere=new T.Sphere(new T.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Math.hypot(x1-x0,y1-y0,z1-z0)/2+60);
       const m=new T.Mesh(g, PPL.mf); m.name='acw-ppl-'+k; add(m);
@@ -124155,6 +124157,112 @@ const ACW=(function(){
     camera.position.copy(_cP); camera.lookAt(_cT);
     const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
   }
+  // Crowd queries stay in placement order. Index the full path once per era,
+  // including offsets, swimmers, and the longest excursion in ACTS (chase).
+  const attention=(()=>{
+    const cells=new Map(), empty=[], point=new T.Vector3();
+    const cell=x=>Math.floor(x/400), key=(i,j)=>i*65536+j;
+    let queries=0, candidates=0, previous=null;
+    // Learn how long this player tends to hold a turn. A bank can be a
+    // sustained circle or a brief correction. Score only completed forecasts.
+    let sample=null, cross=.24, power=.25, learned=0;
+    // Compare against the live choice on the same opportunity. This shadow
+    // evaluation has no authority over lines, gestures, audio or the RNG.
+    let pending=null, compared=0, different=0, fixedWins=0, learnedWins=0;
+    function held(q,r){
+      const p=pplPos(q,{});
+      return inFrame(p.x,p.y+38*q.sc,p.z) && Math.hypot(p.x-r.x,p.y+52*q.sc-r.y,p.z-r.z)<230;
+    }
+    function pause(){ sample=pending=null; }
+    function observe(B){
+      if(pending && W.t-pending.t>=.8){
+        const a=pending; pending=null;
+        if(B===a.bird && W.t-a.t<=1.15 && !W.don?.talk){
+          compared++;
+          if(a.fixed!==a.alt){
+            different++;
+            const live=held(a.fixed,B.r), shadow=held(a.alt,B.r);
+            if(live && !shadow) fixedWins++;
+            if(shadow && !live) learnedWins++;
+          }
+        }
+      }
+      if(B.mode!=='air'){ sample=null; return; }
+      if(sample && W.t-sample.t<.8 && B===sample.bird) return;
+      if(sample && B===sample.bird && W.t-sample.t<=1.1 && Math.abs(sample.bank)>.08){
+        const change=wrapA(B.r.head-sample.head);
+        cross=.88*cross+sample.bank*change;
+        power=.88*power+sample.bank*sample.bank;
+        learned++;
+      }
+      sample={bird:B,head:B.r.head,t:W.t,bank:B.r._bank||0};
+    }
+    function reset(){
+      cells.clear(); queries=candidates=0; previous=null;
+      pause(); compared=different=fixedWins=learnedWins=0; cross=.24; power=.25; learned=0;
+    }
+    function build(){
+      reset();
+      const reach=Math.max(...Object.values(ACTS).map(a=>a.max||a.hi||0));
+      for(const q of PPL.rec){
+        const pad=320+reach+Math.hypot(...q.off)+(q.pose===4?24:0);
+        const x=q.x+Math.sin(q.hd)*q.L, z=q.z+Math.cos(q.hd)*q.L;
+        const i1=cell(Math.max(x,q.x)+pad), j1=cell(Math.max(z,q.z)+pad);
+        for(let i=cell(Math.min(x,q.x)-pad);i<=i1;i++)
+          for(let j=cell(Math.min(z,q.z)-pad);j<=j1;j++){
+            const k=key(i,j);
+            if(!cells.has(k)) cells.set(k,[]);
+            cells.get(k).push(q);
+          }
+      }
+    }
+    // Only use for point queries within 320. Callers still check live positions.
+    function around(x,z){
+      const list=cells.get(key(cell(x),cell(z)))||empty;
+      queries++; candidates+=list.length;
+      return list;
+    }
+    // Estimate whether the head is in frame. Buildings can still occlude it.
+    function inFrame(x,y,z){
+      point.set(x,y,z).project(camera);
+      return Math.abs(point.x)<.95 && Math.abs(point.y)<.90 && point.z>=-1 && point.z<=1;
+    }
+    function choose(near,B,roll,lead=.85,gain=clamp(cross/power,0,2)){
+      const r=B.r, step=clamp(B.v*lead,-40,200);
+      const turn=B.mode==='air' ? (r._bank||0)*gain : 0;
+      const dx=Math.sin(r.head+turn/2)*step, dz=Math.cos(r.head+turn/2)*step;
+      const c=Math.cos(turn), s=Math.sin(turn);
+      let best=null, highest=-Infinity;
+      for(let i=0;i<near.length;i++){
+        const a=near[i], [q,d,x,y,z]=a, h=y+38*q.sc;
+        const visible=inFrame(x,h,z);
+        const u=x-dx-r.x, v=z-dz-r.z;
+        const next=inFrame(r.x+c*u-s*v,h,r.z+s*u+c*v);
+        const distance=Math.hypot(u,h-r.y,v);
+        // A seeded rotation breaks ties without consuming a draw per person.
+        const score=+visible+.85*next-.003*d-.004*distance
+          -(previous===q ? .65 : 0)+.18*((roll+i*.618034)%1);
+        if(score>highest){ best=a; highest=score; }
+      }
+      previous=best[0];
+      return best;
+    }
+    function pick(near,B,roll){
+      const before=previous;
+      const fixed=choose(near,B,roll,.85,2);
+      if(B.mode==='air' && !pending){
+        previous=before;
+        const alt=choose(near,B,roll);
+        previous=fixed[0];
+        pending={t:W.t,bird:B,fixed:fixed[0],alt:alt[0]};
+      }
+      return fixed;
+    }
+    return {build,reset,pause,around,observe,choose,pick,get status(){
+      return {population:PPL.rec.length,queries,candidates,learned,turnGain:clamp(cross/power,0,2),
+              compared,different,fixedWins,learnedWins};
+    }};
+  })();
 
   // ---------- THINGS THAT GO: the trolleys on Atlantic Avenue, the motor cars, a banner plane, the liner offshore, sailboats, a rum runner by night ----------
   function buildTraffic(){
@@ -124290,7 +124398,12 @@ const ACW=(function(){
   }
   function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
-    if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
+    if(!b){
+      // Evict an idle caption before the line currently being spoken.
+      for(const candidate of BUB.pool)
+        if(!acSpeech.owns(candidate) && (!b || candidate.life<b.life)) b=candidate;
+      if(!b) return;
+    }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
     acSpeech.say(b,text,key,person,tone,reaction);
   }
@@ -124305,12 +124418,13 @@ const ACW=(function(){
       b.sp.material.opacity=fade*top; }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight)
-    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9); if(mindTalking()) return;   // (g_mind.js)
+    W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
+    if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
     const Bm=me(), r=Bm.r, near=[]; let n=0;
-    for(const q of PPL.rec){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
-    const [q,d]=near[Math.floor(Math.pow(rnd(),2)*Math.min(near.length,12))];
+    const [q,d]=attention.pick(near,Bm,rnd());
     let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
     if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
@@ -124608,8 +124722,8 @@ const ACW=(function(){
     if(k.cents>=500) timeDeed('prize', B, it.x, it.y, it.z, {name:k.name});   // (a rich find is talked about: g5_time)
     if(gift) mindGift(gift, it, B);   // (tossed to him: g_mind.js)
     else if(!it.quiet && !mindSnatch(it, B) && Math.random()<0.7){ let best=null, bd=140; const rec={};
-      for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
-      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'p'); } }
+      for(const q of attention.around(it.x,it.z)){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
+      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'find:local', q); } }
   }
   function findsTick(dt){
     const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;
@@ -126214,7 +126328,7 @@ const ACW=(function(){
   const timeOwned=xc=>fold().held.some(l=>xc>=l.x0 && xc<l.x1);   // (sold in 1989, it is the casino's after that)   // (a shop standing today on a lot they bought: its sign carries their names)
   // how many people were close enough to see it
   const _sb={};
-  function seenBy(x,y,z){ let n=0; for(const q of PPL.rec){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
+  function seenBy(x,y,z){ let n=0; for(const q of attention.around(x,z)){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
       if(Math.hypot(_sb.x-x,_sb.z-z)<130 && Math.abs(_sb.y-y)<70 && ++n>=40) break; } return n; }
   // a deed done in 1927 that people may tell of: written down once, with who was looking
   function timeDeed(k, B, x, y, z, more){
@@ -129454,7 +129568,7 @@ const ACW=(function(){
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
-    for(const p of PPL.rec){ if(p===q || Math.abs(p.x-x)>(p.L||0)+40 || Math.abs(p.z-z)>(p.L||0)+40) continue; const m=mindOf(p); if(!m.name) continue;
+    for(const p of attention.around(x,z)){ if(p===q || Math.abs(p.x-x)>(p.L||0)+40 || Math.abs(p.z-z)>(p.L||0)+40) continue; const m=mindOf(p); if(!m.name) continue;
       pplPos(p,_ms); const d=Math.hypot(_ms.x-x,_ms.z-z); if(d<bd){ bd=d; best=m.name; } }
     return best; }
   function mindFoods(){ return FIND_KINDS.filter(k=>k.food && k.id!=='clam' && k.id!=='fish' && W.finds && W.finds.proto[k.id]); }
@@ -129488,7 +129602,7 @@ const ACW=(function(){
     return act; }
   // the neighbours: those close by, free, and not already busy with the bird
   function mindPeers(src, cat, n, rad){ pplPos(src,_mp); const x=_mp.x, z=_mp.z, list=[];
-    for(const p of PPL.rec){ if(p===src || Math.abs(p.x-x)>(p.L||0)+rad || Math.abs(p.z-z)>(p.L||0)+rad || !mindCan(p)) continue; const m=mindOf(p); if(W.t<m.busy) continue;
+    for(const p of attention.around(x,z)){ if(p===src || Math.abs(p.x-x)>(p.L||0)+rad || Math.abs(p.z-z)>(p.L||0)+rad || !mindCan(p)) continue; const m=mindOf(p); if(W.t<m.busy) continue;
       pplPos(p,_ms); const d=Math.hypot(_ms.x-x,_ms.z-z); if(d<rad) list.push([p,d]); }
     list.sort((a,b)=>a[1]-b[1]); let k=0;
     for(const [p] of list){ if(k>=n) break; const m=mindOf(p); if(cat==='alarm' && m.e===9 && Math.random()>0.25) continue; k++; m.busy=W.t+3;
@@ -129520,7 +129634,7 @@ const ACW=(function(){
     if(q.gA && mindFree(q) && mindFits(q,'clap')) mindAct(q, m.kid ? 'clap' : (m.e===2||m.e===7) ? 'clap' : 'shrug', B.r.x, B.r.z); }
   // the bird takes something lying by someone: it was theirs, and a neighbour or two saw (from g2_finds.js)
   function mindSnatch(it, B){ let best=null, bd=60; const wit=[];
-    for(const q of PPL.rec){ if(Math.abs(q.x-it.x)>(q.L||0)+100 || Math.abs(q.z-it.z)>(q.L||0)+100 || !mindCan(q)) continue; pplPos(q,_ms); if(Math.abs(_ms.y-it.y)>30) continue;
+    for(const q of attention.around(it.x,it.z)){ if(Math.abs(q.x-it.x)>(q.L||0)+100 || Math.abs(q.z-it.z)>(q.L||0)+100 || !mindCan(q)) continue; pplPos(q,_ms); if(Math.abs(_ms.y-it.y)>30) continue;
       const d=Math.hypot(_ms.x-it.x,_ms.z-it.z); if(d<bd){ if(best) wit.push([best,bd]); best=q; bd=d; } else if(d<90) wit.push([q,d]); }
     if(!best) return false;
     mindReact(best, 's', {own:true, thing:it.k}); wit.sort((a,b)=>a[1]-b[1]);
@@ -129584,11 +129698,12 @@ const ACW=(function(){
     for(let i=0;i<M.q.length;i++){ const e=M.q[i]; if(e.t<=W.t){ M.q.splice(i--,1); e.fn(); } }
     flyTick(); filmTick(dt); chaseTick();
     M.t-=dt; if(M.t>0) return; M.t=0.25;
-    if(!W.on || W.cover || IN.room || GATE.ph || IN.ph || !PPL.rec.length) return;
+    if(!W.on || W.cover || IN.room || GATE.ph || IN.ph || !PPL.rec.length){ attention.pause(); return; }
     const B=me(), r=B.r, gnd=B.mode!=='air', fast=B.mode==='air' && B.v>110;
+    attention.observe(B);
     if(gnd && Math.abs(B.v)<6) M.still+=0.25; else M.still=0;
     const near=[];
-    for(const q of PPL.rec){ if(Math.abs(q.x-r.x)>(q.L||0)+130 || Math.abs(q.z-r.z)>(q.L||0)+130 || !mindCan(q)) continue;
+    for(const q of attention.around(r.x,r.z)){ if(Math.abs(q.x-r.x)>(q.L||0)+130 || Math.abs(q.z-r.z)>(q.L||0)+130 || !mindCan(q)) continue;
       pplPos(q,_ms); const d=Math.hypot(_ms.x-r.x,_ms.z-r.z); if(d<120) near.push([q, d, r.y-(_ms.y+26*q.sc)]); }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]); if(near.length>30) near.length=30;
@@ -129966,7 +130081,7 @@ async function phraseSpeed(x,sr,speed,valid){
       const who=named || (mi.fem?'local_f':'local_m');
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
-               priority,poseTime:0,nod:0};
+               priority,person:named?null:q,poseTime:0,nod:0};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       v.drives=performanceDrives(named,text,mi,reaction);
       const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
@@ -130005,7 +130120,16 @@ async function phraseSpeed(x,sr,speed,valid){
       }finally{ if(pending===v) pending=null; }
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-    return {prime,stop,tick,expression,change, get label(){return labels[mode];},
+    // One shared shader uniform selects the speaking instance, including its ink.
+    function crowdPose(out){
+      const q=active?.person;
+      if(!q || !current(active)){ out.set(0,0); return; }
+      out.set(q.speakerId,expression(active.who).head);
+    }
+    return {prime,stop,tick,expression,crowdPose,change,
+      get busy(){return !!(pending || active);},
+      owns(b){return active?.bubble===b || pending?.bubble===b;},
+      get label(){return labels[mode];},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
@@ -130172,7 +130296,7 @@ async function phraseSpeed(x,sr,speed,valid){
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
+  function reset(){ attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
@@ -130180,7 +130304,7 @@ async function phraseSpeed(x,sr,speed,valid){
     buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); attention.build(); buildChairs();
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
@@ -130243,7 +130367,7 @@ async function phraseSpeed(x,sr,speed,valid){
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
-    if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); updateParticles(dt);
@@ -130278,7 +130402,7 @@ async function phraseSpeed(x,sr,speed,valid){
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get voices(){ return acSpeech.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get voices(){ return acSpeech.status; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

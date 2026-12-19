@@ -118,7 +118,7 @@
       const who=named || (mi.fem?'local_f':'local_m');
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
-               priority,poseTime:0,nod:0};
+               priority,person:named?null:q,poseTime:0,nod:0};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       v.drives=performanceDrives(named,text,mi,reaction);
       const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
@@ -157,7 +157,16 @@
       }finally{ if(pending===v) pending=null; }
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-    return {prime,stop,tick,expression,change, get label(){return labels[mode];},
+    // One shared shader uniform selects the speaking instance, including its ink.
+    function crowdPose(out){
+      const q=active?.person;
+      if(!q || !current(active)){ out.set(0,0); return; }
+      out.set(q.speakerId,expression(active.who).head);
+    }
+    return {prime,stop,tick,expression,crowdPose,change,
+      get busy(){return !!(pending || active);},
+      owns(b){return active?.bubble===b || pending?.bubble===b;},
+      get label(){return labels[mode];},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
