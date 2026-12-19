@@ -334,10 +334,10 @@
   function mindReset(){ MIND.t=0; MIND.q.length=0; MIND.lineT=0; MIND.tossT=0; MIND.readT=0; MIND.still=0; MIND.talk.length=0; MIND.film.length=0; MIND.chase.length=0; MIND.fly.length=0; MIND.caughtT=-99; }
   const mindLater=(dt, fn)=>MIND.q.push({t:W.t+dt, fn});
   const _ms={};
-  function mindSay(q, text, tone, delay){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
+  function mindSay(q, text, tone, delay, reaction){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
     mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
       const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref); }); }
+      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref, reaction); }); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -361,7 +361,7 @@
     let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
-      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35); }
+      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35, {act,feelings:mv?.feelings}); }
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }

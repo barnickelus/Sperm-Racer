@@ -131,11 +131,11 @@
     g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
     lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
   }
-  function sayAt(pos, text, life, tone, key, person){
+  function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
     if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
-    acSpeech.say(b,text,key,person,tone);
+    acSpeech.say(b,text,key,person,tone,reaction);
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};

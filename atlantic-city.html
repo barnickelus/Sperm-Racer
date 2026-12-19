@@ -124288,11 +124288,11 @@ const ACW=(function(){
     g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
     lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
   }
-  function sayAt(pos, text, life, tone, key, person){
+  function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
     if(!b){ b=BUB.pool.reduce((a,q)=>q.life<a.life?q:a); }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
-    acSpeech.say(b,text,key,person,tone);
+    acSpeech.say(b,text,key,person,tone,reaction);
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -124949,11 +124949,12 @@ const ACW=(function(){
     const D=W.don, t=W.t, r=B.r, K=D.don, N=D.nicky;
     const lookAt=(o, root, hd, max)=>{ const p=root.position, want=d<520 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-hd),-max,max) : Math.sin(t*0.23+p.x)*0.5; o.rotation.y+=(want-o.rotation.y)*Math.min(1,3*dt); };
     lookAt(K.head, K.root, D.hd, 1.1);
-    K.jaw.rotation.x = acSpeech.jaw() ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
-    K.head.rotation.x = D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03;
+    const don=acSpeech.expression('don');
+    K.jaw.rotation.x = don?.jaw ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
+    K.head.rotation.x = don?.head ?? (D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03);
     K.body.position.y=Math.sin(t*1.3)*0.25;
     lookAt(N.head, N.root, -0.35, 1.3);
-    N.head.rotation.x = D.speaking==='nicky' ? Math.sin(t*12)*0.1 : 0;
+    N.head.rotation.x = acSpeech.expression('nicky')?.head ?? (D.speaking==='nicky' ? Math.sin(t*12)*0.1 : 0);
     // (a cormorant's habit: wings held out to dry, a while at a time)
     const dry=!D.talk && ((t%22)>13) ? 1 : 0; N.dry=(N.dry||0)+(dry-(N.dry||0))*Math.min(1,2.5*dt);
     for(const w of N.wings){ const s=w.userData.s; w.rotation.z=s*N.dry*2.0+(N.dry>0.6?Math.sin(t*2+s)*0.05:0); w.rotation.x=-N.dry*0.25; }
@@ -124983,7 +124984,7 @@ const ACW=(function(){
     for(const w of S.fold) w.visible=!fly; for(const w of S.spread){ w.visible=fly; if(fly) w.rotation.z=w.userData.s*Math.sin(t*16)*0.75; }
     S.body.rotation.x=fly ? 0.15 : 0;
     S.root.position.set(S.x, S.y, S.z); S.root.rotation.y=S.hd;
-    if(D.speaking==='sal') S.head.rotation.x=Math.sin(t*14)*0.12;
+    S.head.rotation.x=acSpeech.expression('sal')?.head ?? (D.speaking==='sal' ? Math.sin(t*14)*0.12 : S.head.rotation.x);
   }
 
   // the line on the screen: what comes next, and an arrow that points the way to it
@@ -129446,10 +129447,10 @@ const ACW=(function(){
   function mindReset(){ MIND.t=0; MIND.q.length=0; MIND.lineT=0; MIND.tossT=0; MIND.readT=0; MIND.still=0; MIND.talk.length=0; MIND.film.length=0; MIND.chase.length=0; MIND.fly.length=0; MIND.caughtT=-99; }
   const mindLater=(dt, fn)=>MIND.q.push({t:W.t+dt, fn});
   const _ms={};
-  function mindSay(q, text, tone, delay){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
+  function mindSay(q, text, tone, delay, reaction){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
     mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
       const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref); }); }
+      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref, reaction); }); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -129473,7 +129474,7 @@ const ACW=(function(){
     let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
-      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35); }
+      if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : 0.1+Math.random()*0.35, {act,feelings:mv?.feelings}); }
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
@@ -129712,11 +129713,12 @@ const ACW=(function(){
     if(Math.random()>(stim==='b' ? 0.35 : 0.75)) return null;
     const H=W.haul, id=H.sack[Math.floor(Math.random()*H.sack.length)], snoop=!!(W.trade && W.trade.snoop && !W.trade.snoop.hatless);
     const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(Y29()) stack.push(['crash_news',1]);
-    const free=mindFree(q), r=drvPick(TOWN_AFF, drvFeel(mi.e, mi.lt, null, stack), k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
+    const feelings=drvFeel(mi.e, mi.lt, null, stack);
+    const free=mindFree(q), r=drvPick(TOWN_AFF, feelings, k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
     if(!r) return null;
     const pool=(snoop && townPool(mi.e, 'cop', r)) || townPool(mi.e, 'seen', r) || TOWN_GEN_P[r];
     const pr=[100,200,300,500][Math.min(3, Math.floor(MARVELS[id].p27/1000))];
-    return { r, act:TOWN_ACT[r], pool, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
+    return { r, act:TOWN_ACT[r], pool, feelings, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
   function marvelAfter(q, mi, mv){ const B=me();
     if(mv.r==='report' && !mi.reported && W.t-MVS.repT>6){ mi.reported=true; MVS.repT=W.t; const odd=Math.max(...W.haul.sack.map(k=>MV_ODD[k]||0.5));
       heatAdd(Math.round(4*odd)); if(!MVS.told){ MVS.told=true; setTimeout(()=>{ if(W.on) toast('Somebody went for a policeman','A sack of marvels draws eyes on the boards. Every report warms things up with the revenue men: fly high over the crowd.'); }, 1800); } }
@@ -129737,8 +129739,7 @@ const ACW=(function(){
    [7, c=>c.calc ? 3 : c.tr.sold ? 1 : 0, 1, 1], [8, c=>c.tr.sold || c.sack ? 3 : 0, 0, 1], [9, c=>c.tr.riv>=3 ? 1.5 : 0, 1, 1]].forEach(([i, w, y27, y29])=>{
     const L=BANTER_TRADE[i]; if(!L) return; const b={id:'trade'+i, w, L};
     if(y27) BANTER.push(b); if(y29) BANTER_29.push(b); });
-  // Shared with the Voice Lab. Use active speech for level matching so a dramatic
-  // pause doesn't make the rest of that sentence louder. Leave room for the EQ.
+// Match levels using active speech. Keep headroom for the tone controls.
   function voiceLevel(samples, sr) {
     let energy=0, count=0, peak=0;
     const n=Math.round(sr*.04);
@@ -129749,27 +129750,102 @@ const ACW=(function(){
     }
     return Math.min(1.28,.72/Math.max(.01,peak),.115/Math.sqrt(energy/Math.max(count,1)+1e-7));
   }
-  function voiceTone(ctx, src, samples, drives, size, face, age) {
-    const [fear,greed,trust,anger,wonder,pride,duty,warm]=drives;
-    const bound=(x,m)=>Math.max(-m,Math.min(x,m));
-    const bass=bound(.035*(size-100)+.018*(face-100)+warm+trust-fear-.35,1.9);
-    const focus=bound(1.45*anger+.55*pride+.75*wonder-.75*warm-.013*(age-38)-.85,1.5);
-    let out=src;
-    for(const [type,freq,db] of [['highpass',65,0],['lowshelf',225,bass],['peaking',2500,focus],['highshelf',6100,-1.25]]){
-      const eq=ctx.createBiquadFilter(); eq.type=type; eq.frequency.value=freq;
-      eq.Q.value=type==='highpass'?-3:.72; eq.gain.value=db;
-      out.connect(eq); out=eq;
+// Profiles describe a stylized performance of the same recorded line.
+// Preserve a character's starting color and leave the manual pitch knob independent.
+function performanceProfile({D,size,face,age,mb,shift,pace}) {
+ const [fear,greed,trust,anger,wonder,pride,duty,warm]=D.map(x=>x-.5);
+ const years=(age-40)/45;
+ const cap=(v,m)=>m*Math.tanh(v/m);
+ const body=(100-size)*.019+(100-face)*.013;
+ const feel=1.32*fear+.66*greed-.65*trust+.85*anger+1.36*wonder-.86*pride-.53*duty+.53*warm+(mb[0]==='E'?.12:-.12);
+ const semis=cap(body+feel-1.95*years,3.3)+shift;
+ const pitch=2**(semis/12);
+ // Small changes in articulation and silence duration, without forcing every
+ // recording through a stretcher. Manual pace still works at either extreme.
+ const tempo=.054*fear+.095*greed-.077*trust+.034*anger-.072*wonder-.064*pride+.075*duty-.055*warm-.053*years;
+ const stretch=(1+pace/100)*(1+cap(tempo,.092));
+ const low=cap(.045*(size-100)+.025*(face-100)+3.3*warm+2.9*trust-2.1*fear+2.5*pride-.85*years,3.8);
+ const edge=cap(3.8*anger+2.2*greed+2.4*duty+1.6*pride-2.1*warm-2.35*trust,3.8);
+ const air=cap(-4.2*years+2.2*wonder+1.6*fear-.95*pride-1.75*warm,4.4)-1.2;
+ const volume=.82+cap(.21*anger+.09*pride-.14*fear-.13*trust+.08*duty,.15);
+ return {pitch,stretch,rate:pitch*stretch,low,edge,air,volume,years,D};
+}
+function voiceTone(ctx,src,samples,p){
+ let out=src;
+ for(const [kind,hz,db] of [['highpass',65,0],['lowshelf',245,p.low],['peaking',2450,p.edge],['highshelf',4900,p.air]]){
+  const eq=ctx.createBiquadFilter();eq.type=kind;eq.frequency.value=hz;eq.Q.value=kind==='highpass'?-3:.72;eq.gain.value=db;
+  out.connect(eq);out=eq;
+ }
+ const gain=ctx.createGain();
+ gain.gain.value=voiceLevel(samples,src.buffer.sampleRate)*p.volume;
+ out.connect(gain);return gain;
+}
+// Match expression to the phrase, independent of its duration. Integrate rate
+// over time so the speaker follows exactly the same playback curve.
+function directPhrase(src,pcm,p,start) {
+ const sr=src.buffer.sampleRate, duration=pcm.length/sr/p.pitch;
+ const [fear,greed,trust,anger,wonder,pride,duty,warm]=p.D;
+ const steps=Math.max(16,Math.ceil(duration*60)),dt=duration/steps;
+ const rates=new Float32Array(steps+1),positions=new Float64Array(steps+1);
+ let sum=0;
+ for(let i=0;i<=steps;i++){
+  const u=i/steps,t=u*duration;
+  const contour=(.83*wonder-.48*pride-.29*duty+.26*greed)*(u-.5)
+     +(.13+.36*warm+.39*wonder)*(1-.78*duty)*Math.sin(2*Math.PI*u)
+     +(.16*fear*fear+.045*Math.max(p.years,0))*Math.sin(2*Math.PI*4.3*t)
+     +.21*anger*Math.exp(-12*u)-.25*trust*u;
+  rates[i]=2**(contour/12);
+  sum+=rates[i]*((i===0||i===steps)?.5:1);
+ }
+ for(let i=0;i<=steps;i++){
+  rates[i]*=p.pitch*steps/sum;
+  if(i)positions[i]=positions[i-1]+(rates[i]+rates[i-1])*.5*dt*sr;
+ }
+ src.playbackRate.setValueCurveAtTime(rates,start,duration);
+ return time=>{const n=Math.max(0,Math.min(steps,time/dt)),i=Math.floor(n);return i>=steps?pcm.length:positions[i]+(positions[i+1]-positions[i])*(n-i)};
+}
+
+// Match overlapping waveform segments before cross-fading to keep the pitch intact.
+async function phraseSpeed(x,sr,speed,valid){
+ if(Math.abs(speed-1)<.002)return x;
+ const hop=Math.round(.035*sr), overlap=Math.round(.017*sr), reach=Math.round(.013*sr);
+ const y=new Float32Array(Math.ceil(x.length/speed)+hop+overlap);
+ y.set(x.subarray(0,hop+overlap));
+ let end=Math.min(x.length,hop+overlap);
+ // Return the main thread to rendering and input during longer searches.
+ let until=performance.now()+2;
+ for(let at=hop;at*speed<x.length;at+=hop){
+  if(performance.now()>=until){
+   if(globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+   else await new Promise(resolve=>setTimeout(resolve,0));
+   if(!valid()) return null;
+   until=performance.now()+2;
+  }
+  const ideal=Math.round(at*speed);
+  const low=Math.max(0,ideal-reach),high=Math.min(x.length-overlap,ideal+reach);
+  if(low>high)break;
+  let best=Math.min(ideal,high),value=-Infinity;
+  function search(start,stop,step,stride){
+   for(let i=start;i<=stop;i+=step){
+    let corr=0,norm=1e-8;
+    for(let j=0;j<overlap;j+=stride){
+     const a=y[at+j],b=x[i+j];corr+=2*a*b;norm+=a*a+b*b
     }
-    const level=ctx.createGain();
-    level.gain.value=voiceLevel(samples,src.buffer.sampleRate)*(.88+.07*anger-.055*fear);
-    out.connect(level); return level;
+    const score=corr/norm-.045*Math.abs(i-ideal)/reach;
+    if(score>value){value=score;best=i}
+   }
   }
-  function voiceInflection(drives, letters, size, face, age) {
-    const [fear,greed,trust,anger,wonder,pride,duty,warm]=drives;
-    const body=(100-size)*.012+(100-face)*.007+(40-age)*.006;
-    const feel=.52*fear+.26*warm+.35*wonder-.25*pride+.33*anger+.18*greed-.22*duty-.16*trust+(letters[0]==='E'?.11:-.11)-.45;
-    return Math.min(1.35,Math.max(-1.35,body+feel));
+  search(low,high,4,6);value=-Infinity;
+  search(Math.max(low,best-5),Math.min(high,best+5),1,2);
+  for(let j=0;j<overlap;j++){
+   const f=.5-.5*Math.cos(Math.PI*j/overlap);
+   y[at+j]+=(x[best+j]-y[at+j])*f
   }
+  const n=Math.min(x.length-best,hop+overlap);
+  y.set(x.subarray(best+overlap,best+n),at+overlap);end=at+n;if(best+n>=x.length)break;
+ }
+ return y.subarray(0,end)
+}
   // Atlantic City speech. No network work at the cover. Bubble text stays authoritative.
   const acSpeech=(()=>{
     const root='ac-voices/', labels=['All voices','Cast only','Voices off'];
@@ -129828,9 +129904,9 @@ const ACW=(function(){
       return {pan,gain};
     }
     function current(v){
-      return allowed() && v.room===IN.room && v.era===W.era &&
+      return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
-        (v.named || (!mode && !(W.don && W.don.talk)));
+        (v.story || !W.don?.talk) && (v.named || !mode);
     }
     function tick(){
       if(pending && !current(pending)) pending=null;
@@ -129843,60 +129919,93 @@ const ACW=(function(){
       v.gain.gain.setTargetAtTime(gain,now,.055);
       if(v.pan) v.pan.pan.setTargetAtTime(pan,now,.07);
     }
-    function jaw(){
+    // One voiced rig at a time. Follow the pitch curve even across a missed frame.
+    function expression(who){
       const v=active;
-      if(!v || v.who!=='don') return null;
-      const pcm=v.src.buffer.getChannelData(0);
-      const start=Math.max(0,Math.floor((actx.currentTime-v.start)*v.speed)),end=Math.min(start+1000,pcm.length);
+      if(!v || v.who!==who) return null;
+      const elapsed=actx.currentTime-v.start, pcm=v.src.buffer.getChannelData(0);
+      const start=Math.floor(v.position(elapsed)), end=Math.min(start+Math.round(v.src.buffer.sampleRate*.023),pcm.length);
       let energy=0;
       for(let i=start;i<end;i+=4) energy+=pcm[i]*pcm[i];
-      return .27*clamp(Math.sqrt(energy*4/Math.max(1,end-start))*5.5,0,1);
+      const open=elapsed<0 ? 0 : clamp(Math.sqrt(energy*4/Math.max(1,end-start))*5.5,0,1);
+      const [fear,,trust,anger,wonder,pride]=v.drives;
+      const lean=.05*(anger+trust-wonder-pride);
+      const dt=Math.max(0,elapsed-v.poseTime);
+      v.poseTime=Math.max(0,elapsed);
+      v.nod+=(open-v.nod)*(1-Math.exp(-dt*14));
+      return {jaw:.27*open,head:lean+v.nod*(.08+.06*fear+.06*anger)};
     }
-    async function speak(b,text,key,q,tone){
+    // Give ordinary reactions a small accent tied to the visible gesture.
+    // A specific event already has its own blend from the decision that chose it.
+    const accent={flee:0,back:0,jump:0,chase:1,closer:2,shoo:3,scold:3,
+                  stare:4,film:4,call:4,shrug:5,guard:6,toss:7,clap:7};
+    function performanceDrives(named,text,mi,reaction){
+      if(reaction?.feelings) return reaction.feelings;
+      const last=named && NPC.last[named];
+      if(last && last.text===text) return last.feelings;
+      const D=drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
+      const i=accent[reaction?.act];
+      if(i!==undefined) D[i]=Math.min(1,D[i]+.32);
+      return D;
+    }
+    async function speak(b,text,key,q,tone,reaction){
+      // The same bubble and position callback can be reused for a different line.
+      b.take=null;
+      if(pending?.bubble===b) pending=null;
       if(!allowed() || !text || text==='…') return;
       const named=roles[key], now=actx.currentTime;
       const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
-      if(!named && (!q || mode || pending || active || now-lastCrowd<3.6 || W.don?.talk)) return;
+      if(!story && W.don?.talk) return;
+      // Story > cast > player reactions > chatter. Protect a speaking local
+      // from other locals, but let a reaction displace a pending ambient line.
+      const priority=story?3:named?2:key==='p'?0:1;
+      if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(priority?1.5:3.6))) return;
       const mi=named?NPC_CH[named]:mindOf(q);
       if(!mi || mi.kid) return;
       const who=named || (mi.fem?'local_f':'local_m');
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
-      const v={named,story,line:story?.i,who,pos:b.pos,room:IN.room,era:W.era,soft:tone==='mut'};
-      if(mix(v).gain<.09) return;
-      if(!table) await prime();
-      const clip=table?.[who]?.[text];
-      if(!Array.isArray(clip) || !current(v) || b.pos!==v.pos || (!story && (active?.story || pending?.story))) return;
-      if(!named && (pending || active)) return;
-      pending=v;
+      const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+               priority,poseTime:0,nod:0};
+      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      v.drives=performanceDrives(named,text,mi,reaction);
+      const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
+        /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
+      const p=performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:named?0:(mh(q,19)-.5)*1.4,pace:0});
+      v.take=b.take={}; pending=v;
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
       try{
+        if(!table) await prime();
+        const clip=table?.[who]?.[text];
+        if(!valid() || !Array.isArray(clip)) return;
         const audio=await buffer(clip);
-        if(pending!==v || !current(v) || b.pos!==v.pos || b.life<=0 || actx.currentTime-now>(named?1.4:.7)) return;
+        if(!valid() || mix(v).gain<.06) return;
+        const raw=audio.getChannelData(0), pcm=await phraseSpeed(raw,audio.sampleRate,p.stretch,valid);
+        if(!pcm || !valid()) return;
         const {pan,gain}=mix(v); if(gain<.06) return;
-        const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
-          /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
-        const last=named && NPC.last[who];
-        const drives=last && last.text===text ? last.feelings : drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
-        const shift=voiceInflection(drives,mi.lt,size,face,age)+(named?0:(mh(q,19)-.5)*1.4);
-        const src=v.src=actx.createBufferSource(); src.buffer=audio;
-        src.playbackRate.value=2**(shift/12);
-        const level=voiceTone(actx,src,audio.getChannelData(0),drives,size,face,age);
+        const src=v.src=actx.createBufferSource();
+        src.buffer=actx.createBuffer(1,pcm.length,audio.sampleRate);
+        src.buffer.copyToChannel(pcm,0);
+        src.playbackRate.value=p.pitch;
+        const level=voiceTone(actx,src,pcm,p);
         v.gain=actx.createGain(); level.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
         (v.pan||v.gain).connect(W.au.out);
-        const t=v.start=actx.currentTime; v.next=t+.05; v.speed=audio.sampleRate*src.playbackRate.value;
-        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.018);
+        const t=v.start=actx.currentTime+.015; v.next=t+.05;
+        v.position=directPhrase(src,pcm,p,t);
+        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ if(active===v) active=null; (v.pan||v.gain).disconnect(); };
-        fade(); src.start(); active=v; played++;
+        fade(); src.start(t); active=v; played++;
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }
-        const duration=audio.duration/src.playbackRate.value+.15;
+        const duration=src.buffer.duration/p.pitch+.165;
         if(story) story.t=Math.max(story.t,duration);
         b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
       }finally{ if(pending===v) pending=null; }
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-    return {prime,stop,tick,jaw,change, get label(){return labels[mode];},
+    return {prime,stop,tick,expression,change, get label(){return labels[mode];},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};

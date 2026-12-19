@@ -317,11 +317,12 @@
     const D=W.don, t=W.t, r=B.r, K=D.don, N=D.nicky;
     const lookAt=(o, root, hd, max)=>{ const p=root.position, want=d<520 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-hd),-max,max) : Math.sin(t*0.23+p.x)*0.5; o.rotation.y+=(want-o.rotation.y)*Math.min(1,3*dt); };
     lookAt(K.head, K.root, D.hd, 1.1);
-    K.jaw.rotation.x = acSpeech.jaw() ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
-    K.head.rotation.x = D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03;
+    const don=acSpeech.expression('don');
+    K.jaw.rotation.x = don?.jaw ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
+    K.head.rotation.x = don?.head ?? (D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03);
     K.body.position.y=Math.sin(t*1.3)*0.25;
     lookAt(N.head, N.root, -0.35, 1.3);
-    N.head.rotation.x = D.speaking==='nicky' ? Math.sin(t*12)*0.1 : 0;
+    N.head.rotation.x = acSpeech.expression('nicky')?.head ?? (D.speaking==='nicky' ? Math.sin(t*12)*0.1 : 0);
     // (a cormorant's habit: wings held out to dry, a while at a time)
     const dry=!D.talk && ((t%22)>13) ? 1 : 0; N.dry=(N.dry||0)+(dry-(N.dry||0))*Math.min(1,2.5*dt);
     for(const w of N.wings){ const s=w.userData.s; w.rotation.z=s*N.dry*2.0+(N.dry>0.6?Math.sin(t*2+s)*0.05:0); w.rotation.x=-N.dry*0.25; }
@@ -351,7 +352,7 @@
     for(const w of S.fold) w.visible=!fly; for(const w of S.spread){ w.visible=fly; if(fly) w.rotation.z=w.userData.s*Math.sin(t*16)*0.75; }
     S.body.rotation.x=fly ? 0.15 : 0;
     S.root.position.set(S.x, S.y, S.z); S.root.rotation.y=S.hd;
-    if(D.speaking==='sal') S.head.rotation.x=Math.sin(t*14)*0.12;
+    S.head.rotation.x=acSpeech.expression('sal')?.head ?? (D.speaking==='sal' ? Math.sin(t*14)*0.12 : S.head.rotation.x);
   }
 
   // the line on the screen: what comes next, and an arrow that points the way to it

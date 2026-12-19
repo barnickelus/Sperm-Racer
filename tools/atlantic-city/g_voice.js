@@ -56,9 +56,9 @@
       return {pan,gain};
     }
     function current(v){
-      return allowed() && v.room===IN.room && v.era===W.era &&
+      return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
-        (v.named || (!mode && !(W.don && W.don.talk)));
+        (v.story || !W.don?.talk) && (v.named || !mode);
     }
     function tick(){
       if(pending && !current(pending)) pending=null;
@@ -71,60 +71,93 @@
       v.gain.gain.setTargetAtTime(gain,now,.055);
       if(v.pan) v.pan.pan.setTargetAtTime(pan,now,.07);
     }
-    function jaw(){
+    // One voiced rig at a time. Follow the pitch curve even across a missed frame.
+    function expression(who){
       const v=active;
-      if(!v || v.who!=='don') return null;
-      const pcm=v.src.buffer.getChannelData(0);
-      const start=Math.max(0,Math.floor((actx.currentTime-v.start)*v.speed)),end=Math.min(start+1000,pcm.length);
+      if(!v || v.who!==who) return null;
+      const elapsed=actx.currentTime-v.start, pcm=v.src.buffer.getChannelData(0);
+      const start=Math.floor(v.position(elapsed)), end=Math.min(start+Math.round(v.src.buffer.sampleRate*.023),pcm.length);
       let energy=0;
       for(let i=start;i<end;i+=4) energy+=pcm[i]*pcm[i];
-      return .27*clamp(Math.sqrt(energy*4/Math.max(1,end-start))*5.5,0,1);
+      const open=elapsed<0 ? 0 : clamp(Math.sqrt(energy*4/Math.max(1,end-start))*5.5,0,1);
+      const [fear,,trust,anger,wonder,pride]=v.drives;
+      const lean=.05*(anger+trust-wonder-pride);
+      const dt=Math.max(0,elapsed-v.poseTime);
+      v.poseTime=Math.max(0,elapsed);
+      v.nod+=(open-v.nod)*(1-Math.exp(-dt*14));
+      return {jaw:.27*open,head:lean+v.nod*(.08+.06*fear+.06*anger)};
     }
-    async function speak(b,text,key,q,tone){
+    // Give ordinary reactions a small accent tied to the visible gesture.
+    // A specific event already has its own blend from the decision that chose it.
+    const accent={flee:0,back:0,jump:0,chase:1,closer:2,shoo:3,scold:3,
+                  stare:4,film:4,call:4,shrug:5,guard:6,toss:7,clap:7};
+    function performanceDrives(named,text,mi,reaction){
+      if(reaction?.feelings) return reaction.feelings;
+      const last=named && NPC.last[named];
+      if(last && last.text===text) return last.feelings;
+      const D=drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
+      const i=accent[reaction?.act];
+      if(i!==undefined) D[i]=Math.min(1,D[i]+.32);
+      return D;
+    }
+    async function speak(b,text,key,q,tone,reaction){
+      // The same bubble and position callback can be reused for a different line.
+      b.take=null;
+      if(pending?.bubble===b) pending=null;
       if(!allowed() || !text || text==='…') return;
       const named=roles[key], now=actx.currentTime;
       const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
-      if(!named && (!q || mode || pending || active || now-lastCrowd<3.6 || W.don?.talk)) return;
+      if(!story && W.don?.talk) return;
+      // Story > cast > player reactions > chatter. Protect a speaking local
+      // from other locals, but let a reaction displace a pending ambient line.
+      const priority=story?3:named?2:key==='p'?0:1;
+      if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(priority?1.5:3.6))) return;
       const mi=named?NPC_CH[named]:mindOf(q);
       if(!mi || mi.kid) return;
       const who=named || (mi.fem?'local_f':'local_m');
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
-      const v={named,story,line:story?.i,who,pos:b.pos,room:IN.room,era:W.era,soft:tone==='mut'};
-      if(mix(v).gain<.09) return;
-      if(!table) await prime();
-      const clip=table?.[who]?.[text];
-      if(!Array.isArray(clip) || !current(v) || b.pos!==v.pos || (!story && (active?.story || pending?.story))) return;
-      if(!named && (pending || active)) return;
-      pending=v;
+      const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+               priority,poseTime:0,nod:0};
+      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      v.drives=performanceDrives(named,text,mi,reaction);
+      const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
+        /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
+      const p=performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:named?0:(mh(q,19)-.5)*1.4,pace:0});
+      v.take=b.take={}; pending=v;
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
       try{
+        if(!table) await prime();
+        const clip=table?.[who]?.[text];
+        if(!valid() || !Array.isArray(clip)) return;
         const audio=await buffer(clip);
-        if(pending!==v || !current(v) || b.pos!==v.pos || b.life<=0 || actx.currentTime-now>(named?1.4:.7)) return;
+        if(!valid() || mix(v).gain<.06) return;
+        const raw=audio.getChannelData(0), pcm=await phraseSpeed(raw,audio.sampleRate,p.stretch,valid);
+        if(!pcm || !valid()) return;
         const {pan,gain}=mix(v); if(gain<.06) return;
-        const [size,face,age]=named?sizes[who]:[clamp(100*q.sc,75,125),78+mh(q,17)*46,
-          /^(nsen|nsenw)$/.test(q.kind)?68:19+mh(q,18)*36];
-        const last=named && NPC.last[who];
-        const drives=last && last.text===text ? last.feelings : drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
-        const shift=voiceInflection(drives,mi.lt,size,face,age)+(named?0:(mh(q,19)-.5)*1.4);
-        const src=v.src=actx.createBufferSource(); src.buffer=audio;
-        src.playbackRate.value=2**(shift/12);
-        const level=voiceTone(actx,src,audio.getChannelData(0),drives,size,face,age);
+        const src=v.src=actx.createBufferSource();
+        src.buffer=actx.createBuffer(1,pcm.length,audio.sampleRate);
+        src.buffer.copyToChannel(pcm,0);
+        src.playbackRate.value=p.pitch;
+        const level=voiceTone(actx,src,pcm,p);
         v.gain=actx.createGain(); level.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
         (v.pan||v.gain).connect(W.au.out);
-        const t=v.start=actx.currentTime; v.next=t+.05; v.speed=audio.sampleRate*src.playbackRate.value;
-        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.018);
+        const t=v.start=actx.currentTime+.015; v.next=t+.05;
+        v.position=directPhrase(src,pcm,p,t);
+        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ if(active===v) active=null; (v.pan||v.gain).disconnect(); };
-        fade(); src.start(); active=v; played++;
+        fade(); src.start(t); active=v; played++;
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }
-        const duration=audio.duration/src.playbackRate.value+.15;
+        const duration=src.buffer.duration/p.pitch+.165;
         if(story) story.t=Math.max(story.t,duration);
         b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
       }finally{ if(pending===v) pending=null; }
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-    return {prime,stop,tick,jaw,change, get label(){return labels[mode];},
+    return {prime,stop,tick,expression,change, get label(){return labels[mode];},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],speaker:active?.who||null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};

@@ -111,11 +111,12 @@
     if(Math.random()>(stim==='b' ? 0.35 : 0.75)) return null;
     const H=W.haul, id=H.sack[Math.floor(Math.random()*H.sack.length)], snoop=!!(W.trade && W.trade.snoop && !W.trade.snoop.hatless);
     const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(Y29()) stack.push(['crash_news',1]);
-    const free=mindFree(q), r=drvPick(TOWN_AFF, drvFeel(mi.e, mi.lt, null, stack), k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
+    const feelings=drvFeel(mi.e, mi.lt, null, stack);
+    const free=mindFree(q), r=drvPick(TOWN_AFF, feelings, k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
     if(!r) return null;
     const pool=(snoop && townPool(mi.e, 'cop', r)) || townPool(mi.e, 'seen', r) || TOWN_GEN_P[r];
     const pr=[100,200,300,500][Math.min(3, Math.floor(MARVELS[id].p27/1000))];
-    return { r, act:TOWN_ACT[r], pool, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
+    return { r, act:TOWN_ACT[r], pool, feelings, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
   function marvelAfter(q, mi, mv){ const B=me();
     if(mv.r==='report' && !mi.reported && W.t-MVS.repT>6){ mi.reported=true; MVS.repT=W.t; const odd=Math.max(...W.haul.sack.map(k=>MV_ODD[k]||0.5));
       heatAdd(Math.round(4*odd)); if(!MVS.told){ MVS.told=true; setTimeout(()=>{ if(W.on) toast('Somebody went for a policeman','A sack of marvels draws eyes on the boards. Every report warms things up with the revenue men: fly high over the crowd.'); }, 1800); } }
