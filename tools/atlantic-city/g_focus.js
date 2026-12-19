@@ -1,13 +1,14 @@
-// One detailed pedestrian at conversation distance. The existing instance stays
-// visible until the complete replacement is ready. No new crowd attributes.
+// One expressive facial surface. The same instance keeps its clothes, hands,
+// hair, ears, hat and outline when it reacts, speaks or loses focus.
 const acFocus=(()=>{
   const gestures=Object.fromEntries(Object.entries(ACTS).map(([name,a])=>[a.id,name]));
   const projected=new T.Vector3(), p={};
-  let live=null, next=null, choice=null, due=0, since=0, speaker=0;
+  let live=null, next=null, choice=null, due=0, since=0, speaker=0, last=0;
   function reset(){
-    live?.rig.dispose();
+    live?.rig.dispose();next?.rig?.dispose();
     live=next=choice=null;due=since=speaker=0;
-    if(PPL.u)PPL.u.uFeatured.value=0;
+    last=0;
+    if(PPL.u)PPL.u.uFaceId.value=PPL.u.uFaceMix.value=0;
   }
   // Match the two displacements in pplWhere, after the path and action offsets.
   function locate(q,r,c){
@@ -38,63 +39,81 @@ const acFocus=(()=>{
     }
     return best;
   }
+  // Evaluate the very same GLSL as the crowd, including the path, camera
+  // avoidance, stride, startle, pitch and yaw. Use that person's instance
+  // attributes as uniforms for this draw. There is no second CPU skeleton.
+  function attach(rig,q){
+    const mat=rig.pieces[0].material, u=mat.uniforms;
+    const vars=['aPose','aMove','aOff','aSk','aHr','aAct','aAim'];
+    const read=key=>q.gA.getAttribute(key);
+    for(const key of vars){
+      const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
+      u[key]={value:v.fromBufferAttribute(attr,q.gi)};
+    }
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uSpeaker:PPL.u.uSpeaker,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix});
+    // Slot 19 uses the same head pivot as the ears, and is never suppressed.
+    // Time is also used inside pplWhere, so declare it before the shared functions.
+    const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
+      .replace(/attribute /g,'uniform ');
+    mat.vertexShader='uniform float uT;\n'+decl+'\n'+mat.vertexShader.replace(
+      'gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);',
+      `vec3 bp=vec3(0.,37.45,.10)+p*vec3(.27,.26,.263), hn=normal;
+       ${PPL_VTX()}
+       gl_Position=projectionMatrix*modelViewMatrix*vec4(bp,1.);`
+    ).replace('N=normalMatrix*normal;', 'N=normalMatrix*hn;');
+    mat.fragmentShader=PPL_COVERAGE+mat.fragmentShader.replace('void main(){',
+      'void main(){ if(faceRank()>=uFaceMix)discard;');
+    return ()=>{for(const key of ['aAct','aAim'])u[key].value.fromBufferAttribute(read(key),q.gi)};
+  }
   function tick(r){
     if(!PPL.u||!W.root||W.cover||NOW()||GATE.ph||IN.room||IN.ph){if(live||choice)reset();return}
     const c=PPL.u.cameraPosition.value, voice=PPL.u.uSpeaker.value;
     if(W.t>=due||speaker!==voice.x){
       speaker=voice.x;due=W.t+.19;
       const q=select(r,c,speaker);
-      if(!q){reset();due=W.t+.19;speaker=voice.x;return}
-      if(q!==choice){choice=q;since=W.t;next=null}
+      if(q!==choice){next?.rig?.dispose();choice=q;since=W.t;next=null}
     }
+    // Do not retire the current face until the next one is assembled.
+    // A quick reversal of focus ramps back from the current coverage.
+    const dt=clamp(W.t-last,0,.05),mix=PPL.u.uFaceMix;
+    last=W.t;
     if(choice&&live?.q!==choice&&(choice.speakerId===speaker||W.t-since>.16)){
       if(!next){
         const a=acCasting.actor(choice,mindOf(choice));
-        next={q:choice,a,parts:acFigure.assemble(T,a,acCameo.colors(choice),true)};
+        next={a,parts:acFigure.assemble(T,a,acCameo.colors(choice),true,true)};
       }
-      const part=next.parts.next();
-      if(part.done){
-        live?.rig.dispose();
-        live={q:choice,a:next.a,rig:part.value,base:drvFeel(next.a.e,next.a.mb,null,[])};
-        next=null;W.root.add(live.rig.root);
-        PPL.u.uFeatured.value=choice.speakerId;
+      if(!next.rig){
+        const part=next.parts.next();
+        if(part.done)next.rig=part.value;
       }
     }
+    if(live&&(!choice||next?.rig)){
+      mix.value=Math.max(0,mix.value-dt/.095);
+      if(mix.value===0){
+        live.rig.dispose();live=null;PPL.u.uFaceId.value=0;
+      }
+    }
+    if(!live&&next?.rig){
+      const {a,rig}=next;
+      live={q:choice,a,rig,base:drvFeel(a.e,a.mb,null,[]),sync:attach(rig,choice)};
+      next=null;W.root.add(rig.root);
+      PPL.u.uFaceId.value=choice.speakerId;
+    }
     if(!live)return;
-    const {q,a,rig,base}=live,dist=locate(q,r,c);
+    if(live.q===choice)mix.value=Math.min(1,mix.value+dt/.145);
+    const {q,a,rig,base}=live;
+    live.sync();locate(q,r,c);
     const action=q.act, reacting=action&&W.t>=action.t0&&W.t<action.t1;
     const talk=q.speakerId===voice.x?acSpeech.performance:null;
     const act=talk?.act||(reacting?gestures[action.id]:null);
     const target=Math.atan2(r.x-p.x,r.z-p.z);
-    let moving=false;
-    if(action?.sp>0&&W.t<action.free){
-      // Reconstruct the start of the excursion before lens avoidance. When
-      // someone reaches the target they hold the gesture with both feet still.
-      if(live.path!==action){
-        const start=pplPos({...q,act:{...action,sp:0}},{});
-        live.path=action;
-        live.travel=Math.hypot(action.ax-start.x,action.az-start.z);
-        live.heading=Math.atan2(action.ax-start.x,action.az-start.z);
-      }
-      moving=reacting?(W.t-action.t0)*action.sp<live.travel-.5:
-        W.t<action.t1+Math.max(1.6,live.travel/28);
-      if(moving)p.hd=live.heading+(reacting?0:Math.PI);
-    }
-    if(!moving&&reacting)p.hd+=wrapA(target-p.hd)*sm(0,.23,W.t-action.t0);
-    const walk=moving||(!reacting&&q.pose===1);
-    const tw=action?W.t-action.dl-clamp(W.t-action.t0,0,action.t1-action.t0):W.t;
-    const phase=moving?(W.t-action.t0)*action.sp/6.5:(tw*q.sp+q.ph*q.L*2)/6.5;
-    const yaw=wrapA(target-p.hd);
-    const focus=talk||reacting?1:sm(0,1,1-Math.abs(yaw)/1.4);
+    const yaw=clamp(wrapA(target-p.hd),-.64,.64);
     const pitch=Math.atan2(p.y+37*q.sc-r.y-5,Math.hypot(r.x-p.x,r.z-p.z));
-    rig.root.position.set(p.x,p.y,p.z);
-    rig.root.rotation.y=p.hd;
-    rig.root.scale.setScalar(.24*q.sc*sm(32,78,dist));
     if(live.act!==act||!live.drives){live.act=act;live.drives=acCasting.feeling(a,base,act)}
-    rig.pose(W.t,talk?.drives||live.drives,act,talk?clamp(voice.z/.27,0,1):0,walk?1:0,phase,
-      focus*clamp(yaw,-.84,.84),focus*clamp(pitch,-.42,.47)+(talk?voice.y:0),1-.27*W.night);
+    rig.pose(W.t,talk?.drives||live.drives,act,talk?clamp(voice.z/.27,0,1):0,0,0,
+      reacting?0:yaw,clamp(pitch,-.42,.47),1-.27*W.night);
   }
-  return {tick,reset,get status(){
+  return {tick,reset,position(q,r,c,out){locate(q,r,c);return out.set(p.x,p.y,p.z)},get status(){
     return live?{id:live.q.speakerId,act:live.act,triangles:live.rig.triangles,parts:live.rig.pieces.length}:null;
   }};
 })();

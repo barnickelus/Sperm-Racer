@@ -41,7 +41,7 @@ const acFigure=(()=>{
       if(!gl_FrontFacing)n=-n;
       vec3 L=normalize(vec3(-.49,.66,.72));
       float d=dot(n,L);
-      float fill=.69+.22*smoothstep(-.19,.13,d)+.18*max(0.,d);
+      float fill=.61+.27*smoothstep(-.42,.36,d)+.23*max(0.,d);
       float rim=pow(max(0.,1.-abs(n.z)),3.);
       vec3 c=dye.rgb*fill;
       c*=mix(vec3(.88,.85,.97),vec3(1.,.99,.98),smoothstep(-.32,.38,d));
@@ -52,10 +52,12 @@ const acFigure=(()=>{
         vec2 p=lens.xy-gaze;
         float r=length(p);
         vec3 disc=mix(iris*1.45,iris*.52,smoothstep(-.62,.38,p.y));
-        disc*=.91+.09*sin(atan(p.y,p.x)*23.);
-        disc=mix(vec3(.078,.054,.069),disc,smoothstep(.32,.39,r)*(1.-smoothstep(.61,.70,r)));
-        c=mix(c,disc,1.-smoothstep(.70,.76,r));
-        c=mix(c,vec3(1.),1.-smoothstep(.097,.152,length(p-vec2(-.21,.24))));
+        float a=atan(p.y,p.x+.00001);
+        disc*=.93+.06*sin(a*29.+r*4.)+.05*cos(a*51.-r*3.);
+        disc+=vec3(.1,.067,.04)*smoothstep(.33,.48,r)*(1.-smoothstep(.5,.62,r));
+        disc=mix(vec3(.078,.054,.069),disc,smoothstep(.28,.35,r)*(1.-smoothstep(.54,.61,r)));
+        c=mix(c,disc,1.-smoothstep(.60,.66,r));
+        c=mix(c,vec3(1.),1.-smoothstep(.075,.118,length(p-vec2(-.21,.24))));
         c+=vec3(.50)*(1.-smoothstep(.01,.07,length(p-vec2(.23,-.27))));
       }
       gl_FragColor=vec4(c*lightLevel,1.);
@@ -74,7 +76,7 @@ const acFigure=(()=>{
   }
   // Game consumes one section per frame. No GPU resources are uploaded until
   // the finished group is added to the scene. Auditions consume all at once.
-  function* assemble(T,a,pal,compact=false){
+  function* assemble(T,a,pal,compact=false,faceOnly=false){
     const V=T.Vector3, root=new T.Group(), f=!!a.fem;
     const [skin,baseHair,cloth,trim]=pal.map(rgb);
     const age=sat((a.age-30)/48),hair=tint(baseHair,ivory,age*age*.49);
@@ -139,68 +141,98 @@ const acFigure=(()=>{
     }
     const sides=[-1,1];
     const jaw=a.jaw-.5, cheek=(a.size-100)/21;
-    const faceRows=[[-10.35,.35,.42,4.37],[-9.96,2.18,2.63,3.05],[-8.95,3.61+jaw,4.05,2.08],
-      [-7.65,(f?4.48:5.19)+jaw,5.15,1.42],[-6,5.5+jaw*.72,6.34,.99],[-4,6.43+cheek*.39,7.36,.48],
-      [-2,7.12+cheek*.35,8.01,.06],[.3,7.22,8.19,.03],[2.4,7.23,8.55,0],[5,7.37,8.73,-.36],
-      [7.45,6.57,7.36,-.85],[9.3,4.39,5.16,-1],[10.42,.1,.1,-1]];
+    const chin=(f?0:.37)+jaw*.47, fullness=.27*cheek;
+    const mouthWidth=(f?2.49:2.72)+a.part*.34;
+    const bridge=(f?.74:.88)+.41*a.nose;
+    // Separate the chin pad from the mandibular angle. The cheek turns
+    // under the zygomatic arch, well above the angle of the jaw.
+    const faceRows=[[-10.45,.09,.12,4.66],[-10.24,1.46+chin,1.88,3.53],
+      [-9.63,2.87+chin,3.37,2.63],[-8.51,3.97+chin,4.35,1.96],
+      [-7.32,4.89+chin+fullness,5.37,1.36],[-5.87,5.68+chin+fullness,6.44,1],
+      [-3.86,6.49+fullness,7.37,.48],[-2.12,7.04+fullness,7.91,.05],
+      [-.74,7.23+fullness*.39,8.09,.02],[.79,7.16,8.31,.02],[2.36,7.24,8.59,0],
+      [4.97,7.37,8.73,-.36],[7.45,6.57,7.36,-.85],[9.3,4.39,5.16,-1],[10.42,.1,.1,-1]];
     function section(y){
       let i=0;while(i<faceRows.length-2&&faceRows[i+1][0]<y)i++;
       return spline(faceRows,i+sat((y-faceRows[i][0])/(faceRows[i+1][0]-faceRows[i][0])));
     }
-    const gap=3.05+.38*(a.nose-.5),nw=.84+.36*a.nose;
+    const gap=3.12+.38*(a.nose-.5),nw=.89+.35*a.nose;
     function gauss(x,y,w,h){return exp(-x*x/(w*w)-y*y/(h*h))}
     function plane(x,y,row=section(y)){
       const X=abs(x),e=X-gap;
       return row[3]+row[2]*sqrt(Math.max(0,1-pow(Math.min(1,X/row[1]),2.47)))
-        +(.92+.34*a.nose)*gauss(X,y+1.44,.83*nw,2.63)
-        +(1.51+.32*a.nose)*gauss(X,y+3.24,1.04*nw,.79)
-        +.73*gauss(X-1.02*nw,y+3.78,.53,.52)
-        -.48*gauss(e,y-.07,2.17,1.02)+.34*gauss(e,y-1.74,2.4,.78)
-        +(.5+.17*cheek)*gauss(e-.75,y+2.24,2.06,1.28)
-        +.56*gauss(x,y+6,2.62,1.39)+.71*gauss(x,y+8.94,2.07,.89);
+        +bridge*gauss(X,y+1.34,.75*nw,2.53)
+        +(.57+.22*a.nose)*gauss(X,y+2.69,.73*nw,1.68)
+        +(1.08+.32*a.nose)*gauss(X,y+3.38,.92*nw,.71)
+        +.66*gauss(X-1.02*nw,y+3.76,.52,.53)+.18*gauss(x,y+3.94,.27,.36)
+        -.16*gauss(X-1.35*nw,y+3.54,.29,.39)
+        -.59*gauss(e,y-.34,2.19,1.34)+.34*gauss(e,y-1.74,2.5,.81)
+        +.22*gauss(e,y+.94,1.73,.41)
+        +(.61+fullness*.58)*gauss(e-.73,y+2.31,2.1,1.59)
+        -.21*gauss(e-1.76,y+4.69,1.37,1.61)
+        +.11*gauss(X-.31,y+4.94,.18,.64)
+        +.55*gauss(x,y+5.98,2.68,1.47)-.22*gauss(X-mouthWidth,y+6.06,.5,.51)
+        -.17*gauss(x,y+7.39,1.26,.44)+.63*gauss(x,y+8.91,1.91+chin,.96);
     }
     begin();
     const nx=compact?48:108,ny=compact?36:84;
     grid(nx,ny,(u,v)=>{
-      const y=mix(-10.35,10.42,v),row=section(y),t=(u-.5)*tau;
+      const y=mix(-10.45,10.42,v),row=section(y),t=(u-.5)*tau;
       // More meridians around the nose, fewer behind the ears.
       const angle=t-.44*sin(t),x=sin(angle)*row[1],X=abs(x),e=X-gap;
       const front=cos(angle)>0,z=front?plane(x,y,row):row[3]+row[2]*cos(angle);
       let c=skin;
       if(front){
-        c=tint(c,blush,.86*gauss(e-1.1,y+2.75,2.32,1.62)+.38*gauss(x,y+3.5,1.3,.7));
+        c=tint(c,blush,.53*gauss(e-1.1,y+2.75,2.32,1.62)+.38*gauss(x,y+3.5,1.3,.7));
         c=tint(c,ink,(f?.38:.29)*gauss(e,y-.58,2.22,1.09)+.20*gauss(X-1.22,y+2.05,.61,1.55)+
           .23*gauss(x,y+4.06,1.52,.43)+.23*gauss(x,y+7.38,1.46,.43)+age*.19*gauss(e,y+1.29,1.94,.46));
-        if(!f)c=tint(c,jet,sat((-y-4.7+.21*X)*.05));
+        // Soft occlusion at the hairline, under the malar plane, beside
+        // the alae and in the trough between lower lip and chin.
+        c=tint(c,shade,.37*gauss(e-1.53,y+4.48,1.48,1.43)+.48*gauss(X-1.43*nw,y+3.81,.27,.43)
+          +.24*gauss(x,y+7.29,1.69,.31)+.61*sat((y-3.6+X*.23)/2.82)
+          +(.1+age*.33)*gauss(X-1.56+.46*(y+4.1),y+5.14,.22,1.14));
+        c=tint(c,ivory,.12*gauss(e-.4,y+1.59,1.46,.42)+.13*gauss(x,y+2.58,.35,1.47));
+        if(!f)c=tint(c,jet,sat((-y-4.7+.21*X)*.052));
       }
-      return [x,y,z,c,.065,[-.72*sat((-y-5.9)/2.2),0,0,0]];
+      return [x,y,z,c,.065,[-.8*sat((-y-5.92)/1.98),0,0,.24*gauss(e,y+2.37,2.18,1.62)]];
     },skin,0,true);
     yield;
     function mark(points,c,shine=.025){
       sweep(points.map(([x,y,r])=>[x,y,plane(x,y)+.056,r]),c,shine,5,4,.64);
     }
     for(const s of sides){
+      if(!faceOnly){
       oval(s*7.21,-1.2,-.31,1.12,2.19,1.02,skin,.035,12,-s*.15);
       oval(s*7.5,-1.12,.42,.61,1.43,.38,shade);
       oval(s*7.35,-1.68,.79,.31,.72,.19,skin);
+      }
       mark([[s*.37,-3.92,.02],[s*.69*nw,-3.8,.115],[s*1.09*nw,-3.93,.047]],tint(ink,shade,.2));
       if(age>.18){
         mark([[s*1.48,-4.1,.008],[s*2.49,-5.11,.022+.033*age],[s*2.9,-6.61,.005]],tint(skin,ink,age*.38));
         mark([[s*2.06,-1.12,.006],[s*3.37,-1.48,.035*age],[s*4.9,-1.07,.006]],tint(skin,ink,age*.33));
       }
       // Sclera, lashes and waterline all meet on the same eyelid at blink.
-      const ew=(f?1.92:1.72)+.29*(a.eyes-.5), eh=(f?1:.79)+.22*(a.eyes-.5);
+      const ew=(f?1.73:1.59)+.25*(a.eyes-.5), eh=(f?.9:.78)+.17*(a.eyes-.5);
       function lid(t,v,offset=0){
         const w=pow(Math.max(0,1-t*t),.72),x=s*(gap+t*ew);
-        const mid=.16*t+.02,sag=eh*w*(v*1.48-.64),y=mid+sag;
-        const z=plane(x,y)+.13+(.54-.24*(v-.5)**2)*w;
+        const mid=.17*t+.014,sag=eh*w*(v*1.47-.62-.19*t*(v-.45)),y=mid+sag;
+        const z=plane(x,mid)+.195+(.61-.53*(v-.5)**2)*w;
         return [x,y,z+offset,w,sag];
       }
       grid(24,8,(u,v)=>{
         const t=s*(u*2-1),[x,y,z,w,k]=lid(t,v);
-        return [x,y,z,tint(ivory,shade,.09+.39*v**5+.34*(1-w)),.01,[0,-k,k,0],[s*t*ew,k,1]];
+        return [x,y,z,tint(ivory,shade,.14+.47*v**4+.4*(1-w)),.01,[0,-k,k,0],[s*t*ew,k,1]];
       },ivory);
       for(const upper of [0,1]){
+        // A flesh rim turns back from each waterline into the socket.
+        // Blink, surprise and squint share the sclera's boundary weights.
+        grid(compact?16:32,compact?3:6,(u,v)=>{
+          const t=s*(2*u-1),[x,y,z,w,k]=lid(t,upper);
+          const run=(upper?.53:-.38)*w*v,edge=y+run;
+          const surface=plane(x,edge)+.016;
+          const c=tint(skin,upper?ink:blush,(upper?.19+.23*v**3:.24*(1-v))+.1*age);
+          return [x,edge,mix(z,surface,v)+.085*sin(PI*v)*w,c,.048,[0,-k*(1-v),k*(1-v),0]];
+        },skin);
         grid(28,2,(u,v)=>{
           const t=s*(2*u-1),[x,y,z,w,k]=lid(t,upper,.039);
           return [x,y+(v-.45)*(upper?(f?.19:.115)*(.9+t*.38):.066)*(.46+w),z,upper?jet:ink,.02,[0,-k,k,0]];
@@ -208,10 +240,10 @@ const acFigure=(()=>{
       }
       if(f){
         for(let j=0;j<6;j++){
-          const t=.33+j*.118;
+          const t=.22+j*.14;
           grid(2,4,(u,v)=>{
             const [x,y,z,w,k]=lid(t,1,.053);
-            return [x+s*v*(.25+.057*j)+(u-.5)*.17*(1-v),y+v*(.21+v*.28),z+v*.32,jet,.03,[0,-k-v*.42,k,0]];
+            return [x+s*v*(.19+.048*j)+(u-.5)*.17*(1-v),y+v*(.12+v*.27),z+v*.32,jet,.03,[0,-k-v*.42,k,0]];
           },ink);
         }
       }
@@ -228,19 +260,25 @@ const acFigure=(()=>{
     // Inner mouth, teeth and two separate lip rims. Flex moves the corners less than the jaw.
     for(const layer of ['inner','teeth','upper','lower']){
       grid(32,5,(u,v)=>{
-        const t=u*2-1,w=Math.max(.001,1-t*t),x=t*((f?2.59:2.74)+a.part*.37);
-        let y=-6.02+.05*cos(t*PI*2),k=0,h=.09,c=jet;
-        const thick=f?1:.68;
+        const t=u*2-1,w=Math.max(.001,1-t*t),x=t*mouthWidth;
+        let y=-6.01+.068*cos(t*PI*2)-.065*t*t,k=0,h=.09,c=jet;
+        const thick=(f?.94:.68)*(1-age*.21);
         if(layer==='upper'){y+=v*thick*(.56+.27*gauss(abs(t)-.31,0,.23,1))*w;k=.105*w;h=.28+.24*sin(v*PI);c=tint(lip,ink,.18)}
         if(layer==='lower'){y-=(.79*(1-v)*thick+.07)*w;k=-.87*w;h=.26+.29*sin(v*PI);c=lip}
         if(layer==='inner'){y-=.11*(1-v)*w;k=-(1-v)*.96*w+.11*w*v;h=.18}
         if(layer==='teeth'){y-=.038*(1-v)*w;k=(.09-.39*(1-v))*w;h=.215;c=tint(ivory,shade,.12+.48*abs(t)**3)}
-        return [x,y,plane(x,y)+h*w+.045,c,layer==='lower'?.28:.04,[k,0,0,t*t*.85],[0,0,3]];
+        return [x,y,plane(x,y)+h*w+.045,c,layer==='lower'?.28:.04,[k,0,0,t*t*.68],[0,0,3]];
       },ink);
     }
     yield;
+    if(faceOnly){
+      const patch=finish(root,0,0,0,'expression');
+      patch.frustumCulled=false; // world position comes from the crowd vertex shader
+      return {root,pieces,pose,uniforms:uni,triangles:patch.geometry.index.count/3,
+        dispose(){root.parent?.remove(root);patch.geometry.dispose();mat.dispose()}};
+    }
     // Finger waves around a shaped hairline, swept into a coil at the temple.
-    const glint=tint(hair,ivory,.19),deep=tint(hair,jet,.34),part=a.hair===3?-1:1;
+    const glint=tint(hair,ivory,.12),deep=tint(hair,jet,.34),part=a.hair===3?-1:1;
     grid(48,17,(u,v)=>{
       const t=u*tau,front=sat((cos(t)-.11)*1.36);
       const edge=!f&&a.hair===1?6.84:5.46;
@@ -254,8 +292,8 @@ const acFigure=(()=>{
     function lock(P,r){
       const points=P.map(([x,y,z,w])=>[x*part,y,z,w*r]);
       sweep(points,hair,.235,compact?6:11,compact?2:4,.87);
-      if(!compact)for(const b of [-.23,.16]){
-        sweep(points.map(([x,y,z,w],i)=>[x,y+b*w,z+w*.855,(i===0||i===points.length-1)?.006:.049]),glint,.19,4,4);
+      if(!compact)for(const b of [-.43,-.21,.11,.27,.46]){
+        sweep(points.map(([x,y,z,w],i)=>[x,y+b*w,z+w*.87*sqrt(1-b*b),(i===0||i===points.length-1)?.004:.022]),glint,.19,4,4);
       }
     }
     if(!hat&&(f||a.hair!==1)){
@@ -315,8 +353,12 @@ const acFigure=(()=>{
     const bust=1+cheek*.145,waist=(f?12.9:15.9)+cheek*3.1,hip=(f?17.1:16.7)+cheek*2.5;
     const shoulder=(f?17.2:19.57)*bust,lightDress=f&&a.style%2===0;
     begin();
-    loft([[131,12.8,8.66],[137,10.3,7.91],[141,6.3,5.42],[145,4.69,4.83],[151,4.82,4.63,.21]],skin,24,
-      ([x,y,z])=>[x,y,z,tint(skin,ink,.08+.29*sat((y-141)/6))]);
+    loft([[131,12.8,8.66],[136,11.21,8.08],[139,9.4,6.91],[141,6.1,5.4],[143,4.92,4.83],[146,4.43,4.59],[149,4.61,4.73],[152,5.05,4.61,.21]],skin,24,
+      ([x,y,z])=>{
+        const tendon=gauss(abs(x)-2.23-.26*(y-142),y-143,.52,4.12);
+        const clavicle=gauss(x,y-137.03-.18*abs(x),7.23,.47);
+        return [x,y,z+.34*tendon+.4*clavicle,tint(skin,ink,.08+.38*sat((y-140)/6)-.09*tendon-.08*clavicle)];
+      });
     const night=f&&a.style===2, bodice=night?trim:cloth;
     const curves=f?[[91,hip,12],[97,hip+.4,12.75],[104,waist+1.68,10.9],[111,waist,9.1],[118,waist+1.39,10.91],[124,15.72*bust,12.91,.51],[128,16.41*bust,13.18,.9],[133,16.68*bust,11.54],[136,shoulder+1.32,9.7],[139,shoulder,7.2],[141,11.3,6.21],[142,5.11,4.86]]:
       [[83,hip+1.78,13],[92,hip+2,13.2],[105,waist+2,12.13],[116,waist+1.84,11.76],[128,19*bust,12.46],[136,shoulder+1,10.15],[139,shoulder,8.4],[141,12.6,7],[142,6.1,5.55]];
@@ -447,7 +489,7 @@ const acFigure=(()=>{
     function pose(t,D,act,jawOpen=0,walk=0,phase=0,yaw=0,pitch=0,level=1){
       const [fear,,trust,rage,wonder,pride,,warm]=D;
       const smile=limit((warm+trust-rage-fear)*1.02,-1,1);
-      const surprise=limit((fear+wonder-rage-.55)*.65,-.46,.62);
+      const surprise=limit((fear+wonder-rage-.55)*.65,-.37,.55);
       const beat=sin(t*(2.82+a.energy)), slow=sin(t*1.52+a.eyes*4);
       const blink=1-sat(abs((t+1.46+a.part*2)%4.35-2.86)/.113);
       const tilt=limit((fear-rage)*1.42,-.78,.84);
@@ -456,6 +498,7 @@ const acFigure=(()=>{
       uni.gaze.value.set(limit(.51*yaw+.16*(wonder-trust)+.095*Math.tanh(6*sin(t*1.83)),-.67,.67),
         limit(.063+.29*(wonder-rage)-.71*pitch,-.38,.42));
       uni.lightLevel.value=level;
+      if(faceOnly)return;
       body.rotation.y=.057*slow-.11*walk*cos(phase);
       head.rotation.set(pitch+.056*(pride-fear)+jawOpen*.053+.019*beat,yaw+.049*slow,
         (a.part-.5)*.115+.121*(wonder-pride)+.021*slow,'YXZ');

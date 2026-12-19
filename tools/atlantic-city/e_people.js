@@ -11,11 +11,18 @@
   // hands (hung at the elbow), 5 the head and whatever is on it, 10 a skirt (it settles over the knees when she sits).
   // Slots: 0 skin, 1 top, 2 bottom, 3 hat, 4 shoes, 5 band, 6 striped top, 7 white (a shirt front, a collar, pearls),
   // 8 hair, 9 eyes, 10 the mouth, 11 a painted mouth, 12 the hat's colour darkened (a band, a bag), 13 navy.
+  // For period adults 8–17 select wardrobe details. 18 is facial skin and
+  // marks, 19 a permanent part, 20/21 the two shoulder pivots. Slot 15 is lapel.
   // Some things are carried by some and not others (aPS.z): 1 a straw hat, 2 a felt one, 3 a handbag, 4 pearls, 5 a
   // walking stick, 6 a backpack, 7 dark glasses. The page picks by the person's own number, so nobody's place changes.
   function personGeo(kind, hull){
     const lo=W.quality<0.8, parts=[]; let G=null;
-    const put=(g,m,part,slot,o)=>{ if(hull && o.nh){ g.dispose(); return; } parts.push({g, m:G?G.clone().multiply(m):m, part, slot, opt:o.opt||0}); };
+    const armTag=kind==='woman'?20:kind==='man'?21:0;
+    const put=(g,m,part,slot,o)=>{
+      if(hull && o.nh){ g.dispose(); return; }
+      const arm=part===3||part===4||part===8||part===9;
+      parts.push({g,m:G?G.clone().multiply(m):m,part,slot,opt:o.opt||(arm?armTag:0)});
+    };
     const F={
       // a group of parts placed together (a hat tipped, a child's bigger head): set, then clear with F.at()
       at:(x,y,z,rx,s)=>{ G=x==null?null:bwM(x,y,z,s||1,s||1,s||1,rx||0,0,0); },
@@ -27,6 +34,23 @@
       dot:(r,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.CircleGeometry(r,6), bwM(x,y,z,1,o.sy||1,1,o.rx||0,0,o.rz||0), part, slot, Object.assign({nh:1},o)); },
       pl:(w,h,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.PlaneGeometry(w,h), bwM(x,y,z,1,1,1,o.rx||0,o.ry||0,o.rz||0), part, slot, Object.assign({nh:1},o)); },
       tor:(R,t,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.TorusGeometry(R,t,3,o.ts||(lo?5:7),o.arc||Math.PI*2), bwM(x,y,z,o.sx||1,o.sy||1,o.sz||1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
+      // Sections [height, half-width, depth, depth offset, lateral offset].
+      // Open sections use the same elliptical coordinates for inset panels.
+      sections:(rows,part,slot,o={})=>{
+        const n=o.seg||(lo?8:12),v=[],ix=[];
+        for(const [y,w,d,z=0,x=0] of rows){
+          const base=v.length/3;
+          for(let k=0;k<=n;k++){
+            const t=(k/n-.5)*(o.arc||Math.PI*2);
+            v.push(x+w*Math.sin(t),y,z+d*Math.cos(t));
+            const b=base+k;
+            if(base&&k<n)ix.push(b-n-1,b-n,b,b-n,b+1,b);
+          }
+        }
+        const g=new T.BufferGeometry();
+        g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
+        put(g,new T.Matrix4(),part,slot,o);
+      },
       // a turned form, bottom to top ([radius, y]), flattened front to back; cut to the part between y0 and y1
       lathe:(pts,part,slot,o)=>{ o=o||{}; let q=pts;
         if(o.y0!=null || o.y1!=null){ const y0=o.y0!=null?o.y0:-1e9, y1=o.y1!=null?o.y1:1e9, at=(a,b,y)=>{ const t=(y-a[1])/(b[1]-a[1]); return [a[0]+(b[0]-a[0])*t, y]; }; q=[];
@@ -81,43 +105,119 @@
     F.sph(r, 0,37.75,-0.12, 5,8, {sx:0.95*wd, sy:1.1, sz:1.02, tl:Math.PI*(o.top||0.34), w:8, h:2});
     F.sph(r, 0,37.75,-0.25, 5,8, {sx:0.97*wd, sy:1.12, sz:1.03, p0:Math.PI/2+gap/2, pl:Math.PI*2-gap, tl:Math.PI*(o.drop||0.6), w:7, h:3});
     if(o.long) F.sph(2.7, 0,33.6,-2.55, 5,8, {sx:1.3*wd, sy:o.long, sz:0.55, w:6, h:4}); }
+  // About seven and a half heads tall. Only the face (option 18) has
+  // a second resolution. The scalp, ears, costume and limbs never switch.
+  function periodHead(F,f){
+    const face={opt:18},mark={opt:18,nh:1},hair={opt:19};
+    F.sections([[34.76,.11,.13,1.28],[34.9,.71,.72,1.13],[35.3,1.07,1.26,.68],
+      [35.87,f?1.44:1.54,1.71,.4],[36.91,1.94,2.21,.12],[38.52,1.98,2.34,.04],
+      [39.19,1.86,2.05,-.14],[39.84,1.14,1.44,-.14],[40.1,.02,.02,-.11]],5,0,face);
+    F.sph(.27,0,36.68,2.29,5,0,{...mark,sy:1.68,sz:1.5,w:5,h:3});
+    for(const s of [-1,1]){
+      F.sph(.31,2.19*s,37.13,.21,5,0,{...hair,sy:1.86,w:5,h:3});
+      F.sph(.46,s*.84,37.47,2.29,5,7,{...mark,sy:.53,sz:.31,rz:s*.12,w:8,h:4});
+      F.dot(.171,s*.84,37.48,2.44,5,9,mark);
+      F.dot(.05,s*.84-.06,37.55,2.45,5,7,mark);
+      F.tor(.46,.05,s*.84,37.46,2.45,5,9,{...mark,rz:s*.08,sy:.51,ts:6,arc:Math.PI});
+      F.sph(.13,s*.84,38.14,2.42,5,8,{...mark,sx:4,sy:.61,sz:.58,rz:s*.04,w:6,h:3});
+      F.tor(.63,.044,s*.84,37.47,2.75,5,4,{opt:13,nh:1,ts:10});
+      if(!f) F.pl(.76,.17,s*.36,36.12,2.49,5,8,{rz:-s*.21,opt:12});
+    }
+    F.pl(.42,.064,0,37.54,2.77,5,4,{opt:13});
+    F.sph(.19,0,35.89,2.24,5,f?11:10,{...mark,sx:3.43,sz:.59,sy:f?1:.64,w:8,h:4});
+    F.sections([[38.83,2.16,2.53,-.07],[39.28,2.04,2.39,-.15],[39.96,1.62,1.97,-.23],
+      [40.38,.86,1.16,-.26],[40.53,0,0,-.26]],5,8,hair);
+    F.sph(2.31,0,37.49,-.04,5,8,{...hair,sy:1.28,sz:1.2,p0:2.46,pl:4.5,tl:f?2.36:1.97,w:11,h:6});
+    F.sph(.82,-.63,39.4,1.73,5,8,{opt:9,sy:.84,sx:1.75,rz:.19,w:7,h:4});
+    if(f){
+      for(const s of [-1,1]){
+        F.sph(.85,s*2,37.72,-.12,5,8,{...hair,sy:1.75,sz:1.93,w:6,h:4});
+        F.sph(.73,s*1.9,36.74,-.69,5,8,{...hair,sz:1.92,w:6,h:4});
+        F.sph(.21,s*2.13,36.1,.45,5,7,{opt:16,sy:1.85,w:4,h:3,nh:1});
+      }
+      F.at(0,38.8,0,-.1);
+      F.sph(2.73,0,0,-.18,5,3,{tl:1.63,sy:.86,sz:1.13,w:10,h:4,opt:8});
+      F.lim(2.69,3.05,.15,-.25,0,0,5,3,{seg:10,sz:1.11,opt:8});
+      F.lim(2.65,2.76,.61,.22,0,0,5,1,{seg:10,sz:1.15,opt:8,nh:1});F.at();
+      F.lim(2.72,2.75,39.07,38.72,0,0,5,3,{seg:12,sz:1.09,opt:14});
+      F.sph(.46,1.92,38.94,2.15,5,7,{opt:14,sy:1.43,sz:.55,w:5,h:3});
+    }else{
+      F.at(0,39.1,0,0);
+      F.lim(3.54,3.58,.11,-.07,0,0,5,3,{seg:12,closed:true,sz:1.08,opt:8});
+      F.lim(2.46,2.53,.54,.09,0,0,5,12,{seg:10,sz:1.19,nh:1,opt:8});
+      F.lim(2.39,2.48,1.93,.12,0,0,5,3,{seg:10,sz:1.19,closed:true,opt:1});
+      F.lim(2.03,2.48,2.14,.12,0,0,5,3,{seg:10,sz:1.19,closed:true,opt:2});
+      F.at();
+    }
+  }
+  function periodBody(F,f){
+    // The neckline overlaps the oscillating jaw. The costume is continuous
+    // through the waist, and each joint has a rounded end inside its sleeve.
+    F.lathe([[2.92,32],[1.66,33.37],[1.07,34.22],[1.17,36.14]],0,0,{sx:1,sz:1.02});
+    if(f){
+      F.lathe([[3.97,20.6],[4.01,22.9],[3.06,26.21],[3.38,27.91],[3.88,30.26],[4.04,31.16],[4.29,32.69],[2.49,33.51],[1.35,33.71]],0,1,{sx:1,sz:.76,seg:10});
+      F.lathe([[0,11.15],[5.62,11.26],[5.02,15.47],[4.2,20.67],[4.12,22.89],[3.81,23.23]],10,1,{sx:1,sz:.78,seg:12});
+      F.lim(4.08,4.26,23,22,0,0,0,3,{sz:.8,seg:12});
+      F.sph(.49,1.46,22.53,3.09,0,7,{w:5,h:3,sz:.43,nh:1});
+      // A shallow inset yoke, pearls and a drop at the throat.
+      F.sections([[31.64,.04,.04,3.16],[32.08,1.71,.33,3.01],[32.74,2.59,.61,2.77],
+        [33.46,2.91,.63,1.61],[33.72,1.36,.65,.61]],0,0,{arc:2,seg:6,nh:1});
+      for(let k=-6;k<=6;k++){
+        const t=k/6,x=2.42*Math.sin(t*1.39),y=31.62+1.79*t*t;
+        F.sph(.17,x,y,3.28-1.16*t*t,0,7,{w:4,h:3,nh:1});
+      }
+      F.sph(.31,0,31.21,3.17,0,3,{sy:1.61,sz:.46,w:5,h:3,nh:1});
+      F.box(1,2.32,2.24,-6.09,16.79,.34,8,12,{opt:3});
+    }else{
+      F.lathe([[0,18.31],[4.83,18.42],[4.27,24.41],[4.31,27.2],[4.88,31],[5.01,32.41],[2.91,33.49],[1.4,33.8]],0,1,{sx:1,sz:.71,seg:10});
+      F.sections([[26.88,.04,.01,3.18],[30.98,1.52,.35,3.27],[32.43,2.08,.39,3.34],
+        [33.57,1.97,.35,1.98]],0,7,{arc:2.25,seg:6,nh:1});
+      for(const s of [-1,1]){
+        F.sections([[26.58,.06,.02,3.28,s*.09],[30.83,.76,.23,3.35,s*1.73],
+          [31.41,.31,.13,3.45,s*1.86],[31.63,.78,.11,3.56,s*2.04],
+          [33.45,.81,.17,2.17,s*2.34]],0,15,{arc:2.86,seg:4,opt:19,nh:1});
+        F.pl(.83,.71,s*.58,32.12,3.87,0,3,{opt:10,rz:s*.22});
+      }
+      F.box(.56,4.56,.21,0,29.73,3.52,0,3,{rx:.096,nh:1,opt:11});
+      F.sph(.47,0,32.25,3.91,0,3,{sy:1.18,w:6,h:4,nh:1});
+      for(const s of [-1,1])F.sections([[31.72,.04,.02,3.87,s*1.16],[32.31,.51,.12,3.86,s*1.02],
+        [33.57,.63,.16,2.46,s*.96]],0,7,{arc:2.67,seg:4,nh:1});
+      F.lim(1.42,1.79,34.14,33,0,0,0,7,{seg:8,closed:true});
+      for(const y of [22,24.3,26.6])F.dot(.17,0,y,3.38,0,3);
+    }
+    for(const s of [-1,1]){
+      const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*(f?4.42:5.04),leg=s*(f?1.88:2.03);
+      F.lim(f?1.55:2.16,f?1.08:1.84,20.92,9.93,leg,0,th,2,{sz:1.19});
+      const calf=f?[[.67,1.36],[.65,3.7],[1.18,7.61],[1,10.42],[1.12,11.44]]:
+        [[1.77,1.55],[1.92,1.97],[1.76,4.56],[1.87,10.63],[1.77,11.33]];
+      F.lathe(calf,sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6});
+      F.sections([[.1,1.02,2.56,1.05,leg],[.32,f?1.15:1.32,2.75,1.05,leg],
+        [1.03,1.14,2.66,1,leg],[1.53,.93,1.72,.38,leg],[1.98,.68,1.05,-.24,leg]],
+        sh,4,{seg:8});
+      F.sph(1,leg,1.53,-.24,sh,4,{sx:1,sy:1.22,sz:1.24,w:5,h:3});
+      const r=f?1.04:1.37;
+      // Carry the sleeve over the deltoid without a separate ball joint.
+      F.sections([[f?29.41:24.4,r*(f?1.13:.85),r*.99,0,x],
+        [30.48,r*1.14,r*1.16,0,x],[31.79,r*1.14,r*1.19,0,x-s*.11],
+        [32.73,r*.94,r*.95,0,x-s*.38],[33.23,r*.47,r*.49,0,x-s*.8],
+        [33.33,0,0,0,x-s*1.16]],ua,1,{seg:8});
+      if(f){
+        F.lim(r*1.01,r*.85,30.13,24.4,x,0,ua,0);
+        F.lim(1.19,1.04,30.13,24.52,x,0,ua,1,{opt:15});
+      }
+      F.sph(.88*r,x,24.8,0,fa,f?0:1,{w:5,h:3});
+      F.lathe([[f?.6:1,18.79],[f?.63:1.11,20.48],[r*.96,23.2],[r*.88,25.31]],fa,f?0:1,{x,sx:1,sz:1,seg:6});
+      F.lim(f?.8:.95,f?.8:.93,19.51,18.79,x,0,fa,f?3:7);
+      // Thenar mound, thumb and four tapered fingers follow the forearm.
+      F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
+      F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
+      for(let j=0;j<4;j++)F.lim(.24,.145,17.36,15.11+.22*Math.abs(j-1),x-s*.13,(1.5-j)*.396+.09,fa,0,{seg:4,rz:-s*.129,closed:true,nh:1});
+    }
+    periodHead(F,f);
+  }
   function person1927(kind, F){
     const woman=kind==='woman', bather=kind==='bather', kid=kind==='kid', guard=kind==='guard';
-    // Optional clothing and face details share the existing instanced draw.
-    // 8 hat, 9 bare head, 10 bow, 11 necktie, 12 moustache, 13 glasses,
-    // 14 headband, 15 evening sleeves, 16 exposed hair, 17 jacket.
-    if(woman || kind==='man'){
-      for(const side of [-1,1]){
-        F.tor(.81,.075,side*1.09,38,3.77,5,4,{opt:13,nh:1,ts:9});
-        if(woman){
-          F.sph(.34,side*3.36,35.58,.42,5,7,{opt:16,nh:1,w:4,h:3,sy:1.8});
-          F.sph(1.14,side*3.18,37.74,-.28,5,8,{opt:9,sy:1.53,w:5,h:3});
-          F.lim(1.51,1.31,31.2,25.7,side*5.3,0,side<0?3:4,1,{opt:15,seg:5});
-        }else{
-          F.pl(1.05,.31,side*.5,36.14,3.72,5,8,{rz:-side*.26,opt:12});
-          F.pl(1.15,4.75,side*1.63,29.52,3.28,0,12,{rz:-side*.28,opt:17,rx:-.11});
-          F.pl(1.08,.89,side*.65,30.55,3.64,0,3,{opt:10,rz:side*.14});
-        }
-      }
-      F.pl(.7,.11,0,38.07,3.79,5,4,{opt:13});
-    }
-    if(woman){
-      pplLegs(F, {w:0.8, thigh:2, shin:2, shoe:4});                                                       // stockings, and shoes with a strap
-      F.lathe(TORSO_F, 0, 1, {sx:1.05});                                                                  // the dress: a straight bodice
-      F.lathe(SKIRT, 10, 1, {sx:1.08, sz:0.86});                                                          // ... a drop waist, a skirt to the knee
-      F.lim(4.12,4.18, 19.9, 18.4, 0,0, 0,3, {seg:8, sx:1.08, sz:0.8});                       // the sash at the hip (the hat's colour)
-      pplArms(F, {w:0.8, x:5.3, up:0, fore:0, cap:1});
-      F.lim(1.42,1.6, 34.6, 32.2, 0,0.1, 0,0);                                                            // the neck
-      F.at(0,32.6,0.4, 0.75); F.tor(2.3,0.32, 0,0,0, 0,7, {arc:Math.PI, rx:Math.PI/2, sx:1.1, sy:1.5, opt:4, nh:1}); F.at();   // a long string of pearls
-      F.box(1.0,2.4,2.3, -6.1,16.5,0.3, 8,12, {opt:3});                                               // a handbag on her wrist
-      pplHead(F, {r:3.4, lips:1});
-      pplHair(F, {wide:1.08, drop:0.71, gap:0.74, top:0.3});                                              // bobbed, under the hat
-      F.at(0,38.55,-0.05, -0.2); F.sph(4.0, 0,0,0, 5,3, {tl:Math.PI*0.56, sx:0.98, sy:0.97, w:9, h:3, opt:8});   // a cloche, down to the brows
-      F.lim(4.18,4.65, 0.15,-0.75, 0,0, 5,3, {seg:10,opt:8}); F.lim(4.06,4.06, 0.95,0.2, 0,0, 5,12, {seg:10, nh:1,opt:8}); F.at();
-      F.lim(3.92,4.02,39.76,39.1,0,0,5,3,{seg:10,opt:14});
-      F.sph(.8,2.32,39.38,3,5,7,{opt:14,sy:1.24,sz:.4,w:5,h:3});
-      F.sph(1.15,-1.56,39.93,2.72,5,8,{opt:9,sy:.84,w:5,h:3});
-      return; }
+    if(woman||kind==='man')return periodBody(F,woman);
     if(bather || guard){
       pplLegs(F, {w:0.92, thigh:2, hem:16.4, low:0, shin:0, shoe:-1});                                    // the legs of the suit, then bare
       F.lathe([[0,15.9],[4.05,16.0],[4.0,18.6],[3.8,20.8],[0,20.9]], 0, 2, {sx:1.1, sz:0.76});            // the trunks
@@ -141,19 +241,6 @@
       pplHead(F, {r:3.45}); pplHair(F, {});
       F.lim(4.6,4.6, 40.9,40.3, 0,0, 5,3, {seg:10, closed:true}); F.lim(3.5,3.7, 42.0,40.6, 0,0, 5,3, {seg:9, closed:true}); F.lim(3.72,3.72, 41.05,40.45, 0,0, 5,13, {seg:9, nh:1});   // a sailor's cap
       F.at(); return; }
-    // a man: a jacket, a white shirt and a tie, wide trousers; a straw boater, or a felt hat if it is not straw
-    pplLegs(F, {thigh:2, shin:2, shin1:1.95, shin2:1.75, shoe:4});
-    F.lathe(TORSO_M, 0, 1, {sx:1.12});
-    F.at(0,29.6,3.02, -0.22); F.lim(1.65,0.05,2.0,-2.6, 0,0, 0,7, {seg:3, ry:Math.PI, sz:0.3, closed:true}); F.at();   // the shirt front
-    F.box(0.95,5.2,0.36, 0,27.9,3.42, 0,5, {rx:-0.1, nh:1,opt:11}); F.pl(1.15,0.9, 0,30.85,3.22, 0,5, {rx:-0.3});   // the tie and its knot
-    F.lim(1.78,1.9, 33.7, 32.3, 0,0.15, 0,7, {seg:7, nh:1});                                                    // the collar
-    pplArms(F, {up:1, fore:1, cuff:7});
-    F.lim(1.45,1.62, 34.6, 32.2, 0,0.1, 0,0);
-    F.lim(0.26,0.26, 18.4,0.6, 5.6+0.55,1.3, 9,4, {seg:4, opt:5});                                       // a walking stick
-    pplHead(F, {}); pplHair(F, {});
-    F.sph(1.5,-1.12,40.32,1.32,5,8,{sx:1.6,sy:.96,rz:.12,opt:9,w:6,h:3});
-    F.lim(5.85,5.85, 40.55,40.0, 0,0, 5,3, {seg:10, closed:true,opt:8}); F.lim(4.02,4.02, 41.3,40.45, 0,0, 5,12, {seg:9, nh:1,opt:8});   // the brim and the band
-    F.lim(3.85,3.95, 43.0,40.3, 0,0, 5,3, {seg:9, closed:true, opt:1}); F.lim(3.25,4.0, 43.5,40.3, 0,0, 5,3, {seg:7, closed:true, opt:2});   // a boater's crown, or a fedora's
   }
   // where one stands now and which way it faces: its walk, its swim, the crowd parting for the lens, the room it leaves a
   // bird standing on the boards (the figure and its shadow on the ground both ask)
@@ -187,11 +274,22 @@
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uFeatured; attribute vec4 aAct; attribute vec3 aAim;
+  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying float vGd;
   `+PPL_WHERE;
   // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair rgb and one-based speaker ID)
   // Poses: 0 standing, 1 walking, 2 sitting on a seat, 3 waving, 4 swimming, 5 playing, 6 lying in the sun, 7 sitting on the sand
+  // Complementary coverage for the two resolutions. Pixel ownership is
+  // deterministic, and opaque depth still works under hats and spectacles.
+  const PPL_COVERAGE=`
+    uniform float uFaceMix;
+    float faceRank(){
+      vec2 ij=mod(floor(gl_FragCoord.xy),4.);
+      vec2 a=mod(ij,2.),b=floor(ij*.5);
+      return (4.*(2.*abs(a.x-a.y)+a.y)+2.*abs(b.x-b.y)+b.y+.5)/16.;
+    }
+  `;
+  const PPL_FACE_MASK='if(vPC.a<0. && faceRank()<uFaceMix)discard;';
   const PPL_VTX=()=>`{
     float hd; vec2 pos=pplWhere(hd);
     float pose=aMove.w, L=aMove.x, ph=aMove.z;
@@ -238,7 +336,7 @@
       else if(acwId<10.5){ float c=abs(sin(beat*9.0)); armL=mix(armL,-1.0,o); armR=mix(armR,-1.0,o); elL=mix(elL,-0.9,o); elR=mix(elR,-0.9,o); armZL=mix(armZL,0.05+0.35*c,o); armZR=mix(armZR,-0.05-0.35*c,o); bodyY+=o*0.8*abs(sin(beat*4.5))*(1.0-sit); }
       else if(acwId<11.5){ float k=1.0-smoothstep(0.0,1.2,ta), u=0.35+0.65*k; armZL=mix(armZL,-2.5,o*u); armZR=mix(armZR,2.5,o*u); elL=mix(elL,-0.4,o); elR=mix(elR,-0.4,o); bodyY+=4.0*(1.0-sit)*sin(clamp(ta*7.0,0.0,3.14159)); }
       else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(beat*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
-      else if(acwId<13.5){ armR=mix(armR,-0.55,o); elR=mix(elR,-1.95,o); armZR=mix(armZR,-0.25,o); }
+      else if(acwId<13.5){ armR=mix(armR,-0.43,o); elR=mix(elR,-2.36,o); armZR=mix(armZR,0.05,o); elZR=mix(elZR,-.66,o); }
       else { armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); } }
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z;
@@ -252,7 +350,7 @@
       opt<10.5 ? float(style==2.0) : opt<11.5 ? float(style!=2.0) :
       opt<12.5 ? float(detail==1.0 || detail==3.0) : opt<13.5 ? float(detail==2.0 || detail==5.0) :
       opt<14.5 ? float(style==2.0) : opt<15.5 ? float(style!=0.0) :
-      opt<16.5 ? 1.0-hat : float(style!=1.0);
+      opt<16.5 ? 1.0-hat : opt<17.5 ? float(style!=1.0) : 1.0;
     float bw=shape.x>0.0 ? shape.x : 0.92+0.28*h2*h2;                                                                              // (stout or slight)
     vec3 p=bp, n=hn; float part=aPS.x;
     if(show<0.5) p=vec3(0.0,26.0,0.0);
@@ -263,35 +361,39 @@
       p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0; }
     else if((part>2.5 && part<4.5) || (part>7.5 && part<9.5)){                                             // an arm: the elbow, then the shoulder
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?0.0:elZR, sx=(lf?-5.6:5.6)*bw;
+      if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0?5.04:4.42)*bw;
       if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
       p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
     else if(part>4.5 && part<5.5){
       if(shape.x>0.0){
         p.x*=1.0+(shape.x-1.0)*.52;
-        p.y=33.5+(p.y-33.5)*(.5+.5*shape.y);
+        float base=opt>=8.0?37.45:33.5;
+        p.y=base+(p.y-base)*(.5+.5*shape.y);
       }
       if(aHr.w==uSpeaker.x){
         headP+=uSpeaker.y;
-        if(aPS.y==10.0 || aPS.y==11.0) p.y+=(bp.y-35.55)*uSpeaker.z*5.0;
+        if(aPS.y==10.0 || aPS.y==11.0) p.y+=(bp.y-(opt==18.0?35.89:35.55))*uSpeaker.z*5.0;
       }
-      p.y-=33.5; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=33.5; }
+      float pivot=opt>=8.0?35.54:33.5;
+      p.y-=pivot; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.y+=pivot; }
     else if(part>9.5){                                                                                     // a skirt: over the knees when she sits; it sways as she walks
       float k=lap*smoothstep(-3.0,3.0,p.z)*clamp((19.6-p.y)/3.0,0.0,1.0), a=0.5*(legL+legR)*k;
       p.z*=1.0-0.5*k; p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0;
       p.x+=walk*sin(wph)*0.3*max(0.0,19.0-p.y)/9.0; }
     p.y+=bodyY; vGd=lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0);
     if(lie>0.5){ p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=3.0; }
-    p*=aSk.w*smoothstep(32.0,78.0,length(cameraPosition-wp0-vec3(0.0,22.0,0.0)));   // (one who comes right up to the lens steps out of the picture, rather than fill it)
+    p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
-    if(aHr.w==uFeatured){ p=vec3(0.0); n=vec3(0.0,1.0,0.0); }
     bp=p+wp0; hn=n;
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=aPS.y, fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
     else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr.rgb;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
-    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else c=vec3(0.72,0.86,1.0);
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else c=aC1*.48+vec3(.008);
+    if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
+    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    if(opt==18.0 && aHr.w==uFaceId)vPC.a=-1.;
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
@@ -303,16 +405,16 @@
     float jump=step(4.5,pose)*step(pose,5.5)*abs(sin(uT*5.0+ph*31.0));
     vec3 p=bp; vR=length(bp.xz);
     p.x*=5.4*(1.0-0.35*jump); p.z*=(4.6+gsit*3.0+lie*15.0)*(1.0-0.35*jump); p.z+=gsit*4.0-lie*18.0;
-    p*=aSk.w*smoothstep(32.0,78.0,length(cameraPosition-wp0-vec3(0.0,22.0,0.0)))*(1.0-hide);
+    p*=aSk.w*(1.0-hide);
     p.xz=acwR(p.xz,-hd); p.xz-=normalize(BW_LV.xz+vec2(1e-4))*2.4*aSk.w*(1.0-hide);
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uFeatured:{value:0}, uSpeaker:{value:new T.Vector3()}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n',
-      frag:`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, vPC.a*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+    PPL.u={ uFaceId:{value:0}, uFaceMix:{value:0}, uSpeaker:{value:new T.Vector3()}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.mf=mat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying float vGd;\n'+PPL_COVERAGE,
+      frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6))); c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), inkW:0.85, ink:0.0021, inkMax:3.0, inkMin:0.11});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
@@ -422,6 +524,7 @@
       const hg=new T.InstancedBufferGeometry(), hb=hulls[kind]; hg.index=hb.index;
       for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr','aAct','aAim']) hg.setAttribute(a, g.getAttribute(a));
       hg.instanceCount=n; hg.boundingSphere=g.boundingSphere.clone();
+      if(kind==='woman'||kind==='man')crowdView.bind(list,g,hg);
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h); }
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
@@ -437,6 +540,54 @@
       const m=new T.Mesh(g, PPL.ms); m.name='acw-pplsh-'+k; m.renderOrder=-1; add(m); PPL.meshes.push(m); }
     W.stats.people=PPL.rec.length;
   }
+  // Keep the placement and action records in their original order. Copy only
+  // visible rows into the draw buffers, shared by the colour and ink passes.
+  const crowdView=(()=>{
+    const batches=[],frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(),p={};
+    function bind(list,fill,ink){
+      const copies=[],source=new T.InstancedBufferGeometry();
+      for(const [key,a] of Object.entries(fill.attributes)){
+        if(!a.isInstancedBufferAttribute)continue;
+        source.setAttribute(key,a);
+        const draw=new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize);
+        draw.setUsage(T.DynamicDrawUsage);fill.setAttribute(key,draw);ink.setAttribute(key,draw);
+        copies.push({src:a,dst:draw});
+      }
+      for(const q of list)q.gA=source;
+      batches.push({list,fill,ink,copies,ids:new Int32Array(list.length).fill(-1)});
+    }
+    function tick(){
+      if(!batches.length)return;
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      for(const {list,fill,ink,copies,ids} of batches){
+        let n=0,changed=false;
+        for(let i=0;i<list.length;i++){
+          const q=list[i];
+          pplPos(q,p);
+          sphere.center.set(p.x,p.y+21*q.sc,p.z);
+          // Both lens and bird separation, the full figure and gesture reach.
+          sphere.radius=60+38*q.sc;
+          if(!frustum.intersectsSphere(sphere))continue;
+          if(ids[n]!==i){ids[n]=i;changed=true}
+          n++;
+        }
+        fill.instanceCount=ink.instanceCount=n;
+        for(const c of copies){
+          const {src,dst}=c;
+          if(!changed&&c.version===src.version&&n<=c.uploaded)continue;
+          if(!n)continue;
+          const m=src.itemSize;
+          for(let j=0;j<n;j++){
+            const offset=ids[j]*m;
+            for(let k=0;k<m;k++)dst.array[j*m+k]=src.array[offset+k];
+          }
+          c.version=src.version;c.uploaded=n;dst.updateRange.count=n*m;dst.needsUpdate=true;
+        }
+      }
+    }
+    return {bind,tick,clear(){batches.length=0}};
+  })();
   // the rolling chairs themselves (wicker, a hood, two wheels and a push bar), moved along with the people in them
   function buildChairs(){
     if(!W.chairs || !W.chairs.length) return;

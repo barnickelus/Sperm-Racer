@@ -22,9 +22,20 @@ Start with Mabel or use `boardwalk-casting.html?actor=harold`. Select **Gesture*
 
 The original Three.js WebGL figures in `g_player.js` share anatomical landmarks, shaped cross sections and 14 rigid parts. A shader adjusts the lips, eyelids, gaze, brows and finger curl. The jaw follows the audio envelope. Speech has no phoneme timing. The models use no external body meshes, anatomy solver or physics simulation. Some intersections are possible at extreme poses and body sizes.
 
-In 1927 and 1929, `g_focus.js` uses the existing neighborhood index and screen projection to promote at most one nearby standing or walking adult in a standard outfit. The active speaker takes priority. This is a distance and framing test, so buildings can obscure the selected pedestrian. The original instance and outline collapse together only once the replacement is ready. Its shadow stays in the crowd pass. The camera, bird separation, clothing colors, action clock and voice come from the same person. The illustrated speech portrait remains available. See `srWorld.closeup` for the current ID, action, part and triangle counts.
+In 1927 and 1929, `g_focus.js` uses the neighborhood index and screen projection to select at most one nearby standing or walking adult in a standard outfit. The active speaker takes priority. Buildings can obscure the selected pedestrian. The instance keeps the body, clothing, silhouette, hair, accessories and shadow throughout. Lens avoidance shifts people aside at their original scale. The detailed face uses the same position, stride, reaction and head transforms as the crowd. See `srWorld.closeup` for the ID, gesture, part and triangle counts.
 
-Run `node tools/atlantic-city/check-figure.mjs` after rebuilding. It checks both detail levels, six gestures, speaker handoff, era and interior filters, and disposal. For frame timing, measure on the target device while approaching the crowd, turning the camera, and switching speakers.
+[Mote](https://github.com/3merillon/mote) inspired the gradual change in detail. Complementary pixel masks fade the face in over 145 ms and out over 95 ms while keeping depth writes. [Bob](https://github.com/Bndrwe/bob) inspired the numeric checks alongside visible renders. Neither project is a runtime dependency.
+
+![Each row shows one pedestrian at crowd detail, in focus, and reacting](boardwalk-poses.png)
+
+Run `node tools/atlantic-city/check-figure.mjs` after rebuilding. It checks figure construction, six gestures, speaker handoff, visibility, era and interior filters, and disposal. To reproduce the sheet on an EGL host with Node, Python 3 and ModernGL installed, run from the repository root.
+
+```sh
+node tools/atlantic-city/render-boardwalk.mjs poses.png -20
+node tools/atlantic-city/render-boardwalk.mjs faces.png 24 face --touch
+```
+
+Use degrees to orbit, `face` for a tight crop, and `--touch` for the mobile crowd mesh. The audit reuses the Character X-ray sheet writer, actual meshes and animation shaders. It renders with a fixed scale and neutral body lighting without game outlines. For each pose it compares the focused and ordinary frames below world height 33.6 and checks that every pixel at half coverage comes from one of the two frames. It tests two example adults at unit scale. Measure frame timing separately on the target device while approaching the crowd, turning and switching speakers.
 
 ### Recording banks
 
