@@ -19,10 +19,26 @@ h1{font:clamp(40px,6vw,78px)/1.08 Bodoni,Georgia,serif;margin:25px 0 30px;letter
 h1 i{color:var(--gold)}
 .grid{display:grid;grid-template-columns:42% 1fr;gap:6%}
 .portrait{position:relative;border:1px solid var(--gold);padding:6px;box-shadow:0 15px 40px #0005;background:#18191b}
-#picture{aspect-ratio:400/460;overflow:hidden;background:#2a2523}
+#picture{position:relative;aspect-ratio:400/460;overflow:hidden;background:
+ radial-gradient(circle at 87% 34%,#ffde97aa 0 1%,transparent 4%),
+ radial-gradient(circle at 92% 29%,#ffc99d9c 0 1.5%,transparent 4.8%),
+ radial-gradient(circle at 84% 25%,#ffdaa1a8 0 1%,transparent 4.5%),
+ radial-gradient(circle at 10% 63%,#fff4b8a8 0 2%,transparent 7%),
+ radial-gradient(circle at 20% 64%,#ffd579ab 0 1%,transparent 5%),
+ radial-gradient(ellipse at 20% 55%,#bd8767,transparent 45%),
+ radial-gradient(ellipse at 75% 16%,#76513b,transparent 40%),
+ linear-gradient(110deg,#39242a,#10151a 48%,#4c3131 67%,#14151a)}
+#picture canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+#picture canvas:active{cursor:grabbing}
+#views{margin:12px 0 5px;gap:5px}
+#views button{padding:9px 4px;flex:auto}
+#views button[aria-pressed=true]{background:#e3bd7b;color:#14151a}
+#turning{margin:8px 0;gap:8px}
+#turning button{font:14px Georgia;padding:6px 10px}
+[hidden]{display:none!important}
 svg{width:100%;height:auto;display:block}
-.silver svg{filter:grayscale(1) contrast(1.09)}
-#picture:after{content:'';position:absolute;inset:7px;background:radial-gradient(ellipse at center,transparent 50%,#120b1040);pointer-events:none}
+.silver{filter:grayscale(1) contrast(1.09)}
+#picture:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,#120b1040);pointer-events:none}
 #film{position:absolute;right:16px;bottom:16px;background:#111a;color:white;border-color:#fff6;font-size:11px;padding:8px}
 .name{margin:14px 0 0;text-align:center}
 #who{font:italic clamp(28px,3vw,38px)/1.1 Bodoni,Georgia,serif}
@@ -57,7 +73,7 @@ summary{font:italic 21px Bodoni;color:#efd69d;cursor:pointer}
 footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;letter-spacing:1px;font-size:11px}
 @media(prefers-reduced-motion:no-preference){.ac-lids{animation:blink 4.3s infinite}@keyframes blink{0%,52%,56%,100%{transform:scaleY(1)}54%{transform:scaleY(.07)}}}
 @media(max-width:840px){main{width:96vw;padding-inline:7px}.grid{gap:4%;grid-template-columns:40% 1fr}.options{gap:9px}select{padding:10px 5px;font-size:16px}.actions{gap:8px}header{font-size:11px}.name button{padding:6px 9px}.micro,label,legend,#identity{letter-spacing:.8px}}
-@media(max-width:660px){main{padding-top:14px}header{letter-spacing:.5px;padding-bottom:10px}h1{margin:13px 0 16px;font-size:clamp(29px,8.8vw,46px);text-align:center}.grid{display:block}.portrait{max-width:min(75vw,32vh);margin:auto}.name{margin:8px auto 16px;max-width:350px}#who{font-size:26px}#identity{font-size:10px}fieldset{margin:13px 0 0}#express button{padding:7px 3px;font-size:15px}.line{margin:10px 0}.quote{min-height:80px;padding:0 0 8px}blockquote{font-size:24px;margin:6px 0}.actions{margin-top:10px}footer{font-size:10px}#film{font-size:10px;padding:5px}#play{padding:10px;min-width:130px}.options label{font-size:10px}}
+@media(max-width:660px){main{padding-top:14px}header{letter-spacing:.5px;padding-bottom:10px}h1{margin:13px 0 16px;font-size:clamp(29px,8.8vw,46px);text-align:center}.grid{display:block}.portrait{max-width:min(85vw,40vh);margin:auto}.name{margin:8px auto 16px;max-width:350px}#who{font-size:26px}#identity{font-size:10px}fieldset{margin:13px 0 0}#express button{padding:7px 3px;font-size:15px}.line{margin:10px 0}.quote{min-height:80px;padding:0 0 8px}blockquote{font-size:24px;margin:6px 0}.actions{margin-top:10px}footer{font-size:10px}#film{font-size:10px;padding:5px}#play{padding:10px;min-width:130px}.options label{font-size:10px}}
 </style></head>
 <body><main>
 <header><span>Atlantic City &nbsp;◆&nbsp; 1927</span><a href="atlantic-city.html">Enter the game ↗</a></header>
@@ -65,6 +81,9 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;letter-
 <div class="grid">
 <section aria-label="Character">
 <div class="portrait"><div id="picture" class="silver" role="img"></div><button id="film">Show color</button></div>
+<div class="looks" id="views" role="group" aria-label="Camera"><button>Close-up</button><button>Gesture</button><button>Full</button><button>Drawing</button></div>
+<div class="line" id="turning"><label for="turn">Turn</label><input id="turn" type="range" min="-180" max="180" value="13"><button id="front">Front</button></div>
+<p id="fallback" hidden>Showing the drawing because 3D is unavailable in this browser.</p>
 <div class="name"><button id="prev" aria-label="Previous character">←</button><div><div id="who"></div><small id="identity"></small></div><button id="next" aria-label="Next character">→</button></div>
 </section>
 <section aria-label="Audition">
@@ -77,6 +96,7 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;letter-
 <details open><summary>Character details</summary>
 <div class="looks"><button id="face">Face</button><button id="hair">Hair</button><button id="dress">Outfit</button><button id="extra">Accessories</button></div>
 <div class="line"><label for="age">Age</label><input id="age" type="range" min="19" max="82"><output id="years" for="age"></output></div>
+<div class="line"><label for="size">Build</label><input id="size" type="range" min="83" max="121"><output id="build" for="size"></output></div>
 <div class="options details"><label>Enneagram<select id="ennea"></select></label><label>Myers-Briggs<select id="letters"></select></label></div>
 </details>
 </section></div>
@@ -86,6 +106,8 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;letter-
 const BANTER=[],BANTER_29=[];
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),Y29=()=>false,Y89=()=>false,TODAY=()=>false;
 </script>
+<script src="three.min.js"></script>
+<script src="tools/atlantic-city/g_player.js"></script>
 <script src="tools/atlantic-city/g_mind.js"></script>
 <script src="tools/atlantic-city/g_drives.js"></script>
 <script src="tools/atlantic-city/g_voice_tone.js"></script>
@@ -97,6 +119,68 @@ const scenarios=[['Curious','stare','Well, look at that.'],['Delighted','clap','
 const palettes=[['#f0c3a6','#271e22','#84303c','#ce9669'],['#c88459','#261b1c','#304658','#ba7346'],['#8f5338','#23181c','#20544d','#d3a369'],['#e3ac84','#673322','#634053','#c89757'],['#ad7452','#39303a','#7c392f','#bfa467'],['#f1c8a8','#846338','#39565b','#cc9356']];
 const portrait=by('picture'),voice=by('voice'),mood=by('mood'),power=by('power'),same=by('same'),play=by('play'),msg=by('message');
 let a,pal,D,idx=0,scene=0,serial=0,locked=scenarios[0][2],ctx,src,vol,table;
+// The audition uses one transparent stage and swaps only its geometry.
+const T=window.THREE, views=by('views'),turn=by('turn');
+let stage,cam,renderer,rig,modelKey,view=0,target=.22,angle=.22,jaw=0,lastFrame=-1,awake=0;
+function wake(){awake=performance.now()+1800}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(ms){
+ requestAnimationFrame(frame);
+ if(!rig||view===3||document.hidden)return;
+ const dt=ms-lastFrame;
+ const turning=Math.abs(target-angle)>.003;
+ if(!src&&!turning&&lastFrame>=awake)return;
+ if(dt<(src||turning?30:52))return;
+ lastFrame=ms;
+ const w=portrait.clientWidth,h=portrait.clientHeight;
+ if(!w||!h)return;
+ const c=renderer.domElement;
+ if(c.width!==Math.floor(w*renderer.getPixelRatio())||c.height!==Math.floor(h*renderer.getPixelRatio())){
+   renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ }
+ angle+=(target-angle)*(reduced?1:Math.min(1,dt*.014));
+ rig.root.rotation.y=angle;
+ // Settle into an open-eyed still between auditions.
+ const time=reduced?0:(src?ms:Math.min(ms,awake))*.001;
+ rig.pose(time,D,scenarios[scene][1],jaw,0,0,-.12*Math.sin(angle),0);
+ if(!src&&ms>=awake)rig.uniforms.motion.value.y=0;
+ const y=[153,134,85][view],z=[65,122,276][view];
+ cam.position.set(0,y,z);
+ renderer.render(stage,cam);
+}
+function mount(){
+ if(!T)throw Error('Three.js unavailable');
+ renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(1.65,window.devicePixelRatio||1));
+ stage=new T.Scene();cam=new T.PerspectiveCamera(39,400/460,1,500);
+ const canvas=renderer.domElement;let drag;
+ canvas.onpointerdown=e=>{drag=[e.clientX,target];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{
+   if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+   target=clamp(drag[1]+(e.clientX-drag[0])*Math.PI*2/canvas.clientWidth,-Math.PI,Math.PI);
+   turn.value=target*180/Math.PI;
+ };
+ canvas.onlostpointercapture=()=>{drag=null};
+ turn.oninput=()=>target=turn.value*Math.PI/180;
+ by('front').onclick=()=>{target=0;turn.value=0};
+ requestAnimationFrame(frame);
+}
+window.addEventListener('resize',wake);
+function display(){
+ wake();
+ if(view===3)portrait.innerHTML=acCameo.portrait(a,D,pal);
+ else{
+   const key=JSON.stringify([a.fem,a.age,a.size,a.face,a.style,a.hair,a.detail,a.brow,a.part,a.eyes,a.nose,a.jaw,a.energy,pal]);
+   if(modelKey!==key){
+     rig?.dispose();rig=acFigure.make(T,a,pal);stage.add(rig.root);modelKey=key;
+   }
+   if(renderer.domElement.parentNode!==portrait)portrait.replaceChildren(renderer.domElement);
+ }
+ by('turning').hidden=view===3;
+ [...views.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+}
+[...views.children].forEach((b,i)=>b.onclick=()=>{view=i;update()});
+try{mount()}catch(err){view=3;views.hidden=true;by('fallback').hidden=false}
 const option=(el,text,n)=>el.add(new Option(text,n));
 acCasting.voices.forEach(([key,title],i)=>option(voice,String(i+1).padStart(2,'0')+' · '+title,i));
 acCasting.ranges.forEach(([title],i)=>option(mood,title,i));
@@ -112,18 +196,21 @@ function choose(n){
  a.preset=3*((j%4)*2+(f?1:0))+(j%3);
  a.style=(idx+Math.floor(idx/4))%4; a.detail=(idx+Math.floor(idx/6))%6; a.temper=(idx+1)%12;
  if(idx===0)Object.assign(a,{age:28,hair:0,style:0,face:100,size:98,brow:.5,nose:.52,jaw:.52,part:.14,eyes:.58,e:7,mb:'ENFP',temper:6});
+ if(idx===1)Object.assign(a,{age:41,hair:0,style:1,face:100,size:103,brow:.56,nose:.57,jaw:.68,part:.3,eyes:.58,e:1,mb:'ISTJ',temper:0});
+ by('size').value=a.size;
  pal=palettes[(idx+Math.floor(idx/6))%palettes.length].slice();
  if(a.age>60)pal[1]='#797473';
  by('who').textContent=NAMES['27'][f?'f':'m'][j%12];
  by('age').value=a.age;by('ennea').value=a.e;by('letters').value=a.mb;voice.value=a.preset;mood.value=a.temper;
  update();
 }
+let pendingLook;
 function update(){
- stop();a.temper=+mood.value;a.preset=+voice.value;a.age=+by('age').value;a.e=+by('ennea').value;a.mb=by('letters').value;
+ clearTimeout(pendingLook);stop();a.size=+by("size").value;by("build").textContent=a.size+"%";a.temper=+mood.value;a.preset=+voice.value;a.age=+by('age').value;a.e=+by('ennea').value;a.mb=by('letters').value;
  D=acCasting.feeling(a,drvFeel(a.e,a.mb,null,[]),scenarios[scene][1],power.value/100);
  by('amount').textContent=power.value+'%';by('years').textContent=a.age;
  by('identity').textContent=a.mb+'  /  Type '+a.e+'  /  Age '+a.age;
- portrait.innerHTML=acCameo.portrait(a,D,pal);
+ display();
  portrait.setAttribute('aria-label',by('who').textContent+' · '+scenarios[scene][0]);
  [...by('express').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===scene));
  by('reading').textContent='“'+reading()+'”';
@@ -131,14 +218,23 @@ function update(){
 by('prev').onclick=()=>choose(idx-1);by('next').onclick=()=>choose(idx+1);
 by('roll').onclick=()=>choose(1+Math.floor(Math.random()*2399));
 by('film').onclick=()=>{by('film').innerText=portrait.classList.toggle('silver')?'Show color':'Silver screen'};
-by('face').onclick=()=>{for(const k of ['jaw','brow','part','eyes','nose'])a[k]=Math.random();a.face=84+Math.floor(Math.random()*33);a.size=83+Math.floor(Math.random()*39);pal[0]=palettes[Math.floor(Math.random()*6)][0];update()};
+by('face').onclick=()=>{for(const k of ['jaw','brow','part','eyes','nose'])a[k]=Math.random();a.face=84+Math.floor(Math.random()*33);pal[0]=palettes[Math.floor(Math.random()*6)][0];update()};
 by('hair').onclick=()=>{a.hair=(a.hair+1)%4;pal[1]=['#211a1e','#965d33','#463333','#8a8178'][a.hair];update()};
 by('dress').onclick=()=>{a.style=(a.style+1)%4;let next=palettes[(idx+a.style+1)%6];pal[2]=next[2];pal[3]=next[3];update()};
 by('extra').onclick=()=>{a.detail=(a.detail+1)%6;update()};
 same.onchange=()=>{if(same.checked)locked=scenarios[scene][2];update()};
-for(const el of [voice,mood,by('ennea'),by('letters'),power,by('age')])el.oninput=update;
+for(const el of [voice,mood,by('ennea'),by('letters'),power])el.oninput=update;
+for(const id of ['age','size']){
+ const slider=by(id);
+ slider.oninput=()=>{
+   stop();clearTimeout(pendingLook);
+   by(id==='age'?'years':'build').textContent=slider.value+(id==='age'?'':'%');
+   pendingLook=setTimeout(update,85);
+ };
+ slider.onchange=update;
+}
 function stop(){
- serial++;if(src){const t=ctx.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setTargetAtTime(0,t,.009);src.stop(t+.05);src=null}
+ wake();jaw=0;serial++;if(src){const t=ctx.currentTime;vol.gain.cancelScheduledValues(t);vol.gain.setTargetAtTime(0,t,.009);src.stop(t+.05);src=null}
  play.innerHTML='▶ &nbsp; Play line';msg.textContent='';
  portrait.querySelector('[data-say]')?.setAttribute('transform','scale(1 .11)');
 }
@@ -173,13 +269,14 @@ play.onclick=async()=>{
    function tick(){
      if(ticket!==serial)return;
      const j=Math.floor(pos(ctx.currentTime-start));let e=0;
-     for(let k=j;k<Math.min(j+960,pcm.length);k+=4)e+=pcm[k]*pcm[k];
-     mouth.setAttribute('transform','scale(1 '+(.11+Math.min(1,Math.sqrt(e/240)*5.5))+')');
+     for(let k=Math.max(0,j);k<Math.min(j+960,pcm.length);k+=4)e+=pcm[k]*pcm[k];
+     jaw=Math.min(1,Math.sqrt(e/240)*5.5);
+     mouth?.setAttribute('transform','scale(1 '+(.11+jaw)+')');
      requestAnimationFrame(tick);
    }
    tick();
  }catch(err){if(ticket===serial){stop();msg.textContent='Could not load this line. Tap Play to retry.'}}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-choose(0);
+choose(new URLSearchParams(location.search).get('actor')==='harold'?1:0);
 </script></body></html>

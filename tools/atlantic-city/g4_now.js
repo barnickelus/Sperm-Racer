@@ -612,6 +612,7 @@
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
   function travel(to){
     const keep=W.me;
+    acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
     for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
     W.era=to || (NOW()?'1927':'now');

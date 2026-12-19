@@ -16,6 +16,18 @@ After changes, run `python3 tools/atlantic-city/build.py index.html` and `node t
 
 Open `boardwalk-casting.html` to audition the same line across presets. Uncheck **Keep this line for comparison** for a different line per reaction. The editor changes the audition only. The game assigns stable identities using the same voice profiles and portrait parts. The 24 presets are three readings per source. Six extra banks contribute 1,676 takes. The audio was generated offline using Kokoro ONNX v1.0 int8, the [v1.0 voice styles](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and a weighted average of the two style vectors at the phoneme count for each line.
 
+### Character studies
+
+Start with Mabel or use `boardwalk-casting.html?actor=harold`. Select **Gesture** to see the hands or **Full** for the entire outfit. Drag horizontally to turn, or use **Turn** and **Front**. **Drawing** uses the illustrated portrait and is the fallback when WebGL is unavailable. Character changes stay in this audition. The 3D view reuses its renderer, pauses between readings, and keeps the same geometry across voice and emotion changes.
+
+The original Three.js WebGL figures in `g_player.js` share anatomical landmarks, shaped cross sections and 14 rigid parts. A shader adjusts the lips, eyelids, gaze, brows and finger curl. The jaw follows the audio envelope. Speech has no phoneme timing. The models use no external body meshes, anatomy solver or physics simulation. Some intersections are possible at extreme poses and body sizes.
+
+In 1927 and 1929, `g_focus.js` uses the existing neighborhood index and screen projection to promote at most one nearby standing or walking adult in a standard outfit. The active speaker takes priority. This is a distance and framing test, so buildings can obscure the selected pedestrian. The original instance and outline collapse together only once the replacement is ready. Its shadow stays in the crowd pass. The camera, bird separation, clothing colors, action clock and voice come from the same person. The illustrated speech portrait remains available. See `srWorld.closeup` for the current ID, action, part and triangle counts.
+
+Run `node tools/atlantic-city/check-figure.mjs` after rebuilding. It checks both detail levels, six gestures, speaker handoff, era and interior filters, and disposal. For frame timing, measure on the target device while approaching the crowd, turning the camera, and switching speakers.
+
+### Recording banks
+
 | Bank | First voice | Second voice | First share | Speed | Enneagram types |
 | --- | --- | --- | ---: | ---: | --- |
 | pier0 | am_liam | bm_george | 78% | 1.01 | 1, 6, 8 |

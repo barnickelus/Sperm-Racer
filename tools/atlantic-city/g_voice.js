@@ -112,7 +112,7 @@
       const who=named || acCasting.voices[actor.preset][0];
       if(!named && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
-               priority,person:named?null:q,actor,poseTime:0,nod:0};
+               priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
@@ -165,6 +165,7 @@
       acCameo.move(active,pose.jaw);
     }
     return {prime,stop,tick,expression,crowdPose,change,
+      get performance(){return active?.person?active:null},
       get busy(){return !!(pending || active);},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
