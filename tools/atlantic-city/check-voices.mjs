@@ -31,7 +31,7 @@ for(const [who,bank] of Object.entries(lines))
   for(const s of Object.values(bank).flatMap(o=>Object.values(o).flat()))
     assert.ok(table[who][s.replace(/^[^|]{1,12}\|/,'')],who+' '+s);
 const game=read('../../atlantic-city.html').toString();
-for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
+for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_air.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
   assert(game.includes(read(p).toString().trim()),'Rebuild after editing '+p);
 new vm.Script(game.slice(game.lastIndexOf('<script>')+8,game.lastIndexOf('</script>')));
 console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and game script checked.');
@@ -40,7 +40,7 @@ console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and g
 // sentence; a rule that fails prints its sentence.
 const tone=read('g_voice_tone.js').toString();
 let clock=0,yields=0;
-const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,VOICE_HZ})',{
+const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,voiceCue,voiceExpress,voicePunch,VOICE_HZ})',{
   performance:{now:()=>++clock},scheduler:{yield:async()=>{yields++;}}
 });
 const rules=[];
@@ -135,8 +135,63 @@ rule('Each of the eight feelings bends the melody of a phrase its own way, never
 for(const [bank,[hz,fem]] of Object.entries(dsp.VOICE_HZ)) for(let i=0;i<400;i++){
   const p=dsp.voiceRange({pitch:.7+.6*((i*7919)%400)/399},bank), heard=hz*p.pitch;
   assert(bank==='sal' || fem ? heard>=149.9 && heard<=265.1 || !fem : heard>=87.9 && heard<=165.1,bank+' '+heard);
+  const raised=(i%5)/4, q=dsp.voiceRange({pitch:.7+.9*((i*7919)%400)/399,raised},bank), top=(fem?265:165)*(1+.25*raised);
+  assert(hz*q.pitch<=top+.1 && hz*q.pitch>=(fem?150:88)-.1,bank+' raised '+hz*q.pitch);
 }
-rule('No man’s voice leaves 88 to 165 Hz and no woman’s leaves 150 to 265 Hz, whatever the feelings ask.',true);
+rule('No man’s speaking voice leaves 88 to 165 Hz and no woman’s leaves 150 to 265 Hz, whatever the feelings ask.',true);
+rule('Only a raised voice (a shout, a shriek) goes above that, and never by more than a quarter.',true);
+// What the words ask for, and what a feeling does to a voice.
+const cue=dsp.voiceCue;
+rule('An exclamation is called out, a question asks, and a trailing-off or a hush is soft.',
+  cue('Scat!').loud>.6 && cue('Scat! Go on! Git!').loud>cue('Scat!').loud && cue('Nice day.').loud===0 &&
+  cue('Where’d he go?').ask===1 && cue('He went where? Oh.').ask===0 && cue('Well…').soft===1 && cue('Shh, he’s listening.').soft===1 && cue('Hot taffy').soft===0);
+const felt=(act,heat=1,text='')=>dsp.voiceExpress(profile({}),{act,heat,cue:cue(text)});
+const plain=profile({}), calm=felt(undefined,0), hot=felt('scold'), afraid=felt('flee'), glad=felt('clap'), cool=felt('shrug');
+rule('With nothing happening a voice keeps within a third of a semitone and 5% of the pace it had.',
+  Math.abs(semis(calm.pitch/plain.pitch))<.34 && Math.abs(calm.stretch/plain.stretch-1)<.05 && calm.tremor===0);
+rule('Anger is the loudest and the sharpest; fear is the highest, the quickest and the breathiest, and it alone shakes.',
+  hot.volume>afraid.volume && hot.volume>glad.volume && hot.edge>afraid.edge && hot.edge>glad.edge &&
+  afraid.pitch>hot.pitch && afraid.pitch>glad.pitch && afraid.stretch>hot.stretch && afraid.air>hot.air && afraid.air>glad.air &&
+  afraid.tremor>.3 && hot.tremor===0 && glad.tremor===0 && cool.tremor===0);
+rule('Delight swings the tune widest; a cool answer is lower, slower, quieter and flatter than a calm one.',
+  glad.spread>hot.spread && glad.spread>=afraid.spread && glad.spread>1.6 &&
+  cool.pitch<calm.pitch && cool.stretch<calm.stretch && cool.volume<calm.volume && cool.spread<calm.spread);
+rule('A strong feeling lifts a voice by two to four semitones, and half the feeling by about half of that.',
+  [hot,afraid,glad].every(p=>semis(p.pitch/plain.pitch)>2 && semis(p.pitch/plain.pitch)<4) &&
+  Math.abs(semis(felt('scold',.5).pitch/plain.pitch)/semis(hot.pitch/plain.pitch)-.56)<.12);
+rule('A line called out with no one provoking it is still lifted: the words alone can raise a voice.',
+  semis(felt(undefined,0,'Hot taffy! Get it hot!').pitch/plain.pitch)>1.2 && felt(undefined,0,'Hot taffy.').raised<.2);
+// The tune of a line: how far apart its quarter and three-quarter points are.
+function heardAt(x,part,about){
+  const n=Math.round(.25*x.length), a=Math.round(part*x.length-n/2);
+  return heardPitch(x.subarray(a,a+n),about);
+}
+{
+  const tune=vowel(105,1.2,.2,undefined,138), was=semis(heardAt(tune,.75,130)/heardAt(tune,.25,113)), mid=heardPitch(tune,121.5);
+  const wide=await dsp.voicePitch(tune,sr,1,null,()=>true,121.5,1.6), flat=await dsp.voicePitch(tune,sr,1,null,()=>true,121.5,.75);
+  const wideBy=semis(heardAt(wide,.75,135)/heardAt(wide,.25,110))/was, flatBy=semis(heardAt(flat,.75,128)/heardAt(flat,.25,115))/was;
+  rule('A stirred voice swings wider and a cool one flatter: the tune of a line widens or narrows by what was asked, within a tenth, about its own middle.',
+    Math.abs(wideBy-1.6)<.16 && Math.abs(flatBy-.75)<.08 && Math.abs(semis(heardPitch(wide,121.5)/mid))<.25 &&
+    wide.length===tune.length && Math.abs(20*Math.log10(rms(wide)/rms(tune)))<3);
+}
+{
+  const asked=dsp.voiceContour({...profile({}),ask:1}), told=dsp.voiceContour(profile({}));
+  let mean=0; for(let i=0;i<=1000;i++) mean+=(asked(i/1000,0)-told(i/1000,0))/1001;
+  rule('A question rises by about three semitones over its last quarter, and the line keeps its average pitch.',
+    Math.abs((asked(1,0)-asked(.74,0))-(told(1,0)-told(.74,0))-2.8)<.01 && Math.abs(mean)<.02);
+  const shake=dsp.voiceContour({...profile({}),tremor:.5});
+  rule('A frightened voice shakes about six times a second, by half a semitone at most.',
+    Math.abs(shake(.5,.25/6.3)-told(.5,.25/6.3)-.5)<.01 && Math.abs(shake(.5,1/6.3)-told(.5,1/6.3))<.01);
+}
+{
+  // Two stressed syllables with a weak one between.
+  const words=new Float32Array(sr); words.set(vowel(120,.25,.22),0); words.set(vowel(120,.25,.07),Math.round(.33*sr)); words.set(vowel(120,.25,.22),Math.round(.66*sr));
+  const hit=dsp.voicePunch(words.slice(),sr,1.4), part=(x,a)=>rms(x.subarray(Math.round((a+.05)*sr),Math.round((a+.2)*sr)));
+  const before=20*Math.log10(part(words,0)/part(words,.33)), after=20*Math.log10(part(hit,0)/part(hit,.33));
+  let most=0,least=9; for(let i=0;i<sr;i++) if(Math.abs(words[i])>.01){ most=Math.max(most,hit[i]/words[i]); least=Math.min(least,hit[i]/words[i]); }
+  rule('Anger lands harder on the stressed syllables: the gap between strong and weak grows by 2 to 5 dB, and nothing is moved by more than 3.5 dB.',
+    after-before>2 && after-before<5 && most<=1.5001 && least>=.6999 && dsp.voicePunch(words,sr,1)===words);
+}
 const padded=new Float32Array(Math.round(1.8*sr)); padded.set(said.subarray(0,sr),Math.round(.3*sr));
 const [from,to]=dsp.voiceSpan(padded,sr);
 rule('Silence at the ends of a recording is cut to 20 ms before the first sound and 80 ms after the last.',
@@ -246,7 +301,8 @@ const env={W,IN,actx,GATE:{},document:{addEventListener(){}},camera:{matrixWorld
     return {ok:true,status:200,json:async()=>table,arrayBuffer:async()=>pack};
   }};
 const fetched=[]; let sent=0, server='ranges';
-const speech=vm.runInNewContext(drivers+'\n'+tone+'\n'+read('g_casting.js')+'\n'+read('g_cameo.js')+'\n'+read('g_voice.js')+'\nacSpeech',env);
+const air=read('g_air.js').toString().split('\nconst acAir=')[0];
+const speech=vm.runInNewContext(drivers+'\n'+tone+'\n'+air+'\n'+read('g_casting.js')+'\n'+read('g_cameo.js')+'\n'+read('g_voice.js')+'\nacSpeech',env);
 const bubble=()=>({pos:[0,0,0],life:3,max:3});
 const local={sc:1,kind:'man',mi:{e:3,lt:'ENTP',fem:false}};
 const line='Swell day for a stroll!',don=Object.keys(table.don)[0];
@@ -296,4 +352,4 @@ rule('From a server that ignores the range the line is cut from the whole pack, 
   first.join()===String(size(pair[0])) && firstFetches===1 && second.join()===String(size(pair[1])) && fetched.length===0);
 rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>!pair.includes(text) && text!==dons[0]))).length===0);
 console.log(rules.length+' rules of the voice chain hold'+(process.argv.includes('--rules')?':\n  '+rules.join('\n  '):
-  ' (age, feeling, pitch, colour, pace, level, mouth, delivery, cancellation, priority). List them with --rules.'));
+  ' (age, feeling, expression, pitch, colour, pace, level, mouth, delivery, cancellation, priority). List them with --rules.'));

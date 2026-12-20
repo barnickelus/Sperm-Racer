@@ -21,7 +21,7 @@
     W.anim.push(dt=>{ const d=new T.Object3D();
       W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?-19:19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
       W.trolB.m.instanceMatrix.needsUpdate=true;
-      W.cars.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir; d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.carB.m.setMatrixAt(i,d.matrix); });
+      W.cars.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir; d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.carB.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
       W.carB.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
     { const g=new T.Group(); add(g);
@@ -226,6 +226,7 @@
     A.band=actx.createGain(); A.band.gain.value=0; const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=140; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3400;
     const pk=actx.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=1200; pk.gain.value=4; A.band.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(A.out);
     A.next=actx.currentTime+0.1; A.step=0; A.on=true;
+    acAir.init();
     }catch(e){ console.warn('acw audio', e); W.au=null; }
   }
   function note(dest, type, f, t, dur, g, o){ const os=actx.createOscillator(), gn=actx.createGain(); os.type=type; os.frequency.setValueAtTime(f,t);
@@ -249,12 +250,12 @@
   function audTick(dt){
     const A=W.au; if(!A) return; const t=actx.currentTime, B=me(), r=B.r, on=!W.mute;
     A.out.gain.setTargetAtTime(on?1:0, t, 0.3);
-    acSpeech.tick();
+    acSpeech.tick(); acAir.tick(dt);
     const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
-    A.surf.gn.gain.setTargetAtTime(0.32*surf*swell, t, 0.2);
+    A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell, t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime(0.07*crowd*acSpeech.duck, t, 0.3); A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     let bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
@@ -263,7 +264,7 @@
     if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
     else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
-    A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
+    A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(!acAir.on && surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
     if(W.trolleys){ for(const tr of W.trolleys){ if(tr.px==null) continue; const d=Math.hypot(tr.px-r.x, tr.pz-r.z); if(d<500 && (!tr.bell || W.t-tr.bell>6)){ tr.bell=W.t; sfxBell(1-d/500); } } }
     if(W.horseSplashT && W.horseSplashT>(A.lastSplash||0)){ A.lastSplash=W.horseSplashT; const d=Math.hypot(W.horseRig.tx-r.x, W.horseRig.tankZ-r.z); if(d<1600){ const k=1-d/1600; for(let i=0;i<14;i++) hit(A.out, t+0.3+i*0.07+Math.random()*0.05, 0.18, 0.12*k, 1200, 'bandpass'); hit(A.out, t, 0.6, 0.3*k, 400, 'lowpass'); } }
   }
@@ -278,4 +279,4 @@
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }

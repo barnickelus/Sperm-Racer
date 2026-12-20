@@ -74,7 +74,9 @@
       const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
       const gain=v.story ? .96 : v.named ? .86*clamp(1-(d-95)/470,0,1)
         : (v.soft ? .32 : .58)*clamp(1-(d-50)/260,0,1);
-      return {pan,gain};
+      // What is far is dull as well as quiet (g_air.js). The story's talk stays clear.
+      const cut=v.story ? 16000 : airCutoff(v.named ? d*.55 : d);
+      return {pan,gain,cut};
     }
     function current(v){
       return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
@@ -88,8 +90,9 @@
       const now=actx.currentTime;
       if(now<v.next) return;
       v.next=now+.05;
-      const {pan,gain}=mix(v);
+      const {pan,gain,cut}=mix(v);
       v.gain.gain.setTargetAtTime(gain,now,.055);
+      v.air.frequency.setTargetAtTime(cut,now,.07);
       if(v.pan) v.pan.pan.setTargetAtTime(pan,now,.07);
     }
     // One voiced rig at a time. The mouth is read off the sound on the audio clock,
@@ -139,10 +142,11 @@
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
-      if(actor) p=acCasting.profile(actor,v.drives);
+      if(actor) p=acCasting.profile(actor,v.drives,text);
       else {
         const [size,face,age]=sizes[who];
-        p=voiceRange(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),who);
+        // The story's cast keep their own manner: the words move them, but less than a passer-by.
+        p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
       }
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
@@ -154,9 +158,10 @@
         if(!valid() || mix(v).gain<.06) return;
         const take=await voicePrepare(audio.getChannelData(0),audio.sampleRate,p,valid,text);
         if(!take || !valid()) return;
-        const {pan,gain}=mix(v); if(gain<.06) return;
+        const {pan,gain,cut}=mix(v); if(gain<.06) return;
         const play=v.play=voicePlay(actx,take,p), src=v.src=play.src;
-        v.gain=actx.createGain(); play.out.connect(v.gain);
+        v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
+        v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
         (v.pan||v.gain).connect(W.au.out);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
@@ -186,6 +191,10 @@
       get busy(){return !!(pending || active);},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
+      get mode(){return mode;},
+      // For the murmur and the overheard talk (g_air.js): which lines a voice has, and one of them.
+      lines(who){return table && table[who] ? Object.keys(table[who]) : null;},
+      clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};

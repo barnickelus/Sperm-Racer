@@ -114,73 +114,67 @@
   const NOW_KIND={ man:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.32?'nhood':q<0.66?'ntee':'nteeh'); },
     woman:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.34?'nleg':q<0.7?'ntank':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
   const PHONE_KINDS=new Set(['ntee','nteeh','ntank','nsun','nkid','nhood','nleg']);
+  // (everyone is on the one figure of the 1927 pair: the same head and face, hands and feet, in the clothes of the year)
   function personPartsNow(kind, F){
-    if(kind==='nhood'||kind==='nleg'||kind==='nsen'||kind==='nsenw') return personPartsMore(kind, F);
-    const fem=kind==='ntank'||kind==='nsun'||kind==='nbikini', bare=kind==='ntrunks'||kind==='nbikini', tee=kind==='ntee'||kind==='nteeh'||kind==='nkid', kid=kind==='nkid';
-    // legs: shorts to the knee (and socks and white sneakers), short shorts, board shorts, or bare to sandals or bare feet
-    if(kind==='nsun') pplLegs(F, {w:0.8, thigh:0, shin:0, shoe:12});
-    else if(kind==='nbikini') pplLegs(F, {w:0.8, thigh:0, shin:0, shoe:-1});
-    else if(kind==='ntank') pplLegs(F, {w:0.8, thigh:2, hem:16.8, low:0, shin:0, shoe:7});
-    else if(kind==='ntrunks') pplLegs(F, {thigh:2, hem:11.4, low:0, shin:0, shoe:-1, bag:0.35});
-    else pplLegs(F, {w:kid?0.95:1, thigh:2, hem:12.6, low:0, shin:0, sock:7, shoe:7, bag:0.2});
-    // the body: a loose T-shirt, a tank top, a sundress, bare (and a bikini)
-    if(tee){ F.lathe([[0,15.6],[4.15,15.7],[4.1,18.2],[0,18.3]], 0, 2, {sx:1.12}); F.lathe(TORSO_M, 0, 1, {sx:1.12, grow:1.04}); }
-    else if(kind==='ntank'){ F.lathe([[0,16.0],[4.0,16.1],[3.85,18.4],[0,18.5]], 0, 2, {sx:1.06}); F.lathe(TORSO_F, 0, 1, {y1:29.8, sx:1.05}); F.lathe(TORSO_F, 0, 0, {y0:29.6, sx:1.05});
-      for(const s of [-1,1]) F.box(1.0,3.0,6.6, s*2.2,30.7,0, 0,1); }
-    else if(kind==='nsun'){ F.lathe(TORSO_F, 0, 1, {y1:29.9, sx:1.05}); F.lathe(TORSO_F, 0, 0, {y0:29.7, sx:1.05}); F.lathe(SKIRT, 10, 1, {sx:1.06, sz:0.84});
-      for(const s of [-1,1]) F.box(0.6,3.0,6.5, s*2.2,30.8,0, 0,1); }
-    else if(kind==='ntrunks'){ F.lathe([[0,15.6],[4.2,15.7],[4.15,18.6],[3.95,20.4],[0,20.5]], 0, 2, {sx:1.12}); F.lathe(TORSO_M, 0, 0, {sx:1.08}); }
-    else { F.lathe(TORSO_F, 0, 0, {sx:1.04}); F.lathe([[0,16.6],[4.0,16.7],[3.85,19.3],[0,19.4]], 0, 2, {sx:1.07}); F.lathe(TORSO_F, 0, 1, {y0:26.9, y1:29.3, open:true, grow:1.05, sx:1.04}); }
-    // arms: short sleeves, or bare
-    if(tee) pplArms(F, {w:kid?0.95:1, up:1, hem:27.6, low:0, fore:0, loose:0.2});
-    else pplArms(F, {w:fem?0.8:1, x:fem?5.3:5.6, up:0, fore:0});
-    F.lim(fem?1.42:1.45, 1.6, 34.6, 32.2, 0,0.1, 0,0);
-    if(!bare && !Y89()) phoneNow(F, fem?5.3:5.6);                                                          // the telephone, in the right hand (up it goes, at a bird; not in 1989)
-    if(tee) F.box(5.8,7.0,2.6, 0,26.4,-4.25, 0,12, {opt:6});                                            // a backpack, for some
-    if(tee) for(const s of [-1,1]) F.box(1.0,0.5,6.2, s*2.5,32.0,-0.2, 0,12, {opt:6});
+    const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
+    const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04, T_M={sx:1,sz:.72,seg:10}, T_F={sx:1,sz:.76,seg:10};
+    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02});
+    if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
+      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); F.lathe(NEO_M,0,1,T_M); F.lim(1.76,2.02,33.98,33.4,0,0,0,15,{seg:8,nh:1});
+      neoLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
+      F.sph(1,0,26.3,-4.55,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5});                                    // a backpack, for some, and its straps
+      for(const s of [-1,1]) F.tor(3.72,.27,s*2.6,29.75,0,0,12,{ry:Math.PI/2,opt:6,ts:10}); }
+    else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
+      const hood=kind==='nhood';
+      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
+      F.lathe([[0,17.5],[4.7,17.6],[4.92,19.0],[4.62,24.4],[4.62,27.2],[5.0,31],[5.06,32.41],[2.98,33.49],[hood?2.05:1.8,33.9]],0,1,{sx:1,sz:.75,seg:10});
+      if(hood){ F.sections([[19.9,2.5,.3,3.36],[22.3,2.2,.3,3.3],[23.1,1.3,.3,3.26]],0,15,{arc:2,seg:6,nh:1});          // its pocket, its strings, the hood down
+        for(const s of [-1,1]) F.box(.17,2.7,.17,s*.6,30.9,3.86,0,7,{nh:1});
+        F.sph(2.35,0,33.35,-2.05,0,1,{sx:1.25,sy:.62,sz:.82,w:8,h:5}); }
+      else { F.lim(1.72,2.3,34.35,32.95,0,0,0,1,{seg:8}); F.box(.2,14.6,.2,0,25.4,3.74,0,7,{nh:1}); }                  // its collar, its zip
+      neoLimbs(F,false,hood?{leg:'long',loose:.85,gather:true,shoe:7,arm:'long',cuff:15}:{leg:'long',loose:.62,shoe:7,arm:'long',cuff:15}); }
+    else if(kind==='ntrunks'){                                                                               // board shorts, bare feet
+      F.lathe(NEO_M_BARE,0,0,T_M); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
+      neoLimbs(F,false,{leg:11.6,loose:.7,arm:0}); }
+    else if(kind==='ntank'){                                                                                 // a tank top, short shorts, sneakers
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,T_F); neoScoop(F,true,true);
+      neoLimbs(F,true,{leg:16.9,loose:.12,shoe:7,arm:0}); }
+    else if(kind==='nsun'){                                                                                  // a sundress to the knee, sandals
+      F.lathe(NEO_F,0,1,T_F); neoScoop(F,true,true);
+      F.lathe([[0,12.3],[5.45,12.4],[4.95,15.6],[4.2,20.67],[4.12,22.89],[3.81,23.23]],10,1,{sx:1,sz:.78,seg:12});
+      neoLimbs(F,true,{leg:0,shoe:'sandal',arm:0}); }
+    else if(kind==='nleg'){                                                                                  // a fitted top, leggings to the ankle, sneakers; a bag across the body
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,T_F); neoScoop(F,true,false);
+      neoLimbs(F,true,{leg:'long',loose:.04,shoe:7,arm:28.3});
+      F.box(.42,13.2,.3,0,26.6,3.05,0,12,{rz:-.5}); F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
+    else if(kind==='nsenw'){                                                                                 // slacks to the waist, a cardigan over a blouse; beads, for some
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:10,grow:1.07});
+      F.sections([[21.0,.75,.3,3.05],[26.2,.62,.3,2.32],[30.3,1.0,.32,3.0],[32.4,1.7,.4,3.2],[33.5,1.75,.5,1.95]],0,7,{arc:2,seg:6,nh:1});
+      F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
+      neoLimbs(F,true,{leg:'long',loose:.45,shoe:7,arm:'long',cuff:15}); }
+    else {                                                                                                   // a bikini, bare feet
+      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); F.lathe(NEO_F,0,0,T_F);
+      F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); F.lathe(NEO_F,0,1,{y0:28.5,y1:30.9,open:true,sx:1,sz:.76,grow:1.04,seg:10});
+      neoLimbs(F,true,{leg:0,arm:0}); }
+    // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
+    if(!bare && !sen && !Y89()) phoneNow(F, ax);
+    if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
     // the head, and what is on it
-    if(kid) F.at(0,33.6*(1-1.17),0, 0, 1.17);
-    pplHead(F, {r:fem?3.4:3.55});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                         // dark glasses, for some
-    if(kind==='ntee'||kind==='nkid'){ pplHair(F, {});
-      F.at(0,kid?33.6*(1-1.17)+39.9*1.17:39.9,-0.1, -0.1, kid?1.17:1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3); F.at(); }   // a ball cap
-    else if(kind==='nteeh'||kind==='ntrunks') pplHair(F, {top:0.36, drop:0.58});                          // short hair
-    else if(kind==='nsun'){ pplHair(F, {wide:1.06, drop:0.74, gap:0.74, long:1.5});
-      F.lim(8.2,8.2, 40.4,39.9, 0,0, 5,3, {seg:12, closed:true}); F.lim(3.85,4.2, 42.6,40.0, 0,0, 5,3, {seg:10, closed:true}); F.lim(4.24,4.24, 40.9,40.2, 0,0, 5,12, {seg:10, nh:1}); }   // a sun hat
-    else pplHair(F, {wide:1.06, drop:0.78, gap:0.72, long:1.9});                                          // long hair, down her back
-    if(kid) F.at();
+    if(kid) F.grow(1.3,35.54);
+    neoFace(F,fem,{clean:kid,shades:true});
+    if(fem) neoEarrings(F);
+    if(kind==='ntee'||kid){ neoHair(F,'short'); neoCap(F); }                                                 // a ball cap
+    else if(kind==='nteeh'||kind==='ntrunks') neoHair(F,'short',{lock:9});                              // (a lock at the brow for half of them)
+    else if(kind==='nhood'){ neoHair(F,'short',{lock:9}); for(const s of [-1,1]) F.sph(.2,s*2.27,37.0,.5,5,7,{opt:19,nh:1}); }   // earbuds
+    else if(kind==='nsen'){ neoHair(F,'thin'); neoCap(F,{opt:6}); }                                          // thin on top; a cap, for some
+    else if(kind==='nsun'){ neoHair(F,'long'); neoSunHat(F); }
+    else if(kind==='nleg') neoHair(F,'tail');                                                                // drawn back to a tail
+    else if(kind==='nsenw') neoHair(F,'perm');                                                               // a set and a perm
+    else neoHair(F,'long');                                                                                  // long, down her back
+    if(kid) F.grow();
   }
   // the telephone: a slab in the hand, its screen lit (it faces the one holding it when the arm comes up)
   function phoneNow(F, x){ F.box(1.8,3.5,0.42, x,17.1,1.4, 9,4); F.pl(1.5,3.1, x,17.1,1.62, 9,14); }
-  // the new clothes: a hoodie and joggers, leggings and sneakers (today); a windbreaker, a cardigan, slacks and white sneakers (1989, off the bus)
-  function personPartsMore(kind, F){
-    const fem=kind==='nleg'||kind==='nsenw', sen=kind==='nsen'||kind==='nsenw', w=fem?0.82:1, ax=fem?5.3:5.6;
-    if(kind==='nhood') pplLegs(F, {thigh:2, shin:2, shin1:1.75, shin2:1.2, sock:2, shoe:7});                // joggers, gathered at the ankle; white sneakers
-    else if(kind==='nleg') pplLegs(F, {w:0.8, thigh:2, shin:2, shin1:1.55, shin2:1.05, shoe:7});             // leggings to the ankle
-    else pplLegs(F, {w:fem?0.85:1, thigh:2, shin:2, shoe:7});                                              // slacks, and the white sneakers of a long day's walking
-    if(kind==='nhood'){ F.lathe(TORSO_M, 0, 1, {sx:1.14, grow:1.08}); F.lathe([[0,16.0],[4.45,16.1],[4.35,18.1],[0,18.2]], 0, 1, {sx:1.15});   // the hoodie, baggy
-      F.box(5.2,3.2,0.7, 0,21.4,3.3, 0,1); for(const sx of [-1,1]) F.box(0.32,3.4,0.32, sx*0.95,29.0,3.7, 0,7);   // its pocket, its strings
-      F.sph(3.5, 0,32.4,-2.5, 0,1, {sx:1.3, sy:0.72, sz:0.95}); }                                          // the hood, down
-    else if(kind==='nleg'){ F.lathe([[0,16.9],[3.95,17.0],[3.8,19.8],[0,19.9]], 0, 2, {sx:1.06}); F.lathe(TORSO_F, 0, 1, {y0:19.4, sx:1.04});
-      F.box(0.5,14.0,0.4, 0,25.0,3.35, 0,12, {rz:-0.5}); F.box(3.0,2.5,1.2, 3.7,18.9,2.6, 0,12); }          // a bag across the body, on its strap
-    else if(kind==='nsen'){ F.lathe(TORSO_M, 0, 1, {sx:1.14, grow:1.07}); F.lathe([[0,17.6],[4.5,17.7],[4.45,19.4],[0,19.5]], 0, 1, {sx:1.15});   // the windbreaker
-      F.lim(1.95,2.35, 33.7,32.2, 0,0, 0,1); F.box(0.28,12.5,0.3, 0,25.4,3.4, 0,7); }                    // its collar, its zip
-    else { F.lathe([[0,16.9],[4.05,17.0],[3.95,19.6],[0,19.7]], 0, 2, {sx:1.1}); F.lathe(TORSO_F, 0, 1, {y0:19.2, sx:1.1, grow:1.05});   // slacks to the waist, a cardigan
-      F.at(0,32.6,0.4, 0.75); F.tor(2.3,0.32, 0,0,0, 0,7, {arc:Math.PI, rx:Math.PI/2, sx:1.1, sy:1.5, opt:4, nh:1}); F.at(); }   // beads, for some
-    if(kind==='nleg') pplArms(F, {w:0.8, x:ax, up:1, hem:28.2, low:0, fore:0});                             // a short sleeve
-    else pplArms(F, {w, x:ax, up:1, fore:1, cuff:1, loose:kind==='nhood'?0.15:0});                         // long sleeves to the wrist
-    F.lim(fem?1.42:1.45, 1.6, 34.6, 32.2, 0,0.1, 0,0);
-    if(!sen) phoneNow(F, ax);
-    else { F.lim(1.55,1.2, 19.4,15.6, sen&&fem?ax:-ax,1.5, sen&&fem?9:8,7, {seg:8, closed:true});               // a plastic cup of quarters from the slots
-      if(fem) F.box(1.2,3.0,3.0, -6.0,18.5,0.3, 8,12); }                                                   // ... and a handbag
-    pplHead(F, {r:fem?3.4:3.55, lips:kind==='nsenw'});
-    F.box(fem?3.05:3.2,0.8,0.4, 0,38.0,(fem?3.4:3.55)*0.97, 5,4, {opt:7, nh:1});                           // dark glasses, for some
-    if(kind==='nhood'){ pplHair(F, {top:0.36, drop:0.58}); for(const sx of [-1,1]) F.sph(0.45, sx*3.45,37.2,0.35, 5,7, {nh:1}); }   // short hair; earbuds
-    else if(kind==='nleg'){ pplHair(F, {wide:1.04, drop:0.55, top:0.34}); F.sph(1.5, 0,35.8,-4.2, 5,8, {sx:0.85, sy:2.1, sz:0.8}); F.sph(0.75, 0,38.5,-3.75, 5,12); }   // pulled back, a ponytail
-    else if(kind==='nsen'){ pplHair(F, {top:0.28, drop:0.52});
-      F.at(0,39.9,-0.1, -0.1, 1); F.sph(3.95, 0,-1.2,0, 5,3, {tl:Math.PI*0.5, sy:0.95, w:8, h:3, opt:6}); F.box(4.6,0.35,3.6, 0,-1.1,4.9, 5,3, {opt:6}); F.at(); }   // thin on top; a cap, for some
-    else { pplHair(F, {wide:1.1, drop:0.58, top:0.4, r:1.06}); F.sph(3.7, 0,40.3,-0.9, 5,8, {sx:1.12, sy:0.72, sz:1.04}); }   // a set and a perm
-  }
   const NC_TODAY={ TEE:[0xf6f6f2,0xe8303c,0x2a3a6a,0x9aa0a8,0xf8e040,0xff7ab0,0x2fc0a0,0x141418,0x6a9ae8,0xff8a3a,0x8ad060], SHORTS:[0xc8b48a,0x4a6a98,0x2a2a30,0x2c3a6b,0x7a7a80,0xe8e0d0,0x5a7a4a],
     CAPS:[0xe8303c,0x2c3a6b,0x141418,0xf6f6f2,0x2a8ad8,0x3d6a5a,0xf8d030], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xc89a5a,0xe8c888,0x141010,0x7a7a7a,0xa8402a],
     TOPS:[0xff7ab0,0xf6f6f2,0x2fc0a0,0xf8e040,0x8a5ae0,0xe8303c,0x6ac8f0,0x141418,0xffb070], SHORTSW:[0x6a8ac0,0x4a6a98,0xf6f6f2,0x141418,0xe8b0c0],

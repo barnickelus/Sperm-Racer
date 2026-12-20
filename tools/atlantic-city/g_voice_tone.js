@@ -12,6 +12,25 @@
     // free: the level the speech asks for, before the peak rule (voiceHold uses it).
     return Math.min(1.6,free?9:.98/Math.max(.01,peak),.115/Math.sqrt(energy/Math.max(count,1)+1e-7));
   }
+// Lean on the stressed syllables: what is louder than the line's middle level is
+// made louder still and what is quieter a little quieter, moving no faster than
+// a syllable does. An angry line lands harder than the even reading recorded.
+function voicePunch(x,sr,amount){
+ if(!(amount>1.01)) return x;
+ const n=Math.max(1,Math.round(sr*.02)), blocks=Math.ceil(x.length/n), e=new Float32Array(blocks), g=new Float32Array(blocks+1);
+ let sum=0,count=0;
+ for(let b=0;b<blocks;b++){
+  let q=0,c=0;
+  for(let i=b*n,end=Math.min(x.length,i+n);i<end;i++){ q+=x[i]*x[i]; c++; }
+  e[b]=Math.sqrt(q/Math.max(1,c)); if(e[b]>.012){ sum+=e[b]; count++; }
+ }
+ if(!count) return x;
+ const mid=sum/count; let env=e[0];
+ for(let b=0;b<blocks;b++){ env+=(e[b]-env)*(e[b]>env?.6:.25); g[b]=Math.max(.7,Math.min(1.5,(Math.max(env,1e-4)/mid)**(amount-1))); }
+ g[blocks]=g[blocks-1];
+ for(let i=0;i<x.length;i++){ const f=i/n, b=Math.min(blocks-1,Math.floor(f)); x[i]*=g[b]+(g[b+1]-g[b])*(f-b); }
+ return x;
+}
 // Some voices are peaky: the Don's loudest instants stand so far above his
 // speech that the peak rule alone left him about 2 dB quieter than a passer-by.
 // Hold only those instants back, by 4 dB at most, so the whole line can come up:
@@ -81,8 +100,43 @@ function performanceProfile({D,size,face,age,mb,shift,pace}) {
 // between 150 and 265, whatever the feelings ask for.
 function voiceRange(p,bank){
  const [hz,fem]=VOICE_HZ[bank]||[0,0];
- if(hz) p.pitch=Math.max((fem?150:88)/hz,Math.min((fem?265:165)/hz,p.pitch));
+ // A raised voice goes above the speaking range: a shout or a shriek, up to a quarter higher.
+ if(hz) p.pitch=Math.max((fem?150:88)/hz,Math.min((fem?265:165)*(1+.25*(p.raised||0))/hz,p.pitch));
  p.hz=hz; return p;
+}
+// What the words themselves ask of the voice: an exclamation is called out, a
+// question rises at its end, a trailing-off or a hush is spoken low.
+function voiceCue(text){
+ const s=String(text||''), bangs=(s.match(/!/g)||[]).length, caps=(s.match(/\b[A-Z]{3,}\b/g)||[]).length;
+ return {loud:Math.min(1,.62*Math.min(bangs,1)+.19*Math.max(0,bangs-1)+.3*caps),
+  ask:/\?[\s"'’”)]*$/.test(s)?1:0, soft:/…|\.\.\.|^\s*(shh|mm+|psst|hush)\b/i.test(s)?1:0};
+}
+// Feeling that can be heard. The recorded takes are read evenly, so the feeling
+// has to be put in when they are played: how far the tune of the line swings
+// (spread), how high the whole voice sits (raised), how fast, how loud, how
+// sharp, whether it shakes, how hard the stressed syllables land (punch).
+// kind: 'hot' anger, 'fear', 'joy', 'cool', or none; heat 0 to 1 is how strong
+// the moment is; cue comes from voiceCue; lively -1 to 1 is the person's nature.
+const VOICE_KIND={shoo:'hot',scold:'hot',chase:'hot',flee:'fear',jump:'fear',back:'fear',guard:'fear',
+ clap:'joy',film:'joy',call:'joy',closer:'joy',toss:'joy',stare:'joy',shrug:'cool'};
+function voiceExpress(p,{act,heat=0,cue,energy=1,lively=0,strength=1}={}){
+ cue=cue||{loud:0,ask:0,soft:0};
+ const kind=VOICE_KIND[act]||(cue.soft?'cool':null);
+ const u=Math.max(0,Math.min(1,strength*(Math.max(heat,.78*cue.loud)*(.74+.5*(energy-.78))+.1+.1*lively)))*(cue.soft&&!heat?.3:1);
+ const k={hot:[.7,2.9,.06,.5,3.6,.4,0,0,.4],fear:[.85,3.6,.14,.25,1.4,2.6,-2,.5,.1],joy:[.9,2.7,.05,.32,2,1.6,0,0,.2],
+  cool:[-.2,-.9,-.06,-.16,-.6,-1,1.1,0,0]}[kind]||[.75,2.2,.03,.26,1.6,.8,0,0,.15];
+ const m=kind==='cool' ? Math.max(.5,u*1.4) : u;
+ p.spread=Math.max(.75,Math.min(1.95,(1.08+.1*lively)*(1+k[0]*m)));
+ p.raised=kind==='cool'?0:u;
+ p.pitch*=2**(k[1]*m/12);
+ p.stretch*=1+k[2]*m;
+ p.volume*=1+k[3]*m;
+ p.edge+=k[4]*m; p.air+=k[5]*m; p.low+=k[6]*m;
+ p.tremor=k[7]*m+.1*Math.max(0,p.years||0);
+ p.punch=1+k[8]*m;
+ p.ask=cue.ask;
+ p.feeling=kind; p.stirred=u;
+ return p;
 }
 function voiceTone(ctx,src,level,p){
  let out=src;
@@ -103,7 +157,10 @@ function voiceContour(p){
  return (u,t)=>(.83*wonder-.48*pride-.29*duty+.26*greed)*(u-.5)
    +(.13+.36*warm+.39*wonder)*(1-.78*duty)*Math.sin(2*Math.PI*u)
    +(.16*fear*fear+.045*years)*Math.sin(2*Math.PI*4.3*t)
-   +.21*anger*Math.exp(-12*u)-.25*trust*u-mean;
+   +.21*anger*Math.exp(-12*u)-.25*trust*u-mean
+   +(p.tremor||0)*Math.sin(2*Math.PI*6.3*t)
+   // A question lifts over its last quarter (and the rest sits a little lower, to keep the average).
+   +(p.ask ? 2.8*Math.max(0,(u-.74)/.26)**1.5-.29 : 0);
 }
 // The length of one cycle of the voice in each 10 ms, 0 where nothing is voiced.
 // Searched within an octave either side of the speaker's usual pitch when known.
@@ -145,9 +202,13 @@ function voiceTrack(x,sr,hz){
 // (pitch-synchronous overlap-add). The cycles keep their shape, so the vowels
 // keep their colour: a raised voice does not turn into a smaller person.
 // factor is the pitch ratio; curve(u,t) adds semitones along the phrase.
-async function voicePitch(x,sr,factor,curve,valid,hz){
- if(!curve && Math.abs(factor-1)<.003) return x;
+// spread widens (above 1) or flattens (below 1) the line's own tune about its
+// middle pitch: a lively voice swings further than the even reading recorded.
+async function voicePitch(x,sr,factor,curve,valid,hz,spread=1){
+ if(!curve && Math.abs(factor-1)<.003 && Math.abs(spread-1)<.01) return x;
  const N=x.length, T=voiceTrack(x,sr,hz), step=Math.round(.005*sr);
+ let middle=0;
+ if(Math.abs(spread-1)>=.01){ const v=Array.from(T.period).filter(Boolean).sort((a,b)=>a-b); middle=v.length>4 ? v[v.length>>1] : 0; }
  const cycle=i=>T.period[Math.min(T.period.length-1,Math.max(0,Math.round((i-T.win/2)/T.hop)))]||0;
  let until=performance.now()+3;
  async function rest(){
@@ -195,7 +256,8 @@ async function voicePitch(x,sr,factor,curve,valid,hz){
    const g=.5+.5*Math.cos(Math.PI*j/h);
    y[b]+=x[a]*g; w[b]+=g;
   }
-  const f=curve ? factor*2**(curve(ts/N,ts/sr)/12) : factor;
+  let f=curve ? factor*2**(curve(ts/N,ts/sr)/12) : factor;
+  if(P && middle) f*=Math.max(.62,Math.min(1.6,middle/P))**(spread-1);
   ts+=P ? P/Math.max(.5,Math.min(2,f)) : step;
  }
  for(let k=0;k<N;k++) y[k]=w[k]>.2 ? y[k]/w[k] : y[k]*5;
@@ -297,7 +359,7 @@ async function voiceTake(raw,sr,p,valid,text){
  const [a,b]=voiceSpan(raw,sr);
  let x=raw.slice(a,b);
  const tract=p.tract||1;
- x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz);
+ x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1);
  if(!x) return null;
  let pace=p.stretch;
  if(syllables>=4){
@@ -309,6 +371,7 @@ async function voiceTake(raw,sr,p,valid,text){
  // so the pace heard is the pace asked for and no longer follows the pitch.
  const pcm=await phraseSpeed(x,sr,pace/tract,valid);
  if(!pcm) return null;
+ voicePunch(pcm,sr,p.punch||1);
  const fade=Math.min(pcm.length>>1,Math.round(sr*.02));
  for(let i=0;i<fade;i++) pcm[pcm.length-1-i]*=i/fade;
  // Twice: holding the peaks takes a little off the speech level, and the second
@@ -327,7 +390,7 @@ const voicePrepare=(()=>{
  let worker=null, broken=false, serial=0;
  const waiting=new Map();
  function start(){
-  const source=[voiceLevel,voiceHold,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
+  const source=[voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
    '\nconst VOICE_FLAT=new Set('+JSON.stringify([...VOICE_FLAT])+'),VOICE_ROUND=new Set('+JSON.stringify([...VOICE_ROUND])+');'+
    '\nonmessage=async e=>{const m=e.data;let take=null;try{take=await voiceTake(m.raw,m.sr,m.p,null,m.text)}catch(_){}'+
    'postMessage({id:m.id,take},take?[...new Set([take.pcm.buffer,take.mouth.buffer])]:[])};';

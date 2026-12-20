@@ -49,7 +49,9 @@ for(const preset of voices)for(const temper of temperaments){
     const D=C.feeling(a,base,act,1.6);
     D.forEach((v,i)=>assert(Math.abs(v-.5)<=.05*Number(mask[i])+.05));
     const p=C.profile(a,D);
-    assert(p.pitch>=.855&&p.pitch<=1.165&&p.stretch>=.905&&p.stretch<=1.095);
+    // A voice may now be raised or dropped by the moment, inside wider but fixed limits.
+    assert(p.pitch>=.707&&p.pitch<=1.5&&p.stretch>=.86&&p.stretch<=1.2&&p.volume>=.6&&p.volume<=1.45);
+    assert(p.spread>=.75&&p.spread<=1.95&&p.tract>.9&&p.tract<1.1&&Math.abs(p.low)<=4.5&&p.edge>=-3.6&&p.edge<=6&&p.air>=-5&&p.air<=5.5);
     readings.add(JSON.stringify(p));
     if(preset===0)for(const fem of [true,false]){
       const svg=P.portrait({...a,fem,style:temper%4,hair:temper%4,detail:temper%6},D,palettes[0]);
@@ -61,6 +63,27 @@ for(const preset of voices)for(const temper of temperaments){
   assert.equal(readings.size,scenarios.length);
 }
 console.log('Verified 24 deliveries × 12 temperaments × 6 reactions, expression markup and emotional limits.');
+// Kinds of voice, and feeling that can be heard.
+{
+  const semis=r=>12*Math.log2(r), kinds={true:[],false:[]}, lift=[], cool=[];
+  for(let i=0;i<3000;i++){
+    const q={kind:i%2?'man':'woman',x:i*3+1,z:-17,y:1,ph:i*.012,pose:0}, m=mindOf(q), a=C.actor(q,m);
+    kinds[!!a.fem].push(a.voice);
+    assert(a.voice>=-4.4 && a.voice<=3.4);
+    if(i>=400) continue;
+    const base=drvFeel(a.e,a.mb,null,[]), at=(act,heat,text)=>C.profile(a,C.feeling(a,base,act,heat),text);
+    const calm=at(undefined,0,'Nice day.'), hot=at('scold',1.6,'Scat!'), shy=at('shrug',1,'Huh.');
+    lift.push(semis(hot.pitch/calm.pitch)); cool.push(semis(shy.pitch/calm.pitch));
+    assert(hot.volume>calm.volume && hot.spread>=calm.spread-1e-9,'a scolding is louder and swings no less');
+    assert.deepEqual(at('scold',1.6,'Scat!'),hot,'the same person in the same moment sounds the same');
+  }
+  const spread=v=>{ v.sort((x,y)=>x-y); return v[Math.floor(v.length*.95)]-v[Math.floor(v.length*.05)]; };
+  const median=v=>v.slice().sort((x,y)=>x-y)[v.length>>1];
+  assert(spread(kinds.true)>3 && spread(kinds.false)>3.5,'voices run from low to high within the men and within the women');
+  assert(median(lift)>1.4 && median(cool)<0,'a scolding lifts the voice by more than a semitone; a shrug drops it');
+  console.log('Voices span '+spread(kinds.false).toFixed(1)+' semitones among men and '+spread(kinds.true).toFixed(1)+
+    ' among women (middle nine in ten); a scolding lifts a voice '+median(lift).toFixed(1)+' semitones, a shrug moves it '+median(cool).toFixed(1)+'.');
+}
 const v2=JSON.parse(read('../../ac-voices/cast-v2.json'));
 for(const [actor,clips] of Object.entries(JSON.parse(read('../../ac-voices/cast-v1.json'))))
   assert.deepEqual(v2[actor],clips);

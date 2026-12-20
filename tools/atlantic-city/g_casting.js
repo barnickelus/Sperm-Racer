@@ -40,7 +40,10 @@
       const family=mh(q,30)<.25?3:[0,0,2,2,1,1,0,2,0,1][e];
       const preset=3*(2*family+Number(!!m.fem))+Math.floor(mh(q,31)*3);
       const temper=mh(q,32)<.55 ? e-1 : Math.floor(mh(q,33)*ranges.length);
-      return m.cast={...a,preset,temper,mb:m.lt,e,fem:m.fem,
+      // The kind of voice, in semitones about the performer's own: from a bass or a
+      // contralto at the bottom to a tenor or a soprano at the top, most in between.
+      const voice=(m.fem?-3.3:-4.4)+(m.fem?6.6:7.8)*(mh(q,36)+mh(q,37))/2;
+      return m.cast={...a,preset,temper,mb:m.lt,e,fem:m.fem,voice,
         energy:.78+.38*mh(q,34),delay:mh(q,35)*.24};
     }
     function weight(a,act,previous){
@@ -60,21 +63,32 @@
     function feeling(a,base,act,intensity=1){
       const mask=ranges[a.temper][1], pair=accents[act]||[];
       const mix=Math.tanh(1.18*intensity*a.energy);
-      return base.map((v,i)=>{
+      const out=base.map((v,i)=>{
         const cap=.05*Number(mask[i])+.05;
         const rest=Math.tanh((v-.5)*.84/cap);
         const target=i===pair[0] ? 1 : i===pair[1] ? .76 : contrast[act]?.[i];
         return .5+cap*(target==null?rest:rest+mix*(target-rest));
       });
+      // How strong the moment is, for the voice (voiceExpress).
+      if(act && accents[act]){ out.act=act; out.heat=mix; }
+      return out;
     }
-    function profile(a,D){
-      const [,,shift,pace,low,edge,air]=voices[a.preset];
-      const p=performanceProfile({...a,D,shift,pace});
-      // Keep deformations modest. The recorded take supplies the timbre.
-      p.pitch=clamp(p.pitch,.855,1.165); p.stretch=clamp(p.stretch,.905,1.095);
+    // text is the line to be said: its punctuation is part of how it is said.
+    function profile(a,D,text){
+      const [,,shift,pace,low,edge,air]=voices[a.preset], kind=a.voice||0;
+      const p=performanceProfile({...a,D,shift:shift+kind,pace});
+      // A deeper kind of voice comes from a longer throat as well: a fifth of the way.
+      p.tract*=2**(.2*kind/12);
+      p.pitch=clamp(p.pitch,.72,1.3); p.stretch=clamp(p.stretch,.905,1.095);
+      // How lively the person is by nature: the widest their drives may swing.
+      const reach=ranges[a.temper][1], lively=clamp(([...reach].reduce((n,c)=>n+Number(c),0)/8-5.2)/2.4,-1,1);
+      voiceExpress(p,{act:D.act,heat:D.heat||0,cue:voiceCue(text),energy:a.energy,lively});
+      // Never more than seven semitones above or six below the recording: past that the voice stops sounding like a person.
+      p.pitch=clamp(p.pitch,.707,1.5); p.stretch=clamp(p.stretch,.86,1.2);
       voiceRange(p,voices[a.preset][0]);
       p.rate=p.stretch;
-      p.low=clamp(p.low+low,-4,4);p.edge=clamp(p.edge+edge,-3.6,3.6);p.air=clamp(p.air+air,-5,3.4);
+      p.low=clamp(p.low+low,-4.5,4.5);p.edge=clamp(p.edge+edge,-3.6,6);p.air=clamp(p.air+air,-5,5.5);
+      p.volume=clamp(p.volume,.6,1.45);
       return p;
     }
     return {voices,ranges,actor,look,weight,feeling,profile};

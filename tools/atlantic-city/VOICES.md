@@ -14,7 +14,7 @@ After changes, run `node tools/atlantic-city/check-all.mjs` from the root. It re
 
 ## Calibration
 
-The recordings and the playback chain were measured, then the chain was changed where the numbers showed a fault. `node tools/atlantic-city/measure-voices.mjs [count] [out.json]` repeats the measurement on real takes (it needs ffmpeg) and `node tools/atlantic-city/check-voices.mjs --rules` lists the 28 rules the chain is held to.
+The recordings and the playback chain were measured, then the chain was changed where the numbers showed a fault. `node tools/atlantic-city/measure-voices.mjs [count] [out.json]` repeats the measurement on real takes (it needs ffmpeg) and `node tools/atlantic-city/check-all.mjs --rules` lists the rules the chain is held to: 39 for the voices and 19 for the sounds of the place, one sentence each.
 
 What was found, and what was done about it:
 
@@ -55,6 +55,64 @@ Each detailed face has its own eye habits, seeded from the person so they are th
 
 Whether a voice sounds right is a judgment for ears. The measurements show the chain does what was asked of it (pitch, length, level, timing); they do not show that what was asked is the best choice for each character. Coverage is unchanged: about 7 in 10 crowd lines have a recording in 1927 and about 6 in 10 in the other years, and that rises only by recording more lines.
 
+## Feeling and kinds of voice
+
+The takes were recorded evenly, so a calm reading is all the recordings hold. Two things are now put in when a line is played.
+
+**A kind of voice for each person.** `acCasting.actor` gives everyone a place between a bass and a tenor, or a contralto and a soprano, in semitones about the performer's own pitch: 4.4 below to 3.4 above for men, 3.3 either way for women, most people near the middle. It is seeded from the person, so it is the same every time. Measured on the cast: the middle nine men in ten span 5.3 semitones and the women 4.5. Build and age still move the voice as before.
+
+**Feeling that can be heard.** `voiceExpress` takes what the person is doing (`VOICE_KIND` maps each reaction to anger, fear, delight or coolness), how strong the moment is (`heat`, from the reaction's intensity and the person's energy) and what the line's own punctuation says (`voiceCue`: an exclamation mark or capitals mean called out, a question mark at the end means the voice rises, an ellipsis or a hush means soft). It then moves seven things together:
+
+| | Anger | Fear | Delight | Coolness |
+| --- | --- | --- | --- | --- |
+| The whole voice sits higher by up to | 2.9 semitones | 3.6 | 2.7 | 0.9 lower |
+| The tune of the line swings wider by up to | 70% | 85% | 90% | 20% flatter |
+| Pace | 6% faster | 14% faster | 5% faster | 6% slower |
+| Loudness | half as loud again | a quarter | a third | a sixth quieter |
+| Tone | much sharper | breathy, thin | bright | dull, full |
+| A shake in the voice | none | yes, 6 a second | none | none |
+| Stressed syllables | land hard | a little | a little | as recorded |
+
+A calm line still gets a little more swing than the recording has. A voice never goes more than seven semitones above or six below its recording, and a raised voice may pass the top of the speaking register by a quarter and no more. The seven named characters get the same treatment at six tenths strength.
+
+Measured on 878 takes, half of them in a stirred moment (`measure-voices.mjs 700`): a calm line is lifted 0.5 semitone and its tune swings 1.4 times as wide as recorded; anger lifts 1.7 semitones and swings 1.8 times; fear 3.4 and 1.9; delight 2.0 and 2.0; coolness drops 1.5 and swings 0.8. The sharpest edge in the sound is still never more than 1.06 of the original's, so the larger moves add no clicks. On the listening sheet, one woman's six moments ran from 196 to 208 Hz before (about one semitone) and run from 185 Hz cool to 259 Hz startled now.
+
+What this cannot do: it cannot make a voice laugh, sob, sneer or shout. Those are different sounds, not a moved calm one, and would need to be recorded.
+
+## The air: distance, the murmur and the sounds of the place
+
+`g_air.js` (`acAir`) is everything heard that is not a line spoken to the bird. The rule is the painter's one for distance: detail goes first.
+
+**One law for distance.** `airGain(d)` and `airCutoff(d)` give how loud and how dull a sound is at d units (100 units is about 4 metres). Nearer than about 230 units the words are clear. By about 390 only the tune of a voice is left. Beyond 820 it is gone. The spoken lines use the same law, so a line begun close by dulls as the bird flies off; before, a voice only got quieter and was silent past 310 units.
+
+**The murmur.** `airBabble` layers the game's own recorded lines, cut up and overlapped so that no word survives, into a stereo loop: 5 recordings for a thin crowd, up to 24 for a thick one. Its level and brightness follow how many people are within earshot (`attention.around`), so it swells and brightens on the way into a crowd. It is made from recordings already downloaded and costs no extra download beyond the few lines it needs to begin.
+
+**Overheard voices.** Between the murmur and the clear voices, people at middle distance say recorded lines that are muffled by the same law, placed left or right by where they stand.
+
+**Sounds that are not voices**, all made by the page as it runs (nothing recorded, bought or downloaded):
+
+| Sound | Where and when |
+| --- | --- |
+| Waves | By the water, 6 to 11 seconds apart, each its own size and side. |
+| Gulls | Along the shore and the piers: the long cry, the laugh and the yelp. |
+| Footsteps | From the walkers nearest the bird, no more than about six a second. Leather on wood in 1927 and 1929, softer soles later. |
+| Rolling chairs | In 1927 and 1929, small wheels clicking over the board joints. |
+| Motors | On the avenues. The 1920s cars fire about 21 times a second, slow enough to hear each one; later cars hum. |
+| Horns | A klaxon in the old years, a two-note horn later. |
+| Slot machines | From the casino fronts in 1989 and today. |
+
+Measured in a browser for 60 to 96 seconds a year with drawing switched off: 1927 gave 43 overheard voices, 9 waves, 10 gulls, 387 footsteps and 2 horns, with 730 KB downloaded and the frame time unchanged (17 ms median); 1989 and today each gave 50 to 60 overheard voices and a dozen slot machines. No errors.
+
+`check-air.mjs` holds this to 19 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
+
+What the numbers cannot say: whether the gull sounds like a gull. These are synthesised, and a listener may prefer recordings.
+
+## The accent of the old years (not recorded yet)
+
+An accent cannot be added to a recording afterwards. `make-voices.py` re-records lines with the same voice maker and the same blends as the table below, in four accents: `us` (as shipped), `light` (American vowels with the r dropped after a vowel and crisp t's), `mid` (the stage accent of the period: English sounds with an American "oh") and `brit`. `--lean` moves a blend toward its English voice and `--speed` sets the pace. It needs kokoro-onnx and ffmpeg, takes about a second a line, and writes 24 kHz mono MP3s.
+
+Forty samples were made for the steward to choose a strength. Nothing in the game has been re-recorded: the 1927 and 1929 lines are still in the accent they shipped with. Re-recording them would be a separate set of packs for the old years, about 45 MB more in the repository, fetched line by line as now.
+
 ## Boardwalk casting
 
 Open `boardwalk-casting.html` to audition the same line across presets. Uncheck **Keep this line for comparison** for a different line per reaction. The editor changes the audition only. The game assigns stable identities using the same voice profiles and portrait parts. The 24 presets are three readings per source. Six extra banks contribute 1,676 takes. The audio was generated offline using Kokoro ONNX v1.0 int8, the [v1.0 voice styles](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and a weighted average of the two style vectors at the phoneme count for each line.
@@ -65,7 +123,7 @@ Start with Mabel or use `boardwalk-casting.html?actor=harold`. Select **Gesture*
 
 The original Three.js WebGL figures in `g_player.js` share anatomical landmarks, shaped cross sections and 14 rigid parts. A shader adjusts the lips, eyelids, gaze, brows and finger curl. The jaw follows the loudness of the line and the lips follow its words: round for oo and oh, spread for ee and ay (see Calibration below). The eyes glance, settle and blink by themselves. The models use no external body meshes, anatomy solver or physics simulation. Some intersections are possible at extreme poses and body sizes.
 
-In 1927 and 1929, `g_focus.js` uses the neighborhood index and screen projection to select at most one nearby standing or walking adult in a standard outfit. The active speaker takes priority. Buildings can obscure the selected pedestrian. The instance keeps the body, clothing, silhouette, hair, accessories and shadow throughout. Lens avoidance shifts people aside at their original scale. The detailed face uses the same position, stride, reaction and head transforms as the crowd. See `srWorld.closeup` for the ID, gesture, part and triangle counts.
+In every year, `g_focus.js` uses the neighborhood index and screen projection to select at most one nearby standing or walking adult of any kind (children are left out). The active speaker takes priority. Buildings can obscure the selected pedestrian. The instance keeps the body, clothing, silhouette, hair, accessories and shadow throughout. Lens avoidance shifts people aside at their original scale. The detailed face uses the same position, stride, reaction and head transforms as the crowd. See `srWorld.closeup` for the ID, gesture, part and triangle counts.
 
 [Mote](https://github.com/3merillon/mote) inspired the gradual change in detail. Complementary pixel masks fade the face in over 145 ms and out over 95 ms while keeping depth writes. [Bob](https://github.com/Bndrwe/bob) inspired the numeric checks alongside visible renders, and later the form of the checks: each rule one plain sentence, one command, one PASS or FAIL line. [Humanoit](https://github.com/azakhary/humanoit) inspired the living eyes (glances that leave and return, small jumps while looking, blinks that sometimes come in pairs or only half close), the three-part mouth (open, wide, round) and the habit of testing animation by counting over simulated minutes. None of the three is a runtime dependency and no code was taken from them.
 
@@ -79,6 +137,43 @@ node tools/atlantic-city/render-boardwalk.mjs faces.png 24 face --touch
 ```
 
 Use degrees to orbit, `face` for a tight crop, and `--touch` for the mobile crowd mesh. The audit reuses the Character X-ray sheet writer, actual meshes and animation shaders. It renders with a fixed scale and neutral body lighting without game outlines. For each pose it compares the focused and ordinary frames below world height 33.6 and checks that every pixel at half coverage comes from one of the two frames. It tests two example adults at unit scale. Measure frame timing separately on the target device while approaching the crowd, turning and switching speakers.
+
+### One figure in every year
+
+All 16 kinds of person are now built from the same pieces in `e_people.js`: the face (`neoFace`), the hair (`neoHair`), the limbs (`neoLimbs`) and lathed garments on two trunks (`NEO_F`, `NEO_M`). That is the five kinds of 1927 and 1929 (man, woman, bather, lifeguard, child) and the eleven of 1989 and today in `g4_now.js` (tee and shorts, hooded top, windbreaker and slacks, vest top, sundress, leggings, cardigan, trunks, two-piece, child). Before this, only the 1927 man and woman had the figure with a modelled face; everyone else had a plainer body and a smooth head.
+
+What a person wears and carries comes from the same per-person numbers as before: hats, spectacles, moustaches, beads, bags, dark glasses (later years), backpacks, telephones (today), a cup of quarters (seniors, later years). The close-up face follows the crowd figure in every year. The drawn portrait card (`g_cameo.js`) is still for the 1927 and 1929 man and woman only.
+
+People within 190 units of the camera (they leave at 225; at most 48 in a batch) are drawn from a second, finer build of the same figure: the outline runs as a curve through the same profile points, there are more faces around each form, and an edge keeps its corner only where the surface turns more than 50 degrees. `check-figure.mjs` holds the fine figure to more than 1.8 times the triangles of the ordinary one and to the same outer size within 0.6 units, for every kind.
+
+Cost, measured at the most crowded stretch of the boardwalk from the usual following distance, the live version against this one:
+
+| Year | Triangles drawn a frame, before | After | Frame time on the test machine, before | After |
+| --- | ---: | ---: | ---: | ---: |
+| 1927 | 1.94 million | 1.89 million | 505 ms | 507 ms |
+| 1989 | 4.85 million | 2.11 million | 829 and 844 ms | 536 and 598 ms |
+| today | 4.05 million | 2.11 million | 748 and 729 ms | 525 and 520 ms |
+
+The crowd in the two pictures is the same, so the drop in the later years comes from the figures: the one figure is lighter than the eleven it replaced, even with the finer build for those close by. The test machine draws in software, where frame time follows the area painted more than the triangle count; a telephone's graphics chip was not measured. The crowd is still the heaviest thing in the picture, at about two million triangles a frame.
+
+### How the figure moves
+
+Movement is worked out in the people's vertex shader (`PPL_VTX`) from the clock and each person's own numbers. Nothing is stored per person and nothing is simulated.
+
+| When | What moves | Size |
+| --- | --- | --- |
+| Always | the chest rises and fills with the breath | 12 to 17 breaths a minute, each person at their own rate |
+| Walking | the shoulders turn with the arms and the hips with the legs; the weight rides over the foot on the ground; the trunk leans into the walk | shoulders 10 degrees each way, hips 3; lean 3 to 5 degrees with speed |
+| Standing | the weight goes onto one leg, the other knee eases, the shoulders tip the other way and the head stays level; then the other leg | 85 in 100 people; a change every 11 to 18 seconds |
+| Standing or walking | the head glances somewhere, rests, glances elsewhere; standing, the shoulders follow a third of the way | up to 21 degrees each way |
+| Speaking | the hands come up as the line begins and go down after its last word; while it lasts the forearm beats, a little more on a loud syllable; half use both hands; one in five keep them almost still | up in a quarter of a second, down in a third; a beat a little under once a second, smaller while walking |
+| Reacting to the bird | a dip before the movement, a small overshoot that settles in about half a second, and the trunk joins in: into it to shoo or scold, back with the shoulders up for a start, the shoulders alone for a shrug | lean up to 11 degrees |
+| A start | the hands fly up and out, then come in before the chest; before, the arms stayed out straight to the sides for the whole reaction | out for a third of a second |
+| A skirt | the thigh in front pushes the front of the cloth out and the one behind pushes the back, each on its own side; before, the knee came through the cloth on a long stride | follows 8 parts in 10 of the thigh's reach |
+
+A lying figure breathes but does not lean or sway. The close-up face and the outline use the same shader, so they move with the body. The speaker's hands need one number the shader cannot keep for itself, how far into the line or past its end we are: `pplTalk` eases it each frame and, for the third of a second after a line ends, keeps the figure marked as the speaker with its mouth shut so the hands can come down.
+
+`check-figure.mjs` builds every kind in both builds and runs six gestures on each. Whether the movement looks alive is a judgment for eyes: frame-by-frame clips were made of a walker, a stander, six reactions and a speaker, before and after. The recorder holds the page's animation frames and releases one for each picture with a clock that moves a twentieth of a second, so a clip plays at the game's true speed on any machine. A first recorder that only waited for a frame and then took a picture let several game steps pass per picture; a 2.6 second gesture came out a third of a second long.
 
 ### Recording banks
 

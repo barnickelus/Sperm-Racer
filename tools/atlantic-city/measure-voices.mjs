@@ -74,11 +74,18 @@ const click=x=>{ let m=0; for(let i=2;i<x.length;i++) m=Math.max(m,Math.abs(x[i]
 // A seeded draw, so two runs measure the same people.
 let seed=20261220; const roll=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
 const sizes={augie:[90,117,38],don:[120,99,64],skuaboss:[115,128,53],nicky:[86,90,31],sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
-function person(who){
+// Half the lines are said in a moment that stirs the speaker (a scolding, a fright,
+// delight, a shrug), as strongly as the game ever asks, so the measurements cover
+// the raised and the widened voice as well as the calm one.
+const moments=['scold','shoo','flee','jump','clap','closer','shrug'];
+function person(who,text){
   const D=Array.from({length:8},()=>.5+.6*(roll()-.5));
   if(sizes[who]){ const [size,face,age]=sizes[who]; return chain.voiceRange(chain.performanceProfile({D,mb:'ENTP',size,face,age,shift:0,pace:0}),who); }
   const presets=chain.acCasting.voices.map((v,i)=>[v,i]).filter(([v])=>v[0]===who), preset=presets[Math.floor(roll()*presets.length)][1];
-  return chain.acCasting.profile({preset,size:83+Math.round(38*roll()),face:84+Math.round(32*roll()),age:19+Math.floor(49*roll()**1.4),mb:roll()<.5?'ENTP':'ISFJ'},D);
+  const fem=!!chain.VOICE_HZ[who][1], a={preset,size:83+Math.round(38*roll()),face:84+Math.round(32*roll()),age:19+Math.floor(49*roll()**1.4),mb:roll()<.5?'ENTP':'ISFJ',
+    temper:Math.floor(roll()*chain.acCasting.ranges.length),energy:.78+.38*roll(),voice:(fem?-3.3:-4.4)+(fem?6.6:7.8)*(roll()+roll())/2};
+  const act=roll()<.5 ? moments[Math.floor(roll()*moments.length)] : undefined;
+  return chain.acCasting.profile(a,chain.acCasting.feeling(a,D,act,1.3),text);
 }
 const want=+process.argv[2]||Infinity, jobs=[];
 for(const [who,lines] of Object.entries(table)){
@@ -88,13 +95,13 @@ for(const [who,lines] of Object.entries(table)){
 const rows=[]; let next=0;
 async function worker(){
   while(next<jobs.length){
-    const [who,text,[p,start,n]]=jobs[next++], raw=await decode(pack(p).subarray(start,start+n)), prof=person(who);
+    const [who,text,[p,start,n]]=jobs[next++], raw=await decode(pack(p).subarray(start,start+n)), prof=person(who,text);
     const t0=performance.now(), take=await chain.voiceTake(raw,SR,prof,()=>true,text), ms=performance.now()-t0;
     // As heard: the source plays at the tract rate.
     const heard=Float32Array.from({length:Math.floor(take.pcm.length/take.tract)},(_,i)=>{ const at=i*take.tract, a=Math.floor(at); return take.pcm[a]+((take.pcm[a+1]||0)-take.pcm[a])*(at-a); });
     const before=pitches(raw), after=pitches(heard), [lead,trail]=ends(raw), [lead2,trail2]=ends(heard), syll=chain.voiceSyllables(text), speech=raw.length/SR-lead-trail;
     const peak=heard.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
-    rows.push({who,text,seconds:raw.length/SR,lead,trail,lead2,trail2,hzBefore:median(before.hz),hzAfter:median(after.hz),
+    rows.push({who,text,feeling:prof.feeling||'',spread:prof.spread||1,seconds:raw.length/SR,lead,trail,lead2,trail2,hzBefore:median(before.hz),hzAfter:median(after.hz),
       asked:12*Math.log2(prof.pitch),got:12*Math.log2(median(after.hz)/median(before.hz)),
       colourAsked:12*Math.log2(take.tract),colourGot:slide(colour(raw),colour(heard)),
       steadyBefore:before.strength.reduce((s,v)=>s+v,0)/Math.max(1,before.strength.length),steadyAfter:after.strength.reduce((s,v)=>s+v,0)/Math.max(1,after.strength.length),
@@ -133,6 +140,14 @@ const lines=[
   ['Work to prepare a line here: median, worst (ms); per second of recording',f(median(all.map(r=>r.ms)),0)+', '+f(Math.max(...all.map(r=>r.ms)),0)+'; '+f(median(all.map(r=>r.msPerSecond)),0)],
 ];
 console.log(); for(const [k,v] of lines) console.log(k+': '+v);
+// The same measures for the lines said in each kind of moment: a stirred voice must not cost clarity.
+console.log('\nmoment      takes  lifted (semitones, median)  swing asked (median)  pitch miss  steadiness before → after  sharpest edge (median, worst)');
+for(const kind of ['','hot','fear','joy','cool']){
+  const R=rows.filter(r=>r.feeling===kind && !sizes[r.who]); if(!R.length) continue;
+  const M=R.filter(r=>Math.abs(r.asked)>.5 && Number.isFinite(r.got));
+  console.log((kind||'calm').padEnd(10),pad(R.length,6),pad(f(median(R.map(r=>r.asked))),18),pad(f(median(R.map(r=>r.spread))),22),pad(f(median(M.map(r=>Math.abs(r.got-r.asked)))),14),
+    pad(f(median(R.map(r=>r.steadyBefore)),3)+' → '+f(median(R.map(r=>r.steadyAfter)),3),22),pad(f(median(R.map(r=>r.click)))+', '+f(Math.max(...R.map(r=>r.click))),22));
+}
 const off=out.filter(([,hz,known])=>Math.abs(hz-known)>4);
 console.log('\nconst VOICE_HZ table '+(off.length?'needs updating for '+off.map(o=>o[0]+' ('+o[1]+')').join(', '):'matches the recordings')+'.');
 if(process.argv[3]) writeFileSync(process.argv[3],JSON.stringify(rows));

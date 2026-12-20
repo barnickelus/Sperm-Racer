@@ -28,7 +28,7 @@ const acFocus=(()=>{
   function select(r,c,id){
     let best=null,score=-Infinity;
     for(const q of attention.around(r.x,r.z)){
-      if(!q.speakerId||!mindCan(q)||q.pose>1||q.where==='site'||(q.kind!=='man'&&q.kind!=='woman'))continue;
+      if(!q.speakerId||!mindCan(q)||q.pose>1||q.where==='site'||q.kind==='kid'||q.kind==='nkid')continue;   // (a child's head is another size)
       const d=locate(q,r,c), current=live?.q===q;
       if(d<44||d>(current?193:165)||Math.hypot(p.x-r.x,p.y+22-r.y,p.z-r.z)>155)continue;
       projected.set(p.x,p.y+31*q.sc,p.z).project(camera);
@@ -50,7 +50,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uSpeaker:PPL.u.uSpeaker,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
@@ -66,7 +66,7 @@ const acFocus=(()=>{
     return ()=>{for(const key of ['aAct','aAim'])u[key].value.fromBufferAttribute(read(key),q.gi)};
   }
   function tick(r){
-    if(!PPL.u||!W.root||W.cover||NOW()||GATE.ph||IN.room||IN.ph){if(live||choice)reset();return}
+    if(!PPL.u||!W.root||W.cover||GATE.ph||IN.room||IN.ph){if(live||choice)reset();return}
     const c=PPL.u.cameraPosition.value, voice=PPL.u.uSpeaker.value;
     if(W.t>=due||speaker!==voice.x){
       speaker=voice.x;due=W.t+.19;

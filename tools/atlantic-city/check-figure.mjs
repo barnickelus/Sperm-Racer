@@ -98,13 +98,34 @@ mindPut(one);run(3);
 assert.equal(mat.uniforms.aAct.value.x,12);
 assert.deepEqual(['aMove','aPose','aOff','aHr','aSk'].map(k=>mat.uniforms[k].value.toArray()),wardrobe);
 assert.equal(F.status.act,'scold');
-for(const kind of ['woman','man'])for(const hull of [false,true]){
-  const g=personGeo(kind,hull),slots=g.attributes.aPS;let count=0;
-  for(let i=0;i<slots.count;i++)if(slots.getZ(i)===18){
-    assert.equal(slots.getX(i),5);
-    assert.ok([0,7,8,9,10,11].includes(slots.getY(i)));count++;
+// Every kind of person in every year stands on the one figure: each has the
+// face the close-up is fitted to, arms hung from its own shoulders, and what
+// it wears on its head moves with the head.
+const KINDS=['woman','man','bather','guard','kid','ntee','nteeh','nhood','nsen','ntank','nsun','nleg','nsenw','ntrunks','nbikini','nkid'];
+for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[false,true],[true,true]]){
+  const g=personGeo(kind,hull,fine),slots=g.attributes.aPS;let count=0;
+  assert.ok(slots.count<65536,kind+' has more points than one mesh can index');
+  assert.ok(g.attributes.position.array.every(Number.isFinite),kind);
+  for(let i=0;i<slots.count;i++){
+    const part=slots.getX(i),tag=slots.getZ(i);
+    if(tag===18){
+      assert.equal(part,5);
+      assert.ok([0,7,8,9,10,11].includes(slots.getY(i)));count++;
+    }
+    if(part===5)assert.ok(tag>=8,kind+': something on the head would not turn with the face');
+    else assert.ok(tag<32,kind);
+    if(part===3||part===4||part===8||part===9)assert.ok([3,15,20,21,22].includes(tag),kind+': an arm with no shoulder');
   }
-  assert.ok(count>0);g.dispose();
+  assert.ok(count>0,kind+' has no face');g.dispose();
+}
+{ // The fine figure is the same design drawn rounder, not another design.
+  const box=g=>{g.computeBoundingBox();return g.boundingBox};
+  for(const kind of KINDS){
+    const a=personGeo(kind),b=personGeo(kind,false,true),A=box(a),B=box(b);
+    assert.ok(b.index.count>1.8*a.index.count,kind+': the fine figure is not finer');
+    for(const k of ['x','y','z'])assert.ok(Math.abs(A.min[k]-B.min[k])<.6&&Math.abs(A.max[k]-B.max[k])<.6,kind+': the fine figure is another size');
+    a.dispose();b.dispose();
+  }
 }
 let disposed=false;
 old.children[0].geometry.addEventListener('dispose',()=>disposed=true);
@@ -116,7 +137,7 @@ assert.ok(u.uFaceMix.value>0&&u.uFaceMix.value<1);
 run(12);assert.equal(u.uFaceMix.value,1);
 assert.ok(W.root.children[0].children[0].material.uniforms.motion.value.x>1);
 IN.room={};run(1);assert.equal(u.uFaceMix.value,0);assert.equal(u.uFaceId.value,0);
-IN.room=null;W.era='now';run(25);assert.equal(F.status,null);
+IN.room=null;W.era='now';run(25);assert.equal(F.status.id,2);   // (the close-up face is worn in every year)
 W.era='1929';run(20);assert.equal(F.status.id,2);
 W.cover=true;run(1);assert.equal(F.status,null);
 W.cover=false;run(3);F.reset();assert.equal(W.root.children.length,0);
@@ -153,4 +174,19 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   list[2].act.id=10;mindPut(list[2]);check(0,[2,3]);
   assert.equal(fill.attributes.aAct.getX(1),10);V.clear();
   console.log('View culling preserves placement, actions and outline order.');
+}
+
+// The speaker's hands (pplTalk): fully up a quarter of a second into a line; after the last word the figure stays marked as
+// the speaker, mouth shut, for a third of a second while they come down; a new speaker starts from nothing.
+{
+  const {pplTalk,u}=boardwalk(),v=u.uSpeaker.value,step=.05;
+  v.set(7,.02,.2);for(let i=0;i<5;i++)pplTalk(v,step);
+  assert.ok(Math.abs(u.uTalk.value-1)<1e-9);
+  v.set(0,0,0);pplTalk(v,step);
+  assert.deepEqual(v.toArray(),[7,0,0]);assert.ok(u.uTalk.value>.8&&u.uTalk.value<1);
+  let n=1;while(u.uTalk.value>0&&n<40){v.set(0,0,0);pplTalk(v,step);n++}
+  assert.ok(n===7||n===8,'the hands took '+n+' steps to come down');assert.deepEqual(v.toArray(),[0,0,0]);
+  v.set(7,0,.2);pplTalk(v,step);pplTalk(v,step);v.set(9,0,.2);pplTalk(v,step);
+  assert.ok(Math.abs(u.uTalk.value-.2)<1e-9);
+  console.log('A speaker\'s hands rise in a quarter of a second, fall in a third, and start afresh for a new speaker.');
 }
