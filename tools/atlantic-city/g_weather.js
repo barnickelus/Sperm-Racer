@@ -76,10 +76,50 @@
     // at night, which is dark already; none of it in the instant of a flash)
     const dk=X.dark*(1-0.55*n)*(1-X.flash), V=X.veil; if(V){ V.visible=dk>0.01 && M_OUT();
       if(V.visible){ const e=lx ? 2.2 : 1, c=V.material.uniforms.uMul.value; c.set(Math.pow(1-0.36*dk, e), Math.pow(1-0.33*dk, e), Math.pow(1-0.25*dk, e)); } }
-    const L=W.lux; if(L){ L.heat=0.5*X.heat*(1-n); L.heatNear=500; L.heatFar=3800;
+    const L=W.lux; if(L){ L.heat=1.1*HEAT.k; L.heatNear=lerp(560, 340, X.heat); L.heatFar=lerp(3000, 2000, X.heat);
+      if(LUX.wp>0.001){ L.warp=1; _wxC.copy(s.hor).lerp(_wxW, 0.3); L.warpCol=_wxC.setRGB(0.3+0.7*_wxC.r, 0.3+0.7*_wxC.g, 0.3+0.7*_wxC.b).getHex(); }
       const hex=_wxC.copy(s.fog).lerp(s.hor, 0.3).multiplyScalar(1-0.34*dk).getHex();
       L.aer=Math.max(0.8*f, 0.66*r, 0.34*g); L.aerY=0; L.aerH=lerp(900, 300, f); L.aerDen=0.00022+0.0011*f+0.00055*r; L.aerCol=hex; L.aerZen=hex; L.aerSky=0; L.aerSun=0;
-      L.mist=0.9*sm(0.3, 0.9, f); L.mistY=0; L.mistH=170; L.mistDen=0.0026; L.mistAir=0; L.mistCol=hex; L.mistWisp=0.6; L.mistScale=0.0042; L.mistRise=0.5; L.mistGlow=0.5; } }
+      L.mist=0.9*sm(0.3, 0.9, f); L.mistY=0; L.mistH=170; L.mistDen=0.0026; L.mistAir=0; L.mistCol=hex; L.mistWisp=0.6; L.mistScale=0.0042; L.mistRise=0.5; L.mistGlow=0.5;
+      // (in a heat, a thin glare the colour of the sand lies low over the beach, as over the boards at Salt Point by day)
+      const gl=0.2*X.heat*(1-n)*(1-sm(0.2, 0.5, f));
+      if(gl>L.mist){ L.mist=gl; L.mistH=90; L.mistDen=0.0009; L.mistCol=0xf7e6c2; L.mistWisp=0.3; L.mistScale=0.003; L.mistRise=0.25; L.mistGlow=0.3; } } }
+
+  // ---------- THE AIR'S OTHER TRICKS: the racing courses' own. The kit draws them; nothing here is new drawing ----------
+  // THE HEAT OFF THE GROUND, as on the boards at Salt Point. On a warm bright day the far sand, the far end of the boards and
+  // the sea's edge swim: bands of bent light that climb. The kit bends only what is far and near level, which is right for
+  // someone standing on a road. A bird's lens looks down from anywhere, so here the lens must also be low; and it goes by
+  // what lies ahead: most over sand, less over the boards and the streets, least over the water. None in the autumn of
+  // 1929, under cloud, in rain or fog, or at night. A breeze thins it. In a heat it is at its most and comes nearer.
+  const HEAT={k:0, t:0, want:0, d:new T.Vector3(), off:{sand:1, deck:0.7, town:0.6, rail:0.6, lamp:0.6, roof:0.45, sea:0.3}}, _wxW=new T.Color(1,1,1);
+  function heatWant(hour, night, gray, rain, fog, wind, heat, ground, camY, autumn){
+    const day=sm(9.5, 12, hour)*(1-sm(16.5, 18.5, hour)), sky=(1-gray)*(1-rain)*(1-fog)*(1-0.5*clamp(wind-0.7, 0, 1));
+    return (autumn ? 0 : 1)*day*(1-night)*sky*ground*(1-sm(170, 640, camY))*(0.55+0.45*heat); }
+  function heatTick(dt){ const X=WX, H=HEAT; H.t-=dt;
+    if(H.t<=0){ H.t=0.3;
+      if(!M_OUT()) H.want=0;
+      else { const c=camera.position, d=camera.getWorldDirection(H.d), hl=Math.hypot(d.x, d.z)||1; let g=0;
+        for(const q of [[450,0.25],[1000,0.4],[1900,0.35]]) g+=q[1]*(H.off[groundKind(c.x+d.x/hl*q[0], c.z+d.z/hl*q[0])]||0.5);
+        H.want=heatWant(W.hour, W.night||0, X.gray, X.rain, X.fog, X.wind, X.heat, g, c.y, Y29()); } }
+    H.k+=(H.want-H.k)*Math.min(1, 1.2*dt); }
+  // THE STOOP. In the races a boost tears the air open into a tunnel. Here it is the bird folding his wings and dropping:
+  // streaks of air run out past the picture's edge from the point he is falling toward, and in a long hard stoop the edges
+  // close in a little. Never the whole tunnel: this is a gull, not a rocket. It opens fast and closes slowly, as the kit's
+  // does. A player who asked for less motion never sees it, and the kit sees to that too.
+  const DIVE={k:0, r:[{you:true, x:0, y:0, z:0, head:0}]};
+  function diveWant(stoop, vy, v){ const k=stoop ? clamp((-vy-90)/190, 0, 1)*sm(215, 400, v) : 0; return k>0.05 ? 0.2+0.32*k : 0; }
+  function diveTick(dt){ const B=me(), r=B.r, D=DIVE;
+    const want=wlRM() || !M_OUT() ? 0 : diveWant(B.mode==='air' && r.stoop, B.vy, B.v); D.k=want;
+    if(want>0) LUX.wpPk=Math.max(want, LUX.wp>0.02 ? LUX.wpPk||0 : 0);
+    LUX.wp+=(want-LUX.wp)*(1-Math.exp(-(want>LUX.wp ? 5 : 3.4-2*(LUX.wpPk||0.6))*dt));
+    if(LUX.wp<0.004 && want===0){ LUX.wp=0; LUX.wpPk=0; }
+    LUX.wpT=(LUX.wpT||0)+dt*(0.5+LUX.wp);
+    // (its throat is the point he is falling toward. The kit looks 260 ahead of "the racer you drive"; that racer is put there)
+    const vx=Math.sin(r.head)*B.v, vz=Math.cos(r.head)*B.v, l=Math.hypot(vx, B.vy, vz)||1, q=D.r[0];
+    q.x=r.x+vx/l*700; q.y=r.y+B.vy/l*700-5; q.z=r.z+vz/l*700-260; }
+  function airFx(dt){ heatTick(dt); diveTick(dt); }
+  // the frame drawn through the kit, which finds the warp's throat from the racer "you drive"
+  function airDraw(){ const rc0=racers; if(LUX.wp>0.001) racers=DIVE.r; try{ luxRender(); } finally{ racers=rc0; } }
   // the rain: streaks in a box that is always round the camera (those that leave one side come in at the other). Each is a
   // sliver two triangles wide, widened on the screen so that it is as thin on a phone as on a desk.
   const WX_BOX=[1300, 800, 1300];

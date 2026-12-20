@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
 const source=read('g_air.js'), plain=source.split('\nconst acAir=')[0];
 assert(read('../../atlantic-city.html').includes(source.trim()),'Rebuild after editing g_air.js');
-const air=vm.runInNewContext(plain+'\n({airEar,airBands,airBed,airWind,airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airFoghorn,airHorn,airSlots})',{});
+const air=vm.runInNewContext(plain+'\n({airEar,airBands,airBed,airWind,airRush,airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airFoghorn,airHorn,airSlots})',{});
 const rules=[];
 const rule=(sentence,holds)=>{ rules.push(sentence); assert(holds,'Broken rule: '+sentence); };
 const dB=v=>20*Math.log10(v), sr=24000;
@@ -54,6 +54,24 @@ rule('A bed of voices grows with the crowd and levels off: among a few a hundred
 { const loud=w=>Math.max(...Array.from({length:400},(_,i)=>air.airWind(w,i*.13)[0])), quiet=w=>Math.min(...Array.from({length:400},(_,i)=>air.airWind(w,i*.13)[0]));
   rule('A light breeze makes no sound; a stiff one is heard and a storm more, in gusts that rise and fall, and never above a third of full loudness.',
     loud(.3)===0 && loud(.55)===0 && loud(1.3)>loud(.8) && loud(1.8)>loud(1.3) && quiet(1.3)<.6*loud(1.3) && [1.3,1.8,3,9].every(w=>loud(w)<=.3) && air.airWind(1.8,1)[1]>air.airWind(.8,1)[1]); }
+
+// ---- the air past a bird, the heat off the ground, and the stoop (the last two live in g_weather.js)
+rule('The air rushes past a bird only when he is going fast: nothing at a cruise or in a fast glide down, more and more through a stoop, never louder than a gale, and its pitch rises with it.',
+  air.airRush(170,0)[0]===0 && air.airRush(230,-120)[0]===0 && air.airRush(330,-250)[0]>0 && air.airRush(430,-300)[0]>air.airRush(330,-250)[0]
+  && [[430,-300],[470,-300],[900,-900]].every(q=>air.airRush(q[0],q[1])[0]<=.3) && air.airRush(430,-300)[1]>air.airRush(330,-250)[1]);
+{ const wsrc=read('g_weather.js'), cut=(from,to)=>wsrc.slice(wsrc.indexOf(from),wsrc.indexOf(to));
+  const fx=vm.runInNewContext('const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), sm=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };\n'
+    +cut('  function heatWant(','  function heatTick(')+cut('  function diveWant(','  function diveTick(')+'\n({heatWant,diveWant})',{});
+  // heatWant(hour, night, gray, rain, fog, wind, heat, ground, camY, autumn)
+  const noon=(o={})=>fx.heatWant(o.hour??13,o.night??0,o.gray??0,o.rain??0,o.fog??0,o.wind??.6,o.heat??0,o.ground??1,o.camY??60,o.autumn??false);
+  rule('Heat comes off the ground only on a warm bright day with the lens low: none at night, early or late, in the autumn of 1929, under full cloud, in rain, in fog or from high up; most over sand and least over water; more in a heat than on a clear day; and a breeze thins it.',
+    noon()>.4 && noon({night:1})===0 && noon({hour:8})===0 && noon({hour:19})===0 && noon({autumn:true})===0 && noon({gray:1})===0 && noon({rain:1})===0 && noon({fog:1})===0
+    && noon({camY:700})===0 && noon({camY:300})<noon() && noon({ground:.3})<.5*noon() && noon({heat:1})>1.5*noon() && noon({heat:1})<=1 && noon({wind:1.5})<noon());
+  // diveWant(stoop, vy, v)
+  const drop=t=>fx.diveWant(true,-300*(1-Math.exp(-1.4*t)),170+260*(1-Math.exp(-.9*t)));
+  rule('A stoop opens the air only as far as streaks and closing edges, never the whole tunnel: nothing in level flight or a glide down, nothing in the first quarter of a second, more after one second than after half, most at the bottom of a long one, and never above 0.55 of the races’ full boost.',
+    fx.diveWant(false,0,170)===0 && fx.diveWant(false,-120,230)===0 && fx.diveWant(false,-300,430)===0 && drop(.25)===0 && drop(.5)>0 && drop(1)>drop(.5) && drop(3)>drop(1)
+    && [1,2,3,6].every(t=>drop(t)<=.55) && fx.diveWant(true,-900,900)<=.55); }
 
 // ---- the murmur. Stand-in takes: a buzz that comes and goes, as speech does.
 function take(hz,seconds,seed){

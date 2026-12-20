@@ -36,6 +36,12 @@ function airWind(wind,t){
  const w=Math.max(0,wind-.55), gust=.6+.25*Math.sin(t*.41)+.15*Math.sin(t*.97+1.3);
  return [Math.min(.3,.16*w*w*gust+.012*w), 300+240*w*gust];
 }
+// The rush of the air past a bird that is going fast: [loudness, the pitch of its rush]. Nothing at a cruise or a fast glide;
+// it comes up through a stoop and is at its most at the bottom of a long one. It rides the wind's own sound.
+function airRush(v,vy){
+ const k=Math.min(1,Math.max(0,(Math.hypot(v,vy)-270)/250));
+ return [.28*k*k, 420+680*k];
+}
 function airBed(power,top){ const m=Math.sqrt(Math.max(0,power)); return top*m/(1+.4*m); }
 // A small repeatable source of chance, so a sheet or a check can be made twice alike.
 function airChance(seed){ let s=(seed*2654435761>>>0)||1; return ()=>((s=Math.imul(s^(s>>>15),2246822519)^Math.imul(s^(s>>>13),3266489917),(s>>>0)/4294967296)); }
@@ -387,7 +393,8 @@ const acAir=(()=>{
     if(mode===0 && heard.length<2 && t>hearAt && poolN){ hearAt=t+R1(.7,2.4)/(.35+Math.min(1,M/2))*(acScene.busy?2.5:1); overhear(t); }
     // the weather: wind that rises and falls in gusts (louder up high and on the open sand), and the rain
     const wd=airWind(WX.wind,t), wet=WX.rain;
-    A.wind.g.gain.setTargetAtTime(wd[0]*(b.y>120 ? 1.35 : 1),t,.6); A.wind.f.frequency.setTargetAtTime(wd[1],t,.8);
+    const Bm=me(), ru=Bm.mode==='air' ? airRush(Bm.v,Bm.vy) : [0,0], wg=wd[0]*(b.y>120 ? 1.35 : 1);
+    A.wind.g.gain.setTargetAtTime(Math.max(wg,ru[0]),t,ru[0]>wg ? .18 : .6); A.wind.f.frequency.setTargetAtTime(Math.max(wd[1],ru[1]),t,ru[0]>wg ? .25 : .8);
     A.rain.g.gain.setTargetAtTime(.05*wet,t,.8); A.pat.g.gain.setTargetAtTime(.085*wet*wet,t,.8);
     if(WX.fog>.6){ A.fogT=(A.fogT==null ? 4 : A.fogT)-dt; if(A.fogT<0){ A.fogT=R1(18,30); airFoghorn(actx,A.bus,t+.05,.07,.5); counts.foghorns=(counts.foghorns||0)+1; } } else A.fogT=null;
     // the sea: a wave every few seconds, duller and quieter with distance from the water

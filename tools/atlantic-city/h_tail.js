@@ -227,7 +227,7 @@
     const S=W.saved; if(S){ for(const c of S.removed) scene.add(c); scene.fog=S.fog; scene.background=S.bg;
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
-      LUX.force=S.force; LUX.live=S.live; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
+      LUX.force=S.force; LUX.live=S.live; LUX.wp=0; LUX.wpPk=0; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
     W.saved=null; W.built=false; gateReset(); W.era='1927'; reset();
     if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
@@ -250,7 +250,7 @@
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    wxTick(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
+    wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     acFocus.tick(B.r);
     bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
@@ -258,7 +258,7 @@
     audTick(dt); hudClock(); earMark(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
     crowdView.tick();
-    luxRender();
+    airDraw();
   }
 
   // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------
@@ -288,7 +288,7 @@
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), shimmer:+HEAT.k.toFixed(2), stoop:+LUX.wp.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

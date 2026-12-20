@@ -103,7 +103,7 @@ What this cannot do: it cannot make a voice laugh, sob, sneer or shout. Those ar
 
 Measured in a browser for 60 to 96 seconds a year with drawing switched off: 1927 gave 43 overheard voices, 9 waves, 10 gulls, 387 footsteps and 2 horns, with 730 KB downloaded and the frame time unchanged (17 ms median); 1989 and today each gave 50 to 60 overheard voices and a dozen slot machines. No errors.
 
-`check-air.mjs` holds this to 25 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
+`check-air.mjs` holds this to 28 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
 
 What the numbers cannot say: whether the gull sounds like a gull. These are synthesised, and a listener may prefer recordings.
 
@@ -138,6 +138,20 @@ Sound follows it: wind in gusts (`airWind`, louder aloft), the hiss and patter o
 The words over people's heads are kept out of all of it. Each speech bubble has a twin that draws no colour and only marks its shape as close to the lens, so the fog, the rain's haze and the heat shimmer, which the kit lays over the picture by distance, pass it by; the sheet and the rain are drawn before the bubbles.
 
 Not done: people do not yet put up umbrellas, hurry for cover or leave the beach when it rains.
+
+## The racing game's air, brought over
+
+The races have a set of effects that the kit draws over the finished picture. Two of them are now used here, driven from `g_weather.js`; the kit itself is not changed.
+
+**Heat off the ground**, as on the boards at Salt Point. On a warm bright day the far sand, the far end of the boards and the sea's edge swim: bands of bent light that climb. The kit bends only what is far and nearly level, which suits a racer on a road. A bird's lens can look down from anywhere, so here the lens must also be low (none above about 25 metres), and the strength goes by what lies ahead of it: most over sand, less over boards and streets, least over water. It runs from mid-morning to late afternoon and is strongest about noon. There is none at night, in the autumn of 1929, under cloud, in rain or in fog; a breeze thins it. On an ordinary clear day it is about half strength and starts further off. In the weather called hot it is at full strength, starts nearer, and a thin glare the colour of the sand lies low over the beach. `heatWant` is the rule; `HEAT.k` is the strength, eased over about a second.
+
+**The stoop.** In the races a boost tears the air into a tunnel. Here the same effect is opened only part of the way when the bird you fly folds his wings and drops: after about half a second streaks of air run out past the picture's edge from the point he is falling toward, and by the bottom of a long stoop the edges close in a little and the far distance takes the colour of the sky. It never opens to the whole tunnel (its ribs and the light at the end): the top is 0.52 of the kit's full boost, about what a long drift earns in a race. It opens fast and closes slowly once he pulls out. `diveWant` is the rule. The kit finds the throat of the tunnel from "the racer you drive", so for the one draw call a stand-in racer is placed at the point the bird is falling toward (`airDraw`).
+
+With the stoop comes its sound: `airRush` in `g_air.js` raises the wind's own hiss with the bird's speed, nothing at a cruise or a fast glide, most at the bottom of a stoop.
+
+A player who has asked their device for less motion gets neither the shimmer nor the streaks; the kit sees to that. Where the kit has given up its air on a weak device there is no shimmer, and the streaks stay but without the pull on the far picture.
+
+Not brought over: the afterglow that trails lights (it would smear the crowd), the ring of bent light at a boost or a landing, and the glow of the air toward a low sun. The last would suit dawn and dusk here and is the natural next one to try.
 
 ## The accent of the old years (not recorded yet)
 
