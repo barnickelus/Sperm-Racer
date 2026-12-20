@@ -215,7 +215,7 @@
   }
 
   // ---------- THE SOUND: the surf, the crowd, the wind in his feathers, gulls, and a little dance band from the piers ----------
-  const BAND={ BPM:112 };
+  const BAND={ BPM:120 };   // (the ballroom's foxtrot is at 120, and keeps time with this: g_music.js)
   // (C major: I, VI7, II7, V7, the oldest turnaround on the boards. Notes as semitones from C4)
   const CHORDS=[[0,4,7,12],[9,13,16,19],[2,6,9,12],[7,11,14,17],[0,4,7,12],[9,13,16,19],[2,5,9,14],[7,11,14,17]];
   const ROOT=[0,-3,2,-5,0,-3,2,-5];
@@ -266,11 +266,12 @@
     A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
-    let bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
+    acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
+    let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
     bandK*=acSpeech.duck;
-    if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
-    else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
+    if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); if(bandK>0.001) bandNowTick(0.42*bandK); else if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); }
+    else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); if(bandK>0.001) bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
     A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(!acAir.on && surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
     if(W.trolleys){ for(const tr of W.trolleys){ if(tr.px==null) continue; const d=Math.hypot(tr.px-r.x, tr.pz-r.z); if(d<500 && (!tr.bell || W.t-tr.bell>6)){ tr.bell=W.t; sfxBell(1-d/500); } } }
@@ -287,4 +288,4 @@
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }

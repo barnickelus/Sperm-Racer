@@ -719,7 +719,7 @@
     ${ink ? PPL_CONTOUR : ''}
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
-  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
+  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
   `+PPL_WHERE;
   const PPL_SVTX=`{
     float hd; vec2 pos=pplWhere(hd); float pose=aMove.w, ph=aMove.z;
@@ -728,8 +728,13 @@
     float jump=step(4.5,pose)*step(pose,5.5)*abs(sin(uT*5.0+ph*31.0));
     vec3 p=bp; vR=length(bp.xz);
     p.x*=5.4*(1.0-0.35*jump); p.z*=(4.6+gsit*3.0+lie*15.0)*(1.0-0.35*jump); p.z+=gsit*4.0-lie*18.0;
-    p*=aSk.w*(1.0-hide);
+    p*=aSk.w*(1.0-hide)*(1.0-0.3*acwShK.w*step(distance(wp0,cameraPosition),215.0));   // (in a strong sun the near cast their whole shadow: this stays as the dark under the feet)
     p.xz=acwR(p.xz,-hd); p.xz-=normalize(BW_LV.xz+vec2(1e-4))*2.4*aSk.w*(1.0-hide);
+    // past the few near the lens (who cast their whole figure: g_sun.js), the patch is drawn out along the sun into the
+    // figure's shadow: as long as they are tall over the sun's height, from the feet away from the sun
+    { float far=smoothstep(190.0,240.0,distance(wp0,cameraPosition))*acwShK.w*(1.0-hide); vec2 k=acwSL.xz/max(acwSL.y,0.18); float kl=length(k);
+      vec2 u=-k/max(kl,1e-4); float len=(28.0-10.0*gsit)*aSk.w*kl*far*(1.0-lie), r=5.0*aSk.w+0.01, a=dot(p.xz,u);
+      p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
   function pplMats(){
@@ -744,9 +749,11 @@
         vec3 Nn=pplBump(normalize(vSN), vSW, pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
         c=pplTone(c, Nn, normalize(cameraPosition-vSW)); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (the people draw their own contour: PPL_CONTOUR)
-    PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
+    PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
+      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
+    // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
+    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w'});
   }
   const SKIN=[0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e];
   // (today: the town as the census has it now, about a third Black, a third Hispanic, one in six Asian and one in five white; a
@@ -870,7 +877,8 @@
         for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; });
       crowdView.bind(list,g,hg,near[0],near[1]);
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
-      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni); }
+      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
+      { const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
     for(const r of PPL.rec){ if(r.pose===2 || r.pose===4) continue; const k=Math.floor(r.x/2600); let a=byX.get(k); if(!a){ a=[]; byX.set(k,a); } a.push(r); }

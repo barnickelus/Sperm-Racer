@@ -13,14 +13,14 @@
   // the windows, drawn on any upright face by its world position: a storey every 70 units over the town's ground; lit at night
   // (styles 5 to 7 are today's: 5 a curtain wall of glass, its panes lit at random by night; 6 a parking garage's open decks;
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
-  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; vec3 acwGC=vec3(0.0);\n',
-    frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb;
+  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
+    frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb, c0=c;
       if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
       else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
         float pane=bwH(vec2(floor(u/CW), floor(v/FL))+floor(vSW.xz/900.0)*3.1);
         vec3 g=c*mix(0.6,0.86,pane); g=mix(g, c*0.95, (1.0-smoothstep(0.2,0.26,gy))*0.6); g=mix(g, vec3(0.05,0.05,0.06), step(0.93,pane));
-        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); }
+        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); acwWall=0.0; }
       else if(vWin>4.5 && abs(N.y)<0.35){
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
         if(vWin<5.5){ float CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
@@ -35,13 +35,13 @@
           float sp=1.0-smoothstep(0.26-w,0.26+w,gy);
           vec3 gl=mix(mix(g,spc,0.26), mix(g,spc,sp), near);
           float mu=bwLine(min(gx,1.0-gx)*CW,0.6)*near*(1.0-sp);
-          c=mix(gl, gl*0.5, mu);
+          c=mix(gl, gl*0.5, mu); acwWall=0.0;
           float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.34)*(0.7+0.3*step(0.25,pane));
           acwH=pane; vec3 wc=mix(vec3(1.0,0.86,0.62), vec3(0.84,0.92,1.0), step(0.62, bwH(vec2(floor(v/FL), floor(u/(CW*3.0))*0.37+floor(vSW.x/900.0)))));
           acwGC=mix(vec3(1.0,0.9,0.72)*1.5, wc*mix(1.3,1.9,pane), near);
           acwGlow=mix(0.24, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
         else { float fy=fract(v/46.0), op=step(0.38,fy)*step(fy,0.86);
-          c=mix(c, vec3(0.045,0.042,0.05), op); c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
+          c=mix(c, vec3(0.045,0.042,0.05), op); acwWall=1.0-op; c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
           acwGC=vec3(1.5,1.25,0.7); acwGlow=op*smoothstep(0.3,0.8,uNight)*0.3; }
       }
       else if(vWin>0.5 && abs(N.y)<0.35){
@@ -58,7 +58,8 @@
         float shade=step(fy, y1-(y1-y0)*mix(0.15,0.6,bwH(vec2(cx+3.0,sto))))*step(0.25,bwH(vec2(cx,sto+9.0)));
         glass=mix(glass, mix(${bwG3(0xe8d8b0)}, ${bwG3(0x584a68)}, uNight), (1.0-shade)*0.85*inW*step(st,2.5));
         float lit=step(acwH,0.58)*smoothstep(0.25,0.8,uNight);
-        c=mix(c, glass, inW);
+        c=mix(c, glass, inW); acwWall=1.0-inW;
+        `+NEAR_WINDOW+`
         // the frame round each window, the sill under it, the storey's line
         float fr=max(bwLine((abs(fx-0.5)-wx)*CW,0.7)*step(y0-0.02,fy)*step(fy,y1+0.02), max(bwLine((fy-y0)*70.0,0.7),bwLine((fy-y1)*70.0,0.6))*step(abs(fx-0.5),wx+0.02));
         if(st>3.5) fr=bwLine(length(vec2((fx-0.5)*CW, (fy-0.55)*70.0))-9.0,0.8);
@@ -67,6 +68,7 @@
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
       }
+      `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
   function winMesh(parts, o){ o=o||{}; const g=mergeW(parts);

@@ -20,9 +20,14 @@
     ['zen','mid','hor','glow','fog'].forEach((k,i)=>{ out[k]=out[k]||new T.Color(); out[k].copy(A[i]).lerp(B[i],t); });
     out.night=lerp(SKY[a][6], SKY[b][6], t); return out;
   }
-  // the sun by the hour: up over the sea in the morning, across the south, down over the town in the evening
-  function sunDir(h, out){ const f=(h-6)/12*Math.PI, E=[0.707,0.707], S=[-0.707,0.707], hx=Math.cos(f)*E[0]+Math.sin(f)*S[0], hz=Math.cos(f)*E[1]+Math.sin(f)*S[1], el=Math.sin(f)*0.95;
-    return out.set(hx*Math.cos(el), Math.sin(el), hz*Math.cos(el)).normalize(); }
+  // the sun by the hour, as it goes over Atlantic City (39.4 degrees north): in summer up out of the sea in the north-east
+  // before half past five, 72 degrees high in the south at half past twelve, down over the town in the west-north-west
+  // toward eight; in late October (1929) up in the east-south-east after seven, 38 degrees at noon, down before six.
+  // (The game's clock keeps the sky's own colours: summer's noon is put at 12.5 so the sun is down as the sky's sunset
+  // comes.) East is (0.707, 0.707) in x and z, north (0.707, -0.707); the sea is to the south-east.
+  function sunDir(h, out){ const lat=39.36*Math.PI/180, fall=Y29(), dec=(fall?-12.5:21)*Math.PI/180, H=(h-(fall?12.4:12.5))*Math.PI/12;
+    const e=-Math.cos(dec)*Math.sin(H), n=Math.sin(dec)*Math.cos(lat)-Math.cos(dec)*Math.cos(H)*Math.sin(lat), u=Math.sin(dec)*Math.sin(lat)+Math.cos(dec)*Math.cos(H)*Math.cos(lat);
+    return out.set(0.7071*(e+n), u, 0.7071*(e-n)); }
   const SKYU={ uSun:{value:new T.Vector3(0,1,0)}, uMoon:{value:new T.Vector3(0.3,0.4,0.8).normalize()}, uZen:{value:new T.Color()}, uMid:{value:new T.Color()}, uHor:{value:new T.Color()}, uGlow:{value:new T.Color()}, uFogC:{value:new T.Color()} };
   const SKY_DECL='uniform vec3 uSun, uMoon, uZen, uMid, uHor, uGlow, uFogC;\n';
 
@@ -120,6 +125,7 @@
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
       c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      `+NEAR_SAND+`
       float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
       c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)
       diffuseColor.rgb=c; }`}));
@@ -143,8 +149,8 @@
         float bw=abs(p.y-(${(A.BW_Z0-30).toFixed(1)}));
         float road=min(av-(${(A.AVE_W/2).toFixed(1)}), st-42.0), walk=min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0);
         walk=min(walk, bw-40.0);
-        if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); }
-        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6);
+        if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); `+NEAR_WALK+` }
+        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+`
           ink=max(ink, bwLine(road+1.0,0.9)); }
         // the trolley's rails down the middle of Atlantic Avenue
         { float d=abs(p.y-(${AV[1]})); c=mix(c, ${bwG3(0xb8b0c0)}, (1.0-step(1.1,abs(d-12.0)))+(1.0-step(1.1,abs(d-26.0))) ); }
@@ -163,6 +169,7 @@
         c=mix(${bwG3(BW.WOOD)}, ${bwG3(BW.WOOD2)}, step(0.5,t)); c=mix(c, ${bwG3(0xd9a46a)}, step(0.84,t)); c*=0.95+0.05*sin(q*0.5+t*30.0);
         float ink=max(bwLine((fract(r/Wd+0.5)-0.5)*Wd, 0.12*${scale.toFixed(2)}), bwLine((fract((q+jo)/L+0.5)-0.5)*L, 0.12*${scale.toFixed(2)}))*bwRange(al+ac*0.6);
         c=mix(c, BW_INK, ink*0.7);
+        `+NEAR_DECK+`
       } else { c=${bwG3(BW.WOODD)}; c=mix(c, BW_INK, bwLine((fract(vSW.y/5.0+0.5)-0.5)*5.0, 0.3)*0.6); }
       diffuseColor.rgb=c; }`; }
   function planks(){ return `{ vec3 N=normalize(vSN); vec3 c;

@@ -1,0 +1,120 @@
+  // ---------- music from places ----------
+  // 1927: the dance band in the Grand Pier's ballroom, the carousel's band organ, the circus band in the Hippodrome, a coin piano in
+  // every penny arcade. 1929: the ballroom at night, a radio on the lunch counter, someone practising the violin upstairs.
+  // 1989: the casino lounges, the video arcades, the record shops. Today: a band in the club on the boards, the casinos' pop,
+  // the karaoke bars, the arcades. Each piece is the game's own, written by rules and a seed (tools/atlantic-city/music), a loop
+  // with half a second to spare at each end; it is fetched only when the birds come near, and heard from where it is: fainter
+  // and duller with distance, duller still through a hall's walls, left or right as it lies. Indoors the rooms keep their own band.
+  const acMusic=(()=>{
+    const root='ac-music/', M0=0.5, XF=0.06;
+    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge89":{"f":"lounge89-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade89":{"f":"arcade89-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records89":{"f":"records89-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48}};
+    const raw=new Map(), bufs=new Map(), wantT=new Map(), busy=new Set(), bad=new Set();
+    let srcs=null, bus=null, got=0, tried=0;
+    const stat={live:0, fetched:0, decoded:0, failed:0};
+    // where each year's music is: [piece, place, level, reach, hall (the walls' muffling, Hz), hours [from, to], louder at night]
+    const TY=()=>MAP.TOWN_Y, DY=()=>MAP.DECK_Y;
+    function shops(sign, y, z){   // the shops along the boards with this sign over the door (not one that is empty, shut, owned, or the pawn shop)
+      const out=[]; for(const L of W.lots||[]){ if(L.t!==sign || L.own) continue; const x=(L.x0+L.x1)/2;
+        if((W.shutAt||[]).some(s=>Math.abs(s[0]-x)<2) || (W.emptyAt||[]).some(e=>Math.abs(e.x-x)<2) || (W.pawnAt && Math.abs(W.pawnAt.x0-L.x0)<1)) continue;
+        out.push([x, y, z]); }
+      return out; }
+    function places(){
+      const P=[], at=(piece,p,o)=>{ if(p) P.push(Object.assign({piece, x:p[0], y:p[1], z:p[2], lvl:1, R:600, hall:0, h:[0,24], night:1, sync:false}, o)); };
+      const shopY=TY()+30, shopZ=-34;
+      if(W.era==='1927'){
+        if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:1, R:1500, hall:1700, h:[10,24.75], night:1.3, sync:true});
+        at('carousel27', W.carouselAt, {lvl:0.85, R:1000, h:[9,23.5]});
+        if(W.hipp) at('hipp27', [W.hipp[0], DY()+50, W.hipp[2]], {lvl:0.9, R:1300, hall:1500, h:[13,23.5], night:1.2});
+        for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.6, R:440, h:[9,23.75]});
+      } else if(W.era==='1929'){   // (late October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
+        if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.6, R:1300, hall:1500, h:[19,24.5], night:1.2, sync:true});
+        for(const p of shops('LUNCHEONETTE', shopY, shopZ)) at('radio29', p, {lvl:0.55, R:380, h:[7,22]});
+        for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});   // upstairs, the window open
+      } else if(W.era==='1989'){
+        for(const x of [300, -900, -3600, 4600]) at('lounge89', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
+        for(const p of shops('VIDEO ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.5, R:420, h:[10,26]});
+        for(const p of shops('RECORDS • TAPES', shopY, shopZ)) at('records89', p, {lvl:0.55, R:460, h:[10,22]});
+      } else if(W.era==='now'){
+        at('venue', [300, TY()+40, -70], {lvl:0.9, R:850, hall:1500, h:[12,26.5], night:1.35});                         // the club on the boards
+        for(const x of [-5200, -3600, 4600]) at('popnow', [x, TY()+40, -70], {lvl:0.45, R:520, hall:3000});           // the casinos still open play the hits
+        for(const p of shops('KARAOKE BAR', shopY, shopZ)) at('popnow', p, {lvl:0.55, R:440, h:[15,26]});
+        for(const p of shops('ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.45, R:400, h:[10,26]});
+      }
+      // two tunes must not play over each other: of two places closer than this, the one named first keeps its music
+      return P.filter((q,i)=>!P.slice(0,i).some(o=>Math.hypot(o.x-q.x, o.z-q.z)<320));
+    }
+    function hourK(h){ const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
+    function fall(d,R){ const r=R*0.16; return Math.pow(r/(r+Math.max(0,d-40)),1.1)*(1-sm(R*0.72,R,d)); }
+    function cutoff(d,R,hall){ const c=clamp(1-d/R,0,1); return Math.min(hall ? hall*(1+2*sm(320,90,d)) : 16000, 450*Math.pow(16000/450, Math.pow(c,1.3))); }   // (close by, the doors are open)
+
+    function load(piece){
+      if(bufs.has(piece) || busy.has(piece) || bad.has(piece) || !actx) return;
+      busy.add(piece); tried++;
+      const go=raw.has(piece) ? Promise.resolve(raw.get(piece)) :
+        fetch(root+PIECES[piece].f).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab=>{ raw.set(piece, ab); stat.fetched++; return ab; });
+      go.then(ab=>actx.decodeAudioData(ab.slice(0))).then(b=>{ bufs.set(piece, b); got++; stat.decoded++; busy.delete(piece); },
+        e=>{ busy.delete(piece); bad.add(piece); stat.failed++; console.warn('acw music', piece, e&&e.message||e); });
+    }
+    function chain(s){
+      const au=W.au; if(!bus){ bus=actx.createGain(); bus.gain.value=1; bus.connect(au.out); }
+      s.g=actx.createGain(); s.g.gain.value=0; s.lp=actx.createBiquadFilter(); s.lp.type='lowpass'; s.lp.Q.value=0.6; s.lp.frequency.value=cutoff(s.d,s.R,s.hall);
+      s.pn=actx.createStereoPanner ? actx.createStereoPanner() : actx.createGain();
+      s.g.connect(s.lp); s.lp.connect(s.pn); s.pn.connect(bus); s.nodes=[]; s.live=true; s.quiet=0;
+      const P=PIECES[s.piece], now=actx.currentTime;
+      // where to come in: the ballroom keeps time with the beat everything dances to; the rest come in anywhere
+      if(s.sync){ const beats=(W.t+0.05)*P.bpm/60; s.off=((beats%P.beats)+P.beats)%P.beats*60/P.bpm; }
+      else s.off=Math.random()*P.L;
+      s.next=now+0.05;
+    }
+    function sched(s){
+      const P=PIECES[s.piece], buf=bufs.get(s.piece), now=actx.currentTime; if(!buf) return;
+      let n=0;
+      while(s.next<now+0.6 && n++<3){
+        const t=Math.max(s.next, now+0.02), off=Math.min(s.off, P.L-0.1), len=P.L-off;
+        const src=actx.createBufferSource(), e=actx.createGain(); src.buffer=buf; e.gain.value=0; src.connect(e); e.connect(s.g);
+        e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(1,t+XF); e.gain.setValueAtTime(1,t+len); e.gain.linearRampToValueAtTime(0,t+len+XF);
+        src.start(t, M0+off); src.stop(t+len+XF+0.05);
+        src.onended=()=>{ try{ e.disconnect(); }catch(_){} };
+        s.nodes.push(src); if(s.nodes.length>3) s.nodes.shift();
+        s.next=t+len; s.off=0;
+      }
+    }
+    function quit(s, hard){
+      if(!s.live) return; s.live=false; const g=s.g, lp=s.lp, pn=s.pn, nodes=s.nodes, now=actx.currentTime;
+      try{ g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, hard?0.03:0.25); }catch(_){}
+      setTimeout(()=>{ for(const n of nodes){ try{ n.stop(); }catch(_){} } try{ g.disconnect(); lp.disconnect(); pn.disconnect(); }catch(_){} }, hard?200:1500);
+      s.g=s.lp=s.pn=null; s.nodes=[];
+    }
+    function tick(dt){
+      const au=W.au; if(!au || !actx || !W.built) return;
+      if(!srcs) srcs=places();
+      const E=acEar.ok ? acEar : me().r, now=actx.currentTime, T=W.t;
+      const on=(typeof musicOn==='undefined' || musicOn) && !IN.room && !IN.ph && !GATE.ph;
+      const ce=camera.matrixWorld.elements, duck=acSpeech.duck, night=W.night||0;
+      let live=0;
+      for(const s of srcs){
+        const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz); s.d=d;
+        const k=on && d<s.R ? s.lvl*hourK(s.h)*fall(d,s.R)*(1+(s.night-1)*night) : 0;
+        if(on && d<s.R*1.2 && hourK(s.h)>0){ wantT.set(s.piece, T); load(s.piece); }
+        if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
+        if(!s.live) continue;
+        live++;
+        s.quiet=k>0.001 ? 0 : s.quiet+dt;
+        if(s.quiet>2.5){ quit(s); continue; }
+        s.g.gain.setTargetAtTime(1.6*k*duck, now, 0.25);
+        s.lp.frequency.setTargetAtTime(cutoff(d,s.R,s.hall), now, 0.2);
+        if(s.pn.pan) s.pn.pan.setTargetAtTime(clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8), now, 0.1);
+        sched(s);
+      }
+      stat.live=live;
+      // a decoded piece nobody has wanted for half a minute is let go (the file itself is kept, small)
+      for(const [p,t] of wantT) if(T-t>30 && bufs.has(p) && !(srcs||[]).some(s=>s.live && s.piece===p)){ bufs.delete(p); wantT.delete(p); }
+    }
+    function reset(){ if(srcs) for(const s of srcs) quit(s, true); srcs=null; }
+    function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
+    return { tick, reset, stop,
+      // the placed music takes over from the old band out of doors, unless the files cannot be had (opened from disk, or offline)
+      get placed(){ return !(tried>=2 && got===0 && bad.size>=2); },
+      get status(){ return Object.assign({sources:srcs?srcs.length:0, pieces:bufs.size, heard:(srcs||[]).filter(s=>s.live).map(s=>s.piece+' '+Math.round(s.d))}, stat); },
+      get places(){ return (srcs||[]).map(s=>({piece:s.piece, x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), R:s.R, h:s.h})); } };
+  })();

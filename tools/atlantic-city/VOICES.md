@@ -153,6 +153,33 @@ A player who has asked their device for less motion gets neither the shimmer nor
 
 Not brought over: the afterglow that trails lights (it would smear the crowd), the ring of bent light at a boost or a landing, and the glow of the air toward a low sun. The last would suit dawn and dusk here and is the natural next one to try.
 
+## The sun: shade and shadows
+
+The sun keeps Atlantic City's own path now (`sunDir`, latitude 39.4° north). On a summer day it stands about 72° up at half past twelve and sets in the west-north-west near twenty to eight; in late October 1929 it is never higher than about 38° and is down before six. The boards and the shop fronts face the sea, south-east, so they are in sun all morning and in their own shade by late afternoon, and on a summer evening the hotels' shade reaches across the boards and down the beach. The game's clock still decides when it is night; the sun only decides where the light comes from.
+
+**Shade from buildings.** Every roof's height is already known (the height map the birds use to land), so the game works out which ground and which walls the buildings put in shade, in a square about 5,000 units across around where the bird is looking. It is redone, a quarter at a time, when the sun has moved a quarter of a degree, the bird has gone a long way, or every twelve seconds. Shade darkens the lit side of everything that stands in it, people too. Its edge follows the 12-unit cells of the height map, so close up it is stepped.
+
+**Shadows of things.** Lamps, benches, umbrellas, beach chairs, booths, rolling chairs, cars, trolleys, jitneys, signs, poles, the rails and the sculptures each cast a shadow on the ground they stand on: a flattened copy laid along the ground away from the sun, long in the morning and evening, short at noon, turning through the day. The people nearest the eye (up to 48) cast theirs the same way, moving as they walk; those further off have their round shadow at the feet drawn out along the sun instead, which costs nothing. Tony and Vinny cast theirs too, fading as they climb, gone well above the rooftops. Shadows are a glaze of the shade's violet-blue, not black, and they do not double where two overlap. They go with the weather: weaker under cloud, fainter in rain, gone in fog, at night and indoors. Trees and hay bales cast none (the ground under them does not match the ground the shadow is drawn on).
+
+Cost, measured: 3 to 16% more triangles (the most when the crowd is close) and about 55 more draw calls. The kit is not changed; the game's own materials are patched as they are made (`g_sun.js`).
+
+## Close up: brick, boards and sand
+
+Detail that only shows near the eye, from about 150 to 450 units, and fades out beyond, so the far picture stays as flat as before (`g_near.js`). Brick walls get their courses, bricks of slightly different tones and pale mortar; pale walls get stone blocks with faint joints; the rest a stucco grain; every wall gets streaks running down from the sills and grime at its foot. Windows get curtains in about half of them, a gleam of sky on the upper panes and a painted sash bar, cream or dark green by the block. The boardwalk has a pale worn track down the middle and darker edges (these show at any distance), and close up the grain and two nails at each board's end. The sand has grain, bits of shell and footprints. Pavements have slabs of slightly different tones, a few cracks and a kerb; streets have grit, tar seams and a darker gutter. In every year.
+
+## Music from places
+
+Music now comes from where it is played (`g_music.js`), and each year has its own:
+
+- **1927:** the dance band in the Grand Pier's ballroom (a foxtrot, from ten in the morning to past midnight, louder at night), the carousel's band organ (a waltz), the circus band in the Hippodrome (a march, afternoon and evening) and the coin piano in the penny arcade (a rag).
+- **1929, late October:** the ballroom only at night, a radio on the lunch counter (a slow ballad, with the hiss and crackle of a set of the time), and someone practising a sad air on the violin at an open window upstairs, by day. The arcades are shut for the season and the carousel is still.
+- **1989:** the casino lounges (alto sax and electric piano, all hours), the video arcades, and the record shop's open door (synth pop).
+- **Today:** a rock band in the club on the boards (from noon, loudest at night), the casinos still open playing the hits, the karaoke bar from the afternoon, the arcades. The closed casino is silent.
+
+It is heard as the rest of the game's sound is, from the ear at the picture's centre: fainter and duller with distance, duller still through a hall's walls unless you are by its doors, left or right as it lies, and quieter while someone nearby is speaking. Two places closer than about 300 units never both play. The ballroom's band keeps time with the beat everything dances to, which is now 120 to the minute (it was 112). The old band made of the computer's own tones no longer plays out of doors; it stays in the rooms you can enter, and comes back outside only if the music files cannot be had (a copy of the page opened from disk, or offline).
+
+Each piece is a loop of 25 to 38 seconds, about 160 to 240 KB, fetched only when the birds come within its reach; a year's music is 0.5 to 0.9 MB in all. A piece no one has been near for half a minute is let go from memory. The pieces were written for the game by `music/compose.py`: the notes are chosen by rules from a seed over the ordinary chord changes of each style (no melody, arrangement or recording is taken from anywhere), played on the FluidR3 GM bank (MIT licence) and cut so the loop has no seam. They are a machine's tunes; real players would do better, and none has words.
+
 ## The accent of the old years (not recorded yet)
 
 An accent cannot be added to a recording afterwards. `make-voices.py` re-records lines with the same voice maker and the same blends as the table below, in four accents: `us` (as shipped), `light` (American vowels with the r dropped after a vowel and crisp t's), `mid` (the stage accent of the period: English sounds with an American "oh") and `brit`. `--lean` moves a blend toward its English voice and `--speed` sets the pace. It needs kokoro-onnx and ffmpeg, takes about a second a line, and writes 24 kHz mono MP3s.

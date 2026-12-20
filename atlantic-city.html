@@ -122765,15 +122765,16 @@ const ACW=(function(){
   }
   // ---------- one patch for this world's own surfaces (the kit's bwPatch, with this world's own program keys) ----------
   function mat(o){ o=o||{}; const m=bwPatch(new T.MeshBasicMaterial({color:o.color!=null?bwLin(o.color):0xffffff, map:o.map||null, side:o.side||T.FrontSide, transparent:!!o.transparent, alphaTest:o.alphaTest||0, vertexColors:!!o.vc, fog:o.fog!==false, depthWrite:o.depthWrite!==false}), o);
-    if(o.key) m.customProgramCacheKey=()=>'acw-'+o.key; W.mats.push(m); return m; }
+    if(o.key) m.customProgramCacheKey=()=>'acw-'+o.key; W.mats.push(m); return sunPatch(m); }   // (sunPatch: the light is the sun's, g_sun.js)
   function inkMat(o){ o=o||{}; const m=bwPatch(new T.MeshBasicMaterial({color:bwLin(o.inkCol||BW.INK), side:T.BackSide}), Object.assign({hull:true}, o));
-    if(o.key) m.customProgramCacheKey=()=>'acw-hull-'+o.key; return m; }
+    if(o.key) m.customProgramCacheKey=()=>'acw-hull-'+o.key; return sunPatch(m); }
   // a solid in this world: its fill and its ink
-  function solid(geo, col, o){ o=o||{}; const m=bwSolid(geo, col, o); if(o.key) m.material.customProgramCacheKey=()=>'acw-'+o.key; return m; }
+  function solid(geo, col, o){ o=o||{}; const m=bwSolid(geo, col, o); if(o.key) m.material.customProgramCacheKey=()=>'acw-'+o.key; sunPatchObj(m); for(const c of m.children) sunPatchObj(c); return m; }
   // a batch in this world: the kit's bwBatch into this world's root (big cells: this is a town, not a lap)
   function batch(geo, list, o){ o=Object.assign({chunk:2600}, o||{}); o.parent=o.parent||W.root; const b=bwBatch(geo, list, o);
     if(b && o.key && !o.hull){ for(const m of b.all) m.material.customProgramCacheKey=()=>'acw-'+o.key; }
     if(b && geo.attributes.color) b.m.material.vertexColors=true;   // (a model merged from coloured parts keeps its colours: the kit's batch is one colour an instance)
+    if(b){ sunPatchObj(b.m); if(b.h) sunPatchObj(b.h); sunCastBatch(b, o); }   // (the sun's light; and a shadow, for what stands on the ground: g_sun.js)
     return b; }
   const add=(o,p)=>{ (p||W.root).add(o); return o; };
 
@@ -122810,6 +122811,84 @@ const ACW=(function(){
   function groundAt(x,z){ if(IN.room && inBox(IN.room,x,z)) return inGround(IN.room,x,z); const b=baseAt(x,z), h=Math.max(hfAt(x,z), landTop(x,z)); return h>b.y ? h : b.y; }
   function groundKind(x,z){ if(IN.room && inBox(IN.room,x,z)){ inGround(IN.room,x,z); return IN.k ? (IN.k.k||'floor') : 'floor'; } const b=baseAt(x,z), h=hfAt(x,z), l=landTop(x,z); if(l>h && l>b.y) return 'roof'; if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }
 
+  // ---------- NEAR: WHAT THE EYE FINDS CLOSE TO ----------
+  // Close to, a wall is brick in courses or stucco with its grain and its weather; a window has its sashes, a curtain drawn
+  // back, a cool gleam on the glass; the boards have their grain and their nails and a pale track worn down the middle;
+  // the sand has footprints and bits of shell; a sidewalk has its kerb and its cracked slabs; a street its grit and tar.
+  // All of it comes in as the bird draws near and is gone by the middle distance (and wherever it would be finer than the
+  // picture can hold), so far off the town keeps its flat colours and nothing shimmers. It is laid in under the light, so
+  // the sun and the shade fall over it. (acwNear and acwCam are in every surface: g_sun.js.)
+
+  // a wall, by its own colour: strong red-brown is brick; pale is dressed stone or terra cotta in blocks; the rest stucco.
+  // u: along the wall, v: up it (units), c0: the wall's colour, wall: 1 on the wall, 0 on glass
+  const NEAR_WALL=`{ float nk=acwNear(150.0,480.0), u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
+    if(nk>0.01 && abs(N.y)<0.35 && acwWall>0.01){
+      float lum=dot(c0,vec3(0.3,0.59,0.11)), k=nk*acwWall;
+      if(c0.r>1.9*c0.g && lum<0.36){   // brick: courses of 2.4, bricks of 6.6, each a little its own colour, in pale mortar
+        float bc=v/2.4, row=floor(bc), bu=u/6.6+0.5*mod(row,2.0), fw=fwidth(bc), kk=k*(1.0-smoothstep(0.22,0.5,fw));
+        float h=bwH(vec2(floor(bu),row));
+        c*=mix(1.0, 0.86+0.26*h-0.14*step(0.93,h), kk);
+        float mo=max(bwLine((fract(bc+0.5)-0.5)*2.4,0.2), bwLine((fract(bu+0.5)-0.5)*6.6,0.2));
+        c=mix(c, c0*1.25+vec3(0.05,0.045,0.04), mo*0.55*kk); }
+      else if(lum>0.5){   // stone: blocks in courses, the joints faint
+        float bc=v/11.0, bu=u/23.0+0.5*mod(floor(bc),2.0), fw=fwidth(bc), kk=k*(1.0-smoothstep(0.25,0.5,fw));
+        c*=mix(1.0, 0.95+0.07*bwH(vec2(floor(bu),floor(bc))), kk);
+        c=mix(c, c*0.8, max(bwLine((fract(bc+0.5)-0.5)*11.0,0.18), bwLine((fract(bu+0.5)-0.5)*23.0,0.18))*0.5*kk); }
+      else {   // stucco: a grain, and its weather
+        float g=bwN(vec2(u,v)*0.45)*0.6+bwN(vec2(u,v)*1.9)*0.4;
+        c*=mix(1.0, 0.94+0.11*g, k); }
+      // everything: the rain's streaks down the wall, and the dark of the splash along its foot
+      float st=bwN(vec2(u*0.5, v*0.018)); c*=1.0-0.08*k*smoothstep(0.58,0.86,st);
+      c*=1.0-0.14*k*(1.0-smoothstep(0.0,12.0,v))*step(0.0,v); } }`;
+
+  // a window close to: the sashes' meeting rail and the bar down the middle, painted; a curtain drawn back in about half of
+  // them, a blind half down in some; the sky's gleam on the upper glass by day
+  const NEAR_WINDOW=`{ float nkw=acwNear(140.0,420.0)*step(st,2.5)*inW;
+    if(nkw>0.01){ float fxl=(fx-0.5)/wx, fyl=(fy-y0)/(y1-y0), ht=(y1-y0)*70.0;
+      float cur=bwH(vec2(cx*1.7,sto+4.0)), side=1.0-abs(fxl), cw=0.16+0.22*fract(cur*7.0);
+      vec3 cc=mix(vec3(0.84,0.78,0.62), mix(vec3(0.62,0.2,0.16), vec3(0.3,0.42,0.3), step(0.88,cur)), step(0.76,cur));
+      cc*=0.82+0.18*sin(fxl*38.0+cur*9.0);
+      vec3 g=c;
+      g=mix(g, cc*mix(1.0,0.4,uNight), step(0.45,cur)*step(side,cw)*0.9);
+      g+=vec3(0.07,0.08,0.1)*smoothstep(0.55,1.0,fyl)*(1.0-step(side,cw)*step(0.45,cur))*(1.0-uNight);
+      float rail=max(bwLine((fyl-0.5)*ht,0.5), bwLine(fxl*wx*CW,0.4)*step(fyl,0.5)+bwLine(fxl*wx*CW,0.4)*step(0.5,fyl));
+      g=mix(g, mix(vec3(0.86,0.8,0.68), vec3(0.18,0.26,0.2), step(0.8,bwH(vec2(floor(u/700.0),3.0)))), rail*0.9);
+      c=mix(c, g, nkw); } }`;
+
+  // the boards close to: each board's grain, two nails at its ends; (at any distance) a paler track worn down the middle of
+  // the walk and the boards darker toward the edges
+  const NEAR_DECK=`{ float nk=acwNear(130.0,400.0)*(1.0-smoothstep(0.25,0.6,fwidth(r/Wd)));
+    float pr=fract(r/Wd), pl=fract((q+jo)/L);
+    if(vSW.z>${MAP.BW_Z0.toFixed(1)} && vSW.z<${MAP.BW_Z1.toFixed(1)}){ float m=1.0-smoothstep(25.0,115.0,abs(vSW.z-${((MAP.BW_Z0+MAP.BW_Z1)/2).toFixed(1)}));
+      c=mix(c, c*1.1+vec3(0.025,0.02,0.012), m*(0.25+0.2*bwN(vSW.xz*0.03)));
+      c*=1.0-0.12*smoothstep(110.0,148.0,abs(vSW.z-${((MAP.BW_Z0+MAP.BW_Z1)/2).toFixed(1)})); }
+    if(nk>0.01){
+      float gr=sin(pr*Wd*6.0+sin(q*0.3+t*40.0)*1.8+t*21.0)+0.5*sin(pr*Wd*17.0+q*0.08);
+      c*=1.0-0.09*nk*smoothstep(0.7,1.4,gr);
+      vec2 nd=vec2(min(pl,1.0-pl)*L-0.95, (abs(pr-0.5)-0.27)*Wd);
+      c=mix(c, vec3(0.05,0.045,0.05), (1.0-smoothstep(0.16,0.3,length(nd)))*0.75*nk); } }`;
+
+  // the sand close to: its grain, bits of shell, and footprints, going this way and that
+  const NEAR_SAND=`{ float nk=acwNear(130.0,380.0);
+    if(nk>0.01){
+      c*=1.0+nk*(0.07*(bwH(floor(p*3.0))-0.5));
+      c=mix(c, vec3(0.92,0.88,0.8), step(0.992,bwH(floor(p*1.6)+7.0))*0.5*nk);
+      vec2 cell=floor(p/vec2(11.0,17.0)), f=fract(p/vec2(11.0,17.0))-0.5; float h=bwH(cell+3.3);
+      if(h<0.42){ float a=h*40.0, s=sin(a), co=cos(a); vec2 q2=vec2(f.x*11.0, f.y*17.0); q2=vec2(co*q2.x-s*q2.y, s*q2.x+co*q2.y);
+        q2.x+=(fract(h*13.0)<0.5?1.6:-1.6);
+        float d=length(q2/vec2(1.3,2.9)); c*=1.0-0.14*nk*(1.0-smoothstep(0.75,1.0,d)); } } }`;
+
+  // the sidewalk close to: each slab its own grey, a crack across some; the kerb's stone along the street
+  const NEAR_WALK=`{ float nk=acwNear(150.0,450.0);
+    if(nk>0.01){ vec2 sl=floor(p/22.0), sf=fract(p/22.0); float h=bwH(sl+1.7);
+      c*=1.0+nk*0.1*(h-0.5);
+      if(h>0.78){ float cr=abs((sf.y-0.5)-(sf.x-0.5)*(h-0.85)*6.0-0.1*sin(sf.x*17.0+h*30.0)); c=mix(c, c*0.6, bwLine(cr*22.0,0.12)*nk); }
+      c=mix(c, vec3(0.74,0.72,0.7), step(-5.0,walk)*0.6*nk); } }`;
+  const NEAR_ROAD=`{ float nk=acwNear(150.0,450.0);
+    if(nk>0.01){ c*=1.0+nk*0.14*(bwH(floor(p*2.6))-0.5);
+      float tar=bwN(p*vec2(0.02,0.05)+3.0); c=mix(c, c*0.7, bwLine(tar-0.5,0.012)*0.8*nk);
+      c=mix(c, c*0.6, step(-2.0,road)*0.7*nk); } }`;
+
   // ---------- THE DAY: one table of the sky's colours by the hour, read every frame (dayTick) ----------
   // [hour, zenith, middle, horizon, sun's glow, the air (fog), how far into night (uNight)]
   const SKY=[
@@ -122831,9 +122910,14 @@ const ACW=(function(){
     ['zen','mid','hor','glow','fog'].forEach((k,i)=>{ out[k]=out[k]||new T.Color(); out[k].copy(A[i]).lerp(B[i],t); });
     out.night=lerp(SKY[a][6], SKY[b][6], t); return out;
   }
-  // the sun by the hour: up over the sea in the morning, across the south, down over the town in the evening
-  function sunDir(h, out){ const f=(h-6)/12*Math.PI, E=[0.707,0.707], S=[-0.707,0.707], hx=Math.cos(f)*E[0]+Math.sin(f)*S[0], hz=Math.cos(f)*E[1]+Math.sin(f)*S[1], el=Math.sin(f)*0.95;
-    return out.set(hx*Math.cos(el), Math.sin(el), hz*Math.cos(el)).normalize(); }
+  // the sun by the hour, as it goes over Atlantic City (39.4 degrees north): in summer up out of the sea in the north-east
+  // before half past five, 72 degrees high in the south at half past twelve, down over the town in the west-north-west
+  // toward eight; in late October (1929) up in the east-south-east after seven, 38 degrees at noon, down before six.
+  // (The game's clock keeps the sky's own colours: summer's noon is put at 12.5 so the sun is down as the sky's sunset
+  // comes.) East is (0.707, 0.707) in x and z, north (0.707, -0.707); the sea is to the south-east.
+  function sunDir(h, out){ const lat=39.36*Math.PI/180, fall=Y29(), dec=(fall?-12.5:21)*Math.PI/180, H=(h-(fall?12.4:12.5))*Math.PI/12;
+    const e=-Math.cos(dec)*Math.sin(H), n=Math.sin(dec)*Math.cos(lat)-Math.cos(dec)*Math.cos(H)*Math.sin(lat), u=Math.sin(dec)*Math.sin(lat)+Math.cos(dec)*Math.cos(H)*Math.cos(lat);
+    return out.set(0.7071*(e+n), u, 0.7071*(e-n)); }
   const SKYU={ uSun:{value:new T.Vector3(0,1,0)}, uMoon:{value:new T.Vector3(0.3,0.4,0.8).normalize()}, uZen:{value:new T.Color()}, uMid:{value:new T.Color()}, uHor:{value:new T.Color()}, uGlow:{value:new T.Color()}, uFogC:{value:new T.Color()} };
   const SKY_DECL='uniform vec3 uSun, uMoon, uZen, uMid, uHor, uGlow, uFogC;\n';
 
@@ -122931,6 +123015,7 @@ const ACW=(function(){
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
       c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      `+NEAR_SAND+`
       float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
       c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)
       diffuseColor.rgb=c; }`}));
@@ -122954,8 +123039,8 @@ const ACW=(function(){
         float bw=abs(p.y-(${(A.BW_Z0-30).toFixed(1)}));
         float road=min(av-(${(A.AVE_W/2).toFixed(1)}), st-42.0), walk=min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0);
         walk=min(walk, bw-40.0);
-        if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); }
-        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6);
+        if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); `+NEAR_WALK+` }
+        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+`
           ink=max(ink, bwLine(road+1.0,0.9)); }
         // the trolley's rails down the middle of Atlantic Avenue
         { float d=abs(p.y-(${AV[1]})); c=mix(c, ${bwG3(0xb8b0c0)}, (1.0-step(1.1,abs(d-12.0)))+(1.0-step(1.1,abs(d-26.0))) ); }
@@ -122974,6 +123059,7 @@ const ACW=(function(){
         c=mix(${bwG3(BW.WOOD)}, ${bwG3(BW.WOOD2)}, step(0.5,t)); c=mix(c, ${bwG3(0xd9a46a)}, step(0.84,t)); c*=0.95+0.05*sin(q*0.5+t*30.0);
         float ink=max(bwLine((fract(r/Wd+0.5)-0.5)*Wd, 0.12*${scale.toFixed(2)}), bwLine((fract((q+jo)/L+0.5)-0.5)*L, 0.12*${scale.toFixed(2)}))*bwRange(al+ac*0.6);
         c=mix(c, BW_INK, ink*0.7);
+        `+NEAR_DECK+`
       } else { c=${bwG3(BW.WOODD)}; c=mix(c, BW_INK, bwLine((fract(vSW.y/5.0+0.5)-0.5)*5.0, 0.3)*0.6); }
       diffuseColor.rgb=c; }`; }
   function planks(){ return `{ vec3 N=normalize(vSN); vec3 c;
@@ -123049,14 +123135,14 @@ const ACW=(function(){
   // the windows, drawn on any upright face by its world position: a storey every 70 units over the town's ground; lit at night
   // (styles 5 to 7 are today's: 5 a curtain wall of glass, its panes lit at random by night; 6 a parking garage's open decks;
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
-  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; vec3 acwGC=vec3(0.0);\n',
-    frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb;
+  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
+    frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb, c0=c;
       if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
       else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
         float pane=bwH(vec2(floor(u/CW), floor(v/FL))+floor(vSW.xz/900.0)*3.1);
         vec3 g=c*mix(0.6,0.86,pane); g=mix(g, c*0.95, (1.0-smoothstep(0.2,0.26,gy))*0.6); g=mix(g, vec3(0.05,0.05,0.06), step(0.93,pane));
-        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); }
+        c=mix(g, g*0.55, bwLine(min(gx,1.0-gx)*CW,0.6)*bwRange(u+v)); c=mix(c, c*0.4, uNight*0.6); acwWall=0.0; }
       else if(vWin>4.5 && abs(N.y)<0.35){
         float u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
         if(vWin<5.5){ float CW=24.0, FL=35.0, gx=fract(u/CW), gy=fract(v/FL);
@@ -123071,13 +123157,13 @@ const ACW=(function(){
           float sp=1.0-smoothstep(0.26-w,0.26+w,gy);
           vec3 gl=mix(mix(g,spc,0.26), mix(g,spc,sp), near);
           float mu=bwLine(min(gx,1.0-gx)*CW,0.6)*near*(1.0-sp);
-          c=mix(gl, gl*0.5, mu);
+          c=mix(gl, gl*0.5, mu); acwWall=0.0;
           float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.34)*(0.7+0.3*step(0.25,pane));
           acwH=pane; vec3 wc=mix(vec3(1.0,0.86,0.62), vec3(0.84,0.92,1.0), step(0.62, bwH(vec2(floor(v/FL), floor(u/(CW*3.0))*0.37+floor(vSW.x/900.0)))));
           acwGC=mix(vec3(1.0,0.9,0.72)*1.5, wc*mix(1.3,1.9,pane), near);
           acwGlow=mix(0.24, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
         else { float fy=fract(v/46.0), op=step(0.38,fy)*step(fy,0.86);
-          c=mix(c, vec3(0.045,0.042,0.05), op); c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
+          c=mix(c, vec3(0.045,0.042,0.05), op); acwWall=1.0-op; c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
           acwGC=vec3(1.5,1.25,0.7); acwGlow=op*smoothstep(0.3,0.8,uNight)*0.3; }
       }
       else if(vWin>0.5 && abs(N.y)<0.35){
@@ -123094,7 +123180,8 @@ const ACW=(function(){
         float shade=step(fy, y1-(y1-y0)*mix(0.15,0.6,bwH(vec2(cx+3.0,sto))))*step(0.25,bwH(vec2(cx,sto+9.0)));
         glass=mix(glass, mix(${bwG3(0xe8d8b0)}, ${bwG3(0x584a68)}, uNight), (1.0-shade)*0.85*inW*step(st,2.5));
         float lit=step(acwH,0.58)*smoothstep(0.25,0.8,uNight);
-        c=mix(c, glass, inW);
+        c=mix(c, glass, inW); acwWall=1.0-inW;
+        `+NEAR_WINDOW+`
         // the frame round each window, the sill under it, the storey's line
         float fr=max(bwLine((abs(fx-0.5)-wx)*CW,0.7)*step(y0-0.02,fy)*step(fy,y1+0.02), max(bwLine((fy-y0)*70.0,0.7),bwLine((fy-y1)*70.0,0.6))*step(abs(fx-0.5),wx+0.02));
         if(st>3.5) fr=bwLine(length(vec2((fx-0.5)*CW, (fy-0.55)*70.0))-9.0,0.8);
@@ -123103,6 +123190,7 @@ const ACW=(function(){
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
       }
+      `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
   function winMesh(parts, o){ o=o||{}; const g=mergeW(parts);
@@ -124260,7 +124348,7 @@ const ACW=(function(){
     ${ink ? PPL_CONTOUR : ''}
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
-  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR;
+  const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
   `+PPL_WHERE;
   const PPL_SVTX=`{
     float hd; vec2 pos=pplWhere(hd); float pose=aMove.w, ph=aMove.z;
@@ -124269,8 +124357,13 @@ const ACW=(function(){
     float jump=step(4.5,pose)*step(pose,5.5)*abs(sin(uT*5.0+ph*31.0));
     vec3 p=bp; vR=length(bp.xz);
     p.x*=5.4*(1.0-0.35*jump); p.z*=(4.6+gsit*3.0+lie*15.0)*(1.0-0.35*jump); p.z+=gsit*4.0-lie*18.0;
-    p*=aSk.w*(1.0-hide);
+    p*=aSk.w*(1.0-hide)*(1.0-0.3*acwShK.w*step(distance(wp0,cameraPosition),215.0));   // (in a strong sun the near cast their whole shadow: this stays as the dark under the feet)
     p.xz=acwR(p.xz,-hd); p.xz-=normalize(BW_LV.xz+vec2(1e-4))*2.4*aSk.w*(1.0-hide);
+    // past the few near the lens (who cast their whole figure: g_sun.js), the patch is drawn out along the sun into the
+    // figure's shadow: as long as they are tall over the sun's height, from the feet away from the sun
+    { float far=smoothstep(190.0,240.0,distance(wp0,cameraPosition))*acwShK.w*(1.0-hide); vec2 k=acwSL.xz/max(acwSL.y,0.18); float kl=length(k);
+      vec2 u=-k/max(kl,1e-4); float len=(28.0-10.0*gsit)*aSk.w*kl*far*(1.0-lie), r=5.0*aSk.w+0.01, a=dot(p.xz,u);
+      p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
   function pplMats(){
@@ -124285,9 +124378,11 @@ const ACW=(function(){
         vec3 Nn=pplBump(normalize(vSN), vSW, pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
         c=pplTone(c, Nn, normalize(cameraPosition-vSW)); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (the people draw their own contour: PPL_CONTOUR)
-    PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight));`});
+    PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
+      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
+    // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
+    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w'});
   }
   const SKIN=[0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e];
   // (today: the town as the census has it now, about a third Black, a third Hispanic, one in six Asian and one in five white; a
@@ -124411,7 +124506,8 @@ const ACW=(function(){
         for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; });
       crowdView.bind(list,g,hg,near[0],near[1]);
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
-      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni); }
+      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
+      { const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
     for(const r of PPL.rec){ if(r.pose===2 || r.pose===4) continue; const k=Math.floor(r.x/2600); let a=byX.get(k); if(!a){ a=[]; byX.set(k,a); } a.push(r); }
@@ -125067,7 +125163,7 @@ const ACW=(function(){
   }
 
   // ---------- THE SOUND: the surf, the crowd, the wind in his feathers, gulls, and a little dance band from the piers ----------
-  const BAND={ BPM:112 };
+  const BAND={ BPM:120 };   // (the ballroom's foxtrot is at 120, and keeps time with this: g_music.js)
   // (C major: I, VI7, II7, V7, the oldest turnaround on the boards. Notes as semitones from C4)
   const CHORDS=[[0,4,7,12],[9,13,16,19],[2,6,9,12],[7,11,14,17],[0,4,7,12],[9,13,16,19],[2,5,9,14],[7,11,14,17]];
   const ROOT=[0,-3,2,-5,0,-3,2,-5];
@@ -125118,11 +125214,12 @@ const ACW=(function(){
     A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
-    let bandK=(typeof musicOn==='undefined'||musicOn) ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
+    acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
+    let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
     bandK*=acSpeech.duck;
-    if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); bandNowTick(0.42*bandK); }
-    else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); bandTick(); }
+    if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); if(bandK>0.001) bandNowTick(0.42*bandK); else if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); }
+    else { A.band.gain.setTargetAtTime(0.5*bandK, t, 0.4); if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); if(bandK>0.001) bandTick(); }
     // gulls cry over the beach now and then; the trolley's bell when it is near
     A.gullT=(A.gullT||0)-dt; if(A.gullT<0){ A.gullT=R1(3,8); if(!acAir.on && surf>0.2 && W.night<0.7) sfxGull(0.5*surf); }
     if(W.trolleys){ for(const tr of W.trolleys){ if(tr.px==null) continue; const d=Math.hypot(tr.px-r.x, tr.pz-r.z); if(d<500 && (!tr.bell || W.t-tr.bell>6)){ tr.bell=W.t; sfxBell(1-d/500); } } }
@@ -125139,7 +125236,7 @@ const ACW=(function(){
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
   // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
   // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
@@ -125929,8 +126026,8 @@ const ACW=(function(){
         float av=1e5, az=0.0; for(int i=0;i<3;i++){ float zz=i==0?${AV[0]}:i==1?${AV[1]}:${AV[2]}; float d=abs(p.y-zz); if(d<av){ av=d; az=zz; } }
         float st=abs(mod(p.x+${S2}, ${S})-(${S2})), bw=abs(p.y-(${(A.BW_Z0-30).toFixed(1)}));
         float road=min(av-(${AW}), st-42.0), walk=min(min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0), bw-40.0);
-        if(walk<0.0){ c=${bwG3(0xd4d0c8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.3*bwRange(p.x+p.y); }
-        if(road<0.0){ c=mix(${bwG3(0x4a4652)}, ${bwG3(0x524e5a)}, step(0.5,bwH(floor(p/7.0)))*0.6); ink=max(ink, bwLine(road+1.0,0.9));
+        if(walk<0.0){ c=${bwG3(0xd4d0c8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.3*bwRange(p.x+p.y); `+NEAR_WALK+` }
+        if(road<0.0){ c=mix(${bwG3(0x4a4652)}, ${bwG3(0x524e5a)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+` ink=max(ink, bwLine(road+1.0,0.9));
           float onA=step(av, ${AW}), cross=step(st,42.0), dy=p.y-az;
           float yl=bwLine(abs(dy)-2.4,0.8)*onA*(1.0-cross);
           float wl=bwLine(abs(dy)-(${(A.AVE_W/4).toFixed(1)}),0.8)*step(0.5,fract(p.x/40.0))*onA*(1.0-cross);
@@ -134328,6 +134425,349 @@ const acFocus=(()=>{
   }};
 })();
 
+  // ---------- THE SUN AND ITS SHADOWS ----------
+  // The sun goes over the town as it really does at this latitude (sunDir, b_world.js): up out of the sea in the north-east on
+  // a summer morning, high in the south at midday, down over the town in the west in the evening; lower all day in October
+  // 1929. Three things follow it:
+  //  THE LIGHT on every surface: the cel light is the sun's direction (the moon's by night, a fixed lamp indoors), so a face
+  //   turns from light to shade as the day goes;
+  //  THE SHADE of the buildings: a map of how high the shade reaches over each spot, worked out on the graphics card from the
+  //   town's roofs (SHADE, below) and read by every lit surface and by the people: the boardwalk goes into the hotels' shadow
+  //   in the evening, and someone walking out of it comes into the light;
+  //  THE SHADOWS that people, birds and things cast: each is drawn a second time, flattened onto its ground along the sun, and
+  //   the flattened shapes are laid on as one glaze (SHADOWS, below): long in the morning and the evening, short at noon,
+  //   moving with whoever casts them; gone under cloud, in fog, at night and indoors.
+  // The shaders are this world's own: every surface the kit patched for this world is patched again here, with a program key
+  // of its own ('acws-'), so the kit and the race game are untouched.
+  const SUN={ on:false, built:false, ks:0, kc:0, castOn:false, casts:[], twins:[], quad:null, hfT:null, maxH:0, res:512, span:5120, nb:4,
+    rt:[null,null], win:[new T.Vector4(), new T.Vector4()], front:0, band:-1, bd:new T.Vector3(), bc:new T.Vector2(), lastD:new T.Vector3(0,-1,0), lastC:new T.Vector2(1e9,1e9), age:0,
+    mScene:null, mCam:null, mMat:null, el:0, bad:false };
+  const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
+    acwShW:{value:new T.Vector4(0,0,1/5120,512)}, acwShK:{value:new T.Vector4(0,0,0,0)} };
+  const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3(), _sunF=new T.Vector3();
+
+  // the sand's height (sandY, a_head.js) in a shader
+  const SUN_SAND=`float acwSandY(vec2 p){ if(p.y<${MAP.BW_Z1.toFixed(1)}) return 16.0;
+    float s=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), t=(p.y-${MAP.BW_Z1.toFixed(1)})/(s-${MAP.BW_Z1.toFixed(1)});
+    return p.y<=s ? 16.0-14.0*pow(t,1.4)+1.2*sin(p.x*0.013+p.y*0.02)*(1.0-t) : p.y>s+120.0 ? -14.0 : 2.0-16.0*min(1.0,(p.y-s)/120.0); }
+`;
+  // in every lit surface: the light, and the buildings' shade over the place (the map is read between its texels, so the
+  // shade's edge is a line, not a staircase; at the map's border the shade gives out softly)
+  // (acwCam: where the lens is. Three.js tells a plain material nothing of it, so the kit's distance (its line breaking into
+  //  dashes, then dots, then going) was measured from the middle of the map, and away from it the windows lost their frames
+  //  and the sand its ripples. Here every surface is told, and the line is drawn by its distance from the eye, as meant.)
+  const SUN_FDECL=`uniform vec3 acwL, acwCam; uniform sampler2D acwShT; uniform vec4 acwShW, acwShK;
+  #define BW_L acwL
+  #define cameraPosition acwCam
+  float acwNear(float a, float b){ return 1.0-smoothstep(a,b,distance(vSW,acwCam)); }
+  float acwSd(vec2 uv){ vec4 t=texture2D(acwShT,uv); return (t.r*65280.0+t.g*255.0)*0.0625-64.0; }
+  float acwShadeRaw(vec3 p){ vec2 uv=(p.xz-acwShW.xy)*acwShW.z;
+    if(acwShK.z<0.5 || uv.x<0.0 || uv.y<0.0 || uv.x>1.0 || uv.y>1.0) return 0.0;
+    vec2 f=uv*acwShW.w-0.5, i=floor(f); f-=i; vec2 b=(i+0.5)/acwShW.w; float o=1.0/acwShW.w;
+    float S=mix(mix(acwSd(b),acwSd(b+vec2(o,0.0)),f.x), mix(acwSd(b+vec2(0.0,o)),acwSd(b+vec2(o,o)),f.x), f.y);
+    vec2 e=min(uv,1.0-uv); return smoothstep(-2.5,2.5,S-p.y)*smoothstep(0.0,0.08,min(e.x,e.y)); }
+  float acwShade(vec3 p, vec3 N){ if(acwShK.x<0.002) return 0.0; return acwShadeRaw(p+N*vec3(6.0,3.0,6.0))*acwShK.x; }
+`;
+  // in a shadow (the second drawing of a caster): flattened onto its ground along the sun. g: the ground's height, or for
+  // something on the sand -1000 plus its own height (the shadow then lies on the sand where it falls, not level with its foot)
+  const SUN_VCAST=SUN_SAND+`vec3 acwCast(vec3 p, float g){ vec2 k=acwSL.xz/max(acwSL.y,0.18); float g0=g<-500.0 ? g+1000.0 : g;
+    if(g<-500.0) g0=acwSandY(p.xz-k*max(p.y-g0,0.0));
+    p.xz-=k*max(p.y-g0,0.0); p.y=g0+0.6; return p; }
+`;
+  // ...and only where it lands on the ground it was cast for (a lamp's shadow on the boards ends at their edge; none on the
+  // sea), and not where a building's shade already lies
+  const SUN_FCAST=()=>`uniform float acwCastK;
+  `+SUN_SAND+`float acwBaseY(vec2 p){
+    if(p.x>=${MAP.BW_X0.toFixed(1)} && p.x<=${MAP.BW_X1.toFixed(1)} && p.y>=${MAP.BW_Z0.toFixed(1)} && p.y<=${MAP.BW_Z1.toFixed(1)}) return ${MAP.DECK_Y.toFixed(1)};
+    ${PIERS.map(q=>`if(abs(p.x-(${q.x.toFixed(1)}))<=${(q.w/2).toFixed(1)} && p.y>=${(MAP.BW_Z1-2).toFixed(1)} && p.y<=${q.z1.toFixed(1)}) return ${MAP.DECK_Y.toFixed(1)};`).join('\n    ')}
+    if(p.y>=${(MAP.BW_Z1-40).toFixed(1)} || (p.y>=${MAP.BW_Z0.toFixed(1)} && (p.x<${MAP.BW_X0.toFixed(1)} || p.x>${MAP.BW_X1.toFixed(1)}))) return acwSandY(p);
+    return ${MAP.TOWN_Y.toFixed(1)}; }
+`;
+  const SUN_CAST_FRAG=`{ float g=vSW.y-0.6, b=acwBaseY(vSW.xz);
+    float s=acwShK.y*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b)*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0)));
+    diffuseColor=vec4(0.0,0.0,0.0,1.0-s); }`;
+
+  // ---------- THE PATCH: the kit's fixed light swapped for the sun's ----------
+  function sunShader(sh, m){
+    const re=/const vec3 BW_LV=vec3\([^)]*\);/, rf=/const vec3 BW_L=vec3\([^)]*\);/;
+    if(!re.test(sh.vertexShader) || !rf.test(sh.fragmentShader)) return;
+    Object.assign(sh.uniforms, SUNU);
+    const cast=m.userData && m.userData.acwCast;
+    sh.vertexShader=sh.vertexShader.replace(re, 'uniform vec3 acwL, acwSL; uniform vec4 acwShK;\n#define BW_LV acwL\n'+(cast?SUN_VCAST:''));
+    if(cast) sh.vertexShader=sh.vertexShader.replace('vec4 hw=modelMatrix*hp;', 'vec4 hw=modelMatrix*hp; hw.xyz=acwCast(hw.xyz, '+cast+');');
+    // (the light's edge on a face is a little wider than the kit's, so a wall turning from the sun fades over some seconds
+    //  instead of going over at once)
+    sh.fragmentShader=sh.fragmentShader.replace(rf, SUN_FDECL+(cast?SUN_FCAST():''))
+      .replace('lit=smoothstep(-0.07-aa,-0.07+aa,nl);', 'lit=smoothstep(-0.105-aa,-0.035+aa,nl)*(1.0-acwShade(vSW,N));')
+      .replace('float lit=mix(smoothstep(-0.52,0.44,nl), smoothstep(-0.12,-0.02,nl), 0.2);', '$& lit*=1.0-0.9*acwShade(vSW,N);');
+  }
+  // patch one material (once): its program keeps the kit's key with this world's mark in front
+  function sunPatch(m){
+    if(!m || m._acwSun || typeof m.onBeforeCompile!=='function') return m;
+    const ok=m.customProgramCacheKey; if(!ok || ok===T.Material.prototype.customProgramCacheKey) return m;
+    const k=String(ok.call(m)); if(!/^(bw-|acw-)/.test(k)) return m;
+    const ob=m.onBeforeCompile; m._acwSun=true;
+    m.onBeforeCompile=(sh,r)=>{ ob.call(m,sh,r); sunShader(sh,m); };
+    m.customProgramCacheKey=()=>'acws-'+ok.call(m);
+    m.needsUpdate=true; return m;
+  }
+  function sunPatchObj(o){ const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms) sunPatch(m); }
+
+  // ---------- SHADOWS: what casts, drawn again flat on its ground ----------
+  // The flat shapes mark the picture's alpha (the least wins, so two shadows over one place darken it once), and then one
+  // pass over the whole picture lays the glaze where they marked. It needs the kit's pipeline (a target with alpha): without
+  // it nothing is cast, and nothing is wrong.
+  function sunCastMat(kind, extra){
+    const o=Object.assign({key:'cast-'+kind, cel:false, transparent:true, depthWrite:false, fog:false, frag:SUN_CAST_FRAG}, extra||{});
+    const ck={value:1}; o.uniforms=Object.assign({}, o.uniforms||{}, {acwCastK:ck});
+    const m=mat(o); m.userData.acwCast=o.castGround; m.userData.k=ck;   // (mat has patched it: the shadow's own lines go in when it is compiled)
+    m.blending=T.CustomBlending; m.blendEquation=T.AddEquation; m.blendSrc=T.ZeroFactor; m.blendDst=T.OneFactor;
+    m.blendEquationAlpha=T.MinEquation; m.blendSrcAlpha=T.OneFactor; m.blendDstAlpha=T.OneFactor;
+    m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-4;
+    return m;
+  }
+  function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
+  // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
+  // booths, cars. Each instance keeps the ground it stands on (aGnd).
+  const SUN_CASTERS=new Set(['lamp','bench','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
+  let _sunInst=null;
+  function sunCastBatch(b, o){
+    if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
+    if(!_sunInst) _sunInst=sunCastMat('inst', {vdecl:'attribute float aGnd;\n', castGround:'aGnd'});
+    for(const m of b.all){ const L=m.userData.list||[], g=new Float32Array(m.count);
+      for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
+      m.geometry.setAttribute('aGnd', new T.InstancedBufferAttribute(g,1));
+      const c=new T.InstancedMesh(m.geometry, _sunInst, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
+      (m.parent||W.root).add(c); sunCastAdd(c); }
+  }
+  // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
+  function sunBirdTwins(B){
+    if(!B || !B.o) return;
+    const u={acwBG:{value:MAP.DECK_Y}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', castGround:'acwBG', uniforms:u});
+    const tw={B, m, u, parts:[]};
+    B.o.updateMatrixWorld(true);
+    B.o.traverse(s=>{ if(!s.isMesh || !s.geometry || !s.material || Array.isArray(s.material)) return; if(s.material.side===T.BackSide || s.name==='ink' || s.material.transparent) return;
+      const c=new T.Mesh(s.geometry, m); c.matrixAutoUpdate=false; c.updateMatrixWorld=function(){}; c.frustumCulled=false; c.name='acw-bird';
+      c.matrixWorld.copy(s.matrixWorld); add(c); sunCastAdd(c); tw.parts.push([s,c]); });
+    SUN.twins.push(tw);
+  }
+  function sunVisible(o){ for(let p=o; p; p=p.parent){ if(!p.visible) return false; if(p===W.root || p===scene) return true; } return true; }
+
+  // ---------- SHADE: how high the buildings' shade reaches over each spot ----------
+  // The town's roofs (the ground's height field, roofs only: the beach's umbrellas, tents and stands cast their own shapes) go
+  // up to the graphics card once. A pass then walks from every spot of a square ahead of the lens toward the sun, and keeps the
+  // highest line of sight over a roof: below that line the spot is in shade. The square (512 by 512 spots of 10 units) is
+  // worked out again when the sun has moved a quarter of a degree or the lens has gone well on, a quarter of it each frame, into
+  // a second map that takes over when it is whole.
+  const SUN_MARCH_VS='varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
+  const SUN_MARCH_FS=`precision highp float;
+  uniform sampler2D tH; uniform vec4 uHF, uWin; uniform vec3 uD; uniform float uMax; varying vec2 vUv;
+  float H(vec2 p){ vec2 uv=(p-uHF.xy)*uHF.zw; if(uv.x<0.0 || uv.y<0.0 || uv.x>1.0 || uv.y>1.0) return 0.0; vec4 t=texture2D(tH,uv); return (t.r*65280.0+t.g*255.0)*0.0625; }
+  void main(){ vec2 p=uWin.xy+vUv*uWin.z; float S=-64.0, t=10.0, dt=5.0;
+    for(int i=0;i<110;i++){ float tt=t*uD.z; if(tt>uMax) break; float h=H(p+uD.xy*t); if(h>0.0) S=max(S,h-tt); t+=dt; dt=min(dt*1.04,60.0); }
+    float e=clamp((S+64.0)*16.0,0.0,65535.0), hi=floor(e/256.0); gl_FragColor=vec4(hi/255.0,(e-hi*256.0)/255.0,0.0,1.0); }`;
+  function sunMaps(){
+    const nx=HF.nx, nz=HF.nz, a=new Uint8Array(nx*nz*4); let mx=0;
+    for(let j=0;j<nz;j++){ const z=HF.Z0+(j+0.5)*HF.C;
+      for(let i=0;i<nx;i++){ const q=j*nx+i; if(HF.k[q]!==1) continue; const h=HF.h[q]; if(!(h>0.5)) continue;
+        const x=HF.X0+(i+0.5)*HF.C; if(z>MAP.BW_Z1+6 && !onPier(x,z)) continue;
+        const e=Math.min(65535, Math.round(h*16)); a[q*4]=e>>8; a[q*4+1]=e&255; a[q*4+3]=255; if(h>mx) mx=h; } }
+    if(SUN.hfT) SUN.hfT.dispose();
+    const t=new T.DataTexture(a, nx, nz, T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true;
+    SUN.hfT=t; SUN.maxH=mx;
+    SUN.res=W.quality<0.8 ? 384 : 512;
+    for(let i=0;i<2;i++){ const r=SUN.rt[i]; if(r && r.width===SUN.res) continue; if(r) r.dispose();
+      const n=new T.WebGLRenderTarget(SUN.res, SUN.res, {format:T.RGBAFormat, type:T.UnsignedByteType, minFilter:T.NearestFilter, magFilter:T.NearestFilter, depthBuffer:false, stencilBuffer:false});
+      n.texture.generateMipmaps=false; SUN.rt[i]=n; }
+    if(!SUN.mScene){ SUN.mScene=new T.Scene(); SUN.mCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+      SUN.mMat=new T.ShaderMaterial({vertexShader:SUN_MARCH_VS, fragmentShader:SUN_MARCH_FS, depthTest:false, depthWrite:false,
+        uniforms:{tH:{value:null}, uHF:{value:new T.Vector4()}, uWin:{value:new T.Vector4()}, uD:{value:new T.Vector3()}, uMax:{value:0}}});
+      const q=new T.Mesh(new T.PlaneGeometry(2,2), SUN.mMat); q.frustumCulled=false; SUN.mScene.add(q); }
+    const U=SUN.mMat.uniforms; U.tH.value=t; U.uHF.value.set(HF.X0, HF.Z0, 1/(nx*HF.C), 1/(nz*HF.C)); U.uMax.value=mx+8;
+    SUNU.acwShT.value=null; SUNU.acwShK.value.z=0; SUN.band=-1; SUN.lastC.set(1e9,1e9); SUN.age=99;
+  }
+  // a quarter of the next map, this frame
+  function sunMarch(){
+    const R=renderer, rt=SUN.rt[1-SUN.front], n=SUN.res, h=n/SUN.nb, U=SUN.mMat.uniforms;
+    U.uWin.value.set(SUN.bc.x-SUN.span/2, SUN.bc.y-SUN.span/2, SUN.span, 0);
+    const tanE=Math.max(SUN.bd.y,0.02)/Math.max(Math.hypot(SUN.bd.x,SUN.bd.z),1e-4), hl=Math.hypot(SUN.bd.x,SUN.bd.z)||1;
+    U.uD.value.set(SUN.bd.x/hl, SUN.bd.z/hl, tanE);
+    const prev=R.getRenderTarget(), ac=R.autoClear;
+    try{ rt.scissor.set(0, SUN.band*h, n, h); rt.scissorTest=true; R.autoClear=false; R.setRenderTarget(rt); R.render(SUN.mScene, SUN.mCam); }
+    catch(e){ SUN.bad=true; }
+    finally{ rt.scissorTest=false; R.setRenderTarget(prev); R.autoClear=ac; }
+    if(++SUN.band>=SUN.nb){ SUN.band=-1; SUN.front=1-SUN.front; const w=SUN.win[SUN.front]; w.set(SUN.bc.x-SUN.span/2, SUN.bc.y-SUN.span/2, 1/SUN.span, n);
+      SUNU.acwShT.value=SUN.rt[SUN.front].texture; SUNU.acwShW.value.copy(w); SUNU.acwShK.value.z=1; }
+  }
+
+  // ---------- EACH FRAME ----------
+  function sunReset(){ SUN.casts.length=0; SUN.twins.length=0; SUN.quad=null; SUN.built=false; SUN.castOn=false; _sunInst=null; SUNU.acwShT.value=null; SUNU.acwShK.value.set(0,0,0,0); SUN.ks=SUN.kc=0; }
+  function sunBuild(){
+    W.root.traverse(sunPatchObj);   // (what the kit built for this world directly: the birds, and anything not made through mat)
+    for(const B of W.birds) sunBirdTwins(B);
+    const gm=new T.ShaderMaterial({vertexShader:'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader:'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC,1.0); }',
+      uniforms:{uC:{value:new T.Vector3(0.11,0.07,0.24)}}, transparent:true, depthTest:false, depthWrite:false,
+      blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneMinusDstAlphaFactor, blendDst:T.DstAlphaFactor,
+      blendEquationAlpha:T.AddEquation, blendSrcAlpha:T.OneFactor, blendDstAlpha:T.ZeroFactor});
+    const q=new T.Mesh(new T.PlaneGeometry(2,2), gm); q.frustumCulled=false; q.renderOrder=-29; q.name='acw-sun-glaze'; q.visible=false; add(q); SUN.quad=q;
+    try{ sunMaps(); SUN.built=true; }catch(e){ SUN.bad=true; console.warn('sun: no shade map', e); }
+  }
+  function sunTick(dt){
+    camera.getWorldPosition(SUNU.acwCam.value);
+    if(!SUN.built) return;
+    const d=SKYU.uSun.value, el=Math.asin(clamp(d.y,-1,1))*180/Math.PI, out=M_OUT();
+    SUN.el=el;
+    // how strong: full in a clear day's sun; less under cloud and in rain, none in fog, at night or indoors
+    const k=out ? sm(0.5,7,el)*(1-W.night)*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain) : 0, a=Math.min(1, dt*1.5);
+    SUN.ks+=(k-SUN.ks)*a; SUN.kc+=(k-SUN.kc)*a; if(!out){ SUN.ks=SUN.kc=0; }
+    // the light on the faces: the sun's way, never lower than 12 degrees; the moon's by night; the kit's own lamp indoors
+    const hl=Math.hypot(d.x,d.z)||1, e=Math.max(el,12)*Math.PI/180;
+    _sunL.set(d.x/hl*Math.cos(e), Math.sin(e), d.z/hl*Math.cos(e));
+    const nk=sm(0.25,0.75,W.night); _sunM.copy(SKYU.uMoon.value);
+    if(out) SUNU.acwL.value.copy(_sunL).lerp(_sunM, nk).normalize(); else SUNU.acwL.value.copy(BW_L);
+    SUNU.acwSL.value.copy(d);
+    SUNU.acwShK.value.x=SUN.ks; SUNU.acwShK.value.y=SUN.kc*0.4; SUNU.acwShK.value.w=SUN.kc;
+    // the shadows on, or off
+    const castOn=SUN.kc>0.01 && LUX.on && LUX.ok===true && !SUN.bad;
+    if(castOn!==SUN.castOn){ SUN.castOn=castOn; for(const c of SUN.casts) c.visible=castOn; if(SUN.quad) SUN.quad.visible=castOn; }
+    // the birds' shadows follow them, on the ground under the sun from where they are
+    if(castOn) for(const tw of SUN.twins){ const B=tw.B, r=B.r; B.o.updateMatrixWorld(true);
+      const g0=baseAt(r.x,r.z).y, kx=d.x/Math.max(d.y,0.18), kz=d.z/Math.max(d.y,0.18), hh=Math.max(0,r.y-g0), b=baseAt(r.x-kx*hh, r.z-kz*hh);
+      tw.u.acwBG.value=b.k==='sand' ? -1000+b.y : b.y;
+      const fade=1-sm(250,900,r.y-b.y), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
+      for(const [s,c] of tw.parts){ c.visible=vis && sunVisible(s); c.matrixWorld.copy(s.matrixWorld); } }
+    // the shade map: start a new one when the sun or the lens has moved on; go on with one begun
+    if(SUN.bad || SUN.ks<0.002 && SUN.band<0) return;
+    if(SUN.band<0){
+      camera.getWorldDirection(_sunF); _sunF.y=0; if(_sunF.lengthSq()<1e-6) _sunF.set(0,0,-1); _sunF.normalize();
+      const cx=Math.round((camera.position.x+_sunF.x*SUN.span*0.3)/10)*10, cz=Math.round((camera.position.z+_sunF.z*SUN.span*0.3)/10)*10;
+      SUN.age+=dt;
+      const moved=Math.hypot(cx-SUN.lastC.x, cz-SUN.lastC.y)>SUN.span*0.125, turned=d.dot(SUN.lastD)<0.9999905;
+      if(moved || turned || SUN.age>12){ SUN.bc.set(cx,cz); SUN.bd.copy(d); SUN.lastC.set(cx,cz); SUN.lastD.copy(d); SUN.age=0; SUN.band=0; }
+    }
+    if(SUN.band>=0) sunMarch();
+  }
+  // ---------- music from places ----------
+  // 1927: the dance band in the Grand Pier's ballroom, the carousel's band organ, the circus band in the Hippodrome, a coin piano in
+  // every penny arcade. 1929: the ballroom at night, a radio on the lunch counter, someone practising the violin upstairs.
+  // 1989: the casino lounges, the video arcades, the record shops. Today: a band in the club on the boards, the casinos' pop,
+  // the karaoke bars, the arcades. Each piece is the game's own, written by rules and a seed (tools/atlantic-city/music), a loop
+  // with half a second to spare at each end; it is fetched only when the birds come near, and heard from where it is: fainter
+  // and duller with distance, duller still through a hall's walls, left or right as it lies. Indoors the rooms keep their own band.
+  const acMusic=(()=>{
+    const root='ac-music/', M0=0.5, XF=0.06;
+    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge89":{"f":"lounge89-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade89":{"f":"arcade89-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records89":{"f":"records89-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48}};
+    const raw=new Map(), bufs=new Map(), wantT=new Map(), busy=new Set(), bad=new Set();
+    let srcs=null, bus=null, got=0, tried=0;
+    const stat={live:0, fetched:0, decoded:0, failed:0};
+    // where each year's music is: [piece, place, level, reach, hall (the walls' muffling, Hz), hours [from, to], louder at night]
+    const TY=()=>MAP.TOWN_Y, DY=()=>MAP.DECK_Y;
+    function shops(sign, y, z){   // the shops along the boards with this sign over the door (not one that is empty, shut, owned, or the pawn shop)
+      const out=[]; for(const L of W.lots||[]){ if(L.t!==sign || L.own) continue; const x=(L.x0+L.x1)/2;
+        if((W.shutAt||[]).some(s=>Math.abs(s[0]-x)<2) || (W.emptyAt||[]).some(e=>Math.abs(e.x-x)<2) || (W.pawnAt && Math.abs(W.pawnAt.x0-L.x0)<1)) continue;
+        out.push([x, y, z]); }
+      return out; }
+    function places(){
+      const P=[], at=(piece,p,o)=>{ if(p) P.push(Object.assign({piece, x:p[0], y:p[1], z:p[2], lvl:1, R:600, hall:0, h:[0,24], night:1, sync:false}, o)); };
+      const shopY=TY()+30, shopZ=-34;
+      if(W.era==='1927'){
+        if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:1, R:1500, hall:1700, h:[10,24.75], night:1.3, sync:true});
+        at('carousel27', W.carouselAt, {lvl:0.85, R:1000, h:[9,23.5]});
+        if(W.hipp) at('hipp27', [W.hipp[0], DY()+50, W.hipp[2]], {lvl:0.9, R:1300, hall:1500, h:[13,23.5], night:1.2});
+        for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.6, R:440, h:[9,23.75]});
+      } else if(W.era==='1929'){   // (late October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
+        if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.6, R:1300, hall:1500, h:[19,24.5], night:1.2, sync:true});
+        for(const p of shops('LUNCHEONETTE', shopY, shopZ)) at('radio29', p, {lvl:0.55, R:380, h:[7,22]});
+        for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});   // upstairs, the window open
+      } else if(W.era==='1989'){
+        for(const x of [300, -900, -3600, 4600]) at('lounge89', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
+        for(const p of shops('VIDEO ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.5, R:420, h:[10,26]});
+        for(const p of shops('RECORDS • TAPES', shopY, shopZ)) at('records89', p, {lvl:0.55, R:460, h:[10,22]});
+      } else if(W.era==='now'){
+        at('venue', [300, TY()+40, -70], {lvl:0.9, R:850, hall:1500, h:[12,26.5], night:1.35});                         // the club on the boards
+        for(const x of [-5200, -3600, 4600]) at('popnow', [x, TY()+40, -70], {lvl:0.45, R:520, hall:3000});           // the casinos still open play the hits
+        for(const p of shops('KARAOKE BAR', shopY, shopZ)) at('popnow', p, {lvl:0.55, R:440, h:[15,26]});
+        for(const p of shops('ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.45, R:400, h:[10,26]});
+      }
+      // two tunes must not play over each other: of two places closer than this, the one named first keeps its music
+      return P.filter((q,i)=>!P.slice(0,i).some(o=>Math.hypot(o.x-q.x, o.z-q.z)<320));
+    }
+    function hourK(h){ const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
+    function fall(d,R){ const r=R*0.16; return Math.pow(r/(r+Math.max(0,d-40)),1.1)*(1-sm(R*0.72,R,d)); }
+    function cutoff(d,R,hall){ const c=clamp(1-d/R,0,1); return Math.min(hall ? hall*(1+2*sm(320,90,d)) : 16000, 450*Math.pow(16000/450, Math.pow(c,1.3))); }   // (close by, the doors are open)
+
+    function load(piece){
+      if(bufs.has(piece) || busy.has(piece) || bad.has(piece) || !actx) return;
+      busy.add(piece); tried++;
+      const go=raw.has(piece) ? Promise.resolve(raw.get(piece)) :
+        fetch(root+PIECES[piece].f).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab=>{ raw.set(piece, ab); stat.fetched++; return ab; });
+      go.then(ab=>actx.decodeAudioData(ab.slice(0))).then(b=>{ bufs.set(piece, b); got++; stat.decoded++; busy.delete(piece); },
+        e=>{ busy.delete(piece); bad.add(piece); stat.failed++; console.warn('acw music', piece, e&&e.message||e); });
+    }
+    function chain(s){
+      const au=W.au; if(!bus){ bus=actx.createGain(); bus.gain.value=1; bus.connect(au.out); }
+      s.g=actx.createGain(); s.g.gain.value=0; s.lp=actx.createBiquadFilter(); s.lp.type='lowpass'; s.lp.Q.value=0.6; s.lp.frequency.value=cutoff(s.d,s.R,s.hall);
+      s.pn=actx.createStereoPanner ? actx.createStereoPanner() : actx.createGain();
+      s.g.connect(s.lp); s.lp.connect(s.pn); s.pn.connect(bus); s.nodes=[]; s.live=true; s.quiet=0;
+      const P=PIECES[s.piece], now=actx.currentTime;
+      // where to come in: the ballroom keeps time with the beat everything dances to; the rest come in anywhere
+      if(s.sync){ const beats=(W.t+0.05)*P.bpm/60; s.off=((beats%P.beats)+P.beats)%P.beats*60/P.bpm; }
+      else s.off=Math.random()*P.L;
+      s.next=now+0.05;
+    }
+    function sched(s){
+      const P=PIECES[s.piece], buf=bufs.get(s.piece), now=actx.currentTime; if(!buf) return;
+      let n=0;
+      while(s.next<now+0.6 && n++<3){
+        const t=Math.max(s.next, now+0.02), off=Math.min(s.off, P.L-0.1), len=P.L-off;
+        const src=actx.createBufferSource(), e=actx.createGain(); src.buffer=buf; e.gain.value=0; src.connect(e); e.connect(s.g);
+        e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(1,t+XF); e.gain.setValueAtTime(1,t+len); e.gain.linearRampToValueAtTime(0,t+len+XF);
+        src.start(t, M0+off); src.stop(t+len+XF+0.05);
+        src.onended=()=>{ try{ e.disconnect(); }catch(_){} };
+        s.nodes.push(src); if(s.nodes.length>3) s.nodes.shift();
+        s.next=t+len; s.off=0;
+      }
+    }
+    function quit(s, hard){
+      if(!s.live) return; s.live=false; const g=s.g, lp=s.lp, pn=s.pn, nodes=s.nodes, now=actx.currentTime;
+      try{ g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, hard?0.03:0.25); }catch(_){}
+      setTimeout(()=>{ for(const n of nodes){ try{ n.stop(); }catch(_){} } try{ g.disconnect(); lp.disconnect(); pn.disconnect(); }catch(_){} }, hard?200:1500);
+      s.g=s.lp=s.pn=null; s.nodes=[];
+    }
+    function tick(dt){
+      const au=W.au; if(!au || !actx || !W.built) return;
+      if(!srcs) srcs=places();
+      const E=acEar.ok ? acEar : me().r, now=actx.currentTime, T=W.t;
+      const on=(typeof musicOn==='undefined' || musicOn) && !IN.room && !IN.ph && !GATE.ph;
+      const ce=camera.matrixWorld.elements, duck=acSpeech.duck, night=W.night||0;
+      let live=0;
+      for(const s of srcs){
+        const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz); s.d=d;
+        const k=on && d<s.R ? s.lvl*hourK(s.h)*fall(d,s.R)*(1+(s.night-1)*night) : 0;
+        if(on && d<s.R*1.2 && hourK(s.h)>0){ wantT.set(s.piece, T); load(s.piece); }
+        if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
+        if(!s.live) continue;
+        live++;
+        s.quiet=k>0.001 ? 0 : s.quiet+dt;
+        if(s.quiet>2.5){ quit(s); continue; }
+        s.g.gain.setTargetAtTime(1.6*k*duck, now, 0.25);
+        s.lp.frequency.setTargetAtTime(cutoff(d,s.R,s.hall), now, 0.2);
+        if(s.pn.pan) s.pn.pan.setTargetAtTime(clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8), now, 0.1);
+        sched(s);
+      }
+      stat.live=live;
+      // a decoded piece nobody has wanted for half a minute is let go (the file itself is kept, small)
+      for(const [p,t] of wantT) if(T-t>30 && bufs.has(p) && !(srcs||[]).some(s=>s.live && s.piece===p)){ bufs.delete(p); wantT.delete(p); }
+    }
+    function reset(){ if(srcs) for(const s of srcs) quit(s, true); srcs=null; }
+    function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
+    return { tick, reset, stop,
+      // the placed music takes over from the old band out of doors, unless the files cannot be had (opened from disk, or offline)
+      get placed(){ return !(tried>=2 && got===0 && bad.size>=2); },
+      get status(){ return Object.assign({sources:srcs?srcs.length:0, pieces:bufs.size, heard:(srcs||[]).filter(s=>s.live).map(s=>s.piece+' '+Math.round(s.d))}, stat); },
+      get places(){ return (srcs||[]).map(s=>({piece:s.piece, x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), R:s.R, h:s.h})); } };
+  })();
+
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
   body.acw-on #ui, body.acw-on #fx, body.acw-on #start, body.acw-on #hzdeck{display:none !important;}
@@ -134502,7 +134942,7 @@ const acFocus=(()=>{
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0; mindReset();
+  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
@@ -134516,6 +134956,7 @@ const acFocus=(()=>{
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
+    sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
     try{ const s=JSON.parse(localStorage.getItem('acw_sights')||'[]'); for(const k of s) W.sights[k]=0; }catch(_){}
@@ -134587,6 +135028,7 @@ const acFocus=(()=>{
     audTick(dt); hudClock(); earMark(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
     crowdView.tick();
+    sunTick(dt);
     airDraw();
   }
 
