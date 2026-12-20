@@ -184,14 +184,14 @@ The steward found the people blocky and pointed to poster drawing of about 1900 
 | Light and shade | the kit's two flat tones with a hard edge | one soft turn from light to shade, a little darker where the form turns from the eye (`pplTone`; the same shadow colours as the rest of the town) |
 | Contour | the kit's line: one width, with small random nicks | the people's own (`PPL_CONTOUR`): heavier under a form and on the side away from the light, finer in the light, swelling and thinning slowly along a limb, finest at the hands and the face |
 | Inner lines | none | drawn in the colour pass (`pplInk`): strands in the hair, a line in each fold of a skirt, a few strokes up from a shirt's hem, trouser creases, gathers above a belt. They fade out between 140 and 260 units from the camera |
-| Skirts | a cone | cloth in seven folds that deepen to the hem; the hem rises and falls with them (`F.drape`) |
+| Skirts | a cone | cloth in seven folds that deepen to the hem; the hem rises and falls with them (`F.drape`; since then the folds are made in the shader, see "Cloth that moves" below) |
 | Shirts worn out | a turned post with a ruled hem | smooth over the chest, a few soft folds below, an uneven hem (`neoTop`); far off it is the plain form again |
 | Hair | a cap and blobs | a cap grown from a hairline (`F.shell`) with locks that taper to a point (`F.lock`): curls on the cheek for a bob, a tail in an S, long hair in three locks behind and one forward over the shoulder; hanging hair moves in the air |
 | Hats of 1927 | a cylinder and a disc | a bell cloche with an uneven brim; a felt hat with a curled brim and a pinched crown |
 | Shoulders, limbs | square shoulders, straight pipes | sleeve heads that slope into the arm; a thigh fullest below the hip; an upper arm with its muscle; a woman's chest under her top (not in 1927, when a frock was cut flat) |
 | Standing | upright, arms straight down | the back is a long S from the side; the weight is well onto one leg with the hip out and the shoulders tipped against it; the elbows are eased and never both alike |
 
-The inner lines need to know what kind of line a surface carries. There was no vertex attribute left for it (WebGL allows 16), so the kind rides in the colour slot as sixteenths: slot 8 with line 1 is stored as 8.0625. Kinds: 1 hair on a head, 2 hair that hangs, 3 skirt folds, 4 and 5 trouser creases (his and hers), 6 gathers above a belt, 7 a shirt's hem. The skirt's folds and the lines in them come from one formula written twice, in `F.drape` and in `pplInk`; change both or the lines leave the folds.
+The inner lines need to know what kind of line a surface carries. There was no vertex attribute left for it (WebGL allows 16), so the kind rides in the colour slot as sixteenths: slot 8 with line 1 is stored as 8.0625. Kinds: 1 hair on a head, 2 hair that hangs, 3 skirt folds, 4 and 5 trouser creases (his and hers), 6 gathers above a belt, 7 a shirt's hem, 8 cloth on an arm, 9 cloth on a leg that has no crease (the last two wrinkle at the joint). The skirt's folds and the lines in them come from one formula. It is now written in the vertex shader ("the cloth") and in `pplInk`, with a note of it at `F.drape`; change them together or the lines leave the folds.
 
 Things that went wrong on the way and are now rules:
 
@@ -208,6 +208,38 @@ Cost at the most crowded stretch of the boardwalk, the version before this again
 | today | 2.12 million | 2.23 million | 507 and 524 ms | 558 ms |
 
 One person, at full quality: the woman of 1927 went from 2,743 triangles to 2,953 in the ordinary build and from 9,284 to 9,812 in the fine one; the man from 2,279 to 2,562 and from 7,468 to 8,226. Folds, locks and curved limbs were first built with about a fifth more triangles; a trim of what cannot be seen (fewer points round cloth and hats, plain shirts far off) took half of that back. The first of the two "after" times for 1927 was taken before the trim, the second after; for today only the time after the trim is given (before it: 618 ms). The machine's own run-to-run difference is about 5 per cent. A telephone's graphics chip was not measured.
+
+### Cloth that moves, without a simulator
+
+The steward showed a research paper on simulated clothing as an example of what looks good, and asked for the game's own rendition that does not load the game. Nothing of the paper is used here: no code, no data, no trained model. A simulator remembers where every point of the cloth was a moment ago. The crowd is drawn with no memory at all (a person is a handful of numbers and the clock), so the cloth is worked out afresh each frame from what pushes it: the legs, the wind and the joints.
+
+| What | How |
+| --- | --- |
+| The wind | one sea breeze for the whole town (`uWind`), from the ocean toward the land and slanting along the boards, with gusts that travel across the crowd (`pplGust`) so that neighbours are not blown in step. Its strength is 0.62 in summer and 1.0 in late October 1929. A walker also feels the air of their own walking |
+| A skirt | built smooth (`F.drape`) and folded in the vertex shader ("the cloth"). The folds begin at different heights round the waist and are not all of one depth. To windward the cloth cannot stand out: in a breeze it falls plumb from the hips, in a wind it is laid on the thighs and the light finds the two legs under it. To leeward it fills, lifts and flutters at the hem. All of it leans downwind |
+| A skirt on a stride | the thigh in front pushes the front of it out and the thigh behind pushes the back. The cloth follows a leg that goes away from it a little late, later toward the hem; a leg that comes at it moves it at once |
+| A skirt in a lap | lies over the thighs and is drawn smooth there |
+| A hem | keeps its uneven edge when the cloth above it is drawn flat. What closes a skirt or a shirt underneath has its own points, so the light does not turn under at the hem |
+| Shirt tails, hanging hair | carried downwind, most at the free end, with a quick flutter on the side away from the wind |
+| Wrinkles | no triangles: a height worked out in the colour pass (`pplWrinkle`) turns the light (`pplBump`). Rings inside a bent elbow and behind a knee deepen as the joint bends; a trouser breaks on the shoe; a lap and a pulled shirt crease across. The two or three deepest get a drawn line (`pplInk`). They fade out between 110 and 210 units from the camera |
+| A knee | a ball at the joint on the figures of 1927 and 1929, near to, so a seated leg has no hole at the kneecap |
+
+How far a joint is bent, or how slack a skirt hangs, goes from the vertex shader to the colour pass in the spare half of a varying that was there already (`vGd.y`).
+
+Rules from this round:
+
+- Cloth drawn toward the legs more and more down to the hem makes a bubble, not a pressed skirt. It is held to what it hangs from (the hips), and to the thighs only in a strong wind.
+- A delay that lets cloth trail a leg must apply only to a leg going away from it. Applied both ways, the leg coming forward walks through the cloth.
+- The earlier rounds photographed people standing and walking, never sitting. A thigh through a lap and a hole at a bent knee were in the live version too, and were found by seating the same people.
+
+Cost at the most crowded stretch of the boardwalk, the live version against this one, on the test machine (software drawing), run in turn twice each:
+
+| Year | Triangles a frame, before | After | Frame time, before | After |
+| --- | ---: | ---: | ---: | ---: |
+| 1927 | 2,007,526 | 2,022,158 | 561 and 586 ms | 567 and 626 ms |
+| today | 2,233,100 | 2,233,216 | 598 and 587 ms | 579 and 582 ms |
+
+The machine's own run-to-run difference is about 5 per cent, and the 626 is within what it does; no slowing can be told apart from that. The frame times were taken while every figure of 1927 still had a knee ball (2,049,142 triangles); they are now only on the near figures. The wrinkles cost a few sines for each pixel of a person, which this machine's software drawing does not weigh as a graphics chip would. A telephone's graphics chip was not measured.
 
 ### Recording banks
 
