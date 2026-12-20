@@ -1,0 +1,42 @@
+# Building from the records: where each part would go in the game
+
+Each record's `systems` field names the part of the game it could feed. This table says which source files in
+`tools/atlantic-city/` hold that part. The roles were read from each file's opening comment (December 2026); open the
+file and read its first lines before you edit it, because the code moves faster than this note.
+
+| `systems` value | What it is in the game | Files |
+| --- | --- | --- |
+| `people.clothes`, `people.hair`, `people.props`, `people.work`, `people.mix` | Who is on the boards in each year, what they wear, carry and do | `e_people.js` (the crowd by year), `g_casting.js` (who is cast and in which outfit), `g_player.js` (the figure's body, cloth, hair), `g_mind.js` and `g_drives.js` (natures and feelings) |
+| `talk` | What people say to each other and to the birds | `g_scene_lines.js` (people to each other), `g_scene.js` (who stands in company), `g7_tales.js` (the two birds' banter, hints, what people let slip), `VOICES.md` (how lines are recorded) |
+| `buildings` | Walls, windows, roofs, colour | `c_build.js` (parts, colours, window styles), `g_near.js` (brick courses, stucco, nails, stains seen close to), and per year `g4c_29.js`, `g4b_89.js`, `g4_now.js`; `g4d_site27.js` for the Convention Hall site in 1927 |
+| `signs`, `shops` | Lettering, stands, storefronts | `c_build.js`, `d_piers.js`, and the per-year files above |
+| `piers` | The piers and what is on them | `d_piers.js` |
+| `boardwalk`, `street`, `beach` | The planks, kerbs, furniture, sand | `b_world.js`, `c_build.js`, `g_near.js`, and the per-year files |
+| `vehicles` | Trolleys, cars, buses, trams, the plane, the liner, boats | `g_life.js` |
+| `audio` | Sounds that are not voices; music from places; the air between a sound and the ear | `g_air.js`, `g_music.js`, `g_voice.js`, `VOICES.md` |
+| `map` | Where things stand | `g6_map.js` with `g6_mapdata.js`, `g8_land.js` with `g8_landdata.js` (the last two of each pair are made by `make_map.py` and `make_land.py`, never by hand) |
+| `story` | The deeds, the years, the buildings you can enter | `g5_time.js`, `g7_tales.js`, `g9_inside.js`, `g9d_marigold.js`, `g9b_pawn.js`, `g9c_junction.js` |
+| `economy` | Prices, money, finds and trade | `g2_finds.js` (money belongs to its year), `g9e_trade.js`, `DESIGN-trade.md` |
+| `weather` | Sea breeze, cloud, fog, rain, storm | `g_weather.js` |
+| `lighting` | The sun, shade and shadows, the sky by the hour | `g_sun.js`, `b_world.js` |
+
+## Rules that the records must not break
+
+- **Every sign in the game is the game's own.** A brand, a hotel, a casino or a person named in a record is evidence of
+  how things looked and were priced, not a name to put on a sign or in anyone's mouth.
+- Real people are not named in the game. Avoid famous film or song lines.
+- The build is `python3 tools/atlantic-city/build.py`; `node tools/atlantic-city/check-all.mjs` runs every check. Nothing in
+  this folder is read by the build, so adding or fixing records cannot break the game.
+- The built page must not contain the word "synapse" (the checks count it), and the OpenStreetMap credit must stay (the
+  checks count that too).
+- Be wary of piling on. The steward's rule is that the game must not be overloaded: prefer a few details that read well
+  at a flying bird's distance over many that can only be seen up close, and check the cost on a phone.
+
+## A way to work
+
+1. Pick a year and a part of the game from `views/coverage.md`. Where a cell shows a dash, nothing is recorded yet: either
+   research that gap first (see `README.md`, "Adding to it") or build from judgment and say so.
+2. Read the records with that `systems` value in `views/by-year/<year>.md`. Prefer `confidence: high`, `basis: stated`.
+3. Take the `build_use` line as the researcher's suggestion, not an instruction, and read `notes` for caveats.
+4. Build it on a branch, look at it (the checks in `tools/atlantic-city/` render pictures), and show the steward a picture
+   or a film, not the code.
