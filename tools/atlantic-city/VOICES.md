@@ -161,7 +161,7 @@ The sun keeps Atlantic City's own path now (`sunDir`, latitude 39.4° north). On
 
 **Shadows of things.** Lamps, benches, umbrellas, beach chairs, booths, rolling chairs, cars, trolleys, jitneys, signs, poles, the rails and the sculptures each cast a shadow on the ground they stand on: a flattened copy laid along the ground away from the sun, long in the morning and evening, short at noon, turning through the day. The people nearest the eye (up to 48) cast theirs the same way, moving as they walk; those further off have their round shadow at the feet drawn out along the sun instead, which costs nothing. Tony and Vinny cast theirs too, fading as they climb, gone well above the rooftops. Shadows are a glaze of the shade's violet-blue, not black, and they do not double where two overlap. They go with the weather: weaker under cloud, fainter in rain, gone in fog, at night and indoors. Trees and hay bales cast none (the ground under them does not match the ground the shadow is drawn on).
 
-Cost, measured: 3 to 16% more triangles (the most when the crowd is close) and about 55 more draw calls. The kit is not changed; the game's own materials are patched as they are made (`g_sun.js`).
+Cost, measured: 3 to 26% more triangles (the most when the crowd is close, where each near figure is drawn again for its shadow) and about 55 more draw calls. On a phone or tablet no figure is drawn again: everyone's shadow is the drawn-out patch. The kit is not changed; the game's own materials are patched as they are made (`g_sun.js`).
 
 ## Close up: brick, boards and sand
 
