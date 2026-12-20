@@ -1,0 +1,94 @@
+// Run from any working directory. Uses the scripts loaded by the audition page.
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const page=read('../../boardwalk-casting.html');
+const scripts=[...page.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)];
+const W={t:90};
+let seed=42;
+const math=Object.create(Math);
+math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const env=vm.createContext({Math:math,W,FIND_KINDS:[]});
+for(const [,src,inline] of scripts){
+  const js=src?read('../../'+src):inline;
+  new vm.Script(js);
+  vm.runInContext(js.split('const portrait=by(')[0],env);
+}
+const {acCasting:C,acCameo:P,mindOf,mindChoose,drvFeel,scenarios,palettes}=vm.runInContext(
+  '({acCasting,acCameo,mindOf,mindChoose,drvFeel,scenarios,palettes})',env);
+const voices=new Set(),looks=new Set(),temperaments=new Set(),banks=new Set();
+let baseline=0,repeat=0;
+for(let i=0;i<3000;i++){
+  const q={kind:i%2?'man':'woman',x:i+1,z:-17,y:1,ph:i*.012,pose:0};
+  const other={...q};
+  const m=mindOf(q), a=C.actor(q,m);
+  assert.deepEqual(a,C.actor(other,mindOf(other)));
+  assert.equal(C.actor(q,m),a);
+  voices.add(a.preset);temperaments.add(a.temper);
+  banks.add(C.voices[a.preset][0]);
+  looks.add([a.style,a.hair,a.detail,a.fem].join());
+  const first=mindChoose(q,m,'b',{});
+  const saved=seed;
+  if(first===mindChoose(q,m,'b',{}))baseline++;
+  seed=saved;
+  m.previousGesture=first;m.reactedAt=88;
+  if(first===mindChoose(q,m,'b',{}))repeat++;
+  q.pose=4;
+  assert.equal(mindChoose(q,m,'b',{}),'none');
+}
+assert(repeat<baseline*.75);
+assert.deepEqual([voices.size,banks.size,temperaments.size,looks.size],[24,8,12,192]);
+console.log('3,000 stable identities. Repeat actions on second buzz, before and after suppression:',baseline,repeat);
+const q={kind:'woman',x:33,z:1,y:12,ph:20};
+const sample=C.actor(q,mindOf(q));
+for(const preset of voices)for(const temper of temperaments){
+  const a={...sample,preset,temper}, mask=C.ranges[temper][1], readings=new Set();
+  for(const [,act] of scenarios){
+    const base=drvFeel(a.e,a.mb,null,[]);
+    const D=C.feeling(a,base,act,1.6);
+    D.forEach((v,i)=>assert(Math.abs(v-.5)<=.05*Number(mask[i])+.05));
+    const p=C.profile(a,D);
+    assert(p.pitch>=.855&&p.pitch<=1.165&&p.stretch>=.905&&p.stretch<=1.095);
+    readings.add(JSON.stringify(p));
+    if(preset===0)for(const fem of [true,false]){
+      const svg=P.portrait({...a,fem,style:temper%4,hair:temper%4,detail:temper%6},D,palettes[0]);
+      assert(!/undefined|NaN|Infinity/.test(svg));
+      assert(svg.includes('data-say'));
+      for(const [,key] of svg.matchAll(/url\(#([^)]+)\)/g))assert(svg.includes('id="'+key+'"'));
+    }
+  }
+  assert.equal(readings.size,scenarios.length);
+}
+console.log('Verified 24 deliveries × 12 temperaments × 6 reactions, expression markup and emotional limits.');
+const v2=JSON.parse(read('../../ac-voices/cast-v2.json'));
+for(const [actor,clips] of Object.entries(JSON.parse(read('../../ac-voices/cast-v1.json'))))
+  assert.deepEqual(v2[actor],clips);
+for(const bank of banks)for(const [,,text] of scenarios)assert(v2[bank][text],bank+' '+text);
+console.log('All comparison lines available. Previous cast and local clip references preserved.');
+
+const {createRequire}=await import('node:module');
+const T=createRequire(import.meta.url)('../../three.min.js');
+const people=read('e_people.js');
+assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after changing the crowd');
+const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
+const geo=vm.runInNewContext(bwM+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
+for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){
+  const g=geo(kind,hull),count=g.attributes.position.count;
+  for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite));
+  assert(count<65536 && count>0 && g.index.array.every(i=>i<count));
+  if(!hull && (kind==='man'||kind==='woman')){
+    const opts=new Set(Array.from(g.attributes.aPS.array).filter((_,i)=>i%3===2));
+    for(const opt of [8,9,13,kind==='woman'?14:12])assert(opts.has(opt));
+  }
+  g.dispose();
+}
+console.log('Desktop and touch geometry, outfit parts and outline indices checked.');
+// The base material reserves position, normal, uv, aDance and aAtt. Chrome
+// rejects a 17th attribute even on the ink pass. Count slots before linking.
+const decl=people.split('const PPL_VDECL=`')[1].split('`')[0];
+const slots=5+[...decl.matchAll(/attribute\s+(\w+)\s+\w+;/g)]
+  .reduce((n,[,type])=>n+(type.startsWith('mat')?Number(type[3]):1),0);
+assert(slots<=16,'Crowd shader exceeds the 16-attribute budget');
+assert(decl.includes('attribute vec4 aOff;') && people.includes("g.setAttribute('aOff',IA(Of,4))"));
+console.log(slots+' crowd vertex attribute slots including shared material declarations.');

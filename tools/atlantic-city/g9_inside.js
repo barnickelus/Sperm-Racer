@@ -93,18 +93,13 @@
       g.strokeStyle='#141016'; g.lineWidth=10; g.strokeRect(5,5,w-10,h); }, {clamp:true}); }
   // figures who stand still: posed, then merged into one solid with one ink line (they cost one draw, not fourteen)
   function inBake(figs, key){
-    const P=[], N=[], C=[], v=new T.Vector3(), nm=new T.Matrix3(), Q={P:[], N:[], C:[], L:[], A:[], M:[]};
+    const P=[], N=[], C=[], v=new T.Vector3(), nm=new T.Matrix3();
     for(const f0 of figs){ const f=f0.root||f0; f.updateMatrixWorld(true); f.traverse(o=>{ if(!o.isMesh || o.name==='ink' || !o.geometry.attributes.color) return; const g=o.geometry, p=g.attributes.position, n=g.attributes.normal, c=g.attributes.color; nm.getNormalMatrix(o.matrixWorld);
-      const F=o.name==='folkface' && o.userData.face, X=F ? Q : {P, N, C}, R=F && folkRest(F), U=F && F.U.uFP.value;   // (a face goes into one of its own, painted)
-      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); X.P.push(v.x,v.y,v.z); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); X.N.push(v.x,v.y,v.z); X.C.push(c.getX(i),c.getY(i),c.getZ(i));
-        if(F){ Q.L.push(p.getX(i),p.getY(i),p.getZ(i)); Q.A.push(U.x,U.y,U.z,U.w); Q.M.push(R[0],R[1],R[2],R[3]); } } });
+      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); P.push(v.x,v.y,v.z); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); N.push(v.x,v.y,v.z); C.push(c.getX(i),c.getY(i),c.getZ(i)); } });
       disposeObject(f); }
-    const geo=(P,N,C)=>{ const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P,3)); g.setAttribute('normal', new T.Float32BufferAttribute(N,3)); g.setAttribute('color', new T.Float32BufferAttribute(C,3));
-      g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); return g; };
-    const out=solid(geo(P,N,C), 0xffffff, {key:'in-'+(key||'folk'), inkW:0.9});
-    if(Q.P.length){ const g=geo(Q.P,Q.N,Q.C); g.setAttribute('aFL', new T.Float32BufferAttribute(Q.L,3)); g.setAttribute('aFP', new T.Float32BufferAttribute(Q.A,4)); g.setAttribute('aFM', new T.Float32BufferAttribute(Q.M,4));
-      out.add(solid(g, 0xffffff, {key:'folkfaceB', inkW:0.9, uniforms:{cameraPosition:FOLK_CAM}, vdecl:'attribute vec3 aFL; attribute vec4 aFP, aFM;\nvarying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n', vtx:FOLK_VTX('aFM','vec4(0.0)','aFP','aFL'), fdecl:FOLK_FD, frag:FOLK_FR})); }
-    return out; }
+    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P,3)); g.setAttribute('normal', new T.Float32BufferAttribute(N,3)); g.setAttribute('color', new T.Float32BufferAttribute(C,3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));
+    return solid(g, 0xffffff, {key:'in-'+(key||'folk'), inkW:0.9}); }
   // a figure placed and posed: standing, sitting (on a seat this high), or with its arms up (dancing, playing)
   function folkAt(f, x, y, z, hd, pose, seat){ f.root.position.set(x,y,z); f.root.rotation.y=hd||0;
     if(pose==='sit'){ f.body.position.y=(seat||16)-17; f.legs.forEach((l,i)=>{ l.rotation.x=-1.45; l.rotation.z=(i?-1:1)*0.06; }); f.arms.forEach(a=>{ a.rotation.x=-0.7; }); }
@@ -114,14 +109,13 @@
   const hsh=(i,k)=>{ const s=Math.sin(i*127.1+k*311.7)*43758.5453; return s-Math.floor(s); };   // (a figure's own number: no draw from the town's dice)
   function folk(i, now, o){ o=o||{}; const h=k=>hsh(i,k), pick=(a,k)=>a[Math.floor(h(k)*a.length)], skin=pick([0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e],1), hair=pick([0x1c1410,0x4a3020,0x9a6a3a,0xc8a060,0x8a3a1e],2);
     const woman=o.woman!=null ? o.woman : h(3)<0.5;
-    const face={seed:h(11), lips:woman && !now ? 1 : 0, lash:woman ? 1 : 0};
-    if(now) return makeFolk({ face, top:o.top||pick([0xf6f4ee,0x2a2a32,0xd6452f,0x3a6a9a,0xf0c050,0x8a4a8a,0x2fa08a],4), bot:o.bot||pick([0x2a2a32,0x3a5a8a,0xc8b080,0x6a6a72],5), shoe:pick([0xf6f4ee,0x2a2a32,0xd6452f],6), skin,
+    if(now) return makeFolk({ top:o.top||pick([0xf6f4ee,0x2a2a32,0xd6452f,0x3a6a9a,0xf0c050,0x8a4a8a,0x2fa08a],4), bot:o.bot||pick([0x2a2a32,0x3a5a8a,0xc8b080,0x6a6a72],5), shoe:pick([0xf6f4ee,0x2a2a32,0xd6452f],6), skin,
       skirt:woman && h(7)<0.4 ? pick([0x2a2a32,0xd6452f,0x3a5a8a],8) : null, leg:woman ? skin : null,
       head:[ pt(SPH(10,7), bwM(0,4.9,-0.6, 3.95,3.4,3.95), hair) ].concat(woman ? [ pt(SPH(8,6), bwM(0,2.6,-2.8, 3.2,4.4,1.6), hair) ] : []) });
-    if(woman) return makeFolk({ face, top:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4), skirt:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8],4), bot:0xe8c8a8, leg:0xe8c8a8, shoe:0x3a2a1c, skin,
+    if(woman) return makeFolk({ top:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4), skirt:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8],4), bot:0xe8c8a8, leg:0xe8c8a8, shoe:0x3a2a1c, skin,
       body:[ pt(BOX(5.6,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0) ],
-      head:[ pt(SPH(10,7), bwM(0,5.6,-0.4, 4.1,3.6,4.1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)), pt(CYL(4.6,4.6,0.5,14), bwM(0,5.15,0.5,1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)) ] });
-    return makeFolk({ face, top:o.top||pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4), bot:o.bot||pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5), shoe:0x141016, skin,
+      head:[ pt(SPH(10,7), bwM(0,5.2,-0.4, 4.1,3.6,4.1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)), pt(CYL(4.6,4.6,0.5,14), bwM(0,3.9,0.5,1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)) ] });
+    return makeFolk({ top:o.top||pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4), bot:o.bot||pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5), shoe:0x141016, skin,
       body:[ pt(BOX(3,5,0.6), bwM(0,28.6,2.5,1), 0xf6eee0), pt(BOX(1.2,4.4,0.7), bwM(0,28.2,2.8,1), o.tie||pick([0xa3301f,0x2c3a6b,0x1d5f63,0xe6a83a],6)) ],
       head:o.bare ? [ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), hair) ] : [ pt(CYL(3.5,3.7,3.4,12), bwM(0,7.6,0,1), o.hat||0xe8c878), pt(CYL(5.6,5.6,0.5,14), bwM(0,6.1,0,1), o.hat||0xe8c878), pt(CYL(3.75,3.75,0.9,12), bwM(0,6.9,0,1), 0x2c3a6b) ] }); }
 

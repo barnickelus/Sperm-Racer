@@ -66,7 +66,6 @@
   // ---------- the trade's characters: the Don, Augie, the Captain, Nicky, Sal, the pawnbroker, Mr. Finch ----------
   // Their rules (prices, cuts, fines) stay fixed in g9e_trade; their natures choose among the responses the rules allow, and the words.
   const NPC={ last:{} };
-  const NPC_FACE={ finch:{delighted:'glad', worried:'worried', duty:'stern'}, pawn:{delighted:'glad', glut:'stern', suspicious:'sly'} };   // (g5_time FOLK_MOODS)
   function npcRespond(who, call, ctx){ ctx=ctx||{}; const C=NPC_CH[who], A=NPC_AFF[who]; if(!C || !A) return null;
     let sit=null, stack=[], allow=null;
     if(who==='augie'){ const g=ctx.glut||0, hot=(ctx.heat||0)>=TRD.SNOOP;
@@ -84,12 +83,11 @@
     else if(who==='finch'){ sit='big_deposit'; stack=[['big_deposit',1]]; }
     if(!sit || !A[sit]) return null;
     if(Y29()) stack.push(['crash_news',1]);
-    const r=drvPick(A[sit], drvFeel(C.e, C.lt, C.own, stack), allow);
-    NPC.last[who]={sit, r}; const fm=NPC_FACE[who]; if(fm && fm[r]) folkMood(who, fm[r], 7);   // (and it shows on their face)
-    return r; }
+    const feelings=drvFeel(C.e, C.lt, C.own, stack), r=drvPick(A[sit], feelings, allow);
+    NPC.last[who]={sit, r, feelings}; return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
-    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); return ok.length ? anyOf(ok) : null; }
+    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); L.text=ok.length ? anyOf(ok) : null; return L.text; }
   // and what the birds make of them, the first time they deal with each (the same slang as the sizing-up of people)
   const NPC_SIZED={};
   function npcSize(who){ if(NPC_SIZED[who] || !NPC_SIZE[who]) return; NPC_SIZED[who]=1; const O=mate(), B=me(), S=O && Math.hypot(O.r.x-B.r.x, O.r.z-B.r.z)<260 ? O : B;
@@ -113,11 +111,12 @@
     if(Math.random()>(stim==='b' ? 0.35 : 0.75)) return null;
     const H=W.haul, id=H.sack[Math.floor(Math.random()*H.sack.length)], snoop=!!(W.trade && W.trade.snoop && !W.trade.snoop.hatless);
     const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(Y29()) stack.push(['crash_news',1]);
-    const free=mindFree(q), r=drvPick(TOWN_AFF, drvFeel(mi.e, mi.lt, null, stack), k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
+    const feelings=drvFeel(mi.e, mi.lt, null, stack);
+    const free=mindFree(q), r=drvPick(TOWN_AFF, feelings, k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
     if(!r) return null;
     const pool=(snoop && townPool(mi.e, 'cop', r)) || townPool(mi.e, 'seen', r) || TOWN_GEN_P[r];
     const pr=[100,200,300,500][Math.min(3, Math.floor(MARVELS[id].p27/1000))];
-    return { r, act:TOWN_ACT[r], pool, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
+    return { r, act:TOWN_ACT[r], pool, feelings, marvel:MV_SAY[id]||'thing', price:PRICE_SAY[pr]||'a dollar', id }; }
   function marvelAfter(q, mi, mv){ const B=me();
     if(mv.r==='report' && !mi.reported && W.t-MVS.repT>6){ mi.reported=true; MVS.repT=W.t; const odd=Math.max(...W.haul.sack.map(k=>MV_ODD[k]||0.5));
       heatAdd(Math.round(4*odd)); if(!MVS.told){ MVS.told=true; setTimeout(()=>{ if(W.on) toast('Somebody went for a policeman','A sack of marvels draws eyes on the boards. Every report warms things up with the revenue men: fly high over the crowd.'); }, 1800); } }

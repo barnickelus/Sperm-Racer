@@ -137,13 +137,13 @@
     return L.length ? anyOf(L) : null; }
 
   // ---------- Mac and Dee ----------
-  function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080, nose:false, face:{e:9, lt:'INFP'},
+  function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080,
     body:[ pt(SPH(5,4), bwM(0,28.4,3.1,0.42), 0xc89030), pt(SPH(5,4), bwM(0,25.2,3.2,0.42), 0xc89030), pt(SPH(5,4), bwM(0,22,3.1,0.42), 0xc89030),
       pt(BOX(0.5,2.2,2.2), bwM(4.75,29.6,0,1), 0x2c3a6b), pt(new T.TorusGeometry(2.1,0.85,6,12), bwM(0,32.1,0, 1,1,1, Math.PI/2,0,0), 0x8a3a2a) ],
     arm:s=>[ pt(CYL(1.5,1.5,1.2,8), bwM(0,-10.2,0,1), 0x4a4832) ],
     head:[ pt(SPH(10,7), bwM(0,2.0,0.9, 3.5,2.4,3.2), 0x8a8478), pt(SPH(10,6), bwM(0,5.9,-0.3, 3.95,2.3,3.95), 0x3e3c34), pt(BOX(5.6,0.6,2.2), bwM(0,5.2,3.6,1), 0x3e3c34),
       pt(SPH(5,4), bwM(0,3.3,3.9, 0.55,0.5,0.45), 0xc87860) ] }); }
-  function makeDee(){ return makeFolk({ top:0x8a4a6a, bot:0x3a3a4a, leg:0x3a3a4a, shoe:0xe8e4dc, skin:0x9a6040, face:{e:2, lt:'ISFJ', lash:1},
+  function makeDee(){ return makeFolk({ top:0x8a4a6a, bot:0x3a3a4a, leg:0x3a3a4a, shoe:0xe8e4dc, skin:0x9a6040,
     body:[ pt(BOX(4.6,10.6,0.7), bwM(0,25.4,2.8,1), 0xe8c060), pt(new T.TorusGeometry(2.1,0.7,6,12), bwM(0,32.2,0, 1,1,1, Math.PI/2,0,0), 0x2f8a8a) ],
     head:[ pt(SPH(10,7), bwM(0,4.6,-0.9, 3.95,3.5,3.9), 0x3a3a3a), pt(SPH(8,6), bwM(0,6.4,-3.4, 1.8,1.6,1.8), 0x3a3a3a), pt(CYL(6.6,6.6,0.5,16), bwM(0,6.4,0,1), 0xd8c070), pt(CYL(3.9,4.1,2.6,14), bwM(0,7.8,-0.2,1), 0xd8c070),
       pt(new T.TorusGeometry(4.0,0.35,6,16), bwM(0,6.9,-0.2, 1,1,1, Math.PI/2,0,0), 0xa3301f) ] }); }

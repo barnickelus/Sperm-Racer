@@ -1,0 +1,37 @@
+// A miniature boardwalk driven by the shipped geometry, pose and face code.
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+export const T=createRequire(import.meta.url)('../../three.min.js');
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const peopleSrc=read('e_people.js');
+const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
+export function boardwalk(){
+  const camera=new T.PerspectiveCamera(55,1.3,1,500);
+  camera.position.set(0,29,115);camera.lookAt(0,24,0);camera.updateMatrixWorld();
+  const W={t:0,night:0,root:new T.Group(),era:'1927',quality:1};
+  const u={uSpeaker:{value:new T.Vector3()},uFaceId:{value:0},uFaceMix:{value:0},uBird:{value:new T.Vector4(0,1,47,1)},cameraPosition:{value:camera.position}};
+  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),BW_U={uT:{value:0}};
+  const people=[], acSpeech={}, IN={};
+  const env={T,W,Float32Array,camera,BW_U,acSpeech,IN,GATE:{},attention:{around:()=>people},
+    bwG3:n=>{const c=new T.Color(n).convertSRGBToLinear();return 'vec3('+c.toArray().map(n=>n.toFixed(6))+')'},
+    clamp,sm:(a,b,v)=>T.MathUtils.smoothstep(v,a,b),wrapA:v=>Math.atan2(Math.sin(v),Math.cos(v)),
+    BANTER:[],BANTER_29:[],Y29:()=>false,Y89:()=>false,TODAY:()=>false,NOW:()=>W.era==='now'};
+  const api=vm.runInNewContext([bwM,peopleSrc,...['g_mind','g_drives','g_casting','g_cameo','g_player','g_focus'].map(p=>read(p+'.js')),
+    '({acFocus,acFigure,acCasting,acCameo,mindOf,drvFeel,PPL,crowdView,personGeo,PPL_COVERAGE,PPL_FACE_MASK,PPL_VDECL,PPL_VTX,mindPut})'].join('\n'),env);
+  api.PPL.u=u;
+  function citizen(id,kind,x){
+    const q={kind,x,y:0,z:0,ph:.39*id,hd:0,sc:1,L:0,sp:0,off:[0,0],pose:0,
+      gA:new T.InstancedBufferGeometry(),gi:0,speakerId:id,sk:[.88,.51,.29],hr:[.026,.016,.009],c1:[.24,.036,.05],c2:[.13,.115,.14],c3:[.56,.31,.12]};
+    q.look=api.acCasting.look(q);
+    function write(){
+      const a=q.look;
+      const attrs={aPose:[q.x,q.z,q.hd,q.y],aMove:[q.L,q.sp,q.ph,q.pose],aC1:q.c1,aC2:q.c2,aC3:q.c3,
+        aSk:[...q.sk,q.sc],aOff:[...q.off,a.size+128*a.style,a.face+128*a.detail],
+        aHr:[...q.hr,id],aAct:[0,0,0,0],aAim:[0,0,0]};
+      for(const [k,v] of Object.entries(attrs))q.gA.setAttribute(k,new T.InstancedBufferAttribute(Float32Array.from(v),v.length));
+    }
+    q.write=write;write();return q;
+  }
+  return {...env,...api,citizen,u,people};
+}

@@ -5,6 +5,8 @@
  * Usage: node render-characters.js <typeId> [hue]
  *        node render-characters.js all          (contact sheet) */
 const fs=require('fs'), zlib=require('zlib');
+// Share the PNG and contact-sheet routines with the boardwalk shader audit.
+if(require.main!==module){module.exports={png,paste};return;}
 const T=require('three');
 
 /* ---- stubs so the canvas/sprite helpers don't need a browser ---- */

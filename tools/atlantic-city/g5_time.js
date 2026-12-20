@@ -98,7 +98,7 @@
   const timeOwned=xc=>fold().held.some(l=>xc>=l.x0 && xc<l.x1);   // (sold in 1989, it is the casino's after that)   // (a shop standing today on a lot they bought: its sign carries their names)
   // how many people were close enough to see it
   const _sb={};
-  function seenBy(x,y,z){ let n=0; for(const q of PPL.rec){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
+  function seenBy(x,y,z){ let n=0; for(const q of attention.around(x,z)){ if(Math.abs(q.x-x)>(q.L||0)+130 || Math.abs(q.z-z)>(q.L||0)+130) continue; pplPos(q,_sb);
       if(Math.hypot(_sb.x-x,_sb.z-z)<130 && Math.abs(_sb.y-y)<70 && ++n>=40) break; } return n; }
   // a deed done in 1927 that people may tell of: written down once, with who was looking
   function timeDeed(k, B, x, y, z, more){
@@ -110,88 +110,45 @@
   }
 
   // ---------- the people of the story: jointed figures, in the family's way of building (a merged solid per part, inked) ----------
-  // Drawn on the crowd's pattern (e_people: the Neo face): a big head, round mitts and shoes, and the crowd's own painted face,
-  // its look at rest set by their nature (o.face: e and lt, or drawn by their own number; lips, lash, glasses, sp the eyes'
-  // spacing, who for those whose answers in the trade show on it). Their mouth goes as it always did: mouth.scale.y.
   function makeFolk(o){
     const SK=o.skin||0xf2cca6, root=new T.Group(), body=pivot(root,0,0,0), P=[];
     P.push(pt(CYL(4.4,3.5,12.4,12), bwM(0,25.6,0, 1,1,0.7), o.top), pt(CYL(3.5,3.9,3.6,12), bwM(0,18.4,0, 1,1,0.74), o.skirt!=null?o.top:o.bot), pt(CYL(1.35,1.6,2.4,8), bwM(0,32.6,0,1), SK));
     if(o.skirt!=null) P.push(pt(CYL(3.9,6.6,12,14), bwM(0,11.6,0, 1,1,0.82), o.skirt));
     for(const q of (o.body||[])) P.push(q);
     body.add(mobSolid(P));
-    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(SPH(8,5), bwM(0,-17.6,1.0, 1.85,1.4,3.2), o.shoe||0x141016) ])); return p; });
-    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.6,0.15, 1.5,1.7,1.5), SK) ];
+    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(BOX(3,2,5.6), bwM(0,-17.9,0.9,1), o.shoe||0x141016) ])); return p; });
+    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.4,0, 1.4,1.5,1.4), SK) ];
       for(const q of (o.arm?o.arm(s):[])) L.push(q); p.add(mobSolid(L)); return p; });
-    const head=pivot(body,0,33.6,0), H=[]; head.scale.setScalar(NEO_HS);
-    if(o.nose!==false) H.push(pt(SPH(6,5), bwM(0,3.17,3.6, 0.75,0.69,0.79), SK));                       // (a nose, and ears)
-    for(const s of [-1,1]) H.push(pt(SPH(5,4), bwM(s*3.49,3.5,-0.1, 0.45,1.04,0.77), SK));
+    const head=pivot(body,0,33.6,0), H=[ pt(SPH(12,9), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(6,5), bwM(-1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(0,3.1,3.75, 0.5,0.6,0.5), SK) ];
     for(const q of (o.head||[])) H.push(q); head.add(mobSolid(H));
-    const mouth=new T.Object3D(); mouth.position.set(0,1.9,3.62); head.add(mouth);
-    const fig={root, body, legs, arms, head, mouth}, fo=Object.assign({}, o.face);
-    if(fo.seed==null) fo.seed=Math.abs(Math.sin((o.top|0)*0.000131+(o.bot|0)*0.000173+SK*0.000197+(o.shoe|0)*0.000113)*43758.5453)%1;   // (a face of their own, the same each visit)
-    fig.face=folkFace(fig, SK, fo);
-    return fig;
+    const mouth=mobSolid([ pt(BOX(1.7,0.5,0.4), bwM(0,0,0,1), 0x7a2a2a) ]); mouth.position.set(0,1.9,3.62); head.add(mouth);
+    return {root, body, legs, arms, head, mouth};
   }
-  // the face: the head's skin (and its jaw), painted by the crowd's own shader (NEO_H, NEO_CORE, PPL_FACE_F), one program for all
-  const FOLK_BY={};
-  const FOLK_MOODS={ glad:[0.9,-0.3,0.55,0, 0.25,0.6,0], worried:[-0.6,-1,0.75,0, 0.08,0.3,0], stern:[-0.15,0.7,0,0.15, 0,0,0],
-    sly:[0.3,0.3,0.4,0.7, 0,0,0], wonder:[0,-0.5,1,0, 0.6,0,1], cross:[-0.9,1,0.35,0, 0.45,1,0] };   // (glad, stern, awake, smug; open, teeth, an O)
-  // (the face's numbers from: M glad, stern, awake, smug; T2 open, teeth, an O, gaze; P seed, child, what it wears, spacing; L the
-  //  head's own frame. Uniforms for a figure; attributes for those merged into one, g9_inside inBake)
-  const FOLK_VTX=(M,T2,P,L)=>`{ float ph=${P}.x; ${NEO_H}
-        float va=${M}.x, ti=${M}.y, al=${M}.z, sk=${M}.w, mo=${T2}.x, te=${T2}.y, rd=${T2}.z, look=${T2}.w, kd=${P}.y, fl=${P}.z, sp=${P}.w>0.0 ? ${P}.w : 0.29+0.07*h7;
-        ${NEO_CORE}
-        vHF=vec4(${L}.x/3.75, (${L}.y-3.7)/3.75, ${L}.z/3.75, 1.0-smoothstep(150.0,300.0,distance(cameraPosition,(modelMatrix*vec4(bp,1.0)).xyz))); }`;
-  const FOLK_CAM={value:new T.Vector3()};   // (where the camera is: this kind of material is not told by itself; h_tail sets it each frame)
-  const FOLK_FD='varying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n'+PPL_FACE_F;
-  const FOLK_FR='{ float nfw=length(fwidth(vHF.xy))*0.75+1e-4; if(vHF.w>0.01) diffuseColor.rgb=neoFace(diffuseColor.rgb, nfw); }';
-  function folkFace(fig, SK, f){
-    const seed=f.seed!=null ? f.seed : Math.random(), hh=k=>Math.abs(Math.sin(seed*(37.1+k*11.3)+0.5)*43758.5453)%1;
-    let e=f.e, lt=f.lt; if(!e){ e=1+byShare(ENN_PCT, hh(5)); lt=MBTI_PCT[byShare(MBTI_SH, hh(6))][0]; }
-    const U={ cameraPosition:FOLK_CAM, uFM:{value:new T.Vector4()}, uFT:{value:new T.Vector4()}, uFP:{value:new T.Vector4(seed, f.kid?1:0, (f.lips?1:0)+(f.lash?2:0)+(f.glasses?4:0), f.sp||0)} };
-    const m=solid(bwMerge([ pt(SPH(16,12), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(12,8), bwM(0,1.59,0.79, 2.86,2.32,2.57), SK) ]), 0xffffff, { key:'folkface', name:'folkface', inkW:0.9, uniforms:U,
-      vdecl:'uniform vec4 uFM, uFT, uFP;\nvarying vec4 vHF, vE1, vE2, vE3, vE4, vE5;\n', vtx:FOLK_VTX('uFM','uFT','uFP','bp'), fdecl:FOLK_FD, frag:FOLK_FR });
-    fig.head.add(m);
-    const F={ m, U, e, lt, own:f.own||null, kid:!!f.kid, rest:null, era:null, mood:null, until:-1, cur:null, tl:null, j:k=>(hh(k)-0.5)*0.3 };
-    m.userData.face=F; m.onBeforeRender=()=>folkFaceTick(F, fig);
-    if(f.who) FOLK_BY[f.who]=F;
-    return F;
-  }
-  // (each time it is drawn: the nature at rest, or a mood for a while, eased; the mouth as the figure's own talk sets it)
-  function folkFaceTick(F, fig){
-    const want=F.mood && W.t<F.until ? F.mood : folkRest(F), dt=F.tl==null ? 1 : clamp(W.t-F.tl,0,0.1); F.tl=W.t;
-    if(!F.cur) F.cur=want.slice(); const c=F.cur; for(let i=0;i<7;i++) c[i]+=(want[i]-c[i])*Math.min(1, dt*5);
-    const s=fig.mouth.scale.y, mo=s>1.001 ? 0.16+0.34*Math.min(1,(s-1)/1.5) : 0;
-    F.U.uFM.value.set(c[0],c[1],c[2],c[3]); F.U.uFT.value.set(Math.max(mo,c[4]), c[5], c[6], 0);
-  }
-  function folkRest(F){ if(F.era!==W.era){ F.rest=neoRestOf(F.e, F.lt, F.own, F.j, F.kid).concat([0,0,0]); F.era=W.era; } return F.rest; }
-  // a look on a story face for a while (FOLK_MOODS), by who they are in the trade
-  function folkMood(who, mood, secs){ const F=FOLK_BY[who], M=FOLK_MOODS[mood]; if(!F || !M) return; F.mood=M; F.until=W.t+(secs||6); }
   const SPECS=()=>[ pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(-1.45,4.3,3.72,1), 0xc89030), pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(1.45,4.3,3.72,1), 0xc89030), pt(BOX(0.7,0.16,0.16), bwM(0,4.4,3.78,1), 0xc89030) ];   // (the round spectacles every Finch wears)
   // Mr. Leopold Finch, clerk: shirtsleeves and garters, a waistcoat, a bow tie, round spectacles and a green eyeshade
-  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016, face:{who:'finch', e:NPC_CH.finch.e, lt:NPC_CH.finch.lt, own:NPC_CH.finch.own, sp:0.385},
+  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016,
     body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0x2f4a3a), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0x2f4a3a), pt(BOX(1.5,1.3,0.7), bwM(-0.9,31.3,2.9, 1,1,1, 0,0,0.35), 0xa3301f), pt(BOX(1.5,1.3,0.7), bwM(0.9,31.3,2.9, 1,1,1, 0,0,-0.35), 0xa3301f),
       pt(SPH(5,4), bwM(0,28.6,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,25.8,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,23,3.15,0.42), 0xe6a83a) ],
     arm:s=>[ pt(CYL(1.5,1.5,0.7,8), bwM(0,-4.4,0,1), 0x141016) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.6,0.32,6,16), bwM(0,6.05,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
-      pt(CYL(3.0,3.0,0.35,14), bwM(0,6.0,3.7, 1,1,0.6, 0.3,0,0), 0x2f7a4a) ]) }); }
+    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.72,0.32,6,16), bwM(0,5.5,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
+      pt(CYL(3.5,3.5,0.35,14), bwM(0,5.3,3.9, 1,1,0.6, 0.38,0,0), 0x2f7a4a) ]) }); }
   // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
-  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020, face:{e:7, lt:'ESFP', lips:1, lash:1},
+  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020,
     body:[ pt(BOX(6.4,15,0.7), bwM(0,17.5,3.3,1), 0xf6eee0), pt(BOX(5,4.6,0.7), bwM(0,27.6,2.9,1), 0xf6eee0), pt(BOX(8,1.4,0.8), bwM(0,19.6,3.1,1), 0xf6eee0), pt(BOX(3,1.2,0.7), bwM(0,31.6,2.6,1), 0xf6eee0) ],
     head:[ pt(SPH(10,7), bwM(0,4.7,-0.6, 4.15,3.75,4.15), 0x9a4a2a), pt(BOX(6.6,1.6,1.2), bwM(0,6.5,3.2,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(-3.75,2.9,0.6,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(3.75,2.9,0.6,1), 0x9a4a2a),
       pt(SPH(5,4), bwM(2.2,7.8,1.4, 1.3,0.9,0.7), 0xf0a0b8), pt(SPH(5,4), bwM(3.9,7.5,1.4, 1.1,0.8,0.6), 0xf0a0b8), pt(SPH(5,4), bwM(-1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0), pt(SPH(5,4), bwM(1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0) ] }); }
   // Robin Finch, today: her great-grandmother's hair up in a knot, her great-grandfather's spectacles, a denim jacket and a gold bird on it
-  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee, face:{e:2, lt:'ENFJ', lash:1, sp:0.385},
+  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee,
     body:[ pt(BOX(4.2,11,0.7), bwM(0,25.4,2.8,1), 0xf6f4ee), pt(SPH(5,4), bwM(2.7,28.6,3.05, 0.75,0.55,0.3), 0xf0c050), pt(BOX(1.1,0.5,0.3), bwM(3.5,28.75,3.1,1), 0xf0c050) ],
     head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.9,-0.7, 3.95,3.5,3.95), 0x9a4a2a), pt(SPH(8,6), bwM(0,8.6,-1.6, 1.9,1.7,1.9), 0x9a4a2a), pt(BOX(6.2,1.3,1.1), bwM(0,6.7,3.1,1), 0x9a4a2a) ]) }); }
   // Walter Finch, 1989: Leopold's boy, sixty, a grey suit with wide lapels, a maroon tie, his father's round spectacles, grey
   // at the sides and not much on top
-  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14, face:{e:1, lt:'ESTJ', sp:0.385},
+  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14,
     body:[ pt(BOX(3.6,10.4,0.7), bwM(0,25.6,2.8,1), 0xf6f2ea), pt(BOX(1.3,8.6,0.5), bwM(0,25.4,3.2,1), 0x7a2a3a), pt(BOX(1.9,1.3,0.5), bwM(0,30.4,3.25,1), 0x7a2a3a),
       pt(BOX(2.2,10.6,0.8), bwM(-2.3,25.4,2.95, 1,1,1, 0,0,0.12), 0x4e5060), pt(BOX(2.2,10.6,0.8), bwM(2.3,25.4,2.95, 1,1,1, 0,0,-0.12), 0x4e5060), pt(BOX(2,1,0.4), bwM(-3.1,28.2,3.3,1), 0xf0c050) ],
     head:SPECS().concat([ pt(SPH(10,6), bwM(0,4.3,-1.3, 3.95,2.6,3.4), 0x9a968e), pt(SPH(6,5), bwM(-3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e), pt(SPH(6,5), bwM(3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e) ]) }); }
   // the walking-tour man, today: a bright shirt, a cap, and a little flag on a stick so his party can find him
-  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880, face:{e:7, lt:'ENFP'},
+  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880,
     body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ],
     arm:s=>s>0 ? [ pt(CYL(0.32,0.32,24,6), bwM(0,-22,1.4,1), 0x8a8a92), pt(BOX(0.5,5,8), bwM(0,-31,5.4,1), 0xd6452f) ] : [],
     head:[ pt(SPH(10,6), bwM(0,5.9,-0.2, 3.95,2.7,3.95), 0x2c3a6b), pt(BOX(5.6,0.5,4), bwM(0,5.2,4.6,1), 0x2c3a6b), pt(BOX(2.6,0.6,0.5), bwM(0,2.75,3.6,1), 0x3a2a20) ] }); }
