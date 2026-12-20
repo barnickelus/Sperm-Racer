@@ -67,7 +67,7 @@
   function dayTick(dt){
     const rate=(W.hour>=21.2 || W.hour<5.0) ? 1/11 : (W.hour>=18 && W.hour<21.2) ? 1/26 : 1/38;
     W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
-    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
+    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
     _fogC.copy(_sky.fog); SKYU.uFogC.value.copy(_fogC).convertSRGBToLinear();
@@ -84,12 +84,13 @@
     const X=W.lux||(W.lux={});
     Object.assign(X, {bloom:0.85+0.55*n, thr:0.98-0.18*n, knee:0.3, vig:0.16+0.06*n, persist:0, heat:0, warp:0, mist:0, aer:0, lit:0});
     LUX.force=X;
+    wxAir(n, _sky);   // (the weather has the last word on the haze, the lights and the wind: g_weather.js)
     // the beat: the band's, everything dances on it (the kit's squash and lean)
     const bt=W.t*BAND.BPM/60, ph=bt%1, bar=Math.floor(bt/4)%4, still=wlRM();
     BW_U.uBeat.value.set(still?0:(0.05+0.025*(bar<1?1:0))*Math.exp(-ph*6.5)*Math.cos(ph*9.5), still?0:Math.cos(Math.PI*bt)*0.9, Math.floor(bt*2), bar);
     BW_U.uT.value=W.t;
     // the night's fireworks off the Grand Pier's end
-    if(n>0.7 && !still){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
+    if(n>0.7 && !still && WX.rain<0.2 && WX.fog<0.5){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
       burst(p.x+R1(-300,300), R1(700,1100), p.z1+R1(100,500), c, 40, 160, 1.4, 14); if(W.au) sfxBoom(); } }
   }
   function dayNext(){ let i=HOURS.findIndex(h=>Math.abs(h-W.hour)<0.6); i=(i<0 ? HOURS.findIndex(h=>h>W.hour) : i+1)%HOURS.length; if(i<0) i=0; W.hour=HOURS[i]; toast(['Afternoon','Sunset','Night on the boards','Dawn'][i]); }
@@ -118,7 +119,12 @@
   function bubInit(){
     for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
       const sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.visible=false; sp.renderOrder=20; add(sp);
-      BUB.pool.push({sp, cv, t, life:0, who:null}); }
+      // its twin draws no colour: it only marks the bubble's shape as close to the lens, so the fog, the rain's haze and the
+      // heat shimmer (which the kit lays over the picture by distance) leave the words clear to read
+      const dm=new T.SpriteMaterial({map:t, alphaTest:0.5, colorWrite:false, depthTest:true, depthFunc:T.AlwaysDepth, depthWrite:true, fog:false});
+      dm.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z=-0.999*gl_Position.w;'); };
+      const dp=new T.Sprite(dm); dp.renderOrder=19; sp.add(dp);
+      BUB.pool.push({sp, dp, cv, t, life:0, who:null}); }
   }
   function bubDraw(b, text, tone){
     const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
@@ -140,7 +146,8 @@
       if(!b) return;
     }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
-    acSpeech.say(b,text,key,person,tone,reaction);
+    if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
+    acSpeech.say(b,text,key,person,tone,reaction); return b;
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -150,18 +157,19 @@
       b.sp.position.set(p[0], p[1]+s*0.18, p[2]); b.sp.scale.set(s*2.56*pop, s*pop, 1);
       // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
       _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
-      b.sp.material.opacity=fade*top; }
+      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top; }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
-    // a new remark now and then, from someone near the bird you fly (and in sight)
+    // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
+    // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.
     W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
     if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
-    const Bm=me(), r=Bm.r, near=[]; let n=0;
-    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    const Bm=me(), away=acEar.ok && acEar.landed && acEar.far>90 && Bm.mode!=='air', r=away ? acEar : Bm.r, ry=away ? acEar.y-34 : r.y, near=[]; let n=0;
+    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=attention.pick(near,Bm,rnd());
     let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
-    if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
+    if(d<150 && !away && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;

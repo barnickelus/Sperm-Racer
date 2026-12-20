@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""The recordings of the talk people have among themselves (g_scene_lines.js).
+
+Every line a grown person says is recorded in the bank of voices of the natures
+that say it (A: pier0 and pier1, B: pier2 and pier3, C: pier4 and pier5), a man's
+take and a woman's unless the line is marked for one of them.
+
+  pack-scenes.py jobs --out jobs.json [--parts 4]
+      lists the takes ac-voices/cast-v2.json does not hold yet, as jobs for
+      make-voices.py (--parts: split into that many lists, jobs-0.json and so on)
+  pack-scenes.py pack --takes DIR [DIR ...]
+      packs the recorded takes (each DIR holds jobs.json and the MP3s) into
+      ac-voices/<bank>-<first eight of its sha256>.bin and adds them to the table
+
+Standard library only. Run check-voices.mjs and check-scenes.mjs afterwards.
+"""
+import argparse, hashlib, json, pathlib, re, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+VOICES = HERE.parent.parent / 'ac-voices'
+BANK = {'A': ('pier0', 'pier1'), 'B': ('pier2', 'pier3'), 'C': ('pier4', 'pier5')}
+FAMILY = {1: 'A', 6: 'A', 8: 'A', 4: 'B', 5: 'B', 9: 'B', 2: 'C', 3: 'C', 7: 'C'}
+PACK = 270000  # about the size of the packs there already are
+
+
+def takes():
+    """Every (bank, text) the lines call for, in the order they are written."""
+    out, seen = [], set()
+    for row in (HERE / 'g_scene_lines.js').read_text(encoding='utf-8').split('\n'):
+        m = re.match(r'^\s+([^|`/]*)\|(.+)$', row)
+        if not m or row.lstrip().startswith('//'):
+            continue
+        tags, text = m.group(1).split(','), m.group(2).strip()
+        if 'k' in tags:
+            continue  # a child's line is only read
+        fam = {t if t in BANK else FAMILY[int(t[1])] for t in tags if t in BANK or re.fullmatch(r'e[1-9]', t)}
+        if len(fam) != 1:
+            sys.exit('one bank of voices to a line: ' + row.strip())
+        for fem in (0, 1):
+            if ('m' in tags and fem) or ('f' in tags and not fem):
+                continue
+            key = (BANK[next(iter(fam))][fem], text)
+            if key not in seen:
+                seen.add(key)
+                out.append(key)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('what', choices=['jobs', 'pack'])
+    ap.add_argument('--out', default='jobs.json')
+    ap.add_argument('--parts', type=int, default=1)
+    ap.add_argument('--takes', nargs='*', default=[])
+    a = ap.parse_args()
+    table_path = VOICES / 'cast-v2.json'
+    table = json.loads(table_path.read_text(encoding='utf-8'))
+    want = [(bank, text) for bank, text in takes() if text not in table.get(bank, {})]
+    if a.what == 'jobs':
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'us', 'lean': 0, 'speed': None, 'text': text, 'say': text.replace('’', "'")}
+                for i, (bank, text) in enumerate(want)]
+        if a.parts > 1:
+            stem = a.out[:-5] if a.out.endswith('.json') else a.out
+            for k in range(a.parts):
+                json.dump(jobs[k::a.parts], open('%s-%d.json' % (stem, k), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        else:
+            json.dump(jobs, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(len(jobs), 'takes to record,', len(takes()) - len(want), 'already there')
+        return
+    made = {}
+    for d in map(pathlib.Path, a.takes):
+        for j in json.load(open(d / 'jobs.json', encoding='utf-8')):
+            f = d / (j['id'] + '.mp3')
+            if f.exists():
+                made[(j['bank'], j['text'])] = f
+    missing = [k for k in want if k not in made]
+    if missing:
+        sys.exit('%d takes are not recorded yet, such as %s: %s' % (len(missing), *missing[0]))
+    added = packs = 0
+    for bank in sorted({b for b, _ in want}):
+        rows, buf = [], b''
+        def close():
+            nonlocal rows, buf, packs
+            if not rows:
+                return
+            name = '%s-%s' % (bank, hashlib.sha256(buf).hexdigest()[:8])
+            (VOICES / (name + '.bin')).write_bytes(buf)
+            at = 0
+            for text, n in rows:
+                table[bank][text] = [name, at, n]
+                at += n
+            packs += 1
+            rows, buf = [], b''
+        for b, text in want:
+            if b != bank:
+                continue
+            data = made[(b, text)].read_bytes()
+            if not (len(data) > 2 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0):
+                sys.exit('not a plain MP3 take (record with this folder’s make-voices.py): %s' % made[(b, text)])
+            rows.append((text, len(data)))
+            buf += data
+            added += 1
+            if len(buf) >= PACK:
+                close()
+        close()
+    table_path.write_text(json.dumps(table, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(added, 'takes in', packs, 'packs added to', table_path.name)
+
+
+if __name__ == '__main__':
+    main()

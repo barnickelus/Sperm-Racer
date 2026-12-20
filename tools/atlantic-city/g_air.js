@@ -8,6 +8,35 @@ function airGain(d){ return Math.pow(Math.min(1,90/(Math.max(0,d)+40)),1.25)*Mat
 // The highest pitch that still arrives. Speech needs about 3,000 Hz to be made
 // out; below 1,000 only its tune is left.
 function airCutoff(d){ const c=Math.max(0,Math.min(1,1-(d-60)/440)); return 650*Math.pow(16000/650,Math.pow(c,1.5)); }
+// Where the ear is. It rests where the middle of the picture rests: on the line of
+// sight from the lens, at the first ground or roof that line meets beyond the
+// bird, lifted to the height of a head; and never more than `reach` past the
+// bird, where it hangs in the air instead. (px,py,pz) is the lens, (dx,dy,dz)
+// the way it looks, t0 how far along that line the bird is, ground(x,z) the
+// height of the ground. Returns [x, y, z, how far past the bird, landed].
+function airEar(px,py,pz,dx,dy,dz,t0,reach,ground,head){
+ const over=t=>py+dy*t-ground(px+dx*t,pz+dz*t), end=t0+Math.max(0,reach);
+ let a=t0, b=t0, step=14, hit=over(t0)<=0;
+ while(!hit && b<end){ a=b; b=Math.min(end,b+step); step=Math.min(70,step*1.2); hit=over(b)<=0; }
+ if(hit && b>a) for(let i=0;i<6;i++){ const m=(a+b)/2; if(over(m)<=0) b=m; else a=m; }
+ const x=px+dx*b, z=pz+dz*b;
+ return [x, hit ? ground(x,z)+(head==null?34:head) : py+dy*b, z, b-t0, hit];
+}
+// The three bands round the ear, as shares of one voice that always add up to
+// one. Near: a voice of its own, with its words. Middle: one of a handful
+// whose words run together. Far: part of the crowd.
+function airBands(d){
+ const m=Math.max(0,Math.min(1,(d-170)/90)), f=Math.max(0,Math.min(1,(d-420)/140));
+ return [1-m, m*(1-f), m*f];
+}
+// How strong a bed of voices is, from the summed strength of everyone in it:
+// it grows with the crowd and levels off, so a thousand are not ten times a hundred.
+// The wind's sound at a moment: [loudness, the pitch of its rush]. Below a light breeze it is not heard; above, it comes in gusts.
+function airWind(wind,t){
+ const w=Math.max(0,wind-.55), gust=.6+.25*Math.sin(t*.41)+.15*Math.sin(t*.97+1.3);
+ return [Math.min(.3,.16*w*w*gust+.012*w), 300+240*w*gust];
+}
+function airBed(power,top){ const m=Math.sqrt(Math.max(0,power)); return top*m/(1+.4*m); }
 // A small repeatable source of chance, so a sheet or a check can be made twice alike.
 function airChance(seed){ let s=(seed*2654435761>>>0)||1; return ()=>((s=Math.imul(s^(s>>>15),2246822519)^Math.imul(s^(s>>>13),3266489917),(s>>>0)/4294967296)); }
 // The murmur of a crowd, made of the game's own recorded lines: each take laid
@@ -132,6 +161,15 @@ function airKlaxon(ctx,dest,t,level,pan){
  if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; f.connect(p); p.connect(dest); } else f.connect(dest);
  o.start(t); o.stop(t+1); b.start(t); b.stop(t+1);
 }
+// The foghorn out past the inlet: one long low note that drops to a grunt at the end, heard only in fog.
+function airFoghorn(ctx,dest,t,level,pan){
+ const o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+ o.type='sawtooth'; o.frequency.setValueAtTime(174,t); o.frequency.setValueAtTime(174,t+1.9); o.frequency.exponentialRampToValueAtTime(87,t+2.05);
+ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.25); g.gain.setValueAtTime(level,t+2.1); g.gain.linearRampToValueAtTime(0,t+2.6);
+ f.type='lowpass'; f.frequency.value=420; f.Q.value=.6; o.connect(g); g.connect(f);
+ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; f.connect(p); p.connect(dest); } else f.connect(dest);
+ o.start(t); o.stop(t+2.7);
+}
 // A later car's horn: two notes at once, short.
 function airHorn(ctx,dest,t,level,pan){
  const g=ctx.createGain(), f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2600;
@@ -152,8 +190,10 @@ function airSlots(ctx,dest,t,level,pan){
 // ---- the game's own ear ----
 const acAir=(()=>{
   let A=null, built=0, poolN=0, fetching=false, lastFetch=-9, era='', hearAt=0, M=0, serial=0;
-  const pool=new Map(), heard=[], p={}, counts={waves:0,gulls:0,steps:0,horns:0,overheard:0,slots:0};
-  const scan={cells:[],ci:0,k:0,power:0,sx:0,sz:0,walk:[],talk:[],out:{power:0,sx:0,sz:0,walk:[],talk:[]}};
+  const pool=new Map(), heard=[], p={}, counts={waves:0,gulls:0,steps:0,horns:0,overheard:0,said:0,slots:0};
+  const blank=()=>({power:0,near:0,mid:0,far:0,mx:0,mz:0,fx:0,fz:0,walk:[],talk:[]});
+  const scan={cells:[],ci:0,k:0,acc:blank(),out:blank()};
+  let Mm=0, Mf=0;
   const pan=(dx,dy,dz,d)=>{ const e=camera.matrixWorld.elements; return clamp((dx*e[0]+dy*e[1]+dz*e[2])/Math.max(65,d),-.8,.8); };
   const chain=(...nodes)=>{ for(let i=0;i<nodes.length-1;i++) nodes[i].connect(nodes[i+1]); return nodes[0]; };
   const low=(hz)=>{ const f=actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=hz; f.Q.value=.5; return f; };
@@ -165,8 +205,12 @@ const acAir=(()=>{
       A={noise:au.nb,engines:[]};
       A.bus=gain(0); A.bus.connect(au.out);
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
-      A.murLP=low(1200); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);
+      A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
+      A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
       A.far=gain(1); A.far.connect(au.out);
+      // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
+      const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
+      A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
       A.motor={};
       for(const old of [true,false]){ const x=airMotor(24000,old,old?11:12), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[old]=b; }
       A.waveT=actx.currentTime+1; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
@@ -178,11 +222,15 @@ const acAir=(()=>{
   }
   function clear(){
     for(const v of [...heard]) drop(v);
-    pool.clear(); poolN=0; built=0; fetching=false; lastFetch=-9; scan.cells.length=0; scan.out={power:0,sx:0,sz:0,walk:[],talk:[]};
+    pool.clear(); poolN=0; built=0; fetching=false; lastFetch=-9; scan.cells.length=0; scan.out=blank();
   }
+  // thunder: a crack if it is close, and the long roll after it (after: how many seconds behind the flash)
+  function thunder(after){ if(!A || !W.au) return; const t=actx.currentTime+Math.max(.1,after), near=clamp(1.4-after*.4,.25,1);
+    if(after<1.3) airBurst(actx,A.bus,A.noise,t,'bandpass',1400,.4,.8*near,.02,.5,0);
+    airBurst(actx,A.bus,A.noise,t+.05,'lowpass',320,.7,1.5*near,.25,3.4,-.2); airBurst(actx,A.bus,A.noise,t+.3,'bandpass',520,.5,.55*near,.15,2.2,.1); airBurst(actx,A.bus,A.noise,t+.9,'lowpass',180,.7,1.1*near,.6,5,.3); counts.thunder=(counts.thunder||0)+1; }
   function stop(){
     clear(); if(!A) return;
-    try{ for(const e of A.engines) e.src.stop(); A.murSrc?.stop(); A.bus.disconnect(); A.murPan.disconnect(); A.far.disconnect(); }catch(_){}
+    try{ for(const e of A.engines) e.src.stop(); for(const k of ['wind','rain','pat']) A[k]?.s.stop(); A.murSrc?.stop(); A.midSrc?.stop(); A.bus.disconnect(); A.murPan.disconnect(); A.midPan.disconnect(); A.far.disconnect(); }catch(_){}
     A=null;
   }
   // The words people may be overheard saying belong to the year.
@@ -197,8 +245,9 @@ const acAir=(()=>{
     const S=scan;
     if(!S.cells.length){
       for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ const cx=Math.floor(r.x/400)+i, cz=Math.floor(r.z/400)+j; S.cells.push([cx,cz,attention.around(cx*400+200,cz*400+200)]); }
-      S.ci=S.k=S.power=S.sx=S.sz=0; S.walk=[]; S.talk=[];
+      S.ci=S.k=0; S.acc=blank();
     }
+    const a=S.acc;
     let budget=90;
     while(budget>0 && S.ci<S.cells.length){
       const [cx,cz,list]=S.cells[S.ci];
@@ -209,15 +258,16 @@ const acAir=(()=>{
       if(Math.floor(p.x/400)!==cx || Math.floor(p.z/400)!==cz) continue;
       const dx=p.x-r.x, dy=p.y+30-r.y, dz=p.z-r.z, d=Math.hypot(dx,dy,dz);
       if(d>820) continue;
-      const g=airGain(d), w=g*g*(q.kind==='kid'||q.kind==='nkid'?.6:1);
-      S.power+=w; S.sx+=w*dx/(d+1); S.sz+=w*dz/(d+1);
+      const g=airGain(d), w=g*g*(q.kind==='kid'||q.kind==='nkid'?.6:1), [bn,bm,bf]=airBands(d);
+      a.power+=w; a.near+=w*bn; a.mid+=w*bm; a.far+=w*bf;
+      a.mx+=w*(bn+bm)*dx/(d+1); a.mz+=w*(bn+bm)*dz/(d+1); a.fx+=w*bf*dx/(d+1); a.fz+=w*bf*dz/(d+1);
       const walking=q.L>.5 && q.pose<=1;
-      if(walking && d<300 && S.walk.length<16) S.walk.push([p.x,p.y,p.z,p.z>=MAP.BW_Z0 && p.z<=MAP.BW_Z1 && p.x>=MAP.BW_X0 && p.x<=MAP.BW_X1]);
-      if(d>150 && d<700 && q.speakerId && q.look && mindCan(q) && W.t-(q.heardT||-99)>18) S.talk.push([q,g*(.4+.6*rnd())]);
+      if(walking && d<300 && a.walk.length<16) a.walk.push([p.x,p.y,p.z,p.z>=MAP.BW_Z0 && p.z<=MAP.BW_Z1 && p.x>=MAP.BW_X0 && p.x<=MAP.BW_X1]);
+      if(d>150 && d<700 && q.speakerId && q.look && mindCan(q) && W.t-(q.heardT||-99)>18) a.talk.push([q,g*(.4+.6*rnd())]);
     }
     if(S.ci>=S.cells.length){
-      S.talk.sort((a,b)=>b[1]-a[1]); S.talk.length=Math.min(S.talk.length,8);
-      S.out={power:S.power,sx:S.sx,sz:S.sz,walk:S.walk,talk:S.talk}; S.cells.length=0;
+      a.talk.sort((u,v)=>v[1]-u[1]); a.talk.length=Math.min(a.talk.length,8);
+      S.out=a; S.cells.length=0;
     }
   }
   // Recordings to make the murmur and the overheard talk from. One small fetch
@@ -240,20 +290,27 @@ const acAir=(()=>{
       if(poolN===5 || poolN===12 || poolN===24) babble();
     }).catch(()=>{}).finally(()=>{ if(mine===serial) fetching=false; });
   }
+  // Two loops from the same recordings: the crowd (many voices, none to be followed) and the
+  // middle distance (a handful, each coming and going). Their lengths differ, so the pair
+  // does not come round the same way for some minutes.
   async function babble(){
     const takes=[...pool.values()].flat(), mine=serial; if(!takes.length || !A) return;
-    const sr=takes[0].sr, n=Math.round(sr*13), L=new Float32Array(n), R=new Float32Array(n), voices=Math.min(40,6+2*takes.length), chance=airChance(17+poolN);
-    for(let v=0;v<voices;v++){
-      airBabbleVoice(L,R,takes[v%takes.length].pcm,sr,chance);
-      // A voice is about a millisecond of work: hand the frame back every third one.
-      if(v%3===2){ await new Promise(done=>setTimeout(done)); if(mine!==serial || !A) return; }
+    const sr=takes[0].sr;
+    for(const [key,seconds,voices,seed] of [['mur',13,Math.min(40,6+2*takes.length),17+poolN],['mid',11,Math.min(9,3+Math.floor(takes.length/3)),71+poolN]]){
+      const n=Math.round(sr*seconds), L=new Float32Array(n), R=new Float32Array(n), chance=airChance(seed);
+      for(let v=0;v<voices;v++){
+        airBabbleVoice(L,R,takes[key==='mid' ? takes.length-1-v%takes.length : v%takes.length].pcm,sr,chance);
+        // A voice is about a millisecond of work: hand the frame back every third one.
+        if(v%3===2){ await new Promise(done=>setTimeout(done)); if(mine!==serial || !A) return; }
+      }
+      airBabbleLevel(L,R);
+      const b=actx.createBuffer(2,n,sr); b.copyToChannel(L,0); b.copyToChannel(R,1);
+      const src=actx.createBufferSource(), fade=gain(0), t=actx.currentTime; src.buffer=b; src.loop=true; chain(src,fade,A[key+'LP']);
+      fade.gain.setTargetAtTime(1,t,.5); src.start();
+      if(A[key+'Src']){ const old=A[key+'Src'], of=A[key+'Fade']; of.gain.setTargetAtTime(0,t,.5); setTimeout(()=>{ try{ old.stop(); of.disconnect(); }catch(_){} },2500); }
+      A[key+'Src']=src; A[key+'Fade']=fade;
     }
-    airBabbleLevel(L,R);
-    const b=actx.createBuffer(2,n,sr); b.copyToChannel(L,0); b.copyToChannel(R,1);
-    const src=actx.createBufferSource(), fade=gain(0), t=actx.currentTime; src.buffer=b; src.loop=true; chain(src,fade,A.murLP);
-    fade.gain.setTargetAtTime(1,t,.5); src.start();
-    if(A.murSrc){ const old=A.murSrc, of=A.murFade; of.gain.setTargetAtTime(0,t,.5); setTimeout(()=>{ try{ old.stop(); of.disconnect(); }catch(_){} },2500); }
-    A.murSrc=src; A.murFade=fade; built=poolN;
+    built=poolN;
   }
   // Someone a way off is heard talking: the tune of it first, the words as the bird comes near.
   function overhear(t){
@@ -272,6 +329,24 @@ const acAir=(()=>{
       v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.overheard++;
     }).catch(()=>drop(v));
   }
+  // One of them says a line of their own to another (g_scene.js), heard through the air like any voice a way off.
+  // act and heat: how they feel as they say it. Returns the voice (gone: over, or never to be), or null if there is no such recording.
+  function say(q,text,act,heat){
+    if(!A || acSpeech.mode!==0 || heard.length>=4) return null;
+    const mi=mindOf(q); if(!mi || mi.kid) return null;
+    const actor=acCasting.actor(q,mi), bank=acCasting.voices[actor.preset][0];
+    if(!acSpeech.has(bank,text)) return null;
+    const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
+    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
+    const prof=acCasting.profile(actor,drives,text);
+    acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
+      if(!made || v.gone || !A){ drop(v); return; }
+      const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
+      chain(play.out,v.lp,v.g,v.pan,A.far);
+      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++;
+    }).catch(()=>drop(v));
+    return v;
+  }
   function vehicles(r){
     const list=[];
     for(const set of [W.cars,W.jitneys,W.trolleys]) if(set) for(const c of set){
@@ -283,18 +358,23 @@ const acAir=(()=>{
   function tick(dt){
     if(!A || !W.au) return;
     if(era!==W.era){ era=W.era; serial++; clear(); words=null; }
-    const t=actx.currentTime, r=me().r, e=camera.matrixWorld.elements, old=!NOW(), mode=acSpeech.mode;
+    // r is the ear, not the bird: where the middle of the picture rests (earTick). The sea alone is also heard from where the bird is.
+    const t=actx.currentTime, b=me().r, r=acEar.ok ? acEar : b, e=camera.matrixWorld.elements, old=!NOW(), mode=acSpeech.mode;
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
-    if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
+    if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
     A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
     look(r);
-    // the murmur
-    const out=scan.out; M+=(Math.sqrt(out.power)-M)*Math.min(1,dt*2.5);
-    const cx=out.power>1e-4?out.sx/out.power:0, cz=out.power>1e-4?out.sz/out.power:0;
-    A.mur.gain.setTargetAtTime(built && mode!==2 ? .14*M/(1+.4*M)*(.55+.45*duck) : 0,t,.3);
-    A.murLP.frequency.setTargetAtTime(900+2600*clamp(M/3,0,1),t,.3);
-    if(A.murPan.pan) A.murPan.pan.setTargetAtTime(clamp(1.3*(cx*e[0]+cz*e[2]),-.6,.6),t,.3);
+    // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
+    // who are not being given a voice of their own just now are counted into it, a little brighter.
+    const out=scan.out, kf=Math.min(1,dt*2.5), beds=built && mode!==2 ? (.55+.45*duck)*(1-.3*WX.rain) : 0;   // (rain on the boards covers the far talk)
+    M+=(Math.sqrt(out.power)-M)*kf; Mf+=(out.far+.25*out.mid-Mf)*kf; Mm+=(out.mid+.3*out.near-Mm)*kf;
+    A.mur.gain.setTargetAtTime(beds*airBed(Mf,.16),t,.3);
+    A.mid.gain.setTargetAtTime(beds*airBed(Mm,.13),t,.3);
+    A.midLP.frequency.setTargetAtTime(1500+1500*clamp(out.near/(out.mid+out.near+1e-4),0,1),t,.3);
+    const side=(x,z)=>{ const l=Math.hypot(x,z); return l>1e-5 ? clamp(1.3*(x*e[0]+z*e[2])/l*Math.min(1,l*8),-.6,.6) : 0; };
+    if(A.murPan.pan) A.murPan.pan.setTargetAtTime(side(out.fx,out.fz),t,.3);
+    if(A.midPan.pan) A.midPan.pan.setTargetAtTime(side(out.mx,out.mz),t,.3);
     if(mode!==2 && acSpeech.lines('pier0')) gather(t);
     // voices a way off
     for(const v of heard){
@@ -303,10 +383,16 @@ const acAir=(()=>{
       v.g.gain.setTargetAtTime(.66*airGain(d),t,.09); v.lp.frequency.setTargetAtTime(airCutoff(d),t,.09);
       if(v.pan.pan) v.pan.pan.setTargetAtTime(pan(dx,dy,dz,d),t,.09);
     }
-    if(mode===0 && heard.length<2 && t>hearAt && poolN){ hearAt=t+R1(.7,2.4)/(.35+Math.min(1,M/2)); overhear(t); }
+    // (a stray line from someone a way off, when few are talking among themselves near the ear: g_scene has first call)
+    if(mode===0 && heard.length<2 && t>hearAt && poolN){ hearAt=t+R1(.7,2.4)/(.35+Math.min(1,M/2))*(acScene.busy?2.5:1); overhear(t); }
+    // the weather: wind that rises and falls in gusts (louder up high and on the open sand), and the rain
+    const wd=airWind(WX.wind,t), wet=WX.rain;
+    A.wind.g.gain.setTargetAtTime(wd[0]*(b.y>120 ? 1.35 : 1),t,.6); A.wind.f.frequency.setTargetAtTime(wd[1],t,.8);
+    A.rain.g.gain.setTargetAtTime(.05*wet,t,.8); A.pat.g.gain.setTargetAtTime(.085*wet*wet,t,.8);
+    if(WX.fog>.6){ A.fogT=(A.fogT==null ? 4 : A.fogT)-dt; if(A.fogT<0){ A.fogT=R1(18,30); airFoghorn(actx,A.bus,t+.05,.07,.5); counts.foghorns=(counts.foghorns||0)+1; } } else A.fogT=null;
     // the sea: a wave every few seconds, duller and quieter with distance from the water
-    const sz=shoreZ(r.x), dSea=Math.hypot(Math.max(0,sz-r.z-40),Math.max(0,r.y-20)*.6), surf=clamp(1-dSea/1700,0,1);
-    A.sea.gain.setTargetAtTime(.5*surf*surf+.04*surf,t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
+    const sea=q=>Math.hypot(Math.max(0,shoreZ(q.x)-q.z-40),Math.max(0,q.y-20)*.6), sz=shoreZ(r.x), dSea=Math.min(sea(r),sea(b)), surf=clamp(1-dSea/1700,0,1);
+    A.sea.gain.setTargetAtTime((.5*surf*surf+.04*surf)*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
     if(A.seaPan.pan) A.seaPan.pan.setTargetAtTime(r.z<sz ? clamp(e[2]*.65,-.65,.65) : 0,t,.4);
     if(A.waveT<t-2) A.waveT=t+.2;
     if(surf>.05 && A.waveT<t+1){ airWave(actx,A.sea,A.noise,A.waveT,.5+.5*rnd(),2*rnd()-1); A.waveT+=6+5*rnd(); counts.waves++; }
@@ -350,8 +436,27 @@ const acAir=(()=>{
       if(A.slotT<0){ A.slotT=R1(3,9); const k=clamp(1-Math.hypot(Math.max(0,Math.abs(r.z-80)-260),Math.max(0,r.y-60))/500,0,1);
         if(k>.05){ airSlots(actx,A.bus,t+.05,.03*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
   }
-  return {init,tick,stop,
+  return {init,tick,stop,say,thunder,
     get on(){return !!A;},
     get murmur(){return !!built;},
-    get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),overhearing:heard.length,...counts};}};
+    get bands(){ const o=scan.out; return [o.near,o.mid,o.far]; },
+    get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),near:+scan.out.near.toFixed(2),middle:+Mm.toFixed(2),far:+Mf.toFixed(2),
+      ear:acEar.ok?[Math.round(acEar.x),Math.round(acEar.y),Math.round(acEar.z),Math.round(acEar.far)]:null,overhearing:heard.length,...counts};}};
 })();
+// ---- where the ear is ----
+// Where it is this frame, from the lens as it stands. On the
+// ground or on a perch it may rest far off; on the wing it stays by the bird.
+const acEar={x:0,y:0,z:0,far:0,landed:false,ok:false,reach:320};
+const _earD=new T.Vector3(), _earP=new T.Vector3();
+function earTick(dt){
+  const E=acEar, B=me(), r=B.r;
+  if(IN.room || IN.ph || GATE.ph){ E.x=r.x; E.y=r.y+10; E.z=r.z; E.far=0; E.landed=true; E.ok=true; return; }
+  camera.getWorldPosition(_earP); camera.getWorldDirection(_earD);
+  const t0=Math.max(0,(r.x-_earP.x)*_earD.x+(r.y+9-_earP.y)*_earD.y+(r.z-_earP.z)*_earD.z);   // how far along the line of sight the bird is
+  E.reach+=((B.mode==='air' ? 320 : 1100)-E.reach)*Math.min(1,(dt||.016)*1.5);
+  const [x,y,z,,hit]=airEar(_earP.x,_earP.y,_earP.z,_earD.x,_earD.y,_earD.z,t0,E.reach,groundAt);
+  // it glides to its new place, so nothing jumps when the lens swings; a long jump (a new year, a doorway) is taken at once
+  const k=!E.ok || Math.hypot(x-E.x,y-E.y,z-E.z)>1500 ? 1 : Math.min(1,(dt||.016)*6);
+  E.x+=(x-E.x)*k; E.y+=(y-E.y)*k; E.z+=(z-E.z)*k; E.landed=hit; E.ok=true;
+  E.far=Math.hypot(E.x-r.x,E.y-r.y,E.z-r.z);
+}

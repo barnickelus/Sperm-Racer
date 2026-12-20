@@ -87,6 +87,8 @@ def main():
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
     ap.add_argument('--jobs', help='a JSON list of {"id","bank","accent","lean","speed","text"} instead of lines on the command line')
+    ap.add_argument('--kbps', type=int, default=64, help='bit rate of the MP3 takes')
+    ap.add_argument('--trim', action='store_true', help='cut the silence before and after each take')
     ap.add_argument('--spell', action='store_true', help='only print how each line is spelled as sounds')
     ap.add_argument('lines', nargs='*')
     a = ap.parse_args()
@@ -105,13 +107,18 @@ def main():
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for j in jobs:
-        ph = accent(tokenizer, j['text'], j['accent'])
+        ph = accent(tokenizer, j.get('say') or j['text'], j['accent'])
         voice, speed = style(kokoro, j['bank'], j.get('lean') or 0.0)
         pcm, sr = kokoro.create(ph, voice=voice, speed=j.get('speed') or speed, is_phonemes=True)
+        if a.trim:  # keep a breath before the first sound and after the last
+            import numpy
+            loud = numpy.flatnonzero(numpy.abs(pcm) > 0.004)
+            if len(loud):
+                pcm = pcm[max(0, loud[0] - int(.03 * sr)):min(len(pcm), loud[-1] + int(.09 * sr))]
         wav = out / (j['id'] + '.wav')
         soundfile.write(wav, pcm, sr)
         # The game's takes are 24 kHz mono MP3.
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-ar', '24000', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '64k',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-ar', '24000', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '%dk' % a.kbps, '-id3v2_version', '0', '-write_xing', '0',
                         str(out / (j['id'] + '.mp3'))], check=True)
         wav.unlink()
         print(j['id'], '%.2fs' % (len(pcm) / sr), ph)

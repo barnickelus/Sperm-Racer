@@ -68,7 +68,13 @@
       prime(); return labels[mode];
     }
     function mix(v){
-      const p=typeof v.pos==='function'?v.pos():v.pos, r=me().r;
+      // A voice of the crowd is heard from the ear (g_air.js: where the middle of the picture
+      // rests), or from the bird if the bird is nearer to it: what is said at his side is
+      // never lost. Talk that was not meant for him (a scene, g_scene.js) is heard from the
+      // ear alone. The story's cast are heard from the bird.
+      const p=typeof v.pos==='function'?v.pos():v.pos, b=me().r, E=acEar;
+      const bd=Math.hypot(p[0]-b.x,p[1]-b.y,p[2]-b.z), ed=E.ok?Math.hypot(p[0]-E.x,p[1]-E.y,p[2]-E.z):bd;
+      const r=v.named||v.story||!E.ok ? b : v.scene||ed<bd ? E : b;
       const x=p[0]-r.x,y=p[1]-r.y,z=p[2]-r.z,d=Math.hypot(x,y,z);
       const e=camera.matrixWorld.elements;
       const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
@@ -129,14 +135,16 @@
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
+      // (people talking among themselves, g_scene.js: the answer follows the remark, so there is no wait between their lines)
+      const scene=!named && typeof key==='string' && key.startsWith('sc:');
       if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
-      if(!named && (!q || mode || active || now-lastCrowd<(priority?1.5:3.6))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(scene?.12:priority?1.5:3.6))) return;
       const mi=named?NPC_CH[named]:mindOf(q);
       if(!mi || mi.kid) return;
       const actor=named ? null : acCasting.actor(q,mi);
       const who=named || acCasting.voices[actor.preset][0];
-      if(!named && now-(recent.get(text)??-Infinity)<30) return;
-      const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+      if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
+      const v={named,story,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       const base=performanceDrives(named,text,mi,reaction);
@@ -149,7 +157,7 @@
         p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
       }
       v.take=b.take={}; pending=v;
-      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
       try{
         if(!table) await prime();
         const clip=table?.[who]?.[text];
@@ -194,6 +202,8 @@
       get mode(){return mode;},
       // For the murmur and the overheard talk (g_air.js): which lines a voice has, and one of them.
       lines(who){return table && table[who] ? Object.keys(table[who]) : null;},
+      has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
+      get ready(){return !!table;},
       clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},

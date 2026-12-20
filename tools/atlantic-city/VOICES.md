@@ -103,9 +103,41 @@ What this cannot do: it cannot make a voice laugh, sob, sneer or shout. Those ar
 
 Measured in a browser for 60 to 96 seconds a year with drawing switched off: 1927 gave 43 overheard voices, 9 waves, 10 gulls, 387 footsteps and 2 horns, with 730 KB downloaded and the frame time unchanged (17 ms median); 1989 and today each gave 50 to 60 overheard voices and a dozen slot machines. No errors.
 
-`check-air.mjs` holds this to 19 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
+`check-air.mjs` holds this to 25 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
 
 What the numbers cannot say: whether the gull sounds like a gull. These are synthesised, and a listener may prefer recordings.
+
+## Where the ear is
+
+The ear is not on the bird. It rests where the centre of the picture meets the ground beyond the bird: `airEar` in `g_air.js` follows the lens's centre line to the ground, no further than 1100 units from a bird that has landed and 320 from one on the wing, stops at head height and glides there instead of jumping. From a roof edge with the lens tipped down at the boards, the ear is down among the walkers while the bird is far above them. Inside a room the ear is the bird. A thin ring marks the spot whenever it is more than about 90 units from a landed bird.
+
+Everything `acAir` plays and every spoken line is measured from the ear. Three bands lie round it (`airBands`): near, to about 170 units, where words are clear; the middle distance, about 260 to 420, where voices are a mumble; and far, beyond about 560, where the crowd is one sound. Two looping beds made from the game's own recordings (`airBed`) carry the middle and the far band, each as loud as the number of people standing in it, so turning the lens from the crowd to the open sea takes the crowd away and brings up the surf.
+
+## People in company, and what they say to each other
+
+`g_scene.js` puts people in company when the crowd is built (`sceneCompany`). About half the walkers get one or two others on the same beat, and pairs sit on benches, lean on the rail and share umbrellas. Each company has a bond (sweethearts, a married couple, friends, a parent and a grown child, workmates, a parent with a small child) and a reason for being in town that belongs to the year: a honeymoon or a convention in 1927, the crash in 1929, the bus trip and the slot machines in 1989. Ages and voices are fitted to the bond: sweethearts are both young or both old, and a parent is at least 18 years older than a grown child.
+
+Talk is put together, not replayed. One of them opens: a plan, something seen, a complaint, a worry, a boast, a tender word, news, gossip about the people beside them, or a memory. The other answers in one of two or three ways, and the first may have a last word. Who opens with what, how the other answers and who has the last word all follow their natures (the nine Enneagram types and the four Myers-Briggs letters already assigned to everyone). Each line carries tags, and only a line that fits the moment can be said: the year, the place, the hour, the weather, the bond, the reason for being here, the speaker's nature, sex and age, whether a child is with them, what is in sight (the wheel, a liner, the newsboys, the wrecking site, the fireworks) and what this company has already said. A plan that was agreed is remembered for five minutes, so supper can be proposed, eaten and praised, but not proposed twice. A last word is also tagged with the answers it can follow.
+
+`g_scene_lines.js` holds the lines. Each answer moves the company's mood. A run of cold answers ends in a falling-out: they stop, turn on each other, have it out, and then walk half as far apart again for 22 to 44 seconds before one of them makes it up. Sweethearts and married couples in a high mood walk closer than others. That spacing is the only thing the talk changes in the drawing; it is the same instanced crowd, moved by one offset per person, and no triangles are added.
+
+They do not notice a bird at a distance. A bird on the ground within 92 units, or flying past within 55, keeps a company from starting, breaks off one that has started and may draw a remark. From further away, or from a roof, they can be listened to without knowing it. Gossip about the company beside them may be overheard by that company and answered, and strangers ask each other the way.
+
+How it is heard: the talk nearest the ear, within 255 units, is spoken through the voice engine in the speakers' own recorded voices; other talk within earshot is spoken through the air, muffled by distance; and the words appear over the heads of those nearest. At most three pieces of talk run at once. People who are alone keep their remarks about the place, now centred on the ear.
+
+`check-scenes.mjs` holds this to 12 rules, among them: at least eight things to open with for any nature in any year, bond, hour and weather; an answer, a last word, and words for falling out and making up for every nature; what is said to a child is written for a child; over 600 companies and 12 pieces of talk each, three pieces in four are unlike any other and the same line is almost never said twice by one company; and every line is recorded in the voices that say it.
+
+## The weather
+
+`g_weather.js` turns the weather by itself: clear, windy, overcast, sea fog, rain, a storm with lightning, and heat. Each lasts between one and a half and two and a half minutes and eases into the next over a quarter of a minute. The odds differ by year and hour: fog likes dawn and night, heat belongs to the middle of the day, and the last week of October 1929 is grey, windy and always cold. The clock in the corner names the weather.
+
+Only the rain is new drawing: 2600 streaks of two triangles each, in a box that stays round the camera. Everything else moves what was already there. The sky's own colours go grey. Under heavy cloud the world's own dusk comes on a little, and its lamps and windows with it. One sheet over the picture takes the light down under cloud, further in rain and furthest in a storm, and lets it back for the instant of a flash. The kit's depth of the air thickens with distance in rain, and in fog becomes a bank lying low over the sea and the sand, thin enough higher up that a bird can climb out of it. The wind that already moves the clothes and the flags follows the weather. On a device where the kit's air is switched off, plain distance haze does the work.
+
+Sound follows it: wind in gusts (`airWind`, louder aloft), the hiss and patter of rain, thunder a moment behind each flash, a foghorn every 18 to 30 seconds in fog (`airFoghorn`), a louder surf in wind and a quieter crowd in rain. Talk follows it too: the lines carry weather tags, so people remark on the rain, the heat, the cold and the fog, and the fireworks wait for a dry clear night.
+
+The words over people's heads are kept out of all of it. Each speech bubble has a twin that draws no colour and only marks its shape as close to the lens, so the fog, the rain's haze and the heat shimmer, which the kit lays over the picture by distance, pass it by; the sheet and the rain are drawn before the bubbles.
+
+Not done: people do not yet put up umbrellas, hurry for cover or leave the beach when it rains.
 
 ## The accent of the old years (not recorded yet)
 
@@ -253,6 +285,8 @@ The machine's own run-to-run difference is about 5 per cent, and the 626 is with
 | pier5 | af_nova | af_jessica | 62% | 1.025 | 2, 3, 7 |
 
 Each blend covers shared material and its own personality groups. Roughly one quarter of locals retain an original bank. Unrecorded lines remain text to keep the speaker consistent. The game fetches packs on demand.
+
+The talk people have among themselves (`g_scene_lines.js`) is recorded in the same six banks: each line in the bank of the natures that say it, a man's take and a woman's. `pack-scenes.py jobs` lists the takes the table does not hold yet; `make-voices.py --kbps 40 --trim` records them (40 kbps, with the silence trimmed from both ends, about 10 kB a take); `pack-scenes.py pack` adds them to `cast-v2.json` in packs of about 270 kB. That is 1,902 takes in 78 packs, 19 MB in the repository. The game asks the server for the bytes of one line at a time, so a minute of listening costs a few hundred kilobytes. Everyone in company is given one of the six pier voices, because the two original local banks do not hold these lines.
 
 In `g_casting.js`, each temperament sets eight limits in drive order. Reaction intensity moves relevant drives toward targets within those limits. Repeating the same gesture within 90 seconds has 22% of its normal selection weight. Existing eligibility checks still apply. The scene uses a shared instanced attribute for physique, face proportions, clothing and accessories. Nearby speaking 1927 and 1929 pedestrians in standard men's and women's outfits get a temporary illustrated portrait within 155 world units, excluding the construction site. The mouth opens with the loudness of the line and takes its width from the words. A portrait disappears on interruption, mute or completion.
 

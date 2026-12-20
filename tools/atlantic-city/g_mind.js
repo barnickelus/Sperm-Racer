@@ -72,7 +72,8 @@
       let s=A.mv==='away' ? A.lo+(A.hi-A.lo)*Math.random() : Math.max(0, Math.min(A.max, l-A.stop));
       for(let k=0;k<3 && s>2;k++){ if(mindPath(x, z, x+dx*s, z+dz*s)) break; s=k<2 ? s/2 : 0; }
       if(s>2){ q.act.ax=x+dx*s; q.act.az=z+dz*s; q.act.sp=A.sp; q.act.free=q.act.t1+Math.max(1.6, s/28)+0.7; } }
-    mindPut(q); return true; }
+    mindPut(q); if(q.grp) sceneHeld(q);   // (whoever they are walking with will wait for them: g_scene)
+    return true; }
 
   // ---------- THE WORDS: written by hand for each nature, picked to fit the moment ----------
   // Each line may carry tags before a bar. What happened: n (the bird came near), b (it buzzed past), l (it hung about),

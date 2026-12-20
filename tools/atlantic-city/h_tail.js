@@ -60,6 +60,11 @@
   #acw .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f3e3c0;border:3px solid #141016;}
   #acw .pads{position:absolute;right:18px;bottom:22px;display:none;gap:10px;align-items:flex-end;pointer-events:auto;}
   #acw .pads button{min-width:66px;min-height:66px;border-radius:50%;font-size:14px;touch-action:none;}
+  /* where the ear is, when it is away from the bird: a small ring in the middle of the picture */
+  #acw .ear{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6), inset 0 0 0 1.5px rgba(20,16,22,.4);opacity:0;pointer-events:none;}
+  #acw .ear i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6);}
+  #acw .ear.hear{animation:acwear 1.2s ease-in-out infinite;} @keyframes acwear{50%{transform:scale(1.22);}}
+  #acw.covered .ear{display:none;}
   #acw.touch .stick, #acw.touch .pads{display:flex;} #acw.touch .stick{display:block;}
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
@@ -75,7 +80,7 @@
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
-      <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
+      <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
@@ -113,7 +118,7 @@
     W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
-  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am');
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(WX.name ? ' · '+WX.name : '');
     if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
@@ -173,7 +178,7 @@
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
-    buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); attention.build(); buildChairs();
@@ -224,11 +229,17 @@
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
       LUX.force=S.force; LUX.live=S.live; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
     W.saved=null; W.built=false; gateReset(); W.era='1927'; reset();
-    if(W.hud){ W.hud.remove(); W.hud=null; }
+    if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
     state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
     try{ MENU_MUSIC.sync && MENU_MUSIC.sync(0.3); }catch(_){}
   }
+
+  // The ring that shows where the ear is: nothing while it is by the bird, clearer the farther off it rests.
+  function earMark(){ const el=W.earEl||(W.earEl=W.hud && W.hud.querySelector('.ear')); if(!el) return;
+    const on=W.au && !W.mute && acSpeech.mode!==2 && !IN.room && !IN.ph && !GATE.ph && acEar.landed && me().mode!=='air', o=on ? 0.62*clamp((acEar.far-90)/150,0,1) : 0;
+    if(Math.abs(o-(W.earO||0))>0.02 || (o===0 && W.earO)){ W.earO=o; el.style.opacity=o.toFixed(2); }
+    const hear=o>0 && (acSpeech.busy || acScene.busy); if(hear!==!!W.earHear){ W.earHear=hear; el.classList.toggle('hear',hear); } }
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
@@ -239,12 +250,12 @@
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
+    wxTick(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     acFocus.tick(B.r);
-    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
-    audTick(dt); hudClock(); updateParticles(dt);
+    audTick(dt); hudClock(); earMark(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
     crowdView.tick();
     luxRender();
@@ -277,7 +288,7 @@
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

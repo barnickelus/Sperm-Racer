@@ -31,7 +31,7 @@ for(const [who,bank] of Object.entries(lines))
   for(const s of Object.values(bank).flatMap(o=>Object.values(o).flat()))
     assert.ok(table[who][s.replace(/^[^|]{1,12}\|/,'')],who+' '+s);
 const game=read('../../atlantic-city.html').toString();
-for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_air.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
+for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_air.js','g_weather.js','g_scene_lines.js','g_scene.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
   assert(game.includes(read(p).toString().trim()),'Rebuild after editing '+p);
 new vm.Script(game.slice(game.lastIndexOf('<script>')+8,game.lastIndexOf('</script>')));
 console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and game script checked.');
@@ -286,7 +286,7 @@ let staleReads=0;
 const W={on:true,au:{},don:{},era:'27'},IN={},actx={state:'running',currentTime:1,
   decodeAudioData:bytes=>new Promise(resolve=>pendingReads.push({n:bytes.byteLength,resolve}))};
 const env={W,IN,actx,GATE:{},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
-  me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,
+  me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,acEar:{ok:false,x:0,y:0,z:0},
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async(url,init)=>{
     // Three kinds of server: one that sends the bytes asked for (as the live
     // site does), one that ignores the range, and one that sends the wrong part.

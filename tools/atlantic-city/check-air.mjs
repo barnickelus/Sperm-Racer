@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
 const source=read('g_air.js'), plain=source.split('\nconst acAir=')[0];
 assert(read('../../atlantic-city.html').includes(source.trim()),'Rebuild after editing g_air.js');
-const air=vm.runInNewContext(plain+'\n({airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airHorn,airSlots})',{});
+const air=vm.runInNewContext(plain+'\n({airEar,airBands,airBed,airWind,airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airFoghorn,airHorn,airSlots})',{});
 const rules=[];
 const rule=(sentence,holds)=>{ rules.push(sentence); assert(holds,'Broken rule: '+sentence); };
 const dB=v=>20*Math.log10(v), sr=24000;
@@ -28,6 +28,32 @@ rule('Words can be made out nearer than about 230 units; from about 390 only the
   clear>215 && clear<245 && tune>370 && tune<400);
 rule('Where a voice is too dull for its words it is still loud enough to hear: the muffled middle exists.',
   dB(air.airGain(clear))>-13 && dB(air.airGain(tune))>-18 && dB(air.airGain(600))>-22);
+
+// ---- the ear. It is not the bird: it rests where the middle of the picture rests.
+const H2=Math.SQRT1_2, flat=()=>0;
+{ // a lens 100 up and 100 back, looking down at 45 degrees past a bird 60 along its line of sight
+  const [x,y,z,past,landed]=air.airEar(0,100,-100,0,-H2,H2,60,1100,flat);
+  rule('The ear rests where the line of sight through the middle of the picture meets the ground, at the height of a head.',
+    landed && Math.abs(x)<1e-9 && Math.abs(z)<1 && y===34 && Math.abs(past-(100/H2-60))<1);
+  const level=air.airEar(0,100,-100,0,-.05,Math.sqrt(1-.0025),60,320,flat);
+  rule('It never rests more than its reach past the bird: looking out level, it hangs in the air on the line of sight.',
+    !level[4] && level[3]===320 && level[1]>34 && [50,320,1100].every(reach=>[-.9,-.5,-.2,-.05,.3].every(dy=>air.airEar(0,100,-100,0,dy,Math.sqrt(1-dy*dy),60,reach,flat)[3]<=reach+1e-9)));
+  // a roof 300 high that ends a step or two past the bird, the street beyond it
+  const roof=(x,z)=>z<16 ? 300 : 0, onRoof=air.airEar(0,420,-170,0,-H2,H2,150,1100,roof), atEdge=air.airEar(0,420,-100,0,-H2,H2,150,1100,roof);
+  rule('On a wide roof the ear stays on the roof by the bird; from the roof’s edge it goes down to the street the bird is looking at.',
+    onRoof[4] && onRoof[1]===334 && onRoof[3]<30 && atEdge[4] && atEdge[1]===34 && atEdge[3]>300);
+}
+const bands=far.map(d=>air.airBands(d));
+rule('Round the ear are three bands that always make up one whole voice: all near within 170 units, all middle from 260 to 420, all far beyond 560.',
+  bands.every(b=>Math.abs(b[0]+b[1]+b[2]-1)<1e-9 && b.every(v=>v>=0)) && bands[170][0]===1 && bands[260][1]===1 && bands[420][1]===1 && bands[560][2]===1 &&
+  far.slice(1).every(d=>bands[d][0]<=bands[d-1][0] && bands[d][2]>=bands[d-1][2]));
+rule('A bed of voices grows with the crowd and levels off: among a few a hundredfold crowd is under ten times as loud, among many under three; and no crowd is silence.',
+  air.airBed(0,1)===0 && [.01,.1,1,10].every(p=>air.airBed(p*4,1)>air.airBed(p,1) && air.airBed(p*100,1)<(p<1?10:3)*air.airBed(p,1)));
+
+// ---- the weather's wind
+{ const loud=w=>Math.max(...Array.from({length:400},(_,i)=>air.airWind(w,i*.13)[0])), quiet=w=>Math.min(...Array.from({length:400},(_,i)=>air.airWind(w,i*.13)[0]));
+  rule('A light breeze makes no sound; a stiff one is heard and a storm more, in gusts that rise and fall, and never above a third of full loudness.',
+    loud(.3)===0 && loud(.55)===0 && loud(1.3)>loud(.8) && loud(1.8)>loud(1.3) && quiet(1.3)<.6*loud(1.3) && [1.3,1.8,3,9].every(w=>loud(w)<=.3) && air.airWind(1.8,1)[1]>air.airWind(.8,1)[1]); }
 
 // ---- the murmur. Stand-in takes: a buzz that comes and goes, as speech does.
 function take(hz,seconds,seed){
@@ -120,15 +146,16 @@ for(const [name,play] of Object.entries({
   cry:e=>air.airCry(e.ctx,e.dest,1,air.airGull(1,9),.2,-.4,4000),
   step:e=>air.airStep(e.ctx,e.dest,e.noise,1,.2,.1,1,3000),
   klaxon:e=>air.airKlaxon(e.ctx,e.dest,1,.2,0),
+  foghorn:e=>air.airFoghorn(e.ctx,e.dest,1,.07,.5),
   horn:e=>air.airHorn(e.ctx,e.dest,1,.2,0),
   slots:e=>air.airSlots(e.ctx,e.dest,1,.1,.5)})){
   const e=engine(); play(e); made[name]=e.log;
 }
-rule('Every sound that is started is also stopped, so none is left running: a wave within 12 seconds, a footfall, horn or coin within one and a half.',
+rule('Every sound that is started is also stopped, so none is left running: a wave within 12 seconds, the foghorn within three, a footfall, horn or coin within one and a half.',
   Object.values(made).every(l=>l.started.length>0 && l.started.length===l.stopped && l.toDest>0) &&
-  made.wave.longest<12 && ['step','klaxon','horn','slots'].every(k=>made[k].longest<=1.5));
+  made.wave.longest<12 && made.foghorn.longest<=3 && ['step','klaxon','horn','slots'].every(k=>made[k].longest<=1.5));
 rule('A wave is three sounds in turn (the swell, the break, the foam drawing back); a leather heel adds a click to the plank’s knock.',
   made.wave.started.length===3 && made.wave.started[0]<made.wave.started[1] && made.wave.started[1]<made.wave.started[2] && made.step.started.length===3);
 
 console.log(rules.length+' rules of the air and the place hold'+(process.argv.includes('--rules')?':\n  '+rules.join('\n  '):
-  ' (distance, murmur, sea, gulls, motors, no sound left running). List them with --rules.'));
+  ' (distance, the ear and its bands, wind, murmur, sea, gulls, motors, no sound left running). List them with --rules.'));

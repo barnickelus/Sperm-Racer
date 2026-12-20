@@ -123936,7 +123936,8 @@ const ACW=(function(){
   // bird standing on the boards (the figure and its shadow on the ground both ask)
   // (and what one is doing about the bird, when anything: g_mind. aAct: which action, its start and end, the seconds of walk
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
-  //  again after; one sent to a mark walks there, then back onto the beat when it is over.)
+  //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
+  //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
   const PPL_WHERE=`uniform vec4 uBird;
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo;
     vec2 acwR(vec2 v, float a){ float c=cos(a), s=sin(a); return vec2(c*v.x-s*v.y, s*v.x+c*v.y); }
@@ -123952,7 +123953,7 @@ const ACW=(function(){
       if(acwId>0.5){ vec2 dv=aAim.xy-pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
         if(dl>0.5 && aAim.z>0.0){ float go=min(dl, aAim.z*max(0.0,acwTa)); acwMv=go*back; pos+=dv/dl*acwMv;
           if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
-        if(fc<0.5){ vec2 tb=uBird.xz-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>13.5 ? 0.5 : 1.0); }
+        if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
         hd+=(mod(tg-hd+3.14159,6.28318)-3.14159)*fc; }
       // (the crowd parts for the lens: whoever stands on the line from the camera to the bird steps aside off it, only where
       //  that line runs at body height, so from the air nobody moves)
@@ -124332,10 +124333,14 @@ const ACW=(function(){
     if(u.x>0.5){ if(u.x!==K.id){ K.id=u.x; K.lv=0; } K.lv=Math.min(1, K.lv+dt/0.25); }
     else if(K.lv>0){ K.lv=Math.max(0, K.lv-dt/0.35); if(K.lv>0) u.set(K.id,0,0); else K.id=0; }
     if(PPL.u && PPL.u.uTalk) PPL.u.uTalk.value=K.lv; }
+  // where one walks beside the beat (their place in their company), handed to the picture when it changes
+  function pplOffPut(r){ const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0);
+    if(r.gA){ const A=r.gA.getAttribute('aOff'); A.array[r.gi*4]=o0; A.array[r.gi*4+1]=o1; A.needsUpdate=true; }
+    if(r.sA){ const A=r.sA.getAttribute('aOff'); A.array[r.si*2]=o0; A.array[r.si*2+1]=o1; A.needsUpdate=true; } }
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
     if(r.L>0.5){ const d=tw*r.sp+r.ph*r.L*2, u=((d%(2*r.L))+2*r.L)%(2*r.L), s=u<r.L?u:2*r.L-u; x=r.x+Math.sin(r.hd)*s; z=r.z+Math.cos(r.hd)*s; if(u>=r.L) hd+=Math.PI; }
-    if(r.off[0]||r.off[1]){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*r.off[0]+cz*r.off[1]; z+=cz*r.off[0]-sx*r.off[1]; }
+    { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene)
     if(r.pose===4){ x+=Math.sin(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; z+=Math.cos(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; }
     if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t); x+=dx/dl*go*back; z+=dz/dl*go*back; } }
     out.x=x; out.z=z; out.hd=hd; out.y=r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; return out; }
@@ -124375,6 +124380,7 @@ const ACW=(function(){
       const r=person(K(), x, z, e, A.TOWN_Y, L, R1(12,20), 1); r.where='town'; }
     if(Y29()) people29();   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
+    sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
@@ -124913,7 +124919,7 @@ const ACW=(function(){
   function dayTick(dt){
     const rate=(W.hour>=21.2 || W.hour<5.0) ? 1/11 : (W.hour>=18 && W.hour<21.2) ? 1/26 : 1/38;
     W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
-    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
+    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
     _fogC.copy(_sky.fog); SKYU.uFogC.value.copy(_fogC).convertSRGBToLinear();
@@ -124930,12 +124936,13 @@ const ACW=(function(){
     const X=W.lux||(W.lux={});
     Object.assign(X, {bloom:0.85+0.55*n, thr:0.98-0.18*n, knee:0.3, vig:0.16+0.06*n, persist:0, heat:0, warp:0, mist:0, aer:0, lit:0});
     LUX.force=X;
+    wxAir(n, _sky);   // (the weather has the last word on the haze, the lights and the wind: g_weather.js)
     // the beat: the band's, everything dances on it (the kit's squash and lean)
     const bt=W.t*BAND.BPM/60, ph=bt%1, bar=Math.floor(bt/4)%4, still=wlRM();
     BW_U.uBeat.value.set(still?0:(0.05+0.025*(bar<1?1:0))*Math.exp(-ph*6.5)*Math.cos(ph*9.5), still?0:Math.cos(Math.PI*bt)*0.9, Math.floor(bt*2), bar);
     BW_U.uT.value=W.t;
     // the night's fireworks off the Grand Pier's end
-    if(n>0.7 && !still){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
+    if(n>0.7 && !still && WX.rain<0.2 && WX.fog<0.5){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
       burst(p.x+R1(-300,300), R1(700,1100), p.z1+R1(100,500), c, 40, 160, 1.4, 14); if(W.au) sfxBoom(); } }
   }
   function dayNext(){ let i=HOURS.findIndex(h=>Math.abs(h-W.hour)<0.6); i=(i<0 ? HOURS.findIndex(h=>h>W.hour) : i+1)%HOURS.length; if(i<0) i=0; W.hour=HOURS[i]; toast(['Afternoon','Sunset','Night on the boards','Dawn'][i]); }
@@ -124964,7 +124971,12 @@ const ACW=(function(){
   function bubInit(){
     for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
       const sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.visible=false; sp.renderOrder=20; add(sp);
-      BUB.pool.push({sp, cv, t, life:0, who:null}); }
+      // its twin draws no colour: it only marks the bubble's shape as close to the lens, so the fog, the rain's haze and the
+      // heat shimmer (which the kit lays over the picture by distance) leave the words clear to read
+      const dm=new T.SpriteMaterial({map:t, alphaTest:0.5, colorWrite:false, depthTest:true, depthFunc:T.AlwaysDepth, depthWrite:true, fog:false});
+      dm.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z=-0.999*gl_Position.w;'); };
+      const dp=new T.Sprite(dm); dp.renderOrder=19; sp.add(dp);
+      BUB.pool.push({sp, dp, cv, t, life:0, who:null}); }
   }
   function bubDraw(b, text, tone){
     const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
@@ -124986,7 +124998,8 @@ const ACW=(function(){
       if(!b) return;
     }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
-    acSpeech.say(b,text,key,person,tone,reaction);
+    if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
+    acSpeech.say(b,text,key,person,tone,reaction); return b;
   }
   function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -124996,18 +125009,19 @@ const ACW=(function(){
       b.sp.position.set(p[0], p[1]+s*0.18, p[2]); b.sp.scale.set(s*2.56*pop, s*pop, 1);
       // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
       _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
-      b.sp.material.opacity=fade*top; }
+      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top; }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
-    // a new remark now and then, from someone near the bird you fly (and in sight)
+    // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
+    // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.
     W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
     if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
-    const Bm=me(), r=Bm.r, near=[]; let n=0;
-    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-r.y); if(d<320){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    const Bm=me(), away=acEar.ok && acEar.landed && acEar.far>90 && Bm.mode!=='air', r=away ? acEar : Bm.r, ry=away ? acEar.y-34 : r.y, near=[]; let n=0;
+    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=attention.pick(near,Bm,rnd());
     let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
-    if(d<150 && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
+    if(d<150 && !away && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
@@ -129878,7 +129892,8 @@ const ACW=(function(){
       let s=A.mv==='away' ? A.lo+(A.hi-A.lo)*Math.random() : Math.max(0, Math.min(A.max, l-A.stop));
       for(let k=0;k<3 && s>2;k++){ if(mindPath(x, z, x+dx*s, z+dz*s)) break; s=k<2 ? s/2 : 0; }
       if(s>2){ q.act.ax=x+dx*s; q.act.az=z+dz*s; q.act.sp=A.sp; q.act.free=q.act.t1+Math.max(1.6, s/28)+0.7; } }
-    mindPut(q); return true; }
+    mindPut(q); if(q.grp) sceneHeld(q);   // (whoever they are walking with will wait for them: g_scene)
+    return true; }
 
   // ---------- THE WORDS: written by hand for each nature, picked to fit the moment ----------
   // Each line may carry tags before a bar. What happened: n (the bird came near), b (it buzzed past), l (it hung about),
@@ -131275,7 +131290,13 @@ async function phraseSpeed(x,sr,speed,valid){
       prime(); return labels[mode];
     }
     function mix(v){
-      const p=typeof v.pos==='function'?v.pos():v.pos, r=me().r;
+      // A voice of the crowd is heard from the ear (g_air.js: where the middle of the picture
+      // rests), or from the bird if the bird is nearer to it: what is said at his side is
+      // never lost. Talk that was not meant for him (a scene, g_scene.js) is heard from the
+      // ear alone. The story's cast are heard from the bird.
+      const p=typeof v.pos==='function'?v.pos():v.pos, b=me().r, E=acEar;
+      const bd=Math.hypot(p[0]-b.x,p[1]-b.y,p[2]-b.z), ed=E.ok?Math.hypot(p[0]-E.x,p[1]-E.y,p[2]-E.z):bd;
+      const r=v.named||v.story||!E.ok ? b : v.scene||ed<bd ? E : b;
       const x=p[0]-r.x,y=p[1]-r.y,z=p[2]-r.z,d=Math.hypot(x,y,z);
       const e=camera.matrixWorld.elements;
       const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
@@ -131336,14 +131357,16 @@ async function phraseSpeed(x,sr,speed,valid){
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
+      // (people talking among themselves, g_scene.js: the answer follows the remark, so there is no wait between their lines)
+      const scene=!named && typeof key==='string' && key.startsWith('sc:');
       if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
-      if(!named && (!q || mode || active || now-lastCrowd<(priority?1.5:3.6))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(scene?.12:priority?1.5:3.6))) return;
       const mi=named?NPC_CH[named]:mindOf(q);
       if(!mi || mi.kid) return;
       const actor=named ? null : acCasting.actor(q,mi);
       const who=named || acCasting.voices[actor.preset][0];
-      if(!named && now-(recent.get(text)??-Infinity)<30) return;
-      const v={named,story,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+      if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
+      const v={named,story,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       const base=performanceDrives(named,text,mi,reaction);
@@ -131356,7 +131379,7 @@ async function phraseSpeed(x,sr,speed,valid){
         p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
       }
       v.take=b.take={}; pending=v;
-      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?1.4:.7);
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
       try{
         if(!table) await prime();
         const clip=table?.[who]?.[text];
@@ -131401,6 +131424,8 @@ async function phraseSpeed(x,sr,speed,valid){
       get mode(){return mode;},
       // For the murmur and the overheard talk (g_air.js): which lines a voice has, and one of them.
       lines(who){return table && table[who] ? Object.keys(table[who]) : null;},
+      has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
+      get ready(){return !!table;},
       clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
       get duck(){return active ? active.named ? .44 : .72 : 1;},
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
@@ -131416,6 +131441,35 @@ function airGain(d){ return Math.pow(Math.min(1,90/(Math.max(0,d)+40)),1.25)*Mat
 // The highest pitch that still arrives. Speech needs about 3,000 Hz to be made
 // out; below 1,000 only its tune is left.
 function airCutoff(d){ const c=Math.max(0,Math.min(1,1-(d-60)/440)); return 650*Math.pow(16000/650,Math.pow(c,1.5)); }
+// Where the ear is. It rests where the middle of the picture rests: on the line of
+// sight from the lens, at the first ground or roof that line meets beyond the
+// bird, lifted to the height of a head; and never more than `reach` past the
+// bird, where it hangs in the air instead. (px,py,pz) is the lens, (dx,dy,dz)
+// the way it looks, t0 how far along that line the bird is, ground(x,z) the
+// height of the ground. Returns [x, y, z, how far past the bird, landed].
+function airEar(px,py,pz,dx,dy,dz,t0,reach,ground,head){
+ const over=t=>py+dy*t-ground(px+dx*t,pz+dz*t), end=t0+Math.max(0,reach);
+ let a=t0, b=t0, step=14, hit=over(t0)<=0;
+ while(!hit && b<end){ a=b; b=Math.min(end,b+step); step=Math.min(70,step*1.2); hit=over(b)<=0; }
+ if(hit && b>a) for(let i=0;i<6;i++){ const m=(a+b)/2; if(over(m)<=0) b=m; else a=m; }
+ const x=px+dx*b, z=pz+dz*b;
+ return [x, hit ? ground(x,z)+(head==null?34:head) : py+dy*b, z, b-t0, hit];
+}
+// The three bands round the ear, as shares of one voice that always add up to
+// one. Near: a voice of its own, with its words. Middle: one of a handful
+// whose words run together. Far: part of the crowd.
+function airBands(d){
+ const m=Math.max(0,Math.min(1,(d-170)/90)), f=Math.max(0,Math.min(1,(d-420)/140));
+ return [1-m, m*(1-f), m*f];
+}
+// How strong a bed of voices is, from the summed strength of everyone in it:
+// it grows with the crowd and levels off, so a thousand are not ten times a hundred.
+// The wind's sound at a moment: [loudness, the pitch of its rush]. Below a light breeze it is not heard; above, it comes in gusts.
+function airWind(wind,t){
+ const w=Math.max(0,wind-.55), gust=.6+.25*Math.sin(t*.41)+.15*Math.sin(t*.97+1.3);
+ return [Math.min(.3,.16*w*w*gust+.012*w), 300+240*w*gust];
+}
+function airBed(power,top){ const m=Math.sqrt(Math.max(0,power)); return top*m/(1+.4*m); }
 // A small repeatable source of chance, so a sheet or a check can be made twice alike.
 function airChance(seed){ let s=(seed*2654435761>>>0)||1; return ()=>((s=Math.imul(s^(s>>>15),2246822519)^Math.imul(s^(s>>>13),3266489917),(s>>>0)/4294967296)); }
 // The murmur of a crowd, made of the game's own recorded lines: each take laid
@@ -131540,6 +131594,15 @@ function airKlaxon(ctx,dest,t,level,pan){
  if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; f.connect(p); p.connect(dest); } else f.connect(dest);
  o.start(t); o.stop(t+1); b.start(t); b.stop(t+1);
 }
+// The foghorn out past the inlet: one long low note that drops to a grunt at the end, heard only in fog.
+function airFoghorn(ctx,dest,t,level,pan){
+ const o=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+ o.type='sawtooth'; o.frequency.setValueAtTime(174,t); o.frequency.setValueAtTime(174,t+1.9); o.frequency.exponentialRampToValueAtTime(87,t+2.05);
+ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.25); g.gain.setValueAtTime(level,t+2.1); g.gain.linearRampToValueAtTime(0,t+2.6);
+ f.type='lowpass'; f.frequency.value=420; f.Q.value=.6; o.connect(g); g.connect(f);
+ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; f.connect(p); p.connect(dest); } else f.connect(dest);
+ o.start(t); o.stop(t+2.7);
+}
 // A later car's horn: two notes at once, short.
 function airHorn(ctx,dest,t,level,pan){
  const g=ctx.createGain(), f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=2600;
@@ -131560,8 +131623,10 @@ function airSlots(ctx,dest,t,level,pan){
 // ---- the game's own ear ----
 const acAir=(()=>{
   let A=null, built=0, poolN=0, fetching=false, lastFetch=-9, era='', hearAt=0, M=0, serial=0;
-  const pool=new Map(), heard=[], p={}, counts={waves:0,gulls:0,steps:0,horns:0,overheard:0,slots:0};
-  const scan={cells:[],ci:0,k:0,power:0,sx:0,sz:0,walk:[],talk:[],out:{power:0,sx:0,sz:0,walk:[],talk:[]}};
+  const pool=new Map(), heard=[], p={}, counts={waves:0,gulls:0,steps:0,horns:0,overheard:0,said:0,slots:0};
+  const blank=()=>({power:0,near:0,mid:0,far:0,mx:0,mz:0,fx:0,fz:0,walk:[],talk:[]});
+  const scan={cells:[],ci:0,k:0,acc:blank(),out:blank()};
+  let Mm=0, Mf=0;
   const pan=(dx,dy,dz,d)=>{ const e=camera.matrixWorld.elements; return clamp((dx*e[0]+dy*e[1]+dz*e[2])/Math.max(65,d),-.8,.8); };
   const chain=(...nodes)=>{ for(let i=0;i<nodes.length-1;i++) nodes[i].connect(nodes[i+1]); return nodes[0]; };
   const low=(hz)=>{ const f=actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=hz; f.Q.value=.5; return f; };
@@ -131573,8 +131638,12 @@ const acAir=(()=>{
       A={noise:au.nb,engines:[]};
       A.bus=gain(0); A.bus.connect(au.out);
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
-      A.murLP=low(1200); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);
+      A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
+      A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
       A.far=gain(1); A.far.connect(au.out);
+      // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
+      const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
+      A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
       A.motor={};
       for(const old of [true,false]){ const x=airMotor(24000,old,old?11:12), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[old]=b; }
       A.waveT=actx.currentTime+1; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
@@ -131586,11 +131655,15 @@ const acAir=(()=>{
   }
   function clear(){
     for(const v of [...heard]) drop(v);
-    pool.clear(); poolN=0; built=0; fetching=false; lastFetch=-9; scan.cells.length=0; scan.out={power:0,sx:0,sz:0,walk:[],talk:[]};
+    pool.clear(); poolN=0; built=0; fetching=false; lastFetch=-9; scan.cells.length=0; scan.out=blank();
   }
+  // thunder: a crack if it is close, and the long roll after it (after: how many seconds behind the flash)
+  function thunder(after){ if(!A || !W.au) return; const t=actx.currentTime+Math.max(.1,after), near=clamp(1.4-after*.4,.25,1);
+    if(after<1.3) airBurst(actx,A.bus,A.noise,t,'bandpass',1400,.4,.8*near,.02,.5,0);
+    airBurst(actx,A.bus,A.noise,t+.05,'lowpass',320,.7,1.5*near,.25,3.4,-.2); airBurst(actx,A.bus,A.noise,t+.3,'bandpass',520,.5,.55*near,.15,2.2,.1); airBurst(actx,A.bus,A.noise,t+.9,'lowpass',180,.7,1.1*near,.6,5,.3); counts.thunder=(counts.thunder||0)+1; }
   function stop(){
     clear(); if(!A) return;
-    try{ for(const e of A.engines) e.src.stop(); A.murSrc?.stop(); A.bus.disconnect(); A.murPan.disconnect(); A.far.disconnect(); }catch(_){}
+    try{ for(const e of A.engines) e.src.stop(); for(const k of ['wind','rain','pat']) A[k]?.s.stop(); A.murSrc?.stop(); A.midSrc?.stop(); A.bus.disconnect(); A.murPan.disconnect(); A.midPan.disconnect(); A.far.disconnect(); }catch(_){}
     A=null;
   }
   // The words people may be overheard saying belong to the year.
@@ -131605,8 +131678,9 @@ const acAir=(()=>{
     const S=scan;
     if(!S.cells.length){
       for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ const cx=Math.floor(r.x/400)+i, cz=Math.floor(r.z/400)+j; S.cells.push([cx,cz,attention.around(cx*400+200,cz*400+200)]); }
-      S.ci=S.k=S.power=S.sx=S.sz=0; S.walk=[]; S.talk=[];
+      S.ci=S.k=0; S.acc=blank();
     }
+    const a=S.acc;
     let budget=90;
     while(budget>0 && S.ci<S.cells.length){
       const [cx,cz,list]=S.cells[S.ci];
@@ -131617,15 +131691,16 @@ const acAir=(()=>{
       if(Math.floor(p.x/400)!==cx || Math.floor(p.z/400)!==cz) continue;
       const dx=p.x-r.x, dy=p.y+30-r.y, dz=p.z-r.z, d=Math.hypot(dx,dy,dz);
       if(d>820) continue;
-      const g=airGain(d), w=g*g*(q.kind==='kid'||q.kind==='nkid'?.6:1);
-      S.power+=w; S.sx+=w*dx/(d+1); S.sz+=w*dz/(d+1);
+      const g=airGain(d), w=g*g*(q.kind==='kid'||q.kind==='nkid'?.6:1), [bn,bm,bf]=airBands(d);
+      a.power+=w; a.near+=w*bn; a.mid+=w*bm; a.far+=w*bf;
+      a.mx+=w*(bn+bm)*dx/(d+1); a.mz+=w*(bn+bm)*dz/(d+1); a.fx+=w*bf*dx/(d+1); a.fz+=w*bf*dz/(d+1);
       const walking=q.L>.5 && q.pose<=1;
-      if(walking && d<300 && S.walk.length<16) S.walk.push([p.x,p.y,p.z,p.z>=MAP.BW_Z0 && p.z<=MAP.BW_Z1 && p.x>=MAP.BW_X0 && p.x<=MAP.BW_X1]);
-      if(d>150 && d<700 && q.speakerId && q.look && mindCan(q) && W.t-(q.heardT||-99)>18) S.talk.push([q,g*(.4+.6*rnd())]);
+      if(walking && d<300 && a.walk.length<16) a.walk.push([p.x,p.y,p.z,p.z>=MAP.BW_Z0 && p.z<=MAP.BW_Z1 && p.x>=MAP.BW_X0 && p.x<=MAP.BW_X1]);
+      if(d>150 && d<700 && q.speakerId && q.look && mindCan(q) && W.t-(q.heardT||-99)>18) a.talk.push([q,g*(.4+.6*rnd())]);
     }
     if(S.ci>=S.cells.length){
-      S.talk.sort((a,b)=>b[1]-a[1]); S.talk.length=Math.min(S.talk.length,8);
-      S.out={power:S.power,sx:S.sx,sz:S.sz,walk:S.walk,talk:S.talk}; S.cells.length=0;
+      a.talk.sort((u,v)=>v[1]-u[1]); a.talk.length=Math.min(a.talk.length,8);
+      S.out=a; S.cells.length=0;
     }
   }
   // Recordings to make the murmur and the overheard talk from. One small fetch
@@ -131648,20 +131723,27 @@ const acAir=(()=>{
       if(poolN===5 || poolN===12 || poolN===24) babble();
     }).catch(()=>{}).finally(()=>{ if(mine===serial) fetching=false; });
   }
+  // Two loops from the same recordings: the crowd (many voices, none to be followed) and the
+  // middle distance (a handful, each coming and going). Their lengths differ, so the pair
+  // does not come round the same way for some minutes.
   async function babble(){
     const takes=[...pool.values()].flat(), mine=serial; if(!takes.length || !A) return;
-    const sr=takes[0].sr, n=Math.round(sr*13), L=new Float32Array(n), R=new Float32Array(n), voices=Math.min(40,6+2*takes.length), chance=airChance(17+poolN);
-    for(let v=0;v<voices;v++){
-      airBabbleVoice(L,R,takes[v%takes.length].pcm,sr,chance);
-      // A voice is about a millisecond of work: hand the frame back every third one.
-      if(v%3===2){ await new Promise(done=>setTimeout(done)); if(mine!==serial || !A) return; }
+    const sr=takes[0].sr;
+    for(const [key,seconds,voices,seed] of [['mur',13,Math.min(40,6+2*takes.length),17+poolN],['mid',11,Math.min(9,3+Math.floor(takes.length/3)),71+poolN]]){
+      const n=Math.round(sr*seconds), L=new Float32Array(n), R=new Float32Array(n), chance=airChance(seed);
+      for(let v=0;v<voices;v++){
+        airBabbleVoice(L,R,takes[key==='mid' ? takes.length-1-v%takes.length : v%takes.length].pcm,sr,chance);
+        // A voice is about a millisecond of work: hand the frame back every third one.
+        if(v%3===2){ await new Promise(done=>setTimeout(done)); if(mine!==serial || !A) return; }
+      }
+      airBabbleLevel(L,R);
+      const b=actx.createBuffer(2,n,sr); b.copyToChannel(L,0); b.copyToChannel(R,1);
+      const src=actx.createBufferSource(), fade=gain(0), t=actx.currentTime; src.buffer=b; src.loop=true; chain(src,fade,A[key+'LP']);
+      fade.gain.setTargetAtTime(1,t,.5); src.start();
+      if(A[key+'Src']){ const old=A[key+'Src'], of=A[key+'Fade']; of.gain.setTargetAtTime(0,t,.5); setTimeout(()=>{ try{ old.stop(); of.disconnect(); }catch(_){} },2500); }
+      A[key+'Src']=src; A[key+'Fade']=fade;
     }
-    airBabbleLevel(L,R);
-    const b=actx.createBuffer(2,n,sr); b.copyToChannel(L,0); b.copyToChannel(R,1);
-    const src=actx.createBufferSource(), fade=gain(0), t=actx.currentTime; src.buffer=b; src.loop=true; chain(src,fade,A.murLP);
-    fade.gain.setTargetAtTime(1,t,.5); src.start();
-    if(A.murSrc){ const old=A.murSrc, of=A.murFade; of.gain.setTargetAtTime(0,t,.5); setTimeout(()=>{ try{ old.stop(); of.disconnect(); }catch(_){} },2500); }
-    A.murSrc=src; A.murFade=fade; built=poolN;
+    built=poolN;
   }
   // Someone a way off is heard talking: the tune of it first, the words as the bird comes near.
   function overhear(t){
@@ -131680,6 +131762,24 @@ const acAir=(()=>{
       v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.overheard++;
     }).catch(()=>drop(v));
   }
+  // One of them says a line of their own to another (g_scene.js), heard through the air like any voice a way off.
+  // act and heat: how they feel as they say it. Returns the voice (gone: over, or never to be), or null if there is no such recording.
+  function say(q,text,act,heat){
+    if(!A || acSpeech.mode!==0 || heard.length>=4) return null;
+    const mi=mindOf(q); if(!mi || mi.kid) return null;
+    const actor=acCasting.actor(q,mi), bank=acCasting.voices[actor.preset][0];
+    if(!acSpeech.has(bank,text)) return null;
+    const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
+    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
+    const prof=acCasting.profile(actor,drives,text);
+    acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
+      if(!made || v.gone || !A){ drop(v); return; }
+      const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
+      chain(play.out,v.lp,v.g,v.pan,A.far);
+      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++;
+    }).catch(()=>drop(v));
+    return v;
+  }
   function vehicles(r){
     const list=[];
     for(const set of [W.cars,W.jitneys,W.trolleys]) if(set) for(const c of set){
@@ -131691,18 +131791,23 @@ const acAir=(()=>{
   function tick(dt){
     if(!A || !W.au) return;
     if(era!==W.era){ era=W.era; serial++; clear(); words=null; }
-    const t=actx.currentTime, r=me().r, e=camera.matrixWorld.elements, old=!NOW(), mode=acSpeech.mode;
+    // r is the ear, not the bird: where the middle of the picture rests (earTick). The sea alone is also heard from where the bird is.
+    const t=actx.currentTime, b=me().r, r=acEar.ok ? acEar : b, e=camera.matrixWorld.elements, old=!NOW(), mode=acSpeech.mode;
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
-    if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
+    if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
     A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
     look(r);
-    // the murmur
-    const out=scan.out; M+=(Math.sqrt(out.power)-M)*Math.min(1,dt*2.5);
-    const cx=out.power>1e-4?out.sx/out.power:0, cz=out.power>1e-4?out.sz/out.power:0;
-    A.mur.gain.setTargetAtTime(built && mode!==2 ? .14*M/(1+.4*M)*(.55+.45*duck) : 0,t,.3);
-    A.murLP.frequency.setTargetAtTime(900+2600*clamp(M/3,0,1),t,.3);
-    if(A.murPan.pan) A.murPan.pan.setTargetAtTime(clamp(1.3*(cx*e[0]+cz*e[2]),-.6,.6),t,.3);
+    // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
+    // who are not being given a voice of their own just now are counted into it, a little brighter.
+    const out=scan.out, kf=Math.min(1,dt*2.5), beds=built && mode!==2 ? (.55+.45*duck)*(1-.3*WX.rain) : 0;   // (rain on the boards covers the far talk)
+    M+=(Math.sqrt(out.power)-M)*kf; Mf+=(out.far+.25*out.mid-Mf)*kf; Mm+=(out.mid+.3*out.near-Mm)*kf;
+    A.mur.gain.setTargetAtTime(beds*airBed(Mf,.16),t,.3);
+    A.mid.gain.setTargetAtTime(beds*airBed(Mm,.13),t,.3);
+    A.midLP.frequency.setTargetAtTime(1500+1500*clamp(out.near/(out.mid+out.near+1e-4),0,1),t,.3);
+    const side=(x,z)=>{ const l=Math.hypot(x,z); return l>1e-5 ? clamp(1.3*(x*e[0]+z*e[2])/l*Math.min(1,l*8),-.6,.6) : 0; };
+    if(A.murPan.pan) A.murPan.pan.setTargetAtTime(side(out.fx,out.fz),t,.3);
+    if(A.midPan.pan) A.midPan.pan.setTargetAtTime(side(out.mx,out.mz),t,.3);
     if(mode!==2 && acSpeech.lines('pier0')) gather(t);
     // voices a way off
     for(const v of heard){
@@ -131711,10 +131816,16 @@ const acAir=(()=>{
       v.g.gain.setTargetAtTime(.66*airGain(d),t,.09); v.lp.frequency.setTargetAtTime(airCutoff(d),t,.09);
       if(v.pan.pan) v.pan.pan.setTargetAtTime(pan(dx,dy,dz,d),t,.09);
     }
-    if(mode===0 && heard.length<2 && t>hearAt && poolN){ hearAt=t+R1(.7,2.4)/(.35+Math.min(1,M/2)); overhear(t); }
+    // (a stray line from someone a way off, when few are talking among themselves near the ear: g_scene has first call)
+    if(mode===0 && heard.length<2 && t>hearAt && poolN){ hearAt=t+R1(.7,2.4)/(.35+Math.min(1,M/2))*(acScene.busy?2.5:1); overhear(t); }
+    // the weather: wind that rises and falls in gusts (louder up high and on the open sand), and the rain
+    const wd=airWind(WX.wind,t), wet=WX.rain;
+    A.wind.g.gain.setTargetAtTime(wd[0]*(b.y>120 ? 1.35 : 1),t,.6); A.wind.f.frequency.setTargetAtTime(wd[1],t,.8);
+    A.rain.g.gain.setTargetAtTime(.05*wet,t,.8); A.pat.g.gain.setTargetAtTime(.085*wet*wet,t,.8);
+    if(WX.fog>.6){ A.fogT=(A.fogT==null ? 4 : A.fogT)-dt; if(A.fogT<0){ A.fogT=R1(18,30); airFoghorn(actx,A.bus,t+.05,.07,.5); counts.foghorns=(counts.foghorns||0)+1; } } else A.fogT=null;
     // the sea: a wave every few seconds, duller and quieter with distance from the water
-    const sz=shoreZ(r.x), dSea=Math.hypot(Math.max(0,sz-r.z-40),Math.max(0,r.y-20)*.6), surf=clamp(1-dSea/1700,0,1);
-    A.sea.gain.setTargetAtTime(.5*surf*surf+.04*surf,t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
+    const sea=q=>Math.hypot(Math.max(0,shoreZ(q.x)-q.z-40),Math.max(0,q.y-20)*.6), sz=shoreZ(r.x), dSea=Math.min(sea(r),sea(b)), surf=clamp(1-dSea/1700,0,1);
+    A.sea.gain.setTargetAtTime((.5*surf*surf+.04*surf)*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
     if(A.seaPan.pan) A.seaPan.pan.setTargetAtTime(r.z<sz ? clamp(e[2]*.65,-.65,.65) : 0,t,.4);
     if(A.waveT<t-2) A.waveT=t+.2;
     if(surf>.05 && A.waveT<t+1){ airWave(actx,A.sea,A.noise,A.waveT,.5+.5*rnd(),2*rnd()-1); A.waveT+=6+5*rnd(); counts.waves++; }
@@ -131758,11 +131869,1690 @@ const acAir=(()=>{
       if(A.slotT<0){ A.slotT=R1(3,9); const k=clamp(1-Math.hypot(Math.max(0,Math.abs(r.z-80)-260),Math.max(0,r.y-60))/500,0,1);
         if(k>.05){ airSlots(actx,A.bus,t+.05,.03*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
   }
-  return {init,tick,stop,
+  return {init,tick,stop,say,thunder,
     get on(){return !!A;},
     get murmur(){return !!built;},
-    get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),overhearing:heard.length,...counts};}};
+    get bands(){ const o=scan.out; return [o.near,o.mid,o.far]; },
+    get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),near:+scan.out.near.toFixed(2),middle:+Mm.toFixed(2),far:+Mf.toFixed(2),
+      ear:acEar.ok?[Math.round(acEar.x),Math.round(acEar.y),Math.round(acEar.z),Math.round(acEar.far)]:null,overhearing:heard.length,...counts};}};
 })();
+// ---- where the ear is ----
+// Where it is this frame, from the lens as it stands. On the
+// ground or on a perch it may rest far off; on the wing it stays by the bird.
+const acEar={x:0,y:0,z:0,far:0,landed:false,ok:false,reach:320};
+const _earD=new T.Vector3(), _earP=new T.Vector3();
+function earTick(dt){
+  const E=acEar, B=me(), r=B.r;
+  if(IN.room || IN.ph || GATE.ph){ E.x=r.x; E.y=r.y+10; E.z=r.z; E.far=0; E.landed=true; E.ok=true; return; }
+  camera.getWorldPosition(_earP); camera.getWorldDirection(_earD);
+  const t0=Math.max(0,(r.x-_earP.x)*_earD.x+(r.y+9-_earP.y)*_earD.y+(r.z-_earP.z)*_earD.z);   // how far along the line of sight the bird is
+  E.reach+=((B.mode==='air' ? 320 : 1100)-E.reach)*Math.min(1,(dt||.016)*1.5);
+  const [x,y,z,,hit]=airEar(_earP.x,_earP.y,_earP.z,_earD.x,_earD.y,_earD.z,t0,E.reach,groundAt);
+  // it glides to its new place, so nothing jumps when the lens swings; a long jump (a new year, a doorway) is taken at once
+  const k=!E.ok || Math.hypot(x-E.x,y-E.y,z-E.z)>1500 ? 1 : Math.min(1,(dt||.016)*6);
+  E.x+=(x-E.x)*k; E.y+=(y-E.y)*k; E.z+=(z-E.z)*k; E.landed=hit; E.ok=true;
+  E.far=Math.hypot(E.x-r.x,E.y-r.y,E.z-r.z);
+}
+  // ---------- THE WEATHER ----------
+  // More than fair days. The sea breeze stiffens; a grey lid of cloud comes over; fog comes in off the water; it rains; a
+  // storm blows up with thunder; a heat settles that makes the far end of the boards shimmer; and in the autumn of 1929 it
+  // is cold. It turns by itself, a couple of minutes to each, differently in each year and at each hour of the day.
+  // Almost nothing new is drawn for it. What it moves was already there: the sky's own colours, the haze, the two lights,
+  // the wind in the clothes and the flags (uWind), the sounds of the air (g_air.js) and what people find to say to each
+  // other (g_scene.js reads WX.tags). The rain itself is one drawing of thin lines that stays round the camera.
+  const WX_KINDS={   // how hard it blows, how grey the sky, how thick the air, how hard it rains, how hot, how dark under it
+    clear:   {wind:0.62, gray:0,    fog:0,    rain:0, heat:0, dark:0, name:'',         say:'The sky clears.'},
+    breezy:  {wind:1.3,  gray:0.12, fog:0,    rain:0, heat:0, dark:0, name:'windy',    say:'The wind gets up.'},
+    overcast:{wind:0.8,  gray:0.8,  fog:0.12, rain:0, heat:0, dark:0.5, name:'overcast', say:'Cloud comes over.'},
+    fog:     {wind:0.28, gray:0.6,  fog:1,    rain:0, heat:0, dark:0.1, name:'sea fog',  say:'Fog comes in off the water.'},
+    rain:    {wind:1.0,  gray:1,    fog:0.4,  rain:0.8, heat:0, dark:0.55, name:'rain',   say:'It starts to rain.'},
+    storm:   {wind:1.55, gray:1,    fog:0.5,  rain:1, heat:0, dark:1, name:'storm',    say:'A storm blows up.'},
+    heat:    {wind:0.3,  gray:0,    fog:0.07, rain:0, heat:1, dark:0, name:'hot',      say:'The heat settles in.'} };
+  // how often each comes, by the year: the summers of 1927, 1989 and today; the last week of October 1929
+  const WX_ODDS={ '1927':{clear:5,breezy:2,overcast:1.2,fog:1,rain:1,storm:0.6,heat:1.5}, '1929':{overcast:4,breezy:3,rain:2,fog:1.5,clear:1.5,storm:0.4},
+    '1989':{clear:4,heat:2,breezy:1.5,overcast:1.5,rain:1,storm:0.7,fog:0.8}, 'now':{clear:4,breezy:2,overcast:1.5,rain:1.2,storm:0.7,fog:1,heat:1} };
+  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, tags:['clr','dry'], t:60, n:0, era:null, hold:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
+    // (for the tests, and for anything that wants a certain sky: hold one kind, or let it turn again)
+    set(kind){ WX.hold=WX_KINDS[kind] ? kind : null; if(WX.hold){ WX.kind=WX.hold; WX.name=WX_KINDS[kind].name; } } };
+  // what comes next: never the same again; fog likes the early morning and the night; the heat is a thing of the middle of the day
+  function wxNext(){ const odds=WX_ODDS[W.era]||WX_ODDS['1927'], h=W.hour, w={};
+    for(const k in odds){ if(k===WX.kind) continue;
+      w[k]=odds[k]*(k==='fog' ? (h<9 || h>=20 ? 2.5 : h>11 && h<17 ? 0.4 : 1) : k==='heat' ? (h>10.5 && h<17.5 ? 1 : 0) : 1)*((k==='storm' && WX.kind==='clear') || (k==='clear' && WX.kind==='storm') ? 0.3 : 1); }
+    let t=0; for(const k in w) t+=w[k]; let v=Math.random()*t; for(const k in w){ v-=w[k]; if(v<=0) return k; } return 'clear'; }
+  function wxTick(dt){ const X=WX;
+    if(X.era!==W.era){ X.era=W.era; X.kind=X.hold || (Y29() ? 'breezy' : 'clear'); X.t=45+30*Math.random(); X.n=0; X.flash=0;
+      const K=WX_KINDS[X.kind]; X.wind=K.wind+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
+    X.t-=dt;
+    if(X.hold){ if(X.kind!==X.hold) X.kind=X.hold; }
+    else if(X.t<=0 && !W.timeStop){ X.kind=wxNext(); X.t=80+70*Math.random(); X.n++; const K=WX_KINDS[X.kind];
+      if(W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
+    // it turns over a quarter of a minute; the rain waits for the cloud, and goes before it does
+    const K=WX_KINDS[X.kind], k=Math.min(1, dt/6); X.name=K.name;
+    X.wind+=(K.wind+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
+    X.rain+=((X.gray>0.6 ? K.rain : 0)-X.rain)*Math.min(1, dt/3.5);
+    // lightning: a flicker of the whole sky, and the thunder after it (g_air.js)
+    X.flash=Math.max(0, X.flash-dt*5);
+    if(X.kind==='storm' && X.rain>0.7){ X.boltT-=dt; if(X.boltT<=0){ X.boltT=7+16*Math.random(); X.flash=1; X.again=Math.random()<0.6 ? 0.16 : 0; acAir.thunder(0.6+2.6*Math.random()); } }
+    if(X.again>0){ X.again-=dt; if(X.again<=0) X.flash=0.8; }
+    const tg=X.tags; tg.length=0;
+    tg.push(X.rain>0.3 ? 'rn' : X.fog>0.6 ? 'fog' : X.gray>0.5 ? 'gry' : 'clr');
+    if(X.rain<=0.3) tg.push('dry');
+    if(X.wind>1.05) tg.push('wnd'); if(X.heat>0.5) tg.push('hot');
+    if(Y29() || ((X.rain>0.3 || X.wind>1.05) && (W.hour<8 || W.hour>=20.5))) tg.push('cold');
+    // the rain: only while it falls, and never indoors
+    const M=X.mesh;
+    if(M){ const on=X.rain>0.02 && M_OUT(); M.visible=on;
+      if(on){ const U=M.material.uniforms, fall=620, sl=0.16+0.2*(X.wind-0.6), o=X.off;
+        o[1]=(o[1]+dt*fall)%WX_BOX[1]; o[0]=(o[0]+dt*fall*sl*0.447)%WX_BOX[0]; o[2]=(o[2]-dt*fall*sl*0.894+WX_BOX[2])%WX_BOX[2];
+        U.uOff.value.set(o[0],o[1],o[2]); U.uSlant.value.set(0.447*sl,-0.894*sl); U.uA.value=(0.3+0.16*(1-(W.night||0)))*Math.min(1,X.rain*1.2)*(0.8+0.3*X.rain);
+        U.uCam.value.copy(camera.getWorldPosition(_wxV)); U.uPx.value.set(camera.aspect, 0.0042); } } }
+  // the sky under it: greyed and flattened by cloud, lost altogether in fog, bleached at the horizon by heat
+  const _wxC=new T.Color(), _wxV=new T.Vector3();
+  function wxSky(s){ const g=WX.gray, f=WX.fog, h=WX.heat, n=s.night, fl=WX.flash;
+    if(g>0.01) for(const k of ['zen','mid','hor','glow','fog']){ const c=s[k], l=(c.r*0.3+c.g*0.59+c.b*0.11)*(k==='glow' ? 0.7 : 0.86)+0.1*(1-n)*(k==='zen' ? 1 : 0.5);
+      _wxC.setRGB(l*0.96, l*0.99, l*1.04); c.lerp(_wxC, 0.92*g); }
+    if(f>0.01) for(const k of ['zen','mid','hor','glow']) s[k].lerp(s.fog, Math.min(1, f*(k==='zen' ? 0.86 : 0.97)));
+    if(h>0.01){ _wxC.setRGB(1,0.95,0.82); s.hor.lerp(_wxC, 0.3*h*(1-n)); s.fog.lerp(_wxC, 0.3*h*(1-n)); s.mid.lerp(_wxC, 0.14*h*(1-n)); }
+    if(fl>0.01){ _wxC.setRGB(0.86,0.9,1); for(const k of ['zen','mid','hor','fog']) s[k].lerp(_wxC, 0.6*fl); } }
+  // the air and the lights under it (after the day has set them: g_life.js). This world is painted, not lit: what dims it
+  // under cloud is its own dusk coming on a little (and with it its lamps and its windows), and what veils it is the kit's
+  // depth of the air: a grey that thickens with distance in rain, and in fog a bank that lies low on the sea and the sand,
+  // which a bird can climb out of. Where the kit's air is not drawing (a weak device), the plain haze carries more of it.
+  function wxAir(n, s){ const X=WX, g=X.gray, f=X.fog, r=X.rain, lx=LUX.on && LUX.ok!==false && !LUX.lite && !LUX.trial, v=Math.max(f, 0.55*r);
+    if(PPL.u) PPL.u.uWind.value.z=X.wind;
+    if(!M_OUT()){ if(X.veil) X.veil.visible=false; return; }   // (indoors the day's own settings stand)
+    if(scene.fog){ scene.fog.near=lerp(1400, 110, v); scene.fog.far=lerp(scene.fog.far, lx ? 3600 : 1900, Math.pow(v, 0.6)); }
+    BW_U.uNight.value=Math.max(n, 0.2*g+0.2*r);
+    sun.intensity*=1-0.66*g; hemi.intensity*=1+0.2*g*(1-n);
+    if(X.flash>0.01 || X.lit){ LUX.flash=0.2*X.flash; X.lit=X.flash>0.01; }
+    if(W.moon) W.moon.material.opacity*=1-0.92*Math.max(g, f);
+    if(W.clouds) for(const c of W.clouds) c.sp.material.opacity=1-0.9*f;
+    // the shade under heavy cloud: one sheet over the whole picture that takes light out of it, most from the reds (less of it
+    // at night, which is dark already; none of it in the instant of a flash)
+    const dk=X.dark*(1-0.55*n)*(1-X.flash), V=X.veil; if(V){ V.visible=dk>0.01 && M_OUT();
+      if(V.visible){ const e=lx ? 2.2 : 1, c=V.material.uniforms.uMul.value; c.set(Math.pow(1-0.36*dk, e), Math.pow(1-0.33*dk, e), Math.pow(1-0.25*dk, e)); } }
+    const L=W.lux; if(L){ L.heat=0.5*X.heat*(1-n); L.heatNear=500; L.heatFar=3800;
+      const hex=_wxC.copy(s.fog).lerp(s.hor, 0.3).multiplyScalar(1-0.34*dk).getHex();
+      L.aer=Math.max(0.8*f, 0.66*r, 0.34*g); L.aerY=0; L.aerH=lerp(900, 300, f); L.aerDen=0.00022+0.0011*f+0.00055*r; L.aerCol=hex; L.aerZen=hex; L.aerSky=0; L.aerSun=0;
+      L.mist=0.9*sm(0.3, 0.9, f); L.mistY=0; L.mistH=170; L.mistDen=0.0026; L.mistAir=0; L.mistCol=hex; L.mistWisp=0.6; L.mistScale=0.0042; L.mistRise=0.5; L.mistGlow=0.5; } }
+  // the rain: streaks in a box that is always round the camera (those that leave one side come in at the other). Each is a
+  // sliver two triangles wide, widened on the screen so that it is as thin on a phone as on a desk.
+  const WX_BOX=[1300, 800, 1300];
+  function wxBuild(){ WX.mesh=null; WX.veil=null; WX.era=null;
+    const N=2600, pos=new Float32Array(N*12), end=new Float32Array(N*8), idx=new Uint16Array(N*6);
+    for(let i=0;i<N;i++){ const x=Math.random()*WX_BOX[0], y=Math.random()*WX_BOX[1], z=Math.random()*WX_BOX[2];
+      for(let k=0;k<4;k++){ pos.set([x,y,z], (i*4+k)*3); end[(i*4+k)*2]=k>>1; end[(i*4+k)*2+1]=(k&1)*2-1; }
+      idx.set([i*4,i*4+1,i*4+2, i*4+2,i*4+1,i*4+3], i*6); }
+    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos,3)); geo.setAttribute('aEnd', new T.BufferAttribute(end,2)); geo.setIndex(new T.BufferAttribute(idx,1));
+    const m=new T.ShaderMaterial({transparent:true, depthWrite:false, fog:false, side:T.DoubleSide,
+      uniforms:{uOff:{value:new T.Vector3()}, uCam:{value:new T.Vector3()}, uSlant:{value:new T.Vector2()}, uPx:{value:new T.Vector2(1.6,0.0042)}, uA:{value:0}, uBox:{value:new T.Vector3(...WX_BOX)}},
+      vertexShader:`attribute vec2 aEnd; uniform vec3 uOff, uCam, uBox; uniform vec2 uSlant, uPx; uniform float uA; varying float vA;
+        void main(){ vec3 q=position+vec3(uOff.x,-uOff.y,uOff.z); q=mod(q-uCam+0.5*uBox, uBox)-0.5*uBox;
+          vec3 d=vec3(uSlant.x,-1.0,uSlant.y)*(30.0+26.0*fract(position.x*0.37));
+          vec4 a=projectionMatrix*viewMatrix*vec4(q+uCam,1.0), b=projectionMatrix*viewMatrix*vec4(q+d+uCam,1.0);
+          vec2 dr=(b.xy/max(b.w,0.001)-a.xy/max(a.w,0.001))*vec2(uPx.x,1.0); dr/=max(length(dr),1e-5);
+          vec4 p=mix(a,b,aEnd.x); p.xy+=vec2(-dr.y/uPx.x, dr.x)*aEnd.y*uPx.y*p.w;
+          vA=uA*(1.0-smoothstep(0.3*uBox.x,0.5*uBox.x,length(q.xz)))*smoothstep(16.0,70.0,a.w)*(0.45+0.55*aEnd.x)*(0.6+0.4*fract(position.z*0.61));
+          gl_Position=min(a.w,b.w)<1.0 ? vec4(0.0,0.0,2.0,1.0) : p; }`,
+      fragmentShader:`varying float vA; void main(){ gl_FragColor=vec4(0.86,0.9,0.96,vA); }`});
+    const M=new T.Mesh(geo, m); M.frustumCulled=false; M.visible=false; M.renderOrder=11; WX.mesh=add(M);
+    const V=new T.Mesh(new T.PlaneGeometry(2,2), new T.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, fog:false, blending:T.MultiplyBlending, uniforms:{uMul:{value:new T.Vector3(1,1,1)}},
+      vertexShader:`void main(){ gl_Position=vec4(position.xy, 0.0, 1.0); }`, fragmentShader:`uniform vec3 uMul; void main(){ gl_FragColor=vec4(uMul, 1.0); }`}));
+    V.frustumCulled=false; V.visible=false; V.renderOrder=10; WX.veil=add(V); }
+  const M_OUT=()=>!IN.room && !IN.ph && !GATE.ph;   // (out of doors, and not in the pipe between the years)
+  // ---------- WHAT PEOPLE SAY TO EACH OTHER ----------
+  // The lines g_scene.js puts talk together from. One to a row: the tags that say when it fits, a bar, the words.
+  // (The tags are explained where they are read, in g_scene.js. A is the natures 1, 6 and 8, B is 4, 5 and 9, C is 2, 3 and 7:
+  // the three banks of voices. Every line a grown person says names whose it is, and is recorded in that bank, a man's
+  // take and a woman's: tools/atlantic-city/pack-scenes.py. A child's lines, k, are only read.)
+  // Nothing here names a real person or a real business, and none of it is from a film.
+  const scL=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+
+  // ---- openings ----
+  const SC_OPEN={
+  // a plan: something to do together (answered yes, no, or later)
+  ask:scL(`
+    C,bw,rail,bench|Let’s walk out to the end of the pier and back.
+    C,+eat|I’m starved. Let’s get something to eat.
+    C,dark,dry|Let’s stay out late tonight. Just this once.
+    e7,cp,boards|Dance with me. Right here. I mean it.
+    A,bw,pier,+sit|Let’s find a bench. I want to sit down.
+    A|We should start back soon. Shall we?
+    e8,boards,dry|Come on. We’re going down to the water.
+    e8,+eat|I’m buying. Pick a place to eat.
+    B|Shall we just watch the sea for a while?
+    B,dark|Let’s walk down where it’s quiet.
+    e9|There’s no hurry, is there? Let’s go the long way.
+    C,day,dry,boards|Let’s go down on the sand. Shoes off.
+    C,rn|Let’s make a run for the arcade. Come on!
+    A,rn|We should get in out of this. Shall we?
+    B,rn|Let’s stand under the awning and watch it come down.
+    B,fog|Let’s walk out into the fog. See how far we get.
+    C,hot|Ice cream. Now. Are you with me?
+    A,hot|Let’s get out of this sun before we cook.
+    A,cold|Let’s get something hot to drink.
+    C,n:wheel,+ride|Let’s go up on the big wheel.
+    C,n:ride|One turn on the carousel. Come on, be a sport.
+    B,n:light|Shall we walk up to the lighthouse?
+    e7,n:fire|Let’s get closer to the fireworks!
+    A,n:fire|Let’s stop and watch the fireworks properly.
+    C,?feet|We’ll get those feet in the sea. Best cure there is.
+    C,kn,yg,+eat|Let me get this one. You’ve paid my whole life.
+    A,?won|If you’re so flush, you can buy the dinner.
+    e7,?won,!lost,+slots|Let’s double it! One more go!
+    C,wk,dark|First round’s on me tonight. Coming?
+    C,fm,n:ride|Do you want a ride on the painted horses?
+    C,fm|Shall we get you a treat? What do you say?
+    A,fm|Shall we go and find the others? Come along.
+    B,fm,sand|Shall we look for shells, you and I?
+    B,fm|Do you want to count the boats with me?
+    e7,fm|Race you to that lamp post! Ready?
+    e3,fm|Wave at the people. Go on. Big smile.
+    e7,fm|Let’s pretend the boards are a ship. You’re the captain.
+    27,C,boards|Let’s take a rolling chair. My treat.
+    27,C,dark,n:ball|The orchestra’s starting. Let’s go in and dance.
+    27,e7,cp,dark|I know a place with a back room. Shall we?
+    27,A,day,n:horse|Let’s see the horse dive. Everybody says to.
+    27,C|Let’s have our picture taken on the boards.
+    27,B,dark|Let’s go to the picture palace tonight.
+    27,e3|Let’s dine at the big hotel. Let them see us.
+    27,C,y:trip|Let’s miss the train. Stay one more night.
+    27,A,y:trip|We ought to be at the station by six. Shall we go?
+    27,C,pl,f|Let’s get our hair bobbed. Both of us. Today.
+    27,C,sand,day,dry|Let’s go in bathing. I’ll race you.
+    27,C,wk,+eat|The firm is paying. Let’s order the lobster.
+    29,A|Let’s go in. There’s nothing out here but wind.
+    29,C|Let’s get a cup of coffee and not talk about money.
+    29,B|Shall we walk to the end and back? It costs nothing.
+    29,e8,y:job|Come on. We’ll try the hotels again.
+    29,e6,y:bust|Let’s go home tomorrow. While we still have the fare.
+    29,C,cp|Let’s go dancing anyway. To blazes with it.
+    29,A,wk|Let’s skip the afternoon session. Nobody’s listening anyway.
+    29,B,n:hall|Shall we look in at the new hall? They say it’s the biggest anywhere.
+    89,C,+slots|Let’s hit the slots. I feel lucky.
+    89,C,+eat|The buffet opens at five. Let’s beat the line.
+    89,A,?won|Let’s cash out and go. Quit while we’re ahead.
+    89,e7,dark|Let’s see the late show. I can get us in.
+    89,B,boards|Let’s get out of the noise. Walk on the beach a while.
+    89,C,y:bus|The bus leaves at four. One more roll of quarters?
+    89,A,y:bus|Let’s go and wait by the bus. I like a window seat.
+    89,C,pl|Let’s get a slice. Then the arcade.
+    89,C,sw|Let’s get one of those photo booth strips.
+    89,e3,y:gamb|Let’s try the high limit room. Just to look.
+    nw,C|Let’s get a picture with the ocean behind us.
+    nw,C,+eat|I found a place with good reviews. Tacos?
+    nw,A|Let’s head back before the parking runs out.
+    nw,B|Phones away for ten minutes. Just walk. Deal?
+    nw,e7,n:wheel,+ride|The wheel’s open. Come on, we’re doing it.
+    nw,C,dark,y:show|Doors are at eight. Drinks first?
+    nw,e8|I’ll call a car. We’re not walking back.
+    nw,B,eve,dry|Let’s sit on the sand till the sun goes.
+    nw,C,pl,am|Let’s rent those bikes. The whole boardwalk.
+    nw,e3|Let’s get a table at the rooftop place. I know the host.
+    nw,C,wk|Break’s over in ten. Coffee?
+  `),
+  // a thing seen or heard just now (answered by agreeing, by going one better, or with a shrug)
+  see:scL(`
+    A|Look at the size of that sea today.
+    e1,boards|They’ve let the paint go on that railing.
+    e6,day|That gull has its eye on somebody’s lunch.
+    e8,day|Look at that crowd. Like sheep.
+    B,day,clr|Look at the light on the water.
+    e5,sand,rail|The tide’s turning. See the line of weed?
+    e9|Listen. You can hear the whole town from here.
+    e4,gry|Look how the sky goes into the sea. No edge at all.
+    C,day|Oh, look at the gulls!
+    e7|Look, look. Out there. A boat!
+    e2,sand,day,dry|Look at that little one with the bucket.
+    e3,day|See that coat? That’s money, that is.
+    B,dark,clr|Look at the moon on the water.
+    A,eve|The lights are coming on. All down the boards.
+    C,nt|Look at all the lights!
+    B,fog|You can’t see the end of the pier. It’s just gone.
+    A,fog|Hear the foghorn? Like a cow lost at sea.
+    C,fog|It’s like walking inside a cloud!
+    C,rn|Look at them all run!
+    B,rn|I like the boards in the rain. They shine.
+    A,rn|Look at that sky. It’s not done with us.
+    A,wnd|Look at those flags go.
+    C,wnd|There goes somebody’s hat!
+    e5,wnd,sand|Look at the sand moving. Like smoke.
+    A,hot,boards|You could fry an egg on these boards.
+    B,hot|Look at the far end. It’s all wobbling.
+    C,hot|Even the gulls are sitting down.
+    B,n:liner|There’s a ship out there. Going somewhere far.
+    C,n:liner|Look at that liner! Wouldn’t you love to be on her?
+    A,27,n:plane|There’s that aeroplane again.
+    C,md,n:plane|Look, the banner plane. What’s it selling today?
+    B,n:light|There’s the lighthouse. Older than any of this.
+    e5,n:light,dark|Watch the light come round. Count it.
+    C,n:wheel|Look how high that wheel goes!
+    e6,n:wheel|You wouldn’t get me up on that wheel.
+    C,n:fire|Oh! Look at that one! Gold!
+    B,n:fire|I like the ones that fall slowly.
+    A,n:fire|That was a loud one.
+    B,n:ride|Listen. The carousel organ.
+    C,?ride|I can still feel that wheel in my stomach.
+    C,?eat|I’m so full I could roll home.
+    C,fm,sand|Look, a crab! See him go sideways?
+    B,fm|See the gulls? They sleep standing up.
+    A,fm|Look at that big wave. Here it comes!
+    C,fm,n:wheel|See the big wheel? Look how high!
+    B,fm,dark|Look. The first star. Make a wish.
+    A,fm,day|See the lifeguard? That is who you listen to.
+    B,fm|Listen. Do you hear the sea breathing?
+    B,fm,rn|Rain is only water, love. We won’t melt.
+    C,fm,27,89,nw,day,dry|Look at you! Brown as a berry already.
+    27,C,boards|Look at the rolling chairs. Like a parade of prams.
+    27,e1,sand,day|That bathing costume is above the knee. I counted.
+    27,B,day,dry|Everyone in white. It’s like a regatta.
+    27,e3,dark|Look at that hotel lit up. A thousand windows.
+    27,e5,n:site|They’re putting up a hall down there. Steel by the truckload.
+    27,C,n:horse|There’s the tower the horse jumps from. Look at the height!
+    27,e7,n:ball|Listen! That’s the band from the ballroom.
+    27,B,dark,n:ball|You can hear the orchestra over the water.
+    27,A,town|More motorcars every year. Look at them all.
+    27,C,f|Look at her hair. Bobbed right up to the ears.
+    29,A,boards|Half the rolling chairs are stacked. Nobody to push them.
+    29,B|Look how empty it is. You can hear your own feet.
+    29,e5,dark|Count the lit windows in that hotel. Go on. Not many.
+    29,C,dark|Look, they’ve still got the lights on at the pier. Bless them.
+    29,e6,n:news|Look at that crowd round the newsboy.
+    29,A,n:hall|There’s the new hall. Big as a railway station and nobody in it.
+    29,e4|The sea doesn’t know a thing about it. Look.
+    29,e8|See that one? Fur collar last year. Look at him now.
+    29,C,wnd|Look at the spray come over the rail!
+    89,A|Look at that. Another tower going up.
+    89,e5|Count the cranes. Then count the boarded windows a block back.
+    89,B,dark|All that neon. You can’t see a single star.
+    89,C,dark|Look at it all lit up! Like a pinball machine.
+    89,e3|See that limousine? Somebody’s having a night.
+    89,e6|Look at them going in with their cups of quarters.
+    89,e8,y:local|See that lot? That was a hotel. A real one.
+    89,C,y:bus|Look, three more buses. It’s a convoy.
+    89,B,day|Nobody on the beach. They’re all indoors, under the lights.
+    89,e7|Look at her hair! How does it stay up?
+    nw,A|Look at that. Another empty lot behind a fence.
+    nw,e5|That tower’s dark. Has been for years.
+    nw,B|Look how the dunes have grown in.
+    nw,C,dark,n:wheel|Look at that wheel all lit up!
+    nw,e7|Look, that guy’s filming himself walking. Hi, internet!
+    nw,e6|Everyone’s looking at their phones. Nobody’s looking where they walk.
+    nw,C,am|Look at all the bikes this morning.
+    nw,e4,dark|The casinos look almost beautiful from here. Almost.
+    nw,e8,y:local|See that corner? That was the best sub shop in town.
+    nw,B,n:casino|Listen. You can hear the slot machines from out here.
+    nw,e1|Look at that. Scooters on the boardwalk. There’s a sign and everything.
+  `),
+  // a grumble (answered by soothing, by scolding, or with a joke)
+  gripe:scL(`
+    A,+feet|My feet are killing me.
+    e1,day|Nobody keeps to the right. Look at them.
+    e1|The prices here. It’s plain robbery.
+    e8|We’ve been walking an hour and seen the same three things.
+    e6,day|I don’t like this crowd. Too many elbows.
+    A,hot|This heat. I can’t think in it.
+    A,rn,y:trip|Of course it rains. The one day we come.
+    e1,rn|I told you to bring the umbrella. Did I not?
+    A,wnd|This wind goes right through me.
+    e8,wnd|I’ve got sand in my teeth.
+    A,fog|Can’t see a thing. What did we come for?
+    A,cold|I can’t feel my fingers.
+    B|It’s too loud. All of it.
+    e4,day|Nobody looks at the sea. They look at each other.
+    e5|Everything here is built to empty your pockets.
+    e7|I’m bored. There, I said it.
+    e3|The service here is not what it was.
+    A,sand|Sand in everything. Everything.
+    e1,bench|Somebody’s left their rubbish under this bench.
+    A,dark|It’s late and I’m tired and we’re miles from the room.
+    A,dn|You’ve been short with me all day.
+    B,dn|You haven’t heard a word I’ve said.
+    C,dn|Are we going to be like this the whole trip?
+    e1,?eat|That meal is sitting on me like a stone.
+    A,?eat_no|I still say we should have eaten when I said.
+    e1,?lost|We are not going back in there. I want that understood.
+    A,wk|Don’t talk shop. Not out here.
+    A,fm|How did you get sticky already? We just got here.
+    e1,fm|Shoes on, please. I won’t say it again.
+    B,fm|Not so loud, love. My head.
+    C,fm|You’ve got sand in your hair again. How?
+    e1,fm|Stand up straight. There. Much better.
+    A,fm|When we get back, it is straight to the bath with you.
+    27,A,boards|A dollar for a chair ride. A dollar!
+    27,e1|That band plays nothing but jazz. Racket.
+    27,e8|You can’t get a decent drink in this country.
+    27,e6|This place is full of sharpers. Watch your pocketbook.
+    27,e1,sand|Those bathing suits. In my day there were skirts.
+    27,A,wk,y:conv|Three days of speeches. My ears have blisters.
+    27,e3|The hotel put us at the back. The back!
+    27,B|Too many motorcars. You can smell them from the sand.
+    27,A,wk|If I hear the word salesmanship once more today.
+    29,A|My broker won’t answer the telephone.
+    29,e8|Those crooks on the exchange. Every one of them.
+    29,e1|I said buy bonds. Bonds. Did anyone listen?
+    29,e6,am|The bank had a line out the door this morning.
+    29,A|The hotel wants cash now. No more checks.
+    29,e3,y:bust|I had to let the car go. For a third of what I paid.
+    29,e4|Everything’s shut that was any fun.
+    29,e5|The papers say stay calm. That’s how you know.
+    29,A,y:job|Six places today. Not hiring. Not hiring. Not hiring.
+    29,e7|Nobody laughs any more. Have you noticed?
+    89,A|Twelve dollars to park. Twelve.
+    89,e1|The buffet line was forty minutes. For rubber chicken.
+    89,e8,y:gamb|That machine was rigged. I’m telling you.
+    89,e6|This town a block back gives me the creeps.
+    89,A,y:local|They built palaces and left us the potholes.
+    89,e3|They wouldn’t comp the room. Me!
+    89,B|You can’t hear the ocean for the bells.
+    89,e5|The odds are printed on the wall and they still line up.
+    89,A,y:bus|That bus seat did something to my back.
+    89,C,f|My feet! These shoes were a mistake.
+    89,e5,?slots|Forty minutes. Thirty dollars. I timed it.
+    89,A,wk,y:job|Double shift again. My feet know every inch of that floor.
+    89,B,wk|Twenty minutes. Then back under the lights.
+    nw,A|Six dollars for a water. A water.
+    nw,e1|Nobody says excuse me any more.
+    nw,e8|The parking app took my money twice.
+    nw,e6|I don’t love how empty that block is.
+    nw,A,y:local|Rent went up again. For this.
+    nw,e5|Everything’s a subscription now. Even the beach chairs.
+    nw,e4|It used to have a soul, this place.
+    nw,e3|No signal. How am I supposed to post?
+    nw,e7|My phone’s at four percent. I’m not okay.
+    nw,e1|They scan a code for the menu. I want a menu.
+    nw,A,wk|They cut our hours again.
+    nw,e5,wk|We’re not on the clock. Stop checking your mail.
+  `),
+  // a worry (answered by calming, by brushing it off, or by catching it)
+  fret:scL(`
+    e6|Did we lock the door? I can’t remember locking it.
+    e6|I think we’re being overcharged. Everywhere.
+    e6,dark|We shouldn’t be out this late. Not here.
+    e6|What if we can’t find the way back?
+    A,+tix|I’ve lost my ticket. No, wait. No. I’ve lost it.
+    e1|We’re behind. We’re behind on everything today.
+    A,gry|Those clouds. I don’t like the look of them.
+    e6,wnd|Something’s going to blow down. You watch.
+    e6,rn|We’ll catch our deaths in this.
+    e6,fog|I don’t like this fog. Anything could be out there.
+    e6,hot|You’re red as a lobster. You need shade.
+    B|I have a feeling about today. I can’t say what.
+    e4|Do you ever think we’re wasting it? All of it?
+    e5|I’ve been doing the sums. We’ve overspent.
+    e9|I hope I didn’t leave the stove on.
+    C,pl|Do you think they liked me? Honestly?
+    e2,cold|Are you warm enough? You don’t look warm enough.
+    e2|You’re quiet. Did I do something?
+    e3|Do I look all right? Tell me the truth.
+    e7|What if we’re missing something better down the other end?
+    e6,?won|Put the winnings away. Please. While they’re still winnings.
+    A,kn,yg|You should sit down more. I mean it.
+    e2,kn,yg|Are you eating properly? Don’t look at me like that.
+    e6,kd|Keep an eye on the little one near that rail.
+    e2,kd|Has that child had anything but sugar today?
+    e6,fm|Stay where I can see you. Please.
+    e2,fm,cold|Is your coat buttoned? Let me see.
+    A,fm|Hold my hand here. It’s crowded.
+    B,fm|Don’t go far, love.
+    C,fm|Not too near the edge, sweetheart.
+    e6,fm,dark|Stay close now. It’s getting dark.
+    e2,fm|Are you hungry? Thirsty? Tired? Tell me.
+    27,e6|They say there are pickpockets working the piers.
+    27,e6,sw|What if somebody from home sees us here?
+    27,e1,y:trip|We’ll miss the six o’clock. I know we will.
+    27,e6|That drink last night. What do you suppose was in it?
+    27,e2,f,sw|What will your mother say about me?
+    27,e6,y:hol|I keep thinking the hotel has our bill wrong.
+    27,e4,y:moon|Will it always be like this? Us, I mean.
+    29,e6|What if the bank doesn’t open Monday?
+    29,e6,wd|How do we tell them at home?
+    29,A|If they call the loan, we’re done. You know that.
+    29,e1|We should have sold in September. I said September.
+    29,e2|You haven’t slept. I can see it.
+    29,e4|Everything we planned. Was it all on paper?
+    29,e6,y:job|What if there’s nothing? Anywhere?
+    29,e5|I’ve done the sums three ways. It comes out the same.
+    29,e3|If this gets around, I’m finished at the firm.
+    29,C,y:hol|Do you think the hotel knows we can’t pay?
+    29,e6,wk|Do you think they’ll keep us on? Both of us?
+    89,e6|I think that guy has been following us since the casino.
+    89,e6|How much have we got left? Don’t round it.
+    89,e1,y:bus|If we miss that bus, it’s forty dollars for a cab.
+    89,e6,dark|I don’t want to walk past those empty lots at night.
+    89,e2|You’ve been at that machine all day. Have you eaten?
+    89,e4|Is this it? Is this the big weekend?
+    89,e5,+lost|We’re down more than you think. I kept count.
+    89,e3|Does this jacket say winner? Or does it say tourist?
+    nw,e6|Did you lock the car? I didn’t hear it beep.
+    nw,e6|My battery’s dying and the tickets are on my phone.
+    nw,e1|We’re going to hit all the traffic going home.
+    nw,e6,dark|It gets sketchy two blocks in. Stay on the boards.
+    nw,e2,day,dry|You didn’t put sunscreen on, did you.
+    nw,e4|Everyone looks so happy in their pictures. Are they?
+    nw,e5,gry|The app says rain in twenty minutes.
+    nw,e3|Nobody liked my post. Not one person.
+    nw,e6,y:gamb,+lost|We set a limit. We’re past the limit.
+  `),
+  // a boast (answered with admiration, or with doubt)
+  brag:scL(`
+    e3|They know me at the hotel now. By name.
+    e3|I got us the best table in the house. Don’t ask how.
+    e3|Did you see how they looked at us back there?
+    e8|Nobody cheats me. They tried. They learned.
+    e8|I told that man where to get off.
+    e8|I could buy and sell half this boardwalk.
+    e7|I’ve been on every ride on this pier. Twice.
+    e7,day|I made three friends before breakfast.
+    C|Guess who got the last one. Go on, guess.
+    e3,+won|I won. Don’t ask how much. All right, ask.
+    A,am|I walked the whole length before you were even up.
+    e1|I had the whole trip planned to the minute. And it shows.
+    e5|I worked out how the wheel game is fixed. It took me ten minutes.
+    e4,day|I wrote a whole poem this morning. It isn’t bad.
+    e9|I haven’t worried about a thing all day. Not one.
+    e8,?lost|I’ll win it back. Watch me.
+    e8,fm|I could lift three of you with one arm. Want to see?
+    27,e3|My stocks went up again. I don’t even have to do anything.
+    27,e3|I shook hands with a senator in the lobby.
+    27,e8|I know a man who can get the real stuff. Off the boat.
+    27,e7,day|I danced till three and I’m not even tired.
+    27,e3,wk,y:conv|They want me to give the big speech tomorrow.
+    27,e8,y:conv|I closed the whole deal on a handshake.
+    27,e3,f,pl|Three men asked me to dance. Three.
+    27,e7|I bought a lot in Florida. Sight unseen!
+    27,e3,wk|The old man noticed me. He said so.
+    29,e3|I got out in September. Every share.
+    29,e8|They can’t touch me. I own my place outright.
+    29,e8|I’m buying. Everybody’s selling, so I’m buying.
+    29,e3,y:job|The manager said I was the best they’d seen all week.
+    29,e7|I’ve still got four dollars and a new idea.
+    29,e5|I never trusted it. I kept mine in the mattress.
+    89,e3,+won|I’m up four hundred. Four hundred!
+    89,e8|The pit boss knows me. They sent over a steak.
+    89,e3|They comped the suite. The suite.
+    89,e7,+won|I hit three sevens on my last quarter!
+    89,e8,y:local|I sold my lot to them for ten times what I paid.
+    89,e3,y:show|I got us ringside for the fight. Don’t ask.
+    89,e5|I count cards. A little. Enough.
+    89,e3,y:job|I deal the high tables now. They asked for me.
+    89,C,?slots|It nearly paid! Two cherries and a bell!
+    89,C,wk,y:job|Table nine tipped me a black chip. A hundred!
+    nw,e3|That picture I posted? Two thousand likes.
+    nw,e3|I got us upgraded. I just asked nicely.
+    nw,e8|I got my money back and an apology. In writing.
+    nw,e7,am|I’ve done fourteen thousand steps and it’s not even noon.
+    nw,e3,+won|I’m up two hundred on the app. From the couch.
+    nw,e5|I called it. I said that place would close. Look.
+    nw,e8,y:local|My family’s been on this island a hundred years.
+    nw,e7|I got a selfie with the guy from that show!
+  `),
+  // a kind word (answered warmly, shyly, or with teasing)
+  sweet:scL(`
+    C,cp|You look wonderful today. I mean it.
+    e2,cp|I’d rather be here with you than anywhere.
+    e2,cp|Are you happy? I want you to be happy.
+    e7,cp|I’m having the best time. It’s you. It’s all you.
+    e3,cp|Everyone’s looking at you. I don’t blame them.
+    B,cp|I like the quiet with you.
+    e4,cp,dark|I’ll remember tonight when I’m old.
+    e4,cp|Nobody sees me the way you do.
+    e9,cp|This is nice. Just this. You and the sea.
+    A,cp|You’re a good sort. I don’t say it enough.
+    e6,cp|I feel safe with you. That’s the truth.
+    e8,cp|Anything you want today. Name it.
+    C,sw,dark|Stay a while longer. Don’t go in yet.
+    e2,wd|All these years, and I’d still pick you.
+    e9,wd|We did all right, you and I.
+    A,wd|You were right to make us come. There.
+    B,sw,n:fire|Fireworks. And you. I’m done for.
+    e7,sw,rn|Kiss me in the rain. Go on. Nobody’s looking.
+    e2,?lost,cp|It’s only money. You’re still you.
+    e2,?made,cp|I don’t like it when we quarrel.
+    e9,?made|That’s better. Isn’t that better?
+    A,?made|I meant what I said before. The sorry part.
+    C,up|I haven’t laughed this much in years.
+    B,up|This is a good day. I want to remember that it was.
+    A,up|I’ll say it. I’m enjoying myself.
+    C,pl|I’m glad you came down with me.
+    e2,pl|You’re a good friend. The best I’ve got.
+    e7,pl|We should do this every year. Promise me.
+    B,pl|It’s easy with you. I don’t have to talk.
+    A,pl|You’re all right, you know that?
+    C,kn,el|I’m proud of you. I don’t say it. But I am.
+    B,kn,yg|I’m glad we did this. Just us.
+    B,kn|It’s good to have you to myself for a day.
+    A,kn,el|You turned out well. In spite of me.
+    e2,kn|You’d tell me if you needed anything? Anything?
+    C,wk|You did good work this week. I noticed.
+    C,fm|Who’s my favorite person in the whole world?
+    B,fm|I love you to the lighthouse and back.
+    A,fm|You’ve been very good today. I noticed.
+    e9,fm|There’s no rush. Walk as slow as you like.
+    27,C,y:moon|Married three days. I keep checking the ring.
+    27,e7,sw|You’re the bee’s knees. The whole bee.
+    27,B,sw,dark|I’d cross that ocean alone for you. In a rowboat.
+    29,e2,cp|We’ve still got each other. That’s not nothing.
+    29,B,wd|I’d marry you again. Broke and all.
+    29,A,cp|You never once said I told you so. I won’t forget it.
+    89,C,cp|Forget the jackpot. I already won.
+    89,B,wd|Thirty years. And you still hold the door.
+    89,A,cp|You’re the only sure thing in this whole town.
+    nw,C,cp|Put the phone down a second. I want to look at you.
+    nw,e4,cp|No filter. You look perfect.
+    nw,B,wd|Best decision I ever made. You. Not the car.
+  `),
+  // the news (answered with a nod, with doubt, or with a shrug)
+  news:scL(`
+    B|They say the tide comes higher every year.
+    A,gry,wnd|They say the weather will turn by evening.
+    e5,wnd|The fishermen say a storm is due.
+    C,day|Did you hear? There’s a big to-do on the pier tonight.
+    e5,fm|The sea is salt because the rivers carry it there. It’s true.
+    27,B|A man flew the ocean alone. Thirty-three hours. Think of it.
+    27,e5|They say pictures will talk by Christmas.
+    27,A|The paper says they dumped another boatload of liquor off the inlet.
+    27,e3|The market made a new high. Again.
+    27,e6|They say that Florida land is under water. Truly under water.
+    27,C|The pageant is in September. Girls from every state!
+    27,e8,n:site|The city’s putting up the biggest hall in the world. Right here.
+    27,e5|You can telephone London now. From New York. Seventy-five dollars.
+    27,e1|They fined a girl on the beach for rolled stockings.
+    27,e9|They’ve a radio in the lobby. Music from Pittsburgh, clear as anything.
+    29,e5|Sixteen million shares in one day. The ticker ran hours late.
+    29,A|The bankers put money in to hold it up. It didn’t hold.
+    29,e6|A man at our hotel lost everything. He just sits in the lobby.
+    29,e3|The paper says the worst is behind us.
+    29,e8|They say you can buy a good motorcar for a hundred dollars cash.
+    29,B|Steel fell. Radio fell. Everything fell.
+    29,C|They’re still holding the dance at the pier. Half price.
+    29,e1|They say the brokers slept at their desks.
+    29,e9|The fish are still running. A man told me. That’s something.
+    29,e6,n:news|Another extra. That’s the third today.
+    29,A,wk|Half the delegates went home. The rest are drinking.
+    89,e5|They say another casino opens in the spring. The biggest yet.
+    89,A|Thirty million visitors a year. And the town’s still broke.
+    89,e3|There’s a big fight at the hall on Saturday. Sold out.
+    89,e6|The paper says they caught a man with loaded dice.
+    89,e8|They want to knock down the whole block for parking.
+    89,B|They took the last of the old hotels down. Dynamite.
+    89,C|Somebody hit a million on the slots last night!
+    89,e1|The market dropped five hundred in a day, two years back. People forget.
+    89,e9|They say the dolphins came in close this morning.
+    nw,e5|They say that tower’s been sold again. Pennies on the dollar.
+    nw,A|They’re talking about closing another one.
+    nw,e6|They say the water’s over the back streets every full moon now.
+    nw,e3|There’s a big concert on the beach this summer.
+    nw,e8|They want to put windmills out there. Off the coast.
+    nw,B|You can bet on anything from your phone now. Anything.
+    nw,C|They’re filming something on the pier this week!
+    nw,e1|They moved the sand again. Millions of dollars. The sea takes it back.
+    nw,e9|They say the whales are passing early this year.
+  `),
+  // talk about other people (relished, hushed, or shrugged off). Those marked o: are about the company beside them, who may hear.
+  gossip:scL(`
+    A|The people at the next table last night. Not married. I’d swear.
+    e1,old|That woman has worn the same hat three days running.
+    e2|The couple in the room next to ours. Not a word to each other all week.
+    e6|I don’t trust that desk clerk. He looks at the keys too long.
+    e8|That man over there owes money. You can tell by the walk.
+    e7|Guess who I saw coming out of the wrong room this morning.
+    e2|She told me everything. I mustn’t repeat it. Well.
+    e3|He says he’s in oil. He’s in debt, is what he’s in.
+    A,o:tiff|Those two are having words. Don’t stare.
+    e2,o:tiff|Oh dear. Those two. Somebody’s sleeping on the sofa.
+    e7,o:tiff|Ooh. Trouble over there. Look. Don’t look.
+    C,o:sw|Look at those two. Sweet on each other.
+    e1,o:sw|Those two could do that at home.
+    A,o:sw|Young love. Give it a year.
+    B,o:sw|They think nobody can see them. I remember that.
+    e2,o:fm|What a dear little thing. Look at those cheeks.
+    e1,o:fm,dark|That child is up past its bedtime.
+    A,o:fm|They let that child run wild.
+    C,o:old|Look at those two. Still holding hands.
+    e6,o:old|I hope we’re that spry at their age.
+    e8,md,o:close|Get a room, as they say.
+    27,e1|She paints her face. In daylight.
+    27,e2,f|Her beau gave her a wristwatch. A wristwatch! Before the ring.
+    27,e7|That man in the white suit? Bootlegger. Everybody knows.
+    27,e6|They say the boss’s man takes a cut of every chair on the boards.
+    27,e8|That big hotel? Built on borrowed money. All of it.
+    29,e1|They kept their motorcar and let the maid go. Priorities.
+    29,e2|She pawned her ring. I saw her come out of the shop.
+    29,e6|He told his wife they’re fine. They are not fine.
+    29,e8|He was a big man in August. Look at him counting nickels.
+    29,e7|They skipped on the hotel bill. Out the window, luggage and all.
+    89,e1|She’s been at that same machine since breakfast.
+    89,e2|He told her it was a business trip. I heard the whole call.
+    89,e7|That’s the guy from the lounge act! He looks shorter.
+    89,e8|That one? Card counter. They’ll walk him out by midnight.
+    89,e6|They say half these towers are built on borrowed money. Junk, they call it.
+    89,e3|Those two came on the bus and dress like they own the place.
+    nw,e1|She’s filming her lunch. It’s getting cold.
+    nw,e2,o:sw|They met on an app, those two. You can always tell.
+    nw,e7|That guy’s famous online. For what, nobody knows.
+    nw,e8|He’s on a work call. At the beach. Pretending to be at his desk.
+    nw,e6|That one’s been walking up and down with a metal detector for hours.
+    nw,e3|They rent that car. And the watch, probably.
+  `),
+  // something remembered (answered fondly, or drily)
+  memory:scL(`
+    B|My father brought me here when I was small.
+    e4|I had a dream about this place once. Before I ever saw it.
+    e4|The smell. Salt and sugar. It takes me straight back.
+    e9,cp,pl|We came here the first summer. Do you remember?
+    e9,bench,rail|I used to sit right here for hours. Just sit.
+    e5|The pier was shorter then. A storm took the end off.
+    e2,cp|You were so shy when we met. Do you remember?
+    C|Remember the first time we came? We got so lost.
+    e7|Remember when you fell in? Fully dressed?
+    e1|It was cleaner then. And quieter.
+    e6|We always stayed at the same house. Same room. I liked that.
+    e8,y:local|I worked these boards as a kid. Every summer.
+    B,rn,cp|It rained just like this the day we met.
+    B,fog|My grandmother said the fog was the sea coming to look at us.
+    e4,dark,clr|I learned the stars from this beach. There were more of them then.
+    B,?ride|From the top you could see the whole island. I keep thinking of it.
+    B,kn,el|You were this high when I first brought you here.
+    C,kn,el|You cried the whole way home. You didn’t want to leave.
+    A,kn,el|Your mother loved this place. Every inch of it.
+    e4,kn,el|You won’t remember. You fell asleep on my shoulder, right about here.
+    B,kn,yg|You used to carry me along here. I remember your shoulders.
+    C,kn,yg|You bought me my first taffy right about here.
+    A,kn,yg|You never let me near that rail. Not once.
+    B,fm|When I was your size, I thought this was the whole world.
+    C,fm|Your grandpa taught me to swim right out there.
+    A,fm|I wasn’t allowed past that rail at your age. Not one step.
+    e4,fm|When you’re grown, will you remember today? I wonder.
+    27,B|Before the war it was all parasols and long skirts.
+    27,e4|We came by the old steam train. Cinders in my hair.
+    27,e9|There were no motorcars on this island when I was small.
+    27,e1|You could get a room and three meals for two dollars.
+    27,e2|We had our picture made right there. Nineteen and nine.
+    29,B|This time last year we had it all planned out.
+    29,e4|Remember August? The bands, the crowds? Two months ago.
+    29,e9|We were poor before. We were all right.
+    29,e2|You bought me that hat the day the stock doubled.
+    29,e5|In nineteen seven it was the same. Panic. It passed.
+    29,e1|My father never owned a share in his life. Died solvent.
+    89,B|There was a grand old hotel right there. They blew it up.
+    89,e4|It was all piers and big bands when my mother came.
+    89,e9|I saw the diving horse as a kid. Right off that pier.
+    89,e2,wd|We honeymooned here. Before any of the casinos.
+    89,e5|Before seventy-eight you couldn’t give this land away.
+    89,e1|You could leave your door open in this town once.
+    nw,B|My grandparents honeymooned here. I have the postcard.
+    nw,e4|There was a casino there with a gold dome. I thought it was a palace.
+    nw,e9|We came every summer in the station wagon. No air conditioning.
+    nw,e2,wd|You proposed about ten feet from here. Wrong knee.
+    nw,e5|That whole block was hotels. Then casinos. Now grass.
+    nw,e1|You used to dress up to walk on these boards.
+  `) };
+
+  // ---- answers, by how they take it ----
+  const SC_REPLY={
+  yes:scL(`
+    A|All right. Lead on.
+    A|Fine. But we do it properly.
+    e6|If you’re sure it’s all right.
+    e8|Now you’re talking.
+    B|If you like.
+    B|Mm. Why not.
+    e9|Whatever you want. I’m easy.
+    C|Oh, let’s!
+    C|I thought you’d never ask.
+    e7|Yes. Yes. A hundred times yes.
+    old,C|And how!
+    old,B|I should like that.
+    md,C|I’m in. Let’s go.
+    md,A|Okay. Twist my arm.
+    nw,B|Sure. I’m down.
+    A,fm|Yes, all right. Just this once.
+    e8,fm|Go on, then. Quick.
+    C,fm|Of course we can, sweetheart.
+    e7,fm|Yes! And I’m having one too.
+    B,fm|I don’t see why not.
+    e9,fm|All right, little one.
+  `),
+  no:scL(`
+    A|No. And don’t ask me again.
+    A|We can’t. You know we can’t.
+    e6|I don’t think that’s wise.
+    e1|Certainly not. Look at the time.
+    B|I’d rather not.
+    B|Not for me. You go, if you want.
+    e5|No. I’ve seen all I need of it.
+    C|Oh, not that again. Something else.
+    e3|Can’t. It wouldn’t look right.
+    C|Not today. I haven’t got it in me.
+    old,A|Not on your life.
+    md,A|No way. Not happening.
+    nw,C|Hard pass. Sorry.
+    A,fm|No. And that’s the end of it.
+    e6,fm|No, no. It isn’t safe.
+    B,fm|Not now, love.
+    e5,fm|No. You know why.
+    C,fm|Not today, sweetheart. Next time.
+    e3,fm|Not now. We have people to see.
+  `),
+  later:scL(`
+    A|After supper. Not before.
+    A|We’ll see. Don’t push.
+    e6|Maybe when it’s quieter.
+    B|In a while. I like it here.
+    B|Later, perhaps.
+    e9|There’s no rush, is there?
+    C|In a minute! I want to see this first.
+    C|Hold that thought. First things first.
+    e3|Later. I have a thing or two to see to.
+    A,fm|We’ll see. If you’re good.
+    e1,fm|When you’ve finished what you started.
+    B,fm|In a little while.
+    e9,fm|By and by.
+    C,fm|Soon, sweetheart. Soon.
+    e7,fm|After this! I promise.
+  `),
+  agree:scL(`
+    A|So it is. Well, well.
+    A|Now that is something.
+    e6|Oh! Yes. I see it.
+    B|Mm. Lovely.
+    B|I could look at that all day.
+    e5|Curious. I hadn’t noticed.
+    C|Oh, look at that! Isn’t that grand?
+    C|I love it. I love all of it.
+    e3|Now that’s worth the trip.
+    old,C|Isn’t that the cat’s meow.
+    old,A|Well, I’ll be.
+    md,C|Wow. Okay. That’s pretty great.
+    nw,B|That’s actually really nice.
+  `),
+  top:scL(`
+    A|That’s nothing. You should have seen it years ago.
+    e8|I’ve seen bigger. I’ve seen better.
+    e1|It wants a coat of paint, if you ask me.
+    e5|They have one twice the size up north.
+    B|It was better before everyone found out about it.
+    C|You think that’s good? Wait till you see what I found.
+    e3|We’ve got better than that back home.
+    e7|Oh, that’s nothing. Come and see what’s round the corner!
+  `),
+  shrug:scL(`
+    A|If you say so.
+    A|Hm.
+    e8|So what?
+    B|Mm.
+    B|I suppose.
+    e5|Is that so.
+    e9|That’s the way of things.
+    C|Oh. Sure. Sure.
+    C|Uh huh.
+    e3|Is that right.
+    md,B|Whatever you say.
+    nw,C|Okay. Cool.
+  `),
+  soothe:scL(`
+    A|There, now. It’ll pass.
+    A|I know. I know it. We’ll manage.
+    e8|Leave it with me. I’ll see to it.
+    B|Never mind. Look at the water instead.
+    B|It doesn’t matter. Not really.
+    e9|Let it go. We’re here, aren’t we?
+    C|Oh, you poor thing. Come here.
+    C|I’ll make it up to you. I promise.
+    e2|Sit. I’ll get you something. What do you need?
+    e7|Forget it! Come on, I’ll cheer you up.
+  `),
+  scold:scL(`
+    A|You would complain in heaven.
+    e1|If you’d planned it properly we wouldn’t be here.
+    e8|Quit bellyaching.
+    A|Nobody made you come.
+    B|Must you? Every single time?
+    e5|Complaining won’t change the arithmetic.
+    e4|It isn’t always about you, you know.
+    C|Oh, don’t be such a wet blanket.
+    e3|Keep your voice down. People can hear.
+    old,A|Oh, dry up.
+    md,C|Lighten up, would you?
+    nw,A|Seriously? This again?
+  `),
+  joke:scL(`
+    A|Write to the mayor.
+    e8|Put it on my bill.
+    B|We’ll laugh about this. Not soon. But we will.
+    e5|Noted. I’ll file it with the others.
+    C|That’s the spirit! Misery loves company.
+    e7,dry|Cheer up. It could be raining.
+    e7,rn|Cheer up. It could be snowing.
+    e3|Smile. Someone may be looking.
+    C,cp|You’re adorable when you’re furious.
+    old,C|Tell it to the marines.
+    md,A|You want some cheese with that whine?
+  `),
+  calm:scL(`
+    A|It’ll be all right. I checked. Twice.
+    e8|Nothing’s going to happen. Not while I’m here.
+    e1|I saw to it myself. It’s done.
+    B|It’ll keep. Everything keeps.
+    e9|Breathe. Look at the sea. There.
+    e5|The odds are with us. I worked it out.
+    e4|Whatever happens, we had today.
+    C|Don’t you worry. I’ve got it all in hand.
+    e2|Give me your hand. There. Better?
+    e7|It’ll work out! It always does.
+  `),
+  dismiss:scL(`
+    A|You worry too much.
+    e8|Stop that. I won’t hear it.
+    e1|We’ve been over this.
+    B|You’ve said. Several times.
+    e5|That’s not a real thing to worry about.
+    C|Oh, pooh. Who cares?
+    e7|Later! Worry later!
+    e3|Not now. Not in front of people.
+    old,C|Applesauce.
+    md,C|Relax. Seriously.
+  `),
+  join:scL(`
+    e6|Oh, don’t say that. Now I’m thinking it too.
+    e6|I had the very same thought. What’ll we do?
+    e1|You’re right. We should have seen to it.
+    A|I’ve been thinking it all day and didn’t like to say.
+    e4|I’ve felt it all day. Something’s off.
+    B|I know. I didn’t want to say.
+    e2|Oh no. Oh, I should have thought of that.
+    C|You’re right. Now I can’t stop thinking about it.
+  `),
+  admire:scL(`
+    A|Well. Credit where it’s due.
+    e6|You did? Oh, that’s a relief. Good for you.
+    B|That’s rather wonderful.
+    e9|Good for you. I mean it.
+    C|You didn’t! Oh, that’s marvelous!
+    e2|I always said you had it in you.
+    e7|Ha! I knew it. I knew it!
+    old,C|Well, aren’t you the bee’s knees.
+    md,C|No way! That’s awesome.
+  `),
+  doubt:scL(`
+    A|Sure you did.
+    e1|I’ll believe it when I see it.
+    e8|Talk is cheap.
+    e6|Are you sure? That doesn’t sound right.
+    B|Of course you did.
+    e5|And the evidence for that is what, exactly?
+    e4|It’s always something with you.
+    C|Uh huh. And I’m the Queen of Sheba.
+    e3|I did better. I just don’t go on about it.
+    old,A|Banana oil.
+    md,A|Yeah, right.
+  `),
+  warm:scL(`
+    A|That’s good of you to say.
+    B|That’s kind. I mean it.
+    C|Aw. Right back at you.
+    A,cp|Well. I’m fond of you too.
+    e6,cp|You mean that? Then so do I.
+    e8,cp|Come here.
+    B,cp|I was thinking the very same.
+    e4,cp|Say it again. Slower.
+    e9|I’m happy. Right here. That’s all.
+    C,cp|Oh, you. I’m so glad it’s you.
+    e2,cp|You’re the best thing that ever happened to me.
+    e7,cp|I’m crazy about you. You know that?
+    A,fm|And you’re my favorite. Don’t tell the others.
+  `),
+  shy:scL(`
+    A|Oh, stop.
+    e1|Not here. People are looking.
+    e6|You’re only saying that.
+    B|Don’t. I never know what to say.
+    e5|Hm. Noted.
+    e4|You’ll make me cry, and then where will we be.
+    C|Oh, go on with you.
+  `),
+  tease:scL(`
+    A|What do you want?
+    e8|What did you break?
+    e1|How much did it cost? Tell me straight.
+    B|Who are you, and what have you done with the real one?
+    e9|Careful. I’ll get used to it.
+    C|Flattery will get you everywhere.
+    e3|Go on. I’m listening.
+    e7|Say that again in front of witnesses.
+  `),
+  nod:scL(`
+    A|So they say.
+    e6|I heard it too. I didn’t like to say.
+    e8|About time, too.
+    B|It’s a strange world.
+    e9|Well. Things change.
+    C|I know! Everybody’s talking about it.
+    e2|Imagine. Just imagine.
+    e3|I said as much weeks ago.
+    old,B|What times we live in.
+    md,C|I heard that. Wild.
+  `),
+  skeptic:scL(`
+    A|Don’t believe all you read.
+    e1|They’ll print anything.
+    e8|Says who? Somebody selling something.
+    e6|I don’t trust it. Not a word.
+    B|I’ll wait and see.
+    e5|That’s not what the figures say.
+    e4|They never tell the real story.
+    C|Oh, they say all kinds of things.
+    nw,B|Where did you read that? Online?
+  `),
+  relish:scL(`
+    A|No. Go on.
+    e6|I knew it. Didn’t I say?
+    e8|Ha. Serves them right.
+    B|Really. How do you know?
+    e4|There’s a story there. I can feel it.
+    C|No! Tell me everything.
+    e7|Stop it. Stop. Go on.
+    e2|Oh, the poor dears. Then what?
+    old,C|You don’t say!
+    md,C|Shut up. Get out. Really?
+  `),
+  hush:scL(`
+    A|Shh. They’ll hear you.
+    e1|It’s not our affair.
+    e6|Not so loud. Please.
+    B|Leave them be.
+    e5|We don’t know that. We don’t know anything.
+    e9|Live and let live.
+    C|Oh, hush. Be nice.
+    e2|Don’t. They may have troubles of their own.
+  `),
+  fond:scL(`
+    A|I remember. I do.
+    e6|We were all right then, weren’t we.
+    e1|Things were done properly then.
+    B|I like it when you tell that.
+    e4|It’s still there, somewhere. All of it.
+    e9|Those were good days. So is this one.
+    C|Oh, I love that story. Tell it again.
+    e2|And you haven’t changed a bit.
+    e7|We should do it again! Exactly the same.
+  `),
+  dry:scL(`
+    A|You’ve told me. More than once.
+    e8|That was then. Look in front of you.
+    e1|You have the year wrong. You always do.
+    B|Memory improves things.
+    e5|That’s not quite how it went.
+    e9|A long time ago now.
+    C|Ancient history. What’s next?
+    e3|Yes, yes. And look at us now.
+  `) };
+
+  // ---- the last word ----
+  const SC_CLOSE={
+  glad:scL(`
+    A,a:yes|Good. That’s settled, then.
+    A|That’s all I wanted to hear.
+    e1|Quite right.
+    A|Well, good.
+    e6,a:calm,a:soothe,a:yes|That’s a weight off.
+    B|I thought you might say that.
+    e5|Noted. With thanks.
+    C|Aw, you.
+    e3|That’s the spirit.
+    e6,a:yes,a:calm,a:soothe,a:warm,a:fond|Oh, I’m glad. I am.
+    e8|That’s what I like to hear.
+    B|Good.
+    e4|There. You do understand me.
+    e9|Mm. That’s nice.
+    C|See? This is why I keep you around.
+    e2|You’re a dear. You really are.
+    e7,a:yes,a:admire|Ha! I knew it!
+    e7|Now you’re talking!
+    old,C|You’re a peach.
+    md,C,a:yes|Yes! Thank you.
+  `),
+  huff:scL(`
+    A|Fine. Forget I spoke.
+    e1|I might have known.
+    e8|Suit yourself.
+    e6|I only said. There’s no need for that.
+    B|Never mind. It doesn’t matter.
+    e4|You never listen. Not really.
+    e5|As you wish.
+    C|Well, excuse me for living.
+    e3|I was only making conversation.
+  `),
+  press:scL(`
+    A|I mean it, though.
+    e8,a:no,a:doubt,a:skeptic,a:dismiss,a:scold,a:dry|You’ll see I’m right.
+    B|Think it over. That’s all I ask.
+    C,a:no,a:later|Oh, come on. Just this once!
+    e7,a:no,a:later|Come on, come on, come on.
+    e3,a:no,a:later,a:doubt,a:skeptic,a:dismiss|Trust me on this. I know what I’m about.
+    e2,a:no,a:later|For me? Please?
+  `),
+  yield:scL(`
+    A|All right. All right.
+    e6|You’re probably right. You usually are.
+    B|Have it your way.
+    e9|Maybe so. Maybe so.
+    e5|Fair enough.
+    C|Okay, okay. You win.
+    e2|Whatever makes you happy.
+  `),
+  wry:scL(`
+    A,a:neg,a:mid|Well. That’s me told.
+    e8,a:neg,a:mid|Remind me why I bring you along.
+    e1,a:neg,a:mid|I’ll make a note of it.
+    e6,a:neg,a:mid|I never know with you.
+    B,a:neg,a:mid,a:yes|Wonders never cease.
+    e5,a:neg,a:mid|Fascinating. Truly.
+    e4,a:warm,a:shy,a:tease,a:no,a:dry|And they say romance is dead.
+    e9|Well, well.
+    B|Imagine that.
+    C,a:pos|Look at us, getting along.
+    A,a:pos|Miracles do happen.
+    C,a:neg,a:mid|I’ll put that in my diary.
+    e3,a:joke,a:tease,a:top,a:scold|You should be on the stage.
+    e7,a:joke,a:tease,a:top,a:dry|You’re a riot. You know that?
+    e2|What would I do without you.
+    old,e7,a:joke,a:tease,a:top,a:dry|You slay me. You really do.
+  `) };
+
+  // ---- the rest: falling out and making up, the bird noticed, the company beside them, strangers, and the children ----
+  const SC_EXTRA={
+  tiff_a:scL(`
+    A|That’s enough. I’ve had enough of this.
+    e1|You never listen. Not once. Not ever.
+    e8|Don’t you walk away from me.
+    e6|Why do you always do this? Why?
+    B|I can’t talk to you when you’re like this.
+    e4|You don’t know me at all. Do you?
+    e5|I’m going to stop talking now.
+    C|You know what? Forget it. Forget the whole day.
+    e3|Do you have any idea how this looks?
+    e7|You take the fun out of everything!
+    e2|After everything I do. Everything!
+  `),
+  tiff_b:scL(`
+    A|Me? That’s rich, coming from you.
+    e8|Go on, then. Go.
+    e1|Lower your voice.
+    e6|I knew this would happen. I knew it.
+    B|Fine.
+    e5|If that’s how you want it.
+    e4|Say what you really mean, for once.
+    e9|I’m not doing this. Not here.
+    C|Oh, here we go.
+    e3|You’re making a scene.
+    e7|It’s a holiday! Who fights on a holiday?
+    e2|I was only trying to help.
+  `),
+  mend_a:scL(`
+    A|I shouldn’t have said that.
+    e8|All right. I was out of line.
+    e6|I hate it when we fight. I hate it.
+    e1|I was wrong. There. I’ve said it.
+    B|Come back. Walk with me.
+    e9|Let’s not. Life’s too short.
+    e4|I don’t even remember what it was about.
+    C|Friends? Come on. Friends.
+    e2|I’m sorry. I am. Let me make it up to you.
+    e7|Truce! I’ll buy you something sweet.
+    e3|We’re better than this, you and I.
+  `),
+  mend_b:scL(`
+    A|No. It was me, too.
+    e8|Forget it. It’s done.
+    e6|You mean it? Really?
+    e1|Apology accepted.
+    B|It’s forgotten.
+    e9|Come here, you.
+    e4|Don’t let’s ever do that again.
+    e5|Agreed. Onward.
+    C|Oh, I can’t stay cross with you.
+    e2|Me too. I’m sorry too.
+    e7|Something sweet, you said?
+    e3|Fine. But you’re buying.
+  `),
+  spot:scL(`
+    A|Don’t look now. That bird is listening.
+    e1|Shoo. This is a private conversation.
+    e6|That bird’s been following us. I’m sure of it.
+    e8|What are you looking at, feathers?
+    B|We have company.
+    e4|Look. It’s watching us like it knows.
+    C|Oh! Hello, you. Where did you come from?
+    e7|Ha! Look at this one. Nosy little thing.
+    e2|Aw. Is it hungry, do you think?
+    old,A|Say, that bird’s got some nerve.
+  `),
+  retort:scL(`
+    A|I can hear you, you know.
+    e8|You got something to say? Say it to my face.
+    e1|Mind your own business, if you please.
+    e6|Are they talking about us? They are.
+    C|I beg your pardon?
+    md,e3|Take a picture. It lasts longer.
+  `),
+  caught:scL(`
+    A|I said nothing of the kind.
+    e8|So I did. What of it?
+    e6|Oh! I didn’t mean. Oh, dear.
+    B|We were admiring the view. Weren’t we.
+    e5|An observation. Nothing personal.
+    C|Oh! We were just saying how nice you look.
+    e7|Whoops. Keep walking.
+  `),
+  hail:scL(`
+    A|Excuse me. Is the pier this way?
+    B|Sorry to bother you. Which way to the lighthouse?
+    C|Say, do you know a good place to eat near here?
+    old,A|Pardon me. Which way to the station?
+    md,C|Hey, do you know where the bus picks up?
+  `),
+  hail_r:scL(`
+    A|Straight along. You can’t miss it.
+    e1|Keep on the way you’re going. Ten minutes.
+    e6|I couldn’t tell you. I’m a stranger here myself.
+    B|Follow the crowd. That’s what I do.
+    e5|That way, I think. Don’t hold me to it.
+    C|Oh, sure! Up that way. You’ll see it.
+    e7|Up there and ask again. Everybody’s lost here.
+  `),
+  thanks:scL(`
+    A|Much obliged.
+    B|Thank you. That’s kind.
+    C|Thanks a million!
+    md,C|Thanks. Appreciate it.
+    old,B|I’m obliged to you.
+  `),
+  greet:scL(`
+    A,am|Morning.
+    A,noon,pm|Afternoon.
+    A,dark|Evening.
+    B|Hello.
+    e9,day,dry|Nice day for it.
+    C|Hi there!
+    e7|Hello, hello!
+    old,C|How do you do!
+    md,C|Hey. How’s it going.
+    A,rn|Some weather, eh?
+    B,fog|Can’t see a thing, can you?
+    C,hot|Hot enough for you?
+    A,cold|Bitter out, isn’t it.
+  `),
+  kid_ask:scL(`
+    k,27,89,nw,day|Can I have an ice cream? Please?
+    k|Carry me. My legs are broken.
+    k,day,dry|Are we going in the water? When?
+    k,n:ride|The horses! Can I ride the horses?
+    k,n:wheel|Can we go on the big wheel? Can we?
+    k|I’m hungry.
+    k,day|Can we stay till it’s dark?
+    k,old|Can I have a nickel for the machine?
+    k,old|I want taffy. The pink kind.
+    k,md|Can I have quarters for the arcade?
+    k,nw|Can I play on your phone?
+    k,sand|Can I dig a hole to the other side?
+    k,n:fire|Can we stay for the fireworks? Please, please?
+    k,cold|Can we go home now? I’m cold.
+    k,rn|Can I jump in that puddle?
+    k,n:horse|Can we see the horse jump? Can we?
+    k|Can I have a balloon?
+    k,n:light|Can we climb the lighthouse?
+    k,sand|Can I bury your feet?
+    k|Piggyback? Please?
+    k,nt|I’m not sleepy. Can we stay?
+    k,md,n:casino|What’s in there? Can I see?
+  `),
+  kid_yes:scL(`
+    k|Yay!
+    k|Really? Really really?
+    k|You’re the best.
+    k|I knew you’d say yes.
+    k|Come on, come on!
+  `),
+  kid_no:scL(`
+    k|But you promised.
+    k|That’s not fair.
+    k|You always say that.
+    k|Fine.
+    k|But why?
+  `),
+  kid_r:scL(`
+    k|Okay.
+    k|Why?
+    k|I know.
+    k|Look how fast I can run!
+    k|Uh huh.
+  `),
+  kr_ask:scL(`
+    k|Yes! Yes yes yes!
+    k|Can we? Now?
+    k|Do I have to?
+    k|Only if you come too.
+  `),
+  kr_see:scL(`
+    k|Where? Where?
+    k|Whoa.
+    k|I saw it first.
+    k|Can I touch it?
+  `),
+  kr_gripe:scL(`
+    k|It wasn’t me.
+    k|Do I have to?
+    k|Sorry.
+    k|I’m not tired.
+  `),
+  kr_fret:scL(`
+    k|I know. I know.
+    k|I’m being careful.
+    k|I’m not a baby.
+  `),
+  kr_sweet:scL(`
+    k|I love you too.
+    k|I know.
+    k|Can I have an ice cream, then?
+  `),
+  kr_news:scL(`
+    k|Really?
+    k|How do you know?
+    k|Is that true?
+  `),
+  kr_brag:scL(`
+    k|No you can’t.
+    k|Show me!
+    k|Wow.
+  `),
+  kr_memory:scL(`
+    k|Really?
+    k|Tell it again.
+    k|Were there dinosaurs?
+  `) };
+  // ---------- COMPANY AND TALK ----------
+  // People are not all alone. Some walk, sit or stand in company: sweethearts, married couples, friends, a parent and a
+  // grown child, men from the same office, families. Who they are to each other, why they are in town, how near they keep
+  // and how they are getting on decide what they say to each other, and it is said whether or not a bird is by. Far enough
+  // off they do not notice one, so their talk can be listened to from wherever the ear rests (g_air.js). Nothing new is
+  // drawn for any of it: the same figures placed together, the same gestures, the same voices.
+  //
+  // A piece of talk is put together, not written out whole: someone opens (a plan, a thing seen, a grumble, a worry, a
+  // boast, a kind word, the news, gossip, a memory: chosen by their nature and by the year, the hour, the weather, the
+  // place and the company), the other answers in the manner of their own nature and of how the two are getting on, and the
+  // first has the last word. How it went moves how they are getting on, and that moves how near they walk.
+  const SCN={groups:[], live:[], sync:[], move:[], arcs:[], t:0, recent:[], log:[], stat:{scenes:0,lines:0,voiced:0,air:0,text:0,broke:0,spotted:0,tiffs:0,mends:0,across:0}};
+  const scKid=r=>r.kind==='kid'||r.kind==='nkid', scFem=r=>r.kind==='woman'||FEM_KINDS.has(r.kind), scOld=r=>r.kind==='nsen'||r.kind==='nsenw';
+  const scAge=r=>scOld(r) ? 70 : acCasting.look(r).age;
+  // how near company keeps, shoulder to shoulder (a grown person is about 11 across): the nearer the dearer
+  const SC_SPACE={sweet:10.4, wed:12.4, pals:14.4, kin:13.4, work:16.8, par:9.6};
+  // why they are in town, by the year and by who they are to each other ('*': anyone else)
+  const SC_WHY={
+    '1927':{sweet:{moon:3,trip:4,hol:4,local:1}, wed:{hol:5,trip:3,local:2,conv:1}, pals:{trip:4,hol:3,local:3}, kin:{hol:4,trip:3,local:2}, work:{conv:6,local:3}, par:{hol:5,trip:4,local:1}},
+    '1929':{'*':{local:4,bust:2,job:2,conv:2,hol:1}, work:{conv:4,job:3,local:2}},
+    '1989':{'*':{gamb:4,hol:2,local:2,job:1,show:1}, old:{bus:7,gamb:2,local:1}, par:{hol:5,trip:3,local:2}},
+    'now':{'*':{local:3,trip:3,hol:2,gamb:1,show:1,job:1}, par:{trip:4,hol:3,local:3}} };
+  // how two natures get on before a word is said (1 the fussbudget ... 9 the cool cucumber): above nothing, they rub along; below, they rub
+  const SC_CHEM=[null,
+    [0, 0,.1,-.1,-.2,.1,.1,-.4,-.3,.2], [0, .1,.1,.2,.2,-.1,.3,.2,.3,.3], [0, -.1,.2,-.2,-.1,0,.1,.2,-.3,.2],
+    [0, -.2,.2,-.1,-.1,.2,0,-.1,-.2,.3], [0, .1,-.1,0,.2,.2,.1,-.2,-.1,.2], [0, .1,.3,.1,0,.1,-.1,-.2,.2,.3],
+    [0, -.4,.2,.2,-.1,-.2,-.2,.3,.1,.2], [0, -.3,.3,-.3,-.2,-.1,.2,.1,-.4,.2], [0, .2,.3,.2,.3,.2,.3,.2,.2,.3]];
+  function scPickW(w, u){ let t=0; for(const k in w) t+=w[k]; if(!(t>0)) return null; let v=u*t; for(const k in w){ v-=w[k]; if(v<=0) return k; } return null; }
+
+  // ---- who is with whom (once, as the crowd is placed: e_people.js) ----
+  function sceneCompany(){
+    SCN.groups.length=0; SCN.live.length=0; SCN.sync.length=0; SCN.move.length=0; SCN.arcs.length=0; SCN.recent.length=0; SCN.log.length=0;
+    const rec=PPL.rec, seed=W.era==='1927'?1:W.era==='1929'?2:W.era==='1989'?3:4;
+    // (a number of their own for each, never the world's shuffle: everything else stands where it stood)
+    const H=(i,k)=>{ const v=Math.sin(i*12.9898+k*78.233+seed*3.7)*43758.5453; return v-Math.floor(v); };
+    const share=Y29() ? 0.36 : Y89() ? 0.5 : TODAY() ? 0.44 : 0.56;
+    const make=(m, where, h)=>{ const ad=m.filter(r=>!scKid(r)), kid=m.find(scKid)||null;
+      let bond='pals';
+      if(ad.length<2) bond='par';
+      else if(ad.length>2) bond=h<0.7 ? 'pals' : 'work';
+      else if(scFem(ad[0])!==scFem(ad[1])) bond=kid || scOld(ad[0]) || scOld(ad[1]) ? 'wed' : h<0.42 ? 'sweet' : h<0.88 ? 'wed' : 'pals';
+      else bond=h<0.6 ? 'pals' : h<0.8 && !scOld(ad[0]) ? 'kin' : W.era==='1989' && scOld(ad[0]) ? 'pals' : 'work';
+      const T=SC_WHY[W.era]||SC_WHY['1927'], why=scPickW((scOld(ad[0]) && T.old) || T[kid?'par':bond] || T['*'] || T.pals, H(m[0].ix,7));
+      const G={id:SCN.groups.length+1, m, ad, kid, where, bond, why, mood:0, base:0, arc:'easy', arcT:0, flags:{}, said:[], next:0, n:0, wide:1, stopT:-99, live:null, still:!(m[0].L>0.5)};
+      for(const r of m){ r.grp=G; r.dv=[0,0]; } SCN.groups.push(G); return G; };
+    // Those who walk: the next one or two along the same ground fall in beside the first, on its beat and at its pace.
+    const pools={};
+    rec.forEach((r,i)=>{ r.ix=i; r.grp=null; if(r.L>0.5 && r.pose===1 && !r.say && (r.where==='bw'||r.where==='pier'||r.where==='shore'||r.where==='town')) (pools[r.where]=pools[r.where]||[]).push(r); });
+    for(const where in pools){ const list=pools[where];
+      for(let i=0;i<list.length;i++){ const a=list[i]; if(a.grp || scKid(a) || H(a.ix,1)>share) continue;
+        const want=H(a.ix,2)<0.3 ? 3 : 2, m=[a];
+        for(let j=i+1;j<list.length && j<i+12 && m.length<want;j++){ const c=list[j]; if(c.grp) continue;
+          if(m.length===2 && !scKid(c) && (scKid(m[1]) || H(a.ix,3)<0.65)) continue;   // (a third is mostly a child)
+          if(m.length===2 && scKid(c) && scKid(m[1])) continue;
+          c.grp=true; m.push(c); }
+        if(m.length<2) continue;
+        const G=make(m, where, H(a.ix,5)), side=H(a.ix,4)<0.5 ? 1 : -1, sp=Math.min(SC_SPACE[G.bond], where==='town' ? 11 : 99)*(0.96+0.1*H(a.ix,6));
+        let adults=0;
+        m.forEach((c,k)=>{ if(!k) return; c.x=a.x; c.z=a.z; c.hd=a.hd; c.L=a.L; c.sp=a.sp; c.ph=a.ph; c.y=a.y;
+          if(scKid(c)) c.off=G.ad.length>1 ? [6.5+3*H(c.ix,8), side*sp*0.5] : [1.5, side*SC_SPACE.par];        // a child: a step ahead between them, or at the one hand
+          else { adults++; c.off=adults===1 ? [-1+2*H(c.ix,8), side*sp] : [-2+2*H(c.ix,8), -side*sp*1.08]; } }); } }
+    // Those who stay where they are: two on a bench; two at the rail (one is brought along to stand by the other); those round one umbrella.
+    const st=w=>rec.filter(r=>!r.grp && r.where===w && !(r.L>0.5) && !r.say);
+    const bench=st('bench');
+    for(const a of bench){ if(a.grp) continue; const b=bench.find(q=>q!==a && !q.grp && Math.abs(q.x-a.x)<30 && Math.abs(q.z-a.z)<4); if(b && !(scKid(a) && scKid(b))) make(scKid(a)?[b,a]:[a,b], 'bench', H(a.ix,5)); }
+    const rail=st('rail').sort((p,q)=>p.x-q.x);
+    for(let i=0;i+1<rail.length;i++){ const a=rail[i], b=rail[i+1]; if(a.grp || b.grp || scKid(a) || H(a.ix,1)>share*0.9 || Math.abs(b.x-a.x)>900 || a.pose!==b.pose) continue;
+      const G=make([a,b], 'rail', H(a.ix,5)); b.x=a.x+SC_SPACE[G.bond]*1.05; b.z=a.z+2*H(b.ix,8)-1; a.hd=0.3; b.hd=-0.3; i++; }
+    const beach=st('beach');
+    for(const a of beach){ if(a.grp || scKid(a)) continue; const m=[a]; for(const q of beach){ if(q!==a && !q.grp && m.length<3 && Math.hypot(q.x-a.x,q.z-a.z)<52 && !(scKid(q) && m.some(scKid))) m.push(q); }
+      if(m.length>1){ for(const q of m) q.grp=true; make(m, 'beach', H(a.ix,5)); } }
+    for(const r of rec) if(r.grp===true) r.grp=null;
+    // Each speaks from the bank of voices of their own nature (the lines of g_scene_lines.js are recorded in those), and
+    // their ages suit what they are to each other. Both come from the same number of their own as everything else about
+    // them, so that number is drawn again (their place moves by a hair each time, a hand's width at the most) until they do.
+    const voiced=r=>mh(r,30)>=0.25, again=r=>{ r.off=[r.off[0], r.off[1]+(r.off[1]<0 ? -0.037 : 0.037)]; };
+    const until=(r, ok)=>{ for(let k=0;k<120 && !(voiced(r) && ok());k++) again(r); };
+    for(const G of SCN.groups){ const [a,b]=G.ad, young=r=>scOld(r) || scAge(r)<=38;
+      until(a, ()=>G.bond!=='sweet' || young(a));
+      if(b) until(b, ()=>{ const x=scAge(a), y=scAge(b); return G.bond==='sweet' ? young(b) : G.bond==='kin' ? Math.abs(x-y)>=18 : G.bond==='wed' ? Math.abs(x-y)<=16 || scOld(a) || scOld(b) : true; });
+      for(const r of G.ad.slice(2)) until(r, ()=>true); }
+  }
+
+  // ---- what there is to say (g_scene_lines.js), read once ----
+  // Tags before the bar say when a line fits: the year (27 29 89 nw; old: the two old years; md: the two late ones), the place
+  // (bw rail bench beach shore pier town), the hour (am noon pm eve nt; day: before sunset; dark: after), the weather (g_weather.js:
+  // clr wnd gry fog rn hot cold), who they are to each other (sw wd pl kn wk; cp: a couple; fm: said to their child), why they are
+  // here (y:trip and so on), whose nature would say it (e1 to e9; A the three of the first bank, B the second, C the third),
+  // m or f if only a man or a woman would, el or yg if only the elder or the younger of the two would, k if a child says it, up or dn if they are getting on well or badly, n:… what stands
+  // near, o:… what the company beside them is like, kd if they have a child with them (nk: if not), +x: saying it makes x so for
+  // them for the next five minutes (a plan only if the answer is yes; if it is no, x_no), ?x: only if x is so, !x: only if it is not.
+  // A last word may be tagged a:… with the answers it can follow (a:yes, a:joke …), or a:pos, a:mid, a:neg for kind, middling and cold ones.
+  const SC_T={era:{'27':1,'29':1,'89':1,nw:1,old:1,md:1}, place:{bw:1,rail:1,bench:1,beach:1,shore:1,pier:1,town:1,sand:1,boards:1}, hour:{am:1,noon:1,pm:1,eve:1,nt:1,day:1,dark:1},
+    wx:{clr:1,wnd:1,gry:1,fog:1,rn:1,hot:1,cold:1,dry:1}, bond:{sw:1,wd:1,pl:1,kn:1,wk:1,cp:1,fm:1,par:1}, mood:{up:1,dn:1}, has:{kd:1,nk:1}};
+  const SC_FAM={A:[1,6,8], B:[4,5,9], C:[2,3,7]};
+  function scPrep(list, kind){ return list.map(raw=>{ const i=raw.indexOf('|'), tags=i<0 ? [] : raw.slice(0,i).split(','), L={s:i<0 ? raw : raw.slice(i+1), kind, e:[], c:{}, n:0, sets:[], needs:[], nots:[]};
+    for(const t of tags){
+      if(SC_FAM[t]) L.e.push(...SC_FAM[t]);
+      else if(/^e[1-9]$/.test(t)){ L.e.push(+t[1]); L.own=true; }
+      else if(t==='m' || t==='f') L.sex=t;
+      else if(t==='k') L.kid=true;
+      else if(t==='el' || t==='yg') L.age=t;
+      else if(t[0]==='+') L.sets.push(t.slice(1));
+      else if(t[0]==='?') L.needs.push(t.slice(1));
+      else if(t[0]==='!') L.nots.push(t.slice(1));
+      else { const cat=t.startsWith('y:') ? 'why' : t.startsWith('n:') ? 'near' : t.startsWith('o:') ? 'other' : t.startsWith('a:') ? 'after' : Object.keys(SC_T).find(c=>SC_T[c][t]);
+        if(!cat) throw Error('scene line tag '+t+' in '+raw);
+        (L.c[cat]=L.c[cat]||[]).push(cat==='why'||cat==='near'||cat==='other'||cat==='after' ? t.slice(2) : t); } }
+    L.n=Object.keys(L.c).length-(L.c.after ? 1 : 0)+L.needs.length; return L; }); }
+  const SC_L=(()=>{ const o={open:[], reply:{}, close:{}, extra:{}};
+    for(const k in SC_OPEN) o.open.push(...scPrep(SC_OPEN[k], k));
+    for(const k in SC_REPLY) o.reply[k]=scPrep(SC_REPLY[k], k);
+    for(const k in SC_CLOSE) o.close[k]=scPrep(SC_CLOSE[k], k);
+    for(const k in SC_EXTRA) o.extra[k]=scPrep(SC_EXTRA[k], k);
+    return o; })();
+
+  // ---- the moment: what is true just now for one company ----
+  const _sp={}, _sq={};
+  const scHour=()=>{ const h=W.hour; return h>=20.5 || h<5 ? 'nt' : h<11 ? 'am' : h<14 ? 'noon' : h<17.5 ? 'pm' : 'eve'; };
+  const scEra=()=>Y89() ? '89' : TODAY() ? 'nw' : Y29() ? '29' : '27';
+  function scNear(x, z){ const out=[], at=(p,r,tag)=>{ if(p && Math.hypot(p[0]-x,(p.length>2 ? p[2] : p[1])-z)<r) out.push(tag); };
+    at(W.wheelAt,900,'wheel'); at(W.carouselAt,500,'ride'); at(W.ballroom,700,'ball'); at(W.hipp,700,'show'); at(W.lighthouse,900,'light');
+    if(W.horseRig && !NOW()) at([W.horseRig.tx,0,W.horseRig.tz],900,'horse');
+    if(W.planeAt && Math.hypot(W.planeAt[0]-x,W.planeAt[2]-z)<1500) out.push('plane');
+    if(W.liner && Math.abs(W.liner.x-x)<2600) out.push('liner');
+    if(W.night>0.7 && !wlRM() && W.fwT!=null && WX.rain<0.2 && WX.fog<0.5) out.push('fire');
+    if(W.news29 && Y29()) out.push('news');
+    if(W.hall29) at(W.hall29,1100,'hall'); if(W.site27) at(W.site27,900,'site');
+    if(NOW() && z<300 && z>-80) out.push('casino');
+    return out; }
+  function scCtx(G, other){ pplPos(G.m[0],_sp); const hr=scHour(), wx=WX.tags, f=G.flags;
+    return {era:scEra(), place:G.where, hour:hr, wx, bond:G.bond, why:G.why, kid:!!G.kid, mood:G.mood, near:scNear(_sp.x,_sp.z), flags:f, G,
+      other:other ? [other.arc==='tiff'||other.arc==='cold' ? 'tiff' : null, other.bond==='sweet' ? 'sw' : null, other.kid ? 'fm' : null, other.ad.some(scOld) ? 'old' : null, other.arc==='close' ? 'close' : null].filter(Boolean) : null}; }
+  const SC_ALIAS={old:['27','29'], md:['89','nw'], sand:['beach','shore'], boards:['bw','rail','bench','pier'], day:['am','noon','pm'], dark:['eve','nt'], cp:['sw','wd']};
+  const SC_BOND={sweet:'sw', wed:'wd', pals:'pl', kin:'kn', work:'wk', par:'par'};
+  const scIn=(want, have)=>want.some(t=>{ const a=SC_ALIAS[t]; return Array.isArray(have) ? (a ? a.some(v=>have.includes(v)) : have.includes(t)) : (a ? a.includes(have) : t===have); });
+  const scFlag=(flags,f)=>flags[f]!=null && W.t-flags[f]<300;
+  // does the line fit the moment and the one who would say it? (0: no; otherwise the more it has to do with the moment the likelier)
+  function scFit(L, c, who, to){
+    if(L.kid ? !scKid(who) : scKid(who)) return 0;
+    if(!L.kid){ const mi=mindOf(who); if(!L.e.includes(mi.e)) return 0; if(L.sex && (L.sex==='f')!==mi.fem) return 0;
+      if(L.age && to && !scKid(to)){ const d=scAge(who)-scAge(to); if(L.age==='el' ? d<=0 : d>=0) return 0; } }
+    const C=L.c;
+    if(C.era && !scIn(C.era,c.era)) return 0;
+    if(C.place && !scIn(C.place,c.place)) return 0;
+    if(C.hour && !scIn(C.hour,c.hour)) return 0;
+    if(C.wx && !scIn(C.wx,c.wx)) return 0;
+    if(C.bond){ const b=SC_BOND[c.bond]; if(C.bond.includes('fm')){ if(!(to && scKid(to))) return 0; } else if(to && scKid(to)) return 0; else if(!scIn(C.bond,b)) return 0; }
+    else if(to && scKid(to) && !L.kid) return 0;   // (what is said to a child is written for a child)
+    if(C.why && !C.why.includes(c.why)) return 0;
+    if(C.near && !C.near.some(t=>c.near.includes(t))) return 0;
+    if(C.other && !(c.other && C.other.some(t=>c.other.includes(t)))) return 0;
+    if(C.after && !(c.after && C.after.some(t=>c.after.includes(t)))) return 0;
+    if(C.mood && !(C.mood[0]==='up' ? c.mood>0.5 : c.mood<-0.4)) return 0;
+    if(C.has && (C.has[0]==='kd')!==!!c.kid) return 0;
+    for(const f of L.needs) if(!scFlag(c.flags,f)) return 0;
+    for(const f of L.nots) if(scFlag(c.flags,f)) return 0;
+    return 1+1.3*L.n+(L.own ? 0.7 : 0); }
+  // one line from a pool for this speaker: never what this company has said, seldom what has just been heard anywhere
+  function scLine(pool, c, who, to, bias){ if(!pool) return null; const G=c.G; let t=0; const ok=[];
+    for(const L of pool){ let w=scFit(L, c, who, to); if(!w || G.said.includes(L.s)) continue;
+      if(SCN.recent.includes(L.s)) w*=0.08; if(bias) w*=bias(L); if(w>0){ ok.push([L,w]); t+=w; } }
+    if(!ok.length) return null; let v=Math.random()*t; for(const [L,w] of ok){ v-=w; if(v<=0) return L; } return ok[ok.length-1][0]; }
+
+  // ---- natures: what each tends to open with, how each answers, and who has the last word how ----
+  const SC_KIND={ 1:{gripe:3,see:2,ask:1,news:2,fret:1,gossip:2,memory:.5}, 2:{sweet:3,ask:2,see:2,fret:1,gossip:2,memory:1}, 3:{brag:4,ask:2,see:1,news:2,sweet:1},
+    4:{memory:3,sweet:2,see:2,gripe:1,fret:1}, 5:{see:3,news:3,memory:1,gripe:1,ask:.5}, 6:{fret:4,ask:1,news:2,gripe:1,gossip:1,see:1},
+    7:{ask:4,see:2,brag:1,sweet:1,gossip:1}, 8:{brag:2,gripe:2,ask:2,news:2,gossip:1,see:1}, 9:{see:3,memory:2,ask:1,sweet:1,news:1} };
+  // the answers there are to each kind of opening, and how much each nature leans to each (1 to 9, left to right)
+  const SC_STANCE={
+    ask:{yes:[1,4,3,1,1,1,5,2,3], no:[2,0,1,2,3,2,0,2,0], later:[3,1,1,3,2,3,0,1,2]},
+    see:{agree:[2,4,1,3,2,2,4,1,4], top:[1,0,4,0,2,0,1,3,0], shrug:[2,0,1,2,2,1,0,2,2]},
+    gripe:{soothe:[1,5,1,2,0,2,1,0,3], scold:[4,0,1,1,2,1,0,3,0], joke:[0,1,3,1,2,0,4,3,2]},
+    fret:{calm:[1,4,2,2,2,0,2,2,5], dismiss:[2,0,3,1,3,0,3,4,1], join:[2,1,0,3,0,5,0,0,0]},
+    brag:{admire:[1,4,1,2,0,2,4,0,3], doubt:[4,0,3,2,4,3,1,4,1]},
+    sweet:{warm:[1,5,3,4,1,3,4,1,4], shy:[3,0,0,2,3,2,0,1,1], tease:[1,0,2,0,1,0,2,4,1]},
+    news:{nod:[2,3,2,2,1,3,3,2,3], skeptic:[3,0,2,2,4,2,0,3,0], shrug:[1,1,1,2,1,0,2,1,3]},
+    gossip:{relish:[1,3,3,2,1,2,5,2,1], hush:[4,2,0,1,2,2,0,1,2], shrug:[0,0,1,2,2,0,0,2,3]},
+    memory:{fond:[2,5,2,5,1,3,3,1,4], dry:[2,0,2,0,4,1,1,4,1]} };
+  // how an answer leaves things between them, and what it sounds and looks like (the gesture's name, and how strongly it is felt)
+  const SC_VAL={yes:.5, no:-.5, later:-.1, agree:.3, top:-.25, shrug:-.15, soothe:.6, scold:-.7, joke:.15, calm:.5, dismiss:-.5, join:.1, admire:.6, doubt:-.5, warm:.8, shy:.2, tease:.05, nod:.3, skeptic:-.5, relish:.3, hush:-.3, fond:.6, dry:-.3,
+    glad:.4, huff:-.6, press:-.2, yield:.3, wry:.1};
+  const SC_CUE={ask:['call',.4], see:['stare',.6], gripe:['scold',.5], fret:['guard',.7], brag:['shrug',.7], sweet:['closer',.8], news:['stare',.4], gossip:['call',.5], memory:['closer',.5],
+    yes:['clap',.6], no:['shrug',.5], later:['shrug',.3], agree:['closer',.4], top:['shrug',.7], shrug:['shrug',.4], soothe:['closer',.7], scold:['scold',.75], joke:['clap',.4], calm:['closer',.5], dismiss:['shrug',.5],
+    join:['guard',.6], admire:['clap',.6], doubt:['shrug',.6], warm:['closer',.85], shy:['back',.3], tease:['clap',.4], nod:['stare',.3], skeptic:['shrug',.5], relish:['call',.6], hush:['scold',.4], fond:['closer',.6], dry:['shrug',.4],
+    glad:['clap',.5], huff:['scold',.7], press:['call',.6], yield:['shrug',.3], wry:['shrug',.4], tiff_a:['scold',1], tiff_b:['scold',.9], mend_a:['closer',.8], mend_b:['closer',.7], spot:['stare',.6],
+    hail:['call',.5], hail_r:['call',.4], thanks:['clap',.3], greet:['call',.3], retort:['scold',.7], caught:['back',.6], kid_ask:['clap',.6], kid_no:['scold',.4], kid_yes:['clap',.7]};
+  // after a kind answer, a cold one or one in between, the last word each nature tends to have
+  const SC_LAST={ pos:{glad:[2,4,3,3,2,3,4,2,4], wry:[1,0,1,1,2,0,1,2,1]},
+    neg:{huff:[4,1,2,3,1,2,1,4,0], press:[1,2,3,0,1,1,4,2,0], yield:[1,3,0,2,2,3,1,0,4], wry:[1,0,1,1,3,0,1,1,2]},
+    mid:{wry:[2,1,2,2,3,1,2,3,2], press:[1,1,3,0,0,1,4,2,0], glad:[0,2,1,1,0,1,2,0,2], yield:[1,1,0,1,1,2,0,0,2]} };
+  const scWeigh=(table, e, tilt)=>{ const w={}; for(const k in table) w[k]=table[k][e-1]*(tilt ? tilt(k) : 1); return w; };
+
+  // ---- one piece of talk, put together for one company ----
+  function scSpeakers(G){ return G.ad.filter(r=>r.gA); }
+  function scCompose(G, near){
+    const sp=scSpeakers(G); if(!sp.length) return null;
+    if(G.chem==null){ G.chem=1; if(G.ad.length>1){ const x=mindOf(G.ad[0]).e, y=mindOf(G.ad[1]).e; G.base=clamp(SC_CHEM[x][y]+SC_CHEM[y][x], -0.8, 0.7); G.mood=G.base; } }
+    const talk=r=>{ const m=mindOf(r); return [0,1,1.1,1.3,.7,.5,.9,1.4,1.1,.6][m.e]*(m.lt[0]==='E' ? 1.3 : .8)*(G.last===r ? .45 : 1); };
+    const pick=list=>{ let t=0; for(const r of list) t+=talk(r); let v=Math.random()*t; for(const r of list){ v-=talk(r); if(v<=0) return r; } return list[0]; };
+    const c=scCtx(G, near), script=[], beat=(q, L, to, grp)=>{ script.push({q, s:L.s, kind:L.kind, to, grp:grp||G, sets:L.sets}); return L; };
+    // falling out, and making it up
+    if(G.arc==='tiff' && sp.length>1){ const a=[...sp].sort((p,q)=>[0,3,0,2,3,1,1,1,4,0][mindOf(q).e]-[0,3,0,2,3,1,1,1,4,0][mindOf(p).e])[0], b=sp.find(r=>r!==a);
+      const L1=scLine(SC_L.extra.tiff_a, c, a, b), L2=L1 && scLine(SC_L.extra.tiff_b, c, b, a); if(!L1) return null;
+      beat(a,L1,b); if(L2) beat(b,L2,a); script.arc='tiff'; return script; }
+    if(G.arc==='mend' && sp.length>1){ const a=[...sp].sort((p,q)=>[0,1,4,1,1,1,3,3,0,4][mindOf(q).e]-[0,1,4,1,1,1,3,3,0,4][mindOf(p).e])[0], b=sp.find(r=>r!==a);
+      const L1=scLine(SC_L.extra.mend_a, c, a, b), L2=L1 && scLine(SC_L.extra.mend_b, c, b, a); if(!L1) return null;
+      beat(a,L1,b); if(L2) beat(b,L2,a); script.arc='mend'; return script; }
+    // a child wants something
+    if(G.kid && G.kid.gA && Math.random()<(sp.length>1 ? 0.22 : 0.4)){ const p=pick(sp), L1=scLine(SC_L.extra.kid_ask, c, G.kid, p);
+      if(L1){ beat(G.kid,L1,p); const st=scPickW(scWeigh(SC_STANCE.ask, mindOf(p).e), Math.random()), L2=scLine(SC_L.reply[st], c, p, G.kid);
+        if(L2){ beat(p,L2,G.kid); const L3=scLine(SC_L.extra[st==='yes' ? 'kid_yes' : 'kid_no'], c, G.kid, p); if(L3 && Math.random()<0.7) beat(G.kid,L3,p); }
+        return script; } }
+    const a=pick(sp), ma=mindOf(a), others=sp.filter(r=>r!==a), b=G.kid && G.kid.gA && (!others.length || Math.random()<0.18) ? G.kid : others.length ? pick(others) : null, mb=b && !scKid(b) ? mindOf(b) : null;
+    if(!b) return null;
+    // the opening: by their nature, and by what the moment offers
+    const K=SC_KIND[ma.e], lt=ma.lt, kw=k=>(K[k]||0.25)*(k==='sweet' ? 1+0.5*G.mood : k==='gripe' ? 1-0.3*G.mood : 1)*(k==='see' && lt[1]==='S' ? 1.3 : 1)*((k==='memory'||k==='news') && lt[1]==='N' ? 1.3 : 1)*
+      ((k==='fret'||k==='gripe') && lt[3]==='J' ? 1.2 : 1)*(k==='ask' && lt[3]==='P' ? 1.25 : 1);
+    const L1=scLine(SC_L.open, c, a, b, L=>kw(L.kind)); if(!L1) return null;
+    beat(a,L1,b);
+    if(scKid(b) || !SC_STANCE[L1.kind]){ const L2=scKid(b) && (scLine(SC_L.extra['kr_'+L1.kind], c, b, a) || scLine(SC_L.extra.kid_r, c, b, a)); if(L2 && Math.random()<0.7) beat(b,L2,a); return script; }
+    // the answer: by the other's nature, and by how they are getting on
+    const tilt=k=>Math.max(0.15, 1+0.55*G.mood*Math.sign(SC_VAL[k]))*(mb.lt[2]==='F' ? (SC_VAL[k]>0 ? 1.25 : .8) : (SC_VAL[k]>0 ? .85 : 1.2));
+    const W1=scWeigh(SC_STANCE[L1.kind], mb.e, tilt); let st=null, L2=null;
+    for(let k=0;k<4 && !L2;k++){ st=scPickW(W1, Math.random()); if(!st) break; L2=scLine(SC_L.reply[st], c, b, a); if(!L2) delete W1[st]; }
+    if(!L2) return script;
+    beat(b,L2,a);
+    if(L1.kind==='ask' && L1.sets.length){ script[0].sets=[]; script[1].sets=st==='yes' ? L1.sets : st==='no' ? L1.sets.map(f=>f+'_no') : []; }
+    // the last word
+    if(st!=='join' && Math.random()<0.72){ const v=SC_VAL[st], cls=v>0.25 ? 'pos' : v<-0.25 ? 'neg' : 'mid', W2=scWeigh(SC_LAST[cls], ma.e, k=>k==='glad' && cls==='mid' && st!=='shy' ? 0 : 1), cl=scPickW(W2, Math.random()), L3=cl && scLine(SC_L.close[cl], (c.after=[st, cls, L1.kind], c), a, b);
+      if(L3) beat(a,L3,b); }
+    return script; }
+  // Someone from the company beside them is drawn in: gossip that is overheard gets an answer; a stranger is asked the way or the time.
+  function scAcross(G, N, script){ if(!N || N.live || !script.length) return;
+    const first=script[0], c=scCtx(N, G), nb=scSpeakers(N); if(!nb.length) return;
+    if(first.kind==='gossip'){ const hot=nb.find(r=>[8,1,3,6].includes(mindOf(r).e)); if(!hot || Math.random()>0.5) return;
+      const L=scLine(SC_L.extra.retort, c, hot, first.q); if(!L) return;
+      script.push({q:hot, s:L.s, kind:'retort', to:first.q, grp:N});
+      const L2=scLine(SC_L.extra.caught, scCtx(G, N), first.q, hot); if(L2) script.push({q:first.q, s:L2.s, kind:'caught', to:hot, grp:G});
+      script.across=N; } }
+  function scHail(G, N){ const a=scSpeakers(G)[0], nb=scSpeakers(N); if(!a || !nb.length) return null;
+    const b=nb[Math.floor(Math.random()*nb.length)], c=scCtx(G, N), script=[], both=G.still && N.still;
+    const L1=scLine(SC_L.extra[both ? 'hail' : 'greet'], c, a, b); if(!L1) return null;
+    script.push({q:a, s:L1.s, kind:L1.kind, to:b, grp:G});
+    const L2=scLine(SC_L.extra[both ? 'hail_r' : 'greet'], scCtx(N, G), b, a); if(L2) script.push({q:b, s:L2.s, kind:L2.kind, to:a, grp:N});
+    if(both && L2){ const L3=scLine(SC_L.extra.thanks, c, a, b); if(L3) script.push({q:a, s:L3.s, kind:'thanks', to:b, grp:G}); }
+    script.across=N; return script; }
+
+  // ---- the body: a gesture toward whoever is spoken to; and company that stops, stops together ----
+  // (until: the moment a stop they are all making together ends; a gesture made within it ends with it, so nobody walks on alone.
+  //  One who is sitting only half turns: a shrug or a look.)
+  function scAct(q, name, dur, ax, az, toBird, until){ if(q.pose===2 || q.pose===7) name=name==='shrug' ? 'shrug' : 'stare';
+    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6) return false;
+    if(q.act && W.t<q.act.t1 && !q.act.scene) return false;
+    const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0, t1=until!=null ? until : now+dur; if(t1<=now+0.05) return false;
+    q.act={id:A.id, t0:now, t1, dl, ax, az, sp:toBird ? 0 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
+  const scHeld=r=>{ const a=r.act; return a ? a.dl+clamp(Math.min(W.t,a.t1)-a.t0, 0, a.t1-a.t0) : 0; };
+  const scBusy=r=>!!(r.act && W.t<r.act.t1+0.25);
+  // (g_mind.js calls this when one of a company does something about the bird: the others will have to wait for them)
+  function sceneHeld(q){ const G=q.grp; if(!G || G.still) return; if(!SCN.sync.includes(G)) SCN.sync.push(G); if(G.live) G.live.stop=true; }
+  function scSync(){ const S=SCN;
+    for(let i=S.sync.length-1;i>=0;i--){ const G=S.sync[i]; if(G.m.some(scBusy)) continue;
+      let most=0; for(const r of G.m) most=Math.max(most, scHeld(r));
+      let even=true;
+      for(const r of G.m){ const lag=most-scHeld(r); if(lag>0.06){ even=false; const o=G.m.find(x=>x!==r && most-scHeld(x)<=0.06)||G.m[0]; pplPos(o,_sq); scAct(r, 'stare', lag, _sq.x, _sq.z); } }
+      if(even) S.sync.splice(i,1); } }
+  // how near they keep: eased to where it should be, and handed to the picture only while it moves
+  function scSpace(G){ const want=G.arc==='cold'||G.arc==='tiff' ? 1.75 : G.arc==='close' ? 0.88 : 1; if(G.wide===want && !G.moving) return; G.want=want; if(!G.moving){ G.moving=true; SCN.move.push(G); } }
+  function scMove(dt){ const S=SCN;
+    for(let i=S.move.length-1;i>=0;i--){ const G=S.move[i], d=G.want-G.wide, step=Math.sign(d)*Math.min(Math.abs(d), dt*0.28); G.wide+=step;
+      for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || (G.still && G.where!=='rail')) continue;
+        r.dv=G.still ? [0, 9*(G.wide-1)] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
+      if(Math.abs(G.want-G.wide)<1e-3){ G.wide=G.want; G.moving=false; S.move.splice(i,1); } } }
+
+  // ---- saying it ----
+  const scPos=q=>{ const rec={}; return ()=>{ pplPos(q,rec); return [rec.x, rec.y+52*q.sc, rec.z]; }; };
+  const scDist=q=>{ pplPos(q,_sq); const E=acEar; return Math.hypot(_sq.x-E.x, _sq.y+34-E.y, _sq.z-E.z); };
+  const scBank=q=>acCasting.voices[acCasting.actor(q,mindOf(q)).preset][0];
+  function scBird(q, reach){ pplPos(q,_sq); for(const B of W.birds){ if(!B || !B.r) continue; const d=Math.hypot(B.r.x-_sq.x, B.r.z-_sq.z), up=B.r.y-_sq.y;
+      if(B.mode!=='air' ? d<reach && up<70 : d<reach*0.6 && up<60) return B; } return null; }
+  function scSay(sc){ const b=sc.script[sc.i], q=b.q, d=scDist(q), cue=SC_CUE[b.kind]||['none',.4], S=SCN;
+    sc.d=d; sc.b=sc.v=null; sc.t0=W.t; sc.read=1.0+0.052*b.s.length; sc.gap=0.22+0.4*Math.random();
+    const G=b.grp; G.last=q; if(!G.said.includes(b.s)) G.said.push(b.s); if(G.said.length>60) G.said.shift();
+    S.recent.push(b.s); if(S.recent.length>36) S.recent.shift();
+    for(const f of b.sets||[]) G.flags[f]=W.t;
+    // the gesture, toward whoever it is said to (those who are walking keep walking, unless this is a thing they have stopped for)
+    if((G.still || sc.stopped) && b.to){ const len=clamp(sc.read,1.6,4.2), g=cue[0]==='back'||cue[0]==='none' ? 'shrug' : cue[0];
+      pplPos(q,_sq); const qx=_sq.x, qz=_sq.z; pplPos(b.to,_sp);
+      scAct(q, g, len, _sp.x, _sp.z, false, sc.stopped ? sc.until : null);
+      for(const r of new Set([b.to, ...(sc.stopped ? G.m : [])])) if(r!==q) scAct(r, 'stare', len, qx, qz, false, sc.stopped ? sc.until : null); }
+    const kid=scKid(q), voiced=!kid && acSpeech.mode===0 && W.au && !W.mute && acSpeech.has(scBank(q), b.s);
+    let via='text';
+    // the nearest talk to the ear is given the full voice (lips, hands, the words to read); the rest comes by the air
+    const lead=!S.live.some(o=>o!==sc && o.d<d-1);
+    if(d<255 && lead && !acSpeech.busy){ sc.b=sayAt(scPos(q), b.s, sc.read+1.2, d<175 ? 'ppl' : 'mut', 'sc:'+q.speakerId, q, {act:cue[0]==='none' ? null : cue[0], intensity:cue[1]});
+      if(sc.b && acSpeech.owns(sc.b)) via='voice'; }
+    if(via==='text' && voiced){ sc.v=acAir.say(q, b.s, cue[0]==='none' ? null : cue[0], cue[1]); if(sc.v) via='air'; }
+    if(!sc.b && d<215 && (via==='air' || kid || !voiced)) sc.b=sayAt(scPos(q), b.s, sc.read+0.6, d<160 && via!=='text' ? 'ppl' : 'mut', 'sc:'+q.speakerId, q, {silent:true});
+    sc.via=via; S.stat.lines++; S.stat[via==='voice' ? 'voiced' : via]++;
+    S.log.push({t:+W.t.toFixed(2), g:G.id, bond:G.bond, why:G.why, arc:G.arc, who:q.speakerId, e:kid ? 0 : mindOf(q).e, fem:scFem(q), kid, kind:b.kind, s:b.s, via, d:Math.round(d)}); if(S.log.length>80) S.log.shift(); }
+  function scEnd(sc, broke){ const S=SCN, G=sc.G, i=S.live.indexOf(sc); if(i>=0) S.live.splice(i,1);
+    for(const g of new Set(sc.script.map(b=>b.grp))) g.live=null; if(sc.script.across) sc.script.across.live=null;
+    const mi=G.ad.map(mindOf), talky=mi.some(m=>m.lt[0]==='E') ? 1 : 1.5;
+    G.next=W.t+(broke ? R1(9,16) : R1(11,30)*talky); if(sc.script.across) sc.script.across.next=W.t+R1(14,30);
+    if(broke){ S.stat.broke++; return; }
+    S.stat.scenes++; G.n++;
+    // how it went moves how they are getting on, and that moves the story on
+    let dm=0; for(const b of sc.script.slice(0,sc.i)) dm+=(SC_VAL[b.kind]||0)*(b.grp===G ? 0.55 : 0);
+    if(sc.script.arc==='tiff'){ G.arc='cold'; G.arcT=W.t+R1(22,44); G.next=G.arcT; G.mood=-1.2; S.stat.tiffs++; if(!S.arcs.includes(G)) S.arcs.push(G); }
+    else if(sc.script.arc==='mend'){ G.arc='easy'; G.mood=0.5; G.flags.made=W.t; S.stat.mends++; }
+    else { G.mood=clamp((G.mood+dm)*0.9+0.1*G.base, -2, 2);
+      if(G.ad.length>1 && G.bond!=='work' && G.mood<-1.05){ G.arc='tiff'; G.next=W.t+R1(3,7); G.arcT=W.t+24; if(!S.arcs.includes(G)) S.arcs.push(G); }
+      else if(G.mood>1.15 && (G.bond==='sweet'||G.bond==='wed')) G.arc='close';
+      else if(G.arc==='close' && G.mood<0.6) G.arc='easy'; }
+    scSpace(G); }
+  // one frame of one piece of talk: false when it is over
+  function scRun(sc, dt){ const S=SCN, b=sc.script[sc.i];
+    if(sc.wait>0){ sc.wait-=dt; if(sc.wait>0) return; }
+    if(!sc.said){
+      // a bird on the ground close by is noticed: they break off (and one who minds such things may say so)
+      const bird=scBird(b.q, 92);
+      if(bird || sc.stop || sc.G.m.some(r=>r.act && !r.act.scene && W.t<r.act.t1)){ if(bird && !sc.stop && sc.i>0 && Math.random()<[0,.5,.2,.2,.3,.3,.7,.2,.5,.1][mindOf(b.q).e||9]){ const L=scLine(SC_L.extra.spot, scCtx(sc.G), b.q, null);
+          if(L){ scAct(b.q, 'stare', 2.4, bird.r.x, bird.r.z, true); sayAt(scPos(b.q), L.s, 3, 'ppl', 'sc:'+b.q.speakerId, b.q, {act:'stare', intensity:.6}); S.stat.spotted++; S.log.push({t:+W.t.toFixed(2), g:sc.G.id, who:b.q.speakerId, kind:'spot', s:L.s, via:'voice', d:Math.round(scDist(b.q))}); } }
+        scEnd(sc, true); return; }
+      if(scDist(b.q)>640){ scEnd(sc, true); return; }
+      scSay(sc); sc.said=true; return; }
+    // is the line over?
+    const el=W.t-sc.t0, over=sc.via==='voice' ? (el>0.5 && !acSpeech.owns(sc.b)) || el>9 : sc.via==='air' ? sc.v.gone || el>9 : el>sc.read;
+    if(!over) return;
+    sc.i++; sc.said=false; sc.wait=sc.gap+(sc.via==='text' ? 0 : 0.1);
+    if(sc.i>=sc.script.length) scEnd(sc, false); }
+
+  // ---- who talks next ----
+  // A falling-out runs its course whether or not anyone is listening. Unheard, the quarrel blows over, and the making-up
+  // happens without a word: nobody is left walking apart for good because the ear moved on.
+  function scArcs(){ const S=SCN;
+    for(let i=S.arcs.length-1;i>=0;i--){ const G=S.arcs[i];
+      if(G.arc==='cold'){ if(W.t>G.arcT){ G.arc='mend'; G.arcT=W.t+16; G.next=W.t; } }
+      else if(G.arc==='tiff' || G.arc==='mend'){ if(!G.live && W.t>G.arcT){ G.mood=G.arc==='mend' ? 0.3 : -0.5; G.arc='easy'; scSpace(G); S.arcs.splice(i,1); } }
+      else S.arcs.splice(i,1); } }
+  const _sg=new Set();
+  function sceneTick(dt){ const S=SCN;
+    for(const sc of [...S.live]) scRun(sc, dt);
+    if(S.move.length) scMove(dt);
+    S.t-=dt; if(S.t>0) return; S.t=0.3;
+    if(S.sync.length) scSync();
+    if(S.arcs.length) scArcs();
+    if(!W.on || W.cover || IN.room || IN.ph || GATE.ph || (W.don && W.don.talk) || !S.groups.length || !acEar.ok) return;
+    const E=acEar, cand=[]; _sg.clear();
+    for(const [ox,oz] of [[0,0],[280,0],[-280,0],[0,280],[0,-280]]) for(const q of attention.around(E.x+ox,E.z+oz)){ const G=q.grp; if(!G || _sg.has(G)) continue; _sg.add(G);
+      const d=scDist(G.m[0]); if(d>560) continue; G.d=d;
+      if(G.live || W.t<G.next || !G.m[0].gA || G.m.some(scBusy) || scBird(G.m[0], 92)) continue;
+      cand.push(G); }
+    if(!cand.length || S.live.length>=3) return;
+    cand.sort((p,q)=>p.d-q.d);
+    // the company nearest the ear talks first; the others take their turn by nearness and chance (a quarrel under way is not left hanging)
+    const near=cand[0].d<255 && !S.live.some(o=>o.d<255) ? cand[0] : null;
+    let G=near;
+    // (where words are clear, one company at a time: two conversations on top of each other are no conversation at all)
+    const clear=S.live.some(o=>o.d<255);
+    if(!G){ if(Math.random()>0.5) return; let t=0; for(const g of cand) t+=(g.w=clear && g.d<255 ? 0 : Math.pow(airGain(g.d),1.5)*(g.arc==='tiff'||g.arc==='mend' ? 6 : 1)); if(t<=0) return; let v=Math.random()*t; for(const g of cand){ v-=g.w; if(v<=0){ G=g; break; } } if(!G) G=cand[0]; }
+    // the company beside them, if there is one near enough to be spoken of or to
+    let N=null, nd=150; pplPos(G.m[0],_sp); const gx=_sp.x, gz=_sp.z;
+    for(const g of _sg){ if(g===G || g.live) continue; pplPos(g.m[0],_sq); const dd=Math.hypot(_sq.x-gx,_sq.z-gz); if(dd<nd){ nd=dd; N=g; } }
+    let script=null;
+    if(N && nd<70 && W.t>=N.next && G.arc!=='tiff' && G.arc!=='mend' && Math.random()<0.14) script=scHail(G, N);
+    if(!script){ script=scCompose(G, N && nd<150 ? N : null); if(script && N && nd<95) scAcross(G, N, script); }
+    if(!script || !script.length){ G.next=W.t+R1(6,12); if(G.said.length>6) G.said.splice(0, G.said.length>>1); return; }
+    if(script.across){ S.stat.across++; script.across.live=true; }
+    const sc={G, script, i:0, wait:0.15+0.3*Math.random(), said:false, d:G.d, stopped:false};
+    // those who are walking stop for a falling-out and for making it up
+    const stop=!G.still && !!script.arc;
+    if(stop){ let dur=0.6; for(const b of script) dur+=1.5+0.052*b.s.length; dur=Math.min(dur, 11); G.stopT=W.t; sc.stopped=true; sc.until=W.t+dur;
+      const [a,b2]=[script[0].q, script[0].to]; pplPos(a,_sp); const ax=_sp.x, az=_sp.z; if(b2) pplPos(b2,_sq);
+      for(const r of G.m){ const tx=r===a && b2 ? _sq.x : ax, tz=r===a && b2 ? _sq.z : az; scAct(r, 'stare', dur, tx, tz); } }
+    G.live=sc; S.live.push(sc);
+    // their recordings are sent for now, so each line is ready when its turn comes
+    if(acSpeech.mode===0 && W.au && !W.mute) for(const b of script) if(!scKid(b.q)){ const bank=scBank(b.q); if(acSpeech.has(bank,b.s)) acSpeech.clip(bank,b.s).catch(()=>{}); } }
+  const acScene={ get busy(){ return SCN.live.length>0; },
+    get status(){ const S=SCN, by={}; for(const G of S.groups) by[G.bond]=(by[G.bond]||0)+1; return {companies:S.groups.length, inCompany:S.groups.reduce((n,G)=>n+G.m.length,0), by, talking:S.live.length, ...S.stat}; },
+    get log(){ return SCN.log; } };
 // Original 1927 figure studies. Dimensions in centimetres, +Z forward.
 // One merged surface per moving part. Every instance owns its material and buffers.
 const acFigure=(()=>{
@@ -132552,6 +134342,11 @@ const acFocus=(()=>{
   #acw .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f3e3c0;border:3px solid #141016;}
   #acw .pads{position:absolute;right:18px;bottom:22px;display:none;gap:10px;align-items:flex-end;pointer-events:auto;}
   #acw .pads button{min-width:66px;min-height:66px;border-radius:50%;font-size:14px;touch-action:none;}
+  /* where the ear is, when it is away from the bird: a small ring in the middle of the picture */
+  #acw .ear{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6), inset 0 0 0 1.5px rgba(20,16,22,.4);opacity:0;pointer-events:none;}
+  #acw .ear i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6);}
+  #acw .ear.hear{animation:acwear 1.2s ease-in-out infinite;} @keyframes acwear{50%{transform:scale(1.22);}}
+  #acw.covered .ear{display:none;}
   #acw.touch .stick, #acw.touch .pads{display:flex;} #acw.touch .stick{display:block;}
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
@@ -132567,7 +134362,7 @@ const acFocus=(()=>{
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
-      <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
+      <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
@@ -132605,7 +134400,7 @@ const acFocus=(()=>{
     W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
-  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am');
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(WX.name ? ' · '+WX.name : '');
     if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
@@ -132665,7 +134460,7 @@ const acFocus=(()=>{
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
-    buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); attention.build(); buildChairs();
@@ -132716,11 +134511,17 @@ const acFocus=(()=>{
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
       LUX.force=S.force; LUX.live=S.live; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
     W.saved=null; W.built=false; gateReset(); W.era='1927'; reset();
-    if(W.hud){ W.hud.remove(); W.hud=null; }
+    if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
     state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
     try{ MENU_MUSIC.sync && MENU_MUSIC.sync(0.3); }catch(_){}
   }
+
+  // The ring that shows where the ear is: nothing while it is by the bird, clearer the farther off it rests.
+  function earMark(){ const el=W.earEl||(W.earEl=W.hud && W.hud.querySelector('.ear')); if(!el) return;
+    const on=W.au && !W.mute && acSpeech.mode!==2 && !IN.room && !IN.ph && !GATE.ph && acEar.landed && me().mode!=='air', o=on ? 0.62*clamp((acEar.far-90)/150,0,1) : 0;
+    if(Math.abs(o-(W.earO||0))>0.02 || (o===0 && W.earO)){ W.earO=o; el.style.opacity=o.toFixed(2); }
+    const hear=o>0 && (acSpeech.busy || acScene.busy); if(hear!==!!W.earHear){ W.earHear=hear; el.classList.toggle('hear',hear); } }
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
@@ -132731,12 +134532,12 @@ const acFocus=(()=>{
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
+    wxTick(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     acFocus.tick(B.r);
-    bubTick(dt); findsTick(dt); mindTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
-    audTick(dt); hudClock(); updateParticles(dt);
+    audTick(dt); hudClock(); earMark(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;
     crowdView.tick();
     luxRender();
@@ -132769,7 +134570,7 @@ const acFocus=(()=>{
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },
