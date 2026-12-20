@@ -175,6 +175,40 @@ A lying figure breathes but does not lean or sway. The close-up face and the out
 
 `check-figure.mjs` builds every kind in both builds and runs six gestures on each. Whether the movement looks alive is a judgment for eyes: frame-by-frame clips were made of a walker, a stander, six reactions and a speaker, before and after. The recorder holds the page's animation frames and releases one for each picture with a clock that moves a twentieth of a second, so a clip plays at the game's true speed on any machine. A first recorder that only waited for a frame and then took a picture let several game steps pass per picture; a 2.6 second gesture came out a third of a second long.
 
+### A drawn figure, not a turned one
+
+The steward found the people blocky and pointed to poster drawing of about 1900 and to a living illustrator in that line: long S-curves, cloth and hair in folds and locks, a contour that swells and thins, flat colour modelled softly. The figure was reworked in that manner. No work was copied.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Light and shade | the kit's two flat tones with a hard edge | one soft turn from light to shade, a little darker where the form turns from the eye (`pplTone`; the same shadow colours as the rest of the town) |
+| Contour | the kit's line: one width, with small random nicks | the people's own (`PPL_CONTOUR`): heavier under a form and on the side away from the light, finer in the light, swelling and thinning slowly along a limb, finest at the hands and the face |
+| Inner lines | none | drawn in the colour pass (`pplInk`): strands in the hair, a line in each fold of a skirt, a few strokes up from a shirt's hem, trouser creases, gathers above a belt. They fade out between 140 and 260 units from the camera |
+| Skirts | a cone | cloth in seven folds that deepen to the hem; the hem rises and falls with them (`F.drape`) |
+| Shirts worn out | a turned post with a ruled hem | smooth over the chest, a few soft folds below, an uneven hem (`neoTop`); far off it is the plain form again |
+| Hair | a cap and blobs | a cap grown from a hairline (`F.shell`) with locks that taper to a point (`F.lock`): curls on the cheek for a bob, a tail in an S, long hair in three locks behind and one forward over the shoulder; hanging hair moves in the air |
+| Hats of 1927 | a cylinder and a disc | a bell cloche with an uneven brim; a felt hat with a curled brim and a pinched crown |
+| Shoulders, limbs | square shoulders, straight pipes | sleeve heads that slope into the arm; a thigh fullest below the hip; an upper arm with its muscle; a woman's chest under her top (not in 1927, when a frock was cut flat) |
+| Standing | upright, arms straight down | the back is a long S from the side; the weight is well onto one leg with the hip out and the shoulders tipped against it; the elbows are eased and never both alike |
+
+The inner lines need to know what kind of line a surface carries. There was no vertex attribute left for it (WebGL allows 16), so the kind rides in the colour slot as sixteenths: slot 8 with line 1 is stored as 8.0625. Kinds: 1 hair on a head, 2 hair that hangs, 3 skirt folds, 4 and 5 trouser creases (his and hers), 6 gathers above a belt, 7 a shirt's hem. The skirt's folds and the lines in them come from one formula written twice, in `F.drape` and in `pplInk`; change both or the lines leave the folds.
+
+Things that went wrong on the way and are now rules:
+
+- A shirt worn out is an oval in plan and the legs under it are two round tubes side by side, so the tubes touch the cloth at the front corners long before they touch it at the side. Shorts are drawn in at the top and a T-shirt hangs a little deeper at the hem than at the chest.
+- The top of a thigh is inside the pelvis. It turns with the hips and takes no part in the leg's swing, or it comes through the cloth on a stride or a shifted stance.
+- A line whose position is found with `fract` must take its width from the unwrapped number, or a dash appears at every wrap.
+- Darkening toward the edge of a form must use the plain facing, not its absolute value, or coarse facets just past the edge come out as dark specks.
+
+Cost at the most crowded stretch of the boardwalk, the version before this against this one, on the test machine (software drawing):
+
+| Year | Triangles a frame, before | After | Frame time, before | After |
+| --- | ---: | ---: | ---: | ---: |
+| 1927 | 1.89 million | 2.01 million | 497 and 523 ms | 549 and 550 ms |
+| today | 2.12 million | 2.23 million | 507 and 524 ms | 558 ms |
+
+One person, at full quality: the woman of 1927 went from 2,743 triangles to 2,953 in the ordinary build and from 9,284 to 9,812 in the fine one; the man from 2,279 to 2,562 and from 7,468 to 8,226. Folds, locks and curved limbs were first built with about a fifth more triangles; a trim of what cannot be seen (fewer points round cloth and hats, plain shirts far off) took half of that back. The first of the two "after" times for 1927 was taken before the trim, the second after; for today only the time after the trim is given (before it: 618 ms). The machine's own run-to-run difference is about 5 per cent. A telephone's graphics chip was not measured.
+
 ### Recording banks
 
 | Bank | First voice | Second voice | First share | Speed | Enneagram types |
