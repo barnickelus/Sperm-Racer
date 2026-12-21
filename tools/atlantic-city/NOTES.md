@@ -63,7 +63,9 @@ Learned
 - My test server in the scratch folder does not survive a container restart; start it again.
 
 Open
-- The steward has not yet tried it; whether it goes to main is his to say.
+- Put live on main at the steward's word the same day (commit 42d9820). The live page matched the
+  build byte for byte, the Pages deployment succeeded, and the live load-and-play and voice tests
+  ran with no errors. He has not yet said how it plays.
 - The quoting and naming limits above are his to confirm or change.
 - None of the roughly 600 new lines has a recorded voice; they are words in bubbles.
 - People vanish at the foot of the boardwalk when they leave the sand (no stairs walked); swimmers
