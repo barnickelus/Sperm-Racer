@@ -48619,6 +48619,7 @@ function drawDial(dial, pend){
 const HW=22;                                       // road half-width
 const FEL_ON=!/[?&]felicia=0\b/.test(location.search);   // Felicia as re-dressed (see FELICIA — NIGHTFALL IN THE SEWING BOX); ?felicia=0 is the course as it stood
 const SERA_WASTE=!/[?&]seraphina=0\b/.test(location.search);   // Seraphina as a wasteland (see SERAPHINA — LAST GAS); ?seraphina=0 is Seraphina exactly as she stands
+const SERA_WAR=SERA_WASTE && !/[?&]seraphina=1\b/.test(location.search);   // ...and the wasteland taken further (see SERAPHINA — THE ROAD WAR); ?seraphina=1 is the wasteland as LAST GAS built it
 const SIENNA_ON=!/[?&]sienna=0\b/.test(location.search);   // Sienna at sundown (see SIENNA — SLACK WATER AT SUNDOWN); ?sienna=0 is Sienna exactly as she stands
 const ROSALIE_ON=!/[?&]rosalie=0\b/.test(location.search);   // Rosalie pulled in her colour blocks at sundown (see ROSALIE — SUNDOWN AT SALT POINT); ?rosalie=0 is Rosalie exactly as she stands
 const NAMIE_ON=!/[?&]namie=0\b/.test(location.search);   // Namie in cherry season (see NAMIE — CHERRY SEASON in the WOODBLOCK KIT); ?namie=0 is Namie exactly as she stands
@@ -48667,12 +48668,16 @@ const TRACKS=[
    // (SERA_WASTE, the wasteland: hot air that swims over the pan, a thin deep air that goes to the colour of the sky's foot and
    //  lights up toward the sun, a low ochre dust, and the fires' light on the racers on the beat: wsAir; the storm comes on over
    //  the race. Without SERA_WASTE, as she stands.)
-   lux:SERA_WASTE ? {bloom:0.85, thr:1.0, heat:0.6, heatNear:110, heatFar:560, aer:0.2, aerH:140, aerDen:0.0007, aerCol:0xf2b274, aerZen:0xeea060,
+   // (SERA_WAR, the road war over it: the storm and the hour are in the set's own air (WR_AIR), so the lens keeps only the heat, a low dust
+   //  and the fires' light on the racers: warAir)
+   lux:SERA_WAR ? {bloom:0.8, thr:1.0, heat:0.6, heatNear:110, heatFar:560, aer:0, mist:0.12, mistH:4, mistDen:0.0028, mistCol:0xe8a060, mistWisp:0.9, mistScale:0.018, mistRise:0.7, mistGlow:0.6,
+        lit:0.3, litCol:0xffa050}
+      : SERA_WASTE ? {bloom:0.85, thr:1.0, heat:0.6, heatNear:110, heatFar:560, aer:0.2, aerH:140, aerDen:0.0007, aerCol:0xf2b274, aerZen:0xeea060,
         aerSun:0.5, aerSunP:8, aerSky:0, mist:0.14, mistH:4, mistDen:0.0025, mistCol:0xe8924c, mistWisp:0.85, mistScale:0.018, mistRise:0.7, mistGlow:0.6,
         lit:0.3, litCol:0xffa050}
       : {bloom:1.0, mist:0.42, mistH:8, mistDen:0.004, mistAir:0.0001, mistCol:0x7a4f86, mistWisp:0.7, mistScale:0.025, mistRise:0.4, mistGlow:1.2,
         aer:0.4, aerH:60, aerDen:0.0012, aerCol:0x4a4274, heat:0.25, heatNear:120, heatFar:520, lit:0.45, litCol:0xff8aa8},
-   air:SERA_WASTE ? wsAir : (S,X)=>{ const br=0.5+0.5*Math.sin(S.t*1.15);
+   air:SERA_WAR ? warAir : SERA_WASTE ? wsAir : (S,X)=>{ const br=0.5+0.5*Math.sin(S.t*1.15);
      X.mistDen=0.003+0.0026*br; X.mistH=7+2.5*br; X.mistGlow=1.0+0.9*S.down; X.mistCol=luxMix(0x7a4f86,0xd06a90,0.5*S.down); X.lit=0.35+0.3*S.down+0.5*S.boost; },
    critters:[0.14], pills:[0.35,0.72],
    ctrl:[[420,8,-40],[300,26,-360],[0,46,-460],[-300,34,-340],[-420,14,40],[-220,22,300],[-40,32,170],[180,28,360],[360,18,240]]},
@@ -51370,6 +51375,642 @@ function wsAir(S,X){ const st=fSm(0.1,0.95,S.u), o=1-S.tunnel;
   X.heat=(0.6-0.15*st)*o; X.aer=0.2+0.08*st; X.aerSun=(0.5-0.2*st)*o; X.aerCol=luxMix(0xf2b274,0xec9258,st); X.aerZen=luxMix(0xeea060,0xdc7a40,st);
   X.mist=(0.14+0.1*st)*o+0.28*S.tunnel; X.mistCol=luxMix(0xe8924c,0xd46a34,st); X.mistGlow=0.6+1.0*S.tunnel;
   X.bloom=0.85+0.12*S.down; X.lit=0.28+0.22*S.down+0.35*S.boost; X.litCol=luxMix(0xffb060,0xff7a30,S.down); }
+
+/* ============== SERAPHINA — THE ROAD WAR (the wasteland, second dressing) ============== *
+ * Seraphina's wasteland taken further, behind SERA_WAR (?seraphina=1 is the wasteland exactly as LAST GAS, above, builds it;
+ * ?seraphina=0 the course before either). In one sentence: a war for the last fuel on a dead seabed, run under a storm that comes
+ * closer every lap: out of the fort at Last Gas into a furnace, past the refinery, into the wall of dust, down the ribs and
+ * through the throat of a thing that died there, out among the ships the sea left behind, and home to the fort under a red sky.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED: the same road, pipe, pads, ramps and smashables as LAST GAS, off the same numbers;
+ *    the land's shape (wsField, wsH, wsLand: its carved corridor, its cleared sight lines) and the tight turns' chevrons and kerbs
+ *    are LAST GAS's own, called, not copied. Nothing here draws from Math.random but object ids, and those run in mcpIsolate.
+ *  · THREE SKIES, ONE LAP (wrSky, wrEnv). The furnace: petrol blue over a white-gold horizon and a huge low sun (the second colour the
+ *    course never had: the red rock and the black road stand up against it). The storm: a wall of dust that stands in the world
+ *    (a front at uFront.x), so it grows as you drive at it, closes over you, and shows its open side behind you; plum black
+ *    inside over an ember horizon, with lightning. The dusk: blood red over black. Over the race the front comes east (it takes
+ *    a fifth of the first lap, a third of the second, over half of the last) and breaks on the way home.
+ *  · THE AIR IS THE SAME STORM (WR_AIR, in every material of the set): what stands behind the front dissolves into its dust by how much
+ *    of the way to it lies inside, and what stands in it has lost the sun. The racers are lit apart, and stay lit.
+ *  · A CAMERA THAT RIDES 22 UP sees nothing under 22 tall against the sky: every piece of the verge is 26 to 60, a dark shape or
+ *    a flag of colour on the horizon, close to the road, and none of it on the inside of a tight turn or in front of a chevron.
+ *  · LANDMARKS, in order: the refinery's stacks (0.06), the telegraph, the ribs and the skull over the pipe (0.36), the ship
+ *    HIGH TIDE (0.58), the harbour cranes (0.65), the engine in the sand (0.75), the fort and its standing letters (0.88).
+ *  · THE CONVOY: three rigs on a track of their own outside the road (wrPath), always a little ahead of you: they touch nothing.
+ *  · THE RECORD: the stacks, the rigs, the engine's headers and the skull's eyes fire with song.lights; its flames and
+ *    landings throw the lightning. With another record on, the bar's beat does it.
+ * Every name and line is the game's own; no vehicle, sign, person or mark is anybody else's.
+ * ---------------------------------------------------------------------------------- */
+const WR={ BLACK:0x14100f, IRON:0x2a2322, STEEL:0x5a5450, CHROME:0xb8bcc0, RUST:0x8e3a1c, RUSTD:0x43190f, RUSTL:0xc05a26, RED:0xb3261c, BONE:0xe9dcc0, BONED:0xa58a68,
+  TEAL:0x1f6f74, TEALD:0x123f46, OCH:0xd08a2c, CREAM:0xe8dcc0, WOOD:0x4c3222, TYRE:0x1a1615, BLOCKS:[0x1f6f74,0xa5341c,0xd08a2c,0x2f4a58,0x7c2a1a,0x9a9488] };
+const WR_SUN=wsDir(348,8.2), WR_LAMP=wsDir(348,31);
+const wrV3=(r,g,b)=>new T.Vector3(r,g,b);
+// the skies, as they SHOW (display colours): foot, low, middle, top and zenith; the foot toward the sun; the sun; the streaks; and what
+// the light and the open sky do to the set (GD, GI: they multiply its sunlight and its sky light)
+const WR_SKY={
+  furnace:{foot:[1.0,0.87,0.58], low:[0.95,0.82,0.58], mid:[0.33,0.62,0.61], top:[0.045,0.33,0.40], zen:[0.015,0.15,0.24], sunny:[1.0,0.93,0.70], sun:[1.75,1.55,1.12], bar:[1.0,0.84,0.60], GD:[1.22,1.10,0.92], GI:[0.86,1.0,1.14]},
+  dusk:{foot:[1.0,0.45,0.13], low:[0.86,0.19,0.07], mid:[0.50,0.045,0.07], top:[0.21,0.015,0.06], zen:[0.07,0.01,0.05], sunny:[1.0,0.62,0.22], sun:[1.75,0.74,0.27], bar:[1.0,0.36,0.12], GD:[1.28,0.52,0.32], GI:[0.80,0.42,0.52]} };
+const WR_U={ uT:WS_U.uT, uBeat:WS_U.uBeat, uStorm:WS_U.uStorm, uFire:{value:0.3}, uChase:{value:0}, uFlash:{value:0}, uBolt:{value:new T.Vector4()}, uFront:{value:new T.Vector4(-330,150,430,0)},
+  uFoot:{value:wrV3(1,0.87,0.58)}, uLow:{value:wrV3(1,0.8,0.6)}, uMid:{value:wrV3(0.3,0.6,0.6)}, uTop:{value:wrV3(0,0.3,0.4)}, uZen:{value:wrV3(0,0.1,0.2)}, uFootL:{value:wrV3(1,0.9,0.7)}, uBar:{value:wrV3(1,0.8,0.6)},
+  uSunC:{value:wrV3(1.7,1.5,1.1)}, uSunD:{value:WR_SUN.clone()}, uFogR:{value:new T.Vector2(520,2350)}, uGD:{value:wrV3(1,1,1)}, uGI:{value:wrV3(1,1,1)}, uDark:{value:0},
+  uFootS:{value:wrV3(0.47,0.165,0.07)}, uDust:{value:wrV3(0.9,0.6,0.35)}, uSandK:{value:0.6}, uRig:{value:[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()]}, uRoll:{value:0} };
+const wrPick=(...k)=>{ const o={}; for(const n of k) o[n]=WR_U[n]; return o; };
+/* — THE AIR, for every material of the set: clear air going to the sky's foot far off (brighter toward the sun), and the storm's dust by how much of
+     the way from the lens to the point lies behind the front. All in display colours, laid on last. — */
+const WR_AIR=`
+  uniform vec4 uFront; uniform vec3 uFoot, uFootS, uFootL, uSunD; uniform vec2 uFogR;
+  float wrIn(vec3 P){ float a=cameraPosition.x-uFront.x, b=P.x-uFront.x; return a<0.0 ? (b<0.0 ? 1.0 : a/(a-b)) : (b<0.0 ? b/(b-a) : 0.0); }
+  vec3 wrAir(vec3 c, vec3 P){ vec3 v=P-cameraPosition; float L=length(v); vec2 h=normalize(v.xz+vec2(1e-5));
+    c=mix(c, mix(uFoot,uFootL,pow(max(dot(h,normalize(uSunD.xz)),0.0),4.0)), smoothstep(uFogR.x,uFogR.y,L));
+    float q=L*wrIn(P)/uFront.z; return mix(c, uFootS, 1.0-exp(-q*q)); }
+  float wrLit(vec3 P){ return smoothstep(-260.0,60.0,P.x-uFront.x); }`;
+const WR_NOISE=`
+  float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1.0,0.0)),f.x), mix(h2(i+vec2(0.0,1.0)),h2(i+vec2(1.0,1.0)),f.x), f.y); }`;
+// a lit (or flat: o.flat) material taken into the set's light and air: the sun's share and the sky's graded by the hour, both lost behind
+// the front, the lightning on it. Wraps whatever patch the material already has.
+function wrSet(mat, key, o){ o=o||{}; const prev=mat.onBeforeCompile; mat.fog=false;
+  mat.onBeforeCompile=function(sh,r){ prev.call(mat,sh,r); Object.assign(sh.uniforms, wrPick('uFront','uFoot','uFootS','uFootL','uSunD','uFogR','uGD','uGI','uFlash'), o.u||{});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWr;\n'+(o.vdecl||'')).replace('#include <project_vertex>',`#include <project_vertex>
+      { vec4 wq=vec4(transformed,1.0);
+        #ifdef USE_INSTANCING
+          wq=instanceMatrix*wq;
+        #endif
+        vWr=(modelMatrix*wq).xyz; }`);
+    if(o.vert) sh.vertexShader=o.vert(sh.vertexShader);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWr; uniform vec3 uGD, uGI; uniform float uFlash;\n'+WR_AIR+(o.fdecl||''))
+      .replace('#include <aomap_fragment>', o.flat ? `#include <aomap_fragment>\n{ float lt=wrLit(vWr); reflectedLight.indirectDiffuse*=mix(vec3(0.62,0.56,0.58), 0.45+0.55*uGD/max(max(uGD.r,uGD.g),uGD.b), lt)+vec3(0.3,0.3,0.5)*uFlash; }`
+        : `#include <aomap_fragment>\n{ float lt=wrLit(vWr); reflectedLight.directDiffuse*=uGD*mix(0.1,1.0,lt);
+             reflectedLight.indirectDiffuse*=mix(vec3(0.40,0.30,0.36),uGI,lt); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(0.42,0.44,0.86)*uFlash*(1.15-lt); }`)
+      .replace('#include <fog_fragment>','gl_FragColor.rgb=wrAir(gl_FragColor.rgb, vWr);');
+    if(o.frag) sh.fragmentShader=o.frag(sh.fragmentShader); };
+  mat.customProgramCacheKey=()=>'wr:'+key; return mat; }
+const wrMat=(o)=>wrSet(new T.MeshLambertMaterial(Object.assign({color:0xffffff, vertexColors:true},o||{})), 'props'+(o&&o.side?'2':''));
+
+/* — THE SKY: a dome that rides the camera. The clear sky in five stops (an upright phone shows its first fifteen degrees: the turn from the
+     hot foot to the deep colour is all inside them), flat streaks of dust across it, a huge sun in two poster rings, columns of smoke
+     from burning rigs far off; and the storm: from outside, a cliff of dust standing on the front, its billows laid out in the front's own plane (so they
+     come at you as it does) and lit from the sun's side; from inside, plum black over embers, and the light of the way out behind you. — */
+function wrSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false,
+    uniforms:wrPick('uT','uFront','uFoot','uLow','uMid','uTop','uZen','uFootL','uFootS','uBar','uSunC','uSunD','uFlash','uBolt'),
+    vertexShader:`varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uT, uFlash; uniform vec4 uFront, uBolt; uniform vec3 uFoot, uLow, uMid, uTop, uZen, uFootL, uFootS, uBar, uSunC, uSunD;
+      ${WR_NOISE}
+      float fb(vec2 p){ return n2(p)*0.54+n2(p*2.13+3.7)*0.29+n2(p*4.41-1.9)*0.17; }
+      float zig(float e, float s){ return (n2(vec2(e*13.0,s))-0.5)*0.17+(n2(vec2(e*41.0,s+3.0))-0.5)*0.05; }
+      void main(){
+        vec3 d=normalize(vP-cameraPosition); float el=d.y, e=max(el,0.0); vec2 hz=normalize(d.xz+vec2(1e-5)); float az=atan(d.x,-d.z);
+        vec3 c=mix(uFoot,uLow,smoothstep(0.0,0.07,e)); c=mix(c,uMid,smoothstep(0.05,0.14,e)); c=mix(c,uTop,smoothstep(0.11,0.25,e)); c=mix(c,uZen,smoothstep(0.24,0.7,e));
+        float ss=max(dot(hz,normalize(uSunD.xz)),0.0);
+        c=mix(c,uFootL,pow(ss,6.0)*exp(-e*9.0)*0.8);
+        float st=n2(vec2(az*2.2+uT*0.004, el*31.0))*0.6+n2(vec2(az*6.0-uT*0.006, el*67.0))*0.4;
+        c=mix(c,uBar,smoothstep(0.57,0.615,st)*smoothstep(0.035,0.075,el)*(1.0-smoothstep(0.17,0.30,el))*0.62);
+        // the sun
+        float ang=acos(clamp(dot(d,uSunD),-1.0,1.0));
+        c+=uSunC*(0.085*(1.0-smoothstep(0.150,0.153,ang))+0.06*(1.0-smoothstep(0.224,0.227,ang)));
+        float cut=smoothstep(0.55,0.60,n2(vec2(az*3.0+9.0, el*58.0)))*(1.0-smoothstep(0.10,0.17,el));
+        c=mix(c, uSunC*(1.0-0.42*cut), 1.0-smoothstep(0.0935,0.096,ang));
+        // smoke columns, leaning off the storm
+        for(int i=0;i<3;i++){ float a0=i==0 ? -0.86 : i==1 ? 1.02 : 2.06, x=az-a0-0.55*e-0.9*e*e, wd=0.010+0.17*e;
+          if(abs(x)<wd*2.2 && el<0.42){ float k=n2(vec2(x*26.0/(0.4+e*3.0)+float(i)*5.0, el*30.0-uT*0.22))*0.62+n2(vec2(x*60.0/(0.4+e*3.0), el*66.0-uT*0.4))*0.38;
+            float m=smoothstep(wd*1.25,wd*0.55,abs(x)+(k-0.5)*wd*1.5)*(1.0-smoothstep(0.20,0.42,el))*step(-0.01,el);
+            vec3 sm=mix(uZen*0.55+vec3(0.035,0.02,0.02), mix(uMid,uFootL,0.45)*0.62, smoothstep(0.45,0.8,k)*smoothstep(-wd,wd,-x)); sm=mix(sm, vec3(1.0,0.36,0.08), exp(-e*46.0)*0.85);
+            c=mix(c, sm, m*0.94); } }
+        // the storm
+        float D=cameraPosition.x-uFront.x, west=-hz.x, S=0.0; vec3 sc=vec3(0.0);
+        float drift=n2(vec2(az*3.4+uT*0.22, el*8.0-uT*0.05))*0.6+n2(vec2(az*9.0+uT*0.4, el*23.0))*0.4;
+        vec3 ins=mix(uFootS, vec3(0.255,0.075,0.075), smoothstep(0.0,0.06,e)); ins=mix(ins, vec3(0.125,0.05,0.095), smoothstep(0.04,0.15,e)); ins=mix(ins, vec3(0.06,0.032,0.07), smoothstep(0.12,0.40,e));
+        ins*=0.72+0.56*drift;
+        if(D>0.0){ if(west>0.015){ float dist=(D+30.0)/west, y=el/max(0.05,sqrt(1.0-el*el))*dist, z=cameraPosition.z+hz.y*dist, te=uT*0.03;
+            float cr=fb(vec2(z*0.0046+te, 4.0+te*0.6)), top=uFront.y*(0.42+1.12*cr)*smoothstep(0.0,0.10,west); 
+            vec2 p=vec2(z,y*1.2)*0.0105+vec2(te*1.2,-te*1.6); float f1=fb(p), f2=fb(p+vec2(0.30,0.34));
+            float ed=2.0+dist*0.004; S=1.0-smoothstep(top-ed,top+ed,y+(f1-0.5)*24.0);
+            float h=clamp(y/max(top,1.0),0.0,1.0), lt=clamp(0.5+(f1-f2)*3.0,0.0,1.0); lt=mix(lt, floor(lt*3.0+0.5)/3.0, 0.65);
+            vec3 body=mix(uFootS*0.92, vec3(0.34,0.10,0.075), smoothstep(0.0,0.42,h)), hot=mix(vec3(0.66,0.25,0.11), mix(uBar,vec3(1.0,0.62,0.3),0.4), smoothstep(0.45,1.0,h));
+            sc=mix(mix(body, vec3(0.17,0.055,0.065), (1.0-lt)*0.75*smoothstep(0.05,0.4,h)), hot, lt*lt*smoothstep(0.12,0.95,h)*0.92);
+            sc=mix(ins, sc, smoothstep(20.0,220.0,D)); } }
+        else { S=west>0.0 ? 1.0 : 1.0-exp(-pow(-D/max(-west,0.05)/230.0,1.3)); sc=ins; }
+        // the lightning: the dust lit from inside round the strike, and the stroke itself, forked
+        if(uFlash>0.003 && S>0.01){ float da=az-uBolt.x; da-=6.28318*floor(da/6.28318+0.5);
+          sc+=vec3(0.55,0.50,0.98)*uFlash*(exp(-da*da*9.0)*exp(-abs(el-0.12)*5.0)*(0.35+0.9*drift)+0.05);
+          float b=1.0-smoothstep(0.0012,0.0052,abs(da-zig(el,uBolt.y))), tw=da-zig(el,uBolt.y)-(0.17-el)*(uBolt.w)*smoothstep(0.17,0.16,el);
+          b=max(b*step(el,0.36), 0.75*(1.0-smoothstep(0.0008,0.0036,abs(tw-(n2(vec2(el*27.0,uBolt.y+9.0))-0.5)*0.05)))*step(el,0.17)*step(0.03,el));
+          sc+=vec3(1.5,1.4,2.3)*b*uBolt.z; }
+        c=mix(c,sc,S);
+        gl_FragColor=vec4(c,1.0); }` });
+  const m=new T.Mesh(new T.SphereGeometry(2100,40,24), mat); m.frustumCulled=false; m.renderOrder=-10; m.name='wrSky'; return m;
+}
+
+/* — THE SHEETS: the shadows (as LAST GAS paints them, off this sun's lamp, the convoy's ruts with them) and, half the size, the fires' light on
+     the ground: a pool round every flame that stands near it. The land and the road read both. — */
+let WR_GL=null, WR_PATH=null;
+function wrSheets(list, fires, ruts){
+  const S=WS_SH, R=2048, cv=document.createElement('canvas'); cv.width=cv.height=R; const g=cv.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,R,R); g.globalCompositeOperation='darken';
+  const X=x=>(x-S.x0)/S.w*R, Z=z=>(z-S.z0)/S.d*R, kx=R/S.w, hl=Math.hypot(WR_LAMP.x,WR_LAMP.z), dx=-WR_LAMP.x/hl, dz=-WR_LAMP.z/hl, cot=hl/WR_LAMP.y;
+  for(const [off,w,v] of [[0,34,205],[-7,5,120],[7,5,120]]){ g.strokeStyle='rgb('+v+','+v+','+v+')'; g.lineWidth=w*kx; g.lineJoin='round'; g.beginPath(); ruts.forEach((p,i)=>{ const x=X(p.x+p.nx*off), z=Z(p.z+p.nz*off); i?g.lineTo(x,z):g.moveTo(x,z); }); g.closePath(); g.stroke(); }
+  for(const o of list){ const v=o.v==null?84:o.v; g.fillStyle='rgb('+v+','+v+','+v+')';
+    if(o.poly){ g.beginPath(); o.poly.forEach(([x,z],k)=>k?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z))); g.closePath(); g.fill(); continue; }
+    const L=o.h*cot, r=o.r, ex=o.x+dx*L, ez=o.z+dz*L, w=r*kx, tp=o.tip==null?0.7:o.tip;
+    g.beginPath(); g.arc(X(o.x),Z(o.z),w,0,7); g.fill(); g.beginPath(); g.arc(X(ex),Z(ez),w*tp,0,7); g.fill();
+    g.lineWidth=w*(1+tp); g.strokeStyle=g.fillStyle; g.beginPath(); g.moveTo(X(o.x),Z(o.z)); g.lineTo(X(ex),Z(ez)); g.stroke(); }
+  g.globalCompositeOperation='lighten';
+  for(const o of list) if(o.pool){ g.fillStyle='rgb(235,235,235)'; g.beginPath(); g.ellipse(X(o.x),Z(o.z),o.pool*kx,o.pool*kx*0.7,o.a||0,0,7); g.fill(); }
+  const w2=renderer.capabilities.isWebGL2, read=(cvs,ctx,n)=>{ const px=ctx.getImageData(0,0,n,n).data, d=new Uint8Array(n*n); for(let i=0;i<n*n;i++) d[i]=px[i*4]; artFreeCanvas(cvs);
+    const t=new T.DataTexture(d,n,n,w2?T.RedFormat:T.LuminanceFormat); t.flipY=false; t.magFilter=T.LinearFilter; t.minFilter=w2?T.LinearMipmapLinearFilter:T.LinearFilter; t.generateMipmaps=w2; t.needsUpdate=true; return t; };
+  S.tex=read(cv,g,R);
+  const Q=1024, c2=document.createElement('canvas'); c2.width=c2.height=Q; const q=c2.getContext('2d'), k2=Q/S.w; q.fillStyle='#000'; q.fillRect(0,0,Q,Q); q.globalCompositeOperation='lighter';
+  for(const f of fires){ if(f.pool==null) continue; const x=X(f.x)/2, z=Z(f.z)/2, r=f.pool*k2, gr=q.createRadialGradient(x,z,0,x,z,r); gr.addColorStop(0,'rgba(255,255,255,0.85)'); gr.addColorStop(0.35,'rgba(255,255,255,0.36)'); gr.addColorStop(1,'rgba(255,255,255,0)'); q.fillStyle=gr; q.fillRect(x-r,z-r,r*2,r*2); }
+  WR_GL=read(c2,q,Q);
+}
+const WR_GROUND=`
+  uniform sampler2D tWrGl; uniform float uFire, uBeat, uSandK, uDark; uniform vec3 uDust;
+  float wrPool(vec2 p){ vec2 uv=(p-uWsShB.xy)/uWsShB.zw; if(uv.x<0.0||uv.y<0.0||uv.x>1.0||uv.y>1.0) return 0.0; return texture2D(tWrGl,uv).r; }
+  // sand blowing over the ground: long low ribbons running off the storm, fast, fading with distance
+  float wrSnake(vec2 p, float L){ vec2 w=vec2(0.94,0.34), q=vec2(dot(p,w), dot(p,vec2(-w.y,w.x))); q.y+=9.0*(wsN2(q*vec2(0.012,0.03)+vec2(-uT*0.35,uT*0.1))-0.5);
+    float n=wsN2(vec2(q.x*0.021-uT*2.1, q.y*0.17))*0.66+wsN2(vec2(q.x*0.055-uT*4.4, q.y*0.47))*0.34; return smoothstep(0.6,0.86,n)*(1.0-smoothstep(170.0,420.0,L)); }`;
+function wrGround(mat, key, vdecl, vbody, fdecl, frag){
+  wsShadePatch(mat, key, vdecl, vbody, WR_GROUND+fdecl, frag); mat.uniforms.tWrGl={value:WR_GL};
+  return wrSet(mat, key, {u:wrPick('uFire','uBeat','uSandK','uDark','uDust')}); }
+function wrLandMesh(g){
+  const mat=wrGround(new T.MeshLambertMaterial({color:0xffffff}), 'wrLand', 'attribute vec4 aWs; varying vec4 vWsA;', 'vWsA=aWs;', 'varying vec4 vWsA;',
+    `{ vec3 N=normalize(vWsN); float e=vWsA.x, dune=vWsA.y, butte=vWsA.z, salt=vWsA.w*smoothstep(0.9,0.97,N.y), Lc=length(vWsP-cameraPosition), flt=smoothstep(0.86,0.93,N.y)*(1.0-butte);
+       float big=wsN2(vWsP.xz*0.0062), mid=wsN2(vWsP.xz*0.029+7.0), fin=wsN2(vWsP.xz*0.21);
+       vec3 c=mix(${wsG3(0xb05a2c)}, ${wsG3(0xd98a48)}, smoothstep(0.25,0.75,big*0.65+mid*0.35));
+       c=mix(c, ${wsG3(0x6a3020)}, smoothstep(0.56,0.70,wsN2(vWsP.xz*0.0105+31.0)*0.7+mid*0.3)*(1.0-dune)*0.8);                       // the desert's varnish: broad dark sheets of it
+       c=mix(c, ${wsG3(0xeea85e)}, smoothstep(0.15,0.7,dune)*smoothstep(0.85,0.97,N.y));
+       float rp=sin((vWsP.x*0.86+vWsP.z*0.5)*0.62+5.0*mid+3.0*fin); c*=1.0+0.13*rp*smoothstep(0.05,0.4,dune+0.25*(1.0-flt))*(1.0-smoothstep(120.0,340.0,Lc));   // wind ripples on the dunes
+       float sl=smoothstep(0.34,0.6,salt+(mid-0.5)*0.25); c=mix(c, ${wsG3(0xdcc9a8)}*(0.92+0.12*mid), sl*0.9);
+       c=mix(c, ${wsG3(0x7e4226)}, (1.0-smoothstep(-8.0,7.0,e))*0.6);                                                                    // the oiled shoulder
+       vec2 cp=vWsP.xz/mix(5.4,4.2,sl); float ew=fwidth(cp.x)+fwidth(cp.y), ck=0.0, f2=flt*(1.0-dune);
+       if(ew<0.4) ck=(1.0-smoothstep(0.035,0.035+ew*1.2,wsCrack(cp)))*(1.0-smoothstep(0.1,0.4,ew))*f2;
+       else if(ew<1.8){ vec2 cq=cp*0.2+11.0; float eq=ew*0.2; ck=(1.0-smoothstep(0.03,0.03+eq*1.3,wsCrack(cq)))*smoothstep(0.3,0.5,ew)*(1.0-smoothstep(1.0,1.8,ew))*f2*0.9; }
+       c=mix(c, mix(${wsG3(0x47190f)}, ${wsG3(0x96623e)}, sl), ck*0.8);
+       float rock=1.0-smoothstep(0.5,0.78,N.y), band=fract((vWsP.y+5.0*sin(vWsP.x*0.013)+4.0*sin(vWsP.z*0.011))/23.0);
+       vec3 rc=band<0.40 ? ${wsG3(0xa8341f)} : (band<0.62 ? ${wsG3(0xd4683a)} : (band<0.72 ? ${wsG3(0xe8a874)} : ${wsG3(0x5c1c14)}));
+       c=mix(c, rc*(0.86+0.28*wsN2(vec2(vWsP.x+vWsP.z,vWsP.y*0.35)*0.09)), rock);
+       c=mix(c, ${wsG3(0xdb8a52)}, butte*smoothstep(0.86,0.96,N.y)*smoothstep(45.0,70.0,vWsP.y)*(1.0-rock));
+       float sn=wrSnake(vWsP.xz,Lc)*flt; c=mix(c, vec3(0.97,0.74,0.46), sn*uSandK*0.6);
+       diffuseColor.rgb*=pow(c,vec3(2.2));
+       float pl=wrPool(vWsP.xz); totalEmissiveRadiance+=(diffuseColor.rgb+0.03)*vec3(1.5,0.52,0.13)*pl*(0.45+1.25*uDark)*(0.75+0.5*uFire); }`);
+  const m=new T.Mesh(g, mat); m.frustumCulled=false; m.name='wrLand'; return m; }
+function wrRoadMat(tex){
+  return wrGround(new T.MeshLambertMaterial({map:tex, color:0xffffff, vertexColors:true, side:T.DoubleSide}), 'wrRoad', 'attribute float aKerb; varying float vWsK;', 'vWsK=aKerb;', 'varying float vWsK;',
+    `{ float Lc=length(vWsP-cameraPosition), lt=wrLit(vWsP), lm=dot(diffuseColor.rgb,vec3(0.33)), paint=smoothstep(0.16,0.34,lm);
+       float big=wsN2(vWsP.xz*0.009); diffuseColor.rgb*=mix(0.72,1.12,smoothstep(0.25,0.85,big));
+       float edge=min(vUv.x,1.0-vUv.x), dr=wsN2(vWsP.xz*0.045+3.0)*0.7+wsN2(vWsP.xz*0.16)*0.3, sand=smoothstep(0.62,0.80, dr+(0.075-edge)*3.2);
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(${wsG3(0xa8602f)},vec3(2.2)), sand*0.75);
+       float sn=wrSnake(vWsP.xz,Lc); diffuseColor.rgb=mix(diffuseColor.rgb, pow(vec3(0.80,0.52,0.30),vec3(2.2)), sn*uSandK*0.5);
+       float kb=smoothstep(0.5,0.9,vWsK)*(1.0-step(0.064,min(vUv.x,1.0-vUv.x)));
+       vec3 kc=pow(mix(${wsG3(0xb83a22)},${wsG3(0xe8dcc4)},step(0.5,fract(vUv.y*20.0))),vec3(2.2)); diffuseColor.rgb=mix(diffuseColor.rgb, kc, kb);
+       totalEmissiveRadiance+=diffuseColor.rgb*(paint*(1.0-sand)*0.95+kb*0.8)*(1.0-lt)*(0.4+0.6*float(vColor.r>0.8));                    // (in the storm the lines and the kerbs carry their own light, as reflective paint does in a lamp)
+       float pl=wrPool(vWsP.xz); totalEmissiveRadiance+=(diffuseColor.rgb*1.6+0.022)*vec3(1.5,0.52,0.13)*pl*(0.35+1.35*uDark)*(0.75+0.5*uFire); }`); }
+/* — THE KIT: a girder from point to point, a horn (a tube along points, its radius changing), a hull; then each kind of scrap once a build — */
+function wrBeam(a, b, w, c, d){ const A=new T.Vector3(...a), B=new T.Vector3(...b), g=wsB(w, A.distanceTo(B), d||w);
+  return {g, m:new T.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0), B.clone().sub(A).normalize()), new T.Vector3(1,1,1)), c}; }
+function wrHorn(pts, rads, n, sides, c, flat){   // pts [[x,y,z],...], rads to match; n rings along it
+  const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))), P=[], N=[], I=[], up=new T.Vector3(), nn=new T.Vector3(), bb=new T.Vector3(), t=new T.Vector3(), ref=new T.Vector3(0.31,0.2,0.93).normalize();
+  for(let i=0;i<=n;i++){ const f=i/n, p=cv.getPoint(f); cv.getTangent(f,t); nn.crossVectors(t,ref).normalize(); bb.crossVectors(t,nn).normalize(); const q=f*(rads.length-1), k=Math.min(rads.length-2,Math.floor(q)), r=rads[k]+(rads[k+1]-rads[k])*(q-k);
+    for(let s=0;s<=sides;s++){ const a=s/sides*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a)*(flat||1); up.copy(nn).multiplyScalar(ca).addScaledVector(bb,sa); P.push(p.x+up.x*r,p.y+up.y*r,p.z+up.z*r); up.normalize(); N.push(up.x,up.y,up.z); } }
+  const W=sides+1; for(let i=0;i<n;i++) for(let s=0;s<sides;s++){ const a=i*W+s; I.push(a,a+1,a+W, a+1,a+W+1,a+W); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.setIndex(I); return {g, c}; }
+// a ship's side between two heights: L long (bow at +z), B in the beam, its section filling from keel to deck, the bow raked and the sheer rising to it
+function wrHull(L, B, y0, y1, H, c, deck){ const ST=15, P=[], I=[], half=(u,y)=>{ const k=y/H, bow=Math.pow(Math.max(0,1-Math.pow(Math.max(0,(u-0.52)/0.48),2.2-0.8*k)),0.62), st=0.72+0.28*Math.min(1,u/0.16); return B/2*bow*st*Math.pow(Math.min(1,0.18+0.95*k),0.42); };
+  const sheer=u=>1+0.34*Math.pow(Math.max(0,(u-0.45)/0.55),2)+0.07*Math.pow(1-Math.min(1,u/0.4),2), zf=(u,y)=>-L/2+L*u+ (y/H)*0.075*L*Math.pow(u,6);
+  for(let i=0;i<=ST;i++){ const u=i/ST; for(const s of [-1,1]) for(const y of [y0,(y0+y1)/2,y1]){ const yy=y*sheer(u)*(y>0?1:1); P.push(s*half(u,y), yy, zf(u,y)); } }
+  for(let i=0;i<ST;i++){ const a=i*6, b=a+6; for(const k of [0,1]){ I.push(a+k,b+k,a+k+1, b+k,b+k+1,a+k+1); I.push(a+3+k,a+4+k,b+3+k, b+3+k,a+4+k,b+4+k); } if(deck) I.push(a+2,b+2,a+5, b+2,b+5,a+5); }
+  I.push(0,1,3, 1,4,3, 1,2,4, 2,5,4);   // the transom
+  let g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setIndex(I); g=g.toNonIndexed(); g.computeVertexNormals(); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2)); return {g, c}; }
+const wrCyl=(r0,r1,h,n)=>new T.CylinderGeometry(r0,r1,h,n);
+// a stake: a sharpened girder one unit tall (its thickness and its length are the instance's)
+function wrGeoStake(){ const b=wsB(1,0.8,1); b.translate(0,0.4,0); const p=new T.ConeGeometry(0.71,0.2,4); p.rotateY(Math.PI/4); p.translate(0,0.9,0); return bwMerge([{g:b, c:0xffffff},{g:p, c:0xd8d0c8}]); }
+// a wreck, crushed for stacking: a slab of a car 16 long and 8 wide on what is left of its wheels
+function wrGeoWreck(){ const P=[{g:wsB(8.2,2.7,16.5), m:bwM(0,2.5,0,1), c:0xffffff}, {g:wsB(7.2,1.7,8.0), m:bwM(0,4.6,-0.9,1), c:0x1c1614}, {g:wsB(7.0,0.7,7.0), m:bwM(0,5.6,-1.1,1), c:0xe6dcd0}, {g:wsB(8.6,0.9,0.8), m:bwM(0,1.9,8.4,1), c:0xc8c4bc}, {g:wsB(8.6,0.9,0.8), m:bwM(0,1.9,-8.4,1), c:0xc8c4bc}];
+  for(const sx of [-1,1]) for(const sz of [-1,1]){ const w=wrCyl(1.9,1.9,1.5,8); w.rotateZ(Math.PI/2); P.push({g:w, m:bwM(sx*3.7,1.7,sz*5.2,1), c:0x1a1615}); } return bwMerge(P); }
+// a torch: a post 30 tall, stayed, with a basket for its fire
+function wrGeoTorch(){ return bwMerge([{g:wrCyl(0.55,0.95,30,6), m:bwM(0,14.5,0,1), c:0xffffff}, {g:wrCyl(3.0,1.5,3.6,8), m:bwM(0,30.4,0,1), c:0xb8a89c}, {g:wrCyl(3.3,3.3,0.7,8), m:bwM(0,32.2,0,1), c:0xffffff},
+  wrBeam([-5.2,-0.5,0],[0,13,0],0.6,0xffffff), wrBeam([5.2,-0.5,0],[0,13,0],0.6,0xffffff), {g:wsB(9,0.7,0.7), m:bwM(0,22,0,1,1,1,0,0,0.16), c:0xffffff}]); }
+// a pylon off the dead line: 92 tall, four legs in lattice, three arms
+function wrGeoPylon(){ const P=[], H=92, hw=y=>y<58 ? 9-(9-2.6)*y/58 : 2.6-(2.6-1.4)*(y-58)/(H-58), C=0xffffff;
+  const cor=[[-1,-1],[1,-1],[1,1],[-1,1]]; for(const [a,b] of cor){ P.push(wrBeam([a*hw(0),0,b*hw(0)],[a*hw(58),58,b*hw(58)],1.1,C)); P.push(wrBeam([a*hw(58),58,b*hw(58)],[a*hw(H),H,b*hw(H)],0.9,C)); }
+  const lv=[0,16,31,45,58,74,H]; for(let k=0;k<lv.length-1;k++){ const y0=lv[k], y1=lv[k+1], w0=hw(y0), w1=hw(y1); for(let q=0;q<4;q++){ const [a,b]=cor[q], [c,d]=cor[(q+1)%4]; P.push(wrBeam([a*w0,y0,b*w0],[c*w1,y1,d*w1],0.55,C)); if(k<4) P.push(wrBeam([c*w0,y0,d*w0],[a*w1,y1,b*w1],0.55,C)); P.push(wrBeam([a*w1,y1,b*w1],[c*w1,y1,d*w1],0.6,C)); } }
+  for(const [y,l] of [[60,19],[73,15],[86,11]]) for(const s of [-1,1]){ P.push(wrBeam([0,y+3.2,0],[s*l,y,0],0.75,C)); P.push(wrBeam([0,y-1.5,0],[s*l,y,0],0.75,C)); P.push({g:wrCyl(0.6,0.6,4.6,6), m:bwM(s*(l-0.6),y-2.6,0,1), c:0x9ab0b4}); }
+  return bwMerge(P); }
+// a banner's cloth: one unit wide, one long, hung from its top edge; its cell of the sheet is the instance's (aCell)
+function wrGeoFlag(){ const g=new T.PlaneGeometry(1,1,4,7); g.translate(0,-0.5,0); return g; }
+
+/* — THE ART: one sheet. The banners (their torn hems cut out of it), the fort's standing letters, the boards. The game's own words, in the game's own faces — */
+const WR_ART={ W:2048, H:2048, cells:{ f0:[0,0,256,768], f1:[256,0,256,768], f2:[512,0,256,768], f3:[768,0,256,768], letters:[1024,0,1024,256], gate:[1024,256,1024,256], tide:[1024,512,1024,256],
+  back:[0,768,1024,256], late:[1024,768,1024,256], price:[0,1024,512,512], fuel:[512,1024,1024,256], wrecks:[512,1280,1024,256], storm:[0,1536,1024,256], pipe:[1024,1536,1024,256], limit:[1536,1024,512,512], port:[0,1792,1024,256] } };
+function wrArtDraw(g){ const C=WR_ART.cells, R=bwRnd(0x3a17), css=bwCss, T_=(t,x,y,o)=>vicText(g,t,x,y,o);
+  const cut=(x,y,w,h)=>{ g.globalCompositeOperation='destination-out'; g.fillStyle='#000'; let px=x-6; g.beginPath(); g.moveTo(x-6,y+h+4); while(px<x+w+6){ const st=14+R()*34, dp=20+R()*R()*170; g.lineTo(px,y+h-dp); g.lineTo(px+st*0.5,y+h-dp*0.35-R()*30); px+=st; } g.lineTo(x+w+6,y+h+4); g.closePath(); g.fill();
+    for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(x+30+R()*(w-60), y+h*(0.3+0.6*R()), 4+R()*10, 8+R()*22, R()*3, 0, 7); g.fill(); } g.globalCompositeOperation='source-over'; };
+  const grime=(x,y,w,h,col,n)=>{ g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.fillStyle=col; for(let i=0;i<n;i++){ g.globalAlpha=0.10+0.22*R(); g.beginPath(); g.ellipse(x+R()*w,y+R()*h,3+R()*R()*46,2+R()*R()*22,R()*3,0,7); g.fill(); } g.globalAlpha=1; g.restore(); };
+  // the war's mark: two pistons crossed behind a skull, in one colour and its ground
+  const mark=(cx,cy,s,col,bg)=>{ g.save(); g.translate(cx,cy); g.fillStyle=col; for(const a of [-0.72,0.72]){ g.save(); g.rotate(a); g.fillRect(-0.16*s,-1.25*s,0.32*s,2.5*s); g.fillRect(-0.36*s,-1.42*s,0.72*s,0.52*s); g.fillStyle=bg; g.fillRect(-0.36*s,-1.18*s,0.72*s,0.07*s); g.fillStyle=col; g.beginPath(); g.arc(0,1.25*s,0.3*s,0,7); g.fill(); g.restore(); }
+    g.fillStyle=bg; g.beginPath(); g.arc(0,-0.05*s,0.86*s,0,7); g.fill(); g.fillStyle=col; g.beginPath(); g.arc(0,-0.12*s,0.72*s,0,7); g.fill(); g.fillRect(-0.4*s,0.3*s,0.8*s,0.5*s);
+    g.fillStyle=bg; for(const q of [-1,1]){ g.beginPath(); g.ellipse(q*0.29*s,-0.06*s,0.2*s,0.24*s,q*0.25,0,7); g.fill(); } g.beginPath(); g.moveTo(0,0.18*s); g.lineTo(-0.09*s,0.38*s); g.lineTo(0.09*s,0.38*s); g.closePath(); g.fill(); for(const q of [-0.2,0,0.2]) g.fillRect((q-0.025)*s,0.55*s,0.05*s,0.28*s); g.restore(); };
+  { const [x,y,w,h]=C.f0; g.fillStyle=css(WR.RED); g.fillRect(x,y,w,h); g.fillStyle='#120d0c'; g.fillRect(x,y,w,46); mark(x+w/2,y+300,96,'#120d0c',css(WR.RED)); g.fillRect(x,y+500,w,26); g.fillRect(x,y+544,w,12); grime(x,y,w,h,'#3a0c08',60); cut(x,y,w,h); }
+  { const [x,y,w,h]=C.f1; g.fillStyle='#15100f'; g.fillRect(x,y,w,h); g.fillStyle=css(WR.BONE); g.fillRect(x,y,w,30); mark(x+w/2,y+290,96,css(WR.BONE),'#15100f'); grime(x,y,w,h,'#5a4636',50); cut(x,y,w,h); }
+  { const [x,y,w,h]=C.f2; g.fillStyle=css(WR.TEAL); g.fillRect(x,y,w,h); g.fillStyle=css(WR.BONE); for(let k=0;k<3;k++){ const yy=y+130+k*130; g.beginPath(); g.moveTo(x+28,yy); g.lineTo(x+w/2,yy+76); g.lineTo(x+w-28,yy); g.lineTo(x+w-28,yy+62); g.lineTo(x+w/2,yy+138); g.lineTo(x+28,yy+62); g.closePath(); g.fill(); } grime(x,y,w,h,'#0c2c30',60); cut(x,y,w,h); }
+  { const [x,y,w,h]=C.f3; g.fillStyle=css(WR.OCH); g.fillRect(x,y,w,h); g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.strokeStyle='#15100f'; g.lineWidth=46; for(let k=-2;k<8;k++){ g.beginPath(); g.moveTo(x-20,y+k*130+130); g.lineTo(x+w+20,y+k*130-30); g.stroke(); } g.restore(); grime(x,y,w,h,'#5a2c10',60); cut(x,y,w,h); }
+  { const [x,y,w,h]=C.letters; T_('LAST GAS',x+w/2,y+h*0.53,{f:'cond',s:236,fill:css(WR.BONE),al:'c',mw:w-36,ls:0.05,ol:'#140f0e',olw:26}); }
+  const board=(k,bg,edge)=>{ const [x,y,w,h]=C[k]; g.fillStyle=css(bg); g.fillRect(x,y,w,h); if(edge!=null){ g.strokeStyle=css(edge); g.lineWidth=14; g.strokeRect(x+14,y+14,w-28,h-28); } return [x,y,w,h]; };
+  { const [x,y,w,h]=board('gate',0x15100f,WR.RED); T_('SERAPHINA',x+w/2,y+h*0.45,{f:'cond',s:158,fill:css(WR.BONE),al:'c',mw:w-120,ls:0.07}); T_('NOTHING AFTER THIS FOR 400 MILES',x+w/2,y+h*0.84,{f:'mono',w:700,s:32,fill:css(WR.OCH),al:'c',mw:w-120,ls:0.05}); grime(x,y,w,h,'#5a2c18',50); }
+  { const [x,y,w,h]=C.tide; T_('HIGH TIDE',x+w/2,y+h*0.42,{f:'cond',s:150,fill:css(WR.BONE),al:'c',mw:w-60,ls:0.14}); T_('PORT OF NOWHERE',x+w/2,y+h*0.83,{f:'cond',s:50,fill:css(WR.BONE),al:'c',mw:w-60,ls:0.2}); }
+  { const [x,y,w,h]=board('back',WR.BONE,null); g.fillStyle='#15100f'; g.fillRect(x,y,w,26); g.fillRect(x,y+h-26,w,26); T_('TURN BACK',x+w/2,y+h*0.52,{f:'cond',s:186,fill:'#15100f',al:'c',mw:w-90,ls:0.05}); grime(x,y,w,h,'#8a5a36',70); }
+  { const [x,y,w,h]=board('late',WR.RED,null); g.fillStyle='#15100f'; g.fillRect(x,y,w,26); g.fillRect(x,y+h-26,w,26); T_('TOO LATE',x+w/2,y+h*0.52,{f:'cond',s:190,fill:css(WR.BONE),al:'c',mw:w-90,ls:0.06}); grime(x,y,w,h,'#3a0c08',70); }
+  { const [x,y,w,h]=board('price',0x15100f,WR.OCH); T_('WATER',x+48,y+h*0.17,{f:'cond',s:92,fill:css(WR.BONE),al:'l',mw:w-96,ls:0.04}); T_('NONE',x+48,y+h*0.37,{f:'cond',s:92,fill:css(WR.RED),al:'l',mw:w-96,ls:0.04}); T_('FUEL',x+48,y+h*0.62,{f:'cond',s:92,fill:css(WR.BONE),al:'l',mw:w-96,ls:0.04}); T_('WIN IT',x+48,y+h*0.82,{f:'cond',s:92,fill:css(WR.OCH),al:'l',mw:w-96,ls:0.04}); grime(x,y,w,h,'#5a4636',40); }
+  { const [x,y,w,h]=board('fuel',WR.OCH,0x15100f); T_('NO BRAKES. NO REFUNDS.',x+w/2,y+h*0.51,{f:'cond',s:120,fill:'#15100f',al:'c',mw:w-110,ls:0.03}); grime(x,y,w,h,'#5a2c10',60); }
+  { const [x,y,w,h]=board('wrecks',0x15100f,null); T_('WE BUY WRECKS',x+w*0.05,y+h*0.29,{f:'cond',s:96,fill:css(WR.BONE),al:'l',mw:w*0.9,ls:0.04}); T_('WE MAKE THEM TOO',x+w*0.05,y+h*0.73,{f:'cond',s:96,fill:css(WR.OCH),al:'l',mw:w*0.9,ls:0.04}); grime(x,y,w,h,'#5a4636',50); }
+  { const [x,y,w,h]=board('storm',WR.TEALD,WR.BONE); T_('WIND 90. YOU: FASTER.',x+w/2,y+h*0.51,{f:'cond',s:118,fill:css(WR.BONE),al:'c',mw:w-110,ls:0.03}); grime(x,y,w,h,'#0a2024',60); }
+  { const [x,y,w,h]=board('pipe',WR.OCH,null); g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); g.fillStyle='#15100f'; for(let k=-2;k<16;k++){ const sx=x+k*80; if(sx>x+130 && sx<x+w-190) continue; g.beginPath(); g.moveTo(sx,y); g.lineTo(sx+40,y); g.lineTo(sx+80,y+h); g.lineTo(sx+40,y+h); g.closePath(); g.fill(); } g.restore();
+    T_('NO WAY ROUND',x+w/2,y+h*0.51,{f:'cond',s:140,fill:'#15100f',al:'c',mw:w-340,ls:0.03}); grime(x,y,w,h,'#5a2c10',50); }
+  { const [x,y,w,h]=board('limit',WR.BONE,0x15100f); T_('SPEED LIMIT',x+w/2,y+h*0.27,{f:'cond',s:84,fill:'#15100f',al:'c',mw:w-90,ls:0.03}); T_('YES',x+w/2,y+h*0.65,{f:'cond',s:230,fill:css(WR.RED),al:'c',mw:w-110}); grime(x,y,w,h,'#8a5a36',50); }
+}
+function wrArtTex(){ const cv=document.createElement('canvas'); cv.width=WR_ART.W; cv.height=WR_ART.H; wrArtDraw(cv.getContext('2d'));
+  const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); WS_ART.war=cv;
+  if(!VIC_FONTS_OK) vicFontsWarm().then(()=>{ if(WS_ART && WS_ART.war===cv && cv.width){ const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height); wrArtDraw(g); t.needsUpdate=true; } });
+  return t; }
+function wrQuad(k, w, h, p, f, tilt){ const [x,y,cw,ch]=WR_ART.cells[k], W=WR_ART.W, H=WR_ART.H, g=new T.PlaneGeometry(w,h), uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++) uv.setXY(i, (x+1.5+uv.getX(i)*(cw-3))/W, 1-(y+1.5+(1-uv.getY(i))*(ch-3))/H);
+  const m=new T.Matrix4().compose(p, new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1), f.clone().setY(0).normalize()), new T.Vector3(1,1,1)); if(tilt) m.multiply(new T.Matrix4().makeRotationZ(tilt)); return {g, m}; }
+
+/* — FIRE AND DUST: every flame in one draw, cut flat in four tones (a drawn flame, not a glow), standing, or riding a rig (its number in aR.y). What a flame does is its kind (aR.x):
+     0 a basket's (it breathes on the bar), 1 a stack's (it follows the record: low between the riffs, a tower on a hit), 2 the engine's headers (they fire in turn, one along at
+     every hit). Smoke and the rigs' dust in another draw. — */
+function wrCards(list, vs, fs, u, o){
+  const n=list.length, C=new Float32Array(n*12), Q=new Float32Array(n*8), F=new Float32Array(n*16), K=new Float32Array(n*8), idx=[], q=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  list.forEach((f,i)=>{ for(let k=0;k<4;k++){ C.set([f.x,f.y,f.z],(i*4+k)*3); Q.set(q[k],(i*4+k)*2); F.set([f.w,f.h,f.ph,f.a==null?1:f.a],(i*4+k)*4); K.set([f.k||0, f.rig==null?-1:f.rig],(i*4+k)*2); } idx.push(i*4,i*4+1,i*4+2, i*4,i*4+2,i*4+3); });
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(C,3)); g.setAttribute('aQ',new T.BufferAttribute(Q,2)); g.setAttribute('aF',new T.BufferAttribute(F,4)); g.setAttribute('aR',new T.BufferAttribute(K,2)); g.setIndex(idx);
+  const mat=new T.ShaderMaterial(Object.assign({ transparent:true, depthWrite:false, fog:false, uniforms:u, vertexShader:`attribute vec2 aQ; attribute vec4 aF; attribute vec2 aR; uniform float uT; uniform mat4 uRig[3]; varying vec2 vQ; varying vec4 vF; varying vec3 vW; varying float vAge;\n`+vs, fragmentShader:'varying vec2 vQ; varying vec4 vF; varying vec3 vW; varying float vAge; uniform float uT;\n'+WR_NOISE+WR_AIR+fs },o));
+  const m=new T.Mesh(g,mat); m.frustumCulled=false; WS_GRP.add(m); return m; }
+function wrFires(list){
+  const m=wrCards(list, `uniform float uBeat, uFire, uChase;
+    void main(){ vec3 c=position; if(aR.y>-0.5) c=(uRig[int(aR.y+0.5)]*vec4(c,1.0)).xyz; vQ=aQ; vF=aF; vAge=0.0; float w=aF.x, h=aF.y, l=1.0;
+      if(aR.x<0.5) l=0.86+0.24*uBeat+0.10*sin(uT*5.3+aF.z*9.0);
+      else if(aR.x<1.5) l=0.34+0.86*uFire*(0.8+0.2*sin(uT*9.0+aF.z*20.0));
+      else l=0.22+1.05*uFire*pow(0.5+0.5*cos(6.28318*(aF.z-uChase)),2.0);
+      h*=l*(1.0+0.08*sin(uT*7.7+aF.z*3.0)); w*=0.7+0.3*l; vF.w=l;
+      vec4 mv=viewMatrix*vec4(c,1.0); mv.xy+=vec2(aQ.x*w,(aQ.y*0.5+0.5)*h); vW=c; gl_Position=projectionMatrix*mv; }`,
+    `void main(){ float y=vQ.y*0.5+0.5, ph=vF.z*17.0, sw=(n2(vec2(y*2.2-uT*3.4+ph, ph))-0.5)*1.15*y, x=vQ.x+sw, n=n2(vec2(x*2.3+ph, y*3.1-uT*4.4))*0.62+n2(vec2(x*5.2-ph, y*6.4-uT*7.2))*0.38;
+        float pr=smoothstep(-0.02,0.20,y)*pow(max(0.0,1.0-y),0.72)*0.98, f=pr-abs(x)+(n-0.5)*(0.35+0.75*y), aa=0.035;
+        float a=smoothstep(0.0,aa,f); if(a<0.02) discard;
+        vec3 c=vec3(0.92,0.13,0.03); c=mix(c,vec3(1.22,0.46,0.06),smoothstep(0.17,0.17+aa,f)); c=mix(c,vec3(1.55,1.02,0.26),smoothstep(0.36,0.36+aa,f)); c=mix(c,vec3(2.1,1.85,1.15),smoothstep(0.56,0.56+aa,f-y*0.22));
+        c=mix(c, wrAir(c,vW), 0.45); gl_FragColor=vec4(c,a); }`,
+    wrPick('uT','uBeat','uFire','uChase','uRig','uFront','uFoot','uFootS','uFootL','uSunD','uFogR'), {});
+  m.renderOrder=3; m.name='wrFire'; return m; }
+function wrPuffs(list){   // k 0: a column of smoke (rising, leaning off the storm); 1: a rig's dust (thrown back off its wheels, spreading)
+  const m=wrCards(list, `
+    void main(){ vec3 c=position; vQ=aQ; vF=aF; float w=aF.x, h=aF.y;
+      if(aR.y>-0.5){ float age=fract(uT*0.62+aF.z); vAge=age; float s=sin(aF.z*91.0); c+=vec3(s*(5.0+13.0*age), 1.0+age*h*(0.6+0.4*s), -age*88.0); c=(uRig[int(aR.y+0.5)]*vec4(c,1.0)).xyz; w*=0.5+2.1*age; }
+      else { float age=fract(uT*0.05+aF.z); vAge=age; c+=vec3(1.0,0.0,0.32)*age*h*1.25+vec3(0.0,age*h*0.62,0.0); w*=0.42+2.3*age; }
+      vF.w=aR.y>-0.5 ? -aF.w : aF.w; vec4 mv=viewMatrix*vec4(c,1.0); mv.xy+=aQ*w; vW=c; gl_Position=projectionMatrix*mv; }`,
+    `uniform vec3 uDust, uGD;
+      void main(){ float r=length(vQ), n=n2(vQ*1.9+vF.z*31.0+vec2(0.0,-uT*0.2))*0.62+n2(vQ*4.3-vF.z*17.0)*0.38, f=1.0-r+0.8*(n-0.5), dust=step(vF.w,0.0), k=abs(vF.w);
+        float a=smoothstep(0.06,mix(0.30,0.55,dust),f)*(1.0-smoothstep(0.45,1.0,vAge))*smoothstep(0.0,0.10,vAge)*k; if(a<0.012) discard;
+        float lt=smoothstep(-0.7,0.9,vQ.y*0.8-vQ.x*0.35+(n-0.5)*2.4);
+        vec3 sm=mix(vec3(0.055,0.035,0.035), vec3(0.30,0.17,0.12)*(0.5+uGD*0.6), lt*0.8), du=mix(uDust*0.50, uDust, lt)*mix(0.42,1.0,wrLit(vW));
+        gl_FragColor=vec4(wrAir(mix(sm,du,dust),vW), a); }`,
+    wrPick('uT','uRig','uFront','uFoot','uFootS','uFootL','uSunD','uFogR','uDust','uGD'), {});
+  m.renderOrder=2; m.name='wrPuffs'; return m; }
+// the grit in the air round the lens: sparks and sand going past on the storm's wind, in a box that travels with the camera (it is the world's: driving through it reads as speed)
+function wrGrit(n, R){
+  const g=new T.InstancedBufferGeometry(), q=new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0]), S=new Float32Array(n*4); for(let i=0;i<n*4;i++) S[i]=R();
+  g.setAttribute('position',new T.BufferAttribute(q,3)); g.setIndex([0,1,2,0,2,3]); g.setAttribute('aS',new T.InstancedBufferAttribute(S,4)); g.instanceCount=n;
+  const mat=new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, uniforms:Object.assign(wrPick('uT','uDark','uDust'),{uK:{value:new T.Vector2(0.4,0.3)}}),
+    vertexShader:`attribute vec4 aS; uniform float uT, uDark; uniform vec2 uK; varying vec2 vQ; varying vec2 vA;
+      void main(){ vec3 B=vec3(190.0,74.0,190.0), W=vec3(1.0,0.05,0.34); float em=step(aS.w,uK.y), sp=mix(34.0,120.0,uDark)*(0.6+0.8*aS.x);
+        vec3 p=aS.xyz*B+W*uT*sp+vec3(0.0,em*uT*9.0,0.0)+vec3(sin(uT*1.7+aS.w*40.0),sin(uT*2.3+aS.x*40.0),0.0)*em*3.0, o=cameraPosition+vec3(0.0,8.0,0.0);
+        p=mod(p-o+0.5*B, B)-0.5*B+o; vec4 v=viewMatrix*vec4(p,1.0); vec3 dv=(viewMatrix*vec4(W,0.0)).xyz; vec2 d=normalize(dv.xy+vec2(1e-4)); float len=em>0.5 ? 0.34 : 0.22+0.030*sp*length(dv.xy), wd=em>0.5 ? 0.30 : 0.10;
+        v.xy+=d*position.x*len+vec2(-d.y,d.x)*position.y*wd; vQ=position.xy; float L=-v.z; vA=vec2(em, smoothstep(9.0,26.0,L)*(1.0-smoothstep(70.0,95.0,L))*(em>0.5 ? 1.0 : uK.x*step(aS.z,0.35+0.65*uDark))); gl_Position=projectionMatrix*v; }`,
+    fragmentShader:`varying vec2 vQ, vA; uniform vec3 uDust; uniform float uDark; void main(){ float r=vA.x>0.5 ? 1.0-smoothstep(0.35,1.0,length(vQ)) : (1.0-abs(vQ.x))*(1.0-abs(vQ.y)); gl_FragColor=vec4(vA.x>0.5 ? vec3(1.7,0.72,0.18) : mix(uDust,vec3(0.86,0.55,0.38),uDark*0.6), r*vA.y); }` });
+  const m=new T.Mesh(g,mat); m.frustumCulled=false; m.renderOrder=4; m.name='wrGrit'; WS_GRP.add(m); return mat; }
+/* — THE CONVOY'S TRACK: a loop of its own outside the road, 56 past the corridor's edge (80 behind the fort's wall) and never nearer than 44 to any part of it: the road's own outline pushed out, smoothed, and
+     pushed off again wherever smoothing brought it in. For every sample of the road, the place on it that lies abreast (S2P). — */
+function wrPath(){
+  const F=WS_F, N=F.N, out=-innerSign, M=420, o={}; let P=[], fort=u=>u>0.84||u<0.06;
+  for(let q=0;q<M;q++){ const i=Math.floor(q/M*N), s=SAMP[i], l=out*(HW*1.28+(fort(i/N)?80:56)); P.push([s.p.x+s.n.x*l, s.p.z+s.n.z*l]); }
+  for(let it=0;it<90;it++){ const Q=P.map((p,q)=>{ const a=P[(q+M-1)%M], b=P[(q+1)%M]; return [p[0]*0.5+(a[0]+b[0])*0.25, p[1]*0.5+(a[1]+b[1])*0.25]; });
+    for(const p of Q){ wsAt(p[0],p[1],o); if(o.k<0) continue; const want=fort(o.k/N)?80:54, s=SAMP[o.k].p, dx=p[0]-s.x, dz=p[1]-s.z, d=Math.hypot(dx,dz)||1; if(o.e<want){ const k=Math.min(6,want-o.e); p[0]+=dx/d*k; p[1]+=dz/d*k; } }
+    P=Q; }
+  // evenly spaced again, its heights the land's (eased), its sides
+  const seg=[0]; for(let q=0;q<M;q++) seg.push(seg[q]+Math.hypot(P[(q+1)%M][0]-P[q][0], P[(q+1)%M][1]-P[q][1])); const len=seg[M], K=480, R=[]; let j=0;
+  for(let q=0;q<K;q++){ const d=q/K*len; while(seg[j+1]<d) j++; const f=(d-seg[j])/(seg[j+1]-seg[j]), a=P[j], b=P[(j+1)%M]; R.push({x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f, y:0, nx:0, nz:0}); }
+  for(const p of R) p.y=wsGY(p.x,p.z); for(let it=0;it<4;it++){ const Y=R.map((p,q)=>(R[(q+K-1)%K].y+2*p.y+R[(q+1)%K].y)/4); R.forEach((p,q)=>p.y=Y[q]); }
+  R.forEach((p,q)=>{ const a=R[(q+K-1)%K], b=R[(q+1)%K], h=Math.hypot(b.x-a.x,b.z-a.z)||1; p.nx=-(b.z-a.z)/h; p.nz=(b.x-a.x)/h; });
+  const S2P=new Float32Array(N); let c=0; for(let i=0;i<N;i++){ const s=SAMP[i].p; let bd=1e18, bq=0; for(let q=-30;q<=30;q++){ const w=(((i===0?q*8:Math.round(c)+q)%K)+K)%K, d=(R[w].x-s.x)**2+(R[w].z-s.z)**2; if(d<bd){ bd=d; bq=i===0?q*8:Math.round(c)+q; } } c=i===0?bq:Math.max(c,bq); S2P[i]=c; }
+  for(let it=0;it<14;it++){ const Q=S2P.slice(); for(let i=0;i<N;i++){ const a=i?Q[i-1]:Q[N-1]-K, b=i<N-1?Q[i+1]:Q[0]+K; S2P[i]=(a+2*Q[i]+b)/4; } }
+  return {R, K, len, S2P}; }
+/* — THE RIGS: three, 60 to 80 long, each a silhouette of its own: a boiler on ten wheels behind a plough, a hull on tracks under a square red sail, and a hauler that pushes a drum
+     of teeth. One mesh for all three (aRig picks the matrix), their wheels and the drum turning about hubs kept in the uvs. — */
+function wrRigs(fire, dust){
+  const hub=(g,y,z)=>{ g=g.index?g.toNonIndexed():g; const u=new Float32Array(g.attributes.position.count*2); for(let i=0;i<u.length;i+=2){ u[i]=y; u[i+1]=z; } g.setAttribute('uv',new T.BufferAttribute(u,2)); return g; };
+  const still=p=>{ const g=p.g.index?p.g.toNonIndexed():p.g; g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2)); return Object.assign(p,{g}); };
+  const wheels=(P,r,w,x,zs,c)=>{ for(const z of zs) for(const s of [-1,1]){ const t=wrCyl(r,r,w,12); t.rotateZ(Math.PI/2); t.translate(s*x,r,z); P.push({g:hub(t,r,z), c:c||WR.TYRE}); const h=wsB(w+0.5,r*1.1,r*0.34); h.translate(s*x,r,z); P.push({g:hub(h,r,z), c:WR.STEEL}); } };
+  const pipe=(P,rig,x,z,y0,y1,r,k,w,h)=>{ P.push(still({g:wrCyl(r,r*0.85,y1-y0,8), m:bwM(x,(y0+y1)/2,z,1), c:WR.CHROME})); P.push(still({g:wrCyl(r*1.35,r*1.1,2.2,8), m:bwM(x,y1,z,1), c:WR.IRON})); fire.push({x,y:y1+0.6,z,w,h,ph:k,k:1,rig}); };
+  const A=[], B=[], C=[], b=(P,w,h,d,x,y,z,c,rx,ry,rz)=>P.push(still({g:wsB(w,h,d), m:bwM(x,y,z,1,1,1,rx||0,ry||0,rz||0), c}));
+  // the boiler
+  { const P=A; b(P,13,4,62,0,8.5,0,WR.IRON); { const g=wrCyl(7.6,7.6,36,14); g.rotateX(Math.PI/2); P.push(still({g, m:bwM(0,18.5,9,1), c:WR.RUSTD})); } for(const z of [-6,4,14,24]){ const g=wrCyl(8.1,8.1,1.4,14); g.rotateX(Math.PI/2); P.push(still({g, m:bwM(0,18.5,z,1), c:WR.RUSTL})); }
+    { const g=wrCyl(8.2,8.2,5,14); g.rotateX(Math.PI/2); P.push(still({g, m:bwM(0,18.5,29,1), c:WR.BLACK})); const h=wrCyl(2.6,2.6,2,10); h.rotateX(Math.PI/2); P.push(still({g:h, m:bwM(0,24,32.4,1), c:0xfff0c0})); }
+    for(const s of [-1,1]){ b(P,1.2,10,17,s*5.6,5.4,37,WR.STEEL,-0.35,s*0.62,0); b(P,1.0,12,34,s*9.6,16,10,WR.RED,0,0,s*0.12); for(const z of [-4,6,16,26]) P.push(still({g:new T.ConeGeometry(0.9,6,5), m:bwM(s*13.4,20,z,1,1,1,0,0,-s*1.35), c:WR.CHROME})); }
+    b(P,16,15,13,0,23,-15,WR.RED); b(P,19,1.6,17,0,31.4,-15,WR.IRON); b(P,16.4,4,8,0,26,-13,WR.BLACK); b(P,15,14,20,0,17,-33,WR.IRON); b(P,17,1.6,21,0,24.6,-33,WR.RUSTL); wheels(P,6,3.2,8.8,[24,11,-2,-20,-34]);
+    let k=0.1; for(const z of [21,13]) for(const s of [-1,1]) pipe(P,0,s*4.6,z,24,43-(z<20?4:0),1.5,(k+=0.21),4.4,22);
+    for(let q=0;q<12;q++) dust.push({x:(q%2?7:-7), y:2, z:-30-q, w:9, h:20, ph:q/12, a:0.62, rig:0}); }
+  // the landship
+  { const P=B; const g1=wrHull(76,20,0,9,20,WR.RUSTD), g2=wrHull(76,20,9,20,20,0x24393c,true); for(const g of [g1,g2]) P.push(still({g:g.g, m:bwM(0,8,0,1), c:g.c}));
+    for(const s of [-1,1]){ b(P,5.4,8.5,52,s*8.6,6.4,-4,WR.IRON); for(const z of [22,-30]){ const t=wrCyl(4.3,4.3,5.4,10); t.rotateZ(Math.PI/2); P.push(still({g:t, m:bwM(s*8.6,6.4,z,1), c:WR.IRON})); } wheels(P,4.4,1.2,11.6,[18,7,-4,-15,-26],WR.STEEL); for(let q=0;q<6;q++) P.push(still({g:new T.ConeGeometry(0.8,7,5), m:bwM(s*12.2,24,18-q*8,1,1,1,0,0,-s*1.1), c:WR.BONE})); }
+    b(P,12,10,15,0,32,-22,WR.IRON); b(P,14,1.4,17,0,37.6,-22,WR.RUSTL); b(P,12.4,3,6,0,34,-16.6,0xffd9a0); P.push(still(wrBeam([0,24,6],[0,80,2],1.8,WR.WOOD))); P.push(still(wrBeam([-20,74,5.4],[20,74,5.4],1.3,WR.WOOD))); P.push(still(wrBeam([-18,40,8.4],[18,40,8.4],1.1,WR.WOOD))); P.push(still(wrBeam([0,78,2],[0,30,38],0.4,WR.BLACK))); P.push(still(wrBeam([0,78,2],[0,36,-30],0.4,WR.BLACK)));
+    // the sail: canvas in a belly, forward; the war's mark on both its faces, in black
+    { const nx=7, ny=6, Q=[], I=[]; for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++){ const u=i/nx, v=j/ny, w=18.5-2.4*Math.sin(v*Math.PI); Q.push((u*2-1)*w, 73.4-32.4*v+1.6*Math.sin(u*Math.PI)*(v>0.9?1:0), 6.2+9.5*Math.sin(u*Math.PI)*Math.sin(Math.min(1,v*1.12)*Math.PI*0.86)); }
+      for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const a=j*(nx+1)+i, d=a+nx+1; I.push(a,d,a+1, a+1,d,d+1, a,a+1,d, a+1,d+1,d); }
+      let g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(Q,3)); g.setIndex(I); g=g.toNonIndexed(); g.computeVertexNormals(); P.push(still({g, c:0xc22a1c})); }
+    for(const [z,f] of [[17.2,1],[13.2,-1]]){ for(const a of [-0.72,0.72]) b(P,2.6,26,0.4,0,58,z,WR.BLACK,0,0,a); P.push(still({g:new T.CircleGeometry(7.4,14), m:bwM(0,59.4,z+f*0.5,1,1,1,0,f>0?0:Math.PI,0), c:WR.BONE})); for(const s of [-1,1]) P.push(still({g:new T.CircleGeometry(2.1,10), m:bwM(s*3,60,z+f*0.8,1,1,1,0,f>0?0:Math.PI,0), c:WR.BLACK})); b(P,8.4,5,0.3,0,53.2,z+f*0.4,WR.BONE); for(const s of [-2,0,2]) b(P,0.6,3,0.2,s,52.4,z+f*0.7,WR.BLACK); }
+    pipe(P,1,-4.4,-33,26,46,1.7,0.43,4.6,20); pipe(P,1,4.4,-33,26,46,1.7,0.77,4.6,20);
+    for(let q=0;q<14;q++) dust.push({x:(q%2?9:-9), y:2, z:-32-q, w:11, h:24, ph:(q+0.4)/14, a:0.66, rig:1}); }
+  // the jaw
+  { const P=C; b(P,20,6,46,0,10,-6,WR.IRON); b(P,18,13,24,0,19,-14,WR.OCH,0,0,0); b(P,18.4,3,24.4,0,16,-14,WR.BLACK); b(P,15,10,13,0,29,-2,WR.OCH); b(P,15.4,4,4,0,30.5,3.6,0xffd9a0); b(P,17,1.5,16,0,34.8,-2,WR.IRON); wheels(P,7.2,4.6,12,[8,-9,-25]);
+    for(const s of [-1,1]){ P.push(still(wrBeam([s*13,12,2],[s*18.5,11,32],2.6,WR.RUSTL))); P.push(still(wrBeam([s*9,26,0],[s*18.5,14,30],1.6,WR.STEEL))); }
+    { const g=wrCyl(8.4,8.4,34,14); g.rotateZ(Math.PI/2); g.translate(0,11,33); P.push({g:hub(g,11,33), c:WR.STEEL}); for(let r=0;r<7;r++) for(let q=0;q<7;q++){ const a=q/7*6.283+r*0.45, k=new T.ConeGeometry(1.7,6.4,4); k.translate(0,10.6,0); k.rotateX(a); k.translate(-15+r*5,11,33); P.push({g:hub(k,11,33), c:r%2?WR.BONE:WR.CHROME}); } }
+    P.push(still(wrBeam([0,24,-24],[0,58,-32],2.2,WR.RUSTL))); P.push(still(wrBeam([0,58,-32],[0,50,-60],1.8,WR.RUSTL))); P.push(still(wrBeam([0,50,-60],[0,34,-60],0.5,WR.BLACK))); b(P,8,4,15,0,31,-60,WR.TEAL,0.2,0.5,0.1); b(P,7,2,8,0,33.6,-60,WR.BLACK,0.2,0.5,0.1);
+    for(const s of [-1,1]) pipe(P,2,s*10.6,-4,16,42,1.8,s>0?0.3:0.62,5,24);
+    for(let q=0;q<12;q++) dust.push({x:(q%2?10:-10), y:2, z:-26-q, w:10, h:20, ph:(q+0.7)/12, a:0.62, rig:2}); }
+  const gs=[A,B,C].map(p=>bwMerge(p)); let n=0; for(const g of gs) n+=g.attributes.position.count; const G={position:3,normal:3,uv:2,color:3}, geo=new T.BufferGeometry(), id=new Float32Array(n);
+  for(const k in G){ const a=new Float32Array(n*G[k]); let o=0; for(const g of gs){ a.set(g.attributes[k].array,o); o+=g.attributes[k].array.length; } geo.setAttribute(k,new T.BufferAttribute(a,G[k])); }
+  { let o=0; gs.forEach((g,i)=>{ id.fill(i,o,o+=g.attributes.position.count); g.dispose(); }); } geo.setAttribute('aRig',new T.BufferAttribute(id,1));
+  const m=new T.Mesh(geo, wrSet(new T.MeshLambertMaterial({color:0xffffff, vertexColors:true}), 'rigs', { u:wrPick('uRig','uRoll'), vdecl:'attribute float aRig; uniform mat4 uRig[3]; uniform float uRoll;',
+    vert:s=>s.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+        mat4 rgM=uRig[int(aRig+0.5)]; float rgA=uv.x>0.01 ? uRoll/uv.x : 0.0, rgC=cos(rgA), rgS=sin(rgA); vec3 rgP=position-vec3(0.0,uv.x,uv.y)*step(0.01,uv.x); rgP.yz=vec2(rgP.y*rgC-rgP.z*rgS, rgP.y*rgS+rgP.z*rgC); rgP+=vec3(0.0,uv.x,uv.y)*step(0.01,uv.x);
+        objectNormal.yz=vec2(objectNormal.y*rgC-objectNormal.z*rgS, objectNormal.y*rgS+objectNormal.z*rgC); objectNormal=mat3(rgM)*objectNormal;`)
+      .replace('#include <begin_vertex>','vec3 transformed=(rgM*vec4(rgP,1.0)).xyz;') }));
+  m.frustumCulled=false; m.name='wrRigs'; WS_GRP.add(m); return m; }
+// how far ahead of the player the convoy keeps, by where the player is round the lap: across the infield off the line, then just far enough up its track to be in an upright frame
+const WR_LEAD=[[0,0.215],[0.05,0.19],[0.12,0.118],[0.20,0.092],[0.30,0.090],[0.45,0.082],[0.60,0.072],[0.80,0.075],[0.90,0.10],[0.96,0.17],[1.0,0.215]];
+function wrLead(u){ let k=0; while(k<WR_LEAD.length-2 && u>WR_LEAD[k+1][0]) k++; const [a,x]=WR_LEAD[k], [b,y]=WR_LEAD[k+1], f=fSm(a,b,u); return x+(y-x)*f; }
+const _wrQ=new T.Quaternion(), _wrE=new T.Euler(0,0,0,'YXZ'), _wrP=new T.Vector3(), _wrO=new T.Vector3(1,1,1);
+function wrConvoy(P, u, t, still){
+  const W=WR_PATH, N=WS_F.N, K=W.K, R=W.R;
+  for(let j=0;j<3;j++){ let v=u+wrLead(u)+(1-j)*0.0285+0.006*Math.sin(t*0.31+j*2.1); v=((v%1)+1)%1; const f=v*N, i=Math.floor(f)%N, a=W.S2P[i], b=i<N-1?W.S2P[i+1]:W.S2P[0]+K; let q=a+(b-a)*(f-Math.floor(f)); q=((q%K)+K)%K;
+    const k=Math.floor(q), g=q-k, p0=R[k], p1=R[(k+1)%K], pa=R[(k+K-2)%K], pb=R[(k+3)%K], dx=pb.x-pa.x, dz=pb.z-pa.z, h=Math.hypot(dx,dz)||1, bob=still?0:1;
+    _wrP.set(p0.x+(p1.x-p0.x)*g, p0.y+(p1.y-p0.y)*g+bob*0.5*Math.sin(t*7.1+j*3), p0.z+(p1.z-p0.z)*g); _wrE.set(-Math.atan2(pb.y-pa.y,h)+bob*0.018*Math.sin(t*4.3+j), Math.atan2(dx,dz), bob*0.03*Math.sin(t*2.9+j*1.7));
+    WR_U.uRig.value[j].compose(_wrP, _wrQ.setFromEuler(_wrE), _wrO); if(j===0) WR_U.uRoll.value=q/K*W.len; } }
+/* — THE LANDMARKS, each its own mesh (so what is not in the frame is not drawn). P: the parts, laid in a frame of its own; fires in the course's — */
+const wrPt=(M,x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(M);
+function wrShip(o){   // HIGH TIDE: 250 long, on her side a little, where the sea put her down
+  const {x,z,ry,L,B,H,sink,roll,pitch,name}=o, P=[], gy=wsGY(x,z), M=new T.Matrix4().makeRotationFromEuler(new T.Euler(pitch,ry,roll,'YXZ')).setPosition(x,gy-sink,z), add=(g,m,c)=>P.push({g, m:m?M.clone().multiply(m):M.clone(), c}), box=(w,h,d,px,py,pz,c,rx,rY,rz)=>add(wsB(w,h,d),bwM(px,py,pz,1,1,1,rx||0,rY||0,rz||0),c), beam=(a,b,w,c)=>{ const q=wrBeam(a,b,w,c); add(q.g,q.m,c); };
+  const a=wrHull(L,B,0,H*0.46,H,0x7c2418), b=wrHull(L,B,H*0.46,H*0.52,H,WR.BONE), c=wrHull(L,B,H*0.52,H,H,o.top||0x1a1718,true); for(const q of [a,b,c]) add(q.g,null,q.c);
+  const half=(u,y)=>{ const k=y/H, bow=Math.pow(Math.max(0,1-Math.pow(Math.max(0,(u-0.52)/0.48),2.2-0.8*k)),0.62); return B/2*bow*Math.pow(Math.min(1,0.18+0.95*k),0.42); };
+  // the house aft, its bridge, the funnel; two masts with their booms; hatches; the wound in her side
+  const D=H, s=L/250; box(B*0.80,22*s,44*s,0,D+10*s,-78*s,0xcfc2a6); box(B*0.66,13*s,34*s,0,D+27*s,-80*s,0xe2d6ba); box(B*1.02,9*s,14*s,0,D+36*s,-66*s,0xcfc2a6); box(B*0.98,4.2*s,14.6*s,0,D+36.6*s,-66*s,0x15100f); for(const k of [0,1,2]) box(B*0.82,2.4*s,40*s,0,D+(5+k*7.5)*s,-78*s,k===2?0x15100f:0x3a2c26);
+  add(wrCyl(7.5*s,8.6*s,30*s,12),bwM(0,D+46*s,-94*s,1,1,1,-0.10,0,0),0x1a1718); add(wrCyl(7.9*s,8.3*s,9*s,12),bwM(0,D+50*s,-94.4*s,1,1,1,-0.10,0,0),WR.OCH);
+  for(const [mz,mh] of [[-20,62],[44,70]]){ beam([0,D,mz*s],[0,D+mh*s,(mz-3)*s],2.6*s,WR.RUSTD); beam([-13*s,D+mh*0.78*s,mz*s],[13*s,D+mh*0.78*s,mz*s],1.5*s,WR.RUSTD); for(const q of [-1,1]){ beam([q*3*s,D+6*s,mz*s],[q*17*s,D+44*s,(mz+30)*s],1.4*s,WR.RUST); beam([q*17*s,D+44*s,(mz+30)*s],[0,D+(mh-3)*s,(mz-3)*s],0.5*s,WR.BLACK); } }
+  for(const hz of [2,24,66]) box(B*0.5,4*s,15*s,0,D+2*s,hz*s,WR.RUSTL);
+  if(o.wound){ for(const [wz,wy,ww,wh,r] of [[-28,24,26,24,0.2],[-12,20,24,20,-0.3],[-42,17,18,14,0.1]]){ const u=0.5+wz/250; box(1.6*s,wh*s,ww*s,-half(u,wy*s)-0.2*s,wy*s,wz*s,0x070505,r,0,0); }
+    for(let k=0;k<6;k++){ const wz=-44+k*7.5, u=0.5+wz/250; beam([-half(u,10*s)-0.8*s,9*s,wz*s],[-half(u,33*s)-0.9*s,33*s,(wz+1)*s],1.2*s,WR.RUSTL); } }
+  if(name){ const g=new T.PlaneGeometry(1,1,10,1), p=g.attributes.position, uv=g.attributes.uv, [cx,cy,cw,ch]=WR_ART.cells.tide, zA=-2*s, zB=82*s, yA=H*0.60, yB=H*0.96;   // (bent to the plate it is painted on)
+    for(let i=0;i<p.count;i++){ const fu=uv.getX(i), fv=uv.getY(i), zz=zA+(zB-zA)*fu, yy=yA+(yB-yA)*fv, u=0.5+zz/L, sh=1+0.34*Math.pow(Math.max(0,(u-0.45)/0.55),2)+0.07*Math.pow(1-Math.min(1,u/0.4),2); p.setXYZ(i,-half(u,yy)-1.3*s,yy*sh,zz+(yy/H)*0.075*L*Math.pow(u,6)); uv.setXY(i,(cx+2+fu*(cw-4))/WR_ART.W,1-(cy+2+(1-fv)*(ch-4))/WR_ART.H); }
+    g.computeVertexNormals(); o.signs.push({g, m:M.clone()}); }
+  return P; }
+function wrCrane(x,z,ry,S,c){   // a harbour crane: four legs, a long boom out over a sea that is not there, a box still hanging from it
+  const P=[], M=new T.Matrix4().makeRotationY(ry).setPosition(x,wsGY(x,z)-2,z), add=(q)=>P.push({g:q.g, m:q.m?M.clone().multiply(q.m):M.clone(), c:q.c}), bm=(a,b,w,k)=>add(wrBeam(a.map(v=>v*S),b.map(v=>v*S),w*S,k||c));
+  for(const sx of [-1,1]) for(const sz of [-1,1]){ bm([sx*17,0,sz*20],[sx*13,72,sz*15],3.6); bm([sx*17,6,-20],[sx*13,70,15],1.4); } for(const sz of [-1,1]){ bm([-17,8,sz*20],[17,8,sz*20],2.6); bm([-14,46,sz*17],[14,46,sz*17],2.2); } for(const sx of [-1,1]) bm([sx*14,46,-17],[sx*14,46,17],2.2);
+  for(const sx of [-1,1]){ bm([sx*7,74,-46],[sx*7,78,104],3.0); for(let k=0;k<9;k++){ const a=-40+k*15.5; bm([sx*7,74.5+a*0.026,a],[sx*7,86+(k<3?0:0),a+7.7],1.1); bm([sx*7,86,a+7.7],[sx*7,74.8+a*0.026,a+15.5],1.1); } bm([sx*7,86,-32],[sx*7,86,99],1.5); }
+  for(let k=0;k<7;k++) bm([-7,75.5,-40+k*23],[7,75.5,-40+k*23],1.4); bm([-9,72,0],[0,122,-6],2.6); bm([9,72,0],[0,122,-6],2.6); bm([0,122,-6],[0,87,96],0.8,WR.BLACK); bm([0,122,-6],[0,87,52],0.8,WR.BLACK); bm([0,122,-6],[0,76,-44],0.9,WR.BLACK);
+  P.push({g:wsB(20*S,12*S,18*S), m:M.clone().multiply(bwM(0,82*S,-36*S,1)), c:WR.IRON}); for(const q of [-4,4]) bm([q,76,70],[q,49,70],0.6,WR.BLACK); P.push({g:wsB(12*S,12*S,28*S), m:M.clone().multiply(bwM(0,43*S,70*S,1,1,1,0.05,1.3,0.07)), c:WR.TEAL}); return P; }
+function wrEngine(x,z,ry,S,fire){   // the engine: a V of eight the size of a church, down to its sump in the sand
+  const P=[], M=new T.Matrix4().makeRotationFromEuler(new T.Euler(-0.07,ry,0.09,'YXZ')).setPosition(x,wsGY(x,z)-9*S,z).multiply(new T.Matrix4().makeScale(S,S,S)), add=(g,m,c)=>P.push({g, m:M.clone().multiply(m), c}), cy=(r,r2,h,n,px,py,pz,c)=>{ const g=wrCyl(r,r2,h,n); g.rotateX(Math.PI/2); add(g,bwM(px,py,pz,1),c); };
+  add(wsB(40,40,92),bwM(0,16,0,1),WR.IRON); for(const s of [-1,1]){ const R=bwM(0,30,0,1,1,1,0,0,-s*0.70); add(wsB(26,44,90),R.clone().multiply(bwM(s*4,22,0,1)),0x3c3230); add(wsB(30,4,94),R.clone().multiply(bwM(s*4,43,0,1)),WR.STEEL); add(wsB(21,11,88),R.clone().multiply(bwM(s*4,50,0,1)),WR.RED); for(let k=0;k<7;k++) add(wsB(21.6,1.6,3.0),R.clone().multiply(bwM(s*4,56,-36+k*12,1)),0x6e160e);
+      for(let k=0;k<4;k++){ const zz=33-k*22, h=wrHorn([[s*50,38,zz],[s*62,38,zz],[s*70,50,zz],[s*71,72,zz],[s*(69+k),98-k*3,zz]],[5.4,5.4,5.2,5.0,6.2],9,9,WR.CHROME); add(h.g,new T.Matrix4(),WR.CHROME); add(wrCyl(4.6,4.6,0.8,10),bwM(s*(69+k),98.4-k*3,zz,1),0x120d0c); const p=wrPt(M,s*(69+k),97-k*3,zz); fire.push({x:p.x,y:p.y,z:p.z,w:9*S,h:46*S,ph:(k*2+(s>0?1:0))/8,k:2}); } }
+  add(wsB(30,14,64),bwM(0,57,2,1),WR.STEEL); for(let k=0;k<6;k++) add(wsB(31,1.8,2.6),bwM(0,60,-22+k*10,1),WR.IRON); add(wsB(36,16,34),bwM(0,75,6,1,1,1,-0.10,0,0),WR.CHROME); add(wsB(32,11.5,2),bwM(0,75.6,23.6,1,1,1,-0.10,0,0),0x0a0707); for(const s of [-1,0,1]){ const g=new T.CircleGeometry(4.6,14); add(g,bwM(s*10,75.8,25.2,1,1,1,-0.10,0,0),0xd8481a); }
+  cy(15,15,5,18,0,18,49,WR.STEEL); cy(6,6,7,12,0,18,50,WR.BLACK); cy(10,10,5,16,24,34,49,WR.STEEL); cy(9,9,5,16,-24,36,49,WR.STEEL); cy(12,12,5,16,0,55,49,WR.OCH); cy(4,4,7,10,0,55,50,WR.BLACK);
+  for(const [a,b] of [[[15,18,49],[33,33,49]],[[-15,18,49],[-32,35,49]],[[11,57,49],[31,40,49]],[[-11,57,49],[-29,42,49]]]){ const q=wrBeam(a,b,1.2,WR.BLACK,4.5); add(q.g,q.m,WR.BLACK); }
+  return P; }
+/* the thing that died there: ribs over the road from 0.37 to the pipe's mouth, its spine above, and its skull over the mouth, so the road goes down its throat */
+function wrBeast(fire, SHL){
+  const P=[], N=SAMP.length, F=WS_F, iS=innerSign, a0=F.tn[0][0], K0=a0-62, up=new T.Vector3(0,1,0);
+  const at=k=>{ const s=SAMP[((k%N)+N)%N], n=new T.Vector3(s.n.x*iS,0,s.n.z*iS).normalize(), t=new T.Vector3(s.t.x,0,s.t.z).normalize(); return {s, w:(l,y,f)=>[s.p.x+n.x*l+t.x*(f||0), s.p.y+y, s.p.z+n.z*l+t.z*(f||0)], g:l=>wsGY(s.p.x+n.x*l,s.p.z+n.z*l)-s.p.y}; };
+  const spine=[]; for(let q=0;q<8;q++){ const k=K0+q*7, A=at(k), h=0.88+0.15*Math.sin((q+0.6)/8*Math.PI), oo=39, ii=60, sw=(q%3-1)*2.5; spine.push(A.w(10,80*h));
+    const L=[A.w(-oo,A.g(-oo)-5,sw),A.w(-oo-9,24*h),A.w(-oo-5,50*h),A.w(-oo+13,71*h),A.w(3,79*h)], I=[A.w(ii,A.g(ii)-5,-sw),A.w(ii+9,24*h),A.w(ii+5,50*h),A.w(ii-13,71*h),A.w(17,79*h)];
+    if(q===2){ const h1=wrHorn(I.slice(0,3),[4.4,3.9,2.6],7,7,WR.BONE); P.push(h1); P.push({g:new T.ConeGeometry(2.4,7,6), m:bwM(I[2][0],I[2][1]+3,I[2][2],1,1,1,0.4,0,0.5), c:WR.BONED}); } else P.push(wrHorn(I,[4.6,4.2,3.5,2.8,2.2],12,7,WR.BONE));
+    P.push(wrHorn(L,[4.6,4.2,3.5,2.8,2.2],12,7,WR.BONE)); for(const l of [-oo,ii]){ const p=A.w(l,0); SHL.push({x:p[0],z:p[2],r:4.4,h:44,tip:0.7}); } }
+  { const E=at(a0+2), e=E.w(6,86); P.push(wrHorn(spine.concat([e]),[2.0,3.6,4.2,4.4,4.6,4.8,5.0,5.2,5.6],36,8,WR.BONE)); for(let q=0;q<15;q++){ const k=K0+q*3.5, A=at(Math.round(k)), h=0.88+0.15*Math.sin((q/2+0.6)/8*Math.PI), c=A.w(10,80*h+6.5); P.push({g:new T.ConeGeometry(2.0,11+3*(q%2),5), m:bwM(c[0],c[1],c[2],1,1,1,0.22,0,0.12), c:q%2?WR.BONE:WR.BONED}); } }
+  // the skull, in the mouth's own frame: x to the outside, y up, z back at whoever is coming
+  { const s=SAMP[a0], x=new T.Vector3(-s.n.x*iS,0,-s.n.z*iS).normalize(), z=new T.Vector3(-s.t.x,0,-s.t.z).normalize(), M=new T.Matrix4().makeBasis(x,up,z).setPosition(s.p.x,s.p.y,s.p.z), add=(g,m,c)=>P.push({g, m:m?M.clone().multiply(m):M.clone(), c}), horn=(p,r,n,c,f)=>{ const h=wrHorn(p,r,n,9,c,f); add(h.g,null,c); };
+    add(new T.SphereGeometry(1,18,12),bwM(0,80,-30,39,28,38),WR.BONE); add(new T.SphereGeometry(1,16,10),bwM(0,62,-6,33,21,17),WR.BONE); add(new T.SphereGeometry(1,14,9),bwM(0,52,7,17,13,18),WR.BONE); add(new T.BoxGeometry(5,30,46),bwM(0,99,-26,1,1,1,-0.12,0,0),WR.BONED);
+    horn([[-46,66,-8],[-34,76,6],[-14,72,13],[0,66,15],[14,72,13],[34,76,6],[46,66,-8]],[5,7,7,6,7,7,5],20,WR.BONE);
+    for(const e of [-1,1]){ add(new T.SphereGeometry(1,14,10),bwM(e*18.5,62.5,5.5,11.5,8.8,7.5,0,0,-e*0.22),0x090505); add(new T.SphereGeometry(1,8,6),bwM(e*5.6,51,23,3.4,4.6,3,0,0,e*0.35),0x090505);
+      horn([[e*44,68,-6],[e*50,54,4],[e*45,42,12],[e*36,37,13]],[5.5,5.5,5,4],10,WR.BONE); { const p=wrPt(M,e*18.5,55.5,12.5); fire.push({x:p.x,y:p.y,z:p.z,w:6.5,h:24,ph:0.3+e*0.2,k:1}); }
+      const o=e>0; horn(o ? [[31,46,10],[48,42,26],[58,24,42],[54,6,60],[46,-6,72]] : [[-31,46,10],[-55,44,24],[-74,25,40],[-73,6,60],[-64,-6,74]],[5.5,6.4,5.6,3.8,0.6],16,WR.BONE);
+      horn([[e*30,92,-34],[e*58,112,-44],[e*84,110,-64],[e*98,92,-88],[e*96,72,-104]],[8.5,8,6.4,4.2,0.8],16,WR.BONED,0.85); }
+    for(let q=0;q<11;q++){ const an=0.42+(Math.PI-0.84)*q/10, r=39.5, l=q%2?6.0:7.5; const t=new T.ConeGeometry(2.3,l,5); t.rotateX(Math.PI); add(t,bwM(Math.cos(an)*(r-l/2),7+Math.sin(an)*(r-l/2),3,1,1,1,0,0,an-Math.PI/2),WR.CREAM); }
+    horn([-1,-0.6,-0.2,0.2,0.6,1].map(q=>[Math.sin(q*1.25)*40.5,7+Math.cos(q*1.25)*40.5,2]),[4,4.5,5,5,4.5,4],16,WR.BONE); }
+  return P; }
+
+/* — THE DRESSING — */
+function warDress(){
+  wsFreeArt(); WS_ART={}; WR_GL=null; WR_PATH=null;
+  const P={ u:0, hT:null, tun:0, still:false, war:true, fire:0.3, ch:0, st:{t0:-99, seed:0.5, last:-99, ph:-1, bar:0, off:0}, E:{D:900,in:0,dusk:0}, L:{} }, N=SAMP.length, iS=innerSign, out=-iS;
+  // — off with the flesh, as LAST GAS takes it off (the tube, its fringe, the villi, the cells, the ribs, the membrane, the motes, the gantry); the ramps to rusted plate —
+  const gone=new Set();
+  for(const c of [...trackGroup.children]){ const g=c.geometry, gt=g&&g.type, mc=c.material&&c.material.color ? c.material.color.getHex() : -1;
+    if(c.isPoints || c.isLine || gt==='TubeGeometry' || gt==='ConeGeometry' || gt==='TorusGeometry' || (c.isInstancedMesh && gt==='SphereGeometry')
+      || (gt==='BoxGeometry' && mc===0xeafff8) || (gt==='CylinderGeometry' && mc===0x2b6e66) || (c.isMesh && !c.material.map && mc===0xff6f96)){
+      trackGroup.remove(c); if(c.material){ gone.add(c.material); c.material.dispose(); } if(g) g.dispose(); continue; }
+    if(c.name==='road') P.road=c;
+    if(c.isSprite && mc===0x7dffaa) c.material.color.setHex(0xffc878);
+    if(c.isGroup) for(const k of c.children) if(k.isMesh && k.geometry.type==='BoxGeometry' && k.material.color && k.material.color.getHex()===0x1c5a48){ k.material.dispose(); k.material=new T.MeshLambertMaterial({color:bwLin(0xa0481e)}); } }
+  for(let k=TRACK_PULSE.length-1;k>=0;k--) if(gone.has(TRACK_PULSE[k].mat)) TRACK_PULSE.splice(k,1);
+  TRACK_PULSE.motes=null; TRACK_PULSE.motesDim=0;
+  const G=new T.Group(); G.name='seraWaste'; WS_GRP=G; trackGroup.add(G); P.g=G;
+  WS_F=wsField(); const F=WS_F, land=wsLand(); G.userData.L=land.L;
+  WS_SH={ x0:F.bx0-280, z0:F.bz0-280, w:F.bx1-F.bx0+560, d:F.bz1-F.bz0+560, tex:null };
+  WR_PATH=wrPath();
+  const R=bwRnd(0x7a3d), SHL=[], L={tyre:[], drum:[], wreck:[], box:[], stake:[], torch:[], flag:[], rock:[], pylon:[], pole:[], pumpS:[], pumpB:[], vult:[]}, fire=[], puff=[], wires=[], signs=[], set={fort:[], fuel:[], harb:[], tide:[], beast:[], misc:[]}, keep=[];
+  const ix=u=>((Math.round(u*N)%N)+N)%N, freeAny=(x,z,r)=>wsAt(x,z,{}).e>=r+1.5, trk=(x,z)=>{ let d=1e9; for(const p of WR_PATH.R){ const q=(p.x-x)**2+(p.z-z)**2; if(q<d) d=q; } return Math.sqrt(d); };
+  // nothing on the inside of a tight turn or its approach (within 140), nothing but the chevrons along its outside (within 34), nothing on the convoy's track, nothing inside a landmark
+  const free=(x,z,r)=>{ const o=wsAt(x,z,{}); return o.e>=r+1.5 && !(o.tin && o.e<140) && !(o.chev && o.e<34+r) && trk(x,z)>17+r && !keep.some(k=>Math.hypot(k[0]-x,k[1]-z)<k[2]+r); };
+  const spot=(i,side,e)=>{ i=((i%N)+N)%N; const s=SAMP[i], lim=side===iS ? F.LI[i] : HW*1.28, lat=side*(lim+e); return {x:s.p.x+s.n.x*lat, z:s.p.z+s.n.z*lat, s, lat, side}; };
+  const pal=[WR.RUST,WR.RUSTL,WR.RUSTD,WR.TEALD,WR.OCH,WR.RED,WR.STEEL,WR.TEAL], pick=a=>a[(R()*a.length)|0], toRoad=q=>Math.atan2(-q.s.n.x*q.side,-q.s.n.z*q.side), along=q=>Math.atan2(q.s.t.x,q.s.t.z);
+  // — the verge's pieces. Each says whether it stood —
+  const tyres=(x,z,n,s,c)=>{ const y=wsGY(x,z); for(let k=0;k<n;k++) L.tyre.push({x:x+(R()-0.5)*0.6, y:y+(0.55+1.42*k)*s, z:z+(R()-0.5)*0.6, s, ry:R()*6.3, rx:(R()-0.5)*0.08, rz:(R()-0.5)*0.08, c:c&&k===n-1?c:WR.TYRE}); SHL.push({x,z,r:2.0*s,h:1.42*n*s}); };
+  const drum=(x,z,c,burn)=>{ const y=wsGY(x,z); L.drum.push({x, y:y-0.2, z, s:1.5, ry:R()*6.3, c}); SHL.push({x,z,r:2.1,h:6}); if(burn) fire.push({x, y:y+5.4, z, w:2.6, h:9, ph:R(), k:0, pool:30}); };
+  const stakes=(i,side,n,len)=>{ let any=false; for(let q=0;q<n;q++){ const ln=len*(0.78+0.36*R()), lean=0.36+0.2*R(), p=spot(i+Math.round(q*1.5),side,4.5+ln*Math.sin(lean)); if(!free(p.x,p.z,1.5)) continue; const o=wsAt(p.x,p.z,{}); if(o.e<ln*Math.sin(lean)+3) continue; any=true;
+      L.stake.push({x:p.x, y:wsGY(p.x,p.z)-1.5, z:p.z, s:2.0+R()*0.7, sy:ln+1.5, sz:2.0, ry:toRoad(p)+(R()-0.5)*0.35, rx:lean, c:pick([WR.IRON,WR.RUSTD,WR.RUST,WR.IRON])}); SHL.push({x:p.x,z:p.z,r:1.5,h:ln*0.85,tip:0.5}); } return any; };
+  const flag=(i,side,e,cell,h,w)=>{ const p=spot(i,side,e+w); if(!free(p.x,p.z,1.5)) return false; const y=wsGY(p.x,p.z), s=p.s, f=Math.atan2(-s.t.x,-s.t.z)+side*iS*0.0+(R()-0.5)*0.12, rx=Math.cos(f), rz=-Math.sin(f), dr=(rx*s.n.x+rz*s.n.z)*side>0?-1:1;   // (hung on the road's side of its mast, its face to whoever is coming)
+    L.stake.push({x:p.x, y:y-2, z:p.z, s:1.5, sy:h+8, sz:1.5, ry:f, rx:0, c:WR.IRON}); const cx=p.x+rx*dr*(w/2+0.6), cz=p.z+rz*dr*(w/2+0.6); L.stake.push({x:p.x-rx*dr*2.5, y:y+h, z:p.z-rz*dr*2.5, s:0.9, sy:w+5.5, sz:0.9, ry:f, rz:dr>0?-Math.PI/2:Math.PI/2, c:WR.IRON});
+    L.flag.push({x:cx, y:y+h-0.4, z:cz, s:w, sy:w*3.0, sz:1, ry:f, cell}); SHL.push({x:p.x,z:p.z,r:0.9,h:h,tip:4}); return true; };
+  const torch=(i,side,e,s)=>{ const p=spot(i,side,e); if(!free(p.x,p.z,3)) return false; const y=wsGY(p.x,p.z); s=s||1; L.torch.push({x:p.x,y:y-0.6,z:p.z,s,ry:along(p)+R()*0.6,c:WR.IRON}); fire.push({x:p.x,y:y+31.4*s,z:p.z,w:3.6*s,h:14*s,ph:R(),k:0,pool:46}); SHL.push({x:p.x,z:p.z,r:1.1,h:30*s,tip:2.4}); return true; };
+  const tower=(i,side,e,n,fl)=>{ const p=spot(i,side,e+8); if(!free(p.x,p.z,9)) return false; const y=wsGY(p.x,p.z), a=along(p); for(let k=0;k<n;k++) L.wreck.push({x:p.x+(R()-0.5)*1.6, y:y-0.6+k*5.7, z:p.z+(R()-0.5)*1.6, s:1, ry:a+(k%2?0.24:-0.18)+(R()-0.5)*0.4+(k%3===2?1.5:0), rx:(R()-0.5)*0.08, rz:(R()-0.5)*0.08, c:pick(pal)});
+    L.stake.push({x:p.x,y:y,z:p.z,s:1.6,sy:n*5.7+12,sz:1.6,ry:a,c:WR.IRON}); SHL.push({x:p.x,z:p.z,r:6.5,h:n*5.7,tip:0.9}); if(fl!=null) L.flag.push({x:p.x,y:y+n*5.7+11,z:p.z,s:8,sy:16,sz:1,ry:Math.atan2(-p.s.t.x,-p.s.t.z),cell:fl}); return true; };
+  const boxes=(i,side,e,cfg)=>{ const p=spot(i,side,e+8); if(!free(p.x,p.z,13)) return false; const y=wsGY(p.x,p.z), a=along(p)+Math.PI/2+(R()-0.5)*0.24; let yy=y-1.2; cfg.forEach((c,k)=>{ const tw=k?(R()-0.5)*0.4:0; for(const d of c){ const ca=Math.cos(a+tw), sa=Math.sin(a+tw); L.box.push({x:p.x+ca*d[0]+sa*d[1], y:yy, z:p.z-sa*d[0]+ca*d[1], s:26, sy:11.6, sz:11.6, ry:a+tw+(d[2]||0), rz:(R()-0.5)*0.03, c:d[3]!=null?WR.BLOCKS[d[3]]:pick(WR.BLOCKS)}); } yy+=11.6; });
+    SHL.push({x:p.x,z:p.z,r:12,h:11.6*cfg.length,tip:0.9}); return true; };
+  const board=(u,side,e,k,w,h,lift,tilt)=>{ const i=ix(u), p=spot(i,side,e+w*0.5), gy=wsGY(p.x,p.z), back=SAMP[(i-30+N)%N], face=new T.Vector3(back.p.x-p.x,0,back.p.z-p.z).normalize(); if(!free(p.x,p.z,w*0.45)) return false;
+    const right=new T.Vector3(face.z,0,-face.x), M=new T.Matrix4().makeBasis(right,new T.Vector3(0,1,0),face).setPosition(p.x,gy,p.z), S=set.misc, b=(q)=>S.push({g:q.g, m:q.m?M.clone().multiply(q.m):M.clone(), c:q.c});
+    for(const sx of [-w*0.36,w*0.36]){ b(wrBeam([sx,-2,-1.6],[sx,lift+h+2.5,-1.6],2.0,WR.IRON)); b(wrBeam([sx,-2,-12],[sx,lift+h*0.5,-1.6],1.3,WR.IRON)); } b({g:wsB(w+2,h+2,1.2), m:bwM(0,lift+h/2,-0.4,1,1,1,0,0,tilt||0), c:WR.BLACK});
+    signs.push(wrQuad(k,w,h,new T.Vector3(0,lift+h/2,0.4).applyMatrix4(M),face,tilt)); SHL.push({x:p.x,z:p.z,r:w*0.42,h:lift+h,tip:1}); keep.push([p.x,p.z,w*0.5]); return true; };
+  const pump=(x,z,ry)=>{ if(!free(x,z,13)) return; const y=wsGY(x,z), c=R()<0.5?WR.OCH:WR.RUST; L.pumpS.push({x, y:y-0.3, z, s:1.7, ry, c}); L.pumpB.push({x, y:y-0.3+13.4*1.7, z, s:1.7, ry, c, ph:R()*6.3, w:(1.1+R()*0.35)}); SHL.push({x,z,r:4.4,h:20,tip:0.6}); };
+
+  // — THE REFINERY, over the first bend: three stacks that fire on the record, two columns, two spheres, a rack of pipes; its smoke leaves off the storm —
+  { const cx=318, cz=-706, S=set.fuel, M=(x,z)=>[cx+x, wsGY(cx+x,cz+z), cz+z], ring=(X,Y,Z,r,c)=>S.push({g:wrCyl(r,r,1.6,14), m:bwM(X,Y,Z,1), c}); keep.push([cx,cz,150]);
+    for(const [x,z,r,h,w] of [[-70,16,5.2,142,15],[-22,-34,4.2,112,12],[58,10,6.0,168,17]]){ const [X,Y,Z]=M(x,z); S.push({g:wrCyl(r*0.8,r*1.25,h,12), m:bwM(X,Y+h/2-2,Z,1), c:0x352825}); for(let y=22;y<h;y+=24) ring(X,Y+y,Z,r*1.9,WR.RUST); ring(X,Y+h-3,Z,r*1.6,WR.IRON); for(const s of [-1,1]) S.push(wrBeam([X+s*26,Y-2,Z+16],[X+s*r,Y+h*0.62,Z],1.0,WR.IRON)); fire.push({x:X,y:Y+h-2,z:Z,w,h:w*4.6,ph:x*0.013+0.5,k:1}); SHL.push({x:X,z:Z,r:r,h}); for(let q=0;q<7;q++) puff.push({x:X,y:Y+h+w*2,z:Z,w:15,h:150,ph:q/7+x*0.01,a:0.8}); }
+    for(const [x,z,r,h] of [[20,-12,10,96],[-46,-8,8,74]]){ const [X,Y,Z]=M(x,z); S.push({g:wrCyl(r,r,h,16), m:bwM(X,Y+h/2-1,Z,1), c:0x7b6a5c}); S.push({g:new T.SphereGeometry(r,14,7,0,6.3,0,1.6), m:bwM(X,Y+h-1.2,Z,1,0.7,1), c:0x7b6a5c}); for(let y=12;y<h;y+=14) ring(X,Y+y,Z,r+2.4,y%28===12?WR.RUSTD:WR.IRON); SHL.push({x:X,z:Z,r,h}); }
+    for(const [x,z,r] of [[92,46,25],[-104,40,21]]){ const [X,Y,Z]=M(x,z); S.push({g:new T.SphereGeometry(r,20,12), m:bwM(X,Y+r+12,Z,1), c:x>0?0xcabda4:WR.TEAL}); ring(X,Y+r+12,Z,r+1.4,WR.RUST); for(let q=0;q<7;q++){ const a=q*0.9; S.push(wrBeam([X+Math.cos(a)*r,Y-3,Z+Math.sin(a)*r],[X+Math.cos(a)*r*0.96,Y+r+9,Z+Math.sin(a)*r*0.96],1.7,WR.IRON)); } SHL.push({x:X,z:Z,r,h:r*2}); }
+    { const [X,Y,Z]=M(0,64); for(const y of [14,24,34]) for(const d of [-3,3]) S.push({g:wsB(196,2.6,2.6), m:bwM(X,Y+y,Z+d,1), c:y===24?WR.RUSTL:WR.STEEL}); for(let q=-4;q<=4;q++) for(const d of [-6,6]) S.push(wrBeam([X+q*24,Y-3,Z+d],[X+q*24,Y+38,Z+d],2,WR.IRON)); }
+    for(const [x,z,r,h,c] of [[-36,50,17,26,0xbfae94],[34,52,20,24,WR.RUST]]){ const [X,Y,Z]=M(x,z); S.push({g:wrCyl(r,r,h,20), m:bwM(X,Y+h/2-1,Z,1), c}); S.push({g:wrCyl(r+0.3,r+0.3,h*0.16,20), m:bwM(X,Y+h*0.74,Z,1), c:WR.IRON}); SHL.push({x:X,z:Z,r,h}); } }
+  // — THE BEAST, the ship and her sisters, the cranes, the engine —
+  for(const p of wrBeast(fire,SHL)) set.beast.push(p);
+  { const o={x:-176, z:516, ry:-1.50, L:264, B:50, H:60, sink:13, roll:0.13, pitch:-0.035, name:true, wound:true, signs}; keep.push([-90,520,62],[-176,516,62],[-262,522,58]); for(const p of wrShip(o)) set.tide.push(p); SHL.push({poly:[[-300,500],[-60,494],[-52,452],[-300,456]],v:120});
+    for(let q=0;q<9;q++) puff.push({x:-104,y:wsGY(-104,516)+92,z:516,w:15,h:150,ph:q/9,a:0.9}); fire.push({x:-104,y:wsGY(-104,516)+78,z:512,w:10,h:30,ph:0.7,k:0}); }
+  { const o={x:415, z:560, ry:2.3, L:150, B:32, H:38, sink:12, roll:-0.24, pitch:0.07, top:0x24393c, signs}; keep.push([o.x,o.z,78]); for(const p of wrShip(o)) set.harb.push(p); SHL.push({x:o.x,z:o.z,r:26,h:40}); }
+  keep.push([70,58,52],[178,104,46]); for(const p of wrCrane(70,58,2.42,1.06,WR.RUSTL)) set.harb.push(p); for(const p of wrCrane(178,104,2.2,0.94,0x2f5a60)) set.harb.push(p); SHL.push({x:70,z:58,r:16,h:70},{x:178,z:104,r:14,h:66});
+  { const x=268, z=556; keep.push([x,z,88]); for(const p of wrEngine(x,z,-2.62,1.0,fire)) set.harb.push(p); SHL.push({x,z,r:46,h:60,tip:0.8}); }
+  // — the telegraph's leaning line, off the fort and up the high road; and the dead line's pylons, past the convoy's track, down into the storm —
+  { let prev=null; for(let i=ix(0.062); i<ix(0.225); ){ const sp=spot(i,out,15+R()*4), gy=wsGY(sp.x,sp.z), n=sp.s.n, ry=Math.atan2(-n.z,n.x), ln=[(R()-0.5)*0.12,(R()-0.5)*0.12];
+      if(free(sp.x,sp.z,2)){ L.pole.push({x:sp.x, y:gy-0.6, z:sp.z, s:1.25, ry, rx:ln[0], rz:ln[1], c:WR.WOOD}); SHL.push({x:sp.x,z:sp.z,r:0.7,h:33,tip:1}); const M=new T.Matrix4().compose(new T.Vector3(sp.x,gy-0.6,sp.z), new T.Quaternion().setFromEuler(new T.Euler(ln[0],ry,ln[1],'YXZ')), new T.Vector3(1.25,1.25,1.25)), E=[[-4,26.9],[4,26.9],[2.7,24.4]].map(([a,b])=>new T.Vector3(a,b,0).applyMatrix4(M));
+        if(prev && prev[0].distanceTo(E[0])<110) for(let w=0;w<3;w++) wrWire(wires,prev[w],E[w],2.8,8); prev=E; } i+=13+(R()*5|0); } }
+  { let prev=null; for(let i=ix(0.225); i<ix(0.60); i+=19){ const s=SAMP[i%N], l=out*(HW*1.28+112), x=s.p.x+s.n.x*l, z=s.p.z+s.n.z*l; if(wsAt(x,z,{}).e<70 || keep.some(k=>Math.hypot(k[0]-x,k[1]-z)<k[2]+14)){ prev=null; continue; }
+      const gy=wsGY(x,z), ry=Math.atan2(s.t.x,s.t.z), lx=(R()-0.5)*0.10, lz=(R()-0.5)*0.12, fell=L.pylon.length===4; L.pylon.push({x,y:gy-2,z,s:1,ry,rx:fell?0.95:lx,rz:fell?0.2:lz,c:WR.IRON}); SHL.push({x,z,r:4,h:70,tip:0.3}); keep.push([x,z,12]);
+      const M=new T.Matrix4().compose(new T.Vector3(x,gy-2,z), new T.Quaternion().setFromEuler(new T.Euler(fell?0.95:lx,ry,fell?0.2:lz,'YXZ')), new T.Vector3(1,1,1)), E=[[-19,55],[19,55],[-15,68],[15,68]].map(([a,b])=>new T.Vector3(a,b,0).applyMatrix4(M)); if(prev && !fell && prev[0].distanceTo(E[0])<190) for(let w=0;w<4;w++) if(!(w===1 && i%2)) wrWire(wires,prev[w],E[w],9,9); prev=fell?null:E; } }
+  // — THE FORT. Its wall down the outside from 0.862 round to the line and past it: 36 off the road (behind the chevrons, which stand against it), plate on plate, buttressed, staked along its top, a tower and a fire every so often —
+  const sheet=[0x6a2c1a,0x8e3a1c,0x4a2016,0x3d4a4c,0x2a2322,0x7a4a30,0x1f5a5e], wall=(i,side,e,h,w)=>{ const p=spot(i,side,e); if(!freeAny(p.x,p.z,3)) return false; const y=wsGY(p.x,p.z), a=Math.atan2(-p.s.t.z,p.s.t.x); L.box.push({x:p.x,y:y-1.5,z:p.z,s:w,sy:h+1.5,sz:1.6,ry:a+(R()-0.5)*0.05,rz:(R()-0.5)*0.035,rx:side*iS*(R()-0.5)*0.05,c:pick(sheet)}); SHL.push({x:p.x,z:p.z,r:w*0.46,h,tip:1}); return p; };
+  { let run=0; for(let i=ix(0.862); i<N+ix(0.056); i+=3){ const u=i/N, k=i%N, far=u<1.018, rise=fSm(0.862,0.90,u)*(1-fSm(1.012,1.056,u)), e=far?37:12, h=20+24*rise+9*Math.abs(Math.sin(run*2.4)); if(Math.abs(k-ix(0.913))<4 || (k<3||k>N-4)){ run++; continue; }
+      const p=wall(i,out,e,h,17.5); if(p){ const y=wsGY(p.x,p.z), a=toRoad(p); if(run%2===0) L.stake.push({x:p.x,y:y+h-7,z:p.z,s:1.7,sy:19,sz:1.7,ry:a+(R()-0.5)*0.4,rx:0.42,c:WR.IRON}); if(run%3===1 && far){ const q=spot(i,out,e-3.4); L.stake.push({x:q.x,y:wsGY(q.x,q.z)-2,z:q.z,s:2.6,sy:h*0.92,sz:2.6,ry:toRoad(q),rx:-0.10,c:WR.IRON}); }
+        if(run%4===2) L.box.push({x:p.x-SAMP[k].n.x*out*2.2,y:y+h*0.34,z:p.z-SAMP[k].n.z*out*2.2,s:14,sy:h*0.36,sz:1.2,ry:Math.atan2(-p.s.t.z,p.s.t.x)+0.03,rz:0.07*(R()-0.5),c:pick(sheet)});
+        if(run%5===3 && far) L.flag.push({x:p.x-SAMP[k].n.x*out*3.4,y:y+h-1,z:p.z-SAMP[k].n.z*out*3.4,s:10,sy:29,sz:1,ry:a,cell:pick([0,1,0,2])}); } run++; }
+    // ...and the infield's: high up to the first gate, then a parapet no higher than the lens can see over, where the start's tight turn must be read
+    run=0; for(let i=ix(0.866); i<N+ix(0.05); i+=3){ const k=i%N, low=!!F.TR[k] && iS===F.TS[k]; if(Math.abs(k-ix(0.913))<4 || k<4||k>N-5){ run++; continue; } if(low) wall(i,iS,14,3+R()*1.8,14); else { const h=20+20*fSm(0.866,0.90,i/N)+6*Math.sin(run*1.7); const p=wall(i,iS,9,h,17.5); if(p && run%2===0) L.stake.push({x:p.x,y:wsGY(p.x,p.z)+h-6,z:p.z,s:1.6,sy:17,sz:1.6,ry:toRoad(p)+(R()-0.5)*0.4,rx:0.4,c:WR.IRON}); } run++; } }
+  // its two gates: towers of boxes stacked crosswise, a girder over the road at 48 (the phone's lens rides 24 over it), chains and rags off it, a fire on each
+  const gate=(k,lo,li,GH,bk,bw,bh,layers)=>{ const s=SAMP[k], f=new T.Vector3(s.t.x,0,s.t.z).normalize(), n=new T.Vector3(s.n.x,0,s.n.z).normalize(), by=s.p.y+GH, S=set.fort, La=sd=>sd===iS?li:lo;
+    for(const sd of [-1,1]){ const c=s.p.clone().addScaledVector(n,sd*La(sd)), gy=wsGY(c.x,c.z), a=Math.atan2(-n.z,n.x); keep.push([c.x,c.z,20]); for(let y=0;y<layers;y++) for(const q of [-6.6,6.6]){ const tw=y%2?Math.PI/2:0, ca=Math.cos(a+tw+Math.PI/2), sa=-Math.sin(a+tw+Math.PI/2); L.box.push({x:c.x+ca*q,y:gy-2+y*11.6,z:c.z+sa*q,s:26,sy:11.6,sz:12.4,ry:a+tw+(R()-0.5)*0.05,c:pick([WR.BLOCKS[1],WR.BLOCKS[4],WR.BLOCKS[3],0x2a2322,0x2a2322,WR.BLOCKS[0]])}); }
+      const top=gy-2+layers*11.6; S.push({g:wsB(31,1.8,31), m:new T.Matrix4().makeRotationY(a).setPosition(c.x,top+0.6,c.z), c:WR.IRON}); for(let q=0;q<8;q++){ const an=q/8*6.283+0.39, d=15.5; L.stake.push({x:c.x+Math.sin(an)*d,y:top-6,z:c.z+Math.cos(an)*d,s:1.8,sy:22,sz:1.8,ry:an,rx:0.42,c:WR.IRON}); } S.push({g:wrCyl(6.4,3.6,6,10), m:bwM(c.x,top+4,c.z,1), c:WR.BLACK}); fire.push({x:c.x,y:top+5.5,z:c.z,w:9,h:36,ph:R(),k:1,pool:70}); SHL.push({x:c.x,z:c.z,r:13,h:top-gy,tip:1});
+      const q=c.clone().addScaledVector(f,-14.5); L.flag.push({x:q.x,y:gy+layers*11.6-10,z:q.z,s:13,sy:36,sz:1,ry:Math.atan2(-f.x,-f.z),cell:0}); }
+    const mid=s.p.clone().setY(by), M=new T.Matrix4().makeBasis(n,new T.Vector3(0,1,0),f).setPosition(mid.x,mid.y,mid.z), w=lo+li-14, cx=(La(1)-La(-1))/2, ad=q=>S.push({g:q.g, m:q.m?M.clone().multiply(q.m):M.clone(), c:q.c});
+    for(const [y,z,h] of [[0,0,3.6],[9.5,0,2.6]]) ad({g:wsB(w,h,4), m:bwM(cx,y,z,1), c:y?WR.IRON:WR.RUSTD}); for(let x=cx-w/2;x<cx+w/2-5;x+=11){ ad(wrBeam([x,0.5,0],[x+5.5,9.5,0],1.3,WR.IRON)); ad(wrBeam([x+5.5,9.5,0],[x+11,0.5,0],1.3,WR.IRON)); }
+    ad({g:wsB(bw+3,bh+3,1.6), m:bwM(0,13+bh/2,-1.2,1), c:WR.IRON}); signs.push(wrQuad(bk,bw,bh,wrPt(M,0,13+bh/2,-2.2),f.clone().multiplyScalar(-1))); if(k===0) signs.push(wrQuad(bk,bw,bh,wrPt(M,0,13+bh/2,-0.2),f));
+    for(let x=cx-w/2+6;x<cx+w/2-4;x+=8.2) if(Math.abs(x)>3) ad(wrBeam([x,-1,0],[x+0.4,-6-5*Math.abs(Math.sin(x)),0],0.7,WR.STEEL));
+    for(const sx of [-1,1]) ad(wrBeam([sx*bw*0.42,11,0],[sx*bw*0.36,13+bh+9,-1.2],1.6,WR.IRON)); };
+  gate(ix(0.913),54,74,48,'fuel',76,19,6); gate(0,60,86,50,'gate',76,19,6);
+  // the letters, standing on the wall over the start's turn: twice a man's truck tall, on a scaffold, black against the red
+  { const s=SAMP[3], n=new T.Vector3(s.n.x*out,0,s.n.z*out).normalize(), c=s.p.clone().addScaledVector(n,HW*1.28+44), face=new T.Vector3(-n.x*0.86+s.t.x*-0.5,0,-n.z*0.86+s.t.z*-0.5).normalize(), r=new T.Vector3(face.z,0,-face.x), gy=wsGY(c.x,c.z), y0=gy+50, W=136, Hh=34;
+    signs.push(wrQuad('letters',W,Hh,c.clone().setY(y0+Hh/2),face)); for(let q=-5;q<=5;q++){ const b=c.clone().addScaledVector(r,q*12.6); set.fort.push(wrBeam([b.x-face.x*2,gy-3,b.z-face.z*2],[b.x-face.x*2,y0+Hh*0.7,b.z-face.z*2],1.5,WR.IRON)); set.fort.push(wrBeam([b.x-face.x*16,gy-3,b.z-face.z*16],[b.x-face.x*2,y0+Hh*0.45,b.z-face.z*2],1.2,WR.IRON)); }
+    for(const y of [y0+3,y0+Hh*0.5]) set.fort.push(wrBeam([c.x-r.x*W*0.48-face.x*2,y,c.z-r.z*W*0.48-face.z*2],[c.x+r.x*W*0.48-face.x*2,y,c.z+r.z*W*0.48-face.z*2],1.4,WR.IRON)); }
+  board(0.942,out,3,'price',24,24,12);
+  // — the boards on the road out, two of them a pair —
+  board(0.118,out,5,'storm',56,14,18); board(0.205,out,5,'back',56,14,20,0.02); board(0.292,out,5,'late',56,14,20,-0.03); board(0.345,out,4,'limit',22,22,15); board(0.655,out,6,'wrecks',54,13.5,17); board(0.845,out,4,'pipe',44,11,16);
+  // — THE VERGE, act by act: a piece a beat, big, in a rhythm that is composed, and room between them. u, side (o outside, i inside), what —
+  const V=[ [0.066,'i','flag',2],[0.074,'o','tower',5,1],[0.088,'o','stakes',5],[0.096,'i','torch'],[0.106,'i','flag',0],[0.114,'o','flag',0],
+    [0.150,'o','stakes',6],[0.156,'i','tower',5,3],[0.170,'i','flag',2],[0.178,'o','torch'],[0.188,'i','stakes',5],[0.200,'i','torch'],[0.214,'i','flag',0],[0.226,'o','stakes',6],[0.234,'i','tower',6,1],[0.246,'o','flag',1],[0.256,'i','stakes',5],[0.264,'o','torch'],[0.274,'o','tower',6],[0.284,'i','flag',0],[0.300,'i','torch'],[0.310,'o','stakes',6],[0.322,'i','stakes',5],[0.330,'o','torch'],[0.338,'i','flag',1],[0.352,'i','torch'],[0.366,'o','torch'],
+    [0.384,'i','torch'],[0.394,'o','torch'],[0.413,'i','torch'],[0.423,'o','torch'],[0.441,'o','torch'],[0.441,'i','torch'],
+    [0.568,'o','torch'],[0.572,'i','boxes',0],[0.640,'o','torch'],[0.660,'i','torch'],[0.672,'o','boxes',1],[0.684,'o','torch'],[0.700,'i','boxes',2],[0.724,'i','torch'],[0.732,'o','boxes',0],[0.744,'i','flag',0],[0.752,'i','boxes',1],[0.764,'o','torch'],[0.772,'i','torch'],[0.846,'i','flag',0],[0.852,'i','torch'],[0.860,'o','flag',1],[0.858,'i','stakes',5],[0.874,'o','flag',0],[0.884,'i','flag',0],[0.896,'o','torch'],[0.930,'o','torch'],
+    [0.022,'o','torch'],[0.034,'o','flag',0],[0.044,'o','stakes',5],[0.052,'o','torch'] ];
+  const CFG=[ [[[0,-6.2],[0,6.2]],[[0,0,0,0]],[[2,0,0.3,2]]], [[[0,-6.2,0,1],[0,6.2,0,3]],[[-3,3,0,0]]], [[[0,-6.2,0,2],[1,6.2,0,0]],[[0,-5,0,4],[2,6,0.1,1]],[[0,0,0.5,0]]] ], missed=[];
+  for(const [u,sd,what,a,b] of V){ const i=ix(u), side=sd==='o'?out:iS; let ok=false; for(const dk of [0,2,-2,4,-4,6]){ const k=i+dk;
+      ok = what==='flag' ? flag(k,side,3.5,a,50+R()*8,11.5) : what==='torch' ? torch(k,side,5.5) : what==='stakes' ? stakes(k-3,side,a,36) : what==='tower' ? tower(k,side,3,a,b) : boxes(k,side,4,CFG[a]); if(ok) break; } if(!ok) missed.push([u,sd,what]); }
+  P.missed=missed;
+  // tyre walls along the road where it runs wide, and drums alight at their ends
+  for(const [u,sd,n] of [[0.083,'o',6],[0.165,'i',7],[0.222,'i',6],[0.295,'i',6],[0.594,'o',5],[0.735,'o',6],[0.868,'i',5]]){ const side=sd==='o'?out:iS; for(let q=0;q<n;q++){ const p=spot(ix(u)+q,side,3.6); if(free(p.x,p.z,3)) tyres(p.x,p.z,3,1.45,q%2?0xd8ccb4:WR.RED); } const p=spot(ix(u)+n+1,side,4); if(free(p.x,p.z,2.5)) drum(p.x,p.z,WR.RUST,true); }
+  for(const [x,z] of [[150,-660],[486,-560],[-20,-690],[430,-430],[-640,-300],[620,250]]) pump(x,z,R()*6.3);
+  for(let q=0;q<150;q++){ const a=R()*6.283, r=250+R()*1100, x=F.cx+Math.cos(a)*r, z=F.cz+Math.sin(a)*r; if(!free(x,z,20)) continue; const s=3+R()*R()*13; L.rock.push({x, y:wsGY(x,z)+s*0.2, z, s, sy:s*(0.5+R()*0.7), sz:s*(0.7+R()*0.5), ry:R()*6.3, rx:(R()-0.5)*0.4, c:R()<0.5?0x8e301c:0x4a1810}); SHL.push({x,z,r:s*0.9,h:s*0.9}); }
+
+  // — THE TIGHT TURNS' CHEVRONS, exactly where LAST GAS stands them, and its board of advice before the hairpin; they carry their own light in the storm —
+  { const chev=[], cells=[], w=k=>((k%N)+N)%N, CW=11.5, CH=12.6;
+    const place=(ki,side,e,W,Hh,cell,mirror,backK)=>{ const sp=spot(ki,side,e), back=SAMP[w(ki-backK)], f=new T.Vector3(back.p.x-sp.x,0,back.p.z-sp.z).normalize(), r=new T.Vector3(f.z,0,-f.x);
+      if(!(freeAny(sp.x+r.x*W*0.5,sp.z+r.z*W*0.5,1) && freeAny(sp.x-r.x*W*0.5,sp.z-r.z*W*0.5,1) && freeAny(sp.x,sp.z,1))) return null;
+      chev.push({x:sp.x, y:wsGY(sp.x,sp.z)-0.4, z:sp.z, s:mirror?-W:W, sy:Hh, sz:12, ry:Math.atan2(f.x,f.z), c:0xffffff}); cells.push(cell[0],cell[1]); SHL.push({x:sp.x,z:sp.z,r:W*0.4,h:Hh,tip:1}); return sp; };
+    for(const Tn of F.turns){ let last=null; for(let k=Tn.c0;k<=Tn.i1+4;k++){ const ki=w(k), sp=spot(ki,-Tn.side,11); if(last && Math.hypot(sp.x-last.x,sp.z-last.z)<13.5) continue; last=place(ki,-Tn.side,11,CW,CH,[0,0.375],Tn.side<0,18)||last; } }
+    const hp=F.turns.slice().sort((a,b)=>a.r-b.r)[0]; if(hp) place(w(hp.i0-22),-hp.side,15,24,16.1,[0.375,0.625],false,26);
+    const m=wsBatch(wsGeoChev(), chev, 'wsChevrons', wsChevMat(wsChevTex())); if(m) m.geometry.setAttribute('aCell', new T.InstancedBufferAttribute(new Float32Array(cells),2)); }
+  // — the culvert: LAST GAS's pipe, taken into this air, with a row of red lamps each side that run along it on the beat —
+  { const [a,b]=F.tn[0]; wsPipe(a,b); const m=G.getObjectByName('wsPipe'); m.name='wrPipe'; wrSet(m.material,'pipe',{ u:wrPick('uBeat','uFire','uDark'), fdecl:'uniform float uBeat, uFire, uDark;\n', frag:s=>s.replace('totalEmissiveRadiance+=vec3(1.9,1.55,1.05)*hole*inside;',`totalEmissiveRadiance+=mix(vec3(1.9,1.35,0.8),vec3(0.95,0.36,0.16)+vec3(1.1,1.1,2.2)*uFlash,uDark)*hole*inside;
+        { float row=min(abs(a-0.30),abs(a-2.84)), q=s/21.0, cq=fract(q)-0.5, bx=(1.0-smoothstep(0.022,0.030,row))*(1.0-smoothstep(0.085,0.11,abs(cq))), run=pow(0.5+0.5*cos(6.28318*(floor(q)*0.125-uT*1.47)),3.0);
+          totalEmissiveRadiance+=inside*(vec3(2.4,0.30,0.08)*bx*(0.35+1.5*run)+vec3(0.55,0.06,0.015)*exp(-row*7.0)*exp(-cq*cq*9.0)*(0.25+run)); }`) });
+    const M=k=>{ const s=SAMP[k], up=new T.Vector3().crossVectors(s.t,s.bn).normalize(); return new T.Matrix4().makeBasis(s.bn.clone().normalize(),up,s.t.clone().normalize()).setPosition(s.p.x+up.x*WS_PIPE.C, s.p.y+up.y*WS_PIPE.C, s.p.z+up.z*WS_PIPE.C); };
+    { const ring=new T.TorusGeometry(WS_PIPE.R+1.2,2.6,8,40,Math.PI-2*WS_PIPE.A0); ring.rotateZ(WS_PIPE.A0); set.tide.push({g:ring, m:M(b), c:WR.RUSTD}); for(let q=0;q<14;q++){ const an=WS_PIPE.A0+(Math.PI-2*WS_PIPE.A0)*(q+0.5)/14; set.tide.push({g:wsB(2.6,2.6,3.0), m:M(b).multiply(bwM(Math.cos(an)*(WS_PIPE.R+3.6),Math.sin(an)*(WS_PIPE.R+3.6),0,1,1,1,0,0,an)), c:WR.STEEL}); } }
+    const shade=[], hl=Math.hypot(WR_LAMP.x,WR_LAMP.z), sx=-WR_LAMP.x/hl, sz=-WR_LAMP.z/hl; for(let k=a;k<=b;k+=2){ const s=SAMP[k], w=WS_PIPE.R+1; shade.push([s.p.x+s.n.x*w, s.p.z+s.n.z*w]); } for(let k=b;k>=a;k-=2){ const s=SAMP[k], w=WS_PIPE.R+1; shade.push([s.p.x-s.n.x*w, s.p.z-s.n.z*w]); } SHL.push({poly:shade, v:34});
+    for(let k=a+4;k<b-3;k+=3+(R()*3|0)){ const s=SAMP[k], lat=(R()-0.5)*44; SHL.push({pool:2.5+R()*2.5, x:s.p.x+s.n.x*lat+sx*6, z:s.p.z+s.n.z*lat+sz*6, a:R()*3, h:0, r:0, v:255}); } }
+  for(const [cx,cz,r,h] of [[-560,-90,70,150],[-176,500,95,165],[300,-690,90,190]]) L.vult.push({x:cx, y:h, z:cz, s:1.6, c:0x120d0c, cx, cz, r, h, w:(0.16+R()*0.1)*(R()<0.5?1:-1), ph:R()*6.3});
+  // — the smashables: drums, exactly as LAST GAS lays them —
+  { const cl=bwMerge([[0,0,0],[2.9,0.2,1.6],[-1.5,0.1,2.6]].map(([x,y,z],q)=>({g:new T.CylinderGeometry(1.35,1.35,3.8,10), m:bwM(x,y+1.9,z,1,1,1,q===2?0.12:0,0,q===1?-0.1:0), c:0xffffff})));
+    const list=breakables.map((b,i)=>{ for(const c of [...b.mesh.children]){ b.mesh.remove(c); if(c.geometry) c.geometry.dispose(); if(c.material && c.material.dispose) c.material.dispose(); }
+      b.hue=[18,36,8,28][i%4]; return {x:b.mesh.position.x, y:b.mesh.position.y-2.3, z:b.mesh.position.z, s:1, ry:i*2.4, c:[WS.RED,WS.YELP,WS.RUST,WR.TEAL][i%4], b}; });
+    const m=wsBatch(cl, list, 'wsSmash', wrMat()); if(m) P.smash={m, list, gone:-1}; }
+  // — the rigs; the sheets; the land and the road —
+  wrRigs(fire,puff);
+  wrSheets(SHL, fire, WR_PATH.R);
+  G.add(wrLandMesh(land.g));
+  if(P.road){ const rg=P.road.geometry, n=rg.attributes.position.count, col=new Float32Array(n*3), [a,b]=F.tn[0];
+    for(let v=0;v<n;v++){ const i=(v>>1)%N, k=Math.max(0,Math.min(1,(i-a+2)/7,(b+2-i)/7)), c=1-0.45*k; col[v*3]=c; col[v*3+1]=c*0.97; col[v*3+2]=c*0.94; }
+    rg.setAttribute('color',new T.BufferAttribute(col,3));
+    { const kb=new Float32Array(n), w=k=>((k%N)+N)%N; for(const Tn of F.turns) for(let k=Tn.i0-6;k<=Tn.i1+6;k++){ const r=w(k); if(2*r+1<n){ kb[2*r]=1; kb[2*r+1]=1; } if(r===0 && n>2*N+1){ kb[2*N]=1; kb[2*N+1]=1; } } rg.setAttribute('aKerb',new T.BufferAttribute(kb,1)); }
+    const tex=wsRoadTex(); let lap=0; for(let i=0;i<N;i++) lap+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); tex.repeat.set(1, lap/40/84);
+    P.road.material.dispose(); P.road.material=wrRoadMat(tex); }
+  // — the batches, one draw a kind —
+  const pm=wrMat(), sm=wrMat(), art=wrArtTex();   // (pm for what is instanced, sm for what is not: one material under both would be compiled over and over)
+  wsBatch(wsGeoTyre(), L.tyre, 'wrTyres', pm); wsBatch(wsGeoDrum(), L.drum, 'wrDrums', pm); wsBatch(wrGeoWreck(), L.wreck, 'wrWrecks', pm); wsBatch(wsGeoUnit(), L.box, 'wrBoxes', wrSet(wsMatSheet(),'sheet')); wsBatch(wrGeoStake(), L.stake, 'wrStakes', pm); wsBatch(wrGeoTorch(), L.torch, 'wrTorches', pm);
+  wsBatch(wrGeoPylon(), L.pylon, 'wrPylons', pm); wsBatch(wsGeoPole(), L.pole, 'wrPoles', pm); wsBatch(wsGeoRock(), L.rock, 'wrRocks', pm); wsBatch(wsGeoPumpBase(), L.pumpS, 'wrPumps', pm);
+  P.beams={m:wsBatch(wsGeoPumpBeam(), L.pumpB, 'wrBeams', pm), list:L.pumpB}; P.vult={m:wsBatch(wsGeoVulture(), L.vult, 'wrVultures', pm), list:L.vult};
+  { const fm=wrSet(new T.MeshLambertMaterial({color:0xffffff, map:art, side:T.DoubleSide, alphaTest:0.5}),'flag',{ u:wrPick('uT','uBeat'), vdecl:'attribute float aCell; uniform float uT, uBeat;', vert:s=>s.replace('#include <uv_vertex>','#include <uv_vertex>\nvUv=vec2((aCell+0.008+uv.x*0.984)*0.125, 1.0-(1.0-uv.y)*0.374);')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ float ph=instanceMatrix[3].x*0.31+instanceMatrix[3].z*0.17, dn=-position.y; transformed.z+=dn*(2.6*sin(uT*3.1+ph-dn*3.4+position.x*1.7)+1.3*sin(uT*5.3+ph*1.7-dn*5.0)+1.2*uBeat); transformed.x+=0.10*dn*sin(uT*2.3+ph-dn*2.0); }\n#endif') });
+    const m=wsBatch(wrGeoFlag(), L.flag, 'wrFlags', fm); if(m) m.geometry.setAttribute('aCell',new T.InstancedBufferAttribute(new Float32Array(L.flag.map(f=>f.cell)),1)); }
+  for(const k in set) if(set[k].length){ const m=new T.Mesh(bwMerge(set[k]), sm); m.name='wrSet_'+k; G.add(m); }
+  { const m=new T.Mesh(bwMerge(signs), wrSet(new T.MeshBasicMaterial({map:art, alphaTest:0.5, side:T.DoubleSide}),'signs',{flat:true})); m.name='wrSigns'; m.frustumCulled=false; G.add(m); }
+  { const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(wires,3)); const m=new T.LineSegments(g, wrSet(new T.LineBasicMaterial({color:bwLin(0x140f0e)}),'wires',{flat:true})); m.name='wrWires'; m.frustumCulled=false; G.add(m); }
+  wrFires(fire); wrPuffs(puff); P.grit=wrGrit(isTouch?90:130, R);
+  // — the sky, the light, the view's reach —
+  skyDome=wrSky(); G.add(skyDome); P.sky=skyDome;
+  groundPlane.visible=false; camera.far=2600; camera.updateProjectionMatrix();
+  rim.position.set(-300,80,60); fill.intensity=0;
+  wrTick(P, 0);
+  return P;
+}
+function wrWire(W,a,b,sag,n){ let px=a.x, py=a.y, pz=a.z; for(let q=1;q<=n;q++){ const f=q/n, x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f-sag*4*f*(1-f), z=a.z+(b.z-a.z)*f; W.push(px,py,pz,x,y,z); px=x; py=y; pz=z; } }
+
+/* — THE HOUR AND THE STORM. Where the front stands, by laps run (s: 0..3, whatever the race's own number of laps): over the west of the course on the first, half way across it on the
+     second, all but the start on the last, and gone from it on the run home. How red the sky is, by where the player is round the lap: none leaving the fort (a little more each lap), all of it
+     coming home. — */
+const wrFront=s=>-335+215*fSm(0.70,1.16,s)+330*fSm(1.70,2.12,s)-1150*fSm(2.70,2.97,s);
+function wrDusk(s,u,lap){ const a=lap<1?0:lap<2?0.34:0.78, h=fSm(0.58,0.77,u), t=1-fSm(0.0,0.055,u); return Math.max(h, lap>=1 ? a+(1-a)*t : 0, a); }
+const _wrC=new T.Color(), _wrF=new T.Vector3();
+const wrMix=(v,a,b,t)=>v.set(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t);
+function wrTick(P, t){
+  const B=beatOf(t), still=wlRM(), U=WR_U; U.uT.value=t; U.uBeat.value=still?0:Math.exp(-(B.bar||0)*2.4);
+  let me=null; if(state==='race'||state==='done') for(const r of racers) if(r.you){ me=r; break; }
+  const d=Math.max(0, Math.min(0.25, t-(P.hT==null?t:P.hT))); P.hT=t;
+  // where in the race, where on the lap, and where in the world
+  let u=0, lap=0, s=0, x=0; if(!me){ P.u=0; u=0.10; x=camera.position.x; }
+  else { const laps=lapsOf()||3; u=(!me._cp && (me.prog||0)>0.6) ? 0 : (me.prog||0); lap=me.lap|0; const g=Math.min(1,Math.max(0,(lap+u)/laps)); if(SIM.warped) P.u=g; else if(g>P.u) P.u+=Math.min((g-P.u)*(1-Math.exp(-d/0.5)), d*0.06); if(me.finished) u=0.97; x=isFinite(me.x)?me.x:0; s=P.u*3; }
+  const fx=wrFront(s), D=x-fx, ins=1-fSm(-130,70,D), du=wrDusk(s,u,Math.min(2,Math.floor(s+1e-6))), broke=fSm(2.70,2.97,s), A=WR_SKY.furnace, Z=WR_SKY.dusk;
+  P.E.D=D; P.E.in=ins; P.E.dusk=du; U.uFront.value.set(fx, (150+45*fSm(0.8,1.2,s)+75*fSm(1.8,2.1,s))*(1-0.6*broke), 430-60*fSm(1.7,2.1,s), 0); U.uDark.value=ins;
+  wrMix(U.uFoot.value,A.foot,Z.foot,du); wrMix(U.uLow.value,A.low,Z.low,du); wrMix(U.uMid.value,A.mid,Z.mid,du); wrMix(U.uTop.value,A.top,Z.top,du); wrMix(U.uZen.value,A.zen,Z.zen,du); wrMix(U.uFootL.value,A.sunny,Z.sunny,du); wrMix(U.uSunC.value,A.sun,Z.sun,du); wrMix(U.uBar.value,A.bar,Z.bar,du); wrMix(U.uGD.value,A.GD,Z.GD,du); wrMix(U.uGI.value,A.GI,Z.GI,du);
+  U.uDust.value.set(0.95-0.08*du, 0.68-0.36*du, 0.40-0.22*du); U.uDust.value.lerp(_wrF.set(0.50,0.24,0.15),ins*0.75); U.uSandK.value=0.45+0.55*Math.max(ins,0.4*fSm(700,150,D));
+  // the record: what its light says, or the bar's beat with another record on
+  let lvl=0.2+0.95*Math.exp(-(B.bar||0)*2.3)+0.35*Math.exp(-(B.phase||0)*4.5), ph=Math.floor((B.beats||0)+(B.k||0)), wave=-1; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null;
+  if(sg){ const b=(B.beats||0)+(B.k||0), n=Math.floor(b/4), Q=sg.lights(n, b-4*n, P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; ph=Q.ph||0; wave=Q.wave==null?-1:Q.wave; } } else if((B.bar||0)<0.25) wave=B.bar;
+  const want=still ? 0.55 : Math.max(0.1, Math.min(1.35, 0.1+(lvl-0.22)*0.82)); P.fire=want>P.fire ? want : P.fire+(want-P.fire)*(1-Math.exp(-d*6)); if(!(d>0)) P.fire=want; U.uFire.value=P.fire;
+  const cw=ph*0.125; P.ch+=(cw-P.ch)*(Math.abs(cw-P.ch)>1.5?1:1-Math.exp(-d*14)); U.uChase.value=still?0:P.ch%1000;
+  // the lightning: a stroke on the record's flames and landings, never two within a second; in the frame when the storm is
+  { const S=P.st; if(t<S.t0) { S.t0=-99; S.last=-99; } if(!still && wave>=0 && wave<0.3 && t-S.last>1.05 && ph!==S.ph){ S.last=S.t0=t; S.ph=ph; const h=q=>{ const v=Math.sin((ph+1)*12.9898+q*78.233)*43758.5453; return v-Math.floor(v); }; S.seed=h(1)*90; S.off=(h(2)-0.5)*0.44; S.bar=h(3)<0.5?-1:1; }
+    const a=t-S.t0, f=a<0||still ? 0 : Math.min(1, Math.exp(-a*8)+(a>0.12 ? 0.85*Math.exp(-(a-0.12)*7) : 0)), v=f<0.004?0:f; camera.getWorldDirection(_wrF); let az=Math.atan2(_wrF.x,-_wrF.z)+S.off; if(ins<0.4 && Math.sin(az)>-0.12) az=-1.57+S.off*2;
+    U.uFlash.value=v*(0.55+0.45*ins); U.uBolt.value.set(az, S.seed, a<0.05||(a>0.12&&a<0.24) ? 1 : v*0.5, 0.5*S.bar); P.fl=v*ins; }
+  // the racers' own light: the hour's, but never so dark that they are not seen; in the pipe the lamps have it
+  const inT=me && !me.finished && tunnelAt(me.prog||0) ? 1 : 0; P.tun+=(inT-P.tun)*(SIM.warped?1:Math.min(1,d*3));
+  sun.position.copy(WR_LAMP).multiplyScalar(400); sun.intensity=(1.10-0.12*du)*(1-0.42*ins)*(1-0.45*P.tun); sun.color.setRGB(1, (0.94-0.26*du)*(1-0.10*ins), (0.84-0.36*du)*(1-0.05*ins));
+  hemi.color.setRGB((0.92+0.08*du), 0.92-0.24*du-0.12*ins, 0.90-0.30*du+0.02*ins); hemi.groundColor.setRGB(0.50,0.24-0.08*du,0.13+0.02*ins); hemi.intensity=(0.66-0.04*du)*(1-0.16*ins)*(1-0.2*P.tun)+0.5*P.fl;
+  rim.color.setRGB(1-0.35*ins, 0.52+0.02*ins, 0.30+0.70*ins); rim.intensity=0.38+0.30*ins+1.4*P.fl;
+  if(scene.fog){ const F=U.uFoot.value, Q=U.uFootS.value; scene.fog.color.setRGB(F.x+(Q.x-F.x)*ins, F.y+(Q.y-F.y)*ins, F.z+(Q.z-F.z)*ins); scene.fog.near=420-200*ins; scene.fog.far=2300-1250*ins; if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color); }
+  wrConvoy(P, me ? u : ((t*0.011)%1+1)%1, t, still);
+  if(P.beams && P.beams.m){ const m=P.beams.m; P.beams.list.forEach((v,i)=>{ _wsD.position.set(v.x,v.y,v.z); _wsD.rotation.set(still?0:0.3*Math.sin(t*v.w+v.ph),v.ry,0,'YXZ'); _wsD.scale.setScalar(v.s); _wsD.updateMatrix(); m.setMatrixAt(i,_wsD.matrix); }); m.instanceMatrix.needsUpdate=true; }
+  if(P.vult && P.vult.m){ const m=P.vult.m; P.vult.list.forEach((v,i)=>{ const a=v.ph+t*v.w; _wsD.position.set(v.cx+Math.cos(a)*v.r, v.h+5*Math.sin(t*0.21+v.ph), v.cz+Math.sin(a)*v.r); _wsD.rotation.set(0, -a+(v.w>0?0:Math.PI), (v.w>0?-1:1)*0.3, 'YXZ'); _wsD.scale.setScalar(v.s); _wsD.updateMatrix(); m.setMatrixAt(i,_wsD.matrix); }); m.instanceMatrix.needsUpdate=true; }
+  if(P.smash){ const S=P.smash; let n=0; for(const v of S.list) if(!v.b.mesh.visible) n++;
+    if(n!==S.gone){ S.gone=n; S.list.forEach((v,i)=>{ _wsD.position.set(v.x,v.y,v.z); _wsD.rotation.set(0,v.ry,0); _wsD.scale.setScalar(v.b.mesh.visible?1:0.0001); _wsD.updateMatrix(); S.m.setMatrixAt(i,_wsD.matrix); }); S.m.instanceMatrix.needsUpdate=true; } }
+}
+// the air (LUX.live): heat over the pan in the furnace, gone in the storm; a low dust on the ground, thickest in the storm and in the pipe, never enough to pale the picture; the
+// racers lit by the fires, most where it is darkest; the glow a little up on the bar
+function warAir(S,X){ const P=TRACK_PULSE.waste, E=P&&P.E, ins=E?E.in:0, du=E?E.dusk:0, o=1-S.tunnel, st=fSm(0.1,0.95,S.u);
+  X.heat=(0.62*(1-0.55*du)*(1-0.9*ins))*o*(1-0.25*st); X.aer=0; X.aerSun=0;
+  X.mist=(0.10+0.06*du+0.10*ins)*o+0.26*S.tunnel; X.mistCol=luxMix(luxMix(0xe8a060,0xb8381c,du),0x5a2214,Math.max(ins*0.85,S.tunnel)); X.mistGlow=0.55+0.6*Math.max(ins,S.tunnel);
+  X.bloom=0.80+0.10*S.down+0.14*ins; X.vig=0.14+0.08*ins; X.lit=0.22+0.42*Math.max(ins,S.tunnel)+0.16*S.down+0.35*S.boost; X.litCol=luxMix(0xffb870,0xff7a34,Math.max(S.down,du*0.5)); }
 
 function tunnelAt(u){ const tn=TRACKS[selTrack].tunnels; if(!tn)return false;
   for(const [a,b] of tn) if(u>=a&&u<=b) return true; return false; }
@@ -72126,7 +72767,7 @@ function artLeave(idx){
   if(!tk.victoria && VIC_CAN){ const V=VIC_CAN; VIC_CAN=null; artFreeCanvas(V.A); artFreeCanvas(V.B); artFreeCanvas(V.C); artFreeCanvas(V.D); artFreeCanvas(V.E); for(const k in V.deck) artFreeCanvas(V.deck[k]); }
   if(!tk.shore) for(const k in SH_TEX){ artFreeTex(SH_TEX[k]); delete SH_TEX[k]; }
   if(!tk.jersey) for(const k in BW_TEX){ artFreeTex(BW_TEX[k]); delete BW_TEX[k]; }
-  if(!tk.waste) wsFreeArt();   // (Seraphina's wasteland: her road, her signs)
+  if(!tk.waste){ wsFreeArt(); WR_GL=null; WR_PATH=null; }   // (Seraphina's wasteland: her road, her signs, the fires' light on her ground)
   if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
 }
 function buildTrack(idx){
@@ -75376,7 +76017,7 @@ function buildTrack(idx){
   if(TRACKS[idx].nova) TRACK_PULSE.nova=novaDress();   // Nova: the launch-day dressing over the shared road (NOVA KIT)
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
-  if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
+  if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(SERA_WAR ? warDress : wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
                                                                       // its id from Math.random: seeded, it draws from a stream of its own, so a build after it, the
                                                                       // countdown's, lays the same breakables as Seraphina as she stands)
   eggAnim=0;
@@ -116295,7 +116936,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(TRACK_PULSE.nova) novaTick(TRACK_PULSE.nova, tsec);
   if(TRACK_PULSE.jersey) bwTick(TRACK_PULSE.jersey, tsec, dt);
   // Seraphina's wasteland: fires breathe on the beat, rags stir, pumpjacks nod, vultures turn, the storm comes on
-  if(TRACK_PULSE.waste) wsTick(TRACK_PULSE.waste, tsec);
+  if(TRACK_PULSE.waste) (SERA_WAR ? wrTick : wsTick)(TRACK_PULSE.waste, tsec);
   // Sienna at sundown: the dusk deepens over the race, the sun goes down, the lamps breathe
   if(TRACK_PULSE.sienna) snTick(TRACK_PULSE.sienna, tsec);
   // Paige's pop-up book: the sails and pinwheels turn, the cranes circle, the boats ride, the clouds drift
