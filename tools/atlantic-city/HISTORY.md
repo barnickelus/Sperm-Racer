@@ -431,6 +431,39 @@ once protection is taken): one played the trade from the players' side, looking 
 natures of the townspeople and the gangsters against each new event and wrote their lines. Neither was checked by a
 person, and drives like these are a game's device, not psychology [VAL].
 
+## Details from the research records (1927 and 1929)
+
+The research database in `research/` holds checked notes, each with its source and the exact words quoted from it. This
+round took a few of them into the game, chosen because they read from a flying bird's height and cost almost nothing to
+draw. The record numbers below lead to the sources.
+
+- **Benches** [STR-017]: a photograph of the boards in 1925 shows wooden-slat benches on black cast-iron ends, set with
+  their backs to the sea rail, so whoever sits looks along the boards at the crowd, not out to sea. The game's benches were
+  green and faced the sea; now, in 1927 and 1929, they are wood and iron and face the walk, and their sitters with them.
+  In 1989 and today they stay as they were.
+- **Deck chairs** [STR-022]: in a 1925 photograph, rows of folding wooden deck chairs with canvas seats stand shoulder to
+  shoulder on the sand just outside the rail. The game now has such rows in 1927, put away by October 1929. **Invented:**
+  how many rows, where, and the canvas colours.
+- **Rolling chairs** [TRN-021]: a photograph of about 1925 shows boxy chairs for two under a flat cloth canopy on slim
+  posts, keeping to the lanes on the ocean side. The game's chairs had a round hood and went anywhere on the boards; now, in
+  1927 and 1929, they have the canopy and keep to that side. **Invented:** the canopy's colours.
+- **Women's hats, 1927** [CLO-005, CLO-006]: a mail-order catalogue of spring 1927 sells soft hats with a narrow brim rolled
+  up at the back, in black, sand, a rose tan, an almond green, an old rose, a pearl grey, a Copenhagen blue, a castilian red
+  and a wild honey. The game's hats now take those colours, and their brims turn up behind.
+- **Bathing suits, 1927** [CLO-001, CLO-002, CLO-003, CLO-016, CLO-017]: photographs of the surf in 1928 show mostly one
+  dark wool suit, navy or black, many under white rubber caps and some bare-headed; the catalogue's two-colour women's
+  suits come in powder blue with buff, red with white or black with white, and its men's "Life Guard" outfit is a white
+  wool shirt over dark trunks. The game's bathers were nearly all in bold stripes; now most wear one dark colour, a few the
+  catalogue's pairs. **Invented:** the shares of each.
+- **Men's trousers** [CLO-068]: wide "Oxford bags" were the cut of the middle and late 1920s; the game's men now wear them,
+  full from the knee to the hem. The same men walk in 1929.
+- **Coats and hats, autumn 1929** [CLO-020, CLO-021, CLO-023, CLO-026]: that autumn's catalogue gives men's overcoats in
+  dark Oxford grey or dark blue, snap-brim felts in grey, sand tan, brown or black, and women's coats in black, tan and
+  tweeds under hats in a rose tan, a royal blue, navy, brown or black. The 1929 crowd now takes those colours.
+
+What a catalogue sold is what a shop hoped people would buy, not a count of what they wore; and a few photographs show a
+few days on a few blocks. These are a painter's references, not a census.
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].

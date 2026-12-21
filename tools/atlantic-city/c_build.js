@@ -75,9 +75,12 @@
     const m=new T.Mesh(g, mat(Object.assign({vc:true}, WIN))); m.name=o.name||'acw-bld';
     m.add(new T.Mesh(hanaHullGeo(g), inkMat({inkW:o.inkW||1.2, ink:0.0022, inkMax:6}))); add(m); return m; }
   // the parts: boxes, drums, domes, onions, mansards, pyramids (dimensions in world units, base at y)
+  // (a post thinner than the shade map's squares, a lamp standard, a fence post, a veranda's column, goes into the ground as a
+  //  pole: a bird can still stand on it, but the buildings' shade leaves it out. The map's squares are 10 units, so a post 3 wide
+  //  was shading as a block 10 wide, a broad stepped band across the ground and up the wall next to it: g_sun.js)
   const P_={
-    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,1); },
-    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,1); },
+    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1); },
+    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1); },
     dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1); },
     onion:(L,x,y,z,r,h,c)=>{ const p=[]; for(let i=0;i<=18;i++){ const t=i/18, rr=Math.sin(Math.PI*Math.min(1,t*1.16))*(1-0.5*t)+0.03*(1-t); p.push(new T.Vector2(Math.max(0.002,rr)*r*1.25, t*h)); }
       L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1); },

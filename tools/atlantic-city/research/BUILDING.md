@@ -43,3 +43,10 @@ file and read its first lines before you edit it, because the code moves faster 
 3. Take the `build_use` line as the researcher's suggestion, not an instruction, and read `notes` for caveats.
 4. Build it on a branch, look at it (the checks in `tools/atlantic-city/` render pictures), and show the steward a picture
    or a film, not the code.
+
+## Built so far
+
+- December 2026, the first round from these records: the benches (STR-017), the deck chairs by the rail (STR-022), the
+  rolling chairs' canopies and lanes (TRN-021), women's hats in 1927 (CLO-005, CLO-006), bathing suits and caps
+  (CLO-001, CLO-002, CLO-003, CLO-016, CLO-017), men's wide trousers (CLO-068), and the 1929 coats and hats (CLO-020,
+  CLO-021, CLO-023, CLO-026). `HISTORY.md` says what each took and what was invented around it.

@@ -288,7 +288,10 @@
           {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(cx+ox,y+22.4,cz+oz,1,1,1,0,ry,0), c}); hfBox(cx-12,cx+12,cz-24,cz+24,y+23,1); };
       for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+55; xx<=x+hw-55; xx+=30) if(lr()<0.3) car(xx, zr+(lr()<0.5?-24:24), Pk([0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a]), Math.PI*(lr()<0.5?0:1)); }
       P_.box(L,x+hw-70,x+hw-30,Y,Y+40,z1-40,z1-14,0xe8e2d4,0); P_.box(L,x+hw-74,x+hw-26,Y+40,Y+44,z1-44,z1-10,0x3a3440,0);   // (the attendant's booth by the gate)
-      for(const lx of [x-hw*0.5, x+hw*0.3]){ P_.box(L,lx-1.5,lx+1.5,Y,Y+150,z0+325-1.5,z0+325+1.5,0x6a6a70,0); P_.box(L,lx-9,lx+9,Y+146,Y+152,z0+325-3,z0+325+3,0x3a3a40,0); }
+      // (the two light standards: drawn as things that cast their own shadow along the sun, onto the asphalt (gy), as the boardwalk's
+      //  lamps do; a bird can perch on the lamp head)
+      const LP=[]; for(const lx of [x-hw*0.5, x+hw*0.3]){ LP.push({x:lx, y:Y, z:z0+325, s:3, sy:150, sz:3, c:0x6a6a70, gy:Y+2.2}, {x:lx, y:Y+146, z:z0+325, s:18, sy:6, sz:6, c:0x3a3a40, gy:Y+2.2}); hfBox(lx-9,lx+9,z0+322,z0+328,Y+152,4); }
+      batch(bwGeo('box'), LP, {key:'lpole'});
       for(let i=0;i<10;i++){ const wx=x+Rr(-hw+20,hw-20), wz=Rr(z0+20,z0+140); P_.box(L,wx-Rr(5,12),wx+Rr(5,12),Y+1,Y+Rr(3,7),wz-Rr(5,10),wz+Rr(5,10),Pk([0x6a8a3a,0x7a9a48,0x8a8a58]),0); }   // (weeds through the gravel)
       P_.box(L,x-hw*0.6,x-hw*0.1,Y,Y+14,z0+20,z0+110,0x8a8478,0); P_.box(L,x-hw*0.5,x-hw*0.25,Y+14,Y+22,z0+40,z0+90,0x9a9488,0);   // (what is left of the rubble)
     } else {

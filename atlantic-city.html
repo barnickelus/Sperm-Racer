@@ -123110,11 +123110,15 @@ const ACW=(function(){
     batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
     const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
     batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7}));
-    // benches facing the sea, between the lamps; and a few turned to the shops
-    const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:0, c:0xffffff}); }
-    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:0x6a8a5a}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:0x6a8a5a},
-      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:0x2f3a40}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:0x2f3a40}]);
-    batch(bgeo, bn, {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]);
+    // benches between the lamps. In the old years their backs are to the sea rail, so whoever sits looks along the boards at the
+    // crowd going by, not out to sea: wooden slats on black cast-iron ends, as a photograph of the boards in 1925 shows them
+    // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
+    const old=!NOW(), SEAT=old?0xa88458:0x6a8a5a, END=old?0x1c1c20:0x2f3a40;
+    const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:old?Math.PI:0, c:0xffffff}); }
+    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:SEAT},
+      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:END}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:END}]);
+    // (the old slats: a dark gap every few inches across the seat and up the back)
+    batch(bgeo, bn, old ? {key:'benchold', frag:`{ diffuseColor.rgb*=1.0-0.45*step(0.8,fract((vSW.y*0.97+vSW.z)/3.1)); }`} : {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]); W.benchBack=old;
     // flags on tall poles along the boards
     const fp=[]; for(let x=A.BW_X0+400; x<A.BW_X1; x+=780){ if(onPier(x,A.BW_Z1+5)) continue; fp.push({x, y:Y, z:A.BW_Z1-12, s:2.4, sy:150, c:BW.WHITE}); hfBox(x-5,x+5,A.BW_Z1-17,A.BW_Z1-7, Y+152, 4); }
     batch(bwGeo('cyl'), fp, {key:'pole'});
@@ -123197,9 +123201,12 @@ const ACW=(function(){
     const m=new T.Mesh(g, mat(Object.assign({vc:true}, WIN))); m.name=o.name||'acw-bld';
     m.add(new T.Mesh(hanaHullGeo(g), inkMat({inkW:o.inkW||1.2, ink:0.0022, inkMax:6}))); add(m); return m; }
   // the parts: boxes, drums, domes, onions, mansards, pyramids (dimensions in world units, base at y)
+  // (a post thinner than the shade map's squares, a lamp standard, a fence post, a veranda's column, goes into the ground as a
+  //  pole: a bird can still stand on it, but the buildings' shade leaves it out. The map's squares are 10 units, so a post 3 wide
+  //  was shading as a block 10 wide, a broad stepped band across the ground and up the wall next to it: g_sun.js)
   const P_={
-    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,1); },
-    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,1); },
+    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1); },
+    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1); },
     dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1); },
     onion:(L,x,y,z,r,h,c)=>{ const p=[]; for(let i=0;i<=18;i++){ const t=i/18, rr=Math.sin(Math.PI*Math.min(1,t*1.16))*(1-0.5*t)+0.03*(1-t); p.push(new T.Vector2(Math.max(0.002,rr)*r*1.25, t*h)); }
       L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1); },
@@ -123597,6 +123604,17 @@ const ACW=(function(){
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
       tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!Y29()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
+    // (1927: rows of folding deck chairs, wooden frames and canvas seats, shoulder to shoulder on the sand just outside the rail, facing
+    //  the sea, as a photograph of the beach in 1925 shows them: research STR-022. Placed by their own number, not the shuffle, so
+    //  nothing else on the beach moves)
+    const dch=[]; if(W.era==='1927'){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
+      for(let x=MAP.BW_X0+320, i=0; x<MAP.BW_X1-320; x+=300, i++){ if(hh(i)>0.55*Math.min(1,W.quality) || Math.abs(x+7600)<320) continue;
+        const n=4+Math.floor(hh(i+0.37)*9), c=CANV[Math.floor(hh(i+0.71)*CANV.length)];
+        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*13.5, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110)) continue;
+          dch.push({x:cx, y:sandY(cx,z), z, s:1, ry:(hh(i*13+k)-0.5)*0.12, c}); } } }
+    if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
+      {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
+      {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838}]), dch, {key:'dchair'});
     if(Y29()){ um.length=pole.length=blankets.length=tents.length=tentR.length=0; }   // (late October 1929: the summer's things put away; g4c_29)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
@@ -123848,10 +123866,11 @@ const ACW=(function(){
     neoFace(F,f); neoHair(F,f?'bob':'short',f?{lock:9,ribbon:14}:{lock:9});
     if(f){
       neoEarrings(F);
-      // a cloche: a bell drawn down over the brow, its little brim turned down and lower on one side
+      // a soft hat of 1927, between a cloche and a poke: a bell over the head, its narrow brim a little down in front and rolled up
+      // at the back, not pulled down over the eyes (research CLO-005)
       F.at(0,38.8,0,-.1);
       hatRows(F,[[3.22,-.6],[3.02,-.26],[2.82,.15],[2.75,.8],[2.62,1.42],[2.2,1.98],[1.35,2.36],[.5,2.5],[0,2.52]],
-        (r,y,a,t)=>{ const k=Math.max(0,1-t*4.5)*Math.cos(a-.6); return [r*(1+.05*k), y-.26*k]; },5,3,{opt:8,z:-.18,fine:F.fine});
+        (r,y,a,t)=>{ const e=Math.max(0,1-t*4.5), c=Math.cos(a-.35), up=e*Math.max(0,-c); return [r*(1+.05*e*c+.05*up), y-.16*e*Math.max(0,c)+.6*up]; },5,3,{opt:8,z:-.18,fine:F.fine});
       F.lim(2.82,2.88,.78,.3,0,-.18,5,1,{seg:14,sz:1.13,opt:8,nh:1});F.at();
       F.sph(.42,1.78,38.92,1.66,5,7,{opt:14,sy:1.35,sz:.55,w:5,h:3});                                       // (or a ribbon round her hair: its jewel)
     }else{
@@ -123905,9 +123924,11 @@ const ACW=(function(){
     }
     for(const s of [-1,1]){
       const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*(f?4.42:5.04),leg=s*(f?1.88:2.03);
-      F.lim(f?1.55:2.16,f?1.08:1.84,20.92,9.93,leg,0,th,2,{sz:1.19,ln:f?0:4});
+      // (a man's trousers are the wide ones of the middle and late twenties, Oxford bags: full from the knee to a wide hem over the
+      //  shoe, so the leg below the knee is a straight fall of cloth, not a calf. research CLO-068)
+      F.lim(f?1.55:2.24,f?1.08:1.98,20.92,9.93,leg,0,th,2,{sz:1.19,ln:f?0:4});
       const calf=f?[[.67,1.36],[.65,3.7],[1.18,7.61],[1,10.42],[1.12,11.44]]:
-        [[1.77,1.55],[1.92,1.97],[1.76,4.56],[1.87,10.63],[1.77,11.33]];
+        [[2.12,1.55],[2.16,1.97],[2.06,4.56],[1.99,10.63],[1.93,11.33]];
       F.lathe(calf,sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6,ln:f?0:4});
       if(F.fine)F.sph(f?1.1:1.83,leg,10.5,0,sh,2,{sx:1,sy:1,sz:1.19,w:6,h:4,ln:f?0:4});                    // (the knee itself, so a bent leg has no gap at the kneecap; near to only)
       F.sections([[.1,1.02,2.56,1.05,leg],[.32,f?1.15:1.32,2.75,1.05,leg],
@@ -124343,7 +124364,7 @@ const ACW=(function(){
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
     else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else c=aC1*.48+vec3(.008);
     if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
     if(opt==18.0 && aHr.w==uFaceId)vPC.a=-1.;
     ${ink ? PPL_CONTOUR : ''}
   }`;
@@ -124393,8 +124414,17 @@ const ACW=(function(){
   const DRESS=[0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898,0xf3e3c0,0x9fd8bc];
   const SUIT=[0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0xf6eee0,0x4a5a7a,0xc8b8a0];
   const TROU=[0xf6eee0,0xe8dcc8,0x6a6a7a,0x2c3a6b,0x8a7a6a,0xf3e3c0];
-  const CLOCHE=[0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63,0xe6a83a];
-  const SUITB=[0x1c2448,0x141016,0xa3301f,0x1d5f63,0x2c3a6b];
+  // (a woman's hat in 1927: the season's colours as a mail-order catalogue of that spring names them: black, sand, a rose tan, an almond
+  //  green, an old rose, a pearl grey, a Copenhagen blue, a castilian red and a wild honey. research CLO-006)
+  const CLOCHE=[0x141016,0xcdb48a,0xb98a74,0x9aa878,0xc48a8a,0xa8a8a6,0x5a7a96,0xa8322a,0xc89a4a];
+  // (a bather's suit: most of the suits in the surf pictures of 1928 are one dark wool knit, navy or black, and the two-colour
+  //  women's suits of the catalogue are powder blue with buff, red with white or black with white; some men wear the
+  //  "Life Guard" outfit, a white wool shirt over dark trunks. The first colour is the top, the second the trunks; where the two
+  //  differ the top has the second colour's bands. research CLO-001, CLO-003, CLO-016, CLO-017)
+  const SUITB=[[0x1c2448,0x1c2448],[0x141016,0x141016],[0x1c2448,0x1c2448],[0x141016,0x141016],[0x2c3a6b,0x2c3a6b],[0x2a2030,0x2a2030],
+    [0x8fb0d0,0xd8c49a],[0xa3301f,0xf0ece0],[0x141016,0xf0ece0],[0xf0ece0,0x1c2448],[0xf0ece0,0x141016]];
+  // (and a bather's head: white rubber caps on many, black, red or blue ones on some, and a good share bare-headed. CLO-002, CLO-016, CLO-017)
+  const CAPB=[0xf0ece0,0xf0ece0,0xf0ece0,0x141016,0xa8322a,0x2a4a8a];
   // one record per person; the kind picks the mesh
   function person(kind, x, z, hd, y, L, sp, pose, o){
     o=o||{}; if(NOW() && NOW_KIND[kind]) kind=NOW_KIND[kind]();   // (today's crowd: the same places, today's clothes)
@@ -124402,11 +124432,11 @@ const ACW=(function(){
     const C=(h)=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
     if(kind.charAt(0)==='n') personColsNow(r, kind, o, C);
     else if(kind==='woman'){ r.c1=C(o.c1||PICK(DRESS)); r.c2=C(0xe8c8a8); r.c3=C(o.c3||PICK(CLOCHE)); }
-    else if(kind==='bather'){ r.c1=C(PICK(SUITB)); r.c2=C(PICK(SUITB)); r.c3=C(PICK([0xd6452f,0xf6eee0,0xe6a83a,0x2f9a92,0x141016])); }
+    else if(kind==='bather'){ const b=PICK(SUITB); rnd(); r.c1=C(b[0]); r.c2=C(b[1]); const u=rnd(); r.bare=u<0.32; r.c3=C(CAPB[Math.min(CAPB.length-1, Math.floor((u-0.32)/0.68*CAPB.length))] || CAPB[0]); }   // (as many draws as before, so nobody moves)
     else if(kind==='guard'){ r.c1=C(0xd6452f); r.c2=C(0xd6452f); r.c3=C(0xf6eee0); }
     else if(kind==='kid'){ r.c1=C(PICK([0xf6eee0,0xf6eee0,0xa8c8e8,0xf0b8a8])); r.c2=C(PICK([0x2c3a6b,0xf6eee0,0x6a6a7a])); r.c3=C(0xf6eee0); }
     else { r.c1=C(o.c1||PICK(SUIT)); r.c2=C(o.c2||PICK(TROU)); r.c3=C(o.c3||(rnd()<0.72?0xe8c878:PICK([0x6a6a7a,0x8a6a4a,0x3a3440]))); }
-    r.sk=C(PICK(TODAY()?SKIN_NOW:SKIN)); r.hr=pplHairOf(r, C);
+    r.sk=C(PICK(TODAY()?SKIN_NOW:SKIN)); r.hr=pplHairOf(r, C); if(r.bare) r.c3=r.hr;   // (bare-headed: the cap drawn in the hair's own colour)
     // (today about half of those standing, strolling or sitting have the telephone up in front of them, reading it; drawn by their own
     //  number, so nobody moves)
     if(TODAY() && PHONE_KINDS.has(r.kind) && (r.pose<=2 || r.pose===7) && Math.abs(Math.sin(r.ph*91.17+r.x*0.0031)*43758.5453)%1<0.48) r.phone=1;
@@ -124450,9 +124480,10 @@ const ACW=(function(){
     for(let i=0;i<1300*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80), z=R1(30,268), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(240,1600),A.BW_X0+40,A.BW_X1-40);
       const r=person(K(), x, z, e, Y, L, R1(13,22), 1); r.where='bw'; }
     for(let i=0;i<260*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80); if(onPier(x,A.BW_Z1+5)) continue; const r=person(K(), x, A.BW_Z1-R1(14,24), R1(-0.5,0.5), Y, 0, 0, rnd()<0.08?3:0); r.where='rail'; }
-    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, bz+2, 0, Y+9, 0, 0, 2); r.where='bench'; } }
-    // the rolling chairs: a wicker chair for two, pushed along the boards; its riders sit in it and go where it goes
-    W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=R1(70,230), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
+    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, W.benchBack?bz-2:bz+2, W.benchBack?Math.PI:0, Y+9, 0, 0, 2); r.where='bench'; } }   // (the old years: their backs to the sea; b_world)
+    // the rolling chairs: a chair for two under a flat canopy, pushed along the boards; its riders sit in it and go where it goes
+    // (in the old years they keep to the lanes on the ocean side, next to the rail and the benches: research TRN-021)
+    W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=NOW()?R1(70,230):R1(178,232), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
       W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair';
       for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+17, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
     // the beach: under the umbrellas, on the blankets, in the sun; children at play; walkers by the water; bathers in the surf
@@ -124594,11 +124625,15 @@ const ACW=(function(){
     }
     return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
   })();
-  // the rolling chairs themselves (wicker, a hood, two wheels and a push bar), moved along with the people in them
+  // the rolling chairs themselves (a seat for two under a flat canopy in the old years, a wicker hood later; two wheels and a push bar), moved along with the people in them
   function buildChairs(){
     if(!W.chairs || !W.chairs.length) return;
     const g=bwMerge([{g:new T.BoxGeometry(22,12,14), m:bwM(0,14,0,1), c:0xd8b070}, {g:new T.BoxGeometry(22,22,3), m:bwM(0,25,-7,1), c:0xd8b070},
-      {g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b},
+      // (the old years: a boxy chair under a flat canopy of cloth on four slim posts, as a photograph of the boards about 1925 shows
+      //  them: research TRN-021. In 1989 and today, the wicker hood they had before)
+      ...(NOW() ? [{g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b}]
+        : [{g:new T.BoxGeometry(25,1.4,22), m:bwM(0,49,-1,1), c:0xece2c8}, {g:new T.BoxGeometry(25.4,2.6,22.4), m:bwM(0,47.2,-1,1), c:0x2c3a6b},
+          ...[[-11.2,-9.6],[11.2,-9.6],[-11.2,7.8],[11.2,7.8]].map(([px,pz])=>({g:new T.CylinderGeometry(0.55,0.55,29,5), m:bwM(px,34.5,pz,1), c:0x3a3440}))]),
       {g:new T.CylinderGeometry(9,9,2,12), m:bwM(-12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.CylinderGeometry(9,9,2,12), m:bwM(12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440},
       {g:new T.CylinderGeometry(4,4,2,8), m:bwM(0,4,12,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.BoxGeometry(18,2,2), m:bwM(0,26,-16,1), c:0x6a4a30}]);
     const list=W.chairs.map(c=>({x:c.x, y:MAP.DECK_Y, z:c.z, s:1, ry:c.hd, c:0xffffff}));
@@ -126109,7 +126144,10 @@ const ACW=(function(){
           {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(cx+ox,y+22.4,cz+oz,1,1,1,0,ry,0), c}); hfBox(cx-12,cx+12,cz-24,cz+24,y+23,1); };
       for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+55; xx<=x+hw-55; xx+=30) if(lr()<0.3) car(xx, zr+(lr()<0.5?-24:24), Pk([0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a]), Math.PI*(lr()<0.5?0:1)); }
       P_.box(L,x+hw-70,x+hw-30,Y,Y+40,z1-40,z1-14,0xe8e2d4,0); P_.box(L,x+hw-74,x+hw-26,Y+40,Y+44,z1-44,z1-10,0x3a3440,0);   // (the attendant's booth by the gate)
-      for(const lx of [x-hw*0.5, x+hw*0.3]){ P_.box(L,lx-1.5,lx+1.5,Y,Y+150,z0+325-1.5,z0+325+1.5,0x6a6a70,0); P_.box(L,lx-9,lx+9,Y+146,Y+152,z0+325-3,z0+325+3,0x3a3a40,0); }
+      // (the two light standards: drawn as things that cast their own shadow along the sun, onto the asphalt (gy), as the boardwalk's
+      //  lamps do; a bird can perch on the lamp head)
+      const LP=[]; for(const lx of [x-hw*0.5, x+hw*0.3]){ LP.push({x:lx, y:Y, z:z0+325, s:3, sy:150, sz:3, c:0x6a6a70, gy:Y+2.2}, {x:lx, y:Y+146, z:z0+325, s:18, sy:6, sz:6, c:0x3a3a40, gy:Y+2.2}); hfBox(lx-9,lx+9,z0+322,z0+328,Y+152,4); }
+      batch(bwGeo('box'), LP, {key:'lpole'});
       for(let i=0;i<10;i++){ const wx=x+Rr(-hw+20,hw-20), wz=Rr(z0+20,z0+140); P_.box(L,wx-Rr(5,12),wx+Rr(5,12),Y+1,Y+Rr(3,7),wz-Rr(5,10),wz+Rr(5,10),Pk([0x6a8a3a,0x7a9a48,0x8a8a58]),0); }   // (weeds through the gravel)
       P_.box(L,x-hw*0.6,x-hw*0.1,Y,Y+14,z0+20,z0+110,0x8a8478,0); P_.box(L,x-hw*0.5,x-hw*0.25,Y+14,Y+22,z0+40,z0+90,0x9a9488,0);   // (what is left of the rubble)
     } else {
@@ -126769,8 +126807,11 @@ const ACW=(function(){
   // ---------- the crowd in 1929: the summer's gone; a third of them stay, in coats (e_people: buildPeople, before the meshes) ----------
   // (who stays is drawn from each one's own numbers, never the shuffle: and only in 1929, so 1927 is exactly as it was)
   const KEEP_29={ bw:0.4, rail:0.3, bench:0.4, chair:1, beach:0, surf:0, shore:0.22, guard:0, pier:0.3, stand:0, angler:1, town:0.85 };
-  const COAT_M=[0x34343c,0x2a3246,0x4e4032,0x8a6e4e,0x46464a,0x3a4636,0x5a4a44], COAT_W=[0x4a2a3a,0x2a3246,0x5a3a2a,0x56565e,0x2e4636,0x6a3a2a,0x3a2a44],
-    FELT=[0x46464e,0x5a4a3a,0x34303a,0x6a6a72,0x4a3a2e], CLOCHE29=[0x3a2a3a,0x2a3246,0x4a3a2e,0x5a2a2a,0x3a3a3a], KNIT=[0x6a2a2a,0x2a3a5a,0x4a5a3a,0x5a4a3a];
+  // (the colours from that autumn's mail-order catalogue: men's overcoats in dark Oxford grey or dark blue, and a dark brown; snap-brim
+  //  felts in medium grey, sand tan, dark grey, medium brown or black; women's coats in black, tan, natural tan and tweeds; their
+  //  hats in a rose tan, a royal blue, navy, an autumn brown or black. research CLO-020, CLO-021, CLO-023, CLO-026)
+  const COAT_M=[0x34343c,0x3a3a42,0x1e2640,0x2a3246,0x3e2e22,0x8a6e4e,0x46464a], COAT_W=[0x1a1a1e,0x1a1a1e,0x8a6a4a,0xa88a64,0x6a5e50,0x5a5048,0x2a3246],
+    FELT=[0x6a6a70,0x9a8466,0x3e3e44,0x6a4a30,0x18181c], CLOCHE29=[0xa87a66,0x2a3e8a,0x18181c,0x1e2848,0x5a3a24,0x18181c], KNIT=[0x6a2a2a,0x2a3a5a,0x4a5a3a,0x5a4a3a];
   const h29=(r,k)=>{ const v=Math.sin(r.ph*(97.13+k*13.7)+r.x*0.01371+r.z*0.00917+k)*43758.5453; return v-Math.floor(v); };
   const lin29=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
   function people29(){
@@ -134530,13 +134571,13 @@ const acFocus=(()=>{
   function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
-  const SUN_CASTERS=new Set(['lamp','bench','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
+  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
   let _sunInst=null;
   function sunCastBatch(b, o){
     if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
     if(!_sunInst) _sunInst=sunCastMat('inst', {vdecl:'attribute float aGnd;\n', castGround:'aGnd'});
     for(const m of b.all){ const L=m.userData.list||[], g=new Float32Array(m.count);
-      for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
+      for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } if(v.gy!=null){ g[i]=v.gy; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
       m.geometry.setAttribute('aGnd', new T.InstancedBufferAttribute(g,1));
       const c=new T.InstancedMesh(m.geometry, _sunInst, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
       (m.parent||W.root).add(c); sunCastAdd(c); }

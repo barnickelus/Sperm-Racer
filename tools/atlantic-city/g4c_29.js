@@ -83,8 +83,11 @@
   // ---------- the crowd in 1929: the summer's gone; a third of them stay, in coats (e_people: buildPeople, before the meshes) ----------
   // (who stays is drawn from each one's own numbers, never the shuffle: and only in 1929, so 1927 is exactly as it was)
   const KEEP_29={ bw:0.4, rail:0.3, bench:0.4, chair:1, beach:0, surf:0, shore:0.22, guard:0, pier:0.3, stand:0, angler:1, town:0.85 };
-  const COAT_M=[0x34343c,0x2a3246,0x4e4032,0x8a6e4e,0x46464a,0x3a4636,0x5a4a44], COAT_W=[0x4a2a3a,0x2a3246,0x5a3a2a,0x56565e,0x2e4636,0x6a3a2a,0x3a2a44],
-    FELT=[0x46464e,0x5a4a3a,0x34303a,0x6a6a72,0x4a3a2e], CLOCHE29=[0x3a2a3a,0x2a3246,0x4a3a2e,0x5a2a2a,0x3a3a3a], KNIT=[0x6a2a2a,0x2a3a5a,0x4a5a3a,0x5a4a3a];
+  // (the colours from that autumn's mail-order catalogue: men's overcoats in dark Oxford grey or dark blue, and a dark brown; snap-brim
+  //  felts in medium grey, sand tan, dark grey, medium brown or black; women's coats in black, tan, natural tan and tweeds; their
+  //  hats in a rose tan, a royal blue, navy, an autumn brown or black. research CLO-020, CLO-021, CLO-023, CLO-026)
+  const COAT_M=[0x34343c,0x3a3a42,0x1e2640,0x2a3246,0x3e2e22,0x8a6e4e,0x46464a], COAT_W=[0x1a1a1e,0x1a1a1e,0x8a6a4a,0xa88a64,0x6a5e50,0x5a5048,0x2a3246],
+    FELT=[0x6a6a70,0x9a8466,0x3e3e44,0x6a4a30,0x18181c], CLOCHE29=[0xa87a66,0x2a3e8a,0x18181c,0x1e2848,0x5a3a24,0x18181c], KNIT=[0x6a2a2a,0x2a3a5a,0x4a5a3a,0x5a4a3a];
   const h29=(r,k)=>{ const v=Math.sin(r.ph*(97.13+k*13.7)+r.x*0.01371+r.z*0.00917+k)*43758.5453; return v-Math.floor(v); };
   const lin29=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
   function people29(){

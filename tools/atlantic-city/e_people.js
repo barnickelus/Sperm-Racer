@@ -219,10 +219,11 @@
     neoFace(F,f); neoHair(F,f?'bob':'short',f?{lock:9,ribbon:14}:{lock:9});
     if(f){
       neoEarrings(F);
-      // a cloche: a bell drawn down over the brow, its little brim turned down and lower on one side
+      // a soft hat of 1927, between a cloche and a poke: a bell over the head, its narrow brim a little down in front and rolled up
+      // at the back, not pulled down over the eyes (research CLO-005)
       F.at(0,38.8,0,-.1);
       hatRows(F,[[3.22,-.6],[3.02,-.26],[2.82,.15],[2.75,.8],[2.62,1.42],[2.2,1.98],[1.35,2.36],[.5,2.5],[0,2.52]],
-        (r,y,a,t)=>{ const k=Math.max(0,1-t*4.5)*Math.cos(a-.6); return [r*(1+.05*k), y-.26*k]; },5,3,{opt:8,z:-.18,fine:F.fine});
+        (r,y,a,t)=>{ const e=Math.max(0,1-t*4.5), c=Math.cos(a-.35), up=e*Math.max(0,-c); return [r*(1+.05*e*c+.05*up), y-.16*e*Math.max(0,c)+.6*up]; },5,3,{opt:8,z:-.18,fine:F.fine});
       F.lim(2.82,2.88,.78,.3,0,-.18,5,1,{seg:14,sz:1.13,opt:8,nh:1});F.at();
       F.sph(.42,1.78,38.92,1.66,5,7,{opt:14,sy:1.35,sz:.55,w:5,h:3});                                       // (or a ribbon round her hair: its jewel)
     }else{
@@ -276,9 +277,11 @@
     }
     for(const s of [-1,1]){
       const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*(f?4.42:5.04),leg=s*(f?1.88:2.03);
-      F.lim(f?1.55:2.16,f?1.08:1.84,20.92,9.93,leg,0,th,2,{sz:1.19,ln:f?0:4});
+      // (a man's trousers are the wide ones of the middle and late twenties, Oxford bags: full from the knee to a wide hem over the
+      //  shoe, so the leg below the knee is a straight fall of cloth, not a calf. research CLO-068)
+      F.lim(f?1.55:2.24,f?1.08:1.98,20.92,9.93,leg,0,th,2,{sz:1.19,ln:f?0:4});
       const calf=f?[[.67,1.36],[.65,3.7],[1.18,7.61],[1,10.42],[1.12,11.44]]:
-        [[1.77,1.55],[1.92,1.97],[1.76,4.56],[1.87,10.63],[1.77,11.33]];
+        [[2.12,1.55],[2.16,1.97],[2.06,4.56],[1.99,10.63],[1.93,11.33]];
       F.lathe(calf,sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6,ln:f?0:4});
       if(F.fine)F.sph(f?1.1:1.83,leg,10.5,0,sh,2,{sx:1,sy:1,sz:1.19,w:6,h:4,ln:f?0:4});                    // (the knee itself, so a bent leg has no gap at the kneecap; near to only)
       F.sections([[.1,1.02,2.56,1.05,leg],[.32,f?1.15:1.32,2.75,1.05,leg],
@@ -714,7 +717,7 @@
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
     else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else c=aC1*.48+vec3(.008);
     if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
-    vPC=vec4(c, (sl>5.5 && sl<6.5) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit)
+    vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
     if(opt==18.0 && aHr.w==uFaceId)vPC.a=-1.;
     ${ink ? PPL_CONTOUR : ''}
   }`;
@@ -764,8 +767,17 @@
   const DRESS=[0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898,0xf3e3c0,0x9fd8bc];
   const SUIT=[0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0xf6eee0,0x4a5a7a,0xc8b8a0];
   const TROU=[0xf6eee0,0xe8dcc8,0x6a6a7a,0x2c3a6b,0x8a7a6a,0xf3e3c0];
-  const CLOCHE=[0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63,0xe6a83a];
-  const SUITB=[0x1c2448,0x141016,0xa3301f,0x1d5f63,0x2c3a6b];
+  // (a woman's hat in 1927: the season's colours as a mail-order catalogue of that spring names them: black, sand, a rose tan, an almond
+  //  green, an old rose, a pearl grey, a Copenhagen blue, a castilian red and a wild honey. research CLO-006)
+  const CLOCHE=[0x141016,0xcdb48a,0xb98a74,0x9aa878,0xc48a8a,0xa8a8a6,0x5a7a96,0xa8322a,0xc89a4a];
+  // (a bather's suit: most of the suits in the surf pictures of 1928 are one dark wool knit, navy or black, and the two-colour
+  //  women's suits of the catalogue are powder blue with buff, red with white or black with white; some men wear the
+  //  "Life Guard" outfit, a white wool shirt over dark trunks. The first colour is the top, the second the trunks; where the two
+  //  differ the top has the second colour's bands. research CLO-001, CLO-003, CLO-016, CLO-017)
+  const SUITB=[[0x1c2448,0x1c2448],[0x141016,0x141016],[0x1c2448,0x1c2448],[0x141016,0x141016],[0x2c3a6b,0x2c3a6b],[0x2a2030,0x2a2030],
+    [0x8fb0d0,0xd8c49a],[0xa3301f,0xf0ece0],[0x141016,0xf0ece0],[0xf0ece0,0x1c2448],[0xf0ece0,0x141016]];
+  // (and a bather's head: white rubber caps on many, black, red or blue ones on some, and a good share bare-headed. CLO-002, CLO-016, CLO-017)
+  const CAPB=[0xf0ece0,0xf0ece0,0xf0ece0,0x141016,0xa8322a,0x2a4a8a];
   // one record per person; the kind picks the mesh
   function person(kind, x, z, hd, y, L, sp, pose, o){
     o=o||{}; if(NOW() && NOW_KIND[kind]) kind=NOW_KIND[kind]();   // (today's crowd: the same places, today's clothes)
@@ -773,11 +785,11 @@
     const C=(h)=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
     if(kind.charAt(0)==='n') personColsNow(r, kind, o, C);
     else if(kind==='woman'){ r.c1=C(o.c1||PICK(DRESS)); r.c2=C(0xe8c8a8); r.c3=C(o.c3||PICK(CLOCHE)); }
-    else if(kind==='bather'){ r.c1=C(PICK(SUITB)); r.c2=C(PICK(SUITB)); r.c3=C(PICK([0xd6452f,0xf6eee0,0xe6a83a,0x2f9a92,0x141016])); }
+    else if(kind==='bather'){ const b=PICK(SUITB); rnd(); r.c1=C(b[0]); r.c2=C(b[1]); const u=rnd(); r.bare=u<0.32; r.c3=C(CAPB[Math.min(CAPB.length-1, Math.floor((u-0.32)/0.68*CAPB.length))] || CAPB[0]); }   // (as many draws as before, so nobody moves)
     else if(kind==='guard'){ r.c1=C(0xd6452f); r.c2=C(0xd6452f); r.c3=C(0xf6eee0); }
     else if(kind==='kid'){ r.c1=C(PICK([0xf6eee0,0xf6eee0,0xa8c8e8,0xf0b8a8])); r.c2=C(PICK([0x2c3a6b,0xf6eee0,0x6a6a7a])); r.c3=C(0xf6eee0); }
     else { r.c1=C(o.c1||PICK(SUIT)); r.c2=C(o.c2||PICK(TROU)); r.c3=C(o.c3||(rnd()<0.72?0xe8c878:PICK([0x6a6a7a,0x8a6a4a,0x3a3440]))); }
-    r.sk=C(PICK(TODAY()?SKIN_NOW:SKIN)); r.hr=pplHairOf(r, C);
+    r.sk=C(PICK(TODAY()?SKIN_NOW:SKIN)); r.hr=pplHairOf(r, C); if(r.bare) r.c3=r.hr;   // (bare-headed: the cap drawn in the hair's own colour)
     // (today about half of those standing, strolling or sitting have the telephone up in front of them, reading it; drawn by their own
     //  number, so nobody moves)
     if(TODAY() && PHONE_KINDS.has(r.kind) && (r.pose<=2 || r.pose===7) && Math.abs(Math.sin(r.ph*91.17+r.x*0.0031)*43758.5453)%1<0.48) r.phone=1;
@@ -821,9 +833,10 @@
     for(let i=0;i<1300*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80), z=R1(30,268), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(240,1600),A.BW_X0+40,A.BW_X1-40);
       const r=person(K(), x, z, e, Y, L, R1(13,22), 1); r.where='bw'; }
     for(let i=0;i<260*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80); if(onPier(x,A.BW_Z1+5)) continue; const r=person(K(), x, A.BW_Z1-R1(14,24), R1(-0.5,0.5), Y, 0, 0, rnd()<0.08?3:0); r.where='rail'; }
-    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, bz+2, 0, Y+9, 0, 0, 2); r.where='bench'; } }
-    // the rolling chairs: a wicker chair for two, pushed along the boards; its riders sit in it and go where it goes
-    W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=R1(70,230), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
+    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, W.benchBack?bz-2:bz+2, W.benchBack?Math.PI:0, Y+9, 0, 0, 2); r.where='bench'; } }   // (the old years: their backs to the sea; b_world)
+    // the rolling chairs: a chair for two under a flat canopy, pushed along the boards; its riders sit in it and go where it goes
+    // (in the old years they keep to the lanes on the ocean side, next to the rail and the benches: research TRN-021)
+    W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=NOW()?R1(70,230):R1(178,232), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
       W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair';
       for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+17, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
     // the beach: under the umbrellas, on the blankets, in the sun; children at play; walkers by the water; bathers in the surf
@@ -965,11 +978,15 @@
     }
     return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
   })();
-  // the rolling chairs themselves (wicker, a hood, two wheels and a push bar), moved along with the people in them
+  // the rolling chairs themselves (a seat for two under a flat canopy in the old years, a wicker hood later; two wheels and a push bar), moved along with the people in them
   function buildChairs(){
     if(!W.chairs || !W.chairs.length) return;
     const g=bwMerge([{g:new T.BoxGeometry(22,12,14), m:bwM(0,14,0,1), c:0xd8b070}, {g:new T.BoxGeometry(22,22,3), m:bwM(0,25,-7,1), c:0xd8b070},
-      {g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b},
+      // (the old years: a boxy chair under a flat canopy of cloth on four slim posts, as a photograph of the boards about 1925 shows
+      //  them: research TRN-021. In 1989 and today, the wicker hood they had before)
+      ...(NOW() ? [{g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b}]
+        : [{g:new T.BoxGeometry(25,1.4,22), m:bwM(0,49,-1,1), c:0xece2c8}, {g:new T.BoxGeometry(25.4,2.6,22.4), m:bwM(0,47.2,-1,1), c:0x2c3a6b},
+          ...[[-11.2,-9.6],[11.2,-9.6],[-11.2,7.8],[11.2,7.8]].map(([px,pz])=>({g:new T.CylinderGeometry(0.55,0.55,29,5), m:bwM(px,34.5,pz,1), c:0x3a3440}))]),
       {g:new T.CylinderGeometry(9,9,2,12), m:bwM(-12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.CylinderGeometry(9,9,2,12), m:bwM(12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440},
       {g:new T.CylinderGeometry(4,4,2,8), m:bwM(0,4,12,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.BoxGeometry(18,2,2), m:bwM(0,26,-16,1), c:0x6a4a30}]);
     const list=W.chairs.map(c=>({x:c.x, y:MAP.DECK_Y, z:c.z, s:1, ry:c.hd, c:0xffffff}));

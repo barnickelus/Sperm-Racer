@@ -103,13 +103,13 @@
   function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
-  const SUN_CASTERS=new Set(['lamp','bench','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
+  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
   let _sunInst=null;
   function sunCastBatch(b, o){
     if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
     if(!_sunInst) _sunInst=sunCastMat('inst', {vdecl:'attribute float aGnd;\n', castGround:'aGnd'});
     for(const m of b.all){ const L=m.userData.list||[], g=new Float32Array(m.count);
-      for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
+      for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } if(v.gy!=null){ g[i]=v.gy; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
       m.geometry.setAttribute('aGnd', new T.InstancedBufferAttribute(g,1));
       const c=new T.InstancedMesh(m.geometry, _sunInst, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
       (m.parent||W.root).add(c); sunCastAdd(c); }

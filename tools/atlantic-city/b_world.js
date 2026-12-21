@@ -220,11 +220,15 @@
     batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
     const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
     batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7}));
-    // benches facing the sea, between the lamps; and a few turned to the shops
-    const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:0, c:0xffffff}); }
-    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:0x6a8a5a}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:0x6a8a5a},
-      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:0x2f3a40}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:0x2f3a40}]);
-    batch(bgeo, bn, {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]);
+    // benches between the lamps. In the old years their backs are to the sea rail, so whoever sits looks along the boards at the
+    // crowd going by, not out to sea: wooden slats on black cast-iron ends, as a photograph of the boards in 1925 shows them
+    // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
+    const old=!NOW(), SEAT=old?0xa88458:0x6a8a5a, END=old?0x1c1c20:0x2f3a40;
+    const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:old?Math.PI:0, c:0xffffff}); }
+    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:SEAT},
+      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:END}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:END}]);
+    // (the old slats: a dark gap every few inches across the seat and up the back)
+    batch(bgeo, bn, old ? {key:'benchold', frag:`{ diffuseColor.rgb*=1.0-0.45*step(0.8,fract((vSW.y*0.97+vSW.z)/3.1)); }`} : {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]); W.benchBack=old;
     // flags on tall poles along the boards
     const fp=[]; for(let x=A.BW_X0+400; x<A.BW_X1; x+=780){ if(onPier(x,A.BW_Z1+5)) continue; fp.push({x, y:Y, z:A.BW_Z1-12, s:2.4, sy:150, c:BW.WHITE}); hfBox(x-5,x+5,A.BW_Z1-17,A.BW_Z1-7, Y+152, 4); }
     batch(bwGeo('cyl'), fp, {key:'pole'});
