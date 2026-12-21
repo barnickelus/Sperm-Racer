@@ -464,6 +464,53 @@ draw. The record numbers below lead to the sources.
 What a catalogue sold is what a shop hoped people would buy, not a count of what they wore; and a few photographs show a
 few days on a few blocks. These are a painter's references, not a census.
 
+## More of the town from the research records (some history, the drawing invented)
+
+Each of these comes from a record in `research/records/`, named in brackets. What the records say is kept; how each
+thing looks is the game's own drawing, since no picture was copied. Every name and word on them is the game's own.
+
+- **Brighton Park (1927 and 1929).** The plot on the Boardwalk between Indiana Avenue and Park Place was a park
+  (MAP-030, ARC-059). The shops that stood there in the game are gone: a lawn, two gravel paths, a clipped hedge,
+  four trees, benches and two lamps. The records place the park in 1929 and today; that it was there in 1927 too is
+  assumed, not checked.
+- **The Fountain of Light (1929 only).** Handed to the city on Monday 21 October 1929, a week before the crash, for the
+  fiftieth year of the electric lamp: a basin 18 feet wide and 10 feet high, jets of 15, 20 and 30 feet, and 30 lamps
+  behind colour screens for 72 colour effects (STR-006, MAP-030, FUN-019). The game has the sizes and the three heights
+  of jet; by day the water is white, after dark each set of jets goes through a wheel of colours and now and then all
+  turn one colour together. The order of the real effects was not found, so the sequence is invented.
+- **A tower hotel going up behind the park (1929 only).** A 24-storey hotel about 370 feet high opened beside Brighton
+  Park in 1930 (ARC-058), so in October 1929 it was building. The game shows brick to the tenth floor, bare steel to
+  the twenty-second and a derrick on top, with a hoarding: "OPENING 1930 • 24 STORIES BY THE SEA". How far it had
+  got that October no source says; the stage is a guess. It carries no name.
+- **Steamer decks (1927 and 1929).** A 1928 booklet says the hotel fronts had many "steamer decks" at the second
+  storey, set with steamer chairs, looking over the boards and the sea, so the walk felt like a liner's deck (ARC-046;
+  ARC-007 on the first such deck above the shops). Rows of long chairs now stand on the porch and arcade roofs of the
+  Sultana, the Marigold, the Cormorant and the wooden hotels. In late October 1929 most are put away; a few are left.
+- **An electric spectacular on the Ocean Pier (1927 and 1929).** In 1926 a giant lit sign went up on a pier, read from
+  the boards and miles of beach, with 26,000 bulbs and then 1,000 more (BRD-001); toothpaste was among the goods such
+  signs sold (BRD-003). The game's sign stands on a steel frame over the pier's booths, facing the boards:
+  "SURFWHITE DENTAL CREAM", "FOR TEETH AS WHITE AS THE SURF". The brand and its words are invented. Its bulbs chase
+  round its edge at night; the game does not draw 27,000 of them.
+- **Trams on the boards (1989 and today).** In the 1980s yellow-and-white motor trams of two coupled cars with canopy
+  roofs ran among the strollers (STR-028, BRD-047, TRN-048), and in 1989 a casino ran its own, with fares (BRD-034).
+  Today's code: a power car that carries riders and one more coach, 16 riders each, held to 4 miles an hour, only
+  between Connecticut and Albany Avenues, never passing each other, and none from 6 to 10 in the morning (TRN-031,
+  STR-040). The 2015 trams were neon green (TRN-062); what today's look like no source says, so the green is kept.
+  The game runs two yellow trams in 1989 (9 in the morning to midnight, invented) and three green ones today (10 in
+  the morning to 2 at night, as in 2015), eastbound on the town side, westbound on the sea side.
+- **A pink glass tower (1989).** In 1989 a casino at Park Place built a 750-room tower of light pink glass, about 375
+  feet, the tallest building in town for a year (ARC-044). The Golden Gull now has a second, taller tower in pale pink
+  glass beside its gold one.
+- **The tallest tower and its lit ball (today).** The tallest structure in the city, a 710-foot hotel tower, stands at
+  the north end of the boards, with a white sphere on the roof behind it whose lights show colours and designs
+  (ARC-022, ARC-023, BRD-024). The game's north-end hotel, "THE BEACON", is now the tallest tower on the boards, with
+  a white ball on a drum beside it, which after dark cycles through colour sweeps, bands and a turning pinwheel. Its
+  designs are the game's own.
+
+Left for later: the traffic towers of 1923 to 1930 at Pacific and Tennessee and in the middle of Atlantic Avenue at
+South Carolina (TRN-017, TRN-018, TRN-019; the middle of Atlantic Avenue is where the game's trolleys run), and the
+tram's warning sound and stop calls (TRN-033, TRN-061: what today's trams play is not confirmed).
+
 ## The town's own life: plans, news and memory (some history, mostly invented)
 
 The people now do three things whether or not a bird is near. The workings are in `g_town.js` and every word is written by

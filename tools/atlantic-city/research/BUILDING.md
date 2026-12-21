@@ -58,3 +58,8 @@ file and read its first lines before you edit it, because the code moves faster 
   `FUN` lanes (30 pieces, each naming its records), and the talk of each year from the popular-culture records TOP-073 to
   TOP-148 (72 things to talk of). A new record that should be heard in the game goes into `g_town_lines.js` by hand,
   with its number beside it; `check-town.mjs` then checks that the record exists and that any quoted words match it.
+- December 2026, more of the town (`d2_details.js`): Brighton Park (MAP-030, ARC-059), the Fountain of Light in 1929
+  (STR-006, FUN-019), the tower hotel rising behind the park in 1929 (ARC-058), steamer decks on the hotel fronts
+  (ARC-046, ARC-007), an electric spectacular on the Ocean Pier (BRD-001, BRD-003), trams on the boards in 1989 and
+  today (STR-028, BRD-047, BRD-034, TRN-031, STR-040, TRN-062), the pink glass tower of 1989 (ARC-044), and today's
+  tallest tower with its lit ball (ARC-022, ARC-023, BRD-024).

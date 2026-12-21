@@ -345,7 +345,9 @@
     towerNow(4600, {id:'tide', name:'TIDEWATER', w:580, pod:3, glass:0x3a6aa8, led:0x40e0ff, sign:{fg:'#40e0ff'}, topSign:true, towers:[{w:250,d:220,n:30,crown:'fin'}]});
     // the Osprey Towers were never built: the lot of 1989, its billboard still up, faded and peeling, and the weeds grown into trees
     lotNow(5600, 400, {id:'ospreyLot', seed:0xAC1989, board:['COMING SOON: OSPREY TOWERS','FOR SALE • OCEANFRONT • ALL OFFERS'], banner:['NO TRESPASSING']});
-    towerNow(6250, {id:'vic', name:null, w:300, pod:1, stone:0xd8c0a8, led:0xf8d030, towers:[{w:260,d:200,n:6,glass:0xd8c0a8,win:1}]});
+    // the north end: the tallest tower on the boards, its white ball on the roof behind (ARC-022, ARC-023: d2_details sphereNow)
+    towerNow(6250, {id:'vic', name:'THE BEACON', w:300, pod:3, stone:0xe4e6ea, glass:0x8aa8c0, led:0xf6f6ff, frame:0xf0f2f6, sign:{fg:'#ffffff'}, topSign:true,
+      towers:[{dx:-45, dz:70, w:210, d:190, n:38, crown:'box'}], extra:(L,x,zc,pod)=>sphereNow(L,x,zc,pod)});
   }
   // the big screen on the Marigold's front: colour that sweeps, a sunburst now and then, words going by
   function screenNow(x, z, w, h, y0){

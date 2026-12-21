@@ -108,7 +108,8 @@
       extra:(L,x,zc,pod)=>{ for(const dx of [-260,-60]){ P_.cyl(L,x+dx,pod,zc-60,62,26,0xf2ece0,0,20); P_.dome(L,x+dx,pod+26,zc-60,64,0.95,0x8ab8c0); } } });
     SIGN_ROWS.push({x:-3600-150, y:Y+150, z:-57, w:380, h:56, ry:0, slot:signSlot('SLOTS • BLACKJACK • SHOWROOM',{bg:'#141016',fg:'#ffb43a',font:'Anton'}), bulbs:1});   // (a marquee of bulbs: no screens yet)
     towerNow(-1900, {id:'vic', name:'HERON MOTEL', w:320, pod:1, stone:0xf0e0c8, led:0x30e8e0, sign:{fg:'#30e8e0'}, towers:[{w:240,d:200,n:3,glass:0xf0e0c8,win:1}]});
-    towerNow(-900, {id:'gull', name:'GOLDEN GULL', w:460, pod:3, glass:0xc89a40, led:0xffd040, frame:0xf0e0b0, sign:{bg:'#203a6b', fg:'#f0c050', font:'Monoton'}, topSign:true, towers:[{w:300,d:240,n:24}]});
+    towerNow(-900, {id:'gull', name:'GOLDEN GULL', w:460, pod:3, glass:0xc89a40, led:0xffd040, frame:0xf0e0b0, sign:{bg:'#203a6b', fg:'#f0c050', font:'Monoton'}, topSign:true,
+      towers:[{dx:-90,w:260,d:240,n:24},{dx:140,w:170,d:200,n:30,glass:0xf2c6c8,led:0xffb8d0,crown:'box'}]});   // (and its new tower of this year in pale pink glass, the tallest on the boards for a year: ARC-044)
     // the Sultana Palace, opening this summer: domes on its two towers, the great dome between, minarets at the corners
     const su=towerNow(300, {id:'sultana', name:'SULTANA PALACE', w:660, pod:4, stone:0xf2ece0, glass:0x6a5aa8, led:0xff5ab4, frame:0xf2ece0, sign:{fg:'#f0c050', font:'Monoton'},
       towers:[{dx:-190,w:180,d:180,n:28,crown:'onion'},{dx:190,w:180,d:180,n:28,crown:'onion'}],

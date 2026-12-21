@@ -7,6 +7,38 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, last: more of the town from the research database
+
+The steward's request: "Keep enhancing the city details from the new historical data base".
+
+Done (all in a new part, `d2_details.js`, plus small changes in `c_build.js`, `g4_now.js`, `g4b_89.js`, `h_tail.js`;
+`HISTORY.md` has what each took from its record and what is invented):
+- 1927 and 1929: Brighton Park on the boards at Park Place (its shops are left undrawn, as Convention Hall's are);
+  steamer decks with rows of long chairs on the hotels' porch and arcade roofs (few left out in late October 1929);
+  a lit "spectacular" sign on a steel frame over the Ocean Pier's booths, the game's own toothpaste.
+- 1929 only: the Fountain of Light in the park, its jets white by day and changing colour after dark; behind the park a
+  24-storey hotel half built, brick to the tenth floor, steel to the twenty-second, a derrick on top.
+- 1989: two yellow-and-white trams on the boards; the Golden Gull's new tower in pale pink glass.
+- Today: three green trams between Connecticut and Albany Avenues, none from 6 to 10 in the morning; the north-end hotel
+  (now "THE BEACON") is the tallest tower on the boards, with a white ball beside it that lights up in colours at night.
+
+Measured (software renderer, 960×540, touch on): at four fixed views in each year, 0 to 14 more draw calls and under
+1% more triangles than before; frame time with the CPU slowed four times is within the run-to-run noise (for example
+1927 median 398 ms before, 398 after; today 205 before, 193 after). No page errors in any year. check-all: all 8 hold.
+
+Learned:
+- A batch's ink is a second mesh (`.h`); hiding a batch means hiding both, or a parked tram shows as a black shadow.
+- Nothing new draws from the shuffle (`rnd`): the park hides lots that are still laid out, dice and all, so the rest
+  of the town stands where it stood.
+- The lit ball, set straight behind its tower, was hidden from the sea; it now sits beside the tower on a drum.
+
+Open:
+- The shops in the park plot are no longer for sale at Mr. Finch's window in the old years. A player who had already
+  bought one there (unlikely: lots sell nearest his window first, and the park is far from it) keeps the deed, and
+  sees the park in 1927 and their shop in 1989 and today.
+- Left for later: the traffic towers of 1923 to 1930, and a tram's warning sound and stop calls.
+- Still waiting on the steward: the naming and quoting rule, the accent choice, the tunes, the face-pose idea.
+
 ## 2026-12-21, later: the town's own life (plans for the day, news that travels, memory, the talk of each year)
 
 The steward's request: "Yes a engine for these things and other npc behaviors like leaving the beach
