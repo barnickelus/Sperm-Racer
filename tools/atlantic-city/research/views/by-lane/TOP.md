@@ -2,10 +2,23 @@
 
 > **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
 
-72 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
+148 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 
-## 1927, summer (15)
+## 1927, summer (42)
+
+
+**TOP-086** · cars/1927/waiting-for-the-new-ford · fact · high confidence · quote confirmed
+
+All through summer 1927 the country waited to see Henry Ford's new car: he had shut his plant and scrapped the Model T in the spring of 1927, and the Model A was not shown until 2 December 1927, so nobody on the summer Boardwalk had seen one.
+
+> "Since the previous spring, when Henry Ford had shut down his gigan- tic plant, scrapped his Model T and the thousands of ma- chines which brought it into being, and announced that he was going to put a new car on the market, the country had been in a state of suspense."
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+> also: "On December 2, 1927, when Model A was un- veiled" <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927 · Period: late May to 2 December 1927 · Place: us · Basis: stated
+- To build with: 1927 street traffic has Model T Fords and no Model A; talk is guesswork about what the new Ford will look like and cost. (talk, vehicles, story)
+- Data: `{"model_t_ended": "spring 1927", "model_a_unveiled": "1927-12-02"}`
 
 
 **TOP-007** · custom/segregation/beach · fact · medium confidence · quote confirmed · sensitive
@@ -58,6 +71,93 @@ The 1927 Atlantic City Pageant, the beauty tournament that chose Miss America, h
 - Note: The first parade (Wednesday 7 Sept) was 'Babies Escort Beauties'. The pageant fell just after the summer window; the build-up ran through August.
 
 
+**TOP-082** · fads/1927/charleston-at-its-peak · fact · high confidence · quote confirmed
+
+The Charleston, a fast kicking dance named from a 1923 show tune, was at the height of its craze from mid-1926 through 1927; in the summer of 1926 girls in knee-length skirts and horizontally striped sweaters were learning it.
+
+> "The Charleston dance's peak popularity occurred from mid-1926 to 1927."
+> Charleston (dance), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Charleston_(dance)>
+> also: "girls in knee-length skirts and horizontally striped sweaters were learning to dance the Charleston" <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927 · Period: mid-1926 to 1927 · Place: us · Basis: stated
+- To build with: The dance for 1927 pier ballrooms and for young people showing off on the boards; by 1929 it is a little old. (talk, audio, people.mix)
+- Data: `{"tune": "The Charleston (James P. Johnson, 1923, from the show Runnin' Wild)", "peak": "mid-1926 to 1927"}`
+
+
+**TOP-083** · fads/1927/crosswords-mah-jong-bridge · fact · medium confidence · quote confirmed
+
+By 1927 two earlier crazes had settled into habits: Mah Jong (the rage of 1922 to 1923, old news by the winter of 1923-24) and the cross-word puzzle (a craze from 1924 that died down in 1925 but stayed a daily newspaper feature); question-and-answer books followed, and contract bridge arrived in the United States in 1926.
+
+> "Despite the decline of the cross-word puzzle, however, it remained throughout the rest of the decade a daily feature in most newspapers … Mah Jong was popular, but it had lost its novelty."
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927 · Period: 1922 to 1927 · Place: us · Basis: stated
+- To build with: On a 1927 porch or beach chair: a folded newspaper with the day's crossword, a card table for bridge; Mah Jong tiles are last year's game, not the new thing. (talk, people.props)
+- Data: `{"mah_jong_craze": "1922 to 1923", "crossword_craze": "1924 to 1925", "contract_bridge_in_us": 1926}`
+
+
+**TOP-073** · film/1927/it-clara-bow · fact · medium confidence · quote confirmed
+
+The silent comedy 'It', with Clara Bow as a shop girl who sets her cap at her store's owner, went on general release on 19 February 1927, was a box-office hit and made Bow one of the most popular actresses of the day; it gave the language 'the It girl'.
+
+> "The film was a box office hit and served as Bow's star vehicle, turning her into one of the most popular actresses of the era. It popularized the concept of the "it girl""
+> It (1927 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/It_(1927_film)>
+
+- Years: 1927 · Period: released 19 February 1927; in theatres through 1927 · Place: us · Basis: stated
+- To build with: In 1927 strollers can talk of the red-haired film star and of who has 'It' and who has not; a girl with bobbed hair and nerve is 'an It girl'. (talk, story)
+- Data: `{"work": "It", "released": "1927-02-19", "star": "Clara Bow", "studio": "Paramount", "silent": true}`
+
+
+**TOP-076** · film/1927/king-of-kings · fact · medium confidence · quote confirmed
+
+Cecil B. DeMille's life of Christ, 'The King of Kings', opened in New York on 19 April 1927 and on 18 May 1927 was the first film shown at Grauman's Chinese Theatre in Los Angeles; it was the top-earning American film released in 1927.
+
+> "The King of Kings first premiered in New York City on April 19, 1927, and later opened in Los Angeles on May 18."
+> The King of Kings (1927 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/The_King_of_Kings_(1927_film)>
+> also: "The top ten 1927 released films by box office gross in North America are as follows" <https://en.wikipedia.org/wiki/1927_in_film>
+
+- Years: 1927 · Period: premiered New York 19 April 1927; roadshow through 1927 · Place: us · Basis: stated
+- To build with: The big 'serious' picture of 1927 that church-going visitors talk about; a two-hour-forty-minute roadshow with an intermission. (talk, story)
+- Data: `{"work": "The King of Kings", "released": "1927-04-19", "director": "Cecil B. DeMille", "rank_1927_us_rentals": 1, "rentals_usd": 2641687}`
+
+
+**TOP-075** · film/1927/seventh-heaven · fact · medium confidence · quote confirmed
+
+The Fox romance '7th Heaven' (Janet Gaynor and Charles Farrell; a Paris sewer worker shelters a mistreated girl in his garret, then goes to war) opened in New York on 25 May 1927 as a silent film and ran there for 19 weeks, so it was the love story of the summer.
+
+> "7th Heaven was initially released as a standard silent film in May 1927. … The film ran for 19 weeks in New York City and for 22 weeks in Los Angeles."
+> 7th Heaven (1927 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/7th_Heaven_(1927_film)>
+
+- Years: 1927 · Period: opened New York 25 May 1927; ran through the summer · Place: us · Basis: stated
+- To build with: A film that couples on the 1927 Boardwalk have just seen or mean to see; the version with a recorded score and its theme song 'Diane' came only on 10 September 1927, after the summer. (talk, story)
+- Data: `{"work": "7th Heaven", "released": "1927-05-25 (New York)", "stars": ["Janet Gaynor", "Charles Farrell"], "sound_rerelease": "1927-09-10"}`
+
+
+**TOP-078** · film/1927/talkies-not-yet · fact · medium confidence · quote confirmed
+
+In summer 1927 nobody had yet heard a feature film talk: 'The Jazz Singer', the part-talking picture with Al Jolson, had its first showing in New York on 6 October 1927, after the season.
+
+> "The premiere occurred on October 6, 1927, at Warner Bros.' flagship theater in New York."
+> The Jazz Singer, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/The_Jazz_Singer>
+
+- Years: 1927 · Period: summer 1927 (the film opened 6 October 1927) · Place: us · Basis: stated
+- To build with: Keep 1927 picture houses silent, with an organ or pit band; no one in the 1927 scene may speak of 'talkies' as something they have seen in a feature. (talk, audio, story)
+- Data: `{"work": "The Jazz Singer", "released": "1927-10-06", "not_yet_in": "summer 1927"}`
+- Note: Short films with recorded sound (Vitaphone shorts, Fox Movietone newsreels) were already being shown in some big-city houses in 1927; that was not checked here.
+
+
+**TOP-077** · film/1927/wings-opens-august · event · medium confidence · quote confirmed
+
+The war-flying picture 'Wings' (Clara Bow, Charles 'Buddy' Rogers, Richard Arlen, Gary Cooper) opened at the Criterion Theater in New York on 12 August 1927 at $2.00 a seat, a price then unheard of; in the summer of the ocean flyers it was the film to be seen.
+
+> "August 12 – Paramount's dramatic film Wings, which will go on to win the first Academy Award for Best Picture, opens at the Criterion Theater in New York City, with an unheard-of roadshow admission price of $2.00 per ticket."
+> 1927 in film, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/1927_in_film>
+
+- Years: 1927 · Period: opened New York 12 August 1927 · Place: us · Basis: stated
+- To build with: From mid-August 1927 New York visitors can boast of having paid two dollars to see the flying picture; before 12 August it is only 'coming'. (talk, story, economy)
+- Data: `{"work": "Wings", "released": "1927-08-12 (New York roadshow)", "ticket_usd": 2.0}`
+
+
 **TOP-001** · law/prohibition · fact · medium confidence · quote confirmed · sensitive
 
 Atlantic City did not enforce Prohibition, and the resort's popularity grew further as a result. The city then called itself 'The World's Play Ground'.
@@ -95,6 +195,162 @@ The county boss Enoch 'Nucky' Johnson is reported to have defended the town's op
 - Note: Source introduces the words with 'Johnson allegedly said'. Popular histories repeat the line; no period newspaper checked.
 
 
+**TOP-090** · lines/1927/aint-she-sweet · term · medium confidence · quote confirmed
+
+'Ain't She Sweet' (words Jack Yellen, music Milton Ager, 1927) is a brisk fox-trot in which a young man points out a girl coming down the street; its chorus was one of the most sung of 1927.
+
+> "Ain’t she sweet, see her coming down the street Now I ask you very confidentially, ain’t she sweet?"
+> Ain't She Sweet (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://sheetmusicsinger.com/aint-she-sweet>
+
+- Years: 1927, 1929 · Period: published 1927 · Place: us · Basis: stated
+- To build with: A chorus a 1927 stroller can whistle or sing as a girl goes by; fits a Boardwalk exactly because it is about watching someone walk past. (audio, talk)
+- Data: `{"work": "Ain't She Sweet", "year": 1927, "kind": "lyric", "by": "words Jack Yellen, music Milton Ager", "released": "1927"}`
+- Note: The verse on the same page mentions 'that flaming youth', a 1920s catchword. The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-096** · lines/1927/baby-face · term · medium confidence · quote confirmed
+
+'Baby Face' (Benny Davis and Harry Akst, 1926) is a fast, bright love song to a girl with a round childlike face, a hit of 1926 still played in 1927.
+
+> "Baby face, you’ve got the cutest little baby face There’s not another one could take your place"
+> Baby Face (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/baby-face/>
+
+- Years: 1927 · Period: published 1926 · Place: us · Basis: stated
+- To build with: A lively number for a 1927 pier orchestra; the title is also a pet name a 1927 beau might use. (audio, talk)
+- Data: `{"work": "Baby Face", "year": 1926, "kind": "lyric", "by": "words and music Benny Davis and Harry Akst", "released": "1926"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-092** · lines/1927/blue-skies · term · medium confidence · quote confirmed
+
+Irving Berlin's 'Blue Skies' was first sung by Belle Baker on stage on 28 December 1926 and copyrighted on 24 January 1927; it was the hit of early 1927 and Al Jolson sang it in 'The Jazz Singer' that October.
+
+> "Blue skies smiling at me Nothing but blue skies do I see"
+> Blue Skies (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/blue-skies/>
+> also: "Introduced by Belle Baker, December 28, 1926, in ZIEGFELD’s BETSY" <https://www.sheetmusicsinger.com/blue-skies/>
+
+- Years: 1927, 1929 · Period: introduced 28 December 1926; copyright 24 January 1927 · Place: us · Basis: stated
+- To build with: The cheerful song of the 1927 season for a hotel orchestra; in the 1929 scene it can be sung with a bitter edge. (audio, talk)
+- Data: `{"work": "Blue Skies", "year": 1927, "kind": "lyric", "by": "words and music Irving Berlin", "released": "1926-12-28 (on stage); copyright 1927-01-24"}`
+
+
+**TOP-091** · lines/1927/bye-bye-blackbird · term · medium confidence · quote confirmed
+
+'Bye Bye Blackbird' (words Mort Dixon, music Ray Henderson, 1926) is a slow, wistful song about packing up one's troubles and going home to someone who waits; a 1926 hit still sung in 1927.
+
+> "Pack up all my care and woe Here I go singing low “Bye bye blackbird”"
+> Bye Bye Blackbird (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/bye-bye-blackbird/>
+
+- Years: 1927, 1929 · Period: published 1926 · Place: us · Basis: stated
+- To build with: A song for a 1927 pier band or a lone whistler at dusk. (audio, talk)
+- Data: `{"work": "Bye Bye Blackbird", "year": 1926, "kind": "lyric", "by": "words Mort Dixon, music Ray Henderson", "released": "1926"}`
+
+
+**TOP-084** · lines/1927/coue-day-by-day · term · medium confidence · quote confirmed
+
+The French self-help lecturer Emile Coue toured America in early 1923 and left the country repeating his formula of auto-suggestion; by 1927 and 1929 it was a stock joke about self-improvement.
+
+> "the formula which was already on everybody’s lips: “Day by day in every way I am getting better and better.”"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: on everybody's lips from early 1923 · Place: us · Basis: stated
+- To build with: A line any 1927 or 1929 character can recite, straight or as a joke, when things are going well or badly. (talk)
+- Data: `{"work": "Emile Coue's auto-suggestion formula (his American lecture tour)", "year": 1923, "kind": "catchphrase", "by": "Emile Coue", "released": "early 1923 (American tour)"}`
+- Note: The source dates the American craze to the early months of 1923; Coue's book in English is a little earlier (not checked). Other printings give the formula as 'Every day, in every way, ...'.
+
+
+**TOP-133** · lines/1927/hello-sucker · term · medium confidence · quote confirmed
+
+Texas Guinan, the brassy hostess of New York's Prohibition nightclubs (the El Fey Club, then the 300 Club from January 1926), greeted her paying customers with a cheerful insult that became her catchphrase and a byword for speakeasy night life.
+
+> "There, she became known for her catchphrase, "Hello, Sucker! Come on in and leave your wallet on the bar.""
+> Texas Guinan, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Texas_Guinan>
+
+- Years: 1927, 1929 · Period: mid-1920s (New York speakeasy clubs) · Place: us · Basis: stated
+- To build with: A greeting for a 1927 or 1929 cabaret hostess or doorman in a town that ignored Prohibition; a wise-guy visitor from New York might use it too. (talk, story)
+- Data: `{"work": "nightclub greeting (El Fey Club, New York)", "year": 1925, "kind": "catchphrase", "by": "Texas Guinan", "released": "mid-1920s; she was at the 300 Club by January 1926"}`
+- Note: A spoken catchphrase, not a published work; the year is approximate. Shorter forms ('Hello, sucker!') are common in other accounts.
+
+
+**TOP-074** · lines/1927/it-definition · term · medium confidence · quote confirmed
+
+The 1927 film 'It' opens by defining 'It' in Elinor Glyn's words, the same words she printed in Cosmopolitan magazine in February 1927: a pull some people have that draws everyone else to them.
+
+> "That quality possessed by some which draws all others with its magnetic force. With 'It' you win all men if you are a woman and all women if you are a man."
+> It (1927 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/It_(1927_film)>
+
+- Years: 1927, 1929 · Period: published February 1927 (magazine serial and film) · Place: us · Basis: stated
+- To build with: A line of the day that characters can quote or mock when sizing up a passer-by; published 1927, so out of copyright in the United States. (talk)
+- Data: `{"work": "It (novella in Cosmopolitan, and the Paramount film's opening title)", "year": 1927, "kind": "intertitle", "by": "Elinor Glyn", "released": "1927-02-19"}`
+- Note: Wikipedia says the film defines 'it' 'in the opening' with the first sentence; the second sentence is quoted from the Cosmopolitan serial of February 1927. The exact wording of the film's title card was not checked against a print.
+
+
+**TOP-098** · lines/1927/lucky-lindy · term · medium confidence · quote confirmed
+
+'Lucky Lindy' (words L. Wolfe Gilbert, music Abel Baer, 1927) was a fox-trot rushed out in praise of the lone Atlantic flyer; it calls him peerless and fearless and 'the hero of the day'.
+
+> "“Lucky Lindy,” up in the sky Fair or windy, he’s flying high"
+> Lucky Lindy (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/lucky-lindy/>
+
+- Years: 1927 · Period: published 1927, after the flight of 20-21 May · Place: us · Basis: stated
+- To build with: The hero-song of summer 1927 for a band or a sheet-music counter; it dates a scene to after late May 1927. (audio, talk)
+- Data: `{"work": "Lucky Lindy", "year": 1927, "kind": "lyric", "by": "words L. Wolfe Gilbert, music Abel Baer", "released": "1927 (after 21 May)"}`
+- Note: The song must follow the flight of 20-21 May 1927; the exact publication day was not checked.
+
+
+**TOP-097** · lines/1927/red-red-robin · term · medium confidence · quote confirmed
+
+'When the Red, Red Robin Comes Bob, Bob, Bobbin' Along' (Harry Woods, 1926) is a wake-up-and-cheer-up song; its chorus tells the sleepy head to get out of bed and be happy.
+
+> "When the red, red, robin comes bob, bob, bobbin’ along, along There’ll be no more sobbin’ When he starts throbbin’ his old sweet song"
+> When the Red, Red Robin Comes Bob, Bob, Bobbin' Along (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/when-the-red-red-robin-comes-bob-bob-bobbin-along/>
+
+- Years: 1927 · Period: published 1926 · Place: us · Basis: stated
+- To build with: A morning song for the 1927 Boardwalk: a whistler, a child, a band at the start of the day. (audio, talk)
+- Data: `{"work": "When the Red, Red Robin Comes Bob, Bob, Bobbin' Along", "year": 1926, "kind": "lyric", "by": "words and music Harry Woods", "released": "1926"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-095** · lines/1927/show-me-the-way-to-go-home · term · medium confidence · quote confirmed
+
+'Show Me the Way to Go Home' (credited to 'Irving King', 1925) is the tipsy walker's song: a man who has 'had a little drink' asks to be shown the way home. In a Prohibition resort that did not enforce the law it was the natural late-night chorus.
+
+> "Show me the way to go home I’m tired and I want to go to bed I had a little drink about an hour ago And it went right to my head"
+> Show Me the Way to Go Home (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/show-me-the-way-to-go-home/>
+
+- Years: 1927, 1929 · Period: published 1925 · Place: us · Basis: stated
+- To build with: Sung by a merry group leaving a cabaret or pier late at night in 1927 or 1929. (audio, talk)
+- Data: `{"work": "Show Me the Way to Go Home", "year": 1925, "kind": "lyric", "by": "words and music 'Irving King'", "released": "1925"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-094** · lines/1927/yes-sir-thats-my-baby · term · medium confidence · quote confirmed
+
+'Yes Sir! That's My Baby' (words Gus Kahn, music Walter Donaldson, 1925) is a bouncing two-beat song of a man showing off his girl; a standard of every dance band by 1927.
+
+> "Yes, Sir, that’s my baby No, Sir, don’t mean “maybe” Yes, Sir, that’s my baby now"
+> Yes Sir! That's My Baby (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/yes-sir-thats-my-baby/>
+
+- Years: 1927, 1929 · Period: published 1925 · Place: us · Basis: stated
+- To build with: A dance-band chorus for 1927 ballrooms and a ready answer for a young man asked who the girl on his arm is. (audio, talk)
+- Data: `{"work": "Yes Sir! That's My Baby", "year": 1925, "kind": "lyric", "by": "words Gus Kahn, music Walter Donaldson", "released": "1925"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-093** · lines/1927/yes-we-have-no-bananas · term · medium confidence · quote confirmed
+
+'Yes! We Have No Bananas' (Frank Silver and Irving Cohn, 1923), a nonsense song about a fruit seller who never says no, swept the country in 1923; people were tired of it by the winter of 1923-24, so in 1927 it is a stale joke everyone still knows.
+
+> "Yes! we have no bananas We have no bananas today"
+> Yes! We Have No Bananas (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/yes-we-have-no-bananas/>
+> also: "Have No Bananas” had penetrated to the remotest farm- house in the remotest county" <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: published 1923; an old joke by 1927 · Place: us · Basis: stated
+- To build with: A line for a 1927 or 1929 fruit-stand man, or for anyone told that something is sold out; said as an old gag, not as a new hit. (audio, talk)
+- Data: `{"work": "Yes! We Have No Bananas", "year": 1923, "kind": "lyric", "by": "words and music Frank Silver and Irving Cohn", "released": "1923"}`
+- Note: The song's verse makes the shopkeeper a Greek immigrant and mocks his English; the chorus alone is the part people quoted.
+
+
 **TOP-014** · news/lindbergh · fact · high confidence · quote confirmed
 
 The Atlantic County weekly Pleasantville Press ran a daily serial of Lindbergh's life, told by his mother, and called him 'the most talked of man in the world today'. Lindbergh was the talk of the shore in the weeks before summer.
@@ -120,6 +376,47 @@ The pageant was set for the weekend after Labor Day to encourage summer visitors
 - Note: The 100,000 crowd and the 1920 parade details are from the same Wikipedia article's history section; the 1927 programme itself is covered by the West Atlantic City News records.
 
 
+**TOP-129** · piers/1927/steel-pier-minstrels-and-sousa · fact · high confidence · quote confirmed · sensitive
+
+In late July 1927 a mainland social column reported a ladies' club spending Monday afternoon on the Steel Pier at the minstrel show and the concert by Sousa's band, and another couple taking their dinner guests to Sousa's concert on the pier afterwards: an afternoon or evening on the pier was the ordinary local treat.
+
+> "The group enjoyed the minstrel show and the concert given by Sousa’s band."
+> The Pleasantville Press, 29 July 1927, p. 4 (social notes), The Pleasantville Press (Pleasantville, N.J.), via Library of Congress Chronicling America, 1927-07-29 (primary) <https://tile.loc.gov/text-services/word-coordinates-service?segment=/service/ndnp/njr/batch_njr_galloway_ver01/data/sn91064030/00513685567/1927072901/0105.xml&format=alto_xml&full_text=1>
+
+- Years: 1927 · Period: late July 1927 · Place: atlantic-city · Basis: stated
+- To build with: What 1927 strollers say they did today: 'we heard the band on the pier' and 'we saw the minstrels'. The minstrel show was a blackface entertainment, a standing feature of the pier; show it, if at all, only as a poster seen from outside and with care. (piers, audio, talk, story)
+- Data: `{"page": "https://www.loc.gov/resource/sn91064030/1927-07-29/ed-1/?sp=4", "rights": "public domain newspaper page (Library of Congress)"}`
+- Note: That the pier's minstrels performed in blackface is the general nature of minstrel shows of the time and is not stated on this page.
+- See also: TRN-071
+
+
+**TOP-139** · radio/1927/the-new-networks · fact · medium confidence · quote confirmed
+
+Network radio was brand new in summer 1927: the National Broadcasting Company had been formed by the Radio Corporation of America only in 1926, and the company that became CBS was founded on 27 January 1927 and took the name Columbia Phonographic Broadcasting System that April. One programme could now be heard at the same moment in many cities.
+
+> "It originated in 1926 as a reorganization, by the Radio Corporation of America (RCA), of the radio network operations"
+> NBC, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/NBC>
+> also: "a radio network founded in Chicago by New York City talent agent Arthur Judson on January 27, 1927" <https://en.wikipedia.org/wiki/CBS>
+
+- Years: 1927 · Period: 1926 to 1927 · Place: us · Basis: stated
+- To build with: In 1927 hearing a New York band or a big fight 'on the chain' in an Atlantic City hotel lobby is a novelty worth remarking on; by 1929 it is taken for granted. (audio, talk)
+- Data: `{"nbc_formed": 1926, "cbs_predecessor_founded": "1927-01-27"}`
+- Note: The date the Columbia network first went on the air (later in 1927) is not on the page read.
+
+
+**TOP-085** · radio/1927/voices-on-the-air · fact · medium confidence · quote confirmed
+
+Radio in the later 1920s meant a few voices the whole country knew: Roxy and his Gang, the Happiness Boys, the A & P Gypsies, the crooner Rudy Vallee (from 1928-29), and above all the announcer Graham McNamee, whose excited play-by-play of fights and football games was better known than any other American's voice. By the decade's end radio was in every third home.
+
+> "Graham McNamee’s voice, which had become more familiar to the American public than that of any other citizen of the land, shouting across your living- room and mine: “And he did it! Yes, sir, he did it! It’s a touchdown!"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: 1924 to 1929 · Place: us · Basis: stated
+- To build with: What comes out of a loudspeaker in a hotel lobby or shop door: a dance band, a comic-song duo, or a breathless sports announcer; people repeat the announcer's cries. (audio, talk)
+- Data: `{"acts": ["Roxy and his Gang", "the Happiness Boys", "the A & P Gypsies", "Rudy Vallee", "Graham McNamee"], "radio_in_homes": "every third home (by 1929)"}`
+- Note: The list is the author's summary of the whole decade; Rudy Vallee belongs to 1928 and after, so leave him out of 1927.
+
+
 **TOP-010** · radio/WHAR · fact · medium confidence · quote confirmed
 
 One Boardwalk hotel, the Seaside, housed its own radio station, WHAR, which the 1927 pageant publicity called the only resort-hotel broadcasting station in America.
@@ -131,6 +428,20 @@ One Boardwalk hotel, the Seaside, housed its own radio station, WHAR, which the 
 - To build with: A radio aerial and call letters on a beachfront hotel roof; dance-band music 'from the Seaside' can drift from hotel windows and lobby sets. (audio, buildings, talk)
 - Data: `{"page": "https://www.loc.gov/resource/sn92059906/1927-08-31/ed-1/?sp=1"}`
 - Note: Boosterish claim in pageant publicity; the OCR splits 'Sea side'.
+
+
+**TOP-146** · slang/1927/sheik · term · medium confidence · quote confirmed
+
+A 'sheik' in 1920s talk was a smooth ladies' man, from the film star Rudolph Valentino, 'the sheik', whose sideburns and passionate manner set the pattern of male sex appeal; when he died in New York in August 1926 at thirty-one the crowd to see his body stretched eleven blocks. In summer 1927 he was a year dead and still the measure of a lover.
+
+> "with his sideburns and his passionate air, “the sheik” had set the standard for masculine sex appeal"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: 1921 to 1929 · Place: us · Basis: stated
+- To build with: A 1927 girl calls a slick-haired young man with sideburns 'a regular sheik'; his girl is a 'sheba' in the slang lists (not in this source). (talk, people.hair)
+- Data: `{"word": "sheik", "meaning": "a romantic, slick ladies' man", "from": "Rudolph Valentino's desert-romance film roles"}`
+- Note: A 1927 show song uses the word the same way; see TOP-148.
+- See also: TOP-148
 
 
 **TOP-065** · slang/double-park-jeepers-and-other-1927-words · term · medium confidence · quote confirmed
@@ -156,6 +467,46 @@ Day-trippers who carried their lunches in shoe boxes on cheap Sunday excursion t
 - To build with: Name for the cheap day-tripper crowd of the 1920s: families off Sunday excursion trains with lunches in shoe boxes and paper bundles, a visible type on the beach and Boardwalk; locals' slang for them is 'shoe-boxers'. (talk, people.mix, people.props)
 - Data: `{"word": "shoe-boxers", "variants": ["shoe-box brigade"], "meaning": "day-trippers who brought lunch in shoe boxes", "first_recorded": "1915 ('shoe-box brigade', Evening Public Ledger); 'shoe-boxers' in the Atlantic City Press by the 1930s", "fare_usd": 1}`
 - Note: The article dates 'shoe-boxers' only to 'by the 1930s' and 'shoe-box brigade' to 1915; use in 1927 and 1929 is inferred from those two dates and from the Sunday excursion trains, which it places between the late 19th century and World War I.
+
+
+**TOP-132** · sport/1927/dempsey-knocks-out-sharkey · event · medium confidence · quote confirmed
+
+The prize fight of the summer was at Yankee Stadium on 21 July 1927: the former champion Jack Dempsey, losing the early rounds to the 7-5 favourite Jack Sharkey, knocked him out in the seventh round with a left hook as Sharkey turned to the referee to complain of low blows. The gate was $1,083,530, and the win earned Dempsey the September rematch with Gene Tunney.
+
+> "squared off on July 21, 1927 at the Yankee Stadium with gate receipts totalling an incredible $1,083,530"
+> On This Day: Jack Sharkey took his eyes off Jack Dempsey and woke up on the canvas, Boxing News, n.d. (journalism) <https://boxingnewsonline.net/features/on-this-day-jack-sharkey-took-his-eyes-off-jack-dempsey-and-woke-up-on-the-canvas/>
+> also: "Sharkey turned to the referee to protest, and Dempsey knocked him out with a chilling left hook to the chin." <https://boxingnewsonline.net/features/on-this-day-jack-sharkey-took-his-eyes-off-jack-dempsey-and-woke-up-on-the-canvas/>
+
+- Years: 1927 · Period: 21 July 1927 · Place: us · Basis: stated
+- To build with: From 22 July 1927 the Boardwalk argues whether the knockout punch was fair or a foul; before 21 July the talk is who will win. It leads straight into the September title fight. (talk, story)
+- Data: `{"date": "1927-07-21", "venue": "Yankee Stadium", "gate_usd": 1083530, "round": 7}`
+- See also: TOP-081
+
+
+**TOP-080** · sport/1927/ruth-gehrig-home-run-race · fact · medium confidence · quote confirmed
+
+The baseball talk of summer 1927 was the home-run race inside one team: the Yankees' Babe Ruth was chasing his own record of 59 (set in 1921) while his young teammate Lou Gehrig passed him in midseason; Gehrig ended on 47 and the Yankees' batting order was called 'Murderers' Row'.
+
+> "Ruth was also being challenged for his slugger's crown by teammate Lou Gehrig, who nudged ahead of Ruth's total in midseason"
+> 1927 New York Yankees season, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/1927_New_York_Yankees_season>
+
+- Years: 1927 · Period: April to September 1927 · Place: us · Basis: stated
+- To build with: Men at a 1927 newsstand or cigar counter argue over which of the two sluggers will finish ahead; the answer (Ruth's 60th) came only on 30 September, after the summer, so nobody in the scene knows it. (talk, story)
+- Data: `{"record_being_chased": 59, "gehrig_final": 47, "team_nickname": "Murderers' Row"}`
+- Note: How Philadelphia's own team, the Athletics, stood in summer 1927 was not checked here.
+
+
+**TOP-081** · sport/1927/tunney-dempsey-rematch-coming · event · high confidence · quote confirmed
+
+The fight everyone in summer 1927 was waiting for was the heavyweight title rematch between champion Gene Tunney and Jack Dempsey, held at Soldier Field, Chicago, on 22 September 1927 and carried by Graham McNamee to more than 60 NBC radio stations; its gate was $2,658,660.
+
+> "The match was broadcast by announcers Graham McNamee and Phillips Carlin to more than 60 NBC radio stations."
+> The Long Count Fight, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/The_Long_Count_Fight>
+> also: "people watched the return match at Chicago and the re- ceipts reached the incredible sum of $2,600,000" <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927 · Period: fight held 22 September 1927; awaited all summer · Place: us · Basis: stated
+- To build with: In the 1927 scene the rematch is still to come: talk is of who will win and of bets laid, never of the 'long count'. (talk, story, audio)
+- Data: `{"date": "1927-09-22", "venue": "Soldier Field, Chicago", "gate_usd": 2658660, "radio": "more than 60 NBC stations"}`
 
 
 **TOP-015** · sports/speedboat-racing · event · high confidence · quote confirmed
@@ -195,7 +546,7 @@ Pageant officials were still defending the tournament against critics who saw it
 - Note: OCR of the full sentence is garbled ('beau ty* Bhow'); the quoted fragment is clean. The sentence goes on to separate the 'ordinary beauty show' from 'the great American Beauty Tournament'.
 
 
-## 1929, late October (16)
+## 1929, late October (54)
 
 
 **TOP-068** · audio/radio-log-28-oct-1929 · fact · medium confidence · quote confirmed
@@ -211,6 +562,18 @@ A New Britain, Connecticut, newspaper radio log for Monday 28 October 1929, the 
 - Note: A national network schedule printed in a Connecticut newspaper, not an Atlantic City log; OCR text, so use the programme names, not the exact minutes.
 
 
+**TOP-138** · comics/1929/popeye-is-new · fact · medium confidence · quote confirmed
+
+In the newspaper comic pages of 1929 a new character had taken over E. C. Segar's ten-year-old daily strip 'Thimble Theatre': Popeye, a one-eyed sailor who first appeared on 17 January 1929 and quickly became its lead.
+
+> "first appearing on January 17, 1929, in the daily King Features comic strip Thimble Theater"
+> Popeye, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Popeye>
+
+- Years: 1929 · Period: from 17 January 1929 · Place: us · Basis: stated
+- To build with: A 1929 newspaper reader turns to the funnies for the new sailor; in 1927 the same strip exists without him. (The character's 1929 strips are out of copyright; later versions are not.) (talk, people.props)
+- Data: `{"first_appearance": "1929-01-17", "strip": "Thimble Theatre", "creator": "E. C. Segar"}`
+
+
 **TOP-007** · custom/segregation/beach · fact · medium confidence · quote confirmed · sensitive
 
 From about 1900 the Missouri Avenue beach was the only part of Atlantic City's beach where Black visitors were expected to go; hotel owners had pushed them away from the hotel fronts to please a growing number of guests from the Jim Crow South. The custom lasted until the 1964 Civil Rights Act.
@@ -221,6 +584,45 @@ From about 1900 the Missouri Avenue beach was the only part of Atlantic City's b
 - Years: 1927, 1929 · Period: c.1900 to 1964 · Place: atlantic-city · Basis: stated
 - To build with: Decide who stands where on the sand: in 1927 and 1929 the Black beach crowd and bathers belong at the Missouri Avenue end, not in front of the big hotels. (beach, people.mix, story)
 - Note: Wikipedia and local oral history say there were no signs: the line was enforced by local authorities and by white beachgoers. The name 'Chicken Bone Beach' is disputed and many locals find it a slur; its origin is contested.
+
+
+**TOP-140** · dance/1929/lindy-hop-from-harlem · fact · medium confidence · quote confirmed
+
+The newest dance in 1929 was the Lindy Hop, born among Black dancers in Harlem, New York, in 1928 out of the Charleston and the breakaway and named in the wake of Lindbergh's 1927 'hop' across the Atlantic. In summer 1927 it did not yet exist as that dance.
+
+> "The Lindy Hop is an American dance which was born in the African-American communities of Harlem, New York City, in 1928"
+> Lindy Hop, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Lindy_Hop>
+
+- Years: 1929 · Period: 1928 onward · Place: us · Basis: stated
+- To build with: For 1929, in the Black clubs of the Northside and on a pier floor where young dancers copy them: partners break apart and swing out; do not show it in 1927. (talk, audio, people.mix)
+- Data: `{"born": 1928, "place": "Harlem, New York City", "roots": ["Charleston", "breakaway"]}`
+- Note: How quickly the dance reached Atlantic City is not shown by this page.
+
+
+**TOP-087** · fads/1929/marathon-dances-flagpole-sitting · fact · medium confidence · quote confirmed
+
+The stunts of 1928 and 1929 were endurance shows: marathon dancers shuffling for days and weeks, C. C. Pyle's 'Bunion Derby' foot race across the continent, and Alvin 'Shipwreck' Kelly sitting on a flagpole in Baltimore for 23 days and 7 hours with his food hauled up in a bucket.
+
+> "Marathon dancers clung to one another by the hour and day and week, shuf- fling about the floor in an agony of weariness … Thousands stood and gaped while Alvin Shipwreck Kelly sat on a flagpole."
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1929 · Period: 1928 to 1929 · Place: us · Basis: stated
+- To build with: Things for a 1929 crowd to gape at or talk of: a dance marathon on a pier ballroom floor, a man on a pole above a hotel roof. (talk, story, piers)
+- Data: `{"kelly_baltimore": "23 days 7 hours", "bunion_derby_start_1928": "274 contestants from Los Angeles"}`
+
+
+**TOP-136** · film/1929/gold-diggers-of-broadway · fact · medium confidence · quote confirmed
+
+The newest sensation in picture houses in October 1929 was Warner Bros.' 'Gold Diggers of Broadway', an all-talking, all-singing musical comedy in Technicolor about chorus girls after rich men; it went on general release on 5 October 1929, made the comedienne Winnie Lightner a star, and had the guitar-playing crooner Nick Lucas sing 'Tip-Toe Thru' the Tulips'.
+
+> "Gold Diggers of Broadway became a box office sensation, making Winnie Lightner a worldwide star and boosting guitarist crooner Nick Lucas to further fame"
+> Gold Diggers of Broadway, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Gold_Diggers_of_Broadway>
+> also: "the film is the second all-talking, all-Technicolor feature-length film" <https://en.wikipedia.org/wiki/Gold_Diggers_of_Broadway>
+
+- Years: 1929 · Period: New York 30 August 1929; general release 5 October 1929 · Place: us · Basis: stated
+- To build with: What a 1929 picture-house front advertises: all talking, all singing, all colour (the game's own wording); 'gold digger' is a word of the day for a woman after a man's money. (talk, audio, story, signs)
+- Data: `{"work": "Gold Diggers of Broadway", "released": "1929-08-30 (New York), 1929-10-05 (general)", "stars": ["Winnie Lightner", "Nick Lucas"], "color": "Technicolor"}`
+- See also: TOP-103
 
 
 **TOP-001** · law/prohibition · fact · medium confidence · quote confirmed · sensitive
@@ -258,6 +660,362 @@ The county boss Enoch 'Nucky' Johnson is reported to have defended the town's op
 - Years: 1927, 1929 · Period: 1920s to 1930s · Place: atlantic-city · Basis: stated
 - To build with: A ready-made line for a boss, a cop or a hotel clerk to say or be quoted as saying; shows what locals would openly admit about the town's vices. (talk, story)
 - Note: Source introduces the words with 'Johnson allegedly said'. Popular histories repeat the line; no period newspaper checked.
+
+
+**TOP-090** · lines/1927/aint-she-sweet · term · medium confidence · quote confirmed
+
+'Ain't She Sweet' (words Jack Yellen, music Milton Ager, 1927) is a brisk fox-trot in which a young man points out a girl coming down the street; its chorus was one of the most sung of 1927.
+
+> "Ain’t she sweet, see her coming down the street Now I ask you very confidentially, ain’t she sweet?"
+> Ain't She Sweet (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://sheetmusicsinger.com/aint-she-sweet>
+
+- Years: 1927, 1929 · Period: published 1927 · Place: us · Basis: stated
+- To build with: A chorus a 1927 stroller can whistle or sing as a girl goes by; fits a Boardwalk exactly because it is about watching someone walk past. (audio, talk)
+- Data: `{"work": "Ain't She Sweet", "year": 1927, "kind": "lyric", "by": "words Jack Yellen, music Milton Ager", "released": "1927"}`
+- Note: The verse on the same page mentions 'that flaming youth', a 1920s catchword. The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-092** · lines/1927/blue-skies · term · medium confidence · quote confirmed
+
+Irving Berlin's 'Blue Skies' was first sung by Belle Baker on stage on 28 December 1926 and copyrighted on 24 January 1927; it was the hit of early 1927 and Al Jolson sang it in 'The Jazz Singer' that October.
+
+> "Blue skies smiling at me Nothing but blue skies do I see"
+> Blue Skies (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/blue-skies/>
+> also: "Introduced by Belle Baker, December 28, 1926, in ZIEGFELD’s BETSY" <https://www.sheetmusicsinger.com/blue-skies/>
+
+- Years: 1927, 1929 · Period: introduced 28 December 1926; copyright 24 January 1927 · Place: us · Basis: stated
+- To build with: The cheerful song of the 1927 season for a hotel orchestra; in the 1929 scene it can be sung with a bitter edge. (audio, talk)
+- Data: `{"work": "Blue Skies", "year": 1927, "kind": "lyric", "by": "words and music Irving Berlin", "released": "1926-12-28 (on stage); copyright 1927-01-24"}`
+
+
+**TOP-091** · lines/1927/bye-bye-blackbird · term · medium confidence · quote confirmed
+
+'Bye Bye Blackbird' (words Mort Dixon, music Ray Henderson, 1926) is a slow, wistful song about packing up one's troubles and going home to someone who waits; a 1926 hit still sung in 1927.
+
+> "Pack up all my care and woe Here I go singing low “Bye bye blackbird”"
+> Bye Bye Blackbird (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/bye-bye-blackbird/>
+
+- Years: 1927, 1929 · Period: published 1926 · Place: us · Basis: stated
+- To build with: A song for a 1927 pier band or a lone whistler at dusk. (audio, talk)
+- Data: `{"work": "Bye Bye Blackbird", "year": 1926, "kind": "lyric", "by": "words Mort Dixon, music Ray Henderson", "released": "1926"}`
+
+
+**TOP-084** · lines/1927/coue-day-by-day · term · medium confidence · quote confirmed
+
+The French self-help lecturer Emile Coue toured America in early 1923 and left the country repeating his formula of auto-suggestion; by 1927 and 1929 it was a stock joke about self-improvement.
+
+> "the formula which was already on everybody’s lips: “Day by day in every way I am getting better and better.”"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: on everybody's lips from early 1923 · Place: us · Basis: stated
+- To build with: A line any 1927 or 1929 character can recite, straight or as a joke, when things are going well or badly. (talk)
+- Data: `{"work": "Emile Coue's auto-suggestion formula (his American lecture tour)", "year": 1923, "kind": "catchphrase", "by": "Emile Coue", "released": "early 1923 (American tour)"}`
+- Note: The source dates the American craze to the early months of 1923; Coue's book in English is a little earlier (not checked). Other printings give the formula as 'Every day, in every way, ...'.
+
+
+**TOP-133** · lines/1927/hello-sucker · term · medium confidence · quote confirmed
+
+Texas Guinan, the brassy hostess of New York's Prohibition nightclubs (the El Fey Club, then the 300 Club from January 1926), greeted her paying customers with a cheerful insult that became her catchphrase and a byword for speakeasy night life.
+
+> "There, she became known for her catchphrase, "Hello, Sucker! Come on in and leave your wallet on the bar.""
+> Texas Guinan, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Texas_Guinan>
+
+- Years: 1927, 1929 · Period: mid-1920s (New York speakeasy clubs) · Place: us · Basis: stated
+- To build with: A greeting for a 1927 or 1929 cabaret hostess or doorman in a town that ignored Prohibition; a wise-guy visitor from New York might use it too. (talk, story)
+- Data: `{"work": "nightclub greeting (El Fey Club, New York)", "year": 1925, "kind": "catchphrase", "by": "Texas Guinan", "released": "mid-1920s; she was at the 300 Club by January 1926"}`
+- Note: A spoken catchphrase, not a published work; the year is approximate. Shorter forms ('Hello, sucker!') are common in other accounts.
+
+
+**TOP-074** · lines/1927/it-definition · term · medium confidence · quote confirmed
+
+The 1927 film 'It' opens by defining 'It' in Elinor Glyn's words, the same words she printed in Cosmopolitan magazine in February 1927: a pull some people have that draws everyone else to them.
+
+> "That quality possessed by some which draws all others with its magnetic force. With 'It' you win all men if you are a woman and all women if you are a man."
+> It (1927 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/It_(1927_film)>
+
+- Years: 1927, 1929 · Period: published February 1927 (magazine serial and film) · Place: us · Basis: stated
+- To build with: A line of the day that characters can quote or mock when sizing up a passer-by; published 1927, so out of copyright in the United States. (talk)
+- Data: `{"work": "It (novella in Cosmopolitan, and the Paramount film's opening title)", "year": 1927, "kind": "intertitle", "by": "Elinor Glyn", "released": "1927-02-19"}`
+- Note: Wikipedia says the film defines 'it' 'in the opening' with the first sentence; the second sentence is quoted from the Cosmopolitan serial of February 1927. The exact wording of the film's title card was not checked against a print.
+
+
+**TOP-095** · lines/1927/show-me-the-way-to-go-home · term · medium confidence · quote confirmed
+
+'Show Me the Way to Go Home' (credited to 'Irving King', 1925) is the tipsy walker's song: a man who has 'had a little drink' asks to be shown the way home. In a Prohibition resort that did not enforce the law it was the natural late-night chorus.
+
+> "Show me the way to go home I’m tired and I want to go to bed I had a little drink about an hour ago And it went right to my head"
+> Show Me the Way to Go Home (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/show-me-the-way-to-go-home/>
+
+- Years: 1927, 1929 · Period: published 1925 · Place: us · Basis: stated
+- To build with: Sung by a merry group leaving a cabaret or pier late at night in 1927 or 1929. (audio, talk)
+- Data: `{"work": "Show Me the Way to Go Home", "year": 1925, "kind": "lyric", "by": "words and music 'Irving King'", "released": "1925"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-094** · lines/1927/yes-sir-thats-my-baby · term · medium confidence · quote confirmed
+
+'Yes Sir! That's My Baby' (words Gus Kahn, music Walter Donaldson, 1925) is a bouncing two-beat song of a man showing off his girl; a standard of every dance band by 1927.
+
+> "Yes, Sir, that’s my baby No, Sir, don’t mean “maybe” Yes, Sir, that’s my baby now"
+> Yes Sir! That's My Baby (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/yes-sir-thats-my-baby/>
+
+- Years: 1927, 1929 · Period: published 1925 · Place: us · Basis: stated
+- To build with: A dance-band chorus for 1927 ballrooms and a ready answer for a young man asked who the girl on his arm is. (audio, talk)
+- Data: `{"work": "Yes Sir! That's My Baby", "year": 1925, "kind": "lyric", "by": "words Gus Kahn, music Walter Donaldson", "released": "1925"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-093** · lines/1927/yes-we-have-no-bananas · term · medium confidence · quote confirmed
+
+'Yes! We Have No Bananas' (Frank Silver and Irving Cohn, 1923), a nonsense song about a fruit seller who never says no, swept the country in 1923; people were tired of it by the winter of 1923-24, so in 1927 it is a stale joke everyone still knows.
+
+> "Yes! we have no bananas We have no bananas today"
+> Yes! We Have No Bananas (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/yes-we-have-no-bananas/>
+> also: "Have No Bananas” had penetrated to the remotest farm- house in the remotest county" <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: published 1923; an old joke by 1927 · Place: us · Basis: stated
+- To build with: A line for a 1927 or 1929 fruit-stand man, or for anyone told that something is sold out; said as an old gag, not as a new hit. (audio, talk)
+- Data: `{"work": "Yes! We Have No Bananas", "year": 1923, "kind": "lyric", "by": "words and music Frank Silver and Irving Cohn", "released": "1923"}`
+- Note: The song's verse makes the shopkeeper a Greek immigrant and mocks his English; the chorus alone is the part people quoted.
+
+
+**TOP-108** · lines/1929/am-i-blue · term · medium confidence · quote confirmed
+
+'Am I Blue?' (words Grant Clarke, music Harry Akst, 1929) is a slow torch song of a woman whose man has left her without warning.
+
+> "Am I blue? Am I blue? Ain’t these tears in these eyes tellin’ you?"
+> Am I Blue? (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/am-i-blue/>
+
+- Years: 1929 · Period: published 1929 · Place: us · Basis: stated
+- To build with: A blues-tinged 1929 number for a cabaret singer or a late-night radio. (audio, talk)
+- Data: `{"work": "Am I Blue?", "year": 1929, "kind": "lyric", "by": "words Grant Clarke, music Harry Akst", "released": "1929"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. It was introduced in a 1929 Warner talking picture (not checked here).
+
+
+**TOP-107** · lines/1929/button-up-your-overcoat · term · medium confidence · quote confirmed
+
+'Button Up Your Overcoat' (De Sylva, Brown and Henderson) is a sweethearts' list of advice: wrap up against the wind, get to bed by three, and keep away from bootleg liquor.
+
+> "Button up your overcoat, when the wind is free Take good care of yourself, you belong to me … Keep away from bootleg hootch When you’re on a spree"
+> Button Up Your Overcoat (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/button-up-your-overcoat/>
+
+- Years: 1929 · Period: published 1928 (as dated on the page) · Place: us · Basis: stated
+- To build with: Made for a windy late-October Boardwalk in 1929: a girl sings it while buttoning her escort's coat; the bootleg line suits Prohibition. (audio, talk)
+- Data: `{"work": "Button Up Your Overcoat", "year": 1928, "kind": "lyric", "by": "B. G. De Sylva, Lew Brown and Ray Henderson", "released": "1928"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-111** · lines/1929/cream-in-my-coffee · term · medium confidence · quote confirmed
+
+'You're the Cream in My Coffee' (De Sylva, Brown and Henderson, from the 1928 musical comedy 'Hold Everything') is a list song of homely compliments: the loved one is the cream in the coffee and the starch in the collar.
+
+> "You’re the cream in my coffee You’re the salt in my stew You’ll always be my necessity I’d be lost without you"
+> You're the Cream in My Coffee (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/youre-the-cream-in-my-coffee/>
+
+- Years: 1929 · Period: published 1928 (from the show Hold Everything) · Place: us · Basis: stated
+- To build with: A light 1929 chorus for a lunch-counter or coffee-shop scene. (audio, talk)
+- Data: `{"work": "You're the Cream in My Coffee", "year": 1928, "kind": "lyric", "by": "B. G. De Sylva, Lew Brown and Ray Henderson", "released": "1928"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-134** · lines/1929/heigh-ho-everybody · term · medium confidence · quote confirmed
+
+The crooner Rudy Vallee opened his radio broadcasts with a greeting taken from the name of the New York club he first broadcast from in February 1928, the Heigh Ho Club; within ten months his name was known in every home with a radio, and by 1929 the greeting was his trademark.
+
+> "“Heigh-ho, everybody—this is Rudy Vallée announcing and directing the Yale Collegians. …”"
+> Rudy Vallee: "Heigh-ho, Everybody!", American Heritage, vol. 23, no. 4, 1972-06 (journalism) <https://americanheritage.com/rudy-vallee-heigh-ho-everybody>
+> also: "The owner of the Heigh Ho Club, from which Vallée derived his lifelong show-business greeting" <https://americanheritage.com/rudy-vallee-heigh-ho-everybody>
+
+- Years: 1929 · Period: from February 1928 · Place: us · Basis: stated
+- To build with: A 1929 radio set or a young man imitating the crooner begins with this greeting, sung-spoken softly through the nose. (talk, audio)
+- Data: `{"work": "radio greeting (broadcasts from the Heigh Ho Club, New York, station WABC)", "year": 1928, "kind": "catchphrase", "by": "Rudy Vallee", "released": "February 1928"}`
+- Note: A spoken radio greeting as recalled in a 1972 magazine article, not a line from a published work of the time. His band was soon renamed the Connecticut Yankees.
+- See also: TOP-089
+
+
+**TOP-106** · lines/1929/i-wanna-be-loved-by-you · term · medium confidence · quote confirmed
+
+'I Wanna Be Loved by You' (words Bert Kalmar, music Herbert Stothart and Harry Ruby) came from the 1928 stage show 'Good Boy'; a girl says in baby-talk that she wants one man's love and nobody else's.
+
+> "I wanna be loved by you Just you, and nobody else but you I wanna be loved by you alone"
+> I Wanna Be Loved by You (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/i-wanna-be-loved-by-you/>
+
+- Years: 1929 · Period: published 1928 (from the show Good Boy) · Place: us · Basis: stated
+- To build with: A squeaky baby-voiced chorus for a 1929 flapper to sing. (audio, talk)
+- Data: `{"work": "I Wanna Be Loved by You", "year": 1928, "kind": "lyric", "by": "words Bert Kalmar, music Herbert Stothart and Harry Ruby", "released": "1928"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. The scat tag singers added to it on stage and record is not in the printed words given here.
+
+
+**TOP-104** · lines/1929/makin-whoopee · term · medium confidence · quote confirmed
+
+'Makin' Whoopee' (words Gus Kahn, music Walter Donaldson, 1928) is a wry song about weddings and what follows them; it made 'whoopee' the word of 1928-29 for a wild good time.
+
+> "Another bride, another June Another sunny honeymoon Another season, another reason For makin’ whoopee"
+> Makin' Whoopee (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/makin-whoopee/>
+
+- Years: 1929 · Period: published 1928 · Place: us · Basis: stated
+- To build with: A knowing song for a 1929 honeymoon resort; 'making whoopee' is period slang a character can use. (audio, talk)
+- Data: `{"work": "Makin' Whoopee", "year": 1928, "kind": "lyric", "by": "words Gus Kahn, music Walter Donaldson", "released": "1928"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-100** · lines/1929/me-and-my-shadow · term · medium confidence · quote confirmed
+
+'Me and My Shadow' (words Billy Rose, music credited to Al Jolson and Dave Dreyer, 1927) is a lonely walker's song: a man strolls the avenue at night with only his shadow for company.
+
+> "Me and my shadow strolling down the avenue Me and my shadow not a soul to tell our troubles to"
+> Me and My Shadow (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/me-and-my-shadow/>
+
+- Years: 1929 · Period: published 1927 · Place: us · Basis: stated
+- To build with: For a solitary figure on the empty off-season Boardwalk of October 1929. (audio, talk)
+- Data: `{"work": "Me and My Shadow", "year": 1927, "kind": "lyric", "by": "words Billy Rose, music Al Jolson and Dave Dreyer (as credited)", "released": "1927"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. The page says Jolson's name was probably added to the sheet music to help sales.
+
+
+**TOP-101** · lines/1929/my-blue-heaven · term · medium confidence · quote confirmed
+
+'My Blue Heaven' (words George Whiting, music Walter Donaldson, 1927) is a quiet fox-trot ballad about hurrying home at evening to a small house, a wife and a baby.
+
+> "Just Molly and me and baby makes three We’re happy in my blue heaven"
+> My Blue Heaven (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/my-blue-heaven/>
+
+- Years: 1929 · Period: published 1927; a best-seller on record from late 1927 · Place: us · Basis: stated
+- To build with: A home-and-hearth song for the 1929 scene, hummed by a commuter or played on a parlor phonograph. (audio, talk)
+- Data: `{"work": "My Blue Heaven", "year": 1927, "kind": "lyric", "by": "words George Whiting, music Walter Donaldson", "released": "1927"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. Not used for summer 1927 because its hit recording is usually dated to autumn 1927 (not checked).
+
+
+**TOP-099** · lines/1929/side-by-side · term · medium confidence · quote confirmed
+
+'Side by Side' (Harry Woods, 1927) is a song of a couple with no money who keep going together; two years old by the crash, its chorus fits the mood of late October 1929.
+
+> "Oh, we ain’t got a barrel of money Maybe we’re ragged and funny But we’ll travel along, singin’ a song Side by side"
+> Side by Side (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/side-by-side/>
+
+- Years: 1929 · Period: published 1927 · Place: us · Basis: stated
+- To build with: A chorus for a 1929 couple or a street singer after the crash news; it may also suit 1927 if its month of issue is confirmed. (audio, talk)
+- Data: `{"work": "Side by Side", "year": 1927, "kind": "lyric", "by": "words and music Harry Woods", "released": "1927"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. If it was out by June 1927 it can also be used in the 1927 scene.
+
+
+**TOP-102** · lines/1929/singin-in-the-rain · term · medium confidence · quote confirmed
+
+'Singin' in the Rain' (words Arthur Freed, music Nacio Herb Brown, 1929) was a new talking-picture song in 1929: a man is so happy in love that he laughs at dark clouds.
+
+> "I’m singin’ in the rain, just singin’ in the rain What a glorious feeling I’m happy again"
+> Singin' in the Rain (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/singin-in-the-rain/>
+
+- Years: 1929 · Period: published 1929 · Place: us · Basis: stated
+- To build with: A 1929 song for wet weather on the boards: someone under an umbrella sings it against the rain. (audio, talk)
+- Data: `{"work": "Singin' in the Rain", "year": 1929, "kind": "lyric", "by": "words Arthur Freed, music Nacio Herb Brown", "released": "1929"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. It was sung in an MGM revue film of 1929 (not checked here).
+
+
+**TOP-105** · lines/1929/sonny-boy · term · medium confidence · quote confirmed
+
+'Sonny Boy', which Al Jolson sang to a small child in the 1928 talking picture 'The Singing Fool', was the tear-jerker of 1928-29: a father tells his three-year-old that he makes grey skies blue.
+
+> "When there are grey skies I don’t mind the grey skies You make them blue, Sonny boy"
+> Sonny Boy (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/sonny-boy/>
+
+- Years: 1929 · Period: published 1928 (from the film The Singing Fool) · Place: us · Basis: stated
+- To build with: The sentimental song of the first talkie years; a father on the 1929 Boardwalk might call his boy by the name. (audio, talk)
+- Data: `{"work": "Sonny Boy", "year": 1928, "kind": "lyric", "by": "Al Jolson, B. G. De Sylva, Lew Brown and Ray Henderson", "released": "1928"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-109** · lines/1929/sunny-side-up · term · medium confidence · quote confirmed
+
+'Sunny Side Up', title song of a 1929 Fox talking picture, tells listeners to keep cheerful because others are worse off.
+
+> "Keep your sunny side up, up Hide the side that gets blue"
+> Sunny Side Up (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/sunny-side-up/>
+
+- Years: 1929 · Period: published 1929 (from the film Sunny Side Up) · Place: us · Basis: stated
+- To build with: A keep-smiling song that a 1929 character can sing in the teeth of the crash news. (audio, talk)
+- Data: `{"work": "Sunny Side Up", "year": 1929, "kind": "lyric", "by": "De Sylva, Brown and Henderson", "released": "1929"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. Whether the film had reached Atlantic City screens by late October 1929 was not checked.
+
+
+**TOP-110** · lines/1929/talking-picture-of-you · term · medium confidence · quote confirmed
+
+'If I Had a Talking Picture of You' (De Sylva, Brown and Henderson, from the 1929 Fox Movietone film 'Sunny Side Up') turns the talkie craze into a love song: a lover wishes a photograph could speak.
+
+> "If I had a talking picture of you-oo I would run it ev’ry time I felt blue-oo"
+> If I Had a Talking Picture of You (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/if-i-had-a-talking-picture-of-you/>
+
+- Years: 1929 · Period: published 1929 (from the film Sunny Side Up) · Place: us · Basis: stated
+- To build with: Shows how new and exciting talking pictures still were in 1929; a song for a couple outside a picture house. (audio, talk)
+- Data: `{"work": "If I Had a Talking Picture of You", "year": 1929, "kind": "lyric", "by": "De Sylva, Brown and Henderson", "released": "1929"}`
+- Note: The page gives only the year; the month the song reached the public was not checked. Whether the film had reached Atlantic City screens by late October 1929 was not checked.
+
+
+**TOP-103** · lines/1929/tiptoe-thru-the-tulips · term · medium confidence · quote confirmed
+
+'Tip-Toe Thru' the Tulips With Me' (words Al Dubin, music Joe Burke) came from the 1929 colour talking picture 'Gold Diggers of Broadway'; a lover calls his girl to slip out to the garden at night.
+
+> "Tiptoe to the window, by the window That is where I’ll be Come tiptoe thru the tulips with me"
+> Tip-Toe Thru' the Tulips With Me (lyrics transcribed beside a scan of the sheet music), Sheet Music Singer, n.d. (enthusiast) <https://www.sheetmusicsinger.com/tip-toe-thru-the-tulips-with-me/>
+
+- Years: 1929 · Period: published 1929 (from the film Gold Diggers of Broadway) · Place: us · Basis: stated
+- To build with: The sweet tenor-and-guitar hit of autumn 1929 for a radio or a music-shop door. (audio, talk)
+- Data: `{"work": "Tip-Toe Thru' the Tulips With Me", "year": 1929, "kind": "lyric", "by": "words Al Dubin, music Joe Burke", "released": "1929"}`
+- Note: The page gives only the year; the month the song reached the public was not checked.
+
+
+**TOP-148** · lines/1929/varsity-drag · term · medium confidence · quote confirmed
+
+The college-craze dance song of the late 1920s, from the 1927 stage musical 'Good News!': its chorus is a set of dance instructions shouted by a 'professor', and its verse uses the slang 'Sheik' for a young man.
+
+> "Here is the drag, see how it goes Down on the heels, up on the toes That’s the way to do the varsity drag … Why should a Sheik learn how to speak Latin and Greek badly?"
+> The Varsity Drag, Sheet Music Singer,  (enthusiast) <https://www.sheetmusicsinger.com/the-varsity-drag/>
+
+- Years: 1929 · Period: 1927 to 1929 · Place: us · Basis: stated
+- To build with: College-age strollers in the 1929 scene can sing or call out the dance instruction ('down on the heels, up on the toes') while doing the step; it suits raccoon-coat football-weekend types. (talk, audio, story)
+- Data: `{"work": "The Varsity Drag (from the musical 'Good News!')", "year": 1927, "kind": "lyric", "by": "B. G. De Sylva, Lew Brown and Ray Henderson", "released": "1927 (month not given on the page)"}`
+- Note: Placed in 1929 only: the page gives the year 1927 but not the month, and the show is not confirmed here to have opened before the end of August 1927. The transcription is from an enthusiast site that also posts the sheet music.
+- See also: TOP-146, TOP-145
+
+
+**TOP-079** · lines/1929/you-aint-heard-nothin-yet · term · medium confidence · quote confirmed
+
+The first words spoken in 'The Jazz Singer' (1927) were Al Jolson's old stage catchphrase, which he had used since at least 1918 and recorded as a song title in 1919; by 1929 it was the best-known line of talking-picture speech.
+
+> "Jack's first spoken words—"Wait a minute, wait a minute, you ain't heard nothin' yet"—were well-established stage patter of Jolson's."
+> The Jazz Singer, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/The_Jazz_Singer>
+
+- Years: 1929 · Period: stage patter since 1918; on film from 6 October 1927 · Place: us · Basis: stated
+- To build with: A line a 1929 character can throw out before showing off anything new; as Jolson's stage patter it could also be said in 1927 by someone who had seen him on stage. (talk, audio)
+- Data: `{"work": "The Jazz Singer", "year": 1927, "kind": "dialogue", "by": "Al Jolson (as Jack Robin)", "released": "1927-10-06"}`
+- Note: The same page gives another witness's version ending 'nothing yet!'. The film was released in 1927 and is in the United States public domain.
+
+
+**TOP-137** · music/1929/happy-days-not-yet · fact · low confidence · quote confirmed
+
+'Happy Days Are Here Again', the song later tied to the Depression and the 1932 Roosevelt campaign, was published in 1929 but was not yet a song people knew in the crash weeks: its first recording is dated November 1929 and the film that carried it came out in 1930.
+
+> "The song was recorded by Leo Reisman and His Orchestra, with vocals by Lou Levin in November 1929"
+> Happy Days Are Here Again, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Happy_Days_Are_Here_Again>
+> also: "It appeared in the 1930 film Chasing Rainbows and was the campaign song for Franklin D. Roosevelt's 1932 presidential campaign." <https://en.wikipedia.org/wiki/Happy_Days_Are_Here_Again>
+
+- Years: 1929 · Period: published 1929; first recorded November 1929; film 1930 · Place: us · Basis: inferred
+- To build with: Do not let anyone sing or play this song in the late-October 1929 scene, tempting as the irony is; use songs of 1928 and early 1929. (audio, talk)
+- Data: `{"work": "Happy Days Are Here Again", "published": 1929, "first_recording": "November 1929", "film": "Chasing Rainbows (1930)"}`
+- Note: The page marks the November 1929 recording date 'citation needed'. That the public did not know the song in October 1929 is inferred from those dates.
+
+
+**TOP-135** · news/1929/graf-zeppelin-round-the-world · event · medium confidence · quote confirmed
+
+The German airship Graf Zeppelin flew round the world in August 1929, starting and ending at the naval air station at Lakehurst, New Jersey: it came back from the west on the morning of 29 August, 21 days, 5 hours and 31 minutes after leaving eastward, the fastest circuit of the globe to that date. The Hearst newspapers paid half the cost and carried the story daily.
+
+> "The Graf Zeppelin arrived back at Lakehurst from the west on the morning of 29 August, three weeks after it had departed to the east."
+> LZ 127 Graf Zeppelin, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/LZ_127_Graf_Zeppelin>
+> also: "the entire circumnavigation (including stops) took 21 days, 5 hours, and 31 minutes" <https://en.wikipedia.org/wiki/LZ_127_Graf_Zeppelin>
+
+- Years: 1929 · Period: 8 to 29 August 1929 · Place: mid-atlantic · Basis: stated
+- To build with: Two months on, in October 1929, the great silver airship over New Jersey is still fresh in talk, on postcards and in toy-shop windows. (talk, story)
+- Data: `{"start_end": "Lakehurst, New Jersey", "returned": "1929-08-29", "duration": "21 days 5 hours 31 minutes"}`
+- Note: How far Lakehurst is from Atlantic City was not checked here.
 
 
 **TOP-004** · news/atlantic-city-conference · event · medium confidence · quote confirmed · sensitive
@@ -357,6 +1115,46 @@ The Miss America pageant was shut down for the years 1928 to 1932, so there was 
 - Note: The page ties the 1928 start of the hiatus to the Great Depression, which began later, so treat the stated cause as loose; the years of the hiatus are the useful fact.
 
 
+**TOP-085** · radio/1927/voices-on-the-air · fact · medium confidence · quote confirmed
+
+Radio in the later 1920s meant a few voices the whole country knew: Roxy and his Gang, the Happiness Boys, the A & P Gypsies, the crooner Rudy Vallee (from 1928-29), and above all the announcer Graham McNamee, whose excited play-by-play of fights and football games was better known than any other American's voice. By the decade's end radio was in every third home.
+
+> "Graham McNamee’s voice, which had become more familiar to the American public than that of any other citizen of the land, shouting across your living- room and mine: “And he did it! Yes, sir, he did it! It’s a touchdown!"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: 1924 to 1929 · Place: us · Basis: stated
+- To build with: What comes out of a loudspeaker in a hotel lobby or shop door: a dance band, a comic-song duo, or a breathless sports announcer; people repeat the announcer's cries. (audio, talk)
+- Data: `{"acts": ["Roxy and his Gang", "the Happiness Boys", "the A & P Gypsies", "Rudy Vallee", "Graham McNamee"], "radio_in_homes": "every third home (by 1929)"}`
+- Note: The list is the author's summary of the whole decade; Rudy Vallee belongs to 1928 and after, so leave him out of 1927.
+
+
+**TOP-088** · radio/1929/amos-n-andy-catchphrases · term · medium confidence · quote confirmed · sensitive
+
+From the autumn of 1929 millions tuned in every evening at seven to 'Amos 'n' Andy', a comic serial in which two white men, Freeman Gosden and Charles Correll, played Black characters in dialect; two of its sayings passed into everyday speech.
+
+> "Since the panicky autumn of 1929, millions of radios had resounded every evening at seven o’clock with the voices of Freeman F. Gosden and Charles J. Correll, bet- ter known as Amos ’n’ Andy; “I’se regusted” and “Check and double check’’ had made their way into the common speech"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1929 · Period: nightly at seven from autumn 1929 · Place: us · Basis: stated
+- To build with: At seven in the evening in late 1929 a lobby or shop radio draws listeners; passers-by repeat the show's sayings. It is a blackface dialect act: handle with care and do not play it for laughs. (talk, audio, story)
+- Data: `{"work": "Amos 'n' Andy (radio serial)", "year": 1929, "kind": "catchphrase", "by": "Freeman F. Gosden and Charles J. Correll", "released": "autumn 1929 (network)", "lines": ["I'se regusted", "Check and double check"]}`
+- Note: The book was written in 1931 and speaks of the craze as running from autumn 1929; how far the sayings had spread by the last week of October 1929 is not shown. The start date of the network broadcasts was not checked here.
+
+
+**TOP-146** · slang/1927/sheik · term · medium confidence · quote confirmed
+
+A 'sheik' in 1920s talk was a smooth ladies' man, from the film star Rudolph Valentino, 'the sheik', whose sideburns and passionate manner set the pattern of male sex appeal; when he died in New York in August 1926 at thirty-one the crowd to see his body stretched eleven blocks. In summer 1927 he was a year dead and still the measure of a lover.
+
+> "with his sideburns and his passionate air, “the sheik” had set the standard for masculine sex appeal"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1927, 1929 · Period: 1921 to 1929 · Place: us · Basis: stated
+- To build with: A 1927 girl calls a slick-haired young man with sideburns 'a regular sheik'; his girl is a 'sheba' in the slang lists (not in this source). (talk, people.hair)
+- Data: `{"word": "sheik", "meaning": "a romantic, slick ladies' man", "from": "Rudolph Valentino's desert-romance film roles"}`
+- Note: A 1927 show song uses the word the same way; see TOP-148.
+- See also: TOP-148
+
+
 **TOP-058** · slang/shoe-boxers-shoe-box-brigade · term · medium confidence · quote confirmed
 
 Day-trippers who carried their lunches in shoe boxes on cheap Sunday excursion trains from Philadelphia (a $1 round trip) were called the 'shoe-box brigade' in a 1915 Philadelphia paper, and the Atlantic City Press was calling them 'shoe-boxers' by the 1930s; the later word 'shoobie' grew out of this.
@@ -382,6 +1180,62 @@ Merriam-Webster's evidence dates 'QWERTY' (the standard keyboard layout) to 1929
 - Data: `{"word": "whodunit", "first_recorded": "1929", "also_dated_to_1929": ["QWERTY", "gelato", "preteen", "youth hostel", "zap"]}`
 
 
+**TOP-145** · sport/1929/college-football-saturdays · fact · medium confidence · quote confirmed
+
+Late October was college-football season, and in the late 1920s it was a national passion: stadiums of fifty to seventy thousand filled for the big games, many thousands more listened at home to the play-by-play on the radio, hip flasks went round in the stands, and Notre Dame's coach Knute Rockne was better known than the presiding officer of the Senate. The backfield heroes of 1928-29 were Cagle (Army) and Albie Booth (Yale).
+
+> "So in- tense was the excitement over football that stadia seating fifty and sixty and seventy thousand people were filled to the last seat when the big teams met, while scores of thou- sands more sat in warm living-rooms to hear the play-by-play story over the radio"
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+> also: "Cagle and Booth gave the football writers a chance to be the romantic fellows they longed to be." <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+> also: "More Americans could identify Knute Rockne as the Notre Dame coach than could tell who was the presiding officer of the United States Senate." <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1929 · Period: autumns of 1925 to 1929 · Place: us · Basis: stated
+- To build with: On a Saturday afternoon in the 1929 scene a radio in a lobby or cigar store carries a football game and men stand listening; talk is of Saturday's scores as well as stocks. (talk, audio, story)
+- Data: `{"stadium_sizes": [50000, 60000, 70000], "names": ["Knute Rockne", "Cagle", "Albie Booth"]}`
+- Note: The colleges of Cagle and Booth (Army and Yale) are from general knowledge, not from the quoted text; the scores of particular October 1929 games were not looked up.
+
+
+**TOP-131** · sport/1929/the-ten-run-inning · event · high confidence · quote confirmed
+
+The inning everybody talked about: in Game Four at Shibe Park on 12 October 1929 the Athletics were losing 8-0 when they scored ten runs in the seventh, helped by Cubs centre fielder Hack Wilson losing fly balls in the low afternoon sun, and won the game. Al Simmons began it with a home run over the left-field roof; Jimmy Dykes's double put them ahead.
+
+> "After exploding for a World Series-record 10 runs in the seventh inning to win Game Four"
+> October 14, 1929: Bing Miller's walk-off gives A's the World Series title, Society for American Baseball Research (Games Project), 2023-06-02 (scholarly) <https://sabr.org/gamesproj/game/october-14-1929-bing-millers-walk-off-gives-as-the-world-series-title/>
+> also: "Chicago’s vaunted offense, meanwhile, had taken an 8-0 lead." <https://sabr.org/gamesproj/game/october-12-1929-as-stage-historic-world-series-comeback-with-10-run-inning/>
+> also: "Jimmy Dykes doubled, driving in two more to put the Athletics up by a deuce." <https://sabr.org/gamesproj/game/october-12-1929-as-stage-historic-world-series-comeback-with-10-run-inning/>
+
+- Years: 1929 · Period: Saturday 12 October 1929 · Place: mid-atlantic · Basis: stated
+- To build with: The story a 1929 Philadelphia visitor tells with his hands: eight runs down, ten runs in one inning, the fielder blinded by the sun. (talk, story)
+- Data: `{"date": "1929-10-12", "inning": 7, "runs": 10, "deficit": "8-0", "final": "10-8"}`
+- Note: The final score (10-8 in a search summary of the box score) is not in the quoted passages and is left out of the claim.
+
+
+**TOP-130** · sport/1929/world-series-athletics-champions · event · high confidence · quote confirmed
+
+Philadelphia's Athletics won the 1929 World Series over the Chicago Cubs, finishing it at Shibe Park on Monday 14 October before 29,921 people and President Hoover: three runs in the ninth inning, the last on Bing Miller's double, for a 3-2 win and the club's first title since 1913. In Philadelphia's seaside resort a week later it was still the happy talk beside the stock news.
+
+> "the Philadelphia Athletics scored all of their runs in the ninth inning in Game Five to defeat the Chicago Cubs, 3-2, and capture their first championship since 1913 on Bing Miller’s thrilling game-ending double"
+> October 14, 1929: Bing Miller's walk-off gives A's the World Series title, Society for American Baseball Research (Games Project), 2023-06-02 (scholarly) <https://sabr.org/gamesproj/game/october-14-1929-bing-millers-walk-off-gives-as-the-world-series-title/>
+> also: "was filled with 29,921 spectators, including President Herbert Hoover" <https://sabr.org/gamesproj/game/october-14-1929-bing-millers-walk-off-gives-as-the-world-series-title/>
+
+- Years: 1929 · Period: 8 to 14 October 1929 · Place: mid-atlantic · Basis: stated
+- To build with: In the 1929 scene Philadelphians are champions: men replay the Series on benches and in cigar stores, and newsstands still carry Series souvenirs a week on. (talk, story)
+- Data: `{"winner": "Philadelphia Athletics", "loser": "Chicago Cubs", "games": "4 to 1", "final_game": "1929-10-14", "final_score": "3-2", "attendance_final": 29921, "manager": "Connie Mack"}`
+- Note: The four-games-to-one count follows from the two game accounts (Athletics won games one, two, four and five).
+
+
+**TOP-089** · talk/1929/all-quiet-and-vallee · fact · medium confidence · quote confirmed
+
+In the months before the crash everybody was reading the German war novel 'All Quiet on the Western Front' and singing the songs that Rudy Vallee crooned on the radio; the sports talk was of ageing heroes (Tilden's seventh and last American title, Bobby Jones, Babe Ruth) with no new prize-fighter to follow Dempsey and Tunney.
+
+> "Everybody was reading All Quiet on the Western Front and singing the songs which Rudy Vallee crooned over the radio."
+> Only Yesterday: An Informal History of the Nineteen-Twenties, by Frederick Lewis Allen (first published 1931), Harper & Brothers; full text at the Internet Archive, 1931 (journalism) <https://archive.org/stream/in.ernet.dli.2015.74691/2015.74691.Only-Yesterday-An-Informal-History-Of-The-Nineteen-Twenties_djvu.txt>
+
+- Years: 1929 · Period: summer and early autumn 1929 · Place: us · Basis: stated
+- To build with: A 1929 hotel-porch reader holds the war novel; a young man imitates the soft nasal crooner; older men say sport is not what it was. (talk, audio, people.props)
+- Data: `{"book": "All Quiet on the Western Front", "singer": "Rudy Vallee"}`
+
+
 **TOP-067** · talk/wall-st-lays-an-egg · term · medium confidence · quote confirmed
 
 Variety's front-page headline of 30 October 1929 over its story on Black Tuesday read 'WALL ST. LAYS AN EGG', using a show-business idiom for failing badly; it became one of the best-known American headlines.
@@ -394,7 +1248,7 @@ Variety's front-page headline of 30 October 1929 over its story on Black Tuesday
 - Data: `{"word": "lay an egg", "meaning": "to fail badly (show-business idiom)", "first_recorded": "headline use 1929-10-30 (Variety); idiom older, no first date on the page"}`
 
 
-## 1989, summer (30)
+## 1989, summer (46)
 
 
 **TOP-051** · beach/closures-fell-from-70-miles-to-under-4-miles · number · medium confidence · quote confirmed
@@ -523,6 +1377,19 @@ A 1993 look back says Atlantic City's median household income was only half the 
 - Note: Written in November 1993: the 16.4 percent unemployment is for 1992 and the quarter-of-casino-workers figure is the 1993 position, so only the 1989 income comparison and the 1980s population change are firmly 1989-era.
 
 
+**TOP-144** · entertainment/1989/sinatra-at-the-old-nugget · fact · medium confidence · quote confirmed
+
+In 1989 Frank Sinatra's Atlantic City house was still the former Golden Nugget on the Boardwalk, by then Bally's Grand: he played there from October 1985 until 1990, when he signed a nine-show, two-year contract with the Sands. He had sung in the city in every decade since the 1930s.
+
+> "He would stay at the Nugget through the change in ownership from Steve Wynn to the Bally organization until 1990, when he signed an exclusive, nine-show, two-year contract with the Sands."
+> When Frank Sinatra left Atlantic City, by Bruce Klauber, Shore Local Newsmagazine, 2024-07-25 (journalism) <https://shorelocalnews.com/?p=80136>
+
+- Years: 1989 · Period: 1985 to 1990 · Place: atlantic-city · Basis: stated
+- To build with: The top name on a 1989 casino marquee is an ageing crooner of the 1940s and 1950s (invent him); his nights are what older gamblers plan their trips around. (talk, signs, story)
+- Data: `{"house_in_1989": "Bally's Grand (the former Golden Nugget)", "moved_to_sands": 1990}`
+- See also: FUN-053, FUN-054
+
+
 **TOP-055** · entertainment/miss-america-hosts-1989 · fact · medium confidence · quote confirmed
 
 The Miss America telecast hosts listed for 1989-90 are Gary Collins (host from 1982 to 1990) and Phyllis George (1989 to 1990), so the September 1989 pageant in Atlantic City was presented by that pair.
@@ -533,6 +1400,70 @@ The Miss America telecast hosts listed for 1989-90 are Gary Collins (host from 1
 - Years: 1989 · Period: 1989 to 1990 · Place: atlantic-city · Basis: inferred
 - To build with: Pageant-week posters and radio chatter in September 1989: two television hosts (invent them) on the stage of Convention Hall. (talk, story, audio)
 - Note: The page lists hosts by years only; that the Sept 1989 pageant was in Atlantic City follows from the same article's account of the pageant staying there until 2004.
+
+
+**TOP-112** · film/1989/batman-and-batmania · event · high confidence · quote confirmed
+
+The film of summer 1989 was 'Batman' (Michael Keaton as the hero, Jack Nicholson as the Joker), released across the United States on Friday 23 June 1989; it took a record $40.49 million in its first weekend and was the year's top film at $251 million. The build-up was called 'Batmania': over $750 million of merchandise was sold and the black-and-gold bat emblem was seen everywhere.
+
+> "In the months leading up to Batman's release in June 1989, a popular culture phenomenon known as "Batmania" began. Over $750 million worth of merchandise was sold."
+> Batman (1989 film), Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Batman_(1989_film)>
+> also: "1 Batman - - - $251,188,924 2,201 $251,188,924 Fri Jun 23 Warner Bros." <https://www.boxofficemojo.com/year/1989/>
+
+- Years: 1989 · Period: released 23 June 1989; the craze ran from spring through the summer · Place: us · Basis: stated
+- To build with: In the 1989 scene put a generic black-and-yellow bat-style emblem (the game's own design, not the real one) on T-shirts, caps and stall goods, and let teenagers argue over the film; before 23 June it is 'coming', after it everyone has seen it. (talk, people.clothes, shops, story)
+- Data: `{"work": "Batman", "released": "1989-06-23", "opening_weekend_usd": 40490000, "us_gross_usd": 251188924, "merchandise_usd": 750000000, "emblem_colors": ["black", "gold"]}`
+
+
+**TOP-113** · film/1989/summer-slate-and-dates · number · medium confidence · quote confirmed
+
+The summer 1989 picture-house bill, with United States opening days and final takings: Indiana Jones and the Last Crusade (Wed 24 May, $197 million), Dead Poets Society (2 June), Star Trek V (9 June), Ghostbusters II (16 June), Batman and Honey, I Shrunk the Kids (both 23 June), The Karate Kid Part III (30 June), Lethal Weapon 2 (7 July), When Harry Met Sally... and Licence to Kill (14 July), Turner & Hooch (28 July), Parenthood (2 August), The Abyss (11 August) and Uncle Buck (18 August).
+
+> "2 Indiana Jones and the Last Crusade - - - $197,171,806 2,327 $197,171,806 Wed May 24 Paramount Pictures … 7 Ghostbusters II - - - $112,494,738 2,410 $112,494,738 Fri Jun 16 Columbia Pictures … 9 Parenthood - - - $95,527,843 1,399 $100,047,830 Wed Aug 2 Universal Pictures"
+> Domestic Box Office For 1989, Box Office Mojo (IMDbPro), accessed 2026-12-21 (reference) <https://www.boxofficemojo.com/year/1989/>
+
+- Years: 1989 · Period: May to August 1989 · Place: us · Basis: stated
+- To build with: Date any 1989 cinema marquee or overheard film talk to the week: a title may be named only on or after its opening day (the game should use its own invented titles on signs). (talk, signs, story)
+- Data: `{"openings_1989": {"Indiana Jones and the Last Crusade": "05-24", "Dead Poets Society": "06-02", "Star Trek V: The Final Frontier": "06-09", "Ghostbusters II": "06-16", "Batman": "06-23", "Honey, I Shrunk the Kids": "06-23", "The Karate Kid Part III": "06-30", "Lethal Weapon 2": "07-07", "Weekend at Bernie's": "07-07", "When Harry Met Sally...": "07-14", "Licence to Kill": "07-14", "Turner & Hooch": "07-28", "Parenthood": "08-02", "The Abyss": "08-11", "Uncle Buck": "08-18"}, "rank_by_us_gross": {"Batman": 1, "Indiana Jones and the Last Crusade": 2, "Lethal Weapon 2": 3, "Honey, I Shrunk the Kids": 5, "Ghostbusters II": 7, "Dead Poets Society": 8, "Parenthood": 9, "When Harry Met Sally...": 11}}`
+- Note: The table's date is the first United States opening; some films opened in a few cities first and spread later (When Harry Met Sally... is given as 21 July for its wider release on Wikipedia).
+
+
+**TOP-114** · film/1989/when-harry-met-sally-word-of-mouth · fact · medium confidence · quote confirmed
+
+The romantic comedy 'When Harry Met Sally...' (Billy Crystal and Meg Ryan as two New Yorkers who ask whether men and women can be just friends) was opened in a few cities first in July 1989 and spread on word of mouth; it took $92.8 million in North America. One line from its delicatessen scene became among the most quoted in American film.
+
+> "Columbia Pictures released When Harry Met Sally in selected cities, letting word of mouth generate interest, before gradually expanding distribution. The film grossed $92.8 million in North America"
+> When Harry Met Sally..., Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/When_Harry_Met_Sally...>
+
+- Years: 1989 · Period: opened in a few cities 14 July 1989; wider from 21 July · Place: us · Basis: stated
+- To build with: The date film of late July and August 1989: couples on the Boardwalk debate its question about friendship; do not quote its dialogue (in copyright). (talk, story)
+- Data: `{"work": "When Harry Met Sally...", "released": "1989-07-14 (limited), 1989-07-21 (wider)", "us_gross_usd": 92800000}`
+
+
+**TOP-115** · games/1989/game-boy-arrives · event · medium confidence · quote confirmed
+
+Nintendo's Game Boy, a grey hand-held game machine with a small greenish screen sold with the puzzle game Tetris, went on sale in North America on 31 July 1989 at $89.95; 40,000 were sold on the first day. Before that date nobody on the Boardwalk has one.
+
+> "The Game Boy debuted in North America on July 31, 1989, at a retail price of US$89.95"
+> Game Boy, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Game_Boy>
+> also: "On its release day, 40,000 units were sold, and within just a few weeks, sales reached one million." <https://en.wikipedia.org/wiki/Game_Boy>
+
+- Years: 1989 · Period: on sale in North America from 31 July 1989 · Place: us · Basis: stated
+- To build with: In August 1989 a child on a bench may be bent over a hand-held game (an invented brand in the game); in June and July the same child has none. (people.props, shops, talk)
+- Data: `{"released_north_america": "1989-07-31", "price_usd": 89.95, "bundled_game": "Tetris", "first_day_sales": 40000}`
+
+
+**TOP-116** · games/1989/sixteen-bit-console-not-yet · fact · medium confidence · quote confirmed
+
+The Sega Genesis, the first 16-bit home game console in America ($189, sold with the game Altered Beast), launched officially only in September 1989; a handful reached shops in New York and Los Angeles in late August. For almost all of summer 1989 the home machine children talked about was still the 8-bit Nintendo.
+
+> "It officially launched in September 1989, though a handful of units reached retailer shelves in New York and Los Angeles in late August."
+> Sega Genesis, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Sega_Genesis>
+
+- Years: 1989 · Period: late August to September 1989 · Place: us · Basis: stated
+- To build with: Keep 1989 arcade and toy-shop talk to 8-bit games; the new 16-bit machine is a rumour or a magazine advertisement, not something a child owns. (talk, shops)
+- Data: `{"official_launch": "September 1989", "price_usd": 189}`
+- Note: That the 8-bit Nintendo system was what children then owned is common knowledge of the period and is not stated in this quote.
 
 
 **TOP-044** · housing/crda-500-million-and-395-townhouses · event · medium confidence · quote confirmed
@@ -547,6 +1478,61 @@ By October 1989 the state had admitted that the promised casino-led revitalisati
 - To build with: Fresh housing construction in 1989: a 395-unit town-house site funded through the casino reinvestment authority, with signs and hoardings, set among vacant lots and older blocks. (buildings, economy, street)
 - Data: `{"housing_program_usd": 500000000, "harrahs_townhouses": 395}`
 - Note: The Monitor says the authority was created in 1986; the Rutgers timeline dates the founding law to December 1984 and the first chairman's appointment to November 1986, so 1984 is the law and 1986 the start of work.
+
+
+**TOP-141** · music/1989/new-kids-on-the-block · fact · medium confidence · quote confirmed
+
+The teen idols of summer 1989 were New Kids on the Block, five Boston boys whose second album 'Hangin' Tough' climbed slowly until MTV put their video in regular rotation; one single was in the top five by early 1989 and the next reached number one in June 1989. They had toured as the opening act for the teenage singer Tiffany.
+
+> "Formed in 1984, New Kids on the Block achieved stardom in 1989"
+> New Kids on the Block, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/New_Kids_on_the_Block>
+> also: "which reached No. 1 on the Billboard Hot 100 Singles chart in June." <https://en.wikipedia.org/wiki/New_Kids_on_the_Block>
+
+- Years: 1989 · Period: early 1989 through the summer · Place: us · Basis: stated
+- To build with: Girls of 10 to 15 on the 1989 Boardwalk wear boy-band buttons and shirts and carry fan magazines (invent the band); their older brothers sneer at it. (talk, people.clothes, audio, shops)
+- Data: `{"album": "Hangin' Tough", "number_one": "June 1989", "boosted_by": "MTV, including Club MTV"}`
+- See also: TOP-056
+
+
+**TOP-119** · music/1989/rolling-stones-at-convention-hall · event · high confidence · quote confirmed
+
+The Rolling Stones ended the American leg of their 1989 Steel Wheels tour with three shows at Atlantic City's Convention Center on the Boardwalk, the smallest hall of the tour at 16,000 seats; Trump Plaza presented them, tickets ran from $40 to $250, and the 19 December show went out live on pay-per-view cable at $24.95.
+
+> "The Rolling Stones closed the first leg of their tumultuously successful Steel Wheels tour with three shows at the 16,000-seat Convention Center, in Atlantic City, New Jersey … Ticket prices for the three Atlantic City shows ranged from $40 to $250."
+> Rolling Stones Wrap Up U.S. Tour With Eric Clapton, Axl Rose, John Lee Hooker, Rolling Stone, 1990-02-08 (primary) <https://www.rollingstone.com/music/music-news/rolling-stones-wrap-up-u-s-tour-with-eric-clapton-axl-rose-john-lee-hooker-245603/>
+
+- Years: 1989 · Period: 17 to 20 December 1989 (tour ran from late summer 1989) · Place: atlantic-city · Basis: stated
+- To build with: A 1989 story beat for the old hall: the casino next door presents the year's biggest rock tour there, but in December, so in the summer scene it is only a rumour or a poster for later. (talk, story, buildings, economy)
+- Data: `{"dates": "December 1989 (the 19th on pay-per-view)", "seats": 16000, "ticket_usd": [40, 250], "pay_per_view_usd": 24.95, "presented_by": "Trump Plaza"}`
+- Note: Outside the summer window; kept because it is the best-documented 1989 rock event in the city. The report also says tickets could still be had at show time.
+
+
+**TOP-118** · music/1989/the-who-anniversary-stadium-tour · event · high confidence · quote confirmed
+
+The big stadium rock tour of summer 1989 was The Who's 25th-anniversary reunion, their first American tour since 1982: 25 cities, about 2 million people expected, three-hour shows opening with a medley from 'Tommy', ordinary tickets $25. The crowd at one football stadium was 54,000 and ran from 13-year-olds in heavy-metal T-shirts to clean-cut office workers.
+
+> "The Who has played 16 of the 25 cities on its current tour, with ticket prices ranging from $25 for a regular concert to $1,500 for front-row seats at benefit ``Tommy'' shows. According to projections, roughly 2 million people will see the Who on this American tour."
+> Rock's Best Preserved Act, The Christian Science Monitor, 1989-08-10 (primary) <https://csmonitor.com/1989/0810/lwho.html>
+
+- Years: 1989 · Period: summer 1989 (reviewed 10 August 1989) · Place: us · Basis: stated
+- To build with: Tour T-shirts on 1989 Boardwalk strollers of all ages (invent the band); talk of the reunion and of $25 tickets; the same band came back to Atlantic City's big hall on its farewell tour in 2025. (talk, audio, people.clothes, story)
+- Data: `{"cities": 25, "audience_projected": 2000000, "ticket_usd": 25, "one_crowd": 54000, "show_hours": 3}`
+- Note: The review is of the Foxborough, Massachusetts show. Search results (not opened here) put the tour's nearest dates at Giants Stadium in late June and early July and Veterans Stadium, Philadelphia, on 9 and 10 July 1989.
+- See also: TOP-127
+
+
+**TOP-142** · music/1989/year-end-top-singles · fact · medium confidence · quote confirmed
+
+Billboard's ten biggest singles of 1989 show what came out of radios that year: soft-rock ballads (Chicago, Poison's power ballad, Bette Midler), dance-pop (Paula Abdul twice, Janet Jackson, Milli Vanilli) and the new-jack-swing of Bobby Brown, whose 'My Prerogative' was number two for the year.
+
+> "1 "Look Away" Chicago 2 "My Prerogative" Bobby Brown 3 "Every Rose Has Its Thorn" Poison 4 "Straight Up" Paula Abdul 5 "Miss You Much" Janet Jackson 6 "Cold Hearted" Paula Abdul 7 "Wind Beneath My Wings" Bette Midler 8 "Girl You Know It's True" Milli Vanilli"
+> Billboard Year-End Hot 100 singles of 1989, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/Billboard_Year-End_Hot_100_singles_of_1989>
+
+- Years: 1989 · Period: calendar 1989 · Place: us · Basis: inferred
+- To build with: Set the sound of 1989 boom boxes and arcade speakers by style (power ballads, drum-machine dance-pop, new jack swing) rather than by copying any of these recordings, which are in copyright. (audio, talk)
+- Data: `{"top_10": ["Look Away (Chicago)", "My Prerogative (Bobby Brown)", "Every Rose Has Its Thorn (Poison)", "Straight Up (Paula Abdul)", "Miss You Much (Janet Jackson)", "Cold Hearted (Paula Abdul)", "Wind Beneath My Wings (Bette Midler)", "Girl You Know It's True (Milli Vanilli)", "Baby, I Love Your Way/Freebird Medley (Will to Power)", "Giving You the Best That I Got (Anita Baker)"]}`
+- Note: The list covers the whole year; which of these titles were already out by August 1989 was not checked. The style labels are this record's own description, not the chart's.
+- See also: TOP-056
 
 
 **TOP-056** · music/billboard-number-ones-july-august-1989 · fact · medium confidence · quote confirmed
@@ -637,6 +1623,19 @@ The AP described Mayor James L. Usry on 28 July 1989 as a 67-year-old Republican
 - Note: The AP report gives 13 May 1984 for his first-term win while the Rutgers timeline gives 13 March 1984 for the recall vote; confirm before using a date. No source read here says 'first Black mayor' in so many words.
 
 
+**TOP-121** · slang/1989/surfer-and-valley-talk · term · medium confidence · quote confirmed
+
+Young people's talk in the 1980s was a mix of surfer and 'valley girl' slang, heard in teen films and children's cartoons: words such as 'radical', 'gnarly', 'tubular', 'dude', 'no duh' and 'psych' (said after fooling someone).
+
+> "The 1980s produced some totally radical slang terms. If prompted, almost anyone in Generations X or Y can spout off their own concoction of half-surfer dude, half-valley girl lingo. (No duh! That’s gnarly! Psych!)"
+> Cowabunga! - It's Turtle Power!, The Strong National Museum of Play, n.d. (official) <https://www.museumofplay.org/?p=8033>
+
+- Years: 1989 · Period: 1980s · Place: us · Basis: stated
+- To build with: Single words and short exclamations for 1989 teenagers on the boards and in the arcades; these are everyday slang words, not lines from any work. (talk)
+- Data: `{"words": ["radical", "gnarly", "tubular", "dude", "no duh", "psych"]}`
+- Note: A museum writer's recollection of the decade, not a dated dictionary entry; first-use dates were not checked.
+
+
 **TOP-053** · slang/air-quotes · term · medium confidence · quote confirmed
 
 'Air quotes', the finger gesture that marks a word as being in quotation marks while speaking, is credited to Spy magazine as the first use in print in 1989; the article says the gesture itself is older.
@@ -685,6 +1684,31 @@ A New York Times piece of 16 February 1987, quoted by the Double-Tongued Diction
 - To build with: A spoken 1989 line for local shop and beach workers: 'Shoobie, go home' said with a smile, and 'y'all come back now' to the same visitors. (talk, people.mix, beach)
 - Data: `{"word": "shoobie", "meaning": "a summer tourist or day-tripper, esp. from Philadelphia or New York", "first_recorded": "quoted in print 16 Feb 1987 (NYT); 'in print as early as 1961' per Atlas Obscura"}`
 - Note: The 1987 usage is on Long Beach Island, not in Atlantic City; the step to 1989 Atlantic City is an inference from the word's wide south-Jersey-shore use.
+
+
+**TOP-123** · sport/1989/lemond-wins-tour-by-eight-seconds · event · high confidence · quote confirmed
+
+On 23 July 1989 the American cyclist Greg LeMond, back from a near-fatal gunshot wound in 1987, won the Tour de France on its last day by eight seconds, the closest finish in the race's history; it was the feel-good sports story of late July.
+
+> "come-from-behind victory in the Tour de France - winning by eight seconds on the last day of the grueling 2,031-mile mountainous trek"
+> Winning the Race, The Christian Science Monitor, 1989-07-27 (primary) <https://csmonitor.com/1989/0727/erace.html>
+
+- Years: 1989 · Period: 23 July 1989 · Place: us · Basis: stated
+- To build with: Small talk for the last week of July 1989, and a reason for a few more racing bicycles and cycling caps among early-morning Boardwalk riders. (talk, story)
+- Data: `{"margin_seconds": 8, "distance_miles": 2031}`
+
+
+**TOP-122** · sport/1989/mike-schmidt-retires · event · high confidence · quote confirmed
+
+For the Philadelphia crowd that filled Atlantic City in summer 1989 the sports shock of the season was Mike Schmidt, the Phillies' third baseman for 18 seasons, retiring suddenly on 29 May 1989 with 548 home runs, breaking down several times as he spoke.
+
+> "the greatest player in Phillies history and one of the finest third basemen ever to play the game, abruptly retired yesterday"
+> Archive: Mike Schmidt retires (story of 30 May 1989, by Peter Pascarelli), The Philadelphia Inquirer, 1989-05-30 (republished 2009-05-21) (primary) <https://inquirer.com/philly/sports/phillies/archive_schmidt_original_retirement_story.html>
+> also: "Schmidt finished his career with 548 career home runs, seventh on the all- time list." <https://inquirer.com/philly/sports/phillies/archive_schmidt_original_retirement_story.html>
+
+- Years: 1989 · Period: 29 May 1989; talked of all summer · Place: mid-atlantic · Basis: stated
+- To build with: Philadelphia day-trippers on the 1989 Boardwalk talk about the slugger who has just retired. (talk, story)
+- Data: `{"date": "1989-05-29", "home_runs": 548}`
 
 
 **TOP-057** · sports/pete-rose-banned-24-august-1989 · event · medium confidence · quote confirmed
@@ -768,7 +1792,45 @@ A state assemblyman, Alan Karcher, told the Monitor that Atlantic City had tried
 - To build with: Ready phrasing for 1989 civic argument (newspaper copy, barroom or council talk): casinos outgrew the city's talent pool and its vision. (talk, story, economy)
 
 
-## Now (2025 to 2026) (17)
+**TOP-120** · toys/1989/ninja-turtles-craze · fact · medium confidence · quote confirmed
+
+The children's craze of 1989 was the Teenage Mutant Ninja Turtles, four green cartoon turtles named after Renaissance painters: a comic from 1984, a television cartoon from December 1987, and plastic action figures that sold more than $43 million in toys and tie-ins between summer 1988 and December 1989. The cartoon taught small children surfer and valley slang, and the turtles' surfer exclamation became their catchword.
+
+> "A December 1989 Playthings magazine article noted that more than $43 million in TMNT-related merchandise had been sold by Playmates since the previous summer."
+> Cowabunga! - It's Turtle Power!, The Strong National Museum of Play, n.d. (official) <https://www.museumofplay.org/?p=8033>
+> also: "In December of that same year, the Teenage Mutant Ninja Turtles animated television series debuted." <https://www.museumofplay.org/?p=8033>
+
+- Years: 1989 · Period: summer 1988 to 1990 · Place: us · Basis: stated
+- To build with: 1989 Boardwalk prize stalls and toy shops are full of green turtle-hero figures and shirts (use invented characters); children shout surfer slang at each other. (people.props, shops, talk)
+- Data: `{"comic": 1984, "cartoon_debut": "December 1987", "merchandise_usd_by_dec_1989": 43000000, "catchword": "cowabunga"}`
+
+
+**TOP-143** · tv/1989/arsenio-hall-late-night · fact · medium confidence · quote confirmed
+
+The new late-night talk show of 1989 was Arsenio Hall's, which began on 3 January 1989 on 135 stations, was aimed at younger, urban viewers and was an almost instant hit; its studio audience pumped raised fists in a circle and barked like dogs, a gesture and whoop young people copied.
+
+> "The Arsenio Hall Show, which premiered on 135 stations nationwide, was aimed primarily at, although not limited to, the younger urban audience."
+> The Arsenio Hall Show, Wikipedia, accessed 2026-12-21 (reference) <https://en.wikipedia.org/wiki/The_Arsenio_Hall_Show>
+> also: "standing up and making a pumping, whirling motion with their raised fists and howling" <https://en.wikipedia.org/wiki/The_Arsenio_Hall_Show>
+
+- Years: 1989 · Period: from 3 January 1989 · Place: us · Basis: stated
+- To build with: A 1989 crowd gesture: young men cheering a street performer or a win at a game whirl a raised fist and bark in rhythm. (talk, people.mix, audio)
+- Data: `{"premiered": "1989-01-03", "stations": 135}`
+
+
+**TOP-117** · tv/1989/top-ten-shows-1988-89-season · fact · high confidence · quote confirmed
+
+The ten most-watched network shows of the 1988-89 season, by the A.C. Nielsen count, were family and workplace comedies above all: The Cosby Show first, then the new hit Roseanne, A Different World, Cheers, 60 Minutes, Golden Girls, Who's the Boss?, Murder, She Wrote, Empty Nest and Anything But Love. In summer 1989 these were what people saw in reruns.
+
+> "1. The Cosby Show (NBC); 2. Roseanne (ABC); 3. A Different World (NBC); 4. Cheers (NBC); 5. 60 Minutes (CBS); 6. Golden Girls (NBC); 7. Who's The Boss? (ABC); 8. Murder, She Wrote (CBS); 9. Empty Nest (NBC); and 10. Anything But Love (ABC)."
+> Poking around through the rubble of the 1988-89 television season, Deseret News (Salt Lake City), 1989-04-26 (primary) <https://www.deseret.com/1989/4/26/18804421/poking-around-through-the-rubble-of-the-1988-89-television-season>
+
+- Years: 1989 · Period: television season ended mid-April 1989; reruns over the summer · Place: us · Basis: stated
+- To build with: What a 1989 hotel-room or bar television shows on a weeknight and what families on the Boardwalk talk about from last night; the blue-collar comedy with the sharp-tongued mother was the new sensation of the year. (talk, audio, story)
+- Data: `{"season": "1988-89", "top_ten": ["The Cosby Show", "Roseanne", "A Different World", "Cheers", "60 Minutes", "Golden Girls", "Who's the Boss?", "Murder, She Wrote", "Empty Nest", "Anything But Love"], "new_hit": "Roseanne"}`
+
+
+## Now (2025 to 2026) (23)
 
 
 **TOP-072** · economy/atlantic-shores-offshore-wind-cancelled · event · medium confidence · quote confirmed
@@ -849,6 +1911,83 @@ Casinos were exempted from New Jersey's 2006 smoke-free law and may still allow 
 - To build with: Present-day casino floors still have smoking sections (up to a quarter of the floor) with smoke drifting into other areas; dealers and staff are the voices in the ban debate, and workers rally on the Boardwalk. (talk, economy, people.work, buildings)
 - Data: `{"smoking_floor_share_pct": 25, "bill": "A4899", "introduced": "2026-05-07", "sponsor": "Assemblywoman Maureen Rowan (District 2, Atlantic)"}`
 - Note: The 6abc piece (Jan 2024) says the 25 percent areas are not contiguous and smoke reaches most of the floor, and that casinos were exempt from the 2006 law; the Senate version named in the 2026 report is sponsored by Sens. Burzichelli and Testa.
+
+
+**TOP-147** · media/now/music-by-subscription-and-vinyl · number · high confidence · quote confirmed
+
+People today mostly listen to music by paid streaming on a phone: paid subscriptions in the United States passed 100 million for the first time in 2024, when recorded-music revenue was $17.7 billion at retail value; at the same time sales of vinyl records were in their nearly twentieth straight year of growth.
+
+> "Paid streaming hit 100 million subscriptions for the first time in history, increasing total revenue in 2024 by 3% to $17.7 billion at estimated retail value. The continued overall growth was amplified as vinyl continued a nearly 20-year surge."
+> 2024 Year-End Music Industry Revenue Report, Recording Industry Association of America, 2025-04-16 (primary) <https://www.riaa.com/reports/2024-year-end-music-industry-revenue-report-riaa/>
+
+- Years: now · Period: 2024, reported April 2025 · Place: us · Basis: stated
+- To build with: Present-day strollers wear earbuds or headphones fed by a phone; a Boardwalk gift or record shop can still have a rack of new vinyl LPs. (people.props, audio, shops, talk)
+- Data: `{"paid_subscriptions": 100000000, "revenue_usd": 17700000000, "as_of": 2024}`
+
+
+**TOP-125** · media/now/nine-in-ten-have-a-smartphone · number · high confidence · quote confirmed
+
+Almost every adult on today's Boardwalk carries a phone: 98 percent of United States adults own a cellphone and 91 percent a smartphone in the 2025 and 2026 surveys, up from 35 percent with smartphones in 2011.
+
+> "The vast majority of U.S. adults (98%) own a cellphone of some kind. About nine-in-ten (91%) own a smartphone, up from just 35% in the Center’s first survey of smartphone ownership conducted in 2011."
+> Americans' Use of Mobile Devices in 2026 (Mobile Fact Sheet), Pew Research Center, 2026 (primary) <https://www.pewresearch.org/internet/fact-sheet/mobile/>
+
+- Years: now · Period: surveys of 2025 and 2026 · Place: us · Basis: stated
+- To build with: In the present-day scene nine adults in ten hold, look at or photograph with a phone; music, films, betting and talk all come through it. (people.props, talk, people.mix)
+- Data: `{"cellphone_pct": 98, "smartphone_pct": 91, "smartphone_pct_2011": 35}`
+
+
+**TOP-124** · media/now/streaming-passes-broadcast-and-cable · number · high confidence · quote confirmed
+
+In May 2025, for the first time, Americans spent more television time on streaming (44.8 percent) than on broadcast (20.1) and cable (24.1) together; YouTube alone had 12.5 percent of all television viewing, and Netflix led the paid services.
+
+> "Streaming represented 44.8% of TV viewership in May 2025, its largest share of viewing to date, while broadcast (20.1%) and cable (24.1%)"
+> Streaming Reaches Historic TV Milestone, Eclipses Combined Broadcast and Cable Viewing For First Time, Nielsen, 2025-06-17 (primary) <https://www.nielsen.com/news-center/2025/streaming-reaches-historic-tv-milestone-eclipses-combined-broadcast-and-cable-viewing-for-first-time/>
+> also: "YouTube represented 12.5% of all television viewing in May" <https://www.nielsen.com/news-center/2025/streaming-reaches-historic-tv-milestone-eclipses-combined-broadcast-and-cable-viewing-for-first-time/>
+
+- Years: now · Period: May 2025 · Place: us · Basis: stated
+- To build with: Present-day strollers do not share one television schedule: talk is of 'what are you watching' on a service, and of clips on a phone, not of last night's network show. (talk, people.props, story)
+- Data: `{"streaming_pct": 44.8, "broadcast_pct": 20.1, "cable_pct": 24.1, "youtube_pct": 12.5, "as_of": "2025-05"}`
+
+
+**TOP-127** · music/now/boardwalk-hall-2025-and-no-beach-concerts · fact · medium confidence · quote confirmed
+
+The old Convention Hall, now Boardwalk Hall, still takes the biggest tours: in 2025 a country star in May, The Who on their farewell tour in August and a Mexican norteno band in September. Summer 2025 was the second year running with no giant concert on the Atlantic City beach.
+
+> "This summer’s busy music schedule at the Shore is without any oversize Atlantic City beach concerts for the second year running. … The Who plays Boardwalk Hall on Aug. 23. And Mexican norteño band Los Tigres Del Norte is at Boardwalk Hall on Sept. 20."
+> Best summer pop music concerts at the Shore: from Asbury Park to Cape May (plus a lot of concerts in Atlantic City), The Philadelphia Inquirer, 2025-05-14 (journalism) <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+
+- Years: now · Period: summer 2025 · Place: atlantic-city · Basis: stated
+- To build with: Do not stage a festival stage on the present-day beach; put the big-show crowd at the hall's doors instead, with Spanish-language acts as well as English ones on the bill. (talk, buildings, beach, story)
+- Data: `{"boardwalk_hall_2025": ["Kane Brown (17 May)", "The Who (23 August, as announced)", "Los Tigres Del Norte (20 September)"]}`
+- Note: The dates are as announced in May 2025; a search result (not opened) lists The Who at the hall on 12 September 2025, so that show may have been moved.
+- See also: TOP-118
+
+
+**TOP-126** · music/now/casino-headliners-2025 · fact · high confidence · quote confirmed
+
+In summer 2025 Atlantic City's casinos had a name act most weekends, largely rock and soul acts of earlier decades: Ocean's Ovation Hall (Alice Cooper on 24 May, Daryl Hall on 25 July), Hard Rock Live (Heart, Jackson Browne, Darius Rucker, Steve Miller), the Borgata's Event Center and Music Box (Def Leppard on 28 June, the Black Keys on 9 August) and Caesars.
+
+> "Atlantic City casinos are busy with marquee headliners most weekends."
+> Best summer pop music concerts at the Shore: from Asbury Park to Cape May (plus a lot of concerts in Atlantic City), The Philadelphia Inquirer, 2025-05-14 (journalism) <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+> also: "Def Leppard pour sugar on the Borgata Event Center on June 28. That same Saturday, Jackson Browne plays the Hard Rock." <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+
+- Years: now · Period: May to September 2025 · Place: atlantic-city · Basis: stated
+- To build with: Present-day casino marquees and video boards advertise one-night concerts by veteran touring acts (invent the names); visitors in band T-shirts walk the Boardwalk on show nights. (talk, signs, story, audio)
+- Data: `{"rooms": ["Ovation Hall (Ocean)", "Hard Rock Live", "Borgata Event Center", "Music Box (Borgata)", "Caesars"]}`
+
+
+**TOP-128** · music/now/free-boardwalk-concerts-2025 · event · high confidence · quote confirmed
+
+In summer 2025 the state's casino reinvestment agency paid for free evening concerts at Kennedy Plaza, the open square on the Boardwalk facing Boardwalk Hall: a rock, blues and funk series every Wednesday at 7 p.m. (25 June to 3 September) and the Chicken Bone Beach jazz series every Thursday at 7 p.m. (3 July to 4 September), plus two soul and R&B afternoons at Gardner's Basin where people bring coolers, lawn chairs and umbrellas.
+
+> "11 free concerts, every Wednesday at 7:00 PM from June 25 to September 3 at Kennedy Plaza, located on the Boardwalk across from Jim Whelan Boardwalk Hall"
+> CRDA Supports Free Summer Entertainment in Atlantic City, Visit Atlantic City (Casino Reinvestment Development Authority announcement), 2025-06-13 (official) <https://www.visitatlanticcity.com/articles/post/crda-supports-free-summer-entertainment-in-atlantic-city/>
+> also: "The popular Chicken Bone Beach Jazz Concert Series returns to Kennedy Plaza every Thursday at 7:00 PM from July 3 through September 4." <https://www.visitatlanticcity.com/articles/post/crda-supports-free-summer-entertainment-in-atlantic-city/>
+
+- Years: now · Period: 21 June to early September 2025 · Place: atlantic-city · Basis: stated
+- To build with: A present-day summer evening set piece: a small stage and a standing or lawn-chair crowd in the plaza opposite the hall at 7 p.m. on Wednesdays (rock and blues) and Thursdays (jazz). (audio, boardwalk, people.mix, story)
+- Data: `{"wednesday_series": "Mardi Gras AC, 11 concerts, 7:00 PM", "thursday_series": "Chicken Bone Beach Jazz, 7:00 PM", "rain_venue": "Claridge Hotel"}`
 
 
 **TOP-062** · pageant/miss-america-leaves-atlantic-city · event · high confidence · quote confirmed

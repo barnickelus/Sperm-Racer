@@ -254,7 +254,7 @@
     wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     acFocus.tick(B.r);
-    bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+    bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
     W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
     audTick(dt); hudClock(); earMark(); updateParticles(dt);
     LUX.t+=dt; LUX.dtLast=dt;

@@ -15,6 +15,7 @@ const rule=(sentence,holds,why)=>{ rules.push(sentence); if(report){ if(!holds) 
 let seed=7; const rand=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
 const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry']};
 const world={ W, WX, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
+  townScene:()=>null,   // (news and the talk of the year are g_town.js: check-town.mjs)
   mindOf:r=>r.mi, acCasting:{look:r=>({age:r.age})}, pplPos:(r,o)=>{ o.x=r.x; o.y=0; o.z=r.z; return o; }, wlRM:()=>false,
   NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929' };
 const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,scFit,scCtx,scCompose,scPickW,SCN})',world);

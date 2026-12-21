@@ -45,7 +45,7 @@
     let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()==='29'?'27':ERA()][fem?'f':'m']; /* 1929's names are 1927's */ name=N[Math.floor(mh(r,3)*N.length)]; }
     return r.mi={e, lt, kid, fem, name, id:++_mindId, mem:{G:0,V:0}, read:false, lastNear:-99, nearT:0, lingered:false, buzzT:-99, busy:-99, tossed:false, paid:false, caught:false}; }
   // who takes part: not the riders of the rolling chairs, the lifeguards or the grandstand (they have their own business)
-  const mindCan=q=>!!q.gA && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';
+  const mindCan=q=>!!q.gA && !q.away && !q.pl && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
   const mindFree=q=>!q.act || W.t>=q.act.free || q.act.sp===0;
 
   // ---------- WHAT THEY DO: the gestures, as the people's shader draws them (e_people.js) ----------
@@ -292,6 +292,7 @@
     const previous=W.t-mi.reactedAt<90 ? mi.previousGesture : null;
     if(mi.kid && mi.e===6) w.flee=(w.flee||0)+2;   // (a worried child runs to its mother)
     const free=mindFree(q);
+    if(typeof townBias==='function') townBias(q, mi, w, stim, me());   // (what they remember of this bird, or have heard of it, tilts what they do: g_town)
     for(const a in w){ let f=a0 ? acCasting.weight(a0,a,previous) : 1;
       if(Lt[0]==='E' && BIG.has(a)) f*=1.5; if(Lt[0]==='I' && SMALL.has(a)) f*=1.5;
       if(Lt[2]==='F'){ if(a==='toss') f*=1.6; if(a==='closer') f*=1.3; if(a==='scold') f*=0.7; }
@@ -307,9 +308,10 @@
   function mindCtx(q, mi, stim, o, B){ const gl=B.gull, era=ERA();
     if(TODAY() && W.t-_fameT>10){ _fameT=W.t; try{ _fame=fold().claims.length>=3; }catch(_){ _fame=false; } }
     const th=o.thing, nm=th ? String(th.name).replace(/^(a |an |some |half a |somebody’s )/,'') : null;
-    return { stim, own:!!o.own, era, lt:mi.lt, e:mi.e, kid:mi.kid, gull:gl, ag:mi.mem[gl?'G':'V']>(stim==='n'?1:0) || o.again,
+    const c={ stim, own:!!o.own, era, lt:mi.lt, e:mi.e, kid:mi.kid, gull:gl, ag:mi.mem[gl?'G':'V']>(stim==='n'?1:0) || o.again,
       pal:o.pal || null, fame:TODAY() && _fame, food:o.food ? String(o.food.name).replace(/^(a |an |some |half a )/,'') : (th && th.food ? nm : null),
-      thing:nm, isFood:th ? !!th.food : null, marvel:o.marvel||null, price:o.price||null }; }
+      thing:nm, isFood:th ? !!th.food : null, marvel:o.marvel||null, price:o.price||null };
+    return typeof townCtx==='function' ? townCtx(q, B, c) : c; }   // (and what they remember of this bird, or have heard: g_town)
   function lineOk(tg, c){ let st=0, stOk=false, er=0, erOk=false, en=0;
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
@@ -321,6 +323,7 @@
       else if(t==='o'){ if(!c.own) return 0; } else if(t==='w'){ if(c.own) return 0; }
       else if(t==='fd'){ if(c.isFood!==true) return 0; } else if(t==='mo'){ if(c.isFood!==false) return 0; }
       else if(t==='fm'){ if(!c.fame) return 0; }
+      else if(t==='rb'||t==='fr'||t==='ct'||t==='ht'||t==='hp'||t==='sn'){ if(!c[t]) return 0; }   // (a bird they know again, or have heard about: g_town)
       else if(t==='k'){ if(!c.kid) return 0; en=2; }
       else if(t.charAt(0)==='e'){ if(c.kid || +t.slice(1)!==c.e) return 0; en=1; } }
     if(c.kid && en!==2 && c.peerish) return 0;
@@ -363,10 +366,14 @@
     if(act==='toss'){ const F=mindFoods(); let t=0; for(const k of F) t+=k.w; let v=Math.random()*t; o.food=F[F.length-1]; for(const k of F){ v-=k.w; if(v<=0){ o.food=k; break; } } }
     o.pal=mindPal(q);
     const c=mindCtx(q, mi, stim, o, B); c.peerish=!!o.peer;
+    // (they know this bird: from another day, from what it did to them, or from what they have been told)
+    const meet=!o.pool && !mv && !o.peer && (stim==='n' || stim==='l') && c.known && W.t-(mi.metT||-99)>45 && Math.random()<(c.sn ? 0.4 : 0.8);
+    if(meet){ o.pool=TOWN_MEET; mi.metT=W.t; }
+    if(!o.peer && ((stim==='n' && mi.mem[gl]>=2) || stim==='l' || stim==='r')) folkMark(q, B, FK.SEEN);
     const did=act!=='none' ? mindAct(q, act, B.r.x, B.r.z) : false;
     mi.busy=W.t+(ACTS[act]||ACTS.none).d+2.5;
     // the words, more often from the outgoing (and the inward ones now and then only mutter)
-    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75;
+    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75; if(meet) pr=1;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
       if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : .08+(casting?.delay||0)+Math.random()*.18,
@@ -411,6 +418,7 @@
       if(u>=1){ it.m.rotation.x=0; it.fly=null; M.fly.splice(i,1); } } }
   // the bird takes it: the giver is pleased (from g2_finds.js)
   function mindGift(q, it, B){ const m=mindOf(q), paid=it.giftWhy==='pay', c=mindCtx(q, m, 'n', {}, B);
+    folkMark(q, B, paid ? FK.PAID : FK.FED); newsBird('pl', B, q);   // (remembered, and talked of: g_town)
     const line=mindLine(paid ? PAID_P : GIFT_P, c); if(line) mindSay(q, line, 'ppl', 0.2);
     if(Math.random()<0.5) mindLater(1.2, ()=>say(B, PICK_M(BIRD_LINES[(paid?'pay':'gift')+(B.gull?'G':'V')]), 2));
     if(q.gA && mindFree(q) && mindFits(q,'clap')) mindAct(q, m.kid ? 'clap' : (m.e===2||m.e===7) ? 'clap' : 'shrug', B.r.x, B.r.z); }
@@ -420,6 +428,7 @@
       const d=Math.hypot(_ms.x-it.x,_ms.z-it.z); if(d<bd){ if(best) wit.push([best,bd]); best=q; bd=d; } else if(d<90) wit.push([q,d]); }
     if(!best) return false;
     mindReact(best, 's', {own:true, thing:it.k}); wit.sort((a,b)=>a[1]-b[1]);
+    folkMark(best, B, FK.ROB); for(const [q] of wit.slice(0,4)) folkMark(q, B, FK.SAW); newsBird('th', B, best, wit.slice(0,4).map(w=>w[0]));   // (remembered, and talked of: g_town)
     for(const [q] of wit.slice(0,2)) if(W.t>=mindOf(q).busy) mindReact(q, 's', {own:false, thing:it.k, delay:0.6+Math.random()*0.6});
     return true; }
   const PICK_M=a=>a[Math.floor(Math.random()*a.length)];
@@ -434,7 +443,7 @@
   // an Eight on the run: caught on the ground, the bird loses a snack
   function chaseTick(){ const M=MIND, B=me(); for(let i=M.chase.length-1;i>=0;i--){ const c=M.chase[i], q=c.q; if(!q.act || q.act.t0!==c.t0 || W.t>q.act.t1+0.3){ M.chase.splice(i,1); continue; }
       if(B.mode==='air' || W.t<M.caughtT) continue; pplPos(q,_mf); if(Math.hypot(_mf.x-B.r.x,_mf.z-B.r.z)<30){ M.chase.splice(i,1); mindCaught(q, B); } } }
-  function mindCaught(q, B){ const m=mindOf(q), H=W.haul; if(marvelGrabbed(q, m, B)) return; const c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6;
+  function mindCaught(q, B){ const m=mindOf(q), H=W.haul; if(marvelGrabbed(q, m, B)) return; const c=mindCtx(q, m, 'n', {}, B); m.caught=true; MIND.caughtT=W.t+6; folkMark(q, B, FK.CAUGHT);
     const had=H && H.food>0; if(had){ H.food--; haulSave(); hudHaul(true); burst(B.r.x, B.r.y+4, B.r.z, 0xe8c890, 10, 34, 0.5, 3); }
     const line=mindLine(had ? CAUGHT_P : CAUGHT_NONE_P, c); if(line) mindSay(q, line, 'ppl', 0.15);
     say(B, PICK_M(BIRD_LINES[(had?'caught':'broke')+(B.gull?'G':'V')]), 2);

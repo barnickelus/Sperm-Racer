@@ -56,9 +56,10 @@ reference material, like `HISTORY.md`, and may not change the live game.
 
 ## The numbers (assembled 21 December 2026)
 
-**677 records** from **277 web pages** (310 counting the extra pages some records add as a second source; see
+**753 records** from **339 web pages** (374 counting the extra pages some records add as a second source; see
 `sources.json`). On the day of assembly every record's quote was checked again against the stored text of its page:
-**646 exact, 31 relaxed, none failed**.
+**717 exact, 36 relaxed, none failed**. (677 of them were assembled first; 76 on popular culture, TOP-073 to TOP-148, were
+added later the same day for the talk of each year.)
 
 | subject | 1927 | 1929 | 1989 | now | records |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -67,21 +68,21 @@ reference material, like `HISTORY.md`, and may not change the live game.
 | ARC architecture | 25 | 36 | 21 | 13 | 60 |
 | STR street, boardwalk and beach details, weather | 34 | 30 | 20 | 31 | 83 |
 | CEN census, economy and prices | 16 | 18 | 20 | 20 | 63 |
-| TOP topics, news, slang and customs | 15 | 16 | 30 | 17 | 72 |
+| TOP topics, news, slang and customs | 42 | 54 | 46 | 23 | 148 |
 | MAP maps and geography | 32 | 32 | 22 | 17 | 66 |
 | TRN transport and sounds | 25 | 26 | 20 | 30 | 80 |
 | FUN food, shops, amusements, entertainment | 21 | 28 | 26 | 20 | 82 |
-| **all** | **222** | **231** | **204** | **193** | **677** |
+| **all** | **249** | **269** | **220** | **199** | **753** |
 
-A record can serve two years, so each year column counts it and the columns add to more than 677.
+A record can serve two years, so each year column counts it and the columns add to more than 753.
 
-How the claims stand: 462 are stated by the page, 172 are an inference the researcher took (read `notes`), and 43 were read
-by the researcher from a picture. Confidence is 219 high, 410 medium and 48 low. 54 records are marked `sensitive`.
-567 are about Atlantic City itself; the rest are state, national or world facts offered as a hint about the town.
+How the claims stand: 536 are stated by the page, 174 are an inference the researcher took (read `notes`), and 43 were read
+by the researcher from a picture. Confidence is 236 high, 468 medium and 49 low. 56 records are marked `sensitive`.
+573 are about Atlantic City itself; the rest are state, national or world facts offered as a hint about the town.
 
-Hand checks (`CHECKS.md`): 69 records were read next to their pages. 50 were supported in full, 17 needed a fix and
-2 are weak but labelled. That is about one in four needing a fix, so assume a similar share of the other 608 has a
-claim that goes a little beyond its page. The checker was the same Claude session, which is not independent custody.
+Hand checks (`CHECKS.md`): 81 records were read next to their pages. 62 were supported in full, 17 needed a fix and
+2 are weak but labelled. In the first three rounds about one in four needed a fix, so assume a similar share of the
+other 672 has a claim that goes a little beyond its page. The checker was the same Claude session, which is not independent custody.
 Three programs also read every record (numbers that are not on the page, inference words, claim sentences with little
 overlap with the page), and 51 build lines were reworded so they no longer tell a builder to put a real name on a sign.
 

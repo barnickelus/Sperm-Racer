@@ -211,6 +211,7 @@
       if(L1){ beat(G.kid,L1,p); const st=scPickW(scWeigh(SC_STANCE.ask, mindOf(p).e), Math.random()), L2=scLine(SC_L.reply[st], c, p, G.kid);
         if(L2){ beat(p,L2,G.kid); const L3=scLine(SC_L.extra[st==='yes' ? 'kid_yes' : 'kid_no'], c, G.kid, p); if(L3 && Math.random()<0.7) beat(G.kid,L3,p); }
         return script; } }
+    { const tw=townScene(G, sp, c); if(tw) return tw; }   // (something heard today, passed on, asked after or put right; or the talk of the year: g_town)
     const a=pick(sp), ma=mindOf(a), others=sp.filter(r=>r!==a), b=G.kid && G.kid.gA && (!others.length || Math.random()<0.18) ? G.kid : others.length ? pick(others) : null, mb=b && !scKid(b) ? mindOf(b) : null;
     if(!b) return null;
     // the opening: by their nature, and by what the moment offers
@@ -349,7 +350,7 @@
     const E=acEar, cand=[]; _sg.clear();
     for(const [ox,oz] of [[0,0],[280,0],[-280,0],[0,280],[0,-280]]) for(const q of attention.around(E.x+ox,E.z+oz)){ const G=q.grp; if(!G || _sg.has(G)) continue; _sg.add(G);
       const d=scDist(G.m[0]); if(d>560) continue; G.d=d;
-      if(G.live || W.t<G.next || !G.m[0].gA || G.m.some(scBusy) || scBird(G.m[0], 92)) continue;
+      if(G.live || W.t<G.next || !G.m[0].gA || G.m[0].away || G.m.some(scBusy) || scBird(G.m[0], 92)) continue;
       cand.push(G); }
     if(!cand.length || S.live.length>=3) return;
     cand.sort((p,q)=>p.d-q.d);

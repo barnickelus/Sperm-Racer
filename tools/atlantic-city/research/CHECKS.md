@@ -105,9 +105,23 @@ at random, leaving out the ones read in round 1. Result: **3 supported in full, 
 | ARC-014 | the Steel Pier "by late 1929" | **fixed**: the page gives only the year 1929 for the fourth theatre, the rebuilt music hall and the lengthening to 1,780 feet. Now "by the end of 1929", with a note that they may not all have been finished by late October |
 | MAP-033 | the municipal airfield | **fixed**: "could not be enlarged" became "could not practically be enlarged" (Butler: "it has been impractical to enlarge") |
 
+### Round 4: the popular-culture records (TOP-073 to TOP-148), 21 December 2026
+
+76 records were added for the talk of each year. The kit confirmed every quote (0 not confirmed). Twelve were then read
+next to their stored pages, chosen because the game's lines lean on a number or a detail in them: TOP-080, TOP-087,
+TOP-118, TOP-122, TOP-123, TOP-130, TOP-131, TOP-132, TOP-135, TOP-141, TOP-144 and TOP-145. All twelve are supported.
+TOP-131 (the ten-run inning) looked at first as if it went beyond its page; its second page, cited in `also`, carries
+the 8-0 deficit, the fly ball lost in the sun and the rest, so it stands as written. One source-kind label was made
+consistent (TOP-125). The three programs of the earlier rounds were not run on these 76.
+
+The game quotes other people's words only from these records, and only from works published in 1930 or earlier
+(`BUILDING.md` has the rule). The lyric records rest on one transcription site that shows the sheet music beside its
+text; each quoted line in the game was compared, word for word, with the record's checked quote.
+
 ### What this does not show
 
-69 of 677 records (27 in round 1, 36 new in round 2, 6 in round 3) have been read next to their pages: 50 held up, 17
-were fixed, 2 are weak but labelled. The other 608 have had the three programs and nothing more. Treat about a quarter
+81 of 753 records (27 in round 1, 36 new in round 2, 6 in round 3, 12 in round 4) have been read next to their pages:
+62 held up, 17 were fixed, 2 are weak but labelled. Of the others, 608 have had the three programs and nothing more,
+and 64 (popular culture) have had the quote check only. Treat about a quarter
 of them as likely to contain a clause that goes a little beyond the page. The checker was the same Claude session that
 organised the research, so this is a careful second reading and not independent custody.

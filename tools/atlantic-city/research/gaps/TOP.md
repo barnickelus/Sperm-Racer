@@ -32,3 +32,93 @@ By era (a record can carry two eras): 1927 = 15, 1929 = 16, 1989 = 30, now = 17.
 - Offshore wind: only the August 2025 state decision is recorded (TOP-072); the March 2025 federal air-permit withdrawal pages were found but not written up.
 - Current slang: only Dictionary.com's "67" (TOP-061). No second dictionary's 2025 word was read.
 - Miss America: the statement that the pageant has left Atlantic City rests on 6abc (2019), the pageant's own May 2026 notice and Wikipedia (TOP-062). It does not say where the 2025 pageant was held.
+
+## Second pass, 21 December 2026: popular culture (TOP-073 to TOP-148)
+
+What could not be confirmed.
+
+76 records, all passing `validate --write` (0 errors, 0 warnings, 0 quotes not confirmed).
+
+### Numbering
+
+`records/TOP.jsonl` already ends at TOP-072, so this pass starts at TOP-073, not TOP-072.
+
+### Access problems that shaped the result
+
+- Wikipedia and Wikisource answered HTTP 429 (too many requests) to about five fetches in six.
+  A slow background queue got some pages into the shared cache; about 50 planned pages never arrived.
+- Blocked outright: upi.com (403), nytimes.com (403), concertarchives.org (403),
+  prism.lib.asu.edu (no text returned), paperspast (no text). Library of Congress newspaper
+  search worked only with one or two words and was slow.
+- Because of this, most 1920s background comes from one book, F. L. Allen's "Only Yesterday" (1931),
+  and most lyrics from one enthusiast site (sheetmusicsinger.com, which posts the sheet music beside
+  its transcriptions). Both are good but they are single sources; lyric records are marked medium.
+
+### 1927 (June to August): not found or not confirmed
+
+- The month of issue of 1927 songs. The pages give only the year. "Side by Side", "Me and My Shadow",
+  "My Blue Heaven" and "The Varsity Drag" are therefore placed in 1929 only (TOP-099 to 101, TOP-148),
+  although some were probably heard by summer 1927.
+- What was actually playing in Atlantic City: only one period item found (Steel Pier minstrels and
+  Sousa's band, Pleasantville Press, 29 July 1927, TOP-129). No film bills for the Boardwalk theatres
+  (Stanley, Virginia, Warner), no Garden Pier or Million Dollar Pier programmes, no dance-band names.
+- Flagpole sitting: the general craze is confirmed (TOP-087) but not the dates of any 1927 sit
+  in or near Atlantic City.
+- Not reached: the Black Bottom dance, the summer's tennis, golf and Channel-swim names,
+  the best-selling books of 1927, Coolidge's "I do not choose to run" (2 August 1927),
+  the Sacco and Vanzetti executions (23 August 1927) as street talk, and Lindbergh's own
+  tour stop (if any) in Atlantic City. Lindbergh himself is in the first pass.
+- Silent-film intertitles: only one confirmed line ("It", TOP-074). No intertitle text
+  found for The General, Seventh Heaven, The Kid Brother or Wings.
+
+### 1929 (20 October to 5 November): not found or not confirmed
+
+- Film dialogue: only one confirmed spoken line, and it is from 1927 ("The Jazz Singer", TOP-079).
+  No checked dialogue from the 1929 talkies (The Broadway Melody, The Cocoanuts,
+  The Hollywood Revue, Gold Diggers of Broadway).
+- Whether the film "Sunny Side Up" had reached theatres by late October 1929 (its songs are
+  TOP-109 and TOP-110); the page gives only the year.
+- The date "Amos 'n' Andy" went on the national network (TOP-088 says 1929; the day and month were
+  not confirmed, so whether it was a national habit by the crash week is not settled).
+- "Happy Days Are Here Again" (TOP-137) rests on a recording date the page itself marks
+  "citation needed"; the record is inferred and low.
+- Not reached: Mickey Mouse and the first sound cartoons, miniature golf (believed to be a 1930
+  craze, so probably too late), the yo-yo, best-selling books other than "All Quiet on the
+  Western Front", scores of particular college football games in the crash fortnight (TOP-145 is
+  general), and what was on at the Atlantic City theatres and piers that fortnight.
+- Radio catchphrases (TOP-133, TOP-134, and the announcers in TOP-085) are spoken phrases recalled
+  in later sources, not printed works of the time. They are common phrases, but treat them as
+  catchphrases, not as text from a publication.
+
+### 1989 (summer): not found or not confirmed
+
+- Casino showroom line-ups for June to August 1989: only Sinatra at Bally's Grand (TOP-144) and the
+  Rolling Stones at Convention Hall in December (TOP-119, outside the summer). Newspaper archives
+  that would list the rest were blocked.
+- The Who's nearest dates (Giants Stadium, Veterans Stadium in July) are from search summaries,
+  not opened pages (TOP-118 notes).
+- Which of the year's top ten singles were already out by August (TOP-142; marked inferred).
+- Not reached: "Do the Right Thing", "Bill & Ted's Excellent Adventure" and its slang, MTV shows,
+  the NBA Finals and Wimbledon, the Pete Rose betting case (first pass may have it), wrestling,
+  and cassette-single and compact-disc sales figures.
+- As instructed, no lines of dialogue or lyrics were collected for 1989 or for now. Catchphrases are
+  recorded only as facts that a phrase was current.
+
+### Now (2025 to 2026): not found or not confirmed
+
+- The Who at Boardwalk Hall: announced for 23 August 2025; one search result gave 12 September 2025.
+  Not resolved (TOP-127 notes).
+- Nothing gathered for summer 2026 programmes; all concert records are for the 2025 season.
+- No checked source on what songs, shows or online crazes people were talking about in a given
+  month; the records give the means (streaming, phones, TOP-124, TOP-125, TOP-147) and the live
+  acts (TOP-126 to TOP-128), not the talk itself.
+
+### Statements still resting on general knowledge (flagged in the records' notes)
+
+- TOP-116: that the 8-bit Nintendo was the machine children owned in summer 1989.
+- TOP-145: the colleges of Cagle (Army) and Booth (Yale).
+- TOP-131: the 10-8 final score is not in the quoted text (it is in the record's data only).
+
+### Pictures
+
+None were looked at in this pass.

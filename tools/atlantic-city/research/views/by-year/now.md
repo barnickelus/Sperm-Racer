@@ -1,4 +1,4 @@
-# Now (2025 to 2026): everything recorded (193 records)
+# Now (2025 to 2026): everything recorded (199 records)
 
 > **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
 
@@ -1449,7 +1449,7 @@ New Jersey's statewide minimum wage for most employees is $15.92 an hour from 1 
 - Note: This is a statewide law, so geo is recorded as the broader region; it applies in Atlantic City. Seasonal and small employers have a lower rate ($15.23 on 1 January 2026) under the same release.
 
 
-## Topics, news, slang and customs (17)
+## Topics, news, slang and customs (23)
 
 
 **TOP-072** · economy/atlantic-shores-offshore-wind-cancelled · event · medium confidence · quote confirmed
@@ -1530,6 +1530,83 @@ Casinos were exempted from New Jersey's 2006 smoke-free law and may still allow 
 - To build with: Present-day casino floors still have smoking sections (up to a quarter of the floor) with smoke drifting into other areas; dealers and staff are the voices in the ban debate, and workers rally on the Boardwalk. (talk, economy, people.work, buildings)
 - Data: `{"smoking_floor_share_pct": 25, "bill": "A4899", "introduced": "2026-05-07", "sponsor": "Assemblywoman Maureen Rowan (District 2, Atlantic)"}`
 - Note: The 6abc piece (Jan 2024) says the 25 percent areas are not contiguous and smoke reaches most of the floor, and that casinos were exempt from the 2006 law; the Senate version named in the 2026 report is sponsored by Sens. Burzichelli and Testa.
+
+
+**TOP-147** · media/now/music-by-subscription-and-vinyl · number · high confidence · quote confirmed
+
+People today mostly listen to music by paid streaming on a phone: paid subscriptions in the United States passed 100 million for the first time in 2024, when recorded-music revenue was $17.7 billion at retail value; at the same time sales of vinyl records were in their nearly twentieth straight year of growth.
+
+> "Paid streaming hit 100 million subscriptions for the first time in history, increasing total revenue in 2024 by 3% to $17.7 billion at estimated retail value. The continued overall growth was amplified as vinyl continued a nearly 20-year surge."
+> 2024 Year-End Music Industry Revenue Report, Recording Industry Association of America, 2025-04-16 (primary) <https://www.riaa.com/reports/2024-year-end-music-industry-revenue-report-riaa/>
+
+- Years: now · Period: 2024, reported April 2025 · Place: us · Basis: stated
+- To build with: Present-day strollers wear earbuds or headphones fed by a phone; a Boardwalk gift or record shop can still have a rack of new vinyl LPs. (people.props, audio, shops, talk)
+- Data: `{"paid_subscriptions": 100000000, "revenue_usd": 17700000000, "as_of": 2024}`
+
+
+**TOP-125** · media/now/nine-in-ten-have-a-smartphone · number · high confidence · quote confirmed
+
+Almost every adult on today's Boardwalk carries a phone: 98 percent of United States adults own a cellphone and 91 percent a smartphone in the 2025 and 2026 surveys, up from 35 percent with smartphones in 2011.
+
+> "The vast majority of U.S. adults (98%) own a cellphone of some kind. About nine-in-ten (91%) own a smartphone, up from just 35% in the Center’s first survey of smartphone ownership conducted in 2011."
+> Americans' Use of Mobile Devices in 2026 (Mobile Fact Sheet), Pew Research Center, 2026 (primary) <https://www.pewresearch.org/internet/fact-sheet/mobile/>
+
+- Years: now · Period: surveys of 2025 and 2026 · Place: us · Basis: stated
+- To build with: In the present-day scene nine adults in ten hold, look at or photograph with a phone; music, films, betting and talk all come through it. (people.props, talk, people.mix)
+- Data: `{"cellphone_pct": 98, "smartphone_pct": 91, "smartphone_pct_2011": 35}`
+
+
+**TOP-124** · media/now/streaming-passes-broadcast-and-cable · number · high confidence · quote confirmed
+
+In May 2025, for the first time, Americans spent more television time on streaming (44.8 percent) than on broadcast (20.1) and cable (24.1) together; YouTube alone had 12.5 percent of all television viewing, and Netflix led the paid services.
+
+> "Streaming represented 44.8% of TV viewership in May 2025, its largest share of viewing to date, while broadcast (20.1%) and cable (24.1%)"
+> Streaming Reaches Historic TV Milestone, Eclipses Combined Broadcast and Cable Viewing For First Time, Nielsen, 2025-06-17 (primary) <https://www.nielsen.com/news-center/2025/streaming-reaches-historic-tv-milestone-eclipses-combined-broadcast-and-cable-viewing-for-first-time/>
+> also: "YouTube represented 12.5% of all television viewing in May" <https://www.nielsen.com/news-center/2025/streaming-reaches-historic-tv-milestone-eclipses-combined-broadcast-and-cable-viewing-for-first-time/>
+
+- Years: now · Period: May 2025 · Place: us · Basis: stated
+- To build with: Present-day strollers do not share one television schedule: talk is of 'what are you watching' on a service, and of clips on a phone, not of last night's network show. (talk, people.props, story)
+- Data: `{"streaming_pct": 44.8, "broadcast_pct": 20.1, "cable_pct": 24.1, "youtube_pct": 12.5, "as_of": "2025-05"}`
+
+
+**TOP-127** · music/now/boardwalk-hall-2025-and-no-beach-concerts · fact · medium confidence · quote confirmed
+
+The old Convention Hall, now Boardwalk Hall, still takes the biggest tours: in 2025 a country star in May, The Who on their farewell tour in August and a Mexican norteno band in September. Summer 2025 was the second year running with no giant concert on the Atlantic City beach.
+
+> "This summer’s busy music schedule at the Shore is without any oversize Atlantic City beach concerts for the second year running. … The Who plays Boardwalk Hall on Aug. 23. And Mexican norteño band Los Tigres Del Norte is at Boardwalk Hall on Sept. 20."
+> Best summer pop music concerts at the Shore: from Asbury Park to Cape May (plus a lot of concerts in Atlantic City), The Philadelphia Inquirer, 2025-05-14 (journalism) <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+
+- Years: now · Period: summer 2025 · Place: atlantic-city · Basis: stated
+- To build with: Do not stage a festival stage on the present-day beach; put the big-show crowd at the hall's doors instead, with Spanish-language acts as well as English ones on the bill. (talk, buildings, beach, story)
+- Data: `{"boardwalk_hall_2025": ["Kane Brown (17 May)", "The Who (23 August, as announced)", "Los Tigres Del Norte (20 September)"]}`
+- Note: The dates are as announced in May 2025; a search result (not opened) lists The Who at the hall on 12 September 2025, so that show may have been moved.
+- See also: TOP-118
+
+
+**TOP-126** · music/now/casino-headliners-2025 · fact · high confidence · quote confirmed
+
+In summer 2025 Atlantic City's casinos had a name act most weekends, largely rock and soul acts of earlier decades: Ocean's Ovation Hall (Alice Cooper on 24 May, Daryl Hall on 25 July), Hard Rock Live (Heart, Jackson Browne, Darius Rucker, Steve Miller), the Borgata's Event Center and Music Box (Def Leppard on 28 June, the Black Keys on 9 August) and Caesars.
+
+> "Atlantic City casinos are busy with marquee headliners most weekends."
+> Best summer pop music concerts at the Shore: from Asbury Park to Cape May (plus a lot of concerts in Atlantic City), The Philadelphia Inquirer, 2025-05-14 (journalism) <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+> also: "Def Leppard pour sugar on the Borgata Event Center on June 28. That same Saturday, Jackson Browne plays the Hard Rock." <https://inquirer.com/entertainment/music/best-summer-pop-music-concerts-jersey-shore-20250514.html>
+
+- Years: now · Period: May to September 2025 · Place: atlantic-city · Basis: stated
+- To build with: Present-day casino marquees and video boards advertise one-night concerts by veteran touring acts (invent the names); visitors in band T-shirts walk the Boardwalk on show nights. (talk, signs, story, audio)
+- Data: `{"rooms": ["Ovation Hall (Ocean)", "Hard Rock Live", "Borgata Event Center", "Music Box (Borgata)", "Caesars"]}`
+
+
+**TOP-128** · music/now/free-boardwalk-concerts-2025 · event · high confidence · quote confirmed
+
+In summer 2025 the state's casino reinvestment agency paid for free evening concerts at Kennedy Plaza, the open square on the Boardwalk facing Boardwalk Hall: a rock, blues and funk series every Wednesday at 7 p.m. (25 June to 3 September) and the Chicken Bone Beach jazz series every Thursday at 7 p.m. (3 July to 4 September), plus two soul and R&B afternoons at Gardner's Basin where people bring coolers, lawn chairs and umbrellas.
+
+> "11 free concerts, every Wednesday at 7:00 PM from June 25 to September 3 at Kennedy Plaza, located on the Boardwalk across from Jim Whelan Boardwalk Hall"
+> CRDA Supports Free Summer Entertainment in Atlantic City, Visit Atlantic City (Casino Reinvestment Development Authority announcement), 2025-06-13 (official) <https://www.visitatlanticcity.com/articles/post/crda-supports-free-summer-entertainment-in-atlantic-city/>
+> also: "The popular Chicken Bone Beach Jazz Concert Series returns to Kennedy Plaza every Thursday at 7:00 PM from July 3 through September 4." <https://www.visitatlanticcity.com/articles/post/crda-supports-free-summer-entertainment-in-atlantic-city/>
+
+- Years: now · Period: 21 June to early September 2025 · Place: atlantic-city · Basis: stated
+- To build with: A present-day summer evening set piece: a small stage and a standing or lawn-chair crowd in the plaza opposite the hall at 7 p.m. on Wednesdays (rock and blues) and Thursdays (jazz). (audio, boardwalk, people.mix, story)
+- Data: `{"wednesday_series": "Mardi Gras AC, 11 concerts, 7:00 PM", "thursday_series": "Chicken Bone Beach Jazz, 7:00 PM", "rain_venue": "Claridge Hotel"}`
 
 
 **TOP-062** · pageant/miss-america-leaves-atlantic-city · event · high confidence · quote confirmed

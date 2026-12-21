@@ -164,7 +164,7 @@
     W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
     if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
     const Bm=me(), away=acEar.ok && acEar.landed && acEar.far>90 && Bm.mode!=='air', r=away ? acEar : Bm.r, ry=away ? acEar.y-34 : r.y, near=[]; let n=0;
-    for(const q of attention.around(r.x,r.z)){ const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
+    for(const q of attention.around(r.x,r.z)){ if(q.away || q.pl) continue; const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=attention.pick(near,Bm,rnd());
@@ -173,7 +173,7 @@
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
-    const tale=(NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
+    const tale=townChat(q) || (NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
     const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
     if(q.say==='guard' && W.au) sfxWhistle();
     // and now and then the bird says something himself
