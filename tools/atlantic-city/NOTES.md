@@ -7,6 +7,35 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, last: the street's sounds and the street close to
+
+The steward asked for more detail in store signs, car styles and scale, sidewalks, jetties, and a soundscape: hums
+of cars and machines, radio stations, a ballgame over the radio. He also asked whether public-domain sound or
+pictures could be used (answered in chat; using any would change the "music is original" rule, so it waits for him).
+
+- Sound (`g_radio.js`, new; `g_air.js`; `g_music.js`): radios through an AM-set filter in shops in 1927 and 1929
+  (ballgame, football, a market report, dance music from the game's own tunes), beach radios and phones later; a
+  building site, the 1929 riveting, the wheel's hum, air-conditioning hum later; motors by year (`airMotorOf`: four-
+  cylinder, V8 lope, electric whine), stereo thumps and tram chimes. The announcers' talk is a wordless babble
+  (`airPatter`). check-air holds 33 rules (was 28). Recordings and LUFS figures are in the scratch folder only.
+  I measured the clips but did not listen to them; the steward has the listening page.
+- The street (`d3_street.js`, new): the cars were half size (a 1927 car stood lower than a woman beside it). Cars
+  are now at the people's scale, three kinds in the old years and two in each later year, with parts that keep their
+  own colour whatever the paint (a negative vertex colour, put back in the shader: `carGeo`, `CAR_PAINT`). Cars keep
+  to the right and U-turn at the end of a run (`laneZ`); the trolley is tall and long, its wire raised to meet its
+  pole, the wire poles moved to the kerb. Kerbs (no ink, one draw for the town), hydrants, blade signs on corner
+  buildings (a second sign batch with the plane turned a quarter; 71 of 128 sign places used), shops on both sides of
+  Atlantic Avenue (by hash, with their own counter so no other shop changes its name), and nine rock jetties in 1989
+  and today, kept clear of the lifeguard stands and umbrellas.
+- Scale, learned: the town is drawn about 1.7 units to the foot across and along the map, but the people, storeys
+  and now the cars are about 7 to the foot. The avenues are therefore some 18 "feet" wide at the people's scale, and
+  the cars are slimmer than real for their length to fit two lanes. Widening the avenues would move every building;
+  that is the steward's call if he wants it.
+- Cost: about 6% more draw calls and 5% more triangles at the fixed views; frame time within the test machine's
+  noise (cost_det.js, 1927 and today).
+- Open: the steward's answer on public-domain media; traffic towers (TRN-017 to 019) still for later; shop windows
+  are plain blue panes (goods or lettering in them would be the next close-up detail).
+
 ## 2026-12-21: the live crash and the shadow with nobody above it
 
 The steward sent an iPad picture of 1927 at 7:50 am with an error bar ("Attempted to assign to

@@ -123290,6 +123290,20 @@ const ACW=(function(){
   function roofSign(x,y,z,w,h,text,o,dark){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:dark?0:1});   // (dark: its bulbs out, on a casino that shut)
     // its frame: two legs and a bar behind
     W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfBox(x-w/2,x+w/2,z-8,z+2,y+h/2,2); }
+  // a blade sign: a board standing out from a corner building over the sidewalk, its word reading down (BRD-014: blade signs on
+  // the corner towers of the 1926 Boardwalk fronts; the town's corners had them as well). Its words are its trade, by year
+  const BLADE_WORDS={ old:['HOTEL','ROOMS','DRUGS','LUNCH','BILLIARDS','CAFE','DANCING','BARBER','TAILOR','BAKERY','GARAGE','SHOES','JEWELER','FURS'],
+    y89:['LIQUORS','HOTEL','MOTEL','DELI','PIZZA','BAR','CHECKS CASHED','DINER','SHOES','BAKERY'],
+    now:['PIZZA','NAILS','LIQUORS','HOTEL','TATTOO','PHONES','DELI','BAR','LAUNDROMAT','CHECKS CASHED'] };
+  const BLADE_COLS=[{bg:'#141016',fg:'#f0c050',font:'Anton'},{bg:'#a3301f',fg:'#f6eee0',font:'Anton'},{bg:'#f3e3c0',fg:'#2c3a6b',font:'Anton'},{bg:'#1d5f63',fg:'#f6eee0',font:'Anton'}];
+  function bladeSign(x, w, x0, x1, zf, face, top){
+    const Y=MAP.TOWN_Y, h=Math.abs(Math.sin(x*0.0371+zf*0.0213+5.1)*43758.5453)%1, corner=x<=x0+1 || x+w>=x1-1, len=Math.min(110, top-Y-120);
+    if(len<60 || h>(corner?0.7:0.12)) return;
+    const L=NOW() ? (Y89()?BLADE_WORDS.y89:BLADE_WORDS.now) : BLADE_WORDS.old, wi=Math.floor((Math.abs(Math.sin(x*0.0517+zf*0.031)*43758.5453)%1)*L.length), word=L[wi];
+    const bx=(x+w>=x1-1 && !(x<=x0+1)) ? x+w-12 : x+12, bz=zf+face*14, yc=Y+122+len/2, slot=signSlot(word, BLADE_COLS[wi%BLADE_COLS.length]);
+    for(const s of [-1,1]) SIGN_ROWS.push({x:bx+s*0.7, y:yc, z:bz, w:18, h:len, ry:s*Math.PI/2, slot, bulbs:NOW()?0:1, vert:1});
+    W.signFrames.push({x:bx, y:yc+len/2+1, z:zf+face*15, s:2, sy:2, sz:30, c:0x3a3440}, {x:bx, y:yc-len/2-3, z:zf+face*15, s:2, sy:2, sz:30, c:0x3a3440});
+    W.stats.blades=(W.stats.blades||0)+1; }
   function buildSigns(){
     const NS=SIGNS.NS, SW=512, SH=64;
     // (more signs than places: every set of words gets a place first, then the colours they come in, as many as fit, in the
@@ -123316,8 +123330,10 @@ const ACW=(function(){
     atlas.wrapS=atlas.wrapT=T.ClampToEdgeWrapping; atlas.generateMipmaps=true; atlas.minFilter=T.LinearMipmapLinearFilter;
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
     const NR=(NS/2).toFixed(1);
-    const YD=W.lhYard, L=SIGN_ROWS.filter(s=>!(YD && s.x>YD[0] && s.x<YD[1] && s.z>YD[2] && s.z<YD[3]+2)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0}));
-    const g=new T.PlaneGeometry(1,1);
+    W.stats.signs=SIGNS.list.length; W.stats.signsOver=SIGNS.over;
+    const YD=W.lhYard, L0=SIGN_ROWS.filter(s=>!(YD && s.x>YD[0] && s.x<YD[1] && s.z>YD[2] && s.z<YD[3]+2)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
+    // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
+    for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
     batch(g, L, {key:'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
       vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', fdecl:'varying float vSlot; varying float vBulb;\n',
       frag:`{ float sl=floor(vSlot+0.5), col=mod(sl,2.0), row=floor(sl/2.0);   // (rounded: a varying arrives as 35.99999 as often as 36)
@@ -123342,7 +123358,7 @@ const ACW=(function(){
       PA=now?[0xf0c8b8,0xb8e0d0,0xd0c8e8,0xa8c8e0,0xf8e0a0,0xf6f4ee,0xe8a8b8]:[0xf0b8a8,0xb8dcc4,0xc0b0d8,0x9eb0c8,0xf2d88a,0xe8a890];
     const SHOPS_M=Y89() ? SHOPS_89 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
     const shopCols=now?SHOPS_M.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
-    let si=0;
+    let si=0, si2=0;
     // (lots: the row may have empty lots in it, later on. A building that is gone is still laid out, dice and all, and only left
     //  undrawn, so every other one stands where it stood; on the boards a shop stands empty instead, FOR LEASE behind a gate)
     const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y89()?0.09:0); };
@@ -123354,14 +123370,16 @@ const ACW=(function(){
         else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
         if(rnd()<0.4 && !now) put(chims, {x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
         if(gone && !hall) empties.push({x:x+w/2, z:zc, w:w-4, d, face});
-        if(shops){ const zf=face>0 ? z1 : z0, aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:PICK([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
-          const ti=si++%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=PICK(shopCols); if(front && !hall) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
+        if(shops){ const zf=face>0 ? z1 : z0, P2=shops===2, hx=Math.abs(Math.sin(x*0.0293+zf*0.0117+2.3)*43758.5453)%1, pk=a=>P2 ? PICK_H(a, x*1.7+zf) : PICK(a);   // (shops 2: the row added later, every choice by a number from its place)
+          const aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:pk([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
+          const ti=(P2 ? si2++ : si++)%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=pk(shopCols); if(front && !hall) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
           const shut=TODAY() && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
           if(shut) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf]);
           if(!shut) put(awn, aw); else gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
-          const bl=(rnd()<0.5 && !now)?1:0;
-          if(!gone) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut ? signSlot('FOR LEASE',{bg:'#f6f2e8',fg:'#c0302a',font:'Anton'}) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl}); }
+          const bl=((P2 ? hx<0.5 : rnd()<0.5) && !now)?1:0;
+          if(!gone) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut ? signSlot('FOR LEASE',{bg:'#f6f2e8',fg:'#c0302a',font:'Anton'}) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl});
+          if(!gone && !shut) bladeSign(x, w, x0, x1, zf, face, top); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
@@ -123379,7 +123397,7 @@ const ACW=(function(){
           flats.push({x:gx, y:gt, z:mid, s:gw+4, sy:5, sz:gd+4, c:0xa8a8a8}); continue; }
         if(kind===3 && rnd()<0.06){ W.specials.push({k:'church', x:(x0+x1)/2, z:mid}); continue; }
         if(kind===3 && rnd()<0.05){ W.specials.push({k:'theatre', x:(x0+x1)/2, z:zt-24}); block(x0,x1,zb,zb+170,-1,n0,n1,pal,false,true); continue; }
-        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3,true);
+        block(x0,x1,zt-Math.min(170,(zt-zb)/2-10),zt,1,marg?1:n0,marg?2:n1,pal,true,kind===3 ? true : kind===2 && !marg ? 2 : false,true);
         block(x0,x1,zb,zb+Math.min(170,(zt-zb)/2-10),-1,marg?1:n0,marg?2:n1,pal,true,kind===3 || kind===2&&rnd()<0.3,true); } }
     // the lighthouse stands in its own yard on Pacific Avenue, as it did: the row of shops laid out over it is left undrawn, and
     // the ground there cleared (the row is still laid out exactly as before, dice and all, so the rest of the town is the same;
@@ -123820,6 +123838,127 @@ const ACW=(function(){
     P_.cyl(L,sx,pod,sz,46,46+r*0.3,0xd8d8dc,0,16);   // (the drum it sits on)
     hfDisc(sx,sz,r*0.7,sy+r*0.9,1);
     W.ledBall=[sx, sy, sz, r]; }
+  // ---------- THE STREET, CLOSE TO: cars by year at the people's scale, the trolley, kerbs and hydrants, the jetties ----------
+  // (the people are about 7 units to the foot, so the cars are made to that: a 1927 sedan some 11 feet long and nearly 7 high,
+  //  a 1989 sedan 15 feet long and under 5 high, a car of today 14 to 15 feet and an SUV near 6 high. The streets are drawn
+  //  narrower than the real ones, so the cars are a little slim for their length, to keep two lanes on a side. Nothing here
+  //  draws from the shuffle (rnd): what varies goes by a number from the thing itself)
+
+  // a model from parts; a part marked fix keeps its own colour (tyres, glass, chrome, lamps) whatever the car is painted.
+  // (its colour is stored negative, and CAR_PAINT puts it back after the paint is laid on)
+  function carGeo(parts){
+    const counts=parts.map(p=>{ if(p.g.index) p.g=p.g.toNonIndexed(); return p.g.attributes.position.count; });
+    const g=bwMerge(parts), C=g.attributes.color.array; let o=0;
+    parts.forEach((p,i)=>{ if(p.fix) for(let q=o*3;q<(o+counts[i])*3;q++) C[q]=-Math.max(C[q],0.002); o+=counts[i]; });
+    return g; }
+  const CAR_PAINT={ vdecl:'varying vec3 vFix;\n', vtx:'vFix=color;', fdecl:'varying vec3 vFix;\n', frag:'{ if(vFix.r<0.0) diffuseColor.rgb=-vFix; }' };
+  const cBox=(w,h,l,x,y,z,c,fix,rx)=>({g:new T.BoxGeometry(w,h,l), m:bwM(x,y,z,1,1,1,rx||0,0,0), c, fix});
+  const cWheel=(x,z,r,hub)=>[{g:new T.CylinderGeometry(r,r,3.6,14), m:bwM(x,r,z,1,1,1,0,0,Math.PI/2), c:0x1a1618, fix:1},
+    {g:new T.CylinderGeometry(r*0.45,r*0.45,4.2,10), m:bwM(x,r,z,1,1,1,0,0,Math.PI/2), c:hub, fix:1}];
+
+  // 1927 and 1929: closed sedans, open touring cars and delivery trucks; tall, upright, on thin wheels with running boards
+  // (TRN-010: the jitneys of the 1920s were ordinary sedans and touring cars; TOP-086: the old Ford going out in 1927)
+  function carsOld(){
+    const GL=0x4a5866, BK=0x141016, NK=0xb8b4a8, front=(hood)=>[
+      cBox(18,13,hood,0,22,34-hood/2,0xffffff), cBox(19.5,17,2.4,0,22.5,35,0x3a3a40,1), cBox(14,11,2.6,0,22.5,35.3,0x6a6a70,1),
+      {g:new T.SphereGeometry(3,8,6), m:bwM(-10.5,27,35.5,1), c:0xf4ecd0, fix:1}, {g:new T.SphereGeometry(3,8,6), m:bwM(10.5,27,35.5,1), c:0xf4ecd0, fix:1},
+      cBox(26,1.6,2,0,13,38.5,NK,1)],
+      chassis=()=>[cBox(22,4,72,0,9,0,BK,1), cBox(31,1.4,28,0,10.5,2,0x2a2428,1),
+        ...[-1,1].flatMap(s=>[cBox(7,2,22,s*13.5,19.5,29,0xffffff), cBox(7,2,13,s*13.5,14.5,15,0xffffff,0,-0.62), cBox(7,2,20,s*13.5,19.5,-25,0xffffff), cBox(7,2,10,s*13.5,14.5,-12,0xffffff,0,0.7)]),
+        ...cWheel(-13.5,29,9,0xd8c8a0), ...cWheel(13.5,29,9,0xd8c8a0), ...cWheel(-13.5,-25,9,0xd8c8a0), ...cWheel(13.5,-25,9,0xd8c8a0)];
+    const sedan=carGeo([...chassis(), ...front(20), cBox(24,14,6,0,22,11,0xffffff),
+      cBox(26,22,40,0,36,-12,0xffffff), cBox(27.4,2.2,42,0,48,-12,BK,1), cBox(26.6,10,30,0,39,-10,GL,1), cBox(22,10,1.2,0,39,8.4,GL,1),
+      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(0,25,-34,1,1,1,Math.PI/2,0,0), c:BK, fix:1}, cBox(26,1.6,2,0,13,-38,NK,1)]);
+    const tour=carGeo([...chassis(), ...front(22), cBox(24,14,6,0,22,9,0xffffff),
+      cBox(26,13,42,0,31.5,-13,0xffffff), cBox(22,1,36,0,38.2,-12,0x3a2a26,1), cBox(22,7,3,0,41,-2,0x3a2a26,1), cBox(22,7,3,0,41,-22,0x3a2a26,1),
+      cBox(25,6,10,0,41,-33,0xb8a888,1), cBox(22,12,1,0,44,8,GL,1), cBox(23,1.2,1.4,0,50.2,8,BK,1),
+      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(17,22,-8,1,1,1,0,0,Math.PI/2), c:BK, fix:1}]);
+    const truck=carGeo([...chassis(), ...front(18), cBox(24,26,15,0,34,7,0xffffff), cBox(25,2,17,0,48,7,BK,1), cBox(24.6,9,10,0,40,8,GL,1),
+      cBox(30,36,44,0,37,-22,0xffffff), cBox(30.6,3,45,0,56,-22,0xe8dcc0,1), cBox(30.6,3,45,0,20,-22,0xe8dcc0,1)]);
+    return [sedan, tour, truck]; }
+
+  // 1989: long, low, square sedans with chrome bumpers; today: smaller rounded sedans and tall SUVs
+  function carsNow(){
+    const GL=0x384858, CH=0xb8b8c0, DK=0x2a2a30, L=(x,z,c)=>cBox(6,3,1,x,13,z,c,1);
+    const wh=(z,r)=>[...cWheel(-15,z,r,0xb0b0b4), ...cWheel(15,z,r,0xb0b0b4)];
+    if(Y89()){
+      const sedan=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,10,46,0,22,-8,GL,1), cBox(28.6,1.6,44,0,27.8,-8,0xffffff),
+        cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), cBox(18,5,1,0,13,52.2,DK,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), L(-11,-52.4,0xc8202a), L(11,-52.4,0xc8202a),
+        cBox(32.4,1.4,96,0,14,0,CH,1), ...wh(32,7), ...wh(-32,7)]);
+      const wagon=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,11,66,0,22.5,-16,GL,1), cBox(28.6,1.6,66,0,28.6,-16,0xffffff),
+        cBox(32.4,8,70,0,13,-14,0x7a4a2a,1), cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), ...wh(32,7), ...wh(-32,7)]);
+      return [sedan, wagon]; }
+    const sedan=carGeo([cBox(32,12,96,0,12,0,0xffffff), cBox(28,10,44,0,22,-4,GL,1), cBox(28.6,1.6,30,0,27.8,-6,0xffffff),
+      cBox(32.6,3,97,0,7.5,0,DK,1), L(-11,48.2,0xfff6dc), L(11,48.2,0xfff6dc), L(-11,-48.2,0xc8202a), L(11,-48.2,0xc8202a), ...wh(30,8), ...wh(-30,8)]);
+    const suv=carGeo([cBox(34,18,98,0,16,0,0xffffff), cBox(30,12,62,0,31,-10,GL,1), cBox(30.6,2,60,0,38,-10,0xffffff),
+      cBox(34.6,6,99,0,9,0,DK,1), cBox(26,1.2,50,-0,39.6,-10,DK,1), cBox(6,4,1,-12,20,49.2,0xfff6dc,1), cBox(6,4,1,12,20,49.2,0xfff6dc,1), cBox(6,5,1,-13,20,-49.2,0xc8202a,1), cBox(6,5,1,13,20,-49.2,0xc8202a,1),
+      ...wh(32,9), ...wh(-32,9)]);
+    return [sedan, suv]; }
+
+  // the jitney today and in 1989: a little bus, its windows in a band, a white roof
+  function jitneyGeo(){ const GL=0x384858;
+    return carGeo([cBox(36,34,120,0,25,0,0xffffff), cBox(36.6,11,104,0,35,-4,GL,1), cBox(34,14,1,0,33,60.2,GL,1), cBox(37,3,121,0,43.5,0,0xf8f8f8,1),
+      cBox(36.8,4,121,0,10,0,0x2a2a30,1), cBox(6,3,1,-12,16,60.4,0xfff6dc,1), cBox(6,3,1,12,16,60.4,0xfff6dc,1),
+      ...cWheel(-17,40,7,0xb0b0b4), ...cWheel(17,40,7,0xb0b0b4), ...cWheel(-17,-40,7,0xb0b0b4), ...cWheel(17,-40,7,0xb0b0b4)]); }
+
+  // the trolley on Atlantic Avenue: a streetcar about 33 feet long and 10 high, green below, cream at the windows
+  function trolleyGeo(){ const GL=0x4a5866;
+    return carGeo([cBox(42,5,236,0,9,0,0x3a3440,1), cBox(40,26,230,0,25,0,0xffffff), cBox(40.6,20,226,0,48,0,BW.CREAM,1), cBox(41,12,206,0,49,0,GL,1),
+      cBox(41.2,2,226,0,38.5,0,0x141016,1), cBox(42,3,234,0,59.5,0,0x5a4a6a,1), cBox(30,6,200,0,64,0,BW.CREAM,1), cBox(32,1.6,202,0,67.6,0,0x5a4a6a,1),
+      cBox(34,10,3,0,47,113.6,GL,1), cBox(34,10,3,0,47,-113.6,GL,1), cBox(12,7,2,0,28,116,0xffe0a0,1), cBox(12,7,2,0,28,-116,0xffe0a0,1),
+      cBox(36,6,6,0,8,119,0x3a3440,1), cBox(36,6,6,0,8,-119,0x3a3440,1),
+      {g:new T.CylinderGeometry(0.8,0.8,66,5), m:bwM(0,84,-72,1,1,1,-1.03,0,0), c:0x141016, fix:1}]); }
+  // (the trolley's frame between the windows: posts down the band)
+  const TROLLEY_FRAG=`{ float wy=vSW.y-${MAP.TOWN_Y.toFixed(1)}; if(wy>43.5 && wy<54.5 && vFix.r<0.0 && abs(vFix.b+${bwLin(0x4a5866).b.toFixed(4)})<0.002) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(fract(vSW.x/17.0),0.16)); }`;
+
+  // a car's lane: right-hand traffic (going towards the Inlet, the sea on its right), crossing to the other side at the end of
+  // its run in a long U-turn
+  function laneZ(av, off, u, dir){ const k=Math.min(1, Math.min(Math.abs(u-1), u, 2-u)/0.02); return av+dir*off*k; }
+
+  // ---------- kerbs and hydrants: granite kerbstones along every avenue and street (STR-049), hydrants near the kerb ----------
+  function buildKerbs(){
+    const A=MAP, Y=A.TOWN_Y, k0=[], hy=[], half=A.AVE_W/2, AV=[A.PACIFIC, A.ATLANTIC, A.ARCTIC], now=NOW();
+    const x0=A.X0+400, x1=A.INLET_X, hsh=v=>Math.abs(Math.sin(v*0.01931+0.77)*43758.5453)%1;
+    const skip=(x,z)=>hallHides(x,z) || (!now && x>BRIGHT.x0-60 && x<BRIGHT.x1+60 && z>-560);
+    const stone=v=>PICK_H([0xc8c4bc,0xbcb8b2,0xd0ccc4,0xb4b0aa], v);
+    for(let k=Math.floor(x0/A.STREET); k*A.STREET<x1; k++){ const xa=k*A.STREET+42, xb=(k+1)*A.STREET-42;
+      if(xb<x0+40 || xa>x1-40) continue;
+      // along the avenues, both sides
+      for(const av of AV) for(const s of [-1,1]){ k0.push({x:(xa+xb)/2, y:Y, z:av+s*(half+1.5), s:xb-xa, sy:3.6, sz:3, c:stone(xa+av*s)});
+        if(hsh(xa*3+av+s)<0.45){ const hx=hsh(xa+av*s)<0.5 ? xa+16 : xb-16; hy.push({x:hx, y:Y, z:av+s*(half+7), s:1, c:now ? (TODAY()?0xd8b030:0xc8302a) : 0xa8302a, ry:hsh(hx)*6}); } }
+      // along the streets, between the avenues, and from Pacific down to the boards' walk
+      const bands=[[A.ARCTIC-half, A.BAY_Z+80], [A.ATLANTIC-half, A.ARCTIC+half], [A.PACIFIC-half, A.ATLANTIC+half], [A.BW_Z0-70, A.PACIFIC+half]];
+      for(const xs of [xa, xb]) for(const [za,zb] of bands){ const zc=(za+zb)/2; if(skip(xs, zc)) continue;
+        k0.push({x:xs-Math.sign(xs-k*A.STREET-A.STREET/2)*1.5, y:Y, z:zc, s:3, sy:3.6, sz:Math.abs(za-zb), c:stone(xs+zc)}); } }
+    batch(bwGeo('box'), k0, {key:'kerb', ink:false, chunk:9000});   // (no ink: the ground's own line at the road's edge draws it)
+    // the hydrant: a squat iron post, a dome cap, a nozzle each side (2½ feet: STR-049 gives none of its looks; these are ours)
+    const hg=carGeo([{g:new T.CylinderGeometry(3,3.6,13.4,8), m:bwM(0,6.7,0,1), c:0xffffff}, {g:new T.CylinderGeometry(1.6,3.6,3,8), m:bwM(0,14.9,0,1), c:now?0xd8d8d0:0x3a3440, fix:1},
+      {g:new T.CylinderGeometry(1.4,1.4,10,6), m:bwM(0,8,0,1,1,1,0,0,Math.PI/2), c:0xffffff}]);
+    batch(hg, hy, Object.assign({key:'hydrant', chunk:9000}, CAR_PAINT));   // (few big pieces: small things, cheaper drawn in one go than sorted)
+    W.stats.kerbs=k0.length; W.stats.hydrants=hy.length;
+  }
+
+  // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1989 and today (STR-030, STR-032,
+  // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
+  function buildGroins(){
+    if(!NOW()) return;
+    const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
+    // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella or a sand sculpture)
+    const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50])];
+    const clear=x=>{ for(let k=0;k<24;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*25; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
+    const XS=[-8200,-6900,-5400,-3900,-600,600,2700,5100,6200].map(clear).filter(x=>x>A.BW_X0+200 && x<A.BW_X1-150);
+    let n=0;
+    for(const gx of XS){ const z1=shoreZ(gx)+170;
+      for(let z=A.BW_Z1+10, i=0; z<z1; z+=11, i++){ if(onPier(gx, z)) continue;
+        for(const s of [-1,1]){ const q=gx*7+z*3+s, r=7+6*h(q), x=gx+s*(5+4*h(q+1)), y=Math.max(sandY(x,z), -6)+r*0.25;
+          rocks.push({x, y, z:z+4*h(q+2), s:r, sy:r*(0.65+0.3*h(q+3)), sz:r*(0.8+0.4*h(q+4)), ry:h(q+5)*6, rx:h(q+6)*0.6, c:PICK_H([0x4a4448,0x55504e,0x3e3a3e,0x5e5854], q), gy:sandY(x,z)}); }
+        if(i%3===0) piles.push({x:gx, y:sandY(gx,z)-6, z, s:3.4, sy:Math.max(16, 22-sandY(gx,z)*0.3), c:0x6a5240});
+        if(i%3===0) hfBox(gx-11, gx+11, z-6, z+6, Math.max(sandY(gx,z),-6)+9, 1); }
+      n++; }
+    batch(new T.IcosahedronGeometry(1,0), rocks, {key:'groin', inkW:0.8, chunk:6000});
+    if(piles.length) batch(bwGeo('box'), piles, {key:'pile'});
+    W.groins=XS; W.stats.groins=n; W.stats.groinRocks=rocks.length;
+  }
 
   // ---------- THE PEOPLE: the summer of 1927 on the boards, the beach, the piers and the sidewalks ----------
   // Every one is an instance drawn and moved on the graphics card: where it walks (back and forth along a line), how it
@@ -125189,26 +125328,25 @@ const ACW=(function(){
   function buildTraffic(){
     if(NOW()) return buildTrafficNow();
     const A=MAP, Y=A.TOWN_Y;
-    // the overhead wire and its poles down Atlantic Avenue
-    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*52, s:3, sy:96, c:0x3a3440});
+    // the overhead wire and its poles down Atlantic Avenue (the poles at the kerb, the wire over each track)
+    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*62, s:3, sy:104, c:0x3a3440});
     batch(bwGeo('box'), wp, {key:'pole'});
-    for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+92, A.ATLANTIC+s*19); add(w); }
-    const tg=bwMerge([{g:new T.BoxGeometry(46,30,150), m:bwM(0,22,0,1), c:0x2f7a5a}, {g:new T.BoxGeometry(47,8,151), m:bwM(0,30,0,1), c:BW.CREAM}, {g:new T.BoxGeometry(40,6,146), m:bwM(0,40,0,1), c:0x5a4a6a},
-      {g:new T.BoxGeometry(48,4,154), m:bwM(0,7,0,1), c:0x3a3440}, {g:new T.CylinderGeometry(0.8,0.8,60,5), m:bwM(0,62,-20,1,1,1,-0.9,0,0), c:0x141016},
-      {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,76,1), c:0xffe0a0}, {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,-76,1), c:0xffe0a0}]);
+    for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+100, A.ATLANTIC+s*19); add(w); }
+    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:124, c:0x141016});
+    batch(bwGeo('boxc'), span, {key:'pole'});
     W.trolleys=[{s:-1, ph:0}, {s:1, ph:0.5}, {s:-1, ph:0.27}, {s:1, ph:0.77}].map(t=>Object.assign(t,{L:A.INLET_X-A.X0-2200, x0:A.X0+1300, sp:55}));
-    W.trolB=batch(tg, W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0xffffff})), {key:'trolley', noCull:true, noChunk:true});
-    // motor cars: black and bottle-green, up and down the avenues
-    const cg=bwMerge([{g:new T.BoxGeometry(22,12,46), m:bwM(0,12,0,1), c:0xffffff}, {g:new T.BoxGeometry(20,13,20), m:bwM(0,24,-6,1), c:0xffffff}, {g:new T.BoxGeometry(21,2,22), m:bwM(0,31,-6,1), c:0x141016},
-      ...[[-11,14],[11,14],[-11,-14],[11,-14]].map(([a,b])=>({g:new T.CylinderGeometry(6,6,3,10), m:bwM(a,6,b,1,1,1,0,0,Math.PI/2), c:0x141016})),
-      {g:new T.SphereGeometry(2.6,8,6), m:bwM(-7,15,23.5,1), c:0xfff0c0}, {g:new T.SphereGeometry(2.6,8,6), m:bwM(7,15,23.5,1), c:0xfff0c0}]);
-    W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({z:av+dir*(av===A.ATLANTIC?42:28), x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
-    W.carB=batch(cg, W.cars.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), {key:'car', noCull:true, noChunk:true, frag:`{ if(vSW.y>${(Y+28).toFixed(1)} || vSW.y<${(Y+5).toFixed(1)}) diffuseColor.rgb=diffuseColor.rgb; }`});
+    W.trolB=batch(trolleyGeo(), W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0x2f7a5a})), Object.assign({key:'trolley', noCull:true, noChunk:true}, CAR_PAINT, {frag:CAR_PAINT.frag+TROLLEY_FRAG}));
+    // motor cars: black and bottle-green, up and down the avenues; sedans, touring cars and a few trucks (d3_street)
+    W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:av===A.ATLANTIC?50:26, z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
+    const CG=carsOld(), KEYS=['car','car-t','car-v'];
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=h<0.6?0:h<0.86?1:2; });
+    W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.anim.push(dt=>{ const d=new T.Object3D();
-      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?-19:19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
+      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?19:-19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
       W.trolB.m.instanceMatrix.needsUpdate=true;
-      W.cars.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir; d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.carB.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
-      W.carB.m.instanceMatrix.needsUpdate=true; });
+      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
+        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
+      for(const B of W.carBs) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
     { const g=new T.Group(); add(g);
       const pl=solid(bwMerge([{g:new T.BoxGeometry(8,8,40), m:bwM(0,0,0,1), c:BW.MUST}, {g:new T.BoxGeometry(70,1.6,11), m:bwM(0,6,3,1), c:BW.RED}, {g:new T.BoxGeometry(64,1.6,10), m:bwM(0,-4,3,1), c:BW.RED},
@@ -126481,21 +126619,18 @@ const ACW=(function(){
 
   // ---------- THINGS THAT GO TODAY: cars, the jitneys on Pacific, a banner plane, a cruise ship, sailboats, jet skis ----------
   function buildTrafficNow(){
-    const A=MAP, Y=A.TOWN_Y, wheel=(a,b,r)=>({g:new T.CylinderGeometry(r,r,3,12), m:bwM(a,r,b,1,1,1,0,0,Math.PI/2), c:0x141016});
-    const cg=bwMerge([{g:new T.BoxGeometry(21,9,46), m:bwM(0,9.5,0,1), c:0xffffff}, {g:new T.BoxGeometry(19,8,25), m:bwM(0,18,-3,1), c:0x485060}, {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(0,22.4,-3,1), c:0xffffff},
-      wheel(-10.5,14,5.4), wheel(10.5,14,5.4), wheel(-10.5,-14,5.4), wheel(10.5,-14,5.4),
-      {g:new T.BoxGeometry(5,2.2,1), m:bwM(-6.5,12,23.2,1), c:0xfff6dc}, {g:new T.BoxGeometry(5,2.2,1), m:bwM(6.5,12,23.2,1), c:0xfff6dc}]);
-    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({z:av+dir*(rnd()<0.5?20:46), x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
+    const A=MAP, Y=A.TOWN_Y;
+    // (the cars themselves, by year, are made in d3_street: 1989's long square sedans and wagons, today's sedans and SUVs)
+    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?18:48), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
       c:PICK(Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1989: wood-brown, tan, maroon, two-tone)
-    W.carB=batch(cg, W.cars.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), {key:'carnow', noCull:true, noChunk:true});
-    const jg=bwMerge([{g:new T.BoxGeometry(24,19,54), m:bwM(0,14.5,0,1), c:0xffffff}, {g:new T.BoxGeometry(24.4,7,44), m:bwM(0,18,-2,1), c:0x384858}, {g:new T.BoxGeometry(24.6,2,55), m:bwM(0,24.8,0,1), c:0xf8f8f8},
-      wheel(-12,18,5.2), wheel(12,18,5.2), wheel(-12,-18,5.2), wheel(12,-18,5.2)]);
-    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({z:A.PACIFIC+dir*26, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir}); }
-    W.jitB=batch(jg, W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), {key:'jitney', noCull:true, noChunk:true});
-    W.anim.push(dt=>{ const d=new T.Object3D(), go=(list, B, bob)=>{ list.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
-        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*bob, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
-        B.m.instanceMatrix.needsUpdate=true; };
-      go(W.cars, W.carB, 0.3); go(W.jitneys, W.jitB, 0.5); });
+    const CG=carsNow(), KEYS=['carnow','carnow-b'];
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y89() ? (h<0.78?0:1) : (h<0.55?0:1); });
+    W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
+    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
+    W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
+    W.anim.push(dt=>{ const d=new T.Object3D(), go=(list, bob)=>{ list.forEach((c,i)=>{ const B=list===W.jitneys ? W.jitB : W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
+        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*bob, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); };
+      go(W.cars, 0.3); go(W.jitneys, 0.5); for(const B of W.carBs.concat([W.jitB])) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a little white monoplane, towing the crab legs up and down the beach
     { const g=new T.Group(); add(g);
       const pl=solid(bwMerge([{g:new T.BoxGeometry(7,8,34), m:bwM(0,0,0,1), c:0xf6f6f2}, {g:new T.BoxGeometry(72,1.6,10), m:bwM(0,5,2,1), c:0xf6f6f2}, {g:new T.BoxGeometry(7.2,1.6,34.2), m:bwM(0,-1,0,1), c:0xd8303c},
@@ -135433,7 +135568,7 @@ const acFocus=(()=>{
   function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
-  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','carnow','jitney','trolley','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
+  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','jitney','trolley','groin','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
   let _sunInst=null;
   function sunCastBatch(b, o){
     if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
@@ -136010,7 +136145,7 @@ const acFocus=(()=>{
     buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); attention.build(); buildChairs();
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)

@@ -421,21 +421,18 @@
 
   // ---------- THINGS THAT GO TODAY: cars, the jitneys on Pacific, a banner plane, a cruise ship, sailboats, jet skis ----------
   function buildTrafficNow(){
-    const A=MAP, Y=A.TOWN_Y, wheel=(a,b,r)=>({g:new T.CylinderGeometry(r,r,3,12), m:bwM(a,r,b,1,1,1,0,0,Math.PI/2), c:0x141016});
-    const cg=bwMerge([{g:new T.BoxGeometry(21,9,46), m:bwM(0,9.5,0,1), c:0xffffff}, {g:new T.BoxGeometry(19,8,25), m:bwM(0,18,-3,1), c:0x485060}, {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(0,22.4,-3,1), c:0xffffff},
-      wheel(-10.5,14,5.4), wheel(10.5,14,5.4), wheel(-10.5,-14,5.4), wheel(10.5,-14,5.4),
-      {g:new T.BoxGeometry(5,2.2,1), m:bwM(-6.5,12,23.2,1), c:0xfff6dc}, {g:new T.BoxGeometry(5,2.2,1), m:bwM(6.5,12,23.2,1), c:0xfff6dc}]);
-    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({z:av+dir*(rnd()<0.5?20:46), x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
+    const A=MAP, Y=A.TOWN_Y;
+    // (the cars themselves, by year, are made in d3_street: 1989's long square sedans and wagons, today's sedans and SUVs)
+    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?18:48), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
       c:PICK(Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1989: wood-brown, tan, maroon, two-tone)
-    W.carB=batch(cg, W.cars.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), {key:'carnow', noCull:true, noChunk:true});
-    const jg=bwMerge([{g:new T.BoxGeometry(24,19,54), m:bwM(0,14.5,0,1), c:0xffffff}, {g:new T.BoxGeometry(24.4,7,44), m:bwM(0,18,-2,1), c:0x384858}, {g:new T.BoxGeometry(24.6,2,55), m:bwM(0,24.8,0,1), c:0xf8f8f8},
-      wheel(-12,18,5.2), wheel(12,18,5.2), wheel(-12,-18,5.2), wheel(12,-18,5.2)]);
-    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({z:A.PACIFIC+dir*26, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir}); }
-    W.jitB=batch(jg, W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), {key:'jitney', noCull:true, noChunk:true});
-    W.anim.push(dt=>{ const d=new T.Object3D(), go=(list, B, bob)=>{ list.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
-        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*bob, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
-        B.m.instanceMatrix.needsUpdate=true; };
-      go(W.cars, W.carB, 0.3); go(W.jitneys, W.jitB, 0.5); });
+    const CG=carsNow(), KEYS=['carnow','carnow-b'];
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y89() ? (h<0.78?0:1) : (h<0.55?0:1); });
+    W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
+    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
+    W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
+    W.anim.push(dt=>{ const d=new T.Object3D(), go=(list, bob)=>{ list.forEach((c,i)=>{ const B=list===W.jitneys ? W.jitB : W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
+        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*bob, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); };
+      go(W.cars, 0.3); go(W.jitneys, 0.5); for(const B of W.carBs.concat([W.jitB])) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a little white monoplane, towing the crab legs up and down the beach
     { const g=new T.Group(); add(g);
       const pl=solid(bwMerge([{g:new T.BoxGeometry(7,8,34), m:bwM(0,0,0,1), c:0xf6f6f2}, {g:new T.BoxGeometry(72,1.6,10), m:bwM(0,5,2,1), c:0xf6f6f2}, {g:new T.BoxGeometry(7.2,1.6,34.2), m:bwM(0,-1,0,1), c:0xd8303c},

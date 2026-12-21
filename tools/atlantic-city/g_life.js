@@ -3,26 +3,25 @@
   function buildTraffic(){
     if(NOW()) return buildTrafficNow();
     const A=MAP, Y=A.TOWN_Y;
-    // the overhead wire and its poles down Atlantic Avenue
-    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*52, s:3, sy:96, c:0x3a3440});
+    // the overhead wire and its poles down Atlantic Avenue (the poles at the kerb, the wire over each track)
+    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*62, s:3, sy:104, c:0x3a3440});
     batch(bwGeo('box'), wp, {key:'pole'});
-    for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+92, A.ATLANTIC+s*19); add(w); }
-    const tg=bwMerge([{g:new T.BoxGeometry(46,30,150), m:bwM(0,22,0,1), c:0x2f7a5a}, {g:new T.BoxGeometry(47,8,151), m:bwM(0,30,0,1), c:BW.CREAM}, {g:new T.BoxGeometry(40,6,146), m:bwM(0,40,0,1), c:0x5a4a6a},
-      {g:new T.BoxGeometry(48,4,154), m:bwM(0,7,0,1), c:0x3a3440}, {g:new T.CylinderGeometry(0.8,0.8,60,5), m:bwM(0,62,-20,1,1,1,-0.9,0,0), c:0x141016},
-      {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,76,1), c:0xffe0a0}, {g:new T.BoxGeometry(30,8,2), m:bwM(0,36,-76,1), c:0xffe0a0}]);
+    for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+100, A.ATLANTIC+s*19); add(w); }
+    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:124, c:0x141016});
+    batch(bwGeo('boxc'), span, {key:'pole'});
     W.trolleys=[{s:-1, ph:0}, {s:1, ph:0.5}, {s:-1, ph:0.27}, {s:1, ph:0.77}].map(t=>Object.assign(t,{L:A.INLET_X-A.X0-2200, x0:A.X0+1300, sp:55}));
-    W.trolB=batch(tg, W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0xffffff})), {key:'trolley', noCull:true, noChunk:true});
-    // motor cars: black and bottle-green, up and down the avenues
-    const cg=bwMerge([{g:new T.BoxGeometry(22,12,46), m:bwM(0,12,0,1), c:0xffffff}, {g:new T.BoxGeometry(20,13,20), m:bwM(0,24,-6,1), c:0xffffff}, {g:new T.BoxGeometry(21,2,22), m:bwM(0,31,-6,1), c:0x141016},
-      ...[[-11,14],[11,14],[-11,-14],[11,-14]].map(([a,b])=>({g:new T.CylinderGeometry(6,6,3,10), m:bwM(a,6,b,1,1,1,0,0,Math.PI/2), c:0x141016})),
-      {g:new T.SphereGeometry(2.6,8,6), m:bwM(-7,15,23.5,1), c:0xfff0c0}, {g:new T.SphereGeometry(2.6,8,6), m:bwM(7,15,23.5,1), c:0xfff0c0}]);
-    W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({z:av+dir*(av===A.ATLANTIC?42:28), x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
-    W.carB=batch(cg, W.cars.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), {key:'car', noCull:true, noChunk:true, frag:`{ if(vSW.y>${(Y+28).toFixed(1)} || vSW.y<${(Y+5).toFixed(1)}) diffuseColor.rgb=diffuseColor.rgb; }`});
+    W.trolB=batch(trolleyGeo(), W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0x2f7a5a})), Object.assign({key:'trolley', noCull:true, noChunk:true}, CAR_PAINT, {frag:CAR_PAINT.frag+TROLLEY_FRAG}));
+    // motor cars: black and bottle-green, up and down the avenues; sedans, touring cars and a few trucks (d3_street)
+    W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:av===A.ATLANTIC?50:26, z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
+    const CG=carsOld(), KEYS=['car','car-t','car-v'];
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=h<0.6?0:h<0.86?1:2; });
+    W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.anim.push(dt=>{ const d=new T.Object3D();
-      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?-19:19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
+      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?19:-19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
       W.trolB.m.instanceMatrix.needsUpdate=true;
-      W.cars.forEach((c,i)=>{ const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir; d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, c.z); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.carB.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
-      W.carB.m.instanceMatrix.needsUpdate=true; });
+      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
+        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
+      for(const B of W.carBs) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
     { const g=new T.Group(); add(g);
       const pl=solid(bwMerge([{g:new T.BoxGeometry(8,8,40), m:bwM(0,0,0,1), c:BW.MUST}, {g:new T.BoxGeometry(70,1.6,11), m:bwM(0,6,3,1), c:BW.RED}, {g:new T.BoxGeometry(64,1.6,10), m:bwM(0,-4,3,1), c:BW.RED},

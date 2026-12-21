@@ -63,3 +63,7 @@ file and read its first lines before you edit it, because the code moves faster 
   (ARC-046, ARC-007), an electric spectacular on the Ocean Pier (BRD-001, BRD-003), trams on the boards in 1989 and
   today (STR-028, BRD-047, BRD-034, TRN-031, STR-040, TRN-062), the pink glass tower of 1989 (ARC-044), and today's
   tallest tower with its lit ball (ARC-022, ARC-023, BRD-024).
+- December 2026, the street's sounds and the street close to (`g_radio.js`, `g_air.js`, `d3_street.js`): radios in shops
+  and on the beach (TOP-010, BRD-057, TRN-070, TOP-068, TOP-080, TOP-139, TOP-145), motors by year and the trams' chime
+  (TRN-063, TRN-033), cars at the people's scale (TRN-010), kerbs and hydrants (STR-048, STR-049), blade signs on corner
+  buildings (BRD-014), and rock jetties in 1989 and today (STR-030, STR-032, MAP-035).

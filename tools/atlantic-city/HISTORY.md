@@ -600,6 +600,48 @@ seen more than once. They greet it accordingly, tell their company, and know it 
 the last 360 people of each year; older ones are forgotten). Someone who has only heard of a thieving gull guards their
 lunch a little; someone who has heard of a kind crow comes a little closer.
 
+## The street's sounds, and the street close to (some history, mostly invented)
+
+The steward asked for the little things that make a place believable: store signs, cars of each year at the right
+size, sidewalks and kerbs, jetties on the beach, and the hum of the town: motors, machines, radios, a ballgame heard
+through a shop door. What comes from a record names it; the rest is the game's own.
+
+- **Radios (all four years).** Radio came to the town early: a station broadcast from a hotel on the boards in the
+  1920s (TOP-010) and another began in 1925 (BRD-057, TRN-070); ballgames, football and market reports were on the air
+  by 1927 to 1929 (TOP-068, TOP-080, TOP-139, TOP-145). In 1927 a cigar store, a tea room and an oyster bar have a set
+  playing through the open door; in October 1929 a luncheonette and a cigar store. The sound is made in the game: a
+  set's narrow, crackling voice is a filter over the game's own music or over talk that sounds like an announcer
+  without saying words. No real broadcast, team, player or song is heard; the ballgame is a ballgame in spirit, a
+  crack of the bat now and then and the crowd coming up. In 1989 and today, radios and phones play on the beach beside
+  some umbrellas. Which shops had sets, and what each played at each hour, is invented.
+- **Machines.** In 1927 a building site knocks and clangs; in 1929 the steel frame of the tower hotel going up behind
+  Brighton Park (ARC-058) rings with riveting by day; the wheel on the Ocean Pier hums; in 1989 and today the casinos'
+  air-conditioning hums along the boards. The rhythms are invented.
+- **Motors by year.** 1927 and 1929 cars run on a small four-cylinder sound; 1989's lope like a big V8; today's are
+  mostly a soft tyre hiss and an electric whine. Some later cars thump a car stereo (TRN-063). The trams on the boards
+  chime as they come (TRN-033; what today's trams really play is not confirmed, so the chime is the game's own).
+- **Cars at the people's size.** The cars had been drawn about half size. They are now made to the people's scale
+  (about 7 units to the foot): in 1927 and 1929 upright closed sedans and open touring cars on thin wheels with running
+  boards and a spare tyre, and a few delivery trucks (TRN-010: the town's 1920s jitneys were ordinary sedans and
+  touring cars); in 1989 long square sedans with chrome bumpers, and wood-sided station wagons; today smaller sedans
+  and tall SUVs. Their shapes are generic; none copies a make. The streets in the game are narrower than the real
+  ones (the town is drawn shorter across than along), so the cars are a little slim for their length to keep two
+  lanes a side. They drive on the right now, and turn round at the end of their run.
+- **The trolley.** The Atlantic Avenue streetcar is now about 33 feet long and 10 feet high, green below and cream at
+  the windows, its pole reaching up to the wire; the wire's poles stand at the kerb and span wires cross the avenue.
+  The colours are the game's own.
+- **Kerbs and hydrants.** Granite kerbstones line every avenue and street, and hydrants stand near the kerb at many
+  corners (STR-049, which gives neither the hydrant's make nor its colour; the game's are red, and yellow today).
+  Sidewalks are concrete slabs (STR-048).
+- **Blade signs.** Corner buildings, on the boards and along the avenues, carry a narrow sign standing out over the
+  sidewalk, its word reading down (BRD-014: blade signs on the corner towers of the 1926 Boardwalk fronts). The words
+  are trades, by year (LUNCH, BILLIARDS, FURS; in 1989 LIQUORS, DINER; today NAILS, PHONES), and name no business.
+  Atlantic Avenue now has shops on both sides, as a main street did; before, only one side had them.
+- **Jetties (1989 and today).** Dark rock groins run straight out from the boards across the beach into the surf
+  (STR-030, STR-032), nine of them, as the engineers who watched the beach in 1986 to 1988 counted, of wood and stone
+  (MAP-035). Where each stands is the game's choice; each is kept clear of the lifeguard stands and umbrellas, and a
+  bird can perch on the rocks. Whether the beach had them in 1927 the records do not say, so 1927 and 1929 have none.
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].
