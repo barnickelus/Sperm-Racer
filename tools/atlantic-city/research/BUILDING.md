@@ -67,6 +67,6 @@ file and read its first lines before you edit it, because the code moves faster 
   and on the beach (TOP-010, BRD-057, TRN-070, TOP-068, TOP-080, TOP-139, TOP-145), motors by year and the trams' chime
   (TRN-063, TRN-033), cars at the people's scale (TRN-010), kerbs and hydrants (STR-048, STR-049), blade signs on corner
   buildings (BRD-014), and rock jetties in 1989 and today (STR-030, STR-032, MAP-035).
-- December 2026, old records (`g_radio.js`, `g_music.js`, `ac-music/pd/`): the radios' station and a tea room's
-  phonograph play eleven public-domain American 78s of 1920 to 1925 in 1927 and 1929 (TOP-139 for radio's newness;
+- December 2026, old records (`g_radio.js`, `g_music.js`, `ac-music/pd/`): the radios' station and the phonographs of
+  a tea room and a soda fountain play twenty-four public-domain American 78s of 1920 to 1925 in 1927 and 1929 (TOP-139 for radio's newness;
   the records' own sources are in `ac-music/pd/records.json`).

@@ -10,7 +10,7 @@ const bad=[], rule=(ok,text)=>{ if(!ok) bad.push(text); };
 const dir=here('../../ac-music/pd/');
 const man=JSON.parse(readFileSync(dir+'records.json','utf8')).records;
 const files=readdirSync(dir).filter(f=>f.endsWith('.mp3'));
-const KINDS=['dance','jazz','band','hawaii'];
+const KINDS=['dance','jazz','band','hawaii','waltz'];
 for(const r of man){
   rule(Number.isInteger(r.published) && r.published<=1925, r.id+': first published '+r.published+', after 1925');
   rule(Number.isInteger(r.tune_year) && r.tune_year<=1930, r.id+': tune published '+r.tune_year+', after 1930');
@@ -31,8 +31,10 @@ for(const r of man){ const t=T[r.id]; rule(!!t, r.id+': not in the game\'s table
 for(const id of Object.keys(T)) rule(man.some(r=>r.id===id), id+': in the game\'s table but not in records.json');
 // who plays them: the radios' station and the tea room's pile name only records there are, and only in the old years
 const rad=readFileSync(here('g_radio.js'),'utf8');
-for(const name of ['STATION','PILE']){ const q=rad.match(new RegExp('const '+name+'=\\[([^\\]]*)\\]')) || rad.match(new RegExp(name+'=\\[([^\\]]*)\\]'));
-  rule(!!q, 'g_radio.js: no '+name); if(q) for(const id of q[1].match(/'([^']+)'/g).map(s=>s.slice(1,-1))) rule(!!T[id], name+': '+id+' is not a record'); }
+for(const [name,re] of [['STATION',/const STATION=\[([^\]]*)\]/], ['PILES',/const PILES=\{([^}]*)\}/]]){ const q=rad.match(re);
+  rule(!!q, 'g_radio.js: no '+name); if(q) for(const id of q[1].replace(/\b\w+:\[/g,'[').match(/'([^']+)'/g).map(s=>s.slice(1,-1))) rule(!!T[id], name+': '+id+' is not a record'); }
+{ const used=new Set((rad.match(/const (STATION|PILES)=[^;]*;/g)||[]).join(' ').replace(/\b\w+:\[/g,'[').match(/'([^']+)'/g).map(s=>s.slice(1,-1)));
+  for(const id of Object.keys(T)) rule(used.has(id), id+': a record no set plays'); }
 const pl=rad.slice(rad.indexOf('function place()'), rad.indexOf('// ---- one set, sounding ----'));
 const late=pl.slice(pl.indexOf('} else {'));
 rule(pl.includes("'station'") && pl.includes("'disc'"), 'g_radio.js: the old years play no records');
@@ -40,7 +42,7 @@ rule(!late.includes("'station'") && !late.includes("'disc'"), 'g_radio.js: recor
 rule(pl.indexOf("E==='1927'")>=0 && pl.indexOf("E==='1927'")<pl.indexOf("'station'"), 'g_radio.js: records outside the 1927 and 1929 branches');
 // the page names none of the people or firms who made the records
 const page=readFileSync(here('../../atlantic-city.html'),'utf8');
-for(const w of ['Whiteman','King Oliver','Wolverine','Edison','Victor','Gennett','Silvertone','Ferera','Franchini',"Prince's Band",'Rodemich','Memphis Five','Golden Gate','Friars Society','California Ramblers','Library of Congress','archive.org'])
+for(const w of ['Whiteman','King Oliver','Wolverine','Edison','Victor','Gennett','Silvertone','Ferera','Franchini',"Prince's Band",'Rodemich','Memphis Five','Golden Gate','Friars Society','California Ramblers','Library of Congress','archive.org','Specht','Selvin','Troubadours','Benson Orchestra','Goldkette','Waring','Novelty Orchestra','Dance Orchestra','Cavaliers'])
   rule(!new RegExp('\\b'+w.replace(/[.']/g,'\\$&')+'\\b').test(page), 'the page names '+w);
 rule(page.includes(Object.values(T)[0]?.f||'?'), 'the page does not carry the records table');
 if(bad.length){ for(const b of bad) console.log('Broken rule: '+b); process.exit(1); }

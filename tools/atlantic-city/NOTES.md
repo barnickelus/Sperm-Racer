@@ -7,6 +7,29 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, evening: thirteen more records, waltzes and dance bands
+
+Done
+- The steward asked: "Add more records, waltzes and dance bands". Thirteen more Library of Congress
+  National Jukebox sides, all marked "instrumental" (those marked "with vocal refrain" left out),
+  1920 to 1925: seven waltzes and six dance-band records. Twenty-four records now, 18.4 MB in
+  all; a record is fetched only near a set that plays it, as before.
+- The station plays eighteen of them (the dance bands, with three waltzes). Phonographs: the tea
+  room (waltzes, Hawaiian guitars and sweet bands) in 1927 and, of an afternoon, in 1929; and a
+  new one at the 1927 soda fountain (the hot dance bands). `check-records.mjs` now also fails if
+  a record is in the manifest but no set plays it, and if the page names any of the new players.
+- Tested in a browser: the 1927 radio, the 1927 and 1929 tea rooms and the 1927 soda fountain
+  each played a record; no errors. Sent: a sampler of the thirteen and a clip of the two new
+  phonographs as heard in the game.
+
+Learned
+- 'Columbia' cannot be on the check's list of names the page must not carry: it is a street of
+  the town (Columbia Place).
+- The 1927 and 1929 tea rooms stand in the same place, so their piles start alike.
+
+Open
+- He has not heard the new records yet.
+
 ## 2026-12-21, evening: the lamp shadows that swung
 
 Done

@@ -646,18 +646,23 @@ through a shop door. What comes from a record names it; the rest is the game's o
 ## Old records on the radio and the phonograph (from records; the choice of records is the game's)
 
 On 2026-12-21 the steward asked for public-domain sound, beginning with 1920s recordings. In 1927 and 1929 the radios'
-music is now real records: eleven American 78s of 1920 to 1925. A record first published in the United States before 1926
+music is now real records: twenty-four American 78s of 1920 to 1925. A record first published in the United States before 1926
 is in the public domain there from 1 January 2026 (the Music Modernization Act, 17 U.S.C. sec. 1401); every tune was
 published by 1925, and none of the records has words, as far as their catalogue entries say (the Library of Congress marks
-its four "instrumental"; the rest are dance, jazz, band and Hawaiian-guitar sides). Records of 1926 to 1929, which a radio
+its seventeen "instrumental", and the game leaves out those it marks "with vocal refrain"; the rest are dance, jazz,
+band and Hawaiian-guitar sides). Records of 1926 to 1929, which a radio
 of 1927 or 1929 would more likely have played, are not free yet (a 1927 record is free in 2028, a 1929 one in 2030), so the
 station plays the hits of a few years before. That is the game's compromise, not history.
 
 - **The station.** Every set in town is on the same station, by the game's clock, so the same record is heard from door to
   door along the boards. Between records the announcer talks (the game's wordless patter). Which records it plays, in what
   order, and that there is only one station, is invented.
-- **The phonograph.** A tea room has a wind-up phonograph instead of a radio, playing its own pile: the Hawaiian guitars
-  that were the rage of the early 1920s, and the sweet dance bands; the needle goes down with a click on each record.
+- **The station's records.** Mostly the dance bands of 1920 to 1925 (fox-trots, one-steps, a stomp or two, a march), with a
+  waltz now and then, as a dance programme of the time had.
+- **The phonographs.** A tea room has a wind-up phonograph instead of a radio, playing its own pile: waltzes, the Hawaiian
+  guitars that were the rage of the early 1920s, and the sweet dance bands. In 1927 the soda fountain has one too, with the
+  hot dance bands. In late October 1929 the tea room's phonograph plays its waltzes of an afternoon. The needle goes down
+  with a click on each record. Which shop has a phonograph, and what is in its pile, is invented.
 - **Not heard.** The ballroom keeps the game's own band (a live band is not a record), and so do the carousel, the
   Hippodrome and the arcades. In 1989 and today nothing changes.
 - **Names.** The game names no performer, label or record; they are here and in `ac-music/pd/records.json`, with where each
@@ -676,8 +681,22 @@ station plays the hits of a few years before. That is the game's compromise, not
 | The Thunderer | John Philip Sousa, 1889 | Prince's Band | 1920-01-14 | Columbia, matrix 46951-3 | archive.org/details/loc-jukebox-654637-the-thunderer |
 | Hawaiian Dreams | Herbert Marple | Ferera and Franchini (Hawaiian guitars) | 1923 | Silvertone 2282-A, matrix 5282-A | archive.org/details/78_hawaiian-dreams_ferera-and-franchini-marple_gbia0045294a |
 | Kamehameha March | traditional Hawaiian march | Ferera and Franchini (Hawaiian guitars and xylophone) | 1920 | Gennett 4645-B (August 1920) | archive.org/details/78_kamchameha-march_ferera-and-franchini_gbia0430083b |
+| All Alone | Irving Berlin, 1924 | Paul Whiteman and His Orchestra | 1924-09-12 | Victor, matrix B-30817-3 | archive.org/details/loc-jukebox-71232-all-alone-waltz |
+| The Waltz of Long Ago | Irving Berlin, 1923 | Paul Specht and His Orchestra | 1923-10-08 | Columbia, matrix 81269-3 | archive.org/details/loc-jukebox-671824-the-waltz-of-long-ago |
+| The Merry Widow: Waltz | Franz Lehár, 1905 (arranged by Hugo Frey) | The Troubadours | 1924-06-27 | Victor, matrix B-30335-3 | archive.org/details/loc-jukebox-70578-the-merry-widow-waltz |
+| The Midnight Waltz | Walter Donaldson (music), 1925 | Ben Selvin's Orchestra (as The Cavaliers) | 1925-02-27 | Columbia, matrix 140403-1 | archive.org/details/loc-jukebox-675580-the-midnight-waltz |
+| Victor Herbert Waltz Gems | Victor Herbert, waltzes from his operettas, to 1922 | Prince's Dance Orchestra | 1922-05-19 | Columbia, matrix 80358-1 | archive.org/details/loc-jukebox-668211-victor-herbert-waltz-gems |
+| Popular Songs of Yesterday: Medley Waltz No. 3 | old songs, to 1922 (arranged by Joe Green) | International Novelty Orchestra | 1922-05-05 | Victor, matrix C-26333-6 | archive.org/details/loc-jukebox-61862-popular-songs-of-yesterday-medley-waltz-no-3 |
+| Adoration Waltz | Frank Magine, 1924 | The Troubadours | 1924-03-06 | Victor, matrix B-29580-2 | archive.org/details/loc-jukebox-69469-adoration-waltz |
+| Avalon | Vincent Rose (music), 1920 | Paul Whiteman and His Ambassador Orchestra | 1920-08-23 | Victor, matrix C-24391-3 | archive.org/details/loc-jukebox-37794-avalon |
+| Song of India | Nikolai Rimsky-Korsakov, 1896 (from Sadko; arranged for dancing) | Paul Whiteman and His Orchestra | 1921-05-31 | Victor, matrix B-25322-4 | archive.org/details/loc-jukebox-41178-song-of-india |
+| Toot, Toot, Tootsie! (Goo'bye) | Ernie Erdman and Dan Russo (music), 1922 | The Benson Orchestra of Chicago | 1922-09-13 | Victor, matrix B-26872-3 | archive.org/details/loc-jukebox-63830-toot-toot-tootsie-goo-bye |
+| Where the Lazy Daisies Grow | Cliff Friend, 1924 | Jean Goldkette and His Orchestra | 1924-03-27 | Victor, matrix B-29808-2 | archive.org/details/loc-jukebox-69783-where-the-lazy-daisies-grow |
+| When My Sugar Walks Down the Street | Jimmy McHugh and Irving Mills, 1924 | Fred Waring's Pennsylvanians | 1925-02-27 | Victor, matrix B-31877-4 | archive.org/details/loc-jukebox-72767-when-my-sugar-walks-down-the-street-all-the-little-birdies-g |
+| Loose Feet | Spencer Williams, 1923 | The Benson Orchestra of Chicago | 1923-01-31 | Victor, matrix B-27519-4 | archive.org/details/loc-jukebox-66190-loose-feet |
 
-The transfers are by the Library of Congress National Jukebox (Whispering, April Showers, Tin Roof Blues, The Thunderer),
+The transfers are by the Library of Congress National Jukebox (Whispering, April Showers, Tin Roof Blues, The Thunderer,
+and all thirteen added later the same day: the seven waltzes and Avalon to Loose Feet),
 the University of California, Santa Barbara (Charleston), the Great 78 Project (Copenhagen, Panama, Hawaiian Dreams,
 Kamehameha March) and private collectors (Chattanooga Stomp, Margie), all through the Internet Archive. The issue month of
 Charleston (July 1925) rests on one collectors' listing; its recording date (2 April 1925) is in the Discography of

@@ -6,8 +6,8 @@
   // ballgame or the hits; today a telephone's speaker on the sand. The announcer is never words, only a voice's patter
   // (airPatter). In 1927 and 1929 the music is the station's records: American 78s of 1920 to 1925, out of copyright (the steward's
   // leave, 2026-12-21; ac-music/pd/records.json), one after another with the announcer between, and every set in town is on the
-  // same station, so the same record is heard from door to door down the boards. A tea room has a phonograph instead, its own
-  // pile of records, the Hawaiian guitars and the sweet dance bands, a needle set down on each. Later years play the game's own
+  // same station, so the same record is heard from door to door down the boards. A tea room or a soda fountain has a phonograph
+  // instead, its own pile of records (waltzes, Hawaiian guitars and sweet bands; or the hot dance bands), a needle set down on each. Later years play the game's own
   // pieces (g_music.js) through the set's small speaker; so do the old ones if the records cannot be fetched. Heard only near the set.
   // THE MACHINES. In 1927 the hall's site takes delivery of steel: a beam set down rings, and hammers knock (g4d_site27.js); in
   // 1929 riveters rattle on the new tower's frame (d2_details.js). The great wheel's motor hums on its pier in summer. In 1989
@@ -15,9 +15,13 @@
   const acRadio=(()=>{
     let A=null, era='', spots=null, hums=null, M=null;
     const stat={live:0, ball:0, foot:0, news:0, music:0, records:0, needles:0, cracks:0, roars:0, clangs:0, rivets:0, knocks:0};
-    // the station's records and a phonograph's pile (old years only), and the gap between records, in seconds
-    const STATION=['whispering','aprilshowers','charleston','copenhagen','tinroof','panama','chattanooga','margie','thunderer'], ON_AIR_GAP=7;
-    const PILE=['hawaiiandreams','kamehameha','whispering','aprilshowers','margie','charleston'], PILE_GAP=10;
+    // the station's records and the phonographs' piles (old years only), and the gap between records, in seconds. The station
+    // plays the dance bands, with a waltz now and then; a tea room's pile is the waltzes, the Hawaiian guitars and the sweet
+    // bands; a soda fountain's is the hot dance bands
+    const STATION=['whispering','aprilshowers','charleston','copenhagen','tinroof','panama','chattanooga','margie','thunderer',
+      'avalon','songofindia','tootsie','lazydaisies','sugarwalks','loosefeet','allalone','midnightwaltz','merrywidow'], ON_AIR_GAP=7;
+    const PILES={tea:['hawaiiandreams','kamehameha','allalone','waltzlongago','merrywidow','midnightwaltz','herbertwaltzes','songsofyesterday','adoration','whispering','margie','songofindia'],
+      soda:['tootsie','lazydaisies','sugarwalks','loosefeet','avalon','charleston','aprilshowers','copenhagen','whispering']}, PILE_GAP=10;
     const SR=24000;
     // the patter, made once: a calm run and a hot one (the play is on), each a loop of some seconds
     function patter(){ if(M) return M;
@@ -37,11 +41,13 @@
       const spot=(p,set,prog,o)=>{ if(p) out.push(Object.assign({x:p[0], y:p[1], z:p[2], set, prog, R:340, lvl:1, k:0, live:false}, o)); };
       if(E==='1927'){
         for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<17 ? 'ball' : h>=9 && h<23 ? 'station' : null);
-        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'horn', h=>h>=10 && h<18.5 ? 'disc' : null, {lvl:0.75, R:300});
+        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'horn', h=>h>=10 && h<18.5 ? 'disc' : null, {lvl:0.75, R:300, pk:'tea'});
+        for(const p of sh('ICE CREAM SODAS', TY+28, -30)) spot(p, 'horn', h=>h>=11 && h<22 ? 'disc' : null, {lvl:0.7, R:280, pk:'soda'});
         for(const p of sh('OYSTER BAR', TY+28, -30)) spot(p, 'am', h=>h>=14 && h<16.5 ? 'ball' : h>=11 && h<23 ? 'station' : null, {lvl:0.85});
       } else if(E==='1929'){
         for(const p of sh('LUNCHEONETTE', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=7 && h<22 ? 'station' : null, {lvl:0.9});
         for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=9 && h<19 ? 'station' : null);
+        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'horn', h=>h>=11 && h<17.5 ? 'disc' : null, {lvl:0.7, R:280, pk:'tea'});   // (an autumn afternoon's waltzes)
       } else {
         // on the sand, by the umbrellas, by day and dry: a radio among every few dozen
         const hs=(x,z,k)=>{ const v=Math.sin(x*0.01731+z*0.02719+k*7.13)*43758.5453; return v-Math.floor(v); };
@@ -72,7 +78,7 @@
       stopProg(s); s.now=what; if(!what) return;
       const t=actx.currentTime, P=[];
       if(what==='station' || what==='disc'){   // (the records themselves are put on by spin(), each tick)
-        if(what==='disc' && !s.pile){ const k=Math.abs(Math.round(s.x*0.37+s.z*1.3)); s.pile=acMusic.rec.order(PILE, 11+k%97); s.toff=(k*7.31)%600; }
+        if(what==='disc' && !s.pile){ const k=Math.abs(Math.round(s.x*0.37+s.z*1.3)); s.pile=acMusic.rec.order(PILES[s.pk]||PILES.tea, 11+k%97); s.toff=(k*7.31)%600; }
         stat.records++;
       } else if(what==='ball' || what==='foot' || what==='news'){
         const pm=patter(), loop=(buf,lvl)=>{ const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; const g=gain(lvl); b.connect(g); g.connect(s.in); b.start(t+0.05, Math.random()*buf.duration); P.push(b); return g; };
@@ -183,7 +189,7 @@
     }
     function stop(){ reset(); try{ A && A.bus.disconnect(); }catch(_){} A=null; M=null; era=''; }
     return { tick, reset, stop,
-      get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, now:s.now, live:s.live})); },
+      get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, pk:s.pk||null, now:s.now, live:s.live})); },
       get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
       get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')+(s.rid?' '+s.rid:'')), machines:(hums||[]).map(m=>m.kind), recs:acMusic.rec.status}, stat); } };
   })();

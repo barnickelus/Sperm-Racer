@@ -7,7 +7,8 @@ The limits Claude keeps, which are his to change:
   - First published in 1925 or earlier: under the Music Modernization Act (17 U.S.C. sec. 1401) a recording published
     before 1926 is out of copyright in the United States from 1 January 2026. (A 1927 record is free only in 2028.)
   - The tune itself published in 1930 or earlier (so the composition is free too).
-  - Without words: dance orchestras, jazz bands, a military band, Hawaiian guitars. Nothing from the minstrel stage.
+  - Without words (the Library of Congress marks its own 'instrumental'; 'with vocal refrain' ones are left out): dance
+    orchestras and their waltzes, jazz bands, a military band, Hawaiian guitars. Nothing from the minstrel stage.
   - Heard only in 1927 and 1929, from a radio or a phonograph. The performers, labels and catalogue numbers are named
     here, in ac-music/pd/records.json and in HISTORY.md, never in the game.
 
@@ -24,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'ac-music', 'pd'))
 
 # id: title, composers (and the year the tune was published), performers, recorded, first published, label, source, kind
-# kind: 'dance' (a dance orchestra's foxtrot), 'jazz' (a hot band), 'band' (a march), 'hawaii' (Hawaiian guitars)
+# kind: 'dance' (a dance orchestra's foxtrot), 'waltz', 'jazz' (a hot band), 'band' (a march), 'hawaii' (Hawaiian guitars)
 RECORDS = {
   'whispering': dict(title='Whispering', composers='John Schonberger (music), 1920', tune_year=1920,
     performers="Paul Whiteman and His Ambassador Orchestra", recorded='1920-08-23', published=1920,
@@ -92,6 +93,84 @@ RECORDS = {
     source='https://archive.org/details/78_kamchameha-march_ferera-and-franchini_gbia0430083b',
     original='The Great 78 Project transfer (George Blood, L.P.)',
     rights='United States record first published 1920: public domain from 2021 (17 U.S.C. sec. 1401)'),
+  'allalone': dict(title='All Alone', composers='Irving Berlin, 1924', tune_year=1924,
+    performers='Paul Whiteman and His Orchestra', recorded='1924-09-12', published=1924,
+    label='Victor, matrix B-30817-3', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-71232-all-alone-waltz',
+    original='https://www.loc.gov/item/jukebox-71232/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1924"'),
+  'waltzlongago': dict(title='The Waltz of Long Ago', composers='Irving Berlin, 1923', tune_year=1923,
+    performers='Paul Specht and His Orchestra', recorded='1923-10-08', published=1923,
+    label='Columbia, matrix 81269-3', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-671824-the-waltz-of-long-ago',
+    original='https://www.loc.gov/item/jukebox-671824/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1923"'),
+  'merrywidow': dict(title='The Merry Widow: Waltz', composers='Franz Lehár, 1905 (arranged by Hugo Frey)', tune_year=1905,
+    performers='The Troubadours', recorded='1924-06-27', published=1924,
+    label='Victor, matrix B-30335-3', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-70578-the-merry-widow-waltz',
+    original='https://www.loc.gov/item/jukebox-70578/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1924"'),
+  'midnightwaltz': dict(title='The Midnight Waltz', composers='Walter Donaldson (music), 1925', tune_year=1925,
+    performers="Ben Selvin's Orchestra (as The Cavaliers)", recorded='1925-02-27', published=1925,
+    label='Columbia, matrix 140403-1', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-675580-the-midnight-waltz',
+    original='https://www.loc.gov/item/jukebox-675580/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1925"'),
+  'herbertwaltzes': dict(title='Victor Herbert Waltz Gems', composers='Victor Herbert, waltzes from his operettas, to 1922', tune_year=1922,
+    performers="Prince's Dance Orchestra", recorded='1922-05-19', published=1922,
+    label='Columbia, matrix 80358-1', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-668211-victor-herbert-waltz-gems',
+    original='https://www.loc.gov/item/jukebox-668211/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1922"'),
+  'songsofyesterday': dict(title='Popular Songs of Yesterday: Medley Waltz No. 3', composers='old songs, to 1922 (arranged by Joe Green)', tune_year=1922,
+    performers='International Novelty Orchestra', recorded='1922-05-05', published=1922,
+    label='Victor, matrix C-26333-6', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-61862-popular-songs-of-yesterday-medley-waltz-no-3',
+    original='https://www.loc.gov/item/jukebox-61862/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1922"'),
+  'adoration': dict(title='Adoration Waltz', composers='Frank Magine, 1924', tune_year=1924,
+    performers='The Troubadours', recorded='1924-03-06', published=1924,
+    label='Victor, matrix B-29580-2', kind='waltz',
+    source='https://archive.org/details/loc-jukebox-69469-adoration-waltz',
+    original='https://www.loc.gov/item/jukebox-69469/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1924"'),
+  'avalon': dict(title='Avalon', composers='Vincent Rose (music), 1920', tune_year=1920,
+    performers='Paul Whiteman and His Ambassador Orchestra', recorded='1920-08-23', published=1920,
+    label='Victor, matrix C-24391-3', kind='dance',
+    source='https://archive.org/details/loc-jukebox-37794-avalon',
+    original='https://www.loc.gov/item/jukebox-37794/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1920"'),
+  'songofindia': dict(title='Song of India', composers='Nikolai Rimsky-Korsakov, 1896 (from Sadko; arranged for dancing)', tune_year=1896,
+    performers='Paul Whiteman and His Orchestra', recorded='1921-05-31', published=1921,
+    label='Victor, matrix B-25322-4', kind='dance',
+    source='https://archive.org/details/loc-jukebox-41178-song-of-india',
+    original='https://www.loc.gov/item/jukebox-41178/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1921"'),
+  'tootsie': dict(title="Toot, Toot, Tootsie! (Goo'bye)", composers='Ernie Erdman and Dan Russo (music), 1922', tune_year=1922,
+    performers='The Benson Orchestra of Chicago', recorded='1922-09-13', published=1922,
+    label='Victor, matrix B-26872-3', kind='dance',
+    source='https://archive.org/details/loc-jukebox-63830-toot-toot-tootsie-goo-bye',
+    original='https://www.loc.gov/item/jukebox-63830/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1922"'),
+  'lazydaisies': dict(title='Where the Lazy Daisies Grow', composers='Cliff Friend, 1924', tune_year=1924,
+    performers='Jean Goldkette and His Orchestra', recorded='1924-03-27', published=1924,
+    label='Victor, matrix B-29808-2', kind='dance',
+    source='https://archive.org/details/loc-jukebox-69783-where-the-lazy-daisies-grow',
+    original='https://www.loc.gov/item/jukebox-69783/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1924"'),
+  'sugarwalks': dict(title='When My Sugar Walks Down the Street', composers='Jimmy McHugh and Irving Mills, 1924', tune_year=1924,
+    performers="Fred Waring's Pennsylvanians", recorded='1925-02-27', published=1925,
+    label='Victor, matrix B-31877-4', kind='dance',
+    source='https://archive.org/details/loc-jukebox-72767-when-my-sugar-walks-down-the-street-all-the-little-birdies-g',
+    original='https://www.loc.gov/item/jukebox-72767/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1925"'),
+  'loosefeet': dict(title='Loose Feet', composers='Spencer Williams, 1923', tune_year=1923,
+    performers='The Benson Orchestra of Chicago', recorded='1923-01-31', published=1923,
+    label='Victor, matrix B-27519-4', kind='dance',
+    source='https://archive.org/details/loc-jukebox-66190-loose-feet',
+    original='https://www.loc.gov/item/jukebox-66190/',
+    rights='Library of Congress National Jukebox: "Public domain. Sound recording first published 1923"'),
 }
 
 AF = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.2,areverse,'
