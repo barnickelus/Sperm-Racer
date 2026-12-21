@@ -10,7 +10,8 @@ a careful second reading, not independent custody. A person should spot-check to
 ## Round 1: 27 records, 3 from each lane, drawn at random from the first 386 (seed 20261220)
 
 Result: **21 supported in full**, **4 went a little beyond the page** (fixed), **2 are weak evidence that is
-honestly labelled** (left as they are). None contradicted its page.
+honestly labelled** (left as they are). One of the four (TOP-006) was a detail the page contradicts, not just an extra
+clause: the claim put a Philadelphia official in Atlantic City. None of the other 26 was contradicted by its page.
 
 | record | what was checked | result |
 | --- | --- | --- |
@@ -43,7 +44,8 @@ brands records and 4 from the hair records. Four brands records that describe pi
 pictures themselves (one of them, BRD-007, was already in round 1), and five more hair records were read on purpose.
 
 Result: of the 36 new records, **26 supported in full** and **10 needed a fix** (fixed); BRD-007 was softened on its
-second look. None contradicted its page. 10 of 36 (28 percent) needed a change, against 4 of 27 (15 percent) in round 1;
+second look. One of the ten (BRD-036) had a detail the wrong way round, where the photographer stood; none of the
+other 35 was contradicted by its page. 10 of 36 (28 percent) needed a change, against 4 of 27 (15 percent) in round 1;
 the problems were the same kind (a clause or a conclusion the page does not give), and the second pass was written
 faster.
 
