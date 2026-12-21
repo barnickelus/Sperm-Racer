@@ -367,8 +367,10 @@
     if(N && nd<70 && W.t>=N.next && G.arc!=='tiff' && G.arc!=='mend' && Math.random()<0.14) script=scHail(G, N);
     if(!script){ script=scCompose(G, N && nd<150 ? N : null); if(script && N && nd<95) scAcross(G, N, script); }
     if(!script || !script.length){ G.next=W.t+R1(6,12); if(G.said.length>6) G.said.splice(0, G.said.length>>1); return; }
-    if(script.across){ S.stat.across++; script.across.live=true; }
     const sc={G, script, i:0, wait:0.15+0.3*Math.random(), said:false, d:G.d, stopped:false};
+    // (the company spoken across to holds the scene itself, not just 'true': a bird can interrupt either company, and sceneHeld
+    //  stops the scene through it. Holding 'true' threw there, on the live page: you cannot set .stop on true)
+    if(script.across){ S.stat.across++; script.across.live=sc; }
     // those who are walking stop for a falling-out and for making it up
     const stop=!G.still && !!script.arc;
     if(stop){ let dur=0.6; for(const b of script) dur+=1.5+0.052*b.s.length; dur=Math.min(dur, 11); G.stopT=W.t; sc.stopped=true; sc.until=W.t+dur;

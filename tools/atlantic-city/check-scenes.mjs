@@ -96,6 +96,13 @@ rule('A company hardly ever opens twice with the same thing in a dozen pieces of
 rule('The talk does not repeat across the boardwalk: more than three hundred different openings are heard, and three pieces in four are unlike any other.',
   openers.size>300 && whole.size>.75*(pieces-empty), openers.size+' openings, '+whole.size+' different of '+(pieces-empty));
 rule('Some companies fall out and make it up again, but not many.', tiffs>3 && mends>3 && tiffs<pieces*.05, tiffs+' fallings-out, '+mends+' makings-up');
+// (a company's 'live' holds the scene it is in, or nothing: a bird can interrupt any company, and stopping it sets .stop on what
+//  'live' holds. Once a company spoken across to held 'true', and the live page threw: 'Attempted to assign to readonly property')
+{ const set=[...engine.matchAll(/\.live\s*=\s*([^;=][^;]*);/g)].map(m=>m[1].trim()), bad=set.filter(v=>!/^(sc|null)$/.test(v));
+  rule('A company in a scene holds the scene itself (or nothing), so a bird interrupting it can always stop it.', set.length>=2 && !bad.length, 'set to: '+set.join(', ')); }
+{ const t=read('./h_tail.js'), f=t.slice(t.indexOf('function frame('), t.indexOf('THE GAME OF ITS OWN')), fin=f.indexOf('} finally {');
+  const after=fin<0 ? '' : f.slice(fin);
+  rule('Each frame puts the picture together even if the town\'s life fails in it, so people and their shadows stay in step.', fin>0 && f.indexOf('mindTick(dt)')<fin && f.indexOf('sceneTick(dt)')<fin && ['crowdView.tick()','sunTick(dt)'].every(k=>after.includes(k)), fin<0 ? 'no finally in frame()' : 'drawing steps: '+['crowdView.tick()','sunTick(dt)'].filter(k=>after.includes(k)).join(', ')); }
 if(show) for(const s of samples.filter((_,i)=>i%4===0).slice(0,60)){
   console.log('\n'+[s.era,s.bond,s.why,s.where,s.hour+'h',s.sky].join(' · ')+(s.script.arc ? ' · '+s.script.arc : ''));
   for(const x of s.script) console.log('   '+(x.q.kind==='kid' ? 'child' : (x.q.mi.fem?'woman ':'man ')+x.q.mi.e).padEnd(9)+' ['+x.kind+'] '+x.s); }

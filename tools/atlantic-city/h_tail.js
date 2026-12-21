@@ -253,14 +253,19 @@
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    acFocus.tick(B.r);
-    bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
-    W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
-    audTick(dt); hudClock(); earMark(); updateParticles(dt);
-    LUX.t+=dt; LUX.dtLast=dt;
-    crowdView.tick();
-    sunTick(dt);
-    airDraw();
+    // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
+    //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
+    try{
+      acFocus.tick(B.r);
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+      W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
+      audTick(dt); hudClock(); earMark(); updateParticles(dt);
+    } finally {
+      LUX.t+=dt; LUX.dtLast=dt;
+      crowdView.tick();
+      sunTick(dt);
+      airDraw();
+    }
   }
 
   // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------

@@ -7,6 +7,25 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21: the live crash and the shadow with nobody above it
+
+The steward sent an iPad picture of 1927 at 7:50 am with an error bar ("Attempted to assign to
+readonly property") and a circled shadow that "moves arround erratically".
+
+- One fault caused both. A company spoken across to by another held `live=true` instead of the
+  scene; when a bird came up to one of them, `sceneHeld` set `.stop` on `true` and threw. The
+  throw came before `mi.busy` was set, so the same person reacted again every frame while the bird
+  stayed near, and each throw skipped the rest of `frame()`: `crowdView.tick` (which bodies are
+  drawn) and `sunTick` (the birds' shadows). The shadow rows went on taking the person's new
+  action while the drawn bodies stayed as they were, so a shadow slid about with nobody over it.
+- Fixed: the company holds the scene itself (`g_scene.js`), and `frame()` puts the picture
+  together in a `finally`, so a failure in the town's life can no longer part people from their
+  shadows (`h_tail.js`). `check-scenes.mjs` holds both (rules 13 and 14).
+- Learned: reproduced on the old build by finding a company with `grp.live===true` and calling
+  `mindReact(q,'n',{act:'shoo'})` (scratch `across.js`); the fixed build does not throw. A sweep of
+  all 1,928 people's body rows against their shadow rows found them in step, which is what pointed
+  away from the shadows themselves and toward the skipped frame.
+
 ## 2026-12-21, last: more of the town from the research database
 
 The steward's request: "Keep enhancing the city details from the new historical data base".
