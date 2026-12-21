@@ -7,6 +7,73 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, later: the town's own life (plans for the day, news that travels, memory, the talk of each year)
+
+The steward's request: "Yes a engine for these things and other npc behaviors like leaving the beach
+when the sun goes down or when it rains and they'll pull out umbrellas. Things like that and if we
+can draw conversation topics relevant from our historical data cache. Maybe them talking about
+relevant popular culture. Or even throw in dialogue from movies or tv shows of that time period
+characters. Also, could every npc be a potential memory of the interaction?" Built on the working
+branch for him to try; not on main.
+
+Done
+- **Plans** (`g_town.js`, with the umbrella and the rain hunch drawn in `e_people.js`): bathers
+  walk up off the sand at dusk and in rain, each at their own moment, and come back; those on the
+  boards with an umbrella put it up and stay, the others go in (only out of sight); lifeguards keep
+  hours; the boards thin late at night; in 1989 a fifth go home at sundown.
+- **News**: each year has a day of news (30 pieces, each in three tellings: straight, "they say",
+  bent). It breaks at its hour from newsboys, the paper, a wireless, a television or every
+  telephone, or at one spot on the boards, and passes from person to person along 220-unit
+  stretches, losing sureness. People say who told them, ask, and are put right by someone surer.
+  Companies say it through the scene engine; people alone and the 1929 newsboys say it too.
+- **Memory**: fed, paid, robbed, caught or seen twice, per bird and per person, kept in the browser
+  (`acw_folk`, 360 people a year). It changes what they say and do. What a bird does also becomes
+  news and travels a few hundred yards.
+- **The talk of each year**: 72 things to talk of, from 76 new research records (TOP-073 to
+  TOP-148, each quote checked by the kit; twelve read by hand, `research/CHECKS.md` round 4).
+- **A rule changed**, on his request for popular culture and period dialogue. Before: no real
+  people's names, no famous film or song lines. Now: stars of pictures, music, sport and flying
+  may be named in talk; office-holders, racketeers, business people, companies and their goods may
+  not; lines are quoted only from works of 1930 or earlier, in 1927 and 1929; in 1989 and today
+  works are named, not quoted. The limits are Claude's reading of his request and were put to him
+  as his to change. Written in `CLAUDE.md`, `research/BUILDING.md` and `HISTORY.md`.
+- **A new check**, `check-town.mjs` (26 rules), now part of `check-all.mjs` (eight checks): every
+  piece of news and every topic names records that exist, quoted words match their record, nothing
+  is longer than a bubble holds (90 letters), banned names are absent, and the news and memory
+  behave (spreads from one place, loses sureness, the surer version wins, forgotten at five in the
+  morning, remembered on another day).
+- Three older checks needed stand-ins for the new engine, and `g_mind.js` now works without it
+  (the casting page loads the mind alone).
+
+Measured
+- Headless, all four years: no page errors. Plans: 1927 dusk, dawn and rain; 1929 dusk; 1989 night
+  and rain; today rain. Everyone on the sand leaves in rain and returns.
+- One piece of news from one spot crosses about 25 stretches in under two minutes, straight near
+  the source and bent far off. One robbery reaches about 450 people over 2,400 units in two
+  minutes, of whom about 190 have it straight.
+- Cost on a phone-like profile (touch, processor slowed four times): about 0.05 ms a frame, worst
+  moment 9 ms when rain starts. Moving the clock by hand first cost up to 160 ms once; the catch-up
+  now takes longer strides and no longer shows.
+
+Learned
+- A bubble holds four lines of about 26 letters; anything past 90 letters is cut off. The check
+  now holds every new line to that.
+- "I saw it" lines must be kept for eyewitnesses (marked with a star in `g_town_lines.js`).
+- In rain it reads far better when the people who stay out are the ones with umbrellas.
+- My test server in the scratch folder does not survive a container restart; start it again.
+
+Open
+- The steward has not yet tried it; whether it goes to main is his to say.
+- The quoting and naming limits above are his to confirm or change.
+- None of the roughly 600 new lines has a recorded voice; they are words in bubbles.
+- People vanish at the foot of the boardwalk when they leave the sand (no stairs walked); swimmers
+  stand up at once when they leave; people on the boards come and go only out of sight.
+- Rumours are wiped at five in the morning and when the clock is set back; memory is kept.
+- The 1989 title fight is talked of "at the Hall", which the game does not draw in 1989.
+- Real play was tested by stepping the clock by hand, not by a person flying about for an hour.
+- Still waiting on the steward from before: the eleven tunes, the heat shimmer and stoop streaks,
+  the accent choice, and the idea of face poses.
+
 ## 2026-12-21, last: the game's notes moved here, and the game kept apart from other projects
 
 Done
@@ -32,11 +99,10 @@ Done
   with a degree of sureness (`g5_time.js`); nothing yet travels within a day. (2) People who
   remember the birds: fed or robbed, and they tell their company. (3) A plan for the day that
   changes when the weather or the news does. Recommended first: news that travels, starting with
-  October 1929. Not built; waiting on his choice.
+  October 1929. (He chose all three the same day: see the entry above.)
 
 Open
-- His choice among the three ideas above (news that travels, people who remember the birds, a
-  plan for the day), or none.
+- (Answered the same day: all three were built; see the entry above.)
 - Still waiting on the steward: the eleven tunes, the heat shimmer and stoop streaks, and the
   accent for the old years (A, B, C or D).
 - Not built yet from the research records: parasols, fur collars on the 1929 coats, taller 1929

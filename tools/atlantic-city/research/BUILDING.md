@@ -27,7 +27,11 @@ file and read its first lines before you edit it, because the code moves faster 
 - Records about real buildings and places (the `ARC` and `MAP` lanes) give shape, colour, position and dates. The
   building's real name still stays off the game's signs and out of talk; the game gives its own names to the buildings it
   shows. Real street names are geography, and the game's map already carries them.
-- Real people are not named in the game. Avoid famous film or song lines.
+- Real people in people's talk: stars of pictures, music, sport and flying may be named as the talk of their day;
+  office-holders, racketeers and people of business are not, nor is any company or its goods. A line of a song, a picture
+  or a show is quoted only from a work published in 1930 or earlier, word for word as its record has it; in 1989 and today
+  works are named, never quoted. (Set on 2026-12-21, when the steward asked for talk of popular culture and lines from
+  each time's pictures and shows; `tools/atlantic-city/CLAUDE.md` has the rule, and `check-town.mjs` checks it.)
 - The build is `python3 tools/atlantic-city/build.py`; `node tools/atlantic-city/check-all.mjs` runs every check. Nothing in
   this folder is read by the build, so adding or fixing records cannot break the game.
 - The built page must not name any of the steward's other projects, and the OpenStreetMap credit must stay (the checks
@@ -50,3 +54,7 @@ file and read its first lines before you edit it, because the code moves faster 
   rolling chairs' canopies and lanes (TRN-021), women's hats in 1927 (CLO-005, CLO-006), bathing suits and caps
   (CLO-001, CLO-002, CLO-003, CLO-016, CLO-017), men's wide trousers (CLO-068), and the 1929 coats and hats (CLO-020,
   CLO-021, CLO-023, CLO-026). `HISTORY.md` says what each took and what was invented around it.
+- December 2026, the town's own life (`g_town.js`, `g_town_lines.js`): each year's day of news, written from the `TOP` and
+  `FUN` lanes (30 pieces, each naming its records), and the talk of each year from the popular-culture records TOP-073 to
+  TOP-148 (72 things to talk of). A new record that should be heard in the game goes into `g_town_lines.js` by hand,
+  with its number beside it; `check-town.mjs` then checks that the record exists and that any quoted words match it.

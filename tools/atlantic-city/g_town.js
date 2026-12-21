@@ -52,15 +52,16 @@
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
   const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
-  function townShare(where){ const h=W.hour, late=NOW() ? 0.42 : Y29() ? 0.16 : 0.26;
+  function townShare(where, dry){ const h=W.hour, late=NOW() ? 0.42 : Y29() ? 0.16 : 0.26;
     let p=h>=7.5 && h<22 ? 1 : h>=22 ? lerp(1, 0.5, (h-22)/2) : h<1 ? lerp(0.5, late, h) : h<5 ? late : lerp(late, 1, (h-5)/2.5);
     if(where==='guard') return h>=(TODAY() ? 10 : 9) && h<18 && WX.rain<0.22 && WX.kind!=='storm' ? 1 : 0;   // (today the patrol guards from ten to six: the city's own notice)
     if(where==='bench' && (h>=23 || h<6)) p*=0.5;
     if(Y89() && (h>=19.6 || h<7.5)) p*=0.78;   // (1989: the bus people came for the day and most went home at sundown)
-    const r=sm(0.15, 0.4, WX.rain); if(r>0) p*=lerp(1, TOWN_WET[where]!=null ? TOWN_WET[where] : 0.5, r)*(WX.kind==='storm' ? 0.7 : 1);
+    const r=sm(0.15, 0.4, WX.rain); if(r>0 && dry!==true) p*=lerp(1, TOWN_WET[where]!=null ? TOWN_WET[where] : 0.5, r)*(WX.kind==='storm' ? 0.7 : 1)*(dry===false ? lerp(1, 0.75, r) : 1);
     return p; }
-  function townBoards(snap){ const T=TOWN, sh={};
-    for(const r of T.boards){ const p=sh[r.where]!=null ? sh[r.where] : (sh[r.where]=townShare(r.where)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+  // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
+  function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
+    for(const r of T.boards){ const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)
@@ -133,7 +134,7 @@
   function newsDue(catchUp){ const N=NEWS, d=N.d;
     for(const I of N.due){ if(I.out || I.d>d || (I.wet && !N.wet)) continue;
       I.out=true; const age=catchUp ? Math.min(600, (d-I.d)*38) : 0; I.t0=W.t-age; N.live.push(I); N.by[I.id]=I; newsSeed(I);
-      for(let k=0, n=Math.min(600, age*2); k<n; k++) newsStep(I, 0.5); } }
+      for(let k=0, n=Math.min(200, age/1.5); k<n; k++) newsStep(I, 1.5); } }   // (in long strides, so that moving the clock costs little)
   function newsDay(){ const N=NEWS; for(const r of N.folk) r.kn=null; for(const b of N.boys) b.kn=null; N.live.length=0; N.by={}; N.said.length=0;
     N.due=(TOWN_NEWS[N.era]||[]).map((I,i)=>Object.assign(I, {n:i, d:newsD(I.at), kn:[], acc:0, idle:0, skip:0, T:NEWS_T[N.era]||3, min:0, t0:0, out:false, count:1}));
     N.d=newsD(W.hour); N.wet=WX.rain>0.22; newsDue(true); }
@@ -148,7 +149,7 @@
     const d=newsD(W.hour); if(WX.rain>0.22) N.wet=true;
     if(N.d==null || d<N.d-0.5){ newsDay(); return; }
     const jump=d-N.d; N.d=d;
-    if(jump>0.7) for(const I of N.live) for(let k=0, n=Math.min(400, jump*76); k<n; k++) newsStep(I, 0.5);
+    if(jump>0.7) for(const I of N.live) for(let k=0, n=Math.min(134, jump*25); k<n; k++) newsStep(I, 1.5);
     newsDue(jump>0.7);
     for(const I of N.live) newsStep(I, 0.5); }
   // ---- saying it ----

@@ -21,8 +21,16 @@ sounds to judge, not code.
 ## Rules
 
 - Every sign is the game's own; nothing names a real business. Real names in the research are
-  evidence only. No real people's names; no famous film or song lines. The Traymore's name
-  appears only in `HISTORY.md`.
+  evidence only. The Traymore's name appears only in `HISTORY.md`.
+- What people may say of real people and works (the steward asked on 2026-12-21 for talk of each
+  year's popular culture and for lines from its pictures and shows; the limits below are Claude's
+  reading of that, and his to change):
+  - Stars of pictures, music, sport and flying may be named in people's talk. Office-holders,
+    racketeers and people of business are not named, nor is any company or its goods.
+  - A line of a song, a picture or a show is quoted only from a work published in 1930 or earlier
+    (out of copyright in the United States), word for word as its research record has it. In 1989
+    and today, works are named and talked about but never quoted.
+  - `check-town.mjs` holds these rules; `HISTORY.md` lists what is quoted.
 - Music is original. Do not recreate existing games or artworks.
 - Do not overload the game: prefer details that read at a flying bird's distance, and check the
   cost on a phone.

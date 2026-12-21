@@ -42,9 +42,9 @@ rule('Every year has its day of news, and every piece has its hour, the way it e
   items.filter(({I})=>!(I.say.length===3 && I.say.every(t=>t.filter(s=>s.charAt(0)!=='*').length>=2))).map(({I})=>I.id).join(' '));
 { const bad=[]; for(const {I} of items){ const ids=String(I.rec||'').match(/\b[A-Z]{3}-\d{3}\b/g)||[]; if(!ids.length && I.id!=='bank') bad.push(I.id+': none');   /* (the bankers’ meeting was in the game before the database: HISTORY.md) */ for(const id of ids) if(!REC[id]) bad.push(I.id+': '+id); }
   rule('Every piece of news names the research records it was written from, and each of them is in the database.', !bad.length, bad.join(' / ')); }
-{ const bad=[]; for(const {e,I,s} of tellings){ const src=(S.TOWN_SRC[I.src]||S.TOWN_SRC.paper)[e]||'the paper', out=S.newsFill(s.replace(/^\*/,''), I, src); if(/[{}]/.test(out) || out.length>110) bad.push(out); }
-  for(const k of ['th','pl']) for(const t of S.TOWN_L.rep[k]) for(const s of t){ const out=S.newsFill(s.replace(/^\*/,''), {gull:true}, null); if(/[{}]/.test(out) || out.length>110) bad.push(out); }
-  rule('Every telling comes out a finished sentence, with nothing left blank, and short enough to read in a bubble: at most 110 letters.', !bad.length, bad.slice(0,6).join(' / ')); }
+{ const bad=[]; for(const {e,I,s} of tellings){ const src=(S.TOWN_SRC[I.src]||S.TOWN_SRC.paper)[e]||'the paper', out=S.newsFill(s.replace(/^\*/,''), I, src); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
+  for(const k of ['th','pl']) for(const t of S.TOWN_L.rep[k]) for(const s of t){ const out=S.newsFill(s.replace(/^\*/,''), {gull:true}, null); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
+  rule('Every telling comes out a finished sentence, with nothing left blank, and short enough to fit a bubble: at most 90 letters.', !bad.length, bad.slice(0,6).join(' / ')); }
 { const seen=new Set(), twice=[]; for(const {e,I,s} of tellings){ const k=e+'|'+s; if(seen.has(k)) twice.push(s); seen.add(k); }
   rule('No telling stands twice in one year.', !twice.length, twice.join(' / ')); }
 
@@ -68,18 +68,19 @@ const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|
     const hay=norm(ids.map(id=>REC[id] ? REC[id].quote+' '+REC[id].claim+' '+JSON.stringify(REC[id].data||'') : '').join(' '));
     for(const p of parts) for(const piece of p.split(/[….!?]+/).map(norm).filter(s=>s.split(' ').length>=2)) if(!hay.includes(piece)) bad.push(ids.join(' ')+' does not have: '+piece); }
   rule('A line of a song, a picture or a catchphrase is quoted only from a work of 1930 or earlier, only in 1927 and 1929, and word for word as its record has it.', n>=15 && !bad.length, bad.slice(0,8).join(' / ')); }
-{ const thin=[]; for(const e of ERAS){ W.era=YEAR[e]; S.NEWS.era=e; S.NEWS.said.length=0; const all=S.TOWN_TOPICS[e]; if(all.length<12 || all.filter(t=>t.L.length===1 && !t.tg).length<4) thin.push(e); if(!all.every(t=>t.L.every(s=>s.length<=110))) thin.push(e+' too long'); }
-  rule('Each year has at least twelve things to talk of, some of them for a person alone, and none longer than 110 letters.', !thin.length, thin.join(' ')); }
+{ const thin=[]; for(const e of ERAS){ W.era=YEAR[e]; S.NEWS.era=e; S.NEWS.said.length=0; const all=S.TOWN_TOPICS[e]; if(all.length<12 || all.filter(t=>t.L.length===1 && !t.tg).length<4) thin.push(e); if(!all.every(t=>t.L.every(s=>s.length<=90))) thin.push(e+' too long'); }
+  rule('Each year has at least twelve things to talk of, some of them for a person alone, and none longer than 90 letters.', !thin.length, thin.join(' ')); }
 { // what may not be named: office-holders, racketeers, men of business, companies and their goods
   const banned=/\b(Trump|Nucky|Capone|Kuehnle|Bader|Usry|Whelan|Nintendo|Game ?Boy|Walkman|Sony|Ford\b|Chevrolet|Coca|Pepsi|Netflix|Spotify|TikTok|iPhone|Apple|Google|Facebook|Instagram|Twitter|Amazon|Resorts|Caesars|Bally|Harrah|Borgata|Tropicana|Showboat|Trump Plaza|Steel Pier|Traymore|Ritz|Hoover|Coolidge|Reagan|Bush|Biden)\b/;
   const all=[...tellings.map(t=>t.s), ...items.flatMap(({I})=>[...(I.re||[]), ...(I.cry||[])]), ...ERAS.flatMap(e=>S.TOWN_TOPICS[e].flatMap(t=>t.L)), ...S.TOWN_MEET.map(L=>L.s), ...JSON.stringify(S.TOWN_L).split('"')];
   const bad=all.filter(s=>banned.test(s));
+  rule('No remark, cry or greeting is longer than a bubble either.', all.every(x=>x.length<=92), all.filter(x=>x.length>92).slice(0,5).join(' / '));
   rule('Nothing people say names an office-holder, a racketeer, a man of business, a company or its goods, or a real place of business.', !bad.length, bad.slice(0,6).join(' / ')); }
 
 // ---- how news travels
-{ town('29',14); tick(4,6); tick(2,10.5);   // (the tape: one place on the boards, at a quarter past ten)
+{ town('29',14); tick(4,6); tick(2,10.35); tick(1,10.41);   // (the tape: one place on the boards, a little before half past ten)
   const I=S.NEWS.by.tape, x0=S.NEWS.x0, c0=Math.floor((I.x-x0)/220), first=I.kn.length, cells0=new Set(I.kn.map(r=>r.nc));
-  rule('News that breaks in one place is known at first only to those standing there.', first>0 && first<60 && [...cells0].every(c=>Math.abs(c-c0)<=3), first+' people in stretches '+[...cells0].join(','));
+  rule('News that breaks in one place is known at first only to those standing there.', first>0 && first<60 && [...cells0].every(c=>Math.abs(c-c0)<=2), first+' people in stretches '+[...cells0].join(','));
   tick(120,10.6); const mid=I.kn.length, reach1=Math.max(...I.kn.map(r=>Math.abs(r.nc-c0)));
   tick(360,10.7); const reach2=Math.max(...I.kn.map(r=>Math.abs(r.nc-c0)));
   rule('It goes along the boards from mouth to mouth, further every minute, and not all at once.', mid>first*2 && reach2>reach1 && reach1<30, [first,mid,I.kn.length,reach1,reach2].join(' '));

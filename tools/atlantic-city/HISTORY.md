@@ -464,6 +464,95 @@ draw. The record numbers below lead to the sources.
 What a catalogue sold is what a shop hoped people would buy, not a count of what they wore; and a few photographs show a
 few days on a few blocks. These are a painter's references, not a census.
 
+## The town's own life: plans, news and memory (some history, mostly invented)
+
+The people now do three things whether or not a bird is near. The workings are in `g_town.js` and every word is written by
+hand in `g_town_lines.js`; nothing is made up while you play. Record numbers lead to the research database in `research/`.
+
+### A plan for the day (invented, on a few records)
+
+Bathers come up off the sand as the sun goes down and when it rains, each at their own moment, and go back when it is
+over; people on the boards put up an umbrella if they brought one and stay out under it, and the rest hunch, hurry and
+go in; the boards thin out late at night and in the wet. **From the records:** today the beach patrol guards the water from ten to six and the beach
+closes at ten [TOP-028]; in 1989 the day visitors who came by bus mostly went home the same day [CLO-035, CEN-032], so the
+1989 boards thin by about a fifth at sundown. **Invented:** every hour and share else, how many carry an umbrella in each
+year, and the lifeguards' hours in the older years (nine to six).
+
+### News that travels (the straight tellings from the records; the rest invented)
+
+Each year has one day of news. A piece breaks at its hour, in the way news reached people that year (newsboys and the
+morning paper, a wireless loud-speaker, a television in a bar, a telephone in every pocket, or simply something that
+happened at one spot on the boards), and then goes along the boards from person to person. Each telling loses a little
+sureness. Every piece is written in three tellings:
+
+- **straight**, as the record has it;
+- **"they say"**, the gist with the detail gone;
+- **bent**, what it has become after too many mouths. **The bent tellings are the game's inventions and are never true.**
+  So are the remarks people make about a piece of news, and the hour at which each piece breaks, unless noted.
+
+The news of each year, and where it came from:
+
+- **1927:** the mayor names censors for the Boardwalk amusements [FUN-007]; the pageant's dates, its parades and a film
+  test for the contestants [FUN-006, TOP-008, TOP-064]; the real-estate men on the building slump that did not come
+  [TOP-012, TOP-013]; the police close the electric "flash" games on the boards [FUN-001]; the pier's fish haul, at noon
+  and at four as the guide gives it [FUN-029]; a local lawyer's speedboat entered for a national race [TOP-015]; what a
+  night club charged for ginger ale [FUN-002, FUN-003].
+- **1929:** Monday's fall of thirty-eight points and Tuesday's sixteen million shares [TOP-019]; the ticker running hours
+  late [TOP-018]; the bankers' meeting (in the game since the 1929 round, see above); the women ruined at the brokers'
+  boards [TOP-016]; closing prices on the wireless at five [TOP-068]; and the show-business paper's headline, "Wall St.
+  Lays an Egg" [TOP-067].
+- **1989:** fewer beach closings than the year before [TOP-050, TOP-051]; the arrest of the mayor and thirteen others
+  [TOP-021, TOP-037, TOP-046]; the first casino refused a licence [TOP-020, FUN-046]; the cost of the great new casino
+  going up [TOP-035]; Pete Rose put out of baseball [TOP-057]; the song at number one [TOP-056]; and Mike Tyson's
+  heavyweight title fight, stopped in ninety-three seconds [TOP-048, FUN-060, FUN-065].
+- **Today:** the minimum wage [TOP-033]; online gambling out-earning the casino floors [TOP-024, TOP-025]; the bill on
+  smoking in casinos [TOP-070]; the pageant gone to Florida [TOP-062]; the airshow back over the beach [TOP-071,
+  FUN-079]; the beach's closing hour [TOP-028, FUN-076]; and, only on a day of rain, the city's flood warning to move
+  cars to high ground [TOP-032].
+
+**Squeezed into one day.** These things did not all happen on one day. The 1929 day is the Tuesday of the crash, with
+Monday's fall in the morning paper; the late ticker was the Thursday before, and the famous headline was printed the
+day after. The 1989 news ran from late July to late August of that year, and the 1927 news through that summer. The
+game puts each year's into one day so that there is something new to hear at every hour.
+
+**Not named.** The mayors, the developer, the racketeers and the casinos are not named in the game ("the mayor", "that New
+York developer", "the big new one"). The title fight was at Convention Hall, which the game does not draw in 1989; the
+word of it starts on that block.
+
+**What the birds do is news as well** (invented): a robbery or a kindness is seen by the person it was done to, their
+company and whoever stood by, and the word of it goes a few hundred yards along the boards, bending as it goes.
+
+### The talk of each year (from the records; some lines quoted)
+
+People also talk about what was in the air: pictures, songs, sport, the wireless and television, crazes and catchphrases
+[TOP-073 to TOP-148]. Two rules, set in December 2026 when the steward asked for talk of popular culture and for lines
+from the pictures and shows of each time:
+
+- **A line is quoted only from a work published in 1930 or earlier,** which is out of copyright in the United States,
+  and only in 1927 and 1929, word for word as the record has it. The quoted works: the magazine's definition of "It"
+  [TOP-074]; the French lecturer's "Day by day, in every way" [TOP-084]; the songs "Ain't She Sweet" [TOP-090], "Blue
+  Skies" [TOP-092], "Yes Sir, That's My Baby" [TOP-094], "Yes! We Have No Bananas" [TOP-093], "Lucky Lindy" [TOP-098],
+  "Show Me the Way to Go Home" [TOP-095], "Tiptoe Through the Tulips" [TOP-103], "Singin' in the Rain" [TOP-102], "Side
+  by Side" [TOP-099], "Button Up Your Overcoat" [TOP-107], "Am I Blue?" [TOP-108], "Me and My Shadow" [TOP-100] and
+  "Makin' Whoopee" [TOP-104]; the first words of the first talking picture [TOP-079]; and three catchphrases, a night-club
+  hostess's "Hello, sucker!" [TOP-133], a crooner's "Heigh-ho, everybody!" [TOP-134] and a radio serial's "Check and
+  double check" [TOP-088]. A sung line shows between two notes (♪).
+- **In 1989 and today nothing is quoted.** Pictures, songs and programmes are named and talked about, no more.
+
+**Who is named.** Stars of the pictures, of sport, of music and of flying are named as the talk of their day (a film
+actress, the ballplayers, the prize-fighters, a bandmaster, the singers and bands of 1989). Office-holders, racketeers
+and people of business are not; nor is any company or its goods ("that new hand-held game", "Tin Lizzies" for the car
+everybody called by that name).
+
+**Invented:** the answers people give each other, and who says what.
+
+### Memory (invented)
+
+Anyone a bird has had dealings with remembers that bird, not the other one: fed, paid, robbed, caught stealing, or simply
+seen more than once. They greet it accordingly, tell their company, and know it again on another day (the browser keeps
+the last 360 people of each year; older ones are forgotten). Someone who has only heard of a thieving gull guards their
+lunch a little; someone who has heard of a kind crow comes a little closer.
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].

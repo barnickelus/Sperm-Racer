@@ -127,6 +127,10 @@ How it is heard: the talk nearest the ear, within 255 units, is spoken through t
 
 `check-scenes.mjs` holds this to 12 rules, among them: at least eight things to open with for any nature in any year, bond, hour and weather; an answer, a last word, and words for falling out and making up for every nature; what is said to a child is written for a child; over 600 companies and 12 pieces of talk each, three pieces in four are unlike any other and the same line is almost never said twice by one company; and every line is recorded in the voices that say it.
 
+## The town's own life: news, the talk of the year, and memory (words only, for now)
+
+`g_town.js` gives the people three more reasons to speak: a piece of news they have heard and pass on, the talk of the year (a picture, a song, a ball game), and what they remember of a bird that fed or robbed them. All of these lines are in `g_town_lines.js`. **None of them has a recording yet:** they show as words over the speaker's head, in the same bubbles as before, and the speaker's hands and face still move. A company's news goes through the same scene engine as their other talk (it is offered first, before the usual opening); a person alone may say a piece of news or a line of a song in place of their usual remark. Recording these lines in the people's voices is a later step: there are about 600 of them, and many are said by anyone, so each would need several voices.
+
 ## The weather
 
 `g_weather.js` turns the weather by itself: clear, windy, overcast, sea fog, rain, a storm with lightning, and heat. Each lasts between one and a half and two and a half minutes and eases into the next over a quarter of a minute. The odds differ by year and hour: fog likes dawn and night, heat belongs to the middle of the day, and the last week of October 1929 is grey, windy and always cold. The clock in the corner names the weather.

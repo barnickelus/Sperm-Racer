@@ -19,7 +19,7 @@
         ['I heard they will censor the bathing suits next. With a ruler.', 'They say every show on the boards closes Monday.', 'A woman told me they are banning dancing. On a pier!'] ],
         re:['Clean up the Boardwalk! They’d have nothing left to sell.', 'One of the censors has quit already, I hear.', 'About time somebody looked at those shows.'] },
       { id:'pageant', at:9.0, src:'paper', rec:'FUN-006 TOP-008 TOP-064', say:[
-        ['The pageant is set for September sixth. A film test for every girl, the mayor says.', 'Three parades on the boards this year, {src} says. Babies, bathers and rolling chairs.', 'September sixth to the tenth, the pageant. And a picture director to speak for the girls.'],
+        ['The pageant is set for September sixth. A film test for every girl, the mayor says.', 'Three parades this year, {src} says. Babies, bathers and rolling chairs.', 'September sixth to the tenth, the pageant. And a picture director to speak for the girls.'],
         ['They say every beauty in the pageant gets a try at the pictures.', 'The pageant is after Labor Day again, they say. To keep us all here.', 'I’m told King Neptune leads the bathers’ parade this year.'],
         ['I heard the winner gets a part opposite a film star. All arranged.', 'They say a hundred girls are coming and the hotels have no room.', 'Somebody said the pageant is moving to Florida. Imagine!'] ],
         re:['It brings the crowds, and the crowds bring the money. That’s the whole of it.', 'A film test! Half of them will go home in tears.', 'I’d stay the extra week for the chair parade.'] },
@@ -39,7 +39,7 @@
         ['A whale, I heard. In the net. A small one.', 'They say a shark got loose on the pier and the crowd ran.', 'Somebody said they caught a sea serpent. I am only telling you what he said.'] ],
         re:['Twice a day they pull that net. I never tire of it.', 'A shark! And the children bathing not a hundred yards off.', 'I like the sea robins. Ugly little fellows.'] },
       { id:'boat', at:14.0, src:'word', x:6200, rec:'TOP-015', say:[
-        ['A lawyer here has entered his speedboat for the Gold Cup. She won off Brigantine.', 'The Black Bottom is going to the Gold Cup race. A local boat, a hundred and fifty-one inches.', 'A local boat for the Gold Cup, the sixth of August. Named for her paint, they tell me.'],
+        ['A lawyer here has entered his speedboat for the Gold Cup. She won off Brigantine.', 'The Black Bottom is off to the Gold Cup race. A local boat, and a small one.', 'A local boat for the Gold Cup, the sixth of August. Named for her paint, they tell me.'],
         ['They say a local boat is going up for the Gold Cup.', 'Some lawyer’s speedboat won a race off Brigantine, I’m told.', 'There is a fast boat at the inlet everybody is talking of.'],
         ['I heard a local man won the Gold Cup already. By a mile.', 'They say the boat does a hundred miles an hour.', 'Somebody said the boat is named for the dance and the churches are up in arms.'] ],
         re:['Named for her paint, he says. Of course he does.', 'Greenwich, Connecticut. That’s a long way to take a boat to lose.', 'I’d put a dollar on her.'] },
@@ -70,7 +70,7 @@
         ['I heard the bankers have fixed it. All over by supper.', 'They say the bankers sold first and met afterward.', 'A man told me the President is coming to Wall Street himself.'] ],
         re:['They held it up on Thursday. It didn’t hold.', 'When the bankers call a meeting, I count my change.', 'Thank heaven somebody is in charge.'] },
       { id:'women', at:13.5, src:'paper', rec:'TOP-016', crash:1, say:[
-        ['Women fainted at the brokers’ boards when their margins went, {src} says.', 'Thousands of women were in the market. Teachers and stenographers, the paper says, not only society.', 'The paper has it that women of every class are wiped out. They sat before the boards all day.'],
+        ['Women fainted at the brokers’ boards when their margins went, {src} says.', 'Thousands of women were in the market, the paper says. Teachers, stenographers, society.', 'Women of every class are wiped out, the paper has it. They sat before the boards all day.'],
         ['They say it’s the stenographers who are ruined, as much as the swells.', 'A good many women were in it, I’m told. More than you’d think.', 'Somebody said the ladies crowded the tickers like the men.'],
         ['I heard a society woman lost her house before lunch.', 'They say half the schoolteachers in Philadelphia are ruined.', 'A girl told me her whole office was in the same stock. The whole office.'] ],
         re:['My sister-in-law was in it. Nobody has asked her how deep.', 'Why shouldn’t a woman speculate? She can lose as well as a man.', 'A teacher’s savings. On margin. It doesn’t bear thinking of.'] },
@@ -80,7 +80,7 @@
         ['Sixty million shares, a man told me.', 'I heard nothing was sold at all. No buyers at any price.', 'They say the Exchange will not open tomorrow. Or ever.'] ],
         re:['The paper calls it plain gambling. Investors, they called themselves.', 'Sixteen million. Who is left to sell?', 'I’m glad I never understood it well enough to buy any.', 'We have the most money in the world, and the most gamblers.'] },
       { id:'wire', at:17.1, src:'radio', rec:'TOP-068', crash:1, say:[
-        ['The wireless gave the closing prices at five. I wish I had not listened.', 'They read the final prices over the radio at five. Then the evening programmes, as if nothing had happened.', 'Closing prices on the wireless, and comedy at eleven, market or no market.'],
+        ['The wireless gave the closing prices at five. I wish I had not listened.', 'They read the final prices over the radio at five. Then the usual programmes.', 'Closing prices on the wireless, and comedy at eleven, market or no market.'],
         ['They say the prices were on the radio. All of them bad.', 'There was a market report on the wireless, I’m told.', 'Somebody heard the close on a loud-speaker in a shop door.'],
         ['I heard the announcer wept on the air.', 'They say the radio has stopped giving the prices. Too dreadful.', 'A man told me the wireless said to stay away from the banks.'] ],
         re:['Stock prices, and then the comedians. What a world.', 'I shall listen to the comedy at eleven and think about it tomorrow.'] },
@@ -96,12 +96,12 @@
         ['I heard a needle washed up at the inlet this morning. Don’t go in.', 'They say they closed the whole shore again.', 'A guy told me it’s clean because they dump it further out.'] ],
         re:['Last summer cost the shore a billion dollars. A billion.', 'I’m still not putting my head under.', 'Clean, he says. I’ll watch you go first.'] },
       { id:'mayor', at:9.5, src:'tv', rec:'TOP-021 TOP-037 TOP-046', say:[
-        ['They arrested the mayor this morning. And thirteen others. It’s on {src}.', 'Fourteen arrests at City Hall. The mayor, the council president. Seven months they were watching.', 'The mayor’s been charged. Influence peddling, the state says. It’s all over {src}.'],
+        ['They arrested the mayor this morning. And thirteen others. It’s on {src}.', 'Fourteen arrests. The mayor, the council president. Seven months they were watching.', 'The mayor’s been charged. Influence peddling, the state says. It’s all over {src}.'],
         ['They say the mayor got arrested.', 'Something big at City Hall this morning. Arrests.', 'Somebody said the state came for half the council.'],
         ['I heard they arrested the whole council. Every one.', 'They say the state is taking over the city by Friday.', 'A guy told me they closed City Hall and changed the locks.'] ],
         re:['Charged isn’t convicted. Let’s see what sticks.', 'They ought to bring in managers and run it like a business.', 'The state says the casinos had nothing to do with it. Nothing at all.', 'Laughingstock of the country. Again.'] },
       { id:'casino', at:11.0, src:'tv', rec:'TOP-020 FUN-046', say:[
-        ['The Commission wouldn’t renew a casino’s licence. First one ever to go under.', 'One of the casinos is closing its floor. First time that’s happened here.', 'A casino failed. Too small a floor, three levels, {src} says. Nobody could find the tables.'],
+        ['The Commission wouldn’t renew a casino’s licence. First one ever to go under.', 'One of the casinos is closing its floor. First time that’s happened here.', 'A casino failed. Too small, on three levels, {src} says. Nobody could find the tables.'],
         ['They say one of the casinos is going under.', 'A casino’s in trouble with the Commission, I heard.', 'Somebody said a casino lost its licence. Can they do that?'],
         ['I heard three casinos are closing by Labor Day.', 'They say that New York developer is buying all of them.', 'A dealer told me nobody on the Boardwalk is making money. Nobody.'] ],
         re:['A casino that loses money. How do you even do that?', 'That’s a lot of people out of work. Dealers, maids, everybody.', 'The casinos do fine. It’s the city that doesn’t.'] },
@@ -222,14 +222,14 @@
   const TOWN_TOPICS={
     '27':[
       ['Have you seen the Clara Bow picture?', 'Twice. She has It, all right.'],                                             // TOP-073
-      ['What is “It”, anyway?', '“That quality possessed by some which draws all others with its magnetic force.” I read it in a magazine.'],   // TOP-074 (quoted: 1927)
+      ['What is “It”, anyway?', '“That quality possessed by some which draws all others with its magnetic force.”', 'You read that in a magazine.'],   // TOP-074 (quoted: 1927)
       'They say “Seventh Heaven” is still running in New York. I cried twice.',                                             // TOP-075
       ['Two dollars a seat for the flying picture in New York!', 'For two dollars I should want to fly the machine myself.'],   // TOP-077
       ['Gehrig has passed the Babe.', 'The Babe is only resting. Sixty this year, you watch.'],                              // TOP-080
       ['Dempsey knocked Sharkey out in the seventh.', 'While the man was complaining to the referee! That is Dempsey all over.', 'Now he gets Tunney again. September.'],   // TOP-132 TOP-081
-      'No more Tin Lizzies. They have shut the whole plant to build something new, and nobody has seen it.',                // TOP-086
+      'No more Tin Lizzies. The plant is shut to build something new, and nobody has seen it.',                // TOP-086
       ['Can you do the Charleston?', 'Not in these shoes. Not on these boards.'],                                           // TOP-082
-      '“Day by day, in every way, I am getting better and better.” That is what the Frenchman said to say.',               // TOP-084 (quoted: 1923)
+      '“Day by day, in every way, I am getting better and better.” So the Frenchman says.',                                // TOP-084 (quoted: 1923)
       '♪ Ain’t she sweet, see her coming down the street… ♪',                                                              // TOP-090 (quoted: 1927)
       '♪ Blue skies smiling at me, nothing but blue skies do I see… ♪',                                                    // TOP-092 (quoted: 1927)
       '♪ Yes, Sir, that’s my baby. No, Sir, don’t mean “maybe”… ♪',                                                        // TOP-094 (quoted: 1925)
