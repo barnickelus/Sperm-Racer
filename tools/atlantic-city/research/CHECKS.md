@@ -76,8 +76,9 @@ Three small programs read all 677 records. They find candidates for a person to 
 - **Inference words** ("so", "implies", "would have" and the like). 64 claims were read. Four were fixed (ARC-057,
   FUN-071, STR-044, TRN-025). The rest are date arithmetic or are already labelled as inferences.
 - **Words missing from the page.** Claim sentences whose content words mostly do not occur near the quote: 144 of 1,099
-  sentences were flagged, nearly all descriptions of pictures, table rows and notes about the record itself. Three real
-  problems were fixed (TOP-001, FUN-003, TOP-048); TOP-020 and FUN-033 were read against their pages and held.
+  sentences were flagged, nearly all descriptions of pictures, table rows and notes about the record itself. Six real
+  problems were fixed (TOP-001, FUN-003, TOP-048, and in the brands records BRD-022, BRD-027, BRD-029, where a clause went
+  a step past the page); TOP-020 and FUN-033 were read against their pages and held.
 
 ### Other passes
 

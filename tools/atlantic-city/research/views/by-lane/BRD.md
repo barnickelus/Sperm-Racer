@@ -781,7 +781,7 @@ In 1989 Resorts ran its own Boardwalk tram service. A caption dated April 1989 s
 
 **BRD-022** · advertising/brand-merger · event · medium confidence · quote confirmed
 
-The city's leisure-tourism brand DO AC was folded into the unified Visit Atlantic City name roughly a year before February 2026, so older DO AC-branded material and the newer Visit Atlantic City branding can both appear on today's signs and handouts.
+The city's leisure-tourism brand DO AC was folded into the unified Visit Atlantic City name roughly a year before February 2026, so older DO AC-branded material may still appear beside the newer branding on today's signs and handouts (an inference; no page says so).
 
 > "the integration of the DO AC brand and assets under the unified Visit Atlantic City name"
 > Visit Atlantic City Celebrates a Banner 2025 Fueled by Tourism Growth & a Unified Marketing Strategy, Visit Atlantic City, 2026-02-04 (official) <https://www.visitatlanticcity.com/articles/post/visit-atlantic-city-celebrates-a-banner-2025-fueled-by-tourism-growth-a-unified-marketing-strategy/>
@@ -947,7 +947,7 @@ In July 2025 the state approved cannabis consumption-area endorsements for two A
 
 **BRD-029** · shops/cannabis-price-and-catalog · fact · high confidence · quote confirmed
 
-A New Jersey cannabis business may not advertise prices of cannabis products, except by handing out printed or digital catalogs of prices and strains inside the business or by showing pricing on its own website. So there are no price boards or sale signs on the street.
+A New Jersey cannabis business may not advertise prices of cannabis products, except by handing out printed or digital catalogs of prices and strains inside the business or by showing pricing on its own or a third-party website. So there are no price boards or sale signs on the street.
 
 > "Cannabis businesses may not advertise the price of cannabis products, except that they may:"
 > Advertising and Marketing Guide for Adult-use Recreational Cannabis Businesses, New Jersey Cannabis Regulatory Commission, 2026-11-25 (official) <https://www.nj.gov/cannabis/documents/NJ-CRC_Advertising_and_Marketing_Guide_11-26.pdf>
@@ -984,7 +984,7 @@ The Boardwalk entrance of the Tropicana casino was rebuilt with five tall LED py
 
 **BRD-027** · signs/cannabis-storefront-rules · fact · high confidence · quote confirmed
 
-New Jersey's cannabis regulator says a licensed cannabis shop may only show outside signage with its licensed name, following local sign rules, and may not advertise cannabis products or brands on the outside. Products and smoking gear must not be visible from the street, and commercial mascots are banned outside and near the premises. So an Atlantic City dispensary front should look plain.
+New Jersey's cannabis regulator says a licensed cannabis shop may only show outside signage with its licensed name, following local sign rules, and may not advertise cannabis products or brands on the outside. Products and paraphernalia must not be displayed where they are clearly visible from outside the premises, and commercial mascots are banned outside and near the premises. So an Atlantic City dispensary front should look plain.
 
 > "Cannabis businesses may only display exterior signage identifying the business by the licensed name. The signage must be compliant with local ordinances related to the real property where the cannabis business is located. Exterior advertising of cannabis products or brands is prohibited."
 > Advertising and Marketing Guide for Adult-use Recreational Cannabis Businesses, New Jersey Cannabis Regulatory Commission, 2026-11-25 (official) <https://www.nj.gov/cannabis/documents/NJ-CRC_Advertising_and_Marketing_Guide_11-26.pdf>
