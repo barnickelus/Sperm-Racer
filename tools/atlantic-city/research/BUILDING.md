@@ -24,6 +24,9 @@ file and read its first lines before you edit it, because the code moves faster 
 
 - **Every sign in the game is the game's own.** A brand, a hotel, a casino or a person named in a record is evidence of
   how things looked and were priced, not a name to put on a sign or in anyone's mouth.
+- Records about real buildings and places (the `ARC` and `MAP` lanes) give shape, colour, position and dates. The
+  building's real name still stays off the game's signs and out of talk; the game gives its own names to the buildings it
+  shows. Real street names are geography, and the game's map already carries them.
 - Real people are not named in the game. Avoid famous film or song lines.
 - The build is `python3 tools/atlantic-city/build.py`; `node tools/atlantic-city/check-all.mjs` runs every check. Nothing in
   this folder is read by the build, so adding or fixing records cannot break the game.

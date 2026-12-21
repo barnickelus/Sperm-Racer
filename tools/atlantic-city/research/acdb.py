@@ -709,6 +709,11 @@ def md_record(r):
     return '\n'.join(out) + '\n'
 
 
+RULE_BANNER = ('> **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) '
+               'is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, '
+               'prices, how a slogan is built) and invent the game\'s own name.\n')
+
+
 def cmd_render(a):
     recs = load_all(a.records)
     out = Path(a.out)
@@ -720,7 +725,7 @@ def cmd_render(a):
         rs = [r for r in recs if r['lane'] == lane]
         if not rs:
             continue
-        parts = ['# %s (%s)\n' % (name, lane), '%d records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.\n' % len(rs)]
+        parts = ['# %s (%s)\n' % (name, lane), RULE_BANNER, '%d records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.\n' % len(rs)]
         for era in ERAS:
             es = [r for r in rs if era in r['eras']]
             if es:
@@ -729,13 +734,25 @@ def cmd_render(a):
         (out / 'by-lane' / ('%s.md' % lane)).write_text('\n'.join(parts), encoding='utf-8')
     for era in ERAS:
         es = [r for r in recs if era in r['eras']]
-        parts = ['# %s: everything recorded (%d records)\n' % (ERA_NAMES[era], len(es))]
+        parts = ['# %s: everything recorded (%d records)\n' % (ERA_NAMES[era], len(es)), RULE_BANNER]
         for lane, name in LANES.items():
             ls = [r for r in es if r['lane'] == lane]
             if ls:
                 parts.append('\n## %s (%d)\n' % (name, len(ls)))
                 parts += ['\n' + md_record(r) for r in sorted(ls, key=lambda r: (r['topic'], r['id']))]
         (out / 'by-year' / ('%s.md' % era)).write_text('\n'.join(parts), encoding='utf-8')
+    idx = ['# Index: one line per record\n', RULE_BANNER,
+           'Scan this first, then open the record in `by-lane/<LANE>.md` or `by-year/<year>.md`. '
+           'Columns: id, years, confidence (h, m, l), topic, the claim cut short.\n']
+    for lane, name in LANES.items():
+        rs = sorted((r for r in recs if r['lane'] == lane), key=lambda r: (r['topic'], r['id']))
+        if rs:
+            idx.append('\n## %s (%s), %d records\n' % (name, lane, len(rs)))
+            for r in rs:
+                c = r['claim'].replace('\n', ' ')
+                idx.append('- %s | %s | %s | %s | %s' % (
+                    r['id'], ','.join(r['eras']), r['confidence'][0], r['topic'], c if len(c) <= 150 else c[:147].rstrip() + '...'))
+    (out / 'index.md').write_text('\n'.join(idx) + '\n', encoding='utf-8')
     cov = ['# Coverage: what each part of the game has records for\n',
            'Each cell counts the records that name that part of the game (the `systems` field) and that year. '
            'A dash means nothing has been recorded yet, which is the list of blanks to fill or to build without a source.\n',
@@ -749,6 +766,17 @@ def cmd_render(a):
         '%s in %s' % (sy, e) for sy in SYSTEMS for e in ERAS
         if sum(1 for r in recs if sy in r['systems'] and e in r['eras']) < 3) or 'none'))
     (out / 'coverage.md').write_text('\n'.join(cov) + '\n', encoding='utf-8')
+    cpat = re.compile(r'conflict|disagree|differs?\b|dispute|contradict|unsettled|unresolved|not settled|other sources give', re.I)
+    cf = ['# Where the sources disagree\n',
+          'Records whose notes say that sources conflict, or that a date or figure is unsettled. Read the record before using '
+          'the number. Where it matters for the game, the note says which reading is the safer one.\n']
+    for lane, name in LANES.items():
+        rs = sorted((r for r in recs if r['lane'] == lane and cpat.search(r.get('notes') or '')), key=lambda r: r['id'])
+        if rs:
+            cf.append('\n## %s (%s)\n' % (name, lane))
+            for r in rs:
+                cf.append('- **%s** (%s; %s): %s' % (r['id'], ', '.join(r['eras']), r['topic'], (r.get('notes') or '').replace('\n', ' ')))
+    (out / 'conflicts.md').write_text('\n'.join(cf) + '\n', encoding='utf-8')
     print('rendered %d records into %s' % (len(recs), out))
     return 0
 

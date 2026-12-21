@@ -1,9 +1,11 @@
 # Street, boardwalk and beach details (STR)
 
-55 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
+> **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
+
+83 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 
-## 1927, summer (25)
+## 1927, summer (34)
 
 
 **STR-024** · beach/bathers-boats · object · medium confidence · quote confirmed
@@ -45,6 +47,20 @@ When Dr. Charles Bossert reorganised the Beach Patrol in 1913 it was extended al
 - Note: The 1913 figure is stated; the 1927 headcount was not found. The 1951 patrol had 104 lifeguards and 10 captains (same book).
 
 
+**STR-077** · beach/chairs-and-cabanas · fact · medium confidence · quote confirmed
+
+Butler says cabanas first came into use on the Atlantic City beach on Friday 3 June 1931, and that the city taxed 5,335 beach chairs at $1 each in the 1951-52 tax year, so the 1927 and 1929 sand has chairs but no cabanas.
+
+> "the present tax year, July 1, 1951, to June 30, 1952, shows 5335 chairs at $1 each. Cabanas first came into use on Fri., June 3, 1931, and the present tax year shows 158 at $25 each."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: cabanas from 3 June 1931; counts for 1951-52 · Place: atlantic-city · Basis: inferred
+- To build with: Do not put cabanas on the 1927 or 1929 beach; use rows of rented chairs and umbrellas by the Boardwalk and bath-house style changing places instead. (beach, economy)
+- Data: `{"cabanas_first_use": "1931-06-03", "chairs_taxed_1951_52": 5335, "chair_tax_usd": 1, "cabanas_taxed_1951_52": 158, "cabana_tax_usd": 25}`
+- Note: First-use date is Butler's; the absence of cabanas in 1927 and 1929 follows from it. The chair and cabana counts are for 1951-52, not 1929, and Butler says nobody knows when chairs were first used.
+- See also: STR-022
+
+
 **STR-022** · beach/chairs-umbrellas · object · medium confidence · quote confirmed
 
 On the sand outside the Boardwalk rail in 1925 rows of folding wooden-framed deck chairs with canvas seats stand shoulder to shoulder along the railing, with a few striped beach umbrellas out on the sand; bathers go into the surf beyond.
@@ -56,6 +72,20 @@ On the sand outside the Boardwalk rail in 1925 rows of folding wooden-framed dec
 - To build with: Line the beach side of the rail with dozens of folding deck chairs and scatter a handful of tilted striped umbrellas on the sand. (beach, people.props)
 - Data: `{"viewed": "https://tile.loc.gov/storage-services/service/pnp/cph/3c00000/3c02000/3c02200/3c02202v.jpg", "rights": "The Library of Congress record states no rights advisory for this 1925 Wittemann Collection print; check with the Library before any reuse.", "chairs": "folding wood-framed, canvas", "umbrellas": "few, striped, tilted"}`
 - Note: Umbrellas are few in number in this view; much of the sand is open.
+
+
+**STR-074** · beach/horses-on-beach-rule · fact · medium confidence · quote confirmed
+
+A city ordinance of 25 July 1905 bars horses from the Atlantic City beach between 1 June and 1 October, which Butler calls still strictly enforced in 1952; so no horses on the summer sand of 1927, but none barred in late October 1929.
+
+> "a city ordinance prohibited the use of horses on the beach between June 1 and Oct. 1; still strictly enforced."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: ordinance of 25 July 1905, still enforced in 1952 · Place: atlantic-city · Basis: inferred
+- To build with: Keep horses off the summer 1927 sand; let a few riders and a pony cart onto the packed wet sand at low tide in the late-October 1929 scenes. (beach, vehicles, people.mix)
+- Data: `{"ordinance": "1905-07-25", "horses_banned": "June 1 to Oct. 1"}`
+- Note: The ban dates and the 'still strictly enforced' remark are Butler's (1952). That riders really used the beach in late October 1929 is an inference from the ordinance's end date and his winter-riding remark.
+- See also: STR-012
 
 
 **STR-021** · beach/lifeguard-stand · object · low confidence · quote confirmed
@@ -84,6 +114,19 @@ Atlantic City's Beach Patrol chief says the resort's first lifeguard stands were
 - Data: `{"first_stands": "umbrella-shaded", "roofed_stands_first_built": "1930s by WPA (per Beach Patrol chief Rod Aluise)", "reporter_says": "three-sided booths since the 1920s"}`
 - Note: The two statements in the same article conflict; the chief's account is the more specific one. Photograph evidence in STR-021 shows a tall open tower stand in 1928.
 - See also: STR-021, STR-031, STR-011
+
+
+**STR-076** · beach/pony-carts-on-sand · fact · medium confidence · quote confirmed
+
+Atlantic City's hard sand between the high and low water marks has long been a favourite place to drive, but Butler says that since 1900 only pony carts have been used there.
+
+> "the hard smooth sand between high and low water marks has been a favorite place for driving, although since 1900, only pony carts have been used."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: since 1900, as written in 1952 · Place: atlantic-city · Basis: stated
+- To build with: No cars or trucks on the 1927 or 1929 sand; if a vehicle is wanted at the surf line, make it a small pony cart on the packed wet sand. (beach, vehicles)
+- Data: `{"since": 1900, "vehicles_on_sand": "pony carts only"}`
+- Note: Single source, written in 1952; 'since 1900' is Butler's wording and spans 1927 and 1929.
 
 
 **STR-054** · beach/segregated-beach · event · medium confidence · quote confirmed · sensitive
@@ -341,7 +384,89 @@ The rolling chairs on the 1925 Boardwalk are boxy two-seat carriages with a flat
 - Note: Subject heading in the catalogue: 'Wheeled chairs--New Jersey--Atlantic City--1920-1930'. Colours cannot be told in black and white.
 
 
-## 1929, late October (18)
+**STR-060** · weather/cooling-winds · fact · medium confidence · quote confirmed
+
+Butler reports that the winds which keep Atlantic City cooler in summer than other places at its latitude blow 67 per cent of the year, and that hot dry northwest land breezes in the early morning often shift to south with cooling effects by noon.
+
+> "the winds that make Atlantic City cooler in Summer … than other areas in the same latitude blow 67 per cent of the year."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+> also: "Hot, dry land breezes from the Northwest in early … often shift to South with cooling effects by noon." <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Start summer mornings still and warm with a land breeze, then bring a steady cool onshore wind from late morning; flags and canopies stir after noon. (weather, beach, boardwalk)
+- Data: `{"cooling_winds_share": "67 per cent of the year", "pattern": "hot dry NW land breeze early morning often shifts to south, cooling, by noon"}`
+- Note: A 1952 statement based on a wind web by an aeronautical engineer; applied to 1927 and 1929 by inference.
+
+
+**STR-056** · weather/daily-observation-1927-07-04 · number · high confidence · quote confirmed
+
+On Monday 4 July 1927 the Atlantic City weather record shows a high of 76 F, a low of 60 F and no rain: a dry, mild Independence Day with a 16-degree drop towards night.
+
+> "DATE: 1927-07-04 STATION: USW00013724 SNOW: 0.0 TMAX: 76 TMIN: 60 PRCP: 0.00"
+> Daily weather observations, Atlantic City NJ (GHCN-Daily USW00013724), 1 Jun to 10 Sep 1927, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=1927-06-01&endDate=1927-09-10&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: 1927 · Period: Monday 4 July 1927 · Place: atlantic-city · Basis: stated
+- To build with: Play 4 July 1927 as fair and mild: no rain, about 76 F in the afternoon and about 60 F after dark, so wraps and jackets come out in the evening. (weather, people.clothes, beach)
+- Data: `{"date": "1927-07-04", "high_f": 76.0, "low_f": 60.0, "rain_in": 0.0, "snow_in": 0.0}`
+- Note: Station USW00013724, NOAA's long Atlantic City record (labelled 'Atlantic City Marina' in its index). Sky cover, wind and humidity are not in this record. Temperatures are degrees Fahrenheit and rain is in inches.
+
+
+**STR-057** · weather/daily-observation-1927-07-19 · number · high confidence · quote confirmed
+
+Tuesday 19 July 1927 was the wettest day in the 1 June to 10 September 1927 daily record for Atlantic City, with 2.88 inches of rain (high 70 F, low 64 F): a real downpour day in mid-summer.
+
+> "DATE: 1927-07-19 STATION: USW00013724 SNOW: 0.0 TMAX: 70 TMIN: 64 PRCP: 2.88"
+> Daily weather observations, Atlantic City NJ (GHCN-Daily USW00013724), 1 Jun to 10 Sep 1927, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=1927-06-01&endDate=1927-09-10&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: 1927 · Period: Tuesday 19 July 1927 · Place: atlantic-city · Basis: stated
+- To build with: Use as the one big summer storm day of 1927: heavy rain through the day, wet decks and an empty sand. (weather, beach, boardwalk)
+- Data: `{"date": "1927-07-19", "high_f": 70.0, "low_f": 64.0, "rain_in": 2.88}`
+- Note: Station USW00013724, NOAA's long Atlantic City record (labelled 'Atlantic City Marina' in its index). 'Wettest of the window' is my reading of the whole June to 10 September list, not a statement in the data; the next wettest was 2.43 in on 26 August.
+
+
+**STR-059** · weather/island-summer-temperatures · fact · medium confidence · quote confirmed
+
+Butler's weather notes say that because the city sits on an island its temperatures often run 10 to 20 degrees lower in summer, and 10 to 20 degrees higher in winter, than much of the Delaware River territory and northward to New York City.
+
+> "Temperatures often run from 10 to 20 degrees lower in … Summer and 10 to 20 degrees higher in Winter than exist in … much of the Delaware River territory and further north up to New York City."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Make the shore clearly cooler than Philadelphia on a hot summer day and milder than inland in winter; day-trippers from the city arrive in heavier clothes than they need. (weather, people.clothes, story)
+- Data: `{"summer_offset_f": "10 to 20 lower", "winter_offset_f": "10 to 20 higher", "compared_with": "Delaware River territory and north to New York City"}`
+- Note: Written in 1952 as a general statement about the climate, applied here to 1927 and 1929 as an inference; the figures are rough ranges, not measurements.
+
+
+**STR-058** · weather/sun-and-moon-1927-06-21 · number · medium confidence · quote confirmed
+
+On Tuesday 21 June 1927, the longest day, the Sun rose at 4:31 and set at 7:28 pm standard time at Atlantic City (twilight from 3:58 to 8:00 pm); the Moon was a waning gibbous 58 per cent lit that set at 10:59 am, so the evening sky had no Moon. Butler says a 1921 ordinance put the city's clocks on daylight time June to September, which would read sunrise 5:31 and sunset 8:28.
+
+> "data.curphase: Waning Gibbous data.day: 21 data.day_of_week: Tuesday data.fracillum: 58% … moondata.phen: Set moondata.time: 10:59 … sundata.phen: Begin Civil Twilight sundata.time: 03:58 sundata.phen: Rise sundata.time: 04:31 … sundata.phen: Set sundata.time: 19:28 sundata.phen: End Civil Twilight sundata.time: 20:00"
+> Sun and moon data for one day, Atlantic City (39.36 N, 74.42 W), 21 June 1927, -5, U.S. Naval Observatory, Astronomical Applications Department, computed table for the date named; retrieved 20 Dec 2026 (official) <https://aa.usno.navy.mil/api/rstt/oneday?date=1927-06-21&coords=39.36,-74.42&tz=-5>
+> also: "An ordinance adopted in 1921 officially started Daylight Saving Time in Atlantic … on Sunday, June 5, 1921, for June, July, August and September." <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927 · Period: Tuesday 21 June 1927 (longest day) · Place: atlantic-city · Basis: inferred
+- To build with: Run the 1927 day clock from first light about 4:00 (5:00 on a daylight-saving clock) to full dark after 9:00 pm; no Moon in the evening, so night light is lamps and Boardwalk bulbs. (weather, lighting)
+- Data: `{"date": "1927-06-21", "zone": "EST (UTC-5)", "sunrise": "04:31", "sunset": "19:28", "civil_twilight": "03:58 to 20:00", "moon": "waning gibbous, 58% lit, sets 10:59", "if_on_daylight_time": "sunrise 05:31, sunset 20:28"}`
+- Note: Sun times are computed for 39.36 N, 74.42 W and are exact for the date; whether the city actually kept daylight time in 1927 is inferred from the 1921 ordinance Butler reports, not shown for 1927.
+- See also: STR-006
+
+
+**STR-073** · weather/thunderstorms-after-heat · fact · medium confidence · quote confirmed
+
+Butler's weather notes say thunderstorms that follow a day of excessive heat come generally from the northwest, sometimes from the southwest, while winds from the northwest, west, southwest and south otherwise bring clear or at least rain-free weather.
+
+> "thunder storms which follow a day of excessive heat comes generally from the Northwest; sometimes from Southwest."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+> also: "Winds from the Northwest, West, Southwest and South usually bring clear, or at least non-rainy weather at any time of the year" <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Script a hot summer day as: still, very warm afternoon, then a storm rolling in from the mainland side (northwest) in late day, emptying the beach and Boardwalk fast, then clearing. (weather, beach, boardwalk, story)
+- Data: `{"thunderstorm_direction": "mostly northwest, sometimes southwest", "after": "a day of excessive heat", "clear_wind_directions": "NW, W, SW, S"}`
+- Note: A 1952 rule of thumb applied to 1927 and 1929 by inference; no storm frequencies found. Atlantic City faces the ocean to the southeast, so a northwest storm arrives over the back bays and meadows and moves out to sea.
+
+
+## 1929, late October (30)
 
 
 **STR-013** · beach/beach-hospital-tents · object · low confidence · quote confirmed
@@ -383,6 +508,34 @@ The Atlantic City Beach Patrol went on duty on Memorial Day and kept watch until
 - Note: Stated as 1951 practice; no 1929-specific season dates found. Inferred, low confidence.
 
 
+**STR-077** · beach/chairs-and-cabanas · fact · medium confidence · quote confirmed
+
+Butler says cabanas first came into use on the Atlantic City beach on Friday 3 June 1931, and that the city taxed 5,335 beach chairs at $1 each in the 1951-52 tax year, so the 1927 and 1929 sand has chairs but no cabanas.
+
+> "the present tax year, July 1, 1951, to June 30, 1952, shows 5335 chairs at $1 each. Cabanas first came into use on Fri., June 3, 1931, and the present tax year shows 158 at $25 each."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: cabanas from 3 June 1931; counts for 1951-52 · Place: atlantic-city · Basis: inferred
+- To build with: Do not put cabanas on the 1927 or 1929 beach; use rows of rented chairs and umbrellas by the Boardwalk and bath-house style changing places instead. (beach, economy)
+- Data: `{"cabanas_first_use": "1931-06-03", "chairs_taxed_1951_52": 5335, "chair_tax_usd": 1, "cabanas_taxed_1951_52": 158, "cabana_tax_usd": 25}`
+- Note: First-use date is Butler's; the absence of cabanas in 1927 and 1929 follows from it. The chair and cabana counts are for 1951-52, not 1929, and Butler says nobody knows when chairs were first used.
+- See also: STR-022
+
+
+**STR-074** · beach/horses-on-beach-rule · fact · medium confidence · quote confirmed
+
+A city ordinance of 25 July 1905 bars horses from the Atlantic City beach between 1 June and 1 October, which Butler calls still strictly enforced in 1952; so no horses on the summer sand of 1927, but none barred in late October 1929.
+
+> "a city ordinance prohibited the use of horses on the beach between June 1 and Oct. 1; still strictly enforced."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: ordinance of 25 July 1905, still enforced in 1952 · Place: atlantic-city · Basis: inferred
+- To build with: Keep horses off the summer 1927 sand; let a few riders and a pony cart onto the packed wet sand at low tide in the late-October 1929 scenes. (beach, vehicles, people.mix)
+- Data: `{"ordinance": "1905-07-25", "horses_banned": "June 1 to Oct. 1"}`
+- Note: The ban dates and the 'still strictly enforced' remark are Butler's (1952). That riders really used the beach in late October 1929 is an inference from the ordinance's end date and his winter-riding remark.
+- See also: STR-012
+
+
 **STR-055** · beach/lifeguard-stand · fact · low confidence · quote confirmed
 
 Atlantic City's Beach Patrol chief says the resort's first lifeguard stands were primitive affairs with only umbrellas to shield the guards, and that stands with roofs were first built by the Works Progress Administration in the 1930s; the reporter writing that piece says the three-sided booth stands have been used since the 1920s, so the date of the roofed booth is disputed.
@@ -398,6 +551,19 @@ Atlantic City's Beach Patrol chief says the resort's first lifeguard stands were
 - See also: STR-021, STR-031, STR-011
 
 
+**STR-076** · beach/pony-carts-on-sand · fact · medium confidence · quote confirmed
+
+Atlantic City's hard sand between the high and low water marks has long been a favourite place to drive, but Butler says that since 1900 only pony carts have been used there.
+
+> "the hard smooth sand between high and low water marks has been a favorite place for driving, although since 1900, only pony carts have been used."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: since 1900, as written in 1952 · Place: atlantic-city · Basis: stated
+- To build with: No cars or trucks on the 1927 or 1929 sand; if a vehicle is wanted at the surf line, make it a small pony cart on the packed wet sand. (beach, vehicles)
+- Data: `{"since": 1900, "vehicles_on_sand": "pony carts only"}`
+- Note: Single source, written in 1952; 'since 1900' is Butler's wording and spans 1927 and 1929.
+
+
 **STR-054** · beach/segregated-beach · event · medium confidence · quote confirmed · sensitive
 
 In the 1920s, after Boardwalk hotel owners complained that their guests did not want to share the beaches in front of their hotels with African American bathers, the city designated the Missouri Avenue beach, beside the Convention Hall then being built, as the segregated beach, which locals called Chicken Bone Beach.
@@ -409,6 +575,20 @@ In the 1920s, after Boardwalk hotel owners complained that their guests did not 
 - To build with: Treat the Missouri Avenue beach as a distinct stretch with its own crowd; the source mentions no physical fence or signs, so show it through who is on the sand, not invented barriers. (beach, people.mix, story)
 - Data: `{"beach": "Missouri Avenue beach, in front of Convention Hall", "local_name": "Chicken Bone Beach", "name_origin": "picnics with fried chicken"}`
 - Note: A city-run exhibit telling the history long afterwards, not a 1920s document; the date of designation within the decade is not given.
+
+
+**STR-075** · beach/winter-horseback-hard-sand · fact · medium confidence · quote confirmed
+
+Butler describes the beach as fine-grained white sand, with miles of hard smooth footing between the high and low water marks that riders use on horseback in the winter months.
+
+> "Its fine-grained white sand provides space for sun-bathers, thousands of beach chairs and cabanas; and, in the Winter months, miles of hard smooth footing between high and low water marks for horseback riding."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1929 · Period: Butler's description of the beach, winter months · Place: atlantic-city · Basis: inferred
+- To build with: Late October 1929: show hard, smooth, wet sand along the waterline, a few walkers and riders on it, and soft pale dry sand higher up; no crowds and no chairs. (beach, people.mix)
+- Data: `{"sand": "fine-grained, white", "winter_use": "horseback riding on hard smooth sand between high and low water marks"}`
+- Note: Butler (1952) describes the beach generally; applying it to autumn 1929 is inference. The 'cabanas' in the same sentence are 1952 (see the chairs-and-cabanas record).
+- See also: STR-012
 
 
 **STR-014** · boardwalk/blocks · number · medium confidence · quote confirmed
@@ -585,7 +765,117 @@ By May 1925 the traffic lights on Atlantic and Pacific Avenues ran automatically
 - Note: The 1925 date is stated; presence in 1927 and 1929 is inferred from the 1930 move to City Hall. The OCR text garbles the word 'street' before 'towers'.
 
 
-## 1989, summer (16)
+**STR-060** · weather/cooling-winds · fact · medium confidence · quote confirmed
+
+Butler reports that the winds which keep Atlantic City cooler in summer than other places at its latitude blow 67 per cent of the year, and that hot dry northwest land breezes in the early morning often shift to south with cooling effects by noon.
+
+> "the winds that make Atlantic City cooler in Summer … than other areas in the same latitude blow 67 per cent of the year."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+> also: "Hot, dry land breezes from the Northwest in early … often shift to South with cooling effects by noon." <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Start summer mornings still and warm with a land breeze, then bring a steady cool onshore wind from late morning; flags and canopies stir after noon. (weather, beach, boardwalk)
+- Data: `{"cooling_winds_share": "67 per cent of the year", "pattern": "hot dry NW land breeze early morning often shifts to south, cooling, by noon"}`
+- Note: A 1952 statement based on a wind web by an aeronautical engineer; applied to 1927 and 1929 by inference.
+
+
+**STR-061** · weather/daily-observation-1929-10-24 · number · high confidence · quote confirmed
+
+Thursday 24 October 1929, the first day of the stock-market crash, was dry at Atlantic City with a high of 66 F and a low of 46 F, a 20-degree swing from a mild day to a cool night.
+
+> "DATE: 1929-10-24 STATION: USW00013724 SNOW: 0.0 TMAX: 66 TMIN: 46 PRCP: 0.00"
+> Daily weather observations, Atlantic City NJ (GHCN-Daily USW00013724), 20 Oct to 5 Nov 1929, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=1929-10-20&endDate=1929-11-05&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: 1929 · Period: Thursday 24 October 1929 · Place: atlantic-city · Basis: stated
+- To build with: Make 24 October a dry, comfortable autumn day (mid-60s F) turning cool at night (mid-40s), good for overcoats and a walk on the Boardwalk. (weather, people.clothes, boardwalk)
+- Data: `{"date": "1929-10-24", "high_f": 66.0, "low_f": 46.0, "rain_in": 0.0}`
+- Note: Station USW00013724, NOAA's long Atlantic City record (labelled 'Atlantic City Marina' in its index). The crash context is outside the record. Sky cover and wind are not given.
+
+
+**STR-062** · weather/daily-observation-1929-10-29 · number · high confidence · quote confirmed
+
+Tuesday 29 October 1929, Black Tuesday, was dry but cold for the season at Atlantic City: a high of only 50 F and a low of 47 F, the lowest daytime high anywhere in the 20 October to 5 November 1929 record.
+
+> "DATE: 1929-10-29 STATION: USW00013724 SNOW: 0.0 TMAX: 50 TMIN: 47 PRCP: 0.00"
+> Daily weather observations, Atlantic City NJ (GHCN-Daily USW00013724), 20 Oct to 5 Nov 1929, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=1929-10-20&endDate=1929-11-05&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: 1929 · Period: Tuesday 29 October 1929 · Place: atlantic-city · Basis: stated
+- To build with: Dress the Boardwalk for a cold, dry day on 29 October: heavy overcoats, hats pulled low, scarves; a small crowd and bare, empty sand. (weather, people.clothes, boardwalk)
+- Data: `{"date": "1929-10-29", "high_f": 50.0, "low_f": 47.0, "rain_in": 0.0}`
+- Note: Station USW00013724, NOAA's long Atlantic City record (labelled 'Atlantic City Marina' in its index). 'Lowest daytime high of the window' is my reading of the full 17-day list (others were 54 F or warmer); the next days brought rain (0.53 in on 30 Oct, 0.45 in on 31 Oct).
+
+
+**STR-059** · weather/island-summer-temperatures · fact · medium confidence · quote confirmed
+
+Butler's weather notes say that because the city sits on an island its temperatures often run 10 to 20 degrees lower in summer, and 10 to 20 degrees higher in winter, than much of the Delaware River territory and northward to New York City.
+
+> "Temperatures often run from 10 to 20 degrees lower in … Summer and 10 to 20 degrees higher in Winter than exist in … much of the Delaware River territory and further north up to New York City."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Make the shore clearly cooler than Philadelphia on a hot summer day and milder than inland in winter; day-trippers from the city arrive in heavier clothes than they need. (weather, people.clothes, story)
+- Data: `{"summer_offset_f": "10 to 20 lower", "winter_offset_f": "10 to 20 higher", "compared_with": "Delaware River territory and north to New York City"}`
+- Note: Written in 1952 as a general statement about the climate, applied here to 1927 and 1929 as an inference; the figures are rough ranges, not measurements.
+
+
+**STR-065** · weather/late-october-storms · event · low confidence · quote confirmed
+
+Butler's list of memorable storms includes late-October blows that cut the island off: 24 to 26 October 1897 stopped trains for three days with white caps over the meadows, and 10 to 13 October 1896 brought the worst storm tide since 1889, with mail brought in by boat.
+
+> "Sun. to Tue. Oct. 24-26, 1897, no trains for three days, meadows covered with white caps."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+> also: "highest and worst storm tide since the hurricane of 1889, meadows covered with high seas, mail brought in by boat." <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1929 · Period: Butler's list of storms, 1896 and 1897 · Place: atlantic-city · Basis: inferred
+- To build with: Late October can bring a gale and storm tide, so a storm scene fits 1929 as a story option; the real daily record for 20 Oct to 5 Nov 1929 shows no such storm, so keep it to a rumour or a minor blow. (weather, beach, boardwalk, story)
+- Data: `{"storms": ["10-13 Oct 1896: highest storm tide since 1889", "24-26 Oct 1897: no trains for three days"]}`
+- Note: These are 1896 and 1897 events used only to show the risk; the NOAA list for 20 Oct to 5 Nov 1929 has rain on several days (0.89 in on 22 Oct) but nothing storm-sized.
+
+
+**STR-063** · weather/sun-and-moon-1929-10-21 · number · high confidence · quote confirmed
+
+On Monday 21 October 1929 the Sun rose at 6:13 am and set at 5:11 pm standard time at Atlantic City (twilight ended 5:38 pm); the Moon was a waning gibbous 87 per cent lit, three days past full, and did not rise until 7:16 pm, so the early evening was dark until the Moon came up after seven.
+
+> "data.curphase: Waning Gibbous data.day: 21 data.day_of_week: Monday data.fracillum: 87% … moondata.phen: Rise moondata.time: 19:16 … sundata.phen: Rise sundata.time: 06:13 … sundata.phen: Set sundata.time: 17:11 sundata.phen: End Civil Twilight sundata.time: 17:38"
+> Sun and moon data for one day, Atlantic City (39.36 N, 74.42 W), 21 October 1929, -5, U.S. Naval Observatory, Astronomical Applications Department, computed table for the date named; retrieved 20 Dec 2026 (official) <https://aa.usno.navy.mil/api/rstt/oneday?date=1929-10-21&coords=39.36,-74.42&tz=-5>
+> also: "closestphase.day: 18 closestphase.month: 10 closestphase.phase: Full Moon closestphase.time: 07:06 closestphase.year: 1929" <https://aa.usno.navy.mil/api/rstt/oneday?date=1929-10-21&coords=39.36,-74.42&tz=-5>
+
+- Years: 1929 · Period: Monday 21 October 1929 (Light's Golden Jubilee day) · Place: atlantic-city · Basis: stated
+- To build with: Set the Jubilee evening (the day the Fountain of Light was handed over, STR-006): lamps and fountain lights show from about 5:15 pm, full dark by 5:40 pm, the moon rising only after 7:15 pm. (weather, lighting, story)
+- Data: `{"date": "1929-10-21", "zone": "EST (UTC-5)", "sunrise": "06:13", "sunset": "17:11", "civil_twilight_ends": "17:38", "moon": "waning gibbous, 87% lit, rises 19:16", "full_moon": "18 Oct 1929 07:06"}`
+- Note: Computed for 39.36 N, 74.42 W on standard time (the city's daylight-saving ordinance covered June to September, per Butler). STR-006 gives the Fountain of Light as a 21 October 1929 gift; the hour of any ceremony is not in my sources.
+- See also: STR-006
+
+
+**STR-064** · weather/sun-and-moon-1929-10-29 · number · high confidence · quote confirmed
+
+On Tuesday 29 October 1929 the Sun rose at 6:22 am and set at 5:00 pm standard time at Atlantic City (twilight ended 5:28 pm); the Moon was a thin waning crescent, 9 per cent lit, up from 3:09 am until it set at 3:51 pm, so the evening was moonless, three days before new moon.
+
+> "data.curphase: Waning Crescent data.day: 29 data.day_of_week: Tuesday data.fracillum: 9% … moondata.phen: Rise moondata.time: 03:09 … moondata.phen: Set moondata.time: 15:51 … sundata.phen: Rise sundata.time: 06:22 … sundata.phen: Set sundata.time: 17:00 sundata.phen: End Civil Twilight sundata.time: 17:28"
+> Sun and moon data for one day, Atlantic City (39.36 N, 74.42 W), 29 October 1929, -5, U.S. Naval Observatory, Astronomical Applications Department, computed table for the date named; retrieved 20 Dec 2026 (official) <https://aa.usno.navy.mil/api/rstt/oneday?date=1929-10-29&coords=39.36,-74.42&tz=-5>
+> also: "closestphase.day: 1 closestphase.month: 11 closestphase.phase: New Moon closestphase.time: 07:01 closestphase.year: 1929" <https://aa.usno.navy.mil/api/rstt/oneday?date=1929-10-29&coords=39.36,-74.42&tz=-5>
+
+- Years: 1929 · Period: Tuesday 29 October 1929 (Black Tuesday) · Place: atlantic-city · Basis: stated
+- To build with: Dusk comes at 5 pm and the night is pitch dark with no moon; the Boardwalk lights and shop windows do all the work after the crowd goes in. (weather, lighting, people.mix)
+- Data: `{"date": "1929-10-29", "zone": "EST (UTC-5)", "sunrise": "06:22", "sunset": "17:00", "civil_twilight_ends": "17:28", "moon": "waning crescent, 9% lit, rises 03:09, sets 15:51", "new_moon": "1 Nov 1929 07:01"}`
+- Note: Computed for 39.36 N, 74.42 W on standard time. The new-moon time comes from the same table.
+
+
+**STR-073** · weather/thunderstorms-after-heat · fact · medium confidence · quote confirmed
+
+Butler's weather notes say thunderstorms that follow a day of excessive heat come generally from the northwest, sometimes from the southwest, while winds from the northwest, west, southwest and south otherwise bring clear or at least rain-free weather.
+
+> "thunder storms which follow a day of excessive heat comes generally from the Northwest; sometimes from Southwest."
+> The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+> also: "Winds from the Northwest, West, Southwest and South usually bring clear, or at least non-rainy weather at any time of the year" <https://archive.org/stream/bookofboardwalka00butl/bookofboardwalka00butl_djvu.txt>
+
+- Years: 1927, 1929 · Period: Butler's 1952 weather notes · Place: atlantic-city · Basis: inferred
+- To build with: Script a hot summer day as: still, very warm afternoon, then a storm rolling in from the mainland side (northwest) in late day, emptying the beach and Boardwalk fast, then clearing. (weather, beach, boardwalk, story)
+- Data: `{"thunderstorm_direction": "mostly northwest, sometimes southwest", "after": "a day of excessive heat", "clear_wind_directions": "NW, W, SW, S"}`
+- Note: A 1952 rule of thumb applied to 1927 and 1929 by inference; no storm frequencies found. Atlantic City faces the ocean to the southeast, so a northwest storm arrives over the back bays and meadows and moves out to sea.
+
+
+## 1989, summer (20)
 
 
 **STR-030** · beach/beach-furniture · object · medium confidence · quote confirmed
@@ -807,7 +1097,117 @@ A 1985 rolling chair is a white wicker carriage with a plaid cushioned seat and 
 - Note: The picture is dated 1985, four years before the 1989 scene; the casinos were open and the same boardwalk furniture is assumed for 1989. Looked at by the researcher. The backdrop is the Harrah's at Trump Plaza entrance of 1984 to 1986.
 
 
-## Now (2025 to 2026) (21)
+**STR-066** · weather/daily-observation-1989-07-04 · number · medium confidence · quote confirmed
+
+Tuesday 4 July 1989 was dry at Atlantic City International Airport, an inland station, with a high of 83 F, a low of 66 F and an average wind of 7.6 mph.
+
+> "DATE: 1989-07-04 AWND: 7.61 STATION: USW00093730 SNOW: 0.0 TMAX: 83 TMIN: 66 PRCP: 0.00"
+> Daily weather observations, Atlantic City International Airport (GHCN-Daily USW00093730), 1 Jun to 10 Sep 1989, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00093730&startDate=1989-06-01&endDate=1989-09-10&dataTypes=TMAX,TMIN,PRCP,AWND,WSF2,SNOW&units=standard&format=json>
+
+- Years: 1989 · Period: Tuesday 4 July 1989 · Place: atlantic-city · Basis: stated
+- To build with: Make 4 July 1989 a fair, warm day with a light wind (about 8 mph average); the 83 F is an inland reading, so keep the beach a few degrees cooler with the afternoon sea breeze. (weather, people.clothes, beach)
+- Data: `{"date": "1989-07-04", "station": "Atlantic City International Airport (USW00093730)", "high_f": 83.0, "low_f": 66.0, "avg_wind_mph": 7.61, "rain_in": 0.0}`
+- Note: The airport is inland (about ten miles from the beach), so the shore being cooler is an inference from the sea-breeze statements in the weather records on cooling winds, not part of this reading. The Marina series has no readings for June and July 1989. AWND is the day's average wind speed in mph.
+
+
+**STR-067** · weather/daily-observation-1989-08-11 · number · high confidence · quote confirmed
+
+Friday 11 August 1989 was a cool, soaking day: 2.75 inches of rain and a high of only 70 F at the airport (low 67 F), and 2.31 inches at the Marina station. At the airport only 16 July 1989 (2.80 inches) was wetter between 1 June and 10 September.
+
+> "DATE: 1989-08-11 AWND: 9.40 STATION: USW00093730 SNOW: 0.0 TMAX: 70 TMIN: 67 PRCP: 2.75"
+> Daily weather observations, Atlantic City International Airport (GHCN-Daily USW00093730), 1 Jun to 10 Sep 1989, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00093730&startDate=1989-06-01&endDate=1989-09-10&dataTypes=TMAX,TMIN,PRCP,AWND,WSF2,SNOW&units=standard&format=json>
+> also: "DATE: 1989-08-11 STATION: USW00013724 TMAX: 73 TMIN: 69 PRCP: 2.31" <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=1989-06-01&endDate=1989-09-10&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: 1989 · Period: Friday 11 August 1989 · Place: atlantic-city · Basis: stated
+- To build with: Use 11 August 1989 as the rainy summer day: grey, cool, steady heavy rain; the casinos fill up and the sand empties. (weather, beach, boardwalk, people.mix)
+- Data: `{"date": "1989-08-11", "airport": {"high_f": 70, "low_f": 67, "rain_in": 2.75}, "marina_rain_in": 2.31, "wetter_airport_day": "1989-07-16, 2.80 in"}`
+- Note: The 'only 16 July was wetter' and 'cool' points are my reading of the full lists, not statements in the data: the airport's lowest daily highs between 1 June and 10 September 1989 were 66 F on 14 June, then 70 F on 13 July and on 11 August. Temperatures in degrees Fahrenheit, rain in inches.
+
+
+**STR-069** · weather/sea-breeze · fact · medium confidence · quote confirmed
+
+Wikipedia's climate section says that in summer a cooling afternoon sea breeze is present on most days at Atlantic City, though episodes of extreme heat and humidity can bring heat index values of 95 F or more.
+
+> "a cooling afternoon sea breeze is present on most days, but episodes of extreme heat and humidity can occur with heat index values at or above 95.0 °F (35.0 °C)"
+> Atlantic City, New Jersey (Climate section), Wikipedia, accessed 2026-12-20 (reference) <https://en.wikipedia.org/wiki/Atlantic_City,_New_Jersey>
+
+- Years: 1989, now · Period: present-tense climate description · Place: atlantic-city · Basis: inferred
+- To build with: Let a cooling onshore breeze pick up each summer afternoon (flags, umbrellas, light sand drift); override it with a few hot, humid, still days. (weather, beach, people.clothes)
+- Data: `{"summer_pattern": "cooling afternoon sea breeze on most days", "heat_episodes": "heat index 95 F or more"}`
+- Note: A modern reference-work statement; applied to 1989 by inference and agrees with Butler's 1952 wind notes.
+
+
+**STR-068** · weather/sun-and-moon-1989-06-21 · number · high confidence · quote confirmed
+
+On Wednesday 21 June 1989 the Sun rose at 5:31 am and set at 8:28 pm daylight time at Atlantic City (twilight from 4:59 to 9:00 pm); the Moon was a waning gibbous 94 per cent lit, two days after full, rising at 10:43 pm.
+
+> "data.curphase: Waning Gibbous data.day: 21 data.day_of_week: Wednesday data.fracillum: 94% … moondata.phen: Rise moondata.time: 22:43 … sundata.phen: Begin Civil Twilight sundata.time: 04:59 sundata.phen: Rise sundata.time: 05:31 … sundata.phen: Set sundata.time: 20:28 sundata.phen: End Civil Twilight sundata.time: 21:00"
+> Sun and moon data for one day, Atlantic City (39.36 N, 74.42 W), 21 June 1989, -4, U.S. Naval Observatory, Astronomical Applications Department, computed table for the date named; retrieved 20 Dec 2026 (official) <https://aa.usno.navy.mil/api/rstt/oneday?date=1989-06-21&coords=39.36,-74.42&tz=-4>
+
+- Years: 1989 · Period: Wednesday 21 June 1989 · Place: atlantic-city · Basis: stated
+- To build with: Run the 1989 summer-solstice day from first light before 5 am to dusk after 9 pm; casino signs take over from 8:30, and a bright, nearly full Moon rises late. (weather, lighting)
+- Data: `{"date": "1989-06-21", "zone": "EDT (UTC-4)", "sunrise": "05:31", "sunset": "20:28", "civil_twilight": "04:59 to 21:00", "moon": "waning gibbous, 94% lit, rises 22:43"}`
+- Note: Computed for 39.36 N, 74.42 W on daylight time, which US clocks used in June 1989.
+
+
+## Now (2025 to 2026) (31)
+
+
+**STR-082** · beach/access-ramps-mats-restrooms · object · medium confidence · quote confirmed
+
+Atlantic City's beaches now have ADA access ramps and mats at select entry points with public restrooms nearby, and beach surf chairs for people with disabilities can be had through the Beach Patrol at District 7, Mississippi Avenue.
+
+> "ADA beach access ramps and mats are available at select entry points, along with public restrooms nearby. Visitors can also secure handicap beach surf chairs through the Atlantic City Beach Patrol at District 7 – Mississippi Avenue."
+> How to Plan the Perfect Beach Day in Atlantic City, Visit Atlantic City (the city's tourism bureau), 22 Jun 2026 (official) <https://www.visitatlanticcity.com/blog/post/how-to-plan-the-perfect-beach-day-in-atlantic-city/>
+
+- Years: now · Period: 2026 tourism-bureau page · Place: atlantic-city · Basis: stated
+- To build with: Lay roll-out mats over the dry sand from the ramps at selected street ends, put restrooms near those entries, and add a surf-chair stand at Mississippi Avenue. (beach, street, buildings)
+- Data: `{"access": "ADA ramps and mats at select entry points", "restrooms": "public, nearby", "surf_chairs": "Beach Patrol, District 7 - Mississippi Avenue"}`
+- Note: Single tourism-bureau source. 'Select entry points' are not named, and the mats' material and colour are not given.
+
+
+**STR-080** · beach/beach-patrol-district-stations · place · high confidence · quote confirmed
+
+Visit Atlantic City lists 11 Beach Patrol district stations, at Caspian, New Hampshire, States, South Carolina, Kentucky, Michigan, Mississippi, Texas, Chelsea, Albany and Bartram Avenues, giving first aid, certified EMTs and communications; the city names Beach Patrol Headquarters on South Carolina Avenue.
+
+> "There are 11 District Stations that provide first aid, certified EMTs, and communications. District Stations are located at: Caspian Ave., New Hampshire Ave., States Ave., South Carolina Ave., Kentucky Ave., Michigan Ave., Mississippi Ave., Texas Ave., Chelsea Ave., Albany Ave., and Bartram Ave."
+> Lifeguards & Safety, Visit Atlantic City (the city's tourism bureau), page read 20 Dec 2026 (official) <https://www.visitatlanticcity.com/things-to-do/beaches-boardwalk/lifeguards-safety/>
+> also: "Lifeguard tests are Saturday, June 7th outside Beach Patrol Headquarters on South Carolina Avenue." <https://www.acnj.gov/News/View/2236/guarded-beaches-in-atlantic-city-start-may-24th>
+
+- Years: now · Period: 2026 tourism-bureau listing · Place: atlantic-city · Basis: stated
+- To build with: Put a first-aid and radio station at the foot of each of these eleven avenues, with Beach Patrol Headquarters at South Carolina Avenue (the avenue of the 1907 first beach hospital). (beach, buildings, people.work, map)
+- Data: `{"district_stations": 11, "avenues": ["Caspian", "New Hampshire", "States", "South Carolina", "Kentucky", "Michigan", "Mississippi", "Texas", "Chelsea", "Albany", "Bartram"], "headquarters": "South Carolina Avenue"}`
+- Note: Tourism-bureau list; the Patrol's own list may differ. The headquarters location comes from the city's 2025 lifeguard-test notice. Butler (1952) also placed the main hospital and headquarters at South Carolina Avenue.
+- See also: STR-013
+
+
+**STR-079** · beach/beach-patrol-season-now · fact · high confidence · quote confirmed
+
+Atlantic City's lifeguard season is staged: guarded beaches begin on a Saturday in late May (23 May in 2026) on a limited list of street-end beaches, every beach is fully staffed from late June (28 June in 2025), and only some stay guarded after Labor Day through September; guarded hours are 10 AM to 6 PM.
+
+> "Guarded beaches in Atlantic City for the 2026 summer season begin on Saturday, May 23rd. Swimming is at your own risk until then and residents and visitors are advised NOT to go into the water if a lifeguard is not on duty."
+> 2026 Atlantic City Guarded Beaches Start May 23, City of Atlantic City, NJ (official website, news), 19 May 2026 (official) <https://www.acnj.gov/News/View/2542/2026-atlantic-city-guarded-beaches-start-may-23>
+> also: "All beaches will be open and fully staffed on Saturday, June 28th for the remainder of the summer season. Lifeguards are on duty from 10 AM to 6 PM." <https://www.acnj.gov/News/View/2236/guarded-beaches-in-atlantic-city-start-may-24th>
+> also: "not all beaches in Atlantic City will be guarded through the end of September as the Atlantic City Beach Patrol has a limited staff moving forward." <https://www.acnj.gov/News/View/1995/limited-atlantic-city-beaches-open-rest-of-september>
+
+- Years: now · Period: 2024 to 2026 seasons · Place: atlantic-city · Basis: stated
+- To build with: Before about 28 June and after Labor Day man only some of the street-end stands; mid-summer man every stand 10 AM to 6 PM; outside those hours leave stands empty and the water unguarded. (beach, people.work, signs)
+- Data: `{"start_2026": "Saturday 23 May", "start_2025": "Saturday 24 May", "full_staffing_2025": "Saturday 28 June", "hours": "10 AM to 6 PM", "after_labor_day": "limited staff, not all beaches guarded through September", "weekend_only_in_May_2026": ["Caspian Avenue", "Pennsylvania Avenue"]}`
+- Note: The 2026 list names 22 street-end beaches from Caspian Avenue to Montgomery Avenue (Caspian and Pennsylvania weekends only). The same notice says advisory signs were posted at several beaches when bacteria levels topped the bathing standard, lifted after retesting. Stand design and flag colours are not given.
+
+
+**STR-083** · beach/dunes-berm-sand-fencing · object · medium confidence · quote confirmed
+
+A 2017 WHYY report on the Absecon Island project gave Atlantic City's beach a 200-foot-wide berm and a dune crest nearly 15 feet above sea level, with public-access dune crossovers, sand fencing and dune grass; the 2020 contract report again covers repairing dunes, crossovers and sand fencing.
+
+> "Atlantic City will receive a 200-foot wide berm and a dune cresting nearly 15 feet above sea level, while … The finished product will also include public access dune crossovers, sand fencing, dune grass plantings,"
+> Controversial Absecon Island dune building, beach replenishment project to begin next month, WHYY, 7 Mar 2017 (journalism) <https://whyy.org/articles/controversial-absecon-island-dune-building-beach-replenishment-project-to-begin-next-month/>
+> also: "In some areas, crews will repair dunes, beach access paths and crossovers, and sand fencing." <https://whyy.org/articles/army-corps-awards-contract-for-atlantic-county-beach-replenishment>
+
+- Years: now · Period: design reported 7 March 2017; upkeep contract 2020 · Place: atlantic-city · Basis: inferred
+- To build with: Use about 200 feet of flat berm and, where a dune stands, a grassed crest near 15 feet with wooden crossover paths and slatted sand fence; check which stretches have dunes before placing them in front of the Boardwalk. (beach, map)
+- Data: `{"berm_width_ft": 200, "dune_crest_ft_above_sea_level": "nearly 15", "features": ["public access dune crossovers", "sand fencing", "dune grass plantings"], "upkeep_2020": "repair of dunes, beach access paths and crossovers, and sand fencing"}`
+- Note: These are project design figures reported by a news outlet, not surveyed heights; the article contrasts new dune building in Margate and Longport with replenishment in Atlantic City and Ventnor, and does not say where along Atlantic City's front a dune stands.
 
 
 **STR-045** · beach/fire-rings · object · high confidence · quote confirmed
@@ -826,7 +1226,7 @@ Since 2018 the city has set permanent fire rings or pits in designated beach are
 
 **STR-044** · beach/hours-closed · fact · high confidence · quote confirmed
 
-The beach is closed to walking, lounging or sleeping between 10 p.m. and 6 a.m., and swimming is banned in those same hours, so the sand is empty at night apart from permitted events.
+The beach is closed to walking, lounging or sleeping between 10 p.m. and 6 a.m., and swimming is banned in those same hours, so by law the sand is empty at night apart from permitted events.
 
 > "it shall be unlawful for any person to enter, walk, be, loiter, lounge or sleep upon the beaches of the City of Atlantic City between the inland side of said beaches and the waterline of the same between the hours of 10:00 p.m. and 6:00 a.m. of any twenty-four-hour day."
 > Article II: Beach and Boardwalk Regulations - Atlantic City, NJ, City of Atlantic City, NJ (code published by General Code, eCode360), code as amended to 2024 (article adopted 15 June 1961) (official) <https://ecode360.com/15207812>
@@ -837,6 +1237,34 @@ The beach is closed to walking, lounging or sleeping between 10 p.m. and 6 a.m.,
 - Data: `{"beach_closed": "10:00 p.m. to 6:00 a.m.", "swim_ban": "10:00 p.m. to 6:00 a.m.", "fine_2016_usd": 139}`
 - Note: Special permit from the Mayor can override. Earlier versions may have used different hours.
 - See also: STR-012
+
+
+**STR-078** · beach/no-beach-tags · fact · high confidence · quote confirmed
+
+Atlantic City's beaches are free: the city's tourism bureau says there are no beach tags and no entry fees, calling this one of the Jersey Shore's best-kept secrets.
+
+> "One of the best-kept secrets of the Jersey Shore is that Atlantic City beaches are totally free. No beach tags. No entry fees."
+> How to Plan the Perfect Beach Day in Atlantic City, Visit Atlantic City (the city's tourism bureau), 22 Jun 2026 (official) <https://www.visitatlanticcity.com/blog/post/how-to-plan-the-perfect-beach-day-in-atlantic-city/>
+> also: "While Atlantic City's beaches are free to all and open to anyone" <https://www.atlanticcityexperience.org/the-beach-and-the-boardwalk.html>
+
+- Years: now · Period: 2026 season · Place: atlantic-city · Basis: stated
+- To build with: No tag checkers, booths or fee gates at the beach ramps or street ends; the sand opens straight from the Boardwalk steps. (beach, signs, economy)
+- Data: `{"beach_tags": "none", "entry_fee": "none"}`
+- Note: Tourism-bureau wording (promotional), backed by the Atlantic City Experience museum site. The city's own rules set beach hours 6 AM to 10 PM (see the beach hours record).
+- See also: STR-044
+
+
+**STR-081** · beach/surf-restrictions-ankle-deep · event · high confidence · quote confirmed
+
+During a week of strong winds and dangerous surf in August 2025 the Beach Patrol put bathing restrictions in place: bathers were told to go no deeper than their ankles and boogie boards were prohibited.
+
+> "the Atlantic City Beach Patrol says bathing restrictions are currently in place and will likely remain in place throughout the week. This means if beachgoers enter the water they should not go in past their ankles. Boogie boards will also be prohibited during this time."
+> ACBP Issues Safety Alert for Beachgoers, City of Atlantic City, NJ (official website, news), 18 Aug 2025 (official) <https://www.acnj.gov/News/View/2320/acbp-issues-safety-alert-for-beachgoers>
+
+- Years: now · Period: week of 18 August 2025 · Place: atlantic-city · Basis: stated
+- To build with: On rough-surf days show lifeguards at the waterline holding bathers to ankle depth, no boogie boards; big waves, a busy beach and an almost empty sea. (beach, weather, people.work, signs)
+- Data: `{"notice": "2025-08-18", "depth_limit": "ankle-deep", "boogie_boards": "prohibited", "guarded_hours": "10 AM to 6 PM daily"}`
+- Note: The notice does not name the storm. It also says never to swim when a lifeguard is not on duty.
 
 
 **STR-014** · boardwalk/blocks · number · medium confidence · quote confirmed
@@ -1106,3 +1534,57 @@ The rolling chair ordinance asks that chairs keep the original design of the lat
 - Data: `{"design_window": "late 1800s to early 1950s", "or": "replica of original design"}`
 - Note: Intent clause as amended 8 Jun 1994 (Ord. 38-1994).
 - See also: STR-020, STR-029
+
+
+**STR-070** · weather/daily-observation-2026-07-04 · number · high confidence · quote confirmed
+
+Saturday 4 July 2026 was dry and very hot at Atlantic City: a high of 97 F and a low of 78 F, one day after a 99 F high on Friday 3 July, the hottest day of the 1 June to 10 September 2026 daily record.
+
+> "DATE: 2026-07-04 STATION: USW00013724 TMAX: 97 TMIN: 78 PRCP: 0.00"
+> Daily weather observations, Atlantic City NJ (GHCN-Daily USW00013724), 1 Jun to 10 Sep 2026, NOAA National Centers for Environmental Information (GHCN-Daily, NCEI Access Data Service), observations of the day named; data retrieved 20 Dec 2026 (official) <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=2026-06-01&endDate=2026-09-10&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+> also: "DATE: 2026-07-03 STATION: USW00013724 TMAX: 99 TMIN: 75 PRCP: 0.00" <https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00013724&startDate=2026-06-01&endDate=2026-09-10&dataTypes=TMAX,TMIN,PRCP,SNOW&units=standard&format=json>
+
+- Years: now · Period: Saturday 4 July 2026 · Place: atlantic-city · Basis: stated
+- To build with: Use the 2026 Fourth of July as a scorcher: near 97 F by day, 78 F at night, a packed beach and Boardwalk with shade, water and cooling stations in demand. (weather, people.clothes, beach)
+- Data: `{"date": "2026-07-04", "high_f": 97, "low_f": 78, "rain_in": 0.0, "previous_day": "2026-07-03, high 99 F, low 75 F"}`
+- Note: Station USW00013724, NOAA's long Atlantic City record (labelled 'Atlantic City Marina'). 'Hottest day of the window' is my reading of the full list. The heat broke fast: 83 F on 5 July. Recent data may still be revised by NOAA.
+
+
+**STR-069** · weather/sea-breeze · fact · medium confidence · quote confirmed
+
+Wikipedia's climate section says that in summer a cooling afternoon sea breeze is present on most days at Atlantic City, though episodes of extreme heat and humidity can bring heat index values of 95 F or more.
+
+> "a cooling afternoon sea breeze is present on most days, but episodes of extreme heat and humidity can occur with heat index values at or above 95.0 °F (35.0 °C)"
+> Atlantic City, New Jersey (Climate section), Wikipedia, accessed 2026-12-20 (reference) <https://en.wikipedia.org/wiki/Atlantic_City,_New_Jersey>
+
+- Years: 1989, now · Period: present-tense climate description · Place: atlantic-city · Basis: inferred
+- To build with: Let a cooling onshore breeze pick up each summer afternoon (flags, umbrellas, light sand drift); override it with a few hot, humid, still days. (weather, beach, people.clothes)
+- Data: `{"summer_pattern": "cooling afternoon sea breeze on most days", "heat_episodes": "heat index 95 F or more"}`
+- Note: A modern reference-work statement; applied to 1989 by inference and agrees with Butler's 1952 wind notes.
+
+
+**STR-071** · weather/summer-2025-cool-wet · fact · high confidence · quote confirmed
+
+The Northeast regional climate centre reports that August 2025 averaged 4.3 F below normal at Atlantic City, the furthest below normal of the region's 35 major sites, and that Atlantic City was one of only three of those sites to have a wetter-than-normal summer (103 per cent of normal rainfall).
+
+> "August average temperatures at the 35 major sites ranged from 4.3°F below normal in Atlantic City, NJ, to 0.8°F above normal in Huntington, WV, the lone warmer-than-normal site."
+> A Dry, Cool End to Summer, Northeast Regional Climate Center, Cornell University (NOAA regional climate center), 1 Sep 2025 (official) <https://www.nrcc.cornell.edu/services/blog/2025/09/01/>
+> also: "summer rainfall ranged from 47% of normal in Portland, ME, to 103% of normal in Harrisburg, PA; Atlantic City, NJ; and Charleston, WV, the only three sites to be wetter than normal." <https://www.nrcc.cornell.edu/services/blog/2025/09/01/>
+
+- Years: now · Period: August and summer 2025 · Place: atlantic-city · Basis: stated
+- To build with: Make the late part of the 2025 season cool and damp (August well below normal, summer rain a touch above), with thinner beach crowds late in August. (weather, beach, economy)
+- Data: `{"august_2025_temp_vs_normal_f": -4.3, "summer_2025_rain_vs_normal": "103%"}`
+- Note: The 'furthest below normal' reading follows from Atlantic City being the low end of the stated range.
+
+
+**STR-072** · weather/sun-and-moon-2025-10-29 · number · high confidence · quote confirmed
+
+On Wednesday 29 October 2025 the Sun rose at 7:23 am and set at 6:00 pm daylight time at Atlantic City (twilight ended 6:27 pm), with the Moon at first quarter, 50 per cent lit, rising at 2:24 pm and highest at 7:18 pm; the Sun set an hour later by the clock than the 5:00 pm of the same date in 1929 (STR-064).
+
+> "data.curphase: First Quarter data.day: 29 data.day_of_week: Wednesday data.fracillum: 50% … moondata.phen: Rise moondata.time: 14:24 moondata.phen: Upper Transit moondata.time: 19:18 … sundata.phen: Rise sundata.time: 07:23 … sundata.phen: Set sundata.time: 18:00 sundata.phen: End Civil Twilight sundata.time: 18:27"
+> Sun and moon data for one day, Atlantic City (39.36 N, 74.42 W), 29 October 2025, -4, U.S. Naval Observatory, Astronomical Applications Department, computed table for the date named; retrieved 20 Dec 2026 (official) <https://aa.usno.navy.mil/api/rstt/oneday?date=2025-10-29&coords=39.36,-74.42&tz=-4>
+
+- Years: now · Period: Wednesday 29 October 2025 · Place: atlantic-city · Basis: stated
+- To build with: Late-October 2025 evenings stay light until 6 pm on the clock and the Boardwalk lights come on before the casinos' crowds; compare 1929's 5 pm dark. (weather, lighting)
+- Data: `{"date": "2025-10-29", "zone": "EDT (UTC-4)", "sunrise": "07:23", "sunset": "18:00", "civil_twilight_ends": "18:27", "moon": "first quarter, 50% lit, rises 14:24"}`
+- Note: The one-hour clock difference from 1929 is because the 2025 clocks were still on daylight time on 29 October (it ended on 2 November 2025); that is general knowledge, not part of the quoted table. Computed for 39.36 N, 74.42 W.

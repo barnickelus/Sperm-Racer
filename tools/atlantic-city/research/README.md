@@ -13,12 +13,15 @@ reference material, like `HISTORY.md`, and may not change the live game.
 | Path | What it is |
 |---|---|
 | `records/<LANE>.jsonl` | The database. One record per line, each with the exact words it rests on. |
+| `views/index.md` | One line per record: the quickest way to see what exists. Read this first, then open the record. |
 | `views/by-year/<year>.md` | The same records as readable pages, one per year. Start here to build a year. |
 | `views/by-lane/<LANE>.md` | The same, one per subject. |
 | `views/coverage.md` | A table of which parts of the game have records for which year, and the blanks. Read it before you trust that something is covered. |
+| `views/conflicts.md` | Records whose notes say the sources disagree, or that a date or figure is unsettled (36 entries; a few only say "the 1989 wording may differ"). |
 | `sources.json` | Every page cited, with what was taken from it and a fingerprint of the text read. |
 | `gaps/<LANE>.md` | What the researchers looked for and could not confirm. A result in itself. |
 | `SCHEMA.md` | What each field means. Read this before using the records. |
+| `BUILDING.md` | Which game files each part of the database would feed, the rules the records must not break, and a way to work. |
 | `CHECKS.md` | The hand checks: claims read against their pages, what was wrong, what was fixed. |
 | `METHOD.md`, `lanes/` | The brief the researchers followed, and what each was asked to find. |
 | `acdb.py` | The kit: fetch and keep a page's text, check a quote, validate, render. Standard library only. |
@@ -49,6 +52,56 @@ reference material, like `HISTORY.md`, and may not change the live game.
 - **The researchers were language models working from web pages.** None of this has been checked by a historian.
 - Pages change. `python3 acdb.py validate records/*.jsonl --recheck` fetches the pages again and re-checks every quote.
   A page that has since moved or been rewritten shows up as `unreadable` or `fail`.
+
+## The numbers (assembled 21 December 2026)
+
+**677 records** from **277 web pages** (310 counting the extra pages some records add as a second source; see
+`sources.json`). On the day of assembly every record's quote was checked again against the stored text of its page:
+**646 exact, 31 relaxed, none failed**.
+
+| subject | 1927 | 1929 | 1989 | now | records |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CLO clothing and what people carry | 35 | 26 | 26 | 24 | 103 |
+| BRD brands, advertising and signs | 19 | 19 | 19 | 21 | 68 |
+| ARC architecture | 25 | 36 | 21 | 13 | 60 |
+| STR street, boardwalk and beach details, weather | 34 | 30 | 20 | 31 | 83 |
+| CEN census, economy and prices | 16 | 18 | 20 | 20 | 63 |
+| TOP topics, news, slang and customs | 15 | 16 | 30 | 17 | 72 |
+| MAP maps and geography | 32 | 32 | 22 | 17 | 66 |
+| TRN transport and sounds | 25 | 26 | 20 | 30 | 80 |
+| FUN food, shops, amusements, entertainment | 21 | 28 | 26 | 20 | 82 |
+| **all** | **222** | **231** | **204** | **193** | **677** |
+
+A record can serve two years, so each year column counts it and the columns add to more than 677.
+
+How the claims stand: 462 are stated by the page, 172 are an inference the researcher took (read `notes`), and 43 were read
+by the researcher from a picture. Confidence is 219 high, 410 medium and 48 low. 54 records are marked `sensitive`.
+567 are about Atlantic City itself; the rest are state, national or world facts offered as a hint about the town.
+
+Hand checks (`CHECKS.md`): 63 records were read next to their pages. 47 were supported in full, 14 needed a fix and
+2 are weak but labelled. That is more than one in five needing a fix, so assume a similar share of the other 614 has a
+claim that goes a little beyond its page. The checker was the same Claude session, which is not independent custody.
+Three programs also read every record (numbers that are not on the page, inference words, claim sentences with little
+overlap with the page), and 51 build lines were reworded so they no longer tell a builder to put a real name on a sign.
+
+### Thin places and known gaps
+
+Each subject's `gaps/<LANE>.md` lists what was looked for and not found. The main ones:
+
+- **Late October 1929** has little from Atlantic City itself. No ad, sign or hotel-rate page dated that month was found
+  online; the crash-week scene rests on catalogues, weather records, national figures and the town's off-season habits.
+- **1989 signs:** the casino sign photographs found are from 1985 and 1986, and no sign text dated 1989 was found.
+  Nothing describes the signs of the Taj, Trump Plaza, Showboat or Bally's in that summer.
+- **Today:** few current Boardwalk shop signs, and no sign-ordinance text.
+- **Weather** (6 to 14 records a year), **hair** (7 to 14) and **the piers in 1989** (8) are the thinnest cells in
+  `views/coverage.md`.
+- **Architecture and maps** had one research pass; the other seven subjects had two. See `gaps/ARC.md` and `gaps/MAP.md`.
+- **Pages closed to the research machine:** Britannica, HathiTrust, newspapers.com, the Wayback Machine, the New York
+  Times and most newspaper archives; only a few pages of the Atlantic City library's archive could be read. A person
+  with access could fill these.
+- **A number in `HISTORY.md` is not settled.** It gives 37,962 for the 1990 population and 38,489 for 2020. The pages
+  found give 37,986 (the state data centre, CEN-034) and 38,497 (the 2020 census as Wikipedia prints it, CEN-039).
+  census.gov could not be read from here, so `HISTORY.md` was not changed.
 
 ## Adding to it
 

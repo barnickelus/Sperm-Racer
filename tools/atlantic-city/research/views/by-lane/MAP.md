@@ -1,5 +1,7 @@
 # Maps and geography (MAP)
 
+> **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
+
 66 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 

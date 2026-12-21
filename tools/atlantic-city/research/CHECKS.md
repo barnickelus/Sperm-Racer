@@ -34,3 +34,65 @@ honestly labelled** (left as they are). None contradicted its page.
 Other fixes made while assembling: MAP-064's claim was a copy of its quote and was reworded; every page that
 is cited as a book or website now carries one source kind (Butler's *Book of the Boardwalk* is treated as
 `enthusiast`, a local author's compilation).
+
+## Round 2: 36 new records and a second look at one, read after the second research pass (seed 20261221)
+
+The second pass added 291 records (BRD-033 to BRD-068, the new CEN, CLO, FUN, STR, TOP and TRN records, and the 32 hair
+records CLO-072 to CLO-103). 20 records were drawn at random from CEN, CLO, FUN, STR, TOP and TRN, 4 from the new
+brands records and 4 from the hair records. Four brands records that describe pictures were then compared with the
+pictures themselves (one of them, BRD-007, was already in round 1), and five more hair records were read on purpose.
+
+Result: of the 36 new records, **26 supported in full** and **10 needed a fix** (fixed); BRD-007 was softened on its
+second look. None contradicted its page. 10 of 36 (28 percent) needed a change, against 4 of 27 (15 percent) in round 1;
+the problems were the same kind (a clause or a conclusion the page does not give), and the second pass was written
+faster.
+
+| record | what was checked | result |
+| --- | --- | --- |
+| CEN-051, CLO-040, CLO-050, CLO-071, FUN-076, STR-062, STR-064, TOP-028, TOP-052, TOP-067, TRN-070, TRN-077 | figures, dates and extra details beyond the quote | supported. FUN-076 and TOP-028 rest on the same page for the same fact; the duplicate is left |
+| CEN-026 | the casino-employment sentence | **fixed**: "so the casinos were the city's main employer" is not on the page. Now quotes the commission's 39 percent wording and says it "appears to mean" casino staff living in the city |
+| CEN-027 | the 1990 job table | **fixed**: the scan does not pair labels with numbers for the craft, operatives, laborers and service rows. The claim now keeps only the five rows that pair clearly, and the notes say why |
+| FUN-057 | a credit line at a casino | **fixed**: the $50,000 figure was the casino trackers' estimate, not a stated limit |
+| FUN-060 | the number of comedy shows | **fixed**: two, not three |
+| STR-057 | the wettest-day record | **fixed**: first-person wording removed |
+| TOP-027 | a mayor's election | **changed on care grounds, not for accuracy**: an allegation about the mayor's family was removed; the record now gives the vote (62.5 percent, 4,748 to 2,851) only |
+| TRN-045 | a conclusion about a service | **fixed**: softened to what the page says |
+| TRN-046 | a phone number in `data` | **fixed**: the digits were removed |
+| BRD-068, BRD-061 | the Ocean's 18 mini-golf opening; the peanut mascot's costume rules | supported. BRD-061's build line told a builder to use the real brand; reworded |
+| BRD-036 | a 1986 billboard photo | **fixed**: the claim said the photo was taken from the beach; the caption says the view is from the former mall. A one-board example was also stated as a general habit |
+| BRD-037 | the Walk of Fame at a casino door | **fixed**: the page does not say the Walk began in 1983 (1983 is only the earliest dated handprint), and the quote did not cover the 1986 caption. Both corrected |
+| BRD-044, BRD-050, BRD-059 | picture records, compared with the pictures | supported (sign colours, lettering, the plaque, the prices and show names in the ad) |
+| BRD-007 | the 1923 Boardwalk photograph | **softened**: the roof sign shows only "LUCKY S…" and "CIGAR…" at the print's edge; the claim now says so instead of naming the brand in full |
+| CLO-075, CLO-076, CLO-086, CLO-100, CLO-081, CLO-088, CLO-090, CLO-091, CLO-096 | hair records (a catalogue, a 1927 portrait, an April 2025 list, a 1980s-hairstyles page, an interview) | supported |
+
+### Programs that read every record
+
+Three small programs read all 677 records. They find candidates for a person to look at; they prove nothing.
+
+- **Numbers.** Every number in a claim must appear in its quote, its page, a second quote, the data or the notes.
+  19 records were flagged. 17 were rounding or unit changes (Census Reporter decimals, tables printed in thousands,
+  six and a half inches). CEN-028 was a real problem (a guess about summer 1989) and was fixed. BRD-007 ("600 rooms")
+  and BRD-059 ("1.30") are numbers read from pictures; both were confirmed against the pictures.
+- **Inference words** ("so", "implies", "would have" and the like). 64 claims were read. Four were fixed (ARC-057,
+  FUN-071, STR-044, TRN-025). The rest are date arithmetic or are already labelled as inferences.
+- **Words missing from the page.** Claim sentences whose content words mostly do not occur near the quote: 144 of 1,099
+  sentences were flagged, nearly all descriptions of pictures, table rows and notes about the record itself. Three real
+  problems were fixed (TOP-001, FUN-003, TOP-048); TOP-020 and FUN-033 were read against their pages and held.
+
+### Other passes
+
+- **Real names in build advice.** A record's `build_use` must not tell a builder to put a brand, business, politician,
+  performer or slogan on a sign or into talk. 51 lines were reworded to say "invent the name" and keep the style.
+  Every view now opens with the rule.
+- **Privacy and care.** All records were scanned for phone numbers, e-mail addresses, handles, family or victim
+  wording and arrests. One phone number (TRN-046) was removed. TOP-069 and TOP-021 concern the 1989 arrest of a
+  mayor; TOP-069 now says that most charges were later dropped and points to TOP-021, and both build lines now say to
+  invent the name. TOP-027 was cut back as described above.
+- **Not settled:** the 1990 and 2020 population figures in `HISTORY.md` differ from the pages found (see README.md).
+
+### What this does not show
+
+63 of 677 records (27 in round 1, 36 new in round 2) have been read next to their pages: 47 held up, 14 were fixed, 2 are
+weak but labelled. The other 614 have had the three programs and nothing more. Treat more than a fifth of them as
+likely to contain a clause that goes a little beyond the page. The checker was the same Claude session that
+organised the research, so this is a careful second reading and not independent custody.

@@ -1,5 +1,7 @@
 # Architecture (ARC)
 
+> **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
+
 60 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 
@@ -784,7 +786,7 @@ The Warner Theatre, a Warner Bros. movie palace by the Philadelphia firm Hoffman
 > Warner Theatre (Atlantic City, New Jersey), Wikipedia, accessed 2026-12-20 (reference) <https://en.wikipedia.org/wiki/Warner_Theatre_(Atlantic_City,_New_Jersey)>
 
 - Years: 1929 · Period: opened June 1929 · Place: atlantic-city · Basis: stated
-- To build with: A brand-new 1929 movie palace on the Boardwalk at about Pennsylvania Avenue, with a big Warner sign, still the newest big show house in October 1929. (buildings, signs, story)
+- To build with: A brand-new 1929 movie palace on the Boardwalk at about Pennsylvania Avenue, with a big studio-name sign (invent the studio's name), still the newest big show house in October 1929. (buildings, signs, story)
 - Data: `{"opened": "1929-06", "architect": "Hoffman-Henon Co.", "capacity": 4270, "auditorium_style": "Spanish Moorish atmospheric", "lobby_style": "Venetian"}`
 - Note: Wikipedia says most of the building was demolished in the 1960s; other web sources say 1979 for the casino car park. The Boardwalk facade survived.
 
@@ -1004,10 +1006,10 @@ The empty Traymore was brought down in a series of planned implosions starting 2
 > "On April 27, 1972 the hotel experienced the first of four planned controlled implosions implemented by Jack Loizeaux. By May 1972 the hotel was completely demolished. … Caesars Atlantic City purchased the land in the late 1970s and utilized it as a parking lot."
 > Traymore Hotel, Wikipedia, accessed 2026-12-20 (reference) <https://en.wikipedia.org/wiki/Traymore_Hotel>
 
-- Years: 1989 · Period: imploded April and May 1972; site a parking lot from the late 1970s · Place: atlantic-city · Basis: stated
+- Years: 1989 · Period: imploded April and May 1972; site a parking lot from the late 1970s · Place: atlantic-city · Basis: inferred
 - To build with: In 1989 leave the old Traymore block at Illinois Avenue and the Boardwalk as flat asphalt parking beside Caesars, with the bulk of the old hotel gone. (buildings, map, vehicles)
 - Data: `{"first_implosion": "1972-04-27", "gone_by": "May 1972", "site_use_after": "Caesars parking lot"}`
-- Note: The page gives the parking lot use as ongoing without dating its end; it says the casino 'intended to develop a hotel there' but did not. It also says most of the site is still a parking lot, which could be out of date for 2025 to 2026. Do not use it for the 'now' era without a newer source.
+- Note: The page gives the parking lot use as ongoing without dating its end; it says the casino 'intended to develop a hotel there' but did not. It also says most of the site is still a parking lot, which could be out of date for 2025 to 2026. Do not use it for the 'now' era without a newer source. The statement about 1989 is an inference from the page's wording.
 
 
 **ARC-018** · landmarks/marlborough-blenheim-demolition · event · high confidence · quote confirmed
@@ -1135,7 +1137,7 @@ In November 2017 work crews dismantled the Taj Mahal's domes, minarets and other
 > Iconic domes, spires removed from ex-Trump Taj Mahal casino, WHYY / Associated Press, 2017-11-04 (journalism) <https://whyy.org/articles/iconic-domes-spires-removed-ex-trump-taj-mahal-casino>
 
 - Years: now · Period: domes removed 2017; Hard Rock opened June 2018; as of 2025 · Place: atlantic-city · Basis: stated
-- To build with: For the present day draw the north-end resort as a plain tower and long podium with Hard Rock branding, not a domed palace. (buildings, signs)
+- To build with: For the present day draw the north-end resort as a plain tower and long podium with a rock-themed brand's look (invent the name and logo), not a domed palace. (buildings, signs)
 - Data: `{"domes_removed": "2017-11", "hard_rock_opened": "2018-06-27"}`
 - Note: Reopening date is from the Wikipedia page for Hard Rock Hotel & Casino Atlantic City; the quoted AP report is the evidence for the removal.
 

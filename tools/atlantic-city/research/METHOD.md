@@ -36,8 +36,9 @@ small visible details matter most (the edge of a boardwalk, the look of a fire h
 
 ## The kit
 
-Run it as `python3 -I /home/user/Sperm-Racer/tools/atlantic-city/research/acdb.py COMMAND …` with the cache
-variable set: `export ACDB_CACHE=/tmp/claude-0/s/398926396856/scratchpad/srccache` (every researcher shares it).
+Run it from the repository root as `python3 -I tools/atlantic-city/research/acdb.py COMMAND …` with the cache
+variable pointing at a folder outside the repository: `export ACDB_CACHE=<a scratch folder>/srccache` (researchers
+working in parallel share one cache).
 
 - `fetch URL --grep "regex" [--ctx 220] [--max 10]`: read only the passages you need. Without `--grep` it prints
   a page of 6000 characters (`--page 2`, `--page 3` for more). Long books and PDFs: always use `--grep`.
@@ -83,7 +84,7 @@ long; find another source.
 
 ## What to hand back
 
-Two files, in `/tmp/claude-0/s/398926396856/scratchpad/acdb_work/`:
+Two files, in the work folder you were given (not in the repository):
 
 - `LANE.jsonl`: the records.
 - `LANE.gaps.md`: what you looked for and could not confirm, and which sources were closed to you. A few lines each.

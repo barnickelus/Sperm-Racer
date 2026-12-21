@@ -4,25 +4,25 @@ Each cell counts the records that name that part of the game (the `systems` fiel
 
 | part of the game | 1927, summer | 1929, late October | 1989, summer | Now (2025 to 2026) |
 | --- | ---: | ---: | ---: | ---: |
-| people.clothes | 17 | 13 | 5 | 2 |
-| people.hair | 4 | - | - | - |
-| people.props | 8 | 6 | 5 | 3 |
-| people.mix | 26 | 24 | 8 | 4 |
-| people.work | 17 | 14 | 6 | 5 |
-| talk | 19 | 15 | 6 | 11 |
-| signs | 39 | 41 | 12 | 40 |
-| shops | 20 | 18 | 2 | 5 |
-| buildings | 49 | 64 | 40 | 28 |
-| piers | 26 | 21 | 7 | 11 |
-| boardwalk | 40 | 35 | 23 | 26 |
-| street | 37 | 38 | 14 | 21 |
-| beach | 21 | 9 | 7 | 4 |
-| vehicles | 28 | 28 | 18 | 25 |
-| audio | 10 | 12 | 4 | 2 |
-| map | 46 | 46 | 35 | 26 |
-| story | 36 | 44 | 21 | 8 |
-| economy | 24 | 27 | 8 | 14 |
-| weather | - | 6 | 1 | - |
-| lighting | 11 | 12 | 4 | 8 |
+| people.clothes | 28 | 22 | 18 | 16 |
+| people.hair | 14 | 9 | 12 | 7 |
+| people.props | 13 | 10 | 16 | 19 |
+| people.mix | 30 | 28 | 35 | 19 |
+| people.work | 20 | 18 | 23 | 18 |
+| talk | 28 | 28 | 41 | 34 |
+| signs | 45 | 54 | 48 | 77 |
+| shops | 25 | 29 | 18 | 26 |
+| buildings | 52 | 73 | 61 | 51 |
+| piers | 29 | 25 | 8 | 13 |
+| boardwalk | 47 | 44 | 43 | 42 |
+| street | 39 | 39 | 27 | 36 |
+| beach | 34 | 22 | 19 | 35 |
+| vehicles | 35 | 32 | 40 | 46 |
+| audio | 14 | 20 | 19 | 18 |
+| map | 48 | 46 | 41 | 32 |
+| story | 42 | 52 | 54 | 25 |
+| economy | 28 | 35 | 49 | 45 |
+| weather | 7 | 14 | 6 | 8 |
+| lighting | 12 | 15 | 10 | 11 |
 
-Thin spots (fewer than 3 records): people.clothes in now, people.hair in 1929, people.hair in 1989, people.hair in now, shops in 1989, audio in now, weather in 1927, weather in 1989, weather in now
+Thin spots (fewer than 3 records): none
