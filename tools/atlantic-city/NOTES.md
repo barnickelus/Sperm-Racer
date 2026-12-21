@@ -7,6 +7,33 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, evening: the lamp shadows that swung
+
+Done
+- The steward sent two iPad pictures from a pier in 1927 at 5:25 and 5:40 pm: "the shadows coming
+  from the light poles, theyre wagging, they're aiming to the left then swing to the right and back
+  to the left", then "Its on all the light poles, it may be time of day dependent. Also, there's a
+  weird sun light flashing on the buildings like fast moving clouds are whizzing by. I think they
+  are both related".
+- Cause: a shadow is a second drawing of the lamp, laid flat along the sun. Every lamp sways a
+  little on the band's beat (the kit's lean, which grows as (height/danceH) squared). All the
+  batches' shadows shared one material, whose danceH was the kit's default of 1, while the lamps'
+  is 88. So each lamp's shadow tip swung about 195 units side to side on every beat, against a
+  shadow about 190 long at 5:30 pm: some 45 degrees each way. The lamp itself sways only about
+  2 units. Fix in `g_sun.js`: one shadow material for each danceH. Of the batches that cast
+  shadows, only the lamps have a danceH other than 1.
+
+Learned
+- The sun's own path is smooth; the shade map and the beat were not the cause. Headless Chromium
+  (SwiftShader) does not show the cast shadows at all, even with the glaze tinted red, so the
+  check was done from the shader's formula, not on film. The steward's iPad is the real test.
+- The beat's lean cycle is about one second, not the eight he saw; I have not explained that.
+  The "flashing on the buildings" is most likely the same swing (every boardwalk lamp's shadow
+  sweeping the boards together), but that is not shown.
+
+Open
+- Ask him whether the shadows hold still now, and whether the flashing on the buildings is gone.
+
 ## 2026-12-21, later: old records in 1927 and 1929
 
 The steward answered the question about public-domain media: "Use the public domain audio, start with 1920s recordings."

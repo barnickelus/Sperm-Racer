@@ -104,14 +104,18 @@
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
   const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','jitney','trolley','groin','wcar','gate','sculpt']);   // (not the land's woods: their ground is not the town's)
+  // (one shadow material for each height things sway from: the kit's lean grows as (height/danceH) squared, so a shadow
+  //  drawn with another batch's danceH sways that much more. A lamp's, at 1 in place of 88, swung its shadow's tip some
+  //  190 units across the ground on every beat.)
   let _sunInst=null;
   function sunCastBatch(b, o){
     if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
-    if(!_sunInst) _sunInst=sunCastMat('inst', {vdecl:'attribute float aGnd;\n', castGround:'aGnd'});
+    const dh=o.danceH||1; if(!_sunInst) _sunInst={};
+    const sm=_sunInst[dh] || (_sunInst[dh]=sunCastMat('inst'+(dh===1?'':'-h'+dh), {vdecl:'attribute float aGnd;\n', castGround:'aGnd', danceH:dh}));
     for(const m of b.all){ const L=m.userData.list||[], g=new Float32Array(m.count);
       for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } if(v.gy!=null){ g[i]=v.gy; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
       m.geometry.setAttribute('aGnd', new T.InstancedBufferAttribute(g,1));
-      const c=new T.InstancedMesh(m.geometry, _sunInst, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
+      const c=new T.InstancedMesh(m.geometry, sm, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
       (m.parent||W.root).add(c); sunCastAdd(c); }
   }
   // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
