@@ -135478,12 +135478,12 @@ const acFocus=(()=>{
   //   moving with whoever casts them; gone under cloud, in fog, at night and indoors.
   // The shaders are this world's own: every surface the kit patched for this world is patched again here, with a program key
   // of its own ('acws-'), so the kit and the race game are untouched.
-  const SUN={ on:false, built:false, ks:0, kc:0, castOn:false, casts:[], twins:[], quad:null, hfT:null, maxH:0, res:512, span:5120, nb:4,
-    rt:[null,null], win:[new T.Vector4(), new T.Vector4()], front:0, band:-1, bd:new T.Vector3(), bc:new T.Vector2(), lastD:new T.Vector3(0,-1,0), lastC:new T.Vector2(1e9,1e9), age:0,
+  const SUN={ on:false, built:false, ks:0, kc:0, castOn:false, casts:[], twins:[], quad:null, hfT:null, maxH:0, nx:0, nz:0, nb:12,
+    rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
     mScene:null, mCam:null, mMat:null, el:0, bad:false };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1/5120,512)}, acwShK:{value:new T.Vector4(0,0,0,0)} };
-  const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3(), _sunF=new T.Vector3();
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)} };
+  const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
   const SUN_SAND=`float acwSandY(vec2 p){ if(p.y<${MAP.BW_Z1.toFixed(1)}) return 16.0;
@@ -135499,12 +135499,13 @@ const acFocus=(()=>{
   #define BW_L acwL
   #define cameraPosition acwCam
   float acwNear(float a, float b){ return 1.0-smoothstep(a,b,distance(vSW,acwCam)); }
-  float acwSd(vec2 uv){ vec4 t=texture2D(acwShT,uv); return (t.r*65280.0+t.g*255.0)*0.0625-64.0; }
-  float acwShadeRaw(vec3 p){ vec2 uv=(p.xz-acwShW.xy)*acwShW.z;
-    if(acwShK.z<0.5 || uv.x<0.0 || uv.y<0.0 || uv.x>1.0 || uv.y>1.0) return 0.0;
-    vec2 f=uv*acwShW.w-0.5, i=floor(f); f-=i; vec2 b=(i+0.5)/acwShW.w; float o=1.0/acwShW.w;
-    float S=mix(mix(acwSd(b),acwSd(b+vec2(o,0.0)),f.x), mix(acwSd(b+vec2(0.0,o)),acwSd(b+vec2(o,o)),f.x), f.y);
-    vec2 e=min(uv,1.0-uv); return smoothstep(-2.5,2.5,S-p.y)*smoothstep(0.0,0.08,min(e.x,e.y)); }
+  // (acwShW: the map's corner, x and z, and its size in spots; a spot is one cell of the height field)
+  float acwSd(vec2 i){ vec4 t=texture2D(acwShT,(i+0.5)/acwShW.zw); return (t.r*65280.0+t.g*255.0)*0.0625-64.0; }
+  float acwShadeRaw(vec3 p){ vec2 q=(p.xz-acwShW.xy)/${HF.C.toFixed(1)}, e=min(q,acwShW.zw-q);
+    if(acwShK.z<0.5 || e.x<1.0 || e.y<1.0) return 0.0;
+    vec2 f=q-0.5, i=floor(f), o=vec2(1.0,0.0); f-=i;
+    float S=mix(mix(acwSd(i),acwSd(i+o.xy),f.x), mix(acwSd(i+o.yx),acwSd(i+o.xx),f.x), f.y);
+    return smoothstep(-2.5,2.5,S-p.y)*smoothstep(1.0,20.0,min(e.x,e.y)); }
   float acwShade(vec3 p, vec3 N){ if(acwShK.x<0.002) return 0.0; return acwShadeRaw(p+N*vec3(6.0,3.0,6.0))*acwShK.x; }
 `;
   // in a shadow (the second drawing of a caster): flattened onto its ground along the sun. g: the ground's height, or for
@@ -135598,15 +135599,17 @@ const acFocus=(()=>{
 
   // ---------- SHADE: how high the buildings' shade reaches over each spot ----------
   // The town's roofs (the ground's height field, roofs only: the beach's umbrellas, tents and stands cast their own shapes) go
-  // up to the graphics card once. A pass then walks from every spot of a square ahead of the lens toward the sun, and keeps the
-  // highest line of sight over a roof: below that line the spot is in shade. The square (512 by 512 spots of 10 units) is
-  // worked out again when the sun has moved a quarter of a degree or the lens has gone well on, a quarter of it each frame, into
-  // a second map that takes over when it is whole.
+  // up to the graphics card once. A pass then walks from every spot of the town toward the sun, and keeps the highest line of
+  // sight over a roof: below that line the spot is in shade. It is worked out again when the sun has moved a quarter of a
+  // degree, a strip of it each frame, into a second map that takes over when it is whole.
+  // The map is the whole town's and lies still, its spots the height field's own cells. It was once a square that went along
+  // with the lens: its border swept over the town, and on a tablet, whose spots (13.3 units) did not fit the 10 it moved by,
+  // the walls were read from other places each time, so that sun and shade flashed over them as the bird flew.
   const SUN_MARCH_VS='varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
   const SUN_MARCH_FS=`precision highp float;
   uniform sampler2D tH; uniform vec4 uHF, uWin; uniform vec3 uD; uniform float uMax; varying vec2 vUv;
   float H(vec2 p){ vec2 uv=(p-uHF.xy)*uHF.zw; if(uv.x<0.0 || uv.y<0.0 || uv.x>1.0 || uv.y>1.0) return 0.0; vec4 t=texture2D(tH,uv); return (t.r*65280.0+t.g*255.0)*0.0625; }
-  void main(){ vec2 p=uWin.xy+vUv*uWin.z; float S=-64.0, t=10.0, dt=5.0;
+  void main(){ vec2 p=uWin.xy+vUv*uWin.zw; float S=-64.0, t=10.0, dt=5.0;
     for(int i=0;i<110;i++){ float tt=t*uD.z; if(tt>uMax) break; float h=H(p+uD.xy*t); if(h>0.0) S=max(S,h-tt); t+=dt; dt=min(dt*1.04,60.0); }
     float e=clamp((S+64.0)*16.0,0.0,65535.0), hi=floor(e/256.0); gl_FragColor=vec4(hi/255.0,(e-hi*256.0)/255.0,0.0,1.0); }`;
   function sunMaps(){
@@ -135618,29 +135621,27 @@ const acFocus=(()=>{
     if(SUN.hfT) SUN.hfT.dispose();
     const t=new T.DataTexture(a, nx, nz, T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true;
     SUN.hfT=t; SUN.maxH=mx;
-    SUN.res=W.quality<0.8 ? 384 : 512;
-    for(let i=0;i<2;i++){ const r=SUN.rt[i]; if(r && r.width===SUN.res) continue; if(r) r.dispose();
-      const n=new T.WebGLRenderTarget(SUN.res, SUN.res, {format:T.RGBAFormat, type:T.UnsignedByteType, minFilter:T.NearestFilter, magFilter:T.NearestFilter, depthBuffer:false, stencilBuffer:false});
+    SUN.nx=nx; SUN.nz=Math.min(nz, Math.ceil((3600-HF.Z0)/HF.C)); SUN.nb=W.quality<0.8 ? 20 : 12;   // (past the piers' ends is only sea)
+    for(let i=0;i<2;i++){ const r=SUN.rt[i]; if(r && r.width===SUN.nx && r.height===SUN.nz) continue; if(r) r.dispose();
+      const n=new T.WebGLRenderTarget(SUN.nx, SUN.nz, {format:T.RGBAFormat, type:T.UnsignedByteType, minFilter:T.NearestFilter, magFilter:T.NearestFilter, depthBuffer:false, stencilBuffer:false});
       n.texture.generateMipmaps=false; SUN.rt[i]=n; }
     if(!SUN.mScene){ SUN.mScene=new T.Scene(); SUN.mCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
       SUN.mMat=new T.ShaderMaterial({vertexShader:SUN_MARCH_VS, fragmentShader:SUN_MARCH_FS, depthTest:false, depthWrite:false,
         uniforms:{tH:{value:null}, uHF:{value:new T.Vector4()}, uWin:{value:new T.Vector4()}, uD:{value:new T.Vector3()}, uMax:{value:0}}});
       const q=new T.Mesh(new T.PlaneGeometry(2,2), SUN.mMat); q.frustumCulled=false; SUN.mScene.add(q); }
-    const U=SUN.mMat.uniforms; U.tH.value=t; U.uHF.value.set(HF.X0, HF.Z0, 1/(nx*HF.C), 1/(nz*HF.C)); U.uMax.value=mx+8;
-    SUNU.acwShT.value=null; SUNU.acwShK.value.z=0; SUN.band=-1; SUN.lastC.set(1e9,1e9); SUN.age=99;
+    const U=SUN.mMat.uniforms; U.tH.value=t; U.uHF.value.set(HF.X0, HF.Z0, 1/(nx*HF.C), 1/(nz*HF.C)); U.uMax.value=mx+8; U.uWin.value.set(HF.X0, HF.Z0, SUN.nx*HF.C, SUN.nz*HF.C); SUNU.acwShW.value.set(HF.X0, HF.Z0, SUN.nx, SUN.nz);
+    SUNU.acwShT.value=null; SUNU.acwShK.value.z=0; SUN.band=-1; SUN.age=99;
   }
-  // a quarter of the next map, this frame
+  // a strip of the next map, this frame
   function sunMarch(){
-    const R=renderer, rt=SUN.rt[1-SUN.front], n=SUN.res, h=n/SUN.nb, U=SUN.mMat.uniforms;
-    U.uWin.value.set(SUN.bc.x-SUN.span/2, SUN.bc.y-SUN.span/2, SUN.span, 0);
+    const R=renderer, rt=SUN.rt[1-SUN.front], y0=Math.floor(SUN.band*SUN.nz/SUN.nb), y1=Math.floor((SUN.band+1)*SUN.nz/SUN.nb), U=SUN.mMat.uniforms;
     const tanE=Math.max(SUN.bd.y,0.02)/Math.max(Math.hypot(SUN.bd.x,SUN.bd.z),1e-4), hl=Math.hypot(SUN.bd.x,SUN.bd.z)||1;
     U.uD.value.set(SUN.bd.x/hl, SUN.bd.z/hl, tanE);
     const prev=R.getRenderTarget(), ac=R.autoClear;
-    try{ rt.scissor.set(0, SUN.band*h, n, h); rt.scissorTest=true; R.autoClear=false; R.setRenderTarget(rt); R.render(SUN.mScene, SUN.mCam); }
+    try{ rt.scissor.set(0, y0, SUN.nx, y1-y0); rt.scissorTest=true; R.autoClear=false; R.setRenderTarget(rt); R.render(SUN.mScene, SUN.mCam); }
     catch(e){ SUN.bad=true; }
     finally{ rt.scissorTest=false; R.setRenderTarget(prev); R.autoClear=ac; }
-    if(++SUN.band>=SUN.nb){ SUN.band=-1; SUN.front=1-SUN.front; const w=SUN.win[SUN.front]; w.set(SUN.bc.x-SUN.span/2, SUN.bc.y-SUN.span/2, 1/SUN.span, n);
-      SUNU.acwShT.value=SUN.rt[SUN.front].texture; SUNU.acwShW.value.copy(w); SUNU.acwShK.value.z=1; }
+    if(++SUN.band>=SUN.nb){ SUN.band=-1; SUN.front=1-SUN.front; SUNU.acwShT.value=SUN.rt[SUN.front].texture; SUNU.acwShK.value.z=1; }
   }
 
   // ---------- EACH FRAME ----------
@@ -135679,15 +135680,9 @@ const acFocus=(()=>{
       tw.u.acwBG.value=b.k==='sand' ? -1000+b.y : b.y;
       const fade=1-sm(250,900,r.y-b.y), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
       for(const [s,c] of tw.parts){ c.visible=vis && sunVisible(s); c.matrixWorld.copy(s.matrixWorld); } }
-    // the shade map: start a new one when the sun or the lens has moved on; go on with one begun
+    // the shade map: start a new one when the sun has moved on; go on with one begun
     if(SUN.bad || SUN.ks<0.002 && SUN.band<0) return;
-    if(SUN.band<0){
-      camera.getWorldDirection(_sunF); _sunF.y=0; if(_sunF.lengthSq()<1e-6) _sunF.set(0,0,-1); _sunF.normalize();
-      const cx=Math.round((camera.position.x+_sunF.x*SUN.span*0.3)/10)*10, cz=Math.round((camera.position.z+_sunF.z*SUN.span*0.3)/10)*10;
-      SUN.age+=dt;
-      const moved=Math.hypot(cx-SUN.lastC.x, cz-SUN.lastC.y)>SUN.span*0.125, turned=d.dot(SUN.lastD)<0.9999905;
-      if(moved || turned || SUN.age>12){ SUN.bc.set(cx,cz); SUN.bd.copy(d); SUN.lastC.set(cx,cz); SUN.lastD.copy(d); SUN.age=0; SUN.band=0; }
-    }
+    if(SUN.band<0){ SUN.age+=dt; if(d.dot(SUN.lastD)<0.9999905 || SUN.age>12){ SUN.bd.copy(d); SUN.lastD.copy(d); SUN.age=0; SUN.band=0; } }
     if(SUN.band>=0) sunMarch();
   }
   // ---------- music from places ----------

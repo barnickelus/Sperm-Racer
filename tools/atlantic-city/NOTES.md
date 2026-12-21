@@ -7,6 +7,32 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-21, night: the sunlight that flashed on the buildings
+
+Done
+- The steward said "Put live. Also solve the sunlight /cloud/building anomaly if you haven't
+  already". The lamp-shadow fix and the thirteen records went live (168dac1; the live page matched
+  the build and started with no errors). This fix came after that push.
+- Cause: the buildings' shade was worked out for a square of town ahead of the lens, made again
+  about every 0.6 s and moved with the view. On a tablet the square had 384 spots of 13.3 units
+  but moved in steps of 10, so the walls were read from other places each time. With the sun held
+  still, 1 to 11% of wall spots inside the square flipped between sun and shade at each update,
+  most in the early afternoon. On a desktop (spots of 10) none did. On both, the square's border
+  also swept over the town, and buildings beyond it had no shade at all.
+- Fix in `g_sun.js`: one map of the whole town that lies still, its spots the height field's own
+  12-unit cells, made in 20 strips on a tablet (12 on a desktop). With the bird moving and the sun
+  still, flips went from 5 to 10% of wall spots an update to 0. Four years checked, no shader errors.
+- Cost: a strip took about the same as before in software drawing (11.7 ms against 11.9), but
+  there are five times as many to a map on a tablet. Not measured on a real phone or tablet.
+
+Learned
+- Test shadows and shade with touch on (`hasTouch`, `isMobile`): W.quality is 0.55 there and
+  1 on a desktop, and this fault existed only at 0.55.
+
+Open
+- Far buildings now have shade where they had none, so the distance is a little darker early
+  and late in the day. Ask him how it looks, and whether the iPad runs as smoothly as before.
+
 ## 2026-12-21, evening: thirteen more records, waltzes and dance bands
 
 Done
@@ -47,12 +73,12 @@ Done
   shadows, only the lamps have a danceH other than 1.
 
 Learned
-- The sun's own path is smooth; the shade map and the beat were not the cause. Headless Chromium
-  (SwiftShader) does not show the cast shadows at all, even with the glaze tinted red, so the
-  check was done from the shader's formula, not on film. The steward's iPad is the real test.
+- The sun's own path is smooth. (Corrected later the same night: this entry first said headless
+  Chromium does not draw the cast shadows. It does. The lamps filmed were standing in the hotels'
+  shade, where the game casts none. Filmed in the sun on the pier, the old version shows the fan
+  of shadows and the fixed one a still shadow.)
 - The beat's lean cycle is about one second, not the eight he saw; I have not explained that.
-  The "flashing on the buildings" is most likely the same swing (every boardwalk lamp's shadow
-  sweeping the boards together), but that is not shown.
+  The "flashing on the buildings" was a separate fault: see the entry above.
 
 Open
 - Ask him whether the shadows hold still now, and whether the flashing on the buildings is gone.
