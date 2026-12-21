@@ -305,11 +305,11 @@ const acAir=(()=>{
     const au=W.au; if(!au || A) return;
     try{
       A={noise:au.nb,engines:[]};
-      A.bus=gain(0); A.bus.connect(au.out);
+      A.bus=gain(0); A.bus.connect(au.out); A.echo=gain(.6); A.bus.connect(A.echo); acPlace.send(A.echo);
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out);
+      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
@@ -423,7 +423,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=acCasting.profile(actor,drives,take.text);
+    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -441,7 +441,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=acCasting.profile(actor,drives,text);
+    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -523,7 +523,7 @@ const acAir=(()=>{
           if(rnd()<.06) airBurst(actx,A.bus,A.noise,t+.05,'bandpass',R1(700,1100),7,.03*airGain(bd),.03,.12,pan(dx,dy,dz,bd)); } } }
     // motors on the avenues: the two nearest
     A.roadT-=dt;
-    if(A.roadT<0){ A.roadT=.12; const near=vehicles(r);
+    if(A.roadT<0){ A.roadT=.12; const near=vehicles(r); A.road=near[0] && near[0][2]!=='ev' ? airGain(near[0][0]) : near[0] ? .4*airGain(near[0][0]) : 0;
       for(let i=0;i<2;i++){
         let en=A.engines[i];
         if(!en){ en=A.engines[i]={lp:low(600),g:gain(0),pan:panner(),kind:null,c:null}; chain(en.lp,en.g,en.pan,A.bus); }
@@ -534,7 +534,7 @@ const acAir=(()=>{
         if(!hit || !en.src){ en.g.gain.setTargetAtTime(0,t,.15); en.c=null; continue; }
         const [d,c,,hx,hy,hz]=hit, dx=hx-r.x, dy=hy-r.y, dz=hz-r.z;
         if(en.c!==c){ en.c=c; en.boom=!old && kind!=='tram' && kind!=='trolley' && airChance(Math.round(hx*7+hz))()<.22; en.beat=t+.1; }   // (a car in four or five with its stereo up)
-        en.src.playbackRate.setTargetAtTime(kind==='trolley'?.62:kind==='tram'?.55:kind==='v8'?.75+.3*(c.sp||55)/70:kind==='ev'?.8+.4*(c.sp||55)/70:(old?.8:.85)+.45*(c.sp||55)/70,t,.2);
+        en.src.playbackRate.setTargetAtTime(kind==='trolley'?.62:kind==='tram'?.55:kind==='v8'?.75+.3*(c.v??c.sp??55)/70:kind==='ev'?.8+.4*(c.v??c.sp??55)/70:(old?.8:.85)+.45*(c.v??c.sp??55)/70,t,.2);
         en.g.gain.setTargetAtTime((kind==='old'?.2:kind==='v8'?.2:kind==='ev'?.09:kind==='tram'?.08:.13)*airGain(d*.7),t,.15); en.lp.frequency.setTargetAtTime(airCutoff(d*.6)*(kind==='ev'?2.5:1),t,.15);
         const pn=pan(dx,dy,dz,d); if(en.pan.pan) en.pan.pan.setTargetAtTime(pn,t,.15);
         // its stereo: the bass and the kick come through the doors, heard to about fifty feet and then fast gone (research TRN-063)
@@ -554,6 +554,8 @@ const acAir=(()=>{
   }
   return {init,tick,stop,say,thunder,
     get on(){return !!A;},
+    // (how loud the road and the crowd are where the ear is, 0 to 1: g_noise.js)
+    get road(){return A ? A.road||0 : 0;}, get crowd(){return Math.min(1,M/3);},
     get murmur(){return !!built;},
     get bands(){ const o=scan.out; return [o.near,o.mid,o.far]; },
     get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),near:+scan.out.near.toFixed(2),middle:+Mm.toFixed(2),far:+Mf.toFixed(2),

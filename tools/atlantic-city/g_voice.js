@@ -5,6 +5,8 @@
                  sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
     const roles={'mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
                  'mob:skua':'skuaboss',skua:'skuaboss','fin:leo':'finch','in:pawn':'pawn'};
+    const ways={don:{grain:.5,husk:.12,creak:.4,rest:1.4,tune:-1},sal:{grain:.3,creak:.25,rest:1.15,tune:0},nicky:{grain:0,husk:0,creak:0,rest:.7,tune:2},
+                augie:{grain:.08,rest:1.1,tune:1},skuaboss:{grain:.6,creak:.3,rest:1.05,tune:-1},pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0}};
     let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const packs=new Map(), decoded=new Map(), recent=new Map();
@@ -150,11 +152,13 @@
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
-      if(actor) p=acCasting.profile(actor,v.drives,text);
+      if(actor) p=voiceOver(acCasting.profile(actor,v.drives,text),acPlace.loud);
       else {
         const [size,face,age]=sizes[who];
         // The story's cast keep their own manner: the words move them, but less than a passer-by.
-        p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
+        p=voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6});
+        // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
+        p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
@@ -171,7 +175,7 @@
         v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
         v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
-        (v.pan||v.gain).connect(W.au.out);
+        (v.pan||v.gain).connect(W.au.out); acPlace.send(v.pan||v.gain);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
