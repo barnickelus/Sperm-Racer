@@ -20,8 +20,23 @@ Done
   `research/BUILDING.md` (reworded). The built page does not change.
 - Added `CLAUDE.md` in this folder with the working rules for game sessions, and a short pointer to
   it at the top of the repository.
+- At the steward's word, the same day: the moved entries were taken out of the other project's
+  notes (a short line there says where they went, and its rules now say game work is not logged
+  there), and this notes move was put on main so that new sessions find it. The live page is
+  the same page as before.
+- He asked whether some part of that project could enrich the play and the people (what they do,
+  what they are like, how they behave). Answer given: no code to take, and none wanted, but three
+  of its ideas would suit the game if rebuilt in the game's own files. (1) News that travels:
+  each person holds a few things they have heard, each with how sure they are and who told them,
+  and it passes from person to person along the boards. Today's people already tell 1927 tales
+  with a degree of sureness (`g5_time.js`); nothing yet travels within a day. (2) People who
+  remember the birds: fed or robbed, and they tell their company. (3) A plan for the day that
+  changes when the weather or the news does. Recommended first: news that travels, starting with
+  October 1929. Not built; waiting on his choice.
 
 Open
+- His choice among the three ideas above (news that travels, people who remember the birds, a
+  plan for the day), or none.
 - Still waiting on the steward: the eleven tunes, the heat shimmer and stoop streaks, and the
   accent for the old years (A, B, C or D).
 - Not built yet from the research records: parasols, fur collars on the 1929 coats, taller 1929
