@@ -87,14 +87,17 @@ No more than about 30 hotels ever had a Boardwalk address, even though hotels do
 
 **ARC-007** · hotels/boardwalk/solarium · object · high confidence · quote confirmed
 
-The Blenheim introduced a solarium raised above the Boardwalk-level shops, a deck from which guests looked down on the beach and the passing crowd; its curving arms stretched toward the Boardwalk, and later Atlantic City hotels copied the idea.
+The Blenheim introduced a solarium raised above the Boardwalk-level shops, a deck from which guests looked down on the beach and the passing crowd; its curving arms stretched toward the Boardwalk, and the page says its influence on later Atlantic City hotels was as significant as that of the facade.
 
 > "the gracious solarium above boardwalk level shops. From its deck, the hotel guest could view the beach and the passing boardwalk scene"
 > Blenheim Hotel, Ohio Avenue & Boardwalk (HABS NJ-864), written historical and descriptive data, Historic American Buildings Survey, Library of Congress, written 1970s to 1980s (official) <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
+> also: "whose impact on later Atlantic City hotels was as significant as that of the facade" <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
+> also: "it has curving arms that extend toward the Boardwalk" <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
 
 - Years: 1927, 1929 · Period: 1906 onward; standing 1927 · Place: atlantic-city · Basis: stated
 - To build with: Give boardwalk hotels a shop row at Boardwalk level with a glazed sun deck on top, full of seated guests. (buildings, boardwalk, people.mix)
 - Data: `{"feature": "solarium deck above Boardwalk-level shops"}`
+- Note: The page says the arms of the solarium and sundeck extending towards the Boardwalk have roots in the neighbouring Brighton Casino, so the arms themselves are not new with the Blenheim; what the page calls new is the solarium above the Boardwalk-level shops.
 
 
 **ARC-011** · hotels/chalfonte · fact · high confidence · quote confirmed
@@ -511,14 +514,17 @@ No more than about 30 hotels ever had a Boardwalk address, even though hotels do
 
 **ARC-007** · hotels/boardwalk/solarium · object · high confidence · quote confirmed
 
-The Blenheim introduced a solarium raised above the Boardwalk-level shops, a deck from which guests looked down on the beach and the passing crowd; its curving arms stretched toward the Boardwalk, and later Atlantic City hotels copied the idea.
+The Blenheim introduced a solarium raised above the Boardwalk-level shops, a deck from which guests looked down on the beach and the passing crowd; its curving arms stretched toward the Boardwalk, and the page says its influence on later Atlantic City hotels was as significant as that of the facade.
 
 > "the gracious solarium above boardwalk level shops. From its deck, the hotel guest could view the beach and the passing boardwalk scene"
 > Blenheim Hotel, Ohio Avenue & Boardwalk (HABS NJ-864), written historical and descriptive data, Historic American Buildings Survey, Library of Congress, written 1970s to 1980s (official) <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
+> also: "whose impact on later Atlantic City hotels was as significant as that of the facade" <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
+> also: "it has curving arms that extend toward the Boardwalk" <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj0000/nj0002/data/nj0002data.pdf>
 
 - Years: 1927, 1929 · Period: 1906 onward; standing 1927 · Place: atlantic-city · Basis: stated
 - To build with: Give boardwalk hotels a shop row at Boardwalk level with a glazed sun deck on top, full of seated guests. (buildings, boardwalk, people.mix)
 - Data: `{"feature": "solarium deck above Boardwalk-level shops"}`
+- Note: The page says the arms of the solarium and sundeck extending towards the Boardwalk have roots in the neighbouring Brighton Casino, so the arms themselves are not new with the Blenheim; what the page calls new is the solarium above the Boardwalk-level shops.
 
 
 **ARC-011** · hotels/chalfonte · fact · high confidence · quote confirmed
@@ -729,7 +735,7 @@ Garden Pier, opened 19 July 1913 in the quieter uptown area, had red-tiled roofs
 
 **ARC-014** · piers/steel-pier · event · high confidence · quote confirmed
 
-By late 1929 the Steel Pier had gained three theatres (1928) and a fourth (1929), a rebuilt, enlarged music hall, and a longer deck: it now reached 1,780 feet into the ocean.
+By the end of 1929 the Steel Pier had gained three theatres (1928) and a fourth (1929), a rebuilt, enlarged music hall, and a longer deck that reached 1,780 feet into the ocean.
 
 > "In 1928, Gravatt added three theaters to the pier … he rebuilt and enlarged the music hall and lengthened the pier to 1,780 feet."
 > Steel Pier (HAER NJ-64), written historical and descriptive data, Historic American Buildings Survey, Library of Congress, 1986 (official) <https://tile.loc.gov/storage-services/master/pnp/habshaer/nj/nj1000/nj1065/data/nj1065data.pdf>
@@ -737,6 +743,7 @@ By late 1929 the Steel Pier had gained three theatres (1928) and a fourth (1929)
 - Years: 1929 · Period: 1928 to 1929 · Place: atlantic-city · Basis: stated
 - To build with: For 1929, lengthen the pier by about 280 ft over 1927 and crowd it with four theatre buildings. (piers, buildings)
 - Data: `{"length_ft": 1780, "theaters_added": "3 in 1928, 1 in 1929"}`
+- Note: The page gives only the year 1929 for the fourth theatre, the rebuilt music hall and the lengthening to 1,780 feet, so they may not all have been finished by late October.
 
 
 **ARC-028** · theatres/boardwalk-facades/apollo · object · medium confidence · quote confirmed

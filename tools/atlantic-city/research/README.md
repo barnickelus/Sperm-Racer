@@ -50,8 +50,9 @@ reference material, like `HISTORY.md`, and may not change the live game.
   researcher's reading of the quote, and the page may itself be wrong. `confidence` is a researcher's judgement, not a
   measure. A sample of claims was read against their quotes by hand (see the numbers below).
 - **The researchers were language models working from web pages.** None of this has been checked by a historian.
-- Pages change. `python3 acdb.py validate records/*.jsonl --recheck` fetches the pages again and re-checks every quote.
-  A page that has since moved or been rewritten shows up as `unreadable` or `fail`.
+- `python3 acdb.py validate records/*.jsonl --recheck` re-checks every quote against the page text the kit has stored in
+  the folder named by `ACDB_CACHE` (not part of the repository; a fresh folder makes the kit fetch every page again).
+  Pages change, so a page that has since moved or been rewritten then shows up as `unreadable` or `fail`.
 
 ## The numbers (assembled 21 December 2026)
 
@@ -78,8 +79,8 @@ How the claims stand: 462 are stated by the page, 172 are an inference the resea
 by the researcher from a picture. Confidence is 219 high, 410 medium and 48 low. 54 records are marked `sensitive`.
 567 are about Atlantic City itself; the rest are state, national or world facts offered as a hint about the town.
 
-Hand checks (`CHECKS.md`): 63 records were read next to their pages. 47 were supported in full, 14 needed a fix and
-2 are weak but labelled. That is more than one in five needing a fix, so assume a similar share of the other 614 has a
+Hand checks (`CHECKS.md`): 69 records were read next to their pages. 50 were supported in full, 17 needed a fix and
+2 are weak but labelled. That is about one in four needing a fix, so assume a similar share of the other 608 has a
 claim that goes a little beyond its page. The checker was the same Claude session, which is not independent custody.
 Three programs also read every record (numbers that are not on the page, inference words, claim sentences with little
 overlap with the page), and 51 build lines were reworded so they no longer tell a builder to put a real name on a sign.

@@ -10,7 +10,7 @@
 
 **MAP-033** · airfield/atlantic-city-airport-1920s · place · medium confidence · quote confirmed
 
-The municipal airfield on Albany Avenue (the airport later called Bader Field) opened on 10 May 1919, was bought by the city from private owners on 8 July 1922, and could not be enlarged because it was hemmed in by the Inland Waterway and a State highway.
+The municipal airfield on Albany Avenue (the airport later called Bader Field) opened on 10 May 1919, was bought by the city from private owners on 8 July 1922, and could not practically be enlarged because it was hemmed in by the Inland Waterway and a State highway.
 
 > "when it was opened on Saturday, May 10, 1919 … 8, 1922, the city purchased the Airport from private owners; … it is surrounded by the Inland … Waterway and a State Highway."
 > The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/download/bookofboardwalka00butl/bookofboardwalka00butl.pdf>
@@ -419,7 +419,7 @@ The Old Turnpike, the first highway into the city (opened about 1870), crossed t
 
 **MAP-033** · airfield/atlantic-city-airport-1920s · place · medium confidence · quote confirmed
 
-The municipal airfield on Albany Avenue (the airport later called Bader Field) opened on 10 May 1919, was bought by the city from private owners on 8 July 1922, and could not be enlarged because it was hemmed in by the Inland Waterway and a State highway.
+The municipal airfield on Albany Avenue (the airport later called Bader Field) opened on 10 May 1919, was bought by the city from private owners on 8 July 1922, and could not practically be enlarged because it was hemmed in by the Inland Waterway and a State highway.
 
 > "when it was opened on Saturday, May 10, 1919 … 8, 1922, the city purchased the Airport from private owners; … it is surrounded by the Inland … Waterway and a State Highway."
 > The Book of the Boardwalk and the Atlantic City Story, Frank M. Butler (Atlantic City: 1954 Association; scan on the Internet Archive), 1952 (enthusiast) <https://archive.org/download/bookofboardwalka00butl/bookofboardwalka00butl.pdf>

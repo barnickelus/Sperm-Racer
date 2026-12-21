@@ -91,9 +91,21 @@ Three small programs read all 677 records. They find candidates for a person to 
   invent the name. TOP-027 was cut back as described above.
 - **Not settled:** the 1990 and 2020 population figures in `HISTORY.md` differ from the pages found (see README.md).
 
+### Round 3: six architecture and map records (seed 20261222)
+
+Architecture and maps had no new records in the second pass, so round 2 did not reach them. Three from each were drawn
+at random, leaving out the ones read in round 1. Result: **3 supported in full, 3 fixed**.
+
+| record | what was checked | result |
+| --- | --- | --- |
+| ARC-033, MAP-014, MAP-036 | Garden Pier's fire, rebuilding and museum dates; the street-naming counts (Butler's 31, 1 and 5 sit in a second quote); the beach-width figures | supported |
+| ARC-007 | the Blenheim's solarium | **fixed**: "later hotels copied the idea" overstated the page, which says the solarium's impact on later hotels was as significant as the facade's. The page also says the solarium's arms have roots in the neighbouring Brighton Casino; that is now in the notes, and two second quotes were added |
+| ARC-014 | the Steel Pier "by late 1929" | **fixed**: the page gives only the year 1929 for the fourth theatre, the rebuilt music hall and the lengthening to 1,780 feet. Now "by the end of 1929", with a note that they may not all have been finished by late October |
+| MAP-033 | the municipal airfield | **fixed**: "could not be enlarged" became "could not practically be enlarged" (Butler: "it has been impractical to enlarge") |
+
 ### What this does not show
 
-63 of 677 records (27 in round 1, 36 new in round 2) have been read next to their pages: 47 held up, 14 were fixed, 2 are
-weak but labelled. The other 614 have had the three programs and nothing more. Treat more than a fifth of them as
-likely to contain a clause that goes a little beyond the page. The checker was the same Claude session that
+69 of 677 records (27 in round 1, 36 new in round 2, 6 in round 3) have been read next to their pages: 50 held up, 17
+were fixed, 2 are weak but labelled. The other 608 have had the three programs and nothing more. Treat about a quarter
+of them as likely to contain a clause that goes a little beyond the page. The checker was the same Claude session that
 organised the research, so this is a careful second reading and not independent custody.
