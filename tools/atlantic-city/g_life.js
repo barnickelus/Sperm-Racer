@@ -173,6 +173,7 @@
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
+    if(q.say==='guard' && townShare('guard')<=0) return;   // (off duty, though still on the stand while you watch: nothing to call out. g_town)
     const tale=townChat(q) || (NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
     const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
     if(q.say==='guard' && W.au) sfxWhistle();

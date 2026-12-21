@@ -69,6 +69,8 @@ Open
 - People vanish at the foot of the boardwalk when they leave the sand (no stairs walked); swimmers
   stand up at once when they leave; people on the boards come and go only out of sight.
 - Rumours are wiped at five in the morning and when the clock is set back; memory is kept.
+- A lifeguard you keep in view past six stays on the stand (people come and go only out of
+  sight); he no longer calls out when off duty.
 - The 1989 title fight is talked of "at the Hall", which the game does not draw in 1989.
 - Real play was tested by stepping the clock by hand, not by a person flying about for an hour.
 - Still waiting on the steward from before: the eleven tunes, the heat shimmer and stoop streaks,
