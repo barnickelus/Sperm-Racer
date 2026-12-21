@@ -553,7 +553,10 @@
       bp+=nn*wd*aSk.w; }`;
   const PPL_VTX=(ink)=>`{
     float hd; vec2 pos=pplWhere(hd);
-    float pose=aMove.w, L=aMove.x, ph=aMove.z;
+    float pose=aMove.w, L=aMove.x, ph=aMove.z, part=aPS.x;
+    // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
+    //  Nearly all of what a person costs is here, and it is paid at every point.)
+    bool pSk=part>9.5, pLeg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5);
     float lnc=floor(fract(aPS.y)*16.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
     float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
     float vv=aMove.y; if(acwGo>0.5){ walk=1.0; vv=aAim.z; d=acwFw*acwMv; }
@@ -571,15 +574,16 @@
     float ftL=0.0, ftR=0.0, toL=0.0, toR=0.0, tout=0.16, wrL=0.0, wrR=0.0, gpL=0.05, gpR=0.05, ptF=0.0, thA=0.0, thM=0.0;
     if(walk>0.5){ float run=smoothstep(40.0,62.0,vv), C=acwStride(vv,aSk.w,old)/aSk.w, b=mix(0.62+0.03*old,0.38,run), c=d/(C*aSk.w)+h2;
       wph=6.28318*fract(c)-1.5708; float sw=sin(wph), cw=cos(wph), H=acwHip(c,C,b,run)-0.3*old;
-      vec4 fL=acwFoot(fract(c),C,b,run), fR=acwFoot(fract(c+0.5),C,b,run); vec2 gL=acwLeg(fL.x,fL.y-H), gR=acwLeg(fR.x,fR.y-H);
-      legL=gL.x; knL=gL.y; legR=gR.x; knR=gR.y; ftL=fL.z-legL-knL; ftR=fR.z-legR-knR; toL=fL.w; toR=fR.w; bodyY=H-19.0; tout=0.09;
+      bodyY=H-19.0; tout=0.09;
+      if(pSk || (pLeg && pLf)){ vec4 f=acwFoot(fract(c),C,b,run); vec2 g=acwLeg(f.x,f.y-H); legL=g.x; knL=g.y; ftL=f.z-legL-knL; toL=f.w; }
+      if(pSk || (pLeg && !pLf)){ vec4 f=acwFoot(fract(c+0.5),C,b,run); vec2 g=acwLeg(f.x,f.y-H); legR=g.x; knR=g.y; ftR=f.z-legR-knR; toR=f.w; }
       thA=0.0155*C; thM=-0.0055*C;                                                                          // (about how far the thighs go, for the cloth over them)
       // (the arms swing against the legs, the forearm a little after the upper arm and the hand after that; wider the brisker
       //  and the livelier, less in age; the shoulder goes with its arm and the hip with its leg; the weight rides over the foot
       //  on the ground, more in the hips of a woman and the shoulders of a man)
       float A=(0.12+0.0095*min(vv,40.0)/sqrt(aSk.w))*(0.7+0.6*vig)*(1.0-0.4*old)*(1.0+0.5*run), e0=0.16+0.12*h1+0.12*old+1.15*run;
-      armL=-sw*A-0.02; armR=sw*A-0.02; elL=-e0-1.25*A*(0.5+0.5*sin(wph-0.45)); elR=-e0-1.25*A*(0.5-0.5*sin(wph-0.45));
-      wrL=-0.45*A*sin(wph-1.0); wrR=0.45*A*sin(wph-1.0); gpL=gpR=mix(0.1+0.12*h3,0.75,run); armZL-=0.05*abs(sw); armZR+=0.05*abs(sw); elZL=0.06; elZR=-0.06;
+      if(pArm){ armL=-sw*A-0.02; armR=sw*A-0.02; elL=-e0-1.25*A*(0.5+0.5*sin(wph-0.45)); elR=-e0-1.25*A*(0.5-0.5*sin(wph-0.45));
+      wrL=-0.45*A*sin(wph-1.0); wrR=0.45*A*sin(wph-1.0); gpL=gpR=mix(0.1+0.12*h3,0.75,run); armZL-=0.05*abs(sw); armZR+=0.05*abs(sw); elZL=0.06; elZR=-0.06; }
       twist=-(0.07+0.24*A)*sw; hipTw=(0.05+0.035*fem)*sw; sway=-(0.5+0.25*fem+0.2*old)*cw; roll=(0.034-0.014*fem+0.02*vig)*cw; lean=0.015+0.0016*vv+0.12*run;
       if(pusher>0.5){ armL=0.18; armR=0.18; armZL=-0.26; armZR=0.26; elL=elR=-1.95; elZL=0.17; elZR=-0.17; gpL=gpR=0.95; wrL=wrR=0.0; twist*=0.3; lean+=0.07; } }
     float sit=step(1.5,pose)*step(pose,2.5);
@@ -611,7 +615,8 @@
     // takes it up again: the shape of a waiting crowd is in this. (The numbers put the wrist and the elbow where they
     // belong on the body: solved once, by a program. A woman's bag hangs from the left hand, so that hand is left alone.)
     if(still>0.5 && aSk.w>0.75){ float hs=fract(h1*7.77+h2*3.31+h3*1.7), on=smoothstep(-0.12,0.12,sin(uT*(0.13+0.09*h2)+ph*41.0)+0.45), bag=fem*step(h1,0.34), oL=on*(1.0-bag);
-      if(hs<0.2-0.12*fem){ armL=mix(armL,0.47,on); armR=mix(armR,0.47,on); armZL=mix(armZL,-0.14,on); armZR=mix(armZR,0.14,on); elL=mix(elL,-0.05,on); elR=mix(elR,-0.08,on); elZL=mix(elZL,0.83,on); elZR=mix(elZR,-0.86,on); gpL=gpR=mix(0.05,0.6,on); shrug-=0.12*on; }
+      if(!pArm){ if(hs<0.2-0.12*fem) shrug-=0.12*on; else if(hs>=(fem>0.5 ? 0.46 : 0.64) && hs<0.78) lean-=0.02*oL; }
+      else if(hs<0.2-0.12*fem){ armL=mix(armL,0.47,on); armR=mix(armR,0.47,on); armZL=mix(armZL,-0.14,on); armZR=mix(armZR,0.14,on); elL=mix(elL,-0.05,on); elR=mix(elR,-0.08,on); elZL=mix(elZL,0.83,on); elZR=mix(elZR,-0.86,on); gpL=gpR=mix(0.05,0.6,on); shrug-=0.12*on; }
       else if(hs<0.46){ armR=mix(armR,0.19,on); armZR=mix(armZR,0.66,on); elR=mix(elR,-1.52,on); elZR=mix(elZR,-1.2,on); gpR=mix(gpR,0.35,on); wrR=0.5*on;
         if(hs>0.36){ armL=mix(armL,0.19,oL); armZL=mix(armZL,-0.66,oL); elL=mix(elL,-1.52,oL); elZL=mix(elZL,1.2,oL); gpL=mix(gpL,0.35,oL); wrL=0.5*oL; } }
       else if(hs<0.64 && fem<0.5){ armR=mix(armR,0.27,on); armZR=mix(armZR,0.28,on); elR=mix(elR,-0.92,on); elZR=mix(elZR,-0.51,on); gpR=mix(gpR,0.9,on);
@@ -710,9 +715,9 @@
       shrug+=0.42*soak; lean+=0.07*soak; headP+=0.15*soak;
       if(h3>0.62){ armL=mix(armL,-2.75,soak); elL=mix(elL,-1.85,soak); armZL=mix(armZL,-0.25,soak); elZL=mix(elZL,0.0,soak); gpL=mix(gpL,-0.1,soak); } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb);
-    vec3 p=bp, n=hn; float part=aPS.x, bend=0.0;
+    vec3 p=bp, n=hn; float bend=0.0;
     // the air round this one, in its own frame: the breeze, and the air of its own walking (which comes from in front)
-    vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float wm=min(length(wl),1.5); vec2 wdir=wl/max(length(wl),1e-4);
+    vec2 wdir=vec2(0.0); float wm=0.0; if(pSk || part<0.5 || (part>4.5 && part<5.5)){ vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float w1=length(wl); wm=min(w1,1.5); wdir=wl/max(w1,1e-4); }
     if(show<0.5) p=vec3(0.0,26.0,0.0);
     else if(opt>23.5 && bp.y>48.6){ vec2 ax=vec2(${UMB_AT[0].toFixed(2)},${UMB_AT[1].toFixed(2)}); float ur=length(bp.xz-ax); p.xz=ax+(bp.xz-ax)*mix(0.12,1.0,umb); p.y-=(1.0-umb)*0.7*ur; }   // (it opens)
     if(part<4.5 || part>5.5){ p.x*=bw; p.z*=1.0+(bw-1.0)*0.6; }
