@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
 const source=read('g_air.js'), plain=source.split('\nconst acAir=')[0];
 assert(read('../../atlantic-city.html').includes(source.trim()),'Rebuild after editing g_air.js');
-const air=vm.runInNewContext(plain+'\n({airEar,airBands,airBed,airWind,airRush,airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airFoghorn,airHorn,airSlots})',{});
+const air=vm.runInNewContext(plain+'\n({airEar,airBands,airBed,airWind,airRush,airGain,airCutoff,airChance,airBabble,airWaves,airGull,airMotor,airBurst,airWave,airCry,airStep,airKlaxon,airFoghorn,airHorn,airSlots,airMotorOf,airPatter,airCrack,airClang,airRivet,airThump,airTramChime})',{});
 const rules=[];
 const rule=(sentence,holds)=>{ rules.push(sentence); assert(holds,'Broken rule: '+sentence); };
 const dB=v=>20*Math.log10(v), sr=24000;
@@ -143,6 +143,24 @@ rule('A later motor is a smooth hum: its loudness swings less than half as far.'
 rule('Both motors loop without a click and neither clips.',
   closes(old) && closes(late) && old.every(v=>Math.abs(v)<3) && late.every(v=>Math.abs(v)<1.2) && old.length===Math.round(sr*1.6));
 
+// ---- the later motors by year, and the radio's patter ----
+const v8=air.airMotorOf(sr,'v8',3), ev=air.airMotorOf(sr,'ev',3);
+const centroid=x=>{ let lo=0,hi=0,p1=0,p2=0; for(let i=1;i<x.length;i++){ const d=x[i]-x[i-1]; hi+=d*d; lo+=x[i]*x[i]; } return Math.sqrt(hi/Math.max(1e-12,lo))*sr/(2*Math.PI); };
+const [v8Rate,v8Depth]=pulse(v8);
+rule('The 1989 motor is an eight burbling: its 38 firings a second come in uneven groups, so it lopes eight to thirteen times a second, and it is lower in tone than the plain later hum.',
+  v8Rate>=8 && v8Rate<=13 && v8Depth>.3 && centroid(v8)<.5*centroid(late));
+rule('Today\'s car is hardly a motor: tyres and a whine, smooth, and quieter than the later hum.',
+  pulse(ev)[1]<.3 && rms(ev)<.8*rms(late));
+rule('Both new motors loop without a click and neither clips.',closes(v8) && closes(ev) && v8.every(v=>Math.abs(v)<1.5) && ev.every(v=>Math.abs(v)<1));
+const calm=air.airPatter(sr,8,5,0), hot=air.airPatter(sr,8,5,1);
+// syllables: rises of the 10 ms strength out of a dip; pauses: stretches of 150 ms or more near silence
+function talk(x){ const n=Math.round(sr*.01), e=[]; for(let a=0;a+n<=x.length;a+=n) e.push(rms(x,a,a+n)); const top=Math.max(...e);
+  let syl=0, up=false, quiet=0, run=0, voiced=0; for(const v of e){ if(v>top*.25){ voiced++; if(!up){ syl++; up=true; } run=0; } else { if(v<top*.12) up=false; run++; if(run===15) quiet++; } }
+  let peak=0; for(const v of x) peak=Math.max(peak,Math.abs(v)); return {rate:syl/(voiced*.01), pauses:quiet, peak}; }
+const tc=talk(calm), th=talk(hot);
+rule('The announcer on the radio is a voice without words: four to eight syllables a second in runs with breaths between, quicker when the play is on, never clipping.',
+  tc.rate>=3.5 && tc.rate<=8.5 && th.rate>tc.rate && tc.pauses>=2 && tc.peak<=.81 && th.peak<=.81);
+
 // ---- sounds made on the spot. A stand-in for the browser's sound engine that
 // writes down what was started, stopped and joined.
 function engine(){
@@ -166,12 +184,20 @@ for(const [name,play] of Object.entries({
   klaxon:e=>air.airKlaxon(e.ctx,e.dest,1,.2,0),
   foghorn:e=>air.airFoghorn(e.ctx,e.dest,1,.07,.5),
   horn:e=>air.airHorn(e.ctx,e.dest,1,.2,0),
-  slots:e=>air.airSlots(e.ctx,e.dest,1,.1,.5)})){
+  slots:e=>air.airSlots(e.ctx,e.dest,1,.1,.5),
+  crack:e=>air.airCrack(e.ctx,e.dest,e.noise,1,.3,0),
+  clang:e=>air.airClang(e.ctx,e.dest,1,.1,0),
+  rivet:e=>air.airRivet(e.ctx,e.dest,e.noise,1,.1,0,2.5),
+  thump:e=>air.airThump(e.ctx,e.dest,1,.1,0),
+  chime:e=>air.airTramChime(e.ctx,e.dest,1,.1,0,true)})){
   const e=engine(); play(e); made[name]=e.log;
 }
 rule('Every sound that is started is also stopped, so none is left running: a wave within 12 seconds, the foghorn within three, a footfall, horn or coin within one and a half.',
   Object.values(made).every(l=>l.started.length>0 && l.started.length===l.stopped && l.toDest>0) &&
   made.wave.longest<12 && made.foghorn.longest<=3 && ['step','klaxon','horn','slots'].every(k=>made[k].longest<=1.5));
+rule('The radio\'s and the town\'s new sounds stop as surely: a bat\'s crack, a stereo\'s thump and a tram\'s chime within a second, steel\'s ring within three, a riveter\'s rattle within its own three seconds.',
+  ['crack','thump','chime','clang','rivet'].every(k=>made[k].started.length>0 && made[k].started.length===made[k].stopped && made[k].toDest>0) &&
+  made.crack.longest<=1 && made.thump.longest<=1 && made.chime.longest<=1 && made.clang.longest<=3 && made.rivet.started.length>=30 && Math.max(...made.rivet.started)-1<=3);
 rule('A wave is three sounds in turn (the swell, the break, the foam drawing back); a leather heel adds a click to the plank’s knock.',
   made.wave.started.length===3 && made.wave.started[0]<made.wave.started[1] && made.wave.started[1]<made.wave.started[2] && made.step.started.length===3);
 

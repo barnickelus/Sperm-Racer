@@ -28,7 +28,7 @@
         for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.6, R:440, h:[9,23.75]});
       } else if(W.era==='1929'){   // (late October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
         if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.6, R:1300, hall:1500, h:[19,24.5], night:1.2, sync:true});
-        for(const p of shops('LUNCHEONETTE', shopY, shopZ)) at('radio29', p, {lvl:0.55, R:380, h:[7,22]});
+        // (the radio on the lunch counter is the radios' own now: g_radio.js)
         for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});   // upstairs, the window open
       } else if(W.era==='1989'){
         for(const x of [300, -900, -3600, 4600]) at('lounge89', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
@@ -43,7 +43,7 @@
       // two tunes must not play over each other: of two places closer than this, the one named first keeps its music
       return P.filter((q,i)=>!P.slice(0,i).some(o=>Math.hypot(o.x-q.x, o.z-q.z)<320));
     }
-    function hourK(h){ const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
+    function hourK(h){ if(Array.isArray(h[0])) return Math.max(...h.map(hourK)); const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
     function fall(d,R){ const r=R*0.16; return Math.pow(r/(r+Math.max(0,d-40)),1.1)*(1-sm(R*0.72,R,d)); }
     function cutoff(d,R,hall){ const c=clamp(1-d/R,0,1); return Math.min(hall ? hall*(1+2*sm(320,90,d)) : 16000, 450*Math.pow(16000/450, Math.pow(c,1.3))); }   // (close by, the doors are open)
 
@@ -112,7 +112,10 @@
     }
     function reset(){ if(srcs) for(const s of srcs) quit(s, true); srcs=null; }
     function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
-    return { tick, reset, stop,
+    return { tick, reset, stop, shops, hourK,
+      // (for the radios, g_radio.js: a piece is fetched when wanted and kept while it is)
+      need(piece){ if(!PIECES[piece]) return null; wantT.set(piece, W.t); load(piece); return bufs.get(piece)||null; },
+      length(piece){ return PIECES[piece] ? PIECES[piece].L : 0; },
       // the placed music takes over from the old band out of doors, unless the files cannot be had (opened from disk, or offline)
       get placed(){ return !(tried>=2 && got===0 && bad.size>=2); },
       get status(){ return Object.assign({sources:srcs?srcs.length:0, pieces:bufs.size, heard:(srcs||[]).filter(s=>s.live).map(s=>s.piece+' '+Math.round(s.d))}, stat); },

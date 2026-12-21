@@ -125453,6 +125453,7 @@ const ACW=(function(){
     A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
+    acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
     acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
     let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
@@ -125475,7 +125476,7 @@ const ACW=(function(){
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
   // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
   // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
@@ -131980,6 +131981,102 @@ function airSlots(ctx,dest,t,level,pan){
   g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level,a+.004); g.gain.setTargetAtTime(0,a+.01,.035); o.connect(g); g.connect(lp); o.start(a); o.stop(a+.3); }
 }
 
+// ---- the later motors, by year (looped like airMotor) ----
+// 1989: an eight-cylinder rolling at a walking pace, about 38 firings a second
+// grouped unevenly in pairs, so it burbles and lopes, low and round. Today: hardly
+// a motor at all: tyres hissing on the road, a faint electric whine over them.
+function airMotorOf(sr,kind,seed){
+ if(kind==='old' || kind==='new') return airMotor(sr,kind==='old',seed);
+ const chance=airChance(seed||13);
+ if(kind==='v8'){
+  const fire=38, cyc=8/fire, cycles=Math.round(2/cyc), n=Math.round(sr*cyc*cycles), x=new Float32Array(n);
+  const gap=[1.18,.82,1.1,.9,1.2,.8,1.06,.94];   // (the lope: each pair of firings a little uneven, the same every turn)
+  let at=0;
+  for(let c=0;c<cycles;c++) for(let k=0;k<8;k++){
+   const a=(k===0||k===4 ? 1 : .7+.12*chance()), i0=Math.floor(at), len=Math.round(sr*.05); let lp=0;
+   for(let i=0;i<len;i++){ const o=(i0+i)%n, t=i/sr; lp+=.08*((chance()*2-1)-lp);
+    x[o]+=a*(.55*Math.sin(2*Math.PI*58*t)*Math.exp(-t/.022)+lp*1.1*Math.exp(-t/.006)+.18*Math.sin(2*Math.PI*176*t)*Math.exp(-t/.01)); }
+   at+=sr*cyc/8*gap[k];
+  }
+  return x;
+ }
+ // 'ev': the tyres' hiss rolling a little in strength, the whine of the drive, and a low hum under them
+ const n=Math.round(sr*2), x=new Float32Array(n); let lp=0, lp2=0; const c=1-Math.exp(-2*Math.PI*1400/sr), c2=1-Math.exp(-2*Math.PI*300/sr);
+ for(let i=0;i<n;i++){ const t=i/sr, w=chance()*2-1; lp+=c*(w-lp); lp2+=c2*(lp-lp2);
+  x[i]=.55*(lp-lp2)*(1+.25*Math.sin(2*Math.PI*t))+.035*Math.sin(2*Math.PI*520*t)+.02*Math.sin(2*Math.PI*1040*t)+.06*Math.sin(2*Math.PI*49.5*t); }
+ const f=Math.round(sr*.1); for(let i=0;i<f;i++){ const u=i/f; x[i]=x[i]*u+x[n-f+i]*(1-u); }
+ return x.subarray(0,n-f);
+}
+
+// ---- a voice on the radio that is not words: an announcer's patter ----
+// Syllables of a man's voice, five or six a second (seven when the play is hot),
+// in runs of one to three seconds with breaths between, the pitch falling across
+// each run and lifting with the excitement. Through a radio and a window it is the
+// sound of a ballgame or the news without a word to be made out. heat: 0 calm to 1.
+function airPatter(sr,seconds,seed,heat){
+ const chance=airChance(seed||17), n=Math.round(sr*seconds), x=new Float32Array(n), h=Math.max(0,Math.min(1,heat||0));
+ const V=[[730,1090],[270,2290],[300,870],[530,1840],[570,840],[660,1720],[440,1020]];
+ // two-pole resonators, one for each formant
+ const res=(f,bw)=>{ const r=Math.exp(-Math.PI*bw/sr), th=2*Math.PI*f/sr; return [2*r*Math.cos(th),-r*r,(1-r)*1.6]; };
+ let i=Math.round(sr*(.05+.2*chance())), ph=0;
+ const st=[0,0,0,0,0,0];
+ while(i<n){
+  const run=sr*(1+2*chance())*(1-.3*h), end=Math.min(n,i+run), f0a=(118+30*h)*(1+.08*chance()), rate=(5+1.1*chance()+1.6*h);
+  for(let s=i;s<end;){
+   const syl=Math.round(sr/rate*(.75+.5*chance())), v=V[Math.floor(chance()*V.length)], cons=chance()<.55, A=[res(v[0],90),res(v[1],120),res(2500,200)];
+   for(let k=0;k<syl && s+k<n;k++){
+    const t=k/sr, u=(s+k-i)/run, f0=f0a*(1.06-.16*u)*(1+.05*Math.sin(2*Math.PI*3*t)), env=Math.min(1,t/.015)*Math.min(1,(syl-k)/sr/.04);
+    ph+=f0/sr; if(ph>=1) ph-=1; const src=(ph<.12 ? 1-ph/.12 : 0)-.12;   // (a glottal pulse: a short push, then quiet)
+    let y=0;
+    for(let j=0;j<3;j++){ const [a1,a2,g]=A[j], v0=g*src+a1*st[2*j]+a2*st[2*j+1]; st[2*j+1]=st[2*j]; st[2*j]=v0; y+=v0*(j===0?1:j===1?.7:.25); }
+    if(cons && t<.035) y+=(chance()*2-1)*.35*(1-t/.035);   // (the consonant before the vowel)
+    x[s+k]+=y*env*(.8+.4*h);
+   }
+   s+=syl;
+  }
+  i=Math.round(end+sr*(.18+.5*chance())*(1-.5*h));
+ }
+ let pk=0; for(let k=0;k<n;k++) pk=Math.max(pk,Math.abs(x[k])); if(pk>0) for(let k=0;k<n;k++) x[k]*=.8/pk;
+ return x;
+}
+// The crack of the bat as the radio carries it: a sharp tick and a short wooden knock.
+function airCrack(ctx,dest,noise,t,level,pan){
+ airBurst(ctx,dest,noise,t,'highpass',2600,.7,level,.001,.012,pan);
+ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(1180,t); o.frequency.exponentialRampToValueAtTime(820,t+.05);
+ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.7*level,t+.002); g.gain.setTargetAtTime(0,t+.004,.018); o.connect(g);
+ if(pan!=null && ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(dest); } else g.connect(dest);
+ o.start(t); o.stop(t+.25);
+}
+// Steel: a beam set down on beams, ringing a moment (its partials not in tune with one another).
+function airClang(ctx,dest,t,level,pan){
+ const g=ctx.createGain(); g.gain.value=1;
+ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; g.connect(p); p.connect(dest); } else g.connect(dest);
+ for(const [hz,a,d] of [[410,1,.5],[1133,.6,.35],[2011,.35,.2],[2870,.2,.12]]){ const o=ctx.createOscillator(), e=ctx.createGain(); o.frequency.value=hz*(.97+.06*Math.random());
+  e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(level*a,t+.003); e.gain.setTargetAtTime(0,t+.005,d); o.connect(e); e.connect(g); o.start(t); o.stop(t+d*5); }
+}
+// A riveter at work on a steel frame: a rattle of blows, fifteen or so a second, for a second or three.
+function airRivet(ctx,dest,noise,t,level,pan,dur){
+ const n=Math.round(Math.max(.4,Math.min(3,dur||1.5))*15);
+ for(let i=0;i<n;i++) airBurst(ctx,dest,noise,t+i/15*(1+.04*(Math.random()-.5)),'bandpass',2400+500*Math.random(),3,level*(.75+.25*Math.random()),.001,.03,pan);
+}
+// A car stereo heard from outside the car: the kick drum and the bass under it, and little else (the doors take the top).
+function airThump(ctx,dest,t,level,pan){
+ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(48,t+.09);
+ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.006); g.gain.setTargetAtTime(0,t+.03,.07); o.connect(g);
+ const b=ctx.createOscillator(), bg=ctx.createGain(); b.type='triangle'; b.frequency.value=[55,55,65.4,49][Math.floor(Math.random()*4)];
+ bg.gain.setValueAtTime(0,t+.3); bg.gain.linearRampToValueAtTime(.5*level,t+.32); bg.gain.setTargetAtTime(0,t+.45,.05); b.connect(bg);
+ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; g.connect(p); bg.connect(p); p.connect(dest); } else { g.connect(dest); bg.connect(dest); }
+ o.start(t); o.stop(t+.4); b.start(t+.3); b.stop(t+.7);
+}
+// A tram's warning: two soft notes, a rising pair, now and then as it rolls among the strollers.
+function airTramChime(ctx,dest,t,level,pan,now){
+ const g=ctx.createGain(); g.gain.value=level;
+ if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; g.connect(p); p.connect(dest); } else g.connect(dest);
+ const notes=now ? [[0,880],[.22,1175]] : [[0,660],[.3,660]];   // (today a chime; in 1989 the motor tram's horn-like beep, twice)
+ for(const [at,hz] of notes){ const o=ctx.createOscillator(), e=ctx.createGain(); o.type=now?'sine':'square'; o.frequency.value=hz;
+  e.gain.setValueAtTime(0,t+at); e.gain.linearRampToValueAtTime(now?1:.35,t+at+.01); e.gain.setTargetAtTime(0,t+at+(now?.06:.16),now?.12:.03); o.connect(e); e.connect(g); o.start(t+at); o.stop(t+at+.7); }
+}
+
 // ---- the game's own ear ----
 const acAir=(()=>{
   let A=null, built=0, poolN=0, fetching=false, lastFetch=-9, era='', hearAt=0, M=0, serial=0;
@@ -132005,7 +132102,8 @@ const acAir=(()=>{
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
       A.motor={};
-      for(const old of [true,false]){ const x=airMotor(24000,old,old?11:12), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[old]=b; }
+      // (the motors of each year: a 1920s four putting along, the 1989 eight's burble, today's tyres and whine; the 1989 motor tram the later hum)
+      for(const [k,sd] of [['old',11],['new',12],['v8',13],['ev',14]]){ const x=airMotorOf(24000,k,sd), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[k]=b; }
       A.waveT=actx.currentTime+1; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
     }catch(e){ console.warn('acw air',e); A=null; }
   }
@@ -132140,19 +132238,24 @@ const acAir=(()=>{
     }).catch(()=>drop(v));
     return v;
   }
+  // what is heard on the roads and the boards: [distance, the thing, its kind, x, height, z]
   function vehicles(r){
-    const list=[];
+    const list=[], car=old ? 'old' : Y89() ? 'v8' : 'ev';
     for(const set of [W.cars,W.jitneys,W.trolleys]) if(set) for(const c of set){
       if(c.px==null) continue;
-      const d=Math.hypot(c.px-r.x,MAP.TOWN_Y+10-r.y,c.pz-r.z); if(d<900) list.push([d,c,set===W.trolleys]);
+      const d=Math.hypot(c.px-r.x,MAP.TOWN_Y+10-r.y,c.pz-r.z); if(d<900) list.push([d,c,set===W.trolleys?'trolley':car,c.px,MAP.TOWN_Y+10,c.pz]);
     }
+    // the trams on the boards, while they run (d2_details.js)
+    if(W.trams && W.tramB && W.tramB.m.visible) for(const c of W.trams){ const d=Math.hypot(c.x-r.x,MAP.DECK_Y+8-r.y,c.z-r.z); if(d<700) list.push([d,c,'tram',c.x,MAP.DECK_Y+8,c.z]); }
     return list.sort((a,b)=>a[0]-b[0]);
   }
+  let old=true;
   function tick(dt){
     if(!A || !W.au) return;
     if(era!==W.era){ era=W.era; serial++; clear(); words=null; }
+    old=!NOW();
     // r is the ear, not the bird: where the middle of the picture rests (earTick). The sea alone is also heard from where the bird is.
-    const t=actx.currentTime, b=me().r, r=acEar.ok ? acEar : b, e=camera.matrixWorld.elements, old=!NOW(), mode=acSpeech.mode;
+    const t=actx.currentTime, b=me().r, r=acEar.ok ? acEar : b, e=camera.matrixWorld.elements, mode=acSpeech.mode;
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
@@ -132211,18 +132314,25 @@ const acAir=(()=>{
     if(A.roadT<0){ A.roadT=.12; const near=vehicles(r);
       for(let i=0;i<2;i++){
         let en=A.engines[i];
-        if(!en){ en=A.engines[i]={lp:low(600),g:gain(0),pan:panner(),kind:null}; chain(en.lp,en.g,en.pan,A.bus); }
-        const hit=near[i], kind=hit ? (hit[2]?'tram':old?'old':'new') : en.kind;
-        if(hit && kind!==en.kind){ try{ en.src?.stop(); }catch(_){} en.src=actx.createBufferSource(); en.src.buffer=A.motor[kind==='old']; en.src.loop=true; en.src.connect(en.lp); en.src.start(); en.kind=kind; }
-        if(!hit || !en.src){ en.g.gain.setTargetAtTime(0,t,.15); continue; }
-        const [d,c]=hit, dx=c.px-r.x, dy=MAP.TOWN_Y+10-r.y, dz=c.pz-r.z;
-        en.src.playbackRate.setTargetAtTime(kind==='tram'?.62:(old?.8:.85)+.45*(c.sp||55)/70,t,.2);
-        en.g.gain.setTargetAtTime((kind==='old'?.2:.13)*airGain(d*.7),t,.15); en.lp.frequency.setTargetAtTime(airCutoff(d*.6),t,.15);
-        if(en.pan.pan) en.pan.pan.setTargetAtTime(pan(dx,dy,dz,d),t,.15);
+        if(!en){ en=A.engines[i]={lp:low(600),g:gain(0),pan:panner(),kind:null,c:null}; chain(en.lp,en.g,en.pan,A.bus); }
+        const hit=near[i], kind=hit ? hit[2] : en.kind;
+        // (the trolley in the old years is the motor of a car slowed down; the tram on the boards in 1989 a later motor, today the tyres and whine)
+        const buf=kind==='trolley' ? 'new' : kind==='tram' ? (TODAY() ? 'ev' : 'new') : kind;
+        if(hit && kind!==en.kind){ try{ en.src?.stop(); }catch(_){} en.src=actx.createBufferSource(); en.src.buffer=A.motor[buf]; en.src.loop=true; en.src.connect(en.lp); en.src.start(); en.kind=kind; }
+        if(!hit || !en.src){ en.g.gain.setTargetAtTime(0,t,.15); en.c=null; continue; }
+        const [d,c,,hx,hy,hz]=hit, dx=hx-r.x, dy=hy-r.y, dz=hz-r.z;
+        if(en.c!==c){ en.c=c; en.boom=!old && kind!=='tram' && kind!=='trolley' && airChance(Math.round(hx*7+hz))()<.22; en.beat=t+.1; }   // (a car in four or five with its stereo up)
+        en.src.playbackRate.setTargetAtTime(kind==='trolley'?.62:kind==='tram'?.55:kind==='v8'?.75+.3*(c.sp||55)/70:kind==='ev'?.8+.4*(c.sp||55)/70:(old?.8:.85)+.45*(c.sp||55)/70,t,.2);
+        en.g.gain.setTargetAtTime((kind==='old'?.2:kind==='v8'?.2:kind==='ev'?.09:kind==='tram'?.08:.13)*airGain(d*.7),t,.15); en.lp.frequency.setTargetAtTime(airCutoff(d*.6)*(kind==='ev'?2.5:1),t,.15);
+        const pn=pan(dx,dy,dz,d); if(en.pan.pan) en.pan.pan.setTargetAtTime(pn,t,.15);
+        // its stereo: the bass and the kick come through the doors, heard to about fifty feet and then fast gone (research TRN-063)
+        if(en.boom && d<420){ const lv=.09*Math.pow(clamp(1-d/420,0,1),1.5); while(en.beat<t+.3){ if(en.beat>t){ airThump(actx,A.bus,en.beat,lv,pn); counts.stereo=(counts.stereo||0)+1; } en.beat+=.6; } }
+        // the tram's warning as it rolls among the strollers (research TRN-033)
+        if(kind==='tram' && d<500){ en.chime=(en.chime??R1(1,4))-.12; if(en.chime<0){ en.chime=R1(7,13); airTramChime(actx,A.bus,t+.05,.05*airGain(d*.6),pn,TODAY()); counts.trams=(counts.trams||0)+1; } }
       }
       A.hornT-=.12;
-      if(A.hornT<0){ A.hornT=R1(12,36); const hit=near.find(h=>!h[2]);
-        if(hit){ const [d,c]=hit, dx=c.px-r.x, dz=c.pz-r.z, lv=.11*airGain(d*.55), pn=pan(dx,0,dz,d);
+      if(A.hornT<0){ A.hornT=R1(12,36); const hit=near.find(h=>h[2]!=='trolley' && h[2]!=='tram');
+        if(hit){ const [d,,,hx,,hz]=hit, dx=hx-r.x, dz=hz-r.z, lv=.11*airGain(d*.55), pn=pan(dx,0,dz,d);
           if(old){ airKlaxon(actx,A.bus,t+.05,lv,pn); } else { airHorn(actx,A.bus,t+.05,lv*.8,pn); if(rnd()<.4) airHorn(actx,A.bus,t+.6,lv*.8,pn); } counts.horns++; } }
     }
     // the later years: coins and bells from the casinos' open doors, on the land side of the boards
@@ -135471,7 +135581,7 @@ const acFocus=(()=>{
         for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.6, R:440, h:[9,23.75]});
       } else if(W.era==='1929'){   // (late October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
         if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.6, R:1300, hall:1500, h:[19,24.5], night:1.2, sync:true});
-        for(const p of shops('LUNCHEONETTE', shopY, shopZ)) at('radio29', p, {lvl:0.55, R:380, h:[7,22]});
+        // (the radio on the lunch counter is the radios' own now: g_radio.js)
         for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});   // upstairs, the window open
       } else if(W.era==='1989'){
         for(const x of [300, -900, -3600, 4600]) at('lounge89', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
@@ -135486,7 +135596,7 @@ const acFocus=(()=>{
       // two tunes must not play over each other: of two places closer than this, the one named first keeps its music
       return P.filter((q,i)=>!P.slice(0,i).some(o=>Math.hypot(o.x-q.x, o.z-q.z)<320));
     }
-    function hourK(h){ const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
+    function hourK(h){ if(Array.isArray(h[0])) return Math.max(...h.map(hourK)); const t=W.hour||12, e=0.25, k=x=>sm(h[0],h[0]+e,x)*(1-sm(h[1]-e,h[1],x)); return Math.max(k(t), k(t+24)); }
     function fall(d,R){ const r=R*0.16; return Math.pow(r/(r+Math.max(0,d-40)),1.1)*(1-sm(R*0.72,R,d)); }
     function cutoff(d,R,hall){ const c=clamp(1-d/R,0,1); return Math.min(hall ? hall*(1+2*sm(320,90,d)) : 16000, 450*Math.pow(16000/450, Math.pow(c,1.3))); }   // (close by, the doors are open)
 
@@ -135555,11 +135665,167 @@ const acFocus=(()=>{
     }
     function reset(){ if(srcs) for(const s of srcs) quit(s, true); srcs=null; }
     function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
-    return { tick, reset, stop,
+    return { tick, reset, stop, shops, hourK,
+      // (for the radios, g_radio.js: a piece is fetched when wanted and kept while it is)
+      need(piece){ if(!PIECES[piece]) return null; wantT.set(piece, W.t); load(piece); return bufs.get(piece)||null; },
+      length(piece){ return PIECES[piece] ? PIECES[piece].L : 0; },
       // the placed music takes over from the old band out of doors, unless the files cannot be had (opened from disk, or offline)
       get placed(){ return !(tried>=2 && got===0 && bad.size>=2); },
       get status(){ return Object.assign({sources:srcs?srcs.length:0, pieces:bufs.size, heard:(srcs||[]).filter(s=>s.live).map(s=>s.piece+' '+Math.round(s.d))}, stat); },
       get places(){ return (srcs||[]).map(s=>({piece:s.piece, x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), R:s.R, h:s.h})); } };
+  })();
+  // ---------- radios, and the town's machines ----------
+  // RADIOS. In 1927 radio was new: a set in the doorway of a cigar store or a tea room, the dance music and, of an afternoon, a
+  // ballgame, the crowd rising under the announcer when the ball is hit (research TOP-139: network radio brand new that summer;
+  // TOP-080: the home-run race everyone talked of). In late October 1929 the set on the lunch counter has the college game of an
+  // afternoon and the closing markets at five (TOP-145, TOP-068). In 1989 a transistor radio or a box on a beach blanket, the
+  // ballgame or the hits; today a telephone's speaker on the sand. The announcer is never words, only a voice's patter
+  // (airPatter); the music is the game's own pieces (g_music.js) through the set's small speaker. Heard only near the set.
+  // THE MACHINES. In 1927 the hall's site takes delivery of steel: a beam set down rings, and hammers knock (g4d_site27.js); in
+  // 1929 riveters rattle on the new tower's frame (d2_details.js). The great wheel's motor hums on its pier in summer. In 1989
+  // and today the casinos' air-conditioning drones along their walls on the land side of the boards. Worksites by day only.
+  const acRadio=(()=>{
+    let A=null, era='', spots=null, hums=null, M=null;
+    const stat={live:0, ball:0, foot:0, news:0, music:0, cracks:0, roars:0, clangs:0, rivets:0, knocks:0};
+    const SR=24000;
+    // the patter, made once: a calm run and a hot one (the play is on), each a loop of some seconds
+    function patter(){ if(M) return M;
+      const mk=(sec,seed,heat)=>{ const x=airPatter(SR,sec,seed,heat), b=actx.createBuffer(1,x.length,SR); b.copyToChannel(x,0); return b; };
+      return M={calm:mk(9,31,0.1), hot:mk(6,32,0.95)}; }
+    const gain=v=>{ const g=actx.createGain(); g.gain.value=v; return g; };
+    const filt=(type,hz,q)=>{ const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=hz; f.Q.value=q||0.7; return f; };
+    // what each set is, by its speaker: the old cabinet set (narrow, a little broken up, with static), a transistor (thin, bright),
+    // a telephone (thinnest, no bass at all)
+    const SETS={am:{hp:330, lp:2600, drive:2.2, hiss:0.035}, tiny:{hp:520, lp:4200, drive:1.4, hiss:0.012}, phone:{hp:900, lp:6500, drive:1.1, hiss:0}};
+    function shaper(k){ const n=512, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*x)/Math.tanh(k); } const w=actx.createWaveShaper(); w.curve=c; return w; }
+
+    // ---- where the sets are, and what each plays by the hour ----
+    function place(){
+      const out=[], E=W.era, sh=(t,y,z)=>acMusic.shops(t,y,z), TY=MAP.TOWN_Y, DY=MAP.DECK_Y;
+      const spot=(p,set,prog,o)=>{ if(p) out.push(Object.assign({x:p[0], y:p[1], z:p[2], set, prog, R:340, lvl:1, k:0, live:false}, o)); };
+      if(E==='1927'){
+        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<17 ? 'ball' : h>=9 && h<13.5 ? 'radio29' : h>=17 && h<23 ? 'ballroom27' : null);
+        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'am', h=>h>=10 && h<18.5 ? 'ballroom27' : null, {lvl:0.8});
+        for(const p of sh('OYSTER BAR', TY+28, -30)) spot(p, 'am', h=>h>=14 && h<16.5 ? 'ball' : h>=11 && h<23 ? 'radio29' : null, {lvl:0.85});
+      } else if(E==='1929'){
+        for(const p of sh('LUNCHEONETTE', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=7 && h<22 ? 'radio29' : null, {lvl:0.9});
+        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=9 && h<19 ? 'radio29' : null);
+      } else {
+        // on the sand, by the umbrellas, by day and dry: a radio among every few dozen
+        const hs=(x,z,k)=>{ const v=Math.sin(x*0.01731+z*0.02719+k*7.13)*43758.5453; return v-Math.floor(v); };
+        const U=(W.umbrellas||[]).filter(u=>hs(u[0],u[2],61)<(Y89() ? 0.07 : 0.05));
+        for(const u of U.slice(0,14)){ const x=u[0], z=u[2], ball=hs(x,z,62)<0.35;
+          spot([x+8, sandY(x+8,z+6)+4, z+6], Y89() ? 'tiny' : 'phone', h=>h>=9.5 && h<18.5 ? (ball && h>=13 && h<16.5 ? 'ball' : Y89() ? 'records89' : 'popnow') : null, {R:300, lvl:Y89() ? 1 : 0.75, beach:true}); }
+      }
+      // (a set too near a place with its own music is left quiet, so two tunes are not heard over each other)
+      const mus=acMusic.places||[];
+      return out.filter(s=>!mus.some(m=>Math.hypot(m.x-s.x, m.z-s.z)<180));
+    }
+
+    // ---- one set, sounding ----
+    function open(s){
+      const S=SETS[s.set], au=W.au;
+      s.in=gain(1); s.hp=filt('highpass',S.hp,0.8); s.lp=filt('lowpass',S.lp,0.9); s.sh=shaper(S.drive); s.vol=gain(0); s.air=filt('lowpass',8000,0.5);
+      s.pan=actx.createStereoPanner ? actx.createStereoPanner() : gain(1);
+      s.in.connect(s.hp); s.hp.connect(s.lp); s.lp.connect(s.sh); s.sh.connect(s.vol); s.vol.connect(s.air); s.air.connect(s.pan); s.pan.connect(au.out);
+      s.nodes=[]; s.live=true; s.now=null; s.evT=0;
+      if(S.hiss){ const n=actx.createBufferSource(); n.buffer=au.nb; n.loop=true; const f=filt('highpass',2600,0.5), g=gain(S.hiss); n.connect(f); f.connect(g); g.connect(s.vol); n.start(0, Math.random()*1.5); s.nodes.push(n); }
+    }
+    function stopProg(s){ for(const n of s.prog_||[]){ try{ n.stop(); }catch(_){} } s.prog_=[]; s.calm=s.hot=s.crowd=null; }
+    function close(s){ if(!s.live) return; s.live=false; stopProg(s); for(const n of s.nodes){ try{ n.stop(); }catch(_){} }
+      const v=s.vol; try{ v.gain.setTargetAtTime(0, actx.currentTime, 0.05); }catch(_){}
+      const all=[s.in,s.hp,s.lp,s.sh,s.vol,s.air,s.pan]; setTimeout(()=>{ for(const x of all){ try{ x.disconnect(); }catch(_){} } }, 400); s.nodes=[]; }
+    // start what the set plays now: a piece of music, or a broadcast of a game or the news
+    function tune(s, what){
+      stopProg(s); s.now=what; if(!what) return;
+      const t=actx.currentTime, P=[];
+      if(what==='ball' || what==='foot' || what==='news'){
+        const pm=patter(), loop=(buf,lvl)=>{ const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; const g=gain(lvl); b.connect(g); g.connect(s.in); b.start(t+0.05, Math.random()*buf.duration); P.push(b); return g; };
+        s.calm=loop(pm.calm, 0.9); s.hot=loop(pm.hot, 0);
+        if(what!=='news'){ const n=actx.createBufferSource(); n.buffer=W.au.nb; n.loop=true; const f=filt('bandpass', 900, 0.55); s.crowd=gain(0.12); n.connect(f); f.connect(s.crowd); s.crowd.connect(s.in); n.start(t+0.05, Math.random()*1.5); P.push(n); }
+        s.evT=t+R1(3,9); stat[what]++;
+      } else {
+        const buf=acMusic.need(what); if(!buf){ s.now=null; return; }   // (not fetched yet: tried again on a later tick)
+        const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; b.loopStart=0.5; b.loopEnd=0.5+acMusic.length(what); b.connect(s.in); b.start(t+0.05, 0.5+Math.random()*acMusic.length(what)); P.push(b); stat.music++;
+      }
+      s.prog_=P;
+    }
+    // a game's moments: a hit (the crack, in a ballgame), the crowd up, the announcer up with it, and down again
+    function moment(s, t){
+      const foot=s.now==='foot', big=Math.random()<0.3, hold=R1(1.2,2.6)*(big?1.5:1);
+      if(!foot && s.set){ airCrack(actx, s.in, W.au.nb, t, 0.5, 0); stat.cracks++; }
+      const at=t+(foot?0:0.25), top=big ? 0.95 : 0.5;
+      s.crowd.gain.setTargetAtTime(top, at, 0.25); s.crowd.gain.setTargetAtTime(0.12, at+hold, 0.9);
+      s.hot.gain.setTargetAtTime(0.95, at, 0.15); s.calm.gain.setTargetAtTime(0, at, 0.15);
+      s.hot.gain.setTargetAtTime(0, at+hold+0.6, 0.4); s.calm.gain.setTargetAtTime(0.9, at+hold+0.6, 0.4);
+      stat.roars++;
+      s.evT=at+hold+R1(5,14);
+    }
+
+    // ---- the machines ----
+    function machines(){
+      const out=[], E=W.era;
+      if(E==='1927' && W.site27) out.push({kind:'site', x:W.site27[0], y:MAP.TOWN_Y+20, z:W.site27[2], R:900, h:[7,18], t:0});
+      if(E==='1929' && W.steel29) out.push({kind:'rivet', x:W.steel29[0], y:MAP.TOWN_Y+400, z:W.steel29[2], R:1400, h:[7,17.5], t:0});
+      if(E==='1927' && W.wheelAt) out.push({kind:'wheel', x:W.wheelAt[0], y:MAP.DECK_Y+40, z:W.wheelAt[2], R:520, h:[9,23.5], t:0, hum:true});
+      if(E==='1989' || E==='now') for(const x of (E==='1989' ? [300,-900,-3600,4600,2600] : [-5200,-3600,4600,6250,300])) out.push({kind:'cool', x, y:MAP.TOWN_Y+60, z:-80, R:420, h:[0,24], t:0, hum:true});
+      return out;
+    }
+    function humOpen(m){
+      const g=gain(0), lp=filt('lowpass', m.kind==='wheel' ? 700 : 520, 0.6), pn=actx.createStereoPanner ? actx.createStereoPanner() : gain(1); g.connect(lp); lp.connect(pn); pn.connect(A.bus);
+      const src=[], t=actx.currentTime;
+      if(m.kind==='wheel'){ const b=actx.createBufferSource(); b.buffer=A.motor; b.loop=true; b.playbackRate.value=0.42; b.connect(g); b.start(t); src.push(b); }
+      else { for(const [hz,a] of [[60,0.5],[120,0.32],[180,0.08]]){ const o=actx.createOscillator(); o.frequency.value=hz*(1+0.004*(Math.random()-0.5)); const og=gain(a); o.connect(og); og.connect(g); o.start(t); src.push(o); }
+        const n=actx.createBufferSource(); n.buffer=W.au.nb; n.loop=true; const f=filt('bandpass', 420, 0.6), ng=gain(0.9); n.connect(f); f.connect(ng); ng.connect(g); n.start(t, Math.random()*1.5); src.push(n); }
+      m.g=g; m.lp=lp; m.pn=pn; m.src=src; m.live=true; }
+    function humClose(m){ if(!m.live) return; m.live=false; for(const s of m.src){ try{ s.stop(); }catch(_){} } const all=[m.g,m.lp,m.pn]; setTimeout(()=>{ for(const x of all){ try{ x.disconnect(); }catch(_){} } }, 300); m.src=[]; }
+
+    function init(){ if(A || !W.au || !actx) return;
+      try{ A={bus:gain(1)}; A.bus.connect(W.au.out);
+        const x=airMotorOf(SR,'new',21), b=actx.createBuffer(1,x.length,SR); b.copyToChannel(x,0); A.motor=b;
+      }catch(e){ console.warn('acw radio', e); A=null; } }
+    function reset(){ if(spots) for(const s of spots) close(s); if(hums) for(const m of hums) humClose(m); spots=hums=null; }
+    function tick(dt){
+      if(!W.au || !actx || !W.built) return; if(!A) init(); if(!A) return;
+      if(era!==W.era){ era=W.era; reset(); }
+      if(!spots){ spots=place(); hums=machines(); }
+      const E=acEar.ok ? acEar : me().r, t=actx.currentTime, h=W.hour||12, ce=camera.matrixWorld.elements, duck=acSpeech.duck;
+      const out=!(IN.room || IN.ph || GATE.ph), wet=WX.rain>0.22;
+      const panOf=(dx,dy,dz,d)=>clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8);
+      let live=0;
+      for(const s of spots){
+        const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz), want=out && d<s.R && !(s.beach && wet) ? s.prog(h) : null;
+        if(!want){ if(s.live){ s.vol.gain.setTargetAtTime(0,t,0.2); s.quiet=(s.quiet||0)+dt; if(s.quiet>1.5) close(s); } continue; }
+        s.quiet=0; if(!s.live) open(s); if(s.now!==want) tune(s, want); live++;
+        // (through an open door or across the sand: loud enough to catch going by, gone a few dozen yards on; a little fading in and out, the old sets)
+        const fade=s.set==='am' ? 0.82+0.18*Math.sin(W.t*0.37+s.x*0.01) : 1, k=s.lvl*airGain(d*1.9)*(1-sm(s.R*0.7,s.R,d))*fade;
+        s.vol.gain.setTargetAtTime(0.26*k*duck, t, 0.2); s.air.frequency.setTargetAtTime(airCutoff(d*1.2), t, 0.2);
+        if(s.pan.pan) s.pan.pan.setTargetAtTime(panOf(dx,dy,dz,d), t, 0.15);
+        if(s.set==='am' && Math.random()<dt*1.6) airBurst(actx, s.vol, W.au.nb, t+0.02, 'bandpass', R1(1500,4000), 2, 0.25*Math.random(), 0.001, 0.008);   // (the static's crackle)
+        if((s.now==='ball' || s.now==='foot') && s.crowd && t>s.evT) moment(s, t+0.05);
+      }
+      stat.live=live;
+      for(const m of hums){
+        const dx=m.x-E.x, dy=m.y-E.y, dz=m.z-E.z, d=Math.hypot(dx,dy,dz), on=out && d<m.R && acMusic.hourK(m.h)>0.5, pn=panOf(dx,dy,dz,d);
+        if(m.hum){ if(on && !m.live) humOpen(m); if(!m.live) continue;
+          const k=on ? (m.kind==='wheel' ? 0.16 : 0.07)*airGain(d*(m.kind==='cool' ? 1.4 : 0.9))*(1-sm(m.R*0.7,m.R,d)) : 0;
+          m.g.gain.setTargetAtTime(k, t, 0.3); if(m.pn.pan) m.pn.pan.setTargetAtTime(pn, t, 0.2); m.off=k>0 ? 0 : (m.off||0)+dt; if(m.off>3) humClose(m);
+          if(m.kind==='wheel' && on && Math.random()<dt*0.25) airBurst(actx, A.bus, W.au.nb, t+0.03, 'bandpass', R1(500,800), 6, 0.05*airGain(d), 0.02, 0.25, pn);   // (a creak in the spokes)
+          continue; }
+        if(!on){ m.t=0; continue; }
+        m.t-=dt; if(m.t>0) continue;
+        const lv=airGain(d*0.6);
+        if(m.kind==='rivet'){ airRivet(actx, A.bus, W.au.nb, t+0.05, 0.08*lv, pn, R1(0.8,2.6)); stat.rivets++; if(Math.random()<0.2){ airClang(actx, A.bus, t+R1(0.5,2), 0.05*lv, pn); stat.clangs++; } m.t=R1(2.5,7); }
+        else { if(Math.random()<0.45){ airClang(actx, A.bus, t+0.05, 0.07*lv, pn); stat.clangs++; }
+          else { const n=3+Math.floor(Math.random()*4); for(let i=0;i<n;i++) airBurst(actx, A.bus, W.au.nb, t+0.05+i*0.55, 'bandpass', 1100, 2.2, 0.09*lv, 0.002, 0.06, pn); stat.knocks++; }
+          m.t=R1(3,9); }
+      }
+    }
+    function stop(){ reset(); try{ A && A.bus.disconnect(); }catch(_){} A=null; M=null; era=''; }
+    return { tick, reset, stop,
+      get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, now:s.now, live:s.live})); },
+      get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
+      get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')), machines:(hums||[]).map(m=>m.kind)}, stat); } };
   })();
 
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
@@ -135736,7 +136002,7 @@ const acFocus=(()=>{
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); BUB.pool.length=0; mindReset();
+  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.brighton=W.fountain=W.steel29=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
