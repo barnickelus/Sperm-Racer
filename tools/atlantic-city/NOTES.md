@@ -7,7 +7,32 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-## 2026-12-21, last: the street's sounds and the street close to
+## 2026-12-21, later: old records in 1927 and 1929
+
+The steward answered the question about public-domain media: "Use the public domain audio, start with 1920s recordings."
+That is his leave to change the "music is original" rule, and CLAUDE.md now says so, with the limits I chose (his to
+change): United States records first published in 1925 or earlier, tunes published by 1930, no words, nothing from the
+minstrel stage, old years only, makers named only in HISTORY.md and `ac-music/pd/records.json`.
+
+- Eleven records (`ac-music/pd/`, 8.3 MB in all, 0.6 to 1 MB each): Whiteman's Whispering and April Showers, Margie,
+  Charleston, Copenhagen, Tin Roof Blues, Panama, Chattanooga Stomp, The Thunderer, and two Hawaiian-guitar sides. Found
+  through the Internet Archive (Library of Congress Jukebox, UCSB, Great 78 Project, two private transfers). The
+  Wikimedia Commons file server refused downloads (HTTP 429), so nothing came from there. `music/records.py` holds the
+  credits and makes the files (mono, 22.05 kHz, 32 kbps, -18 LUFS like the game's own pieces, no tags, hashed names).
+- `g_music.js` has a record store (`acMusic.rec`): fetch only when a set is about to play, decode at 16 kHz through an
+  OfflineAudioContext (about 13 MB a record instead of 38 at 48 kHz), let go 8 s after no set wants it. `g_radio.js`:
+  the station (one for the whole town, by the game's clock, so every door plays the same record; patter between records
+  and while one loads) and a tea-room phonograph (a 'horn' set, its own shuffled pile, a needle click). If two records
+  fail to load, the radios go back to the game's tunes (tested with the files blocked).
+- `check-records.mjs` (the ninth check): every file in the list with its hash, dates within the limits, the game's table
+  matching the list, records only in the 1927 and 1929 branches, and no performer or label named in the page.
+- Not listened to by me. "No words" rests on the catalogue entries (the Library of Congress marks its four
+  "instrumental"); Margie, Charleston, Copenhagen and Chattanooga Stomp I believe are instrumental but did not hear.
+  The steward has two files to judge: the records in the game, and the eleven records eight seconds each.
+- Open: more records (waltzes, a 1925 Charleston-era dance band or two), public-domain pictures or film (not started);
+  the accent choice (task 97) and the other questions from the street round still wait on him.
+
+## 2026-12-21: the street's sounds and the street close to
 
 The steward asked for more detail in store signs, car styles and scale, sidewalks, jetties, and a soundscape: hums
 of cars and machines, radio stations, a ballgame over the radio. He also asked whether public-domain sound or

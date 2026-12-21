@@ -611,7 +611,8 @@ through a shop door. What comes from a record names it; the rest is the game's o
   by 1927 to 1929 (TOP-068, TOP-080, TOP-139, TOP-145). In 1927 a cigar store, a tea room and an oyster bar have a set
   playing through the open door; in October 1929 a luncheonette and a cigar store. The sound is made in the game: a
   set's narrow, crackling voice is a filter over the game's own music or over talk that sounds like an announcer
-  without saying words. No real broadcast, team, player or song is heard; the ballgame is a ballgame in spirit, a
+  without saying words. No real broadcast, team or player is heard (in 1927 and 1929 the music is now old records:
+  the next section); the ballgame is a ballgame in spirit, a
   crack of the bat now and then and the crowd coming up. In 1989 and today, radios and phones play on the beach beside
   some umbrellas. Which shops had sets, and what each played at each hour, is invented.
 - **Machines.** In 1927 a building site knocks and clangs; in 1929 the steel frame of the tower hotel going up behind
@@ -641,6 +642,46 @@ through a shop door. What comes from a record names it; the rest is the game's o
   (STR-030, STR-032), nine of them, as the engineers who watched the beach in 1986 to 1988 counted, of wood and stone
   (MAP-035). Where each stands is the game's choice; each is kept clear of the lifeguard stands and umbrellas, and a
   bird can perch on the rocks. Whether the beach had them in 1927 the records do not say, so 1927 and 1929 have none.
+
+## Old records on the radio and the phonograph (from records; the choice of records is the game's)
+
+On 2026-12-21 the steward asked for public-domain sound, beginning with 1920s recordings. In 1927 and 1929 the radios'
+music is now real records: eleven American 78s of 1920 to 1925. A record first published in the United States before 1926
+is in the public domain there from 1 January 2026 (the Music Modernization Act, 17 U.S.C. sec. 1401); every tune was
+published by 1925, and none of the records has words, as far as their catalogue entries say (the Library of Congress marks
+its four "instrumental"; the rest are dance, jazz, band and Hawaiian-guitar sides). Records of 1926 to 1929, which a radio
+of 1927 or 1929 would more likely have played, are not free yet (a 1927 record is free in 2028, a 1929 one in 2030), so the
+station plays the hits of a few years before. That is the game's compromise, not history.
+
+- **The station.** Every set in town is on the same station, by the game's clock, so the same record is heard from door to
+  door along the boards. Between records the announcer talks (the game's wordless patter). Which records it plays, in what
+  order, and that there is only one station, is invented.
+- **The phonograph.** A tea room has a wind-up phonograph instead of a radio, playing its own pile: the Hawaiian guitars
+  that were the rage of the early 1920s, and the sweet dance bands; the needle goes down with a click on each record.
+- **Not heard.** The ballroom keeps the game's own band (a live band is not a record), and so do the carousel, the
+  Hippodrome and the arcades. In 1989 and today nothing changes.
+- **Names.** The game names no performer, label or record; they are here and in `ac-music/pd/records.json`, with where each
+  transfer was found and the rights note of the library that holds it.
+
+| Record | Tune by | Played by | Recorded | Label | Transfer found at |
+| --- | --- | --- | --- | --- | --- |
+| Whispering | John Schonberger (music), 1920 | Paul Whiteman and His Ambassador Orchestra | 1920-08-23 | Victor 18690, matrix B-24393-9 | archive.org/details/loc-jukebox-37810-whispering |
+| April Showers | Louis Silvers (music), 1921 | Paul Whiteman and His Orchestra | 1921-10-27 | Victor 18825, matrix B-25675-3 | archive.org/details/loc-jukebox-42567-april-showers |
+| Charleston | James P. Johnson (music), 1923 | Golden Gate Orchestra (the California Ramblers) | 1925-04-02 | Edison 51542, matrix 10292 (issued July 1925) | archive.org/details/edison-51542_01_10292 |
+| Copenhagen | Charlie Davis, 1924 | The Wolverine Orchestra (with Bix Beiderbecke) | 1924-05-06 | Gennett 5453-B, matrix 11853 | archive.org/details/78_copenhagen_wolverine-orchestra-davis_gbia0009180b |
+| Tin Roof Blues | New Orleans Rhythm Kings (Mares, Pollack, Roppolo, Stitzel, Brunies), 1923 | The Original Memphis Five | 1923-10-04 | Victor 19170, matrix B-28718-1 | archive.org/details/loc-jukebox-68232-tin-roof-blues |
+| Panama | William H. Tyers, 1911 | Friars Society Orchestra (the New Orleans Rhythm Kings) | 1922 | Gennett 4968-A, matrix 11182-B | archive.org/details/78_panama_friars-society-orchestra-tyers-husk-ohara_gbia0446634a |
+| Chattanooga Stomp | Joe Oliver and Alphonse Picou, 1923 | King Oliver's Jazz Band (with Louis Armstrong) | 1923-10-15 | Columbia 13003-D, matrix 81300-3 | archive.org/details/king-olivers-jazz-band-chattanooga-stomp-shimmy-one-step-columbia-13003-d-81300- |
+| Margie | Con Conrad and J. Russel Robinson (music), 1920 | Gene Rodemich's Orchestra | 1920 | Brunswick 2060-A (November 1920) | archive.org/details/brunswick-2060-a-margie |
+| The Thunderer | John Philip Sousa, 1889 | Prince's Band | 1920-01-14 | Columbia, matrix 46951-3 | archive.org/details/loc-jukebox-654637-the-thunderer |
+| Hawaiian Dreams | Herbert Marple | Ferera and Franchini (Hawaiian guitars) | 1923 | Silvertone 2282-A, matrix 5282-A | archive.org/details/78_hawaiian-dreams_ferera-and-franchini-marple_gbia0045294a |
+| Kamehameha March | traditional Hawaiian march | Ferera and Franchini (Hawaiian guitars and xylophone) | 1920 | Gennett 4645-B (August 1920) | archive.org/details/78_kamchameha-march_ferera-and-franchini_gbia0430083b |
+
+The transfers are by the Library of Congress National Jukebox (Whispering, April Showers, Tin Roof Blues, The Thunderer),
+the University of California, Santa Barbara (Charleston), the Great 78 Project (Copenhagen, Panama, Hawaiian Dreams,
+Kamehameha March) and private collectors (Chattanooga Stomp, Margie), all through the Internet Archive. The issue month of
+Charleston (July 1925) rests on one collectors' listing; its recording date (2 April 1925) is in the Discography of
+American Historical Recordings.
 
 ## What was left out, for now
 

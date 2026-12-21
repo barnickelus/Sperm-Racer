@@ -31,7 +31,12 @@ sounds to judge, not code.
     (out of copyright in the United States), word for word as its research record has it. In 1989
     and today, works are named and talked about but never quoted.
   - `check-town.mjs` holds these rules; `HISTORY.md` lists what is quoted.
-- Music is original. Do not recreate existing games or artworks.
+- Music is the game's own, or an old record in the public domain. The steward allowed public-domain recordings on
+  2026-12-21 ("Use the public domain audio, start with 1920s recordings"). The limits Claude keeps, his to change: United
+  States records first published in 1925 or earlier, of tunes published in 1930 or earlier; without words; nothing from the
+  minstrel stage; heard only in 1927 and 1929, from a radio or a phonograph. Each is credited in `ac-music/pd/records.json`
+  and `HISTORY.md`; the page names no performer or label. `music/records.py` makes the files; `check-records.mjs` holds
+  the limits. Do not recreate existing games or artworks.
 - Do not overload the game: prefer details that read at a flying bird's distance, and check the
   cost on a phone.
 - The built page carries no test hooks (no `__acw`), keeps the OpenStreetMap credit (three

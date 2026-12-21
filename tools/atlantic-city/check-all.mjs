@@ -13,12 +13,12 @@ function step(name,cmd,args){
   if(!ok){ failed.push(name); console.log(((r.stderr||'')+(r.stdout||'')).split('\n').filter(l=>/Broken rule|Error|assert|Rebuild|regenerate/.test(l)).slice(0,4).map(l=>'        '+l.trim()).join('\n')); }
 }
 step('build','python3',[here('build.py')]);
-for(const name of ['voices','air','scenes','town','casting','figure','attention'])
+for(const name of ['voices','air','scenes','town','casting','figure','attention','records'])
   step(name,process.execPath,[here('check-'+name+'.mjs'),...((name==='voices'||name==='air'||name==='scenes'||name==='town')&&process.argv.includes('--rules')?['--rules']:[])]);
 // The built page must carry no test hooks and must keep the map's credit.
 const page=readFileSync(here('../../atlantic-city.html'),'utf8');
 const page_ok=!page.includes('__acw') && page.includes('OpenStreetMap');
 console.log((page_ok?'  ok   ':'  FAIL ')+'page'.padEnd(22)+'         no test hooks; map credit present');
 if(!page_ok) failed.push('page');
-console.log(failed.length ? 'FAIL: '+failed.join(', ') : 'PASS: the page builds and all '+(8)+' checks hold.');
+console.log(failed.length ? 'FAIL: '+failed.join(', ') : 'PASS: the page builds and all '+(9)+' checks hold.');
 process.exit(failed.length?1:0);

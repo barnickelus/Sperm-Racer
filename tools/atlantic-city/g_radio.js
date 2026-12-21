@@ -4,13 +4,20 @@
   // TOP-080: the home-run race everyone talked of). In late October 1929 the set on the lunch counter has the college game of an
   // afternoon and the closing markets at five (TOP-145, TOP-068). In 1989 a transistor radio or a box on a beach blanket, the
   // ballgame or the hits; today a telephone's speaker on the sand. The announcer is never words, only a voice's patter
-  // (airPatter); the music is the game's own pieces (g_music.js) through the set's small speaker. Heard only near the set.
+  // (airPatter). In 1927 and 1929 the music is the station's records: American 78s of 1920 to 1925, out of copyright (the steward's
+  // leave, 2026-12-21; ac-music/pd/records.json), one after another with the announcer between, and every set in town is on the
+  // same station, so the same record is heard from door to door down the boards. A tea room has a phonograph instead, its own
+  // pile of records, the Hawaiian guitars and the sweet dance bands, a needle set down on each. Later years play the game's own
+  // pieces (g_music.js) through the set's small speaker; so do the old ones if the records cannot be fetched. Heard only near the set.
   // THE MACHINES. In 1927 the hall's site takes delivery of steel: a beam set down rings, and hammers knock (g4d_site27.js); in
   // 1929 riveters rattle on the new tower's frame (d2_details.js). The great wheel's motor hums on its pier in summer. In 1989
   // and today the casinos' air-conditioning drones along their walls on the land side of the boards. Worksites by day only.
   const acRadio=(()=>{
     let A=null, era='', spots=null, hums=null, M=null;
-    const stat={live:0, ball:0, foot:0, news:0, music:0, cracks:0, roars:0, clangs:0, rivets:0, knocks:0};
+    const stat={live:0, ball:0, foot:0, news:0, music:0, records:0, needles:0, cracks:0, roars:0, clangs:0, rivets:0, knocks:0};
+    // the station's records and a phonograph's pile (old years only), and the gap between records, in seconds
+    const STATION=['whispering','aprilshowers','charleston','copenhagen','tinroof','panama','chattanooga','margie','thunderer'], ON_AIR_GAP=7;
+    const PILE=['hawaiiandreams','kamehameha','whispering','aprilshowers','margie','charleston'], PILE_GAP=10;
     const SR=24000;
     // the patter, made once: a calm run and a hot one (the play is on), each a loop of some seconds
     function patter(){ if(M) return M;
@@ -20,7 +27,8 @@
     const filt=(type,hz,q)=>{ const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=hz; f.Q.value=q||0.7; return f; };
     // what each set is, by its speaker: the old cabinet set (narrow, a little broken up, with static), a transistor (thin, bright),
     // a telephone (thinnest, no bass at all)
-    const SETS={am:{hp:330, lp:2600, drive:2.2, hiss:0.035}, tiny:{hp:520, lp:4200, drive:1.4, hiss:0.012}, phone:{hp:900, lp:6500, drive:1.1, hiss:0}};
+    // and a phonograph: a horn, fuller than the radio, no static (the record's own surface hiss is enough)
+    const SETS={am:{hp:330, lp:2600, drive:2.2, hiss:0.035}, tiny:{hp:520, lp:4200, drive:1.4, hiss:0.012}, phone:{hp:900, lp:6500, drive:1.1, hiss:0}, horn:{hp:190, lp:4600, drive:1.15, hiss:0}};
     function shaper(k){ const n=512, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*x)/Math.tanh(k); } const w=actx.createWaveShaper(); w.curve=c; return w; }
 
     // ---- where the sets are, and what each plays by the hour ----
@@ -28,12 +36,12 @@
       const out=[], E=W.era, sh=(t,y,z)=>acMusic.shops(t,y,z), TY=MAP.TOWN_Y, DY=MAP.DECK_Y;
       const spot=(p,set,prog,o)=>{ if(p) out.push(Object.assign({x:p[0], y:p[1], z:p[2], set, prog, R:340, lvl:1, k:0, live:false}, o)); };
       if(E==='1927'){
-        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<17 ? 'ball' : h>=9 && h<13.5 ? 'radio29' : h>=17 && h<23 ? 'ballroom27' : null);
-        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'am', h=>h>=10 && h<18.5 ? 'ballroom27' : null, {lvl:0.8});
-        for(const p of sh('OYSTER BAR', TY+28, -30)) spot(p, 'am', h=>h>=14 && h<16.5 ? 'ball' : h>=11 && h<23 ? 'radio29' : null, {lvl:0.85});
+        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<17 ? 'ball' : h>=9 && h<23 ? 'station' : null);
+        for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'horn', h=>h>=10 && h<18.5 ? 'disc' : null, {lvl:0.75, R:300});
+        for(const p of sh('OYSTER BAR', TY+28, -30)) spot(p, 'am', h=>h>=14 && h<16.5 ? 'ball' : h>=11 && h<23 ? 'station' : null, {lvl:0.85});
       } else if(E==='1929'){
-        for(const p of sh('LUNCHEONETTE', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=7 && h<22 ? 'radio29' : null, {lvl:0.9});
-        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=9 && h<19 ? 'radio29' : null);
+        for(const p of sh('LUNCHEONETTE', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=7 && h<22 ? 'station' : null, {lvl:0.9});
+        for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<16.5 ? 'foot' : h>=17 && h<17.5 ? 'news' : h>=9 && h<19 ? 'station' : null);
       } else {
         // on the sand, by the umbrellas, by day and dry: a radio among every few dozen
         const hs=(x,z,k)=>{ const v=Math.sin(x*0.01731+z*0.02719+k*7.13)*43758.5453; return v-Math.floor(v); };
@@ -55,7 +63,7 @@
       s.nodes=[]; s.live=true; s.now=null; s.evT=0;
       if(S.hiss){ const n=actx.createBufferSource(); n.buffer=au.nb; n.loop=true; const f=filt('highpass',2600,0.5), g=gain(S.hiss); n.connect(f); f.connect(g); g.connect(s.vol); n.start(0, Math.random()*1.5); s.nodes.push(n); }
     }
-    function stopProg(s){ for(const n of s.prog_||[]){ try{ n.stop(); }catch(_){} } s.prog_=[]; s.calm=s.hot=s.crowd=null; }
+    function stopProg(s){ for(const n of s.prog_||[]){ try{ n.stop(); }catch(_){} } s.prog_=[]; s.calm=s.hot=s.crowd=null; s.rid=null; s.talk=false; }
     function close(s){ if(!s.live) return; s.live=false; stopProg(s); for(const n of s.nodes){ try{ n.stop(); }catch(_){} }
       const v=s.vol; try{ v.gain.setTargetAtTime(0, actx.currentTime, 0.05); }catch(_){}
       const all=[s.in,s.hp,s.lp,s.sh,s.vol,s.air,s.pan]; setTimeout(()=>{ for(const x of all){ try{ x.disconnect(); }catch(_){} } }, 400); s.nodes=[]; }
@@ -63,7 +71,10 @@
     function tune(s, what){
       stopProg(s); s.now=what; if(!what) return;
       const t=actx.currentTime, P=[];
-      if(what==='ball' || what==='foot' || what==='news'){
+      if(what==='station' || what==='disc'){   // (the records themselves are put on by spin(), each tick)
+        if(what==='disc' && !s.pile){ const k=Math.abs(Math.round(s.x*0.37+s.z*1.3)); s.pile=acMusic.rec.order(PILE, 11+k%97); s.toff=(k*7.31)%600; }
+        stat.records++;
+      } else if(what==='ball' || what==='foot' || what==='news'){
         const pm=patter(), loop=(buf,lvl)=>{ const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; const g=gain(lvl); b.connect(g); g.connect(s.in); b.start(t+0.05, Math.random()*buf.duration); P.push(b); return g; };
         s.calm=loop(pm.calm, 0.9); s.hot=loop(pm.hot, 0);
         if(what!=='news'){ const n=actx.createBufferSource(); n.buffer=W.au.nb; n.loop=true; const f=filt('bandpass', 900, 0.55); s.crowd=gain(0.12); n.connect(f); f.connect(s.crowd); s.crowd.connect(s.in); n.start(t+0.05, Math.random()*1.5); P.push(n); }
@@ -74,6 +85,29 @@
       }
       s.prog_=P;
     }
+    // what the station (or this phonograph) has on now, by the clock: put that record on at the right place in it, or between
+    // records let the announcer talk (a phonograph is quiet while the record is changed, then the needle goes down)
+    function spin(s, t){
+      const REC=acMusic.rec, disc=s.now==='disc', list=disc ? s.pile : (s.stn||(s.stn=REC.order(STATION, W.era==='1929' ? 29 : 27)));
+      const a=REC.at(list, disc ? PILE_GAP : ON_AIR_GAP, W.t+(disc ? s.toff : 0));
+      const ahead=a.id ? (a.left<20 ? list[(list.indexOf(a.id)+1)%list.length] : null) : a.next;
+      if(ahead) REC.need(ahead);   // (fetch the next a little before it is due)
+      if(a.id){
+        const buf=REC.need(a.id);
+        if(s.rid===a.id) return;
+        if(!buf || a.off>buf.duration-1){ if(!disc) talk(s, t); return; }   // (not here yet: the announcer fills in)
+        for(const n of s.prog_||[]){ try{ n.stop(t+0.05); }catch(_){} }
+        s.prog_=[]; s.talk=false; s.rid=a.id;
+        const b=actx.createBufferSource(); b.buffer=buf; b.connect(s.in); b.start(t+0.05, a.off); s.prog_.push(b);
+        if(disc && a.off<1.2){ airBurst(actx, s.in, W.au.nb, t+0.03, 'bandpass', 2400, 1.2, 0.5, 0.001, 0.03); stat.needles++; }   // (the needle set down)
+      } else {
+        if(s.rid){ for(const n of s.prog_||[]){ try{ n.stop(t+0.05); }catch(_){} } s.prog_=[]; s.rid=null; }
+        if(!disc) talk(s, t);
+      }
+    }
+    function talk(s, t){ if(s.talk) return; s.talk=true;
+      const b=actx.createBufferSource(); b.buffer=patter().calm; b.loop=true; const g=gain(0.9); b.connect(g); g.connect(s.in); b.start(t+0.05, Math.random()*b.buffer.duration);
+      (s.prog_=s.prog_||[]).push(b); }
     // a game's moments: a hit (the crack, in a ballgame), the crowd up, the announcer up with it, and down again
     function moment(s, t){
       const foot=s.now==='foot', big=Math.random()<0.3, hold=R1(1.2,2.6)*(big?1.5:1);
@@ -118,7 +152,8 @@
       const panOf=(dx,dy,dz,d)=>clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8);
       let live=0;
       for(const s of spots){
-        const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz), want=out && d<s.R && !(s.beach && wet) ? s.prog(h) : null;
+        const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz), want0=out && d<s.R && !(s.beach && wet) ? s.prog(h) : null;
+        const want=(want0==='station' || want0==='disc') && acMusic.rec.failed>=2 ? (want0==='station' ? 'radio29' : 'ballroom27') : want0;   // (no records to be had: the game's own tunes)
         if(!want){ if(s.live){ s.vol.gain.setTargetAtTime(0,t,0.2); s.quiet=(s.quiet||0)+dt; if(s.quiet>1.5) close(s); } continue; }
         s.quiet=0; if(!s.live) open(s); if(s.now!==want) tune(s, want); live++;
         // (through an open door or across the sand: loud enough to catch going by, gone a few dozen yards on; a little fading in and out, the old sets)
@@ -127,8 +162,9 @@
         if(s.pan.pan) s.pan.pan.setTargetAtTime(panOf(dx,dy,dz,d), t, 0.15);
         if(s.set==='am' && Math.random()<dt*1.6) airBurst(actx, s.vol, W.au.nb, t+0.02, 'bandpass', R1(1500,4000), 2, 0.25*Math.random(), 0.001, 0.008);   // (the static's crackle)
         if((s.now==='ball' || s.now==='foot') && s.crowd && t>s.evT) moment(s, t+0.05);
+        if(s.now==='station' || s.now==='disc') spin(s, t);
       }
-      stat.live=live;
+      stat.live=live; acMusic.rec.tidy();
       for(const m of hums){
         const dx=m.x-E.x, dy=m.y-E.y, dz=m.z-E.z, d=Math.hypot(dx,dy,dz), on=out && d<m.R && acMusic.hourK(m.h)>0.5, pn=panOf(dx,dy,dz,d);
         if(m.hum){ if(on && !m.live) humOpen(m); if(!m.live) continue;
@@ -149,5 +185,5 @@
     return { tick, reset, stop,
       get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, now:s.now, live:s.live})); },
       get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
-      get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')), machines:(hums||[]).map(m=>m.kind)}, stat); } };
+      get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')+(s.rid?' '+s.rid:'')), machines:(hums||[]).map(m=>m.kind), recs:acMusic.rec.status}, stat); } };
   })();

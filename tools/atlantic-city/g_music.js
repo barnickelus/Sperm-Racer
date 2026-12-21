@@ -111,11 +111,48 @@
       for(const [p,t] of wantT) if(T-t>30 && bufs.has(p) && !(srcs||[]).some(s=>s.live && s.piece===p)){ bufs.delete(p); wantT.delete(p); }
     }
     function reset(){ if(srcs) for(const s of srcs) quit(s, true); srcs=null; }
+    // ---- old records (1927 and 1929): American 78s of 1920 to 1925, out of copyright, heard from radios and phonographs ----
+    // (the steward's leave, 2026-12-21; who played them and where they come from: ac-music/pd/records.json and HISTORY.md.)
+    // A record is three minutes or more, so it is fetched only when a set is about to play it, decoded at a low rate (the 78s
+    // hold nothing above seven thousand cycles) to keep a phone's memory small, and let go as soon as no set plays it.
+    const REC=(()=>{
+      const RECORDS={"whispering":{"f":"whispering-d9fa047d.mp3","L":199.55,"k":"dance"},"aprilshowers":{"f":"aprilshowers-cbffeb41.mp3","L":197.49,"k":"dance"},"charleston":{"f":"charleston-9259e198.mp3","L":244.61,"k":"dance"},"copenhagen":{"f":"copenhagen-37969404.mp3","L":153.03,"k":"jazz"},"tinroof":{"f":"tinroof-d910fb0b.mp3","L":181.60,"k":"jazz"},"panama":{"f":"panama-414ab6aa.mp3","L":159.63,"k":"jazz"},"chattanooga":{"f":"chattanooga-11256651.mp3","L":178.65,"k":"jazz"},"margie":{"f":"margie-86f025d7.mp3","L":196.10,"k":"dance"},"thunderer":{"f":"thunderer-6d91d1a1.mp3","L":198.58,"k":"band"},"hawaiiandreams":{"f":"hawaiiandreams-a23769c4.mp3","L":182.96,"k":"hawaii"},"kamehameha":{"f":"kamehameha-7754bb77.mp3","L":174.32,"k":"hawaii"}};
+      const rb=new Map(), rbusy=new Set(), rbad=new Set(), rwant=new Map(), rst={fetched:0, decoded:0, failed:0, freed:0};
+      let dec=null;
+      function decoder(){ if(dec!==null) return dec;
+        try{ const O=window.OfflineAudioContext||window.webkitOfflineAudioContext; dec=new O(1, 16000, 16000); }catch(_){ dec=false; }
+        return dec; }
+      function decode(ab){ const d=decoder();
+        if(d) return new Promise((ok,no)=>{ const p=d.decodeAudioData(ab.slice(0), ok, no); if(p && p.then) p.then(ok,no); }).catch(()=>actx.decodeAudioData(ab));
+        return actx.decodeAudioData(ab); }
+      function load(id){
+        if(rb.has(id) || rbusy.has(id) || rbad.has(id) || !actx || !RECORDS[id]) return;
+        rbusy.add(id);
+        fetch(root+'pd/'+RECORDS[id].f).then(r=>{ if(!r.ok) throw new Error(r.status); rst.fetched++; return r.arrayBuffer(); }).then(decode)
+          .then(b=>{ rbusy.delete(id); if(rwant.has(id)){ rb.set(id,b); rst.decoded++; } }, e=>{ rbusy.delete(id); rbad.add(id); rst.failed++; console.warn('acw record', id, e&&e.message||e); });
+      }
+      // a station's or a phonograph's running order: each record once, in a shuffled order fixed by the seed, a gap between
+      function order(ids, seed){ const a=ids.filter(i=>RECORDS[i]); let h=seed*9301+49297;
+        for(let i=a.length-1;i>0;i--){ h=(h*9301+49297)%233280; const j=Math.floor(h/233280*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+      function at(list, gap, T){   // what is on at time T (seconds): {id, off} or {id:null, off: seconds into the gap}
+        const tot=list.reduce((s,i)=>s+RECORDS[i].L+gap, 0); if(!tot) return {id:null, off:0};
+        let t=((T%tot)+tot)%tot;
+        for(const i of list){ const L=RECORDS[i].L; if(t<L) return {id:i, off:t, left:L-t}; t-=L; if(t<gap) return {id:null, off:t, next:i}; t-=gap; }
+        return {id:null, off:0}; }
+      return {
+        ids:Object.keys(RECORDS), kind:id=>RECORDS[id]&&RECORDS[id].k, order, at,
+        need(id){ if(!RECORDS[id]) return null; rwant.set(id, W.t); load(id); return rb.get(id)||null; },
+        // (a record no set has wanted for some seconds is let go: the buffers are large)
+        tidy(){ for(const [id,t] of rwant) if(W.t-t>8 || W.t<t){ rwant.delete(id); if(rb.delete(id)) rst.freed++; } },
+        get failed(){ return rbad.size; },
+        get status(){ return Object.assign({held:[...rb.keys()]}, rst); } };
+    })();
     function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
     return { tick, reset, stop, shops, hourK,
       // (for the radios, g_radio.js: a piece is fetched when wanted and kept while it is)
       need(piece){ if(!PIECES[piece]) return null; wantT.set(piece, W.t); load(piece); return bufs.get(piece)||null; },
       length(piece){ return PIECES[piece] ? PIECES[piece].L : 0; },
+      rec: REC,
       // the placed music takes over from the old band out of doors, unless the files cannot be had (opened from disk, or offline)
       get placed(){ return !(tried>=2 && got===0 && bad.size>=2); },
       get status(){ return Object.assign({sources:srcs?srcs.length:0, pieces:bufs.size, heard:(srcs||[]).filter(s=>s.live).map(s=>s.piece+' '+Math.round(s.d))}, stat); },
