@@ -30,8 +30,8 @@ file and read its first lines before you edit it, because the code moves faster 
 - Real people are not named in the game. Avoid famous film or song lines.
 - The build is `python3 tools/atlantic-city/build.py`; `node tools/atlantic-city/check-all.mjs` runs every check. Nothing in
   this folder is read by the build, so adding or fixing records cannot break the game.
-- The built page must not contain the word "synapse" (the checks count it), and the OpenStreetMap credit must stay (the
-  checks count that too).
+- The built page must not name any of the steward's other projects, and the OpenStreetMap credit must stay (the checks
+  look for it).
 - Be wary of piling on. The steward's rule is that the game must not be overloaded: prefer a few details that read well
   at a flying bird's distance over many that can only be seen up close, and check the cost on a phone.
 

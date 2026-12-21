@@ -333,7 +333,7 @@ In `g_casting.js`, each temperament sets eight limits in drive order. Reaction i
 
 Run `node tools/atlantic-city/check-casting.mjs` for deterministic identity, outfit coverage, repeat behavior, expression and audio reference checks. The repeat comparison uses the same random draw with the previous gesture remembered and forgotten.
 
-## Synapse and NPC attention
+## NPC attention
 
 The game indexes the complete paths of townspeople once per era. The index includes room for gestures, chases, chair passengers and swimming. Use `attention.around(x,z)` for local searches up to 320 units. Check current positions with `pplPos` after lookup. The index retains placement order, including ties. Rebuild it if paths or the population change.
 
