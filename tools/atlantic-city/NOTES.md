@@ -39,6 +39,9 @@ Open:
 - Left for later: the traffic towers of 1923 to 1930, and a tram's warning sound and stop calls.
 - Still waiting on the steward: the naming and quoting rule, the accent choice, the tunes, the face-pose idea.
 
+Live: the steward said "Yes put live"; pushed to main at f2ba6c1. The live page matched the build on the third try,
+the Pages deployment reported success, and the live page loaded and played with no errors (voices downloaded).
+
 ## 2026-12-21, later: the town's own life (plans for the day, news that travels, memory, the talk of each year)
 
 The steward's request: "Yes a engine for these things and other npc behaviors like leaving the beach
