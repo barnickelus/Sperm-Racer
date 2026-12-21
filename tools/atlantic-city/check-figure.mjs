@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {T,boardwalk} from './boardwalk-fixture.mjs';
-const {acFocus:F,acFigure:R,acCasting:C,mindOf,drvFeel,citizen,people,IN,W,u,acSpeech,mindPut,personGeo,BW_U}=boardwalk();
+const {acFocus:F,acFigure:R,acCasting:C,mindOf,drvFeel,citizen,people,IN,W,u,acSpeech,mindPut,personGeo,pplBeat,BW_U}=boardwalk();
 const page=readFileSync(new URL('../../atlantic-city.html',import.meta.url),'utf8');
 for(const p of ['e_people','g_mind','g_drives','g_casting','g_cameo','g_player','g_focus']){
   assert.ok(page.includes(readFileSync(new URL(p+'.js',import.meta.url),'utf8').trim()),'regenerate the game');
@@ -189,4 +189,29 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   v.set(7,0,.2);pplTalk(v,step);pplTalk(v,step);v.set(9,0,.2);pplTalk(v,step);
   assert.ok(Math.abs(u.uTalk.value-.2)<1e-9);
   console.log('A speaker\'s hands rise in a quarter of a second, fall in a third, and start afresh for a new speaker.');
+}
+
+// THE WALK, from the shader's own words: PPL_GAIT and the walk round at the end of a beat are turned into JavaScript here, so what is
+// measured is what is drawn. A foot on the ground does not slide, no knee bends backwards, a leg is never pulled longer than it
+// is by more than a hair, steps go with pace and size, and nobody spins on the spot.
+{
+  const src=readFileSync(new URL('./e_people.js',import.meta.url),'utf8');
+  const js=t=>t.replace(/\/\/.*$/gm,'').replace(/\b(?:float|vec2|vec4) (acw\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/\b(float|vec2|vec4) /g,'')}){`)
+    .replace(/\bvec[24]\(/g,'V(').replace(/\bvec[24] /g,'let ').replace(/\bfloat /g,'let ').replace(/\b([A-Z])\.x\b/g,'$1[0]').replace(/\b([A-Z])\.y\b/g,'$1[1]');
+  const lib=`const V=(...a)=>a.flat(), {cos,sin,sqrt,pow,exp,acos,abs}=Math, max=Math.max, min=Math.min, atan=Math.atan2, clamp=(x,a,b)=>max(a,min(x,b)), mix=(a,b,t)=>a+(b-a)*t, mod=(a,b)=>a-b*Math.floor(a/b), smoothstep=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };`;
+  const g=src.slice(src.indexOf('const PPL_GAIT=`')+16); const G=new Function(lib+js(g.slice(0,g.indexOf('`;')))+'return {acwStride,acwFoot,acwHip,acwLeg}')();
+  let slide=0, reach=0, knee=9, steps=[];
+  for(const [v,size] of [[10,1],[13,.6],[17,1],[22,.93],[30,1.05],[62,1]]){ const run=T.MathUtils.smoothstep(v,40,62), C=G.acwStride(v,size,0)/size, b=.62+(.38-.62)*run; steps.push([v,size,+(C*size).toFixed(1)]);
+    const N=600; let at0=null; for(let i=0;i<=N;i++){ const f=i/N; const F=G.acwFoot(Math.min(f,.99999),C,b,run), H=G.acwHip(f,C,b,run), [a,k]=G.acwLeg(F[0],F[1]-H);
+      const z=-8.5*Math.sin(a)-8.8*Math.sin(a+k), y=H-8.5*Math.cos(a)-8.8*Math.cos(a+k); knee=Math.min(knee,k); reach=Math.max(reach,Math.hypot(z-F[0],y-F[1]));
+      // (flat on the ground: from when the toes are down to when the heel lifts, the foot goes back exactly as fast as the body goes on)
+      if(f>.2*b && f<.5*b){ const w=F[0]+C*f; at0??=w; slide=Math.max(slide,Math.abs(w-at0)); } } }
+  assert(slide<.12,'a foot slides on the ground: '+slide); assert(knee>=0,'a knee bends backwards'); assert(reach<.6,'a leg is pulled longer than it is: '+reach);
+  assert(steps[0][2]<steps[2][2]&&steps[2][2]<steps[4][2]&&steps[1][2]<steps[0][2],'steps do not go with pace and size');
+  // the turn: the shader's lines against pplBeat, and both without a jump
+  const w=src.slice(src.indexOf('      if(L>0.5){ float u=mod(d, 2.0*L)')), body=w.slice(0,w.indexOf('pos=aPose.xy')), end=new Function(lib+'return (L,d,hd)=>{'+js(body)+' return [s,la,hd]; }}')();
+  let gap=0, jump=0, spin=0; for(const L of [12,40,300]){ let was=null; for(let d=-3*L;d<3*L;d+=.05){ const [s,la,h]=end(L,d,.7), q=pplBeat(d,L,.7), x=Math.sin(.7)*s+Math.cos(.7)*la, z=Math.cos(.7)*s-Math.sin(.7)*la;
+      gap=Math.max(gap,Math.hypot(x-q[0],z-q[1]),Math.abs(Math.sin((h-q[2])/2))); if(was){ jump=Math.max(jump,Math.hypot(x-was[0],z-was[1])); spin=Math.max(spin,Math.abs(Math.sin((h-was[2])/2))*2); } was=[x,z,h]; } }
+  assert(gap<.001,'the page and the shader disagree on where a walker is: '+gap); assert(jump<.06,'a walker jumps at the end of a beat: '+jump); assert(spin<.05,'a walker flips at the end of a beat: '+spin);
+  console.log(`Walk: a planted foot slides ${slide.toFixed(2)} at most, a pair of steps is`,steps.map(([v,s,c])=>`${c} at ${v} (size ${s})`).join(', ')+'; walkers walk round at the ends of a beat.');
 }
