@@ -1,14 +1,14 @@
   // ---------- THE JUNCTION: where the old drainpipe goes, under the boards ----------
   // Crawl into the pipe on the sand and it comes out in a round brick chamber, an old storm cistern, with water standing on
   // the floor and pipes coming in all round the wall. Each open pipe has a light turning in it and a plate over it with a
-  // year: 1927, 1929, 1989, today. Walk into one and crawl through, and that is the year that comes out the pipe on the sand.
+  // year: 1927, 1929, 1989, 2027; or nothing but a scrawl, if it is one the two of them have not worked out yet. Walk into one and crawl through, and that is the year that comes out the pipe on the sand.
   // One more is bricked up, with something chalked on the bricks: a time for later. The pipe you came in by takes you back
   // out to the year you left. Nothing here is history; it is the game's own.
   const JN={ R:190, H:118, DOME:72, PR:34 };   // (the chamber's radius, the wall's height, the dome over it, a pipe's mouth)
   const JN_MOUTHS=[
     { era:'1927', a:-1.25, label:'1927', sub:'THE ROARING TWENTIES', c1:[1.0,0.78,0.35], c2:[0.62,0.34,0.14], hi:[1.0,0.95,0.78], css:'#f0c050' },
     { era:'1989', a:0,     label:'1989', sub:'THE CASINO BOOM',      c1:[1.0,0.22,0.68], c2:[0.1,0.85,0.95],  hi:[1.0,1.0,0.6],  css:'#ff4ab0' },
-    { era:'now',  a:1.25,  label:'TODAY', sub:'A HUNDRED YEARS ON',  c1:[0.3,0.62,1.0],  c2:[0.82,0.9,1.0],   hi:[1.0,1.0,1.0],  css:'#6ac8f0' },
+    { era:'now',  a:1.25,  label:'2027', sub:'A HUNDRED YEARS ON',  c1:[0.3,0.62,1.0],  c2:[0.82,0.9,1.0],   hi:[1.0,1.0,1.0],  css:'#6ac8f0' },
     { era:'1929', a:-2.5,  label:'1929', sub:'THE CRASH',           c1:[0.6,0.78,0.6],  c2:[0.14,0.24,0.2],  hi:[0.94,1.0,0.86], css:'#9ad0a0' },
     { era:null,   a:2.5,   chalk:'?' } ];
   const JUN=inRoom('junction', 15000, -40000, { title:()=>'The Junction', line:()=>'Under the boards, where the old pipes meet', fog:[0x16202a,500,2200], bg:0x16202a, cam:0.7, vk:0.55 });
@@ -55,8 +55,8 @@
         const sw=jnSwirl(G, m, R.ox+px+s*6, R.oz+pz+c*6, cy, Math.cos(m.a), -Math.sin(m.a), JN.PR-1.5); sw.position.set(px+s*6, cy, pz+c*6); sw.rotation.y=m.a+Math.PI; G.add(sw);
         glow(G, px-s*8, cy, pz-c*8, 120, 0.42);
         // the plate over it: bronze, the year cast in it, and what the year was
-        pic(G, 56, 22, signTex('jnplate:'+m.label, m.label, {w:512,h:200,bg:'#6a4422',fg:'#f6e0a0',inner:'#c89a5a'}), (RJ-4.5)*s, cy+JN.PR+20, (RJ-4.5)*c, m.a+Math.PI);   // (off the wall: flat plates on a round wall would sink their ends into the brick)
-        pic(G, 62, 7.2, signTex('jnsub:'+m.label, m.sub, {w:1024,h:118,bg:'#2a2422',fg:m.css}), (RJ-4.5)*s, cy+JN.PR+6, (RJ-4.5)*c, m.a+Math.PI);
+        pic(G, 56, 22, signTex('jnplate:'+eraKnown(m.era), eraKnown(m.era), {w:512,h:200,bg:'#6a4422',fg:'#f6e0a0',inner:'#c89a5a'}), (RJ-4.5)*s, cy+JN.PR+20, (RJ-4.5)*c, m.a+Math.PI);   // (off the wall: flat plates on a round wall would sink their ends into the brick)
+        if(roadFound(m.era)) pic(G, 62, 7.2, signTex('jnsub:'+m.label, m.sub, {w:1024,h:118,bg:'#2a2422',fg:m.css}), (RJ-4.5)*s, cy+JN.PR+6, (RJ-4.5)*c, m.a+Math.PI);
       } else {
         // bricked up, with a guess chalked on it
         F.push({g:new T.CircleGeometry(JN.PR-1,24), m:bwM(px+s*4,cy,pz+c*4,1,1,1,0,m.a+Math.PI,0), c:0x5a3428});
@@ -90,18 +90,18 @@
     const B=me(), r=B.r; if(IN.ph || GATE.ph || IN.talk) return;
     // a word on the way in, and over a pipe's mouth what it leads to
     if(W.t-(R.hintT||-99)>9){ let near=null, nd=1e9; for(const X of R.exits){ const d=Math.hypot(r.x-X.x, r.z-X.z); if(d<nd){ nd=d; near=X; } }
-      if(near && nd<90){ R.hintT=W.t; hint(near.era===W.era ? 'Back the way you came: '+eraName(near.era)+'. Walk in.' : 'A pipe to '+eraName(near.era)+'. Walk in to crawl through.'); } }
+      if(near && nd<90){ R.hintT=W.t; hint(near.era===W.era ? 'Back the way you came: '+eraKnown(near.era)+'. Walk in.' : roadFound(near.era) ? 'A pipe to '+eraName(near.era)+'. Walk in to crawl through.' : 'A pipe with no year on it. Walk in to crawl through.'); } }
   };
-  const eraName=e=>e==='1927' || e==='1929' || e==='1989' ? e : 'today';
-  const eraTitle=e=>e==='now' ? 'Atlantic City, today' : 'Atlantic City, '+eraName(e);
+  // (eraName, eraKnown, eraTitle: g_road.js)
 
   // ---------- in, and on: the crawl from the sand ends here; a pipe from here starts the crawl to another year ----------
   function junctionEnter(){
     const R=JUN, i=Math.max(0, JN_MOUTHS.filter(m=>m.era).findIndex(m=>m.era===W.era));
     IN.next=R; IN.ent=i; inSwap(); IN.ph=null; IN.next=null; GATE.camK=0;
     W.sights.portal=W.sights.nportal=W.sights.yportal=W.sights.junction=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); }catch(_){} hudSights();
+    if(!ROAD.jn){ ROAD.jn=1; roadSave(); hudJob(true); }
     let n=0; try{ n=+localStorage.getItem('acw_junction')||0; localStorage.setItem('acw_junction', String(n+1)); }catch(_){}
-    if(!n){ toast('★ The Junction', 'The old drainpipe comes out in a chamber under the boards, and pipes come in from every side. Each one has a year over it.');
+    if(!n){ toast('★ The Junction', 'The old drainpipe comes out in a chamber under the boards, and pipes come in from every side. Every one goes to another year, and from here on you can come and go as you like.');
       setTimeout(()=>{ if(IN.room===R) say(me(), birdOne(me(),'pipes'), 3.2); }, 1600);
       setTimeout(()=>{ const O=mate(); if(IN.room===R && O) say(O, birdOne(O,'pipes2'), 3.2); }, 5200); }
   }
@@ -111,11 +111,11 @@
     if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
     IN.room=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.who=null; IN.exit=null; }
   function junctionGo(era){
-    const B=me(), g=gateEl(), X=IN.exit; GATE.ph='jin'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.to=era; GATE.dir=X ? X.dir : 0; B.landing=false; W.camFocus=null;
-    g.querySelector('b').textContent=eraName(W.era)==='today' ? 'today' : eraName(W.era);
-    g.querySelector('small').textContent=eraYear(era)>eraYear(W.era) ? 'Crawling through... the years go by' : 'Crawling back... the years roll back';
+    const B=me(), g=gateEl(), X=IN.exit; GATE.via='pipe'; GATE.ph='jin'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.to=era; GATE.dir=X ? X.dir : 0; B.landing=false; W.camFocus=null;
+    g.querySelector('b').textContent=eraKnown(W.era);
+    g.querySelector('small').textContent=!roadFound(era) ? 'Crawling through... somewhere' : eraYear(era)>eraYear(W.era) ? 'Crawling through... the years go by' : 'Crawling back... the years roll back';
     if(W.au) sfxGate();
-    say(B, PICK(era==='1929' ? (B.gull?['October ’29, Vin. Hold onto your wallet.','To the crash! ...Wait, why are we goin’ to the crash?']:['Buy low, Tony. Here we go.','Twenty-nine. Bring a coat.']) : era==='1989' ? (B.gull?['Big hair, here we come!','Eighty-nine, Vin!']:['To the boom, Tony.','Casinos. Finally.']) : era==='1927' ? (B.gull?['Home sweet home!','Back to the good old days!']:['Back to 1927, pal.','Hold your hat, Tony.']) : (B.gull?['Here goes nothin’...','To the future!']:['After you, pal.','Today, Tony. Mind the phones.'])), 1.6);
+    say(B, FRESH.pick(PIPE_SAY[roadFound(era) ? era : 'dark'][B.gull?'g':'v']), 2);
   }
   // the crawl into a pipe in the Junction: both of them, heads down, into the light
   function junctionCrawl(dt, B, O){

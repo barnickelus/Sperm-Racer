@@ -210,6 +210,16 @@
   function neoCap(F,o={}){ F.at(0,38.8,0,-.1);
     F.sph(2.73,0,0,-.18,5,3,{tl:1.63,sy:.86,sz:1.13,w:10,h:4,...o});
     F.sph(1,0,-.02,3.3,5,3,{sx:2.4,sy:.13,sz:1.85,w:8,h:3,...o}); F.at(); }
+  // a knitted hat pulled down over the ears, its edge turned up; a bobble on some (0 none, 1 yes); and a scarf wound round
+  function neoKnit(F,bob){ F.at(0,38.8,0,-.05);
+    F.sph(2.84,0,-.1,-.2,5,3,{tl:1.72,sy:1.02,sz:1.13,w:12,h:5});
+    F.lim(2.98,2.94,.42,-.62,0,-.2,5,3,{seg:14,sz:1.13});
+    if(bob) F.sph(.92,0,3.15,-.3,5,15,{w:7,h:5}); F.at(); }
+  function neoScarf(F,s){ F.at(0,33.55,.1,.12); F.tor(2.25,.72,0,0,0,0,3,{rx:Math.PI/2,sx:1.08,sy:1.12}); F.at();
+    F.box(1.25,5.2,.5, s*1.15,30.6,3.6, 0,3); }
+  // a hood, up: it follows the head and comes down to the collar, with the face in its opening
+  function neoHoodUp(F,slot){ const C=F.curve, line=C([[0,1.02],[.45,1.0],[.8,1.18],[.98,2.35],[1.3,2.8],[2,2.98],[3.1416,3.02]]);
+    F.shell(line,(d,t)=>.3+.16*t+.1*Math.sin(d*5)*t,5,slot,{}); }
   function neoSunHat(F){ F.at(0,38.75,0,-.08);
     F.sph(2.73,0,0,-.18,5,3,{tl:1.63,sy:.86,sz:1.13,w:10,h:4});
     F.lim(5.3,5.65,.12,-.14,0,-.1,5,3,{seg:14,closed:true,sz:1.06});
@@ -322,8 +332,8 @@
   // a little over the muscle
   const NEO_THIGH=t=>[[1.08*t,9.93],[1.16*t,11.4],[1.36*t,14.2],[1.54*t,17.2],[1.6*t,19.4],[1.5*t,20.92]], NEO_UPARM=r=>[[r*.85,24.4],[r*.9,26],[r*.99,27.9],[r*1.04,29.4],[r*1.0,30.2]];
   function neoLimbs(F,f,c){
-    const ax=f?4.42:5.04, lx=f?1.88:2.03, t=f?1:1.18, loose=c.loose==null?.5:c.loose;
-    const longA=c.arm==='long', r=f?(longA?1.12:1.04):(longA?1.37:1.14);
+    const ax=f?4.42:5.04, lx=f?1.88:2.03, t=f?1:1.18, loose=c.loose==null?.5:c.loose, ql=c.quilt?25:0, qr=c.quilt?1.16:1;   // (quilt: the sleeves of a padded coat)
+    const longA=c.arm==='long', r=(f?(longA?1.12:1.04):(longA?1.37:1.14))*qr;
     for(const s of [-1,1]){
       const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*ax,leg=s*lx;
       if(c.leg==='long'){
@@ -344,10 +354,10 @@
       if(c.shoe==='sandal'){ foot(0,.84); F.box(2.1,.28,5.3,leg,.14,1.0,sh,12); F.box(2.3,.3,.55,leg,1.22,2.0,sh,12); }
       else if(c.shoe==null) foot(0,.84); else foot(c.shoe,1);
       // the sleeve carried over the shoulder (or the bare shoulder), the arm, the hand
-      F.sections([[longA?24.4:(c.arm||29.41),r*(longA?.85:c.arm?1.2:1.13),r*(c.arm&&!longA?1.2:.99),0,x]].concat(longA?[[27.4,r*.97,r*1.07,0,x]]:[],NEO_CAP(r,x,s)),ua,c.arm?1:0,{seg:8});
+      F.sections([[longA?24.4:(c.arm||29.41),r*(longA?.85:c.arm?1.2:1.13),r*(c.arm&&!longA?1.2:.99),0,x]].concat(longA?[[27.4,r*.97,r*1.07,0,x]]:[],NEO_CAP(r,x,s)),ua,c.arm?1:0,{seg:8,ln:ql});
       if(!longA) F.lathe(NEO_UPARM(r),ua,0,{sx:1,sz:1,x,seg:6});
       F.sph(.88*r,x,24.8,0,fa,longA?1:0,{w:5,h:3});
-      F.lathe([[longA?(f?.78:1):(f?.6:.74),18.79],[longA?(f?.84:1.11):(f?.63:.8),20.48],[r*.96,23.2],[r*.88,25.31]],fa,longA?1:0,{x,sx:1,sz:1,seg:6});
+      F.lathe([[longA?(f?.78:1):(f?.6:.74),18.79],[longA?(f?.84:1.11):(f?.63:.8),20.48],[r*.96,23.2],[r*.88,25.31]],fa,longA?1:0,{x,sx:1,sz:1,seg:6,ln:ql});
       if(longA && c.cuff!=null) F.lim(f?.88:1.02,f?.86:1.0,19.51,18.79,x,0,fa,c.cuff);
       F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
       F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
@@ -385,7 +395,7 @@
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBird;
+  const PPL_WHERE=`uniform vec4 uBird; uniform float uShy;   // (uShy: 1 when the bird stands or strolls and they step round him; little when he is flying at them: g_slap)
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw;
     // (the sand's height, as a_head.js has it: one who walks up off the beach, or back down to the water, keeps their feet on it)
     float acwSand(vec2 p){ float s=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); if(p.y<300.0) return 16.0; if(p.y>s+120.0) return -12.0;
@@ -408,16 +418,16 @@
       if(acwId>0.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
         if(dl>0.5 && aAim.z>0.0){ float go=min(dl, aAim.z*max(0.0,acwTa)); acwMv=go*back; pos+=dv/dl*acwMv;
           if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; acwFw=-1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
-        if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>14.5 ? 0.0 : acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
+        if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>14.5 && acwId<15.5 ? 0.0 : acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
         hd+=(mod(tg-hd+3.14159,6.28318)-3.14159)*fc;
         if(acwId>14.5) acwDy=acwSand(pos)-acwSand(p0); }
       // (the crowd parts for the lens: whoever stands on the line from the camera to the bird steps aside off it, only where
       //  that line runs at body height, so from the air nobody moves)
       { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0); vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
         float t=clamp(dot(q-cameraPosition,ab)/L2,0.0,1.0); vec3 cq=cameraPosition+ab*t; vec2 dxz=q.xz-cq.xz; float dd=length(dxz);
-        float hq=cq.y-aPose.w, R=26.0*uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(44.0,58.0,hq));
+        float hq=cq.y-aPose.w, R=26.0*uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(44.0,58.0,hq))*mix(smoothstep(0.0,0.3,1.0-t),1.0,uShy);
         if(dd<R){ vec2 side=dd>0.05 ? dxz/dd : normalize(vec2(-ab.z,ab.x)+vec2(1e-4)); pos+=side*(R-dd); }
-        vec2 fb=pos-uBird.xz; float fd=length(fb), RB=30.0*uBird.w*(1.0-smoothstep(8.0,20.0,abs(uBird.y-aPose.w)));
+        vec2 fb=pos-uBird.xz; float fd=length(fb), RB=30.0*uShy*uBird.w*(1.0-smoothstep(8.0,20.0,abs(uBird.y-aPose.w)));
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
@@ -603,7 +613,7 @@
     if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; elZR=0.0; gpR=0.7; wrR=0.0; }
     if(fem>0.5 && h1<0.34) gpL=max(gpL,0.85);                                                              // (the bag's strap is in the hand)
     vec3 wp0=vec3(pos.x, aPose.w+acwDy, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
-    float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
+    float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 && acwId<15.5 ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
     // (left to itself the head glances and rests there a while, then glances elsewhere; it is no pendulum)
     float gz=clamp(1.7*(sin(uT*0.37+ph*13.0)+0.55*sin(uT*0.83+ph*29.0)),-1.0,1.0);
@@ -645,6 +655,7 @@
       else if(acwId<12.5){ lean+=0.11*ob+0.025*sin(beat*14.0)*ob; twist+=0.12*ob; }                        // scolding: the finger's shoulder forward
       else if(acwId<13.5){ lean-=0.05*ob; rise+=0.2*ob; }                                                  // a hand to the heart: the chest lifts
       else if(acwId<14.5){ shrug+=0.75*ob; hroll+=0.14*(h1>0.5 ? 1.0 : -1.0)*ob; }                         // a shrug is in the shoulders
+      else if(acwId>15.5){ float k=exp(-3.1*tq), w=sin(tq*9.0); lean-=(0.34*k*(1.0-0.4*w))*ob; twist+=0.5*w*k*ob; roll+=0.1*w*k*ob; hroll+=0.3*sin(tq*9.0-0.9)*k*ob; shrug+=0.4*k*ob; }   // knocked: back on the heels, and a wobble
       // (15: going somewhere of their own accord, off the beach at dusk or out of the rain: a walk and nothing else. g_town.js)
       if(acwId<14.5){ headP+=o*(h2-.45)*.31; headY+=o*(h1-.5)*.38; }
       if(acwId<1.5){ float w=sin(beat*13.0); armZL=mix(armZL,-2.2-0.35*w,o); armZR=mix(armZR,2.2+0.35*sin(beat*13.0+1.3),o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); }
@@ -662,7 +673,9 @@
         elL=mix(elL,-1.6+0.8*k,o); elR=mix(elR,-1.6+0.8*k,o); bodyY+=4.0*(1.0-sit)*sin(clamp(ta*7.0,0.0,3.14159)); }
       else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(beat*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
       else if(acwId<13.5){ armR=mix(armR,-0.43,o); elR=mix(elR,-2.36,o); armZR=mix(armZR,0.05,o); elZR=mix(elZR,-.66,o); }
-      else if(acwId<14.5){ armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); } }
+      else if(acwId<14.5){ armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); }
+      else if(acwId>15.5){ float k=1.0-smoothstep(0.35,1.25,ta), w=sin(ta*15.0);                          // (the arms go round like a mill's to keep the balance)
+        armZL=mix(armZL,-1.5*k-0.3-0.35*w*k,o); armZR=mix(armZR,1.5*k+0.3-0.35*w*k,o); armL=mix(armL,-0.6*w*k,o); armR=mix(armR,0.6*w*k,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); bodyY-=1.6*k*o*(1.0-sit); } }
     // (the shoulders follow the eyes part of the way; the head keeps its own level while the trunk leans and tips)
     twist-=0.3*headY*(1.0-walk); headP-=0.6*lean; hroll-=0.7*roll;
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
@@ -831,7 +844,7 @@
     //  own, and a pack; on the face where the eyes look, how open the lids are, the mouth, and who, how old and how they feel)
     vSkn=sk; vTrm=part>4.5 && part<5.5 ? aHr.rgb : aC3;
     if(part>4.5 && part<5.5){ float tk=floor(uT*0.8+ph*13.0), bt=fract(uT*(0.17+0.1*h2)+ph*19.0), lid=0.88+0.2*h3-0.14*old, md=0.85*(h2-0.4)-0.35*uWet;
-      if(acwOn>0.001 && acwId<14.5){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) ? 1.0 : 0.0;
+      if(acwOn>0.001 && (acwId<14.5 || acwId>15.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
         md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
       vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
@@ -861,7 +874,7 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uShy:{value:1}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -924,7 +937,7 @@
   // (no new draw from the shuffle, so everyone stands where they stood)
   const HAIR=[0x1c1410,0x2e2018,0x4a3020,0x6e4626,0x9a6a3a,0xc8a060,0x8a3a1e,0x8e8a8a];
   function pplHairOf(r, C){
-    if(r.kind==='nteeh'||r.kind==='ntank'||r.kind==='ntrunks'||r.kind==='nbikini'||r.kind==='nleg') return r.c3;
+    if(!TODAY() && (r.kind==='nteeh'||r.kind==='ntank'||r.kind==='ntrunks'||r.kind==='nbikini'||r.kind==='nleg')) return r.c3;   // (in the winter that colour is the knitted hat's)
     const h=Math.abs(Math.sin(r.ph*12.9898+r.x*0.00731)*43758.5453)%1;
     if(r.kind==='nsen'||r.kind==='nsenw') return C([0xb8b4b0,0xd8d4cc,0x9a968e,0xeae6de,0x7a7068][Math.floor(h*5)]);   // (the bus crowd of 1989: grey, or white)
     const i=r.sk[0]<0.3 ? (h<0.75?0:1) : h<0.2?0 : h<0.42?1 : h<0.6?2 : h<0.72?3 : h<0.82?4 : h<0.89?5 : h<0.95?6 : (r.kind==='kid'||r.kind==='nkid')?5:7;
@@ -962,7 +975,7 @@
   // the crowd, placed
   function buildPeople(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
-    const D=TODAY() ? 0.74 : Y89() ? 1.1 : 1;   // (fewer on the boards today than at the 1989 peak: HISTORY.md)
+    const D=TODAY() ? 0.74 : Y89() ? 1.1 : 1;   // (fewer on the boards today than at the 1989 peak: HISTORY.md; and in the winter most of those stay in too: peopleWinter)
     // (a beat that stays on its own ground: along the heading from where they start, never past lo or hi)
     const fitX=(x,e,L,lo,hi)=>Math.max(0, Math.min(L, Math.sin(e)>0 ? hi-x : x-lo)), fitZ=(z,e,L,lo,hi)=>Math.max(0, Math.min(L, Math.cos(e)>0 ? hi-z : z-lo));
     // the boardwalk: strollers both ways, idlers at the rail, sitters on the benches
@@ -995,6 +1008,7 @@
       else { const k=RI(Math.floor((A.X0+900)/A.STREET), Math.floor((A.INLET_X-400)/A.STREET)); x=k*A.STREET+(rnd()<0.5?-1:1)*56; z=R1(A.ARCTIC, -190); e=rnd()<0.5?0:Math.PI; L=fitZ(z,e,R1(150,500),A.ARCTIC-200,-170); }
       const r=person(K(), x, z, e, A.TOWN_Y, L, R1(12,20), 1); r.where='town'; }
     if(Y29()){ buildRiders(); people29(); }   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
+    else if(TODAY()) peopleWinter();   // (g4_now)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     townCast();   // (who has an umbrella with them: g_town)

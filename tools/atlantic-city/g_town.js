@@ -34,7 +34,7 @@
     r.act.ax=ax; r.act.az=az; r.act.sp=sp; r.act.t1=1e9; if(snap) r.act.t0=now-d/sp-5;
     mindPut(r); if(r.grp) sceneHeld(r);
     r.pl=1; r.pld=d; r.plT=snap ? now : now+d/sp+0.4; TOWN.stat.left++;
-    if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : WX.ft>4.6 && W.hour<18 ? TOWN_L.rough[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
+    if(!snap) townWord(r, run ? TOWN_L.rain[TODAY() ? 'nw' : NOW() ? 'md' : 'old'] : WX.ft>4.6 && W.hour<18 ? TOWN_L.rough[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TODAY() ? TOWN_L.dusk.slice(4) : TOWN_L.dusk, 300); }
   // (a word as they go, from whoever is near enough the ear to be heard, and not too many at once)
   function townWord(r, pool, reach){ const T=TOWN; if(W.t<T.sayT || !pool || W.cover) return false; pplPos(r,_tp); const E=acEar; if(Math.hypot(_tp.x-E.x, _tp.z-E.z)>reach) return false;
     T.sayT=W.t+2.5+4*Math.random(); mindSay(r, FRESH.pick(townOwn(r, pool)), 'ppl', 0.2+0.8*Math.random()); return true; }
@@ -53,7 +53,7 @@
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
   const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
-  function townShare(where, dry){ const h=W.hour, late=NOW() ? 0.42 : Y29() ? 0.16 : 0.26;
+  function townShare(where, dry){ const h=W.hour, late=TODAY() ? 0.2 : Y89() ? 0.42 : Y29() ? 0.16 : 0.26;
     let p=h>=7.5 && h<22 ? 1 : h>=22 ? lerp(1, 0.5, (h-22)/2) : h<1 ? lerp(0.5, late, h) : h<5 ? late : lerp(late, 1, (h-5)/2.5);
     if(where==='guard') return h>=(TODAY() ? 10 : 9) && h<18 && WX.rain<0.22 && WX.kind!=='storm' ? 1 : 0;   // (today the patrol guards from ten to six: the city's own notice)
     if(where==='bench' && (h>=23 || h<6)) p*=0.5;

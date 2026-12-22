@@ -99,6 +99,7 @@
       else if(/^e[1-9]$/.test(t)){ L.e.push(+t[1]); L.own=true; }
       else if(t==='m' || t==='f') L.sex=t;
       else if(t==='k') L.kid=true;
+      else if(t==='su') L.su=true;   // (only in a summer: 1927 and 1989)
       else if(t==='el' || t==='yg') L.age=t;
       else if(t[0]==='+') L.sets.push(t.slice(1));
       else if(t[0]==='?') L.needs.push(t.slice(1));
@@ -151,6 +152,7 @@
   const scFlag=(flags,f)=>flags[f]!=null && W.t-flags[f]<300;
   // does the line fit the moment and the one who would say it? (0: no; otherwise the more it has to do with the moment the likelier)
   function scFit(L, c, who, to){
+    if(L.su && (TODAY() || Y29())) return 0;
     if(L.kid ? !scKid(who) : scKid(who)) return 0;
     if(!L.kid){ const mi=mindOf(who); if(!L.e.includes(mi.e)) return 0; if(L.sex && (L.sex==='f')!==mi.fem) return 0;
       if(L.age && to && !scKid(to)){ const d=scAge(who)-scAge(to); if(L.age==='el' ? d<=0 : d>=0) return 0; } }
@@ -365,7 +367,7 @@
     S.t-=dt; if(S.t>0) return; S.t=0.3;
     if(S.sync.length) scSync();
     if(S.arcs.length) scArcs();
-    if(!W.on || W.cover || IN.room || IN.ph || GATE.ph || (W.don && W.don.talk) || !S.groups.length || !acEar.ok) return;
+    if(!W.on || W.cover || IN.room || IN.ph || GATE.ph || storyTalk() || !S.groups.length || !acEar.ok) return;
     const E=acEar, cand=[]; _sg.clear();
     for(const [ox,oz] of [[0,0],[280,0],[-280,0],[0,280],[0,-280]]) for(const q of attention.around(E.x+ox,E.z+oz)){ const G=q.grp; if(!G || _sg.has(G)) continue; _sg.add(G);
       const d=scDist(G.m[0]); if(d>560) continue; G.d=d;
