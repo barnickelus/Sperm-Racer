@@ -102602,7 +102602,7 @@ function ddxDress(g, K, X){
   jm.name='ddx-jacket'; ji.userData.isOutline=true; for(const m of [jm,ji]){ m.frustumCulled=false; m.position.set(0,-HEAD_CY,-DDX_JZ); jk.add(m); }
   // the tie, over the first one's name
   const TW={ uInk:INK, uGl:{value:0}, uGl2:{value:new T.Vector4()}, uT:{value:[0,1,2,3].map(i=>new T.Vector3(0,HEAD_CY,0))}, uTw:{value:new T.Vector4()} }; D.tie.geometry=ddxTieGeo(); D.tie.material=dbShader(DDX_TIE_VS, DDX_TIE_FS, TW, { vertexColors:true, side:T.DoubleSide });
-  const pr=[new T.Object3D(), new T.Object3D(), new T.Object3D()]; jk.add(pr[0]); rigB.add(pr[1],pr[2]); ud.motionProbes=ud.motionProbes.filter(p=>p[0]!=='earpiece'); ud.motionProbes.push(['shoulders',pr[0],'pos'],['tape',pr[1],'pos'],['burst',pr[2],'pos']);   // (shoulders: how far puffed; tape: 100 out while it is on a word of its own, burst: while one is over his head, so race_motion counts them on every frame)
+  const pr=[new T.Object3D(), new T.Object3D(), new T.Object3D()]; for(const p of pr) g.add(bodyPart(p)); ud.motionProbes=ud.motionProbes.filter(p=>p[0]!=='earpiece'); ud.motionProbes.push(['shoulders',pr[0],'pos'],['tape',pr[1],'pos'],['burst',pr[2],'pos']);   // (shoulders: how far puffed; tape: 100 out while it is on a word of its own, burst: while one is over his head, so race_motion counts them on every frame)
   ud.foot=3.8; ud.nose=6; ud.under=0.43;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.ddx={ HM, JU, TW, jk, tex, bits, txt:null, len:0, x:0, by:[], was:new Map(), sc:{ on:false, bar:-1, barT:0, q:0.52, n:0, sec:null, t:new Float64Array(12), k:new Array(12).fill('') }, pf:0, pfV:0, lk:0, lkV:0, th:0, thV:0, tw:0, crk:0, crkV:0, pP:pr[0], pT:pr[1], pB:pr[2], pl:null, ups:0, chT:-9, chS:0, hitT:-9, pTake:-9, hiB:null, billT:-9, mode:'', mT:-9, wasWin:false };
   ddxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
@@ -102652,6 +102652,8 @@ function ddxTick(o, R, now, dt, S, C, q){
     X.tw+=dt*(7+15*sp+(boost?6:0)); X.tw%=6283.1853; for(let i=0;i<4;i++){ const h=A.hang[i], v=A.over[i], V=U.uT.value[i]; V.set(h[0]+(v[0]-h[0])*k-(i>1?3.2*arc:0), HEAD_CY*0+h[1]+(v[1]-h[1])*k, h[2]+(v[2]-h[2])*k); }
     const ty=P?0:(S.ty||0); U.uT.value[3].x+=-1.6*ty*(1-k)+2.6*ty*k; U.uT.value[3].y+=(P?0:0.55*sp*k*Math.sin(X.tw*0.31))-(S.rd||0)*k*2.2; U.uT.value[2].y-=(S.rd||0)*k*3.0; U.uT.value[2].x-=0; if(!P && k<0.5) U.uT.value[3].z+=0.25*Math.sin(Math.PI*Bh);
     const crk=!P && live && b4<1 ? Math.sin(Math.PI*Math.min(1,b4*1.6))*0.5*k : 0; U.uTw.value.set((0.05+0.62*sp)*k+(P?0:0.03), P?1.4:X.tw, ldClamp(k,0,1), crk); }
+  // ---- pleased with himself, he wags low: the tail is not to stand up between the tape and whoever is reading it
+  if(real && !win && o.userData.flow && o.userData.flow.a) o.userData.flow.a.happy*=Math.max(0,1-12*dt);
   // ---- the money: a boost leaves it on the road (low, and behind him); the all-time high lets it all go
   if(real){ if(boost && now-X.billT>0.11){ X.billT=now; const sd=ddjRnd(D)<0.5?-1:1; ddjFxSpawn(D, ddjRnd(D)<0.75?0:1, _ddA.set(sd*(0.5+ddjRnd(D)), HEAD_CY+0.6, -9.4), _ddB.set(sd*(2+ddjRnd(D)*5), 1.5+ddjRnd(D)*2, -4), 1.0, 0.8); }
     const hb=dH>=0 && dH<0.5 ? sc.bar : dH>4 ? null : X.hiB; if(hb!==X.hiB){ X.hiB=hb; if(hb!=null){ D.lidV-=8; for(let i=0;i<14;i++){ const sd=i%2?1:-1; ddjFxSpawn(D, i%3?0:1, _ddA.set(sd*(3.6+ddjRnd(D)*0.8), HEAD_CY+1.0, -4.6-ddjRnd(D)*3), _ddB.set(sd*(5+ddjRnd(D)*6), 5+ddjRnd(D)*4, -1), 1.3, 0.95); } } } }
