@@ -1144,6 +1144,53 @@ await check('Tessa, the city of tesserae: a tiled city, a sky and a sea of tiles
   for (const n of ['tessaCity', 'teSky', 'teSea']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Pixie: ' + n);
 });
 
+await check('Eve as the only way in: the iron gate, the sky with the tree in its moon, the serpent\'s arches and coils and her head, the pool, the tree with the fruit in it, all clear of the road; eight parts, each its own light, none washed out; the garden has light of its own; the serpent waits at the end of her coils, rises, and comes up again in the pool; ?eve=1 is the garden before she moved, ?eve=0 builds her as she stands, and none of it is on another course', async () => {
+  json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
+  for (const n of ['eveGarden', 'evSky', 'evGate', 'evName', 'evTail', 'evEdge', 'evArbour', 'evLog', 'evArch0', 'evArch8', 'evCoils', 'evCoils4', 'evNeck', 'evHeadWay', 'evPool', 'evBank', 'evRoots', 'evDoor', 'evGold', 'evTree', 'evHollow', 'evTreeFruit', 'evHeadTree', 'evHeadWaySkin', 'evHeadWayInk', 'evMedusas', 'evCoil', 'evStalk', 'evMoths', 'evFlies', 'evPetals']) assert.ok((await node(n)).type, n + ' is in the garden');
+  for (const n of ['ev_bells', 'ev_frond', 'ev_trumpet', 'ev_toad', 'ev_lily', 'ev_rose', 'ev_lotus', 'ev_fruit', 'ev_creep', 'ev_seed', 'ev_moss']) assert.ok((await node(n)).instances > 1, n + ' grows there');
+  const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000 })).root, tg = (g.children || []).find(c => (c.children || []).some(k => k.name === 'road'));
+  const stock = tg.children.filter(c => /Tube|Torus/.test(c.geometry || '') || c.type === 'Points' || c.type === 'Line');
+  assert.equal(stock.length, 0, 'the old garden is put away: ' + JSON.stringify(stock.slice(0, 3)));
+  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^ev/.test(o.name));
+  assert.equal(mine.length, 0, 'nothing of it stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
+  // the eight parts: the light on the racers and the air are each part's own, and none of them is a haze
+  const seen = new Set();
+  for (const u of [0.03, 0.15, 0.27, 0.40, 0.53, 0.62, 0.74, 0.88]) {
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.4 }));
+    const li = json(await call('race_light', {})), l = json(await call('race_fx', {})).lux.light; seen.add(l.warpCol + '/' + l.litCol);
+    assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Eve is not washed out at ${u}: ` + JSON.stringify(li)); }
+  assert.equal(seen.size, 8, 'eight parts, eight lights: ' + [...seen].join(' '));
+  // she waits low at the end of her coils; rises as you come; is over the road, high, as you go under; and comes up again out of the pool ahead
+  const her = async to => { json(await call('race_warp', { to })); json(await call('race_drive', { seconds: 0.1 })); return (await node('evHeadWay')).position; };
+  const wait = await her(0.678), up = await her(0.6885), over = await her(0.6955), pool = await her(0.7055);
+  assert.ok(up[1] - wait[1] > 15 && over[1] - up[1] > 15, `she waits, rises, and lifts over you (${wait} | ${up} | ${over})`);
+  assert.ok(pool[1] > 25 && Math.hypot(pool[0] - over[0], pool[2] - over[2]) > 300, `she comes up again in the pool (${pool})`);
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the garden');
+  // ?eve=1: the garden before she moved, and ?eve=0: Eve exactly as she stood, each on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    const p1 = await b.newPage({ viewport: { width: 640, height: 400 } }); await p1.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=1`, { waitUntil: 'load', timeout: 180000 });
+    let was = null; for (let k = 0; k < 120 && !was; k++){ was = json(await call('scene_pages')).pages.find(q => /eve=1/.test(q.url)); if (!was) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(was, 'the ?eve=1 page connects');
+    json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3, page: was.page })); json(await call('race_start', { page: was.page }));
+    for (const n of ['eveGarden', 'evCoils', 'evHeadWay', 'evDoor']) assert.ok((await node(n, was.page)).type, '?eve=1 keeps ' + n);
+    for (const n of ['evMedusas', 'evHeadWaySkin', 'ev_creep']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: was.page })).isError, '?eve=1 has none of the second pass: ' + n);
+    await p1.close();
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=0`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /eve=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, 'the ?eve=0 page connects');
+    json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    assert.ok((await callRaw('scene_graph', { root: 'eveGarden', depth: 0, page: off.page })).isError, '?eve=0 has none of it');
+    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.7 && l.persist > 0.5, '?eve=0 keeps her night mist as it stands: ' + JSON.stringify(l));
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /eve=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
+  json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const n of ['eveGarden', 'evSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
+});
+
 await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shuttles, the needle, the reels, the lake, all off the lane; eight hours of light in a lap, none washed out; night is drawn back over every lap but the last, which stays in full day; the smashables, pads and ramps stand where they stood; ?aurora=0 builds her as she stands, and none of it is on Felicia', async () => {
   json(await call('race_setup', { course: 'Aurora', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
@@ -1184,45 +1231,6 @@ await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shutt
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /aurora=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
   json(await call('race_setup', { course: 'Felicia', character: 'king', seed: 3 })); json(await call('race_start'));
   for (const n of ['auroraSewn', 'auSky', 'auLake']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Felicia: ' + n);
-});
-
-await check('Eve as the only way in: the iron gate, the sky with the tree in its moon, the serpent\'s arches and coils and her head, the pool, the tree with the fruit in it, all clear of the road; eight parts, each its own light, none washed out; ?eve=0 builds her as she stands, and none of it is on another course', async () => {
-  json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3 })); json(await call('race_start'));
-  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
-  for (const n of ['eveGarden', 'evSky', 'evGate', 'evName', 'evTail', 'evEdge', 'evArbour', 'evLog', 'evArch0', 'evArch11', 'evCoils', 'evNeck', 'evHeadWay', 'evPool', 'evBank', 'evRoots', 'evDoor', 'evGold', 'evTree', 'evHollow', 'evTreeFruit', 'evHeadTree', 'evCoil', 'evStalk', 'evMoths', 'evFlies', 'evPetals']) assert.ok((await node(n)).type, n + ' is in the garden');
-  for (const n of ['ev_bells', 'ev_frond', 'ev_trumpet', 'ev_toad', 'ev_lily', 'ev_rose', 'ev_lotus', 'ev_fruit']) assert.ok((await node(n)).instances > 1, n + ' grows there');
-  const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000 })).root, tg = (g.children || []).find(c => (c.children || []).some(k => k.name === 'road'));
-  const stock = tg.children.filter(c => /Tube|Torus/.test(c.geometry || '') || c.type === 'Points' || c.type === 'Line');
-  assert.equal(stock.length, 0, 'the old garden is put away: ' + JSON.stringify(stock.slice(0, 3)));
-  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^ev/.test(o.name));
-  assert.equal(mine.length, 0, 'nothing of it stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
-  // the eight parts: the light on the racers and the air are each part's own, and none of them is a haze
-  const seen = new Set();
-  for (const u of [0.03, 0.15, 0.27, 0.40, 0.53, 0.62, 0.74, 0.88]) {
-    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.4 }));
-    const li = json(await call('race_light', {})), l = json(await call('race_fx', {})).lux.light; seen.add(l.warpCol + '/' + l.litCol);
-    assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Eve is not washed out at ${u}: ` + JSON.stringify(li)); }
-  assert.equal(seen.size, 8, 'eight parts, eight lights: ' + [...seen].join(' '));
-  // she hangs low over the way out of her coils until you come, and lifts her head to let you by
-  json(await call('race_warp', { to: 0.682 })); json(await call('race_drive', { seconds: 0.1 })); const y0 = (await node('evHeadWay')).position[1];
-  json(await call('race_warp', { to: 0.694 })); json(await call('race_drive', { seconds: 0.1 })); const y1 = (await node('evHeadWay')).position[1];
-  assert.ok(y1 - y0 > 4, `her head goes up as you go under (${y0} to ${y1})`);
-  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the garden');
-  // ?eve=0: Eve exactly as she stands, on a page of its own
-  const { chromium } = await import('playwright');
-  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
-  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  try {
-    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=0`, { waitUntil: 'load', timeout: 180000 });
-    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /eve=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
-    assert.ok(off, 'the ?eve=0 page connects');
-    json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
-    assert.ok((await callRaw('scene_graph', { root: 'eveGarden', depth: 0, page: off.page })).isError, '?eve=0 has none of it');
-    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.7 && l.persist > 0.5, '?eve=0 keeps her night mist as it stands: ' + JSON.stringify(l));
-  } finally { await b.close(); }
-  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /eve=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
-  json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
-  for (const n of ['eveGarden', 'evSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
 
 await check('Lily, the quiet hour: a soft sky, a lane of clear water over the mirror, the bridge, the heron, the walk, the willows and the lamps\' long light, all off the road; one evening that never holds still round the lap, none of it washed out; the smashables, pads and ramps stand where they stood; ?lily=1 is the glazed garden as it was published, ?lily=0 Lily as she first stood, and none of it is on another course', async () => {
