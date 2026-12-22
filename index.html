@@ -92554,7 +92554,7 @@ NEO_MOVES.tnyDrop={n:8, face:'sly', f(c,b,u){ const k=tnySm(0,2.6,b)*(1-tnySm(3.
    at its tip, so the whole of him from behind is one slope running up to one crest: dark at the nape, foam at the top. (A
    lock that stands behind another, or leans back at the chase camera, is seen end on as a blob: the first cut's fifteen.)
    tnyField is the smooth union of the five, a point's distance to the whole head of hair. The mesh is a tube a blade, and
-   every vertex is pushed out to the field's own surface and takes the field's own normal, so where two blades meet there
+   every vertex near the surface is pushed out to the field's own and takes the field's own normal (one buried deeper stays buried), so where two blades meet there
    is a fillet with one light on it: one sculpted thing, at the price of five tubes. */
 // a blade: its spine (x across, y up from the head's centre, z ahead), then its half widths across and fore and aft at each point
 const TNY_BLADES=(()=>{ const out=[[[[0,1.5,-0.75],[0,3.3,-0.45],[0,4.95,0.0],[0,6.4,0.2],[0,7.75,-0.45]],[1.25,1.3,1.08,0.66,0.05],[2.75,2.55,1.85,0.95,0.05]]];
@@ -92579,7 +92579,7 @@ function tnyHairGeos(){ return tonyKeep('tnyHair', ()=>{
   C.forEach(({cv,a},li)=>{ const v0=pos.length/3;
     for(let i=0;i<=TNY_HN;i++){ const u=i/TNY_HN, k=i*5, tg=cv.getTangent(u);
       for(let j=0;j<=TNY_HR;j++){ const th=j/TNY_HR*Math.PI*2, sx=Math.sin(th), cz=Math.cos(th); let x=a[k]+(i<TNY_HN ? a[k+3]*sx : 0), y=a[k+1], z=a[k+2]+(i<TNY_HN ? a[k+4]*cz : 0), nx=sx, ny=0, nz=cz;
-        if(i<TNY_HN){ let f=tnyField(C,x,y,z); if(f>-0.5){ for(let n=0;n<3;n++){ grad(x,y,z); x-=G[0]*f*0.9; z-=G[2]*f*0.9; f=tnyField(C,x,y,z); } grad(x,y,z); nx=G[0]; ny=G[1]; nz=G[2]; } }
+        if(i<TNY_HN){ let f=tnyField(C,x,y,z); if(f>-0.2){ for(let n=0;n<3;n++){ grad(x,y,z); x-=G[0]*f*0.9; z-=G[2]*f*0.9; f=tnyField(C,x,y,z); } grad(x,y,z); nx=G[0]; ny=G[1]; nz=G[2]; } }
         else { nx=nx*0.35+tg.x; ny=tg.y; nz=nz*0.35+tg.z; const l=Math.hypot(nx,ny,nz); nx/=l; ny/=l; nz/=l; }
         pos.push(x,y,z); nor.push(nx,ny,nz); tan.push(tg.x,tg.y,tg.z); { const bx=sx/Math.max(0.05,a[k+3]), bz=cz/Math.max(0.05,a[k+4]), l=Math.hypot(bx,bz)||1; bn.push(bx/l,0,bz/l); } hx.push(u, th, (y-HEAD_CY)/7.75); fx.push(Math.pow(Math.max(0,Math.min(1,(y-HEAD_CY-1.9)/5.8)),1.15)); } }
     for(let i=0;i<TNY_HN;i++) for(let j=0;j<TNY_HR;j++){ const p=v0+i*(TNY_HR+1)+j, q=p+1, r=p+TNY_HR+1, s=r+1; idx.push(p,q,r, q,s,r); } });
@@ -92614,13 +92614,14 @@ varying vec3 vNv, vV, vC, vT, vH, vB;
 #include <fog_pars_fragment>
 void main(){
   vec3 n=normalize(vNv), v=normalize(vV), t=normalize(vT), h=normalize(DB_L+v); if(!gl_FrontFacing) n=-n;
+  vec3 bn=normalize(vB); if(dot(bn,n)>0.0) n=normalize(mix(n,bn,0.8));   // (lit mostly as the plain blade it is: the light's edge runs clean up it, and the fillets only soften it)
   float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), nv=dot(n,v), u=vH.x;
   // the comb's lines: a few grooves that run the length of a blade and fade out before its root and its tip
   float cb=sin(vH.y*6.0+1.5708), cw=fwidth(cb)*0.8+1e-3, gr=(1.0-smoothstep(-0.86-cw,-0.86+cw,cb))*smoothstep(0.12,0.4,u)*(1.0-smoothstep(0.66,0.86,u));
   vec3 c=mix(mix(vC*vec3(0.42,0.34,0.42),vC*vec3(0.86,0.72,0.62),smoothstep(0.5,0.8,u)), vC, k); c*=1.0-0.4*gr;
   // the gel: a long hard streak up the lit side of every blade and a short thin one beside it, tapering at both ends (an inker's
   // shine line). They sit where the blade turns past the light, so they slide round it as he moves
-  vec3 bn=normalize(vB); float la=dot(bn,normalize(cross(t,h)+vec3(1e-4))), up=step(0.0,dot(bn,h)), p1=1.0-pow((u-0.42)/0.27,2.0), p2=1.0-pow((u-0.5)/0.12,2.0);
+  float la=dot(bn,normalize(cross(t,h)+vec3(1e-4))), up=step(0.0,dot(bn,h)), p1=1.0-pow((u-0.42)/0.27,2.0), p2=1.0-pow((u-0.5)/0.12,2.0);
   float e1=abs(la-0.4)-0.12*p1, w1=fwidth(la)*0.8+1e-3, e2=abs(la-0.16)-0.035*p2;
   c=mix(c, mix(${V('#cfc4dc')},${V('#fffdf2')},smoothstep(0.3,0.62,u)), up*(0.85*(1.0-smoothstep(-w1,w1,e1))*step(0.0,p1)+0.6*(1.0-smoothstep(-w1,w1,e2))*step(0.0,p2)));
   // the room's light on its edges: his neon, from below and behind
