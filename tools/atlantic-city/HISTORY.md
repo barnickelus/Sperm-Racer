@@ -507,9 +507,8 @@ thing looks is the game's own drawing, since no picture was copied. Every name a
   a white ball on a drum beside it, which after dark cycles through colour sweeps, bands and a turning pinwheel. Its
   designs are the game's own.
 
-Left for later: the traffic towers of 1923 to 1930 at Pacific and Tennessee and in the middle of Atlantic Avenue at
-South Carolina (TRN-017, TRN-018, TRN-019; the middle of Atlantic Avenue is where the game's trolleys run), and the
-tram's warning sound and stop calls (TRN-033, TRN-061: what today's trams play is not confirmed).
+Left for later: the tram's warning sound and stop calls (TRN-033, TRN-061: what today's trams play is not confirmed).
+The traffic towers that stood on this list are built now: "The corners of the avenues", below.
 
 ## The town's own life: plans, news and memory (some history, mostly invented)
 
@@ -642,6 +641,51 @@ through a shop door. What comes from a record names it; the rest is the game's o
   (STR-030, STR-032), nine of them, as the engineers who watched the beach in 1986 to 1988 counted, of wood and stone
   (MAP-035). Where each stands is the game's choice; each is kept clear of the lifeguard stands and umbrellas, and a
   bird can perch on the rocks. Whether the beach had them in 1927 the records do not say, so 1927 and 1929 have none.
+
+## The corners of the avenues (some history, the drawing invented)
+
+- **Traffic lights (all four years).** The first went up on Pacific Avenue in August 1923 and on Atlantic Avenue in July
+  1924, worked by hand; they went automatic in May 1925 and reached Arctic Avenue that year (TRN-017). So in 1927 and 1929
+  every crossing of the three avenues has a light on a green post at the kerb, red over green. In 1989 and today they are
+  yellow heads of three lamps on arms over the road. How the lights looked is the game's own drawing, and so is the timing
+  (thirty seconds round, all of an avenue at once).
+- **The towers (1927 and 1929).** Pacific Avenue's lights were worked together from a tower at Tennessee Avenue, and
+  Atlantic Avenue's from a tower in the middle of the street at South Carolina Avenue (TRN-018, from a damaged scan, so
+  held at medium). Each now stands at its crossing, an officer inside. The Atlantic Avenue one is set at the kerb
+  instead, because the game's trolleys run down the middle. The hut, its red roof and its lamp are invented.
+- **The fire engine (1927 and 1929).** After 1925 officers stayed in the towers to set off flashing signals when fire
+  apparatus was coming, and every vehicle had to pull to the curb and wait (TRN-019; the source writes of its rule in
+  1953, so its use for the 1920s is an inference). Now and then a red engine runs down Pacific Avenue with its siren
+  going, the lamps on the towers flash, and the cars pull over until it has passed. How often, and the engine, are invented.
+- **Cars that mind the lights (all four years).** Cars and trolleys stop at a red light, queue behind one another and turn
+  the corner no more through each other. A few cars also run on the side streets.
+- **The granite church (all four years).** A Romanesque church of rough light granite stands on Pacific Avenue at
+  Tennessee: twin towers either side of a gabled front with three round-arched doors, under a red tile roof (ARC-030,
+  ARC-031). It is still there, so the game shows it in every year. The game's blocks are much smaller than the real ones, so
+  it is narrower, shallower and lower than the 76 feet by 150 and the 120-foot towers of the record. Its baptistery came in
+  1935 and is not shown in any year. The round window's colours are invented. It is not named in the game.
+- **Goods in the shop windows (all four years).** Near to, a shop window now shows shelves of boxes, bottles and shells,
+  hats on stands, dresses on forms, and about one bay in four is a door. Seashells were a souvenir trade (FUN-033, from a
+  1939 guide, held at low); which shop shows what is invented.
+- **A bell buoy (all four years).** Off the inlet, rocking, with a bell. Invented: no record of one there was looked for.
+
+## Noises of the place (invented)
+
+The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none
+comes from a record. The years they belong to are a judgment from what the game already shows.
+
+- **All years:** halyards tapping on the flagpoles and the flags cracking when it blows, umbrellas flapping, water among
+  the piers' piles and the timbers creaking, drips from the boards after rain, sparrows and pigeons, frying at the lunch
+  counters, shop bells, shutters and brooms in the morning, church bells that strike the hour, the train
+  on the meadows, boats' rigging in the basin, the bell buoy, and the banner plane where one flies.
+- **1927 and 1929 only:** the trolley's gong, the train's steam and whistle, the auctioneer's gavel, the shooting gallery,
+  the clicking of the great sign's flasher at night, the rum runner's motor, and the fire siren; in 1929 the Fountain of
+  Light.
+- **Every year but late October 1929:** the lifeguards' whistles (their stands are empty then) and crickets at night.
+- **1989 and today only:** the arcades; and jet skis, today.
+- **An echo from the place.** Sounds ring a little between the buildings on an avenue and are dry on the beach. The amount
+  is worked out from how many walls stand close round the listener.
+- **People speak up where it is loud**, as people do: the noisier the place, the higher and stronger the voices.
 
 ## Old records on the radio and the phonograph (from records; the choice of records is the game's)
 

@@ -79,6 +79,25 @@ Measured on 878 takes, half of them in a stirred moment (`measure-voices.mjs 700
 
 What this cannot do: it cannot make a voice laugh, sob, sneer or shout. Those are different sounds, not a moved calm one, and would need to be recorded.
 
+## A voice of one's own
+
+The recordings are read by clear, even voices, and two people of one age and build sounded like the same reader moved up or down. `voiceWay` (`g_voice_tone.js`) now gives each speaker what a life leaves in a voice. It is worked out from age, build, sex, liveliness and three numbers that belong to the person for good, so they sound the same each time you meet them.
+
+| | What is heard | Who has it |
+| --- | --- | --- |
+| Grain | the voice is rough, its cycles uneven | grows after about 48; a few of any age; anyone in anger |
+| Husk | breath in the tone | some of the old; a few others, more often women; the frightened and the cool |
+| Creak | the voice drops into a low crackle as a line runs down | some calm speakers, never in a question or a raised voice |
+| Rest | pauses longer or shorter than recorded | longer in age, shorter in the lively |
+| Tune | the line ends up, down, or in a small sing-song; the rest keep the recorded ending | the person's habit; in 1989 and today more of the under-34s lift a plain statement |
+| Breath | a breath drawn before the words | before a long line, in age, in a big body, in anger or fear |
+
+The story's birds have ways of their own (`ways` in `g_voice.js`). Where it is loud, everyone speaks up (`voiceOver`).
+
+**A fault that was live from the change that moved this work to the background until this round.** Lines are worked out in a background thread so the picture does not stop. That thread was sent only the pitch, the throat, the pace and the age. The wider tune, the shake of fear, the punch on stressed words and the lift of a question, all described in "Feeling and kinds of voice", never reached it, so in most browsers they were not heard; only the change in pitch, pace, loudness and tone was. The measurements above were true of the code but were taken on the page's own thread, not the background one. The thread now gets the whole profile, and `check-voices.mjs` compares its result with the page's own and fails if they differ.
+
+To hear a line as a player does, use `voicePrepare` and read `voicePrepare.where()`: it says whether the background thread did the work.
+
 ## The air: distance, the murmur and the sounds of the place
 
 `g_air.js` (`acAir`) is everything heard that is not a line spoken to the bird. The rule is the painter's one for distance: detail goes first.
@@ -106,6 +125,16 @@ Measured in a browser for 60 to 96 seconds a year with drawing switched off: 192
 `check-air.mjs` holds this to 28 rules: louder and clearer as a thing nears, a middle distance that is audible but muffled, a murmur that is the same every time, does not click where it loops and steadies as voices are added, waves no closer than 6 seconds, a 1920s motor between 18 and 24 firings a second, and every sound that is started is stopped.
 
 What the numbers cannot say: whether the gull sounds like a gull. These are synthesised, and a listener may prefer recordings.
+
+## Noises of the place, and an echo
+
+`g_noise.js` holds 22 sounds that come now and then and 7 that go on (`MAKERS`, `LOOPS`), and the church clock. Each says what it belongs to, the years and hours it is heard, how often, how far it carries and how loud it may be; nothing plays without something in the town to make it. At most two begin in one breath, and none may be louder than .3. `check-noise.mjs` holds this to 15 rules.
+
+**The echo** (`acPlace`) looks in eight directions for a wall higher than the listener within 200 units. Counted over the 1927 town: on the avenues and side streets 3 to 5 of the eight are closed, on the boards 1 or 2, on the sand none. One closed side gives no echo; four or more give nearly all of it. Voices, motors and noises are sent through it.
+
+**How loud the place is** (`acPlace.loud`, 0 to 1) comes from the crowd, the traffic, the wind and the rain, and makes people speak up.
+
+Birds cannot get under the boards, so the sounds from beneath are heard beside the piers and at the boards' sea edge.
 
 ## Where the ear is
 
@@ -249,6 +278,10 @@ Movement is worked out in the people's vertex shader (`PPL_VTX`) from the clock 
 | Reacting to the bird | a dip before the movement, a small overshoot that settles in about half a second, and the trunk joins in: into it to shoo or scold, back with the shoulders up for a start, the shoulders alone for a shrug | lean up to 11 degrees |
 | A start | the hands fly up and out, then come in before the chest; before, the arms stayed out straight to the sides for the whole reaction | out for a third of a second |
 | A skirt | the thigh in front pushes the front of the cloth out and the one behind pushes the back, each on its own side; before, the knee came through the cloth on a long stride | follows 8 parts in 10 of the thigh's reach |
+
+**The walk is worked out from the foot up.** A foot comes down on its heel, lies flat while the body passes over it and rolls off its bent toes; on the ground it does not move at all, and the hip and knee take whatever angles reach it. The length of a step goes with the pace and the size of the walker. Walkers go out along one side of their line and back along the other, walking round at each end instead of spinning on the spot. The hands have a wrist and fingers that close at two joints. Standing, people take up habits of their own for a while and let them go: hands behind the back, on the hips, in the pockets, arms folded, hands together in front. Age rounds the back, eases the knees and shortens the step.
+
+**What it costs.** Written plainly, all this made the people take about half as long again to draw or more, because every point of a figure worked out both feet and both arms. Each point now works out only the limb it is on. In software drawing the people then took 488 ms a frame against 479 for the version before the new walk, and five frozen moments of a crowd came out the same to the pixel as before the saving. Not measured on a real phone or tablet.
 
 A lying figure breathes but does not lean or sway. The close-up face and the outline use the same shader, so they move with the body. The speaker's hands need one number the shader cannot keep for itself, how far into the line or past its end we are: `pplTalk` eases it each frame and, for the third of a second after a line ends, keeps the figure marked as the speaker with its mouth shut so the hands can come down.
 

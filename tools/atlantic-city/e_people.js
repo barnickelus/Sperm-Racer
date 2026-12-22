@@ -729,7 +729,7 @@
       { float k=smoothstep(26.0,34.6,yy)*old*old; p.z+=1.15*k; p.y-=0.55*k; } }                              // (and in age the upper back rounds and the head goes forward)
     // and a back is not a slab: the shoulder blades with the hollow of the spine between them, the small of the back drawn
     // in, the seat; and in front a belly on the stout. (The coat's own panels lie on the front and go with it.)
-    if(part<2.5 || part>9.5){ float ty=(bp.y-20.4)/2.3, wy=(bp.y-25.2)/2.1, by=(bp.y-30.1)/1.9, gt=exp(-ty*ty)*(0.36+0.42*fem)*(1.0-0.75*lap), gw=-0.42*exp(-wy*wy), gb=0.42*exp(-by*by)*smoothstep(0.25,1.7,abs(bp.x)), sf2=part>9.5 ? 0.5 : 1.0;
+    if(part<2.5 || part>9.5){ float ty=(bp.y-20.4)/2.3, wy=(bp.y-25.2)/2.1, by=(bp.y-30.1)/1.9, gt=exp(-ty*ty)*(0.2+0.52*fem)*(1.0-0.75*lap), gw=-0.42*exp(-wy*wy), gb=0.42*exp(-by*by)*smoothstep(0.25,1.7,abs(bp.x)), sf2=part>9.5 ? 0.5 : 1.0;
       float bk=smoothstep(0.1,1.7,-bp.z)*sf2, stout=clamp((bw-1.02)/0.16,0.0,1.0)*(1.0-0.45*fem), vy=(bp.y-23.4)/3.4, gv=stout*1.15*exp(-vy*vy), fw=smoothstep(0.1,1.7,bp.z)*sf2;
       if(part<0.5 && lnc>1.5 && lnc<2.5) bk=0.0; if(part>0.5 && part<2.5) fw*=0.35;
       p.z+=fw*gv-bk*(gt+gw+gb); n.y+=bk*(2.0*ty/2.3*gt+2.0*wy/2.1*gw+2.0*by/1.9*gb)*abs(n.z)*-1.0+fw*2.0*vy/3.4*gv*abs(n.z);
