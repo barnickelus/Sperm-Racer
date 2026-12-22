@@ -99269,7 +99269,7 @@ const CBD_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
     const vec3 INK=${V('#1a0f0c')}, TEAL=${V('#12939c')}, TEALD=${V('#0b5f70')}, CREAM=${V('#fff3da')}, CORAL=${V('#ff5d3c')}, PALE=${V(CBD_C.pale)}, ROOT=${V('#8a561f')}, YEL=${V('#ffd34a')};
     if(uNeoSq.z<0.99 && z>-4.9){   // the head, turned with the face: the roots under the hair
       float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uCbTurn), sn=sin(uCbTurn); vec3 d=vec3(e*sd, e*up, z/${RZ}), r=vec3(d.x*ct-d.z*sn, d.y, d.x*sn+d.z*ct);
-      float az=abs(atan(r.x,r.z)), el=asin(clamp(r.y,-1.0,1.0)), dB=max(min(1.3-az,1.12-el), 0.02-el), bw=fwidth(dB)*0.75+0.003;
+      float az=abs(atan(r.x,r.z)), el=asin(clamp(r.y,-1.0,1.0)), dB=min(max(1.3-az, 0.02-el), 0.86-el+0.1*az), bw=fwidth(dB)*0.75+0.003;
       diffuseColor.rgb=mix(diffuseColor.rgb, ROOT*diffuse, 1.0-smoothstep(-bw,bw,dB)); }
     float t=clamp((-2.0-z)/21.0,0.0,1.0), R=1.3*(1.0-t)*(1.0-t)+0.12, tw=fwidth(z)*0.75+0.003;
     { float dP=max(z+7.7, -17.0-z); diffuseColor.rgb=mix(diffuseColor.rgb, PALE*diffuse, 1.0-smoothstep(-tw,tw,dP)); }   // where the sun does not get: a clean edge either end of the shorts
@@ -99285,17 +99285,17 @@ const CBD_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
    which side of its middle, its own number, and how free it is (0 on the skull .. 1 at the tip; the forelock's is negative) */
 function cbdHairGeo(){ return tonyKeep('cbdHair', ()=>{ const P=[], N=[], A=[], I=[], V=T.Vector3, up=new V(0,1,0), c=new V(), c1=new V(), tg=new V(), n=new V(), b=new V(), v=new V(), C0=new V();
   const hp=(az,el,off)=>new V(...kitHeadPt(az,el,off));
-  const lock=(pts, W, H, no, f0, front)=>{ const cv=new T.CatmullRomCurve3(pts,false,'centripetal'), S=18, RD=10, v0=P.length/3;
-    for(let i=0;i<=S;i++){ const t=1-Math.pow(1-i/S,1.25); cv.getPointAt(t,c); cv.getPointAt(Math.min(1,t+0.02),c1); cv.getPointAt(Math.max(0,t-0.02),tg); tg.subVectors(c1,tg).normalize();
+  const lock=(pts, W, H, no, f0, front)=>{ const cv=new T.CatmullRomCurve3(pts,false,'centripetal'), S=18, RD=8, v0=P.length/3;
+    for(let i=0;i<=S;i++){ const t=i/S; cv.getPointAt(t,c); cv.getPointAt(Math.min(1,t+0.02),c1); cv.getPointAt(Math.max(0,t-0.02),tg); tg.subVectors(c1,tg).normalize();
       C0.set(c.x*0.25,HEAD_CY-0.4,c.z*0.55); n.subVectors(c,C0); n.addScaledVector(tg,-n.dot(tg)).normalize(); b.crossVectors(tg,n);
-      const sh=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(Math.min(1,0.14+0.86*t),1.25))),0.7), w=Math.max(0.02,W*sh), h=Math.max(0.02,H*Math.pow(sh,0.6)*(1-0.35*t));
-      for(let j=0;j<=RD;j++){ const a=j/RD*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), hh=sa>0?h:h*0.6; v.copy(c).addScaledVector(b,ca*w).addScaledVector(n,sa*hh); P.push(v.x,v.y,v.z); v.copy(b).multiplyScalar(ca/w).addScaledVector(n,sa/hh).normalize(); N.push(v.x,v.y,v.z);
+      const sh=t<0.36 ? 0.5+0.5*wibE(t/0.36) : Math.pow(Math.max(0,1-(t-0.36)/0.64),0.82), w=Math.max(0.012,W*sh), h=Math.max(0.012,H*Math.pow(sh,0.8)), tp=wibE((t-0.86)/0.14);
+      for(let j=0;j<=RD;j++){ const a=j/RD*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), hh=sa>0?h:h*0.6; v.copy(c).addScaledVector(b,ca*w).addScaledVector(n,sa*hh); P.push(v.x,v.y,v.z); v.copy(b).multiplyScalar(ca/w).addScaledVector(n,sa/hh).normalize().multiplyScalar(1-tp).addScaledVector(tg,0.9*tp+0.001).normalize(); N.push(v.x,v.y,v.z);
         const fr=Math.max(0,(t-f0)/(1-f0)); A.push(t,ca,no,front?-fr:fr); } }
     for(let i=0;i<S;i++) for(let j=0;j<RD;j++){ const a=v0+i*(RD+1)+j, d=a+RD+1; I.push(a,a+1,d,a+1,d+1,d); } };
   // round the sides and the back: [azimuth, how long, how broad, how far the wind takes the tip]
-  const L=[[-0.98,2.5,0.95,0.2],[-1.42,3.5,1.2,0.5],[-1.86,2.7,1.15,0.9],[-2.3,3.9,1.3,1.3],[-2.74,2.9,1.2,1.7],[3.1,3.7,1.35,2.2],[2.68,3.0,1.25,2.1],[2.24,4.1,1.35,2.3],[1.8,3.2,1.25,2.2],[1.38,3.8,1.2,1.7],[0.98,2.4,0.95,1.3]];
-  L.forEach(([az,len,w,wd],i)=>{ const s=Math.sin(az), k=Math.cos(az), e=hp(az,0.12,0.75), o=new V(s,0,k*0.45).normalize(); const p4=e.clone().addScaledVector(o,0.75).add(new V(wd*0.55,-len*0.62,0)), p5=e.clone().addScaledVector(o,1.35+0.3*(i%2)).add(new V(wd*1.25,-len*0.92,-0.3));
-    lock([hp(az,1.32,0.05), hp(az,0.98,0.5), hp(az,0.55,0.8), e, p4, p5], w, 0.52, i, 0.42); });
+  const L=[[-0.96,2.2,0.7,0.1],[-1.26,3.7,0.95,0.3],[-1.56,2.7,0.85,0.6],[-1.88,4.3,1.05,0.8],[-2.2,3.1,0.95,1.2],[-2.52,4.5,1.1,1.5],[-2.86,3.2,1.0,1.8],[3.08,4.4,1.1,2.1],[2.74,3.3,1.0,2.3],[2.4,4.9,1.1,2.4],[2.08,3.6,1.0,2.6],[1.76,4.7,1.05,2.3],[1.46,3.2,0.9,2.0],[1.18,4.2,0.95,1.5],[0.92,2.3,0.7,1.1]];
+  L.forEach(([az,len,w,wd],i)=>{ const s=Math.sin(az), k=Math.cos(az), e=hp(az,0.12,0.75), o=new V(s,0,k*0.45).normalize(); const p4=e.clone().addScaledVector(o,0.8).add(new V(wd*0.45,-len*0.5,0)), p5=e.clone().addScaledVector(o,0.75+0.5*(i%2)).add(new V(wd*1.35,-len*0.86,-0.3-0.5*(i%3)));
+    lock([hp(az,1.32,0.05), hp(az,0.98,0.5), hp(az,0.55,0.8), e, p4, p5], w, 0.46, i, 0.42); });
   // over the crown, back from the brow: these are the wave's shoulder
   [[-1.75,1.15,3.6],[-0.55,1.3,4.1],[0.8,1.35,4.4],[2.0,1.15,3.8]].forEach(([x,w,q],i)=>lock([new V(x*0.7-0.2,5.65,2.6), new V(x*0.85,6.75+0.3*Math.sin(i*2),1.3), new V(x+0.25,7.15-0.12*x*x,-0.9), new V(x*1.15+0.7,6.5-0.12*x*x,-3.0), new V(x*1.2+1.3,5.5,-4.7), new V(x*1.2+1.9,5.1+0.35*(i%2),-5.9)], w, 0.62, 11+i, 0.55));
   // the forelock, off the parting and over to his left, and its lip
@@ -99313,7 +99313,7 @@ void main(){ vec3 p=position; float f=abs(aL.w), w=f*f*(3.0-2.0*f), h=fract(aL.z
   p+=uHr.x*w*(1.0-0.55*fr)*(uBk*(1.1+0.9*h)+vec3(0.55,0.75+0.5*h,0.0)+0.3*vec3(sin(uHr.y*7.5-f*4.0+aL.z*1.7),sin(uHr.y*9.0-f*4.5+aL.z*2.3),0.0));
   p+=fr*uHr.z*w*vec3(-0.9-0.5*h,-2.3,0.75); p+=uHr.w*w*vec3(0.0,1.5,-0.4)*(0.6+0.4*fr);
 #ifdef CBD_INK
-  p+=normal*0.17;
+  p+=normal*(0.17-0.09*w);
 #endif
   vL=aL.xyz; vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
@@ -99322,24 +99322,24 @@ const CBD_HAIR_FS=DB_GLSL_L+`
 uniform vec3 uInk; varying vec3 vNv, vV; varying vec3 vL;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.0, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, t=vL.x, a=vL.y, h=fract(vL.z*0.618);
-  vec3 c=mix(${tonyV3('#a86a22')}, ${tonyV3('#eeb43e')}, smoothstep(0.02,0.38,t)); c=mix(c, ${tonyV3('#ffe9a6')}, smoothstep(0.42+0.12*h,0.92,t)); c*=0.92+0.14*h;
+  vec3 c=mix(${tonyV3('#80501f')}, ${tonyV3('#dca250')}, smoothstep(0.02,0.34,t)); c=mix(c, ${tonyV3('#fbe6bd')}, smoothstep(0.36+0.16*h,0.86,t)); c*=0.88+0.2*h;
   c=mix(c*vec3(0.74,0.56,0.44), c, lit);
-  { float x=a-(0.42*sin(t*3.0+vL.z*1.9)-0.05), w=fwidth(x)+1e-4, s1=smoothstep(0.16+w,0.16-w,abs(x))*smoothstep(0.12,0.2,t)*smoothstep(0.95,0.8,t); c=mix(c, vec3(1.0,0.97,0.82), 0.75*s1*lit);                      // one bleached streak down each, and one dark line beside it
-    float y=x+0.62, s2=smoothstep(0.05+w,0.05-w,abs(y))*smoothstep(0.2,0.3,t)*smoothstep(0.98,0.85,t); c=mix(c, c*vec3(0.62,0.46,0.34), s2); }
+  { float q=a*1.3+h*3.0+0.3*sin(t*4.5+vL.z*1.9), w=fwidth(q)+1e-3, f=abs(fract(q)-0.5), k=smoothstep(0.1,0.2,t)*smoothstep(0.97,0.82,t)*(1.0-smoothstep(0.35,0.8,w)), id=floor(q);     // the strands in it: a dark line between, and one of them bleached
+    c=mix(c, c*vec3(0.6,0.45,0.34), 0.85*k*smoothstep(0.43-w,0.43+w,f)); c=mix(c, vec3(1.0,0.97,0.86), 0.7*k*lit*step(0.7,fract(sin(id*12.9+vL.z*7.7)*43.7))*(1.0-smoothstep(0.24-w,0.24+w,f))); }
   c=mix(uInk,c,smoothstep(0.2-rf,0.2+rf,rim)); gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
 /* THE BOARD, flat to z: its nose at +y, its bottom (the side with the fin and the paint) facing +z, the deck and its wax facing -z.
    aB: how far in from the outline, and what it is (0 board, 1 fin) */
-const CBD_BD={ L:9.2, W:1.42 };
+const CBD_BD={ L:10.4, W:1.55 };
 const cbdBdW=s=>{ const W=CBD_BD.W; let w=s<0.46 ? W*Math.pow(1-Math.pow(1-s/0.46,2.15),0.64) : W*(1-0.42*Math.pow((s-0.46)/0.54,2.3)); if(s>0.955) w*=Math.sqrt(Math.max(0,1-Math.pow((s-0.955)/0.045,2))); return Math.max(0.004,w); };
 function cbdBoardGeo(){ return tonyKeep('cbdBoard', ()=>{ const P=[], A=[], I=[], NS=34, NC=16, L=CBD_BD.L;
   for(let i=0;i<=NS;i++){ const u=i/NS, s=0.5-0.5*Math.cos(Math.PI*u), w=cbdBdW(s), th=0.24*Math.pow(w/CBD_BD.W,0.55)+0.01, rk=-(0.85*Math.pow(Math.max(0,0.42-s)/0.42,2.2)+0.22*Math.pow(Math.max(0,s-0.7)/0.3,2));
     for(let j=0;j<=NC;j++){ const a=j/NC*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), x=w*Math.sign(ca)*Math.pow(Math.abs(ca),0.7); P.push(x, L*(0.5-s), rk+th*Math.sign(sa)*Math.pow(Math.abs(sa),0.6)); A.push(Math.min(w-Math.abs(x), L*s*0.6+0.0, L*(1-s)*1.2), 0); } }
   for(let i=0;i<NS;i++) for(let j=0;j<NC;j++){ const a=i*(NC+1)+j, b=a+NC+1; I.push(a,b,a+1,a+1,b,b+1); }
   { const v0=P.length/3, F=[[0.1,0],[0.42,-0.05],[0.6,0.5],[0.32,1.2],[-0.42,1.72],[-0.5,1.62],[-0.42,1.05],[-0.52,0.45],[-0.62,0]], y0=-L*0.5+1.55, z0=0.12;   // the fin, raked back
-    for(const sx of [-1,1]){ const c0=P.length/3; P.push(sx*0.1,y0-0.05,z0+0.7); A.push(0.3,1); for(const [y,z] of F){ P.push(sx*0.03,y0+y,z0+z); A.push(0,1); } for(let k=1;k<F.length;k++) if(sx>0) I.push(c0,c0+k,c0+k+1); else I.push(c0,c0+k+1,c0+k); } }
+    for(const sx of [-1,1]){ const c0=P.length/3; P.push(sx*0.2,y0-0.05,z0+0.7); A.push(0.3,1); for(const [y,z] of F){ P.push(sx*0.02,y0+y,z0+z); A.push(0,1); } for(let k=1;k<F.length;k++) if(sx>0) I.push(c0,c0+k,c0+k+1); else I.push(c0,c0+k+1,c0+k); } }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aB',new T.Float32BufferAttribute(A,2)); g.setIndex(I); g.computeVertexNormals();
   { const N=g.attributes.normal, p=g.attributes.position; let s=0; for(let i=0;i<(NS+1)*(NC+1);i++) s+=N.getZ(i)*Math.sign(p.getZ(i)-0)*(Math.abs(p.getY(i))<2?1:0); if(s<0){ for(let i=0;i<N.count;i++) N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i)); } 
     for(let i=0;i<=NS;i++){ const a=i*(NC+1), b=a+NC, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x,y,z)||1; N.setXYZ(a,x/l,y/l,z/l); N.setXYZ(b,x/l,y/l,z/l); } }
@@ -99354,14 +99354,14 @@ uniform vec3 uInk; varying vec3 vNv, vV, vP; varying vec3 vB;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(dot(n,v)<0.0) n=-n; const vec3 CREAM=${tonyV3(CBD_C.cream)}, CORAL=${tonyV3(CBD_C.coral)}, TEAL=${tonyV3(CBD_C.teal)}, TEALD=${tonyV3('#0b7480')};
   float d=dot(n,DB_L)+0.12, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4, w=max(fwidth(vP.x),fwidth(vP.y))*0.8+1e-4; vec3 c; vec2 p=vP.xy;
-  if(vB.y>0.5) c=CORAL;
+  if(vB.y>0.5) c=${tonyV3('#1b8fa0')};
   else { c=CREAM; float st=abs(p.x-0.1)-0.4; c=mix(CORAL,c,smoothstep(-w,w,st)); { float pl=abs(p.x-0.72)-0.06; c=mix(TEAL,c,smoothstep(-w,w,pl)); }
     if(vB.z>0.0){ float wv=p.y+2.35-0.34*abs(sin(p.x*2.1+0.5))-0.18*p.x; c=mix(TEAL,c,smoothstep(-w,w,wv)); float wl=abs(wv-0.02)-0.09; c=mix(vec3(1.0),c,smoothstep(-w,w,wl));                          // the tail dipped in teal, the dip's edge a line of little waves
       { vec2 q=mat2(0.94,0.34,-0.34,0.94)*(p-vec2(-0.62,1.35)), e=abs(q)-vec2(0.52,0.36); float b=max(e.x,e.y); c=mix(c,${tonyV3('#b9c4c4')},1.0-smoothstep(-w,w,b)); c=mix(c,uInk,1.0-smoothstep(0.03,0.03+w*1.5,abs(b))); float s=min(abs(q.x+q.y*0.9),abs(q.x-q.y*0.9))-0.035; if(b<0.0) c=mix(uInk,c,smoothstep(0.0,w*1.5,s)); } }   // a ding, taped
-    else { vec2 q=p*3.1; float k=sin(q.x*2.3+sin(q.y*1.7))*sin(q.y*2.1+sin(q.x*1.3)); c=mix(c,vec3(1.0,1.0,0.97),0.75*smoothstep(0.1,0.25,k)*smoothstep(3.4,2.8,abs(p.y))); }                       // the deck: wax
+    else { float rb=abs(abs(p.x)-0.92)-0.2; c=mix(CORAL,CREAM,smoothstep(-w,w,rb)); vec2 q=p*3.1; float k=sin(q.x*2.3+sin(q.y*1.7))*sin(q.y*2.1+sin(q.x*1.3)); c=mix(c,vec3(1.0,1.0,0.97),0.75*smoothstep(0.1,0.25,k)*smoothstep(3.6,3.0,abs(p.y))*smoothstep(0.62,0.56,abs(p.x))); }                       // the deck: wax
     { float sr=abs(p.x+0.42)-0.03; c=mix(${tonyV3('#8a5a34')},c,smoothstep(-w,w,sr)); } }
-  c=mix(c*vec3(0.66,0.6,0.7), c, lit); c=mix(c, vec3(1.0), 0.8*smoothstep(0.975-hw,0.975+hw,hs));
-  if(vB.y<0.5){ float ew=fwidth(vB.x)*0.8+1e-4; c=mix(uInk,c,smoothstep(0.085-ew,0.085+ew,vB.x)); } else c=mix(uInk,c,smoothstep(0.03,0.05,vB.x));
+  c=mix(c*vec3(0.66,0.6,0.7), c, lit); c=mix(c, vec3(1.0), 0.6*smoothstep(0.988-hw,0.988+hw,hs));
+  if(vB.y<0.5){ float ew=fwidth(vB.x)*0.8+1e-4; c=mix(uInk,c,smoothstep(0.085-ew,0.085+ew,vB.x)); } else { float ew=fwidth(vB.x)*0.8+1e-4; c=mix(uInk,c,max(smoothstep(0.06-ew,0.06+ew,vB.x),smoothstep(0.03,0.09,ew))); }
   gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
@@ -99371,7 +99371,7 @@ function cbdFlowerGeo(){ return tonyKeep('cbdFlower', ()=>{ const items=[], red=
   for(let k=0;k<5;k++){ const NU=8, NV=6, p=[], ix=[], col=[]; for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const v=i/NV, u=j/NU*2-1, w=0.78*Math.pow(Math.sin(Math.PI*Math.min(1,0.1+0.82*v)),0.7), y=0.12+1.38*v-0.2*u*u*v, x=u*w; p.push(x, y, 0.16+0.42*v*v+0.12*Math.sin(u*4.2+k)*v-0.14*u*(1-0.3*v)); const c=deep.clone().lerp(red,Math.min(1,v*2.6)); col.push(c.r,c.g,c.b); }
     for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*(NU+1)+j, b=a+NU+1; ix.push(a,a+1,b,a+1,b+1,b); }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.setIndex(ix); g.computeVertexNormals(); items.push([g, new T.Matrix4().makeRotationZ(k/5*Math.PI*2), red, 1]); }
-  { const g=new T.CylinderGeometry(0.09,0.13,1.25,7); g.rotateX(Math.PI/2); items.push([g, new T.Matrix4().makeTranslation(0,0,0.75), yel, 0]); const s=new T.SphereGeometry(0.24,9,7); items.push([s, new T.Matrix4().makeTranslation(0,0,1.4), yel, 0]); }
+  { const g=new T.CylinderGeometry(0.12,0.17,0.6,7); g.rotateX(Math.PI/2); items.push([g, new T.Matrix4().makeTranslation(0,0,0.42), yel, 0]); const s=new T.SphereGeometry(0.27,9,7); items.push([s, new T.Matrix4().makeTranslation(0,0,0.78), yel, 0]); }
   for(const a of [0.6,2.6]){ const g=new T.SphereGeometry(1,10,6); g.scale(0.42,1.0,0.1); g.computeVertexNormals(); g.translate(0,1.15,-0.12); g.rotateZ(a*2.2); items.push([g,null,leaf,0]); }
   const G=kitMerge(items), C=G.attributes.color; let o=0; for(const [g,,,k] of items){ const n=g.attributes.position.count; if(k) for(let i=0;i<n;i++) C.setXYZ(o+i, g.attributes.color.getX(i), g.attributes.color.getY(i), g.attributes.color.getZ(i)); o+=n; } return G; }); }
 const CBD_PR_VS=`attribute float aK; varying vec3 vNv, vV, vC;
@@ -99397,7 +99397,7 @@ function cbdWaveGeo(){ return tonyKeep('cbdWave', ()=>{ const NU=30, NV=22, p=[]
 const CBD_WV_VS=`uniform vec4 uWv; varying vec3 vNv, vV; varying vec2 vU; varying float vR;
 #include <fog_pars_vertex>
 vec3 wv(vec2 q){ float u=q.x, v=q.y, e=smoothstep(0.0,0.8,v), k=uWv.x*mix(0.2,1.0,e)*(1.0-0.12*smoothstep(0.9,1.0,v)), br=uWv.w, a=u*3.72*(1.0+0.22*br*u), R=mix(5.3,4.9,smoothstep(0.0,0.5,u))*(1.0-0.24*smoothstep(0.6,1.0,u));
-  vec2 c=vec2(-sin(a),-cos(a))*R+vec2(-3.6,3.4), f=vec2(-2.7,-2.0); c=f+(c-f)*vec2(mix(0.75,1.0,k),k); c.y-=br*u*u*3.4; c.x+=0.16*sin(v*15.0-uWv.z*9.0)*u*k;
+  vec2 c=vec2(-sin(a),-cos(a))*R+vec2(-4.2,3.4), f=vec2(-2.7,-2.0); c+=vec2(4.4,-0.3)*pow(max(0.0,1.0-u*4.6),1.4); c=f+(c-f)*vec2(mix(0.75,1.0,k),k); c.y-=br*u*u*3.4; c.x+=0.16*sin(v*15.0-uWv.z*9.0)*u*k;
   return vec3(-c.x*uWv.y, c.y, mix(4.6,-8.6,v)+2.6*u*u*(1.0-0.4*br)); }
 void main(){ vec3 p=wv(uv), a=wv(uv+vec2(0.012,0.0))-wv(uv-vec2(0.012,0.0)), b=wv(uv+vec2(0.0,0.012))-wv(uv-vec2(0.0,0.012)), n=normalize(cross(a,b)+vec3(0.0,1e-5,0.0))*uWv.y;
   vU=uv; vR=uWv.x; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
@@ -99414,7 +99414,7 @@ void main(){ float u=vU.x, v=vU.y, T=uWv.z, nz=cbN(vec2(v*13.0-T*7.0,u*9.0+T*3.0
   { float s=v*8.0+u*1.7-T*2.6, f=abs(fract(s)-0.5), w=fwidth(s)+1e-3, on=step(0.42,cbN(vec2(floor(s)*3.7,u*5.0-T*4.0))); c=mix(c, mix(GLOW,FOAM,0.55), 0.8*on*(1.0-smoothstep(0.07,0.07+w,f))*(1.0-smoothstep(0.5,1.2,w))); }              // the water running up it
   float lip=u-(0.86-0.1*nz-0.3*uWv.w), peel=v-(0.9-0.1*nz-0.25*uWv.w), foot=(0.07+0.07*nz)-u, d=max(max(lip/max(uw,1e-4),peel/max(vw,1e-4)),foot/max(uw,1e-4)), fm=smoothstep(-0.7,0.7,d);
   vec3 fc=mix(SHD,FOAM,step(0.42,cbN(vec2(v*19.0-T*6.0,u*15.0+T*2.0)))); c=mix(c,fc,fm); c=mix(c,uInk,(1.0-smoothstep(1.0,2.2,abs(d)))*0.0);
-  if(!gl_FrontFacing) c*=0.8; float ed=min(min(u,1.0-u)/uw,(1.0-v)/vw); c=mix(uInk,c,smoothstep(1.6,3.2,ed)); if(v<0.02+0.05*nz) discard;
+  if(!gl_FrontFacing) c*=0.8; float ed=min(min(u,1.0-u)/uw,(1.0-v)/vw); c=mix(uInk,c,smoothstep(1.6,3.2,ed)); if(v<0.02+0.05*nz || u<0.012+0.05*nz) discard;
   gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
@@ -99435,7 +99435,7 @@ function cbdSchedule(s, now){ const h=(typeof producedStations!=='undefined' && 
   return s; }
 /* WHERE THE BOARD GOES, in his body's own frame: slung (his back), tucked (his side, when he looks back), ridden (under him). [centre, nose, bottom] */
 const CBD_POSE=(()=>{ const Q=(y,z)=>{ const Y=new T.Vector3(...y).normalize(), Z=new T.Vector3(...z), X=new T.Vector3(); Z.addScaledVector(Y,-Z.dot(Y)).normalize(); X.crossVectors(Y,Z); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z)); };
-  return { z:-6.2, sl:{ p:new T.Vector3(-0.15,HEAD_CY+2.15,-6.9), q:Q([-0.62,0.68,0.4],[0,0.5,-0.86]) }, tk:[-1,1].map(s=>({ p:new T.Vector3(s*4.7,1.5,-4.2), q:Q([0,0.1,1],[s,0.25,0]) })), rd:{ p:new T.Vector3(0,-0.95,-3.7), q:Q([0,0.05,1],[0,-1,0.05]) } }; })();
+  return { z:-6.2, sl:{ p:new T.Vector3(-0.75,HEAD_CY+2.75,-6.7), q:Q([-0.6,0.7,0.4],[0,0.5,-0.86]) }, tk:[-1,1].map(s=>({ p:new T.Vector3(s*4.7,1.5,-4.2), q:Q([0,0.1,1],[s,0.25,0]) })), rd:{ p:new T.Vector3(0,-1.35,-5.3), q:Q([0,0.05,1],[0,-1,0.05]) } }; })();
 const CBD_ARM={ up:[-2.7,5.4,1.7], el:[-3.4,1.7,0.5] };
 const _cbdV=new T.Vector3(), _cbdW=new T.Vector3(), _cbdQ=new T.Quaternion(), _cbdR=new T.Quaternion(), _cbdY=new T.Vector3(0,1,0), _cbdX=new T.Vector3(1,0,0);
 function cbdDress(g, K, X){
@@ -99464,10 +99464,10 @@ function cbdDress(g, K, X){
   const hand=new T.Object3D(); rigB.add(hand); ud.motionProbes.push(['flower',hat,'pos'],['hand',hand,'pos'],['board',board,'pos']);
   ud.foot=4.5; ud.nose=5.7; ud.under=2.04;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.cbd={ turnU:X.cel.uCbTurn, HU, hat, hq, fl, chain, SW, low, tooth, bd, board, WU, wave, AU, arm, hand, sc:{ on:false, bar:-1, barT:0, q:0.35, n:0, t:new Float64Array(12), k:new Array(12).fill('') },
-    e:0, eV:0, aS:-9, pCur:'rest', pTake:-9, hitT:-9, s:0, sd:0, fp:0, tk:0, tkV:0, tkS:1, landT:-9, w:0, wV:0, wS:1, wT:0, br:0, pW:0, brT:-9, sx:0, sxV:0, sy:0, syV:0, sz:0, szV:0, st:0, stV:0, fr:0, frV:0, ts:0, tsV:0, tsB:-1e9, frB:-1e9, fa:0, fw:0, sprT:-9, phiP:0, splB:null, on:false, pBoost:false };
+    e:0, eV:0, aS:-9, pCur:'rest', pTake:-9, hitT:-9, s:0, sd:0, fp:0, tk:0, tkV:0, tkS:1, landT:-9, w:0, wV:0, wS:1, wT:0, br:0, pW:0, brT:-9, sx:0, sxV:0, sy:0, syV:0, sz:0, szV:0, st:0, stV:0, fr:0, frV:0, ts:0, tsV:0, tsB:-1e9, frB:-1e9, fa:0, fw:0, sprT:-9, sprS:-9, phiP:0, splB:null, on:false, pBoost:false };
   cbdTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0 });
 }
-const CBD_FLW={ p:[3.55,5.35,0.2], n:[0.86,0.4,0.12], s:1.02 };
+const CBD_FLW={ p:[3.7,5.85,-1.1], n:[0.74,0.52,-0.42], s:1.2 };
 const CBD_ARM_FS=TONY_PROP_FS.replace(tonyV3('#b9adc4'), tonyV3('#a4583a')).replace('float rk=0.56;','float rk=0.42;');
 // the board's way from his back to under his feet, s 0..1: thrown up, over once, and down (it falls as a thing falls)
 function cbdBoardAt(D, s, flip, out, q){ const A=CBD_POSE.sl, K=CBD_POSE.tk[D.tkS>0?1:0], E=CBD_POSE.rd, k=wibE(D.tk), e=wibE(s);
@@ -99488,7 +99488,7 @@ function cbdTick(o, R, now, dt, S, C, q){
   else { D.on=false; const want=(boost || win) && !fly && !q.spin; if(want){ if(s<=0) D.fp=1; const p=s; s=Math.min(1,s+dt/0.34); if(p<1 && s>=1) D.landT=now; } else { if(s>0) D.fp=0; s=Math.max(0,s-dt/0.42); } }
   D.s=s; const land=now-D.landT, ld=land>=0 && land<1.2 ? Math.exp(-land*7)*Math.cos(land*21) : 0;
   { const lk=!P && s<0.05 && (S.rd||0)>0.3 || P && cur==='back' ? 1 : 0; if(lk && D.tk<0.1) D.tkS=(S.phi||0)>0 ? -1 : 1; if(P) D.tk=lk; else dbSpring(D,'tk','tkV',lk,13,0.8,dt); D.tk=ldClamp(D.tk,0,1.05); }
-  cbdBoardAt(D, s, D.fp, _cbdV, _cbdQ); if(s>=0.98) _cbdV.y-=0.42*ld;
+  cbdBoardAt(D, s, D.fp, _cbdV, _cbdQ); if(s>=0.98) _cbdV.y-=0.42*ld; D.board.scale.setScalar(1+0.22*wibE(s*2-1));
   if(fly){ const u=hitAgo/1.15; _cbdV.y+=24*u*(1-u); _cbdV.x+=2.6*Math.sin(Math.PI*u); _cbdQ.multiply(_cbdR.setFromAxisAngle(_cbdX, 2*Math.PI*2*wibE(u))); }
   else if(s<0.05 && !P){ const a=0.05*Math.cos(Math.PI*Bh)*(1-0.6*D.tk)+0.16*(S.ty||0); _cbdQ.premultiply(_cbdR.setFromAxisAngle(_cbdW.set(0,0.5,-0.86), a)); _cbdV.y+=0.14*Math.max(0,S.bob||0)*4; }
   D.board.position.copy(_cbdV); D.board.position.y-=HEAD_CY; D.board.position.z-=CBD_POSE.z; D.board.quaternion.copy(_cbdQ);
