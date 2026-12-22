@@ -54,7 +54,7 @@ def takes():
     return out
 
 
-ACCENT = {'tony': 'thick', 'vinny': 'jersey', 'dot': 'light'}
+ACCENT = {'tony': 'wise', 'vinny': 'jersey', 'dot': 'light'}
 PACE = {'tony': {'size': 1.28, 'back': 1.30, 'self': 1.23, 'talk': 1.27, 'one': 1.31}, 'vinny': {'size': 1.07, 'back': 1.09, 'self': 1.02, 'talk': 1.07, 'one': 1.10}}
 
 

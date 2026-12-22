@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""Tony's way of talking: the accent, and the timing and tune of a quick, clipped,
+sing-song talker from the towns across the river from New York.
+
+The steward asked for it on 2026-12-22: "Tony's jersey accent isn't right, the
+cadence needs work"; a fast wise-guy way of talking, "but not as aggressive". It
+is a manner of speaking, made by rule. No actor's voice is copied, and no lines.
+
+make-voices.py uses this for every bank that is in WAY. Nothing here runs in the
+game. Left to itself the voice model gives every sentence the same tune, high at
+the start and sinking to the end. So the model is cut in three (needs `pip
+install onnx`; done once, kept beside the model file), and between the parts the
+lengths and the melody it chose are bent:
+
+  A  sounds                      -> how long each one lasts
+  B  sounds and lengths          -> melody (Hz) and strength
+  C  melody, strength and sounds -> the voice
+
+Put together with nothing changed, the parts give the whole model's output to the
+last bit (`python3 cadence.py MODEL VOICES` checks it).
+
+The rules, for each thought (a stretch between two marks):
+  - One word carries it: the last one in CAPITALS, or else the last stressed one.
+    It is drawn out, louder, and the tune jumps up on it.
+  - Everything before it is hurried and everything after it clipped. The first
+    beat is high.
+  - The last thought falls off its word, steeply. The ones before it go up and down
+    by turns. A question climbs; "what" and "who" start high and lift at the end.
+  - A name called at the end ("..., Vin.") hangs off the thought, low and quick.
+  - Hardly a pause between thoughts, but a beat before a short last one.
+
+What was measured (2026-12-22): the voice runs ahead of the places the lengths give
+by about 60 ms, so what is wanted of a sound is asked 60 ms earlier (LEAD); and the
+strength track follows the loudness heard at 0.9 and tells where a voice stops.
+"""
+import pathlib
+import re
+import sys
+
+import numpy as np
+
+WAY = {'tony': dict(
+    pace=1.28,                                     # over the model's own speed
+    slack=1.4,                                     # spoken this much slower and drawn together afterwards: the model slurs when hurried
+    punch=1.25, nuc=1.5, lean=1.75,                # the word that carries it: its first consonant, its vowel, its vowel when in capitals
+    str=.92, weak=.82, tail=.85,                   # other stressed vowels, the small ones before, the small ones after
+    comma=.05, gap=.12, beat=.26,                  # pauses, seconds
+    own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
+    floor=10, roof=14, key=1.06, loud=.35)}
+LEAD = .06
+
+VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻAIOWY'
+MARKS = 'ˈˌː'
+STOPS = ',.!?…—;:"“”'
+SHUT = '(?![ˈˌ]?[' + VOWEL + '])'  # a consonant that closes the syllable
+END = r'(?=[+ ,.!?…]|$)'
+
+# ------------------------------------------------------------------ the accent
+# "+" after a word: it is written in capitals
+
+# words the American speller gives a plain "ah" and the shore says with its "aw": dog, office, off, chocolate, across, gone, coffee, wrong, boss
+AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[+ ,.!?…]|$)', 'ɔːf'), ('tʃˈɑːkl', 'tʃˈɔːkl'), (r'kɹ([ˈˌ]?)ɑːs', r'kɹ\1ɔːs'),
+      (r'ɡ([ˈˌ]?)ɑːn' + END, r'ɡ\1ɔːn'), (r'kˈɑːfi', 'kˈɔːfi'), (r'(?<=[lsɹ])([ˈˌ]?)ɑːŋ', r'\1ɔːŋ'), (r'(?<=[blkmt])([ˈˌ]?)ɑːs(?=[+ ,.!?…]|t?$)', r'\1ɔːs')]
+# run together: whaddaya, didja, doncha, wouldja, couldja, outta, lemme, gimme
+RUN = [(r'wˌ?ʌt ɑːɹ juː', 'wʌɾəjə'), (r'wˌ?ʌt duː? ?juː', 'wʌɾəjə'), (r'dˈ?ɪd juː', 'dɪdʒə'), (r'dˈ?oʊnt juː', 'doʊntʃə'), (r'wˈ?ʊd juː', 'wʊdʒə'), (r'kˈ?ʊd juː', 'kʊdʒə'),
+       (r'ˌaʊɾəv', 'aʊɾə'), (r'lˈɛt mˌ?iː', 'lˈɛmi'), (r'ɡˈɪv mˌ?iː', 'ɡˈɪmi')]
+# the little words, swallowed
+WEAK = {'juː': 'jə', 'jʊ': 'jə', 'jʊɹ': 'jə', 'joːɹ': 'jə', 'jɔːɹ': 'jə', 'fɔːɹ': 'fə', 'fɚ': 'fə', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz',
+        'aʊɚ': 'ɑ', 'ɔːɹ': 'ə', 'ɑːɹ': 'ə', 'maɪ': 'mɑ', 'dʒʌst': 'dʒəs', 'wʌz': 'wəz', 'hɪm': 'ɪm', 'hɪz': 'ɪz', 'ðɛm': 'əm', 'kæn': 'kən', 'æz': 'əz', 'aɪm': 'ɑm'}
+NOT_BEFORE_A_VOWEL = {'ʌv', 'ɔv', 'tuː', 'tʊ', 'fɔːɹ', 'fɚ', 'jʊɹ', 'jɔːɹ', 'joːɹ', 'ɔːɹ', 'ɑːɹ'}
+NOT_FIRST = {'hɪm', 'hɪz', 'ðɛm', 'maɪ', 'ɔːɹ', 'ɑːɹ'}
+# a t for the th of "with" and "nothing"
+HARD = {'wɪð': 'wɪt', 'wɪθ': 'wɪt', 'nʌθɪn': 'nʌtɪn', 'nʌθɪŋ': 'nʌtɪn', 'ɛvɹɪθɪŋ': 'ɛvɹitɪn', 'ɛvɹɪθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪŋ': 'ɛvɹitɪn',
+        'sʌmθɪŋ': 'sʌmtɪn', 'sʌmθɪn': 'sʌmtɪn', 'ɛnɪθɪŋ': 'ɛnitɪn', 'ɛnɪθɪn': 'ɛnitɪn', 'ɛniθɪn': 'ɛnitɪn', 'ɛniθɪŋ': 'ɛnitɪn'}
+# "can", "am", "and", "have", "that" keep the flat a; "man", "bad", "last", "half" get the tight one
+LAX = {'kæn', 'æm', 'ænd', 'hæz', 'hæd', 'hæv', 'ðæt', 'æt', 'æn', 'ðæn', 'æz'}
+RINGS = {'kɪŋ', 'ɹɪŋ', 'θɪŋ', 'bɹɪŋ', 'swɪŋ', 'sɪŋ', 'wɪŋ', 'spɹɪŋ', 'stɹɪŋ'}
+
+
+def wise(ph):
+    """American sounds, as he says them."""
+    ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[+ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
+    ph = re.sub(r'w([ˈˌ]?)ɔː?n(?=t|ə)', r'w\1ɑːn', ph)
+    for a, b in RUN:
+        ph = re.sub(r'(?<![^ ])' + a + r'(?![^ ,.!?…])', b, ph)
+    for a, b in AW:
+        ph = re.sub(a, b, ph)
+    ph = re.sub(r'(fl|f|h|m|b)([ˈˌ]?)ɔː?ɹ(?=ɪdʒ|ɪd|ɪs|ɪb|oʊ|ᵻ|ɪn|ɚ|ə)', r'\1\2ɑːɹ', ph)
+    ph = re.sub(r'(?<![^ ])([ˈˌ]?)ɔː?ɹ(?=[ɪᵻ]ndʒ)', r'\1ɑːɹ', ph)
+    words, out = ph.split(' '), []
+    for i, w in enumerate(words):
+        end = re.search('[' + STOPS + ']*$', w).group(0)
+        body = w[:len(w) - len(end)] if end else w
+        big = '+' in body
+        body = body.replace('+', '')
+        core = body.replace('ˈ', '').replace('ˌ', '')
+        nxt = words[i + 1].lstrip(MARKS)[:1] if i + 1 < len(words) and not end else ''
+        first = i == 0 or words[i - 1][-1:] in STOPS
+        if core in WEAK and 'ˈ' not in body and nxt and not (core in NOT_BEFORE_A_VOWEL and nxt in VOWEL) and not (first and core in NOT_FIRST):
+            body = WEAK[core]
+        if core in HARD:
+            at = 'ˈ' if 'ˈ' in body else 'ˌ' if 'ˌ' in body else ''
+            k = re.search('[' + VOWEL + ']', HARD[core]).start()
+            body = HARD[core][:k] + at + HARD[core][k:]
+        body = body.replace('ð', 'd').replace('hj', 'j')
+        if core not in RINGS:
+            body = re.sub('(?<!ˈ)ɪŋ(?=z?$)', 'ɪn', body)
+        if core not in LAX:
+            body = re.sub(r'(?<=[ˈˌ])æ(ː?)(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ)' + SHUT + ')', 'eə', body)
+        body = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'Q', body)  # (the "aw", held aside)
+        # the r after a vowel goes, but not that of "work" and "bird", nor one that runs on into a vowel
+        got = ''
+        for j, c in enumerate(body):
+            rest, before = body[j + 1:].lstrip(MARKS)[:1] or nxt, got.rstrip(MARKS)[-1:]
+            on = rest and rest in VOWEL + 'Q'
+            if c == 'ɚ':
+                got += 'əɹ' if on else 'ə'
+            elif c == 'ɹ' and before and before in VOWEL + 'Q' and before != 'ɜ' and not on:
+                got += 'ə' if before in 'ɪɛʊo' or got.endswith('ɔː') else ''
+            else:
+                got += c
+        body = re.sub('ɔː?ə', 'Qə', got).replace('Qə', 'oə').replace('Q', 'oə')
+        out.append(body + ('+' if big else '') + end)
+    ph = ' '.join(out)
+    # (the way the model was taught to write them)
+    for a, b in (('eɪ', 'A'), ('oʊ', 'O'), ('aɪ', 'I'), ('aʊ', 'W'), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('ɜː', 'ɜ'), ('iː', 'i'), ('uː', 'u'), ('ɐ', 'ə'), ('ɾ', 'T'), ('ɑː', 'ɑ'), ('ɔː', 'ɔ')):
+        ph = ph.replace(a, b)
+    return re.sub('(?<=[AIOWYæɛʌɪʊ])ː', '', ph)
+
+
+# ------------------------------------------------------- what is wanted of a line
+CALL = {'vɪn', 'vɪni', 'ɹA', 'lAdi', 'bɹO', 'pæl', 'sæl', 'meək', 'mæk', 'dɑt', 'dɑti', 'bʌdi', 'kɪd', 'mæm', 'meəm', 'mɪstə', 'sɜɹ', 'boəs', 'fɹɛnd', 'meən', 'ɡɹeəmpɑ', 'ɡɹeəndpɑ'}
+
+
+LIGHT = {'ɪt', 'ɪm', 'əm', 'hɪm', 'əs', 'ʌs', 'ɪn', 'ɑn', 'tu', 'ðɛm', 'dɛm'}
+
+
+def thoughts(ph):
+    """[{words, mark, syl}] of a line, as places in the string of sounds."""
+    found, words, start = [], [], None
+    for j, c in enumerate(ph + ' '):
+        if c == ' ' or c in STOPS:
+            if start is not None:
+                words.append((start, j))
+                start = None
+            if c in ',.!?…—;:' and words:
+                found.append({'words': words, 'mark': (j, c)})
+                words = []
+        elif start is None:
+            start = j
+    if words:
+        found.append({'words': words, 'mark': (len(ph), '')})
+    for u in found:
+        u['syl'] = []
+        for a, b in u['words']:
+            cores, j = [], a
+            while j < b:
+                if ph[j] in VOWEL:
+                    e = j + 1
+                    while e < b and (ph[e] == 'ː' or (e == j + 1 and ph[e] in 'ɪʊə' and ph[j] in 'aeoɔɑɛæɒɪʊ')):
+                        e += 1
+                    cores.append((j, e))
+                    j = e
+                else:
+                    j += 1
+            own = []
+            for q, (x, y) in enumerate(cores):
+                lo = a
+                if q:  # the last consonant before it goes with it, and its stress mark
+                    back = cores[q - 1][1]
+                    lo = x
+                    while lo > back and (ph[lo - 1] in 'ˈˌ' or lo == x or (ph[lo - 1] in 'ɹlwj' and lo - 1 > back)):
+                        lo -= 1
+                    own[-1]['end'] = lo
+                own.append({'on': lo, 'core': x, 'from': x - 1 if x and ph[x - 1] in 'ˈˌ' else x, 'to': y, 'end': b, 'st': 2 if 'ˈ' in ph[lo:x] else 1 if 'ˌ' in ph[lo:x] else 0})
+            u['syl'] += own
+    return [u for u in found if u['syl']]
+
+
+def plan(ph, big):
+    """How each thought is said, and which syllable carries it. big: the places of the words in capitals."""
+    U = thoughts(ph)
+    bare = lambda u: ph[u['words'][0][0]:u['words'][-1][1]].replace('ˈ', '').replace('ˌ', '')
+    for i, u in enumerate(U):
+        m = u['mark'][1]
+        who = re.match('(w[ʌəɛɑI]|hW|hu)', bare(u))
+        u['kind'] = ('who' if who else 'ask') if m == '?' else 'down' if i == len(U) - 1 else 'hold' if m == ',' else 'up'
+        u['lean'] = [s for s in u['syl'] if s['st'] == 2 and any(a <= s['on'] < b for a, b in big)]
+        u['beats'] = [s for s in u['syl'] if s['st'] == 2] or [s for s in u['syl'] if s['st'] == 1] or u['syl'][-1:]
+        word = lambda s: next(ph[a:b] for a, b in u['words'] if a <= s['core'] < b).replace('ˈ', '').replace('ˌ', '')
+        heavy = lambda some: [s for s in some if word(s) not in LIGHT] or some  # ("I GOT it", "I GOT IT")
+        u['key'] = heavy(u['lean'] or u['beats'])[-1]
+    for i, u in enumerate(U):
+        if i and U[i - 1]['mark'][1] == ',' and U[i - 1]['kind'] not in ('call', 'asked') and bare(u) in CALL and u['kind'] != 'hold':
+            if u['kind'] == 'ask':
+                u['kind'] = 'asked'
+            else:
+                U[i - 1]['kind'], u['kind'] = u['kind'], 'call'
+    up = [u for u in U if u['kind'] == 'up']
+    for i, u in enumerate(up):
+        if len(up) - i > 1 and i % 2:
+            u['kind'] = 'drop'
+    return U
+
+
+CALLED = ('call', 'asked')
+
+
+def lengths(ph, d, U, P):
+    """The lengths the model chose, bent. (Place j of the string is j + 1 of the model's, which has a blank before it.)"""
+    d, r = d.copy(), np.ones(len(d))
+    for u in U:
+        after = False
+        if u['kind'] in CALLED:
+            r[u['words'][0][0] + 1:u['words'][-1][1] + 1] *= .92
+        else:
+            for s in u['syl']:
+                if s is u['key']:
+                    after, k = True, P['lean'] if s in u['lean'] else P['nuc']
+                    f = (P['punch'], 1 + (k - 1) * .5 if u['kind'] == 'hold' else k, .9)
+                elif s in u['lean']:
+                    f = (1.1, P['lean'] * .88, .85)
+                elif s['st'] == 2:
+                    f = (.88, P['str'], .82)
+                elif after:
+                    f = (.8, 1.0 if u['kind'] == 'ask' else P['tail'], .75)
+                else:
+                    f = (.78, P['weak'], .74)
+                for a, b, q in ((s['on'], s['core'], f[0]), (s['core'], s['to'], f[1]), (s['to'], s['end'], f[2])):
+                    r[a + 1:b + 1] *= q
+        for _, b in u['words'][:-1]:
+            r[b + 1] *= .55
+        a = u['key']['on']
+        if a and ph[a - 1] == ' ':
+            r[a] *= 1.5  # (a hair of waiting before it)
+    at = np.repeat(np.arange(len(d)), np.maximum(1, np.round(d * 4)).astype(int))
+    ahead = int(round(LEAD / .025 * 4))
+    heard = r[np.concatenate([at[ahead:], np.full(ahead, len(d) - 1)])[:len(at)]]
+    r = np.bincount(at, heard, len(d)) / np.bincount(at, minlength=len(d))
+    for u in U[:-1]:  # a sound before a stop is given the rest after it too: that is not wanted
+        j = u['words'][-1][1]
+        d[j] = min(d[j], 6 if ph[j - 1] in VOWEL else 4)
+    d *= r / P['pace']
+    for i, u in enumerate(U[:-1]):
+        a, c = u['mark']
+        b = a
+        while b < len(ph) and (ph[b] == ' ' or ph[b] in STOPS):
+            b += 1
+        nxt = U[i + 1]
+        short = i == len(U) - 2 and len(nxt['words']) <= 3 and nxt['kind'] == 'down' and (i or len(u['words']) > 3)
+        g = .02 if c == ',' and nxt['kind'] in CALLED else P['comma'] if c == ',' else P['beat'] if short else P['gap']
+        g *= 1.6 if c == '…' else 1
+        d[a + 1:b + 1] = g / .025 / (b - a)
+        u['gap'] = (a + 1, b, g)
+    d[0] = max(6, d[0])
+    n, c = [], 0
+    for x in d * P['slack']:  # in whole steps; what is cut off one is given to the next
+        q = max(1, int(round(x + c)))
+        c = max(-.6, min(.6, x + c - q))
+        n.append(q)
+    return np.array(n, np.int64)
+
+
+def pauses(n, en, U, P):
+    """The pauses as they came out, by the strength of the sound, put right for the ones that were wanted."""
+    n, end = n.copy(), np.cumsum(n * 2)
+    for u in U[:-1]:
+        a, b, g = u['gap']
+        got = (en[max(0, end[a - 1] - 16):end[b] + 4] < 3.2).sum() / 2
+        n[a] = max(1, n[a] + int(round(np.clip(g / .025 * P['slack'] - got, -8, 10))))
+    return n
+
+
+bell = lambda t, c, w: np.exp(-.5 * ((t - c) / w) ** 2)
+step = lambda t, c, w: 1 / (1 + np.exp(-(t - c) / w))
+
+
+def melody(ph, n, f0, en, U, P):
+    """The melody the model chose, bent; reckoned in half steps round his own note."""
+    v = f0 > 55
+    if v.sum() < 5:
+        return f0
+    note = np.median(f0[v])
+    own = np.where(v, 12 * np.log2(np.maximum(f0, 30) / note), 0) * P['own']
+    t = np.arange(len(f0)) / 80 / P['slack']
+    end = np.cumsum(n * 2) / 80 / P['slack'] - LEAD
+    beg = end - n * 2 / 80 / P['slack']
+    mid = lambda s: (beg[s['from'] + 1] + end[s['to']]) / 2
+    add = np.zeros(len(f0))
+    for u in U:
+        key, kind = u['key'], u['kind']
+        a, b, x0, x1 = beg[u['words'][0][0] + 1], end[u['words'][-1][1]], beg[key['from'] + 1], end[key['to']]
+        said = np.flatnonzero((en > 3.8) & (t > a) & (t < b + .02))
+        stop = t[said[-1]] if len(said) else b
+        b, x1 = min(b, stop), min(x1, stop)
+        x0 = min(x0, x1 - .07)
+        L = max(.09, x1 - x0)
+        inside = step(t, a - .01, .008) * (1 - step(t, b + .03, .01))
+        c = P['low'] * (1 - step(t, x0, .02))
+        for i, s in enumerate(s for s in u['beats'] if s['core'] < key['core']):
+            c += (P['high'] * (1 if i == 0 else .55 if i % 2 else .8) + (1.5 if s in u['lean'] else 0)) * bell(t, mid(s), .055)
+        H = P['peak'] + (P['more'] if u['lean'] else 0) + (1 if u['mark'][1] == '!' else 0)
+        jump = lambda top: np.where(t < top, bell(t, top, .05), bell(t, top, .42 * L))
+        if kind in ('down', 'drop'):
+            c += H * (1 if kind == 'down' else .75) * jump(x0 + .3 * L) - P['fall'] * (1 if kind == 'down' else .6) * step(t, x0 + .72 * L, .022)
+        elif kind in ('up', 'hold'):
+            c += (1 if kind == 'up' else .6) * (P['rise'] * step(t, x0 + .55 * L, .035) - 1.2 * bell(t, x0, .04))
+        elif kind == 'ask':
+            c += -1.5 * bell(t, x0, .05) + P['ask'] * (.55 * step(t, x0 + .5 * L, .04) + .45 * step(t, max(b - .06, x0 + .6 * L), .03))
+        elif kind == 'who':
+            c += 2.2 * bell(t, mid(u['syl'][0]), .06) + .9 * H * jump(x0 + .32 * L) - 1.5 * step(t, x0 + .7 * L, .02) + .5 * P['ask'] * step(t, b - .05, .02)
+        else:  # a name called
+            c = -.8 * P['fall'] + (.9 * P['ask'] * step(t, (a + b) / 2, .03) if kind == 'asked' else 1.2 * step(t, b - .05, .03))
+        add += c * inside
+    s = np.clip(own + add, -P['floor'], P['roof'])
+    k = np.hanning(5)
+    s = np.convolve(np.pad(s, 2, mode='edge'), k / k.sum(), 'valid')
+    return np.where(v, note * P['key'] * 2 ** (s / 12), f0)
+
+
+def strength(n, en, U, P):
+    """The word that carries a thought is louder too, and the small ones are quieter."""
+    g = np.zeros(len(n))
+    for u in U:
+        for s in u['syl']:
+            g[s['on'] + 1:s['end'] + 1] = P['loud'] if s is u['key'] and u['kind'] not in CALLED else 0 if s['st'] == 2 else -P['loud']
+    a, ahead, k = np.repeat(g, n * 2), int(LEAD * 80 * P['slack']), np.hanning(9)
+    a = np.concatenate([a[ahead:], np.zeros(ahead)])
+    return en + np.convolve(a, k / k.sum(), 'same')
+
+
+# --------------------------------------------------------------------- the model
+def cut(model):
+    """The three parts of the model, made the first time they are asked for."""
+    model = pathlib.Path(model)
+    parts = {k: model.with_name(model.stem + '-part-%s.onnx' % k) for k in 'ABC'}
+    if all(p.exists() for p in parts.values()):
+        return parts
+    import onnx
+    import onnx.utils
+    from onnx import TensorProto as T, helper
+    m = onnx.shape_inference.infer_shapes(onnx.load(str(model)))
+    e = '/encoder/'
+    at = {'sounds': (e + 'Transpose_output_0', T.FLOAT, [1, 640, 'n']), 'text': (e + 'text_encoder/Transpose_2_output_0', T.FLOAT, [1, 512, 'n']), 'long': (e + 'Div_output_0', T.FLOAT, [1, 'n']),
+          'steps': (e + 'Cast_output_0', T.INT64, [1, 'n']), 'tune': (e + 'F0_proj/Conv_output_0', T.FLOAT, [1, 1, 'f']), 'loud': (e + 'N_proj/Conv_output_0', T.FLOAT, [1, 1, 'f']),
+          'laid': (e + 'MatMul_1_output_0', T.FLOAT, [1, 512, 'g'])}
+    keep = [v for v in m.graph.value_info if v.name not in {a[0] for a in at.values()}]
+    del m.graph.value_info[:]
+    m.graph.value_info.extend(keep + [helper.make_tensor_value_info(*a) for a in at.values()])
+    x, N = onnx.utils.Extractor(m), {k: a[0] for k, a in at.items()}
+    for k, i, o in (('A', ['tokens', 'style', 'speed'], ['long', 'sounds', 'text']), ('B', ['sounds', 'text', 'steps', 'style'], ['tune', 'loud', 'laid']), ('C', ['tune', 'loud', 'laid', 'style'], ['audio'])):
+        onnx.save(x.extract_model([N.get(q, q) for q in i], [N.get(q, q) for q in o]), str(parts[k]))
+    return parts
+
+
+class Speaker:
+    def __init__(self, model, tokenizer, threads=0):
+        import onnxruntime
+        opt = onnxruntime.SessionOptions()
+        if threads:
+            opt.intra_op_num_threads, opt.inter_op_num_threads = threads, 1
+        self.part = {k: onnxruntime.InferenceSession(str(p), opt, providers=['CPUExecutionProvider']) for k, p in cut(model).items()}
+        self.tokenizer = tokenizer
+
+    def run(self, k, *given):
+        return self.part[k].run(None, dict(zip([i.name for i in self.part[k].get_inputs()], given)))
+
+    def plain(self, ph, voice, speed):
+        """As the whole model says it."""
+        tok = self.tokenizer.tokenize(ph)
+        st = voice[len(tok)]
+        d, sounds, text = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.array([speed], np.float32))
+        f0, en, laid = self.run('B', sounds, text, np.maximum(1, np.round(d)).astype(np.int64), st)
+        return self.run('C', f0, en, laid, st)[0], 24000
+
+    def say(self, ph, voice, P):
+        """A line as sounds ("+" after a word in capitals), said the way P asks."""
+        out, big, start = '', [], 0
+        for c in ph:
+            if c == '+':
+                big.append((start, len(out)))
+            elif c in self.tokenizer.vocab:
+                out += c
+                if c == ' ':
+                    start = len(out)
+        ph, tok = out, self.tokenizer.tokenize(out)
+        st = voice[len(tok)]
+        d, sounds, text = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.ones(1, np.float32))
+        U = plan(ph, big)
+        n = lengths(ph, d[0], U, P)
+        f0, en, laid = self.run('B', sounds, text, n[None], st)
+        for _ in range(2 if len(U) > 1 else 0):
+            n = pauses(n, en[0, 0], U, P)
+            f0, en, laid = self.run('B', sounds, text, n[None], st)
+        f = melody(ph, n, f0[0, 0], en[0, 0], U, P)
+        s = strength(n, en[0, 0], U, P)
+        pcm = self.run('C', f[None, None].astype(np.float32), s[None, None].astype(np.float32), laid, st)[0]
+        loud = np.flatnonzero(np.abs(pcm) > .005)
+        pcm = pcm[max(0, loud[0] - 960):loud[-1] + 2400]
+        if P['slack'] != 1:  # drawn together wave by wave, so that the note stays
+            import parselmouth
+            pcm = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), 24000), 'Lengthen (overlap-add)', 70, 420, 1 / P['slack']).values[0].astype(np.float32)
+        return pcm, 24000
+
+
+if __name__ == '__main__':
+    from kokoro_onnx import Kokoro
+    k = Kokoro(*sys.argv[1:3])
+    line = 'hˌaʊ ɑːɹ juː dˈuːɪŋ? aɪm ɡˈʊd, θˈæŋks.'
+    a, b = k.create(line, voice=k.get_voice_style('am_fenrir'), speed=1.1, is_phonemes=True, trim=False)[0], Speaker(sys.argv[1], k.tokenizer).plain(line, k.get_voice_style('am_fenrir'), 1.1)[0]
+    same = len(a) == len(b) and not np.abs(a - b).max()
+    print('the three parts give', 'exactly what the whole model gives' if same else 'something else than the whole model')
+    sys.exit(not same)

@@ -60,8 +60,9 @@ function voiceHold(x,sr,want){
  return x;
 }
 // The usual pitch of each recorded voice in hertz (median over its takes), and
-// whether it is a woman's. measure-voices.mjs prints this table from the packs.
-const VOICE_HZ={tony:[148,0],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],
+// whether it is a woman's (a third number: how high that voice may go, where it is not the usual). measure-voices.mjs prints
+// this table from the packs.
+const VOICE_HZ={tony:[168,0,190],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],
   local_m:[121,0],pier0:[128,0],pier2:[126,0],pier4:[138,0],local_f:[210,1],pier1:[170,1],pier3:[186,1],pier5:[180,1]};
 // Where the words are: the takes carry 0.10 to 0.73 s of silence at the ends.
 function voiceSpan(x,sr){
@@ -99,9 +100,9 @@ function performanceProfile({D,size,face,age,mb,shift,pace}) {
 // Keep a voice inside its own register: a man's between 88 and 165 Hz, a woman's
 // between 150 and 265, whatever the feelings ask for.
 function voiceRange(p,bank){
- const [hz,fem]=VOICE_HZ[bank]||[0,0];
+ const [hz,fem,top=fem?265:165]=VOICE_HZ[bank]||[0,0];
  // A raised voice goes above the speaking range: a shout or a shriek, up to a quarter higher.
- if(hz) p.pitch=Math.max((fem?150:88)/hz,Math.min((fem?265:165)*(1+.25*(p.raised||0))/hz,p.pitch));
+ if(hz) p.pitch=Math.max((fem?150:88)/hz,Math.min(top*(1+.25*(p.raised||0))/hz,p.pitch));
  p.hz=hz; return p;
 }
 // What the words themselves ask of the voice: an exclamation is called out, a

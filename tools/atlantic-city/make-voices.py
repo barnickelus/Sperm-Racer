@@ -5,6 +5,7 @@ transatlantic one (the stage and screen accent of the 1920s and 1930s).
 Nothing here runs in the game. It makes recordings on a desk machine:
 
   pip install kokoro-onnx==0.4.9 soundfile
+  pip install onnx praat-parselmouth   # for Tony only (cadence.py)
   # model and voices: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
   python3 tools/atlantic-city/make-voices.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin \
       --bank pier0 --accent mid --out out/ "Let's take a rolling chair, darling."
@@ -25,17 +26,17 @@ is handed British sounds where the old stage accent used them.
          the th of "them" and "that", "yuman" for "human", "ahrange" for "orange".
          The r after a vowel is kept, as most there keep it now. A word written in
          CAPITALS is leaned on: longer, and stressed.
-  thick  Tony's, since the steward asked for more of it (2026-12-22): all of the
-         above, and the r after a vowel goes ("ovah", "heah", "fawty", but "over
-         it" keeps it), every th of "the", "mother" and "they" is a d and that of
-         "with" and "nothing" a t, "bad" is nearly "be-ad", "down" is "dæown",
-         "time" leans toward "toime", and the little words are swallowed ("ya",
-         "fuh", "a" for "of").
+  wise   Tony's (the steward asked for it on 2026-12-22): the quick, clipped,
+         sing-song talk of the towns across the river from New York. The r after a
+         vowel goes ("ovah", "heah", "fawty") but not that of "work" and "bird",
+         th is a d or a t, the little words are run together ("whaddaya", "outta",
+         "ya", "fuh"), and the timing and the tune are made by rule as well. It has
+         a file of its own, cadence.py, which says how.
 
 Which spelling of a sound the model really says higher or rounder was measured,
 not guessed (2026-12-22): "coffee" written ʊɔː came out as open as the plain
 American vowel (first resonance about 555 Hz against 590), written oə at 470; "bad"
-written ɛə at 517, eə at 414; "time" is backed by ɒɪ. The accents use the second ones.
+written ɛə at 517, eə at 414. The accents use the second ones.
 
 A voice has two halves: the sound of the throat, and the melody and pace. TUNE
 gives a bank the melody of other voices than its throat (Tony's is quicker and
@@ -45,6 +46,9 @@ The six local banks are the blends in VOICES.md; --lean moves a blend toward
 its British (or second) voice.
 """
 import argparse, json, pathlib, re, subprocess, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cadence import AW, WAY, Speaker, wise
 
 BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'pier0': ('am_liam', 'bm_george', .78, 1.01), 'pier1': ('af_kore', 'af_aoede', .80, 1.02),
@@ -73,7 +77,7 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
 TUNE = {'tony': {'am_eric': .65, 'am_fenrir': .20, 'im_nicola': .15}, 'vinny': {'am_michael': .60, 'am_liam': .40},
         'ray': {'am_michael': .60, 'am_echo': .40}, 'rayb': {'am_eric': .50, 'am_michael': .50}}
 # a fast talker does not wait at a full stop: how much is left of the pauses inside a take
-PAUSE = {'tony': .55, 'vinny': .85}
+PAUSE = {'vinny': .85}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 
@@ -126,50 +130,6 @@ def jersey(ph):
     return ' '.join(out)
 
 
-WEAK = {'juː': 'jə', 'ɛənd': 'ən', 'jʊ': 'jə', 'jʊɹ': 'jə', 'joːɹ': 'jə', 'jɔːɹ': 'jə', 'fɔːɹ': 'fə', 'fɚ': 'fə', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz', 'aʊɚ': 'ɑː', 'oʊɹ': 'ɔə'}
-STOP = {'wɪð': 'wɪt', 'wɪθ': 'wɪt', 'nʌθɪn': 'nʌtɪn', 'nʌθɪŋ': 'nʌtɪn', 'ɛvɹɪθɪŋ': 'ɛvɹitɪn', 'ɛvɹɪθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪn': 'ɛvɹitɪn', 'sʌmθɪŋ': 'sʌmtɪn', 'sʌmθɪn': 'sʌmtɪn', 'ɛnɪθɪŋ': 'ɛnitɪn', 'ɛnɪθɪn': 'ɛnitɪn', 'ɛniθɪn': 'ɛnitɪn'}
-
-
-# words the American speller gives a plain "ah" and the shore says with its "aw": dog, office, off, chocolate, across, gone, sausage, wrong
-AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[ ,.!?…]|$)', 'ɔːf'), ('tʃˈɑːkl', 'tʃˈɔːkl'), (r'kɹ([ˈˌ]?)ɑːs', r'kɹ\1ɔːs'),
-      (r'ɡ([ˈˌ]?)ɑːn(?=[ ,.!?…]|$)', r'ɡ\1ɔːn'), (r'kˈɑːfi', 'kˈɔːfi'), (r'(?<=[lsɹ])([ˈˌ]?)ɑːŋ', r'\1ɔːŋ'), (r'(?<=[blkmt])([ˈˌ]?)ɑːs(?=[ ,.!?…]|t?$)', r'\1ɔːs')]
-
-
-def thick(ph):
-    """jersey(), and everything on top of it (see the top of this file)."""
-    out = []
-    words = jersey(ph).split(' ')
-    for i, w in enumerate(words):
-        end = re.search(r'[,.!?…—"“”;:]*$', w).group(0)
-        body = w[:len(w) - len(end)] if end else w
-        core = body.replace('ˈ', '').replace('ˌ', '')
-        nxt = words[i + 1].lstrip(MARKS)[:1] if i + 1 < len(words) and not end else ''
-        # the little words are swallowed, unless they are leaned on or stand last
-        if core in WEAK and 'ˈ' not in body and nxt and not (core in ('ʌv', 'ɔv', 'tuː', 'tʊ', 'fɔːɹ', 'fɚ', 'jʊɹ', 'jɔːɹ', 'joːɹ') and nxt in VOWEL):
-            body = WEAK[core]
-        if core in STOP:
-            at = 'ˈ' if 'ˈ' in body else 'ˌ' if 'ˌ' in body else ''
-            k = re.search('[' + VOWEL + ']', STOP[core]).start()
-            body = STOP[core][:k] + at + STOP[core][k:]
-        body = body.replace('ð', 'd')
-        # no r after a vowel, but one that links to a vowel after it stays
-        got = ''
-        for j, c in enumerate(body):
-            rest = body[j + 1:].lstrip(MARKS)[:1] or nxt
-            before = got.rstrip(MARKS)[-1:]
-            if c == 'ɚ':
-                got += 'əɹ' if rest and rest in VOWEL else 'ə'
-            elif c == 'ɹ' and before and before in VOWEL + 'oe' and not (rest and rest in VOWEL):
-                got += 'ə' if before in 'ɪɛʊoeɔ' or got.endswith('ɔː') else ''
-            else:
-                got += c
-        body = re.sub('ɔː?ə', 'oə', got).replace('ɛə', 'eə')
-        body = re.sub('aʊ', 'æʊ', body)
-        body = re.sub('aɪ', 'ɒɪ' if 'ˈ' in body else 'ɑɪ', body)  # (only where it is leaned on: "my ma" has to stay "my ma")
-        out.append(body + end)
-    return ' '.join(out)
-
-
 def sounds(tokenizer, text):
     """American sounds; "comin'" is "coming" with an n (read as it is spelled, it comes out as "commin")."""
     bare = lambda w: w.strip(',.!?…"').replace('ˈ', '').replace('ˌ', '')
@@ -179,8 +139,8 @@ def sounds(tokenizer, text):
     return re.sub(r'(?<= )ˈeɪ$', 'ɐ', ph)
 
 
-def leaned(tokenizer, text):
-    """The sounds of a line in which the words in capitals are stressed and drawn out."""
+def leaned(tokenizer, text, mark=''):
+    """The sounds of a line in which the words in capitals are stressed and drawn out (and marked, if a mark is given)."""
     ones = 'one two three four five six seven eight nine'.split()
     tens = {2: 'twenty', 3: 'thirty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
     text = re.sub(r"(?:\b19|')(\d)(\d)\b", lambda m: ('nineteen ' if m.group(0)[0] == '1' else '') + (tens[int(m.group(1))] if int(m.group(1)) > 1 else 'eighteen')
@@ -189,11 +149,11 @@ def leaned(tokenizer, text):
     for part in re.split(r"(\b[A-Z][A-Z’']*[A-Z]\b[’']?)", text):
         if not part.strip():
             continue
-        if re.fullmatch(r"[A-Z’']{2,}", part) and part not in ('TV', 'OK'):
+        if re.fullmatch(r"[A-Z’']{2,}", part) and part not in ('TV', 'OK', 'VIP'):
             w = sounds(tokenizer, part.lower())
             if 'ˈ' not in w:
                 w = re.sub('([' + VOWEL + '])', r'ˈ\1', w.replace('ˌ', ''), count=1)
-            out.append(re.sub('ˈ([' + VOWEL + '])ː?', r'ˈ\1ː', w, count=1))
+            out.append(re.sub('ˈ([' + VOWEL + '])ː?', r'ˈ\1ː', w, count=1) + mark)
         elif re.fullmatch(r'[\s,.!?…—-]+', part):
             out.append(part.strip() + '\0')  # punctuation belongs to the word before it
         else:
@@ -212,8 +172,8 @@ def leaned(tokenizer, text):
 def accent(tokenizer, text, kind):
     if kind == 'jersey':
         return jersey(leaned(tokenizer, text))
-    if kind == 'thick':
-        return thick(leaned(tokenizer, text))
+    if kind == 'wise':
+        return wise(leaned(tokenizer, text, '+'))
     if kind == 'us':
         return tokenizer.phonemize(text, 'en-us')
     if kind == 'light':
@@ -267,7 +227,7 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'mid', 'brit', 'jersey', 'thick'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'mid', 'brit', 'jersey', 'wise'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
@@ -297,6 +257,7 @@ def main():
         kokoro = Kokoro.from_session(onnxruntime.InferenceSession(a.model, opt, providers=['CPUExecutionProvider']), a.voices)
     else:
         kokoro = Kokoro(a.model, a.voices)
+    speaker = Speaker(a.model, kokoro.tokenizer, a.threads) if any(j['bank'] in WAY for j in jobs) else None
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for j in jobs:
@@ -304,7 +265,12 @@ def main():
             continue
         ph = accent(tokenizer, j.get('say') or j['text'], j['accent'])
         voice, speed = style(kokoro, j['bank'], j.get('lean') or 0.0)
-        pcm, sr = kokoro.create(ph, voice=voice, speed=(j.get('speed') or speed) * (j.get('rate') or 1), is_phonemes=True)
+        pace = (j.get('speed') or speed) * (j.get('rate') or 1)
+        if j['bank'] in WAY:
+            way = WAY[j['bank']]
+            pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
+        else:
+            pcm, sr = kokoro.create(ph, voice=voice, speed=pace, is_phonemes=True)
         if a.trim:  # keep a breath before the first sound and after the last
             import numpy
             loud = numpy.flatnonzero(numpy.abs(pcm) > 0.004)

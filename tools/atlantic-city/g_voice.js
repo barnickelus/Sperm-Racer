@@ -20,7 +20,8 @@
       // (of the two pigeons one has seen it all and one has not; the hired hands are young and out for a lark)
       pgn_a:{e:9,lt:'ISTP',own:[0,0,-.05,.05,-.1,0,0,0]},pgn_b:{e:7,lt:'ISFP',own:[.05,.05,.1,0,.1,-.1,0,.05]},crew:{e:7,lt:'ESTP',own:[0,.1,0,.05,.05,.1,0,0]}};
     // (the two birds are recorded as they are to sound: little is done to them)
-    const ways={tony:{grain:0,husk:0,creak:0,rest:.8,tune:0},vinny:{grain:.03,husk:.03,creak:.04,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
+    // (Tony's tune, his pauses and the lift of his questions are in the recording, made by cadence.py: nothing is added to them)
+    const ways={tony:{grain:0,husk:0,creak:0,rest:1,tune:0,ask:0,spread:1},vinny:{grain:.03,husk:.03,creak:.04,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
                 augie:{grain:.16,husk:.06,creak:.18,rest:1.1,tune:2},skuaboss:{grain:.62,creak:.3,rest:1.05,tune:-1},crew:{grain:.05,rest:.8,tune:1},pgn_a:{grain:.2,creak:.12,rest:1,tune:-1},pgn_b:{grain:.08,husk:.04,rest:.85,tune:2},
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
