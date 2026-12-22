@@ -48925,6 +48925,7 @@ const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: 
 const EVE_DEEP=EVE_ON && !/[?&]eve=1\b/.test(location.search);   // ...and the garden alive, and the serpent in motion (see EVE — SHE MOVES); ?eve=1 is the garden as THE ONLY WAY IS IN built it
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
 const AURORA_ON=!/[?&]aurora=0\b/.test(location.search);   // Aurora as a sewn dawn, night to morning in a lap and a last lap in full day (see AURORA — THE DAWN, SEWN); ?aurora=0 is Aurora exactly as she stands
+const PEN_ON=!/[?&]penelope=0\b/.test(location.search);   // Penelope as a colossal clock: six ways of telling the time, midnight at the rim to noon at the egg (see PENELOPE — THE LONG CLOCK); ?penelope=0 is Penelope exactly as she stands
 const FELICITY_ON=!/[?&]felicity=0\b/.test(location.search);   // Felicity as one great rug hung about with dyed cloth in a hot wind (see FELICITY — THE GREAT RUG); ?felicity=0 is Felicity exactly as she stands
 const LILY_ON=!/[?&]lily=0\b/.test(location.search);   // Lily as a glazed water garden, the evening poured down its sky in a lap (see LILY — EVENING IS POURED); ?lily=0 is Lily exactly as she first stood
 const LILY_QUIET=LILY_ON && !/[?&]lily=1\b/.test(location.search);   // ...and Lily an hour later, quiet: a soft sky, mist, and the pond holding the light (see LILY — THE QUIET HOUR); ?lily=1 is the glazed garden exactly as it was published
@@ -49446,9 +49447,10 @@ const TRACKS=[
   {name:'Penelope', maze:true, mazeMode:'six', look:'penelope', loop:false, egg:true, key:5, tempo:168, sky:0x0c1f24,
 
    // SEA AIR, IN A LABYRINTH: a green murk that clears toward the egg and goes gold round it, as water does toward light
-   lux:{mist:0.7, mistH:9, mistDen:0.01, mistAir:0.0004, mistCol:0x1e5a5a, mistWisp:0.9, mistScale:0.02, mistRise:0.25, mistGlow:1.7,
+   // (PEN_ON, the long clock: hardly any air, so the enamel keeps its colour: pnAirNow. Without it, as she stands.)
+   lux:PEN_ON ? {bloom:0.55, thr:1.0, vig:0.14, lit:0.34, litR:70} : {mist:0.7, mistH:9, mistDen:0.01, mistAir:0.0004, mistCol:0x1e5a5a, mistWisp:0.9, mistScale:0.02, mistRise:0.25, mistGlow:1.7,
         aer:0.5, aerH:70, aerDen:0.0016, aerCol:0x14403c, lit:0.6},
-   air:(S,X)=>{ const w=S.near; X.mistCol=luxMix(0x1e5a5a,0xb8a860,w*w); X.aerCol=luxMix(0x14403c,0x6a6a40,w*w); X.litCol=luxMix(0x60e0c8,0xffe0a0,w);
+   air:PEN_ON ? pnAirNow : (S,X)=>{ const w=S.near; X.mistCol=luxMix(0x1e5a5a,0xb8a860,w*w); X.aerCol=luxMix(0x14403c,0x6a6a40,w*w); X.litCol=luxMix(0x60e0c8,0xffe0a0,w);
      X.mistGlow=1.6+0.8*w+0.4*S.down; X.mist=0.7-0.25*w; },
    song:{ name:"Penelope's Loom",
           mel: [0,2,null,4,   7,null,4,2,    0,null,2,4,    5,4,2,null],
@@ -77629,6 +77631,345 @@ function mzTrailMat(hex){
         float a=(0.42+0.58*fresh)*core*sh*(1.0-smoothstep(uFogR.x,uFogR.y,vDepth))*1.25;
         gl_FragColor=vec4(mix(uCol,vec3(1.0),0.35*fresh)*a,1.0); }` });
 }
+/*PEN<*/
+/* ============== PENELOPE — THE LONG CLOCK (PEN_ON; ?penelope=0 is the labyrinth above exactly as it stands) ============== *
+ * In one sentence: Penelope has waited twenty years for somebody to come home, and this is her clock: a colossal dial laid
+ * flat on the night, where the rings are the hours from MIDNIGHT at the rim to NOON at the middle, the six gates are six ways
+ * of telling the time, and the egg is the sun they all run on.
+ *
+ * WHERE AM I? In a maze the scenery is the map, so everything here answers one of two questions and nothing answers a third:
+ *   which wedge   COLOUR. Six enamels, one to a gate, on every wall of that sixth; and over the walls, on a column in the
+ *                 middle of it, that gate's own timekeeper (PN_HOURS): the hourglass, the moon, the candle, the bell, the
+ *                 metronome, the cuckoo. Neighbours are chosen far apart on the wheel, so a border is seen from across a lane.
+ *   how deep      LIGHT. The floor steps up one ring at a time from midnight blue through violet and rose to noon's ivory;
+ *                 the metal on the walls goes steel, silver, rose gold, gold; the lamps at the gates and the sky overhead
+ *                 go with it; and the egg stands in front of its own sunburst, which widens as you come and is drawn back in at the last
+ *                 ring, where the rays are inlaid under you.
+ *   (which way    is nobody's business: every opening is dressed the same, blind or not.)
+ * THE HAND: one hand of light goes round the whole dial on the record's beat, forty-eight ticks to a turn. It lies along the
+ * floor from the egg to the rim, so whenever it goes over you it points at the middle.
+ *
+ * THE WALLS stand on the kit's own centre lines, at its own half-width and height (mzHalfW, C.H): what you see is what you
+ * hit. A foot, an enamelled face with the wedge's own pattern, a shadow line, a metal rail with a flat top. The far ones
+ * lose the pattern first, then the line, then everything but their colour. No draw of Math.random, nothing in the race. */
+const PN_HOURS=[   // the enamel: main, light, dark; and what it lends the floor (chosen to stay clean over blue and violet)
+  {id:'hourglass', nm:'The Hourglass', c:0xd63a4c, l:0xffa08e, d:0x5e1230, f:0xb01c50},
+  {id:'moon',      nm:'The Moon',      c:0x3b62e4, l:0xaac6ff, d:0x18226e, f:0x2450e0},
+  {id:'candle',    nm:'The Candle',    c:0xef8a22, l:0xffd78a, d:0x7a3210, f:0xb04a50},
+  {id:'bell',      nm:'The Bell',      c:0x16a99c, l:0x92f0d8, d:0x0a4452, f:0x0a92a8},
+  {id:'metronome', nm:'The Metronome', c:0xb546cc, l:0xf6b0f4, d:0x4a1668, f:0x9a30c8},
+  {id:'cuckoo',    nm:'The Cuckoo',    c:0x62ae34, l:0xcdf07e, d:0x1d5228, f:0x0a9a7a}];
+const PN_IVORY=0xfff2d6, PN_GOLD=0xf0b23c, PN_BRASS=0xd99a34;
+// the day, from the rim (0) to the plaza (1): the floor there, the metal there; and, by where YOU are, the sky and the light
+const PN_DAY=[
+  {at:0.00, fl:0x2a3d8c, mt:0xa6bcec, zen:0x070d30, ha:0x1c2c74, he:0x5b4fa6, hem:[0x8ea6ff,0x26306e,0.74], sun:[0xffd0a0,0.62], lit:0x86a0ff},
+  {at:0.34, fl:0x51429c, mt:0xc6bcec, zen:0x1c1650, ha:0x4c3d98, he:0xc46a9c, hem:[0xb09cff,0x382a70,0.74], sun:[0xffc8a0,0.68], lit:0xc09cff},
+  {at:0.60, fl:0xa4547e, mt:0xf0b09c, zen:0x57408e, ha:0xa8628e, he:0xff9c6c, hem:[0xffb8c4,0x5a3060,0.74], sun:[0xffd0a0,0.76], lit:0xffa890},
+  {at:0.80, fl:0xe0985a, mt:0xf6c052, zen:0x7c8cdc, ha:0xf2a68c, he:0xffd078, hem:[0xffe0c0,0x7a5040,0.78], sun:[0xffe0b0,0.84], lit:0xffd090},
+  {at:0.92, fl:0xe6b46c, mt:0xffcb56, zen:0x3a86d8, ha:0xacd2e8, he:0xc2e0ee, hem:[0xf0ecf0,0x8c6848,0.80], sun:[0xfff0c8,0.86], lit:0xffe0a8},
+  {at:1.00, fl:0xe3b878, mt:0xffcf5a, zen:0x2f7fd6, ha:0xa4d2ee, he:0x9ed6f4, hem:[0xeaf4ff,0x9a7850,0.80], sun:[0xfff0cc,0.88], lit:0xffe8b8}];
+const _pnA=new T.Color(), _pnB=new T.Color(), _pnO=new T.Object3D();
+function pnMix(a,b,t,o){ o.setRGB(((a>>16&255)+((b>>16&255)-(a>>16&255))*t)/255, ((a>>8&255)+((b>>8&255)-(a>>8&255))*t)/255, ((a&255)+((b&255)-(a&255))*t)/255); return o; }
+function pnDay(p,key,o){ let i=1; while(i<PN_DAY.length-1 && p>PN_DAY[i].at) i++; const a=PN_DAY[i-1], b=PN_DAY[i]; return pnMix(a[key],b[key],Math.max(0,Math.min(1,(p-a.at)/(b.at-a.at))),o); }
+function pnDeep(rho){ const C=MZC; return Math.max(0,Math.min(1,1-(rho-C.R0)/(C.K*C.P))); }                       // 0 at the rim wall, 1 at the plaza's
+function pnRingP(k){ return k<=0 ? 1 : Math.max(0,1-(k-0.5)/MZC.K)*0.97; }                                           // ring k's own hour
+function pnWedge(M,a){ let k=Math.round((a-M.antes[0].th)/(MZ_TAU/6)); k=((k%6)+6)%6; return k; }                    // the wedge an angle stands in: a sixth either side of its gate
+function pnHour(M,k){ return PN_HOURS[(k+(M.no|0))%6]; }                                                              // the hour at gate k (the maze's number turns the dial, so the gate you start from changes)
+const pnHex=h=>_pnA.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
+const PN_GL=`
+uniform float uT; uniform vec3 uZen; uniform vec3 uHa; uniform vec3 uHe; uniform vec2 uHand; uniform float uAir;
+vec3 pnAir(vec3 d){ vec2 e=normalize(-cameraPosition.xz+vec2(1e-3,0.0)), h=normalize(d.xz+vec2(1e-4,0.0)); float t=0.5+0.5*dot(e,h); t=t*t*t*t;
+  return mix(mix(uHa,uHe,t),uZen,smoothstep(0.0,0.30,d.y)); }
+float pnBeam(vec2 p){ float b=fract((uHand.x-atan(p.y,p.x))/6.2831853)*6.2831853; return exp(-b*6.5)*uHand.y; }
+`;
+function pnMat(P,o){ o=Object.assign({},o); o.uniforms=Object.assign({}, P.U, o.uniforms||{}); o.vertexShader=PN_GL+o.vertexShader; o.fragmentShader=PN_GL+o.fragmentShader; return new T.ShaderMaterial(o); }
+/* — a small solid-modelling bench: shapes laid into one buffer with a colour and a kind (0 enamel, 1 metal, 2 lit from within, 3 a cut stone) — */
+function pnBench(){ const B={p:[],n:[],c:[],k:[]};
+  B.add=(g,hex,kind,x,y,z,rx,ry,rz,s)=>{ const q=g.index?g.toNonIndexed():g; _pnO.position.set(x||0,y||0,z||0); _pnO.rotation.set(rx||0,ry||0,rz||0); if(Array.isArray(s)) _pnO.scale.set(s[0],s[1],s[2]); else _pnO.scale.setScalar(s||1); _pnO.updateMatrix();
+    q.applyMatrix4(_pnO.matrix); const a=q.attributes.position.array, b=q.attributes.normal.array, f=typeof hex==='function'?hex:null; let c=pnHex(f?0:hex);
+    for(let i=0;i<a.length;i+=3){ if(f) c=pnHex(f(a[i],a[i+1],a[i+2])); B.p.push(a[i],a[i+1],a[i+2]); B.n.push(b[i],b[i+1],b[i+2]); B.c.push(c.r,c.g,c.b); B.k.push(kind||0); } return B; };
+  B.join=(L,x,y,z,ry)=>{ const c=Math.cos(ry), t=Math.sin(ry), a=L.p, b=L.n; for(let i=0;i<a.length;i+=3){ B.p.push(x+a[i]*c+a[i+2]*t,y+a[i+1],z-a[i]*t+a[i+2]*c); B.n.push(b[i]*c+b[i+2]*t,b[i+1],-b[i]*t+b[i+2]*c); } for(const v of L.c) B.c.push(v); for(const v of L.k) B.k.push(v); return B; };
+  B.geo=()=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aK',new T.Float32BufferAttribute(B.k,1)); g.computeBoundingSphere(); return g; };
+  return B; }
+const pnBox=(w,h,d)=>new T.BoxGeometry(w,h,d), pnCyl=(a,b,h,s,o)=>new T.CylinderGeometry(a,b,h,s||16,1,!!o), pnSph=(r,w,h)=>new T.SphereGeometry(r,w||18,h||12), pnTor=(r,t,s,q)=>new T.TorusGeometry(r,t,q||8,s||36);
+const pnTurn=(pts,s)=>new T.LatheGeometry(pts.map(q=>new T.Vector2(q[0],q[1])),s||20);
+// the numerals, cut in metal: bars and wedges, no font to wait for
+function pnNumeral(B,h,x,y,z,s,hex,kind,ry){ const bars=[[[0]],[[-3],[3]],[[-6],[0],[6]],[[-9],[-3],[3],[9]],[['v',0]],[['v',-4],[7]]][h], co=Math.cos(ry||0), si=Math.sin(ry||0), put=(g,lx,ly,rz)=>B.add(g,hex,kind,x+lx*s*co,y+ly*s,z-lx*s*si,0,ry||0,rz||0,s);
+  for(const b of bars){ if(b[0]==='v'){ put(pnBox(3.0,16,1.6),b[1]-3.1,0,0.36); put(pnBox(1.7,16,1.6),b[1]+3.1,0,-0.36); put(pnBox(5.6,1.5,1.7),b[1]-5.8,8,0); put(pnBox(4.8,1.5,1.7),b[1]+5.8,8,0); }
+    else { put(pnBox(2.6,16,1.6),b[0],0,0); put(pnBox(5.2,1.5,1.7),b[0],8,0); put(pnBox(5.2,1.5,1.7),b[0],-8,0); } } }
+// everything that stands: three steps of light, a hard glint on metal, a thin edge in its own dark colour when near; and with
+// distance it goes, whole, into the colour of the sky behind it
+function pnObjMat(P,o){ o=o||{};
+  return pnMat(P,{ transparent:!!o.alpha, depthWrite:!o.alpha, side:o.side||T.FrontSide, defines:o.near?{NEAR:1}:{}, uniforms:Object.assign({uA:{value:o.alpha||1}}, o.clear?{uAir:{value:0}}:null),
+    vertexShader:`attribute vec3 color; attribute float aK; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
+      void main(){ mat4 m=modelMatrix;
+        #ifdef USE_INSTANCING
+          m=modelMatrix*instanceMatrix;
+        #endif
+        vec4 w=m*vec4(position,1.0); vW=w.xyz; vN=mat3(m)*normal; vK=aK; vC=color;
+        #ifdef USE_INSTANCING_COLOR
+          if(aK>2.5) vC=instanceColor;
+        #endif
+        gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`uniform float uA; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
+      void main(){ vec3 n=normalize(vN), q=vW-cameraPosition; float d=length(q); vec3 V=-q/d;
+        #ifdef NEAR
+          if(d<34.0 && (d<17.0 || mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<0.5)) discard;   // (a post or a lamp beside the lens melts, so it never stands between you and the lane)
+        #endif
+        vec3 E=normalize(vec3(-vW.x,40.0,-vW.z)), L=normalize(E*0.7+V*0.8+vec3(0.0,0.75,0.0)); float l=dot(n,L);
+        vec3 c=vC*mix(vec3(0.70,0.60,0.78),vec3(1.0),0.55*smoothstep(0.02,0.10,l)+0.45*smoothstep(0.50,0.58,l));
+        if(vK>0.5 && vK<1.5){ float h=dot(n,normalize(E+V)); c+=vec3(1.0,0.92,0.72)*(0.42*smoothstep(0.86,0.90,h)+0.10*smoothstep(-0.25,-0.32,l)); }
+        if(vK>2.5) c=vC*(0.66+0.20*smoothstep(-0.1,0.0,l)+0.22*smoothstep(0.55,0.62,l))+vec3(1.0,0.97,0.88)*(0.40*smoothstep(0.93,0.95,l)+0.10);
+        else if(vK>1.5) c=vC*(0.94+0.16*dot(n,V));
+        else c*=1.0-0.55*(1.0-smoothstep(0.16,0.26,abs(dot(n,V))))*(1.0-smoothstep(220.0,640.0,d));
+        float f=smoothstep(260.0,1340.0,d*uAir); f=vK>1.5 ? f*f*f : f*0.82+0.18*smoothstep(1150.0,1340.0,d*uAir);
+        gl_FragColor=vec4(mix(c,pnAir(-V),f),uA); }` }); }
+function pnSkyMat(P){ return pnMat(P,{ side:T.BackSide, depthWrite:false, uniforms:P.S,
+  vertexShader:`varying vec3 vD; void main(){ vD=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
+  fragmentShader:`uniform vec3 uSun; uniform float uSq; varying vec3 vD;
+    void main(){ vec3 d=normalize(vD), c=pnAir(d); vec3 e=normalize(vec3(-cameraPosition.x,26.0,-cameraPosition.z)); float g=max(0.0,dot(d,e));
+      float k=smoothstep(-0.05,0.05,d.y), g2=g*g, g8=g2*g2*g2*g2; c=mix(c,mix(uHe,uSun,0.30),0.42*g8*k); c=mix(c,uSun,0.72*pow(g,uSq)*k);
+      gl_FragColor=vec4(c,1.0); }` }); }
+/* — THE WALLS — */
+const PN_PAT={t:null};
+function pnPatTex(){   // six rows of enamel work, one to an hour: 128 dark, 255 light on the wedge's own colour (0..127: darker)
+  if(PN_PAT.t) return PN_PAT.t; const W=512, R=64, cv=document.createElement('canvas'); cv.width=W; cv.height=512; const g=cv.getContext('2d'); g.fillStyle='rgb(128,128,128)'; g.fillRect(0,0,W,512);
+  const lt='rgb(236,236,236)', dk='rgb(40,40,40)', rep=(n,f)=>{ for(let i=-1;i<=n;i++){ g.save(); g.translate(i*W/n,0); f(W/n,i); g.restore(); } }, path=(c,f)=>{ g.fillStyle=c; g.beginPath(); f(); g.fill(); };
+  const row=(k,f)=>{ g.save(); g.beginPath(); g.rect(0,k*R,W,R); g.clip(); g.translate(0,(k+1)*R); g.scale(1,-1); f(); g.restore(); };   // (drawn foot down: the texture's v runs up the wall)
+  row(0,()=>rep(8,w=>{ path(lt,()=>{ g.moveTo(10,10); g.lineTo(w-10,10); g.lineTo(w/2+3,32); g.lineTo(w-10,54); g.lineTo(10,54); g.lineTo(w/2-3,32); }); path(dk,()=>{ g.arc(0,32,6,0,7); }); }));            // hourglasses
+  row(1,()=>rep(6,w=>{ path(lt,()=>g.arc(w/2,32,22,0,7)); path('rgb(128,128,128)',()=>g.arc(w/2+11,36,18,0,7)); path(lt,()=>{ for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?3:9; g.lineTo(Math.cos(a)*r,32+Math.sin(a)*r); } }); }));   // crescents and stars
+  row(2,()=>rep(9,w=>{ path(lt,()=>{ g.moveTo(w/2,60); g.bezierCurveTo(w/2+4,44,w-8,36,w/2+16,20); g.bezierCurveTo(w/2+12,4,w/2-12,4,w/2-16,20); g.bezierCurveTo(8,34,w/2-2,42,w/2,60); }); path(dk,()=>g.ellipse(w/2,18,6,10,0,0,7)); }));   // flames
+  row(3,()=>{ rep(8,w=>{ path(dk,()=>g.arc(w/2,4,32,0,7)); path(lt,()=>g.arc(w/2,4,24,0,7)); path('rgb(128,128,128)',()=>g.arc(w/2,4,13,0,7)); }); rep(8,w=>path(lt,()=>g.arc(0,48,6,0,7))); });                                          // the bell's ring, spreading
+  row(4,()=>rep(8,w=>{ path(lt,()=>{ g.moveTo(8,6); g.lineTo(w-8,6); g.lineTo(w/2,58); }); path(dk,()=>{ g.moveTo(w/2-3,8); g.lineTo(w/2+3,8); g.lineTo(w/2+13,40); g.lineTo(w/2+9,42); }); }));                                    // the metronome's teeth
+  row(5,()=>rep(7,w=>{ for(const s of [0,1]) path(s?lt:dk,()=>{ const x=s*w/2; g.moveTo(x+4,8); g.quadraticCurveTo(x+4,46,x+w/2-6,56); g.quadraticCurveTo(x+w/2-4,16,x+4,8); }); }));                                               // leaves
+  const t=new T.CanvasTexture(cv); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.minFilter=T.LinearMipmapLinearFilter; t.anisotropy=2; return PN_PAT.t=t; }
+function pnFreeArt(){ if(PN_PAT.t){ artFreeTex(PN_PAT.t); PN_PAT.t=null; } }
+// the section, foot to foot: [across at the start, height, across at the end, height, normal across, normal up, part (0 foot, 1 face, 2 rail, 3 top), height on the part 0..1 at each end]
+const PN_SEC=(()=>{ const s=[[1.0,-0.12,1.0,0.15,1,0,0,0,1],[1.0,0.15,0.84,0.21,0.5,0.87,0,1,1],[0.84,0.21,0.84,0.72,1,0,1,0,1],[1.0,0.72,1.0,0.92,1,0,2,0,1],[1.0,0.92,0.80,1.0,0.6,0.8,3,0.4,0.6]];
+  return s.map(q=>[-q[0],q[1],-q[2],q[3],-q[4],q[5],q[6],q[7],q[8]]).concat([[-0.80,1.0,0.80,1.0,0,1,3,1,1]], s.slice().reverse().map(q=>[q[2],q[3],q[0],q[1],q[4],q[5],q[6],q[8],q[7]])); })();
+function pnWallGeos(M){
+  const C=M.C, NS=6, buf=[]; for(let s=0;s<NS*2;s++) buf.push({p:[],n:[],c:[],w:[],i:[]});
+  const c1=new T.Color(), c2=new T.Color(), c3=new T.Color(), RMID=C.R0+C.P*8.5, SR=PN_SEC.length;
+  const lay=(st,ring,capA,capB)=>{ if(st.length<2) return;                                     // st: stations {x,z,tx,tz,h,u}
+    const mid=st[st.length>>1], a=Math.atan2(mid.z,mid.x), rho=Math.hypot(mid.x,mid.z), k=pnWedge(M,a), H=pnHour(M,k), row=PN_HOURS.indexOf(H), dp=pnRingP(rho>C.R0+C.K*C.P-2?C.K:Math.max(1,ring||1)), B=buf[k+(rho>RMID?NS:0)];
+    pnMix(H.c,PN_IVORY,dp>0.9?0.34:0,c1); { const f=0.80+0.28*dp; c1.r=Math.min(1,c1.r*f); c1.g=Math.min(1,c1.g*f); c1.b=Math.min(1,c1.b*f); } pnDay(dp,'mt',c2); pnMix(H.l,H.c,0.35,c3); c2.lerp(c3,0.48); pnMix(H.d,H.c,0.25+0.3*dp,c3);
+    const rings=[]; const at=(q)=>rings.push(q);
+    if(capA){ const q=st[0]; for(let s=5;s>=1;s--){ const b=s/5*Math.PI/2; at({q,ca:Math.cos(b),sa:-Math.sin(b)}); } }
+    for(const q of st) at({q,ca:1,sa:0});
+    if(capB){ const q=st[st.length-1]; for(let s=1;s<=5;s++){ const b=s/5*Math.PI/2; at({q,ca:Math.cos(b),sa:Math.sin(b)}); } }
+    const v0=B.p.length/3;
+    for(const r of rings){ const q=r.q, y0=mzFloorY(Math.hypot(q.x,q.z)), nx=q.tz, nz=-q.tx;
+      for(const S of PN_SEC) for(let e=0;e<2;e++){ const al=S[e*2]*q.h, ab=Math.abs(al)*r.sa, sg=S[4];
+        B.p.push(q.x+nx*al*r.ca+q.tx*ab, y0+S[e*2+1]*C.H, q.z+nz*al*r.ca+q.tz*ab);
+        B.n.push(nx*sg*r.ca+q.tx*Math.abs(sg)*r.sa, S[5], nz*sg*r.ca+q.tz*Math.abs(sg)*r.sa);
+        const c=S[6]===1?c1:S[6]===0?c3:c2; B.c.push(c.r,c.g,c.b); B.w.push(q.u+al*r.sa*0.5,S[7+e],S[6],row); } }
+    const W=SR*2; for(let i=0;i<rings.length-1;i++) for(let j=0;j<SR;j++){ const a0=v0+i*W+j*2, b0=a0+W; B.i.push(a0,b0,a0+1, b0,b0+1,a0+1); } };
+  for(const w of M.walls){ if(w.t===2) continue; const full=w.t===0 && w.a1-w.a0>=MZ_TAU-1e-6;
+    const L=w.t===0?(w.a1-w.a0)*w.R:Math.hypot(w.x1-w.x0,w.z1-w.z0), step=w.t===0?Math.max(3,Math.min(17,Math.sqrt(8*w.R*0.035))):17, ss=[];
+    { const n=Math.max(w.t===0?2:1,Math.ceil(L/step)); for(let i=0;i<=n;i++) ss.push(L*i/n); }
+    if(w.fl){ const add=(a,b)=>{ const m=Math.ceil((b-a)/2.6); for(let i=1;i<=m;i++) ss.push(a+(b-a)*i/m); }; if(w.f0) add(0,w.fl); if(w.f1) add(L-w.fl,L); }
+    if(w.t===0 && Math.abs(w.cx)<1e-6 && Math.abs(w.cz)<1e-6) for(let k=-6;k<18;k++){ const a=M.antes[0].th+MZ_TAU/12+k*MZ_TAU/6, s=(a-w.a0)*w.R; if(s>1 && s<L-1) ss.push(s); }     // (a joint exactly on every border)
+    ss.sort((a,b)=>a-b); for(let i=ss.length-1;i>0;i--) if(ss[i]-ss[i-1]<0.5) ss.splice(i===ss.length-1?i-1:i,1);
+    const pts=ss.map(s=>{ let q; if(w.t===0){ const a=w.a0+s/w.R; q={x:w.cx+w.R*Math.cos(a), z:w.cz+w.R*Math.sin(a), tx:-Math.sin(a), tz:Math.cos(a)}; } else { const tx=(w.x1-w.x0)/(L||1), tz=(w.z1-w.z0)/(L||1); q={x:w.x0+tx*s, z:w.z0+tz*s, tx, tz}; }
+      q.h=mzHalfW(w,s); q.u=s; return q; });
+    const wk=i=>pnWedge(M,Math.atan2(pts[i].z+pts[i+1].z,pts[i].x+pts[i+1].x)); let i0=0, k0=wk(0);
+    for(let i=1;i<pts.length;i++){ const end=i===pts.length-1, k=end?-1:wk(i); if(end || k!==k0 || i-i0>=40){ lay(pts.slice(i0,i+1), w.ring, !full&&i0===0, !full&&end); i0=i; k0=k; } } }
+  return buf.filter(B=>B.i.length).map(B=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aW',new T.Float32BufferAttribute(B.w,4)); g.setIndex(B.i); g.computeBoundingSphere(); return g; });
+}
+function pnWallMat(P){ return pnMat(P,{ uniforms:{uPat:{value:pnPatTex()}},
+  vertexShader:`attribute vec3 color; attribute vec4 aW; varying vec3 vC; varying vec4 vP; varying vec4 vF; varying vec3 vL;
+    void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec3 q=w.xyz-cameraPosition; float d=length(q); vC=color; vP=aW;
+      vec3 E=normalize(vec3(-w.x,62.0,-w.z)), V=-q/d; vL=vec3(dot(normal,normalize(vec3(-w.x,0.0,-w.z))), pow(max(0.0,dot(normal,normalize(E+V))),18.0), d);
+      vF=vec4(pnAir(normalize(vec3(q.x,0.0,q.z))), 0.86*smoothstep(170.0,980.0,d*uAir)); float b=pnBeam(w.xz); vC+=(vC*0.7+vec3(0.16,0.13,0.08))*b*(1.0-vF.w);
+      gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform sampler2D uPat; varying vec3 vC; varying vec4 vP; varying vec4 vF; varying vec3 vL;
+    void main(){ float d=vL.z, near=1.0-smoothstep(120.0,420.0,d), lit=smoothstep(-0.12,-0.02,vL.x)*0.20+smoothstep(0.42,0.52,vL.x)*0.20; vec3 c;
+      if(vP.z>2.5){ c=vC*(0.98+0.10*lit)*(1.0+0.20*(1.0-step(0.9,vP.y))); float t=abs(fract(vP.x/5.2)-0.5)*5.2; c*=1.0-0.22*(1.0-smoothstep(0.22,0.42,t))*(1.0-smoothstep(60.0,190.0,d)); c+=vec3(1.0,0.86,0.60)*0.22*vL.y; }
+      else if(vP.z>1.5) c=vC*(0.68+0.8*lit);
+      else if(vP.z>0.5){ float m=texture2D(uPat,vec2(vP.x/20.8,1.0-(vP.w+0.90-vP.y*0.80)/8.0)).r*2.0-1.0; vec3 k=vC*(0.90+0.62*lit);
+        c=k+near*(max(m,0.0)*(k*0.35+vec3(0.13))+min(m,0.0)*k*0.62); c*=(0.60+0.40*smoothstep(0.0,0.30,vP.y))*(1.0-0.45*near*smoothstep(0.84,0.96,vP.y)); }
+      else c=vC*(0.80+0.7*lit)*(0.55+0.45*vP.y);
+      gl_FragColor=vec4(mix(c,vF.xyz,vF.w),1.0); }` }); }
+/* — THE DIAL: one picture of the whole floor (the hours ring by ring, the shade of every wall, the light at the gates and on
+     the plaza), and over it, sharp, the minute track, the sills and the hand — */
+function pnFloorTex(M){
+  const S=1536, cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'), C=M.C, ext=M.ext, k=S/(2*ext), X=v=>(v+ext)*k, RI=C.R0+C.K*C.P, o=new T.Color();
+  const css=(c,a)=>`rgba(${Math.round(Math.min(1,c.r)*255)},${Math.round(Math.min(1,c.g)*255)},${Math.round(Math.min(1,c.b)*255)},${a==null?1:a})`, disc=(r,f)=>{ g.fillStyle=f; g.beginPath(); g.arc(X(0),X(0),r*k,0,MZ_TAU); g.fill(); };
+  pnDay(0,'fl',o); o.multiplyScalar(0.80); g.fillStyle=css(o); g.fillRect(0,0,S,S);
+  for(let q=C.K;q>=1;q--){ pnDay(pnRingP(q),'fl',o); disc(C.R0+q*C.P,css(o)); }
+  pnDay(1,'fl',o); disc(C.R0,css(o));
+  // each wedge's own enamel, thinly, over the hours (and stronger in its antechamber)
+  for(let w=0;w<6;w++){ const H=pnHour(M,w), a=M.antes[w].th; pnMix(H.f,H.f,0,o); { const gr=g.createRadialGradient(X(0),X(0),C.R0*k,X(0),X(0),RI*k); gr.addColorStop(0,css(o,0.05)); gr.addColorStop(0.35,css(o,0.12)); gr.addColorStop(0.7,css(o,0.27)); gr.addColorStop(1,css(o,0.33)); g.fillStyle=gr; } g.beginPath(); g.moveTo(X(0),X(0)); g.arc(X(0),X(0),RI*k,a-Math.PI/6,a+Math.PI/6); g.closePath(); g.fill();
+    pnMix(H.c,H.d,0.25,o); const x=M.antes[w].ux*(RI+96), z=M.antes[w].uz*(RI+96), gr=g.createRadialGradient(X(x),X(z),0,X(x),X(z),120*k); gr.addColorStop(0,css(o,0.62)); gr.addColorStop(0.7,css(o,0.40)); gr.addColorStop(1,css(o,0)); g.fillStyle=gr; g.beginPath(); g.arc(X(x),X(z),120*k,0,MZ_TAU); g.fill(); }
+  // the plaza: the sunburst, inlaid
+  pnDay(1,'fl',o); disc(C.R0,css(o)); for(let i=0;i<24;i++){ const a=M.antes[0].th+i*MZ_TAU/24, w=i%2?0.045:0.085, r=i%2?96:124; g.fillStyle=i%2?'#f3d49a':'#c98438'; g.beginPath(); g.moveTo(X(Math.cos(a-w)*30),X(Math.sin(a-w)*30)); g.lineTo(X(Math.cos(a)*r),X(Math.sin(a)*r)); g.lineTo(X(Math.cos(a+w)*30),X(Math.sin(a+w)*30)); g.closePath(); g.fill(); }
+  { const gr=g.createRadialGradient(X(0),X(0),0,X(0),X(0),64*k); gr.addColorStop(0,'rgba(255,226,160,0.9)'); gr.addColorStop(0.55,'rgba(255,220,150,0.55)'); gr.addColorStop(1,'rgba(255,220,150,0)'); g.fillStyle=gr; g.beginPath(); g.arc(X(0),X(0),64*k,0,MZ_TAU); g.fill(); }
+  // shade: every wall's, thrown away from the sun in the middle, longer toward the rim; then the dark at its foot
+  g.lineCap='round'; const shade=(d,w,al)=>{ g.lineWidth=w*k; g.strokeStyle=`rgba(12,8,44,${al})`; for(const q of M.walls){ if(q.t===2) continue; let mx, mz; if(q.t===0){ const a=(q.a0+q.a1)/2; mx=q.cx+q.R*Math.cos(a); mz=q.cz+q.R*Math.sin(a); } else { mx=(q.x0+q.x1)/2; mz=(q.z0+q.z1)/2; }
+      g.beginPath(); if(q.t===0 && Math.hypot(q.cx,q.cz)<1){ g.arc(X(0),X(0),(q.R+d)*k,q.a0,q.a1); } else { const r=Math.hypot(mx,mz)||1, sx=mx/r*d, sz=mz/r*d; if(q.t===0) g.arc(X(q.cx+sx),X(q.cz+sz),q.R*k,q.a0,q.a1); else { g.moveTo(X(q.x0+sx),X(q.z0+sz)); g.lineTo(X(q.x1+sx),X(q.z1+sz)); } } g.stroke(); } };
+  shade(4.4,8.5,0.30); shade(3.0,6,0.26); shade(0,7,0.26);
+  // the lamps at the gates, in their own hour's metal
+  for(const q of M.gates){ const p=pnRingP(q.ring||1), x=q.r*Math.cos(q.th), z=q.r*Math.sin(q.th), gr=g.createRadialGradient(X(x),X(z),0,X(x),X(z),30*k); pnDay(p,'mt',o); gr.addColorStop(0,css(o,0.34)); gr.addColorStop(1,css(o,0)); g.fillStyle=gr; g.beginPath(); g.arc(X(x),X(z),30*k,0,MZ_TAU); g.fill(); }
+  const t=new T.CanvasTexture(cv); t.minFilter=T.LinearMipmapLinearFilter; t.anisotropy=4; return t; }
+function pnFloorMat(P,M){ const C=M.C; return pnMat(P,{ uniforms:{uMap:{value:pnFloorTex(M)}, uG:{value:new T.Vector4(C.R0,C.P,C.K,M.ext)}, uTh:{value:M.antes[0].th}},
+  vertexShader:`varying vec3 vW; varying vec4 vF; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vec3 q=w.xyz-cameraPosition; float d=length(q); vF=vec4(pnAir(normalize(vec3(q.x,0.0,q.z))), smoothstep(150.0,1100.0,d*uAir)); gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform sampler2D uMap; uniform vec4 uG; uniform float uTh; varying vec3 vW; varying vec4 vF;
+    void main(){ vec3 c=texture2D(uMap,vec2(vW.x,-vW.z)/(2.0*uG.w)+0.5).rgb, q=vW-cameraPosition; float d=length(q), rho=length(vW.xz), a=atan(vW.z,vW.x), u=(rho-uG.x)/uG.y, near=1.0-smoothstep(60.0,300.0,d);
+      if(u>0.0 && u<uG.z){ float f=fract(u)*uG.y, r0=uG.x+(floor(u)+0.86)*uG.y, n=6.0*floor(r0/22.0+0.5), t=(a-uTh)/6.2831853*n, x=abs(fract(t+0.5)-0.5)*6.2831853*rho/n, five=step(abs(mod(floor(t+0.5)+0.5,5.0)-0.5),0.4);
+        c*=1.0+0.050*sin(f*0.76+1.9*sin(a*6.0*floor(r0/34.0+0.5)))*(1.0-smoothstep(30.0,130.0,d));                                                                            // engine-turning: the dial's own fine engraving
+        c+=(c*0.45+vec3(0.10,0.09,0.09))*(1.0-smoothstep(0.45+0.5*five,0.75+0.5*five,x))*smoothstep(46.0-8.0*five,46.6-8.0*five,f)*(1.0-smoothstep(52.4,53.0,f))*near;                      // the minute track
+        float s=abs(fract(u+0.5)-0.5)*uG.y; c=mix(c,vec3(1.0,0.80,0.42),(1.0-smoothstep(0.8,1.3,s))*(0.35+0.45*near)*step(0.5,u)*step(u,uG.z-0.5));                                       // the sills
+      }
+      float bz=abs(fract((a-uTh)/1.04719755)-0.5)*1.04719755*rho; c=mix(c,vec3(1.0,0.86,0.56),(1.0-smoothstep(0.7,1.2,bz))*0.55*near*step(uG.x,rho)*step(u,uG.z));                              // the borders
+      float V=-q.y/d; vec3 S=mix(uHa,uHe,vF.w>1.0?1.0:0.5+0.5*dot(normalize(q.xz),normalize(-cameraPosition.xz+1e-3)));
+      c=mix(c,S,0.34*pow(1.0-V,4.0));                                                                                                                                                      // the polish
+      float b=pnBeam(vW.xz); c+=(c*0.55+vec3(0.10,0.08,0.05))*b*(1.0-0.6*vF.w);                                                                                                           // the hand
+      gl_FragColor=vec4(mix(c,vF.xyz,vF.w*0.9),1.0); }` }); }
+/* — THE SIX TIMEKEEPERS. Each stands about eighty high on a column that rises out of a wall in the middle of its wedge, always
+     turned to face you, in its wedge's own enamel; each moves only as its kind does, on the beat or the bar. Origin: the top of the column — */
+const PN_MAKE={
+  hourglass(H){ const B=pnBench(), mv=new T.Group(), R=24;
+    for(const s of [-1,1]){ B.add(pnCyl(R+3,R+3,3,28),PN_BRASS,1,0,s*40,0); B.add(pnCyl(R-2,R+3,4,28),H.c,0,0,s*36.6,0,s>0?Math.PI:0,0,0); B.add(pnSph(4.4),PN_BRASS,1,0,s*44,0); }
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2+Math.PI/4; B.add(pnTurn([[1.4,-36],[1.4,-14],[2.8,-9],[1.6,-4],[1.6,4],[2.8,9],[1.4,14],[1.4,36]],8),H.c,0,Math.cos(a)*(R-1),0,Math.sin(a)*(R-1)); }
+    const gl=pnBench(); gl.add(pnTurn([[14,-35],[19,-29],[19.5,-22],[15,-12],[5,-3],[2.6,0],[5,3],[15,12],[19.5,22],[19,29],[14,35]],24),H.l,0);
+    const sd=pnBench(), hp=pnBench(); sd.add(pnTurn([[0,0],[4.5,2.6],[13.5,11.8],[17.6,21.5],[0,24]],20),0xffcf52,2); hp.add(pnTurn([[17.6,0],[18.4,3],[14,9],[7,15.5],[0,20]],20),0xffcf52,2); const fl=pnBench(); fl.add(pnCyl(0.8,0.8,34,6),0xffe08a,2,0,-17,0);
+    return {body:B, move:mv, glass:gl, sand:sd, heap:hp, fall:fl, y:48, tick(o,b,bar){ const n=Math.floor(bar/8), f=bar/8-n, t=Math.max(0,(f-0.90)/0.10), e=t*t*(3-2*t), lv=Math.min(1,f/0.90), up=Math.max(0.02,1-lv), r=Math.pow(up,0.4), w=Math.max(0.06,lv); mv.rotation.z=e*Math.PI;   // seven bars of sand, and in the eighth it goes over
+        o.sA.scale.set(r,up,r); o.sB.scale.set(0.55+0.45*w,w,0.55+0.45*w); o.sC.visible=lv<0.99; } }; },
+  moon(H){ const B=pnBench(), mv=new T.Group(), P2=pnBench(); B.add(pnTor(36,2.6),PN_BRASS,1); B.add(pnTor(31.4,0.9),H.l,0); B.add(pnTurn([[7,-46],[5,-41],[3,-36]],14),H.c,0);
+    for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; B.add(pnSph(i%3?1.7:3.4,10,8),i%3?H.l:PN_IVORY,i%3?0:2,Math.cos(a)*36,Math.sin(a)*36,1.6); }
+    B.add(pnSph(26,30,20),0xf6f0dc,2); for(const [x,y,r] of [[-9,8,4.6],[7,-8,5.4],[10,11,3],[-8,-12,2.6]]) B.add(pnSph(r,14,8),0xd8d2d0,2,x,y,Math.sqrt(26*26-x*x-y*y)-0.25,-Math.asin(y/26)*0.98,Math.asin(x/26),0,[1,1,0.06]); P2.add(new T.SphereGeometry(26.9,24,20,0,Math.PI),H.d,0);
+    return {body:B, move:mv, part:P2, y:48, tick(o,b,bar){ const n=Math.floor(bar), f=Math.min(1,(bar-n)*3), e=f*f*(3-2*f); const k=((n%9)+9)%9; mv.rotation.y=Math.PI*(0.30+k*0.175)+(k===0 ? (e-1)*Math.PI*0.6 : (e-1)*Math.PI*0.175); } }; },   // (a phase a bar, from the first crescent round to the last)
+  candle(H){ const B=pnBench(), F=pnBench(), mv=new T.Group(); B.add(pnTurn([[0,0],[20,0],[23,3],[22,5],[14,4],[0,4]],28),PN_BRASS,1); B.add(pnTor(7,1.6,18),PN_BRASS,1,24,4,0);
+    for(let i=0;i<5;i++) B.add(pnCyl(12-i*0.35,12.3-i*0.35,9.6,22),i%2?PN_IVORY:H.c,0,0,8.8+i*9.6,0);
+    B.add(pnTurn([[0,2.5],[9,3],[11.6,1.6],[11.8,-1],[10.4,-1]],22),PN_IVORY,0,0,52,0); for(const [a,l] of [[0.4,14],[1.7,8],[2.9,18],[4.4,10],[5.4,6]]) B.add(pnTurn([[0,-l],[1.8,-l+1.2],[2.0,-l+3],[1.5,0]],8),PN_IVORY,0,Math.cos(a)*10.9,53,Math.sin(a)*10.9);
+    B.add(pnCyl(0.8,1,5,6),0x3a1a10,0,0,56,0); F.add(pnTurn([[0,0],[6,4],[8.4,10],[6.8,17],[3,25],[0,34]],18),0xff9a2e,2); F.add(pnTurn([[0,1.5],[3.6,4],[5,8.5],[3.8,13],[0,20]],14),0xfff2b8,2,0,0.5,3.6);
+    return {body:B, move:mv, part:F, my:56, y:0, glow:0xffa63c, tick(o,b){ const f=b-Math.floor(b), k=Math.exp(-f*4); mv.scale.set(1-0.10*k,1+0.24*k,1-0.10*k); mv.rotation.z=0.05*Math.sin(b*2.1)+0.03*Math.sin(b*5.3); } }; },
+  bell(H){ const B=pnBench(), P2=pnBench(), mv=new T.Group(); for(const s of [-1,1]){ B.add(pnTurn([[4.5,0],[3.2,4],[2.4,12],[2.2,60],[3.6,66],[3.6,72],[0,76]],12),PN_BRASS,1,s*35,0,0); } B.add(pnTurn([[2.2,-35],[2.6,-20],[4,0],[2.6,20],[2.2,35]],10),PN_BRASS,1,0,66,0,0,0,Math.PI/2); B.add(pnCyl(39,40,4,30),H.d,0,0,1,0,0,0,0,[1,1,0.34]);
+    P2.add(pnTurn([[0,-4],[6,-5],[10,-8],[13.5,-16],[16,-30],[20,-40],[28,-48],[27.5,-51],[24,-51],[20,-44]],30),H.c,0); P2.add(pnTor(21.6,1.3,30),H.l,0,0,-41.5,0,Math.PI/2); P2.add(pnTor(14.4,1.0,28),H.l,0,0,-19,0,Math.PI/2); P2.add(pnTor(4,1.4,16),PN_BRASS,1,0,-1,0); P2.add(pnSph(5.6),PN_BRASS,1,0,-54,0);
+    return {body:B, move:mv, part:P2, my:65, y:0, tick(o,b,bar){ mv.rotation.z=0.30*Math.sin(bar*Math.PI); } }; },
+  metronome(H){ const B=pnBench(), P2=pnBench(), mv=new T.Group(), pyr=(a,b,h)=>{ const g=new T.CylinderGeometry(a,b,h,4,1); g.rotateY(Math.PI/4); const q=g.toNonIndexed(); q.computeVertexNormals(); return q; };
+    B.add(pyr(13,33,68),H.c,0,0,40,0); B.add(pyr(35,36,5),H.d,0,0,4,0); for(const s of [-1,1]) B.add(pnSph(3),PN_BRASS,1,s*20,1,20); B.add(pyr(3,14,9),H.d,0,0,78,0); B.add(pnSph(2.8),PN_BRASS,1,0,84,0);
+    { const g=pnBox(1,1,0.6); const q=g.toNonIndexed(), p=q.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i); p.setX(i,p.getX(i)*(y>0?11:27)); p.setY(i,y*56); } q.computeVertexNormals(); B.add(q,PN_IVORY,0,0,42,17.2,-0.205); }
+    for(let i=0;i<6;i++) B.add(pnBox(i%2?6:10,1.1,0.6),H.d,0,0,24+i*8,20.9-i*1.66,-0.205);
+    P2.add(pnBox(1.7,66,1.2),PN_BRASS,1,0,33,0); P2.add(pnTurn([[0,-6],[7,-3],[6,4],[0,6]],4),PN_GOLD,1,0,47,0); P2.add(pnSph(3.4),PN_BRASS,1,0,0,0.6);
+    return {body:B, move:mv, part:P2, my:13, mz:24.5, y:0, tick(o,b){ const n=Math.floor(b), f=b-n, s=n%2?1:-1; mv.rotation.z=0.42*s*Math.cos(f*Math.PI); } }; },
+  cuckoo(H){ const B=pnBench(), P2=pnBench(), mv=new T.Group(), prism=(w,h,d)=>{ const s=new T.Shape(); s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(0,h); s.lineTo(-w/2,0); const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}); g.translate(0,0,-d/2); return g; };
+    B.add(pnBox(44,38,26),H.c,0,0,21,0); B.add(pnBox(50,4,30),H.d,0,0,2,0); B.add(prism(44,26,26),H.c,0,0,40,0); for(const s of [-1,1]) B.add(pnBox(42,4.4,34),H.d,0,s*15.4,51.6,0,0,0,-s*0.87); B.add(pnTurn([[0,14],[2,9],[3.4,5],[2,0]],8),PN_BRASS,1,0,66,0);
+    B.add(pnCyl(14.5,14.5,1.6,30),PN_BRASS,1,0,20,13.2,Math.PI/2); B.add(pnCyl(12.4,12.4,2.2,30),PN_IVORY,2,0,20,13.6,Math.PI/2); for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; B.add(pnBox(i%3?0.9:1.6,2.6,0.8),H.d,0,Math.sin(a)*10.2,20+Math.cos(a)*10.2,15.0,0,0,-a); } B.add(pnBox(1.8,8,0.8),H.d,0,2.6,22.6,15.3,0,0,-0.8); B.add(pnBox(1.5,9.6,0.8),H.d,0,-1.7,24,15.4,0,0,0.38);
+    B.add(pnCyl(6.6,6.6,1.4,22),H.d,0,0,45.5,13.1,Math.PI/2); for(const s of [-1,1]) B.add(pnTurn([[0,-9],[4.4,-5],[5,0],[2.6,5],[0,6]],10),PN_BRASS,1,s*13,-8,8);
+    P2.add(pnSph(4.8,16,12),PN_IVORY,2,0,0,0,0,0,0,[1,0.95,1.35]); P2.add(pnSph(3.6,14,10),PN_IVORY,2,0,4.2,4.4); P2.add(new T.ConeGeometry(1.7,5,10),0xff8a2a,2,0,4,9.4,Math.PI/2); for(const s of [-1,1]){ P2.add(pnSph(0.8,8,6),0x2a1408,2,s*2.2,5.6,6.9); P2.add(pnSph(3,12,8),H.l,0,s*4.4,0.4,-1,0,0,0,[0.4,0.8,1.5]); } P2.add(pnCyl(0.9,0.9,20,6),PN_BRASS,1,0,-2.4,-9,Math.PI/2);
+    return {body:B, move:mv, part:P2, my:45.5, mz:0, y:0, tick(o,b,bar){ const n=Math.floor(bar), q=n%4===0 ? b-n*4 : 9, out=q<3 ? Math.max(0,Math.sin(Math.min(1,(q%1)*1.15)*Math.PI)) : 0; mv.position.z=4+out*19; mv.rotation.x=-0.18*out; } }; }
+};
+/* — a gate: two posts out of the rim wall's own ends, a brass arch, and the hour hung in the middle of it, high over the lens — */
+function pnArch(B,M,k){ const H=pnHour(M,k), h=PN_HOURS.indexOf(H), A=M.antes[k], q=M.gates.find(x=>x.kind==='rim' && Math.abs(Math.atan2(Math.sin(x.th-A.th),Math.cos(x.th-A.th)))<1e-5); if(!q) return;
+  const e=[-1,1].map(s=>{ const a=q.th+s*q.hg; let x=q.r*Math.cos(a), z=q.r*Math.sin(a), bd=9; for(const b of M.noses){ const d=Math.hypot(b.x-x,b.z-z); if(d<bd){ bd=d; x=b.x; z=b.z; } } return {x,z}; });
+  const W=Math.hypot(e[1].x-e[0].x,e[1].z-e[0].z)/2, L=pnBench();                                              // (built facing +z, then turned to look out at whoever is coming in)
+  for(const s of [-1,1]) L.add(pnTurn([[3.6,4.4],[3.8,6],[2.5,7.6],[1.9,12],[1.7,30],[2.6,31.5],[2.6,33],[1.7,34]],12),(x,y)=>y>30||y<8?PN_BRASS:H.c,0,s*W,0,0);
+  L.add(new T.TorusGeometry(W,1.9,8,34,Math.PI),H.c,0,0,33,0,0,0,0,[1,0.66,1]); L.add(new T.TorusGeometry(W+3.4,0.9,6,34,Math.PI),PN_BRASS,1,0,33,0,0,0,0,[1,0.66,1]);
+  const y=42; L.add(pnCyl(12,12,3,36),PN_BRASS,1,0,y,0,Math.PI/2); L.add(pnCyl(10.6,10.6,4,36),H.d,0,0,y,0,Math.PI/2); for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; for(const s of [-1,1]) L.add(pnBox(0.9,1.8,0.5),H.l,2,Math.sin(a)*9.1,y+Math.cos(a)*9.1,s*2.1,0,0,-a); }
+  for(const s of [0,1]) pnNumeral(L,h,0,y,s?-2.6:2.6,0.56,PN_IVORY,2,s?Math.PI:0);
+  B.join(L, (e[0].x+e[1].x)/2, 0, (e[0].z+e[1].z)/2, Math.atan2(A.ux,A.uz)); }
+// a place on a wall for a wedge's column: the point of a ring wall nearest the middle of the wedge, a little to one side of the way in (so from the
+// gate the timekeeper and the sun stand side by side), clear of the wall's ends; the same in all six
+function pnSpot(M){ const C=M.C, th=M.antes[0].th+0.13; let best=null, bd=1e9; const R=C.R0+10*C.P, tx=Math.cos(th)*R, tz=Math.sin(th)*R;
+  for(const w of M.walls){ if(w.t!==0 || Math.hypot(w.cx,w.cz)>1 || w.ring<8 || w.ring>12) continue; const L=(w.a1-w.a0)*w.R, m=Math.min(18,L*0.45); for(let s=m;s<=L-m;s+=6){ const a=w.a0+s/w.R, x=w.R*Math.cos(a), z=w.R*Math.sin(a), d=Math.hypot(x-tx,z-tz); if(d<bd){ bd=d; best={a,r:w.R}; } } }
+  return best||{a:th,r:R}; }
+/* — the lamps at the gates: a cut stone on a stem in each wall end, in the hour's own light: the ring you are in — */
+const PN_STONE=[[0xbfd4ff,0],[0xe0b8ff,1],[0xff9aa8,2],[0xffd76a,3]];   // steel-blue, amethyst, rose, gold: and a shape apiece
+function pnStoneGeos(){ const st=pnTurn([[1.5,0],[1.1,0.9],[0.7,2.0],[0.75,2.9],[1.5,3.5],[1.2,3.9]],8), mk=(g)=>{ const B=pnBench(); B.add(st.clone(),0xe0a83c,1); B.add(g.index?g.toNonIndexed():g,0xffffff,3,0,5.7,0); return B.geo(); };
+  const oct=new T.OctahedronGeometry(2.1,0), sph=pnSph(1.9,12,9), dia=new T.CylinderGeometry(2.2,0.2,3.4,6,1), sun=new T.IcosahedronGeometry(2.2,0); oct.scale(0.8,1.25,0.8); return [oct,sph,dia,sun].map((g,i)=>{ if(i!==1){ g=g.index?g.toNonIndexed():g; g.computeVertexNormals(); } return mk(g); }); }
+/* — a dead end is a small dial let into the floor, with a hand of its own: somebody else's time, and yours running out — */
+function pnSubMat(P){ return pnMat(P,{ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1, uniforms:{uSec:{value:0}},
+  vertexShader:`varying vec2 vQ; varying vec3 vC; varying float vD; void main(){ vC=instanceColor; vQ=position.xz; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vD=length(w.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform float uSec; varying vec2 vQ; varying vec3 vC; varying float vD;
+    void main(){ float r=length(vQ), a=atan(vQ.y,vQ.x), t=a/6.2831853*12.0, x=abs(fract(t+0.5)-0.5)*6.2831853*r/12.0;
+      float m=(1.0-smoothstep(0.012,0.026,x))*smoothstep(0.76,0.78,r)*(1.0-smoothstep(0.90,0.92,r)); m=max(m,smoothstep(0.94,0.955,r)*(1.0-smoothstep(0.985,1.0,r)));
+      vec2 h=vec2(cos(uSec),sin(uSec)); float al=dot(vQ,h), ac=abs(vQ.x*h.y-vQ.y*h.x); m=max(m,(1.0-smoothstep(0.018,0.034,ac))*step(-0.14,al)*(1.0-smoothstep(0.66,0.70,al))); m=max(m,1.0-smoothstep(0.07,0.09,r));
+      float f=1.0-smoothstep(200.0,560.0,vD); gl_FragColor=vec4(mix(vC*0.62,vec3(1.0,0.90,0.66),m),(0.34*(1.0-smoothstep(0.97,1.0,r))+0.5*m)*f); }` }); }
+/* — the sunburst round the egg: twenty-four rays, always square to you and always centred on the egg as you see it, just behind it, so the
+     egg stands in front of them; it turns a notch on the beat, widens as you come in, and is drawn back in behind the egg at the last ring — */
+function pnBurst(){ const B=pnBench(), g=new T.BufferGeometry(); for(let i=0;i<24;i++){ const a=i*MZ_TAU/24, lg=i%2===0, r0=lg?27:29, r1=lg?98:66, w=lg?0.060:0.034, c=Math.cos, s=Math.sin; const P=[a,a-w,a+w].map((q,j)=>j?[c(q)*r0,s(q)*r0,0]:[c(q)*r1,s(q)*r1,0]), Z=[c(a)*r0,s(a)*r0,3.2];
+      for(const [t,col] of [[[Z,P[0],P[1]],lg?0xffe08a:0xffd06a],[[Z,P[2],P[0]],lg?0xe8942c:0xd9822a],[[Z,P[1],P[0]],0xffe08a],[[Z,P[0],P[2]],0xe8942c]]){ const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(t.flat(),3)); q.computeVertexNormals(); B.add(q,col,2); } } g.dispose(); return B; }
+/* ================= BUILD (Penelope's own; the maze, its pads, bars and boxes exactly as mzBuildTrack lays them) ================= */
+function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{value:new T.Color()}, uHa:{value:new T.Color()}, uHe:{value:new T.Color()}, uHand:{value:new T.Vector2(0,0.34)}, uAir:{value:1}}, S:{uSun:{value:new T.Color()}, uSq:{value:18}}, p:0, r:0, n:-9, tk:[], still:false}; M.pn=P;
+  const nm=(m,n)=>{ m.name=n; trackGroup.add(m); return m; }, tc=new T.Color(), RI=C.R0+C.K*C.P;
+  skyDome=nm(new T.Mesh(new T.SphereGeometry(1200,24,14),pnSkyMat(P)),'pnSky'); skyDome.frustumCulled=false; skyDome.renderOrder=6;   // (last of the solid things: only what is open sky is shaded)
+  { const R=mzRnd(M.seed^0x57A2), n=150, v=new Float32Array(n*3); for(let i=0;i<n;i++){ const a=R()*MZ_TAU, y=0.05+0.62*R()*R(), q=Math.sqrt(1-y*y)*1150; v[i*3]=Math.cos(a)*q; v[i*3+1]=y*1150; v[i*3+2]=Math.sin(a)*q; }   // a few stars, for as long as it is night: gone by dawn, so they too say how deep you are
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(v,3)); P.stars=new T.Points(g,new T.PointsMaterial({map:TEX_GLOW,color:0xc8d4ff,size:7,sizeAttenuation:false,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})); P.stars.name='pnStars'; P.stars.frustumCulled=false; P.stars.renderOrder=6.2; skyDome.add(P.stars); }
+  const floor=nm(new T.Mesh(mzFloorGeo(M),pnFloorMat(P,M)),'pnDial'); floor.renderOrder=5;
+  const wm=pnWallMat(P); for(const g of pnWallGeos(M)) nm(new T.Mesh(g,wm),'pnWall');
+  const om=pnObjMat(P), nr=pnObjMat(P,{near:true});
+  // the case: a brass ring round the whole dial, each sixth in its own enamel, and the hour standing on it behind every gate
+  { const B=pnBench(), R=M.ext+34; B.add(new T.LatheGeometry([[R-4,-4],[R,2],[R,17]].map(q=>new T.Vector2(q[0],q[1])),96),(x,y,z)=>pnHour(M,pnWedge(M,Math.atan2(z,x))).d,0); B.add(new T.LatheGeometry([[R,17],[R-3,19],[R-3,23],[R+4,25],[R+14,25]].map(q=>new T.Vector2(q[0],q[1])),96),PN_BRASS,1);
+    for(let k=0;k<6;k++){ const A=M.antes[k], h=PN_HOURS.indexOf(pnHour(M,k)); pnNumeral(B,h,A.ux*(R+6),58,A.uz*(R+6),3.6,PN_HOURS[h].l,0,Math.atan2(-A.ux,-A.uz)); }
+    const m=nm(new T.Mesh(B.geo(),pnObjMat(P,{side:T.DoubleSide})),'pnCase'); m.frustumCulled=false; }
+  { const B=pnBench(); for(let k=0;k<6;k++) pnArch(B,M,k); nm(new T.Mesh(B.geo(),nr),'pnGates'); }
+  // the six timekeepers, on their columns
+  { const sp=pnSpot(M), da=sp.a-M.antes[0].th, y0=mzFloorY(sp.r), B=pnBench(); P.keep=[];
+    for(let k=0;k<6;k++){ const H=pnHour(M,k), a=M.antes[k].th+da, x=Math.cos(a)*sp.r, z=Math.sin(a)*sp.r;
+      B.add(pnTurn([[1.55,4.6],[1.55,26],[2.2,30],[4.6,34],[10,38],[15,40.5],[16.5,42],[16.5,44],[0,44]],18),(q,y)=>y>37?PN_BRASS:y<8?PN_BRASS:H.c,0,x,y0,z);
+      const g=new T.Group(); g.name='pnHour-'+H.id; g.position.set(x,y0+44,z); g.scale.setScalar(1.12); trackGroup.add(g); const o=PN_MAKE[H.id](H); o.g=g; o.id=H.id; o.k=k; const at=new T.Group(); at.position.y=o.y||0; g.add(at);
+      const body=new T.Mesh(o.body.geo(),om); if(o.glass){ o.move.add(body); } else at.add(body);
+      if(o.part){ o.move.position.set(0,o.my||0,o.mz||0); o.move.add(new T.Mesh(o.part.geo(),om)); }
+      if(o.glass){ o.sA=new T.Mesh(o.sand.geo(),om); o.sB=new T.Mesh(o.heap.geo(),om); o.sC=new T.Mesh(o.fall.geo(),om); o.sB.position.y=-34.6; o.move.add(o.sA,o.sB,o.sC); const gm=new T.Mesh(o.glass.geo(),pnObjMat(P,{alpha:0.42})); gm.renderOrder=7; o.move.add(gm); }
+      at.add(o.move); if(o.glow){ const s=glowSprite(o.glow,70); s.material.opacity=0.30; s.material.fog=false; s.position.set(0,72,0); at.add(s); o.halo=s; }
+      P.keep.push(o); }
+    nm(new T.Mesh(B.geo(),nr),'pnColumns'); }
+  // the lamps at the gates, where the kit's lanterns stand
+  { const G=pnStoneGeos(), by=G.map(()=>[]); M.gates.forEach(q=>{ if(q.kind==='rim') return; const p=pnRingP(q.ring||1), s=q.kind==='egg'?3:p<0.25?0:p<0.5?1:p<0.78?2:3; q.shape=s; const y=mzFloorY(q.r+2);
+      for(const sd of [-1,1]){ const a=q.th+sd*q.hg; let x=q.r*Math.cos(a), z=q.r*Math.sin(a), on=false; const tx=x+Math.sin(a)*sd*C.T/2, tz=z-Math.cos(a)*sd*C.T/2; for(const b of M.noses) if(Math.hypot(b.x+b.ux*b.r-tx,b.z+b.uz*b.r-tz)<1.5){ x=b.x; z=b.z; on=true; break; }
+        if(!on && mzNear(M,x,z)>-C.T/2*0.8) continue; by[s].push({x,z,y:Math.max(y,mzFloorY(q.r-2))+C.H-0.1,r:a}); } });
+    by.forEach((L,s)=>{ if(!L.length) return; const im=mzInst(G[s],nr,L,(q,d,c)=>{ d.position.set(q.x,q.y,q.z); d.rotation.set(0,-q.r,0); d.scale.setScalar(s===3?1.15:1); const h=PN_STONE[s][0]; c.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255); }); im.frustumCulled=false; nm(im,'pnLamps'); }); }
+  // the small dials in the dead ends
+  { const pg=new T.CircleGeometry(1,40); pg.rotateX(-Math.PI/2); P.sub=pnSubMat(P); const im=mzInst(pg,P.sub,M.loops,(L,d,c)=>{ d.position.set(L.x,mzFloorY(Math.hypot(L.x,L.z))+0.07,L.z); d.rotation.set(0,-Math.atan2(L.fz,L.fx),0); d.scale.set(C.P/2-3,1,C.P/2-3); const h=pnHour(M,pnWedge(M,Math.atan2(L.z,L.x))).d; c.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255); }); im.frustumCulled=false; im.renderOrder=6.5; nm(im,'pnSubdials'); }
+  // the turn pads' kerbs, the 3-2-1 bars and the boost pads: the kit's own, in its own places
+  { const g=new T.PlaneGeometry(1,1); g.rotateX(-Math.PI/2); const mk=op=>new T.MeshBasicMaterial({transparent:true, opacity:op, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+    const list=[]; M.turns.forEach(Tn=>{ const span=Tn.a1-Tn.a0, rm=(Tn.r0+Tn.r1)/2, n=Math.max(3,Math.round(span*rm/3.6)); Tn.i0=list.length; for(let i=0;i<=n;i++){ const a=Tn.a0+span*i/n; list.push({x:Tn.x+Math.cos(a)*rm, z:Tn.z+Math.sin(a)*rm, a, len:Tn.r1-Tn.r0, k:i%3}); } Tn.i1=list.length; Tn.vis=0; Tn.hitT=0; Tn.hitS=0; Tn.youT=0; Tn.youS=0; });
+    M.padMesh=mzInst(g,mk(0.92),list,(q,d,c)=>{ d.position.set(q.x,mzFloorAt(q.x,q.z)+0.16,q.z); d.rotation.set(0,-q.a,0); d.scale.set(q.len,1,1.5); const k=MZ_PAD_IDLE[q.k]; c.setRGB(k[0],k[1],k[2]); }); M.padMesh.frustumCulled=false; M.padMesh.renderOrder=7; M.padK=list.map(q=>q.k); nm(M.padMesh,'pnKerbs');
+    const bars=[]; for(const b of M.marks) for(let i=0;i<b.n;i++) bars.push({x:b.x-b.dx*i*3.6, z:b.z-b.dz*i*3.6, a:Math.atan2(b.dx,-b.dz)});
+    if(bars.length){ const bm=mzInst(g,mk(0.9),bars,(q,d,c)=>{ d.position.set(q.x,mzFloorAt(q.x,q.z)+0.15,q.z); d.rotation.set(0,-q.a,0); d.scale.set(22,1,2.2); c.setRGB(1.0,0.96,0.86); }); bm.frustumCulled=false; bm.renderOrder=7; nm(bm,'pnBars'); } }
+  mzTurnGrid(M);
+  M.padState=[]; for(const pd of M.pads){ const y=mzFloorY(Math.hypot(pd.x,pd.z))+0.18, g=new T.PlaneGeometry(14,16); g.rotateX(-Math.PI/2); g.rotateY(Math.PI); const m=new T.Mesh(g,new T.MeshBasicMaterial({map:TEX_PAD,transparent:true,blending:T.AdditiveBlending,depthWrite:false,color:0x9fe8ff})); m.position.set(pd.x,y,pd.z); m.rotation.y=Math.atan2(pd.dx,pd.dz); m.material.polygonOffset=true; m.material.polygonOffsetFactor=-3; m.material.polygonOffsetUnits=-3; m.renderOrder=7; trackGroup.add(m); }
+  // the egg, its light, and its sunburst
+  const eggY=C.HC+C.EGG_R*1.18, egg=new T.Mesh(new T.SphereGeometry(C.EGG_R,48,32),mzEggMat()); egg.material.fog=false; egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); nm(egg,'pnEgg');
+  const halo=glowSprite(0xffe2b0,110), halo2=glowSprite(0xffb060,300); for(const h of [halo,halo2]){ h.material.fog=false; h.renderOrder=8; h.position.copy(egg.position); trackGroup.add(h); } halo2.material.opacity=0.2;
+  egg.userData.edenPulse=(e,ts)=>{ mzEggPulse(e,ts); e.material.color.setRGB(0.74,0.49,0.25); e.material.emissive.multiplyScalar(0.8); };   // (the kit's lantern, and its heartbeat; gold here, for it is the sun)
+  TRACK_PULSE.egg=egg; M.halos=[halo,halo2];
+  P.burst=nm(new T.Mesh(pnBurst().geo(),pnObjMat(P,{side:T.DoubleSide, clear:true})),'pnBurst'); P.burst.frustumCulled=false; P.burst.rotation.order='YXZ';
+  boostPads=[]; jumpPads=[]; breakables=[]; M.eggY=eggY; M.trails=null; M.beatPh=0; TRACK_PULSE.maze=M; eggAnim=0; mapBounds=null; P.ms=performance.now()-t0;
+  pnTick(M,0,0); }
+/* ================= EVERY FRAME ================= */
+function pnTick(M,tsec,dt){ const P=M.pn, U=P.U, C=M.C, me=racers.find(r=>r.you), still=wlRM(), ride=me && (state==='race'||state==='done'||state==='count') && isFinite(me.x), x=ride?me.x:camera.position.x, z=ride?me.z:camera.position.z, rho=Math.hypot(x,z);
+  const p1=pnDeep(rho)*0.94+(rho<C.R0?0.06:0); P.p=dt>0&&P.lit?P.p+(p1-P.p)*(1-Math.exp(-dt*1.8)):p1; const p=P.p; P.lit=ride;
+  pnDay(p,'zen',U.uZen.value); pnDay(p,'ha',U.uHa.value); pnDay(p,'he',U.uHe.value); { const k=Math.max(0,Math.min(1,(p-0.7)/0.22)); pnMix(0xffb27e,0xfff0b8,Math.min(1,p*1.1),P.S.uSun.value); P.S.uSq.value=60+60*k; }
+  { const k=Math.max(0,1-p/0.46); P.stars.visible=k>0.02; P.stars.material.opacity=0.55*k; }
+  // the light on the racers and their fog: the hour you are in
+  if(P.hp==null || Math.abs(P.hp-p)>0.002){ P.hp=p; let i=1; while(i<PN_DAY.length-1 && p>PN_DAY[i].at) i++; const a=PN_DAY[i-1], b=PN_DAY[i], t=Math.max(0,Math.min(1,(p-a.at)/(b.at-a.at)));
+    pnMix(a.hem[0],b.hem[0],t,hemi.color); pnMix(a.hem[1],b.hem[1],t,hemi.groundColor); hemi.intensity=a.hem[2]+(b.hem[2]-a.hem[2])*t; pnMix(a.sun[0],b.sun[0],t,sun.color); sun.intensity=a.sun[1]+(b.sun[1]-a.sun[1])*t;
+    scene.fog.color.copy(U.uHa.value).lerp(U.uHe.value,0.4).convertSRGBToLinear(); }
+  // the record's beat: the hand ticks on it, forty-eight to a turn, and everything on the columns keeps its time
+  const B=beatOf(tsec), b=(B.beats||0)+(B.k||0), bar=b/4, n=Math.floor(b), f=b-n; const e=still?f:Math.min(1,f*3.2), k=still?e:1-Math.pow(1-e,3)*Math.cos(e*5.0); U.uHand.value.x=((n+k)%48)*MZ_TAU/48; P.sub.uniforms.uSec.value=((n%12)+k)*MZ_TAU/12;
+  const cx=camera.position.x, cz=camera.position.z; if(!still || !P.set) for(const o of P.keep){ o.g.rotation.y=Math.atan2(cx-o.g.position.x,cz-o.g.position.z); o.tick(o,still?0.25:b,still?0.05:bar); } P.set=true;
+  // the sunburst: on the line from the lens through the egg's own centre, a little beyond it, and square to that line at any distance
+  { const cy=camera.position.y-M.eggY, d=Math.hypot(cx,cz), D=Math.hypot(d,cy)||1, u=Math.max(0,Math.min(1,(d-105)/125)), s=u*u*(3-2*u), q=P.burst; q.position.set(-cx/D*24,M.eggY-cy/D*24,-cz/D*24); q.rotation.set(-Math.asin(cy/D),Math.atan2(cx,cz),((n+k)%48)*MZ_TAU/48); q.scale.setScalar((0.86+0.46*Math.min(1,d/900))*(0.16+0.84*s)); q.visible=s>0.01;
+    const ph=tsec%1.6, bt=Math.exp(-Math.pow((ph-0.10)/0.08,2))+0.6*Math.exp(-Math.pow((ph-0.40)/0.08,2)), c=Math.hypot(cx,camera.position.y-M.eggY,cz), nr=Math.max(0,Math.min(1,(c-60)/200)); const dk=1-0.80*p; M.halos[0].material.opacity=(0.34+0.16*bt)*(0.10+0.90*nr)*dk; M.halos[1].material.opacity=(0.16+0.06*bt)*nr*nr*dk; }
+  if(state==='race'||state==='done') mzTrails(M);
+  if(M.padMesh) mzPadPaint(M,dt);
+  mzHeart(M,tsec);
+  // and what you hear: the tick of it, nearer as you go in; and the first time you reach each hour, it strikes
+  if(state==='race' && actx && masterGain && ride && !me.spectator){ const h=p1<0.25?0:p1<0.5?1:p1<0.78?2:p1<0.99?3:4; if(P.hr==null || raceTime<0.3) P.hr=Math.min(h,P.hr==null?h:P.hr), P.hr=h; if(h>P.hr){ P.hr=h; pnStrike(h); }
+    if(n!==P.n && dt>0) pnTock(0.012+0.05*p*p,n%2); } P.n=n; }
+function pnTock(v,odd){ const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(odd?1480:1960,t); o.frequency.exponentialRampToValueAtTime(odd?620:820,t+0.03); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.06); o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+0.07); }
+function pnStrike(h){ const t=actx.currentTime, f0=[174.6,220,261.6,349.2,440][h]; [[1,0.10,1.9],[2.0,0.045,1.3],[2.76,0.035,0.8],[5.4,0.014,0.35]].forEach(([m,v,l])=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type='sine'; o.frequency.value=f0*m; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+l); o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+l+0.02); }); }
+/* — off the course: the card on the home screen, and the radar (each wall in its own wedge's enamel, so the map and the maze say the same thing) — */
+function pnCourseArt(){ const hx=h=>'#'+h.toString(16).padStart(6,'0'), P=(r,a)=>(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1), D=Math.PI/180; let w='';
+  PN_HOURS.forEach((H,q)=>{ const a0=(q*60-90)*D, a1=(q*60-30)*D; w+=`<path d="M50 50 L${P(43,a0)} A43 43 0 0 1 ${P(43,a1)} Z" fill="${hx(H.c)}" opacity=".26"/>`; for(let k=0;k<4;k++){ const r=19+k*8, g=(k%2?14:36)*D; for(const [b0,b1] of [[a0+0.05,a0+g-0.13],[a0+g+0.13,a1-0.05]]) if(b1>b0+0.04) w+=`<path d="M${P(r,b0)} A${r} ${r} 0 0 1 ${P(r,b1)}" fill="none" stroke="${hx(k%2?H.l:H.c)}" stroke-width="2.6" stroke-linecap="round"/>`; } });
+  let s=''; for(let i=0;i<12;i++){ const a=i*30*D, r=i%2?11.5:15; s+=`<path d="M${P(6,a-0.22)} L${P(r,a)} L${P(6,a+0.22)} Z" fill="#ffc64a"/>`; }
+  return {svg:`<svg class="tp" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${w}<circle cx="50" cy="50" r="46" fill="none" stroke="#d99a34" stroke-width="2"/>${s}<ellipse cx="50" cy="50" rx="5.2" ry="6.4" fill="#fff0c0"/></svg>`, plate:'radial-gradient(120% 95% at 50% 50%,#a4547e,#2a2468 55%,#0b1238)', ac:'#ffc64a', ix:'#c9d4ff'}; }
+function pnMapWalls(g,M,X,Z,sc){ for(let k=0;k<6;k++){ const H=pnHour(M,k), a=M.antes[k].th; g.save(); g.beginPath(); g.moveTo(X(0),Z(0)); g.arc(X(0),Z(0),M.ext*sc,a-Math.PI/6,a+Math.PI/6); g.closePath(); g.clip(); g.strokeStyle='#'+pnMix(H.c,H.l,0.45,_pnA).getHexString(); for(const w of M.walls){ if(w.kind==='egg') continue; g.beginPath(); mzTraceWall(g,w,X,Z,sc); g.stroke(); } g.restore(); } }
+/* the air: hardly any, so the enamel keeps its colour; the light at your side is the hour's */
+function pnAirNow(S,X){ const P=MAZE&&MAZE.pn; pnDay(P?P.p:0,'lit',_pnB); X.litCol=(Math.round(_pnB.r*255)<<16)|(Math.round(_pnB.g*255)<<8)|Math.round(_pnB.b*255); }
+/*>PEN*/
 /* ================= BUILD ================= */
 function mzBuildTrack(idx){
   // the maze: the one the race was handed (the multiplayer start, "Same maze"), else the one planned
@@ -77664,6 +78005,7 @@ function mzBuildTrack(idx){
     hemi.color.setHex(g.hemi[0]); hemi.groundColor.setHex(g.hemi[1]); hemi.intensity=g.hemi[2];
     sun.color.setHex(g.sun[0]); sun.intensity=g.sun[1]; rim.color.setHex(g.rim[0]); rim.intensity=g.rim[1];
     fill.color.setHex(g.fill[0]); fill.intensity=g.fill[1]; flesh.color.setHex(g.flesh[0]); flesh.intensity=g.flesh[1]; }
+  if(PEN_ON && t.look==='penelope'){ mcpIsolate(()=>pnBuild(M), 71); return; }   // Penelope: the long clock (PENELOPE — THE LONG CLOCK, above), on numbers of its own
   // ---- the sky ----
   const skyM=mzSkyMat(); skyDome=new T.Mesh(new T.SphereGeometry(1200,32,16), skyM); skyDome.frustumCulled=false; skyDome.renderOrder=-10; trackGroup.add(skyDome);
   // ---- the floor ----
@@ -77803,6 +78145,7 @@ function mzItemBoxes(){
 /* ================= RUNTIME ================= */
 function mzTick(M, tsec, dt){
   M.U.uT.value=tsec;
+  if(M.pn){ pnTick(M, tsec, dt); return; }                 // (Penelope's clock keeps its own time)
   if(M.corona) M.corona.rotation.y=tsec*0.05;              // the corona turns slowly round the egg
   if(typeof EDEN_T!=='undefined') EDEN_T.value=tsec;      // the egg's pearl shimmer runs on the same clock
   M.skyM.uniforms.uEgg.value.set(-camera.position.x, M.eggY-camera.position.y+40, -camera.position.z);
@@ -78264,6 +78607,7 @@ function mzEggGuard(noLook){
 }
 // the course card: rings and a gate, not a road outline
 function mzCourseArt(t){
+  if(t && t.look==='penelope' && PEN_ON) return pnCourseArt();   // Penelope's clock: six enamels, and the sun they run on
   if(t && t.look==='penelope'){   // Penelope's card: the six-fold weave — rings broken into six turning arcs, a gate in every wedge
     const ink='hsl(165 70% 68%)'; let w='';
     for(let k=0;k<5;k++){ const r=11+k*7.2, off=k*23;
@@ -78305,6 +78649,7 @@ function artLeave(idx){
   if(!tk.shore) for(const k in SH_TEX){ artFreeTex(SH_TEX[k]); delete SH_TEX[k]; }
   if(!tk.jersey) for(const k in BW_TEX){ artFreeTex(BW_TEX[k]); delete BW_TEX[k]; }
   if(!tk.waste){ wsFreeArt(); WR_GL=null; WR_PATH=null; }   // (Seraphina's wasteland: her road, her signs, the fires' light on her ground)
+  if(tk.look!=='penelope') pnFreeArt();   // (Penelope's clock: the enamel's patterns)
   if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
   if(!tk.eden) evFreeArt();    // (Eve's garden: the far rows of it, the tree in the moon, her name)
@@ -124980,7 +125325,8 @@ function mzMapDraw(M, S, ext, lw){
   const rim=MZ_LK.radarRim, egg=[255,208,124];
   const tint=k=>{ const t=1-Math.min(1,k/M.K); return `rgb(${rim.map((v,i)=>Math.round(v+(egg[i]-v)*t)).join(',')})`; };
   g.lineCap='round'; g.lineWidth=lw;
-  for(const w of M.walls){
+  if(M.pn) pnMapWalls(g,M,X,Z,sc);   // (Penelope's clock: each wall in its own wedge's colour)
+  else for(const w of M.walls){
     if(w.kind==='egg' || w.kind==='island') continue;
     g.strokeStyle=w.kind==='ante'?'rgba('+rim.join(',')+',0.7)':tint(Math.min(w.ring,M.K)); g.beginPath();
     mzTraceWall(g,w,X,Z,sc);
@@ -128777,7 +129123,7 @@ function setupJoystick(){
 const COURSE_VIBE={Ophelia:'sunny valley',Seraphina:'big flowing loop',Delilah:'figure-8 crossover',Bianca:'tall narrow loop',Eve:'night-garden run',Valentina:'mountain & freefall',
   Pixie:'8-bit blocks',Trixie:'arcade blocks',Vera:'neon wireframe',Clara:'plasticine clay',Tessa:'mosaic tiles',Felicia:'wool & felt',Felicity:'woven loom',Iris:'painted desert',
   Lily:'giant garden',Perla:'glossy beads',Marina:'swimming pool',Sienna:'misty harbour',Paige:'folded paper',Aurora:'felt at dawn',Namie:'flower fields',Stacey:'TV test card',
-  Rosalie:'boardwalk & pier',Ariadne:'a new maze each race',Penelope:'six-gate maze',Victoria:'twelve poster sets',Lucy:'boardwalk games & rides',Nova:'the run into the star'};
+  Rosalie:'boardwalk & pier',Ariadne:'a new maze each race',Penelope:PEN_ON?'six gates to noon':'six-gate maze',Victoria:'twelve poster sets',Lucy:'boardwalk games & rides',Nova:'the run into the star'};
 const COURSE_NEW=['Stacey','Ariadne','Penelope','Victoria','Nova','Lucy'];
 function courseLenWord(t){   // the whole race, laps x the lap's length along its control points, against the rest of the roster
   const P=t.ctrl||[]; let L=0; for(let i=1;i<P.length;i++) L+=Math.hypot(P[i][0]-P[i-1][0],P[i][2]-P[i-1][2]);
