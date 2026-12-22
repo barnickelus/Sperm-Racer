@@ -95767,7 +95767,7 @@ function neoTick(o, r, now){
   const spd=Math.abs(R.spd||0), fin=!!R.finished, celeb=(R.celebT||0)>0, spin=(R.spinT||0)>0;
   const racing=st==='race' && !fin && !portrait;
   const idle=!racing && !fin && !celeb || st==='count' || (racing && spd<4 && typeof raceTime!=='undefined' && raceTime<8);
-  const lk=portrait?null:R._lk, E=S.ev;
+  const lk=portrait?null:R._lk, E=S.ev, GM=R._gm && R._gm.on && !portrait ? R._gm : null; if(GM) GROOM.before(GM);   // (GM: he won, and is fixing himself up: his kit's own party stands aside, and what the scene moved goes back first. See GROOM)
   // ---- what happened (Dash's actor: a place must hold before it is reacted to)
   if(!portrait){
     if(E.place==null){ E.place=R.place; E.cand=R.place; E.candT=now; }
@@ -95800,7 +95800,7 @@ function neoTick(o, r, now){
       if(G.k==='peek' && lk.w>0.3){ if(want==='rest'||want==='whistle'||want==='tired'||want==='boost') want='wary'; }
       else if(want==='rest'||want==='whistle') want=G.k==='glare' ? 'angry' : 'check'; } }
   // the actor: this frame's body language (see THE NEO ACTOR), and the face a phrase wears where the face is free
-  const AC=portrait ? null : naTick(o, R, now, dt, S, C, { st, lk, idle, racing, fin, celeb, spin, spd, forced:!!ud.expr.forced });
+  const AC=portrait ? null : naTick(o, R, now, dt, S, C, { st, lk, idle, racing, fin:fin && !GM, celeb:celeb && !GM, spin, spd, forced:!!ud.expr.forced }); if(GM) GROOM.act(GM, AC);
   if(AC && AC.face && NA_YIELD[want] && S.EV[AC.face]) want=AC.face;
   if(ud.flow) ud.flow.ax=AC;
   const X=ud.expr; if(X.forced){ want=X.forced; if(X.hold>0){ X.hold-=dt; if(X.hold<=0) X.forced=null; } }
@@ -95810,6 +95810,7 @@ function neoTick(o, r, now){
   if(S.next && now>=S.nextAt){ S.cur=S.next; S.next=null; S.FT.set(S.EV[S.cur]); X.cur=S.cur;
     if(S.cur==='whistle' && lk && R.obj===o && typeof emote==='function') emote(R, lk, 'note');
     if(S.cur==='take') S.flickT=now; }
+  if(GM) GROOM.face(GM, S, X);
   // ---- the gears and the strokes (Dash's), and the tail's phase for the hook
   let gq=S.g0>=2?(spd>106?2:spd>32?1:0.5):S.g0>=1?(spd>122?2:spd>40?1:0.5):(spd>48?1:0.5);
   if(R.boostT>0) gq=2; if(idle || S.cur==='tired' || (fin&&S.cur==='lose')) gq=0.5; else if(fin||celeb) gq=1;
@@ -95821,7 +95822,7 @@ function neoTick(o, r, now){
   // ---- the bob: squash on the downbeat, stretch on the off-beat, volume kept, beat 1 harder (the laugh at double time)
   dbSpring(S,'lf','lfV',S.cur==='fire'||S.cur==='haha'?1:0,9,1,dt);
   const bob=Math.cos(2*Math.PI*(C.phase-(S.P.bobPh||0)))*(1-S.lf)+Math.cos(4*Math.PI*B)*S.lf, abx=((C.bar-(S.P.accentBar||0))%4+4)%4, bd=Math.min(abx,4-abx), accent=Math.exp(-(bd*bd)/0.1);   // (bobPh: a kit that squashes on the off-beat; accentBar: one whose accent is not beat 1)
-  const dance=((fin&&R.place===1)||celeb)&&S.cur!=='lose'?1:0, lose=fin&&R.place!==1?1:0;
+  const dance=((fin&&R.place===1)||celeb)&&S.cur!=='lose'&&!GM?1:0, lose=fin&&R.place!==1?1:0;
   // (every switch here eases on a spring: the grid's bigger bounce, the take's freeze, the dance and the sway)
   dbSpring(S,'dance','danceV',dance,6,1,dt); dbSpring(S,'lose','loseV',lose,5,1,dt); dbSpring(S,'idl','idlV',idle?1:0,7,1,dt);
   dbSpring(S,'tk0','tk0V',spin && now-E.takeT<0.22?0:1,40,1,dt); dbSpring(S,'tk','tkV',S.tk0,32,1,dt);   // (two springs in a row: the freeze comes on hard, but without a corner)
@@ -95889,7 +95890,8 @@ function neoTick(o, r, now){
   dbFace(S, C, now, dt, E, lk, portrait);
   // (a kit's `fin` is the winner's finish: it is what starts every kit's party piece, and only first place has one. The face
   //  takes a beat to reach 'lose', and a kit that began its dance in that beat used to keep itself dancing)
-  if(S.P.tick) S.P.tick(o, R, now, dt, S, C, { portrait, idle, fin:fin && R.place===1, lost:fin && R.place!==1, celeb, spin, racing, spd, sq, accent, lk, act:AC });
+  if(S.P.tick) S.P.tick(o, R, now, dt, S, C, { portrait, idle, fin:fin && R.place===1 && !GM, lost:fin && R.place!==1, celeb:celeb && !GM, spin, racing, spd, sq, accent, lk, act:AC, gm:GM });
+  if(GM) GROOM.after(GM, o, S, now, dt);
   // ---- the probes race_motion reads
   const P=S.pr, drf=100*((now-(S.t0==null?(S.t0=now):S.t0))%1000);
   P.beat.position.set(C.phase*2,0,0); P.bob.position.set(0,sq*10,0); P.vb.position.set(0,sq*10+drf,0); P.vs.position.set(S.sig+drf,0,0);
@@ -96191,7 +96193,7 @@ function tonyTick(o, R, now, dt, S, C, q){
        · the beat clock, while he has something to pump about: a win, a pass, the laugh, one bar in four of waiting.
          Every beat, or every other beat of a fast song. */
   const fp=gjSchedule(o.userData, R, now), A=TONY_ARM, U=Tn.AU;
-  let P=null, Q=null; for(const t of fp.pk){ if(t>now){ P=t; break; } Q=t; }
+  let P=null, Q=null; if(!q.gm) for(const t of fp.pk){ if(t>now){ P=t; break; } Q=t; }
   const act=!q.portrait && C.rate>0.2 && (((q.fin||q.celeb) && S.cur!=='lose') || S.cur==='pass' || S.cur==='fire' || (q.idle && Math.floor((B+(C.k||0)+0.5)/4)%4===3));
   if(act!==Tn.act){ Tn.act=act; if(act){ Tn.aS=now; Tn.aE=Infinity; } else Tn.aE=now; }
   if(fp.e<0.03) Tn.g2=C.rate>2.4 ? 2 : 1;   // (the gear is only picked while the arm is away)
@@ -96728,7 +96730,7 @@ function tnyTick(o, R, now, dt, S, C, q){
     // the phrase on its own account: it waits, so that it goes off on the ONE of a bar (the record's own drop, if that is close)
     const K=NA.cur; if(K && K!==D.alT && K.name==='tnyDrop' && K.out==null && C.rate>0.2){ D.alT=K; const w=4*(K.tempo||1), one=Math.ceil((x+w-0.15)/4)*4, land=fp.big!=null && fp.big>now+(w-0.2)*bt && fp.big<now+(w+8)*bt ? fp.big : now+(one-x)*bt; K.t0=land-w*bt; } }
   const AL=!P && S.act ? S.act.cur : null, dr=AL && AL.name==='tnyDrop' && AL.out==null && now>=AL.t0 ? AL.t0+4*(AL.tempo||1)/rate : 0;
-  let N=null, Q=null; for(const t of fp.pk){ if(t>pw){ N=t; break; } Q=t; }
+  let N=null, Q=null; if(!q.gm) for(const t of fp.pk){ if(t>pw){ N=t; break; } Q=t; }
   let act=!P && C.rate>0.2 && ((win && cur!=='lose') || (E.passK==='pass' && now<(E.passT||0)+0.25 && !q.spin) || cur==='fire' || (q.idle && Math.floor((x+0.5)/4)%4===3));
   if(dr) act=now>dr-0.34;   // (the drop: nothing at all through the build, then the first one lands on it)
   if(act!==D.act){ D.act=act; if(act){ D.aS=now; D.aE=Infinity; } else D.aE=now; }
@@ -117640,6 +117642,7 @@ function updateRacer(r,dt){
     if(r.boostT>0) r.boostT=Math.max(0,r.boostT-dt); if(r.spinT>0) r.spinT=Math.max(0,r.spinT-dt);
     if(r.megaT>0) r.megaT=Math.max(0,r.megaT-dt); if(r.glueT>0) r.glueT=Math.max(0,r.glueT-dt);
     if(r.shieldT>0) r.shieldT=Math.max(0,r.shieldT-dt); if(r._roll>0) r._roll-=dt;
+    if(r._gm && GROOM.step(r,dt)) return;   // (the winner, once his party is over: he stands to the glass, then walks to the egg. See GROOM)
     if(MAZE){ mzCoast(r,dt); return; }   // (in the maze: a lazy orbit round the egg)
     // each rolls on to its own place to stop (finishPark) and eases to rest there; with no slot, the old coast
     const pk=r._pk;
@@ -118096,7 +118099,7 @@ function placeFinish(r){
     r.finished=true; r.finishT=raceTime;
     const fp=1+racers.filter(o=>o!==r && o.finished && !o.spectator).length; r.finP=fp; r.place=fp;
     if(fp===1) r.celebT=6; else r.loseT=0.001;
-    finishPark(r);
+    finishPark(r); if(fp===1 && GROOM_ON) GROOM.arm(r);
     if(r.you){                                   // finish flourish for the player — THE climax of the race
       const won=fp===1;
       hitStopT=0.12;                             // freeze-frame beat before everything else lands
@@ -119424,7 +119427,7 @@ function emoteTick(dt){
   }
 }
 function syncObjects(dt,now){
-  emoteTick(dt);
+  emoteTick(dt); if(GROOM.live) GROOM.tick(dt);
   wlFxTick(dt);
   for(const r of racers){
     const o=r.obj;
@@ -119454,6 +119457,7 @@ function syncObjects(dt,now){
       const prox=Math.max(0,1-dd/GR);
       glance=Math.max(-1.0,Math.min(1.0,diff*1.3))*prox;   // wider, snappier head turn
     }
+    if(r._gm && r._gm.on) glance=0;   // (he is looking in the glass)
     r._glance=(r._glance||0)+(glance-(r._glance||0))*Math.min(1,8*dt);
     // ordinary racers (dragons turn their own heads) get the full social look on top: in a race it
     // takes over the turn from the proximity swing above; on the grid that swing and the
@@ -119631,17 +119635,19 @@ function syncObjects(dt,now){
     if(r.obj.userData.tick) r.obj.userData.tick(r.obj, r, now);   // per-character per-frame hook (Sid Spitfire's mouth)
     if(r.obj.userData.sway) updateSway(r.obj, r, now);   // Winston's locks, Cleetus's jug + straw
     if(r.obj.userData.scarf) updateScarf(r.obj, r, now); // Birdie's scarf streams, swings and lifts
+    if(r._gm && r._gm.on && !r.obj.userData.neo){ GROOM.before(r._gm); GROOM.after(r._gm, r.obj, null, now, dt); }   // (the winner's fix-up on a racer in the older style; a Neo racer's is in neoTick)
     if(r.obj.userData.flow) flowFlush(r.obj, dt);        // the flow body's skin, once every tick above has had its say about the neck
     }catch(e){ hookFault(r.obj, e); }
     if(!r.finished && r.obj.userData.hang) hangLift(r, true);   // (a chain's charm that would swing into the road rests on it instead)
     // celebration body language: happy bounce + side-to-side victory sway
-    if(r.celebT>0){ r.celebT-=dt;
+    if(r.celebT>0 && r._gm && r._gm.on && !r.obj.userData.neo) r.celebT-=dt;   // (at the glass he stands still; a Neo racer's kit takes the bounce away for itself)
+    else if(r.celebT>0){ r.celebT-=dt;
       r.obj.position.y += Math.abs(Math.sin(now*7))*2.2;
       r.obj.rotation.y += Math.sin(now*4.5)*0.35;
       r.obj.rotation.z += Math.sin(now*4.5+1)*0.15;
     }
     // a kart that finished some other way (a remote human's, over the network) takes the line as the rest do
-    if(r.finished && !r.spectator && r.finP==null && state==='race'){ r.finP=r.place; if(r.place===1){ if(!(r.celebT>0)) r.celebT=6; } else r.loseT=0.001; }
+    if(r.finished && !r.spectator && r.finP==null && state==='race'){ r.finP=r.place; if(r.place===1){ if(!(r.celebT>0)) r.celebT=6; if(GROOM_ON) GROOM.arm(r); } else r.loseT=0.001; }
     // the losers: sunk a little, a slow sorry sway, the shudder of a sob, and the tears (finLoser)
     if(r.loseT>0){ r.loseT+=dt; const k=Math.min(1,r.loseT/0.9), bawl=(r.finP||9)>=4, sob=Math.max(0, Math.sin(now*2.6+(r.phase||0))+0.35);
       r.obj.position.y -= (0.55 + (bawl ? Math.abs(Math.sin(now*13))*0.32*sob : 0))*k;
@@ -119929,8 +119935,501 @@ function camHold(me){
   return k;
 }
 const CD_INTRO={ pre:1.7, swoop:0.95, hold:1.5, lit:false, tok:0 };   // the grid's camera: seconds on the crane before the lights (solo); the swoop to the face; when the swing out begins
+/*GROOM<*/
+/* ============== THE WINNER FIXES HIMSELF UP, THEN SETS OFF FOR THE EGG (GROOM; ?groom=0 is the finish as it was) ============== *
+ * Whoever crosses the line first takes his bow (the celebration, exactly as it is), and then does what anybody does before
+ * they go in: he looks in the mirror. The lens comes down level with his face and he uses it for one. His hair, then his
+ * collar, his chain or whatever he is known for, then one last look; and he turns, and there it is down the road, glowing.
+ *
+ *   THE CLOCK    GM_T: seconds from the line. The kit's own party goes quiet at `hush` (its arm folds away), the fix-up
+ *                starts on the first beat after `fix`, runs in COUNTS (a beat, or two of a fast song, or half of a slow
+ *                one: about half a second each), and every contact lands ON a count; then `walk` seconds down the road.
+ *   THE SCORE    GM_SCORE: a row for each racer: two gestures and a look. The gestures are a handful (GM_MOVE: the comb,
+ *                the slick, the pat, the brim, the crown, the chain, the knot, the twirl, the stroke, the push, the pop,
+ *                the tap, the fin, the wipe), written once in terms of whatever he wears, and each row says which hand, on
+ *                what, how. A row is compiled when he wins: keys for each hand (where it touches, the way the fingers point,
+ *                the way the palm faces), for the head, for the things touched, and the sounds.
+ *   THE ARMS     one shared pair of rubber hoses in his own skin, with his own sleeve and cuffs (GM_ARM), out for this only.
+ *                A hose is a cubic from the shoulder that runs INTO the hand along its fingers, held outside a hull of his
+ *                head and his hair (gmHull), so no arm goes through him; the hand is laid on that hull, so it touches.
+ *   WHAT ANSWERS the hair and the gear really move (gmNudge): a turn, a shift or a squash about a point of their own, on a
+ *                spring, on top of whatever his kit does with them: hair goes flat under a palm and comes back past where it
+ *                was; a chain is lifted, laid straight and flashes.
+ *   THE EGG      the course's own where it has one (Nova: her star); on every other course the game's egg, put down the road
+ *                ahead of him for these three seconds and taken away after.
+ *   WHOEVER WON  it is the same whoever drives him. If you lost, the winner is seen at it in the cutaway your own film opens
+ *                on (it starts when that does: nothing at all is different while you are still racing).
+ * The race is not touched: what everybody's time would have been when the results used to come up is worked out at that
+ * moment, as it was, and kept for them (raceStep). Nothing here draws from Math.random. Everything made for the scene is
+ * made in the celebration and freed after it. */
+const GROOM_ON=!/[?&]groom=0\b/.test(location.search);
+const GM_EGG_AT={};   // (a course whose road ahead of the line wants the egg somewhere of its own: [how far down the road from where he stops])
+const GM_T={ hush:5.5, make:5.8, fix:5.95, walk:2.75, cap:16, skip:2.0, count:0.54 };
+let GROOM=(()=>{
+  const HC=HEAD_CY, HOSE=0.5, sm5=dbSm5, cl=ldClamp, V=(x,y,z)=>new T.Vector3(x||0,y||0,z||0);
+  const _a=V(), _b=V(), _c=V(), _d=V(), _e=V(), _F=V(), _N=V(), _X=V(), _q=new T.Quaternion(), _q2=new T.Quaternion(), _m=new T.Matrix4(), _eu=new T.Euler(), _s=V();
+  const G0={ live:false, list:[], egg:null };
+
+  /* ---- a track: keys {t, v[n]} through which it runs smoothly (a cubic, the speed at a key taken from its neighbours; s: it
+     comes to rest there), evaluated into an array of its own */
+  const trk=n=>({ n, k:[], out:new Float32Array(n), i:0 });
+  function key(T_, t, v, o){ const q={ t, v:Float32Array.from(v), m:null, s:!!(o && o.s), pose:o && o.pose }; const K=T_.k; let i=K.length; while(i>0 && K[i-1].t>t) i--; K.splice(i,0,q); return q; }
+  function fin(T_){ const K=T_.k, n=T_.n; for(let i=0;i<K.length;i++){ const q=K[i], a=K[i-1], b=K[i+1], m=q.m=new Float32Array(n); if(q.s || !a || !b) continue;
+      const d0=Math.max(1e-3,q.t-a.t), d1=Math.max(1e-3,b.t-q.t); for(let j=0;j<n;j++){ const s0=(q.v[j]-a.v[j])/d0, s1=(b.v[j]-q.v[j])/d1; m[j]=s0*s1<=0 ? 0 : cl((s0*d1+s1*d0)/(d0+d1), -3*Math.min(Math.abs(s0),Math.abs(s1)), 3*Math.min(Math.abs(s0),Math.abs(s1))); } } return T_; }
+  function ev(T_, t){ const K=T_.k, o=T_.out, n=T_.n, L=K.length; if(!L) return o; if(t<=K[0].t){ o.set(K[0].v); T_.i=0; return o; } if(t>=K[L-1].t){ o.set(K[L-1].v); T_.i=L-1; return o; }
+    let i=T_.i; if(i>=L-1 || K[i].t>t) i=0; while(K[i+1].t<=t) i++; T_.i=i; const a=K[i], b=K[i+1], h=b.t-a.t, u=(t-a.t)/h, u2=u*u, u3=u2*u;
+    const h0=2*u3-3*u2+1, h1=u3-2*u2+u, h2=3*u2-2*u3, h3=u3-u2; for(let j=0;j<n;j++) o[j]=h0*a.v[j]+h1*h*a.m[j]+h2*b.v[j]+h3*h*b.m[j]; return o; }
+
+  /* ---- THE HULL: how far out he goes in every direction from the middle of his head, his hair and hat included: a small table
+     (az round, 0 in front, + his left; el up), made once from the vertices of what is named, never less than the head itself.
+     The hands are laid on it and the hoses kept outside it */
+  const HA=40, HE=20, eAt=i=>-1.1+i*(2.67/(HE-1));
+  const ell=(x,y,z)=>1/Math.sqrt((x/HEAD_RX)**2+(y/HEAD_RY)**2+(z/HEAD_RZ)**2);
+  function hull(G){
+    const H=G.hull=new Float32Array(HA*HE), base=new Float32Array(HA*HE), top=G.root;
+    for(let e=0;e<HE;e++) for(let a=0;a<HA;a++){ const el=eAt(e), az=a/HA*Math.PI*2, c=Math.cos(el); base[e*HA+a]=H[e*HA+a]=ell(Math.sin(az)*c, Math.sin(el), Math.cos(az)*c); }
+    for(const o of G.hairM){ const p=o.geometry && o.geometry.attributes.position; if(!p) continue; _m.identity(); for(let n=o;n && n!==top;n=n.parent){ n.updateMatrix(); _m.premultiply(n.matrix); }
+      const st=p.count>5000 ? 2 : 1; for(let i=0;i<p.count;i+=st){ _a.fromBufferAttribute(p,i).applyMatrix4(_m); _a.y-=HC; const r=_a.length(); if(r<1) continue; const el=Math.asin(_a.y/r), az=Math.atan2(_a.x,_a.z);
+        const fe=(el+1.1)/2.67*(HE-1), fa=((az/(Math.PI*2))%1+1)%1*HA; for(let e=Math.max(0,Math.round(fe)-1);e<=Math.min(HE-1,Math.round(fe)+1);e++) for(let q=-1;q<=1;q++){ const a=((Math.round(fa)+q)%HA+HA)%HA, w=1-0.22*(Math.abs(e-fe)+Math.min(Math.abs(q+Math.round(fa)-fa),2)); if(r*Math.min(1,w+0.12)>H[e*HA+a]) H[e*HA+a]=r*Math.min(1,w+0.12); } } }
+    G.hull0=base; }
+  function hAt(H, az, el){ const fe=cl((el+1.1)/2.67*(HE-1),0,HE-1.001), fa=((az/(Math.PI*2))%1+1)%1*HA, e=Math.floor(fe), a=Math.floor(fa)%HA, a1=(a+1)%HA, ue=fe-e, ua=fa-Math.floor(fa);
+    return (H[e*HA+a]*(1-ua)+H[e*HA+a1]*ua)*(1-ue)+(H[(e+1)*HA+a]*(1-ua)+H[(e+1)*HA+a1]*ua)*ue; }
+  // a point on it, and the way out there (d: how far off it, minus into it)
+  function srf(G, az, el, d){ const R=hAt(G.hull,az,el), c=Math.cos(el), D=[Math.sin(az)*c, Math.sin(el), Math.cos(az)*c], E=0.16, P=(a,e)=>{ const r=hAt(G.hull,a,e), q=Math.cos(e); return V(Math.sin(a)*q*r, Math.sin(e)*r, Math.cos(a)*q*r); };
+    const n=P(az+E/Math.max(0.35,c),el).sub(P(az-E/Math.max(0.35,c),el)).cross(P(az,Math.min(1.5,el+E)).sub(P(az,el-E))).normalize(); if(n.x*D[0]+n.y*D[1]+n.z*D[2]<0) n.negate();
+    n.multiplyScalar(0.6).add(_a.set(...D).multiplyScalar(0.55)).normalize(); return { p:[D[0]*R+n.x*(d||0), HC+D[1]*R+n.y*(d||0), D[2]*R+n.z*(d||0)], n:[n.x,n.y,n.z] }; }
+
+  /* ---- THE HANDS: toonHand's own, the poses a score asks for, made for him and thrown away after. Each has the places on it
+     that touch things: the palm, the pinch, the fingertip, the thumb, a fist's middle */
+  const HANDS={ rest:{pose:'rest', size:1.16}, flat:{pose:'open', size:1.14, curl:[0.1,0.08,0.1,0.14], thumb:'side'}, cup:{pose:'rest', size:1.16, curl:[0.34,0.36,0.38,0.42], thumb:'side'}, pinch:{pose:'pinch', size:1.14}, fist:{pose:'fist', size:1.3}, comb:{pose:'grip', size:1.24},
+    point:{pose:'point', size:1.2}, two:{pose:'point', size:1.18, curl:[0.02,0.04,1,1], spread:[-0.05,0.05,0,0]}, gun:{pose:'gun', size:1.24}, shaka:{pose:'shaka', size:1.24, spread:[0,0,0,-0.72], thumbPath:{ d1:[0.9,0.35,0.2], d2:[0.82,0.55,0.12] }}, thumb:{pose:'thumbs', size:1.24}, open:{pose:'open', size:1.14} };
+  const INK=()=>dbLin(DB_INK);
+  function combParts(items, s){ const c=dbLin('#241a30'), hi=dbLin('#f2ead8'), M=(x,y,z)=>new T.Matrix4().makeTranslation(x*s,y*s,z*s);   // a pocket comb out of the fist past the thumb: a cream spine, dark teeth along the fingers' way
+    { const g=new T.BoxGeometry(7.4*s,0.62*s,0.42*s,8,1,1), p=g.attributes.position; for(let i=0;i<p.count;i++){ const u=p.getX(i)/(3.7*s); p.setY(i, p.getY(i)-0.34*s*u*u); } g.computeVertexNormals(); items.push([g,M(2.7,2.75,0.72),hi]); }
+    for(let i=0;i<17;i++){ const u=(i-8)/8, g=new T.BoxGeometry(0.17*s,1.35*s,0.26*s); items.push([g,M(2.7+u*3.3,3.6-0.34*u*u,0.72),c]); } }
+  function handOf(G, pose){ if(G.hands[pose]) return G.hands[pose]; const o=HANDS[pose]||HANDS.rest, A=G.style, s=o.size, H={ ref:null, geo:[null,null] };
+    for(let i=0;i<2;i++){ const h=toonHand(Object.assign({ sx:i ? -1 : 1, wristR:1 }, o)), items=[]; for(const [g,part] of h.parts) items.push([g, new T.Matrix4(), part==='ink' ? INK() : A.glove && (A.glove==='all' || part==='palm') ? A.gl : A.skin]);
+      if(pose==='comb' && !i) combParts(items, s);
+      if(!i){ const t=h.tip, P=q=>[q.x,q.y,q.z]; H.ref={ palm:[0,1.75*s,0.62*s], pin:P(t.thumb.clone().add(t.index).multiplyScalar(0.5)), tip:P(t.index), tips:[0,3.6*s,0.45*s], thumb:P(t.thumb), grip:[0,2.6*s,0.8*s], comb:[3.1*s,4.05*s,0.72*s], heel:[0,0.9*s,0.55*s], knuck:[0,2.9*s,0.1*s], wrist:[0,0,0] }; }
+      H.geo[i]=kingMerge(items); G.junk.push(H.geo[i]); for(const [g] of items) g.dispose(); }
+    return G.hands[pose]=H; }
+  /* ---- THE HOSE: a cubic from the shoulder to the wrist; aT along it, x and z across it in radii */
+  const ARM_VS=`
+attribute float aT; uniform vec3 uP0,uP1,uP2,uP3,uUp; uniform float uR; varying vec3 vNv, vV, vC; varying vec2 vU;
+#include <fog_pars_vertex>
+void main(){ float t=aT, u=1.0-t; vec3 c=u*u*u*uP0+3.0*u*u*t*uP1+3.0*u*t*t*uP2+t*t*t*uP3, d=u*u*(uP1-uP0)+2.0*u*t*(uP2-uP1)+t*t*(uP3-uP2);
+  vec3 tg=normalize(d+vec3(0.0,1e-4,0.0)), n2=normalize(cross(uUp,tg)), n1=cross(tg,n2); vec3 p=c+(n1*position.x+tg*position.y+n2*position.z)*uR, n=n1*normal.x+tg*normal.y+n2*normal.z;
+  vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+  const HAND_VS=`varying vec3 vNv, vV, vC; varying vec2 vU;
+#include <fog_pars_vertex>
+void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(position,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+  function hoseGeo(A){ const items=[], aT=[], add=(g,c,t)=>{ items.push([g,new T.Matrix4(),c]); const n=g.attributes.position.count; for(let i=0;i<n;i++) aT.push(typeof t==='function' ? t(i) : t); };
+    const tube=(a,b,c,rf,seg)=>{ const g=new T.CylinderGeometry(1,1,1,14,seg||20,true), p=g.attributes.position, ts=[]; for(let i=0;i<p.count;i++){ const u=p.getY(i)+0.5, r=rf ? rf(u) : 1; ts.push(a+(b-a)*u); p.setXYZ(i,p.getX(i)*r,0,p.getZ(i)*r); } add(g,c,i=>ts[i]); };
+    const sl=A.sl, te=sl ? sl[1] : 0; tube(sl ? Math.max(0,te-0.06) : 0, 1, A.skin, A.muscle ? u=>0.98+0.4*Math.exp(-Math.pow((u-0.3)/0.17,2))+0.12*Math.exp(-Math.pow((u-0.68)/0.14,2))-0.12*sm5((u-0.8)/0.2) : null, 24);
+    if(sl){ const fl=sl[2]||1.18; tube(0, te, dbLin(sl[0]), u=>1.1+(fl-1.1)*u*u, 18); }
+    for(const [t,c,r,h] of A.cf||[]){ const col=dbLin(c); if(h){ const g=new T.CylinderGeometry(r,r,h,16,1,true); add(g,col,t); for(const y of [-h/2,h/2]){ const e=new T.TorusGeometry(r-0.06,0.13,6,18); e.rotateX(Math.PI/2); e.translate(0,y,0); add(e,col,t); } } else { const g=new T.TorusGeometry(r,0.3,7,18); g.rotateX(Math.PI/2); add(g,col,t); } }
+    if(A.studs) for(let k=0;k<8;k++){ const a=k/8*Math.PI*2, g=new T.SphereGeometry(0.2,7,5); g.translate(Math.cos(a)*A.studs[2],0,Math.sin(a)*A.studs[2]); add(g,dbLin(A.studs[1]),A.studs[0]); }
+    const g=kingMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); for(const [q] of items) q.dispose(); g.boundingSphere=new T.Sphere(V(0,HC,0),16); return g; }
+  /* ---- THE GESTURES. Written for either hand: a point or a way is [out, up, forward], out being away from his middle on the
+     side that hand is on (sd -1 his right, 1 his left). Times are counts. k(...) puts a hand somewhere: the place it touches
+     (p), the way the fingers point (f), the way the palm faces (n), which part of the hand does the touching (ref) */
+  const nz=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }, neg=a=>[-a[0],-a[1],-a[2]], mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  function hands(G){ const A=G.arms;
+    const B={ G,
+      k(sd,t,p,f,n,o){ o=o||{}; const a=A[sd<0?0:1]; if(t<a.lock) return; const pose=o.pose||a.pose||'rest', H=handOf(G,pose); a.pose=pose; const r=Array.isArray(o.ref) ? o.ref : H.ref[o.ref||'palm'], e=o.eb||[0,0,0]; f=nz(f); n=nz(n);
+        key(a.T, t, [p[0]*sd,p[1],p[2], f[0]*sd,f[1],f[2], n[0]*sd,n[1],n[2], r[0],r[1],r[2], e[0]*sd,e[1],e[2]], { s:o.s!==false && !o.thru, pose }); a.used=true; a.t0=Math.min(a.t0,t); a.t1=Math.max(a.t1,t); },
+      // the hull from one side: az out from the front, el up
+      on(sd,az,el,d){ const q=srf(G,sd*az,el,d); return { p:[q.p[0]*sd,q.p[1],q.p[2]], n:[q.n[0]*sd,q.n[1],q.n[2]] }; },
+      // a hand held ready at his side, where it comes up from and goes back to
+      by(sd,t,o){ this.k(sd,t,[4.9,0.6,3.0],[-0.2,0.95,0.15],[-0.62,-0.1,-0.75],Object.assign({pose:'rest'},o)); },
+      hd(t,v,o){ key(G.head,t,v,o||{s:true}); }, face(t,name,ov){ G.faces.push({ t, name, ov }); G.faces.sort((a,b)=>a.t-b.t); }, at(t,f){ G.ev.push({ t, f }); G.ev.sort((a,b)=>a.t-b.t); },
+      snd(t,n,k){ this.at(t,()=>snd(G,n,k)); }, ting(t,p,s){ this.at(t,()=>{ G.tg.t=0; G.tg.p=typeof p==='function' ? p() : p; G.tg.s=s||2.6; }); },
+      nudge(objs,piv,w,z){ const L=(Array.isArray(objs) ? objs : [objs]).filter(Boolean); const N={ L, piv, T:trk(9), w:w||26, z:z==null ? 0.6 : z, x:new Float32Array(9), v:new Float32Array(9), sv:L.map(()=>({ p:V(), q:new T.Quaternion(), s:V(1,1,1), op:V(), oq:new T.Quaternion(), os:V(), on:false })) };
+        for(let i=6;i<9;i++) N.x[i]=1; key(N.T,-1,[0,0,0,0,0,0,1,1,1],{s:true}); G.nud.push(N); return { k:(t,o)=>{ const p=o.p||[0,0,0], r=o.r||[0,0,0], s=o.s||[1,1,1]; key(N.T,t,[...p,...r,...s],{ s:!o.thru }); }, N }; } };
+    return B; }
+  const Z9=[0,0,0,0,0,0,0,0,0];   // the head's keys: [nod (+ down), turn, tilt, squash, lift, roll, yaw, up, pitch]
+  const MOVE={
+    /* the slick: a palm laid on his hair and drawn along it. o.a, o.b [out from the front, up] where it goes from and to; o.f the way the fingers point */
+    slick(B,t,o){ const G=B.G, sd=o.sd||-1, n=5, press=o.press==null ? 0.32 : o.press, d=o.d||1, h=G.hair; const A=q=>B.on(sd, o.a[0]+(o.b[0]-o.a[0])*q, o.a[1]+(o.b[1]-o.a[1])*q, -press);
+      const f=o.f||[-0.35,0.9,0.1]; { const q=B.on(sd,o.a[0],o.a[1],1.7); B.k(sd,t-0.5,q.p,f,neg(q.n),{ pose:o.pose||'cup' }); }
+      for(let i=0;i<=n;i++){ const u=i/n, q=A(u); B.k(sd,t+d*u,q.p,o.f2 ? mix(f,o.f2,u) : f,neg(q.n),{ thru:i>0 && i<n }); }
+      { const q=B.on(sd,o.b[0]+(o.b[0]-o.a[0])*0.12,o.b[1]+(o.b[1]-o.a[1])*0.12,1.5); B.k(sd,t+d+0.35,q.p,o.f2||f,neg(q.n)); }
+      if(h && o.hair!==0){ const k=o.hair||1, side=sd*Math.sign(o.b[1]-o.a[1]||1); h.k(t-0.02,{}); h.k(t+d*0.35,{ s:[1+0.05*k,1-0.17*k,1+0.04*k], r:[-0.03*k,0,-0.05*k*side] }); h.k(t+d*0.9,{ s:[1-0.05*k,1+0.05*k,1], r:[-0.08*k,0,0.06*k*side] }); h.k(t+d+0.06,{ s:[1-0.03*k,1+0.13*k,1], r:[0.03*k,0,0] }); h.k(t+d+0.3,{}); }
+      B.snd(t+0.05,'swish',0.8); },
+    /* the comb: his right hand, up the side of his hair and off the top; the other palm follows it up the far side */
+    comb(B,t,o){ const G=B.G, sd=-1, h=G.hair, a0=o.az||1.02, e0=o.e0==null ? 0.42 : o.e0, e1=o.e1||1.28, n=6; const X=(el,d)=>{ const q=B.on(sd,a0*(1-0.55*Math.max(0,(el-e0)/(e1-e0))),el,d); return q; };
+      const K=(tt,el,d,th)=>{ const q=X(el,d), up=nz([-Math.sin(el)*0.9, Math.cos(el)*0.8+0.25, 0.05]), n=nz(q.n), F=nz([-n[0],-n[1],-n[2]*0.6]), N=nz([up[1]*F[2]-up[2]*F[1], up[2]*F[0]-up[0]*F[2], up[0]*F[1]-up[1]*F[0]]);   // (the spine along the hair, the teeth into it, the back of the fist to the glass)
+        B.k(sd,tt,q.p,F,[N[0]*-1,N[1]*-1,-Math.abs(N[2])-0.2],{ pose:'comb', ref:'comb', thru:th, eb:[1.2,-1.0,0.6] }); };
+      const stroke=(ts,d)=>{ K(ts-0.35,e0-0.1,1.5); for(let i=0;i<=n;i++) K(ts+d*i/n, e0+(e1-e0)*i/n, 0.15, i>0 && i<n); K(ts+d+0.22,e1+0.05,2.0); };
+      stroke(t,0.9); stroke(t+1.35,0.62);
+      if(h) for(const [ts,d,k] of [[t,0.9,1],[t+1.35,0.62,0.8]]){ h.k(ts-0.04,{}); h.k(ts+d*0.4,{ r:[0,0,-0.09*k], s:[1-0.05*k,1-0.06*k,1] }); h.k(ts+d*0.92,{ r:[-0.03*k,0,-0.03*k], s:[1-0.07*k,1+0.10*k,1] }); h.k(ts+d+0.05,{ r:[0,0,0.07*k], s:[1,1+0.12*k,1] }); h.k(ts+d+0.25,{}); }
+      B.snd(t+0.05,'comb',1); B.snd(t+1.4,'comb',0.8); },
+    /* the pat: both palms (or one, o.one) onto it from either side, o.n times */
+    pat(B,t,o){ const G=B.G, h=G.hair, L=o.one ? [o.one] : [-1,1], n=o.n||2, st=o.st||0.5, az=o.az||0.9, el=o.el||0.85, f=o.f||[-0.25,0.95,0], press=o.press==null ? 0.42 : o.press;
+      for(const sd of L){ const far=B.on(sd,az,el,1.9); B.k(sd,t-0.45,far.p,f,neg(far.n),{ pose:o.pose||'cup' });
+        for(let i=0;i<n;i++){ const c=t+i*st, da=o.da ? o.da*i : 0, de=o.de ? o.de*i : 0, q=B.on(sd,az+da,el+de,-press), w=B.on(sd,az+da,el+de,0.8); B.k(sd,c,q.p,f,neg(q.n)); if(i<n-1) B.k(sd,c+st*0.5,w.p,f,neg(w.n)); else B.k(sd,c+0.18,q.p,f,neg(q.n)); }
+        const e=B.on(sd,az+0.05,el,1.6); B.k(sd,t+(n-1)*st+0.5,e.p,f,neg(e.n)); }
+      if(h) for(let i=0;i<n;i++){ const c=t+i*st, k=o.hair==null ? 1 : o.hair; h.k(c-0.12,{}); h.k(c+0.03,{ s:o.one ? [1+0.06*k,1-0.12*k,1+0.05*k] : [1-0.13*k,1+0.06*k,1], r:[0,0,o.one ? -0.05*o.one*k : 0] }); h.k(c+0.22,{}); }
+      for(let i=0;i<n;i++) B.snd(t+i*st,'pat',0.9); },
+    /* the crown: both hands take hold of it (a crown, a cap, a helmet, a brim), up off his head, level, and down */
+    crown(B,t,o){ const G=B.G, X=o.obj||G.hat, el=o.el==null ? 0.6 : o.el, az=o.az||1.35, up=o.up==null ? 1.3 : o.up, tl=o.tilt==null ? 0.16 : o.tilt, P=o.p, L=o.one ? [o.one] : [-1,1], f=o.f||[-0.45,0.75,0.2], nn=o.n||[-0.8,0.1,-0.55], pose=o.pose||'pinch', ref=o.ref||'pin';
+      for(const sd of L){ const q=P ? { p:P } : B.on(sd,az,el,0.05), p=q.p, at=(tt,dx,dy,dz,x)=>B.k(sd,tt,[p[0]+dx,p[1]+dy,p[2]+(dz||0)],f,nn,Object.assign({ pose, ref, eb:o.eb||[1.2,-0.4,0] },x));
+        at(t-0.55,1.3,-0.5,0.4); at(t-0.08,0,0); at(t+0.45,0.1,up-tl*sd*p[0]*0.6*(o.one?0:1),0); at(t+0.78,0,up*0.9); at(t+1,0,-0.12); at(t+1.18,0,-0.05); at(t+1.55,1.6,0.1,0.4); }
+      if(X){ X.k(t-0.02,{}); X.k(t+0.45,{ p:[0,up,0], r:[-0.05,0,-tl*0.5] }); X.k(t+0.74,{ p:[0,up*0.95,0], r:[0,0,tl*0.12] }); X.k(t+1,{ p:[0,-0.22,0] }); X.k(t+1.16,{}); }
+      const sq=o.sq==null ? 0.07 : o.sq; G.dip.push([t+1,sq]); B.snd(t,'tick',0.6); B.snd(t+1,o.snd||'thud',0.9); },
+    /* the brim: two fingers run along the front of it from his side to the middle, and a tip of it */
+    brim(B,t,o){ const G=B.G, X=o.obj||G.hat, sd=o.sd||-1, P=o.pts, f=o.f||[-0.85,0.35,-0.15], nn=o.n||[0.1,0.35,-0.9], n=P.length;
+      B.k(sd,t-0.45,[P[0][0]+1.4,P[0][1]-0.6,P[0][2]+0.5],f,nn,{ pose:o.pose||'two', ref:'tips' }); for(let i=0;i<n;i++) B.k(sd,t+0.8*i/(n-1),P[i],f,nn,{ pose:o.pose||'two', ref:'tips', thru:i>0 && i<n-1 });
+      const e=P[n-1]; B.k(sd,t+1,[e[0],e[1]-0.42,e[2]],f,nn,{ref:'tips'}); B.k(sd,t+1.35,[e[0]+1.0,e[1]+1.3,e[2]+1.6],[-0.5,0.85,0.1],[0,0.1,-1],{ref:'tips'});
+      if(X){ const k=o.tip==null ? 0.13 : o.tip; X.k(t+0.05,{}); X.k(t+0.7,{ r:[0,0.05*sd,0.04*sd] }); X.k(t+1,{ r:[k,0,0.02*sd] }); X.k(t+1.3,{ r:[-0.03,0,0] }); X.k(t+1.6,{}); }
+      B.snd(t+0.1,'swish',0.6); B.snd(t+1,'tick',0.8); },
+    /* the chain: a finger and thumb each side of it, up off his chest, a shake, laid straight; it flashes */
+    chain(B,t,o){ const G=B.G, X=o.obj||G.gear, w=o.w||1.75, y=o.y==null ? 0.75 : o.y, z=o.z||3.5, up=o.up||0.75, L=o.one ? [o.one] : [-1,1], f=o.f||[-0.62,0.62,-0.1], nn=o.n||[-0.35,-0.45,-0.8];
+      for(const sd of L){ const at=(tt,dx,dy,dz,x)=>B.k(sd,tt,[w+dx,y+dy,z+dz],f,nn,Object.assign({ pose:'pinch', ref:'pin', eb:[0.6,-1.4,0.8] },x));
+        at(t-0.5,1.5,-0.7,1.0); at(t-0.06,0,0,0); at(t+0.42,0.12,up,0.75); at(t+0.6,0.25,up*0.8+0.16*sd,0.8,{thru:1}); at(t+0.78,0.1,up*0.8-0.1*sd,0.75,{thru:1}); at(t+1,0,0.02,0.05); at(t+1.18,0,0,0); at(t+1.5,1.5,-0.5,1.1); }
+      if(X){ X.k(t-0.02,{}); X.k(t+0.42,{ p:[0,up*0.42,0.62], r:[-0.1,0,0] }); X.k(t+0.6,{ p:[0.06,up*0.4,0.66], r:[-0.1,0,0.07] }); X.k(t+0.78,{ p:[-0.05,up*0.36,0.6], r:[-0.09,0,-0.06] }); X.k(t+1,{}); }
+      G.fl.push([t+1.02,o.flash||1.6]); B.ting(t+1.1,o.tp||[w*0.55,y-0.55,z+0.7],o.ts||3.0); B.snd(t,'chain',0.7); B.snd(t+0.6,'chain',0.9); B.snd(t+1.08,'ting',0.9); },
+    /* the knot: one hand holds the tie, the other slides the knot home */
+    knot(B,t,o){ const G=B.G, X=o.obj||G.gear, y=o.y==null ? 0.2 : o.y, z=o.z||3.6, dn=o.dn||1.5;
+      const R=(tt,dx,dy,dz,x)=>B.k(-1,tt,[dx,y+dy,z+dz],[-0.7,0.55,-0.1],[-0.1,-0.35,-0.95],Object.assign({ pose:'pinch', ref:'pin', eb:[0.8,-1.0,0.8] },x)), Q=(tt,dx,dy,dz)=>B.k(1,tt,[dx,y+dy,z+dz],[-0.75,-0.25,-0.1],[-0.1,-0.35,-0.95],{ pose:'pinch', ref:'pin', eb:[0.8,-1.4,0.8] });
+      R(t-0.5,1.7,-0.9,1.0); R(t-0.05,0.02,-0.35,0.05); R(t+0.35,0,-0.55,0.25); R(t+0.85,0,0.12,0.1); R(t+1,0,0.2,0.05); R(t+1.2,0,0.12,0.05); R(t+1.5,1.7,-0.7,1.1);
+      Q(t-0.42,1.6,-dn-0.6,1.0); Q(t-0.05,0.05,-dn,0.15); Q(t+0.35,0,-dn-0.1,0.4); Q(t+1,0,-dn-0.32,0.2); Q(t+1.5,1.7,-dn-0.5,1.1);
+      if(X){ X.k(t-0.02,{}); X.k(t+0.35,{ p:[0,-0.22,0.2], s:[1,1.08,1] }); X.k(t+1,{ p:[0,0.16,0], s:[1,1.06,1] }); X.k(t+1.3,{}); }
+      B.hd(t+0.3,[-0.14,0.05,0,0,0.05,0,0,0,0]); B.hd(t+0.95,[-0.2,-0.05,0.03,-0.02,0.08,0,0,0,0]); B.snd(t+0.9,'swish',0.5); B.snd(t+1,'snap',0.6); },
+    /* the twirl: a tip of his moustache in each hand, rolled up and let go */
+    twirl(B,t,o){ const G=B.G, X=o.obj||G.gear, p=o.p||[3.1,2.7,3.9], r=o.r||0.36, n=10, up=o.up||0.7, L=o.one ? [o.one] : [-1,1], f=o.f||[-0.7,0.55,-0.25], nn=o.n||[-0.45,-0.2,-0.85];
+      for(const sd of L){ B.k(sd,t-0.5,[p[0]+1.5,p[1]-0.7,p[2]+0.9],f,nn,{ pose:'pinch', ref:'pin', eb:[1.0,-1.0,0.6] }); B.k(sd,t,p,f,nn,{ ref:'pin' });
+        for(let i=1;i<n;i++){ const a=i/n*Math.PI*4, u=i/n; B.k(sd,t+u,[p[0]+Math.sin(a)*r+0.25*u,p[1]+(1-Math.cos(a))*r+up*u,p[2]+0.1],f,nn,{ ref:'pin', thru:1 }); } B.k(sd,t+1,[p[0]+0.35,p[1]+up,p[2]],f,nn,{ ref:'pin' }); B.k(sd,t+1.35,[p[0]+1.9,p[1]+up+0.5,p[2]+0.8],f,nn,{ ref:'pin' }); }
+      if(X){ X.k(t,{}); X.k(t+0.5,{ s:[1.05,1.1,1], p:[0,0.05,0] }); X.k(t+0.97,{ s:[1.1,1.22,1.02], p:[0,-0.05,0] }); X.k(t+1.03,{ s:[0.95,0.9,1] }); X.k(t+1.2,{}); }
+      B.snd(t+0.1,'squeak',0.5); B.snd(t+1,'boing',0.7); B.ting(t+1.08,[p[0]+0.35,p[1]+up+0.3,p[2]+0.6],2.2); },
+    /* the stroke: a hand (or both) down the length of something that hangs: a beard, a lock, a braid, a lappet, a whisker */
+    stroke(B,t,o){ const G=B.G, X=o.obj, L=o.one ? [o.one] : [-1,1], P=o.pts, n=P.length, f=o.f||[-0.5,0.8,-0.1], nn=o.n||[-0.4,0,-0.9], d=o.d||0.95, ref=o.ref||'palm', pose=o.pose||'cup';
+      for(const sd of L){ const lag=L.length>1 && sd>0 ? (o.lag||0) : 0; B.k(sd,t-0.5+lag,[P[0][0]+(o.off||1.0),P[0][1]+0.3,P[0][2]+1.1],f,nn,{ pose, ref, eb:o.eb }); for(let i=0;i<n;i++) B.k(sd,t+lag+d*i/(n-1),P[i],o.f2 ? mix(f,o.f2,i/(n-1)) : f,o.n2 ? mix(nn,o.n2,i/(n-1)) : nn,{ pose, ref, thru:i>0 && i<n-1, eb:o.eb }); const e=P[n-1]; B.k(sd,t+lag+d+0.4,[e[0]+1.3,e[1]-0.2,e[2]+0.9],o.f2||f,o.n2||nn,{ pose, ref, eb:o.eb }); }
+      if(X){ const S=o.sx||[0.96,1.14,1], R=o.rr||[0,0,0]; X.k(t-0.02,{}); X.k(t+d*0.4,{ s:[1+(S[0]-1)*0.5,1+(S[1]-1)*0.5,1], r:R.map(v=>v*0.5) }); X.k(t+d*0.96,{ s:S, r:R }); X.k(t+d+0.04,{ s:[2-S[0],2-S[1],1], r:R.map(v=>-v*0.6) }); X.k(t+d+0.22,{}); }
+      B.snd(t+0.05,'swish',0.7); if(o.end) B.snd(t+d,o.end,0.7); },
+    /* the push: shades, glasses or a visor sent home with a fingertip (o.both: a finger at each hinge) */
+    push(B,t,o){ const G=B.G, X=o.obj||G.gear, p=o.p||[0,3.4,5.6], L=o.both ? [-1,1] : [o.sd||-1], dn=o.dn==null ? 0.75 : o.dn, f=o.f||[-0.55,0.8,-0.35], nn=o.n||[-0.35,-0.15,-0.9], pose=o.pose||'point', ref=o.ref||'tip';
+      for(const sd of L){ const at=(tt,dx,dy,dz)=>B.k(sd,tt,[p[0]+dx,p[1]+dy,p[2]+dz],f,nn,{ pose, ref, eb:[0.9,-1.0,0.8] }); at(t-0.5,1.6,-dn-1.0,1.2); at(t,0,-dn-0.05,0.02); at(t+0.45,0,-dn*0.7,0.02); at(t+1,0,0.12,0); at(t+1.16,0,0.04,0); at(t+1.5,1.7,0.2,1.2); }
+      if(X){ X.k(t-0.6,{}); X.k(t-0.1,{ p:[0,-dn,0.12], r:[0.05,0,0] }); X.k(t+0.45,{ p:[0,-dn*0.7,0.1], r:[0.03,0,0] }); X.k(t+1,{ p:[0,0.12,0] }); X.k(t+1.2,{}); }
+      B.snd(t+1,'tick',0.9); B.ting(t+1.12,o.tp||[-1.7,p[1]+0.8,5.4],o.ts||2.8); B.snd(t+1.12,'ting',0.7); G.fl.push([t+1.1,1.2]); },
+    /* the pop: both hands take the collar at his jaw and snap it up */
+    pop(B,t,o){ const G=B.G, X=o.obj||G.gear, p=o.p||[3.5,1.0,0.9], up=o.up||1.2, f=o.f||[-0.35,0.9,-0.1], nn=o.n||[-0.75,-0.1,-0.6], L=o.one ? [o.one] : [-1,1];
+      for(const sd of L){ const at=(tt,dx,dy,dz,x)=>B.k(sd,tt,[p[0]+dx,p[1]+dy,p[2]+dz],f,nn,Object.assign({ pose:'pinch', ref:'pin', eb:[1.0,-1.2,0.4] },x)); at(t-0.5,1.3,-0.8,1.0); at(t,0,0,0); at(t+0.5,0.15,-0.3,0.1); at(t+0.72,0.2,-0.35,0.1); at(t+1,0.3,up,0.1); at(t+1.2,0.35,up,0.15); at(t+1.55,1.8,0.2,1.0); }
+      if(X){ const S=o.sx||[1.12,1.2,1.05]; X.k(t+0.1,{}); X.k(t+0.7,{ s:[0.98,0.9,1], p:[0,-0.12,0] }); X.k(t+0.98,{ s:S, p:o.lift||[0,0.25,0] }); X.k(t+1.25,{ s:[1+(S[0]-1)*(o.keep==null ? 0.35 : o.keep),1+(S[1]-1)*(o.keep==null ? 0.35 : o.keep),1] }); }
+      B.hd(t+0.6,[0.12,0,0,0.03,0,0,0,0,0]); B.hd(t+1,[-0.16,0,0,-0.05,0.12,0,0,0.1,0]); B.snd(t+1,'snap',1); },
+    /* the tap: a fingertip, a knuckle or a flat hand on it, o.n times */
+    tap(B,t,o){ const G=B.G, X=o.obj||G.gear, sd=o.sd||-1, p=o.p, f=o.f||[-0.75,0.5,-0.2], nn=o.n||[-0.2,-0.2,-0.95], n=o.times||2, st=o.st||0.5, bk=o.back||[0.9,0.5,0.5], pose=o.pose||'point', ref=o.ref||'tip';
+      const at=(tt,q)=>B.k(sd,tt,[p[0]+bk[0]*q,p[1]+bk[1]*q,p[2]+bk[2]*q],f,nn,{ pose, ref, eb:o.eb||[1.0,-0.6,0.4] }); at(t-0.5,2.0); for(let i=0;i<n;i++){ at(t+i*st-0.16,1); at(t+i*st,0); if(i===n-1) at(t+i*st+0.12,0.02); } at(t+(n-1)*st+0.55,2.1);
+      if(X) for(let i=0;i<n;i++){ const c=t+i*st, r=o.rr||[0.05,0,0.06*sd], q=o.pp||[0,-0.1,0], s=o.ss||[1,1,1]; X.k(c-0.06,{}); X.k(c+0.05,{ r, p:q, s }); X.k(c+0.24,{}); }
+      for(let i=0;i<n;i++) B.snd(t+i*st,o.snd||'tick',0.9); if(o.tp){ B.ting(t+(n-1)*st+0.08,o.tp,o.ts||2.6); B.snd(t+(n-1)*st+0.08,'ting',0.8); } },
+    /* the fin: both palms up the sides of a crest, to a point, and let go */
+    fin(B,t,o){ const G=B.G, h=o.obj||G.hair, x0=o.x0||1.1, x1=o.x1||0.35, y0=o.y0||5.9, y1=o.y1||9.6, z=o.z||1.6, n=5, f=o.f||[-0.3,0.93,0.1], nn=o.n||[-0.9,0.05,-0.4];
+      for(const sd of [-1,1]){ B.k(sd,t-0.5,[x0+2.0,y0-0.4,z+1.0],f,nn,{ pose:'flat', ref:'palm', eb:[1.6,-0.6,0] }); for(let i=0;i<=n;i++){ const u=i/n; B.k(sd,t+0.95*u,[x0+(x1-x0)*u,y0+(y1-y0)*u,z],f,nn,{ ref:'palm', thru:i>0 && i<n, eb:[1.6,-0.6,0] }); } B.k(sd,t+1.35,[x1+2.3,y1+0.7,z+0.7],f,nn,{ ref:'palm', eb:[1.6,-0.6,0] }); }
+      if(h){ h.k(t,{}); h.k(t+0.15,{ s:[0.82,1.02,1] }); h.k(t+0.93,{ s:[0.7,1.2,1] }); h.k(t+1.0,{ s:[1.15,0.9,1.02] }); h.k(t+1.2,{}); } B.snd(t+0.1,'swish',0.9); B.snd(t+0.98,'boing',0.9); },
+    /* the wipe: a thumb licked (on nothing) and drawn under his eye */
+    wipe(B,t,o){ const G=B.G, sd=o.sd||-1, f=[-0.72,0.6,-0.1], nn=[-0.3,-0.2,-0.9]; const at=(tt,p,x)=>B.k(sd,tt,p,f,nn,Object.assign({ pose:'thumb', ref:'thumb', eb:[1.0,-1.2,0.8] },x));
+      at(t-0.62,[2.6,0.4,6.4]); at(t-0.18,[0.5,2.0,5.75]); at(t,[0.45,2.1,5.55]); at(t+0.14,[0.6,2.0,5.9]); at(t+0.45,[0.55,3.1,5.45]); at(t+0.7,[1.5,3.35,5.05],{thru:1}); at(t+1,[2.75,3.75,3.95]); at(t+1.4,[4.4,3.2,4.6]);
+      B.snd(t,'spit',0.8); B.snd(t+0.5,'squeak',0.5); if(o.tp){ B.ting(t+1.06,o.tp,2.4); B.snd(t+1.06,'ting',0.6); } },
+  };
+  /* ---- THE LAST LOOK, chin up, into the glass. n: the counts there are for it */
+  const LOOK={
+    chin(B,t,n,o){ B.hd(t,Z9); B.hd(t+0.6,[-0.2,0.05,0.04,-0.05,0.12,0.03,0,0.12,0]); B.hd(t+n-0.35,[-0.2,-0.02,0.05,-0.04,0.12,0.03,0,0.12,0]); B.hd(t+n,Z9); B.face(t,'smug',{ gx:0, gy:-0.05 }); if(o.wink!==0) B.face(t+1,'smug',Object.assign({ gx:0, gy:0 },o.eye<0 ? { lidL:-1.0 } : { lidR:-1.0 })), B.face(t+1.55,'smug',{ gx:0, gy:0 }); },
+    nod(B,t,n,o){ const a=o.a||0.3; B.hd(t,Z9); B.hd(t+0.5,[-0.14,0,0,-0.03,0.08,0,0,0.05,0]); B.hd(t+1,[a,0,0.02,0.05,-0.03,0,0,-0.12,0]); B.hd(t+1.7,[-0.12,0,0.03,-0.03,0.08,0,0,0.08,0]); B.hd(t+n,Z9); B.face(t,o.fc||'smug',{ gx:0, gy:0 }); if(o.wink) B.face(t+1.4,o.fc||'smug',{ gx:0, gy:0, lidR:-1.0 }), B.face(t+1.95,o.fc||'smug',{ gx:0, gy:0 }); },
+    // a hand into it: the pose it makes, held up beside his face (o.p) and kicked on the count
+    sign(B,t,n,o){ const sd=o.sd||1, p=o.p||[4.7,3.0,4.6], f=o.f||[-0.12,0.98,0.05], nn=o.n||[0.25,0,0.95], q=o.pose||'gun', ref='palm'; B.k(sd,t+0.15,[p[0]+0.9,p[1]-2.2,p[2]-0.4],f,nn,{ pose:q, ref }); B.k(sd,t+0.86,p,f,nn,{ ref }); const kf=o.kf||[f[0]-0.25,f[1],f[2]-0.25]; B.k(sd,t+1,[p[0]+0.1,p[1]+0.35,p[2]-0.15],kf,nn,{ ref }); B.k(sd,t+1.22,p,f,nn,{ ref }); if(o.twice){ B.k(sd,t+1.5,[p[0]+0.1,p[1]+0.3,p[2]-0.1],kf,nn,{ ref }); B.k(sd,t+1.7,p,f,nn,{ ref }); } B.k(sd,t+n-0.35,p,f,nn,{ ref }); B.k(sd,t+n,[p[0]+0.7,p[1]-2.0,p[2]-0.4],f,nn,{ ref });
+      LOOK.chin(B,t,n,o); if(o.snd) B.snd(t+1,o.snd,0.8); if(o.tp){ B.ting(t+1.05,o.tp,2.4); B.snd(t+1.05,'ting',0.6); } },
+    bow(B,t,n,o){ B.hd(t,Z9); B.hd(t+0.45,[-0.1,0,0,-0.03,0.06,0,0,0.05,0]); B.hd(t+1,[0.46,0,0,0.04,-0.05,0,0,-0.25,0.06]); B.hd(t+1.5,[0.44,0,0,0.04,-0.05,0,0,-0.25,0.06]); B.hd(t+Math.min(n-0.1,2.2),[-0.1,0,0.02,-0.03,0.06,0,0,0.05,0]); B.hd(t+n,Z9); B.face(t,'calm',{}); B.face(t+1.7,'smug',{ gx:0, gy:0 }); },
+  };
+  /* ---- THE SCORE. arm: his sleeve and cuffs (sl [colour, how far down the arm, its flare]; cf [where along, colour, how wide, how
+     long]...). hair, gear: what answers, by name, and the point it turns about. m: the gestures [what, on which count, how]; c: the look. */
+  const GOLD='#ffc935', FWD=[-0.12,0.98,0.05], SCORE={
+    // the boardwalk king: the comb up the blowout, the other palm after it; the rope and the horn up, laid straight, and they flash
+    tonyGuido:{ arm:{ muscle:1, cf:[[0.87,GOLD,1.12]] }, hair:['neo-tuft'], hp:[0,5.6,-0.6], gear:['tny-chain','tny-horn'], gp:[0,4.6,-3.9],
+      m:[['comb',0,{}],['pat',1.5,{one:1,n:1,az:0.95,el:0.95,hair:0.8}],['chain',2,{ w:1.9, y:0.55, z:3.3 }]], c:['chin',{ eye:1 }], gait:'strut' },
+    // the baddest thing on the road: a thumb licked (on nothing) and drawn through the grease; the jaw shoved home, the goggles set; Gasket sees to his frill
+    sledge:{ arm:{ sl:['#2c201c',0.98,1.1], cf:[[0.84,'#a8521c',1.28,1.5]], studs:[0.84,'#d8dce6',1.36], glove:'palm', gl:'#1e1816' }, hair:['neo-tuft'], hp:[0,5.6,-1.4], gear:['sdg-jaw'], gp:[0,3.3,0.8], gog:['sdg-goggles'],
+      m:[['wipe',0,{ tp:[-3.0,4.6,4.3] }],['tap',2,{ obj:'gear', times:1, p:[1.7,-0.5,3.9], f:[-0.6,0.75,-0.1], n:[-0.3,0.75,-0.6], pose:'cup', ref:'heel', back:[1.0,-0.35,0.7], rr:[-0.16,0,0], pp:[0,0.22,0], snd:'clack' }],
+        ['push',2.35,{ obj:'gog', both:1, p:[2.9,5.0,3.3], dn:0.6, f:[-0.55,0.8,-0.2], n:[-0.5,-0.2,-0.85], pose:'pinch', ref:'pin', tp:[1.6,6.4,4.6] }]], c:['nod',{ a:0.26, wink:1 }], gait:'stomp', liz:1 },
+    // regal: the afro patted into its round, the crown lifted, trued and set level
+    kingJr:{ arm:{ cf:[[0.84,GOLD,1.14]] }, hair:['neo-tuft'], hp:[0,4.6,-1.4], hat:['dkj-crown'], tp:[0.3,8.0,-1.3], W:14.5,
+      m:[['pat',0,{ az:1.0, el:0.62 }],['crown',2,{ p:[1.9,8.6,-0.6], up:1.5, tilt:0.2, f:[-0.55,0.8,-0.05], n:[-0.75,-0.25,-0.6], snd:'pat' }]], c:['chin',{ wink:0 }], tg:[1.3,10.9,0.6], gait:'regal' },
+    // the surfer: the straw hat knocked back on, the pukas laid flat, and a shaka for the glass
+    chadJr:{ arm:{ cf:[[0.84,'#8a5a34',1.14]] }, hair:['neo-tuft'], hat:['chj-hat'], tp:[0,5.5,0.1], gear:['chj-puka','chj-pineapple'], gp:[0,4.6,-3.6], W:14,
+      m:[['crown',0,{ p:[3.9,5.75,1.4], up:1.0, tilt:0.3, sq:0.05, snd:'pat' }],['chain',2,{ w:1.9, y:0.55, z:3.2, flash:0.4 }]], c:['sign',{ pose:'shaka', sd:1, p:[5.0,3.4,4.0], kf:[0.3,0.95,0] }], gait:'surf' },
+    // no hurry: the tam tugged down snug, the locks drawn out and let fall, one slow nod
+    rastaJr:{ arm:{ cf:[[0.84,'#1f8a3a',1.14]] }, hair:['neo-tuft'], hp:[0,5.2,-0.6], hat:['wij-tam'], tp:[0,5.4,-0.3], W:14.5,
+      m:[['crown',0,{ p:[3.9,6.2,1.5], up:0.7, tilt:0.12, snd:'pat' }],['stroke',2,{ obj:'hair', pts:[[3.7,3.6,2.3],[4.2,2.0,2.3],[4.4,0.2,2.1],[4.4,-1.6,1.8]], n:[-0.75,0,-0.65], sx:[1.04,1.08,1] }]], c:['nod',{ a:0.24, fc:'calm' }], gait:'groove' },
+    // the funk: the braids swept off his face, the butterfly collar snapped up, one finger to the mirror ball
+    rickJr:{ arm:{ sl:['#c81eb4',0.94,1.3], cf:[[0.94,GOLD,1.36]] }, hair:['neo-tuft'], hp:[0,5.6,-0.6], gear:['rkj-collar'], gp:[0,3.4,-4.8], shd:['rkj-shades'], shdP:[0,6.2,1.0], W:14.5,
+      m:[['slick',0,{ sd:-1, a:[0.45,0.75], b:[1.15,0.2], f:[-0.5,0.85,0.1], d:0.9, hair:0.7 }],['slick',0.95,{ sd:1, a:[0.45,0.75], b:[1.15,0.2], f:[-0.5,0.85,0.1], d:0.7, hair:0.7 }],['pop',2,{ p:[4.3,2.5,-0.6], sx:[1.3,1.35,1.2], lift:[0,0.3,1.2], keep:0.6 }]], c:['sign',{ pose:'point', sd:-1, p:[4.6,6.2,3.0], f:[0.25,0.95,0], n:[0.2,0,0.95], tp:[1.0,2.2,5.4] }], gait:'hips' },
+    // proud: the sombrero up, round and down; then the moustache, a tip in each hand
+    juanJr:{ arm:{ cf:[[0.88,'#fbf8f0',1.5,1.0],[0.93,'#d8382a',1.5]] }, hat:['jj-hat'], tp:[0,5.7,-0.1], gear:['jj-moustache'], gp:[0,2.7,4.4], W:16.5,
+      m:[['crown',0,{ p:[5.0,6.3,1.6], up:1.5, tilt:0.16 }],['twirl',2,{ p:[4.5,3.6,1.6], up:0.6 }]], c:['nod',{ a:0.2, wink:1 }], gait:'puff' },
+    // the lowrider: a palm over the bandana, then the other; the shades sent home; the chin goes up
+    choloJr:{ arm:{ cf:[[0.82,'#2e4f80',1.18],[0.87,'#8cbcea',1.12]] }, hair:['neo-tuft'], gear:['pj-shades'], gp:[0,3.8,2.0],
+      m:[['slick',0,{ sd:-1, a:[0.4,0.8], b:[1.25,0.75], f:[-0.75,0.6,0], d:0.85, press:0.12 }],['slick',0.95,{ sd:1, a:[0.4,0.8], b:[1.25,0.75], f:[-0.75,0.6,0], d:0.7, press:0.12 }],['push',2,{ p:[0.3,3.7,5.9], dn:0.7 }]], c:['chin',{ wink:0 }], gait:'low' },
+    // deadpan: both hands down the great beard, the goggles trued, one nod
+    vikingJr:{ arm:{ cf:[[0.68,'#6b3f22',1.3,1.4],[0.8,'#6b3f22',1.3,1.2]], studs:[0.74,'#e0b048',1.36] }, hair:['vkj-beard'], hp:[0,2.6,2.4], gear:['vkj-goggles'], gp:[0,4.0,4.2], f0:'hmm', f1:'hmm', f3:'hmm',
+      m:[['stroke',0,{ obj:'hair', pts:[[2.3,1.3,4.6],[1.9,0.0,4.7],[1.4,-1.3,4.5],[0.9,-2.5,4.1]], sx:[0.9,1.16,1] }],['push',2,{ both:1, p:[2.5,4.4,4.6], dn:0.55, pose:'pinch', ref:'pin', f:[-0.55,0.8,-0.2], n:[-0.5,-0.2,-0.85], tp:[1.2,5.2,5.6] }]], c:['nod',{ a:0.24, fc:'hmm' }], gait:'still' },
+    // the hero: the quiff swept up in one, the garland laid straight, the look
+    desiJr:{ arm:{ sl:['#2348a8',0.95,1.2], cf:[[0.93,GOLD,1.26]] }, hair:['rvj-quiff','neo-tuft'], hp:[0,5.0,0], hat:['rvj-aviators'], tp:[0.2,7.6,3.0], gear:['rvj-garland','rvj-tassel'], gp:[0,4.4,-4.4],
+      m:[['slick',0,{ sd:-1, a:[0.75,0.55], b:[0.42,1.15], f:[-0.6,0.8,0], d:0.95 }],['pat',1.4,{ one:1, n:1, az:0.9, el:0.8, hair:0.6 }],['chain',2,{ w:2.0, y:0.45, z:3.3, up:0.6, flash:0, ts:2.4 }]], c:['chin',{ eye:1 }], gait:'hero' },
+    // sold: both palms down the slick, the power tie run up to the neck, both barrels
+    wallJr:{ arm:{ sl:['#5f95dc',0.9,1.14], cf:[[0.88,'#fbfbf8',1.24,1.1]] }, hair:['neo-tuft'], hp:[0,4.8,-0.8], gear:['ddj-tie'], gp:[0,0.6,3.0], hide:['ddj-phone'], 
+      m:[['slick',0,{ sd:-1, a:[0.4,0.95], b:[1.25,0.6], f:[-0.6,0.75,0], d:0.85 }],['slick',0.95,{ sd:1, a:[0.4,0.95], b:[1.25,0.6], f:[-0.6,0.75,0], d:0.7 }],['knot',2,{ y:0.0, z:3.7, dn:1.5 }]], c:['sign',{ pose:'gun', sd:-1, p:[4.6,2.9,4.6], twice:1, snd:'tick' }], gait:'strut' },
+    // composed: a whisker drawn out in each hand, the kabuto lifted and set, the bow
+    ryuKenjiJr:{ arm:{ sl:['#24356b',0.34,1.9], cf:[[0.33,'#f4f1e8',1.9]] }, hat:['ryj-kabuto'], tp:[0,5.0,0], gear:['ryj-whiskers'], gp:[0,2.0,4.4], W:15.5, f0:'calm', f1:'hmm', f3:'calm',
+      m:[['stroke',0,{ obj:'gear', pose:'pinch', ref:'pin', pts:[[1.7,2.0,5.2],[3.2,1.9,4.9],[4.8,1.9,4.2],[6.0,2.1,3.4]], f:[-0.7,0.6,-0.2], n:[-0.2,-0.3,-0.9], sx:[1.1,1.0,1], off:0.4 }],['crown',2,{ p:[4.0,4.9,1.5], up:0.9, tilt:0.1, snd:'clack' }]], c:['bow',{}], gait:'still' },
+    // the cartridge: the same crown on a taller man
+    kingShot:{ arm:{ sl:['#c4183a',0.24,1.7], cf:[[0.25,GOLD,1.6]] }, sh:[3.0,-2.4,0.6], hair:['neo-tuft'], hp:[0,4.6,-1.4], hat:['dkj-crown'], tp:[0.3,8.0,-1.3], W:15.5, H:21, ay:10.2,
+      m:[['pat',0,{ az:1.0, el:0.62 }],['crown',2,{ p:[1.9,8.6,-0.6], up:1.5, tilt:0.2, f:[-0.55,0.8,-0.05], n:[-0.75,-0.25,-0.6], snd:'pat' }]], c:['chin',{ eye:1 }], tg:[1.3,10.9,0.6], gait:'regal' },
+    // the birds: the crest combed (it is Tony's), or slicked
+    tonyGull:{ arm:{ cf:[[0.87,GOLD,1.12]] }, hair:['neo-tuft'], hp:[0,5.4,-0.8], gear:['tony-chain','tony-horn','tony-medal'], gp:[0,4.6,-3.9],
+      m:[['comb',0,{}],['pat',1.5,{ one:1, n:1, az:0.95, el:0.95, hair:0.8 }],['chain',2,{ w:1.9, y:0.4, z:3.0 }]], c:['chin',{ eye:1 }], gait:'strut' },
+    vinnyCorvo:{ arm:{ cf:[[0.86,'#d8202c',1.14]] }, hair:['neo-tuft'], hp:[0,5.4,-0.8], gear:['vinny-token'], gp:[1.9,2.2,4.8],
+      m:[['slick',0,{ sd:-1, a:[1.2,0.5], b:[0.5,1.15], f:[-0.5,0.85,0], d:0.85 }],['slick',0.95,{ sd:1, a:[1.2,0.5], b:[0.5,1.15], f:[-0.5,0.85,0], d:0.7 }],['tap',2,{ sd:1, p:[2.5,2.5,5.0], times:2, rr:[0,0.9,0], pp:[0,0,0], snd:'tick', tp:[2.1,3.0,5.6] }]], c:['nod',{ wink:1 }], gait:'strut' },
+    // two fingers along the brim and a dip of it; the bandana's knot; a squint
+    outlawJr:{ arm:{ cf:[[0.84,'#9a6232',1.36,1.5],[0.76,'#5e3a1c',1.36]] }, hat:['rmj-hat'], tp:[0,5.2,-0.3], gear:['rmj-knot'], gp:[0,1.4,3.3], W:14, f0:'sly',
+      m:[['brim',0,{ sd:-1, pts:[[4.6,5.7,2.2],[3.6,5.5,3.7],[2.4,5.35,4.7],[1.2,5.3,5.3]] }],['knot',2,{ y:0.95, z:4.0, dn:1.1 }]], c:['nod',{ a:0.2, fc:'sly', wink:1 }], gait:'sway' },
+    // the straw hat shoved up and set, both hands through the beard, a wink round the wheat
+    hillbillyJr:{ arm:{ sl:['#c23a2c',0.86,1.16], cf:[[0.86,'#7a1c12',1.16]] }, hair:['neo-tuft'], hat:['clj-hat'], tp:[0,5.3,-0.3], gear:['clj-stalk'], gp:[1.1,2.5,4.6], W:14.5,
+      m:[['crown',0,{ p:[4.3,5.4,1.8], up:1.1, tilt:0.3, snd:'pat' }],['stroke',2,{ obj:'gear', pts:[[2.7,1.9,4.3],[2.1,0.8,4.6],[1.4,0.0,4.4],[0.8,-0.6,4.0]], n:[-0.45,0.35,-0.85], sx:[1,1,1], rr:[0,0,0.35] }]], c:['nod',{ wink:1, a:0.24 }], gait:'bounce' },
+    // the flat top checked for level, the cans settled, a look over the visor
+    kasiJr:{ arm:{ cf:[[0.84,'#141414',1.16],[0.88,'#c8202e',1.12],[0.92,'#13803a',1.1]] }, hair:['neo-tuft'], hp:[0,5.0,-0.6], gear:['kj-cans'], gp:[0,2.0,-3.0], vis:['kj-shades'], visP:[0,4.0,3.0], H:16,
+      m:[['tap',0,{ obj:'hair', sd:-1, pose:'flat', ref:'palm', p:[1.0,8.75,0.9], f:[-0.98,0.12,0.1], n:[0.05,-0.98,-0.18], back:[0.2,1.0,0.2], times:2, st:0.5, rr:[0,0,0], pp:[0,0,0], ss:[1.07,0.86,1.07], snd:'pat', eb:[1.6,0.6,0] }],['pop',2,{ p:[3.6,1.2,1.4], up:0.7, sx:[1.06,1.06,1], lift:[0,0.3,0], pose:'cup' }]], c:['chin',{ eye:1 }], gait:'bounce',
+      ex(B,G){ if(G.vis){ G.vis.k(4.0,{}); G.vis.k(4.7,{ p:[0,-0.95,0.25], r:[0.1,0,0] }); G.vis.k(5.55,{ p:[0,-0.95,0.25], r:[0.1,0,0] }); G.vis.k(5.9,{}); } } },
+    // both palms up the mohawk to a point; the safety pin flicked; OI
+    punkJr:{ arm:{ cf:[[0.84,'#1c1a22',1.32,1.0]], studs:[0.84,'#e2e6ec',1.38] }, hair:['spj-mohawk'], hp:[0,5.4,-1.0], gear:['spj-ears'], gp:[0,3.4,0.2], H:16, f3:'sly',
+      m:[['fin',0,{ x0:2.3, x1:0.9, y0:6.2, y1:9.6, z:1.6 }],['tap',2,{ sd:1, p:[4.1,1.6,1.0], f:[-0.6,0.75,-0.1], n:[-0.5,0,-0.85], times:2, rr:[0,0.12,0], tp:[4.0,1.2,1.6], snd:'tick' }]], c:['chin',{ wink:0 }], gait:'stomp' },
+    // never hurries: one tail of the shemagh over his shoulder, a hand down the beard, serene
+    sheikhJr:{ arm:{ sl:['#f4efe4',0.92,1.3], cf:[[0.91,'#f0c040',1.32]] }, hair:['skj-shemagh'], hp:[0,5.6,-1.0], W:14.5, f1:'calm', f3:'calm',
+      m:[['stroke',0,{ obj:'hair', one:-1, pose:'pinch', ref:'pin', pts:[[4.3,0.7,2.6],[4.9,2.2,3.2],[5.3,4.4,2.4],[4.8,6.0,0.4]], f:[-0.45,0.85,-0.2], n:[-0.6,0,-0.8], sx:[1.03,1.03,1], rr:[0,0.05,0.04] }],['stroke',2,{ one:1, pts:[[1.6,1.7,4.9],[1.1,0.9,4.9],[0.6,0.2,4.6],[0.2,-0.5,4.1]], f:[-0.8,0.5,-0.1], n:[-0.1,0.4,-0.9] }]], c:['nod',{ a:0.2, fc:'calm' }], gait:'regal' },
+    // the cap squared, the white beard smoothed, and a salute off the peak
+    sailorJr:{ arm:{ sl:['#26345f',0.92,1.2], cf:[[0.86,'#f2c64a',1.22],[0.91,'#f2c64a',1.26]] }, hat:['sj-cap'], tp:[0,5.2,-0.4],
+      m:[['crown',0,{ p:[2.9,5.6,2.0], up:1.0, tilt:0.24, snd:'pat' }],['stroke',2,{ pts:[[2.6,1.8,4.4],[2.0,0.8,4.7],[1.4,0.0,4.5],[0.8,-0.5,4.1]], n:[-0.45,0.35,-0.85] }]], c:['sign',{ pose:'two', sd:-1, p:[3.4,5.2,4.3], f:[-0.7,0.7,-0.1], n:[0.2,0.15,-0.95], kf:[0.1,0.95,0.3] }], gait:'sway' },
+    // the kabuto lifted and set, a thumb to the crescent till it shines, the bow
+    samuraiJr:{ arm:{ sl:['#27355f',0.34,1.9], cf:[[0.33,'#f4f1e8',1.9]] }, hat:['ktj-kabuto'], tp:[0,5.0,0], W:14.5, f0:'calm', f1:'hmm', f3:'calm',
+      m:[['crown',0,{ p:[4.3,4.7,1.6], up:0.9, tilt:0.1, snd:'clack' }],['tap',2,{ obj:'hat', sd:-1, pose:'thumb', ref:'thumb', p:[0.9,7.7,3.2], f:[-0.6,0.75,-0.2], n:[-0.3,0,-0.95], times:2, st:0.5, back:[0.5,0.7,0.2], rr:[0,0,0], pp:[0,0,0], snd:'squeak', tp:[-1.4,8.9,3.2] }]], c:['bow',{}], gait:'march' },
+    // promoted: the parting laid flat, the glasses seated with two fingers, ticked off
+    parkExecJr:{ arm:{ sl:['#1d2740',0.9,1.14], cf:[[0.92,'#dbe6f4',1.14,0.8]] }, hair:['pxj-hair'], hp:[0,4.9,-0.6], gear:['pxj-glasses'], gp:[0,3.4,2.0],
+      m:[['slick',0,{ sd:-1, a:[0.35,0.95], b:[1.25,0.6], f:[-0.6,0.75,0], d:0.85 }],['pat',1.3,{ one:1, n:1, az:0.9, el:0.75, hair:0.6 }],['push',2,{ p:[0.2,3.8,5.7], dn:0.5, pose:'two', ref:'tips' }]], c:['nod',{ a:0.3 }], gait:'march' },
+    // the long moustache drawn down through finger and thumb; the red knob trued; a slow nod
+    weiLongJr:{ arm:{ sl:['#cf2e2e',0.88,1.2], cf:[[0.88,'#141017',1.2]] }, hat:['wlj-cap'], tp:[0,5.0,-0.6], f0:'calm', f1:'hmm', f3:'calm',
+      m:[['stroke',0,{ pose:'pinch', ref:'pin', pts:[[1.0,2.3,5.4],[1.5,1.5,5.2],[1.8,0.5,4.9],[1.9,-0.6,4.5]], f:[-0.6,0.7,-0.2], n:[-0.3,-0.1,-0.95] }],['crown',2,{ one:-1, p:[0.45,7.5,-0.5], up:0.6, tilt:0, f:[-0.75,-0.3,-0.2], n:[-0.1,-0.5,-0.85], eb:[2.2,1.2,0], sq:0.04, snd:'pat' }]], c:['nod',{ a:0.26, fc:'calm' }], gait:'sway' },
+    // never rattled: two fingers along the flat brim, the aviators up, a nod you could miss
+    rayBegay:{ arm:{ sl:['#6a1838',0.88,1.16], cf:[[0.87,'#3e0b22',1.18],[0.95,'#dfe3ea',1.08]] }, hat:['rbj-hat'], tp:[0,5.2,-0.2], gear:['rbj-shades'], gp:[0,4.0,2.0], W:14, f0:'sly',
+      m:[['brim',0,{ sd:-1, pts:[[4.6,5.5,2.4],[3.6,5.4,3.9],[2.4,5.3,5.0],[1.2,5.25,5.6]], tip:0.1 }],['push',2,{ p:[0.2,3.9,5.8], dn:0.55 }]], c:['nod',{ a:0.18, fc:'sly' }], gait:'sway' },
+    // the big man: the fila tipped just so, the coral lifted and laid, all teeth
+    naijaJr:{ arm:{ sl:['#4028c8',0.5,2.0], cf:[[0.49,'#f6c844',2.0]] }, hat:['ntj-fila'], tp:[0,5.4,-0.8], gear:['ntj-coral','ntj-tag'], gp:[0,4.6,-3.8], W:14.5, H:16,
+      m:[['crown',0,{ p:[2.5,6.1,1.2], up:0.9, tilt:0.3, snd:'pat' }],['chain',2,{ w:2.0, y:0.3, z:3.2, flash:0.5 }]], c:['chin',{ eye:1 }], gait:'strut' },
+    // proud: the otter cap squared, both braids drawn down, the nod
+    migizi:{ arm:{ sl:['#e6c88e',0.72,1.2], cf:[[0.8,'#f6f1e6',1.4,1.2],[0.73,'#e2332b',1.36],[0.89,'#e2332b',1.46]] }, hat:['mgz-cap'], tp:[0,5.5,-1.1], H:16,
+      m:[['crown',0,{ p:[2.8,6.1,1.4], up:0.8, tilt:0.14, snd:'pat' }],['stroke',2,{ pose:'cup', pts:[[3.5,1.6,2.4],[3.7,0.2,2.6],[3.7,-1.2,2.5],[3.5,-2.4,2.2]], n:[-0.5,0,-0.86] }]], c:['nod',{ a:0.26, wink:0 }], gait:'groove' },
+    // regal: both lappets of the nemes smoothed; the cobra on his brow gets a pat on the head
+    pharaoh:{ arm:{ cf:[[0.28,'#f4b82e',1.24,1.0],[0.82,'#1b3fb4',1.2,1.0],[0.88,'#f4b82e',1.26]] }, hair:['pha-nemes'], hp:[0,5.0,-1.0], gear:['pha-uraeus'], gp:[0,6.5,1.7], W:15, f1:'calm', f3:'calm',
+      m:[['stroke',0,{ obj:'hair', pts:[[4.6,3.6,2.6],[5.0,2.2,2.9],[5.1,0.7,2.9],[4.8,-0.8,2.6]], n:[-0.55,0,-0.85], sx:[0.98,1.05,1] }],['tap',2,{ sd:-1, pose:'point', p:[0.35,9.0,2.6], f:[-0.75,0.1,-0.1], n:[0,-0.85,-0.5], back:[0.5,0.8,0.1], times:2, rr:[0.18,0,0], pp:[0,-0.12,0], ss:[1.08,0.88,1.08], snd:'pat', eb:[1.8,1.0,0], tp:[0.2,8.9,3.6] }]], c:['chin',{ wink:0 }], gait:'regal' },
+    // few words: the crest smoothed front to back, the helmet knocked down onto his head, one nod
+    spartan:{ arm:{ cf:[[0.64,'#c08a3a',1.3],[0.76,'#7a4722',1.24,1.8],[0.89,'#c08a3a',1.3]] }, hair:['neo-tuft'], hp:[0,5.0,-3.0], hat:['spa-helmet'], tp:[0,5.0,0], f0:'hmm', f1:'hmm', f3:'hmm',
+      m:[['fin',0,{ obj:null, x0:1.5, x1:1.1, y0:6.4, y1:8.6, z:1.8 }],['crown',2,{ p:[3.9,3.9,2.4], up:0.8, tilt:0.06, snd:'clack', sq:0.1 }]], c:['nod',{ a:0.34, fc:'hmm' }], gait:'march' },
+    // a very good mood: the fur brim squared, a hand down the beard, and the laugh
+    khan:{ arm:{ sl:['#1d4aa8',0.9,1.24], cf:[[0.84,'#3a281c',1.44],[0.9,'#d8c8ac',1.5]] }, hat:['khn-hat'], tp:[0,5.3,-0.8], W:14.5, H:16,
+      m:[['crown',0,{ p:[4.0,6.0,1.8], up:1.0, tilt:0.2, snd:'pat' }],['stroke',2,{ one:-1, pts:[[1.5,1.8,4.9],[1.0,1.0,4.9],[0.5,0.2,4.6],[0.2,-0.5,4.1]], f:[-0.8,0.5,-0.1], n:[-0.1,0.4,-0.9] }]], c:['nod',{ a:0.26, wink:1 }], gait:'puff' },
+    // he knows: the quiff raked back, the collar snapped up, a pinch of a heart
+    junseo:{ arm:{ sl:['#f4f2ee',0.9,1.18], cf:[[0.84,'#1a181e',1.24],[0.9,'#1a181e',1.26]] }, hair:['neo-tuft'], hp:[-0.8,5.4,-0.4], gear:['kwn-jacket'], gp:[0,2.8,-4.6], H:16,
+      m:[['slick',0,{ sd:-1, a:[0.5,0.55], b:[0.75,1.15], f:[-0.45,0.88,0], d:0.95 }],['pop',2,{ p:[3.8,2.2,-0.4], sx:[1.14,1.16,1.1], lift:[0,0.35,0.7], keep:0.6 }]], c:['sign',{ pose:'pinch', sd:1, p:[4.5,3.2,4.6], f:[-0.05,1,0], n:[0,0,1], tp:[4.6,5.0,5.2] }], gait:'hips' },
+    // the stallion: the mane swept off his brow, the horseshoe up and kissed with light, the wink
+    latinJr:{ arm:{ cf:[[0.84,'#f6eedf',1.2,0.9]] }, hair:['neo-tuft'], hp:[0,5.2,-1.2], gear:['lsj-chain','lsj-shoe'], gp:[0,4.6,-3.4], crl:['lsj-curl'], crlP:[-0.4,6.0,2.7], W:14,
+      m:[['slick',0,{ sd:-1, a:[0.4,0.75], b:[1.2,0.55], f:[-0.6,0.78,0], d:0.9 }],['slick',0.95,{ sd:1, a:[0.4,0.75], b:[1.2,0.55], f:[-0.6,0.78,0], d:0.7 }],['chain',2,{ w:1.7, y:0.35, z:3.0, up:0.85 }]], c:['chin',{ eye:1 }], tg:[1.1,2.4,5.4], gait:'hips' },
+    // the template: his tuft patted flat; it gets up again; he lets it
+    neoProto:{ hair:['neo-tuft'], hp:[0,5.6,0.6], m:[['tap',0,{ obj:'hair', sd:-1, pose:'cup', ref:'palm', p:[0.4,7.2,0.6], f:[-0.9,0.2,0], n:[0.1,-0.95,-0.2], back:[0.3,1.0,0.2], times:2, st:0.75, rr:[0,0,0], pp:[0,0,0], ss:[1.18,0.55,1.18], snd:'pat', eb:[1.6,0.6,0] }],['pat',2,{ az:1.1, el:0.35, n:2, hair:0 }]], c:['nod',{ wink:1 }], gait:'bounce' },
+  };
+  SCORE.ryuDragonJr=SCORE.ryuKenjiJr; SCORE.chadDragonJr=SCORE.chadJr; SCORE.rastaDragonJr=SCORE.rastaJr; SCORE.tonyDragonJr=Object.assign({},SCORE.tonyGull,{ hair:['neo-tuft','tdj-horns'] });   // (the dragons of the Neo cast are the same men)
+  SCORE.any={ arm:{}, hair:null, gear:null, m:[['pat',0,{ az:0.8, el:0.95 }],['pop',2,{ p:[3.3,1.1,1.6] }]], c:['chin',{}], gait:'strut' };
+  const rowOf=id=>SCORE[id]||SCORE.any;
+
+  /* ---- the small sounds, under the song: the game's own synthesis, on a noise of its own */
+  let NB=null; function noise(){ if(NB && NB.sampleRate===actx.sampleRate) return NB; NB=actx.createBuffer(1,(actx.sampleRate*0.5)|0,actx.sampleRate); const d=NB.getChannelData(0); let s=7121; for(let i=0;i<d.length;i++){ s=(s*16807)%2147483647; d[i]=s/1073741823.5-1; } return NB; }
+  function hiss(t,dur,v,f0,f1,q,type){ const n=actx.createBufferSource(); n.buffer=noise(); const f=actx.createBiquadFilter(); f.type=type||'bandpass'; f.Q.value=q||2; f.frequency.setValueAtTime(f0,t); if(f1) f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=actx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+Math.min(0.012,dur*0.3)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); n.connect(f); f.connect(g); g.connect(masterGain); n.start(t); n.stop(t+dur+0.02); }
+  function tone(t,f,dur,v,type,f1){ const o=actx.createOscillator(), g=actx.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+0.02); }
+  const SND={ comb(t,k){ for(let i=0;i<13;i++) hiss(t+i*0.03,0.022,0.13*k*(0.7+0.3*(i%2)),2600+i*190,null,6); }, chain(t,k){ for(const [d,f] of [[0,3120],[0.045,4210],[0.08,3650],[0.13,5030],[0.17,3900]]){ tone(t+d,f,0.09,0.035*k,'triangle'); hiss(t+d,0.03,0.05*k,f*1.3,null,5); } },
+    snap(t,k){ hiss(t,0.05,0.3*k,2300,900,1.2); tone(t,210,0.07,0.16*k,'sine',90); }, thud(t,k){ tone(t,150,0.11,0.24*k,'sine',58); hiss(t,0.05,0.1*k,700,null,1); }, pat(t,k){ hiss(t,0.07,0.16*k,520,300,1); tone(t,130,0.06,0.1*k,'sine',80); }, swish(t,k){ hiss(t,0.22,0.09*k,900,3400,1.4); },
+    tick(t,k){ hiss(t,0.02,0.2*k,3600,null,3); tone(t,1450,0.035,0.06*k,'square'); }, ting(t,k){ tone(t,2637,0.5,0.06*k); tone(t,5274,0.3,0.025*k); tone(t+0.02,3951,0.35,0.02*k); }, boing(t,k){ tone(t,260,0.24,0.09*k,'triangle',520); tone(t+0.04,390,0.18,0.05*k,'sine',610); },
+    squeak(t,k){ tone(t,980,0.09,0.035*k,'triangle',1560); tone(t+0.11,1100,0.09,0.03*k,'triangle',1720); }, spit(t,k){ hiss(t,0.045,0.2*k,4200,1700,1.5); }, clack(t,k){ hiss(t,0.03,0.26*k,2700,null,4); tone(t,720,0.12,0.09*k,'square',430); tone(t+0.012,1830,0.1,0.05*k,'triangle'); hiss(t+0.05,0.03,0.12*k,3300,null,5); },
+    flutter(t,k){ for(let i=0;i<6;i++) hiss(t+i*0.035,0.03,0.1*k,1200,null,2); }, whoosh(t,k){ hiss(t,0.5,0.1*k,300,1500,0.9); }, warm(t,k){ for(const [f,d] of [[261.6,0],[329.6,0.08],[392,0.16],[523.3,0.24]]) tone(t+d,f,1.7-d,0.032*k,'sine'); } };
+  function snd(G,n,k){ if(!G.seen || !SND[n] || typeof actx==='undefined' || !actx || actx.state!=='running' || typeof masterGain==='undefined' || !masterGain) return; try{ SND[n](actx.currentTime+0.005,k==null ? 1 : k); }catch(_){} }
+
+  /* ---- MADE FOR HIM, in the celebration: the row found, the hull measured, the hands and the hoses built, the score compiled.
+     (three draws a random number for the name of everything it makes: from a stream of its own here, not the race's) */
+  function own(f){ const keep=Math.random; Math.random=seededRandom(0x6200d); try{ return f(); } finally { Math.random=keep; } }
+  function named(top, names){ const L=[]; for(const n of names||[]){ const o=top.getObjectByName(n); if(!o) continue; L.push(o); if(o.isMesh && o.parent) for(const q of o.parent.children) if(q!==o && q.isMesh && q.userData.isOutline && q.geometry===o.geometry) L.push(q); } return L; }   // (and its ink, where that is a mesh beside it)
+  function meshes(L){ const M=[]; for(const o of L) o.traverse(m=>{ if(m.isMesh && !m.userData.isOutline && m.geometry) M.push(m); }); return M; }
+  function make(G){ own(()=>{
+    const r=G.r, o=r.obj, ud=o.userData, S=ud.neo||null, row=G.row, neck=ud.neck||o; G.S=S; G.neck=neck; G.root=S ? S.rig : neck;
+    const A0=row.arm||{}, skin=S && S.P ? (h=>new T.Color().setHSL(h[0]/360,h[1],h[2]).convertSRGBToLinear().multiplyScalar(S.P.act && r.id==='tonyGuido' ? 0.84 : 1))(S.P.skin) : new T.Color().copy(ud.head && ud.head.material && ud.head.material.color ? ud.head.material.color : new T.Color(0xd8a070)).convertSRGBToLinear();
+    G.style=Object.assign({ skin }, A0, A0.gl ? { gl:dbLin(A0.gl) } : null);
+    const hairO=row.hair ? named(o,row.hair) : [], hatO=named(o,row.hat), gearO=named(o,row.gear);
+    G.hairM=meshes(hairO.concat(hatO)).filter(m=>m.visible); if(!row.hair && !S) G.hairM=meshes([neck]).filter(m=>m.visible && m!==ud.head && !m.isSprite); hull(G);
+    const g=new T.Group(); g.name='gm-rig'; neck.add(g); G.g=g; G.head=trk(9); G.hands={}; G.nud=[]; G.ev=[]; G.faces=[]; G.fl=[]; G.dip=[]; G.tg={ t:9, p:[0,0,0], s:1 };
+    const sh=row.sh||[2.7,HC-0.75,-1.5];
+    G.armM=dbShader(ARM_VS, TONY_PROP_FS, { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); const hg=hoseGeo(G.style); G.junk.push(hg, G.armM);
+    const hm=G.handM=dbShader(HAND_VS, TONY_PROP_FS, { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); G.junk.push(hm);
+    G.arms=[-1,1].map((sd,i)=>{ const U={ uP0:{value:V()}, uP1:{value:V()}, uP2:{value:V()}, uP3:{value:V()}, uUp:{value:V(0,0,1)}, uR:{value:HOSE} }, mt=G.armM.clone(); Object.assign(mt.uniforms,U); G.junk.push(mt); const m=new T.Mesh(hg,mt), h=new T.Mesh(hg,hm);
+      m.name='gm-hose'; h.name='gm-hand'; m.frustumCulled=h.frustumCulled=false; m.visible=h.visible=false; g.add(m); g.add(h); return { sd, U, m, h, T:trk(15), S0:V(sh[0]*sd,sh[1],sh[2]), e:0, eV:0, pose:null, shown:null, pop:0, used:false, t0:99, t1:-99, win:[], lock:-9 }; });
+    { const pg=new T.PlaneGeometry(1,1), tm=tonyTingMat(), t=new T.Mesh(pg,tm); t.name='gm-ting'; t.visible=false; t.renderOrder=3; g.add(t); G.ting=t; G.junk.push(pg,tm); }
+    const B=hands(G), P=(x,d)=>x||d; if(hairO.length) G.hair=B.nudge(hairO.concat(row.hair2 ? named(o,row.hair2) : []),P(row.hp,[0,HC+2.2,-0.6]),row.hw||24,row.hz||0.2); if(hatO.length) G.hat=B.nudge(hatO,P(row.tp,[0,HC+2.6,-0.2]),34,0.55); if(gearO.length) G.gear=B.nudge(gearO,P(row.gp,[0,HC+1.5,-3.8]),30,0.4);
+    for(const k in row) if(Array.isArray(row[k]) && typeof row[k][0]==='string' && !['hair','hair2','hat','gear','c'].includes(k) && k!=='hide'){ const L=named(o,row[k]); if(L.length) G[k]=B.nudge(L,P(row[k+'P'],[0,HC,0]),30,0.45); }
+    // the score, in counts: the gestures, the look, and between them the way his head and his eyes go with his hands
+    const N=G.N, obj=q=>{ if(q && typeof q.obj==='string') return Object.assign({},q,{ obj:G[q.obj]||null }); return q; };
+    B.hd(-0.8,Z9); if(row.hd!==0){ B.hd(0,[0.13,0.05,-0.07,0.02,0,-0.02,0,0,0],{}); B.hd(1,[0.05,-0.06,0.08,0,0.04,0.02,0,0,0],{}); if(!row.m.some(q=>q[1]>=2 && (q[0]==='knot' || q[0]==='pop'))){ B.hd(2,[0.16,0.04,-0.03,0.02,0,0,0,0,0],{}); B.hd(3,[-0.05,-0.03,0.05,0,0.05,0,0,0,0],{}); } }
+    B.face(-1,row.f0||'hmm',{ gx:0, gy:0.35 }); B.face(0.1,row.f1||'sly',{ gx:-0.15, gy:0.75 }); B.face(1.8,row.f2||'hmm',{ gx:0, gy:-0.85 }); B.face(3.35,row.f3||'smug',{ gx:0, gy:-0.1 });
+    const from=G.from||0; for(const [mv,t,q] of row.m){ if(t<from-1e-6) continue; const F=MOVE[mv]; for(const a of G.arms) a.lock=a.t1>-90 ? a.t1+0.08 : -9; F(B,t,obj(q)||{}); }
+    { const [lk,q]=row.c; for(const a of G.arms) a.lock=-9; LOOK[lk](B,4,N-4,q||{}); if(row.tg) B.ting(4.35,row.tg,3.2), B.snd(4.35,'ting',0.7); }
+    if(row.ex) row.ex(B,G); if(row.liz) lizard(B,G);
+    fin(G.head); for(const q of G.nud) fin(q.T); for(const a of G.arms){ fin(a.T); const K=a.T.k; let w=null; for(const q of K){ if(!w || q.t-w[1]>1.05) a.win.push(w=[q.t,q.t]); else w[1]=q.t; } }
+    // his faces: his kit's own version of each, with the eyes where they are wanted
+    if(S) for(const f of G.faces){ const a=new Float32Array(S.EV[f.name]||S.EV.rest); for(const k in f.ov||{}) a[DBF_I[k]]=f.ov[k]; f.a=a; }
+    // his kit's own arms stand aside while these are out
+    G.hide=[]; neck.traverse(q=>{ if(q!==g && q.parent!==g && /(^|-)(arm|hand|glove|reach)s?(-|$)/.test(q.name||'')) G.hide.push([q,q.visible]); }); for(const q of named(o,row.hide)) G.hide.push([q,q.visible]);
+    G.made=true; }); }
+  function lizard(B,G){ const o=G.r.obj, f=named(o,['sdg-frill'])[0]; if(!f) return; const X=B.nudge([f],[f.position.x,f.position.y,f.position.z],20,0.25); for(const [t,k] of [[2.7,1],[3.2,0.5],[3.6,1.25]]) X.k(t-0.18,{ s:[1,1,1] }), X.k(t,{ s:[1+0.9*k,1+0.9*k,1], r:[0,0,0.2*(k>0.6?1:-1)] }); X.k(4.2,{}); B.snd(2.7,'flutter',0.7); B.snd(3.6,'flutter',0.9); }
+
+  /* ---- EVERY FRAME. before / after stand either side of his kit's own tick: what this moved last frame is put back where the
+     kit had it, the kit has its say, and the gesture is laid on top */
+  function before(G){ for(const N of G.nud) for(let i=0;i<N.L.length;i++){ const o=N.L[i], q=N.sv[i]; if(!q.on) continue; if(o.position.equals(q.op)) o.position.copy(q.p); if(o.quaternion.equals(q.oq)) o.quaternion.copy(q.q); if(o.scale.equals(q.os)) o.scale.copy(q.s); q.on=false; } }
+  function act(G, c){ if(!G.made || G.ph<2) return; const c0=G.c, h=ev(G.head,c0), k=G.still ? 0.4 : 1; if(G.ph===2){ c.hp+=h[0]*k; c.hy+=h[1]*k; c.hr+=h[2]*k; c.sq+=h[3]*k; c.dy+=h[4]*k; c.br+=h[5]*k; c.bw+=h[6]*k; c.by+=h[7]*k; c.bp+=h[8]*k; }
+    for(const [t,a] of G.dip){ const x=c0-t; if(x>-0.06 && x<0.9) c.sq+=a*k*(x<0 ? (x+0.06)/0.06 : Math.exp(-x*7)*Math.cos(x*11)); } c.calm=Math.max(c.calm, G.ph===2 ? 0.55 : 0.2); }
+  function face(G,S,X){ if(!G.made || G.ph<2) return; const L=G.faces; let f=null; for(const q of L) if(q.t<=G.c) f=q; if(!f || !f.a) return; S.next=null; if(G.fcur!==f){ G.fcur=f; S.FT.set(f.a); S.cur=f.name; S.want='gm'; X.cur=f.name; } }
+  function hullPush(G,U,far){   // the hose held outside him: where a point of it is inside, its two middle handles are moved out
+    const p0=U.uP0.value, p1=U.uP1.value, p2=U.uP2.value, p3=U.uP3.value; for(let it=0;it<3;it++) for(let i=1;i<7;i++){ const t=0.12+i*0.115, u=1-t, b0=u*u*u, b1=3*u*u*t, b2=3*u*t*t, b3=t*t*t; _a.set(0,0,0).addScaledVector(p0,b0).addScaledVector(p1,b1).addScaledVector(p2,b2).addScaledVector(p3,b3); _a.y-=HC;
+        const r=_a.length(); if(r<1e-3) continue; const need=hAt(t<0.3 ? G.hull0 : G.hull, Math.atan2(_a.x,_a.z), Math.asin(cl(_a.y/r,-1,1)))+0.62*(t<0.3 ? (t-0.12)/0.18 : 1), pen=need-r; if(pen<=0) continue; const q=pen/r/(b1*b1+b2*b2)*far; p1.addScaledVector(_a,b1*q); p2.addScaledVector(_a,b2*q*0.8); } }
+  function limb(G,A,c,dt){
+    let want=0; if(G.ph===2) for(const w of A.win) if(c>=w[0]-0.12 && c<w[1]-0.04) want=1; if(!A.used) want=0;
+    for(let n=Math.max(1,Math.ceil(dt/0.016)),i=0;i<n;i++){ const st=dt/n; A.eV+=(want-A.e)*230*st-A.eV*(want ? 21 : 28)*st; A.e=Math.max(0,A.e+A.eV*st); } const e=Math.min(1.12,A.e), e1=Math.min(1,e), on=e>0.02; A.m.visible=A.h.visible=on && !!A.shown; if(!on && A.shown && !want){ A.shown=null; return; } if(!on) return;
+    const v=ev(A.T,c), K=A.T.k, i=A.T.i, a=K[i], b=K[Math.min(i+1,K.length-1)], pose=(b.t>a.t && (c-a.t)/(b.t-a.t)>0.3) ? b.pose : a.pose; if(pose!==A.shown){ if(A.shown) A.pop=1; A.shown=pose; A.h.geometry=G.hands[pose].geo[A.sd<0 ? 0 : 1]; A.m.visible=A.h.visible=true; } A.pop=Math.max(0,A.pop-dt*7);
+    _F.set(v[3],v[4],v[5]).normalize(); _N.set(v[6],v[7],v[8]); _N.addScaledVector(_F,-_N.dot(_F)).normalize(); _X.crossVectors(_F,_N); const hk=HOSE*(G.hk||1), sg=A.sd<0 ? 1 : -1, U=A.U, P0=U.uP0.value.copy(A.S0), P3=U.uP3.value;
+    P3.set(v[0],v[1],v[2]).addScaledVector(_X,-v[9]*sg*hk).addScaledVector(_F,-v[10]*hk).addScaledVector(_N,-v[11]*hk); P3.y=Math.max(P3.y,-1.15); if(e1<1) P3.lerp(P0,1-e1); const d=P3.distanceTo(P0), out=A.sd;
+    U.uP2.value.copy(P3).addScaledVector(_F,-cl(0.36*d,0.6,2.3)); U.uP1.value.set(P0.x+out*(1.5+0.34*d)*e1+v[12]*e1, P0.y+(-0.9+0.12*(P3.y-P0.y))*e1+v[13]*e1, P0.z+(0.9+0.2*(P3.z-P0.z))*e1+v[14]*e1); if(e1>0.5) hullPush(G,U,(e1-0.5)*2); const lo=-1.7; if(U.uP1.value.y<lo) U.uP1.value.y=lo; if(U.uP2.value.y<lo) U.uP2.value.y=lo;   // (and never into the road)
+   
+    U.uR.value=HOSE*(0.25+0.75*e); _a.copy(U.uP1.value).sub(P0); _b.copy(P3).sub(P0); _a.cross(_b); if(_a.lengthSq()>1e-4) U.uUp.value.copy(_a.normalize());
+    _m.makeBasis(_X,_F,_N); A.h.quaternion.setFromRotationMatrix(_m); A.h.position.copy(P3); A.h.scale.setScalar(hk*(0.3+0.7*e)*(1+0.2*A.pop*A.pop)); }
+  function after(G,o,S,now,dt){
+    if(!G.made) return; const c=G.c, g=G.g; if(S && S.rig){ g.position.copy(S.rig.position); g.scale.copy(S.rig.scale); }
+    if(!S && G.ph===2 && o.userData.neck){ const h=ev(G.head,c), k=G.still ? 0.4 : 1, nk=o.userData.neck; _eu.set(h[0]*k,h[1]*k,h[2]*k,'YXZ'); _q.setFromEuler(_eu); nk.quaternion.multiply(_q); _a.set(0,HC,-1); _b.copy(_a).applyQuaternion(_q); _a.sub(_b); nk.position.add(_a.applyQuaternion(nk.quaternion)); o.position.y+=h[7]*k; if(G.wink!=null) G.r._lk && (G.r._lk.wk=Math.max(G.r._lk.wk||0,0.1)); }
+    // what answers the hands
+    let fl=0; if(G.ph>=2) for(const [t,k] of G.fl){ const x=c-t; if(x>0 && x<1.4) fl=Math.max(fl,k*Math.exp(-x*3.2)); }
+    for(const N of G.nud){ const tg=G.ph===2 ? ev(N.T,c) : null, x=N.x, v=N.v, w=N.w, z=N.z, n=Math.max(1,Math.ceil(dt*120)), h=dt/n; let mv=0; for(let j=0;j<9;j++){ const t=tg ? tg[j] : j>5 ? 1 : 0; for(let q=0;q<n;q++){ v[j]+=(w*w*(t-x[j])-2*z*w*v[j])*h; x[j]+=v[j]*h; } mv=Math.max(mv,Math.abs(x[j]-(j>5 ? 1 : 0)),Math.abs(v[j])*0.02); }
+      if(mv<1e-3) continue; const P=N.piv; _q.setFromEuler(_eu.set(x[3],x[4],x[5],'XYZ')); for(let i=0;i<N.L.length;i++){ const b=N.L[i], q=N.sv[i]; q.p.copy(b.position); q.q.copy(b.quaternion); q.s.copy(b.scale); q.on=true;
+        _a.set((b.position.x-P[0])*x[6],(b.position.y-P[1])*x[7],(b.position.z-P[2])*x[8]).applyQuaternion(_q); b.position.set(P[0]+x[0]+_a.x,P[1]+x[1]+_a.y,P[2]+x[2]+_a.z); b.quaternion.premultiply(_q); b.scale.set(b.scale.x*x[6],b.scale.y*x[7],b.scale.z*x[8]); q.op.copy(b.position); q.oq.copy(b.quaternion); q.os.copy(b.scale); } }
+    if(fl>0.01 && G.gear) for(const b of G.gear.N.L){ const u=b.material && b.material.uniforms && b.material.uniforms.uGl; if(u) u.value+=fl; }
+    for(const A of G.arms) limb(G,A,c,dt);
+    { const q=G.tg, t=q.t/0.5, on=G.ph>=2 && t<1; q.t+=dt; G.ting.visible=on; if(on){ const e=Math.pow(Math.sin(Math.PI*cl(t,0,1)),0.8); G.ting.position.set(q.p[0],q.p[1],q.p[2]); G.ting.scale.setScalar(q.s*e+1e-3); G.ting.rotation.z=1.2*t; G.ting.material.uniforms.uK.value=e; if(q.t<dt*1.5 && G.r.you && typeof luxRipple==='function' && q.s>2.9) luxRipple(G.ting.getWorldPosition(_a),0.16,1.0); } }
+    if(G.ph<3 && G.t>G.T.hush+0.3) for(const [q] of G.hide) q.visible=false; else if(G.ph>=3 && !G.shown){ G.shown=true; for(const [q,v] of G.hide) q.visible=v; }
+  }
+
+  /* ---- THE SCENE: 0 the party, 1 the kit gone quiet, 2 the fix-up, 3 down the road, 4 there (the results are up, or a room is
+     still waiting for its people) */
+  function arm(r){ if(!GROOM_ON || r.spectator || !r.obj || r._gm) return; const G=r._gm={ r, t:0, ph:0, on:false, c:-9, row:rowOf(r.id), made:false, seen:!!r.you, still:wlRM(), yaw:0, T:GM_T, junk:[], nud:[], faces:[], ev:[], arms:[], hide:[] };
+    if((TRACKS[selTrack]||{}).nova) G.T=Object.assign({},GM_T,{ hush:3.3, make:3.4, fix:3.7, walk:1.9 });
+    G.mine=!!r.you; G0.list.push(G); G0.live=true; }
+  function start(G,B0,g){ G.ph=2; G.g0=B0; G.gr=g; }
+  function tick(dt){
+    for(let i=G0.list.length-1;i>=0;i--){ const G=G0.list[i], r=G.r; if((state!=='race' && state!=='done') || racers.indexOf(r)<0){ free(G); continue; }
+      if(state==='done' && G.ph<4){ if(G.ph===3) G.ph=4; else { free(G); continue; } }   // (cut short: the results are up)
+      if(state==='race') G.t+=dt; const C=beatOf(), T_=G.T, rate=C.rate>0.35 ? C.rate : 2;
+      if(!G.mine && !G.cue) continue;   // (somebody else won: he waits for your film to look his way, see cue)
+      if(G.ph===0 && G.t>=T_.hush){ G.ph=1; G.on=true; G.yaw=G.mine ? yawFor(r) : 0; const A=r.obj.userData.neo && r.obj.userData.neo.act; if(A){ A.q=null; if(A.cur) A.cur.out=A.cur.out==null ? SIM.manual ? SIM.t : performance.now()/1000 : A.cur.out; } }
+      if(G.ph===1 && !G.made && G.t>=T_.make){ let g=1; for(const q of [0.5,2]) if(Math.abs(Math.log(q/rate/GM_T.count))<Math.abs(Math.log(g/rate/GM_T.count))) g=q; G.gr=g; const d=g/rate; G.N=G.cue ? 6 : d<=0.46 ? 7 : d<=0.62 ? 6.5 : 6; if(T_!==GM_T) G.N=5.5; make(G); }
+      if(G.ph===1 && G.made && G.t>=T_.fix){ const g=G.gr, b=C.beats/g, c0=G.from||0; let n=Math.ceil(b+0.5); G.g0=n-c0; G.ph=2; G.c=b-G.g0; G.ei=0; G.cr=rate/g; }
+      if(G.ph>=2){ const g=G.gr, b=C.beats/g-G.g0, w=G.c+dt*rate/g; if(Math.abs(b-w)>0.3){ G.g0=C.beats/g-w; G.c=w; } else G.c=Math.max(G.c,b); while(G.ei<G.ev.length && G.ev[G.ei].t<=G.c) G.ev[G.ei++].f(); }
+      if(G.ph===2 && G.c>=G.N){ G.ph=G.mine ? 3 : 4; if(G.mine) off(G); }
+      if(G.ph===3){ G.w+=dt; if(G.w>=T_.walk){ G.ph=4; if(state==='race') r._wrapT=NET.on && racers.some(q=>q.remote && !q.finished) ? finWrapWas() : 0; } }   // (a room still waits for its people, and then as long as it always did)
+      if(G.t>GM_T.cap && state==='race' && G.mine && G.ph<4){ G.ph=4; if(!G.egg) off(G); r._wrapT=0; }
+      if(G.ph>=3 && G.egg) eggTick(G,dt); }
+    if(!G0.list.length) G0.live=false; }
+  // which way he stands to the glass: three-quarters on, his face to the side with the room
+  function yawFor(r){ if(MAZE || wlRM()) return 0; return 0.42*((r._gmS=(r.x*13.7+r.z*7.3)%2>0 ? 1 : -1)); }
+  // you lost: your film opens on him, and he is at it (the second half of the score: what he is known for, and the look)
+  function cue(r){ const G=r && r._gm; if(!G || G.cue || G.mine || G.on) return; G.cue=true; G.seen=true; G.from=2; G.t=Math.max(G.t,GM_T.fix+1); G.ph=0; }
+
+  /* ---- OFF TO THE EGG */
+  const EGG={ R:8.6, H:16.5, d:[128,150,112,170,96,190,82] };
+  function eggGeo(){ return new T.SphereGeometry(EGG.R,40,30); }
+  function eggMat(){ return new T.ShaderMaterial({ uniforms:Object.assign(T.UniformsUtils.merge([T.UniformsLib.fog]),{ uT:{value:0}, uK:{value:0} }), fog:false, extensions:{derivatives:true},
+    vertexShader:'varying vec3 vN, vV, vP; void main(){ vP=position; vN=normalize(normalMatrix*normal); vec4 m=modelViewMatrix*vec4(position,1.0); vV=-m.xyz; gl_Position=projectionMatrix*m; }',
+    fragmentShader:`uniform float uT, uK; varying vec3 vN, vV, vP;
+void main(){ vec3 n=normalize(vN), v=normalize(vV); float f=max(dot(n,v),0.0), w=fwidth(f)+1e-4, br=0.5+0.5*sin(uT*2.2);
+  vec3 c=mix(vec3(0.86,0.23,0.07),vec3(1.0,0.46,0.15),smoothstep(0.1,0.5,f)); c=mix(c,vec3(1.0,0.66,0.30),smoothstep(0.52-w,0.52+w,f+0.03*br)); c=mix(c,vec3(1.0,0.83,0.52),smoothstep(0.8-w,0.8+w,f+0.03*br)); c=mix(c,vec3(1.1,1.0,0.8),smoothstep(0.945-w,0.945+w,f+0.025*br));
+  float s=length(vec2((n.x+0.38)*1.7,(n.y-0.5)*1.1)); c=mix(c,vec3(1.5),1.0-smoothstep(0.17-w,0.17+w,s));
+  c*=0.82+0.34*uK; c=mix(vec3(0.25,0.07,0.03),c,smoothstep(0.16-w,0.16+w,f)); gl_FragColor=linearToOutputTexel(vec4(c,1.0)); }` }); }
+  function roadPt(i0,s,out){ const n=SAMP.length; let i=i0, q=s; for(let k=0;k<n;k++){ const j=trackLoop ? (i+1)%n : Math.min(i+1,n-1), a=SAMP[i].p, b=SAMP[j].p, d=Math.hypot(b.x-a.x,b.z-a.z); if(q<=d || j===i){ const u=d>0 ? cl(q/d,0,1) : 0; out.set(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,a.z+(b.z-a.z)*u); out.i=i; out.end=j===i; return out; } q-=d; i=j; } out.copy(SAMP[i].p); out.i=i; return out; }
+  // where: a clear piece of the road ahead, out of the tunnels and away from ramps, with a straight look at it from where he stands
+  function eggSpot(r){ const n=SAMP.length, p=V(), q=V(), i0=r.idx; let best=null, bs=-1e9; const own=(GM_EGG_AT[(TRACKS[selTrack]||{}).name]||null);
+    for(const d of own ? [own[0]] : EGG.d){ roadPt(i0,d,p); const i=p.i, u=i/n; let sc=-Math.abs(d-128)*0.02; for(let k=-4;k<=4;k++) if(tunnelAt((((i+k)/n)%1+1)%1)) sc-=50; for(const f of (TRACKS[selTrack].jumps||[])){ let e=Math.abs(f-u); e=Math.min(e,1-e)*n; if(e<8) sc-=30; }
+      const dx=p.x-r.x, dz=p.z-r.z, L=Math.hypot(dx,dz)||1; for(let s=20;s<d;s+=14){ roadPt(i0,s,q); const t=((q.x-r.x)*dx+(q.z-r.z)*dz)/(L*L), off=Math.abs((q.x-r.x)*dz-(q.z-r.z)*dx)/L, ly=r.y+4+(p.y+EGG.H-r.y-4)*t; if(off>HW*0.75) sc-=(off-HW*0.75)*0.35; if(q.y>ly-3) sc-=(q.y-ly+3)*1.2; }
+      if(sc>bs){ bs=sc; best=[d,p.clone(),i]; } } return best; }
+  function off(G){ const r=G.r; G.w=0; G.s=0; G.i0=r.idx; G.x0=r.x; G.z0=r.z; G.hd0=r.head; G.shot=null; const E=G.egg={ own:false, p:V(), k:0 };
+    const nova=TRACK_PULSE.nova && TRACK_PULSE.nova.star, e=TRACK_PULSE.egg;
+    if(nova){ E.own=true; nova.g.getWorldPosition(E.p); G.nova=true; } else if(e){ E.own=true; e.getWorldPosition(E.p); E.R=(e.geometry.parameters && e.geometry.parameters.radius||13); }
+    else own(()=>{ const s=eggSpot(r), g=new T.Group(); g.name='gm-egg'; E.d=s[0]; E.p.copy(s[1]); E.p.y+=EGG.H; g.position.copy(E.p); const m=new T.Mesh(eggGeo(),eggMat()); m.scale.set(1,1.25,1); g.add(m); E.g=g; E.m=m; E.R=EGG.R; scene.add(g); });
+    own(()=>{ const h=E.h=glowSprite(0xff9a4a,10), h2=E.h2=glowSprite(0xffd08a,10); h.position.copy(E.p); h2.position.copy(E.p); h.name=h2.name='gm-glow'; scene.add(h); scene.add(h2); if(G.nova) h.visible=h2.visible=false;
+      if(!E.own){ const n=9, pos=[], uv=[], idx=[], p=V(), q=V(); for(let i=0;i<=n;i++){ roadPt(G.i0,Math.max(0,E.d-52+104*i/n),p); const s=SAMP[p.i]; for(const l of [-1,1]){ const w=l*HW*0.96; pos.push(p.x+s.n.x*w,p.y+Math.sin(s.bank||0)*w+0.32,p.z+s.n.z*w); uv.push(l*0.5+0.5,i/n); } if(i<n){ const a=i*2; idx.push(a,a+1,a+2,a+1,a+3,a+2); } }
+        const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); E.pool=new T.Mesh(g,new T.MeshBasicMaterial({ map:TEX_GLOW, color:0xffb060, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide })); E.pool.name='gm-pool'; E.pool.frustumCulled=false; E.pool.renderOrder=2; scene.add(E.pool); } });
+    { const d=Math.hypot(E.p.x-r.x,E.p.z-r.z); G.D=d; G.v=cl((d-(E.R||20)-(E.own ? 24 : 34))/G.T.walk, 9, 30); if(G.nova) G.v=16; }
+    const S=r.obj.userData.neo; if(S && S.act){ const M=GAIT[G.row.gait]||GAIT.strut; naQueue(S,M[0],{ now:true, amp:M[1]||1.25 }); G.gait=M[0]; } snd(G,'whoosh',0.8); G.at1=false; }
+  const GAIT={ strut:['strut',1.35], regal:['regal',0.9], stomp:['strut',1.6], surf:['surf',1.0], groove:['groove',1.2], hips:['hips',1.3], puff:['puff',1.1], low:['lowride',1.2], still:['slownod',0.9], hero:['strut',1.3], bounce:['bounce',0.9], march:['groove',0.9], sway:['sway',1.2] };
+  function eggTick(G,dt){ const E=G.egg, t=G.ph>=4 ? 1+Math.min(1,(G.w4=(G.w4||0)+dt)*0.5) : cl(G.w/G.T.walk,0,1), tm=SIM.manual ? SIM.t : performance.now()/1000, br=0.5+0.5*Math.sin(tm*2.2), k=sm5(cl(G.w/0.9,0,1)), gr=k*(0.55+0.45*sm5(cl((t-0.25)/0.75,0,1)));
+    if(!G.at1 && G.w>0.45){ G.at1=true; snd(G,'warm',1); }
+    if(E.g){ E.g.position.y=E.p.y+(G.still ? 0 : 0.7*Math.sin(tm*1.6)); E.m.material.uniforms.uT.value=G.still ? 0 : tm; E.m.material.uniforms.uK.value=0.25+0.75*sm5(cl(t,0,1)); E.g.scale.setScalar(0.35+0.65*sm5(cl(G.w/0.55,0,1))); E.g.rotation.y=0.3*tm; }
+    const R=E.R||20, y=E.g ? E.g.position.y : E.p.y; E.h.position.y=E.h2.position.y=y; E.h.scale.setScalar(R*(4.6+5.4*gr+0.4*br)); E.h.material.opacity=(E.own ? 0.3 : 0.42)*gr+0.08*k; E.h2.scale.setScalar(R*(2.9+1.6*gr)); E.h2.material.opacity=(E.own ? 0.18 : 0.34)*gr; if(E.pool) E.pool.material.opacity=0.55*gr+0.1*br*k;
+    if(G.mine && G.ph===3 && G.w>G.T.walk-0.42 && !G.fls){ G.fls=true; if(!G.still && typeof luxFlash==='function') luxFlash(0.22); } }
+  // the walk itself, in place of the coast (updateRacer): along the middle of the road, his nose coming round to it, no hurry in it
+  function step(r,dt){ const G=r._gm; if(!G || !G.mine) return false;
+    if(G.ph===1 || G.ph===2){ if(Math.abs(r.spd)<2 && !MAZE){ if(G.h0==null) G.h0=r.head; const u=sm5(cl((G.t-G.T.hush)/0.8,0,1)); r.head=G.h0+G.yaw*u; r.spd=0; return true; } return false; }
+    if(G.ph<3) return false; const v=G.v*(G.ph===4 ? 0 : sm5(cl(G.w/0.7,0,1))*(1-0.55*sm5(cl((G.w-G.T.walk+0.5)/0.5,0,1)))); r.spd+=(v-r.spd)*Math.min(1,6*dt); const E=G.egg.p;
+    if(MAZE){ const want=Math.atan2(E.x-r.x,E.z-r.z); r.head+=angDiff(want,r.head)*Math.min(1,3.5*dt); const d=Math.hypot(E.x-r.x,E.z-r.z); if(d<(G.egg.R||20)+16) r.spd=Math.min(r.spd,2); r.x+=Math.sin(r.head)*r.spd*dt; r.z+=Math.cos(r.head)*r.spd*dt; mzCollideRacer(r); const fy=mzFloorAt(r.x,r.z); r.surfY=fy; r.air=false; r.vy=0; r.y+=((fy+HOVER_H)-r.y)*Math.min(1,5*dt); return true; }
+    G.s+=r.spd*dt; roadPt(G.i0,G.s,_c); const lx=G.x0-(G.b0||(G.b0=roadPt(G.i0,0,V()))).x, lz=G.z0-G.b0.z, fade=1-sm5(cl(G.s/30,0,1)); r.x=_c.x+lx*fade; r.z=_c.z+lz*fade; r.idx=_c.i; const i=_c.i, s0=SAMP[i], j=trackLoop ? (i+1)%STEPS : Math.min(i+1,STEPS-1), s1=SAMP[j]; roadPt(G.i0,G.s+16,_d); const want=_c.end ? r.head : Math.atan2(_d.x-_c.x,_d.z-_c.z); r.head+=angDiff(want,r.head)*Math.min(1,3.2*dt);
+    const vx=s1.p.x-s0.p.x, vz=s1.p.z-s0.p.z, tf=cl(((r.x-s0.p.x)*vx+(r.z-s0.p.z)*vz)/((vx*vx+vz*vz)||1),0,1), lat=(r.x-s0.p.x)*s0.n.x+(r.z-s0.p.z)*s0.n.z; r.surfY=s0.p.y+(s1.p.y-s0.p.y)*tf+Math.sin((s0.bank||0)+((s1.bank||0)-(s0.bank||0))*tf)*lat; r.air=false; r.vy=0; r.y+=((r.surfY+HOVER_H)-r.y)*Math.min(1,20*dt); r.y=Math.max(r.y,r.surfY+racerFloor(r)); return true; }
+
+  /* ---- THE LENS. The mirror: level with his face, close enough to fill the glass and far enough to have his hands in it, whatever
+     the shape of the screen. Then round him as he turns, and settled behind him, him low in the picture and the light over his head */
+  function cam(me,dt){ const G=me._gm; if(!G || !G.mine || !GROOM_ON) return false; if(G.ph===0 && G.t<G.T.hush+0.2) return false; if(G.ph===0) return false;
+    const r=me, sc=Math.max(1,r.obj.scale.x||1), a=camera.aspect, W=(G.row.W||13.2)*sc, Hh=(G.row.H||14.5)*sc, sm=x=>{ x=cl(x,0,1); return x*x*(3-2*x); };
+    if(G.ph<3){ const fov=40, tn=Math.tan(fov*Math.PI/360), D=Math.max(W/(2*tn*a),Hh/(2*tn))+1.2, dr=G.still ? 0 : 0.05*Math.sin(G.t*0.8), az=r.head+dr, ay=(G.row.ay||4.7)*sc, hy=(G.row.ay||4.7)*sc-0.4;
+      let P=me._orbP; if(!P){ const dx=camera.position.x-r.x, dz=camera.position.z-r.z; P=me._orbP={ az:Math.atan2(dx,dz), r:Math.hypot(dx,dz), h:camera.position.y-r.y }; } const k=G.still ? 1 : Math.min(1,(G.t-G.T.hush<0.9 ? 4.2 : 6)*dt), da=angDiff(az,P.az);
+      P.az+=da*k; P.r+=(D-P.r)*k; P.h+=(hy-P.h)*k; const push=G.ph===2 ? 1-0.05*sm((G.c-3.8)/2) : 1; camera.position.set(r.x+Math.sin(P.az)*P.r*push, Math.max((r.surfY!=null ? r.surfY : r.y)+2.2, r.y+P.h), r.z+Math.cos(P.az)*P.r*push); me._orbAB=(me._orbAB||0)*(1-k); G.ay=(G.ay==null ? 4 : G.ay)+(ay-(G.ay==null ? 4 : G.ay))*k;
+      camAim(r.x-Math.sin(r.head)*me._orbAB, r.y+G.ay, r.z-Math.cos(r.head)*me._orbAB); camera.fov+=(fov-camera.fov)*k; camera.updateProjectionMatrix(); return true; }
+    const E=G.egg.p; if(!G.shot){ const dx=camera.position.x-r.x, dz=camera.position.z-r.z; G.shot={ az:Math.atan2(dx,dz), r:Math.hypot(dx,dz), h:camera.position.y-r.y, f:camera.fov, ay:G.ay||4.7 }; const b=Math.atan2(E.x-r.x,E.z-r.z)+Math.PI; let d=angDiff(b,G.shot.az); if(Math.abs(d)>2.4 && Math.sign(d)!==Math.sign(-G.yaw||1)) d-=Math.sign(d)*Math.PI*2; G.shot.d=d; G.shot.b=b; }
+    const Q=G.shot, w=G.w, u=G.still ? 1 : sm(w/1.15), b=Math.atan2(E.x-r.x,E.z-r.z)+Math.PI, az=Q.az+Q.d*u+angDiff(b,Q.b)*u, big=G.nova ? 0.8 : 1, R2=(a<0.8 ? 31 : 25)*sc*big, H2=(a<0.8 ? 10.5 : 9)*sc, rr=Q.r+(R2-Q.r)*u+2.5*Math.sin(Math.PI*u), hh=Q.h+(H2-Q.h)*sm(w/1.5);
+    const dist=Math.hypot(E.x-r.x,E.z-r.z)||1, fw=0.42*sm((w-0.75)/0.7); _a.set(r.x+(E.x-r.x)/dist*30*fw, 0, r.z+(E.z-r.z)/dist*30*fw); const ty=r.y+Q.ay+(9.2-Q.ay)*sm((w-0.6)/0.8); const x=r.x+Math.sin(az)*rr, z=r.z+Math.cos(az)*rr; let fl=(r.surfY!=null ? r.surfY : r.y)+2.4; if(!MAZE && SAMP.length){ let bi=r.idx, bd=1e18; for(let q=-9;q<=9;q++){ const j=trackLoop ? ((r.idx+q)%STEPS+STEPS)%STEPS : cl(r.idx+q,0,STEPS-1), s=SAMP[j], d=(s.p.x-x)**2+(s.p.z-z)**2; if(d<bd){ bd=d; bi=j; } } const s=SAMP[bi]; fl=Math.max(fl,s.p.y+Math.sin(s.bank||0)*((x-s.p.x)*s.n.x+(z-s.p.z)*s.n.z)+2.4); }
+    camera.position.set(x, Math.max(fl,r.y+hh), z); camAim(_a.x, ty, _a.z); const fv=a<0.8 ? 52 : 46; camera.fov=Q.f+(fv-Q.f)*u; camera.updateProjectionMatrix(); return true; }
+
+  /* ---- PUT AWAY */
+  function free(G){ const i=G0.list.indexOf(G); if(i>=0) G0.list.splice(i,1); before(G.nud ? G : { nud:[] }); if(G.g && G.g.parent) G.g.parent.remove(G.g); for(const q of G.junk) if(q.dispose) q.dispose(); G.junk.length=0; if(G.hide && !G.shown) for(const [q,v] of G.hide) q.visible=v;
+    const E=G.egg; if(E){ for(const o of [E.g,E.h,E.h2,E.pool]) if(o){ if(o.parent) o.parent.remove(o); o.traverse(m=>{ if(m.isMesh){ m.geometry.dispose(); } if(m.material) m.material.dispose(); }); } G.egg=null; } G.on=false; if(G.r._gm===G) G.r._gm=null; if(!G0.list.length) G0.live=false; }
+  function clear(){ while(G0.list.length) free(G0.list[0]); G0.live=false; }
+  return Object.assign(G0,{ arm, tick, cue, before, act, face, after, step, cam, clear, SCORE, MOVE, LOOK });
+})();
+/* A TAP (a click, a key) CUTS THE FINISH SHORT, once two seconds of it have been seen, whether you won or not: straight to the
+   results. (Until now it did nothing: the only way past was the cross in the corner, which still works.) It has to be a press that
+   began after those two seconds, so a thumb still on the stick or a key still held from the race is not one; it acts as it is let
+   go, when nothing of the results is up yet to be pressed by it, and for a moment after they are they do not take a press. */
+if(GROOM_ON){ let pid=null, px=0, py=0, kd=null;
+  const can=()=>{ if(state!=='race' || cupPause) return null; const me=racers.find(r=>r.you); return me && me.finished && !me.spectator && me.finP!=null && raceTime-me.finishT>=GM_T.skip ? me : null; };
+  const go=()=>{ const me=can(); if(!me) return; me._wrapT=0; const f=$('finish'); if(f){ f.style.pointerEvents='none'; setTimeout(()=>{ f.style.pointerEvents=''; }, 420); } if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); };
+  addEventListener('pointerdown',e=>{ pid=null; if(e.button>0 || (e.target && e.target.closest && e.target.closest('button,.btn,.nojoy,a,input')) || !can()) return; pid=e.pointerId; px=e.clientX; py=e.clientY; },{passive:true});
+  addEventListener('pointerup',e=>{ if(pid!==e.pointerId) return; pid=null; if(Math.hypot(e.clientX-px,e.clientY-py)<24) go(); },{passive:true}); addEventListener('pointercancel',()=>{ pid=null; },{passive:true});
+  addEventListener('keydown',e=>{ if(e.repeat) return; kd=null; if(e.ctrlKey || e.metaKey || e.altKey || !can()) return; const k=(e.key||'').toLowerCase(); if(k===' ' || k==='enter' || k==='escape' || /^arrow/.test(k) || (k.length===1 && k!=='q' && k!=='e')) kd=k; });   // (Q and E are the radio's)
+  addEventListener('keyup',e=>{ const k=(e.key||'').toLowerCase(); if(kd && k===kd){ kd=null; go(); } }); }
+/*>GROOM*/
 const FIN_CAM={ wrap:7.6, cutaway:2.2 };   // the finish scene: seconds from the line to the results; how long a loser's finish stays on the winner
-function finWrap(){ return (TRACKS[selTrack]||{}).nova ? 4.5 : FIN_CAM.wrap; }   // (Nova's finish is the star going white: its own finale, kept as short as it was)
+function finWrapWas(){ return (TRACKS[selTrack]||{}).nova ? 4.5 : FIN_CAM.wrap; }   // (Nova's finish is the star going white: its own finale, kept as short as it was)
+// (you won: the results wait for the end of the scene, which calls them itself; GM_T.cap only in case it never does)
+function finWrap(){ const me=racers.find(r=>r.you); return me && me._gm && me._gm.mine ? GM_T.cap+1 : finWrapWas(); }
 function updateCameraCore(dt){
   const me=racers.find(r=>r.you); if(!me)return;
   // a spectator's kart is marked finished (it is never scored) and rides someone else's: it gets the chase view,
@@ -120020,16 +120519,17 @@ function updateCameraCore(dt){
          you from above and pushes slowly in on the long face.
      The lens flies round its subject in polar coordinates (bearing the short way, radius and height eased, never
      inside the model) and a change of subject is a cut. */
+  if(me._gm && GROOM.cam(me,dt)) return;   // (you won: from the end of the party on, the glass and the walk to the egg. See GROOM)
   if(state==='race' && me.finished && !me.spectator && finishPunchT<=0){
     if(me._orbT===undefined) me._orbT=0; me._orbT+=dt;
     const t=me._orbT, won=(me.finP||me.place)===1, sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
     let sub=me;
     if(!won && t<FIN_CAM.cutaway){ const w=racers.find(o=>o!==me && o.finished && !o.spectator && (o.finP||o.place)===1 && o.obj); if(w) sub=w; }
     const first=me._orbSub===undefined, cut=me._orbSub!==sub && !(first && sub===me);
-    if(me._orbSub!==sub){ me._orbSub=sub; if(sub!==me){ me._orbCut=true; sub.celebT=Math.max(sub.celebT||0, FIN_CAM.cutaway+0.8); showToast(sub.name+' wins!','t-gold'); } }
+    if(me._orbSub!==sub){ me._orbSub=sub; if(sub!==me){ me._orbCut=true; sub.celebT=Math.max(sub.celebT||0, FIN_CAM.cutaway+0.8); showToast(sub.name+' wins!','t-gold'); if(sub._gm) GROOM.cue(sub); } }
     // the shot: where round the subject (off: radians from dead ahead of the face), how far, how high, the lens
     let off, dist, high, fov, aimY=4.4, aimBack=0, lowOK=false;   // (aimBack: the aim moved that far back down the road, onto the field behind)
-    if(sub!==me){ off=0.5-0.32*t; dist=17; high=4.4+0.4*t; fov=46; aimY=5.2; }
+    if(sub!==me){ off=0.5-0.32*t; dist=17; high=4.4+0.4*t; fov=46; aimY=5.2; if(sub._gm && sub._gm.cue) dist=Math.max(17, 12.6/(2*Math.tan(fov*Math.PI/360)*camera.aspect)); }   // (he is at the glass: far enough for his hands to be in it)
     else if(won){
       if(t<2.3){ off=Math.sin(t*0.95)*0.52; dist=19-Math.min(3.5, t*1.8); high=2.6+t*0.55; fov=46; aimY=5.6; }
       else if(t<4.5){ const u=sm((t-2.3)/1.25); off=0.42+0.42*u; dist=15.5+22*u; high=3.9+15*u; fov=46+10*u; aimY=5.6-2*u; aimBack=20*u; }
@@ -121050,6 +121550,14 @@ function renderSolidBlack(skip){
   try{ renderer.render(scene,camera); }
   finally{ for(const [o,m] of swapped) o.material=m; for(const m of mats.values()) m.dispose(); }
 }
+// the stragglers' times, projected. end: now, and they stop where they are; else only kept for them (r._finW), whatever they do next
+function finProject(meF, end){
+  const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12, kept=meF._wrapW===null;
+  for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+(MAZE?(r._mzR||0)/95:(lapsOf()-r.total)*paceLap);
+    if(!end){ r._finW=t; continue; }
+    r.finished=true; r.finishT=t;
+    r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }   // no freezing mid-jump
+}
 function raceStep(dt){
   raceTime+=dt;   // accumulate the capped dt: a backgrounded tab / stalled frame must not inflate the clock
   for(const r of racers)updateRacer(r,dt);
@@ -121065,6 +121573,9 @@ function raceStep(dt){
   // local player crossed the line, so remote humans get to actually finish.
   const waitForHumans = NET.on && racers.some(r=>r.remote && !r.finished);
   // (everyone home: the race is called once your own finish has had its moment too, or the last kart in would get none)
+  /* (the winner's scene runs on past where the results used to come up. What everybody's time was at that moment, the ones
+     still out projected as ever, is worked out then and kept for them: the board is the same board.) */
+  if(meF && meF.finished && meF._gm && meF._gm.mine && !waitForHumans && meF._wrapW!==null){ meF._wrapW=(meF._wrapW===undefined?finWrapWas():meF._wrapW)-dt; if(meF._wrapW<=0){ meF._wrapW=null; finProject(meF, false); } }
   if(racers.every(r=>r.finished)){ if(!meF || meF.spectator || meF.finP==null) endRace(); else { meF._wrapT=(meF._wrapT===undefined?finWrap():meF._wrapT)-dt; if(meF._wrapT<=0) endRace(); } }
   else if(gpActive && raceTime>CUP_CAP) cupForceEnd();   // a cup always reaches its table, even if a kart never finishes
   else if(waitForHumans){ /* hold: a human is still driving */ }
@@ -121073,9 +121584,7 @@ function raceStep(dt){
     if(meF._wrapT<=0){
       // project the stragglers from their remaining distance at the pace you just ran (order preserved);
       // a course that keeps the default race length keeps the old flat 12 s per lap
-      const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12;
-      for(const r of racers) if(!r.finished){ r.finished=true; r.finishT=raceTime+(MAZE?(r._mzR||0)/95:(lapsOf()-r.total)*paceLap);
-        r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }   // no freezing mid-jump
+      finProject(meF, true);
       endRace();
     }
   }
@@ -122908,6 +123417,7 @@ function warmShaders(){
     DIAG.warm=performance.now()-t0; }, 60);   // (after the "3" has been drawn)
 }
 function countdown(){
+  if(GROOM.live) GROOM.clear();
   buildRacers();
   document.body.classList.remove('final-lap');   // clear any pulse left over from a previous race
   $('start').classList.add('hidden'); $('finish').classList.add('hidden');
@@ -122924,6 +123434,7 @@ function countdown(){
 }
 function racersSettle(){ for(const r of racers){ r.boostT=0; r.spinT=0; r.megaT=0; r.glueT=0; r.shieldT=0; r._roll=0; } }
 function endRace(){
+  for(const r of racers) if(r._finW!=null){ r.finishT=r._finW; r._finW=null; }   // (came home while the winner was at the glass: their time is the one the board has always given them)
   const wasUnlocked=!!localStorage.getItem('sr_gp_done'); let podUnlocked=false;
   state='done'; stopEngine(); unlockOrient();   // (the music plays on: the winner's song, below)
   // nothing ticks the racers from here on: no boost glow, spin, giant kart or roulette is carried
