@@ -100,7 +100,7 @@
 
   // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1989 and today (STR-030, STR-032,
   // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
-  function buildGroins(){
+  function buildGroins(){ W.groinX=[];
     if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
     // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella or a sand sculpture)
@@ -108,7 +108,7 @@
     const clear=x=>{ for(let k=0;k<24;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*25; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
     const XS=[-8200,-6900,-5400,-3900,-600,600,2700,5100,6200].map(clear).filter(x=>x>A.BW_X0+200 && x<A.BW_X1-150);
     let n=0;
-    for(const gx of XS){ const z1=shoreZ(gx)+170;
+    for(const gx of XS){ const z1=shoreZ(gx)+170; W.groinX.push(gx);
       for(let z=A.BW_Z1+10, i=0; z<z1; z+=11, i++){ if(onPier(gx, z)) continue;
         for(const s of [-1,1]){ const q=gx*7+z*3+s, r=7+6*h(q), x=gx+s*(5+4*h(q+1)), y=Math.max(sandY(x,z), -6)+r*0.25;
           rocks.push({x, y, z:z+4*h(q+2), s:r, sy:r*(0.65+0.3*h(q+3)), sz:r*(0.8+0.4*h(q+4)), ry:h(q+5)*6, rx:h(q+6)*0.6, c:PICK_H([0x4a4448,0x55504e,0x3e3a3e,0x5e5854], q), gy:sandY(x,z)}); }

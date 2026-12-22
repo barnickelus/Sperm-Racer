@@ -125,11 +125,11 @@
     const cx=-207, cz=190, chd=Math.PI/2; cl.root.position.set(cx,0,cz); cl.root.rotation.y=chd; G.add(cl.root);
     R.npcs=[{ id:'clerk', fig:cl, x:cx+R.ox, y:0, z:cz+R.oz, hd:chd, r:110, lines:()=>y29 ? [
         ['npc','Welcome to the Marigold. ...Oh. Birds.'],['npc','Half the rooms are empty since Thursday. The gentlemen are checking out early.'],
-        ['me', me().gull ? 'Still a classy joint, pal.' : 'Nice and quiet, anyhow.'],['npc','The marble is paid for, at least. That much is ours.'],['mate','He’s takin’ it hard.'] ] : [
+        ['me', bl('mar1')],['npc','The marble is paid for, at least. That much is ours.'],['mate', bm('mar2')] ] : [
         ['npc','Good afternoon, and welcome to the Marigold. Have you a reservation?'],['npc','...Birds. On my marble.'],
-        ['me', me().gull ? 'Nice floor, pal. Real classy.' : 'We’re just here for the stairs.'],
+        ['me', bl('mar3')],
         ['npc','Verde antique, all the standing marble. The dark green, all the way from Vermont.'],['npc','And the floor: every tile laid with its veins at right angles to the next.'],
-        ['npc','Kindly keep off the stair. The stair is for guests.'],['mate','We’re guests. We’re in the lobby, ain’t we?'] ] }];
+        ['npc','Kindly keep off the stair. The stair is for guests.'],['mate', bm('mar4')] ] }];
     R.ents=[{x:R.ox, y:0, z:R.oz+44, hd:0}];
     R.exits=[{x:R.ox, y:0, z:R.oz+10, r:22, h:60, dir:Math.PI, to:()=>{ const d=R.doors[0]; return [d.x, d.z+34, 0]; }}];
     R.stairAt=rp(R,0,60,420);

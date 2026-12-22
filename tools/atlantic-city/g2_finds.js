@@ -26,13 +26,8 @@
     {id:'pearls',   cents:1000, w:0.5, name:'a string of pearls',   at:['roof','pierEnd']},
     {id:'ring',     cents:2500, w:0.3, name:'a diamond ring',       at:['steeple','roof']} ];
   const FIND_SAY={
-    tonyFood:['Mmm! Don’t mind if I do.','Fuhgeddaboudit, that’s good.','Lunch is served!','Ay, still warm!','Now we’re talking.','Mama mia, that’s the stuff.'],
-    tonyMoney:['Here, Vin, for the kitty.','Vinny’s gonna love this.','Shiny! That’s Vinny’s department.','Money! Who knew?'],
-    vinnyMoney:['Shiny! Come to papa.','Easy money.','Finders keepers.','Ka-ching!','Don’t mind if I do.','Another one for the nest egg.'],
-    vinnyFood:['A snack’s a snack.','Not bad, for people food.','Tony’ll be jealous.','Crumbs! Lovely crumbs.'],
     people:['Hey! That was mine!','That bird stole my lunch!','Harold! The gull took your frankfurter!','Shoo! Shoo!','Well, I never!','My taffy!','Of all the nerve!'],
-    peopleMoney:['Hey, that’s my nickel!','Did that crow just take my change?','Stop, thief! ...It’s a bird.'],
-    mate:['Save some for me!','Nice one, pal.','Hey, split it?'] };
+    peopleMoney:['Hey, that’s my nickel!','Did that crow just take my change?','Stop, thief! ...It’s a bird.'] };
   const FIND_LOOK={
     dog:()=>[{g:new T.SphereGeometry(1,10,6), m:bwM(0,1.6,0,6.5,2,2.6), c:0xe2a95e}, {g:new T.CylinderGeometry(1.15,1.15,15,8), m:bwM(0,3.1,0,1,1,1,0,0,Math.PI/2), c:0xb4442c}, {g:new T.BoxGeometry(11,0.5,0.7), m:bwM(0,4.3,0,1), c:0xf0c419}],
     taffy:()=>[{g:new T.CylinderGeometry(1.8,1.8,5,10), m:bwM(0,1.8,0,1,1,1,0,0,Math.PI/2), c:0xf29bb2}, {g:new T.ConeGeometry(1.8,2.6,8), m:bwM(3.6,1.8,0,1,1,1,0,0,Math.PI/2), c:0xfaf2e6}, {g:new T.ConeGeometry(1.8,2.6,8), m:bwM(-3.6,1.8,0,1,1,1,0,0,-Math.PI/2), c:0xfaf2e6}],
@@ -157,9 +152,8 @@
       setTimeout(()=>{ if(W.on && TODAY()) toast('1989 money still spends', money(c)+' from 1989 goes in with today’s. A dollar’s a dollar, even an old one.'); }, 5600); return; }
     const held=heldLater(); if(!held || !B) return;
     setTimeout(()=>{ if(!W.on || !me()) return; const b=me(), O=mate(), y89=Y89();
-      say(b, b.gull ? (y89 ? 'Vin, our money’s got giant heads on it. Nobody’s gonna take that here.' : 'Vin. The money in my pocket ain’t been invented yet.')
-        : (y89 ? 'Tony, today’s money in 1989? They’ll think we printed it ourselves.' : 'Tony, this money’s from the future. In here it’s funny money.'), 3.2);
-      if(O) setTimeout(()=>{ if(W.on && O) say(O, O.gull ? 'So we spend what this year spends. Got it.' : 'Keep it in the sock, pal. It’s good back home.', 2.6); }, 3400); }, 7800); }
+      say(b, birdTxt(BIRD_STORY[y89 ? 'fund1' : 'fund2'], b), 3.2);
+      if(O) setTimeout(()=>{ if(W.on && O) say(O, birdTxt(BIRD_STORY.fund3, O), 2.6); }, 3400); }, 7800); }
   function findTake(it, B){
     const k=it.k, r=B.r, gift=it.gift; it.gift=null; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
     const H=W.haul; if(k.food) H.food++; else { if(TODAY()) H.centsNow=(H.centsNow|0)+k.cents; else if(Y89()) H.cents89=(H.cents89|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
@@ -167,17 +161,17 @@
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }
     // what he says, and what the people nearby say about it
-    const own=k.food ? (B.gull?'tonyFood':'vinnyFood') : (B.gull?'tonyMoney':'vinnyMoney'), FS=NOW()?FIND_SAY_NOW:FIND_SAY;
+    const FS=NOW()?FIND_SAY_NOW:FIND_SAY;
     if(k.cents>=100) toast('★ '+k.name.charAt(0).toUpperCase()+k.name.slice(1)+'!', money(k.cents)+'. The haul so far: '+H.food+' snacks and '+money(purse())+'.');
     else if(k.food && H.food%10===0) toast(H.food+' snacks!', B.gull ? 'Tony is a gull with an appetite.' : 'Vinny’s eating like a gull.');
-    if(k.cents>=100 || Math.random()<0.55) say(B, PICK(FS[own]), 1.9);
-    else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, PICK(FS.mate), 1.8); }
+    if(k.cents>=100 || Math.random()<0.5) say(B, birdOne(B, k.food ? 'eat' : 'cash'), 2.4);
+    else if(Math.random()<0.3){ const O=mate(); if(O && Math.hypot(O.r.x-r.x,O.r.z-r.z)<200) say(O, birdOne(O,'mate'), 2.4); }
     if(it.onTake) it.onTake(it, B);
     if(k.cents>=500) timeDeed('prize', B, it.x, it.y, it.z, {name:k.name});   // (a rich find is talked about: g5_time)
     if(gift) mindGift(gift, it, B);   // (tossed to him: g_mind.js)
     else if(!it.quiet && !mindSnatch(it, B) && Math.random()<0.7){ let best=null, bd=140; const rec={};
       for(const q of attention.around(it.x,it.z)){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
-      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, PICK(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'find:local', q); } }
+      if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, FRESH.pick(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'find:local', q); } }
   }
   function findsTick(dt){
     const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;

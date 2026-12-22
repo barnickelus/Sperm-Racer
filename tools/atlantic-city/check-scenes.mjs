@@ -5,20 +5,20 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
-const lines=read('g_scene_lines.js'), engine=read('g_scene.js'), page=read('../../atlantic-city.html');
-assert(page.includes(lines.trim()) && page.includes(engine.trim()),'Rebuild after editing g_scene.js or g_scene_lines.js');
+const lines=read('g_scene_lines.js'), threads=read('g_threads_lines.js'), fresh=read('g_fresh.js'), engine=read('g_scene.js'), page=read('../../atlantic-city.html');
+assert([lines,threads,fresh,engine].every(f=>page.includes(f.trim())),'Rebuild after editing g_scene.js, g_scene_lines.js, g_threads_lines.js or g_fresh.js');
 const rules=[];
 const report=process.argv.includes('--report');   // (--report: say what is broken and go on, instead of stopping at the first)
 const rule=(sentence,holds,why)=>{ rules.push(sentence); if(report){ if(!holds) console.log('BROKEN: '+sentence+(why ? '\n  '+why : '')); return; } assert(holds,'Broken rule: '+sentence+(why ? '\n  '+why : '')); };
 
 // ---- a stand-in world: only what putting talk together looks at
 let seed=7; const rand=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
-const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry']};
-const world={ W, WX, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
+const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry'], sea:['roll'], ft:2.5}, SURF={riders:[]}, CAL={day:['10-29']};
+const world={ W, WX, SURF, CAL, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
   townScene:()=>null,   // (news and the talk of the year are g_town.js: check-town.mjs)
   mindOf:r=>r.mi, acCasting:{look:r=>({age:r.age})}, pplPos:(r,o)=>{ o.x=r.x; o.y=0; o.z=r.z; return o; }, wlRM:()=>false,
   NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929' };
-const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,scFit,scCtx,scCompose,scPickW,SCN})',world);
+const S=vm.runInNewContext('Math.random=__rand;\n'+fresh+'\n'+lines+'\n'+threads+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,SC_TH,FRESH,scFit,scCtx,scCompose,scPickW,SCN})',world);
 const ERAS=['1927','1929','1989','now'], BONDS=['sweet','wed','pals','kin','work'];
 const WHY={'1927':['moon','trip','hol','local','conv'], '1929':['local','bust','job','conv','hol'], '1989':['gamb','hol','local','job','show','bus'], now:['local','trip','hol','gamb','show','job']};
 const HOURS=[8,12.5,15.5,19,22.5], SKIES=[['clr','dry'],['rn'],['fog','dry'],['gry','dry','wnd'],['clr','dry','hot']];
@@ -27,7 +27,7 @@ let ids=0;
 const person=(e,fem,kid)=>({kind:kid?'kid':fem?'woman':'man', age:kid?7:20+Math.floor(rand()*45), gA:true, x:0, z:200, pose:1, ix:++ids, speakerId:ids, mi:kid?null:{e,fem,lt:LT[ids%4]}});
 world.FEM_KINDS.add('woman');
 const company=(bond,why,where,a,b,kid)=>({id:++ids, m:kid?[a,b,kid].filter(Boolean):[a,b], ad:[a,b].filter(Boolean), kid:kid||null, where, bond, why, mood:0, base:0, arc:'easy', flags:{}, said:[], n:0});
-const all=[...S.SC_L.open, ...Object.values(S.SC_L.reply).flat(), ...Object.values(S.SC_L.close).flat(), ...Object.values(S.SC_L.extra).flat()];
+const all=[...S.SC_L.open, ...Object.values(S.SC_L.reply).flat(), ...Object.values(S.SC_L.close).flat(), ...Object.values(S.SC_L.extra).flat()], told=S.SC_TH.flatMap(t=>[t.o,...t.r,...t.l]), every=[...all,...told];   // (told: the conversations of g_threads_lines.js)
 const famOf=e=>Object.keys(S.SC_FAM).find(k=>S.SC_FAM[k].includes(e));
 
 // ---- the lines themselves
@@ -83,7 +83,7 @@ for(let n=0;n<600;n++){
     if(mine.has(script[0].s)) repeats++; mine.add(script[0].s);
     openers.add(script[0].s); whole.add(script.map(x=>x.s).join(' / '));
     for(const x of script){ if(x.q.kind==='kid') continue; if(x.to && x.to.kind==='kid') toChild++;
-      const L=all.find(l=>l.s===x.s && !l.kid); if(!L || !L.e.includes(x.q.mi.e) || (L.sex && (L.sex==='f')!==x.q.mi.fem)) wrongVoice++; }
+      const L=every.filter(l=>l.s===x.s && !l.kid); if(!L.some(l=>l.e.includes(x.q.mi.e) && (!l.sex || (l.sex==='f')===x.q.mi.fem))) wrongVoice++; }
     // what the engine does with it afterwards (scEnd), so that moods move and stories run on
     for(const x of script){ if(!G.said.includes(x.s)) G.said.push(x.s); for(const f of x.sets||[]) G.flags[f]=W.t; G.last=x.q; }
     if(script.arc==='tiff'){ G.arc='mend'; G.mood=-1.2; }
@@ -93,8 +93,14 @@ for(let n=0;n<600;n++){
 rule('Put together six hundred companies’ talk, a dozen pieces each: fewer than one time in fifty is there nothing to say, and nine times in ten there is an answer.',
   empty<pieces*.02 && answered>pieces*.9, empty+' empty, '+answered+' answered of '+pieces);
 rule('A company hardly ever opens twice with the same thing in a dozen pieces of talk (not one time in two hundred), and every line is said by someone whose nature and voice it suits.', repeats<pieces*.005 && wrongVoice===0, repeats+' repeats, '+wrongVoice+' in the wrong voice');
-rule('The talk does not repeat across the boardwalk: more than three hundred different openings are heard, and three pieces in four are unlike any other.',
-  openers.size>300 && whole.size>.75*(pieces-empty), openers.size+' openings, '+whole.size+' different of '+(pieces-empty));
+rule('More than three hundred different openings are heard across the boardwalk.', openers.size>300, openers.size+' openings');
+// one listener, who stays in one year and hears a hundred pieces of other people's talk
+{ const bad=[]; for(const e of ERAS){ const first=new Set(), piece=new Set(); let again=0, same=0, n=0;
+    for(let i=0;n<100&&i<60;i++){ const bond=i%11===0 ? 'par' : BONDS[i%5]; W.era=e; W.hour=HOURS[Math.floor(rand()*5)]; W.night=0; WX.tags=SKIES[Math.floor(rand()*5)];
+      const a=person(1+Math.floor(rand()*9),rand()<.5), b=bond==='par' ? null : person(1+Math.floor(rand()*9),rand()<.5), G=company(bond,WHY[e][Math.floor(rand()*WHY[e].length)],['bw','bw','pier','bench','rail','beach'][Math.floor(rand()*6)],a,b,bond==='par' ? person(0,false,true) : null);
+      for(let k=0;k<6&&n<100;k++){ W.t+=25; const t=S.scCompose(G,null); if(!t || !t.length) continue; n++; const w=t.map(x=>x.s).join('/'); if(first.has(t[0].s)) again++; if(piece.has(w)) same++; first.add(t[0].s); piece.add(w); for(const x of t){ S.FRESH.said(x.s); G.said.push(x.s); } } }
+    if(again>20 || same>6) bad.push(e+': '+again+' openings and '+same+' whole pieces heard before'); }
+  rule('Of a hundred pieces of talk heard in one year, at most one in five opens as another did, and at most six are another over again.', !bad.length, bad.join('; ')); }
 rule('Some companies fall out and make it up again, but not many.', tiffs>3 && mends>3 && tiffs<pieces*.05, tiffs+' fallings-out, '+mends+' makings-up');
 // (a company's 'live' holds the scene it is in, or nothing: a bird can interrupt any company, and stopping it sets .stop on what
 //  'live' holds. Once a company spoken across to held 'true', and the live page threw: 'Attempted to assign to readonly property')

@@ -78,12 +78,8 @@
   }
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
-  function buildSea(){
-    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
-    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
-      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
-      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
-      float bay=step(p.y,-2000.0);
+  // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
+  const SEA_GLSL=`vec3 acwSea(vec2 p, float off, float D){ float bay=step(p.y,-2000.0);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
       deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
@@ -93,7 +89,16 @@
       float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
       mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
       c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
-      // the surf: foam lines running in to the sand, scalloped, a lip of foam at the edge (none in the bay)
+      return c; }
+`;
+  function buildSea(){
+    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
+    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
+      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
+      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
+      float bay=step(p.y,-2000.0);
+      vec3 c=acwSea(p, off, D);
+      // the surf where it is too far along the beach to be drawn in the round (g_surf.js): foam lines running in, a lip at the edge (none in the bay)
       float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
       float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
       for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }
@@ -206,7 +211,9 @@
     batch(bwGeo('box'), posts, {key:'rail'}); batch(bwGeo('boxc'), rails, {key:'rail', noCull:false});
     // the lamps: fluted green posts, a crook and a white globe each side, lit at night
     const lp=[], gl=[];
-    const lamp=(x,z,ry)=>{ lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); for(const sd of [-1,1]) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:0xffffff});
+    const tall=Y89() ? swanLamp() : null, lt=[], gt=[];   // (1989: along the rail and out on the piers, tall grey poles; the globes stay by the doors: d5_shore.js)
+    const lamp=(x,z,ry)=>{ if(tall && z>MAP.BW_Z0+60){ const P=ry ? onPier(x,z) : null, a=ry ? (P && x>P.x ? 1 : -1)*Math.PI/2 : 0, hx=x+Math.sin(a)*tall.z, hz=z+Math.cos(a)*tall.z; lt.push({x, y:Y, z, s:1, ry:a, c:0xffffff}); gt.push({x:hx, y:Y+tall.y, z:hz, s:10, sy:5, sz:10, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6,Y+102,3); W.lamps.push([hx,Y+tall.y-4,hz]); return; }
+      lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); for(const sd of [-1,1]) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:0xffffff});
       gl.push({x, y:Y+82, z, s:7, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6, Y+96, 3); W.lamps.push([x,Y+76,z]); };
     W.lamps=[];
     for(let x=A.BW_X0+120; x<A.BW_X1; x+=260){ if(!onPier(x, A.BW_Z1+5)) lamp(x, A.BW_Z1-26, 0); lamp(x+130, A.BW_Z0+34, 0); }
@@ -217,9 +224,10 @@
       {g:new T.CylinderGeometry(3.4,3.4,4,10), m:bwM(0,30,0,1), c:LG}, {g:new T.BoxGeometry(34,2.6,2.6), m:bwM(0,77,0,1), c:LC},
       {g:new T.CylinderGeometry(3.4,2.4,5,10), m:bwM(0,80,0,1), c:LG},
       {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(-15,75,0,1), c:LC}, {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(15,75,0,1), c:LC} ]);
+    if(tall){ batch(tall.g, lt, {key:'lamptall'}); }
     batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
     const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
-    batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7}));
+    batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7})); if(gt.length) batch(bwGeo('sph'), gt, Object.assign({}, glMat, {inkW:0.7}));
     // benches between the lamps. In the old years their backs are to the sea rail, so whoever sits looks along the boards at the
     // crowd going by, not out to sea: wooden slats on black cast-iron ends, as a photograph of the boards in 1925 shows them
     // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
