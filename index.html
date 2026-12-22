@@ -46648,6 +46648,7 @@ if(TONY_NEW) OP_ART.tonyGuido=`<defs><linearGradient id="tnyHr" x1="0" y1="0" x2
    'beard': the chinstrap and the cloud he first had, exactly as they were. Set it by adding ?darius=beard or ?darius=goatee to the
    address (it is remembered on this device, sr_dkj_look); the card, the model and the select stage all follow it. */
 const DKJ_LOOK=(()=>{ let v=null; try{ const q=new URLSearchParams(location.search).get('darius'); if(q==='beard'||q==='goatee'){ localStorage.setItem('sr_dkj_look',q); v=q; } else v=localStorage.getItem('sr_dkj_look'); }catch(_){} return v==='beard'?'beard':'goatee'; })();
+const KING_NEW=DKJ_LOOK!=='beard' && !/[?&]kingJr=0\b/.test(location.search);   // Darius King Jr. as he is now (see DARIUS, IN HIS GOOD CLOTHES, after Leif's kit); ?kingJr=0, and the ?darius=beard look, are the first cut exactly: his card, his kit, his words
 // DARIUS KING JR.'s card: the Neo Proto head in milk chocolate under a cloud of an afro and a gold crown, star-cut eyes, a gold grill under a pencil moustache, a chinstrap, the crowned medallion, a velvet cape
 OP_ART.kingJr=`<g transform="translate(9,26) scale(.91)">
 <path d="M120,150 C150,156 176,182 172,214 L156,224 L150,212 L138,228 L128,214 L116,226 C112,196 104,172 92,158 Z" fill="#c4183a" stroke="#141016" stroke-width="4" stroke-linejoin="round"/>
@@ -103733,6 +103734,176 @@ function dressLeif2(g, K){
 }
 if(LEIF_NEW) NEO_KITS.vikingJr=dressLeif2;
 // ---- LEIF, THE LASER BEARD: end ----
+// ---- DARIUS, IN HIS GOOD CLOTHES: begin (the racer as he is now; everything above this line is Darius King Jr. as he was, kept whole: ?kingJr=0) ----
+/* ============== DARIUS KING JR., SECOND CUT ============== *
+ * The same man, the same afro, crown, chain and cape; every one of them made of what it is made of.
+ *   AFRO    tight curls, one by one: each a little coil that takes the light on its crown and drops it in the valley between; a fuzzy
+ *           edge of single curls in place of one ink line, and a soft warm rim where the lamp behind him comes through it.
+ *   CROWN   heavy: a thick rolled band, five broad points leaning out under their balls, cut stones in collars, and the velvet
+ *           puffed up between. It has weight: it slides over in a corner, it is knocked over one eye by a hit and his own hand pushes
+ *           it straight on the next downbeat, and on the big downbeats of his record (KNG_TOSS) it goes up and LANDS on the beat.
+ *   CAPE    velvet that drinks the light in its folds and gives it back along their edges, a deep pleat, the medallion's crown worked
+ *           on the back of it in gold thread with its stones, a gold border, and a collar of ermine that is fur.
+ *   GOLD    one big medallion, the crown standing on it, off a real chain; the champagne in thick green glass under foil.
+ * RYL_: the materials, for whoever else wears them (Big Shot Darius does). Names other code asks for by name are the first cut's:
+ * neo-tuft, dkj-crown, dkj-cape, dkj-chain, dkj-medal, dkj-arm, dkj-bottle. */
+const RYL_GLSL=`
+vec3 ryH3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453); }
+vec4 ryCurl(vec3 q){ q=mat3(0.62,0.59,-0.52, -0.73,0.67,-0.11, 0.29,0.45,0.85)*q; vec3 b=floor(q); float m=9.0; vec3 r=vec3(0.0); for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) for(int k=-1;k<2;k++){ vec3 c=b+vec3(float(i),float(j),float(k)), e=q-(c+0.5+0.92*(ryH3(c)-0.5)); float d=dot(e,e); if(d<m){ m=d; r=e; } } return vec4(r,sqrt(m)); }   // the nearest curl: from its middle to here, and how far
+vec3 ryGold(vec3 n, vec3 v, float gl){ float y=reflect(-v,n).y, w=fwidth(y)*0.7+1e-4, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4; vec3 g=${tonyV3('#f2b632')}, c=mix(g*0.6,g*vec3(0.3,0.19,0.12),smoothstep(-0.46-w,-0.46+w,y)); c=mix(c,g*vec3(0.95,0.78,0.62),smoothstep(-0.04-w,-0.04+w,y)); c=mix(c,g*1.12,smoothstep(0.2-w,0.2+w,y)); c=mix(c,${tonyV3('#fff0b4')},smoothstep(0.64-w,0.64+w,y)); return mix(c,vec3(1.0,0.98,0.9)*(1.0+gl),smoothstep(0.966-hw,0.966+hw,hs)); }
+vec3 ryVelvet(vec3 c, float d, float rim){ float a=clamp(1.0-rim,0.0,1.0), s=smoothstep(0.2,0.62,a)*0.55+smoothstep(0.62,0.95,a)*0.75; return c*(0.3+0.34*smoothstep(-0.35,0.15,d)+0.2*smoothstep(0.35,0.7,d))+(c*1.15+vec3(0.1,0.03,0.05))*s*(0.45+0.55*smoothstep(-0.5,0.4,d)); }   // dark where it faces you, bright along the turn of a fold: the pile
+float ryLn(float d, float w){ float f=fwidth(d)*0.75+1e-4; return 1.0-smoothstep(w-f,w+f,abs(d)); }
+float ryCrown(vec2 p){ float b=max(abs(p.x)-0.92,abs(p.y+0.52)-0.16), a=9.0; for(int i=0;i<5;i++){ float k=float(i)-2.0, h=0.62+0.34*(1.0-abs(k)*0.5), x=k*0.4, t=clamp((p.y+0.38)/h,0.0,1.0), w=0.21*pow(1.0-t,1.4)+0.015; a=min(a,max(abs(p.x-x*(1.0+0.16*t))-w,max(-(p.y+0.4),p.y+0.38-h))); a=min(a,length(p-vec2(x*1.18,h-0.32))-0.095); } return min(a,b); }`;
+/* the afro's own two materials, on the kit's hair mesh and its ink (so the spring that bends it and everything else that asks for it is as it was) */
+const RYL_AFRO_VS=o=>`${TPL_GLSL_FLEX} varying vec3 vNv, vV, vO, vN0; varying float vLf; uniform vec3 uCtr;
+#include <fog_pars_vertex>
+void main(){ vec3 p=position${o?`+normal*${o}`:''}, P, N; tplFlex(p,normal,P,N); vO=position-uCtr; vN0=normal; vLf=dot(normalize(vO),normal); vNv=normalize(normalMatrix*N); vec4 mvPosition=modelViewMatrix*vec4(P,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const RYL_AFRO_FS=DB_GLSL_L+RYL_GLSL+`
+uniform mat3 normalMatrix; uniform vec3 uInk; uniform float uSc; varying vec3 vNv, vV, vO, vN0; varying float vLf;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV), q=vO*uSc; vec4 w=ryCurl(q); float px=length(fwidth(q)), fd=1.0-smoothstep(0.3,0.8,px), nv=dot(n,v), aw=px*0.6+0.01;
+  float d=dot(n,DB_L), id=fract(sin(dot(floor(w.xyz*0.0+q-w.xyz+0.5),vec3(12.9,78.2,37.7)))*43758.5), dd=d+0.16*(id-0.5)*fd;
+  vec3 c0=${tonyV3('#1b0f08')}, c1=${tonyV3('#341e11')}, c2=${tonyV3('#54341d')}, c3=${tonyV3('#8a5c36')}, c=mix(c0,c1,smoothstep(-0.3,-0.02,dd)); c=mix(c,c2,0.75*smoothstep(0.5,0.72,dd));        // the mass of it: soft, dark, three tones
+  vec3 a=normalize(cross(vN0,vec3(0.21,0.93,0.3))), b=cross(vN0,a); float th=atan(dot(w.xyz,b),dot(w.xyz,a))+id*6.2832, r2=0.3+0.03*th, arc=abs(w.w-r2)-0.052, gap=abs(th-3.1416*(1.0+0.0*id));                       // and on it the curls: each a little coil, open at one side
+  float on=(1.0-smoothstep(-aw,aw,arc))*fd, in2=(1.0-smoothstep(-aw,aw,abs(w.w-0.12)-0.04))*fd; vec3 hi=mix(c1*1.25,c2*1.15,smoothstep(-0.35,0.15,dd)); hi=mix(hi,c3,smoothstep(0.3,0.75,dd)); c=mix(c,hi,max(on,0.6*in2)); c=mix(c,c*0.6,(1.0-smoothstep(-aw,aw,abs(w.w-r2-0.13)-0.035))*fd*0.8);
+  float r=pow(clamp(1.0-nv,0.0,1.0),2.0), rl=smoothstep(-0.25,0.75,dot(n,normalize(vec3(0.7,0.62,-0.1)))); c+=${tonyV3('#ff9a4a')}*r*rl*(0.6+0.4*on)*0.6;                                   // the lamp behind, through the edge of it
+  c=mix(uInk,c,smoothstep(0.1,0.2,nv));
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
+const RYL_FRIZZ_FS=RYL_GLSL.replace(/vec3 ryGold[\s\S]*$/,'')+`uniform vec3 uInk; uniform float uSc; varying vec3 vNv, vV, vO, vN0; varying float vLf;
+#include <fog_pars_fragment>
+void main(){ vec4 w=ryCurl(vO*uSc*1.05); if(w.w>0.6) discard; gl_FragColor=vec4(uInk,1.0);   // the edge: single curls standing out of it, not a line round it
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
+function rylAfro(tuft, ink, HU, ctr, sc){ const U={ uFlex:HU.uFlex, uFlexRoot:HU.uFlexRoot, uCtr:{value:new T.Vector3(...ctr)}, uSc:{value:sc||1.62} };
+  tuft.material=dbShader(RYL_AFRO_VS(''), RYL_AFRO_FS, Object.assign({ uInk:{value:dbLin('#120906')} },U)); ink.material=dbShader(RYL_AFRO_VS('0.13'), RYL_FRIZZ_FS, Object.assign({ uInk:{value:dbLin('#160b06')} },U), { side:T.BackSide }); tuft.material.color=dbLin('#2a190d'); ink.material.color=dbLin('#160b06'); }
+function rylHair(){   // the first cut's cloud, rounder, its outline broken by many small curls and not by a few big ones
+  const C=DKJ_AFRO_G.c, R=DKJ_AFRO_G.r, g=new T.SphereGeometry(1,60,38), p=g.attributes.position, c=[], n=120, ct=0.968; for(let i=0;i<n;i++){ const y=1-2*(i+0.5)/n, r=Math.sqrt(1-y*y), a=i*2.39996; c.push([Math.cos(a)*r,y,Math.sin(a)*r]); }
+  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); let b=0; for(const q of c){ const d=x*q[0]+y*q[1]+z*q[2]; if(d>ct){ const t=(d-ct)/(1-ct); b=Math.max(b,Math.sqrt(t*(2-t))); } }
+    const side=Math.max(0,1-Math.abs(y+0.15)/0.75)*Math.abs(x), k=1.215+0.055*b*(0.4+0.6*Math.min(1,Math.max(0,(y+0.8)/0.45)))+0.05*side; p.setXYZ(i,C[0]+x*k*R[0],C[1]+y*k*R[1],C[2]+z*k*R[2]); }
+  g.computeVertexNormals(); { const N=g.attributes.normal, q=new T.Vector3(); for(let j=0;j<=38;j++){ const a=j*61, b=a+60; q.set(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize(); N.setXYZ(a,q.x,q.y,q.z); N.setXYZ(b,q.x,q.y,q.z); } }
+  const y0=C[1]-R[1], H=2*R[1]; return { parts:[[g, dbLin('#2a190d'), i=>0.35*Math.max(0,(p.getY(i)-y0)/H)]], tip:new T.Vector3(C[0],C[1]+R[1]*1.1,C[2]), root:new T.Vector3(0,HEAD_CY+0.6,-1.4) }; }
+/* everything else he wears, by what it is made of (aK.x): 0 plain, 1 gold, 2 a cut stone, 3 the ink shell, 4 velvet, 5 ermine, 6 thick glass, 7 the bottle's label,
+   8 the cape (velvet, and the needlework on it, by its uv). RYL_CAPE: ripples as the first cut's did */
+const RYL_VS=`
+attribute vec3 aK; varying vec3 vNv, vV, vC, vKt, vP; varying vec2 vU;
+#ifdef RYL_CAPE
+uniform float uT, uFl, uBl;
+#endif
+#include <fog_pars_vertex>
+void main(){ vec3 p=position, n=normal;
+#ifdef RYL_CAPE
+  if(aK.x>7.5){ float v=uv.y, f=v*v; vec3 d=normalize(vec3(p.x*0.55,1.0,0.0)); p+=d*(uFl*f*sin(uT*8.0-v*7.0+uv.x*3.0)+uBl*f*0.8*(0.55+0.45*sin(uv.x*3.14159))); }
+#endif
+  vC=color; vU=uv; vKt=aK; vP=position; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const RYL_FS=DB_GLSL_L+RYL_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV, vC, vKt, vP; varying vec2 vU;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV), c=uInk; float K=vKt.x; bool fr=!(K>7.5 && vKt.y>0.5); if(!fr) n=-n;
+  if(K>2.5 && K<3.5){ if(vKt.y>1.5){ vec4 w=ryCurl(vec3(vU.x*40.0,vU.y*15.0,1.3)); if(w.w>0.46) discard; } }                                                              // (the ink round fur: broken into tufts)
+  else { float d=dot(n,DB_L)-0.04, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4, rk=0.26;
+    if(K<0.5) c=mix(vC*vec3(0.58,0.5,0.55),vC,lit);
+    else if(K<1.5) c=ryGold(n,v,uGl);
+    else if(K<2.5){ float f=fract(sin(dot(floor(n*6.0+0.5),vec3(12.9,78.2,37.7)))*43758.5); c=vC*(0.16+0.5*f+0.75*smoothstep(0.35,0.9,hs)); c=mix(c,vC*1.5+0.12,step(0.72,f)); c=mix(c,vec3(1.0)*(1.0+uGl),max(step(0.93,hs),step(0.93,f)*step(0.1,d))); rk=0.12; }                // a stone: each facet takes its own light
+    else if(K<4.5){ c=ryVelvet(vC,d,rim); rk=0.18; }
+    else if(K<5.5){ vec3 q=vec3(vU.x*52.0,vU.y*20.0,0.7); vec4 w=ryCurl(q); float st=0.5+0.5*sin(q.x*7.0+q.y*5.0+w.x*9.0), px=length(fwidth(q)), fd=1.0-smoothstep(0.5,1.4,px); c=mix(${tonyV3('#a9a2c0')},${tonyV3('#fffdf6')},smoothstep(-0.45,0.25,d+0.32*(st-0.5)*fd+0.22*(0.45-w.w)*fd));
+      vec2 g=vec2(vU.x*15.0,vU.y*3.0); g.x+=0.5*mod(floor(g.y),2.0); vec2 f=fract(g)-0.5; float tl=length(f*vec2(1.6,1.0)+vec2(0.0,0.12+0.1*f.y))-0.17+0.05*(st-0.5), tw=fwidth(tl)*0.75+0.01; c=mix(c,${tonyV3('#1b1220')},1.0-smoothstep(-tw,tw,tl)); rk=0.16; }                                    // ermine: white fur in strands, with its black tails
+    else if(K<6.5){ float s=abs(n.x); c=mix(vC*0.35,vC,lit); c=mix(c,vC*2.2+vec3(0.12,0.2,0.08),smoothstep(0.62,0.7,s)*(1.0-smoothstep(0.86,0.92,s))*0.8); c=mix(c,vec3(1.0)*(1.0+0.6*uGl),smoothstep(0.93-hw,0.93+hw,hs)); }
+    else if(K<7.5){ c=mix(${tonyV3('#cdb98a')},${tonyV3('#fbf1d4')},lit); vec2 q=vec2((fract(vU.x*2.0)-0.5)*5.2,(vU.y-0.5)*2.7); float e=ryCrown(q*1.25), ew=fwidth(e)*0.75+1e-3; c=mix(c,${tonyV3('#8a1030')},1.0-smoothstep(-ew,ew,e)); c=mix(c,${tonyV3('#b9770e')},ryLn(abs(vU.y-0.5)-0.4,0.03)); }
+    else { float u=vU.x, y=vU.y, W=1.2+7.6*pow(y,0.75), px=fwidth(u)*W+fwidth(y)*8.6+1e-3, X=(u-0.5)*W, Y=(y-0.56)*-8.6;                                          // the cape: X, Y in units from the middle of his back
+      c=ryVelvet(vC,d,rim); if(!fr) c=mix(${tonyV3('#3a0716')},${tonyV3('#7a1028')},lit)*0.8;
+      if(fr){ vec2 q=vec2(X,Y)/1.32; float e=ryCrown(q), ew=px*0.9+0.004, hz=0.5+0.5*sin((X+Y)*42.0), hf=1.0-smoothstep(0.05,0.12,px); vec3 go=mix(${tonyV3('#9a5f12')},${tonyV3('#ffce4e')},lit*0.75+0.25*smoothstep(0.2,0.8,hs)); go*=1.0-0.28*(1.0-hz)*hf; go+=vec3(0.5,0.4,0.2)*smoothstep(0.86,0.95,hs)*(1.0+uGl);     // gold thread, laid on the slant
+        c=mix(c,uInk,1.0-smoothstep(0.05-ew,0.05+ew,e)); c=mix(c,go,1.0-smoothstep(-ew,ew,e)); for(int i=0;i<3;i++){ float k=float(i)-1.0; vec2 g=q-vec2(k*0.5,-0.52); float s=(abs(g.x)+abs(g.y))-0.115, sw=ew; vec3 sc=i==0 ? ${tonyV3('#e2412f')} : i==1 ? ${tonyV3('#2a8cff')} : ${tonyV3('#2fe08a')}; c=mix(c,uInk,1.0-smoothstep(0.03-sw,0.03+sw,s)); c=mix(c,sc*(0.6+0.6*step(g.x+g.y,0.0))+0.5*uGl,1.0-smoothstep(-sw,sw,s)); }
+        float ed=min(u,1.0-u)*W, hm=(1.0-y)*8.6, b=min(ed*1.15,hm), bw=px*1.2+0.004; float bd=(1.0-smoothstep(0.62-bw,0.62+bw,b)); float al=hm<ed*1.15 ? X : Y, dm=abs(fract(al*0.95)-0.5)/0.95, od=abs(b-0.33)+dm*0.62-0.19; vec3 bo=mix(go,mix(${tonyV3('#5a0a1e')},${tonyV3('#a5152f')},lit),(1.0-smoothstep(-bw,bw,od))); bo=mix(bo,go*1.1,(1.0-smoothstep(-bw,bw,od+0.09)));
+        c=mix(c,bo,bd); c=mix(c,uInk,ryLn(b-0.62,0.028)); c=mix(c,go*1.15,ryLn(b-0.74,0.03)); }                                                                   // the border: gold, a run of velvet lozenges in it, a line of thread beside it
+      rk=0.12; }
+    c=mix(uInk,c,smoothstep(rk-rf,rk+rf,abs(rim))); }
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
+const rylMat=(U,defs,o)=>dbShader(RYL_VS, RYL_FS, Object.assign({ uInk:{value:dbLin(DB_INK)}, uGl:{value:0} },U), Object.assign({ vertexColors:true, defines:defs||{} },o));
+const rylLathe=(a,n)=>new T.LatheGeometry(a.map(([r,y])=>new T.Vector2(Math.max(r,1e-3),y)),n);
+function rylGem(M, m, r, col, k){   // a stone cut in eight, in its gold collar: every facet flat
+  const s=new T.CylinderGeometry(r*0.56,r,r*0.5,8,1,false).toNonIndexed(); s.translate(0,r*0.25,0); s.computeVertexNormals(); M.add(s,m,col,2); const b=new T.TorusGeometry(r*1.03,r*0.24,5,14); b.rotateX(Math.PI/2); M.add(b,m,k,1); }
+// the crown, from its base (the same height and the same five points as the first cut's, twice the metal)
+function rylCrownGeo(){ return tonyKeep('rylCrown', ()=>{ const M=vlbMaker(), V=T.Vector3, gold=dbLin('#ffc935'), vel=dbLin('#a3123a'), J=['#ff3a2a','#2a8cff','#1fd884','#ff3a2a','#2a8cff'].map(dbLin), id=null, tr=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z);
+  const band=[[1.34,0.02],[1.56,-0.12],[1.78,-0.06],[1.84,0.12],[1.72,0.27],[1.6,0.33],[1.6,0.86],[1.72,0.92],[1.8,1.04],[1.72,1.18],[1.54,1.22],[1.36,1.1]], bg=rylLathe(band,34); M.add(bg,id,gold,1); M.ink(rylLathe([[1.56,-0.12],[1.82,-0.02],[1.72,0.6],[1.8,1.08],[1.54,1.22]],24),id,0.12);
+  // the velvet, puffed up between the points and drawn in under a button
+  { const g=vlbGrid(30,8,(u,v,o)=>{ const a=u*Math.PI*2, r=1.5*Math.cos(v*Math.PI/2), l=0.12*Math.cos(a*5)*Math.sin(v*Math.PI); o.set(Math.sin(a)*(r*(1+0.06*Math.cos(a*5))), 1.0+1.18*Math.sin(Math.min(1,v*1.02)*Math.PI/2)*(1-0.16*v*v)+l, Math.cos(a)*(r*(1+0.06*Math.cos(a*5)))); },[0,0.8,0],true); M.add(g,id,vel,4); const b=new T.SphereGeometry(0.24,9,6); b.translate(0,2.06,0); M.add(b,id,gold,1); }
+  for(let k=0;k<5;k++){ const a=k/5*Math.PI*2, h=k%2?1.5:2.0, s=Math.sin(a), c=Math.cos(a);
+    const pt=(grow)=>vlbGrid(12,6,(u,v,o)=>{ const b=u*Math.PI*2, w=(0.8*Math.pow(1-v,1.25)+0.1)*0.86+grow, t=0.17*(1-0.35*v)+grow, rr=1.62+0.42*v*v, lx=Math.cos(b)*w, lz=Math.sin(b)*t, y=1.05+h*v+(v>0.99?grow:0); o.set(s*(rr+lz)+c*lx, y, c*(rr+lz)-s*lx); },[s*1.62,1.6,c*1.62],true);
+    M.add(pt(0),id,gold,1); M.ink(pt(0),id,0.11); const bl=new T.SphereGeometry(0.29,11,8); bl.translate(s*2.05,1.05+h+0.2,c*2.05); M.add(bl,id,gold,1); const bi=new T.SphereGeometry(0.29,8,6); bi.translate(s*2.05,1.05+h+0.2,c*2.05); M.ink(bi,id,0.1);
+    const at=(ang,y,r,tilt)=>new T.Matrix4().compose(new V(Math.sin(ang)*r,y,Math.cos(ang)*r),new T.Quaternion().setFromUnitVectors(new V(0,1,0),new V(Math.sin(ang),tilt,Math.cos(ang)).normalize()),new V(1,1,1));
+    rylGem(M,at(a,0.6,1.6,0),k?0.34:0.42,J[k],gold); const p2=new T.SphereGeometry(0.13,7,5); p2.applyMatrix4(at(a+Math.PI/5,0.6,1.64,0)); M.add(p2,id,dbLin('#fdf6e6'),0); }
+  return M.done(); }); }
+// the cape and its collar, one mesh: the cape bound to the skin as the first cut's is (it bends with his swim), eight deep pleats in it, falling away at the sides
+function rylCapeGeo(K){ return tonyKeep('rylCape', ()=>{ const M=vlbMaker(), w=dbLin('#c4183a'), id=null, z0=-4.6, z1=-13.0, CY=HEAD_CY;
+  const g=vlbGrid(38,14,(u,v,o)=>{ const z=z0+(z1-z0)*v, R=flowR(z,K), fl=Math.pow(v,1.05), t0=0.36-0.98*fl, th=t0+(Math.PI-2*t0)*u, c=Math.cos(th), s=Math.sin(th), ph=u*Math.PI*12, pl=(0.05+0.34*fl)*Math.min(1,8*Math.min(u,1-u)+0.15)*Math.cos(ph), off=0.34+2.0*fl+pl; o.set((R[0]+off)*c, CY+(R[1]+off*0.8)*s-0.75*fl, z-0.35*fl*Math.cos(ph)); },[0,HEAD_CY-1.2,-9]); M.add(g,id,w,8); M.add(g,id,w,8,{ push:1e-6, g:()=>1 });   // (and its lining)
+  // the ermine: a thick roll across the shoulders, out where it is seen under the afro
+  const roll=(q,U,V)=>vlbGrid(U,V,(u,v,o)=>{ const th=-0.12+(Math.PI+0.24)*u, zc=-6.0-0.35*Math.sin(th), R=flowR(zc,K), a=v*Math.PI*2, e=Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,0.04+0.92*u))),0.35), r=(0.72+q)*e, rr=0.55+Math.cos(a)*r*0.72; o.set((R[0]+rr)*Math.cos(th), CY+(R[1]+rr)*Math.sin(th), zc+Math.sin(a)*r); },[0,CY+1.7,-6.2],false);
+  const er=roll(0,30,10); M.add(er,id,dbLin('#ffffff'),5); M.add(roll(0,26,8),id,dbLin(DB_INK),3,{ push:0.17, g:()=>2 });
+  return M.done(2); }); }
+// the medallion: a thick coin with a roped edge, the crown standing on it, a stone in the crown; and its bail
+function rylMedalGeo(){ return tonyKeep('rylMedal', ()=>{ const M=vlbMaker(), V=T.Vector3, gold=dbLin('#ffc935'), id=null, F=new T.Matrix4().makeRotationX(Math.PI/2).setPosition(0,-1.42,0);
+  M.add(rylLathe([[0,-0.17],[1.12,-0.17],[1.26,-0.06],[1.26,0.08],[1.12,0.2],[0.98,0.2],[0.94,0.1]],32),F,gold,1); M.add(rylLathe([[0.95,0.1],[0,0.1]],24),F,dbLin('#5a2c10'),0); M.ink(rylLathe([[0,-0.17],[1.12,-0.17],[1.27,0.0],[1.12,0.2],[0,0.12]],24),F,0.1);
+  for(let k=0;k<22;k++){ const a=k/22*Math.PI*2, s=new T.SphereGeometry(0.085,5,4); s.translate(Math.cos(a)*1.05,0.22,Math.sin(a)*1.05); M.add(s,F,gold,1); }
+  const sh=new T.Shape(); sh.moveTo(-0.66,-0.42); sh.lineTo(0.66,-0.42); sh.lineTo(0.8,0.34); sh.lineTo(0.42,-0.02); sh.lineTo(0.22,0.56); sh.lineTo(0,0.02); sh.lineTo(-0.22,0.56); sh.lineTo(-0.42,-0.02); sh.lineTo(-0.8,0.34); sh.closePath();
+  const cr=new T.ExtrudeGeometry(sh,{ depth:0.12, bevelEnabled:true, bevelThickness:0.05, bevelSize:0.04, bevelSegments:1 }); cr.translate(0,-1.42,0.12); M.add(cr,id,gold,1);
+  for(const [x,y] of [[-0.8,0.38],[-0.22,0.6],[0.22,0.6],[0.8,0.38]]){ const s=new T.SphereGeometry(0.1,6,5); s.translate(x*0.96,-1.42+y*0.98,0.24); M.add(s,id,gold,1); }
+  rylGem(M,new T.Matrix4().makeRotationX(Math.PI/2).setPosition(0,-1.62,0.28),0.24,dbLin('#ff3a2a'),gold); { const t=new T.TorusGeometry(0.3,0.11,7,16); t.translate(0,-0.12,0); M.add(t,id,gold,1); }
+  return M.done(1); }); }
+// the chain: Tony's link, along the first cut's own path (DKJ_CHAINS), a size up
+function rylChainGeo(K, c, key){ return tonyKeep(key, ()=>{ const V=T.Vector3, gold=dbLin('#ffc935'), items=[], alts=[], hang=[], hangA=[], mx=new T.Matrix4(), q=new T.Quaternion(), tw=new T.Quaternion(), S=1.28;
+  const P=tonyChainPath(K,c).P, PA=tonyChainPath(K,Object.assign({},c,c.alt)).P, M=P.length-1, L=[0]; for(let i=1;i<=M;i++) L.push(L[i-1]+P[i][0].distanceTo(P[i-1][0])); let la=0; for(let i=1;i<=M;i++) la+=PA[i][0].distanceTo(PA[i-1][0]); const n=Math.round(L[M]/(0.78*S)), ka=Math.min(1,1.12*la/L[M]), link=tnyLinkGeo(), nv=link.attributes.position.count;
+  const place=(Q,i,k)=>{ const pt=Q[i][0], nr=Q[i][1], t=Q[Math.min(M,i+2)][0].clone().sub(Q[Math.max(0,i-2)][0]).normalize(), x=new V().crossVectors(t,nr).normalize(), z=new V().crossVectors(x,t).normalize(); q.setFromRotationMatrix(mx.makeBasis(x,t,z)).multiply(tw.setFromAxisAngle(new V(0,0,1),0.46)).multiply(tw.setFromAxisAngle(new V(1,0,0),0.24)); return new T.Matrix4().compose(pt.clone().addScaledVector(z,0.16), q, new V(k*S,k*S,k*S)); };
+  for(let k=0,i=0;k<n;k++){ const d=L[M]*k/n; while(L[i+1]<d) i++; items.push([link,place(P,i,1),gold,1]); alts.push([link,place(PA,i,ka),gold,1]); for(let v=0;v<nv;v++){ hang.push(P[i][2]); hangA.push(PA[i][2]); } }
+  const g=kitMerge(items); g.setAttribute('aAlt', kitMerge(alts).attributes.position); g.setAttribute('aH', new T.Float32BufferAttribute(hang,1)); g.setAttribute('aHA', new T.Float32BufferAttribute(hangA,1)); return g; }); }
+function rylBottleGeo(){ return tonyKeep('rylBottle', ()=>{ const M=vlbMaker(), id=null, gl=dbLin('#1f7a34'), gold=dbLin('#ffc935'); M.add(rylLathe([[0,-1.2],[0.56,-1.24],[0.7,-1.1],[0.72,0.85],[0.6,1.32],[0.3,1.74],[0.27,2.0]],20),id,gl,6);
+  M.add(rylLathe([[0.31,1.72],[0.35,1.8],[0.32,2.35],[0.37,2.42],[0.37,2.55],[0.27,2.6],[0,2.6]],14),id,gold,1); M.add(rylLathe([[0.735,-0.42],[0.745,0.1],[0.735,0.62]],20),id,dbLin('#ffffff'),7); M.ink(rylLathe([[0,-1.2],[0.7,-1.18],[0.72,0.85],[0.32,1.74],[0.36,2.5],[0,2.6]],14),id,0.08); return M.done(1); }); }
+/* HIS RECORD (Coronation; its form in SONG_ENGINE.songs.coronation). KNG_TOSS: section -> the beats from its first downbeat that the crown LANDS on: the
+   hooks, the beat switch, the hook flipped, and every fourth bar of the victory lap (the final lap comes in at the build before it). */
+const KNG_TOSS={ hook:[0,16], hook2:[0,16], switch:[0,32], flip:[0,16], final:[0,16,32,48], outro:[0] }, KNG_BIG={ final:1, flip:1, hook2:1 };
+function kngDress(g, K, X){
+  dkjDress(g, K, X); const ud=g.userData, rig=X.rig, S=X.S, D=S.dkj, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K }; vlbRoundInk(ud, 36);
+  const tuft=rig.getObjectByName('neo-tuft'), ink=rig.children.find(c=>c.isMesh && c!==tuft && c.geometry===tuft.geometry); rylAfro(tuft, ink, S.HU, DKJ_AFRO_G.c); S.BU.uInk.value=dbLin('#1c0f08');
+  D.cm.geometry=rylCrownGeo(); D.cm.material=rylMat({ uGl:D.cm.material.uniforms.uGl }); D.cBase.set(0.4, DKJ_AFRO_G.c[1]+DKJ_AFRO_G.r[1]*1.02, DKJ_AFRO_G.c[2]+0.45);
+  D.cape.geometry=rylCapeGeo(FK); D.cape.material=rylMat({ uT:D.capeU.uT, uFl:D.capeU.uFl, uBl:D.capeU.uBl }, {RYL_CAPE:''}); D.capeU=D.cape.material.uniforms;
+  const cu=D.chain.material.uniforms, GL={ value:new T.Vector4(0.8,0.3,0,0) }; D.chain.geometry=rylChainGeo(FK, DKJ_CHAINS[0], 'rylChain'); D.chain.material=tnyMat(GL, {TONY_SQ:'',TONY_HANG:''}, { uNeoSq:cu.uNeoSq, uNeoRd:cu.uNeoRd, uSw:cu.uSw, uWind:cu.uWind, uGl:cu.uGl });
+  const mm=D.medal.children[0]; mm.geometry=rylMedalGeo(); mm.material=rylMat(); const bm=D.bottle.children[0]; bm.geometry=rylBottleGeo(); bm.material=rylMat({ uGl:{value:0.4} });
+  const st=new T.Object3D(); st.name='kng-state'; g.add(bodyPart(st));   // (a probe, for a tool to read: how far the crown has slid, how high it is off the hair, whether his hand is on it)
+  ud.foot=4.9; ud.nose=5.4; ud.under=2.06;   // (what the race measures of him is the first cut's, to the tenth)
+  S.kng={ sc:{ on:false, bar:-1, barT:0, q:0.5, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, st, mm, sl:0, slV:0, yr:0, hdP:null, askew:false, fixB:null, pTake:-9, ae:0, aeV:0, sq:0, sqV:0, gl:0 };
+  kngTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
+}
+const _knA=new T.Vector3(), _knB=new T.Vector3();
+function kngTick(o, R, now, dt, S, C, q){
+  const D=S.dkj, G=S.kng; if(!D) return; dkjTick(o, R, now, dt, S, C, q); if(!G) return;
+  const P=!!q.portrait, cur=S.cur, x=C.beats+(C.k||0), rate=C.rate>0.2?C.rate:2, lost=!P && (!!q.lost || cur==='lose'), win=!P && !lost && !!(q.fin||q.celeb), racing=!!q.racing, ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  { const hd=R.head||0; if(G.hdP==null) G.hdP=hd; let d=hd-G.hdP; d-=Math.round(d/6.2832)*6.2832; G.hdP=hd; const y=dt>0 ? ldClamp(d/dt,-4,4) : 0; G.yr+=(y-G.yr)*Math.min(1,dt*6); }
+  /* ---- THE CROWN'S WEIGHT. Tossed so that it LANDS on the beat (t: seconds from it), and the hair gives under it. For the player, racing, it goes half as high.
+     In a corner it slides over; a hit leaves it over one eye until his hand has put it straight on a downbeat. */
+  let up=0, th=0, fl=0; const sc=P ? G.sc : vlbSchedule(G, now, 'coronation', KNG_TOSS, null, KNG_BIG), nw=now+0.017, mine=racing && !!R.you;
+  const tss=(t,h)=>{ const w=0.62; if(t<-w-0.25 || t>1) return; if(t<-w){ up=Math.min(up,-0.14*ease((t+w+0.25)/0.25)); return; } if(t<0){ const u=(t+w)/w; up=Math.max(up,h*4*u*(1-u)); } else { th=Math.max(th,Math.exp(-t*9)); up=Math.min(up,0)-0.24*Math.exp(-t*8)*Math.sin(Math.min(Math.PI,t*24)); } fl=Math.max(fl, t<0?0:Math.exp(-t*3)); };
+  if(!P && !lost && !q.spin && !G.askew && !D.flying){ if(racing) for(let i=0;i<sc.n;i++) tss(nw-sc.t[i], (sc.k[i]===2?1.9:1.3)*(mine?0.6:1)); else if(win || q.idle){ const b=win?4:16, k=Math.round(x/b)*b, near=(x-k)/rate; tss(near, win?2.0:1.2); } }
+  if((S.ev&&S.ev.takeT||-9)!==G.pTake){ G.pTake=S.ev&&S.ev.takeT||-9; if(!P && now-G.pTake<0.2){ G.askew=true; G.fixB=null; } }
+  if(G.askew && !q.spin && !D.flying && G.fixB==null && C.rate>0.2 && now-G.pTake>1.2) G.fixB=Math.ceil((x+0.8*rate)/4)*4;   // (out of the spin: straight on the next downbeat he has time for)
+  const fx=G.fixB!=null ? (x-G.fixB)/rate : -9, slT=G.askew && fx<0 ? 1.25 : racing ? ldClamp(-0.75*G.yr,-0.85,0.85) : 0; if(P){ G.sl=cur==='hit'||cur==='take'?1.25:cur==='lose'?0.8:0; G.slV=0; } else dbSpring(G,'sl','slV',slT,fx>=0&&fx<0.4?26:G.askew?9:6.5,fx>=0?0.6:0.42,dt); if(fx>0.5){ G.askew=false; G.fixB=null; }
+  { const c=D.crown, a=ldClamp(G.sl,-1.5,1.5), sgn=a; c.position.x+=1.35*sgn; c.position.y+=up-0.42*a*a-0.1; c.position.z+=0.55*Math.abs(a); c.rotation.z-=0.34*sgn; c.rotation.x+=0.12*Math.abs(a); const s=0.13*th; c.scale.x*=1+s; c.scale.z*=1+s; c.scale.y*=1-s; }
+  if(!P){ dbSpring(G,'sq','sqV',th>0.6?1:0,30,0.35,dt); S.HU.uFlex.value.y+=0.1*G.sq; }                                        // (the afro gives under it)
+  // ---- his hand, up to the crown: the arm is the champagne's, empty
+  { const want=!P && fx>-0.75 && fx<0.35 && !D.cel; dbSpring(G,'ae','aeV',want?1:0,17,0.7,dt); if(!D.cel && G.ae>0.03){ const c=D.crown.position, k=ldClamp(G.ae,0,1.05), push=fx>-0.12&&fx<0 ? (fx+0.12)/0.12 : fx>=0?1:0; _knA.set(c.x-2.1+0.5*push,c.y+0.9,c.z+0.7); const a0=TONY_ARM.a0; kitArmPose(D.AU,k,[_knA.x-a0[0],_knA.y-a0[1],_knA.z-a0[2]],[-3.4,2.8,0.6]); D.arm.visible=true; D.bottle.visible=false; if(fx>=0 && D.tingS<now-1) D.tingS=now; } }
+  // ---- the cape swells as the crown comes down; the stones and the thread take the light with it
+  if(!P){ D.capeU.uBl.value=Math.max(D.capeU.uBl.value, (win?0.75:0.55)*fl); D.capeU.uGl.value=0.25*Math.exp(-C.phase*5)+0.9*th; } if(P){ D.capeU.uBl.value=cur==='boost'?0.8:0; }
+  G.mm.material.uniforms.uGl.value=P ? 0.2 : 0.3+1.0*Math.exp(-C.phase*5); G.st.position.set(G.sl, up, G.ae);
+}
+const KNG=Object.assign({}, DKJ, { skinFx:DKJ_SKIN_FX_G, hair:rylHair, hairPaint:null, dress:kngDress, tick:kngTick, _na:null });
+function dressKing2(g, K){ KNG.skinU={ uDkHair:{ value:dbLin('#170d07') }, uDkTurn:{ value:0 } }; return dressNeo(g, K, KNG); }
+// ---- DARIUS, IN HIS GOOD CLOTHES: end ----
 
 // ---- NEO SLOT desiJr ----
 /* ============== RAVI CHANDRA JR. (id desiJr): Ravi Chandra, redrawn on the Neo Proto template ============== *
@@ -120330,7 +120501,7 @@ function makeCellBuild(hue, typeId){
   } else if(typeId === 'tonyGuido'){
     tailTextured = (TONY_NEW ? dressTonyNew : dressTonyGuido)(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Guido Tony on the Neo Proto template (TONY THE GUIDO)
   } else if(typeId === 'kingJr'){
-    tailTextured = dressKingJr(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Darius King on the Neo Proto template (DARIUS KING JR.)
+    tailTextured = (KING_NEW ? dressKing2 : dressKingJr)(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Darius King on the Neo Proto template (DARIUS KING JR.)
   } else if(typeId === 'chadJr'){
     tailTextured = (CHAD_NEW ? dressChad2 : dressChadJr)(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Chad Brody on the Neo Proto template (CHAD BRODY JR.)
   } else if(typeId === 'rastaJr'){
