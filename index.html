@@ -49464,14 +49464,14 @@ function novaListen(P, me, t){
  * home deck's neons; the road ahead already wears the next one's:
  *   LIFT-OFF (0)          the pad on the moon at night: the gate, the tower, the rocket that goes when you go, the ringed
  *                         giant over it all. Amber. The moon falls away under the road
- *   ROUND THE STAR (.226) flares off the star arch over the road. Red
+ *   ROUND THE STAR (.226) the Shell, a broken bowl of six-sided glass somebody began to build round it; flares arch over. Red
  *   OVER THE TOP (.40)    out into the cold: the jump, the Wheel (a station; the road runs through its hub), the world you
  *                         came from as a thin blue edge. Blue
  *   SECOND DIVE (.57)     the belt, then a wreck, a long ship, lies between you and the star: dark, and the
  *                         star comes through the holes in her in bars across the road. Violet
- *   NEARER (.695)         twice as close: the flares again, bigger. Gold
+ *   NEARER (.695)         twice as close, the Shell across the way now, the flares lower. Gold
  *   FINAL APPROACH (.77)  the regatta: solar sails running out before the star's light. Green
- *   THE COUNT (.872)      the ten hoops, a number over each, and the star, going white. Then you are in it
+ *   THE COUNT (.872)      the ten hoops, a neon number hung in each, and the star behind them. At the line it goes: you are in it
  *
  * HOW IT IS KEPT CHEAP. No ground, no air: most of the picture is sky, and the sky is one dome (nvSky): its clouds are
  * three densities painted ONCE into a cube (nvBake), coloured as the run goes, so a part's sky costs one texture read; its
@@ -49479,7 +49479,7 @@ function novaListen(P, me, t){
  * material; the rocks are instances that turn in the vertex shader; the hoops, the numbers and the chevrons are one draw each.
  * The kit draws its numbers from its own stream (mcpIsolate), and then takes from the race's stream exactly as many as
  * novaDress does (NV.DRAWS), so a seeded race lays the same course and runs the same with it or without it. */
-const NV={ MOON:{x:-2110, y:2, z:-400, r:1700}, STAR:92, SY:105, RAIL:29.6, HOOP:31, DRAWS:680,
+const NV={ MOON:{x:-2110, y:2, z:-400, r:1700}, STAR:92, SY:105, HOOP:31, DRAWS:680,
   WRECK:{z:-212, x0:-960, x1:-300, solid:[[-930,-800],[-735,-640],[-560,-470],[-425,-318]]},   // the wreck's side as the star sees the road through it: where along x it is whole
   ART:null };
 // the star's light and the course's own, shared by every material of the kit
@@ -49567,7 +49567,7 @@ const NV_LIT=`uniform vec3 uSun, uAmb, uRim; uniform float uLv, uT; uniform vec2
     if(W.x<-1700.0){ vec3 q=vec3(-2060.0,-14.0,-404.0)-W; float m=length(q); c+=a*vec3(1.0,0.60,0.27)*1.25*exp(-m*m/26000.0)*max(0.0,dot(N,q/m)*0.8+0.2); }   // (the pad's floodlights, from under)
     return c; }
   // a lamp: what it burns at. p >= 0: its place on the road (the record's wave runs by it); -1: steady; -2: blinks; -3: with the record's level
-  float nvLamp(float p){ if(p<-2.5) return 0.35+0.75*uLv; if(p<-1.5) return 0.15+1.2*step(0.86,fract(uT*0.55+p*0.37)); if(p<-0.5) return 1.0; float x=(uWv.x-p)*60.0; return 0.62+0.18*uLv+uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)); }`;
+  float nvLamp(float p){ if(p<-2.5) return max(0.06,0.35+0.75*uLv); if(p<-1.5) return 0.15+1.2*step(0.86,fract(uT*0.55+p*0.37)); if(p<-0.5) return 1.0; float x=(uWv.x-p)*60.0; return 0.62+0.18*uLv+uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)); }`;
 const NV_VS=`attribute vec3 color; attribute vec2 aG; varying vec3 vW, vN, vC; varying vec2 vG;
   #ifdef NV_SPIN
   attribute vec4 aSpin; attribute vec3 aTint; uniform float uT;
@@ -49612,7 +49612,7 @@ const NV_NEB='uniform samplerCube tNeb; uniform vec3 uC1, uC2, uC3; vec3 nvNeb(v
 const NV_SKY={ uGi:{value:new T.Vector4(1,0,0,0.2)}, uGA:{value:new T.Vector3(-0.27,0.88,-0.40).normalize()}, uGL:{value:new T.Vector3(-0.42,0.20,0.88).normalize()},
   uWo:{value:new T.Vector4(-1,0,0,0.4)}, uWL:{value:new T.Vector3(-0.78,0.62,-0.10).normalize()}, uWA:{value:new T.Vector3(0.3,0.6,1)}, uPx:{value:0.0014} };
 function nvSky(){ const U=Object.assign({}, NV_U, NV_SKY);
-  const m=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, depthTest:false, fog:false, extensions:{derivatives:true}, uniforms:U, vertexShader:'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  const m=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, extensions:{derivatives:true}, uniforms:U, vertexShader:'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z=gl_Position.w*0.999999; }',   // (at the far plane, and drawn after every solid thing: only the sky that is seen is worked out)
     fragmentShader:'precision highp float; varying vec3 vD; uniform sampler2D tNz; uniform vec4 uGi, uWo; uniform vec3 uGA, uGL, uWL, uWA, uSun; uniform float uT, uPx, uLv; '+NV_NEB+`
       void main(){ vec3 d=normalize(vD), c=nvNeb(d);
         { vec3 b=uGi.xyz; float s=uGi.w, cc=dot(d,b);   // the giant
@@ -49644,16 +49644,16 @@ function nvSky(){ const U=Object.assign({}, NV_U, NV_SKY);
               c=mix(c,p,e); }
             float o=max(0.0,x-s); c+=uWA*(1.0-e)*day*(exp(-o*70.0)*1.25+exp(-o*15.0)*0.30); } }
         gl_FragColor=vec4(c,1.0); }` });
-  const o=new T.Mesh(new T.SphereGeometry(1000,24,16), m); o.name='nvSky'; o.frustumCulled=false; o.renderOrder=-20;
+  const o=new T.Mesh(new T.SphereGeometry(1000,24,16), m); o.name='nvSky'; o.frustumCulled=false; o.renderOrder=20;
   // the stars: points, each its own size and colour, none in front of a world
   { const R=harbRnd(0x57a2), n=isTouch ? 900 : 1300, P=[], A=[]; for(let i=0;i<n;i++){ const y=R()*2-1, a=R()*6.2832, r=Math.sqrt(1-y*y), k=R(); P.push(r*Math.cos(a)*900,y*(R()<0.55 ? 0.45 : 1)*900,r*Math.sin(a)*900); A.push(k*k*k*k*3.0+0.9, R()); }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aS',new T.Float32BufferAttribute(A,2));
-    const sm=new T.ShaderMaterial({ depthWrite:false, depthTest:false, fog:false, blending:T.AdditiveBlending, uniforms:U,
+    const sm=new T.ShaderMaterial({ depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:U,
       vertexShader:`attribute vec2 aS; varying vec3 vC; uniform vec4 uGi, uWo; uniform float uPx, uT; void main(){ vec3 d=normalize(position); float s=aS.x*(0.0013/uPx);
         if(dot(d,uGi.xyz)>sqrt(1.0-uGi.w*uGi.w)-0.002 || dot(d,uWo.xyz)>sqrt(1.0-uWo.w*uWo.w)-0.002) s=0.0;
-        float tw=0.80+0.20*sin(uT*(0.8+aS.y*2.3)+aS.y*40.0); vC=mix(vec3(1.0,0.78,0.58),vec3(0.70,0.84,1.0),smoothstep(0.25,0.75,aS.y))*min(1.35,0.34+aS.x*0.34)*tw; gl_PointSize=s*1.7; gl_Position=s>0.0 ? projectionMatrix*modelViewMatrix*vec4(position,1.0) : vec4(2.0,2.0,2.0,1.0); }`,
+        float tw=0.80+0.20*sin(uT*(0.8+aS.y*2.3)+aS.y*40.0); vC=mix(vec3(1.0,0.78,0.58),vec3(0.70,0.84,1.0),smoothstep(0.25,0.75,aS.y))*min(1.35,0.34+aS.x*0.34)*tw; gl_PointSize=s*1.7; gl_Position=s>0.0 ? projectionMatrix*modelViewMatrix*vec4(position,1.0) : vec4(2.0,2.0,2.0,1.0); gl_Position.z=gl_Position.w*0.999999; }`,
       fragmentShader:'precision mediump float; varying vec3 vC; void main(){ vec2 q=gl_PointCoord-0.5; float a=smoothstep(0.5,0.12,length(q)); gl_FragColor=vec4(vC*a,1.0); }' });
-    const pt=new T.Points(g,sm); pt.frustumCulled=false; pt.renderOrder=-19; pt.name='nvStars'; o.add(pt); }
+    const pt=new T.Points(g,sm); pt.frustumCulled=false; pt.renderOrder=21; pt.name='nvStars'; o.add(pt); }
   return o; }
 // a place in the sky as degrees: az from +x toward +z (to the right as you drive +x), el up, r half its width
 function nvBody(v,az,el,r){ const a=az*Math.PI/180, e=el*Math.PI/180; v.set(Math.cos(a)*Math.cos(e), Math.sin(e), Math.sin(a)*Math.cos(e), Math.sin(r*Math.PI/180)); }
@@ -49924,10 +49924,10 @@ function nvTick(P, t){
   if(!on){ S[15]=20.5; S[16]=6.4; S[17]=8.4; }   // (the home screen's window looks up the pad from low on its right: the giant hangs over the star there, lit from its side)
   NV_SKY.uGL.value.set(-0.42,0.20,on ? 0.88 : -0.88).normalize(); nvBody(NV_SKY.uGi.value,S[15],S[16],S[17]); nvBody(NV_SKY.uWo.value,S[18],S[19],S[20]);
   U.uRim.value.set(0.25+S[0]*0.6,0.2+S[1]*0.6,0.3+S[2]*0.6); NV_SKY.uWA.value.set(0.12+S[3]*0.30,0.20+S[4]*0.62,0.25+S[5]*0.72);
-  // the record, or with none the beat (a frame that stands still keeps the light it had)
+  // the record, or with none the beat (a frame that stands still keeps the light it had). In the breath of dark after "one" the whole run's neon goes low
   { let lv=0.5, wx=-9, wa=0, B=null; if(t===P.lt){ lv=P.hb[0]; wx=P.hb[1]; wa=P.hb[2]; }
     else { B=beatOf(t); const tm=SONG_ENGINE.songs.tMinus, L=!still && B.src==='station' && B.h && B.h.song===tm && tm.lights ? tm.lights(Math.floor((B.beats+(B.k||0))/4), (B.beats+(B.k||0))-4*Math.floor((B.beats+(B.k||0))/4), P.lit) : null;
-      if(L && L.lvl===L.lvl){ lv=Math.min(1.7,L.lvl); if(L.wave>=0){ wx=u+0.003+L.wave*0.020; wa=Math.exp(-L.wave*0.9); } } else if(!still){ const ph=B.phase||0, bar=B.bar||0; lv=0.45+0.45*Math.exp(-ph*4.5); if(bar<2){ wx=u+0.003+bar*0.020; wa=0.8*Math.exp(-bar*0.9); } }
+      if(L && L.lvl===L.lvl){ lv=L.dim ? -0.9 : Math.min(1.7,L.lvl); if(L.wave>=0){ wx=u+0.003+L.wave*0.020; wa=Math.exp(-L.wave*0.9); } } else if(!still){ const ph=B.phase||0, bar=B.bar||0; lv=0.45+0.45*Math.exp(-ph*4.5); if(bar<2){ wx=u+0.003+bar*0.020; wa=0.8*Math.exp(-bar*0.9); } }
       P.hb[0]=lv; P.hb[1]=wx; P.hb[2]=wa; }
     P.lv=lv; U.uLv.value=lv; U.uWv.value.set(wx,wa); }
   // the star: red-gold far off, gold close, white at the end, and it swells
