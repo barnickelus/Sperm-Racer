@@ -102484,7 +102484,7 @@ void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool in1=!gl_FrontFacing; i
    back to his left. Broad and square at the pads, in to the waist, two vents in the hem. aJ: what it is (0 cloth, 1 the tape, 2 its brass frame, 3 a button),
    how much of a shoulder it is, and s. uv: on the cloth where it is across, on the tape its column and row, 0 to 1 */
 const DDX_JZ=-5.0, _ddxL=(P,s)=>{ let i=0; while(i<P.length-2 && s>P[i+1][0]) i++; const u=wibE((s-P[i][0])/(P[i+1][0]-P[i][0])); return P[i][1]+(P[i+1][1]-P[i][1])*u; };
-const DDX_JP={ w:[[0,3.7],[0.13,4.55],[0.5,3.95],[0.78,2.6],[1,2.35]], top:[[0,2.35],[0.13,2.95],[0.5,1.62],[0.78,1.2],[1,1.08]], bot:[[0,-0.7],[0.3,-1.0],[0.6,-1.15],[1,-1.55]], n:[[0,3.0],[0.3,3.6],[0.6,2.8],[1,2.2]] };
+const DDX_JP={ w:[[0,3.5],[0.13,4.2],[0.5,3.75],[0.78,2.6],[1,2.35]], top:[[0,2.35],[0.13,2.95],[0.5,1.62],[0.78,1.2],[1,1.08]], bot:[[0,-0.7],[0.3,-1.0],[0.6,-1.15],[1,-1.55]], n:[[0,3.0],[0.3,3.6],[0.6,2.8],[1,2.2]] };
 function ddxJk(s, t, off, out){ const W=_ddxL(DDX_JP.w,s), Y=_ddxL(DDX_JP.top,s), Bt=_ddxL(DDX_JP.bot,s), e=2/_ddxL(DDX_JP.n,s), a=t*(1.83-0.23*s), sn=Math.sin(a), cs=Math.cos(a), yc=0.7;
   const x=W*Math.sign(sn)*Math.pow(Math.abs(sn),e), y=yc+(cs>=0 ? (Y-yc)*Math.pow(cs,e) : (yc-Bt)*-Math.pow(-cs,e)), k=Math.abs(x)/W, drop=1.25*Math.pow(k,2.1)*Math.max(0,1-s*1.15)*(cs>0?1:Math.max(0,1+cs*3)); return out.set(x, HEAD_CY+y-drop, -3.3-6.3*s); }
 function ddxJacketGeo(){ return tonyKeep('ddxJacket', ()=>{ const P=[], N=[], U=[], J=[], I=[], v=new T.Vector3(), a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3();
@@ -102493,7 +102493,7 @@ function ddxJacketGeo(){ return tonyKeep('ddxJacket', ()=>{ const P=[], N=[], U=
   for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const s=i/NV, t=j/NU*2-1; ddxJk(s,t,0,v); nrm(s,t,n); P.push(v.x,v.y,v.z); N.push(n.x,n.y,n.z); U.push(t,s); J.push(0,Math.min(1,Math.abs(v.x)/3.9)*Math.max(0,1-s*1.5),s); }
   for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const q=i*(NU+1)+j, r=q+NU+1; I.push(q,r,q+1,q+1,r,r+1); }
   // the tape, on the same curve: straight columns from his left (as it is read from behind) to his right, a housing round it standing off the cloth
-  const S0=0.16, S1=0.45, X=3.62, at=(s,x,off,o)=>{ const W=_ddxL(DDX_JP.w,s), e=2/_ddxL(DDX_JP.n,s), t=Math.sign(x)*Math.asin(Math.min(1,Math.pow(Math.min(1,Math.abs(x)/W),1/e)))/1.83; ddxJk(s,t,0,o); nrm(s,t,n); return o.addScaledVector(n,off); };
+  const S0=0.16, S1=0.45, X=3.4, at=(s,x,off,o)=>{ const W=_ddxL(DDX_JP.w,s), e=2/_ddxL(DDX_JP.n,s), t=Math.sign(x)*Math.asin(Math.min(1,Math.pow(Math.min(1,Math.abs(x)/W),1/e)))/1.83; ddxJk(s,t,0,o); nrm(s,t,n); return o.addScaledVector(n,off); };
   const quad=(NX,NY,f,kind)=>{ const v0=P.length/3; for(let i=0;i<=NY;i++) for(let j=0;j<=NX;j++){ const [s,x,off,u,w]=f(j/NX,i/NY); at(s,x,off,v1); P.push(v1.x,v1.y,v1.z); N.push(n.x,n.y,n.z); U.push(u,w); J.push(kind,Math.min(1,Math.abs(x)/3.9)*Math.max(0,1-s*1.5),s); }
     for(let i=0;i<NY;i++) for(let j=0;j<NX;j++){ const q=v0+i*(NX+1)+j, r=q+NX+1; I.push(q,r,q+1,q+1,r,r+1); } };
   quad(40,6,(u,w)=>[S0+(S1-S0)*w, X-2*X*u, 0.2, u, w], 1);
@@ -102507,7 +102507,7 @@ const DDX_JK_VS=`attribute vec3 aJ; uniform vec4 uJk;   // uJk: the shoulders (-
 varying vec3 vNv, vV; varying vec2 vU; varying vec3 vJ;
 #include <fog_pars_vertex>
 void main(){ vec3 p=position; float m=aJ.y, pf=uJk.x, y0=${(HEAD_CY+0.7).toFixed(2)}, s=aJ.z, bk=smoothstep(0.62,0.1,s);
-  p.x*=1.0+(pf>0.0?0.09:0.07)*pf*bk; p.y+=pf*bk*(pf>0.0 ? 0.24+0.5*m : 0.42+1.0*m*m); p.z+=max(0.0,pf)*0.3*bk;
+  p.x*=1.0+(pf>0.0?0.05:0.07)*pf*bk; p.y+=pf*bk*(pf>0.0 ? 0.24+0.5*m : 0.42+1.0*m*m); p.z+=max(0.0,pf)*0.3*bk;
   p.y=mix(p.y, y0+(p.y-y0)*0.42-0.5*bk, uJk.y); p.x*=1.0-0.2*uJk.y*bk; p.z-=1.2*uJk.y;
   p.y+=uJk.w*s*s*(0.1+0.16*sin(uJk.z*13.0+p.x*1.6)); p+=vec3(uJk.w*s*s*0.12*sin(uJk.z*9.0),0.0,0.0);
 #ifdef DDX_INK
@@ -102566,7 +102566,7 @@ void main(){ vC=color; vU=uv; vK=aK; vec3 p, n;
   #include <fog_vertex>
 }`;
 const DDX_TIE_FS=DDJ_PROP_FS.replace('if(!gl_FrontFacing) n=-n;','if(dot(n,vV)<0.0) n=-n;').split(tonyV3('#b9adc4')).join(tonyV3('#7a2030'));
-const DDX_TIE={ hang:[[0,0.62,1.7],[0,0.05,2.25],[0,-0.9,2.2],[0,-2.1,1.9]], over:[[0,0.62,1.7],[-6.9,-0.7,1.4],[-4.3,11.2,-5.4],[-4.7,0.9,-9.4]] };
+const DDX_TIE={ hang:[[0,0.62,1.7],[0,0.05,2.25],[0,-0.9,2.2],[0,-2.1,1.9]], over:[[0,0.62,1.7],[-6.9,-0.7,1.4],[-3.9,11.2,-5.4],[-4.1,0.9,-9.4]] };
 /* HIS RECORD (Blue Chip Skyline, 116 bpm; its form in SONG_ENGINE.songs.blueChip). DDX_FORM: section -> [beat from its first downbeat, what it is]: 'C' a
    chorus lands (the shoulders lift), 'X' the crash (they fall, and stay down till it is over), 'H' the all-time high: he hunches for two beats before it and
    puffs out ON the one, the tape goes gold and the money flies. The final lap comes in two bars before that. DDX_LEAD: a frame early */
@@ -102629,7 +102629,7 @@ function ddxTick(o, R, now, dt, S, C, q){
   X.JU.uJk.value.set(pf, ldClamp(X.lk,0,1.05), P?0:now%1000, P?0:Math.min(1,spd/130)+(boost?0.4:0));
   X.HM.uSh.value=P ? 0 : 0.35*Math.sin(Math.PI*Bh/4)+0.5*(S.ty||0)*4;   // (the shine slides a little as his head goes)
   /* ---- THE TAPE */
-  { const T4=X.JU.uTk.value, tB=(now-D.bT)*rate, big=(D.bW>=0 && tB>=0 && tB<0.9 && !P), F0=X.txt; let s=null, wash=0, fl=0, br=1, own1=true;
+  { const T4=X.JU.uTk.value, tB=(now-D.bT)*rate, big=(D.bW>=0 && tB>=0 && tB<1.02 && !P), F0=X.txt; let s=null, wash=0, fl=0, br=1, own1=true;
     if(P){ s=cur==='win' ? 'RECORD' : cur==='pass'||cur==='buy'||cur==='dollar' ? '{BUY! ^' : cur==='passed'||cur==='yell'||cur==='angry' ? '|SELL! _' : cur==='boost' ? '{^^^^^' : cur==='hit'||cur==='take' ? '|HALTED' : cur==='lose' ? '|CLOSED' : '{DARYL^'; wash=cur==='win'?3:/BUY/.test(s)?1:/SELL|HALT/.test(s)?2:0; fl=0.4; }
     else if(lost){ s='|CLOSED'; br=0.55; }
     else if(win){ s=(Math.floor(Bh/2)&1) ? '1ST ^' : 'RECORD'; if((Math.floor(Bh/2)&3)===3) s='HIGH! ^'; wash=3; fl=kick; }
