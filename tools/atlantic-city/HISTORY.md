@@ -1,5 +1,8 @@
 # Atlantic City, 1927, 1929, 1989 and today: what the game draws on
 
+Since 2026-12-22 the game's "today" is the winter of early 2027 ("The winter of early 2027", below). Where these notes say
+"today" of a building or a price, that still holds; what they say of a summer's day today is no longer shown.
+
 These notes say what the game draws from history and where it takes liberties. A research pass gathered them from the
 sources listed below. They have not been checked again by hand. Where the sources disagree, or where nothing was found,
 the note says **uncertain**. Anything the game makes up is called invented.
@@ -217,9 +220,75 @@ trade" below.
 The shop buys things from 1927 and 1929, the game's past. The crash of October 1929 is now in the game (see "1929"
 below).
 
+## The road: how the story goes (invented)
+
+The order is the steward's (2026-12-22); the people and their words are the game's.
+
+- **1989.** Tony and Vinny are from here. Dottie feeds the pigeons by the ocean rail and tells them of a tunnel under the
+  boards, where she gets her bread. She stands there in every year, in the same hat, and nobody explains it.
+- **The winter of early 2027.** The tunnel goes one way and a steel plate shuts it behind them. Ray sleeps rough on the
+  boards and talks about doors. In 1989 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
+  to a dumpster beside the dark Heron casino and holds the lid. Both of them are taken for crazy, and both are right. Ray is given no
+  illness by name, and nobody in the game makes a joke of him.
+- **1927.** They come out of a hotel's ash bin. When they know three people (fewer, if they take their time) the pipe on
+  the sand lights up and leads to the Junction, and from then on they go where they like.
+- **The price of bread.** Dottie pays six dollars a loaf in 2027 (invented) and nine cents in 1927. White bread averaged
+  5.6 cents a pound across the country in 1913 and stood at 166.1 per cent of that in 1927, which makes 9.3 cents (Bureau of
+  Labor Statistics, Bulletin 495, 1929: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0495_1929.pdf).
+  "They don't slice it yet" is right: sliced loaves first went on sale in 1928.
+
+## What the birds know, and where they come from (the families invented, the facts looked up)
+
+The steward asked on 2026-12-22 for their backstories, why they want to own the city, the talk of 1989, and facts about the town with its
+places and streets pointed out. The words are in `g_tour_lines.js`.
+
+Invented: everything about Tony and Vinny. Tony was hatched on a dome of the old Marigold and saw it blown up; Vinny grew up on a fire escape
+behind a nightclub on Kentucky Avenue; they met on the bricks, found the board game in the trash one winter, and shook on owning the town.
+The hotels Marigold, Golden Gull, Pelican and Sultana Palace are the game's own. So are Cousin Carmine and the eleven dollars.
+
+Looked up, and what each rests on:
+
+- **The old hotel with yellow domes** was brought down in 1972, in several goes, April to May [TRM].
+- **The clubs on Kentucky Avenue**: the best known opened in 1935, had a show at six in the morning, and closed in 1986
+  (https://en.wikipedia.org/wiki/Club_Harlem).
+- **The board game** took its streets from this town. It grew from one that a woman, Lizzie Magie, patented in 1904 to show what landlords do; it
+  was sold under its present name from 1935 (https://en.wikipedia.org/wiki/History_of_Monopoly). It spells Marven Gardens with an i
+  [MAR]. Illinois Avenue was renamed in the 1980s, and St. Charles Place went under a casino that opened on 30 March 1987. In 1973 the city meant to
+  rename Baltic and Mediterranean Avenues and gave it up after an outcry (record MAP-051). That St. James Place is landed on most of those named is a
+  saying among players, not a count made here.
+- **Its name.** "Monopoly" is Hasbro's trade mark in the United States. A mark may be used to speak of the thing itself, as far as is needed to say
+  which thing is meant and as long as nothing suggests that its owner made or approved the work (nominative use: New Kids on the Block v. News
+  America Publishing, 9th Cir. 1992, https://en.wikipedia.org/wiki/Nominative_use; on works of art and story after 2023,
+  https://www.wsgr.com/en/insights/dog-toys-whiskey-and-the-first-amendment-the-us-supreme-court-decides-jack-daniels-v-vip-products.html). So the birds may say it. It is not
+  in a title, on a sign or in the page's description, and nothing here looks like the board. This is Claude's reading, not a lawyer's advice. This game is not
+  made, approved or paid for by Hasbro.
+- **The streets** to the beach are named for states, those along it for seas (MAP-014).
+- **The boardwalk** began in 1870 to keep sand out of the hotels. **Salt water taffy** and the flood is a legend, and Vinny says so.
+- **The lighthouse** has 228 steps, was lit in 1857 and dark from 1933, and now stands inland [LHF, ALH] (MAP-053). **Lucy** was built in 1881 to sell lots [LNR].
+- **The diving horse** went up to four times a day and stopped in the 1970s. The tide gauge on that pier read wrong because crowds pushed the pier down.
+- **The first casino** opened on 26 May 1978 with long lines and signs giving the wait; the first bet, ten dollars, was lost
+  (https://www.inquirer.com/philly/entertainment/20080523_30_facts_about_gambling_s_start_in_Atlantic_City.html). Casinos here may not bar a player
+  for counting cards (Uston v. Resorts, 1982).
+- **The hall's organ** is the largest there is, 33,112 pipes; the Beatles played the hall in August 1964.
+- **The news of summer 1989** (pictures, the 93-second fight, the bicycle race won by eight seconds, the mayor's arrest, the clean water, the
+  wage) is from the research records, chiefly FUN-045, 056, 060, 061, TOP-021, 050, 051, 112 to 123, 141, 144, CEN-034, 057 and MAP-043. Dated news is
+  said only from about its date. The tanker ran aground in Alaska on 24 March 1989; that birds were washed there by hand is general
+  knowledge, not looked up. The probe passed Neptune on 25 August 1989.
+
+## The winter of early 2027 (the days measured, a year early; the town mostly invented)
+
+The steward's choice, made in December 2026, so it had not happened yet. Its days are the ones before: late January and February
+**2026**, hour by hour, shown on the calendar of 2027 ("Real days", below).
+
+- **Measured, in 2026:** the cold, wind and sky from the airport; the surf from the buoy off Barnegat; six inches of snow on
+  January 25, which lay about three weeks; and the storm of February 22 and 23, sixteen inches.
+- **Invented:** where the snow lies and how it was ploughed; who is out (about a third of a summer's crowd, in padded coats); how many
+  shops are shut; the snowman; the Heron, a closed casino that is always about to be bought. No sign names a real place, open or shut.
+- **Left out for the winter:** bathers, lifeguards and their chairs, surfers, jet skis, umbrellas and sand sculptures.
+
 ## The Junction and 1989 (mostly invented)
 
-The drainpipe under the boards now comes out in the Junction, a round brick chamber with a pipe for each year: 1927,
+The drainpipe under the boards comes out, once it has opened, in the Junction, a round brick chamber with a pipe for each year: 1927,
 1929, 1989 and today. One more is bricked up, chalked "?". The Junction, its pipes and its plates are invented.
 
 What 1989 draws on:
@@ -235,7 +304,8 @@ What 1989 draws on:
 - The lots are named by the real cross streets of the Boardwalk ("on the Boardwalk at Kentucky Avenue"). A well-known
   property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
   [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
-  itself is used: not its name, its board, its cards or its look.
+  itself is used: not its name, its board, its cards or its look. Since 2026-12-22 the birds talk about it, at the steward's word
+  ("What the birds know", below), and since the same day by its name ("Monopoly game by name if legally allowed"): in their talk and nowhere else.
 - Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
 - Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
 
@@ -522,7 +592,7 @@ numbers were fetched from the government's own files, which are free for anyone 
 | 1927 | July 1 to August 31 | measured at Atlantic City | **worked out** from the day's three numbers | **borrowed**, see below |
 | 1929 | October 29 to November 4 | measured at Atlantic City | **worked out** | **borrowed** |
 | 1989 | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Delaware Bay |
-| Today (2026) | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Barnegat |
+| Winter 2027 | January 20 to February 28 | measured at the airport **in 2026** | reported at the airport **in 2026** | measured at a buoy off Barnegat **in 2026** |
 
 - **Sources.** NOAA's daily record for Atlantic City (station USW00013724, kept since 1873); the airport's hourly reports
   (NOAA for 1989, Iowa State University's copy for 2026); NOAA's buoys 44009 and 44091; NOAA's list of hurricanes, HURDAT2.
@@ -531,7 +601,7 @@ numbers were fetched from the government's own files, which are free for anyone 
   by in August 2025. The height at the beach is worked out from the height at the buoy by a standard formula.
 - **Days worth waiting for.** August 24, 1927, a heavy surf under a fair sky; August 26, 1927, 2.43 inches of rain; October
   29 to 31, 1929, dry and cold on the day of the crash, then two days with rain, the second of them warm; August 11, 1989, rain from
-  morning to night; July 3 and 4, 2026, close to a hundred degrees [STR-070].
+  morning to night; February 22 and 23 in the winter of 2027, sixteen inches of snow and a gale.
 - **Invented:** what people say of the weather and the surf; that anyone on the boards in August 1927 knew of the hurricane
   (no report of it from Atlantic City itself was found); the swimmers' choice of days; the lifeguards' red flag.
 

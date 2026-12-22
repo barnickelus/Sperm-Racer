@@ -17,6 +17,8 @@ take and a woman's unless the line is marked for one of them.
 
   --again BANK  (both steps) every line that voice has is recorded anew, not only
       what is missing; packing throws its old packs away
+  --only        with --again: just the lines of the list; a line that is no longer
+      said is dropped
 
 Standard library only. Run check-voices.mjs and check-scenes.mjs afterwards.
 """
@@ -52,8 +54,8 @@ def takes():
     return out
 
 
-ACCENT = {'tony': 'thick', 'vinny': 'jersey'}
-PACE = {'tony': {'size': 1.07, 'back': 1.09, 'self': 1.03, 'talk': 1.06, 'one': 1.10}, 'vinny': {'size': .97, 'back': .98, 'self': .93, 'talk': .97, 'one': 1.0}}
+ACCENT = {'tony': 'wise', 'vinny': 'jersey', 'dot': 'light'}
+PACE = {'tony': {'size': 1.28, 'back': 1.30, 'self': 1.23, 'talk': 1.27, 'one': 1.31}, 'vinny': {'size': 1.07, 'back': 1.09, 'self': 1.02, 'talk': 1.07, 'one': 1.10}}
 
 
 def pace(bank, text, how):
@@ -65,7 +67,7 @@ def pace(bank, text, how):
 
 
 ONES = ' one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
-TENS = {2: 'twenty', 3: 'thirty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
+TENS = {2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
 NAMES = {'Sousa': 'Sooza', 'Gehrig': 'Gairig', 'LeMond': 'le mahnd', 'Popeye': 'Pop-eye', 'Isham': 'Eyeshum', 'Batdance': 'Bat dance', 'Absecon': 'Abseekon', 'Hoboken': 'Hoe-boken'}
 
 
@@ -75,6 +77,7 @@ def said(text):
     text = re.sub(r'\b(18|19|20)([1-9]\d)\b', lambda m: two(int(m.group(1))) + ' ' + two(int(m.group(2))), text)
     text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
     text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
+    text = re.sub(r'\bSt\. (?=[A-Z])', 'Saint ', text)  # (or the voice stops at the full stop)
     return re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text).replace('’', "'")
 
 
@@ -92,6 +95,7 @@ def main():
     ap.add_argument('--takes', nargs='*', default=[])
     ap.add_argument('--want')
     ap.add_argument('--again')
+    ap.add_argument('--only', action='store_true')
     a = ap.parse_args()
     table_path = VOICES / 'cast-v2.json'
     table = json.loads(table_path.read_text(encoding='utf-8'))
@@ -99,7 +103,7 @@ def main():
     how = {(w['bank'], w['text']): w.get('how') for w in json.load(open(a.want, encoding='utf-8'))} if a.want else {}
     old = set()
     if a.again:
-        asked += [(a.again, text) for text in table[a.again] if (a.again, text) not in how]
+        asked += [] if a.only else [(a.again, text) for text in table[a.again] if (a.again, text) not in how]
         old = {c[0] for c in table[a.again].values()} - {c[0] for b in table if b != a.again for c in table[b].values()}
         table[a.again] = {}
     want = [(bank, text) for bank, text in asked if text not in table.get(bank, {})]

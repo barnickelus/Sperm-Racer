@@ -1,0 +1,332 @@
+  // ---------- WHAT THEY SAY BECAUSE SOMETHING HAPPENED ----------
+  // Most of what Tony and Vinny say is set off by something: a bad landing, a wall, somebody's stomach, the rain, a sight, a
+  // crust thrown their way (g_events.js picks and times it). Each entry is a short exchange, [who, what]: 't' Tony, 'v' Vinny.
+  // Under 't' it is Tony it happened to, under 'v' Vinny, under 'a' either. Tony makes excuses, denies it, or claims it as a
+  // trick; Vinny had it coming and says so. {at:'27 29', L:[...]} is for those years only.
+  const EVT={
+    // flat against a wall
+    wall:{ t:[
+      [['t','I meant to do that.'],['v','You meant to hit a building?'],['t','I was testin’ it. It’s solid. You’re welcome.']],
+      [['t','Did anybody see that?'],['v','There’s a picture of you on the wall, Tony.'],['t','...Is it a good one?']],
+      [['t','That wall moved.'],['v','It’s a wall. It’s got one job.']],
+      [['t','I didn’t hit it. I hugged it. Hard.'],['v','With your face.']],
+      [['t','Is my hair okay? Don’t lie to me. IS MY HAIR OKAY?'],['v','It’s flat, Tony. All of you is flat.']],
+      [['t','I’m fine! I’m good! Nobody call nobody!'],['v','Nobody was callin’.']],
+      [['t','Wall one, Tony nothin’. Best of three.'],['v','Please don’t.']],
+      [['t','What wall?'],['v','The one with your outline on it.'],['t','I don’t see no wall.']] ],
+      v:[
+      [['v','Yep. That’s about how I pictured it.'],['t','You didn’t even turn!'],['v','Where was I gonna go?']],
+      [['v','They told me I’d hit a wall in my thirties. I thought it was an expression.']],
+      [['v','That’s the closest anybody’s held me all year.'],['t','It’s a building, Vin.']],
+      [['v','Leave me. I blend in.'],['t','Get up! People are lookin’!'],['v','That’s new.']],
+      [['v','I’m okay. My face broke the fall.'],['t','Your face WAS the fall!']],
+      [['v','I saw the wall. The wall saw me. Only one of us had plans.']],
+      [['v','I’d complain, but I was the one movin’.'],['t','That’s very mature, Vin.'],['v','That’s the concussion.']] ] },
+    // down hard on the boards, a roof or the street
+    crash:{ t:[
+      [['t','And THAT is how you stick a landin’!'],['v','You stuck, all right.']],
+      [['t','I was gettin’ a closer look at the floor. It’s a nice floor.'],['v','You got some of it in your beak.']],
+      [['t','Nobody move! I dropped a contact.'],['v','You wear sunglasses.'],['t','UNDER the sunglasses, Vin!']],
+      [['t','How’d that look? From the front?'],['v','From the front it looked like somebody dropped a sandwich.']],
+      [['t','The ground came up. You saw it. It came UP.'],['v','It does that when you go down.']],
+      [['t','I land hard. ’Cause I live hard.'],['v','You live in a sign, Tony.']] ],
+      v:[
+      [['v','Flyin’s just fallin’ with excuses.'],['t','So what’s your excuse?'],['v','I’m out.']],
+      [['v','The ground’s always been there for me.'],['t','That’s beautiful, Vin. You got a splinter.']],
+      [['v','I’ve landed worse. I’ve landed HERE worse.']],
+      [['v','Don’t help me up. I’m finally where I belong.'],['t','Up! Up! You’re makin’ us look bad!']],
+      [['v','Somewhere there’s a crow who can do this right. I’d like to meet him.'],['t','You’d land on him.']],
+      [['v','One out of ten.'],['t','For the landin’?'],['v','In general.']] ] },
+    // beak first in the sand, feet in the air
+    plant:{ t:[
+      [['t','I was lookin’ for clams.'],['v','Find any?'],['t','They’re hidin’. They heard who it was.']],
+      [['t','That’s a move. It’s called the Umbrella. I invented it.'],['v','They put those in the other way up.']],
+      [['t','The beach is good. I checked it. All the way down.']],
+      [['t','Tell me you got a picture of that.'],['v','I got no pockets, Tony. I got no camera.'],['t','Then it didn’t happen!']] ],
+      v:[
+      [['v','It was quiet in there. I almost stayed.']],
+      [['t','Your feet were up, Vin! They were wavin’!'],['v','I was sayin’ goodbye.']],
+      [['v','My ma said keep your head down.'],['t','Not IN it, Vin!']],
+      [['v','That’s the most sun my feet ever got.']] ] },
+    // a tumble: too fast, but he got away with it
+    roll:{ t:[
+      [['t','Somersault. On purpose. That’s called style.'],['v','You did one and a half.']],
+      [['t','Ten! That’s a ten!'],['v','Who’s judgin’?'],['t','Me! I’m the judge!']],
+      [['t','Keep walkin’. Act natural. Nobody saw nothin’.'],['v','I saw it.'],['t','You don’t count.']],
+      [['t','I came in a little hot. ’Cause I AM hot.']],
+      [['t','That’s how the pros do it. They all roll. Look it up.']] ],
+      v:[
+      [['v','Knees, beak, pride. In that order.']],
+      [['v','That landin’ had a beginnin’, a middle, and another middle.'],['t','I liked the second middle.']],
+      [['v','I used to be able to do that on my feet.'],['t','When?'],['v','I said what I said.']],
+      [['v','And the crowd goes... home.']],
+      [['v','I’m not clumsy. The floor just likes me.']] ] },
+    // flat on the water
+    flop:{ t:[
+      [['t','Water’s hard today. You feel that? Hard water.'],['v','That’s not what that means.']],
+      [['t','Cannonball!'],['v','You say it BEFORE, Tony.']],
+      [['t','I’m a seabird. That was a sea thing. You wouldn’t get it.']] ],
+      v:[
+      [['v','Crows don’t do water. Now everybody knows why.']],
+      [['v','I’m wet, I’m cold, and a fish just gave me a look.'],['t','What kind of look?'],['v','Pity.']] ] },
+    // bounced off somebody
+    boop:{ t:[
+      [['t','I let that one win. Professional courtesy.'],['v','You bounced, Tony.'],['t','I RICOCHETED.']],
+      [['t','I’m all muscle. That’s why I bounce. Muscle bounces.'],['v','You’re thinkin’ of a ball.']],
+      [['t','Everybody wants a piece of me.'],['v','That was just their stomach.']],
+      [['t','Did you see that? They never knew what hit ’em.'],['v','A gull, Tony. They know. It says it all over ’em.']],
+      [['t','I weigh nothin’. It’s all hair.']],
+      [['t','I went easy on ’em. You could tell.'],['v','You’re still spinnin’.']] ],
+      v:[
+      [['v','I weigh a pound. I forget every time.'],['t','It keeps you humble.'],['v','I was humble on the way IN.']],
+      [['v','That’s the longest hug I’ve had since Easter.']],
+      [['v','Sorry. Sorry. That’s me. Everything’s me.'],['t','Don’t apologize! THEY were just standin’ there!']],
+      [['v','I got bounced. Usually I make it to the door first.']],
+      [['v','They didn’t even spill. That’s how much I matter.']],
+      [['v','I’m basically a scarf with opinions.']] ] },
+    // off the top of somebody's head
+    boing:{ t:[
+      [['t','Boing! Did you see the height on that?'],['v','They saw it. They’re holdin’ their head.']],
+      [['t','That’s a good head. Lotta spring in it.']],
+      [['t','They were usin’ it as a hat rack. I’m the hat!']] ],
+      v:[
+      [['v','Excuse me. Pardon me. Was that your good head?']],
+      [['v','That’s the highest I’ve got off anybody else’s head.'],['t','That don’t mean nothin’, Vin.'],['v','I know. I heard it too.']] ] },
+    // a good one, for once
+    clean:{ t:[
+      [['t','Right on the money! Who’s got it? Say it. Who’s got it?'],['v','You got it, Tony.'],['t','I GOT IT!']],
+      [['t','Look at that landin’. Look at it! That’s a poster!'],['v','You’re on a pole.'],['t','It’s a poster of me on a POLE!']],
+      {at:'27', L:[['t','Tell the Don about that one. If it comes up. Bring it up.']]} ],
+      v:[
+      [['v','Huh. I landed. Write down the date.'],['t','See? You’re not all bad!'],['v','Don’t ruin it.']],
+      [['v','That went well. I don’t like it.']] ] },
+    // out of a stoop, and still flying
+    dive:{ t:[
+      [['t','WOO! Did you see that? Tell me you saw that!'],['v','I had my eyes closed.'],['t','I did it for BOTH of us, Vin!']],
+      [['t','That’s the fastest anybody ever went. In history. Look it up.'],['v','Look it up where?'],['t','HISTORY!']],
+      [['t','You know who can do that? Hawks and me. And I’m prettier.']] ],
+      v:[
+      [['v','My stomach’s still up there.'],['t','We’ll get it on the way back!']],
+      [['v','My whole life went by. It was short on highlights.'],['t','Was I in it?'],['v','You were most of it. That’s the problem.']] ] },
+    high:{ a:[
+      [['t','Look at that! All of it! I could run all of it!'],['v','You can’t run a bath.']],
+      [['v','From up here you can’t tell what’s wrong with it.'],['t','That’s called a view, Vin.'],['v','I should live up here.']],
+      [['t','I bet they can see me from Philly!'],['v','They got enough problems.']] ] },
+    wetter:{ a:[
+      [['t','The hair! THE HAIR! Get under somethin’!'],['v','It’s water, Tony.'],['t','It’s PRODUCT, Vin! It RUNS!']],
+      [['v','Rain. Good. I was gettin’ too happy.'],['t','When?'],['v','Around noon. It passed.']],
+      [['v','Here it comes. I can feel it in my wing.'],['t','You can feel it on your HEAD, Vin. It’s rainin’.']] ] },
+    dryer:{ a:[
+      [['t','It stopped! Am I puffy? I feel puffy.'],['v','You look like a dandelion.'],['t','Good or bad?']],
+      [['v','It stopped. I just got used to it.']] ] },
+    dusk:{ a:[
+      [['v','Another day gone.'],['t','It was a good one!'],['v','I wasn’t talkin’ about the day.']],
+      {at:'nw', L:[['t','Lights are comin’ on! Finally! ...That’s it? That’s ALL of ’em?'],['v','The other half’s for lease.']]},
+      {at:'27 29', L:[['t','Look at the lights! That’s all BULBS, Vin! Somebody screwed in every one!'],['v','That’s the job I would’ve got.']]},
+      {at:'89', L:[['t','The neon’s comin’ on! Look at it! It’s like the inside of my head!'],['v','I believe that.']]} ] },
+    // left standing
+    still:{ a:[
+      [['t','We gonna stand here? I’m losin’ my audience.'],['v','I like it. Nobody’s expectin’ nothin’.']],
+      [['v','I been standin’ here so long I got mail.'],['t','What’d it say?'],['v','“Current resident.”']],
+      [['t','You asleep?'],['v','No. This is just my face.']],
+      [['t','Somebody’s gonna put a plaque on us.'],['v','What would mine say?'],['t','“And friend.”']] ] },
+    walk:{ a:[
+      [['t','Why are we walkin’? We got WINGS.'],['v','Mine are tired. So’s the rest.']],
+      [['t','You walk like a guy lookin’ for his keys.'],['v','I am. It’s been years.']],
+      [['v','This is nice. A walk. Like people.'],['t','People got destinations, Vin.'],['v','Let me have it.']] ] },
+    // what people do about them
+    fed:{ t:[
+      [['t','See that? People bring me things. I got a following.'],['v','It’s a crust, Tony.'],['t','It’s a TRIBUTE!']],
+      [['t','They know who I am. Look at that. Free of charge.'],['v','You’re a bird. They were gonna throw it out.']] ],
+      v:[
+      [['v','They gave me bread. I must look terrible.'],['t','You look hungry, Vin.'],['v','That’s what terrible looks like.']],
+      [['v','They threw it AT me.'],['t','It still counts.'],['v','I know. I ate it.']] ] },
+    filmed:{ t:[
+      [['t','Get my good side! They’re both good. Get both!'],['v','I think they were gettin’ the ocean.']],
+      [['t','Finally! Somebody with taste! Vin, get outta the picture!'],['v','I’ve never been in one.']] ],
+      v:[
+      [['v','They’re takin’ my picture. It’s probably for the police.'],['t','Smile, then!']],
+      {at:'nw', L:[['v','They pointed the glass at me. It’s gonna want its money back.']]} ] },
+    chased:{ t:[
+      [['t','I wasn’t runnin’! I was LEADIN’!'],['v','You screamed.'],['t','That’s how I lead!']],
+      [['t','You see how scared they were?'],['v','They were runnin’ AT us, Tony.'],['t','Scared people do that!']] ],
+      v:[
+      [['v','Nobody’s followed me that far in years.'],['t','That’s not a good thing, Vin.'],['v','Let me have it.']],
+      [['v','I didn’t even do nothin’. That’s what they’re mad about, probably.']] ] },
+    shooed:{ t:[
+      [['t','Shoo? SHOO? You know who I AM?'],['v','They know, Tony. That’s why.']],
+      [['t','I was leavin’ anyway! I got places to be!'],['v','Name one.']] ],
+      v:[
+      [['v','“Shoo.” That’s what it says on my birth certificate.'],['t','It does not.'],['v','It’s smudged.']],
+      [['v','They’re right. I’d shoo me.']] ] },
+    // through a flock of pigeons
+    flock:{ a:[
+      [['t','Comin’ through! VIP! Comin’ through!'],['v','They’re pigeons, Tony. They don’t know what that is.']],
+      [['v','Sorry. Sorry, fellas. Sorry.'],['t','Stop apologizin’ to pigeons!'],['v','Somebody should.']] ] },
+    spray:{ a:[
+      [['v','That wave took a swing at us.'],['t','It MISSED! They always miss!']],
+      [['t','I’m not wet! This is SHINE!'],['v','You’re drippin’, Tony.']] ] },
+    // something seen for the first time (by the sight's own name in the book of sights)
+    sight:{
+      lucy:[['t','It’s LUCY! Look at her! She’s still an ELEPHANT!'],['v','Same tin. Same door in the leg. She’s the only one who never changed for nobody.']],
+      nlucy:[['t','Lucy! They blew up everything else, and they kept the ELEPHANT!'],['v','She’s hollow, and people love her. There’s hope.']],
+      ylucy:[['t','There she is! Lucy! Best-lookin’ thing on this shore! After me!'],['v','She’s a buildin’, Tony.'],['t','A guy can admire a buildin’!']],
+      horse:[['t','That horse just jumped off a TOWER!'],['v','Did he want to?'],['t','Nobody asked!'],['v','I know that horse. I AM that horse.']],
+      ballroom:[['t','That’s a real band! Real people, dancin’! They’re TOUCHIN’!'],['v','With gloves on. I could live with that.']],
+      hipp:[['t','A circus on a pier! Why don’t we have this?'],['v','We got us.']],
+      wheel:[['t','Get on the wheel, Vin! It goes up!'],['v','And then it goes down. I know how it ends.']],
+      carousel:[['v','Round and round, and nobody gets nowhere.'],['t','It’s a RIDE, Vin.'],['v','That’s what I told my ma.']],
+      ncarousel:[['v','Still goin’ round. Nobody told it.']],
+      sultana:[['t','Look at the domes! REAL ones! Before they put the lights on!'],['v','They’re not even sellin’ anything. They’re just up there.']],
+      marigold:[['t','Vin. That’s my DOME. That’s my HOUSE, Vin. It ain’t even OLD yet.'],['v','So go sit on it.'],['t','Gimme a minute.']],
+      pelican:[['t','I’m gonna stand on top of that thing. Everybody’ll see me.'],['v','That’s a long way to fall in front of people.']],
+      gull:[['t','It’s the GULL, Vin! Before the mirrors! It’s like findin’ your ma’s weddin’ picture!'],['v','She looks happy.']],
+      chair:[['t','A guy pushes you, and you SIT there! In a CHAIR! This is how I should be livin’!'],['v','You’d make me push.']],
+      trolley:[['v','Everybody’s hangin’ off the side of that thing.'],['t','And nobody’s suin’ nobody! What a town!']],
+      theatre:[['t','They got a theater just for pictures! It’s got a CEILING! With angels!'],['v','Ours has a sticky floor.']],
+      liner:[['v','They dress up to get on a boat.'],['t','They dress up to get on a BENCH, Vin.']],
+      rum:[['t','What’re they carryin’ in the dark like that?'],['v','Boxes.'],['t','What’s IN ’em?'],['v','Nobody carries soup like that, Tony.']],
+      ngull:[['t','The Gull! It was RIGHT HERE! They blew it UP, Vin!'],['v','It’s a nice lot.'],['t','It’s a LOT, Vin!'],['v','I said it was nice.']],
+      nheron:[['t','The Heron’s CLOSED? It was open YESTERDAY!'],['v','“Back soon.” I say that too, when I leave places.']],
+      nlease:[['v','For lease. For lease. For lease.'],['t','You could read somethin’ else.'],['v','There is nothin’ else.']],
+      nempty:[['v','Grass where the houses were.'],['t','It’s OPEN SPACE! People pay for open space!'],['v','Not here.']],
+      nosprey:[['t','They were gonna build a TOWER here! The billboard’s still UP!'],['v','I had plans. I didn’t even get a billboard.']],
+      nsultana:[['t','They took the DOMES off! Who takes the domes OFF?'],['v','It’s got guitars now.'],['t','I can’t LIVE in a guitar, Vin.']],
+      npelican:[['v','The Pelican. Still standin’.'],['t','What’s its secret?'],['v','Nobody got around to it.']],
+      nstatue:[['t','A pelican! In BRONZE! When do I get one?'],['v','When you hold still.']],
+      nscreen:[['v','That screen’s been talkin’ all day, and nobody’s listenin’.'],['t','I know. It’s like watchin’ you.']],
+      nwheel:[['t','They put lights on it! Every color! That’s class!'],['v','It’s cheaper than fixin’ it.']],
+      nchair:[['t','They still got the chairs! See? Some things last!'],['v','It’s the same chair.']],
+      nshops:[['v','They had a horse on this pier once, and a band. Now they got sandals.']],
+      ysultana:[['t','Look at it! Gold! Domes! ELEPHANTS! It’s a PALACE, Vin!'],['v','It’s very shy.']],
+      ygull:[['t','It’s all MIRRORS! Everywhere I look, it’s ME!'],['v','That’s how they get you.']],
+      ybus:[['v','They come in on a bus with a roll of quarters.'],['t','And they go home rich!'],['v','They go home, Tony.']],
+      yback:[['v','One block back, and it’s boards on the windows.'],['t','Look at the front, Vin! The FRONT!'],['v','Somebody should look at the back.']],
+      yplane:[['t','They wrote it in the SKY! That’s how you advertise!']],
+      perch:[['t','Best seat in the house. Everybody can see me from here.'],['v','That’s one way to look at it.']] } };
+
+  // ---------- THE ROAD: WHAT HAPPENS TO THEM, IN ORDER (g_road.js) ----------
+  // 1989, a pipe that goes one way; the winter of early 2027; Ray and his dumpster; 1927, and some friends; the other pipes.
+  const ROAD_SAY={
+    pipeIn:[['t','It’s dark. I’m not scared. YOU’RE scared.'],['v','I’m always scared. I just don’t advertise.']],
+    pipeShut:[['t','Where’s the pipe? The pipe’s SHUT!'],['v','It says “one way.”'],['t','It says that NOW!']],
+    pipeKick:[['t','It’s shut! Who shuts a PIPE?'],['v','I’ve had doors closed on me. Never plumbin’.']],
+    walk1:[['t','Everybody’s starin’ at him.'],['v','No. They’re lookin’ past him. That’s the problem.'],['t','...I’m gonna walk next to him.'],['v','Yeah. Me too.']],
+    walk2:[['t','Where’s he takin’ us?'],['v','Someplace that opens. That’s more than anybody else offered.']],
+    dumpIn:[['t','I’m in a DUMPSTER, Vin. With this HAIR.'],['v','I been here before. Emotionally.']],
+    pal1:[['t','We know a GUY, Vin! We know a guy in this town!'],['v','Don’t get attached.'],['t','I’m attached!']],
+    pal2:[['v','That’s two people who like us.'],['t','That’s a RECORD!']],
+    pipeOff:[['t','Look! There’s a pipe here, too! ...It’s off.'],['v','It’s not ready. I know the feelin’.']],
+    pipeLit:[['t','Vin! The pipe’s LIT! It just came ON!'],['v','It was waitin’ for us to meet somebody.'],['t','That’s BEAUTIFUL.'],['v','That’s plumbin’.']] };
+
+  // the first time through a door: the lighthouse, Lucy, the Sultana's lobby (g9_inside.js); and a pawnbroker who wants old things
+  const ROOM_SAY={
+    lh:{now:['t','Two hundred and twenty-eight steps, Vin! ...We’re birds. Why are we walkin’?'], old:['v','Two hundred and twenty-eight steps. I got wings, and I’m still tired.']},
+    lucy:{now:['v','We’re inside an elephant. I’ve been in worse places. I’ve been in better ones, too. Not many.'], old:['t','We’re INSIDE an elephant, Vin! Don’t make her laugh!']},
+    sultana:{now:['t','Slot machines! In the LOBBY! They let you lose before you even check IN!'], old:['v','Swanky. Wipe your feet, Tony. Wipe everythin’.']},
+    pawn:{now:['v','Old, she says. I been feelin’ old all day. What do I get?'], old:['t','She don’t want YOU, Vin.']} };
+
+  // What the two people of the road say (g7b_road.js): Dottie, who feeds the birds and is in every year in the same hat; and
+  // Ray, who held the door of the Sultana Palace in 1989 and sleeps rough by 2027, and talks about doors. People walk past
+  // both of them, and both of them are right. 'dot', 'ray', and 'ry' (Ray in 1989) speak; ['me','dot1'] is what the bird you
+  // fly answers and ['mate','dot2'] the other (BIRD_STORY); 'do' is something that happens. A list of lists: one of them.
+  const ROAD_TALK={
+    // 1989: the bread, and the tunnel under the boards
+    dotCall:[['dot','You two! With the hair! You want bread, or you want to stand there?']],
+    dotMeet:[['dot','You two look hungry. Everybody’s hungry. Nobody says it.'],['do','bread'],['me','dot1'],['dot','Gerald, manners. That one’s Gerald. He used to be a banker.'],
+      ['dot','I got this loaf down the tunnel. Six dollars! For one loaf! And it’s got seeds in it!'],['mate','dot2'],['dot','Under the boards, where it hums. An old pipe. It goes someplace cold.'],['me','dot3'],
+      ['dot','They say I’m crazy. They walk right past it to buy a pretzel. So who’s crazy?'],['mate','dot4'],['dot','It’s the one way, mind. You go in, you don’t come back out the same hole. And wipe your feet.'],['do','told'],['me','dot5']],
+    dotStill:[[['dot','Still here? The tunnel won’t come to you.']],[['dot','How old am I? Depends which pipe.']],[['dot','The pigeons won’t go in. Smart. They’ve got it good here.']],[['dot','Eat! You’re skin and feathers.'],['do','bread'],['me','dot7']]],
+    dotBack:[['dot','So? Was it cold? I told you it was cold.'],['me','dot6']],
+    dotIdle:['Gerald. GERALD. We talked about this.','Bread! It’s bread! What do you want, a menu?','Not you. You had some.','One at a time. You’re not at the casino.'],
+    dotIdle89:['You see that hair? You could land on it.'],
+    // the winter of 2027
+    dotNow:[['dot','Don’t stand there. Keep moving, or you’ll stick.'],['me','dot8'],['dot','Six dollars a loaf! You see? You SEE?'],['do','bread'],['dot','You want out? Ask the fellow who talks about doors. Nobody else does.']],
+    // 1927 and 1929
+    dot27:[['dot','Nine cents a loaf! Look at it! You could cry!'],['me','dot9'],['dot','They don’t slice it yet. Nobody’s perfect.'],['do','bread'],['dot','You think you found the only hole in town?'],['dot','There’s more pipes than the one. You have to know people first. It’s that kind of a town.']],
+    dot29:[['dot','Bread’s the same price. It’s the nine cents that’s gone.'],['do','bread'],['me','dot9']],
+    // Ray in 2027
+    rayCall:[['ray','Shut the door behind you! You’re letting the eighties out!']],
+    rayCall2:[['ray','You two. You came out of the pipe. I saw you.']],
+    rayMeet:[['ray','You came out of the pipe. Nineteen eighty-nine, by the hair.'],['me','ray1'],['ray','Everybody thinks I talk to myself. I’m talking about the doors. Nobody listens to the part about the doors.'],['mate','ray2'],
+      ['ray','That pipe only goes the one way. I used to work a door. I know a one-way door when I see one.'],['me','ray3'],['ray','The Sultana Palace. White gloves. I held it open for everybody. I held it for two birds once.'],['mate','ray4'],
+      ['ray','You haven’t aged a day. I did it for the both of you.'],['me','ray5'],['ray','They took down the domes. Then they took down the door. A man can’t hold a door that isn’t there.'],
+      ['ray','So I went looking for others. There’s one behind the old Heron. It smells, but it opens.'],['mate','ray6'],['ray','Someplace everybody’s happy. I can’t fit. I tried. You two, you’d fit.'],['ray','Come on. Stay close. And don’t mind the looks. You get used to the looks.'],['do','walk']],
+    rayWalk:[['ray','Keep up. I’m sixty-six, and I’ve got one good shoe.']],
+    rayWalk2:[['ray','People see a man talking to birds. They never see the birds talking back.']],
+    rayWait:[[['ray','I’ll wait. I’m good at waiting. It was the job.']],[['ray','This way, fellas. No rush. There’s been no rush since 2014.']]],
+    rayThere:[['ray','There she is.'],['me','ray7'],['ray','Everybody says that. Then they walk away, and they never see it glow.'],['do','lid'],['ray','Gentlemen. Watch your step.'],['mate','ray8'],['me','ray9'],['ray','Somebody’s got to hold the door. Go on. Tell them Ray sent you.'],['do','open']],
+    rayOpen:[[['ray','Door’s open, fellas. It’s always open, if I’m here.']],[['ray','Go on in. I’ve got it.']]],
+    rayBack:[['ray','You came back. Nobody comes back. How was it?'],['me','ray10'],['ray','I knew it. I could hear the band through the lid.']],
+    // Ray in 1989, twenty-eight and in white gloves
+    ryMeet:[['ry','Welcome to the Sultana Palace, gentlemen.'],['me','ray11'],['ry','No birds inside. That’s the rule. But nobody said a thing about shrimp.'],['mate','ray12'],['ry','I’ve held a lot of doors, and I never let one slam.']],
+    ryKnow:[['ry','Everything all right, gentlemen? You look like you’ve seen a ghost.'],['me','ray13'],['mate','ray14'],['ry','I’ll keep an eye out for you, then. It’s what I do.']],
+    ryIdle:['Good afternoon. Watch your step.','Welcome in. Mind the bird.'] };
+
+  // ---------- A NEW YEAR, AND NOBODY TELLS THEM ----------
+  // They crawl out of a hole and do not know where they are, let alone when. What they see sets them guessing, and guessing
+  // wrong; three or four things in, one of them reads a date, and only then does the game say the year (g_events.js: finding).
+  // see: what has to be in sight.
+  const FIND={
+    now:{ first:[['t','Okay. We’re out. Same beach. Big deal.'],['v','Tony. I can see my breath.'],['t','It was AUGUST a minute ago!'],['v','Well, it’s not now.']],
+      clues:[
+        {see:'crowd', L:[['t','They’re all lookin’ at their hands, Vin.'],['v','They got little lit-up things in ’em.'],['t','So it’s a flashlight convention!']]},
+        {see:'deck', L:[['v','Every other store’s empty.'],['t','They’re REDECORATIN’!'],['v','ALL of ’em?']]},
+        {see:'high', L:[['t','Where’s the Gull? Vin! Where’s the GULL? It was right THERE!'],['v','That’s a parkin’ lot.'],['t','So where’d they PARK it?']]},
+        {see:'beach', L:[['v','There’s nobody on the beach.'],['t','It’s a strike! The sunbathers are on STRIKE!']]},
+        {see:'town', L:[['v','Somebody took the houses.'],['t','Nobody takes HOUSES, Vin!'],['v','Then where are they?']]},
+        {see:'car', L:[['t','Look at these cars! They all look like the same SNEAKER!'],['v','And nobody’s honkin’. Somethin’s wrong with this place.']]},
+        {see:'any', L:[['t','Everybody’s in a hood. It’s a whole town of boxers.'],['v','They look like they lost.']]} ],
+      read:[['v','Tony. There’s a date on that poster.'],['t','Twenty... twenty-seven? That’s a room number.'],['v','It’s the year, Tony.'],['t','VIN! THE BREAD LADY WAS RIGHT!']],
+      after:[ [['t','Thirty-eight YEARS! It’s the FUTURE! Where’s the good part?'],['v','I think this is it.'],['t','Where’s the flyin’ CARS, Vin?'],['v','I’d settle for “open.”']],
+        [['v','We leave for five minutes, and the whole town looks like me.'],['t','I was gonna be a big shot here!'],['v','There’s still time. There’s nothin’ BUT time.']],
+        [['t','So it didn’t last. All that gold.'],['v','I said that. I said it yesterday.'],['t','That was thirty-eight years ago, Vin.'],['v','I’m always early.']] ] },
+    '1927':{ first:[['t','I smell like a DUMPSTER.'],['v','You always... Tony. It’s warm out.'],['t','It IS warm! Why’s everybody in a HAT?'],['v','Maybe it’s a wedding.']],
+      clues:[
+        {see:'car', L:[['t','Look at that car! It’s got WOODEN WHEELS!'],['v','It’s a car show.'],['t','That’s it! Car show! I KNEW it was a car show!']]},
+        {see:'crowd', L:[['v','Look at their faces. They’re smilin’.'],['t','What’s wrong with ’em?'],['v','I think they’re happy.'],['t','In PUBLIC?']]},
+        {see:'deck', L:[['t','Vin! Hot dogs! A NICKEL!'],['v','What’s wrong with ’em?'],['t','I could be a rich man here!']]},
+        {see:'high', L:[['t','Where’s the casinos?'],['v','They took them, too.'],['t','But it looks GOOD! How’s it look GOOD?']]},
+        {see:'beach', L:[['v','That guy’s swimmin’ in a sweater.'],['t','He’s got a BELT on, Vin. In the OCEAN.']]},
+        {see:'town', L:[['t','Vin! The DOMES! They put the domes BACK!'],['v','In one day?'],['t','They can’t fix a POTHOLE in one day!']]},
+        {see:'any', L:[['t','There’s a dime! There’s ANOTHER dime! Who’s droppin’ these?'],['v','Don’t touch ’em. It’s a trap.'],['t','It’s a dime, Vin!'],['v','That’s how they start.']]} ],
+      read:[['v','Tony. Look at the date on that newspaper.'],['t','Nineteen twenty-seven. So it’s a typo.'],['v','It’s on all of ’em, Tony.'],['t','RAY WAS RIGHT! Everybody’s right but US!']],
+      after:[ [['t','Nobody knows me here! I could be ANYBODY! I could be a big shot!'],['v','I don’t get born for thirty years. Best news I had all week.']],
+        [['v','So this is what it was like. When it was good.'],['t','It’s beautiful, Vin. I’m gonna be sick.']],
+        [['t','We should make FRIENDS here. Get connected.'],['v','I’ll wait in the car.'],['t','We don’t HAVE a car!']] ] },
+    '1929':{ first:[['t','Why’s it FREEZIN’? It was summer in the other one!'],['v','I don’t know. Everybody looks how I feel.']],
+      clues:[
+        {see:'crowd', L:[['t','Nobody’s smilin’. Who died?'],['v','It’s nice. It’s like the whole town’s me.']]},
+        {see:'deck', L:[['v','That guy in the good coat’s just starin’ at the water.'],['t','Maybe he dropped somethin’.'],['v','Yeah. I know that look. That’s money.']]},
+        {see:'high', L:[['t','Look at that big hall! It’s brand-new! It’s still SHINY!'],['v','Give it time.']]},
+        {see:'beach', L:[['t','Where’s the umbrellas? Where’s the PEOPLE? This is prime beach!'],['v','Finally. A beach I’m comfortable at.']]},
+        {see:'any', L:[['v','The kid with the papers. He’s yellin’ about stocks.'],['t','Is that good?'],['v','Nobody yells about stocks when it’s good.']]} ],
+      read:[['v','October, 1929. It’s right there on the paper.'],['t','Is that the bad one?'],['v','That’s the bad one.'],['t','We came to the BAD one?'],['v','Feels like home to me.']],
+      after:[ [['t','But I know how it ENDS, Vin! Buy low! I could be a genius here!'],['v','You couldn’t be a genius in an empty room.']],
+        [['v','They lost everything in a week.'],['t','How’d you lose yours?'],['v','Slower.']] ] } };
+  // down a pipe they have not been down (what is chalked over it is all they have to go on), or one they know
+  const PIPE_SAY={ dark:{g:['This one hums louder. I like it. I’m scared of it, but I like it.','Smell that? That’s... I don’t know what that is. Let’s GO!'],v:['No sign on it. That’s how you know it’s for me.','Could be anything down there. Could be worse. Could be us.']},
+    '1927':{g:['Back to the hats! They love me there!'],v:['The nickel one. I can almost afford it.']}, '1929':{g:['The sad one. Hold onto your wallet, Vin.'],v:['The sad one. I’ll drive.']},
+    '1989':{g:['HOME! Hair spray and shrimp cocktail! Let’s GO!'],v:['Home. The loud one. Bring earplugs.']}, now:{g:['The COLD one? Why would I go back to the COLD one?'],v:['The one that looks like me. Fine.']} };
+
+  // ---------- WHAT PEOPLE SAY WHEN A BIRD HITS A WALL OR THE GROUND ----------   (by nature, as below; k: a child)
+  const SAWIT={
+    0:['Ooh! That’s gotta hurt.','Did that bird just miss the whole ground?','I’ve seen better landings.','Is it dead? ...No, it’s talking.'],
+    1:['Seven yards short, and no signal.','That is not how it’s done.'], 2:['Oh! Oh, the poor thing! Is it all right?','Somebody get it a pillow!'], 3:['Well, that’s embarrassing.','And in front of everybody, too.'],
+    4:['I know exactly how that feels.','Beautiful, in a way.'], 5:['He pulled up too late. By about a second.','Interesting. It flattened.'], 6:['I knew it! I knew one of them was going to come down!','That’s it. We’re going inside.'],
+    7:['Ha! Again! From higher up!','Ten out of ten!'], 8:['Walk it off, bird!','Ha! The wall won!'], 9:['Hm. He’ll be fine.','Down he goes.'], k:['He went splat!','Mama, the birdie’s flat!'] };
+
+  // ---------- WHAT PEOPLE SAY WHEN A BIRD BOUNCES OFF THEM ----------
+  // By their nature (g_mind.js), 0 for anybody; k: a child. The tags are the engine's: 27 (and 1929 too), 29, 89, nw, md.
+  const BONK={
+    0:['Did a bird just bounce off me?','It bounced! Did you see it bounce?','What is it stuffed with, air?','27|Is it raining gulls now?','29|First the market, now this.','89|Whoa! Bird! Bird!','nw|I just got bonked by a bird.','That’s going to be a hard one to explain.'],
+    1:['It did not say excuse me.','Keep to the right! The RIGHT!','There is a whole sky, bird. Use it.','27|Well! In my day birds looked where they were going.'],
+    2:['Oh! Oh, sweetheart! Did I hurt you with my stomach?','Are you all right? You’re so light! Are you eating?','I’m sorry! I was just standing here!'],
+    3:['Did anybody see that? Good.','I’ve had softer meetings.','89|My hair! That took a whole can!','nw|Did that get on video? Tell me that got on video.'],
+    4:['At last. Somebody ran into me.','It’s like being hit by a sad little pillow.','You felt it too, didn’t you?'],
+    5:['About a pound. Mostly feathers.','Fascinating. Almost no mass at all.','So that’s what happens.'],
+    6:['I’m hit! I’m HIT! ...Was that a pillow?','That’s how it starts! That’s how it STARTS!','It’s got my scent now. It knows my scent.'],
+    7:['Ha! Do it again! Do it AGAIN!','Best thing that’s happened to me all day!','I got bonked! Everybody, I got bonked!'],
+    8:['Is that all you’ve got?','You weigh NOTHING! Come back when you eat something!','Bounce off somebody your own size!'],
+    9:['Oof. ...Soft.','Mm? Did somebody knock?','Bless you.'],
+    k:['Again! Again!','It bounced off my daddy!','Boing!'] };

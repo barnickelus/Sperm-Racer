@@ -134,7 +134,7 @@
     if(!L.length) return first ? [
         ['npc','Welcome to Low Tide. Gold, coins, antiques. We buy, we sell.'], ['npc','...Birds. Sure. Why not.'],
         ['npc','Unless you got something old, sweetheart, I got nothing for you. Old money. Old gold.'],
-        ['vinny','Old, she says. Tony, we know a whole year where everything’s old.'], ['tony','1927, Vin. Down the pipe. Every nickel there is a hundred years old.'] ]
+        ...(roadFound('1927') ? [['mate', bm('pawn1')]] : [['vinny', ROOM_SAY.pawn.now[1]], ['tony', ROOM_SAY.pawn.old[1]]]) ]
       : [ ['npc', anyOf(['Back again? Nothing old, nothing doing.','No old money, no deal, birds.','You two again. Empty-handed?'])], ['mate', bm('pawn1')] ];
     const S=[['npc', first ? 'Welcome to Low Ti... hold on. What’s that you got there?' : anyOf(['My favorite birds! What did you bring me?','Again? Where do you two FIND this stuff?'])], ['npc','Put it on the tray, honey. Let me get my loupe.']];
     if(has('dollar')) S.push(['npc','A Peace dollar. Not a scratch on it. That’s real silver.']);
@@ -168,7 +168,7 @@
     haulSave(); hudHaul(true); timeHud(); if(W.au){ sfxCoin(500); sfxChime(); }
     burst(PWR.ox, 38, PWR.oz+PW.CZ-2, 0x7cae6a, 16, 34, 0.7, 3);
     if(n) sayAt(()=>[n.x, n.y+46, n.z], pl || anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
-    toast(P.n===1 ? '★ Sold, to Low Tide Pawn' : 'Sold, to Low Tide Pawn', cash(c)+' in today’s money, for things from 1927.');
+    toast(P.n===1 ? '★ Sold, to Low Tide Pawn' : 'Sold, to Low Tide Pawn', cash(c)+' in this year’s money, for things from 1927.');
     const B=me(); setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'pawn'), 3); }, 2600);
     pawnDraw(); }
 
@@ -179,7 +179,7 @@
       el.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('button[data-k]'); if(!b || b.disabled) return; e.preventDefault(); pawnAct(+b.dataset.k); }); }
     PAWN.panel=true; pawnDraw(); el.classList.add('on'); }
   function pawnDraw(){ const el=W.hud && W.hud.querySelector('.pawn'); if(!el || !W.haul) return; const H=W.haul, P=H.pawn||{}, L=oldLots(H), tot=L.reduce((a,l)=>a+l.c,0), key=k=>isTouch?'':'<kbd>'+k+'</kbd> ';
-    let h='<h3>Low Tide Pawn &amp; Coin</h3><i>What she’ll give you for it, in today’s money</i>';
+    let h='<h3>Low Tide Pawn &amp; Coin</h3><i>What she’ll give you for it, in this year’s money</i>';
     h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">Nothing old on the tray.</p>';
     h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell it all · '+cash(tot) : 'Nothing to sell: bring something from 1927')+'</button>';
     h+='<button data-k="2">'+key(2)+'“Why’s old money worth so much?”</button>';

@@ -111,7 +111,7 @@ const acNoise=(()=>{
   const MAKERS=[
     {id:'halyard', of:'the flagpoles', at:()=>W.flagSpots, when:()=>wind(), every:[2.5,8], R:420, lv:.05, go:(d,t,l,p)=>noiHalyard(actx,d,t,l,p,WX.wind)},
     {id:'flag', of:'the flags on them', at:()=>W.flagSpots, when:()=>wind()*dry(), every:[1.6,5], R:380, lv:.16, go:(d,t,l,p)=>noiFlag(actx,d,A.nb,t,l,p,WX.wind)},
-    {id:'whistle', of:'the lifeguards’ stands', eras:['1927','1989','now'], at:()=>W.guards, when:h=>day(9.5,18,h)*dry(), every:[24,70], R:1100, lv:.05, go:(d,t,l,p)=>noiWhistle(actx,d,t,l,p)},
+    {id:'whistle', of:'the lifeguards’ stands', eras:['1927','1989'], at:()=>W.guards, when:h=>day(9.5,18,h)*dry(), every:[24,70], R:1100, lv:.05, go:(d,t,l,p)=>noiWhistle(actx,d,t,l,p)},
     {id:'umbrella', of:'the beach umbrellas', at:()=>W.umbrellas, when:()=>wind(), every:[3,9], R:260, lv:.13, go:(d,t,l,p)=>noiCanvas(actx,d,A.nb,t,l,p)},
     {id:'slosh', of:'the water among the piers’ piles', at:r=>piles(r,true), when:()=>1, every:[1.4,3.6], R:380, lv:.24, go:(d,t,l,p)=>noiSlosh(actx,d,A.nb,t,l,p)},
     {id:'creak', of:'the timbers of the piers and the boards', at:r=>piles(r), when:()=>.5+.5*wind(), every:[4,11], R:300, lv:.12, go:(d,t,l,p)=>noiCreak(actx,d,t,l,p)},
@@ -139,8 +139,8 @@ const acNoise=(()=>{
     {id:'crickets', of:'the yards and the salt hay', eras:['1927','1989','now'], lv:.05, at:r=>{ const z=Math.min(r.z,-420); return dry() && W.night>.45 ? [[r.x,MAP.TOWN_Y,z]] : []; }, R:900, buf:'cricket', rate:()=>1, hp:2500},
     {id:'plane', of:'the banner plane', at:()=>W.planeAt && W.plane && W.plane.g.visible!==false ? [W.planeAt] : [], R:2200, lv:.13, soft:.35, buf:'motor', rate:()=>old() ? 2.7 : 3.4, hz:900},
     {id:'runner', of:'the rum runner', eras:['1927','1929'], at:()=>W.rum && W.rum.g.visible ? [[W.rum.g.position.x,8,W.rum.g.position.z]] : [], R:1300, lv:.14, soft:.5, buf:'motor', rate:()=>1.7, hz:420},
-    {id:'jetski', of:'the jet skis', eras:['now'], at:()=>W.night<.5 && W.jets ? W.jets.filter(j=>j.px!=null).map(j=>[j.px,6,j.pz]) : [], R:1000, lv:.07, soft:.6, buf:'motor', rate:()=>4.1, hz:1500},
-    {id:'canvas', of:'the umbrellas and tents in the rain', at:()=>WX.rain>.12 ? W.umbrellas : [], R:170, lv:.16, buf:'noise', rate:()=>.7, hz:620, hp:180},
+    {id:'jetski', of:'the jet skis', eras:['1989'], at:()=>W.night<.5 && W.jets ? W.jets.filter(j=>j.px!=null).map(j=>[j.px,6,j.pz]) : [], R:1000, lv:.07, soft:.6, buf:'motor', rate:()=>4.1, hz:1500},
+    {id:'canvas', of:'the umbrellas and tents in the rain', at:()=>WX.rain>.12 && !OFFS() ? W.umbrellas : [], R:170, lv:.16, buf:'noise', rate:()=>.7, hz:620, hp:180},
     {id:'fountain', of:'the Fountain of Light', at:()=>W.fountain ? [W.fountain] : [], R:520, lv:.1, buf:'noise', rate:()=>1, hz:5200, hp:900} ];
   // How strong a thing is at a distance. What carries for miles (a bell, a whistle, a train) falls off slowly; far ones are dull.
   const noiFall=(d,R)=>Math.pow(120/(Math.max(0,d)+120),.62)*(1-sm(R*.7,R,d));

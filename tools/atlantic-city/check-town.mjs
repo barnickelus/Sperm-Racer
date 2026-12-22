@@ -42,7 +42,7 @@ const tellings=items.flatMap(({e,I})=>I.say.flatMap((t,tier)=>t.map(s=>({e, I, t
 rule('Every year has its day of news, and every piece has its hour, the way it enters the town, and three tellings: straight, “they say”, and bent.',
   ERAS.every(e=>S.TOWN_NEWS[e].length>=6) && items.every(({I})=>I.id && I.at>=5 && I.at<24 && ['boys','paper','radio','tv','phone','word'].includes(I.src) && (I.src!=='word' || I.x!=null) && I.say.length===3 && I.say.every(t=>t.filter(s=>s.charAt(0)!=='*').length>=2)),
   items.filter(({I})=>!(I.say.length===3 && I.say.every(t=>t.filter(s=>s.charAt(0)!=='*').length>=2))).map(({I})=>I.id).join(' '));
-{ const bad=[]; for(const {I} of items){ const ids=String(I.rec||'').match(/\b[A-Z]{3}-\d{3}\b/g)||[]; if(!ids.length && I.id!=='bank') bad.push(I.id+': none');   /* (the bankers’ meeting was in the game before the database: HISTORY.md) */ for(const id of ids) if(!REC[id]) bad.push(I.id+': '+id); }
+{ const bad=[]; for(const {I} of items){ const ids=String(I.rec||'').match(/\b[A-Z]{3}-\d{3}\b/g)||[]; if(!ids.length && !['bank','snow','heron','dumpster'].includes(I.id)) bad.push(I.id+': none');   /* (the bankers’ meeting was in the game before the database: HISTORY.md; the snow is the almanac's; the Heron and the dumpster are the game's own story) */ for(const id of ids) if(!REC[id]) bad.push(I.id+': '+id); }
   rule('Every piece of news names the research records it was written from, and each of them is in the database.', !bad.length, bad.join(' / ')); }
 { const bad=[]; for(const {e,I,s} of tellings){ const src=(S.TOWN_SRC[I.src]||S.TOWN_SRC.paper)[e]||'the paper', out=S.newsFill(s.replace(/^\*/,''), I, src); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
   for(const k of ['th','pl']) for(const t of S.TOWN_L.rep[k]) for(const s of t){ const out=S.newsFill(s.replace(/^\*/,''), {gull:true}, null); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
@@ -53,8 +53,8 @@ rule('Every year has its day of news, and every piece has its hour, the way it e
 // ---- the talk of the year, and what is quoted in it
 const topicSrc=lines.slice(lines.indexOf('const TOWN_TOPICS='));
 const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|nw):\[/.test(l));
-{ const bad=[]; for(const l of tl){ const ids=l.match(/\b[A-Z]{3}-\d{3}\b/g); if(!ids) bad.push(l.trim().slice(0,60)); else for(const id of ids) if(!REC[id]) bad.push(id); }
-  rule('Every thing people talk of (a picture, a song, a game, a craze) names the research record it came from, and each is in the database.', tl.length>=60 && !bad.length, bad.slice(0,8).join(' / ')); }
+{ const bad=[]; let own=0; for(const l of tl){ const ids=l.match(/\b[A-Z]{3}-\d{3}\b/g); if(!ids){ if(/\(the game's own\)/.test(l)) own++; else bad.push(l.trim().slice(0,60)); } else for(const id of ids) if(!REC[id]) bad.push(id); }
+  rule('Every thing people talk of (a picture, a song, a game, a craze) names the research record it came from, and each is in the database; half a dozen small jokes about the winter are the game’s own, and say so.', tl.length>=60 && own<=6 && !bad.length, bad.slice(0,8).join(' / ')); }
 { const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']+/g,' ').replace(/\s+/g,' ').trim();
   const bad=[]; let n=0, era=null;
   for(const l of topicSrc.split('\n')){ const m=l.match(/^\s+(?:'(\d\d)'|(nw)):\[/); if(m) era=m[1]||m[2];
@@ -110,7 +110,7 @@ let takes=0;
   rule('Someone who hears it again from a surer mouth takes the surer version, and is not shaken by a weaker one.', kept===0 && took===2 && b.kn.zz.s===0.85);
   tick(2,15.7); rule('Later news comes out at its own hour.', !!S.NEWS.by.close && S.NEWS.by.close.kn.length>0);
   tick(2,4.9); tick(2,5.1); rule('At five in the morning yesterday’s news is forgotten and the day begins again.', S.NEWS.live.length===0 && PPL.rec.every(r=>!r.kn)); }
-{ town('nw',14); tick(4,6); tick(2,7.6); const I=S.NEWS.by.wage, t=[0,0,0]; for(const r of I.kn) t[S.newsTier(r.kn.wage.s)]++;
+{ town('nw',14); tick(4,8); tick(2,9.1); const I=S.NEWS.by.online, t=[0,0,0]; for(const r of I.kn) t[S.newsTier(r.kn.online.s)]++;
   rule('Today news is in pockets all along the boards at once, and no two tellings agree.', I.kn.length>40 && new Set(I.kn.map(r=>r.nc)).size>30 && t[0]>0 && t[1]>0 && t[2]>0, t.join(' ')); }
 { town('27',14); tick(4,10); const dry=!S.NEWS.by.storm; rule('Each year has only its own news.', dry && !S.NEWS.by.tape && !!S.NEWS.by.censor); }
 

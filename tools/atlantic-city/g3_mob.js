@@ -216,7 +216,7 @@
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
       const st=D.stage, air=B.mode==='air';
-      if(st==='new'){ if(onRoof) donTalk('meet'); else { D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
+      if(st==='new'){ if(onRoof) donTalk('meet'); else { if(!roadGuess()) D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
       else if(st==='meet' || st==='job' || st==='carry'){ if(onRoof) donTalk(st); else if(air && d<300 && Math.abs(r.y-D.y)<140 && t-D.hintT>10){ D.hintT=t; hint(isTouch?'Land beside the Don: Land':'Land beside the Don: E'); }
         else if(air && d<900 && r.y<D.y-40 && t-D.hintT>12){ D.hintT=t; hint(isTouch?'He’s up on the roof. Flap to climb!':'He’s up on the roof. Hold Space to climb!'); } }
       else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(st==='square' && (donCold() || D.sal.mode!=='perch')) D.waitT=Math.max(D.waitT, 20);   // (no jobs while he's cold, nor while Sal is out on the trade's errands: g9e_trade)
@@ -279,17 +279,21 @@
   }
 
   // the line on the screen: what comes next, and an arrow that points the way to it
-  const _jf=new T.Vector3();
+  const _jf=new T.Vector3(), JOB_WAY=['straight ahead','ahead, to the right','to your right','behind you, to the right','behind you','behind you, to the left','to your left','ahead, to the left'], JW={a:0, k:0, t:0};
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob());   // (Mr. Finch's errand first, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
+    const F=roadJob() || timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob() || roadJob(true));   // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
-    const p=F ? F.pin : pinTarget(), a=el.querySelector('i');
-    if(!p){ a.style.display='none'; return; } a.style.display='';
+    const p=F ? F.pin : pinTarget(), a=el.querySelector('i'), w=el.querySelector('small');
+    if(!p){ a.style.display='none'; w.textContent=''; return; } a.style.display='';
     camera.getWorldDirection(_jf); const c=camera.position, dx=p[0]-c.x, dz=p[2]-c.z, fl=Math.hypot(_jf.x,_jf.z)||1, fx=_jf.x/fl, fz=_jf.z/fl;
-    const ang=Math.atan2(dx*(-fz)+dz*fx, dx*fx+dz*fz); a.style.transform='rotate('+ang.toFixed(3)+'rad)';
+    const ang=Math.atan2(dx*(-fz)+dz*fx, dx*fx+dz*fz); JW.a+=wrapA(ang-JW.a); a.firstChild.style.transform='rotate('+JW.a.toFixed(3)+'rad)';   // (always the short way round: straight behind, it used to spin through every direction)
+    // and the same in words, with how far, in blocks (the cross streets are 420 apart). (An eighth is left only once it is well left: no flicker)
+    if(!force && W.t-JW.t<0.3 && W.t>=JW.t) return; JW.t=W.t; if(Math.abs(wrapA(ang-JW.k*Math.PI/4))>0.5) JW.k=(Math.round(ang/(Math.PI/4))+8)%8;
+    const r=me().r, b=Math.hypot(p[0]-r.x, p[2]-r.z)/420, s=JOB_WAY[JW.k]+(b<0.75 ? ' · close' : b<1.5 ? ' · a block' : ' · '+Math.round(b)+' blocks');
+    if(w.textContent!==s) w.textContent=s;
   }
   // in the journal: where the story stands, and a way to start it again
   function donJournal(){

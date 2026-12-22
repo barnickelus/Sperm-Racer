@@ -7,9 +7,117 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, seventh round: Tony's accent again
+
+"The d sounds are off and it doesnt really sound like a New Jersey accent."
+- Two faults, both in `wise()` (`cadence.py`), found by measuring Tony against a recorded man from Newark (named there; study only): every th was a
+  plain hard d, and nearly every r after a vowel was dropped. Also "ain't" came out with an ng, and words in capitals such as HOUSE as "hah-oos".
+- `cadence.py` now makes sounds that lie between two of the model's letters (`MIX`): a th against the teeth, the "aw" of coffee, the "a" of bad, a
+  half-said r. `HOW` has three strengths. Sent to him with the old one, the same five lines each: A = `light` (every r said), B = `mid` (some weak),
+  C = `thick` (r's mostly gone, as in old Newark). The recogniser of words got 13% of the old reading's words wrong, and 1%, 5% and 4% of A, B and C's.
+- He answered "Its better push to live" without naming a letter. **B is what went in**, because it was the one recommended to him; A and C are one word away
+  (`how` in `Speaker.say`, then `pack-scenes.py jobs --again tony`, about 17 minutes for the bank). Vinny was not touched.
+- All 1,138 of Tony's takes were recorded again (60 packs replaced; every other voice byte for byte as it was). Same note (166 Hz) and same length in all as
+  before (2,077 seconds, 2,101 before). On 48 by lot the recogniser of words got 6.5% wrong (about 12% before), and of 41 th heard 3 were a hard d.
+- Edition 50cc275a.
+
+Open
+- Whether it is New Jersey enough is for his ear. If the free voice maker cannot get there, a ready-made New Jersey voice from his ElevenLabs account is the
+  other way: it costs his credits, so samples and a price first, and his yes. He has been told.
+
+## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
+
+Done (live on main since 2026-12-22, edition c86ac269, at his word)
+- "Monopoly game by name if legally allowed": the birds say it now, 12 lines recorded again (`HISTORY.md`, "Its name"). Only in talk; `check-birds.mjs` holds that.
+- "Dont combine sperm racer with Atlantic city game": every build used to take the racing game's newest `index.html` as its engine, so its changes
+  came along. The engine is now fixed at one commit (`ENGINE` in `build.py`), and going live no longer merges main (`CLAUDE.md`, "Branches and going live").
+- "I can never tell which way the triangle is pointing": the arrow to the next errand is an arrow now, with a shaft and a notched tail.
+- "Keep developing their backstories of 1989 and why they want to own the city": five stories in chapters, the news of that summer, and places and streets
+  pointed out with a gold mark over them (`g_tour_lines.js`, `g_mind.js`; sources in `HISTORY.md`, "What the birds know"). 357 new recordings.
+- "This splat mark doesn't look right and occurs too often and in impossible spots" (`g_slap.js`): the mark is each bird's own outline pressed
+  into the wall. A crash needs a dive (205; cruising is 170), nearly head-on, and 28 seconds since the last. The wall is felt for with 13 rays at
+  the real models, and a mark is left only where all of it lies on one flat face. Of 300 fast flights into walls in each year: about 195 marks before, 11 to 17 of them
+  on a flat face; now 22 to 26, all on one. The "ouch" of a soft bump comes at most every 14 seconds, and never across a conversation.
+- "Make sure npc characters don't overlap with benches or architecture" (`g_room.js`): once the town is built, a map is made of what stands at
+  body height, and every walk that crosses something is moved, shortened or made a standing place. The crowd steps out of the little tram's
+  way as it comes (`tramPart` and the same sum in `PPL_WHERE`). New test: `overlap-test.mjs`.
+
+Learned
+- The old crash began at 118, below cruising speed, so an ordinary flight set it off; and it placed the mark by the height map, whose cells are
+  12 units wide, so it could hang past a corner or in the air. Ask the real models where a thing is to be seen lying on them.
+- Before the fix about a third of walkers on the 1989 boards, and most on the piers, passed through something. Nobody had counted.
+- The first fix kept everyone off the tram lanes, and that pressed the crowd along the shops: walkers brushing a stranger went from 4.9% to 11.1%.
+  With the crowd parting for the tram instead it is 5.8%. A fix for one overlap can make another: measure both.
+
+Open
+- To hear from him: the family stories (Claude's inventions).
+- Three reference pictures came with his message of 20 December (a portrait with poppies, line drawings, a Mucha panel); the message of 22 December that
+  mentions pictures carried none. Ask whether the three are the ones he meant.
+- Cars and people crossing the avenues do not yet wait for each other.
+
+## 2026-12-22, fifth round: Tony's way of talking
+
+Done (live on main since 2026-12-22, edition b086fdc8, at his word)
+- He said: "Vin's voice is good. Tony's jersey accent isnt right, the cadence needs work", and named the manner he means: the quick
+  wise-guy talk of a gangster film, "but not as agressive". Vinny is approved: leave his recordings and settings alone.
+- Tony's 950 takes are recorded again. New: `cadence.py`, which writes the accent and makes the timing and the tune by rule
+  (`VOICES.md`, "Tony, Vinny and the other birds"). `thick()` is gone. The game no longer bends his takes a second time (`ways` in `g_voice.js`).
+- A manner of speaking is copied, never an actor's voice, and no line of a film is quoted.
+
+Learned
+- The accent was only half of it. The voice maker reads every sentence to one falling tune, and no blend of voices or speed changes that.
+  The model can be cut at the lengths and the melody, and both follow what they are given almost exactly (0.98).
+- What it speaks runs about 60 ms ahead of the places its lengths give. The first tries put every peak on the wrong syllable for that.
+- A pause shorter than the voice maker would make itself is hummed through: "Thank you. (uhhh) Wait." It showed as a stray "and" or "uh" in what
+  the recogniser wrote down. The pauses are made silent now (`hush`). Read what the recogniser hears, not only how much.
+- A rule that hurries everything before the main word turns a long sentence into a rattle. There is a limit (7 syllables a second in a thought).
+- The game's own feelings, pauses and question-lift were being added on top of the recording. A take that is directed needs them off.
+
+Open
+- He is trying the new Tony in the live game. To hear from him: is this the way Tony talks now; more of it or less? The rest of what was open in the fourth round is still open.
+
+## 2026-12-22, fourth round: from 1989, one way to the winter of 2027, and what goes wrong on the way
+
+Done (live on main since 2026-12-22, edition b086fdc8, at his word)
+- His messages, in short: Tony higher, faster, strong North Jersey; Vinny in his thirties. Vinny the more self-deprecating, Tony out to
+  impress. They hear of the tunnel from a crazy lady who feeds the birds. They are not impressed with the modern town. New years are a
+  surprise that they work out; talk follows events; bad landings are cartoon crashes, with excuses; they weigh nothing and bounce off people,
+  who react. Then the order: they start in 1989; the tunnel goes one way to early 2027, in winter; a homeless man who talks about portals takes
+  them to a dumpster; that leads to 1927, where people are happy and money is easy; they make connections and find the other portals.
+- **The road** (`g_road.js`, `g7b_road.js`, words in `g_events_lines.js`): `HISTORY.md`, "The road". Claude's own choices, his to change: the
+  names Dottie and Ray; that Ray was the doorman of the Sultana Palace and knows them; three friends light the pipe (or two and five
+  minutes, or one and eight); after the Junction every pipe opens to it. Who has played before keeps every year on the card.
+- **The winter of 2027** (`g4_now.js`, `g_weather.js`, `g_sun.js`, `make_almanac.py`): snow that falls and lies, dusk at five, coats, a third of the
+  crowd. Its days are the real ones of early 2026.
+- **Events and crashes** (`g_events.js`, `g_slap.js`): wall (a print, a slide, off the awning if there is one), sand (head first), deck, sea, head
+  over heels, off a person, off a head. Vinny's own flights go wrong too now and then.
+- **Voices**: 2,539 new takes; Tony and Vinny wholly recorded again. 13,740 takes in 738 packs, 186 MB (about 15 KB fetched for a line).
+- Checks: all 14 pass; `play-test.mjs` opens on 1989, asks that no unfound year is shown, and plays all four.
+- Cost of the game's own code for a frame, in a test browser, live and new: 1989 5.6 and 5.9 ms (within the noise); the present 4.4 and
+  2.7 ms, with 39% of the triangles. Not measured on a real tablet.
+
+Learned
+- A scene written and never called passes every check. The working-out of a year (`roadFindTick`) was; it was found by playing it to the end.
+- When something new is to be heard, look at what else talks at that moment. The tour guide, the men at the windows, the Don and the
+  sizing-up all talked over the surprise. `roadGuess()` and `storyTalk()` are there to be asked.
+- A place that is a yard in one year is a hotel's roof in another: look at every year from where the bird stands.
+- Recording the sound of a scene as it plays in real time shows its rhythm better than a list of lines.
+- Filming the story for him found what the checks could not: two birds chatting for eighteen seconds while Ray stood waiting at the
+  dumpster (they hush now); snow that came down only after they had crawled out (the weather holds back only between the years now,
+  not while they go in or come out); a dumpster that had to be hit too exactly (wider now); and in 1927 a
+  camera that flew off to the pipe on the beach and came back behind the bin, which hid Tony (it faces them from the street now).
+- A test that mixes a made-up clock with the real one can break things a player never will: a bird's head springs went bad because the
+  clock ran backwards. The harness was wrong, not the game. Look for that first when a fault shows only in a film.
+
+Open
+- To hear from him: is the order as he meant it; can he hear them on the iPad?
+- Records for a winter by the sea have not been looked for (coats, what stays open, how the boards are ploughed).
+- Reference pictures: still not arrived. The accent of 1927 and 1929: still open.
+
 ## 2026-12-22, third round: voices that are heard, out of doors, and a thicker Tony
 
-Done (put live on 2026-12-22 on his "Yes put live"; the racing game's Stacey course on main was merged in first)
+Done (live on 2026-12-22 as 95f5929, edition 3667ca5b, on his "Yes put live"; the racing game's Stacey course on main was merged in
+first. The live page matched the build, opened in all four years without errors, and Tony, Vinny and the pigeons were heard on it)
 - He could not hear Tony, Vinny, the Don or the crew, and what he heard sounded like "a small empty room", a character's thoughts in a
   film. Six causes, all in `VOICES.md`, "A voice in the open air". The likeliest for the silence: his iPad kept the list of recordings
   of the version before (same symptom in a test with the old list; not provable without the iPad).

@@ -1,7 +1,7 @@
   // ---------- THE WEATHER ----------
   // More than fair days. The sea breeze stiffens; a grey lid of cloud comes over; fog comes in off the water; it rains; a
-  // storm blows up with thunder; a heat settles that makes the far end of the boards shimmer; and in the autumn of 1929 it
-  // is cold. It is the weather of real days, hour by hour (g_almanac.js), and so is the surf that comes with it (g_surf.js).
+  // storm blows up with thunder; a heat settles that makes the far end of the boards shimmer; in the autumn of 1929 it is
+  // cold; and in the winter of 2027 it is colder, and it snows, and the snow lies. It is the weather of real days, hour by hour (g_almanac.js), and so is the surf that comes with it (g_surf.js).
   // Almost nothing new is drawn for it. What it moves was already there: the sky's own colours, the haze, the two lights,
   // the wind in the clothes and the flags (uWind), the sounds of the air (g_air.js) and what people find to say to each
   // other (g_scene.js reads WX.tags). The rain itself is one drawing of thin lines that stays round the camera.
@@ -13,8 +13,9 @@
     fog:     {wind:0.28, gray:0.6,  fog:1,    rain:0, heat:0, dark:0.1, name:'sea fog',  say:'Fog comes in off the water.'},
     rain:    {wind:1.0,  gray:1,    fog:0.4,  rain:0.8, heat:0, dark:0.55, name:'rain',   say:'It starts to rain.'},
     storm:   {wind:1.55, gray:1,    fog:0.5,  rain:1, heat:0, dark:1, name:'storm',    say:'A storm blows up.'},
-    heat:    {wind:0.3,  gray:0,    fog:0.07, rain:0, heat:1, dark:0, name:'hot',      say:'The heat settles in.'} };
-  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, F:72, ft:2.5, T:7, tags:['clr','dry'], sea:['roll'], n:0, era:null, hold:null, holdFt:null, holdT:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
+    heat:    {wind:0.3,  gray:0,    fog:0.07, rain:0, heat:1, dark:0, name:'hot',      say:'The heat settles in.'},
+    snow:    {wind:0.7,  gray:0.94, fog:0.34, rain:0, heat:0, dark:0.22, fall:0.9, name:'snow',  say:'It starts to snow.'} };
+  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, fall:0, snow:0, heat:0, dark:0, flash:0, F:72, ft:2.5, T:7, tags:['clr','dry'], sea:['roll'], n:0, era:null, hold:null, holdFt:null, holdT:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
     // (for the tests, and for anything that wants a certain sky: hold one kind, or let it turn again)
     set(kind){ WX.hold=WX_KINDS[kind] ? kind : null; if(WX.hold){ WX.kind=WX.hold; WX.name=WX_KINDS[kind].name; } } };
   function wxTick(dt){ const X=WX, A=calTick();   // (the day's own record: g_almanac.js)
@@ -22,31 +23,34 @@
     // (a real wind in knots stands in for most of what each kind of weather used to blow)
     const wind=k=>X.hold ? WX_KINDS[k].wind : clamp(0.4*WX_KINDS[k].wind+0.6*(0.22+0.072*A.kt), 0.25, 1.75);
     if(X.era!==W.era){ X.era=W.era; X.kind=kind; X.flash=0; X.ft=A.ft; X.T=A.T;
-      const K=WX_KINDS[X.kind]; X.wind=wind(kind)+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
+      const K=WX_KINDS[X.kind]; X.wind=wind(kind)+(OFFS() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; X.fall=K.fall||0; X.snow=wxLies(A); }
     if(X.kind!==kind){ const was=X.kind; X.kind=kind; X.n++; const K=WX_KINDS[kind];
       if(K.say && !X.hold && !(kind==='clear' && was==='partly') && W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
     X.F=A.F; X.ft+=((X.holdFt!=null ? X.holdFt : A.ft)-X.ft)*Math.min(1, dt/5); X.T+=((X.holdT!=null ? X.holdT : A.T)-X.T)*Math.min(1, dt/5);
     // it turns over a quarter of a minute; the rain waits for the cloud, and goes before it does
     const K=WX_KINDS[X.kind], k=Math.min(1, dt/6); X.name=K.name;
-    X.wind+=(wind(kind)+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
+    X.wind+=(wind(kind)+(OFFS() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
     X.rain+=((X.gray>0.6 ? K.rain : 0)-X.rain)*Math.min(1, dt/3.5);
+    // (the snow the same; and what lies on the ground comes up as it falls, and goes as the record says it went)
+    X.fall+=((X.gray>0.6 ? K.fall||0 : 0)-X.fall)*Math.min(1, dt/5); X.snow+=(Math.min(1, Math.max(X.holdLie!=null ? X.holdLie : wxLies(A), X.fall>0.3 ? Math.min(0.5, X.snow+0.02) : 0))-X.snow)*Math.min(1, dt/9);
+    SUNU.acwSnow.value.set(M_OUT() ? X.snow : 0, 0.5+0.5*(1-Math.min(1, X.wind-0.4)), 0, 0);
     // lightning: a flicker of the whole sky, and the thunder after it (g_air.js)
     X.flash=Math.max(0, X.flash-dt*5);
     if(X.kind==='storm' && X.rain>0.7){ X.boltT-=dt; if(X.boltT<=0){ X.boltT=7+16*Math.random(); X.flash=1; X.again=Math.random()<0.6 ? 0.16 : 0; acAir.thunder(0.6+2.6*Math.random()); } }
     if(X.again>0){ X.again-=dt; if(X.again<=0) X.flash=0.8; }
     const tg=X.tags; tg.length=0;
-    tg.push(X.rain>0.3 ? 'rn' : X.fog>0.6 ? 'fog' : X.gray>0.5 ? 'gry' : 'clr');
-    if(X.rain<=0.3) tg.push('dry');
+    tg.push(X.rain>0.3 ? 'rn' : X.fall>0.3 ? 'snow' : X.fog>0.6 ? 'fog' : X.gray>0.5 ? 'gry' : 'clr');
+    if(X.rain<=0.3 && X.fall<=0.3) tg.push('dry'); if(X.snow>0.3) tg.push('sng');
     if(X.wind>1.05) tg.push('wnd'); if(X.heat>0.5) tg.push('hot');
-    if(Y29() || ((X.rain>0.3 || X.wind>1.05) && (W.hour<8 || W.hour>=20.5))) tg.push('cold');
+    if(OFFS() || ((X.rain>0.3 || X.wind>1.05) && (W.hour<8 || W.hour>=20.5))) tg.push('cold');
     // the sea, for what people find to say of it and for who goes in: calm, rolling, big, wild; and a hurricane off the coast
     const se=X.sea; se.length=0; se.push(X.ft<1.6 ? 'calm' : X.ft<4.4 ? 'roll' : X.ft<7.6 ? 'big' : 'wild'); if(X.T>=11 && X.ft>=2) se.push('swell'); if(A.gale) se.push('gale');
     // the rain: only while it falls, and never indoors
     const M=X.mesh;
-    if(M){ const on=X.rain>0.02 && M_OUT(); M.visible=on;
-      if(on){ const U=M.material.uniforms, fall=620, sl=0.16+0.2*(X.wind-0.6), o=X.off;
+    if(M){ const sn=X.fall>X.rain, on=(X.rain>0.02 || X.fall>0.02) && M_OUT(); M.visible=on;   // (snow is the same drawing: slower, softer, wandering on the wind)
+      if(on){ const U=M.material.uniforms, fall=sn ? 84 : 620, sl=sn ? 0.5+0.9*X.wind : 0.16+0.2*(X.wind-0.6), o=X.off; U.uFlake.value=sn ? 1 : 0; U.uT.value=W.t;
         o[1]=(o[1]+dt*fall)%WX_BOX[1]; o[0]=(o[0]+dt*fall*sl*0.447)%WX_BOX[0]; o[2]=(o[2]-dt*fall*sl*0.894+WX_BOX[2])%WX_BOX[2];
-        U.uOff.value.set(o[0],o[1],o[2]); U.uSlant.value.set(0.447*sl,-0.894*sl); U.uA.value=(0.3+0.16*(1-(W.night||0)))*Math.min(1,X.rain*1.2)*(0.8+0.3*X.rain);
+        U.uOff.value.set(o[0],o[1],o[2]); U.uSlant.value.set(0.447*sl,-0.894*sl); U.uA.value=sn ? 0.95*Math.min(1, X.fall*1.2) : (0.3+0.16*(1-(W.night||0)))*Math.min(1,X.rain*1.2)*(0.8+0.3*X.rain);
         U.uCam.value.copy(camera.getWorldPosition(_wxV)); U.uPx.value.set(camera.aspect, 0.0042); } } }
   // the sky under it: greyed and flattened by cloud, lost altogether in fog, bleached at the horizon by heat
   const _wxC=new T.Color(), _wxV=new T.Vector3();
@@ -87,7 +91,7 @@
   // the sea's edge swim: bands of bent light that climb. The kit bends only what is far and near level, which is right for
   // someone standing on a road. A bird's lens looks down from anywhere, so here the lens must also be low; and it goes by
   // what lies ahead: most over sand, less over the boards and the streets, least over the water. None in the autumn of
-  // 1929, under cloud, in rain or fog, or at night. A breeze thins it. In a heat it is at its most and comes nearer.
+  // 1929 or the winter of 2027, under cloud, in rain or fog, or at night. A breeze thins it. In a heat it is at its most and comes nearer.
   const HEAT={k:0, t:0, want:0, d:new T.Vector3(), off:{sand:1, deck:0.7, town:0.6, rail:0.6, lamp:0.6, roof:0.45, sea:0.3}}, _wxW=new T.Color(1,1,1);
   function heatWant(hour, night, gray, rain, fog, wind, heat, ground, camY, autumn){
     const day=sm(9.5, 12, hour)*(1-sm(16.5, 18.5, hour)), sky=(1-gray)*(1-rain)*(1-fog)*(1-0.5*clamp(wind-0.7, 0, 1));
@@ -97,7 +101,7 @@
       if(!M_OUT()) H.want=0;
       else { const c=camera.position, d=camera.getWorldDirection(H.d), hl=Math.hypot(d.x, d.z)||1; let g=0;
         for(const q of [[450,0.25],[1000,0.4],[1900,0.35]]) g+=q[1]*(H.off[groundKind(c.x+d.x/hl*q[0], c.z+d.z/hl*q[0])]||0.5);
-        H.want=heatWant(W.hour, W.night||0, X.gray, X.rain, X.fog, X.wind, X.heat, g, c.y, Y29()); } }
+        H.want=heatWant(W.hour, W.night||0, X.gray, X.rain, X.fog, X.wind, X.heat, g, c.y, OFFS()); } }
     H.k+=(H.want-H.k)*Math.min(1, 1.2*dt); }
   // THE STOOP. In the races a boost tears the air open into a tunnel. Here it is the bird folding his wings and dropping:
   // streaks of air run out past the picture's edge from the point he is falling toward, and in a long hard stoop the edges
@@ -120,6 +124,7 @@
   // the rain: streaks in a box that is always round the camera (those that leave one side come in at the other). Each is a
   // sliver two triangles wide, widened on the screen so that it is as thin on a phone as on a desk.
   const WX_BOX=[1300, 800, 1300];
+  const wxLies=A=>{ const i=A.lie||0; return i<0.4 ? 0 : clamp(0.28+0.72*(i-0.4)/5, 0, 1); };   // (inches lying to how much of the ground is white)
   function wxBuild(){ WX.mesh=null; WX.veil=null; WX.era=null;
     const N=2600, pos=new Float32Array(N*12), end=new Float32Array(N*8), idx=new Uint16Array(N*6);
     for(let i=0;i<N;i++){ const x=Math.random()*WX_BOX[0], y=Math.random()*WX_BOX[1], z=Math.random()*WX_BOX[2];
@@ -127,18 +132,18 @@
       idx.set([i*4,i*4+1,i*4+2, i*4+2,i*4+1,i*4+3], i*6); }
     const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos,3)); geo.setAttribute('aEnd', new T.BufferAttribute(end,2)); geo.setIndex(new T.BufferAttribute(idx,1));
     const m=new T.ShaderMaterial({transparent:true, depthWrite:false, fog:false, side:T.DoubleSide,
-      uniforms:{uOff:{value:new T.Vector3()}, uCam:{value:new T.Vector3()}, uSlant:{value:new T.Vector2()}, uPx:{value:new T.Vector2(1.6,0.0042)}, uA:{value:0}, uBox:{value:new T.Vector3(...WX_BOX)}},
-      vertexShader:`attribute vec2 aEnd; uniform vec3 uOff, uCam, uBox; uniform vec2 uSlant, uPx; uniform float uA; varying float vA;
-        void main(){ vec3 q=position+vec3(uOff.x,-uOff.y,uOff.z); q=mod(q-uCam+0.5*uBox, uBox)-0.5*uBox;
-          vec3 d=vec3(uSlant.x,-1.0,uSlant.y)*(30.0+26.0*fract(position.x*0.37));
+      uniforms:{uOff:{value:new T.Vector3()}, uCam:{value:new T.Vector3()}, uSlant:{value:new T.Vector2()}, uPx:{value:new T.Vector2(1.6,0.0042)}, uA:{value:0}, uFlake:{value:0}, uT:{value:0}, uBox:{value:new T.Vector3(...WX_BOX)}},
+      vertexShader:`attribute vec2 aEnd; uniform vec3 uOff, uCam, uBox; uniform vec2 uSlant, uPx; uniform float uA, uFlake, uT; varying float vA; varying vec2 vQ;
+        void main(){ vec3 q=position+vec3(uOff.x,-uOff.y,uOff.z); q.xz+=uFlake*7.0*vec2(sin(uT*1.1+position.y*0.7), cos(uT*0.9+position.x*0.7)); q=mod(q-uCam+0.5*uBox, uBox)-0.5*uBox;
+          vec3 d=vec3(uSlant.x,-1.0,uSlant.y)*(30.0+26.0*fract(position.x*0.37)); float fs=1.5+1.7*fract(position.x*0.37); if(uFlake>0.5) d=vec3(0.0,-fs,0.0);
           vec4 a=projectionMatrix*viewMatrix*vec4(q+uCam,1.0), b=projectionMatrix*viewMatrix*vec4(q+d+uCam,1.0);
           vec2 dr=(b.xy/max(b.w,0.001)-a.xy/max(a.w,0.001))*vec2(uPx.x,1.0); dr/=max(length(dr),1e-5);
-          vec4 p=mix(a,b,aEnd.x); p.xy+=vec2(-dr.y/uPx.x, dr.x)*aEnd.y*uPx.y*p.w;
-          vA=uA*(1.0-smoothstep(0.3*uBox.x,0.5*uBox.x,length(q.xz)))*smoothstep(16.0,70.0,a.w)*(0.45+0.55*aEnd.x)*(0.6+0.4*fract(position.z*0.61));
+          vec4 p=mix(a,b,aEnd.x); vQ=vec2(aEnd.y,aEnd.x*2.0-1.0); p.xy+=vec2(-dr.y/uPx.x, dr.x)*aEnd.y*(uFlake>0.5 ? 0.5*fs*projectionMatrix[1][1] : uPx.y*p.w);
+          vA=uA*(1.0-smoothstep(0.3*uBox.x,0.5*uBox.x,length(q.xz)))*smoothstep(16.0,70.0,a.w)*(uFlake>0.5 ? 1.0 : 0.45+0.55*aEnd.x)*(0.6+0.4*fract(position.z*0.61));
           gl_Position=min(a.w,b.w)<1.0 ? vec4(0.0,0.0,2.0,1.0) : p; }`,
-      fragmentShader:`varying float vA; void main(){ gl_FragColor=vec4(0.86,0.9,0.96,vA); }`});
+      fragmentShader:`uniform float uFlake; varying float vA; varying vec2 vQ; void main(){ if(uFlake>0.5){ if(dot(vQ,vQ)>1.0) discard; gl_FragColor=vec4(1.0,1.0,1.0,min(1.0,vA*1.3)); } else gl_FragColor=vec4(0.86,0.9,0.96,vA); }`});
     const M=new T.Mesh(geo, m); M.frustumCulled=false; M.visible=false; M.renderOrder=11; WX.mesh=add(M);
     const V=new T.Mesh(new T.PlaneGeometry(2,2), new T.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, fog:false, blending:T.MultiplyBlending, uniforms:{uMul:{value:new T.Vector3(1,1,1)}},
       vertexShader:`void main(){ gl_Position=vec4(position.xy, 0.0, 1.0); }`, fragmentShader:`uniform vec3 uMul; void main(){ gl_FragColor=vec4(uMul, 1.0); }`}));
     V.frustumCulled=false; V.visible=false; V.renderOrder=10; WX.veil=add(V); }
-  const M_OUT=()=>!IN.room && !IN.ph && !GATE.ph;   // (out of doors, and not in the pipe between the years)
+  const M_OUT=()=>!IN.room && !IN.ph && GATE.ph!=='count' && GATE.ph!=='jin';   // (out of doors, and not between the years: while they crawl in or out the weather is there already)

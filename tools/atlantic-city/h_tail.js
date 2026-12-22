@@ -17,10 +17,11 @@
   #acw .clock i{display:block;font:italic 600 12px/1.15 "Bodoni Moda",serif;color:#5a4a3a;margin-top:3px;text-align:right;white-space:nowrap;}
   #acw .haul{grid-area:haul;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:#f3e3c0;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;transition:transform .18s;}
   #acw .haul.pop{transform:scale(1.18) rotate(-2deg);}
-  #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(400px,92vw);display:none;align-items:center;gap:8px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
+  #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(420px,92vw);display:none;align-items:center;gap:10px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
   #acw .job.on{display:flex;}
-  #acw .job i{flex:none;width:22px;height:22px;border-radius:50%;background:#d6452f;border:2px solid #141016;display:flex;align-items:center;justify-content:center;transition:transform .15s linear;}
-  #acw .job i:before{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #f6eee0;margin-top:-2px;}
+  #acw .job i{flex:none;width:40px;height:40px;}
+  #acw .job svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .15s linear;}   /* (an arrow with a head and a tail: he could not tell which corner of a triangle was the point) */
+  #acw .job small{display:block;margin-top:1px;font:700 12.5px/1.2 "Bodoni Moda",serif;color:#ffcf6b;} #acw .job small:empty{display:none;}
   #acw .journal .fam{margin:0 0 10px;padding:7px 9px;background:#2c3a6b;color:#f6eee0;border-radius:8px;}
   #acw .journal .fam b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#f0c050;}
   #acw .journal .fam p{margin:3px 0 0;font:italic 400 13.5px/1.35 "Bodoni Moda",serif;}
@@ -70,7 +71,7 @@
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
   @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
-    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:19px;height:19px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
+    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:34px;height:34px;} #acw .job small{font-size:11.5px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
   @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" ". . acct" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
@@ -79,7 +80,7 @@
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, these days</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
-      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="15.5" fill="#d6452f" stroke="#141016" stroke-width="2"/><path d="M0 -19.5L11 -4.5H4.2V12.5L0 9.5L-4.2 12.5V-4.5H-11Z" fill="#fff6e2" stroke="#141016" stroke-width="2" stroke-linejoin="round"/></svg></i><div><span></span><small></small></div></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City</b><i>Tony and Vinny are on their way...</i></div>`;
@@ -107,10 +108,10 @@
   function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y89=Y89();
     // (the money that spends here first; then, small, what else they carry: old money and keepsakes over here, later money back there, held)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
-    const later=held ? ' · '+(y89 ? 'today’s ' : 'modern ')+money(held)+', no good here' : '';
+    const later=held ? ' · '+(y89 ? '2027’s ' : 'modern ')+money(held)+', no good here' : '';
     el.textContent='Snacks '+H.food+' · '+money(purse())+old+later+sackHud();
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
-      +(held ? ', and '+money(held)+' of '+(y89 ? 'today’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in 2027 money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(held ? ', and '+money(held)+' of '+(y89 ? '2027’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
       +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+sackLine()+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
@@ -183,11 +184,12 @@
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
-    if(Y29()) build29();
-    W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
+    if(Y29()) build29(); else if(TODAY()) buildWinter();
+    roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
+    W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
@@ -231,7 +233,7 @@
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
       LUX.force=S.force; LUX.live=S.live; LUX.wp=0; LUX.wpPk=0; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
-    W.saved=null; W.built=false; gateReset(); W.era='now'; reset();
+    W.saved=null; W.built=false; gateReset(); W.era=ROAD_HOME; reset();
     if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
     state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
@@ -251,15 +253,15 @@
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
-    if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); chatterTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
@@ -273,25 +275,28 @@
   // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------
   // The page opens on the card over a dusk-blue ground; the world is built behind it as soon as the engine is up, and then shows
   // through. Fly as Tony / Fly as Vinny (or Space, Enter) puts the card away; Menu or Esc brings it back over the living world.
-  W.solo=!!window.ACW_SOLO;
+  W.solo=!!window.ACW_SOLO; if(W.solo) W.era=ROAD.at;   // (where they left off; 1989, to begin with)
   const cover=()=>document.getElementById('acwcover');
   function coverReady(){ const c=cover(); if(!c) return; coverYears(); document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
   function coverShow(){ const c=cover(); if(!c) return; coverYears(); W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   // what the year says for itself as they set out
-  const eraToast=()=>Y89() ? ['Atlantic City, 1989','The casino boom. Fly where you like. Land anywhere. Watch the people.'] : TODAY() ? ['Atlantic City, today','Home. Fly where you like. Land anywhere. Listen to these two size everybody up.']
-    : Y29() ? ['Atlantic City, 1929','Late October, and the market has crashed. Fly where you like. Land anywhere.'] : ['Atlantic City, 1927','A hundred years back. Fly where you like. Land anywhere. Watch the people.'];
-  // whoever has been through the pipe can set out from any of the four years: the world behind the card is built again as that one
-  function coverYears(){ const c=cover(); if(!c) return; c.classList.toggle('been', gateCount()>0); c.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===W.era ? 'true' : 'false')); }
+  const eraToast=e=>{ e=e||W.era; return !roadFound(e) ? ['Atlantic City, ? ? ?', e==='1927' ? 'It’s warm, and everybody is smiling. Look around.' : 'It looks like home, and it isn’t. Look around.'] : e==='1989' ? ['Atlantic City, 1989','Home. The casino boom. Fly where you like. Land anywhere. Listen to these two size everybody up.'] : e==='now' ? ['Atlantic City, 2027','The dead of winter. Some casinos shut, some came down, and half the boards are boarded up.']
+    : e==='1929' ? ['Atlantic City, 1929','Late October, and the market has crashed. Fly where you like. Land anywhere.'] : ['Atlantic City, 1927','The good old days, and they know it. Fly where you like. Land anywhere. There’s money on the ground.']; };
+  // they can set out from any year they have worked out: the world behind the card is built again as that one
+  function coverYears(){ const c=cover(); if(!c) return; const Y=[...c.querySelectorAll('[data-y]')]; c.classList.toggle('been', Y.some(b=>b.dataset.y!==ROAD_HOME && roadCan(b.dataset.y))); const s=c.querySelector('.s'); if(s) s.textContent=roadFound() ? 'on the wing, '+ERA_WHEN[W.era] : 'on the wing, somewhere';
+    Y.forEach(b=>{ b.style.display=roadCan(b.dataset.y) ? '' : 'none'; }); Y.forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===W.era ? 'true' : 'false')); }
   function coverYear(y){ const c=cover(); if(!c || !W.built || y===W.era || c.classList.contains('busy')) return; c.classList.add('busy'); c.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===y ? 'true' : 'false'));
+    roadFind(y, true);   // (picked by its name: they know which it is)
     setTimeout(()=>{ try{ eraBuild(y); W.flown=false; }finally{ c.classList.remove('busy'); W.last=performance.now()/1000; if(W.hud) W.hud.classList.add('covered'); coverYears(); } }, 60); }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c || c.classList.contains('busy')) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
     W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
-    if(!W.flown){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); setTimeout(()=>{ if(W.on && !W.cover && !birdsBusy() && me()) say(me(), birdOne(me(), TODAY() ? 'start' : Y89() ? 'in89' : Y29() ? 'in29' : 'in27'), 3.4); }, 1800); setTimeout(findsWord, 9000); }
+    if(!W.flown && !roadFound()){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); return; }   // (left off in a year they had not worked out: they go on guessing)
+    if(!W.flown){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); setTimeout(()=>{ if(W.on && !W.cover && !birdsBusy() && me()) say(me(), birdOne(me(), Y89() ? (ROAD.seen.start ? 'in89' : (ROAD.seen.start=1, roadSave(), 'start')) : TODAY() ? 'inNow' : Y29() ? 'in29' : 'in27'), 3.4); }, 1800); setTimeout(findsWord, 9000); }
   }
   if(W.solo){
     W.cover=true;
