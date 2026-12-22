@@ -77330,7 +77330,7 @@ function pnNumeral(B,h,x,y,z,s,hex,kind,ry){ const bars=[[[0]],[[-3],[3]],[[-6],
 // everything that stands: three steps of light, a hard glint on metal, a thin edge in its own dark colour when near; and with
 // distance it goes, whole, into the colour of the sky behind it
 function pnObjMat(P,o){ o=o||{};
-  return pnMat(P,{ transparent:!!o.alpha, depthWrite:!o.alpha, side:o.side||T.FrontSide, uniforms:{uA:{value:o.alpha||1}},
+  return pnMat(P,{ transparent:!!o.alpha, depthWrite:!o.alpha, side:o.side||T.FrontSide, uniforms:Object.assign({uA:{value:o.alpha||1}}, o.clear?{uAir:{value:0}}:null),
     vertexShader:`attribute vec3 color; attribute float aK; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
       void main(){ mat4 m=modelMatrix;
         #ifdef USE_INSTANCING
@@ -77521,6 +77521,8 @@ function pnBurst(){ const B=pnBench(), g=new T.BufferGeometry(); for(let i=0;i<2
 function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{value:new T.Color()}, uHa:{value:new T.Color()}, uHe:{value:new T.Color()}, uHand:{value:new T.Vector2(0,0.34)}, uAir:{value:1}}, S:{uSun:{value:new T.Color()}, uSq:{value:18}}, p:0, r:0, n:-9, tk:[], still:false}; M.pn=P;
   const nm=(m,n)=>{ m.name=n; trackGroup.add(m); return m; }, tc=new T.Color(), RI=C.R0+C.K*C.P;
   skyDome=nm(new T.Mesh(new T.SphereGeometry(1200,24,14),pnSkyMat(P)),'pnSky'); skyDome.frustumCulled=false; skyDome.renderOrder=6;   // (last of the solid things: only what is open sky is shaded)
+  { const R=mzRnd(M.seed^0x57A2), n=150, v=new Float32Array(n*3); for(let i=0;i<n;i++){ const a=R()*MZ_TAU, y=0.05+0.62*R()*R(), q=Math.sqrt(1-y*y)*1150; v[i*3]=Math.cos(a)*q; v[i*3+1]=y*1150; v[i*3+2]=Math.sin(a)*q; }   // a few stars, for as long as it is night: gone by dawn, so they too say how deep you are
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(v,3)); P.stars=new T.Points(g,new T.PointsMaterial({map:TEX_GLOW,color:0xc8d4ff,size:7,sizeAttenuation:false,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})); P.stars.name='pnStars'; P.stars.frustumCulled=false; P.stars.renderOrder=6.2; skyDome.add(P.stars); }
   const floor=nm(new T.Mesh(mzFloorGeo(M),pnFloorMat(P,M)),'pnDial'); floor.renderOrder=5;
   const wm=pnWallMat(P); for(const g of pnWallGeos(M)) nm(new T.Mesh(g,wm),'pnWall');
   const om=pnObjMat(P);
@@ -77558,15 +77560,16 @@ function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{v
   // the egg, its light, and its sunburst
   const eggY=C.HC+C.EGG_R*1.18, egg=new T.Mesh(new T.SphereGeometry(C.EGG_R,48,32),mzEggMat()); egg.material.fog=false; egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); nm(egg,'pnEgg');
   const halo=glowSprite(0xffe2b0,110), halo2=glowSprite(0xffb060,300); for(const h of [halo,halo2]){ h.material.fog=false; h.renderOrder=8; h.position.copy(egg.position); trackGroup.add(h); } halo2.material.opacity=0.2;
-  egg.userData.edenPulse=(e,ts)=>{ mzEggPulse(e,ts); e.material.color.setRGB(0.84,0.58,0.32); };   // (the kit's lantern, and its heartbeat; gold here, for it is the sun)
+  egg.userData.edenPulse=(e,ts)=>{ mzEggPulse(e,ts); e.material.color.setRGB(0.74,0.49,0.25); e.material.emissive.multiplyScalar(0.8); };   // (the kit's lantern, and its heartbeat; gold here, for it is the sun)
   TRACK_PULSE.egg=egg; M.halos=[halo,halo2];
-  P.burst=nm(new T.Mesh(pnBurst().geo(),pnObjMat(P,{side:T.DoubleSide})),'pnBurst'); P.burst.frustumCulled=false; P.burst.rotation.order='YXZ';
+  P.burst=nm(new T.Mesh(pnBurst().geo(),pnObjMat(P,{side:T.DoubleSide, clear:true})),'pnBurst'); P.burst.frustumCulled=false; P.burst.rotation.order='YXZ';
   boostPads=[]; jumpPads=[]; breakables=[]; M.eggY=eggY; M.trails=null; M.beatPh=0; TRACK_PULSE.maze=M; eggAnim=0; mapBounds=null; P.ms=performance.now()-t0;
   pnTick(M,0,0); }
 /* ================= EVERY FRAME ================= */
 function pnTick(M,tsec,dt){ const P=M.pn, U=P.U, C=M.C, me=racers.find(r=>r.you), still=wlRM(), ride=me && (state==='race'||state==='done'||state==='count') && isFinite(me.x), x=ride?me.x:camera.position.x, z=ride?me.z:camera.position.z, rho=Math.hypot(x,z);
   const p1=pnDeep(rho)*0.94+(rho<C.R0?0.06:0); P.p=dt>0&&P.lit?P.p+(p1-P.p)*(1-Math.exp(-dt*1.8)):p1; const p=P.p; P.lit=ride;
   pnDay(p,'zen',U.uZen.value); pnDay(p,'ha',U.uHa.value); pnDay(p,'he',U.uHe.value); { const k=Math.max(0,Math.min(1,(p-0.7)/0.22)); pnMix(0xffb27e,0xfff0b8,Math.min(1,p*1.1),P.S.uSun.value); P.S.uSq.value=60+60*k; }
+  { const k=Math.max(0,1-p/0.46); P.stars.visible=k>0.02; P.stars.material.opacity=0.55*k; }
   // the light on the racers and their fog: the hour you are in
   if(P.hp==null || Math.abs(P.hp-p)>0.002){ P.hp=p; let i=1; while(i<PN_DAY.length-1 && p>PN_DAY[i].at) i++; const a=PN_DAY[i-1], b=PN_DAY[i], t=Math.max(0,Math.min(1,(p-a.at)/(b.at-a.at)));
     pnMix(a.hem[0],b.hem[0],t,hemi.color); pnMix(a.hem[1],b.hem[1],t,hemi.groundColor); hemi.intensity=a.hem[2]+(b.hem[2]-a.hem[2])*t; pnMix(a.sun[0],b.sun[0],t,sun.color); sun.intensity=a.sun[1]+(b.sun[1]-a.sun[1])*t;
