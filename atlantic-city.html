@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, today and a hundred years back: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, and listen to them size everybody up.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='3667ca5b';window.ACW_CAST='1b44097d';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -37,6 +37,7 @@
   #acwcover .yrs{display:none;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;font:italic 400 15px/1 "Bodoni Moda",Georgia,serif;color:#2c3a6b;}
   #acwcover.ready.been .yrs{display:flex;} #acwcover .yrs button{font-size:15px;padding:8px 14px;min-height:40px;border-width:2px;box-shadow:2px 2px 0 #141016;}
   #acwcover .yrs button[aria-pressed=true]{background:#e8b93a;} #acwcover.busy{cursor:progress;} #acwcover.busy .go,#acwcover.busy .yrs{opacity:.55;}
+  #acwcover .ed{margin-top:8px;font-style:normal;font-size:12px;opacity:.6;} #acwcover .newer{display:none;margin:14px auto 0;background:#e8b93a;} #acwcover.newer .newer{display:inline-block;}
   #acwcover .again{display:none;} #acwcover.back .again{display:block;} #acwcover.back .first{display:none;}
   @media (pointer:coarse){ #acwcover .keys{display:none;} }
   @media (max-height:460px){ #acwcover .card{padding:12px 18px 12px;} #acwcover p{margin-top:8px;font-size:14.5px;} #acwcover .go{margin-top:10px;} #acwcover small{margin-top:8px;} }
@@ -2420,9 +2421,23 @@
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
     <div class="yrs"><span>Set out from</span><button type="button" data-y="now">today</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1989">1989</button></div>
+    <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
+    <small class="ed">Version of 22 December 2026 &middot; 3667ca5b</small>
   </div>
 </div>
+<script>
+/* A tablet may keep a page for days, and its old files with it. So the page asks what the latest edition is (a file of a few bytes,
+   never from the browser's own store): on opening, an older page fetches the new one, once; later on it only offers to, on the card. */
+(function(){ var c=document.getElementById('acwcover'), last=0;
+  function go(e){ location.replace(location.pathname+'?v='+e); }
+  function ask(first){ if(!window.fetch || Date.now()-last<120000) return; last=Date.now();
+    fetch('ac-edition.json?t='+last,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !/^[0-9a-f]{8}$/.test(d.edition) || d.edition===window.ACW_EDITION) return;
+      if(first && !document.documentElement.classList.contains('acw-live') && location.search.indexOf('v='+d.edition)<0) return go(d.edition);
+      c.classList.add('newer'); c.querySelector('.newer').onclick=function(){ go(d.edition); }; }).catch(function(){}); }
+  if(/^https?:$/.test(location.protocol)){ ask(true); document.addEventListener('visibilitychange',function(){ if(!document.hidden) ask(false); }); } })();
+</script>
 <script>if(window.__srHome!=='classic') document.body.classList.add('hz');</script>
 <div id="app"></div>
 
@@ -48777,6 +48792,7 @@ const SIENNA_ON=!/[?&]sienna=0\b/.test(location.search);   // Sienna at sundown 
 const ROSALIE_ON=!/[?&]rosalie=0\b/.test(location.search);   // Rosalie pulled in her colour blocks at sundown (see ROSALIE — SUNDOWN AT SALT POINT); ?rosalie=0 is Rosalie exactly as she stands
 const NAMIE_ON=!/[?&]namie=0\b/.test(location.search);   // Namie in cherry season (see NAMIE — CHERRY SEASON in the WOODBLOCK KIT); ?namie=0 is Namie exactly as she stands
 const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up book (see PAIGE — THE POP-UP BOOK); ?paige=0 is Paige exactly as she stands
+const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven channels, the road running through the televisions between them (see STACEY — SEVEN CHANNELS); ?stacey=0 is Stacey exactly as she stands
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
@@ -49199,14 +49215,18 @@ const TRACKS=[
      Her four laps are a station's broadcast day: SIGN-ON in pastels, NOON at full strength,
      the SUNSET she was drawn as, and CLOSEDOWN in neon under the stars and the moon (see THE
      BROADCAST DAY in the kit); each lap opens on its hour at the run into the wave.
+     (STACEY_ON: over the same road she is SEVEN CHANNELS now, a bar of the card each, and the road runs through a
+     television into every one; the last lap is still CLOSEDOWN. See STACEY — SEVEN CHANNELS. Without it, as she stands.)
      Her song is surf rock: a twangy major-pentatonic line over I-IV-V-IV, a bass no
      other course uses. */
   {name:'Stacey', aiPace:0.97, testcard:true, raw:true, sc:1.127, laps:4, key:4, tempo:172, sky:0x5c14d0, courseStyle:'courseStacey',
    // her glow as it was; and now the hour is in the air: a lavender haze by day that takes the day's light (amb), and at
    // closedown a low mist that the neon lights from inside, with the racers in it
-   lux:{bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
+   // (STACEY_ON: no haze and no mist, and nothing glows but what is brighter than paint: it was the glow, taking everything over
+   //  two thirds of white, that bleached the card)
+   lux:STACEY_ON ? {bloom:0.8, thr:1.0, vig:0.10, lit:0.22} : {bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
         mistWisp:0.6, mistGlow:0.4, lit:0.3},
-   air:(S,X)=>{ const n=Math.max(0,Math.min(1,tcHourOf(S.u*S.laps)-2)); X.mist=0.3+0.3*n; X.mistGlow=0.4+1.3*n; X.mistCol=luxMix(0xd8c8f8,0x3a2a90,n);
+   air:STACEY_ON ? (S,X)=>stAir(S,X) : (S,X)=>{ const n=Math.max(0,Math.min(1,tcHourOf(S.u*S.laps)-2)); X.mist=0.3+0.3*n; X.mistGlow=0.4+1.3*n; X.mistCol=luxMix(0xd8c8f8,0x3a2a90,n);
      X.aerCol=luxMix(0xcdb8f0,0x2a1a70,n); X.lit=0.3+0.35*n; X.litCol=luxMix(0xf0e0ff,0xff5ad0,n); },
    song:{ name:'Please Stand By',
           mel: [7,null,9,7,   4,null,2,4,   7,9,12,null,   9,null,7,null],
@@ -57711,6 +57731,390 @@ function tcBrkStack(grp, k, s){
 function tcJumpCanvas(){ return tcCanvas('jump',64,64,(g)=>{
   g.clearRect(0,0,64,64); g.strokeStyle='#0c0a0a'; g.lineWidth=7; g.lineCap='square'; g.lineJoin='miter';
   for(const y of [34,52]){ g.beginPath(); g.moveTo(12,y); g.lineTo(32,y-18); g.lineTo(52,y); g.stroke(); } }); }
+
+/* ============== STACEY — SEVEN CHANNELS ============== *
+ * Stacey re-dressed, behind STACEY_ON (?stacey=0 builds her exactly as she stands: the DREAM BEACH KIT). In one sentence:
+ * the road runs through seven televisions, and behind the glass of each is another channel.
+ *
+ * What she already was is kept: the test card, the heavy line, flat fills, paint that drips, the dark road and its
+ * banded verge, the wave, palms, boards, the drawn sand and the sea in lines. What was missing was conviction: her first
+ * lap was the card in pastels under a glow that bleached them, and her colours changed once a lap where nobody could see it.
+ *
+ * SEVEN BARS, SEVEN CHANNELS. A test card has seven bars; each is a station she plays, at full strength, and one lap turns the
+ * dial through all of them. A channel is two flat fields of sky (the upper one is wet, and runs), one sand, one sea, one line:
+ *   1 PLEASE STAND BY   violet. A street of towers with the seven bars poured over their tops, dripping; the road goes through
+ *                       the circle of the card itself at the line, and into the wave: a picture tube, red, green and blue
+ *   2 SUNNY SIDE UP     yellow: a red sun in rings, a blue sea, umbrellas the size of houses
+ *   3 WAVE HELLO        cyan: three waves, each drawn in one line, curl over the road
+ *   4 LEGS FOR DAYS     green: flamingos three storeys high, stepping to the record
+ *   5 THROWING SHADE    magenta: palms, solid black
+ *   6 THE DRIPPING      red: a late film. A castle of dribbled sand, its windows lit, and a jump into the moon
+ *   7 NO SIGNAL         blue, with snow along the horizon: a wall of televisions shows the race, in order, in its own colours
+ *
+ * THE PACK COMES FIRST. The racers are drawn in a heavy black line and every colour there is, so she leaves both to them. Two or
+ * three ruling colours to a channel; the thick line only on what is large and stands above and beside the pack, in the channel's
+ * own darkest colour and never quite black; and from the road to a racer's height nothing but flat ground: a deep plain road
+ * their outline reads on, a verge in broad bands of it, a rail in two colours.
+ *
+ * THE CUT. Between channels a television stands over the road, as big as a house (stCabinet), and the next channel is already
+ * playing on it: the sky, the sand, the sea and the ink beyond the glass are drawn in that channel's colours, and only there
+ * (stSee: for each pixel, does the line of sight pass through the opening?). You drive into the picture. By the time the lens is
+ * in the glass the picture fills the view, so the whole world changes hue without a flash, a fade or a white frame.
+ *
+ * CLOSEDOWN. She always ended at closedown, and still does: the circle at the line shows the last lap already dark, and beyond
+ * it every channel is its own negative: a black sky, and the black line turned to a tube of the channel's colour.
+ *
+ * HOW IT IS KEPT CHEAP. Everything that stands still is one mesh and its keyline (stBag: the line is the same buffer drawn
+ * inside out), the palms one more, the lettering one, the glass one. The land, the sea's shape, the deck and the wave are the
+ * old kit's own geometry under new paint. Every number is drawn from streams of its own, and then as many are taken from the
+ * race's stream as the old dressing takes (ST.DRAWS), so a seeded race is the same race with this or without it. */
+const ST={ DRAWS:{world:144, gate:4, tunnel:52, scenery:216}, INK:0x0b080d,
+  // the changes of channel round the lap: where, which channel is behind it, and the colour of the set. The first is the card's own
+  // circle at the line; the second, the far end of the wave
+  CUT:[ {u:0,     to:0, kind:'card'},
+        {u:0.128, to:1, kind:'wave'},
+        {u:0.250, to:2, body:0x1a28ff, t:'WAVE HELLO'},
+        {u:0.366, to:3, body:0xff1fa0, t:'LEGS FOR DAYS'},
+        {u:0.470, to:4, body:0xffd60a, t:'THROWING SHADE'},
+        {u:0.632, to:5, body:0x18d2f5, t:'THE DRIPPING'},
+        {u:0.788, to:6, body:0xffd60a, t:'NO SIGNAL'},
+        {u:0.950, to:0, body:0x16d35a, t:'PLEASE STAND BY'} ],
+  // the channels, two or three ruling colours each (the racers bring the rest): the sky low and high; the line everything large
+  // is drawn in (never quite black: black is the racers' own); the sand and its line, a shade of itself; the sea and its line;
+  // what is drawn in the sky (gr) and where (azimuth, height, size); the road, dark but never black, so that a racer's black
+  // outline reads on it; the rail; and the colour the channel's tubes burn in at closedown and its rim light has all day (neon)
+  CH:[ {s0:0x5c14d0, s1:0x240c78, ink:0x0d0528, sand:0x2a1266, sl:0x4a24a4, sea:0x160844, wl:0x5a34c4, gr:0x7230e4, G:[0,0,0],            rd:0x30206c, rl:0xc1cff2, neon:0xa070ff},
+       {s0:0xffd60a, s1:0xff7a00, ink:0x2a0a10, sand:0xf0142e, sl:0xb40c22, sea:0x1634e8, wl:0x7f9cff, gr:0xf0142e, G:[-3.00,0.086,0.112], rd:0x202c74, rl:0xf0142e, neon:0xffe23a},
+       {s0:0x18d2f5, s1:0x1560f5, ink:0x04103c, sand:0xffd60a, sl:0xe8ac00, sea:0x0f3cd0, wl:0x7fe4ff, gr:0xffffff, G:[0,0,0],            rd:0x14337c, rl:0xffd60a, neon:0x3ae8ff},
+       {s0:0x16d35a, s1:0x067a4a, ink:0x02251a, sand:0x0b5a3e, sl:0x0e7a50, sea:0x074a35, wl:0x16a35a, gr:0x067a4a, G:[0,0,0],            rd:0x0f4a3c, rl:0xff3fae, neon:0x3dff7a},
+       {s0:0xff1fa0, s1:0x8a12d8, ink:0x20042e, sand:0xd4107e, sl:0xa80a68, sea:0x5a0e9e, wl:0x9a3ae0, gr:0xffd60a, G:[-0.80,0.060,0.135], rd:0x47146c, rl:0xffd60a, neon:0xff4ac0},
+       {s0:0xf01818, s1:0x6e0618, ink:0x18040a, sand:0x5a0814, sl:0x8a0e1c, sea:0x3a0610, wl:0x8a0e1c, gr:0xfff2d8, G:[0.10,0.105,0.130],  rd:0x4c1022, rl:0xfff2d8, neon:0xff3a30},
+       {s0:0x1a28ff, s1:0x0c1060, ink:0x05062a, sand:0x12a8d1, sl:0x0e86b4, sea:0x10188c, wl:0x2a44e8, gr:0x5a7cff, G:[0,0,0],            rd:0x1a2272, rl:0x18d2f5, neon:0x5a7cff} ],
+  KEY:['s0','s1','ink','sand','sl','sea','wl','gr','rd','rl'], ART:null };
+const stV3=h=>new T.Vector3((h>>16&255)/255,(h>>8&255)/255,(h&255)/255), stMix=(a,b,k)=>{ const f=s=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k); return f(16)<<16|f(8)<<8|f(0); };
+// a channel's inks, by day and at closedown (its own negative: everything goes to black but the line)
+function stInks(c, night){ const C=ST.CH[c], K=k=>stMix(0x05030a,c===1 ? 0xff8a2a : C.neon,k); if(!night) return ST.KEY.map(k=>C[k]);
+  return [K(0.15), c===1 ? 0x5c2600 : K(0.32), C.neon, K(0.10), K(0.34), K(0.07), K(0.55), c===1 ? 0xc8141e : K(c===5 ? 1 : 0.5), K(0.24), C.neon]; }   // (yellow in the dark is olive: that channel goes to rust, and its sun stays red)
+const ST_U={ uT:TC_T, uKh:{value:[]}, uKa:{value:[]}, uKb:{value:[]}, uGh:{value:new T.Vector4()}, uGa:{value:new T.Vector4()}, uGb:{value:new T.Vector4()}, uMo:{value:new T.Vector3()},
+  uQaP:{value:new T.Vector3()}, uQaN:{value:new T.Vector3(1,0,0)}, uQaS:{value:new T.Vector4()}, uQbP:{value:new T.Vector3()}, uQbN:{value:new T.Vector3(1,0,0)}, uQbS:{value:new T.Vector4()},
+  uBt:{value:new T.Vector4()}, uPx:{value:0.0014}, uRace:{value:[]}, uLive:{value:new T.Vector2(-1,-1)} };   // uBt: the lamps' level, beats since the bar began, the step (radians), beats
+for(const k of ['uKh','uKa','uKb']) for(let i=0;i<10;i++) ST_U[k].value.push(new T.Vector3());
+for(let i=0;i<8;i++) ST_U.uRace.value.push(new T.Vector3(0.3,0.3,0.4));
+/* WHICH CHANNEL A PIXEL IS IN: 0 the one the lens is in, 1 the one behind the glass ahead, 2 the one behind the glass you came
+   through. d is the line of sight from the lens (to the point itself, far 1; for the sky a direction, far for ever). */
+ST.SEE=`uniform vec3 uKh[10], uKa[10], uKb[10]; uniform vec4 uGh, uGa, uGb; uniform vec3 uMo; uniform vec3 uQaP, uQaN, uQbP, uQbN; uniform vec4 uQaS, uQbS, uBt; uniform float uT, uPx;
+  float stRR(vec2 p, vec4 s){ vec2 q=abs(p)-s.xy+s.z; return length(max(q,0.0))+min(max(q.x,q.y),0.0)-s.z; }
+  float stIn(vec3 d, float far, vec3 P, vec3 N, vec4 S){ float n=dot(d,N), t=dot(P-cameraPosition,N)/max(n,1e-5); if(S.w<0.5 || n<=0.0 || t<=0.0 || t>=far) return 0.0;
+    vec3 h=cameraPosition+d*t-P; return step(stRR(vec2(dot(h,vec3(-N.z,0.0,N.x)),h.y),S),0.0); }
+  float stSee(vec3 d, float far){ if(stIn(d,far,uQaP,uQaN,uQaS)>0.5) return 1.0; if(stIn(d,far,uQbP,uQbN,uQbS)>0.5) return 2.0; return 0.0; }
+  #define stK(i,w) (w<0.5 ? uKh[i] : w<1.5 ? uKa[i] : uKb[i])
+`;
+/* THE SKY: two flat fields, the upper one wet: it runs down into the lower in fat drips with a black line round them; and one
+   thing drawn in it, the channel's own. Everything is measured in radians, so a line is as thick in one channel as in another. */
+function stSky(){
+  const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:ST_U,
+    vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:`precision highp float; varying vec3 vP; ${ST.SEE} ${TC_GLSL.replace(/float tcLine[\s\S]*$/,'')}
+      float ln(float d, float w){ return 1.0-smoothstep(w-uPx, w+uPx, abs(d)); }
+      float fi(float d){ return 1.0-smoothstep(-uPx, uPx, d); }
+      // the wet edge: how far out of the paint above this point is (inside, less than nothing)
+      float paint(float az, float el, float ce, float E, float n, float s, float len){
+        float y=E+0.011*sin(az*6.0+s)+0.006*sin(az*13.0+s*1.7)-el, x=(az/6.2831853+0.5)*n, c=floor(x), r1=tcH(vec2(c,s+0.5)), r2=tcH(vec2(c,s+3.1)), r3=tcH(vec2(c,s+7.7)), r4=tcH(vec2(c,s+11.3));
+        if(r1>0.80 || y<-0.05) return y;
+        float wd=6.2831853/n*ce, dx=(fract(x)-0.32-0.36*r2)*wd, rw=(0.085+0.095*r3)*wd, L=len*(0.22+0.78*r4)*(0.92+0.08*sin(uT*0.23+r1*50.0));
+        L+=0.010*r2*exp(-uBt.y*1.6)*step(0.001,uBt.x);                                   // (each bar, a little more runs)
+        float cp=length(vec2(dx,max(y-L,0.0)))-rw*(1.0+0.30*smoothstep(L*0.45,L,y)), k=0.034, h=clamp(0.5+0.5*(cp-y)/k,0.0,1.0); return mix(cp,y,h)-k*h*(1.0-h); }
+      float cl(vec2 p, float r){ return max(min(min(length(p-vec2(-0.95*r,0.0))-0.55*r, length(p-vec2(-0.15*r,0.22*r))-0.85*r), length(p-vec2(0.85*r,0.02*r))-0.62*r), -(p.y+0.28*r)); }
+      void main(){
+        vec3 d=normalize(vP); float w=stSee(d,1e9);
+        vec3 s0=stK(0,w), s1=stK(1,w), ink=stK(2,w), gr=stK(7,w); vec4 G=w<0.5 ? uGh : w<1.5 ? uGa : uGb; float m=w<0.5 ? uMo.x : w<1.5 ? uMo.y : uMo.z, nt=step(9.5,m); m-=10.0*nt;
+        float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.z,d.x), ce=cos(el); vec2 q=vec2((mod(az-G.x+9.42477796,6.2831853)-3.14159265)*ce, el-G.y); float r=length(q);
+        vec3 c=s0;
+        if(m<0.5){                                                                                // 1: the card's grid
+          vec2 g=abs(fract(vec2(az,el-0.012)/0.08726646+0.5)-0.5)*0.08726646; g.x*=ce; c=mix(c,gr,max(ln(g.x,0.0022),ln(g.y,0.0022))); }
+        else if(m<1.5){ float a=atan(q.y,q.x), b=sin(a*11.0+uT*0.04);                              // 2: a sun, its rays in two flat yellows
+          c=mix(c,mix(s0,s1,0.42),smoothstep(-0.06,0.06,b)); }
+        else if(m<2.5){ float x=az/0.78539816+uT*0.004, i=floor(x), h=tcH(vec2(mod(i,8.0),4.2)), R=0.046+0.026*h; vec2 p=vec2((fract(x)-0.5)*0.78539816*ce, el-0.052-0.050*tcH(vec2(mod(i,8.0),9.1)));   // 3: clouds
+          float k=cl(p,R); c=mix(c,ink,fi(k-0.0072-0.004*smoothstep(0.2*R,-0.3*R,p.y))); c=mix(c,p.y<-0.10*R ? mix(gr,s0,0.42) : gr,fi(k)); }
+        else if(m<3.5){ vec2 g=mat2(0.7071,-0.7071,0.7071,0.7071)*vec2(az,el)/0.030, f=fract(g)-0.5; float R=0.62*smoothstep(0.0,0.24,el); c=mix(c,gr,fi((length(f)-R)*0.030)); }   // 4: Ben-Day dots, closing up
+        else if(m>5.5){ vec2 k=vec2(az/0.0125,el/0.0062); float i=floor(k.y), n=tcH(vec2(floor(k.x+17.0*tcH(vec2(i,floor(uT*5.0)))),i*1.7)); float a=0.75*smoothstep(0.125,0.0,el);                        // 7: snow
+          c=mix(c, n<0.5 ? s1 : gr, a*step(0.35,abs(n-0.5)*2.0)); c=mix(c,gr,0.30*ln(fract(el/0.030)*0.030-0.015,0.0012)); }
+        // the disc: a sun, a target, a moon; and a ring leaves it on every bar
+        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,ink,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9))); c=mix(c,ink,fi(r-R-0.0095));
+          vec3 e=gr;
+          if(m<3.5) e=mix(gr,s1,0.0);
+          else if(m<4.5){ float k=r/R; e=mix(gr,ink,max(max(ln((k-0.72)*R,0.0050),ln((k-0.42)*R,0.0050)),fi((k-0.14)*R))); }
+          else { vec2 p=q/R; float sh=0.95*smoothstep(0.05,1.15,dot(p,vec2(0.62,-0.78)))+0.55*smoothstep(0.34,0.12,length(p-vec2(-0.30,0.22)))+0.45*smoothstep(0.26,0.08,length(p-vec2(0.20,0.42)));
+            vec2 f=fract(mat2(0.7071,-0.7071,0.7071,0.7071)*q/0.0125)-0.5; e=mix(gr,mix(ink,s0,nt),fi((length(f)-0.62*min(1.0,sh))*0.0125)); }
+          c=mix(c,e,fi(r-R)); }
+        // the wet paint over it all, and its line, pressed heavier under a drip
+        float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0050+0.0018*smoothstep(0.23,0.12,el)));
+        if(el<0.0) c=stK(5,w);
+        gl_FragColor=vec4(c,1.0); }` });
+  const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=-2; m.name='stSky'; return m; }
+// new paint on the old kit's ground: the sand in one flat colour, engraved in one line; the sea flat, its lines the shore's own echo
+function stSandMat(){ return new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:ST_U,
+  vertexShader:'attribute vec2 aRL; varying vec2 vR; varying vec3 vW, vN; void main(){ vR=aRL; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader:`precision highp float; varying vec2 vR; varying vec3 vW, vN; ${ST.SEE} ${TC_GLSL}
+    void main(){ float w=stSee(vW-cameraPosition,1.0); vec3 c=stK(3,w), l=stK(4,w); float gap=vR.x+vR.y, q=vR.x/clamp(gap/5.0,16.0,46.0), k=dot(normalize(vN),vec3(-0.550,0.800,0.240));
+      float h=mix(0.16,0.42,1.0-smoothstep(0.55,0.85,k)); h*=0.75+0.50*tcN(vW.xz/80.0+vec2(floor(q)*3.7,1.3)); c=mix(c,l,tcLine(q,h)*step(0.0,q-0.25));
+      float e=fwidth(vW.y)+0.02; c=mix(c,stK(6,w),1.0-smoothstep(${(TC_SEA_Y+1.4).toFixed(2)}-e,${(TC_SEA_Y+1.4).toFixed(2)}+e,vW.y)); c=mix(c,stK(2,w),1.0-smoothstep(${(TC_SEA_Y+0.45).toFixed(2)}-e,${(TC_SEA_Y+0.45).toFixed(2)}+e,vW.y));
+      gl_FragColor=vec4(c,1.0); }` }); }
+function stSeaMat(old){ const m=new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:Object.assign({uSD:old.uniforms.uSD, uBox:old.uniforms.uBox}, ST_U),
+  vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader:`precision highp float; varying vec3 vW; uniform sampler2D uSD; uniform vec4 uBox; ${ST.SEE} ${TC_GLSL}
+    void main(){ vec3 d=vW-cameraPosition; float w=stSee(d,1.0), D=length(d.xz); vec3 c=stK(5,w), l=stK(6,w); vec2 uv=(vW.xz-uBox.xy)/uBox.zw; float sd=255.0; if(uv.x>0.0 && uv.y>0.0 && uv.x<1.0 && uv.y<1.0) sd=texture2D(uSD,uv).r*255.0;
+      float q=(sd+uT*3.0)/22.0+0.10*sin(vW.x*0.021+vW.z*0.013), i=floor(q), fq=fwidth(q), h=mix(0.24,0.08,smoothstep(8.0,150.0,sd))*(0.6+0.8*tcN(vW.xz/44.0+vec2(i*2.9,0.0)));
+      c=mix(c,l,(1.0-smoothstep(h,h+fq*1.2,abs(fract(q)-0.5)))*step(0.24,fract((vW.x+vW.z)*0.0078+tcH(vec2(mod(i,97.0),2.0))))*(1.0-smoothstep(160.0,235.0,sd))*(1.0-smoothstep(0.2,0.45,fq))*step(4.0,sd));
+      // far out, long flat strokes along the horizon in the colour of the sky they lie under
+      { float rel=atan(max(cameraPosition.y-vW.y,1.0)/D), rq=rel/0.017, r=floor(rq), f=fract(rq), a=atan(d.z,d.x)/6.2831853*15.0; float on=step(0.10,f)*step(f,0.44)*step(0.42+0.25*tcH(vec2(r,7.0)),fract(a+tcH(vec2(r,5.0))*3.0+uT*0.004*(tcH(vec2(r,6.0))-0.5)))*(1.0-smoothstep(0.05,0.12,rel))*smoothstep(40.0,120.0,sd); c=mix(c,mix(l,stK(0,w),0.55),on); }
+      float e=sd-1.8*sin(vW.x*0.11+uT*0.6)-1.4*sin(vW.z*0.13-uT*0.45); c=mix(c,l,1.0-smoothstep(4.0,4.0+fwidth(sd)*1.5+0.1,e));
+      gl_FragColor=vec4(c,1.0); }` }); m.sdMap=old.sdMap; return m; }
+/* THE INSIDE OF THE TUBE: a picture tube's three lights, red, green and blue, as rings down the length of the wave, a line at
+   each change, and the scan lines coming the other way. Outside, the wave stays the engraving she always was. */
+function stTubeMat(){ const G=arcG3, B=[0xf0142e,0x16d35a,0x1a3cff];
+  return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, extensions:{derivatives:true}, uniforms:ST_U,
+    vertexShader:'attribute vec3 aW; varying vec3 vA; varying vec3 vW; void main(){ vA=aW; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:`precision highp float; varying vec3 vA, vW; ${ST.SEE} ${TC_GLSL}
+      void main(){ float a=vA.x, side=vA.y, s=vA.z; vec3 c, I=stK(2,stSee(vW-cameraPosition,1.0)), W=${G(0xf4f0ff)}; float nt=step(9.5,uMo.x), fa=fwidth(a)+1e-4;
+        if(side>2.5){ c=${G(0x0b080d)}; float q=(a+0.40*vA.z)*3.0; c=mix(c,W,tcLine(q,0.13+0.10*vA.z)*smoothstep(0.03,0.10,a)*(1.0-smoothstep(0.90,0.97,a))*smoothstep(0.06,0.14,vA.z)); c=mix(c,W,smoothstep(0.93,0.95,vA.z)); }
+        else if(side>1.5) c=W;
+        else if(side<0.5){ float x=(s+26.0*sin(a*3.14159))/52.0, i=mod(floor(x),3.0), f=fract(x), e=fwidth(x);
+          c=i<0.5 ? ${G(B[0])} : i<1.5 ? ${G(B[1])} : ${G(B[2])};
+          float run=fract(uT*0.9-s/330.0); c*=0.80+0.20*step(run,0.22);                                     // (one lit frame runs up the tube ahead of you)
+          float y=s/7.0+uT*13.0, ly=tcLine(y,0.30); c=mix(c,c*0.62,ly);
+          c=mix(c,${G(0x0b080d)},1.0-smoothstep(0.045,0.045+e,min(f,1.0-f))); }
+        else { c=W; float q=a*13.0+0.35*sin(s*0.021+a*4.0+uT*0.12)+0.2*sin(s*0.047+1.3), wl=a<0.5 ? mix(1.15,0.16,smoothstep(0.04,0.47,a)) : mix(0.16,0.66,smoothstep(0.56,0.90,a));
+          wl*=0.72+0.56*tcN(vec2(s*0.018,floor(q)*1.7)); c=mix(c,${G(0x0b080d)},tcLine(q,wl)); c=mix(c,W,smoothstep(0.93,0.95,a)); }
+        gl_FragColor=vec4(c,1.0); }` }); }
+/* THE GROUND THE PACK RUNS ON: plain and flat, in the channel's own two. The road is one deep colour with its pale edges and
+   its dash; the verge the same colour in a few broad bands on pale; the rail blocks of road and of the channel's own. No black
+   at a racer's height but the racers' outlines. */
+const stGround=(body,vary,vs)=>new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:ST_U,
+  vertexShader:`${vary} varying vec3 vW; void main(){ ${vs} vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; ${vary.replace(/attribute[^;]*;/g,'')} varying vec3 vW; ${ST.SEE} void main(){ float w=stSee(vW-cameraPosition,1.0); vec3 rd=stK(8,w), pale=mix(vec3(0.80,0.84,0.97),rd,0.10+0.34*step(9.5,w<0.5 ? uMo.x : w<1.5 ? uMo.y : uMo.z)), c; ${body} gl_FragColor=vec4(c,1.0); }` });
+function stRoadMat(rep){ return stGround(`float x=abs(v2.x-0.5), e=fwidth(v2.x), y=fract(v2.y); c=rd; c=mix(c,pale,smoothstep(0.430-e,0.430,x)*(1.0-smoothstep(0.470,0.470+e,x))); c=mix(c,mix(pale,rd,0.25),(1.0-smoothstep(0.016,0.016+e,x))*step(y,0.375));`,'varying vec2 v2;',`v2=vec2(uv.x,uv.y*${rep.toFixed(6)});`); }
+function stVergeMat(){ return stGround(`float x=v2.x-${HW.toFixed(1)}, q=(x-3.4)/9.4, f=fract(q), e=fwidth(q); c=mix(pale,rd,step(0.0,q)*smoothstep(0.0,e,f)*(1.0-smoothstep(0.40-0.030*floor(q),0.40-0.030*floor(q)+e,f)));`,'attribute vec2 aDL; varying vec2 v2;','v2=aDL;'); }
+function stRailMat(){ return stGround('c=v2.x>0.5 ? stK(9,w) : mix(pale,rd,0.0);','attribute vec3 color; varying vec2 v2;','v2=vec2(step(0.22,max(max(color.r,color.g),color.b)-min(min(color.r,color.g),color.b)),0.0);'); }
+/* — A BAG OF FLAT THINGS, merged: flat fill, one hard shade, and its keyline (the same buffer, drawn inside out and pushed out
+     along welded normals by a width that holds on the screen, pressed heavier underneath). aFx: a lamp (1), the step it takes to
+     the record is aSw (how far this point moves at full lean, and its phase). — */
+ST.LEAN='attribute vec4 aSw; uniform vec4 uBt; ';
+function stFillMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+  vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>1.5 ? color*(0.78+0.34*uBt.x) : aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+  fragmentShader:'precision highp float; varying vec3 vC, vN; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC; gl_FragColor=vec4(n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84,1.0); }' }); }
+function stLineMat(){ return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
+  vertexShader:`attribute vec3 aN; varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0), v=viewMatrix*w; vW=w.xyz;
+    vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))); n*=clamp(-v.z*0.0048*k,0.15,3.4*k);
+    vec3 f=(viewMatrix*vec4(mat3(modelMatrix)*normal,0.0)).xyz, e=normalize(v.xyz); float a=-dot(f,e); if(a>0.0) n+=e*(max(0.0,dot(n,f))+1.2)/max(a,0.2);   // (a face turned to the lens is kept behind its own fill: the long thin triangles in a drip's face turn over when their corners are pushed apart, and would lie on it as black hairs)
+    v.xyz+=n; gl_Position=projectionMatrix*v; }`,
+  fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
+// what is drawn in the line's own colour, all of it: palms, gulls' cousins, wires
+function stInkMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+  vertexShader:`varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
+function stBag(){ const P=[], N=[], C=[], AN=[], FX=[], SW=[], M=new T.Matrix4(), NM=new T.Matrix3(), v=new T.Vector3(), q=new T.Quaternion(), e=new T.Euler(), pv=new T.Vector3(), sv=new T.Vector3(), col=new T.Color(), box=new T.BoxGeometry(1,1,1).toNonIndexed();
+  const B={ F:null, P,
+    // o: {s (a number or three), r (three turns, YXZ), m (a matrix of its own instead), c (colour), fx, sw:[x,z per unit of height squared, foot, phase], line:0 (none)}
+    put(geo,x,y,z,o){ o=o||{}; const g=geo.index ? geo.toNonIndexed() : geo; if(!g.attributes.normal) g.computeVertexNormals(); if(o.m) M.copy(o.m); else { const s=o.s==null ? 1 : o.s; if(typeof s==='number') sv.set(s,s,s); else sv.set(s[0],s[1],s[2]); const r=o.r||[0,0,0]; M.compose(pv.set(x,y,z),q.setFromEuler(e.set(r[0],r[1],r[2],'YXZ')),sv); }
+      if(B.F) M.premultiply(B.F); NM.getNormalMatrix(M); const p=g.attributes.position, n=g.attributes.normal, k=g.attributes.color, h=o.c==null ? 0xffffff : o.c, cr=(h>>16&255)/255, cg=(h>>8&255)/255, cb=(h&255)/255, W=new Map(), K=[], flip=M.determinant()<0, sw=o.sw;
+      for(let j=0;j<p.count;j++){ const i=flip ? j-j%3+2-j%3 : j; v.fromBufferAttribute(p,i).applyMatrix4(M); P.push(v.x,v.y,v.z); if(sw){ const t=Math.max(0,v.y-sw[2]); SW.push(sw[0]*t*t,0,sw[1]*t*t,sw[3]||0); } else SW.push(0,0,0,0);
+        const key=Math.round(v.x*40)+','+Math.round(v.y*40)+','+Math.round(v.z*40); v.fromBufferAttribute(n,i).applyMatrix3(NM).normalize(); N.push(v.x,v.y,v.z); let a=W.get(key); if(!a) W.set(key,a=[0,0,0]); a[0]+=v.x; a[1]+=v.y; a[2]+=v.z; K.push(a);
+        if(k){ col.fromBufferAttribute(k,i); if(o.lin) col.convertLinearToSRGB(); C.push(cr*col.r,cg*col.g,cb*col.b); } else C.push(cr,cg,cb); FX.push(o.fx||0); }
+      for(const a of K){ const l=o.line===0 ? 0 : 1/(Math.hypot(a[0],a[1],a[2])||1); AN.push(a[0]*l,a[1]*l,a[2]*l); } return B; },
+    box(x,y,z,a,b,d,c,o){ return B.put(box,x,y,z,Object.assign({s:[a,b,d],c},o)); },
+    bar(a,b,t,c,o){ const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], L=Math.hypot(dx,dy,dz); return B.put(box,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Object.assign({s:[t,t,L],c,r:[-Math.asin(dy/L),Math.atan2(dx,dz),0]},o)); },
+    // a flat shape cut out of board, d thick, standing at z
+    cut(sh,z,d,c,o){ const g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:(o&&o.seg)||6}); B.put(g,0,0,z,Object.assign({c},o)); g.dispose(); return B; },
+    geo(line){ const g=new T.BufferGeometry(), F=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',F(P,3)); g.setAttribute('aSw',F(SW,4)); if(line){ g.setAttribute('normal',F(N,3)); g.setAttribute('color',F(C,3)); g.setAttribute('aFx',F(FX,1)); g.setAttribute('aN',F(AN,3)); } g.computeBoundingSphere(); return g; } };
+  return B; }
+// — the shapes —
+function stRR(x0,y0,x1,y1,r,S){ S=S||new T.Shape(); S.moveTo(x0+r,y0); S.lineTo(x1-r,y0); S.absarc(x1-r,y0+r,r,-Math.PI/2,0,false); S.lineTo(x1,y1-r); S.absarc(x1-r,y1-r,r,0,Math.PI/2,false); S.lineTo(x0+r,y1); S.absarc(x0+r,y1-r,r,Math.PI/2,Math.PI,false); S.lineTo(x0,y0+r); S.absarc(x0+r,y0+r,r,Math.PI,Math.PI*1.5,false); return S; }
+// a brush stroke: a smooth line through the points, as wide at each as w says (t along it, 0 to 1)
+function stStroke(pts,w,n){ const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],0)),false,'centripetal'), L=[], R=[], p=new T.Vector3(), t=new T.Vector3(); n=n||20;
+  for(let i=0;i<=n;i++){ const u=i/n; c.getPoint(u,p); c.getTangent(u,t); const h=(typeof w==='number' ? w : w(u))/2; L.push(new T.Vector2(p.x-t.y*h,p.y+t.x*h)); R.push(new T.Vector2(p.x+t.y*h,p.y-t.x*h)); }
+  return new T.Shape(L.concat(R.reverse())); }
+// paint run over an edge w wide: a band b deep, its foot running down in drips
+function stRun(w,b,R,len){ const S=new T.Shape(), n=Math.max(2,Math.round(w/15)), st=w/n; S.moveTo(-w/2,0); S.lineTo(-w/2,-b); 
+  for(let i=0;i<n;i++){ const r=st*(0.15+0.10*R()), x=-w/2+st*(i+0.5)+(R()-0.5)*st*0.25, L=len*(0.25+0.75*R()), f=Math.min(st*0.24,r*1.5); S.lineTo(x-r-f,-b); S.quadraticCurveTo(x-r,-b,x-r,-b-f*1.3); S.lineTo(x-r,-b-L); S.absarc(x,-b-L,r,Math.PI,Math.PI*2,false); S.lineTo(x+r,-b-f*1.3); S.quadraticCurveTo(x+r,-b,x+r+f,-b); }
+  S.lineTo(w/2,-b); S.lineTo(w/2,0); return S; }
+/* — THE LETTERING, one sheet: white on nothing, set in the page's own faces; the material gives it its two colours. — */
+ST.SHEET={ t:[0,0,1024,96], n:[0,776,112,150], air:[0,672,384,96], eye:[640,672,192,104] };
+function stArt(){ if(ST.ART) return ST.ART; const mk=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new T.CanvasTexture(c); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter; t.encoding=T.LinearEncoding; return t; };
+  const type=(g,W,H)=>{ g.clearRect(0,0,W,H); const a={f:'cond',al:'c',fill:'#fff'};
+    ST.CUT.forEach((c,i)=>{ if(c.t) vicText(g,c.t,512,i*84+48,Object.assign({s:66,mw:960,ls:0.03},a)); });
+    for(let k=1;k<=8;k++) vicText(g,String(k),(k-1)*128+64,856,Object.assign({s:150,mw:120},a));
+    vicText(g,'ON AIR',192,724,Object.assign({s:84,mw:360,ls:0.05},a));
+    // four pictures for the wall: an eye, a pair of lips, a palm, a wave
+    g.fillStyle='#fff'; g.strokeStyle='#fff'; g.lineCap=g.lineJoin='round';
+    g.save(); g.translate(470,724); g.lineWidth=9; g.beginPath(); g.moveTo(-66,0); g.quadraticCurveTo(0,-62,66,0); g.quadraticCurveTo(0,62,-66,0); g.stroke(); g.beginPath(); g.arc(0,0,20,0,7); g.fill(); g.restore();
+    g.save(); g.translate(630,724); g.beginPath(); g.moveTo(-68,-2); g.quadraticCurveTo(-34,-44,0,-26); g.quadraticCurveTo(34,-44,68,-2); g.quadraticCurveTo(0,-16,-68,-2); g.fill(); g.beginPath(); g.moveTo(-64,6); g.quadraticCurveTo(0,-4,64,6); g.quadraticCurveTo(0,72,-64,6); g.fill(); g.restore();
+    g.save(); g.translate(790,724); g.lineWidth=10; g.beginPath(); g.moveTo(-6,44); g.quadraticCurveTo(-12,0,10,-22); g.stroke(); g.lineWidth=12; for(const [x,y,u,v] of [[-34,-34,-46,-2],[-16,-46,-34,-24],[34,-46,54,-26],[54,-22,58,8],[24,-10,30,16]]){ g.beginPath(); g.moveTo(10,-22); g.quadraticCurveTo(x*0.6+4,y,u,v); g.stroke(); } g.restore();
+    g.save(); g.translate(950,724); g.lineWidth=12; g.beginPath(); g.moveTo(-64,34); g.bezierCurveTo(-30,30,-34,-38,18,-36); g.bezierCurveTo(56,-34,58,12,26,10); g.bezierCurveTo(8,8,10,-12,26,-10); g.stroke(); g.beginPath(); g.moveTo(-64,34); g.lineTo(66,34); g.stroke(); g.restore(); };
+  // THE CARD, her own: a dark field ruled in white, castellated all round, bullseyes in its corners, and the circle: a ring of the
+  // seven bars with her name let into the top of it. The middle of the circle is the road's (it is cut out of the board).
+  const card=(g,W,H)=>{ const S=W/214, X=x=>(x+107)*S, Y=y=>(114-y)*S, css=h=>'#'+h.toString(16).padStart(6,'0'), BR=[0xf4f0ff,0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0142e,0x1a28ff];
+    g.fillStyle='#160a34'; g.fillRect(0,0,W,H); g.strokeStyle='#c1cff2'; g.lineWidth=1.0*S; g.beginPath(); for(let x=-96;x<=96;x+=12){ g.moveTo(X(x),0); g.lineTo(X(x),H); } for(let y=-39;y<=105;y+=12){ g.moveTo(0,Y(y)); g.lineTo(W,Y(y)); } g.stroke();
+    for(let k=0;k<18;k++){ const a=X(-107+k*214/18), b=214/18*S; g.fillStyle=k%2 ? '#0b080d' : '#f4f0ff'; g.fillRect(a,0,b+1,9*S); } for(let k=0;k<14;k++){ const b=159/14*S; g.fillStyle=k%2 ? '#f4f0ff' : '#0b080d'; g.fillRect(0,k*b,9*S,b+1); g.fillRect(W-9*S,k*b,9*S,b+1); }
+    const disc=(x,y,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc(X(x),Y(y),r*S,0,7); g.fill(); };
+    for(const s of [-1,1]){ disc(s*81,87,16.5,'#0b080d'); disc(s*81,87,14.5,'#f4f0ff'); disc(s*81,87,9.5,'#0b080d'); disc(s*81,87,6.5,s<0 ? '#ff1fa0' : '#ffd60a');
+      for(let k=0;k<5;k++){ g.fillStyle=css([0x0b080d,0x443c5c,0x8a84a4,0xc1cff2,0xf4f0ff][k]); g.fillRect(X(s*89-6),Y(52-k*11),12*S,11*S+1); } g.strokeStyle='#0b080d'; g.lineWidth=2.2*S; g.strokeRect(X(s*89-6),Y(52),12*S,55*S); }
+    disc(0,21,82,'#0b080d'); disc(0,21,79,'#f4f0ff'); disc(0,21,76.5,'#0b080d'); g.save(); g.beginPath(); g.arc(X(0),Y(21),74*S,0,7); g.clip(); BR.forEach((c,k)=>{ g.fillStyle=css(c); g.fillRect(X(-74+k*148/7),0,148/7*S+1,H); }); g.restore(); disc(0,21,59.5,'#0b080d');
+    g.fillStyle='#0b080d'; g.fillRect(X(-43),Y(102),86*S,23*S); g.fillStyle='#f4f0ff'; g.fillRect(X(-41),Y(100),82*S,19*S); g.fillStyle='#0b080d'; g.fillRect(X(-39.4),Y(98.4),78.8*S,15.8*S);
+    vicText(g,'STACEY',X(0),Y(90)+0.6*S,{f:'cond',s:14.6*S,al:'c',fill:'#ffd60a',ls:0.16,mw:72*S}); };
+  const A=ST.ART={ type:mk(1024,1024,type), card:mk(1024,761,card) };
+  try{ if(document.fonts && document.fonts.check && !document.fonts.check('400 64px Anton')) document.fonts.load('400 64px Anton').then(()=>{ if(ST.ART===A) for(const [t,f] of [[A.type,type],[A.card,card]]) if(t.image.width){ f(t.image.getContext('2d'),t.image.width,t.image.height); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){}
+  return A; }
+// cells of the sheet: a set's title, a number, ON AIR, a picture (0 eye, 1 lips, 2 palm, 3 wave)
+const stUV=(x,y,w,h)=>[x/1024,1-(y+h)/1024,(x+w)/1024,1-y/1024], stTitle=i=>stUV(6,i*84+11,1012,72), stNum=k=>stUV((k-1)*128+4,776,120,160), stPic=k=>stUV(400+k*160-6,668,152,110);
+function stPrint(){ const P=[], U=[], C=[], D=[], F=[], v=new T.Vector3(), B={ F:null, quad(x,y,z,w,h,uv,paper,ink,fx){ const p=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(paper), k=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(ink);
+      for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ v.set(x+(a-0.5)*w,y+(b-0.5)*h,z); if(B.F) v.applyMatrix4(B.F); P.push(v.x,v.y,v.z); U.push(uv[0]+(uv[2]-uv[0])*a,uv[1]+(uv[3]-uv[1])*b); C.push(...p); D.push(...k); F.push(fx||0); } return B; },
+    mesh(){ const g=new T.BufferGeometry(), A=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',A(P,3)); g.setAttribute('uv',A(U,2)); g.setAttribute('color',A(C,3)); g.setAttribute('aInk',A(D,3)); g.setAttribute('aFx',A(F,1)); g.computeBoundingSphere();
+      const m=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:Object.assign({map:{value:stArt().type}},ST_U), vertexShader:'attribute vec3 color, aInk; attribute float aFx; uniform vec3 uRace[8]; uniform vec4 uBt; varying vec2 vU; varying vec3 vP, vI; vec3 bar(float i){ return i<0.5 ? vec3(0.09,0.82,0.96) : i<1.5 ? vec3(1.0,0.84,0.04) : vec3(0.92,0.94,1.0); } void main(){ vU=uv; vI=aInk; vP=color; if(aFx>19.5) vP=bar(mod(aFx-20.0+floor(uBt.w*0.25+0.01),3.0)); else if(aFx>9.5){ int k=int(aFx-9.5); for(int i=0;i<8;i++) if(i==k) vP=uRace[i]; } else if(aFx>0.5) vP=color*(0.30+1.05*uBt.x); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+        fragmentShader:'precision highp float; uniform sampler2D map; varying vec2 vU; varying vec3 vP, vI; void main(){ gl_FragColor=vec4(mix(vP,vI,texture2D(map,vU).a),1.0); }' }); const o=new T.Mesh(g,m); o.name='stPrint'; return o; } }; return B; }
+/* — A PLACE ON THE LAP, as a driver sees it: x to their right, y up, z back toward them; sg says which side the infield is. — */
+function stFrame(u, inS){ const N=STEPS, s=SAMP[((Math.round(u*N)%N)+N)%N], l=Math.hypot(s.t.x,s.t.z), tx=s.t.x/l, tz=s.t.z/l, R=new T.Vector3(-tz,0,tx);
+  return { s, t:new T.Vector3(tx,0,tz), R, sg:(s.n.x*R.x+s.n.z*R.z)*inS>0 ? 1 : -1, m:new T.Matrix4().makeBasis(R,new T.Vector3(0,1,0),new T.Vector3(-tx,0,-tz)).setPosition(s.p.x,s.p.y,s.p.z) }; }
+/* A TELEVISION OVER THE ROAD: the opening is 97 wide and clears the deck by 74 (a kart may use the infield's apron, so it stands
+   off-centre, to the infield's side); round it a cabinet with its dials on the outside, ears, a number and an ON AIR lamp. */
+function stCabinet(B, Pr, i, inS){ const c=ST.CUT[i], f=stFrame(c.u,inS), sg=f.sg, cx=sg*9.5, x0=cx-48.5, x1=cx+48.5, T0=74, K=ST.INK, W=0xf4f0ff; B.F=Pr.F=f.m;
+  const pn=-sg, X0=x0-(pn<0 ? 47 : 12), X1=x1+(pn>0 ? 47 : 12), px=pn<0 ? x0-29.5 : x1+29.5, hole=()=>stRR(x0,-60,x1,T0,17,new T.Path());
+  { const S=stRR(X0,-70,X1,T0+22,20); S.holes.push(hole()); B.cut(S,-13,26,c.body); const r=stRR(x0-5,-62,x1+5,T0+5,21); r.holes.push(hole()); B.cut(r,13,3,K,{line:0}); }
+  // its dials: a black plate, two knobs, a grille
+  B.cut(stRR(px-13.5,-2,px+13.5,T0+8,7),13,1.6,K,{line:0}); const kn=new T.CylinderGeometry(9.2,10.2,6,20); for(const [y,a] of [[66,0.7],[42,-0.5]]){ B.put(kn,px,y,18,{r:[Math.PI/2,0,0],c:W}); B.box(px,y,21.6,2.6,15,1.6,K,{r:[0,0,a],line:0}); } for(let k=0;k<4;k++) B.box(px,24-k*6.4,15,19,2.6,1.6,W,{line:0});
+  // on top: the ears, the number on its badge, the lamp
+  const ex=cx-sg*6, ey=T0+22; B.put(new T.CylinderGeometry(15,19,8,16),ex,ey+3,0,{c:K}); for(const s of [-1,1]){ B.bar([ex,ey+5,0],[ex+s*50,ey+66,0],2.8,K); B.put(new T.IcosahedronGeometry(4.6,1),ex+s*50,ey+66,0,{c:W}); }
+  B.put(new T.CylinderGeometry(18,18,8,28),px,ey+13,2,{r:[Math.PI/2,0,0],c:W}); Pr.quad(px,ey+13,6.3,18,25,stNum(c.to+1),W,K);
+  const ax=cx+sg*34; B.box(ax,ey+8,2,41,15,14,0xff1e28,{fx:1}); Pr.quad(ax,ey+8,9.3,37,11.5,stUV(4,680,376,88),0xff1e28,W,1);
+  B.cut(stRR(cx-50,T0+5.6,cx+50,T0+19.8,3),13,1.6,K,{seg:3,line:0}); Pr.quad(cx,T0+12.7,14.8,134,9.5,stTitle(i),K,W); B.F=Pr.F=null;
+  return { P:new T.Vector3(cx,17,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(48.5,57,17,1), f, cx, i }; }
+// the glass in each: scan lines and a slow band of snow, gone before the lens is near it; and on a set that is not the next one, or the last, the channel it plays, flat
+function stGlass(G){ const P=[], L=[], D=[], v=new T.Vector3(); for(const g of G) for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const x=(a-0.5)*97, y=-30+b*104; v.set(g.cx+x,y,0).applyMatrix4(g.f.m); P.push(v.x,v.y,v.z); L.push(x,y-17); const c=stV3(ST.CH[ST.CUT[g.i].to].s0); D.push(c.x,c.y,c.z,g.i); }
+  const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(P,3)); q.setAttribute('aL',new T.Float32BufferAttribute(L,2)); q.setAttribute('aD',new T.Float32BufferAttribute(D,4)); q.computeBoundingSphere();
+  const m=new T.Mesh(q,new T.ShaderMaterial({ fog:false, transparent:true, depthWrite:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:ST_U, vertexShader:'attribute vec2 aL; attribute vec4 aD; varying vec2 vL; varying vec4 vD; varying float vZ; void main(){ vL=aL; vD=aD; vec4 e=modelViewMatrix*vec4(position,1.0); vZ=length(e.xyz); gl_Position=projectionMatrix*e; }',
+    fragmentShader:`precision highp float; varying vec2 vL; varying vec4 vD; varying float vZ; uniform float uT; uniform vec2 uLive; float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+      void main(){ vec2 q=abs(vL)-vec2(48.5,57.0)+17.0; if(length(max(q,0.0))+min(max(q.x,q.y),0.0)-17.0>0.0) discard; float live=max(step(abs(uLive.x-vD.w),0.5),step(abs(uLive.y-vD.w),0.5)), near=smoothstep(140.0,270.0,vZ), y=vL.y/5.2, f=fwidth(y), sc=(1.0-smoothstep(0.25,0.25+f,abs(fract(y)-0.5)))*(1.0-smoothstep(0.5,0.9,f));
+        float b=mod(vL.y+uT*15.0,150.0)-75.0, on=step(abs(b),7.0)*step(4.0,vL.y+vL.x*0.0), n=h(floor(vec2(vL.x/3.2+uT*31.0*h(vec2(floor(vL.y/2.4),floor(uT*6.0))),vL.y/2.4)));
+        vec4 c=vec4(0.03,0.02,0.05,0.20*sc); c=mix(c,vec4(vec3(n<0.5 ? 0.10 : 0.78),0.62),on); // two strokes of light on the glass, as a cartoonist puts them
+        float g=vL.x*0.62+vL.y; float st=(step(abs(g-21.0),3.4)+step(abs(g-31.0),1.3))*step(abs(vL.y-41.0),9.0)*step(vL.x,0.0); c=mix(c,vec4(1.0,1.0,1.0,0.55),min(1.0,st));
+        gl_FragColor=live>0.5 ? vec4(c.rgb,c.a*near) : vec4(mix(vD.rgb,vec3(0.03,0.02,0.05),0.25*sc),smoothstep(260.0,420.0,vZ)); }` })); m.name='stGlass'; m.renderOrder=4; return m; }
+/* THE CARD ITSELF, over the line: a board 214 wide with the road through the circle in the middle of it. */
+function stCard(B, inS){ const f=stFrame(0,inS), cx=f.sg*9.5; const S=new T.Shape([[-107,-45],[107,-45],[107,114],[-107,114]].map(p=>new T.Vector2(p[0]+cx,p[1]))), H=new T.Path(); H.absarc(cx,21,57,0,Math.PI*2,false); S.holes.push(H); B.F=f.m; B.cut(S,-4,8,ST.INK,{seg:24}); B.F=null;
+  const mk=(z,s)=>{ const g=new T.ShapeGeometry(S,24), p=g.attributes.position, uv=g.attributes.uv; for(let i=0;i<p.count;i++){ const x=p.getX(i)-cx, y=p.getY(i); uv.setXY(i,(s*x+107)/214,(y+45)/159); p.setZ(i,z); } if(s<0){ const I=g.index.array; for(let k=0;k<I.length;k+=3){ const a=I[k]; I[k]=I[k+1]; I[k+1]=a; } } g.applyMatrix4(f.m); return g; };
+  const m=new T.MeshBasicMaterial({map:stArt().card, fog:false}); m.map.encoding=T.sRGBEncoding; for(const [z,s] of [[4.4,1],[-4.4,-1]]){ const o=new T.Mesh(mk(z,s),m); o.name='stCard'; trackGroup.add(o); }
+  return { P:new T.Vector3(cx,21,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(57,57,57,1), f, cx, i:0 }; }
+/* — the big flat things. Each takes a bag whose frame stands at its foot, facing the driver; H is how high it goes. — */
+// a tower of the bars: a plain violet slab to a little over the pack's heads (top), and above that one bar of the card, poured over it and running
+function stTower(B, w, d, h, c, p, R, top){ B.box(0,h/2,0,w,h,d,c); const b=Math.max(30,(h-top)*0.62); B.box(0,h-b/2+1,0,w+3,b+2,d+3,p); for(const [r,x,z,l] of [[0,0,d/2,w],[Math.PI/2,w/2,0,d],[-Math.PI/2,-w/2,0,d],[Math.PI,0,-d/2,w]]){ const g=new T.ExtrudeGeometry(stRun(l+2.6,b-3,R,Math.max(18,(h-top-b)*0.80)),{depth:4.2,bevelEnabled:false,curveSegments:5}); B.put(g,x-Math.sin(r),h+1,z-Math.cos(r),{r:[0,r,0],c:p}); g.dispose(); } }
+// a wave in one line: up its back, over the road and down in a hook. o runs out from the road; k: which side out is (+1: the driver's right)
+function stWave(B, k, z, sc, c, c2){ const X=o=>k*(o*sc+(sc-1)*-30), Y=y=>y*sc*0.74, S=new T.Shape(); S.moveTo(X(215),Y(-40)); S.bezierCurveTo(X(140),Y(-16),X(104),Y(104),X(28),Y(116)); S.bezierCurveTo(X(-14),Y(122),X(-52),Y(102),X(-46),Y(66)); S.bezierCurveTo(X(-40),Y(80),X(-18),Y(90),X(2),Y(82)); S.bezierCurveTo(X(34),Y(68),X(42),Y(24),X(52),Y(-40)); S.closePath(); B.cut(S,z-3,6,c,{seg:14});
+  const T0=(P,w)=>stStroke(P.map(p=>[X(p[0]),Y(p[1])]),u=>sc*w*(0.12+0.88*Math.sin(Math.PI*Math.min(1,u*1.02))),22);
+  B.cut(T0([[96,-36],[78,30],[50,82],[12,100],[-28,92]],20),z+3,1.6,c2,{seg:4,line:0}); B.cut(T0([[132,-30],[108,34],[74,88],[34,108]],5),z+3,1.8,ST.INK,{seg:4,line:0}); B.cut(T0([[70,-36],[60,20],[38,66],[8,88]],4),z+5,1.2,ST.INK,{seg:4,line:0}); }
+// a beach ball in two colours
+function stBall(a, b){ const g=new T.SphereGeometry(1,18,10).toNonIndexed(), p=g.attributes.position, C=[], A=stV3(a), Z=stV3(b); for(let i=0;i<p.count;i+=3){ let x=0, y=0, z=0; for(let j=0;j<3;j++){ x+=p.getX(i+j); y+=p.getY(i+j); z+=p.getZ(i+j); } const c=Math.abs(y/3)>0.86 || Math.floor((Math.atan2(z,x)+Math.PI)/(Math.PI/3))%2 ? Z : A; for(let j=0;j<3;j++) C.push(c.x,c.y,c.z); } g.setAttribute('color',new T.Float32BufferAttribute(C,3)); return g; }
+// a flamingo cut out of board, 118 high at scale 1, looking to the driver's left (k -1: right)
+function stFlamingo(B, k, sc, sw){ const X=x=>k*x*sc, Y=y=>y*sc, P=0xff3fae, D=0xff1f8c, K=ST.INK, sp=(L,w,n)=>stStroke(L.map(p=>[X(p[0]),Y(p[1])]),typeof w==='number' ? w*sc : u=>w(u)*sc,n||16), o={sw,seg:4};
+  B.cut(sp([[13,60],[12,34],[13,-12]],3.6,6),-2.5,3,D,o); B.cut(sp([[5,60],[-14,42],[-13,36],[9,30]],3.6,10),-2.5,3,D,o);
+  { const S=new T.Shape(); S.moveTo(X(-20),Y(66)); S.bezierCurveTo(X(-18),Y(48),X(16),Y(44),X(34),Y(58)); S.bezierCurveTo(X(44),Y(64),X(50),Y(76),X(58),Y(80)); S.bezierCurveTo(X(40),Y(84),X(18),Y(90),X(0),Y(84)); S.bezierCurveTo(X(-12),Y(81),X(-20),Y(76),X(-20),Y(66)); B.cut(S,0,5,P,{sw,seg:8}); }
+  B.cut(sp([[-10,68],[-26,70],[-34,84],[-24,96],[-16,106],[-22,117],[-33,116]],u=>9.5-4.2*Math.sin(Math.PI*Math.min(1,u*0.72))+3.6*Math.max(0,u-0.72)/0.28,26),1.2,5,P,o);
+  { const S=new T.Shape(); S.moveTo(X(-31),Y(121)); S.quadraticCurveTo(X(-45),Y(118),X(-46),Y(103)); S.quadraticCurveTo(X(-38),Y(105),X(-31),Y(111)); S.closePath(); B.cut(S,1.8,5,K,{sw,seg:5,line:0}); }
+  { const S=new T.Shape(); S.moveTo(X(-4),Y(75)); S.bezierCurveTo(X(6),Y(58),X(28),Y(58),X(46),Y(74)); S.bezierCurveTo(X(28),Y(80),X(10),Y(82),X(-4),Y(75)); B.cut(S,5,1.6,D,{sw,seg:6}); }
+  { const S=new T.Shape(); S.absarc(X(-28),Y(117),1.9*sc,0,Math.PI*2); B.cut(S,6,1.4,K,{sw,seg:8,line:0}); } }
+// a tower of dribbled sand: fat drops, one on another, to a point
+function stDribble(r, R){ const L=[], n=13; for(let i=0;i<=n;i++){ const t=i/n, b=i%2 ? 1.22+0.25*R() : 0.86; L.push(new T.Vector2(Math.max(0.012,(1-Math.pow(t,0.85))*r*b+0.02*(1-t)),t)); } L[0].x=r*1.25; return new T.LatheGeometry(L,9); }
+// a television set on the ground: w by h, its picture a colour and a drawing
+function stSetSmall(B, Pr, x, y, z, w, h, c, paper, ink, uv, fx, ry){ const m=new T.Matrix4().makeRotationY(ry||0).setPosition(x,y,z), F=B.F, G=F ? F.clone().multiply(m) : m; B.F=Pr.F=G; B.cut(stRR(-w/2,0,w/2,h,h*0.14),-h*0.24,h*0.48,c,{seg:3}); const sw=w*0.86, sh=h*0.80; B.cut(stRR(-sw/2-1.6,h*0.10-1.6,sw/2+1.6,h*0.90+1.6,h*0.10),h*0.24,1.2,ST.INK,{seg:3,line:0}); Pr.quad(0,h*0.5,h*0.24+1.7,sw,sh,uv,paper,ink,fx); B.F=Pr.F=F; }
+/* THE COURSE, laid out. Everything is placed from the road (a place on the lap, how far out: more than nothing toward the
+   infield), stands on the sand or in the sea, and is as high over the ROAD as it says, however far below it the ground lies. */
+function stScenery(inS, tun){
+  const F=TC_F, N=STEPS, BG=[0,1,2,3].map(stBag), IG=[0,1,2,3].map(stBag), Pr=stPrint(), K=ST.INK, W=0xf4f0ff, BAR=[0xc1cff2,0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0142e,0x1a28ff], R=harbRnd(0x5EAC4), P=TRACK_PULSE.tc;
+  // four lots, a quarter of the island each, so that what is behind the lens is not drawn: the street, the south-west, the north, the east
+  let B=BG[0]; const lot=u=>u>0.925 || u<0.13 ? 0 : u<0.36 ? 1 : u<0.63 ? 2 : 3, go=u=>{ B=BG[lot(u)]; };
+  // stand at u, lat out, needing r of clear ground round it: the frame there, its foot on the ground (y: how far under the road that is)
+  const at=(u,lat,r)=>{ const f=stFrame(u,inS), s=f.s, sd=Math.sign(lat)||1; let o=Math.abs(lat), x, z; for(let k=0;k<30;k++,o+=6){ x=s.p.x+s.n.x*inS*sd*o; z=s.p.z+s.n.z*inS*sd*o; if(tcClear(x,z,tun)>=r) break; if(k===29) return null; } go(u);
+    const g=Math.max(TC_SEA_Y-1,F.footAt(x,z,Math.min(r,14))-1.5); return { x, z, y:g, dn:s.p.y-g, f, right:sd*f.sg, m:new T.Matrix4().copy(f.m).setPosition(x,g,z) }; };
+  const on=(p,fn)=>{ if(!p) return; B.F=Pr.F=p.m; fn(p); B.F=Pr.F=null; };
+  // — 1: the street of the bars, down both sides from the last set to the wave —
+  { const H=[118,176,92,206,142,232,108,184,126,214]; let k=0;
+    for(const [sd,lat,us] of [[-1,64,[0.9595,0.9705,0.9815,0.9915,0.0125,0.0235,0.034,0.0445]],[1,92,[0.965,0.9775,0.989,0.0135,0.0255,0.0375,0.0495]]]) us.forEach((u,j)=>{ const w=46+6*((j*2+k)%3), d=30, i=(j*(sd<0 ? 1 : 2)+(sd<0 ? 1 : 4))%7; on(at(u,sd*lat,w/2+4),p=>stTower(B,w,d,H[(j*3+(sd<0 ? 0 : 4))%10]+p.dn,(j+k)%2 ? 0x5a28d6 : 0x7040f0,BAR[i],R,p.dn+26)); k++; }); }
+  // — 2: umbrellas like houses, a ball, and the lighthouse on its point —
+  for(const [u,lat,h,c] of [[0.146,-80,76,0xf0142e],[0.166,-92,96,0x1a28ff],[0.180,-84,70,0xf0142e],[0.186,96,72,0xf0142e],[0.204,-84,78,0x1a28ff],[0.222,-90,98,0xf0142e],[0.238,96,74,0x1a28ff]]) on(at(u,lat,44),p=>{ const y=h+p.dn, s=[h*0.72,y/1.13,h*0.72], r=[0.10*p.right,u*40,0.07*p.right];
+    B.put(tcUmbGeo(true),0,0,0,{s,c,r}); B.put(tcUmbGeo(false),0,0,0,{s,c:W,r}); B.bar([0,0,0],[Math.sin(-r[2])*y*0.9,y*0.95,Math.sin(r[0])*y*0.9],3.2,K,{line:0}); });
+  for(const [u,lat,r,c1,c2] of [[0.158,92,27,0xf0142e,W],[0.214,-78,24,0x1a28ff,W],[0.300,100,30,0x1560f5,W]]) on(at(u,lat,r+2),p=>B.put(stBall(c1,c2),0,r*0.8+Math.max(0,p.dn-14),0,{s:r,r:[0.5,u*30,0.3]}));
+  { let b=null; for(let x=-860;x<=-520;x+=20) for(let z=860;z<=1060;z+=20){ if(tcClear(x,z,tun)<30) continue; const g=F.footAt(x,z,16); if(g<F.SEA+1.5) continue; const q=-Math.abs(x+700)-Math.abs(z-940); if(!b || q>b.q) b={x,z,g,q}; } go(0.18); if(b) B.put(tcLightGeo(),b.x,b.g-2,b.z,{s:215,lin:true}); }
+  // — 3: three waves over the road, and boards like the fins of something —
+  [[0.3305,0.96,W,0x1560f5],[0.3395,1.04,0x1560f5,0x18d2f5],[0.3485,1.12,W,0x18d2f5]].forEach(([u,sc,c,c2])=>{ const f=stFrame(u,inS); go(u); B.F=f.m; stWave(B,-f.sg,0,sc,c,c2); B.F=null; });
+  { const g=tcBoardGeo(); for(const [u,lat,n,H] of [[0.268,-66,4,92],[0.298,-72,5,104],[0.352,84,4,90]]) for(let j=0;j<n;j++) on(at(u+j*0.0052,lat+(lat<0 ? -1 : 1)*(j%2)*16,12),p=>{ const h=H*(0.82+0.09*((j*2)%4))+p.dn, c=[W,0xffd60a,0x1560f5][(j+Math.round(u*50))%3]; B.put(g,0,-4,0,{s:[h*0.92,h,h],c,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); B.box(0,h*0.46,2.6,h*0.016,h*0.84,1.2,K,{line:0,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); }); }
+  // — 4: flamingos —
+  for(const [u,lat,sc,k] of [[0.386,-72,0.80,1],[0.398,-100,1.20,-1],[0.409,-74,0.78,1],[0.419,-98,1.12,1],[0.431,-76,0.84,-1],[0.443,-84,1.02,1],[0.404,98,0.80,-1],[0.452,104,0.92,1],[0.460,-74,0.78,-1]]) on(at(u,lat,34*sc),p=>{ const h=sc*(0.9+p.dn/170); stFlamingo(B,k*p.right*-1,h,[p.f.R.x*0.0009/h,p.f.R.z*0.0009/h,p.y,u*90]); });
+  // — palms, in ink: an avenue on 5, and a few wherever there is sand to stand on —
+  { const G=[tcPalmGeo(0.16,8,11),tcPalmGeo(0.26,7,23),tcPalmGeo(0.08,9,37)], L=[]; for(let u=0.480,j=0;u<0.626;u+=0.0155,j++) L.push([u,-(u>0.495 && u<0.53 || u>0.578 && u<0.61 ? 72+26*(j%2) : 50+24*(j%2)),72+30*((j*5)%4)/3],[u+0.0075,74+22*(j%2),66+30*((j*3)%4)/3]);
+    L.push([0.136,-62,92],[0.150,82,76],[0.262,74,84],[0.268,-58,76],[0.286,88,92],[0.372,80,84],[0.476,76,80],[0.640,-60,86],[0.655,-70,74],[0.712,-58,84],[0.742,-62,76],[0.846,86,84],[0.938,-66,88],[0.944,92,92]);
+    L.forEach(([u,lat,h],j)=>{ const p=at(u,lat,8), I=IG[lot(u)]; if(!p || F.footAt(p.x,p.z,3)<F.SEA+0.4) return; const H=h+p.dn, a=Math.atan2(-p.f.R.z*-p.right,p.f.R.x*-p.right)+(R()-0.5)*0.9; I.put(G[j%3],p.x,p.y,p.z,{s:H,r:[0,a+Math.PI*(j%4===0),0],sw:[p.f.R.x*0.00042,p.f.R.z*0.00042,p.y,j*1.3]}); }); }
+  // — 6: the castle, dribbled out of wet sand, black against the red, its windows lit; it stands where the road is looking —
+  { const cx=612, cz=78, y=Math.max(F.SEA-1,F.footAt(cx,cz,40)-3), a=Math.atan2(292-cx,-392-cz), M=new T.Matrix4().makeRotationY(a).setPosition(cx,y,cz); go(0.7); B.F=M; const C=0x14060a, Y=0xffc21a, win=(x,h,z,w)=>{ const S=stRR(x-w/2,h,x+w/2,h+w*1.9,w*0.49); B.cut(S,z,1.6,Y,{seg:4,line:0,fx:2}); };
+    for(const [x,z,r,h] of [[0,0,46,262],[-62,16,34,196],[60,20,36,212],[-112,34,26,140],[108,38,27,150],[-30,44,22,124],[34,46,22,132]]){ B.put(stDribble(1,R),x,0,z,{s:[r,h,r],c:C}); for(let k=0;k<3;k++) if(h>130 || k<2) win(x+(k%2 ? 4 : -4),h*(0.16+0.17*k),z+r*[1.30,1.02,0.78][k],r*(0.36-0.05*k)); }
+    B.cut(stRR(-120,-10,120,44,8),30,14,C,{seg:3}); B.cut(stRR(-11,-10,11,32,10.9),44.4,1.8,Y,{seg:6,line:0,fx:2}); for(let k=0;k<9;k++) B.box(-112+k*28,47,37,13,10,13,C); B.F=null; }
+  // — 7: the wall of televisions, dead ahead down the last long dive; and sets left about on the sand —
+  { const M=new T.Matrix4().makeRotationY(Math.PI+0.16).setPosition(1172,Math.max(F.SEA,F.footAt(1172,930,30))-3,930), y0=18; go(0.9); B.F=Pr.F=M; const cw=62, ch=46, c0=[0x0b080d,0x2a2440,0x0b080d,0x2a2440];
+    B.box(0,y0/2,0,4*cw+8,y0,26,0x1d0a66); for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const i=(2-r)*4+c, x=(c-1.5)*cw, y=y0+r*ch, ry=0; if(i<8) stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],0x5a7cff,K,stNum(i+1),10+i,ry); else stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],[0xff1fa0,0xffd60a,0x16d35a,0x18d2f5][c],K,stPic(c),20+c%3,ry); }
+    B.bar([-40,y0+3*ch,0],[-86,y0+3*ch+62,0],3,K); B.bar([-40,y0+3*ch,0],[6,y0+3*ch+62,0],3,K); B.box(66,y0+3*ch+7,0,58,17,14,0xff1e28,{fx:1}); Pr.quad(66,y0+3*ch+7,7.4,50,13,stUV(4,680,376,88),0xff1e28,W,1); B.F=Pr.F=null; }
+  [[0.803,-64,1.2,1],[0.815,92,1.0,2],[0.826,-66,1.0,3],[0.838,-62,1.3,0],[0.848,-68,0.9,2],[0.868,-62,1.1,1]].forEach(([u,lat,k,g],j)=>on(at(u,lat,36*k),p=>{ let y=0; const n=2+(j%2); for(let i=0;i<n || y<p.dn+44;i++){ const w=(66-9*Math.min(i,3))*k, h=(50-7*Math.min(i,3))*k, q=(i*3+j)%6; stSetSmall(B,Pr,(i%2 ? 5 : -4)*k,y,0,w,h,[W,0x18d2f5,0x5a7cff][q%3],W,K,stPic((g+i)%4),20+(q*2+j)%3,(i%2 ? -0.18 : 0.14)+(lat<0 ? 1 : -1)*p.f.sg*-0.25); y+=h; if(i>5) break; } }));
+  // — the sets over the road, their glass, and the card —
+  { const road=trackGroup.getObjectByName('road'); let L=0; for(let i=0;i<N;i++) L+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); if(road){ road.material.dispose(); road.material=stRoadMat(Math.round(L/70)/40); } }
+  const cut=P.cut; for(let i=2;i<ST.CUT.length;i++){ go(ST.CUT[i].u); cut[i]=stCabinet(B,Pr,i,inS); }
+  { const i1=tun[0][1], f=stFrame(i1/N,inS), cx=-f.sg*2; cut[1]={ P:new T.Vector3(cx,22,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(45,45,45,1), f, cx, i:1 }; }
+  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
+  { const o=Pr.mesh(); o.frustumCulled=false; trackGroup.add(o); } trackGroup.add(stGlass(cut.slice(2)));
+  // — and birds: two skeins and a loose flock, gulls by day, bats for the late film —
+  { const GL=[]; let cx=0, cz=0; for(const s of SAMP){ cx+=s.p.x/N; cz+=s.p.z/N; } for(const [rr,hh,w,a0] of [[760,150,0.020,0.4],[560,190,0.016,3.3]]) for(let k=0;k<9;k++){ const q=Math.ceil(k/2), sd=k%2 ? 1 : -1, r=rr+(k ? sd*q*14 : 0), a=a0-q*18/rr; GL.push({cx,cz,a,r,w,ph:0,x:cx+Math.cos(a)*r,y:hh+R()*4,z:cz+Math.sin(a)*r,s:22,ry:-a,rz:sd*0.05,c:TC_INK}); }
+    for(let k=0;k<9;k++){ const a=R()*6.28, r=60+R()*80; GL.push({cx:612,cz:78,a,r,w:0.16,ph:R()*6,x:612+Math.cos(a)*r,y:170+R()*90,z:78+Math.sin(a)*r,s:20+R()*10,ry:-a,rz:(R()-0.5)*0.4,c:TC_INK}); }
+    const m=tcBatch(tcGullGeo(),GL,stInkInst(),0)[0]; m.name='stGulls'; P.gulls={m,L:GL}; }
+}
+function stInkInst(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
+// the smashables: the same three blocks, in one plain yellow and white all round the lap, so that they are always the same thing to a driver
+function stStack(grp){ for(const o of grp.children){ const c=o.geometry.attributes.color; if(!c) continue; const a=tcLin(0xffd60a), b=tcLin(0xf4f0ff); for(let i=0;i<c.count;i++){ const q=i<72 ? a : b; c.setXYZ(i,q.r,q.g,q.b); } c.needsUpdate=true; } }
+// — the build, in the places the old dressing was built, each on a stream of its own; then the race's stream is moved on by what the old one took —
+function stStep(k, fn){ mcpIsolate(fn,131+ST.DRAWS[k]); for(let i=0;i<ST.DRAWS[k];i++) Math.random(); }
+const stRepaint=(n0,fn)=>{ for(const o of trackGroup.children.slice(n0)) if(o.isMesh){ const m=fn(o); if(m && m!==o.material) o.material=m; } };
+function stWorld(inS, tun){ TC_TEXB={}; TC_BRK={ fill:tcFlat('ststack',{mat:{vertexColors:true, side:T.DoubleSide}}), hull:tcHull('static',{ink:0.0036}) }; TRACK_PULSE.tc={cut:[], g:null, lit:null};
+  skyDome=stSky(); trackGroup.add(skyDome); let n=trackGroup.children.length; tcGround(inS,tun); const sand=stSandMat(); let old=null;
+  stRepaint(n,o=>o.geometry.attributes.aRL ? (old=o.material,sand) : stSeaMat(o.material)); if(old) old.dispose(); n=trackGroup.children.length; tcDeck(inS,tun);
+  { const vm=stVergeMat(), rm=stRailMat(); stRepaint(n,o=>o.geometry.attributes.aDL ? vm : o.geometry.attributes.aPA ? rm : null); }
+  TC_DAYU.uDay.value.set(0,1,0,0); TC_DAYU.uMoonW.value.setRGB(1,1,1); scene.fog.near=5000; scene.fog.far=9000; stInksSet(ST_U.uKh,0,0);
+  if(state==='menu' || state==='load') camera.position.set(640,40,781); }   // (the home screen's lens comes down the street onto the grid, not in from the last course's side of the map through a tower)
+function stGate(inS){ TRACK_PULSE.tc.cut[0]=null; TRACK_PULSE.tc.card=()=>{ const B=stBag(), c=stCard(B,inS), G=B.geo(true); for(const m of [stFillMat(),stLineMat()]){ const o=new T.Mesh(G,m); o.name='stCardEdge'; trackGroup.add(o); } return c; }; TRACK_PULSE.tc.cut[0]=TRACK_PULSE.tc.card(); TRACK_PULSE.tc.card=null; }
+function stTunnel(tun, inS){ const n=trackGroup.children.length; tcTunnel(tun,inS); const tube=stTubeMat(); let old=null; stRepaint(n,o=>o.geometry.attributes.aW ? (old=o.material,tube) : null); if(old) old.dispose(); }
+function stInksSet(U, c, night){ stInks(c,night).forEach((h,i)=>{ U.value[i].copy(stV3(h)); if(night && i===2) U.value[i].multiplyScalar(1.25); }); }   // (the tubes are brighter than paint: they glow, a little)
+/* — EVERY FRAME: where the lens is says what is on, and what is behind the glass before and after it; the record says when the
+     lamps burn, when the towers' neighbours step and when a ring leaves the sun. — */
+function stTick(P, t){
+  TC_T.value=t; tcPulseTick(t); const N=STEPS, U=ST_U, still=wlRM(), laps=lapsOf()||1, race=state==='race' || state==='done', me=race ? racers.find(r=>r.you) : null, C=camera.position, K=P.cut, n=K.length;
+  // the lens's place: the player's, but for the sets between them; with no player (the home screen, a free lens) the road nearest to it
+  let lap=0, k=n-1, free=!me || (SIM.cam && SIM.cam.free);
+  if(!free){ const tot=(!me._cp && (me.prog||0)>0.6 ? -1 : 0)+(me.lap|0)+(me.prog||0); lap=Math.floor(tot); const u=tot-lap; for(k=n-1;k>0 && u<ST.CUT[k].u;k--); }
+  else { let bi=0, bd=1e18; for(let i=0;i<N;i+=4){ const p=SAMP[i].p, d=(p.x-C.x)*(p.x-C.x)+(p.z-C.z)*(p.z-C.z); if(d<bd){ bd=d; bi=i; } } for(k=n-1;k>0 && bi/N<ST.CUT[k].u;k--); lap=me ? me.lap|0 : 0; if(!me) lap=k===n-1 && bi/N>0.9 ? -1 : 0; }
+  let g=lap*n+k; const cu=g2=>K[((g2%n)+n)%n], past=c=>(C.x-c.P.x)*c.N.x+(C.z-c.P.z)*c.N.z, nr=c=>Math.hypot(C.x-c.P.x,C.z-c.P.z)<340;
+  { const c=cu(g); if(nr(c) && past(c)<0) g--; else { const d=cu(g+1); if(nr(d) && past(d)>0) g++; } }
+  const ch=q=>ST.CUT[((q%n)+n)%n].to, nt=q=>laps>1 && Math.floor(q/n)>=laps-1 ? 1 : 0;
+  const key=g*2+(laps>1 ? 1 : 0); if(key!==P.g){ P.g=key; [['h',g],['a',g+1],['b',g-1]].forEach(([s,q],i)=>{ const c=ch(q), G=ST.CH[c].G; stInksSet(U['uK'+s],c,nt(q)); U['uG'+s].value.set(G[0],G[1],G[2],c*7.3+1.7); U.uMo.value.setComponent(i,c+10*nt(q)); });
+    const a=cu(g+1), b=cu(g); U.uQaP.value.copy(a.P); U.uQaN.value.copy(a.N); U.uQaS.value.copy(a.S); U.uQbP.value.copy(b.P); U.uQbN.value.copy(b.N).negate(); U.uQbS.value.copy(b.S); U.uLive.value.set(a.i,b.i); }
+  U.uPx.value=0.9*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
+  // the record: the lamps burn on the one and on the snare's four, the big birds step a side to every beat
+  { const b=beatOf(t), x=(b.beats||0)+(b.k||0), bar=((x%4)+4)%4, hit=(a,w)=>bar>=a ? w*Math.exp(-(bar-a)*3.4) : 0; U.uBt.value.set(still ? 0.55 : Math.min(1,0.12+Math.max(hit(0,1),hit(3,0.85),0.9*Math.exp(-(bar+1)*3.4))),still ? 1.2 : bar,still ? 0 : x*Math.PI*0.5,still ? 0 : x); }
+  // the light on the racers is the channel's they are in
+  { let q=g; if(me && !free) q=lap*n+k; const c=ch(q), z=nt(q), L=P.lit||(P.lit={k:null,a:new T.Color(),r:new T.Color(),z:0}), C0=ST.CH[c], dt=Math.max(0,Math.min(0.1,t-(P.lt==null ? t : P.lt))), f=L.k==null || SIM.warped ? 1 : 1-Math.exp(-dt*9); L.k=q; const co=(h,o)=>{ o.setHex(h); return o; };
+    L.a.lerp(co(stMix(0xffffff,C0.s0,0.30),_stC),f); L.r.lerp(co(C0.neon,_stC),f); L.z+=(z-L.z)*f;
+    hemi.color.copy(L.a); hemi.groundColor.copy(L.a).multiplyScalar(0.72); hemi.intensity=0.86-0.28*L.z; sun.color.setRGB(1,0.97,0.92); sun.intensity=1.0-0.30*L.z; sun.position.set(-90,150,70); rim.color.copy(L.r); rim.intensity=0.55+0.45*L.z; rim.position.set(110,60,-70); fill.color.copy(L.r); fill.intensity=0.22+0.2*L.z; fill.position.set(60,30,120); flesh.intensity=0; }
+  // the wall: the race as it stands, first to eighth, each in their own colour (a set with nobody on it is off)
+  if(race){ if(P.bars!==2){ P.bars=2; for(const v of U.uRace.value) v.set(0.13,0.10,0.22); } for(const r of racers){ const q=(r.place|0)-1; if(q>=0 && q<8){ _stC.setHSL((((r.hue||0)%360)+360)%360/360,0.92,0.60); U.uRace.value[q].set(_stC.r,_stC.g,_stC.b); } } } else if(!P.bars){ P.bars=1; [0xc1cff2,0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0142e,0x5a7cff,0xf4f0ff].forEach((h,i)=>U.uRace.value[i].copy(stV3(h))); }
+  if(P.gulls){ const {m,L}=P.gulls; L.forEach((v,i)=>{ const a=v.a-v.ph+t*v.w, fl=1+0.5*Math.sin(t*5+i*1.7); _tcP.set(v.cx+Math.cos(a)*v.r,v.y,v.cz+Math.sin(a)*v.r); _tcQ.setFromEuler(_tcE.set(0,-a,v.rz)); _tcS.set(v.s,v.s*fl,v.s); m.setMatrixAt(i,_tcM.compose(_tcP,_tcQ,_tcS)); }); m.instanceMatrix.needsUpdate=true; }
+  P.lt=t; }
+const _stC=new T.Color();
+function stFreeArt(){ const A=ST.ART; if(!A) return; ST.ART=null; for(const k in A) artFreeTex(A[k]); }
+// the air (LUX.live): none. Flat colour has no haze in it; only what is brighter than paint can be (a lamp, a boost, a racer's own light) glows
+function stAir(S,X){ X.lit=0.22; X.litCol=TRACK_PULSE.tc && TRACK_PULSE.tc.lit && TRACK_PULSE.tc.lit.r ? TRACK_PULSE.tc.lit.r.getHex() : 0xffffff; }
 
 /* ============== LINOCUT KIT (Rosalie) ============== *
  * Rosalie is the boardwalk at Salt Point cut in lino and pulled as a poster: a warm cream
@@ -73492,6 +73896,7 @@ function artLeave(idx){
   if(!tk.waste){ wsFreeArt(); WR_GL=null; WR_PATH=null; }   // (Seraphina's wasteland: her road, her signs, the fires' light on her ground)
   if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
+  if(!tk.testcard) stFreeArt();   // (Stacey's channels: her card and her lettering)
 }
 function buildTrack(idx){
   if(camera.far!==1400){ camera.far=1400; camera.updateProjectionMatrix(); }   // (Nova sees further: its star is across the map)
@@ -73750,6 +74155,8 @@ function buildTrack(idx){
     hanaTerrain(HK);
     trackGroup.add(hanaSea(ccx, ccz));
     TRACK_PULSE.hana={rainZone:[105,235], rainOp:0};
+  } else if(tc && STACEY_ON){
+    stStep('world',()=>stWorld(innerSign,tcTun));   // Stacey as seven channels: her skies, and the same land, sea and deck under new paint (STACEY — SEVEN CHANNELS)
   } else if(tc){
     // Stacey: the sunset sky, the sand atoll in its ink sea, and the road's deck laid on the
     // sand (wet-sand shoulders, ink lip, windbreaks; see DREAM BEACH KIT)
@@ -74931,6 +75338,8 @@ function buildTrack(idx){
     const bw=lilyBridge(MK, innerSign, 60); MK.G.rac.push(...bw.rac); MK.G.wLeaf.push(...bw.leaf);
   } else if(arc){
     TRACK_PULSE.arc.bulbs=arcGantry(AK, innerSign);   // the arcade marquee (see arcGantry)
+  } else if(tc && STACEY_ON){
+    stStep('gate',()=>stGate(innerSign));   // the test card itself, the road through its circle
   } else if(tc){
     tcGate(innerSign);                    // the seven bars as a beam on two ink posts
   } else if(hana){
@@ -75393,6 +75802,8 @@ function buildTrack(idx){
     veraTunnels(tun);                     // Tempest webs: banked hoops at 31 and rails over the top
   } else if(arc){
     TRACK_PULSE.arc.torch=arcTunnel(AK, innerSign);   // castle gate through the hill
+  } else if(tc && STACEY_ON){
+    stStep('tunnel',()=>stTunnel(tcTun,innerSign));   // the same wave, and inside it the picture tube
   } else if(tc){
     Object.assign(TRACK_PULSE.tc, tcTunnel(tcTun, innerSign));   // the breaking wave, its whitewater and shoulder
   } else if(sho){
@@ -76538,6 +76949,8 @@ function buildTrack(idx){
     Object.assign(TRACK_PULSE.perla, perlaScenery(innerSign, ccx, ccz));
   } else if(wire){
     Object.assign(TRACK_PULSE.vera, veraScenery(innerSign, ccx, ccz)); veraPhosphor(TRACK_PULSE.vera, ccx, ccz);   // phage, helices, cells, solids, obstacles
+  } else if(tc && STACEY_ON){
+    stStep('scenery',()=>stScenery(innerSign,tcTun));   // the seven channels' own, and the televisions between them
   } else if(tc){
     Object.assign(TRACK_PULSE.tc, tcScenery(innerSign, tcTun));   // palms, huts, umbrellas, balls, boards, the light, the castle, gulls
   } else if(vic){
@@ -76723,6 +77136,7 @@ function buildTrack(idx){
         grp.add(new T.Mesh(mg, SHBM)); }
       if(vic) vicCrates(grp, i, VCM);
       if(tc) tcBrkStack(grp, k, s);
+      if(tc && STACEY_ON) stStack(grp);
       trackGroup.add(grp);
       breakables.push({x:bx,z:bz,y:by,r:5.2,mesh:grp,alive:true,hue:oph?[6,48,272,46][k%4]:arc?42:eden?[168,72,24,276][k%4]:tc?[226,58,193,118,285,0,245][1+(k*3)%6]:sho?8:300+hue});
     }
@@ -118823,7 +119237,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   // Hana: claws breathe, pines sway, boats ride, papers fly, falls pour, rain on the climb
   if(TRACK_PULSE.hana) hanaTick(TRACK_PULSE.hana, tsec);
   // Stacey: the sky's drips breathe and the sun's ring turns, gulls wheel and skeins glide, balls ride the swell
-  if(TRACK_PULSE.tc) tcTick(TRACK_PULSE.tc, tsec);
+  if(TRACK_PULSE.tc) (STACEY_ON ? stTick : tcTick)(TRACK_PULSE.tc, tsec);
   // Rosalie: the wheel turns, the coaster runs, the carousel goes round, gulls wheel, the sea heaves
   if(TRACK_PULSE.shore) shTick(TRACK_PULSE.shore, tsec);
   // Victoria: the light follows you from set to set, posters tear, the flats part, the curtain flies, the flag waves
@@ -129146,7 +129560,11 @@ const ACW=(function(){
     }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
     if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
-    acSpeech.say(b,text,key,person,tone,reaction); return b;
+    acSpeech.say(b,text,key,person,tone,reaction);
+    // One voice at a time has the full stage. Anyone else who speaks just then is heard as well, a little under it, as in any crowd:
+    // their words used to be shown and not heard. (Overheard talk sees to its own: g_scene.)
+    if(person && !acSpeech.owns(b) && !String(key).startsWith('sc:') && b.sp.visible) acAir.say(person,text,reaction && reaction.act,reaction && reaction.intensity);
+    return b;
   }
   function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -129261,7 +129679,8 @@ const ACW=(function(){
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
     A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell*(0.65+0.13*Math.min(WX.ft,9)), t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js)
+    A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
@@ -134267,7 +134686,8 @@ const ACW=(function(){
     if((st && !stOk) || (er && !erOk)) return 0;
     return 1+tg.length*0.6+(en?3:0); }
   function mindLine(pool, c){ if(!pool || !pool.length) return null; let t=0; const ok=[];
-    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); ok.push([l,w]); t+=w; }
+    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); if(!c.kid && /\{(pal|thing|food)\}/.test(l.s)) w*=.3;   // (with a name or a thing in it, it can only be read: seldom)
+      ok.push([l,w]); t+=w; }
     if(!ok.length) return null; let v=Math.random()*t, pick=ok[ok.length-1][0]; for(const [l,w] of ok){ v-=w; if(v<=0){ pick=l; break; } }
     FRESH.said(pick.s);
     return pick.s.replace(/\{(\w+)\}/g, (m,k)=>k==='bird' ? (c.gull?'gull':'crow') : k==='Bird' ? (c.gull?'Gull':'Crow') : k==='acc' ? (c.gull?'sunglasses':'a scarf')
@@ -134735,6 +135155,17 @@ function voiceOver(p,noise){
  const n=Math.max(0,Math.min(1,noise||0)); if(n<.05) return p;
  p.volume*=1+.32*n; p.edge+=2.4*n; p.low-=1.1*n; p.pitch*=2**(.8*n/12); p.stretch*=1-.045*n; p.husk=(p.husk||0)*(1-.7*n); p.creak=(p.creak||0)*(1-n);
  return p;
+}
+// How clear each recorded voice is, against its own middle (300 to 1200 Hz), in decibels: the chest (80 to 300), the edge that
+// carries the words (2 to 5 kHz) and the air (5 to 9 kHz). measure-voices.mjs --clear prints this table from the packs. Some of
+// the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
+const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-12,-11],pier2:[1,-14,-14],pier5:[-2,-15,-16],pier0:[2,-10,-11],pier3:[-2,-9,-12],pier1:[1,-18,-16],pier4:[-2,-13,-15],
+  tony:[0,-12,-13],vinny:[-1,-15,-18],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
+  wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-4,-13,-19],boy:[-3,-11,-15]};
+// Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
+function voiceClear(p,bank){
+ const c=VOICE_CLEAR[bank]; if(!c) return p; const cap=(v,m)=>Math.max(0,Math.min(m,v));
+ p.low-=cap(.8*(c[0]+.5),4); p.edge+=cap(.8*(-9.5-c[1]),6.5); p.air+=cap(.6*(-12-c[2]),4.5); return p;
 }
 // A run of numbers from -1 to 1 that is the same every time for the same seed.
 function voiceDice(seed){ let s=(seed||1)>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/2147483648-1; }; }
@@ -135416,7 +135847,7 @@ async function phraseSpeed(x,sr,speed,valid){
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
                  mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
-                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew','fin:leo':'finch','in:pawn':'pawn',
+                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
                  'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
     const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
@@ -135433,8 +135864,9 @@ async function phraseSpeed(x,sr,speed,valid){
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2}};
-    let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
+    const VOICE_UP={cast:1.2,crowd:1.15};
     const packs=new Map(), decoded=new Map(), recent=new Map();
     function memo(cache,k,max,read){
       if(cache.has(k)){ const v=cache.get(k); cache.delete(k); cache.set(k,v); return v; }
@@ -135447,9 +135879,11 @@ async function phraseSpeed(x,sr,speed,valid){
       if(!res.ok) throw Error('Speech asset unavailable');
       return res;
     }
-    function prime(){
-      if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
-      loading=get('cast-v2.json').then(r=>r.json()).then(data=>{table=data;})
+    function prime(again){
+      if(mode===2 || W.mute || (table && !again) || loading || Date.now()<retry) return loading;
+      // (the list is asked for by the edition of this page: a tablet that kept yesterday's list under the same name had no
+      // take for any new line, and those speakers were silent)
+      loading=get('cast-v2.json?v='+(window.ACW_CAST||''),again?{cache:'reload'}:undefined).then(r=>r.json()).then(data=>{table=data;})
         .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
       return loading;
     }
@@ -135512,6 +135946,26 @@ async function phraseSpeed(x,sr,speed,valid){
       const cut=v.story || v.bird ? 16000 : airCutoff(v.named ? d*.55 : d);
       return {pan,gain,cut};
     }
+    // The way out for every voice. A voice in a film that is thinking, not speaking, is recorded close to the mouth: heavy in the
+    // chest, dull on top, with the world turned down behind it. Out of doors it is the other way about: thrown, light in the
+    // chest, clear in the words, and the surf goes on. So out of doors the low end is taken off and the words are lifted (rooms
+    // keep the full voice), and a gentle hand holds the loudest syllables so that all of it can stand well over the noise.
+    let bus=null;
+    function way(which){
+      const out=W.au.out, ctx=actx;
+      if(!bus || bus.out!==out){
+        const eq=(type,hz,q)=>{ const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=hz; f.Q.value=q; f.gain.value=0; return f; };
+        const all=ctx.createGain(), cast=ctx.createGain(), crowd=ctx.createGain(), hp=eq('highpass',70,.5), chest=eq('lowshelf',270,.7), word=eq('peaking',2700,.6), air=eq('highshelf',5600,.7), hold=ctx.createDynamicsCompressor(), up=ctx.createGain();
+        hold.threshold.value=-15; hold.knee.value=12; hold.ratio.value=3.2; hold.attack.value=.004; hold.release.value=.16;
+        cast.gain.value=VOICE_UP.cast; crowd.gain.value=VOICE_UP.crowd; cast.connect(all); crowd.connect(all);
+        all.connect(hp); hp.connect(chest); chest.connect(word); word.connect(air); air.connect(hold); hold.connect(up); up.connect(out);
+        bus={out,cast,crowd,hp,chest,word,air,up,open:null};
+      }
+      const open=!(IN.room||IN.ph||GATE.ph);
+      if(open!==bus.open){ const t=ctx.currentTime, k=open?1:0, set=(q,v)=>bus.open===null ? q.setValueAtTime(v,t) : q.setTargetAtTime(v,t,.1);
+        set(bus.hp.frequency,70+65*k); set(bus.chest.gain,-4.5*k); set(bus.word.gain,2.5*k); set(bus.air.gain,2*k); bus.open=open; }
+      return bus[which];
+    }
     function current(v){
       return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
@@ -135562,7 +136016,8 @@ async function phraseSpeed(x,sr,speed,valid){
       // (what a bird says in the middle of the Don's talk belongs to that talk: the Don waits for him)
       const bird=named==='tony'||named==='vinny', aside=bird && W.don?.talk || null;
       if(!story && !aside && W.don?.talk) return;
-      if(bird && !aside && active?.named && active.named!=='tony' && active.named!=='vinny') return;
+      // (he waits for the Don's people and the story's; he talks right over a pigeon)
+      if(bird && !aside && active?.named && !/^(tony|vinny|pgn_a|pgn_b|crew)$/.test(active.named)) return;
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
@@ -135577,7 +136032,9 @@ async function phraseSpeed(x,sr,speed,valid){
       if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,aside,bird,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
-      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      if(mix(v).gain<.09) return;
+      // (a line of the cast that the list does not know: the list may be an old one, so it is fetched afresh, once)
+      if(table && !Array.isArray(table[who]?.[text])){ if(named && !refetched){ refetched=true; prime(true); } return; }
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
@@ -135589,8 +136046,9 @@ async function phraseSpeed(x,sr,speed,valid){
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92);
       v.take=b.take={}; pending=v;
-      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{
         if(!table) await prime();
         const clip=table?.[who]?.[text];
@@ -135604,7 +136062,7 @@ async function phraseSpeed(x,sr,speed,valid){
         v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
         v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
-        (v.pan||v.gain).connect(W.au.out); acPlace.send(v.pan||v.gain);
+        (v.pan||v.gain).connect(way(named?'cast':'crowd')); acPlace.send(v.pan||v.gain,true);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
@@ -135628,9 +136086,10 @@ async function phraseSpeed(x,sr,speed,valid){
       out.set(q.speakerId,pose.head,pose.jaw);
       acCameo.move(active,pose.jaw,pose.wide,pose.round);
     }
-    return {prime,stop,tick,expression,crowdPose,change,
+    return {prime,stop,tick,expression,crowdPose,change,way,
       get performance(){return active?.person?active:null},
       get busy(){return !!(pending || active);},
+      get stage(){const v=active||pending; return v ? v.named ? 2 : 1 : 0;},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
       get mode(){return mode;},
@@ -135639,7 +136098,7 @@ async function phraseSpeed(x,sr,speed,valid){
       has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
       get ready(){return !!table;},
       clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
-      get duck(){return active ? active.named ? .44 : .72 : 1;},
+      get duck(){return active ? active.named ? .74 : .84 : 1;}   /* (what is behind a voice steps back a little; it never leaves) */,
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
   })();
@@ -135956,7 +136415,7 @@ const acAir=(()=>{
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
+      A.far=gain(1); A.far.connect(acSpeech.way('crowd')); acPlace.send(A.far,true);   // (out by the way of all voices: g_voice.js)
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
@@ -136070,7 +136529,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -136088,7 +136547,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -136118,7 +136577,7 @@ const acAir=(()=>{
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
-    A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
+    A.far.gain.setTargetAtTime(mode===0?[.95,.6,.36][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
     look(r);
     // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
     // who are not being given a voice of their own just now are counted into it, a little brighter.
@@ -141845,17 +142304,19 @@ const acPlace=(()=>{
     const D=taps.map(([s,pan])=>{ const d=ctx.createDelay(.4); d.delayTime.value=s; f.connect(d); d.connect(noiPan(ctx,o,pan)); return d; });
     // (each tap feeds the other, a little weaker each time round)
     D.forEach((d,k)=>{ const g=ctx.createGain(); g.gain.value=back; d.connect(g); g.connect(D[(k+1)%D.length]); }); return {i,o}; }
-  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.017,-.4],[.029,.45],[.043,-.1]],.56,2700)}; E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); }catch(e){ E=null; } }
+  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.0231,-.4],[.0371,.45],[.0533,-.15],[.0717,.2]],.44,2300)};   // (nearer returns than these, under about 20 ms, are a bare closet, whatever the place)
+    E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); E.say=actx.createGain(); E.say.gain.value=.6; E.say.connect(E.in); }catch(e){ E=null; } }
   function tick(t){ init(); if(!E || t<due) return; due=t+.25; const r=acEar.ok ? acEar : me().r; let s=0, n=0;
     if(IN.ph || GATE.ph) n=1; else if(IN.room) n=NOI_ROOM[IN.room.id]??.4;
     else { const x=r.x, z=r.z, y=r.y;
-      const P=y<MAP.DECK_Y+22 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.5*clamp(1-P[3]/110,0,1);   // (low down beside the piles)
+      const P=y<MAP.DECK_Y-4 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.22*clamp(1-P[3]/26,0,1);   // (in among the piles, not on the open sand beside them: that strip had an indoor sound)
       // (how many of eight ways a wall stands within a street's width: an avenue has three to five, the boards one or two, the sand none)
       let c=0; for(let k=0;k<8;k++){ const a=k*.7854; for(const d of [70,130,200]) if(hfAt(x+Math.sin(a)*d,z+Math.cos(a)*d)>y+36){ c++; break; } } s=clamp((c-1.2)/3,0,1); }
-    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.36*street,t,.2); E.near.i.gain.setTargetAtTime(.34*near,t,.15);
+    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.22*street,t,.2); E.near.i.gain.setTargetAtTime(.28*near,t,.15);
     loud=IN.room||IN.ph||GATE.ph ? 0 : clamp(.62*Math.sqrt(Math.max(0,WX.rain))+.35*clamp((WX.wind-.8)/.7,0,1)+.55*acAir.road+.22*acAir.crowd,0,1); }
   // (node: whatever is heard at full strength; when it is disconnected this goes with it)
-  return {tick, send(node){ init(); if(E) node.connect(E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
+  // (voice: someone speaking to the ear is heard more straight than thrown back)
+  return {tick, send(node,voice){ init(); if(E) node.connect(voice ? E.say : E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
     get loud(){ return loud; }, get status(){ return {street:+street.toFixed(2), close:+near.toFixed(2), loud:+loud.toFixed(2)}; }};
 })();
 

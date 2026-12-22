@@ -311,7 +311,7 @@ const acAir=(()=>{
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
+      A.far=gain(1); A.far.connect(acSpeech.way('crowd')); acPlace.send(A.far,true);   // (out by the way of all voices: g_voice.js)
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
@@ -425,7 +425,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -443,7 +443,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -473,7 +473,7 @@ const acAir=(()=>{
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
-    A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
+    A.far.gain.setTargetAtTime(mode===0?[.95,.6,.36][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
     look(r);
     // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
     // who are not being given a voice of their own just now are counted into it, a little brighter.

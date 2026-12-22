@@ -166,6 +166,17 @@ function voiceOver(p,noise){
  p.volume*=1+.32*n; p.edge+=2.4*n; p.low-=1.1*n; p.pitch*=2**(.8*n/12); p.stretch*=1-.045*n; p.husk=(p.husk||0)*(1-.7*n); p.creak=(p.creak||0)*(1-n);
  return p;
 }
+// How clear each recorded voice is, against its own middle (300 to 1200 Hz), in decibels: the chest (80 to 300), the edge that
+// carries the words (2 to 5 kHz) and the air (5 to 9 kHz). measure-voices.mjs --clear prints this table from the packs. Some of
+// the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
+const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-12,-11],pier2:[1,-14,-14],pier5:[-2,-15,-16],pier0:[2,-10,-11],pier3:[-2,-9,-12],pier1:[1,-18,-16],pier4:[-2,-13,-15],
+  tony:[0,-12,-13],vinny:[-1,-15,-18],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
+  wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-4,-13,-19],boy:[-3,-11,-15]};
+// Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
+function voiceClear(p,bank){
+ const c=VOICE_CLEAR[bank]; if(!c) return p; const cap=(v,m)=>Math.max(0,Math.min(m,v));
+ p.low-=cap(.8*(c[0]+.5),4); p.edge+=cap(.8*(-9.5-c[1]),6.5); p.air+=cap(.6*(-12-c[2]),4.5); return p;
+}
 // A run of numbers from -1 to 1 that is the same every time for the same seed.
 function voiceDice(seed){ let s=(seed||1)>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/2147483648-1; }; }
 // The pauses inside a line, made longer or shorter; the words are not touched. A pause is 70 ms or more of near silence.

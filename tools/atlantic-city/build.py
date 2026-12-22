@@ -12,7 +12,7 @@ The race game's own index.html never holds the world: the two are separate games
 The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order. g6_mapdata.js is made by
 make_map.py, and g8_landdata.js by make_land.py, from OpenStreetMap data (see their headers); never edit them by hand.
 """
-import pathlib, re, subprocess, sys
+import hashlib, json, pathlib, re, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
@@ -57,7 +57,7 @@ head = '''<meta name="theme-color" content="#2c3a6b">
 <meta name="description" content="Atlantic City, today and a hundred years back: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, and listen to them size everybody up.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='@EDITION@';window.ACW_CAST='@CAST@';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -87,6 +87,7 @@ head = '''<meta name="theme-color" content="#2c3a6b">
   #acwcover .yrs{display:none;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;font:italic 400 15px/1 "Bodoni Moda",Georgia,serif;color:#2c3a6b;}
   #acwcover.ready.been .yrs{display:flex;} #acwcover .yrs button{font-size:15px;padding:8px 14px;min-height:40px;border-width:2px;box-shadow:2px 2px 0 #141016;}
   #acwcover .yrs button[aria-pressed=true]{background:#e8b93a;} #acwcover.busy{cursor:progress;} #acwcover.busy .go,#acwcover.busy .yrs{opacity:.55;}
+  #acwcover .ed{margin-top:8px;font-style:normal;font-size:12px;opacity:.6;} #acwcover .newer{display:none;margin:14px auto 0;background:#e8b93a;} #acwcover.newer .newer{display:inline-block;}
   #acwcover .again{display:none;} #acwcover.back .again{display:block;} #acwcover.back .first{display:none;}
   @media (pointer:coarse){ #acwcover .keys{display:none;} }
   @media (max-height:460px){ #acwcover .card{padding:12px 18px 12px;} #acwcover p{margin-top:8px;font-size:14.5px;} #acwcover .go{margin-top:10px;} #acwcover small{margin-top:8px;} }
@@ -105,10 +106,31 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
     <div class="yrs"><span>Set out from</span><button type="button" data-y="now">today</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1989">1989</button></div>
+    <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
+    <small class="ed">Version of @DAY@ &middot; @EDITION@</small>
   </div>
 </div>
+<script>
+/* A tablet may keep a page for days, and its old files with it. So the page asks what the latest edition is (a file of a few bytes,
+   never from the browser's own store): on opening, an older page fetches the new one, once; later on it only offers to, on the card. */
+(function(){ var c=document.getElementById('acwcover'), last=0;
+  function go(e){ location.replace(location.pathname+'?v='+e); }
+  function ask(first){ if(!window.fetch || Date.now()-last<120000) return; last=Date.now();
+    fetch('ac-edition.json?t='+last,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !/^[0-9a-f]{8}$/.test(d.edition) || d.edition===window.ACW_EDITION) return;
+      if(first && !document.documentElement.classList.contains('acw-live') && location.search.indexOf('v='+d.edition)<0) return go(d.edition);
+      c.classList.add('newer'); c.querySelector('.newer').onclick=function(){ go(d.edition); }; }).catch(function(){}); }
+  if(/^https?:$/.test(location.protocol)){ ask(true); document.addEventListener('visibilitychange',function(){ if(!document.hidden) ask(false); }); } })();
+</script>
 '''
 once('<body>\n', '<body>\n' + cover, 'cover')
+# 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
+DAY = '22 December 2026'
+cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
+s = s.replace('@CAST@', cast).replace('@DAY@', DAY)
+edition = hashlib.sha256(s.encode()).hexdigest()[:8]
+s = s.replace('@EDITION@', edition)
 out.write_text(s)
+out.with_name('ac-edition.json').write_text(json.dumps({'edition': edition, 'day': DAY}) + '\n')
 print('ok', out, len(s.encode()))
