@@ -68849,7 +68849,14 @@ const RV_MIST=`
   float rvTall(vec3 d,float D){ if(uMi.x<0.01) return 0.0; vec3 C=cameraPosition; float t=0.0; vec3 q=C+d*52.0; vec4 m=rvMap(q); t+=m.g*exp(-max(q.y-m.b*100.0-12.0,0.0)/uMi.z)*smoothstep(34.0,84.0,D)*0.42; q=C+d*115.0; m=rvMap(q); t+=m.g*exp(-max(q.y-m.b*100.0-12.0,0.0)/uMi.z)*smoothstep(84.0,150.0,D)*0.80; q=C+d*200.0; m=rvMap(q); t+=m.g*exp(-max(q.y-m.b*100.0-12.0,0.0)/uMi.z)*smoothstep(150.0,255.0,D)*1.15; q=C+d*330.0; m=rvMap(q); t+=m.g*exp(-max(q.y-m.b*100.0-12.0,0.0)/uMi.z)*smoothstep(255.0,430.0,D)*1.3; if(t<0.004) return 0.0; return 1.0-exp(-t*1.55*uMi.x*(0.62+0.72*rvTorn(C+d*min(D*0.8,140.0)))); }
   float rvLow(vec3 P,vec3 d,float D,float part){ vec4 m=rvMap(P); float h=max(P.y-m.b*100.0,0.0), g=max(-d.y,0.035), a=min(3.0/g,D*0.5), b=min(9.0/g,D*0.8), t=0.0; t+=rvTorn(P-d*a)*exp(-(h+a*g)/uMi.y)*min(8.0/g,60.0); t+=rvTorn(P-d*b)*exp(-(h+b*g)/uMi.y)*min(12.0/g,90.0); return (1.0-exp(-t*m.r*uMi.x*part*0.038))*smoothstep(26.0,96.0,D); }
   vec3 rvMc(vec3 d,float k){ float mu=max(dot(normalize(d.xz+1e-5),normalize(uSun.xz+1e-5)),0.0); return mix(uMc[0],uMc[1],clamp(0.30+0.30*k+0.55*mu*mu*mu,0.0,1.0)); }
-  vec3 rvMist(vec3 c,vec3 P,float part){ vec3 d=P-cameraPosition; float D=length(d); d/=D; float a=rvLow(P,d,D,part), b=rvTall(d,D), k=1.0-(1.0-a*0.86)*(1.0-b); return mix(c,rvMc(d,k),min(k,0.80)); }
+  // (x how much low mist lies before a point, y how much of a standing bank)
+  vec2 rvAt(vec3 P){ vec3 d=P-cameraPosition; float D=length(d); d/=D; return vec2(rvLow(P,d,D,1.0),rvTall(d,D)); }
+`;
+/* WHERE IT IS WORKED OUT: at the corners of things (RV_GV, in the vertex shader) and carried across their faces, for it changes over tens of units and they are smaller than that; the sky's dome is cut fine where
+   the mist is for the same reason; and the sky is drawn last, behind everything that hides it. */
+const RV_GV=`uniform vec3 uMc[2],uSun,uMa; uniform vec4 uMi; uniform float uT; uniform sampler2D tMs,tN; varying vec2 vMs;
+`+RV_MIST;
+const RV_GX=`varying vec2 vMs; vec3 rvMist(vec3 c,vec3 P,float part){ float a=vMs.x*part, k=1.0-(1.0-a*0.86)*(1.0-vMs.y); return mix(c,rvMc(normalize(P-cameraPosition),k),min(k,0.80)); }
 `;
 /* — shared shader text: a step the width of a pixel, a pseudo-random number, the air (what is far goes toward the reach's own air, in flat steps) — */
 const RV_G=`uniform vec3 uS[5],uC[3],uF[2],uL[4],uW[5],uLp[2],uTl[2],uMc[2],uGl,uAir,uSun,uKey,uFog,uMa; uniform vec4 uMi; uniform float uCalm; uniform sampler2D tMs; uniform vec4 uK4,uM; uniform vec2 uCk; uniform float uT,uPU,uN,uLap,uPet,uDap,uGust; uniform sampler2D tSky,tFar,tN,tLand,tHd;
@@ -68863,8 +68870,9 @@ const RV_G=`uniform vec3 uS[5],uC[3],uF[2],uL[4],uW[5],uLp[2],uTl[2],uMc[2],uGl,
 const rvMat=(vs,fs,o)=>{ const m=new T.ShaderMaterial(Object.assign({ fog:false, lights:false, uniforms:RV_U, vertexShader:vs, fragmentShader:'precision highp float;\n'+RV_G+fs },o||{})); m.extensions={derivatives:true}; return m; };
 
 /* — THE SKY: five colours, panes of light fanning from the sun, its face, clouds cut in three tones, two rows of hills in fields and hedges — */
-function rvSky(){ const m=new T.Mesh(new T.SphereGeometry(1150,48,24), rvMat(
-    'varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',`
+function rvSky(){ const EL=[-90,-24,-8,-4,-2,-0.7,0.8,2.2,3.6,5,6.5,8,9.6,11.2,13,15,17,19.5,22.5,26,31,38,48,64,90], P=[],I=[],C=72; for(const e of EL) for(let c=0;c<=C;c++){ const a=c/C*6.2831853, b=e*0.0174533; P.push(Math.cos(a)*Math.cos(b)*1150,Math.sin(b)*1150,Math.sin(a)*Math.cos(b)*1150); } for(let k=0;k<EL.length-1;k++) for(let c=0;c<C;c++){ const p=k*(C+1)+c; I.push(p,p+C+1,p+1,p+1,p+C+1,p+C+2); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setIndex(I);      // (its rows close together where the mist is, so even the sky's is worked out at the corners)
+  const m=new T.Mesh(g, rvMat(
+    RV_GV+'varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; vMs=vec2(0.0,rvTall(normalize(vP-cameraPosition),1e4)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',`varying vec2 vMs;
     varying vec3 vP;
     void main(){ vec3 d=normalize(vP-cameraPosition); float el=asin(clamp(d.y,-1.0,1.0))*57.29578, az=atan(d.z,d.x);
       vec3 c=mix(uS[0],uS[1],smoothstep(0.0,3.0,el)); c=mix(c,uS[2],smoothstep(2.0,8.5,el)); c=mix(c,uS[3],smoothstep(8.0,19.0,el)); c=mix(c,uS[4],smoothstep(18.0,42.0,el));
@@ -68876,8 +68884,8 @@ function rvSky(){ const m=new T.Mesh(new T.SphereGeometry(1150,48,24), rvMat(
       // the hills, barely there; the far trees one pale shape
       if(el<9.0){ vec3 h=texture2D(tFar,vec2(az*0.4774648,clamp((el+0.8)/8.8,0.0,1.0)),0.8).rgb; c=mix(c,mix(uF[0],mix(uS[0],uAir,0.4),0.66),smoothstep(0.30,0.70,h.r)*0.75); c=mix(c,mix(uF[1],uAir,0.58),smoothstep(0.34,0.66,h.g)*0.90); }
       if(el<-0.7) c=mix(uF[1],uAir,0.6);
-      c+=uM.w*vec3(0.30,0.33,0.42); { float m=rvTall(d,1e4); c=mix(c,rvMc(d,m),min(m,0.92)); }
-      gl_FragColor=vec4(c,1.0); }`,{side:T.BackSide,depthWrite:false})); m.name='rvSky'; m.frustumCulled=false; m.renderOrder=-5; return m; }
+      c+=uM.w*vec3(0.30,0.33,0.42); { float m=vMs.y; c=mix(c,rvMc(d,m),min(m,0.92)); }
+      gl_FragColor=vec4(c,1.0); }`,{side:T.BackSide,depthWrite:false})); m.name='rvSky'; m.frustumCulled=false; m.renderOrder=6; return m; }
 
 /* — THE ART: five sheets, painted once a visit to her and let go when another course is built (rvFreeArt) — */
 let RV_ART=null;
@@ -68953,14 +68961,13 @@ function rvWaterGeo(){ const N=STEPS, F=RVF, P=[], A=[], E=[], I=[], fr=[0.3,0.6
     for(const k of ks){ const L=k*innerSign; P.push(s.p.x+s.n.x*L,F.wat(j,k)+0.05,s.p.z+s.n.z*L); A.push(k,F.arc[i],tn); E.push(k>0?e-k:o+k,fall*(1-0.75*(1-fSm(14,24,Math.abs(k))))); } }
   for(let i=0;i<N;i++) for(let k=0;k<NS-1;k++){ const a=i*NS+k; I.push(a,a+1,a+NS,a+1,a+NS+1,a+NS); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aS',new T.Float32BufferAttribute(A,3)); g.setAttribute('aE',new T.Float32BufferAttribute(E,2)); g.setIndex(I); return g; }
 function rvWaterMat(){ const q=RV_U, L=RVF.arc[STEPS], t=w=>L/Math.max(1,Math.round(L/w)); q.uLap.value=L; q.uTl.value[0].set(t(560),t(400),t(170)); q.uTl.value[1].set(t(64),t(7.4),Math.round(L/t(7.4)));
-  return rvMat('attribute vec3 aS; attribute vec2 aE; varying vec3 vS,vW; varying vec2 vE; void main(){ vS=aS; vE=aE; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',`
-    varying vec3 vS,vW; varying vec2 vE; uniform vec4 uRc[6];
+  return rvMat(RV_GV+'attribute vec3 aS; attribute vec2 aE; varying vec3 vS,vW; varying vec2 vE,vPk; uniform vec4 uRc[6]; uniform float uLap; void main(){ vS=aS; vE=aE; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vMs=rvAt(vW); float pack=0.0, part=1.0; for(int j=0;j<6;j++){ vec4 r=uRc[j]; float dk=aS.x-r.x, ds=aS.y-r.y; ds-=uLap*floor(ds/uLap+0.5); float b=-ds, wd=11.0+5.0*sin(b*0.09-uT*0.9); pack=max(pack,exp(-dk*dk*0.0050-ds*ds*0.0022)*r.w); part*=1.0-0.88*exp(-dk*dk/(wd*wd))*smoothstep(-26.0,-2.0,b)*(1.0-smoothstep(12.0,78.0,b))*r.w; } vPk=vec2(pack,part);      // (the mist: parted ahead of each of them, and closing behind, curling in from the sides)\n gl_Position=projectionMatrix*viewMatrix*w; }',RV_GX+`
+    varying vec3 vS,vW; varying vec2 vE,vPk; uniform vec4 uRc[6];
     // one fallen petal to a cell, or none: which, where in it, and turned how
     vec4 rvPetal(vec2 p,float cs,float n,float dens){ vec2 id=floor(p); id.y=mod(id.y,n); float h=rvH(id+3.7); if(h>dens) return vec4(0.0); vec2 f=fract(p)-0.5-(vec2(rvH(id+1.3),rvH(id+8.1))-0.5)*0.46; float a=rvH(id+5.9)*6.2832+uT*0.12*(rvH(id)-0.5), c=cos(a), s=sin(a); f=vec2(c*f.x-s*f.y,s*f.x+c*f.y)*cs; float r=0.75+0.55*rvH(id+2.2); f/=r; f.x+=0.18*f.y*f.y; float d=length(vec2(f.x*(1.55+0.55*f.y),f.y)); return vec4(1.0-smoothstep(0.86,1.0,d+0.4*fwidth(d)),rvH(id+6.6),step(0.0,f.x),f.y); }
-    void main(){ float k=vS.x, s=vS.y; vec3 V=cameraPosition-vW; float D=length(V); V/=D; float push=0.0, wake=0.0, pack=0.0, part=1.0;
-      for(int j=0;j<6;j++){ vec4 r=uRc[j]; float dk=k-r.x, ds=s-r.y; ds-=uLap*floor(ds/uLap+0.5); push+=dk/(abs(dk)+2.0)*exp(-dk*dk*0.011-ds*ds*0.0045)*8.0*r.w; pack=max(pack,exp(-dk*dk*0.0050-ds*ds*0.0022)*r.w); float b=-ds, a=abs(dk)-(2.6+3.4*sqrt(max(b,0.0)*0.22)), w=0.50*(1.0-0.6*smoothstep(6.0,40.0,b)); wake=max(wake,(1.0-smoothstep(0.0,w,abs(a)))*(1.0-smoothstep(8.0,30.0,b))*smoothstep(-5.0,2.0,b)*r.z);
-        // the mist: parted ahead of each of them, and closing behind, curling in from the sides
-        float wd=11.0+5.0*sin(b*0.09-uT*0.9), tr=exp(-dk*dk/(wd*wd))*smoothstep(-26.0,-2.0,b)*(1.0-smoothstep(12.0,78.0,b)); part*=1.0-0.88*tr*r.w; }
+    void main(){ float k=vS.x, s=vS.y; vec3 V=cameraPosition-vW; float D=length(V); V/=D; float push=0.0, wake=0.0, pack=vPk.x, part=vPk.y;
+      for(int j=0;j<6;j++){ vec4 r=uRc[j]; float dk=k-r.x, ds=s-r.y; ds-=uLap*floor(ds/uLap+0.5); push+=dk/(abs(dk)+2.0)*exp(-dk*dk*0.011-ds*ds*0.0045)*8.0*r.w; float b=-ds, a=abs(dk)-(2.6+3.4*sqrt(max(b,0.0)*0.22)), w=0.50*(1.0-0.6*smoothstep(6.0,40.0,b)); wake=max(wake,(1.0-smoothstep(0.0,w,abs(a)))*(1.0-smoothstep(8.0,30.0,b))*smoothstep(-5.0,2.0,b)*r.z);
+      }
       float calm=uCalm, near=1.0-smoothstep(34.0,118.0,D), kk=k-push, a=texture2D(tN,vec2(kk/66.0,(s-uT*(24.0-9.0*calm))/uTl[0].x)).r, b=texture2D(tN,vec2(kk/47.0+0.37,(s-uT*(36.0-14.0*calm))/uTl[0].y)).g, f=a*0.56+b*0.44;
       // three close tones, crisp beside you and slower with every length away
       vec3 c=mix(uW[0],mix(uW[0],uW[1],0.92-0.34*calm),rvF(0.44,f,D,0.10+0.05*calm)); c=mix(c,mix(uW[1],uW[2],0.74-0.38*calm),rvF(0.62,f,D,0.12+0.05*calm)*0.86);
@@ -68971,17 +68978,17 @@ function rvWaterMat(){ const q=RV_U, L=RVF.arc[STEPS], t=w=>L/Math.max(1,Math.ro
       // the banks, upside down in it
       float bk=1.0-smoothstep(-6.0,6.0,vE.x-7.0-(a-0.36)*30.0); c=mix(c,mix(uW[0],uL[0],0.55),bk*0.80*smoothstep(-1.0,0.5,side+0.6));
       // under the willows: black glass, and leaves of light on it
-      float n3=texture2D(tN,vec2(k/40.0+0.02*sin(uT*0.5),(s+4.0*sin(uT*0.31))/uTl[0].z)).r; c=mix(c,c*vec3(0.56,0.66,0.62),vS.z); c=mix(c,mix(uL[1],uL[2],0.72),smoothstep(0.64,0.84,n3+(b-0.5)*0.12)*uDap*vS.z*0.42);
+      float in3=step(0.02,vS.z), n3=texture2D(tN,mix(vec2(k/150.0+0.6,(s-uT*20.0)/uTl[0].y),vec2(k/40.0+0.02*sin(uT*0.5),(s+4.0*sin(uT*0.31))/uTl[0].z),in3)).r; c=mix(c,c*vec3(0.56,0.66,0.62),vS.z); c=mix(c,mix(uL[1],uL[2],0.72),smoothstep(0.64,0.84,n3+(b-0.5)*0.12)*uDap*vS.z*0.42);
       // the nearest ripples; the channel's edge, a loose pale thread; the lap at the bank
       float g=texture2D(tN,vec2(k/15.0,(s-uT*30.0)/uTl[1].x)).b; vec3 thr=mix(uW[2],uW[3],0.55); c=mix(c,thr,(1.0-rvS(0.007,abs(f-0.645)))*rvS(0.50,g)*near*(0.75-0.60*calm)*(1.0-0.5*vS.z));
       c=mix(c,thr,(1.0-rvF(0.36+0.6*g*g,abs(side),D,1.0))*rvF(0.42,g,D,0.3)*(0.66-0.22*calm)*(1.0-0.55*smoothstep(120.0,420.0,D)));
       float e=vE.x+(g-0.5)*2.6+0.5*sin(uT*1.1+s*0.11); c=mix(c,thr,(1.0-rvF(1.1,e,D,1.6))*(0.70-0.25*calm)*(1.0-0.7*smoothstep(100.0,360.0,D)));
       // the falls' white water
-      if(vE.y>0.01){ float w=texture2D(tN,vec2(k/20.0,(s+uT*40.0)/uTl[1].x)).g; c=mix(c,mix(uW[1],uW[2],0.8),rvF(1.02-0.56*vE.y,w+0.1,D,0.08)*0.8); c=mix(c,mix(uW[2],uW[3],0.75),rvF(1.10-0.56*vE.y,w+0.06,D,0.08)*0.92); }
+      float inF=step(0.01,vE.y); vec4 nF=texture2D(tN,mix(vec2(k/34.0,(s-uT*20.0)/uTl[1].x*0.5),vec2(k/20.0,(s+uT*40.0)/uTl[1].x),inF)); if(vE.y>0.01){ float w=nF.g; c=mix(c,mix(uW[1],uW[2],0.8),rvF(1.02-0.56*vE.y,w+0.1,D,0.08)*0.8); c=mix(c,mix(uW[2],uW[3],0.75),rvF(1.10-0.56*vE.y,w+0.06,D,0.08)*0.92); }
       // the sun on it, a narrow path of soft shards
-      vec2 vh=normalize(-V.xz+1e-5), sh2=normalize(uSun.xz+1e-5); float al=max(dot(vh,sh2),0.0), path=pow(al,90.0)*smoothstep(0.03,0.35,up)*uK4.w, gl=texture2D(tN,vec2(k/34.0,(s-uT*20.0)/uTl[1].x*0.5)).b*0.7+g*0.3; c=mix(c,uGl,rvF(0.98-0.46*path,gl+0.12,D,0.05)*smoothstep(0.02,0.12,path)*0.82*(1.0-0.6*vS.z)); c=mix(c,uGl,path*0.16);
+      vec2 vh=normalize(-V.xz+1e-5), sh2=normalize(uSun.xz+1e-5); float al=max(dot(vh,sh2),0.0), path=pow(al,90.0)*smoothstep(0.03,0.35,up)*uK4.w, gl=nF.b*0.7+g*0.3; c=mix(c,uGl,rvF(0.98-0.46*path,gl+0.12,D,0.05)*smoothstep(0.02,0.12,path)*0.82*(1.0-0.6*vS.z)); c=mix(c,uGl,path*0.16);
       // petals: they go down in shoals with open water between, stand off from the pack, and lose their edges further off
-      { float fw=max(fwidth(k),fwidth(s)); vec2 p=vec2(k,s-uT*20.0)/uTl[1].y; float sho=texture2D(tN,vec2(k/150.0+0.6,(s-uT*20.0)/uTl[0].y)).r, drift=smoothstep(0.66-0.34*uPet,0.86-0.24*uPet,sho), dn=(uPet*0.14+uPet*drift*1.15)*(1.0-0.96*pack)*smoothstep(12.0,36.0,D); vec4 q=rvPetal(p,uTl[1].y*0.44,uTl[1].z,dn); vec3 pc=q.y<0.4?mix(uL[2],vec3(1.0),0.80):q.y<0.75?vec3(1.0,0.66,0.72):vec3(0.92,0.38,0.50); pc=mix(pc*(0.88+0.12*q.z),c,0.16+0.30*smoothstep(50.0,190.0,D)); float fine=1.0-smoothstep(0.4,1.8,fw); c=mix(c,pc*uLp[0],q.x*fine*0.92); c=mix(c,mix(c,vec3(1.0,0.66,0.72)*uLp[0],0.5),(1.0-fine)*clamp(dn,0.0,1.0)*0.55); }
+      { float fw=max(fwidth(k),fwidth(s)); vec2 p=vec2(k,s-uT*20.0)/uTl[1].y; float sho=n3, drift=smoothstep(0.66-0.34*uPet,0.86-0.24*uPet,sho), dn=(uPet*0.14+uPet*drift*1.15)*(1.0-0.96*pack)*smoothstep(12.0,36.0,D); vec4 q=rvPetal(p,uTl[1].y*0.44,uTl[1].z,dn); vec3 pc=q.y<0.4?mix(uL[2],vec3(1.0),0.80):q.y<0.75?vec3(1.0,0.66,0.72):vec3(0.92,0.38,0.50); pc=mix(pc*(0.88+0.12*q.z),c,0.16+0.30*smoothstep(50.0,190.0,D)); float fine=1.0-smoothstep(0.4,1.8,fw); c=mix(c,pc*uLp[0],q.x*fine*0.92); c=mix(c,mix(c,vec3(1.0,0.66,0.72)*uLp[0],0.5),(1.0-fine)*clamp(dn,0.0,1.0)*0.55); }
       c=mix(c,mix(uW[1],uW[2],0.85),wake*0.50); c+=uM.w*vec3(0.07,0.08,0.11);
       c=rvAir(c,D*0.8); gl_FragColor=vec4(rvMist(c,vW,part),1.0); }`,{side:T.DoubleSide}); }
 // trout: a long shadow, swimming (aA.y: along him), drawn on the water a little darker than its deepest tone
@@ -68991,29 +68998,31 @@ function rvFish(n){ const m=new T.InstancedMesh(rvFishGeo(), rvMat('attribute ve
     'varying vec2 vF; varying vec3 vW; void main(){ vec3 c=mix(uW[0]*0.55,uL[3],0.35); c=mix(c,uW[1],0.5*(1.0-smoothstep(0.10,0.14,abs(vF.x)))*step(vF.y,0.82)); vec3 d=vW-cameraPosition; float D=length(d); d/=D; gl_FragColor=vec4(c,0.40*(1.0-vF.x*vF.x)*smoothstep(0.0,0.10,vF.y)*(1.0-smoothstep(70.0,150.0,D))*(1.0-rvTall(d,D))*(1.0-rvLow(vW,d,D,1.0))); }',{side:T.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}), n); m.frustumCulled=false; m.renderOrder=1; m.name='rvTrout'; return m; }
 
 /* — THE BANKS AND THE MEADOWS: a strip at the resolution the waterline needs, and a coarse grid beyond it, in tiles; one paint for both (aT: how far from the water) — */
-function rvLandMat(){ return rvMat('attribute float aT; varying float vT; varying vec3 vW; void main(){ vT=aT; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',`
+function rvLandMat(){ return rvMat(RV_GV+'attribute float aT; varying float vT; varying vec3 vW; void main(){ vT=aT; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vMs=rvAt(vW); gl_Position=projectionMatrix*viewMatrix*w; }',RV_GX+`
     varying float vT; varying vec3 vW;
     void main(){ vec4 m=texture2D(tLand,vW.xz/2900.0+0.5), n=texture2D(tN,vW.xz/130.0); float t=vT+(n.r-0.5)*7.0; vec3 c=m.r<0.26?mix(uL[1],uL[0],0.25):m.r<0.52?uL[1]:m.r<0.74?mix(uL[1],uL[2],0.55):m.r<0.90?uL[2]:mix(uF[0],uGl,0.35);
       c=mix(mix(uL[0],uL[1],0.25),c,rvS(0.10,m.g)); c=mix(c,mix(uL[1],uL[0],0.42),1.0-rvS(26.0,t)); c=mix(c,uL[1],(1.0-rvS(26.0,t))*rvS(0.60,n.g)); c=mix(uL[0],c,rvS(4.6,vT+(n.b-0.5)*3.0)); c=mix(mix(uL[3],uL[0],0.4),c,rvS(1.3,vT));
       c+=uM.w*vec3(0.12,0.15,0.18)*uL[2]; float D=length(vW-cameraPosition); c=mix(c,mix(uL[1],uL[0],0.35),smoothstep(120.0,460.0,D)*0.55); gl_FragColor=vec4(rvMist(rvAir(c,D),vW,1.0),1.0); }`,{side:T.DoubleSide}); }
-function rvLand(G,mat,ccx,ccz){ const F=RVF, N=STEPS, add=(P,A,I,nm)=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aT',new T.Float32BufferAttribute(A,1)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name=nm; G.add(m); return m; };
+function rvLand(G,mat,ccx,ccz){ const F=RVF, N=STEPS, add=(P,A,I,nm)=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aT',new T.Float32BufferAttribute(A,1)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name=nm; m.renderOrder=3; G.add(m); return m; };
   const ST=[-3,-0.4,1.2,2.8,7,13,20,27], NS=ST.length; for(const sd of [1,-1]) for(let c=0;c<14;c++){ const P=[],A=[],I=[], i0=c*50; for(let i=i0;i<=i0+50;i++){ const j=i%N, e=sd>0?F.ei[j]:F.eo[j]; ST.forEach((t,q)=>{ const [x,z]=F.at(j,sd*(e+t)), qn=F.near(x,z); P.push(x,F.H(x,z,qn)-(q===NS-1?6:0),z); A.push(Math.max(t<0?t:0,Math.min(t,qn.t+0.5))); }); } for(let i=0;i<50;i++) for(let k=0;k<NS-1;k++){ const a=i*NS+k; I.push(a,a+1,a+NS,a+1,a+NS+1,a+NS); } add(P,A,I,'rvBank'); }
   const K=16, TL=6, W=2760, D=W/(K*TL); for(let b=0;b<TL;b++) for(let a=0;a<TL;a++){ const P=[],A=[],I=[]; for(let v=0;v<=K;v++) for(let u=0;u<=K;u++){ const x=ccx-W/2+(a*K+u)*D, z=ccz-W/2+(b*K+v)*D, q=F.near(x,z); P.push(x,F.H(x,z,q)-(q.t<27?9*(1-fSm(20,27,q.t)):0),z); A.push(q.t); } for(let v=0;v<K;v++) for(let u=0;u<K;u++){ const p=v*(K+1)+u; I.push(p,p+K+1,p+1,p+1,p+K+1,p+K+2); } add(P,A,I,'rvMeadow'); } }
 
 /* — THE WALL OF GREEN: two cut ribbons down each bank, the nearer low and the farther tall, cut down where the road must be seen over them — */
-function rvHedgeMat(){ return rvMat('attribute vec3 aH; varying vec3 vH,vW; uniform float uT; void main(){ vH=aH; vec4 w=modelMatrix*vec4(position,1.0); w.xz+=vec2(sin(uT*0.7+w.x*0.02),cos(uT*0.6+w.z*0.02))*1.5*aH.y*aH.y; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',`
+function rvHedgeMat(){ return rvMat(RV_GV+'attribute vec3 aH; varying vec3 vH,vW; void main(){ vH=aH; vec4 w=modelMatrix*vec4(position,1.0); w.xz+=vec2(sin(uT*0.7+w.x*0.02),cos(uT*0.6+w.z*0.02))*1.5*aH.y*aH.y; vW=w.xyz; vMs=rvAt(vW); gl_Position=projectionMatrix*viewMatrix*w; }',RV_GX+`
     varying vec3 vH,vW; void main(){ vec3 m=texture2D(tHd,vH.xy).rgb; float a=rvS(0.5,m.r); if(a<0.5||vH.y>0.985) discard; float d=length(vW-cameraPosition); vec3 bk=mix(uL[0],uL[3],0.35*vH.z+0.30*(1.0-step(0.32,vH.y))), c=mix(bk,mix(uL[1],uL[0],0.30+0.10*vH.z),rvS(0.5,m.g)); float nr=1.0-smoothstep(70.0,230.0,d), vn=rvS(0.5,m.b)*(0.25+0.75*nr); c=mix(c,mix(uL[0],uL[1],0.30),(1.0-nr)*0.70); c=mix(c,m.g>0.5?mix(uL[2],vec3(1.0),0.70)*0.96:uL[3],vn);
       c+=uM.w*vec3(0.12,0.15,0.18)*uL[2]; gl_FragColor=vec4(rvMist(rvAir(c,d),vW,1.0),1.0); }`,{side:T.DoubleSide}); }
 function rvHedges(G,mat,lim){ const F=RVF, N=STEPS, L=F.arc[N], rep=Math.round(L/330); for(const [lay,off,h0,sk] of [[1,27,21,0.0],[0,70,37,0.43]]) for(const sd of [1,-1]){ const X=[],H=new Float32Array(N); for(let i=0;i<N;i++){ const e=sd>0?F.ei[i]:F.eo[i], rm=F.room(i,sd), k=Math.min(e+off+6*Math.sin(i*0.21+lay)+4*Math.sin(i*0.083),Math.max(e+16,rm)), [x,z]=F.at(i,sd*k), y=F.H(x,z)-1.5, tl=rvTun(i)&&lay?0:1; X.push([x,y,z]); H[i]=Math.max(0,Math.min(h0*(0.86+0.18*Math.sin(i*0.13+sd)),lim(x,z,10)-y-1))*tl; }
     const S=new Float32Array(N); for(let i=0;i<N;i++){ let m=1e9; for(let q=-2;q<=2;q++) m=Math.min(m,H[(i+q+N)%N]); S[i]=m<7?0:m; }
     for(let c=0;c<14;c++){ const P=[],A=[],I=[], i0=c*50; let any=false; for(let i=i0;i<=i0+50;i++){ const j=i%N, p=X[j], u=F.arc[i]/L*rep+sk; if(S[j]>0) any=true; P.push(p[0],p[1],p[2],p[0],p[1]+S[j],p[2]); A.push(u,0,lay,u,Math.max(0.2,Math.min(1,0.30+0.70*S[j]/h0)),lay); } if(!any) continue; for(let i=0;i<50;i++){ const a=i*2; if(S[(i0+i)%N]>0||S[(i0+i+1)%N]>0) I.push(a,a+2,a+1,a+1,a+2,a+3); }
-      const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aH',new T.Float32BufferAttribute(A,3)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name='rvHedge'; G.add(m); } } }
+      const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aH',new T.Float32BufferAttribute(A,3)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name='rvHedge'; m.renderOrder=4; G.add(m); } } }
 
 /* — ALL THAT GROWS AND ALL THAT IS BUILT: one material. aA: x across (-1..1), y along (0..1), z what it is, w how much the air moves it. aC its own colour, and how
      much of its own light it has. aB where on the lap it stands, and its own number. What it is: 0 stalk, 1 leaf, 2 petal, 3 a flower's eye, 4 bell, 5 bulrush, 6 a
      smooth body (three flat steps of light and a coloured edge), 7 plain colour, 8 timber and brick, 9 glass, 10 falling water, 11 wing, 12 willow curtain, 13 feathers, 14 foam, 15 a roof of
      leaves with the light through it, 16 weathered stone, 17 a tree far off — */
-function rvFloraMat(o){ return rvMat(`attribute vec4 aC,aA; attribute vec2 aB; varying vec4 vC,vA; varying vec3 vN,vW; varying float vWv,vP; uniform vec4 uM; uniform float uT,uPU,uN,uGust;
+/* Three of them, by what a pixel has to do: PLAIN, the most of it, asks for no texture and cuts nothing away; TEX, stone and leaf roof, reads the noise; CUT, falling water, curtains, foam and the
+   far trees, has holes in it. So a solid leaf does not pay for the holes in a willow, and a phone may leave out what stands behind it. */
+function rvFloraMat(cls){ return rvMat(RV_GV+`attribute vec4 aC,aA; attribute vec2 aB; varying vec4 vC,vA; varying vec3 vN,vW; varying float vWv,vP; uniform vec4 uM; uniform float uPU,uN,uGust;
     void main(){ vec3 p=position; vA=aA; vC=aC; vP=aB.y;
       #ifdef USE_INSTANCING
         mat4 im=modelMatrix*instanceMatrix;
@@ -69023,9 +69032,10 @@ function rvFloraMat(o){ return rvMat(`attribute vec4 aC,aA; attribute vec2 aB; v
       if(aA.z>10.5 && aA.z<11.5) p.y+=abs(p.x)*sin(uT*38.0+aB.y*9.0)*0.42;
       vec4 w=im*vec4(p,1.0); vN=mat3(im)*normal; float d=aB.x-uPU; d-=uN*floor(d/uN+0.5); vWv=uM.z*exp(-(d-uM.y)*(d-uM.y)*0.035);
       float ph=aB.y*6.2832+w.x*0.010, s=aA.w; if(s>0.0){ float q=exp(-(d+2.0)*(d+2.0)*0.05); w.x+=(sin(uT*0.9+ph)+uGust*(1.2+0.8*sin(uT*3.1+ph)))*s+sin(uT*7.0+ph)*q*s*0.8; w.z+=cos(uT*0.7+ph*1.6)*s*0.8+cos(uT*6.0+ph)*q*s*0.6; w.y-=vWv*s*0.6; }
-      vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,`
+      vW=w.xyz; vMs=rvAt(vW); gl_Position=projectionMatrix*viewMatrix*w; }`,`varying vec2 vMs;
     varying vec4 vC,vA; varying vec3 vN,vW; varying float vWv,vP; 
     void main(){ float k=vA.z, x=vA.x, t=vA.y, ax=abs(x), D=length(vW-cameraPosition), near=1.0-smoothstep(70.0,210.0,D), FK=1.0; vec3 V=(cameraPosition-vW)/D, N=normalize(vN); float nv=dot(N,V); bool back=nv<0.0; if(back) N=-N; float an=abs(nv), li=dot(N,uKey), gl=vC.a; vec3 col=vC.rgb, c=col;
+    #ifdef PLAIN
       if(k<0.5) c=mix(uL[0],uL[1],rvS(0.12,li));
       else if(k<1.5){ float lit=step(0.0,x*(vP>0.5?1.0:-1.0)); c=mix(uL[1],uL[2],lit); c=mix(mix(uL[0],uL[1],lit*0.8),c,rvS(0.20,t+0.10*ax)); float sv=abs(fract(t*5.0-ax*0.9)-0.5); c=mix(c,mix(uL[0],uL[1],lit*0.6),(1.0-rvS(0.045,sv))*step(ax,0.90)*near); c=mix(c,uL[3],(1.0-rvS(0.085,ax))*near); c=mix(c,mix(uL[1],uL[0],0.25),(1.0-near)*0.55); c*=1.0+0.25*vWv; }
       else if(k<2.5){ float pale=smoothstep(0.55,0.9,min(col.r,min(col.g,col.b))); vec3 deep=mix(col*vec3(0.66,0.42,0.74),mix(col,uLp[1],0.42),pale), lt=mix(col,vec3(1.0),0.40);
@@ -69037,17 +69047,22 @@ function rvFloraMat(o){ return rvMat(`attribute vec4 aC,aA; attribute vec2 aB; v
       else if(k<7.5) c=col*mix(vec3(1.0),uLp[0],0.6)*(1.0+gl*0.25);
       else if(k<8.5){ c=col*mix(uLp[1]*0.86,uLp[0],rvS(0.10,li)); c=mix(c,c*0.74,(1.0-rvS(0.055,abs(fract(t)-0.5)))*near); c=mix(c,c*0.74,(1.0-rvS(0.040,abs(fract(x+0.5*mod(floor(t+0.5),2.0))-0.5)))*near*gl); }
       else if(k<9.5){ c=mix(col,mix(col,vec3(1.0),0.5),rvS(0.45,t-0.35*ax)); c=mix(c,col*0.66,rvS(0.0,-x-0.30)*0.8); c*=0.96+0.16*uM.x; c=mix(c,uL[3],rvS(0.87,max(ax,abs(t*2.0-1.0)))); FK=0.6; }
-      else if(k<10.5){ float w=texture2D(tN,vec2(x*0.9+vP,t*0.55-uT*0.42)).r, w2=texture2D(tN,vec2(x*1.7+vP,t*0.8-uT*0.60)).g; c=mix(uW[1],uW[2],rvS(0.38,w)); c=mix(c,mix(uW[2],uW[3],0.62),rvS(0.50,w2)); c=mix(c,uW[3],rvS(0.60,w*0.55+w2*0.45)); c=mix(c,uW[3],rvS(0.90,1.0-t+(w-0.5)*0.24)); if(ax>0.90+(w2-0.5)*0.5) discard; }
       else if(k<11.5){ float v=abs(fract(t*6.0+ax*1.5)-0.5); c=mix(col,vec3(1.0),0.30+0.35*step(0.5,fract(t*3.0+ax*2.0))); c=mix(c,uL[3],max(rvS(0.84,abs(t*2.0-1.0)),(1.0-rvS(0.05,v))*0.8)); FK=0.6; }
-      else if(k<12.5){ float n=vC.a*60.0, q=x*n, id=floor(q), h=rvH(vec2(id,floor(vP*97.0))), ln=0.60+0.40*h, f=abs(fract(q+0.16*sin(t*5.0+h*30.0))-0.5), sg=fract(t*vC.r*20.0+h*7.0), w=(0.10+0.34*sin(3.1416*pow(sg,0.62)))*(1.0-0.55*t/ln); if(t>ln||f>w) discard; bool hf=fract(q+0.16*sin(t*5.0+h*30.0))>0.5; h=fract(h+floor(t*vC.r*20.0+h*7.0)*0.37); c=h<0.36?uL[1]:h<0.74?mix(uL[1],uL[2],0.62):uL[2]; c=mix(c,uL[0],rvS(0.5,1.0-t*2.6)*0.75); c=mix(c,mix(uL[1],uL[0],0.4),(1.0-near)*0.45); c=mix(c,mix(uL[2],uGl,0.5),step(0.90,h)); if(hf) c*=0.80; c*=1.0+0.25*vWv; }
-      else if(k<13.5){ vec3 s1=mix(uLp[1],vec3(0.92,0.95,1.0),0.42), s2=mix(uLp[1],vec3(1.0),0.10); c=mix(s1,col,rvS(0.16,li)); c=mix(c,s2,1.0-rvS(-0.42,li)); float sv=abs(fract(t*5.0)-0.5); c=mix(c,s1,(1.0-rvS(0.035,sv))*near*gl*0.8); c=mix(c,s2,(1.0-rvS(0.20,an))*0.8); c*=mix(vec3(1.0),uLp[0],0.6); }
-      else if(k>14.5&&k<15.5){ float w=texture2D(tN,vec2(x*0.42+vP,t*0.021)).r, w2=texture2D(tN,vec2(x*0.9+vP,t*0.055+0.3)).g; c=mix(uL[3],uL[0],smoothstep(0.30,0.55,w)); c=mix(c,uL[1],smoothstep(0.52,0.74,w2)*0.62); float lt=smoothstep(0.62,0.80,w*0.55+w2*0.45+0.05); c=mix(c,mix(uL[2],uGl,0.35),lt*0.62); }
-      else if(k>16.5){ c=mix(uL[0],uL[1],0.30+0.34*smoothstep(-0.2,0.5,li)); FK=1.0; if(x<-0.5){ float n=9.0, q=(x+2.0)*n, h=rvH(vec2(floor(q),floor(vP*97.0))); if(t>0.70+0.30*h||abs(fract(q)-0.5)>0.44-0.30*t) discard; c*=0.92+0.16*h; } }      // a tree far off: one tone and a half
-      else if(k>15.5){ // old stone: broad light, rain-stains down it, moss where the water sits, no line round anything
+      else { vec3 s1=mix(uLp[1],vec3(0.92,0.95,1.0),0.42), s2=mix(uLp[1],vec3(1.0),0.10); c=mix(s1,col,rvS(0.16,li)); c=mix(c,s2,1.0-rvS(-0.42,li)); float sv=abs(fract(t*5.0)-0.5); c=mix(c,s1,(1.0-rvS(0.035,sv))*near*gl*0.8); c=mix(c,s2,(1.0-rvS(0.20,an))*0.8); c*=mix(vec3(1.0),uLp[0],0.6); }
+    #endif
+    #ifdef TEX
+      if(k>15.5){ // old stone: broad light, rain-stains down it, moss where the water sits, no line round anything
         float w=texture2D(tN,vec2(vW.x*0.011+vW.z*0.009,vW.y*0.0032)).r, w2=texture2D(tN,vec2(vW.x*0.031-vW.z*0.027,vW.y*0.027)).g; c=mix(col*uLp[1]*0.66,col*mix(uLp[1],uLp[0],0.55)*0.92,smoothstep(-0.30,0.55,li)); c=mix(c,c*vec3(0.70,0.74,0.72),smoothstep(0.52,0.66,w)*0.7); vec3 ms=mix(uL[1],uL[2],0.22)*vec3(0.86,0.80,0.72); c=mix(c,mix(ms*0.70,ms,smoothstep(-0.1,0.5,li)),smoothstep(0.44,0.62,N.y*0.62*step(0.02,gl)+w2*0.55+(gl-0.10)*0.38)*0.92); }
+      else { float w=texture2D(tN,vec2(x*0.42+vP,t*0.021)).r, w2=texture2D(tN,vec2(x*0.9+vP,t*0.055+0.3)).g; c=mix(uL[3],uL[0],smoothstep(0.30,0.55,w)); c=mix(c,uL[1],smoothstep(0.52,0.74,w2)*0.62); float lt=smoothstep(0.62,0.80,w*0.55+w2*0.45+0.05); c=mix(c,mix(uL[2],uGl,0.35),lt*0.62); }
+    #endif
+    #ifdef CUT
+      if(k<10.5){ float w=texture2D(tN,vec2(x*0.9+vP,t*0.55-uT*0.42)).r, w2=texture2D(tN,vec2(x*1.7+vP,t*0.8-uT*0.60)).g; c=mix(uW[1],uW[2],rvS(0.38,w)); c=mix(c,mix(uW[2],uW[3],0.62),rvS(0.50,w2)); c=mix(c,uW[3],rvS(0.60,w*0.55+w2*0.45)); c=mix(c,uW[3],rvS(0.90,1.0-t+(w-0.5)*0.24)); if(ax>0.90+(w2-0.5)*0.5) discard; }
+      else if(k<12.5){ float n=vC.a*60.0, q=x*n, id=floor(q), h=rvH(vec2(id,floor(vP*97.0))), ln=0.60+0.40*h, f=abs(fract(q+0.16*sin(t*5.0+h*30.0))-0.5), sg=fract(t*vC.r*20.0+h*7.0), w=(0.10+0.34*sin(3.1416*pow(sg,0.62)))*(1.0-0.55*t/ln); if(t>ln||f>w) discard; bool hf=fract(q+0.16*sin(t*5.0+h*30.0))>0.5; h=fract(h+floor(t*vC.r*20.0+h*7.0)*0.37); c=h<0.36?uL[1]:h<0.74?mix(uL[1],uL[2],0.62):uL[2]; c=mix(c,uL[0],rvS(0.5,1.0-t*2.6)*0.75); c=mix(c,mix(uL[1],uL[0],0.4),(1.0-near)*0.45); c=mix(c,mix(uL[2],uGl,0.5),step(0.90,h)); if(hf) c*=0.80; c*=1.0+0.25*vWv; }
+      else if(k>16.5){ c=mix(uL[0],uL[1],0.30+0.34*smoothstep(-0.2,0.5,li)); FK=1.0; if(x<-0.5){ float n=9.0, q=(x+2.0)*n, h=rvH(vec2(floor(q),floor(vP*97.0))); if(t>0.70+0.30*h||abs(fract(q)-0.5)>0.44-0.30*t) discard; c*=0.92+0.16*h; } }      // a tree far off: one tone and a half
       else { float w=texture2D(tN,vec2(x*0.8+vP,t*0.30-uT*0.16)).r; if(abs(t-0.55-(w-0.5)*0.55)>0.13+0.10*sin(uT*1.1+x*9.0)*step(0.5,w)) discard; c=mix(uW[2],uW[3],0.5); }
+    #endif
       if(k>5.5) c+=uM.w*vec3(0.10,0.12,0.16)*col; else c+=uM.w*0.22*c;
-      c=mix(c,rvAir(c,D),mix(1.0,FK,near)); { vec3 d=-V; float a=rvLow(vW,d,D,1.0), b=rvTall(d,D)*(k>1.5&&k<4.5?0.92:1.0), m=1.0-(1.0-a*0.80)*(1.0-b); c=mix(c,rvMc(d,m),min(m,0.88)); } gl_FragColor=vec4(c,1.0); }`,Object.assign({side:T.DoubleSide},o||{})); }
+      c=mix(c,rvAir(c,D),mix(1.0,FK,near)); { float m=1.0-(1.0-vMs.x*0.80)*(1.0-vMs.y*(k>1.5&&k<4.5?0.92:1.0)); c=mix(c,rvMc(-V,m),min(m,0.88)); } gl_FragColor=vec4(c,1.0); }`,{side:T.DoubleSide,defines:{[cls]:1}}); }
 /* — SHAPES. A bag with a place to stand: x to the right of whoever comes up the river, y up, z toward them. Buckets by stretches of the lap, each one draw. — */
 const RV_RUN=20;
 function rvBag(run){ const B={ m:new Map(), b:null, i:0, ph:0, o:[0,0,0], r:[1,0], f:[0,1], s:1, L:[0,0], run:run||RV_RUN,
@@ -69066,8 +69081,11 @@ function rvBag(run){ const B={ m:new Map(), b:null, i:0, ph:0, o:[0,0,0], r:[1,0
   box(x,y,z,sx,sy,sz,c,k,g,ry){ const h=[sx/2,sy/2,sz/2], C=Math.cos(ry||0), S=Math.sin(ry||0), P=(a,b,d)=>[x+(a*h[0])*C+(d*h[2])*S,y+b*h[1],z-(a*h[0])*S+(d*h[2])*C], u=Math.max(1,Math.round(sy/6)), q=(p,n,w)=>B.quad(p,[n[0]*C+n[2]*S,n[1],-n[0]*S+n[2]*C],c,k,[[0,0],[Math.max(1,Math.round(w/9)),0],[Math.max(1,Math.round(w/9)),u],[0,u]],g); q([P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1)],[0,0,1],sx); q([P(1,-1,-1),P(-1,-1,-1),P(-1,1,-1),P(1,1,-1)],[0,0,-1],sx); q([P(1,-1,1),P(1,-1,-1),P(1,1,-1),P(1,1,1)],[1,0,0],sz); q([P(-1,-1,-1),P(-1,-1,1),P(-1,1,1),P(-1,1,-1)],[-1,0,0],sz); q([P(-1,1,1),P(1,1,1),P(1,1,-1),P(-1,1,-1)],[0,1,0],sx); q([P(-1,-1,-1),P(1,-1,-1),P(1,-1,1),P(-1,-1,1)],[0,-1,0],sx); return B; } }; return B; }
 function rvGeo(b){ const g=new T.BufferGeometry(), n=b.n, N8=new Int8Array(n*4), C8=new Uint8Array(n*4); for(let i=0;i<n;i++){ const x=b.N[i*3],y=b.N[i*3+1],z=b.N[i*3+2],l=(Math.hypot(x,y,z)||1)/127; N8[i*4]=x/l; N8[i*4+1]=y/l; N8[i*4+2]=z/l; for(let q=0;q<4;q++) C8[i*4+q]=Math.max(0,Math.min(255,Math.round(b.C[i*4+q]*255))); }
   g.setAttribute('position',new T.Float32BufferAttribute(b.P,3)); g.setAttribute('normal',new T.BufferAttribute(N8,4,true)); g.setAttribute('aC',new T.BufferAttribute(C8,4,true)); g.setAttribute('aA',new T.Float32BufferAttribute(b.A,4)); g.setAttribute('aB',new T.Float32BufferAttribute(b.E,2)); g.setIndex(b.I); g.computeBoundingSphere(); g.boundingSphere.radius+=6; return g; }
-function rvFlush(B,mat,name,G,list){ let n=0; for(const [k,b] of B.m){ if(!b.n) continue; const m=new T.Mesh(rvGeo(b),mat); m.name=name; m.userData.at=(k+0.5)*B.run; G.add(m); if(list) list.push(m); n+=b.I.length/3; } return n; }
-const rvOne=(B,mat,name,G)=>{ const b=B.m.values().next().value, m=new T.Mesh(rvGeo(b),mat); m.name=name; if(G) G.add(m); return m; };
+// a bag's shapes, sorted into the three materials (mats: PLAIN, TEX, CUT), each one draw off the same corners; and in the order they are come to down the river, so what is near is drawn before what it hides
+const rvCls=k=>k===15||k===16?1:k===10||k===12||k===14||k===17?2:0;
+function rvParts(b,mats,name){ const g0=rvGeo(b), I=b.I, L=[[],[],[]], E=b.E; for(let t=0;t<I.length;t+=3) L[rvCls(b.A[I[t]*4+2])].push([E[I[t]*2],I[t],I[t+1],I[t+2]]); const at=L[0].concat(L[1],L[2]), lo=Math.min(...[0].concat(at.length?[at[0][0]]:[])); return L.map((l,c)=>{ if(!l.length) return null; l.sort((p,q)=>p[0]-q[0]); const g=new T.BufferGeometry(); for(const n in g0.attributes) g.setAttribute(n,g0.attributes[n]); const ix=[]; for(const p of l) ix.push(p[1],p[2],p[3]); g.setIndex(ix); g.boundingSphere=g0.boundingSphere.clone(); const m=new T.Mesh(g,mats[c]); m.name=name; m.renderOrder=c===2?3:1; return m; }).filter(Boolean); }
+function rvFlush(B,mats,name,G,list){ let n=0; for(const [k,b] of B.m){ if(!b.n) continue; for(const m of rvParts(b,mats,name)){ m.userData.at=(k+0.5)*B.run; G.add(m); if(list) list.push(m); } n+=b.I.length/3; } return n; }
+const rvOne=(B,mats,name,G)=>{ const p=rvParts(B.m.values().next().value,mats,name), m=p[0]; for(let k=1;k<p.length;k++) m.add(p[k]); if(G) G.add(m); return m; };
 const rvUn=(x,y,z)=>{ const l=Math.hypot(x,y,z)||1; return [x/l,y/l,z/l]; };
 const RV_WH=[1,1,1], RV_GN=[0.2,0.6,0.2];
 
@@ -69215,9 +69233,9 @@ function rvFoam(B,r,w,y){ const n=18, b0=B.b.n; for(let k=0;k<=n;k++){ const a=k
 /* — BUILT. In one piece, at the end of the shared build (see the head of the kit). — */
 function rvDress(){ const G=trackGroup, N=STEPS, P={river:true,lt:null,seen:'',lap:0,hr:0,tun:0,lvl:0.5,burst:0,cull:[],row:new Array(RV_ROW[0].length),gust:0,bolt:-9,wt:-9,wn:null,whl:0,pk:0}; let ccx=0,ccz=0; for(const s of SAMP){ ccx+=s.p.x; ccz+=s.p.z; } ccx/=N; ccz/=N;
   if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false; TRACK_PULSE.motes=null; rvArt(); rvField(ccx,ccz); if(RV_U.tMs.value) RV_U.tMs.value.dispose(); RV_U.tMs.value=rvMistMap(ccx,ccz); const lim=rvSight(), W=new T.Group(); W.name='rvRiver'; G.add(W);
-  { const r=G.getObjectByName('road'); if(r){ const og=r.geometry, om=r.material; r.geometry=rvWaterGeo(); r.material=rvWaterMat(); r.renderOrder=-1; P.water=r.material; og.dispose(); if(om.map) om.map.dispose(); om.dispose(); } }
+  { const r=G.getObjectByName('road'); if(r){ const og=r.geometry, om=r.material; r.geometry=rvWaterGeo(); r.material=rvWaterMat(); r.renderOrder=2; P.water=r.material; og.dispose(); if(om.map) om.map.dispose(); om.dispose(); } }
   rvLand(W,rvLandMat(),ccx,ccz); rvHedges(W,rvHedgeMat(),lim);
-  const mat=rvFloraMat(), B=rvBag(), B2=rvBag(), B3=rvBag(70); rvPlant(B,lim); rvBridge(B3,W); rvLine(B3); rvFalls(B3); rvMill(B3); rvChurch(B3); rvWillows(B2,B2); if(RV_GODS) rvLids(B2); rvFarTrees(B2,lim); P.tris=rvFlush(B,mat,'rvFlora',W,P.cull)+rvFlush(B2,mat,'rvWood',W,P.cull)+rvFlush(B3,mat,'rvBuilt',W,P.cull);
+  const mat=['PLAIN','TEX','CUT'].map(rvFloraMat), B=rvBag(), B2=rvBag(), B3=rvBag(70); rvPlant(B,lim); rvBridge(B3,W); rvLine(B3); rvFalls(B3); rvMill(B3); rvChurch(B3); rvWillows(B2,B2); if(RV_GODS) rvLids(B2); rvFarTrees(B2,lim); P.tris=rvFlush(B,mat,'rvFlora',W,P.cull)+rvFlush(B2,mat,'rvWood',W,P.cull)+rvFlush(B3,mat,'rvBuilt',W,P.cull);
   P.mat=mat; W.add(P.shafts=rvShafts());
   // the wheels on their shaft
   P.wheels=[[-60,49,12],[43,40,12]].map(([x,r,w])=>{ const s=SAMP[RV_MILL], m=rvWheel(r,w,mat); m.position.set(s.p.x-s.t.z*x,s.p.y+40,s.p.z+s.t.x*x); m.rotation.y=Math.atan2(-s.t.x,-s.t.z); W.add(m); P.cull.push(m); return m; });
@@ -69227,16 +69245,16 @@ function rvDress(){ const G=trackGroup, N=STEPS, P={river:true,lt:null,seen:'',l
     return o; });
   P.bell=rvBell(mat); { const s=SAMP[RV_CHURCH]; P.bell.position.set(s.p.x-s.t.z*-9,s.p.y+124,s.p.z+s.t.x*-9); P.bell.rotation.order='YXZ'; P.bell.rotation.y=Math.atan2(-s.t.x,-s.t.z); W.add(P.bell); P.cull.push(P.bell); }
   // swans under way, and the boat
-  { const m=new T.InstancedMesh(rvSwan(),mat,6); m.name='rvSwans'; m.frustumCulled=false; W.add(m); P.swans=m; P.sw=[[494,92,1.05,0.0],[508,-80,0.95,0.4],[524,96,1.2,0.7],[536,-82,1.0,0.2],[549,90,0.95,0.9],[503,112,0.7,0.5]]; }
+  { const m=new T.InstancedMesh(rvSwan(),mat[0],6); m.name='rvSwans'; m.frustumCulled=false; W.add(m); P.swans=m; P.sw=[[494,92,1.05,0.0],[508,-80,0.95,0.4],[524,96,1.2,0.7],[536,-82,1.0,0.2],[549,90,0.95,0.9],[503,112,0.7,0.5]]; }
   P.boat=rvBoat(mat); W.add(P.boat);
-  { const m=new T.InstancedMesh(rvDragonGeo(),mat,8); m.name='rvDragonflies'; m.frustumCulled=false; W.add(m); P.drag=m; P.dg=[[40,60,30,0.9],[50,-40,46,1.0],[62,64,34,0.9],[690,62,32,1.0],[156,-44,50,1.0],[288,66,30,1],[582,60,36,1.0],[660,-44,48,1.1]]; }
+  { const m=new T.InstancedMesh(rvDragonGeo(),mat[0],8); m.name='rvDragonflies'; m.frustumCulled=false; W.add(m); P.drag=m; P.dg=[[40,60,30,0.9],[50,-40,46,1.0],[62,64,34,0.9],[690,62,32,1.0],[156,-44,50,1.0],[288,66,30,1],[582,60,36,1.0],[660,-44,48,1.1]]; }
   P.fish=rvFish(3); W.add(P.fish); P.king=rvFisher(mat); P.streak=rvStreak(); W.add(P.king,P.streak); P.petals=rvAirMesh(false); P.rain=rvAirMesh(true); W.add(P.petals,P.rain);
   // the ramp, the pads, what the shared builder glows
   for(const o of G.children){ if(o.isGroup && o!==W) for(const c of o.children){ const g=c.isMesh && c.geometry && c.geometry.parameters; if(!g) continue; if(g.depth===12 && g.height===4.5){ c.material.dispose(); c.material=new T.MeshLambertMaterial({color:ophLin(0xB4703A), emissive:ophLin(0x2a1408)}); } else if(c.material.map===TEX_JUMP){ c.material.blending=T.NormalBlending; c.material.color.copy(ophLin(0xFFF3C4)); c.material.opacity=0.95; } }
     else if(o.isMesh && o.material && o.material.map===TEX_PAD){ o.material.blending=T.NormalBlending; o.material.color.copy(ophLin(0xFFD23A)); } else if(o.isSprite) o.material.opacity*=0.35; }
   // the posies you may swim through: one draw for them all
   if(breakables.length){ const b=rvBag(9999); b.put(0,0,0,0,0,1,1); b.rd=null; const C=[[1,1,1],[0.96,0.16,0.10],[0.55,0.22,0.92]]; for(let k=0;k<3;k++){ const a=k*2.1+0.5; b.ph=k*0.31; rvBloom(b,[Math.cos(a)*2.5,0.9+k*0.5,Math.sin(a)*2.5],[Math.cos(a)*0.25,1,Math.sin(a)*0.25],k?5:12,3.9,k?2.2:0.8,0.35,0.05,C[k],k===1?[0.1,0.04,0.08]:[1,0.76,0.08],1.1,0,{sg:2}); b.pet([Math.cos(a)*1.5,0.3,Math.sin(a)*1.5],[Math.cos(a+1),0,Math.sin(a+1)],[0,1,0],6,1.9,0.1,-0.05,1,RV_GN,{sg:2}); }
-    const m=new T.InstancedMesh(rvGeo(b.m.values().next().value),mat,breakables.length); m.name='rvPosies'; m.frustumCulled=false; W.add(m); P.smash={m,gone:-1,d:new T.Object3D(),list:breakables.map((q,i)=>{ for(const c of [...q.mesh.children]){ q.mesh.remove(c); if(c.children[0] && c.children[0].geometry) c.children[0].geometry.dispose(); if(c.geometry) c.geometry.dispose(); if(c.material && c.material.dispose) c.material.dispose(); } return {b:q,x:q.x,y:q.y-0.2,z:q.z,r:i*2.1}; })}; }
+    const m=new T.InstancedMesh(rvGeo(b.m.values().next().value),mat[0],breakables.length); m.name='rvPosies'; m.frustumCulled=false; W.add(m); P.smash={m,gone:-1,d:new T.Object3D(),list:breakables.map((q,i)=>{ for(const c of [...q.mesh.children]){ q.mesh.remove(c); if(c.children[0] && c.children[0].geometry) c.children[0].geometry.dispose(); if(c.geometry) c.geometry.dispose(); if(c.material && c.material.dispose) c.material.dispose(); } return {b:q,x:q.x,y:q.y-0.2,z:q.z,r:i*2.1}; })}; }
   skyDome=rvSky(); G.add(skyDome); P.sky=skyDome; groundPlane.visible=false; flesh.intensity=0;
   // which way the sun stands in each reach
   P.az=RV_CH.map(c=>{ const s=SAMP[((c.sun[0]%N)+N)%N]; return Math.atan2(s.t.z,s.t.x)+c.sun[1]*0.0174533; });
