@@ -39,7 +39,8 @@ sounds to judge, not code.
   year's popular culture and for lines from its pictures and shows; the limits below are Claude's
   reading of that, and his to change):
   - Stars of pictures, music, sport and flying may be named in people's talk. Office-holders,
-    racketeers and people of business are not named, nor is any company or its goods.
+    racketeers and people of business are not named, nor is any company or its goods. One exception, by the
+    steward's word (2026-12-22): the birds may say Monopoly in their talk; no sign, title or picture may.
   - A line of a song, a picture or a show is quoted only from a work published in 1930 or earlier
     (out of copyright in the United States), word for word as its research record has it. In 1989
     and today, works are named and talked about but never quoted.
@@ -62,7 +63,11 @@ sounds to judge, not code.
 ## Branches and going live
 
 - Work on the session's own working branch. No pull requests unless he asks.
-- main is the live game. Push to main only when he says so, each time, and then: fetch main and
-  check the work already contains it; check that main's `index.html` is unchanged; rebuild, run
-  the checks and confirm a clean tree; push the commit to main; then check that the live page
-  matches the build and that it loads and plays.
+- main is the live game. Push to main only when he says so, each time.
+- **Keep the racing game out of it** ("Dont combine sperm racer with Atlantic city game", 2026-12-22). The
+  two share a repository, and other sessions push the racing game to main all day. Do not merge main into
+  this work, and do not take its new `index.html`: `build.py` draws with the engine at `ENGINE`, one fixed
+  commit. To go live: fetch main; in a separate worktree at origin/main cherry-pick this work's own commits;
+  check that nothing outside `tools/atlantic-city/`, `atlantic-city.html`, `ac-edition.json`, `ac-voices/`
+  and `ac-music/` differs from main; run the checks there; push that to main (if main has moved, do it again on the new main);
+  then check that the live page matches the build and that it loads and plays.

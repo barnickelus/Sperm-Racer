@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """Build Atlantic City as a game of its own: atlantic-city.html.
 
-The page is the race game's engine (index.html as it stands on main: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
+The page is the race game's engine (index.html as it stood at one commit, ENGINE below: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
 with the world spliced in and switched to its own start: a cover card, no races, no race menus.
 
     python3 tools/atlantic-city/build.py [path/to/index.html] [out.html]
 
-With no arguments it takes index.html as it stands on origin/main and writes atlantic-city.html at the top of the repo.
-The race game's own index.html never holds the world: the two are separate games that share an engine.
+With no arguments it takes that index.html and writes atlantic-city.html at the top of the repo.
+The two are separate games (the steward, 2026-12-22: "Dont combine sperm racer with Atlantic city game"). The race game's own
+index.html never holds the world, and what is changed in the race game does not come into this page: the engine stays as it was
+at ENGINE until somebody has a reason to move it, for this game's sake, and tests it.
 
 The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order. g6_mapdata.js is made by
 make_map.py, and g8_landdata.js by make_land.py, from OpenStreetMap data (see their headers); never edit them by hand.
 """
 import hashlib, json, pathlib, re, subprocess, sys
+
+ENGINE = '861c2273ab36a3eb4a6cb574108153554dd59a0b'   # (the commit whose index.html this game is drawn with)
 
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
@@ -22,8 +26,11 @@ parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_ev
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
-else:   # main's index.html (the engine as it is live)
-    s = subprocess.run(['git', 'show', 'origin/main:index.html'], cwd=repo, capture_output=True, text=True, check=True).stdout
+else:
+    show = ['git', 'show', ENGINE + ':index.html']
+    if subprocess.run(show, cwd=repo, capture_output=True).returncode:   # (a shallow copy of the repository may not hold it yet)
+        subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', ENGINE], cwd=repo, check=True)
+    s = subprocess.run(show, cwd=repo, capture_output=True, text=True, check=True).stdout
 if '/* ACW:BEGIN */' in s:
     sys.exit('the engine page already holds the world: build from the race game alone')
 

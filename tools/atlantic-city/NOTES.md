@@ -9,7 +9,10 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
 
-Done (on the branch; **not on main** until he says so)
+Done (put on main at his word, "Push live")
+- "Monopoly game by name if legally allowed": the birds say it now, 12 lines recorded again (`HISTORY.md`, "Its name"). Only in talk; `check-birds.mjs` holds that.
+- "Dont combine sperm racer with Atlantic city game": every build used to take the racing game's newest `index.html` as its engine, so its changes
+  came along. The engine is now fixed at one commit (`ENGINE` in `build.py`), and going live no longer merges main (`CLAUDE.md`, "Branches and going live").
 - "I can never tell which way the triangle is pointing": the arrow to the next errand is an arrow now, with a shaft and a notched tail.
 - "Keep developing their backstories of 1989 and why they want to own the city": five stories in chapters, the news of that summer, and places and streets
   pointed out with a gold mark over them (`g_tour_lines.js`, `g_mind.js`; sources in `HISTORY.md`, "What the birds know"). 357 new recordings.
@@ -29,7 +32,7 @@ Learned
   With the crowd parting for the tram instead it is 5.8%. A fix for one overlap can make another: measure both.
 
 Open
-- To hear from him: the family stories (Claude's inventions), and whether "that board game" should be called by its name.
+- To hear from him: the family stories (Claude's inventions).
 - Three reference pictures came with his message of 20 December (a portrait with poppies, line drawings, a Mucha panel); the message of 22 December that
   mentions pictures carried none. Ask whether the three are the ones he meant.
 - Cars and people crossing the avenues do not yet wait for each other.
