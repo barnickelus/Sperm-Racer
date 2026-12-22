@@ -92578,7 +92578,7 @@ function tnyHairGeos(){ return tonyKeep('tnyHair', ()=>{
   const grad=(x,y,z)=>{ const a=tnyField(C,x+e,y-e,z-e), b=tnyField(C,x-e,y-e,z+e), c=tnyField(C,x-e,y+e,z-e), d=tnyField(C,x+e,y+e,z+e); G[0]=a-b-c+d; G[1]=-a-b+c+d; G[2]=-a+b-c+d; const l=Math.hypot(G[0],G[1],G[2])||1; G[0]/=l; G[1]/=l; G[2]/=l; };
   C.forEach(({cv,a},li)=>{ const v0=pos.length/3;
     for(let i=0;i<=TNY_HN;i++){ const u=i/TNY_HN, k=i*5, tg=cv.getTangent(u);
-      for(let j=0;j<=TNY_HR;j++){ const th=j/TNY_HR*Math.PI*2, sx=Math.sin(th), cz=Math.cos(th); let x=a[k]+a[k+3]*sx, y=a[k+1], z=a[k+2]+a[k+4]*cz, nx=sx, ny=0, nz=cz;
+      for(let j=0;j<=TNY_HR;j++){ const th=j/TNY_HR*Math.PI*2, sx=Math.sin(th), cz=Math.cos(th); let x=a[k]+(i<TNY_HN ? a[k+3]*sx : 0), y=a[k+1], z=a[k+2]+(i<TNY_HN ? a[k+4]*cz : 0), nx=sx, ny=0, nz=cz;
         if(i<TNY_HN){ let f=tnyField(C,x,y,z); if(f>-0.5){ for(let n=0;n<3;n++){ grad(x,y,z); x-=G[0]*f*0.9; z-=G[2]*f*0.9; f=tnyField(C,x,y,z); } grad(x,y,z); nx=G[0]; ny=G[1]; nz=G[2]; } }
         else { nx=nx*0.35+tg.x; ny=tg.y; nz=nz*0.35+tg.z; const l=Math.hypot(nx,ny,nz); nx/=l; ny/=l; nz/=l; }
         pos.push(x,y,z); nor.push(nx,ny,nz); tan.push(tg.x,tg.y,tg.z); { const bx=sx/Math.max(0.05,a[k+3]), bz=cz/Math.max(0.05,a[k+4]), l=Math.hypot(bx,bz)||1; bn.push(bx/l,0,bz/l); } hx.push(u, th, (y-HEAD_CY)/7.75); fx.push(Math.pow(Math.max(0,Math.min(1,(y-HEAD_CY-1.9)/5.8)),1.15)); } }
@@ -92669,7 +92669,7 @@ function tnyPaint(g, lin){ kitPaint(g, lin, '#e09a58', '#9a4a1c', '#7a3414'); }
    aQ: the angle round him from the top, v down the cloth, how far behind the neckline, z at rest. aRp, aRn: the resting point and
    normal, for the head's own squash and the look back's ball (what is under the straps is the back of the skull). */
 const TNY_T={ NU:48, NV:13, sh:1.22, zs:-3.5, back:1.35, chest:1.35, hem:-9.0, aA:1.58, aZ:-5.05, aX:0.82, aY:0.66, R:2.0 };
-const tnyNeck=A=>{ const a=Math.abs(A), K=TNY_T; return K.zs-(a<K.sh ? K.back*(1+Math.cos(Math.PI*a/K.sh))/2 : K.chest*(1-Math.cos(Math.PI*(a-K.sh)/(Math.PI-K.sh)))/2); };
+const tnyNeck=A=>{ const a=Math.abs(A), K=TNY_T; return K.zs-(a<K.sh ? K.back*(1+Math.cos(Math.PI*a/K.sh))/2 : K.chest*Math.pow((a-K.sh)/(Math.PI-K.sh),2.6)); };
 const tnyTankOff=(v,A)=>{ const a=Math.abs(A); return 0.15+0.2*Math.pow(Math.sin(Math.PI*Math.min(1,v*0.9)),0.8)+0.2*Math.exp(-Math.pow((a-1.3)/0.55,2)-Math.pow((v-0.42)/0.24,2))+0.3*tnySm(0.55,1,v)+0.07*tnySm(0.6,1,v)*Math.sin(A*6+0.6); };
 function tnyTankGeo(FK){ return tonyKeep('tnyTank'+(FK.neck ? FK.neck.join('_') : 'n')+'_'+FK.k, ()=>{
   const K=TNY_T, pos=[], aq=[], idx=[];
