@@ -101624,9 +101624,9 @@ function ppDress(g, K, X){
   D.arm.geometry=tonyKeep('ppArm', ()=>{ const q=D.arm.geometry.clone(), c=q.attributes.color, a=dbLin('#2e4f80'), b=dbLin('#8cbcea'), A=dbLin('#6a1fb0'), Bb=dbLin(PP_C.gold); q.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),12); for(let i=0;i<c.count;i++){ const x=c.getX(i), y=c.getY(i), z=c.getZ(i); if(Math.abs(x-a.r)+Math.abs(y-a.g)+Math.abs(z-a.b)<0.01) c.setXYZ(i,A.r,A.g,A.b); else if(Math.abs(x-b.r)+Math.abs(y-b.g)+Math.abs(z-b.b)<0.01) c.setXYZ(i,Bb.r,Bb.g,Bb.b); } return q; });
   const head=new T.Mesh(ppHeadGeo(), ppMat(UD)); head.name='pp-hair'; head.frustumCulled=false; rig.add(head); UD.uKn.value.copy(PP_KNOT);
   const dk=new T.Mesh(ppDeckGeo(), ppMat(UD)); dk.name='pp-deck'; dk.userData.stageFree=true; dk.frustumCulled=false; dk.position.set(0,HEAD_CY,PP_DK.z); g.add(bodyPart(dk));   // (it bends with his spine, so the tail always comes out of the collar)
-  const st=new T.Object3D(); st.name='pp-state'; g.add(bodyPart(st));   // (a probe, for a tool to read: the lean, the brake lamps, how far the hanging wheel hangs)
+  const st=new T.Object3D(); st.name='pp-state'; g.add(bodyPart(st)); const ln=new T.Object3D(); g.add(bodyPart(ln)); (g.userData.motionProbes||(g.userData.motionProbes=[])).push(['lean',ln,'pos']);   // (a probe, for a tool to read: the lean, the brake lamps, how far the hanging wheel hangs)
   const F=PP_FOOT; if(F){ ud.foot=F[0]; ud.nose=F[1]; ud.under=F[2]; }   // (what the race measures of him is the first cut's, to the tenth)
-  S.pp={ U, UD, st, rl:0, rlV:0, tp:0, pt:0, ptV:0, yr:0, hdP:null, spP:0, br:0, brV:0, wa:0, hg:0, hgV:0, ly:0, lyV:0, sec:null, pBar:null };
+  S.pp={ U, UD, st, lean:ln, rl:0, rlV:0, tp:0, pt:0, ptV:0, yr:0, hdP:null, spP:0, br:0, brV:0, wa:0, hg:0, hgV:0, ly:0, lyV:0, sec:null, pBar:null };
   ppTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 const PP_FOOT=[3.7,5.7,1.43];
@@ -101654,7 +101654,8 @@ function ppTick(o, R, now, dt, S, C, q){
   // ---- the bandana's tails: hanging down his back when he stands, out behind him when he goes; they fly with a hop and swing out of a turn
   { const sp=Math.min(1,spd/120); dbSpring(G,'ly','lyV', P ? 0 : ldClamp(-0.9*G.yr+3.0*D.ly,-3,3), 5, 0.35, dt); G.UD.uTl.value.set(P ? (cur==='boost'?1:0.55) : ldClamp(0.42+0.58*sp+(boost?0.1:0)+0.25*D.tf,0.1,1.15), P ? 1.2 : (G.tp=(G.tp+dt*(2.4+5*sp))%628.3), P ? 0.42 : lost ? 0.08 : 0.3+0.28*sp, P ? 0 : G.ly); }
   D.dice.position.x-=0.5*(1-(S.rd||0));   // (hung in the middle now)
-  G.st.position.set(G.rl, G.UD.uLp.value.x, hl);
+  G.st.position.set(G.rl, G.UD.uLp.value.x, hl); G.lean.position.x=G.rl*100;   // (lean: a hundred times the roll, so race_motion follows the rock on every frame)
+ 
 }
 const PP=Object.assign({}, PJ, { tuftCol:PP_C.ivory, skinFx:PP_SKIN_FX, hair:ppHair, dress:ppDress, tick:ppTick, _na:null });
 function dressPepe2(g, K){ PP.skinU={ uPjTurn:{ value:0 } }; return dressNeo(g, K, PP); }

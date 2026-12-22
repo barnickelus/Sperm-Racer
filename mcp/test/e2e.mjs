@@ -2168,8 +2168,8 @@ await check('Lil Pepe Jr., the lowrider: the deck, the slick, the shades, the di
   json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); json(await call('race_drive', { seconds: 0.3 })); const fly = at0(await node('pj-shades')); assert.ok(Math.hypot(...fly) > 0.8, 'a hit knocks the shades off: ' + JSON.stringify(fly));
   const m = json(await call('race_motion', { seconds: 3 })), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(neck.snaps <= 2, 'his neck eases: ' + neck.snaps);
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
-  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 1.5 }));
-  let lo = 0, hi = 0; for (let i = 0; i < 40 && !(lo < -0.03 && hi > 0.03 && hi - lo > 0.12); i++) { json(await call('race_drive', { seconds: 0.21 })); const s = await st(); lo = Math.min(lo, s[0]); hi = Math.max(hi, s[0]); } assert.ok(lo < -0.03 && hi > 0.03 && hi - lo > 0.12, 'the winner goes side to side: ' + JSON.stringify([lo, hi]));
+  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 0.4 }));
+  const w = json(await call('race_motion', { seconds: 4.5 })).probes.find(q => q.probe === 'lean'); assert.ok(w.travel > 45, 'the winner goes side to side, watched on every frame (a hundred times his roll, added up): ' + JSON.stringify(w));
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
   r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
   const l = await st(); assert.ok(Math.abs(l[0]) < 0.03 && l[1] < 0.1, 'a loser sits level, his lamps out: ' + JSON.stringify(l));
