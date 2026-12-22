@@ -1511,11 +1511,11 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
   const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'tonyGuido', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
   await grid();
-  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, at0 = n => n.position || [0, 0, 0];   // (a place at the origin is left out of the graph)
   for (const k of ['tny-name', 'tny-tank', 'tny-chain', 'tny-horn', 'tny-shades', 'tny-arm', 'tny-burst']) assert.equal((await node(k)).name, k, 'he has his ' + k);
   const ex = json(await call('race_pose')).expressions; for (const k of ['shades', 'pump', 'blaze', 'dark']) assert.ok(ex.includes(k), 'his own pose ' + k);
   // how lit T, O, N and Y are (the kit's own probe)
-  const lit = async () => { const n = await node('tny-lit'); return [...n.position, n.scale ? n.scale[0] : 1]; };
+  const lit = async () => { const n = await node('tny-lit'); return [...at0(n), n.scale ? n.scale[0] : 1]; };
   // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race (two: after that the sound effects' own
   // noise has drawn from the seeded stream, as in the check that a seeded race repeats)
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
@@ -1524,12 +1524,13 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   let spelt = 0, whole = 0; for (let i = 0; i < 90 && (spelt < 3 || whole < 1); i++) { json(await call('race_drive', { seconds: 0.19 })); const v = await lit(); if (v[0] > 0.4 && v[3] < 0.3) spelt++; if (Math.min(...v) > 0.8) whole++; }
   assert.ok(spelt >= 3 && whole >= 1, 'the name is spelled, then flashed whole: ' + JSON.stringify({ spelt, whole }));
   // a boost: the shades come down over his eyes and the whole name burns
-  const up = (await node('tny-shades')).position; json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
-  const dn = (await node('tny-shades')).position, v = await lit();
+  let up = at0(await node('tny-shades')); for (let i = 0; i < 20 && up[1] < 0.6; i++) { json(await call('race_drive', { seconds: 0.4 })); up = at0(await node('tny-shades')); }   // (a pad on the road may have dropped them already)
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
+  const dn = at0(await node('tny-shades')), v = await lit();
   assert.ok(up[1] > 0.5 && Math.abs(dn[1]) < 0.2, 'the shades drop: ' + JSON.stringify([up, dn])); assert.ok(Math.min(...v) > 0.7, 'and the name blazes: ' + JSON.stringify(v));
   json(await call('race_drive', { seconds: 4 }));
   // something to pump about: the fist goes up over his hair and lands with a sunburst
-  const pumps = async (n) => { let top = 0, burst = false, arm = false; for (let i = 0; i < n && !(burst && top > 8.5); i++) { json(await call('race_drive', { seconds: 0.07 })); if ((await node('tny-arm')).visible !== false) { arm = true; top = Math.max(top, (await node('tny-fist')).position[1]); } burst = burst || (await node('tny-burst')).visible !== false; } return { top, burst, arm }; };
+  const pumps = async (n) => { let top = 0, burst = false, arm = false; for (let i = 0; i < n && !(burst && top > 8.5); i++) { json(await call('race_drive', { seconds: 0.07 })); if ((await node('tny-arm')).visible !== false) { arm = true; top = Math.max(top, at0(await node('tny-fist'))[1]); } burst = burst || (await node('tny-burst')).visible !== false; } return { top, burst, arm }; };
   json(await call('race_pose', { expression: 'fire', hold: 2.5 })); const p = await pumps(40); json(await call('race_pose', {}));
   assert.ok(p.top > 8.5 && p.burst, 'the pump, and its sunburst: ' + JSON.stringify(p));
   // a hit shorts the sign: the N is out while the rest stutters, and strikes again
