@@ -51716,6 +51716,16 @@ function wrPack(){
       void main(){ float f=1.0-length(vQ)+0.8*(n2(vQ*1.8+vPh)-0.5), a=smoothstep(0.05,0.6,f)*vA*0.42; if(a<0.012) discard; gl_FragColor=vec4(wrAir(uDust*mix(0.55,1.0,smoothstep(-0.6,0.8,vQ.y))*mix(0.45,1.0,wrLit(vW)),vW),a); }` });
   const o=new T.Mesh(g,mat); o.frustumCulled=false; o.renderOrder=2; o.name='wrPack'; WS_GRP.add(o); return o; }
 function wrPackTick(on){ let k=0; if(on) for(const r of racers){ if(k>=WR_PK.n) break; if(r.you || r.finished || r.air || !(r.spd>30) || !isFinite(r.x)) continue; const h=((r.head||0)+4*Math.PI)%(2*Math.PI), hd=(h>Math.PI?h-2*Math.PI:h)+4; WR_PK.v[k++].set(r.x, r.surfY!==undefined?r.surfY:(r.y||0), r.z, Math.round(20*Math.min(1.2,r.spd/140))*8+hd); } for(;k<WR_PK.n;k++) WR_PK.v[k].set(0,-999,0,0); }
+/* — THE LAND, LET DOWN UNDER THE ROAD'S OWN TRIANGLES. LAST GAS carves its land under the road's planes, a plane a sample; but where the banking changes quickly the strip's quads are twisted, and
+     the triangles they are drawn as sag up to a unit under those planes: sand came through the blacktop in shards (at 0.77, before the engine's turn, most of all). Here every triangle of the strip is
+     walked, and wherever the land stands within 0.3 of it, the land's triangle is let down. — */
+function wrCarve(land, road){
+  const g=road.geometry, P=g.attributes.position, I=g.index, L=land.L, n=I?I.count:P.count, q=land.g.attributes.position; let low=0;
+  for(let pass=0;pass<2;pass++) for(let i=0;i+2<n;i+=3){ const a=I?I.getX(i):i, b=I?I.getX(i+1):i+1, c=I?I.getX(i+2):i+2;
+    for(let u=0;u<=10;u++) for(let v=0;v<=2;v++){ const w=v/2, s=u/10*(1-w), r=1-s-w, k=[r,s,w];   // (whichever way round its long sides lie, ten steps along one side and two across reach all of it)
+      for(let t=0;t<3;t++){ const A=k[t], B=k[(t+1)%3], C=k[(t+2)%3], x=P.getX(a)*A+P.getX(b)*B+P.getX(c)*C, y=P.getY(a)*A+P.getY(b)*B+P.getY(c)*C, z=P.getZ(a)*A+P.getZ(b)*B+P.getZ(c)*C, h=wsTri(L,x,z); if(!h) continue;
+        const e=h.h-y+0.3; if(e>0){ low++; for(const j of h.v) L.H[j]-=e+0.05; } } } }
+  if(low){ for(let j=0;j<L.H.length;j++) q.setY(j,L.H[j]); land.g.computeVertexNormals(); } return low; }
 /* — THE CONVOY'S TRACK: a loop of its own outside the road, 62 past the corridor's edge (82 behind the fort's wall) and never nearer than that by more than smoothing brings it: the road's own outline pushed out, smoothed, and
      pushed off again wherever smoothing brought it in. For every sample of the road, the place on it that lies abreast (S2P). — */
 function wrPath(){
@@ -51858,7 +51868,7 @@ function warDress(){
   for(let k=TRACK_PULSE.length-1;k>=0;k--) if(gone.has(TRACK_PULSE[k].mat)) TRACK_PULSE.splice(k,1);
   TRACK_PULSE.motes=null; TRACK_PULSE.motesDim=0;
   const G=new T.Group(); G.name='seraWaste'; WS_GRP=G; trackGroup.add(G); P.g=G;
-  WS_F=wsField(); const F=WS_F, land=wsLand(); G.userData.L=land.L;
+  WS_F=wsField(); const F=WS_F, land=wsLand(); G.userData.L=land.L; if(P.road) wrCarve(land, P.road);
   WS_SH={ x0:F.bx0-280, z0:F.bz0-280, w:F.bx1-F.bx0+560, d:F.bz1-F.bz0+560, tex:null };
   WR_PATH=wrPath();
   const R=bwRnd(0x7a3d), SHL=[], L={tyre:[], drum:[], wreck:[], box:[], stake:[], torch:[], flag:[], rock:[], pylon:[], pole:[], pumpS:[], pumpB:[], vult:[]}, fire=[], puff=[], wires=[], signs=[], set={fort:[], fuel:[], harb:[], block:[], tide:[], beast:[], misc:[]}, keep=[];
@@ -51914,7 +51924,7 @@ function warDress(){
       if(!last){ last=[x,z]; continue; } const d=Math.hypot(x-last[0],z-last[1]); if(d<15) continue; const mx=(x+last[0])/2, mz=(z+last[1])/2, ry=Math.atan2(-(z-last[1]),x-last[0]); last=[x,z]; run++; if(!freeAny(mx,mz,2)) continue;
       const y=wsGY(mx,mz), h=hf(q/N)*(0.92+0.16*R()), nx=-a.s.n.x*side, nz=-a.s.n.z*side, tr=Math.atan2(nx,nz), up=8+7*R(), box=(dx,yy,w2,h2,t,c,rz)=>L.box.push({x:mx+nx*dx,y:yy,z:mz+nz*dx,s:w2,sy:h2,sz:t,ry:ry+(R()-0.5)*0.03,rz:rz||0,c});
       box(0,y-1.5,16.4,h+1.5,1.8,pick(LOWER)); if(o.low) { SHL.push({x:mx,z:mz,r:7,h,tip:1}); continue; }
-      if(R()<0.86) box(-0.8,y+h-1.5,11+R()*6,up,1.4,pick(UPPER),(R()-0.5)*0.12); box(1.3,y+h*0.93,16.6,1.7,1.7,0x1a1413); if(run%2) box(1.2,y+h*0.2+R()*h*0.3,8+R()*5,h*0.34,1.2,pick(UPPER),(R()-0.5)*0.14); SHL.push({x:mx,z:mz,r:7.5,h:h+up,tip:1});
+      if(R()<0.86) box(-0.8,y+h-1.5,13+R()*7,up,1.4,pick(UPPER),(R()-0.5)*0.12); box(1.3,y+h*0.93,16.6,1.7,1.7,0x1a1413); if(run%2) box(1.2,y+h*0.2+R()*h*0.3,8+R()*5,h*0.34,1.2,pick(UPPER),(R()-0.5)*0.14); SHL.push({x:mx,z:mz,r:7.5,h:h+up,tip:1});
       if(run%2===0) L.stake.push({x:mx,y:y+h-5,z:mz,s:1.9,sy:23,sz:1.9,ry:tr+(R()-0.5)*0.5,rx:0.46,c:WR.IRON}); if(run%3===0) L.stake.push({x:mx+nx*5,y:y-2,z:mz+nz*5,s:2.6,sy:h+4,sz:2.6,ry:tr,rx:-0.16,c:WR.IRON});
       if(run%6===2) L.flag.push({x:mx+nx*2.8,y:y+h+1,z:mz+nz*2.8,s:9.5,sy:27,sz:1,ry:tr,cell:pick([0,1,0])}); if(run%6===5){ L.drum.push({x:mx,y:y+h+up*0.4,z:mz,s:1.6,ry:0,c:WR.RUST}); fire.push({x:mx,y:y+h+up*0.4+6,z:mz,w:4,h:15,ph:R(),k:1}); } } };
   wall(out,0.866,0.908,11,u=>17+15*fSm(0.866,0.89,u)); wall(out,0.918,1.020,37,()=>27); wall(out,1.022,1.052,11,u=>19-9*fSm(1.03,1.052,u));
