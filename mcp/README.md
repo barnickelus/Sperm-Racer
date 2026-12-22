@@ -212,10 +212,11 @@ race as the air feels it every frame and writes the keys it wants into `X`.
 `boost`, `speed`, `fly`, `final` (the last lap, eased), `y` (the road's
 height), `tunnel`, `near` (how much of the way to the egg), `t`, `still`.
 
-Every course but Delilah, Clara and Bianca now has air of its own. Some of
+Every course but Delilah, Clara, Bianca, Stacey and Pixie has air of its own. Some of
 what the others do with it: Valentina's cloud lies in the valley and the
-summit stands above it; Pixie's fog is blocks and steps and its light cycles a
-four-colour palette on the beat; Paige's distance is sheets of tracing paper;
+summit stands above it; Pixie's fog, as she stood (`?pixie=0`; now she has none,
+a console has no haze), is blocks and steps and its light cycles a four-colour
+palette on the beat; Paige's distance is sheets of tracing paper;
 Namie's is a printmaker's three flat tints, with spray by the wave; Aurora
 runs from rose mist before the sun to a clear morning; Ophelia's evening mist
 rises off the stream; Iris has gusts of hot wind and a cool slot; Seraphina's
