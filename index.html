@@ -65188,12 +65188,21 @@ function fyRugMat(){
         if(r<4.5){ float c=x-6.0*sin(s*0.05236); return max(edge(abs(c)-1.9), edge(abs(abs(c)-6.2)-1.0)); }      // a river
         if(r<5.5){ vec2 g=vec2(x/9.6+0.5*mod(floor(s/12.0),2.0),s/12.0); vec2 f=vec2(fract(g.x)-0.5,fract(g.y)); k=length(vec2(f.x*2.0,f.y)); return edge(abs(k-0.72)-0.15); }      // scallops
         k=fract((s-o*1.7)/40.0); float w=fwidth((s-o*1.7)/40.0); return smoothstep(0.0,w,k)*(1.0-smoothstep(0.36-w,0.36+w,k)); }      // arrows
+      // the trim in the border, a rug to its own: how far from the middle of its mark (1 its edge)
+      float trim(float r, float q, float s){ float x=abs(fract(s/10.0)-0.5)*2.0, a=abs(q);
+        if(r<0.5) return x*1.5+a/1.75;      // lozenges
+        if(r<1.5) return x*1.15+(q+1.9)/3.3;      // teeth
+        if(r<2.5) return max(abs(fract(s/8.0)-0.5)*3.6,a/1.5);      // squares
+        if(r<3.5) return abs(q-1.5*sin(s*0.62832))/0.95;      // a wave
+        if(r<4.5) return length(vec2(x*3.4,q))/1.7;      // rounds
+        if(r<5.5) return min(x*3.2+a/2.4, max(x*1.6,a/0.55));      // stars
+        return abs(fract((s-a*2.2)/8.0)-0.5)*3.4+a*0.06; }      // darts
       void main(){ vec3 D=uEye-vW; float far=length(D); vec3 V=D/far; float o=abs(vU.x), s=vU.y, r=mod(floor(vK.z+0.5),7.0), mt=smoothstep(130.0,560.0,far), jn=(fract(vK.z)-0.5)*9.5; vec4 lt=texture2D(uLap,vec2(vK.x,(vU.x+56.0)/92.0)); vec3 lp=lt.rgb*2.0, c;
         float d=vK.x-uWave.x; d-=floor(d+0.5); float wv=uWave.y*(1.0-smoothstep(0.0,0.020,abs(d))); vec3 th=dye(2.0,r), gr=dye(3.0,r);
         float fold=sin(s*0.042+vU.x*0.115+1.1*sin(s*0.017)), fw=fwidth(fold)+0.02; vec3 ground=gr*(0.80+0.24*smoothstep(0.15-fw,0.15+fw,fold)*(1.0-0.6*mt));
-        if(vK.y<0.5){ vec3 f=dye(0.0,r), b=dye(1.0,r); float w=fwidth(o)+0.03, q=o-17.6, m=abs(fract(s/10.0)-0.5)*2.0*1.5+abs(q)/1.75, mw=fwidth(m)+1e-3, l=1.0-smoothstep(0.7,1.6,mw);
+        if(vK.y<0.5){ vec3 f=dye(0.0,r), b=dye(1.0,r); float w=fwidth(o)+0.03, q=o-17.6, m=trim(r,q,s), mw=fwidth(s)*0.32+fwidth(q)*0.45+1e-3, l=1.0-smoothstep(0.7,1.6,mw);
           c=f*mix(1.0,1.42,fig(r,vU.x,s)*(1.0-0.6*mt)*step(o,13.8)); c=mix(c,b,0.05*fig(r,vU.x,s)*step(o,13.8)); c+=th*0.10*wv*step(o,13.8);
-          vec3 e=mix(b, f*0.8, edge(m-1.0)*l); e=mix(e, th, edge(m-0.52)*l); e+=th*0.42*wv; c=mix(c,e,smoothstep(14.4-w,14.4+w,o)); c=mix(c, f*0.72, smoothstep(20.7-w,20.7+w,o));
+          vec3 e=mix(b, f*0.8, smoothstep(mw,-mw,m-1.0)*l); e=mix(e, th, smoothstep(mw,-mw,m-0.52)*l); e+=th*0.42*wv; c=mix(c,e,smoothstep(14.4-w,14.4+w,o)); c=mix(c, f*0.72, smoothstep(20.7-w,20.7+w,o));
           float ln=1.0-smoothstep(0.24,0.24+w,min(abs(o-14.4),abs(o-20.7))); c=mix(c, th*(0.72+0.5*wv+0.10*uKick*uLvl), ln*min(1.0,0.5/w));
           { float a=abs(jn), jw=fwidth(jn)+0.04; if(jn>-4.2 && jn<4.2){ float t=abs(fract(vU.x/1.5)-0.5), tw=fwidth(vU.x/1.5); vec3 fr=mix(c*0.42,th*0.82,1.0-smoothstep(0.26-tw,0.26+tw,t)*(1.0-smoothstep(0.3,0.8,tw))); c=mix(c,fr,smoothstep(-4.0-jw,-4.0+jw,jn)*(1.0-smoothstep(1.4-jw,1.4+jw,jn))); c=mix(c,dye(1.0,r),smoothstep(1.4-jw,1.4+jw,jn)*(1.0-smoothstep(3.0-jw,3.0+jw,jn))); } }      // (the end of one rug over the next: its fringe, its hem)
           float g=1.0-abs(V.y); c*=0.94+0.26*g*g*g;      // (the pile, laid over, takes the light along it)
@@ -65318,7 +65327,7 @@ function fyPlait(B){ const [a,b]=FY_TUN[0], W=17, Y=o=>62-20*Math.pow(Math.abs(o
   for(let k=0;k<n;k++){ const m=26, th=q=>(q/m-0.5)*Math.PI*0.985, i0=X(k), R=62, L=170, sd=k%2?1:-1; fyGrid(B.silk,m,2,(q,j)=>{ const t=th(q)*sd, o=R*Math.sin(t)/Math.pow(Math.pow(Math.abs(Math.sin(t)),3)+Math.pow(Math.abs(Math.cos(t)),3),0.12), p=auAt(i0+(j/2-0.5)*1.78,o), y=Math.min(Y(Math.min(62,Math.abs(o))),1e9)*Math.min(1,Math.pow(Math.abs(Math.cos(t))*1.9,0.75)); const s=Math.cos((o/22)*Math.PI+(k%2?Math.PI:0)); return [p.x,p.y+Math.max(-10,y-6+2.4*s*(Math.abs(o)<55?1:0)),p.z]; },Object.assign(fyS('woven',k%2?FY_C.rose:FY_C.mulb,FY_C.saff,(i0-5)/STEPS),{a:0.9,t:fyW(auAt(i0,0).r,0.06),n:(k*0.31)%1}),{U:q=>q/m*L,V:(q,j)=>(j/2-0.5)*W,h:[L,W/2]}); fyLit(i0-0.95,1.9,40,-60,k%2?0xA02850:0x6A2454,0.55); }
   fyLit(a,b-a,40,-60,0x74304A,0.55); }
 /* THE KITES: rugs flown for kites down the long hill to the sun, tails after them */
-function fyKites(B){ const K=[[251,-52,60,34,54,FY_C.teal,FY_C.cream],[260,44,58,30,48,FY_C.crim,FY_C.saff],[270,-22,78,34,56,FY_C.verm,FY_C.indi],[280,52,56,32,52,FY_C.rose,FY_C.cream],[290,-58,60,36,56,FY_C.indi,FY_C.saff],[299,18,80,34,54,FY_C.teal,FY_C.verm],[309,-66,58,32,52,FY_C.crim,FY_C.teal],[320,-4,106,62,100,FY_C.crim,FY_C.indi],[331,54,58,32,52,FY_C.saff,FY_C.crim],[341,-60,62,36,56,FY_C.teal,FY_C.coral],[351,30,82,34,54,FY_C.indi,FY_C.coral]];
+function fyKites(B){ const K=[[251,-52,60,34,54,FY_C.teal,FY_C.cream],[260,52,64,30,48,FY_C.crim,FY_C.saff],[270,-22,78,34,56,FY_C.verm,FY_C.indi],[280,52,56,32,52,FY_C.rose,FY_C.cream],[290,-58,60,36,56,FY_C.indi,FY_C.saff],[299,18,80,34,54,FY_C.teal,FY_C.verm],[309,-66,58,32,52,FY_C.crim,FY_C.teal],[320,-4,106,62,100,FY_C.crim,FY_C.indi],[331,54,58,32,52,FY_C.saff,FY_C.crim],[341,-66,66,36,56,FY_C.teal,FY_C.coral],[351,30,82,34,54,FY_C.indi,FY_C.coral]];
   K.forEach(([i,o,y,w,l,c,d],k)=>{ const p=auAt(i,o), s=(k%2?1:-1)*0.22, f=p.f, r=p.r, X=[r[0]*Math.cos(s),Math.sin(s),r[1]*Math.cos(s)], e=0.62, Y=[f[0]*Math.cos(e)-X[0]*0.1,-Math.sin(e),f[1]*Math.cos(e)-X[2]*0.1]; fyFlown(B,[p.x,p.y+y,p.z],X,[-Y[0],-Y[1],-Y[2]],w,l,c,d,{amp:4.2,k:0.10,n:(k*0.29)%1,bow:5,tail:[f[0]*0.7+r[0]*0.5,-0.16,f[1]*0.7+r[1]*0.5],two:true,len:l*1.25,tw:w*0.15,tc:d,td:c}); if(Math.abs(o)<36) fyLit(i-l/28,l/14,o+w*0.5,o-w*0.5,c,0.6,0.4); }); }
 /* THE VATS: dye standing in the ground beside the road, and over each a cloth lifted out of it on a frame, white where it has not been in */
 function fyVats(B){ const V=[[368,66,29,FY_C.teal],[375,-86,29,FY_C.rose],[383,68,31,FY_C.saff],[391,-88,31,FY_C.indi],[399,66,29,FY_C.crim],[407,-86,29,FY_C.teal],[416,68,31,FY_C.rose],[425,-88,31,FY_C.saff],[434,66,29,FY_C.indi]]; V.forEach(([i,o,r,c],k)=>{ const p=auAt(i,o), y=p.y+(o>0?27:11), g=B.F.g(p.x,p.z)-14; fyPost(B.solid,p.x,g,p.z,[[r*1.10,0],[r*1.06,y-g-5],[r*1.12,y-g-3.5],[r*1.12,y-g+2.4],[r*0.98,y-g+2.4],[r*0.98,y-g]],fyS('spill',0x9C4438,c,y-g+2.4),28); fyGrid(B.solid,28,3,(a,b)=>{ const t=-a/28*Math.PI*2, q=r*0.99*[1,0.7,0.35,0.01][b]; return [p.x+Math.cos(t)*q,y,p.z+Math.sin(t)*q]; },fyS('dye',c,null,r),{wrap:true,at:[p.x,p.z],U:(a,b)=>Math.cos(a/28*Math.PI*2)*r*[1,0.7,0.35,0.01][b],V:(a,b)=>Math.sin(a/28*Math.PI*2)*r*[1,0.7,0.35,0.01][b]});

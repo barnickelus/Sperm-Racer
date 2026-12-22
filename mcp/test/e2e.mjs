@@ -1241,11 +1241,11 @@ await check('Felicity, the great rug: the road is one rug, the valley hung with 
   const course = async page => { const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000, page })).root; return (g.children || []).find(c => (c.children || []).some(k => k.name === 'road')); };
   const kids = (await course()).children.map(c => c.name || ''), n = r => kids.filter(k => r.test(k)).length;
   assert.ok(n(/^fySilk_/) >= 6 && n(/^fySilk_/) <= 24 && n(/^fyThings_/) >= 6 && n(/^fyThings_/) <= 24 && n(/^fyLand_/) >= 9 && n(/^fyLand_/) <= 30, 'cloth, things and land, each a handful of merged meshes: ' + [n(/^fySilk_/), n(/^fyThings_/), n(/^fyLand_/)]);
-  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
   const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); }, mine = await laid();
   // the roll: on the road at the green light, and gone before anybody can come up to it
   json(await call('race_drive', { seconds: 0.2 })); assert.notEqual((await node('fyRoll')).visible, false, 'the last of the rug is rolled up ahead at the start');
   json(await call('race_drive', { seconds: 6 })); assert.equal((await node('fyRoll')).visible, false, '...and laid, six seconds on');
+  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
   // the stretches: each has its own light on the racers, and none of them is washed out
   const seen = new Set(), laps = 4;
   for (const u of [0.03, 0.17, 0.30, 0.44, 0.58, 0.68, 0.85]) {
