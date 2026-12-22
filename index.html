@@ -48756,6 +48756,7 @@ const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven ch
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
 const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: one moon, eight lights, the serpent, the tree (see EVE — THE ONLY WAY IS IN); ?eve=0 is Eve exactly as she stands
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
+const LILY_ON=!/[?&]lily=0\b/.test(location.search);   // Lily as a glazed water garden, the evening poured down its sky in a lap (see LILY — EVENING IS POURED); ?lily=0 is Lily exactly as she stands
 const TESSA_ON=!/[?&]tessa=0\b/.test(location.search);   // Tessa as a city of glass tiles, seven pictures and a night in a lap (see TESSA — THE CITY OF TESSERAE); ?tessa=0 is Tessa exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
@@ -49058,7 +49059,9 @@ const TRACKS=[
      (the painted macroSky dome, village lights, moon and early stars). See LILY kit. */
   {name:'Lily', aiPace:0.975, sc:2.18, wig:0.22, laps:4, macro:true, music:'macro', key:8, tempo:176, sky:0x6e3648,
    // dusk over the water garden: a low mauve mist on the pond and the stream, and the lanterns and fireflies glowing into it
-   lux:{bloom:1.26, thr:0.68, mist:0.66, mistH:5, mistDen:0.0066, mistCol:0xb088b8, mistWisp:0.85, mistScale:0.03, mistRise:0.25, mistGlow:1.1},
+   // (LILY_ON, the glazed garden: no mist at all, so the glaze keeps its colour and the water its picture; only a lamp glows: lyTick. Without it, as she stands.)
+   lux:LILY_ON ? {bloom:0.55, thr:1.02, knee:0.12, vig:0.12, lit:0.16, litCol:0xfff0d8, warp:0.62}
+     : {bloom:1.26, thr:0.68, mist:0.66, mistH:5, mistDen:0.0066, mistCol:0xb088b8, mistWisp:0.85, mistScale:0.03, mistRise:0.25, mistGlow:1.1},
    tunnels:[[0.30,0.37],[0.68,0.75]], critters:[0.52], pills:[0.22],
    ctrl:[[352,6,160],[364,10,-116],[190,20,-330],[-50,14,-385],[-300,22,-264],
          [-387,8,10],[-305,16,255],[-70,26,365],[169,12,334],[312,6,262]]},
@@ -62746,6 +62749,379 @@ function lilyTick(P, tsec){
   if(P.lamp){ const k=1+0.06*Math.sin(tsec*0.9)+0.04*Math.sin(tsec*2.3+1.1);
     P.lamp.fire.emissive.copy(P.lamp.e0).multiplyScalar(k); P.lamp.halo.opacity=0.46*k; }
 }
+/* ============== LILY — EVENING IS POURED ============== *
+ * Lily re-dressed, behind LILY_ON (?lily=0 builds her exactly as she stands: the MACRO KIT above). In one sentence: a water
+ * garden in glazed ceramic under a sky that is glazed as well, and over one lap the evening is poured down it.
+ *
+ * What she already was is kept: the toy-scale garden, the bridge at the line, the wisteria walk, the bamboo grove with its
+ * lanterns, the frogs and the koi, the dusk. What was missing was the water, the shine and the day going down.
+ *  · THE SKY IS A GLAZE. A bare warm sky, and over it a coloured glaze that has run: long clean drips with a round end, a crisp
+ *    light on each and a line of gold where it breaks (lyDrips: painted once as distances, so its edges are sharp at any size).
+ *    At the line it is a fringe at the top of the picture; from hour to hour it runs lower; in the blue hour it is down to the water.
+ *  · THE WATER IS A MIRROR, on both sides, up at the road. The dome goes on below the horizon as its own reflection, and every
+ *    shape that stands in the pond is drawn twice, the second time hung upside down from the water's level (iB.y), so a round
+ *    bridge is a whole ring. The water itself is only a thin sheet over that: deep where you look down into it, with
+ *    rings on it (from the pack, the frogs, the koi). Its level follows the road (lyWater), so the pond is always beside you.
+ *  · THE CERAMIC (lyMat): two flat steps of light and a crisp highlight, drawn for the cast; what makes it a glaze is the sky in it,
+ *    in one hard-edged band, and gold on its rims. The big pieces show their clay at the foot, where the glaze has stopped in drips.
+ *  · THE ROAD is a calm deep tile of the hour's colour. Beside it, where a racer may run wide, the ground is lily pads.
+ *  · THE HOURS (LY_HOURS), nine of them, two or three colours each: THE BRIDGE (peach, jade), THE LOTUS (coral, turquoise), THE HERON
+ *    (gold, cobalt), THE WISTERIA (rose, violet), THE KOI (orange, plum), THE WILLOW (ochre, bottle green), THE GROVE (amber, black
+ *    green), THE SUN (vermilion, aubergine), THE BLUE HOUR (an ember, midnight). You cross the line into the peach.
+ *  · THE RECORD: each accent runs down the road from you: the lotus open to it and close behind it, the lanterns light in turn,
+ *    the frogs blow and leap, the koi go over.
+ * HOW IT IS KEPT CHEAP. One material draws every shape. What there are many of is instanced by stretches of the road; what there
+ * is one of is merged by the same stretches; a stretch out of sight is not drawn. Nothing here collides, nothing reaches into
+ * the road, and it is all built in one piece at the end (lyDress, in mcpIsolate): lyBurn draws from Math.random what the old
+ * branches drew, so whatever is built after them stands where it stands with ?lily=0.
+ * ---------------------------------------------------------------------------------- */
+const LY={ART:null, RUN:50, first:true};
+const LY_BURN={ sky:144, bridge:48, verge:0, tunnels:16, scenery:9700 };
+function lyBurn(k){ let n=LY_BURN[k]; if(k==='scenery' && !LILY_FLORET && LY.first){ LY.first=false; n+=4; } for(;n>0;n--) Math.random(); }   // (the first build of a visit also made the florets' sheet, which draws its id)
+const lyC=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+/* — THE HOURS. from, to: where round the lap it holds (between two, the one turns into the other). hor, sky: the bare sky at its foot and
+     above. gl, gl2: the glaze run over it, and the thinner one behind. run: how high (degrees) their longest drips end. wat, deep: the water where it
+     mirrors, and where you look down into it. road, kerb, pad: the road, its edge, the pads beside it. lit, shd: what the light and the
+     shade do to a colour. sun: the height of its middle. key, amb, edge: the racers' own light. — */
+const LY_HOURS=[
+ {k:'bridge',  from:0.012, to:0.088, hor:0xffe2a4, sky:0xff9468, gl:0x0b7a66, gl2:0x3fc09c, run:[2.6,0.8], wat:0xf09a78, deep:0x0a5a56, road:0x166a60, hi:0x2a9080, kerb:0xf2553a, pad:0x2fa06a, lit:0xfffaf0, shd:0x90809c, sun:20,  key:0xfff0d8, amb:0xa8d8c8, edge:0xffc890},
+ {k:'lotus',   from:0.112, to:0.190, hor:0xffc894, sky:0xff5f56, gl:0x07859c, gl2:0x43d0cc, run:[2.0,-0.2], wat:0xd8505c, deep:0x065a78, road:0x14587e, hi:0x2880a4, kerb:0xffb43c, pad:0x149a86, lit:0xfff8f0, shd:0x86809c, sun:17,  key:0xfff0e0, amb:0xa0dce0, edge:0xffa088},
+ {k:'heron',   from:0.215, to:0.285, hor:0xfff0a0, sky:0xffb224, gl:0x1545b0, gl2:0x3f8cf0, run:[1.4,-0.7], wat:0xe09a26, deep:0x0c2a78, road:0x2b489c, hi:0x4470c4, kerb:0xff6a3a, pad:0x2a8a9a, lit:0xfffaf0, shd:0x7a80b0, sun:14,  key:0xfff0c8, amb:0x9ab8f0, edge:0xffd070},
+ {k:'wister',  from:0.306, to:0.364, hor:0xffd8b0, sky:0xff86a0, gl:0x5a2cb4, gl2:0xa070f0, run:[1.0,-1.0], wat:0xe07aa4, deep:0x34187c, road:0x523c9c, hi:0x7458c0, kerb:0xffc24a, pad:0x3a8a7a, lit:0xfff4f8, shd:0x8878b8, sun:12,  key:0xffecdc, amb:0xc0a8f0, edge:0xffa8c8},
+ {k:'koi',     from:0.392, to:0.480, hor:0xffd060, sky:0xff7a22, gl:0x7c1458, gl2:0xd03a80, run:[0.3,-1.6], wat:0xd8582a, deep:0x541040, road:0x6c2c66, hi:0x96468a, kerb:0x35c8b0, pad:0x1f8a78, lit:0xfff0e0, shd:0x84688c, sun:10,  key:0xffe4bc, amb:0xe098b0, edge:0xffa050},
+ {k:'willow',  from:0.512, to:0.655, hor:0xfff08c, sky:0xf0b41e, gl:0x0c5038, gl2:0x34a060, run:[-0.6,-2.3], wat:0xd0a020, deep:0x0a3e34, road:0x2c6040, hi:0x468a58, kerb:0xff7a30, pad:0x3a9a4a, lit:0xfff6d8, shd:0x6c7a80, sun:8.5, key:0xfff0b8, amb:0x98c898, edge:0xffe070},
+ {k:'grove',   from:0.684, to:0.744, hor:0xffc050, sky:0xe06a1c, gl:0x06302a, gl2:0x127058, run:[-1.0,-2.8], wat:0xb06018, deep:0x06281f, road:0x184640, hi:0x2c6e60, kerb:0xffa030, pad:0x1f7a4a, lit:0xffeac4, shd:0x506a6c, sun:6,   key:0xffdca0, amb:0x78b098, edge:0xffb050},
+ {k:'sun',     from:0.768, to:0.896, hor:0xff8a26, sky:0xf02c34, gl:0x3c0c4c, gl2:0xa81860, run:[-1.3,-3.0], wat:0xc02c34, deep:0x3a0c40, road:0x582450, hi:0x84386a, kerb:0xffb02c, pad:0x1d5e58, lit:0xffe6c8, shd:0x7a4a78, sun:3.4, key:0xffc890, amb:0xc06a90, edge:0xff7040},
+ {k:'blue',    from:0.926, to:0.990, hor:0xff9a4c, sky:0x5a3aa8, gl:0x0a1654, gl2:0x2440a4, run:[-7.4,5.0], wat:0x4a3a9c, deep:0x081650, road:0x2c4694, hi:0x4a6cc0, kerb:0xffb040, pad:0x1c5c86, lit:0xc4ccff, shd:0x4448a0, sun:-9,  key:0xd8dcff, amb:0x7080e0, edge:0xffa860}];
+const LY_KEYS=['hor','sky','gl','gl2','wat','deep','road','hi','kerb','pad','lit','shd','key','amb','edge'];
+const LY_ROWS=LY_HOURS.map(h=>[].concat(...LY_KEYS.map(k=>lyC(h[k])), h.run, [h.sun]));
+function lyHourAt(u){ const H=LY_HOURS, n=H.length; for(let i=0;i<n;i++){ const a=H[i], b=H[(i+1)%n], e=b.from+(i===n-1?1:0), v=(i===n-1 && u<0.5) ? u+1 : u; if(v>=a.from && v<=a.to) return [i,i,0]; if(v>a.to && v<e) return [i,(i+1)%n,(v-a.to)/(e-a.to)]; } return [0,0,0]; }
+// the course's light, shared by every material of the kit
+const lyV=(x,y,z)=>new T.Vector3(x,y,z);
+const LY_U={ uT:{value:0}, uPU:{value:0}, uSunD:{value:lyV(0.6,0.3,-0.6)}, uKeyD:{value:lyV(0,1,0)}, uLitD:{value:lyV(0,1,0)}, uRun:{value:new T.Vector2(8,5)}, uW1:{value:new T.Vector2(-99,0)}, uW2:{value:new T.Vector2(-99,0)}, uPuff:{value:0}, uLamp:{value:0.5}, uNight:{value:0},
+  uMe:{value:lyV(0,-1e5,0)}, uRing:{value:Array.from({length:8},()=>new T.Vector4(0,0,-99,0))}, uRc:{value:Array.from({length:6},()=>new T.Vector4(0,-1e6,0,1))}, tDrip:{value:null} };
+for(const k of LY_KEYS) LY_U['c_'+k]={value:lyV(1,1,1)};
+/* — THE SKY, as shader text. lySky: the bare sky, the sun, the far shore, and the two glazes run down over them. lyMirror: the same, as the pond
+     holds it. lyEnv: the little of it that is seen in a glaze — */
+const LY_AIR=`uniform float uT,uPU,uPuff,uLamp,uNight; uniform vec3 uSunD,uKeyD,uLitD,uMe,c_hor,c_sky,c_gl,c_gl2,c_wat,c_deep,c_road,c_hi,c_kerb,c_pad,c_lit,c_shd; uniform vec2 uRun,uW1,uW2; uniform vec4 uRing[8],uRc[6]; uniform sampler2D tDrip;
+  const vec3 LGOLD=vec3(1.0,0.76,0.28);
+  float lyWave(float d){ float a=uW1.x-d, b=uW2.x-d; return max(uW1.y*step(0.0,a)*smoothstep(0.0,4.0,a)*exp(-a*0.030), uW2.y*step(0.0,b)*smoothstep(0.0,4.0,b)*exp(-b*0.030)); }
+  vec3 lyGlazeRun(vec3 c, vec3 g, vec2 uv, float ch, float gold){ vec4 q=texture2D(tDrip,uv); float d=(mix(q.r,q.g,ch)-0.5)*8.0; if(d<-0.30) return mix(c,c*0.86,smoothstep(-1.6,-0.3,d)*0.0);
+    vec4 qx=texture2D(tDrip,uv+vec2(0.0014,0.0)), qy=texture2D(tDrip,uv+vec2(0.0,0.032)); vec2 n=vec2(mix(qx.r,qx.g,ch),mix(qy.r,qy.g,ch))-mix(q.r,q.g,ch); n/=length(n)+1e-4;
+    vec3 k=g*mix(0.70,1.0,smoothstep(0.35,1.9,d)); k=mix(k,g*1.28+0.04,smoothstep(0.60,0.72,dot(n,vec2(0.80,0.42)))*smoothstep(0.42,0.52,d)*smoothstep(1.05,0.95,d));
+    k+=vec3(0.95,0.97,1.0)*(0.62-0.30*uNight)*smoothstep(0.80,0.90,dot(n,vec2(0.86,0.52)))*smoothstep(0.46,0.55,d)*smoothstep(0.86,0.76,d);
+    k=mix(k,LGOLD*1.02,gold*smoothstep(0.17,0.12,abs(d-0.02))); return mix(c,k,smoothstep(-0.05,0.04,d+0.15*gold)); }
+  vec3 lySky(vec3 d){ float el=degrees(asin(clamp(d.y,0.0,1.0))), az=atan(d.x,-d.z)*0.15915494;
+    vec3 c=mix(c_hor,c_sky,smoothstep(0.0,15.0,el)); vec4 q=texture2D(tDrip,vec2(az,el*0.0625)); float cl=smoothstep(0.50,0.52,q.b)*(1.0-uNight*0.75); c=mix(c,mix(c_hor,vec3(1.0,0.97,0.90),0.35),cl*0.62*step(el,15.5));
+    vec3 sd=uSunD; float se=degrees(asin(clamp(sd.y,-1.0,1.0))), da=az-atan(sd.x,-sd.z)*0.15915494; da=(da-floor(da+0.5))*360.0*cos(radians(el)); vec2 sq=vec2(da,el-se); float r=length(sq)/7.6, hb=3.6*exp(-da*da*0.0085)*(1.0-uNight);
+    if(r<3.0) c+=(c_hor*0.30)*smoothstep(3.0,1.0,r); if(r<1.10){ vec3 sc=mix(vec3(1.0,0.93,0.58),vec3(1.0,0.70,0.26),smoothstep(0.9,-1.0,sq.y/7.6)*0.8); sc=mix(sc,sc*1.12+0.05,step(r,0.80)); float hr=length(sq/7.6-vec2(-0.40,0.44)); sc=mix(sc,vec3(1.0,0.99,0.92),smoothstep(0.20,0.17,hr)); sc=mix(sc,LGOLD*1.15,smoothstep(0.925,0.94,r)); c=mix(c,sc,smoothstep(1.008,0.992,r)); }
+    c=lyGlazeRun(c,c_gl2,vec2(az+0.37,(el-uRun.y-hb)*0.0625),1.0,0.0);
+    float fh=smoothstep(0.485,0.515,q.a)*step(el,15.0); c=mix(c,mix(c_gl2,c_hor,0.34)*mix(0.80,0.96,smoothstep(0.0,3.0,el)),fh); c=mix(c,LGOLD,smoothstep(0.012,0.006,abs(q.a-0.505))*step(el,15.0)*0.8);
+    c=lyGlazeRun(c,c_gl,vec2(az,(el-uRun.x-hb)*0.0625),0.0,1.0);
+    if(uNight>0.02){ vec2 sp=vec2(az*300.0,el*0.86), ci=floor(sp), f=fract(sp)-0.5; float h=fract(sin(dot(ci,vec2(127.1,311.7)))*43758.5453); if(h>0.86 && el>2.0) c+=LGOLD*uNight*smoothstep(0.17,0.09,length(f-vec2(fract(h*37.0)-0.5,fract(h*91.0)-0.5)*0.6))*(0.55+0.45*sin(uT*(0.8+fract(h*53.0)*1.8)+h*40.0)); }
+    return c; }
+  vec3 lyMirror(vec3 d){ float e=max(-d.y,0.0), a=atan(d.x,-d.z); vec3 r=vec3(d.x,e+(sin(a*83.0+uT*0.9)+sin(a*47.0-uT*0.6))*0.0055*smoothstep(0.0,0.10,e)+0.0004,d.z); vec3 c=lySky(normalize(r)); return mix(c*0.94,c_wat,0.08+0.26*smoothstep(0.02,0.36,e)); }
+  vec3 lyEnv(vec3 r){ float e=r.y; vec3 c=mix(c_wat*0.80,c_hor,smoothstep(-0.03,0.0,e)); c=mix(c,c_sky,smoothstep(0.02,0.34,e)); return mix(c,c_gl,smoothstep(0.42,0.47,e)); }
+  vec3 lyFar(vec3 c, float d){ return mix(c,mix(c_hor,c_sky,0.45)*0.94,0.56*smoothstep(330.0,1500.0,d)); }
+  float lySeen(float d){ return step(0.0,d); }`;
+/* — THE CERAMIC. One material for every shape. aC: colour, and gold where its w is over 0.9. aU: across, along, what it is, how much it sways.
+     iB: the water's level under it, 1 for its reflection, the sample of the road it stands by, its own number. iC: its colour, and how
+     open or how bright it is. What it is: 0 plain, 1 pad, 2 willow, 3 lamp, 4 koi, 5 bamboo, 6 a big piece, its clay showing at the foot, 7 petal
+     (worked out here: aU.w is its angle; normal its length, its width, which ring), 8 skin that swells, 9 wisteria, 10 leaf, 11 a wing — */
+const LY_VS=LY_AIR+`attribute vec4 aC,aU,iB,iC; varying vec3 vN,vW,vE; varying vec4 vC,vU,vI;
+  void main(){ vec3 p=position, n=normal; float k=aU.z; vU=aU; vI=iB; vec4 cc=vec4(aC.rgb*iC.rgb,aC.w); float wv=lyWave(iB.z-uPU);
+    if(k>6.5&&k<7.5){ float op=clamp(iC.w+(1.05-iC.w)*wv,0.0,1.05), tr=n.z, t=aU.y, x=aU.x; float f0=mix(1.50,tr<0.5?0.08:tr<1.5?0.55:0.98,op), kp=mix(0.42,tr<0.5?0.10:0.42,op), th=f0+kp*t, wd=n.y*(0.20*(1.0-t)+1.72*pow(max(t,0.001),0.62)*pow(max(0.0,1.0-t),0.44)); vec2 dr=vec2(cos(aU.w),sin(aU.w)), ds=vec2(-dr.y,dr.x);
+      float rr=0.09+n.x*t*cos(f0+kp*t*0.5), yy=n.x*t*sin(f0+kp*t*0.5)-0.04*tr; vec3 nn=vec3(-sin(th)*dr.x,cos(th),-sin(th)*dr.y); p=vec3(dr.x*rr+ds.x*x*wd,yy,dr.y*rr+ds.y*x*wd)+nn*(x*x*wd*0.42); n=normalize(nn-vec3(ds.x,0.0,ds.y)*x*0.85); cc.rgb=mix(cc.rgb,iC.rgb,0.0); }
+    else if(k>3.5&&k<4.5){ float b=sin(p.z*1.5-uT*5.0+iB.w*6.0)*0.20*smoothstep(0.9,-1.6,p.z); p.x+=b; }
+    else if(k>7.5&&k<8.5) p+=n*uPuff*aU.w*(0.5+0.5*sin(iB.w*40.0));
+#ifdef USE_INSTANCING
+    vec4 w=modelMatrix*instanceMatrix*vec4(p,1.0); n=mat3(modelMatrix)*mat3(instanceMatrix)*n;
+    if((k>1.5&&k<2.5)||(k>8.5&&k<9.5)){ float ws=step(8.5,k); vec4 c0=instanceMatrix*vec4(0.0,p.y,0.0,1.0); float ln=length(instanceMatrix[1].xyz), wd=length(instanceMatrix[0].xyz); vec2 q=cameraPosition.xz-c0.xz; q=normalize(q+1e-4); vec2 sd=vec2(-q.y,q.x); w=vec4(c0.xyz,1.0); w.xz+=sd*p.x*wd*mix(smoothstep(22.0,74.0,distance(c0.xyz,cameraPosition)),smoothstep(8.0,34.0,distance(c0.xyz,cameraPosition)),ws); n=vec3(q.x+sd.x*p.x*0.8,0.25,q.y+sd.y*p.x*0.8); vU.y=-p.y*ln/mix(9.0,wd*0.56,ws); if(ws>0.5) cc.w=min(0.8,wd*0.56/ln);
+      vec2 aw=w.xz-uMe.xz; float ad=length(aw); w.xz+=aw/(ad+1.0)*smoothstep(46.0,8.0,ad)*15.0*(-p.y); vec2 al=w.xz-cameraPosition.xz; float ac=length(al); w.xz+=al/(ac+1.0)*smoothstep(30.0,6.0,ac)*13.0*(-p.y); }
+#else
+    vec4 w=modelMatrix*vec4(p,1.0); n=mat3(modelMatrix)*n;
+#endif
+    if(aU.w>0.0&&(k<5.5||k>8.5)){ float ph=w.x*0.021+w.z*0.017; w.xz+=vec2(1.0,0.6)*(sin(uT*0.8+ph)*0.7+sin(uT*1.9+ph*1.7)*0.3)*aU.w; }
+    float dl=length(w.xyz-cameraPosition); w.y=max(w.y,iB.x-(k>3.5&&k<4.5?2.4:0.0)); vC=cc; vI.w=iB.w; vU.w=(k>2.5&&k<3.5)?iC.w*(0.62+0.9*wv):(k>8.5&&k<9.5)?wv:aU.w; vN=n; vW=w.xyz; vE=vec3(cameraPosition.x,mix(cameraPosition.y,2.0*iB.x-cameraPosition.y,iB.y),cameraPosition.z);
+    if(iB.y>0.5){ float h=w.y-iB.x; w.y=iB.x-h; w.x+=sin(h*0.33+uT*1.7)*min(0.9,h*0.03); w.z+=sin(h*0.27-uT*1.3)*min(0.7,h*0.02); }
+    gl_Position=projectionMatrix*viewMatrix*w; }`;
+const LY_FS='precision highp float; '+LY_AIR+`varying vec3 vN,vW,vE; varying vec4 vC,vU,vI;
+  void main(){ float k=vU.z, gl=1.0, em=0.0; vec3 b=vC.rgb, V=normalize(vE-vW), N=normalize(vN); float bk=dot(N,V); if(bk<0.0) N=-N; float gold=smoothstep(0.88,0.92,vC.w);
+    if(k<0.5){}
+    else if(k<1.5){ float a=vU.x*13.0, r=vU.y, ve=abs(fract(a)-0.5)*2.0; b*=r<0.60?1.10:0.94; b*=1.0+0.24*smoothstep(1.0-0.030/max(r,0.08),1.0-0.012/max(r,0.08),ve)*step(r,0.90); gl=0.55; }
+    else if(k<2.5){ float q=fract(vU.y), x=abs(vU.x); if(min(abs(x-0.52*q)-0.30*sin(3.1416*q),x-0.09)>0.0) discard; b*=0.80+0.40*q; gl=0.25; }
+    else if(k<3.5){ em=0.45+vU.w; b*=0.93+0.07*step(0.5,fract(vU.y*6.0)); }
+    else if(k<4.5){ float g=sin(vW.x*0.0+vU.y*13.0+vI.w*17.0)+sin(vU.x*12.566+vI.w*9.0)*0.8+sin(vU.y*29.0+vU.x*6.283+vI.w*5.0)*0.4; b=mix(vec3(1.0,0.95,0.88),b,smoothstep(0.10,0.22,g)*step(0.5,1.0-gold)); }
+    else if(k<5.5){ float q=fract(vU.y); b*=mix(0.72,1.10,smoothstep(0.0,0.75,q)); gold=max(gold,smoothstep(0.955,0.965,q)*0.85); }
+    else if(k<6.5){ float d=(texture2D(tDrip,vec2(vU.x*0.115+vI.w,(vU.y-0.10)*0.62+vU.w)).r-0.5)*8.0; vec3 cl=vec3(0.96,0.86,0.70)*0.92; float cr=abs(sin(vU.x*47.0+sin(vU.y*31.0)*2.0)*sin(vU.y*43.0+sin(vU.x*29.0)*2.0)); cl*=1.0-0.10*smoothstep(0.045,0.02,cr); b=mix(cl,b*mix(0.74,1.0,smoothstep(0.2,1.5,d)),smoothstep(-0.05,0.05,d)); gold=max(gold,smoothstep(0.13,0.08,abs(d))); gl=mix(0.35,1.0,step(0.0,d)); }
+    else if(k<7.5){ float t=vU.y, x=abs(vU.x); b=mix(b,vec3(1.0,0.96,0.90),0.62*smoothstep(0.66,0.02,t)); b*=1.0-0.10*smoothstep(0.09,0.05,x)*step(t,0.88); b=mix(b,vec3(1.0,0.98,0.94),0.55*smoothstep(0.84,0.90,max(x,t*0.92))); b*=mix(0.78,1.0,smoothstep(0.0,0.55,t)); gl=0.30; }
+    else if(k<8.5){}
+    else if(k<9.5){ float r=floor(vU.y), f=fract(vU.y), hit=0.0; vec2 q=vec2(0.0); for(int m=-1;m<2;m++){ float i=r+float(m), v=(i+0.5)*vC.w; if(i<0.0||v>1.0||hit>0.5) continue; float e=v<0.22?0.45+2.2*v:0.94*(1.0-0.86*pow((v-0.22)/0.78,1.25)), n=max(1.0,floor(e*3.6+0.3)), x0=clamp(floor(vU.x/0.54+(n-1.0)*0.5+0.5),0.0,n-1.0); q=vec2(vU.x-(x0-(n-1.0)*0.5)*0.54,(float(m)+0.5-f)*0.56); if(length(q*vec2(1.0,0.92))<0.36){ hit=1.0; r=v; } } if(hit<0.5) discard;
+      b=mix(b,vec3(0.95,0.78,1.0),0.84*smoothstep(0.14,0.98,r)); b*=mix(1.10,0.80,smoothstep(0.10,0.36,length(q-vec2(-0.05,0.07)))); b=mix(b,vec3(1.0,0.97,1.0),0.85*smoothstep(0.085,0.065,length(q-vec2(-0.13,0.14)))); b=mix(b,vec3(1.0,0.80,0.34),0.9*smoothstep(0.075,0.055,length(q-vec2(0.03,-0.06)))); b*=1.0+0.25*vU.w; gl=0.10; }
+    else if(k<10.5){ b*=0.86+0.24*step(vU.x,0.5); gl=0.6; }
+    else { b=mix(vec3(0.90,0.99,1.0),vC.rgb,0.12+0.5*step(0.90,vU.y)); gl=0.9; }
+    float nl=dot(N,uLitD), pt=step(6.5,k)*step(k,7.5), s1=mix(smoothstep(-0.02,0.05,nl),0.35+0.65*smoothstep(-0.30,0.55,nl),pt), s2=smoothstep(0.0,0.05,nl-0.66)*(1.0-pt); vec3 c=b*mix(mix(c_shd,c_lit,s1),c_lit*1.17,s2); vec3 R=reflect(-V,N); float fr=1.0-max(dot(N,V),0.0); fr*=fr*fr;
+    c=mix(c,lyEnv(R),(0.07+0.46*fr)*gl); vec3 gc=mix(vec3(0.60,0.32,0.07),LGOLD,smoothstep(-0.25,0.15,R.y))*mix(c_shd,c_lit,0.7); gc=mix(gc,vec3(1.0,0.95,0.70),smoothstep(0.55,0.62,R.y)*0.7); c=mix(c,gc,gold);
+    c+=mix(vec3(1.0,0.99,0.95),c_lit,0.5)*(0.80-0.25*uNight)*gl*smoothstep(0.945,0.962,dot(R,uKeyD))*(1.0-em);
+    float h=vW.y-vI.x; if(k>0.5&&k<1.5) h=9.0; c*=mix(0.74,1.0,smoothstep(0.0,5.0,h));
+    if(em>0.0){ float q=clamp(em*uLamp,0.0,1.4), cn=pow(max(dot(N,V),0.0),1.4)*(0.55+0.45*sin(3.1416*clamp(vU.y,0.0,1.0))); vec3 o=b*vec3(1.0,0.62,0.42); c=mix(o*0.80,mix(b,vec3(1.0,0.86,0.50),0.55),clamp(cn*(0.55+0.75*q),0.0,1.0))*(0.80+0.26*q); c+=vec3(1.0,0.62,0.22)*0.55*uNight*max(0.0,q-0.55)*cn; c=mix(c,b*0.72,(1.0-uNight)*0.10); }
+    c=lyFar(c,length(vE-vW)); if(vI.y>0.5) c=mix(c*0.86,c_wat,0.24);
+    gl_FragColor=vec4(c,1.0); }`;
+function lyMat(o){ return new T.ShaderMaterial(Object.assign({side:T.DoubleSide, fog:false, uniforms:LY_U, vertexShader:LY_VS, fragmentShader:LY_FS}, o||{})); }
+function lySkyDome(){ const m=new T.Mesh(new T.SphereGeometry(1150,40,28), new T.ShaderMaterial({side:T.BackSide, depthWrite:false, fog:false, uniforms:LY_U,
+    vertexShader:'varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.0); }',
+    fragmentShader:'precision highp float; '+LY_AIR+'varying vec3 vP; void main(){ vec3 d=normalize(vP-cameraPosition); vec3 c=d.y>=0.0?lySky(d):lyMirror(d); c=mix(c,c_hor*1.10+0.04,smoothstep(0.0045,0.0015,abs(d.y))*0.8); gl_FragColor=vec4(c,1.0); }'})); m.name='lySky'; m.frustumCulled=false; m.renderOrder=-5; return m; }
+/* — THE GLAZE THAT RAN: distances to its edge (degrees, 4 either way in a byte) over the whole round of the sky and 16 degrees of height.
+     r: the front coat, g: the thin one behind, b: long strokes of cloud, a: the far shore (hills, and trees like clouds on them) — */
+function lyDrips(){ const W=1024,H=128,D=new Uint8Array(W*H*4), smax=(a,b,k)=>{ const h=0.5+0.5*(a-b)/k; return h<=0?b:h>=1?a:b+(a-b)*h+k*h*(1-h); }, enc=d=>d<=-4?0:d>=4?255:Math.round(127.5+d*31.875), off=(a,b)=>{ const d=a-b; return d-360*Math.floor((d+180)/360); };
+  const drips=(seed,w0,w1,gap,lo,hi)=>{ const R=harbRnd(seed), L=[]; let a=0; while(a<359){ const w=w0+R()*(w1-w0), g=0.5+Math.pow(R(),1.6)*gap; if(a+2*w>359.5) break; L.push([a+w, w, lo+(hi-lo)*Math.pow(R(),0.8), 1.10+R()*0.22]); a+=2*w+g; } return L; };
+  const coat=(L,front,ch)=>{ for(let x=0;x<W;x++){ const az=(x+0.5)/W*360, C=[]; for(const q of L){ const dx=off(q[0],az); if(dx<6&&dx>-6) C.push(dx*dx,q[1],q[2]+q[1]*q[3],q[3]); } const n=C.length, fr=front+0.7*Math.sin(az*0.0174533*5)+0.4*Math.sin(az*0.0174533*13+1);
+      for(let y=0;y<H;y++){ const el=(y+0.5)/8; let d=el-fr; if(d<4) for(let c=0;c<n;c+=4){ const w=C[c+1], up=el-C[c+2], q=C[c+3], r=up<=0?w*q:w*(q-(q-0.74)*(up<3.2?up/3.2:1)); d=smax(d, r-Math.sqrt(C[c]+(up<0?up*up:0)), 1.1); } D[(y*W+x)*4+ch]=enc(d); } } };
+  coat(drips(0x1117,0.75,1.9,5.5,0.8,10.5),12.0,0); coat(drips(0x2229,0.6,1.5,6.5,0.8,10.0),11.6,1);
+  { const R=harbRnd(0x33c1), S=[]; for(let k=0;k<26;k++) S.push([R()*360, 3.2+R()*11, 9+R()*22, 0.24+R()*0.42, (R()-0.5)*0.03]); const R2=harbRnd(0x44d7), B=[]; let a=0; while(a<360){ const w=5+R2()*9; B.push([a+w*0.5,w,0.8+R2()*1.0+w*0.10]); a+=w*(0.75+R2()*0.5); }
+    for(let x=0;x<W;x++){ const az=(x+0.5)/W*360, C=[], Q=[]; for(const s of S){ const dx=off(az,s[0]), t=dx/s[2]; if(t<1&&t>-1) C.push(s[3]*Math.pow(1-t*t,0.7)*(t<0?1:0.8)-0.02, s[1]+dx*s[4]); } for(const b of B){ const dx=off(az,b[0])/b[1]; if(dx<1&&dx>-1) Q.push(dx*dx,b[2]); }
+      for(let y=0;y<H;y++){ const el=(y+0.5)/8; let d=-4, h=0.45-el; for(let c=0;c<C.length;c+=2){ const v=C[c]-Math.abs(el-C[c+1]); if(v>d) d=v; } if(el<8) for(let c=0;c<Q.length;c+=2){ const z=el/Q[c+1], v=(1-Math.sqrt(Q[c]+z*z))*Q[c+1]; if(v>h) h=v; } const o=(y*W+x)*4; D[o+2]=enc(d); D[o+3]=enc(h); } } }
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.minFilter=t.magFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
+function lyArt(){ return LY.ART || (LY.ART={ drip:lyDrips(), name:null }); }
+function lyFreeArt(){ const A=LY.ART; if(!A) return; LY.ART=null; A.drip.dispose(); artFreeTex(A.name); LY_U.tDrip.value=null; }
+/* — SHAPES. A bag that takes turned forms, tubes, balls and blades, and gives one geometry. c: colour, g: gold, k: what it is, W: the water under it,
+     id: the sample it stands by, sd: its number, M: where it is put — */
+const _lyP=new T.Vector3(), _lyN=new T.Vector3(), _lyQ=new T.Quaternion(), _lyS=new T.Vector3(), _lyM=new T.Matrix4();
+function lyBag(){ const P=[],N=[],C=[],U=[],B=[],I=[]; const b={P,N,C,U,B,I, c:[1,1,1], g:0, k:0, sw:0, M:null, W:-1e4, id:0, sd:0,
+    v(x,y,z,nx,ny,nz,u,v,g,tn){ _lyP.set(x,y,z); _lyN.set(nx,ny,nz); if(b.M){ _lyP.applyMatrix4(b.M); _lyN.transformDirection(b.M); } P.push(_lyP.x,_lyP.y,_lyP.z); N.push(_lyN.x,_lyN.y,_lyN.z); const t=tn==null?1:tn; C.push(Math.min(1,b.c[0]*t),Math.min(1,b.c[1]*t),Math.min(1,b.c[2]*t),g==null?b.g:g); U.push(u,v,b.k,b.sw); B.push(b.W,0,b.id,b.sd); },
+    // prof: [radius, height, gold, tone] from the foot up
+    lathe(prof,seg,o){ o=o||{}; const n0=P.length/3, n=prof.length, sx=o.sx||1, sz=o.sz||1; let L=[0]; for(let i=1;i<n;i++) L.push(L[i-1]+Math.hypot(prof[i][0]-prof[i-1][0],prof[i][1]-prof[i-1][1])); const T0=L[n-1]||1;
+      for(let i=0;i<n;i++){ const a=prof[Math.max(0,i-1)], c=prof[Math.min(n-1,i+1)]; let tx=c[0]-a[0], ty=c[1]-a[1]; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l; for(let j=0;j<=seg;j++){ const t=j/seg*Math.PI*2+(o.rot||0), cs=Math.cos(t), sn=Math.sin(t); b.v(cs*prof[i][0]*sx+(o.x||0),prof[i][1]+(o.y||0),sn*prof[i][0]*sz+(o.z||0),cs*ty/sx,-tx,sn*ty/sz,j/seg,L[i]/T0,prof[i][2],prof[i][3]); } }
+      for(let i=0;i<n-1;i++) for(let j=0;j<seg;j++){ const q=n0+i*(seg+1)+j; I.push(q,q+seg+1,q+1, q+1,q+seg+1,q+seg+2); } return b; },
+    ball(x,y,z,rx,ry,rz,seg,rg,tn){ const p=[]; for(let i=0;i<=rg;i++){ const a=-Math.PI/2+i/rg*Math.PI; p.push([Math.max(0.001,Math.cos(a))*rx,Math.sin(a)*ry,undefined,tn]); } return b.lathe(p,seg,{x,y,z,sz:rz/rx}); },
+    // pts: [x,y,z]; rf(t): its radius (or [across, along the frame's second axis])
+    tube(pts,rf,seg,o){ o=o||{}; const n0=P.length/3, n=pts.length; let nx=0,ny=0,nz=0; for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], c=pts[Math.min(n-1,i+1)]; let tx=c[0]-a[0],ty=c[1]-a[1],tz=c[2]-a[2]; let l=Math.hypot(tx,ty,tz)||1; tx/=l;ty/=l;tz/=l; if(i===0){ if(Math.abs(ty)<0.9){ nx=0;ny=1;nz=0; } else { nx=1;ny=0;nz=0; } } let d=nx*tx+ny*ty+nz*tz; nx-=d*tx;ny-=d*ty;nz-=d*tz; l=Math.hypot(nx,ny,nz)||1; nx/=l;ny/=l;nz/=l; const bx=ty*nz-tz*ny, by=tz*nx-tx*nz, bz=tx*ny-ty*nx, t=i/(n-1), r=typeof rf==='function'?rf(t):rf, r1=r.length?r[0]:r, r2=r.length?r[1]:r;
+        for(let j=0;j<=seg;j++){ const w=j/seg*Math.PI*2+(o.rot||0), cs=Math.cos(w), sn=Math.sin(w), ox=nx*cs*r2+bx*sn*r1, oy=ny*cs*r2+by*sn*r1, oz=nz*cs*r2+bz*sn*r1; b.v(pts[i][0]+ox,pts[i][1]+oy,pts[i][2]+oz,nx*cs/r2+bx*sn/r1,ny*cs/r2+by*sn/r1,nz*cs/r2+bz*sn/r1,j/seg,t,o.g?o.g(t):undefined,o.tn?o.tn(t):undefined); } }
+      for(let i=0;i<n-1;i++) for(let j=0;j<seg;j++){ const q=n0+i*(seg+1)+j; I.push(q,q+1,q+seg+1, q+1,q+seg+2,q+seg+1); } return b; },
+    // a leaf along pts, w(t) wide to either side of `s`, folded a little along its middle
+    blade(pts,wf,s,o){ o=o||{}; const n0=P.length/3, n=pts.length, sl=Math.hypot(...s)||1, S=s.map(x=>x/sl); for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], c=pts[Math.min(n-1,i+1)], t=i/(n-1), w=wf(t); let tx=c[0]-a[0],ty=c[1]-a[1],tz=c[2]-a[2]; const nx=S[1]*tz-S[2]*ty, ny=S[2]*tx-S[0]*tz, nz=S[0]*ty-S[1]*tx, l=Math.hypot(nx,ny,nz)||1; for(const e of [-1,1]) b.v(pts[i][0]+S[0]*w*e,pts[i][1]+S[1]*w*e,pts[i][2]+S[2]*w*e,nx/l+S[0]*e*0.6,ny/l+S[1]*e*0.6,nz/l+S[2]*e*0.6,(e+1)/2,t,undefined,o.tn?o.tn(t):undefined); }
+      for(let i=0;i<n-1;i++){ const q=n0+i*2; I.push(q,q+1,q+2, q+1,q+3,q+2); } return b; },
+    // everything so far again, as the water shows it
+    twice(){ const n=P.length/3, m=I.length; for(let i=0;i<n*3;i++){ P.push(P[i]); N.push(N[i]); } for(let i=0;i<n*4;i++){ C.push(C[i]); U.push(U[i]); B.push(i%4===1?1:B[i]); } for(let i=0;i<m;i++) I.push(I[i]+n); return b; },
+    geo(inst){ const g=new T.BufferGeometry(), n=P.length/3; g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); const c8=new Uint8Array(n*4); for(let i=0;i<n*4;i++) c8[i]=Math.round(C[i]*255); g.setAttribute('aC',new T.BufferAttribute(c8,4,true)); g.setAttribute('aU',new T.Float32BufferAttribute(U,4));
+      if(!inst){ g.setAttribute('iB',new T.Float32BufferAttribute(B,4)); const w=new Uint8Array(n*4).fill(255); g.setAttribute('iC',new T.BufferAttribute(w,4,true)); } g.setIndex(I); g.computeBoundingSphere(); return g; } };
+  return b; }
+const lyCurve=(p,n)=>new T.CatmullRomCurve3(p.map(q=>lyV(q[0],q[1],q[2])),false,'centripetal').getPoints(n).map(v=>[v.x,v.y,v.z]);
+function lyPetal(b,a,L,w,tr,t,x){ const e=[0.40,0.75,1.05][tr]+0.3*t, r=0.09+L*t*Math.cos(e), q=x*w*Math.sin(Math.PI*Math.min(1,0.15+t*0.8)); b.P.push(Math.cos(a)*r-Math.sin(a)*q,L*t*Math.sin(e),Math.sin(a)*r+Math.cos(a)*q); b.N.push(L,w,tr); b.C.push(1,1,1,0); b.U.push(x,t,7,a); b.B.push(0,0,0,0); }
+/* — the kinds there are many of. Each stands at its foot, one unit big or in units, +x toward the road, y up, z the way you go — */
+const LY_K={
+  // a lily pad: a disc with a cut in it, its rim turned up and gold
+  pad(){ const b=lyBag(), S=21, cut=0.20, R=[[0.001,0.0],[0.58,0.012],[0.93,0.012],[0.985,0.055],[1.0,0.085]]; b.k=1; R.forEach(([r,y],i)=>{ for(let j=0;j<=S;j++){ const t=cut+(j/S)*(6.28319-2*cut), rr=r*(1+0.018*Math.sin(t*5)); b.v(Math.cos(t)*rr,y,Math.sin(t)*rr,-Math.cos(t)*(i>2?0.55:0.0),1,-Math.sin(t)*(i>2?0.55:0.0),t/6.28319,r,i>2?1:0); } }); for(let i=0;i<4;i++) for(let j=0;j<S;j++){ const q=i*(S+1)+j; b.I.push(q,q+1,q+S+1, q+1,q+S+2,q+S+1); } return b; },
+  // a lotus: three rings of petals, opened and shut by the material; the pod and its stamens in gold
+  lotus(){ const b=lyBag(); b.k=7; for(const [n,L,w,tr,off] of [[8,1.0,0.40,0,0],[7,0.88,0.36,1,0.5],[5,0.62,0.29,2,0.2]]) for(let q=0;q<n;q++){ const a=(q+off)/n*6.28319, n0=b.P.length/3; for(let i=0;i<=5;i++) for(const x of [-1,-0.45,0.45,1]) lyPetal(b,a,L,w,tr,1-Math.pow(1-i/5,1.4),x); for(let i=0;i<5;i++) for(let j=0;j<3;j++){ const v=n0+i*4+j; b.I.push(v,v+1,v+4, v+1,v+5,v+4); } }
+    b.k=0; b.c=[1,1,1]; b.lathe([[0.03,0],[0.10,0.16,1],[0.15,0.24,1],[0.13,0.27,1],[0.001,0.27,1]],8); return b; },
+  // the same, small and far off
+  lily(){ const b=lyBag(); b.k=7; for(const [n,L,w,tr,off] of [[7,1.0,0.40,0,0],[5,0.84,0.38,1,0.5]]) for(let q=0;q<n;q++){ const a=(q+off)/n*6.28319, n0=b.P.length/3; for(let i=0;i<=3;i++) for(const x of [-1,0,1]) lyPetal(b,a,L,w,tr,[0,0.40,0.78,1][i],x); for(let i=0;i<3;i++) for(let j=0;j<2;j++){ const v=n0+i*3+j; b.I.push(v,v+1,v+3, v+1,v+4,v+3); } } b.k=0; b.c=[1,1,1]; b.lathe([[0.13,0.10,1],[0.15,0.25,1],[0.001,0.28,1]],6); return b; },
+  // a lotus shut in its bud, on its own straight stalk
+  bud(){ const b=lyBag(); b.c=[0.30,0.62,0.40]; b.tube([[0,0,0],[0.6,14,0.4],[0.2,27,0]],0.55,5); b.c=[1,1,1]; b.k=7; b.k=6; b.k=0; b.lathe([[0.4,26],[2.9,28.6],[3.7,31.4,0,1.0],[3.0,35.2,0,1.05],[1.3,38.6,0,1.15],[0.02,40.4,1]],7,{x:0.2}); return b; },
+  // wisteria: a unit long, always turned to you; its florets are the material's
+  rac(){ const b=lyBag(); b.k=9; for(let i=0;i<=2;i++) for(const x of [-1,1]){ b.v(x,-i/2,0,0,0,1,x,i/2); b.U[b.U.length-1]=i/2*1.4; } for(let i=0;i<2;i++){ const q=i*2; b.I.push(q,q+1,q+2,q+1,q+3,q+2); } return b; },
+  // a willow's strand: a unit long, always turned to you, its leaves cut out of it by the material
+  strand(){ const b=lyBag(); b.k=2; for(let i=0;i<=6;i++) for(const x of [-1,1]){ b.v(x,-i/6,0,0,0,1,x,i/6); b.U[b.U.length-1]=i/6*2.2; } for(let i=0;i<6;i++){ const q=i*2; b.I.push(q,q+1,q+2,q+1,q+3,q+2); } return b; },
+  // bamboo: a unit high and round; its joints are the material's (aU.y counts them)
+  culm(){ const b=lyBag(); b.k=5; b.lathe([[1.06,0],[0.98,0.5],[0.86,1.0]],8); for(let i=0;i<b.P.length/3;i++) b.U[i*4+1]=b.P[i*3+1]*7; return b; },
+  // ...and its leaves: a spray of nine
+  spray(){ const b=lyBag(), R=harbRnd(0x9a1); b.k=10; b.sw=0.5; for(let q=0;q<9;q++){ const a=q/9*6.283+R()*0.5, L=0.75+R()*0.35, dy=-0.10-R()*0.55, c=Math.cos(a), s=Math.sin(a); b.blade([[c*0.08,0,s*0.08],[c*L*0.45,dy*0.18+0.05,s*L*0.45],[c*L,dy,s*L]],t=>0.115*Math.sin(Math.PI*Math.min(1,0.12+t*0.88)),[-s,0,c],{tn:t=>0.85+0.2*t}); } return b; },
+  // tall reeds with their brown heads
+  reed(){ const b=lyBag(), R=harbRnd(0x9a2); b.sw=0; b.k=10; for(let q=0;q<6;q++){ const a=R()*6.283, l=(R()-0.5)*0.5, h=22+R()*26, x=Math.cos(a)*(1+R()*4), z=Math.sin(a)*(1+R()*4), lx=Math.cos(a)*h*0.20, lz=Math.sin(a)*h*0.20; b.tube([[x,0,z],[x+lx*0.2,h*0.55,z+lz*0.2],[x+lx*0.9,h*0.98,z+lz*0.9]],t=>1.0*(1-t*0.96),3,{rot:a+l}); }
+    b.k=0; for(const [x,z,h] of [[1.5,0.5,46],[-1.8,1.6,38],[0.2,-2.2,52]]){ b.tube([[x,0,z],[x*1.1,h,z*1.1]],0.5,3); b.c=[1.0,0.50,0.22]; b.lathe([[0.02,h-1],[1.25,h],[1.3,h+7],[0.02,h+8.4,1]],6,{x:x*1.1,z:z*1.1}); b.c=[1,1,1]; } return b; },
+  // a garden lantern: a foot, a post, a dish, the lamp, a wide roof turned up at the rim, a drop of gold
+  lamp(){ const b=lyBag(); b.lathe([[3.4,0],[3.3,1.6],[2.0,2.4],[1.25,4],[1.15,11],[1.9,12.4],[3.7,13.4,1],[3.5,14.4]],8); b.k=3; b.c=[1.0,0.62,0.22]; b.lathe([[2.3,14.4],[2.95,16.4],[2.95,19.0],[2.2,20.8]],8); b.k=0; b.c=[1,1,1]; b.lathe([[2.2,20.4],[5.9,20.9,1],[5.6,21.7],[2.7,24.0],[0.9,25.8],[0.8,26.4,1],[1.2,27.2,1],[0.02,28.8,1]],8); return b; },
+  // a paper lamp on the water: a rounded box of light on a small leaf
+  float(){ const b=lyBag(); b.c=[0.10,0.36,0.34]; b.lathe([[1.5,0.05],[1.6,0.35,1]],7); b.k=3; b.c=[1.0,0.56,0.20]; b.lathe([[0.90,0.4],[1.18,0.95],[1.12,1.60],[0.72,2.10],[0.02,2.24]],8); return b; },
+  // a koi, nose along +z, 3.4 long: its back is the material's
+  koi(){ const b=lyBag(), S=[[-1.15,0.05,0.10],[-0.85,0.12,0.18],[-0.4,0.24,0.32],[0.1,0.36,0.44],[0.6,0.42,0.48],[1.05,0.38,0.42],[1.4,0.26,0.28],[1.60,0.10,0.11],[1.64,0.01,0.01]], sg=10; b.k=4; S.forEach(([z,rx,ry],i)=>{ const a=S[Math.max(0,i-1)], c=S[Math.min(S.length-1,i+1)], dz=c[0]-a[0], dr=(c[1]-a[1]); for(let j=0;j<=sg;j++){ const w=j/sg*6.28319, cs=Math.cos(w), sn=Math.sin(w); b.v(cs*rx,sn*ry,z,cs/rx,sn/ry,-dr/dz/rx,j/sg,i/(S.length-1),sn<-0.6?0:0); } }); for(let i=0;i<S.length-1;i++) for(let j=0;j<sg;j++){ const q=i*(sg+1)+j; b.I.push(q,q+1,q+sg+1,q+1,q+sg+2,q+sg+1); }
+    b.g=0; const fin=(pts,w,s)=>{ b.blade(pts,w,s); }; fin([[0,0,-1.0],[0,0.18,-1.45],[0,0.52,-1.95]],t=>0.10+0.26*t,[0,0.8,0.6]); fin([[0,0,-1.0],[0,-0.16,-1.45],[0,-0.46,-1.9]],t=>0.10+0.24*t,[0,0.8,-0.6]); fin([[0,0.44,0.75],[0,0.72,0.2],[0,0.60,-0.45]],t=>0.17*Math.sin(Math.PI*(0.12+t*0.85)),[0,1,0.2]); for(const e of [-1,1]) fin([[e*0.36,-0.16,0.85],[e*0.70,-0.30,0.55],[e*0.95,-0.36,0.15]],t=>0.06+0.20*Math.sin(Math.PI*(0.15+t*0.8)),[0.2*e,0.1,1]);
+    b.k=0; for(const e of [-1,1]){ b.c=[0.05,0.04,0.08]; b.ball(e*0.31,0.13,1.24,0.085,0.085,0.085,6,4); } return b; },
+  // a dragonfly, 2 long, four clear wings
+  fly(){ const b=lyBag(); b.lathe([[0.02,-1.2],[0.07,-1.0],[0.08,-0.2],[0.16,0.05],[0.17,0.35],[0.10,0.5]],6); b.ball(0,0.66,0,0.17,0.15,0.15,7,5); const n=b.P.length/3; for(let i=0;i<n;i++){ const y=b.P[i*3+1], z=b.P[i*3+2]; b.P[i*3+1]=-z; b.P[i*3+2]=y; const a=b.N[i*3+1], c=b.N[i*3+2]; b.N[i*3+1]=-c; b.N[i*3+2]=a; } b.c=[1,1,1]; b.k=11; for(const e of [-1,1]) for(const [z,l,sw] of [[0.28,1.25,0.25],[-0.02,1.1,-0.35]]) b.blade([[e*0.1,0.08,z],[e*l*0.55,0.16,z+sw*0.4],[e*l,0.14,z+sw]],t=>0.07+0.15*Math.sin(Math.PI*(0.1+t*0.8)),[0,0,1]); return b; },
+  // a frog, sitting, 7 high: the throat blows (aU.w)
+  frog(){ const b=lyBag(); b.k=8; b.ball(0,3.3,-0.8,3.7,3.0,4.4,12,8); b.c=[1.0,0.97,0.80]; { const n=b.U.length; b.ball(0,3.1,2.4,2.7,2.0,2.0,10,6); for(let i=n+3;i<b.U.length;i+=4) b.U[i]=1.5; } b.c=[1,1,1]; b.ball(0,5.1,1.9,3.3,1.9,3.0,12,7); for(const e of [-1,1]){ b.ball(e*1.85,6.7,2.1,1.25,1.25,1.25,7,5); b.ball(e*3.5,1.8,-1.9,1.8,1.7,3.2,7,5); b.ball(e*2.5,1.2,2.6,0.8,1.6,0.9,6,4); b.ball(e*3.2,0.45,1.6,1.4,0.42,2.4,7,3); b.ball(e*2.6,0.3,3.7,1.2,0.35,1.1,6,3); b.g=1; b.ball(e*2.15,6.95,2.72,0.86,0.88,0.80,7,5); b.g=0; b.c=[0.03,0.02,0.05]; b.ball(e*2.32,7.0,3.20,0.58,0.40,0.42,6,4); b.c=[1,1,1]; } return b; } };
+/* — THE WATER'S LEVEL. Under every sample of the road: below the lower of its two edges, wherever a racer may run; out from
+     there it is the mean of the road round it (nearest first), so the pond comes up with the road and stays beside it — */
+function lyWater(){ const N=STEPS, a=new Float32Array(N), m=new Float32Array(N), w=new Float32Array(N), S=innerSign, K=22; for(let i=0;i<N;i++){ const s=SAMP[i], b=Math.sin(s.bank||0)*S; a[i]=s.p.y+Math.min(0,b*56,-b*36)-1.6; }
+  for(let i=0;i<N;i++){ let v=1e9; for(let k=-K;k<=K;k++) v=Math.min(v,a[(i+k+N)%N]); m[i]=v; } for(let i=0;i<N;i++){ let v=0,t=0; for(let k=-K;k<=K;k++){ const e=Math.exp(-k*k/162); v+=m[(i+k+N)%N]*e; t+=e; } w[i]=v/t; }
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const s of SAMP){ x0=Math.min(x0,s.p.x); x1=Math.max(x1,s.p.x); z0=Math.min(z0,s.p.z); z1=Math.max(z1,s.p.z); } x0-=760; x1+=760; z0-=760; z1+=760; const G=60, dx=(x1-x0)/G, dz=(z1-z0)/G, H=new Float32Array((G+1)*(G+1));
+  for(let j=0;j<=G;j++) for(let i=0;i<=G;i++){ const x=x0+i*dx, z=z0+j*dz; let v=0,t=0; for(let k=0;k<N;k+=3){ const p=SAMP[k].p, d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)+700, e=1/(d*d); v+=w[k]*e; t+=e; } H[j*(G+1)+i]=v/t; }
+  const at=(x,z)=>{ const u=Math.max(0,Math.min(G-0.001,(x-x0)/dx)), v=Math.max(0,Math.min(G-0.001,(z-z0)/dz)), i=u|0, j=v|0, f=u-i, g=v-j, q=j*(G+1)+i; return (H[q]*(1-f)+H[q+1]*f)*(1-g)+(H[q+G+1]*(1-f)+H[q+G+2]*f)*g; };
+  return {w,at,H,G,x0,z0,dx,dz}; }
+/* the sheet over the reflection: deep where you look down, thin where you look along; rings; a light line or two of ripple */
+function lyWaterMesh(W,P){ const mat=new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:LY_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'precision highp float; '+LY_AIR+`varying vec3 vW; void main(){ vec3 v=vW-cameraPosition; float d=length(v), e=-v.y/d; float a=smoothstep(0.24,0.74,e)*0.92; vec3 c=c_deep;
+      float r=0.0; for(int k=0;k<8;k++){ vec4 q=uRing[k]; float t=uT-q.z; if(q.w<=0.0||t<0.0||t>3.2) continue; float x=length(vW.xz-q.xy)-6.0-t*42.0, y=x+9.0, wd=1.0+t*0.9; if(x>6.0||x<-20.0) continue; wd*=wd; r+=q.w*(1.0-t/3.2)*(exp(-x*x/wd)+0.55*exp(-y*y/wd)); }
+      float s=sin(vW.x*0.043+sin(vW.z*0.021)*2.2+uT*0.35)*sin(vW.z*0.061-uT*0.22+sin(vW.x*0.017)*1.7); float g=smoothstep(0.90,0.93,s)*0.20*smoothstep(700.0,160.0,d);
+      float hi=clamp(r*0.75*smoothstep(900.0,200.0,d),-0.4,0.85)+g; if(hi>0.0){ c=mix(c,mix(c_hor,vec3(1.0),0.35),clamp(hi/(a+hi),0.0,1.0)); a=a+hi*(1.0-a); } else a=min(0.95,a-hi*0.5);
+      gl_FragColor=vec4(c,a); }`}); P.watM=mat;
+  const Q=4, S=W.G/Q; for(let b=0;b<Q;b++) for(let a=0;a<Q;a++){ const p=[], ix=[]; for(let j=0;j<=S;j++) for(let i=0;i<=S;i++){ const u=a*S+i, v=b*S+j; p.push(W.x0+u*W.dx,W.H[v*(W.G+1)+u],W.z0+v*W.dz); } for(let j=0;j<S;j++) for(let i=0;i<S;i++){ const q=j*(S+1)+i; ix.push(q,q+S+1,q+1,q+1,q+S+1,q+S+2); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setIndex(ix); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name='lyWater'; m.renderOrder=1; P.g.add(m); } }
+/* — THE ROAD, a deep calm tile: three flat steps of camber, pads laid in it tone on tone, a thin seam of gold inside either edge, the sky a long way
+     down it; a pool of light under each racer, so the black of their outline is never on black — */
+function lyRoadMat(){ return new T.ShaderMaterial({side:T.DoubleSide, fog:false, uniforms:LY_U, vertexShader:'attribute vec3 aS; varying vec3 vS,vW; void main(){ vS=aS; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'precision highp float; '+LY_AIR+`varying vec3 vS,vW; float hs(float x){ return fract(sin(x*127.1)*43758.5453); }
+    void main(){ float l=vS.x, a=vS.y, al=abs(l); vec3 v=cameraPosition-vW; float d=length(v), e=v.y/d; vec3 c=c_road*mix(1.0,0.90,smoothstep(12.8,13.2,al)); float aa=0.05+d*0.0016;
+      float n=floor(a/58.0), f=a-n*58.0-29.0, x0=(hs(n)-0.5)*24.0, r0=6.5+hs(n+7.3)*4.5; vec2 q=vec2(l-x0,f+(hs(n+3.1)-0.5)*20.0); float pr=length(q), pa=atan(q.y,q.x)+hs(n+5.7)*6.283; float cut=smoothstep(0.17,0.21,abs(pa-6.28319*floor(pa/6.28319+0.5))+0.4/pr); float ins=smoothstep(aa,-aa,pr-r0)*cut; c=mix(c,mix(c_road,c_hi,0.50),ins*0.80); c=mix(c,c_road*0.92,ins*smoothstep(aa,-aa,abs(pr-r0*0.86)-0.22)*0.7);
+      c=mix(c,LGOLD*mix(c_shd,c_lit,0.72)*0.92,smoothstep(0.34+aa,0.34-aa*0.2,abs(al-19.7))*0.55);
+      float gv=vS.z; if(gv>0.01){ float sl=smoothstep(0.30,0.42,sin(a*0.16+l*0.10)+0.35*sin(a*0.071-l*0.05)); c*=mix(1.0,mix(0.74,1.10,sl),gv); c+=c_hor*0.085*sl*gv; }
+      for(int k=0;k<6;k++){ vec4 u=uRc[k]; vec2 w=vW.xz-u.xy; float f1=dot(w,u.zw), s1=dot(w,vec2(u.w,-u.z)); float g=length(vec2(f1-4.0,s1)*vec2(0.060,0.105)); c=mix(c,c_hi,0.42*smoothstep(1.0,0.90,g)+0.22*smoothstep(1.55,1.42,g)); }
+      float sh=pow(1.0-clamp(e,0.0,1.0),7.0); c=mix(c,lyEnv(vec3(-v.x,v.y,-v.z)/d),sh*0.42); float wv=lyWave(a/9.5214-uPU); c+=c_hi*0.18*wv*smoothstep(17.0,19.5,al);
+      gl_FragColor=vec4(lyFar(c,d),1.0); }`}); }
+/* — BESIDE THE ROAD: a round glazed kerb with its light and its line of gold; the lily pads a racer may run wide on, lapped along the road with the
+     water between them; and the side of the causeway, its glaze run down over the clay to the water, and that again in the water. aS: across, along, which of
+     the three, down it — */
+function lyWayMat(){ return new T.ShaderMaterial({side:T.DoubleSide, fog:false, uniforms:LY_U, vertexShader:LY_AIR+'attribute vec4 aS; attribute vec2 aW; varying vec4 vS; varying vec3 vN,vW,vE; varying float vM,vH; void main(){ vS=aS; vec4 w=vec4(position,1.0); vN=normal; w.y=max(w.y,aW.x); vW=w.xyz; vM=aW.y; vH=w.y-aW.x; vE=vec3(cameraPosition.x,mix(cameraPosition.y,2.0*aW.x-cameraPosition.y,aW.y),cameraPosition.z); if(aW.y>0.5) w.y=2.0*aW.x-w.y; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'precision highp float; '+LY_AIR+`varying vec4 vS; varying vec3 vN,vW,vE; varying float vM,vH; float hs(float x){ return fract(sin(x*91.7)*43758.5453); }
+    vec4 pd(float l,float a,float c0,float r,float n,float of){ float sp=6664.956/n, i=floor((a+of)/sp), f=a+of-(i+0.5)*sp; vec2 q=vec2(l-c0,f); float R=length(q), t=atan(q.y,q.x)+hs(i+c0)*6.283; t-=6.28319*floor(t/6.28319+0.5); return vec4(R/r,t,mod(i,n),r); }
+    void main(){ float l=abs(vS.x), a=vS.y, d=length(vE-vW); vec3 V=normalize(vE-vW), N=normalize(vN); if(dot(N,V)<0.0) N=-N; vec3 R=reflect(-V,N), c; float fr=1.0-max(dot(N,V),0.0); fr*=fr*fr; float aa=0.10+d*0.0022;
+      if(vS.z<0.5){ float s1=smoothstep(0.30,0.38,dot(N,uLitD)); c=c_kerb*mix(c_shd,c_lit,s1); c=mix(c,vec3(1.0,0.98,0.92),0.75*smoothstep(0.16,0.10,abs(vS.w-0.58))); c=mix(c,LGOLD*mix(c_shd,c_lit,0.8),step(vS.w,0.16)); c=mix(c,lyEnv(R),0.30*fr); c*=1.0+0.35*lyWave(a/9.5214-uPU); }
+      else if(vS.z<1.5){ float inn=step(0.0,vS.x); vec4 q=mix(pd(l,a,27.6,8.6,410.0,0.0),pd(l,a,37.0,17.4,212.0,0.0),inn); vec4 q2=mix(pd(l,a,30.0,6.6,410.0,8.13),pd(l,a,45.5,11.0,212.0,15.72),inn); float dr=(q.x-1.0)*q.w, dr2=(q2.x-1.0)*q2.w; vec4 u=q; float e=dr; float un=0.0;
+        float cut=(abs(q.y)-0.16)*q.x*q.w-0.35; if(dr>0.0||cut<0.0||hs(q.z*1.7+inn)>mix(0.60,0.48,inn)){ u=q2; e=dr2; un=1.0; cut=(abs(q2.y)-0.16)*q2.x*q2.w-0.35; if(dr2>0.0||cut<0.0||hs(q2.z*2.3+inn)>mix(0.42,0.24,inn)) discard; }
+        { float vn=abs(fract(u.y*2.0690)-0.5)*2.0, r=u.x; c=mix(c_pad,c_pad*vec3(0.80,0.92,0.96),un)*(0.92+0.16*hs(u.z+un*3.7)); c*=mix(c_shd,c_lit,0.80); c*=mix(1.08,0.95,step(0.58,r)); c*=1.0+0.13*smoothstep(1.0-0.5/max(r*u.w,1.5),1.0,vn)*step(r,0.92); c=mix(c,lyEnv(R),0.05+0.24*fr); c=mix(c,LGOLD*mix(c_shd,c_lit,0.8),smoothstep(0.62+aa,0.50,min(-e,cut+0.12))*0.92*smoothstep(300.0,70.0,d)); } }
+      else { float dp=vS.w*vH/max(1.0-vS.w,0.03), dd=(texture2D(tDrip,vec2(a*0.00120048,0.84-dp*0.036)).r-0.5)*8.0; vec3 cl=mix(vec3(0.95,0.84,0.68)*0.86,c_gl2*0.80,smoothstep(170.0,420.0,d)); c=mix(cl,c_gl2*mix(0.62,0.86,smoothstep(0.2,2.0,dd)),smoothstep(-0.05,0.05,dd)); c=mix(c,LGOLD,smoothstep(0.24,0.15,abs(dd))*smoothstep(420.0,170.0,d)); c*=mix(c_shd,c_lit,0.45); c=mix(c,lyEnv(R),0.10*step(0.0,dd)+0.25*fr*step(0.0,dd)); c*=mix(0.70,1.0,smoothstep(0.0,4.0,vH)); }
+      c=lyFar(c,d); if(vM>0.5) c=mix(c*0.86,c_wat,0.24); gl_FragColor=vec4(c,1.0); }`}); }
+function lyWay(P,W){ const N=STEPS, L=P.len, mat=lyWayMat(), S=innerSign, K=[[21.4,-0.10,0.0],[22.0,0.62,0.16],[22.7,0.95,0.5],[23.5,0.72,0.8],[24.1,-1.2,1.0]];
+  for(let a=0;a<N;a+=LY.RUN){ const b=Math.min(N,a+LY.RUN), p=[],n=[],s=[],w=[],ix=[]; let x=0,y=0,z=0,q=0;
+    const put=(i,sd,lat,dy,part,v,nl,nu,mir,abs)=>{ const o=SAMP[i%N], bk=o.bank||0, sf=Math.sin(bk), px=o.p.x+o.bn.x*sd*lat, pz=o.p.z+o.bn.z*sd*lat, yy=abs!=null?abs:o.p.y+o.bn.y*sd*lat+dy, wl=W.at(px,pz), nn=lyV(o.n.x*sd*nl,nu,o.n.z*sd*nl); nn.y+=sf*sd*nl; nn.x-=o.n.x*sf*nu; nn.z-=o.n.z*sf*nu; nn.normalize(); p.push(px,yy,pz); n.push(nn.x,nn.y,nn.z); s.push(sd*S*lat,i/N*L,part,v); w.push(wl,mir); if(part===0){ x+=px; y+=yy; z+=pz; q++; } };
+    const strip=(cols)=>{ const n0=p.length/3, m=cols.length; for(let i=a;i<=b;i++) for(const f of cols) f(i); for(let i=0;i<b-a;i++) for(let j=0;j<m-1;j++){ const v=n0+i*m+j; ix.push(v,v+1,v+m,v+1,v+m+1,v+m); } };
+    for(const sd of [-1,1]){ const inn=sd===S, e=inn?57:36.6; strip(K.map(([lt,h,v],j)=>i=>put(i,sd,lt,h,0,v,[-0.8,-0.5,0,0.6,0.9][j],[0.5,0.8,1,0.75,0.3][j],0)));
+      strip([24.0,inn?40:30,e].map(lt=>i=>put(i,sd,lt,-0.12,1,0,0,1,0))); const fl=24.0; for(const mir of [0,1]) strip([i=>put(i,sd,fl,-0.5,2,0,0.95,-0.2,mir),i=>put(i,sd,fl-2.5,0,2,1,0.95,-0.25,mir,-1e3)]); }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p.map((v,i)=>i%3===1&&v<-900?-60:v),3)); g.setAttribute('normal',new T.Float32BufferAttribute(n,3)); g.setAttribute('aS',new T.Float32BufferAttribute(s,4)); g.setAttribute('aW',new T.Float32BufferAttribute(w,2)); g.setIndex(ix); g.boundingSphere=new T.Sphere(lyV(x/q,y/q,z/q),330); const m=new T.Mesh(g,mat); m.name='lyWay'; P.g.add(m); P.chunks.push(m); } }
+/* — PUTTING THINGS. By the sample of the road a thing stands at and how far out (lat: + the infield, - outside), on the water unless told. Each is turned so
+     that its +x is toward the road and its +z the way you go — */
+function lyAt(i,lat){ const s=SAMP[((Math.round(i)%STEPS)+STEPS)%STEPS], l=lat*innerSign; return [s.p.x+s.n.x*l,s.p.z+s.n.z*l,s.p.y+Math.sin(s.bank||0)*l,s]; }
+function lyNear(x,z){ let bi=0,bd=1e18; for(let i=0;i<STEPS;i+=2){ const p=SAMP[i].p, d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z); if(d<bd){ bd=d; bi=i; } } return [bi,Math.sqrt(bd)]; }
+function lyFrame(i,lat,x,y,z,yaw){ const s=lyAt(i,0)[3], tl=Math.hypot(s.t.x,s.t.z)||1, q=lat>0?-innerSign:innerSign; const m=new T.Matrix4().makeBasis(lyV(s.n.x*q,0,s.n.z*q),lyV(0,1,0),lyV(s.t.x/tl,0,s.t.z/tl)); m.setPosition(x,y,z); if(yaw) m.multiply(_lyM.makeRotationY(yaw)); return m; }
+function lyPut(G,kind,i,lat,o){ o=o||{}; const [x0,z0]=lyAt(i,lat), x=x0+(o.dx||0), z=z0+(o.dz||0), w=G.W.at(x,z), y=o.y==null?w:o.y, m=lyFrame(i,lat,x,y,z,o.yaw||0); if(o.m) m.multiply(o.m); const s=o.s||1; m.scale(_lyS.set(s*(o.sx||1),s*(o.sy||1),s*(o.sz||o.sx||1)));
+  const id=((Math.round(i)%STEPS)+STEPS)%STEPS, k=kind+'|'+Math.floor(id/LY.RUN); let L=G.m.get(k); if(!L) G.m.set(k,L=[]); L.push({m,c:o.c||[1,1,1],w,i:id,r:G.R(),o:o.o==null?1:o.o,mir:o.mir!==false}); return [x,w,z]; }
+function lyFlush(G,P,mat){ const base={}; for(const [key,L] of G.m){ const kind=key.split('|')[0], g0=base[kind]||(base[kind]=LY_K[kind]().geo(true)), n=L.reduce((a,v)=>a+(v.mir?2:1),0), g=new T.BufferGeometry(), B=new Float32Array(n*4), C=new Float32Array(n*4); for(const k in g0.attributes) g.setAttribute(k,g0.attributes[k]); g.setIndex(g0.index);
+    const im=new T.InstancedMesh(g,mat,n); let q=0, cx=0,cy=0,cz=0; for(const v of L){ const e=v.m.elements; cx+=e[12]; cy+=e[13]; cz+=e[14]; for(let r=0;r<(v.mir?2:1);r++){ im.setMatrixAt(q,v.m); B.set([v.w,r,v.i,v.r],q*4); C.set([v.c[0],v.c[1],v.c[2],v.o],q*4); q++; } } cx/=L.length; cy/=L.length; cz/=L.length;
+    let R=0; for(const v of L){ const e=v.m.elements, sc=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])); R=Math.max(R,Math.hypot(e[12]-cx,e[13]-cy,e[14]-cz)+sc*(g0.boundingSphere.radius+g0.boundingSphere.center.length())*1.05+(v.mir?Math.max(0,e[13]-v.w)*2:0)); }
+    g.setAttribute('iB',new T.InstancedBufferAttribute(B,4)); g.setAttribute('iC',new T.InstancedBufferAttribute(C,4)); g.boundingSphere=new T.Sphere(lyV(cx,cy,cz),R); im.name='ly_'+kind; P.g.add(im); P.chunks.push(im); } }
+// one of a kind that moves: n of them and their reflections, their places written every frame (lyMove)
+function lyDyn(P,kind,n,mat,cols,name){ const g=LY_K[kind]().geo(true), B=new Float32Array(n*8), C=new Float32Array(n*8), m=new T.InstancedMesh(g,mat,n*2); for(let q=0;q<n*2;q++){ B[q*4+1]=q&1; C[q*4+3]=1; } g.setAttribute('iB',new T.InstancedBufferAttribute(B,4)); g.setAttribute('iC',new T.InstancedBufferAttribute(C,4)); m.frustumCulled=false; m.name=name; P.g.add(m); return {m,n,cols,k:0,B:g.attributes.iB,C:g.attributes.iC}; }
+function lyMove(D,q,M,w,id){ const c=D.cols[q%D.cols.length]; for(const k of [D.k*2,D.k*2+1]){ D.m.setMatrixAt(k,M); D.B.array[k*4]=w; D.B.array[k*4+2]=id; D.B.array[k*4+3]=q*0.37+0.11; D.C.array[k*4]=c[0]; D.C.array[k*4+1]=c[1]; D.C.array[k*4+2]=c[2]; } D.k++; }
+function lyMoved(D){ D.m.count=D.k*2; D.m.visible=D.k>0; D.k=0; D.m.instanceMatrix.needsUpdate=D.B.needsUpdate=D.C.needsUpdate=true; }   // (each beside its reflection; what is far off is not written, and not drawn)
+// what stands alone: a bag of its own in the frame of the place it stands at; its reflection with it
+function lyStand(P,G,mat,name,i,lat,fn,o){ o=o||{}; const [x,z,ys]=lyAt(i,lat), w=G.W.at(x,z), b=lyBag(); b.W=w; b.id=i; b.sd=0.37; b.M=lyFrame(i,lat,x,o.y==null?w:o.y,z,o.yaw||0); if(o.s) b.M.scale(_lyS.set(o.s,o.s,o.s)); fn(b,{w,ys,x,z}); if(o.mir!==false) b.twice(); const g=b.geo(), m=new T.Mesh(g,mat); g.boundingSphere.radius*=1.02; m.name=name; P.g.add(m); P.chunks.push(m); return m; }
+const lyHue=(c,k)=>[Math.min(1,c[0]*k),Math.min(1,c[1]*k),Math.min(1,c[2]*k)], lyMixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+/* — THE BRIDGE at the line: half a ring of red lacquer from water to water, gold on its posts; the water makes the other half. Her name hangs under it, a
+     letter to a lamp — */
+function lyBridge(P,G,mat){ const I=24, RD=78, C=[0.95,0.17,0.09], DK=[0.56,0.07,0.07]; const [x0,z0]=lyAt(I,10), w=G.W.at(x0,z0), s=SAMP[I], tl=Math.hypot(s.t.x,s.t.z)||1, Q=innerSign, M=new T.Matrix4().makeBasis(lyV(s.n.x*Q,0,s.n.z*Q),lyV(0,1,0),lyV(s.t.x/tl,0,s.t.z/tl)); M.setPosition(x0,w,z0);
+  const b=lyBag(); b.M=M; b.W=w; b.id=I; const arc=(r,a0,a1,n,z)=>{ const p=[]; for(let k=0;k<=n;k++){ const a=a0+(a1-a0)*k/n; p.push([Math.cos(a)*r,Math.sin(a)*r,z]); } return p; }, PI=Math.PI;
+  for(const z of [-9,9]){ b.c=C; b.tube(arc(RD,0,PI,44,z),[1.5,2.7],5); b.tube(arc(RD+10.5,0.10,PI-0.10,36,z),[0.8,0.8],4); b.c=lyHue(C,0.9); b.tube(arc(RD+6.2,0.10,PI-0.10,30,z),0.45,3); for(let k=0;k<=14;k++){ const a=0.10+(PI-0.20)*k/14, c=Math.cos(a), n=Math.sin(a); b.c=C; b.tube([[c*RD,n*RD,z],[c*(RD+12.5),n*(RD+12.5),z]],0.95,4); b.g=1; b.ball(c*(RD+14),n*(RD+14),z,1.8,2.0,1.8,5,3); b.g=0; } }
+  b.c=DK; for(let k=2;k<=50;k++){ const a=PI*k/52, c=Math.cos(a)*(RD+1.6), n=Math.sin(a)*(RD+1.6); b.tube([[c,n,-9],[c,n,9]],[1.9,0.6],4,{rot:PI/4+(PI/2-a)*0}); }
+  for(const e of [-1,1]){ b.k=6; b.sw=0.46; b.c=[0.06,0.46,0.40]; b.lathe([[13,0],[12.5,4],[10.5,9],[7,12],[0.02,12.4]],12,{x:e*RD,sz:1.5}); b.k=0; b.sw=0; }
+  // the four lamps
+  const lm=[-35,-12,12,35].map((x,k)=>[x,Math.sqrt(RD*RD-x*x)-(k===0||k===3?17:21)]); for(const [x,y] of lm){ b.c=[0.20,0.05,0.05]; b.tube([[x,Math.sqrt(RD*RD-x*x)-1,0],[x,y+9.6,0]],0.35,4); b.g=1; b.lathe([[3.2,y+8.4],[3.4,y+9.4],[0.6,y+10.4]],8,{x}); b.lathe([[0.4,y-11.5],[3.0,y-9.4],[3.2,y-8.4]],8,{x}); b.g=0; b.k=3; b.c=[1.0,0.72,0.34]; b.lathe([[3.0,y-8.6],[7.4,y-6.6],[9.8,y-2.6],[10.0,y+2.0],[7.8,y+6.6],[3.2,y+8.6]],12,{x}); b.k=0; }
+  b.twice(); const m=new T.Mesh(b.geo(),mat); m.name='lyBridge'; P.g.add(m); P.chunks.push(m);
+  const A=lyArt(); if(!A.name){ const cv=document.createElement('canvas'); cv.width=512; cv.height=128; const g=cv.getContext('2d'), draw=()=>{ if(!cv.width) return; g.clearRect(0,0,512,128); 'LILY'.split('').forEach((ch,k)=>vicText(g,ch,64+k*128,68,{f:'serif',w:700,s:118,al:'c',fill:'#7a0f0a'})); }; draw(); A.name=new T.CanvasTexture(cv); A.name.anisotropy=8; const t=A.name; try{ if(document.fonts && document.fonts.load && !document.fonts.check('700 64px "Bodoni Moda"')) document.fonts.load('700 64px "Bodoni Moda"').then(()=>{ if(LY.ART && LY.ART.name===t){ draw(); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){} }
+  const p=[],uv=[],ix=[]; for(const e of [-1,1]) lm.forEach(([x,y],k)=>{ const k2=e<0?3-k:k, q=p.length/3; for(const [a,c] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const v=lyV(x+a*7.4*(e<0?-1:1)*innerSign,y+c*7.4,e*10.3).applyMatrix4(M); p.push(v.x,v.y,v.z); uv.push(((e*innerSign<0?3-k:k)+(a+1)/2)/4,(c+1)/2); } ix.push(q,q+1,q+2,q+1,q+3,q+2); }); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(ix); g.computeBoundingSphere(); const n=new T.Mesh(g,new T.MeshBasicMaterial({map:A.name,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide,toneMapped:false})); n.name='lyName'; n.renderOrder=3; P.g.add(n); P.chunks.push(n); }
+/* — THE HERON, as tall as a tower, on one leg: blue glaze run down over a white body. Its side is to you as you come, its bill over the road — */
+function lyHeron(P,G,mat,i,lat,s,yaw){ return lyStand(P,G,mat,'lyHeron',i,lat,b=>{ const blue=[0.10,0.26,0.72], white=[0.97,0.95,0.90], leg=[0.96,0.46,0.12]; b.c=leg; b.tube([[-3,0,-3],[-2,34,-3],[-4,38,-3],[-3,80,-2]],t=>t>0.42&&t<0.54?2.6:1.7,6); b.tube([[4,80,4],[20,54,5],[21,50,5],[2,38,5],[-6,36,5]],t=>t>0.2&&t<0.6?2.2:1.5,6);
+      const B0=b.M.clone(); b.M.multiply(new T.Matrix4().makeTranslation(-6,96,0)).multiply(new T.Matrix4().makeRotationZ(0.42)); b.k=6; b.c=blue; b.sd=0.62; b.ball(0,0,0,34,19,16,20,12); b.k=0; for(const e of [-1,1]) for(let q=0;q<5;q++){ b.c=lyMixC(blue,[0.03,0.06,0.26],q/5); b.blade([[6-q*5,9-q*3.2,e*(13.5+q*0.6)],[-20-q*3,3-q*2.6,e*(14.6-q*0.5)],[-50-q*2,-2-q*1.8,e*(5-q*0.4)]],t=>5.4*Math.sin(Math.PI*(0.2+t*0.79)),[0.15,1,0]); } b.M=B0;
+      const nk=[[16,104,0],[34,113,0],[40,126,0],[30,139,0],[19,151,0],[21,165,0],[32,172,0]]; b.c=white; b.tube(lyCurve(nk,22),t=>9.5-5.2*Math.pow(t,0.7),10); b.ball(36,172.5,0,9.5,6.6,6.0,12,8); b.c=[1.0,0.62,0.12]; b.tube([[42,172,0],[60,169,0],[88,161,0]],t=>[3.1*(1-t)+0.15,3.6*(1-t)+0.15],7); b.c=[0.04,0.06,0.22]; b.blade([[38,176,0],[20,180,0],[-6,174,0],[-26,162,0]],t=>2.6*Math.sin(Math.PI*(0.15+t*0.84)),[0.1,1,0]); b.blade([[34,176,2],[14,184,2],[-10,182,3],[-30,172,4]],t=>1.9*Math.sin(Math.PI*(0.15+t*0.84)),[0.1,1,0]);
+      for(const e of [-1,1]){ b.g=1; b.ball(39,174,e*5.0,2.3,2.3,1.5,8,5); b.g=0; b.c=[0.02,0.02,0.04]; b.ball(39.4,174,e*6.2,1.35,1.35,0.8,7,4); } b.c=white; for(let q=0;q<4;q++) b.blade([[22-q*4,108-q*2,(q-1.5)*3],[24-q*4,92-q*2,(q-1.5)*3.4],[17-q*4,74-q*3,(q-1.5)*3]],t=>2.4*(1-t*0.9),[0.5,0,1]); },{s,yaw}); }
+/* — an island: a mound whose glaze stops in drips over its clay, and on it a tree kept in clouds — */
+function lyIsle(P,G,mat,i,lat,r,h,c,tree,R){ lyStand(P,G,mat,'lyIsle',i,lat,b=>{ b.k=6; b.sw=0.52; b.c=c; b.sd=R(); b.lathe([[r,0],[r*0.99,h*0.16],[r*0.90,h*0.46],[r*0.68,h*0.76],[r*0.36,h*0.95],[0.02,h]],18,{sz:0.8}); b.k=0; for(let q=0;q<2;q++){ b.k=6; b.sd=R(); const a=R()*6.28, r2=r*(0.26+R()*0.14); b.lathe([[r2,0],[r2*0.96,r2*0.4],[r2*0.6,r2*0.85],[0.02,r2]],9,{x:Math.cos(a)*r*1.12,z:Math.sin(a)*r*0.95}); b.k=0; } b.sw=0;
+    if(tree){ const T1=tree, ln=(R()-0.5)*0.7; b.c=[0.42,0.16,0.12]; const y0=h*0.86, pt=t=>[Math.sin(t*3.3+ln*4)*T1*0.13+ln*T1*0.5*t,y0+T1*0.84*t,Math.cos(t*2.6)*T1*0.05]; const L=[]; for(let q=0;q<=7;q++) L.push(pt(q/7)); b.tube(L,t=>T1*0.045*(1-t*0.62),7); const g0=lyMixC([0.10,0.66,0.40],c,0.25); for(const [t,sd,rr] of [[1.0,0,0.26],[0.80,1,0.24],[0.70,-1,0.25],[0.50,1,0.19],[0.44,-1,0.18]]){ const p=pt(t), q=sd*T1*(0.22+R()*0.05); b.c=lyHue(g0,0.90+R()*0.25); const zz=p[2]+(R()-0.5)*T1*0.14; b.ball(p[0]+q,p[1]+T1*0.03,zz,T1*rr,T1*rr*0.50,T1*rr*0.84,13,6); b.ball(p[0]+q*1.0+T1*rr*0.10,p[1]+T1*0.03+T1*rr*0.34,zz,T1*rr*0.58,T1*rr*0.42,T1*rr*0.52,8,4); if(sd){ b.c=[0.42,0.16,0.12]; b.tube([p,[p[0]+q*0.8,p[1]-T1*0.01,p[2]]],T1*0.016,4); } } } }); }
+/* — A WILLOW that stands across the road: its trunk outside, its crown over it, and the curtain it lets down (each strand turned to you, and parting for you: lyMat) — */
+function lyWillow(P,G,mat,i,lat,s,R,over){ const c=[0.56,0.80,0.22], H=112*s, cx=over*s; lyStand(P,G,mat,'lyWillow',i,lat,b=>{ b.c=[0.34,0.17,0.13]; const pt=t=>[cx*0.62*t*t+Math.sin(t*5)*3*s,H*0.86*t,Math.sin(t*3)*4*s]; const L=[]; for(let q=0;q<=8;q++) L.push(pt(q/8)); b.tube(L,t=>s*(8.6-5.2*t+4.0*Math.pow(1-t,6)),9); for(const [a,l] of [[0.3,0.9],[1.6,0.7],[2.7,0.9],[3.9,0.7],[5.2,0.8]]){ const p=pt(0.72); b.tube([p,[p[0]+Math.cos(a)*30*s*l,p[1]+14*s,p[2]+Math.sin(a)*30*s*l],[p[0]+Math.cos(a)*58*s*l,p[1]+17*s,p[2]+Math.sin(a)*58*s*l]],t=>s*(3.0-2.2*t),5); }
+      for(let q=0;q<9;q++){ const a=q/8*6.283, d=q===8?0:40*s; b.c=lyHue([0.22,0.56,0.20],0.86+0.3*R()); b.ball(cx+Math.cos(a)*d,H*(q===8?1.03:0.93)+(R()-0.5)*6*s,Math.sin(a)*d*1.05,(34+R()*8)*s,(17+R()*4)*s,(33+R()*8)*s,20,9); } });
+  const n=Math.round(128*s), q0=lyAt(i,lat), sg=lat>0?1:-1; for(let k=0;k<n;k++){ const a=k/n*6.283+R()*0.06, ring=R(), d=(ring<0.62?66+R()*10:36+R()*26)*s, lx=cx+Math.cos(a)*d, lz=Math.sin(a)*d*1.02, la=lat-sg*lx, top=H*(ring<0.62?0.86:0.94); const j=i+lz/9.52, [x,z,ys]=lyAt(j,la), wl=G.W.at(x,z); const inC=la>-35&&la<55; const lo=inC?ys+21.5+R()*5:wl+1.5+R()*R()*26, tp=wl+top; if(tp-lo<14) continue; lyPut(G,'strand',j,la,{y:tp,s:1,sx:2.5+R()*1.0,sy:tp-lo,sz:1,c:lyHue(c,0.80+R()*0.42),mir:!inC}); } }
+/* — THE PAVILION across the hairpin, its paper walls lit — */
+function lyPavilion(P,G,mat,i,lat,s,yaw){ lyStand(P,G,mat,'lyPavilion',i,lat,b=>{ b.k=6; b.sw=0.52; b.c=[0.08,0.30,0.62]; b.lathe([[46,0],[45,5],[40,10],[30,12.5],[0.02,13]],22); b.k=0; b.sw=0; b.c=[0.80,0.13,0.10]; for(const x of [-20,20]) for(const z of [-14,14]) b.tube([[x,12,z],[x,42,z]],1.5,6); for(let q=0;q<2;q++){ const y=40+q*24, r=(q?0.64:1)*41; b.c=[0.06,0.40,0.48]; b.lathe([[r*1.02,y-1.5,1],[r*1.08,y+0.6,1],[r*0.80,y+3.0],[r*0.52,y+8.0],[r*0.34,y+15],[r*0.30,y+17]],4,{rot:Math.PI/4,sz:0.74}); if(!q){ b.k=3; b.c=[1.0,0.62,0.24]; b.lathe([[13,y+14],[13,y+23.5]],4,{rot:Math.PI/4,sz:0.8}); b.k=0; } } b.g=1; b.lathe([[2.6,80],[1.2,84],[2.4,87],[0.9,91],[0.05,99]],7); b.g=0; b.k=3; b.c=[1.0,0.62,0.24]; b.lathe([[24.6,13],[24.6,38]],4,{rot:Math.PI/4,sz:0.72}); b.k=0; b.c=[0.42,0.07,0.07]; for(const x of [-17.4,-6,6,17.4]) for(const z of [-12.6,12.6]) b.tube([[x,13,z],[x,38,z]],0.55,4); for(const z of [-12.7,12.7]) b.tube([[-17.4,25,z],[17.4,25,z]],0.45,4); },{s,yaw}); }
+/* — EVERYTHING, over the shared road, built in one piece at the end — */
+const LY_TINT={ lotusA:[[1.0,0.44,0.62],[1.0,0.62,0.66],[1.0,0.93,0.86]], hot:[[1.0,0.16,0.46],[1.0,0.30,0.34],[1.0,0.42,0.66]], gold:[[1.0,0.80,0.26],[1.0,0.95,0.84]], lilac:[[0.80,0.56,1.0],[1.0,0.70,0.88]], ember:[[1.0,0.52,0.16],[1.0,0.92,0.84]], wine:[[0.96,0.20,0.36],[1.0,0.46,0.20]], ice:[[0.62,0.74,1.0],[0.96,0.96,1.0]] };
+const LY_FLOW=['lotusA','hot','gold','lilac','ember','gold','gold','wine','ice'];
+const LY_SEEN={ly_pad:620, ly_lily:420, ly_lotus:640, lyIsle:1300, lyWay:1400, ly_reed:300, lyStalk:640, ly_bud:480, ly_float:520, ly_rac:560, ly_spray:420, ly_culm:620, ly_lamp:420, ly_strand:720, lyWillow:720, lyWalk:700};   // (how far off each kind is still worth drawing)
+const LY_HOP=[97,127,366,592,608,622];   // (where the frogs go over)
+function lyDress(){ const N=STEPS, P={g:new T.Group(), chunks:[], lt:null, sp:-1, rk:0, rb:-1, tun:0}, W=lyWater(), R=harbRnd(0x1117), G={m:new Map(),W,R}, S=innerSign, A=lyArt(), T0=trackGroup; P.g.name='lilyWorks'; P.W=W; LY_U.tDrip.value=A.drip; P.len=0; for(let i=0;i<N;i++) P.len+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p);
+  // the flesh the shared builder leaves on every course: the pink lines at the road's edges, the membrane, the motes
+  for(const o of [...T0.children]){ const m=o.material; if(!m || Array.isArray(m)) continue; if((o.isLine && m.blending===T.AdditiveBlending) || (o.isMesh && m.transparent && m.opacity<0.2 && m.depthWrite===false && m.color && m.color.getHex()===0xff6f96)) o.visible=false; } if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false;
+  T0.add(P.g); skyDome=lySkyDome(); T0.add(skyDome); lyWaterMesh(W,P); lyWay(P,W);
+  { const r=T0.getObjectByName('road'); if(r){ const g=r.geometry, n=g.attributes.position.count, a=new Float32Array(n*3); for(let q=0;q<n;q++){ const i=q>>1, s=SAMP[i%N], x=g.attributes.position.getX(q)-s.p.x, z=g.attributes.position.getZ(q)-s.p.z, u=i/N, gr=Math.min(fSm(0.676,0.688,u),1-fSm(0.742,0.756,u)), wi=0.45*Math.min(fSm(0.300,0.310,u),1-fSm(0.362,0.372,u)); a[q*3]=(x*s.n.x+z*s.n.z)*S; a[q*3+1]=i/N*P.len; a[q*3+2]=Math.max(0,gr,wi); } g.setAttribute('aS',new T.BufferAttribute(a,3)); const o=r.material; r.material=lyRoadMat(); if(o.map) o.map.dispose(); o.dispose(); } }
+  const mi=lyMat(), ms=lyMat(), tun=(u)=>(u>0.296&&u<0.374)||(u>0.676&&u<0.756), hr=u=>{ const [a,b,f]=lyHourAt(u); return f<0.5?a:b; }, clear=(x,z,r)=>{ const [i,d]=lyNear(x,z), s=SAMP[i], l=((x-s.p.x)*s.n.x+(z-s.p.z)*s.n.z)*S; return d-r>(l>0?53:33); };
+  const laid=[]; const pads=(i,lat,r,o)=>{ const [px,pz]=lyAt(i,lat); for(const q of laid) if(Math.hypot(q[0]-px,q[1]-pz)<(q[2]+r)*0.96) return null; laid.push([px,pz,r]); const h=LY_HOURS[hr(i/N)], c=lyMixC(lyC(h.pad),[0.10,0.62,0.44],0.25); return lyPut(G,'pad',i,lat,Object.assign({s:r,sy:0.9,yaw:R()*6.28,c:lyHue(c,0.86+R()*0.34),mir:false},o||{})); };
+  const flower=(i,lat,s,o)=>lyPut(G,s>15?'lotus':'lily',i,lat,Object.assign({s,yaw:R()*6.28,o:0.62,c:LY_TINT[LY_FLOW[hr((((i%N)+N)%N)/N)]][(R()*2.4)|0]||[1,1,1]},o||{}));
+  for(const i of LY_HOP) for(const l of [-68,86]) pads(i,l,30,{yaw:1.2,sy:1.0});
+  // 0 what lies on the water all the way round: pads, some as big as houses, with a flower to one in three; more of them close by, bigger ones farther out
+  for(const sd of [-1,1]) for(let i=(R()*5)|0;i<N;i+=4+((R()*6)|0)){ const u=i/N, far=Math.pow(R(),1.35)*210, r=7+R()*9+far*0.10*(0.5+R()), lat=sd*((sd>0?58:40)+r+far), [x,z]=lyAt(i,lat); if(!clear(x,z,r)||(tun(u)&&far<20)) continue; if(!pads(i,lat,r)) continue; if(R()<0.36) flower(i,lat+(R()-0.5)*r*0.7,Math.min(24,5+r*0.42),{y:W.at(x,z)+0.6}); if(R()<0.5) pads(i+1.4,lat+(R()-0.5)*r*2.4,r*(0.35+R()*0.3)); }
+  // a flower on its own tall stalk, open to the sky, and nodding to you as you come
+  const stalks={}, sb=i=>{ const k=Math.floor((((i%N)+N)%N)/LY.RUN); return stalks[k]||(stalks[k]=lyBag()); };
+  const tall=(i,lat,h,s,c,o)=>{ const [x,z]=lyAt(i,lat), w=W.at(x,z), b=sb(i), M=lyFrame(i,lat,x,w,z,0); b.M=M; b.W=w; b.id=((i%N)+N)%N; b.sd=0.4; b.c=[0.16,0.52,0.34]; o=o||{}; const lx=o.lean||0, hd=[lx,h,-h*0.05]; b.tube(lyCurve([[0,0,0],[lx*0.06+1.5,h*0.36,1],[lx*0.30+1.2,h*0.74,1],[lx*0.72,h*0.98,0],hd],Math.abs(lx)>5?12:6),t=>(o.w||s*0.055)*(1.25-0.5*t),6); const tl=o.tilt==null?0.55:o.tilt, dir=lyV(Math.sin(tl)*(o.in||0.25),Math.cos(tl),-Math.sin(tl)).normalize(), m=new T.Matrix4().makeRotationFromQuaternion(_lyQ.setFromUnitVectors(lyV(0,1,0),dir)); m.setPosition(hd[0],hd[1],hd[2]); lyPut(G,s>15.5?'lotus':'lily',i,lat,{s,c,o:o.open==null?0.7:o.open,m}); };
+  const row=(u0,u1,gap,jit,fn)=>{ let sd=1; for(let i=Math.round(u0*N);i<u1*N;i+=gap+((R()*jit)|0)){ sd=-sd; fn(i,sd); } }, T1=LY_TINT;
+  // 1 THE BRIDGE
+  lyBridge(P,G,ms); row(0.045,0.105,8,5,(i,sd)=>{ if(sd>0) tall(i,66+R()*16,44+R()*22,13+R()*5,T1.lotusA[(R()*3)|0],{open:0.72}); else tall(i,-(44+R()*12),50+R()*26,13+R()*6,T1.lotusA[(R()*3)|0],{open:0.72}); });
+  // 2 THE LOTUS: over the road, from one side and then the other
+  [[78,-1],[90,1],[101,-1],[112,1],[122,-1],[133,1]].forEach(([i,sd],k)=>{ const [,,ys]=lyAt(i,0), lt=sd<0?-50:66, w=W.at(...lyAt(i,lt)), h=ys-w+58; tall(i,lt,h,27,T1.hot[k%3],{lean:sd<0?38:46,tilt:1.02,in:0.12,open:0.42,w:2.3}); }); row(0.10,0.196,6,4,(i,sd)=>{ const l=sd<0?-(42+R()*10):62+R()*14; if(R()<0.55) lyPut(G,'bud',i,l,{s:1.0+R()*0.8,c:T1.hot[(R()*3)|0],yaw:R()*6.28}); else tall(i,l,34+R()*26,12+R()*5,T1.hot[(R()*3)|0]); });
+  // 3 THE HERON, and the reeds it stands in
+  lyHeron(P,G,ms,178,-92,0.74,0.12); row(0.205,0.292,4,4,(i,sd)=>{ const l=sd<0?-(41+R()*16):60+R()*24; lyPut(G,'reed',i,l,{s:0.9+R()*0.65,sy:0.9+R()*0.35,yaw:R()*6.28,c:[0.12,0.46,0.50]}); }); row(0.215,0.290,11,6,(i,sd)=>tall(i,sd<0?-(52+R()*20):74+R()*20,40+R()*20,12+R()*5,T1.gold[(R()*2)|0]));
+  // 4 THE WISTERIA WALK: lacquered hoops over the road, and long clean racemes let down from them, short in the middle, long at the sides
+  { const b=lyBag(); b.sd=0.2; const i0=210, i1=259, HW2=36, top=x=>30+25*Math.sqrt(Math.max(0,1-(x/HW2)*(x/HW2))), at=(i,x,y)=>{ const s=SAMP[i%N], bk=s.bank||0; return [s.p.x+s.bn.x*x*S-Math.sin(bk)*s.n.x*y*0,s.p.y+s.bn.y*x*S+y,s.p.z+s.bn.z*x*S]; }; const G2=[]; for(let i=i0;i<=i1;i+=7){ const s=SAMP[i], w0=W.at(s.p.x,s.p.z); b.W=w0; b.id=i; b.c=[0.36,0.10,0.42]; const p=[]; for(let k=0;k<=14;k++){ const x=-HW2+k/14*2*HW2; p.push(at(i,x,top(x))); } b.tube(p,1.7,6); b.g=1; for(const k of [2,7,12]){ const q=p[k], r=p[k+1]; b.tube([q,[q[0]+(r[0]-q[0])*0.35,q[1]+(r[1]-q[1])*0.35,q[2]+(r[2]-q[2])*0.35]],2.1,6); } b.g=0; for(const e of [-1,1]){ const a=at(i,e*HW2,30), wl=W.at(a[0],a[2]); b.W=wl; b.tube([[a[0],wl,a[2]],a],2.0,6); b.g=1; b.ball(a[0],a[1]+1.5,a[2],3.0,3.0,3.0,8,5); b.g=0; } }
+    for(const x of [-33,-20,0,20,33]){ const p=[]; for(let i=i0-2;i<=i1+2;i+=3) p.push(at(i,x,top(x)+1.5)); b.tube(p,0.9,5); }
+    b.W=-1e4; const g=b.geo(), m=new T.Mesh(g,ms); m.name='lyWalk'; P.g.add(m); P.chunks.push(m);
+    const vio=[[0.42,0.16,0.88],[0.56,0.24,0.96],[0.34,0.14,0.76],[0.74,0.30,0.92]]; for(let i=i0-1;i<=i1+1;i+=1.25) for(let k=0;k<9;k++){ const x=-35+(k+0.10+R()*0.8)*7.78, j=Math.min(N-1,Math.max(0,Math.round(i))), sd=Math.abs(x)>28.8, y1=top(x)-0.4, L=sd?Math.min(y1-2,15+R()*20):Math.max(7,Math.min(y1-29.5,10+R()*15)), a=at(j,x,y1), da=(R()-0.5)*9; const [q0,q1]=[a[0]+SAMP[j].t.x*da,a[2]+SAMP[j].t.z*da]; const kk='rac|'+Math.floor(j/LY.RUN); let L2=G.m.get(kk); if(!L2) G.m.set(kk,L2=[]); const M=new T.Matrix4().makeRotationY(R()*6.28); M.setPosition(q0,a[1],q1); const wd=2.9+R()*1.7; M.scale(_lyS.set(wd,L,wd)); L2.push({m:M,c:vio[(R()*4)|0],w:-1e4,i:j,r:R(),o:1,mir:false}); if(R()<0.16){ const M2=new T.Matrix4().makeRotationY(R()*6.28); M2.setPosition(q0,a[1]+2.5,q1); M2.scale(_lyS.set(13,7,13)); const k3='spray|'+Math.floor(j/LY.RUN); let L3=G.m.get(k3); if(!L3) G.m.set(k3,L3=[]); L3.push({m:M2,c:[0.30,0.66,0.30],w:-1e4,i:j,r:R(),o:1,mir:false}); } } }
+  // 5 THE KOI: they go over the road (lyTick); beside it, flowers the colour of them
+  row(0.386,0.500,10,7,(i,sd)=>{ const l=sd<0?-(46+R()*14):68+R()*18; if(R()<0.5) lyPut(G,'bud',i,l,{s:1.1+R()*0.8,c:T1.ember[(R()*2)|0],yaw:R()*6.28}); else tall(i,l,40+R()*24,13+R()*5,T1.ember[(R()*2)|0]); });
+  // 6 THE WILLOW: two you go through, one across the water
+  lyWillow(P,G,ms,404,-66,1.0,R,52); lyWillow(P,G,ms,452,-70,0.92,R,60); lyWillow(P,G,ms,372,150,0.95,R,0); row(0.502,0.672,8,7,(i,sd)=>{ const l=sd<0?-(42+R()*18):62+R()*22; if(R()<0.6) lyPut(G,'reed',i,l,{s:0.9+R()*0.7,yaw:R()*6.28,c:[0.24,0.52,0.24]}); else tall(i,l,36+R()*22,12+R()*5,T1.gold[(R()*2)|0]); });
+  // 7 THE GROVE: thick bamboo to either side, closing over; a lantern to every few yards, first one side and then the other
+  { for(let i=473;i<=528;i+=0.9) for(const sd of [-1,1]) for(let k=0;k<2;k++){ if(R()<0.14) continue; const far=k*13+R()*13, l=sd*((sd>0&&(i<476||i>525)?55:36.5)+far), r=2.0+R()*1.5, [x,z]=lyAt(i,l), w=W.at(x,z), H=92+R()*46, th=0.10+R()*0.16; const yr=lyAt(i,0)[2]; const M=new T.Matrix4().makeRotationZ(-th); lyPut(G,'culm',i,l,{s:1,sx:r,sy:H,sz:r,m:M,c:lyHue([[0.10,0.56,0.30],[0.24,0.66,0.26],[0.05,0.42,0.30]][(R()*3)|0],0.85+R()*0.3),mir:k===0&&R()<0.6}); for(let q=0;q<2;q++){ const f=0.60+R()*0.42, lx=Math.sin(th)*H*f, hy=Math.cos(th)*H*f; if(w+hy-14<yr+34) continue; lyPut(G,'spray',i,l,{y:w+hy,s:17+R()*11,sy:0.8,m:new T.Matrix4().makeTranslation(lx,0,0),yaw:0,c:lyHue([0.12,0.52,0.24],0.7+R()*0.6),mir:false}); } }
+    let sd=1; for(let i=475;i<=527;i+=4){ sd=-sd; lyPut(G,'lamp',i,sd*34,{y:lyAt(i,sd*34)[2]-1.0,s:0.92,c:[0.52,0.66,0.62],o:1.35,mir:false}); } }
+  // 8 THE SUN: dark reeds, shut buds, the way down open to it
+  row(0.760,0.905,6,5,(i,sd)=>{ const l=sd<0?-(42+R()*18):62+R()*26, q=R(); if(q<0.5) lyPut(G,'reed',i,l,{s:0.9+R()*0.7,yaw:R()*6.28,c:[0.30,0.08,0.26]}); else if(q<0.8) lyPut(G,'bud',i,l,{s:1.1+R()*0.9,c:T1.wine[(R()*2)|0],yaw:R()*6.28}); else tall(i,l,36+R()*22,13+R()*5,T1.wine[(R()*2)|0],{open:0.35}); });
+  // 9 THE BLUE HOUR: lamps let go on the water, the pavilion over the hairpin
+  for(const sd of [-1,1]) for(let i=638;i<712;i+=0.8){ const l=sd*((sd>0?60:42)+Math.pow(R(),1.4)*170), [x,z]=lyAt(i,l), rr=11+Math.abs(l)*0.05; if(!clear(x,z,6)||laid.some(q=>q[3]&&Math.hypot(q[0]-x,q[1]-z)<rr)) continue; laid.push([x,z,3,1]); lyPut(G,'float',i,l,{s:2.6+R()*2.8+Math.abs(l)*0.012,yaw:R()*6.28,o:0.9+R()*0.5,c:R()<0.75?[1,1,1]:[1.0,0.80,0.86]}); }
+  lyPavilion(P,G,ms,652,128,0.92,0.5); row(0.915,0.992,12,8,(i,sd)=>tall(i,sd<0?-(46+R()*14):70+R()*18,40+R()*24,14+R()*5,T1.ice[(R()*2)|0],{open:0.30}));
+  // the islands, where the road is going to look: outside its bends, and across the pond
+  { const jade=[0.06,0.50,0.40], teal=[0.05,0.52,0.60], cob=[0.10,0.30,0.72], plum=[0.52,0.10,0.36], grn=[0.12,0.46,0.22], wine=[0.42,0.08,0.34], ink=[0.10,0.18,0.50]; for(const [i,l,r,h,c,t] of [[52,-150,44,20,jade,78],[66,170,40,18,jade,64],[84,-215,58,26,jade,96],[108,-150,40,18,teal,70],[128,-230,60,28,teal,104],[148,-140,42,18,teal,74],[196,-190,52,24,cob,88],[212,150,44,20,cob,76],[268,-160,46,20,plum,82],[290,-210,58,26,plum,100],[318,-150,42,18,plum,72],[342,-190,50,22,plum,90],[366,250,56,24,grn,96],[424,-150,44,20,grn,0],[470,-190,48,22,grn,86],[540,-170,46,20,wine,84],[566,-150,42,18,wine,72],[588,-230,56,26,wine,98],[612,150,42,18,wine,74],[640,-190,50,24,ink,90],[668,-170,44,20,ink,78],[690,180,46,20,ink,80],[8,-130,40,18,jade,70],[30,190,48,22,jade,86]]){ const [x,z]=lyAt(i,l); if(!clear(x,z,r*1.2)) continue; lyIsle(P,G,ms,i,l,r,h,c,t,R); } }
+  // the frogs' pads, either side of where they go over
+  P.leap=LY_HOP.map((i,k)=>{ const s=3+0.5*((k*7)%3)/2; const a=lyAt(i,-68), b=lyAt(i,86); return {i,s,ph:[0,0.5,0,0,0.5,0.25][k],a:[a[0],W.at(a[0],a[1])+1.6,a[1]],b:[b[0],W.at(b[0],b[1])+1.6,b[1]],up:lyAt(i,0)[2]+66,seg:-1}; });
+  P.over=[[284,20],[301,17],[318,21],[336,18]].map(([i,s],k)=>{ const a=lyAt(i-2,-118), b=lyAt(i+3,142); return {i,s,ph:k*0.25,a:[a[0],W.at(a[0],a[1])-14,a[1]],b:[b[0],W.at(b[0],b[1])-14,b[1]],up:lyAt(i,0)[2]+74,seg:-1}; });
+  for(const [k,s] of Object.entries(stalks)){ s.twice(); const g=s.geo(), m=new T.Mesh(g,ms); m.name='lyStalk'; P.g.add(m); P.chunks.push(m); }
+  lyFlush(G,P,mi); P.frogs=lyDyn(P,'frog',P.leap.length,mi,[[0.20,0.70,0.28],[0.10,0.62,0.52],[0.46,0.74,0.16]],'lyFrogs'); P.koi=lyDyn(P,'koi',P.over.length,mi,[[1.0,0.30,0.06],[1.0,0.44,0.10],[0.94,0.16,0.10],[1.0,0.56,0.08]],'lyKoi');
+  // koi that keep you company on the inside of the bend, and dragonflies over it
+  P.swim=[]; for(let k=0;k<9;k++){ const i=262+k*10.5, l=66+R()*34; P.swim.push({i,l,r:16+R()*18,ph:R()*6.28,w:(R()<0.5?-1:1)*(0.22+R()*0.14),s:9+R()*6}); } P.school=lyDyn(P,'koi',P.swim.length,mi,[[1.0,0.40,0.08],[0.96,0.20,0.10],[1.0,0.62,0.14]],'lySchool');
+  P.darts=[]; for(const [i,l,y] of [[150,-30,44],[163,24,50],[188,-26,46],[200,30,52],[356,-34,46],[384,26,50],[420,-30,48],[436,28,54],[60,-30,46],[552,-32,50]]) P.darts.push({i,l,y,ph:R()*6.28,s:9+R()*4}); P.dart=lyDyn(P,'fly',P.darts.length,mi,[[0.10,0.70,0.66],[0.96,0.26,0.16],[0.24,0.36,0.94]],'lyDarts');
+  lyShared(P,mi); groundPlane.visible=false; flesh.intensity=0; if(state==='menu' || state==='load'){ const s=SAMP[N-6], l=Math.hypot(s.t.x,s.t.z)||1; camera.position.set(s.p.x-s.t.x/l*20,s.p.y+24,s.p.z-s.t.z/l*20); }
+  lyTick(P,0); return P; }
+// the shared pieces in her own ceramic: the jump ramp, the pads (laid in gold, not added in light: on a lit road that is a white hole), their halos, the smashables (a trio of lotus buds each, one draw for them all)
+function lyShared(P,mat){ for(const o of trackGroup.children){ if(o.isGroup) for(const c of o.children){ const g=c.isMesh && c.geometry && c.geometry.parameters; if(!g) continue; if(g.depth===12 && g.height===4.5){ c.material.dispose(); c.material=new T.MeshPhongMaterial({color:lilyLin(0xe23a1c),emissive:lilyLin(0x3a0806),shininess:60,specular:0x553322}); } else if(c.material.map===TEX_JUMP){ c.material.color.copy(lilyLin(0xffc060)); c.material.opacity=0.85; } } else if(o.isSprite) o.material.opacity*=0.4; else if(o.isMesh && o.material && o.material.map===TEX_PAD){ o.material.blending=T.NormalBlending; o.material.color.copy(lilyLin(0xffcb4a)); o.material.opacity=0.95; } else if(o.isMesh && o.geometry.parameters && ((o.geometry.parameters.width===HW*2+8 && o.geometry.parameters.height===2) || (o.geometry.parameters.radiusTop===1.4 && o.geometry.parameters.height===16))) o.visible=false; }
+  if(!breakables.length) return; const b=lyBag(); for(const [x,z,s,t] of [[0,0,1,1],[4.4,1.0,0.74,0.96],[-3.4,2.6,0.60,1.04]]){ b.c=[0.10*1,0.52,0.36]; b.lathe([[0.5*s,0],[2.2*s,1.7*s,1]],7,{x,z}); b.c=[t,t,t]; b.lathe([[1.9*s,1.3*s],[2.3*s,3.0*s],[1.9*s,5.4*s],[0.9*s,8.0*s],[0.02,10.2*s,1]],7,{x,z}); } const g=b.geo(true), n=breakables.length, B=new Float32Array(n*4), C=new Float32Array(n*4), m=new T.InstancedMesh(g,mat,n), cs=[[1.0,0.36,0.56],[1.0,0.80,0.30],[0.98,0.95,0.88],[1.0,0.46,0.20]];
+  P.smash={m,gone:-1,d:new T.Object3D(),list:breakables.map((q,i)=>{ for(const c of [...q.mesh.children]){ q.mesh.remove(c); if(c.geometry) c.geometry.dispose(); if(c.material && c.material.dispose) c.material.dispose(); } const c=cs[i%4]; B.set([-1e4,0,lyNear(q.x,q.z)[0],0.5],i*4); C.set([c[0],c[1],c[2],1],i*4); return {b:q,x:q.x,y:q.y-2.0,z:q.z,r:i*2.1}; })}; g.setAttribute('iB',new T.InstancedBufferAttribute(B,4)); g.setAttribute('iC',new T.InstancedBufferAttribute(C,4)); m.name='lyBuds'; m.frustumCulled=false; P.g.add(m); }
+/* — EVERY FRAME: where you are on the lap is the hour; the hour is the light, the water, the road, and how far the evening has run — */
+const _lyA=new Array(64).fill(0), _lyX=new T.Vector3(), _lyY=new T.Vector3(), _lyZ=new T.Vector3(), _lyO=new T.Object3D();
+function lyRing(P,x,z,k){ LY_U.uRing.value[P.rk].set(x,z,LY_U.uT.value,k); P.rk=(P.rk+1)%8; }
+function lyTick(P,t){ const U=LY_U, N=STEPS, H=LY_HOURS, still=wlRM(), B=beatOf(t), cp=camera.position; let me=null; if(state==='race'||state==='done'||state==='count') for(const r of racers) if(r.you){ me=r; break; }
+  const dt=P.lt==null?0:Math.max(0,Math.min(0.1,t-P.lt)); P.lt=t; U.uT.value=t;
+  // the hour. The first time to the line it is the peach already; the last time round it stays blue over the line, for the finish; with no race on, the hour of wherever the home's lens is
+  let u=0.03; if(SIM.cam && SIM.cam.free && SIM.cam.hour!=null) u=SIM.cam.hour; else if(me && state!=='count'){ u=(me.prog||0); if((me.lap|0)===0 && ((!me._cp && u>0.6) || u<0.03)) u=0.03; if(me.finished || state==='done' || ((me.lap|0)>=lapsOf()-1 && u>0.95)) u=0.96; } else if(state==='menu'){ const n=lyNear(cp.x,cp.z)[0]/N; u=n>0.955||n<0.03?0.03:n; }
+  const [i0,i1,f]=lyHourAt(u), m=f*f*(3-2*f), a=LY_ROWS[i0], b=LY_ROWS[i1], S=_lyA; for(let k=0;k<a.length;k++) S[k]=a[k]+(b[k]-a[k])*m; if(m>0&&m<1) for(let k=0;k<33;k+=3){ const sp=(q,o)=>Math.max(q[o],q[o+1],q[o+2])-Math.min(q[o],q[o+1],q[o+2]), w=sp(a,k)+(sp(b,k)-sp(a,k))*m, h=sp(S,k)+0.02, g=(S[k]+S[k+1]+S[k+2])/3, e=Math.min(2.2,Math.max(1,w/h)); for(let c=0;c<3;c++) S[k+c]=Math.max(0,Math.min(1,g+(S[k+c]-g)*e)); } LY_KEYS.forEach((k,q)=>U['c_'+k].value.set(S[q*3],S[q*3+1],S[q*3+2])); P.u=u; P.hour=H[m<0.5?i0:i1].k;
+  // the evening runs on all the time, not only where one hour turns into the next
+  { const mid=k=>(H[k].from+H[k].to)/2; let r0=S[45], r1=S[46]; if(!(i0===8&&i1===0)) for(let k=0;k<8;k++) if(u>=mid(k)&&u<mid(k+1)){ const q=(u-mid(k))/(mid(k+1)-mid(k)); r0=H[k].run[0]+(H[k+1].run[0]-H[k].run[0])*q; r1=H[k].run[1]+(H[k+1].run[1]-H[k].run[1])*q; } U.uRun.value.set(r0+(still?0:0.12*Math.sin(t*0.4)),r1+(still?0:0.16*Math.sin(t*0.33+1))); }
+  const nt=i0===8?1-m*(i1===0?1:0):i1===8?m:0; U.uNight.value=nt; { const e=S[47]*0.0174533, A=128*0.0174533; U.uSunD.value.set(Math.sin(A)*Math.cos(e),Math.sin(e),Math.cos(A)*Math.cos(e)); }
+  // the lamp in the studio: over your left shoulder wherever you look, so every round thing has its light and its shade on the same side, as a drawing has
+  { const e=camera.matrixWorld.elements; _lyX.set(e[0],0,e[2]).normalize(); _lyZ.set(e[8],0,e[10]).normalize(); U.uKeyD.value.set(0,0.66,0).addScaledVector(_lyX,-0.52).addScaledVector(_lyZ,0.54).normalize(); U.uLitD.value.set(0,0.74,0).addScaledVector(_lyX,-0.60).addScaledVector(_lyZ,0.30).normalize(); }
+  // the record: an accent runs down the road from you on the one, and a lighter one on the three; a record that says what its light is (song.lights) is followed
+  const x=(B.beats||0)+(B.k||0), n=Math.floor(x/4), b4=x-4*n, ph=x-Math.floor(x); let lv=0.85, w1=b4, s1=1, s2=0.62; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null; if(sg){ const L=sg.lights(n,b4,P.L||(P.L={})); if(L && L.lvl===L.lvl){ lv=Math.min(1.1,0.45+0.4*L.lvl); if(L.wave!=null && L.wave>=0) w1=L.wave; } }
+  if(still){ U.uW1.value.set(-99,0); U.uW2.value.set(-99,0); U.uPuff.value=0; } else { U.uW1.value.set(2+w1*30,Math.min(1,s1*lv)); U.uW2.value.set(2+(b4>=2?b4-2:b4+2)*30,s2*lv); U.uPuff.value=0.34*Math.exp(-ph*2.6)*lv; } U.uLamp.value=0.62+0.38*nt+0.18*Math.exp(-ph*3)*(still?0:1);
+  let pi=me?(((me.idx||0)%N)+N)%N:lyNear(cp.x,cp.z)[0]; { let d=pi-(P.pu==null?pi:P.pu); d-=N*Math.round(d/N); P.pu=(P.pu==null||Math.abs(d)>30||SIM.warped)?pi:(P.pu+d*Math.min(1,dt*9)+N)%N; } U.uPU.value=P.pu; { let q=0; for(const r of racers){ if(q>5) break; if(!isFinite(r.x)||r.spectator) continue; const h=r.head||0; U.uRc.value[q++].set(r.x,r.z,Math.sin(h),Math.cos(h)); } for(;q<6;q++) U.uRc.value[q].set(0,-1e6,0,1); } if(me) U.uMe.value.set(me.x,me.y,me.z); else U.uMe.value.set(0,-1e5,0);
+  // rings: one off a racer to each half beat, the pack in turn
+  { const q=Math.floor(x*2); if(q!==P.rb){ P.rb=q; if(me && !still){ const L=racers.filter(r=>isFinite(r.x)&&!r.air), r=L.length?L[((q%L.length)+L.length)%L.length]:null; if(r) lyRing(P,r.x,r.z,0.85); } } }
+  // the racers' own light, and what is left of the scene's fog
+  { const c=(q,k)=>q.setRGB(S[k*3],S[k*3+1],S[k*3+2]); c(sun.color,12); sun.intensity=0.80; sun.position.copy(U.uLitD.value).multiplyScalar(260); c(hemi.color,13); hemi.groundColor.copy(hemi.color).multiplyScalar(0.62); hemi.intensity=0.66; c(rim.color,14); rim.intensity=0.95; rim.position.set(U.uSunD.value.x*200,60,U.uSunD.value.z*200); fill.intensity=0; if(scene.fog){ scene.fog.color.setRGB(S[0]*0.6+S[3]*0.4,S[1]*0.6+S[4]*0.4,S[2]*0.6+S[5]*0.4).convertSRGBToLinear(); scene.fog.near=520; scene.fog.far=2600; } }
+  { const X=P.lx||(P.lx={}), hx=(k,q)=>(Math.round(Math.min(1,S[k*3]*q)*255)<<16)|(Math.round(Math.min(1,S[k*3+1]*q)*255)<<8)|Math.round(Math.min(1,S[k*3+2]*q)*255); X.bloom=0.55+0.25*nt; X.thr=1.02; X.knee=0.12; X.vig=0.12; X.mist=0; X.aer=0; X.lit=0.16+0.14*nt; X.litCol=hx(12,1); X.warp=0.62; X.warpCol=hx(7,1.3); LUX.live=X; }
+  // over the road: the frogs, one way and then the other, and the koi. (x, in fours of a beat)
+  const vis=(i,r)=>{ let d=i-P.pu; d-=N*Math.round(d/N); return d>-9&&d<r; }, hop=(D,L,span,pitch)=>{ L.forEach((v,q)=>{ if(!vis(v.i,62)) return; const z=x/4+v.ph, k=Math.floor(z), e=Math.min(1,(z-k)*4/span), back=pitch?0:((k%2)+2)%2, A=back?v.b:v.a, Z=back?v.a:v.b; if(k!==v.seg){ v.seg=k; if(!still) lyRing(P,A[0],A[2],1); v.dn=false; } if(e>=1&&!v.dn){ v.dn=true; if(!still) lyRing(P,Z[0],Z[2],1); }
+      const y0=A[1]+(Z[1]-A[1])*e, top=Math.max(20,v.up-(A[1]+Z[1])/2), px=A[0]+(Z[0]-A[0])*e, pz=A[2]+(Z[2]-A[2])*e, py=y0+4*top*e*(1-e), vy=(Z[1]-A[1])+4*top*(1-2*e), hz=Math.hypot(Z[0]-A[0],Z[2]-A[2]); _lyO.rotation.order='YXZ'; _lyO.position.set(px,py,pz); _lyO.rotation.set(pitch?-Math.atan2(vy,hz):(e<1?-0.45*Math.cos(e*Math.PI):0),Math.atan2(Z[0]-A[0],Z[2]-A[2])+(e>=1&&!pitch?Math.PI*Math.min(1,((z-k)*4/span-1)*2.4):0),0); const st=pitch?1:(e<1?1+0.25*Math.sin(Math.PI*e):1); _lyO.scale.set(v.s,v.s*(pitch?1:e<1?1:1+0.06*Math.sin(x*3.1416)),v.s*st); if(pitch&&e>=1) return; _lyO.updateMatrix(); lyMove(D,q,_lyO.matrix,P.W.at(px,pz),v.i); }); lyMoved(D); };
+  hop(P.frogs,P.leap,1.7,false); hop(P.koi,P.over,2.7,true);
+  P.swim.forEach((v,q)=>{ if(!vis(v.i,50)) return; const g=v.ph+t*v.w*1.6, [cx,cz]=lyAt(v.i+Math.sin(g)*v.r/9.5*1.6,v.l+Math.cos(g)*v.r*0.6), [dx,dz]=lyAt(v.i+Math.sin(g+0.05*Math.sign(v.w))*v.r/9.5*1.6,v.l+Math.cos(g+0.05*Math.sign(v.w))*v.r*0.6), w=P.W.at(cx,cz); _lyO.position.set(cx,w-v.s*0.10,cz); _lyO.rotation.set(0,Math.atan2(dx-cx,dz-cz),0); _lyO.scale.setScalar(v.s); _lyO.updateMatrix(); lyMove(P.school,q,_lyO.matrix,w,v.i); }); lyMoved(P.school);
+  P.darts.forEach((v,q)=>{ if(!vis(v.i,46)) return; const g=t*0.9+v.ph, s=still?0:1, [cx,cz,cy]=lyAt(v.i+Math.sin(g*0.7)*3*s,v.l+Math.sin(g)*16*s); _lyO.position.set(cx,cy+v.y+Math.sin(g*1.7)*4*s,cz); const o=SAMP[Math.round(v.i)%N]; _lyO.rotation.set(0,Math.atan2(o.t.x,o.t.z)+Math.sin(g)*0.8,Math.sin(t*38+v.ph)*0.10*s); _lyO.scale.setScalar(v.s); _lyO.updateMatrix(); lyMove(P.dart,q,_lyO.matrix,P.W.at(cx,cz),v.i); }); lyMoved(P.dart);
+  for(const q of P.chunks){ const s=q.geometry.boundingSphere; q.visible=Math.hypot(s.center.x-cp.x,s.center.z-cp.z)-s.radius<(LY_SEEN[q.name]||1050); }
+  if(P.smash){ const Q=P.smash; let c=0; for(const v of Q.list) if(!v.b.mesh.visible) c++; if(c!==Q.gone){ Q.gone=c; Q.list.forEach((v,i)=>{ Q.d.position.set(v.x,v.y,v.z); Q.d.rotation.set(0,v.r,0); Q.d.scale.setScalar(v.b.mesh.visible?1:0.0001); Q.d.updateMatrix(); Q.m.setMatrixAt(i,Q.d.matrix); }); Q.m.instanceMatrix.needsUpdate=true; } } }
 const FELT_PAL=[0xe8e4d9,0xa9b8a0,0x5a6b84,0x1b2350,0x2438a8,0xc4207e,0xe8408c,
                 0xc11b2e,0xe23a2a,0xe86a22,0xe8b22a,0x1f6b70,0x3a1440,0x170a24];
 const FELT_WOOL=[0xe8408c,0xc4207e,0xc11b2e,0xe23a2a,0x8f9c72,0xa9b8a0,0xe8e4d9,0x5a6b84];
@@ -75860,6 +76236,7 @@ function artLeave(idx){
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
   if(!tk.eden) evFreeArt();    // (Eve's garden: the far rows of it, the tree in the moon, her name)
   if(!tk.coil) irFreeArt();    // (Iris's clay country: the shade on her ground, her sky's bands)
+  if(!tk.macro) lyFreeArt();   // (Lily's glazed garden: the glaze that ran down her sky, her name)
   if(!tk.mosaic) teFreeArt();  // (Tessa's city: her pictures, the light on her road)
   if(!tk.testcard) stFreeArt();   // (Stacey's channels: her card and her lettering)
 }
@@ -76231,6 +76608,8 @@ function buildTrack(idx){
       fg.setIndex(fi); fg.computeVertexNormals();
       trackGroup.add(new T.Mesh(fg, harbMat(0x2a251c)));
     }
+  } else if(macro && LILY_ON){
+    lyBurn('sky');   // Lily: the glazed garden, built in one piece at the end (lyDress); this keeps the build's random numbers in step with ?lily=0
   } else if(macro){
     skyDome=macroSky(); trackGroup.add(skyDome);
     /* VILLAGE LIGHTS at dusk, scattered along the horizon over the hill silhouettes.
@@ -77302,6 +77681,8 @@ function buildTrack(idx){
     trackGroup.add(harbBatch(new T.BoxGeometry(1,1,1), natMat(0xffffff,20,0x303030), hb));
     const gl=glowSprite(0xffa040, 70); gl.material.opacity=0.35;
     gl.position.set(sb.p.x, by, sb.p.z); trackGroup.add(gl);
+  } else if(macro && LILY_ON){
+    lyBurn('bridge');
   } else if(macro){
     // Monet's green footbridge carries the line, wisteria and all (see lilyBridge)
     // up the straight at sample 60 — where the bank passes through zero, so the arch needs
@@ -77471,6 +77852,8 @@ function buildTrack(idx){
       trackGroup.add(harbBatch(new T.ConeGeometry(1,1,7), harbMat(0xffffff), cones));
       trackGroup.add(harbBatch(new T.CylinderGeometry(1,1,1,9), harbMat(0xffffff), cans));
     }
+  } else if(macro && LILY_ON){
+    lyBurn('verge');
   } else if(macro){
     // waterlilies at the waterline, cattails at the toe, irises and azaleas on the bank
     lilyVerge(MK, innerSign, MK.G);
@@ -77695,6 +78078,8 @@ function buildTrack(idx){
   } else if(coil){
     // the summit slot: banded rock walls and five irregular spans (see irisSlot)
     irisSlot(IK.B, IK.F, innerSign, IK.tunIdx);
+  } else if(macro && LILY_ON){
+    lyBurn('tunnels');
   } else if(macro){
     // the wisteria walk and the bamboo grove (see lilyTunnels)
     lilyTunnels(MK, innerSign, MK.G);
@@ -78406,6 +78791,8 @@ function buildTrack(idx){
     // The sails as a whole are the thing the light plays over: one shared material means
     // one emissive channel for the whole fleet, driven off the ambient beat in frame().
     TRACK_PULSE.push({mat:sailMat, base:0x14110a, amp:0.55});
+  } else if(macro && LILY_ON){
+    lyBurn('scenery');
   } else if(macro){
     // lily rafts, frogs, koi, the far shore's poplars and the house, lanterns, fireflies;
     // then every bag the Lily sections filled is flushed as one batch per family
@@ -79151,6 +79538,7 @@ function buildTrack(idx){
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
   if(mosaic && TESSA_ON) TRACK_PULSE.tessa=mcpIsolate(teDress, 63);   // Tessa: the city of tesserae over the shared road (TESSA — THE CITY OF TESSERAE), its numbers its own
   if(coil && IRIS_ON) TRACK_PULSE.iris=mcpIsolate(irDress, 62);   // Iris: the clay country over the shared road (IRIS — THE CLAY COUNTRY), its numbers its own
+  if(macro && LILY_ON) TRACK_PULSE.lyw=mcpIsolate(lyDress, 64);   // Lily: the glazed garden over the shared road (LILY — EVENING IS POURED), its numbers its own
   if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(SERA_WAR ? warDress : wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
                                                                       // its id from Math.random: seeded, it draws from a stream of its own, so a build after it, the
                                                                       // countdown's, lays the same breakables as Seraphina as she stands)
@@ -121232,6 +121620,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   }
   // Lily: frogs ride the swell, koi circle, fireflies breathe, lanterns flicker, wisteria sways
   if(TRACK_PULSE.lily) lilyTick(TRACK_PULSE.lily, tsec);
+  if(TRACK_PULSE.lyw) lyTick(TRACK_PULSE.lyw, tsec);   // (the glazed garden: the hour, how far the evening has run, the record, what leaps)
   /* Marina. Caustics crawl, ropes ride the swell, the sun shafts breathe as cloud passes
      the low sun, pennants stir in the air-handling draft, pace clocks sweep once a
      minute, and the steam drifts. Every one of these is on a long irrational period and
