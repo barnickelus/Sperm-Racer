@@ -64,10 +64,11 @@
       if(G) m=G.clone().multiply(m); if(G0) m=G0.clone().multiply(m);
       // (what is drawn inside the form, PPL_LINE: 1 the strands of the hair on a head, 2 of hair that hangs, 3 a skirt's
       //  folds, 4 and 5 a trouser's crease, a man's and a woman's, 6 a bodice gathered at the belt, 7 a shirt worn out; it rides on the colour slot,
-      //  in sixteenths; 8 cloth on an arm and 9 cloth on a leg, which wrinkle at the elbow and the knee)
+      //  in thirty-seconds; 8 cloth on an arm and 9 cloth on a leg, which wrinkle at the elbow and the knee; 10 and up are painted
+      //  clothes and the face: e2_paint.js)
       const leg=part===1||part===2||part===6||part===7;
       const ln=o.ln!=null ? o.ln : slot===8 && o.opt===19 && part===5 ? 1 : slot===8 && part===0 ? 2 : part===10 ? 3 : arm && (slot===1||slot===6) ? 8 : leg && slot===2 ? 9 : 0;
-      parts.push({g,m,part,slot:slot+ln/16,opt});
+      parts.push({g,m,part,slot:slot+ln/32,opt});
     };
     const F={
       // a group of parts placed together (a hat tipped, a child's bigger head): set, then clear with F.at()
@@ -153,28 +154,22 @@
   // About seven and a half heads tall. Only the face (option 18) has
   // a second resolution. The scalp, ears, costume and limbs never switch.
   // The head everyone has: the face's surface (the close-up face is fitted to
-  // it), a nose, ears, eyes with lids and brows, a mouth; spectacles for some, a
-  // moustache for some men, dark glasses for some where they are worn.
+  // it), a nose and ears; spectacles for some, dark glasses for some where they
+  // are worn. The rest of the face is painted on it.
   function neoFace(F,f,o={}){
-    const face={opt:18},mark={opt:18,nh:1},hair={opt:19};
+    const face={opt:18,ln:21},hair={opt:19};
     F.sections([[34.76,.11,.13,1.28],[34.9,.71,.72,1.13],[35.3,1.07,1.26,.68],
       [35.87,f?1.44:1.54,1.71,.4],[36.91,1.94,2.21,.12],[38.52,1.98,2.34,.04],
       [39.19,1.86,2.05,-.14],[39.84,1.14,1.44,-.14],[40.1,.02,.02,-.11]],5,0,face);
-    F.sph(.27,0,36.68,2.29,5,0,{...mark,sy:1.68,sz:1.5,w:5,h:3});
+    // the nose: a narrow bridge, a tip, and what is under it (the eyes, brows, nostrils and mouth are painted: e2_paint.js)
+    F.sections([[36.3,.06,.05,2.2],[36.36,.24,.33,2.2],[36.5,.31,.47,2.22],[36.66,.27,.53,2.24],[36.95,.19,.4,2.27],[37.4,.14,.26,2.27],[37.85,.12,.12,2.27],[38.1,.05,.03,2.27]],5,0,{...face,seg:8});
     for(const s of [-1,1]){
       F.sph(.31,2.19*s,37.13,.21,5,0,{...hair,sy:1.86,w:5,h:3});
-      F.sph(.46,s*.84,37.47,2.29,5,7,{...mark,sy:.53,sz:.31,rz:s*.12,w:8,h:4});
-      F.dot(.171,s*.84,37.48,2.44,5,9,mark);
-      F.dot(.05,s*.84-.06,37.55,2.45,5,7,mark);
-      F.tor(.46,.05,s*.84,37.46,2.45,5,9,{...mark,rz:s*.08,sy:.51,ts:6,arc:Math.PI});
-      F.sph(.13,s*.84,38.14,2.42,5,8,{...mark,sx:4,sy:.61,sz:.58,rz:s*.04,w:6,h:3});
       F.tor(.63,.044,s*.84,37.47,2.75,5,4,{opt:13,nh:1,ts:10});
-      if(!f && !o.clean) F.pl(.76,.17,s*.36,36.12,2.49,5,8,{rz:-s*.21,opt:12});
       if(o.shades) F.sph(.64,s*.88,37.47,2.58,5,4,{opt:7,nh:1,sx:1.2,sy:.72,sz:.34,w:8,h:4});
     }
     F.pl(.42,.064,0,37.54,2.77,5,4,{opt:13});
     if(o.shades) F.pl(.62,.14,0,37.6,2.84,5,4,{opt:7});
-    F.sph(.19,0,35.89,2.24,5,f?11:10,{...mark,sx:3.43,sz:.59,sy:f?1:.64,w:8,h:4});
   }
   // Hair over the crown and round the back, then by its cut: a man's short back
   // and sides, a bob over the ears, long down the back, drawn back to a tail, a
@@ -255,15 +250,13 @@
   function periodBody(F,f){
     // The neckline overlaps the oscillating jaw. The costume is continuous
     // through the waist, and each joint has a rounded end inside its sleeve.
-    F.lathe([[2.92,32],[1.66,33.37],[1.07,34.22],[1.17,36.14]],0,0,{sx:1,sz:1.02});
+    F.lathe([[2.92,32],[1.66,33.37],[1.07,34.22],[1.17,36.14]],0,0,{sx:1,sz:1.02,ln:20});
     if(f){
-      F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:10,ln:6});
+      F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:12,ln:11});                                                       // (her neckline and its band are painted: e2_paint.js)
       F.drape(NEO_SKIRT(11.2,5.8),10,1);
       F.lim(4.17,4.33,23,22,0,0,0,3,{sz:.8,seg:14});
       F.sph(.49,1.46,22.53,3.09,0,7,{w:5,h:3,sz:.43,nh:1});
-      // A shallow inset yoke, pearls and a drop at the throat.
-      F.sections([[31.64,.04,.04,3.16],[32.08,1.71,.33,3.01],[32.74,2.59,.61,2.77],
-        [33.46,2.91,.63,1.61],[33.72,1.36,.65,.61]],0,0,{arc:2,seg:6,nh:1});
+      // Pearls and a drop at the throat.
       for(let k=-6;k<=6;k++){
         const t=k/6,x=2.42*Math.sin(t*1.39),y=31.62+1.79*t*t;
         F.sph(.17,x,y,3.28-1.16*t*t,0,7,{w:4,h:3,nh:1});
@@ -271,21 +264,8 @@
       F.sph(.31,0,31.21,3.17,0,3,{sy:1.61,sz:.46,w:5,h:3,nh:1});
       F.box(1,2.32,2.24,-6.09,16.79,.34,8,12,{opt:3});
     }else{
-      F.lathe([[0,18.75],[3.9,18.36],[4.66,18.58],[4.84,19.5],[4.56,22.1],[4.25,24.6],[4.31,27.2],[4.88,31],[5.01,32.41],[2.91,33.49],[1.4,33.8]],0,1,{sx:1,sz:.71,seg:10});
-      F.sections([[26.88,.04,.01,3.18],[30.98,1.52,.35,3.27],[32.43,2.08,.39,3.34],
-        [33.57,1.97,.35,1.98]],0,7,{arc:2.25,seg:6,nh:1});
-      for(const s of [-1,1]){
-        F.sections([[26.58,.06,.02,3.28,s*.09],[30.83,.76,.23,3.35,s*1.73],
-          [31.41,.31,.13,3.45,s*1.86],[31.63,.78,.11,3.56,s*2.04],
-          [33.45,.81,.17,2.17,s*2.34]],0,15,{arc:2.86,seg:4,opt:19,nh:1});
-        F.pl(.83,.71,s*.58,32.12,3.87,0,3,{opt:10,rz:s*.22});
-      }
-      F.box(.56,4.56,.21,0,29.73,3.52,0,3,{rx:.096,nh:1,opt:11});
-      F.sph(.47,0,32.25,3.91,0,3,{sy:1.18,w:6,h:4,nh:1});
-      for(const s of [-1,1])F.sections([[31.72,.04,.02,3.87,s*1.16],[32.31,.51,.12,3.86,s*1.02],
-        [33.57,.63,.16,2.46,s*.96]],0,7,{arc:2.67,seg:4,nh:1});
+      F.lathe([[0,18.75],[3.9,18.36],[4.66,18.58],[4.84,19.5],[4.56,22.1],[4.25,24.6],[4.31,27.2],[4.88,31],[5.01,32.41],[2.91,33.49],[1.4,33.8]],0,1,{sx:1,sz:.71,seg:12,ln:10});                     // (his jacket's opening, lapels, tie and pockets are painted: e2_paint.js)
       F.lim(1.42,1.79,34.14,33,0,0,0,7,{seg:8,closed:true});
-      for(const y of [22,24.3,26.6])F.dot(.17,0,y,3.38,0,3);
     }
     for(const s of [-1,1]){
       const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*(f?4.42:5.04),leg=s*(f?1.88:2.03);
@@ -376,30 +356,23 @@
   }
   // a woman's chest under her top: two soft forms in the cloth's colour, with no line of their own (k: how full). Not for
   // 1927: a frock of that year is cut flat.
-  const neoBust=(F,slot,k=1)=>{ for(const s of [-1,1]) F.sph(1,s*1.7,29.3,1.72,0,slot,{sx:1.5,sy:1.4,sz:1.0+.26*k,w:8,h:6,nh:1}); };
-  // bare skin at the throat of a top with no collar: a scoop, laid on the chest
-  function neoScoop(F,f,deep){
-    if(f) F.sections((deep?[[30.2,.05,.05,3.03],[31.0,1.5,.3,2.98]]:[[31.64,.04,.04,3.16]]).concat([[32.08,deep?2.1:1.71,deep?.4:.33,3.01],[32.74,deep?2.75:2.59,.61,2.77],
-      [33.46,2.91,.63,1.61],[33.72,1.36,.65,.61]]),0,0,{arc:2,seg:6,nh:1});
-    else F.sections([[deep?28.9:30.6,.05,.02,deep?3.33:3.4],[31.0,deep?1.75:.9,.32,3.33],[32.43,deep?2.55:2.0,.39,3.36],[33.57,deep?2.35:1.97,.35,2.0]],0,0,{arc:2.25,seg:6,nh:1});
-  }
+  const neoBust=(F,slot,k=1,ln=0)=>{ for(const s of [-1,1]) F.sph(1,s*1.7,29.3,1.72,0,slot,{sx:1.5,sy:1.4,sz:1.0+.26*k,w:8,h:6,nh:1,ln}); };   // (ln: whatever is painted on the top goes on over them)
   function person1927(kind, F){
     const woman=kind==='woman', bather=kind==='bather', kid=kind==='kid', guard=kind==='guard';
     if(woman||kind==='man')return periodBody(F,woman);
-    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02});
+    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});
     F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
     if(bather || guard){
-      neoTop(F,NEO_M,guard?1:6,{amp:.02,dip:.1,ln:0});                                                   // a wool suit (striped, or a lifeguard's red), bare at the shoulders
-      neoScoop(F,false,true);
+      neoTop(F,NEO_M,guard?1:6,{amp:.02,dip:.1,ln:19});                                                  // a wool suit (striped, or a lifeguard's red), bare at the shoulders
       neoLimbs(F,false,{leg:16.4,loose:.1,arm:0});
       neoFace(F,false);
       if(guard){ neoHair(F,'short'); neoCap(F); }                                                         // a lifeguard's cap and its peak
       else neoHair(F,'short',{slot:3});                                                                   // a rubber bathing cap
       return; }
     if(kid){
-      neoTop(F,NEO_M,1,{sz:.76});                                                                         // a sailor's blouse
+      neoTop(F,NEO_M,1,{sz:.76,ln:24});                                                                         // a sailor's blouse
       F.box(6.4,3.3,0.4, 0,31.1,-3.75, 0,13, {rx:0.12});                                                 // the square collar behind
-      F.at(0,29.7,3.5, -0.12); F.lim(2.7,0.05,2.3,-2.8, 0,0, 0,13, {seg:3, ry:Math.PI, sz:0.3, closed:true}); F.lim(1.75,0.05,1.9,-1.6, 0,0.12, 0,1, {seg:3, ry:Math.PI, sz:0.3, closed:true}); F.at(); F.box(1.6,0.9,0.6, 0,27.1,3.75, 0,5);   // the collar's V, a knot
+                                                                                                        // (its front, the tapes and the knot are painted: e2_paint.js)
       neoLimbs(F,false,{leg:15.8,loose:.4,calf:7,shoe:4,arm:'long',cuff:13});                             // short trousers, knee socks
       F.grow(1.3,35.54);                                                                                  // (a child's head is big for the body)
       neoFace(F,false,{clean:true}); neoHair(F,'short');
@@ -468,8 +441,8 @@
       return mix(low+0.78*max(0.0,18.85-low)*(0.5-0.5*cos(12.5664*(c-0.045))), low+0.55-1.15*(0.5+0.5*cos(12.5664*(c-b*0.5))), run); }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
-    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; uniform vec3 uWind; uniform float uWet;
+  const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
+    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
   `+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
     // that cross the town with the wind, about sixty metres from one to the next, so skirts and hair lift along the boards
@@ -506,7 +479,8 @@
     // rest; b: how far the joint there is bent) and the light is turned by its slope (pplBump), so a wrinkle has a lit side
     // and a shaded one and costs no triangles. The same waves give the lines in the deepest of them (pplInk).
     float pplWave(vec4 L){ return L.w>7.5 && L.w<8.5 ? (L.y-24.8)*3.4+0.9*sin(L.z*1.4+L.x*0.8) : (L.y-10.5)*2.9+0.8*sin(L.z*1.2+L.x*0.9); }   // (a sleeve's rings about the elbow; a trouser's about the knee)
-    float pplWrinkle(vec4 L, float b){ float k=L.w, y=L.y;
+    float pplKind(float k){ return k<9.5 ? k : (k>10.5 && k<11.5) || (k>13.5 && k<14.5) ? 6.0 : (k>11.5 && k<12.5) || (k>15.5 && k<17.5) || k>23.5 ? 7.0 : 0.0; }
+    float pplWrinkle(vec4 L, float b){ float k=pplKind(L.w), y=L.y;
       if(k>7.5 && k<8.5){ float e=y-24.8; return (0.32+0.68*min(b,1.6))*0.16*exp(-e*e*0.16)*sin(pplWave(L)); }
       if(k>3.5 && k<5.5 || k>8.5 && k<9.5){ float e=y-10.5, w=0.8*sin(L.z*1.2+L.x*0.9);
         return (0.22+0.78*min(b,1.5))*0.14*exp(-e*e*0.11)*sin(pplWave(L))+0.13*(1.0-smoothstep(2.4,6.2,y))*sin(y*3.6+w)+0.07*smoothstep(15.5,18.5,y)*sin((y-0.9*abs(L.x))*1.7+w); }
@@ -519,13 +493,9 @@
     float pplWrLine(vec4 L, float sl){ float sv=L.w>7.5 && L.w<8.5 ? 1.0 : 0.0, e=L.y-(sv>0.5 ? 24.8 : 10.5), fq=sv>0.5 ? 3.4 : 2.9;   // a wrinkle's line, in the two or three deepest at a bent elbow or knee
       float u=pplWave(L)/6.28318+0.25, g=smoothstep(0.55,1.2,sl)*exp(-e*e*(sv>0.5 ? 0.3 : 0.22))*smoothstep(0.1,0.5,pplHash(floor(u)+sv*5.0)+0.4*sl);
       return pplStroke((fract(u)-0.5)*6.28318/fq, 0.05*g, fwidth(u)*6.28318/fq)*smoothstep(0.0,0.2,g)*0.7; }
-    float pplInk(vec4 L, float d, float sl){ float k=L.w, far=1.0-smoothstep(140.0,260.0,d);   // (sl: how slack the cloth is there, or how far a joint is bent)
+    float pplInk(vec4 L, float d, float sl){ float k=pplKind(L.w), far=1.0-smoothstep(140.0,260.0,d);   // (sl: how slack the cloth is there, or how far a joint is bent)
       if(k<0.5 || far<=0.0) return 0.0;
-      if(k<1.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z);                 // hair on a head: from the crown down, in waves
-        float u=a*11.0/6.28318+0.5+0.2*sin(q.y*1.6+a*2.0); if(abs(a)>3.05) return 0.0; float len=smoothstep(-0.5,0.4,sin(floor(u)*2.4+q.y*1.1));
-        return pplStroke((fract(u)-0.5)*6.28318*r/11.0, 0.05*len, fwidth(u)*6.28318*r/11.0)*smoothstep(0.0,0.3,len)*smoothstep(0.5,1.3,r)*far*0.85; }
-      if(k<2.5){ float u=L.x*1.25+0.5+0.3*sin(L.y*0.7+L.x*0.5), len=smoothstep(-0.6,0.3,sin(floor(u)*1.9+L.y*0.6));   // hair that hangs
-        return pplStroke((fract(u)-0.5)/1.25, 0.055*len, fwidth(u)/1.25)*smoothstep(0.0,0.3,len)*far*0.85; }
+      if(k<2.5) return 0.0;                                                                                // (hair: pplHair, e2_paint.js)
       if(k<3.5){ float a=atan(L.x,L.z), r=length(L.xz), u=(7.0*(a+0.25*sin(2.0*a+1.0))+0.6*sin(L.y*0.22+0.4))/6.28318;   // a skirt: a line in each fold's hollow (the folds: PPL_VTX, "the cloth")
         if(abs(a)>3.08) return 0.0; float top=20.2+1.6*sin(2.0*a+0.7)+0.9*sin(5.0*a+1.9)-2.4*pplHash(floor(u)), g=(1.0-smoothstep(top-6.0,top,L.y))*(0.55+0.45*sin(3.0*a+2.1));
         float fo=pplStroke((fract(u)-0.5)*6.28318*r/7.0, 0.085*g, fwidth(u)*6.28318*r/7.0)*smoothstep(0.0,0.2,g)*far*0.9*smoothstep(0.25,0.8,sl);
@@ -545,19 +515,22 @@
   // light, fine where the light falls; it swells and thins slowly along a limb (never in nicks); finest at the hands and on
   // the face. Its width is kept to the picture, so a face seen close is not boxed in black. (The kit's own line is set to
   // nothing for the people: inkMat below.)
-  const PPL_CONTOUR=`{ vec3 nn=normalize(n); float sd=smoothstep(-0.6,0.7,-dot(nn,BW_LV));
+  // Near to, two lines are drawn, as a poster's figures are: a heavy one round the whole figure (outer: drawn a little behind it, so
+  // it shows only where nothing of the figure is behind the line), and a fine one for whatever lies in front of the rest of it, an
+  // arm across a coat or a chin over a collar. Far off there is one line, between the two.
+  const PPL_CONTOUR=outer=>`{ vec3 nn=normalize(n); float sd=smoothstep(-0.6,0.7,-dot(nn,BW_LV));
       float sw=0.82+0.3*sin(vLn.y*0.42+vLn.x*0.55+ph*40.0)+0.1*sin(vLn.y*1.3+ph*17.0);
-      float tp=(part>7.5 && part<9.5 && vLn.y<19.2) ? 0.5 : (part>4.5 && part<5.5) ? 0.7 : 1.0;
+      float tp=(part>7.5 && part<9.5 && vLn.y<19.2) ? 0.5 : (part>4.5 && part<5.5) ? (lnc>20.5 && bp.z>2.3 && bp.y<37.9 ? 0.34 : 0.7) : 1.0;
       float wd=clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd)*sw*tp;
       wd*=1.0+0.25*(1.0-smoothstep(30.0,240.0,cd))+0.3*smoothstep(240.0,700.0,cd)-0.4*smoothstep(900.0,1700.0,cd);
-      bp+=nn*wd*aSk.w; }`;
+      ${outer ? 'wd*=1.45; bp+=nn*wd*aSk.w; bp+=normalize(bp-cameraPosition)*5.5*aSk.w;' : 'wd*=mix(0.62,1.0,smoothstep(150.0,215.0,cd)); bp+=nn*wd*aSk.w;'} }`;
   const PPL_VTX=(ink)=>`{
     float hd; vec2 pos=pplWhere(hd);
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=aPS.x;
     // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
     //  Nearly all of what a person costs is here, and it is paid at every point.)
     bool pSk=part>9.5, pLeg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5);
-    float lnc=floor(fract(aPS.y)*16.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
+    float lnc=floor(fract(aPS.y)*32.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
     float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
     float vv=aMove.y; if(acwGo>0.5){ walk=1.0; vv=aAim.z; d=acwFw*acwMv; }
     // who is walking (packed over the figure's details by pplManner): how old, 0 to 1; a woman; how lively, 0 to 1 (the same
@@ -705,7 +678,25 @@
       opt<12.5 ? float(detail==1.0 || detail==3.0) : opt<13.5 ? float(detail==2.0 || detail==5.0) :
       opt<14.5 ? float(style==2.0) : opt<15.5 ? float(style!=0.0) :
       opt<16.5 ? 1.0-hat : opt<17.5 ? float(style!=1.0) : 1.0;
-    float bw=shape.x>0.0 ? shape.x : 0.92+0.28*h2*h2;                                                                              // (stout or slight)
+    float bw=(shape.x>0.0 ? shape.x : 0.92+0.28*h2*h2)*(fem>0.5 ? 0.93 : 0.975);                                                                              // (stout or slight)
+    // (shoulders slope, some more than others, and few men are as broad as a tailor draws them: nar, how far a man's come in)
+    float nar=(1.0-fem)*(0.18+0.4*fract(h1*7.31)); shrug-=(0.16+0.3*fract(h1*5.17))*(1.0-0.35*fem)*step(0.001,shape.x)*(1.0-lie);
+    // SMALL THINGS, of no use to anybody, that make a crowd look alive. When a gust comes along the boards a good many put a
+    // hand to their hats, and take it down when it has gone by (the same gust that lifts the skirts, so it runs down the
+    // crowd). And one who stands with nothing to do will now and then, for a few seconds, shade the eyes and look out, look
+    // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
+    // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were. Only within
+    // about sixty feet of the eye: farther off nobody could tell, and it would be worked out for nothing.)
+    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+      float bag=fem*step(h1,0.34), nr=1.0-smoothstep(360.0,440.0,cd), gs=nr*hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
+      float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
+      float fg=nr*still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
+      if(gs>0.0){ armL=mix(armL,-0.2,gs); armZL=mix(armZL,-2.35,gs); elL=mix(elL,-0.46,gs); elZL=mix(elZL,-1.84,gs); gpL=mix(gpL,0.12,gs); headP+=0.12*gs; }
+      if(fg>0.0){
+        if(fk<0.2){ fg*=1.0-smoothstep(0.2,0.5,uDusk); armR=mix(armR,-0.3,fg); armZR=mix(armZR,2.23,fg); elR=mix(elR,-2.52,fg); elZR=mix(elZR,1.09,fg); gpR=mix(gpR,0.0,fg); headP-=0.06*fg; headY+=(h1-0.5)*0.9*fg; }
+        else if(fk<0.34){ if(bag<0.5){ armL=mix(armL,-0.76,fg); armZL=mix(armZL,-0.02,fg); elL=mix(elL,-1.81,fg); elZL=mix(elZL,1.12,fg); gpL=mix(gpL,0.5,fg); headP=mix(headP,0.42,fg); headY=mix(headY,-0.12,fg); } }
+        else if(fk<0.48){ armR=mix(armR,-0.25,fg); armZR=mix(armZR,2.55,fg); elR=mix(elR,-0.45,fg); elZR=mix(elZR,2.63+0.1*sin(uT*5.0),fg); gpR=mix(gpR,0.25,fg); headP+=0.2*fg; hroll+=0.1*fg; }
+        else if(fk<0.62){ armR=mix(armR,-0.62,fg); armZR=mix(armZR,-0.07,fg); elR=mix(elR,-2.5,fg); elZR=mix(elZR,-0.55,fg); gpR=mix(gpR,0.55,fg); headP+=0.1*fg; } } }
     // THE RAIN (uWet, from g_weather.js). One who has an umbrella puts it up, each at their own moment as it comes on, and
     // holds it in the right hand before the shoulder. The rest pull their shoulders up and their heads down, and some hold a
     // hand over the head. Nobody lying, sitting or swimming does either (they leave the sand instead: g_town.js).
@@ -720,7 +711,8 @@
     vec2 wdir=vec2(0.0); float wm=0.0; if(pSk || part<0.5 || (part>4.5 && part<5.5)){ vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float w1=length(wl); wm=min(w1,1.5); wdir=wl/max(w1,1e-4); }
     if(show<0.5) p=vec3(0.0,26.0,0.0);
     else if(opt>23.5 && bp.y>48.6){ vec2 ax=vec2(${UMB_AT[0].toFixed(2)},${UMB_AT[1].toFixed(2)}); float ur=length(bp.xz-ax); p.xz=ax+(bp.xz-ax)*mix(0.12,1.0,umb); p.y-=(1.0-umb)*0.7*ur; }   // (it opens)
-    if(part<4.5 || part>5.5){ p.x*=bw; p.z*=1.0+(bw-1.0)*0.6; }
+    if(part<4.5 || part>5.5){ if((part>2.5 && part<4.5) || (part>7.5 && part<9.5)) p.x-=(part<3.5 || part<8.5 && part>7.5 ? -nar : nar); else if(part<0.5) p.x*=1.0-0.2*nar*smoothstep(26.0,31.5,p.y);
+      p.x*=bw; p.z*=1.0+(bw-1.0)*0.6; }
     // the line of the back: nobody stands like a post. From the side a figure is a long S: the hips a little back, the small
     // of the back hollow, the chest forward, the shoulders back again and the head carried over them (the arms hang from
     // the shoulders and the head sits on the neck, so each takes the trunk's place there; below the hips nothing is moved)
@@ -737,7 +729,7 @@
     if((part<0.5 && lnc>1.5 && lnc<2.5) || (part>4.5 && part<5.5 && lnc>0.5 && lnc<1.5 && bp.y<34.6)){     // hair that hangs, and a tail or a curl below the ear: the air carries it downwind and plays in it
       float hg=max(0.0,34.6-bp.y); vec2 hw=wdir*wm; hw.y=min(hw.y,0.25);                                   // (never forward through the face)
       p.xz+=hw*0.075*hg*sqrt(hg)+vec2(sin(uT*3.1+ph*37.0+bp.y*0.55), cos(uT*2.6+ph*11.0+bp.y*0.4))*0.016*hg*(0.35+wm); }
-    if(part<0.5 && lnc>6.5 && lnc<7.5){ float hg=clamp((24.5-bp.y)/6.0,0.0,1.0); hg*=hg;                     // a shirt worn out: its tail goes with the air, and flutters on the side away from it
+    if(part<0.5 && ((lnc>6.5 && lnc<7.5) || (lnc>11.5 && lnc<12.5) || (lnc>15.5 && lnc<17.5) || lnc>23.5)){ float hg=clamp((24.5-bp.y)/6.0,0.0,1.0); hg*=hg;                     // a shirt worn out: its tail goes with the air, and flutters on the side away from it
       float fa=atan(bp.x,bp.z), lee=smoothstep(-0.2,0.8,dot(vec2(sin(fa),cos(fa)),wdir));
       p.xz+=wdir*0.32*wm*hg*(0.4+0.6*lee)+vec2(sin(fa),cos(fa))*0.13*wm*lee*hg*sin(fa*7.0-uT*(9.0+3.0*h1)+ph*17.0+bp.y); }
     if((part>0.5 && part<2.5) || (part>5.5 && part<7.5)){                                                  // a leg: the knee, then the hip
@@ -753,7 +745,7 @@
       p.y-=19.0; p.yz=acwR(p.yz,ah); n.yz=acwR(n.yz,a); p.y+=19.0; }
     else if((part>2.5 && part<4.5) || (part>7.5 && part<9.5)){                                             // an arm: the elbow, then the shoulder
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?elZL:elZR, sx=(lf?-5.6:5.6)*bw;
-      if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0?5.04:4.42)*bw;
+      if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0?5.04:4.42)*bw; sx-=sign(sx)*nar*bw;
       bend=-e;
       if(part>7.5 && bp.y<18.75 && opt<22.5 && opt>19.5){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
         float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z;
@@ -773,7 +765,6 @@
       }
       if(aHr.w==uSpeaker.x){
         headP+=uSpeaker.y;
-        if(aPS.y==10.0 || aPS.y==11.0) p.y+=(bp.y-(opt==18.0?35.89:35.55))*uSpeaker.z*5.0;
       }
       float pivot=(opt>=8.0||worn>0.5)?35.54:33.5;
       p.y-=pivot; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.xy=acwR(p.xy,hroll); n.xy=acwR(n.xy,hroll); p.y+=pivot; }
@@ -814,7 +805,7 @@
     { bool arm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5), head=part>4.5 && part<5.5; float act=1.0-lie;
       float up=(arm||head) ? 1.0 : (part<0.5 || part>9.5) ? smoothstep(19.5,30.5,p.y) : 0.0;
       if(part<0.5) p.z*=1.0+swell*smoothstep(22.5,28.5,p.y)*(1.0-smoothstep(31.0,33.6,p.y));
-      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(arm ? 1.0 : head ? 0.25 : part<0.5 ? 0.55*smoothstep(27.5,33.0,p.y) : 0.0));
+      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(arm ? 1.0 : head ? 0.25 : part<0.5 ? smoothstep(27.5,32.0,p.y)*smoothstep(0.6,4.6,abs(p.x)) : 0.0));
       float tw=act*(head ? 0.35*twist : (part<0.5 || part>9.5) ? mix(hipTw,twist,up) : arm ? twist : hipTw*smoothstep(16.5,19.5,p.y));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
@@ -825,7 +816,7 @@
     if(lie>0.5){ p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=3.0; }
     p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
-    bp=p+wp0; hn=n;
+    bp=p+wp0; hn=n; if(pose>3.5 && pose<4.5) bp.y+=acwSurf(wp0.x, max(0.0,wp0.z-acwShoreZ(wp0.x))).x;   // (a swimmer goes up and down with the swell: g_surf.js)
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=floor(aPS.y+0.01), fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
@@ -835,7 +826,17 @@
     if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
     vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
     if(opt==18.0 && aHr.w==uFaceId)vPC.a=-1.;
-    ${ink ? PPL_CONTOUR : ''}
+    ${ink ? PPL_CONTOUR(ink===2) : `
+    // (for what is painted on them, e2_paint.js: the skin and the trimming; on the body their style, detail and a chance of their
+    //  own, and a pack; on the face where the eyes look, how open the lids are, the mouth, and who, how old and how they feel)
+    vSkn=sk; vTrm=part>4.5 && part<5.5 ? aHr.rgb : aC3;
+    if(part>4.5 && part<5.5){ float tk=floor(uT*0.8+ph*13.0), bt=fract(uT*(0.17+0.1*h2)+ph*19.0), lid=0.88+0.2*h3-0.14*old, md=0.85*(h2-0.4)-0.35*uWet;
+      if(acwOn>0.001 && acwId<14.5){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) ? 1.0 : 0.0;
+        md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
+      lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
+      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
+      vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
+    else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); vFd=vec4(0.0); }`}
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
@@ -860,15 +861,20 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uFaceId:{value:0}, uFaceMix:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE,
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
-        { float k=pplInk(vLn,cdist,vGd.y); if(k>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.4+vec3(0.035,0.03,0.04) : mix(c*0.34,BW_INK,0.45), k); } }
+        float ik=pplInk(vLn,cdist,vGd.y), ik2=0.0;
+        if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
+        else if(cdist<900.0){ pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
+        if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.4+vec3(0.035,0.03,0.04) : mix(c*0.34,BW_INK,0.45), ik); }
+        if(ik2>0.0) c=mix(c, mix(c*0.12,BW_INK,0.7), min(ik2,1.0)*(1.0-0.6*smoothstep(260.0,900.0,cdist)));
         c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd.x)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight);
         vec3 Nn=pplBump(normalize(vSN), vSW, pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
         c=pplTone(c, Nn, normalize(cameraPosition-vSW)); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (the people draw their own contour: PPL_CONTOUR)
+    PPL.mo=inkMat({key:'pplo', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(2), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, (1.0-smoothstep(0.3,1.0,vR))*0.4*(1.0-0.6*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
@@ -952,7 +958,7 @@
     let dy=0;
     if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
       if(a.id===15) dy=Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)); } }
-    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; return out; }
+    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
   // the crowd, placed
   function buildPeople(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
@@ -967,7 +973,7 @@
     // the rolling chairs: a chair for two under a flat canopy, pushed along the boards; its riders sit in it and go where it goes
     // (in the old years they keep to the lanes on the ocean side, next to the rail and the benches: research TRN-021)
     W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=NOW()?R1(70,230):R1(178,232), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
-      W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair';
+      W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair'; chairMan(pu);
       for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+17, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
     // the beach: under the umbrellas, on the blankets, in the sun; children at play; walkers by the water; bathers in the surf
     for(const [ux,uy,uz] of W.umbrellas){ const n=RI(0,3); for(let k=0;k<n;k++){ const a=R1(0,6.28), d=R1(8,30), x=ux+Math.cos(a)*d, z=uz+Math.sin(a)*d, q=rnd();
@@ -988,15 +994,16 @@
       if(q<0.7){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]); x=R1(A.X0+900, A.INLET_X-400); z=av+(rnd()<0.5?-1:1)*(A.AVE_W/2+14); e=rnd()<0.5?Math.PI/2:-Math.PI/2; L=fitX(x,e,R1(200,900),A.X0+500,A.INLET_X-200); }
       else { const k=RI(Math.floor((A.X0+900)/A.STREET), Math.floor((A.INLET_X-400)/A.STREET)); x=k*A.STREET+(rnd()<0.5?-1:1)*56; z=R1(A.ARCTIC, -190); e=rnd()<0.5?0:Math.PI; L=fitZ(z,e,R1(150,500),A.ARCTIC-200,-170); }
       const r=person(K(), x, z, e, A.TOWN_Y, L, R1(12,20), 1); r.where='town'; }
-    if(Y29()) people29();   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
+    if(Y29()){ buildRiders(); people29(); }   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
-    pplMats(); const by=new Map(); let speakerId=0;
+    pplMats(); PPL.u.uLip.value=NOW() ? 0 : 1; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
-      fines[kind]=personGeo(kind, false, true); fineHulls[kind]=hanaHullGeo(personGeo(kind, true, true)); }
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
+      fines[kind]=personGeo(kind, false, true); fineHulls[kind]=hanaHullGeo(personGeo(kind, true, true));
+      thins[kind]=pplThin(geos[kind], 0.8); thinHulls[kind]=pplThin(hulls[kind], 0.95); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
@@ -1018,11 +1025,13 @@
       for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr','aAct','aAim']) hg.setAttribute(a, g.getAttribute(a));
       hg.instanceCount=n; hg.boundingSphere=g.boundingSphere.clone();
       // the same people again in the fine figure, for whoever is near the lens: a row is drawn in one or the other
-      const near=[fines[kind],fineHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
-        for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; });
-      crowdView.bind(list,g,hg,near[0],near[1]);
+      const [nr0,nr1,fr0,fr1]=[fines[kind],fineHulls[kind],thins[kind],thinHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
+        for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; }), near=[nr0,nr1];
+      crowdView.bind(list,g,hg,nr0,nr1,fr0,fr1);
+      for(const [q,mt,nm] of [[fr0,PPL.mf,'-far'],[fr1,PPL.mi,'-far-ink']]){ const w=new T.Mesh(q,mt); w.name='acw-ppl-'+k+nm; add(w); PPL.meshes.push(w); }
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
       const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
+      { const no=new T.Mesh(near[1], PPL.mo); no.name=m.name+'-near-line'; add(no); PPL.meshes.push(no); }   // (the heavy line round them)
       if(!PPL_TOUCH){ const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }   // (a phone or tablet draws every shadow as the drawn-out patch)
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
@@ -1038,14 +1047,25 @@
       const m=new T.Mesh(g, PPL.ms); m.name='acw-pplsh-'+k; m.renderOrder=-1; add(m); PPL.meshes.push(m); }
     W.stats.people=PPL.rec.length;
   }
+  // The figure for a long way off: points of one part that lie within `c` of each other become one, and the triangles that leave
+  // nothing of go. What is painted on it (e2_paint.js) goes by where a point is on the body, so clothes, face and hair stay as they are.
+  function pplThin(g, c){
+    const P=g.getAttribute('position'), N=g.getAttribute('normal'), S=g.getAttribute('aPS'), at=new Map(), id=new Int32Array(P.count), sum=[], I=g.index.array, ix=[];
+    for(let i=0;i<P.count;i++){ const k=S.getX(i)+'|'+S.getY(i)+'|'+S.getZ(i)+'|'+Math.round(P.getX(i)/c)+'|'+Math.round(P.getY(i)/c)+'|'+Math.round(P.getZ(i)/c);
+      let j=at.get(k); if(j===undefined){ at.set(k,j=sum.length); sum.push([0,0,0,0,0,0,0,S.getX(i),S.getY(i),S.getZ(i)]); }
+      const q=sum[j]; id[i]=j; q[0]+=P.getX(i); q[1]+=P.getY(i); q[2]+=P.getZ(i); q[3]+=N.getX(i); q[4]+=N.getY(i); q[5]+=N.getZ(i); q[6]++; }
+    const seen=new Set(); for(let t=0;t<I.length;t+=3){ const a=id[I[t]], b=id[I[t+1]], d=id[I[t+2]]; if(a===b || b===d || a===d) continue; const k=a<b&&a<d ? a+'_'+b+'_'+d : b<d ? b+'_'+d+'_'+a : d+'_'+a+'_'+b; if(seen.has(k)) continue; seen.add(k); ix.push(a,b,d); }
+    const o=new T.BufferGeometry(), p=new Float32Array(sum.length*3), n=new Float32Array(sum.length*3), s=new Float32Array(sum.length*3);
+    sum.forEach((q,j)=>{ const l=Math.hypot(q[3],q[4],q[5])||1; for(let k=0;k<3;k++){ p[j*3+k]=q[k]/q[6]; n[j*3+k]=q[3+k]/l; s[j*3+k]=q[7+k]; } });
+    o.setAttribute('position',new T.BufferAttribute(p,3)); o.setAttribute('normal',new T.BufferAttribute(n,3)); o.setAttribute('aPS',new T.BufferAttribute(s,3)); o.setIndex(ix); return o; }
   // Keep the placement and action records in their original order. Copy only
   // visible rows into the draw buffers, shared by the colour and ink passes.
   // Whoever is near the lens goes to the fine figure's buffers instead (and
   // stays there until a little farther off, so no one flickers at the border).
   const crowdView=(()=>{
     const batches=[],frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(),p={};
-    const NEAR=190, FAR=225;
-    function bind(list,fill,ink,nearFill,nearInk){
+    const NEAR=190, FAR=225, WAY=560, WAY_IN=520;   // (WAY: from there on the thin figure, till they are back within WAY_IN)
+    function bind(list,fill,ink,nearFill,nearInk,farFill,farInk){
       const copies=[],source=new T.InstancedBufferGeometry();
       for(const [key,a] of Object.entries(fill.attributes)){
         if(!a.isInstancedBufferAttribute)continue;
@@ -1058,10 +1078,11 @@
           c.near=new T.InstancedBufferAttribute(new Float32Array(Math.min(list.length,48)*a.itemSize),a.itemSize);
           c.near.setUsage(T.DynamicDrawUsage);nearFill.setAttribute(key,c.near);nearInk.setAttribute(key,c.near);
         }
+        if(farFill){ c.far=new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize); c.far.setUsage(T.DynamicDrawUsage); farFill.setAttribute(key,c.far); farInk.setAttribute(key,c.far); }
         copies.push(c);
       }
       for(const q of list)q.gA=source;
-      batches.push({list,fill,ink,nearFill,nearInk,copies,ids:new Int32Array(list.length).fill(-1),
+      batches.push({list,fill,ink,nearFill,nearInk,farFill,farInk,farIds:new Int32Array(list.length).fill(-1),copies,ids:new Int32Array(list.length).fill(-1),
         nearIds:new Int32Array(Math.min(list.length,48)).fill(-1),fine:new Uint8Array(list.length)});
     }
     function upload(copies,key,ids,n,changed){
@@ -1082,8 +1103,8 @@
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
       const e=camera.matrixWorld.elements,cx=e[12],cy=e[13],cz=e[14];
-      for(const {list,fill,ink,nearFill,nearInk,copies,ids,nearIds,fine} of batches){
-        let n=0,nn=0,changed=false,nearChanged=false;
+      for(const {list,fill,ink,nearFill,nearInk,farFill,farInk,farIds,copies,ids,nearIds,fine} of batches){
+        let n=0,nn=0,nf=0,changed=false,nearChanged=false,farChanged=false;
         for(let i=0;i<list.length;i++){
           const q=list[i];
           pplPos(q,p);
@@ -1094,7 +1115,8 @@
           if(!frustum.intersectsSphere(sphere)){ if(q.tw) townUnseen(q); continue; }
           if(nearFill){
             const d=Math.hypot(p.x-cx,p.y+21*q.sc-cy,p.z-cz);
-            fine[i]=d<(fine[i]?FAR:NEAR)&&nn<nearIds.length?1:0;
+            fine[i]=d<(fine[i]===1?FAR:NEAR)&&nn<nearIds.length?1:farFill&&d>(fine[i]===2?WAY_IN:WAY)?2:0;
+            if(fine[i]===2){ if(farIds[nf]!==i){farIds[nf]=i;farChanged=true} nf++; continue; }
             if(fine[i]){ if(nearIds[nn]!==i){nearIds[nn]=i;nearChanged=true} nn++; continue; }
           }
           if(ids[n]!==i){ids[n]=i;changed=true}
@@ -1106,23 +1128,8 @@
           nearFill.instanceCount=nearInk.instanceCount=nn;
           upload(copies,'near',nearIds,nn,nearChanged);
         }
+        if(farFill){ farFill.instanceCount=farInk.instanceCount=nf; upload(copies,'far',farIds,nf,farChanged); }
       }
     }
     return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
   })();
-  // the rolling chairs themselves (a seat for two under a flat canopy in the old years, a wicker hood later; two wheels and a push bar), moved along with the people in them
-  function buildChairs(){
-    if(!W.chairs || !W.chairs.length) return;
-    const g=bwMerge([{g:new T.BoxGeometry(22,12,14), m:bwM(0,14,0,1), c:0xd8b070}, {g:new T.BoxGeometry(22,22,3), m:bwM(0,25,-7,1), c:0xd8b070},
-      // (the old years: a boxy chair under a flat canopy of cloth on four slim posts, as a photograph of the boards about 1925 shows
-      //  them: research TRN-021. In 1989 and today, the wicker hood they had before)
-      ...(NOW() ? [{g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b}]
-        : [{g:new T.BoxGeometry(25,1.4,22), m:bwM(0,49,-1,1), c:0xece2c8}, {g:new T.BoxGeometry(25.4,2.6,22.4), m:bwM(0,47.2,-1,1), c:0x2c3a6b},
-          ...[[-11.2,-9.6],[11.2,-9.6],[-11.2,7.8],[11.2,7.8]].map(([px,pz])=>({g:new T.CylinderGeometry(0.55,0.55,29,5), m:bwM(px,34.5,pz,1), c:0x3a3440}))]),
-      {g:new T.CylinderGeometry(9,9,2,12), m:bwM(-12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.CylinderGeometry(9,9,2,12), m:bwM(12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440},
-      {g:new T.CylinderGeometry(4,4,2,8), m:bwM(0,4,12,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.BoxGeometry(18,2,2), m:bwM(0,26,-16,1), c:0x6a4a30}]);
-    const list=W.chairs.map(c=>({x:c.x, y:MAP.DECK_Y, z:c.z, s:1, ry:c.hd, c:0xffffff}));
-    W.chairB=batch(g, list, {key:'chair', noCull:true, noChunk:true});
-    W.anim.push(()=>{ const d=new T.Object3D(), B=W.chairB; W.chairs.forEach((c,i)=>{ const q=c.L>0.5 ? pplBeat(W.t*c.sp+c.ph*c.L*2, c.L, c.hd) : [0,0,c.hd], hd=q[2];
-        d.position.set(c.x+q[0]+Math.sin(hd)*20, MAP.DECK_Y, c.z+q[1]+Math.cos(hd)*20); d.rotation.set(0,hd,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); B.m.instanceMatrix.needsUpdate=true; });
-  }

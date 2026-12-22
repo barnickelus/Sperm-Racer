@@ -3,6 +3,7 @@
 //   node tools/atlantic-city/measure-voices.mjs            every take
 //   node tools/atlantic-city/measure-voices.mjs 300        about 300 takes, evenly spread
 //   node tools/atlantic-city/measure-voices.mjs 300 out.json   and keep every row
+//   node tools/atlantic-city/measure-voices.mjs 300 - mac,dee  only these banks
 // Each take is played as a different person would say it (build, age and
 // feelings drawn the way the crowd's are), through the same code as the game.
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -73,14 +74,15 @@ const active=x=>{ let e=0,c=0; for(let i=0;i<x.length;i+=960){ let s=0,end=Math.
 const click=x=>{ let m=0; for(let i=2;i<x.length;i++) m=Math.max(m,Math.abs(x[i]-2*x[i-1]+x[i-2])); return m; };
 // A seeded draw, so two runs measure the same people.
 let seed=20261220; const roll=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-const sizes={augie:[90,117,38],don:[120,99,64],skuaboss:[115,128,53],nicky:[86,90,31],sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
+const sizes={augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
+  mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};   // (as in g_voice.js)
 // Half the lines are said in a moment that stirs the speaker (a scolding, a fright,
 // delight, a shrug), as strongly as the game ever asks, so the measurements cover
 // the raised and the widened voice as well as the calm one.
 const moments=['scold','shoo','flee','jump','clap','closer','shrug'];
 function person(who,text){
   const D=Array.from({length:8},()=>.5+.6*(roll()-.5));
-  if(sizes[who]){ const [size,face,age]=sizes[who]; return chain.voiceRange(chain.performanceProfile({D,mb:'ENTP',size,face,age,shift:0,pace:0}),who); }
+  if(sizes[who]){ const [size,face,age,shift=0]=sizes[who]; return chain.voiceRange(chain.performanceProfile({D,mb:'ENTP',size,face,age,shift,pace:0}),who); }
   const presets=chain.acCasting.voices.map((v,i)=>[v,i]).filter(([v])=>v[0]===who), preset=presets[Math.floor(roll()*presets.length)][1];
   const fem=!!chain.VOICE_HZ[who][1], a={preset,size:83+Math.round(38*roll()),face:84+Math.round(32*roll()),age:19+Math.floor(49*roll()**1.4),mb:roll()<.5?'ENTP':'ISFJ',
     temper:Math.floor(roll()*chain.acCasting.ranges.length),energy:.78+.38*roll(),voice:(fem?-3.3:-4.4)+(fem?6.6:7.8)*(roll()+roll())/2};
@@ -88,7 +90,9 @@ function person(who,text){
   return chain.acCasting.profile(a,chain.acCasting.feeling(a,D,act,1.3),text);
 }
 const want=+process.argv[2]||Infinity, jobs=[];
+const only=(process.argv[4]||'').split(',').filter(Boolean);
 for(const [who,lines] of Object.entries(table)){
+  if(only.length && !only.includes(who)) continue;
   const list=Object.entries(lines), step=Math.max(1,Math.round(list.length*Object.keys(table).length/want/1.6));
   for(let i=0;i<list.length;i+=Number.isFinite(want)?step:1) jobs.push([who,...list[i]]);
 }
@@ -150,4 +154,4 @@ for(const kind of ['','hot','fear','joy','cool']){
 }
 const off=out.filter(([,hz,known])=>Math.abs(hz-known)>4);
 console.log('\nconst VOICE_HZ table '+(off.length?'needs updating for '+off.map(o=>o[0]+' ('+o[1]+')').join(', '):'matches the recordings')+'.');
-if(process.argv[3]) writeFileSync(process.argv[3],JSON.stringify(rows));
+if(process.argv[3] && process.argv[3]!=='-') writeFileSync(process.argv[3],JSON.stringify(rows));

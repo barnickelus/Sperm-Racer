@@ -51,7 +51,7 @@
       // wants beats. Down he glides down, Shift is the stoop. Land (E) takes him down to whatever is below and sets him on it.
       if(B.landing && (I.pitch>0.1 || I.flapPress || I.flapHeld || I.dive)) B.landing=false;   // (he changes his mind)
       const below=groundAt(r.x,r.z), hgt=r.y-HOVER_H-below;
-      if(B.landing && !B.gull && groundKind(r.x,r.z)==='sea' && hgt<90){ B.landing=false; if(B===me()) say(B, PICK(['Not in the drink, pal!','Crows don’t do water.','I ain’t landing in that!']), 2); }
+      if(B.landing && !B.gull && groundKind(r.x,r.z)==='sea' && hgt<90){ B.landing=false; if(B===me()) say(B, birdOne(B,'noSwim'), 2.4); }
       const zoom=I.pitch>0.1 && !I.flapHeld && B.liftT<=0;   // (nose up, wings still: a short swoop up on his speed, and no more)
       let tvy=I.dive ? -300 : I.pitch<-0.1 ? F.DROP*-I.pitch : zoom ? (B.v>128 ? 34*I.pitch : B.v<104 ? -14 : 0) : 0;
       if(B.landing) tvy=-clamp(hgt*1.3, 34, 240);
@@ -78,13 +78,15 @@
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
+      // (skimming the sea: he lifts over a swell that stands up in front of him, and a crest that catches him wets him)
+      if(g<=0 && feet<60 && !B.landing && !I.dive){ const wv=surfY(nx,nz); if(feet<wv+5){ ny=wv+5+HOVER_H; B.vy=Math.max(B.vy,wv>10 ? 26 : 0); if(wv>14 && (!B.sprayT || W.t-B.sprayT>1.2)){ B.sprayT=W.t; burst(nx,wv+2,nz,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash(); } } }
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
       else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
-          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, PICK(B.gull?['Oof!','Who put that there?','My pompadour!']:['Ow! Hey!','Fuggedaboutit...','That wall moved!']), 1.6); } }
+          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, birdOne(B,'bump'), 2.4); } }
         } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
           r.x=nx; r.z=nz; land(B, g, groundKind(nx,nz)); return; }
       } else { r.x=nx; r.z=nz; r.y=ny; }
@@ -102,14 +104,14 @@
       r.head=wrapA(r.head+tn*(water ? 1.2 : 2.1-0.6*fw)*dt);   // (he turns briskly on the spot, more steadily on the move)
       const tv=wk>0.05 ? (water?FLT.PADDLE:FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
       B.v+=(tv-B.v)*Math.min(1,(Math.abs(tv)>Math.abs(B.v) ? 6 : 10)*dt);   // (he gets going in a moment, and stops a little quicker)
-      if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, PICK(['Bah! Wet feathers!','Crows don’t swim, pal.','Get me outta here!']), 2); return; }
+      if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, birdOne(B,'wet'), 2.4); return; }
       if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundAt(nx,nz), k2=groundKind(nx,nz);
         if(g2>B.g+7){ if(!(IN.room ? inSlide(B, dt) : walkSlide(B, dt) || inSlide(B, dt))) B.v=0; }   // a step too high: he slides along it where he can (a kerb, a bench, a wall), or stops at it
         else if(g2<B.g-WALK_HOP && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); B.fall=0; return; }   // off a real edge: he spreads his wings
         else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
           r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
-      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0)+(B.fall||0); r.surfY=B.g;
+      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;
@@ -178,7 +180,7 @@
     const r=B.r, o=B.o, ud=o.userData;
     o.position.set(r.x, r.y, r.z);
     const lk=(socialLook(r,o,dt,true), r._lk);
-    const headAngle=r.head+(r.slip||0)+(lk ? lk.tw : 0), rollAngle=-(r.slip||0)*0.5-(r._bank||0)*0.85;
+    const headAngle=r.head+(r.slip||0)+(lk ? lk.tw : 0)+birdTurn(B, dt), rollAngle=-(r.slip||0)*0.5-(r._bank||0)*0.85;
     if(lk){ const p=lk.pp; o.scale.set(1-0.5*p, 1+p, 1-0.5*p); if(lk.hy>0 && !r.air) o.position.y+=lk.hy; } else o.scale.setScalar(1);
     if(B.crawl>0){ const k=B.crawl; o.scale.set(o.scale.x*(1+0.12*k), o.scale.y*(1-0.32*k), o.scale.z*(1+0.1*k)); }   // (crouched, to get through the pipe)
     _oFwd2.set(Math.sin(headAngle),0,Math.cos(headAngle)); _oUp2.copy(_wUp2).applyAxisAngle(_oFwd2, rollAngle);
@@ -189,7 +191,7 @@
     wiggleTail(o, r.phase, amp, 0, null);
     const h=ud.head && ud.head.material, be=ud.baseEmissive; if(h && h.emissive && be) h.emissive.copy(be);
     const mo=ud.mouth, mb=ud.mouthBase;
-    if(mo && mb){ let fx=1, fy=1; if(lk){ fx=lk.mx; fy=lk.my; } if(B.sayT>0){ fx=0.9; fy=1.3+0.3*Math.sin(W.t*18); }
+    if(mo && mb){ let fx=1, fy=1; if(lk){ fx=lk.mx; fy=lk.my; } const ex=acSpeech.expression(birdBank(B)); if(ex){ fx=1-0.25*ex.round+0.12*ex.wide; fy=0.9+4.6*ex.jaw; } else if(B.sayT>0 && acSpeech.mode===2){ fx=0.9; fy=1.3+0.3*Math.sin(W.t*18); }
       mo.scale.x+=(mb.x*fx-mo.scale.x)*Math.min(1,12*dt); mo.scale.y+=(mb.y*fy-mo.scale.y)*Math.min(1,12*dt);
       if(lk){ if(ud._mrz0===undefined) ud._mrz0=mo.rotation.z; mo.rotation.z=ud._mrz0+lk.mrz; } mouthClear(o, mo, mb); }
     const pu=ud.pupils; if(pu){ pu[0].rotation.z=0; pu[1].rotation.z=0; if(lk) lkPupils(ud, lk); }

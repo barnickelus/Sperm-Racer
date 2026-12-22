@@ -9,7 +9,7 @@
   // boast, a kind word, the news, gossip, a memory: chosen by their nature and by the year, the hour, the weather, the
   // place and the company), the other answers in the manner of their own nature and of how the two are getting on, and the
   // first has the last word. How it went moves how they are getting on, and that moves how near they walk.
-  const SCN={groups:[], live:[], sync:[], move:[], arcs:[], t:0, recent:[], log:[], stat:{scenes:0,lines:0,voiced:0,air:0,text:0,broke:0,spotted:0,tiffs:0,mends:0,across:0}};
+  const SCN={groups:[], live:[], sync:[], move:[], arcs:[], t:0, log:[], stat:{scenes:0,lines:0,voiced:0,air:0,text:0,broke:0,spotted:0,tiffs:0,mends:0,across:0}};
   const scKid=r=>r.kind==='kid'||r.kind==='nkid', scFem=r=>r.kind==='woman'||FEM_KINDS.has(r.kind), scOld=r=>r.kind==='nsen'||r.kind==='nsenw';
   const scAge=r=>scOld(r) ? 70 : acCasting.look(r).age;
   // how near company keeps, shoulder to shoulder (a grown person is about 11 across): the nearer the dearer
@@ -29,7 +29,7 @@
 
   // ---- who is with whom (once, as the crowd is placed: e_people.js) ----
   function sceneCompany(){
-    SCN.groups.length=0; SCN.live.length=0; SCN.sync.length=0; SCN.move.length=0; SCN.arcs.length=0; SCN.recent.length=0; SCN.log.length=0;
+    SCN.groups.length=0; SCN.live.length=0; SCN.sync.length=0; SCN.move.length=0; SCN.arcs.length=0; SCN.log.length=0;
     const rec=PPL.rec, seed=W.era==='1927'?1:W.era==='1929'?2:W.era==='1989'?3:4;
     // (a number of their own for each, never the world's shuffle: everything else stands where it stood)
     const H=(i,k)=>{ const v=Math.sin(i*12.9898+k*78.233+seed*3.7)*43758.5453; return v-Math.floor(v); };
@@ -91,7 +91,7 @@
   // them for the next five minutes (a plan only if the answer is yes; if it is no, x_no), ?x: only if x is so, !x: only if it is not.
   // A last word may be tagged a:… with the answers it can follow (a:yes, a:joke …), or a:pos, a:mid, a:neg for kind, middling and cold ones.
   const SC_T={era:{'27':1,'29':1,'89':1,nw:1,old:1,md:1}, place:{bw:1,rail:1,bench:1,beach:1,shore:1,pier:1,town:1,sand:1,boards:1}, hour:{am:1,noon:1,pm:1,eve:1,nt:1,day:1,dark:1},
-    wx:{clr:1,wnd:1,gry:1,fog:1,rn:1,hot:1,cold:1,dry:1}, bond:{sw:1,wd:1,pl:1,kn:1,wk:1,cp:1,fm:1,par:1}, mood:{up:1,dn:1}, has:{kd:1,nk:1}};
+    wx:{clr:1,wnd:1,gry:1,fog:1,rn:1,hot:1,cold:1,dry:1}, bond:{sw:1,wd:1,pl:1,kn:1,wk:1,cp:1,fm:1,par:1}, sea:{calm:1,roll:1,big:1,wild:1,swell:1,gale:1,srf:1}, mood:{up:1,dn:1}, has:{kd:1,nk:1}};
   const SC_FAM={A:[1,6,8], B:[4,5,9], C:[2,3,7]};
   function scPrep(list, kind){ return list.map(raw=>{ const i=raw.indexOf('|'), tags=i<0 ? [] : raw.slice(0,i).split(','), L={s:i<0 ? raw : raw.slice(i+1), kind, e:[], c:{}, n:0, sets:[], needs:[], nots:[]};
     for(const t of tags){
@@ -103,9 +103,9 @@
       else if(t[0]==='+') L.sets.push(t.slice(1));
       else if(t[0]==='?') L.needs.push(t.slice(1));
       else if(t[0]==='!') L.nots.push(t.slice(1));
-      else { const cat=t.startsWith('y:') ? 'why' : t.startsWith('n:') ? 'near' : t.startsWith('o:') ? 'other' : t.startsWith('a:') ? 'after' : Object.keys(SC_T).find(c=>SC_T[c][t]);
+      else { const cat=t.startsWith('y:') ? 'why' : t.startsWith('n:') ? 'near' : t.startsWith('o:') ? 'other' : t.startsWith('a:') ? 'after' : t.startsWith('d:') ? 'date' : Object.keys(SC_T).find(c=>SC_T[c][t]);
         if(!cat) throw Error('scene line tag '+t+' in '+raw);
-        (L.c[cat]=L.c[cat]||[]).push(cat==='why'||cat==='near'||cat==='other'||cat==='after' ? t.slice(2) : t); } }
+        (L.c[cat]=L.c[cat]||[]).push(cat==='why'||cat==='near'||cat==='other'||cat==='after'||cat==='date' ? t.slice(2) : t); } }
     L.n=Object.keys(L.c).length-(L.c.after ? 1 : 0)+L.needs.length; return L; }); }
   const SC_L=(()=>{ const o={open:[], reply:{}, close:{}, extra:{}};
     for(const k in SC_OPEN) o.open.push(...scPrep(SC_OPEN[k], k));
@@ -113,6 +113,20 @@
     for(const k in SC_CLOSE) o.close[k]=scPrep(SC_CLOSE[k], k);
     for(const k in SC_EXTRA) o.extra[k]=scPrep(SC_EXTRA[k], k);
     return o; })();
+
+  // The conversations of g_threads_lines.js: an opening, its answers, its last words.
+  const SC_TH=SC_THREADS.trim().split(/\n\s*\n/).map(b=>{ const T={o:null, r:[], l:[]};
+    for(const row of b.split('\n')){ const i=row.indexOf('|'), h=row.slice(0,i).trim(), s=row.slice(i+1).trim();
+      if(!T.o){ T.o=scPrep([h+'|'+s],'th')[0]; T.fam=Object.keys(SC_FAM).find(k=>SC_FAM[k].includes(T.o.e[0])); continue; }
+      if(h[0]==='>'){ const L=scPrep([T.fam+'|'+s],'th')[0]; L.to=h.slice(1)||null; T.l.push(L); }
+      else { const v=h.includes('+') ? 'th_p' : h.includes('-') ? 'th_n' : 'th'; T.r.push(scPrep([h.replace(/[+-]/,'').replace('.',',')+'|'+s], v)[0]); } }
+    return T; });
+  function scThread(sp, c, pick){ if(sp.length<2) return null; const G=c.G, a=pick(sp), b=pick(sp.filter(r=>r!==a)), ok=[]; let sum=0; const mb=mindOf(b);
+    for(const T of SC_TH){ if(G.said.includes(T.o.s)) continue; let w=scFit(T.o, c, a, b); if(!w) continue; const R=T.r.filter(L=>L.e.includes(mb.e) && (!L.sex || (L.sex==='f')===mb.fem)); if(!R.length) continue;
+      w*=FRESH.weight(T.o.s); ok.push([T,R,w]); sum+=w; }
+    if(!ok.length) return null; let v=Math.random()*sum, k=ok[ok.length-1]; for(const x of ok){ v-=x[2]; if(v<=0){ k=x; break; } }
+    const T=k[0], R=scLine(k[1], Object.assign({}, c), b, a); if(!R) return null; const out=[[a,T.o,b],[b,R,a]], fam=Object.keys(SC_FAM).find(f=>SC_FAM[f].includes(mb.e)), own=T.l.filter(L=>L.to===fam), ends=own.length && Math.random()<0.7 ? own : T.l.filter(L=>!L.to);
+    const E=Math.random()<0.86 && scLine(ends, c, a, b); if(E) out.push([a,E,b]); return out; }
 
   // ---- the moment: what is true just now for one company ----
   const _sp={}, _sq={};
@@ -129,7 +143,7 @@
     if(NOW() && z<300 && z>-80) out.push('casino');
     return out; }
   function scCtx(G, other){ pplPos(G.m[0],_sp); const hr=scHour(), wx=WX.tags, f=G.flags;
-    return {era:scEra(), place:G.where, hour:hr, wx, bond:G.bond, why:G.why, kid:!!G.kid, mood:G.mood, near:scNear(_sp.x,_sp.z), flags:f, G,
+    return {era:scEra(), place:G.where, hour:hr, wx, sea:G.where==='town' ? [] : (SURF.riders.some(r=>r.out && Math.abs(r.x-_sp.x)<1300) ? [...WX.sea,'srf'] : WX.sea), date:CAL.day ? CAL.day[0] : '', bond:G.bond, why:G.why, kid:!!G.kid, mood:G.mood, near:scNear(_sp.x,_sp.z), flags:f, G,
       other:other ? [other.arc==='tiff'||other.arc==='cold' ? 'tiff' : null, other.bond==='sweet' ? 'sw' : null, other.kid ? 'fm' : null, other.ad.some(scOld) ? 'old' : null, other.arc==='close' ? 'close' : null].filter(Boolean) : null}; }
   const SC_ALIAS={old:['27','29'], md:['89','nw'], sand:['beach','shore'], boards:['bw','rail','bench','pier'], day:['am','noon','pm'], dark:['eve','nt'], cp:['sw','wd']};
   const SC_BOND={sweet:'sw', wed:'wd', pals:'pl', kin:'kn', work:'wk', par:'par'};
@@ -145,6 +159,8 @@
     if(C.place && !scIn(C.place,c.place)) return 0;
     if(C.hour && !scIn(C.hour,c.hour)) return 0;
     if(C.wx && !scIn(C.wx,c.wx)) return 0;
+    if(C.sea && !(c.sea && C.sea.some(t=>c.sea.includes(t)))) return 0;
+    if(C.date && !C.date.some(t=>t.endsWith('+') ? c.date>=t.slice(0,-1) : c.date===t)) return 0;
     if(C.bond){ const b=SC_BOND[c.bond]; if(C.bond.includes('fm')){ if(!(to && scKid(to))) return 0; } else if(to && scKid(to)) return 0; else if(!scIn(C.bond,b)) return 0; }
     else if(to && scKid(to) && !L.kid) return 0;   // (what is said to a child is written for a child)
     if(C.why && !C.why.includes(c.why)) return 0;
@@ -159,7 +175,7 @@
   // one line from a pool for this speaker: never what this company has said, seldom what has just been heard anywhere
   function scLine(pool, c, who, to, bias){ if(!pool) return null; const G=c.G; let t=0; const ok=[];
     for(const L of pool){ let w=scFit(L, c, who, to); if(!w || G.said.includes(L.s)) continue;
-      if(SCN.recent.includes(L.s)) w*=0.08; if(bias) w*=bias(L); if(w>0){ ok.push([L,w]); t+=w; } }
+      w*=FRESH.weight(L.s); if(bias) w*=bias(L); if(w>0){ ok.push([L,w]); t+=w; } }
     if(!ok.length) return null; let v=Math.random()*t; for(const [L,w] of ok){ v-=w; if(v<=0) return L; } return ok[ok.length-1][0]; }
 
   // ---- natures: what each tends to open with, how each answers, and who has the last word how ----
@@ -179,8 +195,9 @@
     memory:{fond:[2,5,2,5,1,3,3,1,4], dry:[2,0,2,0,4,1,1,4,1]} };
   // how an answer leaves things between them, and what it sounds and looks like (the gesture's name, and how strongly it is felt)
   const SC_VAL={yes:.5, no:-.5, later:-.1, agree:.3, top:-.25, shrug:-.15, soothe:.6, scold:-.7, joke:.15, calm:.5, dismiss:-.5, join:.1, admire:.6, doubt:-.5, warm:.8, shy:.2, tease:.05, nod:.3, skeptic:-.5, relish:.3, hush:-.3, fond:.6, dry:-.3,
+    th:0, th_p:.45, th_n:-.4,
     glad:.4, huff:-.6, press:-.2, yield:.3, wry:.1};
-  const SC_CUE={ask:['call',.4], see:['stare',.6], gripe:['scold',.5], fret:['guard',.7], brag:['shrug',.7], sweet:['closer',.8], news:['stare',.4], gossip:['call',.5], memory:['closer',.5],
+  const SC_CUE={th:['shrug',.45], th_p:['closer',.55], th_n:['scold',.45], ask:['call',.4], see:['stare',.6], gripe:['scold',.5], fret:['guard',.7], brag:['shrug',.7], sweet:['closer',.8], news:['stare',.4], gossip:['call',.5], memory:['closer',.5],
     yes:['clap',.6], no:['shrug',.5], later:['shrug',.3], agree:['closer',.4], top:['shrug',.7], shrug:['shrug',.4], soothe:['closer',.7], scold:['scold',.75], joke:['clap',.4], calm:['closer',.5], dismiss:['shrug',.5],
     join:['guard',.6], admire:['clap',.6], doubt:['shrug',.6], warm:['closer',.85], shy:['back',.3], tease:['clap',.4], nod:['stare',.3], skeptic:['shrug',.5], relish:['call',.6], hush:['scold',.4], fond:['closer',.6], dry:['shrug',.4],
     glad:['clap',.5], huff:['scold',.7], press:['call',.6], yield:['shrug',.3], wry:['shrug',.4], tiff_a:['scold',1], tiff_b:['scold',.9], mend_a:['closer',.8], mend_b:['closer',.7], spot:['stare',.6],
@@ -212,6 +229,8 @@
         if(L2){ beat(p,L2,G.kid); const L3=scLine(SC_L.extra[st==='yes' ? 'kid_yes' : 'kid_no'], c, G.kid, p); if(L3 && Math.random()<0.7) beat(G.kid,L3,p); }
         return script; } }
     { const tw=townScene(G, sp, c); if(tw) return tw; }   // (something heard today, passed on, asked after or put right; or the talk of the year: g_town)
+    // (a conversation about one thing, from first word to last: the most of what is said)
+    if(Math.random()<0.7){ const L=scThread(sp, c, pick); if(L){ for(const [q,l,to] of L) beat(q,l,to); return script; } }
     const a=pick(sp), ma=mindOf(a), others=sp.filter(r=>r!==a), b=G.kid && G.kid.gA && (!others.length || Math.random()<0.18) ? G.kid : others.length ? pick(others) : null, mb=b && !scKid(b) ? mindOf(b) : null;
     if(!b) return null;
     // the opening: by their nature, and by what the moment offers
@@ -282,7 +301,7 @@
   function scSay(sc){ const b=sc.script[sc.i], q=b.q, d=scDist(q), cue=SC_CUE[b.kind]||['none',.4], S=SCN;
     sc.d=d; sc.b=sc.v=null; sc.t0=W.t; sc.read=1.0+0.052*b.s.length; sc.gap=0.22+0.4*Math.random();
     const G=b.grp; G.last=q; if(!G.said.includes(b.s)) G.said.push(b.s); if(G.said.length>60) G.said.shift();
-    S.recent.push(b.s); if(S.recent.length>36) S.recent.shift();
+    FRESH.said(b.s);
     for(const f of b.sets||[]) G.flags[f]=W.t;
     // the gesture, toward whoever it is said to (those who are walking keep walking, unless this is a thing they have stopped for)
     if((G.still || sc.stopped) && b.to){ const len=clamp(sc.read,1.6,4.2), g=cue[0]==='back'||cue[0]==='none' ? 'shrug' : cue[0];

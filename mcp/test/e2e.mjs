@@ -1131,6 +1131,40 @@ await check('Iris, the clay country: rock up to the road, a piped sky and its cl
   for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
 
+await check('Stacey as seven channels: the street of the bars, the card over the line, a television over the road into every channel and the light of each on the racers, the wall of televisions, closedown on the last lap; nothing in the lane, nothing washed out; ?stacey=0 builds her as she stands, and none of it is on another course', async () => {
+  json(await call('race_setup', { course: 'Stacey', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
+  for (const n of ['stSky', 'stCard', 'stCardEdge', 'stFill0', 'stLine0', 'stFill1', 'stFill2', 'stFill3', 'stLine3', 'stInk0', 'stInk2', 'stPrint', 'stGlass']) assert.ok((await node(n)).type, n + ' is on the course');
+  assert.equal((await node('stGulls')).instances, 27, 'two skeins of nine, and nine over the castle');
+  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
+  // round the lap, a channel at a time: each lights the racers in its own colour, there is no haze in any, and no glare
+  const day = {};
+  for (const [u, name, col] of [[0.03, 'the card', 0xa070ff], [0.17, 'yellow', 0xffe23a], [0.30, 'cyan', 0x3ae8ff], [0.42, 'green', 0x3dff7a], [0.55, 'magenta', 0xff4ac0], [0.70, 'red', 0xff3a30], [0.86, 'blue', 0x5a7cff], [0.97, 'the card again', 0xa070ff]]) {
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.3 }));
+    const l = json(await call('race_fx', {})).lux.light, li = json(await call('race_light', {}));
+    const far = Math.max(...[16, 8, 0].map(s => Math.abs((l.litCol >> s & 255) - (col >> s & 255)))); assert.ok(far <= 3, `${name} is on at ${u}: its light is ${(l.litCol >>> 0).toString(16)}`);
+    assert.ok(l.mist === 0 && l.aer === 0, 'no haze on ' + name + ': ' + JSON.stringify(l));
+    assert.ok(li.glowMean < 0.08 && li.overBright < 0.35, `Stacey is not washed out at ${u}: ` + JSON.stringify(li)); day[u] = li.pictureLuma; }
+  // closedown: the last lap is her own negative
+  for (const u of [0.17, 0.30, 0.55]) { json(await call('race_warp', { to: 3 + u })); json(await call('race_drive', { seconds: 0.3 })); const li = json(await call('race_light', {})); assert.ok(li.pictureLuma < day[u] * 0.85, `the last lap is dark at ${u}: ${li.pictureLuma} after ${day[u]}`); }
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the seven channels');
+  // ?stacey=0: Stacey exactly as she stands, on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&stacey=0`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /stacey=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, 'the ?stacey=0 page connects');
+    json(await call('race_setup', { course: 'Stacey', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    for (const n of ['stSky', 'stFill0', 'stCard']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?stacey=0 has none of it: ' + n);
+    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.bloom === 1.48 && l.thr === 0.66 && l.mist > 0.2 && l.aer === 0.6, '?stacey=0 keeps her glow and her haze: ' + JSON.stringify(l));
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /stacey=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
+  json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const n of ['stSky', 'stFill0', 'stGlass']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
+});
+
 await check('Nova\'s course record, "T-Minus" (launch-day anthem): a race on Nova starts on it; the launch, round the star, the jump, the chorus, the countdown and the nova play clean', async () => {
   json(await call('race_setup', { course: 'Nova', character: 'tonyGuido', seed: 3 })); json(await call('race_start'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sr-song-')), got = {};

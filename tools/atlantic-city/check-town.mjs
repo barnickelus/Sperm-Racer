@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import vm from 'node:vm';
+import {townLines} from './town-lines.mjs';
+import {storyLines} from './story-lines.mjs';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
 const lines=read('g_town_lines.js'), engine=read('g_town.js'), page=read('../../atlantic-city.html');
 assert(page.includes(lines.trim()) && page.includes(engine.trim()),'Rebuild after editing g_town.js or g_town_lines.js');
@@ -27,7 +29,7 @@ const world={ W, WX, PPL, __rand:rand, MAP:{BW_X0:-8900, BW_X1:6500, BW_Z1:300},
   ERA:()=>({'1927':'27','1929':'29','1989':'89',now:'nw'})[W.era], NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929',
   mh:hash, mindOf:r=>r.mi, scKid:r=>r.kind==='kid', UMB_KINDS:new Set(), localStorage:{getItem:k=>store[k]??null, setItem:(k,v)=>{ store[k]=String(v); }},
   prep:a=>a.map(s=>{ const i=s.indexOf('|'); return {tg:i>=0 ? s.slice(0,i).split(' ') : [], s:i>=0 ? s.slice(i+1) : s}; }) };
-const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({TOWN_NEWS,TOWN_SRC,TOWN_L,TOWN_MEET,TOWN_TOPICS,NEWS,FOLK,FK,newsTick,newsReset,newsTell,newsGive,newsFill,newsTier,newsBird,newsStatus,folkOf,folkMark,folkSave,townCtx,townBias,townTopics})',world);
+const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({TOWN_NEWS,TOWN_SRC,TOWN_L,TOWN_MEET,TOWN_TOPICS,NEWS,FOLK,FK,newsOf,newsTick,newsReset,newsTell,newsGive,newsFill,newsTier,newsBird,newsStatus,folkOf,folkMark,folkSave,townCtx,townBias,townTopics})',world);
 const ERAS=['27','29','89','nw'], YEAR={'27':'1927','29':'1929','89':'1989',nw:'now'};
 let ids=0;
 const person=(x,e)=>({ix:++ids, x, z:200, kind:ids&1 ? 'man' : 'woman', where:'bw', gA:true, mi:{e:e||1+ids%9, name:'Al'}});
@@ -77,6 +79,20 @@ const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|
   rule('No remark, cry or greeting is longer than a bubble either.', all.every(x=>x.length<=92), all.filter(x=>x.length>92).slice(0,5).join(' / '));
   rule('Nothing people say names an office-holder, a racketeer, a man of business, a company or its goods, or a real place of business.', !bad.length, bad.slice(0,6).join(' / ')); }
 
+// ---- the days: news has its dates (the game's days are real ones: g_almanacdata.js)
+{ const A=vm.runInNewContext(read('g_almanacdata.js')+'\nALMANAC'), few=[], same=[], bad=[]; let least=99, most=0;
+  for(const e of ERAS){ const days=A[YEAR[e]].days.map(d=>d[0]); let was='';
+    for(const {e:e2,I} of items) if(e2===e && I.on && !(days.includes(I.on.slice(0,5)) && days.includes(I.on.slice(-5)) && I.on.slice(0,5)<=I.on.slice(-5))) bad.push(e+' '+I.id);
+    for(const t of S.TOWN_TOPICS[e]) if(/^\d/.test(t.tg||'') && !(days.includes(t.tg.slice(0,5)) && days.includes(t.tg.slice(-5)))) bad.push(e+' '+t.L[0]);
+    for(const d of days){ const L=S.newsOf(e,d).filter(I=>!I.wet), n=L.length, now=L.map(I=>I.id).join(' '); least=Math.min(least,n); most=Math.max(most,n); if(n<5) few.push(e+' '+d+': '+n); if(now===was) same.push(e+' '+d); was=now; } }
+  rule('News that has a date falls within the days the game has.', !bad.length, bad.join(' / '));
+  rule('Every one of those days has at least five pieces of news, and no day has the same ones as the day before.', !few.length && !same.length, [...few,...same].slice(0,12).join(' / '));
+  rule('The fight, the arrests and the crash are news on their own days and no others.', S.newsOf('89','07-21').some(I=>I.id==='fight') && !S.newsOf('89','07-22').some(I=>I.id==='fight') && S.newsOf('89','07-27').some(I=>I.id==='mayor') && !S.newsOf('89','07-26').some(I=>I.id==='mayor') && S.newsOf('29','10-29').some(I=>I.id==='tape') && !S.newsOf('29','10-30').some(I=>I.id==='tape')); }
+// ---- the voices: every line of the town's talk and of the story's people is recorded
+let takes=0;
+{ const cast=JSON.parse(read('../../ac-voices/cast-v2.json')), want=[...townLines(),...storyLines()], missing=want.filter(w=>!(cast[w.bank]||{})[w.text]); takes=want.length;
+  rule('Every line of the town’s talk, of the passers-by of 1929, 1989 and today, and of the people of the story is recorded in the voices that say it (town-lines.mjs, story-lines.mjs).', !missing.length, missing.length+' of '+want.length+' takes missing, such as '+missing.slice(0,4).map(m=>m.bank+': '+m.text).join(' / ')); }
+
 // ---- how news travels
 { town('29',14); tick(4,6); tick(2,10.35); tick(1,10.41);   // (the tape: one place on the boards, a little before half past ten)
   const I=S.NEWS.by.tape, x0=S.NEWS.x0, c0=Math.floor((I.x-x0)/220), first=I.kn.length, cells0=new Set(I.kn.map(r=>r.nc));
@@ -117,4 +133,4 @@ const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|
   rule('No more than 360 people’s memories are kept for a year; the oldest are let go first.', kept===360, String(kept)); }
 
 if(process.argv.includes('--rules')) for(const r of rules) console.log('  '+r);
-console.log(rules.length+' rules of the town hold ('+items.length+' pieces of news in '+tellings.length+' tellings; '+ERAS.reduce((n,e)=>n+S.TOWN_TOPICS[e].length,0)+' things to talk of; '+Object.keys(REC).length+' research records).');
+console.log(rules.length+' rules of the town hold ('+items.length+' pieces of news in '+tellings.length+' tellings; '+ERAS.reduce((n,e)=>n+S.TOWN_TOPICS[e].length,0)+' things to talk of; '+takes+' takes; '+Object.keys(REC).length+' research records).');
