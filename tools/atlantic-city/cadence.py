@@ -41,6 +41,8 @@ import sys
 
 import numpy as np
 
+import warnings
+warnings.filterwarnings('ignore', category=RuntimeWarning)
 WAY = {'tony': dict(
     pace=1.28,                                     # over the model's own speed
     slack=1.4,                                     # spoken this much slower and drawn together afterwards: the model slurs when hurried
@@ -59,6 +61,14 @@ SHUT = '(?![ˈˌ]?[' + VOWEL + '])'  # a consonant that closes the syllable
 END = r'(?=[+ ,.!?…]|$)'
 
 # ------------------------------------------------------------------ the accent
+# "The d sounds are off and it doesnt really sound like a New Jersey accent" (the steward, 2026-12-22): every th was a plain
+# hard d, and nearly every r after a vowel was gone. Measured against a man from Newark (International Dialects of English
+# Archive, dialectsarchive.com, "New Jersey 3"; for study only, nothing of his voice is used), a recogniser of sounds heard his
+# th at the start of a word as th 82 times in 100, as n 12 (after an n) and as d once; Tony's as d 57 times. He says his r's.
+# Sounds the model has no letter for are made between two that it has: (the one, the other, and which of HOW says how far over)
+MIX = {'\ue000': ('ð', 'd', 'th'), '\ue001': ('ð', 'd', 'the'), '\ue002': ('θ', 't', 'th'), '\ue003': ('θ', 't', 'the'),
+       '\ue004': ('ɔ', 'o', 'aw'), '\ue005': ('æ', 'e', 'a'), '\ue006': ('ɚ', 'ə', 'er'), '\ue007': ('ɹ', 'ə', 'r')}
+HOW = {'light': dict(th=.60, the=.35, aw=.35, a=.35, er=0, r=0), 'mid': dict(th=.80, the=.50, aw=.55, a=.50, er=.70, r=.30), 'thick': dict(th=.93, the=.70, aw=.80, a=.70, er=1, r=.9)}
 # "+" after a word: it is written in capitals
 
 # words the American speller gives a plain "ah" and the shore says with its "aw": dog, office, off, chocolate, across, gone, coffee, wrong, boss
@@ -68,13 +78,10 @@ AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[+
 RUN = [(r'wˌ?ʌt ɑːɹ juː', 'wʌɾəjə'), (r'wˌ?ʌt duː? ?juː', 'wʌɾəjə'), (r'dˈ?ɪd juː', 'dɪdʒə'), (r'dˈ?oʊnt juː', 'doʊntʃə'), (r'wˈ?ʊd juː', 'wʊdʒə'), (r'kˈ?ʊd juː', 'kʊdʒə'),
        (r'ˌaʊɾəv', 'aʊɾə'), (r'lˈɛt mˌ?iː', 'lˈɛmi'), (r'ɡˈɪv mˌ?iː', 'ɡˈɪmi')]
 # the little words, swallowed
-WEAK = {'juː': 'jə', 'jʊ': 'jə', 'jʊɹ': 'jə', 'joːɹ': 'jə', 'jɔːɹ': 'jə', 'fɔːɹ': 'fə', 'fɚ': 'fə', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz',
-        'aʊɚ': 'ɑ', 'ɔːɹ': 'ə', 'ɑːɹ': 'ə', 'maɪ': 'mɑ', 'dʒʌst': 'dʒəs', 'wʌz': 'wəz', 'hɪm': 'ɪm', 'hɪz': 'ɪz', 'ðɛm': 'əm', 'kæn': 'kən', 'æz': 'əz', 'aɪm': 'ɑm'}
-NOT_BEFORE_A_VOWEL = {'ʌv', 'ɔv', 'tuː', 'tʊ', 'fɔːɹ', 'fɚ', 'jʊɹ', 'jɔːɹ', 'joːɹ', 'ɔːɹ', 'ɑːɹ'}
-NOT_FIRST = {'hɪm', 'hɪz', 'ðɛm', 'maɪ', 'ɔːɹ', 'ɑːɹ'}
-# a t for the th of "with" and "nothing"
-HARD = {'wɪð': 'wɪt', 'wɪθ': 'wɪt', 'nʌθɪn': 'nʌtɪn', 'nʌθɪŋ': 'nʌtɪn', 'ɛvɹɪθɪŋ': 'ɛvɹitɪn', 'ɛvɹɪθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪŋ': 'ɛvɹitɪn',
-        'sʌmθɪŋ': 'sʌmtɪn', 'sʌmθɪn': 'sʌmtɪn', 'ɛnɪθɪŋ': 'ɛnitɪn', 'ɛnɪθɪn': 'ɛnitɪn', 'ɛniθɪn': 'ɛnitɪn', 'ɛniθɪŋ': 'ɛnitɪn'}
+WEAK = {'juː': 'jə', 'jʊ': 'jə', 'jʊɹ': 'jɚ', 'joːɹ': 'jɚ', 'jɔːɹ': 'jɚ', 'fɔːɹ': 'fɚ', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz',
+        'aʊɚ': 'ɑɹ', 'ɔːɹ': 'ɚ', 'ɑːɹ': 'ɚ', 'dʒʌst': 'dʒəs', 'wʌz': 'wəz', 'hɪm': 'ɪm', 'hɪz': 'ɪz', 'ðɛm': 'əm', 'kæn': 'kən', 'æz': 'əz'}
+NOT_BEFORE_A_VOWEL = {'ʌv', 'ɔv', 'tuː', 'tʊ'}
+NOT_FIRST = {'hɪm', 'hɪz', 'ðɛm', 'ɔːɹ', 'ɑːɹ'}
 # "can", "am", "and", "have", "that" keep the flat a; "man", "bad", "last", "half" get the tight one
 LAX = {'kæn', 'æm', 'ænd', 'hæz', 'hæd', 'hæv', 'ðæt', 'æt', 'æn', 'ðæn', 'æz'}
 RINGS = {'kɪŋ', 'ɹɪŋ', 'θɪŋ', 'bɹɪŋ', 'swɪŋ', 'sɪŋ', 'wɪŋ', 'spɹɪŋ', 'stɹɪŋ'}
@@ -82,6 +89,8 @@ RINGS = {'kɪŋ', 'ɹɪŋ', 'θɪŋ', 'bɹɪŋ', 'swɪŋ', 'sɪŋ', 'wɪŋ', 'sp
 
 def wise(ph):
     """American sounds, as he says them."""
+    ph = re.sub('([aeoɔ])ː(?=[ʊɪ])', r'\1', ph)  # (a vowel that glides stays whole when the word is in capitals: "house", not "hah-oos")
+    ph = re.sub('(?<![^ ])([ˈˌ]?)eɪŋt(?![^ ,.!?…+])', r'\1eɪnt', ph)  # (the speller's slip on "ain't")
     ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[+ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
     ph = re.sub(r'w([ˈˌ]?)ɔː?n(?=t|ə)', r'w\1ɑːn', ph)
     for a, b in RUN:
@@ -101,28 +110,29 @@ def wise(ph):
         first = i == 0 or words[i - 1][-1:] in STOPS
         if core in WEAK and 'ˈ' not in body and nxt and not (core in NOT_BEFORE_A_VOWEL and nxt in VOWEL) and not (first and core in NOT_FIRST):
             body = WEAK[core]
-        if core in HARD:
-            at = 'ˈ' if 'ˈ' in body else 'ˌ' if 'ˌ' in body else ''
-            k = re.search('[' + VOWEL + ']', HARD[core]).start()
-            body = HARD[core][:k] + at + HARD[core][k:]
-        body = body.replace('ð', 'd').replace('hj', 'j')
+        # th: against the teeth. Nearest a d or a t when it opens a thought or is leaned on, hardly at all in a passing "the"
+        strong = first or 'ˈ' in body or big
+        body = re.sub('^([ˈˌ]?)ð', lambda m: m.group(1) + ('\ue000' if strong else '\ue001'), body)
+        body = body.replace('ð', '\ue001').replace('hj', 'j')
+        body = re.sub('θ(?=ɪ[nŋ]$)' if core[:1] != 'θ' else 'θ(?=$)', '\ue002', body)   # (nothing, something)
+        body = re.sub('^w([ˈˌ]?)ɪ[ðθ\ue001]$', lambda m: 'w' + m.group(1) + ('ɪ\ue001' if nxt and nxt in VOWEL else 'ɪ\ue002'), body).replace('θ', '\ue003')
         if core not in RINGS:
             body = re.sub('(?<!ˈ)ɪŋ(?=z?$)', 'ɪn', body)
         if core not in LAX:
-            body = re.sub(r'(?<=[ˈˌ])æ(ː?)(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ)' + SHUT + ')', 'eə', body)
+            body = re.sub(r'(?<=[ˈˌ])æ(ː?)(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ)' + SHUT + ')', '\ue005ə', body)
         body = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'Q', body)  # (the "aw", held aside)
-        # the r after a vowel goes, but not that of "work" and "bird", nor one that runs on into a vowel
+        # the r after a vowel: said, or half said, or gone (HOW), but always there in "work" and "bird" and before a vowel
         got = ''
         for j, c in enumerate(body):
             rest, before = body[j + 1:].lstrip(MARKS)[:1] or nxt, got.rstrip(MARKS)[-1:]
             on = rest and rest in VOWEL + 'Q'
             if c == 'ɚ':
-                got += 'əɹ' if on else 'ə'
+                got += 'ɚ' if on or 'ˈɚ' in body else '\ue006'
             elif c == 'ɹ' and before and before in VOWEL + 'Q' and before != 'ɜ' and not on:
-                got += 'ə' if before in 'ɪɛʊo' or got.endswith('ɔː') else ''
+                got += '\ue007'
             else:
                 got += c
-        body = re.sub('ɔː?ə', 'Qə', got).replace('Qə', 'oə').replace('Q', 'oə')
+        body = re.sub('Q(?=ː?[ɹ\ue007])', 'ɔ', got).replace('Qə', 'Q').replace('Q', '\ue004ə')
         out.append(body + ('+' if big else '') + end)
     ph = ' '.join(out)
     # (the way the model was taught to write them)
@@ -383,12 +393,15 @@ class Speaker:
         f0, en, laid = self.run('B', sounds, text, np.maximum(1, np.round(d)).astype(np.int64), st)
         return self.run('C', f0, en, laid, st)[0], 24000
 
-    def say(self, ph, voice, P):
+    def say(self, ph, voice, P, how='mid'):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""
-        out, big, start = '', [], 0
+        out, big, start, mix = '', [], 0, {}
         for c in ph:
             if c == '+':
                 big.append((start, len(out)))
+            elif c in MIX:
+                mix[len(out)] = MIX[c]
+                out += MIX[c][0]
             elif c in self.tokenizer.vocab:
                 out += c
                 if c == ' ':
@@ -396,6 +409,14 @@ class Speaker:
         ph, tok = out, self.tokenizer.tokenize(out)
         st = voice[len(tok)]
         d, sounds, text = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.ones(1, np.float32))
+        if mix and how:
+            other = ''.join(mix[j][1] if j in mix else c for j, c in enumerate(ph))
+            d2, sounds2, text2 = self.run('A', np.array([[0, *self.tokenizer.tokenize(other), 0]], np.int64), st, np.ones(1, np.float32))
+            w = np.zeros(d.shape[-1], np.float32)
+            for j in sorted(mix, key=lambda j: HOW[how][mix[j][2]]):
+                w[j + 1] = HOW[how][mix[j][2]]
+            near = np.maximum(w, .5 * np.maximum(np.r_[w[1:], 0], np.r_[0, w[:-1]]) * (w == 0))
+            d, sounds, text = d + (d2 - d) * near, sounds + (sounds2 - sounds) * near, text + (text2 - text) * near
         U = plan(ph, big)
         n = lengths(ph, d[0], U, P)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
