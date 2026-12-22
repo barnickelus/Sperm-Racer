@@ -1234,7 +1234,10 @@ await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shutt
 });
 
 await check('Felicity, the great rug: the road is one rug, the valley hung with dyed cloth, all of it off the lane; the last of the rug rolls away at the green light; every stretch in its own light, none washed out; the lamps are lit on the last lap and no other; the smashables, pads and ramps stand where they stood; ?felicity=0 builds her as she stands, and none of it is on Felicia', async () => {
-  json(await call('race_setup', { course: 'Felicity', character: 'king', seed: 3 })); json(await call('race_start'));
+  // (what a page has built before moves her smashables, on the published game too: pictures she and her sisters share are made once a page, and each takes numbers off the course's stream. So on either page
+  //  she is started twice, and the second start is the one compared: by then every one of them is made, whatever ran before)
+  const start = async page => { for (let k = 0; k < 2; k++){ json(await call('race_setup', { course: 'Felicity', character: 'king', seed: 3, page })); json(await call('race_start', { page })); } };
+  await start();
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
   for (const n of ['felicityRug', 'fySky', 'fyJars', 'fyRoll']) assert.ok((await node(n)).type, n + ' is on the course');
   assert.equal((await node('fyJars')).instances, 26, 'a jar of dye for each of the 26 smashables, in one draw');
@@ -1265,7 +1268,7 @@ await check('Felicity, the great rug: the road is one rug, the valley hung with 
     const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&felicity=0`, { waitUntil: 'load', timeout: 180000 });
     let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /felicity=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
     assert.ok(off, 'the ?felicity=0 page connects');
-    json(await call('race_setup', { course: 'Felicity', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    await start(off.page);
     for (const q of ['felicityRug', 'fySky', 'fyRoll']) assert.ok(!(await has(q, off.page)), '?felicity=0 has none of it: ' + q);
     assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
     const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.heat > 0.8 && l.mist > 0.3, '?felicity=0 keeps her air as it stands: ' + JSON.stringify(l));
