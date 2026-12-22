@@ -49252,7 +49252,7 @@ const TRACKS=[
    // The threshold stays high: the checker deck is near white, and only what is brighter than it should glow
    // (PERLA_ON, the jewel box: a breath of face powder low on the velvet, and only a lamp or a stone glows: pzAirNow. Without it, as she stands.)
    lux:PERLA_ON ? {bloom:0.6, thr:1.02, knee:0.16, vig:0.18, mist:0.34, mistH:4, mistDen:0.0012, mistAir:0.0001, mistCol:0x7a3a68, mistWisp:0.6, mistScale:0.018, mistRise:0.3, mistGlow:0.3, lit:0.2, litCol:0xffc8d8, warpCol:0xff9ac8}
-     : {bloom:1.25, thr:1.0, knee:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
+     : {bloom:PERLA_BEADS?0.8:1.25, thr:1.0, knee:PERLA_BEADS?0.2:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
         mistWisp:0.75, mistScale:0.02, mistRise:0.5, mistGlow:1.6},
    air:PERLA_ON ? (S,X)=>pzAirNow(S,X) : undefined,
    tunnels:[[0.34,0.44]], critters:[0.6], pills:[0.2],
@@ -67986,15 +67986,15 @@ const BD_LIB=`
   // no lamp here is bright enough to burn plastic white: the top of the scale bends over
   vec3 bdExpose(vec3 c){ return c/(1.0+0.42*max(c.r,max(c.g,c.b))); }
   // one batch and another: a bead's own colour
-  vec3 bdBatch(vec3 a, vec2 h){ float l=dot(a,vec3(0.3,0.59,0.11)); a=mix(vec3(l),a,0.90+0.26*h.x)*(0.82+0.32*h.y); return a; }`;
+  vec3 bdBatch(vec3 a, vec2 h){ float l=dot(a,vec3(0.3,0.59,0.11)); a=mix(vec3(l),a,0.94+0.20*h.x)*(0.90+0.18*h.y); return a; }`;
 /* — BEADS ON A BOARD, from above. p: the place, in pegs; V: the way to the eye, S to the key, R to the rim lamp, along the board's own axes (across, along, up); E: the light on its face; w: how much of a bead a pixel covers.
      bdLay (each board has its own) says what is on a peg: its colour, and 1, or 0 for an empty peg. — */
 const BD_CELL=`
   const float BH=0.92;      // (how tall a bead is, in pegs)
-  vec3 bdGround(vec2 f, float w, vec3 V, vec3 S, vec3 E, vec3 board){      // the board, and the peg in the middle of the cell
-    float r=length(f); vec2 t=-V.xy/max(0.18,V.z), sh=-S.xy/max(0.3,S.z)*0.34; vec3 c=board*(E+uKeyC*max(0.0,S.z)*(0.45+0.55*smoothstep(0.16,0.34,length(f-sh*0.6))));
-    vec2 g=f-t*(-0.42); float rt=length(g), a=smoothstep(0.215+w,0.215-w,rt), side=smoothstep(0.215+w,0.215-w,min(r,length(f+t*0.21)));      // (its foot, its side, its rounded top)
-    vec3 pg=board*2.1+vec3(0.012,0.006,0.016); c=mix(c,pg*(E*0.7+uKeyC*0.25),side); vec3 N=normalize(vec3(g*3.4,1.0)); float sp=max(0.0,dot(reflect(-V,N),S)); return mix(c,pg*(E+uKeyC*max(0.0,dot(N,S)))+uKeyC*pow(sp,22.0)*0.55+E*0.10*pow(1.0-max(0.0,dot(N,V)),3.0),a); }
+  // the board, and the peg in the middle of the cell: a round post with a rolled top, its side toward you, its shadow away from the key
+  vec3 bdGround(vec2 f, float w, vec3 V, vec3 S, vec3 E, vec3 board){ float RP=0.20, PH=0.62, r=length(f); vec2 t=-V.xy/max(0.22,V.z)*PH, sh=-S.xy/max(0.35,S.z)*PH; float u=clamp(dot(f,sh)/max(1e-3,dot(sh,sh)),0.0,1.0), sd=smoothstep(RP+0.05,RP-0.03,length(f-sh*u));
+    vec3 c=board*(E+uKeyC*max(0.0,S.z)*(1.0-0.72*sd))*(0.86+0.14*smoothstep(0.5,0.44,max(abs(f.x),abs(f.y)))); float v=clamp(dot(f,t)/max(1e-3,dot(t,t)),0.0,1.0); vec2 e=f-t*v; float a=smoothstep(RP+w,RP-w,length(e)), a2=smoothstep(RP+w,RP-w,length(f-t)); vec3 pg=board*3.6+vec3(0.055,0.024,0.064);      // (t: where its top stands, seen from here)
+    vec2 q=f-t*v; vec3 n=normalize(vec3(q/RP+normalize(-t+1e-4)*0.6,0.15)); c=mix(c,pg*(E*(0.45+0.35*v)+uKeyC*0.8*max(0.0,dot(n,S))),a); vec2 g=(f-t)/RP; vec3 N=normalize(vec3(g*0.75,1.0)); return mix(c,pg*(E*1.15+uKeyC*(0.2+0.8*max(0.0,dot(N,S))))+uKeyC*pow(max(0.0,dot(N,normalize(S+V))),30.0)*0.30+uRimC*0.10*smoothstep(0.6,1.0,length(g)),a2); }
   vec3 bdBoard(vec2 p, vec3 V, vec3 S, vec3 R, vec3 E, vec3 board, float iron){
     vec2 id=floor(p), f=p-id-0.5, w2=fwidth(p); float w=max(w2.x,w2.y); vec4 L=bdLay(id); vec2 h=h22(id+17.0), ho=h22(id*1.7+5.0);
     float m=iron*smoothstep(0.42,0.78,n21(id*0.085+3.0)), RO=mix(0.462,0.515,m)+0.018*(h.x-0.5), HO=mix(0.205,0.115,m)*(0.92+0.16*h.y); vec2 j=(ho-0.5)*mix(0.075,0.02,m), q=f-j; float r=length(q);
@@ -68022,7 +68022,7 @@ function bdRoadMat(){
       // what her paint had at this place on the road
       vec3 bdPaint(vec2 c){ float X=c.x*2.6666667, Y=256.0-mod(c.y*2.6666667,256.0); vec3 a=mod(floor(X/16.0)+floor(Y/16.0),2.0)>0.5?P1:P0; if(X<6.0||X>58.0) a=PE; if(abs(X-32.0)<5.0 && mod(Y,36.0)<20.0) a=PY; return a; }
       vec4 bdLay(vec2 id){ if(id.x>=0.0 && id.x<${BD_NX}.0) return vec4(dec(bdPaint(id+0.5)),step(0.0035,h21(id+91.0)));
-        float o=max(-id.x,id.x-23.0), q=n21(id*vec2(0.16,0.10)+40.0)-0.012*o; if(q<0.70 || h21(id+3.0)<0.30) return vec4(0.0);      // (left on the board beside it, a few together)
+        float o=max(-id.x,id.x-23.0), q=n21(id*vec2(0.20,0.12)+40.0)-0.014*o; if(q<0.76 || h21(id+3.0)<0.18) return vec4(0.0);      // (left on the board beside it, a few together)
         float k=floor(h21(floor(id*0.07)+7.0)*5.0+0.35*h21(id)); return vec4(dec(k<1.0?vec3(0.878,0.129,0.498):k<2.0?vec3(0.949,0.353,0.659):k<3.0?vec3(0.957,0.910,0.941):k<4.0?vec3(0.122,0.227,0.620):vec3(0.949,0.761,0.188)),1.0); }
       vec3 bdPlum(vec2 id){ return dec(mod(floor(id.x*0.5)+floor(id.y*0.5),2.0)<0.5?vec3(0.227,0.094,0.220):vec3(0.282,0.118,0.267)); }
       ${BD_CELL}
@@ -68030,6 +68030,7 @@ function bdRoadMat(){
         if(L<1.0){ vec3 a=rd?bdPaint(id+0.5):vec3(0.0); if(rd){ float y=smoothstep(2.0,5.0,fw.y); a=dec(mix(a,id.x<2.0||id.x>21.0?PE:vec3(0.93,0.77,0.83),y)); vec2 h=h22(id+17.0); a=mix(a,bdBatch(a,h),max(gx,gy)*(1.0-y)); c=a*(vE*0.80+uKeyC*(0.12+0.68*max(0.0,vS.z)))*(1.0-0.30*gx*smoothstep(0.30,0.5,abs(f.x)))*(1.0-0.30*gy*smoothstep(0.30,0.5,abs(f.y)))*0.86; }
           else { vec4 q=bdLay(id); a=mix(pl*1.35,q.rgb,q.w*0.8*(1.0-smoothstep(1.0,2.5,fw.y))); c=a*(vE+uKeyC*0.8*max(0.0,vS.z)); } }
         if(L>0.0) c=mix(c,bdBoard(p,V,vS,vR,vE,pl,rd?1.0:0.0),L);
+        if(rd) c*=0.74/(1.0+0.30*dot(c,vec3(0.3,0.59,0.11))); else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
         gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF.x),1.0);
         #include <encodings_fragment>
       }` });
@@ -68065,13 +68066,14 @@ function bdBeadMat(){
         vC=vec4(aC.rgb*aC.rgb*(aC.rgb*0.31+0.69),aC.a); vP=aR; vec4 v=viewMatrix*vec4(g,1.0); vF=smoothstep(uFogR.x,uFogR.y,far); gl_Position=projectionMatrix*v; }`,
     fragmentShader:`varying vec3 vO, vD, vS, vR, vG, vE; varying vec4 vC, vP; varying float vF; uniform vec3 uKeyC, uRimC, uUp, uDn, uFogC;
       ${BD_LIB}
-      void main(){ vec3 d=normalize(vD), q=vO-d*dot(vO,d); float hl=vP.y, sd=vP.w; vec2 h=vec2(h11(sd*91.7+1.0),h11(sd*57.3+9.0)); float a=max(1e-4,dot(d.xy,d.xy)), b=dot(q.xy,d.xy), w=length(fwidth(q))*0.75, ax=abs(q.x*d.y-q.y*d.x)/sqrt(a), al=1.0, part=-1.0; vec3 P=vec3(0.0), N=vec3(0.0,0.0,1.0); float fine=1.0-smoothstep(0.30,0.75,w), capz=vO.z<0.0?-1.0:1.0, HO=vP.z<0.5?0.46:0.30;
+      void main(){ vec3 d=normalize(vD), q=vO-d*dot(vO,d); float hl=vP.y, sd=vP.w; vec2 h=vec2(h11(sd*91.7+1.0),h11(sd*57.3+9.0)); float a=max(1e-4,dot(d.xy,d.xy)), b=dot(q.xy,d.xy), w=length(fwidth(q))*0.75, ax=abs(q.x*d.y-q.y*d.x)/sqrt(a), al=1.0, part=-1.0; vec3 P=vec3(0.0), N=vec3(0.0,0.0,1.0); float fine=1.0-smoothstep(0.30,0.75,w), capz=vO.z<0.0?-1.0:1.0, HO=vP.z<0.5?0.46:0.36;
         float tz=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); vec2 cp=q.xy+d.xy*tz; float cr=length(cp), cw=fwidth(cr);
         if(vP.z<0.5){ // a fuse bead
           float D2=b*b-a*(dot(q.xy,q.xy)-1.0); if(D2>0.0){ float t=(-b-sqrt(D2))/a; P=q+d*t; if(abs(P.z)<hl){ part=0.0; N=vec3(P.xy,0.0); al=smoothstep(1.0,1.0-w*1.2,ax); } }
           if(part<0.0){ if(cr>1.0) discard; P=vec3(cp,capz*hl); N=vec3(0.0,0.0,capz); part=1.0; al=smoothstep(1.0,1.0-cw,cr); } }
         else { // a seed bead
-          vec3 qs=vec3(q.xy,q.z/hl), ds=vec3(d.xy,d.z/hl); float A2=dot(ds,ds), B2=dot(qs,ds), D2=B2*B2-A2*(dot(qs,qs)-1.0); if(D2>0.0){ float t=(-B2-sqrt(D2))/A2; P=q+d*t; part=length(P.xy)<HO?1.0:0.0; N=normalize(vec3(P.xy,P.z/(hl*hl))); al=smoothstep(0.0,1.0,sqrt(D2)/max(1e-3,w*1.6)); } }
+          // (x2+y2)^2+(z/hl)^4=1, met by a few steps in from its box
+          float D2=b*b-a*(dot(q.xy,q.xy)-1.0), z1=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); if(D2<=0.0) part=-1.0; else { float t=max((-b-sqrt(D2))/a,z1), F=1.0, G=-1.0; vec3 g=vec3(0.0); for(int i=0;i<5;i++){ P=q+d*t; float r2=dot(P.xy,P.xy), z=P.z/hl; F=r2*r2+z*z*z*z-1.0; g=vec3(4.0*r2*P.xy,4.0*z*z*z/hl); G=dot(g,d); if(G>-0.02) break; t-=F/G; } if(G<=-0.02 && abs(F)<0.25){ part=length(P.xy)<HO && abs(P.z)>hl*0.7?1.0:0.0; N=normalize(g); al=smoothstep(0.0,1.0,-G/length(g)/max(0.05,sqrt(w)*0.85)); } } }
         vec3 col=bdBatch(vC.rgb,h), c=vec3(0.0); float r=length(P.xy);
         if(part==1.0 && r<HO && fine>0.02){ // in at the hole
           float D3=b*b-a*(dot(q.xy,q.xy)-HO*HO), t=(-b+sqrt(max(0.0,D3)))/a; vec3 I=q+d*t; float he=vP.z<0.5?hl:hl*0.94; part=abs(I.z)<he?2.0:3.0; if(part==2.0){ P=I; N=vec3(-I.xy/HO,0.0); } }
@@ -68081,10 +68083,10 @@ function bdBeadMat(){
         N=normalize(N); vec3 V=-d; if(dot(N,V)<0.0 && part<1.5) N=-N; float nl=dot(N,vS), nv=max(0.0,dot(N,V)), up=dot(N,vG)*0.5+0.5; vec3 E=vE+(uUp-uDn)*(up-0.5); float rl=max(0.0,dot(N,vR));
         if(part>3.5){ c=(vP.z<0.5?vec3(0.05,0.022,0.060):vec3(0.42,0.30,0.36))*(E+uKeyC*(0.3+0.7*max(0.0,nl))); }
         else if(vP.z<0.5){ float sc=0.95+0.10*h21(floor(vec2(atan(P.y,P.x)*7.0,P.z*9.0)+sd*50.0)), cut=part==1.0?0.92+0.16*h21(floor(P.xy*11.0)+sd*31.0):1.0; float ed=part==1.0?smoothstep(0.80,1.0,r)+smoothstep(HO+0.14,HO,r):smoothstep(hl*0.80,hl,abs(P.z));
-          c=col*sc*cut*(E*0.95+uKeyC*(0.14+0.86*smoothstep(-0.30,1.0,nl))+uRimC*rl*0.7)+col*col*(uKeyC+E)*(0.15+0.25*pow(1.0-nv,2.0)); c*=1.0+0.22*ed*(part<1.5?1.0:0.0); if(part==2.0) c=col*(E*0.40+uKeyC*0.12)*(0.55+0.45*N.z)+col*col*E*0.2; else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),16.0)*0.16+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),14.0)*0.20)*sc; }
+          c=col*sc*cut*(E*(0.55+0.45*nv)+uKeyC*(0.08+0.98*smoothstep(-0.20,1.0,nl))+uRimC*rl*0.85)*(part<0.5?0.58+0.52*nv:1.12)+col*col*(uKeyC+E)*(0.12+0.16*pow(1.0-nv,2.0)); c*=1.0+0.22*ed*(part<1.5?1.0:0.0); if(part==2.0) c=col*(E*0.40+uKeyC*0.12)*(0.55+0.45*N.z)+col*col*E*0.2; else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),16.0)*0.16+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),14.0)*0.20)*sc; }
         else { float clr=clamp(vC.a,0.0,1.0)*step(0.32,h.x), core=1.0-smoothstep(HO*0.72,HO*1.12,ax); vec3 op=col*(E*0.95+uKeyC*(0.12+0.88*smoothstep(-0.15,1.0,nl))+uRimC*rl*0.8);
           // clear glass: the light goes in at the lamp's side and lies at the other; its edge is dark; the hole shows through it, dark, the thread in the middle of it
-          float thru=smoothstep(0.35,-0.85,nl), rt=smoothstep(0.30,-0.8,dot(N,vR)); vec3 gl=col*(E*0.55+uKeyC*(0.10+0.95*thru)+uRimC*0.9*rt)+vec3(0.10,0.07,0.11)*E; gl*=1.0-0.50*pow(1.0-nv,2.2); gl*=1.0-fine*core*(h.y>0.62?-0.35:0.45)*smoothstep(0.1,0.5,nv); gl=mix(gl,vec3(0.40,0.28,0.34)*(E+uKeyC*0.4),fine*0.55*(1.0-smoothstep(0.06,0.11,ax))*step(h.y,0.62));
+          float thru=smoothstep(0.35,-0.85,nl), rt=smoothstep(0.30,-0.8,dot(N,vR)); vec3 bent=normalize(d-N*0.55); float by=dot(bent,vG); vec3 room=mix(uDn*0.5,uUp*0.9,smoothstep(-0.5,0.5,by))+uFogC*0.8+uRimC*(0.35*max(0.0,dot(bent,vR))+2.2*pow(max(0.0,dot(bent,vR)),6.0))+uKeyC*(0.12+1.5*pow(max(0.0,dot(bent,vS)),3.0)); vec3 gl=(col*0.86+col*col*0.5)*(room+E*0.35+uKeyC*0.55*thru+uRimC*0.5*rt); gl*=1.0-0.62*pow(1.0-nv,1.6); gl*=1.0-fine*core*(h.y>0.62?-0.35:0.45)*smoothstep(0.1,0.5,nv); gl=mix(gl,vec3(0.40,0.28,0.34)*(E+uKeyC*0.4),fine*0.55*(1.0-smoothstep(0.06,0.11,ax))*step(h.y,0.62));
           c=mix(op,gl,clr); if(part==2.0) c=mix(col*col*E*0.5,gl*0.6,clr); else { c+=uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),mix(40.0,120.0,clr))*(0.35+0.55*clr)+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),70.0)*0.8; c+=E*0.16*pow(1.0-nv,4.0); } }
         gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF),al);
         #include <encodings_fragment>
@@ -68099,14 +68101,15 @@ function bdFlush(L, name){ const G=new Map(); for(const v of L){ const k=Math.fl
 
 /* — THE HOOPS over the tunnel: the same run of strung hoops on the same legs, in glass seed beads on a thread: not one is quite round to the next, and here and there the thread shows — */
 function bdHoop(B, s, LAT, top, CR, mouth, cw, n){ const r=mouth?3.15:2.75, P=th=>[Math.cos(th)*LAT,top+Math.sin(th)*CR], rnd=pixRnd(0x400+n*17); let th=0.02, k=0; while(th<Math.PI-0.02){ const hl=0.66+rnd()*0.10, R=r*(0.94+rnd()*0.12), a=P(th), b=P(th+0.01), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy), st=(2*R*hl+0.10+(rnd()<0.10?1.1:0.12*rnd()))/l*0.01, m=P(th+st*0.5);
-    B.push({x:s.p.x+s.n.x*m[0], y:m[1], z:s.p.z+s.n.z*m[0], r:R, hl, k:'seed', c:cw[k%2], a:[s.n.x*dx/l+(rnd()-0.5)*0.12,dy/l,s.n.z*dx/l+(rnd()-0.5)*0.12], m:[1,s.t.x*0.5*Math.sin(th),0,s.t.z*0.5*Math.sin(th)]}); th+=st; k++; } }
+    B.push({x:s.p.x+s.n.x*m[0], y:m[1], z:s.p.z+s.n.z*m[0], r:R, hl, k:'seed', c:cw[k%2], a:[s.n.x*dx/l+s.t.x*(rnd()-0.5)*0.75,dy/l+(rnd()-0.5)*0.16,s.n.z*dx/l+s.t.z*(rnd()-0.5)*0.75], m:[1,s.t.x*0.5*Math.sin(th),0,s.t.z*0.5*Math.sin(th)]}); th+=st; k++; } }
 /* beads laid one after another in a row are on one thread: its way is from each to the next. What lies by itself is a loose fuse bead */
-function bdThread(L){ const d=(a,b)=>[b.x-a.x,b.y-a.y,b.z-a.z]; for(let i=0;i<L.length;i++){ const v=L[i]; if(v.k) continue; let t=null; for(const [p,q] of [[v,L[i+1]],[L[i-1],v]]){ if(!p||!q||p.k||q.k) continue; const e=d(p,q), l=Math.hypot(...e); if(l>0.01 && l<v.s*1.45){ t=e.map(w=>w/l); v._l=l; break; } } if(t){ v._t=t; } } for(const v of L) if(!v.k){ if(v._t){ v.k='seed'; v.a=v._t; v.r=v.s*0.47; v.hl=Math.min(0.92,v._l/(2*v.r)*0.93); } else { v.k='fuse'; v.r=v.s*0.5; } } return L; }
-function bdHero(G, B){ const m=bdMesh(bdThread(B),'bdHero'); m.frustumCulled=false; G.add(m); }
+function bdThread(L){ const d=(a,b)=>[b.x-a.x,b.y-a.y,b.z-a.z]; for(let i=0;i<L.length;i++){ const v=L[i]; if(v.k) continue; let t=null; for(const [p,q] of [[v,L[i+1]],[L[i-1],v]]){ if(!p||!q||p.k||q.k) continue; const e=d(p,q), l=Math.hypot(...e); if(l>0.01 && l<v.s*1.45){ t=e.map(w=>w/l); v._l=l; break; } } if(t){ v._t=t; } } for(const v of L) if(!v.k){ if(v._t){ v.k='seed'; v.a=v._t; v.r=v.s*0.485; v.hl=Math.min(0.94,v._l/(2*v.r)*0.97); v.clr=0; } else { v.k='fuse'; v.r=v.s*0.5; } } return L; }
+function bdHero(G, B){ const m=bdMesh(bdThread(B),'bdHero'); m.frustumCulled=false; G.add(m); const core=(y,x,h,z,c,o)=>{ const k=new T.Mesh(new T.SphereGeometry(1,24,16,0,Math.PI*2,0,o||Math.PI),new T.MeshLambertMaterial({color:c})); k.scale.set(x,h,z); k.position.y=y; G.add(k); }; core(36,28.6,24.6,32.4,0xc9939f); core(54,27.4,13.6,27.4,0xd8ccd4,Math.PI/2); }      // (what the rows are sewn round)
 /* — THE PICTURES on their easels: the same eight, in the same places, bead for bead; some lifted off, fused; some still on the board, not done — */
 function bdArt(){ if(BD_U.uArt.value) return BD_U.uArt.value; const c=perlaArtTex().image, g=c.getContext('2d'), I=g.getImageData(0,0,c.width,c.height), W=144, H=72, D=new Uint8Array(W*H*4), cell=256/36; for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x=Math.floor((i%36+0.80)*cell)+Math.floor(i/36)*256, y=Math.floor((j%36+0.80)*cell)+Math.floor(j/36)*256, o=(y*c.width+x)*4, q=((H-1-j)*W+i)*4, on=I.data[o+3]>128; D.set(on?[I.data[o],I.data[o+1],I.data[o+2],255]:[0,0,0,0],q); }
   const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return (BD_U.uArt.value=t); }
-function bdPictures(g){ bdArt(); const P=g.attributes.position, uv=g.attributes.uv, n=P.count, A={aG:[],aX:[],aT:[],aN:[],aK:[]}, V=i=>new T.Vector3().fromBufferAttribute(P,i); for(let q=0;q<n;q+=4){ const o=V(q), x=V(q+2).sub(o).normalize(), t=V(q+1).sub(o).normalize(), N=new T.Vector3().crossVectors(x,t).normalize(), art=Math.round(uv.getX(q)*4)+(uv.getY(q)<0.25?4:0); for(let v=q;v<q+4;v++){ A.aG.push(uv.getX(v)*144,uv.getY(v)*72); A.aX.push(x.x,x.y,x.z); A.aT.push(t.x,t.y,t.z); A.aN.push(N.x,N.y,N.z); A.aK.push(art===6||art===0?0:1); } }
+let BD_PICS=[];
+function bdPictures(g){ bdArt(); BD_PICS=[]; { const P=g.attributes.position; for(let q=0;q<P.count;q+=4) BD_PICS.push([(P.getX(q)+P.getX(q+2))/2,(P.getZ(q)+P.getZ(q+2))/2]); } const P=g.attributes.position, uv=g.attributes.uv, n=P.count, A={aG:[],aX:[],aT:[],aN:[],aK:[]}, V=i=>new T.Vector3().fromBufferAttribute(P,i); for(let q=0;q<n;q+=4){ const o=V(q), x=V(q+2).sub(o).normalize(), t=V(q+1).sub(o).normalize(), N=new T.Vector3().crossVectors(x,t).normalize(), art=Math.round(uv.getX(q)*4)+(uv.getY(q)<0.25?4:0); for(let v=q;v<q+4;v++){ A.aG.push(uv.getX(v)*144,uv.getY(v)*72); A.aX.push(x.x,x.y,x.z); A.aT.push(t.x,t.y,t.z); A.aN.push(N.x,N.y,N.z); A.aK.push(art===6||art===0?0:1); } }
   for(const k in A) g.setAttribute(k,new T.Float32BufferAttribute(A[k],A[k].length/n));
   const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU,'uArt'),
     vertexShader:`attribute vec2 aG; attribute vec3 aX, aT, aN; attribute float aK; varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; ${BD_LIGHT}
@@ -68124,9 +68127,11 @@ function bdPictures(g){ bdArt(); const P=g.attributes.position, uv=g.attributes.
 const BD_PAL=[0xe0217f,0xf25aa8,0xf4e8f0,0x1f3a9e,0xf2c230];
 function bdBench(P, inS){ const F=PERLA_FLOOR_Y, C=[], L=[], rnd=pixRnd(0xB37C4), N=STEPS, clear=(x,z,r)=>pixClear(x,z,r) && perlaFree(P,x,z,r);
   const at=(i,sd,out)=>{ const s=SAMP[((i%N)+N)%N], lim=sd*inS>0?HW*2.2:HW*1.28, l=lim+out; return {s, x:s.p.x+s.n.x*sd*l, z:s.p.z+s.n.z*sd*l}; };
+  // (never between the road and one of the pictures)
+  const shut=(q,i)=>[14,24,36,50].some(b=>{ const e=SAMP[((i-b)%N+N)%N].p, a=Math.atan2(q.x-e.x,q.z-e.z); return BD_PICS.some(p=>{ let d=Math.atan2(p[0]-e.x,p[1]-e.z)-a; d=Math.atan2(Math.sin(d),Math.cos(d)); return Math.abs(d)<0.20 && Math.hypot(p[0]-e.x,p[1]-e.z)<900; }); });
   // a stand with an arm, and strands over the arm
   const strand=(p0,p1,sag,r,cw,ph,sw)=>{ const G=t=>[p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t-sag*4*t*(1-t),p0[2]+(p1[2]-p0[2])*t]; let t=0, k=0; while(t<1){ const hl=0.68+rnd()*0.12, R=r*(0.92+rnd()*0.16), a=G(t), b=G(t+0.004), l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1e-3, st=(2*R*hl+0.12+(rnd()<0.08?0.9:0))/l*0.004, m=G(Math.min(1,t+st/2)), w=4*t*(1-t); L.push({x:m[0],y:m[1],z:m[2],r:R,hl,k:'seed',c:cw[k%7===6?2:k%2],a:[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l],m:[1,sw[0]*w,0,sw[1]*w]}); t+=st; k++; } };
-  let made=0; for(let i=14;i<N;i+=23){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%3===1)?inS:-inS, q=at(i,sd,13+rnd()*7); if(!clear(q.x,q.z,11)) continue; const s=q.s, top=s.p.y+58+rnd()*14, fx=s.t.x, fz=s.t.z, w=17+rnd()*5, k=made++;
+  let made=0; for(let i=14;i<N;i+=23){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%3===1)?inS:-inS, q=at(i,sd,13+rnd()*7); if(!clear(q.x,q.z,11) || shut(q,i)) continue; const s=q.s, top=s.p.y+58+rnd()*14, fx=s.t.x, fz=s.t.z, w=17+rnd()*5, k=made++;
     C.push({x:q.x,y:(F+top)/2,z:q.z,s:1.9,sy:top-F,sz:1.9,c:0x2a2830}); for(let l=0;l<3;l++){ const a=l*2.094+0.4; C.push({x:q.x+Math.sin(a)*6,y:F+1.2,z:q.z+Math.cos(a)*6,s:1.6,sy:1.6,sz:14,ry:a,c:0x1c1820}); } C.push({x:q.x,y:top,z:q.z,s:1.7,sy:1.7,sz:w*2+3,ry:Math.atan2(fx,fz),c:0x2a2830}); C.push({x:q.x,y:top,z:q.z,s:3.6,sy:4.2,sz:3.6,ry:Math.atan2(fx,fz),c:0x141018});
     const E=[q.x-fx*w,top-1.6,q.z-fz*w], Z=[q.x+fx*w,top-1.6,q.z+fz*w], sw=[s.n.x*1.3,s.n.z*1.3], c0=BD_PAL[k%5], c1=BD_PAL[(k+1)%5], c2=BD_PAL[(k+3)%5]; strand(E,Z,30+rnd()*8,2.1,[c0,c1,c2],k,sw); strand([E[0]+fx*6,E[1],E[2]+fz*6],[Z[0]-fx*4,Z[1],Z[2]-fz*4],19,1.75,[c2,c2,c0],k,sw); P.taken.push([q.x,q.z,w]); }
   // the trays: six wells, a colour in each, on a bench stand at the height of the road
@@ -68140,7 +68145,7 @@ function bdBench(P, inS){ const F=PERLA_FLOOR_Y, C=[], L=[], rnd=pixRnd(0xB37C4)
 const _bdV=new T.Vector3();
 function bdTick(P, t){ const U=BD_U, S=(v,c,k)=>v.set(c.r*k,c.g*k,c.b*k), B=beatOf(t), still=wlRM(); U.uT.value=t%3600; U.uStill.value=still?1:0; U.uBeat.value=(((B.beats||0)+(B.k||0))%1024+1024)%1024; U.uKick.value=still?0:Math.exp(-(B.phase||0)*4);
   U.uKeyD.value.copy(sun.position).normalize(); S(U.uKeyC.value,sun.color,sun.intensity); U.uRimD.value.copy(rim.position).normalize(); S(U.uRimC.value,rim.color,rim.intensity); S(U.uUp.value,hemi.color,hemi.intensity); S(U.uDn.value,hemi.groundColor,hemi.intensity); if(scene.fog){ S(U.uFogC.value,scene.fog.color,1); U.uFogR.value.set(scene.fog.near,scene.fog.far); }
-  if(P.boxes){ camera.getWorldDirection(_bdV).setY(0).normalize().multiplyScalar(130).add(camera.position); const L=P.boxes.map(b=>[(b.x-_bdV.x)*(b.x-_bdV.x)+(b.z-_bdV.z)*(b.z-_bdV.z),b]).sort((a,b)=>a[0]-b[0]); for(let k=0;k<4;k++){ const b=L[k]&&L[k][1]; if(!b){ U.uBoxP.value[k].w=0; continue; } U.uBoxP.value[k].set(b.x,b.y,b.z,b.k*(1.15+0.22*U.uKick.value*(k===0?1:0.4))); S(U.uBoxC.value[k],b.c,1); } } }
+  if(P.boxes){ camera.getWorldDirection(_bdV).setY(0).normalize().multiplyScalar(130).add(camera.position); const L=P.boxes.map(b=>[(b.x-_bdV.x)*(b.x-_bdV.x)+(b.z-_bdV.z)*(b.z-_bdV.z),b]).sort((a,b)=>a[0]-b[0]); for(let k=0;k<4;k++){ const b=L[k]&&L[k][1]; if(!b){ U.uBoxP.value[k].w=0; continue; } U.uBoxP.value[k].set(b.x,b.y,b.z,b.k*(3.1+0.5*U.uKick.value*(k===0?1:0.4))); S(U.uBoxC.value[k],b.c,1); } } }
 
 /* ============== THE BEAD BOARD, fourth pass: REAL BEADS, ends ============== */
 // Studio vs. the game's normal biological lighting. Set EXPLICITLY on every buildTrack,
