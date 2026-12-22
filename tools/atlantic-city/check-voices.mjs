@@ -10,7 +10,7 @@ const blobs=new Map(), ends=new Map();
 let count=0;
 for (const [actor,lines] of Object.entries(table)) {
   for (const [line,[pack,start,n]] of Object.entries(lines)){
-    assert.ok(line && /^[a-z0-9-]+$/.test(pack));
+    assert.ok(line && /^[a-z0-9_-]+$/.test(pack));
     if (!blobs.has(pack)){
       const bytes=read(assets+pack+'.bin');
       assert(pack.endsWith('-'+createHash('sha256').update(bytes).digest('hex').slice(0,8)));
@@ -388,6 +388,6 @@ const first=await fetchLine('whole',pair[0]), firstFetches=fetched.length;
 const second=await fetchLine('whole',pair[1]);
 rule('From a server that ignores the range the line is cut from the whole pack, and the pack is kept for its other lines.',
   first.join()===String(size(pair[0])) && firstFetches===1 && second.join()===String(size(pair[1])) && fetched.length===0);
-rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>!pair.includes(text) && text!==dons[0]))).length===0);
+rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>table.don[text][0]!==table.don[pair[0]][0] && text!==dons[0]))).length===0);
 console.log(rules.length+' rules of the voice chain hold'+(process.argv.includes('--rules')?':\n  '+rules.join('\n  '):
   ' (age, feeling, expression, pitch, colour, pace, level, mouth, delivery, cancellation, priority). List them with --rules.'));

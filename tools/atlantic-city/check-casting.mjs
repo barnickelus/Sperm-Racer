@@ -86,7 +86,9 @@ console.log('Verified 24 deliveries × 12 temperaments × 6 reactions, expressio
 }
 const v2=JSON.parse(read('../../ac-voices/cast-v2.json'));
 for(const [actor,clips] of Object.entries(JSON.parse(read('../../ac-voices/cast-v1.json'))))
-  assert.deepEqual(v2[actor],clips);
+  // (the birds of the Don's roof were recorded again in December 2026: each of their lines still has a take, a new one)
+  if(['don','nicky','sal','augie','skuaboss'].includes(actor)) for(const line in clips) assert(v2[actor][line],actor+' has lost the recording of: '+line);
+  else assert.deepEqual(v2[actor],clips);
 for(const bank of banks)for(const [,,text] of scenarios)assert(v2[bank][text],bank+' '+text);
 console.log('All comparison lines available. Previous cast and local clip references preserved.');
 
