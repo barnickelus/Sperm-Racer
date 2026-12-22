@@ -61583,7 +61583,7 @@ function irClayMat(tex, o){ o=o||{};
       void main(){
         vec3 V=uEye-vW; float D=length(V); V/=D; vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
         float grit=1.0-smoothstep(150.0,360.0,D), rough=1.0-smoothstep(170.0,460.0,D);
-        vec2 n1=n3(vO*0.043+vec3(3.0,0.0,9.0)), n2=n3(vO*vec3(0.19,0.25,0.19)), n4=vec2(0.5); if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*1.9; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=mix(fi, n3(r*0.5+k*7.0+7.0), l-k)*0.62+0.38*n3(r.zxy*1.7+3.0); }      // (grit: one size on the screen, from the wheel to the wall)
+        vec2 n1=n3(vO*0.043+vec3(3.0,0.0,9.0)), n2=n3(vO*vec3(0.19,0.25,0.19)), n4=vec2(0.5); if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
         float H=0.0, dark=1.0, dust=0.0, wet=0.0;
       #ifdef ROAD
         float X=(vU.x-0.5)*44.0+((n2.x-0.5)*0.34+(n4.x-0.5)*0.26*grit)*rough*(0.35+0.65*smoothstep(6.0,16.0,abs(vU.x-0.5)*44.0)), Y=vU.y*168.75, slot=vK.z, plain=0.0, U=0.5+X/44.0, S=X;
@@ -61592,7 +61592,7 @@ function irClayMat(tex, o){ o=o||{};
         vec2 n5=n3(vec3(X*0.9,Y*0.035,4.0));                                                                 // long streaks, the way the traffic goes
         float worn=exp(-(aX-7.6)*(aX-7.6)*0.11)*(0.55+0.45*n5.x), chip=smoothstep(0.60,0.72,n2.y*0.62+n5.y*0.24+n4.x*0.14)*rough;
         a=mix(a, uRoad*(0.70+2.9*tx.g), ink); a=mix(a, mix(uRoad*0.95,dusty(a),0.45), chip*(1.0-ink)*0.85);
-        a*=1.0+(n1.x-0.5)*0.30+(n5.x-0.5)*0.34*rough+(n4.x-0.5)*0.42*grit; a*=1.0+0.20*worn; a=mix(a, dusty(a)*1.5, smoothstep(0.70,0.86,n4.y)*grit*0.42);
+        a*=1.0+(n1.x-0.5)*0.30+(n5.x-0.5)*0.34*rough+(n4.x-0.5)*0.30*grit; a*=1.0+0.20*worn; a=mix(a, dusty(a)*1.5, smoothstep(0.78,0.90,n4.y)*grit*0.30);
         float jy=Y/38.0+(n2.x-0.5)*0.045+(n1.x-0.5)*0.05, jd=abs(fract(jy)-0.5)*38.0, crack=(1.0-smoothstep(0.10,0.34+D*0.0016,jd))*rough*(0.35+0.65*n2.y); dark*=1.0-0.50*crack;      // (laid in slabs)
         float sand=smoothstep(0.52,0.78, n1.y*0.46+n2.x*0.34+(aX-17.4)*0.085+(n4.y-0.5)*0.18*grit)*(1.0-0.6*slot); vec3 sd=mix(uCalmA,uCalmB,0.35+0.65*n2.x)*(0.90+0.24*(n4.x-0.5)*grit);
         a=mix(a, sd, sand*0.88); ink=max(ink*(1.0-sand),0.0); H+=(n5.y-0.5)*0.10*rough+(n4.x-0.5)*0.055*min(1.0,D/50.0)*grit-crack*0.25+sand*0.35;
@@ -61612,12 +61612,12 @@ function irClayMat(tex, o){ o=o||{};
         a=mix(a*vC, vC, plain);
         // drag lines, along the coil, and the two clays in it
         vec2 n5=vec2(0.5); if(rough>0.0) n5=drag(mix(vec3(vO.x*0.13,(S+wob)*2.1,vO.z*0.13), vO*vec3(0.6,1.7,0.6), plain), D);
-        float groove=(1.0-smoothstep(0.02,0.20,abs(n5.y-0.5)))*rough*(1.0-plain); a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.58*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
+        float groove=(1.0-smoothstep(0.02,0.20,abs(n5.y-0.5)))*rough*(1.0-plain); a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.42*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
         a=mix(a, a*vec3(1.22,1.10,1.30)+vec3(0.018,0.014,0.010), smoothstep(0.70,0.95,n5.x)*0.60*rough);
-        { float g=smoothstep(0.70,0.86,n4.y)*grit; a=mix(a, dusty(a)*1.30, g*0.62); a*=1.0-0.45*(1.0-smoothstep(0.14,0.30,n4.y))*grit; }      // grog: pale crumbs and dark in the body of it
+        { float g=smoothstep(0.78,0.90,n4.y)*grit; a=mix(a, dusty(a)*1.22, g*0.50); a*=1.0-0.34*(1.0-smoothstep(0.10,0.24,n4.y))*grit; }      // grog: pale crumbs and dark in the body of it
         // a thumb's dents, lumps, hair cracks across the coil
         float dent=smoothstep(0.72,0.98,n2.y), crack=0.0;
-        if(rough>0.0){ float al=(abs(N.x)>abs(N.z)?vO.z:vO.x)+(n5.x-0.5)*1.6+(n2.x-0.5)*3.0; vec2 q=vec2(al/9.0,(S+wob)/5.6), i=floor(q), g=fract(q); vec4 r=texture2D(uNz,(mod(i*vec2(7.0,13.0),256.0)+0.5)/256.0); float on=step(0.72,r.x), d=abs(g.x-0.2-0.6*r.y)*9.0, w=0.24*(1.0-smoothstep(0.15,0.55,abs(g.y-0.5)))*(0.5+r.z); crack=on*(1.0-smoothstep(w*0.4,w+0.06+D*0.0010,d))*smoothstep(0.0,0.05,w)*rough*(1.0-0.4*plain); }
+        if(rough>0.0 && D<300.0 && n1.y>0.30){ float al=(abs(N.x)>abs(N.z)?vO.z:vO.x)+(n5.x-0.5)*1.6+(n2.x-0.5)*3.0; vec2 q=vec2(al/9.0,(S+wob)/5.6), i=floor(q), g=fract(q); vec4 r=texture2D(uNz,(mod(i*vec2(7.0,13.0),256.0)+0.5)/256.0); float on=step(0.64,r.x), d=abs(g.x-0.2-0.6*r.y)*9.0, w=0.24*(1.0-smoothstep(0.15,0.55,abs(g.y-0.5)))*(0.5+r.z); crack=on*(1.0-smoothstep(w*0.4,w+0.06+D*0.0010,d))*smoothstep(0.0,0.05,w)*rough*(1.0-0.4*plain)*(1.0-smoothstep(200.0,300.0,D))*smoothstep(0.30,0.42,n1.y); }
         float gs=max(1.0,D/62.0); H+=((n2.x-0.5)*0.75-dent*0.42)*rough+((n5.x-0.5)*0.24-groove*0.13)*gs*rough+(n4.x-0.5)*0.20*clamp(D/90.0,0.25,2.0)*grit-crack*0.35; dark*=(1.0-0.62*crack)*(1.0-0.14*dent*rough);
         float rel=uRel*(1.25+0.9*n1.y);
         #ifdef LAND
