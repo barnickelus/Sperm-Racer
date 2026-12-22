@@ -58753,7 +58753,7 @@ ST.PL=`attribute vec3 aAt; uniform vec2 uLive; uniform float uOn; varying float 
    thing drawn in it, the channel's own. Everything is measured in radians, so a line is as thick in one channel as in another. */
 function stSky(){ const Q=STACEY_PLANES;
   const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:ST_U,
-    vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);'+(Q ? ' gl_Position.z=gl_Position.w*0.999999;' : '')+' }',   // (in planes, at the far plane and after every solid thing: only the sky that shows is worked out)
     fragmentShader:`precision highp float; varying vec3 vP; ${ST.SEE} ${TC_GLSL.replace(/float tcLine[\s\S]*$/,'')}
       float ln(float d, float w){ return 1.0-smoothstep(w-uPx, w+uPx, abs(d)); }
       float fi(float d){ return 1.0-smoothstep(-uPx, uPx, d); }
@@ -58795,7 +58795,7 @@ ${Q ? `        // (far off, so in tones of the ground: no line round it, a targe
         float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0050+0.0018*smoothstep(0.23,0.12,el)));`}
         if(el<0.0) c=stK(5,w);
         gl_FragColor=vec4(c,1.0); }` });
-  const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=-2; m.name='stSky'; return m; }
+  if(Q) mat.name='sky, planes of ink'; const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=Q ? 1 : -2; m.name='stSky'; return m; }
 // new paint on the old kit's ground: the sand in one flat colour, engraved in one line; the sea flat, its lines the shore's own echo
 function stSandMat(){ return new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:ST_U,
   vertexShader:'attribute vec2 aRL; varying vec2 vR; varying vec3 vW, vN; void main(){ vR=aRL; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -59029,7 +59029,7 @@ function stScenery(inS, tun){
   { const road=trackGroup.getObjectByName('road'); let L=0; for(let i=0;i<N;i++) L+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); if(road){ road.material.dispose(); road.material=stRoadMat(Math.round(L/70)/40); } }
   const cut=P.cut; for(let i=2;i<ST.CUT.length;i++){ go(ST.CUT[i].u); cut[i]=stCabinet(B,Pr,i,inS); }
   { const i1=tun[0][1], f=stFrame(i1/N,inS), cx=-f.sg*2; cut[1]={ P:new T.Vector3(cx,22,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(45,45,45,1), f, cx, i:1 }; }
-  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
+  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), nm3=STACEY_PLANES && [fm,lm,im].forEach(m=>{ m.name='planes of ink'; }), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
   { const o=Pr.mesh(); o.frustumCulled=false; trackGroup.add(o); } trackGroup.add(stGlass(cut.slice(2)));
   // — and birds: two skeins and a loose flock, gulls by day, bats for the late film —
   { const GL=[]; let cx=0, cz=0; for(const s of SAMP){ cx+=s.p.x/N; cz+=s.p.z/N; } for(const [rr,hh,w,a0] of [[760,150,0.020,0.4],[560,190,0.016,3.3]]) for(let k=0;k<9;k++){ const q=Math.ceil(k/2), sd=k%2 ? 1 : -1, r=rr+(k ? sd*q*14 : 0), a=a0-q*18/rr; GL.push({cx,cz,a,r,w,ph:0,x:cx+Math.cos(a)*r,y:hh+R()*4,z:cz+Math.sin(a)*r,s:22,ry:-a,rz:sd*0.05,c:TC_INK}); }
