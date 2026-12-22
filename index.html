@@ -46602,6 +46602,12 @@ OP_ART.tonyGuido=`<path d="M114,150 C150,160 172,186 156,212 C146,228 128,232 12
 <path d="M70,33 l6,9 M124,31 l6,9" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
 <g fill="#ffc935" stroke="#141016" stroke-width="1.6">${[...Array(15)].map((_,i)=>{ const t=i/14, u=1-t, x=u*u*u*38+3*u*u*t*52+3*u*t*t*148+t*t*t*162, y=u*u*u*118+3*u*u*t*176+3*u*t*t*176+t*t*t*118; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="3.6" transform="rotate(${(i%2?24:-24)+(t-0.5)*-110} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('')}</g>
 <path d="M100,166 C96,178 100,192 113,198 C107,188 106,178 108,168 Z" fill="#e2412f" stroke="#141016" stroke-width="2.6" stroke-linejoin="round"/><circle cx="103" cy="165" r="5.2" fill="#ffc935" stroke="#141016" stroke-width="1.8"/>`;
+// ---- NEO SLOT tony2 (card) ----
+/* TONY THE GUIDO's two cuts. The boardwalk king (dressTonyNew, TNY) is the one on the road; ?tony=0 on the address races the first cut
+   exactly as it was (dressTonyGuido, TONY): the model, its card, its look and its line on the select screen. Nothing is remembered:
+   the switch lasts as long as the address does. */
+const TONY_NEW=(()=>{ try{ return new URLSearchParams(location.search).get('tony')!=='0'; }catch(_){ return true; } })();
+// ---- end NEO SLOT tony2 (card) ----
 /* DARIUS KING JR.'s LOOK. The owner asked for a goatee in place of the chinstrap, and a little more to his afro, and to be able to go
    back: so both stand. 'goatee' (the default): a goatee and short sideburns, and an afro of finer curls, a touch fuller at the sides.
    'beard': the chinstrap and the cloud he first had, exactly as they were. Set it by adding ?darius=beard or ?darius=goatee to the
@@ -92456,6 +92462,497 @@ function dressTonyGuido(g, K){
   return dressNeo(g, K, TONY);
 }
 
+// ---- NEO SLOT tony2 (kit) ----
+/* ============== TONY THE GUIDO, SECOND CUT (id tonyGuido): the boardwalk king ============== *
+ * The same racer (his id, name, numbers, bark, item, record and place on the roster), drawn again on the Neo kit. His first cut
+ * is above, whole and untouched: Tony Gabbiano, Vinny Corvo and Tony Dragone Jr. are built on it, and ?tony=0 races it.
+ * The concept in one line: HE WEARS HIS NAME ON HIS BACK, IN LIGHTS, BECAUSE EVERYBODY ELSE IS BEHIND HIM.
+ *   NAME      his showpiece: four gold letters, T O N Y, hung off the back of his chain and lying across his shoulders, each a
+ *             channel letter off a boardwalk marquee: a polished gold case, a black face, a neon tube in it (sunset: pink to gold).
+ *             Four letters, four beats. Over one bar the sign spells him a letter a beat, over the next it flashes whole; in a
+ *             drop it blazes and the colour runs through it. Every letter hops as it is struck. A record that says what its
+ *             light is (song.lights) is followed bar by bar; his own is followed section by section (TNY_REC); with anything
+ *             else the plain beat clock drives it. A hit shorts it out (the N goes); a loss leaves the T, buzzing.
+ *   HAIR      the blowout, as one sculpted shape: ten gelled locks fused by their own distance field (tnyField), standing
+ *             straight up off a clean barber's fade so they read at full height from behind, their tips blown to one side.
+ *             Near black at the root, frosted at the tip, a ring of gel light across the comb lines. One spring moves it all.
+ *   TAN       bronze, not orange: golden where the light is, sienna underneath, an oiled streak down the flank.
+ *   TANK      a ribbed white tank as a piece of cloth bound to the skin: a scooped neck and back, straps, armholes, a bound edge,
+ *             a hem that hangs loose over his track pants. The sign lights it.
+ *   PANTS     black satin with a sunset neon stripe down each side, running to a lit tip; a pulse goes down them on every beat.
+ *   GOLD      one Cuban link: flat, interlocked, polished; it mirrors a room (bands that move as he does, a hard highlight). One charm in
+ *             front, the coral cornicello, twice the size it was.
+ *   SHADES    the white wraparounds with the sunset lenses, now with a thickness, arms, and the skyline in the glass.
+ *   PUMP      his right arm, out of the armhole: a rubber hose with a bicep and a tribal band. The timing is his first cut's
+ *             (gjSchedule for the drops of his own record, the beat clock for the rest). It has weight now: the whole of him
+ *             sinks into the wind-up, and it lands like a drop: the name flares, the hair jumps, a sunburst cracks off the
+ *             fist. tnyDrop, his own phrase: he crouches through three beats of build and lets it go on the fourth.
+ *   MANNER    the boardwalk king, not the clown: half lids, one brow cocked, a shut smirk round the toothpick; the chin snaps UP
+ *             at whoever he passes (tnyUp, the nod backwards). The teeth are for a win.
+ * Draws: the first cut's, less the medallion, and the tank and the name (and the sunburst for the third of a second it lasts). */
+const tnySm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+const TNY_EXPR={
+  rest:   {lidL:0.5,lidR:0.74,slant:0.12,lidD:-1.0,lidDC:0.2,brL:-0.06,brR:0.52,brT:0.04,brA:0.6,mW:1.12,mO:0,mC:0.52,mS:0.95,chk:0.3,ht:0.05,hp:-0.05},
+  pass:   {lidL:0.4,lidR:0.62,slant:0.1,lidD:-0.92,lidDC:0.4,brL:0.0,brR:0.7,brT:-0.02,brA:0.7,mW:1.24,mO:0.12,mC:0.66,mT:1,mS:1.0,chk:0.6,ht:0.12,hp:-0.16},
+  passed: {lidL:0.86,lidR:1.0,slant:0.18,lidD:-0.9,brL:0.2,brR:0.44,brT:0.3,brA:0.4,mW:0.96,mO:0.4,mC:-0.35,mT:0.8,mS:-0.4,chk:0,gx:-0.5},
+  boost:  {lidL:0.6,lidR:0.6,slant:0.24,lidD:-0.95,brL:0.02,brR:0.3,brT:0.2,brA:0.5,mW:1.26,mO:0.16,mC:0.55,mT:1,mS:0.8,chk:0.4,hp:0.04},
+  fire:   {lidL:0.5,lidR:0.7,lidD:-0.85,lidDC:0.5,brL:0.2,brR:0.6,brT:-0.05,brA:0.7,mW:1.36,mO:0.5,mC:0.85,mT:1,mS:0.6,chk:0.8,hp:-0.1},
+  win:    {lidL:0.5,lidR:0.62,lidD:-0.75,lidDC:0.7,brL:0.3,brR:0.62,brT:-0.05,brA:0.8,mW:1.5,mO:0.5,mC:1.0,mT:1,mS:0.55,chk:0.9,hp:-0.16},
+  whistle:{lidL:0.5,lidR:0.7,lidD:-1.0,brL:0.1,brR:0.46,brT:-0.08,brA:0.7,mW:0.42,mO:0.36,mC:0,mR:1,mS:0.5,chk:0.5,gx:0.3,gy:0.25},
+  check:  {lidL:0.42,lidR:0.7,slant:0.12,lidD:-0.95,lidDC:0.3,brL:-0.04,brR:0.62,brT:0.02,brA:0.7,mW:1.16,mO:0,mC:0.6,mS:1.05,chk:0.4,hp:-0.04},
+  wary:   Object.assign({}, NEO_LOOKS.wary, {brA:0.65}),
+  // for a sheet or a film (race_pose): the shades down, the fist up, the name ablaze, the name shorted out
+  shades: {lidL:0.6,lidR:0.6,lidD:-1.0,brL:0.2,brR:0.5,brT:0,brA:0.75,mW:1.2,mO:0,mC:0.62,mS:1.0,chk:0.4,hp:-0.08},
+};
+Object.assign(TNY_EXPR, { back:TNY_EXPR.check, pump:TNY_EXPR.win, blaze:TNY_EXPR.rest, dark:TNY_EXPR.rest });
+const TNY_LIST=NEO_LIST.concat(['shades','pump','blaze','dark']), TNY_EV=neoEV(TNY_EXPR, TNY_LIST, 0.3);
+// his own phrases for THE NEO ACTOR. The nod backwards (tnyUp): the chin snaps UP on the beat, is held, and comes down as if it
+// had all day. The drop (tnyDrop): down and shaking through three beats of build, off the ground on the fourth (the pump is the
+// arm's: tnyTick reads the phrase), then riding it
+NEO_MOVES.tnyUp={n:3, face:'smug', f(c,b,u){ const s=tnySm(0,0.22,b)*(1-tnySm(1.5,2.8,b)); c.hp=-0.34*s; c.hr=0.1*s; c.br=0.05*s; c.calm=0.8*s; c.sq=-0.05*NA_P(b/0.6); }};
+NEO_MOVES.tnyDrop={n:8, face:'sly', f(c,b,u){ const k=tnySm(0,2.6,b)*(1-tnySm(3.72,3.95,b)), j=NA_P((b-3.8)/1.3), w=dbSm5((b-4)/0.3)*(1-dbSm5((b-7)/1)), f=b-Math.floor(b);
+  c.by=-0.8*k+1.5*j-0.22*Math.exp(-f*6)*w; c.sq=0.13*k-0.14*NA_P((b-3.8)/0.6)+0.09*NA_P((b-4.9)/0.6); c.hp=0.2*k-0.24*w; c.bw=0.05*NA_S(b*4)*k; c.br=0.09*Math.sin(Math.PI*(b-0.5))*w; c.happy=w; c.stiff=k; c.calm=0.8*k; }};
+
+/* ---- THE HAIR. Each lock is a spine (x across, y up from the head's centre, z ahead) and its radii. tnyField is the smooth union of
+   the ten: a point's distance to the whole head of hair. The mesh is a tube a lock, and every vertex is then pushed out to
+   the field's own surface and takes the field's own normal, so where two locks meet there is a fillet and one light on it:
+   one sculpted thing, at the price of ten tubes. They stand straight up: the chase camera looks down over him from behind,
+   and a lock that leans back at it is seen end on, as a blob. */
+const TNY_LOCKS=(()=>{ const L=[[[0,1.7,1.35],[0,3.3,1.75],[0,4.9,1.75],[0,6.2,1.2],[0,7.45,0.1]],[1.3,1.25,1.02,0.66,0.05]];
+  const out=[L]; for(const [P,R] of [
+    [[[1.35,1.4,1.05],[1.62,3.0,1.35],[1.95,4.4,1.25],[2.25,5.4,0.7],[2.6,6.35,-0.25]],[1.2,1.1,0.86,0.54,0.05]],
+    [[[0.78,1.8,-0.75],[0.86,3.6,-0.7],[1.0,4.9,-0.95],[1.12,5.85,-1.5],[1.3,6.75,-2.35]],[1.25,1.12,0.9,0.58,0.05]],
+    [[[1.95,0.9,-0.75],[2.3,2.3,-0.75],[2.65,3.5,-1.0],[2.9,4.35,-1.5],[3.2,5.15,-2.25]],[1.05,0.92,0.72,0.46,0.05]],
+    [[[1.2,1.3,-2.3],[1.42,2.6,-2.6],[1.65,3.6,-3.05],[1.85,4.3,-3.6],[2.1,4.95,-4.3]],[1.05,0.92,0.72,0.46,0.05]] ])
+    for(const s of [1,-1]) out.push([P.map(p=>[p[0]*s,p[1],p[2]]), R]);
+  out.push([[[0,1.5,-2.5],[0,2.9,-2.8],[0,4.0,-3.2],[0,4.8,-3.75],[0,5.6,-4.5]],[1.2,1.05,0.84,0.52,0.05]]);
+  for(const [P] of out) for(const p of P){ const h=Math.max(0,p[1]-2.2); p[0]+=0.026*h*h; }   // (the whole of it blown to his left: one gesture)
+  return out; })();
+const TNY_HN=12, TNY_HR=12;   // (rings along a lock, sides round it)
+function tnyLockCurves(){ return TNY_LOCKS.map(([P,R])=>{ const cv=new T.CatmullRomCurve3(P.map(p=>new T.Vector3(p[0],HEAD_CY+p[1],p[2])),false,'centripetal'), a=[], n=R.length-1;
+  for(let i=0;i<=TNY_HN;i++){ const u=i/TNY_HN, c=cv.getPoint(u), f=u*n, k=Math.min(n-1,Math.floor(f)), t=f-k; a.push(c.x,c.y,c.z, R[k]+(R[k+1]-R[k])*t); }
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9; for(let i=0;i<a.length;i+=4){ const r=a[i+3]; x0=Math.min(x0,a[i]-r); x1=Math.max(x1,a[i]+r); y0=Math.min(y0,a[i+1]-r); y1=Math.max(y1,a[i+1]+r); z0=Math.min(z0,a[i+2]-r); z1=Math.max(z1,a[i+2]+r); }
+  return { cv, a, b:[x0,x1,y0,y1,z0,z1] }; }); }
+function tnyField(C, x, y, z){ const K=0.62; let d=9;
+  for(const {a,b} of C){ if(x<b[0]-K||x>b[1]+K||y<b[2]-K||y>b[3]+K||z<b[4]-K||z>b[5]+K) continue; let e=9;
+    for(let i=0;i+7<a.length;i+=4){ const ux=a[i+4]-a[i], uy=a[i+5]-a[i+1], uz=a[i+6]-a[i+2], px=x-a[i], py=y-a[i+1], pz=z-a[i+2]; let t=(px*ux+py*uy+pz*uz)/(ux*ux+uy*uy+uz*uz); t=t<0?0:t>1?1:t;
+      const qx=px-ux*t, qy=py-uy*t, qz=pz-uz*t, q=Math.sqrt(qx*qx+qy*qy+qz*qz)-(a[i+3]+(a[i+7]-a[i+3])*t); if(q<e) e=q; }
+    const h=Math.max(K-Math.abs(d-e),0)/K; d=Math.min(d,e)-h*h*K*0.25; }
+  return d; }
+function tnyHairGeos(){ return tonyKeep('tnyHair', ()=>{
+  const C=tnyLockCurves(), pos=[], nor=[], tan=[], hx=[], fx=[], idx=[], G=[0,0,0], e=0.03;
+  const grad=(x,y,z)=>{ const a=tnyField(C,x+e,y-e,z-e), b=tnyField(C,x-e,y-e,z+e), c=tnyField(C,x-e,y+e,z-e), d=tnyField(C,x+e,y+e,z+e); G[0]=a-b-c+d; G[1]=-a-b+c+d; G[2]=-a+b-c+d; const l=Math.hypot(G[0],G[1],G[2])||1; G[0]/=l; G[1]/=l; G[2]/=l; };
+  C.forEach(({cv,a},li)=>{ const v0=pos.length/3, fr=cv.computeFrenetFrames(TNY_HN,false);
+    for(let i=0;i<=TNY_HN;i++){ const u=i/TNY_HN, k=i*4, r=a[k+3], tg=cv.getTangent(u), N0=new T.Vector3(1,0,0).addScaledVector(tg,-tg.x).normalize(), B0=new T.Vector3().crossVectors(tg,N0);
+      for(let j=0;j<TNY_HR;j++){ const th=j/TNY_HR*Math.PI*2, cx=Math.cos(th), sx=Math.sin(th); let nx=N0.x*cx+B0.x*sx, ny=N0.y*cx+B0.y*sx, nz=N0.z*cx+B0.z*sx, x=a[k]+nx*r, y=a[k+1]+ny*r, z=a[k+2]+nz*r;
+        if(i<TNY_HN){ let f=tnyField(C,x,y,z); if(f>-0.55){ for(let n=0;n<3;n++){ grad(x,y,z); x-=G[0]*f; y-=G[1]*f; z-=G[2]*f; f=tnyField(C,x,y,z); } grad(x,y,z); nx=G[0]; ny=G[1]; nz=G[2]; } }
+        else { nx=nx*0.4+tg.x; ny=ny*0.4+tg.y; nz=nz*0.4+tg.z; const l=Math.hypot(nx,ny,nz); nx/=l; ny/=l; nz/=l; }
+        pos.push(x,y,z); nor.push(nx,ny,nz); tan.push(tg.x,tg.y,tg.z); hx.push(u, th, li*1.7); fx.push(Math.pow(Math.max(0,Math.min(1,(y-HEAD_CY-1.9)/5.6)),1.15)); } }
+    for(let i=0;i<TNY_HN;i++) for(let j=0;j<TNY_HR;j++){ const p=v0+i*TNY_HR+j, q=v0+i*TNY_HR+(j+1)%TNY_HR, r=p+TNY_HR, s=q+TNY_HR; idx.push(p,q,r, q,s,r); } });
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setIndex(idx); g.userData={ tan, hx, fx }; return g; }); }
+function tnyHair(col){ const g=tnyHairGeos(), fx=g.userData.fx;
+  return { parts:[[g, col, i=>fx[i]]], tip:new T.Vector3(0.7,HEAD_CY+7.45,0.1), root:new T.Vector3(0,HEAD_CY+HEAD_RY*0.8,-0.3) }; }
+function tnyHairPaint(geo){   // dark at the root, through bronze to a frosted tip (the last third), and what the gel's light needs
+  const U=tnyHairGeos().userData, col=geo.attributes.color, c=new T.Color(), a=dbLin('#1b0e0a'), b=dbLin('#4a2716'), m=dbLin('#b57a34'), f=dbLin('#f6dd98'), w=dbLin('#fff6d8');
+  for(let i=0;i<col.count;i++){ const u=U.hx[i*3]; c.copy(a).lerp(b,tnySm(0.18,0.55,u)).lerp(m,tnySm(0.46,0.68,u)).lerp(f,tnySm(0.62,0.82,u)).lerp(w,tnySm(0.86,1,u)); col.setXYZ(i,c.r,c.g,c.b); }
+  geo.setAttribute('aTn', new T.Float32BufferAttribute(U.tan,3)); geo.setAttribute('aHx', new T.Float32BufferAttribute(U.hx,3)); }
+// the sunset his neon runs through (0 pink .. 1 gold), and his light: uTnGl = (how lit, the pulse's place down the pants, dark, a flash)
+const TNY_GLSL=(()=>{ const V=tonyV3; return `
+uniform vec4 uTnGl;
+vec3 tnSun(float t){ t=clamp(t,0.0,1.0); vec3 c=mix(${V('#ff2d86')},${V('#ff5a38')},smoothstep(0.0,0.4,t)); c=mix(c,${V('#ff9a22')},smoothstep(0.4,0.72,t)); return mix(c,${V('#ffd43c')},smoothstep(0.72,1.0,t)); }
+// polished gold: flat bands from where the surface mirrors (they slide as he moves), a white-hot line where the lights of the
+// boardwalk would be, a hard highlight, and a breath of his own neon low down in it when the name is lit
+vec3 tnGold(vec3 n, vec3 v, float hr){
+  vec3 r=reflect(-v,n); float e=r.y, ew=fwidth(e)*0.75+2e-3, hw=fwidth(hr)*0.75+1e-4;
+  vec3 c=mix(${V('#6b3206')},${V('#b86a10')},smoothstep(-0.62-ew,-0.62+ew,e)); c=mix(c,${V('#f0a41c')},smoothstep(-0.22-ew,-0.22+ew,e)); c=mix(c,${V('#ffd04a')},smoothstep(0.1-ew,0.1+ew,e));
+  c=mix(c,${V('#fff3c4')},smoothstep(0.42-ew,0.42+ew,e)*(1.0-smoothstep(0.58-ew,0.58+ew,e))); c=mix(c,${V('#f2b02a')},smoothstep(0.82-ew,0.82+ew,e));
+  c=mix(c,${V('#ff5a7a')},0.45*min(uTnGl.x,1.4)*(1.0-uTnGl.z)*(1.0-smoothstep(-0.4-ew,-0.4+ew,e)));
+  return c+vec3(1.0,0.97,0.86)*(0.95+0.9*uTnGl.w)*smoothstep(0.965-hw,0.965+hw,hr); }`; })();
+const TNY_HAIR_VS=TPL_GLSL_FLEX+`
+attribute vec3 aTn, aHx; varying vec3 vNv, vV, vC, vT, vH;
+#include <fog_pars_vertex>
+void main(){ vec3 p, n, q, t; tplFlex(position, normal, p, n); tplFlex(position, aTn, q, t);
+  vC=color; vH=aHx; vNv=normalize(normalMatrix*n); vT=normalize(normalMatrix*q); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const TNY_HAIR_FS=DB_GLSL_L+TNY_GLSL+(()=>{ const V=tonyV3; return `
+varying vec3 vNv, vV, vC, vT, vH;
+#include <fog_pars_fragment>
+void main(){
+  vec3 n=normalize(vNv), v=normalize(vV), t=normalize(vT), h=normalize(DB_L+v); if(!gl_FrontFacing) n=-n;
+  float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), nv=dot(n,v), u=vH.x;
+  // the comb's lines: grooves that run the length of a lock, deeper toward the tip
+  float cb=sin(vH.y*5.0+vH.z), cw=fwidth(cb)*0.8+1e-3, gr=1.0-smoothstep(-0.8-cw,-0.8+cw,cb);
+  vec3 c=mix(vC*vec3(0.5,0.4,0.46)+vec3(0.004,0.002,0.008), vC, k); c*=1.0-0.42*gr*smoothstep(0.1,0.35,u);
+  // the gel: a ring of light round each lock where it turns across the light, broken by the comb; it slides as he moves
+  float th=dot(t,h), w=0.075+0.035*cb, s=abs(th-0.16-0.04*sin(vH.y*2.0+vH.z*3.0))-w, sw=fwidth(s)*0.8+1e-3, face=smoothstep(0.1,0.35,dot(n,h));
+  float s2=abs(th+0.24)-0.022, sw2=fwidth(s2)*0.8+1e-3;
+  c+=mix(${V('#8fa0c8')},${V('#fff6dc')},smoothstep(0.35,0.75,u))*(0.62*(1.0-smoothstep(-sw,sw,s))+0.3*(1.0-smoothstep(-sw2,sw2,s2)))*face*(1.0-gr);
+  // the room's light on its edges: his neon, from below and behind
+  float ed=1.0-nv, ew=fwidth(ed)*0.8+1e-3, lit=(1.0-uTnGl.z)*(0.35*min(uTnGl.x,1.5)+0.6*uTnGl.w);
+  c+=tnSun(0.5-0.5*n.x)*lit*smoothstep(0.58-ew,0.58+ew,ed)*smoothstep(-0.1,0.5,-n.y+0.45);
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+
+/* ---- THE TAN AND THE PANTS, in the skin's fragment shader (aZT: where a point sits on the body at rest).
+   On the head, turned with the face: the barber's fade (dark under the locks, thinning down the sides to bare skin, a crisp
+   line-up at the brow and the temple, a point of a sideburn). Over all the skin: the oil, a long warm streak and a soft
+   sheen round it. Down the tail from the tank's hem: black satin, a sunset stripe down each side of him, the pulse in it. */
+const TNY_P={ z0:-7.7, z1:-23.4, side:1.02, w:0.3 };   // (the pants: where they start under the hem, the tip; the stripes: the angle off the top, half their width)
+const TNY_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEAD_RZ).toFixed(3); return { key:'tny-1',
+  vpars:'attribute vec3 aZT; varying vec3 vZT;', vmain:' vZT=aZT;',
+  fpars:'varying vec3 vZT; uniform float uTnTurn; uniform vec4 uNeoSq;'+TNY_GLSL,
+  fmain:`{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l;
+    vec3 sN=normalize(vNormal)*(gl_FrontFacing?1.0:-1.0); float bare=1.0;
+    if(uNeoSq.z<0.99 && z>-4.9){
+      float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uTnTurn), sn=sin(uTnTurn); vec3 d=vec3(e*sd, e*up, z/${RZ}), r=vec3(d.x*ct-d.z*sn, d.y, d.x*sn+d.z*ct);
+      float az=abs(atan(r.x,r.z)), el=asin(clamp(r.y,-1.0,1.0));
+      // the hairline: high over the brow, square at the temple, the sideburn's point, then down behind to the nape
+      float hl=mix(0.98,0.62,smoothstep(0.35,0.8,az)); hl=mix(hl,0.02+2.6*abs(az-1.24),smoothstep(0.98,1.06,az)*(1.0-smoothstep(1.4,1.52,az))); hl=mix(hl,0.36-0.5*smoothstep(1.6,2.7,az),smoothstep(1.4,1.52,az));
+      float dh=el-hl, dw=fwidth(dh)*0.8+0.004, fade=smoothstep(0.0,0.62,dh+0.1*smoothstep(1.4,2.2,az));
+      float a=smoothstep(-dw,dw,dh)*mix(0.3,0.97,fade); bare=1.0-a;
+      diffuseColor.rgb=mix(diffuseColor.rgb, ${V('#20110b')}*diffuse, a); }
+    if(z<${TNY_P.z0.toFixed(2)}){
+      float t=clamp((${TNY_P.z0.toFixed(2)}-z)/${(TNY_P.z0-TNY_P.z1).toFixed(2)},0.0,1.0), q=clamp((-2.0-z)/21.0,0.0,1.0), R=1.3*(1.0-q)*(1.0-q)+0.12, an=abs(atan(sd,up));
+      float ks=smoothstep(-0.35,0.75,sN.y*0.7+sN.x*-0.35), sp=dot(sN,normalize(vec3(-0.45,0.6,0.55))), sw=fwidth(sp)*0.8+1e-3;
+      vec3 c=mix(${V('#08060c')},${V('#241a38')},ks)+${V('#8f80d0')}*0.34*smoothstep(0.93-sw,0.93+sw,sp);
+      float ds=abs(an-${TNY_P.side.toFixed(2)})*R-mix(${TNY_P.w.toFixed(2)},0.2,t), dw=fwidth(ds)*0.8+1e-3, st=1.0-smoothstep(-dw,dw,ds), co=1.0-smoothstep(-dw,dw,ds+0.13);
+      float pu=exp(-pow((t-uTnGl.y)*7.0,2.0)), lit=1.0-uTnGl.z, br=lit*(0.5+0.25*min(uTnGl.x,1.6)+0.95*pu*min(1.0,0.35+uTnGl.x)+0.6*uTnGl.w);
+      vec3 sc=tnSun(t*1.05); c=mix(c, sc*0.5, st*0.9);
+      diffuseColor.rgb=mix(c, sc*0.55, st); totalEmissiveRadiance=mix(totalEmissiveRadiance*0.35, sc*(0.3+0.62*br)+vec3(1.0,0.9,0.8)*co*(0.1+0.5*pu)*br, st);
+      totalEmissiveRadiance+=sc*0.1*br*(1.0-st)*exp(-max(ds,0.0)*5.0); bare=0.0; }
+    // the oil: a soft warm sheen along the flank with a hard streak in it
+    float ol=dot(sN,normalize(vec3(-0.42,0.66,0.62))), os=dot(sN,normalize(vec3(-0.3,0.78,0.55))), sx=fwidth(os)*0.8+1e-3;
+    totalEmissiveRadiance+=bare*(${V('#ffb45c')}*0.16*smoothstep(0.72,0.99,ol)+${V('#ffe2b0')}*0.36*smoothstep(0.972-sx,0.972+sx,os)); }` }; })();
+function tnyPaint(g, lin){ kitPaint(g, lin, '#e09a58', '#9a4a1c', '#7a3414'); }
+
+/* ---- THE TANK: one ring of ribbed cloth round the body, bound to the skin by flowKeep (it bends with the swim). Its front edge is the
+   neckline (scooped at the back, deeper at the chest, coming forward over the shoulders as the straps), its armholes are cut
+   by the shader; a bound edge round every opening; the hem hangs off him, wider than what is in it, in soft folds.
+   aQ: the angle round him from the top, v down the cloth, how far behind the neckline, z at rest. aRp, aRn: the resting point and
+   normal, for the head's own squash and the look back's ball (what is under the straps is the back of the skull). */
+const TNY_T={ NU:60, NV:16, sh:1.22, zs:-3.35, back:0.95, chest:1.35, hem:-8.45, aA:1.56, aZ:-4.85, aX:0.92, aY:0.8, R:2.0 };
+const tnyNeck=A=>{ const a=Math.abs(A), K=TNY_T; return K.zs-(a<K.sh ? K.back*(1+Math.cos(Math.PI*a/K.sh))/2 : K.chest*(1-Math.cos(Math.PI*(a-K.sh)/(Math.PI-K.sh)))/2); };
+const tnyTankOff=(v,A)=>{ const a=Math.abs(A); return 0.15+0.2*Math.pow(Math.sin(Math.PI*Math.min(1,v*0.9)),0.8)+0.2*Math.exp(-Math.pow((a-1.3)/0.55,2)-Math.pow((v-0.42)/0.24,2))+0.3*tnySm(0.55,1,v)+0.07*tnySm(0.6,1,v)*Math.sin(A*6+0.6); };
+function tnyTankGeo(FK){ return tonyKeep('tnyTank'+(FK.neck ? FK.neck.join('_') : 'n')+'_'+FK.k, ()=>{
+  const K=TNY_T, pos=[], aq=[], idx=[];
+  for(let j=0;j<=K.NV;j++) for(let i=0;i<=K.NU;i++){ const v=j/K.NV, A=-Math.PI+i/K.NU*Math.PI*2, zn=tnyNeck(A), z=zn+(K.hem-0.12*Math.sin(A*3+1)-zn)*v, r=flowR(z,FK), o=tnyTankOff(v,A);
+    pos.push((r[0]+o)*Math.sin(A), HEAD_CY+(r[1]+o)*Math.cos(A), z); aq.push(A, v, zn-z, z); }
+  for(let j=0;j<K.NV;j++) for(let i=0;i<K.NU;i++){ const a=j*(K.NU+1)+i, b=a+1, c=a+K.NU+1, d=c+1; idx.push(a,b,c, b,d,c); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('aQ',new T.Float32BufferAttribute(aq,4)); g.setIndex(idx); g.computeVertexNormals();
+  const n=g.attributes.normal; for(let j=0;j<=K.NV;j++){ const a=j*(K.NU+1), b=a+K.NU, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); }
+  g.setAttribute('aRp', g.attributes.position.clone()); g.setAttribute('aRn', n.clone()); return g; }); }
+const TNY_TANK_VS=`
+attribute vec4 aQ; attribute vec3 aRp, aRn; uniform vec4 uNeoSq; uniform vec3 uNeoRd; uniform float uFl;
+varying vec3 vNv, vV; varying vec4 vQ;
+#include <fog_pars_vertex>
+void main(){ vQ=aQ; vec3 p=position, n=normalize(normal), r=aRp-vec3(0.0,${HEAD_CY.toFixed(3)},0.0);
+  { float w=smoothstep(-4.75,-1.5,r.z), s=uNeoSq.x*w; vec3 k=mix(vec3(1.0),uNeoRd,smoothstep(-4.75,-3.0,r.z));
+    vec3 q=vec3(r.x*(1.0+0.5*s)*k.x, r.y*(1.0-s)*k.y+uNeoSq.y*w, r.z*(1.0+0.5*s)*k.z); p+=n*max(0.0,dot(q-r,aRn))*1.1; }   // (the straps ride up with the skull as it squashes and rounds)
+  p+=n*uFl*smoothstep(0.55,1.0,aQ.y)*(0.6+0.4*sin(aQ.x*4.0+uFl*9.0));   // (the hem lifts on the beat and on a boost)
+  vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const TNY_TANK_FS=DB_GLSL_L+TNY_GLSL+(()=>{ const V=tonyV3, K=TNY_T, f=x=>x.toFixed(3); return `
+uniform vec3 uInk; uniform vec4 uLit;
+varying vec3 vNv, vV; varying vec4 vQ;
+#include <fog_pars_fragment>
+void main(){
+  float A=vQ.x, v=vQ.y, dn=vQ.z, z=vQ.w, a=abs(A);
+  vec2 e=vec2((a-${f(K.aA)})*${f(K.R)}, z-(${f(K.aZ)})); float da=(length(e/vec2(${f(K.aX)},${f(K.aY)}))-1.0)*${f(K.aY)}; if(da<0.0) discard;
+  vec3 n=normalize(vNv), Vd=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n;
+  float d=dot(n,DB_L)-0.04, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), ks=smoothstep(-0.6,0.5,d), nv=abs(dot(n,Vd)), rf=fwidth(nv)+1e-4;
+  float dh=(1.0-v)*4.4, ed=min(min(dn,da),dh), ew=fwidth(ed)*0.8+1e-3, bind=1.0-smoothstep(0.24-ew,0.24+ew,ed);
+  // the ribs run down him, and close up where the cloth does
+  float ra=A*17.0, rw=fwidth(ra), rb=0.5+0.5*cos(ra*2.0), ri=(1.0-smoothstep(0.35,1.1,rw))*(1.0-bind);
+  vec3 c=mix(mix(${V('#8f86ad')},${V('#c9c2d6')},ks),${V('#fffdf6')},k); c*=1.0-0.2*ri*smoothstep(0.45,0.95,rb);
+  c=mix(c, mix(${V('#a49cbe')},${V('#ffffff')},k), bind);
+  c*=1.0-0.22*smoothstep(0.62,1.0,v)*smoothstep(0.2,0.9,sin(A*6.0+0.6+1.9))*(1.0-bind);   // (a fold's shade above the hem)
+  // the name's light on the cloth, under the letters
+  { float lx=clamp(0.5-A/2.7,0.0,1.0)*3.0; vec4 w=max(vec4(0.0),1.0-abs(vec4(0.0,1.0,2.0,3.0)-lx)*0.95); float g=dot(w,uLit)*smoothstep(-7.6,-5.9,z)*(1.0-smoothstep(1.35,1.9,a));
+    c=mix(c, c*0.35+tnSun(lx/3.0)*0.85, clamp(0.62*g,0.0,0.75)); }
+  float ink=max(1.0-smoothstep(ew*0.5,ew*1.6+0.045,ed), 0.6*(1.0-smoothstep(ew*0.4,ew*1.2+0.012,abs(ed-0.25))));
+  if(!fr){ c=${V('#5f587a')}*(0.6+0.4*ks); }
+  c=mix(c,uInk,ink); c=mix(uInk,c,smoothstep(0.17-rf,0.17+rf,nv));
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+
+/* ---- WHAT HE WEARS, in one program: Tony's own prop vertex shader (the hose's bend, the chain's swing, the skin's squash) with a kind per
+   vertex (kitMerge's aK) and the finish by kind: 0 plain cel, 1 polished gold, 2 coral enamel, 3 his skin (with the
+   tribal band round the arm at uv.y), 4 the shades' white frame with the lenses drawn in it, 5 the letters' faces. */
+const TNY_PROP_VS=TONY_PROP_VS.replace('varying vec3 vNv, vV, vC; varying vec2 vU;', 'varying vec3 vNv, vV, vC; varying vec2 vU; attribute float aK; varying float vK;\n#ifdef TNY_SIGN\nattribute vec3 aLc, aLn; attribute float aL; uniform vec4 uHop; varying float vL;\n#endif')
+  .replace('  vC=color; vU=uv;', `#ifdef TNY_SIGN
+  { float hp=aL<0.5?uHop.x:aL<1.5?uHop.y:aL<2.5?uHop.z:uHop.w; p=aLc+(p-aLc)*(1.0+0.16*hp)+aLn*0.55*max(hp,-0.4); vL=aL; }   // (a letter hops off his back as it is struck, a size bigger)
+#endif
+  vK=aK; vC=color; vU=uv;`);
+const TNY_PROP_FS=DB_GLSL_L+TNY_GLSL+(()=>{ const V=tonyV3; return `
+uniform vec3 uInk; uniform float uGl;
+varying vec3 vNv, vV, vC; varying vec2 vU; varying float vK;
+#include <fog_pars_fragment>
+#ifdef TNY_SIGN
+uniform vec4 uLit; uniform float uRun; varying float vL;
+float tnS(vec2 p, vec2 a, vec2 b){ vec2 q=p-a, s=b-a; return length(q-s*clamp(dot(q,s)/dot(s,s),0.0,1.0)); }
+float tnLetter(vec2 p, float i){   // the tube's line in each letter: T, O, N, Y
+  if(i<0.5) return min(tnS(p,vec2(-0.36,0.6),vec2(0.36,0.6)),tnS(p,vec2(0.0,0.6),vec2(0.0,-0.62)));
+  if(i<1.5){ float r=length(p/vec2(0.36,0.62)); return abs(r-1.0)*mix(0.36,0.62,abs(p.y)/(length(p)+1e-3)); }
+  if(i<2.5) return min(min(tnS(p,vec2(-0.36,-0.62),vec2(-0.36,0.6)),tnS(p,vec2(0.36,-0.62),vec2(0.36,0.6))),tnS(p,vec2(-0.36,0.6),vec2(0.36,-0.62)));
+  return min(min(tnS(p,vec2(-0.4,0.62),vec2(0.0,-0.02)),tnS(p,vec2(0.4,0.62),vec2(0.0,-0.02))),tnS(p,vec2(0.0,-0.02),vec2(0.0,-0.62))); }
+#endif
+void main(){
+  vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n;
+  float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), ks=smoothstep(-0.5,0.45,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, hr=dot(n,normalize(DB_L+v)), hw=fwidth(hr)*0.75+1e-4, rk=0.3;
+  vec3 c;
+  if(vK<0.5) c=mix(mix(vC*0.62,${V('#b9adc4')},0.25),vC,k);
+  else if(vK<1.5){ c=tnGold(n,v,hr); rk=0.2; }
+  else if(vK<2.5){ c=mix(${V('#7a0f14')},${V('#f0382e')},ks*0.6+0.4*k)+vec3(1.0,0.9,0.86)*0.85*smoothstep(0.955-hw,0.955+hw,hr); rk=0.24; }
+  else if(vK<3.5){ c=mix(vC*vec3(0.62,0.46,0.38),vC,k); float os=dot(n,normalize(vec3(-0.35,0.7,0.6))), ow=fwidth(os)*0.8+1e-3; c+=${V('#ffe2b0')}*0.3*smoothstep(0.95-ow,0.95+ow,os);
+    float y=(vU.y-0.4)*9.0, tw=abs(fract(vU.x*5.0)-0.5)*2.0, dA=min(abs(y-0.34*(2.0*tw-1.0))-0.16,abs(abs(y)-0.72)-0.07), dw=fwidth(dA)*0.8+1e-3; if(vU.y<0.9) c=mix(c,${V('#1a0f0a')},0.9*(1.0-smoothstep(-dw,dw,dA))); rk=0.5; }
+#ifdef TONY_LENS
+  else if(vK<4.5){ c=mix(${V('#b9adc4')},${V('#fdfcf8')},k)+vec3(0.3)*smoothstep(0.95-hw,0.95+hw,hr);
+    vec2 q=vec2((abs(vU.x)-0.45)*4.0,(vU.y-0.5)*1.9*(1.0-0.5*pow(abs(vU.x),2.2))), e=abs(q)-vec2(1.5,0.66)+0.34;
+    float dl=length(max(e,0.0))+min(max(e.x,e.y),0.0)-0.34, lw=fwidth(dl)*0.75+1e-4, sl=reflect(-v,n).x*0.5, t=vU.y+0.05*reflect(-v,n).y;
+    vec3 g=mix(${V('#3a1d44')},${V('#ff9a3a')},smoothstep(0.24,0.44,t)); g=mix(g,${V('#e02c74')},smoothstep(0.44,0.66,t)); g=mix(g,${V('#1d1450')},smoothstep(0.66,0.95,t));
+    // the boardwalk in the glass: a dark skyline under the sunset, its lights
+    float bx=vU.x*22.0+sl*3.0, bh=0.3+0.055*(step(0.5,fract(sin(floor(bx)*12.99)*43758.5))+step(0.72,fract(sin(floor(bx)*7.13)*2731.3))), tw=fwidth(t)*0.8+1e-3;
+    g=mix(g,${V('#1a0c26')},1.0-smoothstep(bh-tw,bh+tw,t));
+    float s=abs((abs(vU.x)-0.36+sl*0.35)*1.8+(vU.y-0.56)), fs=fwidth(s)*0.75+1e-4; g=mix(g,vec3(1.0+uGl),0.92*(1.0-smoothstep(0.075-fs,0.075+fs,s))); float s2=abs((abs(vU.x)-0.2+sl*0.35)*1.8+(vU.y-0.56)); g=mix(g,vec3(1.0+uGl),0.7*(1.0-smoothstep(0.022-fs,0.022+fs,s2)));
+    c=mix(c,g,1.0-smoothstep(-lw,lw,dl)); c=mix(c,uInk,1.0-smoothstep(0.055-lw,0.055+lw,abs(dl))); }
+#endif
+#ifdef TNY_SIGN
+  else { float q=tnLetter(vU,vL), qw=fwidth(q)*0.8+1e-3, on=vL<0.5?uLit.x:vL<1.5?uLit.y:vL<2.5?uLit.z:uLit.w, hue=vL/3.0; hue=mix(hue,0.5+0.5*sin(uRun*6.2832+vL*1.5708),step(0.001,uRun));
+    vec3 s=tnSun(hue); c=mix(${V('#0c060e')},${V('#241426')},ks)+s*on*0.42*exp(-q*3.2);
+    c=mix(c, s*0.34+${V('#6a4a5a')}*0.12, 1.0-smoothstep(0.115-qw,0.115+qw,q));                                   // the glass, unlit
+    c=mix(c, s*(0.55+0.85*on)+vec3(1.0,0.95,0.86)*on*0.75*(1.0-smoothstep(0.0,0.1,q)), min(1.0,on*1.3)*(1.0-smoothstep(0.13-qw,0.13+qw,q)));  // lit: white-hot down its middle
+    rk=0.02; }
+#endif
+#ifdef TONY_BEND
+  rk=0.56;
+#endif
+  gl_FragColor=vec4(mix(uInk,c,smoothstep(rk-rf,rk+rf,rim)),1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+function tnyMat(GL, defs, U, o){ return dbShader(TNY_PROP_VS, TNY_PROP_FS, Object.assign({ uInk:{value:dbLin(DB_INK)}, uGl:{value:0}, uTnGl:GL }, U), Object.assign({ vertexColors:true, defines:defs||{} }, o)); }
+
+/* ---- THE CHAIN: one Cuban link. A link is a flat oval ring with a squared section (its face is polished flat); each lies turned a third
+   of the way across the chain and tipped up onto the one behind it, at half its own length, so they lock. The path is the
+   first cut's (tonyChainPath: over the nape, down the sides, hanging free under the chin; `alt` is where it winds in as he looks back). */
+const TNY_CHAIN={ zb:-3.95, zf:2.9, upH:-0.4, low:-0.55, fwd:1.35, alt:{ zb:-4.3, zf:-2.6, upH:-0.55, low:0.05, fwd:0.6 } };
+function tnyLinkGeo(){ const NA=16, NC=8, pos=[], nor=[], idx=[], se=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+  for(let i=0;i<NA;i++){ const a=i/NA*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), nx=ca/0.36, ny=sa/0.56, l=Math.hypot(nx,ny);
+    for(let j=0;j<NC;j++){ const b=(j+0.5)/NC*Math.PI*2, w=0.21*se(Math.cos(b),0.55), h=0.17*se(Math.sin(b),0.55), cw=se(Math.cos(b),1.45)*0.17, ch=se(Math.sin(b),1.45)*0.21, m=Math.hypot(cw,ch);
+      pos.push(0.36*ca+nx/l*w, 0.56*sa+ny/l*w, h); nor.push(nx/l*cw/m, ny/l*cw/m, ch/m); } }
+  for(let i=0;i<NA;i++) for(let j=0;j<NC;j++){ const p=i*NC+j, q=i*NC+(j+1)%NC, r=((i+1)%NA)*NC+j, s=((i+1)%NA)*NC+(j+1)%NC; idx.push(p,r,q, q,r,s); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(NA*NC*2),2)); g.setIndex(idx); return g; }
+function tnyChainGeo(K){ return tonyKeep('tnyChain', ()=>{
+  const V=T.Vector3, gold=dbLin('#ffc935'), items=[], alts=[], hang=[], hangA=[], mx=new T.Matrix4(), q=new T.Quaternion(), tw=new T.Quaternion(), c=TNY_CHAIN;
+  const P=tonyChainPath(K,c).P, PA=tonyChainPath(K,Object.assign({},c,c.alt)).P, M=P.length-1, L=[0]; for(let i=1;i<=M;i++) L.push(L[i-1]+P[i][0].distanceTo(P[i-1][0]));
+  const n=Math.round(L[M]/0.74), link=tnyLinkGeo(), nv=link.attributes.position.count;
+  const place=(P,i)=>{ const pt=P[i][0], nr=P[i][1], t=P[Math.min(M,i+2)][0].clone().sub(P[Math.max(0,i-2)][0]).normalize(), x=new V().crossVectors(t,nr).normalize(), z=new V().crossVectors(x,t).normalize();
+    q.setFromRotationMatrix(mx.makeBasis(x,t,z)).multiply(tw.setFromAxisAngle(new V(0,0,1),0.46)).multiply(tw.setFromAxisAngle(new V(1,0,0),0.24));
+    return new T.Matrix4().compose(pt.clone().addScaledVector(z,0.16), q, new V(1,1,1)); };
+  for(let k=0,i=0;k<n;k++){ const d=L[M]*k/n; while(L[i+1]<d) i++; const g=link.clone(), uv=g.attributes.uv; for(let v=0;v<nv;v++) uv.setXY(v,k/n,0);
+    items.push([g,place(P,i),gold,1]); alts.push([g,place(PA,i),gold,1]); for(let v=0;v<nv;v++){ hang.push(P[i][2]); hangA.push(PA[i][2]); } }
+  const g=kitMerge(items); g.setAttribute('aAlt', kitMerge(alts).attributes.position); g.setAttribute('aH', new T.Float32BufferAttribute(hang,1)); g.setAttribute('aHA', new T.Float32BufferAttribute(hangA,1)); return g; }); }
+// the cornicello: coral enamel, one fat twist to a point, in a gold cap on a gold bail
+function tnyHornGeo(){ return tonyKeep('tnyHorn', ()=>{ const V=(x,y,z)=>new T.Vector3(x,y,z), M=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z), gold=dbLin('#ffc935');
+  const hc=new T.CatmullRomCurve3([V(0,-0.5,0),V(-0.06,-1.2,0.12),V(0.16,-1.95,0.18),V(0.62,-2.5,0.06),V(1.12,-2.72,-0.08)]), horn=taperTube(hc,18,11,u=>0.47*Math.pow(1-u,0.8)+0.02); horn.computeVertexNormals();
+  const cap=new T.LatheGeometry([[0.02,0.3],[0.3,0.26],[0.5,0.08],[0.55,-0.12],[0.5,-0.24]].map(p=>new T.Vector2(...p)),16);
+  return kitMerge([[horn,null,gold,2],[cap,M(0,-0.45,0),gold,1],[new T.TorusGeometry(0.22,0.08,8,14),M(0,-0.02,0),gold,1]]); }); }
+function tnyPickGeo(){ return tonyKeep('tnyPick', ()=>{ const c=new T.CylinderGeometry(0.035,0.1,1.75,8); c.translate(0,0.78,0); return kitMerge([[c,null,dbLin('#f7e6ba'),0]]); }); }
+
+/* ---- THE SHADES: the first cut's shape (TONY_SH: a visor a little off the head, wrapped to the temples), given a thickness and two arms
+   that run back along the head. Parked, they are pushed up against the front of the hair, tipped back. */
+const TNY_SH={ up:new T.Vector3(0,HEAD_CY+3.05,3.45), A:0.5 };
+function tnyShell(at, NU, NV, th, uvOf){   // a sheet with a thickness: its front, its back, and the edge between them
+  const pos=[], nor=[], uv=[], idx=[], P=[], N=[]; for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const [p,n]=at(j/NU,i/NV); P.push(p); N.push(n); }
+  const put=(p,n,u)=>{ pos.push(...p); nor.push(...n); uv.push(...u); return pos.length/3-1; }, off=[9,9], W=NU+1, back=(p,n)=>p.map((v,k)=>v-n[k]*th);
+  for(let k=0;k<P.length;k++) put(P[k],N[k],uvOf ? uvOf((k%W)/NU,Math.floor(k/W)/NV) : off);
+  const b0=P.length; for(let k=0;k<P.length;k++) put(back(P[k],N[k]),N[k].map(v=>-v),off);
+  for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*W+j, b=a+1, c=a+W, d=c+1; idx.push(a,b,c, b,d,c, b0+a,b0+c,b0+b, b0+b,b0+c,b0+d); }
+  const rim=[]; for(let j=0;j<=NU;j++) rim.push(j); for(let i=1;i<=NV;i++) rim.push(i*W+NU); for(let j=NU-1;j>=0;j--) rim.push(NV*W+j); for(let i=NV-1;i>=0;i--) rim.push(i*W);
+  const mid=[0,1,2].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length);
+  for(let k=0;k+1<rim.length;k++){ const a=rim[k], b=rim[k+1], p=P[a], q=P[b], t=q.map((v,i)=>v-p[i]), n=N[a]; let e=[t[1]*n[2]-t[2]*n[1], t[2]*n[0]-t[0]*n[2], t[0]*n[1]-t[1]*n[0]]; const l=Math.hypot(...e)||1; e=e.map(v=>v/l);
+    const A=put(p,e,off), B=put(q,e,off), C2=put(back(p,n),e,off), D=put(back(q,N[b]),e,off); idx.push(A,C2,B, B,C2,D); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); return g; }
+function tnyShadesGeo(){ return tonyKeep('tnyShades', ()=>{ const S=TONY_SH, w=dbLin('#fdfcf8'), lift=(y,be)=>{ const p=S.at(y,be), n=S.nr(p); return [[p[0],HEAD_CY+p[1],p[2]],n]; };
+  const front=tnyShell((a,v)=>{ const u=a*2-1, hh=0.97*(1-0.5*Math.pow(Math.abs(u),2.2)); return lift(S.yc+(2*v-1)*hh, u*S.W); }, 30, 6, 0.24, (a,v)=>[a*2-1,v]), items=[[front,null,w,4]];
+  for(const s of [1,-1]) items.push([tnyShell((a,v)=>{ const be=s*(S.W-0.05+(s>0?a:1-a)*0.95), k=Math.abs(Math.abs(be)-S.W+0.05)/0.95; return lift(S.yc+0.12*k+(2*v-1)*(0.24-0.08*k), be); }, 8, 1, 0.16), null, w, 0]);
+  return kitMerge(items); }); }
+function tnyShadesPose(o, s){ const a=-TNY_SH.A*(1-s), k=Math.sin(Math.PI*Math.max(0,Math.min(1,s)));
+  o.quaternion.setFromAxisAngle(_tonyX, a); _tonyV.copy(TNY_SH.up).lerp(TONY_SH.c0, s); _tonyV.y+=0.3*k; _tonyV.z+=0.6*k;   // (out round the brow on the way)
+  o.position.copy(_tonyV).sub(_tonyW.copy(TONY_SH.c0).applyQuaternion(o.quaternion)); }
+
+/* ---- THE NAME: four channel letters on the back of the chain, one mesh, in a group that rides the spine at TNY_N.z. Each stands on the
+   slope of his back at its own angle off the top, its head to the chain and its face to the road behind; the outer two fan
+   out as the shoulders do. aL: which letter; aLc, aLn: its middle and the way it faces (a letter hops along it). */
+const TNY_N={ z:-5.5, zt:-4.62, zb:-6.35, th:[0.98,0.33,-0.33,-0.98], sc:1.06, d:0.34, lift:[0.62,0.44] };
+function tnyLetterShapes(){ const poly=a=>{ const s=new T.Shape(); a.forEach((p,i)=>i ? s.lineTo(p[0],p[1]) : s.moveTo(p[0],p[1])); s.closePath(); return s; };
+  const O=new T.Shape(); O.absellipse(0,0,0.66,0.9,0,Math.PI*2,false); { const h=new T.Path(); h.absellipse(0,0,0.13,0.36,0,Math.PI*2,true); O.holes.push(h); }
+  return [ poly([[-0.66,0.33],[-0.27,0.33],[-0.27,-0.9],[0.27,-0.9],[0.27,0.33],[0.66,0.33],[0.66,0.88],[-0.66,0.88]]), O,
+    poly([[-0.64,-0.9],[-0.13,-0.9],[-0.13,-0.12],[0.14,-0.9],[0.64,-0.9],[0.64,0.88],[0.13,0.88],[0.13,0.1],[-0.14,0.88],[-0.64,0.88]]),
+    poly([[-0.27,-0.9],[0.27,-0.9],[0.27,-0.12],[0.74,0.88],[0.19,0.88],[0,0.44],[-0.19,0.88],[-0.74,0.88],[-0.27,-0.12]]) ]; }
+function tnyNameGeo(FK){ return tonyKeep('tnyName', ()=>{ const items=[], aL=[], aLc=[], aLn=[], N=TNY_N, gold=dbLin('#ffc935');
+  tnyLetterShapes().forEach((sh,i)=>{ const g=new T.ExtrudeGeometry(sh,{ depth:N.d, bevelEnabled:true, bevelThickness:0.07, bevelSize:0.05, bevelOffset:-0.01, bevelSegments:2, curveSegments:14 }), p=g.attributes.position, n=g.attributes.normal, uv=g.attributes.uv, kk=[];
+    for(let v=0;v<p.count;v++){ uv.setXY(v,p.getX(v),p.getY(v)); kk.push(n.getZ(v)>0.99 && p.getZ(v)>N.d ? 5 : 1); }
+    const at=(z,l)=>{ const r=flowR(z,FK), t=N.th[i]; return new T.Vector3((r[0]+l)*Math.sin(t),(r[1]+l)*Math.cos(t),z-N.z); }, a=at(N.zt,N.lift[0]), b=at(N.zb,N.lift[1]), u=a.clone().sub(b).normalize(), o=new T.Vector3(Math.sin(N.th[i]),Math.cos(N.th[i]),0), x=new T.Vector3().crossVectors(u,o).normalize(), nn=new T.Vector3().crossVectors(x,u).normalize(), c=a.add(b).multiplyScalar(0.5);
+    const m=new T.Matrix4().makeBasis(x,u,nn).scale(new T.Vector3(N.sc,N.sc,N.sc)).setPosition(c), ring=new T.TorusGeometry(0.17,0.06,6,12); ring.rotateY(Math.PI/2);
+    const put=(G,mm,k)=>{ items.push([G,mm,gold,k]); for(let v=0;v<G.attributes.position.count;v++){ aL.push(i); aLc.push(c.x,c.y,c.z); aLn.push(nn.x,nn.y,nn.z); } }; put(g,m,kk); put(ring,m.clone().multiply(new T.Matrix4().makeTranslation(0,1.02,0.18)),1); });
+  // (kitMerge takes one kind an item: the letters' own, face by face, are laid in after)
+  const G=kitMerge(items.map(q=>[q[0],q[1],q[2],0])), K=G.attributes.aK; let v0=0; for(const [g,,,k] of items){ const n=g.attributes.position.count; for(let v=0;v<n;v++) K.setX(v0+v, Array.isArray(k) ? k[v] : k); v0+=n; }
+  G.setAttribute('aL',new T.Float32BufferAttribute(aL,1)); G.setAttribute('aLc',new T.Float32BufferAttribute(aLc,3)); G.setAttribute('aLn',new T.Float32BufferAttribute(aLn,3)); return G; }); }
+
+/* ---- THE ARM: a hose along a bend with a bicep in it, a tribal band round that (kind 3, uv.y along the arm), a fat gold bracelet, a
+   toon fist with a ring on it. Poses from the shoulder (TNY_ARM.a0, the armhole): [pump height, the fist, the elbow's pull]. */
+const TNY_ARM={ a0:[-1.75,HEAD_CY+0.15,-4.55], r:0.56, k:[[-1,[-1.9,-2.7,0.3],[-2.7,-1.0,0.0]], [-0.35,[-2.7,1.2,0.5],[-3.5,-1.7,0.1]], [0.6,[-2.4,5.2,0.6],[-3.4,1.7,-0.3]], [1,[-1.9,7.1,1.0],[-2.8,3.3,-0.5]]] };
+function tnyArmGeo(tan){ return tonyKeep('tnyArm', ()=>{ const items=[], aT=[], gold=dbLin('#ffc935'), M=(x,y,z,s)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion(),new T.Vector3(s||1,s||1,s||1));
+  const add=(g,m,c,t,k)=>{ items.push([g,m,c,k]); const n=g.attributes.position.count; for(let i=0;i<n;i++) aT.push(typeof t==='function' ? t(i) : t); };
+  const tube=new T.CylinderGeometry(1,1,1,14,16,true), p=tube.attributes.position, uv=tube.attributes.uv, ty=[]; for(let i=0;i<p.count;i++){ const t=p.getY(i)+0.5, r=0.98+0.42*Math.exp(-Math.pow((t-0.3)/0.17,2))+0.14*Math.exp(-Math.pow((t-0.68)/0.14,2))-0.14*tnySm(0.8,1,t); ty.push(t); uv.setY(i,t); p.setXYZ(i,p.getX(i)*r,0,p.getZ(i)*r); }
+  add(tube,null,tan,i=>ty[i],3);
+  const ring=new T.TorusGeometry(1.1,0.4,8,18); ring.rotateX(Math.PI/2); add(ring,null,gold,0.86,1);
+  const sz=1.7; toonHandAdd((g,m,c)=>{ const q=g.attributes.uv; if(q) for(let i=0;i<q.count;i++) q.setXY(i,0,1); add(g,m,c,1,3); }, {pose:'fist', size:sz}, tan, null, M(0,0.2-0.62*sz,0));
+  const g=kitMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),12); return g; }); }
+// THE SUNBURST off the fist as a punch lands: flat wedges, pink and gold, thrown outward and thinning to nothing. It faces the camera and
+// sits a little behind the hand
+function tnyBurstMat(){ return new T.ShaderMaterial({ uniforms:{ uK:{value:new T.Vector2(0,1)} }, transparent:true, depthWrite:false, fog:false, extensions:{derivatives:true},
+  vertexShader:'uniform vec2 uK; varying vec2 vQ; void main(){ vQ=position.xy*2.0; vec4 m=modelViewMatrix*vec4(0.0,0.0,0.0,1.0); float s=length(modelViewMatrix[0].xyz); m.xy+=position.xy*uK.y*s; m.z-=1.3*s; gl_Position=projectionMatrix*m; }',
+  fragmentShader:`uniform vec2 uK; varying vec2 vQ; void main(){ float t=uK.x, r=length(vQ), a=atan(vQ.y,vQ.x)*2.2282, i=floor(a+0.5), odd=mod(abs(i),2.0), f=abs(a-i);
+    float r0=0.2+0.62*t, r1=(0.52+0.48*sqrt(t))*(odd>0.5?0.72:1.0), w=0.34*(1.0-t)*(odd>0.5?0.8:1.0)*smoothstep(r1,r0,r), fw=fwidth(a)*0.8; if(fw>0.4) fw=0.02; float dr=fwidth(r)*0.8;
+    float al=(1.0-smoothstep(w-fw,w+fw,f))*smoothstep(r0-dr,r0+dr,r)*(1.0-smoothstep(r1-dr,r1+dr,r)); if(al<0.01) discard;
+    gl_FragColor=vec4(mix(${tonyV3('#ffd23c')}*1.35,${tonyV3('#ff2d86')}*1.3,odd)+vec3(0.5)*(1.0-t)*(1.0-t),al); }` }); }
+
+function tnyDress(g, K, X){
+  const ud=g.userData, rig=X.rig, S=X.S, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K }, tan=X.skin.clone().convertSRGBToLinear().multiplyScalar(0.96), GL=X.cel.uTnGl;
+  // his halo: softer, and drawn from behind all of him (the hair stands further off him than the halo is deep: Ray Yazzie's fix)
+  const g0=ud.glow ? ud.glow.material.color.clone().multiplyScalar(0.75) : null;
+  if(ud.glow){ ud.glow.material.color.copy(g0); const gl=ud.glow, _p=new T.Vector3(), _c=new T.Vector3();
+    gl.onBeforeRender=(r, sc, cam)=>{ const m=gl.matrixWorld.elements, sx=Math.hypot(m[0],m[1],m[2]); _p.set(m[12],m[13],m[14]); _c.setFromMatrixPosition(cam.matrixWorld); const d=_p.distanceTo(_c); if(!(d>1e-3)) return;
+      const k=(d+0.9*sx)/d; _p.sub(_c).multiplyScalar(k).add(_c); for(let j=0;j<11;j++) if(j%4!==3) m[j]*=k; m[12]=_p.x; m[13]=_p.y; m[14]=_p.z; }; }
+  { const tu=rig.children.find(o=>o.name==='neo-tuft'); if(tu) tu.material=dbShader(TNY_HAIR_VS, TNY_HAIR_FS, { uFlex:S.HU.uFlex, uFlexRoot:S.HU.uFlexRoot, uTnGl:GL }, { vertexColors:true }); }
+  const shades=new T.Mesh(tnyShadesGeo(), tnyMat(GL,{TONY_LENS:''})); shades.name='tny-shades'; rig.add(shades); tnyShadesPose(shades,0);
+  const pick=new T.Mesh(tnyPickGeo(), tnyMat(GL)); pick.name='tny-pick'; rig.add(pick);
+  const rigB=new T.Group(); rigB.name='tny-body-rig'; g.add(rigB); S.rigB=rigB;   // (squashes with the head, does not turn with the face)
+  const SQ={ uNeoSq:X.UH.uNeoSq, uNeoRd:X.UH.uNeoRd }, SW={ value:new T.Vector3() };
+  const chain=new T.Mesh(tnyChainGeo(FK), tnyMat(GL,{TONY_SQ:'', TONY_HANG:''}, Object.assign({ uSw:SW, uWind:{value:0} },SQ))); chain.name='tny-chain'; chain.frustumCulled=false; g.add(chain);
+  const a=tonyChainPath(FK,TNY_CHAIN), b=tonyChainPath(FK,Object.assign({},TNY_CHAIN,TNY_CHAIN.alt)), low={ low:a.low, drop:a.drop, lowA:b.low, dropA:b.drop };
+  const pend=new T.Group(); pend.name='tny-horn'; pend.add(new T.Mesh(tnyHornGeo(), tnyMat(GL))); rigB.add(pend); pend.userData.hangSwing=true; (ud.hang=ud.hang||[]).push(pend);   // (a loser's charm rests on the road, not in it: hangLift)
+  const LIT={ value:new T.Vector4() }, HOP={ value:new T.Vector4() }, RUN={ value:0 };
+  const TU=Object.assign({ uInk:{value:dbLin(DB_INK)}, uTnGl:GL, uLit:LIT, uFl:{value:0} },SQ), tank=new T.Mesh(tnyTankGeo(FK), dbShader(TNY_TANK_VS, TNY_TANK_FS, TU, { side:T.DoubleSide })); tank.name='tny-tank'; tank.frustumCulled=false; g.add(bodyPart(tank));
+  const ng=new T.Group(); ng.name='tny-name-rig'; ng.position.set(0,HEAD_CY,TNY_N.z); g.add(bodyPart(ng)); if(ud.flow) flowRide(g, ng, TNY_N.z);
+  const name=new T.Mesh(tnyNameGeo(FK), tnyMat(GL,{TNY_SIGN:''},{ uLit:LIT, uHop:HOP, uRun:RUN })); name.name='tny-name'; name.frustumCulled=false; ng.add(name);
+  const AU=kitArmUniforms(); AU.uA0.value.set(...TNY_ARM.a0); const arm=new T.Mesh(tnyArmGeo(tan), tnyMat(GL,{TONY_BEND:''},AU)); arm.name='tny-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
+  const plane=tonyKeep('ting', ()=>new T.PlaneGeometry(1,1)), ting=new T.Mesh(plane, tonyTingMat()); ting.name='tny-ting'; ting.visible=false; ting.renderOrder=2; rig.add(ting);
+  const burst=new T.Mesh(plane, tnyBurstMat()); burst.name='tny-burst'; burst.visible=false; burst.frustumCulled=false; burst.renderOrder=2; rigB.add(burst);
+  const fist=new T.Object3D(); rigB.add(fist); ud.motionProbes.push(['fist',fist,'pos'],['shades',shades,'pos'],['horn',pend,'pos'],['name',ng,'pos']);
+  let rs=52711; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
+  S.tny={ turnU:X.cel.uTnTurn, GL:GL.value, shades, pick, chain, pend, low, SW:SW.value, tank, TU, name, LIT:LIT.value, HOP:HOP.value, RUN, arm, AU, ting, burst, fist, glow:ud.glow||null, g0, nr,
+    L:{lvl:0, ph:0, dim:0, wave:-1, sec:null}, sec:null, secN:null, secB:0, pBar:null, sync:0, lvl:0.55, run:0, fl:0, hitT:-9, pTake:-9, buzz:0,
+    sh:0, shV:0, sh0:0, sh0V:0, shHold:-9, pSh:0, landT:1e9, pCur:'rest', tingS:-9, aS:1e9, aE:-1e9, act:false, g2:1, lastQ:null, sfxP:null, bstT:-9, bstK:1, dip:0 };
+  tnyTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });   // (posed before its first frame)
+}
+// his own record's light, section by section (Gold Chain Tarantella has no light score of its own): how lit the name is
+const TNY_REC={ intro:0.45, groove:0.7, verse:0.55, build:0.85, chorus:1.15, taran:0.9, verse2:0.6, brk:0.2, chorus2:1.25, modch:1.3, outro:0.7 };
+const tnyHopF=t=>t<-0.14||t>1.6 ? 0 : t<0 ? tnySm(-0.14,0,t) : Math.exp(-t*4.2)*Math.cos(t*9);   // a letter struck: at its highest ON its beat, then a springy settle
+const _tnyA=new T.Vector3(), _tnyB=new T.Vector3(), _tnyC=new T.Color();
+function tnyTick(o, R, now, dt, S, C, q){
+  const D=S.tny; if(!D) return;
+  const ud=o.userData, P=!!q.portrait, B=C.beats, x=B+(C.k||0), b4=((x%4)+4)%4, bf=x-Math.floor(x), bar=Math.floor(x/4), I=DBF_I, F=S.F, k=NEO.k, E=S.ev||{}, cur=S.cur, rate=Math.max(0.3,C.rate||2), spd=q.spd||0;
+  const lost=!P && (!!q.lost || cur==='lose'), win=!P && !lost && !!(q.fin||q.celeb), boost=!P && (R.boostT||0)>0, kick=P ? 0 : Math.exp(-bf*3.4);
+  D.turnU.value=S.phi||0;
+  // ---- the shades: down for a boost (and a moment after), and for every other pair of bars of a win; a hit knocks them back up
+  if(boost) D.shHold=now+0.45;
+  const shT=cur==='shades'||cur==='pump' ? 1 : q.spin||P||lost ? 0 : (now<D.shHold || (S.dance>0.5 && cur==='win' && (bar>>1)%2===0) || (q.idle && bar%8>=6)) ? 1 : 0;
+  if(P){ D.sh=D.sh0=shT; D.shV=D.sh0V=0; } else { dbSpring(D,'sh0','sh0V',shT,26,1,dt); dbSpring(D,'sh','shV',D.sh0,17,0.5,dt); }   // (two springs in a row: each switch starts without a corner; the second lands them with a bounce)
+  tnyShadesPose(D.shades, D.sh);
+  if(shT && !D.pSh) D.landT=now+0.18; D.pSh=shT;
+  D.shades.material.uniforms.uGl.value=P || now<D.landT ? 0 : 3*Math.exp(-6*(now-D.landT));
+  { const f=1-0.3*ldClamp(D.sh,0,1), ea=S.FU.uEA.value; for(let i=0;i<2;i++){ ea[i*4+2]*=f; ea[i*4+3]*=f; } }   // (the eyes draw in behind the lenses)
+  // a star off the shades' corner as they land, and off the veneers as a win's grin arrives
+  if(cur!==D.pCur){ if(cur==='win' && !P) D.tingS=now+0.12; D.pCur=cur; }
+  { const t=(now-D.tingS)/0.5, on=!P && t>0 && t<1, e=on ? Math.pow(Math.sin(Math.PI*t),0.8) : 0, W=F[I.mW]; D.ting.visible=on;
+    if(on){ const px=0.45*W*k, py=HEAD_CY+(DB_MOUTH.y+F[I.mC]*0.3+F[I.mS]*0.15+0.1)*k; D.ting.position.set(px,py,headSurfZ(px,py)+0.4); D.ting.scale.setScalar(2.6*e); D.ting.rotation.z=1.2*t; D.ting.material.uniforms.uK.value=e; } }
+  // ---- the toothpick: in the high corner of the mouth, wherever the mouth takes it; it rolls with the bob
+  { const W=F[I.mW]*(1-0.25*ldClamp(F[I.mR],0,1)), px=(W-0.04)*k, py=HEAD_CY+(DB_MOUTH.y+F[I.mC]*0.5+F[I.mS]*0.34)*k;
+    D.pick.position.set(px,py,headSurfZ(px,py)-0.05); D.pick.rotation.set(1.0+0.5*S.tp,0,-0.95-0.35*S.tp+0.1*Math.cos(Math.PI*B)); }
+  // ---- the chain and the horn swing on the tuft's springs, and wind in as he looks back
+  { const a=2.0*S.ty+0.09*Math.cos(Math.PI*B), sx=0.8*Math.sin(a), sz=0.3*S.tp, w=S.rd||0, L=D.low, d=L.drop+(L.dropA-L.drop)*w; D.SW.set(sx,0,sz); D.chain.material.uniforms.uWind.value=w;
+    D.pend.position.copy(L.low).lerp(L.lowA,w); D.pend.position.x+=sx*d; D.pend.position.y+=Math.abs(sx)*0.14*d-0.18; D.pend.position.z+=sz*d+0.05; D.pend.rotation.set(-0.5*S.tp,0,a); }
+  // ---- HIS LIGHT: how lit, dark, an accent. A record that says what its light is, his own by its sections, or the plain beat clock
+  if((E.takeT||-9)!==D.pTake){ D.pTake=E.takeT||-9; if(!P && now-D.pTake<0.2) D.hitT=now; }
+  let lvl=0.6, dim=0, wv=-1; const newBar=bar!==D.pBar; D.pBar=bar; D.sync=0;
+  if(!P){ const h=C.src==='station' ? C.h : null, sg=h && h.song && typeof h.song.lights==='function' ? h.song : null;
+    if(sg){ const L=sg.lights(bar,b4,D.L); if(L && L.lvl===L.lvl){ lvl=L.lvl; dim=L.dim||0; wv=L.wave==null ? -1 : L.wave; D.sync=1; } }
+    else if(h && typeof producedStations!=='undefined' && h===producedStations.goldChain){ if(newBar && h.sectionId!==D.sec){ D.sec=h.sectionId; D.secB=bar; }   // (the scheduler loads a section a moment early: it is taken up on the bar line)
+      const e=TNY_REC[D.sec]; if(e!=null){ const u=bar-D.secB+b4/4; lvl=D.sec==='build' ? 0.4+0.14*u : e; if(D.sec==='brk') dim=u>7.75 ? 1 : 0.35; if(e>1 && u<0.5) wv=b4; D.sync=2; } } }
+  const blaze=P ? cur==='blaze' : win || boost || lvl>=1;
+  D.fl=P ? 0 : Math.max(0,D.fl-dt*3.6); const acc=wv>=0 && wv<1.5 ? Math.exp(-wv*2.5) : 0, two=((bar%2)+2)%2, ht=now-D.hitT, short=!P && ht>=0 && ht<2.6;
+  if(!P){ D.buzz=D.buzz*0.6+0.4*(D.nr()<0.45 ? 1 : 0); if(blaze) D.run+=dt*rate*0.25; }
+  for(let i=0;i<4;i++){ let v, hop=0; const t=b4-i;
+    if(P) v=cur==='dark'||cur==='lose' ? 0 : blaze ? 1.25 : 0.8;
+    else if(blaze){ v=0.8+0.6*kick; hop=0.45*tnyHopF(((bf-i*0.12)+1)%1); }                                    // the whole name, and a wave through it
+    else { if(two===0){ v=t>=0 ? 0.6+0.85*Math.exp(-t*3) : 0.06; hop=tnyHopF(t); } else { v=0.16+1.15*kick; hop=0.4*tnyHopF(bf); }   // spelled a letter a beat; then flashed whole, twice
+      v*=Math.min(1,0.35+lvl); }
+    v=v*(1-dim)+0.9*D.fl+0.5*acc; hop+=0.85*D.fl+0.5*acc;
+    if(short){ const j=(ht*7+i*1.7)%1; v=(i===2 && ht<2.25 ? 0 : v)*(ht<0.25 ? 0 : ht<1.5 ? (D.buzz>0.5 ? 0.9 : 0.12) : 1)+(i===2 && ht>2.25 ? 1.2 : 0); hop+=0.5*Math.exp(-ht*3)*Math.sin(ht*30+i*2); }   // shorted: the N goes, the rest stutter, and it strikes again
+    if(lost){ v=i===0 ? 0.12+0.3*D.buzz : 0; hop=i===0 ? 0 : 0; }                                               // beaten: the T, buzzing
+    D.LIT.setComponent(i,v); D.HOP.setComponent(i,hop); }
+  D.RUN.value=blaze && !P ? 0.002+(D.run%1) : 0;
+  D.lvl=lost ? 0.08 : short ? 0.3 : blaze ? Math.max(1.1,lvl) : lvl;
+  D.GL.set(P ? (cur==='dark' ? 0 : 0.7) : D.lvl, P ? 0.3 : bf*1.3-0.05, lost ? 0.8 : dim, P ? 0 : ldClamp(D.fl+0.6*acc,0,1.2));
+  D.TU.uFl.value=P ? 0 : 0.05*kick+0.16*ldClamp(S.sp||0,0,1)+0.12*D.fl;
+  D.chain.material.uniforms.uGl.value=P ? 0 : 0.7*kick+0.8*D.fl;
+  if(D.glow){ const w=P ? 0 : ldClamp(0.5*D.fl+0.3*acc,0,0.7); D.glow.material.color.copy(D.g0).lerp(_tnyC.setRGB(1,0.25,0.5),w); }
+  /* ---- the pump. The first cut's timing, whole: a list of punch times and every pose a function of them, so each punch peaks ON its
+     beat (the drops of his own record, by gjSchedule; the beat clock while he has something to pump about). What is new is
+     the weight: the whole of him sinks into the wind-up and comes up under the fist, and the landing is a drop. */
+  const fp=gjSchedule(ud,R,now), A=TNY_ARM, U=D.AU, AL=!P && S.act ? S.act.cur : null, dr=AL && AL.name==='tnyDrop' && AL.out==null ? AL.t0+4*(AL.tempo||1)/rate : 0;
+  let N=null, Q=null; for(const t of fp.pk){ if(t>now){ N=t; break; } Q=t; }
+  let act=!P && C.rate>0.2 && ((win && cur!=='lose') || cur==='pass' || cur==='fire' || (q.idle && Math.floor((x+0.5)/4)%4===3));
+  if(dr) act=now>dr-0.34;   // (the drop: nothing at all through the build, then the first one lands on it)
+  if(act!==D.act){ D.act=act; if(act){ D.aS=now; D.aE=Infinity; } else D.aE=now; }
+  if(fp.e<0.03) D.g2=C.rate>2.4 ? 2 : 1;
+  if(C.rate>0.2 && !P){ const nq=Math.floor(x/D.g2)*D.g2, tq=now-(x-nq)/C.rate, tp=now+(nq+D.g2-x)/C.rate;
+    if(tq>=D.aS+0.12 && tq<=D.aE+0.02 && (Q==null || tq>Q)) Q=tq;
+    if(act && tp>=D.aS+0.12 && (N==null || tp<N)) N=tp; }
+  const sQ=Q!=null ? now-Q : 9, gap=(N!=null && Q!=null) ? N-Q : 1, low=gap>GJ_LOW && gap<GJ_LMAX, W=low ? GJ_RISE : Math.min(0.3,gap*0.6), PD=0.07;
+  let hh=0.6, wind=0;
+  if(N!=null && now>=N-W){ const h0=low ? GJ_REST : Q!=null ? gjSettle(N-W-Q) : 0.6;
+    if(now<N-PD){ const t=(now-(N-W))/(W-PD); wind=t*t*(3-2*t); hh=h0+(-0.35-h0)*wind; } else { const t=(now-(N-PD))/PD; wind=1-t; hh=-0.35+1.35*t*t; } }
+  else if(Q!=null){ hh=gjSettle(sQ); if(low){ const t=ldClamp((sQ-0.5)/0.4,0,1); hh+=(GJ_REST-hh)*t*t*(3-2*t); } }
+  const want=(N!=null && N-now<W+0.3) || sQ<0.5 || low;
+  if(P){ fp.e=cur==='pump' ? 1 : 0; fp.ev=0; hh=1; }
+  else for(let n=Math.max(1,Math.ceil(dt/0.016)),i=0;i<n;i++){ const st=dt/n; fp.ev+=((want?1:0)-fp.e)*260*st-fp.ev*(want?20:30)*st; fp.e=Math.max(0,fp.e+fp.ev*st); }
+  const e=Math.min(1.15,fp.e), e1=Math.min(1,e), on=D.arm.visible=e>0.02;
+  { const K=A.k; let i=0; while(i<K.length-2 && hh>=K[i+1][0]) i++; const t=Math.max(0,(hh-K[i][0])/(K[i+1][0]-K[i][0]));
+    for(let c=0;c<3;c++){ _tnyA.setComponent(c,(K[i][1][c]+(K[i+1][1][c]-K[i][1][c])*t)*e1); _tnyB.setComponent(c,(K[i][2][c]+(K[i+1][2][c]-K[i][2][c])*Math.min(1,t))*e1); }
+    U.uA2.value.copy(U.uA0.value).add(_tnyA); U.uA1.value.copy(U.uA0.value).add(_tnyB); U.uAr.value=A.r*(0.25+0.75*e); }
+  U.uAq.value=Q!=null && sQ<0.1 && wind===0 ? 1.2*Math.sin(Math.PI*sQ/0.1) : 0;
+  _tnyA.copy(U.uA1.value).sub(U.uA0.value); _tnyB.copy(U.uA2.value).sub(U.uA1.value); _tnyA.cross(_tnyB); if(_tnyA.lengthSq()>1e-6) U.uAn.value.copy(_tnyA.normalize());
+  D.fist.position.copy(U.uA2.value);
+  if(!P && on) o.position.y+=e1*(-0.7*wind+0.75*Math.exp(-sQ*7)*Math.cos(sQ*13)*(wind>0 ? 0 : 1));   // (the weight: down into it, up under it. syncObjects re-places him every frame)
+  if(N!=null && (D.sfxP==null || Math.abs(N-D.sfxP)>0.08) && N-now<0.12 && R.you && !P && typeof SFX!=='undefined' && SFX.punch && on){ D.sfxP=N;
+    SFX.punch(fp.pk.includes(N) ? 1 : 0.55, N-now-(typeof actx!=='undefined' && actx ? (actx.outputLatency||actx.baseLatency||0) : 0)); }
+  if(Q!==D.lastQ){ if(Q!=null && sQ<0.1 && !P && on){ const first=D.lastQ==null || Q-D.lastQ>1.2 || dr>0 || fp.pk.includes(Q); D.fl=first ? 1 : 0.6; D.bstT=now; D.bstK=first ? 1 : 0.62; S.flickT=now;
+      if(R.you && first && typeof luxRipple==='function') luxRipple(D.fist.getWorldPosition(_tnyB),0.4,1.2); }   // the first punch of a run goes through the picture
+    D.lastQ=Q; }
+  { const t=(now-D.bstT)/0.34, b=!P && on && t>=0 && t<1; D.burst.visible=b; if(b){ D.burst.position.copy(D.fist.position); D.burst.material.uniforms.uK.value.set(t,13*D.bstK); } }
+}
+const TNY=Object.assign({}, NEO, { skin:[25,0.66,0.52], tuftCol:'#20110b', browL:0.72, browTh:0.15, flexK:0.42, ev:TNY_EV, list:TNY_LIST,
+  // his manner (THE NEO ACTOR): the boardwalk king. Struts and preens while he waits, and works the drop; the chin goes up at whoever he
+  // passes, for a lap and for an item; offended when he is passed. A win is the drop, over and over
+  act:Object.assign({}, NEO_MANNERS.tony, { amp:1.05, carry:{hp:-0.07, hr:0.02}, idle:{strut:2, tnyDrop:1.6, tnyUp:1.4, preen:1.2, limber:0.5}, cruise:{strut:2, tnyUp:1.2, groove:1},
+    on:{ pass:['tnyUp'], passed:['no','rage'], hit:['rage'], lap:['tnyUp'], item:['tnyUp'], win:['tnyDrop','strut','shimmy'], lose:['sulk','sigh'] }, show:['tnyDrop','tnyUp','strut','preen'] }),
+  face:{ sknS:'#7a3814', wht:'#ffffff', whtS:'#e6dad8', mth:'#3a1016' },
+  paint:tnyPaint, skinFx:TNY_SKIN_FX, hair:tnyHair, hairPaint:tnyHairPaint, dress:tnyDress, tick:tnyTick });
+function dressTonyNew(g, K){
+  TNY.skinU={ uGloss:{ value:new T.Vector4(0.16,0.1,0,0) }, uTnTurn:{ value:0 }, uTnGl:{ value:new T.Vector4(0.7,0.3,0,0) } };
+  return dressNeo(g, K, TNY);
+}
+// ---- end NEO SLOT tony2 (kit) ----
 /* ============== DARIUS KING JR. (id kingJr): Darius King, redrawn on the Neo Proto template ============== *
  * Courtside royalty as a 1930s cartoon. The Neo kit under him (dressNeo: Proto's flow body, Sammy's cel light, Dash's face
  * and beat, the look back), and on it everything that makes him the King:
@@ -110289,7 +110786,7 @@ function makeCellBuild(hue, typeId){
   } else if(typeId === 'neoProto'){
     tailTextured = dressNeoProto(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Proto as a 1930s cartoon (NEO PROTO)
   } else if(typeId === 'tonyGuido'){
-    tailTextured = dressTonyGuido(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Guido Tony on the Neo Proto template (TONY THE GUIDO)
+    tailTextured = (TONY_NEW ? dressTonyNew : dressTonyGuido)(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Guido Tony on the Neo Proto template (TONY THE GUIDO)
   } else if(typeId === 'kingJr'){
     tailTextured = dressKingJr(g, {head, eyeMat, eyeL, eyeR, pupilL, pupilR, GL, GR, EYE_R, mouth, tailMesh});   // Darius King on the Neo Proto template (DARIUS KING JR.)
   } else if(typeId === 'chadJr'){
@@ -111321,6 +111818,11 @@ const SEL_VARIANTS=new Set(['guidoFluid','punkFluid','voxel','kingVox','wire','d
 // the menus' order (the select grid, its 3D roster, the home's racer strip, the racer numbers): the Neo racers first, in the order
 // they were made (the four built before the registry, then every kit that registers in NEO_KITS); then the base racers, the
 // variants and the locked ones; and Neo Proto, the template they were all drawn from, at the back
+// ---- NEO SLOT tony2 (roster) ----
+if(TONY_NEW){   // (the second cut's own row for the look and its line on the select screen; ?tony=0 keeps the first's)
+  NEO_LOOK.tonyGuido={react:8, zeta:0.85, turn:1.05, chin:0.3, lid:0.88, smug:1.7, smirk:0.12, wink:0.35, tilt:0.2, grump:1.3, cur:1.0, wary:0.8, blink:4.6, nod:0, ov:2.7, ovH:1.1, idle:4.6};   // chin up and in no hurry: a slow, sure look at whoever he passes, a check of the crowd behind every few seconds
+  SPERM_TYPES.find(t=>t.id==='tonyGuido').desc='The boardwalk king, drawn like a 1930s cartoon. Spray tan, frosted blowout, a Cuban link, and his name in lights across his back, because that is the side everybody sees. The shades come down when he boosts, and the fist goes up on the beat of whatever is playing.'; }
+// ---- end NEO SLOT tony2 (roster) ----
 const NEO_FRONT=new Set(['tonyGuido','kingJr','chadJr','rastaJr']);
 function selRank(t){ if(t.id==='neoProto') return 9; if(NEO_FRONT.has(t.id) || NEO_KITS[t.id]) return -1; return SEL_VARIANTS.has(t.id)?(isLocked(t)?2+(t.reward||0)/10:1):0; }
 function selOrdered(){ return SPERM_TYPES.map((t,i)=>[t,i]).sort((a,b)=>selRank(a[0])-selRank(b[0])||a[1]-b[1]).map(x=>x[0]); }
