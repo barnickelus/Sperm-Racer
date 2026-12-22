@@ -48,6 +48,19 @@
       float br=uNk.w*smoothstep(uNb.w,uNb.w+3.0,bp.z)*(1.0-smoothstep(uNb.x-2.0,uNb.x+2.0,bp.y)); bp+=hn*br; }`;
   function bdMesh(parts, o){ o=o||{}; const g=bdMerge(parts), nk=o.neck, U=nk ? {uNk:{value:o.uNk}, uNb:{value:new T.Vector4(...nk)}} : {}, k=nk ? {uniforms:U, vdecl:BD_VD, vtx:BD_VX} : {}, m=new T.Mesh(g, mat(Object.assign({key:nk?'bdn':'bd', vc:true}, k)));
     const h=new T.Mesh(hanaHullGeo(g), inkMat(Object.assign({key:nk?'bdn':'bd', inkW:o.ink||0.8}, k))); h.name='ink'; m.add(h); return m; }
+  // corners nearer each other than `c` become one, and the triangles that leave nothing of go (seen from where c is under a dot)
+  function bdThin(g, c){ const p=g.attributes.position.array, N=g.attributes.normal.array, K=g.attributes.color.array, at=new Map(), id=[], P=[], M=[], C=[];
+    for(let i=0;i<p.length;i+=3){ const k=Math.round(p[i]/c)+'_'+Math.round(p[i+1]/c)+'_'+Math.round(p[i+2]/c); let j=at.get(k); if(j===undefined) at.set(k,j=i); id.push(j); }
+    for(let t=0;t<id.length;t+=3){ const a=id[t], b=id[t+1], d=id[t+2]; if(a===b || b===d || a===d) continue; [a,b,d].forEach((j,k)=>{ const o=(t+k)*3; for(let q=0;q<3;q++){ P.push(p[j+q]); M.push(N[o+q]); C.push(K[o+q]); } }); }
+    const o=new T.BufferGeometry(); o.setAttribute('position',new T.Float32BufferAttribute(P,3)); o.setAttribute('normal',new T.Float32BufferAttribute(M,3)); o.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.dispose(); return o; }
+  // From a pier away none of the parts can be told apart, and each is a thing to draw. Whatever stands together (roots, each in
+  // `home`) becomes one drawing beyond R, made as they happen to stand, and themselves again nearer. True when far.
+  function bdFar(home, key, roots, d, R){ const S=home.userData, L=S.far=S.far||{}, was=L[key]; if(d<=(was ? R*0.92 : R)){ if(was){ home.remove(was); was.geometry.dispose(); was.children[0].geometry.dispose(); L[key]=null; for(const r of roots) r.visible=true; } return false; }
+    if(was) return true; home.updateMatrixWorld(true); const inv=new T.Matrix4().copy(home.matrixWorld).invert(), P=[];
+    for(const r of roots) r.traverseVisible(o=>{ if(!o.isMesh || o.isInstancedMesh || o.name==='ink' || !o.geometry.attributes.normal || o.material.transparent) return; const m=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld); let g=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      if(m.determinant()<0) for(const a of Object.values(g.attributes)) for(let i=0;i+2<a.count;i+=3) for(let c=0;c<a.itemSize;c++){ const u=a.array[(i+1)*a.itemSize+c]; a.array[(i+1)*a.itemSize+c]=a.array[(i+2)*a.itemSize+c]; a.array[(i+2)*a.itemSize+c]=u; }   // (mirrored)
+      P.push([g, m, g.attributes.color || !o.material.color ? null : o.material.color.clone().convertLinearToSRGB().getHex()]); });
+    if(!P.length) return false; const g=bdThin(bdMerge(P), 0.95), m=bdMesh([[g]],{ink:0.8}); m.name='far-'+key; home.add(m); for(const r of roots) r.visible=false; L[key]=m; return true; }
 
   // ---- a wing folded along the side, in its rows ----
   function bdFold(s, P){ const L=P.L, h=P.h, G=[], row=(n,z0,z1,y0,y1,len,w,x,c,tip,p0,p1)=>{ for(let i=0;i<n;i++){ const f=n>1 ? i/(n-1) : 0; G.push([bdLeaf(len*(0.92+0.16*Math.sin(f*3)), w, typeof c==='function' ? c(i) : c, tip), bwM(s*(x-0.5*f*f),y0+(y1-y0)*f,z0+(z1-z0)*f, 1,1,1, 0,0,0).multiply(new T.Matrix4().makeRotationY(-s*0.05)).multiply(new T.Matrix4().makeRotationX(p0+(p1-p0)*f)).multiply(new T.Matrix4().makeRotationZ(Math.PI/2-s*0.24*(f-0.2)))]); } };

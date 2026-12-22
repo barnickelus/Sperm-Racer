@@ -982,8 +982,9 @@
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=NOW() ? 0 : 1; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
-      fines[kind]=personGeo(kind, false, true); fineHulls[kind]=hanaHullGeo(personGeo(kind, true, true)); }
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
+      fines[kind]=personGeo(kind, false, true); fineHulls[kind]=hanaHullGeo(personGeo(kind, true, true));
+      thins[kind]=pplThin(geos[kind], 0.8); thinHulls[kind]=pplThin(hulls[kind], 0.95); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
@@ -1005,9 +1006,10 @@
       for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr','aAct','aAim']) hg.setAttribute(a, g.getAttribute(a));
       hg.instanceCount=n; hg.boundingSphere=g.boundingSphere.clone();
       // the same people again in the fine figure, for whoever is near the lens: a row is drawn in one or the other
-      const near=[fines[kind],fineHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
-        for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; });
-      crowdView.bind(list,g,hg,near[0],near[1]);
+      const [nr0,nr1,fr0,fr1]=[fines[kind],fineHulls[kind],thins[kind],thinHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
+        for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; }), near=[nr0,nr1];
+      crowdView.bind(list,g,hg,nr0,nr1,fr0,fr1);
+      for(const [q,mt,nm] of [[fr0,PPL.mf,'-far'],[fr1,PPL.mi,'-far-ink']]){ const w=new T.Mesh(q,mt); w.name='acw-ppl-'+k+nm; add(w); PPL.meshes.push(w); }
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
       const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
       { const no=new T.Mesh(near[1], PPL.mo); no.name=m.name+'-near-line'; add(no); PPL.meshes.push(no); }   // (the heavy line round them)
@@ -1026,14 +1028,25 @@
       const m=new T.Mesh(g, PPL.ms); m.name='acw-pplsh-'+k; m.renderOrder=-1; add(m); PPL.meshes.push(m); }
     W.stats.people=PPL.rec.length;
   }
+  // The figure for a long way off: points of one part that lie within `c` of each other become one, and the triangles that leave
+  // nothing of go. What is painted on it (e2_paint.js) goes by where a point is on the body, so clothes, face and hair stay as they are.
+  function pplThin(g, c){
+    const P=g.getAttribute('position'), N=g.getAttribute('normal'), S=g.getAttribute('aPS'), at=new Map(), id=new Int32Array(P.count), sum=[], I=g.index.array, ix=[];
+    for(let i=0;i<P.count;i++){ const k=S.getX(i)+'|'+S.getY(i)+'|'+S.getZ(i)+'|'+Math.round(P.getX(i)/c)+'|'+Math.round(P.getY(i)/c)+'|'+Math.round(P.getZ(i)/c);
+      let j=at.get(k); if(j===undefined){ at.set(k,j=sum.length); sum.push([0,0,0,0,0,0,0,S.getX(i),S.getY(i),S.getZ(i)]); }
+      const q=sum[j]; id[i]=j; q[0]+=P.getX(i); q[1]+=P.getY(i); q[2]+=P.getZ(i); q[3]+=N.getX(i); q[4]+=N.getY(i); q[5]+=N.getZ(i); q[6]++; }
+    const seen=new Set(); for(let t=0;t<I.length;t+=3){ const a=id[I[t]], b=id[I[t+1]], d=id[I[t+2]]; if(a===b || b===d || a===d) continue; const k=a<b&&a<d ? a+'_'+b+'_'+d : b<d ? b+'_'+d+'_'+a : d+'_'+a+'_'+b; if(seen.has(k)) continue; seen.add(k); ix.push(a,b,d); }
+    const o=new T.BufferGeometry(), p=new Float32Array(sum.length*3), n=new Float32Array(sum.length*3), s=new Float32Array(sum.length*3);
+    sum.forEach((q,j)=>{ const l=Math.hypot(q[3],q[4],q[5])||1; for(let k=0;k<3;k++){ p[j*3+k]=q[k]/q[6]; n[j*3+k]=q[3+k]/l; s[j*3+k]=q[7+k]; } });
+    o.setAttribute('position',new T.BufferAttribute(p,3)); o.setAttribute('normal',new T.BufferAttribute(n,3)); o.setAttribute('aPS',new T.BufferAttribute(s,3)); o.setIndex(ix); return o; }
   // Keep the placement and action records in their original order. Copy only
   // visible rows into the draw buffers, shared by the colour and ink passes.
   // Whoever is near the lens goes to the fine figure's buffers instead (and
   // stays there until a little farther off, so no one flickers at the border).
   const crowdView=(()=>{
     const batches=[],frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(),p={};
-    const NEAR=190, FAR=225;
-    function bind(list,fill,ink,nearFill,nearInk){
+    const NEAR=190, FAR=225, WAY=560, WAY_IN=520;   // (WAY: from there on the thin figure, till they are back within WAY_IN)
+    function bind(list,fill,ink,nearFill,nearInk,farFill,farInk){
       const copies=[],source=new T.InstancedBufferGeometry();
       for(const [key,a] of Object.entries(fill.attributes)){
         if(!a.isInstancedBufferAttribute)continue;
@@ -1046,10 +1059,11 @@
           c.near=new T.InstancedBufferAttribute(new Float32Array(Math.min(list.length,48)*a.itemSize),a.itemSize);
           c.near.setUsage(T.DynamicDrawUsage);nearFill.setAttribute(key,c.near);nearInk.setAttribute(key,c.near);
         }
+        if(farFill){ c.far=new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize); c.far.setUsage(T.DynamicDrawUsage); farFill.setAttribute(key,c.far); farInk.setAttribute(key,c.far); }
         copies.push(c);
       }
       for(const q of list)q.gA=source;
-      batches.push({list,fill,ink,nearFill,nearInk,copies,ids:new Int32Array(list.length).fill(-1),
+      batches.push({list,fill,ink,nearFill,nearInk,farFill,farInk,farIds:new Int32Array(list.length).fill(-1),copies,ids:new Int32Array(list.length).fill(-1),
         nearIds:new Int32Array(Math.min(list.length,48)).fill(-1),fine:new Uint8Array(list.length)});
     }
     function upload(copies,key,ids,n,changed){
@@ -1070,8 +1084,8 @@
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
       const e=camera.matrixWorld.elements,cx=e[12],cy=e[13],cz=e[14];
-      for(const {list,fill,ink,nearFill,nearInk,copies,ids,nearIds,fine} of batches){
-        let n=0,nn=0,changed=false,nearChanged=false;
+      for(const {list,fill,ink,nearFill,nearInk,farFill,farInk,farIds,copies,ids,nearIds,fine} of batches){
+        let n=0,nn=0,nf=0,changed=false,nearChanged=false,farChanged=false;
         for(let i=0;i<list.length;i++){
           const q=list[i];
           pplPos(q,p);
@@ -1082,7 +1096,8 @@
           if(!frustum.intersectsSphere(sphere)){ if(q.tw) townUnseen(q); continue; }
           if(nearFill){
             const d=Math.hypot(p.x-cx,p.y+21*q.sc-cy,p.z-cz);
-            fine[i]=d<(fine[i]?FAR:NEAR)&&nn<nearIds.length?1:0;
+            fine[i]=d<(fine[i]===1?FAR:NEAR)&&nn<nearIds.length?1:farFill&&d>(fine[i]===2?WAY_IN:WAY)?2:0;
+            if(fine[i]===2){ if(farIds[nf]!==i){farIds[nf]=i;farChanged=true} nf++; continue; }
             if(fine[i]){ if(nearIds[nn]!==i){nearIds[nn]=i;nearChanged=true} nn++; continue; }
           }
           if(ids[n]!==i){ids[n]=i;changed=true}
@@ -1094,6 +1109,7 @@
           nearFill.instanceCount=nearInk.instanceCount=nn;
           upload(copies,'near',nearIds,nn,nearChanged);
         }
+        if(farFill){ farFill.instanceCount=farInk.instanceCount=nf; upload(copies,'far',farIds,nf,farChanged); }
       }
     }
     return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};

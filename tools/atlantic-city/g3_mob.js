@@ -65,7 +65,7 @@
     const x=H.cx, z=-112, y=groundAt(x,z);
     const D=W.don={ x, y, z, hd:0.05, stage:'new', jobs:0, waitT:30, talk:null, speaking:null, root:new T.Group(), hats:[], hello:false, hintT:-99, feast:null, agent:null, carrying:null };
     D.root.name='acw-family'; add(D.root);
-    const off=makeOffice(); off.position.set(x,y,z); off.rotation.y=D.hd; D.root.add(off);
+    const off=D.off=makeOffice(); off.position.set(x,y,z); off.rotation.y=D.hd; D.root.add(off);
     D.don=makeDon(); D.don.root.position.set(x, y+9.7, z); D.don.root.rotation.y=D.hd; D.root.add(D.don.root);
     D.nicky=makeNicky(); D.nicky.root.position.set(x+30, y, z+8); D.nicky.root.rotation.y=-0.35; D.root.add(D.nicky.root);
     D.sal=makeSal(); D.salPerch=[x-24, y+13.9, z+20, 0.6]; salHome(true); D.root.add(D.sal.root);
@@ -246,6 +246,7 @@
   // Don's pouch and his heavy lids, his free wing out for a point well made; Nicky's wings hung out to dry between jobs
   function mobAnim(dt, B, d){
     const D=W.don, t=W.t, r=B.r, sp=D.speaking, near=d<520 ? [r.x,r.y+8,r.z] : null, at=k=>mobAt[k] ? mobAt[k]() : near;
+    if(bdFar(D.root, 'roof', [D.off, D.don.root, D.nicky.root], D.talk ? 0 : camera.position.distanceTo(D.don.root.position), 1000)) return;
     const eye=me_=>D.talk && sp && sp!=='me' && sp!==me_ ? (Math.sin(t*0.9+me_.length)>-0.2 ? at(sp) : near) : near;
     bdTick(D.don, dt, {at:eye('don'), bank:'don', talking:sp==='don', listening:!!D.talk && sp!=='don'});
     bdTick(D.nicky, dt, {at:eye('nicky'), bank:'nicky', talking:sp==='nicky', listening:!!D.talk && sp!=='nicky', dry:!D.talk && (t%26)>15, angry:!!D.talk && D.jobs===0 && D.stage==='talk1'});
@@ -272,6 +273,7 @@
       if(S.mode==='home' && d3<1.5) salHome(true);
     }
     S.root.position.set(S.x, S.y, S.z); S.root.rotation.y=S.hd;
+    if(bdFar(D.root, 'sal', [S.root], S.mode==='perch' && !D.talk ? camera.position.distanceTo(S.root.position) : 0, 1000)) return;
     const sp=D.speaking, far=Math.hypot(r.x-S.x,r.z-S.z)>420;
     bdTick(S, dt, {at:far ? null : D.talk && sp && sp!=='me' && sp!=='sal' && mobAt[sp] && Math.sin(t*1.3)>0 ? mobAt[sp]() : [r.x,r.y+6,r.z], bank:'sal', talking:sp==='sal', listening:!!D.talk && sp!=='sal', fly, flap:17});
   }

@@ -304,7 +304,8 @@
   function crewSync(snap){ const T0=W.trade; if(!T0 || !T0.crew.length) return; const n=trS().crew|0, C=T0.coop;
     T0.crew.forEach((M,i)=>{ M.hired=i<n; if((!M.hired || snap) && C){ M.x=C.x-12+i*8; M.y=C.y+22.5; M.z=C.z-10; M.hd=0; M.root.position.set(M.x,M.y,M.z); M.root.rotation.y=0; } M.root.visible=M.hired || !!C; }); }
   function crewTick(dt){ const T0=W.trade, B=me(), r=B.r, t=W.t, air=B.mode==='air', sn=Math.sin(r.head), cs=Math.cos(r.head);
-    T0.crew.forEach((M,i)=>{ if(!M.hired){ M.root.visible=!!T0.coop && !IN.room; if(M.root.visible && camera.position.distanceTo(M.root.position)<1400) bdTick(M, dt, {at:Math.hypot(r.x-M.x,r.z-M.z)<260 ? [r.x,r.y+6,r.z] : null}); return; }
+    T0.crew.forEach((M,i)=>{ const on=!M.hired && !!T0.coop && !IN.room; if(bdFar(W.don.root, 'crew'+i, [M.root], on ? camera.position.distanceTo(M.root.position) : 0, 800)) return;
+      if(!M.hired){ M.root.visible=on; if(on) bdTick(M, dt, {at:Math.hypot(r.x-M.x,r.z-M.z)<260 ? [r.x,r.y+6,r.z] : null}); return; }
       M.root.visible=!IN.room; if(IN.room) return;
       const side=i%2 ? 1 : -1, row=i<2 ? 1 : 2; let tx, ty, tz;
       if(air){ tx=r.x-sn*30*row+cs*side*24*row; tz=r.z-cs*30*row-sn*side*24*row; ty=r.y+5*row; }
@@ -415,8 +416,9 @@
     // the skuas, the revenue man, the crew
     if(!T0.chase && t.riv>=2 && (t.path!=='prot' || T0.dare) && B.mode==='air' && !IN.room && !GATE.ph && !W.cover && W.t>=T0.skuaNext && (T0.dare || ((H.sack.length || (H.cents|0)>=1000) && Math.random()<dt/90))){ T0.dare=0; skuaSpawn(); }
     skuaChaseTick(dt); snoopTick(dt); crewTick(dt);
-    if(K && dK<1500){ const at=dK<460 ? [r.x,r.y+6,r.z] : null, sp=W.don.speaking; bdTick(K.M, dt, {at, bank:'skuaboss', talking:sp==='skua', listening:!!W.don.talk && sp!=='skua'}); for(const m of T0.gang||[]) bdTick(m, dt, {at, angry:!!at}); }
-    if(A && dA<1500){ const sp=D.speaking; bdTick(A.M, dt, {at:dA<340 ? [r.x,r.y+6,r.z] : null, bank:'augie', talking:sp==='augie', listening:!!D.talk && sp!=='augie'}); } }
+    const eyeTo=M=>camera.position.distanceTo(M.root.position);   // (a bdFar: one drawing from a long way off)
+    if(K && !bdFar(D.root, 'skuas', [K.M.root, ...(T0.gang||[]).map(m=>m.root)], eyeTo(K.M), 1000) && dK<1500){ const at=dK<460 ? [r.x,r.y+6,r.z] : null, sp=W.don.speaking; bdTick(K.M, dt, {at, bank:'skuaboss', talking:sp==='skua', listening:!!W.don.talk && sp!=='skua'}); for(const m of T0.gang||[]) bdTick(m, dt, {at, angry:!!at}); }
+    if(A && !bdFar(D.root, 'augie', [A.M.root], eyeTo(A.M), 1000) && dA<1500){ const sp=D.speaking; bdTick(A.M, dt, {at:dA<340 ? [r.x,r.y+6,r.z] : null, bank:'augie', talking:sp==='augie', listening:!!D.talk && sp!=='augie'}); } }
   const AUG_WOW={ radio:'Music out of a box no bigger than a sandwich? No tubes? No wires?', calc:'It does sums. In the sunlight. Without a crank. I’ll go a little over for this.',
     watch:'It don’t tick. It hums. And no winding? Get outta here.', pens:'A pen with no nib and no ink bottle. Huh. I’ll take ’em.', nylon:'That ain’t silk. That’s better than silk. The dames’ll go crazy.',
     hooch:'The real stuff, sealed. Not bathtub gin. Nice.', torch:'A flashlight. I got flashlights, kid.' };
