@@ -57695,7 +57695,7 @@ function tcJumpCanvas(){ return tcCanvas('jump',64,64,(g)=>{
  * Stacey re-dressed, behind STACEY_ON (?stacey=0 builds her exactly as she stands: the DREAM BEACH KIT). In one sentence:
  * the road runs through seven televisions, and behind the glass of each is another channel.
  *
- * What she already was is kept: the test card, the heavy black line, flat fills, paint that drips, the black road and its
+ * What she already was is kept: the test card, the heavy line, flat fills, paint that drips, the dark road and its
  * banded verge, the wave, palms, boards, the drawn sand and the sea in lines. What was missing was conviction: her first
  * lap was the card in pastels under a glow that bleached them, and her colours changed once a lap where nobody could see it.
  *
@@ -57864,7 +57864,9 @@ function stFillMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide
   fragmentShader:'precision highp float; varying vec3 vC, vN; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC; gl_FragColor=vec4(n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84,1.0); }' }); }
 function stLineMat(){ return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
   vertexShader:`attribute vec3 aN; varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0), v=viewMatrix*w; vW=w.xyz;
-    vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))); v.xyz+=n*clamp(-v.z*0.0048*k,0.15,3.4*k); gl_Position=projectionMatrix*v; }`,
+    vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))); n*=clamp(-v.z*0.0048*k,0.15,3.4*k);
+    vec3 f=(viewMatrix*vec4(mat3(modelMatrix)*normal,0.0)).xyz, e=normalize(v.xyz); float a=-dot(f,e); if(a>0.0) n+=e*(max(0.0,dot(n,f))+1.2)/max(a,0.2);   // (a face turned to the lens is kept behind its own fill: the long thin triangles in a drip's face turn over when their corners are pushed apart, and would lie on it as black hairs)
+    v.xyz+=n; gl_Position=projectionMatrix*v; }`,
   fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
 // what is drawn in the line's own colour, all of it: palms, gulls' cousins, wires
 function stInkMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
@@ -57962,7 +57964,7 @@ function stCard(B, inS){ const f=stFrame(0,inS), cx=f.sg*9.5; const S=new T.Shap
   return { P:new T.Vector3(cx,21,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(57,57,57,1), f, cx, i:0 }; }
 /* — the big flat things. Each takes a bag whose frame stands at its foot, facing the driver; H is how high it goes. — */
 // a tower of the bars: a plain violet slab to a little over the pack's heads (top), and above that one bar of the card, poured over it and running
-function stTower(B, w, d, h, c, p, R, top){ B.box(0,h/2,0,w,h,d,c); const b=Math.max(30,(h-top)*0.62); B.box(0,h-b/2+1,0,w+3,b+2,d+3,p); for(const [r,x,z,l] of [[0,0,d/2,w],[Math.PI/2,w/2,0,d],[-Math.PI/2,-w/2,0,d],[Math.PI,0,-d/2,w]]){ const g=new T.ExtrudeGeometry(stRun(l+2.6,b-3,R,Math.max(18,(h-top-b)*0.80)),{depth:1.6,bevelEnabled:false,curveSegments:5}); B.put(g,x,h,z,{r:[0,r,0],c:p}); g.dispose(); } }
+function stTower(B, w, d, h, c, p, R, top){ B.box(0,h/2,0,w,h,d,c); const b=Math.max(30,(h-top)*0.62); B.box(0,h-b/2+1,0,w+3,b+2,d+3,p); for(const [r,x,z,l] of [[0,0,d/2,w],[Math.PI/2,w/2,0,d],[-Math.PI/2,-w/2,0,d],[Math.PI,0,-d/2,w]]){ const g=new T.ExtrudeGeometry(stRun(l+2.6,b-3,R,Math.max(18,(h-top-b)*0.80)),{depth:4.2,bevelEnabled:false,curveSegments:5}); B.put(g,x-Math.sin(r),h+1,z-Math.cos(r),{r:[0,r,0],c:p}); g.dispose(); } }
 // a wave in one line: up its back, over the road and down in a hook. o runs out from the road; k: which side out is (+1: the driver's right)
 function stWave(B, k, z, sc, c, c2){ const X=o=>k*(o*sc+(sc-1)*-30), Y=y=>y*sc*0.74, S=new T.Shape(); S.moveTo(X(215),Y(-40)); S.bezierCurveTo(X(140),Y(-16),X(104),Y(104),X(28),Y(116)); S.bezierCurveTo(X(-14),Y(122),X(-52),Y(102),X(-46),Y(66)); S.bezierCurveTo(X(-40),Y(80),X(-18),Y(90),X(2),Y(82)); S.bezierCurveTo(X(34),Y(68),X(42),Y(24),X(52),Y(-40)); S.closePath(); B.cut(S,z-3,6,c,{seg:14});
   const T0=(P,w)=>stStroke(P.map(p=>[X(p[0]),Y(p[1])]),u=>sc*w*(0.12+0.88*Math.sin(Math.PI*Math.min(1,u*1.02))),22);
@@ -57993,7 +57995,7 @@ function stScenery(inS, tun){
   const on=(p,fn)=>{ if(!p) return; B.F=Pr.F=p.m; fn(p); B.F=Pr.F=null; };
   // — 1: the street of the bars, down both sides from the last set to the wave —
   { const H=[118,176,92,206,142,232,108,184,126,214]; let k=0;
-    for(const [sd,lat,us] of [[-1,64,[0.9595,0.9705,0.9815,0.9915,0.0125,0.0235,0.034,0.0445]],[1,92,[0.965,0.9775,0.989,0.0135,0.0255,0.0375,0.0495]]]) us.forEach((u,j)=>{ const w=46+6*((j*2+k)%3), d=30, i=(j*(sd<0 ? 1 : 2)+(sd<0 ? 1 : 4))%7; on(at(u,sd*lat,w/2+4),p=>stTower(B,w,d,H[(j*3+(sd<0 ? 0 : 4))%10]+p.dn,(j+k)%2 ? 0x3a1a92 : 0x4a22b4,BAR[i],R,p.dn+26)); k++; }); }
+    for(const [sd,lat,us] of [[-1,64,[0.9595,0.9705,0.9815,0.9915,0.0125,0.0235,0.034,0.0445]],[1,92,[0.965,0.9775,0.989,0.0135,0.0255,0.0375,0.0495]]]) us.forEach((u,j)=>{ const w=46+6*((j*2+k)%3), d=30, i=(j*(sd<0 ? 1 : 2)+(sd<0 ? 1 : 4))%7; on(at(u,sd*lat,w/2+4),p=>stTower(B,w,d,H[(j*3+(sd<0 ? 0 : 4))%10]+p.dn,(j+k)%2 ? 0x5a28d6 : 0x7040f0,BAR[i],R,p.dn+26)); k++; }); }
   // — 2: umbrellas like houses, a ball, and the lighthouse on its point —
   for(const [u,lat,h,c] of [[0.146,-80,76,0xf0142e],[0.166,-92,96,0x1a28ff],[0.180,-84,70,0xf0142e],[0.186,96,72,0xf0142e],[0.204,-84,78,0x1a28ff],[0.222,-90,98,0xf0142e],[0.238,96,74,0x1a28ff]]) on(at(u,lat,44),p=>{ const y=h+p.dn, s=[h*0.72,y/1.13,h*0.72], r=[0.10*p.right,u*40,0.07*p.right];
     B.put(tcUmbGeo(true),0,0,0,{s,c,r}); B.put(tcUmbGeo(false),0,0,0,{s,c:W,r}); B.bar([0,0,0],[Math.sin(-r[2])*y*0.9,y*0.95,Math.sin(r[0])*y*0.9],3.2,K,{line:0}); });
