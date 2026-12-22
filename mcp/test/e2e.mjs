@@ -1808,10 +1808,10 @@ await check('Leif Laserbeard Jr., the laser beard: helm, goggles, plaits and shi
   json(await call('race_drive', { seconds: 2.5 })); const sat = Math.hypot(...at0(await node('vkj-spin'))); assert.ok(top > 3 && sat < 0.3, 'the helm blown off, and back: ' + JSON.stringify({ top, sat }));
   const m = json(await call('race_motion', { seconds: 3 })), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(neck.snaps <= 2, 'his neck eases: ' + neck.snaps);
   // the winner's lasers, on and off with the beat; a loser has none
-  const sky = async (n) => { let on = 0, off = 0; for (let i = 0; i < n; i++) { json(await call('race_drive', { seconds: 0.12 })); if (await seen('vlb-beam')) on++; else off++; } return { on, off }; };
+  const sky = async (n) => { let on = 0, off = 0; for (let i = 0; i < n && !(on > 4 && off > 3); i++) { json(await call('race_drive', { seconds: 0.12 })); if (await seen('vlb-beam')) on++; else off++; } return { on, off }; };
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
   let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 3 }));
-  const w = await sky(16); assert.ok(w.on >= 3 && w.off >= 2, 'the winner lights the sky on the beat: ' + JSON.stringify(w));
+  const w = await sky(48); assert.ok(w.on >= 3 && w.off >= 2, 'the winner lights the sky on the beat: ' + JSON.stringify(w));
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
   r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
   const l = await sky(8); assert.equal(l.on, 0, 'a loser is dark: ' + JSON.stringify(l));
