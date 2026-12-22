@@ -53,7 +53,7 @@
   const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
     toss:{id:4, d:2.6}, guard:{id:5, d:3.2}, call:{id:6, d:2.6}, flee:{id:7, d:3.0, mv:'away', lo:36, hi:56, sp:26}, film:{id:8, d:5.5},
     chase:{id:9, d:3.2, mv:'to', stop:6, max:140, sp:52}, clap:{id:10, d:2.6}, jump:{id:11, d:1.8, mv:'away', lo:6, hi:9, sp:40},
-    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8} };
+    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35} };   // (16: knocked by a bird: g_slap)
   const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
   function mindPath(x, z, tx, tz){ const k0=groundKind(x,z), g0=groundAt(x,z);
@@ -208,7 +208,7 @@
   const PRON={ m:{He:'He', Hes:'He’s', hes:'he’s', Hell:'He’ll', he:'he', him:'him', his:'his', himself:'himself', guy:'guy'}, f:{He:'She', Hes:'She’s', hes:'she’s', Hell:'She’ll', he:'she', him:'her', his:'her', himself:'herself', guy:'lady'}, k:{guy:'kid'} };
   // (each line is read once into its tags and its words)
   const prep=a=>a.map(s=>{ const i=s.indexOf('|'); return i<0 ? {tg:[], s} : {tg:s.slice(0,i).split(','), s:s.slice(i+1)}; });
-  const prepAll=o=>{ for(const k in o) o[k]=prep(o[k]); return o; };
+  const mindPrep=prep, prepAll=o=>{ for(const k in o) o[k]=prep(o[k]); return o; };
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
   for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); for(const e in BACK) prepAll(BACK[e]);
   const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','89|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
@@ -261,7 +261,7 @@
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
       else if(t==='27'||t==='29'||t==='89'||t==='nw'||t==='md'){ er=1; if(t===c.era || (t==='27' && c.era==='29') || (t==='md' && (c.era==='89' || c.era==='nw'))) erOk=true; }
-      else if(t==='su'){ if(c.era==='29') return 0; }
+      else if(t==='su'){ if(c.era==='29' || c.era==='nw') return 0; }
       else if(t.length===1 && 'EISNTFJP'.indexOf(t)>=0){ if(c.lt.indexOf(t)<0) return 0; }
       else if(t==='G'){ if(!c.gull) return 0; } else if(t==='V'){ if(c.gull) return 0; }
       else if(t==='C'){ if(!c.pal) return 0; } else if(t==='ag'){ if(!c.ag) return 0; }
@@ -318,7 +318,7 @@
     const did=act!=='none' ? mindAct(q, act, B.r.x, B.r.z) : false;
     mi.busy=W.t+(ACTS[act]||ACTS.none).d+2.5;
     // the words, more often from the outgoing (and the inward ones now and then only mutter)
-    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75; if(meet) pr=1;
+    let pr=mi.e===9 && act==='none' ? 0.35 : mi.lt[0]==='E' ? 0.9 : 0.55; if((stim==='s' && o.own) || stim==='r' || mv) pr=mv && mi.lt[0]==='I' ? 0.8 : 1; if(o.peer) pr*=0.75; if(meet || o.sure) pr=1;
     if(Math.random()<pr){ const pool=o.pool || (stim==='r' && !mi.kid && BACK[mi.e][act]) || (mi.kid ? K[act] : L[mi.e][act]); let line=mindLine(pool, c);
       if(!line && !o.pool) line=mindLine(GEN[act], c);
       if(line) mindSay(q, line, mi.lt[0]==='I' && !mi.kid && Math.random()<0.5 ? 'mut' : 'ppl', o.peer ? 0 : .08+(casting?.delay||0)+Math.random()*.18,
@@ -326,6 +326,7 @@
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
+    if(did && !o.peer && B===me()){ if(act==='shoo') birdEvent('shooed',{delay:2.8}); else if(act==='film') birdEvent('filmed',{delay:3}); else if(act==='chase') birdEvent('chased',{delay:3.4}); }   // (and the two of them talk about it: g_events)
     if(act==='film' && did && mi.e===3 && !mi.kid && !mi.paid && !M.film.some(f=>f.q===q)) M.film.push({q, still:0, t0:q.act.t0});
     if(act==='chase' && did && !mi.kid){ M.chase.push({q, t0:q.act.t0}); mindWarn(q, mi, B); }
     if(!o.peer){ const alarm=mi.e===6 && !mi.kid && stim!=='l' && (act==='jump'||act==='shoo'||act==='back'||act==='flee'||act==='guard');
@@ -345,8 +346,8 @@
     if(!mindFits(p, act) || !mindFree(p)) act=mindFits(p,'stare') && mindFree(p) ? 'stare' : 'none';
     mindReact(p, cat==='alarm'||cat==='call' ? 'n' : 'w', {act, peer:true, pool:PR[cat]}); }
   // a snack tossed: it flies from the hand and lands between them and the bird, for the bird to take
-  function mindDrop(q, k, why){ const F=W.finds, B=me(); if(!F || !k || !F.proto[k.id]) return false;
-    pplPos(q,_ms); const hx=_ms.x, hz=_ms.z, hy=_ms.y; let dx=hx-B.r.x, dz=hz-B.r.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
+  function mindDrop(q, k, why){ pplPos(q,_ms); return foodDrop(k, _ms.x, _ms.y, _ms.z, 40*q.sc, q, why); }
+  function foodDrop(k, hx, hy, hz, up, q, why){ const F=W.finds, B=me(); if(!F || !k || !F.proto[k.id]) return false; let dx=hx-B.r.x, dz=hz-B.r.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
     const k0=groundKind(hx,hz); let p=null;
     for(const s of [30, 26, l*0.55, l-8]){ if(s<4 || s>l-4) continue; const x=B.r.x+dx*s, z=B.r.z+dz*s, g=groundAt(x,z); if(groundKind(x,z)===k0 && Math.abs(g-hy)<8){ p=[x,g,z]; break; } }
     if(!p){ const x=hx-dx*8, z=hz-dz*8, g=groundAt(x,z); if(groundKind(x,z)!==k0 || Math.abs(g-hy)>=8) return false; p=[x,g,z]; }
@@ -357,7 +358,7 @@
     it.k=k; it.x=p[0]; it.y=p[1]; it.z=p[2]; it.gone=false; it.ph=Math.random()*6.28; it.gift=q; it.giftWhy=why;
     if(!it.m){ it.m=F.proto[k.id].clone(); F.root.add(it.m); }
     it.m.position.set(it.x, it.y+0.2, it.z); it.m.rotation.y=Math.random()*6.28; it.m.visible=true; it.gl.material=k.food ? F.glFood : F.glMoney; it.gl.visible=true;
-    it.fly={x0:hx, y0:hy+40*q.sc, z0:hz, t0:W.t}; MIND.fly.push(it); return true; }
+    it.fly={x0:hx, y0:hy+up, z0:hz, t0:W.t}; MIND.fly.push(it); return true; }
   function flyTick(){ const M=MIND; for(let i=M.fly.length-1;i>=0;i--){ const it=M.fly[i], f=it.fly; if(!f || it.gone){ it.fly=null; M.fly.splice(i,1); continue; }
       const u=Math.min(1,(W.t-f.t0)/0.6); it.m.position.set(f.x0+(it.x-f.x0)*u, f.y0+(it.y+0.2-f.y0)*u+Math.sin(u*Math.PI)*16, f.z0+(it.z-f.z0)*u); it.m.rotation.x=u*9;
       if(u>=1){ it.m.rotation.x=0; it.fly=null; M.fly.splice(i,1); } } }
@@ -365,7 +366,8 @@
   function mindGift(q, it, B){ const m=mindOf(q), paid=it.giftWhy==='pay', c=mindCtx(q, m, 'n', {}, B);
     folkMark(q, B, paid ? FK.PAID : FK.FED); newsBird('pl', B, q);   // (remembered, and talked of: g_town)
     const line=mindLine(paid ? PAID_P : GIFT_P, c); if(line) mindSay(q, line, 'ppl', 0.2);
-    if(Math.random()<0.5) mindLater(1.2, ()=>say(B, FRESH.pick(BIRD_LINES[(paid?'pay':'gift')+(B.gull?'G':'V')]), 2.6));
+    birdEvent('fed',{who:B, delay:2.6});
+    if(!EV.q.some(x=>x.id==='fed') && Math.random()<0.5) mindLater(1.2, ()=>say(B, FRESH.pick(BIRD_LINES[(paid?'pay':'gift')+(B.gull?'G':'V')]), 2.6));
     if(q.gA && mindFree(q) && mindFits(q,'clap')) mindAct(q, m.kid ? 'clap' : (m.e===2||m.e===7) ? 'clap' : 'shrug', B.r.x, B.r.z); }
   // the bird takes something lying by someone: it was theirs, and a neighbour or two saw (from g2_finds.js)
   function mindSnatch(it, B){ let best=null, bd=60; const wit=[];
@@ -411,6 +413,8 @@
     el.querySelector('b').textContent='People, sized up: '+n+' of 9 kinds';
     el.querySelector('p').textContent=n ? 'Everyone here has a nature: what they want, and how they go about it.' : 'Land near someone and stand still: the other bird will size them up.';
     el.querySelector('.kl').innerHTML=h; }
+  // somebody of the story has the two birds in front of them and is talking (not one who talks as he walks along)
+  const storyTalk=()=>!!((W.road && W.road.talk && !W.road.talk.walk) || TL.talk || (W.don && W.don.talk) || (W.finch && W.finch.talk));
   const mindTalking=()=>MIND.talk.some(e=>e>W.t+0.4);
   // a remark about the bird going by, in the person's own voice (for the chatter in g_life.js)
   function mindRemark(q, B){ if(!mindCan(q) || Math.random()<0.5) return null; const m=mindOf(q), c=mindCtx(q, m, 'n', {pal:mindPal(q)}, B);
@@ -424,7 +428,8 @@
     if(!W.on || W.cover || IN.room || GATE.ph || IN.ph || !PPL.rec.length){ attention.pause(); return; }
     const B=me(), r=B.r, gnd=B.mode!=='air', fast=B.mode==='air' && B.v>110;
     attention.observe(B);
-    if(gnd && Math.abs(B.v)<6) M.still+=0.25; else M.still=0;
+    if(storyTalk()){ M.still=0; return; }   // (somebody of the story is talking to them: the passers-by let them)
+    if(gnd && Math.abs(B.v)<6 && !roadGuess()) M.still+=0.25; else M.still=0;
     const near=[];
     for(const q of attention.around(r.x,r.z)){ if(Math.abs(q.x-r.x)>(q.L||0)+130 || Math.abs(q.z-r.z)>(q.L||0)+130 || !mindCan(q)) continue;
       pplPos(q,_ms); const d=Math.hypot(_ms.x-r.x,_ms.z-r.z); if(d<120) near.push([q, d, r.y-(_ms.y+26*q.sc)]); }

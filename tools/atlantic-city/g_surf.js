@@ -89,9 +89,9 @@
       for(const g of W.groinX||[]) hit(g,150,24); }
     surfersTick(dt); }
 
-  // ---------- THE SURFERS (1989 and today): they sit out past the break, go for a good one, ride along it, and paddle back ----------
+  // ---------- THE SURFERS (1989): they sit out past the break, go for a good one, ride along it, and paddle back ----------
   // (the city keeps beaches for them; none when it is flat, and none in a storm sea or in the dark)
-  function surfersBuild(){ SURF.riders=[]; if(!NOW()) return;
+  function surfersBuild(){ SURF.riders=[]; if(!Y89()) return;   // (nor in the winter of 2027)
     const COL=Y89() ? [[0xff4f8a,0x2ad0c0],[0xf2e23a,0x7a3ad0],[0x38c8f0,0xff6a3a],[0xf6f0e0,0xe23a4a],[0x9af04a,0x2a3a8a]] : [[0xf6f0e0,0x2a6a8a],[0xe8c878,0x3a2a24],[0x8ac8c0,0xf6f0e0],[0xf0a088,0x2a3a5a],[0xdfe8e4,0x9a3a2a]];
     const SK=[0xe8b890,0xc88a5e,0x8a5a3c,0xf0c8a4], cap=(r,l)=>new T.CylinderGeometry(r*0.8,r,l,8,1).translate(0,-l/2,0);
     const limb=(g,a,b,r,c)=>{ const A=new T.Vector3(...a), B=new T.Vector3(...b), d=B.clone().sub(A), q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0), d.clone().normalize()); g.push({g:cap(r,d.length()), m:new T.Matrix4().compose(A,q,new T.Vector3(1,1,1)), c}, {g:new T.SphereGeometry(r*0.84,8,6), m:bwM(b[0],b[1],b[2],1), c}); };
@@ -102,7 +102,7 @@
       else if(pose===1){ for(const s of [-1,1]){ limb(g,v(hip,1.4*s,0,0),[5.4*s,2.2,5],2,tr); limb(g,[5.4*s,2.2,5],[5.8*s,-6,4.4],1.5,sk); limb(g,v(ch,2.8*s,1,0),[4.6*s,7,2.6],1.2,sk); limb(g,[4.6*s,7,2.6],[2*s,3.4,6],1,sk); } }
       else for(const s of [-1,1]){ limb(g,v(hip,1.2*s,0,0),[1.6*s,2,-14],1.7,tr); limb(g,[1.6*s,2,-14],[1.8*s,1.4,-21],1.3,sk); limb(g,v(ch,2.8*s,0.6,0.6),[6.4*s,1.4,8+3*s],1.2,sk); limb(g,[6.4*s,1.4,8+3*s],[7*s,-2.4,10+5*s],1,sk); }
       return g; };
-    const nR=7; let k=0; const spots=TODAY() ? [600,-2600,5400] : [600,-3600];   // (between the jetties, a few together)
+    const nR=7; let k=0; const spots=[600,-3600];   // (between the jetties, a few together)
     for(let i=0;i<nR;i++){ const [bc,tr]=COL[i%COL.length], sk=SK[(i*3)%4], o=new T.Group(), P=[];
       const bd=()=>[{g:new T.SphereGeometry(1,14,8), m:bwM(0,0,0,5.4,1.1,23), c:bc},{g:new T.BoxGeometry(1.2,0.3,40), m:bwM(0,1.05,0,1), c:tr},{g:new T.ConeGeometry(1.4,5,6), m:bwM(0,-2.4,-17,0.4,1,1,Math.PI), c:tr}];
       for(let p=0;p<3;p++){ const m=solid(bwMerge(bd().concat(fig(p,sk,tr))), 0xffffff, {key:'surfer', vc:true}); m.material.vertexColors=true; m.visible=false; o.add(m); P.push(m); }

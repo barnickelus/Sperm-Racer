@@ -22,10 +22,11 @@
   }
   // the sun by the hour, as it goes over Atlantic City (39.4 degrees north): in summer up out of the sea in the north-east
   // before half past five, 72 degrees high in the south at half past twelve, down over the town in the west-north-west
-  // toward eight; in late October (1929) up in the east-south-east after seven, 38 degrees at noon, down before six.
+  // toward eight; in late October (1929) up in the east-south-east after seven, 38 degrees at noon, down before six;
+  // at the end of January (2027) up after seven, 33 degrees at noon, down soon after five.
   // (The game's clock keeps the sky's own colours: summer's noon is put at 12.5 so the sun is down as the sky's sunset
   // comes.) East is (0.707, 0.707) in x and z, north (0.707, -0.707); the sea is to the south-east.
-  function sunDir(h, out){ const lat=39.36*Math.PI/180, fall=Y29(), dec=(fall?-12.5:21)*Math.PI/180, H=(h-(fall?12.4:12.5))*Math.PI/12;
+  function sunDir(h, out){ const lat=39.36*Math.PI/180, fall=Y29(), win=TODAY(), dec=(win?-17.5:fall?-12.5:21)*Math.PI/180, H=(h-(win?12.2:fall?12.4:12.5))*Math.PI/12;
     const e=-Math.cos(dec)*Math.sin(H), n=Math.sin(dec)*Math.cos(lat)-Math.cos(dec)*Math.cos(H)*Math.sin(lat), u=Math.sin(dec)*Math.sin(lat)+Math.cos(dec)*Math.cos(H)*Math.cos(lat);
     return out.set(0.7071*(e+n), u, 0.7071*(e-n)); }
   const SKYU={ uSun:{value:new T.Vector3(0,1,0)}, uMoon:{value:new T.Vector3(0.3,0.4,0.8).normalize()}, uZen:{value:new T.Color()}, uMid:{value:new T.Color()}, uHor:{value:new T.Color()}, uGlow:{value:new T.Color()}, uFogC:{value:new T.Color()} };

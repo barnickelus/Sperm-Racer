@@ -325,7 +325,7 @@
   const bookLine=e=>{ const d=e.d||{}, w=e.who==='tony'?'Tony':e.who==='vinny'?'Vinny':''; return e.k==='open' ? 'account opened' : e.k==='dep' ? 'put by '+money(d.c|0)+(w?' · '+w:'') : e.k==='lot' ? 'the '+esc(lotName(d.t))+' lot · '+money(d.c|0)
       : e.k==='note' ? 'a note, carried to Miss Wren' : e.k==='match' ? 'Mr. Finch & Miss Wren: Sunday at four' : e.k==='w89' ? 'Walter Finch finds your deeds'
       : e.k==='sell' ? (q=>'the '+esc(lotName(q && q.d && q.d.t))+' lot, sold to the casino men · '+cash(d.c|0))(REC.lines.find(x=>x.n===(d.n|0) && x.k==='lot')) : 'Robin Finch, great-granddaughter'; };
-  const yrOf=e=>e.y===1927 || e.y===1929 || e.y===1989 ? String(e.y) : 'today';
+  const yrOf=e=>e.y===1927 || e.y===1929 || e.y===1989 ? String(e.y) : '2027';
   const checkLine=S=>{ const n=REC.lines.length, b=S.bad.length+REC.set; return 'The record, checked: '+n+' line'+(n===1?'':'s')+(b ? ', and '+b+' set aside (they did not add up).' : ', all in order.'); };
   function lotNext(S){ const L=(W.lots||[]).filter(l=>!S.lots.some(o=>o.x0<l.x1 && l.x0<o.x1)); if(!L.length) return null;
     return L.reduce((a,l)=>Math.abs((l.x0+l.x1)/2-FIN.x)<Math.abs((a.x0+a.x1)/2-FIN.x)?l:a); }
@@ -439,10 +439,10 @@
     if(!busy && !W.cover && !GATE.ph){
       if(y89){
         if(!S.w89){ if(atWin) walterTalk('meet');
-          else if(!F.called && F.wait<=0 && dWin<380){ F.called=true; sayAt(F.at.walter, 'Say! The gull and the crow! Over here!', 3.2, 'bird', 'fin:walter'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vin, that fella’s talkin’ bird.':'Tony. Spectacles. Talks bird. A Finch.', 2.8); }, 2500); hudJob(true); } }
+          else if(!F.called && F.wait<=0 && dWin<380 && !storyTalk() && !roadGuess()){ F.called=true; sayAt(F.at.walter, 'Say! The gull and the crow! Over here!', 3.2, 'bird', 'fin:walter'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vin, that fella’s talkin’ bird.':'Tony. Spectacles. Talks bird. A Finch.', 2.8); }, 2500); hudJob(true); } }
       } else if(now){
         if(S.match){ if(!S.heir){ if(atWin) robinTalk('meet');
-            else if(!F.called && F.wait<=0 && dWin<380){ F.called=true; sayAt(F.at.robin, 'Tony? Vinny?! Over here!', 3.2, 'bird', 'fin:robin'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny... she knows our names.':'Tony! She’s talking BIRD.', 2.8); }, 2500); hudJob(true); } } }
+            else if(!F.called && F.wait<=0 && dWin<380 && !storyTalk() && !roadGuess()){ F.called=true; sayAt(F.at.robin, 'Tony? Vinny?! Over here!', 3.2, 'bird', 'fin:robin'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny... she knows our names.':'Tony! She’s talking BIRD.', 2.8); }, 2500); hudJob(true); } } }
         else if(!F.shutSeen && grounded && dWin<110){ F.shutSeen=true; toast('The old Penny Savings window','Shut since 1931. The clerk, L. Finch, never married, and his accounts were never claimed.');
           const Bq=B; setTimeout(()=>{ if(W.finch!==F || !W.on) return; say(Bq, S.open ? (Bq.gull?'Our money’s in there, Vin! And nobody here speaks bird.':'Our nest egg, Tony. Locked up. Nobody left who talks bird.') : (Bq.gull?'A fella that talked bird? Coulda used him.':'A clerk who spoke bird. In 1927. Hm.'), 3.4);
             setTimeout(()=>{ const O=mate(); if(W.finch===F && W.on && O && S.open) say(O, birdOne(O,'noWife'), 3.8); }, 3600); }, 2200); hudJob(true); }
@@ -450,7 +450,7 @@
         if(atWin && !F.news){ F.news=true; let n=0; try{ n=+localStorage.getItem('acw_crash')||0; }catch(_){} leoTalk(n ? 'news' : 'crash'); }
       } else if(!S.open){
         if(atWin) leoTalk('meet');
-        else if(!F.called && F.wait<=0 && dWin<340 && !(W.don && W.don.sal && W.don.sal.mode==='out')){ F.called=true; sayAt(F.at.leo, 'Psst! You two! The gull and the crow!', 3.2, 'bird', 'fin:leo');
+        else if(!F.called && F.wait<=0 && dWin<340 && !storyTalk() && !roadGuess() && !(W.don && W.don.sal && W.don.sal.mode==='out')){ F.called=true; sayAt(F.at.leo, 'Psst! You two! The gull and the crow!', 3.2, 'bird', 'fin:leo');
           const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny. That fella just talked BIRD.':'Tony! The man in the window speaks bird!', 2.8); }, 2500); hudJob(true); }
       } else {
         if(atWin && F.carry==='reply') leoTalk('match');
@@ -473,7 +473,7 @@
     if(!W.don) hudJob();
   }
   // the walking tour, today: he tells his party what history has kept of the summer of 1927, one claim at a time
-  function guideTick(dt, B){ const F=W.finch, S=fold(), r=B.r; F.gT-=dt; if(F.gT>0 || F.talk || Math.hypot(FIN.gx-r.x, FIN.gz-r.z)>300 || Math.abs(r.y-F.y)>260) return;
+  function guideTick(dt, B){ const F=W.finch, S=fold(), r=B.r; F.gT-=dt; if(F.gT>0 || F.talk || roadGuess() || storyTalk() || Math.hypot(FIN.gx-r.x, FIN.gz-r.z)>300 || Math.abs(r.y-F.y)>260) return;
     const C=S.tell, L=['Gather round, folks. The boardwalk, summer of 1927.'];
     if(!C.length) L.push('On this very spot, in 1927... nothing happened.','Not one thing worth a plaque. I checked.');
     for(const c of C){ L.push(confLead(c.conf)+' '+c.text+'.'); if(c.both) L.push('A gull, some say. A crow, say others. The record has both.'); }
@@ -499,7 +499,7 @@
     if(W.finch && W.finch.panel) bankDraw();
     hudJob(true);
   }
-  function timeArrive(){ if(!TODAY()) return; const S=fold(), cur={m:S.match?1:0, l:S.held.length, s:S.soldN, c:S.cash, h:S.claims.length}; let old=null;
+  function timeArrive(){ if(!TODAY() || !roadFound()) return; const S=fold(), cur={m:S.match?1:0, l:S.held.length, s:S.soldN, c:S.cash, h:S.claims.length}; let old=null;
     try{ old=JSON.parse(localStorage.getItem('acw_seen')||'null'); localStorage.setItem('acw_seen', JSON.stringify(cur)); }catch(_){}
     if(!old || typeof old!=='object') old={m:0,l:0,c:0,h:0}; const ch=[];
     if(cur.m && !old.m) ch.push('the old savings window is open, and a Finch is keeping it');

@@ -6,6 +6,7 @@
   //   A+|an answer         (+ kindly, - coldly, nothing: in between; m or f if only a man or a woman would say it: A-.f)
   //   >|a last word        (>A only after the answer A)
   // A company says one of these more often than anything else; what has been heard before waits its turn (g_fresh.js).
+  //   su: only in a summer (1927, 1989)
   // Nobody and nothing real is named here, bar two or three stars of the day, and nothing is quoted.
   const SC_THREADS=`
 C,boards,day|That gull took a whole roll out of that man’s hand. The whole roll!
@@ -142,7 +143,7 @@ B|I drew a very good horse on my program.
 C+|That’s why I sit by the door.
 >|There’s a second part tomorrow. It’s called “Questions.”
 
-C,wk|The boss is in the water. In the actual water.
+su,C,wk|The boss is in the water. In the actual water.
 A|I didn’t know he had knees.
 B|He looks like somebody’s uncle.
 C+|Wave! Quick, before he’s important again.
@@ -262,7 +263,7 @@ B+|Then he isn’t fishing. I understand him completely.
 C|Did he catch anything?
 >|He said it saves an awful lot of trouble.
 
-C,sand,day|I’ve got sand in places I didn’t know I had.
+su,C,sand,day|I’ve got sand in places I didn’t know I had.
 A-|That’s why I sit on the bench like a civilized person.
 B|You’ll find it in your shoes at Christmas.
 C+|Jump up and down! Shake!
@@ -280,7 +281,7 @@ B+|Is it a bad book, or a good beach?
 C|Skip to the end and tell me who did it!
 >|I know this page very well now. It’s about a horse.
 
-C,beach,day|Bury me. Go on. Up to the neck.
+su,C,beach,day|Bury me. Go on. Up to the neck.
 A-|And when the tide comes in?
 B|I’ll do the feet. I like doing the feet.
 C+|Somebody take a picture!
@@ -346,7 +347,7 @@ B|It’s come all that way, just to do that.
 C+|Here it comes. Here it comes. Oh!
 >|I got wet and I don’t even care.
 
-A,big,sand,boards|The guards are calling them all in. Listen to that whistle.
+su,A,big,sand,boards|The guards are calling them all in. Listen to that whistle.
 A+|Good. There’s a pull out there that will take your legs.
 B|You’d think the sea kept office hours.
 C-|And I’d only just got wet!
@@ -406,7 +407,7 @@ B|It’s only moving it somewhere else.
 C|Did it take my towel?
 >|Ten feet. I paced it off.
 
-A,roll,day,sand|I put one toe in. That’s my swim for the year.
+su,A,roll,day,sand|I put one toe in. That’s my swim for the year.
 A+|Sensible. I didn’t even take my socks off.
 B|It’s cold for a minute. Then you forget there’s anything else.
 C-|One toe! We came all this way for one toe?
@@ -886,7 +887,7 @@ B+|It isn’t nothing. They’re waiting for one good one.
 C|I’d be out there too, if it weren’t for the water.
 >|I never waited for anything that calmly in my life.
 
-md,A,big,sand|The guard whistled at me. Me! I was up to my knees.
+su,md,A,big,sand|The guard whistled at me. Me! I was up to my knees.
 A|It’s always the knees. Then it’s the news.
 B|They whistle at everybody. It’s their instrument.
 C|You were up to your neck, and you were singing.
