@@ -1849,7 +1849,7 @@ await check('Chad Brody Jr., the dawn patrol: the board on his back, the flower,
   let slung = false; for (let i = 0; i < 40 && !slung; i++) { json(await call('race_drive', { seconds: 0.3 })); slung = !(await seen('cbd-wave')) && (await by())[1] > 1; }
   assert.ok(slung, 'cruising: the board on his back, no wave');
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.8 }));
-  const dn = await by(); assert.ok(dn[1] < -3.5 && await seen('cbd-wave'), 'a boost: the board under him, the wave up: ' + JSON.stringify(dn));
+  const dn = await by(); let wv = await seen('cbd-wave'); if (!wv) { json(await call('race_drive', { seconds: 0.25 })); wv = await seen('cbd-wave'); } assert.ok(dn[1] < -3.5 && wv, 'a boost: the board under him, the wave up: ' + JSON.stringify(dn));
   slung = false; for (let i = 0; i < 40 && !slung; i++) { json(await call('race_drive', { seconds: 0.3 })); slung = !(await seen('cbd-wave')) && (await by())[1] > 1; }
   assert.ok(slung, 'and after it, back on his back');
   // a pass: the shaka
@@ -1863,7 +1863,8 @@ await check('Chad Brody Jr., the dawn patrol: the board on his back, the flower,
   // the winner rides his wave; a loser has neither
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
   let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 3 }));
-  assert.ok((await by())[1] < -3.5 && await seen('cbd-wave') && await seen('chj-arm'), 'the winner rides, a shaka up');
+  let up = false; for (let i = 0; i < 8 && !up; i++) { up = await seen('cbd-wave'); if (!up) json(await call('race_drive', { seconds: 0.2 })); }   // (it changes sides as the camera goes round him)
+  assert.ok((await by())[1] < -3.5 && up && await seen('chj-arm'), 'the winner rides, a shaka up');
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
   r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
   assert.ok((await by())[1] > 1 && !(await seen('cbd-wave')), 'a loser carries it home');
