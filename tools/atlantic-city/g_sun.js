@@ -17,7 +17,7 @@
     rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
     mScene:null, mCam:null, mMat:null, el:0, bad:false };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)} };
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)} };
   const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
@@ -51,6 +51,25 @@
 `;
   // ...and only where it lands on the ground it was cast for (a lamp's shadow on the boards ends at their edge; none on the
   // sea), and not where a building's shade already lies
+  // THE SNOW, in the winter of 2027 only: on whatever faces up and is out of doors. Thin, it lies in patches with the ground
+  // showing; deep, it covers. Where people walk and cars drive it is trodden and ploughed away: a grey track down the middle
+  // of the boards, the wheel lanes of the avenues; and the sea has taken it off the wet sand. (acwSnow.x: how much lies.)
+  const SUN_SNOW=()=>{ const A=MAP, S2=(A.STREET/2).toFixed(1); return `uniform vec4 acwSnow;
+  // (its own noise: the kit's is not yet known where this is put in)
+  float acwSH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float acwSN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(acwSH(i),acwSH(i+vec2(1.0,0.0)),f.x), mix(acwSH(i+vec2(0.0,1.0)),acwSH(i+vec2(1.0,1.0)),f.x), f.y); }
+  vec3 acwSnowOn(vec3 c, vec3 N){ float k=acwSnow.x; if(k<0.01 || N.y<0.42) return c;
+    vec2 p=vSW.xz; float y=vSW.y, n=0.62*acwSN(p*0.017)+0.38*acwSN(p*0.071+3.1), w=0.0, slush=0.0;
+    if(p.y>${(A.BW_Z0-4).toFixed(1)} && abs(y-${A.DECK_Y.toFixed(1)})<2.5){ float u=p.y<${(A.BW_Z1+4).toFixed(1)} ? min(p.y-${A.BW_Z0.toFixed(1)}, ${A.BW_Z1.toFixed(1)}-p.y)/(${(A.BW_Z1-A.BW_Z0).toFixed(1)}*0.5) : 0.55;
+      w=0.85*smoothstep(0.16,0.42,u+0.16*(n-0.5)); slush=w; }
+    else if(p.y<=${(A.BW_Z0-4).toFixed(1)} && abs(y-${A.TOWN_Y.toFixed(1)})<3.0){ float av=min(min(abs(p.y-(${A.PACIFIC.toFixed(1)})),abs(p.y-(${A.ATLANTIC.toFixed(1)}))),abs(p.y-(${A.ARCTIC.toFixed(1)}))), st=abs(mod(p.x+${S2},${A.STREET.toFixed(1)})-${S2});
+      w=0.95*max(1.0-smoothstep(${(A.AVE_W/2-14).toFixed(1)},${(A.AVE_W/2-3).toFixed(1)},av+6.0*(n-0.5)), 1.0-smoothstep(28.0,38.0,st+6.0*(n-0.5))); slush=w; }
+    else if(y<20.0 && p.y>${A.BW_Z1.toFixed(1)}){ float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); w=smoothstep(sz-240.0,sz-150.0,p.y+70.0*(n-0.5)); }
+    float on=smoothstep(0.0,0.035,k*1.25-w-n*0.98+0.04)*smoothstep(0.42,0.62,N.y);
+    vec3 s=mix(${bwG3(0xe4eaf6)}, ${bwG3(0xfbfcff)}, smoothstep(0.35,0.62,n));
+    c=mix(c, mix(c,${bwG3(0xb8b8c4)},0.45), slush*k*0.7*smoothstep(0.5,0.75,acwSN(p*0.05+9.0)));
+    return mix(c, s, on); }
+`; };
   const SUN_FCAST=()=>`uniform float acwCastK;
   `+SUN_SAND+`float acwBaseY(vec2 p){
     if(p.x>=${MAP.BW_X0.toFixed(1)} && p.x<=${MAP.BW_X1.toFixed(1)} && p.y>=${MAP.BW_Z0.toFixed(1)} && p.y<=${MAP.BW_Z1.toFixed(1)}) return ${MAP.DECK_Y.toFixed(1)};
@@ -72,18 +91,21 @@
     if(cast) sh.vertexShader=sh.vertexShader.replace('vec4 hw=modelMatrix*hp;', 'vec4 hw=modelMatrix*hp; hw.xyz=acwCast(hw.xyz, '+cast+');');
     // (the light's edge on a face is a little wider than the kit's, so a wall turning from the sun fades over some seconds
     //  instead of going over at once)
-    sh.fragmentShader=sh.fragmentShader.replace(rf, SUN_FDECL+(cast?SUN_FCAST():''))
+    sh.fragmentShader=sh.fragmentShader.replace(rf, SUN_FDECL+(cast?SUN_FCAST():'')+(m._acwSnow && !cast ? SUN_SNOW() : ''))
       .replace('lit=smoothstep(-0.07-aa,-0.07+aa,nl);', 'lit=smoothstep(-0.105-aa,-0.035+aa,nl)*(1.0-acwShade(vSW,N));')
       .replace('float lit=mix(smoothstep(-0.52,0.44,nl), smoothstep(-0.12,-0.02,nl), 0.2);', '$& lit*=1.0-0.9*acwShade(vSW,N);');
+    if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
   }
+  // (what goes about, or is lit, or is under a roof, has no snow lie on it)
+  const SUN_DRY=/^acw-(sea|surf|swirl|dumpswirl|ppl|pgn|flock|bd|mob|find|chair|chorse|cpole|dropring|wcar|tram|train|car|jitney|sail|jetski|buoy|globe|siglamp|win$|screen|ledball|cast|in-)/;
   // patch one material (once): its program keeps the kit's key with this world's mark in front
   function sunPatch(m){
     if(!m || m._acwSun || typeof m.onBeforeCompile!=='function') return m;
     const ok=m.customProgramCacheKey; if(!ok || ok===T.Material.prototype.customProgramCacheKey) return m;
     const k=String(ok.call(m)); if(!/^(bw-|acw-)/.test(k)) return m;
-    const ob=m.onBeforeCompile; m._acwSun=true;
+    const ob=m.onBeforeCompile; m._acwSun=true; m._acwSnow=TODAY() && !m._acwDry && !SUN_DRY.test(k) && k.indexOf('hull')<0 && m.side!==T.BackSide;
     m.onBeforeCompile=(sh,r)=>{ ob.call(m,sh,r); sunShader(sh,m); };
-    m.customProgramCacheKey=()=>'acws-'+ok.call(m);
+    m.customProgramCacheKey=()=>(m._acwSnow ? 'acwsn-' : 'acws-')+ok.call(m);
     m.needsUpdate=true; return m;
   }
   function sunPatchObj(o){ const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms) sunPatch(m); }

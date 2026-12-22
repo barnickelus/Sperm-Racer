@@ -1,5 +1,8 @@
 # Atlantic City, 1927, 1929, 1989 and today: what the game draws on
 
+Since 2026-12-22 the game's "today" is the winter of early 2027 ("The winter of early 2027", below). Where these notes say
+"today" of a building or a price, that still holds; what they say of a summer's day today is no longer shown.
+
 These notes say what the game draws from history and where it takes liberties. A research pass gathered them from the
 sources listed below. They have not been checked again by hand. Where the sources disagree, or where nothing was found,
 the note says **uncertain**. Anything the game makes up is called invented.
@@ -217,9 +220,37 @@ trade" below.
 The shop buys things from 1927 and 1929, the game's past. The crash of October 1929 is now in the game (see "1929"
 below).
 
+## The road: how the story goes (invented)
+
+The order is the steward's (2026-12-22); the people and their words are the game's.
+
+- **1989.** Tony and Vinny are from here. Dottie feeds the pigeons by the ocean rail and tells them of a tunnel under the
+  boards, where she gets her bread. She stands there in every year, in the same hat, and nobody explains it.
+- **The winter of early 2027.** The tunnel goes one way and a steel plate shuts it behind them. Ray sleeps rough on the
+  boards and talks about doors. In 1989 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
+  to a dumpster beside the dark Heron casino and holds the lid. Both of them are taken for crazy, and both are right. Ray is given no
+  illness by name, and nobody in the game makes a joke of him.
+- **1927.** They come out of a hotel's ash bin. When they know three people (fewer, if they take their time) the pipe on
+  the sand lights up and leads to the Junction, and from then on they go where they like.
+- **The price of bread.** Dottie pays six dollars a loaf in 2027 (invented) and nine cents in 1927. White bread averaged
+  5.6 cents a pound across the country in 1913 and stood at 166.1 per cent of that in 1927, which makes 9.3 cents (Bureau of
+  Labor Statistics, Bulletin 495, 1929: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0495_1929.pdf).
+  "They don't slice it yet" is right: sliced loaves first went on sale in 1928.
+
+## The winter of early 2027 (the days measured, a year early; the town mostly invented)
+
+The steward's choice, made in December 2026, so it had not happened yet. Its days are the ones before: late January and February
+**2026**, hour by hour, shown on the calendar of 2027 ("Real days", below).
+
+- **Measured, in 2026:** the cold, wind and sky from the airport; the surf from the buoy off Barnegat; six inches of snow on
+  January 25, which lay about three weeks; and the storm of February 22 and 23, sixteen inches.
+- **Invented:** where the snow lies and how it was ploughed; who is out (about a third of a summer's crowd, in padded coats); how many
+  shops are shut; the snowman; the Heron, a closed casino that is always about to be bought. No sign names a real place, open or shut.
+- **Left out for the winter:** bathers, lifeguards and their chairs, surfers, jet skis, umbrellas and sand sculptures.
+
 ## The Junction and 1989 (mostly invented)
 
-The drainpipe under the boards now comes out in the Junction, a round brick chamber with a pipe for each year: 1927,
+The drainpipe under the boards comes out, once it has opened, in the Junction, a round brick chamber with a pipe for each year: 1927,
 1929, 1989 and today. One more is bricked up, chalked "?". The Junction, its pipes and its plates are invented.
 
 What 1989 draws on:
@@ -522,7 +553,7 @@ numbers were fetched from the government's own files, which are free for anyone 
 | 1927 | July 1 to August 31 | measured at Atlantic City | **worked out** from the day's three numbers | **borrowed**, see below |
 | 1929 | October 29 to November 4 | measured at Atlantic City | **worked out** | **borrowed** |
 | 1989 | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Delaware Bay |
-| Today (2026) | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Barnegat |
+| Winter 2027 | January 20 to February 28 | measured at the airport **in 2026** | reported at the airport **in 2026** | measured at a buoy off Barnegat **in 2026** |
 
 - **Sources.** NOAA's daily record for Atlantic City (station USW00013724, kept since 1873); the airport's hourly reports
   (NOAA for 1989, Iowa State University's copy for 2026); NOAA's buoys 44009 and 44091; NOAA's list of hurricanes, HURDAT2.
@@ -531,7 +562,7 @@ numbers were fetched from the government's own files, which are free for anyone 
   by in August 2025. The height at the beach is worked out from the height at the buoy by a standard formula.
 - **Days worth waiting for.** August 24, 1927, a heavy surf under a fair sky; August 26, 1927, 2.43 inches of rain; October
   29 to 31, 1929, dry and cold on the day of the crash, then two days with rain, the second of them warm; August 11, 1989, rain from
-  morning to night; July 3 and 4, 2026, close to a hundred degrees [STR-070].
+  morning to night; February 22 and 23 in the winter of 2027, sixteen inches of snow and a gale.
 - **Invented:** what people say of the weather and the surf; that anyone on the boards in August 1927 knew of the hurricane
   (no report of it from Atlantic City itself was found); the swimmers' choice of days; the lifeguards' red flag.
 

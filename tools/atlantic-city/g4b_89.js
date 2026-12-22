@@ -30,7 +30,7 @@
 
   // ---------- the sights in 1989 ----------
   const SIGHTS_89=[
-    {id:'yportal', name:'The Pipe Under the Boards', test:()=>false, note:'The same old pipe, sixty-odd years on. Crawl in, and it’s the Junction again.'},
+    {id:'yportal', name:'The Pipe Under the Boards', test:()=>false, note:'Under the boardwalk, a light in an old pipe. The bread lady says it hums. It hums.'},
     SIGHT_JN,
     {id:'ysultana', name:'The Sultana Palace Opens', at:hotelAt('sultana',160), r:460, note:'Onion domes and minarets, the biggest casino on the boards. It opens this summer, and the whole town wants a ticket.'},
     {id:'ysearch', name:'Searchlights over the Domes', test:B=>W.night>0.6 && W.searchAt && Math.hypot(W.searchAt[0]-B.r.x, W.searchAt[2]-B.r.z)<1100 && B.r.y>260, note:'Two great beams sweep the sky over the Sultana every night of the opening.'},
@@ -194,6 +194,7 @@
   function hints89(S){ const L=['They paid two million for a lot on the boards last week. Two million! For sand!', 'My uncle could have bought on the boards for nothing in the old days.',
       'The Sultana opens this summer. They say it cost a fortune.', 'Every lot on the boards has a casino man after it.', 'Buy land, they say. They aren’t making any more of it.',
       'The casino buses come in from all over. Fifty a day.', 'Gambling came in in ’78. Before that you couldn’t give this town away.'];
+    if(!ROAD.told) L.push('The bread lady says there’s a tunnel under the boards. She says a lot of things.', 'See the one with the pigeons? Talks to every one of them. By name.', 'She paid six dollars for a loaf of bread, she says. Down a tunnel. Poor thing.');
     if(S.open) L.push(S.match ? 'Finch & Wren have sold land here since 1927. The old man bought from birds, they say!' : 'Finch Land & Title, by the boards since 1927. Old family. Knows every lot.');
     if(S.held.length) L.push('Somebody’s holding lots on the boards in the names of a gull and a crow. The casino men are going crazy.');
     if(S.soldN) L.push('A gull and a crow sold a lot to the casino men! It was in the paper.');

@@ -65,10 +65,14 @@
   // ---------- THE DAY: the hour, the sky's colours, the lights, the air ----------
   const _sky={}, _sd=new T.Vector3(), _fogC=new T.Color();
   const HOURS=[16.2, 19.0, 21.8, 5.6];   // N steps through: afternoon, sunset, night, dawn
+  // (the sky's colours are a summer day's. In the winter of 2027 the sun is up after seven and gone soon after five, so each
+  //  hour of that day takes the colours of the summer hour that has its light)
+  const SKY_WIN=[[0,0],[6.2,4.6],[7.2,5.9],[9,8.4],[12,12],[14.6,16.2],[16.6,18.4],[17.3,19.2],[18.1,20.1],[19.1,21.3],[24,24]];
+  function skyHour(h){ if(!TODAY()) return h; const S=SKY_WIN; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
   function dayTick(dt){
-    const rate=(W.hour>=21.2 || W.hour<5.0) ? 1/11 : (W.hour>=18 && W.hour<21.2) ? 1/26 : 1/38;
+    const eve=TODAY() ? 19.2 : 21.2, rate=(W.hour>=eve || W.hour<5.0) ? 1/11 : (W.hour>=(TODAY() ? 16.4 : 18) && W.hour<eve) ? 1/26 : 1/38;
     W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
-    skyAt(W.hour, _sky); if(Y29()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
+    skyAt(skyHour(W.hour), _sky); if(OFFS()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
     _fogC.copy(_sky.fog); SKYU.uFogC.value.copy(_fogC).convertSRGBToLinear();
@@ -165,7 +169,7 @@
     // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
     // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.
     W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
-    if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy || birdsBusy()) return;
+    if(W.cover || IN.room || IN.ph || GATE.ph || storyTalk() || mindTalking() || acSpeech.busy || birdsBusy()) return;
     const Bm=me(), away=acEar.ok && acEar.landed && acEar.far>90 && Bm.mode!=='air', r=away ? acEar : Bm.r, ry=away ? acEar.y-34 : r.y, near=[]; let n=0;
     for(const q of attention.around(r.x,r.z)){ if(q.away || q.pl) continue; const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
@@ -213,7 +217,7 @@
     for(const s of SIGHTS){ if(W.sights[s.id]) continue; let ok=false;
       if(s.test) ok=s.test(B); else { const p=s.at&&s.at(); if(p) ok=Math.hypot(p[0]-B.r.x, p[1]-B.r.y, p[2]-B.r.z)<s.r; }
       if(ok){ W.sights[s.id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); }catch(_){}
-        toast('★ '+s.name, s.note); hudSights(); if(W.au) sfxChime(); break; } }
+        toast('★ '+s.name, s.note); hudSights(); if(W.au) sfxChime(); sightEvent(s.id); break; } }
   }
 
   // ---------- THE SOUND: the surf, the crowd, the wind in his feathers, gulls, and a little dance band from the piers ----------
