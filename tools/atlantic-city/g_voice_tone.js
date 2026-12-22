@@ -61,7 +61,7 @@ function voiceHold(x,sr,want){
 }
 // The usual pitch of each recorded voice in hertz (median over its takes), and
 // whether it is a woman's. measure-voices.mjs prints this table from the packs.
-const VOICE_HZ={don:[119,0],sal:[87,0],nicky:[159,0],augie:[117,0],skuaboss:[141,0],finch:[108,0],pawn:[204,1],
+const VOICE_HZ={tony:[140,0],vinny:[104,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],
   local_m:[121,0],pier0:[128,0],pier2:[126,0],pier4:[138,0],local_f:[210,1],pier1:[170,1],pier3:[186,1],pier5:[180,1]};
 // Where the words are: the takes carry 0.10 to 0.73 s of silence at the ends.
 function voiceSpan(x,sr){

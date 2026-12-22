@@ -18,77 +18,7 @@
   const unparent=o=>{ if(o && o.parent) o.parent.remove(o); };   // (this three.js has no removeFromParent)
   function pivot(parent, x, y, z){ const g=new T.Group(); g.position.set(x,y,z); parent.add(g); return g; }
 
-  // the Don: a brown pelican, white-headed with age, a carnation in his feathers and the beak of a boss
-  function makeDon(){
-    const root=new T.Group(), body=pivot(root,0,0,0);
-    body.add(mobSolid([
-      pt(SPH(14,10), bwM(0,14,-1, 8.5,8,12.5), 0x8c7f72), pt(SPH(), bwM(0,11.5,2, 7,6.2,9.5), 0x6f5f54),
-      pt(SPH(), bwM(-7,15.5,-2, 3,6,12, 0.1,0,0), 0x6e6258), pt(SPH(), bwM(7,15.5,-2, 3,6,12, 0.1,0,0), 0x6e6258),
-      pt(SPH(), bwM(-7.6,18.5,0, 2.4,2.8,8, 0.1,0,0), 0xc4b8a4), pt(SPH(), bwM(7.6,18.5,0, 2.4,2.8,8, 0.1,0,0), 0xc4b8a4),
-      pt(BOX(8,2,7), bwM(0,12.5,-14, 1,1,1, 0.35,0,0), 0x5a4e46),
-      pt(CYL(1.1,1.1,6,8), bwM(-3.5,3.4,2,1), 0x3a3440), pt(CYL(1.1,1.1,6,8), bwM(3.5,3.4,2,1), 0x3a3440),
-      pt(BOX(5,0.9,6), bwM(-3.5,0.45,4,1), 0x3a3440), pt(BOX(5,0.9,6), bwM(3.5,0.45,4,1), 0x3a3440),
-      pt(CYL(3.1,3.8,13,10), bwM(0,24,5.5, 1,1,1, 0.3,0,0), 0x5a3e30),
-      pt(SPH(10,8), bwM(2.6,19,8.4, 1.7,1.7,1.7), 0xd6452f), pt(BOX(1.4,0.4,2.8), bwM(4,18.2,8.2, 1,1,1, 0.3,0,0.5), 0x4a8a4a) ]));
-    const head=pivot(body, 0,30.5,7.6);
-    head.add(mobSolid([
-      pt(SPH(12,10), bwM(0,1.5,1.5, 4.6,4.4,5.4), 0xf3ead6), pt(SPH(10,8), bwM(0,4.2,0.6, 3.4,1.8,4), 0xf0d27a),
-      pt(SPH(8,6), bwM(-3.5,2.6,3.6, 1.4,1.4,1.4), 0xe8e0c8), pt(SPH(8,6), bwM(3.5,2.6,3.6, 1.4,1.4,1.4), 0xe8e0c8),
-      pt(SPH(8,6), bwM(-4.1,2.7,4, 0.75,0.75,0.75), 0x141016), pt(SPH(8,6), bwM(4.1,2.7,4, 0.75,0.75,0.75), 0x141016),
-      pt(CYL(1.0,2.2,21,8), bwM(0,0.6,15.5, 1.5,1,0.75, Math.PI/2,0,0), 0xd8bca8), pt(SPH(8,6), bwM(0,0.1,26, 1.3,1.1,1.4), 0xe8763a),
-      // the hat: a black homburg with a dark red band, cocked a little
-      pt(CYL(4.2,4.6,4.6,14), bwM(0,7.1,0.3, 1,1,1.08, -0.12,0,0), 0x1c1a22), pt(CYL(7.4,7.4,0.7,18), bwM(0,4.8,0.6, 1,1,1.12, -0.12,0,0), 0x1c1a22),
-      pt(CYL(4.7,4.7,1.2,14), bwM(0,5.6,0.5, 1,1,1.08, -0.12,0,0), 0x8a2a2a) ]));
-    const jaw=pivot(head, 0,-0.6,5.5);   // (the pouch: it drops when he talks)
-    jaw.add(mobSolid([ pt(SPH(12,8), bwM(0,-1.8,9.5, 2.1,2.4,10), 0x6a564a), pt(CYL(0.8,1.6,19,8), bwM(0,-0.2,10.5, 1.4,1,0.5, Math.PI/2,0,0), 0xc8a894) ]));
-    root.scale.setScalar(0.85);
-    return {root, body, head, jaw};
-  }
-  // Nicky: a cormorant, upright on his stiff tail, in a flat cap; between jobs he hangs his wings out to dry
-  function makeNicky(){
-    const root=new T.Group(), body=pivot(root,0,0,0);
-    body.add(mobSolid([
-      pt(SPH(12,10), bwM(0,12,0, 5,6.5,8.5, -0.75,0,0), 0x1e2228), pt(SPH(10,8), bwM(0,10,2.5, 4,5,5, -0.75,0,0), 0x2a2e34),
-      pt(BOX(4,1,8), bwM(0,4.5,-6, 1,1,1, -0.95,0,0), 0x141418),
-      pt(CYL(0.9,0.9,5,8), bwM(-2.2,2.6,0.5,1), 0x141418), pt(CYL(0.9,0.9,5,8), bwM(2.2,2.6,0.5,1), 0x141418),
-      pt(BOX(4,0.8,5), bwM(-2.2,0.4,1.8,1), 0x141418), pt(BOX(4,0.8,5), bwM(2.2,0.4,1.8,1), 0x141418),
-      pt(CYL(1.9,2.4,10,10), bwM(0,21,2.4, 1,1,1, 0.2,0,0), 0x1e2228) ]));
-    const head=pivot(body, 0,26,3.4);
-    head.add(mobSolid([
-      pt(SPH(10,8), bwM(0,1.4,0.8, 2.8,2.7,3.6), 0x1e2228), pt(SPH(8,6), bwM(0,-0.4,2.6, 1.7,1.5,2.2), 0xe8a23a),
-      pt(SPH(8,6), bwM(-2.1,2.1,2.0, 0.85,0.85,0.85), 0x2fa89a), pt(SPH(8,6), bwM(2.1,2.1,2.0, 0.85,0.85,0.85), 0x2fa89a),
-      pt(SPH(6,4), bwM(-2.6,2.1,2.3, 0.45,0.45,0.45), 0x141016), pt(SPH(6,4), bwM(2.6,2.1,2.3, 0.45,0.45,0.45), 0x141016),
-      pt(CYL(0.45,0.95,7,8), bwM(0,0.9,6.8, 1,1,1, Math.PI/2,0,0), 0x4a4a52), pt(SPH(6,4), bwM(0,0.5,10.3, 0.65,0.75,0.8), 0x3a3440) ]));
-    const cap=mobSolid([ pt(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), bwM(0,3.6,0.9, 3.4,1.5,3.8), 0x4a4652), pt(BOX(4.4,0.45,2.8), bwM(0,3.8,4.4, 1,1,1, 0.12,0,0), 0x3a3640) ]);
-    head.add(cap);
-    const wings=[-1,1].map(s=>{ const p=pivot(body, s*4.4,18.5,-0.5);
-      p.add(mobSolid([ pt(BOX(1.4,15,7.5), bwM(s*0.4,-6.5,-1, 1,1,1, 0.25,0,0), 0x262c30), pt(BOX(1.5,6,6.4), bwM(s*0.5,-2.2,-0.4, 1,1,1, 0.25,0,0), 0x34443c) ])); p.userData.s=s; return p; });
-    root.scale.setScalar(0.72);
-    return {root, body, head, cap, wings};
-  }
-  // Sal: a city pigeon in a derby: gray-blue, a green and purple collar, orange eyes; folded wings to sit, spread ones to fly
-  function makeSal(){
-    const root=new T.Group(), body=pivot(root,0,0,0);
-    body.add(mobSolid([
-      pt(SPH(12,10), bwM(0,11,0, 6.5,6.5,9.5), 0x9aa4b4), pt(SPH(10,8), bwM(0,10.5,3.5, 5.5,6,6), 0xb4a2b8),
-      pt(SPH(10,8), bwM(0,16,3, 4.2,4.6,4.2), 0x5f9a86), pt(SPH(10,8), bwM(0,14.6,3.8, 4.5,2.2,4.3), 0x8a6a9a),
-      pt(BOX(5,1,7), bwM(0,9,-10, 1,1,1, 0.25,0,0), 0x7a8494), pt(BOX(5.2,1.1,1.6), bwM(0,8.2,-13.2, 1,1,1, 0.25,0,0), 0x2a2a34),
-      pt(CYL(0.6,0.6,4,6), bwM(-1.8,3,0.5,1), 0xd06a6a), pt(CYL(0.6,0.6,4,6), bwM(1.8,3,0.5,1), 0xd06a6a),
-      pt(BOX(2.4,0.5,3.2), bwM(-1.8,0.8,1.5,1), 0xd06a6a), pt(BOX(2.4,0.5,3.2), bwM(1.8,0.8,1.5,1), 0xd06a6a) ]));
-    const head=pivot(body, 0,19,4);
-    head.add(mobSolid([
-      pt(SPH(10,8), bwM(0,1.5,1, 3,3,3.4), 0x8a94a4),
-      pt(SPH(8,6), bwM(-2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a), pt(SPH(8,6), bwM(2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a),
-      pt(SPH(6,4), bwM(-2.6,2.2,2.3, 0.45,0.45,0.45), 0x141016), pt(SPH(6,4), bwM(2.6,2.2,2.3, 0.45,0.45,0.45), 0x141016),
-      pt(new T.ConeGeometry(0.75,3.4,6), bwM(0,0.9,5.4, 1,1,1, Math.PI/2,0,0), 0x3a3440), pt(SPH(6,4), bwM(0,1.6,3.8, 0.8,0.6,0.7), 0xf3ead6),
-      pt(new T.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2), bwM(0,4.3,0.8, 3,2.8,3), 0x1c1a22), pt(CYL(4.2,4.2,0.5,14), bwM(0,4.3,0.8,1), 0x1c1a22),
-      pt(CYL(3.06,3.06,0.8,12), bwM(0,4.8,0.8,1), 0x6a5a40) ]));
-    const fold=[-1,1].map(s=>{ const p=pivot(body, s*5.4,13.5,0); p.add(mobSolid([ pt(SPH(10,8), bwM(0,-1.5,-3, 2,4.5,9), 0x8a94a4), pt(BOX(2.3,0.8,4.5), bwM(s*0.4,-1.2,-2, 1,1,1, 0,0,0), 0x3a3a48), pt(BOX(2.3,0.8,4.5), bwM(s*0.5,-3,-4, 1,1,1, 0,0,0), 0x3a3a48) ])); return p; });
-    const spread=[-1,1].map(s=>{ const p=pivot(body, s*4.6,14,0); p.add(mobSolid([ pt(BOX(15,0.8,7.5), bwM(s*7.5,0,-1,1), 0x8a94a4), pt(BOX(5,0.9,6), bwM(s*13,0,-2.4,1), 0x6a7484), pt(BOX(1.2,0.95,5), bwM(s*4,0,-1.5,1), 0x3a3a48), pt(BOX(1.2,0.95,5), bwM(s*6.5,0,-1.5,1), 0x3a3a48) ]));
-      p.visible=false; p.userData.s=s; return p; });
-    root.scale.setScalar(0.5);
-    return {root, body, head, fold, spread, x:0, y:0, z:0, hd:0, mode:'perch', flapP:0};
-  }
+  // (the Don, Nicky and Sal themselves are made in g3a_flock.js)
   // the man from the revenue office: a gray suit, a gray fedora, round spectacles, a moustache and a little notebook
   function makeAgent(){
     const SK=0xf2cca6, SU=0x70727c, SH=0x141016;
@@ -166,8 +96,8 @@
   function salSend(kind){ const D=W.don, S=D.sal; S.mode='out'; S.kind=kind; S.t=0; donStage(kind); sfxCoo(); }
   function salArrived(){ const D=W.don, S=D.sal, k=S.kind, gull=()=>me().gull;
     if(k==='skua' || k==='news'){ tradeSalArrived(k); return; }   // (word of the rivals, and the Don's answers: g9e_trade)
-    const L= k==='summon' ? [ ['sal','Psst! Hey, you two. New in town?'], ['sal','Don Pellicano wants a word with yous.'], ['me',()=>gull()?'Don who?':'Uh-oh.'], ['sal','Roof of the Hotel Pelican. Don’t keep him waiting.'] ]
-      : k==='call' ? [ ['sal','Hey! The Don’s calling in his favor.'], ['me',()=>gull()?'That was quick.':'Here it comes.'], ['sal','Hotel Pelican. Now.'] ]
+    const L= k==='summon' ? [ ['sal','Psst! Hey, you two. New in town?'], ['sal','Don Pellicano wants a word with yous.'], ['me',()=>bl('don1')], ['sal','Roof of the Hotel Pelican. Don’t keep him waiting.'] ]
+      : k==='call' ? [ ['sal','Hey! The Don’s calling in his favor.'], ['me',()=>bl('don2')], ['sal','Hotel Pelican. Now.'] ]
       : [ ['sal','The Don’s got another little job for yous.'], ['sal','Hotel Pelican, when you got a minute.'] ];
     talk(L, ()=>{ S.mode='home'; donStage(k==='summon'?'meet':'job');
       if(k==='summon') toast('Don Pellicano wants a word','Up on the roof of the Hotel Pelican. Follow the red pin.');
@@ -179,16 +109,16 @@
     let L, next;
     if(kind==='meet'){ next='feast';
       L=[ ['don','So. The gull and the crow.'], ['don','Eating off my boardwalk. Not even a how-do-you-do.'], ['nicky','Want I should toss ’em off the roof, boss?'], ['don','Nicky. Manners. They’re new.'],
-        ['me',()=>gull()?'No disrespect, Mr. Pellicano.':'No disrespect, Don. We didn’t know.'], ['don','Respect. I like that.'], ['don','The fishermen on the Ocean Pier keep a bucket for me.'],
+        ['me',()=>bl('don3')], ['don','Respect. I like that.'], ['don','The fishermen on the Ocean Pier keep a bucket for me.'],
         ['don','Today it’s yours. Eat. Enjoy.'], ['sal','On the house... for now.'], ['don','One day I may ask a little something back. Go on.'] ]; }
     else if(kind==='job'){ next='hat';
       L= again ? [ ['don','Another snoop with a notebook on my boards.'], ['don','You know what to do. Bring me his hat.'], ['nicky',PICK(['I’m starting a collection.','Get a nice one this time.','Gray’s my color.'])] ]
         : [ ['don','There’s a revenue man walking my boardwalk.'], ['don','Gray suit. Gray hat. A little notebook.'], ['nicky','Writes down who goes in the back of the Ballroom.'],
-            ['don','A man without his hat feels foolish. He goes home.'], ['don','Bring me his hat.'], ['me',()=>gull()?'Just the hat? That’s it?':'Just the hat? Easy.'], ['don','Just the hat. Then we’re square.'] ]; }
+            ['don','A man without his hat feels foolish. He goes home.'], ['don','Bring me his hat.'], ['me',()=>bl('don4')], ['don','Just the hat. Then we’re square.'] ]; }
     else { next='square';
       L= again ? [ ['don',PICK(['Lovely. Put it with the others.','Another one goes home on the morning train.','Beautiful. Nicky, the shelf.'])], ['act',()=>hatShelve()], ['don','A little something for your trouble. Go. Enjoy.'], ['act',()=>donPay(250, false)] ]
         : [ ['don','Now that... is a nice hat.'], ['act',()=>hatShelve()], ['don','Here, Nicky. It’s your size.'], ['nicky','Fits like a glove, boss.'], ['don','Our friend in gray will be on the morning train.'],
-            ['don','You did me a favor. I did you a favor. We’re square.'], ['don','You’re friends of the family now. Here. For your trouble.'], ['act',()=>donPay(500, true)], ['me',()=>gull()?'Thanks, Don!':'Pleasure doing business.'] ]; }
+            ['don','You did me a favor. I did you a favor. We’re square.'], ['don','You’re friends of the family now. Here. For your trouble.'], ['act',()=>donPay(500, true)], ['me',()=>bl('don5')] ]; }
     D.talkOf=kind; donStage(kind==='meet'?'talk1':kind==='job'?'talk2':'talk3');
     if(sfxOK()) sfxDon();
     talk(L, ()=>{ if(kind==='carry') D.jobs++; donStage(next);
@@ -273,7 +203,7 @@
     const h=A.hat; unparent(h); D.root.add(h); D.carrying=h; h.scale.setScalar(1);
     burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
     sayAt(mobAt.agent, 'Hey! My hat!', 2.4, 'ppl', 'mob:agent'); setTimeout(()=>{ if(D.agent===A) sayAt(mobAt.agent, PICK(['Come back here with that!','That was a three-dollar hat!','Of all the... a bird!']), 2.8, 'ppl', 'mob:agent'); }, 2600);
-    say(B, B.gull?'Got it! Nice hat, too.':'Ha! Got his lid!', 2.2);
+    say(B, birdOne(B,'hat'), 2.2);
     timeDeed('hat', B, A.x, A.y, A.z); donStage('carry'); hint('Now bring it up to the Don'); }
 
   // ---------- each frame: the family's manners, Sal's errands, the story's checks, the pin and the line on the screen ----------
@@ -312,26 +242,19 @@
     const c=camera.position, d=Math.hypot(p[0]-c.x, p[1]-c.y, p[2]-c.z), s=clamp(d*0.06, 12, 900), bob=Math.sin(W.t*3)*s*0.08;
     pin.visible=d>60; pin.scale.set(s*0.75, s, 1); pin.position.set(p[0], p[1]+s*0.5+bob, p[2]); }
 
-  // how they carry themselves: heads after the bird you fly, the Don's pouch when he talks, Nicky's wings out to dry, Sal's bobbing
+  // how they carry themselves (g3a_flock.js moves them): eyes on the bird you fly, or on whichever of them has the word; the
+  // Don's pouch and his heavy lids, his free wing out for a point well made; Nicky's wings hung out to dry between jobs
   function mobAnim(dt, B, d){
-    const D=W.don, t=W.t, r=B.r, K=D.don, N=D.nicky;
-    const lookAt=(o, root, hd, max)=>{ const p=root.position, want=d<520 ? clamp(wrapA(Math.atan2(r.x-p.x, r.z-p.z)-hd),-max,max) : Math.sin(t*0.23+p.x)*0.5; o.rotation.y+=(want-o.rotation.y)*Math.min(1,3*dt); };
-    lookAt(K.head, K.root, D.hd, 1.1);
-    const don=acSpeech.expression('don');
-    K.jaw.rotation.x = don?.jaw ?? (D.speaking==='don' ? 0.14+0.12*Math.sin(t*15) : K.jaw.rotation.x*0.85);
-    K.head.rotation.x = don?.head ?? (D.speaking==='don' ? Math.sin(t*4.5)*0.06 : Math.sin(t*0.6)*0.03);
-    K.body.position.y=Math.sin(t*1.3)*0.25;
-    lookAt(N.head, N.root, -0.35, 1.3);
-    N.head.rotation.x = acSpeech.expression('nicky')?.head ?? (D.speaking==='nicky' ? Math.sin(t*12)*0.1 : 0);
-    // (a cormorant's habit: wings held out to dry, a while at a time)
-    const dry=!D.talk && ((t%22)>13) ? 1 : 0; N.dry=(N.dry||0)+(dry-(N.dry||0))*Math.min(1,2.5*dt);
-    for(const w of N.wings){ const s=w.userData.s; w.rotation.z=s*N.dry*2.0+(N.dry>0.6?Math.sin(t*2+s)*0.05:0); w.rotation.x=-N.dry*0.25; }
+    const D=W.don, t=W.t, r=B.r, sp=D.speaking, near=d<520 ? [r.x,r.y+8,r.z] : null, at=k=>mobAt[k] ? mobAt[k]() : near;
+    const eye=me_=>D.talk && sp && sp!=='me' && sp!==me_ ? (Math.sin(t*0.9+me_.length)>-0.2 ? at(sp) : near) : near;
+    bdTick(D.don, dt, {at:eye('don'), bank:'don', talking:sp==='don', listening:!!D.talk && sp!=='don'});
+    bdTick(D.nicky, dt, {at:eye('nicky'), bank:'nicky', talking:sp==='nicky', listening:!!D.talk && sp!=='nicky', dry:!D.talk && (t%26)>15, angry:!!D.talk && D.jobs===0 && D.stage==='talk1'});
   }
   // Sal: sitting on the table; or out, to the bird you fly, and back
   function salTick(dt){
     const D=W.don, S=D.sal, t=W.t, B=me(), r=B.r;
     let fly=false;
-    if(S.mode==='perch'){ const P=D.salPerch; S.x=P[0]; S.y=P[1]; S.z=P[2]; S.hd=P[3]; S.head.rotation.x=Math.max(0,Math.sin(t*2.2))*0.25; S.body.position.y=0; }
+    if(S.mode==='perch'){ const P=D.salPerch; S.x=P[0]; S.y=P[1]; S.z=P[2]; S.hd=P[3]; }
     else {
       let tx, ty, tz; const side=Math.cos(r.head), sid=-Math.sin(r.head);
       if(S.mode==='home'){ const P=D.salPerch; tx=P[0]; ty=P[1]; tz=P[2]; }
@@ -347,12 +270,10 @@
       fly=!settled;
       if(S.mode==='out' && d3<60){ S.mode='with'; salArrived(); }
       if(S.mode==='home' && d3<1.5) salHome(true);
-      S.body.position.y=fly ? Math.sin(t*13)*0.8 : 0; S.head.rotation.x=fly ? -0.15 : Math.max(0,Math.sin(t*2.6))*0.2;
     }
-    for(const w of S.fold) w.visible=!fly; for(const w of S.spread){ w.visible=fly; if(fly) w.rotation.z=w.userData.s*Math.sin(t*16)*0.75; }
-    S.body.rotation.x=fly ? 0.15 : 0;
     S.root.position.set(S.x, S.y, S.z); S.root.rotation.y=S.hd;
-    S.head.rotation.x=acSpeech.expression('sal')?.head ?? (D.speaking==='sal' ? Math.sin(t*14)*0.12 : S.head.rotation.x);
+    const sp=D.speaking, far=Math.hypot(r.x-S.x,r.z-S.z)>420;
+    bdTick(S, dt, {at:far ? null : D.talk && sp && sp!=='me' && sp!=='sal' && mobAt[sp] && Math.sin(t*1.3)>0 ? mobAt[sp]() : [r.x,r.y+6,r.z], bank:'sal', talking:sp==='sal', listening:!!D.talk && sp!=='sal', fly, flap:17});
   }
 
   // the line on the screen: what comes next, and an arrow that points the way to it

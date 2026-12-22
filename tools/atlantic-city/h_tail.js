@@ -77,12 +77,12 @@
   function hudBuild(){
     if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
-    el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
+    el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, these days</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
-      <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
+      <div class="load"><b>Atlantic City</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
       ? '<b>Stick</b> steer (on the ground: walk and turn) &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it &middot; land by someone and stand still: the other bird sizes them up'
@@ -183,7 +183,7 @@
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29();
@@ -211,7 +211,7 @@
     addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
-    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) coverReady(); else { toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); } }
+    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) coverReady(); else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -230,7 +230,7 @@
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
       LUX.force=S.force; LUX.live=S.live; LUX.wp=0; LUX.wpPk=0; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
-    W.saved=null; W.built=false; gateReset(); W.era='1927'; reset();
+    W.saved=null; W.built=false; gateReset(); W.era='now'; reset();
     if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
     state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
@@ -258,7 +258,7 @@
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
@@ -274,20 +274,27 @@
   // through. Fly as Tony / Fly as Vinny (or Space, Enter) puts the card away; Menu or Esc brings it back over the living world.
   W.solo=!!window.ACW_SOLO;
   const cover=()=>document.getElementById('acwcover');
-  function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
+  function coverReady(){ const c=cover(); if(!c) return; coverYears(); document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
-  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  function coverShow(){ const c=cover(); if(!c) return; coverYears(); W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  // what the year says for itself as they set out
+  const eraToast=()=>Y89() ? ['Atlantic City, 1989','The casino boom. Fly where you like. Land anywhere. Watch the people.'] : TODAY() ? ['Atlantic City, today','Home. Fly where you like. Land anywhere. Listen to these two size everybody up.']
+    : Y29() ? ['Atlantic City, 1929','Late October, and the market has crashed. Fly where you like. Land anywhere.'] : ['Atlantic City, 1927','A hundred years back. Fly where you like. Land anywhere. Watch the people.'];
+  // whoever has been through the pipe can set out from any of the four years: the world behind the card is built again as that one
+  function coverYears(){ const c=cover(); if(!c) return; c.classList.toggle('been', gateCount()>0); c.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===W.era ? 'true' : 'false')); }
+  function coverYear(y){ const c=cover(); if(!c || !W.built || y===W.era || c.classList.contains('busy')) return; c.classList.add('busy'); c.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===y ? 'true' : 'false'));
+    setTimeout(()=>{ try{ eraBuild(y); W.flown=false; }finally{ c.classList.remove('busy'); W.last=performance.now()/1000; if(W.hud) W.hud.classList.add('covered'); coverYears(); } }, 60); }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
-    const c=cover(); if(!W.built || !c) return;
+    const c=cover(); if(!W.built || !c || c.classList.contains('busy')) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
     W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
-    if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); }
+    if(!W.flown){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); setTimeout(()=>{ if(W.on && !W.cover && !birdsBusy() && me()) say(me(), birdOne(me(), TODAY() ? 'start' : Y89() ? 'in89' : Y29() ? 'in29' : 'in27'), 3.4); }, 1800); setTimeout(findsWord, 9000); }
   }
   if(W.solo){
     W.cover=true;
-    const wire=()=>{ const c=cover(); if(!c) return; c.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); coverFly(+b.dataset.b); })); };
+    const wire=()=>{ const c=cover(); if(!c) return; c.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); coverFly(+b.dataset.b); })); c.querySelectorAll('[data-y]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); coverYear(b.dataset.y); })); };
     wire();
     // in as soon as the engine is up (the races' home is never shown: the page's own styles keep it hidden)
     const go=()=>{ if(W.on) return; if(state==='menu' && !SEL3D.vis && !document.body.classList.contains('booting')) enter(); else setTimeout(go, 200); };

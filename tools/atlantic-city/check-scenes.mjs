@@ -5,20 +5,20 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=path=>readFileSync(new URL(path,import.meta.url)).toString();
-const lines=read('g_scene_lines.js'), engine=read('g_scene.js'), page=read('../../atlantic-city.html');
-assert(page.includes(lines.trim()) && page.includes(engine.trim()),'Rebuild after editing g_scene.js or g_scene_lines.js');
+const lines=read('g_scene_lines.js'), threads=read('g_threads_lines.js'), fresh=read('g_fresh.js'), engine=read('g_scene.js'), page=read('../../atlantic-city.html');
+assert([lines,threads,fresh,engine].every(f=>page.includes(f.trim())),'Rebuild after editing g_scene.js, g_scene_lines.js, g_threads_lines.js or g_fresh.js');
 const rules=[];
 const report=process.argv.includes('--report');   // (--report: say what is broken and go on, instead of stopping at the first)
 const rule=(sentence,holds,why)=>{ rules.push(sentence); if(report){ if(!holds) console.log('BROKEN: '+sentence+(why ? '\n  '+why : '')); return; } assert(holds,'Broken rule: '+sentence+(why ? '\n  '+why : '')); };
 
 // ---- a stand-in world: only what putting talk together looks at
 let seed=7; const rand=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
-const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry']};
-const world={ W, WX, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
+const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry'], sea:['roll'], ft:2.5}, SURF={riders:[]}, CAL={day:['10-29']};
+const world={ W, WX, SURF, CAL, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
   townScene:()=>null,   // (news and the talk of the year are g_town.js: check-town.mjs)
   mindOf:r=>r.mi, acCasting:{look:r=>({age:r.age})}, pplPos:(r,o)=>{ o.x=r.x; o.y=0; o.z=r.z; return o; }, wlRM:()=>false,
   NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929' };
-const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,scFit,scCtx,scCompose,scPickW,SCN})',world);
+const S=vm.runInNewContext('Math.random=__rand;\n'+fresh+'\n'+lines+'\n'+threads+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,scFit,scCtx,scCompose,scPickW,SCN})',world);
 const ERAS=['1927','1929','1989','now'], BONDS=['sweet','wed','pals','kin','work'];
 const WHY={'1927':['moon','trip','hol','local','conv'], '1929':['local','bust','job','conv','hol'], '1989':['gamb','hol','local','job','show','bus'], now:['local','trip','hol','gamb','show','job']};
 const HOURS=[8,12.5,15.5,19,22.5], SKIES=[['clr','dry'],['rn'],['fog','dry'],['gry','dry','wnd'],['clr','dry','hot']];

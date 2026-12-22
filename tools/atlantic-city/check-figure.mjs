@@ -110,7 +110,7 @@ for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[fa
     const part=slots.getX(i),tag=slots.getZ(i);
     if(tag===18){
       assert.equal(part,5);
-      assert.ok([0,7,8,9,10,11].includes(slots.getY(i)));count++;
+      assert.ok([0,7,8,9,10,11].includes(Math.floor(slots.getY(i))));count++;
     }
     if(part===5)assert.ok(tag>=8,kind+': something on the head would not turn with the face');
     else assert.ok(tag<32,kind);

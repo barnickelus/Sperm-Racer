@@ -1,12 +1,15 @@
   // Atlantic City speech. No network work at the cover. Bubble text stays authoritative.
   const acSpeech=(()=>{
     const root='ac-voices/', labels=['All voices','Cast only','Voices off'];
-    const sizes={augie:[90,117,38],don:[120,99,64],skuaboss:[115,128,53],nicky:[86,90,31],
-                 sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
-    const roles={'mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
-                 'mob:skua':'skuaboss',skua:'skuaboss','fin:leo':'finch','in:pawn':'pawn'};
-    const ways={don:{grain:.5,husk:.12,creak:.4,rest:1.4,tune:-1},sal:{grain:.3,creak:.25,rest:1.15,tune:0},nicky:{grain:0,husk:0,creak:0,rest:.7,tune:2},
-                augie:{grain:.08,rest:1.1,tune:1},skuaboss:{grain:.6,creak:.3,rest:1.05,tune:-1},pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0}};
+    // (build, face, age; and how far the voice is moved from its recording, in semitones: it keeps them apart from each other)
+    const sizes={tony:[96,96,29],vinny:[99,100,33],augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],
+                 sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61]};
+    const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
+                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew','fin:leo':'finch','in:pawn':'pawn'};
+    // (the two birds are recorded as they are to sound: little is done to them)
+    const ways={tony:{grain:0,husk:0,creak:0,rest:.8,tune:0},vinny:{grain:.1,husk:.05,creak:.12,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
+                augie:{grain:.16,husk:.06,creak:.18,rest:1.1,tune:2},skuaboss:{grain:.62,creak:.3,rest:1.05,tune:-1},crew:{grain:.05,rest:.8,tune:1},pgn_a:{grain:.2,creak:.12,rest:1,tune:-1},pgn_b:{grain:.08,husk:.04,rest:.85,tune:2},
+                pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0}};
     let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const packs=new Map(), decoded=new Map(), recent=new Map();
@@ -80,16 +83,16 @@
       const x=p[0]-r.x,y=p[1]-r.y,z=p[2]-r.z,d=Math.hypot(x,y,z);
       const e=camera.matrixWorld.elements;
       const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
-      const gain=v.story ? .96 : v.named ? .86*clamp(1-(d-95)/470,0,1)
+      const gain=v.story || v.aside ? .96 : v.bird ? .9*clamp(1-(d-150)/420,0,1) : v.named ? .86*clamp(1-(d-95)/470,0,1)
         : (v.soft ? .32 : .58)*clamp(1-(d-50)/260,0,1);
       // What is far is dull as well as quiet (g_air.js). The story's talk stays clear.
-      const cut=v.story ? 16000 : airCutoff(v.named ? d*.55 : d);
+      const cut=v.story || v.bird ? 16000 : airCutoff(v.named ? d*.55 : d);
       return {pan,gain,cut};
     }
     function current(v){
       return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
-        (v.story || !W.don?.talk) && (v.named || !mode);
+        (v.story || v.aside || !W.don?.talk) && (v.named || !mode);
     }
     function tick(){
       if(pending && !current(pending)) pending=null;
@@ -133,7 +136,10 @@
       if(!allowed() || !text || text==='…') return;
       const named=roles[key], now=actx.currentTime;
       const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
-      if(!story && W.don?.talk) return;
+      // (what a bird says in the middle of the Don's talk belongs to that talk: the Don waits for him)
+      const bird=named==='tony'||named==='vinny', aside=bird && W.don?.talk || null;
+      if(!story && !aside && W.don?.talk) return;
+      if(bird && !aside && active?.named && active.named!=='tony' && active.named!=='vinny') return;
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
@@ -146,7 +152,7 @@
       const actor=named ? null : acCasting.actor(q,mi);
       const who=named || acCasting.voices[actor.preset][0];
       if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
-      const v={named,story,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+      const v={named,story,aside,bird,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
       if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
       const base=performanceDrives(named,text,mi,reaction);
@@ -154,9 +160,9 @@
       let p;
       if(actor) p=voiceOver(acCasting.profile(actor,v.drives,text),acPlace.loud);
       else {
-        const [size,face,age]=sizes[who];
+        const [size,face,age,shift=0]=sizes[who];
         // The story's cast keep their own manner: the words move them, but less than a passer-by.
-        p=voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6});
+        p=voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift,pace:0}),{cue:voiceCue(text),strength:.6});
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
@@ -184,7 +190,8 @@
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }
         const duration=play.duration+.165;
-        if(story) story.t=Math.max(story.t,duration);
+        if(story||aside) (story||aside).t=Math.max((story||aside).t,duration);
+        if(bird && !story && !aside) for(const K of [TL.talk,IN.talk,W.finch?.talk]) if(K) K.t=Math.max(K.t,duration+.15);
         b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
         if(actor) acCameo.show(v,actor,q,mi);
       }finally{ if(pending===v) pending=null; }

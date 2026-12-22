@@ -241,36 +241,36 @@
   function leoTalk(kind){
     const F=W.finch, gull=()=>me().gull, S=fold(); let L, done=null;
     if(kind==='meet'){
-      L=[ ['leo','Good afternoon! Please, don’t fly off.'], ['leo','I speak bird. All the Finches do.'], ['me',()=>gull()?'Vinny. The fella’s talking bird.':'Tony! The man talks bird!'],
+      L=[ ['leo','Good afternoon! Please, don’t fly off.'], ['leo','I speak bird. All the Finches do.'], ['me',()=>bl('fin1')],
         ['leo','Leopold Finch. Penny Savings. Small accounts a specialty.'], ['leo','I’ve watched you two pick the boards clean of nickels.'], ['leo','A nest is no place for money. Let me open you a book.'],
-        ['me',()=>gull()?'A bank account. For a gull.':'What’s the catch, Mr. Finch?'], ['leo','Four and a half per cent a year. And somebody to talk to.'],
+        ['me',()=>bl('fin2')], ['leo','Four and a half per cent a year. And somebody to talk to.'],
         ['act',()=>{ const B=me(), H=W.haul, c=H.cents|0; recAdd('open',{x:F.x, z:F.z},B); if(c){ recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); } F.dep0=c; timeHud(); burst(F.x, F.y+24, F.z+2, 0xf0c040, 10, 30, 0.5, 4); }],
         ['leo',()=>F.dep0 ? 'There. '+money(F.dep0)+' in the book of Tony and Vinny.' : 'There. The book of Tony and Vinny. Bring me your nickels.'],
-        ['mate',()=>gull()?'Interest, Tony! Money that makes money!':'I don’t get it, Vin. But I like it.'] ];
+        ['mate',()=>bm('fin3')] ];
       done=()=>toast('★ An account at the Penny Savings','Land at Mr. Finch’s window to put money by. What you save in '+eraYear(W.era)+' has close on a hundred years to grow.'); }
     else if(kind==='crash'){   // 1929, the first time: what happened on Thursday, and what it does to land
       L=[ ['leo','Tony! Vinny! Have you heard?'], ['leo','Thursday the stock market fell down the stairs. On Tuesday it fell down the rest of them.'],
-        ['leo','The ticker ran hours behind. Men didn’t know they were ruined till suppertime.'], ['me',()=>gull()?'Ruined? On the boardwalk?':'We heard, Mr. Finch. We... heard.'],
-        ['leo','Not here, mind. Penny Savings never bought a share in its life. Safe as houses.'], ['mate',()=>gull()?'Nothin’s safe as houses, Vin. Not this year.':'Nothin’s safe as houses, Tony. Not this year.'],
-        ['leo','And land? Everybody wants cash. A lot on the boards goes for half what it fetched in ’27.'], ['me',()=>gull()?'Half! Vin, that’s a sale!':'Buy low, Tony.'], ['mate',()=>gull()?'And sell high. In ’89.':'Sell high, Vin. In ’89.'],
+        ['leo','The ticker ran hours behind. Men didn’t know they were ruined till suppertime.'], ['me',()=>bl('fin4')],
+        ['leo','Not here, mind. Penny Savings never bought a share in its life. Safe as houses.'], ['mate',()=>bm('fin5')],
+        ['leo','And land? Everybody wants cash. A lot on the boards goes for half what it fetched in ’27.'], ['me',()=>bl('fin6')], ['mate',()=>bm('fin7')],
         ['leo',()=>S.match ? 'Mrs. Finch sends her love. She’s shut the taffy cart till spring.' : 'Miss Wren has shut the taffy cart for the winter. I never did say good morning.'],
-        ['mate',()=>S.match ? (gull()?'Mrs. Finch! Vin, we did that.':'Mrs. Finch. Not bad, Tony.') : (gull()?'Two years and he never said hello, Vin.':'That’s on us, Tony. Back in ’27.')] ];
+        ['mate',()=>bm(S.match ? 'fin8' : 'fin9')] ];
       done=()=>{ try{ localStorage.setItem('acw_crash', String((+localStorage.getItem('acw_crash')||0)+1)); }catch(_){}
         toast('★ The crash of ’29','A lot on the boards goes for half price at Mr. Finch’s window. What the casino men pay in 1989 is the same, whenever you bought.'); }; }
     else if(kind==='news'){   // 1929, again: a word or two of the news
       L=[ anyOf([ [['leo','They call it Black Thursday now. And the Tuesday after was worse.']],
           [['leo','Men bought shares on credit, a dime down on the dollar.'], ['leo','Now the brokers want the other ninety cents. Today.']],
           [['leo','The big bankers bought on Thursday afternoon, to steady things.'], ['leo','It held a day or two.']],
-          [['leo','Mark my words, boys. It’ll all come back by spring.'], ['mate',()=>gull()?'Sure it will, Mr. Finch.':'Sure, Leo. Spring.']],
+          [['leo','Mark my words, boys. It’ll all come back by spring.'], ['mate',()=>bm('fin10')]],
           [['leo','The hotels are half empty. But it’s October. They always are.']] ]) ].flat(); }
     else if(kind==='court'){
       if(S.note) L=[ ['leo','Was there an answer? She keeps the taffy cart, up the boards!'] ];
       else if(F.carry==='note') L=[ ['leo','The note! To Miss Wren, at the taffy cart. Oh, do hurry.'] ];
-      else { L=[ ['leo','Since you ask. There is a Miss Wren.'], ['leo','Adelaide. She keeps the taffy cart, up the boards.'], ['leo','Two years I’ve meant to say good morning to her.'], ['me',()=>gull()?'Two years?! Madonn’.':'Two years. Pal.'],
-          ['leo','I wrote her a note. I can’t seem to walk it over.'], ['leo','But you two fly.'], ['act',()=>{ carrySet('note'); if(W.au) sfxChime(); timeHud(); }], ['me',()=>gull()?'Leave it to us, Leo.':'We deliver. No charge. This once.'] ];
+      else { L=[ ['leo','Since you ask. There is a Miss Wren.'], ['leo','Adelaide. She keeps the taffy cart, up the boards.'], ['leo','Two years I’ve meant to say good morning to her.'], ['me',()=>bl('fin11')],
+          ['leo','I wrote her a note. I can’t seem to walk it over.'], ['leo','But you two fly.'], ['act',()=>{ carrySet('note'); if(W.au) sfxChime(); timeHud(); }], ['me',()=>bl('fin12')] ];
         done=()=>toast('A note for Miss Wren','Carry it up the boards to the taffy cart with the pink umbrella. Follow the green pin.'); } }
     else { // the answer, brought back
-      L=[ ['leo','She... she sent taffy?'], ['act',()=>{ carrySet(null); burst(F.x, F.y+24, F.z+2, 0xf0a0b8, 12, 30, 0.5, 4); }], ['me',()=>gull()?'Sunday. The bandstand. Four o’clock.':'Sunday at four. The bandstand. Wear a tie.'],
+      L=[ ['leo','She... she sent taffy?'], ['act',()=>{ carrySet(null); burst(F.x, F.y+24, F.z+2, 0xf0a0b8, 12, 30, 0.5, 4); }], ['me',()=>bl('fin13')],
         ['leo','Sunday! I shall need a new collar!'], ['leo','My friends. If I am ever blessed with children...'], ['leo','...they will hear about you two. And their children after.'],
         ['act',()=>{ recAdd('match',{x:F.x, z:F.z},me()); timeHud(); if(W.au) sfxChime(); }], ['leo','And nobody closes your account. Not ever. I’ll see to it.'] ];
       done=()=>toast('★ Matchmakers','The Finches will be talking to birds for a hundred years. Somebody will know you on the other side of the pipe.'); }
@@ -280,9 +280,9 @@
     const F=W.finch, gull=()=>me().gull; let L, done=null;
     if(kind==='note'){
       L=[ ['wren','Shoo! Not the taffy! ...Oh. Is that for me?'], ['act',()=>carrySet(null)], ['wren','“Dear Miss Wren. I am the clerk at the savings window.”'], ['wren','“I have admired you since the spring of 1925.” Oh my.'],
-        ['wren','Mr. Finch! With the green eyeshade!'], ['me',()=>gull()?'He’s a good egg, lady.':'Say yes. The man is made of nickels.'], ['wren',()=>gull()?'Such a noisy gull. Here. Take him this.':'Such a noisy crow. Here. Take him this.'],
+        ['wren','Mr. Finch! With the green eyeshade!'], ['me',()=>bl('wren1')], ['wren',()=>gull()?'Such a noisy gull. Here. Take him this.':'Such a noisy crow. Here. Take him this.'],
         ['act',()=>{ const B=me(); recAdd('note',{x:FIN.wx, z:FIN.wz, w:seenBy(FIN.wx, F.y, FIN.wz)},B); carrySet('reply'); if(W.au) sfxChime(); timeHud(); }], ['wren','And tell him: Sunday, the bandstand, at four.'],
-        ['me',()=>gull()?'She can’t hear a word we say, can she.':'She thinks we can tell him. She’s right!'] ];
+        ['me',()=>bl('wren2')] ];
       done=()=>toast('Miss Wren’s answer','A box of taffy with a ribbon on it. Bring it back to Mr. Finch at the Penny Savings window.'); }
     else L=[ ['wren','You again! Did you lose it? Here. Another box.'], ['act',()=>{ carrySet('reply'); timeHud(); }], ['wren','Sunday, the bandstand, at four. Go on!'] ];
     tmTalk('wren', L, done);
@@ -290,15 +290,15 @@
   function robinTalk(kind){
     const F=W.finch, gull=()=>me().gull, S=fold(), n=S.held.length; let L, done=null;
     if(kind==='meet'){
-      L=[ ['robin','Tony! Vinny! It’s really you!'], ['me',()=>gull()?'Vinny. She talks bird.':'Tony! Another Finch!'], ['robin','Robin Finch. Leopold and Adelaide were my great-grandparents.'],
+      L=[ ['robin','Tony! Vinny! It’s really you!'], ['me',()=>bl('rob1')], ['robin','Robin Finch. Leopold and Adelaide were my great-grandparents.'],
         ['robin','He said you’d come out of a drainpipe. Nobody believed him.'], ['robin','He never closed your account. '+(NOW_YEAR-1927)+' years of interest.'],
         ['act',()=>{ recAdd('heir',{},me()); timeHud(); if(W.au) sfxChime(); }],
         ['robin', S.put27+S.put29>0 ? 'What you left in the book is '+cash(S.cash)+' today.' : 'Not a nickel in it, mind. You never put anything by.'],
         ['robin', n ? 'And '+n+' shop'+(n===1?'':'s')+' on these boards '+(n===1?'is':'are')+' yours. Look at the signs.' : S.soldN ? 'Grandpa Walter sold your land to the casino men in ’89. At the very top, he said.' : 'A pity you never bought land. Two dollars a lot, it went for.'],
-        ['me',()=>gull()?'We’re rich, Vin! ...Are we rich?':'Compound interest, Tony. I told you.'], ['robin','Bring me anything you find. It goes in the trust.'] ];
+        ['me',()=>bl('rob2')], ['robin','Bring me anything you find. It goes in the trust.'] ];
       done=()=>toast('★ The Finch & Wren Trust','Robin Finch keeps your account today. What you do in 1927 changes what she holds for you here.'); }
     else { const C=S.tell.slice(0,3);
-      L=C.length ? [ ['robin','Oh, they still talk about you.'] ].concat(C.map(c=>['robin', confLead(c.conf)+' '+c.text+'.'])).concat([ ['me',()=>gull()?'They remember us, Vin!':'Fame, Tony. At last.'], ['robin','The rest is in your journal. Go back and add to it.'] ])
+      L=C.length ? [ ['robin','Oh, they still talk about you.'] ].concat(C.map(c=>['robin', confLead(c.conf)+' '+c.text+'.'])).concat([ ['me',()=>bl('rob3')], ['robin','The rest is in your journal. Go back and add to it.'] ])
         : [ ['robin','About you? Nothing. Nobody saw you do a thing.'], ['robin','Go back and give them something to talk about.'] ]; }
     tmTalk('win', L, done);
   }
@@ -307,16 +307,16 @@
   function walterTalk(kind){
     const F=W.finch, gull=()=>me().gull, S=fold(), H=S.held, n=H.length; let L, done=null;
     if(kind==='meet'){
-      L=[ ['walter','Well, I’ll be. A gull and a crow. Dad said you’d come.'], ['me',()=>gull()?'Vin, this one talks bird too!':'Another Finch, Tony. They run in the family.'],
+      L=[ ['walter','Well, I’ll be. A gull and a crow. Dad said you’d come.'], ['me',()=>bl('wal1')],
         ['walter','Walter Finch. Leopold was my father. '+(S.match ? 'Mother sold taffy up the boards.' : 'He sold you land, once.')],
         ['act',()=>{ recAdd('w89',{},me()); timeHud(); if(W.au) sfxChime(); }],
         ['walter', S.lots.length ? 'He kept your deeds in the safe '+(S.lots.some(l=>l.y===1927) ? 'sixty-two' : 'sixty')+' years. '+(S.lots.length===1?'One lot':S.lots.length+' lots')+' on the Boardwalk, in your names.' : 'He always said you never bought a thing. Two dollars a lot, and you passed.'],
         ['walter', S.lots.length ? 'And this summer, boys, the casino men will pay anything for Boardwalk land.' : 'Shame. The casino men are paying millions for it now.'],
-        ['me',()=>S.lots.length ? (gull()?'Millions? For two bucks of sand?':'Buy low, Tony. Sell high.') : (gull()?'We gotta go back, Vin.':'Back down the pipe, Tony. To 1927.')] ];
+        ['me',()=>bl(S.lots.length ? 'wal2' : 'wal3')] ];
       done=()=>toast('★ Finch Land & Title', S.lots.length ? 'Walter Finch holds the deeds to the land you bought in 1927. The casino men want it: sell at the top, or hold on.' : 'Lots on the Boardwalk went for two dollars in 1927. Buy them there, and sell them here.'); }
     else { L=[ ['walter','Gambling was voted in, November of ’76. The first casino opened in ’78.'], ['walter','Since then everybody wants a piece of the Boardwalk. Speculators buy it and sit on it, waiting for a casino.'],
         ['walter','The Sultana Palace opens this summer. Domes, minarets, a billion dollars.'], ['walter', n ? 'Sell now and you sell at the top. Or hold on and see.' : 'You’ve nothing left to sell, boys. Well done.'],
-        ['me',()=>gull()?'What happens after the top, Vin?':'After the top comes the bottom, Tony. Ask me how I know.'] ]; }
+        ['me',()=>bl('wal4')] ]; }
     tmTalk('win', L, done);
   }
   const lotNextSell=S=>S.held.reduce((a,l)=>!a || LOT_BOOM(l)>LOT_BOOM(a) ? l : a, null);
@@ -373,7 +373,7 @@
         recAdd('sell',{n:L.n, c},B); H.cents89=(H.cents89|0)+c; haulSave(); hudHaul(true); if(W.au){ sfxCoin(5000); sfxChime(); } burst(F.x, F.y+40, F.z+2, 0x7adf8a, 16, 40, 0.7, 4);
         sayAt(F.at.walter, anyOf(['Sold! Cash, too. Casino men always pay cash.','Signed and sealed. Dad would’ve laughed.','Two dollars in ’27. Mind the decimal point.']), 3.2, 'bird', 'fin:walter');
         if(first) toast('★ Sold at the top', 'A lot bought in 1927 for pocket change, sold to the casino men in 1989 for '+cash(c)+'. It’s in your purse.');
-        setTimeout(()=>{ const O=mate(); if(W.on && O && Y89()) say(O, O.gull?'We’re millionaires, Vin!':'Sell high, Tony. Told ya.', 2.8); }, 3400); }
+        setTimeout(()=>{ const O=mate(); if(W.on && O && Y89()) say(O, birdOne(O,'sold89'), 3.2); }, 3400); }
       else if(k===2){ walterTalk('boom'); return; } else return; }
     else if(NOW()){ if(!S.heir) return;
       if(k===1){ const c=H.centsNow|0; if(!c) return; recAdd('dep',{c},B); H.centsNow=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); sayAt(F.at.robin, anyOf(['In it goes.','Every little helps the trust.','Great-grandpa would be proud.']), 2.4, 'bird', 'fin:robin'); }
@@ -385,7 +385,7 @@
         recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
         sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours, at half price. The fellow selling it wanted cash today.', 3.6, 'bird', 'fin:leo');
         if(first) toast('★ Bought in the crash','A lot on the boards, for half what it went for in 1927. See what the casino men pay for it in 1989.');
-        setTimeout(()=>{ const O=mate(); if(W.on && O && Y29()) say(O, O.gull?'Buy low, Vin!':'Buy low, Tony. Now we wait sixty years.', 2.8); }, 3800); }
+        setTimeout(()=>{ const O=mate(); if(W.on && O && Y29()) say(O, birdOne(O,'buy29'), 3.4); }, 3800); }
       else if(k===3){ leoTalk('news'); return; }
       else if(k===4){ if(goldBuy()) sayAt(F.at.leo, anyOf(['Gold? Everybody wants gold this week.','A double eagle. Sound as the Treasury, they say.']), 3, 'bird', 'fin:leo'); }
       else return; }
@@ -445,7 +445,7 @@
             else if(!F.called && F.wait<=0 && dWin<380){ F.called=true; sayAt(F.at.robin, 'Tony? Vinny?! Over here!', 3.2, 'bird', 'fin:robin'); const Bq=B; setTimeout(()=>{ if(W.finch===F && !F.talk && W.on) say(Bq, Bq.gull?'Vinny... she knows our names.':'Tony! She’s talking BIRD.', 2.8); }, 2500); hudJob(true); } } }
         else if(!F.shutSeen && grounded && dWin<110){ F.shutSeen=true; toast('The old Penny Savings window','Shut since 1931. The clerk, L. Finch, never married, and his accounts were never claimed.');
           const Bq=B; setTimeout(()=>{ if(W.finch!==F || !W.on) return; say(Bq, S.open ? (Bq.gull?'Our money’s in there, Vin! And nobody here speaks bird.':'Our nest egg, Tony. Locked up. Nobody left who talks bird.') : (Bq.gull?'A fella that talked bird? Coulda used him.':'A clerk who spoke bird. In 1927. Hm.'), 3.4);
-            setTimeout(()=>{ const O=mate(); if(W.finch===F && W.on && O && S.open) say(O, O.gull?'Finch needed a wife, Vin. We gotta go back.':'Finch never had kids, Tony. We go back and fix that.', 3.4); }, 3600); }, 2200); hudJob(true); }
+            setTimeout(()=>{ const O=mate(); if(W.finch===F && W.on && O && S.open) say(O, birdOne(O,'noWife'), 3.8); }, 3600); }, 2200); hudJob(true); }
       } else if(y29 && S.open){
         if(atWin && !F.news){ F.news=true; let n=0; try{ n=+localStorage.getItem('acw_crash')||0; }catch(_){} leoTalk(n ? 'news' : 'crash'); }
       } else if(!S.open){

@@ -13,100 +13,17 @@
   // Every name here is the game's own; the war, the forest and the pigeon are history.
   const MACP={ x:1010, z:318 };   // (on the sand against the boards, a little up from the pipe)
   const KIT_SIGN=['McNULTY’S KITCHEN', {font:'Anton', bg:'#8a2a1a', fg:'#f6eee0'}];
-  const TL={ bT:45, recent:[], done:{}, talk:null, panel:false, met:{}, hi:0, play:null };
+  const TL={ done:{}, talk:null, panel:false, met:{}, hi:0 };
 
   // the kitchen, today: the front shop on Mac's spot (or the next one along, if the two of them own that one)
   function macKitX(){ let K=MACP.x; const L=fold().lots; for(let i=0;i<40;i++){ const l=L.find(q=>K>=q.x0 && K<q.x1); if(!l) break; K=l.x1+1; } return K; }
   function macShop(x0, x1){ if(!fold().macUp) return false; const K=macKitX(); return x0<=K && K<x1; }
 
-  // ---------- banter ----------
-  // each: an id, a weight from the moment (0: not now), and the lines ('t' Tony, 'v' Vinny)
-  const BANTER=[
-    // the city, and who owns it
-    {id:'own',     w:c=>!c.now && !c.lots ? 4 : 0, L:[['v','I’m gonna own this city one day, Tony.'],['t','You don’t even own a nest, Vin.'],['v','Not yet.']]},
-    {id:'own2',    w:c=>!c.now && c.lots ? 3 : 0, L:[['v','One lot on the boards. Ours.'],['t','Easy, Rockefeller.'],['v','Next we buy the block. Then the boardwalk.']]},
-    {id:'ownnow',  w:c=>c.now && !c.lots ? 3 : 0, L:[['v','One day, Tony, I’m gonna own this town.'],['t','You’re a hundred years late, Vin.'],['v','Unless we buy it back in 1927.']]},
-    {id:'ownnow2', w:c=>c.now && c.lots ? 4 : 0, L:[['v','See that? Our names over the door.'],['t','And all it cost was two bucks and a hundred years.']]},
-    {id:'lots',    w:c=>!c.now && c.open && !c.lots ? 3 : 0, L:[['v','Finch says a lot on the boards goes for two bucks.'],['t','Two bucks for a strip of sand?'],['v','Sand by the sea, Tony. They ain’t makin’ any more of it.']]},
-    {id:'lotsg',   w:c=>!c.now && c.gate && c.lots<3 ? 3 : 0, L:[['t','Vin, a shop on these boards goes for a fortune over the pipe.'],['v','And here it’s two bucks.'],['t','I’m no genius, but...'],['v','No, you ain’t. But keep goin’.']]},
-    // what they could know, having seen how it all turned out
-    {id:'stock0',  w:c=>!c.now && !c.gate ? 2 : 0, L:[['t','Everybody’s buyin’ stocks on the never-never, Vin. Can’t lose, they say.'],['v','Nothin’ goes up forever, Tony.']]},
-    {id:'stock',   w:c=>!c.now && c.gate ? 3 : 0, L:[['t','I wish I’d put money on the stock market.'],['v','Tony, we been to the future. We know about October ’29.'],['t','So we sell before.'],['v','And buy after. Cheap.']]},
-    {id:'series0', w:c=>!c.now && !c.gate ? 2 : 0, L:[['t','The Bronx club’s gonna take the Series this year. I feel it in my feathers.'],['v','You can’t feel nothin’ in them feathers.']]},
-    {id:'series',  w:c=>!c.now && c.gate ? 3 : 0, L:[['t','Vin. Over the pipe they told me: the Bronx club sweeps the ’27 Series. Four straight.'],['v','And here it’s still 1927.'],['t','And the bookies don’t know.'],['v','Tony Gabbiano, you beautiful genius.']]},
-    {id:'fight',   w:c=>!c.now && c.gate ? 2 : 0, L:[['v','The big fight in Chicago this September. The old champ loses on a long count.'],['t','How you know that?'],['v','It’s in every history book over the pipe.'],['t','Then a nickel on the other fella.']]},
-    {id:'dry',     w:c=>!c.now ? 1.5 : 0, L:[['v','Rum’s against the law.'],['t','For six more years.'],['v','A bar on the boards the day it’s legal... that’s a gold mine.']]},
-    {id:'casino',  w:c=>!c.now && c.gate ? 2 : 0, L:[['t','Over the pipe it’s all casinos, Vin. Gamblin’ goes legal in ’78.'],['v','So a lot we buy for two bucks now...'],['t','...is a casino later.'],['v','I like this game.']]},
-    {id:'tell',    w:c=>!c.now && c.gate ? 1.5 : 0, L:[['t','Whatever we do here, Vin, somebody tells it a hundred years on.'],['v','Then let’s give ’em somethin’ worth tellin’.']]},
-    {id:'stocknow',w:c=>c.now ? 2 : 0, L:[['t','Everybody here’s rich off stocks. If we’d put a buck in back in ’27...'],['v','Remember ’29, Tony.'],['t','So we buy the day after the crash. Cheap!']]},
-    {id:'seriesnow',w:c=>c.now ? 2 : 0, L:[['t','I wish I’d bet on a ball game back there.'],['v','The ’27 Series. Four straight. We were THERE, Tony.'],['t','And we didn’t bet a nickel.'],['v','We can still go back.']]},
-    {id:'prices',  w:c=>c.now ? 1.5 : 0, L:[['t','Four bucks for fries! In ’27 that’s a day’s pay.'],['v','So a dollar put by back then is worth a pile today.'],['t','Only if somebody’s keepin’ the book.']]},
-    {id:'casnow',  w:c=>c.now ? 1.5 : 0, L:[['v','Gamblin’s legal now. Since ’78.'],['t','If we’d bought the lots before... wait. We CAN buy ’em before.']]},
-    // the pipe, the bird-talker, the bank
-    {id:'pipe',    w:c=>!c.now && !c.gate ? 3 : 0, L:[['v','You see that glow under the boards, Tony?'],['t','Swamp gas.'],['v','Swamp gas don’t hum.']]},
-    {id:'finch',   w:c=>!c.now && !c.open ? 2.5 : 0, L:[['t','Word is there’s a fella on the boards who talks bird.'],['v','And I’m the Queen of Sheba.'],['t','A clerk at some savings window, they say.']]},
-    {id:'love',    w:c=>!c.now && c.open && !c.note ? 2.5 : 0, L:[['v','Finch keeps lookin’ up the boards at that taffy girl.'],['t','Somebody oughta help that fella.'],['v','Somebody with wings.']]},
-    {id:'purse',   w:c=>!c.now && c.open && c.purse>=100 ? 3 : 0, L:[['v','We’re carryin’ a lot of loose change, Tony.'],['t','Bank it before some gull gets ideas.'],['v','YOU’RE a gull.'],['t','Exactly.']]},
-    {id:'purse0',  w:c=>!c.now && !c.open && c.purse>=100 ? 2 : 0, L:[['t','What do birds do with money, Vin?'],['v','Find a fella who’ll keep it for us. And talks bird.']]},
-    // the pawn shop over the pipe, and old things to bring it
-    {id:'pawn0',   w:c=>c.now && !c.pawnMet ? (c.old ? 4 : 1.5) : 0, L:[['t','See the three gold balls over that shop by the pipe, Vin? That’s a pawn shop.'],['v','They buy old stuff. Gold. Coins.'],['t','Everything we carry from ’27 is old over here.']]},
-    {id:'pawnold', w:c=>c.now && c.pawnMet && c.old ? 3 : 0, L:[['v','Tony, we’re still carryin’ 1927 money.'],['t','Then let’s see the lady with the loupe.']]},
-    {id:'pawn27',  w:c=>!c.now && c.pawnMet ? 2.5 : 0, L:[['v','That pawn lady over the pipe pays a buck fifty for a nickel.'],['t','And here a nickel buys a frankfurter.'],['v','So we eat later. Pick up nickels now.']]},
-    {id:'pawn27g', w:c=>!c.now && c.gate && !c.pawnMet && c.purse>=25 ? 2 : 0, L:[['t','Vin, over the pipe I seen a shop with three gold balls over the door.'],['v','A pawn shop. They buy old stuff.'],['t','Everything here is old stuff, Vin.'],['v','Tony... you’re a genius. Don’t let it go to your head.']]},
-    {id:'keep27',  w:c=>!c.now && c.pawnMet && c.keepN<3 ? 1.5 : 0, L:[['t','People leave all kinds of things in them big old buildings.'],['v','The lighthouse. The elephant. The Sultana. Let’s have a look-see.']]},
-    {id:'bills',   w:c=>!c.now && c.pawnMet && c.purse>=100 ? 1.5 : 0, L:[['v','Hang onto the paper money, Tony. The big bills.'],['t','Why?'],['v','Come July of ’29 they make ’em small. Then the big ones are antiques.']]},
-    {id:'shut',    w:c=>c.now && c.open && !c.match ? 3 : 0, L:[['t','Our money’s sittin’ in a shut bank, Vin.'],['v','Nobody left who talks bird.'],['t','We gotta fix that. Back in ’27.']]},
-    {id:'trust',   w:c=>c.now && c.match ? 2 : 0, L:[['v','The trust says we’re worth plenty now.'],['t','Compound interest, Vin. Eighth wonder of the world.']]},
-    {id:'guide',   w:c=>c.now && c.claims ? 1.5 : 0, L:[['t','That tour fella’s tellin’ stories about us again.'],['v','Half of ’em are even true.']]},
-    // the family
-    {id:'don0',    w:c=>c.don==='new' ? 2 : 0, L:[['t','Somebody up on the Pelican’s roof’s been watchin’ us.'],['v','I seen him. Big beak. Bigger attitude.']]},
-    {id:'doncut',  w:c=>c.jobs ? 2 : 0, L:[['v','The Don’s gonna want a cut of whatever we make.'],['t','The Don can whistle.'],['v','Say that louder. I dare ya.']]},
-    {id:'hats',    w:c=>!c.now && c.don && c.don!=='new' ? 1 : 0, L:[['v','Them feds in the gray suits. Every one of ’em’s got a hat that needs liberatin’.'],['t','Don’t give the Don ideas.']]},
-    // the old soldier, and the lady by the boards
-    {id:'mac0',    w:c=>!c.now && !c.macN ? 2.5 : 0, L:[['t','There’s an old soldier sleeps on the sand by the boards. Nobody gives him the time of day.'],['v','We oughta.']]},
-    {id:'mac1',    w:c=>!c.now && c.macN && !c.macUp ? 2 : 0, L:[['v','Mac told me the whole Argonne story again.'],['t','Twice?'],['v','Three times. Good story, though.']]},
-    {id:'mac2',    w:c=>!c.now && c.macUp ? 2 : 0, L:[['t','Mac’s talkin’ about a kitchen. Soup for anybody.'],['v','Bet it outlives us all.']]},
-    {id:'dee0',    w:c=>c.now && !c.deeN ? 2 : 0, L:[['t','That lady by the boards. Same spot the old soldier slept.'],['v','Some spots stay hard, Tony.']]},
-    {id:'kitchen', w:c=>c.now && c.macUp ? 3 : 0, L:[['v','McNulty’s Kitchen. Still feedin’ folks.'],['t','Mac would like that.'],['v','Mac would want a bowl.']]},
-    {id:'nomac',   w:c=>c.now && c.macN===0 && c.gate>1 ? 1.5 : 0, L:[['t','Dee says an old soldier slept here once. Died with nothin’.'],['v','Back in ’27 we flew right past him.']]},
-    // where they are
-    {id:'lucy',    w:c=>c.lucy ? 4 : 0, L:[['t','Lucy the Elephant. Six storeys of tin.'],['v','I heard you can live inside her.'],['t','Rent’s probably cheap.']]},
-    {id:'light',   w:c=>c.inlet && !c.now ? 3 : 0, L:[['v','From the lighthouse you can watch the rum boats come in.'],['t','And who’s buyin’.']]},
-    {id:'marsh',   w:c=>c.bay ? 4 : 0, L:[['t','Smells like my uncle Sal.'],['v','Your uncle Sal WAS a marsh.']]},
-    {id:'high',    w:c=>c.high ? 2 : 0, L:[['t','From up here you can see clear to the mainland.'],['v','Pleasantville. Who names a town Pleasantville?'],['t','Somebody who never seen it.']]},
-    {id:'swim',    w:c=>!c.now && c.sea && !c.S.deeds.swim ? 2 : 0, L:[['v','Bet you won’t go swimmin’ with the bathers.'],['t','Bet I will.'],['v','In front of everybody?'],['t','Specially in front of everybody.']]},
-    {id:'night',   w:c=>c.night && !c.now ? 1.5 : 0, L:[['v','This town never sleeps.'],['t','Neither does the Don. Keep movin’.']]},
-    {id:'nightnow',w:c=>c.night && c.now ? 1.5 : 0, L:[['t','All them lights, Vin.'],['v','In ’27 it was bulbs. Now the whole town’s a jukebox.']]},
-    {id:'gullgone',w:c=>c.now ? 2.5 : 0, L:[['t','Vin. VIN. Where’s the Gull?'],['v','That’s it, Tony. The parking lot.'],['t','They knocked down my hotel? For CARS?'],['v','Twenty bucks a car, though.']]},
-    {id:'herondark',w:c=>c.now ? 1.5 : 0, L:[['v','The Heron’s dark. Every window.'],['t','In ’89 it was a motel with a pool. Then a casino. Now nothin’.'],['v','Somebody bet the whole building and lost.']]},
-    {id:'domesgone',w:c=>c.now ? 1.5 : 0, L:[['t','Where’d the Sultana’s domes go?'],['v','New owners. Took ’em down and painted the place black.'],['t','A palace with no domes. What’s the point?']]},
-    {id:'peak',    w:c=>c.now && c.gate>1 ? 2 : 0, L:[['v','In ’89 this place was packed, Tony. Buses, quarters, searchlights.'],['t','And now half the shops got FOR LEASE signs.'],['v','The top was the top. Told ya.']]},
-    {id:'emptylot',w:c=>c.now ? 1.2 : 0, L:[['v','Look at all the empty lots in town, Tony.'],['t','Sixty-six thousand people lived here when we was young. Now it’s more like thirty-eight.'],['v','More room for birds.']]},
-    {id:'almanac', w:c=>c.now && (c.sold || c.lots) ? 1.5 : 0, L:[['t','Think about it, Vin. A guy goes back in time, buys up the whole town, builds a big gold casino with his name on it.'],['v','Sounds like a movie.'],['t','Nah. Who’d believe it?']]},
-    {id:'filming', w:c=>c.now ? 1.2 : 0, L:[['t','Everybody’s readin’ them little screens.'],['v','Hold still, Tony. That one’s filmin’ you.'],['t','Get my good side.']]},
-    {id:'phones',  w:c=>c.now ? 1.5 : 0, L:[['v','Nobody looks up anymore, Tony. We could take every fry on this boardwalk.'],['t','We could. We should. We will.']]},
-    {id:'map',     w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where’s that taffy cart again?'],['t','Look at the map, Vin. Real streets and everything.']]},
-    {id:'idle',    w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','With what? A pension of bread crusts?']]},
-    {id:'idle2',   w:()=>0.6, L:[['v','Tony. Your feathers are a mess.'],['t','It’s called windswept. Look it up.']]} ];
-
+  // what the two of them could know or be thinking of just now (g_birds.js picks what they say from it)
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
     return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
       purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
-  function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
-    for(const b of (c.y89 ? BANTER_89 : Y29() ? BANTER_29 : BANTER)){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
-    if(!sum) return null; let x=Math.random()*sum; for(const [b,w] of L){ x-=w; if(x<=0) return b; } return L[L.length-1][0]; }
-  const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
-  function banterTick(dt){ const B=me(), O=mate(); if(!O) return;
-    if(TL.play){ const P=TL.play; P.t-=dt; if(P.t>0) return; P.i++;
-      if(P.i>=P.lines.length){ TL.play=null; return; }
-      const [k, txt]=P.lines[P.i], who=birdOf(k), life=clamp(1.7+txt.length*0.052, 2.3, 5.4); if(who) say(who, txt, life); P.t=life+0.3; W.selfT=Math.max(W.selfT||0, 14); return; }
-    const free=!W.cover && !GATE.ph && !IN.room && !IN.talk && !IN.ph && !TL.talk && !TL.panel && !(W.don && W.don.talk) && !(W.finch && (W.finch.talk || W.finch.panel)) && !(W.don && W.don.sal && W.don.sal.mode==='out');
-    if(!free) return; if(Math.hypot(B.r.x-O.r.x, B.r.y-O.r.y, B.r.z-O.r.z)>300) return;
-    TL.bT-=dt; if(TL.bT>0) return; TL.bT=35+Math.random()*25;
-    const b=banterPick(); if(!b) return; TL.recent.push(b.id); if(TL.recent.length>14) TL.recent.shift(); if(b.once) TL.done[b.id]=1;
-    TL.play={ lines:b.L, i:-1, t:0 }; }
-
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
   function peopleHint(){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
     if(Y89()) return anyOf(hints89(S));
@@ -150,7 +67,7 @@
   function glowTex(){ return tex('macglow', 64, 64, (g,w,h)=>{ const r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(255,230,160,1)'); r.addColorStop(0.35,'rgba(255,150,60,.7)'); r.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=r; g.fillRect(0,0,w,h); }, {clamp:true}); }
   function buildTales(){
     const now=NOW(), y=sandY(MACP.x, MACP.z);
-    TL.talk=null; TL.panel=false; TL.play=null; TL.bT=Math.max(TL.bT, 30); macShow(false);
+    TL.talk=null; TL.panel=false; birdsReset(12); macShow(false);
     if(Y89()){ W.mac=null; return; }   // (1989: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
     const M=W.mac={ x:MACP.x, z:MACP.z, y, hd:-0.2, root:new T.Group(), fig:null, glow:null, speaking:false, hello:-99, called:false };
     M.root.name='acw-tales'; add(M.root);
@@ -179,18 +96,18 @@
       const life=clamp(1.9+txt.length*0.05, 2.6, 6);
       if(who==='mac'){ M.speaking=true; sayAt(()=>[M.x, M.y+38, M.z], txt, life, 'ppl', 'tl:mac'); }
       else { M.speaking=false; const B=who==='me' ? me() : who==='mate' ? mate() : birdOf(who); if(B) say(B, txt, life); }
-      K.t=life+0.35; W.selfT=Math.max(W.selfT||0, 14); return; } }   // (and no idle remarks over the top of it)
+      K.t=life+0.35; BT.t=Math.max(BT.t, 6); return; } }   // (and no idle remarks over the top of it)
   const macName=()=>NOW() ? 'Dee' : 'Mac';
   function macMeet(){ const S=fold();
     if(NOW()) return S.deeN ? [['mac', anyOf(['Hey, it’s my two birds!','Back again, handsome? And your buddy.','There they are. My regulars.'])]]
-      : [['mac','Well hey there, handsome. You hungry too?'],['mac','I’m Dee. This is my spot. Has been a long time.'],['me', anyOf(['She’s talkin’ to us like we’re people, Vin.','Nice lady, Tony.'])],['mac','Go on, sit a while. Nobody bothers us here.']];
+      : [['mac','Well hey there, handsome. You hungry too?'],['mac','I’m Dee. This is my spot. Has been a long time.'],['me', bl('dee1')],['mac','Go on, sit a while. Nobody bothers us here.']];
     return S.macN ? [['mac', anyOf(['My two pals! Pull up some sand.','There they are. The gull and the crow.','Back again? You two are better company than most.'])]]
-      : [['mac','Well now. Visitors.'],['mac','Ambrose McNulty. Private, Seventy-Seventh Division. The Argonne, ’18.'],['mac','Most folks step around me. Birds don’t. I like birds.'],['me', anyOf(['He can’t understand a word we say, Vin.','He don’t speak bird, Tony.'])],['mate','He understands enough.']]; }
+      : [['mac','Well now. Visitors.'],['mac','Ambrose McNulty. Private, Seventy-Seventh Division. The Argonne, ’18.'],['mac','Most folks step around me. Birds don’t. I like birds.'],['me', bl('mac1')],['mate', bm('mac2')]]; }
   // what he has to say when they hear him out: picked from where the story stands, the most pressing first
   function macWord(){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
     if(now){
       if(S.macUp) L.push([['mac','I eat at McNulty’s Kitchen most days. Up the boards.'],['mac','The soldier who started it slept right here, they say. This very spot.'],['mac','There’s an old picture of him on the wall. Feeding a gull and a crow!']]);
-      else L.push([['mac','An old soldier slept on this spot, way back. The old-timers told me.'],['mac','Died with nothing. Nobody remembers his name.'],['me','Mac...'],['mate','We flew right past him, back in ’27.']]);
+      else L.push([['mac','An old soldier slept on this spot, way back. The old-timers told me.'],['mac','Died with nothing. Nobody remembers his name.'],['me', bl('mac3')],['mate', bm('mac4')]]);
       if(S.open && !S.match) L.push([['mac','That shut-up savings window up the boards? Money in there nobody ever claimed.'],['mac','Bird money, the old-timers say. Ha!']]);
       if(S.lots.length) L.push([['mac','Some bird trust owns half these shops. Tony and Vinny’s! Like a joke.'],['mac','Their rent pays for the kitchen’s soup, I heard.']]);
       L.push([['mac','Rich folks never look down. You birds and me, we see everything.']], [['mac','Don’t trust the slot machines. House always wins.'],['mac','Unless you know how it all comes out. Nobody does.']]);
@@ -241,7 +158,7 @@
       ['act',()=>{ toast('★ The soldier’s kitchen', 'Mac means to feed the hungry on these boards. See what became of it on the other side of the pipe.'); }]], ()=>{}); }
 
   // ---------- each frame ----------
-  function talesTick(dt){ const M=W.mac; banterTick(dt); if(!M) return;
+  function talesTick(dt){ const M=W.mac; if(!M) return;
     const B=me(), r=B.r, t=W.t, now=NOW(), S=fold(), fig=M.fig;
     tlTalkTick(dt);
     // he turns to look at a bird nearby; his mouth moves when he speaks; his embers glow at night
@@ -255,7 +172,7 @@
     // walked or flown away: the talk stops where it is
     if(TL.talk && (B.mode==='air' || d>160)){ TL.talk=null; M.speaking=false; }
     if(TL.talk && Math.abs(B.v)<1){ const wa=Math.atan2(M.x-r.x, M.z-r.z); r.head=wrapA(r.head+clamp(wrapA(wa-r.head),-1,1)*2.2*dt); }
-    if(near && !TL.talk && !busy && !TL.met[W.era]){ TL.met[W.era]=1; TL.play=null; tlTalk(macMeet(), ()=>{}); }
+    if(near && !TL.talk && !busy && !TL.met[W.era]){ TL.met[W.era]=1; birdsReset(6); tlTalk(macMeet(), ()=>{}); }
     // calling out once to a bird that comes close
     if(!M.called && !busy && !TL.talk && d<200 && r.y<M.y+160 && !W.cover){ M.called=true; sayAt(()=>[M.x, M.y+38, M.z], now ? 'Hey, birdies! Come say hi!' : 'Here, birdie! Come keep an old soldier company.', 3, 'ppl', 'tl:mac'); }
     const want2=near && !TL.talk && !busy && !!TL.met[W.era];

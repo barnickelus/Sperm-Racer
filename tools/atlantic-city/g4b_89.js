@@ -26,9 +26,7 @@
     town:['Jitney’s here!','A buck to the other end of town?','Is this the bus to the casino?','Green light, let’s go!','Look at all the empty lots.'],
     chair:['Faster, buddy!','My grandma rode in one of these!','To the Sultana, please. We wanna see the domes.'],
     bench:['Taking a break.','My feet!','Nice day, huh, bird?'],
-    night:['Look at the neon!','Let’s hit the casino!','The searchlights! Over at the Sultana!','Who’s in the showroom tonight?','Fireworks tonight!'],
-    tonySelf:['Vin, everybody’s carryin’ a bucket of quarters!','Sixty years and still fries. Beautiful.','The Gull’s a casino now! Told ya. Class.','Look at the hair on these people. Look at it!','Them domes, Vin. The Sultana went big.'],
-    vinnySelf:['Shiny stuff everywhere, Tony. Quarters by the bucket!','Every lot on these boards is worth a fortune now.','Gold glass, Tony. Gold glass!','Nobody wears a hat no more. They wear hair.','The Pelican’s still standing. The Don’d be proud.'] };
+    night:['Look at the neon!','Let’s hit the casino!','The searchlights! Over at the Sultana!','Who’s in the showroom tonight?','Fireworks tonight!'] };
 
   // ---------- the sights in 1989 ----------
   const SIGHTS_89=[
@@ -192,26 +190,6 @@
   }
 
   // ---------- what the two of them say to each other in 1989 ----------
-  const BANTER_89=[
-    {id:'y0',     w:c=>!c.lots ? 4 : 0, L:[['v','Every lot on these boards is worth millions now, Tony.'],['t','And we got none.'],['v','In ’27 they went for two bucks.'],['t','Then we go back to ’27.']]},
-    {id:'yheld',  w:c=>c.held && !c.w89 ? 4 : 0, L:[['v','Tony. We OWN lots on these boards.'],['t','Since 1927.'],['v','And the casino men are payin’ millions.'],['t','Finch’s name is on an office by the boards. Let’s go see.']]},
-    {id:'ysell',  w:c=>c.held && c.w89 ? 3 : 0, L:[['t','Walter says the casino men want our lots.'],['v','Sell now, at the top?'],['t','Or hang on and see what they’re worth later.'],['v','Tony. The top’s the top.']]},
-    {id:'ysold',  w:c=>c.sold ? 3 : 0, L:[['v','We sold a strip of sand for a fortune, Tony.'],['t','Bought for two bucks.'],['v','I love this game.']]},
-    {id:'ysold2', w:c=>c.sold && c.held ? 2 : 0, L:[['t','We still got lots on the boards.'],['v','Sell ’em, or keep ’em?'],['t','Prices don’t stay up forever, Vin.'],['v','Says the gull who never sold nothin’.']]},
-    {id:'ydomes', w:()=>1.5, L:[['t','Look at them domes on the Sultana, Vin.'],['v','In ’27 it had one dome. Now look at it.'],['t','Class.']]},
-    {id:'ybus',   w:()=>1.4, L:[['v','Bus after bus, Tony. From Philly, from New York.'],['t','A roll of quarters with every ticket, and they put it all back in the slots.'],['v','The house always wins.']]},
-    {id:'yback',  w:()=>1.2, L:[['t','Two blocks back from the boards, Vin. Look. Empty lots. Boarded houses.'],['v','The money stays on the boards.']]},
-    {id:'yalmanac',w:c=>c.sold || c.held ? 1.5 : 0, L:[['t','A guy goes back in time, buys up the town, builds a big gold casino...'],['v','That’s us, Tony.'],['t','Except we got taste.']]},
-    {id:'yhair',  w:()=>1.2, L:[['v','Tony. The hair on these people.'],['t','I seen nests smaller than that.']]},
-    {id:'yquart', w:()=>1.2, L:[['t','Everybody’s carryin’ a bucket of quarters.'],['v','And they put ’em all in the machines.'],['t','We should be the machines.']]},
-    {id:'ycrash', w:c=>c.gate ? 1.5 : 0, L:[['v','In ’27 everybody bought stocks. Then came ’29.'],['t','And here everybody’s buyin’ land.'],['v','What goes up, Tony...']]},
-    {id:'yfinch', w:c=>c.open && !c.w89 ? 2.5 : 0, L:[['t','Finch’s name is still on an office by the boards, Vin. Land and title.'],['v','His kid, maybe?'],['t','Let’s find out.']]},
-    {id:'ywren',  w:c=>c.match ? 2 : 0, L:[['v','Finch and Wren. Says so right on the window.'],['t','We did that, Vin.'],['v','Our best deal yet.']]},
-    {id:'yalone', w:c=>c.open && !c.match ? 1.5 : 0, L:[['t','Just Finch on the window. No Wren.'],['v','Back in ’27 we coulda helped that fella.']]},
-    {id:'ynight', w:c=>c.night ? 1.5 : 0, L:[['t','Look at the neon, Vin.'],['v','In ’27 it was bulbs. Now it’s tubes of fire.']]},
-    {id:'ymid',   w:c=>c.gate>1 ? 1 : 0, L:[['v','This ain’t even the future yet, Tony.'],['t','It’s the middle. The future’s got the little TVs.']]},
-    {id:'idle',   w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','With what? A pension of bread crusts?']]},
-    {id:'idle2',  w:()=>0.6, L:[['v','Tony. Your feathers are a mess.'],['t','It’s called windswept. Look it up.']]} ];
   // ---------- and what people let slip ----------
   function hints89(S){ const L=['They paid two million for a lot on the boards last week. Two million! For sand!', 'My uncle could have bought on the boards for nothing in the old days.',
       'The Sultana opens this summer. They say it cost a fortune.', 'Every lot on the boards has a casino man after it.', 'Buy land, they say. They aren’t making any more of it.',

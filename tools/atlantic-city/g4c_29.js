@@ -28,9 +28,7 @@
     bench:['Pull up a seat, bird. Plenty of room.','Not much of a crowd.','My, what a grey day.','Feed the birds? I can hardly feed myself.'],
     night:['The lights look sad tonight.','Half the hotels are dark.','Shh! The speakeasy’s round the back. Still open, crash or no.','One more dance. Then home, and the budget.'],
     news:['Extra! Extra! Wall Street in panic!','Extra! Stocks crash! Read all about it!','Bankers meet to steady the market!','Paper, mister? Two cents! All the news, most of it bad!',
-      'Extra! Ticker hours behind!','Read all about it! Brokers call for cash!','Extra! Prices tumble again!'],
-    tonySelf:['Vin, why’s everybody so gloomy?','Not a bathing suit on the whole beach.','This town’s still got class, Vinny. Cold class.','Smell that? Chestnuts.','Where’d everybody go?'],
-    vinnySelf:['Tony, they’re sellin’ everything. Cheap.','Buy low, Tony. Buy low.','Watch it, wise guy.','Nobody’s droppin’ nickels this year, Tony.','Keep your eyes peeled. Bargains everywhere.'] };
+      'Extra! Ticker hours behind!','Read all about it! Brokers call for cash!','Extra! Prices tumble again!'] };
 
   // ---------- the sights of 1929: 1927's, less what is only summer's, and the new hall ----------
   const SIGHTS_29X=[
@@ -63,23 +61,6 @@
     .concat(S.macUp ? [[['mac','The kitchen, birds. Soup for anybody who’s hungry.'],['mac','This winter there’ll be plenty of anybody.']]] : []); }
 
   // ---------- the banter in 1929 (g7_tales: banterPick) ----------
-  const BANTER_29=[
-    {id:'c_glum',  w:()=>3, L:[['v','Tony. Everybody on these boards looks like they lost a dog.'],['t','They lost more than a dog, Vin. Thursday the market fell down the stairs.']]},
-    {id:'c_buy',   w:c=>c.open ? 3 : 0, L:[['v','Remember what I said in ’27? Sell before, buy after.'],['t','Finch says lots are half price.'],['v','Then let’s go shopping.']]},
-    {id:'c_buy0',  w:c=>!c.open ? 2.5 : 0, L:[['t','Everybody’s sellin’, Vin. Lots on the boards, for nothin’.'],['v','We need a fella to do the paperwork. One who talks bird.'],['t','The clerk at the Penny Savings!']]},
-    {id:'c_margin',w:()=>2, L:[['t','That fella bought stocks on credit. A dime on the dollar.'],['v','On margin, Tony. Now the broker wants the other ninety cents.'],['t','Ouch.']]},
-    {id:'c_ticker',w:()=>1.5, L:[['v','The ticker ran hours behind, they say. Nobody knew what they was worth.'],['t','We know, Vin. Not much.']]},
-    {id:'c_coats', w:()=>2, L:[['t','Where’d all the bathing suits go?'],['v','It’s October, Tony. Off season. Just us and the gulls.'],['t','I AM the gulls.']]},
-    {id:'c_hall',  w:()=>1.5, L:[['v','That new hall’s the size of a ballpark.'],['t','Built for conventions. Every crowd in the country’s gonna come here.'],['v','If anybody can still afford the train.']]},
-    {id:'c_safe',  w:c=>c.open && !c.match ? 2.5 : 0, L:[['t','Our money’s safe with Finch, right?'],['v','“Safe as houses,” he says.'],['t','Vin... over the pipe, that window says “closed 1931.”'],['v','Then we fix it. Back in ’27. Finch needs a wife with a taffy business.']]},
-    {id:'c_mrs',   w:c=>c.match ? 2 : 0, L:[['v','Mrs. Finch, Tony. We did that.'],['t','With one note and a box of taffy.'],['v','Best deal we ever made.']]},
-    {id:'c_lots',  w:c=>c.lots ? 2.5 : 0, L:[['t','Our lot on the boards ain’t worth what we paid.'],['v','Today. Hold it till ’89.'],['t','Sixty years is a long time to hold a strip of sand.'],['v','We got a pipe, Tony.']]},
-    {id:'c_dry',   w:()=>1, L:[['v','Rum’s still against the law.'],['t','Four more years.'],['v','And now nobody can afford it anyway.']]},
-    {id:'c_paper', w:()=>1.5, L:[['t','We were rich on Monday, that fella said. On paper.'],['v','Paper burns, Tony.']]},
-    {id:'map',     w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where’s that big new hall again?'],['t','Look at the map, Vin. Real streets and everything.']]},
-    {id:'idle',    w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','In this economy?']]},
-    {id:'idle2',   w:()=>0.6, L:[['v','Tony. Your feathers are a mess.'],['t','It’s called windswept. There’s a lot of wind this year.']]} ];
-
   // ---------- the crowd in 1929: the summer's gone; a third of them stay, in coats (e_people: buildPeople, before the meshes) ----------
   // (who stays is drawn from each one's own numbers, never the shuffle: and only in 1929, so 1927 is exactly as it was)
   const KEEP_29={ bw:0.4, rail:0.3, bench:0.4, chair:1, beach:0, surf:0, shore:0.22, guard:0, pier:0.3, stand:0, angler:1, town:0.85 };
