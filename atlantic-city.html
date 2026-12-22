@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='50cc275a';window.ACW_CAST='9bed465f';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='0cf3cef7';window.ACW_CAST='9bed465f';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 22 December 2026 &middot; 50cc275a</small>
+    <small class="ed">Version of 22 December 2026 &middot; 0cf3cef7</small>
   </div>
 </div>
 <script>
@@ -128112,6 +128112,7 @@ const ACW=(function(){
   // the beach: the sand's height by z, from the boardwalk's edge down into the surf
   function sandY(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
     const t=(z-MAP.BW_Z1)/(s-MAP.BW_Z1); return z<=s ? 16-14*Math.pow(t,1.4)+1.2*Math.sin(x*0.013+z*0.02)*(1-t) : 2-16*Math.min(1,(z-s)/120); }
+  const BENCH_H=9.2;   // (the seat of a bench over the boards: the height of a knee)
   const PIERS=[
     { id:'grand', x:1400, z1:2950, w:300, name:'GRAND PIER' },
     { id:'hipp',  x:-2000, z1:2150, w:260, name:'HIPPODROME PIER' },
@@ -129483,8 +129484,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
     const old=!NOW(), SEAT=old?0xa88458:0x6a8a5a, END=old?0x1c1c20:0x2f3a40;
     const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:old?Math.PI:0, c:0xffffff}); }
-    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:SEAT},
-      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:END}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:END}]);
+    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.0,12), m:bwM(0,BENCH_H-1,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.0), m:bwM(0,BENCH_H+6.4,-6.6,1,1,1,-0.18,0,0), c:SEAT},
+      {g:new T.BoxGeometry(2.4,BENCH_H-0.4,12), m:bwM(-20,BENCH_H/2-0.2,0,1), c:END}, {g:new T.BoxGeometry(2.4,BENCH_H-0.4,12), m:bwM(20,BENCH_H/2-0.2,0,1), c:END}]);
     // (the old slats: a dark gap every few inches across the seat and up the back)
     batch(bgeo, bn, old ? {key:'benchold', frag:`{ diffuseColor.rgb*=1.0-0.45*step(0.8,fract((vSW.y*0.97+vSW.z)/3.1)); }`} : {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]); W.benchBack=old;
     // flags on tall poles along the boards
@@ -130114,7 +130115,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(let x=MAP.BW_X0+200; x<MAP.BW_X1-200; x+=R1(40,120)){
       if(onPier(x, 500) || Math.abs(x+7600)<260) continue; const sz=shoreZ(x);
       if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); if(!OFFS()) hfDisc(x,z,26,y+62,1);
-        if(rnd()<0.7) blankets.push({x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
+        if(rnd()<0.7) blankets.push({um:W.umbrellas[W.umbrellas.length-1], x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
       tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!OFFS()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
@@ -130124,7 +130125,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const dch=[]; if(W.era==='1927'){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
       for(let x=MAP.BW_X0+320, i=0; x<MAP.BW_X1-320; x+=300, i++){ if(hh(i)>0.55*Math.min(1,W.quality) || Math.abs(x+7600)<320) continue;
         const n=4+Math.floor(hh(i+0.37)*9), c=CANV[Math.floor(hh(i+0.71)*CANV.length)];
-        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*13.5, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110)) continue;
+        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*15, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110)) continue;
           dch.push({x:cx, y:sandY(cx,z), z, s:1, ry:(hh(i*13+k)-0.5)*0.12, c}); } } }
     if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
@@ -130140,12 +130141,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     batch(new T.ConeGeometry(0.5,1,16,1).translate(0,0.5,0), um, {key:'umb', vdecl:'varying vec2 vUL;\n', fdecl:'varying vec2 vUL;\n', vtx:'vUL=bp.xz;',
       frag:`{ float a=atan(vUL.y, vUL.x); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5, fract(a/6.2832*8.0))); }`, dance:true, sq:0.05, danceH:1});
     batch(bwGeo('cyl'), pole, {key:'pole'});
-    batch(bwGeo('box'), blankets, {key:'blanket', ink:false, frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x-vSW.z)/9.0))*0.6); }`});
+    W.blankets=blankets; W.bchairs=chairs; W.dchairs=dch; W.btents=tents;   // (the blankets are laid out when it is known who sits on them: g_rest.js)
+    W.blanketMat={key:'blanket', ink:false, frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x-vSW.z)/9.0))*0.6); }`};
     batch(bwGeo('box'), tents, {key:'tent', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/9.0))); }`});
     batch(bwGeo('cone'), tentR, {key:'tentr'});
     // the lifeguards' stands: a tall white chair with a red flag; their boat on the sand; lifelines out into the surf
     const sp=[], sl=[]; for(const s of stands){ for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) sp.push(bwStick([s.x+a*14,s.y,s.z+b*14],[s.x+a*9,s.y+70,s.z+b*9],3.2,BW.WHITE));
-      sl.push({x:s.x, y:s.y+70, z:s.z, s:22, sy:4, sz:22, c:BW.WOOD}, {x:s.x, y:s.y+74, z:s.z-9, s:22, sy:24, sz:3, c:BW.WOOD}); hfBox(s.x-11,s.x+11,s.z-11,s.z+11,s.y+98,1);
+      sl.push({x:s.x, y:s.y+70, z:s.z, s:22, sy:4, sz:18, c:BW.WOOD}, {x:s.x, y:s.y+63, z:s.z+13, s:20, sy:1.6, sz:7, c:BW.WOOD}, {x:s.x, y:s.y+74, z:s.z-9, s:22, sy:24, sz:3, c:BW.WOOD}); hfBox(s.x-11,s.x+11,s.z-11,s.z+11,s.y+98,1);
       sp.push(bwStick([s.x+10,s.y+74,s.z-9],[s.x+10,s.y+130,s.z-9],1.6,BW.WHITE)); sl.push({x:s.x+18, y:s.y+116, z:s.z-9, s:16, sy:12, sz:1, c:BW.RED}); }
     for(const l of lines){ const y0=sandY(l.x,l.z0); sp.push(bwStick([l.x,y0,l.z0],[l.x,y0+30,l.z0],3,BW.WOODD), bwStick([l.x,-20,l.z1],[l.x,26,l.z1],3,BW.WOODD), bwStick([l.x,y0+26,l.z0],[l.x,14,l.z1],1.0,0xe8dcc0)); }
     if(sp.length) batch(bwGeo('boxc'), sp, {key:'lattice'}); if(sl.length) batch(bwGeo('box'), sl, {key:'stand'});
@@ -131370,8 +131372,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       //  farthest, and goes back behind it: tramPart is the same sum. uTr: where each tram is, x and z, and whether it runs)
       if(pos.y>80.0 && pos.y<225.0) for(int i=0;i<3;i++){ float k=uTr[i].z*(1.0-smoothstep(90.0,150.0,abs(pos.x-uTr[i].x))), dz=pos.y-uTr[i].y, a=abs(dz); if(k>0.0 && a<38.0) pos.y=uTr[i].y+(dz<0.0 ? -1.0 : 1.0)*(a+k*24.0*(1.0-a/38.0)); }
       // (the crowd parts for the lens: whoever stands on the line from the camera to the bird steps aside off it, only where
-      //  that line runs at body height, so from the air nobody moves)
-      { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0); vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
+      //  that line runs at body height, so from the air nobody moves; one who sits or lies stays on their seat or their towel)
+      if(pose<1.5 || pose>2.5 && pose<5.5){ vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0); vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
         float t=clamp(dot(q-cameraPosition,ab)/L2,0.0,1.0); vec3 cq=cameraPosition+ab*t; vec2 dxz=q.xz-cq.xz; float dd=length(dxz);
         float hq=cq.y-aPose.w, R=26.0*uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(44.0,58.0,hq))*mix(smoothstep(0.0,0.3,1.0-t),1.0,uShy);
         if(dd<R){ vec2 side=dd>0.05 ? dxz/dd : normalize(vec2(-ab.z,ab.x)+vec2(1e-4)); pos+=side*(R-dd); }
@@ -131397,6 +131399,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         mix(TO,HS,smoothstep(-0.05,0.8,u)), TO*(1.0-smoothstep(0.0,0.22,u))); }
     float acwHip(float c, float C, float b, float run){ float z0=C*b*0.5-1.62, low=2.06+sqrt(max(40.0,296.5-z0*z0));
       return mix(low+0.78*max(0.0,18.85-low)*(0.5-0.5*cos(12.5664*(c-0.045))), low+0.55-1.15*(0.5+0.5*cos(12.5664*(c-b*0.5))), run); }
+    // (the same for an arm: where the wrist is to be, ahead of the shoulder and above it; the shoulder's angle and the elbow's.
+    //  And for one who sits: the wrist's place ahead of the seat and above it, the trunk leaning; hy: how high the hips are)
+    vec2 acwArm(float z, float y){ float D=clamp(z*z+y*y,6.0,160.0), k=acos(clamp((D-82.1)/81.74,-1.0,1.0)); return vec2(atan(-z,-y)+atan(6.1*sin(k),6.7+6.1*cos(k)), -k); }
+    vec2 acwReach(float z, float y, float ln, float hy){ vec2 a=acwArm(z-12.0*sin(ln), y-hy-0.5-12.0*cos(ln)); a.x-=ln; return a; }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
   `;
   const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
@@ -131518,15 +131524,50 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       twist=-(0.07+0.24*A)*sw; hipTw=(0.05+0.035*fem)*sw; sway=-(0.5+0.25*fem+0.2*old)*cw; roll=(0.034-0.014*fem+0.02*vig)*cw; lean=0.015+0.0016*vv+0.12*run;
       if(pusher>0.5){ armL=0.18; armR=0.18; armZL=-0.26; armZR=0.26; elL=elR=-1.95; elZL=0.17; elZR=-0.17; gpL=gpR=0.95; wrL=wrR=0.0; twist*=0.3; lean+=0.07; } }
     float sit=step(1.5,pose)*step(pose,2.5);
-    if(sit>0.5){ legL=-1.45; legR=-1.45+0.12*(h3-0.5); knL=1.42; knR=1.5; bodyY=-16.5; armL=-0.3; armR=-0.36+0.25*h1; elL=-0.95; elR=-0.8-0.4*h2; armZL=-0.14; armZR=0.14; lap=1.0; }
-    if(pose>6.5){ legL=-1.72; legR=-1.66; knL=0.84; knR=0.95; bodyY=-15.3; armL=-0.62; armR=-0.7; elL=-0.75; elR=-0.6; armZL=-0.16; armZR=0.16; lap=1.0; }
+    // (what one who stays put is doing: the pace of a walker is no use to them, so it is written there. g_rest.js, g_walks.js)
+    float kd=L<0.5 ? aMove.y : 0.0, pitL=0.0, pitR=0.0, rgx=0.0, rgz=0.0, spL=0.0, spR=0.0;
+    // SITTING ON A SEAT. The hips are where the seat bears them, the feet on what is under it (its height is in kd, in half
+    // units over 16; nothing said: a bench's), and the leg between is worked out, as it is for one who walks. The ways of
+    // sitting: 0 upright, 1 the legs stretched out, 2 bent forward, the elbows on the knees, 3 behind a newspaper, 4 an arm
+    // along the back of the seat, 5 a fan, or something to eat
+    if(sit>0.5){ float way=mod(kd,16.0), fl=floor(kd/16.0)*0.5, hy=2.05; fl=(fl<0.1 ? 9.2 : fl)/aSk.w; bodyY=hy-19.0; lap=1.0; gpL=gpR=0.2;
+      if(way>0.5 && way<1.5) lean=-0.2; else if(way>1.5 && way<2.5) lean=0.5; else if(way>2.5 && way<3.5) lean=-0.06; else lean=-0.05+0.05*h2;
+      if(pLeg || pSk){ float zl=8.2+0.9*h1, zr=8.0+1.1*h2; if(way>0.5 && way<1.5){ zl=14.6; zr=15.4; } else if(h3<0.22){ zl=5.4; zr=10.2; }
+        if(fl<13.2){ vec2 a=acwLeg(zl,1.7-fl-hy), b=acwLeg(zr,1.7-fl-hy); legL=a.x; knL=a.y; legR=b.x; knR=b.y; }
+        else { legL=legR=-1.5; knL=1.25+0.3*sin(uT*(1.6+h1)+ph*40.0); knR=1.25-0.3*sin(uT*(1.6+h1)+ph*40.0); pitL=pitR=0.35; } }   // (too short for the seat: the legs hang, and swing)
+      else if(pArm){ vec2 a=vec2(6.4+0.8*h1,4.6), b=vec2(6.2+1.0*h2,4.6); armZL=-0.1; armZR=0.1; elZL=0.25; elZR=-0.25; wrL=wrR=-0.5;
+        if(way>1.5 && way<2.5){ a=vec2(10.4,6.0); b=vec2(10.9,6.0); elZL=0.7; elZR=-0.7; gpL=gpR=0.5; }
+        else if(way>2.5 && way<3.5){ a=vec2(8.6,11.4); b=a; armZL=-0.2; armZR=0.2; elZL=0.05; elZR=-0.05; gpL=gpR=0.95; wrL=wrR=0.2; }
+        else if(way>4.5 && way<5.5){ b=vec2(6.4,12.8+0.9*sin(uT*7.0+ph*9.0)); elZR=-0.5; gpR=0.8; }
+        a=acwReach(a.x,a.y,lean,hy); b=acwReach(b.x,b.y,lean,hy); armL=a.x; elL=a.y; armR=b.x; elR=b.y;
+        if(way>3.5 && way<4.5){ armR=0.45; armZR=1.35; elR=-0.25; elZR=0.0; wrR=0.0; } } }
+    // SITTING ON THE SAND: 1 leaning back on the hands, 2 the arms round the knees, 3 one knee up, 4 the legs out, the hands in
+    // the lap, 5 a child digging. The heels rest on the sand, and never go into it (they did until 2026-12-22: the steward saw
+    // a lady's feet go through her towel). The sand falls toward the sea, and so do they: rgx, rgz.
+    if(pose>5.5){ vec2 fw=vec2(sin(hd),cos(hd)), s0=pos-(pose<6.5 ? fw*19.0*aSk.w : vec2(0.0)); float g0=acwSand(s0); rgz=(acwSand(s0+fw*14.0)-g0)/14.0; rgx=(acwSand(s0+vec2(fw.y,-fw.x)*8.0)-g0)/8.0; }
+    if(pose>6.5){ float hy=2.15, way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-19.0; lap=1.0; gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
+      lean=way<1.5 ? -0.5 : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0);
+      if(pLeg || pSk){ vec2 l=vec2(16.4,1.95), r=vec2(15.2+1.1*h2,1.95); pitL=pitR=-1.15;
+        if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
+        else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
+        l=acwLeg(l.x,l.y-hy); r=acwLeg(r.x,r.y-hy); legL=l.x; knL=l.y; legR=r.x; knR=r.y; }
+      else if(pArm){ vec2 l=vec2(7.0,4.4), r=vec2(6.6,4.4); wrL=wrR=-0.4;
+        if(way<1.5){ l=vec2(-9.4,1.2); r=vec2(-9.0,1.2); wrL=wrR=1.0; elZL=elZR=0.0; armZL=-0.2; armZR=0.2; gpL=gpR=-0.1; }
+        else if(way<2.5){ l=vec2(10.0,7.4); r=vec2(10.4,6.8); elZL=0.8; elZR=-0.8; gpL=gpR=0.5; }
+        else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
+        else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
+        l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=l.x; elL=l.y; armR=r.x; elR=r.y; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
     if(pose>3.5 && pose<4.5){ bodyY=-27.0+sin(uT*2.0+ph*40.0)*1.2; armL=sin(uT*2.6+ph*17.0)*2.6; armR=-armL; elL=-0.35; elR=-0.35; legL=sin(uT*6.0+ph*5.0)*0.3; legR=-legL; }   // swimming
     if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); bodyY=j*7.0-1.4*(1.0-j); armZR=1.1+0.5*sin(uT*10.0+ph*3.0); armZL=-armZR; elL=elR=-0.4;
       legL=sin(uT*10.0+ph*9.0)*0.4; legR=-legL; knL=knR=0.7*(1.0-j); }                                                                  // playing
-    if(pose>5.5 && pose<6.5){ lie=1.0; armZL=-0.35; armZR=0.35; elL=elR=-0.1; if(h3<0.5){ legR=-0.9; knR=1.8; } }                         // lying in the sun
+    // lying in the sun: on the back, one knee up or not; or (2) on the front, the face to one side on the hands, the shins up in the air
+    float prone=0.0;
+    if(pose>5.5 && pose<6.5){ lie=1.0; armZL=-0.35; armZR=0.35; elL=elR=-0.1;
+      if(kd>1.5){ prone=1.0; armZL=-1.95; armZR=1.95; elL=elR=0.0; elZL=-1.35; elZR=1.35; if(h3<0.55){ knL=1.5+0.2*sin(uT*1.7+ph*30.0); knR=1.35+0.2*sin(uT*1.4+ph*50.0); } }
+      else if(h3<0.5){ legR=-0.9; knR=1.8; } }
     if(walk<0.5){ ftL=clamp(-legL-knL,-0.9,0.9); ftR=clamp(-legR-knR,-0.9,0.9);                             // (a foot stays flat on what it stands on, whatever the leg above it does)
-      if(sit>0.5 || pose>6.5){ gpL=0.25; gpR=0.25; tout=0.12; }
+      if(sit>0.5 || pose>6.5){ ftL=pitL-legL-knL; ftR=pitR-legR-knR; tout=0.12+spL; }
       else if(pose>3.5 && pose<4.5){ ftL=ftR=0.9; gpL=gpR=-0.1; tout=0.0; }                                    // (swimming: the toes pointed, the hands flat)
       else if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); ftL=mix(ftL,0.7,j); ftR=mix(ftR,0.7,j); gpL=gpR=-0.25; }
       else if(lie>0.5){ ftL=legL+knL>0.1 ? ftL : 0.5; ftR=legR+knR>0.1 ? ftR : 0.5; tout=0.5; }
@@ -131624,8 +131665,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(acwId<14.5){ armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); }
       else if(acwId>15.5){ float k=1.0-smoothstep(0.35,1.25,ta), w=sin(ta*15.0);                          // (the arms go round like a mill's to keep the balance)
         armZL=mix(armZL,-1.5*k-0.3-0.35*w*k,o); armZR=mix(armZR,1.5*k+0.3-0.35*w*k,o); armL=mix(armL,-0.6*w*k,o); armR=mix(armR,0.6*w*k,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); bodyY-=1.6*k*o*(1.0-sit); } }
-    // (the shoulders follow the eyes part of the way; the head keeps its own level while the trunk leans and tips)
-    twist-=0.3*headY*(1.0-walk); headP-=0.6*lean; hroll-=0.7*roll;
+    if(prone>0.5){ headY=h2<0.5 ? 1.35 : -1.35; headP=0.0; } else if(lie>0.5) headP=0.16;
+    // (the shoulders follow the eyes part of the way; the head keeps its own level while the trunk leans and tips; not of those
+    //  whose hands are holding something still: the ground, a knee, a newspaper)
+    twist-=0.3*headY*(1.0-walk)*(lap>0.5 && phn<0.5 ? 0.35 : 1.0); headP-=0.6*lean; hroll-=0.7*roll;
     // what each one carries: a straw hat or a felt one by its colour; a bag, pearls, a stick, a backpack, dark glasses by its number
     float straw=step(0.35, aC3.r-aC3.b), opt=aPS.z, worn=step(31.5,opt); opt-=32.0*worn;
     float show=opt<0.5 ? 1.0 : opt<1.5 ? straw : opt<2.5 ? 1.0-straw : opt<3.5 ? step(h1,0.32) : opt<4.5 ? step(h2,0.42) : opt<5.5 ? step(h3,0.16)*walk : opt<6.5 ? step(0.7,h1) : step(0.55,h3);
@@ -131774,7 +131817,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(part<0.5) bend=clamp(abs(lean)*4.0+abs(twist)*2.5+abs(roll)*3.0,0.0,1.5);
       p.x+=sway*act*clamp(p.y/19.0,0.0,1.0); }
     p.y+=bodyY; vGd=vec2(lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0), bend);
-    if(lie>0.5){ p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=3.0; }
+    if(lie>0.5){ if(prone>0.5){ p.xz=-p.xz; n.xz=-n.xz; } p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=prone>0.5 ? 3.3 : 3.1; }
+    // (and what rests on something gives where it bears on it: nobody goes through a seat, a towel or the sand)
+    if(sit>0.5 && p.z<4.4 && (part<2.5 || part>9.5)) p.y=max(p.y,0.05);
+    if(pose>5.5){ p.y=max(p.y,0.05); p.y+=rgx*p.x+rgz*p.z; }
     p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
     bp=p+wp0; hn=n; if(pose>3.5 && pose<4.5) bp.y+=acwSurf(wp0.x, max(0.0,wp0.z-acwShoreZ(wp0.x))).x;   // (a swimmer goes up and down with the swell: g_surf.js)
@@ -131922,7 +131968,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
       if(a.id===15) dy=Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)); } }
     z=tramPart(x,z);
-    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
+    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-17:r.pose===4?-27:r.pose===6?-34:r.pose===7?-16.8:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
   // the crowd, placed
   function buildPeople(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
@@ -131933,25 +131979,25 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(let i=0;i<1300*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80), z=R1(30,268), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(240,1600),A.BW_X0+40,A.BW_X1-40);
       const r=person(K(), x, z, e, Y, L, R1(13,22), 1); r.where='bw'; }
     for(let i=0;i<260*Q*D;i++){ const x=R1(A.BW_X0+80, A.BW_X1-80); if(onPier(x,A.BW_Z1+5)) continue; const r=person(K(), x, A.BW_Z1-R1(14,24), R1(-0.5,0.5), Y, 0, 0, rnd()<0.08?3:0); r.where='rail'; }
-    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, W.benchBack?bz-2:bz+2, W.benchBack?Math.PI:0, Y+9, 0, 0, 2); r.where='bench'; } }   // (the old years: their backs to the sea; b_world)
+    for(const [bx,bz] of W.benches){ if(rnd()<0.3) continue; for(const dx of [-11,11]) if(rnd()<0.75){ const r=person(K(), bx+dx, W.benchBack?bz-2:bz+2, W.benchBack?Math.PI:0, Y+BENCH_H, 0, 0, 2); r.where='bench'; } }   // (the old years: their backs to the sea; b_world)
     // the rolling chairs: a chair for two under a flat canopy, pushed along the boards; its riders sit in it and go where it goes
     // (in the old years they keep to the lanes on the ocean side, next to the rail and the benches: research TRN-021)
     W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=NOW()?R1(70,230):R1(178,232), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
       W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair'; chairMan(pu);
-      for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+17, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
+      for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+18.4, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
     // the beach: under the umbrellas, on the blankets, in the sun; children at play; walkers by the water; bathers in the surf
-    for(const [ux,uy,uz] of W.umbrellas){ const n=RI(0,3); for(let k=0;k<n;k++){ const a=R1(0,6.28), d=R1(8,30), x=ux+Math.cos(a)*d, z=uz+Math.sin(a)*d, q=rnd();
+    for(const U of W.umbrellas){ const [ux,uy,uz]=U, n=RI(0,3); for(let k=0;k<n;k++){ const a=R1(0,6.28), d=R1(8,30), x=ux+Math.cos(a)*d, z=uz+Math.sin(a)*d, q=rnd();
       const kind=q<0.4?'bather':q<0.75?'woman':q<0.9?'man':'kid', pose=kind==='kid'?5:(rnd()<0.6?2:rnd()<0.5?6:0);
-      const r=person(kind, x, z, R1(-0.6,0.6), sandY(x,z), 0, 0, pose===2?7:pose); r.where='beach'; } }
+      const r=person(kind, x, z, R1(-0.6,0.6), sandY(x,z), 0, 0, pose===2?7:pose); r.where='beach'; r.um=U; } }
     for(let i=0;i<320*Q*D;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=R1(sz-60, sz+180), y=Math.max(-12, sandY(x,z));
       const r=person(rnd()<0.85?'bather':'kid', x, z, R1(-1,1)+(rnd()<0.5?0:Math.PI), y, 0, 0, z>sz+50?4:(rnd()<0.4?5:0)); r.where='surf'; }
     for(let i=0;i<180*Q*D;i++){ const x=R1(A.BW_X0+300, A.BW_X1-300); if(onPier(x,600)) continue; const sz=shoreZ(x), z=sz-R1(10,60), e=rnd()<0.5?Math.PI/2:-Math.PI/2;
       const r=person(rnd()<0.5?'bather':K(), x, z, e, sandY(x,z), R1(120,320), R1(10,16), 1); r.where='shore'; }
-    for(const [gx,gy,gz] of W.guards){ const r=person('guard', gx, gz, 0, gy+71, 0, 0, 2); r.where='guard'; r.say='guard'; const r2=person('guard', gx+70, gz+30, 0.3, gy, 0, 0, 0); r2.where='guard'; r2.say='guard'; }
+    for(const [gx,gy,gz] of W.guards){ const r=person('guard', gx, gz+3, 0, gy+74, 0, 0, 2); r.where='guard'; r.say='guard'; const r2=person('guard', gx+70, gz+30, 0.3, gy, 0, 0, 0); r2.where='guard'; r2.say='guard'; }
     // the piers: strollers out and back; the grandstand at the diving horse; anglers at the end of the Ocean Pier
     for(const p of PIERS){ for(let i=0;i<(p.z1-A.BW_Z1)/9*Q;i++){ const x=p.x+R1(-p.w/2+30, p.w/2-30), z=R1(A.BW_Z1+20, p.z1-120), e=rnd()<0.5?0:Math.PI;
       const r=person(K(), x, z, e, Y, fitZ(z,e,R1(150,700),A.BW_Z1+10,p.z1-40), R1(12,20), 1); r.where='pier'; } }
-    if(!NOW()){ const p=PIER('grand'); for(let row=0;row<3;row++) for(let i=0;i<26;i++){ if(rnd()<0.18) continue; const r=person(K(), p.x-150+i*12, 2490-row*30, 0, Y+9.5+row*12, 0, 0, 2); r.where='stand'; r.say='horse'; } }
+    if(!NOW()){ const p=PIER('grand'); for(let row=0;row<3;row++) for(let i=0;i<26;i++){ if(rnd()<0.18) continue; const r=person(K(), p.x-150+i*12, 2515-row*30, 0, Y+12+row*12, 0, 0, 2); r.do=16*24; r.where='stand'; r.say='horse'; } }
     if(W.anglers){ const [ax,az]=W.anglers, p=PIER('wheel'); for(let i=0;i<18;i++){ const x=ax+R1(-p.w/2+20,p.w/2-20), r=person('man', x, az+R1(-10,20), R1(-0.3,0.3), Y, 0, 0, 0, {c1:PICK([0x8a6a4a,0x6a6a7a,0x3d5a6a]), c3:0x6a6a7a}); r.where='angler'; r.say='angler'; } }
     // the town: along the sidewalks of the avenues and up the streets
     for(let i=0;i<520*Q*(TODAY()?0.85:1);i++){ const q=rnd(); let x, z, e, L;
@@ -131961,6 +132007,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(Y29()){ buildRiders(); people29(); }   // (late October 1929: a third of them, in coats, and newsboys: g4c_29)
     else if(TODAY()) peopleWinter();   // (g4_now)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
+    restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
@@ -131973,7 +132020,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)+(r.umb?0.0625:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*4); hr[i*4+3]=r.speakerId=++speakerId;
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,paceOf(r),r.ph,r.pose+(r.phone?0.25:0)+(r.umb?0.0625:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*4); hr[i*4+3]=r.speakerId=++speakerId;
         if(r.kind!=='kid' && r.kind!=='nkid'){
           const a=r.look=acCasting.look(r);
           Of[4*i+2]=a.size+128*a.style; Of[4*i+3]=a.face+128*(a.detail+8*pplManner(r,a));
@@ -132003,7 +132050,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(const r of PPL.rec){ if(r.pose===2 || r.pose===4) continue; const k=Math.floor(r.x/2600); let a=byX.get(k); if(!a){ a=[]; byX.set(k,a); } a.push(r); }
     for(const [k,list] of byX){ const n=list.length, g=new T.InstancedBufferGeometry(); g.index=disc.index; g.setAttribute('position', disc.getAttribute('position'));
       const Po=new Float32Array(n*4), Mo=new Float32Array(n*4), sk=new Float32Array(n*4), Of=new Float32Array(n*2), Ac=new Float32Array(n*4), Am=new Float32Array(n*3); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
-      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose],i*4); sk.set([0,0,0,r.sc],i*4); Of.set(r.off,i*2);
+      list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,paceOf(r),r.ph,r.pose],i*4); sk.set([0,0,0,r.sc],i*4); Of.set(r.off,i*2);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
         x0=Math.min(x0,r.x-ex-40); x1=Math.max(x1,r.x+ex+40); z0=Math.min(z0,r.z-ez-40); z1=Math.max(z1,r.z+ez+40); y0=Math.min(y0,r.y-5); y1=Math.max(y1,r.y+5); });
       g.setAttribute('aPose', new T.InstancedBufferAttribute(Po,4)); g.setAttribute('aMove', new T.InstancedBufferAttribute(Mo,4)); g.setAttribute('aSk', new T.InstancedBufferAttribute(sk,4)); g.setAttribute('aOff', new T.InstancedBufferAttribute(Of,2));
@@ -138237,6 +138284,61 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       // (a few at a time: not the whole crowd in one breath)
       if(stim && started<2 && W.t>=m.busy && (stim!=='n' || Math.random()<(d<40?0.85:0.55))){ started++; mindReact(q, stim); }
       if(!readDone && M.still>=1 && W.t>=M.readT && !m.kid && !m.read && d<60 && q.pose!==4 && birdInView(q)){ readDone=true; mindRead(q, B); } } }
+  // ---------- AT REST: nobody sits through a towel, a chair or another person (the steward's wish, 2026-12-22) ----------
+  // The crowd is put down by numbers (e_people.js) and the blankets by others (d_piers.js), and neither knew of the other: a lady
+  // could sit half on the edge of a towel with her feet through it. When a year is built, each umbrella's own people and its
+  // blanket are laid out together here: the blanket flat on the slope of the sand and clear of the pole; whoever can share it,
+  // on it and square to it; the others beside it, each on their own piece of beach (a towel, in 1989), and nobody's legs in
+  // anybody's lap. How each one sits (r.do: PPL_VTX has the ways, by number) is theirs, by their own number. Some of the canvas
+  // chairs that stood empty get somebody to sit in them. No draw is taken from the world's shuffle: everything else stays put.
+  // Checked by rest-test.mjs, which asks the graphics card where every point of every sitter is.
+  const paceOf=r=>r.L>0.5 ? r.sp : (r.do||0);   // (a walker's pace; one who stays put has none, and what they are doing is written there)
+  const restBox=(x,z,a,hx,hz)=>({x,z,s:Math.sin(a),c:Math.cos(a),hx,hz});
+  // do two boxes on the ground touch? (turned by a about the upright: their own z axis is sin a, cos a)
+  function restHit(A,B){ const dx=B.x-A.x, dz=B.z-A.z; if(Math.hypot(dx,dz)>Math.hypot(A.hx,A.hz)+Math.hypot(B.hx,B.hz)) return false;
+    for(const q of [A,B]) for(const [ux,uz] of [[q.c,-q.s],[q.s,q.c]]){ const w=b=>b.hx*Math.abs(b.c*ux-b.s*uz)+b.hz*Math.abs(b.s*ux+b.c*uz); if(Math.abs(dx*ux+dz*uz)>w(A)+w(B)) return false; } return true; }
+  // the ground one takes up, from where their figure stands: sitting, the legs are ahead; lying, the figure's feet are at its place and the head behind
+  function restOf(r, x, z, a){ const s=r.sc||1, f=(b,hz,hx)=>restBox(x+Math.sin(a)*b*s, z+Math.cos(a)*b*s, a, hx*s, hz*s); return r.pose===7 ? f(r.do===1 ? 3.6 : 6.4, r.do===1 ? 15 : 12.4, 6.2) : r.pose===6 ? f(-19.5, 23, r.do===2 ? 9 : 7.6) : f(0, 6, 6); }
+  // a flat thing laid on the sand where it is, on its slope
+  function restLay(b, up){ const y=sandY(b.x,b.z), s=Math.sin(b.ry), c=Math.cos(b.ry); b.y=y+up-b.sy; b.rx=-Math.atan((sandY(b.x+s*12,b.z+c*12)-sandY(b.x-s*12,b.z-c*12))/24); b.rz=Math.atan((sandY(b.x+c*12,b.z-s*12)-sandY(b.x-c*12,b.z+s*12))/24); b.o='YXZ'; return b; }
+  const REST_TOP=0.5;   // (how high the cloth's upper side is over the sand)
+  function restBeach(){
+    const keep=rnd, own=bwRnd(0x7E57+(+W.era||2027)), S=W.stats.rest={blankets:0, shared:0, sand:0, towels:0, chairs:0, left:0}; rnd=own; const u01=k=>r=>{ const v=Math.sin(r.ph*(311.7+k*74.7)+k*9.1)*43758.5453; return v-Math.floor(v); }, h1=u01(1), h2=u01(2);
+    try{
+      const frock=r=>r.kind==='woman' || r.kind==='nsun', kid=r=>r.kind==='kid' || r.kind==='nkid';
+      // on a bench: a good many lean back with their legs out, some of the men sit bent forward; somebody has a paper (g_walks.js gives it to them)
+      for(const r of PPL.rec){ if(r.pose!==2 || r.do || r.L>0.5) continue; const v=h1(r); if(r.where==='bench' && !kid(r)) r.do=v<0.2 && !frock(r) ? 1 : v<0.42 && !frock(r) && !FEM_KINDS.has(r.kind) ? 2 : 0; else if(r.where==='stand') r.do=16*24; }
+      // the grandstand: a full bench of people has room for everybody's elbows
+      { const rows=new Map(); for(const r of PPL.rec) if(r.where==='stand'){ if(!rows.has(r.z)) rows.set(r.z,[]); rows.get(r.z).push(r); }
+        for(const R of rows.values()){ const x0=PIER('grand').x-150, d=300/R.length; R.sort((a,b)=>a.x-b.x).forEach((r,i)=>{ r.x=x0+(i+0.5)*d+R1(-0.4,0.4); }); } }
+      if(OFFS() || !W.umbrellas.length){ if(W.blankets && W.blankets.length) batch(bwGeo('box'), W.blankets, W.blanketMat); return; }
+      for(const r of PPL.rec) if(r.where==='beach' && r.um){ const v=h1(r); if(r.pose===7) r.do=kid(r) ? 5 : frock(r) ? (v<0.7 ? 4 : 1) : v<0.38 ? 1 : v<0.58 ? 2 : v<0.8 ? 3 : 4; else if(r.pose===6) r.do=v<0.36 && !frock(r) ? 2 : 0; else if(r.pose===5 && kid(r) && v<0.55){ r.pose=7; r.do=5; } }   // (and some of the children dig)
+      const fixed=[]; for(const q of W.bchairs||[]) fixed.push(restBox(q.x,q.z+2,q.ry,8,13)); for(const q of W.btents||[]) fixed.push(restBox(q.x,q.z,0,22,22)); for(const g of W.guards||[]) fixed.push(restBox(g[0],g[2],0,18,18), restBox(g[0]+60,g[2]+40,0.2,18,40)); for(const q of W.sculpts||[]) fixed.push(restBox(q[0],q[2]+4,0,40,24));
+      for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5));
+      const cells=new Map(), key=x=>Math.floor(x/160), putBox=b=>{ for(let i=key(b.x-64);i<=key(b.x+64);i++){ if(!cells.has(i)) cells.set(i,[]); cells.get(i).push(b); } }, free=b=>!(cells.get(key(b.x))||[]).some(q=>restHit(b,q)); fixed.forEach(putBox);
+      const by=new Map(); for(const r of PPL.rec) if(r.um){ if(!by.has(r.um)) by.set(r.um,[]); by.get(r.um).push(r); }
+      const laid=[], put=(r,x,z,a,up)=>{ if(!r.h0) r.h0=[r.x,r.z,r.off?r.off[1]:0,r.y]; r.x=x; r.z=z; r.hd=a; r.y=sandY(x,z)+(up||0); };
+      const blank=new Map(); for(const b of W.blankets) blank.set(b.um,b);
+      for(const u of W.umbrellas){ const M=(by.get(u)||[]).filter(r=>r.pose===6||r.pose===7), up=(by.get(u)||[]).filter(r=>!M.includes(r)), b=blank.get(u);
+        if(b){ // the blanket: where it was meant to be if it is clear there, or as near as it can be
+          b.sy=1; let ok=false; const sits=M.filter(r=>r.pose===7), lies=M.filter(r=>r.pose===6), lie=lies.length && !sits.length || lies.length && b.s>40 && sits.length<2; if(lie){ b.s=Math.max(b.s,44); b.sz=Math.min(b.sz,24); }
+          for(let k=0;k<60 && !ok;k++){ const x=k?u[0]+R1(-34,34):b.x, z=k?u[2]+R1(-6,44):b.z, a=k?R1(-0.45,0.45):b.ry, q=restBox(x,z,a,b.s/2+0.6,b.sz/2+0.6); if(!free(q)) continue; b.x=x; b.z=z; b.ry=a; ok=true; }
+          if(ok){ S.blankets++; laid.push(restLay(b,REST_TOP)); const s=Math.sin(b.ry), c=Math.cos(b.ry), on=(r,lx,lz,a)=>{ put(r, b.x+c*lx+s*lz, b.z-s*lx+c*lz, a, REST_TOP); M.splice(M.indexOf(r),1); S.shared++; };
+            if(lie){ const r=lies[0], d=h2(r)<0.5?1:-1; on(r, d*19.5*(r.sc||1), 0, b.ry+d*Math.PI/2); }
+            else { const n=Math.min(sits.length, b.s>=30 ? 2 : 1); for(let k=0;k<n;k++) on(sits[k], n>1 ? (k?1:-1)*b.s*0.24 : R1(-0.12,0.12)*b.s, -b.sz/2+(sits[k].do===1 ? 9.5 : 6.5), b.ry); }
+            putBox(restBox(b.x,b.z+(lie?0:1.5),b.ry,b.s/2+0.6,b.sz/2+(lie?0.6:3))); } }
+        for(const r of M){ let ok=false; const wide=W.era!=='1927' && (r.pose===6 || h2(r)<0.75);   // (later on nearly everybody brings a towel of their own)
+          for(let k=0;k<90 && !ok;k++){ const d=k?R1(12,34+k*0.5):0, e=R1(0,6.28), x=k?u[0]+Math.cos(e)*d:r.x, z=k?u[2]+Math.sin(e)*d:r.z, a=k?(r.pose===6?R1(-0.9,0.9)+(k%3?0:Math.PI):R1(-0.55,0.55)):r.hd, q=restOf(r,x,z,a); if(z<MAP.BW_Z1+60) continue; if(wide){ const s=r.sc||1, off=r.pose===6 ? -19.5*s : 5.2*s; q.x=x+Math.sin(a)*off; q.z=z+Math.cos(a)*off; q.hx=Math.max(q.hx,9.4); q.hz=Math.max(q.hz, (r.pose===6 ? 22.5*s : 17)+0.6); } if(!free(q)) continue; ok=true; putBox(q);
+            put(r,x,z,a,wide?REST_TOP:0); if(wide){ const s=r.sc||1, off=r.pose===6 ? -19.5*s : 5.2*s, b=restLay({x:x+Math.sin(a)*off, z:z+Math.cos(a)*off, s:17.5, sy:1, sz:r.pose===6?45*s:34, ry:a, c:PICK(TOWEL_C)},REST_TOP); laid.push(b); S.towels++; } else S.sand++; }
+          if(!ok) S.left++; }
+        for(const r of up){ let ok=false; for(let k=0;k<60 && !ok;k++){ const d=k?R1(16,40+k*0.6):0, e=R1(0,6.28), x=k?u[0]+Math.cos(e)*d:r.x, z=k?u[2]+Math.sin(e)*d:r.z, q=restOf(r,x,z,0); if(z<MAP.BW_Z1+60 || !free(q)) continue; ok=true; putBox(q); put(r,x,z,r.hd,0); } if(!ok) S.left++; } }
+      // the canvas chairs: about two in five have somebody in them (their own draw; nobody else is moved)
+      const C=C_=>{ const q=bwLin(C_); return [q.r,q.g,q.b]; }, seats=(W.era==='1927' ? W.dchairs : W.bchairs)||[], most=Math.round((W.era==='1927'?46:54)*Math.min(1,W.quality)); let n=0;
+      for(const q of seats){ if(n>=most || rnd()>0.42) continue; const x=q.x-Math.sin(q.ry)*0.8, z=q.z-Math.cos(q.ry)*0.8, k=rnd(), kind=W.era==='1927' ? (k<0.5?'woman':'man') : k<0.6 ? 'bather' : k<0.85 ? 'woman' : 'man';
+        const r=person(kind, x, z, q.ry, sandY(q.x,q.z)+5.6, 0, 0, 2); r.do=16*Math.round(2*(r.y-sandY(x+Math.sin(q.ry)*14, z+Math.cos(q.ry)*14)))+1; r.where='beach'; r.deck=1; n++; S.chairs++; }
+      if(laid.length) batch(bwGeo('box'), laid, W.blanketMat);
+    } finally { rnd=keep; } }
+  const TOWEL_C=[0xe85a7a,0x2a8ad8,0xf0b830,0x2fb090,0xf07a3a,0x7a5ae0,0xe8e0d0,0x3a5aa0];
   // ---------- ROOM TO WALK: nobody goes through a bench, a lamp or a wall (the steward's wish, 2026-12-22) ----------
   // The crowd is placed by numbers (e_people.js), before half of the things on the boards are there. So when a year is built, what
   // is solid between the ankle and the head is marked on a map of the whole town in squares of 4 units, from the models themselves
@@ -138287,7 +138389,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(let i=Math.max(0,Math.floor((a-A0)/C)), e=Math.min(n-1,Math.floor((b-A0)/C));i<=e+1;i++){ let hit=i>e || sand && alongX && !!onPier(A0+i*C+2,c); for(let k=k0;k<=k1&&!hit;k++){ const q=alongX ? k*R.nx+i : i*R.nx+k; if(R.g[q>>3]>>(q&7)&1) hit=true; }
       if(!hit){ if(s==null) s=Math.max(a,A0+i*C); } else if(s!=null){ out.push([s,Math.min(b,A0+i*C)]); s=null; } } return out; }
   // somebody's new place, for the page and for the picture
-  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,r.sp,r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
+  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,paceOf(r),r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
   function roomFit(){ const t0=performance.now(), keep=rnd, S=ROOM.stat={tried:0, lane:0, short:0, moved:0, stood:0, nudged:0, left:0}; rnd=bwRnd(0x900F+(+W.era||2027)); const A=MAP, moved=new Set();
     const TR=W.trams && W.trams[0], LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
     // those who walk: one alone, a company, or a rolling chair with its two riders and the one who pushes
@@ -143224,7 +143326,7 @@ C|Does it say where to eat?
   function scMove(dt){ const S=SCN;
     for(let i=S.move.length-1;i>=0;i--){ const G=S.move[i], d=G.want-G.wide, step=Math.sign(d)*Math.min(Math.abs(d), dt*0.28); G.wide+=step;
       for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || (G.still && G.where!=='rail')) continue;
-        r.dv=G.still ? [0, 9*(G.wide-1)] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
+        r.dv=G.still ? [0, r.pose===0 ? 9*(G.wide-1) : 0] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
       if(Math.abs(G.want-G.wide)<1e-3){ G.wide=G.want; G.moving=false; S.move.splice(i,1); } } }
 
   // ---- saying it ----
@@ -143952,7 +144054,8 @@ C|Does it say where to eat?
       if(UMB_KINDS.has(r.kind) && !r.say && (r.where==='bw'||r.where==='rail'||r.where==='pier'||r.where==='town') && r.pose<=1 && mh(r,42)<sh){ r.umb=1; n++; } }
     TOWN.stat.umb=n; }
   // ---- the pictures' own numbers for one person: the pose, the shadow's size ----
-  function townPose(r, p){ r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
+  const roomLift=(r, dy)=>{ r.y+=dy; for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]) if(g){ const A=g.getAttribute('aPose'); A.array[i*4+3]=r.y; A.needsUpdate=true; } };   // (up out of a canvas chair, and down into it again)
+  function townPose(r, p){ if(r.deck && (p===2)!==(r.pose===2)) roomLift(r, p===2 ? 5.6 : -5.6); r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
     if(r.gA){ const A=r.gA.getAttribute('aMove'); A.array[r.gi*4+3]=p+f; A.needsUpdate=true; }
     if(r.sA){ const A=r.sA.getAttribute('aMove'); A.array[r.si*4+3]=p; A.needsUpdate=true; } }
   function townShade(r, on){ if(r.sA){ const A=r.sA.getAttribute('aSk'); A.array[r.si*4+3]=on ? r.sc : 0; A.needsUpdate=true; } }

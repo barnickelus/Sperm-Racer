@@ -22,6 +22,7 @@ const ACW=(function(){
   // the beach: the sand's height by z, from the boardwalk's edge down into the surf
   function sandY(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
     const t=(z-MAP.BW_Z1)/(s-MAP.BW_Z1); return z<=s ? 16-14*Math.pow(t,1.4)+1.2*Math.sin(x*0.013+z*0.02)*(1-t) : 2-16*Math.min(1,(z-s)/120); }
+  const BENCH_H=9.2;   // (the seat of a bench over the boards: the height of a knee)
   const PIERS=[
     { id:'grand', x:1400, z1:2950, w:300, name:'GRAND PIER' },
     { id:'hipp',  x:-2000, z1:2150, w:260, name:'HIPPODROME PIER' },

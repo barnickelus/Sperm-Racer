@@ -48,7 +48,7 @@
     for(let i=Math.max(0,Math.floor((a-A0)/C)), e=Math.min(n-1,Math.floor((b-A0)/C));i<=e+1;i++){ let hit=i>e || sand && alongX && !!onPier(A0+i*C+2,c); for(let k=k0;k<=k1&&!hit;k++){ const q=alongX ? k*R.nx+i : i*R.nx+k; if(R.g[q>>3]>>(q&7)&1) hit=true; }
       if(!hit){ if(s==null) s=Math.max(a,A0+i*C); } else if(s!=null){ out.push([s,Math.min(b,A0+i*C)]); s=null; } } return out; }
   // somebody's new place, for the page and for the picture
-  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,r.sp,r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
+  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,paceOf(r),r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
   function roomFit(){ const t0=performance.now(), keep=rnd, S=ROOM.stat={tried:0, lane:0, short:0, moved:0, stood:0, nudged:0, left:0}; rnd=bwRnd(0x900F+(+W.era||2027)); const A=MAP, moved=new Set();
     const TR=W.trams && W.trams[0], LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
     // those who walk: one alone, a company, or a rolling chair with its two riders and the one who pushes

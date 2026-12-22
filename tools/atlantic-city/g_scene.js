@@ -291,7 +291,7 @@
   function scMove(dt){ const S=SCN;
     for(let i=S.move.length-1;i>=0;i--){ const G=S.move[i], d=G.want-G.wide, step=Math.sign(d)*Math.min(Math.abs(d), dt*0.28); G.wide+=step;
       for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || (G.still && G.where!=='rail')) continue;
-        r.dv=G.still ? [0, 9*(G.wide-1)] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
+        r.dv=G.still ? [0, r.pose===0 ? 9*(G.wide-1) : 0] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
       if(Math.abs(G.want-G.wide)<1e-3){ G.wide=G.want; G.moving=false; S.move.splice(i,1); } } }
 
   // ---- saying it ----
