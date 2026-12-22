@@ -7,6 +7,17 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, seventh round: Tony's accent again (not finished: the steward is choosing)
+
+"The d sounds are off and it doesnt really sound like a New Jersey accent."
+- Two faults, both in `wise()` (`cadence.py`), found by measuring Tony against a recorded man from Newark (named there; study only): every th was a
+  plain hard d, and nearly every r after a vowel was dropped. Also "ain't" came out with an ng, and words in capitals such as HOUSE as "hah-oos".
+- `cadence.py` now makes sounds that lie between two of the model's letters (`MIX`): a th against the teeth, the "aw" of coffee, the "a" of bad, a
+  half-said r. `HOW` has three strengths. Sent to him with the old one, the same five lines each: A = `light` (every r said), B = `mid` (some weak),
+  C = `thick` (r's mostly gone, as in old Newark). The recogniser of words got 13% of the old reading's words wrong, and 1%, 5% and 4% of A, B and C's.
+- **No recording has changed yet.** Tony's takes in `ac-voices/` are all in the old accent, so do not record single new lines for him until the
+  choice is made; then set it as the default of `Speaker.say`, record the whole bank again (`pack-scenes.py jobs --again tony`) and note it in `VOICES.md`.
+
 ## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
 
 Done (live on main since 2026-12-22, edition c86ac269, at his word)
