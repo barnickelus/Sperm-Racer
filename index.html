@@ -63539,7 +63539,7 @@ const AU_PATCH=[
   [0x33808A,0x418E92, 0x4A9C96,0xE8C87C,0x34788A,0xDCA070,0x6CB4AC,0x2E6478],     // the lake
   [0x4C9660,0x5AA46C, 0x74B66C,0xA2C874,0x4C9066,0xEED880,0x68AC80,0xE8A890]];    // the garden
 const AU_U={ uT:{value:0}, uEye:{value:AU_V(0,60,0)}, uSun:{value:auDir(-68,38)}, uSunC:{value:AU_V(1,1,1)}, uOpen:{value:AU_V(0.2,0.3,0.4)}, uUnder:{value:AU_V(0.1,0.1,0.2)}, uAir:{value:AU_V(0,0.2,0.5)}, uFog:{value:AU_V(600,2500,0.6)},
-  uMap:{value:null}, uPat:{value:null}, uLap:{value:null}, uRow:{value:null}, uRibOn:{value:1}, uThread:{value:AU_V(0.3,1,0.7)}, uWake:{value:new T.Vector2(0.05,0)}, uWave:{value:new T.Vector2(-1,0)}, uLvl:{value:0.4}, uKick:{value:0},
+  uMap:{value:null}, uPat:{value:null}, uLap:{value:null}, uRow:{value:null}, uNite:{value:0}, uRibOn:{value:1}, uThread:{value:AU_V(0.3,1,0.7)}, uWake:{value:new T.Vector2(0.05,0)}, uWave:{value:new T.Vector2(-1,0)}, uLvl:{value:0.4}, uKick:{value:0},
   uBeats:{value:0}, uShed:{value:0}, uHead:{value:0}, uRib0:{value:AU_V(0,1,0.6)}, uRib1:{value:AU_V(0,0.5,0.4)}, uRib2:{value:AU_V(0.3,0.1,0.7)}, uLk0:{value:AU_V(0,0,0)}, uLk1:{value:AU_V(0,0,0)}, uLk2:{value:AU_V(0,0,0)},
   uS:{value:Array.from({length:10},()=>AU_V(0,0,0))}, uCutA:{value:new T.Vector4(3,7,12,20)}, uCutB:{value:new T.Vector4(3,7,12,20)}, uMix:{value:AU_V(0,0,0)}, uStar:{value:new T.Vector2(0,0)}, uSkyL:{value:new T.Vector2(0,0)}, uRs0:{value:AU_V(0,1,0.6)}, uRs1:{value:AU_V(0,1,0.6)}, uRs2:{value:AU_V(0,1,0.6)},
   uDisc:{value:new T.Vector4(0,1,0,-1)}, uDisc2:{value:new T.Vector2(0,0)}, uCl0:{value:AU_V(1,1,1)}, uCl1:{value:AU_V(1,1,1)}, uCloud:{value:0} };
@@ -63558,7 +63558,7 @@ const AU_AIR=`
   float away(float far){ return smoothstep(80.0,520.0,far); }
   vec3 lit(vec3 n, float m){ float nl=dot(n,uSun), e=max(clamp(fwidth(nl)*0.7,0.006,0.16),m*0.42), d=0.60*smoothstep(0.08-e,0.08+e,nl)+0.40*smoothstep(0.60-e,0.60+e,nl); return uSunC*mix(d,0.46,m*0.45)+mix(uUnder,uOpen,n.y*0.5+0.5); }`;
 function auMat(kind){
-  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, lights:false, defines:kind?{[kind]:1}:{}, uniforms:auPick('uT','uEye','uSun','uSunC','uOpen','uUnder','uAir','uFog','uMap','uPat','uLap','uRow','uThread','uWake','uWave','uLvl','uKick','uBeats','uShed','uHead'),
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, lights:false, defines:kind?{[kind]:1}:{}, uniforms:auPick('uT','uEye','uSun','uSunC','uOpen','uUnder','uAir','uFog','uMap','uPat','uLap','uRow','uNite','uThread','uWake','uWave','uLvl','uKick','uBeats','uShed','uHead'),
     vertexShader:`
       attribute vec3 aC, aD; attribute vec4 aK; varying vec3 vW, vN, vC, vD; varying vec2 vU; varying vec4 vK; uniform float uT, uKick, uBeats, uShed;
       void main(){ vec3 p=position; vU=uv; vec3 nn=normal;
@@ -63582,7 +63582,7 @@ function auMat(kind){
       #endif
         vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; vN=mat3(modelMatrix)*nn; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`
-      varying vec3 vW, vN, vC, vD; varying vec2 vU; varying vec4 vK; uniform sampler2D uMap, uPat, uLap, uRow; uniform vec3 uEye, uSun, uSunC, uOpen, uUnder, uAir, uFog, uThread; uniform vec2 uWake, uWave; uniform float uT, uLvl, uKick, uHead;
+      varying vec3 vW, vN, vC, vD; varying vec2 vU; varying vec4 vK; uniform sampler2D uMap, uPat, uLap, uRow; uniform vec3 uEye, uSun, uSunC, uOpen, uUnder, uAir, uFog, uThread; uniform vec2 uWake, uWave; uniform float uT, uLvl, uKick, uHead, uNite;
       ${AU_LIB}${AU_AIR}
       // the record's accent, running away down the road: how near it is to a point of the lap
       float wave(float u){ float d=u-uWave.x; d-=floor(d+0.5); return uWave.y*(1.0-smoothstep(0.0,0.020,abs(d))); }
@@ -63596,6 +63596,7 @@ function auMat(kind){
             c=mix(c, th, seam(vU.y,o-20.6,5.2,3.3,0.40)*0.92*(1.0-0.75*mt)); c=mix(c, mix(c,th,0.50), seam(vU.y,vU.x,15.0,7.0,0.42)*(1.0-0.75*mt)); }
           else { float s=sin(vU.y*0.0628)*3.0, b=smoothstep(-w,w,sin((vU.x+s)*0.2094+0.6)); c=mix(dec(texture2D(uRow,vec2(0.375,(hr+0.5)/8.0)).rgb),dec(texture2D(uRow,vec2(0.625,(hr+0.5)/8.0)).rgb),b); c*=0.58+0.42*smoothstep(0.80,0.86,normalize(vN).y); }
           { float a=abs(jn), wj=fwidth(vU.y)+0.04; if(a<3.4){ c*=1.0-0.45*(1.0-smoothstep(0.22,0.22+wj,a)); c=mix(c, vec3(0.80,0.74,0.62)*0.7, seam(vU.x+jn*0.35,0.0,4.4,1.5,9.0)*(1.0-smoothstep(1.9,1.9+wj,a))*(1.0-0.8*mt)); } }      // (the seam between two hours, whip-stitched)
+          c*=mix(vec3(1.0),vec3(0.36,0.46,0.80),uNite*step(0.5,hr));      // (another hour's cloth, seen by night)
           c*=lp; c+=c*wv*0.10; }
       #elif defined(LAND)
         // the land: patches cut square and sewn together, some halved on the slant; dark until you come to them
@@ -63965,13 +63966,13 @@ function auTick(P, t){
   // where on the lap, and which lap: a free lens has the hour of the road it is told; with no race on, the hour of wherever the home's lens is
   let u=0.02, lap=0, over=false; if(SIM.cam && SIM.cam.free && SIM.cam.hour!=null){ u=SIM.cam.hour; lap=SIM.cam.lap||0; }
   else if(me && state!=='count'){ lap=me.lap|0; u=me.prog||0; if(lap===0 && ((!me._cp && u>0.6) || u<0.014)) u=0.014; if(me.finished || state==='done'){ u=0.95; over=true; } }
-  else if(state==='menu') u=nearest(camera.position.x, camera.position.z)/N;
+  else if(state==='menu'){ const n=nearest(camera.position.x, camera.position.z)/N; u=n>0.955 || n<0.03 ? 0.02 : n; }      // (by the line it is night already: what you are about to drive)
   const isDay=l=>over || (laps>1 && l>=laps-1), [i0,i1,f]=auHourAt(u), wrap=i0===7 && i1===0, lA=wrap && u<0.5 ? lap-1 : lap, lB=wrap && u>0.5 ? lap+1 : lap, dA=isDay(lA), dB=isDay(lB), A=(dA?AU_DAYS:AU_HOURS)[i0], Z=(dB?AU_DAYS:AU_HOURS)[i1], m=f*f*(3-2*f); P.u=u; P.day=isDay(lap); P.hour=(m<0.5?A:Z).k;
   const key=i0+','+i1+','+f.toFixed(4)+','+dA+dB; if(P.seen!==key){ P.seen=key; const L=(a,b)=>a+(b-a)*m, mx=(v,a,b)=>v.set(L(a[0],b[0]),L(a[1],b[1]),L(a[2],b[2])), hx=(v,a,b)=>mx(v,auLin(a),auLin(b)), hd=(v,a,b)=>mx(v,auHex(a),auHex(b));
     U.uSun.value.copy(auDir(A.sun[0],A.sun[1])).lerp(_auV.copy(auDir(Z.sun[0],Z.sun[1])),m); if(U.uSun.value.lengthSq()<0.05) U.uSun.value.y+=0.4; U.uSun.value.normalize();
     mx(U.uSunC.value,A.light,Z.light); mx(U.uOpen.value,A.open,Z.open); mx(U.uUnder.value,A.under,Z.under); hx(U.uAir.value,A.air[0],Z.air[0]); U.uFog.value.set(L(A.air[1],Z.air[1]),L(A.air[2],Z.air[2]),L(A.air[3],Z.air[3]));
     hx(U.uThread.value,A.thread,Z.thread); hx(U.uRib0.value,A.rib[0],Z.rib[0]); hx(U.uRib1.value,A.rib[1],Z.rib[1]); hx(U.uRib2.value,A.rib[2],Z.rib[2]); hx(U.uLk0.value,A.lake[0],Z.lake[0]); hx(U.uLk1.value,A.lake[1],Z.lake[1]); hx(U.uLk2.value,A.lake[2],Z.lake[2]);
-    for(let q=0;q<5;q++){ U.uS.value[q].set(...auHex(A.sky[q])); U.uS.value[q+5].set(...auHex(Z.sky[q])); } U.uCutA.value.set(...A.cut); U.uCutB.value.set(...Z.cut); U.uMix.value.set(i0===i1?0:f, wrap&&!dB?1:0, 0); U.uStar.value.set(A.star,Z.star); U.uSkyL.value.set(A.lights,Z.lights); { const R=A.lights?A:Z; U.uRs0.value.set(...auHex(R.rib[0])); U.uRs1.value.set(...auHex(R.rib[1])); U.uRs2.value.set(...auHex(R.rib[2])); }
+    for(let q=0;q<5;q++){ U.uS.value[q].set(...auHex(A.sky[q])); U.uS.value[q+5].set(...auHex(Z.sky[q])); } U.uCutA.value.set(...A.cut); U.uCutB.value.set(...Z.cut); U.uMix.value.set(i0===i1?0:f, wrap&&!dB?1:0, 0); U.uStar.value.set(A.star,Z.star); U.uSkyL.value.set(A.lights,Z.lights); U.uNite.value=L(A.lights,Z.lights); { const R=A.lights?A:Z; U.uRs0.value.set(...auHex(R.rib[0])); U.uRs1.value.set(...auHex(R.rib[1])); U.uRs2.value.set(...auHex(R.rib[2])); }
     U.uDisc.value.x=L(A.disc[0],Z.disc[0])*Math.PI/180; U.uDisc.value.y=L(A.disc[1],Z.disc[1])*Math.PI/180; hd(U.uCl0.value,A.cloud[0],Z.cloud[0]); hd(U.uCl1.value,A.cloud[1],Z.cloud[1]); U.uCloud.value=L(A.cloud[2],Z.cloud[2]);
     P.key=L(A.key[1],Z.key[1]); P.sky2=L(A.hemi[2],Z.hemi[2]); sun.color.setHex(A.key[0]).lerp(_auA.setHex(Z.key[0]),m); hemi.color.setHex(A.hemi[0]).lerp(_auA.setHex(Z.hemi[0]),m); hemi.groundColor.setHex(A.hemi[1]).lerp(_auA.setHex(Z.hemi[1]),m); rim.color.setHex(A.edge[0]).lerp(_auA.setHex(Z.edge[0]),m); rim.intensity=L(A.edge[1],Z.edge[1])*1.2; fill.intensity=0;
     sun.position.copy(U.uSun.value).multiplyScalar(300); if(sun.position.y<120) sun.position.y=120; rim.position.set(-U.uSun.value.x*200,60,-U.uSun.value.z*200);
