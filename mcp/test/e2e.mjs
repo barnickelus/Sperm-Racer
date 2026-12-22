@@ -1849,10 +1849,12 @@ await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fi
   for (let i = 0; i < 16 && (await fire('l')) > 4; i++) json(await call('race_drive', { seconds: 0.5 }));
   assert.ok((await fire('l')) < 4, 'the boost over, the column dies back');
   // a pass: on the next beat a fist goes up at his side, a flame bursting off it
-  json(await call('race_pose', { expression: 'pass', hold: 2 }));
-  let fist = 0, up = 0; for (let i = 0; i < 14; i++) { json(await call('race_drive', { seconds: 0.15 }));
+  // (each pass is driven in one go: between calls a slow machine lets the record run on, and the beat the fist waits for is jumped)
+  let fist = 0, up = 0; for (const s of [0.65, 0.5, 0.8]) {
+    json(await call('race_pose', { expression: 'pass', hold: 2 })); json(await call('race_drive', { seconds: s }));
     const f = await node('sdg-flame-fist'); if (f.visible !== false) fist = Math.max(fist, f.scale ? f.scale[1] : 0);
-    up = Math.max(up, (await node('sdg-hand-l')).position[1], (await node('sdg-hand-r')).position[1]); }
+    up = Math.max(up, (await node('sdg-hand-l')).position[1], (await node('sdg-hand-r')).position[1]); if (fist > 1.5 && up > 6.5) break;
+    json(await call('race_pose', { expression: 'rest', hold: 3.4 })); json(await call('race_drive', { seconds: 3.4 })); }
   assert.ok(fist > 1.5 && up > 6.5, 'a pass: the fist of flame: ' + JSON.stringify({ fist, up }));
   // a hit: the fire blown out and black smoke; then, once he has stopped, the coughing and the soot on his face, and his left hand wipes it off
   json(await call('race_pose', {})); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { hit: 1 }));
