@@ -68642,7 +68642,7 @@ const EV_CH=[
   {n:'gate',   hor:0x4230bc, glo:0x7a5cff, mid:0x0e0a3c, ink:0x080614, rim:0xb9b4ff, moon:0xfff0cc, fog:[150,1000], mo:[6.6,6.4,0], tr:4.6,  road:0x5a48e0, key:0xfff0dc, amb:0x6a5cc0},
   {n:'fern',   hor:0x0e8a44, glo:0x3cec78, mid:0x021a0e, ink:0x030d08, rim:0x86ffa6, moon:0xe4ffb4, fog:[120, 820], mo:[5.8,6.2,0], tr:5.2,  road:0x0f8f7e, key:0xf0ffd8, amb:0x3a9a68},
   {n:'moth',   hor:0x0a52b4, glo:0x2cb0ff, mid:0x030e30, ink:0x040a18, rim:0x92dcff, moon:0xe2f6ff, fog:[140, 940], mo:[6.4,6.4,0], tr:6.0,  road:0x2a74e0, key:0xe8f4ff, amb:0x3a78c8},
-  {n:'toad',   hor:0xb8540a, glo:0xffa62a, mid:0x24090e, ink:0x120610, rim:0xffc468, moon:0xffcf74, fog:[130, 860], mo:[6.2,6.2,0], tr:6.8,  road:0x7e3460, key:0xffe6bc, amb:0xb07038},
+  {n:'toad',   hor:0xb8540a, glo:0xffa62a, mid:0x24090e, ink:0x120610, rim:0xffc468, moon:0xffcf74, fog:[130, 860], mo:[6.2,6.2,0], tr:6.8,  road:0x86306e, key:0xffe6bc, amb:0xb07038},
   {n:'flower', hor:0xa0126c, glo:0xff4cb4, mid:0x22051f, ink:0x130312, rim:0xff9ad8, moon:0xffcfe8, fog:[140, 940], mo:[6.6,6.4,0], tr:7.6,  road:0x7436c0, key:0xffe6f2, amb:0xb04a90},
   {n:'snake',  hor:0x86060f, glo:0xff2418, mid:0x170206, ink:0x0c0204, rim:0xff6a48, moon:0xff4a26, fog:[110, 740], mo:[7.2,6.6,0], tr:8.4,  road:0x8e1444, key:0xffd8c4, amb:0xa03430},
   {n:'pool',   hor:0x34568c, glo:0xa8ccf4, mid:0x060b1a, ink:0x04060b, rim:0xd8e8ff, moon:0xffffff, fog:[200,1200], mo:[9.6,7.4,0], tr:10.6, road:0x5c7cb0, key:0xf2f6ff, amb:0x5a7098},
@@ -68663,10 +68663,10 @@ const EV_U={ uT:{value:0}, uHor:{value:new T.Vector3()}, uGlo:{value:new T.Vecto
 const EV_AIR=`uniform vec3 uHor,uGlo,uMid,uInk,uRim,uRoad,uMoC,uMoD,uFog; uniform vec4 uMo,uTr; uniform vec2 uW1,uW2; uniform float uT,uPU,uLv,uPet;
   float evSt(float x,float n){ x*=n; return (floor(x)+smoothstep(0.90,1.0,fract(x)))/n; }
   vec3 evAir(vec3 d){ float e=max(d.y,0.0), m=max(dot(d,uMoD),0.0), m8=m*m; m8*=m8; m8*=m8;
-    vec3 c=mix(uMid,uMid*0.16,smoothstep(0.06,0.42,e)); c=mix(c,uHor,evSt(exp(-e*7.0),6.0)*(0.74+0.26*evSt(m8,3.0)));
-    return c+uGlo*(0.62*evSt((0.76*pow(m,70.0)+0.30*m8)*exp(-e*2.2),5.0)+0.17*step(e,0.022)+0.08*step(e,0.050)); }
+    vec3 c=mix(uMid,uMid*0.16,smoothstep(0.06,0.42,e)); c=mix(c,uHor,evSt(exp(-e*6.2),6.0)*(0.90+0.14*evSt(m8,3.0)));
+    return c+uGlo*(0.62*evSt((0.76*pow(m,70.0)+0.30*m8)*exp(-e*2.2),5.0)+0.16*step(e,0.030)+0.13*step(e,0.066)+0.10*step(e,0.110)+0.05*step(e,0.165)); }
   float evDark(float d){ float f=clamp((d-uFog.x)/(uFog.y-uFog.x),0.0,1.0); return evSt(pow(f,0.70)*0.999,5.0)*uFog.z; }
-  vec3 evFar(){ return uHor*0.62+uInk*0.30; }
+  vec3 evFar(){ return mix(uHor,uRoad,0.42)*0.60+uInk*0.30; }
   float evWave(float d){ return uW1.y*exp(-(d-uW1.x)*(d-uW1.x)*0.030)+uW2.y*exp(-(d-uW2.x)*(d-uW2.x)*0.030); }`;
 /* — THE SKY, as shader text: the air, stars, the moon, the tree in it, and two rows of far garden (tSky: painted). The dome is
      this; so is the pool, along the ray it throws back — */
@@ -69055,6 +69055,7 @@ function evDress(F){ const P={ g:new T.Group(), chunks:[], heads:[], u:0, pu:0, 
     const h=new T.Group(); h.position.set(...w(5,44,-2)); h.scale.setScalar(1.12); h.rotation.order='YXZ'; const ry=Math.atan2(-tx,-tz); h.rotation.set(0.24,ry,0); h.add(new T.Mesh(evHeadGeo(evRim(0.67),j),hide)); const tg=new T.Mesh(evTongueGeo([1,0.1,0.1],j),hide); tg.position.set(0,-1.4,58); h.add(tg); h.name='evHeadWay'; P.g.add(h); P.heads.push({g:h,tg,ry,rx:0.24,home:h.position.clone(),near:520,i:j}); }
   evGate(P,mat,hide); evTree(P,mat,hide,TRACK_PULSE.egg,F);
   P.flies=evAirPts(300,false); P.petals=evAirPts(230,true); P.g.add(P.flies,P.petals);
+  if(state==='menu' || state==='load'){ const s=SAMP[0], l=Math.hypot(s.t.x,s.t.z)||1; camera.position.set(s.p.x-s.t.x/l*64,s.p.y+26,s.p.z-s.t.z/l*64); }   // (the home screen's lens comes up the road to the grid, not in across the fields)
   evTick(P,0); return P; }
 const EK_LEN=()=>{ let L=0; for(let i=1;i<STEPS;i++) L+=SAMP[i].p.distanceTo(SAMP[i-1].p); return L; };
 /* — THE RECORD. Night Bloom keeps no light score of its own, so the garden reads its form: how hard the heartbeat (one, and just
@@ -69070,7 +69071,7 @@ function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && 
   U.uT.value=still?0:t; U.uPU.value=P.pu; U.uLv.value=Math.min(1.5,H[0]); U.uW1.value.set(H[1],Math.min(1.1,H[2])); U.uW2.value.set(H[3],Math.min(1.1,H[4]));
   U.uHor.value.set(S[0],S[1],S[2]); U.uGlo.value.set(S[3],S[4],S[5]); U.uMid.value.set(S[6],S[7],S[8]); U.uInk.value.set(S[9],S[10],S[11]); U.uRim.value.set(S[12],S[13],S[14]); U.uMoC.value.set(S[15],S[16],S[17]); U.uRoad.value.set(S[30],S[31],S[32]); U.uFog.value.set(92,S[19]*0.94,0.84); { let k=0; for(const r of racers){ if(k>5) break; if(!isFinite(r.x)||r.spectator) continue; const h=r.head||0; U.uRc.value[k++].set(r.x,r.z,Math.sin(h),Math.cos(h)); } for(;k<6;k++) U.uRc.value[k].set(0,-1e6,0,1); }
   // the moon stands where the way in goes; near the end that is where the tree is
-  const i0=Math.floor(P.pu), f=P.pu-i0; let az=P.az[i0]+(P.az[Math.min(N-1,i0+1)]-P.az[i0])*f; const T0=P.tree.position, dx=T0.x-cp.x, dz=T0.z-cp.z, far=Math.hypot(dx,dz), k=edenSm((P.pu-2440)/60); if(k>0){ let b=Math.atan2(dz,dx)-az; b-=6.2831853*Math.floor((b+Math.PI)/6.2831853); az+=b*k; } const D2=0.0174533; if(!on) az+=0.10;
+  const i0=Math.floor(P.pu), f=P.pu-i0; let az=P.az[i0]+(P.az[Math.min(N-1,i0+1)]-P.az[i0])*f; const T0=P.tree.position, dx=T0.x-cp.x, dz=T0.z-cp.z, far=Math.hypot(dx,dz), k=edenSm((P.pu-2440)/60); if(k>0){ let b=Math.atan2(dz,dx)-az; b-=6.2831853*Math.floor((b+Math.PI)/6.2831853); az+=b*k; } const D2=0.0174533; if(!on) az-=0.07;
   const el=S[21]*D2, rad=S[20]*D2; U.uMo.value.set(az,el,rad,S[23]*D2*(k>0 ? 1+k*(Math.atan2(EV_TREE.H,Math.max(200,far))/(S[23]*D2)-1) : 1)); U.uMoD.value.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)); U.uTr.value.set(az,k>0?-0.012*k:-0.003,k>0?1-edenSm((1330-far)/110):1,(0.45+0.45*U.uLv.value)*(0.35+0.75*edenSm((u-0.3)/0.5)));
   const part=evPart(u), near=(a,b,e)=>edenSm((u-a)/e)*edenSm((b-u)/e); U.uPet.value=0.62*near(EV_B[4],EV_B[5]+0.008,0.012)+0.10*near(0.80,1.01,0.02); P.part=part;
   // the dark the racers and the shared pieces fade into, and the light on them: the moon behind them as an edge, a plain warm light from over your shoulder
