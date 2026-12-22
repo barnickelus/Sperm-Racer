@@ -9,7 +9,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-22, fifth round: Tony's way of talking
 
-Done (on the branch; **not on main** until he says so)
+Done (live on main since 2026-12-22, edition b086fdc8, at his word)
 - He said: "Vin's voice is good. Tony's jersey accent isnt right, the cadence needs work", and named the manner he means: the quick
   wise-guy talk of a gangster film, "but not as agressive". Vinny is approved: leave his recordings and settings alone.
 - Tony's 950 takes are recorded again. New: `cadence.py`, which writes the accent and makes the timing and the tune by rule
@@ -26,11 +26,11 @@ Learned
 - The game's own feelings, pauses and question-lift were being added on top of the recording. A take that is directed needs them off.
 
 Open
-- To ask him: is this the way Tony talks now; more of it or less? The rest of what was open in the fourth round is still open.
+- He is trying the new Tony in the live game. To hear from him: is this the way Tony talks now; more of it or less? The rest of what was open in the fourth round is still open.
 
 ## 2026-12-22, fourth round: from 1989, one way to the winter of 2027, and what goes wrong on the way
 
-Done (on the branch; **not on main** until he says so)
+Done (live on main since 2026-12-22, edition b086fdc8, at his word)
 - His messages, in short: Tony higher, faster, strong North Jersey; Vinny in his thirties. Vinny the more self-deprecating, Tony out to
   impress. They hear of the tunnel from a crazy lady who feeds the birds. They are not impressed with the modern town. New years are a
   surprise that they work out; talk follows events; bad landings are cartoon crashes, with excuses; they weigh nothing and bounce off people,
@@ -62,7 +62,7 @@ Learned
   clock ran backwards. The harness was wrong, not the game. Look for that first when a fault shows only in a film.
 
 Open
-- To ask him: is the order as he meant it; is Tony's new voice right; can he hear them on the iPad; put it on main?
+- To hear from him: is the order as he meant it; can he hear them on the iPad?
 - Records for a winter by the sea have not been looked for (coats, what stays open, how the boards are ploughed).
 - Reference pictures: still not arrived. The accent of 1927 and 1929: still open.
 
