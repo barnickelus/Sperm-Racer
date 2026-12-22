@@ -49551,7 +49551,7 @@ function nvBake(){ const S=isTouch ? 512 : 1024, rt=new T.WebGLCubeRenderTarget(
 const NV_NUM=k=>[((10-k)%5)*256, 256+Math.floor((10-k)/5)*256, 256, 256];   // the cell of number k on the sheet
 function nvSignTex(){ const c=document.createElement('canvas'); c.width=1280; c.height=768; const g=c.getContext('2d');
   const draw=()=>{ if(!c.width) return; g.clearRect(0,0,1280,768); g.fillStyle='#fff'; vicText(g,'NOVA',640,138,{f:'neon', s:236, al:'c', fill:'#fff', mw:1180, ls:0.03});
-    for(let k=1;k<=10;k++){ const [x,y,w,h]=NV_NUM(k); vicText(g,String(k),x+w/2,y+h/2+8,{f:'neon', s:200, al:'c', fill:'#fff', mw:236}); }
+    for(let k=1;k<=10;k++){ const [x,y,w,h]=NV_NUM(k); vicText(g,String(k),x+w/2,y+h/2+8,{f:'neon', s:196, al:'c', fill:'#fff', mw:224, ol:'#000', olw:26}); }   // (on a black shape of its own: it must read against the star)
     g.fillStyle='#fff'; g.fillRect(1256,0,24,24); };
   draw(); const t=new T.CanvasTexture(c); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter;
   try{ const F=['400 64px Monoton']; if(document.fonts && document.fonts.check && !F.every(f=>document.fonts.check(f))) Promise.all(F.map(f=>document.fonts.load(f))).then(()=>{ if(NV.ART && NV.ART.sign===t){ draw(); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){}
@@ -49672,7 +49672,7 @@ function nvRoad(road, bar){ const g=road.geometry, n=g.attributes.position.count
       void main(){ float s=vUv.y*260.0, la=(vUv.x-0.5)*44.0, u=vUv.y/40.0; vec3 V=normalize(cameraPosition-vW), L=vec3(0.0,105.0,0.0)-vW; float r=length(L); L/=r;
         vec2 nz=texture2D(tNz,vW.xz*0.021).rg-0.5; vec3 N=normalize(vec3(nz.x*0.05,1.0,nz.y*0.05)), R=reflect(-V,N); float f=0.10+0.90*pow(1.0-max(0.0,V.y),4.0), sh=nvBar(vW);
         vec3 c=vec3(0.006,0.006,0.020)+uAmb*0.09; c+=nvNeb(R)*min(f,0.42)*0.9;
-        float g=max(0.0,dot(R,L)); c+=uSun*sh*(pow(g,140.0)*1.5+pow(g,14.0)*(0.10+0.32*smoothstep(150.0,520.0,r)));                          // the star, laid down the road
+        float g=max(0.0,dot(R,L)); c+=uSun*sh*(pow(g,190.0)*1.05+pow(g,14.0)*(0.10+0.32*smoothstep(150.0,520.0,r)))*(1.0-0.55*smoothstep(0.86,0.91,u));                          // the star, laid down the road
         c+=uSun*sh*(0.030+0.34*exp(-r/240.0))*(0.8+0.8*nz.x);                                                  // ...and its light on it
         if(vW.z<-204.0 && vW.z>-320.0 && vW.x>-1130.0 && vW.x<-330.0) c+=uSun*sh*0.30*(0.8+0.8*nz.x);        // (past the wreck: a bar of it is bright)
         float x=(uWv.x-u)*60.0, wv=uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)), k=0.55+0.25*uLv+1.1*wv;
@@ -49848,8 +49848,8 @@ function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=
     P.hoops.push({k:n, u:s.u}); }
   ring.dispose(); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.setIndex(J);
   P.hot=new Float32Array(11); const mt=new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{tS:{value:nvArt().sign}, uH:{value:P.hot}},
-    vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-1.1,0.0,0.6)*0.6)*min(1.08,0.42+0.52*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
-    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ float a=texture2D(tS,vUv).a*(vUv.y>0.97 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25,a); }' });
+    vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-0.95,0.0,0.6)*1.1)*min(1.12,0.42+0.52*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
+    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ vec4 s=texture2D(tS,vUv); float a=s.a*(vUv.y>0.97 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25*s.r/max(s.a,0.02),a); }' });
   const h=new T.Mesh(g,mt); h.name='nvCount'; h.frustumCulled=false; h.renderOrder=3; return {lit:h, housing:B}; }
 /* — THE ROCKS: facets and one hard light. Each part of the map has its own two shapes, turning slowly in the vertex shader; thick in the belt (the wide
      turn and the dive after it), a few everywhere else, always clear of the road and of what else stands there. — */
