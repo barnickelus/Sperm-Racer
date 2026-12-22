@@ -77292,11 +77292,12 @@ const PN_HOURS=[   // the enamel: main, light, dark
 const PN_IVORY=0xfff2d6, PN_GOLD=0xf0b23c, PN_BRASS=0xd99a34;
 // the day, from the rim (0) to the plaza (1): the floor there, the metal there; and, by where YOU are, the sky and the light
 const PN_DAY=[
-  {at:0.00, fl:0x2a3d8c, mt:0x9db4e6, zen:0x0b1340, ha:0x243a8a, he:0x7a6ab8, hem:[0x8ea6ff,0x26306e,0.74], sun:[0xffd0a0,0.62], lit:0x86a0ff},
+  {at:0.00, fl:0x2a3d8c, mt:0xa6bcec, zen:0x070d30, ha:0x1c2c74, he:0x5b4fa6, hem:[0x8ea6ff,0x26306e,0.74], sun:[0xffd0a0,0.62], lit:0x86a0ff},
   {at:0.34, fl:0x51429c, mt:0xc6bcec, zen:0x1c1650, ha:0x4c3d98, he:0xc46a9c, hem:[0xb09cff,0x382a70,0.74], sun:[0xffc8a0,0.68], lit:0xc09cff},
   {at:0.60, fl:0xa4547e, mt:0xf0b09c, zen:0x57408e, ha:0xa8628e, he:0xff9c6c, hem:[0xffb8c4,0x5a3060,0.74], sun:[0xffd0a0,0.76], lit:0xffa890},
-  {at:0.84, fl:0xd6925a, mt:0xf6c052, zen:0x6e9cd4, ha:0xe4ac94, he:0xffd286, hem:[0xffe0c0,0x7a5040,0.78], sun:[0xffe0b0,0.84], lit:0xffd090},
-  {at:1.00, fl:0xecc88c, mt:0xffcf5a, zen:0x3f8fdc, ha:0xa9d4ee, he:0xffe2a0, hem:[0xeaf4ff,0x9a7850,0.80], sun:[0xfff0cc,0.88], lit:0xffe8b8}];
+  {at:0.80, fl:0xcf8a5c, mt:0xf6c052, zen:0x6e9cd4, ha:0xe4ac94, he:0xffd286, hem:[0xffe0c0,0x7a5040,0.78], sun:[0xffe0b0,0.84], lit:0xffd090},
+  {at:0.92, fl:0xe0ae72, mt:0xffcb56, zen:0x3a86d8, ha:0xacd2e8, he:0xc2e0ee, hem:[0xf0ecf0,0x8c6848,0.80], sun:[0xfff0c8,0.86], lit:0xffe0a8},
+  {at:1.00, fl:0xe3b878, mt:0xffcf5a, zen:0x2f7fd6, ha:0xa4d2ee, he:0x9ed6f4, hem:[0xeaf4ff,0x9a7850,0.80], sun:[0xfff0cc,0.88], lit:0xffe8b8}];
 const _pnA=new T.Color(), _pnB=new T.Color(), _pnO=new T.Object3D();
 function pnMix(a,b,t,o){ o.setRGB(((a>>16&255)+((b>>16&255)-(a>>16&255))*t)/255, ((a>>8&255)+((b>>8&255)-(a>>8&255))*t)/255, ((a&255)+((b&255)-(a&255))*t)/255); return o; }
 function pnDay(p,key,o){ let i=1; while(i<PN_DAY.length-1 && p>PN_DAY[i].at) i++; const a=PN_DAY[i-1], b=PN_DAY[i]; return pnMix(a[key],b[key],Math.max(0,Math.min(1,(p-a.at)/(b.at-a.at))),o); }
@@ -77307,12 +77308,12 @@ function pnHour(M,k){ return PN_HOURS[(k+(M.no|0))%6]; }                        
 const pnHex=h=>_pnA.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
 const PN_GL=`
 uniform float uT; uniform vec3 uZen; uniform vec3 uHa; uniform vec3 uHe; uniform vec2 uHand; uniform float uAir;
-vec3 pnAir(vec3 d){ vec2 e=normalize(-cameraPosition.xz+vec2(1e-3,0.0)), h=normalize(d.xz+vec2(1e-4,0.0)); float t=0.5+0.5*dot(e,h); t=t*t*t;
-  return mix(mix(uHa,uHe,t),uZen,smoothstep(0.02,0.40,d.y)); }
+vec3 pnAir(vec3 d){ vec2 e=normalize(-cameraPosition.xz+vec2(1e-3,0.0)), h=normalize(d.xz+vec2(1e-4,0.0)); float t=0.5+0.5*dot(e,h); t=t*t*t*t;
+  return mix(mix(uHa,uHe,t),uZen,smoothstep(0.0,0.30,d.y)); }
 float pnBeam(vec2 p){ float b=fract((uHand.x-atan(p.y,p.x))/6.2831853)*6.2831853; return exp(-b*6.5)*uHand.y; }
 `;
 function pnMat(P,o){ o=Object.assign({},o); o.uniforms=Object.assign({}, P.U, o.uniforms||{}); o.vertexShader=PN_GL+o.vertexShader; o.fragmentShader=PN_GL+o.fragmentShader; return new T.ShaderMaterial(o); }
-/* — a small solid-modelling bench: shapes laid into one buffer with a colour and a kind (0 enamel, 1 metal, 2 lit from within) — */
+/* — a small solid-modelling bench: shapes laid into one buffer with a colour and a kind (0 enamel, 1 metal, 2 lit from within, 3 a cut stone) — */
 function pnBench(){ const B={p:[],n:[],c:[],k:[]};
   B.add=(g,hex,kind,x,y,z,rx,ry,rz,s)=>{ const q=g.index?g.toNonIndexed():g; _pnO.position.set(x||0,y||0,z||0); _pnO.rotation.set(rx||0,ry||0,rz||0); if(Array.isArray(s)) _pnO.scale.set(s[0],s[1],s[2]); else _pnO.scale.setScalar(s||1); _pnO.updateMatrix();
     q.applyMatrix4(_pnO.matrix); const a=q.attributes.position.array, b=q.attributes.normal.array, f=typeof hex==='function'?hex:null; let c=pnHex(f?0:hex);
@@ -77337,23 +77338,24 @@ function pnObjMat(P,o){ o=o||{};
         #endif
         vec4 w=m*vec4(position,1.0); vW=w.xyz; vN=mat3(m)*normal; vK=aK; vC=color;
         #ifdef USE_INSTANCING_COLOR
-          if(aK>1.5) vC=instanceColor;
+          if(aK>2.5) vC=instanceColor;
         #endif
         gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`uniform float uA; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
       void main(){ vec3 n=normalize(vN), q=vW-cameraPosition; float d=length(q); vec3 V=-q/d;
         vec3 E=normalize(vec3(-vW.x,40.0,-vW.z)), L=normalize(E*0.7+V*0.8+vec3(0.0,0.75,0.0)); float l=dot(n,L);
-        vec3 c=vC*(0.56+0.26*smoothstep(0.02,0.10,l)+0.24*smoothstep(0.50,0.58,l));
+        vec3 c=vC*mix(vec3(0.70,0.60,0.78),vec3(1.0),0.55*smoothstep(0.02,0.10,l)+0.45*smoothstep(0.50,0.58,l));
         if(vK>0.5 && vK<1.5){ float h=dot(n,normalize(E+V)); c+=vec3(1.0,0.92,0.72)*(0.42*smoothstep(0.86,0.90,h)+0.10*smoothstep(-0.25,-0.32,l)); }
-        if(vK>1.5) c=vC*(0.94+0.16*dot(n,V));
+        if(vK>2.5) c=vC*(0.66+0.20*smoothstep(-0.1,0.0,l)+0.22*smoothstep(0.55,0.62,l))+vec3(1.0,0.97,0.88)*(0.40*smoothstep(0.93,0.95,l)+0.10);
+        else if(vK>1.5) c=vC*(0.94+0.16*dot(n,V));
         else c*=1.0-0.55*(1.0-smoothstep(0.16,0.26,abs(dot(n,V))))*(1.0-smoothstep(220.0,640.0,d));
         float f=smoothstep(260.0,1340.0,d*uAir); f=vK>1.5 ? f*f*f : f*0.82+0.18*smoothstep(1150.0,1340.0,d*uAir);
         gl_FragColor=vec4(mix(c,pnAir(-V),f),uA); }` }); }
-function pnSkyMat(P){ return pnMat(P,{ side:T.BackSide, depthWrite:false, uniforms:{uNight:{value:1}},
+function pnSkyMat(P){ return pnMat(P,{ side:T.BackSide, depthWrite:false, uniforms:P.S,
   vertexShader:`varying vec3 vD; void main(){ vD=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
-  fragmentShader:`uniform float uNight; varying vec3 vD;
+  fragmentShader:`uniform vec3 uSun; uniform float uSq; varying vec3 vD;
     void main(){ vec3 d=normalize(vD), c=pnAir(d); vec3 e=normalize(vec3(-cameraPosition.x,26.0,-cameraPosition.z)); float g=max(0.0,dot(d,e));
-      c=mix(c,uHe*1.06+vec3(0.05,0.03,0.0),0.75*pow(g,16.0)*smoothstep(-0.05,0.06,d.y));
+      float k=smoothstep(-0.05,0.05,d.y), g2=g*g, g8=g2*g2*g2*g2; c=mix(c,mix(uHe,uSun,0.30),0.42*g8*k); c=mix(c,uSun,0.72*pow(g,uSq)*k);
       gl_FragColor=vec4(c,1.0); }` }); }
 /* — THE WALLS — */
 const PN_PAT={t:null};
@@ -77427,8 +77429,8 @@ function pnFloorTex(M){
   for(let w=0;w<6;w++){ const H=pnHour(M,w), a=M.antes[w].th; pnMix(H.c,H.l,0.2,o); g.fillStyle=css(o,0.17); g.beginPath(); g.moveTo(X(0),X(0)); g.arc(X(0),X(0),RI*k,a-Math.PI/6,a+Math.PI/6); g.closePath(); g.fill();
     pnMix(H.c,H.d,0.25,o); const x=M.antes[w].ux*(RI+96), z=M.antes[w].uz*(RI+96), gr=g.createRadialGradient(X(x),X(z),0,X(x),X(z),120*k); gr.addColorStop(0,css(o,0.62)); gr.addColorStop(0.7,css(o,0.40)); gr.addColorStop(1,css(o,0)); g.fillStyle=gr; g.beginPath(); g.arc(X(x),X(z),120*k,0,MZ_TAU); g.fill(); }
   // the plaza: the sunburst, inlaid
-  pnDay(1,'fl',o); disc(C.R0,css(o)); for(let i=0;i<24;i++){ const a=M.antes[0].th+i*MZ_TAU/24, w=i%2?0.045:0.085, r=i%2?96:124; g.fillStyle=i%2?'#f6dca6':'#d99a48'; g.beginPath(); g.moveTo(X(Math.cos(a-w)*30),X(Math.sin(a-w)*30)); g.lineTo(X(Math.cos(a)*r),X(Math.sin(a)*r)); g.lineTo(X(Math.cos(a+w)*30),X(Math.sin(a+w)*30)); g.closePath(); g.fill(); }
-  { const gr=g.createRadialGradient(X(0),X(0),0,X(0),X(0),64*k); gr.addColorStop(0,'#fff0c4'); gr.addColorStop(0.55,'rgba(255,232,176,0.85)'); gr.addColorStop(1,'rgba(255,220,150,0)'); g.fillStyle=gr; g.beginPath(); g.arc(X(0),X(0),64*k,0,MZ_TAU); g.fill(); }
+  pnDay(1,'fl',o); disc(C.R0,css(o)); for(let i=0;i<24;i++){ const a=M.antes[0].th+i*MZ_TAU/24, w=i%2?0.045:0.085, r=i%2?96:124; g.fillStyle=i%2?'#f3d49a':'#c98438'; g.beginPath(); g.moveTo(X(Math.cos(a-w)*30),X(Math.sin(a-w)*30)); g.lineTo(X(Math.cos(a)*r),X(Math.sin(a)*r)); g.lineTo(X(Math.cos(a+w)*30),X(Math.sin(a+w)*30)); g.closePath(); g.fill(); }
+  { const gr=g.createRadialGradient(X(0),X(0),0,X(0),X(0),64*k); gr.addColorStop(0,'rgba(255,226,160,0.9)'); gr.addColorStop(0.55,'rgba(255,220,150,0.55)'); gr.addColorStop(1,'rgba(255,220,150,0)'); g.fillStyle=gr; g.beginPath(); g.arc(X(0),X(0),64*k,0,MZ_TAU); g.fill(); }
   // shade: every wall's, thrown away from the sun in the middle, longer toward the rim; then the dark at its foot
   g.lineCap='round'; const shade=(d,w,al)=>{ g.lineWidth=w*k; g.strokeStyle=`rgba(12,8,44,${al})`; for(const q of M.walls){ if(q.t===2) continue; let mx, mz; if(q.t===0){ const a=(q.a0+q.a1)/2; mx=q.cx+q.R*Math.cos(a); mz=q.cz+q.R*Math.sin(a); } else { mx=(q.x0+q.x1)/2; mz=(q.z0+q.z1)/2; }
       g.beginPath(); if(q.t===0 && Math.hypot(q.cx,q.cz)<1){ g.arc(X(0),X(0),(q.R+d)*k,q.a0,q.a1); } else { const r=Math.hypot(mx,mz)||1, sx=mx/r*d, sz=mz/r*d; if(q.t===0) g.arc(X(q.cx+sx),X(q.cz+sz),q.R*k,q.a0,q.a1); else { g.moveTo(X(q.x0+sx),X(q.z0+sz)); g.lineTo(X(q.x1+sx),X(q.z1+sz)); } } g.stroke(); } };
@@ -77441,6 +77443,7 @@ function pnFloorMat(P,M){ const C=M.C; return pnMat(P,{ uniforms:{uMap:{value:pn
   fragmentShader:`uniform sampler2D uMap; uniform vec4 uG; uniform float uTh; varying vec3 vW; varying vec4 vF;
     void main(){ vec3 c=texture2D(uMap,vec2(vW.x,-vW.z)/(2.0*uG.w)+0.5).rgb, q=vW-cameraPosition; float d=length(q), rho=length(vW.xz), a=atan(vW.z,vW.x), u=(rho-uG.x)/uG.y, near=1.0-smoothstep(60.0,300.0,d);
       if(u>0.0 && u<uG.z){ float f=fract(u)*uG.y, r0=uG.x+(floor(u)+0.86)*uG.y, n=6.0*floor(r0/22.0+0.5), t=(a-uTh)/6.2831853*n, x=abs(fract(t+0.5)-0.5)*6.2831853*rho/n, five=step(abs(mod(floor(t+0.5)+0.5,5.0)-0.5),0.4);
+        c*=1.0+0.050*sin(f*0.76+1.9*sin(a*6.0*floor(r0/34.0+0.5)))*(1.0-smoothstep(30.0,130.0,d));                                                                            // engine-turning: the dial's own fine engraving
         c+=(c*0.45+vec3(0.10,0.09,0.09))*(1.0-smoothstep(0.45+0.5*five,0.75+0.5*five,x))*smoothstep(46.0-8.0*five,46.6-8.0*five,f)*(1.0-smoothstep(52.4,53.0,f))*near;                      // the minute track
         float s=abs(fract(u+0.5)-0.5)*uG.y; c=mix(c,vec3(1.0,0.80,0.42),(1.0-smoothstep(0.8,1.3,s))*(0.35+0.45*near)*step(0.5,u)*step(u,uG.z-0.5));                                       // the sills
       }
@@ -77456,13 +77459,13 @@ const PN_MAKE={
     for(const s of [-1,1]){ B.add(pnCyl(R+3,R+3,3,28),PN_BRASS,1,0,s*40,0); B.add(pnCyl(R-2,R+3,4,28),H.c,0,0,s*36.6,0,s>0?Math.PI:0,0,0); B.add(pnSph(4.4),PN_BRASS,1,0,s*44,0); }
     for(let i=0;i<4;i++){ const a=i*Math.PI/2+Math.PI/4; B.add(pnTurn([[1.4,-36],[1.4,-14],[2.8,-9],[1.6,-4],[1.6,4],[2.8,9],[1.4,14],[1.4,36]],8),H.c,0,Math.cos(a)*(R-1),0,Math.sin(a)*(R-1)); }
     const gl=pnBench(); gl.add(pnTurn([[14,-35],[19,-29],[19.5,-22],[15,-12],[5,-3],[2.6,0],[5,3],[15,12],[19.5,22],[19,29],[14,35]],24),H.l,0);
-    const sd=pnBench(); sd.add(pnTurn([[0,0],[4.5,2.6],[13.5,11.8],[17.6,21.5],[0,26]],20),0xffd45e,2);
-    return {body:B, move:mv, glass:gl, sand:sd, y:48, tick(o,b,bar){ const n=Math.floor(bar/8), f=bar/8-n, t=Math.max(0,(f-0.90)/0.10), e=t*t*(3-2*t), lv=Math.min(1,f/0.90); mv.rotation.z=e*Math.PI;   // seven bars of sand, and in the eighth it goes over
-        o.sA.scale.set(0.35+0.65*Math.sqrt(1-lv*0.96),1-lv*0.96,0.35+0.65*Math.sqrt(1-lv*0.96)); const w=0.12+lv*0.88; o.sB.scale.set(Math.sqrt(w),-w,Math.sqrt(w)); o.sB.position.y=-34+26*0; o.sA.position.y=0.5; } }; },
+    const sd=pnBench(), hp=pnBench(); sd.add(pnTurn([[0,0],[4.5,2.6],[13.5,11.8],[17.6,21.5],[0,24]],20),0xffcf52,2); hp.add(pnTurn([[17.6,0],[18.4,3],[14,9],[7,15.5],[0,20]],20),0xffcf52,2); const fl=pnBench(); fl.add(pnCyl(0.8,0.8,34,6),0xffe08a,2,0,-17,0);
+    return {body:B, move:mv, glass:gl, sand:sd, heap:hp, fall:fl, y:48, tick(o,b,bar){ const n=Math.floor(bar/8), f=bar/8-n, t=Math.max(0,(f-0.90)/0.10), e=t*t*(3-2*t), lv=Math.min(1,f/0.90), up=Math.max(0.02,1-lv), r=Math.pow(up,0.4), w=Math.max(0.06,lv); mv.rotation.z=e*Math.PI;   // seven bars of sand, and in the eighth it goes over
+        o.sA.scale.set(r,up,r); o.sB.scale.set(0.55+0.45*w,w,0.55+0.45*w); o.sC.visible=lv<0.99; } }; },
   moon(H){ const B=pnBench(), mv=new T.Group(), P2=pnBench(); B.add(pnTor(36,2.6),PN_BRASS,1); B.add(pnTor(31.4,0.9),H.l,0); B.add(pnTurn([[7,-46],[5,-41],[3,-36]],14),H.c,0);
     for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; B.add(pnSph(i%3?1.7:3.4,10,8),i%3?H.l:PN_IVORY,i%3?0:2,Math.cos(a)*36,Math.sin(a)*36,1.6); }
-    B.add(pnSph(26,30,20),0xf4f0e0,2); { const s=pnSph(26.7,30,20); P2.add(new T.SphereGeometry(26.7,24,20,0,Math.PI),H.d,0); s.dispose(); }
-    return {body:B, move:mv, part:P2, y:48, tick(o,b,bar){ const n=Math.floor(bar), f=Math.min(1,(bar-n)*3), e=f*f*(3-2*f); mv.rotation.y=(n+e)*Math.PI/6; } }; },
+    B.add(pnSph(26,30,20),0xf6f0dc,2); for(const [x,y,r] of [[-9,8,4.6],[7,-8,5.4],[10,11,3],[-8,-12,2.6]]) B.add(pnSph(r,14,8),0xd8d2d0,2,x,y,Math.sqrt(26*26-x*x-y*y)-0.25,-Math.asin(y/26)*0.98,Math.asin(x/26),0,[1,1,0.06]); P2.add(new T.SphereGeometry(26.9,24,20,0,Math.PI),H.d,0);
+    return {body:B, move:mv, part:P2, y:48, tick(o,b,bar){ const n=Math.floor(bar), f=Math.min(1,(bar-n)*3), e=f*f*(3-2*f); const k=((n%9)+9)%9; mv.rotation.y=Math.PI*(0.30+k*0.175)+(k===0 ? (e-1)*Math.PI*0.6 : (e-1)*Math.PI*0.175); } }; },   // (a phase a bar, from the first crescent round to the last)
   candle(H){ const B=pnBench(), F=pnBench(), mv=new T.Group(); B.add(pnTurn([[0,0],[20,0],[23,3],[22,5],[14,4],[0,4]],28),PN_BRASS,1); B.add(pnTor(7,1.6,18),PN_BRASS,1,24,4,0);
     for(let i=0;i<5;i++) B.add(pnCyl(12-i*0.35,12.3-i*0.35,9.6,22),i%2?PN_IVORY:H.c,0,0,8.8+i*9.6,0);
     B.add(pnTurn([[0,2.5],[9,3],[11.6,1.6],[11.8,-1],[10.4,-1]],22),PN_IVORY,0,0,52,0); for(const [a,l] of [[0.4,14],[1.7,8],[2.9,18],[4.4,10],[5.4,6]]) B.add(pnTurn([[0,-l],[1.8,-l+1.2],[2.0,-l+3],[1.5,0]],8),PN_IVORY,0,Math.cos(a)*10.9,53,Math.sin(a)*10.9);
@@ -77490,17 +77493,18 @@ function pnArch(B,M,k){ const H=pnHour(M,k), h=PN_HOURS.indexOf(H), A=M.antes[k]
   const W=Math.hypot(e[1].x-e[0].x,e[1].z-e[0].z)/2, L=pnBench();                                              // (built facing +z, then turned to look out at whoever is coming in)
   for(const s of [-1,1]) L.add(pnTurn([[3.6,4.4],[3.8,6],[2.5,7.6],[1.9,12],[1.7,30],[2.6,31.5],[2.6,33],[1.7,34]],12),(x,y)=>y>30||y<8?PN_BRASS:H.c,0,s*W,0,0);
   L.add(new T.TorusGeometry(W,1.9,8,34,Math.PI),H.c,0,0,33,0,0,0,0,[1,0.66,1]); L.add(new T.TorusGeometry(W+3.4,0.9,6,34,Math.PI),PN_BRASS,1,0,33,0,0,0,0,[1,0.66,1]);
-  const y=45; L.add(pnCyl(13,13,3,36),PN_BRASS,1,0,y,0,Math.PI/2); L.add(pnCyl(11.4,11.4,4,36),H.d,0,0,y,0,Math.PI/2); for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; for(const s of [-1,1]) L.add(pnBox(0.9,1.8,0.5),H.l,2,Math.sin(a)*9.8,y+Math.cos(a)*9.8,s*2.1,0,0,-a); }
-  for(const s of [0,1]) pnNumeral(L,h,0,y,s?-2.6:2.6,0.62,PN_IVORY,2,s?Math.PI:0);
+  const y=42; L.add(pnCyl(12,12,3,36),PN_BRASS,1,0,y,0,Math.PI/2); L.add(pnCyl(10.6,10.6,4,36),H.d,0,0,y,0,Math.PI/2); for(let i=0;i<12;i++){ const a=i*MZ_TAU/12; for(const s of [-1,1]) L.add(pnBox(0.9,1.8,0.5),H.l,2,Math.sin(a)*9.1,y+Math.cos(a)*9.1,s*2.1,0,0,-a); }
+  for(const s of [0,1]) pnNumeral(L,h,0,y,s?-2.6:2.6,0.56,PN_IVORY,2,s?Math.PI:0);
   B.join(L, (e[0].x+e[1].x)/2, 0, (e[0].z+e[1].z)/2, Math.atan2(A.ux,A.uz)); }
-// a place on a wall for a wedge's column: the point of a ring wall nearest the middle of the wedge, clear of the wall's ends; the same in all six
-function pnSpot(M){ const C=M.C, th=M.antes[0].th; let best=null, bd=1e9; const R=C.R0+10*C.P, tx=Math.cos(th)*R, tz=Math.sin(th)*R;
+// a place on a wall for a wedge's column: the point of a ring wall nearest the middle of the wedge, a little to one side of the way in (so from the
+// gate the timekeeper and the sun stand side by side), clear of the wall's ends; the same in all six
+function pnSpot(M){ const C=M.C, th=M.antes[0].th+0.13; let best=null, bd=1e9; const R=C.R0+10*C.P, tx=Math.cos(th)*R, tz=Math.sin(th)*R;
   for(const w of M.walls){ if(w.t!==0 || Math.hypot(w.cx,w.cz)>1 || w.ring<8 || w.ring>12) continue; const L=(w.a1-w.a0)*w.R, m=Math.min(18,L*0.45); for(let s=m;s<=L-m;s+=6){ const a=w.a0+s/w.R, x=w.R*Math.cos(a), z=w.R*Math.sin(a), d=Math.hypot(x-tx,z-tz); if(d<bd){ bd=d; best={a,r:w.R}; } } }
   return best||{a:th,r:R}; }
 /* — the lamps at the gates: a cut stone on a stem in each wall end, in the hour's own light: the ring you are in — */
 const PN_STONE=[[0xbfd4ff,0],[0xe0b8ff,1],[0xff9aa8,2],[0xffd76a,3]];   // steel-blue, amethyst, rose, gold: and a shape apiece
-function pnStoneGeos(){ const st=pnTurn([[1.5,0],[1.1,0.9],[0.7,2.0],[0.75,2.9],[1.5,3.5],[1.2,3.9]],8), mk=(g)=>{ const B=pnBench(); B.add(st.clone(),0xe0a83c,1); B.add(g,0xffffff,2,0,5.7,0); return B.geo(); };
-  const oct=new T.OctahedronGeometry(2.1,0), sph=pnSph(1.9,12,9), dia=new T.CylinderGeometry(2.2,0.2,3.4,6,1), sun=new T.IcosahedronGeometry(2.2,0); oct.scale(0.8,1.25,0.8); for(const g of [oct,dia,sun]) g.computeVertexNormals(); return [oct,sph,dia,sun].map(mk); }
+function pnStoneGeos(){ const st=pnTurn([[1.5,0],[1.1,0.9],[0.7,2.0],[0.75,2.9],[1.5,3.5],[1.2,3.9]],8), mk=(g)=>{ const B=pnBench(); B.add(st.clone(),0xe0a83c,1); B.add(g.index?g.toNonIndexed():g,0xffffff,3,0,5.7,0); return B.geo(); };
+  const oct=new T.OctahedronGeometry(2.1,0), sph=pnSph(1.9,12,9), dia=new T.CylinderGeometry(2.2,0.2,3.4,6,1), sun=new T.IcosahedronGeometry(2.2,0); oct.scale(0.8,1.25,0.8); return [oct,sph,dia,sun].map((g,i)=>{ if(i!==1){ g=g.index?g.toNonIndexed():g; g.computeVertexNormals(); } return mk(g); }); }
 /* — a dead end is a small dial let into the floor, with a hand of its own: somebody else's time, and yours running out — */
 function pnSubMat(P){ return pnMat(P,{ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1, uniforms:{uSec:{value:0}},
   vertexShader:`varying vec2 vQ; varying vec3 vC; varying float vD; void main(){ vC=instanceColor; vQ=position.xz; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vD=length(w.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -77514,7 +77518,7 @@ function pnSubMat(P){ return pnMat(P,{ transparent:true, depthWrite:false, polyg
 function pnBurst(){ const B=pnBench(), g=new T.BufferGeometry(); for(let i=0;i<24;i++){ const a=i*MZ_TAU/24, lg=i%2===0, r0=lg?27:29, r1=lg?98:66, w=lg?0.060:0.034, c=Math.cos, s=Math.sin; const P=[a,a-w,a+w].map((q,j)=>j?[c(q)*r0,s(q)*r0,0]:[c(q)*r1,s(q)*r1,0]), Z=[c(a)*r0,s(a)*r0,3.2];
       for(const [t,col] of [[[Z,P[0],P[1]],lg?0xffe08a:0xffd06a],[[Z,P[2],P[0]],lg?0xe8942c:0xd9822a],[[Z,P[1],P[0]],0xffe08a],[[Z,P[0],P[2]],0xe8942c]]){ const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(t.flat(),3)); q.computeVertexNormals(); B.add(q,col,2); } } g.dispose(); return B; }
 /* ================= BUILD (Penelope's own; the maze, its pads, bars and boxes exactly as mzBuildTrack lays them) ================= */
-function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{value:new T.Color()}, uHa:{value:new T.Color()}, uHe:{value:new T.Color()}, uHand:{value:new T.Vector2(0,0.34)}, uAir:{value:1}}, p:0, r:0, n:-9, tk:[], still:false}; M.pn=P;
+function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{value:new T.Color()}, uHa:{value:new T.Color()}, uHe:{value:new T.Color()}, uHand:{value:new T.Vector2(0,0.34)}, uAir:{value:1}}, S:{uSun:{value:new T.Color()}, uSq:{value:18}}, p:0, r:0, n:-9, tk:[], still:false}; M.pn=P;
   const nm=(m,n)=>{ m.name=n; trackGroup.add(m); return m; }, tc=new T.Color(), RI=C.R0+C.K*C.P;
   skyDome=nm(new T.Mesh(new T.SphereGeometry(1200,24,14),pnSkyMat(P)),'pnSky'); skyDome.frustumCulled=false; skyDome.renderOrder=6;   // (last of the solid things: only what is open sky is shaded)
   const floor=nm(new T.Mesh(mzFloorGeo(M),pnFloorMat(P,M)),'pnDial'); floor.renderOrder=5;
@@ -77532,7 +77536,7 @@ function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{v
       const g=new T.Group(); g.name='pnHour-'+H.id; g.position.set(x,y0+44,z); g.scale.setScalar(1.12); trackGroup.add(g); const o=PN_MAKE[H.id](H); o.g=g; o.id=H.id; o.k=k; const at=new T.Group(); at.position.y=o.y||0; g.add(at);
       const body=new T.Mesh(o.body.geo(),om); if(o.glass){ o.move.add(body); } else at.add(body);
       if(o.part){ o.move.position.set(0,o.my||0,o.mz||0); o.move.add(new T.Mesh(o.part.geo(),om)); }
-      if(o.glass){ const sg=o.sand.geo(); o.sA=new T.Mesh(sg,om); o.sB=new T.Mesh(sg,om); o.move.add(o.sA,o.sB); const gm=new T.Mesh(o.glass.geo(),pnObjMat(P,{alpha:0.42})); gm.renderOrder=7; o.move.add(gm); }
+      if(o.glass){ o.sA=new T.Mesh(o.sand.geo(),om); o.sB=new T.Mesh(o.heap.geo(),om); o.sC=new T.Mesh(o.fall.geo(),om); o.sB.position.y=-34.6; o.move.add(o.sA,o.sB,o.sC); const gm=new T.Mesh(o.glass.geo(),pnObjMat(P,{alpha:0.42})); gm.renderOrder=7; o.move.add(gm); }
       at.add(o.move); if(o.glow){ const s=glowSprite(o.glow,70); s.material.opacity=0.30; s.material.fog=false; s.position.set(0,72,0); at.add(s); o.halo=s; }
       P.keep.push(o); }
     nm(new T.Mesh(B.geo(),om),'pnColumns'); }
@@ -77554,14 +77558,15 @@ function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{v
   // the egg, its light, and its sunburst
   const eggY=C.HC+C.EGG_R*1.18, egg=new T.Mesh(new T.SphereGeometry(C.EGG_R,48,32),mzEggMat()); egg.material.fog=false; egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); nm(egg,'pnEgg');
   const halo=glowSprite(0xffe2b0,110), halo2=glowSprite(0xffb060,300); for(const h of [halo,halo2]){ h.material.fog=false; h.renderOrder=8; h.position.copy(egg.position); trackGroup.add(h); } halo2.material.opacity=0.2;
-  egg.userData.edenPulse=mzEggPulse; TRACK_PULSE.egg=egg; M.halos=[halo,halo2];
+  egg.userData.edenPulse=(e,ts)=>{ mzEggPulse(e,ts); e.material.color.setRGB(0.84,0.58,0.32); };   // (the kit's lantern, and its heartbeat; gold here, for it is the sun)
+  TRACK_PULSE.egg=egg; M.halos=[halo,halo2];
   P.burst=nm(new T.Mesh(pnBurst().geo(),pnObjMat(P,{side:T.DoubleSide})),'pnBurst'); P.burst.frustumCulled=false; P.burst.rotation.order='YXZ';
   boostPads=[]; jumpPads=[]; breakables=[]; M.eggY=eggY; M.trails=null; M.beatPh=0; TRACK_PULSE.maze=M; eggAnim=0; mapBounds=null; P.ms=performance.now()-t0;
   pnTick(M,0,0); }
 /* ================= EVERY FRAME ================= */
 function pnTick(M,tsec,dt){ const P=M.pn, U=P.U, C=M.C, me=racers.find(r=>r.you), still=wlRM(), ride=me && (state==='race'||state==='done'||state==='count') && isFinite(me.x), x=ride?me.x:camera.position.x, z=ride?me.z:camera.position.z, rho=Math.hypot(x,z);
   const p1=pnDeep(rho)*0.94+(rho<C.R0?0.06:0); P.p=dt>0&&P.lit?P.p+(p1-P.p)*(1-Math.exp(-dt*1.8)):p1; const p=P.p; P.lit=ride;
-  pnDay(p,'zen',U.uZen.value); pnDay(p,'ha',U.uHa.value); pnDay(p,'he',U.uHe.value);
+  pnDay(p,'zen',U.uZen.value); pnDay(p,'ha',U.uHa.value); pnDay(p,'he',U.uHe.value); { const k=Math.max(0,Math.min(1,(p-0.7)/0.22)); pnMix(0xffb27e,0xfff0b8,Math.min(1,p*1.1),P.S.uSun.value); P.S.uSq.value=60+60*k; }
   // the light on the racers and their fog: the hour you are in
   if(P.hp==null || Math.abs(P.hp-p)>0.002){ P.hp=p; let i=1; while(i<PN_DAY.length-1 && p>PN_DAY[i].at) i++; const a=PN_DAY[i-1], b=PN_DAY[i], t=Math.max(0,Math.min(1,(p-a.at)/(b.at-a.at)));
     pnMix(a.hem[0],b.hem[0],t,hemi.color); pnMix(a.hem[1],b.hem[1],t,hemi.groundColor); hemi.intensity=a.hem[2]+(b.hem[2]-a.hem[2])*t; pnMix(a.sun[0],b.sun[0],t,sun.color); sun.intensity=a.sun[1]+(b.sun[1]-a.sun[1])*t;
@@ -77571,7 +77576,7 @@ function pnTick(M,tsec,dt){ const P=M.pn, U=P.U, C=M.C, me=racers.find(r=>r.you)
   const cx=camera.position.x, cz=camera.position.z; if(!still || !P.set) for(const o of P.keep){ o.g.rotation.y=Math.atan2(cx-o.g.position.x,cz-o.g.position.z); o.tick(o,still?0.25:b,still?0.05:bar); } P.set=true;
   // the sunburst: a sun on the horizon from the rim, overhead at noon
   { const d=Math.hypot(cx,cz), u=Math.max(0,Math.min(1,(330-d)/190)), s=u*u*(3-2*u), q=P.burst; q.position.set(0,M.eggY+s*62,0); q.rotation.set(-s*Math.PI/2*0.94,Math.atan2(cx,cz),((n+k)%48)*MZ_TAU/48); q.scale.setScalar((0.72+0.55*Math.min(1,d/900))*(1-0.30*s));
-    const ph=tsec%1.6, bt=Math.exp(-Math.pow((ph-0.10)/0.08,2))+0.6*Math.exp(-Math.pow((ph-0.40)/0.08,2)), c=Math.hypot(cx,camera.position.y-M.eggY,cz), nr=Math.max(0,Math.min(1,(c-60)/200)); M.halos[0].material.opacity=(0.34+0.16*bt)*(0.12+0.88*nr); M.halos[1].material.opacity=(0.16+0.06*bt)*nr*nr; }
+    const ph=tsec%1.6, bt=Math.exp(-Math.pow((ph-0.10)/0.08,2))+0.6*Math.exp(-Math.pow((ph-0.40)/0.08,2)), c=Math.hypot(cx,camera.position.y-M.eggY,cz), nr=Math.max(0,Math.min(1,(c-60)/200)); const dk=1-0.80*p; M.halos[0].material.opacity=(0.34+0.16*bt)*(0.10+0.90*nr)*dk; M.halos[1].material.opacity=(0.16+0.06*bt)*nr*nr*dk; }
   if(state==='race'||state==='done') mzTrails(M);
   if(M.padMesh) mzPadPaint(M,dt);
   mzHeart(M,tsec);
