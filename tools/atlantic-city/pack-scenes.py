@@ -15,6 +15,9 @@ take and a woman's unless the line is marked for one of them.
   --want FILE   the lines are not those of g_scene_lines.js but a list of
       {"bank","text","how"}, such as bird-lines.mjs writes for Tony and Vinny
 
+  --again BANK  (both steps) every line that voice has is recorded anew, not only
+      what is missing; packing throws its old packs away
+
 Standard library only. Run check-voices.mjs and check-scenes.mjs afterwards.
 """
 import argparse, hashlib, json, pathlib, re, sys
@@ -49,7 +52,8 @@ def takes():
     return out
 
 
-PACE = {'tony': {'size': 1.10, 'back': 1.12, 'self': 1.06, 'talk': 1.09, 'one': 1.12}, 'vinny': {'size': .97, 'back': .98, 'self': .93, 'talk': .97, 'one': 1.0}}
+ACCENT = {'tony': 'thick', 'vinny': 'jersey'}
+PACE = {'tony': {'size': 1.07, 'back': 1.09, 'self': 1.03, 'talk': 1.06, 'one': 1.10}, 'vinny': {'size': .97, 'back': .98, 'self': .93, 'talk': .97, 'one': 1.0}}
 
 
 def pace(bank, text, how):
@@ -57,7 +61,7 @@ def pace(bank, text, how):
     if bank not in PACE:
         return None
     k = int(hashlib.sha256(text.encode()).hexdigest()[:4], 16) / 65535
-    return round(PACE[bank][how] * (.965 + .07 * k) * (1.03 if '!' in text else 1), 3)
+    return round(PACE[bank][how or 'talk'] * (.965 + .07 * k) * (1.03 if '!' in text else 1), 3)
 
 
 ONES = ' one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
@@ -87,16 +91,22 @@ def main():
     ap.add_argument('--parts', type=int, default=1)
     ap.add_argument('--takes', nargs='*', default=[])
     ap.add_argument('--want')
+    ap.add_argument('--again')
     a = ap.parse_args()
     table_path = VOICES / 'cast-v2.json'
     table = json.loads(table_path.read_text(encoding='utf-8'))
     asked = [(w['bank'], w['text']) for w in json.load(open(a.want, encoding='utf-8'))] if a.want else takes()
     how = {(w['bank'], w['text']): w.get('how') for w in json.load(open(a.want, encoding='utf-8'))} if a.want else {}
+    old = set()
+    if a.again:
+        asked += [(a.again, text) for text in table[a.again] if (a.again, text) not in how]
+        old = {c[0] for c in table[a.again].values()} - {c[0] for b in table if b != a.again for c in table[b].values()}
+        table[a.again] = {}
     want = [(bank, text) for bank, text in asked if text not in table.get(bank, {})]
     for bank, _ in want:
         table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'jersey' if bank in PACE else 'us', 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': ACCENT.get(bank, 'us'), 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out
@@ -142,6 +152,8 @@ def main():
             if len(buf) >= PACK:
                 close()
         close()
+    for name in old - {c[0] for lines in table.values() for c in lines.values()}:
+        (VOICES / (name + '.bin')).unlink()
     table_path.write_text(json.dumps(table, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(added, 'takes in', packs, 'packs added to', table_path.name)
 
