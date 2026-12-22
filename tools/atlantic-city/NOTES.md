@@ -9,7 +9,8 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-22, second round: real days and a surf, the birds from today, the Don's family, talk that does not run out
 
-Done (on the branch; not on main until he says so)
+Done (live on 2026-12-22 as b3b3246, on his "Yes put on main"; the racing game's new work on main was merged in first. The live page
+matched the build and opened in all four years with both birds in place, voices heard and no errors)
 - The steward asked for real weather and surf (he sent the state archive's climate page), surf in the talk, better secondary
   birds, talk that does not repeat, voices for Tony and Vinny as birds of today, and more work on people and the city. He also
   sent reference pictures for the figures and a line like Alphonse Mucha's: **the pictures never arrived** (asked again).
