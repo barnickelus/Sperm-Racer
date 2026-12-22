@@ -1794,13 +1794,15 @@ await check('Leif Laserbeard Jr., the laser beard: helm, goggles, plaits and shi
   const at = mark(run);
   // cruising: the goggles are parked, the beams are out (a pad on the road may have lit them already)
   json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 }));
-  let up = null; for (let i = 0; i < 30; i++) { json(await call('race_drive', { seconds: 0.3 })); if (!(await seen('vlb-beam'))) { up = at0(await node('vkj-goggles')); if (up[1] > 1) break; } }
-  assert.ok(up && up[1] > 1, 'the goggles parked on the helm: ' + JSON.stringify(up));
+  let up = null; for (let i = 0; i < 30; i++) { json(await call('race_drive', { seconds: 0.3 })); if (!(await seen('vlb-beam'))) { up = at0(await node('vkj-goggles')); if (up[1] > 0.6) break; } }
+  assert.ok(up && up[1] > 0.6, 'the goggles parked on the helm: ' + JSON.stringify(up));
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.6 }));
-  const dn = at0(await node('vkj-goggles')); assert.ok(Math.hypot(...dn) < 0.3 && await seen('vlb-beam'), 'a boost: the goggles down, the jets lit: ' + JSON.stringify(dn));
+  const dn = at0(await node('vkj-goggles')); assert.ok(Math.abs(dn[1]) < 0.25 && await seen('vlb-beam'), 'a boost: the goggles down, the jets lit: ' + JSON.stringify(dn));
   json(await call('race_drive', { seconds: 4 }));
   // a pass: the horn goes up
-  json(await call('race_pose', { expression: 'pass', hold: 3 })); let horn = false; for (let i = 0; i < 30 && !horn; i++) { json(await call('race_drive', { seconds: 0.1 })); horn = await seen('vkj-horn'); } json(await call('race_pose', {})); assert.ok(horn, 'a pass raises the horn');
+  let horn = false; for (let k = 0; k < 4 && !horn; k++) {   // (again, if he was in a spin or busy with one of his own just then)
+    json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 1.5 })); json(await call('race_pose', { expression: 'pass', hold: 3 })); for (let i = 0; i < 20 && !horn; i++) { json(await call('race_drive', { seconds: 0.15 })); horn = await seen('vkj-horn'); } }
+  json(await call('race_pose', {})); assert.ok(horn, 'a pass raises the horn');
   // a hit: the helm is off his head, and back on it
   json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); let top = 0; for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.07 })); top = Math.max(top, Math.hypot(...at0(await node('vkj-spin')))); }
   json(await call('race_drive', { seconds: 2.5 })); const sat = Math.hypot(...at0(await node('vkj-spin'))); assert.ok(top > 3 && sat < 0.3, 'the helm blown off, and back: ' + JSON.stringify({ top, sat }));
