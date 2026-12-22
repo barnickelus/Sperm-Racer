@@ -7,6 +7,33 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
+
+Done (on the branch; **not on main** until he says so)
+- "I can never tell which way the triangle is pointing": the arrow to the next errand is an arrow now, with a shaft and a notched tail.
+- "Keep developing their backstories of 1989 and why they want to own the city": five stories in chapters, the news of that summer, and places and streets
+  pointed out with a gold mark over them (`g_tour_lines.js`, `g_mind.js`; sources in `HISTORY.md`, "What the birds know"). 357 new recordings.
+- "This splat mark doesn't look right and occurs too often and in impossible spots" (`g_slap.js`): the mark is each bird's own outline pressed
+  into the wall. A crash needs a dive (205; cruising is 170), nearly head-on, and 28 seconds since the last. The wall is felt for with 13 rays at
+  the real models, and a mark is left only where all of it lies on one flat face. Of 300 fast flights into walls in each year: about 195 marks before, 11 to 17 of them
+  on a flat face; now 22 to 26, all on one. The "ouch" of a soft bump comes at most every 14 seconds, and never across a conversation.
+- "Make sure npc characters don't overlap with benches or architecture" (`g_room.js`): once the town is built, a map is made of what stands at
+  body height, and every walk that crosses something is moved, shortened or made a standing place. The crowd steps out of the little tram's
+  way as it comes (`tramPart` and the same sum in `PPL_WHERE`). New test: `overlap-test.mjs`.
+
+Learned
+- The old crash began at 118, below cruising speed, so an ordinary flight set it off; and it placed the mark by the height map, whose cells are
+  12 units wide, so it could hang past a corner or in the air. Ask the real models where a thing is to be seen lying on them.
+- Before the fix about a third of walkers on the 1989 boards, and most on the piers, passed through something. Nobody had counted.
+- The first fix kept everyone off the tram lanes, and that pressed the crowd along the shops: walkers brushing a stranger went from 4.9% to 11.1%.
+  With the crowd parting for the tram instead it is 5.8%. A fix for one overlap can make another: measure both.
+
+Open
+- To hear from him: the family stories (Claude's inventions), and whether "that board game" should be called by its name.
+- Three reference pictures came with his message of 20 December (a portrait with poppies, line drawings, a Mucha panel); the message of 22 December that
+  mentions pictures carried none. Ask whether the three are the ones he meant.
+- Cars and people crossing the avenues do not yet wait for each other.
+
 ## 2026-12-22, fifth round: Tony's way of talking
 
 Done (live on main since 2026-12-22, edition b086fdc8, at his word)

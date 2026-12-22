@@ -26,6 +26,8 @@ sounds to judge, not code.
 - Build: `python3 tools/atlantic-city/build.py` (writes `atlantic-city.html` and `ac-edition.json`; commit both). Checks: `node tools/atlantic-city/check-all.mjs`.
   Before a version goes anywhere, play it too: `node tools/atlantic-city/play-test.mjs` (all four
   years in a browser, about two minutes). The checks read the code; they do not see the picture.
+  After moving people, benches, kiosks or buildings: `node tools/atlantic-city/overlap-test.mjs` (about a
+  minute; nobody may stand in or walk through anything).
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
 

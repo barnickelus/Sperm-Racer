@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='a1bffca1';window.ACW_CAST='fb9c1d6d';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='f4755887';window.ACW_CAST='fb9c1d6d';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 22 December 2026 &middot; a1bffca1</small>
+    <small class="ed">Version of 22 December 2026 &middot; f4755887</small>
   </div>
 </div>
 <script>
@@ -131340,7 +131340,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBird; uniform float uShy;   // (uShy: 1 when the bird stands or strolls and they step round him; little when he is flying at them: g_slap)
+  const PPL_WHERE=`uniform vec4 uBird; uniform vec3 uTr[3]; uniform float uShy;   // (uShy: 1 when the bird stands or strolls and they step round him; little when he is flying at them: g_slap)
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw;
     // (the sand's height, as a_head.js has it: one who walks up off the beach, or back down to the water, keeps their feet on it)
     float acwSand(vec2 p){ float s=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); if(p.y<300.0) return 16.0; if(p.y>s+120.0) return -12.0;
@@ -131366,6 +131366,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>14.5 && acwId<15.5 ? 0.0 : acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
         hd+=(mod(tg-hd+3.14159,6.28318)-3.14159)*fc;
         if(acwId>14.5) acwDy=acwSand(pos)-acwSand(p0); }
+      // (the crowd parts for the little tram: whoever is in its lane steps out of it as it comes, those nearest its middle the
+      //  farthest, and goes back behind it: tramPart is the same sum. uTr: where each tram is, x and z, and whether it runs)
+      if(pos.y>80.0 && pos.y<225.0) for(int i=0;i<3;i++){ float k=uTr[i].z*(1.0-smoothstep(90.0,150.0,abs(pos.x-uTr[i].x))), dz=pos.y-uTr[i].y, a=abs(dz); if(k>0.0 && a<38.0) pos.y=uTr[i].y+(dz<0.0 ? -1.0 : 1.0)*(a+k*24.0*(1.0-a/38.0)); }
       // (the crowd parts for the lens: whoever stands on the line from the camera to the bird steps aside off it, only where
       //  that line runs at body height, so from the air nobody moves)
       { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0); vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
@@ -131819,7 +131822,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uShy:{value:1}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uShy:{value:1}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -131908,6 +131911,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     else if(Math.abs(e0)<w){ const q=e0/R; s=w-R*Math.cos(q); la=-R*Math.sin(q); h+=q+4.71239; }
     else { s=u<L?u:P-u; la=u<L?-R:R; if(u>=L) h+=Math.PI; }
     _beat[0]=sx*s+cz*la; _beat[1]=cz*s-sx*la; _beat[2]=h; return _beat; }
+  const tramOn=i=>{ const c=W.trams && W.trams[i]; return c && W.tramB && W.tramB.m.visible ? c : null; };
+  function tramPart(x, z){ if(!W.trams || z<=80 || z>=225) return z; for(let i=0;i<3;i++){ const c=tramOn(i); if(!c) continue; const k=1-sm(90,150,Math.abs(x-c.x)), d=z-c.z, a=Math.abs(d); if(k>0 && a<38) z=c.z+(d<0?-1:1)*(a+k*24*(1-a/38)); } return z; }
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
     if(r.L>0.5){ const q=pplBeat(tw*r.sp+r.ph*r.L*2, r.L, r.hd); x=r.x+q[0]; z=r.z+q[1]; hd=q[2]; }
@@ -131916,6 +131921,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     let dy=0;
     if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
       if(a.id===15) dy=Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)); } }
+    z=tramPart(x,z);
     out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
   // the crowd, placed
   function buildPeople(){
@@ -132182,7 +132188,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
-          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, birdOne(B,'bump'), 2.4); } }
+          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); if(!(W.t-B.ouchT<14) && !BT.play){ B.ouchT=W.t; say(B, birdOne(B,'bump'), 2.4); } } }
         } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
           r.x=nx; r.z=nz; const gk=groundKind(nx,nz); if(slapGround(B, g, gk, I)) return; if(B===me()) landEvent(B, gk); land(B, g, gk); return; }
       } else { r.x=nx; r.z=nz; r.y=ny; }
@@ -138270,8 +138276,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     W.root.updateMatrixWorld(true); walk(W.root); R._v=null;
     // the inside of whatever is as high as a house, off the sand (its walls are marked already: only squares with a roof all round)
     const tall=(x,z)=>hfAt(x,z)>MAP.DECK_Y+30; for(let j=0;j<R.nz;j+=3) for(let i=0;i<R.nx;i+=3){ const x=R.X0+i*C+6, z=R.Z0+j*C+6; if(z>MAP.BW_Z1 && !onPier(x,z) || !tall(x,z) || !tall(x-12,z) || !tall(x+12,z) || !tall(x,z-12) || !tall(x,z+12)) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) roomMark(i+a,j+b); }
-    // the two lanes of the little trams, as far as they go
-    if(W.trams && W.trams[0]) for(const z of [122,182]) for(let x=W.trams[0].x0-90;x<W.trams[0].x0+W.trams[0].L+90;x+=C) for(let d=-18;d<=18;d+=C) roomMark(Math.floor((x-R.X0)/C),Math.floor((z+d-R.Z0)/C));
     // what goes round: under the lowest cars of the wheel, and the whole of the carousel
     const patch=(x0,x1,z0,z1,ok)=>{ for(let x=x0;x<=x1;x+=C) for(let z=z0;z<=z1;z+=C) if(!ok || ok(x,z)) roomMark(Math.floor((x-R.X0)/C),Math.floor((z-R.Z0)/C)); };
     if(W.wheelAt){ const [x,,z]=W.wheelAt; patch(x-140,x+140,z-32,z+32); } if(W.carouselAt){ const [x,,z]=W.carouselAt; patch(x-102,x+102,z-102,z+102,(a,b)=>Math.hypot(a-x,b-z)<102); }
@@ -138285,7 +138289,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // somebody's new place, for the page and for the picture
   function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,r.sp,r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
   function roomFit(){ const t0=performance.now(), keep=rnd, S=ROOM.stat={tried:0, lane:0, short:0, moved:0, stood:0, nudged:0, left:0}; rnd=bwRnd(0x900F+(+W.era||2027)); const A=MAP, moved=new Set();
-    const LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
+    const TR=W.trams && W.trams[0], LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
     // those who walk: one alone, a company, or a rolling chair with its two riders and the one who pushes
     const units=[], seen=new Set(), chairs=new Map(), ck=ph=>Math.round(ph*1e6); for(const r of PPL.rec) if(r.where==='chair'){ const k=ck(r.ph); (chairs.get(k)||(chairs.set(k,[]),chairs.get(k))).push(r); }
     for(const L of chairs.values()) units.push({m:L, chair:(W.chairs||[]).find(c=>ck(c.ph)===ck(L[0].ph)), where:'chair'});
@@ -138294,7 +138298,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(const U of units){ S.tried++; const r=U.m[0], alongX=Math.abs(Math.sin(r.hd))>0.5, dir=alongX ? Math.sign(Math.sin(r.hd)) : Math.sign(Math.cos(r.hd)), p0=alongX?r.x:r.z, c0=alongX?r.z:r.x;
       const wide=()=>U.chair ? 6+17 : 0.5+Math.max(...U.m.map(q=>Math.hypot(q.off[0],Math.abs(q.off[1])+6)+4.8*(q.sc||1))), long=()=>U.chair ? 42 : Math.max(...U.m.map(q=>Math.max(6+Math.abs(q.off[0]), Math.hypot(q.off[0],Math.abs(q.off[1])+6)-3)));   // (they turn in a half circle, and whoever is on the outside swings wide)
       let w=wide(), e=long();
-      const lane=(c,x0)=>{ const a=dir>0?x0:x0-r.L, runs=roomRuns(alongX, a-e, a+r.L+e, c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
+      // (the lanes of the little trams: people step out of a tram's way (tramPart), a rolling chair cannot)
+      const lane=(c,x0)=>{ if(U.chair && TR && c>81 && c<223 && x0+r.L>TR.x0-90 && x0-r.L<TR.x0+TR.L+90) return null; const a=dir>0?x0:x0-r.L, runs=roomRuns(alongX, a-e, a+r.L+e, c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
       const swing=(c,q)=>{ if(!U.chair) return q; const ok=E=>{ const n=roomRuns(alongX,E-50,E+50,c,47); return n.length===1 && n[0][1]-n[0][0]>=99; }; let [a,b]=q, k=0; while(b-a>160 && k++<14 && !ok(a+9)) a+=20; k=0; while(b-a>160 && k++<14 && !ok(b-9)) b-=20; return [a,b]; };
       const take=(c,q)=>{ q=swing(c,q); const L=Math.min(r.L, q[1]-q[0]), s=dir>0 ? clamp(p0,q[0],q[1]-L) : clamp(p0,q[0]+L,q[1]); set(U, alongX?s:c, alongX?c:s, r.hd, L); };
       const own=lane(c0,p0), full=q=>q && q[1]-q[0]>=r.L-1; if(full(own)){ if(U.chair) take(c0,own); continue; }
@@ -145259,7 +145264,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uShy:PPL.u.uShy,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uShy:PPL.u.uShy,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
@@ -146361,7 +146366,7 @@ const acNoise=(()=>{
     if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
-    if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{

@@ -37,8 +37,6 @@
     W.root.updateMatrixWorld(true); walk(W.root); R._v=null;
     // the inside of whatever is as high as a house, off the sand (its walls are marked already: only squares with a roof all round)
     const tall=(x,z)=>hfAt(x,z)>MAP.DECK_Y+30; for(let j=0;j<R.nz;j+=3) for(let i=0;i<R.nx;i+=3){ const x=R.X0+i*C+6, z=R.Z0+j*C+6; if(z>MAP.BW_Z1 && !onPier(x,z) || !tall(x,z) || !tall(x-12,z) || !tall(x+12,z) || !tall(x,z-12) || !tall(x,z+12)) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) roomMark(i+a,j+b); }
-    // the two lanes of the little trams, as far as they go
-    if(W.trams && W.trams[0]) for(const z of [122,182]) for(let x=W.trams[0].x0-90;x<W.trams[0].x0+W.trams[0].L+90;x+=C) for(let d=-18;d<=18;d+=C) roomMark(Math.floor((x-R.X0)/C),Math.floor((z+d-R.Z0)/C));
     // what goes round: under the lowest cars of the wheel, and the whole of the carousel
     const patch=(x0,x1,z0,z1,ok)=>{ for(let x=x0;x<=x1;x+=C) for(let z=z0;z<=z1;z+=C) if(!ok || ok(x,z)) roomMark(Math.floor((x-R.X0)/C),Math.floor((z-R.Z0)/C)); };
     if(W.wheelAt){ const [x,,z]=W.wheelAt; patch(x-140,x+140,z-32,z+32); } if(W.carouselAt){ const [x,,z]=W.carouselAt; patch(x-102,x+102,z-102,z+102,(a,b)=>Math.hypot(a-x,b-z)<102); }
@@ -52,7 +50,7 @@
   // somebody's new place, for the page and for the picture
   function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,r.sp,r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
   function roomFit(){ const t0=performance.now(), keep=rnd, S=ROOM.stat={tried:0, lane:0, short:0, moved:0, stood:0, nudged:0, left:0}; rnd=bwRnd(0x900F+(+W.era||2027)); const A=MAP, moved=new Set();
-    const LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
+    const TR=W.trams && W.trams[0], LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
     // those who walk: one alone, a company, or a rolling chair with its two riders and the one who pushes
     const units=[], seen=new Set(), chairs=new Map(), ck=ph=>Math.round(ph*1e6); for(const r of PPL.rec) if(r.where==='chair'){ const k=ck(r.ph); (chairs.get(k)||(chairs.set(k,[]),chairs.get(k))).push(r); }
     for(const L of chairs.values()) units.push({m:L, chair:(W.chairs||[]).find(c=>ck(c.ph)===ck(L[0].ph)), where:'chair'});
@@ -61,7 +59,8 @@
     for(const U of units){ S.tried++; const r=U.m[0], alongX=Math.abs(Math.sin(r.hd))>0.5, dir=alongX ? Math.sign(Math.sin(r.hd)) : Math.sign(Math.cos(r.hd)), p0=alongX?r.x:r.z, c0=alongX?r.z:r.x;
       const wide=()=>U.chair ? 6+17 : 0.5+Math.max(...U.m.map(q=>Math.hypot(q.off[0],Math.abs(q.off[1])+6)+4.8*(q.sc||1))), long=()=>U.chair ? 42 : Math.max(...U.m.map(q=>Math.max(6+Math.abs(q.off[0]), Math.hypot(q.off[0],Math.abs(q.off[1])+6)-3)));   // (they turn in a half circle, and whoever is on the outside swings wide)
       let w=wide(), e=long();
-      const lane=(c,x0)=>{ const a=dir>0?x0:x0-r.L, runs=roomRuns(alongX, a-e, a+r.L+e, c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
+      // (the lanes of the little trams: people step out of a tram's way (tramPart), a rolling chair cannot)
+      const lane=(c,x0)=>{ if(U.chair && TR && c>81 && c<223 && x0+r.L>TR.x0-90 && x0-r.L<TR.x0+TR.L+90) return null; const a=dir>0?x0:x0-r.L, runs=roomRuns(alongX, a-e, a+r.L+e, c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
       const swing=(c,q)=>{ if(!U.chair) return q; const ok=E=>{ const n=roomRuns(alongX,E-50,E+50,c,47); return n.length===1 && n[0][1]-n[0][0]>=99; }; let [a,b]=q, k=0; while(b-a>160 && k++<14 && !ok(a+9)) a+=20; k=0; while(b-a>160 && k++<14 && !ok(b-9)) b-=20; return [a,b]; };
       const take=(c,q)=>{ q=swing(c,q); const L=Math.min(r.L, q[1]-q[0]), s=dir>0 ? clamp(p0,q[0],q[1]-L) : clamp(p0,q[0]+L,q[1]); set(U, alongX?s:c, alongX?c:s, r.hd, L); };
       const own=lane(c0,p0), full=q=>q && q[1]-q[0]>=r.L-1; if(full(own)){ if(U.chair) take(c0,own); continue; }
