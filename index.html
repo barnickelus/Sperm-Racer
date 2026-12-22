@@ -99119,7 +99119,7 @@ function wibSchedule(D, now){ const s=D.sc, h=(typeof producedStations!=='undefi
   else if(s.on){ s.on=false; s.bar=-1; s.sec=null; let n=0; for(let i=0;i<s.n;i++) if(s.t[i]<=now){ s.t[n]=s.t[i]; s.k[n]=s.k[i]; n++; } s.n=n; }
   return s; }
 const WIB_ARM={ wave:[-3.3,4.9,1.6], waveE:[-3.6,1.5,0.4], up:[-2.3,6.7,1.0], upE:[-3.5,2.9,-0.2], dn:[-3.1,-0.9,1.6], dnE:[-3.1,1.1,0.1] };
-const wibE=x=>x<=0?0:x>=1?1:x*x*(3-2*x), _wibV=new T.Vector3();
+const wibE=x=>x<=0?0:x>=1?1:x*x*(3-2*x), wibNear=(a,b)=>Math.abs(a)<Math.abs(b)?a:b;
 // the head's ink drawn round (the shared one has twenty corners)
 function wibInk(ud){ const F=ud.flow; if(!F || !F.hol) return; const SY=HEAD_RY/HEAD_RX, SZ=HEAD_RZ/HEAD_RX, N=52;
   const og=tonyKeep('wibInk', ()=>{ const p=[], ix=[], H=F.hz.filter(h=>h[1]!==2), m=H.length;
@@ -99151,7 +99151,7 @@ function wibDress(g, K, X){
   ud.foot=4.4; ud.nose=5.4; ud.under=3.54;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.wib={ turnU:X.cel.uWbTurn, MT:X.cel.uWbMt.value, LU, TU, SU, RU, tam, sp, rings, arm, AU, hand:pr[0], ltip:pr[1], cone:pr[2], sc:{ on:false, bar:-1, barT:0, q:0.68, n:0, sec:null, b:0, t:new Float64Array(12), k:new Array(12).fill('') },
     sy:0, syV:0, sz:0, szV:0, sx:0, sxV:0, pf:0, pfV:0, nd:0, ndV:0, mx:0, mxV:0, my:0, myV:0, mz:0, mzV:0, tx:0, txV:0, ty:0, tyV:0, tz:0, tzV:0, st:0, stV:0, fl:0, flV:0, lv:0.6, lvV:0, pk:0, pkT:-9, mt:0,
-    e:0, eV:0, aS:-9, pCur:'rest', pTake:-9, spinT:-9, mute:-1e9, gst:'', hp:new T.Vector3(), ep:new T.Vector3(), ho:new T.Vector3(), eo:new T.Vector3(), rg:[-9,-9,-9], rs:[1,1,1], rd:[0.6,0.6,0.6], rgK:-1e9, rgB:null, phiP:0, up:0, cn:0, four:false, L:{lvl:0,ph:0,dim:0,wave:-1,sec:null} };
+    e:0, eV:0, aS:-9, pCur:'rest', pTake:-9, spinT:-9, mute:-1e9, gst:'', hp:new T.Vector3(), ep:new T.Vector3(), ho:new T.Vector3(), eo:new T.Vector3(), rg:[-9,-9,-9], rs:[1,1,1], rd:[0.6,0.6,0.6], rgK:-1e9, rgB:null, phiP:0, up:0, cn:0, L:{lvl:0,ph:0,dim:0,wave:-1,sec:null} };
   wibTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0 });
 }
 // a kick, x beats from it: the cone out ON it, then its own spring back
@@ -99162,8 +99162,8 @@ function wibTick(o, R, now, dt, S, C, q){
   const Bh=B+Kb, b4=((Bh%4)+4)%4, sc=P ? D.sc : wibSchedule(D, now);
   D.turnU.value=S.phi||0;
   // ---- what is coming up on his own record, in beats from it: the nearest drop, landing, pull up and HEY!
-  let dD=1e9, dR=1e9, dP=1e9, dH=1e9; const near=(a,b)=>Math.abs(a)<Math.abs(b)?a:b;
-  if(!P) for(let i=0;i<sc.n;i++){ const x=(nw-sc.t[i])/sc.q, k=sc.k[i]; if(x<-3.2 || x>(k==='P'?6.1:3)) continue; if(k==='D') dD=near(x,dD); else if(k==='R') dR=near(x,dR); else if(k==='P') dP=near(x,dP); else dH=near(x,dH); }
+  let dD=1e9, dR=1e9, dP=1e9, dH=1e9;
+  if(!P) for(let i=0;i<sc.n;i++){ const x=(nw-sc.t[i])/sc.q, k=sc.k[i]; if(x<-3.2 || x>(k==='P'?6.1:3)) continue; if(k==='D') dD=wibNear(x,dD); else if(k==='R') dR=wibNear(x,dR); else if(k==='P') dP=wibNear(x,dP); else dH=wibNear(x,dH); }
   // ---- a hit: the needle jumps. The tam goes round once, the locs fly, the system cuts out; it comes back in on the next one drop he is straight for
   if((E.takeT||-9)!==D.pTake){ D.pTake=E.takeT||-9; if(!P && now-D.pTake<0.2){ D.spinT=now; D.ndV+=5; D.flV+=9; D.mute=1e9; } }
   if(D.mute>1e8 && !q.spin && now-D.spinT>0.5) D.mute=Math.ceil((Bh-2)/4+0.02)*4+2;
@@ -99180,7 +99180,7 @@ function wibTick(o, R, now, dt, S, C, q){
   if(!P){ if(dD>=0 && dD<0.3) wibRing(D, now-dD*sc.q, 1.15); else if(dR>=0 && dR<0.3) wibRing(D, now-dR*sc.q, 0.8);
     if((win || (q.idle && Math.floor(Bh/4)%4===3)) && live && b4>=2 && b4<2.3) wibRing(D, now-(b4-2)/rate, win?1:0.6);
     if(boost){ const n=Math.floor(Bh*3); if(n!==D.rgB){ D.rgB=n; const i=((n%3)+3)%3; D.rg[i]=now; D.rs[i]=0.62; D.rd[i]=0.42; } } }
-  { const a=D.RU.uRa.value, s=D.RU.uRs.value, x=[0,0,0]; let on=false; for(let i=0;i<3;i++){ let t=P ? (cur==='boost'||cur==='win' ? 0.62-0.22*i : 2) : (now-D.rg[i])/D.rd[i]; if(t<0||t>=1) t=2; else on=true; a.setComponent(i,t); s.setComponent(i,P?0.8:D.rs[i]); } D.rings.visible=on; }
+  { const a=D.RU.uRa.value, s=D.RU.uRs.value; let on=false; for(let i=0;i<3;i++){ let t=P ? (cur==='boost'||cur==='win' ? 0.62-0.22*i : 2) : (now-D.rg[i])/D.rd[i]; if(t<0||t>=1) t=2; else on=true; a.setComponent(i,t); s.setComponent(i,P?0.8:D.rs[i]); } D.rings.visible=on; }
   // ---- THE METER: how loud he is (his record's sections, a record's own light score, or a steady level), climbing with the kick; the top lamp hangs
   let lvl=0.8; if(own) lvl=WIB_REC[sc.sec]||0.8; else if(h && h.song && typeof h.song.lights==='function'){ const L=h.song.lights(Math.floor((B+Kb)/4),b4,D.L); if(L && L.lvl===L.lvl) lvl=Math.max(0.35,Math.min(1.1,0.45+0.6*L.lvl))*(1-0.7*(L.dim||0)); }
   if(boost||win) lvl=Math.max(lvl,1.15);
@@ -99202,14 +99202,14 @@ function wibTick(o, R, now, dt, S, C, q){
     if(dH>-0.8 && dH<0.9){ const y=dH<0 ? Math.pow(wibE((dH+0.8)/0.8),1.5) : big ? 1 : 1-wibE((dH-0.15)/0.7); u=Math.max(u,y); if(dH>=0 && big) u=Math.max(u,1-0.12*wibE(dH/0.6)); }
     D.up=u*(1-c); hand=_wibH; elbow=_wibEl; for(let i=0;i<3;i++){ const lo=A.wave[i]*0.35+A.dn[i]*0.65, hi=lo+(A.up[i]-lo)*u, l2=A.waveE[i]*0.4+A.dnE[i]*0.6, h2=l2+(A.upE[i]-l2)*u; hand[i]=hi+(A.dn[i]-hi)*c; elbow[i]=h2+(A.dnE[i]-h2)*c; } }
   else if(free && dP>-0.8 && dP<2.3){ gst='pull'; on=dP<2.0; const u=ldClamp(dP/1.875,0,1), n=4*Math.pow(u,1.45), i=Math.min(3,Math.floor(n)), f=u>=1?1:n-i, pl=f<0.68 ? wibE(f/0.68) : 1, ha=f<0.68||u>=1 ? pl : 1-wibE((f-0.68)/0.32), a=dP<0 ? 0.75 : 0.75-1.35*ha; ry-=(i+pl)*Math.PI/2*(dP<0?0:1);
-    hand=_wibH; elbow=_wibEl; hand[0]=-4.55*Math.cos(a)+2.9; hand[1]=3.95; hand[2]=0.8+4.7*Math.sin(a); elbow[0]=-3.6; elbow[1]=1.4; elbow[2]=0.2+1.6*Math.sin(a); D.nd+=0; }
+    hand=_wibH; elbow=_wibEl; hand[0]=-4.55*Math.cos(a)+2.9; hand[1]=3.95; hand[2]=0.8+4.7*Math.sin(a); elbow[0]=-3.6; elbow[1]=1.4; elbow[2]=0.2+1.6*Math.sin(a); }
   else if(free && (now-D.aS<2.1 || win)){ gst='wave'; on=true; const w=Math.sin(Math.PI*Bh); hand=_wibH; elbow=_wibEl; hand[0]=A.wave[0]+0.85*w; hand[1]=A.wave[1]-0.25*Math.abs(w)+(win?0.7:0); hand[2]=A.wave[2]; for(let i=0;i<3;i++) elbow[i]=A.waveE[i]; }
   if(P && (cur==='wave'||cur==='pass'||cur==='win')){ on=true; hand=cur==='win'?A.up:A.wave; elbow=cur==='win'?A.upE:A.waveE; }
   if(hand){ if(gst!==D.gst && D.e>0.05){ D.ho.set(D.hp.x-hand[0],D.hp.y-hand[1],D.hp.z-hand[2]); D.eo.set(D.ep.x-elbow[0],D.ep.y-elbow[1],D.ep.z-elbow[2]); } else if(gst!==D.gst){ D.ho.set(0,0,0); D.eo.set(0,0,0); }   // (from one gesture into the next: what is left of the last fades out of it)
     const k=Math.exp(-dt*9); D.ho.multiplyScalar(k); D.eo.multiplyScalar(k); D.hp.set(hand[0]+D.ho.x,hand[1]+D.ho.y,hand[2]+D.ho.z); D.ep.set(elbow[0]+D.eo.x,elbow[1]+D.eo.y,elbow[2]+D.eo.z); D.gst=gst; }
   kitArmSpring(D, on, dt, P); if(!on && D.e<0.05) D.gst=''; D.arm.visible=D.e>0.02;
   _wibH2[0]=D.hp.x; _wibH2[1]=D.hp.y; _wibH2[2]=D.hp.z; _wibE2[0]=D.ep.x; _wibE2[1]=D.ep.y; _wibE2[2]=D.ep.z; kitArmPose(D.AU, D.e, _wibH2, _wibE2); D.hand.position.copy(D.AU.uA2.value);
-  { const t=D.tam, r=WIB_TAM.r; t.position.set(...WIB_TAM.p); t.rotation.set(r[0]+D.nd, ry, r[2]); D.TU.uSag.value.set(D.sx, 0.55*D.sy, D.sz, P?0:ldClamp(-0.11*D.sy,-0.1,0.2)); }
+  { const t=D.tam, r=WIB_TAM.r, p=WIB_TAM.p; t.position.set(p[0],p[1],p[2]); t.rotation.set(r[0]+D.nd, ry, r[2]); D.TU.uSag.value.set(D.sx, 0.55*D.sy, D.sz, P?0:ldClamp(-0.11*D.sy,-0.1,0.2)); }
   // ---- THE LOCS: the middle on one spring, the tips on another after it. They sway to every other beat, swing out of a turn, stream back with speed
   { const pv=dt>0 ? ldClamp(((S.phi||0)-D.phiP)/dt,-12,12) : 0; D.phiP=S.phi||0; const sw=P||!live ? 0 : (0.42+0.3*(S.dance||0)+0.12*(q.idle?1:0))*Math.sin(Math.PI*Bh/2)*(lost?0.3:1);
     dbSpring(D,'mx','mxV', sw+3.2*(S.ty||0)-0.1*pv, 6.5, 0.45, dt); dbSpring(D,'tx','txV', 1.5*D.mx, 5.2, 0.36, dt);
