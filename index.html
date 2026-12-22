@@ -68060,7 +68060,7 @@ const BD_NX=24, BD_NY=3840;      // (six beads to a square each way, 640 squares
 function bdRoadMat(){
   const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU),
     vertexShader:`attribute vec2 aG; attribute vec3 aX, aT, aN; attribute float aK; varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; ${BD_LIGHT}
-      void main(){ vG=aG; vec3 D=cameraPosition-position; vV=vec3(dot(D,aX),dot(D,aT),dot(D,aN)); vS=vec3(dot(uKeyD,aX),dot(uKeyD,aT),dot(uKeyD,aN)); vR=vec3(dot(uRimD,aX),dot(uRimD,aT),dot(uRimD,aN)); vE=bdLight(position,aN); vec4 e=viewMatrix*vec4(position,1.0); vF=vec2(smoothstep(uFogR.x,uFogR.y,-e.z),aK); gl_Position=projectionMatrix*e; }`,
+      void main(){ vG=aG; vec3 D=cameraPosition-position; vV=vec3(dot(D,aX),dot(D,aT),dot(D,aN)); vS=vec3(dot(uKeyD,aX),dot(uKeyD,aT),dot(uKeyD,aN)); vR=vec3(dot(uRimD,aX),dot(uRimD,aT),dot(uRimD,aN)); vE=bdLight(position,aN)-(aK<0.5?0.58:0.0)*bdBoxes(position,aN); vec4 e=viewMatrix*vec4(position,1.0); vF=vec2(smoothstep(uFogR.x,uFogR.y,-e.z),aK); gl_Position=projectionMatrix*e; }`,
     fragmentShader:`varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; uniform vec3 uKeyC, uRimC, uFogC;
       ${BD_LIB}
       const vec3 P0=vec3(0.957,0.886,0.918), P1=vec3(0.910,0.659,0.784), PE=vec3(0.878,0.129,0.498), PY=vec3(0.949,0.761,0.188);
@@ -68075,7 +68075,7 @@ function bdRoadMat(){
         if(L<1.0){ vec3 a=rd?bdPaint(id+0.5):vec3(0.0); if(rd){ float y=smoothstep(2.0,5.0,fw.y); a=dec(mix(a,id.x<2.0||id.x>21.0?PE:vec3(0.93,0.77,0.83),y)); vec2 h=h22(id+17.0); a=mix(a,bdBatch(a,h),max(gx,gy)*(1.0-y)); c=a*(vE*0.80+uKeyC*(0.12+0.68*max(0.0,vS.z)))*(1.0-0.30*gx*smoothstep(0.30,0.5,abs(f.x)))*(1.0-0.30*gy*smoothstep(0.30,0.5,abs(f.y)))*0.86; }
           else { vec4 q=bdLay(id); a=mix(pl*1.35,q.rgb,q.w*0.8*(1.0-smoothstep(1.0,2.5,fw.y))); c=a*(vE+uKeyC*0.8*max(0.0,vS.z)); } }
         if(L>0.0) c=mix(c,bdBoard(p,V,vS,vR,vE,pl,rd?1.0:0.0),L);
-        if(rd){ float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(vec3(l),c,1.18)*1.08/(1.0+0.46*l); } else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
+        if(rd){ float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(vec3(l),c,1.22)*1.02/(1.0+0.62*l); } else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
         gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF.x),1.0);
         #include <encodings_fragment>
       }` });
