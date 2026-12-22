@@ -14,7 +14,9 @@
     // the natures of the story's people (the birds, the Don's family, the pawnbroker and Mr. Finch have theirs in g_drives.js)
     const natures={mac:{e:9,lt:'ISFP',own:[0,0,0,0,0,0,0,.15]},dee:{e:2,lt:'ESFJ',own:[0,0,.1,0,0,0,0,.15]},wren:{e:2,lt:'ENFJ',own:[0,0,0,0,.1,0,0,.1]},robin:{e:7,lt:'ENFP',own:[0,0,.1,0,.05,0,0,.1]},
       walter:{e:3,lt:'ESTJ',own:[0,.05,.05,0,0,.05,0,.05]},guide:{e:7,lt:'ENTP',own:[0,0,0,0,.1,0,0,0]},host:{e:2,lt:'ESFJ',own:[0,0,.05,0,0,0,.05,.05]},keeper:{e:5,lt:'ISTJ',own:[0,0,0,0,.05,.1,.1,0]},
-      barker:{e:7,lt:'ESFP',own:[0,.1,0,0,0,0,0,0]},clerk:{e:1,lt:'ISTJ',own:[0,0,-.1,.05,0,.15,.1,-.05]},agent:{e:8,lt:'ESTJ',own:[0,0,-.1,.25,0,0,.1,-.1]},boy:{e:7,lt:'ESFP',own:[0,.1,0,0,.1,0,0,0]}};
+      barker:{e:7,lt:'ESFP',own:[0,.1,0,0,0,0,0,0]},clerk:{e:1,lt:'ISTJ',own:[0,0,-.1,.05,0,.15,.1,-.05]},agent:{e:8,lt:'ESTJ',own:[0,0,-.1,.25,0,0,.1,-.1]},boy:{e:7,lt:'ESFP',own:[0,.1,0,0,.1,0,0,0]},
+      // (of the two pigeons one has seen it all and one has not; the hired hands are young and out for a lark)
+      pgn_a:{e:9,lt:'ISTP',own:[0,0,-.05,.05,-.1,0,0,0]},pgn_b:{e:7,lt:'ISFP',own:[.05,.05,.1,0,.1,-.1,0,.05]},crew:{e:7,lt:'ESTP',own:[0,.1,0,.05,.05,.1,0,0]}};
     // (the two birds are recorded as they are to sound: little is done to them)
     const ways={tony:{grain:0,husk:0,creak:0,rest:.8,tune:0},vinny:{grain:.1,husk:.05,creak:.12,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
                 augie:{grain:.16,husk:.06,creak:.18,rest:1.1,tune:2},skuaboss:{grain:.62,creak:.3,rest:1.05,tune:-1},crew:{grain:.05,rest:.8,tune:1},pgn_a:{grain:.2,creak:.12,rest:1,tune:-1},pgn_b:{grain:.08,husk:.04,rest:.85,tune:2},

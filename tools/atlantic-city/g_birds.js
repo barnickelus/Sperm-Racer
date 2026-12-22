@@ -81,7 +81,7 @@
   function birdSizeUp(q, B, own){ const line=birdSizes(q, B, own); if(!line) return null; const O=W.birds.find(b=>b!==B), L=[[birdK(B), line]];
     if(O && Math.random()<0.72){ L.push([birdK(O), FRESH.said(FRESH.pick(RIPOSTE[O.gull ? 'g' : 'v']))]); if(Math.random()<0.26) L.push([birdK(B), FRESH.said(FRESH.pick(LASTWORD[B.gull ? 'g' : 'v']))]); }
     BT.seen.push(q.speakerId); if(BT.seen.length>40) BT.seen.shift(); return L; }
-  function birdsTick(dt){ const B=me(), O=mate(); if(!B || !O) return;
+  function chatterTick(dt){ const B=me(), O=mate(); if(!B || !O) return;
     if(BT.play) birdsPlay(dt); birdMark(); if(BT.play || CHAT.play) return;
     const D=W.don, F=W.finch, free=W.on && !W.cover && !GATE.ph && !IN.room && !IN.talk && !IN.ph && !TL.talk && !TL.panel && !(D && D.talk) && !(F && (F.talk || F.panel)) && !(D && D.sal && D.sal.mode==='out') && !(W.trade && W.trade.chase);
     if(!free || Math.hypot(B.r.x-O.r.x, B.r.y-O.r.y, B.r.z-O.r.z)>300) return;

@@ -85,7 +85,7 @@
     body.add(bdMesh(o.body, {neck:[ny,o.at[0]-1.5,nz,o.chest||0], uNk, ink:o.ink}));
     head.add(bdMesh(o.head, {ink:o.ink}));
     const M={root, body, neck, head, uNk, jaw:null, lids:[], brows:[], fold:[], open:[], P:o, hd:0, x:0, y:0, z:0,
-      a:{ yaw:0, pit:0, roll:0, ty:0, tp:0, sacT:0, blT:1+3*Math.random(), bl:0, lid:o.lid||0, gT:0, g:null, gk:[0,0], wk:[0,0], pose:[[0,0,0,0],[0,0,0,0]], act:null, actT:2+5*Math.random(), at:0, sw:0, seed:Math.random()*99, jaw:0, puff:0, fly:0, brow:0, bt:0 } };
+      a:{ yaw:0, pit:0, roll:0, ty:0, tp:0, sacT:0, blT:1+3*Math.random(), bl:0, lid:o.lid||0, gT:0, g:null, gk:[0,0], wk:[0,0], pose:[[0,0,0,0],[0,0,0,0]], act:null, actT:2+5*Math.random(), at:0, sw:0, seed:Math.random()*99, jaw:0, puff:0, fly:0, brow:0, bt:0, beat:0, tr:0 } };
     if(o.jaw){ const j=new T.Group(); j.position.set(...o.jaw.at); j.add(bdMesh(o.jaw.parts,{ink:o.ink})); head.add(j); M.jaw=j; }
     if(o.eye) for(const s of [-1,1]){ const E=o.eye, g=new T.Group(), d=new T.Vector3(s*E.dir[0],E.dir[1],E.dir[2]).normalize(); g.position.set(s*E.x,E.y,E.z); g.lookAt(d.clone().add(g.position)); 
       const l=new T.Group(); l.add(bdMesh([[new T.SphereGeometry(E.r*1.13,10,5,0,Math.PI*2,0,Math.PI/2), null, E.lid]], {ink:0.5})); g.add(l); head.add(g); M.lids.push(l);

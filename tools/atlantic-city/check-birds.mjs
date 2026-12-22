@@ -28,5 +28,16 @@ rule('No line of theirs is longer than four lines of a bubble: 112 letters.', L.
 { const store={}; let now=0; const F=new Function('localStorage','setTimeout','clearTimeout','performance',read('g_fresh.js')+';return FRESH')({getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v;}},f=>0,()=>0,{now:()=>now});
   const all=Array.from({length:12},(_,i)=>'line '+i), got=[]; for(let i=0;i<24;i++){ const s=F.pick(all); F.said(s); got.push(s); now+=1000; }
   rule('Nothing is said a second time until everything there is to say has been said once.', new Set(got.slice(0,12)).size===12, got.join(',')); }
+// ---- the Don's family and the pigeons, moved for a minute with nothing drawn: every number that places a part of them stays a number
+{ const src=read('g3a_flock.js'), i=src.indexOf('  const BD_G=');
+  const end=(k=>{ let d=0,n=src.indexOf('{',src.indexOf(')',k)); for(;;n++){ if(src[n]==='{') d++; else if(src[n]==='}' && !--d) return n+1; } })(src.indexOf('function bdTick'));
+  const seed=src.slice(src.indexOf('a:{ yaw:0')+2, src.indexOf(' };',src.indexOf('a:{ yaw:0')));
+  const W={t:0}, sp={expression:()=>sp.ex, ex:null}; const {bdTick,fresh}=new Function('W','acSpeech','clamp','wrapA',src.slice(i,end)+'\nreturn {bdTick,fresh:(o={})=>('+seed+')};')(W,sp,(x,a,b)=>Math.max(a,Math.min(b,x)),x=>Math.atan2(Math.sin(x),Math.cos(x)));
+  const lost=[]; for(const kind of ['pelican','cormorant','pigeon','skua']) for(let life=0;life<12;life++){ let who=''; const V=n=>({x:0,y:0,z:0,set(...v){ if(!v.every(Number.isFinite)) who=who||n; [this.x,this.y,this.z]=v; }}), N=n=>({position:V(n),rotation:V(n),scale:V(n),visible:true,userData:{s:1}});
+    const M={root:N('root'),body:N('body'),neck:N('neck'),head:N('head'),uNk:V('neck’s bend'),jaw:N('beak'),lids:[N('lid')],brows:[N('brow')],legs:[N('leg'),N('leg')],fold:[N('folded wing'),N('folded wing')],open:[{sh:N('wing'),wr:N('hand'),s:-1},{sh:N('wing'),wr:N('hand'),s:1}],P:{kind,slow:kind==='pelican'?1:0.2,leg:{y:5},angry:life%3===0},a:fresh({})};
+    for(let k=0;k<1500 && !who;k++){ const u=(k+life*37)%300; W.t+=0.04; sp.ex=u<90 && life%2 ? {jaw:Math.abs(Math.sin(k)),wide:0,round:0,head:0.02} : null;
+      bdTick(M,0.04,{at:u<200?[30,20,10]:null,bank:'don',talking:u<90,listening:u>120&&u<160,fly:u>240?1:0,dry:u>200&&u<230,angry:u>60&&u<80}); if(!who) for(const [n,v] of Object.entries(M.a)) if(typeof v==='number' && !Number.isFinite(v)) who='“'+n+'”'; }
+    if(who) lost.push(kind+': '+who); }
+  rule('The Don, his family and the pigeons keep their heads, wings and feet whatever they do: talking, listening, flying, drying, angry.', !lost.length, [...new Set(lost)].join(' / ')); }
 if(process.argv.includes('--rules')) rules.forEach(r=>console.log('  '+r));
 console.log(rules.length+' rules hold; '+L.length+' takes of the birds, '+P.length+' of people’s conversations');

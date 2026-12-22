@@ -259,7 +259,7 @@
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); chatterTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
@@ -306,7 +306,9 @@
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
     get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), shimmer:+HEAT.k.toFixed(2), stoop:+LUX.wp.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
-    get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
+    get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me(), drawn:b.o.visible ? b.o.position.toArray().map(v=>+v.toFixed(1)) : null})); },
+    // (parts whose place has become no number at all: such a part is not drawn, and nothing says so)
+    get broken(){ const o=[]; if(W.root) W.root.traverse(q=>{ if(!q.matrixWorld.elements.every(Number.isFinite)) o.push(q.name||(q.parent&&q.parent.name)||q.type); }); return o; }, get year(){ return W.era; },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },
     get badShaders(){ const gl=renderer.getContext(), o=[]; for(const p of (renderer.info.programs||[])){ if(gl.getProgramParameter(p.program, gl.LINK_STATUS)) continue;
       const lg=sh=>{ if(!sh) return ''; const L=gl.getShaderInfoLog(sh)||''; const m=/ERROR: \d+:(\d+)/.exec(L); if(!m) return L.slice(0,300); const src=gl.getShaderSource(sh).split('\n'), n=+m[1];
