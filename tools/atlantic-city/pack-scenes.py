@@ -12,6 +12,12 @@ take and a woman's unless the line is marked for one of them.
       packs the recorded takes (each DIR holds jobs.json and the MP3s) into
       ac-voices/<bank>-<first eight of its sha256>.bin and adds them to the table
 
+  --want FILE   the lines are not those of g_scene_lines.js but a list of
+      {"bank","text","how"}, such as bird-lines.mjs writes for Tony and Vinny
+
+  --again BANK  (both steps) every line that voice has is recorded anew, not only
+      what is missing; packing throws its old packs away
+
 Standard library only. Run check-voices.mjs and check-scenes.mjs afterwards.
 """
 import argparse, hashlib, json, pathlib, re, sys
@@ -46,18 +52,61 @@ def takes():
     return out
 
 
+ACCENT = {'tony': 'thick', 'vinny': 'jersey'}
+PACE = {'tony': {'size': 1.07, 'back': 1.09, 'self': 1.03, 'talk': 1.06, 'one': 1.10}, 'vinny': {'size': .97, 'back': .98, 'self': .93, 'talk': .97, 'one': 1.0}}
+
+
+def pace(bank, text, how):
+    """How fast a bird says a line: by what kind of line it is, a shout quicker, and no two quite alike."""
+    if bank not in PACE:
+        return None
+    k = int(hashlib.sha256(text.encode()).hexdigest()[:4], 16) / 65535
+    return round(PACE[bank][how or 'talk'] * (.965 + .07 * k) * (1.03 if '!' in text else 1), 3)
+
+
+ONES = ' one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+TENS = {2: 'twenty', 3: 'thirty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
+NAMES = {'Sousa': 'Sooza', 'Gehrig': 'Gairig', 'LeMond': 'le mahnd', 'Popeye': 'Pop-eye', 'Isham': 'Eyeshum', 'Batdance': 'Bat dance', 'Absecon': 'Abseekon', 'Hoboken': 'Hoe-boken'}
+
+
+def said(text):
+    """The line as it is given to the voice: years as people say them, and names it would get wrong spelled as they sound."""
+    two = lambda n: ONES[n] if n < 20 else TENS[n // 10] + ('-' + ONES[n % 10] if n % 10 else '')
+    text = re.sub(r'\b(18|19|20)([1-9]\d)\b', lambda m: two(int(m.group(1))) + ' ' + two(int(m.group(2))), text)
+    text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
+    text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
+    return re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text).replace('’', "'")
+
+
+def rate(text):
+    """How fast a person in a conversation says a line: an exclamation quicker, a few short words slower, and no two quite alike."""
+    k = int(hashlib.sha256(text.encode()).hexdigest()[:4], 16) / 65535
+    return round((.955 + .09 * k) * (1.045 if '!' in text else 1) * (.94 if len(text) < 22 and '!' not in text else 1), 3)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('what', choices=['jobs', 'pack'])
     ap.add_argument('--out', default='jobs.json')
     ap.add_argument('--parts', type=int, default=1)
     ap.add_argument('--takes', nargs='*', default=[])
+    ap.add_argument('--want')
+    ap.add_argument('--again')
     a = ap.parse_args()
     table_path = VOICES / 'cast-v2.json'
     table = json.loads(table_path.read_text(encoding='utf-8'))
-    want = [(bank, text) for bank, text in takes() if text not in table.get(bank, {})]
+    asked = [(w['bank'], w['text']) for w in json.load(open(a.want, encoding='utf-8'))] if a.want else takes()
+    how = {(w['bank'], w['text']): w.get('how') for w in json.load(open(a.want, encoding='utf-8'))} if a.want else {}
+    old = set()
+    if a.again:
+        asked += [(a.again, text) for text in table[a.again] if (a.again, text) not in how]
+        old = {c[0] for c in table[a.again].values()} - {c[0] for b in table if b != a.again for c in table[b].values()}
+        table[a.again] = {}
+    want = [(bank, text) for bank, text in asked if text not in table.get(bank, {})]
+    for bank, _ in want:
+        table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'us', 'lean': 0, 'speed': None, 'text': text, 'say': text.replace('’', "'")}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': ACCENT.get(bank, 'us'), 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out
@@ -65,7 +114,7 @@ def main():
                 json.dump(jobs[k::a.parts], open('%s-%d.json' % (stem, k), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         else:
             json.dump(jobs, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print(len(jobs), 'takes to record,', len(takes()) - len(want), 'already there')
+        print(len(jobs), 'takes to record,', len(asked) - len(want), 'already there')
         return
     made = {}
     for d in map(pathlib.Path, a.takes):
@@ -103,6 +152,8 @@ def main():
             if len(buf) >= PACK:
                 close()
         close()
+    for name in old - {c[0] for lines in table.values() for c in lines.values()}:
+        (VOICES / (name + '.bin')).unlink()
     table_path.write_text(json.dumps(table, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(added, 'takes in', packs, 'packs added to', table_path.name)
 

@@ -102,8 +102,8 @@
     W.sights.portal=W.sights.nportal=W.sights.yportal=W.sights.junction=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); }catch(_){} hudSights();
     let n=0; try{ n=+localStorage.getItem('acw_junction')||0; localStorage.setItem('acw_junction', String(n+1)); }catch(_){}
     if(!n){ toast('★ The Junction', 'The old drainpipe comes out in a chamber under the boards, and pipes come in from every side. Each one has a year over it.');
-      setTimeout(()=>{ if(IN.room===R) say(me(), me().gull ? 'Vin... there’s more than one pipe.' : 'Tony. Read the plates. Every pipe’s a different year.', 3.2); }, 1600);
-      setTimeout(()=>{ const O=mate(); if(IN.room===R && O) say(O, O.gull ? 'Nineteen eighty-nine? What happens in ’89?' : 'Eighty-nine, Tony. The casinos. Let’s go see.', 3.2); }, 5200); }
+      setTimeout(()=>{ if(IN.room===R) say(me(), birdOne(me(),'pipes'), 3.2); }, 1600);
+      setTimeout(()=>{ const O=mate(); if(IN.room===R && O) say(O, birdOne(O,'pipes2'), 3.2); }, 5200); }
   }
   // the town put back (still the year they left: travel builds the next one) and the room put away
   function junctionLeave(){

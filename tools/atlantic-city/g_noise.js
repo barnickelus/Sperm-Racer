@@ -82,17 +82,19 @@ const acPlace=(()=>{
     const D=taps.map(([s,pan])=>{ const d=ctx.createDelay(.4); d.delayTime.value=s; f.connect(d); d.connect(noiPan(ctx,o,pan)); return d; });
     // (each tap feeds the other, a little weaker each time round)
     D.forEach((d,k)=>{ const g=ctx.createGain(); g.gain.value=back; d.connect(g); g.connect(D[(k+1)%D.length]); }); return {i,o}; }
-  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.017,-.4],[.029,.45],[.043,-.1]],.56,2700)}; E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); }catch(e){ E=null; } }
+  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.0231,-.4],[.0371,.45],[.0533,-.15],[.0717,.2]],.44,2300)};   // (nearer returns than these, under about 20 ms, are a bare closet, whatever the place)
+    E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); E.say=actx.createGain(); E.say.gain.value=.6; E.say.connect(E.in); }catch(e){ E=null; } }
   function tick(t){ init(); if(!E || t<due) return; due=t+.25; const r=acEar.ok ? acEar : me().r; let s=0, n=0;
     if(IN.ph || GATE.ph) n=1; else if(IN.room) n=NOI_ROOM[IN.room.id]??.4;
     else { const x=r.x, z=r.z, y=r.y;
-      const P=y<MAP.DECK_Y+22 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.5*clamp(1-P[3]/110,0,1);   // (low down beside the piles)
+      const P=y<MAP.DECK_Y-4 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.22*clamp(1-P[3]/26,0,1);   // (in among the piles, not on the open sand beside them: that strip had an indoor sound)
       // (how many of eight ways a wall stands within a street's width: an avenue has three to five, the boards one or two, the sand none)
       let c=0; for(let k=0;k<8;k++){ const a=k*.7854; for(const d of [70,130,200]) if(hfAt(x+Math.sin(a)*d,z+Math.cos(a)*d)>y+36){ c++; break; } } s=clamp((c-1.2)/3,0,1); }
-    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.36*street,t,.2); E.near.i.gain.setTargetAtTime(.34*near,t,.15);
+    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.22*street,t,.2); E.near.i.gain.setTargetAtTime(.28*near,t,.15);
     loud=IN.room||IN.ph||GATE.ph ? 0 : clamp(.62*Math.sqrt(Math.max(0,WX.rain))+.35*clamp((WX.wind-.8)/.7,0,1)+.55*acAir.road+.22*acAir.crowd,0,1); }
   // (node: whatever is heard at full strength; when it is disconnected this goes with it)
-  return {tick, send(node){ init(); if(E) node.connect(E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
+  // (voice: someone speaking to the ear is heard more straight than thrown back)
+  return {tick, send(node,voice){ init(); if(E) node.connect(voice ? E.say : E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
     get loud(){ return loud; }, get status(){ return {street:+street.toFixed(2), close:+near.toFixed(2), loud:+loud.toFixed(2)}; }};
 })();
 
@@ -115,7 +117,7 @@ const acNoise=(()=>{
     {id:'creak', of:'the timbers of the piers and the boards', at:r=>piles(r), when:()=>.5+.5*wind(), every:[4,11], R:300, lv:.12, go:(d,t,l,p)=>noiCreak(actx,d,t,l,p)},
     {id:'drip', of:'the wet boards, dripping through', at:r=>A.wet>.05 ? piles(r) : [], when:()=>1, every:[.6,2], R:190, lv:.08, go:(d,t,l,p)=>noiDrip(actx,d,t,l,p)},
     {id:'sparrow', of:'the steeples and the shop fronts', at:()=>[...(W.steeples||[]).map(s=>[s[0],MAP.TOWN_Y+90,s[2]]),...lots().filter((_,i)=>i%4===0)], when:h=>dry()*(day(5,9,h)+.35*day(9,18.5,h)), every:[3,10], R:420, lv:.04, go:(d,t,l,p)=>noiSparrow(actx,d,t,l,p)},
-    {id:'pigeon', of:'the ledges over the shops', at:()=>lots().filter((_,i)=>i%5===2).map(p=>[p[0],p[1]+70,p[2]]), when:h=>dry()*day(6,19,h), every:[8,22], R:260, lv:.06, go:(d,t,l,p)=>noiCoo(actx,d,t,l,p)},
+    {id:'pigeon', of:'the ledges over the shops, and the flocks on the boards', at:()=>[...lots().filter((_,i)=>i%5===2).map(p=>[p[0],p[1]+70,p[2]]), ...PGN.flocks.filter(f=>!f.up).map(f=>[f.x,f.y+8,f.z])], when:h=>dry()*day(6,19,h), every:[8,22], R:260, lv:.06, go:(d,t,l,p)=>noiCoo(actx,d,t,l,p)},
     {id:'train', of:'the train on the meadows', at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:h=>day(5,24,h), every:[30,65], R:9000, lv:.3, far:true, go:(d,t,l,p,c)=>noiTrain(actx,d,A.nb,t,l,p,old(),c)},
     {id:'chuff', of:'the train on the meadows', eras:['1927','1929'], at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:()=>1, every:[2.2,2.2], R:1500, lv:.3, go:(d,t,l,p)=>noiChuff(actx,d,A.nb,t,l,p,8)},
     {id:'gong', of:'the trolleys, pulling away', eras:['1927','1929'], at:()=>(W.trolleys||[]).filter(t=>t.v>1 && t.v<32).map(t=>[t.px,MAP.TOWN_Y+20,t.pz]), when:()=>1, every:[3,6], R:1100, lv:.07, go:(d,t,l,p)=>{ const o=noiPan(actx,d,p); for(const k of [0,.24]) noiStrike(actx,o,t+k,690,l,[[1,1,.9],[2.4,.6,.4],[3.9,.3,.15]]); }},

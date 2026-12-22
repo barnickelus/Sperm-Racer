@@ -7,12 +7,84 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, third round: voices that are heard, out of doors, and a thicker Tony
+
+Done (put live on 2026-12-22 on his "Yes put live"; the racing game's Stacey course on main was merged in first)
+- He could not hear Tony, Vinny, the Don or the crew, and what he heard sounded like "a small empty room", a character's thoughts in a
+  film. Six causes, all in `VOICES.md`, "A voice in the open air". The likeliest for the silence: his iPad kept the list of recordings
+  of the version before (same symptom in a test with the old list; not provable without the iPad).
+- **Editions.** `build.py` names each build (`ac-edition.json`, the small print on the card). An old page fetches the new one by itself on opening,
+  or offers it on the card. Change `DAY` in `build.py` with each round. Commit `ac-edition.json` with the page.
+- **Tony** has a new blend and a thicker accent (`thick()` in `make-voices.py`), 613 lines recorded again; `pack-scenes.py --again BANK`
+  replaces a whole voice. 433 missing takes of what people say to a bird were recorded (`mind-lines.mjs`).
+- Loudness as a tablet's speaker gives it (400 Hz to 7 kHz, in a test browser): Tony, Vinny and the pigeons mostly 10 to 18 dB over the
+  boardwalk's noise; the Don's table about 20 over on its quiet roof.
+
+Learned
+- Counting a line as "played" says nothing of whether it can be heard. Measure the level against the rest, in the band a tablet plays,
+  and test with a browser that holds yesterday's files.
+- A browser may keep any file with a fixed name. Whatever the page fetches and we may change needs its edition in the address
+  (the packs have theirs in their names).
+
+Open
+- Does he hear them now, on the iPad? Is Tony's accent right, or too thick? Vinny's is as it was.
+- The Don and his family live only in 1927 and 1929 and are heard within about 240 units of the roof table: does he know where to look?
+- His reference pictures have still not arrived; the question about the 1927 and 1929 accent (everyone, or the well-to-do) is open.
+
+## 2026-12-22, second round: real days and a surf, the birds from today, the Don's family, talk that does not run out
+
+Done (live on 2026-12-22 as b3b3246, on his "Yes put on main"; the racing game's new work on main was merged in first. The live page
+matched the build and opened in all four years with both birds in place, voices heard and no errors)
+- The steward asked for real weather and surf (he sent the state archive's climate page), surf in the talk, better secondary
+  birds, talk that does not repeat, voices for Tony and Vinny as birds of today, and more work on people and the city. He also
+  sent reference pictures for the figures and a line like Alphonse Mucha's: **the pictures never arrived** (asked again).
+- **Real days** (`make_almanac.py`, `g_almanac.js`, `g_almanacdata.js`, `g_surf.js`): each day in the game is one that was, with its
+  weather from the station and airport and its surf from a buoy (borrowed for 1927 and 1929; `HISTORY.md`, "Real days"). Waves
+  break, riders ride them in 1989 and today, and people, birds and noise all follow the sea.
+- **Tony and Vinny** (`g_birds.js`, `g_birds_lines.js`): from today, voices of their own, 1,181 recorded lines. They read the person
+  in front of them (what he is doing, his nature) and a gold mark shows whom they mean.
+- **The Don, Nicky, Sal, Augie, the Captain, the hired birds and the pigeons** (`g3a_flock.js`, `g_flock.js`, `g_flock_lines.js`): new bodies with
+  feathers, heads, lids and wings that talk, and conversations of their own. In 1989 and today the Don is a statue.
+- **Talk** (`g_threads_lines.js`, `g_fresh.js`, `g_town_lines.js`): whole conversations by subject and year, and a memory that keeps
+  what has been heard from coming back while anything unheard is left. A listener's first hundred exchanges in a year bring back
+  at most four whole ones (counted by program). The town's news now goes by the day.
+- **People** (`e_people.js`, `e2_paint.js`): a flowing outline that swells and thins, drawn hair and folds, sloping shoulders, a hand to
+  the hat in a gust, eyes shaded, a look at the watch.
+- **The shore's own things** (`d5_shore.js`): `HISTORY.md`, "The shore's own things". Research records 756.
+- **The rolling chairs** (`d6_chairs.js`): made anew for each year from the records, with wheels that turn (`HISTORY.md`, "The rolling
+  chairs, by year"). The nearest six or ten are drawn whole, the rest plainly.
+- Voices: 11,975 takes in 642 packs (164 MB, about 15 KB fetched for a line). Checks 14, and a play test (below).
+
+Faults found, all in this round's own work and none of them ever live
+- **Tony and Vinny had vanished.** Their new talk was a function called `birdsTick`, and so was their flight. In one function a second
+  `function x` replaces the first without a word. It stood so for eight commits, passed every check, and came to light only when a
+  film was made for the steward. Now `check-names.mjs` reads the world as a strict block, where that is an error of grammar.
+- **The Don lost his head the first time he spoke**, and so would any of his family: one number was never given a first value, and
+  what is no number stays none. `check-birds.mjs` now moves each kind of bird through a minute of everything it does.
+- **The pigeons and hired hands were never heard**: recorded, but given no nature, and the engine is silent for whoever has none.
+  `check-voices.mjs` now asks for all four things a speaker needs.
+
+Learned
+- Thirteen checks held while the hero was missing. They read code; nobody had looked. `play-test.mjs` plays the page in all four
+  years: the bird is drawn where he is, flapping lifts him, the lens follows, no part is lost. Run it before showing anything.
+- Test scripts that set a bird's place by hand hide a broken flight. Press the keys.
+
+Cost (software drawing, touch settings, one view of the boards): 1927 live 692 ms, now 555; close by 696 and 585; beach 267 and 255.
+Today was not measured against live. The new gestures are worked out only within about sixty feet and cost nothing that can
+be told from noise. Not measured on a real tablet.
+
+Open
+- The reference pictures. Whether lamp shadows and light hold still on his iPad, and how smoothly it runs there.
+- Voices were checked by a recogniser and by numbers, not by ear. "Boss" as Nicky and Augie say it may be a little broad.
+- The accent for 1927 and 1929 (he was offered choices); parasols, fur collars, hat crowns.
+
 ## 2026-12-22: people who walk, voices with character, noises of the place, the avenues' corners
 
 Done
 - The steward asked: "Put live, then Keep enhancing and working out city details, npc prototype anatomical build and
   movements, with character voice enhancements. Work on environmental noises." The building-light fix went live first
-  (86c9efa). All of this is on the working branch and waits for his yes.
+  (86c9efa). He saw the pictures and sounds and said "Yes put on main"; this round went live on 2026-12-22 (94e1ed7, with
+  another session's racing-game previews merged in). The live page matched the build, started and spoke with no errors.
 - **People** (`e_people.js`): a walk worked out from the foot up, wrists and fingers, a back with a shape, ways of standing,
   age in the back and the step, walkers who walk round at the end of a beat (`VOICES.md`, "How the figure moves").
 - **Voices** (`voiceWay` and `voiceOver` in `g_voice_tone.js`; `ways` in `g_voice.js`): grain, husk, creak, pauses, a tune
@@ -25,7 +97,7 @@ Done
   tablet's settings: no page errors, no bad shaders.
 
 Faults found
-- **Live since 70993f7, and still live until this goes out:** the background thread that prepares lines was not sent the
+- **Live from 70993f7 until 94e1ed7:** the background thread that prepares lines was not sent the
   wider tune, the shake, the punch or the question's lift, so most players never heard them, though the steward had been
   told they were there. Now sent, and `check-voices.mjs` fails if thread and page differ.
 - Cars passed through one another, trolley poles stood in the roadway, and "A Steeple Top" could not be reached in 1927 or
@@ -41,10 +113,12 @@ Learned
 - In a vertex shader, work out only the limb the point is on.
 - A sheet made by calling the voice code on the page is not what a player hears; go through `voicePrepare`.
 - `check-*.mjs` compare with the built page: run `build.py` first or they stop with "Rebuild".
+- The live `index.html` never matches the repository's: publishing slims it (`tools/slim-page.mjs`). Compare main's copy instead.
+- Another session also pushes to main. Fetch it just before a push and merge what is new.
 
 Open
-- He has not seen or heard any of this yet, and has not said whether the lamp shadows and the building light now hold still
-  on his iPad.
+- He has not said whether the lamp shadows and the building light now hold still on his iPad, or what he thinks of the new
+  sounds and voices.
 - The noises and the voices' new ways were judged by numbers, not by ear.
 - The Don, Nicky and the other story birds have ways of their own now, but no listening sheet of them was made.
 

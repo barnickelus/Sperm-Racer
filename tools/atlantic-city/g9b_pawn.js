@@ -135,7 +135,7 @@
         ['npc','Welcome to Low Tide. Gold, coins, antiques. We buy, we sell.'], ['npc','...Birds. Sure. Why not.'],
         ['npc','Unless you got something old, sweetheart, I got nothing for you. Old money. Old gold.'],
         ['vinny','Old, she says. Tony, we know a whole year where everything’s old.'], ['tony','1927, Vin. Down the pipe. Every nickel there is a hundred years old.'] ]
-      : [ ['npc', anyOf(['Back again? Nothing old, nothing doing.','No old money, no deal, birds.','You two again. Empty-handed?'])], ['mate', anyOf(['Down the pipe, pal. Then we come back loaded.','We need old stuff, Tony. Old as the hills.'])] ];
+      : [ ['npc', anyOf(['Back again? Nothing old, nothing doing.','No old money, no deal, birds.','You two again. Empty-handed?'])], ['mate', bm('pawn1')] ];
     const S=[['npc', first ? 'Welcome to Low Ti... hold on. What’s that you got there?' : anyOf(['My favorite birds! What did you bring me?','Again? Where do you two FIND this stuff?'])], ['npc','Put it on the tray, honey. Let me get my loupe.']];
     if(has('dollar')) S.push(['npc','A Peace dollar. Not a scratch on it. That’s real silver.']);
     else if(has('quarter') || has('dime')) S.push(['npc','Silver! Dimes and quarters were real silver, all the way till 1964.']);
@@ -169,7 +169,7 @@
     burst(PWR.ox, 38, PWR.oz+PW.CZ-2, 0x7cae6a, 16, 34, 0.7, 3);
     if(n) sayAt(()=>[n.x, n.y+46, n.z], pl || anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
     toast(P.n===1 ? '★ Sold, to Low Tide Pawn' : 'Sold, to Low Tide Pawn', cash(c)+' in today’s money, for things from 1927.');
-    const B=me(); setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, B.gull ? anyOf(['A nickel for a buck fifty, Vin! We’re in business.','Vin. We gotta go back for more.']) : anyOf(['A hundred years of interest, Tony. And no bank.','Tony. I love the future.']), 3); }, 2600);
+    const B=me(); setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'pawn'), 3); }, 2600);
     pawnDraw(); }
 
   // ---------- the offers, on the screen ----------
@@ -218,9 +218,9 @@
     spoon:()=>[{g:new T.BoxGeometry(1.4,0.5,10), m:bwM(0,0.6,-2,1), c:0xdfe3e8}, {g:new T.SphereGeometry(1,10,6), m:bwM(0,0.8,4.6,2.8,0.7,3.6), c:0xeef0f2}, {g:new T.SphereGeometry(1.7,8,6), m:bwM(0,1.4,-7.4,1), c:0xdfe3e8}],
     record:()=>[{g:new T.BoxGeometry(13,0.5,13), m:bwM(0,0.3,0,1), c:0xf0e4c8}, {g:new T.CylinderGeometry(6.2,6.2,0.4,24), m:bwM(4,0.7,0,1), c:0x141016}, {g:new T.CylinderGeometry(2,2,0.45,12), m:bwM(4,0.8,0,1), c:0xc8203a}] };
   const KEEP_SAY={
-    spyglass:B=>B.gull ? 'A spyglass! Now I see the fish before they see me.' : 'Shiny AND old. My two favorite things.',
-    spoon:B=>B.gull ? 'A little spoon with an elephant on it. Classy.' : 'Silver. With an elephant. Somebody’s gonna want this.',
-    record:B=>B.gull ? 'A record! Ba-da-ba-dah!' : 'Music to my ears. And my wallet.' };
+    spyglass:B=>birdTxt(BIRD_STORY.glass, B),
+    spoon:B=>birdTxt(BIRD_STORY.spoon, B),
+    record:B=>birdTxt(BIRD_STORY.disc, B) };
   function keepMake(R){ R.keeps=[]; if(NOW()) return;
     for(const id of Object.keys(KEEPS)){ if(KEEPS[id].room!==R.id) continue; let p=null; try{ p=KEEP_SPOT[id](R); }catch(_){} if(!p) continue;
       const m=things(KEEP_LOOK[id](), 'keep'); m.position.set(p[0], p[1]+0.2, p[2]); m.rotation.y=p[3]||0; R.grp.add(m);

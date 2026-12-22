@@ -29,9 +29,7 @@
     town:['Jitney’s here!','Two bucks to the other end of town?','Anybody got a charger?','Is this the bus to the casino?','Green light, let’s go!','Another empty lot.','This block used to be all houses.'],
     chair:['Faster, buddy!','My grandma rode in one of these!','Is there a cup holder in this thing?'],
     bench:['Taking a break.','My feet!','Nice day, huh, bird?'],
-    night:['Look at all the lights!','Let’s hit the casino!','The wheel’s doing the rainbow thing!','Is the club open yet?','Fireworks tonight!'],
-    tonySelf:['Vin, everybody’s got a little TV in their hand!','A hundred years and still fries. Beautiful.','They knocked down the Gull, Vin. MY Gull. It’s a parking lot!','They never look up from them little screens.','Where’d all the hats go?','Half the shops on the boards got FOR LEASE signs.'],
-    vinnySelf:['Shiny stuff everywhere, Tony. Everywhere!','Tony, the buildings are made of mirrors!','This the future? Smells like fries.','Nobody wears a hat no more.','The Pelican’s still standing. The Don’d be proud.','The Heron’s all dark, Tony. Somebody lost a fortune.','Look at the empty lots, Tony. Somebody oughta buy ’em.'] };
+    night:['Look at all the lights!','Let’s hit the casino!','The wheel’s doing the rainbow thing!','Is the club open yet?','Fireworks tonight!'] };
 
   // ---------- the sights: 1927's, and today's ----------
   // (and the Junction, the chamber under the boards the pipe comes out in: in the journal of every year, g9c_junction)
@@ -63,7 +61,7 @@
     {id:'njitney', name:'A Jitney', test:B=>W.jitneys && W.jitneys.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<220 && B.r.y<300), note:'Little blue buses up and down Pacific Avenue, day and night. The trolley’s long gone.'},
     {id:'ncruise', name:'The Cruise Ship', test:B=>W.cruise && Math.hypot(W.cruise.x-B.r.x, 6600-B.r.z)<1200, note:'A floating hotel, bigger than the casinos.'},
     {id:'njets', name:'Jet Skis', test:B=>W.jets && W.jets.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<200 && B.r.y<200), note:'Loud, fast, and no fish anywhere near them.'},
-    {id:'nchair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairB && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'A hundred years, and they still push these along the boards.'},
+    {id:'nchair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'A hundred years, and they still push these along the boards.'},
     {id:'nselfie', name:'Your Picture Taken', test:B=>B.mode==='ground' && B.gk==='deck' && B.groundT>5, note:'Stand still on the boards and somebody takes your picture with a telephone.'},
     {id:'nnight', name:'The Strip at Night', test:B=>W.night>0.8 && B.r.y>420, note:'Glass towers lit floor by floor, crowns of colour, and the old Pelican glowing.'},
     {id:'nguard', name:'The Beach Patrol', test:B=>W.guards && W.guards.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<140 && B.r.y<s[1]+200), note:'Red suits, a tall chair and a rowboat. Some things never change.'},
@@ -118,42 +116,40 @@
   function personPartsNow(kind, F){
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
     const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04, T_M={sx:1,sz:.72,seg:10}, T_F={sx:1,sz:.76,seg:10};
-    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02});
+    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
-      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); neoTop(F,NEO_M,1,{belly:.08}); F.lim(1.76,2.02,33.98,33.4,0,0,0,15,{seg:8,nh:1});
+      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); neoTop(F,NEO_M,1,{belly:.08,ln:12});
       neoLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
       F.sph(1,0,26.3,-4.55,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5});                                    // a backpack, for some, and its straps
-      for(const s of [-1,1]) F.tor(3.72,.27,s*2.6,29.75,0,0,12,{ry:Math.PI/2,opt:6,ts:10}); }
+      for(const s of [-1,1]) F.sph(.42,s*2.75,32.35,.1,0,12,{sz:3.4,sy:.62,opt:6,w:6,h:4}); }
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
       const hood=kind==='nhood';
       F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
-      neoTop(F,[[4.7,17.6],[4.92,19.0],[4.62,24.4],[4.62,27.2],[5.0,31],[5.06,32.41],[2.98,33.49],[hood?2.05:1.8,33.9]],1,{sz:.75,amp:.03,dip:.12});
-      if(hood){ F.sections([[19.9,2.5,.3,3.36],[22.3,2.2,.3,3.3],[23.1,1.3,.3,3.26]],0,15,{arc:2,seg:6,nh:1});          // its pocket, its strings, the hood down
-        for(const s of [-1,1]) F.box(.17,2.7,.17,s*.6,30.9,3.86,0,7,{nh:1});
+      neoTop(F,[[4.7,17.6],[4.92,19.0],[4.62,24.4],[4.62,27.2],[5.0,31],[5.06,32.41],[2.98,33.49],[hood?2.05:1.8,33.9]],1,{sz:.75,amp:.03,dip:.12,ln:hood?16:17});
+      if(hood){                                                                                             // the hood, down
         F.sph(2.35,0,33.35,-2.05,0,1,{sx:1.25,sy:.62,sz:.82,w:8,h:5}); }
-      else { F.lim(1.72,2.3,34.35,32.95,0,0,0,1,{seg:8}); F.box(.2,14.6,.2,0,25.4,3.74,0,7,{nh:1}); }                  // its collar, its zip
+      else { F.lim(1.72,2.3,34.35,32.95,0,0,0,1,{seg:8}); }                                                       // its collar
       neoLimbs(F,false,hood?{leg:'long',loose:.85,gather:true,shoe:7,arm:'long',cuff:15}:{leg:'long',loose:.62,crease:true,shoe:7,arm:'long',cuff:15}); }
     else if(kind==='ntrunks'){                                                                               // board shorts, bare feet
-      F.lathe(NEO_M_BARE,0,0,T_M); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
+      F.lathe(NEO_M_BARE,0,0,{...T_M,ln:22}); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
       neoLimbs(F,false,{leg:11.6,loose:.7,arm:0}); }
     else if(kind==='ntank'){                                                                                 // a tank top, short shorts, sneakers
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,T_F); neoBust(F,1); neoScoop(F,true,true);
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{...T_F,ln:13}); neoBust(F,1,1,13);
       neoLimbs(F,true,{leg:16.9,loose:.12,shoe:7,arm:0}); }
     else if(kind==='nsun'){                                                                                  // a sundress to the knee, sandals
-      F.lathe(NEO_F,0,1,{...T_F,ln:6}); neoBust(F,1); neoScoop(F,true,true);
+      F.lathe(NEO_F,0,1,{...T_F,ln:14}); neoBust(F,1,1,14);
       F.drape(NEO_SKIRT(12.4,5.6),10,1);
       neoLimbs(F,true,{leg:0,shoe:'sandal',arm:0}); }
     else if(kind==='nleg'){                                                                                  // a fitted top, leggings to the ankle, sneakers; a bag across the body
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,T_F); neoBust(F,1); neoScoop(F,true,false);
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{...T_F,ln:15}); neoBust(F,1,1,15);
       neoLimbs(F,true,{leg:'long',loose:.04,shoe:7,arm:28.3});
-      F.box(.42,13.2,.3,0,26.6,3.05,0,12,{rz:-.5}); F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
+      F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
     else if(kind==='nsenw'){                                                                                 // slacks to the waist, a cardigan over a blouse; beads, for some
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:10,grow:1.07});
-      F.sections([[21.0,.75,.3,3.05],[26.2,.62,.3,2.32],[30.3,1.0,.32,3.0],[32.4,1.7,.4,3.2],[33.5,1.75,.5,1.95]],0,7,{arc:2,seg:6,nh:1});
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:12,grow:1.07,ln:18});
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
       neoLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
     else {                                                                                                   // a bikini, bare feet
-      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); F.lathe(NEO_F,0,0,T_F);
+      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); F.lathe(NEO_F,0,0,{...T_F,ln:23});
       F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); F.lathe(NEO_F,0,1,{y0:28.5,y1:30.9,open:true,sx:1,sz:.76,grow:1.04,seg:10}); neoBust(F,1,1.1);
       neoLimbs(F,true,{leg:0,arm:0}); }
     // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
@@ -483,7 +479,7 @@
     P_.box(L,x-17,x+17,y,y+14,z-15,z+15,0xd8d0c0,0); P_.box(L,x-19,x+19,y+14,y+16,z-17,z+17,0xc4bcae,0); winMesh(L,{name:'acw-plinth'});
     const D=makeDon(); bronze(D.root); D.jaw.rotation.x=0.12; D.root.position.set(x, y+16, z); D.root.rotation.y=0.05; add(D.root);
     hfDisc(x,z,9,y+16+40,1);
-    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDWALK',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
+    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDS',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
     pl.position.set(x, y+8, z+15.2); add(pl);
     W.statue=[x, y+30, z];
   }
@@ -589,11 +585,11 @@
       const lz=mz-24+Math.min(G.t,2.1)*28, oz=mz-46+Math.min(Math.max(0,G.t-0.25)*30,72), side=z=>sm(mz+8,mz+28,z)*24;
       crawlSet(B, px-side(lz), lz, Math.PI*sm(2.1,2.7,G.t), 1-sm(mz,mz+12,lz), G.t<2.1); if(O) crawlSet(O, px+side(oz)*0.8, oz, Math.PI*sm(2.4,2.95,G.t), 1-sm(mz,mz+12,oz), G.t<2.65);
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
-        if(Y89()){ toast('Atlantic City, 1989','The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), me().gull?'Vin. Look at the hair on these people.':'Tony, the whole town’s a slot machine!', 2.6); }, 2400); }
-        else if(NOW()){ toast('Atlantic City, today','A hundred years on. Same sea, same boards. The boom of the eighties is over: some casinos shut, some came down, and the town is half the size it was.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), me().gull?'Vinny... where’d all the hats go?':'Tony, the buildings are made of mirrors!', 2.6); }, 2400); }
+        if(Y89()){ toast('Atlantic City, 1989','The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), birdOne(me(),'in89'), 3); }, 2400); }
+        else if(NOW()){ toast('Atlantic City, today','Home. Same sea, same boards. The boom of the eighties is over: some casinos shut, some came down, and the town is half the size it was.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), birdOne(me(),'inNow'), 3.4); }, 2400); }
         else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
-          setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), me().gull?'Vin... why’s everybody so glum?':'Tony. The papers. Look at the papers.', 3); }, 2600); }
-        else toast('Atlantic City, 1927','Back where it all began.');
+          setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), birdOne(me(),'in29'), 3); }, 2600); }
+        else { toast('Atlantic City, 1927','A hundred years back. Everybody is dressed for church, a hot dog is a nickel, and nobody has a phone.'); setTimeout(()=>{ if(W.on && !NOW() && !Y29() && me()) say(me(), birdOne(me(),'in27'), 3.4); }, 2600); }
         timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
@@ -608,18 +604,22 @@
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);
   }
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
-  function travel(to){
+  function eraBuild(to){
     const keep=W.me;
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
-    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
+    W.d5tex=[];
     W.era=to || (NOW()?'1927':'now');
     build(); scene.add(W.root);
-    W.me=keep<W.birds.length?keep:0;
+    W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
+    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
+  function travel(to){
+    eraBuild(to);
     const B=me(), O=mate(); crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false);
-    W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; if(W.portal) W.portal.hintT=W.t+9;
+    if(W.portal) W.portal.hintT=W.t+9;
     W.sights.portal=W.sights.nportal=W.sights.yportal=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
-    hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud();
+    hudSights();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
   function hudEra(){ if(!W.hud) return; const now=NOW(), y89=Y89(), y29=Y29();

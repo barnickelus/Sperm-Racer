@@ -123,7 +123,9 @@ function airBurst(ctx,dest,noise,t,kind,hz,q,peak,rise,fall,pan){
  return g;
 }
 // A wave: the swell gathers, breaks, and the foam hisses back down the sand.
+// (the bigger it is the longer it gathers and the lower it lands: past about six feet it shakes the boards)
 function airWave(ctx,dest,noise,t,size,side){
+ if(size>.8){ const k=size-.8; airBurst(ctx,dest,noise,t+2.05,'lowpass',95,.8,1.5*k,.05,1.1+k,side*.2); airBurst(ctx,dest,noise,t+2.6,'bandpass',420,.5,.4*k,.5,3+2*k,side*.5); }
  airBurst(ctx,dest,noise,t,'lowpass',210,.6,.5*size,2.4,3.2,side*.3);
  airBurst(ctx,dest,noise,t+2.1,'bandpass',760,.55,.34*size,.32,1.7,side*.45);
  airBurst(ctx,dest,noise,t+2.5,'highpass',2900,.5,.085*size,.7,3.6,side*.6);
@@ -309,14 +311,14 @@ const acAir=(()=>{
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
+      A.far=gain(1); A.far.connect(acSpeech.way('crowd')); acPlace.send(A.far,true);   // (out by the way of all voices: g_voice.js)
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
       A.motor={};
       // (the motors of each year: a 1920s four putting along, the 1989 eight's burble, today's tyres and whine; the 1989 motor tram the later hum)
       for(const [k,sd] of [['old',11],['new',12],['v8',13],['ev',14]]){ const x=airMotorOf(24000,k,sd), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[k]=b; }
-      A.waveT=actx.currentTime+1; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
+      SURF.brk=0; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
     }catch(e){ console.warn('acw air',e); A=null; }
   }
   function drop(v){
@@ -423,7 +425,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -441,7 +443,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -471,7 +473,7 @@ const acAir=(()=>{
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
-    A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
+    A.far.gain.setTargetAtTime(mode===0?[.95,.6,.36][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
     look(r);
     // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
     // who are not being given a voice of their own just now are counted into it, a little brighter.
@@ -501,10 +503,10 @@ const acAir=(()=>{
     if(WX.fog>.6){ A.fogT=(A.fogT==null ? 4 : A.fogT)-dt; if(A.fogT<0){ A.fogT=R1(18,30); airFoghorn(actx,A.bus,t+.05,.07,.5); counts.foghorns=(counts.foghorns||0)+1; } } else A.fogT=null;
     // the sea: a wave every few seconds, duller and quieter with distance from the water
     const sea=q=>Math.hypot(Math.max(0,shoreZ(q.x)-q.z-40),Math.max(0,q.y-20)*.6), sz=shoreZ(r.x), dSea=Math.min(sea(r),sea(b)), surf=clamp(1-dSea/1700,0,1);
-    A.sea.gain.setTargetAtTime((.5*surf*surf+.04*surf)*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
+    A.sea.gain.setTargetAtTime((.5*surf*surf+(.04+.012*WX.ft)*surf)*(.8+.045*Math.min(WX.ft,9))*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
     if(A.seaPan.pan) A.seaPan.pan.setTargetAtTime(r.z<sz ? clamp(e[2]*.65,-.65,.65) : 0,t,.4);
-    if(A.waveT<t-2) A.waveT=t+.2;
-    if(surf>.05 && A.waveT<t+1){ airWave(actx,A.sea,A.noise,A.waveT,.5+.5*rnd(),2*rnd()-1); A.waveT+=6+5*rnd(); counts.waves++; }
+    // (each one you hear is one you can see: it is started as a swell comes up to where it will break, g_surf.js)
+    if(SURF.brk>0){ if(surf>.05){ airWave(actx,A.sea,A.noise,t+.03,SURF.brk,1.6*rnd()-.8); counts.waves++; } SURF.brk=0; }
     // gulls, more of them near the water and by day
     A.gullT-=dt;
     if(A.gullT<0){ A.gullT=R1(2.5,9)/(.35+.65*surf)*(1+2*night);

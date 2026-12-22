@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Atlantic City, 1927 as a game of its own: atlantic-city.html.
+"""Build Atlantic City as a game of its own: atlantic-city.html.
 
 The page is the race game's engine (index.html as it stands on main: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
 with the world spliced in and switched to its own start: a cover card, no races, no race menus.
@@ -12,13 +12,13 @@ The race game's own index.html never holds the world: the two are separate games
 The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order. g6_mapdata.js is made by
 make_map.py, and g8_landdata.js by make_land.py, from OpenStreetMap data (see their headers); never edit them by hand.
 """
-import pathlib, re, subprocess, sys
+import hashlib, json, pathlib, re, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'g_near.js', 'b_world.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'e_people.js', 'f_birds.js', 'g_attention.js', 'g_life.js', 'g2_finds.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_mind.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_weather.js', 'g_scene_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
+parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'e2_paint.js', 'e_people.js', 'f_birds.js', 'g_attention.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_mind.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_flock.js', 'g_birds.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
@@ -41,7 +41,7 @@ once('\nfunction courseArt(t){', '\n' + mod.strip() + '\nfunction courseArt(t){'
 # 2. the frame hook: while the world is open it has the canvas
 once("  if(SEL3D.vis){ last=now; try{ SEL3D.frame(now); }catch(e){ fault('stage', e); } diagTick(now, performance.now()-_f0); return; }",
      "  if(SEL3D.vis){ last=now; try{ SEL3D.frame(now); }catch(e){ fault('stage', e); } diagTick(now, performance.now()-_f0); return; }\n"
-     "  if(ACW.on){ last=now; try{ ACW.frame(now); }catch(e){ fault('world', e); } diagTick(now, performance.now()-_f0); return; }   // Atlantic City, 1927 has the canvas (see ACW)",
+     "  if(ACW.on){ last=now; try{ ACW.frame(now); }catch(e){ fault('world', e); } diagTick(now, performance.now()-_f0); return; }   // Atlantic City has the canvas (see ACW)",
      'frame hook')
 # 3. the races' deferred course preview waits while the world is open (it would build a course into the borrowed scene)
 once("    if(PREBUILD.job!==steps){ loop(); return; }                             // (previewNow took over, or a race built its own field)\n    if(!alive()){",
@@ -54,12 +54,12 @@ m = re.search(r'<meta name="apple-mobile-web-app-capable".*?<meta name="twitter:
 if not m:
     sys.exit('head block')
 head = '''<meta name="theme-color" content="#2c3a6b">
-<meta name="description" content="Atlantic City, 1927: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers on a summer's day, and watch the people.">
-<title>Atlantic City, 1927</title>
+<meta name="description" content="Atlantic City, today and a hundred years back: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, and listen to them size everybody up.">
+<title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='@EDITION@';window.ACW_CAST='@CAST@';</script>
 <style>
-  /* Atlantic City, 1927 as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
+  /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
   html.acw-solo .screen, html.acw-solo .sheet{display:none !important;}
   html.acw-solo:not(.acw-live) #app{visibility:hidden;}
@@ -84,6 +84,10 @@ head = '''<meta name="theme-color" content="#2c3a6b">
   #acwcover button:focus-visible{outline:3px solid #a3301f;outline-offset:3px;}
   #acwcover button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
   #acwcover small{display:block;margin-top:14px;font:italic 400 14px/1.4 "Bodoni Moda",Georgia,serif;color:#2c3a6b;letter-spacing:0;text-transform:none;}
+  #acwcover .yrs{display:none;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;font:italic 400 15px/1 "Bodoni Moda",Georgia,serif;color:#2c3a6b;}
+  #acwcover.ready.been .yrs{display:flex;} #acwcover .yrs button{font-size:15px;padding:8px 14px;min-height:40px;border-width:2px;box-shadow:2px 2px 0 #141016;}
+  #acwcover .yrs button[aria-pressed=true]{background:#e8b93a;} #acwcover.busy{cursor:progress;} #acwcover.busy .go,#acwcover.busy .yrs{opacity:.55;}
+  #acwcover .ed{margin-top:8px;font-style:normal;font-size:12px;opacity:.6;} #acwcover .newer{display:none;margin:14px auto 0;background:#e8b93a;} #acwcover.newer .newer{display:inline-block;}
   #acwcover .again{display:none;} #acwcover.back .again{display:block;} #acwcover.back .first{display:none;}
   @media (pointer:coarse){ #acwcover .keys{display:none;} }
   @media (max-height:460px){ #acwcover .card{padding:12px 18px 12px;} #acwcover p{margin-top:8px;font-size:14.5px;} #acwcover .go{margin-top:10px;} #acwcover small{margin-top:8px;} }
@@ -93,18 +97,40 @@ s = s.replace(m.group(0), head, 1)
 once('<html lang="en">', '<html lang="en" class="acw-solo">', 'html class')
 
 # 5. the cover card, first thing in the body: it is up before the engine has loaded a byte of its script
-cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City, 1927">
+cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City">
   <div class="card">
     <b class="t">Atlantic City</b>
-    <i class="s">on the wing, summer of 1927</i>
-    <p class="first">Tony Gabbiano the gull and Vinny Corvo the crow have the boardwalk, the beach and the piers to themselves. Fly where you like, land anywhere, and watch the people. And keep an eye out: somebody important in this town wants a word with you two. Oh, and something is glowing under the boardwalk.</p>
+    <i class="s">on the wing, today and a hundred years back</i>
+    <p class="first">Tony Gabbiano is a gull. Vinny Corvo is a crow. They live on the boardwalk, they eat what you drop, and they have an opinion about everybody, starting with each other. Fly where you like, land anywhere, and listen. Oh, and there is an old pipe under the boards that glows. They say it goes back. All the way back.</p>
     <p class="again">The boardwalk carries on without you.</p>
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
+    <div class="yrs"><span>Set out from</span><button type="button" data-y="now">today</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1989">1989</button></div>
+    <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
+    <small class="ed">Version of @DAY@ &middot; @EDITION@</small>
   </div>
 </div>
+<script>
+/* A tablet may keep a page for days, and its old files with it. So the page asks what the latest edition is (a file of a few bytes,
+   never from the browser's own store): on opening, an older page fetches the new one, once; later on it only offers to, on the card. */
+(function(){ var c=document.getElementById('acwcover'), last=0;
+  function go(e){ location.replace(location.pathname+'?v='+e); }
+  function ask(first){ if(!window.fetch || Date.now()-last<120000) return; last=Date.now();
+    fetch('ac-edition.json?t='+last,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !/^[0-9a-f]{8}$/.test(d.edition) || d.edition===window.ACW_EDITION) return;
+      if(first && !document.documentElement.classList.contains('acw-live') && location.search.indexOf('v='+d.edition)<0) return go(d.edition);
+      c.classList.add('newer'); c.querySelector('.newer').onclick=function(){ go(d.edition); }; }).catch(function(){}); }
+  if(/^https?:$/.test(location.protocol)){ ask(true); document.addEventListener('visibilitychange',function(){ if(!document.hidden) ask(false); }); } })();
+</script>
 '''
 once('<body>\n', '<body>\n' + cover, 'cover')
+# 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
+DAY = '22 December 2026'
+cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
+s = s.replace('@CAST@', cast).replace('@DAY@', DAY)
+edition = hashlib.sha256(s.encode()).hexdigest()[:8]
+s = s.replace('@EDITION@', edition)
 out.write_text(s)
+out.with_name('ac-edition.json').write_text(json.dumps({'edition': edition, 'day': DAY}) + '\n')
 print('ok', out, len(s.encode()))

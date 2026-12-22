@@ -113,9 +113,7 @@
     chair:['Faster, driver!','Isn’t this grand?','Mind the bump, mister!'],
     bench:['Pull up a seat, bird.','Lovely afternoon.','My, what a view.'],
     night:['What a night!','The lights! Look at all the lights!','One more dance, darling.','Let’s see the fireworks!','Shh! The speakeasy’s round the back.','Isn’t it romantic?'],
-    horseTop:['Here she goes!','Oh, I can’t look!','Hold on tight, girl!'], horseDive:['Ooooh!','Look out below!'], horseAfter:['Bravo! Bravo!','She did it!','What a show!'],
-    tonySelf:['Hey Vin, check out the boardwalk!','Fries at twelve o’clock!','This town’s got class, Vinny.','Nice view, huh?','Now this is living.','Smell that? Taffy.'],
-    vinnySelf:['Tony, that hotel’s got gold on the roof!','I could get used to this.','Watch it, wise guy.','Shiny stuff everywhere, Tony!','Keep your eyes peeled.'] };
+    horseTop:['Here she goes!','Oh, I can’t look!','Hold on tight, girl!'], horseDive:['Ooooh!','Look out below!'], horseAfter:['Bravo! Bravo!','She did it!','What a show!'] };
   const BUB={ pool:[], N:7 };
   function bubInit(){
     for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
@@ -129,17 +127,17 @@
   }
   function bubDraw(b, text, tone){
     const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
-    const mut=tone==='mut'; g.font=mut ? 'italic 400 31px "Bodoni Moda", Georgia, serif' : 'italic 600 34px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
-    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>420 && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
-    const lw=Math.min(470, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*40+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
+    const mut=tone==='mut', long=String(text).length>66, fs=(mut ? 31 : 34)-(long ? 6 : 0), row=long ? 33 : 40; g.font=(mut ? 'italic 400 ' : 'italic 600 ')+fs+'px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
+    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>(long ? 446 : 420) && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
+    const lw=Math.min(500, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*row+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
     g.fillStyle=tone==='bird' ? '#fff4d8' : mut ? '#e6e0d4' : '#fbf4e4'; g.strokeStyle=mut ? '#6a6468' : '#141016'; g.lineWidth=mut ? 3.5 : 5; g.lineJoin='round';
     g.beginPath(); const r=26; g.moveTo(x0+r,y0); g.arcTo(x0+lw,y0,x0+lw,y0+lh,r); g.arcTo(x0+lw,y0+lh,x0,y0+lh,r); g.lineTo(W2/2+18,y0+lh); g.lineTo(W2/2-6,y0+lh+34); g.lineTo(W2/2-8,y0+lh);
     g.arcTo(x0,y0+lh,x0,y0,r); g.arcTo(x0,y0,x0+lw,y0,r); g.closePath(); g.fill(); g.stroke();
     g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
-    lines.forEach((l,i)=>g.fillText(l, W2/2, y0+30+i*40)); b.t.needsUpdate=true;
+    lines.forEach((l,i)=>g.fillText(l, W2/2, y0+(long ? 32 : 35)+i*row)); b.t.needsUpdate=true;
   }
   function sayAt(pos, text, life, tone, key, person, reaction){
-    if(!BUB.pool.length) return; let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
+    if(!BUB.pool.length) return; FRESH.said(text); let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
     if(!b){
       // Evict an idle caption before the line currently being spoken.
       for(const candidate of BUB.pool)
@@ -148,9 +146,13 @@
     }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
     if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
-    acSpeech.say(b,text,key,person,tone,reaction); return b;
+    acSpeech.say(b,text,key,person,tone,reaction);
+    // One voice at a time has the full stage. Anyone else who speaks just then is heard as well, a little under it, as in any crowd:
+    // their words used to be shown and not heard. (Overheard talk sees to its own: g_scene.)
+    if(person && !acSpeech.owns(b) && !String(key).startsWith('sc:') && b.sp.visible) acAir.say(person,text,reaction && reaction.act,reaction && reaction.intensity);
+    return b;
   }
-  function say(B, text, life){ B.sayT=life||2.2; sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
+  function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
   function bubTick(dt){
     for(const b of BUB.pool){ if(b.life<=0){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
@@ -163,7 +165,7 @@
     // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
     // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.
     W.chatT=(W.chatT||0)-dt; if(W.chatT>0) return; W.chatT=R1(0.9,1.9);
-    if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy) return;
+    if(W.cover || IN.room || IN.ph || GATE.ph || W.don?.talk || mindTalking() || acSpeech.busy || birdsBusy()) return;
     const Bm=me(), away=acEar.ok && acEar.landed && acEar.far>90 && Bm.mode!=='air', r=away ? acEar : Bm.r, ry=away ? acEar.y-34 : r.y, near=[]; let n=0;
     for(const q of attention.around(r.x,r.z)){ if(q.away || q.pl) continue; const dx=q.x-r.x, dz=q.z-r.z; if(Math.abs(dx)>(q.L||0)+340 || Math.abs(dz)>(q.L||0)+340) continue; pplPos(q,_pp); const d=Math.hypot(_pp.x-r.x,_pp.z-r.z,(_pp.y+30)-ry); if(d<320 && !(q.grp && (away || d>=150))){ near.push([q,d,_pp.x,_pp.y,_pp.z]); if(++n>80) break; } }
     if(!near.length) return;
@@ -175,11 +177,9 @@
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
     else L=LS[q.say||q.where]||LS.bw;
     if(q.say==='guard' && townShare('guard')<=0) return;   // (off duty, though still on the stand while you watch: nothing to call out. g_town)
-    const tale=townChat(q) || (NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint() : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
-    const line=tale || PICK(L); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
+    const tale=townChat(q) || (NOW() && rnd()<0.1 ? timeGossip() : null) || (Math.random()<0.12 ? peopleHint(q) : null);   // (now and then, today, a tale of 1927: g5_time; or a word that points somewhere: g7_tales)
+    const line=tale || FRESH.pick(townOwn(q, L)); const ref=q, rec={}; sayAt(()=>{ pplPos(ref,rec); return [rec.x, rec.y+52*ref.sc, rec.z]; }, line, R1(3,4.2), 'ppl', 'p', ref);
     if(q.say==='guard' && W.au) sfxWhistle();
-    // and now and then the bird says something himself
-    W.selfT=(W.selfT||0)-1; if(W.selfT<0 && rnd()<0.08){ W.selfT=12; say(Bm, PICK(Bm.gull?LS.tonySelf:LS.vinnySelf), 2.6); }
   }
 
 
@@ -196,7 +196,7 @@
     {id:'marigold', name:'The Marigold’s Twin Domes', at:()=>{ const h=HOTELS.find(q=>q.id==='marigold'); return h&&[h.cx,h.top-80,h.cz]; }, r:420, note:'Two domes and a chimney like a bell tower.'},
     {id:'pelican', name:'The Pelican’s Spire', at:()=>{ const h=HOTELS.find(q=>q.id==='pelican'); return h&&[h.cx,h.top-60,h.cz]; }, r:300, note:'The tallest perch on the shore. What a view!'},
     {id:'gull', name:'The Golden Gull Sign', at:()=>{ const h=HOTELS.find(q=>q.id==='gull'); return h&&[h.cx,h.top-200,h.cz]; }, r:320, note:'A hotel named for Tony, he says. Nobody can prove otherwise.'},
-    {id:'chair', name:'A Rolling Chair', test:B=>W.chairs && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'Pushed along the boards in wicker, like a king.'},
+    {id:'chair', name:'A Rolling Chair', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'Pushed along the boards in wicker, like a king.'},
     {id:'trolley', name:'The Atlantic Avenue Trolley', test:B=>W.trolleys && W.trolleys.some(t=>t.px!=null && Math.hypot(t.px-B.r.x,t.pz-B.r.z)<220 && B.r.y<300), note:'Clang, clang! All the way down the island.'},
     {id:'plane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'SEE THE DIVING HORSE, it says. Subtle.'},
     {id:'liner', name:'The Ocean Liner', test:B=>W.liner && Math.hypot(W.liner.x-B.r.x, 6200-B.r.z)<1100, note:'Bound for Europe, three funnels smoking.'},
@@ -263,9 +263,10 @@
     acSpeech.tick(); acAir.tick(dt);
     const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
-    A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell, t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
+    A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell*(0.65+0.13*Math.min(WX.ft,9)), t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js)
+    A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)

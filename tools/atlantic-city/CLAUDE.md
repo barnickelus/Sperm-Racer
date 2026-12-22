@@ -13,8 +13,12 @@ sounds to judge, not code.
 
 - Live: https://barnickelus.github.io/Sperm-Racer/atlantic-city.html
 - Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, late October
-  1929, summer 1989 and today.
-- Build: `python3 tools/atlantic-city/build.py`. Checks: `node tools/atlantic-city/check-all.mjs`.
+  1929, summer 1989 and today. The two are from today (the steward's decision, 2026-12-21) and
+  visit the other years: Jersey shore talk of about 2010, sarcastic, hard on themselves, forever
+  sizing people up. The page opens on today.
+- Build: `python3 tools/atlantic-city/build.py` (writes `atlantic-city.html` and `ac-edition.json`; commit both). Checks: `node tools/atlantic-city/check-all.mjs`.
+  Before a version goes anywhere, play it too: `node tools/atlantic-city/play-test.mjs` (all four
+  years in a browser, about two minutes). The checks read the code; they do not see the picture.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
 

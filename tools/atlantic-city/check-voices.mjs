@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import {mindLines} from './mind-lines.mjs';
 const read=path=>readFileSync(new URL(path,import.meta.url));
 const assets='../../ac-voices/';
 const table=JSON.parse(read(assets+'cast-v2.json'));
@@ -10,7 +11,7 @@ const blobs=new Map(), ends=new Map();
 let count=0;
 for (const [actor,lines] of Object.entries(table)) {
   for (const [line,[pack,start,n]] of Object.entries(lines)){
-    assert.ok(line && /^[a-z0-9-]+$/.test(pack));
+    assert.ok(line && /^[a-z0-9_-]+$/.test(pack));
     if (!blobs.has(pack)){
       const bytes=read(assets+pack+'.bin');
       assert(pack.endsWith('-'+createHash('sha256').update(bytes).digest('hex').slice(0,8)));
@@ -24,7 +25,8 @@ for (const [actor,lines] of Object.entries(table)) {
 }
 for(const [pack,data] of blobs) assert.equal(ends.get(pack),data.length);
 assert.equal(readdirSync(new URL(assets,import.meta.url)).filter(p=>p.endsWith('.bin')).length,blobs.size);
-assert.deepEqual(Object.keys(table.local_m),Object.keys(table.local_f));
+// (what a person says of the birds is recorded for a man and for a woman; the town's own talk is shared out: check-town.mjs)
+for(const k in JSON.parse(read(assets+'cast-v1.json')).local_m) assert(table.local_m[k] && table.local_f[k],'a man and a woman can both say: '+k);
 const drivers=read('g_drives.js').toString().split('// and what the birds')[0];
 const lines=vm.runInNewContext(drivers+'\nNPC_LINES');
 for(const [who,bank] of Object.entries(lines))
@@ -323,7 +325,7 @@ const pendingReads=[];
 let staleReads=0;
 const W={on:true,au:{},don:{},era:'27'},IN={},actx={state:'running',currentTime:1,
   decodeAudioData:bytes=>new Promise(resolve=>pendingReads.push({n:bytes.byteLength,resolve}))};
-const env={W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
+const env={window:{},W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
   me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,acEar:{ok:false,x:0,y:0,z:0},
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async(url,init)=>{
     // Three kinds of server: one that sends the bytes asked for (as the live
@@ -386,8 +388,20 @@ const dons=Object.keys(table.don), size=text=>table.don[text][2];
 const pair=dons.slice(1).flatMap((one,i)=>dons.slice(i+2).filter(two=>table.don[two][0]===table.don[one][0]).map(two=>[one,two]))[0];
 const first=await fetchLine('whole',pair[0]), firstFetches=fetched.length;
 const second=await fetchLine('whole',pair[1]);
+{ // (the lists inside the engine, read from its source)
+  const src=read('g_voice.js').toString(), grab=n=>{ const i=src.indexOf('const '+n+'={')+('const '+n+'=').length; let d=0,j=i; for(;;j++){ if(src[j]==='{')d++; if(src[j]==='}' && !--d) break; } return vm.runInNewContext('('+src.slice(i,j+1)+')'); };
+  const sizes=grab('sizes'),ways=grab('ways'),natures=grab('natures'),story=vm.runInNewContext(drivers+'\nNPC_CH'),cast=Object.keys(table).filter(k=>!/^(local_|pier)/.test(k));
+  const mute=cast.filter(k=>!sizes[k] || !ways[k] || !(story[k]||natures[k]) || (k!=='boy' && !src.includes("'"+k+"'")));
+  rule('Everybody who has recorded lines has a build, a manner, a nature and a part: without any one of them they would be silent.',cast.length>15 && !mute.length,mute.join(' ')); }
+{ // what the steward could not hear on 2026-12-22, so that it stays heard
+  const missing=mindLines().filter(l=>!table[l.bank][l.text]), src=read('g_voice.js').toString(), duck=/get duck\(\)\{return active \? active\.named \? (\.\d+) : (\.\d+) : 1;\}/.exec(src);
+  rule('What people say to a bird is recorded for everybody who may say it.',!missing.length,missing.length+' '+(missing[0]?.text||''));
+  const {VOICE_CLEAR,voiceClear}=vm.runInNewContext(tone+'\n({VOICE_CLEAR,voiceClear})',{}), lift=k=>{ const p={low:0,edge:0,air:0}; voiceClear(p,k); return p; };
+  rule('Every recorded voice has been measured for how clear it is, and the dark ones are lifted where the words are.',Object.keys(table).every(k=>VOICE_CLEAR[k]) && lift('vinny').edge>3 && lift('don').edge>2.5 && lift('pgn_a').edge>3 && Math.abs(lift('pier3').edge)<1);
+  rule('When somebody speaks the sea and the town step back a little and never leave (as they do behind a voice that is only thinking).',+duck?.[1]>=.7 && +duck?.[2]>=.8);
+  rule('The list of recordings is asked for by its edition, and a list that lacks a line of the cast is asked for afresh.',/cast-v2\.json\?v='\+\(window\.ACW_CAST/.test(src) && /refetched=true; prime\(true\)/.test(src)); }
 rule('From a server that ignores the range the line is cut from the whole pack, and the pack is kept for its other lines.',
   first.join()===String(size(pair[0])) && firstFetches===1 && second.join()===String(size(pair[1])) && fetched.length===0);
-rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>!pair.includes(text) && text!==dons[0]))).length===0);
+rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>table.don[text][0]!==table.don[pair[0]][0] && text!==dons[0]))).length===0);
 console.log(rules.length+' rules of the voice chain hold'+(process.argv.includes('--rules')?':\n  '+rules.join('\n  '):
   ' (age, feeling, expression, pitch, colour, pace, level, mouth, delivery, cancellation, priority). List them with --rules.'));

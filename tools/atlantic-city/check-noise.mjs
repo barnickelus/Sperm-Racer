@@ -21,7 +21,7 @@ for(const [f,k] of [['g4_now.js','SHOPS_NOW'],['g4b_89.js','SHOPS_89']]){ const 
 const asked=new Set(), W={era:'1927',built:true,au:{nb:{duration:2},out:{}},night:0,hour:12,lots:Array.from({length:12},(_,i)=>({x0:i*90,x1:i*90+80,t:'x'})),flagSpots:[[0,140,0]],steeples:[[60,590,-200]],guards:[[0,20,500]],umbrellas:[[0,60,480]],trainAt:Object.assign([200,20,-300],{moving:true}),
   buoyAt:[0,8,900],spectacular:[0,200,300],marina:[0,60,-500],fountain:[40,120,-60],trolleys:[{v:10,px:40,pz:-60},{v:55,px:0,pz:0}],planeAt:[0,500,1700],plane:{g:{visible:true}},rum:{g:{visible:true,position:{x:0,z:900}}},jets:[{px:0,pz:1000}]};
 const ctx=desk(), WX={wind:.62,rain:0,fog:0}, ear={ok:true,x:0,y:60,z:0};
-const env=vm.createContext({W,WX,actx:ctx,clamp,sm,R1:(a,b)=>(a+b)/2,MAP:{DECK_Y:40,TOWN_Y:12,BW_X0:-8900,BW_X1:6500,BW_Z1:300},IN:{},GATE:{},acEar:ear,me:()=>({r:ear}),camera:{matrixWorld:{elements:[1,0,0,0]}},acSpeech:{duck:1,mode:0},acAir:{road:0,crowd:0},acMusic:{shops(n){ asked.add(n); return SHOPS.has(n) ? [[0,40,-30]] : []; }},PIERS:[{x:1400,w:300,z1:2950}],shoreZ:()=>1150,baseAt:(x,z)=>({k:z>90&&z<260?'deck':'town'}),hfAt:(x,z)=>Math.abs(z)<140&&Math.abs(z)>40?300:0,console,setTimeout:f=>0});
+const env=vm.createContext({W,WX,PGN:{flocks:[]},actx:ctx,clamp,sm,R1:(a,b)=>(a+b)/2,MAP:{DECK_Y:40,TOWN_Y:12,BW_X0:-8900,BW_X1:6500,BW_Z1:300},IN:{},GATE:{},acEar:ear,me:()=>({r:ear}),camera:{matrixWorld:{elements:[1,0,0,0]}},acSpeech:{duck:1,mode:0},acAir:{road:0,crowd:0},acMusic:{shops(n){ asked.add(n); return SHOPS.has(n) ? [[0,40,-30]] : []; }},PIERS:[{x:1400,w:300,z1:2950}],shoreZ:()=>1150,baseAt:(x,z)=>({k:z>90&&z<260?'deck':'town'}),hfAt:(x,z)=>Math.abs(z)<140&&Math.abs(z)>40?300:0,console,setTimeout:f=>0});
 const {acNoise,acPlace,noiCrickets}=vm.runInContext(air+'\n'+src+'\n({acNoise,acPlace,noiCrickets})',env);
 const {MAKERS,LOOPS}=acNoise, everything=[...MAKERS,...LOOPS,acNoise.STRIKE];
 rule('Every noise says what it belongs to, and no two have the same name.',everything.every(m=>m.of && m.of.length>5) && new Set(everything.map(m=>m.id)).size===everything.length);
@@ -49,10 +49,11 @@ rule('Nobody blows a whistle on the beach at night, and nobody sweeps in the rai
 { const {place,going,chuff,flasher,...n}=heard['1927'], total=Object.values(n).reduce((a,b)=>a+b,0); const perMinute=total/(24*38/60); rule('It is not a rattle: under 45 of these a minute even with everything in reach at once, the train’s chuffing and the sign’s ticking aside ('+Math.round(perMinute)+').',perMinute<45); }
 // the place
 ear.y=60; ear.z=0; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const street=acPlace.status;
-ear.y=30; ear.z=320; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const under=acPlace.status, pier=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:1300}), dry=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:500});
+ear.y=22; ear.z=360; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const beside=acPlace.status;
+ear.y=22; ear.z=304; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const under=acPlace.status, pier=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:1300}), dry=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:500});
 rule('Water slaps among the piles of a pier where the sea is, and not up the dry sand.',pier.length===1 && Math.abs(pier[0][0]-1550)<40 && !dry.length);
 ear.y=30; ear.z=2000; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const beach=acPlace.status;
-rule('A sound comes back between buildings, comes back closer beside the piles, and does not come back on the open sand.',street.street>.4 && street.close<.05 && under.close>.3 && beach.street<.02 && beach.close<.02);
+rule('A sound comes back between buildings, comes back a little and at once in among the piles, and does not come back on the open sand, not even close by the boards.',street.street>.4 && street.close<.05 && under.close>.1 && under.close<.3 && beside.close<.02 && beach.street<.02 && beach.close<.02);
 const c=noiCrickets(24000,5,5), peak=c.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
 rule('The crickets’ loop is under full scale and closes on itself without a click.',peak>.05 && peak<1 && Math.abs(c[0]-c[c.length-1])<.12);
 if(process.argv.includes('--rules')) console.log(rules.map((r,i)=>(i+1)+'. '+r).join('\n'));
