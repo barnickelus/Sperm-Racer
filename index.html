@@ -96856,17 +96856,18 @@ function dbClock(now){
   let dt=now-C.t;
   if(!(dt>0) || dt>1.0){ dt=0; C.still=99; }                        // first sight, or a jump (a fresh sheet build on its own clock)
   const manual=typeof SIM!=='undefined' && SIM.manual, h=dbStation();
-  let B=null, R=0, snap=C.still>=99;
+  let B=null, R=0, snap=C.still>=99, again=false;
   if(h){
     R=1/(4*h.stepDur);
     if(!manual){ B=dbStationBeats(h, now); C.aH=null; }
     else {
       const stale=C.still>=2 && real-C.real>1.2;
-      if(C.aH!==h || stale || snap){ C.aH=h; C.aB=dbStationBeats(h, real); C.aT=now; C.aR=R; if(stale) snap=true; }
+      if(C.aH!==h || stale || snap){ C.aH=h; C.aB=dbStationBeats(h, real); C.aT=now; C.aR=R; if(stale) again=!snap; }
       if(R!==C.aR){ C.aB+=(now-C.aT)*C.aR; C.aT=now; C.aR=R; }
       B=C.aB+(now-C.aT)*C.aR;
     }
     if(snap){ C.beats=B; C.k=0; C.kWant=0; C.rate=R; C.rv=0; C.snaps=(C.snaps||0)+1; }   // nobody saw it (first sight, or a page that stood still): lock in place
+    else if(again){ const k=Math.floor(B-C.beats); C.beats=B-k; C.k=C.kWant=k; C.rate=R; C.rv=0; C.snaps=(C.snaps||0)+1; }   // a driven page, driven on after a wait: onto the music's phase and its bar, but whole beats are not counted, so a gesture waiting for its beat still gets it (the count never goes back, and never jumps a beat)
   } else C.aH=null;
   C.src=h ? (h===((typeof MENU_MUSIC!=='undefined')&&MENU_MUSIC.station) ? 'menu' : 'station') : 'internal'; C.h=h;
   // the loop, in steps of a 60th whatever the frame rate (a slow frame is many small steps: the same curve)
