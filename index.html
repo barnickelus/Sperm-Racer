@@ -98924,10 +98924,10 @@ const WIB_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
   fpars:'varying vec3 vZT; uniform float uWbTurn; uniform vec4 uWbMt, uNeoSq;',
   fmain:`{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, aa=abs(atan(sd,up));   // aa: round from the top of the back
     const vec3 INK=${V('#120c0c')}, GRN=${V(WIB_C.green)}, GRND=${V(WIB_C.greenD)}, GLD=${V(WIB_C.gold)}, RED=${V(WIB_C.red)}, REDD=${V('#8e161c')}, BLK=${V(WIB_C.black)}, BRD=${V('#170d08')};
-    if(uNeoSq.z<0.99 && z>-4.9){   // on the head, turned with the face: the beard, full and with one clean edge, up into the hair under the tam
+    if(uNeoSq.z<0.99 && z>-4.9){   // on the head, turned with the face: the hair the locs grow from
       float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uWbTurn), sn=sin(uWbTurn); vec3 d=vec3(e*sd, e*up, z/${RZ}), r=vec3(d.x*ct-d.z*sn, d.y, d.x*sn+d.z*ct);
-      float az=abs(atan(r.x,r.z)), el=asin(clamp(r.y,-1.0,1.0)), top=-0.7+0.13*exp(-az*az*26.0)+0.86*smoothstep(0.62,1.3,az);
-      float dB=min(max(el-top,az-1.62), 1.24-az+0.12*smoothstep(0.1,0.7,el)); dB=max(dB, -0.42-el-9.0*step(az,1.62)); float bw=fwidth(dB)*0.75+0.003;
+      float az=abs(atan(r.x,r.z)), el=asin(clamp(r.y,-1.0,1.0));
+      float dB=1.42-az; float bw=fwidth(dB)*0.75+0.003;
       diffuseColor.rgb=mix(diffuseColor.rgb, BRD*diffuse, 1.0-smoothstep(-bw,bw,dB)); }
     float zc=-4.3-0.35*up, dT=max(z-zc, -20.3-z), tw=fwidth(z)*0.75+0.003;                              // the tracksuit
     if(dT<0.05){ float t=clamp((-2.0-z)/21.0,0.0,1.0), R=1.3*(1.0-t)*(1.0-t)+0.12, w=fwidth(aa)+1e-4, arc=aa*R, aw=fwidth(arc)+1e-4;
@@ -98992,7 +98992,7 @@ const WIB_RING_VS=`attribute vec2 aR; uniform vec3 uRa, uRs; varying vec3 vQ; vo
 const WIB_RING_FS=`varying vec3 vQ; void main(){ vec3 c=vQ.x<0.5?${tonyV3('#1fd468')}:vQ.x<1.5?${tonyV3('#ffc22e')}:${tonyV3('#ff3a30')}; float e=abs(vQ.y-0.5), w=fwidth(vQ.y)*0.8+1e-3, a=(1.0-smoothstep(0.55,1.0,vQ.z)); c=mix(c*1.25,${tonyV3('#17100e')},smoothstep(0.36-w,0.36+w,e));
   if(a<0.01) discard; gl_FragColor=vec4(c,a); gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
 /* THE TAM: its section from the band to the crown as [half width, half depth, height], a knit band round the head and one big soft sack over it */
-const WIB_TAM={ p:[0, HEAD_CY+2.28, -0.25], r:[-0.12, 0, 0.09], S:[[2.8,4.12,-0.5],[2.66,3.92,-0.05],[2.6,3.8,0.38],[3.2,4.1,0.46],[3.95,4.55,0.82],[4.4,4.85,1.65],[4.3,4.7,2.7],[3.65,4.05,3.65],[2.55,2.85,4.3],[1.25,1.4,4.62],[0.01,0.01,4.7]] };
+const WIB_TAM={ p:[0, HEAD_CY+2.34, -0.3], r:[-0.19, 0, 0.09], S:[[2.8,4.12,-0.5],[2.66,3.92,-0.05],[2.6,3.8,0.38],[3.2,4.1,0.46],[3.95,4.55,0.82],[4.4,4.85,1.65],[4.3,4.7,2.7],[3.65,4.05,3.65],[2.55,2.85,4.3],[1.25,1.4,4.62],[0.01,0.01,4.7]] };
 function wibTamGeo(){ return tonyKeep('wibTam', ()=>{ const cv=new T.CatmullRomCurve3(WIB_TAM.S.map(p=>new T.Vector3(...p)),false,'centripetal'), NU=52, NV=26, p=[], uv=[], ix=[], W=NU+1, sm=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
   const at=y=>{ for(let i=0;i<=400;i++) if(cv.getPointAt(i/400).x>y && i>40) return i/400; return 0.2; }, vb=at(2.75);
   for(let j=0;j<=NV;j++){ const v=j/NV, c=cv.getPointAt(v), b=sm(vb-0.03,vb+0.14,v), w=Math.max(0,(v-vb)/(1-vb)), w2=w*w;
@@ -99003,11 +99003,15 @@ function wibTamGeo(){ return tonyKeep('wibTam', ()=>{ const cv=new T.CatmullRomC
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(ix); g.computeVertexNormals();
   const N=g.attributes.normal; for(let j=0;j<=NV;j++){ const a=j*W, b=a+NU, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x,y,z)||1; N.setXYZ(a,x/l,y/l,z/l); N.setXYZ(b,x/l,y/l,z/l); }
   { const m=NV*W+3, up=N.getY(m); if(up<0) for(let i=0;i<N.count;i++) N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i)); for(let i=0;i<=NU;i++) N.setXYZ(NV*W+i,0,1,0); }
-  g.computeBoundingSphere(); g.boundingSphere.radius+=3; g.userData={ vb }; return g; }); }
+  const m=NV*W, bt=new T.SphereGeometry(0.62,14,8); bt.scale(1,0.62,1); bt.computeVertexNormals(); bt.translate(p[m*3], p[m*3+1]+0.27, p[m*3+2]); { const u=bt.attributes.uv; for(let i=0;i<u.count;i++) u.setXY(i,0,2); }
+  const G=kitMerge([[g,null,dbLin('#ffffff'),0],[bt,null,dbLin('#ffffff'),0]]); G.boundingSphere.radius+=3; G.userData={ vb }; return G; }); }
 const WIB_TAM_VS=`uniform vec4 uSag; uniform float uVb; varying vec3 vNv, vV; varying vec2 vU;
 #include <fog_pars_vertex>
 void main(){ vec3 p=position; float w=clamp((uv.y-uVb)/(1.0-uVb),0.0,1.0), b=smoothstep(0.0,0.3,w), e=1.0-(1.0-w)*(1.0-w);
   p.xz*=1.0+uSag.w*b*(1.0-0.5*w); p.y-=uSag.w*2.6*e; p+=uSag.xyz*vec3(e*w,e,e*w);   // it leans, and it flattens and spreads as it lands
+#ifdef WIB_INK
+  p+=normal*0.2;
+#endif
   vU=uv; vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
@@ -99016,14 +99020,14 @@ uniform vec3 uInk; uniform float uVb; varying vec3 vNv, vV; varying vec2 vU;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv); bool fr=gl_FrontFacing; if(!fr) n=-n;
   const vec3 BLK=${tonyV3('#1f1a20')}, GRN=${tonyV3('#168a4c')}, GLD=${tonyV3('#ffc431')}, RED=${tonyV3('#e03230')};
-  float v=(vU.y-uVb)/(1.0-uVb), vw=fwidth(v)*0.7+1e-4, u=vU.x; vec3 c=v<0.0 ? BLK : v<0.29 ? GRN : v<0.55 ? GLD : RED;
+  float v=(vU.y-uVb)/(1.0-uVb), vw=fwidth(v)*0.7+1e-4, u=vU.x; vec3 c=v<0.0 ? BLK : v<0.29 || v>1.5 ? GRN : v<0.55 ? GLD : RED;
   float ln=min(min(abs(v),abs(v-0.29)),abs(v-0.55)); 
   if(v<0.0){ float rb=abs(fract(u*46.0)-0.5), rw=fwidth(u)*46.0; c*=1.0+0.9*(1.0-smoothstep(0.3,0.75,rw))*smoothstep(0.12,0.3,rb)-0.2; }        // the ribbed band
   else { vec2 q=vec2(u*64.0, v*17.0); float x=fract(q.x)-0.5, y=fract(q.y+abs(x)*0.8), rw=max(fwidth(q.x)*(1.0-smoothstep(0.75,0.95,v)),fwidth(q.y)), fd=1.0-smoothstep(0.22,0.6,rw);   // rows of fat stitches, gone before they would crawl
     c*=1.0-0.26*(1.0-smoothstep(0.1,0.3,min(y,1.0-y)))*fd*(1.0-smoothstep(0.86,0.95,v)); }
   float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw-0.03,fw+0.03,d); c=mix(c*vec3(0.52,0.5,0.6), c, lit); c*=1.0+0.14*smoothstep(0.45,0.95,dot(n,DB_L));
   c=mix(uInk,c,smoothstep(0.007-vw,0.007+vw,ln)); if(!fr) c*=0.45;
-  float rim=abs(dot(n,normalize(vV))), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(0.23-rf,0.23+rf,rim)); gl_FragColor=vec4(c,1.0);
+  gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
@@ -99037,8 +99041,16 @@ function wibLocsGeo(){ return tonyKeep('wibLocs', ()=>{ const P=[], R=[], O=[], 
   const AZ=[1.12,1.33,1.52,1.72,1.92,2.13,2.35], LN=[5.7,6.7,6.1,7.1,6.4,7.0,6.2], CUF=[[0.7],[],[0.58],[],[0.72],[],[0.6]], CUFR=[[],[0.62],[],[0.7],[],[0.56],[]];
   for(const sx of [-1,1]) AZ.forEach((a,i)=>{ const no=(sx<0?0:7)+i, r0=0.44+0.04*((i*3)%2), L=LN[i]+(sx<0?0:0.35*(i%2?-1:1)); tube(sx*a, L, no, 0, 1, 24, (u,t)=>r0*(1-0.26*t)*(t>0.945?Math.sqrt(Math.max(0.0001,1-Math.pow((t-0.945)/0.055,2))):1), 0);
     for(const t of (sx<0?CUF:CUFR)[i]) tube(sx*a, L, no, t, t+0.6/L, 7, (u,q)=>r0*(1.0+0.36*Math.pow(Math.max(0,Math.sin(Math.PI*u)),0.35)), 1); });
+  // the beard: one full shape along the jaw from ear to ear, heaviest at the chin, in the same mesh (kind 2: laid where aR says, aO its normal, aT.x how much of the jaw's drop it takes)
+  { const NA=48, NS=8, v0=P.length/3, V=[], v=new T.Vector3(), n=new T.Vector3(), A1=1.86;
+    for(let i=0;i<=NA;i++){ const a=(i/NA*2-1)*A1, f=Math.abs(a)/A1, ch=Math.exp(-a*a/0.95), zF=0.86-0.42*f*f, zB=-0.12, th=(0.34+0.78*ch)*Math.sqrt(Math.max(0,1-Math.pow(f,5)));
+      for(let j=0;j<=NS;j++){ const s=j/NS, z=zF+(zB-zF)*s, l=1/Math.hypot(1,z), q=[Math.sin(a)*l,-Math.cos(a)*l,z*l], Rr=neoR(...q)-0.08; q[0]*=Rr; q[1]*=Rr; q[2]*=Rr;
+        n.set(q[0]/11.56,q[1]/7.77,q[2]/26).normalize(); n.y-=0.25*ch; n.z+=0.12*ch; n.normalize(); V.push(new T.Vector3(q[0],q[1]+HEAD_CY,q[2]).addScaledVector(n,th*Math.pow(Math.sin(Math.PI*Math.pow(s,0.8)),0.6))); } }
+    const at=(i,j)=>V[Math.max(0,Math.min(NA,i))*(NS+1)+Math.max(0,Math.min(NS,j))], d1=new T.Vector3(), d2=new T.Vector3();
+    for(let i=0;i<=NA;i++) for(let j=0;j<=NS;j++){ v.copy(at(i,j)); d1.copy(at(i+1,j)).sub(at(i-1,j)); d2.copy(at(i,j+1)).sub(at(i,j-1)); n.crossVectors(d2,d1).normalize(); if(n.dot(d1.set(v.x,v.y-HEAD_CY,v.z*0.3))<0) n.negate(); P.push(0,0,i/NA); R.push(v.x,v.y,v.z); O.push(n.x,n.y,n.z); A.push(Math.exp(-Math.pow((i/NA*2-1)*A1,2)/0.8),2,j/NS); }
+    for(let i=0;i<NA;i++) for(let j=0;j<NS;j++){ const a=v0+i*(NS+1)+j, b=a+NS+1; I.push(a,a+1,b,b,a+1,b+1); } }
   const g=new T.BufferGeometry(); for(const [k,a,s] of [['position',P,3],['aR',R,3],['aO',O,3],['aT',A,3]]) g.setAttribute(k,new T.Float32BufferAttribute(a,s)); g.setIndex(I); g.boundingSphere=new T.Sphere(new T.Vector3(0,2,-2),14); return g; }); }
-const WIB_LOC_VS=`attribute vec3 aR, aO, aT; uniform vec3 uSm, uSw, uBk; uniform vec4 uSt;   // uSt: how far back they stream, how far they fly out, the turn of the face on the head, the time
+const WIB_LOC_VS=`attribute vec3 aR, aO, aT; uniform vec3 uSm, uSw, uBk; uniform vec4 uSt; uniform float uJw;   // uSt: how far back they stream, how far they fly out, the turn of the face on the head, the time
 varying vec3 vNv, vV, vQ; varying float vKd;
 #include <fog_pars_vertex>
 vec3 loc(float t){ float s=uSt.x, L=aO.z, u=1.0-t, q=fract(aT.z*0.618); vec3 o=vec3(aO.x,0.0,aO.y), sd=vec3(sign(aO.x),0.0,0.0);
@@ -99050,20 +99062,21 @@ vec3 loc(float t){ float s=uSt.x, L=aO.z, u=1.0-t, q=fract(aT.z*0.618); vec3 o=v
     float push=k*max(0.0,need-x)*smoothstep(-2.6,-1.0,b.y)*smoothstep(0.08,0.4,t); b.x+=(b.x<0.0?-1.0:1.0)*push; b.y-=0.35*push; c=vec3(b.x*ct-b.z*sn, b.y+${HEAD_CY.toFixed(2)}, b.x*sn+b.z*ct); }
   return c; }
 void main(){ float t=aT.x; vec3 c=loc(t), tg=normalize(loc(t+0.03)-loc(t-0.03)), o=normalize(vec3(aO.x,0.02,aO.y)), n1=normalize(o-tg*dot(o,tg)), n2=cross(tg,n1);
-  vec3 n=n1*position.x+n2*position.y; vec3 p=c+n; vNv=normalize(normalMatrix*normalize(n+1e-5)); vQ=vec3(position.z,t*aO.z,t); vKd=aT.y; vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  vec3 n=n1*position.x+n2*position.y; vec3 p=c+n; if(aT.y>1.5){ n=aO; p=aR+vec3(0.0,-uJw,0.1*uJw)*aT.x; } vNv=normalize(normalMatrix*normalize(n+1e-5)); vQ=aT.y>1.5 ? vec3(position.z,aT.z,0.3) : vec3(position.z,t*aO.z,t); vKd=aT.y; vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
 const WIB_LOC_FS=DB_GLSL_L+`
 uniform vec3 uInk; varying vec3 vNv, vV, vQ; varying float vKd;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.05, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4, rk=0.34; vec3 c;
-  if(vKd<0.5){ vec3 b=mix(${tonyV3('#2b180d')}, ${tonyV3('#54321b')}, smoothstep(0.35,1.0,vQ.z)); c=mix(b*0.5,b,lit); c=mix(c, b*2.6+vec3(0.05,0.03,0.02), 0.85*smoothstep(0.955-hw,0.955+hw,hs));      // dark, warmer to the tips, one long light down each
-    float h=fract(vQ.x*2.0+vQ.y*1.15), w=fwidth(vQ.y)*1.15+0.02, g=1.0-smoothstep(0.07,0.07+w,min(h,1.0-h)); c*=1.0-0.5*g*(1.0-smoothstep(0.25,0.6,w)); }                                     // the twist in the rope
-  else { const vec3 G=${tonyV3('#f6ba34')}; float y=reflect(-v,n).y, yw=fwidth(y)*0.7+1e-4; c=mix(G*0.5,G,smoothstep(-0.1-yw,-0.1+yw,y)); c=mix(c,vec3(1.0,0.96,0.8),smoothstep(0.93-hw,0.93+hw,hs)); rk=0.28; }
+  if(vKd<0.5 || vKd>1.5){ vec3 b=mix(${tonyV3('#2b180d')}, ${tonyV3('#54321b')}, smoothstep(0.35,1.0,vQ.z)); if(vKd>1.5) b=${tonyV3('#24140b')}; c=mix(b*0.5,b,lit); c=mix(c, b*2.6+vec3(0.05,0.03,0.02), 0.85*smoothstep(0.955-hw,0.955+hw,hs));      // dark, warmer to the tips, one long light down each
+    if(vKd<0.5){ float h=fract(vQ.x*2.0+vQ.y*1.15), w=fwidth(vQ.y)*1.15+0.02, g=1.0-smoothstep(0.07,0.07+w,min(h,1.0-h)); c*=1.0-0.5*g*(1.0-smoothstep(0.25,0.6,w)); } }                                     // the twist in the rope
+  else { const vec3 G=${tonyV3('#f6ba34')}; float y=reflect(-v,n).y, yw=fwidth(y)*0.7+1e-4; c=mix(G*vec3(0.72,0.6,0.5),G,smoothstep(-0.35-yw,-0.35+yw,y)); c=mix(c,vec3(1.0,0.96,0.8),smoothstep(0.88-hw,0.88+hw,hs)); rk=0.28; }
   c=mix(uInk,c,smoothstep(rk-rf,rk+rf,rim)); gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
+const WIB_ARM_FS=TONY_PROP_FS.replace(tonyV3('#b9adc4'), tonyV3('#4a2c1c')).replace('float rk=0.56;','float rk=0.42;');
 // the arm: the sleeve of the track top with its gold stripe, a red ribbed cuff, an open hand
 function wibArmGeo(skin){ return tonyKeep('wibArm', ()=>{ const items=[], aT=[], grn=dbLin(WIB_C.green), gld=dbLin(WIB_C.gold), red=dbLin(WIB_C.red), I4=new T.Matrix4(), add=(g,m,c,t)=>{ items.push([g,m,c]); const n=g.attributes.position.count; for(let i=0;i<n;i++) aT.push(typeof t==='function'?t(i):t); };
   const hose=(c,a0,a1,rs,r)=>{ const g=new T.CylinderGeometry(r,r,1,rs,12,true,a0,a1), p=g.attributes.position, ty=[]; for(let i=0;i<p.count;i++){ ty.push(p.getY(i)+0.5); p.setY(i,0); } add(g,I4,c,i=>ty[i]); };
@@ -99098,20 +99111,23 @@ function wibInk(ud){ const F=ud.flow; if(!F || !F.hol) return; const SY=HEAD_RY/
     const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(p,3)); q.setIndex(ix); return q; }); F.hol.geometry.dispose(); F.hol.geometry=og; }
 function wibDress(g, K, X){
   const ud=g.userData, rig=X.rig, S=X.S, skin=X.skin.clone().convertSRGBToLinear();
-  if(ud.glow) ud.glow.material.color.multiplyScalar(0.7);
+  if(ud.glow){ ud.glow.material.color.multiplyScalar(0.7); const gl=ud.glow, _p=new T.Vector3(), _c=new T.Vector3();   // (his halo drawn from further back, at the same size on screen: a flat sprite at his centre lit the far locs through him)
+    gl.onBeforeRender=(r, sc, cam)=>{ const m=gl.matrixWorld.elements, sx=Math.hypot(m[0],m[1],m[2]); _p.set(m[12],m[13],m[14]); _c.setFromMatrixPosition(cam.matrixWorld); const d=_p.distanceTo(_c); if(!(d>1e-3)) return;
+      const k=(d+0.62*sx)/d; _p.sub(_c).multiplyScalar(k).add(_c); for(let j=0;j<11;j++) if(j%4!==3) m[j]*=k; m[12]=_p.x; m[13]=_p.y; m[14]=_p.z; }; }
   wibInk(ud);
   const rigB=new T.Group(); rigB.name='wij-body-rig'; g.add(rigB); S.rigB=rigB;
   const INK={ value:dbLin(DB_INK) };
   // the locs take the place of the kit's hair mesh, under its name, and draw their own ink
-  const tuft=rig.getObjectByName('neo-tuft'), LU={ uInk:INK, uSm:{value:new T.Vector3()}, uSw:{value:new T.Vector3()}, uBk:{value:new T.Vector3(0,0,-1)}, uSt:{value:new T.Vector4()} };
+  const tuft=rig.getObjectByName('neo-tuft'), LU={ uInk:INK, uSm:{value:new T.Vector3()}, uSw:{value:new T.Vector3()}, uBk:{value:new T.Vector3(0,0,-1)}, uSt:{value:new T.Vector4()}, uJw:{value:0} };
   for(const c of [...rig.children]) if(c!==tuft && c.isMesh && c.geometry===tuft.geometry) rig.remove(c);
   tuft.geometry.dispose(); tuft.geometry=wibLocsGeo(); tuft.material=dbShader(WIB_LOC_VS, WIB_LOC_FS, LU, { side:T.DoubleSide }); tuft.frustumCulled=false;
   const tam=new T.Group(); tam.name='wij-tam'; rig.add(tam); const tg=wibTamGeo(), TU={ uInk:INK, uSag:{value:new T.Vector4()}, uVb:{value:tg.userData.vb} }, tm=new T.Mesh(tg, dbShader(WIB_TAM_VS, WIB_TAM_FS, TU, { side:T.DoubleSide })); tm.name='wib-tam'; tm.frustumCulled=false; tam.add(tm);
+  { const ti=new T.Mesh(tg, dbShader(WIB_TAM_VS, 'uniform vec3 uInk; void main(){ gl_FragColor=linearToOutputTexel(vec4(uInk,1.0)); }', TU, { side:T.BackSide, defines:{WIB_INK:''} })); ti.userData.isOutline=true; ti.frustumCulled=false; tam.add(ti); }
   // the speaker, riding the spine; its rings
   const sp=new T.Group(), Q=WIB_SP; sp.name='wib-speaker'; sp.position.set(0,HEAD_CY+Q.up,Q.z); sp.quaternion.setFromUnitVectors(new T.Vector3(0,0,1), new T.Vector3(...Q.n).normalize()); g.add(bodyPart(sp)); if(ud.flow) flowRide(g, sp, Q.z);
   const SU={ uInk:INK, uPu:{value:0}, uHot:{value:0} }, sm=new T.Mesh(wibSpeakerGeo(), dbShader(WIB_SP_VS, WIB_SP_FS, SU, { vertexColors:true, side:T.DoubleSide })); sm.frustumCulled=false; sp.add(sm);
   const RU={ uRa:{value:new T.Vector3(2,2,2)}, uRs:{value:new T.Vector3(1,1,1)} }, rings=new T.Mesh(wibRingGeo(), new T.ShaderMaterial({ uniforms:RU, vertexShader:WIB_RING_VS, fragmentShader:WIB_RING_FS, extensions:{derivatives:true}, transparent:true, depthWrite:false, side:T.DoubleSide, fog:false })); rings.name='wib-rings'; rings.frustumCulled=false; rings.visible=false; rings.renderOrder=3; sp.add(rings);
-  const AU=kitArmUniforms(), arm=new T.Mesh(wibArmGeo(skin), tonyPropMat({TONY_BEND:''}, AU)); arm.name='wij-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
+  const AU=kitArmUniforms(), arm=new T.Mesh(wibArmGeo(skin), dbShader(TONY_PROP_VS, WIB_ARM_FS, Object.assign({ uInk:INK, uGl:{value:0} }, AU), { vertexColors:true, defines:{TONY_BEND:''} })); arm.name='wij-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
   const pr=[0,1,2].map(()=>new T.Object3D()); rigB.add(pr[0]); rig.add(pr[1]); sp.add(pr[2]); ud.motionProbes.push(['tam',tam,'pos'],['hand',pr[0],'pos'],['locTip',pr[1],'pos'],['cone',pr[2],'pos']);
   ud.foot=4.4; ud.nose=5.4; ud.under=3.54;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.wib={ turnU:X.cel.uWbTurn, MT:X.cel.uWbMt.value, LU, TU, SU, RU, tam, sp, rings, arm, AU, hand:pr[0], ltip:pr[1], cone:pr[2], sc:{ on:false, bar:-1, barT:0, q:0.68, n:0, sec:null, b:0, t:new Float64Array(12), k:new Array(12).fill('') },
@@ -99180,7 +99196,7 @@ function wibTick(o, R, now, dt, S, C, q){
     dbSpring(D,'mx','mxV', sw+3.2*(S.ty||0)-0.1*pv, 6.5, 0.45, dt); dbSpring(D,'tx','txV', 1.5*D.mx, 5.2, 0.36, dt);
     dbSpring(D,'my','myV', 1.1*(S.tp||0), 9, 0.35, dt); dbSpring(D,'ty','tyV', 1.5*D.my, 7, 0.35, dt); dbSpring(D,'mz','mzV', 0, 7, 0.4, dt); dbSpring(D,'tz','tzV', 1.4*D.mz, 5, 0.4, dt);
     dbSpring(D,'st','stV', lost||P&&cur!=='boost' ? 0 : P ? 1 : Math.min(1,spd/115)*0.86+(boost?0.14:0), 4.5, 0.85, dt); dbSpring(D,'fl','flV', 0, 8, 0.3, dt); if(P){ D.st=cur==='boost'?0.95:0; D.stV=0; D.mx=D.tx=D.my=D.ty=0; D.fl=cur==='hit'||cur==='take'?0.8:0; }
-    const L=D.LU, a=(S.phi||0)+(P?0:(S.nkS||0)); L.uSm.value.set(ldClamp(D.mx,-1.6,1.6), ldClamp(D.my,-0.9,0.9), D.mz); L.uSw.value.set(ldClamp(D.tx,-2.6,2.6), ldClamp(D.ty,-1.4,1.4), D.tz); L.uBk.value.set(Math.sin(a),0,-Math.cos(a)); L.uSt.value.set(ldClamp(D.st,0,1.05), ldClamp(D.fl,-0.25,0.9), S.phi||0, P?0:now%1000); D.ltip.position.copy(L.uSw.value); }
+    const L=D.LU, a=(S.phi||0)+(P?0:(S.nkS||0)); L.uSm.value.set(ldClamp(D.mx,-1.6,1.6), ldClamp(D.my,-0.9,0.9), D.mz); L.uSw.value.set(ldClamp(D.tx,-2.6,2.6), ldClamp(D.ty,-1.4,1.4), D.tz); L.uBk.value.set(Math.sin(a),0,-Math.cos(a)); L.uSt.value.set(ldClamp(D.st,0,1.05), ldClamp(D.fl,-0.25,0.9), S.phi||0, P?0:now%1000); D.ltip.position.copy(L.uSw.value); L.uJw.value=0.55*Math.max(0,S.F[DBF_I.mO]-0.2); }
 }
 const _wibH=[0,0,0], _wibEl=[0,0,0], _wibH2=[0,0,0], _wibE2=[0,0,0];
 function wibRing(D, t0, k){ if(Math.abs(t0-D.rgK)<0.4) return; D.rgK=t0; for(let i=0;i<3;i++){ D.rg[i]=t0+0.075*i; D.rs[i]=k*(1-0.12*i); D.rd[i]=0.62; } }
@@ -99190,9 +99206,9 @@ const WIB_EXPR=Object.assign({}, WIJ_EXPR, {
   check:  {lidL:0.34,lidR:0.46,lidD:-1.0,lidDC:0.45,brL:0.28,brR:0.55,brT:-0.18,brA:0.5,mW:1.34,mO:0.02,mC:1.0,mS:0.4,chk:0.8} });
 WIB_EXPR.back=WIB_EXPR.check; WIB_EXPR.wave=WIB_EXPR.pass;
 const WIB_EV=neoEV(WIB_EXPR, WIJ_LIST, 0);
-const WIB_FACE_FS=kitFaceFS({ mst:{w:0.62, th:0.11, droop:0.2} });
+const WIB_FACE_FS=kitFaceFS({});
 function wibHair(col){ return { parts:[[new T.TetrahedronGeometry(0.01), col, 0]], tip:new T.Vector3(0,HEAD_CY-2,-3), root:new T.Vector3(0,HEAD_CY+2.4,-0.4) }; }   // (a stand-in: wibDress puts the locs in its place)
-const WIB=Object.assign({}, WIJ, { skin:[24,0.47,0.29], ev:WIB_EV, face:{ mth:'#3a1016', mst:'#1d110a' }, faceFS:WIB_FACE_FS, skinFx:WIB_SKIN_FX, hair:wibHair, dress:wibDress, tick:wibTick, _na:null,
+const WIB=Object.assign({}, WIJ, { skin:[24,0.47,0.29], ev:WIB_EV, face:{ mth:'#3a1016' }, faceFS:WIB_FACE_FS, skinFx:WIB_SKIN_FX, hair:wibHair, dress:wibDress, tick:wibTick, _na:null,
   paint:(g,lin)=>kitPaint(g, lin, '#845a3c', '#432a18', '#3a2414') });
 function dressWinston2(g, K){
   WIB.skinU={ uWbTurn:{ value:0 }, uWbMt:{ value:new T.Vector4(0.7,0.8,0,0) } };
