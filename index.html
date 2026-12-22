@@ -48941,6 +48941,7 @@ const NAMIE_ON=!/[?&]namie=0\b/.test(location.search);   // Namie in cherry seas
 const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up book (see PAIGE — THE POP-UP BOOK); ?paige=0 is Paige exactly as she stands
 const PIXIE_ON=!/[?&]pixie=0\b/.test(location.search);   // Pixie as six levels and a boss (see PIXIE — SIX LEVELS AND A BOSS); ?pixie=0 is Pixie exactly as she stands
 const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven channels, the road running through the televisions between them (see STACEY — SEVEN CHANNELS); ?stacey=0 is Stacey exactly as she stands
+const STACEY_PLANES=STACEY_ON && !/[?&]stacey=1\b/.test(location.search);   // ...and her ink laid in three planes, so that the far things and the sky are quiet (THREE PLANES OF INK, in the same place); ?stacey=1 is the seven channels as they were first published
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
 const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: one moon, eight lights, the serpent, the tree (see EVE — THE ONLY WAY IS IN); ?eve=0 is Eve exactly as she stands
 const EVE_DEEP=EVE_ON && !/[?&]eve=1\b/.test(location.search);   // ...and the garden alive, and the serpent in motion (see EVE — SHE MOVES); ?eve=1 is the garden as THE ONLY WAY IS IN built it
@@ -49401,7 +49402,7 @@ const TRACKS=[
    // closedown a low mist that the neon lights from inside, with the racers in it
    // (STACEY_ON: no haze and no mist, and nothing glows but what is brighter than paint: it was the glow, taking everything over
    //  two thirds of white, that bleached the card)
-   lux:STACEY_ON ? {bloom:0.8, thr:1.0, vig:0.10, lit:0.22} : {bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
+   lux:STACEY_ON ? Object.assign({bloom:0.8, thr:1.0, vig:0.10, lit:0.22}, STACEY_PLANES ? {lens:0.0080, lensA:230, lensB:560} : null) : {bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
         mistWisp:0.6, mistGlow:0.4, lit:0.3},
    air:STACEY_ON ? (S,X)=>stAir(S,X) : (S,X)=>{ const n=Math.max(0,Math.min(1,tcHourOf(S.u*S.laps)-2)); X.mist=0.3+0.3*n; X.mistGlow=0.4+1.3*n; X.mistCol=luxMix(0xd8c8f8,0x3a2a90,n);
      X.aerCol=luxMix(0xcdb8f0,0x2a1a70,n); X.lit=0.3+0.35*n; X.litCol=luxMix(0xf0e0ff,0xff5ad0,n); },
@@ -58888,6 +58889,15 @@ function tcJumpCanvas(){ return tcCanvas('jump',64,64,(g)=>{
  * own darkest colour and never quite black; and from the road to a racer's height nothing but flat ground: a deep plain road
  * their outline reads on, a verge in broad bands of it, a rail in two colours.
  *
+ * THREE PLANES OF INK (STACEY_PLANES; ?stacey=1 is the course with one weight of line for everything, as it was first
+ * published). Depth the way a poster printer states it: by the weight of the line and by steps of ink, with no haze and no
+ * gradient. NEAR, and the one landmark of the channel (the set you are driving at, the waves, the flamingos, the wall, the
+ * card): the full line, the full colour. MIDDLE: a thinner line in a deep tint of the channel's own colour, never black. FAR: no
+ * line, and the colours a few steps toward the ground's. A thing is all in one plane, by how far off it stands (stPl), so
+ * nothing in it is shaded. The SKY is the furthest thing there is: its wet paint, its sun, its target and its moon are two close
+ * tones of the channel's ground and carry no line at all; at closedown the tubes burn on the landmark and are a dim thread in
+ * the sky.
+ *
  * THE CUT. Between channels a television stands over the road, as big as a house (stCabinet), and the next channel is already
  * playing on it: the sky, the sand, the sea and the ink beyond the glass are drawn in that channel's colours, and only there
  * (stSee: for each pixel, does the line of sight pass through the opening?). You drive into the picture. By the time the lens is
@@ -58929,7 +58939,7 @@ function stInks(c, night){ const C=ST.CH[c], K=k=>stMix(0x05030a,c===1 ? 0xff8a2
   return [K(0.15), c===1 ? 0x5c2600 : K(0.32), C.neon, K(0.10), K(0.34), K(0.07), K(0.55), c===1 ? 0xc8141e : K(c===5 ? 1 : 0.5), K(0.24), C.neon]; }   // (yellow in the dark is olive: that channel goes to rust, and its sun stays red)
 const ST_U={ uT:TC_T, uKh:{value:[]}, uKa:{value:[]}, uKb:{value:[]}, uGh:{value:new T.Vector4()}, uGa:{value:new T.Vector4()}, uGb:{value:new T.Vector4()}, uMo:{value:new T.Vector3()},
   uQaP:{value:new T.Vector3()}, uQaN:{value:new T.Vector3(1,0,0)}, uQaS:{value:new T.Vector4()}, uQbP:{value:new T.Vector3()}, uQbN:{value:new T.Vector3(1,0,0)}, uQbS:{value:new T.Vector4()},
-  uBt:{value:new T.Vector4()}, uPx:{value:0.0014}, uRace:{value:[]}, uLive:{value:new T.Vector2(-1,-1)} };   // uBt: the lamps' level, beats since the bar began, the step (radians), beats
+  uBt:{value:new T.Vector4()}, uPx:{value:0.0014}, uRace:{value:[]}, uLive:{value:new T.Vector2(-1,-1)}, uOn:{value:1} };   // uBt: the lamps' level, beats since the bar began, the step (radians), beats
 for(const k of ['uKh','uKa','uKb']) for(let i=0;i<10;i++) ST_U[k].value.push(new T.Vector3());
 for(let i=0;i<8;i++) ST_U.uRace.value.push(new T.Vector3(0.3,0.3,0.4));
 /* WHICH CHANNEL A PIXEL IS IN: 0 the one the lens is in, 1 the one behind the glass ahead, 2 the one behind the glass you came
@@ -58941,15 +58951,22 @@ ST.SEE=`uniform vec3 uKh[10], uKa[10], uKb[10]; uniform vec4 uGh, uGa, uGb; unif
   float stSee(vec3 d, float far){ if(stIn(d,far,uQaP,uQaN,uQaS)>0.5) return 1.0; if(stIn(d,far,uQbP,uQbN,uQbS)>0.5) return 2.0; return 0.0; }
   #define stK(i,w) (w<0.5 ? uKh[i] : w<1.5 ? uKa[i] : uKb[i])
 `;
+/* WHICH PLANE A THING STANDS IN: 0 near, a half in the middle, 1 far, by how far its foot is from the lens, in two quick
+   steps. aAt: where it stands, and how much its distance counts (a landmark's counts for less; a set over the road carries its
+   number instead, less than nothing: the one ahead is always near, coming up over half a second as it becomes the next). */
+ST.PL=`attribute vec3 aAt; uniform vec2 uLive; uniform float uOn; varying float vPl;
+  float stPl(){ float d=distance(aAt.xy,cameraPosition.xz)*(aAt.z<0.0 ? 1.0 : aAt.z), p=0.5*smoothstep(140.0,210.0,d)+0.5*smoothstep(300.0,400.0,d); return aAt.z<0.0 && abs(aAt.z+1.0+uLive.x)<0.5 ? p*(1.0-uOn) : p; }`;
 /* THE SKY: two flat fields, the upper one wet: it runs down into the lower in fat drips with a black line round them; and one
    thing drawn in it, the channel's own. Everything is measured in radians, so a line is as thick in one channel as in another. */
-function stSky(){
+function stSky(){ const Q=STACEY_PLANES;
   const mat=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:ST_U,
-    vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);'+(Q ? ' gl_Position.z=gl_Position.w*0.999999;' : '')+' }',   // (in planes, at the far plane and after every solid thing: only the sky that shows is worked out)
     fragmentShader:`precision highp float; varying vec3 vP; ${ST.SEE} ${TC_GLSL.replace(/float tcLine[\s\S]*$/,'')}
       float ln(float d, float w){ return 1.0-smoothstep(w-uPx, w+uPx, abs(d)); }
       float fi(float d){ return 1.0-smoothstep(-uPx, uPx, d); }
-      // the wet edge: how far out of the paint above this point is (inside, less than nothing)
+${Q ? `      // (far off, nothing in it has a hard edge: every shape is let go softly, over about a degree)
+      float fs(float d){ return 1.0-smoothstep(-0.013,0.013,d); } float ls(float d, float w){ return 1.0-smoothstep(0.0,w+0.013,abs(d)); }
+` : ''}      // the wet edge: how far out of the paint above this point is (inside, less than nothing)
       float paint(float az, float el, float ce, float E, float n, float s, float len){
         float y=E+0.011*sin(az*6.0+s)+0.006*sin(az*13.0+s*1.7)-el, x=(az/6.2831853+0.5)*n, c=floor(x), r1=tcH(vec2(c,s+0.5)), r2=tcH(vec2(c,s+3.1)), r3=tcH(vec2(c,s+7.7)), r4=tcH(vec2(c,s+11.3));
         if(r1>0.80 || y<-0.05) return y;
@@ -58961,18 +58978,22 @@ function stSky(){
         vec3 d=normalize(vP); float w=stSee(d,1e9);
         vec3 s0=stK(0,w), s1=stK(1,w), ink=stK(2,w), gr=stK(7,w); vec4 G=w<0.5 ? uGh : w<1.5 ? uGa : uGb; float m=w<0.5 ? uMo.x : w<1.5 ? uMo.y : uMo.z, nt=step(9.5,m); m-=10.0*nt;
         float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.z,d.x), ce=cos(el); vec2 q=vec2((mod(az-G.x+9.42477796,6.2831853)-3.14159265)*ce, el-G.y); float r=length(q);
-        vec3 c=s0;
+        vec3 c=s0${Q ? ', tone=mix(s0,s1,mix(0.20,0.34,nt)); s1=mix(s0,s1,mix(m>2.5 && m<3.5 ? 0.52 : 0.36,0.62,nt))' : ''};
         if(m<0.5){                                                                                // 1: the card's grid
-          vec2 g=abs(fract(vec2(az,el-0.012)/0.08726646+0.5)-0.5)*0.08726646; g.x*=ce; c=mix(c,gr,max(ln(g.x,0.0022),ln(g.y,0.0022))); }
+          vec2 g=abs(fract(vec2(az,el-0.012)/0.08726646+0.5)-0.5)*0.08726646; g.x*=ce; c=mix(c,${Q ? 'mix(s0,gr,0.42)' : 'gr'},max(ln(g.x,0.0022),ln(g.y,0.0022))); }
         else if(m<1.5){ float a=atan(q.y,q.x), b=sin(a*11.0+uT*0.04);                              // 2: a sun, its rays in two flat yellows
-          c=mix(c,mix(s0,s1,0.42),smoothstep(-0.06,0.06,b)); }
+          c=mix(c,mix(s0,s1,${Q ? '0.30' : '0.42'}),smoothstep(-${Q ? '0.45' : '0.06'},${Q ? '0.45' : '0.06'},b)); }
         else if(m<2.5){ float x=az/0.78539816+uT*0.004, i=floor(x), h=tcH(vec2(mod(i,8.0),4.2)), R=0.046+0.026*h; vec2 p=vec2((fract(x)-0.5)*0.78539816*ce, el-0.052-0.050*tcH(vec2(mod(i,8.0),9.1)));   // 3: clouds
-          float k=cl(p,R); c=mix(c,ink,fi(k-0.0072-0.004*smoothstep(0.2*R,-0.3*R,p.y))); c=mix(c,p.y<-0.10*R ? mix(gr,s0,0.42) : gr,fi(k)); }
-        else if(m<3.5){ vec2 g=mat2(0.7071,-0.7071,0.7071,0.7071)*vec2(az,el)/0.030, f=fract(g)-0.5; float R=0.62*smoothstep(0.0,0.24,el); c=mix(c,gr,fi((length(f)-R)*0.030)); }   // 4: Ben-Day dots, closing up
-        else if(m>5.5){ vec2 k=vec2(az/0.0125,el/0.0062); float i=floor(k.y), n=tcH(vec2(floor(k.x+17.0*tcH(vec2(i,floor(uT*5.0)))),i*1.7)); float a=0.75*smoothstep(0.125,0.0,el);                        // 7: snow
-          c=mix(c, n<0.5 ? s1 : gr, a*step(0.35,abs(n-0.5)*2.0)); c=mix(c,gr,0.30*ln(fract(el/0.030)*0.030-0.015,0.0012)); }
+          float k=cl(p,R); ${Q ? 'c=mix(c,mix(gr,s0,mix(0.66,0.50,smoothstep(-0.014,0.014,p.y+0.10*R))),fs(k));' : 'c=mix(c,ink,fi(k-0.0072-0.004*smoothstep(0.2*R,-0.3*R,p.y))); c=mix(c,p.y<-0.10*R ? mix(gr,s0,0.42) : gr,fi(k));'} }
+        else if(m<3.5){ vec2 g=mat2(0.7071,-0.7071,0.7071,0.7071)*vec2(az,el)/${Q ? '0.021' : '0.030'}, f=fract(g)-0.5; float R=0.62*smoothstep(0.0,0.24,el); c=mix(c,${Q ? 'tone' : 'gr'},fi((length(f)-R)*${Q ? '0.021' : '0.030'})); }   // 4: Ben-Day dots, closing up
+        else if(m>5.5){ vec2 k=vec2(az/0.0125,el/0.0062); float i=floor(k.y), n=tcH(vec2(floor(k.x+17.0*tcH(vec2(i,floor(uT*5.0)))),i*1.7)); float a=${Q ? '0.36' : '0.75'}*smoothstep(0.125,0.0,el);                        // 7: snow
+          c=mix(c, n<0.5 ? s1 : gr, a*step(0.35,abs(n-0.5)*2.0)); c=mix(c,gr,${Q ? '0.12' : '0.30'}*ln(fract(el/0.030)*0.030-0.015,0.0012)); }
         // the disc: a sun, a target, a moon; and a ring leaves it on every bar
-        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,ink,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9))); c=mix(c,ink,fi(r-R-0.0095));
+${Q ? `        // (far off, so in tones of the ground: no line round it, a target's rings a shade apart, a moon with one flat step of shade)
+        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,tone,0.7*ls(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9)));
+          vec3 e=mix(gr,s0,mix(0.10,0.55,nt)); if(m>3.5 && m<4.5){ float k=r/R; e=mix(e,mix(gr,s0,0.42),max(max(ls((k-0.72)*R,0.0050),ls((k-0.42)*R,0.0050)),fs((k-0.14)*R))); } else if(m>4.5) e=mix(mix(gr,s0,mix(0.34,0.68,nt)),e,fs(length(q-vec2(-0.30,0.24)*R)-R*0.98));
+          c=mix(c,e,fs(r-R)); }
+        c=mix(c,s1,smoothstep(0.14,0.66,el));` : `        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,ink,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9))); c=mix(c,ink,fi(r-R-0.0095));
           vec3 e=gr;
           if(m<3.5) e=mix(gr,s1,0.0);
           else if(m<4.5){ float k=r/R; e=mix(gr,ink,max(max(ln((k-0.72)*R,0.0050),ln((k-0.42)*R,0.0050)),fi((k-0.14)*R))); }
@@ -58980,10 +59001,10 @@ function stSky(){
             vec2 f=fract(mat2(0.7071,-0.7071,0.7071,0.7071)*q/0.0125)-0.5; e=mix(gr,mix(ink,s0,nt),fi((length(f)-0.62*min(1.0,sh))*0.0125)); }
           c=mix(c,e,fi(r-R)); }
         // the wet paint over it all, and its line, pressed heavier under a drip
-        float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0050+0.0018*smoothstep(0.23,0.12,el)));
+        float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0050+0.0018*smoothstep(0.23,0.12,el)));`}
         if(el<0.0) c=stK(5,w);
         gl_FragColor=vec4(c,1.0); }` });
-  const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=-2; m.name='stSky'; return m; }
+  if(Q) mat.name='sky, planes of ink'; const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=Q ? 1 : -2; m.name='stSky'; return m; }
 // new paint on the old kit's ground: the sand in one flat colour, engraved in one line; the sea flat, its lines the shore's own echo
 function stSandMat(){ return new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:ST_U,
   vertexShader:'attribute vec2 aRL; varying vec2 vR; varying vec3 vW, vN; void main(){ vR=aRL; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -59032,25 +59053,45 @@ function stRailMat(){ return stGround('c=v2.x>0.5 ? stK(9,w) : mix(pale,rd,0.0);
      along welded normals by a width that holds on the screen, pressed heavier underneath). aFx: a lamp (1), the step it takes to
      the record is aSw (how far this point moves at full lean, and its phase). — */
 ST.LEAN='attribute vec4 aSw; uniform vec4 uBt; ';
-function stFillMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+function stFillMat(){ if(STACEY_PLANES) return stFillMat3(); return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
   vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>1.5 ? color*(0.78+0.34*uBt.x) : aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
   fragmentShader:'precision highp float; varying vec3 vC, vN; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC; gl_FragColor=vec4(n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84,1.0); }' }); }
-function stLineMat(){ return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
+function stLineMat(){ if(STACEY_PLANES) return stLineMat3(); return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
   vertexShader:`attribute vec3 aN; varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0), v=viewMatrix*w; vW=w.xyz;
     vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))); n*=clamp(-v.z*0.0048*k,0.15,3.4*k);
     vec3 f=(viewMatrix*vec4(mat3(modelMatrix)*normal,0.0)).xyz, e=normalize(v.xyz); float a=-dot(f,e); if(a>0.0) n+=e*(max(0.0,dot(n,f))+1.2)/max(a,0.2);   // (a face turned to the lens is kept behind its own fill: the long thin triangles in a drip's face turn over when their corners are pushed apart, and would lie on it as black hairs)
     v.xyz+=n; gl_Position=projectionMatrix*v; }`,
   fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
 // what is drawn in the line's own colour, all of it: palms, gulls' cousins, wires
-function stInkMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+function stInkMat(){ if(STACEY_PLANES) return stInkMat3(); return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
   vertexShader:`varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
-function stBag(){ const P=[], N=[], C=[], AN=[], FX=[], SW=[], M=new T.Matrix4(), NM=new T.Matrix3(), v=new T.Vector3(), q=new T.Quaternion(), e=new T.Euler(), pv=new T.Vector3(), sv=new T.Vector3(), col=new T.Color(), box=new T.BoxGeometry(1,1,1).toNonIndexed();
-  const B={ F:null, P,
+// ...and the three of them in three planes. The far plane is printed in the channel's own two inks and nothing else (a thing's
+// darks in the deep one, its lights in the ground's, lightened: mixed toward the ground instead, a blue on yellow went to mud); the
+// middle takes a little of that; a line thins, takes the deep ink for its black, and is gone
+ST.FAR=`vec3 stFar(vec3 c, float w){ vec3 s0=stK(0,w), f=mix(mix(stK(1,w),s0,0.34),mix(vec3(1.0),s0,mix(0.50,0.80,step(9.5,w<0.5 ? uMo.x : w<1.5 ? uMo.y : uMo.z))),smoothstep(0.12,0.95,dot(c,vec3(0.30,0.55,0.15)))); float k=1.0-min(1.0,dot(c,vec3(1.0))*1.6);
+    return mix(c,f,vPl<0.5 ? 2.0*vPl*mix(0.18,0.42,k) : mix(mix(0.18,0.42,k),0.93,2.0*vPl-1.0)); }`;
+function stFillMat3(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+  vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN, vW; ${ST.PL} ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>1.5 ? color*(0.78+0.34*uBt.x) : aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; vPl=stPl(); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; varying vec3 vC, vN, vW; varying float vPl; ${ST.SEE} ${ST.FAR} void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC, c=n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84;
+    if(vPl>0.001) c=stFar(c,stSee(vW-cameraPosition,1.0));
+    gl_FragColor=vec4(c,1.0); }` }); }
+function stLineMat3(){ return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
+  vertexShader:`attribute vec3 aN; varying vec3 vW; ${ST.PL} ${ST.LEAN} void main(){ vPl=stPl(); if(vPl>0.985){ gl_Position=vec4(2.0,2.0,2.0,1.0); return; } vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0), v=viewMatrix*w; vW=w.xyz;
+    vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=(0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))))*(vPl<0.5 ? 1.0-0.90*vPl : 1.10-1.10*vPl); n*=clamp(-v.z*0.0048*k,0.15*step(vPl,0.6),3.4*k);
+    vec3 f=(viewMatrix*vec4(mat3(modelMatrix)*normal,0.0)).xyz, e=normalize(v.xyz); float a=-dot(f,e); if(a>0.0) n+=e*(max(0.0,dot(n,f))+1.2)/max(a,0.2);
+    v.xyz+=n; gl_Position=projectionMatrix*v; }`,
+  fragmentShader:`precision highp float; varying vec3 vW; varying float vPl; ${ST.SEE} void main(){ float w=stSee(vW-cameraPosition,1.0); gl_FragColor=vec4(mix(stK(2,w),stK(1,w),min(0.5,vPl)*0.90),1.0); }` }); }
+ST.TINT='float w=stSee(vW-cameraPosition,1.0); gl_FragColor=vec4(mix(mix(stK(2,w),stK(1,w),min(0.5,vPl)*0.90),mix(stK(1,w),stK(0,w),0.34),max(0.0,vPl-0.5)*1.8),1.0);';
+function stInkMat3(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
+  vertexShader:`varying vec3 vW; ${ST.PL} ${ST.LEAN} void main(){ vPl=stPl(); vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; varying vec3 vW; varying float vPl; ${ST.SEE} void main(){ ${ST.TINT} }` }); }
+function stBag(){ const AT=[], P=[], N=[], C=[], AN=[], FX=[], SW=[], M=new T.Matrix4(), NM=new T.Matrix3(), v=new T.Vector3(), q=new T.Quaternion(), e=new T.Euler(), pv=new T.Vector3(), sv=new T.Vector3(), col=new T.Color(), box=new T.BoxGeometry(1,1,1).toNonIndexed();
+  const B={ F:null, P, k:1,   // (k: how much its distance counts, see stPl)
     // o: {s (a number or three), r (three turns, YXZ), m (a matrix of its own instead), c (colour), fx, sw:[x,z per unit of height squared, foot, phase], line:0 (none)}
     put(geo,x,y,z,o){ o=o||{}; const g=geo.index ? geo.toNonIndexed() : geo; if(!g.attributes.normal) g.computeVertexNormals(); if(o.m) M.copy(o.m); else { const s=o.s==null ? 1 : o.s; if(typeof s==='number') sv.set(s,s,s); else sv.set(s[0],s[1],s[2]); const r=o.r||[0,0,0]; M.compose(pv.set(x,y,z),q.setFromEuler(e.set(r[0],r[1],r[2],'YXZ')),sv); }
-      if(B.F) M.premultiply(B.F); NM.getNormalMatrix(M); const p=g.attributes.position, n=g.attributes.normal, k=g.attributes.color, h=o.c==null ? 0xffffff : o.c, cr=(h>>16&255)/255, cg=(h>>8&255)/255, cb=(h&255)/255, W=new Map(), K=[], flip=M.determinant()<0, sw=o.sw;
-      for(let j=0;j<p.count;j++){ const i=flip ? j-j%3+2-j%3 : j; v.fromBufferAttribute(p,i).applyMatrix4(M); P.push(v.x,v.y,v.z); if(sw){ const t=Math.max(0,v.y-sw[2]); SW.push(sw[0]*t*t,0,sw[1]*t*t,sw[3]||0); } else SW.push(0,0,0,0);
+      if(B.F) M.premultiply(B.F); const E=(B.F||M).elements; NM.getNormalMatrix(M); const p=g.attributes.position, n=g.attributes.normal, k=g.attributes.color, h=o.c==null ? 0xffffff : o.c, cr=(h>>16&255)/255, cg=(h>>8&255)/255, cb=(h&255)/255, W=new Map(), K=[], flip=M.determinant()<0, sw=o.sw;
+      for(let j=0;j<p.count;j++){ const i=flip ? j-j%3+2-j%3 : j; v.fromBufferAttribute(p,i).applyMatrix4(M); P.push(v.x,v.y,v.z); if(STACEY_PLANES) AT.push(E[12],E[14],B.k); if(sw){ const t=Math.max(0,v.y-sw[2]); SW.push(sw[0]*t*t,0,sw[1]*t*t,sw[3]||0); } else SW.push(0,0,0,0);
         const key=Math.round(v.x*40)+','+Math.round(v.y*40)+','+Math.round(v.z*40); v.fromBufferAttribute(n,i).applyMatrix3(NM).normalize(); N.push(v.x,v.y,v.z); let a=W.get(key); if(!a) W.set(key,a=[0,0,0]); a[0]+=v.x; a[1]+=v.y; a[2]+=v.z; K.push(a);
         if(k){ col.fromBufferAttribute(k,i); if(o.lin) col.convertLinearToSRGB(); C.push(cr*col.r,cg*col.g,cb*col.b); } else C.push(cr,cg,cb); FX.push(o.fx||0); }
       for(const a of K){ const l=o.line===0 ? 0 : 1/(Math.hypot(a[0],a[1],a[2])||1); AN.push(a[0]*l,a[1]*l,a[2]*l); } return B; },
@@ -59058,7 +59099,7 @@ function stBag(){ const P=[], N=[], C=[], AN=[], FX=[], SW=[], M=new T.Matrix4()
     bar(a,b,t,c,o){ const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], L=Math.hypot(dx,dy,dz); return B.put(box,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Object.assign({s:[t,t,L],c,r:[-Math.asin(dy/L),Math.atan2(dx,dz),0]},o)); },
     // a flat shape cut out of board, d thick, standing at z
     cut(sh,z,d,c,o){ const g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:(o&&o.seg)||6}); B.put(g,0,0,z,Object.assign({c},o)); g.dispose(); return B; },
-    geo(line){ const g=new T.BufferGeometry(), F=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',F(P,3)); g.setAttribute('aSw',F(SW,4)); if(line){ g.setAttribute('normal',F(N,3)); g.setAttribute('color',F(C,3)); g.setAttribute('aFx',F(FX,1)); g.setAttribute('aN',F(AN,3)); } g.computeBoundingSphere(); return g; } };
+    geo(line){ const g=new T.BufferGeometry(), F=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',F(P,3)); g.setAttribute('aSw',F(SW,4)); if(STACEY_PLANES) g.setAttribute('aAt',F(AT,3)); if(line){ g.setAttribute('normal',F(N,3)); g.setAttribute('color',F(C,3)); g.setAttribute('aFx',F(FX,1)); g.setAttribute('aN',F(AN,3)); } g.computeBoundingSphere(); return g; } };
   return B; }
 // — the shapes —
 function stRR(x0,y0,x1,y1,r,S){ S=S||new T.Shape(); S.moveTo(x0+r,y0); S.lineTo(x1-r,y0); S.absarc(x1-r,y0+r,r,-Math.PI/2,0,false); S.lineTo(x1,y1-r); S.absarc(x1-r,y1-r,r,0,Math.PI/2,false); S.lineTo(x0+r,y1); S.absarc(x0+r,y1-r,r,Math.PI/2,Math.PI,false); S.lineTo(x0,y0+r); S.absarc(x0+r,y0+r,r,Math.PI,Math.PI*1.5,false); return S; }
@@ -59099,17 +59140,18 @@ function stArt(){ if(ST.ART) return ST.ART; const mk=(w,h,draw)=>{ const c=docum
   return A; }
 // cells of the sheet: a set's title, a number, ON AIR, a picture (0 eye, 1 lips, 2 palm, 3 wave)
 const stUV=(x,y,w,h)=>[x/1024,1-(y+h)/1024,(x+w)/1024,1-y/1024], stTitle=i=>stUV(6,i*84+11,1012,72), stNum=k=>stUV((k-1)*128+4,776,120,160), stPic=k=>stUV(400+k*160-6,668,152,110);
-function stPrint(){ const P=[], U=[], C=[], D=[], F=[], v=new T.Vector3(), B={ F:null, quad(x,y,z,w,h,uv,paper,ink,fx){ const p=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(paper), k=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(ink);
-      for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ v.set(x+(a-0.5)*w,y+(b-0.5)*h,z); if(B.F) v.applyMatrix4(B.F); P.push(v.x,v.y,v.z); U.push(uv[0]+(uv[2]-uv[0])*a,uv[1]+(uv[3]-uv[1])*b); C.push(...p); D.push(...k); F.push(fx||0); } return B; },
-    mesh(){ const g=new T.BufferGeometry(), A=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',A(P,3)); g.setAttribute('uv',A(U,2)); g.setAttribute('color',A(C,3)); g.setAttribute('aInk',A(D,3)); g.setAttribute('aFx',A(F,1)); g.computeBoundingSphere();
-      const m=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:Object.assign({map:{value:stArt().type}},ST_U), vertexShader:'attribute vec3 color, aInk; attribute float aFx; uniform vec3 uRace[8]; uniform vec4 uBt; varying vec2 vU; varying vec3 vP, vI; vec3 bar(float i){ return i<0.5 ? vec3(0.09,0.82,0.96) : i<1.5 ? vec3(1.0,0.84,0.04) : vec3(0.92,0.94,1.0); } void main(){ vU=uv; vI=aInk; vP=color; if(aFx>19.5) vP=bar(mod(aFx-20.0+floor(uBt.w*0.25+0.01),3.0)); else if(aFx>9.5){ int k=int(aFx-9.5); for(int i=0;i<8;i++) if(i==k) vP=uRace[i]; } else if(aFx>0.5) vP=color*(0.30+1.05*uBt.x); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-        fragmentShader:'precision highp float; uniform sampler2D map; varying vec2 vU; varying vec3 vP, vI; void main(){ gl_FragColor=vec4(mix(vP,vI,texture2D(map,vU).a),1.0); }' }); const o=new T.Mesh(g,m); o.name='stPrint'; return o; } }; return B; }
+function stPrint(){ const AT=[], P=[], U=[], C=[], D=[], F=[], v=new T.Vector3(), B={ F:null, k:1, quad(x,y,z,w,h,uv,paper,ink,fx){ const p=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(paper), k=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(ink);
+      for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ v.set(x+(a-0.5)*w,y+(b-0.5)*h,z); if(B.F) v.applyMatrix4(B.F); P.push(v.x,v.y,v.z); if(STACEY_PLANES) AT.push(B.F.elements[12],B.F.elements[14],B.k); U.push(uv[0]+(uv[2]-uv[0])*a,uv[1]+(uv[3]-uv[1])*b); C.push(...p); D.push(...k); F.push(fx||0); } return B; },
+    mesh(){ const g=new T.BufferGeometry(), A=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',A(P,3)); g.setAttribute('uv',A(U,2)); g.setAttribute('color',A(C,3)); g.setAttribute('aInk',A(D,3)); g.setAttribute('aFx',A(F,1)); if(STACEY_PLANES) g.setAttribute('aAt',A(AT,3)); g.computeBoundingSphere();
+      const m=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:Object.assign({map:{value:stArt().type}},ST_U), vertexShader:`attribute vec3 color, aInk; attribute float aFx; uniform vec3 uRace[8]; uniform vec4 uBt; varying vec2 vU; varying vec3 vP, vI; ${STACEY_PLANES ? 'varying vec3 vW; '+ST.PL : ''} vec3 bar(float i){ return i<0.5 ? vec3(0.09,0.82,0.96) : i<1.5 ? vec3(1.0,0.84,0.04) : vec3(0.92,0.94,1.0); } void main(){ vU=uv; vI=aInk; vP=color; if(aFx>19.5) vP=bar(mod(aFx-20.0+floor(uBt.w*0.25+0.01),3.0)); else if(aFx>9.5){ int k=int(aFx-9.5); for(int i=0;i<8;i++) if(i==k) vP=uRace[i]; } else if(aFx>0.5) vP=color*(0.30+1.05*uBt.x); ${STACEY_PLANES ? 'vPl=stPl(); vW=(modelMatrix*vec4(position,1.0)).xyz;' : ''} gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+        fragmentShader:STACEY_PLANES ? `precision highp float; uniform sampler2D map; varying vec2 vU; varying vec3 vP, vI, vW; varying float vPl; ${ST.SEE} ${ST.FAR} void main(){ vec3 c=mix(vP,vI,texture2D(map,vU).a); if(vPl>0.001) c=stFar(c,stSee(vW-cameraPosition,1.0)); gl_FragColor=vec4(c,1.0); }`
+          : 'precision highp float; uniform sampler2D map; varying vec2 vU; varying vec3 vP, vI; void main(){ gl_FragColor=vec4(mix(vP,vI,texture2D(map,vU).a),1.0); }' }); const o=new T.Mesh(g,m); o.name='stPrint'; return o; } }; return B; }
 /* — A PLACE ON THE LAP, as a driver sees it: x to their right, y up, z back toward them; sg says which side the infield is. — */
 function stFrame(u, inS){ const N=STEPS, s=SAMP[((Math.round(u*N)%N)+N)%N], l=Math.hypot(s.t.x,s.t.z), tx=s.t.x/l, tz=s.t.z/l, R=new T.Vector3(-tz,0,tx);
   return { s, t:new T.Vector3(tx,0,tz), R, sg:(s.n.x*R.x+s.n.z*R.z)*inS>0 ? 1 : -1, m:new T.Matrix4().makeBasis(R,new T.Vector3(0,1,0),new T.Vector3(-tx,0,-tz)).setPosition(s.p.x,s.p.y,s.p.z) }; }
 /* A TELEVISION OVER THE ROAD: the opening is 97 wide and clears the deck by 74 (a kart may use the infield's apron, so it stands
    off-centre, to the infield's side); round it a cabinet with its dials on the outside, ears, a number and an ON AIR lamp. */
-function stCabinet(B, Pr, i, inS){ const c=ST.CUT[i], f=stFrame(c.u,inS), sg=f.sg, cx=sg*9.5, x0=cx-48.5, x1=cx+48.5, T0=74, K=ST.INK, W=0xf4f0ff; B.F=Pr.F=f.m;
+function stCabinet(B, Pr, i, inS){ B.k=Pr.k=-(i+1); const c=ST.CUT[i], f=stFrame(c.u,inS), sg=f.sg, cx=sg*9.5, x0=cx-48.5, x1=cx+48.5, T0=74, K=ST.INK, W=0xf4f0ff; B.F=Pr.F=f.m;
   const pn=-sg, X0=x0-(pn<0 ? 47 : 12), X1=x1+(pn>0 ? 47 : 12), px=pn<0 ? x0-29.5 : x1+29.5, hole=()=>stRR(x0,-60,x1,T0,17,new T.Path());
   { const S=stRR(X0,-70,X1,T0+22,20); S.holes.push(hole()); B.cut(S,-13,26,c.body); const r=stRR(x0-5,-62,x1+5,T0+5,21); r.holes.push(hole()); B.cut(r,13,3,K,{line:0}); }
   // its dials: a black plate, two knobs, a grille
@@ -59118,18 +59160,18 @@ function stCabinet(B, Pr, i, inS){ const c=ST.CUT[i], f=stFrame(c.u,inS), sg=f.s
   const ex=cx-sg*6, ey=T0+22; B.put(new T.CylinderGeometry(15,19,8,16),ex,ey+3,0,{c:K}); for(const s of [-1,1]){ B.bar([ex,ey+5,0],[ex+s*50,ey+66,0],2.8,K); B.put(new T.IcosahedronGeometry(4.6,1),ex+s*50,ey+66,0,{c:W}); }
   B.put(new T.CylinderGeometry(18,18,8,28),px,ey+13,2,{r:[Math.PI/2,0,0],c:W}); Pr.quad(px,ey+13,6.3,18,25,stNum(c.to+1),W,K);
   const ax=cx+sg*34; B.box(ax,ey+8,2,41,15,14,0xff1e28,{fx:1}); Pr.quad(ax,ey+8,9.3,37,11.5,stUV(4,680,376,88),0xff1e28,W,1);
-  B.cut(stRR(cx-50,T0+5.6,cx+50,T0+19.8,3),13,1.6,K,{seg:3,line:0}); Pr.quad(cx,T0+12.7,14.8,134,9.5,stTitle(i),K,W); B.F=Pr.F=null;
+  B.cut(stRR(cx-50,T0+5.6,cx+50,T0+19.8,3),13,1.6,K,{seg:3,line:0}); Pr.quad(cx,T0+12.7,14.8,134,9.5,stTitle(i),K,W); B.F=Pr.F=null; B.k=Pr.k=1;
   return { P:new T.Vector3(cx,17,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(48.5,57,17,1), f, cx, i }; }
 // the glass in each: scan lines and a slow band of snow, gone before the lens is near it; and on a set that is not the next one, or the last, the channel it plays, flat
 function stGlass(G){ const P=[], L=[], D=[], v=new T.Vector3(); for(const g of G) for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const x=(a-0.5)*97, y=-30+b*104; v.set(g.cx+x,y,0).applyMatrix4(g.f.m); P.push(v.x,v.y,v.z); L.push(x,y-17); const c=stV3(ST.CH[ST.CUT[g.i].to].s0); D.push(c.x,c.y,c.z,g.i); }
   const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(P,3)); q.setAttribute('aL',new T.Float32BufferAttribute(L,2)); q.setAttribute('aD',new T.Float32BufferAttribute(D,4)); q.computeBoundingSphere();
   const m=new T.Mesh(q,new T.ShaderMaterial({ fog:false, transparent:true, depthWrite:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:ST_U, vertexShader:'attribute vec2 aL; attribute vec4 aD; varying vec2 vL; varying vec4 vD; varying float vZ; void main(){ vL=aL; vD=aD; vec4 e=modelViewMatrix*vec4(position,1.0); vZ=length(e.xyz); gl_Position=projectionMatrix*e; }',
-    fragmentShader:`precision highp float; varying vec2 vL; varying vec4 vD; varying float vZ; uniform float uT; uniform vec2 uLive; float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+    fragmentShader:`precision highp float; varying vec2 vL; varying vec4 vD; varying float vZ; uniform float uT; uniform vec2 uLive;${STACEY_PLANES ? ' uniform vec3 uKh[10];' : ''} float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       void main(){ vec2 q=abs(vL)-vec2(48.5,57.0)+17.0; if(length(max(q,0.0))+min(max(q.x,q.y),0.0)-17.0>0.0) discard; float live=max(step(abs(uLive.x-vD.w),0.5),step(abs(uLive.y-vD.w),0.5)), near=smoothstep(140.0,270.0,vZ), y=vL.y/5.2, f=fwidth(y), sc=(1.0-smoothstep(0.25,0.25+f,abs(fract(y)-0.5)))*(1.0-smoothstep(0.5,0.9,f));
         float b=mod(vL.y+uT*15.0,150.0)-75.0, on=step(abs(b),7.0)*step(4.0,vL.y+vL.x*0.0), n=h(floor(vec2(vL.x/3.2+uT*31.0*h(vec2(floor(vL.y/2.4),floor(uT*6.0))),vL.y/2.4)));
         vec4 c=vec4(0.03,0.02,0.05,0.20*sc); c=mix(c,vec4(vec3(n<0.5 ? 0.10 : 0.78),0.62),on); // two strokes of light on the glass, as a cartoonist puts them
         float g=vL.x*0.62+vL.y; float st=(step(abs(g-21.0),3.4)+step(abs(g-31.0),1.3))*step(abs(vL.y-41.0),9.0)*step(vL.x,0.0); c=mix(c,vec4(1.0,1.0,1.0,0.55),min(1.0,st));
-        gl_FragColor=live>0.5 ? vec4(c.rgb,c.a*near) : vec4(mix(vD.rgb,vec3(0.03,0.02,0.05),0.25*sc),smoothstep(260.0,420.0,vZ)); }` })); m.name='stGlass'; m.renderOrder=4; return m; }
+        gl_FragColor=live>0.5 ? vec4(c.rgb,c.a*near) : vec4(mix(${STACEY_PLANES ? 'mix(vD.rgb,uKh[0],0.55)' : 'vD.rgb'},vec3(0.03,0.02,0.05),${STACEY_PLANES ? '0.10' : '0.25'}*sc),smoothstep(260.0,420.0,vZ)); }` })); m.name='stGlass'; m.renderOrder=4; return m; }
 /* THE CARD ITSELF, over the line: a board 214 wide with the road through the circle in the middle of it. */
 function stCard(B, inS){ const f=stFrame(0,inS), cx=f.sg*9.5; const S=new T.Shape([[-107,-45],[107,-45],[107,114],[-107,114]].map(p=>new T.Vector2(p[0]+cx,p[1]))), H=new T.Path(); H.absarc(cx,21,57,0,Math.PI*2,false); S.holes.push(H); B.F=f.m; B.cut(S,-4,8,ST.INK,{seg:24}); B.F=null;
   const mk=(z,s)=>{ const g=new T.ShapeGeometry(S,24), p=g.attributes.position, uv=g.attributes.uv; for(let i=0;i<p.count;i++){ const x=p.getX(i)-cx, y=p.getY(i); uv.setXY(i,(s*x+107)/214,(y+45)/159); p.setZ(i,z); } if(s<0){ const I=g.index.array; for(let k=0;k<I.length;k+=3){ const a=I[k]; I[k]=I[k+1]; I[k+1]=a; } } g.applyMatrix4(f.m); return g; };
@@ -59175,10 +59217,10 @@ function stScenery(inS, tun){
   for(const [u,lat,r,c1,c2] of [[0.158,92,27,0xf0142e,W],[0.214,-78,24,0x1a28ff,W],[0.300,100,30,0x1560f5,W]]) on(at(u,lat,r+2),p=>B.put(stBall(c1,c2),0,r*0.8+Math.max(0,p.dn-14),0,{s:r,r:[0.5,u*30,0.3]}));
   { let b=null; for(let x=-860;x<=-520;x+=20) for(let z=860;z<=1060;z+=20){ if(tcClear(x,z,tun)<30) continue; const g=F.footAt(x,z,16); if(g<F.SEA+1.5) continue; const q=-Math.abs(x+700)-Math.abs(z-940); if(!b || q>b.q) b={x,z,g,q}; } go(0.18); if(b) B.put(tcLightGeo(),b.x,b.g-2,b.z,{s:215,lin:true}); }
   // — 3: three waves over the road, and boards like the fins of something —
-  [[0.3305,0.96,W,0x1560f5],[0.3395,1.04,0x1560f5,0x18d2f5],[0.3485,1.12,W,0x18d2f5]].forEach(([u,sc,c,c2])=>{ const f=stFrame(u,inS); go(u); B.F=f.m; stWave(B,-f.sg,0,sc,c,c2); B.F=null; });
+  [[0.3305,0.96,W,0x1560f5],[0.3395,1.04,0x1560f5,0x18d2f5],[0.3485,1.12,W,0x18d2f5]].forEach(([u,sc,c,c2])=>{ const f=stFrame(u,inS); go(u); B.F=f.m; B.k=0.45; stWave(B,-f.sg,0,sc,c,c2); B.k=1; B.F=null; });
   { const g=tcBoardGeo(); for(const [u,lat,n,H] of [[0.268,-66,4,92],[0.298,-72,5,104],[0.352,84,4,90]]) for(let j=0;j<n;j++) on(at(u+j*0.0052,lat+(lat<0 ? -1 : 1)*(j%2)*16,12),p=>{ const h=H*(0.82+0.09*((j*2)%4))+p.dn, c=[W,0xffd60a,0x1560f5][(j+Math.round(u*50))%3]; B.put(g,0,-4,0,{s:[h*0.92,h,h],c,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); B.box(0,h*0.46,2.6,h*0.016,h*0.84,1.2,K,{line:0,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); }); }
   // — 4: flamingos —
-  for(const [u,lat,sc,k] of [[0.386,-72,0.80,1],[0.398,-100,1.20,-1],[0.409,-74,0.78,1],[0.419,-98,1.12,1],[0.431,-76,0.84,-1],[0.443,-84,1.02,1],[0.404,98,0.80,-1],[0.452,104,0.92,1],[0.460,-74,0.78,-1]]) on(at(u,lat,34*sc),p=>{ const h=sc*(0.9+p.dn/170); stFlamingo(B,k*p.right*-1,h,[p.f.R.x*0.0009/h,p.f.R.z*0.0009/h,p.y,u*90]); });
+  for(const [u,lat,sc,k] of [[0.386,-72,0.80,1],[0.398,-100,1.20,-1],[0.409,-74,0.78,1],[0.419,-98,1.12,1],[0.431,-76,0.84,-1],[0.443,-84,1.02,1],[0.404,98,0.80,-1],[0.452,104,0.92,1],[0.460,-74,0.78,-1]]) on(at(u,lat,34*sc),p=>{ const h=sc*(0.9+p.dn/170); B.k=0.5; stFlamingo(B,k*p.right*-1,h,[p.f.R.x*0.0009/h,p.f.R.z*0.0009/h,p.y,u*90]); B.k=1; });
   // — palms, in ink: an avenue on 5, and a few wherever there is sand to stand on —
   { const G=[tcPalmGeo(0.16,8,11),tcPalmGeo(0.26,7,23),tcPalmGeo(0.08,9,37)], L=[]; for(let u=0.480,j=0;u<0.626;u+=0.0155,j++) L.push([u,-(u>0.495 && u<0.53 || u>0.578 && u<0.61 ? 72+26*(j%2) : 50+24*(j%2)),72+30*((j*5)%4)/3],[u+0.0075,74+22*(j%2),66+30*((j*3)%4)/3]);
     L.push([0.136,-62,92],[0.150,82,76],[0.262,74,84],[0.268,-58,76],[0.286,88,92],[0.372,80,84],[0.476,76,80],[0.640,-60,86],[0.655,-70,74],[0.712,-58,84],[0.742,-62,76],[0.846,86,84],[0.938,-66,88],[0.944,92,92]);
@@ -59188,22 +59230,24 @@ function stScenery(inS, tun){
     for(const [x,z,r,h] of [[0,0,46,262],[-62,16,34,196],[60,20,36,212],[-112,34,26,140],[108,38,27,150],[-30,44,22,124],[34,46,22,132]]){ B.put(stDribble(1,R),x,0,z,{s:[r,h,r],c:C}); for(let k=0;k<3;k++) if(h>130 || k<2) win(x+(k%2 ? 4 : -4),h*(0.16+0.17*k),z+r*[1.30,1.02,0.78][k],r*(0.36-0.05*k)); }
     B.cut(stRR(-120,-10,120,44,8),30,14,C,{seg:3}); B.cut(stRR(-11,-10,11,32,10.9),44.4,1.8,Y,{seg:6,line:0,fx:2}); for(let k=0;k<9;k++) B.box(-112+k*28,47,37,13,10,13,C); B.F=null; }
   // — 7: the wall of televisions, dead ahead down the last long dive; and sets left about on the sand —
-  { const M=new T.Matrix4().makeRotationY(Math.PI+0.16).setPosition(1172,Math.max(F.SEA,F.footAt(1172,930,30))-3,930), y0=18; go(0.9); B.F=Pr.F=M; const cw=62, ch=46, c0=[0x0b080d,0x2a2440,0x0b080d,0x2a2440];
+  { const M=new T.Matrix4().makeRotationY(Math.PI+0.16).setPosition(1172,Math.max(F.SEA,F.footAt(1172,930,30))-3,930), y0=18; go(0.9); B.F=Pr.F=M; B.k=Pr.k=0.45; const cw=62, ch=46, c0=[0x0b080d,0x2a2440,0x0b080d,0x2a2440];
     B.box(0,y0/2,0,4*cw+8,y0,26,0x1d0a66); for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const i=(2-r)*4+c, x=(c-1.5)*cw, y=y0+r*ch, ry=0; if(i<8) stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],0x5a7cff,K,stNum(i+1),10+i,ry); else stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],[0xff1fa0,0xffd60a,0x16d35a,0x18d2f5][c],K,stPic(c),20+c%3,ry); }
-    B.bar([-40,y0+3*ch,0],[-86,y0+3*ch+62,0],3,K); B.bar([-40,y0+3*ch,0],[6,y0+3*ch+62,0],3,K); B.box(66,y0+3*ch+7,0,58,17,14,0xff1e28,{fx:1}); Pr.quad(66,y0+3*ch+7,7.4,50,13,stUV(4,680,376,88),0xff1e28,W,1); B.F=Pr.F=null; }
+    B.bar([-40,y0+3*ch,0],[-86,y0+3*ch+62,0],3,K); B.bar([-40,y0+3*ch,0],[6,y0+3*ch+62,0],3,K); B.box(66,y0+3*ch+7,0,58,17,14,0xff1e28,{fx:1}); Pr.quad(66,y0+3*ch+7,7.4,50,13,stUV(4,680,376,88),0xff1e28,W,1); B.F=Pr.F=null; B.k=Pr.k=1; }
   [[0.803,-64,1.2,1],[0.815,92,1.0,2],[0.826,-66,1.0,3],[0.838,-62,1.3,0],[0.848,-68,0.9,2],[0.868,-62,1.1,1]].forEach(([u,lat,k,g],j)=>on(at(u,lat,36*k),p=>{ let y=0; const n=2+(j%2); for(let i=0;i<n || y<p.dn+44;i++){ const w=(66-9*Math.min(i,3))*k, h=(50-7*Math.min(i,3))*k, q=(i*3+j)%6; stSetSmall(B,Pr,(i%2 ? 5 : -4)*k,y,0,w,h,[W,0x18d2f5,0x5a7cff][q%3],W,K,stPic((g+i)%4),20+(q*2+j)%3,(i%2 ? -0.18 : 0.14)+(lat<0 ? 1 : -1)*p.f.sg*-0.25); y+=h; if(i>5) break; } }));
   // — the sets over the road, their glass, and the card —
   { const road=trackGroup.getObjectByName('road'); let L=0; for(let i=0;i<N;i++) L+=SAMP[i].p.distanceTo(SAMP[(i+1)%N].p); if(road){ road.material.dispose(); road.material=stRoadMat(Math.round(L/70)/40); } }
   const cut=P.cut; for(let i=2;i<ST.CUT.length;i++){ go(ST.CUT[i].u); cut[i]=stCabinet(B,Pr,i,inS); }
   { const i1=tun[0][1], f=stFrame(i1/N,inS), cx=-f.sg*2; cut[1]={ P:new T.Vector3(cx,22,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(45,45,45,1), f, cx, i:1 }; }
-  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
+  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), nm3=STACEY_PLANES && [fm,lm,im].forEach(m=>{ m.name='planes of ink'; }), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
   { const o=Pr.mesh(); o.frustumCulled=false; trackGroup.add(o); } trackGroup.add(stGlass(cut.slice(2)));
   // — and birds: two skeins and a loose flock, gulls by day, bats for the late film —
   { const GL=[]; let cx=0, cz=0; for(const s of SAMP){ cx+=s.p.x/N; cz+=s.p.z/N; } for(const [rr,hh,w,a0] of [[760,150,0.020,0.4],[560,190,0.016,3.3]]) for(let k=0;k<9;k++){ const q=Math.ceil(k/2), sd=k%2 ? 1 : -1, r=rr+(k ? sd*q*14 : 0), a=a0-q*18/rr; GL.push({cx,cz,a,r,w,ph:0,x:cx+Math.cos(a)*r,y:hh+R()*4,z:cz+Math.sin(a)*r,s:22,ry:-a,rz:sd*0.05,c:TC_INK}); }
     for(let k=0;k<9;k++){ const a=R()*6.28, r=60+R()*80; GL.push({cx:612,cz:78,a,r,w:0.16,ph:R()*6,x:612+Math.cos(a)*r,y:170+R()*90,z:78+Math.sin(a)*r,s:20+R()*10,ry:-a,rz:(R()-0.5)*0.4,c:TC_INK}); }
     const m=tcBatch(tcGullGeo(),GL,stInkInst(),0)[0]; m.name='stGulls'; P.gulls={m,L:GL}; }
 }
-function stInkInst(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+function stInkInst(){ if(STACEY_PLANES) return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U, vertexShader:'varying vec3 vW; varying float vPl; void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vW=w.xyz; float d=distance(instanceMatrix[3].xz,cameraPosition.xz); vPl=0.5*smoothstep(230.0,290.0,d)+0.5*smoothstep(470.0,550.0,d); gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:`precision highp float; varying vec3 vW; varying float vPl; ${ST.SEE} void main(){ ${ST.TINT} }` });
+  return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
   fragmentShader:`precision highp float; varying vec3 vW; ${ST.SEE} void main(){ gl_FragColor=vec4(stK(2,stSee(vW-cameraPosition,1.0)),1.0); }` }); }
 // the smashables: the same three blocks, in one plain yellow and white all round the lap, so that they are always the same thing to a driver
 function stStack(grp){ for(const o of grp.children){ const c=o.geometry.attributes.color; if(!c) continue; const a=tcLin(0xffd60a), b=tcLin(0xf4f0ff); for(let i=0;i<c.count;i++){ const q=i<72 ? a : b; c.setXYZ(i,q.r,q.g,q.b); } c.needsUpdate=true; } }
@@ -59216,7 +59260,7 @@ function stWorld(inS, tun){ TC_TEXB={}; TC_BRK={ fill:tcFlat('ststack',{mat:{ver
   { const vm=stVergeMat(), rm=stRailMat(); stRepaint(n,o=>o.geometry.attributes.aDL ? vm : o.geometry.attributes.aPA ? rm : null); }
   TC_DAYU.uDay.value.set(0,1,0,0); TC_DAYU.uMoonW.value.setRGB(1,1,1); scene.fog.near=5000; scene.fog.far=9000; stInksSet(ST_U.uKh,0,0);
   if(state==='menu' || state==='load') camera.position.set(640,40,781); }   // (the home screen's lens comes down the street onto the grid, not in from the last course's side of the map through a tower)
-function stGate(inS){ TRACK_PULSE.tc.cut[0]=null; TRACK_PULSE.tc.card=()=>{ const B=stBag(), c=stCard(B,inS), G=B.geo(true); for(const m of [stFillMat(),stLineMat()]){ const o=new T.Mesh(G,m); o.name='stCardEdge'; trackGroup.add(o); } return c; }; TRACK_PULSE.tc.cut[0]=TRACK_PULSE.tc.card(); TRACK_PULSE.tc.card=null; }
+function stGate(inS){ TRACK_PULSE.tc.cut[0]=null; TRACK_PULSE.tc.card=()=>{ const B=stBag(); B.k=0.4; const c=stCard(B,inS), G=B.geo(true); for(const m of [stFillMat(),stLineMat()]){ const o=new T.Mesh(G,m); o.name='stCardEdge'; trackGroup.add(o); } return c; }; TRACK_PULSE.tc.cut[0]=TRACK_PULSE.tc.card(); TRACK_PULSE.tc.card=null; }
 function stTunnel(tun, inS){ const n=trackGroup.children.length; tcTunnel(tun,inS); const tube=stTubeMat(); let old=null; stRepaint(n,o=>o.geometry.attributes.aW ? (old=o.material,tube) : null); if(old) old.dispose(); }
 function stInksSet(U, c, night){ stInks(c,night).forEach((h,i)=>{ U.value[i].copy(stV3(h)); if(night && i===2) U.value[i].multiplyScalar(1.25); }); }   // (the tubes are brighter than paint: they glow, a little)
 /* — EVERY FRAME: where the lens is says what is on, and what is behind the glass before and after it; the record says when the
@@ -59231,7 +59275,8 @@ function stTick(P, t){
   { const c=cu(g); if(nr(c) && past(c)<0) g--; else { const d=cu(g+1); if(nr(d) && past(d)>0) g++; } }
   const ch=q=>ST.CUT[((q%n)+n)%n].to, nt=q=>laps>1 && Math.floor(q/n)>=laps-1 ? 1 : 0;
   const key=g*2+(laps>1 ? 1 : 0); if(key!==P.g){ P.g=key; [['h',g],['a',g+1],['b',g-1]].forEach(([s,q],i)=>{ const c=ch(q), G=ST.CH[c].G; stInksSet(U['uK'+s],c,nt(q)); U['uG'+s].value.set(G[0],G[1],G[2],c*7.3+1.7); U.uMo.value.setComponent(i,c+10*nt(q)); });
-    const a=cu(g+1), b=cu(g); U.uQaP.value.copy(a.P); U.uQaN.value.copy(a.N); U.uQaS.value.copy(a.S); U.uQbP.value.copy(b.P); U.uQbN.value.copy(b.N).negate(); U.uQbS.value.copy(b.S); U.uLive.value.set(a.i,b.i); }
+    const a=cu(g+1), b=cu(g); U.uQaP.value.copy(a.P); U.uQaN.value.copy(a.N); U.uQaS.value.copy(a.S); U.uQbP.value.copy(b.P); U.uQbN.value.copy(b.N).negate(); U.uQbS.value.copy(b.S); if(U.uLive.value.x!==a.i) P.on=P.lt==null || SIM.warped ? 1 : 0; U.uLive.value.set(a.i,b.i); }
+  if(P.on<1){ P.on=Math.min(1,P.on+Math.max(0,Math.min(0.1,t-(P.lt==null ? t : P.lt)))*2); } U.uOn.value=P.on==null ? 1 : P.on;
   U.uPx.value=0.9*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
   // the record: the lamps burn on the one and on the snare's four, the big birds step a side to every beat
   { const b=beatOf(t), x=(b.beats||0)+(b.k||0), bar=((x%4)+4)%4, hit=(a,w)=>bar>=a ? w*Math.exp(-(bar-a)*3.4) : 0; U.uBt.value.set(still ? 0.55 : Math.min(1,0.12+Math.max(hit(0,1),hit(3,0.85),0.9*Math.exp(-(bar+1)*3.4))),still ? 1.2 : bar,still ? 0 : x*Math.PI*0.5,still ? 0 : x); }
@@ -126132,7 +126177,7 @@ const LUX={ on:!/[?&]lux=0\b/.test(location.search) && SAFE.level<2, ok:null, wh
     // out of. mistSteps: the air drawn in that many flat steps (0: smooth), as cut paper or a print would; mistCell: its
     // wisps in square cells that size (0: smooth), as blocks or tiles would.
     // lit: the air's light on the racers (a light at the player's side, in the air's own colour, or litCol), reaching litR.
-    aer:0, aerH:140, aerDen:0.0012, aerCol:0xdfe8ee, aerZen:-1, aerY:-1e9, aerSky:0.5, aerSun:0, aerSunP:8, aerSunCol:-1, amb:0,
+    lens:0, lensA:150, lensB:450, aer:0, aerH:140, aerDen:0.0012, aerCol:0xdfe8ee, aerZen:-1, aerY:-1e9, aerSky:0.5, aerSun:0, aerSunP:8, aerSunCol:-1, amb:0,
     mistY:-1e9, mistSteps:0, mistCell:0, lit:0, litCol:-1, litR:70,
     // warp: how strongly a boost opens THE WARP (see luxWarp; 0: never on this course); warpCol its colour (unset: the air's own)
     warp:1, warpCol:-1 }, wp:0, wpT:0, wpHold:0, wpPk:0, wpAt:null };
@@ -126196,7 +126241,7 @@ function luxInit(){
         gl_FragColor=vec4(c/16.0,1.0); }`, {tSrc:{value:null}, uPx:{value:new T.Vector2()}}, {blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, transparent:true});
     // the picture: shockwaves bend where it is read from, the lens fringes it, the bloom is added, then the vignette and the flash
     LUX.mOut=sm(`uniform sampler2D tScene, tBloom, tDepth; uniform float uBloom, uVig, uCA, uFlash, uAspect, uT, uFxaa, uDepth; uniform vec4 uRip[4]; uniform vec2 uPx;
-      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB;
+      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB; uniform vec3 uLens;
       // (the air in flat steps: n levels, each edge a little soft)
       float stepped(float a, float n){ if(n<0.5) return a; float x=a*n, f=fract(x); return (floor(x)+smoothstep(0.42,0.58,f))/n; }
       float lum(vec3 c){ return dot(min(c,vec3(1.0)),vec3(0.299,0.587,0.114)); }
@@ -126229,6 +126274,12 @@ function luxInit(){
             vec2 dv=vec2(0.35*(w1-0.5*w2)/uAspect, 0.6*w1+0.4*w2)*uHeat.x*m*0.0032, u2=uv+dv;
             uv+=dv*smoothstep(uHeat.y*0.6,uHeat.y*1.4,viewZ(u2,ray(u2))); } }
         vec3 c=smoothed(uv); if(uCA>0.001){ vec2 o=(uv-0.5)*uCA*0.014; c.r=texture2D(tScene,uv+o).r; c.b=texture2D(tScene,uv-o).b; }
+        // THE LENS (lens, lensA, lensB): it is focused on the race. From lensA on the picture goes out of focus, fully at lensB:
+        // ten looks round the pixel, and only at what is far itself, so a racer's edge never bleeds into what is behind it
+        if(uLens.x>0.0001 && uDepth>0.5){ float lk=smoothstep(uLens.y,uLens.z,viewZ(uv,vec3(0.0)));
+          if(lk>0.02){ vec3 acc=c; float ws=1.0; vec2 lr=vec2(uLens.x/uAspect,uLens.x)*lk;
+            for(int i=0;i<10;i++){ float a=float(i)*2.39996+0.7; vec2 u2=uv+vec2(cos(a),sin(a))*sqrt((float(i)+0.6)/10.0)*lr; float w=smoothstep(uLens.y*0.7,uLens.y*1.2,viewZ(u2,vec3(0.0))); acc+=texture2D(tScene,u2).rgb*w; ws+=w; }
+            c=acc/ws; } }
         // THE WARP, its pull: the far picture drawn out along the lines to the throat (a near thing, the racer, keeps its edge)
         float wFar=1.0;
         if(uWarp.x>0.001){ if(uDepth>0.5) wFar=smoothstep(18.0,70.0,viewZ(uv,ray(uv)));
@@ -126277,7 +126328,7 @@ function luxInit(){
         c+=uFlash;
         c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;   // (a grain of dither: no banding in the glow)
         gl_FragColor=vec4(c,1.0); }`, {tScene:{value:null}, tBloom:{value:null}, uBloom:{value:0}, uVig:{value:0}, uCA:{value:0}, uFlash:{value:0}, uAspect:{value:1}, uT:{value:0}, uFxaa:{value:0}, uPx:{value:new T.Vector2()},
-        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1},
+        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1}, uLens:{value:new T.Vector3(0,150,450)},
         uAerC:{value:new T.Vector3()}, uAerZ:{value:new T.Vector3()}, uSunD:{value:new T.Vector3(0,1,0)}, uSunC:{value:new T.Vector3()},
         uCamP:{value:new T.Vector3()}, uCamF:{value:new T.Vector3(0,0,-1)}, uCamR:{value:new T.Vector3(1,0,0)}, uCamU:{value:new T.Vector3(0,1,0)}, uMistC:{value:new T.Vector3(1,1,1)},
         uRip:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()]}});
@@ -126450,7 +126501,7 @@ function luxRender(rect){
   // (the dither's grain holds still while a tool steps the game: its sheets and goldens must be the same pixels every time)
   o.uAspect.value=W/H; o.uT.value=SIM.manual ? 0 : (LUX.t*60)%1000; o.uFxaa.value=LUX.msaa||LUX.lite?0:1; o.uPx.value.set(1/LUX.w,1/LUX.h);
   // the air: off for a reference sheet; a player who asked for less motion keeps the mist, standing still, and loses the wobble
-  { const still=wlRM(), heat=calm||still||LUX.lite ? 0 : lx.heat, mist=calm||LUX.lite ? 0 : lx.mist, aer=calm||LUX.lite ? 0 : lx.aer;
+  { const still=wlRM(), heat=calm||still||LUX.lite ? 0 : lx.heat, mist=calm||LUX.lite ? 0 : lx.mist, aer=calm||LUX.lite ? 0 : lx.aer, lens=calm||LUX.lite ? 0 : lx.lens; o.uLens.value.set(lens, Math.max(1,lx.lensA), Math.max(2,lx.lensB));
     o.uHeat.value.set(heat, lx.heatNear, lx.heatFar, lx.heatEl); o.uMist.value.set(mist, Math.max(0.5,lx.mistH), lx.mistDen, lx.mistAir); o.uMist2.value.set(lx.mistWisp, lx.mistScale, lx.mistRise, lx.mistGlow);
     o.uAer.value.set(aer, Math.max(1,lx.aerH), lx.aerDen, Math.max(0,Math.min(1,lx.aerSky)));
     // the warp: its throat is where the player is headed, on the screen (dead ahead of the lens if that is out of sight)
@@ -126461,7 +126512,7 @@ function luxRender(rect){
       LUX.wpX=LUX.wpX==null ? wx : LUX.wpX+(wx-LUX.wpX)*0.2; LUX.wpY=LUX.wpY==null ? wy : LUX.wpY+(wy-LUX.wpY)*0.2;
       o.uWarp.value.set(warp, LUX.wpX, LUX.wpY, LUX.wpT%1000); luxWarpCol(lx, _luxA); o.uWarpC.value.set(_luxA.r,_luxA.g,_luxA.b); o.uWarpB.value=LUX.lite ? 0 : 1; }
     else { o.uWarp.value.x=0; LUX.wpX=null; }
-    if(heat>0.001 || mist>0.001 || aer>0.001 || warp>0.001){ const e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), mc=lx.mistCol;
+    if(heat>0.001 || mist>0.001 || aer>0.001 || warp>0.001 || lens>0.0001){ const e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), mc=lx.mistCol;
       o.uCamR.value.set(e[0],e[1],e[2]); o.uCamU.value.set(e[4],e[5],e[6]); o.uCamF.value.set(-e[8],-e[9],-e[10]); o.uCamP.value.set(e[12],e[13],e[14]);
       o.uProj.value.set(camera.near, camera.far, ty*camera.aspect, ty); luxHex(o.uMistC.value, mc);
       // the ambient light, as a tint (its brightest channel 1): the air takes it as far as the course asks
