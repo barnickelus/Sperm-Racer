@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='c30c97fc';window.ACW_CAST='9bed465f';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='deaf14eb';window.ACW_CAST='9bed465f';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 22 December 2026 &middot; c30c97fc</small>
+    <small class="ed">Version of 22 December 2026 &middot; deaf14eb</small>
   </div>
 </div>
 <script>
@@ -130453,9 +130453,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function buildGroins(){ W.groinX=[];
     if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
-    // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella or a sand sculpture)
-    const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50])];
-    const clear=x=>{ for(let k=0;k<24;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*25; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
+    // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella, a pair of chairs, a sand sculpture, a pier or the pipe)
+    const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50]), ...(W.bchairs||[]).map(c=>[c.x,27]), ...PIERS.map(p=>[p.x,p.w/2+50]), [PORT.x,110]];
+    const clear=x=>{ for(let k=0;k<140;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*10; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
     const XS=[-8200,-6900,-5400,-3900,-600,600,2700,5100,6200].map(clear).filter(x=>x>A.BW_X0+200 && x<A.BW_X1-150);
     let n=0;
     for(const gx of XS){ const z1=shoreZ(gx)+170; W.groinX.push(gx);
@@ -131275,7 +131275,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(const s of [-1,1]){
       F.sph(.31,2.19*s,37.13,.21,5,0,{...hair,sy:1.86,w:5,h:3});
       F.tor(.63,.044,s*.84,37.47,2.75,5,4,{opt:13,nh:1,ts:10});
-      if(o.shades) F.sph(.64,s*.88,37.47,2.58,5,4,{opt:7,nh:1,sx:1.2,sy:.72,sz:.34,w:8,h:4});
+      if(o.shades) F.sph(.66,s*.84,37.47,2.6,5,4,{opt:7,nh:1,sx:1.0,sy:1.0,sz:.3,w:10,h:5});
     }
     F.pl(.42,.064,0,37.54,2.77,5,4,{opt:13});
     if(o.shades) F.pl(.62,.14,0,37.6,2.84,5,4,{opt:7});
@@ -132653,6 +132653,56 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
               compared,different,fixedWins,learnedWins};
     }};
   })();
+  // ---------- THE FRAME ROUND WHAT IS SAID: a cream field, a band of three fine lines, and at each corner a stem that runs in
+  // from the two sides, crosses over itself and ends in a curl, with a leaf or two. It is the game's own drawing, in the manner
+  // of the turned lines of 1900. The birds' own words have it in gold with a feather at the top, people's in sage with a bud.
+  // Words overheard from people talking to each other ('mut') have a plain quiet frame, so the eye goes to what is said to you.
+  const FRAME={ W:564, H:222, S:1.5, corner:{} };
+  // one corner, drawn once for each colour and used four times, turned over (54 units a side)
+  function frameCorner(tone){
+    if(FRAME.corner[tone]) return FRAME.corner[tone];
+    const cv=document.createElement('canvas'), k=4; cv.width=cv.height=58*k; const g=cv.getContext('2d'); g.scale(k,k); g.lineCap='round'; g.lineJoin='round';
+    const INK='#1a141c', bird=tone==='bird', F=bird ? '#e2b04c' : '#a9b48c', D=bird ? '#c4862e' : '#7f8f6c', L='#fbf1d6';
+    const leaf=(x,y,a,l,w,c)=>{ g.save(); g.translate(x,y); g.rotate(a); g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(l*.45,-w,l,0); g.quadraticCurveTo(l*.5,w*.7,0,0); g.closePath(); g.fillStyle=c; g.fill(); g.lineWidth=.8; g.strokeStyle=INK; g.stroke(); g.restore(); };
+    // the ground of the corner, scooped so that the field of the words is nearly an oval
+    g.beginPath(); g.moveTo(3,3); g.lineTo(55,3); g.lineTo(55,8.5); g.bezierCurveTo(42,9.5,35,14,30,22); g.bezierCurveTo(26,28,14,33,8.5,55); g.lineTo(3,55); g.closePath(); g.fillStyle=F; g.fill();
+    g.beginPath(); g.moveTo(55,8.5); g.bezierCurveTo(42,9.5,35,14,30,22); g.bezierCurveTo(26,28,14,33,8.5,55); g.lineWidth=1.5; g.strokeStyle=INK; g.stroke();
+    leaf(14,15,-.36,34,6.4,D); leaf(15,14,1.93,34,-6.4,D); leaf(16,16,.785,21,3.6,bird ? '#a3301f' : '#e2b04c');
+    // the two stems: a pale line with an ink line each side of it
+    const stem=()=>{ g.beginPath(); g.moveTo(55,5.8); g.bezierCurveTo(36,6,20,8,13,17); g.bezierCurveTo(7,26,13,35,21.5,33); g.bezierCurveTo(29,31,28.5,21.5,21.5,22); g.bezierCurveTo(17.5,22.4,17.8,27.4,21.6,27);
+      g.moveTo(5.8,55); g.bezierCurveTo(6,36,8,20,17,13); g.bezierCurveTo(26,7,35,13,33,21.5); };
+    stem(); g.lineWidth=4.3; g.strokeStyle=INK; g.stroke(); stem(); g.lineWidth=2.3; g.strokeStyle=L; g.stroke();
+    g.beginPath(); g.arc(33.2,22.6,2.5,0,7); g.fillStyle=bird ? '#a3301f' : D; g.fill(); g.lineWidth=1; g.strokeStyle=INK; g.stroke();
+    return FRAME.corner[tone]=cv;
+  }
+  function bubDraw(b, text, tone){
+    const g=b.cv.getContext('2d'), W2=FRAME.W, H=FRAME.H, S=FRAME.S; g.setTransform(S,0,0,S,0,0); g.clearRect(0,0,W2,H); g.lineCap='butt'; g.lineJoin='round';
+    const mut=tone==='mut', bird=tone==='bird', INK='#141016', long=String(text).length>66, fs=(mut ? 31 : 34)-(long ? 6 : 0), row=long ? 33 : 40;
+    g.font=(mut ? 'italic 400 ' : 'italic 600 ')+fs+'px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), top=long ? 452 : 424;
+    const brk=m=>{ const L=[]; let cur=''; for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>m && cur){ L.push(cur); cur=w; } else cur=t; } if(cur) L.push(cur); return L; };
+    let lines=brk(top); for(let m=top-24, n=lines.length; n>1 && m>150; m-=24){ const L=brk(m); if(L.length>n) break; lines=L; }                 // (as narrow as it goes without another line: no word left alone at the end)
+    const lw=Math.min(W2-8, Math.max(...lines.map(l=>g.measureText(l).width), mut ? 60 : 96)+(mut ? 48 : 82)), lh=lines.length*row+(mut ? 30 : 42), x0=(W2-lw)/2, y1=172, y0=Math.max(4,y1-lh), h=y1-y0, x1=x0+lw, cx=W2/2;
+    // the outline, with the tail let down from it like a curl of smoke
+    const tail=()=>{ g.lineTo(cx+26,y1); g.bezierCurveTo(cx+9,y1+3,cx+2,y1+13,cx+5,y1+24); g.bezierCurveTo(cx+7,y1+33,cx-1,y1+41,cx-15,y1+44); g.bezierCurveTo(cx-6,y1+36,cx-7,y1+30,cx-9,y1+22); g.bezierCurveTo(cx-12,y1+11,cx-14,y1+4,cx-26,y1); };
+    const r=mut ? 24 : 18; g.beginPath(); g.moveTo(x0+r,y0); g.arcTo(x1,y0,x1,y1,r); g.arcTo(x1,y1,x0,y1,r); tail();
+    g.arcTo(x0,y1,x0,y0,r); g.arcTo(x0,y0,x1,y0,r); g.closePath(); g.fillStyle=mut ? '#e6e0d4' : bird ? '#fff4d8' : '#fbf4e4'; g.fill();
+    if(!mut){ // the band down the sides, its middle line, and the four corners
+      const F=bird ? '#e2b04c' : '#a9b48c', q=Math.min(1,(h/2-1)/58), c=58*q;
+      g.fillStyle=F; g.fillRect(x0+3,y0+c*.9,5.5*q,h-c*1.8); g.fillRect(x1-3-5.5*q,y0+c*.9,5.5*q,h-c*1.8); g.fillRect(x0+c*.9,y0+3,lw-c*1.8,5.5*q); g.fillRect(x0+c*.9,y1-3-5.5*q,lw-c*1.8,5.5*q);
+      g.strokeStyle=INK; g.lineWidth=1.5*q; const m=8.5*q; g.beginPath(); g.moveTo(x0+c*.9,y0+m); g.lineTo(x1-c*.9,y0+m); g.moveTo(x0+c*.9,y1-m); g.lineTo(x1-c*.9,y1-m); g.moveTo(x0+m,y0+c*.9); g.lineTo(x0+m,y1-c*.9); g.moveTo(x1-m,y0+c*.9); g.lineTo(x1-m,y1-c*.9); g.stroke();
+      const th=()=>{ const u=5.8*q; g.beginPath(); g.moveTo(x0+c*.9,y0+u); g.lineTo(x1-c*.9,y0+u); g.moveTo(x0+c*.9,y1-u); g.lineTo(x1-c*.9,y1-u); g.moveTo(x0+u,y0+c*.9); g.lineTo(x0+u,y1-c*.9); g.moveTo(x1-u,y0+c*.9); g.lineTo(x1-u,y1-c*.9); };
+      th(); g.lineWidth=4*q; g.stroke(); th(); g.lineWidth=2.1*q; g.strokeStyle='#fbf1d6'; g.stroke(); g.strokeStyle=INK;
+      const k=frameCorner(bird ? 'bird' : 'folk'); for(const [X,Y,sx,sy] of [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){ g.save(); g.translate(X,Y); g.scale(sx,sy); g.drawImage(k,0,0,c,c); g.restore(); }
+      // what sits in the middle of the top: a feather for a bird, a bud for a person
+      if(lw>200){ g.save(); g.translate(cx,y0+6*q); g.scale(q,q); g.lineWidth=1.3; g.strokeStyle=INK; for(const s of [-1,1]){ g.beginPath(); g.moveTo(0,1); g.bezierCurveTo(s*8,-5,s*20,-4,s*30,2.5); g.bezierCurveTo(s*20,6,s*9,7,0,1); g.closePath(); g.fillStyle=bird ? '#c4862e' : '#7f8f6c'; g.fill(); g.stroke();
+          if(bird) for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(s*(4+i*5),-2.4); g.lineTo(s*(8+i*5),4.2); g.stroke(); } } g.beginPath(); g.arc(0,1,3.6,0,7); g.fillStyle=bird ? '#a3301f' : '#e2b04c'; g.fill(); g.stroke(); g.restore(); }
+    }
+    g.beginPath(); g.moveTo(x0+r,y0); g.arcTo(x1,y0,x1,y1,r); g.arcTo(x1,y1,x0,y1,r); tail(); g.arcTo(x0,y1,x0,y0,r); g.arcTo(x0,y0,x1,y0,r); g.closePath();
+    g.strokeStyle=mut ? '#6a6468' : INK; g.lineWidth=mut ? 2.6 : 3.4; g.stroke();
+    if(!mut){ g.beginPath(); g.moveTo(cx+10,y1+3); g.bezierCurveTo(cx-1,y1+9,cx-5,y1+17,cx-1,y1+26); g.bezierCurveTo(cx+1,y1+32,cx-1,y1+36,cx-6,y1+39); g.lineWidth=1.3; g.stroke(); }
+    g.fillStyle=bird ? '#a3301f' : mut ? '#4a4448' : INK; g.textAlign='center'; g.textBaseline='middle';
+    lines.forEach((l,i)=>g.fillText(l, cx, y0+h/2+2+(i-(lines.length-1)/2)*row)); b.t.needsUpdate=true;
+  }
 
   // ---------- THINGS THAT GO: the trolleys on Atlantic Avenue, the motor cars, a banner plane, the liner offshore, sailboats, a rum runner by night ----------
   function buildTraffic(){
@@ -132775,7 +132825,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     horseTop:['Here she goes!','Oh, I can’t look!','Hold on tight, girl!'], horseDive:['Ooooh!','Look out below!'], horseAfter:['Bravo! Bravo!','She did it!','What a show!'] };
   const BUB={ pool:[], N:7 };
   function bubInit(){
-    for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
+    for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=FRAME.W*FRAME.S; cv.height=FRAME.H*FRAME.S;   // (its frame: g_frame.js)
+      const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
       const sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.visible=false; sp.renderOrder=20; add(sp);
       // its twin draws no colour: it only marks the bubble's shape as close to the lens, so the fog, the rain's haze and the
       // heat shimmer (which the kit lays over the picture by distance) leave the words clear to read
@@ -132783,17 +132834,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       dm.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z=-0.999*gl_Position.w;'); };
       const dp=new T.Sprite(dm); dp.renderOrder=19; sp.add(dp);
       BUB.pool.push({sp, dp, cv, t, life:0, who:null}); }
-  }
-  function bubDraw(b, text, tone){
-    const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
-    const mut=tone==='mut', long=String(text).length>66, fs=(mut ? 31 : 34)-(long ? 6 : 0), row=long ? 33 : 40; g.font=(mut ? 'italic 400 ' : 'italic 600 ')+fs+'px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
-    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>(long ? 446 : 420) && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
-    const lw=Math.min(500, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*row+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
-    g.fillStyle=tone==='bird' ? '#fff4d8' : mut ? '#e6e0d4' : '#fbf4e4'; g.strokeStyle=mut ? '#6a6468' : '#141016'; g.lineWidth=mut ? 3.5 : 5; g.lineJoin='round';
-    g.beginPath(); const r=26; g.moveTo(x0+r,y0); g.arcTo(x0+lw,y0,x0+lw,y0+lh,r); g.arcTo(x0+lw,y0+lh,x0,y0+lh,r); g.lineTo(W2/2+18,y0+lh); g.lineTo(W2/2-6,y0+lh+34); g.lineTo(W2/2-8,y0+lh);
-    g.arcTo(x0,y0+lh,x0,y0,r); g.arcTo(x0,y0,x0+lw,y0,r); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
-    lines.forEach((l,i)=>g.fillText(l, W2/2, y0+(long ? 32 : 35)+i*row)); b.t.needsUpdate=true;
   }
   function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; FRESH.said(text); let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
@@ -132814,12 +132854,18 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
   function bubTick(dt){
+    // (on a small screen the frames are larger, so that the words can be read; and where two would lie over each other, the later
+    //  one stands above the earlier)
+    const small=clamp(700/Math.max(300,window.innerHeight),1,1.75), put=[];
     for(const b of BUB.pool){ if(b.life<=0){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
-      _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12,9,140), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
-      b.sp.position.set(p[0], p[1]+s*0.18, p[2]); b.sp.scale.set(s*2.56*pop, s*pop, 1);
+      _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12*small,9,150), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
+      b.sp.position.set(p[0], p[1]+s*0.21, p[2]); b.sp.scale.set(s*2.82*pop, s*1.11*pop, 1);
       // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
       _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
-      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top; }
+      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top;
+      _cL.copy(b.sp.position).project(camera); if(_cL.z<1 && top>0){ const hh=s*0.36/(d*Math.tan(camera.fov*Math.PI/360)), hw=s*1.1/(d*Math.tan(camera.fov*Math.PI/360)*camera.aspect); let up=0;
+        for(let k=0;k<3;k++) for(const q of put) if(Math.abs(q[0]-_cL.x)<(q[2]+hw)*q[4] && Math.abs(q[1]-(_cL.y+up))<q[3]+hh) up=q[1]+q[3]+hh-_cL.y+.01;
+        b.up=(b.up||0)+(Math.min(up,.6)-(b.up||0))*Math.min(1,dt*9); b.sp.position.y+=b.up*d*Math.tan(camera.fov*Math.PI/360); put.push([_cL.x,_cL.y+Math.min(up,.6),hw,hh,.85]); } }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
     // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.
@@ -133911,9 +133957,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
       nfLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
     else {                                                                                                   // a bikini, bare feet
-      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23});
-      F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
-      nfLimbs(F,true,{leg:0,arm:0}); }
+      nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23}); F.lathe([[0,18.0],[4.02,18.1],[4.28,19.5],[4.24,21.0],[4.17,22.3],[0,22.4]],0,2,{sx:1,sz:.78});   // (cut to the waist, as they were; its lower half goes with the thighs)
+      nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
+      nfLimbs(F,true,{leg:17.4,loose:.02,arm:0}); }
     // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
     if(!bare && !sen && !Y89()) phoneNow(F, ax);
     if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
@@ -138474,6 +138520,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(OFFS() || !W.umbrellas.length){ if(W.blankets && W.blankets.length) batch(bwGeo('box'), W.blankets, W.blanketMat); return; }
       for(const r of PPL.rec) if(r.where==='beach' && r.um){ const v=h1(r); if(r.pose===7) r.do=kid(r) ? 5 : frock(r) ? (v<0.7 ? 4 : 1) : v<0.38 ? 1 : v<0.58 ? 2 : v<0.8 ? 3 : 4; else if(r.pose===6) r.do=v<0.36 && !frock(r) ? 2 : 0; else if(r.pose===5 && kid(r) && v<0.55){ r.pose=7; r.do=5; } }   // (and some of the children dig)
       const fixed=[]; for(const q of W.bchairs||[]) fixed.push(restBox(q.x,q.z+2,q.ry,8,13)); for(const q of W.btents||[]) fixed.push(restBox(q.x,q.z,0,22,22)); for(const g of W.guards||[]) fixed.push(restBox(g[0],g[2],0,18,18), restBox(g[0]+60,g[2]+40,0.2,18,40)); for(const q of W.sculpts||[]) fixed.push(restBox(q[0],q[2]+4,0,40,24));
+      for(const x of W.groinX||[]) for(let z=MAP.BW_Z1+60;z<shoreZ(x)+170;z+=60) fixed.push(restBox(x,z,0,19,31));   // (the jetties' rocks)
       for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5));
       const cells=new Map(), key=x=>Math.floor(x/160), putBox=b=>{ for(let i=key(b.x-64);i<=key(b.x+64);i++){ if(!cells.has(i)) cells.set(i,[]); cells.get(i).push(b); } }, free=b=>!(cells.get(key(b.x))||[]).some(q=>restHit(b,q)); fixed.forEach(putBox);
       const by=new Map(); for(const r of PPL.rec) if(r.um){ if(!by.has(r.um)) by.set(r.um,[]); by.get(r.um).push(r); }

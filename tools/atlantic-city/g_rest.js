@@ -28,6 +28,7 @@
       if(OFFS() || !W.umbrellas.length){ if(W.blankets && W.blankets.length) batch(bwGeo('box'), W.blankets, W.blanketMat); return; }
       for(const r of PPL.rec) if(r.where==='beach' && r.um){ const v=h1(r); if(r.pose===7) r.do=kid(r) ? 5 : frock(r) ? (v<0.7 ? 4 : 1) : v<0.38 ? 1 : v<0.58 ? 2 : v<0.8 ? 3 : 4; else if(r.pose===6) r.do=v<0.36 && !frock(r) ? 2 : 0; else if(r.pose===5 && kid(r) && v<0.55){ r.pose=7; r.do=5; } }   // (and some of the children dig)
       const fixed=[]; for(const q of W.bchairs||[]) fixed.push(restBox(q.x,q.z+2,q.ry,8,13)); for(const q of W.btents||[]) fixed.push(restBox(q.x,q.z,0,22,22)); for(const g of W.guards||[]) fixed.push(restBox(g[0],g[2],0,18,18), restBox(g[0]+60,g[2]+40,0.2,18,40)); for(const q of W.sculpts||[]) fixed.push(restBox(q[0],q[2]+4,0,40,24));
+      for(const x of W.groinX||[]) for(let z=MAP.BW_Z1+60;z<shoreZ(x)+170;z+=60) fixed.push(restBox(x,z,0,19,31));   // (the jetties' rocks)
       for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5));
       const cells=new Map(), key=x=>Math.floor(x/160), putBox=b=>{ for(let i=key(b.x-64);i<=key(b.x+64);i++){ if(!cells.has(i)) cells.set(i,[]); cells.get(i).push(b); } }, free=b=>!(cells.get(key(b.x))||[]).some(q=>restHit(b,q)); fixed.forEach(putBox);
       const by=new Map(); for(const r of PPL.rec) if(r.um){ if(!by.has(r.um)) by.set(r.um,[]); by.get(r.um).push(r); }
