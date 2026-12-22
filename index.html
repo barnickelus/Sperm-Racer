@@ -51952,7 +51952,7 @@ function warDress(){
   put(0.172,out,2,'storm',38,9.5,21); put(0.212,out,2,'back',40,10,23,0.02); put(0.262,out,2,'late',40,10,23,-0.03); put(0.345,out,3,'limit',20,20,16);
   // — THE VERGE, act by act: a piece a beat, big, in a rhythm that is composed, and room between them. u, side (o outside, i inside), what —
   const V=[ [0.066,'i','flag',2],[0.070,'o','tower',5,1],[0.096,'i','torch'],[0.106,'i','flag',0],
-    [0.156,'i','tower',5,3],[0.170,'i','flag',2],[0.186,'o','stakes',6],[0.188,'i','stakes',5],[0.200,'i','torch'],[0.214,'i','flag',0],[0.228,'o','torch'],[0.234,'i','tower',6,1],[0.246,'o','flag',1],[0.256,'i','stakes',5],[0.264,'o','torch'],[0.274,'o','tower',6],[0.284,'i','flag',0],[0.300,'i','torch'],[0.310,'o','stakes',6],[0.322,'i','stakes',5],[0.330,'o','torch'],[0.338,'i','flag',1],[0.352,'i','torch'],[0.366,'o','torch'],
+    [0.156,'i','tower',5,3],[0.170,'i','flag',2],[0.186,'o','stakes',6],[0.188,'i','stakes',5],[0.200,'i','torch'],[0.214,'i','flag',0],[0.228,'o','torch'],[0.234,'i','tower',6,1],[0.256,'i','stakes',5],[0.264,'o','torch'],[0.284,'i','flag',0],[0.300,'i','torch'],[0.310,'o','stakes',6],[0.322,'i','stakes',5],[0.330,'o','torch'],[0.338,'i','flag',1],[0.352,'i','torch'],[0.366,'o','torch'],
     [0.384,'i','torch'],[0.394,'o','torch'],[0.413,'i','torch'],[0.423,'o','torch'],[0.441,'o','torch'],[0.441,'i','torch'],
     [0.568,'o','torch'],[0.572,'i','boxes',0],[0.660,'i','torch'],[0.672,'o','boxes',1],[0.700,'i','boxes',2],[0.724,'i','torch'],[0.732,'o','boxes',0],[0.744,'i','flag',0],[0.752,'i','boxes',1],[0.764,'o','torch'],[0.846,'i','flag',0],[0.852,'i','torch'],[0.858,'i','stakes',5],[0.874,'o','flag',0],[0.884,'i','flag',0],[0.896,'o','torch'],
     [0.022,'o','torch'],[0.034,'o','flag',0],[0.044,'o','stakes',5],[0.052,'o','torch'] ];
@@ -52001,12 +52001,12 @@ function warDress(){
   const pm=wrMat(), sm=wrMat(), dm=wrMat({side:T.DoubleSide}), art=wrArtTex();   // (pm for what is instanced, sm for what is not: one material under both would be compiled over and over; dm for the pieces strewn round the whole lap:
                                                        //  a solid single-sided mesh 300 wide both ways is ground to the free flight, and these are not)
   wsBatch(wsGeoTyre(), L.tyre, 'wrTyres', pm); wsBatch(wrGeoWreck(), L.wreck, 'wrWrecks', pm); wsBatch(wsGeoUnit(), L.box, 'wrBoxes', wrSet(wsMatSheet(),'sheet')); wsBatch(wrGeoStake(), L.stake, 'wrStakes', pm); wsBatch(wrGeoTorch(), L.torch, 'wrTorches', pm);
-  wsBatch(wrGeoPylon(), L.pylon, 'wrPylons', pm); wsBatch(wsGeoRock(), L.rock, 'wrRocks', pm);
+  
   P.beams={m:wsBatch(wsGeoPumpBeam(), L.pumpB, 'wrBeams', pm), list:L.pumpB}; P.vult={m:wsBatch(wsGeoVulture(), L.vult, 'wrVultures', pm), list:L.vult};
   { const fm=wrSet(new T.MeshLambertMaterial({color:0xffffff, map:art, side:T.DoubleSide, alphaTest:0.5}),'flag',{ u:wrPick('uT','uBeat'), vdecl:'attribute float aCell; uniform float uT, uBeat;', vert:s=>s.replace('#include <uv_vertex>','#include <uv_vertex>\nvUv=vec2((aCell+0.008+uv.x*0.984)*0.125, 1.0-(1.0-uv.y)*0.498);')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ float ph=instanceMatrix[3].x*0.31+instanceMatrix[3].z*0.17, dn=-position.y; transformed.z+=dn*(2.6*sin(uT*3.1+ph-dn*3.4+position.x*1.7)+1.3*sin(uT*5.3+ph*1.7-dn*5.0)+1.2*uBeat); transformed.x+=0.10*dn*sin(uT*2.3+ph-dn*2.0); }\n#endif') });
     const m=wsBatch(wrGeoFlag(), L.flag, 'wrFlags', fm); if(m) m.geometry.setAttribute('aCell',new T.InstancedBufferAttribute(new Float32Array(L.flag.map(f=>f.cell)),1)); }
-  for(const [mk,list] of [[wsGeoDrum,L.drum],[wsGeoPole,L.pole],[wsGeoPumpBase,L.pumpS]]) for(const q of wrPlace(mk(),list)) set.misc.push(q);   // (few of each, and still: into the set, not a draw of their own)
+  for(const [mk,list] of [[wsGeoDrum,L.drum],[wsGeoPole,L.pole],[wsGeoPumpBase,L.pumpS],[wrGeoPylon,L.pylon],[wsGeoRock,L.rock]]) for(const q of wrPlace(mk(),list)) set.misc.push(q);   // (few of each or light, and still: into the set, not a draw of their own)
   for(const k in set) if(set[k].length){ const m=new T.Mesh(wrMerge(set[k]), k==='misc'?dm:sm); if(k==='beast'){ const p=m.geometry.attributes.position.array, c=m.geometry.attributes.color.array, y0=SAMP[F.tn[0][0]].p.y; for(let q=0;q<c.length;q+=3){ const w=1-fSm(6,78,p[q+1]-y0); c[q]*=1.55+0.55*w; c[q+1]*=1.45-0.12*w; c[q+2]*=1.42-0.55*w; } }   // (bone stands lighter than anything round it, and the torches' light is on its lower half)
       m.name='wrSet_'+k; G.add(m); }
   { const m=new T.Mesh(bwMerge(signs), wrSet(new T.MeshBasicMaterial({map:art, alphaTest:0.5, side:T.DoubleSide}),'signs',{flat:true})); m.name='wrSigns'; m.frustumCulled=false; G.add(m); }

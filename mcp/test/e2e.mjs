@@ -666,8 +666,8 @@ await check('Seraphina, the road war: three skies in a lap, a storm that takes m
   const land = await node('wrLand');
   assert.ok(land.vertices > 30000, 'the land spans the lap and its rim of mesas: ' + land.vertices);
   for (const n of ['wrSky', 'wrPipe', 'wrSet_fort', 'wrSet_fuel', 'wrSet_beast', 'wrSet_tide', 'wrSet_harb', 'wrSet_block', 'wrRigs', 'wrSigns', 'wrWires', 'wrFire', 'wrPuffs', 'wrPack', 'wrGrit']) assert.ok((await node(n)).type, n + ' is on the course');
-  const boxes = await node('wrBoxes'), torches = await node('wrTorches'), stakes = await node('wrStakes'), flags = await node('wrFlags'), pylons = await node('wrPylons'), chev = await node('wsChevrons');
-  assert.ok(boxes.instances > 80 && torches.instances > 16 && stakes.instances > 60 && flags.instances > 14 && pylons.instances > 4, `the verge in number (${boxes.instances} plates and boxes, ${torches.instances} torches, ${stakes.instances} girders, ${flags.instances} banners, ${pylons.instances} pylons)`);
+  const boxes = await node('wrBoxes'), torches = await node('wrTorches'), stakes = await node('wrStakes'), flags = await node('wrFlags'), chev = await node('wsChevrons');
+  assert.ok(boxes.instances > 80 && torches.instances > 16 && stakes.instances > 60 && flags.instances > 14, `the verge in number (${boxes.instances} plates and boxes, ${torches.instances} torches, ${stakes.instances} girders, ${flags.instances} banners)`);
   assert.ok(chev.instances >= 30, 'chevrons along the outsides of her tight turns: ' + chev.instances);
   const road = await node('road'); assert.ok(!/Phong/.test(JSON.stringify(road.material || road)), 'the road is re-skinned: ' + JSON.stringify(road.material || road).slice(0, 120));
   const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^w[rs]|seraWaste/.test(o.name));
