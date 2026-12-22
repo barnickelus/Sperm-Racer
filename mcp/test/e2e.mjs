@@ -1851,10 +1851,10 @@ await check('Ravi Chandra Jr., the leading man: quiff, aviators, garland, peacoc
   assert.ok(up[1] > 6.2, 'the aviators up on the quiff: ' + JSON.stringify(up));
   json(await call('race_fx', { boost: 'item' })); let dn = [0, 9, 0], fold = 1; for (let i = 0; i < 9; i++) { json(await call('race_drive', { seconds: 0.2 })); const q = at0(await node('rvj-aviators')); if (q[1] < dn[1]) { dn = q; fold = await open(); } }
   assert.ok(dn[1] < 4.6 && fold < 0.3, 'a boost: the aviators down, the coat folded: ' + JSON.stringify([dn, fold]));
-  // a pass: the hair flip, and the coat opens behind it
-  let top = 0; for (let k = 0; k < 4 && top < 0.85; k++) { json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 3 })); json(await call('race_pose', { expression: 'pass', hold: 1.5 }));
-    for (let i = 0; i < 26 && top < 0.85; i++) { json(await call('race_drive', { seconds: 0.15 })); top = Math.max(top, await open()); } } json(await call('race_pose', {}));
-  assert.ok(top > 0.85, 'a pass opens the coat: ' + top);
+  // a pass: the hair flip, and the coat stands open behind it for a blink (z of the probe: the most it has stood open lately), and is down again: it may not hide his road
+  let pk = 0; for (let k = 0; k < 5 && pk < 0.85; k++) { json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 4 })); json(await call('race_pose', { expression: 'pass', hold: 1 })); json(await call('race_drive', { seconds: 3.4 })); pk = Math.max(pk, at0(await node('rv2-open'))[2]); }
+  json(await call('race_pose', {})); assert.ok(pk > 0.85, 'a pass stands the coat up: ' + pk);
+  let wide = 0; for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.3 })); if (await open() > 0.5) wide++; } assert.ok(wide <= 3, 'and never holds it in front of the road: ' + wide);
   json(await call('race_fx', { hit: 1 })); json(await call('race_drive', { seconds: 0.9 })); assert.ok(await open() < 0.15, 'a hit shuts it: ' + await open());
   const m = json(await call('race_motion', { seconds: 3 })), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(neck.snaps <= 2, 'his neck eases: ' + neck.snaps);
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));

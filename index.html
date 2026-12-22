@@ -100584,20 +100584,22 @@ void main(){
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
-/* THE COAT. Built twice, as a train laid back over his tail, and open behind his head, and the shader goes between (uOp), the middle feather first. In
+/* THE COAT. Built three times: a train laid back over his tail; the same train fanned wide and still lying low (uLo:
+   what a player sees of it while he drives, see rv2Tick); and open, upright behind his head (uOp). The shader goes between, the middle feather first. In
    the frame of the group that rides his spine at RV2_COAT.z. Its uv: across the nine feathers, and out along them. */
 const RV2_COAT={ z:-5.0, N:9 };
 function rv2CoatGeo(FK){ return tonyKeep('rv2Coat', ()=>{
-  const V=T.Vector3, NF=RV2_COAT.N, NU=NF*6, NV=9, v=new V(), P=[[],[]], uv=[], ix=[], ed=a=>{ const s=((a*0.5+0.5)*NF)%1*2-1, q=Math.abs(a)>0.9999?1:Math.abs(s); return 1-0.15*Math.pow(q,2.4); };
+  const V=T.Vector3, NF=RV2_COAT.N, NU=NF*6, NV=9, v=new V(), P=[[],[],[]], uv=[], ix=[], ed=a=>{ const s=((a*0.5+0.5)*NF)%1*2-1, q=Math.abs(a)>0.9999?1:Math.abs(s); return 1-0.15*Math.pow(q,2.4); };
   const shut=(a,r)=>{ const e=1+(ed(a)-1)*r*r, ph=a*0.86, R=0.5+5.2*r*e, x=R*Math.sin(ph), b=R*Math.cos(ph); return v.set(x, 1.62-0.15*b-0.055*x*x+0.1*Math.cos(a*Math.PI*NF)*r, -0.1-b); };   // a train, laid back over the tail and falling away at the sides
+  const low=(a,r)=>{ const e=1+(ed(a)-1)*r*r, ph=a*1.08, R=0.5+5.0*r*e, x=R*Math.sin(ph), b=R*Math.cos(ph); return v.set(x, 1.7-0.1*b-0.03*x*x+0.12*Math.cos(a*Math.PI*NF)*r, -0.1-b); };
   const open=(a,r)=>{ const e=1+(ed(a)-1)*r*r, ph=a*1.6, R=1.0+6.4*r*e*(1-0.08*a*a); return v.set(R*Math.sin(ph), R*Math.cos(ph)*0.96+0.1, -1.2-0.5*r+0.16*Math.cos(a*Math.PI*NF)*r); };
-  for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const a=i/NU*2-1, r=j/NV; shut(a,r); P[0].push(v.x,v.y,v.z); open(a,r); P[1].push(v.x,v.y,v.z); uv.push(i/NU,r); }
+  for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const a=i/NU*2-1, r=j/NV; shut(a,r); P[0].push(v.x,v.y,v.z); open(a,r); P[1].push(v.x,v.y,v.z); low(a,r); P[2].push(v.x,v.y,v.z); uv.push(i/NU,r); }
   for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i; ix.push(a,a+1,a+NU+1, a+1,a+NU+2,a+NU+1); }
   const G=P.map(p=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setIndex(ix); g.computeVertexNormals(); return g; }), g=G[0];
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aO',G[1].attributes.position); g.setAttribute('aON',G[1].attributes.normal); g.boundingSphere=new T.Sphere(new V(0,1,-1),9); return g; }); }
-const RV2_COAT_VS=`attribute vec3 aO, aON; uniform vec3 uOp; varying vec3 vNv, vV; varying vec2 vU; varying float vOp;   // uOp: how open, a flutter, its phase
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aO',G[1].attributes.position); g.setAttribute('aON',G[1].attributes.normal); g.setAttribute('aW',G[2].attributes.position); g.setAttribute('aWN',G[2].attributes.normal); g.boundingSphere=new T.Sphere(new V(0,1,-1),9); return g; }); }
+const RV2_COAT_VS=`attribute vec3 aO, aON, aW, aWN; uniform vec3 uOp; uniform float uLo; varying vec3 vNv, vV; varying vec2 vU; varying float vOp;   // uOp: how open, a flutter, its phase
 #include <fog_pars_vertex>
-void main(){ float a=uv.x*2.0-1.0, o=clamp(uOp.x*1.5-0.5*abs(a),0.0,1.06), f=uOp.y*uv.y*uv.y*sin(uOp.z-uv.y*3.0+a*4.0); vec3 p=mix(position,aO,o), n=normalize(mix(normal,aON,o)); p+=n*f;
+void main(){ float a=uv.x*2.0-1.0, o=clamp(uOp.x*1.5-0.5*abs(a),0.0,1.06), f=uOp.y*uv.y*uv.y*sin(uOp.z-uv.y*3.0+a*4.0); vec3 p=mix(mix(position,aW,uLo),aO,o), n=normalize(mix(mix(normal,aWN,uLo),aON,o)); p+=n*f;
   vU=uv; vOp=o; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
@@ -100691,13 +100693,14 @@ function rv2Dress(g, K, X){
   D.quiff.geometry=rv2QuiffGeo(); D.quiff.material=dbShader(RV2_QUIFF_VS, RV2_QUIFF_FS, D.QU, {}); D.QU.uLit.value=dbLin('#2b2a55'); D.QU.uShd.value=dbLin('#100e22'); D.QU.uCmb.value=dbLin('#4a5bb4'); D.QU.uShn.value=dbLin('#f4f7ff');
   const avM=dbShader(VLB_VS, RV2_AVI_FS, { uInk:{value:dbLin(DB_INK)}, uGl:D.avM.uniforms.uGl, uVbLt:{value:new T.Vector3()} }, { vertexColors:true }); D.avi.children[0].geometry=rv2AviGeo(); D.avi.children[0].material=avM; D.aviArms.geometry=rv2AviArmGeo(); D.aviArms.material=avM;
   // the coat and the scarf, on the body (they ride his spine)
-  const OP={ value:new T.Vector3() }, GT={ value:new T.Vector3() }, coat=new T.Group(); coat.name='rv2-coat-rig'; coat.position.set(0,HEAD_CY,RV2_COAT.z); g.add(bodyPart(coat)); if(ud.flow) flowRide(g, coat, RV2_COAT.z);
-  const cm=new T.Mesh(rv2CoatGeo(FK), dbShader(RV2_COAT_VS, RV2_COAT_FS, { uInk:{value:dbLin(DB_INK)}, uOp:OP, uGt:GT }, { side:T.DoubleSide })); cm.name='rv2-coat'; cm.frustumCulled=false; coat.add(cm);
+  const OP={ value:new T.Vector3() }, LO={ value:0 }, GT={ value:new T.Vector3() }, coat=new T.Group(); coat.name='rv2-coat-rig'; coat.position.set(0,HEAD_CY,RV2_COAT.z); g.add(bodyPart(coat)); if(ud.flow) flowRide(g, coat, RV2_COAT.z);
+  const cm=new T.Mesh(rv2CoatGeo(FK), dbShader(RV2_COAT_VS, RV2_COAT_FS, { uInk:{value:dbLin(DB_INK)}, uOp:OP, uLo:LO, uGt:GT }, { side:T.DoubleSide })); cm.name='rv2-coat'; cm.frustumCulled=false; coat.add(cm);
   const WD={ value:new T.Vector4() }, sg=new T.Group(); sg.name='rv2-scarf-rig'; sg.position.set(0,HEAD_CY,-4.8); g.add(bodyPart(sg)); if(ud.flow) flowRide(g, sg, -4.8);
   const sc=new T.Mesh(rv2ScarfGeo(), dbShader(RV2_SCARF_VS, RV2_SCARF_FS, { uInk:{value:dbLin(DB_INK)}, uRt:{value:RV2_SCARF.map(a=>new T.Vector4(a[0],a[1],a[2]+4.8,a[3]))}, uWd:WD }, { side:T.DoubleSide })); sc.name='rv2-scarf'; sc.frustumCulled=false; sg.add(sc);
-  const op=new T.Object3D(); op.name='rv2-open'; g.add(bodyPart(op));   // (a probe, for a tool to read: how open the coat is)
+  const op=new T.Object3D(); op.name='rv2-open'; g.add(bodyPart(op));   // (a probe, for a tool to read: how far it is spread low, how open it stands, and the most it has stood open lately)
   const F=RV2_FOOT; if(F){ ud.foot=F[0]; ud.nose=F[1]; ud.under=F[2]; }   // (what the race measures of him is the first cut's, to the tenth)
-  S.rv2={ OP:OP.value, GT:GT.value, WD:WD.value, op, sc:{ on:false, bar:-1, barT:0, q:0.58, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, hold:0, holdV:0, st:0, stV:0, sw:0, swV:0, fl:0, up:0, wp:0, ptT:0, ruf:0, yw:null };
+  S.rv2={ OP:OP.value, LO, lk:false, lkT:-9, pk:0, GT:GT.value, WD:WD.value, op, sc:{ on:false, bar:-1, barT:0, q:0.58, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, hold:0, holdV:0, st:0, stV:0, sw:0, swV:0, fl:0, up:0, wp:0, ptT:0, ruf:0, yw:null };
+  D.tassel.traverse(c=>{ c.userData.stageFree=true; });   // (the select stage fits him, not the length of his tassel)
   rv2Tick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 const RV2_FOOT=[4.3,5.5,3.47];
@@ -100709,14 +100712,21 @@ function rv2Tick(o, R, now, dt, S, C, q){
   const sc=P ? G.sc : vlbSchedule(G, now, 'heroShot', RV2_OPEN, null, RV2_BIG), nw=now+0.017; let up=0, dip=0, fling=0;
   if(!P && !win && !lost && !q.idle && !q.spin && !D.out && racing && !(q.lk && q.lk.g && q.lk.g.ov && Math.abs(S.phi||0)>0.4)) for(let i=0;i<sc.n;i++){ const t=nw-sc.t[i], big=sc.k[i]===2, h=big?1.05:0.6; if(t<-0.8 || t>h+0.8) continue;
     up=Math.max(up, t<-0.17 ? 0 : t<0 ? Math.pow((t+0.17)/0.17,2) : t<h ? 1-0.05*ease(t/h) : 0.95*(1-ease((t-h)/0.7))); dip=Math.max(dip, t<0 ? ease((t+0.7)/0.45)*(1-ease((t+0.17)/0.17)) : 0); fling=Math.max(fling, t<-0.17 ? 0 : t<0 ? Math.pow((t+0.17)/0.17,2) : Math.exp(-t*2.6)); }
-  G.up=up;
+  /* THE ROAD FIRST. Upright, the coat is as wide as the picture on a phone and stands in front of the lane ahead. So for the player, while he is racing, a
+     downbeat spreads it low over the tail for the beat and its fall (half a second); a hair flip and a look back stand it up for a blink (0.36 s from its top
+     to down again). A rival, a win, the grid and the select stage have it at full height, and hold it. */
+  const mine=!P && !!R.you && racing && !q.idle && !win && !lost && !R.finished; let lo=0, bl=0;
+  if(mine){ const pulse=t=>t<-0.12||t>0.36 ? 0 : t<0 ? Math.pow((t+0.12)/0.12,2) : t<0.06 ? 1 : 1-ease((t-0.06)/0.3);
+    for(let i=0;i<sc.n && up>0;i++){ const t=nw-sc.t[i]; lo=Math.max(lo, t<-0.17||t>0.5 ? 0 : t<0 ? Math.pow((t+0.17)/0.17,2) : t<0.08 ? 1 : 1-ease((t-0.08)/0.42)); } up=0;
+    const lk=!!(q.lk && q.lk.g && q.lk.g.ov) && Math.abs(S.phi||0)>1.1; if(lk && !G.lk && now-G.lkT>3) G.lkT=now+0.12; G.lk=lk; bl=pulse(now-G.lkT); if(D.flipB!=null) bl=Math.max(bl, pulse((x-D.flipB-1)/rate)); if(boost) bl=0; }
+  G.LO.value=P ? 0 : lo; G.up=Math.max(up,lo);
   // the rest of the time: the hold of a hair flip, a look back, a win (it breathes with the beat); folded for a boost; ruffled by a hit
   const fu=D.flipB!=null ? x-D.flipB : -9, look=!P && q.lk && q.lk.g && q.lk.g.ov ? ldClamp((Math.abs(S.phi||0)-0.35)/0.6,0,1) : 0, flipH=fu>=0.55 && fu<2.5 && !boost ? 1 : 0;
-  const hT=P ? (cur==='flip'||cur==='win'||cur==='open'||cur==='dance' ? 1 : cur==='back' ? 0.9 : cur==='pass' ? 0.55 : 0) : lost||q.spin||D.out ? 0 : win ? 0.9+0.1*Math.exp(-C.phase*4) : boost ? 0 : Math.max(flipH, 0.9*look, 0.07*Math.exp(-C.phase*4));   // (cruising, the train of it lifts a little on the beat)
+  const hT=P ? (cur==='flip'||cur==='win'||cur==='open'||cur==='dance' ? 1 : cur==='back' ? 0.9 : cur==='pass' ? 0.55 : 0) : lost||q.spin||D.out ? 0 : win ? 0.9+0.1*Math.exp(-C.phase*4) : boost ? 0 : mine ? 0.07*Math.exp(-C.phase*4) : Math.max(flipH, 0.9*look, 0.07*Math.exp(-C.phase*4));   // (cruising, the train of it lifts a little on the beat)
   if(P){ G.hold=hT; G.holdV=0; } else dbSpring(G,'hold','holdV',hT,win||flipH?13:8,0.72,dt);
-  const op=Math.max(up, ldClamp(G.hold,0,1.05)); G.OP.set(op, (0.05+0.16*sp)*(1-0.7*Math.min(1,op))+(q.spin||(!P&&now-D.pTake<1.2) ? 0.35 : 0)+(P?0:0.05), now*(5+7*sp)); G.op.position.set(0,op,0);
+  const op=Math.max(up, bl, ldClamp(G.hold,0,mine?0.12:1.05)); G.pk=Math.max(op, G.pk-0.25*dt); G.OP.set(op, (0.05+0.16*sp)*(1-0.7*Math.min(1,op))+0.35*lo+(q.spin||(!P&&now-D.pTake<1.2) ? 0.35 : 0)+(P?0:0.05), now*(5+7*sp)); G.op.position.set(lo,op,G.pk);
   // the mirrors: on every beat, some of them; all the brighter while it is open
-  G.GT.set(P ? 0.4 : (lost?0:1)*Math.exp(-C.phase*4.5)*(0.6+0.4*Math.min(1,op)+(boost?0.3:0)), P ? 3 : Math.floor(x)%97, P ? 0.5 : 0.35+0.65*Math.min(1,op));
+  G.GT.set(P ? 0.4 : (lost?0:1)*Math.exp(-C.phase*4.5)*(0.6+0.4*Math.min(1,op+lo)+(boost?0.3:0)), P ? 3 : Math.floor(x)%97, P ? 0.5 : 0.35+0.65*Math.min(1,op+lo));
   // ---- THE WIND MACHINE: the quiff's slow wave, whatever his speed; it dips and is flung with the coat
   if(!P){ G.wp+=dt*(1.9+0.9*sp); G.fl+=(fling-G.fl)*Math.min(1,dt*30); const wv=lost ? 0.02 : 0.085+0.05*sp+0.06*D.wind+0.05*Math.min(1,op); D.QU.uQ.value.set(D.qa+0.16*dip-0.34*G.fl, D.qy, wv*(1-ldClamp(D.mess,0,1)), G.wp); }
   else D.QU.uQ.value.set(cur==='flip'||cur==='win' ? -0.26 : cur==='lose' ? 0.12 : -0.04, 0, 0.1, 1.1);
@@ -125254,6 +125264,7 @@ const SEL3D=(function(){
       if(c.isSprite){ if(c!==ud.glow && !fl.includes(c) && c.material && c.material.blending===T.NormalBlending && c.material.opacity>=0.6 && shown(c,o) && n<cap*20){ c.getWorldPosition(_sp); c.getWorldScale(_ss); const h=Math.max(_ss.x,_ss.y)*0.5;
           if(h>0.3) for(let a=0;a<6;a++){ const sg=a%2?-1:1, ax=a>>1; out[n*3]=_sp.x+(ax===0?sg*h:0); out[n*3+1]=_sp.y+(ax===1?sg*h:0); out[n*3+2]=_sp.z+(ax===2?sg*h:0); n++; } } return; }
       if(!(c.isMesh||c.isLine||c.isPoints)||!c.geometry||!c.geometry.attributes.position||!shown(c,o)) return;
+      if(c.userData.stageFree) return;   // (a kit's say-so: a thing that may hang out of the window, so the racer himself is not made small to fit it)
       list.push(c); tot+=c.isInstancedMesh?c.count*6:c.geometry.attributes.position.count; });
     const stride=Math.max(1,Math.ceil(tot/cap)), lim=n+Math.floor(cap*1.2), v=_aim;
     for(const c of list){
