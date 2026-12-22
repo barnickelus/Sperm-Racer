@@ -1852,8 +1852,8 @@ await check('Winston Irie Jr., the sound system: the tam, the locs, the speaker 
   // the winner drops it, on and off with the bar; a loser is quiet
   const ring = async (n) => { let on = 0, off = 0; for (let i = 0; i < n; i++) { json(await call('race_drive', { seconds: 0.2 })); if (await seen('wib-rings')) on++; else off++; } return { on, off }; };
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
-  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 1.6 }));   // (his own party: the fix-up takes over 5.5 s after the line)
-  const w = await ring(16); assert.ok(w.on >= 2 && w.off >= 4 && await seen('wij-arm'), 'the winner drops it on the bar, a hand up: ' + JSON.stringify(w));
+  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 0.8 }));   // (his own party: the fix-up takes over 5.5 s after the line)
+  const w = json(await call('race_motion', { seconds: 4 })).probes.find(q => q.probe === 'rings'); assert.ok(w.travel > 170 && await seen('wij-arm'), 'the winner drops it on the bar (the rings out and gone again, watched on every frame), a hand up: ' + JSON.stringify(w));
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
   r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
   const l = await ring(12); assert.equal(l.on, 0, 'a loser is quiet: ' + JSON.stringify(l));

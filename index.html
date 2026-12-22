@@ -99785,9 +99785,9 @@ function wibDress(g, K, X){
   const SU={ uInk:INK, uPu:{value:0}, uHot:{value:0} }, sm=new T.Mesh(wibSpeakerGeo(), dbShader(WIB_SP_VS, WIB_SP_FS, SU, { vertexColors:true, side:T.DoubleSide })); sm.frustumCulled=false; sp.add(sm);
   const RU={ uRa:{value:new T.Vector3(2,2,2)}, uRs:{value:new T.Vector3(1,1,1)} }, rings=new T.Mesh(wibRingGeo(), new T.ShaderMaterial({ uniforms:RU, vertexShader:WIB_RING_VS, fragmentShader:WIB_RING_FS, extensions:{derivatives:true}, transparent:true, depthWrite:false, side:T.DoubleSide, fog:false })); rings.name='wib-rings'; rings.frustumCulled=false; rings.visible=false; rings.renderOrder=3; sp.add(rings);
   const AU=kitArmUniforms(), arm=new T.Mesh(wibArmGeo(skin), dbShader(TONY_PROP_VS, WIB_ARM_FS, Object.assign({ uInk:INK, uGl:{value:0}, uAw:{value:Math.PI/2} }, AU), { vertexColors:true, defines:{TONY_BEND:'', KIT_WRIST:''} })); arm.name='wij-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
-  const pr=[0,1,2].map(()=>new T.Object3D()); rigB.add(pr[0]); rig.add(pr[1]); sp.add(pr[2]); ud.motionProbes.push(['tam',tam,'pos'],['hand',pr[0],'pos'],['locTip',pr[1],'pos'],['cone',pr[2],'pos']);
+  const pr=[0,1,2,3].map(()=>new T.Object3D()); rigB.add(pr[0]); rig.add(pr[1]); sp.add(pr[2],pr[3]); ud.motionProbes.push(['tam',tam,'pos'],['hand',pr[0],'pos'],['locTip',pr[1],'pos'],['cone',pr[2],'pos'],['rings',pr[3],'pos']);   // (rings: 100 out while any of them shows, so race_motion counts them on every frame)
   ud.foot=4.4; ud.nose=5.4; ud.under=3.54;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
-  S.wib={ turnU:X.cel.uWbTurn, MT:X.cel.uWbMt.value, LU, TU, SU, RU, tam, sp, rings, arm, AU, hand:pr[0], ltip:pr[1], cone:pr[2], sc:{ on:false, bar:-1, barT:0, q:0.68, n:0, sec:null, b:0, t:new Float64Array(12), k:new Array(12).fill('') },
+  S.wib={ turnU:X.cel.uWbTurn, MT:X.cel.uWbMt.value, LU, TU, SU, RU, tam, sp, rings, arm, AU, hand:pr[0], ltip:pr[1], cone:pr[2], ringP:pr[3], sc:{ on:false, bar:-1, barT:0, q:0.68, n:0, sec:null, b:0, t:new Float64Array(12), k:new Array(12).fill('') },
     sy:0, syV:0, sz:0, szV:0, sx:0, sxV:0, pf:0, pfV:0, nd:0, ndV:0, mx:0, mxV:0, my:0, myV:0, mz:0, mzV:0, tx:0, txV:0, ty:0, tyV:0, tz:0, tzV:0, st:0, stV:0, fl:0, flV:0, lv:0.6, lvV:0, pk:0, pkT:-9, mt:0,
     e:0, eV:0, aS:-9, pCur:'rest', pTake:-9, spinT:-9, mute:-1e9, gst:'', hp:new T.Vector3(), ep:new T.Vector3(), ho:new T.Vector3(), eo:new T.Vector3(), rg:[-9,-9,-9], rs:[1,1,1], rd:[0.6,0.6,0.6], rgK:-1e9, rgB:null, phiP:0, up:0, cn:0, L:{lvl:0,ph:0,dim:0,wave:-1,sec:null} };
   wibTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0 });
@@ -99818,7 +99818,7 @@ function wibTick(o, R, now, dt, S, C, q){
   if(!P){ if(dD>=0 && dD<0.3) wibRing(D, now-dD*sc.q, 1.15); else if(dR>=0 && dR<0.3) wibRing(D, now-dR*sc.q, 0.8);
     if((win || (q.idle && Math.floor(Bh/4)%4===3)) && live && b4>=2 && b4<2.3) wibRing(D, now-(b4-2)/rate, win?1:0.6);
     if(boost){ const n=Math.floor(Bh*3); if(n!==D.rgB){ D.rgB=n; const i=((n%3)+3)%3; D.rg[i]=now; D.rs[i]=0.62; D.rd[i]=0.42; } } }
-  { const a=D.RU.uRa.value, s=D.RU.uRs.value; let on=false; for(let i=0;i<3;i++){ let t=P ? (cur==='boost'||cur==='win' ? 0.62-0.22*i : 2) : (now-D.rg[i])/D.rd[i]; if(t<0||t>=1) t=2; else on=true; a.setComponent(i,t); s.setComponent(i,P?0.8:D.rs[i]); } D.rings.visible=on; }
+  { const a=D.RU.uRa.value, s=D.RU.uRs.value; let on=false; for(let i=0;i<3;i++){ let t=P ? (cur==='boost'||cur==='win' ? 0.62-0.22*i : 2) : (now-D.rg[i])/D.rd[i]; if(t<0||t>=1) t=2; else on=true; a.setComponent(i,t); s.setComponent(i,P?0.8:D.rs[i]); } D.rings.visible=on; D.ringP.position.z=on?100:0; }
   // ---- THE METER: how loud he is (his record's sections, a record's own light score, or a steady level), climbing with the kick; the top lamp hangs
   let lvl=0.8; if(own) lvl=WIB_REC[sc.sec]||0.8; else if(h && h.song && typeof h.song.lights==='function'){ const L=h.song.lights(Math.floor((B+Kb)/4),b4,D.L); if(L && L.lvl===L.lvl) lvl=Math.max(0.35,Math.min(1.1,0.45+0.6*L.lvl))*(1-0.7*(L.dim||0)); }
   if(boost||win) lvl=Math.max(lvl,1.15);
