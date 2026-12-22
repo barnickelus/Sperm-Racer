@@ -98054,8 +98054,8 @@ const TNY_BT=(a,b,k)=>{ const L=[]; for(let i=a;i<b;i+=k||1) L.push(i); return L
 const TNY_PEAKS={ groove:[0,1,2,3], chorus:[...TNY_BT(0,8),...TNY_BT(8,16,2),...TNY_BT(16,24),...TNY_BT(24,32,2)], taran:[16,17,18,19],
   chorus2:[...TNY_BT(0,8),...TNY_BT(8,16,2),...TNY_BT(16,24),24,26,28,29,30,30.5,31,31.5], modch:[...TNY_BT(0,30),30,31], outro:[0,1,2,3] };
 const TNY_COIL={chorus:1, chorus2:1}, TNY_LEAD=0.055;   // (the fist tops out 0.04 s past its mark, and a screen shows it a frame late: it is thrown that much early, so what you see lands on what you hear)
-function tnySchedule(ud, now){
-  const fp=ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1, sec:null, b0:0}), h=(typeof producedStations!=='undefined' && musicOn && actx && state!=='menu' && curStyle && curStyle.engine==='goldChain') ? producedStations.goldChain : null;
+function tnySchedule(ud, now, lost){   // (lost: a beaten man keeps his fist down, whatever the record does)
+  const fp=ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1, sec:null, b0:0}), h=(!lost && typeof producedStations!=='undefined' && musicOn && actx && state!=='menu' && curStyle && curStyle.engine==='goldChain') ? producedStations.goldChain : null;
   if(h && h.running && h.ctx===actx && h.stepDur>0){
     if(h.bar!==fp.bar || h.barT!==fp.barT){ const b=h.bar, ts=actx.getOutputTimestamp ? actx.getOutputTimestamp() : null, q=4*h.stepDur;
       const T0=h.barT+((ts && ts.performanceTime>0) ? ts.performanceTime/1000-ts.contextTime : now-actx.currentTime+Math.min(0.2, actx.outputLatency||actx.baseLatency||0));   // (the audio clock on ours, output latency in)
@@ -98121,7 +98121,7 @@ function tnyTick(o, R, now, dt, S, C, q){
   /* ---- the pump. The first cut's timing, whole: a list of punch times and every pose a function of them, so each punch peaks ON its
      beat (the drops of his own record, by gjSchedule; the beat clock while he has something to pump about). What is new is
      the weight: the whole of him sinks into the wind-up and comes up under the fist, and the landing is a drop. */
-  const fp=P ? (ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1})) : tnySchedule(ud,now), A=TNY_ARM, U=D.AU, pw=now+TNY_LEAD, xw=x+TNY_LEAD*C.rate;   // (pw: the pump's own now)
+  const fp=P ? (ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1})) : tnySchedule(ud,now,lost), A=TNY_ARM, U=D.AU, pw=now+TNY_LEAD, xw=x+TNY_LEAD*C.rate;   // (pw: the pump's own now)
   if(!P && S.act){ const NA=S.act, sp=!!q.spin, bt=1/rate;
     // the drop coming: he coils up for it, whatever else he was about (not in a spin, nor while he looks back)
     if(fp.big!=null && fp.bigK && !(Math.abs(fp.big-D.bigC)<1) && now>=fp.big-4*bt && now<fp.big-2.6*bt && !sp && !lost && !(q.lk && q.lk.g && q.lk.g.ov)){ D.bigC=fp.big;
