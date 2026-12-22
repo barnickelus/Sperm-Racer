@@ -9,7 +9,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-22, third round: voices that are heard, out of doors, and a thicker Tony
 
-Done (on the branch, waiting for his word before main)
+Done (put live on 2026-12-22 on his "Yes put live"; the racing game's Stacey course on main was merged in first)
 - He could not hear Tony, Vinny, the Don or the crew, and what he heard sounded like "a small empty room", a character's thoughts in a
   film. Six causes, all in `VOICES.md`, "A voice in the open air". The likeliest for the silence: his iPad kept the list of recordings
   of the version before (same symptom in a test with the old list; not provable without the iPad).
