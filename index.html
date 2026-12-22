@@ -102417,8 +102417,8 @@ float ddjInk(float d, float w){ float aw=fwidth(d)*0.75+0.003; return 1.0-smooth
     float dN=z+2.3+2.0*up;                                                                          // the collar, white and high; under it the shirt, where the jacket is open
     if(dN<0.08){ float q=ang*6.3662, fq=abs(fract(q)-0.5), qw=fwidth(q)*0.9+1e-4; vec3 c=mix(${V('#5f95dc')}, ${V('#f2f6fd')}, smoothstep(0.24-qw,0.24+qw,fq));
       c=mix(c, ${V('#ffffff')}, ddjIn(-dN-1.35)); c=mix(c, INK, 0.85*ddjInk(dN+1.35,0.03));
-      float q2=ang*2.8648, f2=abs(fract(q2)-0.5), w2=fwidth(q2)*0.9+1e-4; vec3 tr=mix(${V('#1a254c')}, ${V(DDX_C.chalk)}, smoothstep(0.44-w2,0.44+w2,f2)*(1.0-smoothstep(0.12,0.3,w2)));   // the trousers, one chalk stripe in two
-      c=mix(c, tr, ddjIn(z+8.6)); { float dT=max(-17.9-z, z+17.0); c=mix(c, ${V('#24305c')}, ddjIn(dT)); c=mix(c, INK, 0.9*ddjInk(dT,0.03)); }                                       // the turn-up
+      float q2=ang*1.7507, f2=abs(fract(q2)-0.5), w2=fwidth(q2)*0.9+1e-4; vec3 tr=mix(${V('#13246a')}, ${V(DDX_C.chalk)}, smoothstep(0.455-w2,0.455+w2,f2)*(1.0-smoothstep(0.12,0.3,w2)));   // the trousers, one chalk stripe in two
+      c=mix(c, tr, ddjIn(z+5.3)); { float dT=max(-17.9-z, z+17.0); c=mix(c, ${V('#1d3484')}, ddjIn(dT)); c=mix(c, INK, 0.9*ddjInk(dT,0.03)); }                                       // the turn-up
       c=mix(c, ${V('#d81f2c')}, ddjIn(z+17.9)); { float s=abs(fract(z*2.6)-0.5), sw=fwidth(z)*2.6+0.02; c=mix(c, c*0.78, ddjIn(z+17.9)*smoothstep(0.3-sw,0.3+sw,s)); }           // a red sock
       { float dS=z+20.0+0.35*up; vec3 sh=mix(${V('#0e0c12')}, ${V('#8f93a8')}, smoothstep(0.86,0.9,up)); c=mix(c, sh, ddjIn(dS)); c=mix(c, ${V('#0e0c12')}, ddjInk(dS,0.06)); }  // a patent toe
       diffuseColor.rgb=mix(diffuseColor.rgb, c*diffuse, ddjIn(dN)); diffuseColor.rgb=mix(diffuseColor.rgb, INK*diffuse, 0.9*ddjInk(dN,0.035)); }
@@ -102427,8 +102427,8 @@ float ddjInk(float d, float w){ float aw=fwidth(d)*0.75+0.003; return 1.0-smooth
    sides, and a flick out over the collar. The comb's lines and the shine are in its shader, from where each point sits at rest */
 function ddxHair(col){ const NU=72, NV=18, pos=[], idx=[];
   for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const v=i/NV, az=-Math.PI+2*Math.PI*j/NU, ca=Math.cos(az), fr=wibE((1.5-Math.abs(az))/0.95), bk=Math.pow(Math.max(0,-ca),1.4), ce=ddjCapEdge(az)-0.1*bk, el=Math.PI/2-(Math.PI/2-ce)*Math.pow(v,0.92);
-    const roll=0.72*fr*Math.exp(-Math.pow((v-0.72)/0.3,2)), crown=0.78+0.42*Math.sin(Math.PI*Math.min(1,v*1.15))*(1-0.35*bk), flick=0.5*bk*wibE((v-0.72)/0.28), sd=Math.max(0,1-fr-bk), tuck=v>0.86 ? (v-0.86)/0.14 : 0, keep=0.1+0.5*fr+0.85*bk;
-    const out=(crown+roll+flick-0.3*sd*v)*(1-(1-keep)*tuck*tuck)+0.03, p=kitHeadPt(az, el, out); p[1]+=0.22*bk*wibE((v-0.8)/0.2); pos.push(...p); }
+    const roll=0.62*fr*Math.exp(-Math.pow((v-0.6)/0.34,2)), crown=0.72+0.2*Math.sin(Math.PI*Math.min(1,v*1.1))+0.34*Math.max(0,1-fr-bk)*Math.sin(Math.PI*Math.min(1,v*1.2)), flick=0.5*bk*wibE((v-0.72)/0.28), sd=Math.max(0,1-fr-bk), tuck=v>0.86 ? (v-0.86)/0.14 : 0, keep=0.12+0.62*fr+0.85*bk;
+    const out=(crown+roll+flick)*(1-(1-keep)*tuck*tuck)+0.03, p=kitHeadPt(az, el, out); p[1]+=0.22*bk*wibE((v-0.8)/0.2); pos.push(...p); }
   for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*(NU+1)+j, b=a+1, c=a+NU+1, d=c+1; idx.push(a,c,b,b,c,d); }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
   { const n=g.attributes.normal; for(let i=0;i<=NV;i++){ const a=i*(NU+1), b=a+NU, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } for(let j=0;j<=NU;j++) n.setXYZ(j,0,1,0); }
@@ -102443,12 +102443,12 @@ const DDX_HAIR_FS=DB_GLSL_L+`
 uniform vec3 uInk; uniform float uSh; varying vec3 vNv, vV, vR;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool in1=!gl_FrontFacing; if(in1) n=-n;
-  float chi=atan(vR.x, max(0.15,vR.y-${(HEAD_CY+0.6).toFixed(2)})), q=chi*6.4+0.1*sin(vR.z*0.9), f=fract(q), id=floor(q), w=fwidth(q)+1e-3, zz=vR.z+0.35*(vR.y-${(HEAD_CY+2.5).toFixed(2)});   // the comb goes front to back: chi is which tooth of it
-  float d=dot(n,DB_L)+0.02+0.1*(f-0.5), fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d);
-  vec3 c=mix(${tonyV3('#26130a')}, ${tonyV3('#5e3015')}, lit); c=mix(c, c*0.62, (1.0-smoothstep(0.06,0.06+w,min(f,1.0-f)))*(1.0-smoothstep(0.35,0.8,w)));
-  float jag=0.3*abs(fract(q*1.0)-0.5)+0.22*fract(sin(id*7.3)*13.7), zw=fwidth(zz)+1e-3;   // the shine: two hard bands across it, broken by the comb, one over the brow and one over the crown behind
-  float b1=smoothstep(0.42+zw,0.42-zw,abs(zz-(2.3+uSh)-jag)), b2=smoothstep(0.36+zw,0.36-zw,abs(zz+(1.15-uSh)+jag)), b3=smoothstep(0.1+zw,0.1-zw,abs(zz+(2.05-uSh)+jag));
-  c=mix(c, ${tonyV3('#c98a4e')}, 0.85*max(b1,max(b2,b3))*step(abs(chi),1.35)); c=mix(c, ${tonyV3('#fff0d2')}, (smoothstep(0.15+zw,0.15-zw,abs(zz-(2.4+uSh)-jag))+smoothstep(0.15+zw,0.15-zw,abs(zz+(1.1-uSh)+jag)))*step(abs(chi),0.95));
+  float ps=atan(vR.y-${(HEAD_CY-1).toFixed(2)}, vR.z), chi=atan(vR.x, max(0.15,vR.y-${(HEAD_CY-0.4).toFixed(2)})), back=smoothstep(1.55,2.75,ps);   // ps: from the brow (0.7) over the top (1.6) to the nape (2.7); chi: round from the middle
+  float q=chi*(1.0+1.5*back)*2.7+0.28*sin(ps*2.6+chi*1.7)+0.5, id=floor(q), f=fract(q), w=fwidth(q)+1e-3, h=fract(sin(id*12.9898+4.1)*43758.5), pw=fwidth(ps)+1e-3;   // the comb's locks: broad, uneven, swept back off the brow and drawn in to the middle behind
+  float d=dot(n,DB_L)+0.04+0.3*(0.5-abs(f-0.45))-0.12, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d);
+  vec3 c=mix(${tonyV3('#24110a')}, ${tonyV3('#643317')}, lit); { float l1=min(f,1.0-f), l2=abs(f-(0.36+0.3*h)); c=mix(c, ${tonyV3('#1a0c06')}, 0.85*(1.0-smoothstep(0.035,0.035+w,l1))); c=mix(c, c*0.62, (1.0-smoothstep(0.012,0.012+w,l2))*step(0.4,h)); }
+  { float c1=1.02+0.16*h+0.12*uSh, c2=1.98-0.2*h+0.12*uSh, u1=abs(ps-c1)/(0.16+0.14*h), u2=abs(ps-c2)/(0.17+0.2*fract(h*7.0)), k=abs(f-0.42), edge=step(abs(chi),1.25);     // the shine: a long pointed stroke down each lock, no two the same
+    float s1=0.3*(1.0-u1*u1)-k, s2=0.27*(1.0-u2*u2)-k; c=mix(c, ${tonyV3('#c07c40')}, edge*max(smoothstep(-w,w,s1),smoothstep(-w,w,s2))); c=mix(c, ${tonyV3('#fff1d6')}, edge*max(smoothstep(-w,w,s1-0.13),smoothstep(-w,w,s2-0.12))); }
   if(in1) c=${tonyV3('#2a1a10')}; float rim=dot(n,v), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(0.12-rf,0.12+rf,rim)); gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
@@ -102457,8 +102457,8 @@ void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool in1=!gl_FrontFacing; i
    back to his left. Broad and square at the pads, in to the waist, two vents in the hem. aJ: what it is (0 cloth, 1 the tape, 2 its brass frame, 3 a button),
    how much of a shoulder it is, and s. uv: on the cloth where it is across, on the tape its column and row, 0 to 1 */
 const DDX_JZ=-5.0, _ddxL=(P,s)=>{ let i=0; while(i<P.length-2 && s>P[i+1][0]) i++; const u=wibE((s-P[i][0])/(P[i+1][0]-P[i][0])); return P[i][1]+(P[i+1][1]-P[i][1])*u; };
-const DDX_JP={ w:[[0,3.7],[0.13,4.55],[0.5,3.95],[0.78,2.35],[1,1.95]], top:[[0,2.35],[0.13,2.95],[0.5,1.62],[0.78,1.2],[1,1.08]], bot:[[0,-0.7],[0.3,-0.95],[0.6,-0.75],[1,-0.62]], n:[[0,3.0],[0.3,3.6],[0.6,2.8],[1,2.2]] };
-function ddxJk(s, t, off, out){ const W=_ddxL(DDX_JP.w,s), Y=_ddxL(DDX_JP.top,s), Bt=_ddxL(DDX_JP.bot,s), e=2/_ddxL(DDX_JP.n,s), a=t*1.83, sn=Math.sin(a), cs=Math.cos(a), yc=0.7;
+const DDX_JP={ w:[[0,3.7],[0.13,4.55],[0.5,3.95],[0.78,2.6],[1,2.35]], top:[[0,2.35],[0.13,2.95],[0.5,1.62],[0.78,1.2],[1,1.08]], bot:[[0,-0.7],[0.3,-1.0],[0.6,-1.15],[1,-1.55]], n:[[0,3.0],[0.3,3.6],[0.6,2.8],[1,2.2]] };
+function ddxJk(s, t, off, out){ const W=_ddxL(DDX_JP.w,s), Y=_ddxL(DDX_JP.top,s), Bt=_ddxL(DDX_JP.bot,s), e=2/_ddxL(DDX_JP.n,s), a=t*(1.83-0.23*s), sn=Math.sin(a), cs=Math.cos(a), yc=0.7;
   const x=W*Math.sign(sn)*Math.pow(Math.abs(sn),e), y=yc+(cs>=0 ? (Y-yc)*Math.pow(cs,e) : (yc-Bt)*-Math.pow(-cs,e)), k=Math.abs(x)/W, drop=1.25*Math.pow(k,2.1)*Math.max(0,1-s*1.15)*(cs>0?1:Math.max(0,1+cs*3)); return out.set(x, HEAD_CY+y-drop, -3.3-6.3*s); }
 function ddxJacketGeo(){ return tonyKeep('ddxJacket', ()=>{ const P=[], N=[], U=[], J=[], I=[], v=new T.Vector3(), a=new T.Vector3(), b=new T.Vector3(), c=new T.Vector3();
   const nrm=(s,t,o)=>{ const h=0.012; ddxJk(Math.min(1,s+h),t,0,a).sub(ddxJk(Math.max(0,s-h),t,0,b)); ddxJk(s,Math.min(1,t+h),0,c).sub(ddxJk(s,Math.max(-1,t-h),0,b)); o.crossVectors(c,a); if(o.y*1+o.x*Math.sign(t)*1<0) o.negate(); return o.normalize(); };
@@ -102466,7 +102466,7 @@ function ddxJacketGeo(){ return tonyKeep('ddxJacket', ()=>{ const P=[], N=[], U=
   for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const s=i/NV, t=j/NU*2-1; ddxJk(s,t,0,v); nrm(s,t,n); P.push(v.x,v.y,v.z); N.push(n.x,n.y,n.z); U.push(t,s); J.push(0,Math.min(1,Math.abs(v.x)/3.9)*Math.max(0,1-s*1.5),s); }
   for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const q=i*(NU+1)+j, r=q+NU+1; I.push(q,r,q+1,q+1,r,r+1); }
   // the tape, on the same curve: straight columns from his left (as it is read from behind) to his right, a housing round it standing off the cloth
-  const S0=0.165, S1=0.475, X=3.62, at=(s,x,off,o)=>{ const W=_ddxL(DDX_JP.w,s), e=2/_ddxL(DDX_JP.n,s), t=Math.sign(x)*Math.asin(Math.min(1,Math.pow(Math.min(1,Math.abs(x)/W),1/e)))/1.83; ddxJk(s,t,0,o); nrm(s,t,n); return o.addScaledVector(n,off); };
+  const S0=0.16, S1=0.45, X=3.62, at=(s,x,off,o)=>{ const W=_ddxL(DDX_JP.w,s), e=2/_ddxL(DDX_JP.n,s), t=Math.sign(x)*Math.asin(Math.min(1,Math.pow(Math.min(1,Math.abs(x)/W),1/e)))/1.83; ddxJk(s,t,0,o); nrm(s,t,n); return o.addScaledVector(n,off); };
   const quad=(NX,NY,f,kind)=>{ const v0=P.length/3; for(let i=0;i<=NY;i++) for(let j=0;j<=NX;j++){ const [s,x,off,u,w]=f(j/NX,i/NY); at(s,x,off,v1); P.push(v1.x,v1.y,v1.z); N.push(n.x,n.y,n.z); U.push(u,w); J.push(kind,Math.min(1,Math.abs(x)/3.9)*Math.max(0,1-s*1.5),s); }
     for(let i=0;i<NY;i++) for(let j=0;j<NX;j++){ const q=v0+i*(NX+1)+j, r=q+NX+1; I.push(q,r,q+1,q+1,r,r+1); } };
   quad(40,6,(u,w)=>[S0+(S1-S0)*w, X-2*X*u, 0.2, u, w], 1);
@@ -102522,7 +102522,7 @@ function ddxStandings(D, R){ if(typeof racers==='undefined' || !racers.length) r
   return s; }
 /* THE TIE: a blade with a back to it, laid along a curve of four points with a wave running down it. aX: across, through, along */
 function ddxTieGeo(){ return tonyKeep('ddxTie', ()=>{ const P=[], N=[], U=[], C=[], K=[], X=[], I=[], n=30, red=dbLin('#c8141e');
-  const w=t=>t<0.93 ? 0.3+0.52*Math.pow(t/0.93,1.4) : 0.82*Math.max(0.02,(1-t)/0.07), face=(x0,z0,x1,z1,nx,nz)=>{ const v0=P.length/3; for(let i=0;i<=n;i++){ const t=i/n, W=w(t); for(const [x,z,u] of [[x0,z0,0],[x1,z1,1]]){ P.push(x*W,0,z*0.1); N.push(nx,0,nz); U.push(nz?(x+1)/2:0.5,t*2.6); C.push(red.r,red.g,red.b); K.push(2); X.push(t); } } for(let i=0;i<n;i++){ const a=v0+i*2; I.push(a,a+2,a+1,a+1,a+2,a+3); } };
+  const w=t=>t<0.88 ? 0.3+0.52*Math.pow(t/0.88,1.4) : 0.82*Math.max(0.02,(1-t)/0.12), face=(x0,z0,x1,z1,nx,nz)=>{ const v0=P.length/3; for(let i=0;i<=n;i++){ const t=i/n, W=w(t); for(const [x,z,u] of [[x0,z0,0],[x1,z1,1]]){ P.push(x*W,0,z*0.1); N.push(nx,0,nz); U.push(nz?(x+1)/2:0.5,t*2.6); C.push(red.r,red.g,red.b); K.push(2); X.push(t); } } for(let i=0;i<n;i++){ const a=v0+i*2; I.push(a,a+2,a+1,a+1,a+2,a+3); } };
   face(-1,1,1,1,0,1); face(1,-1,-1,-1,0,-1); face(1,1,1,-1,1,0); face(-1,-1,-1,1,-1,0);
   const k=new T.CylinderGeometry(0.34,0.46,0.7,10); k.scale(1,1,0.62); const v0=P.length/3, kp=k.attributes.position, kn=k.attributes.normal; for(let i=0;i<kp.count;i++){ P.push(kp.getX(i),kp.getY(i),kp.getZ(i)); N.push(kn.getX(i),kn.getY(i),kn.getZ(i)); U.push(0.5+kp.getX(i),0.1+kp.getY(i)*0.35); C.push(red.r,red.g,red.b); K.push(2); X.push(-1); } for(let i=0;i<k.index.count;i++) I.push(v0+k.index.getX(i));
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('aX',new T.Float32BufferAttribute(X,1)); g.setIndex(I); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),16); return g; }); }
@@ -102539,7 +102539,7 @@ void main(){ vC=color; vU=uv; vK=aK; vec3 p, n;
   #include <fog_vertex>
 }`;
 const DDX_TIE_FS=DDJ_PROP_FS.replace('if(!gl_FrontFacing) n=-n;','if(dot(n,vV)<0.0) n=-n;').split(tonyV3('#b9adc4')).join(tonyV3('#7a2030'));
-const DDX_TIE={ hang:[[0,0.62,1.7],[0,0.05,2.25],[0,-0.9,2.2],[0,-2.1,1.9]], over:[[0,0.62,1.7],[-6.9,-0.7,1.4],[-4.7,9.4,-4.4],[-2.9,5.0,-10.8]] };
+const DDX_TIE={ hang:[[0,0.62,1.7],[0,0.05,2.25],[0,-0.9,2.2],[0,-2.1,1.9]], over:[[0,0.62,1.7],[-6.9,-0.7,1.4],[-4.3,11.2,-5.4],[-4.7,0.9,-9.4]] };
 /* HIS RECORD (Blue Chip Skyline, 116 bpm; its form in SONG_ENGINE.songs.blueChip). DDX_FORM: section -> [beat from its first downbeat, what it is]: 'C' a
    chorus lands (the shoulders lift), 'X' the crash (they fall, and stay down till it is over), 'H' the all-time high: he hunches for two beats before it and
    puffs out ON the one, the tape goes gold and the money flies. The final lap comes in two bars before that. DDX_LEAD: a frame early */
@@ -102603,13 +102603,13 @@ function ddxTick(o, R, now, dt, S, C, q){
   X.HM.uSh.value=P ? 0 : 0.35*Math.sin(Math.PI*Bh/4)+0.5*(S.ty||0)*4;   // (the shine slides a little as his head goes)
   /* ---- THE TAPE */
   { const T4=X.JU.uTk.value, tB=(now-D.bT)*rate, big=(D.bW>=0 && tB>=0 && tB<0.9 && !P), F0=X.txt; let s=null, wash=0, fl=0, br=1, own1=true;
-    if(P){ s=cur==='win' ? 'RECORD ^' : cur==='pass'||cur==='buy'||cur==='dollar' ? '{BUY! ^' : cur==='passed'||cur==='yell'||cur==='angry' ? '|SELL! _' : cur==='boost' ? '{^^^^^' : cur==='hit'||cur==='take' ? '|HALTED' : cur==='lose' ? '|CLOSED' : '{DARYL^'; wash=cur==='win'?3:/BUY/.test(s)?1:/SELL|HALT/.test(s)?2:0; fl=0.4; }
-    else if(lost){ s='|CLOSED _'; br=0.55; }
-    else if(win){ s=(Math.floor(Bh/2)&1) ? '1ST ^ $1M'.replace('$','') : 'RECORD ^'; if((Math.floor(Bh/2)&3)===3) s='HIGH! ^'; wash=3; fl=kick; }
+    if(P){ s=cur==='win' ? 'RECORD' : cur==='pass'||cur==='buy'||cur==='dollar' ? '{BUY! ^' : cur==='passed'||cur==='yell'||cur==='angry' ? '|SELL! _' : cur==='boost' ? '{^^^^^' : cur==='hit'||cur==='take' ? '|HALTED' : cur==='lose' ? '|CLOSED' : '{DARYL^'; wash=cur==='win'?3:/BUY/.test(s)?1:/SELL|HALT/.test(s)?2:0; fl=0.4; }
+    else if(lost){ s='|CLOSED'; br=0.55; }
+    else if(win){ s=(Math.floor(Bh/2)&1) ? '1ST ^' : 'RECORD'; if((Math.floor(Bh/2)&3)===3) s='HIGH! ^'; wash=3; fl=kick; }
     else if(halt){ s='|HALTED'; wash=2; br=Math.sin(now*22)>-0.2 ? 1 : 0.15; fl=0.3; }
-    else if(dH>-0.05 && dH<8){ s=dH<2 ? 'ALL TIME' : dH<4 ? 'HIGH! ^^' : dH<6 ? 'ALL TIME' : 'HIGH! ^^'; wash=3; fl=Math.max(kick,Math.exp(-dH)); }
+    else if(dH>-0.05 && dH<8){ s=(Math.floor(Math.max(0,dH)/2)&1) ? 'HIGH! ^' : 'RECORD'; wash=3; fl=Math.max(kick,Math.exp(-dH)); }
     else if(big){ s=D.bW===0 ? '|SELL! _' : D.bW===1 ? '{BUY! ^' : D.bW===2 ? '{SOLD!' : 'RING!'; wash=D.bW===0 ? 2 : D.bW===3 ? 3 : 1; fl=Math.exp(-tB*3); }
-    else if(now-X.chT<2.4){ const u=X.chS>0; s=(u?'{^ ':'|_ ')+(DDX_ORD[R.place]||R.place)+(u?' ^':' _'); wash=u?1:2; fl=Math.max(kick,Math.exp(-(now-X.chT)*3)); }
+    else if(now-X.chT<2.4){ const u=X.chS>0; s=(u?'{^ ':'|_ ')+(DDX_ORD[R.place]||R.place)+(R.place>9 ? '' : u?' ^':' _'); wash=u?1:2; fl=Math.max(kick,Math.exp(-(now-X.chT)*3)); }
     else if(dX>=0 && dX<4){ s=(Math.floor(dX)&1) ? '|_ _ _ _' : '|CRASH _'; wash=2; fl=kick; }
     else if(crash && sc.sec==='recover'){ s='{~  ~  ~  ~  ~  ~  ~'; }
     else if(boost){ s='{^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^'; fl=0.5; }
@@ -102625,7 +102625,7 @@ function ddxTick(o, R, now, dt, S, C, q){
     const crk=!P && live && b4<1 ? Math.sin(Math.PI*Math.min(1,b4*1.6))*0.5*k : 0; U.uTw.value.set((0.05+0.62*sp)*k+(P?0:0.03), P?1.4:X.tw, ldClamp(k,0,1), crk); }
   // ---- the money: a boost leaves it on the road (low, and behind him); the all-time high lets it all go
   if(real){ if(boost && now-X.billT>0.11){ X.billT=now; const sd=ddjRnd(D)<0.5?-1:1; ddjFxSpawn(D, ddjRnd(D)<0.75?0:1, _ddA.set(sd*(0.5+ddjRnd(D)), HEAD_CY+0.6, -9.4), _ddB.set(sd*(2+ddjRnd(D)*5), 1.5+ddjRnd(D)*2, -4), 1.0, 0.8); }
-    const hb=dH>=0 && dH<0.5 ? sc.bar : dH>4 ? null : X.hiB; if(hb!==X.hiB){ X.hiB=hb; if(hb!=null){ D.lidV-=8; for(let i=0;i<14;i++){ const sd=i%2?1:-1; ddjFxSpawn(D, i%3?0:1, _ddA.set(sd*(1+ddjRnd(D)*2.6), HEAD_CY+2.6, -4.6-ddjRnd(D)*2), _ddB.set(sd*(5+ddjRnd(D)*7), 4+ddjRnd(D)*4, -1), 1.3, 0.95); } } } }
+    const hb=dH>=0 && dH<0.5 ? sc.bar : dH>4 ? null : X.hiB; if(hb!==X.hiB){ X.hiB=hb; if(hb!=null){ D.lidV-=8; for(let i=0;i<14;i++){ const sd=i%2?1:-1; ddjFxSpawn(D, i%3?0:1, _ddA.set(sd*(3.6+ddjRnd(D)*0.8), HEAD_CY+1.0, -4.6-ddjRnd(D)*3), _ddB.set(sd*(5+ddjRnd(D)*6), 5+ddjRnd(D)*4, -1), 1.3, 0.95); } } } }
 }
 const DDX=Object.assign({}, DDJ, { skinFx:DDX_SKIN_FX, hair:ddxHair, hairPaint:null, tuftCol:'#3a1c0c', dress:ddxDress, tick:ddxTick, _na:null });
 function dressDaryl2(g, K){
