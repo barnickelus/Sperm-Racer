@@ -102602,9 +102602,9 @@ function ddxDress(g, K, X){
   jm.name='ddx-jacket'; ji.userData.isOutline=true; for(const m of [jm,ji]){ m.frustumCulled=false; m.position.set(0,-HEAD_CY,-DDX_JZ); jk.add(m); }
   // the tie, over the first one's name
   const TW={ uInk:INK, uGl:{value:0}, uGl2:{value:new T.Vector4()}, uT:{value:[0,1,2,3].map(i=>new T.Vector3(0,HEAD_CY,0))}, uTw:{value:new T.Vector4()} }; D.tie.geometry=ddxTieGeo(); D.tie.material=dbShader(DDX_TIE_VS, DDX_TIE_FS, TW, { vertexColors:true, side:T.DoubleSide });
-  const pr=[new T.Object3D(), new T.Object3D(), new T.Object3D()]; for(const p of pr) g.add(bodyPart(p)); ud.motionProbes=ud.motionProbes.filter(p=>p[0]!=='earpiece'); ud.motionProbes.push(['shoulders',pr[0],'pos'],['tape',pr[1],'pos'],['burst',pr[2],'pos']);   // (shoulders: how far puffed; tape: 100 out while it is on a word of its own, burst: while one is over his head, so race_motion counts them on every frame)
+  const pr=[0,1,2,3].map(()=>new T.Object3D()); for(const p of pr) g.add(bodyPart(p)); ud.motionProbes=ud.motionProbes.filter(p=>p[0]!=='earpiece'); ud.motionProbes.push(['shoulders',pr[0],'pos'],['tape',pr[1],'pos'],['burst',pr[2],'pos'],['shout',pr[3],'pos']);   // (shoulders: how far puffed; tape: 100 out while it is on a word of its own, shout: while that word is one he yells, burst: while one is over his head, so race_motion counts them on every frame)
   ud.foot=3.8; ud.nose=6; ud.under=0.43;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
-  S.ddx={ HM, JU, TW, jk, tex, bits, txt:null, len:0, x:0, by:[], was:new Map(), sc:{ on:false, bar:-1, barT:0, q:0.52, n:0, sec:null, t:new Float64Array(12), k:new Array(12).fill('') }, pf:0, pfV:0, lk:0, lkV:0, th:0, thV:0, tw:0, crk:0, crkV:0, pP:pr[0], pT:pr[1], pB:pr[2], pl:null, lx:null, chT:-9, chS:0, hitT:-9, pTake:-9, hiB:null, billT:-9, mode:'', mT:-9, wasWin:false };
+  S.ddx={ HM, JU, TW, jk, tex, bits, txt:null, len:0, x:0, by:[], was:new Map(), sc:{ on:false, bar:-1, barT:0, q:0.52, n:0, sec:null, t:new Float64Array(12), k:new Array(12).fill('') }, pf:0, pfV:0, lk:0, lkV:0, th:0, thV:0, tw:0, crk:0, crkV:0, pP:pr[0], pT:pr[1], pB:pr[2], pS:pr[3], pl:null, lx:null, chT:-9, chS:0, hitT:-9, pTake:-9, hiB:null, billT:-9, mode:'', mT:-9, wasWin:false };
   ddxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 function ddxTick(o, R, now, dt, S, C, q){
@@ -102647,7 +102647,7 @@ function ddxTick(o, R, now, dt, S, C, q){
     else own1=false;
     if(s==null){ if(X.mode!=='run'){ X.mode='run'; ddxType(X, ddxStandings(X,R)); X.x=-DDX_COLS*0.55; } X.x+=dt*21; if(X.x>X.len){ ddxType(X, ddxStandings(X,R)); X.x=-DDX_COLS; } T4.set(Math.floor(X.x),1,0.25*kick,0); }
     else { const n=ddxType(X,s), run=(boost && /\^ \^ \^/.test(s)) || /_ _ _ _ _ _/.test(s) || /~  ~/.test(s) || !own1; if(X.mode!==s){ X.mode=s; X.x=run ? 0 : 0; } if(run){ X.x+=dt*(own1?46:21); if(X.x>(own1?11:n)) X.x-=own1?11:n+DDX_COLS; if(/~/.test(s) && X.x>=20) X.x=0; T4.set(Math.floor(X.x), br, fl, wash); } else T4.set(-Math.floor((DDX_COLS-n+1)/2), br, fl, wash); }
-    X.pT.position.set(0,0,own1 && s!=null ? 100 : 0); X.pB.position.set(0,0,D.burst.visible ? 100 : 0); }
+    X.pT.position.set(0,0,own1 && s!=null ? 100 : 0); X.pB.position.set(0,0,D.burst.visible ? 100 : 0); X.pS.position.set(0,0,/SELL|BUY|SOLD|RING/.test(X.txt||'') && !P && !lost && !win ? 100 : 0); }
   /* ---- THE TIE: hanging at rest; over his right shoulder as he gets going, and cracked on the one of every bar */
   { const kT=P||q.idle||win||lost ? (P && cur==='boost' ? 1 : 0) : spd>28 ? 1 : 0; if(P){ X.th=kT; X.thV=0; } else dbSpring(X,'th','thV',kT,7,0.62,dt); const k=ldClamp(X.th,0,1.12), A=DDX_TIE, U=X.TW, sp=P ? 0.5 : Math.min(1,spd/130), arc=Math.sin(Math.PI*ldClamp(k,0,1));
     X.tw+=dt*(7+15*sp+(boost?6:0)); X.tw%=6283.1853; for(let i=0;i<4;i++){ const h=A.hang[i], v=A.over[i], V=U.uT.value[i]; V.set(h[0]+(v[0]-h[0])*k-(i>1?3.2*arc:0), HEAD_CY*0+h[1]+(v[1]-h[1])*k, h[2]+(v[2]-h[2])*k); }

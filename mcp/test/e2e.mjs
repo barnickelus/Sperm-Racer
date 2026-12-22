@@ -1886,7 +1886,7 @@ await check('Chad Brody Jr., the dawn patrol: the board on his back, the flower,
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
-await check('Daryl Diamond Jr., 1987: the jacket and the tape across it, the tie, the phone; a boost, a yell and a hit each put their own word on the tape; the shouts stay off the road ahead; a hit lets the air out of his shoulders; a pass takes the call; the winner closes at a high; ?daryl=0 races the first cut, step for step', async () => {
+await check('Daryl Diamond Jr., 1987: the jacket and the tape across it, the tie, the phone; a yell goes up on the tape and never over the road ahead; a hit lets the air out of his shoulders; a pass takes the call; the winner closes at a high; ?daryl=0 races the first cut, step for step', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'wallJr');
   assert.ok(me && me.name === 'Daryl Diamond Jr.', 'the same racer: ' + JSON.stringify(me));
   const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
@@ -1900,13 +1900,14 @@ await check('Daryl Diamond Jr., 1987: the jacket and the tape across it, the tie
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
   const at = mark(run);
   json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 4 }));
-  // passed: he yells SELL! three times: the word goes up on the tape and never over his head
-  json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 1.5 })); json(await call('race_pose', { expression: 'passed', hold: 4 }));
-  const y = await watch(4); json(await call('race_pose', {}));
-  assert.ok(y.tape.travel >= 200, 'the yells go up on the tape, one by one: ' + JSON.stringify(y.tape)); assert.equal(y.burst.travel, 0, 'and none of them over the road: ' + JSON.stringify(y.burst));
-  // a hit: trading is halted, and the shoulders sag
-  json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); const h = await watch(1.2);
-  assert.ok(h.shoulders.travel > 0.6 && h.tape.travel >= 0, 'the air goes out of his shoulders: ' + JSON.stringify(h.shoulders)); json(await call('race_drive', { seconds: 3 }));
+  // passed: he yells SELL! three times: the word goes up on the tape and never over his head (again, if somebody hit him in the middle of it)
+  let y = null; for (let k = 0; k < 6; k++) {
+    json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 2.5 })); json(await call('race_pose', { expression: 'passed', hold: 4 })); y = await watch(4); json(await call('race_pose', {}));
+    assert.equal(y.burst.travel, 0, 'no burst over the road: ' + JSON.stringify(y.burst)); if (y.shout.travel >= 100) break; }
+  assert.ok(y.shout.travel >= 100, 'the yell goes up on the tape: ' + JSON.stringify(y.shout));
+  // a hit: the air goes out of his shoulders (again, if he was flat already)
+  let h = null; for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 4 })); json(await call('race_fx', { hit: 1 })); h = await watch(1.2); if (h.shoulders.travel > 0.6) break; }
+  assert.ok(h.shoulders.travel > 0.6, 'the air goes out of his shoulders: ' + JSON.stringify(h.shoulders)); json(await call('race_drive', { seconds: 3 }));
   // a pass: he is on the phone about it (a finger in the other ear)
   let arm = false; for (let k = 0; k < 4 && !arm; k++) {   // (again, if he was in a spin just then)
     json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 1.5 })); json(await call('race_pose', { expression: 'pass', hold: 3 })); arm = (await watch(2.4)).hand.travel > 2; }
