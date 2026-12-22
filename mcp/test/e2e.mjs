@@ -1233,6 +1233,45 @@ await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shutt
   for (const n of ['auroraSewn', 'auSky', 'auLake']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Felicia: ' + n);
 });
 
+await check('Perla, the jewel box: a strand of great pearls runs round the whole road, the box and its dancer stand at the head of the lap, all of it off the lane; eight rooms, each in its own light, none washed out; the lights go down on the last lap and no other; the smashables, pads and ramps stand where they stood; ?perla=0 builds her as she stands, and none of it is on Vera', async () => {
+  json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
+  for (const n of ['perlaJewel', 'pzSky', 'pzTable', 'pzSmash', 'pzDancer', 'pzDancerGlass']) assert.ok((await node(n)).type, n + ' is on the course');
+  const course = async page => { const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000, page })).root; return (g.children || []).find(c => (c.children || []).some(k => k.name === 'road')); };
+  const kids = (await course()).children.map(c => c.name || ''), n = r => kids.filter(k => r.test(k)).length;
+  assert.ok(n(/^pzThings_/) >= 8 && n(/^pzThings_/) <= 26 && n(/^pzBeads_/) >= 8 && n(/^pzBeads_/) <= 26 && n(/^pzVerge_/) === 20, 'things, beads and the satin by the road, each a handful of merged meshes: ' + [n(/^pzThings_/), n(/^pzBeads_/), n(/^pzVerge_/)]);
+  const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); }, mine = await laid();
+  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
+  // the rooms: each has its own light on the racers, and none of them is washed out
+  const seen = new Set(), laps = 4;
+  for (const u of [0.02, 0.16, 0.29, 0.39, 0.49, 0.60, 0.74, 0.87]) {
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.5 }));
+    const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Perla is not washed out at ${u}: ` + JSON.stringify(li));
+    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.thr >= 1 && l.mist > 0.3, 'a breath of powder on the velvet, and only a lamp or a stone glows, at ' + u + ': ' + JSON.stringify(l)); seen.add(String(l.litCol)); }
+  assert.ok(seen.size >= 6, 'the light on the racers changes round the lap: ' + [...seen]);
+  // the dancer turns; and the lights are up on the lap before the last, down on the last
+  const turn = async () => JSON.stringify((await node('pzDancer')).rotation); const t0 = await turn(); json(await call('race_drive', { seconds: 0.4 })); assert.notEqual(await turn(), t0, 'the dancer turns');
+  const at = async to => { json(await call('race_warp', { to })); json(await call('race_drive', { seconds: 0.5 })); return json(await call('race_light', {})).pictureLuma; };
+  const up = await at(laps - 2 + 0.39), down = await at(laps - 1 + 0.39); assert.ok(down < up - 0.03, `the lights are down in the same room on the last lap (${up} -> ${down})`);
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the dressing table');
+  // ?perla=0: Perla exactly as she stands, on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&perla=0`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /perla=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, 'the ?perla=0 page connects');
+    json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    for (const q of ['perlaJewel', 'pzSky', 'pzDancer']) assert.ok(!(await has(q, off.page)), '?perla=0 has none of it: ' + q);
+    assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
+    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.6 && l.mistAir > 0.0003, '?perla=0 keeps her air as it stands: ' + JSON.stringify(l));
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /perla=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
+  json(await call('race_setup', { course: 'Vera', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const q of ['perlaJewel', 'pzSky', 'pzDancer']) assert.ok(!(await has(q)), 'none of it is on Vera: ' + q);
+});
+
 await check('Lily, the quiet hour: a soft sky, a lane of clear water over the mirror, the bridge, the heron, the walk, the willows and the lamps\' long light, all off the road; one evening that never holds still round the lap, none of it washed out; the smashables, pads and ramps stand where they stood; ?lily=1 is the glazed garden as it was published, ?lily=0 Lily as she first stood, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Lily', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
