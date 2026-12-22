@@ -1135,6 +1135,38 @@ await check('Eve as the only way in: the iron gate, the sky with the tree in its
   for (const n of ['eveGarden', 'evSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
 
+await check('Lily, evening is poured: a mirror of water beside the road all the way round, the glaze running lower down the sky from hour to hour, the bridge, the heron, the walk and the pavilion, all off the road; nine hours of light in a lap, none washed out; the smashables, pads and ramps stand where they stood; ?lily=0 builds her as she stands, and none of it is on another course', async () => {
+  json(await call('race_setup', { course: 'Lily', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, NEW = ['lilyWorks', 'lySky', 'lyWater', 'lyWay', 'lyBridge', 'lyName', 'lyHeron', 'lyWalk', 'lyWillow', 'lyPavilion', 'lyIsle', 'lyFrogs', 'lyKoi'];
+  for (const n of NEW) assert.ok((await node(n)).type, n + ' is on the course');
+  assert.equal((await node('lyBuds')).instances, 26, 'three lotus buds for each of the 26 smashables, in one draw');
+  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
+  const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); }, mine = await laid();
+  // the hours: each place has its own light, and none of them is washed out
+  const seen = new Set();
+  for (const u of [0.05, 0.15, 0.25, 0.335, 0.44, 0.58, 0.71, 0.83, 0.95]) {
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.5 }));
+    const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Lily is not washed out at ${u}: ` + JSON.stringify(li));
+    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.mist === 0 && l.aer === 0, 'no veil over the colour at ' + u); seen.add(String(l.litCol)); }
+  assert.ok(seen.size >= 7, 'the light on the racers changes from hour to hour: ' + [...seen]);
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the glazed garden');
+  // ?lily=0: Lily exactly as she stands, on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  try {
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&lily=0`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /lily=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, 'the ?lily=0 page connects');
+    json(await call('race_setup', { course: 'Lily', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    for (const n of ['lilyWorks', 'lySky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?lily=0 has none of it: ' + n);
+    assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
+    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.5, '?lily=0 keeps her mist as it stands: ' + JSON.stringify(l));
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /lily=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
+  json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const n of ['lilyWorks', 'lySky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
+});
 await check('Iris, the clay country: rock up to the road, a piped sky and its clouds, the slot\'s shafts, all off the road; seven hours of light in a lap, none washed out; the smashables, pads and ramps stand where they stood; ?iris=0 builds her as she stands, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Iris', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
