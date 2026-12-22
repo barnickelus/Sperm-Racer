@@ -25,6 +25,12 @@ is handed British sounds where the old stage accent used them.
          tight a of "man" and "bad", a d for the th of "them" and "that", "yuman"
          for "human". The r after a vowel is kept, as most there keep it now. A
          word written in CAPITALS is leaned on: longer, and stressed.
+  thick  Tony's, since the steward asked for more of it (2026-12-22): all of the
+         above, and the r after a vowel goes ("ovah", "heah", "fawty", but "over
+         it" keeps it), every th of "the", "mother" and "they" is a d and that of
+         "with" and "nothing" a t, the "aw" is higher and longer, "down" is
+         "dæown", "like" leans toward "loik", and the little words are swallowed
+         ("ya", "fuh", "a" for "of").
 
 The six local banks are the blends in VOICES.md; --lean moves a blend toward
 its British (or second) voice.
@@ -37,7 +43,7 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'pier4': ('am_fenrir', 'am_puck', .56, 1.055), 'pier5': ('af_nova', 'af_jessica', .62, 1.025),
     'local_m': ('am_michael', None, 1, 1), 'local_f': ('af_heart', None, 1, 1),
     # (a fifth part: a little of a third voice, over the two)
-    'tony': ('am_eric', 'am_liam', .55, 1.09, ('im_nicola', .12)), 'vinny': ('am_michael', 'am_onyx', .50, .97, ('im_nicola', .14)),
+    'tony': ('am_fenrir', 'am_liam', .523, 1.06, ('im_nicola', .12)), 'vinny': ('am_michael', 'am_onyx', .50, .97, ('im_nicola', .14)),
     'finch': ('am_echo', None, 1, 1),
     # the Don's family, the Captain of the skuas, and the pigeons (flock-lines.mjs lists what they say)
     'don': ('am_onyx', 'bm_george', .60, .84, ('im_nicola', .24)), 'nicky': ('am_fenrir', 'am_adam', .55, .96, ('im_nicola', .10)),
@@ -97,6 +103,54 @@ def jersey(ph):
     return ' '.join(out)
 
 
+WEAK = {'juː': 'jə', 'ɛənd': 'ən', 'jʊ': 'jə', 'jʊɹ': 'jə', 'joːɹ': 'jə', 'jɔːɹ': 'jə', 'fɔːɹ': 'fə', 'fɚ': 'fə', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz', 'aʊɚ': 'ɑː', 'oʊɹ': 'ɔə'}
+STOP = {'wɪð': 'wɪt', 'wɪθ': 'wɪt', 'nʌθɪn': 'nʌtɪn', 'nʌθɪŋ': 'nʌtɪn', 'ɛvɹɪθɪŋ': 'ɛvɹitɪn', 'ɛvɹɪθɪn': 'ɛvɹitɪn', 'ɛvɹiθɪn': 'ɛvɹitɪn', 'sʌmθɪŋ': 'sʌmtɪn', 'sʌmθɪn': 'sʌmtɪn', 'ɛnɪθɪŋ': 'ɛnitɪn', 'ɛnɪθɪn': 'ɛnitɪn', 'ɛniθɪn': 'ɛnitɪn'}
+
+
+# words the American speller gives a plain "ah" and the shore says with its "aw": dog, office, off, chocolate, across, gone, sausage, wrong
+AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[ ,.!?…]|$)', 'ɔːf'), ('tʃˈɑːkl', 'tʃˈɔːkl'), (r'kɹ([ˈˌ]?)ɑːs', r'kɹ\1ɔːs'),
+      (r'ɡ([ˈˌ]?)ɑːn(?=[ ,.!?…]|$)', r'ɡ\1ɔːn'), (r'kˈɑːfi', 'kˈɔːfi'), (r'(?<=[lsɹ])([ˈˌ]?)ɑːŋ', r'\1ɔːŋ'), (r'(?<=[blkmt])([ˈˌ]?)ɑːs(?=[ ,.!?…]|t?$)', r'\1ɔːs')]
+
+
+def thick(ph):
+    """jersey(), and everything on top of it (see the top of this file)."""
+    out = []
+    # ("on" is not one of the "aw" words up there; "dog" is, and the speller does not know it)
+    ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
+    for a, b in AW:
+        ph = re.sub(a, b, ph)
+    words = jersey(ph).split(' ')
+    for i, w in enumerate(words):
+        end = re.search(r'[,.!?…—"“”;:]*$', w).group(0)
+        body = w[:len(w) - len(end)] if end else w
+        core = body.replace('ˈ', '').replace('ˌ', '')
+        nxt = words[i + 1].lstrip(MARKS)[:1] if i + 1 < len(words) and not end else ''
+        # the little words are swallowed, unless they are leaned on or stand last
+        if core in WEAK and 'ˈ' not in body and nxt and not (core in ('ʌv', 'ɔv', 'tuː', 'tʊ', 'fɔːɹ', 'fɚ', 'jʊɹ', 'jɔːɹ', 'joːɹ') and nxt in VOWEL):
+            body = WEAK[core]
+        if core in STOP:
+            at = 'ˈ' if 'ˈ' in body else 'ˌ' if 'ˌ' in body else ''
+            k = re.search('[' + VOWEL + ']', STOP[core]).start()
+            body = STOP[core][:k] + at + STOP[core][k:]
+        body = body.replace('ð', 'd')
+        # no r after a vowel, but one that links to a vowel after it stays
+        got = ''
+        for j, c in enumerate(body):
+            rest = body[j + 1:].lstrip(MARKS)[:1] or nxt
+            before = got.rstrip(MARKS)[-1:]
+            if c == 'ɚ':
+                got += 'əɹ' if rest and rest in VOWEL else 'ə'
+            elif c == 'ɹ' and before and before in VOWEL + 'oe' and not (rest and rest in VOWEL):
+                got += 'ə' if before in 'ɪɛʊoeɔ' or got.endswith('ɔː') else ''
+            else:
+                got += c
+        body = got.replace('ʊɔ', 'ʊɔː')
+        body = re.sub('aʊ', 'æʊ', body)
+        body = re.sub('aɪ', 'ɑɪ', body)
+        out.append(body + end)
+    return ' '.join(out)
+
+
 def sounds(tokenizer, text):
     """American sounds; "comin'" is "coming" with an n (read as it is spelled, it comes out as "commin")."""
     bare = lambda w: w.strip(',.!?…"').replace('ˈ', '').replace('ˌ', '')
@@ -139,6 +193,8 @@ def leaned(tokenizer, text):
 def accent(tokenizer, text, kind):
     if kind == 'jersey':
         return jersey(leaned(tokenizer, text))
+    if kind == 'thick':
+        return thick(leaned(tokenizer, text))
     if kind == 'us':
         return tokenizer.phonemize(text, 'en-us')
     if kind == 'light':
@@ -165,7 +221,7 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'mid', 'brit', 'jersey'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'mid', 'brit', 'jersey', 'thick'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
