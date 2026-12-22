@@ -678,7 +678,7 @@
   function gateCam(dt){
     const G=GATE; const want=(G.ph==='in' || G.ph==='count' || G.ph==='settle' || (G.ph==='out' && G.t<2.2)) ? 1 : 0;
     G.camK+=(want-G.camK)*Math.min(1,(want>G.camK?3.2:1.4)*dt); if(G.ph==='settle' || (G.ph==='out' && G.t<0.1)) G.camK=1;
-    const k=G.camK; if(k<0.002) return; const kk=k*k*(3-2*k), y=W.portal?W.portal.y:16;
+    const k=G.camK; if(k<0.002){ if(!G.ph) G.via=null; return; } const kk=k*k*(3-2*k), y=W.portal?W.portal.y:16;
     if(G.via==='dump' && DUMP.at){ const D=DUMP.at; _gs.set(D[0]+DUMP.cam[0], D[1]+DUMP.cam[1], D[2]+DUMP.cam[2]); _gt.set(D[0], D[1]+14, D[2]); }
     else { _gs.set(PORT.x+62, y+50, PORT.z+128); _gt.set(PORT.x, y+10, PORT.z-6); }
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);

@@ -76,7 +76,7 @@
     D.puffT-=dt; if(D.puffT<=0 && d<1800){ D.puffT=0.18+Math.random()*0.14; emit(x+(Math.random()-0.5)*22, y+DUMP.h, z+(Math.random()-0.5)*40, {color:[0xffc060,0xff8a5a,0xffe8a0][Math.floor(Math.random()*3)], vx:(Math.random()-0.5)*8, vy:22+Math.random()*24, vz:(Math.random()-0.5)*8, life:1.6+Math.random(), s0:3.4, s1:0.5, op:0.9}); }
     D.humT-=dt; if(D.humT<=0 && d<420 && !GATE.ph){ D.humT=2.3; sfxHum(1-d/420); }
     // over the side: on foot, up against it; or set down on it; or flown low into it
-    if(!GATE.ph && !W.cover && now && ROAD.ray && W.t>(GATE.coolT||0) && !(W.road.talk && !W.road.talk.open)){ const B=me(), air=B.mode==='air', lx=r.x-x, lz=r.z-z; if(Math.abs(lx)<(air ? 20 : 27) && Math.abs(lz)<(air ? 28 : 33) && r.y-y<(air ? DUMP.h+24 : DUMP.h+20)) gateStart('dump'); } }
+    if(!GATE.ph && !W.cover && now && ROAD.ray && W.t>(GATE.coolT||0) && !(W.road.talk && !W.road.talk.open)){ const B=me(), air=B.mode==='air', lx=r.x-x, lz=r.z-z; if(Math.abs(lx)<(air ? 24 : 36) && Math.abs(lz)<(air ? 30 : 38) && r.y-y<(air ? DUMP.h+24 : DUMP.h+20)) gateStart('dump'); } }
 
   // ---- in over the side, and out again ----
   function dumpPose(Q, x, y, z, hd, k, up){ const r=Q.r; r.x=x; r.y=y; r.z=z; r.head=hd; Q.crawl=k; Q.mode='ground'; Q.v=0; Q.vy=up; Q.g=y-HOVER_H; Q.gk='town'; Q.fall=0; r.surfY=y-HOVER_H; r.glide=0; r.stoop=0; r._bank=0; r.vy=up; const a=up!==0; r.air=a; r._flyOwn=a; r.flyLaunch='flap'; r.spd=a?60:0; }
@@ -93,8 +93,8 @@
       else if(t<1.25){ dumpPose(Q, D[0], pk(s)[1]-1, D[2]+s*11, Math.PI/2+0.8*Math.sin((t-0.55)*7)*s, 0.35, 0); }
       else if(t<2) dumpHop(Q, pk(s), dn(s), clamp((t-1.25)/0.75,0,1), 16); else dumpPose(Q, dn(s)[0], dn(s)[1], dn(s)[2], Math.PI/2, 0, 0); };
     if(!G.dim){ G.dim=true; DUMP.shake=1; if(W.au) sfxBin(1); burst(D[0], D[1]+DUMP.h+6, D[2], 0x9a8a7a, 16, 46, 0.7, 5); }
-    one(B,-1,0.1); if(O) one(O,1,0.45);
-    if(G.t>2.75){ G.ph=null; G.via=null; GATE.coolT=W.t+5; if(W.au) sfxBin(0.6); for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI/2); } W.cam.init=false; if(roadArrive()) return;
+    one(B,-1,0.1); if(O) one(O,1,0.45); W.cam.dyaw=2.75; W.cam.init=false;   // (seen from the street, their faces to us: from behind, the bin would hide them)
+    if(G.t>2.75){ G.ph=null; GATE.coolT=W.t+5; if(W.au) sfxBin(0.6); for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI/2); } W.cam.init=false; if(roadArrive()) return;
       toast(...eraToast()); setTimeout(()=>{ if(W.on && W.era==='1927' && me()) say(me(), birdOne(me(),'in27'), 3.4); }, 2600); haulArrive(); if(W.au) sfxChime(); } }
   function dumpIn(B, O){ const D=DUMP.at; if(!D) return; dumpPose(B, D[0], D[1]+DUMP.h*0.5, D[2]-11, Math.PI/2, 1, 0); if(O) dumpPose(O, D[0], D[1]+DUMP.h*0.5, D[2]+11, Math.PI/2, 1, 0); DUMP.lid=0; }
   function sfxBin(k){ if(!sfxOK()) return; const t=actx.currentTime, now=TODAY(); hit(W.au.out,t,0.3,0.16*k,now ? 420 : 300,'bandpass'); note(W.au.out,'triangle',now ? 148 : 96,t,now ? 0.9 : 0.25,0.1*k,{slide:now ? 139 : 70}); if(now) note(W.au.out,'sine',311,t,1.1,0.035*k); hit(W.au.out,t+0.09,0.12,0.07*k,900,'bandpass'); }
@@ -154,13 +154,14 @@
     if(R.st==='stand'){
       if(!Q.talk && !busy && !birdsBusy() && !acSpeech.busy && !(Q.find && Q.find.hush)){ if(!R.called && d<1500 && t>9 && (roadFound() || d<620)){ R.called=1; R.callT=t+13; roadSay(R, L.rayCall[0][1], 4); hudJob(true); } else if(R.called===1 && t>R.callT && d<760){ R.called=2; roadSay(R, L.rayCall2[0][1], 3.6); } }
       if(ground && d<88 && !R.near && !Q.talk && !busy && t>R.still){ R.near=true; R.still=t+6; R.called=2; if(Q.find) roadFindEnd(); birdsReset(6); roadTalk(ROAD.rayMet ? [['do','walk']] : L.rayMeet, {who:'ray'}); } if(d>150) R.near=false; }
-    else if(R.st==='walk'){ const w=RAY_WAY[R.wp]; if(!w){ R.st='there'; R.hd=wrapA(R.hd); return; }
+    else if(R.st==='walk'){ if(R.wp>=RAY_WAY.length-1) BT.t=Math.max(BT.t,5); const w=RAY_WAY[R.wp]; if(!w){ R.st='there'; R.hd=wrapA(R.hd); return; }
       const dx=w[0]-R.x, dz=w[1]-R.z, l=Math.hypot(dx,dz), lost=d>300 && Math.hypot(r.x-w[0], r.z-w[1])>l-20;
       if(lost){ R.waitT=(R.waitT||0)+dt; const wa=Math.atan2(r.x-R.x, r.z-R.z); R.hd=wrapA(R.hd+clamp(wrapA(wa-R.hd),-1,1)*2*dt); if(R.waitT>4 && !Q.talk && d<1400 && !acSpeech.busy){ R.waitT=-11; roadTalk(PICK_H(L.rayWait, Math.floor(t)), {who:'ray', walk:1, open:1}); } }
       else { R.waitT=Math.min(R.waitT||0, 0)+dt*0.2; const want=Math.atan2(dx,dz); R.hd=wrapA(R.hd+clamp(wrapA(want-R.hd),-1,1)*3.4*dt); mv=RAY_WALK*clamp(1.15-Math.abs(wrapA(want-R.hd)),0.1,1); const s=Math.min(l, mv*dt); R.x+=dx/(l||1)*s; R.z+=dz/(l||1)*s; const g=groundAt(R.x,R.z); if(Math.abs(g-R.y)<14) R.y+=(g-R.y)*Math.min(1,10*dt); if(l<8) R.wp++;
         // (what is said on the way)
         const T=1180, gone=RAYP.x-R.x; if(!Q.talk && !birdsBusy()){ if(R.said===0 && gone>60){ R.said=1; roadTalk(L.rayWalk, {who:'ray', walk:1}); } else if(R.said===1 && gone>T*0.3){ R.said=2; birdsSay(ROAD_SAY.walk1); } else if(R.said===2 && gone>T*0.6){ R.said=3; roadTalk(L.rayWalk2, {who:'ray', walk:1}); } else if(R.said===3 && gone>T*0.8){ R.said=4; birdsSay(ROAD_SAY.walk2); } } } }
-    else if(R.st==='there'){ const wa=Math.atan2(DUMP.x-R.x, DUMP.z-R.z)+0.5; if(!Q.talk) R.hd=wrapA(R.hd+clamp(wrapA(wa-R.hd),-1,1)*3*dt); if(ground && d<150 && !Q.talk && !birdsBusy()) roadTalk(L.rayThere, {who:'ray'}); else if(!Q.talk && t>R.idleT){ R.idleT=t+15; roadTalk(PICK_H(L.rayWait, Math.floor(t)), {who:'ray', walk:1, open:1}); } }
+    else if(R.st==='there'){ if(d<260 && !ROAD.ray) BT.t=Math.max(BT.t,5);   // (he has something to show them: no small talk now)
+      const wa=Math.atan2(DUMP.x-R.x, DUMP.z-R.z)+0.5; if(!Q.talk) R.hd=wrapA(R.hd+clamp(wrapA(wa-R.hd),-1,1)*3*dt); if(ground && d<150 && !Q.talk && !birdsBusy()) roadTalk(L.rayThere, {who:'ray'}); else if(!Q.talk && d>=150 && t>R.idleT){ R.idleT=t+15; roadTalk(PICK_H(L.rayWait, Math.floor(t)), {who:'ray', walk:1, open:1}); } }
     else { // (he holds the lid)
       const tx=DUMP.x+4, tz=DUMP.z+41; const dx=tx-R.x, dz=tz-R.z, l=Math.hypot(dx,dz); if(l>3){ mv=30; R.x+=dx/l*mv*dt; R.z+=dz/l*mv*dt; const g=groundAt(R.x,R.z); if(Math.abs(g-R.y)<14) R.y=g; R.hd=wrapA(R.hd+clamp(wrapA(Math.atan2(dx,dz)-R.hd),-1,1)*4*dt); } else R.hd=wrapA(R.hd+clamp(wrapA(Math.PI*0.5-R.hd),-1,1)*3*dt);
       if(ground && d<130 && !R.near && !Q.talk && !busy && t>R.still){ R.near=true; R.still=t+22; const m=ROAD.met, back=ROAD.dump && !m.rayBack; if(back){ m.rayBack=1; roadSave(); } roadTalk(back ? L.rayBack : L.rayOpen[(R.oi=(R.oi|0)+1)%L.rayOpen.length], {who:'ray', open:1}); } if(d>220) R.near=false; }

@@ -33,6 +33,12 @@ Learned
   sizing-up all talked over the surprise. `roadGuess()` and `storyTalk()` are there to be asked.
 - A place that is a yard in one year is a hotel's roof in another: look at every year from where the bird stands.
 - Recording the sound of a scene as it plays in real time shows its rhythm better than a list of lines.
+- Filming the story for him found what the checks could not: two birds chatting for eighteen seconds while Ray stood waiting at the
+  dumpster (they hush now); snow that came down only after they had crawled out (the weather holds back only between the years now,
+  not while they go in or come out); a dumpster that had to be hit too exactly (wider now); and in 1927 a
+  camera that flew off to the pipe on the beach and came back behind the bin, which hid Tony (it faces them from the street now).
+- A test that mixes a made-up clock with the real one can break things a player never will: a bird's head springs went bad because the
+  clock ran backwards. The harness was wrong, not the game. Look for that first when a fault shows only in a film.
 
 Open
 - To ask him: is the order as he meant it; is Tony's new voice right; can he hear them on the iPad; put it on main?
