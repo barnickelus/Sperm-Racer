@@ -77274,7 +77274,8 @@ function mzTrailMat(hex){
  *                 metronome, the cuckoo. Neighbours are chosen far apart on the wheel, so a border is seen from across a lane.
  *   how deep      LIGHT. The floor steps up one ring at a time from midnight blue through violet and rose to noon's ivory;
  *                 the metal on the walls goes steel, silver, rose gold, gold; the lamps at the gates and the sky overhead
- *                 go with it, and the egg's sunburst climbs from the far horizon to straight overhead.
+ *                 go with it; and the egg stands in front of its own sunburst, which widens as you come and is drawn back in at the last
+ *                 ring, where the rays are inlaid under you.
  *   (which way    is nobody's business: every opening is dressed the same, blind or not.)
  * THE HAND: one hand of light goes round the whole dial on the record's beat, forty-eight ticks to a turn. It lies along the
  * floor from the egg to the rim, so whenever it goes over you it points at the middle.
@@ -77516,8 +77517,8 @@ function pnSubMat(P){ return pnMat(P,{ transparent:true, depthWrite:false, polyg
       float m=(1.0-smoothstep(0.012,0.026,x))*smoothstep(0.76,0.78,r)*(1.0-smoothstep(0.90,0.92,r)); m=max(m,smoothstep(0.94,0.955,r)*(1.0-smoothstep(0.985,1.0,r)));
       vec2 h=vec2(cos(uSec),sin(uSec)); float al=dot(vQ,h), ac=abs(vQ.x*h.y-vQ.y*h.x); m=max(m,(1.0-smoothstep(0.018,0.034,ac))*step(-0.14,al)*(1.0-smoothstep(0.66,0.70,al))); m=max(m,1.0-smoothstep(0.07,0.09,r));
       float f=1.0-smoothstep(200.0,560.0,vD); gl_FragColor=vec4(mix(vC*0.62,vec3(1.0,0.90,0.66),m),(0.34*(1.0-smoothstep(0.97,1.0,r))+0.5*m)*f); }` }); }
-/* — the sunburst round the egg: twenty-four rays, always square to you; far off it stands on the horizon like a sun coming up, and as
-     you come in it climbs, tips over and hangs flat above the plaza: noon — */
+/* — the sunburst round the egg: twenty-four rays, always square to you and always centred on the egg as you see it, just behind it, so the
+     egg stands in front of them; it turns a notch on the beat, widens as you come in, and is drawn back in behind the egg at the last ring — */
 function pnBurst(){ const B=pnBench(), g=new T.BufferGeometry(); for(let i=0;i<24;i++){ const a=i*MZ_TAU/24, lg=i%2===0, r0=lg?27:29, r1=lg?98:66, w=lg?0.060:0.034, c=Math.cos, s=Math.sin; const P=[a,a-w,a+w].map((q,j)=>j?[c(q)*r0,s(q)*r0,0]:[c(q)*r1,s(q)*r1,0]), Z=[c(a)*r0,s(a)*r0,3.2];
       for(const [t,col] of [[[Z,P[0],P[1]],lg?0xffe08a:0xffd06a],[[Z,P[2],P[0]],lg?0xe8942c:0xd9822a],[[Z,P[1],P[0]],0xffe08a],[[Z,P[0],P[2]],0xe8942c]]){ const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(t.flat(),3)); q.computeVertexNormals(); B.add(q,col,2); } } g.dispose(); return B; }
 /* ================= BUILD (Penelope's own; the maze, its pads, bars and boxes exactly as mzBuildTrack lays them) ================= */
@@ -77580,8 +77581,8 @@ function pnTick(M,tsec,dt){ const P=M.pn, U=P.U, C=M.C, me=racers.find(r=>r.you)
   // the record's beat: the hand ticks on it, forty-eight to a turn, and everything on the columns keeps its time
   const B=beatOf(tsec), b=(B.beats||0)+(B.k||0), bar=b/4, n=Math.floor(b), f=b-n; const e=still?f:Math.min(1,f*3.2), k=still?e:1-Math.pow(1-e,3)*Math.cos(e*5.0); U.uHand.value.x=((n+k)%48)*MZ_TAU/48; P.sub.uniforms.uSec.value=((n%12)+k)*MZ_TAU/12;
   const cx=camera.position.x, cz=camera.position.z; if(!still || !P.set) for(const o of P.keep){ o.g.rotation.y=Math.atan2(cx-o.g.position.x,cz-o.g.position.z); o.tick(o,still?0.25:b,still?0.05:bar); } P.set=true;
-  // the sunburst: a sun on the horizon from the rim, overhead at noon
-  { const d=Math.hypot(cx,cz), u=Math.max(0,Math.min(1,(330-d)/190)), s=u*u*(3-2*u), q=P.burst; q.position.set(0,M.eggY+s*62,0); q.rotation.set(-s*Math.PI/2*0.94,Math.atan2(cx,cz),((n+k)%48)*MZ_TAU/48); q.scale.setScalar((0.72+0.55*Math.min(1,d/900))*(1-0.30*s));
+  // the sunburst: on the line from the lens through the egg's own centre, a little beyond it, and square to that line at any distance
+  { const cy=camera.position.y-M.eggY, d=Math.hypot(cx,cz), D=Math.hypot(d,cy)||1, u=Math.max(0,Math.min(1,(d-105)/125)), s=u*u*(3-2*u), q=P.burst; q.position.set(-cx/D*24,M.eggY-cy/D*24,-cz/D*24); q.rotation.set(-Math.asin(cy/D),Math.atan2(cx,cz),((n+k)%48)*MZ_TAU/48); q.scale.setScalar((0.86+0.46*Math.min(1,d/900))*(0.16+0.84*s)); q.visible=s>0.01;
     const ph=tsec%1.6, bt=Math.exp(-Math.pow((ph-0.10)/0.08,2))+0.6*Math.exp(-Math.pow((ph-0.40)/0.08,2)), c=Math.hypot(cx,camera.position.y-M.eggY,cz), nr=Math.max(0,Math.min(1,(c-60)/200)); const dk=1-0.80*p; M.halos[0].material.opacity=(0.34+0.16*bt)*(0.10+0.90*nr)*dk; M.halos[1].material.opacity=(0.16+0.06*bt)*nr*nr*dk; }
   if(state==='race'||state==='done') mzTrails(M);
   if(M.padMesh) mzPadPaint(M,dt);

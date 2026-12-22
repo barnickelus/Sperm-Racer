@@ -1106,7 +1106,7 @@ await check('Nova as a flight: the moon she leaves, a sky with its two worlds, a
   for (const n of ['novaFlight', 'nvSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
 
-await check('Penelope, the long clock: six timekeepers over six enamelled wedges, a floor that goes from midnight to noon and a sun that climbs, none of it washed out; the walls you see are the walls you hit; ?penelope=0 builds her as she stands with the same maze to a hair, and none of it is on Ariadne', async () => {
+await check('Penelope, the long clock: six timekeepers over six enamelled wedges, a floor and a sky that go from midnight to noon, the egg in front of its sunburst from any distance, none of it washed out; the walls you see are the walls you hit; ?penelope=0 builds her as she stands with the same maze to a hair, and none of it is on Ariadne', async () => {
   json(await call('race_setup', { course: 'Penelope', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, NEW = ['pnSky', 'pnDial', 'pnCase', 'pnGates', 'pnColumns', 'pnSubdials', 'pnBurst', 'pnHour-hourglass', 'pnHour-moon', 'pnHour-candle', 'pnHour-bell', 'pnHour-metronome', 'pnHour-cuckoo'];
   for (const n of NEW) assert.ok((await node(n)).type, n + ' is on the course');
@@ -1136,8 +1136,8 @@ await check('Penelope, the long clock: six timekeepers over six enamelled wedges
     const seen = new Set(), sun = []; for (const rho of [1040, 800, 600, 400, 230, 90]) {
       sun.push(+(await on.ev(`(()=>{ const r=racers.find(q=>q.you), a=MAZE.antes[0].th; r.x=Math.cos(a)*${rho}; r.z=Math.sin(a)*${rho}; r.head=Math.atan2(-r.x,-r.z); r.spd=0; r.y=mzFloorAt(r.x,r.z)+HOVER_H; r._mz=null; camera.position.set(r.x-Math.sin(r.head)*38,r.y+20,r.z-Math.cos(r.head)*38); MAZE.pn.lit=false; return 0; })()`)));
       json(await call('race_drive', { seconds: 0.2, autopilot: false, keys: [], page: on.page })); const li = json(await call('race_light', { page: on.page })); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `not washed out at ${rho}: ` + JSON.stringify(li));
-      const q = JSON.parse(await on.ev(`JSON.stringify([MAZE.pn.U.uZen.value.getHexString(),TRACK_PULSE.egg?MAZE.pn.burst.position.y:0])`)); seen.add(q[0]); sun[sun.length - 1] = q[1]; }
-    assert.equal(seen.size, 6, 'six places from the gate to the egg, six skies: ' + [...seen]); assert.ok(sun[5] > sun[0] + 40, 'the sunburst is on the horizon at the rim and overhead at noon: ' + sun);
+      const q = JSON.parse(await on.ev(`JSON.stringify([MAZE.pn.U.uZen.value.getHexString(),(()=>{ const c=camera.position, a=TRACK_PULSE.egg.position.clone().sub(c), b=MAZE.pn.burst.position.clone().sub(c); return [a.angleTo(b), b.length()-a.length(), MAZE.pn.burst.visible?MAZE.pn.burst.scale.x:0]; })()])`)); seen.add(q[0]); sun[sun.length - 1] = q[1]; }
+    assert.equal(seen.size, 6, 'six places from the gate to the egg, six skies: ' + [...seen]); assert.ok(sun.every(v => v[0] < 0.002 && v[1] > 18), 'the sunburst is centred on the egg as the lens sees it, and behind it, at every distance: ' + JSON.stringify(sun)); assert.ok(sun[0][2] > 1 && sun[5][2] < 0.5, 'and it is drawn in at the last ring: ' + JSON.stringify(sun.map(v => v[2])));
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /pnTest=/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
   json(await call('race_setup', { course: 'Ariadne', character: 'king', seed: 3 })); json(await call('race_start'));
