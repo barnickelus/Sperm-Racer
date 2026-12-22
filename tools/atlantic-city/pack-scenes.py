@@ -60,6 +60,20 @@ def pace(bank, text, how):
     return round(PACE[bank][how] * (.965 + .07 * k) * (1.03 if '!' in text else 1), 3)
 
 
+ONES = ' one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+TENS = {2: 'twenty', 3: 'thirty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
+NAMES = {'Sousa': 'Sooza', 'Gehrig': 'Gairig', 'LeMond': 'le mahnd', 'Popeye': 'Pop-eye', 'Isham': 'Eyeshum', 'Batdance': 'Bat dance', 'Absecon': 'Abseekon', 'Hoboken': 'Hoe-boken'}
+
+
+def said(text):
+    """The line as it is given to the voice: years as people say them, and names it would get wrong spelled as they sound."""
+    two = lambda n: ONES[n] if n < 20 else TENS[n // 10] + ('-' + ONES[n % 10] if n % 10 else '')
+    text = re.sub(r'\b(18|19|20)([1-9]\d)\b', lambda m: two(int(m.group(1))) + ' ' + two(int(m.group(2))), text)
+    text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
+    text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
+    return re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text).replace('’', "'")
+
+
 def rate(text):
     """How fast a person in a conversation says a line: an exclamation quicker, a few short words slower, and no two quite alike."""
     k = int(hashlib.sha256(text.encode()).hexdigest()[:4], 16) / 65535
@@ -82,7 +96,7 @@ def main():
     for bank, _ in want:
         table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'jersey' if bank in PACE else 'us', 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': text.replace('’', "'")}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'jersey' if bank in PACE else 'us', 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out

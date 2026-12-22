@@ -25,9 +25,9 @@
       purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
-  function peopleHint(){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
-    if(Y89()) return anyOf(hints89(S));
-    if(Y29()) return anyOf(hints29(S));
+  function peopleHint(q){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
+    if(Y89()) return FRESH.pick(townOwn(q, hints89(S)));
+    if(Y29()) return FRESH.pick(townOwn(q, hints29(S)));
     if(!now){
       if(!S.open) L.push('They say the clerk at the Penny Savings talks to the gulls like they’re customers.', 'Old Finch at the savings window? Chats with pigeons. Harmless.');
       else if(!S.note) L.push('Poor Mr. Finch. Sweet on the taffy girl and too shy to say boo.');
@@ -51,7 +51,7 @@
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');
       L.push('The pawn shop by the pipe pays crazy money for old coins. Silver ones especially.', 'Three gold balls over a door means pawn shop. Always has.');
     }
-    return L.length ? anyOf(L) : null; }
+    return L.length ? FRESH.pick(townOwn(q, L)) : null; }
 
   // ---------- Mac and Dee ----------
   function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080,

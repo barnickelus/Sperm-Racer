@@ -156,9 +156,34 @@ How it is heard: the talk nearest the ear, within 255 units, is spoken through t
 
 `check-scenes.mjs` holds this to 12 rules, among them: at least eight things to open with for any nature in any year, bond, hour and weather; an answer, a last word, and words for falling out and making up for every nature; what is said to a child is written for a child; over 600 companies and 12 pieces of talk each, three pieces in four are unlike any other and the same line is almost never said twice by one company; and every line is recorded in the voices that say it.
 
-## The town's own life: news, the talk of the year, and memory (words only, for now)
+## The town's own life: news, the talk of the year, and memory
 
-`g_town.js` gives the people three more reasons to speak: a piece of news they have heard and pass on, the talk of the year (a picture, a song, a ball game), and what they remember of a bird that fed or robbed them. All of these lines are in `g_town_lines.js`. **None of them has a recording yet:** they show as words over the speaker's head, in the same bubbles as before, and the speaker's hands and face still move. A company's news goes through the same scene engine as their other talk (it is offered first, before the usual opening); a person alone may say a piece of news or a line of a song in place of their usual remark. Recording these lines in the people's voices is a later step: there are about 600 of them, and many are said by anyone, so each would need several voices.
+`g_town.js` gives the people three more reasons to speak: a piece of news they have heard and pass on, the talk of the year (a picture, a song, a ball game), and what they remember of a bird that fed or robbed them. All of these lines are in `g_town_lines.js`. A company's news goes through the same scene engine as their other talk (it is offered first, before the usual opening); a person alone may say a piece of news in place of their usual remark.
+
+**News by the day.** The game's days are real ones (`g_almanac.js`), and `newsOf` picks what is out on each: what is dated to that day, and some of what has no date, never the same two days running. The same goes for the talk of the year: nobody speaks of a ball game that has not been played.
+
+**Recorded since December 2026.** `town-lines.mjs` lists the takes: of any three tellings each of the three families of voices has one, a man's take and a woman's, and `townHas` lets each person choose among the lines their own voice has. The same list holds the passing remarks of 1929, 1989 and today and the words that point somewhere, most of which had only been readable until then. Sung lines are still only read, and so is what children say, except the boys who sell the papers.
+
+**The people of the story** (`story-lines.mjs`) have voices of their own:
+
+| Bank | Who | Voices blended | In the game |
+| --- | --- | --- | --- |
+| finch | Leopold Finch, the savings window | am_echo | a little husk, long pauses |
+| wren | Miss Wren, the taffy cart | bf_isabella 46%, af_heart | bright, a tune that rises |
+| walter | Walter Finch, 1989 | am_michael 62%, bm_george | a creak, unhurried |
+| robin | Robin Finch, today | af_heart 58%, af_jessica | quick and plain |
+| mac | Mac, the old soldier, 1927 and 1929 | am_santa 50%, am_onyx | grain and creak, long rests |
+| dee | Dee, today | af_kore 58%, af_nova | lower, a little grain |
+| pawn | the pawnbroker | af_bella | grain |
+| guide | the walking tour, Lucy's guide in 1989 and today | am_echo 52%, am_puck | easy |
+| host | the casino host and the lighthouse guide, 1989 and today | am_liam 60%, am_eric | smooth |
+| keeper | the lighthouse keeper, 1927 and 1929 | bm_lewis 52%, am_santa | old, slow |
+| barker | the elephant's ticket man, 1927 and 1929 | am_fenrir 60%, bm_fable | quick and loud |
+| clerk | the desk clerks, 1927 and 1929 | bm_george 55%, bm_daniel | dry, held back |
+| agent | the revenue man, 1927 | am_adam 62%, am_fenrir | rough |
+| boy | the newsboys, 1929 | am_puck 25%, af_jessica | moved up two and a half semitones |
+
+A line with a sum of money or a count in it is put together in play and is only read.
 
 ## The weather
 
@@ -170,7 +195,7 @@ Sound follows it: wind in gusts (`airWind`, louder aloft), the hiss and patter o
 
 The words over people's heads are kept out of all of it. Each speech bubble has a twin that draws no colour and only marks its shape as close to the lens, so the fog, the rain's haze and the heat shimmer, which the kit lays over the picture by distance, pass it by; the sheet and the rain are drawn before the bubbles.
 
-Not done: people do not yet put up umbrellas, hurry for cover or leave the beach when it rains.
+(People put up umbrellas, hurry for cover and leave the beach when it rains: `g_town.js`.)
 
 ## The racing game's air, brought over
 

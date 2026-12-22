@@ -74,3 +74,8 @@ file and read its first lines before you edit it, because the code moves faster 
   mind them (TRN-017), the two traffic towers (TRN-018), the fire engine and the flashing signal (TRN-019), the granite
   church at Pacific and Tennessee (ARC-030, ARC-031), and goods in the shop windows (FUN-033 for the shells). The noises
   of the place (`g_noise.js`) are invented and rest on no record.
+- December 2026, real days and the news on them (`g_almanac.js`, `g_town_lines.js`): the government's weather and surf records, fetched by
+  `make_almanac.py`, and 79 pieces of news dated by their records (TOP-149, TOP-150 and STR-084 were added for them).
+- December 2026, the shore's own things (`d5_shore.js`): the roof thermometer (BRD-002), the painted roof board (BRD-004, BRD-006), riders and
+  a pony cart in October 1929 (STR-074, STR-075, STR-076), the double-decked coach (TRN-022), the grey lamps of 1989 (STR-026), the crane
+  (ARC-020), and today's dunes, fences and mats (STR-082, STR-083, MAP-066).

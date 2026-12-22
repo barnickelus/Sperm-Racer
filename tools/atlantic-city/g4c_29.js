@@ -63,7 +63,7 @@
   // ---------- the banter in 1929 (g7_tales: banterPick) ----------
   // ---------- the crowd in 1929: the summer's gone; a third of them stay, in coats (e_people: buildPeople, before the meshes) ----------
   // (who stays is drawn from each one's own numbers, never the shuffle: and only in 1929, so 1927 is exactly as it was)
-  const KEEP_29={ bw:0.4, rail:0.3, bench:0.4, chair:1, beach:0, surf:0, shore:0.22, guard:0, pier:0.3, stand:0, angler:1, town:0.85 };
+  const KEEP_29={ bw:0.4, rail:0.3, bench:0.4, chair:1, ride:1, beach:0, surf:0, shore:0.22, guard:0, pier:0.3, stand:0, angler:1, town:0.85 };
   // (the colours from that autumn's mail-order catalogue: men's overcoats in dark Oxford grey or dark blue, and a dark brown; snap-brim
   //  felts in medium grey, sand tan, dark grey, medium brown or black; women's coats in black, tan, natural tan and tweeds; their
   //  hats in a rose tan, a royal blue, navy, an autumn brown or black. research CLO-020, CLO-021, CLO-023, CLO-026)
@@ -73,7 +73,7 @@
   const lin29=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
   function people29(){
     PPL.rec=PPL.rec.filter(r=>{ if(r.kind==='bather' || r.kind==='guard') return false; const k=KEEP_29[r.where]; const keep=k==null ? 1 : k;
-      return h29(r,1) < keep*(r.kind==='kid' ? 0.45 : 1); });   // (and fewer children: it is a school day)
+      return h29(r,1) < keep*(r.kind==='kid' && r.where!=='ride' ? 0.45 : 1); });   // (and fewer children: it is a school day)
     for(const r of PPL.rec){ if(r.where==='chair' && r.pose===1) continue;   // (the chairmen keep their blue)
       const pick=(a,k)=>a[Math.floor(h29(r,k)*a.length)];
       if(r.kind==='man'){ r.c1=lin29(pick(COAT_M,2)); r.c3=lin29(pick(FELT,3)); if(h29(r,4)<0.5) r.c2=lin29(pick([0x34343c,0x3a3a44,0x4a4036],5)); }

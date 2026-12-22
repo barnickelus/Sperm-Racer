@@ -44,6 +44,13 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'sal': ('am_puck', 'am_liam', .62, 1.17, ('im_nicola', .10)), 'augie': ('bm_lewis', 'am_eric', .45, 1.02, ('im_nicola', .22)),
     'skuaboss': ('am_adam', 'bm_lewis', .60, .92), 'pgn_a': ('am_echo', 'am_santa', .62, .99), 'pgn_b': ('af_sarah', 'af_nova', .55, 1.04, ('if_sara', .15)),
     'crew': ('am_puck', 'bm_fable', .60, 1.10),
+    # the boys who sell the papers in 1929 (a man's voice and a girl's, half and half)
+    'boy': ('am_puck', 'af_jessica', .25, .96),
+    # the people of the story (story-lines.mjs lists what they say; the clerk in his window is 'finch', the pawnbroker 'pawn')
+    'mac': ('am_santa', 'am_onyx', .50, .90), 'dee': ('af_kore', 'af_nova', .58, .93), 'wren': ('bf_isabella', 'af_heart', .46, 1.0),
+    'robin': ('af_heart', 'af_jessica', .58, 1.04), 'walter': ('am_michael', 'bm_george', .62, .95), 'guide': ('am_echo', 'am_puck', .52, 1.03),
+    'host': ('am_liam', 'am_eric', .60, 1.02), 'keeper': ('bm_lewis', 'am_santa', .52, .92), 'barker': ('am_fenrir', 'bm_fable', .60, 1.04),
+    'clerk': ('bm_george', 'bm_daniel', .55, .94), 'agent': ('am_adam', 'am_fenrir', .62, 1.03), 'pawn': ('af_bella', None, 1, 1),
 }
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'

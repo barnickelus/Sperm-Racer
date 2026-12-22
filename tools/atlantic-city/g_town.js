@@ -37,7 +37,7 @@
     if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : WX.ft>4.6 && W.hour<18 ? TOWN_L.rough[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
   // (a word as they go, from whoever is near enough the ear to be heard, and not too many at once)
   function townWord(r, pool, reach){ const T=TOWN; if(W.t<T.sayT || !pool || W.cover) return false; pplPos(r,_tp); const E=acEar; if(Math.hypot(_tp.x-E.x, _tp.z-E.z)>reach) return false;
-    T.sayT=W.t+2.5+4*Math.random(); mindSay(r, newsRnd(pool), 'ppl', 0.2+0.8*Math.random()); return true; }
+    T.sayT=W.t+2.5+4*Math.random(); mindSay(r, FRESH.pick(townOwn(r, pool)), 'ppl', 0.2+0.8*Math.random()); return true; }
   function townReturn(r, snap){ const a=r.act, now=W.t; r.away=false; townShade(r, true);
     if(a && a.town){ const back=Math.max(1.6, (r.pld||0)/28); a.t1=snap ? now-999 : now; a.free=1e9; mindPut(r); r.plT=snap ? now : now+back+0.3; }
     else r.plT=now;
@@ -136,8 +136,20 @@
     for(const I of N.due){ if(I.out || I.d>d || (I.wet && !N.wet)) continue;
       I.out=true; const age=catchUp ? Math.min(600, (d-I.d)*38) : 0; I.t0=W.t-age; N.live.push(I); N.by[I.id]=I; newsSeed(I);
       for(let k=0, n=Math.min(200, age/1.5); k<n; k++) newsStep(I, 1.5); } }   // (in long strides, so that moving the clock costs little)
+  // The days of the game were real days (g_almanac.js), and so the news has its dates: the arrests of the 27th of July 1989 are
+  // news on that day and no other, and the song at the top of the lists changes when it changed. What has no date goes round:
+  // some of it each day, never all of it, so that no two days have the same talk. (Before five it is still yesterday's news.)
+  const newsDate=()=>{ if(typeof CAL==='undefined' || !CAL.day) return null; const A=ALMANAC[CAL.era]; return W.hour<5 && CAL.i>0 ? A.days[CAL.i-1][0] : CAL.day[0]; };
+  function newsOf(era, day){ const L=TOWN_NEWS[era]||[]; if(!day) return L.slice(); const n=parseInt(day.replace('-',''),10);
+    const now=L.filter(I=>I.on && (I.on.length>5 ? day>=I.on.slice(0,5) && day<=I.on.slice(6) : day===I.on)), any=L.filter(I=>!I.on && !I.wet), h=i=>{ const x=Math.sin(n*12.9898+i*78.233)*43758.5453; return x-Math.floor(x); };
+    const go=any.map((I,i)=>[h(i),I]).sort((a,b)=>a[0]-b[0]).slice(0, clamp(7-now.length, 3, Math.ceil(any.length*0.6))).map(a=>a[1]);
+    return L.filter(I=>I.wet || now.includes(I) || go.includes(I)); }
+  // whether this one's voice has the words (every line of the town's is recorded, but not by everybody: town-lines.mjs)
+  function townHas(r, s){ if(typeof acSpeech==='undefined' || !acSpeech.ready || !r) return true; const m=mindOf(r); return !m || m.kid ? true : acSpeech.has(acCasting.voices[acCasting.actor(r,m).preset][0], s); }
+  const townOwn=(r, L)=>{ const own=L.filter(s=>townHas(r, s)); return own.length ? own : L; };
+  const townSaid=s=>{ const Q=NEWS.said; Q.push(s); if(Q.length>60) Q.shift(); return s; };
   function newsDay(){ const N=NEWS; for(const r of N.folk) r.kn=null; for(const b of N.boys) b.kn=null; N.live.length=0; N.by={}; N.said.length=0;
-    N.due=(TOWN_NEWS[N.era]||[]).map((I,i)=>Object.assign(I, {n:i, d:newsD(I.at), kn:[], acc:0, idle:0, skip:0, T:NEWS_T[N.era]||3, min:0, t0:0, out:false, count:1}));
+    N.due=newsOf(N.era, newsDate()).map((I,i)=>Object.assign(I, {n:i, d:newsD(I.at), kn:[], acc:0, idle:0, skip:0, T:NEWS_T[N.era]||3, min:0, t0:0, out:false, count:1}));
     N.d=newsD(W.hour); N.wet=WX.rain>0.22; newsDue(true); }
   function newsReset(){ const N=NEWS; N.era=ERA(); N.folk.length=0; N.cells.length=0; N.boys.length=0; N.x0=MAP.BW_X0-400;
     const nc=Math.ceil((MAP.BW_X1+400-N.x0)/NEWS_CELL); for(let c=0;c<nc;c++) N.cells.push([]);
@@ -160,11 +172,12 @@
     if(!ok.length) return null; let v=Math.random()*t; for(const [I,w] of ok){ v-=w; if(v<=0) return {I, k:kn[I.id]}; } const I=ok[ok.length-1][0]; return {I, k:kn[I.id]}; }
   function newsFill(s, I, src){ return s.replace('{src}', src||'').replace(/\{bird\}/g, I.gull ? 'gull' : 'crow').replace('{acc}', I.gull ? 'sunglasses' : 'a scarf').replace('{big}', I.gull ? 'great white' : 'great black'); }
   function newsSrc(I, k){ return k.from==='eye' ? TOWN_SRC.eye[NEWS.era] : I.src==='word' ? null : (TOWN_SRC[I.src]||TOWN_SRC.paper)[NEWS.era]||'the paper'; }
-  function townPickLine(pool, said, I, src, eye){ const N=NEWS; let ok=[];
+  // (only what this one has the voice for, if there is any such line; and if that has just been said, mostly something else is talked of)
+  function townPickLine(r, pool, said, I, src, eye){ const N=NEWS; let ok=[];
     for(let raw of pool){ if(raw.charAt(0)==='*'){ if(!eye) continue; raw=raw.slice(1); } if(!src && raw.indexOf('{src}')>=0) continue; const s=I ? newsFill(raw, I, src) : raw; if(said && said.indexOf(s)>=0) continue; ok.push(s); }
-    if(!ok.length) return null; const fresh=ok.filter(s=>N.said.indexOf(s)<0), s=newsRnd(fresh.length ? fresh : ok); N.said.push(s); if(N.said.length>30) N.said.shift(); return s; }
-  function newsText(r, I, k, said, tierMax){ const N=NEWS, tier=Math.min(newsTier(k.s), tierMax==null ? 2 : tierMax); let s=townPickLine(I.say[tier], said, I, newsSrc(I, k), k.from==='eye'); if(!s) return null;
-    if(tier===1 && k.from && k.from.x!=null && Math.random()<0.35){ const nm=mindOf(k.from).name; if(nm) s+=' '+nm+' told me.'; }   // (who they had it from)
+    const own=ok.filter(s=>townHas(r, s)); if(own.length) ok=own; if(!ok.length) return null;
+    const fresh=ok.filter(s=>N.said.indexOf(s)<0); if(!fresh.length && Math.random()<0.7) return null; return townSaid(newsRnd(fresh.length ? fresh : ok)); }
+  function newsText(r, I, k, said, tierMax){ const N=NEWS, tier=Math.min(newsTier(k.s), tierMax==null ? 2 : tierMax); const s=townPickLine(r, I.say[tier], said, I, newsSrc(I, k), k.from==='eye'); if(!s) return null;
     N.stat.said++; if(tier===2) N.stat.bent++; return s; }
   // (g_scene.js, as a company finds something to say: one tells the other what they have heard; or asks; or is put right)
   function townScene(G, sp, c){ const N=NEWS; if(sp.length<2 || !N.folk.length) return null;
@@ -173,28 +186,30 @@
     const pa=newsPick(a, b), pb=!pa && newsPick(b, a);
     if(pa){ const I=pa.I, ka=pa.k, kb=b.kn && b.kn[I.id], fresh=W.t-I.t0<260;
       if(!kb){ if(Math.random()<(fresh ? 0.6 : 0.2)){ const s1=newsText(a, I, ka, G.said); if(!s1) return null; beat(a, s1, b);
-          let st=null; if(I.crash && mh(b,47)<0.24 && Math.random()<0.6){ const s2=townPickLine(TOWN_L.hit29, G.said); if(s2) beat(b, s2, a, 'fret'); } else st=answer(b, a);
+          let st=null; if(I.crash && mh(b,47)<0.24 && Math.random()<0.6){ const s2=townPickLine(b, TOWN_L.hit29, G.said); if(s2) beat(b, s2, a, 'fret'); } else st=answer(b, a);
           newsGive(b, I, Math.max(0.12, ka.s-0.02-(st==='skeptic' ? 0.2 : 0)), a, ka.hop+1); } }
       else if(kb.s>ka.s+0.22 && newsTier(kb.s)<newsTier(ka.s)){ if(Math.random()<0.55){ const s1=newsText(a, I, ka, G.said); if(!s1) return null; beat(a, s1, b);
-          const src=newsSrc(I, kb), s2=townPickLine(TOWN_L.fix, G.said, I, src), s3=newsText(b, I, kb, G.said, 0); if(s2) beat(b, s2, a, 'scold'); if(s3) beat(b, s3, a);
+          const src=newsSrc(I, kb), s2=townPickLine(b, TOWN_L.fix, G.said, I, src), s3=newsText(b, I, kb, G.said, 0); if(s2) beat(b, s2, a, 'scold'); if(s3) beat(b, s3, a);
           ka.s=kb.s-0.03; ka.from=b; N.stat.fixed++; } }
-      else if(I.re && Math.random()<(fresh ? 0.22 : 0.06)){ const s1=townPickLine(I.re, G.said); if(s1){ beat(a, s1, b, 'gripe'); if(Math.random()<0.6) answer(b, a); } } }
-    else if(pb && W.t-pb.I.t0<400 && Math.random()<0.35){ const s1=townPickLine(TOWN_L.ask[N.era]||TOWN_L.ask['27'], G.said); if(!s1) return null; beat(a, s1, b, 'ask');
+      else if(I.re && Math.random()<(fresh ? 0.22 : 0.06)){ const s1=townPickLine(a, I.re, G.said); if(s1){ beat(a, s1, b, 'gripe'); if(Math.random()<0.6) answer(b, a); } } }
+    else if(pb && W.t-pb.I.t0<400 && Math.random()<0.35){ const s1=townPickLine(a, TOWN_L.ask[N.era]||TOWN_L.ask['27'], G.said); if(!s1) return null; beat(a, s1, b, 'ask');
       const s2=newsText(b, pb.I, pb.k, G.said); if(!s2) return null; beat(b, s2, a); newsGive(a, pb.I, Math.max(0.12, pb.k.s-0.02), b, pb.k.hop+1); if(Math.random()<0.6) answer(a, b); }
     if(script.length){ N.stat.scenes++; return script; }
     // the talk of the year: a picture, a song, a game, a craze
-    if(Math.random()<0.13){ const ok=townTopics().filter(t=>G.said.indexOf(t.L[0])<0); if(!ok.length) return null;
-      const L=newsRnd(ok).L; L.forEach((s,i)=>beat(i&1 ? b : a, s, i&1 ? a : b, 'gossip')); N.said.push(L[0]); if(N.said.length>30) N.said.shift();
+    if(Math.random()<0.13){ const ok=townTopics(false, a).filter(t=>G.said.indexOf(t.L[0])<0); if(!ok.length) return null;
+      const L=newsRnd(ok).L; L.forEach((s,i)=>beat(i&1 ? b : a, s, i&1 ? a : b, 'gossip')); townSaid(L[0]);
       if(L.length===1 && L[0].charAt(0)!=='♪' && Math.random()<0.6) answer(b, a); N.stat.topics=(N.stat.topics|0)+1; return script; }
     return null; }
   // (the talk of the year that suits the hour and the weather, and has not just been said)
-  function townTopics(solo){ const N=NEWS, wet=WX.rain>0.2, nt=W.night>0.6; return (TOWN_TOPICS[N.era]||[]).filter(t=>(!solo || t.L.length===1) && (t.tg!=='wet' || wet) && (t.tg!=='nt' || nt) && N.said.indexOf(t.L[0])<0); }
+  function townTopics(solo, r){ const N=NEWS, wet=WX.rain>0.2, nt=W.night>0.6, day=newsDate();
+    const on=t=>!t.tg || (t.tg==='wet' ? wet : t.tg==='nt' ? nt : !day || (day>=t.tg.slice(0,5) && (t.tg.length<6 || day<=t.tg.slice(6))));
+    const ok=(TOWN_TOPICS[N.era]||[]).filter(t=>(!solo || t.L.length===1) && on(t) && N.said.indexOf(t.L[0])<0), own=r ? ok.filter(t=>t.L[0].charAt(0)==='♪' || townHas(r, t.L[0])) : ok; return own.length ? own : ok; }
   // (g_life.js, as someone alone on the boards finds something to say)
   function townChat(q){ const N=NEWS; if(!N.folk.length) return null;
     if(q.say==='news'){ let I=null; for(const J of N.live) if(J.cry && (!I || J.t0>I.t0)) I=J; return I && Math.random()<0.75 ? newsRnd(I.cry) : null; }
     if(q.say || scKid(q) || q.nc==null) return null; const u=Math.random();
     if(u<0.3){ const p=newsPick(q, null); if(p && (W.t-p.I.t0<300 || Math.random()<0.3)) return newsText(q, p.I, p.k, null); }
-    else if(u>0.9){ const T=townTopics(true); if(T.length){ const s=newsRnd(T).L[0]; N.said.push(s); if(N.said.length>30) N.said.shift(); N.stat.topics=(N.stat.topics|0)+1; return s; } }
+    else if(u>0.9){ const T=townTopics(true, q); if(T.length){ const s=townSaid(newsRnd(T).L[0]); N.stat.topics=(N.stat.topics|0)+1; return s; } }
     return null; }
   // ---- what a bird does is news as well: seen by the one it was done to, their company, and whoever stood by ----
   function newsBird(kind, B, q, wit){ const N=NEWS; if(!N.folk.length || !q || !B) return; const id=kind+(B.gull ? 'G' : 'V'); let I=N.by[id];

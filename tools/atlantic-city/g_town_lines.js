@@ -8,27 +8,58 @@
   //     boys: the newsboys' papers (1929)      paper: the morning paper, a few readers everywhere
   //     radio: a loud-speaker here and there    tv: a set in every bar and lobby (1989)
   //     phone: every telephone at once (today)  word: one place on the boards, by mouth from there (x: where)
+  //   on: the day it was news, or the first and the last such day ('07-18 07-31'); without it, any day.
   //   wet: only on a day of rain or storm.   A telling that begins with * is said only by one who saw it.
   // People of public life in sport, the pictures and flying may be named as the talk of their day; office-holders,
   // racketeers and men of business are not ("the mayor", "that New York developer"), and no business is named.
   const TOWN_NEWS={
     '27':[
-      { id:'censor', at:8.0, src:'paper', rec:'FUN-007', say:[
+      { id:'ale', at:21, src:'word', x:2600, rec:'FUN-002', say:[
+        ['A dollar and a quarter for a split of ginger ale! It costs them six cents.', 'I paid for the ginger ale and brought my own reason to buy it.', 'At the night clubs they charge you for the glass, the ice and the look you get.'],
+        ['They say the clubs make it all on the ginger ale.', 'It’s a dollar and something for a small bottle, I’m told.', 'Somebody said to drink before you go in.'],
+        ['I heard they charge you for breathing after midnight.', 'They say one fellow paid with his motorcar.', 'A man told me the ice is rented.'] ],
+        re:['Six cents, and it was flat.', 'I’m in the wrong business. I sell shoes.', 'He ordered three. He was showing off.'] },
+      { id:'dime', at:8.2, src:'word', x:600, rec:'CEN-010 TRN-011', say:[
+        ['The jitney’s still a dime. The drivers voted never to go back to a nickel.', 'It’s ten cents on Pacific Avenue, near or far. You wave and they stop.', 'They won’t have the jitneys on Atlantic Avenue, so they all run on Pacific.'],
+        ['They say the jitney used to be a nickel.', 'You just put your hand out and one stops, I’m told.', 'Somebody said the trolley’s slower and no cheaper.'],
+        ['I heard it’s going to a dollar on Sundays.', 'They say the drivers all own yachts.', 'A man told me he got on in 1915 and never got off.'] ],
+        re:['A dime! My feet are free.', 'He drove as if he were paid by the corner.', 'We sat four in the back. I know those people very well now.'] },
+      { id:'ventnor', at:11.2, src:'paper', rec:'FUN-016', say:[
+        ['Ventnor is to have its own pier. Three hundred feet of it, open in September.', 'There’ll be two thousand seats on it. In Ventnor! Who’s going to sit in them?', 'A pier of their own, down the beach. The town’s paying for it.'],
+        ['They say the next town is building a pier.', 'It’s to open after the season, I’m told.', 'Somebody said no dancing on Sundays.'],
+        ['I heard it’ll be longer than all of ours put end to end.', 'They say it’s to have a lighthouse, and a cow.', 'A man told me it’s for smuggling. It’s for concerts.'] ],
+        re:['Haven’t we got enough piers? I get lost on the ones we have.', 'It’ll be quiet, I expect. That’s what Ventnor’s for.', 'After the season! That’s when you want a pier, all right.'] },
+      { id:'crowd', at:15.2, src:'word', x:1400, rec:'CEN-002 CEN-012', say:[
+        ['A hundred thousand in the water on a day like this. So the booklet says.', 'There are more than a thousand hotels, and not one bed. I asked.', 'I couldn’t find the sand. I could see where it had been.'],
+        ['They say there’s never been a crowd like it.', 'Every room in town is taken, I’m told.', 'Somebody said they’re sleeping in the bathhouses.'],
+        ['I heard the island’s an inch lower.', 'They say you have to book a wave.', 'A man told me he lost his wife on Tuesday and found her on Thursday.'] ],
+        re:['And every one of them ahead of me at the lunch counter.', 'Come in October, my mother says. She’s no fool.', 'I’ve been stepped on in four languages.'] },
+      { id:'field', at:10.6, src:'paper', rec:'TRN-025', say:[
+        ['They’ve given the flying field a new name. After the mayor who died in January.', 'There’s a flying field, over by the marsh. It’s the city’s own.', 'You can watch the aeroplanes come in, over at the field. It costs you nothing.'],
+        ['They say the flying field has a new name.', 'Everybody’s going over to look at the aeroplanes, I’m told.', 'Somebody said they’ll take you up, if you sign a paper.'],
+        ['I heard you can fly to Paris from there. Thursdays.', 'They say one landed on the trolley.', 'A man told me the pilots are all boys of fifteen.'] ],
+        re:['I’ll go up when they put a rail on it.', 'It’s only grass and a shed. But you look at that sky differently.', 'My son wants to be one of them. This week.'] },
+      { id:'tent', at:13.6, src:'word', x:1400, rec:'STR-013', say:[
+        ['There’s a hospital in a tent, on the sand. It has a wooden floor and all.', 'I had a splinter as long as a pencil. They took it out in the beach hospital.', 'They’ve a doctor for the beach. All he sees is sunburn and splinters.'],
+        ['They say there’s a doctor right on the sand.', 'Somebody was carried off to the tent, I’m told. Too much sun.', 'Somebody said it’s mostly jellyfish.'],
+        ['I heard they took a crab off a judge.', 'They say a man was in there a week with hiccups.', 'A boy told me they sew you up with fishing line.'] ],
+        re:['Never go barefoot on the boards. I tell everyone.', 'He fainted, and it was only the price of lunch.', 'Butter on it, my grandmother said. And vinegar for the rest.'] },
+      { id:'censor', on:'08-09 08-16', at:8.0, src:'paper', rec:'FUN-007', say:[
         ['The paper says the mayor has named censors for the Boardwalk shows.', 'Censors for the amusements, by order of the mayor. It’s in {src}.', 'Two men to censor the shops and shows on the boards. The mayor’s own idea.'],
         ['They say there is to be a censor over the amusements.', 'Somebody is going to clean up the Boardwalk, they say. Again.', 'I’m told the shows are to be looked over. By whom, I couldn’t say.'],
         ['I heard they will censor the bathing suits next. With a ruler.', 'They say every show on the boards closes Monday.', 'A woman told me they are banning dancing. On a pier!'] ],
         re:['Clean up the Boardwalk! They’d have nothing left to sell.', 'One of the censors has quit already, I hear.', 'About time somebody looked at those shows.'] },
-      { id:'pageant', at:9.0, src:'paper', rec:'FUN-006 TOP-008 TOP-064', say:[
+      { id:'pageant', on:'08-10 08-27', at:9.0, src:'paper', rec:'FUN-006 TOP-008 TOP-064', say:[
         ['The pageant is set for September sixth. A film test for every girl, the mayor says.', 'Three parades this year, {src} says. Babies, bathers and rolling chairs.', 'September sixth to the tenth, the pageant. And a picture director to speak for the girls.'],
         ['They say every beauty in the pageant gets a try at the pictures.', 'The pageant is after Labor Day again, they say. To keep us all here.', 'I’m told King Neptune leads the bathers’ parade this year.'],
         ['I heard the winner gets a part opposite a film star. All arranged.', 'They say a hundred girls are coming and the hotels have no room.', 'Somebody said the pageant is moving to Florida. Imagine!'] ],
         re:['It brings the crowds, and the crowds bring the money. That’s the whole of it.', 'A film test! Half of them will go home in tears.', 'I’d stay the extra week for the chair parade.'] },
-      { id:'slump', at:10.0, src:'paper', rec:'TOP-013 TOP-012', say:[
+      { id:'slump', on:'08-01 08-12', at:10.0, src:'paper', rec:'TOP-013 TOP-012', say:[
         ['The real-estate men say business is not nearly so bad as people believe.', 'Over four million dollars of building going up, {src} says. Not counting the hall.', 'They forecast a slump in building in January. It never came, the paper says.'],
         ['They say there is a slump coming in building. Or not coming. One of the two.', 'Business is better than it looks, they say. They would say that.', 'I’m told the lots are still selling. Slowly.'],
         ['I heard the lots on the island will be worth nothing by spring.', 'They say the banks have stopped lending on anything with sand under it.', 'A man told me the new hall is cancelled. He seemed sure.'] ],
         re:['When a real-estate man says it isn’t bad, count your fingers.', 'The foundation alone is costing a million. Somebody believes in the place.', 'Florida, and now here. I keep my money in the bank.'] },
-      { id:'flash', at:11.0, src:'word', x:3900, rec:'FUN-001', say:[
+      { id:'flash', on:'07-05 07-08', at:11.0, src:'word', x:3900, rec:'FUN-001', say:[
         ['The vice squad shut the flash games on the boards this morning. Chief’s orders.', '*They closed the electric flash games. I saw the squad go in.', 'Same games they banned last summer. Shut again this morning.'],
         ['They say the police closed some games down the boards.', 'Somebody said the vice squad is out on the Boardwalk today.', 'I’m told a game or two was shut this morning. For the look of it.'],
         ['I heard they are closing every game on the Boardwalk. The wheel too.', 'They say the police took the money and left the machines.', 'A man told me they arrested forty people. Forty!'] ],
@@ -38,7 +69,7 @@
         ['They say something big came up in the net at the pier.', 'A shark off the pier, somebody said. In the net, not in the water.', 'I’m told the fish haul was worth seeing today.'],
         ['A whale, I heard. In the net. A small one.', 'They say a shark got loose on the pier and the crowd ran.', 'Somebody said they caught a sea serpent. I am only telling you what he said.'] ],
         re:['Twice a day they pull that net. I never tire of it.', 'A shark! And the children bathing not a hundred yards off.', 'I like the sea robins. Ugly little fellows.'] },
-      { id:'boat', at:14.0, src:'word', x:6200, rec:'TOP-015', say:[
+      { id:'boat', on:'07-26 08-05', at:14.0, src:'word', x:6200, rec:'TOP-015', say:[
         ['A lawyer here has entered his speedboat for the Gold Cup. She won off Brigantine.', 'The Black Bottom is off to the Gold Cup race. A local boat, and a small one.', 'A local boat for the Gold Cup, the sixth of August. Named for her paint, they tell me.'],
         ['They say a local boat is going up for the Gold Cup.', 'Some lawyer’s speedboat won a race off Brigantine, I’m told.', 'There is a fast boat at the inlet everybody is talking of.'],
         ['I heard a local man won the Gold Cup already. By a mile.', 'They say the boat does a hundred miles an hour.', 'Somebody said the boat is named for the dance and the churches are up in arms.'] ],
@@ -52,55 +83,245 @@
         ['The night club wants a dollar and a quarter for ginger ale. Six cents’ worth!', 'A dollar fifty for a highball, and a cover charge before you sit down.', 'Ginger ale at a dollar twenty-five the split. The fellow told me so himself.'],
         ['They say the clubs charge a dollar for a glass of nothing.', 'The night clubs are dear this year, I’m told. Very dear.', 'Somebody said you pay just to sit down in those places.'],
         ['I heard a club charged a man ten dollars for water.', 'They say the clubs are all closing. Nobody can afford them.', 'A man told me the ginger ale is the strongest thing in the house. He winked.'] ],
-        re:['And what goes in the ginger ale is extra, I suppose.', 'People are picking their spots this summer. I don’t blame them.', 'Ten thousand a year in rent. Somebody has to pay it.'] } ],
+        re:['And what goes in the ginger ale is extra, I suppose.', 'People are picking their spots this summer. I don’t blame them.', 'Ten thousand a year in rent. Somebody has to pay it.'] },
+      { id:'flier', on:'07-01 07-09', at:9.2, src:'paper', rec:'TOP-014', say:[
+        ['The weekly has the flier’s whole life in it, told by his own mother.', 'Lindbergh’s mother is telling his life story, a piece at a time. It’s in {src}.', 'Every boy on this beach wants to be Lindbergh. It’s all in {src}, how he did it.'],
+        ['They say his mother has told the papers everything. Even the measles.', 'There’s a piece about Lindbergh every day, I’m told.', 'Somebody said the flier is coming here. They don’t say when.'],
+        ['I heard Lindbergh is landing on the beach on Sunday.', 'They say he has been asked to fly under the pier.', 'A boy told me he sat next to Lindbergh in a rolling chair.'] ],
+        re:['Can’t a man cross an ocean without his mother telling on him?', 'I’d have turned back at Newfoundland.', 'What does he do now? That’s what I ask. After that?'] },
+      { id:'girls', on:'07-01 07-12', at:19.6, src:'word', x:1400, rec:'FUN-005', say:[
+        ['There’s a dance band at the pier ballroom, and every one of them a girl. Redheads!', 'A whole band of girls, and they can play. I danced till eleven.', 'Two weeks they’ve been at the ballroom. Girls, on trombones!'],
+        ['They say the dance band on the pier is all girls.', 'The drummer is a girl, I’m told. With red hair.', 'Somebody said it’s the best floor on the boards this week.'],
+        ['I heard it’s henna, all but one.', 'They say the men in the town band have walked out.', 'A fellow told me he’s engaged to the saxophone.'] ],
+        re:['I don’t care who blows it, if I can dance to it.', 'Red hair and a trombone. My mother would faint.', 'My wife watched me watch the band.'] },
+      { id:'clock', at:19.2, src:'word', x:600, rec:'STR-058', say:[
+        ['The city keeps daylight time from June to September. My watch won’t have it.', 'There’s an ordinance for it, if you please. They voted us an hour more of evening.', 'It’s an hour earlier than this by the sun. It’s the city that says otherwise.'],
+        ['They say the clocks here are an hour off on purpose.', 'It’s the city’s time and not the sun’s, I’m told.', 'Somebody said the farmers won’t have it.'],
+        ['I heard they’re moving it two hours next year.', 'They say the cows have stopped giving milk.', 'A man told me you pay for the extra hour at the hotel.'] ],
+        re:['I’ll take the hour. I won’t ask where they got it.', 'My stomach keeps the old time.', 'An hour more of daylight, and he spends it asleep in a chair.'] },
+      { id:'hall', at:9.7, src:'word', x:-4350, rec:'TOP-012', say:[
+        ['A million and seventy-seven thousand dollars, just for the new hall’s foundation.', 'That’s for the new hall, all that digging. The foundation alone is a million.', 'Four million in building going up this summer, and the hall on top of that.'],
+        ['They say the new hall will be the biggest thing on the boards.', 'It’s costing a fortune, that hole, I’m told.', 'Somebody said it’ll hold the whole town.'],
+        ['I heard they struck water. At the beach! Imagine.', 'They say it’ll be finished by Thanksgiving.', 'A man told me it’s not a hall at all. It’s a tunnel to Philadelphia.'] ],
+        re:['I could watch men dig all day.', 'A million dollars, and all of it under the ground.', 'Somebody’s cousin got that contract.'] },
+      { id:'jones', on:'07-18 07-31', at:13, src:'word', x:1400, rec:'FUN-004', say:[
+        ['Isham Jones and his orchestra are on the pier for a fortnight. Go early.', 'Two weeks of Isham Jones, and then he’s off to New England.', 'That’s Isham Jones’s own band on the pier. Not a substitute. The man himself.'],
+        ['They say there’s a big name band on the pier this fortnight.', 'Some orchestra up from Washington is playing, I’m told.', 'Somebody said the pier has a real band this time.'],
+        ['I heard the King of England is coming to dance to it.', 'They say the band is paid a thousand dollars a number.', 'A man told me the floor gave way under the dancers. It hasn’t.'] ],
+        re:['My feet are sore already, and I haven’t bought the ticket.', 'A fortnight! I shall be dancing in my sleep.', 'A good band covers a poor dancer. I count on it.'] },
+      { id:'left', on:'07-21', at:22.2, src:'radio', rec:'TOP-132', say:[
+        ['Dempsey, in the seventh! It came over {src} just now.', 'Sharkey turned to complain, and Dempsey hit him. Out cold, in the seventh.', 'A left hook in the seventh round. Dempsey is back.'],
+        ['They say Dempsey won it in New York tonight.', 'Somebody got it on the wireless. A knockout, I’m told.', 'The big fight is over, they say. It was Dempsey.'],
+        ['I heard Sharkey won on points.', 'They say both of them went down at once.', 'A man told me Dempsey is fighting again tomorrow.'] ],
+        re:['He was losing until then. That’s the game for you.', 'A man shouldn’t turn his head in a prize ring.', 'I had two dollars on Sharkey. Had.'] },
+      { id:'gate', on:'07-22 07-25', at:8.2, src:'paper', rec:'TOP-132', say:[
+        ['Over a million dollars at the gate for the Dempsey fight. It’s in {src}.', 'Dempsey gets another try at Tunney in September, {src} says.', 'Sharkey says the punches were low. The referee says they weren’t.'],
+        ['They say the fight took in a million dollars.', 'Dempsey is to fight the champion again, I’m told.', 'Somebody said there was a foul in it.'],
+        ['I heard they’re taking the win away from him.', 'They say Dempsey broke his hand and never told a soul.', 'A man told me somebody stole the gate. The whole million.'] ],
+        re:['A million dollars, to watch two men hit each other.', 'Low or no, he was asleep on the canvas.', 'September! I’d better start saving.'] },
+      { id:'sousa', on:'08-01 08-16', at:14, src:'word', x:1400, rec:'TRN-071 TOP-129', say:[
+        ['Sousa is on the pier! He marched the whole band in along the Boardwalk.', 'Sousa’s band, on the pier. Take your dinner guests. Everybody does.', 'They came up the boards in step, all of Sousa’s men, playing. I cried a little.'],
+        ['They say Sousa is on the pier this week.', 'There’s a famous band up there, I’m told. The march man.', 'Somebody said to come early for Sousa. The chairs go.'],
+        ['I heard Sousa is retiring here. He has bought a house.', 'They say there are two hundred men in that band.', 'A man told me Sousa lost his baton in the sea and conducts with a cane.'] ],
+        re:['You can hear the brass from here, if the wind’s right.', 'I’d march, if my corns would let me.', 'He has been at it since before I was born, and look at that back.'] },
+      { id:'wings', on:'08-12 08-20', at:10.5, src:'paper', rec:'TOP-077', say:[
+        ['“Wings” has opened in New York. Two dollars a seat, {src} says.', 'They have a flying picture at two dollars a seat. Clara Bow is in it.', 'It’s a war-flying picture, {src} says. “Wings,” it’s called. Everybody wants to go.'],
+        ['They say there’s a flying picture everybody is mad to see.', 'Some New York theatre is asking two dollars for a picture, I’m told.', 'Somebody said Clara Bow is in a war picture.'],
+        ['I heard they fly a real aeroplane through the theatre.', 'They say it’s five dollars, and you bring your own chair.', 'A girl told me Clara Bow did all the flying herself.'] ],
+        re:['Two dollars! For two dollars I want to go up in it.', 'It’s the summer for fliers, all right.', 'I’ll wait until it comes to us.'] },
+      { id:'finals', on:'08-13 08-19', at:12.6, src:'paper', rec:'FUN-009', say:[
+        ['They’ve picked Miss Atlantic City. Eighteen, and works in a drug store.', 'Seven of them, in bathing suits and then in sport clothes. The judges all agreed.', 'A drug-store girl is Miss Atlantic City. Every one of the judges chose her.'],
+        ['They say a local girl won it, on the pier.', 'Miss Atlantic City is chosen, I’m told. A girl with curls.', 'Somebody said she sold him his aspirin last week.'],
+        ['I heard she has signed for the pictures already.', 'They say the judges came to blows.', 'A man told me she’s a duchess, hiding behind the soda counter.'] ],
+        re:['I’ll bet they sell a deal of soda in that shop this week.', 'My niece is prettier. My niece was in a play.', 'Good for her. She was on her feet all summer, I expect.'] },
+      { id:'custard', on:'08-17 08-24', at:15, src:'paper', rec:'FUN-008', say:[
+        ['The report is in. The custard stands and the auction shops may stay.', 'Dancing, custard and auctions are to be let alone. It’s in {src}.', 'They looked over the whole Boardwalk and found nothing wrong with custard.'],
+        ['They say the clean-up is off, more or less.', 'The dancing is to be left alone, I’m told.', 'Somebody said the custard is safe.'],
+        ['I heard you need a permit now for two scoops.', 'They say they’ll close everything but the churches.', 'A man told me the auctions are moving out to sea, past the limit.'] ],
+        re:['A whole report, to find out that people like custard.', 'I’d have written it for half the price.', 'Good. I have my eye on a lamp at the auction.'] },
+      { id:'station', on:'08-21 08-28', at:10.2, src:'radio', rec:'TOP-010', say:[
+        ['One of the hotels has its own broadcasting station. The only one in America, they claim.', 'That hotel up the boards sends out on the wireless. From its own studio.', 'They broadcast right out of a hotel here. My sister hears it at home.'],
+        ['They say there’s a wireless station in one of the hotels.', 'You can hear the town on a set at home, I’m told.', 'Somebody said the hotel orchestra goes out on the wireless.'],
+        ['I heard they broadcast from the bottom of the swimming pool.', 'They say the wireless waves put the milk off.', 'A man told me they can hear us now. This. What we’re saying.'] ],
+        re:['So that’s what the wire on the roof is for.', 'Imagine the bill for the electric.', 'Be careful what you say in the elevator.'] },
+      { id:'gale', on:'08-24 08-25', at:9.6, src:'paper', rec:'STR-084', say:[
+        ['There’s a hurricane out at sea. That’s where this surf comes from.', 'A West Indian hurricane is going by, near two hundred miles off. Not coming in.', 'It’s a big storm, well out to sea, {src} says. We only get the waves.'],
+        ['They say there’s a storm out there somewhere. Look at the water.', 'It’s weather from the Indies, I’m told.', 'Somebody said it will miss us.'],
+        ['I heard it has taken Florida already.', 'They say it’ll be in the streets by supper.', 'A man told me to tie down my hat and my wife.'] ],
+        re:['It’s the quiet before I don’t care for.', 'Keep the children out of it. That’s no bathing sea.', 'Two hundred miles is nothing to a wave.'] },
+      { id:'seats', on:'08-28 08-31', at:11.6, src:'paper', rec:'TOP-009', say:[
+        ['Seats for the pageant parades, fifty cents to three dollars. It goes by the block.', 'Three dollars from Virginia to Michigan Avenue. Fifty cents down in Chelsea.', 'Five dollars buys you a seat for all three days of the pageant.'],
+        ['They say you have to pay to sit for the parades this year.', 'The cheap seats are down in Chelsea, I’m told.', 'Somebody said the good blocks are going fast.'],
+        ['I heard they’ll charge you for looking out of your own window.', 'They say it’s ten dollars, and standing is extra.', 'A man told me he has sold the same chair four times.'] ],
+        re:['Fifty cents! It’s a parade. It comes to you.', 'I’ll stand on a box. I have the box.', 'Get the end of the block. You see them twice.'] } ],
     '29':[
-      { id:'mon', at:7.4, src:'boys', rec:'TOP-019', crash:1, cry:['Extra! Stocks fall thirty-eight points! Read all about it!', 'Paper! Worst day on the Exchange! Paper!', 'Extra! Extra! Wall Street in panic!'], say:[
+      { id:'mon', on:'10-29', at:7.4, src:'boys', rec:'TOP-019', crash:1, cry:['Extra! Stocks fall thirty-eight points! Read all about it!', 'Paper! Worst day on the Exchange! Paper!', 'Extra! Extra! Wall Street in panic!'], say:[
         ['The market fell thirty-eight points yesterday. Thirty-eight. It’s in {src}.', 'Near thirteen per cent in one day, {src} says. The worst yet.', 'Yesterday was the worst day the Exchange ever had. I read it twice.'],
         ['They say stocks took another bad fall yesterday.', 'The market’s down again, I’m told. A long way down.', 'Somebody said yesterday was worse than Thursday.'],
         ['I heard the Exchange has shut its doors.', 'They say every stock is worth half what it was on Friday.', 'A man told me the banks close at noon. I am going to the bank.'] ],
         re:['Thirty-eight points. I stopped reading after that.', 'It will come back. It always comes back. Doesn’t it?', 'I told him in the summer. I told him.'] },
-      { id:'tape', at:10.4, src:'word', x:-900, rec:'TOP-018', crash:1, cry:['Ticker hours behind! Nobody knows the prices!', 'Extra! The tape can’t keep up! Extra!'], say:[
+      { id:'tape', on:'10-29', at:10.4, src:'word', x:-900, rec:'TOP-018', crash:1, cry:['Ticker hours behind! Nobody knows the prices!', 'Extra! The tape can’t keep up! Extra!'], say:[
         ['The ticker is running hours behind. A man doesn’t know what he’s worth.', 'On Thursday the tape ran hours late. Near thirteen million shares. Today is worse.', 'They read the prices off the tape and the prices are two hours old.'],
         ['They say the tape can’t keep up with the selling.', 'Nobody knows the real prices, I’m told. Not even the brokers.', 'The ticker’s behind again, somebody said.'],
         ['I heard the ticker broke down altogether.', 'They say the brokers have stopped answering the telephone.', 'A man told me they are making the prices up. Just making them up.'] ],
         re:['Two hours old! You could be ruined and not know till lunch.', 'I stood at the board an hour. I couldn’t look and I couldn’t leave.', 'My broker says hold. He would say hold.'] },
-      { id:'bank', at:12.0, src:'boys', rec:'(already in the game: the bankers’ meeting)', crash:1, cry:['Bankers meet to steady the market!', 'Extra! Big banks step in! Extra!'], say:[
+      { id:'bank', on:'10-29', at:12.0, src:'boys', rec:'(already in the game: the bankers’ meeting)', crash:1, cry:['Bankers meet to steady the market!', 'Extra! Big banks step in! Extra!'], say:[
         ['The bankers are meeting to steady the market. It’s in the noon paper.', 'The big banks put money in to hold it up, {src} says.', 'The bankers met again this morning. The paper is hopeful. The paper.'],
         ['They say the banks will buy and hold it up.', 'The bankers are doing something, I’m told.', 'Somebody said the big men have it in hand.'],
         ['I heard the bankers have fixed it. All over by supper.', 'They say the bankers sold first and met afterward.', 'A man told me the President is coming to Wall Street himself.'] ],
         re:['They held it up on Thursday. It didn’t hold.', 'When the bankers call a meeting, I count my change.', 'Thank heaven somebody is in charge.'] },
-      { id:'women', at:13.5, src:'paper', rec:'TOP-016', crash:1, say:[
+      { id:'women', on:'10-30', at:13.5, src:'paper', rec:'TOP-016', crash:1, say:[
         ['Women fainted at the brokers’ boards when their margins went, {src} says.', 'Thousands of women were in the market, the paper says. Teachers, stenographers, society.', 'Women of every class are wiped out, the paper has it. They sat before the boards all day.'],
         ['They say it’s the stenographers who are ruined, as much as the swells.', 'A good many women were in it, I’m told. More than you’d think.', 'Somebody said the ladies crowded the tickers like the men.'],
         ['I heard a society woman lost her house before lunch.', 'They say half the schoolteachers in Philadelphia are ruined.', 'A girl told me her whole office was in the same stock. The whole office.'] ],
         re:['My sister-in-law was in it. Nobody has asked her how deep.', 'Why shouldn’t a woman speculate? She can lose as well as a man.', 'A teacher’s savings. On margin. It doesn’t bear thinking of.'] },
-      { id:'close', at:15.6, src:'boys', rec:'TOP-019', crash:1, cry:['Extra! Sixteen million shares! Extra!', 'Extra! Stocks crash! Read all about it!', 'Biggest day of selling in history! Paper!'], say:[
+      { id:'close', on:'10-29', at:15.6, src:'boys', rec:'TOP-019', crash:1, cry:['Extra! Sixteen million shares! Extra!', 'Extra! Stocks crash! Read all about it!', 'Biggest day of selling in history! Paper!'], say:[
         ['Sixteen million shares today. Sixteen million.', 'Down another thirty points at the close. That is near a quarter gone in two days.', 'Fourteen billion dollars gone, {src} reckons. Billion, with a B.'],
         ['They say it’s the biggest day of selling there ever was.', 'It closed lower again, I’m told. Much lower.', 'Somebody said millions of shares went for whatever they would bring.'],
         ['Sixty million shares, a man told me.', 'I heard nothing was sold at all. No buyers at any price.', 'They say the Exchange will not open tomorrow. Or ever.'] ],
         re:['The paper calls it plain gambling. Investors, they called themselves.', 'Sixteen million. Who is left to sell?', 'I’m glad I never understood it well enough to buy any.', 'We have the most money in the world, and the most gamblers.'] },
-      { id:'wire', at:17.1, src:'radio', rec:'TOP-068', crash:1, say:[
+      { id:'wire', on:'10-29', at:17.1, src:'radio', rec:'TOP-068', crash:1, say:[
         ['The wireless gave the closing prices at five. I wish I had not listened.', 'They read the final prices over the radio at five. Then the usual programmes.', 'Closing prices on the wireless, and comedy at eleven, market or no market.'],
         ['They say the prices were on the radio. All of them bad.', 'There was a market report on the wireless, I’m told.', 'Somebody heard the close on a loud-speaker in a shop door.'],
         ['I heard the announcer wept on the air.', 'They say the radio has stopped giving the prices. Too dreadful.', 'A man told me the wireless said to stay away from the banks.'] ],
         re:['Stock prices, and then the comedians. What a world.', 'I shall listen to the comedy at eleven and think about it tomorrow.'] },
-      { id:'egg', at:19.0, src:'word', x:-2000, rec:'TOP-067', crash:1, say:[
+      { id:'egg', on:'10-30 10-31', at:19.0, src:'word', x:-2000, rec:'TOP-067', crash:1, say:[
         ['You see the show paper? “Wall St. Lays an Egg.” That’s the whole front page.', 'The theatre fellows have a headline for it: Wall Street lays an egg.', '“Wall St. Lays an Egg.” Trust show people to say it plain.'],
         ['Some paper says Wall Street laid an egg. An egg!', 'The show people are making jokes of it already, I’m told.', 'There is a headline going round the piers. Something about an egg.'],
         ['Somebody said Wall Street is selling eggs now. I didn’t follow it.', 'They say the theatres all close by Christmas.', 'I heard the actors lost more than the bankers.'] ],
-        re:['Laid an egg. Well, so it did.', 'Half the vaudeville bill was in the market. They’ll be doing two shows a day forever.'] } ],
+        re:['Laid an egg. Well, so it did.', 'Half the vaudeville bill was in the market. They’ll be doing two shows a day forever.'] },
+      { id:'play', on:'10-29 11-02', at:18.6, src:'word', x:2600, rec:'FUN-021', say:[
+        ['There’s a new play trying out here. “White Flame.” New York hasn’t seen it yet.', 'We get them first. If it dies here, it never sees New York.', '“White Flame,” at the playhouse. A new one. It opened Monday.'],
+        ['They say there’s a new play on, up the boards.', 'They try them out on us first, I’m told.', 'Somebody said the second act wants work.'],
+        ['I heard they’re rewriting it during the intervals.', 'They say the leading man is paid in ginger ale.', 'A man told me everybody dies. He may have meant the audience.'] ],
+        re:['A play! This week! Well, it’s warm in there.', 'I want something with a happy ending. I’m not fussy about the rest.', 'Half the house was empty. The other half was reading the stock page.'] },
+      { id:'up', on:'10-30', at:15.6, src:'boys', rec:'TOP-149', cry:['Extra! Stocks shoot up! Extra!', 'Market comes back! Twelve per cent! Paper!'], say:[
+        ['It came back! Up twenty-eight points. Twelve per cent in a day.', 'Stocks went up today nearly as fast as they came down. It’s in {src}.', 'Twenty-eight points up. I’ve been reading it over and over.'],
+        ['They say the market turned around.', 'Stocks are up again, I’m told. A long way up.', 'Somebody said it’s all over. The bad part.'],
+        ['I heard it has all come back. Every cent.', 'They say one rich man bought the whole Exchange this morning.', 'A man told me he doubled his money by lunch. He didn’t look it.'] ],
+        re:['It’s up twelve. It was down twelve twice. I can do that sum.', 'I told you. Didn’t I tell you? I told you.', 'I’ll believe it when my broker stops crying.'] },
+      { id:'gamble', on:'10-30 11-01', at:9.4, src:'paper', rec:'TOP-017', say:[
+        ['Plain gambling, {src} calls it. Buying on margin.', 'We have the most money in the world, and the most gamblers. It’s in {src}.', 'They like to call themselves investors. That’s what {src} says. I laughed.'],
+        ['They say buying on margin was only gambling all along.', 'The papers are scolding everybody, I’m told.', 'Somebody said it serves us right.'],
+        ['I heard they’re going to make it against the law to own a stock.', 'They say the preachers knew in August.', 'A man told me the horses are safer. He may have something there.'] ],
+        re:['Easy to say now. Where was he in September?', 'I was an investor on Monday. Now I’m a gambler.', 'At least at the track you get the fresh air.'] },
+      { id:'gain', on:'10-31', at:7.4, src:'boys', rec:'TOP-149', cry:['Paper! Stocks up twelve per cent! Paper!', 'Market gains back twenty-eight points! Read about it!'], say:[
+        ['Twelve per cent yesterday. The best news in {src} all week.', 'The market gained back twenty-eight points yesterday. That’s something.', 'It closed at two fifty-eight yesterday. It was two thirty on Tuesday.'],
+        ['They say yesterday was a good day, for once.', 'The worst is over, I’m told.', 'Somebody said to buy now. Somebody always does.'],
+        ['I heard the whole thing was a mistake in the adding.', 'They say it’ll be back where it was by Saturday.', 'A man told me he’s buying a yacht. On margin.'] ],
+        re:['One good day. I have one good tooth. It doesn’t help.', 'I’m not looking. Tell me at Christmas.', 'Now they’ll all go and do it again.'] },
+      { id:'colour', on:'10-31 11-03', at:13.2, src:'paper', rec:'FUN-020 TOP-136', say:[
+        ['“Gold Diggers of Broadway” is on. Talking, singing, and every bit of it in colour.', 'Seven picture houses open, {src} says. And one of them has a picture in colours.', 'There are seven pictures in town, and a stage play. Take your pick.'],
+        ['They say there’s a picture in colour on.', 'All the pictures talk now, I’m told. All of them.', 'Somebody said the girl in it is a scream.'],
+        ['I heard the pictures are free this week. On account of everything.', 'They say the next ones will smell, too.', 'A man told me the talking is a fellow behind the screen.'] ],
+        re:['A show about girls after rich men. They’re a week late.', 'Two hours without a ticker. I’ll take it.', 'I liked them better when they kept quiet.'] },
+      { id:'light', on:'10-31 11-04', at:18, src:'word', x:7060, rec:'FUN-019 STR-006', say:[
+        ['The new fountain does seventy-two colours. They only lit it the other Monday.', 'A fountain of light, in the park. Thirty feet, the jets go up.', 'It’s fifty years since the electric lamp. That’s what the fountain is for.'],
+        ['They say the fountain changes colour all night.', 'There’s a new fountain in the park, I’m told. Electric.', 'Somebody said it cost twenty-five thousand dollars.'],
+        ['I heard you get a shock if you drink from it.', 'They say it runs off the tide.', 'A man told me they’ll have to pawn it.'] ],
+        re:['Seventy-two colours, and I’m blue.', 'It’s free to look at. That’s my price this week.', 'Fifty years ago it was candles. Some of us are back to candles.'] },
+      { id:'shut', on:'11-01', at:7.5, src:'boys', rec:'TOP-150', cry:['Exchange shut today and tomorrow! Paper!', 'No trading till Monday! Read about it!'], say:[
+        ['The Exchange is closed, today and tomorrow. To catch up, {src} says.', 'No trading till Monday. The clerks can’t keep up with the paper.', 'They’ve shut it for two days, to count up what happened.'],
+        ['They say the Exchange is shut.', 'No prices today, I’m told. None at all.', 'Somebody said they’re only doing the books.'],
+        ['I heard it’s shut for good.', 'They say they’ve lost the books and are starting over.', 'A man told me they’re counting it by hand. On their fingers.'] ],
+        re:['Closed! I could kiss the man.', 'I went and looked at the board anyway. It was blank. I felt better.', 'You can’t lose money on a day like this. It’s a novelty.'] },
+      { id:'wait', on:'11-02 11-03', at:8.5, src:'paper', rec:'TOP-150', say:[
+        ['The Exchange doesn’t open again till Monday, {src} says.', 'Still shut. Monday they open again, and we’ll see.', 'They’re still catching up on the paper work. Monday, they open.'],
+        ['They say Monday will tell.', 'It opens again on Monday, I’m told.', 'Somebody said the clerks haven’t been home.'],
+        ['I heard they won’t open till the New Year.', 'They say Monday will be the worst yet. Or the best.', 'A man told me it’s been sold. The Exchange. The building and all.'] ],
+        re:['I dread Monday. I’ve always dreaded Monday, but this one!', 'Two days’ peace. Let’s not talk about it. What did you hear?', 'If they never opened it again, would anybody miss it?'] },
+      { id:'skirts', on:'11-02 11-04', at:10.6, src:'paper', rec:'CLO-030 CLO-027', say:[
+        ['Skirts are longer, everywhere. And to the floor in the evening, {src} says.', 'Longer skirts and a higher waist. I shall have to buy everything.', 'Choose the modest new lines, {src} says, and not the exaggerated ones.'],
+        ['They say the short skirt is finished.', 'It’s all flares and bows now, I’m told.', 'Somebody said the waist has come back.'],
+        ['I heard the knee is to be against the law.', 'They say Paris did it to sell cloth.', 'A man told me when stocks fall, skirts fall. He had a chart.'] ],
+        re:['Just when nobody can afford the extra yard.', 'I’ll let down the hem and say nothing.', 'My mother never raised hers. She’s in fashion.'] },
+      { id:'series', on:'11-03', at:11, src:'word', x:1400, rec:'TOP-130 TOP-131', say:[
+        ['They’re playing the Series over again, on that bench. Inning by inning.', 'Ten runs in one inning! They’ll be telling that one when I’m dead.', 'Three weeks since the Athletics won it, and nobody’s talked of anything nicer.'],
+        ['They say there’s a fellow on the boards who was at the last game.', 'Philadelphia won it in the ninth, I’m told.', 'Somebody said the sun got in the man’s eyes.'],
+        ['I heard the Athletics are being sold to pay for stocks.', 'They say Chicago wants it played over.', 'A man told me he hit the last one himself.'] ],
+        re:['Down eight to nothing, and they won it. Somebody tell Wall Street.', 'It’s the only thing in this town that finished up.', 'I’d give a lot to hear that ninth inning again.'] },
+      { id:'open', on:'11-04', at:9.9, src:'boys', rec:'TOP-150', cry:['Exchange opens again today! Paper!', 'Wall Street opens this morning! Extra!'], say:[
+        ['It opens again this morning. The Exchange. Hold on to something.', 'They’re trading again today, {src} says. First time since Thursday.', 'This is the day. They open the doors and we find out.'],
+        ['They say it’s open again.', 'The Exchange is trading, I’m told. I didn’t ask how it’s doing.', 'Somebody said it opened lower.'],
+        ['I heard they opened the doors and nobody came.', 'They say it’s all going to be on the level from now on.', 'A man told me he’s selling umbrellas instead.'] ],
+        re:['I was better off when it was shut.', 'Don’t tell me. No, tell me. No, don’t.', 'I said I wouldn’t look. I’ve looked twice.'] },
+      { id:'eat', on:'11-04', at:12.4, src:'word', x:2600, rec:'FUN-023', say:[
+        ['They want to build a restaurant on the beachfront for four thousand people.', 'Four thousand seats, on the front, and ready by April. Now!', 'There’s a bandleader behind it. Four thousand people at dinner, all at once.'],
+        ['They say there’s to be a giant restaurant.', 'Somebody still has money to build with, I’m told.', 'Somebody said it’ll be ready in the spring.'],
+        ['I heard it’s to go out over the water, on wheels.', 'They say it’s for feeding the brokers.', 'A man told me it’s one long table.'] ],
+        re:['Four thousand! Who’s going to pay the check?', 'That’s what I like. A man who hasn’t read the paper.', 'I’d be glad of one seat at it.'] },
+      { id:'roads', on:'11-04', at:17.5, src:'word', x:2600, rec:'FUN-021', say:[
+        ['A new play opens tonight. “Cross Roads.” New York hasn’t seen it.', 'Last week’s play is gone and there’s another tonight. “Cross Roads.”', '“Cross Roads” opens tonight at the playhouse. They try it on us first.'],
+        ['They say there’s an opening tonight.', 'A new piece at the playhouse, I’m told.', 'Somebody said the girl in it is very good.'],
+        ['I heard the author’s hiding in the balcony.', 'They say it closes tomorrow.', 'A man told me it’s about traffic.'] ],
+        re:['I’ll go. It’s cheaper than thinking.', 'They open them and they close them. Like banks.', 'New York will only spoil it.'] } ],
     '89':[
+      { id:'buses', at:9.2, src:'word', x:1400, rec:'FUN-056', say:[
+        ['Thirteen hundred buses a day. A day! I counted about nine hundred on my corner.', 'Thirty-three million people a year come here. The buses never stop.', 'There’s maybe thirty-five thousand of us live here. And thirteen hundred buses.'],
+        ['They say there’s more buses than parking spaces.', 'It’s the most visited place in the country, I heard.', 'Somebody said they’re moving the buses off Pacific.'],
+        ['I heard one bus has been circling since Friday.', 'They say the buses sleep in Brigantine.', 'A guy told me two of them got married.'] ],
+        re:['You can taste it. That’s diesel.', 'They come in, they lose, they go home. Like the tide.', 'Somebody ought to put slots on the buses. Forget I said that.'] },
+      { id:'dark', at:11.4, src:'word', x:-2000, rec:'CEN-030', say:[
+        ['That casino down there’s been dark since May. The state wouldn’t renew it.', 'First one ever to lose its license. It couldn’t pay its bills.', 'They had somebody running it for them till the end. Then the lights went off.'],
+        ['They say one of the casinos went under.', 'It’s closed for good, I heard. The gambling part.', 'Somebody said a thousand people got their notice.'],
+        ['I heard there’s still a guy in there at a slot machine.', 'They say they forgot to turn off one roulette wheel.', 'A guy told me you can buy the carpet.'] ],
+        re:['How do you go broke with the house’s odds?', 'My cousin dealt there. Now he’s dealing somewhere else. That’s how it goes.', 'It’s one down. Everybody thinks there’s no bottom to this.'] },
+      { id:'hourly', at:13.2, src:'paper', rec:'CEN-057 CEN-026', say:[
+        ['It’s been three thirty-five an hour since 1981. Eight years!', 'Close to forty thousand people work in those casinos. That’s more than live here.', 'They’re fighting about the minimum wage again, {src} says.'],
+        ['They say the minimum’s going up.', 'It hasn’t moved in eight years, I heard.', 'Somebody said don’t hold your breath.'],
+        ['I heard they’re going to pay everybody in chips.', 'They say the robots are cheaper.', 'A guy told me he makes more finding quarters.'] ],
+        re:['Three thirty-five. The hot dog’s two and a half.', 'I work two jobs, and I’m tired in both of them.', 'It’s the tips. It’s always the tips.'] },
+      { id:'shows', at:15.6, src:'word', x:3000, rec:'FUN-064 FUN-063', say:[
+        ['There’s a matinee inside. That’s to give the bus people something to do.', 'They’ve got a show at three. You get a coupon for it, with the roll of quarters.', 'There’s a singer in the lounge from noon on. He’s good. Nobody looks up.'],
+        ['They say the afternoon show’s free if you came on the bus.', 'There’s a comic in there, I heard. An old-timer.', 'Somebody said Sinatra’s kid is in town.'],
+        ['I heard the comic’s been doing the same show since 1961.', 'They say the singer’s a dealer on his break.', 'A guy told me they lock the doors till you laugh.'] ],
+        re:['I had the buffet. That was the show.', 'My mother-in-law got called up on stage. We’re never going to hear the end of it.', 'He sang “My Way.” They all sing “My Way.”'] },
+      { id:'organ', at:11.8, src:'word', x:-4350, rec:'TRN-052', say:[
+        ['There’s a pipe organ in the Hall as big as a house. Nobody’s played it in years.', 'It’s supposed to be the biggest in the world. It just sits there.', 'They run boxing and trade shows in front of it. Not a note.'],
+        ['They say there’s some huge organ in the Hall.', 'It’s broken, I heard. Water got in.', 'Somebody said it’d cost millions to fix.'],
+        ['I heard it plays by itself at night.', 'They say pigeons run it.', 'A guy told me they sold the pipes for plumbing.'] ],
+        re:['Biggest in the world, and it’s behind a hot dog stand.', 'My grandmother heard it. She said you felt it in your teeth.', 'This town’s got a lot of things like that. Big, and off.'] },
+      { id:'hit1', on:'07-01 07-07', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“Baby Don’t Forget My Number” is number one. They just played it. Again.', 'The new number one’s “Baby Don’t Forget My Number.” My kid called it in May.', 'It’s those two with the braids at number one, {src} says.'],
+        ['They say it’s a new number one this week.', 'Some dance song is on top, I heard.', 'Somebody said it’s the same two guys as the last one.'],
+        ['I heard they don’t even do their own singing. Come on.', 'They say the number’s real and you can call it.', 'A guy told me they’re from Hoboken.'] ],
+        re:['I don’t know the words, and I know all the words.', 'Every car on Pacific Avenue has it on.', 'My number? I can’t remember my own zip code.'] },
+      { id:'hit2', on:'07-08 07-14', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“Good Thing” went to number one. With the piano in it.', 'Number one this week is “Good Thing.” You can’t sit still to it.', 'It’s an English band on top this week, {src} says. “Good Thing.”'],
+        ['They say there’s a new number one.', 'The one with the piano’s on top, I heard.', 'Somebody said it’s from a movie.'],
+        ['I heard it’s fifty years old and they only just found it.', 'They say the singer’s eighteen and lives in Margate.', 'A guy told me he wrote it. In a diner.'] ],
+        re:['Finally, something you can dance to with your shoes on.', 'My mother likes it. So that’s the end of it for my daughter.', 'One week. That’s all they ever get.'] },
+      { id:'hit3', on:'07-15 07-21', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“If You Don’t Know Me by Now” is number one. The new one, not the old one.', 'That’s a Philly song at number one, and an English guy singing it.', 'Number one this week: “If You Don’t Know Me by Now.” I danced to the first one.'],
+        ['They say an old song’s number one again.', 'It’s a slow one on top, I heard.', 'Somebody said the first one was better. Somebody always does.'],
+        ['I heard he learned it off a cab driver.', 'They say it’s about a guy’s dentist.', 'A girl told me they played it at three weddings in one day. Same hotel.'] ],
+        re:['I got married to that song. The other one. The first one.', 'He’s got red hair and he sings like that. Go figure.', 'Philly did it first. Philly did it better.'] },
+      { id:'hit4', on:'07-22 08-04', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“Toy Soldiers” is number one. The one with the kids singing on it.', 'Number one this week is “Toy Soldiers.” My daughter cried. She’s nine.', 'She’s twenty years old and she’s got the number one song in the country.'],
+        ['They say there’s a girl at number one now.', 'The sad one with the children is on top, I heard.', 'Somebody said it’s sadder than it sounds, if you listen.'],
+        ['I heard it’s about actual soldiers.', 'They say it’s the fifth time it’s been out.', 'A kid told me if you play it backwards it’s the lottery.'] ],
+        re:['It’s a little dark for the beach.', 'I can’t get it out of my head. I’ve tried other songs.', 'My girls do the whole dance. In my good shoes.'] },
+      { id:'hit5', on:'08-05 08-11', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“Batdance” is number one. It’s not even a song. It’s half a movie.', 'Prince is number one with the Batman thing, {src} says.', 'The bat’s on the shirts, it’s on the cups, and now it’s on top of the radio.'],
+        ['They say the Batman song’s on top now.', 'Prince is number one again, I heard.', 'Somebody said he isn’t even in the movie.'],
+        ['I heard he recorded it in the car. The actual car.', 'They say there’s a version that’s an hour long.', 'A kid told me Batman’s real and lives in Ventnor.'] ],
+        re:['What do you do to it? I tried. I hurt my neck.', 'Enough with the bat.', 'I like him in purple.'] },
+      { id:'hit6', on:'08-12 08-25', at:17, src:'radio', rec:'TOP-056', say:[
+        ['“Right Here Waiting” is number one. It’s just him and a piano.', 'The slow one knocked the bat off the top, {src} says.', 'Number one this week is “Right Here Waiting.” Every couple out here slowed down.'],
+        ['They say it’s a slow song at number one.', 'He wrote it for his girlfriend, I heard.', 'Somebody said the Batman thing’s finished.'],
+        ['I heard she never wrote back.', 'They say he’s waiting right here. On this boardwalk.', 'A girl told me it’s about a bus.'] ],
+        re:['One more time, and I’m going to cry or throw something.', 'My wife looked at me like I should have written it.', 'Good. A song with a tune in it.'] },
       { id:'beach', at:8.0, src:'paper', rec:'TOP-050 TOP-051', say:[
         ['Under four miles of beach closed this year, {src} says. Last year it was seventy.', 'The water’s clean this summer. The paper has the numbers.', 'They traced last year’s garbage to a landfill in New York. This year it’s clean.'],
         ['They say the needles are gone from the beaches this summer.', 'The water’s supposed to be okay this year.', 'Somebody said the beach is fine now. Mostly.'],
         ['I heard a needle washed up at the inlet this morning. Don’t go in.', 'They say they closed the whole shore again.', 'A guy told me it’s clean because they dump it further out.'] ],
         re:['Last summer cost the shore a billion dollars. A billion.', 'I’m still not putting my head under.', 'Clean, he says. I’ll watch you go first.'] },
-      { id:'mayor', at:9.5, src:'tv', rec:'TOP-021 TOP-037 TOP-046', say:[
+      { id:'mayor', on:'07-27', at:9.5, src:'tv', rec:'TOP-021 TOP-037 TOP-046', say:[
         ['They arrested the mayor this morning. And thirteen others. It’s on {src}.', 'Fourteen arrests. The mayor, the council president. Seven months they were watching.', 'The mayor’s been charged. Influence peddling, the state says. It’s all over {src}.'],
         ['They say the mayor got arrested.', 'Something big at City Hall this morning. Arrests.', 'Somebody said the state came for half the council.'],
         ['I heard they arrested the whole council. Every one.', 'They say the state is taking over the city by Friday.', 'A guy told me they closed City Hall and changed the locks.'] ],
         re:['Charged isn’t convicted. Let’s see what sticks.', 'They ought to bring in managers and run it like a business.', 'The state says the casinos had nothing to do with it. Nothing at all.', 'Laughingstock of the country. Again.'] },
-      { id:'casino', at:11.0, src:'tv', rec:'TOP-020 FUN-046', say:[
+      { id:'casino', on:'07-01 07-17', at:11.0, src:'tv', rec:'TOP-020 FUN-046', say:[
         ['The Commission wouldn’t renew a casino’s licence. First one ever to go under.', 'One of the casinos is closing its floor. First time that’s happened here.', 'A casino failed. Too small, on three levels, {src} says. Nobody could find the tables.'],
         ['They say one of the casinos is going under.', 'A casino’s in trouble with the Commission, I heard.', 'Somebody said a casino lost its licence. Can they do that?'],
         ['I heard three casinos are closing by Labor Day.', 'They say that New York developer is buying all of them.', 'A dealer told me nobody on the Boardwalk is making money. Nobody.'] ],
@@ -110,26 +331,76 @@
         ['They say that New York developer borrowed the whole thing.', 'The new one’s costing more than anybody planned, I heard.', 'Somebody said it’s the biggest casino in the world. Or will be.'],
         ['I heard it’s a billion over and it’ll never open.', 'They say the domes are solid gold.', 'A guy told me a TV game-show man owns half of it.'] ],
         re:['Fourteen per cent! I wouldn’t pay that on a used car.', 'Look at it, though. You have to admit, look at it.', 'Who’s going to fill it? Us?'] },
-      { id:'rose', at:15.0, src:'tv', rec:'TOP-057', say:[
+      { id:'rose', on:'08-24 08-26', at:15.0, src:'tv', rec:'TOP-057', say:[
         ['Pete Rose is out of baseball. For good. It’s on {src} right now.', 'Rose took the ban. Permanent. They say he bet on ball games.', 'Baseball’s put Pete Rose on the ineligible list. I just saw it.'],
         ['They say Rose is finished in baseball.', 'Something about Pete Rose and betting, I heard.', 'Somebody said they threw Rose out.'],
         ['I heard he’s banned for a year. Maybe two.', 'They say he’s going to manage in Japan.', 'A guy told me it’s only till Christmas.'] ],
         re:['Banned for betting. And look where we’re standing.', 'All those seasons. Doesn’t matter now.', 'He should’ve stuck to the horses.'] },
-      { id:'song', at:17.0, src:'radio', rec:'TOP-056', say:[
+      { id:'song', on:'08-26 08-31', at:17.0, src:'radio', rec:'TOP-056', say:[
         ['“Right Here Waiting” is number one again. Third week.', 'The radio says “Batdance” got knocked off the top. By a slow one.', 'Number one this week: “Right Here Waiting.” They just played it. Again.'],
         ['They say that slow one is still number one.', 'It’s the same song at the top again, I heard.', 'Somebody said the Batman song isn’t number one any more.'],
         ['I heard it’s been number one all year.', 'They say the radio only owns three records.', 'A kid told me it’s last year’s song with new words.'] ],
         re:['I liked “Toy Soldiers” better.', 'If I hear it one more time on this boardwalk.', 'My daughter plays it till the tape wears out.'] },
-      { id:'bout', at:18.6, src:'word', x:-4350, rec:'TOP-048 FUN-060 FUN-065', say:[
+      { id:'bout', on:'07-21', at:18.6, src:'word', x:-4350, rec:'TOP-048 FUN-060 FUN-065', say:[
         ['Tyson fights at the Hall tonight. The challenger’s from Absecon, right up the road.', 'Title fight tonight. Eleven million for the champ, they say.', 'Tyson and Williams at Convention Hall tonight. A local guy, the challenger.'],
         ['They say there’s a big fight at the Hall tonight.', 'Tyson’s in town, I heard.', 'Somebody said the fight’s sold out.'],
         ['I heard the fight is off. He hurt his hand.', 'They say tickets are going for a thousand dollars.', 'A guy told me the local kid is going to win it. He had a feeling.'] ],
         re:['I’m rooting for the Absecon guy. Somebody has to.', 'Twenty thousand came for the one last summer.', 'Don’t blink, that’s my advice.'] },
-      { id:'fight', at:22.4, src:'word', x:-4350, rec:'TOP-048 FUN-060', say:[
+      { id:'fight', on:'07-21', at:22.4, src:'word', x:-4350, rec:'TOP-048 FUN-060', say:[
         ['Ninety-three seconds. The referee stopped it in the first round.', 'It’s over. Tyson, in the first. A minute and a half.', 'Ninety-three seconds! They hadn’t finished sitting down.'],
         ['They say the fight was over before people found their seats.', 'Tyson won quick, I heard.', 'Somebody said it didn’t last two minutes.'],
         ['I heard it went the full twelve rounds.', 'They say the local guy won.', 'A guy told me there’s a rematch tomorrow night. Same place.'] ],
-        re:['A lot of people think he stopped it too soon.', 'The TV people had to put on a comedy to fill the hour.', 'A million six for ninety-three seconds. I’d take that.'] } ],
+        re:['A lot of people think he stopped it too soon.', 'The TV people had to put on a comedy to fill the hour.', 'A million six for ninety-three seconds. I’d take that.'] },
+      { id:'gas', on:'07-01 07-31', at:8.4, src:'word', x:600, rec:'CEN-058', say:[
+        ['A dollar nine a gallon. It was a dollar eleven last month.', 'Gas went down two cents. Two! Let’s all drive to Florida.', 'About a dollar and a dime for regular, all over.'],
+        ['They say gas is coming down.', 'It’s cheaper than June, I heard.', 'Somebody said fill up on the mainland.'],
+        ['I heard it’s going to two dollars by Christmas.', 'They say there’s a shortage and nobody’s telling us.', 'A guy told me he runs his on cooking oil.'] ],
+        re:['Forty miles of traffic. I burned it sitting still.', 'I remember when it was thirty cents. So does my car.', 'Two cents. Don’t spend it all in one place.'] },
+      { id:'train', on:'07-01 07-31', at:9.9, src:'word', x:-2000, rec:'TRN-037 TRN-038', say:[
+        ['The train’s running again. Since May. First one in seven years.', 'You can come down by train again. New station and everything.', 'They call it the gamblers’ train. New York, Philly, Washington, right down here.'],
+        ['They say there’s a train again.', 'You don’t have to take the bus any more, I heard.', 'Somebody said the station’s brand new.'],
+        ['I heard there’s slots on the train.', 'They say it only runs one way. You lose your ticket home.', 'A guy told me it does two hundred miles an hour.'] ],
+        re:['The bus gives you coins. Does the train give you coins?', 'Seven years without a train. A whole city.', 'I’d still hit traffic. I don’t know how, but I would.'] },
+      { id:'race', on:'07-03 07-14', at:10.8, src:'paper', rec:'TOP-022', say:[
+        ['It’s two congressmen running for governor. November.', 'A judge from here quit the bench to run one of the campaigns. It’s in {src}.', 'Our own senator came in fourth in the primary. Fourth!'],
+        ['They say the governor’s race is getting ugly.', 'Some judge quit to go into politics, I heard.', 'Somebody said it’s all going to be about taxes.'],
+        ['I heard they’re both from out of state.', 'They say whoever loses gets Atlantic City.', 'A guy told me they’re going to settle it at the tables.'] ],
+        re:['I’ll vote for whoever fixes the road in.', 'November. I can’t think about November in this heat.', 'They all come down here once, get a picture, and go home.'] },
+      { id:'weighin', on:'07-18 07-20', at:12, src:'word', x:-4350, rec:'TOP-048 FUN-060', say:[
+        ['Tyson, Friday night, at the Hall. The other guy grew up down the road in Absecon.', 'It’s the heavyweight title Friday. Eleven million for the champ.', 'Championship fight on Friday. You can’t get a room in this town.'],
+        ['They say Tyson’s in town already.', 'There’s a big fight this week, I heard.', 'Somebody saw him running on the beach. At five in the morning.'],
+        ['I heard Friday’s off. Nobody’ll fight him.', 'They say a ticket’s the price of a car.', 'A guy told me he shook his hand and it still hurts.'] ],
+        re:['I give the Absecon guy two rounds. I’m being nice.', 'You won’t get a parking space till Sunday.', 'I’ll watch it at my brother-in-law’s. He steals the cable.'] },
+      { id:'round', on:'07-22 07-23', at:8, src:'paper', rec:'FUN-060', say:[
+        ['Ninety-three seconds, {src} says. I’ve waited longer for a light.', 'Eleven million for the champ. That’s over a hundred thousand a second.', 'A lot of people think the referee stopped it too soon. It’s in {src}.'],
+        ['They say it was over in a round.', 'Short fight last night, I heard.', 'Somebody said people were still buying popcorn.'],
+        ['I heard they’re giving the money back.', 'They say he never threw a punch. He just looked at him.', 'A guy told me it was two fights and we only saw the one.'] ],
+        re:['I paid for the parking longer than that.', 'The casinos like a short one. Everybody’s back at the tables by eleven.', 'He got up, though. The Absecon guy. He got up.'] },
+      { id:'carts', on:'07-28 08-04', at:8.6, src:'paper', rec:'TOP-037 TOP-038', say:[
+        ['They wanted a piece of the electric carts on the Boardwalk, {src} says. The carts!', 'Seven months the state was on it, {src} says. Right under their noses.', 'It sets us back ten years, somebody told {src}. I’d have said twenty.'],
+        ['They say there’s more arrests coming.', 'It was about the Boardwalk carts, I heard. Some of it.', 'Somebody said nobody’s running City Hall.'],
+        ['I heard they found the money in a freezer.', 'They say the state already changed the locks.', 'A guy told me the casinos are going to run the city now. Officially.'] ],
+        re:['Innocent till proven. But boy. Fourteen.', 'I worked for the city. I’m not surprised, I’m tired.', 'And the street lights on my block are still out.'] },
+      { id:'stars', on:'08-02 08-03', at:16, src:'word', x:3000, rec:'FUN-054', say:[
+        ['Rod Stewart’s playing outdoors here. Under the stars. August third.', 'They put up a grandstand and got Rod Stewart. A casino did that.', 'Ringo Starr’s got a band out this summer, and it’s playing that same grandstand.'],
+        ['They say there’s a rock concert at one of the casinos.', 'Rod Stewart’s in town, I heard.', 'Somebody said you can hear it from the beach for free.'],
+        ['I heard the Beatles are getting back together here.', 'They say he’s playing till sunrise.', 'A girl told me he winked at her in the elevator.'] ],
+        re:['It used to be Sinatra or nothing.', 'I saw him in seventy-five. One of us has aged.', 'I’ll sit on the sand and listen. Best seat there is.'] },
+      { id:'bus', at:10.3, src:'word', x:3000, rec:'FUN-047', say:[
+        ['Eighteen bucks for the bus, and they hand you fifteen back in coins.', 'You get fifteen in coins and a five-dollar coupon. The bus is eighteen. Do the math.', 'The trip costs nothing, if you don’t play. Nobody doesn’t play.'],
+        ['They say you make money just riding the bus down.', 'One of the casinos gives it all back, I heard.', 'Somebody said there’s a coupon for next time.'],
+        ['I heard if you stay on the bus they pay you double.', 'They say they’re stopping the coins Monday.', 'A guy told me his mother’s up nine dollars. Since 1984.'] ],
+        re:['Free. It’s the most expensive free there is.', 'She comes down twice a week. For the air, she says.', 'They get it back by lunchtime.'] },
+      { id:'cups', at:14.4, src:'word', x:3000, rec:'FUN-051', say:[
+        ['Look at their hands. Black from the coins. They’ve been in there since nine.', 'They stand there with a plastic cup of coins, hour after hour, pulling that handle.', 'A woman in there eats lunch out of her purse so she won’t lose her machine.'],
+        ['They say you can tell a slot player by the fingers.', 'Nobody leaves a machine that’s due, I heard.', 'Somebody said there’s no clocks in there. I looked. There aren’t.'],
+        ['I heard one paid off a million at breakfast.', 'They say they pump something in the air.', 'A guy told me it pays better if you kick it.'] ],
+        re:['Twos and tens, twos and tens. And then nothing.', 'It’s a job. Only you pay them.', 'My aunt has a favorite. She calls it Harold.'] },
+      { id:'sharks', at:12.8, src:'word', x:600, rec:'FUN-048', say:[
+        ['Baby sharks in glass jars. Next door to a purse that costs a month’s rent.', 'I bought a mug I can’t show my mother. Four stores had it.', 'Plastic beads, dirty mugs, a shark in a jar. The Boardwalk’s still the Boardwalk.'],
+        ['They say the casinos have their own fancy stores.', 'There’s a guy selling sharks in jars, I heard.', 'Somebody said everything’s two for five by dinnertime.'],
+        ['I heard one of the sharks woke up.', 'They say the fudge is from last summer.', 'A guy told me the beads come from a wreck. They come from a truck.'] ],
+        re:['Who buys a shark? Then I bought a shark.', 'My kid wants the big one. It doesn’t fit in the car.', 'Gold faucets inside, and out here three T-shirts for ten.'] } ],
     'nw':[
       { id:'wage', at:7.5, src:'phone', rec:'TOP-033', say:[
         ['Minimum wage went to fifteen ninety-two. Since January.', 'Fifteen ninety-two an hour now. Fifteen twenty-three if you’re seasonal.', 'The minimum went up forty-three cents. I looked it up.'],
@@ -146,12 +417,12 @@
         ['They say they’re banning smoking in the casinos. Or not. Again.', 'Something about a smoking bill, I saw.', 'Somebody said the smoking fight is back.'],
         ['I heard smoking’s banned on the whole island from Monday.', 'They say the dealers are walking out over it.', 'Someone posted that vaping counts double. That can’t be right.'] ],
         re:['Every other workplace in the state. But not the dealers.', 'They say it’ll cost jobs. They always say that.', 'Twenty years of “next session”.'] },
-      { id:'pageant', at:13.0, src:'phone', rec:'TOP-062', say:[
+      { id:'pageant', on:'08-14 08-31', at:13.0, src:'phone', rec:'TOP-062', say:[
         ['The pageant’s in Florida this year. West Palm Beach.', 'The pageant hasn’t been at the Hall since 2019. Now it’s a thousand miles away.', 'End of August, in West Palm Beach. It started right here on these boards.'],
         ['They say the pageant’s not coming back.', 'The pageant moved, I read. South somewhere.', 'Somebody said the pageant’s in Florida now.'],
         ['I heard they sold the pageant to a casino in Nevada.', 'They say it’s cancelled for good.', 'Someone posted it’s coming back next year. I’ll believe it when I see it.'] ],
         re:['My grandmother watched the parade from a rolling chair.', 'It left before. It came back before.', 'There she goes.'] },
-      { id:'air', at:15.0, src:'phone', rec:'TOP-071 FUN-079', say:[
+      { id:'air', on:'07-01 07-12', at:15.0, src:'phone', rec:'TOP-071 FUN-079', say:[
         ['The airshow’s back. Over the beach, free, noon to three.', 'They brought the airshow back as a festival. You watch from the boards.', 'The old airshow got cancelled. This one’s the new one. Still free.'],
         ['They say there’ll be planes over the beach again.', 'Some kind of airshow’s coming back, I saw.', 'Somebody said the jets are flying again this year.'],
         ['I heard they’re charging fifty dollars to stand on the beach.', 'They say it’s drones now. No pilots.', 'Someone posted the whole thing’s moved to the bay side.'] ],
@@ -165,7 +436,37 @@
         ['Beach closes at ten. The patrol went off at six.', 'Ten o’clock and you’re off the sand. And no sleeping under the boards.', 'The beach is six to ten. It says so on the sign and on the app.'],
         ['They say you can’t be on the beach after ten.', 'The beach closes at night now, I read.', 'Somebody said they ticket you under the Boardwalk.'],
         ['I heard they lock the beach. With what, I don’t know.', 'They say it’s a thousand-dollar fine.', 'Someone posted the beach is closed all week. It’s right there.'] ],
-        re:['It used to be you slept on the sand all night in August.', 'No guard after six. Remember that.'] } ] };
+        re:['It used to be you slept on the sand all night in August.', 'No guard after six. Remember that.'] },
+      { id:'heat', on:'07-04 07-05', at:9, src:'phone', rec:'STR-070', say:[
+        ['Ninety-nine on Friday. Hottest day of the year, {src} says.', 'It never got under seventy-eight all night. I slept on the bathroom tile.', 'High nineties for the Fourth. On a beach. With everybody.'],
+        ['They say it’s a hundred in the shade somewhere.', 'It’s a record or something, I saw.', 'Somebody said drink water. I’m drinking something.'],
+        ['I heard they’re shutting off the power at noon.', 'They say you can fry an egg on the boards. People are trying.', 'Someone posted it’s a hundred and fifteen. Where, in a pizza oven?'] ],
+        re:['The beach is free. The shade isn’t.', 'I’ve sweated through two shirts and it’s still morning.', 'In February you’ll be asking where it went.'] },
+      { id:'planks', at:8.6, src:'word', x:600, rec:'STR-050', say:[
+        ['They’re replacing the boards, section by section. Six million for one stretch.', 'That piece was over a hundred years old. They’re finally doing it.', 'There’s new ramps going in that can hold a truck.'],
+        ['They say they’re rebuilding the whole Boardwalk.', 'Some of these boards are a hundred years old, I read.', 'Somebody said there’s millions more coming for it.'],
+        ['I heard they’re paving it.', 'They say it’s all going to be plastic.', 'Someone posted they’re selling the old boards. Fifty bucks each.'] ],
+        re:['I tripped on the old one for years. I’ll miss it.', 'Six million, and it still squeaks. Good.', 'My grandfather laid boards here. These exact ones, probably.'] },
+      { id:'organ', at:11.4, src:'word', x:-4350, rec:'FUN-073', say:[
+        ['Free organ concert at noon, in the Hall. Weekdays, all summer.', 'Biggest musical instrument on earth, they call it. And it’s free at noon.', 'Half an hour, at noon. You feel it in your ribs.'],
+        ['They say there’s a giant organ in the Hall.', 'Something free at noon, I saw a sign.', 'Somebody said it’s been in there since 1929.'],
+        ['I heard it’s so loud they only play half of it.', 'They say there’s a guy who lives inside it.', 'Someone posted that it set off car alarms in Margate.'] ],
+        re:['Free, and air-conditioned. I’m in.', 'It’s older than anybody here, and it still shows up for work.', 'My phone couldn’t record it. The sound just broke.'] },
+      { id:'engine', at:13.6, src:'word', x:-900, rec:'TRN-067', say:[
+        ['They built a fire engine just for the Boardwalk. A light one.', 'A regular fire truck’s too heavy for the boards. So they got a little one.', 'It does the boards, the piers and the beach. Since January.'],
+        ['They say there’s a tiny fire truck now.', 'The boards can’t hold a real engine, I read.', 'Somebody said it’s just for up here.'],
+        ['I heard a fire truck fell through the boards.', 'They say it runs on a battery and lasts ten minutes.', 'Someone posted you can rent it for parties.'] ],
+        re:['It’s adorable. I hope it works.', 'A hundred years of wooden boards, and they just thought of it.', 'Let’s not find out.'] },
+      { id:'keys', at:17.2, src:'phone', rec:'TOP-026', say:[
+        ['The state’s running the city’s money for six more years. New law, in January.', 'They took it over in 2016, and now they’re staying till 2031.', 'Ten years of the state holding the checkbook. And now six more.'],
+        ['They say the state’s still in charge here.', 'The takeover got extended, I saw.', 'Somebody said the city can’t buy a stapler without asking.'],
+        ['I heard the state’s selling the beach.', 'They say the whole city’s going to be a county park.', 'Someone posted the casinos are seceding.'] ],
+        re:['It’s like having your mother on your bank account.', 'Are we better off? Depends who you ask. Don’t ask my landlord.', 'Everybody’s in charge here, and nobody’s in charge here.'] },
+      { id:'wind', at:16.2, src:'phone', rec:'TOP-072', say:[
+        ['No windmills out there. That project lost its approval last August.', 'They were going to put up a hundred and ninety-five turbines. Now, nothing.', 'The company asked to get out of its own contract. So that’s that.'],
+        ['They say the wind farm’s dead.', 'There was supposed to be turbines out there, I read.', 'Somebody said you’d have seen them from the wheel.'],
+        ['I heard they’re building it in secret.', 'They say the whales voted.', 'Someone posted a picture of a turbine. It was a ceiling fan.'] ],
+        re:['I’d have liked something to look at out there.', 'A million homes, they said. I’d have settled for mine.', 'Depends which sign’s on your lawn.'] } ] };
   // who it came from, as the teller would name them
   const TOWN_SRC={ boys:{'29':'the extra'}, paper:{'27':'the paper', '29':'the paper', '89':'the paper', nw:'the paper'},
     radio:{'27':'the wireless', '29':'the wireless', '89':'the radio', nw:'the radio'}, tv:{'89':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
@@ -216,7 +517,8 @@
     'hp,e3|The famous bird. I want a picture too.', 'hp,e5|So the stories are true.', 'hp,e7|It’s the one they all talk about!', 'hp,k|It’s the nice bird!',
     'sn|Weren’t you here the other day?', 'sn|I know that bird.', 'sn,G|The same gull. I’d know those sunglasses anywhere.', 'sn,V|The same crow. I’d know that scarf anywhere.', 'sn,e5|That is the same bird as before. I am nearly certain.', 'sn,k|I saw that bird before!' ]);
   // ---- the talk of the year: pictures, songs, the wireless, sport, crazes (not news: everybody has it already) ----
-  // A line alone is a passing remark; a list is said in turn between two who are together. wet| only in rain, nt| only at night.
+  // A line alone is a passing remark; a list is said in turn between two who are together. wet| only in rain, nt| only at night,
+  // 07-22| from that day on, 08-01 08-16| between those days.
   // From the research records TOP-073 onward (and a few earlier ones), named after each. THE RULE FOR OTHER PEOPLE'S WORDS:
   // a line of a song, a picture or a catchphrase is quoted only from a work published in 1930 or earlier (out of copyright
   // in the United States), word for word as the record's checked quote has it, and marked here with its record. Sung lines
@@ -227,9 +529,9 @@
       ['Have you seen the Clara Bow picture?', 'Twice. She has It, all right.'],                                             // TOP-073
       ['What is “It”, anyway?', '“That quality possessed by some which draws all others with its magnetic force.”', 'You read that in a magazine.'],   // TOP-074 (quoted: 1927)
       'They say “Seventh Heaven” is still running in New York. I cried twice.',                                             // TOP-075
-      ['Two dollars a seat for the flying picture in New York!', 'For two dollars I should want to fly the machine myself.'],   // TOP-077
+      ['08-12|Two dollars a seat for the flying picture in New York!', 'For two dollars I should want to fly the machine myself.'],   // TOP-077
       ['Gehrig has passed the Babe.', 'The Babe is only resting. Sixty this year, you watch.'],                              // TOP-080
-      ['Dempsey knocked Sharkey out in the seventh.', 'While the man was complaining to the referee! That is Dempsey all over.', 'Now he gets Tunney again. September.'],   // TOP-132 TOP-081
+      ['07-22|Dempsey knocked Sharkey out in the seventh.', 'While the man was complaining to the referee! That is Dempsey all over.', 'Now he gets Tunney again. September.'],   // TOP-132 TOP-081
       'No more Tin Lizzies. The plant is shut to build something new, and nobody has seen it.',                // TOP-086
       ['Can you do the Charleston?', 'Not in these shoes. Not on these boards.'],                                           // TOP-082
       '“Day by day, in every way, I am getting better and better.” So the Frenchman says.',                                // TOP-084 (quoted: 1923)
@@ -239,7 +541,7 @@
       ['♪ Yes! We have no bananas, we have no bananas today… ♪', 'Not that one. Anything but that one.'],                   // TOP-093 (quoted: 1923)
       '♪ “Lucky Lindy,” up in the sky. Fair or windy, he’s flying high… ♪',                                                 // TOP-098 (quoted: 1927)
       'nt|♪ Show me the way to go home. I’m tired and I want to go to bed… ♪',                                              // TOP-095 (quoted: 1925)
-      ['Sousa’s band is on the pier this afternoon.', 'Then that is where I shall be.'],                                    // TOP-129
+      ['08-01 08-16|Sousa’s band is on the pier this afternoon.', 'Then that is where I shall be.'],                                    // TOP-129
       'He thinks he is a regular sheik, that one.',                                                                         // TOP-146
       ['A cross-word? On your holiday?', 'It is the only quiet I get.'],                                                    // TOP-083
       ['One programme, heard in a dozen cities at the same minute.', 'And nothing on it worth hearing in any of them.'],    // TOP-139
@@ -271,12 +573,12 @@
       ['Did you see “Batman” yet?', 'Twice. My kid has the bat on everything he owns.'],                                   // TOP-112
       'That bat sign is on every T-shirt on this boardwalk.',                                                               // TOP-112
       ['“Batman” or “Ghostbusters II” tonight?', '“Honey, I Shrunk the Kids”. The kids pick.'],                             // TOP-113
-      ['We saw “When Harry Met Sally”.', 'So can they be just friends or not?', 'Go see it.'],                              // TOP-114
+      ['07-21|We saw “When Harry Met Sally”.', 'So can they be just friends or not?', 'Go see it.'],                              // TOP-114
       'My son says “cowabunga” now. To everything.',                                                                        // TOP-120
       'My daughter says everything is “radical” or “gnarly”. I need a dictionary.',                                        // TOP-121
       ['He wants that new hand-held game for his birthday. Ninety dollars!', 'The one with “Tetris”? Mine too.'],           // TOP-115
       ['Schmidt retired. Just like that.', 'Five hundred forty-eight home runs. I cried when he cried.'],                   // TOP-122
-      ['LeMond won the Tour de France by eight seconds.', 'Two years after he got shot. Don’t forget that part.'],          // TOP-123
+      ['07-23|LeMond won the Tour de France by eight seconds.', 'Two years after he got shot. Don’t forget that part.'],          // TOP-123
       ['The Who are back on tour. Twenty-five bucks a ticket.', 'Twenty-five! For twenty-five I’ll hum it for you.'],       // TOP-118
       ['Sinatra’s still singing on the Boardwalk.', 'He’s sung in this town every decade since the thirties.'],             // TOP-144
       ['My girls scream every time those New Kids come on.', 'Mine know all five by name.'],                                // TOP-141
@@ -300,4 +602,4 @@
       ['Who’s at the casino this weekend?', 'Somebody my mother saw in 1978.'],                                             // TOP-126
       'Everybody on this Boardwalk is looking at a phone. Me too.' ] };                                                     // TOP-125
   // (each made ready: its marks, and its lines)
-  for(const e in TOWN_TOPICS) TOWN_TOPICS[e]=TOWN_TOPICS[e].map(t=>{ const L=Array.isArray(t) ? t.slice() : [t], i=L[0].indexOf('|'), tg=i>0 && i<5 ? L[0].slice(0,i) : null; if(tg) L[0]=L[0].slice(i+1); return {tg, L}; });
+  for(const e in TOWN_TOPICS) TOWN_TOPICS[e]=TOWN_TOPICS[e].map(t=>{ const L=Array.isArray(t) ? t.slice() : [t], m=/^(wet|nt|\d\d-\d\d(?: \d\d-\d\d)?)\|/.exec(L[0]), tg=m ? m[1] : null; if(tg) L[0]=L[0].slice(m[0].length); return {tg, L}; });
