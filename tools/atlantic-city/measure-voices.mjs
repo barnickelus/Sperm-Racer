@@ -89,7 +89,7 @@ if(process.argv.includes('--clear')){
 }
 // A seeded draw, so two runs measure the same people.
 let seed=20261220; const roll=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-const sizes={augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
+const sizes={tony:[96,96,29],vinny:[99,100,33],dot:[86,92,63,1.5],ray:[104,110,66,-1],rayb:[100,108,28,.4],augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
   mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};   // (as in g_voice.js)
 // Half the lines are said in a moment that stirs the speaker (a scolding, a fright,
 // delight, a shrug), as strongly as the game ever asks, so the measurements cover

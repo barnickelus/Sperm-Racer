@@ -183,11 +183,11 @@
       : [[BW.RED,BW.CREAM],[0x2c3a6b,BW.CREAM],[BW.MUST,BW.CREAM],[BW.TEAL,BW.CREAM],[BW.PINK,BW.WHITE],[0x3d6a5a,BW.MUST]];
     for(let x=MAP.BW_X0+200; x<MAP.BW_X1-200; x+=R1(40,120)){
       if(onPier(x, 500) || Math.abs(x+7600)<260) continue; const sz=shoreZ(x);
-      if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); hfDisc(x,z,26,y+62,1);
+      if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); if(!OFFS()) hfDisc(x,z,26,y+62,1);
         if(rnd()<0.7) blankets.push({x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
-      tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!Y29()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
+      tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!OFFS()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
     // (1927: rows of folding deck chairs, wooden frames and canvas seats, shoulder to shoulder on the sand just outside the rail, facing
     //  the sea, as a photograph of the beach in 1925 shows them: research STR-022. Placed by their own number, not the shuffle, so
     //  nothing else on the beach moves)
@@ -199,13 +199,13 @@
     if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
       {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838}]), dch, {key:'dchair'});
-    if(Y29()){ um.length=pole.length=blankets.length=tents.length=tentR.length=0; }   // (late October 1929: the summer's things put away; g4c_29)
+    if(OFFS()){ um.length=pole.length=blankets.length=tents.length=tentR.length=chairs.length=0; }   // (late October 1929, and the winter of 2027: the summer's things put away; g4c_29, g4_now)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
       chairs.filter(q=>(Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110) && !(TODAY() && q.z<392 && DUNES.some(d=>q.x>d[0]-10 && q.x<d[1]+10))), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
-    for(let x=MAP.BW_X0+700; x<MAP.BW_X1-300; x+=880){ if(onPier(x,500)) continue; const sz=shoreZ(x), z=sz-150, y=sandY(x,z);
+    for(let x=MAP.BW_X0+700; x<MAP.BW_X1-300; x+=880){ if(TODAY() || onPier(x,500)) continue; const sz=shoreZ(x), z=sz-150, y=sandY(x,z);   // (no guards in the winter: their chairs are in the city's yard)
       stands.push({x, z, y}); W.guards.push([x,y,z]); boats.push({x:x+60, y:y, z:z+40, s:1, ry:0.2, c:BW.RED});
-      if(!Y29()) for(const dx of [-170,170]) lines.push({x:x+dx, z0:sz-60, z1:sz+260}); }
+      if(!OFFS()) for(const dx of [-170,170]) lines.push({x:x+dx, z0:sz-60, z1:sz+260}); }
     // (the umbrellas' stripes: eight gores round each one's own pole, worked out from the cone's own corner, so they turn with it)
     batch(new T.ConeGeometry(0.5,1,16,1).translate(0,0.5,0), um, {key:'umb', vdecl:'varying vec2 vUL;\n', fdecl:'varying vec2 vUL;\n', vtx:'vUL=bp.xz;',
       frag:`{ float a=atan(vUL.y, vUL.x); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5, fract(a/6.2832*8.0))); }`, dance:true, sq:0.05, danceH:1});
@@ -218,14 +218,14 @@
       sl.push({x:s.x, y:s.y+70, z:s.z, s:22, sy:4, sz:22, c:BW.WOOD}, {x:s.x, y:s.y+74, z:s.z-9, s:22, sy:24, sz:3, c:BW.WOOD}); hfBox(s.x-11,s.x+11,s.z-11,s.z+11,s.y+98,1);
       sp.push(bwStick([s.x+10,s.y+74,s.z-9],[s.x+10,s.y+130,s.z-9],1.6,BW.WHITE)); sl.push({x:s.x+18, y:s.y+116, z:s.z-9, s:16, sy:12, sz:1, c:BW.RED}); }
     for(const l of lines){ const y0=sandY(l.x,l.z0); sp.push(bwStick([l.x,y0,l.z0],[l.x,y0+30,l.z0],3,BW.WOODD), bwStick([l.x,-20,l.z1],[l.x,26,l.z1],3,BW.WOODD), bwStick([l.x,y0+26,l.z0],[l.x,14,l.z1],1.0,0xe8dcc0)); }
-    batch(bwGeo('boxc'), sp, {key:'lattice'}); batch(bwGeo('box'), sl, {key:'stand'});
+    if(sp.length) batch(bwGeo('boxc'), sp, {key:'lattice'}); if(sl.length) batch(bwGeo('box'), sl, {key:'stand'});
     const bg=bwMerge([{g:new T.SphereGeometry(1,12,6,0,Math.PI*2,Math.PI/2,Math.PI/2), m:bwM(0,8,0,14,8,38), c:BW.RED}, {g:new T.BoxGeometry(26,2,72), m:bwM(0,8,0,1), c:BW.CREAM}]);
-    batch(bg, boats, {key:'rowboat'});
+    if(boats.length) batch(bg, boats, {key:'rowboat'});
     // the sand sculptors' work by the boards: a mermaid's head, a castle, a sleeping lion
     const sc=[]; const scSpots=[[-520,360],[2300,350],[-3000,352],[4700,355]];
-    for(const [sx,sz] of scSpots){ if(onPier(sx,400)) continue; const y=sandY(sx,sz);
+    for(const [sx,sz] of scSpots){ if(TODAY() || onPier(sx,400)) continue; const y=sandY(sx,sz);
       sc.push({x:sx, y, z:sz, s:44, sy:30, sz:30, c:0xe0c088}, {x:sx, y:y+22, z:sz+4, s:30, sy:34, sz:28, c:0xe8cc94}, {x:sx-26, y, z:sz+14, s:18, sy:14, sz:18, c:0xd8b880}, {x:sx+26, y, z:sz+14, s:18, sy:14, sz:18, c:0xd8b880});
       W.sculpts.push([sx,y+30,sz]); }
-    batch(bwGeo('sph'), sc, {key:'sculpt'});
+    if(sc.length) batch(bwGeo('sph'), sc, {key:'sculpt'});
   }
   // the umbrellas want a stripe each: drawn round their own apex (the instance's position, passed as a varying)

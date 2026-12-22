@@ -501,7 +501,7 @@
     {id:'inlucy', inside:1, name:'Inside Lucy', at:()=>LUR.hallAt, r:150, note:'A pink vaulted hall inside a tin elephant. Ten cents a tour, and a bathtub in her shoulder.'},
     {id:'insultana', inside:1, name:'The Sultana’s Rotunda', at:()=>SUR.rotAt, r:200, note:'Dancing under a flattened dome ringed with little round windows of coloured glass.'});
   SIGHTS_NOW.push({id:'ninlh', inside:1, name:'Top of the Lighthouse', at:()=>LHR.lensAt, r:120, note:'Still 228 steps. The same Paris lens, lit every night, though ships stopped steering by it in 1933.'},
-    {id:'ninlucy', inside:1, name:'Inside Lucy, Today', at:()=>LUR.hallAt, r:150, note:'Restored and still pink inside. A tour costs more than a dime now.'},
+    {id:'ninlucy', inside:1, name:'Inside Lucy, in Winter', at:()=>LUR.hallAt, r:150, note:'Restored and still pink inside. A tour costs more than a dime now.'},
     {id:'ninsultana', inside:1, name:'The Casino Floor', at:()=>SUR.rotAt, r:200, note:'The old lobby is all slot machines. Up under the dome, the coloured windows are still there.'});
   SIGHTS_89.push({id:'yinlucy', inside:1, name:'Inside Lucy, 1989', at:()=>LUR.hallAt, r:150, note:'Saved from the wreckers and pink inside again. The tours are back.'},
     {id:'yinsultana', inside:1, name:'The New Casino Floor', at:()=>SUR.rotAt, r:200, note:'Brand-new slot machines all through the old lobby, still in their plastic. The coloured windows are still up under the dome.'});
@@ -544,8 +544,7 @@
       const e=R.ents[IN.ent]||R.ents[0]; inPlace(B, e.x, e.y, e.z, e.hd);
       if(O) inPlace(O, e.x-Math.sin(e.hd)*16+Math.cos(e.hd)*12, e.y, e.z-Math.cos(e.hd)*16-Math.sin(e.hd)*12, e.hd);
       IN.coolT=W.t+1.2;
-      if(!R.said){ R.said=1; const L=NOW() ? {lh:['tony','Two hundred and twenty-eight steps, Vin. Or we fly.'], lucy:['vinny',Y89() ? 'Still pink in here. Sixty years and still pink.' : 'Still pink in here. A hundred years and still pink.'], sultana:['tony','Vin... the lobby’s full of slot machines.']}
-          : {lh:['vinny','Two hundred and twenty-eight steps? I got wings, pal.'], lucy:['tony','We’re inside an elephant, Vin. Inside one.'], sultana:['vinny','Swanky. Wipe your feet, Tony.']}; const q=L[R.id]; if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='tony')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
+      if(!R.said){ R.said=1; const q=ROOM_SAY[R.id] && ROOM_SAY[R.id][NOW() ? 'now' : 'old']; if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='t')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
     } else { const X=IN.exit, R=IN.room;
       for(const o of IN.keep) W.root.add(o); IN.keep=[];
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;

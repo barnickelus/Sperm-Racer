@@ -86,7 +86,7 @@
       pts(50,15); g.fillStyle=fill; g.fill(); g.beginPath(); g.arc(c,c,9,0,Math.PI*2); g.fillStyle=core; g.fill(); }, {clamp:true});
     const gm=t=>new T.SpriteMaterial({map:t, transparent:true, depthWrite:false, depthTest:false, fog:false});   // (over everything: what stands in the way is worked out in findsTick)
     F.glMoney=gm(star('money','#f0c040','#fff8d8')); F.glFood=gm(star('food','#e8603c','#fff3d8'));
-    const N=Math.round(64*(W.quality||1)+6);
+    const N=Math.round((64*(W.quality||1)+6)*(TODAY() ? 0.55 : 1));   // (in the winter there is little to pick up)
     for(let i=0;i<N;i++){ const gl=new T.Sprite(F.glMoney); gl.renderOrder=12; F.root.add(gl); const it={gl, m:null}; F.list.push(it); }
     // a few close to where the two of them start, so the first glints are in sight at once
     const start=[196,232];
@@ -149,7 +149,7 @@
   const heldLater=()=>{ const H=W.haul||{}; return TODAY() ? 0 : Y89() ? (H.centsNow|0) : (H.centsNow|0)+(H.cents89|0); };   // (later money, carried where it is no good)
   function haulArrive(){ const H=W.haul; if(!H) return; const B=me();
     if(TODAY() && (H.cents89|0)>0){ const c=H.cents89|0; H.centsNow=(H.centsNow|0)+c; H.cents89=0; haulSave(); hudHaul(true);
-      setTimeout(()=>{ if(W.on && TODAY()) toast('1989 money still spends', money(c)+' from 1989 goes in with today’s. A dollar’s a dollar, even an old one.'); }, 5600); return; }
+      setTimeout(()=>{ if(W.on && TODAY()) toast('1989 money still spends', money(c)+' from 1989 still spends here. A dollar’s a dollar, even an old one.'); }, 5600); return; }
     const held=heldLater(); if(!held || !B) return;
     setTimeout(()=>{ if(!W.on || !me()) return; const b=me(), O=mate(), y89=Y89();
       say(b, birdTxt(BIRD_STORY[y89 ? 'fund1' : 'fund2'], b), 3.2);
@@ -173,8 +173,16 @@
       for(const q of attention.around(it.x,it.z)){ if(Math.abs(q.x-it.x)>(q.L||0)+150 || Math.abs(q.z-it.z)>(q.L||0)+150) continue; pplPos(q,rec); const d=Math.hypot(rec.x-it.x, rec.z-it.z); if(d<bd && Math.abs(rec.y-it.y)<30){ bd=d; best=q; } }
       if(best){ const q=best, rp={}; sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, FRESH.pick(k.food?FS.people:FS.peopleMoney), 2.8, 'ppl', 'find:local', q); } }
   }
+  // 1927 is the year when money is easy (the steward's wish): there is always some of it lying about near the birds. What has
+  // been left far behind is put down again nearer, ahead of him, where he is not looking just then; no more of it than elsewhere
+  // in all, so nothing is added to what is drawn.
+  const EASY={t:0, near:8, r:620};
+  function easyMoney(F, r, t){ if(W.era!=='1927' || W.cover || IN.room || t<EASY.t) return; EASY.t=t+3; let n=0, far=null, fd=2300;
+    for(const it of F.list){ if(it.gone || it.once || it.gift || !it.k) continue; const d=Math.hypot(it.x-r.x,it.z-r.z); if(!it.k.food && d<EASY.r) n++; else if(d>fd){ fd=d; far=it; } }
+    if(n>=EASY.near || !far) return; const K=FIND_KINDS.filter(k=>!k.food && k.w>0); let s=0; for(const k of K) s+=k.w; let v=Math.random()*s, k=K[0]; for(const q of K){ v-=q.w; if(v<=0){ k=q; break; } }
+    const a=r.head+(Math.random()-0.5)*2.4, x=clamp(r.x+Math.sin(a)*330, MAP.BW_X0+100, MAP.BW_X1-100), z=clamp(r.z+Math.cos(a)*200, 40, 700); const ox=far.x, oz=far.z; findPlace(far, k, [x,z,260]); if(Math.hypot(far.x-r.x,far.z-r.z)<120 && far.x!==ox) EASY.t=t+1.5; }
   function findsTick(dt){
-    const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H;
+    const F=W.finds; if(!F) return; const B=me(), r=B.r, c=camera.position, t=W.t, feet=r.y-HOVER_H; easyMoney(F, r, t);
     for(const it of F.list){
       if(it.gone){ if(t>=it.back) findPlace(it); continue; }
       const dx=it.x-c.x, dy=it.y-c.y, dz=it.z-c.z, d=Math.sqrt(dx*dx+dy*dy+dz*dz);

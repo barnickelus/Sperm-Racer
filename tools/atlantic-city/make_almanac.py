@@ -10,17 +10,23 @@ the United States government, or its reports as kept by a university):
                https://www.njarchive.org/collections/climate, which the steward found)
   isd1989.csv  NOAA hourly reports from Atlantic City's airport, July and August 1989:
                https://www.ncei.noaa.gov/access/services/data/v1?dataset=global-hourly&stations=72407093730&startDate=1989-07-01&endDate=1989-08-31&format=csv
-  iem26.csv    the same airport's hourly reports for the summer of 2026, kept by Iowa State
+  iemw.csv     the same airport's hourly reports for January to March 2026, kept by Iowa State
                University: https://mesonet.agron.iastate.edu/request/download.phtml?network=NJ_ASOS
+  ghcn_acy.csv NOAA's daily record of the airport (USW00093730) for the same weeks: snow that fell, snow on the ground
+               https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00093730
   b1989.txt    NOAA buoy 44009 off Delaware Bay, waves hour by hour, 1989
   b2025.txt    the same buoy in 2025 (the hurricane that went by in August)
                https://www.ndbc.noaa.gov/view_text_file.php?filename=44009h1989.txt.gz&dir=data/historical/stdmet/
-  44091_7.txt, 44091_8.txt  NOAA buoy 44091 off Barnegat, July and August 2026
+  b44091_1.txt, b44091_2.txt  NOAA buoy 44091 off Barnegat, January and February 2026
 
   python3 -I make_almanac.py DIR      (DIR holds the files under those names)
 
 WHAT IS MEASURED AND WHAT IS NOT
-  1989, now   the sky, wind, temperature and rain of every hour, and the waves, are as reported.
+  1989        the sky, wind, temperature and rain of every hour, and the waves, are as reported.
+  now         the winter of early 2027 (the steward's decision of 2026-12-22). It had not happened when this was
+              made, so its days are those of the winter before, late January and February 2026, hour by hour as
+              reported, put on the calendar of 2027. The snow is that winter's too: six inches on 25 January, which
+              lay three weeks, and the blizzard of 22 and 23 February, sixteen inches.
   1927, 1929  the high, the low and the rain are measured. The hour at which it rained, the sky and
               the wind were not kept in this record: they are worked out here from those three
               numbers (rule() below), the same way every time.
@@ -38,8 +44,10 @@ ERAS = {  # first day, last day, and the day the birds first arrive on
     '1927': ('1927-07-01', '1927-08-31', '1927-08-20'),
     '1929': ('1929-10-29', '1929-11-04', '1929-10-29'),
     '1989': ('1989-07-01', '1989-08-31', '1989-08-04'),
-    'now': ('2026-07-01', '2026-08-31', '2026-08-01'),
+    'now': ('2026-01-20', '2026-02-28', '2026-01-27'),
 }
+SAID = {'now': 2027}   # the year the game gives these days
+BASE = {'now': 0}      # the warmth is written as (F - this) / 2
 DAY = datetime.timedelta(days=1)
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
 date = datetime.date.fromisoformat
@@ -70,7 +78,7 @@ def daily(path):
     return out
 
 
-def waves(paths, year_digits):
+def waves(paths, year_digits, zone=4):
     """date -> 8 readings (one for each three hours, New Jersey time): height m, period s; and water F"""
     raw = collections.defaultdict(list)
     for p in paths:
@@ -80,7 +88,7 @@ def waves(paths, year_digits):
                 continue
             y = int(f[0]); y += 1900 if y < 100 else 0
             k = 5 if year_digits == 4 else 4
-            t = datetime.datetime(y, int(f[1]), int(f[2]), int(f[3])) - datetime.timedelta(hours=4)
+            t = datetime.datetime(y, int(f[1]), int(f[2]), int(f[3])) - datetime.timedelta(hours=zone)
             h, per, water = float(f[k + 3]), float(f[k + 4]), float(f[k + 9])
             raw[(t.date().isoformat(), t.hour // 3)].append((h if h < 90 else None, per if per < 90 else None, water if water < 90 else None))
     mean = lambda v: sum(v) / len(v) if v else None
@@ -158,7 +166,7 @@ def hourly26(path):
         c = r['wxcodes']; num = lambda k: float(r[k]) if r[k] not in ('M', '', 'T') else None
         old = out[t.date().isoformat()][t.hour] or {}
         out[t.date().isoformat()][t.hour] = dict(
-            storm=('TS' in c and 'VC' not in c) or old.get('storm', False), rain='RA' in c or old.get('rain', False), driz='DZ' in c,
+            storm=('TS' in c and 'VC' not in c) or old.get('storm', False), snow='SN' in c or 'UP' in c or old.get('snow', False), rain='RA' in c or old.get('rain', False), driz='DZ' in c,
             fog='FG' in c and (num('vsby') or 9) <= 1.2, cover=max(cover.get(r[k], 0) for k in ('skyc1', 'skyc2', 'skyc3')), t=num('tmpf'), w=num('sknt'))
     return out
 
@@ -168,7 +176,7 @@ def reported(hours):
     for h in range(24):
         x = hours[h] or last
         t = x['t'] if x['t'] is not None else last['t']; w = x['w'] if x['w'] is not None else last['w']
-        k = 's' if x['storm'] else 'r' if x['rain'] or x['driz'] else 'f' if x['fog'] else 'h' if t >= 86 and 10 <= h < 19 and x['cover'] < 1 else \
+        k = 's' if x['storm'] else 'w' if x.get('snow') else 'r' if x['rain'] or x['driz'] else 'f' if x['fog'] else 'h' if t >= 86 and 10 <= h < 19 and x['cover'] < 1 else \
             'o' if x['cover'] >= .95 else 'b' if w >= 13 else 'p' if x['cover'] >= .5 else 'c'
         sky.append(k); wind.append(round(w)); temp.append(round(t)); last = dict(x, t=t, w=w)
     return sky, wind, temp
@@ -178,16 +186,17 @@ def settle(sky):
     """An hour of its own between two of the same is smoothed away, unless something fell or rolled."""
     s = list(sky)
     for h in range(1, 23):
-        if s[h - 1] == s[h + 1] != s[h] and s[h] not in 'rsf': s[h] = s[h - 1]
+        if s[h - 1] == s[h + 1] != s[h] and s[h] not in 'rsfw': s[h] = s[h - 1]
     return s
 
 
 def main():
     src = pathlib.Path(sys.argv[1])
     day = daily(src / 'acm.dly')
-    h89, h26 = hourly89(src / 'isd1989.csv'), hourly26(src / 'iem26.csv')
+    h89, h26 = hourly89(src / 'isd1989.csv'), hourly26(src / 'iemw.csv')
+    lying = {r['DATE']: float(r['SNWD'] or 0) for r in csv.DictReader(open(src / 'ghcn_acy.csv')) if r['STATION'] == 'USW00093730'}
     sea89, sea25 = waves([src / 'b1989.txt'], 2), waves([src / 'b2025.txt'], 4)
-    sea26 = waves([src / '44091_7.txt', src / '44091_8.txt'], 4)
+    sea26 = waves([src / 'b44091_1.txt', src / 'b44091_2.txt', src / 'b44091_3.txt'], 4, 5)
     # the days of August 1927 round the hurricane, and the days of August 2025 their sea is borrowed from
     gale = {'1927-08-22': '2025-08-19', '1927-08-23': '2025-08-20', '1927-08-24': '2025-08-21', '1927-08-25': '2025-08-24', '1927-08-26': '2025-08-25', '1927-08-27': '2025-08-26'}
     out = {}
@@ -202,7 +211,9 @@ def main():
                 hi, lo, wet = w['TMAX'], w['TMIN'], w.get('PRCP', 0)
             else:
                 sky, wind, temp = reported(h89[k] if era == '1989' else h26[k])
-                sea = (sea89 if era == '1989' else sea26)[k]
+                was, sea = sea if rows else None, (sea89 if era == '1989' else sea26).get(k) or []
+                if not any(q and q[0] is not None and q[1] is not None for q in sea):   # (the buoy sent nothing on 30 January 2026: the sea as it last was)
+                    sea = [next(q for q in reversed(was) if q and q[0] is not None and q[1] is not None)] * 8
                 g = day[k]; hi, lo, wet = g.get('TMAX', max(temp)), g.get('TMIN', min(temp)), g.get('PRCP', 0)
             sky = settle(sky)
             ft, per, water, last = [], [], [], None
@@ -211,15 +222,16 @@ def main():
                 last = q or last
                 q = q or next(x for x in sea if x and x[0] is not None and x[1] is not None)
                 ft.append(min(16, feet(q[0], q[1]))); per.append(q[1]); water += [q[2]] if q[2] is not None else []
-            rows.append([k[5:], ''.join(sky), ''.join(B36[min(35, x)] for x in wind), ''.join(B36[max(0, min(35, (t - 30) // 2))] for t in temp),
+            rows.append([k[5:], ''.join(sky), ''.join(B36[min(35, x)] for x in wind), ''.join(B36[max(0, min(35, (t - BASE.get(era, 30)) // 2))] for t in temp),
                          ''.join(B36[min(35, round(x * 2))] for x in ft), ''.join(B36[min(35, round(x))] for x in per),
-                         round((sum(water) / len(water)) * 1.8 + 32), round(hi), round(lo), round(wet, 2)])
-        out[era] = dict(year=int(a[:4]), first=next(i for i, r in enumerate(rows) if r[0] == first[5:]), days=rows)
+                         round((sum(water) / len(water)) * 1.8 + 32), round(hi), round(lo), round(wet, 2)] + ([round(lying.get(k, 0))] if era == 'now' else []))
+        out[era] = dict(year=SAID.get(era, int(a[:4])), base=BASE.get(era, 30), first=next(i for i, r in enumerate(rows) if r[0] == first[5:]), days=rows)
     here = pathlib.Path(__file__).resolve().parent
     text = ('  // ---------- THE ALMANAC\'S DAYS (made by make_almanac.py from NOAA\'s station, airport and buoy records; do not edit) ----------\n'
             '  // each day: its date; the sky, the wind (knots) and the warmth ((F-30)/2) of its 24 hours; the surf at the beach (half feet)\n'
             '  // and its period (seconds) for each three hours; the water (F); the high, the low (F) and the rain (inches).\n'
-            '  const ALMANAC={\n' + ',\n'.join(f"    '{e}':{{year:{v['year']},first:{v['first']},days:[\n      " + ',\n      '.join(json.dumps(r, separators=(',', ':')) for r in v['days']) + ']}' for e, v in out.items()) + '};\n')
+            '  // 2027 (now) has one number more, the snow lying (inches), and its warmth is written F/2. Sky: w is snow.\n'
+            '  const ALMANAC={\n' + ',\n'.join(f"    '{e}':{{year:{v['year']},base:{v['base']},first:{v['first']},days:[\n      " + ',\n      '.join(json.dumps(r, separators=(',', ':')) for r in v['days']) + ']}' for e, v in out.items()) + '};\n')
     (here / 'g_almanacdata.js').write_text(text, encoding='utf-8')
     for e, v in out.items():
         print(e, len(v['days']), 'days; surf up to', max(B36.index(c) / 2 for r in v['days'] for c in r[4]), 'ft; hours', dict(collections.Counter(c for r in v['days'] for c in r[1])))

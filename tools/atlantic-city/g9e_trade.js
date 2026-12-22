@@ -58,11 +58,11 @@
     hooch:'Bourbon. You’re over twenty-one, right? In bird years?', torch:'A flashlight. For finding your way home, sweetheart.' };
   function pawnBuy(id){ const H=W.haul, m=MARVELS[id], n=PWR.npcs[0]; if(!H || !m || IN.talk) return; trS();
     if(H.sack.length>=sackCap()){ hint('The sack is full: three things at most'+((trS().crew|0) ? ' (and one more for each of your boys)' : '')); return; }
-    if((H.centsNow|0)<m.buy){ hint('Not enough of today’s money for that'); return; }
+    if((H.centsNow|0)<m.buy){ hint('Not enough of this year’s money for that'); return; }
     H.centsNow-=m.buy; H.sack.push(id); haulSave(); hudHaul(true); if(W.au) sfxCoin(100);
     if(n) sayAt(()=>[n.x, n.y+46, n.z], PAWN_BUY[id], 3, 'ppl', 'in:pawn');
     const B=me(), first=!H.tr.bought; H.tr.bought=(H.tr.bought|0)+1;
-    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap today. In 1927 nobody has seen one. Take it down the pipe to the Don’s fence, on the Hotel Pelican’s terrace.');
+    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap here. In 1927 nobody has seen one. Take it down the pipe to the Don’s fence, on the Hotel Pelican’s terrace.');
     else toast(cap1(m.name)+', in the sack', m.what);
     setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'buy'), 2.6); }, 2400);
     pawnDraw(); }
