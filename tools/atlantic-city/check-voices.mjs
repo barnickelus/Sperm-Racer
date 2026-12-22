@@ -24,7 +24,8 @@ for (const [actor,lines] of Object.entries(table)) {
 }
 for(const [pack,data] of blobs) assert.equal(ends.get(pack),data.length);
 assert.equal(readdirSync(new URL(assets,import.meta.url)).filter(p=>p.endsWith('.bin')).length,blobs.size);
-assert.deepEqual(Object.keys(table.local_m).sort(),Object.keys(table.local_f).sort(),'a man and a woman can say the same lines');
+// (what a person says of the birds is recorded for a man and for a woman; the town's own talk is shared out: check-town.mjs)
+for(const k in JSON.parse(read(assets+'cast-v1.json')).local_m) assert(table.local_m[k] && table.local_f[k],'a man and a woman can both say: '+k);
 const drivers=read('g_drives.js').toString().split('// and what the birds')[0];
 const lines=vm.runInNewContext(drivers+'\nNPC_LINES');
 for(const [who,bank] of Object.entries(lines))
