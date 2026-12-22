@@ -119427,7 +119427,7 @@ function emoteTick(dt){
   }
 }
 function syncObjects(dt,now){
-  emoteTick(dt); if(GROOM.live) GROOM.tick(dt);
+  emoteTick(dt); if(GROOM.live) GROOM.tick(dt,now);
   wlFxTick(dt);
   for(const r of racers){
     const o=r.obj;
@@ -120250,7 +120250,7 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
     // the template: his tuft patted flat; it gets up again; he lets it
     neoProto:{ hair:['neo-tuft'], hp:[0,5.6,0.6], m:[['tap',0,{ obj:'hair', sd:-1, pose:'cup', ref:'palm', p:[0.4,7.2,0.6], f:[-0.9,0.2,0], n:[0.1,-0.95,-0.2], back:[0.3,1.0,0.2], times:2, st:0.75, rr:[0,0,0], pp:[0,0,0], ss:[1.18,0.55,1.18], snd:'pat', eb:[1.6,0.6,0] }],['tap',2.25,{ obj:'hair', sd:-1, pose:'flat', ref:'palm', p:[0.4,7.0,0.6], f:[-0.9,0.2,0], n:[0.1,-0.95,-0.2], back:[0.3,1.0,0.2], times:2, st:0.5, rr:[0,0,0], pp:[0,0,0], ss:[1.3,0.4,1.3], snd:'pat', eb:[1.6,0.6,0] }]], c:['sign',{ pose:'thumb', sd:1, p:[4.6,2.6,4.4] }], gait:'bounce' },
   };
-  SCORE.ryuDragonJr=SCORE.ryuKenjiJr; SCORE.chadDragonJr=SCORE.chadJr; SCORE.rastaDragonJr=SCORE.rastaJr; SCORE.tonyDragonJr=Object.assign({},SCORE.tonyGull,{ hair:['neo-tuft','tdj-horns'] });   // (the dragons of the Neo cast are the same men)
+  SCORE.ryuDragonJr=SCORE.ryuKenjiJr; SCORE.chadDragonJr=SCORE.chadJr; SCORE.rastaDragonJr=SCORE.rastaJr; SCORE.tonyDragonJr=Object.assign({},SCORE.tonyGull,{ hull:['tdj-horns'] });   // (the dragons of the Neo cast are the same men)
   // the racers in the older style: the same arms in their own skin (OLD: its colour, and whether what he has up there is a hat), his hat
   // lifted and set or his hair patted into place, both hands to his collar, and the look
   SCORE.hat={ arm:{}, old:1, m:[['crown',0,{ az:1.25, el:0.6, up:0.85, tilt:0.14, snd:'pat' }],['pop',2,{ p:[3.3,1.1,1.6] }]], c:['chin',{}], gait:'strut' };
@@ -120274,7 +120274,7 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
   function snd(G,n,k){ if(!G.seen || !SND[n] || typeof actx==='undefined' || !actx || actx.state!=='running' || typeof masterGain==='undefined' || !masterGain) return; try{ SND[n](actx.currentTime+0.005,k==null ? 1 : k); }catch(_){} }
 
   /* ---- MADE FOR HIM, in the celebration: the row found, the hull measured, the hands and the hoses built, the score compiled.
-     (three draws a random number for the name of everything it makes: from a stream of its own here, not the race's) */
+     (the library draws a random number to name each thing it makes: from a stream of its own here, not the race's) */
   function own(f){ const keep=Math.random; Math.random=seededRandom(0x6200d); try{ return f(); } finally { Math.random=keep; } }
   function named(top, names){ const L=[]; for(const n of names||[]){ const o=top.getObjectByName(n); if(!o) continue; L.push(o); if(o.isMesh && o.parent) for(const q of o.parent.children) if(q!==o && q.isMesh && q.userData.isOutline && q.geometry===o.geometry) L.push(q); } return L; }   // (and its ink, where that is a mesh beside it)
   function meshes(L){ const M=[]; for(const o of L) o.traverse(m=>{ if(m.isMesh && !m.userData.isOutline && m.geometry) M.push(m); }); return M; }
@@ -120283,7 +120283,7 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
     const A0=row.arm||{}, skin=S && S.P ? (h=>new T.Color().setHSL(h[0]/360,h[1],h[2]).convertSRGBToLinear().multiplyScalar(S.P.act && r.id==='tonyGuido' ? 0.84 : 1))(S.P.skin) : dbLin((OLD[r.id]||['#d9a070'])[0]);
     G.style=Object.assign({ skin }, A0, A0.gl ? { gl:dbLin(A0.gl) } : null);
     const hairO=row.hair ? named(o,row.hair) : [], hatO=row.old ? tops(neck, ud.head) : named(o,row.hat), gearO=named(o,row.gear);
-    G.hairM=meshes(hairO.concat(hatO)).filter(m=>m.visible); if(row.old) G.hairM=meshes([neck]).filter(m=>m.visible && m!==ud.head && !m.isSprite); hull(G); if(row.old){ let x=0; for(let e=0;e<HE;e++) for(const a of [8,9,10,11,12,28,29,30,31,32]) x=Math.max(x,G.hull[e*HA+a]*Math.cos(eAt(e))); G.W=cl(2*x+5.6,13.2,17); }
+    G.hairM=meshes(hairO.concat(hatO, named(o,row.hull))).filter(m=>m.visible); if(row.old) G.hairM=meshes([neck]).filter(m=>m.visible && m!==ud.head && !m.isSprite); hull(G); if(row.old){ let x=0; for(let e=0;e<HE;e++) for(const a of [8,9,10,11,12,28,29,30,31,32]) x=Math.max(x,G.hull[e*HA+a]*Math.cos(eAt(e))); G.W=cl(2*x+5.6,13.2,17); }
     const g=new T.Group(); g.name='gm-rig'; neck.add(g); G.g=g; G.head=trk(9); G.hands={}; G.nud=[]; G.ev=[]; G.faces=[]; G.fl=[]; G.dip=[]; G.tg={ t:9, p:[0,0,0], s:1 };
     const sh=row.sh||[2.7,HC-0.75,-1.5];
     G.armM=dbShader(ARM_VS, ARM_FS(), { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); const hg=hoseGeo(G.style); G.junk.push(hg, G.armM);
@@ -120292,7 +120292,7 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
       m.name='gm-hose'; h.name='gm-hand'; m.frustumCulled=h.frustumCulled=false; m.visible=h.visible=false; g.add(m); g.add(h); return { sd, U, m, h, T:trk(15), S0:V(sh[0]*sd,sh[1],sh[2]), e:0, eV:0, pose:null, shown:null, pop:0, used:false, t0:99, t1:-99, win:[], lock:-9 }; });
     { const pg=new T.PlaneGeometry(1,1), tm=tonyTingMat(), t=new T.Mesh(pg,tm); t.name='gm-ting'; t.visible=false; t.renderOrder=3; g.add(t); G.ting=t; G.junk.push(pg,tm); }
     const B=hands(G), P=(x,d)=>x||d; if(hairO.length) G.hair=B.nudge(hairO.concat(row.hair2 ? named(o,row.hair2) : []),P(row.hp,[0,HC+2.2,-0.6]),row.hw||24,row.hz||0.2); if(hatO.length) G[row.old && row.m[0][0]==='pat' ? 'hair' : 'hat']=B.nudge(hatO,P(row.tp,[0,HC+2.6,-0.2]),34,0.55); if(gearO.length) G.gear=B.nudge(gearO,P(row.gp,[0,HC+1.5,-3.8]),30,0.4);
-    for(const k in row) if(Array.isArray(row[k]) && typeof row[k][0]==='string' && !['hair','hair2','hat','gear','c'].includes(k) && k!=='hide'){ const L=named(o,row[k]); if(L.length) G[k]=B.nudge(L,P(row[k+'P'],[0,HC,0]),30,0.45); }
+    for(const k in row) if(Array.isArray(row[k]) && typeof row[k][0]==='string' && !['hair','hair2','hat','gear','hull','c'].includes(k) && k!=='hide'){ const L=named(o,row[k]); if(L.length) G[k]=B.nudge(L,P(row[k+'P'],[0,HC,0]),30,0.45); }
     // the score, in counts: the gestures, the look, and between them the way his head and his eyes go with his hands
     const N=G.N, obj=q=>{ if(q && typeof q.obj==='string') return Object.assign({},q,{ obj:G[q.obj]||null }); return q; };
     B.hd(-0.8,Z9); if(row.hd!==0){ B.hd(0,[0.13,0.05,-0.07,0.02,0,-0.02,0,0,0],{}); B.hd(1,[0.05,-0.06,0.08,0,0.04,0.02,0,0,0],{}); if(!row.m.some(q=>q[1]>=2 && (q[0]==='knot' || q[0]==='pop'))){ B.hd(2,[0.16,0.04,-0.03,0.02,0,0,0,0,0],{}); B.hd(3,[-0.05,-0.03,0.05,0,0.05,0,0,0,0],{}); } }
@@ -120348,19 +120348,19 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
     if((TRACKS[selTrack]||{}).nova) G.T=Object.assign({},GM_T,{ hush:3.3, make:3.4, fix:3.7, walk:1.9 });
     G.mine=!!r.you; G0.list.push(G); G0.live=true; }
   function start(G,B0,g){ G.ph=2; G.g0=B0; G.gr=g; }
-  function tick(dt){
+  function tick(dt,now){
     for(let i=G0.list.length-1;i>=0;i--){ const G=G0.list[i], r=G.r; if((state!=='race' && state!=='done') || racers.indexOf(r)<0){ free(G); continue; }
       if(state==='done' && G.ph<4){ if(G.ph===3) G.ph=4; else { free(G); continue; } }   // (cut short: the results are up)
-      if(state==='race') G.t+=dt; const C=beatOf(), T_=G.T, rate=C.rate>0.35 ? C.rate : 2;
+      if(state==='race') G.t+=dt; const C=beatOf(now), T_=G.T, rate=C.rate>0.35 ? C.rate : 2;
       if(!G.mine && !G.cue) continue;   // (somebody else won: he waits for your film to look his way, see cue)
-      if(G.ph===0 && G.t>=T_.hush){ G.ph=1; G.on=true; G.yaw=G.mine ? yawFor(r) : 0; const A=r.obj.userData.neo && r.obj.userData.neo.act; if(A){ A.q=null; if(A.cur) A.cur.out=A.cur.out==null ? SIM.manual ? SIM.t : performance.now()/1000 : A.cur.out; } }
+      if(G.ph===0 && G.t>=T_.hush){ G.ph=1; G.on=true; G.yaw=G.mine ? yawFor(r) : 0; const A=r.obj.userData.neo && r.obj.userData.neo.act; if(A){ A.q=null; if(A.cur) A.cur.out=A.cur.out==null ? now : A.cur.out; } }
       if(G.ph===1 && !G.made && G.t>=T_.make){ let g=1; for(const q of [0.5,2]) if(Math.abs(Math.log(q/rate/GM_T.count))<Math.abs(Math.log(g/rate/GM_T.count))) g=q; G.gr=g; const d=g/rate; G.N=G.cue ? 6 : d<=0.46 ? 7 : d<=0.62 ? 6.5 : 6; if(T_!==GM_T) G.N=5.5; make(G); }
       if(G.ph===1 && G.made && G.t>=T_.fix){ const g=G.gr, b=C.beats/g, c0=G.from||0; let n=Math.ceil(b+(G.cue ? 0.2 : 0.5)); G.g0=n-c0; G.ph=2; G.c=b-G.g0; G.ei=0; G.cr=rate/g; }
       if(G.ph>=2){ const g=G.gr, b=C.beats/g-G.g0, w=G.c+dt*rate/g; if(Math.abs(b-w)>0.3){ G.g0=C.beats/g-w; G.c=w; } else G.c=Math.max(G.c,b); while(G.ei<G.ev.length && G.ev[G.ei].t<=G.c) G.ev[G.ei++].f(); }
       if(G.ph===2 && G.c>=G.N){ if(!G.mine){ free(G); continue; } G.ph=3; off(G); }   // (somebody else's: seen, and he goes back to his party)
       if(G.ph===3){ G.w+=dt; if(G.w>=T_.walk){ G.ph=4; if(state==='race') r._wrapT=NET.on && racers.some(q=>q.remote && !q.finished) ? finWrapWas() : 0; } }   // (a room still waits for its people, and then as long as it always did)
       if(G.t>GM_T.cap && state==='race' && G.mine && G.ph<4){ G.ph=4; if(!G.egg) off(G); r._wrapT=0; }
-      if(G.ph>=3 && G.egg) eggTick(G,dt); }
+      if(G.ph>=3 && G.egg) eggTick(G,dt,now); }
     if(!G0.list.length) G0.live=false; }
   // which way he stands to the glass: three-quarters on, his face to the side with the room
   function yawFor(r){ if(MAZE || wlRM()) return 0; return 0.42*((r._gmS=(r.x*13.7+r.z*7.3)%2>0 ? 1 : -1)); }
@@ -120393,7 +120393,7 @@ void main(){ vec3 n=normalize(vN), v=normalize(vV); float f=max(dot(n,v),0.0), w
     { const d=Math.hypot(E.p.x-r.x,E.p.z-r.z); G.D=d; G.v=cl((d-(E.R||20)-(MAZE ? 10 : E.own ? 24 : 34))/G.T.walk, 8, 30); if(G.nova) G.v=16; }
     const S=r.obj.userData.neo; if(S && S.act){ const M=GAIT[G.row.gait]||GAIT.strut; naQueue(S,M[0],{ now:true, amp:M[1]||1.25 }); G.gait=M[0]; } snd(G,'whoosh',0.8); G.at1=false; }
   const GAIT={ strut:['strut',1.35], regal:['regal',0.9], stomp:['strut',1.6], surf:['surf',1.0], groove:['groove',1.2], hips:['hips',1.3], puff:['puff',1.1], low:['lowride',1.2], still:['slownod',0.9], hero:['strut',1.3], bounce:['bounce',0.9], march:['groove',0.9], sway:['sway',1.2] };
-  function eggTick(G,dt){ const E=G.egg, t=G.ph>=4 ? 1+Math.min(1,(G.w4=(G.w4||0)+dt)*0.5) : cl(G.w/G.T.walk,0,1), tm=SIM.manual ? SIM.t : performance.now()/1000, br=0.5+0.5*Math.sin(tm*2.2), k=sm5(cl(G.w/0.9,0,1)), gr=k*(0.55+0.45*sm5(cl((t-0.25)/0.75,0,1)));
+  function eggTick(G,dt,tm){ const E=G.egg, t=G.ph>=4 ? 1+Math.min(1,(G.w4=(G.w4||0)+dt)*0.5) : cl(G.w/G.T.walk,0,1), br=0.5+0.5*Math.sin(tm*2.2), k=sm5(cl(G.w/0.9,0,1)), gr=k*(0.55+0.45*sm5(cl((t-0.25)/0.75,0,1)));
     if(!G.at1 && G.w>0.45){ G.at1=true; snd(G,'warm',1); }
     if(E.g){ E.g.position.y=E.p.y+(G.still ? 0 : 0.7*Math.sin(tm*1.6)); E.m.material.uniforms.uT.value=G.still ? 0 : tm; E.m.material.uniforms.uK.value=0.25+0.75*sm5(cl(t,0,1)); E.g.scale.setScalar(0.35+0.65*sm5(cl(G.w/0.55,0,1))); E.g.rotation.y=0.3*tm; }
     const R=E.R||20, y=E.g ? E.g.position.y : E.p.y; E.h.position.y=E.h2.position.y=y; E.h.scale.setScalar(R*(4.6+5.4*gr+0.4*br)); E.h.material.opacity=(E.own ? 0.3 : 0.42)*gr+0.08*k; E.h2.scale.setScalar(R*(2.9+1.6*gr)); E.h2.material.opacity=(E.own ? 0.18 : 0.34)*gr; if(E.pool) E.pool.material.opacity=0.55*gr+0.1*br*k;
