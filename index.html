@@ -49479,7 +49479,7 @@ function novaListen(P, me, t){
  * material; the rocks are instances that turn in the vertex shader; the hoops, the numbers and the chevrons are one draw each.
  * The kit draws its numbers from its own stream (mcpIsolate), and then takes from the race's stream exactly as many as
  * novaDress does (NV.DRAWS), so a seeded race lays the same course and runs the same with it or without it. */
-const NV={ MOON:{x:-2110, y:2, z:-400, r:1700}, STAR:92, SY:105, RAIL:29.6, HOOP:31, DRAWS:0,
+const NV={ MOON:{x:-2110, y:2, z:-400, r:1700}, STAR:92, SY:105, RAIL:29.6, HOOP:31, DRAWS:680,
   WRECK:{z:-212, x0:-960, x1:-300, solid:[[-930,-800],[-735,-640],[-560,-470],[-425,-318]]},   // the wreck's side as the star sees the road through it: where along x it is whole
   ART:null };
 // the star's light and the course's own, shared by every material of the kit
@@ -49587,7 +49587,7 @@ function nvMat(o){ o=o||{}; const m=new T.ShaderMaterial({ fog:false, side:o.sid
      in what way (nvLamp) — */
 function nvBag(){ const P=[], N=[], C=[], A=[], M=new T.Matrix4(), NM=new T.Matrix3(), v=new T.Vector3(), p=new T.Vector3(), q=new T.Quaternion(), e=new T.Euler(), s=new T.Vector3(), flat=new Map();
   const box=new T.BoxGeometry(1,1,1);
-  const B={ F:null,   // (a frame to build in: a Matrix4, or null for the world)
+  const B={ P, N, C, A, F:null,   // (F: a frame to build in, a Matrix4, or null for the world)
     raw(geo,m,col,gl,ph,smooth){ let g=geo; if(geo.index || !smooth){ const key=geo; g=flat.get(key); if(!g){ g=geo.index ? geo.toNonIndexed() : geo.clone(); if(!smooth) g.computeVertexNormals(); flat.set(key,g); } }
       const gp=g.attributes.position, gn=g.attributes.normal, f=B.F ? M.multiplyMatrices(B.F,m) : m; NM.getNormalMatrix(f); const r=(col>>16&255)/255, h=(col>>8&255)/255, b=(col&255)/255;
       for(let i=0;i<gp.count;i++){ v.fromBufferAttribute(gp,i).applyMatrix4(f); P.push(v.x,v.y,v.z); v.fromBufferAttribute(gn,i).applyMatrix3(NM).normalize(); N.push(v.x,v.y,v.z); C.push(r,h,b); A.push(gl||0, ph==null ? -1 : ph); } return B; },
@@ -49641,7 +49641,7 @@ function nvSky(){ const U=Object.assign({}, NV_U, NV_SKY);
               c=mix(c,p,e); }
             float o=max(0.0,x-s); c+=uWA*(1.0-e)*day*(exp(-o*70.0)*1.25+exp(-o*15.0)*0.30); } }
         gl_FragColor=vec4(c,1.0); }` });
-  const o=new T.Mesh(new T.SphereGeometry(1000,32,20), m); o.name='nvSky'; o.frustumCulled=false; o.renderOrder=-20;
+  const o=new T.Mesh(new T.SphereGeometry(1000,24,16), m); o.name='nvSky'; o.frustumCulled=false; o.renderOrder=-20;
   // the stars: points, each its own size and colour, none in front of a world
   { const R=harbRnd(0x57a2), n=isTouch ? 900 : 1300, P=[], A=[]; for(let i=0;i<n;i++){ const y=R()*2-1, a=R()*6.2832, r=Math.sqrt(1-y*y), k=R(); P.push(r*Math.cos(a)*900,y*(R()<0.55 ? 0.45 : 1)*900,r*Math.sin(a)*900); A.push(k*k*k*k*3.0+0.9, R()); }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aS',new T.Float32BufferAttribute(A,2));
@@ -49678,19 +49678,17 @@ function nvRoad(road, bar){ const g=road.geometry, n=g.attributes.position.count
         c+=vC*(gr*k+ed*ed*0.42*(0.6+0.4*k))+mix(vC,vec3(1.0),0.55)*md*0.85;
         gl_FragColor=vec4(c,1.0); }` }); }
 // which samples a ribbon along the road needs: every one in a bend, one in eight down a straight
-function nvSteps(){ const I=[0], N=SAMP.length; let k=0; while(k<N-1){ let j=k+1; const a=SAMP[k]; while(j<N-1 && j-k<8){ const b=SAMP[j+1]; if(Math.abs(a.t.x*b.t.z-a.t.z*b.t.x)>0.022 || Math.abs(a.t.y-b.t.y)>0.012) break; j++; } I.push(j); k=j; } return I; }
+function nvSteps(i0,i1){ const I=[i0]; let k=i0; while(k<i1){ let j=k+1; const a=SAMP[k]; while(j<i1 && j-k<10){ const b=SAMP[j+1]; if(Math.abs(a.t.x*b.t.z-a.t.z*b.t.x)>0.075 || Math.abs(a.t.y-b.t.y)>0.016) break; j++; } I.push(j); k=j; } return I; }
 /* the deck the road lies in: a lit edge along the glass, a dark shoulder as wide as a racer can stray, a rail with a line of
    light on it, and a skirt, so the road is a thing with a thickness seen from another part of the run */
-function nvDeck(mat){ const P=[], N=[], C=[], A=[], J=[], I=nvSteps(), c=[0,0,0], M=SAMP.length-1, up=new T.Vector3();
+function nvDeck(B,i0,i1){ const I=nvSteps(i0,i1), c0=[0,0,0], c1=[0,0,0], M=SAMP.length-1, {P,N,C,A}=B;
   const PR=[[22.0,0.16,23.0,0.16,1,1.35],[23.0,0.10,29.2,0.10,0,0x17142a],[29.2,0.10,29.35,1.5,0,0x2a2540],[29.35,1.5,30.05,1.5,1,1.2],[30.05,1.5,30.9,-3.8,0,0x1d1a30],[30.52,-1.5,30.66,-2.3,1,0.75]];
-  for(const sd of [1,-1]) for(const [l0,y0,l1,y1,lamp,v] of PR){ const b=P.length/3; let ny=l1-l0, nl=-(y1-y0); const h=Math.hypot(ny,nl); ny/=h; nl/=h; if(lamp && l0>30.1){ nl=1; ny=0; }
-    I.forEach((i,q)=>{ const s=SAMP[i], u=i/M; if(lamp) nvNeon(u,c); else { c[0]=(v>>16&255)/255; c[1]=(v>>8&255)/255; c[2]=(v&255)/255; }
-      for(const [l,y] of [[l0,y0],[l1,y1]]){ P.push(s.p.x+s.n.x*l*sd, s.p.y+y, s.p.z+s.n.z*l*sd); N.push(s.n.x*nl*sd,ny,s.n.z*nl*sd); C.push(c[0],c[1],c[2]); A.push(lamp ? v : 0, u); }
-      if(q){ const a=b+q*2-2; J.push(a,a+1,a+2, a+1,a+3,a+2); } }); }
-  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setAttribute('aG',new T.Float32BufferAttribute(A,2)); g.setIndex(J); g.computeBoundingSphere();
-  const m=new T.Mesh(g,mat); m.name='nvDeck'; m.frustumCulled=false; return m; }
+  for(const sd of [1,-1]) for(const [l0,y0,l1,y1,lamp,v] of PR){ let ny=l1-l0, nl=-(y1-y0); const h=Math.hypot(ny,nl); ny/=h; nl/=h; if(lamp && l0>30.1){ nl=1; ny=0; }
+    for(let q=1;q<I.length;q++){ const s=SAMP[I[q-1]], e=SAMP[I[q]], us=I[q-1]/M, ue=I[q]/M; if(lamp){ nvNeon(us,c0); nvNeon(ue,c1); } else { c0[0]=c1[0]=(v>>16&255)/255; c0[1]=c1[1]=(v>>8&255)/255; c0[2]=c1[2]=(v&255)/255; }
+      const put=(k,l,y,c,u)=>{ P.push(k.p.x+k.n.x*l*sd, k.p.y+y, k.p.z+k.n.z*l*sd); N.push(k.n.x*nl*sd,ny,k.n.z*nl*sd); C.push(c[0],c[1],c[2]); A.push(lamp ? v : 0, u); };
+      put(s,l0,y0,c0,us); put(s,l1,y1,c0,us); put(e,l0,y0,c1,ue); put(s,l1,y1,c0,us); put(e,l1,y1,c1,ue); put(e,l0,y0,c1,ue); } } }
 /* the grid: the road's lines go on past its edge into the dark, on nothing, and fade: what the speed is read against */
-function nvGrid(){ const P=[], C=[], U=[], J=[], I=nvSteps(), c=[0,0,0], M=SAMP.length-1, W=86;
+function nvGrid(){ const P=[], C=[], U=[], J=[], M=SAMP.length-1, I=nvSteps(0,M), c=[0,0,0], W=86;
   for(const sd of [1,-1]){ const b=P.length/3; I.forEach((i,q)=>{ const s=SAMP[i], u=i/M; nvNeon(u,c); for(const l of [23,W]){ P.push(s.p.x+s.n.x*l*sd, s.p.y+0.14, s.p.z+s.n.z*l*sd); C.push(c[0],c[1],c[2]); U.push(l,u); } if(q){ const a=b+q*2-2; J.push(a,a+1,a+2, a+1,a+3,a+2); } }); }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(J);
   const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, side:T.DoubleSide, blending:T.AdditiveBlending, extensions:{derivatives:true}, uniforms:NV_U,
@@ -49699,7 +49697,7 @@ function nvGrid(){ const P=[], C=[], U=[], J=[], I=nvSteps(), c=[0,0,0], M=SAMP.
       float g=nvRep(s,13.0,0.13)*1.3+nvRep(l+3.667,7.333,0.09)*1.05; gl_FragColor=vec4(vC*g*f*(0.34+0.16*uLv+0.9*uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)))*exp(-vZ*0.0011),1.0); }` })); m.name='nvGrid'; m.frustumCulled=false; m.renderOrder=1; return m; }
 /* — THE MOON she leaves from: small enough to see it curve. Its craters are relief lit by the star, low over the horizon
      ahead of the pad, so every rim is an edge of light and every floor a hole; by the pad it takes the lamps. — */
-function nvMoon(){ const Mo=NV.MOON, R=Mo.r, rings=[0], P=[], U=[], N=[], J=[], SG=72; { let a=0; while(a<1.75){ a+=0.022+a*0.055; rings.push(a); } }
+function nvMoon(){ const Mo=NV.MOON, R=Mo.r, rings=[0], P=[], U=[], N=[], J=[], SG=56; { let a=0; while(a<1.75){ a+=0.022+a*0.055; rings.push(a); } }
   const hz=(x,y)=>Math.sin(x*0.011+1.3)*Math.cos(y*0.013-0.4)+0.6*Math.sin(x*0.027+y*0.021);
   rings.forEach((th,q)=>{ for(let k=0;k<=SG;k++){ const a=k/SG*6.28318, ca=Math.cos(a), sa=Math.sin(a), ux=ca*th*R, uz=sa*th*R, amp=Math.min(1,Math.max(0,(th*R-230)/260))*10, r=R+amp*hz(ux,uz);
       P.push(Math.sin(th)*ca*r, Math.cos(th)*r-R, Math.sin(th)*sa*r); U.push(ux/560,uz/560); N.push(Math.sin(th)*ca,Math.cos(th),Math.sin(th)*sa); if(q && k){ const b=q*(SG+1)+k, c=b-SG-1; J.push(c-1,b,b-1, c-1,c,b); } } });
@@ -49741,12 +49739,14 @@ function nvPad(mat){ const B=nvBag(), AM=0xffa51f, VI=0x9a48ff, W=0xfff0d8, D=0x
   const m=B.mesh(mat,'nvPad'); return m; }
 // the launch rail: pairs of blades leaning out from the rail, a strip of light up the inside of each, lit in turn by the beat's
 // wave as it leaves; then, all the way round, a small lamp on the rail every few lengths
-function nvRail(mat){ const B=nvBag(), N=SAMP.length, c=[0,0,0], M4=new T.Matrix4(), hex=u=>{ nvNeon(u,c); return (Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255); };
+function nvRail(B,i0,i1){ const N=SAMP.length, c=[0,0,0], M4=new T.Matrix4(), hex=u=>{ nvNeon(u,c); return (Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255); };
   const frame=(s,sd)=>{ const nx=s.n.x*sd, nz=s.n.z*sd; return M4.makeBasis(new T.Vector3(nx,0,nz), new T.Vector3(0,1,0), new T.Vector3(-nz,0,nx)).setPosition(s.p.x,s.p.y,s.p.z); };   // (x out from the road, y up)
-  for(let i=24;i<N*0.205;i+=9) for(const sd of [1,-1]){ const s=SAMP[i], u=i/(N-1), h=1-0.35*Math.min(1,u/0.2); B.F=frame(s,sd); B.bar([31.5,-3,0],[33.5,9*h,0],2.4,0x3a3250); B.bar([33.5,9*h,0],[39,22*h,0],1.9,0x3a3250); B.bar([39,22*h,0],[47,30*h,0],1.2,0x4a4060);
+  for(let i=24;i<N*0.205;i+=9) if(i>=i0 && i<i1) for(const sd of [1,-1]){ const s=SAMP[i], u=i/(N-1), h=1-0.35*Math.min(1,u/0.2); B.F=frame(s,sd); B.bar([31.5,-3,0],[33.5,9*h,0],2.4,0x3a3250); B.bar([33.5,9*h,0],[39,22*h,0],1.9,0x3a3250); B.bar([39,22*h,0],[47,30*h,0],1.2,0x4a4060);
       B.bar([31.9,1.5,-0.9],[32.7,9*h,-0.9],0.8,hex(u),1.35,u); B.bar([32.7,9*h,-0.9],[38.2,22*h,-0.9],0.8,hex(u),1.35,u); }
-  for(let i=Math.ceil(N*0.21);i<N*0.985;i+=7) for(const sd of [1,-1]){ const s=SAMP[i], u=i/(N-1); if(u>0.868 && u<0.99 && i%14) continue; B.F=frame(s,sd); B.bar([30.5,0,0],[32.2,7.2,0],0.8,0x3a3250); B.box(32.3,7.9,0,0.9,2.2,0.9,hex(u),1.5,u); }
-  B.F=null; const m=B.mesh(mat,'nvRail'); m.frustumCulled=false; return m; }
+  for(let i=Math.ceil(N*0.21);i<N*0.985;i+=10) if(i>=i0 && i<i1) for(const sd of [1,-1]){ const s=SAMP[i], u=i/(N-1); B.F=frame(s,sd); B.bar([30.5,0,0],[32.2,7.2,0],0.8,0x3a3250); B.box(32.3,7.9,0,0.9,2.2,0.9,hex(u),1.5,u); }
+  B.F=null; }
+// the way: deck and rail together, a mesh to each part of the run, so that a part behind the lens costs nothing
+function nvWay(mat){ const G=new T.Group(), M=SAMP.length-1; G.name='nvWay'; [0,0.226,0.40,0.57,0.695,0.87,1].forEach((u,q,L)=>{ if(!q) return; const B=nvBag(), a=Math.round(L[q-1]*M), b=Math.round(u*M); nvDeck(B,a,b); nvRail(B,a,b); G.add(B.mesh(mat,'nvWay'+q)); }); return G; }
 // the rocket: a cigar on four fins, its colours the launch's; it stands on its base at 0
 function nvRocket(mat){ const B=nvBag(), W=0xfff2e2, K=0x231d30, AM=0xff9a1f, L=(a,b,r0,r1,c,o)=>B.put(new T.CylinderGeometry(r1,r0,b-a,20,1,true),0,(a+b)/2,0,Object.assign({c,sm:1},o||{}));
   L(8,14,6.5,9.2,AM); L(14,34,9.2,10.6,W); L(34,40,10.6,10.7,K); L(40,60,10.7,10.2,W); L(60,63,10.2,10.0,AM); L(63,78,10.0,8.0,W); L(78,90,8.0,5.0,AM); L(90,99,5.0,1.8,AM); L(99,103,1.8,0.2,W); L(103,112,0.35,0.1,K);
@@ -49774,15 +49774,15 @@ function nvSmoke(){ const n=22, R=harbRnd(0x51e), g=new T.InstancedBufferGeometr
 function nvStar(){ const G=new T.Group(), U=Object.assign({uA:{value:new T.Vector3(1,0.8,0.5)}, uB:{value:new T.Vector3(1,0.3,0.1)}, uK:{value:1}, uCo:{value:1}}, NV_U); G.name='nvStar'; G.position.set(0,NV.SY,0);
   const skin='float bo(vec3 n){ vec3 w=abs(n); w/=w.x+w.y+w.z; float a=texture2D(tNz,n.zy*0.9+uT*0.008).g*w.x+texture2D(tNz,n.xz*0.9-uT*0.007).g*w.y+texture2D(tNz,n.xy*0.9+uT*0.006).g*w.z, b=texture2D(tNz,n.zy*2.7-uT*0.02).r*w.x+texture2D(tNz,n.xz*2.7+uT*0.018).r*w.y+texture2D(tNz,n.xy*2.7-uT*0.016).r*w.z; return a*0.62+b*0.52; } ';
   const vs='varying vec3 vN, vV; void main(){ vN=normalize(position); vec4 w=modelMatrix*vec4(position,1.0); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }';
-  G.add(new T.Mesh(new T.SphereGeometry(NV.STAR,48,32), new T.ShaderMaterial({ fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK; '+skin+'void main(){ vec3 n=normalize(vN); float f=1.0-max(0.0,dot(n,normalize(vV))), b=bo(n); vec3 c=mix(uB*0.62,uB,smoothstep(0.30,0.55,b)); c=mix(c,uA,smoothstep(0.52,0.84,b+f*0.22)); c+=uA*pow(f,3.0)*0.45+uA*smoothstep(0.82,1.0,b)*0.30; gl_FragColor=vec4(c*uK,1.0); }' })));
+  G.add(new T.Mesh(new T.SphereGeometry(NV.STAR,40,26), new T.ShaderMaterial({ fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK; '+skin+'void main(){ vec3 n=normalize(vN); float f=1.0-max(0.0,dot(n,normalize(vV))), b=bo(n); vec3 c=mix(uB*0.62,uB,smoothstep(0.30,0.55,b)); c=mix(c,uA,smoothstep(0.52,0.84,b+f*0.22)); c+=uA*pow(f,3.0)*0.45+uA*smoothstep(0.82,1.0,b)*0.30; gl_FragColor=vec4(c*uK,1.0); }' })));
   // inside it, for whoever has arrived: the same fire, seen from the heart, deep enough to see a winner against
   const inn=new T.Mesh(new T.SphereGeometry(NV.STAR*0.985,40,26), new T.ShaderMaterial({ side:T.BackSide, fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK; '+skin+'void main(){ vec3 n=normalize(vN); float b=bo(n*1.3); vec3 c=mix(vec3(0.36,0.05,0.20),vec3(0.96,0.34,0.14),smoothstep(0.40,0.74,b)); c=mix(c,vec3(1.15,0.86,0.48),smoothstep(0.70,0.96,b)); gl_FragColor=vec4(c*(0.62+0.38*smoothstep(-0.6,0.7,n.y)),1.0); }' })); inn.name='nvHeart'; G.add(inn);
   const co=new T.Mesh(new T.PlaneGeometry(1,1), new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:U, vertexShader:'varying vec2 vUv; void main(){ vUv=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:'precision highp float; varying vec2 vUv; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uCo, uLv; void main(){ float r=length(vUv), a=atan(vUv.y,vUv.x)/6.28318; if(r>1.0) discard; float n=texture2D(tNz,vec2(a*2.0+0.5,r*0.22-uT*0.010)).r, n2=texture2D(tNz,vec2(a*6.0,0.3+uT*0.006)).g; float e=max(0.0,r-0.165), f=pow(1.0-r,2.2); float g=exp(-e*17.0)*0.95+f*exp(-e*4.2)*(0.12+0.75*n*n2*1.3); gl_FragColor=vec4(mix(uB,uA,exp(-e*9.0))*g*uCo*(0.85+0.18*uLv),1.0); }' })); co.scale.setScalar(NV.STAR*12); co.name='nvCorona'; co.renderOrder=2; G.add(co);
   return {g:G, U, co, inn}; }
-function nvFlares(){ const P=[], N=[], UV=[], J=[], RS=7, LS=44;
+function nvFlares(){ const P=[], N=[], UV=[], J=[];
   // [the middle of the loop as an angle round the star, half its spread, how far out it goes, how high it is over the road, its thickness]
-  for(const [a0,da,rm,h,th] of [[-1.16,0.30,476,60,8],[-0.62,0.30,500,86,11],[-0.05,0.32,480,58,8],[0.50,0.30,506,90,11],[1.08,0.30,480,60,8],  [-1.02,0.36,322,56,7],[-0.30,0.38,340,80,9],[0.42,0.36,322,56,7],[1.02,0.36,340,82,9]]) for(const st of [0,1]){ const pts=[]; for(let q=0;q<=LS;q++){ const f=q/LS, s=Math.sin(f*Math.PI), w=Math.pow(s,0.62), a=a0+(f*2-1)*da*(0.45+0.55*w)+(st ? 0.03 : 0), r=80+(rm-80+(st ? 16 : 0))*w; pts.push(new T.Vector3(Math.cos(a)*r, NV.SY+(h+16-NV.SY+(st ? 9 : 0))*w+14*Math.sin(f*Math.PI*2)*w, Math.sin(a)*r)); }
+  for(const [a0,da,rm,h,th] of [[-1.16,0.30,476,60,8],[-0.62,0.30,500,86,11],[-0.05,0.32,480,58,8],[0.50,0.30,506,90,11],[1.08,0.30,480,60,8],  [-1.02,0.36,322,56,7],[-0.30,0.38,340,80,9],[0.42,0.36,322,56,7],[1.02,0.36,340,82,9]]) for(const st of [0,1]){ const RS=st ? 4 : 6, LS=st ? 22 : 30, pts=[]; for(let q=0;q<=LS;q++){ const f=q/LS, s=Math.sin(f*Math.PI), w=Math.pow(s,0.62), a=a0+(f*2-1)*da*(0.45+0.55*w)+(st ? 0.03 : 0), r=80+(rm-80+(st ? 16 : 0))*w; pts.push(new T.Vector3(Math.cos(a)*r, NV.SY+(h+16-NV.SY+(st ? 9 : 0))*w+14*Math.sin(f*Math.PI*2)*w, Math.sin(a)*r)); }
       const cv=new T.CatmullRomCurve3(pts), g=new T.TubeGeometry(cv,LS,th*(st ? 0.42 : 1),RS,false), b=P.length/3, ga=g.attributes; for(let i=0;i<ga.position.count;i++){ P.push(ga.position.getX(i),ga.position.getY(i),ga.position.getZ(i)); N.push(ga.normal.getX(i),ga.normal.getY(i),ga.normal.getZ(i)); UV.push(ga.uv.getX(i)+a0*3+st*0.37, ga.uv.getX(i)); } for(const k of g.index.array) J.push(b+k); g.dispose(); }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(UV,2)); g.setIndex(J); g.computeBoundingSphere();
   const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:NV_U, vertexShader:'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.0); vN=normal; vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -49792,12 +49792,12 @@ function nvFlares(){ const P=[], N=[], UV=[], J=[], RS=7, LS=44;
 const NV_WH={u:0.43, R:86};
 function nvStation(mat){ const s=nvAt(NV_WH.u), B=nvBag(), W=0xe8eaf4, D=0x2a3048, BL=0x2f8bff, CY=0x7fe0ff, AM=0xffb84a, G=new T.Group(); G.name='nvStation'; G.position.set(s.p.x, s.p.y+8, s.p.z);
   // the collar: two slim hoops and the struts between
-  for(const x of [-34,34]){ B.put(new T.TorusGeometry(58,2.6,5,40),x,0,0,{c:W,r:[0,1.5708,0]}); B.put(new T.TorusGeometry(54.8,0.7,4,48),x,0,0,{c:BL,g:1.5,p:-3,r:[0,1.5708,0]}); }
+  for(const x of [-34,34]){ B.put(new T.TorusGeometry(58,2.6,4,36),x,0,0,{c:W,r:[0,1.5708,0]}); B.put(new T.TorusGeometry(54.8,0.7,3,44),x,0,0,{c:BL,g:1.5,p:-3,r:[0,1.5708,0]}); }
   for(let k=0;k<8;k++){ const a=k/8*6.2832+0.39; B.bar([-34,Math.sin(a)*58,Math.cos(a)*58],[34,Math.sin(a)*58,Math.cos(a)*58],2.6,0x8890a8); B.bar([0,Math.sin(a)*58,Math.cos(a)*58],[0,Math.sin(a)*78,Math.cos(a)*78],2.2,0x8890a8); }
   // the wings
   for(const a of [0.62,Math.PI-0.62,Math.PI+0.62,-0.62]){ const ca=Math.cos(a), sa=Math.sin(a), at=(r,w)=>[w,sa*r,ca*r]; B.bar(at(58,0),at(290,0),3.2,W); for(let q=0;q<5;q++){ const r0=112+q*36, r1=r0+31; for(const sd of [1,-1]){ const p=[at(r0,sd*4),at(r1,sd*4),at(r1,sd*38),at(r0,sd*38)], c0=0x16336e, c1=0x2a5cc0; B.tri(p[0],p[1],p[2],c0,c1,c1); B.tri(p[0],p[2],p[3],c0,c1,c0); for(let e=0;e<4;e++){ if(e===3) continue; } B.bar(p[3],p[2],0.9,CY,0.9,-1); B.bar(p[1],p[2],0.6,0x8890a8); } } B.box(0,sa*294,ca*294,3.5,3.5,3.5,0xff4a2a,1.7,-2); }
   G.add(B.mesh(mat,'nvCollar'));
-  const w=nvBag(), R=NV_WH.R; w.put(new T.TorusGeometry(R,8.5,8,56),0,0,0,{c:W,r:[0,1.5708,0]}); for(let k=0;k<56;k++){ const a=k/56*6.2832, y=Math.sin(a), z=Math.cos(a); if(k%7===0){ w.box(0,y*R,z*R,22,20,11,k%14 ? 0xd8dcec : 0xff7a2a,0,0,[-a,0,0]); continue; } for(const x of [-7.0,7.0]) w.box(x,y*(R-3.6),z*(R-3.6),1.6,3.0,4.4,(k*7)%5===0 ? CY : AM,1.25,-1,[-a,0,0]); w.box(0,y*(R-8.6),z*(R-8.6),5,0.8,5.4,AM,0.9,-3,[-a,0,0]); }
+  const w=nvBag(), R=NV_WH.R; w.put(new T.TorusGeometry(R,8.5,6,48),0,0,0,{c:W,r:[0,1.5708,0]}); for(let k=0;k<56;k++){ const a=k/56*6.2832, y=Math.sin(a), z=Math.cos(a); if(k%7===0){ w.box(0,y*R,z*R,22,20,11,k%14 ? 0xd8dcec : 0xff7a2a,0,0,[-a,0,0]); continue; } for(const x of [-7.0,7.0]) w.box(x,y*(R-3.6),z*(R-3.6),1.6,3.0,4.4,(k*7)%5===0 ? CY : AM,1.25,-1,[-a,0,0]); w.box(0,y*(R-8.6),z*(R-8.6),5,0.8,5.4,AM,0.9,-3,[-a,0,0]); }
   const wm=w.mesh(mat,'nvWheel'); G.add(wm); return {g:G, wheel:wm}; }
 /* — THE WRECK of the Second Thoughts: a long ship lying along the road between it and the star, ribs and what is left of her
      plates (NV.WRECK.solid is where she is whole: the road's shade is cut to it), her bow to the star, her engines cold. — */
@@ -49823,7 +49823,7 @@ function nvSails(mat){ const B=nvBag(), q=new T.Quaternion(), S=[[-60,76,168,40]
   B.F=null; return B.mesh(mat,'nvSails'); }
 /* — THE COUNT: ten hoops wide enough to fly, and over each its number in neon. The housings stand still; the ring in each and
      its number are one draw, each lit by its own place in the count (uH) — */
-function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=[], K=[], J=[], col=[], cA=new T.Color(0.10,0.62,1.0), cB=new T.Color(1.0,0.78,0.30), cC=new T.Color(1.0,0.30,0.12), c=new T.Color(), m=new T.Matrix4(), v=new T.Vector3(), ring=new T.TorusGeometry(R-0.4,0.62,5,56), hs=new T.TorusGeometry(R+2.2,2.1,4,28);
+function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=[], K=[], J=[], col=[], cA=new T.Color(0.10,0.62,1.0), cB=new T.Color(1.0,0.78,0.30), cC=new T.Color(1.0,0.30,0.12), c=new T.Color(), m=new T.Matrix4(), v=new T.Vector3(), ring=new T.TorusGeometry(R-0.4,0.62,3,44), hs=new T.TorusGeometry(R+2.2,2.1,4,26);
   for(let n=10;n>=1;n--){ const f=(10-n)/9, s=nvAt(U0+(U1-U0)*f), z=s.t.clone().negate().normalize(), x=new T.Vector3().crossVectors(new T.Vector3(0,1,0),z).normalize(), y=new T.Vector3().crossVectors(z,x); m.makeBasis(x,y,z).setPosition(s.p.x,s.p.y+1,s.p.z);
     if(f<0.6) c.copy(cA).lerp(cB,f/0.6); else c.copy(cB).lerp(cC,(f-0.6)/0.4);
     B.F=m.clone(); B.put(hs,0,0,-1.2,{c:0x3a3650}); for(let k=0;k<6;k++){ const a=k/6*6.2832; B.box(Math.cos(a)*(R+3.6),Math.sin(a)*(R+3.6),-1.2,7,9,7.5,0x565070,0,0,[0,0,a]); } B.F=null;
@@ -49836,22 +49836,22 @@ function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=
     vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-0.9,0.0,0.75))*(0.40+0.75*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
     fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ float a=texture2D(tS,vUv).a*(vUv.y<0.02 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25,a); }' });
   const h=new T.Mesh(g,mt); h.name='nvCount'; h.frustumCulled=false; h.renderOrder=3; return {lit:h, housing:B}; }
-/* — THE ROCKS: facets and one hard light. Two shapes a size, turning slowly in the vertex shader; thick in the belt (the wide
+/* — THE ROCKS: facets and one hard light. Each part of the map has its own two shapes, turning slowly in the vertex shader; thick in the belt (the wide
      turn and the dive after it), a few everywhere else, always clear of the road and of what else stands there. — */
 function nvRockGeo(det,seed){ const g=new T.IcosahedronGeometry(1,det), p=g.attributes.position, v=new T.Vector3(), f=(x,y,z)=>Math.sin(x*2.1+seed)*Math.cos(y*1.7-seed*0.7)*Math.sin(z*2.3+seed*1.9); for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const k=1+0.34*f(v.x,v.y,v.z)+0.20*f(v.x*2.1+3,v.y*2.1,v.z*2.1)+0.07*f(v.x*5+1,v.y*5,v.z*5+2); p.setXYZ(i,v.x*k*1.18,v.y*k*0.86,v.z*k); }
   g.computeVertexNormals(); g.deleteAttribute('uv'); g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3)); return g; }
 function nvRocks(){ const R=harbRnd(0x3be7), N=SAMP.length, road=[]; for(let i=0;i<N;i+=3) road.push(SAMP[i].p);
   const free=(x,y,z,s)=>{ if(Math.hypot(x,z)<175+s) return false; if(Math.hypot(x-NV_ROCK.x-60,z+400)<360+s) return false; if(x>-1010-s && x<-280+s && z>-232-s && z<-84+s && y>-60-s && y<120+s) return false; const st=nvAt(NV_WH.u).p; if(Math.abs(x-st.x)<60+s && Math.hypot(z-st.z,y-st.y)<310+s) return false;
     if(y-s<nvMoonY(x,z)) return false; const d2=(s*1.25+36)*(s*1.25+36); for(const q of road){ const a=q.x-x, b=q.z-z; if(a*a+b*b<d2 && y+s*1.3>q.y-9 && y-s*1.3<q.y+95) return false; } return true; };
-  const L=[[],[],[],[]], tint=[[0.44,0.38,0.48],[0.32,0.29,0.40],[0.52,0.40,0.38],[0.28,0.26,0.38]], put=(x,y,z,s)=>{ if(!free(x,y,z,s)) return false; const big=s>15 ? 0 : 2; L[big+(R()<0.5 ? 0 : 1)].push([x,y,z,s,R]); return true; };
+  const L=[[],[],[],[],[],[]], tint=[[0.44,0.38,0.48],[0.32,0.29,0.40],[0.52,0.40,0.38],[0.28,0.26,0.38]], put=(x,y,z,s,far)=>{ if(!free(x,y,z,s)) return false; L[(x<-1000 ? 0 : x<-250 ? 2 : 4)+(s>13 && !far ? 0 : 1)].push([x,y,z,s]); return true; };
   // the near ones, by the road: [from, to, how many, off the road from, to, height from, to, size from, to]
-  for(const [u0,u1,n,o0,o1,y0,y1,s0,s1] of [[0.10,0.21,16,50,170,-40,46,3,11],[0.215,0.345,26,44,170,-30,60,4,15],[0.35,0.41,6,60,200,-60,30,4,14],[0.465,0.60,46,42,170,-46,62,4,17],[0.475,0.60,13,110,300,-90,70,26,64],[0.60,0.70,26,44,200,-50,60,4,15],[0.70,0.765,16,44,150,-30,50,3,11],[0.77,0.87,10,60,200,-70,10,4,12],[0.86,0.90,16,44,140,-30,50,4,13]])
+  for(const [u0,u1,n,o0,o1,y0,y1,s0,s1] of [[0.10,0.21,16,50,170,-40,46,3,11],[0.215,0.345,20,44,170,-30,60,4,15],[0.35,0.41,6,60,200,-60,30,4,14],[0.465,0.60,36,42,170,-46,62,4,17],[0.475,0.60,13,110,300,-90,70,26,64],[0.60,0.70,18,44,200,-50,60,4,15],[0.70,0.765,12,44,150,-30,50,3,11],[0.77,0.87,10,60,200,-70,10,4,12],[0.86,0.90,12,44,140,-30,50,4,13]])
     for(let k=0,t=0;k<n && t<n*9;t++){ const s=SAMP[Math.floor((u0+R()*(u1-u0))*(N-1))], sd=R()<0.5 ? 1 : -1, z=s0+(s1-s0)*Math.pow(R(),1.7), o=o0+z+(o1-o0)*Math.pow(R(),1.4); if(put(s.p.x+s.n.x*sd*o, s.p.y+y0+(y1-y0)*R(), s.p.z+s.n.z*sd*o, z)) k++; }
   // the belt beyond: a band of them out past the wide turn, small with distance
-  for(let k=0,t=0;k<30 && t<500;t++){ const a=Math.PI+(R()-0.5)*1.7, r=1750+R()*900, s=8+R()*R()*44; if(put(Math.cos(a)*r,-150+R()*330,Math.sin(a)*r,s)) k++; }
+  for(let k=0,t=0;k<20 && t<500;t++){ const a=Math.PI+(R()-0.5)*1.7, r=1750+R()*900, s=8+R()*R()*44; if(put(Math.cos(a)*r,-150+R()*330,Math.sin(a)*r,s,true)) k++; }
   const G=new T.Group(), d=new T.Object3D(), m=nvMat({spin:1, name:'nvRock'}); G.name='nvRocks';
-  L.forEach((l,q)=>{ if(!l.length) return; const g=nvRockGeo(q<2 ? 2 : 1, 1.7+q*2.9), im=new T.InstancedMesh(g,m,l.length), S=new Float32Array(l.length*4), C=new Float32Array(l.length*3); l.forEach(([x,y,z,s],i)=>{ d.position.set(x,y,z); d.rotation.set(0,0,0); d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i,d.matrix);
-      const a=R()*6.2832, h=R()*2-1, k=Math.sqrt(1-h*h), t=tint[(R()*4)|0]; S.set([k*Math.cos(a),h,k*Math.sin(a),(0.05+R()*0.35)*(R()<0.5 ? -1 : 1)*Math.min(1,14/s)],i*4); C.set(t,i*3); }); g.setAttribute('aSpin',new T.InstancedBufferAttribute(S,4)); g.setAttribute('aTint',new T.InstancedBufferAttribute(C,3)); im.frustumCulled=false; im.name='nvRock'+q; G.add(im); });
+  L.forEach((l,q)=>{ if(!l.length) return; const g=nvRockGeo(q%2 ? 1 : 2, 1.7+q*2.9), bb=new T.Box3(), im=new T.InstancedMesh(g,m,l.length), S=new Float32Array(l.length*4), C=new Float32Array(l.length*3); l.forEach(([x,y,z,s],i)=>{ d.position.set(x,y,z); d.rotation.set(0,0,0); d.scale.setScalar(s); d.updateMatrix(); im.setMatrixAt(i,d.matrix); bb.expandByPoint(d.position);
+      const a=R()*6.2832, h=R()*2-1, k=Math.sqrt(1-h*h), t=tint[(R()*4)|0]; S.set([k*Math.cos(a),h,k*Math.sin(a),(0.05+R()*0.35)*(R()<0.5 ? -1 : 1)*Math.min(1,14/s)],i*4); C.set(t,i*3); }); g.setAttribute('aSpin',new T.InstancedBufferAttribute(S,4)); g.setAttribute('aTint',new T.InstancedBufferAttribute(C,3)); g.boundingSphere=bb.getBoundingSphere(new T.Sphere()); g.boundingSphere.radius+=90; im.name='nvRock'+q; G.add(im); });   // (a mesh to each part of the map, so those behind the lens cost nothing)
   return G; }
 /* — the arrows at the bends, one draw: where the road tightens, lit one after another in the way you turn — */
 function nvChevrons(){ const P=[], K=[], U=[], C=[], J=[], N=SAMP.length, c=[0,0,0]; let run=0;
@@ -49874,11 +49874,11 @@ function nvDress(){
   const A=nvArt(); NV_U.tNeb.value=A.neb.texture; NV_U.tNz.value=A.nz; NV_U.tCr.value=A.cr;
   const mat=nvMat(), add=o=>{ G.add(o); return o; };
   skyDome=add(nvSky());
-  P.moon=add(nvMoon()); add(nvDeck(mat)); add(nvPad(mat)); add(nvRail(mat));
+  P.moon=add(nvMoon()); add(nvWay(mat)); P.pad=add(nvPad(mat));
   if(P.road) nvRoad(P.road, nvBarTex());
   add(nvGrid());
-  { const s=P.stn=nvStation(mat); add(s.g); } add(nvWreck(mat)); P.sails=add(nvSails(mat)); add(nvRocks());
-  { const h=nvHoops(P); add(h.housing.mesh(mat,'nvHousing')); add(h.lit); }
+  { const s=P.stn=nvStation(mat); add(s.g); } add(nvWreck(mat)); P.sails=add(nvSails(mat)); P.rocks=add(nvRocks());
+  { const h=nvHoops(P); P.cnt=[add(h.housing.mesh(mat,'nvHousing')), add(h.lit)]; }
   P.star=nvStar(); add(P.star.g); add(nvFlares()); add(nvChevrons());
   P.rocket=add(nvRocket(mat)); P.smoke=add(nvSmoke());
   // her name over the gate, in neon, to be read from both ways
@@ -49919,7 +49919,10 @@ function nvTick(P, t){
   { const g=P.rocket, T0=(state==='race' || state==='done') ? raceTime : -1, s=Math.max(0,T0-0.45), f=g.userData.fire, gone=s>7.6 || u>0.24; g.visible=P.smoke.visible=!gone; if(!gone){
       const x=NV_ROCK.x+7.0*Math.pow(s,2.92), y=NV_ROCK.y+78*(1-Math.exp(-Math.pow(s/2.5,2.0))), k=sm((x-NV_ROCK.x-60)/1500), z=NV_ROCK.z+(0-NV_ROCK.z)*k*k, ln=-1.45*sm((s-1.0)/2.4); g.position.set(Math.min(x,-60),y,z); g.rotation.set(0,s>1.2 ? -0.16*k : 0,ln);
       const fire=sm(T0/0.4)*(0.92+0.08*Math.sin(t*43)); f.material.uniforms.uF.value=fire; f.visible=fire>0.01; { const w=g.userData.glow; w.visible=f.visible; w.scale.setScalar((34+30*sm(s/3)+26*sm((s-3)/3))*fire*(0.94+0.06*Math.sin(t*37))); } f.scale.set(1+0.4*sm(s/3),(26+60*sm(s/2.5)+150*sm((s-3)/4))*(0.9+0.1*Math.sin(t*31)),1+0.4*sm(s/3)); P.moon.material.uniforms.uFire.value=fire*Math.exp(-s*0.8); P.smoke.material.uniforms.uL.value=T0<0 ? -1 : T0; } else P.moon.material.uniforms.uFire.value=0; }
-  if(!still && P.stn) P.stn.wheel.rotation.x=t*0.16;
+  // what is too far off to be more than a speck is not drawn (each comes on while it is behind the lens): the count until you are
+  // round the star for the second time, the station, the regatta and the belt's small rocks until you are at the end of the first straight; the pad once you have dived past it
+  { const a=u>0.70, b=u>0.215; for(const o of P.cnt) o.visible=a; P.stn.g.visible=P.sails.visible=b; P.pad.visible=u<0.62; for(const o of P.rocks.children) if(o.name==='nvRock1') o.visible=b; }
+  if(!still) P.stn.wheel.rotation.x=t*0.16;
   P.sails.position.set(-12*Math.sin(t*0.13),6*Math.sin(t*0.21),0);
   P.sign.color.setRGB(1.9,1.0,0.16).multiplyScalar(0.62+0.42*Math.min(1.2,P.lv));
   // the count: each number burns as you come to it, and is spent when you are through
