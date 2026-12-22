@@ -256,6 +256,12 @@ Looked up, and what each rests on:
   [MAR]. Illinois Avenue was renamed in the 1980s, and St. Charles Place went under a casino that opened on 30 March 1987. In 1973 the city meant to
   rename Baltic and Mediterranean Avenues and gave it up after an outcry (record MAP-051). That St. James Place is landed on most of those named is a
   saying among players, not a count made here.
+- **Its name.** "Monopoly" is Hasbro's trade mark in the United States. A mark may be used to speak of the thing itself, as far as is needed to say
+  which thing is meant and as long as nothing suggests that its owner made or approved the work (nominative use: New Kids on the Block v. News
+  America Publishing, 9th Cir. 1992, https://en.wikipedia.org/wiki/Nominative_use; on works of art and story after 2023,
+  https://www.wsgr.com/en/insights/dog-toys-whiskey-and-the-first-amendment-the-us-supreme-court-decides-jack-daniels-v-vip-products.html). So the birds may say it. It is not
+  in a title, on a sign or in the page's description, and nothing here looks like the board. This is Claude's reading, not a lawyer's advice. This game is not
+  made, approved or paid for by Hasbro.
 - **The streets** to the beach are named for states, those along it for seas (MAP-014).
 - **The boardwalk** began in 1870 to keep sand out of the hotels. **Salt water taffy** and the flood is a legend, and Vinny says so.
 - **The lighthouse** has 228 steps, was lit in 1857 and dark from 1933, and now stands inland [LHF, ALH] (MAP-053). **Lucy** was built in 1881 to sell lots [LNR].
@@ -299,7 +305,7 @@ What 1989 draws on:
   property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
   [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
   itself is used: not its name, its board, its cards or its look. Since 2026-12-22 the birds talk about it, at the steward's word
-  ("What the birds know", below), and say "that board game": its name is a company's mark, and the game names no company's goods.
+  ("What the birds know", below), and since the same day by its name ("Monopoly game by name if legally allowed"): in their talk and nowhere else.
 - Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
 - Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
 
