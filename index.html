@@ -49253,7 +49253,7 @@ const TRACKS=[
    // The threshold stays high: the checker deck is near white, and only what is brighter than it should glow
    // (PERLA_ON, the jewel box: a breath of face powder low on the velvet, and only a lamp or a stone glows: pzAirNow. Without it, as she stands.)
    lux:PERLA_ON ? {bloom:0.6, thr:1.02, knee:0.16, vig:0.18, mist:0.34, mistH:4, mistDen:0.0012, mistAir:0.0001, mistCol:0x7a3a68, mistWisp:0.6, mistScale:0.018, mistRise:0.3, mistGlow:0.3, lit:0.2, litCol:0xffc8d8, warpCol:0xff9ac8}
-     : {bloom:PERLA_BEADS?0.8:1.25, thr:1.0, knee:PERLA_BEADS?0.2:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
+     : {lens:PERLA_BEADS?0.0034:0, lensA:300, lensB:820, bloom:PERLA_BEADS?0.8:1.25, thr:1.0, knee:PERLA_BEADS?0.2:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
         mistWisp:0.75, mistScale:0.02, mistRise:0.5, mistGlow:1.6},
    air:PERLA_ON ? (S,X)=>pzAirNow(S,X) : undefined,
    tunnels:[[0.34,0.44]], critters:[0.6], pills:[0.2],
@@ -67431,7 +67431,7 @@ function perlaSky(){
     fragmentShader:`
       uniform vec3 uHor, uTop; uniform vec2 uTd[${PERLA_NT}]; uniform vec3 uTc[${PERLA_NT}]; varying vec3 vDir;
       void main(){
-        vec3 d=normalize(vDir); float el=d.y;
+        vec3 d=normalize(vDir); float el=${PERLA_BEADS?'max(0.0,d.y)':'d.y'};
         vec3 c=mix(uHor, uTop, smoothstep(0.0,0.62,el));
         vec2 h=normalize(d.xz+vec2(1e-5));
         float lo=exp(-pow((el-0.10)/0.21,2.0));
@@ -67439,7 +67439,7 @@ function perlaSky(){
         for(int k=0;k<${PERLA_NT};k++){ float a=max(0.0,dot(h,uTd[k])); a*=a; a*=a; a*=a; g+=uTc[k]*a; }
         c+=g*lo;
         c+=vec3(0.06,0.03,0.07)*exp(-pow(el/0.05,2.0));                 // the sweep's own soft lip
-        if(el<0.0) c=uHor;
+        ${PERLA_BEADS?'':'if(el<0.0) c=uHor;'}
         gl_FragColor=vec4(c,1.0);
       }` }));
   m.renderOrder=-3; const G=new T.Group(); G.add(m); G.userData.sky=m.material; return G; }
@@ -68075,7 +68075,7 @@ function bdRoadMat(){
         if(L<1.0){ vec3 a=rd?bdPaint(id+0.5):vec3(0.0); if(rd){ float y=smoothstep(2.0,5.0,fw.y); a=dec(mix(a,id.x<2.0||id.x>21.0?PE:vec3(0.93,0.77,0.83),y)); vec2 h=h22(id+17.0); a=mix(a,bdBatch(a,h),max(gx,gy)*(1.0-y)); c=a*(vE*0.80+uKeyC*(0.12+0.68*max(0.0,vS.z)))*(1.0-0.30*gx*smoothstep(0.30,0.5,abs(f.x)))*(1.0-0.30*gy*smoothstep(0.30,0.5,abs(f.y)))*0.86; }
           else { vec4 q=bdLay(id); a=mix(pl*1.35,q.rgb,q.w*0.8*(1.0-smoothstep(1.0,2.5,fw.y))); c=a*(vE+uKeyC*0.8*max(0.0,vS.z)); } }
         if(L>0.0) c=mix(c,bdBoard(p,V,vS,vR,vE,pl,rd?1.0:0.0),L);
-        if(rd){ float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(vec3(l),c,1.14)*1.14/(1.0+0.34*l); } else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
+        if(rd){ float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(vec3(l),c,1.18)*1.08/(1.0+0.46*l); } else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
         gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF.x),1.0);
         #include <encodings_fragment>
       }` });
@@ -68109,14 +68109,14 @@ function bdBeadMat(){
         vec4 w=modelMatrix*vec4(p,1.0); float k=length(modelMatrix[0].xyz), r=max(1e-3,aR.x*k*gone); vec3 A=normalize(mat3(modelMatrix)*aA+spin), X=normalize(cross(A,abs(A.y)<0.9?vec3(0.0,1.0,0.0):vec3(1.0,0.0,0.0))), Y=cross(A,X), D=cameraPosition-w.xyz; float far=length(D), hl=aR.y*(aR.z>0.5?1.32:1.0), S=r*sqrt(1.0+hl*hl)*1.03;
         vec3 W=D/far, Q=normalize(vec3(W.z,0.0,-W.x)+vec3(1e-5,0.0,0.0)), U=cross(W,Q), e=(Q*aQ.x+U*aQ.y)*S*far/sqrt(max(far*far-S*S,far*far*0.2)); vec3 g=w.xyz+e;
         vO=vec3(dot(D,X),dot(D,Y),dot(D,A))/r; vec3 d=g-cameraPosition; vD=vec3(dot(d,X),dot(d,Y),dot(d,A))/r; vS=vec3(dot(uKeyD,X),dot(uKeyD,Y),dot(uKeyD,A)); vR=vec3(dot(uRimD,X),dot(uRimD,Y),dot(uRimD,A)); vG=vec3(X.y,Y.y,A.y); vE=mix(uDn,uUp,0.5)+uRimC*0.22+bdBoxes(w.xyz,W);
-        vC=vec4(aC.rgb*aC.rgb*(aC.rgb*0.31+0.69),M==3.0?2.0:aC.a); vP=aR; vec4 v=viewMatrix*vec4(g,1.0); vF=smoothstep(uFogR.x,uFogR.y,far); gl_Position=projectionMatrix*v; }`,
+        vC=vec4(aC.rgb*aC.rgb*(aC.rgb*0.31+0.69),M==3.0?2.0:aC.a); vP=aR; vec4 v=viewMatrix*vec4(mix(g,cameraPosition,min(0.5,0.92*S/far)),1.0); /* (drawn at its near side, so the board does not cut its foot off) */ vF=smoothstep(uFogR.x,uFogR.y,far); gl_Position=projectionMatrix*v; }`,
     fragmentShader:`varying vec3 vO, vD, vS, vR, vG, vE; varying vec4 vC, vP; varying float vF; uniform vec3 uKeyC, uRimC, uUp, uDn, uFogC;
       ${BD_LIB}
       void main(){ vec3 d=normalize(vD), q=vO-d*dot(vO,d); float hl=vP.y, sd=vP.w; vec2 h=vec2(h11(sd*91.7+1.0),h11(sd*57.3+9.0)); float a=max(1e-4,dot(d.xy,d.xy)), b=dot(q.xy,d.xy), w=length(fwidth(q))*0.75, ax=abs(q.x*d.y-q.y*d.x)/sqrt(a), al=1.0, part=-1.0; vec3 P=vec3(0.0), N=vec3(0.0,0.0,1.0); float fine=1.0-smoothstep(0.30,0.75,w), capz=vO.z<0.0?-1.0:1.0, HO=vP.z<0.5?0.46:0.36;
         float tz=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); vec2 cp=q.xy+d.xy*tz; float cr=length(cp), cw=fwidth(cr);
         if(vP.z<0.5){ // a fuse bead
           float D2=b*b-a*(dot(q.xy,q.xy)-1.0); if(D2>0.0){ float t=(-b-sqrt(D2))/a; P=q+d*t; if(abs(P.z)<hl){ part=0.0; N=vec3(P.xy,0.0); al=smoothstep(1.0,1.0-w*1.2,ax); } }
-          if(part<0.0){ if(cr>1.0) discard; P=vec3(cp,capz*hl); N=vec3(0.0,0.0,capz); part=1.0; al=smoothstep(1.0,1.0-cw,cr); } }
+          if(part<0.0){ if(cr>1.0) discard; P=vec3(cp,capz*hl); N=vec3(0.0,0.0,capz); part=1.0; al=dot(cp,d.xy)<0.0?1.0:smoothstep(1.0,1.0-cw,cr); } }
         else { // a seed bead
           // (x2+y2)^2+(z/hl)^4=1, met by a few steps in from its box
           float D2=b*b-a*(dot(q.xy,q.xy)-1.0), z1=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); if(D2<=0.0) part=-1.0; else { float t=max((-b-sqrt(D2))/a,z1), F=1.0, G=-1.0; vec3 g=vec3(0.0); for(int i=0;i<5;i++){ P=q+d*t; float r2=dot(P.xy,P.xy), z=P.z/hl; F=r2*r2+z*z*z*z-1.0; g=vec3(4.0*r2*P.xy,4.0*z*z*z/hl); G=dot(g,d); if(G>-0.02) break; t-=F/G; } if(G<=-0.02 && abs(F)<0.25){ part=length(P.xy)<HO && abs(P.z)>hl*0.7?1.0:0.0; N=normalize(g); al=smoothstep(0.0,1.0,-G/length(g)/max(0.05,sqrt(w)*0.85)); } } }
@@ -68124,12 +68124,12 @@ function bdBeadMat(){
         if(part==1.0 && r<HO && fine>0.02){ // in at the hole
           float D3=b*b-a*(dot(q.xy,q.xy)-HO*HO), t=(-b+sqrt(max(0.0,D3)))/a; vec3 I=q+d*t; float he=vP.z<0.5?hl:hl*0.94; part=abs(I.z)<he?2.0:3.0; if(part==2.0){ P=I; N=vec3(-I.xy/HO,0.0); } }
         // the thread through a seed bead (seen in the hole, and to the next one along); the peg a fuse bead stands on
-        { float tr=vP.z<0.5?0.27:0.085, D4=b*b-a*(dot(q.xy,q.xy)-tr*tr); if((part<0.0 || part>1.5) && D4>0.0 && vC.a<1.5){ float t=(-b-sqrt(D4))/a; vec3 I=q+d*t; float z1=vP.z<0.5?-0.15:hl*1.32; if(abs(I.z)<z1 || (vP.z<0.5 && I.z<hl*0.15)){ P=I; N=vec3(I.xy/tr,0.0); part=4.0; al=1.0; } else if(vP.z<0.5){ float t5=(hl*0.15-q.z)/d.z; vec2 pp=q.xy+d.xy*t5; if(vO.z>0.0 && dot(pp,pp)<tr*tr){ N=vec3(pp*2.0,1.0); part=4.0; al=1.0; } } } }
+        { float tr=vP.z<0.5?0.27:0.085, D4=b*b-a*(dot(q.xy,q.xy)-tr*tr); if((part<0.0 || part>1.5) && D4>0.0 && vC.a<1.5){ float t=(-b-sqrt(D4))/a; vec3 I=q+d*t; float z1=vP.z<0.5?-0.15:hl*1.32; if(abs(I.z)<z1 || (vP.z<0.5 && I.z<hl*0.50)){ P=I; N=vec3(I.xy/tr,0.0); part=4.0; al=1.0; } else if(vP.z<0.5){ float t5=(hl*0.50-q.z)/d.z; vec2 pp=q.xy+d.xy*t5; if(vO.z>0.0 && dot(pp,pp)<tr*tr){ N=vec3(pp*2.0,1.0); part=4.0; al=1.0; } } } }
         if(part<0.0) discard; if(part>2.5 && part<3.5){ if(fine>0.5) discard; part=2.0; }
         N=normalize(N); vec3 V=-d; if(dot(N,V)<0.0 && part<1.5) N=-N; float nl=dot(N,vS), nv=max(0.0,dot(N,V)), up=dot(N,vG)*0.5+0.5; vec3 E=vE+(uUp-uDn)*(up-0.5); float rl=max(0.0,dot(N,vR));
         if(part>3.5){ c=(vP.z<0.5?vec3(0.05,0.022,0.060):vec3(0.42,0.30,0.36))*(E+uKeyC*(0.3+0.7*max(0.0,nl))); }
         else if(vP.z<0.5){ float sc=0.95+0.10*h21(floor(vec2(atan(P.y,P.x)*7.0,P.z*9.0)+sd*50.0)), cut=part==1.0?0.92+0.16*h21(floor(P.xy*11.0)+sd*31.0):1.0; float ed=part==1.0?smoothstep(0.80,1.0,r)+smoothstep(HO+0.14,HO,r):smoothstep(hl*0.80,hl,abs(P.z));
-          c=col*sc*cut*(E*(0.55+0.45*nv)+uKeyC*(0.08+0.98*smoothstep(-0.20,1.0,nl))+uRimC*rl*0.85)*(part<0.5?0.58+0.52*nv:1.12)+col*col*(uKeyC+E)*(0.12+0.16*pow(1.0-nv,2.0)); c*=1.0+0.22*ed*(part<1.5?1.0:0.0); if(part==2.0) c=col*(E*0.40+uKeyC*0.12)*(0.55+0.45*N.z)+col*col*E*0.2; else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),16.0)*0.16+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),14.0)*0.20)*sc; }
+          c=col*sc*cut*(E*(0.55+0.45*nv)+uKeyC*(0.08+0.98*smoothstep(-0.20,1.0,nl))+uRimC*rl*0.85)*(part<0.5?0.58+0.52*nv:1.12)+col*col*(uKeyC+E)*(0.12+0.16*pow(1.0-nv,2.0)); c*=1.0+0.22*ed*(part<1.5?1.0:0.0); if(part==2.0){ float dp=smoothstep(-hl,hl,P.z*(vO.z<0.0?-1.0:1.0)); c=(col*(E*0.62+uKeyC*(0.10+0.55*max(0.0,nl)))+col*col*(E+uKeyC)*0.22)*mix(0.16,0.95,dp*dp); } else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),16.0)*0.16+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),14.0)*0.20)*sc; }
         else { float clr=clamp(vC.a,0.0,1.0)*step(0.32,h.x), core=1.0-smoothstep(HO*0.72,HO*1.12,ax); vec3 op=col*(E*0.95+uKeyC*(0.12+0.88*smoothstep(-0.15,1.0,nl))+uRimC*rl*0.8);
           // clear glass. What is behind it comes through turned over and coloured, deepest through the thick of it; it goes dark where it turns away from you, with a thread of light just inside that edge on the side away from the lamp;
           // the hole is a second, paler tube seen through the first, and the thread is in it
@@ -68204,24 +68204,24 @@ function bdPicMesh(g, onBoard, name){ bdArt(); const P=g.attributes.position, uv
 /* — MORE OF HER BENCH, where the lap was bare: strands hung over the studio's stands, sorting trays with the tweezers left in them. All of it off the road, black as her stands are, the beads in her five colours — */
 const BD_PAL=[0xe0217f,0xf25aa8,0xf4e8f0,0x1f3a9e,0xf2c230];
 function bdBench(P, inS){ const F=PERLA_FLOOR_Y, C=[], L=[], rnd=pixRnd(0xB37C4), N=STEPS, clear=(x,z,r)=>pixClear(x,z,r) && perlaFree(P,x,z,r);
-  const at=(i,sd,out)=>{ const s=SAMP[((i%N)+N)%N], lim=sd*inS>0?HW*2.2:HW*1.28, l=lim+out; return {s, x:s.p.x+s.n.x*sd*l, z:s.p.z+s.n.z*sd*l}; };
+  const at=(i,sd,out)=>{ const s=SAMP[((i%N)+N)%N], lim=sd*inS>0?HW*2.2:HW*1.28, l=lim+out; return {s, x:s.p.x+s.n.x*sd*l, z:s.p.z+s.n.z*sd*l, y:s.p.y+s.bn.y*sd*(lim+3)}; };      // (y: the height of the shoulder's edge there, with its bank)
   // (never between the road and one of the pictures)
   const shut=(q,i)=>[14,24,36,50].some(b=>{ const e=SAMP[((i-b)%N+N)%N].p, a=Math.atan2(q.x-e.x,q.z-e.z); return BD_PICS.some(p=>{ let d=Math.atan2(p[0]-e.x,p[1]-e.z)-a; d=Math.atan2(Math.sin(d),Math.cos(d)); return Math.abs(d)<0.20 && Math.hypot(p[0]-e.x,p[1]-e.z)<900; }); });
   // (nor between the lens and the road ahead: from behind each place on the way up to it, the lane forty to a hundred and sixty on is seen past it)
-  const hides=(q,i,r)=>{ for(let j=i-44;j<=i+2;j+=2){ const c=SAMP[((j-5)%N+N)%N]; for(let a=4;a<=18;a+=2){ const e=SAMP[((j+a)%N+N)%N]; for(const l of [-20,20]){ const ex=e.p.x+e.n.x*l, ez=e.p.z+e.n.z*l, dx=ex-c.p.x, dz=ez-c.p.z, t=Math.max(0,Math.min(1,((q.x-c.p.x)*dx+(q.z-c.p.z)*dz)/(dx*dx+dz*dz))); if(Math.hypot(c.p.x+dx*t-q.x,c.p.z+dz*t-q.z)<r) return true; } } } return false; };
+  const hides=(q,i,r,lo,hi)=>{ for(let j=i-44;j<=i+2;j+=2){ const c=SAMP[((j-5)%N+N)%N]; for(let a=4;a<=18;a+=2){ const e=SAMP[((j+a)%N+N)%N]; for(const l of [-20,20]){ const ex=e.p.x+e.n.x*l, ez=e.p.z+e.n.z*l, dx=ex-c.p.x, dz=ez-c.p.z, t=Math.max(0,Math.min(1,((q.x-c.p.x)*dx+(q.z-c.p.z)*dz)/(dx*dx+dz*dz))); const h=(c.p.y+21)*(1-t)+e.p.y*t-q.y; if(h>lo-2 && h<hi+2 && Math.hypot(c.p.x+dx*t-q.x,c.p.z+dz*t-q.z)<r) return true; } } } return false; };
   // a stand with an arm, and strands over the arm
   const strand=(p0,p1,sag,r,cw,ph,sw)=>{ const G=t=>[p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t-sag*4*t*(1-t),p0[2]+(p1[2]-p0[2])*t]; let t=0, k=0; while(t<1){ const hl=0.68+rnd()*0.12, R=r*(0.92+rnd()*0.16), a=G(t), b=G(t+0.004), l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1e-3, st=(2*R*hl+0.12+(rnd()<0.08?0.9:0))/l*0.004, m=G(Math.min(1,t+st/2)), w=4*t*(1-t); L.push({x:m[0],y:m[1],z:m[2],r:R,hl,k:'seed',c:cw[k%7===6?2:k%2],a:[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l],m:[1,sw[0]*w,0,sw[1]*w]}); t+=st; k++; } };
-  let made=0; for(let i=14;i<N;i+=23){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%3===1)?inS:-inS, q=at(i,sd,13+rnd()*7); if(!clear(q.x,q.z,11) || shut(q,i) || hides(q,i,21)) continue; const s=q.s, top=s.p.y+58+rnd()*14, fx=s.t.x, fz=s.t.z, w=17+rnd()*5, k=made++;
+  let made=0; for(let i=14;i<N;i+=23){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%3===1)?inS:-inS, q=at(i,sd,13+rnd()*7); if(!clear(q.x,q.z,11) || shut(q,i) || hides(q,i,5,-99,99) || hides(q,i,22,16,99)) continue; const s=q.s, top=Math.max(q.y,s.p.y)+56+rnd()*14, fx=s.t.x, fz=s.t.z, w=17+rnd()*5, k=made++;
     C.push({x:q.x,y:(F+top)/2,z:q.z,s:1.9,sy:top-F,sz:1.9,c:0x2a2830}); for(let l=0;l<3;l++){ const a=l*2.094+0.4; C.push({x:q.x+Math.sin(a)*6,y:F+1.2,z:q.z+Math.cos(a)*6,s:1.6,sy:1.6,sz:14,ry:a,c:0x1c1820}); } C.push({x:q.x,y:top,z:q.z,s:1.7,sy:1.7,sz:w*2+3,ry:Math.atan2(fx,fz),c:0x2a2830}); C.push({x:q.x,y:top,z:q.z,s:3.6,sy:4.2,sz:3.6,ry:Math.atan2(fx,fz),c:0x141018});
     const E=[q.x-fx*w,top-1.6,q.z-fz*w], Z=[q.x+fx*w,top-1.6,q.z+fz*w], sw=[s.n.x*1.3,s.n.z*1.3], c0=BD_PAL[k%5], c1=BD_PAL[(k+1)%5], c2=BD_PAL[(k+3)%5]; strand(E,Z,30+rnd()*8,2.1,[c0,c1,c2],k,sw); strand([E[0]+fx*6,E[1],E[2]+fz*6],[Z[0]-fx*4,Z[1],Z[2]-fz*4],19,1.75,[c2,c2,c0],k,sw); P.taken.push([q.x,q.z,w]); }
   // the trays: six wells, a colour in each, on a bench stand at the height of the road
-  made=0; for(let i=30;i<N;i+=47){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%2)?inS:-inS, q=at(i,sd,24); if(!clear(q.x,q.z,20) || shut(q,i) || hides(q,i,25)) continue; const s=q.s, k=made++, yaw=Math.atan2(s.p.x-q.x,s.p.z-q.z), X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], lean=0.42, y=s.p.y+12, U=[Z[0]*-Math.cos(lean),Math.sin(lean),Z[1]*-Math.cos(lean)], Q=[Z[0]*Math.sin(lean),Math.cos(lean),Z[1]*Math.sin(lean)], T3=(a,b,h)=>[q.x+X[0]*a+U[0]*b+Q[0]*h,y+U[1]*b+Q[1]*h,q.z+X[1]*a+U[2]*b+Q[2]*h], box=(a,b,h,sx,sy,sz,c)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:lean,ry:yaw,o:'YXZ',c}); };
-    C.push({x:q.x,y:(F+y)/2-1,z:q.z,s:3,sy:y-F-2,sz:3,c:0x2a2830}); C.push({x:q.x,y:F+1.5,z:q.z,s:20,sy:3,sz:20,ry:yaw,c:0x141018}); box(0,0,-0.6,44,1.4,30,0x1c1822); for(const a of [-22,-7.3,7.3,22]) box(a,0,1.4,1.2,4,30,0x2c2634); for(const b of [-15,0,15]) box(0,b,1.4,45,4,1.2,0x2c2634);
+  made=0; for(let i=30;i<N;i+=31){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; let q=null; for(const sd of (made%2)?[inS,-inS]:[-inS,inS]){ const e=at(i,sd,25); if(clear(e.x,e.z,20) && !shut(e,i) && !hides(e,i,24,-99,9)){ q=e; break; } } if(!q) continue; const s=q.s, k=made++; (P.traysAt=P.traysAt||[]).push([i,q.x,q.y+4.5,q.z]); const yaw=Math.atan2(s.p.x-q.x,s.p.z-q.z), X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], lean=0.50, y=q.y+4.5, U=[Z[0]*-Math.cos(lean),Math.sin(lean),Z[1]*-Math.cos(lean)], Q=[Z[0]*Math.sin(lean),Math.cos(lean),Z[1]*Math.sin(lean)], T3=(a,b,h)=>[q.x+X[0]*a+U[0]*b+Q[0]*h,y+U[1]*b+Q[1]*h,q.z+X[1]*a+U[2]*b+Q[2]*h], box=(a,b,h,sx,sy,sz,c)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:lean,ry:yaw,o:'YXZ',c}); };
+    C.push({x:q.x,y:(F+y)/2-1,z:q.z,s:3.4,sy:y-F-2,sz:3.4,c:0x2a2830}); C.push({x:q.x,y:F+1.5,z:q.z,s:20,sy:3,sz:20,ry:yaw,c:0x141018}); box(0,0,-0.6,44,1.4,30,0x1c1822); for(const a of [-22,-7.3,7.3,22]) box(a,0,1.4,1.2,4,30,0x2c2634); for(const b of [-15,0,15]) box(0,b,1.4,45,4,1.2,0x2c2634);
     for(let u=0;u<3;u++) for(let v=0;v<2;v++){ const c=BD_PAL[(u+v*3+k)%5]; for(let n=0;n<34;n++){ const a=(u-1)*14.6+(rnd()-0.5)*12, b=(v-0.5)*15+(rnd()-0.5)*12, h=1.5+rnd()*3.0*(1-Math.abs((n%7)/7-0.5)), p=T3(a,b,h); L.push({x:p[0],y:p[1],z:p[2],r:1.45,k:'fuse',c,m:n%9===0?[2,0,1.6,0]:null}); } }
     { const p0=T3(16,-13,3), p1=T3(-10,10,16), d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]], l=Math.hypot(...d), qn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d).normalize()); for(const e of [-1,1]) C.push({x:(p0[0]+p1[0])/2+X[0]*e*0.9,y:(p0[1]+p1[1])/2,z:(p0[2]+p1[2])/2+X[1]*e*0.9,s:0.7,sy:l,sz:2.2,q:qn.clone(),c:0xb9bcc8}); }
     P.taken.push([q.x,q.z,24]); }
   // boards not done yet, stood by the road where the lap was bare: the same eight pictures, on small boards, a few beads waiting on the ledge
-  { const pos=[], uv=[], idx=[], W=50; made=0; for(let i=8;i<N;i+=19){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-10&&i<b*N+8)) continue; const sd=(made%2)?-inS:inS, q=at(i,sd,36); if(!clear(q.x,q.z,30) || shut(q,i) || hides(q,i,32)) continue; const s=q.s, k=made++, e=SAMP[((i-26)%N+N)%N].p, yaw=Math.atan2(e.x-q.x,e.z-q.z), art=[3,4,7,2,5,1,0][k%7], ca=Math.cos(0.17), sa=Math.sin(0.17), y=s.p.y+5, X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], T3=(a,b,h)=>[q.x+X[0]*a+Z[0]*(h*ca-b*sa),y+b*ca+h*sa,q.z+X[1]*a+Z[1]*(h*ca-b*sa)], bar=(a,b,h,sx,sy,sz)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:-0.17,ry:yaw,o:'YXZ',c:0x1e1426}); };
+  { const pos=[], uv=[], idx=[], W=50; made=0; for(let i=8;i<N;i+=19){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-10&&i<b*N+8)) continue; let q=null; for(const sd of (made%2)?[-inS,inS]:[inS,-inS]){ const e=at(i,sd,36); if(clear(e.x,e.z,29) && !shut(e,i) && !hides(e,i,30,0,99)){ q=e; break; } } if(!q) continue; (P.boardsAt=P.boardsAt||[]).push([i,q.x,q.y+30,q.z]); const s=q.s, k=made++, e=SAMP[((i-26)%N+N)%N].p, yaw=Math.atan2(e.x-q.x,e.z-q.z), art=[3,4,7,2,5,1,0][k%7], ca=Math.cos(0.17), sa=Math.sin(0.17), y=q.y+5, X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], T3=(a,b,h)=>[q.x+X[0]*a+Z[0]*(h*ca-b*sa),y+b*ca+h*sa,q.z+X[1]*a+Z[1]*(h*ca-b*sa)], bar=(a,b,h,sx,sy,sz)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:-0.17,ry:yaw,o:'YXZ',c:0x1e1426}); };
       const b0=pos.length/3, u0=(art%4)/4, v0=1-(((art/4)|0)+1)/2; for(const [sx,su] of [[-W/2,0],[W/2,1]]) for(const [t,sv] of [[0,0],[W,1]]){ pos.push(...T3(sx,t,0.4)); uv.push(u0+su*0.25,v0+sv*0.5); } idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3);
       bar(0,W/2,-0.8,W+1,W+1,1.6); for(const a of [-W/2-1,W/2+1]) bar(a,W/2,0.2,2,W+4,3.4); bar(0,W+1,0.2,W+4,2,3.4); bar(0,-1.6,2.6,W+6,2.4,8); for(const a of [-W*0.36,W*0.36]) C.push({x:q.x+X[0]*a-Z[0]*3,y:(F+y+8)/2,z:q.z+X[1]*a-Z[1]*3,s:2.2,sy:y+8-F,sz:2.2,ry:yaw,c:0x2a2830});
       for(let n=0;n<13;n++){ const p=T3((rnd()-0.5)*W*0.9,0.55+0.4*rnd(),1.2+rnd()*4.2); L.push({x:p[0],y:p[1]+0.7,z:p[2],r:1.05+0.25*rnd(),hl:0.75,k:'fuse',c:BD_PAL[Math.floor(rnd()*4.99)],m:n%4===0?[2,0,1.5,0]:null}); } P.taken.push([q.x,q.z,32]); }
