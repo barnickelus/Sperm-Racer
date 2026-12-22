@@ -85434,19 +85434,20 @@ function gjArm(k, W, P){
    the scheduler loads a bar (it runs ahead of the speakers) the punches that fall in it and in the two bars after it go
    in, mapped from the audio clock onto ours and pushed back by the output latency, so each one lands on the kick you
    hear. (Guido Tony's and Tony the Guido's arms are both posed from this list.) */
+// where bar n of a record falls: its section, and the bar of it (a record goes round again from its loopFrom)
+function gjPlace(song, n){ const T=song.bars, L=song.loopFrom||0, p=n<T ? n : L+(n-T)%(T-L); for(const s of song.form) if(p>=s.start && p<s.start+s.bars) return { id:s.id, b:p-s.start }; return { id:null, b:0 }; }
 function gjSchedule(ud, r, now){
   const fp=ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1, sec:null, b0:0});
   const h=(r.you && musicOn && actx && state==='race' && curStyle && curStyle.engine==='goldChain') ? producedStations.goldChain : null;
   if(h && h.running && h.ctx===actx){
     const b=h.bar, sec=h.sectionId;
     if(b!==fp.bar){
-      const seq=b===fp.bar+1;
       if(b<fp.bar || b>fp.bar+2) fp.pk=fp.pk.filter(p=>p<=now);   // the record restarted or jumped: drop what was projected
-      if(sec!==fp.sec) fp.b0=seq ? b : -99;                 // a section seen from its first bar (not joined midway)
+      fp.b0=b-gjPlace(h.song,b).b;                          // the section's first bar, from the record's own form (the final lap drops in two bars before a chorus: it has to know that one is coming)
       const ts=actx.getOutputTimestamp ? actx.getOutputTimestamp() : null;   // audio clock -> ours, latency included; else estimate it
       const off=(ts && ts.performanceTime>0) ? ts.performanceTime/1000-ts.contextTime : now-actx.currentTime+Math.min(0.2, actx.outputLatency||actx.baseLatency||0), q=4*h.stepDur, b4=4*(b-fp.b0), beats=GJ_DROPS[sec], nx=GJ_INTO[sec];
-      if(beats && seq) for(const x of beats) if(x>=b4 && x<b4+12) gjQueue(fp, h.barT+off+(x-b4)*q);
-      if(nx && seq && b-fp.b0===nx[0]) for(const x of GJ_DROPS[nx[1]]) if(x<4) gjQueue(fp, h.barT+off+(x+4)*q);
+      if(beats) for(const x of beats) if(x>=b4 && x<b4+12) gjQueue(fp, h.barT+off+(x-b4)*q);
+      if(nx && b-fp.b0===nx[0]) for(const x of GJ_DROPS[nx[1]]) if(x<4) gjQueue(fp, h.barT+off+(x+4)*q);
       fp.bar=b; fp.sec=sec; }
   } else { if(fp.bar!==-1) fp.pk=fp.pk.filter(p=>p<=now); fp.bar=-1; fp.sec=null; }   // the music stopped: no more pumps
   while(fp.pk.length && fp.pk[0]<now-GJ_LMAX) fp.pk.shift();
@@ -95153,6 +95154,29 @@ const _tnyM=new T.Matrix4();
 function tnyOnFace(S, x, y, out){ const z=headSurfZ(x,HEAD_CY+y), c=Math.cos(S.phi||0), s=Math.sin(S.phi||0), Q=S.UH.uNeoSq.value, K=S.UH.uNeoRd.value; let dx=c*x+s*z, dz=c*z-s*x; const r=1/Math.sqrt(dx*dx/(HEAD_RX*HEAD_RX)+y*y/(HEAD_RY*HEAD_RY)+dz*dz/(HEAD_RZ*HEAD_RZ)); dx*=r; dz*=r;
   const w=tnySm(-4.75,-1.5,dz), q=Q.x*w, b=tnySm(-4.75,-3,dz);
   out.set(dx*(1+0.5*q)*(1+(K.x-1)*b), HEAD_CY+y*r*(1-q)*(1+(K.y-1)*b)+Q.y*w, dz*(1+0.5*q)*(1+(K.z-1)*b)); return S.rig ? out.applyMatrix4(_tnyM.copy(S.rig.matrix).invert()) : out; }
+/* HIS RECORD'S PEAKS. The first cut pumped the first bar of a chorus, and the fifth, and put the arm away in between: through the
+   hook, where the whole room has a fist up. This is his own list, for as long as Gold Chain Tarantella is on the air (the race, and the
+   results after it), read off the record's form, so it is right wherever the record is dropped into (the final lap comes in two bars
+   before the last choruses). Section -> the beats from its first downbeat. A chorus: every beat for two bars, one and three for two,
+   and again from the crash; the last bar of the second chorus runs double into the key change; the key change does not stop. TNY_COIL:
+   the drops he coils up for (tnyDrop, begun four beats before, so that it goes off ON it). */
+const TNY_BT=(a,b,k)=>{ const L=[]; for(let i=a;i<b;i+=k||1) L.push(i); return L; };
+const TNY_PEAKS={ groove:[0,1,2,3], chorus:[...TNY_BT(0,8),...TNY_BT(8,16,2),...TNY_BT(16,24),...TNY_BT(24,32,2)], taran:[16,17,18,19],
+  chorus2:[...TNY_BT(0,8),...TNY_BT(8,16,2),...TNY_BT(16,24),24,26,28,29,30,30.5,31,31.5], modch:[...TNY_BT(0,30),30,31], outro:[0,1,2,3] };
+const TNY_COIL={chorus:1, chorus2:1}, TNY_LEAD=0.055;   // (the fist tops out 0.04 s past its mark, and a screen shows it a frame late: it is thrown that much early, so what you see lands on what you hear)
+function tnySchedule(ud, now){
+  const fp=ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1, sec:null, b0:0}), h=(typeof producedStations!=='undefined' && musicOn && actx && state!=='menu' && curStyle && curStyle.engine==='goldChain') ? producedStations.goldChain : null;
+  if(h && h.running && h.ctx===actx && h.stepDur>0){
+    if(h.bar!==fp.bar || h.barT!==fp.barT){ const b=h.bar, ts=actx.getOutputTimestamp ? actx.getOutputTimestamp() : null, q=4*h.stepDur;
+      const T0=h.barT+((ts && ts.performanceTime>0) ? ts.performanceTime/1000-ts.contextTime : now-actx.currentTime+Math.min(0.2, actx.outputLatency||actx.baseLatency||0));   // (the audio clock on ours, output latency in)
+      fp.pk=fp.pk.filter(p=>p<T0-0.03); fp.big=null; fp.q=q; fp.bar=b; fp.barT=h.barT;                    // what was projected from here on is worked out again: a tempo change or a jump leaves nothing behind
+      for(let i=0;i<4;i++){ const at=gjPlace(h.song,b+i), L=TNY_PEAKS[at.id], t0=T0+i*4*q; if(!L) continue;
+        for(const x of L) if(x>=at.b*4 && x<at.b*4+4) fp.pk.push(t0+(x-at.b*4)*q);
+        if(!at.b && fp.big==null && t0>now){ fp.big=fp.bigQ=t0; fp.bigK=TNY_COIL[at.id]||0; } } }
+  } else { if(fp.bar!==-1) fp.pk=fp.pk.filter(p=>p<=now); fp.bar=-1; fp.big=null; }                       // the record stopped: no more
+  while(fp.pk.length && fp.pk[0]<now-GJ_LMAX) fp.pk.shift();
+  return fp;
+}
 function tnyTick(o, R, now, dt, S, C, q){
   const D=S.tny; if(!D) return;
   const ud=o.userData, P=!!q.portrait, B=C.beats, x=B+(C.k||0), b4=((x%4)+4)%4, bf=x-Math.floor(x), bar=Math.floor(x/4), I=DBF_I, F=S.F, k=NEO.k, E=S.ev||{}, cur=S.cur, rate=Math.max(0.3,C.rate||2), spd=q.spd||0;
@@ -95207,23 +95231,31 @@ function tnyTick(o, R, now, dt, S, C, q){
   /* ---- the pump. The first cut's timing, whole: a list of punch times and every pose a function of them, so each punch peaks ON its
      beat (the drops of his own record, by gjSchedule; the beat clock while he has something to pump about). What is new is
      the weight: the whole of him sinks into the wind-up and comes up under the fist, and the landing is a drop. */
-  const fp=gjSchedule(ud,R,now), A=TNY_ARM, U=D.AU, AL=!P && S.act ? S.act.cur : null, dr=AL && AL.name==='tnyDrop' && AL.out==null ? AL.t0+4*(AL.tempo||1)/rate : 0;
-  let N=null, Q=null; for(const t of fp.pk){ if(t>now){ N=t; break; } Q=t; }
+  const fp=P ? (ud._fp||(ud._fp={pk:[], e:0, ev:0, bar:-1})) : tnySchedule(ud,now), A=TNY_ARM, U=D.AU, pw=now+TNY_LEAD, xw=x+TNY_LEAD*C.rate;   // (pw: the pump's own now)
+  if(!P && S.act){ const NA=S.act, sp=!!q.spin, bt=1/rate;
+    // the drop coming: he coils up for it, whatever else he was about (not in a spin, nor while he looks back)
+    if(fp.big!=null && fp.bigK && !(Math.abs(fp.big-D.bigC)<1) && now>=fp.big-4*bt && now<fp.big-2.6*bt && !sp && !lost && !(q.lk && q.lk.g && q.lk.g.ov)){ D.bigC=fp.big;
+      if(NA.cur) NA.prev=Object.assign(NA.cur,{out:now}); NA.q=null; NA.cur={ name:'tnyDrop', M:NEO_MOVES.tnyDrop, t0:fp.big-4*bt, amp:1, d:1, fast:true, kind:'song', fid:false, tempo:1, out:null }; NA.last='tnyDrop'; D.alT=NA.cur; }
+    // the phrase on its own account: it waits, so that it goes off on the ONE of a bar (the record's own drop, if that is close)
+    const K=NA.cur; if(K && K!==D.alT && K.name==='tnyDrop' && K.out==null && C.rate>0.2){ D.alT=K; const w=4*(K.tempo||1), one=Math.ceil((x+w-0.15)/4)*4, land=fp.big!=null && fp.big>now+(w-0.2)*bt && fp.big<now+(w+8)*bt ? fp.big : now+(one-x)*bt; K.t0=land-w*bt; } }
+  const AL=!P && S.act ? S.act.cur : null, dr=AL && AL.name==='tnyDrop' && AL.out==null && now>=AL.t0 ? AL.t0+4*(AL.tempo||1)/rate : 0;
+  let N=null, Q=null; for(const t of fp.pk){ if(t>pw){ N=t; break; } Q=t; }
   let act=!P && C.rate>0.2 && ((win && cur!=='lose') || (E.passK==='pass' && now<(E.passT||0)+0.25 && !q.spin) || cur==='fire' || (q.idle && Math.floor((x+0.5)/4)%4===3));
   if(dr) act=now>dr-0.34;   // (the drop: nothing at all through the build, then the first one lands on it)
   if(act!==D.act){ D.act=act; if(act){ D.aS=now; D.aE=Infinity; } else D.aE=now; }
   if(fp.e<0.03) D.g2=C.rate>2.4 ? 2 : 1;
-  if(C.rate>0.2 && !P){ const nq=Math.floor(x/D.g2)*D.g2, tq=now-(x-nq)/C.rate, tp=now+(nq+D.g2-x)/C.rate;
+  if(C.rate>0.2 && !P){ const nq=Math.floor(xw/D.g2)*D.g2; let tq=pw-(xw-nq)/C.rate, tp=pw+(nq+D.g2-xw)/C.rate;
+    for(const t of fp.pk){ if(Math.abs(t-tq)<0.15) tq=t; else if(Math.abs(t-tp)<0.15) tp=t; } if(tq>pw){ tp=tq; tq=-9; } if(tp<=pw){ tq=Math.max(tq,tp); tp=1e9; }   // (a beat the record's list has as well is the list's: one punch, not two a hair apart)
     if(tq>=D.aS+0.12 && tq<=D.aE+0.02 && (Q==null || tq>Q)) Q=tq;
     if(act && tp>=D.aS+0.12 && (N==null || tp<N)) N=tp; }
-  const sQ=Q!=null ? now-Q : 9, gap=(N!=null && Q!=null) ? N-Q : 1, low=gap>GJ_LOW && gap<GJ_LMAX, W=low ? GJ_RISE : Math.min(0.3,gap*0.6), PD=0.07;
+  const sQ=Q!=null ? pw-Q : 9, gap=(N!=null && Q!=null) ? N-Q : 1, low=gap>GJ_LOW && gap<GJ_LMAX, big=N!=null && N===fp.big && fp.bigK, W=low || big ? GJ_RISE : Math.min(0.3,gap*0.6), PD=0.07;
   let hh=0.6, wind=0;
-  if(N!=null && now>=N-W){ const h0=low ? GJ_REST : Q!=null ? gjSettle(N-W-Q) : 0.6;
-    if(now<N-PD){ const t=(now-(N-W))/(W-PD); wind=t*t*(3-2*t); hh=h0+(-0.35-h0)*wind; } else { const t=(now-(N-PD))/PD; wind=1-t; hh=-0.35+1.35*t*t; } }
+  if(N!=null && pw>=N-W){ const h0=low ? GJ_REST : Q!=null ? gjSettle(N-W-Q) : 0.6;
+    if(pw<N-PD){ const t=(pw-(N-W))/(W-PD); wind=t*t*(3-2*t); hh=h0+(-0.35-h0)*wind; } else { const t=(pw-(N-PD))/PD; wind=1-t; hh=-0.35+1.35*t*t; } }
   else if(Q!=null){ hh=gjSettle(sQ); if(low){ const t=ldClamp((sQ-0.5)/0.4,0,1); hh+=(GJ_REST-hh)*t*t*(3-2*t); } }
   // (he pumps with the arm on the side he is not looking back over; caught out by a look, it folds away and comes up on the other)
   const G=!P && q.lk && q.lk.g && q.lk.g.ov ? q.lk.g : null, sd=G && G.side<0 ? -1 : 1, clash=!!G && sd!==D.ag.scale.x; if(fp.e<0.03) D.ag.scale.x=G ? sd : 1;
-  const want=!clash && ((N!=null && N-now<W+0.3) || sQ<0.5 || low);
+  const want=!clash && ((N!=null && N-pw<(big ? 1.35 : W+0.3)) || sQ<0.5 || low);   // (for a drop the fist is up and waiting nearly three beats before)
   if(P){ fp.e=cur==='pump' ? 1 : 0; fp.ev=0; hh=1; }
   else for(let n=Math.max(1,Math.ceil(dt/0.016)),i=0;i<n;i++){ const st=dt/n; fp.ev+=((want?1:0)-fp.e)*260*st-fp.ev*(want?20:30)*st; fp.e=Math.max(0,fp.e+fp.ev*st); }
   const e=Math.min(1.15,fp.e), e1=Math.min(1,e), on=D.arm.visible=e>0.02;
@@ -95237,8 +95269,8 @@ function tnyTick(o, R, now, dt, S, C, q){
   D.fist.position.copy(U.uA2.value);
   if(!P && on) o.position.y+=e1*(-0.7*wind+0.75*Math.exp(-sQ*7)*Math.cos(sQ*13)*(wind>0 ? 0 : 1));   // (the weight: down into it, up under it. syncObjects re-places him every frame)
   if(N!=null && (D.sfxP==null || Math.abs(N-D.sfxP)>0.08) && N-now<0.12 && R.you && !P && typeof SFX!=='undefined' && SFX.punch && on){ D.sfxP=N;
-    SFX.punch(fp.pk.includes(N) ? 1 : 0.55, N-now-(typeof actx!=='undefined' && actx ? (actx.outputLatency||actx.baseLatency||0) : 0)); }
-  if(Q!==D.lastQ){ if(Q!=null && sQ<0.1 && !P && on){ const first=D.lastQ==null || Q-D.lastQ>1.2 || dr>0 || fp.pk.includes(Q); D.fl=first ? 1 : 0.6; D.bstT=now; D.bstK=first ? 1 : 0.62; S.flickT=now;
+    SFX.punch(D.lastQ==null || N-D.lastQ>1.2 || N===fp.big ? 1 : 0.4, N-now-(typeof actx!=='undefined' && actx ? (actx.outputLatency||actx.baseLatency||0) : 0)); }
+  if(Q!==D.lastQ){ if(Q!=null && sQ<0.1 && !P && on){ const first=D.lastQ==null || Q-D.lastQ>1.2 || dr>0 || Q===fp.bigQ, inS=fp.pk.includes(Q); D.fl=first ? 1 : inS ? 0.8 : 0.6; D.bstT=now; D.bstK=first ? 1 : inS ? 0.8 : 0.62; S.flickT=now;
       if(R.you && first && typeof luxRipple==='function') luxRipple(D.fist.getWorldPosition(_tnyB),0.4,1.2); }   // the first punch of a run goes through the picture
     D.lastQ=Q; }
   { const t=(now-D.bstT)/0.34, b=!P && on && t>=0 && t<1; D.burst.visible=b; if(b){ D.burst.position.copy(D.fist.position); D.burst.material.uniforms.uK.value.set(t,13*D.bstK); } }
