@@ -4,6 +4,7 @@
 //   node tools/atlantic-city/measure-voices.mjs 300        about 300 takes, evenly spread
 //   node tools/atlantic-city/measure-voices.mjs 300 out.json   and keep every row
 //   node tools/atlantic-city/measure-voices.mjs 300 - mac,dee  only these banks
+//   node tools/atlantic-city/measure-voices.mjs --clear    how dark or clear each voice is (a few seconds)
 // Each take is played as a different person would say it (build, age and
 // feelings drawn the way the crowd's are), through the same code as the game.
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -41,9 +42,9 @@ function pitches(x){
   }
   return {hz,strength};
 }
-// The colour of the voice: energy in 24 bands from 200 Hz to 8 kHz.
-function colour(x){
-  const n=1024, bands=24, lo=200, hi=8000, e=new Float64Array(bands), re=new Float64Array(n), im=new Float64Array(n);
+// The power at each of the 512 steps of the scale (23.4 Hz each), over all of the take that is not silent.
+function spectrum(x){
+  const n=1024, S=new Float64Array(n/2), re=new Float64Array(n), im=new Float64Array(n);
   for(let a=0;a+n<=x.length;a+=n/2){
     let en=0; for(let i=0;i<n;i++){ re[i]=x[a+i]*(.5-.5*Math.cos(2*Math.PI*i/n)); im[i]=0; en+=re[i]**2; }
     if(en/n<1e-5) continue;
@@ -51,8 +52,13 @@ function colour(x){
     for(let len=2;len<=n;len<<=1){ const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
       for(let i=0;i<n;i+=len){ let cr=1,ci=0; for(let k=0;k<len/2;k++){ const ur=re[i+k], ui=im[i+k], vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci, vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;
         re[i+k]=ur+vr; im[i+k]=ui+vi; re[i+k+len/2]=ur-vr; im[i+k+len/2]=ui-vi; const t=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=t; } } }
-    for(let k=1;k<n/2;k++){ const f=k*SR/n; if(f>=lo && f<hi) e[Math.floor(bands*Math.log(f/lo)/Math.log(hi/lo))]+=re[k]**2+im[k]**2; }
+    for(let k=1;k<n/2;k++) S[k]+=re[k]**2+im[k]**2;
   }
+  return S;
+}
+// The colour of the voice: energy in 24 bands from 200 Hz to 8 kHz.
+function colour(x){
+  const bands=24, lo=200, hi=8000, e=new Float64Array(bands); spectrum(x).forEach((p,k)=>{ const f=k*SR/1024; if(f>=lo && f<hi) e[Math.floor(bands*Math.log(f/lo)/Math.log(hi/lo))]+=p; });
   const total=e.reduce((s,v)=>s+v,0);
   return Array.from(e,v=>10*Math.log10(v/total+1e-12));
 }
@@ -72,6 +78,15 @@ const ends=x=>{ const n=240; let first=-1,last=-1; for(let i=0;i+n<=x.length;i+=
   return first<0 ? [0,0] : [first/SR,(x.length-last)/SR]; };
 const active=x=>{ let e=0,c=0; for(let i=0;i<x.length;i+=960){ let s=0,end=Math.min(i+960,x.length); for(let j=i;j<end;j++) s+=x[j]**2; if(s>.0004*(end-i)){ e+=s; c+=end-i; } } return Math.sqrt(e/Math.max(c,1)); };
 const click=x=>{ let m=0; for(let i=2;i<x.length;i++) m=Math.max(m,Math.abs(x[i]-2*x[i-1]+x[i-2])); return m; };
+// --clear: how much of each bank's voice is chest, edge and air (the VOICE_CLEAR table of g_voice_tone.js), from 16 takes of each.
+if(process.argv.includes('--clear')){
+  const part=async bank=>{ const keys=Object.keys(table[bank]).sort(), S=new Float64Array(512), n=Math.min(16,keys.length);
+    for(let i=0;i<n;i++){ const [p,a,l]=table[bank][keys[Math.floor((i+.5)*keys.length/n)]]; spectrum(await decode(pack(p).subarray(a,a+l))).forEach((v,k)=>S[k]+=v); }
+    const sum=(a,b)=>{ let s=0; S.forEach((v,k)=>{ const f=k*SR/1024; if(f>=a && f<b) s+=v; }); return s; }, mid=sum(300,1200);
+    return bank+':['+[[80,300],[2000,5000],[5000,9000]].map(r=>Math.round(10*Math.log10(sum(...r)/mid))).join()+']'; };
+  const banks=Object.keys(table), out=[]; for(let i=0;i<banks.length;i+=3) out.push(...await Promise.all(banks.slice(i,i+3).map(part)));
+  console.log('{'+out.join(',')+'}'); process.exit(0);
+}
 // A seeded draw, so two runs measure the same people.
 let seed=20261220; const roll=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
 const sizes={augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],

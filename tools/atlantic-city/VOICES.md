@@ -130,7 +130,7 @@ What the numbers cannot say: whether the gull sounds like a gull. These are synt
 
 `g_noise.js` holds 22 sounds that come now and then and 7 that go on (`MAKERS`, `LOOPS`), and the church clock. Each says what it belongs to, the years and hours it is heard, how often, how far it carries and how loud it may be; nothing plays without something in the town to make it. At most two begin in one breath, and none may be louder than .3. `check-noise.mjs` holds this to 15 rules.
 
-**The echo** (`acPlace`) looks in eight directions for a wall higher than the listener within 200 units. Counted over the 1927 town: on the avenues and side streets 3 to 5 of the eight are closed, on the boards 1 or 2, on the sand none. One closed side gives no echo; four or more give nearly all of it. Voices, motors and noises are sent through it.
+**The echo** (`acPlace`) looks in eight directions for a wall higher than the listener within 200 units. Counted over the 1927 town: on the avenues and side streets 3 to 5 of the eight are closed, on the boards 1 or 2, on the sand none. One closed side gives no echo; four or more give nearly all of it. Voices, motors and noises are sent through it, all of it faint, and voices fainter still. In among the piles there is a little of a closer return; on the open sand beside them none.
 
 **How loud the place is** (`acPlace.loud`, 0 to 1) comes from the crowd, the traffic, the wind and the rain, and makes people speak up.
 
@@ -142,18 +142,29 @@ The ear is not on the bird. It rests where the centre of the picture meets the g
 
 Everything `acAir` plays and every spoken line is measured from the ear. Three bands lie round it (`airBands`): near, to about 170 units, where words are clear; the middle distance, about 260 to 420, where voices are a mumble; and far, beyond about 560, where the crowd is one sound. Two looping beds made from the game's own recordings (`airBed`) carry the middle and the far band, each as loud as the number of people standing in it, so turning the lens from the crowd to the open sea takes the crowd away and brings up the surf.
 
+## A voice in the open air
+
+On 2026-12-22 the steward could not hear Tony, Vinny, the Don or his crew on his iPad, and said that the voices he did hear sounded as if they were "in a small empty room", like a character's thoughts in a film. Measured, there were six causes, each put right:
+
+- **An old list of recordings.** The page fetched `cast-v2.json` under a name that never changes, and a browser may keep a file for ten minutes or more. With the list of the version before, Tony, Vinny, the pigeons and the hired birds had no recordings at all and were silent, with nothing to show for it (tested: 0 of 13 lines voiced; the crowd's lines all were). This matches what he heard, but it could not be proved on his iPad. The list is now asked for by the edition of the page (`ACW_CAST`), and a list that lacks a line of the cast is fetched afresh. The page itself asks `ac-edition.json` whether it is the latest and, if not, loads the new one; the card shows the edition.
+- **Dark voices.** Some blends have little sound above 2 kHz (Vinny, the Don, the pigeon cock), and a tablet's speaker gives back little below 300 Hz. `VOICE_CLEAR` holds how clear each bank is (`measure-voices.mjs --clear`), and `voiceClear` brings the dark ones up where the words are.
+- **Close to the mouth.** A thinking voice in a film is recorded close: heavy in the chest, dull on top, with the world turned down behind it. The game did the same: it turned the sea and the crowd down to 44% whenever a bird spoke. Now they go down to 74%, and out of doors every voice passes through `way()` in `g_voice.js`, which takes off the chest, lifts the words and holds the loudest syllables. Rooms keep the fuller voice.
+- **A closet's echo.** `acPlace` in `g_noise.js` returned sounds after 17, 29 and 43 ms, a small bare room, and did so on all the open sand within 110 units of the boards. The returns are later and weaker, and only in among the piles.
+- **One voice at a time.** People who spoke to the bird while anyone else was talking were shown and not heard. They are heard now, a little under the first (`sayAt` in `g_life.js`), and Tony and Vinny talk over a pigeon.
+- **Lines never recorded.** 433 takes of what people say to a bird, and the words of the pigeons for hire, were missing (`mind-lines.mjs` lists them; `check-voices.mjs` sees that they stay complete). Children, and lines with a name or a thing put into them, are still only read.
+
 ## Tony, Vinny and the other birds
 
 On 2026-12-22 the steward moved the two of them to today: locals of the Jersey shore who go through a pipe to get to the other years. They are to be sarcastic, hard on themselves, and always sizing people up. `g_birds.js` runs their talk and `g_birds_lines.js` holds the words, all written by hand.
 
 - **When they speak.** Every ten to fifteen seconds, when they are together and nothing else is going on. More than half the time somebody in sight is sized up, by nature (nine sorts, never said by number) or by what they wear, carry or do, and the other bird has an answer. Otherwise it is a short exchange chosen by the year, the place and how the story stands, or a word on the weather, the surf, or himself. A gold mark hangs over whoever is being talked about.
 - **No line twice** until everything that fits has been said (`g_fresh.js`, which the people use as well).
-- **How they sound.** Tony is loud, vain about his hair and soft in the middle; Vinny says little, expects less and is usually right. The ground for the accent is what is written of speech in northern and shore New Jersey: the raised short *a* before *m* and *n* at least, and most *r*s pronounced. Films' dropped *r*s are not in it.
-- **How near it comes.** The free voice maker has no New Jersey voice. Each bird is a blend of two American voices with a little of an Italian one, and the words carry the rest. A speech recogniser got about 1 word in 24 (Tony) and 1 in 16 (Vinny) wrong on a sample. Whether they sound like the shore is for ears that know it.
+- **How they sound.** Tony is loud, vain about his hair and soft in the middle; Vinny says little, expects less and is usually right. The ground for Vinny's accent is what is written of speech in northern and shore New Jersey: the raised short *a* before *m* and *n* at least, and most *r*s pronounced. **Tony's is thicker** (the steward asked, 2026-12-22): the *r* after a vowel goes ("ovah", "heah"), *th* is a *d* or a *t* ("dat", "nuttin'"), the *aw* of "coffee", "dog" and "boardwalk" is higher and longer, and the little words are swallowed ("ya", "fuh"). `thick()` in `make-voices.py` does it to the sounds; the words on the screen are spelled as before. That is the accent of the towns by the Hudson and of films more than of the shore itself, where most people keep their *r*s.
+- **How near it comes.** The free voice maker has no New Jersey voice. Each bird is a blend of two American voices with a little of an Italian one, and the words carry the rest. A speech recogniser got about 1 word in 30 (Tony, in the thicker accent) and 1 in 16 (Vinny) wrong on a sample. Whether they sound like the shore is for ears that know it.
 
 | Bank | Who | Voices blended |
 | --- | --- | --- |
-| tony | Tony, the gull | am_eric 55%, am_liam; im_nicola 12% |
+| tony | Tony, the gull | am_fenrir 52%, am_liam; im_nicola 12% (until 2026-12-22 am_eric and am_liam: heavier and duller) |
 | vinny | Vinny, the crow | am_michael 50%, am_onyx; im_nicola 14% |
 | don | Don Pelicano | am_onyx 60%, bm_george; im_nicola 24%; slow |
 | nicky, sal | his two | am_fenrir and am_adam; am_puck and am_liam, quick |

@@ -275,7 +275,8 @@
     if((st && !stOk) || (er && !erOk)) return 0;
     return 1+tg.length*0.6+(en?3:0); }
   function mindLine(pool, c){ if(!pool || !pool.length) return null; let t=0; const ok=[];
-    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); ok.push([l,w]); t+=w; }
+    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); if(!c.kid && /\{(pal|thing|food)\}/.test(l.s)) w*=.3;   // (with a name or a thing in it, it can only be read: seldom)
+      ok.push([l,w]); t+=w; }
     if(!ok.length) return null; let v=Math.random()*t, pick=ok[ok.length-1][0]; for(const [l,w] of ok){ v-=w; if(v<=0){ pick=l; break; } }
     FRESH.said(pick.s);
     return pick.s.replace(/\{(\w+)\}/g, (m,k)=>k==='bird' ? (c.gull?'gull':'crow') : k==='Bird' ? (c.gull?'Gull':'Crow') : k==='acc' ? (c.gull?'sunglasses':'a scarf')

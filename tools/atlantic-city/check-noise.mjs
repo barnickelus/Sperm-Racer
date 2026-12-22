@@ -49,10 +49,11 @@ rule('Nobody blows a whistle on the beach at night, and nobody sweeps in the rai
 { const {place,going,chuff,flasher,...n}=heard['1927'], total=Object.values(n).reduce((a,b)=>a+b,0); const perMinute=total/(24*38/60); rule('It is not a rattle: under 45 of these a minute even with everything in reach at once, the train’s chuffing and the sign’s ticking aside ('+Math.round(perMinute)+').',perMinute<45); }
 // the place
 ear.y=60; ear.z=0; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const street=acPlace.status;
-ear.y=30; ear.z=320; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const under=acPlace.status, pier=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:1300}), dry=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:500});
+ear.y=22; ear.z=360; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const beside=acPlace.status;
+ear.y=22; ear.z=304; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const under=acPlace.status, pier=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:1300}), dry=MAKERS.find(m=>m.id==='slosh').at({x:1590,y:20,z:500});
 rule('Water slaps among the piles of a pier where the sea is, and not up the dry sand.',pier.length===1 && Math.abs(pier[0][0]-1550)<40 && !dry.length);
 ear.y=30; ear.z=2000; for(let i=0;i<30;i++){ ctx.currentTime+=.3; acPlace.tick(ctx.currentTime); } const beach=acPlace.status;
-rule('A sound comes back between buildings, comes back closer beside the piles, and does not come back on the open sand.',street.street>.4 && street.close<.05 && under.close>.3 && beach.street<.02 && beach.close<.02);
+rule('A sound comes back between buildings, comes back a little and at once in among the piles, and does not come back on the open sand, not even close by the boards.',street.street>.4 && street.close<.05 && under.close>.1 && under.close<.3 && beside.close<.02 && beach.street<.02 && beach.close<.02);
 const c=noiCrickets(24000,5,5), peak=c.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
 rule('The crickets’ loop is under full scale and closes on itself without a click.',peak>.05 && peak<1 && Math.abs(c[0]-c[c.length-1])<.12);
 if(process.argv.includes('--rules')) console.log(rules.map((r,i)=>(i+1)+'. '+r).join('\n'));
