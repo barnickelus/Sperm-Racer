@@ -99558,7 +99558,7 @@ const VLB_SKIN_FX=(()=>{ const V=tonyV3, RZ=HEAD_RZ.toFixed(3), RZ2=(HEAD_RZ*HEA
   vpars:'attribute vec3 aZT; varying vec3 vZT;', vmain:' vZT=aZT;',
   fpars:'varying vec3 vZT; uniform float uVbTurn; uniform vec3 uVbLt; uniform vec4 uNeoSq;',
   fmain:`{ float z=vZT.x, l=max(length(vZT.yz),1e-4), sd=vZT.y/l, up=vZT.z/l, ang=atan(up,sd);
-    const vec3 INK=${V('#1a0f0a')}, HAIR=${V('#e0a436')}, HAIRD=${V('#8f5316')}, TEAL=${V(VLB_TEAL)}, WOOL=${V('#2f5298')}, WOOLD=${V('#1b3068')}, BRASS=${V('#e8b64a')}, BRASSD=${V('#8a5a18')}, FUR=${V('#5a3d28')}, FURH=${V('#c9a67c')};
+    const vec3 INK=${V('#1a0f0a')}, HAIR=${V('#e8ac3a')}, HAIRD=${V('#b06a1e')}, TEAL=${V(VLB_TEAL)}, WOOL=${V('#2f5298')}, WOOLD=${V('#1b3068')}, BRASS=${V('#e8b64a')}, BRASSD=${V('#8a5a18')}, FUR=${V('#5a3d28')}, FURH=${V('#c9a67c')};
     float fa=length(vec2(fwidth(sd),fwidth(up)))+1e-4;
     if(uNeoSq.z<0.99 && z>-4.9){   // on the head, turned with the face: hair at the back of the jaw, combed forward into the beard
       float e=sqrt(max(1.0-z*z/${RZ2},0.0)), ct=cos(uVbTurn), sn=sin(uVbTurn); vec3 d=vec3(e*sd, e*up, z/${RZ}), r=vec3(d.x*ct-d.z*sn, d.y, d.x*sn+d.z*ct);
@@ -99614,9 +99614,9 @@ const vlbRim=aa=>0.6-0.42*vlbSm(0.3,1.35,aa)+0.32*vlbSm(1.7,3.05,aa);
 const vlbDome=(az, v, off, out)=>{ const r=vlbRim(Math.abs(az)), el=r+(Math.PI/2-r)*v, c=Math.cos(el); return vlbOut(Math.sin(az)*c, Math.sin(el), Math.cos(az)*c, off, out); };
 const VLB_APEX=HEAD_CY+HEAD_RY+VLB_LIFT+0.42;
 function vlbHelmGeo(){ return tonyKeep('vlbHelm', ()=>{
-  const M=vlbMaker(), lea=dbLin('#5c2f1c'), brass=dbLin('#e8b64a'), hi=dbLin('#ffe08a'), dark=dbLin('#3a2114'), PI=Math.PI, ref=[0,HEAD_CY,0], id=null;
+  const M=vlbMaker(), lea=dbLin('#5c2f1c'), brass=dbLin('#e8b64a'), hi=dbLin('#ffe08a'), dark=dbLin('#b57a3e'), PI=Math.PI, ref=[0,HEAD_CY,0], id=null;
   const dome=vlbGrid(40,10,(u,v,o)=>vlbDome((u*2-1)*PI, v, 0.42, o), ref, true); M.add(dome, id, lea, 0);
-  M.ink(vlbGrid(40,6,(u,v,o)=>vlbDome((u*2-1)*PI, v*1.02-0.02, 0.62, o), ref, true), id, 0.24);
+  M.ink(vlbGrid(40,9,(u,v,o)=>vlbDome((u*2-1)*PI, v, 0.3+0.32*Math.min(1,v*7), o), ref, true), id, 0.24);
   const lay=(g,c,k)=>M.add(g, id, c, k);
   // a band: its section (across, height) swept along a line of the dome
   const SEC=[[-1,-0.5],[-1,0.55],[-0.8,0.95],[0,1.1],[0.8,0.95],[1,0.55],[1,-0.5]], COMB=[[-1,-0.5],[-1,0.5],[-0.72,0.8],[-0.3,0.95],[-0.2,2.7],[0,3.05],[0.2,2.7],[0.3,0.95],[0.72,0.8],[1,0.5],[1,-0.5]];
@@ -99637,33 +99637,33 @@ function vlbValve(col){ const y=VLB_APEX+0.45, L=[]; for(const [r,h] of [[0.95,-
 function vlbValvePaint(geo){ const c=geo.attributes.color, p=geo.attributes.position, A=dbLin('#c8902c'), B=dbLin('#ffd98a'), D=dbLin('#7a4a14'), k=new T.Color(); for(let i=0;i<c.count;i++){ const y=p.getY(i)-VLB_APEX; k.copy(y<0.12?D:A).lerp(B, 0.7*vlbSm(0.5,1.0,y)); c.setXYZ(i,k.r,k.g,k.b); } }
 /* THE BEARD on the face: five locks a side out of the cheek and a point under the mouth, each one fat smooth taper, gathered at the
    two places the plaits begin. VLB_ROOT: where */
-const VLB_ROOT=[1.5,0.0,3.25];
+const VLB_ROOT=[1.85,0.05,3.0];
 function vlbBeardGeo(){ return tonyKeep('vlbBeard', ()=>{
   const M=vlbMaker(), dk=dbLin('#a8611a'), md=dbLin('#f0b23a'), lt=dbLin('#ffd968'), brass=dbLin('#e8b64a'), V=T.Vector3, ref=new V();
-  const lock=(pts, rad, t0, N)=>{ const cv=new T.CatmullRomCurve3(pts), S=N||16, R=10, g=taperTube(cv, S, R, rad); g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, c=new V(), o=new V(), q=new V();
+  const lock=(pts, rad, t0, N, g0)=>{ const cv=new T.CatmullRomCurve3(pts), S=N||16, R=10, g=taperTube(cv, S, R, rad); g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, c=new V(), o=new V(), q=new V();
     // welded along its seam, and how far inside each point lies (what faces the skull, or a neighbour, is lit from within)
     for(let i=0;i<=S;i++){ const a=i*(R+1), b=a+R; q.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize(); n.setXYZ(a,q.x,q.y,q.z); n.setXYZ(b,q.x,q.y,q.z); }
     const at=i=>Math.floor(i/(R+1))/S, inner=i=>{ cv.getPointAt(at(i),c); q.fromBufferAttribute(p,i).sub(c).normalize(); o.copy(c).sub(ref.set(0,HEAD_CY,0)); o.normalize(); return 0.5-0.62*q.dot(o); };
-    M.add(g, null, md, 2, { t:i=>-0.6+0.6*at(i)+t0, g:i=>Math.max(0,Math.min(1,inner(i))), col:(i,k)=>{ const u=at(i); k.copy(dk).lerp(md,vlbSm(0,0.4,u)).lerp(lt,0.8*vlbSm(0.4,0.95,u)); } }); };
+    M.add(g, null, md, 2, { t:i=>-0.6+0.6*at(i)+t0, g:i=>Math.max(0,Math.min(1,inner(i)))*vlbSm(g0||0,(g0||0)+0.15,at(i)), col:(i,k)=>{ const u=at(i); k.copy(dk).lerp(md,vlbSm(0,0.4,u)).lerp(lt,0.8*vlbSm(0.4,0.95,u)); } }); };
   const hp=(az,el,off)=>new V(...kitHeadPt(az,el,off)), rA=Math.atan2(VLB_ROOT[0],VLB_ROOT[2]), rE=-0.7;
-  const L=[[0.2,-0.58,0.62],[0.55,-0.46,0.74],[0.94,-0.26,0.82],[1.32,0.0,0.86],[1.68,0.22,0.86]];
-  for(const sx of [-1,1]) L.forEach(([az,el,r],k)=>{ const th=2.6-k*1.05, mix=(a,b,f)=>a+(b-a)*f, off=0.26+0.04*k;
+  const L=[[0.2,-0.58,0.62],[0.55,-0.46,0.74],[0.94,-0.26,0.82],[1.32,0.0,0.86],[1.7,0.2,0.88],[2.12,0.1,0.8]];
+  for(const sx of [-1,1]) L.forEach(([az,el,r],k)=>{ const th=2.6-k*0.9, mix=(a,b,f)=>a+(b-a)*f, off=0.26+0.04*k;
     const end=new V(sx*VLB_ROOT[0]+0.3*Math.cos(th)*sx, VLB_ROOT[1]+0.05, VLB_ROOT[2]+0.3*Math.sin(th)-0.1);
     lock([hp(sx*az,el+0.12,-0.25), hp(sx*mix(az,rA,0.14),mix(el,rE,0.36),off), hp(sx*mix(az,rA,0.55),mix(el,rE,0.8),off+0.2), end], u=>(0.12+r*Math.pow(Math.sin(Math.PI*Math.min(1,0.06+u*0.86)),0.75))*(1-0.12*u), 0); });
-  lock([hp(0,-0.44,-0.3), hp(0,-0.72,0.3), new V(0,0.35,4.0), new V(0,-1.35,3.8)], u=>1.0*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,0.8)*0.98+0.05)),0.8)+0.03, 0.15, 18);
+  lock([hp(0,-0.44,-0.3), hp(0,-0.72,0.3), new V(0,0.35,4.0), new V(0,-1.35,3.8)], u=>1.0*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,0.8)*0.98+0.05)),0.8)+0.03, 0.15, 18, 0.5);
   // the brass that gathers each side, where the plait goes on
   for(const sx of [-1,1]){ const g=new T.TorusGeometry(0.74,0.3,9,22); g.rotateX(Math.PI/2); g.rotateZ(sx*0.1); M.add(g, new T.Matrix4().makeTranslation(sx*VLB_ROOT[0],VLB_ROOT[1]-0.18,VLB_ROOT[2]), brass, 1); }
   return M.done(); }); }
 /* THE PLAITS: three strands wound as a plait is wound (each on a figure of eight about the middle), built straight, VLB_PL long, then
    laid along a curve each by the shader; brass rings; and at the end the emitter, a brass nozzle with a lens. */
-const VLB_PL=5.0;
+const VLB_PL=5.6;
 function vlbBraidGeo(){ return tonyKeep('vlbBraid', ()=>{
   const dk=dbLin('#c67a1e'), md=dbLin('#f4ba40'), lt=dbLin('#ffdf78'), brass=dbLin('#e8b64a'), teal=dbLin(VLB_TEAL), V=T.Vector3, L=VLB_PL, id=null, parts=[];
   for(let i=0;i<2;i++){ const mk=vlbMaker(), sg=i?1:-1;
     for(let k=0;k<3;k++){ const pts=[]; for(let j=0;j<=26;j++){ const u=j/26, th=sg*2*Math.PI*(u*2.15+k/3), tp=1-0.26*u; pts.push(new V(0.46*tp*Math.sin(th), u*L*0.86, 0.27*tp*Math.sin(2*th))); }
       const S=34, R=8, g=taperTube(new T.CatmullRomCurve3(pts), S, R, u=>0.47*(1-0.26*u)); g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, q=new V();
       for(let j=0;j<=S;j++){ const a=j*(R+1), b=a+R; q.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize(); n.setXYZ(a,q.x,q.y,q.z); n.setXYZ(b,q.x,q.y,q.z); }
-      const tt=j=>p.getY(j)/L; mk.add(g, id, md, 2, { t:tt, g:j=>1-vlbSm(0.12,0.62,Math.hypot(p.getX(j),p.getZ(j))/(1-0.26*tt(j))), col:(j,c)=>{ const r=Math.hypot(p.getX(j),p.getZ(j)); c.copy(dk).lerp(md,vlbSm(0.2,0.6,r)).lerp(lt,vlbSm(0.62,0.95,r)); } }); }
+      const tt=j=>p.getY(j)/L; mk.add(g, id, md, 2, { t:tt, g:j=>1-vlbSm(0.4,0.88,Math.hypot(p.getX(j),p.getZ(j))/(1-0.26*tt(j))), col:(j,c)=>{ const r=Math.hypot(p.getX(j),p.getZ(j)); c.copy(dk).lerp(md,vlbSm(0.2,0.6,r)).lerp(lt,vlbSm(0.62,0.95,r)); } }); }
     const ring=(t,r,w)=>{ const g=new T.TorusGeometry(r,w,7,18); g.rotateX(Math.PI/2); g.translate(0,t*L,0); mk.add(g, id, brass, 1, { t }); }; ring(0.44,0.7,0.2);
     const pf=(a,m,t,k,c)=>{ const g=new T.LatheGeometry(a.map(([r,y])=>new T.Vector2(Math.max(r,1e-3),y)),18); g.translate(0,0.84*L,0); mk.add(g, id, c, k, { t }); };
     pf([[0.5,-0.08],[0.72,0.0],[0.74,0.2],[0.52,0.3],[0.46,0.62],[0.62,0.74],[0.66,0.98],[0.5,1.06],[0.42,0.98]], 0, 0.92, 1, brass);
@@ -99731,12 +99731,12 @@ void main(){
   vec3 n=normalize(vNv), v=normalize(vV), c=uInk; float K=vKt.x;
   if(K<2.5 || K>3.5){
     float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4, rk=0.3;
-    if(K<0.5){ c=mix(vC*vec3(0.6,0.52,0.6), vC, lit); c+=vC*0.55*smoothstep(0.93-hw,0.93+hw,hs); }                                     // leather: one soft light on it
+    if(K<0.5){ c=mix(vC*vec3(0.6,0.52,0.6), vC, lit); }                                                                                     // leather and cloth: two tones
     else if(K<1.5){ float y=reflect(-v,n).y, yw=fwidth(y)*0.7+1e-4;                                                               // brass: a bright sky, a dark line where the ground meets it, a warm floor
       c=mix(vC*0.62, vC*vec3(0.36,0.27,0.2), smoothstep(-0.42-yw,-0.42+yw,y)); c=mix(c, vC, smoothstep(0.02-yw,0.02+yw,y)); c=mix(c, vC*1.12+vec3(0.12,0.1,0.06), smoothstep(0.62-yw,0.62+yw,y));
       c=mix(c, vec3(1.0,0.97,0.86)*(1.0+uGl), smoothstep(0.965-hw,0.965+hw,hs)); rk=0.27; }
     else if(K<2.5){                                                                                                                // hair: honey, a deeper honey in the shade, a hard light along the lock
-      c=mix(vC*vec3(0.74,0.52,0.4), vC, lit); c=mix(c, vec3(1.0,0.95,0.74), 0.85*smoothstep(0.95-hw,0.95+hw,hs)); rk=0.44; }
+      c=mix(vC*vec3(0.74,0.52,0.4), vC, lit); c=mix(c, vec3(1.0,0.93,0.62), 0.8*smoothstep(0.972-hw,0.972+hw,hs)); rk=0.46; }
     else if(K<4.5) c=TEAL*(0.55+0.9*uVbLt.x+1.6*uVbLt.z)+vec3(0.9)*smoothstep(0.55,0.95,rim);                                       // a lens, alight
     else { float r=length(vU), a=atan(vU.y,vU.x)*1.27324, s=abs(fract(a)-0.5), w=fwidth(vU.x)+fwidth(vU.y)+1e-4, f=mod(floor(a+8.0),2.0);   // the shield: eight fields, planked
       vec3 p=mix(${tonyV3('#d03329')}, ${tonyV3('#f6e6c0')}, f); float pk=abs(fract(vU.x*3.2)-0.5)/3.2; p*=1.0-0.2*(1.0-smoothstep(0.004,0.006+w,pk));
@@ -99769,7 +99769,7 @@ void main(){ const vec3 TEAL=${tonyV3(VLB_TEAL)}; float a, w;
   a*=min(1.0,uF.x*1.4); if(a<0.004) discard; gl_FragColor=vec4(mix(TEAL*1.35, vec3(1.5,1.7,1.7), w), a); gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
 /* WHERE THE PLAITS GO (his left; the right mirrors it): [the pull, the tip]. hang: at rest; row: back along his flanks at speed; up: the V;
    coil: drawn in under the chin before a shot */
-const VLB_POSE={ hang:[1.95,-1.9,3.75, 1.75,-4.3,3.3], row:[4.15,0.5,2.5, 5.0,1.25,-1.3], up:[3.5,-0.5,3.7, 5.1,3.9,2.4], coil:[2.5,-1.3,4.9, 0.95,-2.7,5.3] };
+const VLB_POSE={ hang:[2.35,-2.2,3.5, 2.1,-4.75,3.0], row:[5.3,-0.2,2.1, 5.7,1.0,-3.4], up:[4.1,-0.7,3.5, 5.6,4.3,2.2], coil:[2.8,-1.6,4.9, 1.1,-3.0,5.4] };
 /* HIS RECORD (Oars at One-Fifty: 112 bars at 150, its form in SONG_ENGINE.songs.oarsAtOneFifty). VLB_FIRE: section -> the beats from its
    first downbeat that the beard fires on: the two drops (Full Steam, Up a Tone) and every fourth bar through them, the hook's first bar,
    and the last chord. VLB_BIG: the drops themselves, wound up for and held. VLB_HEY: Oars, one stroke a bar: the horn goes up with the
