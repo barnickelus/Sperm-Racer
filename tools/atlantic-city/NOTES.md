@@ -19,7 +19,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
   (`how` in `Speaker.say`, then `pack-scenes.py jobs --again tony`, about 17 minutes for the bank). Vinny was not touched.
 - All 1,138 of Tony's takes were recorded again (60 packs replaced; every other voice byte for byte as it was). Same note (166 Hz) and same length in all as
   before (2,077 seconds, 2,101 before). On 48 by lot the recogniser of words got 6.5% wrong (about 12% before), and of 41 th heard 3 were a hard d.
-- Edition 50cc275a.
+- Live on main since 2026-12-22, edition 50cc275a, at his word: page, list and all 60 packs compared byte for byte; the four years play with no errors, and Tony is heard.
 
 Open
 - Whether it is New Jersey enough is for his ear. If the free voice maker cannot get there, a ready-made New Jersey voice from his ElevenLabs account is the
