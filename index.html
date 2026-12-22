@@ -51382,8 +51382,9 @@ function wsAir(S,X){ const st=fSm(0.1,0.95,S.u), o=1-S.tunnel;
  * closer every lap: out of the fort at Last Gas into a furnace, past the refinery, into the wall of dust, down the ribs and
  * through the throat of a thing that died there, out among the ships the sea left behind, and home to the fort under a red sky.
  *  · THE ROAD AND THE LAP ARE UNTOUCHED: the same road, pipe, pads, ramps and smashables as LAST GAS, off the same numbers;
- *    the land's shape (wsField, wsH, wsLand: its carved corridor, its cleared sight lines) and the tight turns' chevrons and kerbs
- *    are LAST GAS's own, called, not copied. Nothing here draws from Math.random but object ids, and those run in mcpIsolate.
+ *    the land's shape (wsField, wsH, wsLand: its carved corridor, its cleared sight lines) is LAST GAS's own, called, not copied, and let
+ *    down a little further under the strip's own triangles (wrCarve); the tight turns' chevrons and kerbs stand where LAST GAS stands
+ *    them. Nothing here draws from Math.random but object ids, and those run in mcpIsolate.
  *  · THREE SKIES, ONE LAP (wrSky, wrEnv). The furnace: petrol blue over a white-gold horizon and a huge low sun (the second colour the
  *    course never had: the red rock and the black road stand up against it). The storm: a wall of dust that stands in the world
  *    (a front at uFront.x), so it grows as you drive at it, closes over you, and shows its open side behind you; plum black
@@ -51452,7 +51453,7 @@ const WR_GRIME=`
   float gN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(gH(i),gH(i+vec2(1.0,0.0)),f.x), mix(gH(i+vec2(0.0,1.0)),gH(i+vec2(1.0,1.0)),f.x), f.y); }`;
 const wrGrime=(P)=>`#include <color_fragment>
   { vec3 gp=${P}; float ga=gN(vec2(gp.x+gp.z*0.7, gp.y*0.42)*0.17+3.0), gb=gN(vec2(gp.x-gp.z, gp.y*0.55)*0.61), gg=ga*0.62+gb*0.38, lum=dot(diffuseColor.rgb,vec3(0.33));
-    diffuseColor.rgb*=mix(mix(0.40,0.70,smoothstep(0.25,0.6,lum)),1.18,smoothstep(0.22,0.72,gg)); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(0.16,0.052,0.018)*(0.6+1.4*lum), smoothstep(0.52,0.30,gg)*mix(0.45,0.20,smoothstep(0.25,0.6,lum))); }`;
+    diffuseColor.rgb*=mix(mix(0.40,0.70,smoothstep(0.25,0.6,lum)),1.18,smoothstep(0.22,0.72,gg)); diffuseColor.rgb=mix(diffuseColor.rgb, vec3(0.16,0.052,0.018)*(0.6+1.4*lum), (1.0-smoothstep(0.30,0.52,gg))*mix(0.45,0.20,smoothstep(0.25,0.6,lum))); }`;
 const wrMat=(o)=>wrSet(new T.MeshLambertMaterial(Object.assign({color:0xffffff, vertexColors:true},o||{})), 'props', {fdecl:WR_GRIME, frag:s=>s.replace('#include <color_fragment>',wrGrime('vWr'))});
 
 /* — THE SKY: a dome that rides the camera. The clear sky in five stops (an upright phone shows its first fifteen degrees: the turn from the
@@ -51484,7 +51485,7 @@ function wrSky(){
         // smoke columns, leaning off the storm
         if(el<0.42) for(int i=0;i<3;i++){ float a0=i==0 ? -0.86 : i==1 ? 1.02 : 2.06, x=az-a0-0.55*e-0.9*e*e, wd=0.010+0.17*e;
           if(abs(x)<wd*2.2){ float k=n2(vec2(x*26.0/(0.4+e*3.0)+float(i)*5.0, el*30.0-uT*0.22))*0.62+n2(vec2(x*60.0/(0.4+e*3.0), el*66.0-uT*0.4))*0.38;
-            float m=smoothstep(wd*1.25,wd*0.55,abs(x)+(k-0.5)*wd*1.5)*(1.0-smoothstep(0.20,0.42,el))*step(-0.01,el);
+            float m=(1.0-smoothstep(wd*0.55,wd*1.25,abs(x)+(k-0.5)*wd*1.5))*(1.0-smoothstep(0.20,0.42,el))*step(-0.01,el);
             vec3 sm=mix(uZen*0.55+vec3(0.035,0.02,0.02), mix(uMid,uFootL,0.45)*0.62, smoothstep(0.45,0.8,k)*smoothstep(-wd,wd,-x)); sm=mix(sm, vec3(1.0,0.36,0.08), exp(-e*46.0)*0.85);
             c=mix(c, sm, m*0.94); } }
         // the storm
@@ -51504,7 +51505,7 @@ function wrSky(){
         // the lightning: the dust lit from inside round the strike, and the stroke itself, forked
         if(uFlash>0.003 && S>0.01){ float da=az-uBolt.x; da-=6.28318*floor(da/6.28318+0.5);
           sc+=vec3(0.55,0.50,0.98)*uFlash*(exp(-da*da*9.0)*exp(-abs(el-0.12)*5.0)*(0.35+0.9*drift)+0.05);
-          float b=1.0-smoothstep(0.0012,0.0052,abs(da-zig(el,uBolt.y))), tw=da-zig(el,uBolt.y)-(0.17-el)*(uBolt.w)*smoothstep(0.17,0.16,el);
+          float b=1.0-smoothstep(0.0012,0.0052,abs(da-zig(el,uBolt.y))), tw=da-zig(el,uBolt.y)-(0.17-el)*(uBolt.w)*(1.0-smoothstep(0.16,0.17,el));
           b=max(b*step(el,0.36), 0.75*(1.0-smoothstep(0.0008,0.0036,abs(tw-(n2(vec2(el*27.0,uBolt.y+9.0))-0.5)*0.05)))*step(el,0.17)*step(0.03,el));
           sc+=vec3(1.5,1.4,2.3)*b*uBolt.z; }
         c=mix(c,sc,S);
@@ -51683,7 +51684,7 @@ function wrPuffs(list){   // a rig's dust (rig: thrown back off its wheels, spre
     `uniform vec3 uDust, uGD;
       void main(){
         if(vF.w>0.0){ float e=vQ.y*0.5+0.5, wd=0.045+0.30*e, x=vQ.x-vAge*0.62*e*(0.6+0.4*e), n=n2(vec2(x*5.0/(0.5+e)+vF.z*9.0, e*6.5-uT*0.34))*0.6+n2(vec2(x*11.0/(0.5+e)-vF.z*5.0, e*15.0-uT*0.62))*0.4;
-          float a=smoothstep(wd*1.2,wd*0.6,abs(x)+(n-0.5)*wd*1.7)*(1.0-smoothstep(0.55,1.0,e))*vF.w; if(a<0.012) discard;
+          float a=(1.0-smoothstep(wd*0.6,wd*1.2,abs(x)+(n-0.5)*wd*1.7))*(1.0-smoothstep(0.55,1.0,e))*vF.w; if(a<0.012) discard;
           vec3 c=mix(vec3(0.045,0.03,0.032), vec3(0.26,0.15,0.11)*(0.45+uGD*0.65), smoothstep(0.48,0.78,n)*0.85); c=mix(c, vec3(1.0,0.34,0.07), exp(-e*26.0)*0.8); gl_FragColor=vec4(wrAir(c,vW),a); return; }
         float r=length(vQ), n=n2(vQ*1.9+vF.z*31.0+vec2(0.0,-uT*0.2))*0.62+n2(vQ*4.3-vF.z*17.0)*0.38, f=1.0-r+0.8*(n-0.5);
         float a=smoothstep(0.06,0.55,f)*(1.0-smoothstep(0.45,1.0,vAge))*smoothstep(0.0,0.10,vAge)*smoothstep(50.0,190.0,length(vW-uEye))*-vF.w; if(a<0.012) discard;

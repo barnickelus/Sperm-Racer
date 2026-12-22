@@ -673,15 +673,15 @@ await check('Seraphina, the road war: three skies in a lap, a storm that takes m
   const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^w[rs]|seraWaste/.test(o.name));
   assert.ok(au.pieces > 300, 'the road war is built: ' + au.pieces + ' pieces');
   assert.equal(mine.length, 0, 'none of it stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
-  // the lap: the furnace (heat, open light), the storm (no heat, the fires' light on the racers, a darker picture), and the same stretch of road that is clear on the first lap is under the storm on the last
+  // the lap: the furnace (heat, open light), the storm (no heat, the fires' light on the racers), and the same stretch of road that is clear on the first lap is under the storm, and darker, on the last
   const at = async (to, page) => { json(await call('race_warp', { to, page })); json(await call('race_drive', { seconds: 0.6, page })); return { a: json(await call('race_fx', { page })).lux.light, l: json(await call('race_light', { page })) }; };
   const hot = await at(0.09), dark = await at(0.42), pipe = await at(0.505);
   assert.ok(hot.a.heat > 0.4 && hot.a.mist < 0.2, 'heat over the pan leaving the fort: ' + JSON.stringify(hot.a));
   assert.ok(dark.a.heat < 0.15 && dark.a.lit > hot.a.lit + 0.2 && dark.a.mist < 0.3, `in the storm the heat is gone and the fires light the racers (heat ${hot.a.heat} -> ${dark.a.heat}, lit ${hot.a.lit} -> ${dark.a.lit}), and it is no haze (${dark.a.mist})`);
-  assert.ok(dark.l.pictureLuma < hot.l.pictureLuma, `...and the picture is darker (${hot.l.pictureLuma} -> ${dark.l.pictureLuma})`);
   assert.ok(pipe.a.heat < hot.a.heat * 0.4 && pipe.a.mist > hot.a.mist + 0.06, 'in the pipe: no heat, its dust lit: ' + JSON.stringify(pipe.a));
   const clear = await at(0.24), closed = await at(2.24);
   assert.ok(clear.a.heat > 0.25 && closed.a.heat < 0.1 && closed.a.lit > clear.a.lit + 0.2, `the storm comes east over the race (at 0.24 round the lap: heat ${clear.a.heat} on the first, ${closed.a.heat} on the last)`);
+  assert.ok(closed.l.pictureLuma < clear.l.pictureLuma - 0.02, `...and it is darker under it (${clear.l.pictureLuma} -> ${closed.l.pictureLuma})`);
   const home = await at(2.93); assert.ok(home.a.lit < closed.a.lit - 0.15, `...and breaks on the run home (lit ${closed.a.lit} -> ${home.a.lit})`);
   for (const [n, q] of Object.entries({ hot, dark, pipe, clear, closed, home })) assert.ok(q.l.glowMean < 0.12, n + ' is not washed out: ' + JSON.stringify(q.l));
   json(await call('race_drive', { seconds: 4 }));
