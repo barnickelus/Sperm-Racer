@@ -101591,11 +101591,11 @@ function ppDress(g, K, X){
   const U={ uInk:{value:dbLin(DB_INK)}, uGl:D.sm.material.uniforms.uGl, uTm:{value:0}, uLp:{value:new T.Vector4(0,0,0,0)}, uTx:{value:ppPlaqueTex()}, uWh:{value:new T.Vector4()}, uTl:{value:new T.Vector4(0.6,1,0.5,0)}, uKn:{value:new T.Vector3()} }, UD=Object.assign({}, U, { uGl:{value:0} });
   // the first cut's parts in their new shapes: the shades, the chain, the dice, the arm's cuff
   D.sm.geometry=ppShadesGeo(); D.sm.material=ppMat(U); D.chain.geometry=kitChainGeo(FK, PJ_CHAINS.map(c=>Object.assign({}, c, { n:38, sc:[0.2,0.36,0.14], seg:[6,4] })), 'ppChain');
-  const dm=D.dice.children[0]; dm.geometry=ppDiceGeo(); dm.material=ppMat(UD); dm.userData.stageFree=true;   // (the select stage fits him, not the dice he hangs out of the window)
+  const dm=D.dice.children[0]; dm.geometry=ppDiceGeo(); dm.material=ppMat(UD); for(const q of [D.dice,D.arm,D.comb]) if(q) q.traverse(c=>{ c.userData.stageFree=true; });   // (the select stage fits him, not the dice, the car behind him or a hand gone up)
  
   D.arm.geometry=tonyKeep('ppArm', ()=>{ const q=D.arm.geometry.clone(), c=q.attributes.color, a=dbLin('#2e4f80'), b=dbLin('#8cbcea'), A=dbLin('#6a1fb0'), Bb=dbLin(PP_C.gold); q.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),12); for(let i=0;i<c.count;i++){ const x=c.getX(i), y=c.getY(i), z=c.getZ(i); if(Math.abs(x-a.r)+Math.abs(y-a.g)+Math.abs(z-a.b)<0.01) c.setXYZ(i,A.r,A.g,A.b); else if(Math.abs(x-b.r)+Math.abs(y-b.g)+Math.abs(z-b.b)<0.01) c.setXYZ(i,Bb.r,Bb.g,Bb.b); } return q; });
   const head=new T.Mesh(ppHeadGeo(), ppMat(UD)); head.name='pp-hair'; head.frustumCulled=false; rig.add(head); UD.uKn.value.copy(PP_KNOT);
-  const dk=new T.Mesh(ppDeckGeo(), ppMat(UD)); dk.name='pp-deck'; dk.frustumCulled=false; dk.position.set(0,HEAD_CY,PP_DK.z); g.add(bodyPart(dk));   // (it bends with his spine, so the tail always comes out of the collar)
+  const dk=new T.Mesh(ppDeckGeo(), ppMat(UD)); dk.name='pp-deck'; dk.userData.stageFree=true; dk.frustumCulled=false; dk.position.set(0,HEAD_CY,PP_DK.z); g.add(bodyPart(dk));   // (it bends with his spine, so the tail always comes out of the collar)
   const st=new T.Object3D(); st.name='pp-state'; g.add(bodyPart(st));   // (a probe, for a tool to read: the lean, the brake lamps, how far the hanging wheel hangs)
   const F=PP_FOOT; if(F){ ud.foot=F[0]; ud.nose=F[1]; ud.under=F[2]; }   // (what the race measures of him is the first cut's, to the tenth)
   S.pp={ U, UD, st, rl:0, rlV:0, tp:0, pt:0, ptV:0, yr:0, hdP:null, spP:0, br:0, brV:0, wa:0, hg:0, hgV:0, ly:0, lyV:0, sec:null, pBar:null };
