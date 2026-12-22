@@ -660,36 +660,60 @@ await check('Felicia at nightfall: a valley under the whole lap, the sewing box 
     assert.ok((await callRaw('scene_graph', { root: 'felTerrain', depth: 0 })).isError, c + ' keeps her own land'); }
 });
 
-await check('Seraphina as a wasteland: a land under the whole lap, scrap and set pieces off the road, a sky with its sun and storm, an air that follows the race and goes still in the pipe, the flesh gone, and none of it on another course', async () => {
+await check('Seraphina, the road war: three skies in a lap, a storm that takes more of the course every lap, landmarks and a convoy off the road, her chevrons where they stood, an air that is never a haze; ?seraphina=1 is the wasteland as LAST GAS built it, ?seraphina=0 the course before it, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Seraphina', character: 'king', seed: 3 })); json(await call('race_start'));
-  const node = async n => json(await call('scene_graph', { root: n, depth: 0 })).root;
-  const land = await node('wsLand');
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
+  const land = await node('wrLand');
   assert.ok(land.vertices > 30000, 'the land spans the lap and its rim of mesas: ' + land.vertices);
-  for (const n of ['wsSky', 'wsPipe', 'wsSet', 'wsSigns', 'wsFire', 'wsSmoke', 'wsWires']) assert.ok((await node(n)).type, n + ' is on the course');
-  const tyres = await node('wsTyres'), walls = await node('wsWalls'), hulks = await node('wsHulks'), pumps = await node('wsBeams');
-  assert.ok(tyres.instances > 40 && walls.instances > 30 && hulks.instances > 10 && pumps.instances > 6, `the scrap in number (${tyres.instances} tyres, ${walls.instances} sheets, ${hulks.instances} wrecks, ${pumps.instances} pumpjacks)`);
-  // her tight turns (radius under 70) are announced: a row of chevron boards along the outside of each, the hairpin's from 1.25 s off
-  const chev = await node('wsChevrons'); assert.ok(chev.instances >= 30, 'chevrons along the outsides of her tight turns: ' + chev.instances);
-  // the flesh is off: the road is blacktop (a lit, opaque sheet), not the translucent membrane
+  for (const n of ['wrSky', 'wrPipe', 'wrSet_fort', 'wrSet_fuel', 'wrSet_beast', 'wrSet_tide', 'wrSet_harb', 'wrSet_block', 'wrRigs', 'wrSigns', 'wrWires', 'wrFire', 'wrPuffs', 'wrPack', 'wrGrit']) assert.ok((await node(n)).type, n + ' is on the course');
+  const boxes = await node('wrBoxes'), torches = await node('wrTorches'), stakes = await node('wrStakes'), flags = await node('wrFlags'), pylons = await node('wrPylons'), chev = await node('wsChevrons');
+  assert.ok(boxes.instances > 80 && torches.instances > 16 && stakes.instances > 60 && flags.instances > 14 && pylons.instances > 4, `the verge in number (${boxes.instances} plates and boxes, ${torches.instances} torches, ${stakes.instances} girders, ${flags.instances} banners, ${pylons.instances} pylons)`);
+  assert.ok(chev.instances >= 30, 'chevrons along the outsides of her tight turns: ' + chev.instances);
   const road = await node('road'); assert.ok(!/Phong/.test(JSON.stringify(road.material || road)), 'the road is re-skinned: ' + JSON.stringify(road.material || road).slice(0, 120));
-  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^ws|seraWaste/.test(o.name));
-  assert.ok(au.pieces > 300, 'the wasteland is built: ' + au.pieces + ' pieces');
-  assert.equal(mine.length, 0, 'none of the wasteland stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
-  // the air: heat over the pan, a thin deep air, no haze, not washed out
-  json(await call('race_warp', { to: 0.2 })); json(await call('race_drive', { seconds: 0.6 }));
-  const early = json(await call('race_fx', {})).lux.light, li = json(await call('race_light', {}));
-  assert.ok(early.heat > 0.3 && early.aer > 0.1 && early.aer < 0.4 && early.mist < 0.3, 'heat over the pan, and no haze: ' + JSON.stringify(early));
-  assert.ok(li.glowMean < 0.12, 'the wasteland is not washed out: ' + JSON.stringify(li));
-  // in the pipe the heat is gone and its dust takes the light of its holes
-  json(await call('race_warp', { to: 0.505 })); json(await call('race_drive', { seconds: 0.8 }));
-  const pipe = json(await call('race_fx', {})).lux.light;
-  assert.ok(pipe.heat < early.heat * 0.4 && pipe.mist > early.mist + 0.06, `in the pipe: no heat, its dust lit (heat ${early.heat} -> ${pipe.heat}, mist ${early.mist} -> ${pipe.mist})`);
-  // the storm comes on over the race: the air toward the sun dims, the heat drops
-  json(await call('race_warp', { to: 2.7 })); json(await call('race_drive', { seconds: 0.6 }));
-  const late = json(await call('race_fx', {})).lux.light;
-  assert.ok(late.aerSun < early.aerSun - 0.1 && late.heat < early.heat, `the storm comes on (toward the sun ${early.aerSun} -> ${late.aerSun}, heat ${early.heat} -> ${late.heat})`);
+  const au = json(await call('race_audit', { top: 200 })), mine = au.onRoad.filter(o => /^w[rs]|seraWaste/.test(o.name));
+  assert.ok(au.pieces > 300, 'the road war is built: ' + au.pieces + ' pieces');
+  assert.equal(mine.length, 0, 'none of it stands in the lane: ' + JSON.stringify(mine.slice(0, 3)));
+  // the lap: the furnace (heat, open light), the storm (no heat, the fires' light on the racers, a darker picture), and the same stretch of road that is clear on the first lap is under the storm on the last
+  const at = async (to, page) => { json(await call('race_warp', { to, page })); json(await call('race_drive', { seconds: 0.6, page })); return { a: json(await call('race_fx', { page })).lux.light, l: json(await call('race_light', { page })) }; };
+  const hot = await at(0.09), dark = await at(0.42), pipe = await at(0.505);
+  assert.ok(hot.a.heat > 0.4 && hot.a.mist < 0.2, 'heat over the pan leaving the fort: ' + JSON.stringify(hot.a));
+  assert.ok(dark.a.heat < 0.15 && dark.a.lit > hot.a.lit + 0.2 && dark.a.mist < 0.3, `in the storm the heat is gone and the fires light the racers (heat ${hot.a.heat} -> ${dark.a.heat}, lit ${hot.a.lit} -> ${dark.a.lit}), and it is no haze (${dark.a.mist})`);
+  assert.ok(dark.l.pictureLuma < hot.l.pictureLuma, `...and the picture is darker (${hot.l.pictureLuma} -> ${dark.l.pictureLuma})`);
+  assert.ok(pipe.a.heat < hot.a.heat * 0.4 && pipe.a.mist > hot.a.mist + 0.06, 'in the pipe: no heat, its dust lit: ' + JSON.stringify(pipe.a));
+  const clear = await at(0.24), closed = await at(2.24);
+  assert.ok(clear.a.heat > 0.25 && closed.a.heat < 0.1 && closed.a.lit > clear.a.lit + 0.2, `the storm comes east over the race (at 0.24 round the lap: heat ${clear.a.heat} on the first, ${closed.a.heat} on the last)`);
+  const home = await at(2.93); assert.ok(home.a.lit < closed.a.lit - 0.15, `...and breaks on the run home (lit ${closed.a.lit} -> ${home.a.lit})`);
+  for (const [n, q] of Object.entries({ hot, dark, pipe, clear, closed, home })) assert.ok(q.l.glowMean < 0.12, n + ' is not washed out: ' + JSON.stringify(q.l));
   json(await call('race_drive', { seconds: 4 }));
-  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the wasteland');
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the road war');
+  // the two before it, each on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+  const other = async q => { const pp = await b.newPage({ viewport: { width: 640, height: 400 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&${q}`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++) { off = json(await call('scene_pages')).pages.find(x => x.url.includes(q)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, 'the ?' + q + ' page connects'); json(await call('race_setup', { course: 'Seraphina', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page })); return { pp, page: off.page }; };
+  try {
+    // ?seraphina=1: LAST GAS, as it was checked when it was built
+    const G = await other('seraphina=1'), g = G.page;
+    assert.ok((await node('wsLand', g)).vertices > 30000, '?seraphina=1: its land');
+    for (const n of ['wsSky', 'wsPipe', 'wsSet', 'wsSigns', 'wsFire', 'wsSmoke', 'wsWires']) assert.ok((await node(n, g)).type, n + ' is on ?seraphina=1');
+    for (const n of ['wrLand', 'wrRigs', 'wrSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: g })).isError, '?seraphina=1 has no ' + n);
+    const tyres = await node('wsTyres', g), walls = await node('wsWalls', g), hulks = await node('wsHulks', g), pumps = await node('wsBeams', g);
+    assert.ok(tyres.instances > 40 && walls.instances > 30 && hulks.instances > 10 && pumps.instances > 6, `its scrap in number (${tyres.instances} tyres, ${walls.instances} sheets, ${hulks.instances} wrecks, ${pumps.instances} pumpjacks)`);
+    assert.equal((await node('wsChevrons', g)).instances, chev.instances, 'the road war stands her chevrons where LAST GAS did');
+    const e1 = await at(0.2, g), p1 = await at(0.505, g), l1 = await at(2.7, g);
+    assert.ok(e1.a.heat > 0.3 && e1.a.aer > 0.1 && e1.a.aer < 0.4 && e1.a.mist < 0.3 && e1.l.glowMean < 0.12, '?seraphina=1: heat over the pan, and no haze: ' + JSON.stringify(e1));
+    assert.ok(p1.a.heat < e1.a.heat * 0.4 && p1.a.mist > e1.a.mist + 0.06, '?seraphina=1: in the pipe no heat, its dust lit: ' + JSON.stringify(p1.a));
+    assert.ok(l1.a.aerSun < e1.a.aerSun - 0.1 && l1.a.heat < e1.a.heat, '?seraphina=1: its storm comes on: ' + JSON.stringify(l1.a));
+    assert.equal(json(await call('page_logs', { page: g, level: 'error' })).entries.length, 0, 'no page errors with ?seraphina=1'); await G.pp.close();
+    // ?seraphina=0: the course before either
+    const Z = await other('seraphina=0');
+    assert.ok((await callRaw('scene_graph', { root: 'seraWaste', depth: 0, page: Z.page })).isError, '?seraphina=0 has no wasteland');
+    assert.ok(json(await call('race_fx', { page: Z.page })).lux.light.mist > 0.35, '?seraphina=0 keeps her wet air');
+    assert.equal(json(await call('page_logs', { page: Z.page, level: 'error' })).entries.length, 0, 'no page errors with ?seraphina=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /seraphina=/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
   // none of it on another course, and the next course's air is its own
   for (const c of ['Bianca', 'Delilah']) {
     json(await call('race_setup', { course: c, character: 'king', seed: 3 })); json(await call('race_start')); json(await call('race_drive', { seconds: 0.3 }));
