@@ -47633,6 +47633,7 @@ OP_ART.hillbillyJr=`<g transform="translate(6,26) scale(.94)">
 </g>`;
 
 // ---- NEO SLOT kasiJr ----
+const KASI_NEW=!/[?&]kasiJr=0\b/.test(location.search);   // Kasi Jr. as he is now (see KASI, THE FRESH PAINT, at the end of his kit's slot); ?kasiJr=0 is the first cut exactly: his card, his kit
 // KASI JR.'s card: the Neo head in a warm brown under a tall high-top (sponge twists on top, the fade and the hard part
 // down the sides), the shield shades slid down his nose and the wink over the top of them (one eye shut, the other looking
 // over the rim, that brow up), a sideways grin, the white cans round his neck with their neon rings, the shúkà puffer
@@ -109541,6 +109542,200 @@ FLOW_IDS.kasiJr={};
 NEO_BASE.kasiJr='kasi';
 NEO_LOOK.kasiJr={react:10, zeta:0.75, turn:1.05, lid:0.92, smug:1.5, smirk:0.12, wink:0.85, tilt:0.2, chin:0.2, grump:1.1, cur:1.2, wary:0.9, blink:3.8, nod:0, ov:2.75, ovH:1.0, idle:4.8};   // KASI JR.: Neo's springy look with the matatu artist's swagger (a wink over the lenses for whoever he passes, a cool look back over them every few seconds)
 NEO_HEAVY.kasiJr=2;
+// ---- KASI, THE FRESH PAINT: begin (the racer as he is now; everything above this line is Kasi Jr. as he was, kept whole: ?kasiJr=0) ----
+/* ============== KASI JR., SECOND COAT ============== *
+ * The same man, the same matatu, better made. Everything he does is the first cut's own (kjTick); this block changes what it is done with:
+ *   HIGH-TOP  the same flat-top, cut crisp: a block of tight curl with sponge twists standing on it, each one wound, and a fade that goes from hair
+ *             to skin in fine strokes.
+ *   TAIL      repainted, louder, to be read from behind: KASI in hand-cut block letters right across his back, big streamlines down the flanks, his star,
+ *             254 and his bolt along the top; and two rows of lamps, which run from the collar to the tip on every beat, fill up through the last
+ *             bar before a drop of his record, and all go off ON it.
+ *   COLLAR    the same quilted puffer in shuka check, now a real one with ten puffs in it.
+ *   SHADES    glass: a sky in it, a window that slides across as he turns his head, a bright lower edge.
+ *   CANS      rounder and heavier, a steel bezel, a wide ring of light, a cone behind it.
+ * Names other code asks for by name are unchanged (kj-shades, kj-cans, kj-arm, neo-tuft). */
+// a record's own moments, for a kit to act on: which are coming, on our clock (gjPlace: right wherever the record is dropped into, a jump to the final lap too)
+function castSchedule(s, now, engine, FORM){ const h=(typeof producedStations!=='undefined' && musicOn && actx && state!=='menu' && curStyle && curStyle.engine===engine) ? producedStations[engine] : null;
+  if(h && h.running && h.ctx===actx && h.stepDur>0 && h.song.form){ s.on=true;
+    if(h.bar!==s.bar || h.barT!==s.barT){ const ts=actx.getOutputTimestamp ? actx.getOutputTimestamp() : null, q=4*h.stepDur, T0=h.barT+((ts && ts.performanceTime>0) ? ts.performanceTime/1000-ts.contextTime : now-actx.currentTime+Math.min(0.2, actx.outputLatency||actx.baseLatency||0));
+      s.bar=h.bar; s.barT=h.barT; s.q=q; let n=0; const old=s.n;                          // (what was projected from here on is worked out again; what is under way is let finish)
+      for(let i=0;i<old;i++) if(s.t[i]<T0-0.03 && s.t[i]>now-5){ s.t[n]=s.t[i]; s.k[n]=s.k[i]; n++; }
+      for(let i=0;i<4;i++){ const at=gjPlace(h.song,h.bar+i), F=FORM[at.id]; if(!i) s.sec=at.id; if(F) for(const [x,k] of F) if(x>=at.b*4 && x<at.b*4+4 && n<12){ s.t[n]=T0+(i*4+x-at.b*4)*q; s.k[n]=k; n++; } }
+      s.n=n; } }
+  else if(s.on){ s.on=false; s.bar=-1; s.sec=null; let n=0; for(let i=0;i<s.n;i++) if(s.t[i]<=now){ s.t[n]=s.t[i]; s.k[n]=s.k[i]; n++; } s.n=n; }
+  return s; }
+const castSched=q=>({ on:false, bar:-1, barT:0, q:q||0.5, n:0, sec:null, t:new Float64Array(12), k:new Array(12).fill('') }), CAST_LEAD=0.017;   // (thrown a frame early, so it is seen as it is heard)
+/* THE PAINT. Two canvases, as before (the paint, and what of it is lit): along the tail from the collar (x, 111 to a unit), round it (y, the top at 256) */
+function kjxArtTex(){ if(kjxArtTex.c) return kjxArtTex.c; const W=2048, H=512, mk=(f,w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.scale(w/W,h/H); f(g); const t=new T.CanvasTexture(c); t.anisotropy=4; t.wrapT=T.RepeatWrapping; t.dispose=()=>{}; return t; };
+  // block letters cut as strokes, in a box 0..1 by 0..1 (x across, y down); laid on the tail so that they read from behind him: across is round the tail, down is along it
+  const L={ K:[[[0.12,0],[0.12,1]],[[0.88,0],[0.2,0.56]],[[0.4,0.42],[0.92,1]]], A:[[[0.06,1],[0.42,0],[0.58,0],[0.94,1]],[[0.24,0.68],[0.76,0.68]]], S:[[[0.92,0.2],[0.8,0],[0.2,0],[0.08,0.16],[0.08,0.34],[0.2,0.5],[0.8,0.5],[0.92,0.66],[0.92,0.84],[0.8,1],[0.2,1],[0.08,0.8]]], I:[[[0.5,0],[0.5,1]]],
+    2:[[[0.08,0.2],[0.22,0],[0.8,0],[0.92,0.16],[0.92,0.34],[0.08,1],[0.94,1]]], 5:[[[0.9,0],[0.1,0],[0.1,0.42],[0.78,0.42],[0.92,0.56],[0.92,0.84],[0.78,1],[0.08,1]]], 4:[[[0.72,1],[0.72,0],[0.06,0.66],[0.96,0.66]]] };
+  // word: centre along (cx), how long its letters are (len), the span round the tail (sp), the pen, in canvas units; dir 1 reads left to right from behind
+  const word=(g,txt,cx,len,sp,pen,draw)=>{ const wd={ I:0.42 }, W0=[...txt].map(c=>wd[c]||1), gap=0.22, tot=W0.reduce((a,b)=>a+b,0)+gap*(txt.length-1); g.save(); g.lineJoin='miter'; g.miterLimit=2.4; g.lineCap='butt';
+    const path=()=>{ let x=0; g.beginPath(); [...txt].forEach((c,i)=>{ for(const s of L[c]) s.forEach(([u,v],j)=>{ const px=cx-len/2+v*len, py=256+sp/2-(x+(c==='I'?0.21:u*W0[i]))/tot*sp; j?g.lineTo(px,py):g.moveTo(px,py); }); x+=W0[i]+gap; }); }; draw(path, pen); g.restore(); };
+  const star=(g,x,y,rx,ry)=>{ g.beginPath(); for(let k=0;k<=10;k++){ const a=k/10*6.28319+Math.PI, r=k%2?0.43:1; g.lineTo(x+Math.cos(a)*rx*r, y+Math.sin(a)*ry*r); } g.closePath(); };
+  // a streamline down each flank: broad behind the collar, drawn out to a point
+  const stream=(g,s,y0,y1,x1,w)=>{ g.beginPath(); g.moveTo(0,256+s*y0); g.bezierCurveTo(260,256+s*(y0-6),420,256+s*(y1+w*0.4),x1,256+s*y1); g.bezierCurveTo(460,256+s*(y1+w*1.25),260,256+s*(y0+w*0.9),0,256+s*(y0+w)); g.closePath(); };
+  const paint=neon=>g=>{ g.lineCap='round'; g.lineJoin='round';
+    if(!neon){ const bg=g.createLinearGradient(0,0,W,0); bg.addColorStop(0,'#c2189c'); bg.addColorStop(0.16,'#8a1fd0'); bg.addColorStop(0.42,'#3a2ee0'); bg.addColorStop(0.72,'#1266d8'); bg.addColorStop(1,'#08a6b8'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+      for(const [x,y,rx,ry,c] of [[210,256,330,150,'255,120,220'],[700,256,260,90,'90,200,255'],[1250,256,300,80,'255,220,90']]){ g.save(); g.translate(x,y); g.scale(rx,ry); const r=g.createRadialGradient(0,0,0,0,0,1); r.addColorStop(0,'rgba('+c+',0.42)'); r.addColorStop(1,'rgba('+c+',0)'); g.fillStyle=r; g.fillRect(-1,-1,2,2); g.restore(); }   // the airbrush, still
+      const bel=g.createLinearGradient(0,0,0,H); for(const [p,a] of [[0,0.8],[0.17,0.15],[0.24,0],[0.76,0],[0.83,0.15],[1,0.8]]) bel.addColorStop(p,'rgba(14,4,34,'+a+')'); g.fillStyle=bel; g.fillRect(0,0,W,H);
+      let s=11; const rnd=()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; for(let i=0;i<1500;i++){ g.fillStyle=['rgba(255,255,255,0.5)','rgba(255,170,235,0.45)','rgba(170,240,255,0.45)'][i%3]; g.fillRect(rnd()*W, rnd()*H, 2.4, 2); }   // the flake
+    } else { g.fillStyle='#000'; g.fillRect(0,0,W,H); }
+    for(const s of [1,-1]){ if(!neon){ stream(g,s,122,86,1500,46); g.fillStyle='#140a22'; g.fill(); stream(g,s,126,88,1440,38); const y=g.createLinearGradient(0,0,1400,0); y.addColorStop(0,'#ffd21e'); y.addColorStop(0.5,'#ff8a1e'); y.addColorStop(1,'#ff2f6a'); g.fillStyle=y; g.fill(); }
+      g.strokeStyle='#21e6ff'; g.lineWidth=neon?7:9; g.beginPath(); g.moveTo(0,256+s*180); g.bezierCurveTo(420,256+s*176,760,256+s*132,1960,256+s*112); g.stroke();
+      if(neon){ g.strokeStyle='#ff9a1e'; g.lineWidth=5; g.beginPath(); g.moveTo(0,256+s*126); g.bezierCurveTo(260,256+s*120,420,256+s*104,1440,256+s*88); g.stroke(); } }
+    // along the top, behind the name: his star, 254, his bolt, a smaller star, and the lime line away to the tip
+    const X=[600,800,1010,1180]; if(!neon){ star(g,X[0],256,74,66); g.fillStyle='#140a22'; g.fill(); } star(g,X[0],256,56,50); if(neon){ g.strokeStyle='#ffd52b'; g.lineWidth=9; g.stroke(); } else { g.fillStyle='#ffe14a'; g.fill(); g.strokeStyle='#ffffff'; g.lineWidth=5; g.stroke(); }
+    word(g,'254',X[1],104,150,0,(path)=>{ if(!neon){ path(); g.strokeStyle='#140a22'; g.lineWidth=40; g.stroke(); path(); g.strokeStyle='#ff4fc0'; g.lineWidth=22; g.stroke(); path(); g.strokeStyle='#ffd0f0'; g.lineWidth=6; g.stroke(); } else { path(); g.strokeStyle='#ff2fa8'; g.lineWidth=14; g.stroke(); } });
+    { const b=()=>{ g.beginPath(); [[-84,-34],[10,-6],[-6,18],[84,34],[-14,4],[4,-18]].forEach(([x,y],i)=>i?g.lineTo(X[2]+x,256+y*1.4):g.moveTo(X[2]+x,256+y*1.4)); g.closePath(); }; b(); if(!neon){ g.strokeStyle='#140a22'; g.lineWidth=20; g.stroke(); b(); g.fillStyle='#c8ff3a'; g.fill(); } else { g.strokeStyle='#b6ff2b'; g.lineWidth=9; g.stroke(); } }
+    star(g,X[3],256,34,34); if(neon){ g.strokeStyle='#ffd52b'; g.lineWidth=8; g.stroke(); } else { g.fillStyle='#ffe14a'; g.fill(); g.strokeStyle='#140a22'; g.lineWidth=6; g.stroke(); }
+    g.strokeStyle='#b6ff2b'; g.lineWidth=neon?8:11; g.beginPath(); for(let x=1240;x<=1990;x+=6) g.lineTo(x,256+17*Math.sin((x-1240)*0.0151)); g.stroke();
+    // the name
+    word(g,'KASI',208,214,252,0,(path)=>{ if(neon){ path(); g.strokeStyle='#21e6ff'; g.lineWidth=54; g.stroke(); path(); g.strokeStyle='#000'; g.lineWidth=43; g.stroke(); return; }
+      g.save(); g.translate(16,0); path(); g.strokeStyle='#12061f'; g.lineWidth=70; g.stroke(); g.restore(); path(); g.strokeStyle='#12061f'; g.lineWidth=68; g.stroke(); path(); g.strokeStyle='#21e6ff'; g.lineWidth=54; g.stroke(); path(); g.strokeStyle='#12061f'; g.lineWidth=43; g.stroke();
+      const c=g.createLinearGradient(100,0,316,0); for(const [p,k] of [[0,'#ffffff'],[0.3,'#ffffff'],[0.47,'#ffd9f4'],[0.5,'#ff5ac0'],[0.62,'#ffb43a'],[0.84,'#fff0a8'],[1,'#ffffff']]) c.addColorStop(p,k); path(); g.strokeStyle=c; g.lineWidth=33; g.stroke(); });
+  };
+  return (kjxArtTex.c={ art:mk(paint(false),2048,512), glow:mk(paint(true),1024,256) }); }
+const KJX_LAMP={ dz:0.72, n:23 };
+const KJX_SKIN_FX=(()=>{ let m=KJ_SKIN_FX.fmain; const rep=(a,b)=>{ if(!m.includes(a)) console.error('kasi: the paint has moved: '+a.slice(0,60)); m=m.replace(a,b); };
+  // the fade: from the solid down to skin in fine strokes, thinner as it goes
+  rep('hair=max(hair, 0.5*smoothstep(0.85,1.15,aa)*(1.0-smoothstep(-a2,a2,d2)));',
+    `{ float g=clamp((el-(top-0.5))/0.5,0.0,1.0)*smoothstep(0.66,1.0,aa), q=az*34.0+0.8*sin(el*21.0), f=abs(fract(q)-0.5)*2.0, w=fwidth(q)*2.0+0.02, st=smoothstep(1.0-g-w,1.0-g+w,f)*(1.0-smoothstep(0.7,1.6,w)); hair=max(hair, max(0.62*g*g, st*(0.45+0.5*g))); }`);
+  // the lamps: two rows of bulbs over the paint
+  rep('totalEmissiveRadiance+=glo*uKjNeon.x*kk; }', `totalEmissiveRadiance+=glo*uKjNeon.x*kk;
+      float tt=clamp((-2.0-z)/21.0,0.0,1.0), Rr=mix(1.3*(1.0-tt)*(1.0-tt)+0.12, 2.2, smoothstep(-7.4,-4.9,z)), LA=mix(0.92,1.28,smoothstep(-9.6,-7.6,z)), kz=(-5.95-z)/${KJX_LAMP.dz.toFixed(2)}, id=floor(kz), aT=abs(atan(sd,up));
+      if(id>=0.0 && id<${KJX_LAMP.n.toFixed(1)}){ float rl=min(0.185,0.3*Rr+0.035), r=length(vec2((fract(kz)-0.5)*${KJX_LAMP.dz.toFixed(2)}, (aT-LA)*Rr)), lw=fwidth(r)*0.8+0.002, u=(id+0.5)/${KJX_LAMP.n.toFixed(1)};
+        float mq=step(0.5,1.0-mod(id+floor(uKjRun.x*2.0),2.0)), run=exp(-pow((u-fract(uKjRun.x)*1.3)*6.0,2.0)), on=max(0.16+0.3*mq,run); if(uKjRun.y>=0.0) on=mix(on*0.25, 1.0, smoothstep(1.0-uKjRun.y-0.03,1.0-uKjRun.y+0.03,u)); on=max(on,uKjRun.z)*uKjRun.w;
+        vec3 bc=mix(${tonyV3('#ffe9a8')}, ${tonyV3('#fff6da')}, on); bc=mix(bc, bc.gbr, uKjNeon.y); bc=mix(bc, bc.brg, uKjNeon.z); float b=1.0-smoothstep(rl-lw,rl+lw,r), o=1.0-smoothstep(rl+0.05-lw,rl+0.05+lw,r);
+        diffuseColor.rgb=mix(diffuseColor.rgb, vec3(0.012,0.006,0.02)*diffuse, o*kk); diffuseColor.rgb=mix(diffuseColor.rgb, bc*mix(0.2,0.75,on)*diffuse, b*kk); totalEmissiveRadiance=mix(totalEmissiveRadiance, vec3(0.0), o*kk); totalEmissiveRadiance+=bc*(1.5*on)*b*(0.55+0.45*smoothstep(rl,0.0,r))*kk; } }`);
+  return Object.assign({}, KJ_SKIN_FX, { key:'kjx-1', fpars:KJ_SKIN_FX.fpars.replace('uniform vec4 uNeoSq, uKjNeon;','uniform vec4 uNeoSq, uKjNeon, uKjRun;'), fmain:m }); })();
+/* THE HIGH-TOP. A block cut flat, its wall one close curl; twists stood all over the top of it. What each point is goes in its colour (the hair's own shader
+   draws it): r 0 the block, 1 a twist; g round it, 0 to 1; b up it, 0 to 1 */
+let _kjxC=null;
+function kjxHair(col){ const C=KJ_TOP, parts=[], D=[], prof=new T.SplineCurve([[1.96,0],[2.08,0.9],[2.2,1.9],[2.32,2.9],[2.4,3.5],[2.4,3.72],[2.3,3.86],[1.9,3.9],[1.0,3.9],[0.01,3.9]].map(p=>new T.Vector2(p[0],p[1]*C.H/3.9))).getPoints(30), fl=y=>0.42*Math.max(0,Math.min(1,(y-(C.c[1]+0.9))/(C.H-0.9)));
+  { const N=132, g=new T.LatheGeometry(prof,N), p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), a=Math.atan2(x,z), r=Math.hypot(x,z), row=y/0.33, b=0.055*Math.abs(Math.sin(a*22+(Math.floor(row)%2)*Math.PI/2))*Math.min(1,y)*Math.min(1,Math.max(0,(r-1.5)*3)), k=r>0 ? (r+b)/r : 1; p.setXYZ(i, C.c[0]+x*k, C.c[1]+y, C.c[2]+z*k*C.ez); D.push(0,a/6.28319+0.5,y/C.H); } g.computeVertexNormals();
+    { const n=g.attributes.normal, M=prof.length; for(let j=0;j<M;j++){ const a=j, b=N*M+j, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } } parts.push([g,col,i=>fl(g.attributes.position.getY(i))]); }
+  const y0=C.c[1]+C.H-0.1, put=(x,z,h,r,lean,a)=>{ const R=8, S=5, P=[], I=[], V=T.Vector3, ax=new V(Math.cos(a)*lean,1,Math.sin(a)*lean).normalize(), e1=new V(1,0,0).addScaledVector(ax,-ax.x).normalize(), e2=new V().crossVectors(ax,e1), v=new V();
+    for(let i=0;i<=S;i++) for(let j=0;j<=R;j++){ const t=i/S, w=j/R*6.28319+t*1.1, q=r*(t<0.82?1.0-0.32*t:0.74*Math.sqrt(Math.max(0,1-Math.pow((t-0.82)/0.18,2))))*(1+0.13*Math.cos(2*w)); v.set(x,y0,z).addScaledVector(ax,h*t).addScaledVector(e1,q*Math.cos(w)).addScaledVector(e2,q*Math.sin(w)); P.push(v.x,v.y,v.z); D.push(1,j/R,t); }
+    for(let i=0;i<S;i++) for(let j=0;j<R;j++){ const p=i*(R+1)+j, q=p+R+1; I.push(p,q,p+1,p+1,q,q+1); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Array(P.length/3*2).fill(0),2)); g.setIndex(I); g.computeVertexNormals(); { const n=g.attributes.normal, p=g.attributes.position; if(n.getX(12)*(p.getX(12)-x-ax.x*h*0.2)+n.getZ(12)*(p.getZ(12)-z-ax.z*h*0.2)<0){ for(let i=0;i<I.length;i+=3){ const q=I[i+1]; I[i+1]=I[i+2]; I[i+2]=q; } g.setIndex(I); g.computeVertexNormals(); } } parts.push([g,col,0.42]); };
+  for(let k=0;k<78;k++){ const a=k*2.39996, r=Math.sqrt((k+0.5)/78)*2.2, h=((k*7919)%97)/97; put(C.c[0]+Math.cos(a)*r, C.c[2]+Math.sin(a)*r*C.ez, 0.5+0.12*h, 0.225+0.03*((k*31)%7)/7, 0.1+0.34*Math.pow(r/2.2,3)+0.1*h, a+0.5*(h-0.5)); }
+  _kjxC=new Float32Array(D); return { parts, tip:new T.Vector3(C.c[0], y0+0.5, C.c[2]), root:new T.Vector3(0, HEAD_CY+1.1, -0.55) }; }
+function kjxHairPaint(geo){ const c=geo.attributes.color, s=_kjxC; if(!s || s.length!==c.count*3){ console.error('kasi: the high-top has lost count'); return; } for(let i=0;i<c.count;i++) c.setXYZ(i,s[i*3],s[i*3+1],s[i*3+2]); }
+const KJX_HAIR_VS=TPL_GLSL_FLEX+`
+varying vec3 vNv, vV, vC;
+#include <fog_pars_vertex>
+void main(){ vec3 p, n; tplFlex(position, normal, p, n); vC=color; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const KJX_HAIR_FS=DB_GLSL_L+`
+uniform vec3 uInk; varying vec3 vNv, vV, vC;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), rim=dot(n,normalize(vV)), rf=fwidth(rim)+1e-4; vec3 c;
+  const vec3 DK=${tonyV3('#170d08')}, MD=${tonyV3('#38231a')}, LT=${tonyV3('#6e4a34')}, HI=${tonyV3('#b98a66')};
+  if(vC.r<0.5){ vec2 q=vec2(vC.g*44.0, vC.b*12.0); q.x+=0.5*mod(floor(q.y),2.0); vec2 id=floor(q), f=fract(q)-0.5; float h=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453), w=max(fwidth(vC.g*44.0),fwidth(q.y)), fade=1.0-smoothstep(0.28,0.7,w);   // the wall: coil after coil, each wound its own way
+    f=f*vec2(1.0,1.05)+0.09*vec2(h-0.5,fract(h*7.3)-0.5); float r=length(f), sp=fract(atan(f.y,f.x)*0.159155*(h>0.5?1.0:-1.0)+r*2.4+h*5.0), cl=smoothstep(0.5,0.42,r), ln=smoothstep(0.3-w,0.3+w,abs(sp-0.5));
+    c=mix(DK, MD, 0.25+0.75*lit); c=mix(c, c*0.45, fade*(1.0-cl)); c=mix(c, mix(c,LT,0.35+0.6*lit), fade*cl*(1.0-ln)); c=mix(c, HI, fade*cl*(1.0-ln)*lit*smoothstep(0.12,0.3,f.y-f.x*0.6)*0.75); c*=0.62+0.5*smoothstep(0.1,0.95,vC.b); }
+  else { float s=fract(vC.g*2.0+vC.b*2.1), w=fwidth(vC.g*2.0+vC.b*2.1); w=min(w,0.5); float gr=smoothstep(0.1,0.1+w+0.02,min(s,1.0-s)), up=smoothstep(0.15,0.95,vC.b);                                                          // a twist: wound, its tip in the light
+    c=mix(DK, mix(MD,LT,0.35+0.65*up), 0.3+0.7*lit); c*=mix(0.5,1.0,mix(gr,0.75,smoothstep(0.3,0.5,w))); c=mix(c, HI, 0.8*up*lit*smoothstep(0.55,0.8,dot(n,DB_L))); c*=0.55+0.5*smoothstep(0.0,0.5,vC.b); }
+  c=mix(uInk,c,smoothstep(0.14-rf,0.14+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+/* THE COLLAR: a quilted ring round his neck, ten puffs, tipped as the painted one was (lower in front). uv: round it, and round the roll */
+function kjxCollarGeo(FK){ return tonyKeep('kjxCollar', ()=>{ const NU=120, NV=12, P=[], U=[], I=[], z0=-4.95;
+  for(let i=0;i<=NU;i++) for(let j=0;j<=NV;j++){ const a=i/NU*6.28319, up=Math.sin(a), co=Math.cos(a), zc=z0+0.62*(1-up), R=flowR(zc,FK), pf=0.7+0.3*Math.pow(Math.abs(Math.sin(a*5)),0.45), b=j/NV*6.28319, rr=0.64*pf, out=0.2+rr*Math.cos(b)*0.92; const l=Math.hypot(co/R[0],up/R[1]), nx=co/R[0]/l, ny=up/R[1]/l; P.push(R[0]*co+nx*out, HEAD_CY+R[1]*up+ny*out, zc+rr*Math.sin(b)*1.02); U.push(i/NU,j/NV); }
+  for(let i=0;i<NU;i++) for(let j=0;j<NV;j++){ const a=i*(NV+1)+j, b=a+NV+1; I.push(a,b,a+1,a+1,b,b+1); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals(); const n=g.attributes.normal;
+  { const q=30*(NV+1), s=n.getX(q)*0+n.getY(q)*1; if(s<0){ for(let i=0;i<I.length;i+=3){ const t=I[i+1]; I[i+1]=I[i+2]; I[i+2]=t; } g.setIndex(I); for(let i=0;i<n.count;i++) n.setXYZ(i,-n.getX(i),-n.getY(i),-n.getZ(i)); } }
+  const weld=(a,b)=>{ const x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); }; for(let j=0;j<=NV;j++) weld(j,NU*(NV+1)+j); for(let i=0;i<=NU;i++) weld(i*(NV+1),i*(NV+1)+NV);
+  g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,z0),5); return g; }); }
+const KJX_COL_VS=`uniform float uPf; varying vec3 vNv, vV; varying vec2 vU;
+#include <fog_pars_vertex>
+void main(){ vec3 p=position+normal*uPf;
+#ifdef KJX_INK
+  p+=normal*0.15;
+#endif
+  vU=uv; vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const KJX_COL_FS=DB_GLSL_L+`
+uniform vec3 uInk; varying vec3 vNv, vV; varying vec2 vU;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; const vec3 RED=${tonyV3('#e02432')}, BLU=${tonyV3('#1f3596')}, BLK=${tonyV3('#17101c')}, THR=${tonyV3('#fff2e0')};
+  vec2 q=vec2(vU.x*20.0, vU.y*4.0+0.2), f=fract(q), w=fwidth(q)*0.75+0.002; float fade=1.0-smoothstep(0.25,0.55,max(w.x,w.y));                                                                  // the shuka: red, blue and black bars crossing, a white thread
+  float bx=smoothstep(0.1-w.x,0.1+w.x,f.x)-smoothstep(0.4-w.x,0.4+w.x,f.x), by=smoothstep(0.1-w.y,0.1+w.y,f.y)-smoothstep(0.4-w.y,0.4+w.y,f.y), kx=smoothstep(0.54-w.x,0.54+w.x,f.x)-smoothstep(0.64-w.x,0.64+w.x,f.x), ky=smoothstep(0.54-w.y,0.54+w.y,f.y)-smoothstep(0.64-w.y,0.64+w.y,f.y);
+  vec3 c=mix(RED, BLU, 0.5*bx+0.42*by); c=mix(c, BLK, 0.6*max(kx,ky)); float tx=1.0-smoothstep(0.02,0.02+w.x*1.6,abs(f.x-0.82)), ty=1.0-smoothstep(0.02,0.02+w.y*1.6,abs(f.y-0.82)); c=mix(c, THR, 0.8*max(tx,ty)*fade);
+  float s=abs(fract(vU.x*10.0)-0.5)*2.0, sw=fwidth(vU.x*10.0)*2.0+0.004, d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4;
+  c=mix(c*vec3(0.5,0.42,0.58), c, lit); c=mix(c, min(c*1.5+0.1,vec3(1.0)), 0.75*smoothstep(0.9-hw,0.9+hw,hs)); float sm=smoothstep(0.93-sw,0.93+sw,s); c=mix(c, uInk, 0.85*sm);                          // nylon: one soft bright patch a puff, and the seams between
+  float rim=dot(n,v), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(0.12-rf,0.12+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+// the cans: the same two cups and band, turned on a lathe. Kinds (aK) as they were (0 shell, 1 the neon, 2 the cushion, 3 the band), and 4 steel, 5 the cone behind the ring
+function kjxPhonesGeo(){ return tonyKeep('kjxPhones', ()=>{ const items=[], aP=[], aT=[], shell=dbLin('#f8f6f2'), cush=dbLin('#221f2c'), steel=dbLin('#c9d2e2'), k0=1.14;
+  const add=(g,c,k,p,t)=>{ items.push([g,null,c,k]); const n=g.attributes.position.count; for(let i=0;i<n;i++){ aP.push(p); aT.push(typeof t==='function'?t(i):(t||0)); } }, lathe=(a,n)=>{ const g=new T.LatheGeometry(a.map(([r,z])=>new T.Vector2(Math.max(r,1e-3)*k0,z*k0)),n||40); g.rotateX(Math.PI/2); g.computeVertexNormals(); return g; };
+  for(const p of [0,1]){ const ne=dbLin(p?'#ff2fa8':'#21e6ff');
+    add(lathe([[0.6,-0.52],[0.92,-0.44],[1.05,-0.24],[1.09,0.02],[1.05,0.26],[0.97,0.4],[0.9,0.44]]),shell,0,p); add(lathe([[0.9,0.38],[0.93,0.47],[0.87,0.52],[0.8,0.5],[0.79,0.42]]),steel,4,p);
+    { const g=new T.TorusGeometry(0.67*k0,0.115*k0,8,44); g.translate(0,0,0.47*k0); add(g,ne,1,p); } add(lathe([[0.6,0.44],[0.42,0.3],[0.24,0.2],[0.2,0.24],[0.12,0.31],[0,0.33]],32),ne,5,p);
+    { const g=new T.TorusGeometry(0.72*k0,0.33*k0,12,40); g.translate(0,0,-0.52*k0); add(g,cush,2,p); } }
+  const tube=new T.CylinderGeometry(1,1,1,10,32,true), ty=[]; for(let i=0;i<tube.attributes.position.count;i++){ ty.push(tube.attributes.position.getY(i)+0.5); tube.attributes.position.setY(i,0); } add(tube,shell,3,2,i=>ty[i]);
+  const g=kitMerge(items); g.setAttribute('aP', new T.Float32BufferAttribute(aP,1)); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),14); return g; }); }
+const KJX_PROP_FS=DB_GLSL_L+`
+uniform vec3 uInk; uniform float uNeL, uNeR, uGl; varying vec3 vNv, vV, vC; varying vec2 vU; varying float vK, vP;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.04, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), rim=abs(dot(n,v)), rf=fwidth(rim)+1e-4, ne=vP<0.5?uNeL:uNeR, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4; vec3 c;
+  if(vK>0.5 && vK<1.5) c=mix(vC, vec3(1.0), 0.55*smoothstep(0.5,0.95,rim)*min(1.0,ne))*(0.25+1.25*ne);                                                                                             // the ring: a tube with light in it, whitest down its middle
+  else if(vK>4.5){ c=mix(${tonyV3('#16121f')}, vC, 0.16+0.5*min(1.4,ne)*(0.5+0.5*k)); c=mix(uInk,c,smoothstep(0.12-rf,0.12+rf,rim)); }
+  else if(vK>3.5){ float y=reflect(-v,n).y, yw=fwidth(y)*0.7+1e-4; c=mix(vC*0.42, vC, smoothstep(-0.1-yw,-0.1+yw,y)); c=mix(c,vec3(1.0),smoothstep(0.5-yw,0.5+yw,y)); c=mix(uInk,c,smoothstep(0.18-rf,0.18+rf,rim)); }
+  else { c=mix(vC*(vK>1.5 && vK<2.5 ? vec3(0.6) : vec3(0.7,0.68,0.82)), vC, k); if(vK<0.5 || vK>2.5) c+=vec3(0.4+uGl)*smoothstep(0.965-hw,0.965+hw,hs); else c+=vec3(0.16)*smoothstep(0.9-hw,0.9+hw,hs); c=mix(uInk,c,smoothstep(0.3-rf,0.3+rf,rim)); }
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+// the lens: the same sweep of colour, now glass: a sky along the top of it and the dark line where it ends, a window that slides as he turns, a lit lower edge
+const KJX_SHADE_FS=(()=>{ const a=KJ_SHADE_FS.indexOf('    float s=abs((vU.x+0.42)*1.5'), b=KJ_SHADE_FS.indexOf('    if(!fr) g='); return KJ_SHADE_FS.slice(0,a).replace('uniform vec3 uInk; uniform float uGl;','uniform vec3 uInk; uniform float uGl, uRf;')
+  .replace(`g=mix(g, ${tonyV3('#120c2a')}, 0.62*smoothstep(0.35,1.0,v))*(0.74+0.26*k);`, `g=mix(g, ${tonyV3('#140c34')}, 0.72*smoothstep(0.42,0.98,v)); g*=0.86+0.2*k;
+    { float hz=0.5+0.05*sin(vU.x*3.0+uRf*2.0), hw=fwidth(v)*0.8+1e-4; g=mix(g, min(g*1.55+0.06,vec3(1.0)), 0.8*(smoothstep(0.13-hw,0.13+hw,v)-smoothstep(hz-0.12-hw,hz-0.12+hw,v))); g=mix(g, g*0.5, 0.8*(smoothstep(hz-0.12-hw,hz-0.12+hw,v)-smoothstep(hz-0.05-hw,hz-0.05+hw,v))); }`)
+  +`    { float x=vU.x*1.5+(v-0.5)*0.75-uRf, wx=fwidth(x)*0.8+1e-4, W1=max(abs(x+0.62)-0.15, max(0.24-v,v-0.86)), W2=max(abs(x+0.3)-0.045, max(0.24-v,v-0.86)); g=mix(g, vec3(1.0+uGl), 0.86*(1.0-smoothstep(-wx,wx,W1))); g=mix(g, vec3(0.95+0.6*uGl), 0.66*(1.0-smoothstep(-wx,wx,W2)));   // the window
+      float x3=abs(vU.x*1.5+(v-0.5)*0.75-uRf-0.95)-0.03; g=mix(g, vec3(1.0+0.5*uGl), 0.4*(1.0-smoothstep(-wx,wx,x3))); float e=abs(v-0.1)-0.018, ew=fwidth(v)*0.8+1e-4; g=mix(g, vec3(1.0), 0.5*(1.0-smoothstep(-ew,ew,e))*smoothstep(0.95,0.5,abs(vU.x))); }
+`+KJ_SHADE_FS.slice(b); })();
+function kjxDress(g, K, X){
+  kjDress(g, K, X);
+  const ud=g.userData, rig=X.rig, S=X.S, D=S.kj, INK={ value:dbLin(DB_INK) }, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K };
+  if(ud.glow) glowBehind(ud.glow); wibInk(ud);
+  const tuft=rig.getObjectByName('neo-tuft'); tuft.material=dbShader(KJX_HAIR_VS, KJX_HAIR_FS, { uInk:INK, uFlex:S.HU.uFlex, uFlexRoot:S.HU.uFlexRoot }, { vertexColors:true, side:T.DoubleSide });
+  const LU={ uInk:INK, uGl:D.shm.material.uniforms.uGl, uRf:{value:0} }; D.shm.material=dbShader(KJ_PLAIN_VS, KJX_SHADE_FS, LU, { vertexColors:true, side:T.DoubleSide });
+  D.ph.geometry=kjxPhonesGeo(); D.ph.material=dbShader(KJ_PHONES_VS, KJX_PROP_FS, D.PU, { vertexColors:true, side:T.DoubleSide }); D.PU.uBr.value=0.25;
+  const co=new T.Group(); co.name='kjx-collar'; co.position.set(0,HEAD_CY,-4.95); g.add(bodyPart(co)); if(ud.flow) flowRide(g, co, -4.95); const CU={ uInk:INK, uPf:{value:0} }, cg=kjxCollarGeo(FK);
+  for(const m of [new T.Mesh(cg, dbShader(KJX_COL_VS, KJX_COL_FS, CU, { side:T.DoubleSide })), new T.Mesh(cg, dbShader(KJX_COL_VS, 'uniform vec3 uInk; void main(){ gl_FragColor=linearToOutputTexel(vec4(uInk,1.0)); }', CU, { side:T.BackSide, defines:{KJX_INK:''} }))]){ m.position.set(0,-HEAD_CY,4.95); m.frustumCulled=false; co.add(m); } co.children[1].userData.isOutline=true;
+  const pr=new T.Object3D(); g.add(bodyPart(pr)); ud.motionProbes.push(['lamps',pr,'pos']);   // (how bright his lamps are, all together: 100 as they go off on a drop)
+  ud.foot=3.7; ud.nose=5.4; ud.under=1.08;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
+  S.kjx={ RUN:X.cel.uKjRun.value, LU, CU, pr, sc:castSched(0.536), fl:0 };
+  kjxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
+}
+// his halo, drawn from further back at the same size on screen: a flat sprite at his centre cuts whatever stands wide of him, and lights the far side through him (Ray Yazzie's way)
+function glowBehind(gl){ const _p=new T.Vector3(), _c=new T.Vector3(); gl.onBeforeRender=(r, sc, cam)=>{ const m=gl.matrixWorld.elements, sx=Math.hypot(m[0],m[1],m[2]); _p.set(m[12],m[13],m[14]); _c.setFromMatrixPosition(cam.matrixWorld); const d=_p.distanceTo(_c); if(!(d>1e-3)) return;
+    const k=(d+0.62*sx)/d; _p.sub(_c).multiplyScalar(k).add(_c); for(let j=0;j<11;j++) if(j%4!==3) m[j]*=k; m[12]=_p.x; m[13]=_p.y; m[14]=_p.z; }; }
+// his record (Ngong Road Riddim, 112 bpm; its form in SONG_ENGINE.songs.ngongRoad): the drops his lamps fill up for and go off on. The final lap comes in two bars before the second
+const KJX_FORM={ drop:[[0,'D'],[16,'d']], last:[[0,'D'],[16,'d'],[32,'D'],[48,'d']] };
+function kjxTick(o, R, now, dt, S, C, q){
+  kjTick(o, R, now, dt, S, C, q);
+  const D=S.kj, X=S.kjx; if(!X) return; const P=!!q.portrait, Bh=C.beats+(C.k||0), live=C.rate>0.2, boost=(R.boostT||0)>0 && !P, celeb=(q.fin||q.celeb) && S.cur!=='lose' && !P, lost=!P && (!!q.lost || S.cur==='lose'), kick=P||!live ? 0 : Math.exp(-(C.phase||0)*5);
+  let dD=1e9, dd=1e9; if(!P){ const s=castSchedule(X.sc, now, 'ngongRoad', KJX_FORM), nw=now+CAST_LEAD; for(let i=0;i<s.n;i++){ const x=(nw-s.t[i])/s.q; if(x<-5 || x>6) continue; if(s.k[i]==='D') dD=wibNear(x,dD); else dd=wibNear(x,dd); } }
+  let fill=-1, fl=0; if(dD>-4 && dD<0) fill=wibE((dD+4)/3.9); if(dD>=0) fl=Math.exp(-dD*0.9); if(dd>=0 && dd<4) fl=Math.max(fl,0.8*Math.exp(-dd*2)); if(boost||celeb) fl=Math.max(fl,0.35+0.65*kick); fl=ldClamp(fl,0,1); X.fl=fl;
+  const cut=D.cut && !P;
+  X.RUN.set(P ? 0.62 : Bh-64*Math.floor(Bh/64), fill, P ? 0.25 : fl, cut ? (Math.sin(now*37)>0.93?0.5:0.02) : lost ? 0.25 : 1); X.pr.position.set(0,0,cut?0:100*fl);
+  if(!cut && !P) D.neonU.value.x+=1.6*(dD>=0?Math.exp(-dD*1.6):0)-(fill>=0?0.45*fill:0);
+  X.CU.uPf.value=P ? 0 : 0.035*kick+0.05*fl; X.LU.uRf.value=P ? 0 : 0.55*(S.phi||0)+1.5*(S.ty||0)+0.05*Math.sin(Math.PI*Bh/2);
+}
+const KJX=Object.assign({}, KJ, { skinFx:KJX_SKIN_FX, hair:kjxHair, hairPaint:kjxHairPaint, dress:kjxDress, tick:kjxTick, _na:null });
+function dressKasi2(g, K){
+  const A=kjxArtTex(); KJX.skinU={ uGloss:{ value:new T.Vector4(0.18, 0.08, 0, 0) }, uKjTurn:{ value:0 }, uKjNeon:{ value:new T.Vector4(0.95,0,0,0) }, uKjRun:{ value:new T.Vector4(0.62,-1,0.25,1) }, uKjArt:{ value:A.art }, uKjGlow:{ value:A.glow } };
+  return dressNeo(g, K, KJX);
+}
+if(KASI_NEW) NEO_KITS.kasiJr=dressKasi2;
+// ---- KASI, THE FRESH PAINT: end ----
 
 // ---- NEO SLOT punkJr ----
 /* ============== SID SPITFIRE JR. (id punkJr): Sid Spitfire, redrawn on the Neo Proto template ============== *
