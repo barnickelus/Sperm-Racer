@@ -49381,7 +49381,7 @@ const TRACKS=[
    // closedown a low mist that the neon lights from inside, with the racers in it
    // (STACEY_ON: no haze and no mist, and nothing glows but what is brighter than paint: it was the glow, taking everything over
    //  two thirds of white, that bleached the card)
-   lux:STACEY_ON ? {bloom:0.8, thr:1.0, vig:0.10, lit:0.22} : {bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
+   lux:STACEY_ON ? Object.assign({bloom:0.8, thr:1.0, vig:0.10, lit:0.22}, STACEY_PLANES ? {lens:0.0080, lensA:230, lensB:560} : null) : {bloom:1.48, thr:0.66, aer:0.6, aerH:120, aerDen:0.0016, aerCol:0xcdb8f0, amb:0.4, mist:0.3, mistH:6, mistDen:0.005, mistCol:0xd8c8f8,
         mistWisp:0.6, mistGlow:0.4, lit:0.3},
    air:STACEY_ON ? (S,X)=>stAir(S,X) : (S,X)=>{ const n=Math.max(0,Math.min(1,tcHourOf(S.u*S.laps)-2)); X.mist=0.3+0.3*n; X.mistGlow=0.4+1.3*n; X.mistCol=luxMix(0xd8c8f8,0x3a2a90,n);
      X.aerCol=luxMix(0xcdb8f0,0x2a1a70,n); X.lit=0.3+0.35*n; X.litCol=luxMix(0xf0e0ff,0xff5ad0,n); },
@@ -58934,7 +58934,7 @@ ST.SEE=`uniform vec3 uKh[10], uKa[10], uKb[10]; uniform vec4 uGh, uGa, uGb; unif
    steps. aAt: where it stands, and how much its distance counts (a landmark's counts for less; a set over the road carries its
    number instead, less than nothing: the one ahead is always near, coming up over half a second as it becomes the next). */
 ST.PL=`attribute vec3 aAt; uniform vec2 uLive; uniform float uOn; varying float vPl;
-  float stPl(){ float d=distance(aAt.xy,cameraPosition.xz)*(aAt.z<0.0 ? 1.0 : aAt.z), p=0.5*smoothstep(230.0,290.0,d)+0.5*smoothstep(470.0,550.0,d); return aAt.z<0.0 && abs(aAt.z+1.0+uLive.x)<0.5 ? p*(1.0-uOn) : p; }`;
+  float stPl(){ float d=distance(aAt.xy,cameraPosition.xz)*(aAt.z<0.0 ? 1.0 : aAt.z), p=0.5*smoothstep(140.0,210.0,d)+0.5*smoothstep(300.0,400.0,d); return aAt.z<0.0 && abs(aAt.z+1.0+uLive.x)<0.5 ? p*(1.0-uOn) : p; }`;
 /* THE SKY: two flat fields, the upper one wet: it runs down into the lower in fat drips with a black line round them; and one
    thing drawn in it, the channel's own. Everything is measured in radians, so a line is as thick in one channel as in another. */
 function stSky(){ const Q=STACEY_PLANES;
@@ -58943,7 +58943,9 @@ function stSky(){ const Q=STACEY_PLANES;
     fragmentShader:`precision highp float; varying vec3 vP; ${ST.SEE} ${TC_GLSL.replace(/float tcLine[\s\S]*$/,'')}
       float ln(float d, float w){ return 1.0-smoothstep(w-uPx, w+uPx, abs(d)); }
       float fi(float d){ return 1.0-smoothstep(-uPx, uPx, d); }
-      // the wet edge: how far out of the paint above this point is (inside, less than nothing)
+${Q ? `      // (far off, nothing in it has a hard edge: every shape is let go softly, over about a degree)
+      float fs(float d){ return 1.0-smoothstep(-0.013,0.013,d); } float ls(float d, float w){ return 1.0-smoothstep(0.0,w+0.013,abs(d)); }
+` : ''}      // the wet edge: how far out of the paint above this point is (inside, less than nothing)
       float paint(float az, float el, float ce, float E, float n, float s, float len){
         float y=E+0.011*sin(az*6.0+s)+0.006*sin(az*13.0+s*1.7)-el, x=(az/6.2831853+0.5)*n, c=floor(x), r1=tcH(vec2(c,s+0.5)), r2=tcH(vec2(c,s+3.1)), r3=tcH(vec2(c,s+7.7)), r4=tcH(vec2(c,s+11.3));
         if(r1>0.80 || y<-0.05) return y;
@@ -58959,18 +58961,18 @@ function stSky(){ const Q=STACEY_PLANES;
         if(m<0.5){                                                                                // 1: the card's grid
           vec2 g=abs(fract(vec2(az,el-0.012)/0.08726646+0.5)-0.5)*0.08726646; g.x*=ce; c=mix(c,${Q ? 'mix(s0,gr,0.42)' : 'gr'},max(ln(g.x,0.0022),ln(g.y,0.0022))); }
         else if(m<1.5){ float a=atan(q.y,q.x), b=sin(a*11.0+uT*0.04);                              // 2: a sun, its rays in two flat yellows
-          c=mix(c,mix(s0,s1,0.42),smoothstep(-0.06,0.06,b)); }
+          c=mix(c,mix(s0,s1,${Q ? '0.30' : '0.42'}),smoothstep(-${Q ? '0.45' : '0.06'},${Q ? '0.45' : '0.06'},b)); }
         else if(m<2.5){ float x=az/0.78539816+uT*0.004, i=floor(x), h=tcH(vec2(mod(i,8.0),4.2)), R=0.046+0.026*h; vec2 p=vec2((fract(x)-0.5)*0.78539816*ce, el-0.052-0.050*tcH(vec2(mod(i,8.0),9.1)));   // 3: clouds
-          float k=cl(p,R); ${Q ? 'c=mix(c,mix(gr,s0,p.y<-0.10*R ? 0.66 : 0.46),fi(k));' : 'c=mix(c,ink,fi(k-0.0072-0.004*smoothstep(0.2*R,-0.3*R,p.y))); c=mix(c,p.y<-0.10*R ? mix(gr,s0,0.42) : gr,fi(k));'} }
+          float k=cl(p,R); ${Q ? 'c=mix(c,mix(gr,s0,mix(0.66,0.50,smoothstep(-0.014,0.014,p.y+0.10*R))),fs(k));' : 'c=mix(c,ink,fi(k-0.0072-0.004*smoothstep(0.2*R,-0.3*R,p.y))); c=mix(c,p.y<-0.10*R ? mix(gr,s0,0.42) : gr,fi(k));'} }
         else if(m<3.5){ vec2 g=mat2(0.7071,-0.7071,0.7071,0.7071)*vec2(az,el)/${Q ? '0.021' : '0.030'}, f=fract(g)-0.5; float R=0.62*smoothstep(0.0,0.24,el); c=mix(c,${Q ? 'tone' : 'gr'},fi((length(f)-R)*${Q ? '0.021' : '0.030'})); }   // 4: Ben-Day dots, closing up
         else if(m>5.5){ vec2 k=vec2(az/0.0125,el/0.0062); float i=floor(k.y), n=tcH(vec2(floor(k.x+17.0*tcH(vec2(i,floor(uT*5.0)))),i*1.7)); float a=${Q ? '0.36' : '0.75'}*smoothstep(0.125,0.0,el);                        // 7: snow
           c=mix(c, n<0.5 ? s1 : gr, a*step(0.35,abs(n-0.5)*2.0)); c=mix(c,gr,${Q ? '0.12' : '0.30'}*ln(fract(el/0.030)*0.030-0.015,0.0012)); }
         // the disc: a sun, a target, a moon; and a ring leaves it on every bar
 ${Q ? `        // (far off, so in tones of the ground: no line round it, a target's rings a shade apart, a moon with one flat step of shade)
-        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,tone,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9)));
-          vec3 e=mix(gr,s0,mix(0.36,0.55,nt)); if(m>3.5 && m<4.5){ float k=r/R; e=mix(e,mix(gr,s0,0.60),max(max(ln((k-0.72)*R,0.0050),ln((k-0.42)*R,0.0050)),fi((k-0.14)*R))); } else if(m>4.5) e=mix(mix(gr,s0,mix(0.52,0.68,nt)),e,fi(length(q-vec2(-0.30,0.24)*R)-R*0.98));
-          c=mix(c,e,fi(r-R)); }
-        float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,mix(s1,ink,0.30),nt*ln(y,0.0020));` : `        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,ink,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9))); c=mix(c,ink,fi(r-R-0.0095));
+        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,tone,0.7*ls(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9)));
+          vec3 e=mix(gr,s0,mix(0.10,0.55,nt)); if(m>3.5 && m<4.5){ float k=r/R; e=mix(e,mix(gr,s0,0.42),max(max(ls((k-0.72)*R,0.0050),ls((k-0.42)*R,0.0050)),fs((k-0.14)*R))); } else if(m>4.5) e=mix(mix(gr,s0,mix(0.34,0.68,nt)),e,fs(length(q-vec2(-0.30,0.24)*R)-R*0.98));
+          c=mix(c,e,fs(r-R)); }
+        c=mix(c,s1,smoothstep(0.14,0.66,el));` : `        if(G.z>0.0){ float R=G.z, a=uBt.y*0.5; c=mix(c,ink,ln(r-R*(1.18+0.42*a),0.0055*max(0.0,1.0-a*0.9))); c=mix(c,ink,fi(r-R-0.0095));
           vec3 e=gr;
           if(m<3.5) e=mix(gr,s1,0.0);
           else if(m<4.5){ float k=r/R; e=mix(gr,ink,max(max(ln((k-0.72)*R,0.0050),ln((k-0.42)*R,0.0050)),fi((k-0.14)*R))); }
@@ -59047,7 +59049,7 @@ function stInkMat(){ if(STACEY_PLANES) return stInkMat3(); return new T.ShaderMa
 // darks in the deep one, its lights in the ground's, lightened: mixed toward the ground instead, a blue on yellow went to mud); the
 // middle takes a little of that; a line thins, takes the deep ink for its black, and is gone
 ST.FAR=`vec3 stFar(vec3 c, float w){ vec3 s0=stK(0,w), f=mix(mix(stK(1,w),s0,0.34),mix(vec3(1.0),s0,mix(0.50,0.80,step(9.5,w<0.5 ? uMo.x : w<1.5 ? uMo.y : uMo.z))),smoothstep(0.12,0.95,dot(c,vec3(0.30,0.55,0.15)))); float k=1.0-min(1.0,dot(c,vec3(1.0))*1.6);
-    return mix(c,f,vPl<0.5 ? 2.0*vPl*mix(0.18,0.42,k) : mix(mix(0.18,0.42,k),0.88,2.0*vPl-1.0)); }`;
+    return mix(c,f,vPl<0.5 ? 2.0*vPl*mix(0.18,0.42,k) : mix(mix(0.18,0.42,k),0.93,2.0*vPl-1.0)); }`;
 function stFillMat3(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
   vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN, vW; ${ST.PL} ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>1.5 ? color*(0.78+0.34*uBt.x) : aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; vPl=stPl(); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader:`precision highp float; varying vec3 vC, vN, vW; varying float vPl; ${ST.SEE} ${ST.FAR} void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC, c=n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84;
@@ -126154,7 +126156,7 @@ const LUX={ on:!/[?&]lux=0\b/.test(location.search) && SAFE.level<2, ok:null, wh
     // out of. mistSteps: the air drawn in that many flat steps (0: smooth), as cut paper or a print would; mistCell: its
     // wisps in square cells that size (0: smooth), as blocks or tiles would.
     // lit: the air's light on the racers (a light at the player's side, in the air's own colour, or litCol), reaching litR.
-    aer:0, aerH:140, aerDen:0.0012, aerCol:0xdfe8ee, aerZen:-1, aerY:-1e9, aerSky:0.5, aerSun:0, aerSunP:8, aerSunCol:-1, amb:0,
+    lens:0, lensA:150, lensB:450, aer:0, aerH:140, aerDen:0.0012, aerCol:0xdfe8ee, aerZen:-1, aerY:-1e9, aerSky:0.5, aerSun:0, aerSunP:8, aerSunCol:-1, amb:0,
     mistY:-1e9, mistSteps:0, mistCell:0, lit:0, litCol:-1, litR:70,
     // warp: how strongly a boost opens THE WARP (see luxWarp; 0: never on this course); warpCol its colour (unset: the air's own)
     warp:1, warpCol:-1 }, wp:0, wpT:0, wpHold:0, wpPk:0, wpAt:null };
@@ -126218,7 +126220,7 @@ function luxInit(){
         gl_FragColor=vec4(c/16.0,1.0); }`, {tSrc:{value:null}, uPx:{value:new T.Vector2()}}, {blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, transparent:true});
     // the picture: shockwaves bend where it is read from, the lens fringes it, the bloom is added, then the vignette and the flash
     LUX.mOut=sm(`uniform sampler2D tScene, tBloom, tDepth; uniform float uBloom, uVig, uCA, uFlash, uAspect, uT, uFxaa, uDepth; uniform vec4 uRip[4]; uniform vec2 uPx;
-      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB;
+      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB; uniform vec3 uLens;
       // (the air in flat steps: n levels, each edge a little soft)
       float stepped(float a, float n){ if(n<0.5) return a; float x=a*n, f=fract(x); return (floor(x)+smoothstep(0.42,0.58,f))/n; }
       float lum(vec3 c){ return dot(min(c,vec3(1.0)),vec3(0.299,0.587,0.114)); }
@@ -126251,6 +126253,12 @@ function luxInit(){
             vec2 dv=vec2(0.35*(w1-0.5*w2)/uAspect, 0.6*w1+0.4*w2)*uHeat.x*m*0.0032, u2=uv+dv;
             uv+=dv*smoothstep(uHeat.y*0.6,uHeat.y*1.4,viewZ(u2,ray(u2))); } }
         vec3 c=smoothed(uv); if(uCA>0.001){ vec2 o=(uv-0.5)*uCA*0.014; c.r=texture2D(tScene,uv+o).r; c.b=texture2D(tScene,uv-o).b; }
+        // THE LENS (lens, lensA, lensB): it is focused on the race. From lensA on the picture goes out of focus, fully at lensB:
+        // ten looks round the pixel, and only at what is far itself, so a racer's edge never bleeds into what is behind it
+        if(uLens.x>0.0001 && uDepth>0.5){ float lk=smoothstep(uLens.y,uLens.z,viewZ(uv,vec3(0.0)));
+          if(lk>0.02){ vec3 acc=c; float ws=1.0; vec2 lr=vec2(uLens.x/uAspect,uLens.x)*lk;
+            for(int i=0;i<10;i++){ float a=float(i)*2.39996+0.7; vec2 u2=uv+vec2(cos(a),sin(a))*sqrt((float(i)+0.6)/10.0)*lr; float w=smoothstep(uLens.y*0.7,uLens.y*1.2,viewZ(u2,vec3(0.0))); acc+=texture2D(tScene,u2).rgb*w; ws+=w; }
+            c=acc/ws; } }
         // THE WARP, its pull: the far picture drawn out along the lines to the throat (a near thing, the racer, keeps its edge)
         float wFar=1.0;
         if(uWarp.x>0.001){ if(uDepth>0.5) wFar=smoothstep(18.0,70.0,viewZ(uv,ray(uv)));
@@ -126299,7 +126307,7 @@ function luxInit(){
         c+=uFlash;
         c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;   // (a grain of dither: no banding in the glow)
         gl_FragColor=vec4(c,1.0); }`, {tScene:{value:null}, tBloom:{value:null}, uBloom:{value:0}, uVig:{value:0}, uCA:{value:0}, uFlash:{value:0}, uAspect:{value:1}, uT:{value:0}, uFxaa:{value:0}, uPx:{value:new T.Vector2()},
-        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1},
+        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1}, uLens:{value:new T.Vector3(0,150,450)},
         uAerC:{value:new T.Vector3()}, uAerZ:{value:new T.Vector3()}, uSunD:{value:new T.Vector3(0,1,0)}, uSunC:{value:new T.Vector3()},
         uCamP:{value:new T.Vector3()}, uCamF:{value:new T.Vector3(0,0,-1)}, uCamR:{value:new T.Vector3(1,0,0)}, uCamU:{value:new T.Vector3(0,1,0)}, uMistC:{value:new T.Vector3(1,1,1)},
         uRip:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()]}});
@@ -126472,7 +126480,7 @@ function luxRender(rect){
   // (the dither's grain holds still while a tool steps the game: its sheets and goldens must be the same pixels every time)
   o.uAspect.value=W/H; o.uT.value=SIM.manual ? 0 : (LUX.t*60)%1000; o.uFxaa.value=LUX.msaa||LUX.lite?0:1; o.uPx.value.set(1/LUX.w,1/LUX.h);
   // the air: off for a reference sheet; a player who asked for less motion keeps the mist, standing still, and loses the wobble
-  { const still=wlRM(), heat=calm||still||LUX.lite ? 0 : lx.heat, mist=calm||LUX.lite ? 0 : lx.mist, aer=calm||LUX.lite ? 0 : lx.aer;
+  { const still=wlRM(), heat=calm||still||LUX.lite ? 0 : lx.heat, mist=calm||LUX.lite ? 0 : lx.mist, aer=calm||LUX.lite ? 0 : lx.aer, lens=calm||LUX.lite ? 0 : lx.lens; o.uLens.value.set(lens, Math.max(1,lx.lensA), Math.max(2,lx.lensB));
     o.uHeat.value.set(heat, lx.heatNear, lx.heatFar, lx.heatEl); o.uMist.value.set(mist, Math.max(0.5,lx.mistH), lx.mistDen, lx.mistAir); o.uMist2.value.set(lx.mistWisp, lx.mistScale, lx.mistRise, lx.mistGlow);
     o.uAer.value.set(aer, Math.max(1,lx.aerH), lx.aerDen, Math.max(0,Math.min(1,lx.aerSky)));
     // the warp: its throat is where the player is headed, on the screen (dead ahead of the lens if that is out of sight)
@@ -126483,7 +126491,7 @@ function luxRender(rect){
       LUX.wpX=LUX.wpX==null ? wx : LUX.wpX+(wx-LUX.wpX)*0.2; LUX.wpY=LUX.wpY==null ? wy : LUX.wpY+(wy-LUX.wpY)*0.2;
       o.uWarp.value.set(warp, LUX.wpX, LUX.wpY, LUX.wpT%1000); luxWarpCol(lx, _luxA); o.uWarpC.value.set(_luxA.r,_luxA.g,_luxA.b); o.uWarpB.value=LUX.lite ? 0 : 1; }
     else { o.uWarp.value.x=0; LUX.wpX=null; }
-    if(heat>0.001 || mist>0.001 || aer>0.001 || warp>0.001){ const e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), mc=lx.mistCol;
+    if(heat>0.001 || mist>0.001 || aer>0.001 || warp>0.001 || lens>0.0001){ const e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), mc=lx.mistCol;
       o.uCamR.value.set(e[0],e[1],e[2]); o.uCamU.value.set(e[4],e[5],e[6]); o.uCamF.value.set(-e[8],-e[9],-e[10]); o.uCamP.value.set(e[12],e[13],e[14]);
       o.uProj.value.set(camera.near, camera.far, ty*camera.aspect, ty); luxHex(o.uMistC.value, mc);
       // the ambient light, as a tint (its brightest channel 1): the air takes it as far as the course asks
