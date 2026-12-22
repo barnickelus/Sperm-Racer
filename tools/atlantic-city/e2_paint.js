@@ -3,7 +3,7 @@
   // at rest (vLn: x, y, z, and what is drawn there), so its edge is a curve at any distance and carries a pen's line that swells
   // and thins. Nothing here has a triangle of its own. (The codes: 10 a jacket, 11 a frock, 12 a T-shirt, 13 a tank top, 14 a
   // sundress, 15 a fitted top with a bag's strap across it, 16 a hoodie, 17 a windbreaker, 18 a cardigan over a blouse, 19 a
-  // bathing suit; 20 the neck; 21 the face; 22 a bare chest and back, 23 a woman's; 24 a boy's sailor blouse. vFc and vFd carry who it is: PPL_VTX.)
+  // bathing suit; 20 the neck; 21 the face; 22 a bare chest and back, 23 a woman's; 24 a boy's sailor blouse; 25 a quilted winter coat. vFc and vFd carry who it is: PPL_VTX.)
   const PPL_PAINT=`
     varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform float uLip;
     float pfFill(float d, float f){ return 1.0-smoothstep(-f,f,d); }
@@ -15,6 +15,10 @@
       return vSkn*mix(0.8,1.0,smoothstep(0.0,1.1,33.7-y)*fr+1.0-fr); }
     void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5)) return;
       float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
+      if(k>24.5){ // a quilted coat: rolls of down between lines of stitching, lit on top and shaded under; its zip, its pockets
+        float v=(y-0.12*sin(x*2.3+y))/2.35, u=fract(v); c*=mix(0.8,1.07,smoothstep(0.02,0.62,u)); ink=max(ink,0.85*pplStroke((min(u,1.0-u))*2.35,P*0.9,f)); ink=max(ink,0.3*pplStroke((u-0.2)*2.35,P*0.5,f)*smoothstep(0.35,0.6,fract(ax*0.9+floor(v)*0.37)));
+        if(fr>0.5 && ax<3.2){ c=mix(c,c*0.55,pfFill(ax-0.12,f)); ink=max(ink,0.9*pplStroke(ax-0.14,P*0.6,f)); ink=max(ink,pplStroke(pfSeg(q,vec2(2.2,22.8),vec2(3.0,20.4)),P*1.2,f)); }
+        return; }
       if(k>23.5){ // the blouse: a wide collar brought down to a knot, with two tapes along it
         if(fr>0.5){ float o=ax-(y-27.0)*0.62, n=ax-(y-28.9)*0.52, d=max(o,-n), in_=pfFill(d,f)*step(27.0,y); c=mix(c,${bwG3(0x2c3a6b)},in_); c=mix(c,CRM,pfFill(min(abs(o+0.42),abs(o+0.75))-0.075,f)*in_);
           ink=max(ink,step(27.0,y)*max(pplStroke(o,P,f),pplStroke(n,P,f)*step(28.9,y))); float s=pfFill(n,f)*step(28.9,y); c=mix(c,CRM,s); c=mix(c,pfSkin(x,y,fr,f,ink,0.0),s*pfFill(32.2-y,f));

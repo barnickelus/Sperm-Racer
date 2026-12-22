@@ -1,9 +1,10 @@
 // What the people of the story say, as takes to record: node story-lines.mjs [> want.json]
-// Mac and Dee on the sand, Miss Wren, the three generations of Finches, the pawnbroker, the guides, the keeper, the desk clerks
+// Dottie with her bread and Ray with his doors, Mac and Dee on the sand, Miss Wren, the three generations of Finches, the pawnbroker, the guides, the keeper, the desk clerks
 // and the revenue man each have a voice of their own (make-voices.py has the blends, g_voice.js which voice is whose in which
 // year). The lines are read out of the game's sources, so none is written down twice. A line with a sum of money or a count in
 // it is made up in play and is only read.
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 const src=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 function shut(s,i){ const open=s[i], close={'[':']','(':')'}[open]; let d=0, q=null; for(let j=i;j<s.length;j++){ const c=s[j]; if(q){ if(c==='\\') j++; else if(c===q) q=null; } else if(c==="'") q=c; else if(c===open) d++; else if(c===close && --d===0) return j; } throw Error('not closed: '+s.slice(i,i+60)); }
@@ -32,6 +33,10 @@ export function storyLines(){ const out=new Map(), add=(bank,text)=>{ out.set(ba
     for(let i=t.indexOf("['"+who+"'"); i>=0; i=t.indexOf("['"+who+"'",i+1)) for(const l of spoken(t.slice(i, shut(t,i)+1))) add(bank,l);
     for(let i=t.indexOf('sayAt(F.at.'+who); i>=0; i=t.indexOf('sayAt(F.at.'+who,i+1)) for(const l of spoken(t.slice(i, shut(t,i+5)+1))) add(bank,l); }
   { const s=src('g5_time.js'); for(const [who,bank] of [['leo','finch'],['robin','robin'],['walter','walter']]) for(let i=s.indexOf('sayAt(F.at.'+who); i>=0; i=s.indexOf('sayAt(F.at.'+who,i+1)) for(const l of spoken(s.slice(i, shut(s,i+5)+1))) add(bank,l); }
+  // the bread lady and the doorman (g_events_lines.js)
+  { const T=vm.runInNewContext(src('g_events_lines.js')+'\n;ROAD_TALK'), VO={dot:'dot',ray:'ray',ry:'rayb'};
+    const walk=(k,a)=>{ if(typeof a==='string') add(VO[k.slice(0,k.startsWith('ry') ? 2 : 3)],a); else if(Array.isArray(a[0])) for(const b of a) walk(k,b); else if(VO[a[0]]) add(VO[a[0]],a[1]); else if(!['me','mate','do'].includes(a[0])) for(const b of a) walk(k,b); };
+    for(const k in T) walk(k,T[k]); }
   for(const [b,t] of EXTRA) add(b,t);
   for(const t of ['Mother sold taffy up the boards.','He sold you land, once.']) out.delete('walter|'+t);   // (the ends of a line that is recorded whole)
   return [...out.values()]; }

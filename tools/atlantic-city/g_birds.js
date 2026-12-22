@@ -1,5 +1,5 @@
   // ---------- TONY AND VINNY, TALKING ----------
-  // The two of them never quite stop. Every ten or fifteen seconds, when nothing else is going on and they are together, one of
+  // Most of it is set off by what happens to them (g_events.js). When nothing has for a while and they are together, one of
   // three things: somebody in sight is sized up, by their nature or by what they are doing or have on, and the other bird has
   // an answer to it (more than half the time); or a short exchange, picked by the year, the place and how the story stands; or a
   // word on the weather, the surf, or himself. A gold mark hangs over whoever is being talked about, and the bird who speaks
@@ -20,7 +20,7 @@
     if(q.where==='beach' && p!==4) T.add('beach');
     if(m.kid) T.add('k'); else T.add(m.fem ? 'f' : 'm');
     if(G && G.ad){ if(G.kid) T.add('kin'); else if(G.ad.length===2 && (G.bond==='sweet' || G.bond==='wed')) T.add('two'); else if(G.bond==='pals') T.add('pals'); }
-    const e=ERA(); T.add(e); T.add(e==='27' || e==='29' ? 'od' : 'md'); return T; }
+    const e=ERA(); T.add(e); T.add(e==='27' || e==='29' ? 'od' : 'md'); if(e==='27' || e==='89') T.add('su'); return T; }
   const birdFill=(s, sx)=>{ const P=PRON[sx]||{}; let ok=true; const t=s.replace(/\{(\w+)\}/g, (w,k)=>P[k]!=null ? P[k] : (ok=false, w)); return ok ? t : null; };
   // one thing for this bird to say of this person: never one that does not fit, and the least heard first
   function birdSizes(q, B, own){ const m=mindOf(q), sx=m.kid ? 'k' : q.kind==='bather' ? '' : m.fem ? 'f' : 'm', T=birdSees(q, m), c=[]; let sum=0;
@@ -83,11 +83,11 @@
     BT.seen.push(q.speakerId); if(BT.seen.length>40) BT.seen.shift(); return L; }
   function chatterTick(dt){ const B=me(), O=mate(); if(!B || !O) return;
     if(BT.play) birdsPlay(dt); birdMark(); if(BT.play || CHAT.play) return;
-    const D=W.don, F=W.finch, free=W.on && !W.cover && !GATE.ph && !IN.room && !IN.talk && !IN.ph && !TL.talk && !TL.panel && !(D && D.talk) && !(F && (F.talk || F.panel)) && !(D && D.sal && D.sal.mode==='out') && !(W.trade && W.trade.chase);
+    const D=W.don, F=W.finch, free=W.on && !W.cover && !GATE.ph && !IN.room && !IN.talk && !IN.ph && !storyTalk() && !TL.panel && !(D && D.talk) && !(F && (F.talk || F.panel)) && !(D && D.sal && D.sal.mode==='out') && !(W.trade && W.trade.chase);
     if(!free || Math.hypot(B.r.x-O.r.x, B.r.y-O.r.y, B.r.z-O.r.z)>300) return;
     BT.t-=dt; if(BT.t>0) return;
     // (they let whoever is speaking finish, up to a point)
-    if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=5+5.5*Math.random();
+    if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();
     const q=Math.random()<0.62 ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }
     if(x<0.2){ const T=birdSky(), b=birdPick(BANTER_WX, b=>b.at.some(t=>T.has(t)) ? 1 : 0); if(b){ BT.n.sky++; birdsSay(b.L); return; } }
