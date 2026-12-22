@@ -2324,6 +2324,10 @@ await check('the winner fixes himself up: first over the line he goes to the gla
     await P.tab.mouse.click(130, 300); await drive(P, 0.1); const cutTo = await board(P); assert.equal((await state(P)).state, 'done'); assert.ok(cutTo.up && cutTo.rows.length === 6); assert.ok(!(await named(P, 'gm-rig')) && !(await named(P, 'gm-egg')), 'cut short, nothing is left behind');
     // a key does the same, let go; one held since the race does not
     assert.equal(await grid(P, 1.97, 'front', 60), 1); await drive(P, 3); await P.tab.keyboard.down('x'); await drive(P, 0.1); assert.equal((await state(P)).state, 'race'); await P.tab.keyboard.up('x'); await drive(P, 0.1); assert.equal((await state(P)).state, 'done', 'a key');
+    // a course that has its egg: it is that egg, and none is put on the road
+    json(await call('race_setup', { page: P.page, course: 'Eve', character: 'sledge', seed: 11, rivals: null })); json(await call('race_start', { page: P.page })); json(await call('race_warp', { page: P.page, to: 0.955, you: 'front', spread: 60 }));
+    for (let k = 0; k < 30 && (await drive(P, 1, { untilFinish: true })).ended !== 'finished'; k++); let own = null; for (let k = 0; k < 16 && !own; k++) { await drive(P, 0.8); f = (await state(P)).finish; own = f && f.egg; }
+    assert.ok(own && own.ownOfTheCourse && !(await named(P, 'gm-egg')), 'Eve: her own egg: ' + JSON.stringify(f));
     assert.equal(P.bad.length, 0, P.bad.join()); assert.equal(json(await call('page_logs', { page: P.page, level: 'error' })).entries.length, 0, 'no page errors');
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
