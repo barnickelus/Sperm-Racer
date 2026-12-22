@@ -188,6 +188,7 @@
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29(); else if(TODAY()) buildWinter();
+    buildWalks();   // (shop doors, and what people hold: g_walks.js)
     roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
@@ -261,7 +262,7 @@
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); walksTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {

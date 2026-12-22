@@ -44,7 +44,8 @@
     else r.plT=now;
     r.pl=3; TOWN.stat.back++; if(!snap && Math.random()<0.5) townWord(r, TOWN_L.back, 300); }
   function townSand(dt, snap){ const T=TOWN, h=W.hour, wet=WX.rain>0.22, storm=WX.kind==='storm' && WX.gray>0.5, now=W.t;
-    for(const r of T.sand){ const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
+    if(snap) for(const q of WK.on.slice()) walkDrop(q);   // (whoever was out on something is back where they belong: g_walks)
+    for(const r of T.sand){ if(r.wk) continue; const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
       if(r.pl===1){ if(now>=r.plT){ r.pl=2; r.away=true; townShade(r, false); } continue; }
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
       const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
@@ -63,7 +64,7 @@
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
   function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
-    for(const r of T.boards){ const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)

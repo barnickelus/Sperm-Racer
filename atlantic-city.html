@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='0cf3cef7';window.ACW_CAST='9bed465f';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='4d7532ca';window.ACW_CAST='9bed465f';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 22 December 2026 &middot; 0cf3cef7</small>
+    <small class="ed">Version of 22 December 2026 &middot; 4d7532ca</small>
   </div>
 </div>
 <script>
@@ -131343,14 +131343,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
   const PPL_WHERE=`uniform vec4 uBird; uniform vec3 uTr[3]; uniform float uShy;   // (uShy: 1 when the bird stands or strolls and they step round him; little when he is flying at them: g_slap)
-    float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw;
+    float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw, acwLg;
     // (the sand's height, as a_head.js has it: one who walks up off the beach, or back down to the water, keeps their feet on it)
     float acwSand(vec2 p){ float s=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); if(p.y<300.0) return 16.0; if(p.y>s+120.0) return -12.0;
       float t=(p.y-300.0)/(s-300.0); return max(-12.0, p.y<=s ? 16.0-14.0*pow(t,1.4)+1.2*sin(p.x*0.013+p.y*0.02)*(1.0-t) : 2.0-16.0*min(1.0,(p.y-s)/120.0)); }
     vec2 acwR(vec2 v, float a){ float c=cos(a), s=sin(a); return vec2(c*v.x-s*v.y, s*v.x+c*v.y); }
     vec2 pplWhere(out float hd){
       float pose=aMove.w, L=aMove.x, ph=aMove.z; hd=aPose.z; vec2 dir=vec2(sin(hd),cos(hd)), pos=aPose.xy;
-      acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0;
+      acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0; acwLg=0.0;
       acwTW=uT-aAct.w-(acwId>0.5 ? clamp(acwTa,0.0,aAct.z-aAct.y) : 0.0);
       acwOn=acwId>0.5 ? smoothstep(0.0,0.2,acwTa)*(1.0-smoothstep(aAct.z,aAct.z+0.6,uT)) : 0.0;
       float d=acwTW*aMove.y+ph*L*2.0;
@@ -131362,7 +131362,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         pos=aPose.xy+dir*s+vec2(dir.y,-dir.x)*la; }
       { vec2 dc=vec2(sin(hd),cos(hd)); pos+=dc*aOff.x+vec2(dc.y,-dc.x)*aOff.y; }
       if(pose>3.5 && pose<4.5) pos+=dir*sin(uT*0.15+ph*50.0)*24.0;
-      if(acwId>0.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
+      // (an errand of their own, from 17 up: g_walks.js. 17 to 20 a straight stretch from where they stand to the mark, the floor's
+      //  rise along it in the number's fraction (.99 and over: the slope of the sand); from 22 up they stay, turned to the mark.
+      //  They turn as people do, over half a second)
+      if(acwId>16.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), f=fract(acwId);
+        if(aAim.z>0.0){ acwMv=min(dl, aAim.z*max(0.0,acwTa)); acwGo=1.0; acwLg=dl; if(dl>0.01) pos+=dv/dl*acwMv; acwDy=f>0.985 ? acwSand(pos)-acwSand(p0) : (f*256.0-64.0)*acwMv/max(dl,0.01); }
+        if(dl>0.05) hd+=(mod(atan(dv.x,dv.y)-hd+3.14159,6.28318)-3.14159)*smoothstep(0.0,0.5,acwTa); }
+      else if(acwId>0.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
         if(dl>0.5 && aAim.z>0.0){ float go=min(dl, aAim.z*max(0.0,acwTa)); acwMv=go*back; pos+=dv/dl*acwMv;
           if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; acwFw=-1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
         if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>14.5 && acwId<15.5 ? 0.0 : acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
@@ -131495,8 +131501,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     //  Nearly all of what a person costs is here, and it is paid at every point.)
     bool pSk=part>9.5, pLeg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5);
     float lnc=floor(fract(aPS.y)*32.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
-    float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
-    float vv=aMove.y; if(acwGo>0.5){ walk=1.0; vv=aAim.z; d=acwFw*acwMv; }
+    // (nobody stops dead with a foot in the air: over the first third of a second of a stop the feet come together, and at the end
+    //  of it they set off as gently. ez: how much of the step is left)
+    float ez=1.0; if(acwId>0.5 && acwId<16.5) ez=acwTa>=0.0 && uT<aAct.z ? 1.0-smoothstep(0.0,0.32,acwTa) : smoothstep(0.0,0.3,uT-aAct.z);
+    float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*step(0.004,ez);
+    float vv=aMove.y; if(acwGo>0.5){ walk=1.0; ez=1.0; vv=aAim.z; d=acwFw*acwMv;
+      if(acwId>16.5){ float k=floor(acwId+0.004)-17.0; d+=aAct.w; if(mod(k,2.0)>0.5) ez=smoothstep(0.0,5.0,acwLg-acwMv); if(k>1.5) ez=min(ez,smoothstep(0.0,0.35,acwTa)); } }
     // who is walking (packed over the figure's details by pplManner): how old, 0 to 1; a woman; how lively, 0 to 1 (the same
     // number their voice has); one who pushes a rolling chair. A child has none of it, and is lively.
     float mn=floor(aOff.w/1024.0), old=mod(mn,4.0)/3.0, fem=mod(floor(mn/4.0),2.0), vig=aSk.w<0.75 ? 1.0 : mod(floor(mn/8.0),4.0)/3.0, pusher=mod(floor(mn/32.0),2.0);
@@ -131522,17 +131532,20 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(pArm){ armL=-sw*A-0.02; armR=sw*A-0.02; elL=-e0-1.25*A*(0.5+0.5*sin(wph-0.45)); elR=-e0-1.25*A*(0.5-0.5*sin(wph-0.45));
       wrL=-0.45*A*sin(wph-1.0); wrR=0.45*A*sin(wph-1.0); gpL=gpR=mix(0.1+0.12*h3,0.75,run); armZL-=0.05*abs(sw); armZR+=0.05*abs(sw); elZL=0.06; elZR=-0.06; }
       twist=-(0.07+0.24*A)*sw; hipTw=(0.05+0.035*fem)*sw; sway=-(0.5+0.25*fem+0.2*old)*cw; roll=(0.034-0.014*fem+0.02*vig)*cw; lean=0.015+0.0016*vv+0.12*run;
+      bodyY*=ez; legL*=ez; legR*=ez; knL=mix(0.04,knL,ez); knR=mix(0.04,knR,ez); ftL*=ez; ftR*=ez; toL*=ez; toR*=ez; sway*=ez; twist*=ez; hipTw*=ez; roll*=ez; if(pArm){ armL=mix(0.0,armL,ez); armR=mix(0.0,armR,ez); elL=mix(-0.3,elL,ez); elR=mix(-0.3,elR,ez); }
       if(pusher>0.5){ armL=0.18; armR=0.18; armZL=-0.26; armZR=0.26; elL=elR=-1.95; elZL=0.17; elZR=-0.17; gpL=gpR=0.95; wrL=wrR=0.0; twist*=0.3; lean+=0.07; } }
     float sit=step(1.5,pose)*step(pose,2.5);
     // (what one who stays put is doing: the pace of a walker is no use to them, so it is written there. g_rest.js, g_walks.js)
-    float kd=L<0.5 ? aMove.y : 0.0, pitL=0.0, pitR=0.0, rgx=0.0, rgz=0.0, spL=0.0, spR=0.0;
+    float kd=acwId>23.5 ? floor(acwId+0.004)-24.0 : L<0.5 ? aMove.y : 0.0, up=acwId>21.5 && acwId<23.5 ? (acwId<22.5 ? smoothstep(0.0,1.2,acwTa) : 1.0-smoothstep(0.0,1.2,acwTa)) : 0.0, st=acwId>23.5 ? smoothstep(0.05,0.8,acwTa) : 1.0, dP=0.0, dY=1.0;   // (up: getting up from a seat or off the sand, or sitting down; st: settling to it)
+    float pitL=0.0, pitR=0.0, rgx=0.0, rgz=0.0, spL=0.0, spR=0.0;
     // SITTING ON A SEAT. The hips are where the seat bears them, the feet on what is under it (its height is in kd, in half
     // units over 16; nothing said: a bench's), and the leg between is worked out, as it is for one who walks. The ways of
     // sitting: 0 upright, 1 the legs stretched out, 2 bent forward, the elbows on the knees, 3 behind a newspaper, 4 an arm
     // along the back of the seat, 5 a fan, or something to eat
-    if(sit>0.5){ float way=mod(kd,16.0), fl=floor(kd/16.0)*0.5, hy=2.05; fl=(fl<0.1 ? 9.2 : fl)/aSk.w; bodyY=hy-19.0; lap=1.0; gpL=gpR=0.2;
-      if(way>0.5 && way<1.5) lean=-0.2; else if(way>1.5 && way<2.5) lean=0.5; else if(way>2.5 && way<3.5) lean=-0.06; else lean=-0.05+0.05*h2;
+    if(sit>0.5){ float way=mod(kd,16.0), fl=floor(kd/16.0)*0.5, hy=2.05; fl=(fl<0.1 ? 9.2 : fl)/aSk.w; hy=mix(hy,19.0-fl,up); bodyY=hy-19.0; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2;
+      if(way>0.5 && way<1.5) lean=-0.2; else if(way>1.5 && way<2.5) lean=0.5; else if(way>2.5 && way<3.5) lean=-0.06; else lean=-0.05+0.05*h2; lean=lean*(1.0-up)+0.62*sin(3.14159*up);
       if(pLeg || pSk){ float zl=8.2+0.9*h1, zr=8.0+1.1*h2; if(way>0.5 && way<1.5){ zl=14.6; zr=15.4; } else if(h3<0.22){ zl=5.4; zr=10.2; }
+        zl=mix(zl,8.2,up)-8.2*up; zr=mix(zr,8.2,up)-8.2*up;   // (getting up, the feet stay where they are and the hips come forward over them)
         if(fl<13.2){ vec2 a=acwLeg(zl,1.7-fl-hy), b=acwLeg(zr,1.7-fl-hy); legL=a.x; knL=a.y; legR=b.x; knR=b.y; }
         else { legL=legR=-1.5; knL=1.25+0.3*sin(uT*(1.6+h1)+ph*40.0); knR=1.25-0.3*sin(uT*(1.6+h1)+ph*40.0); pitL=pitR=0.35; } }   // (too short for the seat: the legs hang, and swing)
       else if(pArm){ vec2 a=vec2(6.4+0.8*h1,4.6), b=vec2(6.2+1.0*h2,4.6); armZL=-0.1; armZR=0.1; elZL=0.25; elZR=-0.25; wrL=wrR=-0.5;
@@ -131540,23 +131553,25 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         else if(way>2.5 && way<3.5){ a=vec2(8.6,11.4); b=a; armZL=-0.2; armZR=0.2; elZL=0.05; elZR=-0.05; gpL=gpR=0.95; wrL=wrR=0.2; }
         else if(way>4.5 && way<5.5){ b=vec2(6.4,12.8+0.9*sin(uT*7.0+ph*9.0)); elZR=-0.5; gpR=0.8; }
         a=acwReach(a.x,a.y,lean,hy); b=acwReach(b.x,b.y,lean,hy); armL=a.x; elL=a.y; armR=b.x; elR=b.y;
-        if(way>3.5 && way<4.5){ armR=0.45; armZR=1.35; elR=-0.25; elZR=0.0; wrR=0.0; } } }
+        if(way>3.5 && way<4.5){ armR=0.45; armZR=1.35; elR=-0.25; elZR=0.0; wrR=0.0; }
+        armL=mix(armL,0.0,up); armR=mix(armR,0.0,up); elL=mix(elL,-0.3,up); elR=mix(elR,-0.3,up); armZL=mix(armZL,-0.08,up); armZR=mix(armZR,0.08,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     // SITTING ON THE SAND: 1 leaning back on the hands, 2 the arms round the knees, 3 one knee up, 4 the legs out, the hands in
     // the lap, 5 a child digging. The heels rest on the sand, and never go into it (they did until 2026-12-22: the steward saw
     // a lady's feet go through her towel). The sand falls toward the sea, and so do they: rgx, rgz.
     if(pose>5.5){ vec2 fw=vec2(sin(hd),cos(hd)), s0=pos-(pose<6.5 ? fw*19.0*aSk.w : vec2(0.0)); float g0=acwSand(s0); rgz=(acwSand(s0+fw*14.0)-g0)/14.0; rgx=(acwSand(s0+vec2(fw.y,-fw.x)*8.0)-g0)/8.0; }
-    if(pose>6.5){ float hy=2.15, way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-19.0; lap=1.0; gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
-      lean=way<1.5 ? -0.5 : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0);
+    if(pose>6.5){ float hy=mix(2.15,19.0,up), way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-19.0; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
+      lean=way<1.5 ? -0.5 : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
       if(pLeg || pSk){ vec2 l=vec2(16.4,1.95), r=vec2(15.2+1.1*h2,1.95); pitL=pitR=-1.15;
         if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
         else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
+        if(up>0.0){ float uq=(1.0-up)*(1.0-up); l=vec2(l.x*uq,mix(l.y,1.7,min(1.0,up*3.0))); r=vec2(r.x*uq,mix(r.y,1.7,min(1.0,up*3.0))); pitL*=1.0-min(1.0,up*3.0); pitR*=1.0-min(1.0,up*3.0); }
         l=acwLeg(l.x,l.y-hy); r=acwLeg(r.x,r.y-hy); legL=l.x; knL=l.y; legR=r.x; knR=r.y; }
       else if(pArm){ vec2 l=vec2(7.0,4.4), r=vec2(6.6,4.4); wrL=wrR=-0.4;
         if(way<1.5){ l=vec2(-9.4,1.2); r=vec2(-9.0,1.2); wrL=wrR=1.0; elZL=elZR=0.0; armZL=-0.2; armZR=0.2; gpL=gpR=-0.1; }
         else if(way<2.5){ l=vec2(10.0,7.4); r=vec2(10.4,6.8); elZL=0.8; elZR=-0.8; gpL=gpR=0.5; }
         else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
         else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
-        l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=l.x; elL=l.y; armR=r.x; elR=r.y; } }
+        l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=mix(l.x,0.0,up); elL=mix(l.y,-0.3,up); armR=mix(r.x,0.0,up); elR=mix(r.y,-0.3,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
     if(pose>3.5 && pose<4.5){ bodyY=-27.0+sin(uT*2.0+ph*40.0)*1.2; armL=sin(uT*2.6+ph*17.0)*2.6; armR=-armL; elL=-0.35; elR=-0.35; legL=sin(uT*6.0+ph*5.0)*0.3; legR=-legL; }   // swimming
     if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); bodyY=j*7.0-1.4*(1.0-j); armZR=1.1+0.5*sin(uT*10.0+ph*3.0); armZL=-armZR; elL=elR=-0.4;
@@ -131586,7 +131601,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // back, on the hips, in the pockets, arms folded, hands together in front), takes it up for a while, lets it go, and
     // takes it up again: the shape of a waiting crowd is in this. (The numbers put the wrist and the elbow where they
     // belong on the body: solved once, by a program. A woman's bag hangs from the left hand, so that hand is left alone.)
-    if(still>0.5 && aSk.w>0.75){ float hs=fract(h1*7.77+h2*3.31+h3*1.7), on=smoothstep(-0.12,0.12,sin(uT*(0.13+0.09*h2)+ph*41.0)+0.45), bag=fem*step(h1,0.34), oL=on*(1.0-bag);
+    if(still>0.5 && aSk.w>0.75 && kd<1.5){ float hs=fract(h1*7.77+h2*3.31+h3*1.7), on=smoothstep(-0.12,0.12,sin(uT*(0.13+0.09*h2)+ph*41.0)+0.45), bag=fem*step(h1,0.34), oL=on*(1.0-bag);
       if(!pArm){ if(hs<0.2-0.12*fem) shrug-=0.12*on; else if(hs>=(fem>0.5 ? 0.46 : 0.64) && hs<0.78) lean-=0.02*oL; }
       else if(hs<0.2-0.12*fem){ armL=mix(armL,0.47,on); armR=mix(armR,0.47,on); armZL=mix(armZL,-0.14,on); armZR=mix(armZR,0.14,on); elL=mix(elL,-0.05,on); elR=mix(elR,-0.08,on); elZL=mix(elZL,0.83,on); elZR=mix(elZR,-0.86,on); gpL=gpR=mix(0.05,0.6,on); shrug-=0.12*on; }
       else if(hs<0.46){ armR=mix(armR,0.19,on); armZR=mix(armZR,0.66,on); elR=mix(elR,-1.52,on); elZR=mix(elZR,-1.2,on); gpR=mix(gpR,0.35,on); wrR=0.5*on;
@@ -131595,19 +131610,39 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(hs>0.54){ armL=mix(armL,0.27,on); armZL=mix(armZL,-0.28,on); elL=mix(elL,-0.92,on); elZL=mix(elZL,0.51,on); gpL=mix(gpL,0.9,on); } }
       else if(hs<0.78){ armL=mix(armL,-0.44,oL); armR=mix(armR,-0.37,oL); armZL=mix(armZL,-0.12,oL); armZR=mix(armZR,0.11,oL); elL=mix(elL,-1.91,oL); elR=mix(elR,-1.69,oL); elZL=mix(elZL,0.99,oL); elZR=mix(elZR,-1.09,oL); gpL=gpR=mix(0.05,0.5,oL); lean-=0.02*oL; }
       else if(hs<0.9){ armL=mix(armL,-0.29,oL); armR=mix(armR,-0.29,oL); armZL=mix(armZL,-0.07,oL); armZR=mix(armZR,0.07,oL); elL=mix(elL,-0.34,oL); elR=mix(elR,-0.4,oL); elZL=mix(elZL,0.69,oL); elZR=mix(elZR,-0.69,oL); gpL=gpR=mix(0.05,0.45,oL); } }
+    // WHAT THEY ARE ABOUT, standing (kd): 1 looking in at a shop window, 2 leaning on the rail, 3 sweeping, 4 the Charleston, 5 eating
+    // something out of the hand, 6 taking a photograph, 7 reading the paper, 8 dancing as people do, 9 waist deep and playing with
+    // the water, 10 calling the passers-by in. The hands go to a place in the air, and the arm between is worked out (acwReach).
+    // What is in the hands (a paper, a broom, a camera, a cone) is drawn by g_walks.js, which has the same numbers.
+    if(still>0.5 && kd>0.5){ float hy=19.0, ln=0.0, zl=1.0, zr=1.0, sL=0.0, sR=0.0; vec2 l=vec2(1.0,19.0), r=l;
+      if(kd<1.5){ lean+=0.07*st*(0.6+0.4*sin(uT*0.31+ph*9.0)); dP=0.12*st; }
+      else if(kd<2.5){ ln=0.4; l=vec2(9.6,22.9); r=vec2(9.2,22.9); elZL=0.95*st; elZR=-0.95*st; armZL=mix(armZL,-0.3,st); armZR=mix(armZR,0.3,st); gpL=gpR=0.3; hy=18.5; sway*=0.4; roll*=0.4;
+        if(pLeg || pSk){ vec2 a=acwLeg(1.6,1.7-hy), b=acwLeg(-4.6,2.3-hy); if(h2<0.5){ vec2 q=a; a=b; b=q; ftL=0.0; } legL=mix(legL,a.x,st); knL=mix(knL,a.y,st); legR=mix(legR,b.x,st); knR=mix(knR,b.y,st); } dP=0.1*st; }
+      else if(kd<3.5){ float s=sin(uT*2.7+ph*20.0); ln=0.2+0.05*s; l=vec2(6.4,27.0); r=vec2(7.2+1.1*s,19.5); twist+=0.22*s; elZL=0.5; elZR=-0.4; gpL=gpR=0.95; dP=0.32; dY=0.2; sway*=0.3; }
+      else if(kd<4.5){ float q=uT*10.9+floor(h2*2.0)*3.14159, s=sin(q), c=cos(q*0.5); bodyY=-0.7-0.7*abs(cos(q)); sway=0.7*c; twist=0.3*s; hipTw=-0.32*s; roll=0.06*c; armL=0.95*s; armR=-0.95*s; elL=elR=-1.05; armZL=-0.4; armZR=0.4; gpL=gpR=-0.2;
+        legL=-0.62*max(0.0,s)*step(0.0,c)+0.5*max(0.0,s)*step(c,0.0); legR=-0.62*max(0.0,-s)*step(c,0.0)+0.5*max(0.0,-s)*step(0.0,c); knL=0.35+0.55*max(0.0,s); knR=0.35+0.55*max(0.0,-s); legL-=0.17; legR-=0.17; dY=0.3; hroll+=0.05*c; }
+      else if(kd<5.5){ float b=smoothstep(0.55,0.8,sin(uT*0.9+ph*30.0)); ln=0.02+0.07*b; l=vec2(5.0,19.5); r=mix(vec2(7.6,26.4),vec2(5.3,32.4),b); elZR=-0.55; gpR=0.75; dP=0.12*b; dY=1.0-0.8*b; }
+      else if(kd<6.5){ ln=-0.03; l=vec2(7.0,33.6); r=vec2(7.0,33.6); elZL=0.42; elZR=-0.42; armZL=-0.3; armZR=0.3; gpL=gpR=0.6; dY=0.06; sway*=0.3; }
+      else if(kd<7.5){ ln=-0.02; l=vec2(8.8,26.6); r=l; elZL=0.03; elZR=-0.03; armZL=-0.26; armZR=0.26; gpL=gpR=0.95; dP=0.24; dY=0.35; }
+      else if(kd<8.5){ float q=uT*(5.4+0.8*h1)+ph*30.0, s=sin(q), c=sin(q*0.5); bodyY=-0.45-0.45*s; sway=1.7*c; hipTw=0.16*c; twist=-0.2*c; roll=-0.07*c; knL=0.2+0.3*max(0.0,c); knR=0.2+0.3*max(0.0,-c); legL=-0.1-0.15*max(0.0,c); legR=-0.1-0.15*max(0.0,-c);
+        l=vec2(5.6+1.2*c,25.4+1.6*s); r=vec2(5.6-1.2*c,25.4+1.6*s); elZL=-0.2; elZR=0.2; armZL=-0.35; armZR=0.35; gpL=gpR=0.5; dY=0.4; hroll+=0.05*s; }
+      else if(kd<9.5){ float s=sin(uT*1.7+ph*20.0), c=cos(uT*1.7+ph*20.0); l=vec2(5.0+3.0*s,20.5+1.2*max(0.0,c)); r=vec2(5.0-3.0*s,20.5+1.2*max(0.0,-c)); armZL=-0.55; armZR=0.55; gpL=gpR=-0.2; lean+=0.06; twist+=0.12*s; }
+      else { float b=smoothstep(-0.2,0.3,sin(uT*0.8+ph*11.0)), w=sin(uT*5.0+ph*3.0); l=mix(vec2(1.0,19.0),vec2(4.6,32.6),b); r=mix(vec2(1.0,19.0),vec2(8.0+1.6*w,24.5+1.6*w),b); elZL=0.5*b; elZR=0.35*b; armZR=mix(0.08,0.45,b); gpL=gpR=0.0; lean+=0.05*b; dY=1.4; }
+      if(kd>1.5 && (kd<3.5 || kd>4.5)){ lean+=ln*st; if(kd<2.5) bodyY-=0.5*st; if(pArm){ l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=mix(armL,l.x,st); elL=mix(elL,l.y,st); armR=mix(armR,r.x,st); elR=mix(elR,r.y,st); } } }
     // age bends the back, eases the knees and keeps the hands near the body
-    lean+=0.1*old*old*(1.0-sit)*(1.0-lie);
+    lean+=0.1*old*old*(1.0-sit)*(1.0-lie)*step(kd,1.5);
     float phn=step(0.12,fract(pose));                                                                     // (today: reading the telephone, held up in front)
     float ucan=step(0.03,fract(fract(pose)*4.0+0.001));                                                   // (one who has an umbrella with them: a sixteenth more on the pose; g_town.js)
     if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; elZR=0.0; gpR=0.7; wrR=0.0; }
     if(fem>0.5 && h1<0.34) gpL=max(gpL,0.85);                                                              // (the bag's strap is in the hand)
     vec3 wp0=vec3(pos.x, aPose.w+acwDy, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
-    float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 && acwId<15.5 ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
+    float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 && (acwId<15.5 || acwId>16.5) ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
     // (left to itself the head glances and rests there a while, then glances elsewhere; it is no pendulum)
     float gz=clamp(1.7*(sin(uT*0.37+ph*13.0)+0.55*sin(uT*0.83+ph*29.0)),-1.0,1.0);
     float headY=mix(0.36*gz*(1.0-walk*0.6)*(1.0-0.8*phn), clamp(rel,-1.35,1.35), look);
     float headP=mix(0.45*phn+0.05*sin(uT*0.23+ph*31.0)*(1.0-phn), -clamp(atan(tb.y-38.0, max(bd,1.0)),-0.2,0.7), look);
+    if(kd>0.5 && pose<0.5){ float o=(1.0-look)*st; headP+=dP*o+0.55*lean*o*step(2.5,kd); headY*=mix(1.0,dY,o); }
     // one who is speaking talks with the hands: they come up as the line begins (uTalk, eased by pplTalk), beat with the forearm
     // while it lasts, a little more on a loud syllable, and go down after the last word; the trunk a little forward
     // (some with both hands, a few hardly at all)
@@ -131623,7 +131658,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // what one does about the bird (g_mind): 1 shoo, 2 step back, 3 come closer, 4 toss a crumb, 5 hold the food close, 6 call a
     // friend over, 7 walk off, 8 film it (or point), 9 chase it, 10 clap and laugh, 11 jump, 12 wag a finger, 13 a hand to the
     // heart, 14 shrug
-    if(acwOn>0.001){ float ta=acwTa, tq=max(ta,0.0), sitn=max(sit,step(6.5,pose));
+    if(acwOn>0.001 && acwId<16.5){ float ta=acwTa, tq=max(ta,0.0), sitn=max(sit,step(6.5,pose));
       // (a movement starts by gathering itself, goes a little past its mark and comes back to it)
       float kick=exp(-4.0*tq)*sin(tq*13.0), ant=smoothstep(0.0,0.06,ta)*(1.0-smoothstep(0.06,0.24,ta))*(1.0-sitn), o=acwOn*(1.0+0.28*kick), ob=acwOn*(1.0-sitn*0.6);
       float beat=ta*(.82+.38*h3);
@@ -131691,7 +131726,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
     // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were. Only within
     // about sixty feet of the eye: farther off nobody could tell, and it would be worked out for nothing.)
-    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && kd<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
       float bag=fem*step(h1,0.34), nr=1.0-smoothstep(360.0,440.0,cd), gs=nr*hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
       float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
       float fg=nr*still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
@@ -131819,8 +131854,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     p.y+=bodyY; vGd=vec2(lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0), bend);
     if(lie>0.5){ if(prone>0.5){ p.xz=-p.xz; n.xz=-n.xz; } p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=prone>0.5 ? 3.3 : 3.1; }
     // (and what rests on something gives where it bears on it: nobody goes through a seat, a towel or the sand)
-    if(sit>0.5 && p.z<4.4 && (part<2.5 || part>9.5)) p.y=max(p.y,0.05);
+    if(sit>0.5 && p.z<4.4-8.2*up && (part<2.5 || part>9.5)) p.y=max(p.y,0.05);
     if(pose>5.5){ p.y=max(p.y,0.05); p.y+=rgx*p.x+rgz*p.z; }
+    if(up>0.0 && sit>0.5) p.z+=8.2*up;
     p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
     bp=p+wp0; hn=n; if(pose>3.5 && pose<4.5) bp.y+=acwSurf(wp0.x, max(0.0,wp0.z-acwShoreZ(wp0.x))).x;   // (a swimmer goes up and down with the swell: g_surf.js)
@@ -131838,7 +131874,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     //  own, and a pack; on the face where the eyes look, how open the lids are, the mouth, and who, how old and how they feel)
     vSkn=sk; vTrm=part>4.5 && part<5.5 ? aHr.rgb : aC3;
     if(part>4.5 && part<5.5){ float tk=floor(uT*0.8+ph*13.0), bt=fract(uT*(0.17+0.1*h2)+ph*19.0), lid=0.88+0.2*h3-0.14*old, md=0.85*(h2-0.4)-0.35*uWet;
-      if(acwOn>0.001 && (acwId<14.5 || acwId>15.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
+      if(acwOn>0.001 && (acwId<14.5 || acwId>15.5 && acwId<16.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
         md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
       vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
@@ -131965,7 +132001,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene)
     if(r.pose===4){ x+=Math.sin(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; z+=Math.cos(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; }
     let dy=0;
-    if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
+    if(a && a.id>16.5){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(a.sp>0 && dl>0.01){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), z0=z, x0=x; x+=dx/dl*go; z+=dz/dl*go; const f=a.id%1; dy=f>0.985 ? Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)) : (f*256-64)*go/dl; }
+      if(dl>0.05) hd+=wrapA(Math.atan2(dx,dz)-hd)*sm(0,0.5,W.t-a.t0); }
+    else if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
       if(a.id===15) dy=Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)); } }
     z=tramPart(x,z);
     out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-17:r.pose===4?-27:r.pose===6?-34:r.pose===7?-16.8:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
@@ -132009,6 +132047,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
     restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
+    walksCast();   // (what those who stand still are about: g_walks)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=NOW() ? 0 : 1; const by=new Map(); let speakerId=0;
@@ -137885,7 +137924,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()==='29'?'27':ERA()][fem?'f':'m']; /* 1929's names are 1927's */ name=N[Math.floor(mh(r,3)*N.length)]; }
     return r.mi={e, lt, kid, fem, name, id:++_mindId, mem:{G:0,V:0}, read:false, lastNear:-99, nearT:0, lingered:false, buzzT:-99, busy:-99, tossed:false, paid:false, caught:false}; }
   // who takes part: not the riders of the rolling chairs, the lifeguards or the grandstand (they have their own business)
-  const mindCan=q=>!!q.gA && !q.away && !q.pl && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
+  const mindCan=q=>!!q.gA && !q.away && !q.pl && !(q.wk && q.wk.lock) && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
   const mindFree=q=>!q.act || W.t>=q.act.free || q.act.sp===0;
 
   // ---------- WHAT THEY DO: the gestures, as the people's shader draws them (e_people.js) ----------
@@ -137904,7 +137943,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       A.array[i*4]=a.id; A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
       A.needsUpdate=true; M.needsUpdate=true; } }
   const _ma={};
-  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA) return false;
+  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA || q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
     // (the walk is held while they act: what earlier gestures held back is carried in dl, so the walk picks up where it stopped)
     const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0;
     q.act={id:A.id, t0:now, t1:now+A.d, dl, ax:0, az:0, sp:0, free:now+A.d+0.7};
@@ -138348,7 +138387,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // (mindPath). Checked by overlap-test.mjs, which looks at the town from above and knows nothing of this file.
   const ROOM={ C:4, g:null, nx:0, nz:0, X0:0, Z0:0, ms:0, stat:null };
   // left out: people, birds, what moves along (cars, horses, the rolling chairs), ink lines, and what can be picked up
-  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|rowboat|kerb|beachmat|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
+  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|rowboat|kerb|beachmat|shopdoor|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
   const roomMark=(i,j)=>{ if(i<0||j<0||i>=ROOM.nx||j>=ROOM.nz) return; const q=j*ROOM.nx+i; ROOM.g[q>>3]|=1<<(q&7); };
   function roomAt(x,z){ const R=ROOM; if(!R.g) return false; const i=Math.floor((x-R.X0)/R.C), j=Math.floor((z-R.Z0)/R.C); if(i<0||j<0||i>=R.nx||j>=R.nz) return false; const q=j*R.nx+i; return (R.g[q>>3]>>(q&7)&1)===1; }
   // is there room for somebody of this radius here?
@@ -143307,7 +143346,7 @@ C|Does it say where to eat?
   // (until: the moment a stop they are all making together ends; a gesture made within it ends with it, so nobody walks on alone.
   //  One who is sitting only half turns: a shrug or a look.)
   function scAct(q, name, dur, ax, az, toBird, until){ if(q.pose===2 || q.pose===7) name=name==='shrug' ? 'shrug' : 'stare';
-    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6) return false;
+    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6 || q.wk && !walkHold(q)) return false;
     if(q.act && W.t<q.act.t1 && !q.act.scene) return false;
     const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0, t1=until!=null ? until : now+dur; if(t1<=now+0.05) return false;
     q.act={id:A.id, t0:now, t1, dl, ax, az, sp:toBird ? 0 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
@@ -144076,7 +144115,8 @@ C|Does it say where to eat?
     else r.plT=now;
     r.pl=3; TOWN.stat.back++; if(!snap && Math.random()<0.5) townWord(r, TOWN_L.back, 300); }
   function townSand(dt, snap){ const T=TOWN, h=W.hour, wet=WX.rain>0.22, storm=WX.kind==='storm' && WX.gray>0.5, now=W.t;
-    for(const r of T.sand){ const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
+    if(snap) for(const q of WK.on.slice()) walkDrop(q);   // (whoever was out on something is back where they belong: g_walks)
+    for(const r of T.sand){ if(r.wk) continue; const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
       if(r.pl===1){ if(now>=r.plT){ r.pl=2; r.away=true; townShade(r, false); } continue; }
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
       const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
@@ -144095,7 +144135,7 @@ C|Does it say where to eat?
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
   function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
-    for(const r of T.boards){ const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)
@@ -144281,6 +144321,163 @@ C|Does it say where to eat?
     const kind=b&(FK.FED|FK.PAID), bad=(b&FK.ROB) || (!kind && ((b&FK.SAW) || (kn && kn['th'+g])));
     if(bad){ const k=b&FK.ROB ? 1 : 0.6; if(!mi.kid) w.guard=(w.guard||0)+2*k; mul('shoo',1+1.5*k); mul('scold',1+k); mul('chase',1+0.6*k); mul('toss', b&FK.ROB ? 0 : 0.4); mul('closer',0.3); mul('clap',0.5); mul('film',0.6); }
     else if(kind || (kn && kn['pl'+g])){ const k=kind ? 1 : 0.6; mul('toss',1+0.9*k); mul('closer',1+0.7*k); mul('clap',1+0.4*k); mul('film',1+0.6*k); mul('shoo',0.3); mul('flee',0.5); mul('scold',0.4); mul('back',0.6); } }
+
+  // ---------- COMINGS AND GOINGS: people on errands of their own (the steward's wish, 2026-12-22: livelier people) ----------
+  // Until now a walker walked their beat for ever and a sitter sat. Here a few of those near the lens, one at a time, leave their
+  // beat for something: to look in at a shop window, to go in at a door and come out again, to lean on the rail and look at the
+  // sea, to sit down on a bench and get up from it, or from their towel to the water and back. Then they take up their walk where
+  // they left it, on the same foot. Each errand is a short list of steps (walk there, do that for so long, sit, rise, go home);
+  // the body's part is in the people's shader (e_people.js, acts from 17 up). A bird may interrupt them as it may anybody: they
+  // stop, say their piece, and go on with what they were doing (walkHold). Nobody walks through anything: every straight stretch
+  // is tried first on the map of what is solid (g_room.js).
+  // Besides those, some who stand still are about something, from the day the year is built (walksCast): leaning on the rail,
+  // sweeping, eating, reading, taking a photograph, calling custom in, dancing by the music. What they hold is drawn here.
+  const WK={ rec:null, on:[], t:0, seat:[], did:{}, last:'', near:[], nT:0, prop:null };
+  const WALK_MAX=()=>W.quality<0.8 ? 8 : 14, _wp={};
+  // ---- one person's own numbers ----
+  // where they are and which way they face, now, without the step aside for a tram
+  function walkAt(q){ const a=q.act; pplPos(q,_wp); if(a && a.id>16.5){ const dx=a.ax-q.x, dz=a.az-q.z, dl=Math.hypot(dx,dz), go=a.sp>0 && dl>0.01 ? Math.min(dl,a.sp*Math.max(0,W.t-a.t0))/dl : 0; _wp.x=q.x+dx*go; _wp.z=q.z+dz*go; } return _wp; }
+  const walkY=(x,z)=>z<0 ? MAP.DECK_Y : roomY(x,z);
+  function walkStand(q, x, z, hd, y, pose){ q.x=x; q.z=z; q.hd=wrapA(hd); q.y=y; q.L=0; q.pose=pose||0; roomPut(q); }
+  function walkSet(q, id, t0, dl, ax, az, sp){ q.act={id, t0, t1:1e9, dl, ax, az, sp, free:0, wk:true}; mindPut(q); }
+  // a straight stretch from here to there. stop: the feet come together at the end; the start is from rest unless they are walking already
+  function walkLeg(q, s){ const K=q.wk, p=walkAt(q), x=p.x, z=p.z, moving=!!K.go && q.act && q.act.id>16.5 && q.act.sp>0, hd=p.hd, w=s.w!=null ? s.w : moving ? q.act.dl+Math.hypot(q.act.ax-q.x,q.act.az-q.z) : 0;
+    const y0=walkY(x,z), y1=walkY(s.x,s.z), sand=z>MAP.BW_Z1 && s.z>MAP.BW_Z1 && !onPier(x,z); walkStand(q, x, z, hd, y0, 0);
+    const f=sand ? 0.992 : clamp((y1-y0+64)/256,0,0.98); walkSet(q, 17+(s.stop?1:0)+(moving?0:2)+f, W.t, w, s.x, s.z, q.sp); K.go=true; K.end=W.t+Math.hypot(s.x-x,s.z-z)/q.sp; walkReach(q, s.x, s.z); }
+  // they stay where they are, turned to (ax,az), doing n
+  function walkDwell(q, s){ const K=q.wk, p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); walkSet(q, 24+(s.n||0), W.t, 0, s.ax, s.az, -1); K.go=false; K.end=W.t+s.t; }
+  // the pictures of their stretch of shore take in where they are going (its round of sight: e_people.js)
+  function walkReach(q, x, z){ const k=q.wk.cell; for(const m of PPL.meshes){ if(m.name!=='acw-pplsh-'+k && !(m.name.startsWith('acw-ppl-'+q.kind+':'+k) && /:-?\d+(-|$)/.test(m.name))) continue; const b=m.geometry.boundingSphere; if(!b) continue; const d=Math.hypot(x-b.center.x, z-b.center.z)+60; if(d>b.radius) b.radius=d; } }
+  // is the straight way free, for somebody of ordinary width?
+  function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
+  // ---- setting out, being interrupted, and going home ----
+  function walkStart(q, steps, what){ q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what; walkNext(q); }
+  function walkNext(q){ const K=q.wk, s=K.steps[++K.i]; K.lock=!!(s && s.lock); if(!s){ walkDone(q); return; } s.do(q, s); }
+  function walkDone(q){ const i=WK.on.indexOf(q); if(i>=0) WK.on.splice(i,1); q.wk=null; q.wkT=W.t; }
+  // (the clock was moved, or the year is left: whoever is out on something is back where they belong, at once)
+  function walkDrop(q){ const h=q.wk.home; Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:h.L,do:h.do}); if(q.pose!==h.pose) q.pose=h.pose; q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; if(q.wk.hid){ q.away=false; } townShade(q, h.pose!==2); roomPut(q); mindPut(q); walkDone(q); }
+  // something else wants them (a bird, a shower): they stand where they are, and what they were at is taken up again afterwards.
+  // Not in a doorway, nor halfway up from a bench.
+  function walkHold(q){ const K=q.wk; if(K.lock || K.hid) return false; if(K.sat || K.held && !(q.act && q.act.wk)){ K.held=true; return true; } const p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); q.act=null; K.held=true; K.go=false; K.left=Math.max(1.5,K.end-W.t); return true; }
+  function walksTick(dt){ const K=WK; if(K.rec!==PPL.rec){ if(!PPL.rec.length || !PPL.rec[0].gA) return; K.rec=PPL.rec; K.on.length=0; K.near.length=0; K.t=2; walkSeats(); }
+    for(let i=K.on.length-1;i>=0;i--){ const q=K.on[i], k=q.wk; if(!k) { K.on.splice(i,1); continue; }
+      if(k.held){ if(q.act && W.t<q.act.free) continue; k.held=false; if(k.sat) continue; const s=k.steps[k.i]; if(s.re) s.re(q,s); else s.do(q,s); continue; }
+      if(W.t>=k.end) walkNext(q); }
+    for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
+    walkProps(dt);
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length<WALK_MAX()) walkLook(); }
+  // ---- who sets out, and on what ----
+  function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
+  const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<q.act.t1+0.3) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
+  function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
+    for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
+      if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
+        if(z<104 && open && walkShop(q,x,z,Math.sign(dx),wet)) return; if(z>196 && !wet && (Math.random()<0.5 ? walkRail(q,x,z,Math.sign(dx)) || walkBench(q,x,z,Math.sign(dx)) : walkBench(q,x,z,Math.sign(dx)) || walkRail(q,x,z,Math.sign(dx)))) return; }
+      else if(q.where==='beach' && q.pose===7 && !kid && !wet && !OFFS() && h>8.5 && h<17.6 && WX.ft<4.6 && Math.hypot(q.x-cx,q.z-cz)<700 && WK.on.filter(p=>p.wk && p.wk.what==='water').length<4 && walkWater(q)) return; } }
+  // the steps, as they are strung together
+  const wkTo=(x,z,stop,o)=>Object.assign({do:walkLeg, x, z, stop}, o||{}), wkDo=(n,ax,az,t,o)=>Object.assign({do:walkDwell, re:(q,s)=>walkDwell(q,Object.assign({},s,{t:q.wk.left||s.t})), n, ax, az, t}, o||{});
+  // back to the walk: a little way along it, falling in with the step it will have there; they join it already facing along it
+  function wkHome(back){ return {do(q, s){ const K=q.wk, h=K.home, p=walkAt(q), sx=Math.sin(h.hd), cz=Math.cos(h.hd), along=(p.x-h.x)*sx+(p.z-h.z)*cz; let out=(K.dir||1)>0; if(out ? along>h.L-110 : along<110) out=!out;
+      let best=null; for(const a of [34,54,20,78,100]){ const at=clamp(along+(out?a:-a), 14, h.L-14), u=out ? at : 2*h.L-at, b=pplBeat(u,h.L,h.hd), x=h.x+b[0], z=h.z+b[1]; if(walkFree(p.x,p.z,x,z)){ best=[u,x,z]; break; } if(!best) best=[u,x,z]; }
+      const D=best[0]+24, e=pplBeat(D,h.L,h.hd), x2=h.x+e[0], z2=h.z+e[1], w=D-24-Math.hypot(best[1]-p.x,best[2]-p.z)+2*h.L;
+      K.steps.length=K.i+1; K.steps.push({do(q){ K.beat=D; walkLeg(q,{x:x2,z:z2,stop:false}); }, lock:false, re(q){ K.i-=2; walkNext(q); }}, {do(q){ // (on it)
+        Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:h.L,pose:1,do:h.do}); q.act={id:0,t0:W.t,t1:W.t,dl:W.t-(D-q.ph*h.L*2)/q.sp-(W.t-K.end)*1,ax:0,az:0,sp:0,free:0}; roomPut(q); mindPut(q); walkDone(q); }, lock:true});
+      walkLeg(q,{x:best[1],z:best[2],stop:false,w}); }}; }
+  // to a shop: a look in at the window; and often in at the door, and out again in their own good time
+  function walkShop(q, x, z, dir, wet){ let best=null; for(const d of W.doors||[]){ if(d.shut) continue; const a=(d.x-x)*dir; if(a<25 || a>150 || d.busy) continue; if(!best || a<best[1]) best=[d,a]; } if(!best) return false;
+    const d=best[0], steps=[], look=!wet && Math.random()<0.7, inn=!d.noin && (wet || Math.random()<0.62); let px=x, pz=z; if(!look && !inn) return false;
+    if(look){ const wx=d.x+(Math.random()<0.5?-1:1)*(34+10*Math.random()); if(wx<d.x0+10 || wx>d.x1-10) return false; const wz=8+5*Math.random(); if(!roomFor(wx,wz,4.6) || !walkFree(x,z,wx,wz)) return false; steps.push(wkTo(wx,wz,true), wkDo(1,wx+3*(Math.random()-0.5),wz-20,3.5+6*Math.random())); px=wx; pz=wz; }
+    if(inn){ const fz=12; if(!roomFor(d.x,fz,4.6) || !walkFree(px,pz,d.x,fz)) return false; d.busy=true;
+      steps.push(wkTo(d.x,fz,false,{do(q,s){ q.wk.door=d; walkLeg(q,s); }}), wkTo(d.x,-20,false,{lock:true,do(q,s){ q.wk.at=true; d.want=1; walkLeg(q,s); }}),
+        {lock:true,do(q){ const K=q.wk; K.at=false; K.hid=true; q.away=true; townShade(q,false); walkDwell(q,{n:0,ax:d.x,az:10,t:5+11*Math.random()}); }},
+        {lock:true,do(q){ const K=q.wk; K.at=true; d.want=1; walkDwell(q,{n:0,ax:d.x,az:10,t:0.45}); }},
+        wkTo(d.x,fz,false,{lock:true,do(q,s){ const K=q.wk; K.hid=false; q.away=false; townShade(q,true); walkLeg(q,s); }}), {do(q){ q.wk.at=false; q.wk.door=null; d.busy=false; walkNext(q); }}); }
+    steps.push(wkHome()); walkStart(q, steps, inn ? 'shop' : 'window'); q.wk.dir=walkDir(q,dir); return true; }
+  const walkDir=(q,dir)=>Math.sign(Math.sin(q.wk.home.hd))*dir;   // (were they on the way out along their beat, or on the way back?)
+  // to the rail, for a look at the sea
+  function walkRail(q, x, z, dir){ const Z=MAP.BW_Z1-12.8; for(let k=0;k<5;k++){ const rx=x+dir*(30+90*Math.random()); if(onPier(rx,MAP.BW_Z1+5) || onPier(rx+20,MAP.BW_Z1+5) || onPier(rx-20,MAP.BW_Z1+5) || !roomFor(rx,Z-2,4.2) || !walkFree(x,z,rx,Z-6)) continue;
+      if(attention.around(rx,Z).some(p=>p!==q && !p.away && !(p.L>0.5) && Math.abs(p.x-rx)<13 && Math.abs(p.z-Z)<16) || WK.on.some(p=>p!==q && p.wk && p.wk.rx!=null && Math.abs(p.wk.rx-rx)<14)) continue;
+      const n=Math.random()<0.8 ? 2 : (NOW() ? 0 : 5); walkStart(q, [wkTo(rx,Z,true), wkDo(n,rx,Z+30,11+20*Math.random()), wkHome()], 'rail'); q.wk.rx=rx; q.wk.dir=walkDir(q,dir); return true; } return false; }
+  // to a bench: round in front of it, turn, sit; and when they have sat long enough, up and on
+  function walkBench(q, x, z, dir){ for(const S of WK.seat){ if(S.q || (S.x-x)*dir<10 || (S.x-x)*dir>150) continue; const s=q.sc||1, c=Math.cos(S.hd), fz=S.z+c*8.2*s, ap=S.z+c*17; let way=null;
+      if(walkFree(x,z,S.x,ap)) way=[]; else for(const sx of [-34,34]) if(walkFree(x,z,S.x+sx,ap) && walkFree(S.x+sx,ap,S.x,ap)){ way=[wkTo(S.x+sx,ap,false)]; break; } if(!way) continue;
+      const front=()=>[S.x, S.z+c*60], y1=MAP.DECK_Y+BENCH_H, free=()=>{ if(S.q===q) S.q=null; };
+      way.push(wkTo(S.x,ap,false), wkTo(S.x,fz,true,{lock:true}), wkDo(0,...front(),0.6,{lock:true}),
+        {lock:true,do(q){ walkStand(q,S.x,S.z,S.hd,y1,2); q.do=FEM_KINDS.has(q.kind) ? 0 : Math.random()<0.35 ? 1 : 0; roomPut(q); townShade(q,false); walkSet(q,23,W.t,0,...front(),-1); q.wk.go=false; q.wk.end=W.t+1.25; }},
+        {do(q){ const K=q.wk; K.sat=true; q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; mindPut(q); K.end=W.t+14+24*Math.random(); }},
+        {lock:true,do(q){ const K=q.wk; K.sat=false; walkSet(q,22,W.t,0,...front(),-1); K.end=W.t+1.25; }},
+        {do(q){ q.do=q.wk.home.do; walkStand(q,S.x,fz,S.hd,MAP.DECK_Y,0); townShade(q,true); walkSet(q,24,W.t,0,...front(),-1); q.wk.end=W.t+0.35; free(); }}, wkHome());
+      S.q=q; walkStart(q, way, 'bench'); q.wk.dir=walkDir(q,dir); return true; } return false; }
+  // from the towel to the water's edge, a while in it, and back to the towel
+  function walkWater(q){ const h={x:q.x,z:q.z,hd:q.hd,y:q.y,do:q.do||0}, s=q.sc||1, fx=q.x+Math.sin(q.hd)*8.2*s, fz=q.z+Math.cos(q.hd)*8.2*s, sz=shoreZ(q.x); if(sz-q.z>460 || Math.cos(q.hd)<0.5) return false;
+    for(let k=0;k<5;k++){ const wx=q.x+(Math.random()-0.5)*160, wz=shoreZ(wx)+34+50*Math.random(); if(onPier(wx,wz) || !walkFree(fx,fz,wx,wz) || !walkClear(q,fx,fz,wx,wz)) continue; const ax=q.x+Math.sin(q.hd)*60, az=q.z+Math.cos(q.hd)*60, sp0=q.sp; if(!(q.sp>8)) q.sp=13+5*Math.random();
+      walkStart(q, [{lock:true,do(q){ walkSet(q,22,W.t,0,ax,az,-1); q.wk.end=W.t+1.25; }}, {do(q){ q.do=0; walkStand(q,fx,fz,h.hd,sandY(fx,fz),0); walkSet(q,24,W.t,0,ax,az,-1); q.wk.end=W.t+0.4; }}, wkTo(wx,wz,true), wkDo(Math.random()<0.6?9:0,wx+(Math.random()-0.5)*20,wz+40,9+14*Math.random()), wkTo(fx,fz,true), wkDo(0,ax,az,0.7),
+        {lock:true,do(q){ walkStand(q,h.x,h.z,h.hd,h.y,7); q.do=h.do; roomPut(q); walkSet(q,23,W.t,0,ax,az,-1); q.wk.end=W.t+1.25; }}, {lock:true,do(q){ q.sp=sp0; q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; mindPut(q); walkDone(q); }}], 'water'); return true; } return false; }
+  // (on the sand: not over anybody's towel)
+  function walkClear(q, x0,z0,x1,z1){ const l=Math.hypot(x1-x0,z1-z0)||1, ux=(x1-x0)/l, uz=(z1-z0)/l, L=attention.around((x0+x1)/2,(z0+z1)/2); for(const b of L.concat(W.blankets||[])){ if(b===q || !(b.pose===7||b.pose===6||b.pose===2||b.pose===undefined)) continue; const a=(b.x-x0)*ux+(b.z-z0)*uz; if(a<-6 || a>l+6) continue; const off=Math.abs((b.x-x0)*uz-(b.z-z0)*ux); if(off<(b.pose===undefined ? 18 : 13) && Math.hypot(b.x-q.x,b.z-q.z)>24) return false; } return true; }
+
+  // ---------- SHOP DOORS that open ----------
+  // One to a shop along the boards, in the bay of its window nearest the middle (the windows are painted in bays of 70 units:
+  // c_build.js): a frame, the dark of the shop behind (lamplight, after dusk), a leaf that swings out over a doorstep level with the
+  // boards. In the old years painted wood and brass with a glass in it; later on aluminium and plate glass. In the summer some
+  // stand hooked open.
+  function buildDoors(){ W.doors=[]; const Y=MAP.DECK_Y, old=!NOW(), frame=[], hole=[], step=[], leaf=[]; const own=bwRnd(0xD00+(+W.era||2027));
+    for(const l of W.lots||[]){ if((W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)) continue; if(W.pawnAt && W.pawnAt.x0===l.x0) continue; const mid=(l.x0+l.x1)/2; let x=Math.round((mid-35)/70)*70+35; if(x-18<l.x0+4 || x+18>l.x1-4) x=mid;
+      if((W.doorAt||[]).some(p=>Math.abs(p-x)<46) || W.yards && W.yards.some(D=>x>D[0]&&x<D[1]&&D[3]>-20)) continue;
+      const u=own(), v=own(), c=old ? [0x3d5a46,0x7a3028,0x5a3a24,0x2c4a5a,0xa8843c][Math.floor(u*5)] : TODAY() ? [0x8a8e94,0x2a2c30,0x6a4a3a][Math.floor(u*3)] : [0xc8ccd2,0x9a7a4a,0x3a3a40][Math.floor(u*3)];
+      const d={x, x0:l.x0, x1:l.x1, i:leaf.length, o:0, want:0, hook:!OFFS() && v<0.3 ? 1 : 0, side:own()<0.5?-1:1, busy:false}; d.o=d.want=d.hook; W.doors.push(d);
+      frame.push({x, y:Y, z:-14, s:1, c}); hole.push({x, y:Y, z:-13.3, s:25, sy:47, sz:0.6, c:0x17131a}); step.push({x, y:MAP.TOWN_Y, z:-7, s:34, sy:4.05, sz:14, c:old?0xb8a88c:0xa8a49c}); leaf.push(Object.assign({s:1, c}, walkDoorAt(d))); }
+    if(!leaf.length) return; const g=(L)=>bwMerge(L.map(q=>({g:new T.BoxGeometry(q[3],q[4],q[5]), m:bwM(q[0],q[1],q[2],1), c:q[6]}))), WHT=0xffffff, GL=old?0x56646e:0x6a8694, BR=old?0xd8a848:0xe8e8ec;
+    batch(g([[-13.6,25,1.4,2.6,50,3.4,WHT],[13.6,25,1.4,2.6,50,3.4,WHT],[0,49.4,1.6,30.4,3.2,4,WHT]]), frame, {key:'shopdoorf'});
+    batch(bwGeo('box'), hole, {key:'shopdoorh', ink:false, frag:'{ diffuseColor.rgb=mix(diffuseColor.rgb*(1.0+0.9*smoothstep(36.0,80.0,vSW.y)), vec3(1.25,0.86,0.42)*(0.75+0.4*smoothstep(36.0,84.0,vSW.y)), smoothstep(0.25,0.7,uNight)); }'});
+    batch(bwGeo('box'), step, {key:'shopdoors'});
+    // (the leaf, from its hinge: stiles, rails, a panel below in the old ones, the glass, a handle and the plate behind it)
+    const L=old ? [[1.6,23,0,3,46,1.6,WHT],[22.4,23,0,3,46,1.6,WHT],[12,44.4,0,18,3.2,1.6,WHT],[12,17.4,0,18,3,1.6,WHT],[12,8.6,0,18,15.4,1,0xd8d8d8],[12,2,0,18,4,1.6,WHT],[12,31,0,18,24.4,0.5,GL],[22.2,20.5,1.2,1.5,6,1,BR],[22.2,20.5,-1.2,1.5,6,1,BR]]
+      : [[1,23,0,2,46,1.6,WHT],[23,23,0,2,46,1.6,WHT],[12,45,0,20,2,1.6,WHT],[12,2.2,0,20,4.4,1.6,WHT],[12,24,0,20,40,0.5,GL],[12,20,1.3,20,1.5,1,BR],[12,20,-1.3,20,1.5,1,BR]];
+    W.doorB=batch(g(L), leaf, {key:'shopdoorl', noCull:true, noChunk:true}); W.doorM=new T.Matrix4(); W.doorQ=new T.Quaternion(); W.doorE=new T.Euler(); for(const d of W.doors) walkDoorPut(d); }
+  const walkDoorAt=d=>({x:d.x-d.side*12, y:MAP.DECK_Y+0.4, z:-11.6, ry:d.side>0 ? -d.o*1.72 : Math.PI+d.o*1.72});
+  function walkDoorPut(d){ const B=W.doorB; if(!B) return; const p=walkDoorAt(d), M=W.doorM; M.compose(new T.Vector3(p.x,p.y,p.z), W.doorQ.setFromEuler(W.doorE.set(0,p.ry,0)), new T.Vector3(1,1,1)); const seen=new Set(); for(const m of [B.m,B.h,...(B.all||[])]) if(m && m.isInstancedMesh && !seen.has(m.instanceMatrix)){ seen.add(m.instanceMatrix); m.setMatrixAt(d.i,M); m.instanceMatrix.needsUpdate=true; } }
+
+  // ---------- WHAT THOSE WHO STAND ARE ABOUT ----------
+  // (called as the crowd is placed, when it is known who is with whom. Their own draw: nobody else moves)
+  function walksCast(){ const keep=rnd, S=W.stats.doing={}, A=MAP, Y=A.DECK_Y, Q=Math.min(1,W.quality); rnd=bwRnd(0x3A11+(+W.era||2027)); const add=(r,k)=>{ r.do=k; S[k]=(S[k]||0)+1; };
+    try{ const kid=r=>r.kind==='kid'||r.kind==='nkid', cold=OFFS();
+      for(const r of PPL.rec){ if(r.say || r.L>0.5 || r.do) continue; const v=rnd(), w=rnd();
+        if(r.where==='rail' && r.pose===0 && !r.phone && !(r.grp && r.grp.m) && !kid(r)){ if(v<0.52){ r.z=A.BW_Z1-12.8; r.hd=(w-0.5)*0.16; add(r,2); } else if(v<0.6 && !cold) add(r,5); else if(v<0.66 && !TODAY()) add(r,6); else if(v<(Y29()?0.86:0.74) && !TODAY()){ add(r,7); r.hd=Math.PI*(0.8+0.4*w); } }
+        else if(r.where==='rail' && r.pose===0 && !r.phone && kid(r) && !cold && v<0.4) add(r,5);
+        else if(r.where==='surf' && r.pose===0 && v<0.45) add(r,9);
+        else if(r.where==='bench' && !kid(r) && v<(Y29()?0.3:TODAY()?0.04:0.13)) add(r,3); }
+      const put=(kind,x,z,hd,k,o)=>{ if(onPier(x,A.BW_Z1+5) && z>A.BW_Z1-40) return null; const r=person(kind,x,z,hd,Y,0,0,0,o); r.where='bw'; add(r,k); return r; };
+      // sweepers, early and late and all day; somebody at a shop door calling the crowd in; those who dance where there is music
+      for(let i=0,n=Math.round((TODAY()?3:7)*Q);i<n;i++) put('man', A.BW_X0+700+(A.BW_X1-A.BW_X0-1400)*(i+rnd())/n, 20+10*rnd(), Math.PI*(rnd()-0.5), 3, NOW()?{}:{c1:0xe8e4d8,c3:0xe8e4d8});
+      const D=(W.lots||[]).filter(l=>!(W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)); if(!TODAY()) for(let i=0,n=Math.round((Y29()?3:9)*Q);i<n && D.length;i++){ const l=D[Math.floor((i+rnd())*D.length/n)%D.length]; if(l) put('man', (l.x0+l.x1)/2+(rnd()<0.5?-1:1)*Math.min(38,(l.x1-l.x0)/2-8), 12+4*rnd(), (rnd()-0.5)*0.5, 10, NOW()?{}:{c1:PICK([0xb8402c,0x2c3a6b,0xd8b060]),c3:0xe8dcb8}); }
+      if(!cold && W.era==='1927') for(const x of [WK_DANCE[0],WK_DANCE[1]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*19+3*rnd(), 60+14*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.5, 4);
+      if(Y89() && !cold) for(const x of [WK_DANCE[2],WK_DANCE[3]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*18+3*rnd(), 62+16*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.7, 8);
+    } finally { rnd=keep; } }
+  const WK_DANCE=[-900,2600,-520,3300];
+  // ---- what is in their hands ----
+  // A paper, a broom, a camera, a cone: one small mesh of each, for the few nearest the lens (up to 10 of each). Where the hands
+  // are is in e_people.js, by the same numbers. Put away while they are busy with a bird.
+  const WK_HAND={3:'broom',5:'cone',6:'cam',7:'paper'}, WK_N=10;
+  function walkPropsBuild(){ const box=(x,y,z,w,h,d,c,rx,ry,rz)=>({g:new T.BoxGeometry(w,h,d), m:bwM(x,y,z,1,1,1,rx||0,ry||0,rz||0), c}), cyl=(x,y,z,a,b,h,c,rx)=>({g:new T.CylinderGeometry(a,b,h,8), m:bwM(x,y,z,1,1,1,rx||0,0,0), c}), far=n=>Array.from({length:n},()=>({x:0,y:-900,z:0,s:1,c:0xffffff})), old=!NOW();
+    const G={ broom:bwMerge([cyl(0,0,0,0.42,0.42,34,0xb08850), box(0,-18.6,0,8,4.4,2.2,old?0xd8b868:0x3a6ab0), box(0,-15.9,0,5,1.4,1.8,0x5a3a24)]), cone:bwMerge([cyl(0,0,0,1.25,0.25,4.6,0xd8a458), {g:new T.SphereGeometry(1.55,8,6), m:bwM(0,3.1,0,1), c:0xf6ead0}]),
+      cam:old ? bwMerge([box(0,0,0.4,5,4,2.6,0x241c1c), box(0,0,2.6,3,3,2.4,0x3a2a24), cyl(0,0,4.2,0.9,0.9,0.8,0xc8ccd0,Math.PI/2)]) : bwMerge([box(0,0,0.4,5.6,3.4,2,0x1c1c22), cyl(0,0,2.2,1.4,1.4,2.2,0x2c2c34,Math.PI/2), box(-1.6,2.2,0.4,1.8,1,1.4,0x3a3a44)]),
+      paper:bwMerge([box(-5.6,0,0.4,11.4,15,0.16,0xece6d6,0,0.16), box(5.6,0,0.4,11.4,15,0.16,0xece6d6,0,-0.16), box(-5.6,5.6,0.56,9.6,2.2,0.1,0x2a2628,0,0.16), box(5.6,3.4,0.56,8.8,5,0.1,0x9a948a,0,-0.16), box(-5.6,-1.6,0.56,9.6,9,0.1,0xc4beb0,0,0.16)]) };
+    WK.prop={}; for(const k in G) WK.prop[k]={B:batch(G[k], far(WK_N), {key:'hand'+k, noCull:true, noChunk:true}), n:0, M:new T.Matrix4()}; WK.m1=new T.Matrix4(); WK.near.length=0; WK.nT=0; }
+  const _we=new T.Euler(0,0,0,'YXZ'), _wq=new T.Quaternion(), _wv=new T.Vector3(), _ws=new T.Vector3();
+  function walkProps(dt){ const K=WK; if(!K.prop) return; const e=camera.matrixWorld.elements, cx=e[12], cz=e[14];
+    if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.pose===0 && !(q.L>0.5) && !q.wk ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
+    const used={}; for(const [q,k] of K.near){ if(q.away || q.act && q.act.id && W.t<q.act.t1+0.6 || q.wk) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
+      if(k==='paper'){ g=0.74; if(q.pose===2){ y=q.sc*0+11.6; z=9.4; rx=-0.16; y+=2.05; } else { y=29.6; z=9.6; rx=-0.3; } }
+      else if(k==='cam'){ g=0.74; y=35.4; z=7.9; }
+      else if(k==='broom'){ const a=Math.sin(t*2.7+h*20); y=21.2; z=8.6+1.4*a; rx=-0.16-0.12*a; rz=0.06; }
+      else { const b=sm(0.55,0.8,Math.sin(t*0.9+h*30)); x=WK_RIGHT*lerp(3.6,1.4,b); y=lerp(27.4,33.0,b); z=lerp(8.6,6.3,b); rx=lerp(0.1,-0.5,b); }
+      const c=Math.cos(q.hd), n=Math.sin(q.hd); _wv.set(q.x+(x*c+z*n)*s, q.y+y*s, q.z+(-x*n+z*c)*s); K.m1.compose(_wv,_wq.setFromEuler(_we.set(rx,q.hd+ry,rz)),_ws.set(s*g,s*g,s*g)); walkPropPut(P,i,K.m1); }
+    for(const k in K.prop){ const P=K.prop[k], n=used[k]||0; if(P.n===n) continue; for(let i=n;i<P.n;i++){ K.m1.makeTranslation(0,-900,0); walkPropPut(P,i,K.m1); } P.n=n; } }
+  const WK_RIGHT=-1;
+  function walkPropPut(P, i, M){ const seen=new Set(); for(const m of [P.B.m,P.B.h,...(P.B.all||[])]) if(m && m.isInstancedMesh && !seen.has(m.instanceMatrix)){ seen.add(m.instanceMatrix); m.setMatrixAt(i,M); m.instanceMatrix.needsUpdate=true; } }
+  function buildWalks(){ buildDoors(); walkPropsBuild(); WK.rec=null; WK.on.length=0; }
+  const acWalks={ get status(){ const n={}; for(const q of WK.on) n[q.wk.what]=(n[q.wk.what]||0)+1; return {on:WK.on.length, now:n, did:WK.did, doors:(W.doors||[]).length, seats:WK.seat.length, doing:W.stats.doing}; } };
   // ---------- THE PIGEONS OF THE BOARDS, AND THE TALK OF THE OTHER BIRDS ----------
   // Flocks of ordinary pigeons, by the benches, on the piers and at the feet of the avenues. They walk with their heads held
   // still and then thrown forward, peck at what is there, turn to look, give way to people's feet, and go up in a cloud with a
@@ -146401,6 +146598,7 @@ const acNoise=(()=>{
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29(); else if(TODAY()) buildWinter();
+    buildWalks();   // (shop doors, and what people hold: g_walks.js)
     roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
@@ -146474,7 +146672,7 @@ const acNoise=(()=>{
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); walksTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
