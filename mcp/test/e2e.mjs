@@ -1564,6 +1564,50 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+await check('Sledge Ruckus re-forged: the goggles, up on the grid, slam down for a boost and go back up; the trap jaw opens with his own; the collar lies down for a look back; the dust follows him; ?sledge=0 is the racer he was, the same size on the road', async () => {
+  const rivals = ['vinnyCorvo', 'bead', 'desi', 'tonyGuido', 'rastaDragon'], setup = { course: 'Seraphina', character: 'sledge', seed: 3, rivals };
+  json(await call('race_setup', setup));
+  try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+  const node = async (name, page) => json(await call('scene_graph', { root: name, depth: 0, ...(page ? { page } : {}) })).root;
+  for (const k of ['sdg-goggles', 'sdg-jaw', 'sdg-collar', 'sdg-dust']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  for (const k of ['stare', 'goggles']) assert.ok(json(await call('race_pose')).expressions.includes(k), 'his own pose ' + k);
+  const down = async () => ((await node('sdg-state')).position || [0, 0])[1], seen = async (k) => (await node(k)).visible !== false;
+  assert.ok(await down() < 0.2, 'on the grid the goggles are up: ' + await down());
+  json(await call('race_drive', { seconds: 0.5 })); assert.ok(await down() > 0.8, 'the lights go and they slam down: ' + await down());
+  json(await call('race_drive', { seconds: 4 })); assert.ok(await seen('sdg-dust'), 'at speed he drags the dust along');
+  // a boost, wherever he is: down again while it burns, his mouth and the trap open together, and up once it is spent
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 }));   // (out ahead of the field: a hit would knock them crooked, and he keeps them so while he is sooty)
+  for (let i = 0; i < 40 && await down() > 0.05; i++) json(await call('race_drive', { seconds: 0.4 }));
+  assert.ok(await down() < 0.1, 'then back up on his brow: ' + await down());
+  json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 0.8 }));
+  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.5 }));
+  assert.ok(await down() > 0.85, 'a boost: they slam down over his eyes: ' + await down());
+  const open = ((await node('sdg-jaw')).rotation || [0])[0]; assert.ok(open > 0.08, 'and the trap opens with his grin: ' + open);
+  for (let i = 0; i < 40 && await down() > 0.05; i++) json(await call('race_drive', { seconds: 0.4 }));
+  json(await call('race_pose', { expression: 'back', hold: 3 })); json(await call('race_drive', { seconds: 1 }));
+  const col = ((await node('sdg-state')).position || [0])[0]; assert.ok(col > 0.9, 'a look back: the collar lies down out of its way: ' + col);
+  json(await call('race_pose', {}));
+  // the switch: the same grid to the last place (his size on the road is what it was), and none of the new gear on him
+  json(await call('race_setup', setup));
+  try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+  const on = json(await call('race_state')), { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const br = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const pg = json(await call('scene_pages')), had = new Set(pg.pages.map(p => p.page)), tab = await br.newPage({ viewport: { width: 640, height: 400 } });
+    await tab.goto(`http://localhost:${pg.port}/index.html?mcp=${pg.port}&sledge=0`, { waitUntil: 'load', timeout: 180000 });
+    let page = null;
+    for (let k = 0; k < 180 && !page; k++) { const n = json(await call('scene_pages')).pages.find(p => !had.has(p.page)); if (n) page = n.page; else await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(page, 'the ?sledge=0 page connects');
+    json(await call('race_setup', { page, ...setup })); json(await call('race_start', { page }));
+    assert.equal((await node('sdg-hubcap', page)).name, 'sdg-hubcap', '?sledge=0: he is there');
+    assert.equal((await callRaw('scene_graph', { page, root: 'sdg-jaw', depth: 0 })).isError, true, '?sledge=0: without the trap');
+    const off = json(await call('race_state', { page })), at = (s) => JSON.stringify(s.standings.map(r => [r.name, r.x, r.z]));
+    assert.equal(at(off), at(on), 'the grid stands the same either way');
+    assert.equal(json(await call('page_logs', { page, level: 'error' })).entries.length, 0, 'no page errors with ?sledge=0');
+  } finally { await br.close(); }
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+});
+
 await check('Vinny Corvo can fly alongside Tony Gabbiano with independent bird rigs', async () => {
   const rivals = ['tonyGull', 'kingJr', 'chadJr', 'rastaJr', 'tonyGuido'];
   json(await call('race_setup', { course: 'Victoria', character: 'vinnyCorvo', seed: 3, rivals }));
