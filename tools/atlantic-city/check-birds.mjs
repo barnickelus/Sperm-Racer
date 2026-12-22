@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {birdLines, tables, forms} from './bird-lines.mjs';
 import {threadLines, threads} from './thread-lines.mjs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8'), page=read('../../atlantic-city.html'), table=JSON.parse(read('../../ac-voices/cast-v2.json'));
-for(const f of ['g_fresh.js','g_birds_lines.js','g_birds.js','g_threads_lines.js']) assert(page.includes(read(f).trim()),'Rebuild after editing '+f);
+for(const f of ['g_fresh.js','g_birds_lines.js','g_tour_lines.js','g_birds.js','g_threads_lines.js']) assert(page.includes(read(f).trim()),'Rebuild after editing '+f);
 const rules=[], rule=(s,ok,why)=>{ rules.push(s); assert(ok,'Broken rule: '+s+(why ? '\n  '+why : '')); };
 const T=tables(), L=birdLines(), P=threadLines(), miss=l=>l.filter(x=>!table[x.bank] || !table[x.bank][x.text]);
 rule('Every line either bird can say has a recording in his own voice.', !miss(L).length, miss(L).slice(0,4).map(x=>x.bank+': '+x.text).join(' / '));
@@ -19,7 +19,14 @@ rule('No line of theirs is longer than four lines of a bubble: 112 letters.', L.
 { const thin=[]; for(const k of ['G','V']) for(let e=1;e<=9;e++) for(const sx of ['m','f']){ const n=T.READ[k][e].filter(r=>{ const i=r.indexOf('|'), t=i<0?[]:r.slice(0,i).split(','); return !t.length && forms(r).length; }).length; if(n<8) thin.push(k+e+' '+n); }
   rule('Each bird has at least eight things to say of a person of any nature, in any year.', !thin.length, thin.join(' ')); }
 { const at=new Set('calm roll big wild gale swell srf rn fog hot wnd cold storm nice snow sng'.split(' ')); rule('What they say of the weather and the surf is tagged with weather and surf there is.', T.BANTER_WX.every(b=>b.at.every(t=>at.has(t)))); }
-{ const ids=[...T.BANTER_WX,...T.BANTER_ANY,...T.BANTER,...T.BANTER_29,...T.BANTER_89].map(b=>b.id).filter(Boolean); rule('No two exchanges go by one name.', new Set(ids).size===ids.length, ids.filter((x,i)=>ids.indexOf(x)!==i).join(' ')); }
+{ const ids=[...T.BANTER_WX,...T.BANTER_ANY,...T.BANTER,...T.BANTER_29,...T.BANTER_89,...Object.values(T.LIFE).flat(),...T.NEWS_89,...T.PLACES].map(b=>b.id).filter(Boolean); rule('No two exchanges go by one name.', new Set(ids).size===ids.length, ids.filter((x,i)=>ids.indexOf(x)!==i).join(' ')); }
+// their own story, the news of the summer and the places (g_tour_lines.js)
+{ const last=[...Object.values(T.LIFE).flat(),...T.PLACES].map(h=>h.L[h.L.length-1][1]); rule('No two chapters or places end on the same words (by its last words a chapter is known to have been told).', new Set(last).size===last.length, last.filter((x,i)=>last.indexOf(x)!==i).join(' / '));
+  const day=d=>/^(0[78])-(0[1-9]|[12]\d|3[01])$/.test(d), bad=T.NEWS_89.filter(b=>b.on && !(day(b.on.slice(0,5)) && day(b.on.slice(6)) && b.on[5]===' ' && b.on.length===11 && b.on.slice(0,5)<=b.on.slice(6))); rule('News is dated within the summer it belongs to: 1 July to 31 August.', !bad.length, bad.map(b=>b.id+' '+b.on).join(' / '));
+  const map=read('g6_mapdata.js'), lost=T.PLACES.filter(p=>!(p.st ? map.includes(p.st) : p.at || p.here) || !/^(27|29|89|nw)/.test(p.y)); rule('Every place they point at is on the map, and in a year.', !lost.length, lost.map(p=>p.id).join(' '));
+  // (the steward, 2026-12-22: "Monopoly game by name if legally allowed". To speak of a thing by its name is; to look like it, or as if its makers had a hand in this, is not)
+  let rest=page; for(const x of L) if(/monopoly/i.test(x.text)) rest=rest.split(x.text).join(''); const left=rest.match(/.{0,60}monopoly.{0,60}/i);
+  rule('The board game with the town on it is named in the birds’ talk and nowhere else on the page: no sign, no title.', !left, left && left[0]); }
 // neither the birds nor the people name a business, an office-holder or a racketeer, or quote a later work's catchwords
 { const no=/\b(trump|capone|nucky|luciano|rockefeller|hoover|coolidge|reagan|bush|obama|biden|google|apple|facebook|instagram|tiktok|uber|amazon|netflix|iphone|walkman|nintendo|coca|pepsi|ford|chevy|buick|snooki|situation\b.*\bshore|gtl|traymore|marlborough|caesars|bally|harrah|borgata|tropicana|resorts international|mcdonald|starbucks|wawa)\b/i, bad=[...L,...P].filter(x=>no.test(x.text));
   rule('Nothing they say names a business, an office-holder or a racketeer.', !bad.length, bad.slice(0,4).map(x=>x.text).join(' / ')); }

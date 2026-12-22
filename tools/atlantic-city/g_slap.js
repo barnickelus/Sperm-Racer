@@ -17,18 +17,39 @@
   const slapVol=B=>B===me() ? 1 : clamp(1-Math.hypot(B.r.x-me().r.x,B.r.z-me().r.z)/500,0,1)*0.6;
 
   // ---- the pictures: a print in the wall, a flash at the blow, and what goes round his head ----
-  function slapPrintTex(gull){ return tex('slap:'+(gull?'g':'v'), 256, 192, (g,w,h)=>{ g.clearRect(0,0,w,h); g.translate(w/2,h/2+6);
-      // (cracks, then the shape: head up, the wings out, the feet, and what he wears on his head)
-      g.strokeStyle='rgba(20,16,22,.62)'; g.lineCap='round'; let sd=gull?7:19; const rn=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
-      for(let i=0;i<15;i++){ const a=i/15*6.283+rn()*0.3; let x=Math.cos(a)*42, y=Math.sin(a)*34; g.lineWidth=2.6; g.beginPath(); g.moveTo(x,y); for(let k=0;k<3;k++){ x+=Math.cos(a+(rn()-0.5)*1.3)*(10+15*rn()); y+=Math.sin(a+(rn()-0.5)*1.3)*(8+11*rn()); g.lineTo(x,y); } g.stroke(); }
-      g.fillStyle='rgba(28,22,30,.74)'; g.beginPath(); g.ellipse(0,8,21,31,0,0,6.283); g.fill(); g.beginPath(); g.ellipse(0,-32,17,18,0,0,6.283); g.fill();
-      for(const s of [-1,1]){ g.beginPath(); g.moveTo(s*10,-14); g.quadraticCurveTo(s*50,-46,s*98,-30); for(let k=0;k<5;k++){ const u=k/5; g.quadraticCurveTo(s*(99-u*62),-13+u*20,s*(86-u*66),-12+u*28); } g.lineTo(s*10,14); g.closePath(); g.fill();
-        g.lineWidth=5; g.strokeStyle='rgba(28,22,30,.74)'; g.beginPath(); g.moveTo(s*8,36); g.lineTo(s*13,52); for(const d of [-7,0,7]){ g.moveTo(s*13,52); g.lineTo(s*13+d,62); } g.stroke(); }
-      g.beginPath(); if(gull){ g.moveTo(-15,-42); g.quadraticCurveTo(-8,-68,14,-60); g.quadraticCurveTo(24,-54,15,-40); } else { for(const d of [-9,0,9]){ g.moveTo(d-5,-44); g.lineTo(d*1.7,-66); g.lineTo(d+5,-44); } } g.fill();
-      g.fillStyle='rgba(28,22,30,.6)'; g.beginPath(); g.moveTo(-10,24); g.lineTo(0,44); g.lineTo(10,24); g.fill(); }, {clamp:true}); }
-  function slapPrint(x, y, z, nx, nz, gull){ const L=SLAP.prints; let p=L.length<3 ? null : L.sort((a,b)=>a.t-b.t)[0];
-    if(!p || p.m.parent!==W.root){ if(p) L.splice(L.indexOf(p),1); const m=new T.Mesh(new T.PlaneGeometry(1,1), new T.MeshBasicMaterial({transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4, side:T.DoubleSide})); m.renderOrder=3; add(m); p={m, t:0}; L.push(p); }
-    p.m.material.map=slapPrintTex(gull); p.m.material.needsUpdate=true; p.t=W.t; p.m.position.set(x+nx*2.6, y, z+nz*2.6); p.m.rotation.y=Math.atan2(nx,nz); p.m.scale.set(46,34.5,1); p.m.material.opacity=1; p.m.visible=true; }
+  // THE MARK is his own outline, taken from the bird himself as he hangs there (head up, wings open; 256 to 40 units), pressed a little
+  // way into the wall: one even shade, a fine drawn line round it, dark under its upper edge and light along its lower, a few short cracks.
+  const SLAP_OUT={ g:'127,70 130,71 133,75 137,83 138,90 143,93 148,99 154,110 156,119 156,130 152,147 154,150 170,153 194,160 199,160 211,167 215,170 220,176 222,181 220,182 218,180 218,183 216,184 212,180 212,183 210,184 207,179 205,181 203,179 194,167 192,169 187,169 178,173 174,173 168,176 165,176 161,174 157,175 153,184 152,187 148,189 147,193 146,196 142,202 143,204 141,208 148,212 151,215 151,217 147,220 149,223 149,227 147,228 142,227 143,232 142,235 140,236 136,235 133,231 132,237 129,240 125,237 123,231 121,235 116,236 114,233 115,228 112,229 108,228 107,224 109,221 106,219 105,217 106,214 108,212 115,209 113,205 114,201 110,197 109,193 105,185 105,176 108,169 113,160 111,160 108,162 101,173 99,175 95,174 91,176 88,176 82,173 78,173 68,169 63,169 62,167 51,180 48,180 46,183 44,183 43,181 40,185 38,184 38,180 36,183 34,182 34,180 36,174 41,169 57,160 62,160 86,153 106,150 102,139 100,130 100,125 104,108 109,99 113,94 102,94 101,93 103,91 117,90 121,77 124,72',
+    v:'128,67 132,69 136,75 139,83 141,93 148,100 152,107 155,115 156,121 155,132 154,137 150,149 199,148 201,147 201,145 203,144 214,143 223,144 230,146 235,148 235,150 233,151 220,150 226,153 230,156 236,164 235,165 233,165 226,160 219,158 224,164 229,175 228,176 227,176 218,167 212,163 216,174 216,176 215,176 211,174 200,158 190,165 186,167 181,171 178,172 169,171 164,173 161,172 149,162 151,171 151,185 147,194 146,198 141,204 150,206 155,209 156,212 156,213 154,215 149,216 155,222 155,226 154,227 150,228 143,225 146,233 145,237 143,239 139,238 133,230 132,232 130,240 126,243 122,239 121,229 115,236 110,237 108,236 107,232 112,223 103,226 99,224 100,219 106,214 101,212 99,210 99,208 102,205 104,204 114,203 110,198 109,194 105,187 103,174 97,179 91,189 90,190 88,188 88,184 91,173 89,173 87,171 79,172 76,172 69,166 65,165 55,158 42,175 40,174 40,172 43,163 32,174 30,172 32,167 38,158 34,159 30,164 29,164 28,162 31,156 35,152 39,150 33,151 31,150 31,148 35,144 39,143 44,143 54,144 55,145 55,147 56,148 100,149 102,138 100,127 102,115 107,103 113,95 109,95 108,94 108,92 111,90 116,88 118,81 121,74 125,69' };
+  function slapPrintTex(gull){ return tex('slap2:'+(gull?'g':'v'), 512, 512, (g,w,h)=>{ g.clearRect(0,0,w,h); g.save(); g.scale(2,2); g.lineJoin=g.lineCap='round';
+      const P=SLAP_OUT[gull?'g':'v'].split(' ').map(q=>q.split(',').map(Number)), n=P.length, path=()=>{ g.beginPath(); for(let i=0;i<=n;i++){ const q=P[i%n], e=P[(i+1)%n], mx=(q[0]+e[0])/2, my=(q[1]+e[1])/2; if(!i) g.moveTo(mx,my); else g.quadraticCurveTo(q[0],q[1],mx,my); } g.closePath(); };
+      let sd=gull?7:19; const rn=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+      // (the cracks: from the edge outward, thin and thinner, one or two of them forked)
+      const crack=(x,y,a,L,lw)=>{ for(let k=0;k<3;k++){ const b=a+(rn()-0.5)*1.1, l=L*(0.5-0.11*k)*(0.8+0.4*rn()), u=x+Math.cos(b)*l, v=y+Math.sin(b)*l; g.lineWidth=lw*(1-0.28*k); g.strokeStyle='rgba(22,18,26,.62)'; g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); g.stroke(); if(k===0 && L>17) crack(u,v,a+(rn()<0.5?-0.9:0.9),L*0.42,lw*0.6); x=u; y=v; } };
+      for(const a0 of [0.35,1.15,2.1,2.85,3.75,4.3,5.25,5.85]){ const a=a0+(rn()-0.5)*0.25, dx=Math.cos(a), dy=Math.sin(a); let far=0, q=[128,148]; for(const c of P){ const d=(c[0]-128)*dx+(c[1]-148)*dy, o=Math.abs((c[0]-128)*dy-(c[1]-148)*dx); if(o<9 && d>far){ far=d; q=c; } } crack(q[0],q[1],a,12+11*rn(),1.5); }
+      path(); g.fillStyle='rgba(38,30,42,.34)'; g.fill();
+      g.save(); path(); g.clip(); g.translate(0,3.4); g.lineWidth=7; g.strokeStyle='rgba(24,18,30,.34)'; path(); g.stroke(); g.restore();   // (the shade under the upper edge)
+      g.save(); path(); g.rect(0,0,256,256); g.clip('evenodd'); g.translate(0,1.9); g.lineWidth=1.7; g.strokeStyle='rgba(255,250,238,.6)'; path(); g.stroke(); g.restore();   // (the light on the lower lip)
+      path(); g.lineWidth=1.5; g.strokeStyle='rgba(22,18,26,.86)'; g.stroke();
+      g.fillStyle='rgba(22,18,26,.55)'; for(let i=0;i<9;i++){ const a=rn()*6.283, d=70+34*rn(); g.beginPath(); g.arc(128+Math.cos(a)*d,150+Math.sin(a)*d*0.8,0.7+0.8*rn(),0,6.283); g.fill(); }
+      g.restore(); }, {clamp:true}); }
+  // WHAT IS REALLY THERE. The map of heights is coarse (squares of 12): by a corner, an awning or a sign it says wall where there is
+  // air. So at the blow the models themselves are asked: thirteen feelers go straight at the wall over the size of the mark and a little more. Back come
+  // how far out from (x,z) the face is under his chest (null: nothing solid there), and whether it is one flat face under all of him
+  // (all of one model, and above the shop windows).
+  const SLAP_FEEL=[[0,0],[4,0],[-4,0],[0,5],[0,-5],[19,2],[-19,2],[12,12],[-12,12],[12,-13],[-12,-13],[0,17],[0,-17]], SLAP_NOT=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn)|ink$/;
+  function slapFace(x, y, z, ex, ez){ let now=null; const tx=-ez, tz=ex, IN_=-20, OUT=32, D=SLAP_FEEL.map(()=>-1e9), WHO=[], m4=new T.Matrix4(), it=new T.Matrix4(), c=new T.Vector3(), V=[0,0,0,0,0,0,0,0,0], R=44;
+    const tri=()=>{ let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,d0=1e9,d1=-1e9; const Q=[]; for(let i=0;i<9;i+=3){ const a=V[i]-x, b=V[i+1]-y, e=V[i+2]-z, u=a*tx+e*tz, d=a*ex+e*ez; Q.push(u,b,d); if(u<u0)u0=u; if(u>u1)u1=u; if(b<v0)v0=b; if(b>v1)v1=b; if(d<d0)d0=d; if(d>d1)d1=d; } if(u1<-19||u0>19||v1<-17||v0>17||d1<IN_||d0>OUT) return;
+      const den=(Q[4]-Q[7])*(Q[0]-Q[6])+(Q[6]-Q[3])*(Q[1]-Q[7]); if(Math.abs(den)<1e-6) return; for(let i=0;i<13;i++){ const [u,v]=SLAP_FEEL[i], a=((Q[4]-Q[7])*(u-Q[6])+(Q[6]-Q[3])*(v-Q[7]))/den, b=((Q[7]-Q[1])*(u-Q[6])+(Q[0]-Q[6])*(v-Q[7]))/den, k=1-a-b; if(a<-1e-4||b<-1e-4||k<-1e-4) continue; const d=a*Q[2]+b*Q[5]+k*Q[8]; if(d>D[i] && d<OUT && d>IN_){ D[i]=d; WHO[i]=now; } } };
+    const model=(geo,M)=>{ const e=M.elements, bs=geo.boundingSphere||(geo.computeBoundingSphere(),geo.boundingSphere); c.copy(bs.center).applyMatrix4(M); if(Math.hypot(c.x-x,c.y-y,c.z-z)>bs.radius*M.getMaxScaleOnAxis()+R) return; const p=geo.attributes.position, a=p.array, st=p.isInterleavedBufferAttribute?0:p.itemSize, I=geo.index&&geo.index.array, n=I?I.length:p.count; if(!st) return;
+      // (only what comes near him is worked out: first across and up, in the model's own numbers)
+      for(let i=0;i<n;i+=3){ let far=0; for(let k=0;k<3;k++){ const j=(I?I[i+k]:i+k)*st, X=a[j], Y=a[j+1], Z=a[j+2], q=k*3; V[q]=e[0]*X+e[4]*Y+e[8]*Z+e[12]; V[q+1]=e[1]*X+e[5]*Y+e[9]*Z+e[13]; V[q+2]=e[2]*X+e[6]*Y+e[10]*Z+e[14]; } if(V[1]>y+R&&V[4]>y+R&&V[7]>y+R || V[1]<y-R&&V[4]<y-R&&V[7]<y-R || V[0]>x+R&&V[3]>x+R&&V[6]>x+R || V[0]<x-R&&V[3]<x-R&&V[6]<x-R || V[2]>z+R&&V[5]>z+R&&V[8]>z+R || V[2]<z-R&&V[5]<z-R&&V[8]<z-R) continue; tri(); } };
+    const walk=o=>{ if(!o.visible || ROOM_OUT.test(o.name) && !/^acw-town/.test(o.name)) return; if(o.isMesh && !o.geometry.isInstancedBufferGeometry && o.geometry.attributes.position && !SLAP_NOT.test(o.name) && !o.material.transparent){ now=o; if(o.isInstancedMesh){ for(let i=0;i<o.count;i++) model(o.geometry, m4.multiplyMatrices(o.matrixWorld, it.fromArray(o.instanceMatrix.array,i*16))); } else model(o.geometry,o.matrixWorld); } for(const k of o.children) walk(k); };
+    const bs=new Set(W.birds.map(b=>b.o)); for(const o of W.root.children) if(!bs.has(o)) walk(o);
+    if(D[0]<-1e8 || D.slice(0,5).filter(d=>Math.abs(d-D[0])<1.5).length<4) return null; return {d:D[0], flat:Math.max(...D)-Math.min(...D)<0.6 && WHO.every(o=>o===WHO[0]) && !(WHO[0].name==='win' && y<groundAt(x+ex*34,z+ez*34)+66), D}; }
+  function slapPrint(x, y, z, nx, nz, gull){ let p=SLAP.prints[0];   // (one at a time)
+    if(!p || p.m.parent!==W.root){ const m=new T.Mesh(new T.PlaneGeometry(40,40), new T.MeshBasicMaterial({transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4})); m.renderOrder=3; m.name='slapmark'; add(m); p={m, t:0}; SLAP.prints=[p]; }
+    p.m.material.map=slapPrintTex(gull); p.m.material.needsUpdate=true; p.t=W.t; p.m.position.set(x+nx*0.5, y, z+nz*0.5); p.m.rotation.y=Math.atan2(nx,nz); p.m.material.opacity=1; p.m.visible=true; }
   function slapFlash(x, y, z, s){ let f=SLAP.flash; if(!f || f.parent!==W.root){ const t=tex('slapflash',128,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.translate(64,64); const star=(R,r,n,c)=>{ g.beginPath(); for(let i=0;i<n*2;i++){ const a=i/n*Math.PI, q=i%2 ? r : R*(i%4 ? 0.8 : 1); g.lineTo(Math.cos(a)*q, Math.sin(a)*q); } g.closePath(); g.fillStyle=c; g.fill(); };
         star(62,30,9,'#141016'); star(56,27,9,'#f0c040'); star(38,17,9,'#fff8e0'); }, {clamp:true}); f=SLAP.flash=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); f.renderOrder=17; add(f); }
     f.position.set(x,y,z); f.userData.t=W.t; f.userData.s=s*0.8; f.visible=true; }
@@ -48,14 +69,18 @@
 
   // the top of the awning over (x,z), or -1e9: cloth on a frame, with some spring in it
   function slapAwning(x, z){ for(const a of W.awns||[]) if(x>a.x0 && x<a.x1){ const o=(z-a.z)*a.f; if(o>-6 && o<a.d) return a.y-Math.max(0,o)*a.k; } return -1e9; }
-  // ---- INTO A WALL (f_birds: at more than a walk's pace) ----
-  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<118) return false; const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundAt(x,z)>feet+16;
+  // ---- INTO A WALL (f_birds). Only when he was really going (faster than he cruises: leaning forward, or in a dive) and nearly head on,
+  // into something solid; and not again for a while. Everything less is the soft bump of old: feathers, and he turns away. ----
+  const SLAP_V=205, SLAP_REST=28;
+  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<SLAP_V || W.t<(B.wallT||0)) return false; const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundAt(x,z)>feet+16;
     let lo=0, hi=Math.max(2, Math.hypot(nx-r.x, nz-r.z)); for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(blk(r.x+sx*m, r.z+cz*m)) hi=m; else lo=m; } const hx=r.x+sx*lo, hz=r.z+cz*lo;
     // which way the wall faces: along x or along z (the town is square to the shore), whichever way alone is open
     const ax=blk(hx+Math.sign(sx||1)*3, hz), az=blk(hx, hz+Math.sign(cz||1)*3); let ex, ez; if(ax && !az){ ex=-Math.sign(sx||1); ez=0; } else if(az && !ax){ ex=0; ez=-Math.sign(cz||1); } else if(Math.abs(sx)>Math.abs(cz)){ ex=-Math.sign(sx); ez=0; } else { ex=0; ez=-Math.sign(cz); }
-    const tx=-ez, tz=ex, wide=blk(hx-ex*4+tx*13, hz-ez*4+tz*13) && blk(hx-ex*4-tx*13, hz-ez*4-tz*13), top=groundAt(hx-ex*4, hz-ez*4), low=top-feet<26;
-    slapStart(B, 'wall', {n:[ex,ez], wide:wide && !low, x:hx+ex*6.4, z:hz+ez*6.4, y:Math.min(r.y, top-10), v:B.v}); { const a=slapAwning(B.slap.x, B.slap.z); if(B.slap.y<a+12 && B.slap.y>a-24) B.slap.y=a+13; } r.x=B.slap.x; r.z=B.slap.z; r.y=B.slap.y; r.head=Math.atan2(-ex,-ez); B.mode='air';
-    sfxSplat(slapVol(B)); burst(hx+ex*4, r.y+8, hz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide && !low) slapPrint(hx, r.y+8, hz, ex, ez, B.gull); slapFlash(hx+ex*9, r.y+9, hz+ez*9, 46); if(B===me()) W.cam.jolt=1;
+    if(-(sx*ex+cz*ez)<0.72) return false;   // (a glancing blow)
+    const top=groundAt(hx-ex*4, hz-ez*4), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
+    const F=slapFace(hx, y+7, hz, ex, ez); if(!F) return false; const wide=F.flat && !low, at=F.d+6.4, out=Math.max(6.4,at);   // (at: flat against the real face; out: clear of the coarse one, where he comes away)
+    slapStart(B, 'wall', {n:[ex,ez], wide, at:[hx+ex*at,hz+ez*at], out:[hx+ex*out,hz+ez*out], y, v:B.v}); B.wallT=W.t+SLAP_REST; r.x=B.slap.at[0]; r.z=B.slap.at[1]; r.y=y; r.head=Math.atan2(-ex,-ez); B.mode='air';
+    const fx=hx+ex*F.d, fz=hz+ez*F.d; sfxSplat(slapVol(B)); burst(fx+ex*4, r.y+8, fz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide) slapPrint(fx, r.y+7, fz, ex, ez, B.gull); slapFlash(fx+ex*9, r.y+9, fz+ez*9, 46); if(B===me()) W.cam.jolt=1;
     slapSeen(B, 1.0); birdEvent('wall', {who:B, delay:B.slap.wide?1.7:1.1}); return true; }
   // ---- DOWN TOO HARD: true if it was, and is being seen to (else he lands as he always did) ----
   function slapGround(B, g, kind, I){ if(slapOff() || B.landing || W.t<(B.noSlapT||0)) return false; const vy=B.vy, dive=B.r.stoop===1 || (I && I.dive); if(vy>-95 || kind==='rail' || kind==='lamp') return false;
@@ -71,12 +96,12 @@
   // along the ground, as long as it is level and open
   function slapSlide(B, d){ const r=B.r, x=r.x+Math.sin(B.slap.hd)*d, z=r.z+Math.cos(B.slap.hd)*d, g=groundAt(x,z); if(Math.abs(g-B.g)>7){ B.slap.v=0; return; } r.x=x; r.z=z; B.g=g; B.gk=groundKind(x,z); }
   function slapStep(B, I, dt){ const S=B.slap, r=B.r; S.t+=dt; const t=S.t, cut=I && I.flapPress && t>0.45; r.spinT=0.5; r.surfY=groundAt(r.x,r.z);
-    if(S.k==='wall'){ const [ex,ez]=S.n, H=Math.atan2(-ex,-ez), aw=slapAwning(r.x,r.z), over=!S.aw && r.y>aw, floor=Math.max(over ? aw : -1e9, groundAt(r.x+ex*5,r.z+ez*5))+HOVER_H; S.hd=Math.atan2(ex,ez);
-      if(cut){ r.x+=ex*8; r.z+=ez*8; return slapFly(B, wrapA(S.hd+S.side*0.5), 95, 70); }
-      const stick=S.wide ? 0.62 : 0.3, slide=S.wide ? 0.95 : 0.3; slapAir(B, true, true); B.mode='air'; r.head=H;
+    if(S.k==='wall'){ const [ex,ez]=S.n, H=Math.atan2(-ex,-ez), OX=S.f?r.x:S.out[0], OZ=S.f?r.z:S.out[1], aw=slapAwning(OX,OZ), over=!S.aw && r.y>aw, floor=Math.max(over ? aw : -1e9, groundAt(OX+ex*5,OZ+ez*5))+HOVER_H; S.hd=Math.atan2(ex,ez);
+      if(cut){ if(!S.f){ r.x=S.out[0]; r.z=S.out[1]; } r.x+=ex*8; r.z+=ez*8; return slapFly(B, wrapA(S.hd+S.side*0.5), 95, 70); }
+      const stick=S.wide ? 0.62 : 0.3, slide=S.wide ? 0.95 : 0.3; slapAir(B, true, true); B.mode='air'; r.head=H; if(!S.f) r.spinT=0;   // (held flat with his wings wide open; once he falls they whirl)
       if(t<stick){ const w=Math.exp(-t*9)*Math.sin(t*46); S.px=-Math.PI/2; S.sx=1.16+0.1*w; S.sy=0.34-0.08*w; S.sz=1.12+0.1*w; S.ry=0; return; }
-      if(t<stick+slide && r.y>floor+3){ if(!S.sq){ S.sq=1; if(S.wide) sfxSqueak(slide, slapVol(B)); } const u=(t-stick)/slide; r.y=Math.max(floor, r.y-(8+70*u*u)*dt*1.4); S.px=-Math.PI/2; S.ry=S.side*0.55*u*u; S.sy=0.34+0.2*u; S.sx=1.16; S.sz=1.12+0.12*u; return; }
-      if(!S.f){ S.f=t; S.vy=10; const h=r.y-floor; if(h>40) sfxFall(clamp(Math.sqrt(h/150),0.3,1.1), slapVol(B)); } const f=t-S.f; S.vy-=330*dt; r.y+=S.vy*dt; const mv=(S.aw ? 78 : 26)*dt, bx=r.x+ex*mv, bz=r.z+ez*mv; if(groundAt(bx,bz)<r.y+10){ r.x=bx; r.z=bz; } slapAir(B, true, false);
+      if(t<stick+slide && r.y>floor+3){ if(!S.sq){ S.sq=1; if(S.wide) sfxSqueak(slide, slapVol(B)); } const u=(t-stick)/slide; r.x=S.at[0]+(S.out[0]-S.at[0])*u; r.z=S.at[1]+(S.out[1]-S.at[1])*u; r.y=Math.max(floor, r.y-(8+70*u*u)*dt*1.4); S.px=-Math.PI/2; S.ry=S.side*0.55*u*u; S.sy=0.34+0.2*u; S.sx=1.16; S.sz=1.12+0.12*u; return; }
+      if(!S.f){ S.f=t; S.vy=10; r.x=S.out[0]; r.z=S.out[1]; const h=r.y-floor; if(h>40) sfxFall(clamp(Math.sqrt(h/150),0.3,1.1), slapVol(B)); } const f=t-S.f; S.vy-=330*dt; r.y+=S.vy*dt; const mv=(S.aw ? 78 : 26)*dt, bx=r.x+ex*mv, bz=r.z+ez*mv; if(groundAt(bx,bz)<r.y+10){ r.x=bx; r.z=bz; } slapAir(B, true, false);
       if(over && !S.aw && r.y<=aw+HOVER_H){ S.aw=1; S.f=t; S.vy=128; r.y=aw+HOVER_H; S.sy=0.4; S.sx=S.sz=1.25; sfxBoing(0.9*slapVol(B), true); burst(r.x,r.y,r.z,0xfff4dc,8,30,0.4,3); return; }   // (onto the awning, and off it)
       S.px=-Math.PI/2-f*(S.aw ? 7.4 : 4.2); S.sx+=(1-S.sx)*Math.min(1,8*dt); S.sy+=(1-S.sy)*Math.min(1,8*dt); S.sz+=(1-S.sz)*Math.min(1,8*dt); S.ry=0;
       const g2=groundAt(r.x,r.z)+HOVER_H, h2=r.y-g2; if(f>0.75 && h2>70) return slapFly(B, wrapA(S.hd+S.side*0.4), 90, 40);   // (high up, he comes to himself on the way down)
