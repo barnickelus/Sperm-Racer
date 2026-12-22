@@ -124204,7 +124204,7 @@ const ACW=(function(){
     if(Y29()){ um.length=pole.length=blankets.length=tents.length=tentR.length=0; }   // (late October 1929: the summer's things put away; g4c_29)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
-      chairs.filter(q=>Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
+      chairs.filter(q=>(Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110) && !(TODAY() && q.z<392 && DUNES.some(d=>q.x>d[0]-10 && q.x<d[1]+10))), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
     for(let x=MAP.BW_X0+700; x<MAP.BW_X1-300; x+=880){ if(onPier(x,500)) continue; const sz=shoreZ(x), z=sz-150, y=sandY(x,z);
       stands.push({x, z, y}); W.guards.push([x,y,z]); boats.push({x:x+60, y:y, z:z+40, s:1, ry:0.2, c:BW.RED});
       if(!Y29()) for(const dx of [-170,170]) lines.push({x:x+dx, z0:sz-60, z1:sz+260}); }
@@ -124695,7 +124695,7 @@ const ACW=(function(){
     SIGN_ROWS.push({x, y:y0-9, z:z+0.5, w:104, h:17, ry:0, slot:signSlot('HOW HOT IS IT?',{bg:'#8a2a22',fg:'#f6eee0',font:'Anton'}), bulbs:0});
     hfBox(x-w/2-4,x+w/2+4,z-7,z+3,y0+h+36,2);
     W.therm={x, y:y0+h/2, z, F:null};
-    W.anim.push(()=>{ const F=CAL.now.F; W.therm.F=W.therm.F==null?F:W.therm.F+(F-W.therm.F)*0.02; u.value=f(W.therm.F); }); }
+    W.anim.push(()=>{ const F=CAL.now.F; W.therm.F=W.therm.F==null || Math.abs(F-W.therm.F)>6 ? F : W.therm.F+(F-W.therm.F)*0.02; u.value=f(W.therm.F); }); }
 
   // --- the painted roof board of 1929: a wide board of pasted sheets in a lattice frame, with a walk along its foot for the bill-posters
   //     and a price in a disc at each end (BRD-004, BRD-006: the real one sold a headache powder that July). The picture is the game's own.
@@ -124802,16 +124802,16 @@ const ACW=(function(){
   // --- 1989: the last summer of building at the Sultana (ARC-020: the real one's builder spent four hundred million dollars in fifteen
   //     months): a tower crane behind the domes, its arm going round with a load, and red lights on it at night
   function buildCrane(){
-    W.crane=null; if(!Y89()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1180, C=0xe8b820, S=[], w=11;
+    W.crane=null; if(!Y89()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1540, C=0xe8b820, S=[], w=11;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) S.push(bwStick([x+a*w,Y,z+b*w],[x+a*w,Y+H,z+b*w],3.2,C));
-    for(let k=0;k<24;k++){ const y0=Y+H*k/24, y1=Y+H*(k+1)/24, f=k%2?1:-1; for(const s of [-1,1]) S.push(bwStick([x-f*w,y0,z+s*w],[x+f*w,y1,z+s*w],1.8,C), bwStick([x+s*w,y0,z-f*w],[x+s*w,y1,z+f*w],1.8,C)); }
+    for(let k=0;k<30;k++){ const y0=Y+H*k/30, y1=Y+H*(k+1)/30, f=k%2?1:-1; for(const s of [-1,1]) S.push(bwStick([x-f*w,y0,z+s*w],[x+f*w,y1,z+s*w],1.8,C), bwStick([x+s*w,y0,z-f*w],[x+s*w,y1,z+f*w],1.8,C)); }
     batch(bwGeo('boxc'), S, {key:'crane'}); hfBox(x-w,x+w,z-w,z+w,Y+H,2);
     const J=[], j=(a,b,t)=>J.push(bwStick(a,b,t,C)); for(const s of [-1,1]) j([-170,0,s*8],[520,0,s*8],2.6); j([-20,24,0],[500,18,0],2.6); for(let k=0;k<20;k++){ const a=-10+k*26, f=k%2?1:-1; j([a,0,f*8],[a+13,22,0],1.5); j([a+13,22,0],[a+26,0,-f*8],1.5); } j([0,0,0],[0,86,0],6); j([0,86,0],[400,20,0],1.4); j([0,86,0],[-160,2,0],1.4);
     J.push({x:-150,y:-24,z:0,s:46,sy:34,sz:22,c:0x8a8a90}, {x:14,y:-20,z:14,s:22,sy:24,sz:18,c:0xf2ece0});
     const G=new T.Group(); G.name='acw-crane'; G.position.set(x,Y+H,z); add(G); batch(bwGeo('boxc'), J, {key:'crane', parent:G, noChunk:true});
     const hook=new T.Group(); G.add(hook); batch(bwGeo('boxc'), [bwStick([0,0,0],[0,-240,0],1.2,0x2a2a30), {x:0,y:-256,z:0,s:54,sy:7,sz:16,c:0xb86a4c}, {x:0,y:-248,z:0,s:46,sy:6,sz:14,c:0xc8785a}], {key:'crane', parent:hook, noChunk:true});
     const lamp=new T.Mesh(new T.SphereGeometry(7,10,8), mat({key:'cranelamp', cel:false, frag:'{ diffuseColor.rgb=vec3(1.0,0.08,0.05)*(0.4+3.0*smoothstep(0.3,0.7,uNight)*step(0.5,fract(uT*0.5))); }'})); lamp.position.set(0,92,0); G.add(lamp);
-    W.crane={x,z,y:Y+H,G}; W.anim.push(()=>{ const t=W.t*0.016; G.rotation.y=2.4+0.9*Math.sin(t)+0.25*Math.sin(t*2.3); hook.position.x=300+130*Math.sin(t*1.7+1); hook.rotation.z=0.03*Math.sin(W.t*0.9); }); }
+    W.crane={x,z,y:Y+H,G}; W.anim.push(()=>{ const t=W.t*0.016; G.rotation.y=0.1+0.75*Math.sin(t)+0.2*Math.sin(t*2.3); hook.position.x=300+130*Math.sin(t*1.7+1); hook.rotation.z=0.03*Math.sin(W.t*0.9); }); }
 
   // --- the lamps along the rail in 1989: tall plain grey steel, a long curved arm out over the walk (STR-026). The globes by the doors stay.
   const swanLamp=()=>{ const G1=0x8c9298, P=[]; P.push({g:new T.CylinderGeometry(4,5,5,8), m:bwM(0,2.5,0,1), c:G1}, {g:new T.CylinderGeometry(1.7,2.6,98,8), m:bwM(0,49,0,1), c:G1});
@@ -125385,7 +125385,7 @@ const ACW=(function(){
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
   `;
   const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
-    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet;
+    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
   `+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
     // that cross the town with the wind, about sixty metres from one to the next, so skirts and hair lift along the boards
@@ -125624,6 +125624,21 @@ const ACW=(function(){
     float bw=(shape.x>0.0 ? shape.x : 0.92+0.28*h2*h2)*(fem>0.5 ? 0.93 : 0.975);                                                                              // (stout or slight)
     // (shoulders slope, some more than others, and few men are as broad as a tailor draws them: nar, how far a man's come in)
     float nar=(1.0-fem)*(0.18+0.4*fract(h1*7.31)); shrug-=(0.16+0.3*fract(h1*5.17))*(1.0-0.35*fem)*step(0.001,shape.x)*(1.0-lie);
+    // SMALL THINGS, of no use to anybody, that make a crowd look alive. When a gust comes along the boards a good many put a
+    // hand to their hats, and take it down when it has gone by (the same gust that lifts the skirts, so it runs down the
+    // crowd). And one who stands with nothing to do will now and then, for a few seconds, shade the eyes and look out, look
+    // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
+    // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were.)
+    if((pArm || (part>4.5 && part<5.5)) && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+      float bag=fem*step(h1,0.34), gs=hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
+      float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
+      float fg=still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
+      if(gs>0.0){ armL=mix(armL,-0.2,gs); armZL=mix(armZL,-2.35,gs); elL=mix(elL,-0.46,gs); elZL=mix(elZL,-1.84,gs); gpL=mix(gpL,0.12,gs); headP+=0.12*gs; }
+      if(fg>0.0){
+        if(fk<0.2){ fg*=1.0-smoothstep(0.2,0.5,uDusk); armR=mix(armR,-0.3,fg); armZR=mix(armZR,2.23,fg); elR=mix(elR,-2.52,fg); elZR=mix(elZR,1.09,fg); gpR=mix(gpR,0.0,fg); headP-=0.06*fg; headY+=(h1-0.5)*0.9*fg; }
+        else if(fk<0.34){ if(bag<0.5){ armL=mix(armL,-0.76,fg); armZL=mix(armZL,-0.02,fg); elL=mix(elL,-1.81,fg); elZL=mix(elZL,1.12,fg); gpL=mix(gpL,0.5,fg); headP=mix(headP,0.42,fg); headY=mix(headY,-0.12,fg); } }
+        else if(fk<0.48){ armR=mix(armR,-0.25,fg); armZR=mix(armZR,2.55,fg); elR=mix(elR,-0.45,fg); elZR=mix(elZR,2.63+0.1*sin(uT*5.0),fg); gpR=mix(gpR,0.25,fg); headP+=0.2*fg; hroll+=0.1*fg; }
+        else if(fk<0.62){ armR=mix(armR,-0.62,fg); armZR=mix(armZR,-0.07,fg); elR=mix(elR,-2.5,fg); elZR=mix(elZR,-0.55,fg); gpR=mix(gpR,0.55,fg); headP+=0.1*fg; } } }
     // THE RAIN (uWet, from g_weather.js). One who has an umbrella puts it up, each at their own moment as it comes on, and
     // holds it in the right hand before the shoulder. The rest pull their shoulders up and their heads down, and some hold a
     // hand over the head. Nobody lying, sitting or swimming does either (they leave the sand instead: g_town.js).
@@ -125788,7 +125803,7 @@ const ACW=(function(){
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -127958,7 +127973,7 @@ const ACW=(function(){
     P_.box(L,x-17,x+17,y,y+14,z-15,z+15,0xd8d0c0,0); P_.box(L,x-19,x+19,y+14,y+16,z-17,z+17,0xc4bcae,0); winMesh(L,{name:'acw-plinth'});
     const D=makeDon(); bronze(D.root); D.jaw.rotation.x=0.12; D.root.position.set(x, y+16, z); D.root.rotation.y=0.05; add(D.root);
     hfDisc(x,z,9,y+16+40,1);
-    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDWALK',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
+    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDS',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
     pl.position.set(x, y+8, z+15.2); add(pl);
     W.statue=[x, y+30, z];
   }
@@ -128087,7 +128102,8 @@ const ACW=(function(){
     const keep=W.me;
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
-    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
+    W.d5tex=[];
     W.era=to || (NOW()?'1927':'now');
     build(); scene.add(W.root);
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
@@ -132051,7 +132067,7 @@ function voiceHold(x,sr,want){
 }
 // The usual pitch of each recorded voice in hertz (median over its takes), and
 // whether it is a woman's. measure-voices.mjs prints this table from the packs.
-const VOICE_HZ={tony:[140,0],vinny:[104,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[190,0],
+const VOICE_HZ={tony:[140,0],vinny:[104,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],
   local_m:[121,0],pier0:[128,0],pier2:[126,0],pier4:[138,0],local_f:[210,1],pier1:[170,1],pier3:[186,1],pier5:[180,1]};
 // Where the words are: the takes carry 0.10 to 0.73 s of silence at the ends.
 function voiceSpan(x,sr){
@@ -139582,7 +139598,8 @@ const acNoise=(()=>{
     audStop();
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
-    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
+    W.d5tex=[];
     const S=W.saved; if(S){ for(const c of S.removed) scene.add(c); scene.fog=S.fog; scene.background=S.bg;
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);

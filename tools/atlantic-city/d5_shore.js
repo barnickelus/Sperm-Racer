@@ -35,7 +35,7 @@
     SIGN_ROWS.push({x, y:y0-9, z:z+0.5, w:104, h:17, ry:0, slot:signSlot('HOW HOT IS IT?',{bg:'#8a2a22',fg:'#f6eee0',font:'Anton'}), bulbs:0});
     hfBox(x-w/2-4,x+w/2+4,z-7,z+3,y0+h+36,2);
     W.therm={x, y:y0+h/2, z, F:null};
-    W.anim.push(()=>{ const F=CAL.now.F; W.therm.F=W.therm.F==null?F:W.therm.F+(F-W.therm.F)*0.02; u.value=f(W.therm.F); }); }
+    W.anim.push(()=>{ const F=CAL.now.F; W.therm.F=W.therm.F==null || Math.abs(F-W.therm.F)>6 ? F : W.therm.F+(F-W.therm.F)*0.02; u.value=f(W.therm.F); }); }
 
   // --- the painted roof board of 1929: a wide board of pasted sheets in a lattice frame, with a walk along its foot for the bill-posters
   //     and a price in a disc at each end (BRD-004, BRD-006: the real one sold a headache powder that July). The picture is the game's own.
@@ -142,16 +142,16 @@
   // --- 1989: the last summer of building at the Sultana (ARC-020: the real one's builder spent four hundred million dollars in fifteen
   //     months): a tower crane behind the domes, its arm going round with a load, and red lights on it at night
   function buildCrane(){
-    W.crane=null; if(!Y89()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1180, C=0xe8b820, S=[], w=11;
+    W.crane=null; if(!Y89()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1540, C=0xe8b820, S=[], w=11;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) S.push(bwStick([x+a*w,Y,z+b*w],[x+a*w,Y+H,z+b*w],3.2,C));
-    for(let k=0;k<24;k++){ const y0=Y+H*k/24, y1=Y+H*(k+1)/24, f=k%2?1:-1; for(const s of [-1,1]) S.push(bwStick([x-f*w,y0,z+s*w],[x+f*w,y1,z+s*w],1.8,C), bwStick([x+s*w,y0,z-f*w],[x+s*w,y1,z+f*w],1.8,C)); }
+    for(let k=0;k<30;k++){ const y0=Y+H*k/30, y1=Y+H*(k+1)/30, f=k%2?1:-1; for(const s of [-1,1]) S.push(bwStick([x-f*w,y0,z+s*w],[x+f*w,y1,z+s*w],1.8,C), bwStick([x+s*w,y0,z-f*w],[x+s*w,y1,z+f*w],1.8,C)); }
     batch(bwGeo('boxc'), S, {key:'crane'}); hfBox(x-w,x+w,z-w,z+w,Y+H,2);
     const J=[], j=(a,b,t)=>J.push(bwStick(a,b,t,C)); for(const s of [-1,1]) j([-170,0,s*8],[520,0,s*8],2.6); j([-20,24,0],[500,18,0],2.6); for(let k=0;k<20;k++){ const a=-10+k*26, f=k%2?1:-1; j([a,0,f*8],[a+13,22,0],1.5); j([a+13,22,0],[a+26,0,-f*8],1.5); } j([0,0,0],[0,86,0],6); j([0,86,0],[400,20,0],1.4); j([0,86,0],[-160,2,0],1.4);
     J.push({x:-150,y:-24,z:0,s:46,sy:34,sz:22,c:0x8a8a90}, {x:14,y:-20,z:14,s:22,sy:24,sz:18,c:0xf2ece0});
     const G=new T.Group(); G.name='acw-crane'; G.position.set(x,Y+H,z); add(G); batch(bwGeo('boxc'), J, {key:'crane', parent:G, noChunk:true});
     const hook=new T.Group(); G.add(hook); batch(bwGeo('boxc'), [bwStick([0,0,0],[0,-240,0],1.2,0x2a2a30), {x:0,y:-256,z:0,s:54,sy:7,sz:16,c:0xb86a4c}, {x:0,y:-248,z:0,s:46,sy:6,sz:14,c:0xc8785a}], {key:'crane', parent:hook, noChunk:true});
     const lamp=new T.Mesh(new T.SphereGeometry(7,10,8), mat({key:'cranelamp', cel:false, frag:'{ diffuseColor.rgb=vec3(1.0,0.08,0.05)*(0.4+3.0*smoothstep(0.3,0.7,uNight)*step(0.5,fract(uT*0.5))); }'})); lamp.position.set(0,92,0); G.add(lamp);
-    W.crane={x,z,y:Y+H,G}; W.anim.push(()=>{ const t=W.t*0.016; G.rotation.y=2.4+0.9*Math.sin(t)+0.25*Math.sin(t*2.3); hook.position.x=300+130*Math.sin(t*1.7+1); hook.rotation.z=0.03*Math.sin(W.t*0.9); }); }
+    W.crane={x,z,y:Y+H,G}; W.anim.push(()=>{ const t=W.t*0.016; G.rotation.y=0.1+0.75*Math.sin(t)+0.2*Math.sin(t*2.3); hook.position.x=300+130*Math.sin(t*1.7+1); hook.rotation.z=0.03*Math.sin(W.t*0.9); }); }
 
   // --- the lamps along the rail in 1989: tall plain grey steel, a long curved arm out over the walk (STR-026). The globes by the doors stay.
   const swanLamp=()=>{ const G1=0x8c9298, P=[]; P.push({g:new T.CylinderGeometry(4,5,5,8), m:bwM(0,2.5,0,1), c:G1}, {g:new T.CylinderGeometry(1.7,2.6,98,8), m:bwM(0,49,0,1), c:G1});

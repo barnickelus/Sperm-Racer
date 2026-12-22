@@ -142,6 +142,30 @@ The ear is not on the bird. It rests where the centre of the picture meets the g
 
 Everything `acAir` plays and every spoken line is measured from the ear. Three bands lie round it (`airBands`): near, to about 170 units, where words are clear; the middle distance, about 260 to 420, where voices are a mumble; and far, beyond about 560, where the crowd is one sound. Two looping beds made from the game's own recordings (`airBed`) carry the middle and the far band, each as loud as the number of people standing in it, so turning the lens from the crowd to the open sea takes the crowd away and brings up the surf.
 
+## Tony, Vinny and the other birds
+
+On 2026-12-22 the steward moved the two of them to today: locals of the Jersey shore who go through a pipe to get to the other years. They are to be sarcastic, hard on themselves, and always sizing people up. `g_birds.js` runs their talk and `g_birds_lines.js` holds the words, all written by hand.
+
+- **When they speak.** Every ten to fifteen seconds, when they are together and nothing else is going on. More than half the time somebody in sight is sized up, by nature (nine sorts, never said by number) or by what they wear, carry or do, and the other bird has an answer. Otherwise it is a short exchange chosen by the year, the place and how the story stands, or a word on the weather, the surf, or himself. A gold mark hangs over whoever is being talked about.
+- **No line twice** until everything that fits has been said (`g_fresh.js`, which the people use as well).
+- **How they sound.** Tony is loud, vain about his hair and soft in the middle; Vinny says little, expects less and is usually right. The ground for the accent is what is written of speech in northern and shore New Jersey: the raised short *a* before *m* and *n* at least, and most *r*s pronounced. Films' dropped *r*s are not in it.
+- **How near it comes.** The free voice maker has no New Jersey voice. Each bird is a blend of two American voices with a little of an Italian one, and the words carry the rest. A speech recogniser got about 1 word in 24 (Tony) and 1 in 16 (Vinny) wrong on a sample. Whether they sound like the shore is for ears that know it.
+
+| Bank | Who | Voices blended |
+| --- | --- | --- |
+| tony | Tony, the gull | am_eric 55%, am_liam; im_nicola 12% |
+| vinny | Vinny, the crow | am_michael 50%, am_onyx; im_nicola 14% |
+| don | Don Pelicano | am_onyx 60%, bm_george; im_nicola 24%; slow |
+| nicky, sal | his two | am_fenrir and am_adam; am_puck and am_liam, quick |
+| augie | the magpie who buys and sells | bm_lewis 45%, am_eric; im_nicola 22% |
+| skuaboss | the captain of the skuas | am_adam 60%, bm_lewis |
+| crew | hired hands | am_puck 60%, bm_fable |
+| pgn_a, pgn_b | the pigeons of the boards, a cock and a hen | am_echo and am_santa; af_sarah and af_nova, if_sara 15% |
+
+**The other birds** (`g_flock.js`, words in `g_flock_lines.js`). When there is no business on the Don's table the family talks among itself; the captain of the skuas talks to nobody; hired hands talk along the way; and ordinary pigeons, in flocks by the benches, on the piers and at the feet of the avenues, hold small conversations for any bird that stands near. They walk with the head held still and then thrown forward, peck, give way to feet, and go up in a clatter when a bird comes in low.
+
+**Their shapes** (`g3a_flock.js`). All the birds but the players' two are built from one continuous skin along a spine, with real feather groups in the wing, a neck that bends, eyelids, and a beak that opens to the sound. The two players' birds keep the racing game's build.
+
 ## People in company, and what they say to each other
 
 `g_scene.js` puts people in company when the crowd is built (`sceneCompany`). About half the walkers get one or two others on the same beat, and pairs sit on benches, lean on the rail and share umbrellas. Each company has a bond (sweethearts, a married couple, friends, a parent and a grown child, workmates, a parent with a small child) and a reason for being in town that belongs to the year: a honeymoon or a convention in 1927, the crash in 1929, the bus trip and the slot machines in 1989. Ages and voices are fitted to the bond: sweethearts are both young or both old, and a parent is at least 18 years older than a grown child.
@@ -300,6 +324,8 @@ Movement is worked out in the people's vertex shader (`PPL_VTX`) from the clock 
 | Standing | the weight goes onto one leg, the other knee eases, the shoulders tip the other way and the head stays level; then the other leg | 85 in 100 people; a change every 11 to 18 seconds |
 | Standing or walking | the head glances somewhere, rests, glances elsewhere; standing, the shoulders follow a third of the way | up to 21 degrees each way |
 | Speaking | the hands come up as the line begins and go down after its last word; while it lasts the forearm beats, a little more on a loud syllable; half use both hands; one in five keep them almost still | up in a quarter of a second, down in a third; a beat a little under once a second, smaller while walking |
+| Standing with nothing to do | for a few seconds: shades the eyes and looks out (by day), looks at the watch, rubs the back of the neck, takes hold of the chin. Which, and when, is each person's own | one of the four in about 6 spells of 10; a spell every 15 to 22 seconds |
+| A gust of wind | a hand goes to the hat and comes down when the gust has passed; the same gust that lifts the skirts, so it runs along the crowd | about half of those with hats, in a breeze and over |
 | Reacting to the bird | a dip before the movement, a small overshoot that settles in about half a second, and the trunk joins in: into it to shoo or scold, back with the shoulders up for a start, the shoulders alone for a shrug | lean up to 11 degrees |
 | A start | the hands fly up and out, then come in before the chest; before, the arms stayed out straight to the sides for the whole reaction | out for a third of a second |
 | A skirt | the thigh in front pushes the front of the cloth out and the one behind pushes the back, each on its own side; before, the knee came through the cloth on a long stride | follows 8 parts in 10 of the thigh's reach |
@@ -326,6 +352,7 @@ The steward found the people blocky and pointed to poster drawing of about 1900 
 | Hair | a cap and blobs | a cap grown from a hairline (`F.shell`) with locks that taper to a point (`F.lock`): curls on the cheek for a bob, a tail in an S, long hair in three locks behind and one forward over the shoulder; hanging hair moves in the air |
 | Hats of 1927 | a cylinder and a disc | a bell cloche with an uneven brim; a felt hat with a curled brim and a pinched crown |
 | Shoulders, limbs | square shoulders, straight pipes | sleeve heads that slope into the arm; a thigh fullest below the hip; an upper arm with its muscle; a woman's chest under her top (not in 1927, when a frock was cut flat) |
+| Shoulders since December 2026 | one breadth, held level | they slope, some more than others, and few men are as broad as a tailor draws them |
 | Standing | upright, arms straight down | the back is a long S from the side; the weight is well onto one leg with the hip out and the shoulders tipped against it; the elbows are eased and never both alike |
 
 The inner lines need to know what kind of line a surface carries. There was no vertex attribute left for it (WebGL allows 16), so the kind rides in the colour slot as sixteenths: slot 8 with line 1 is stored as 8.0625. Kinds: 1 hair on a head, 2 hair that hangs, 3 skirt folds, 4 and 5 trouser creases (his and hers), 6 gathers above a belt, 7 a shirt's hem, 8 cloth on an arm, 9 cloth on a leg that has no crease (the last two wrinkle at the joint). The skirt's folds and the lines in them come from one formula. It is now written in the vertex shader ("the cloth") and in `pplInk`, with a note of it at `F.drape`; change them together or the lines leave the folds.

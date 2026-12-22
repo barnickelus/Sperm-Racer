@@ -202,7 +202,7 @@
     if(Y29()){ um.length=pole.length=blankets.length=tents.length=tentR.length=0; }   // (late October 1929: the summer's things put away; g4c_29)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
-      chairs.filter(q=>Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
+      chairs.filter(q=>(Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110) && !(TODAY() && q.z<392 && DUNES.some(d=>q.x>d[0]-10 && q.x<d[1]+10))), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
     for(let x=MAP.BW_X0+700; x<MAP.BW_X1-300; x+=880){ if(onPier(x,500)) continue; const sz=shoreZ(x), z=sz-150, y=sandY(x,z);
       stands.push({x, z, y}); W.guards.push([x,y,z]); boats.push({x:x+60, y:y, z:z+40, s:1, ry:0.2, c:BW.RED});
       if(!Y29()) for(const dx of [-170,170]) lines.push({x:x+dx, z0:sz-60, z1:sz+260}); }

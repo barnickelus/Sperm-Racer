@@ -24,7 +24,7 @@ for (const [actor,lines] of Object.entries(table)) {
 }
 for(const [pack,data] of blobs) assert.equal(ends.get(pack),data.length);
 assert.equal(readdirSync(new URL(assets,import.meta.url)).filter(p=>p.endsWith('.bin')).length,blobs.size);
-assert.deepEqual(Object.keys(table.local_m),Object.keys(table.local_f));
+assert.deepEqual(Object.keys(table.local_m).sort(),Object.keys(table.local_f).sort(),'a man and a woman can say the same lines');
 const drivers=read('g_drives.js').toString().split('// and what the birds')[0];
 const lines=vm.runInNewContext(drivers+'\nNPC_LINES');
 for(const [who,bank] of Object.entries(lines))

@@ -225,7 +225,8 @@
     audStop();
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
-    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
+    W.d5tex=[];
     const S=W.saved; if(S){ for(const c of S.removed) scene.add(c); scene.fog=S.fog; scene.background=S.bg;
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);

@@ -442,7 +442,7 @@
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
   `;
   const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
-    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet;
+    varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
   `+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
     // that cross the town with the wind, about sixty metres from one to the next, so skirts and hair lift along the boards
@@ -681,6 +681,21 @@
     float bw=(shape.x>0.0 ? shape.x : 0.92+0.28*h2*h2)*(fem>0.5 ? 0.93 : 0.975);                                                                              // (stout or slight)
     // (shoulders slope, some more than others, and few men are as broad as a tailor draws them: nar, how far a man's come in)
     float nar=(1.0-fem)*(0.18+0.4*fract(h1*7.31)); shrug-=(0.16+0.3*fract(h1*5.17))*(1.0-0.35*fem)*step(0.001,shape.x)*(1.0-lie);
+    // SMALL THINGS, of no use to anybody, that make a crowd look alive. When a gust comes along the boards a good many put a
+    // hand to their hats, and take it down when it has gone by (the same gust that lifts the skirts, so it runs down the
+    // crowd). And one who stands with nothing to do will now and then, for a few seconds, shade the eyes and look out, look
+    // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
+    // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were.)
+    if((pArm || (part>4.5 && part<5.5)) && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+      float bag=fem*step(h1,0.34), gs=hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
+      float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
+      float fg=still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
+      if(gs>0.0){ armL=mix(armL,-0.2,gs); armZL=mix(armZL,-2.35,gs); elL=mix(elL,-0.46,gs); elZL=mix(elZL,-1.84,gs); gpL=mix(gpL,0.12,gs); headP+=0.12*gs; }
+      if(fg>0.0){
+        if(fk<0.2){ fg*=1.0-smoothstep(0.2,0.5,uDusk); armR=mix(armR,-0.3,fg); armZR=mix(armZR,2.23,fg); elR=mix(elR,-2.52,fg); elZR=mix(elZR,1.09,fg); gpR=mix(gpR,0.0,fg); headP-=0.06*fg; headY+=(h1-0.5)*0.9*fg; }
+        else if(fk<0.34){ if(bag<0.5){ armL=mix(armL,-0.76,fg); armZL=mix(armZL,-0.02,fg); elL=mix(elL,-1.81,fg); elZL=mix(elZL,1.12,fg); gpL=mix(gpL,0.5,fg); headP=mix(headP,0.42,fg); headY=mix(headY,-0.12,fg); } }
+        else if(fk<0.48){ armR=mix(armR,-0.25,fg); armZR=mix(armZR,2.55,fg); elR=mix(elR,-0.45,fg); elZR=mix(elZR,2.63+0.1*sin(uT*5.0),fg); gpR=mix(gpR,0.25,fg); headP+=0.2*fg; hroll+=0.1*fg; }
+        else if(fk<0.62){ armR=mix(armR,-0.62,fg); armZR=mix(armZR,-0.07,fg); elR=mix(elR,-2.5,fg); elZR=mix(elZR,-0.55,fg); gpR=mix(gpR,0.55,fg); headP+=0.1*fg; } } }
     // THE RAIN (uWet, from g_weather.js). One who has an umbrella puts it up, each at their own moment as it comes on, and
     // holds it in the right hand before the shoulder. The rest pull their shoulders up and their heads down, and some hold a
     // hand over the head. Nobody lying, sitting or swimming does either (they leave the sand instead: g_town.js).
@@ -845,7 +860,7 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);

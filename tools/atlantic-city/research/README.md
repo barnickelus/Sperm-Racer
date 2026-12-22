@@ -56,28 +56,29 @@ reference material, like `HISTORY.md`, and may not change the live game.
 
 ## The numbers (assembled 21 December 2026)
 
-**753 records** from **339 web pages** (374 counting the extra pages some records add as a second source; see
+**756 records** from **341 web pages** (376 counting the extra pages some records add as a second source; see
 `sources.json`). On the day of assembly every record's quote was checked again against the stored text of its page:
 **717 exact, 36 relaxed, none failed**. (677 of them were assembled first; 76 on popular culture, TOP-073 to TOP-148, were
-added later the same day for the talk of each year.)
+added later the same day for the talk of each year. Three more, TOP-149, TOP-150 and STR-084, came on 2026-12-22 for the news
+by the day, their quotes exact.)
 
 | subject | 1927 | 1929 | 1989 | now | records |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | CLO clothing and what people carry | 35 | 26 | 26 | 24 | 103 |
 | BRD brands, advertising and signs | 19 | 19 | 19 | 21 | 68 |
 | ARC architecture | 25 | 36 | 21 | 13 | 60 |
-| STR street, boardwalk and beach details, weather | 34 | 30 | 20 | 31 | 83 |
+| STR street, boardwalk and beach details, weather | 35 | 30 | 20 | 31 | 84 |
 | CEN census, economy and prices | 16 | 18 | 20 | 20 | 63 |
-| TOP topics, news, slang and customs | 42 | 54 | 46 | 23 | 148 |
+| TOP topics, news, slang and customs | 42 | 56 | 46 | 23 | 150 |
 | MAP maps and geography | 32 | 32 | 22 | 17 | 66 |
 | TRN transport and sounds | 25 | 26 | 20 | 30 | 80 |
 | FUN food, shops, amusements, entertainment | 21 | 28 | 26 | 20 | 82 |
-| **all** | **249** | **269** | **220** | **199** | **753** |
+| **all** | **250** | **271** | **220** | **199** | **756** |
 
-A record can serve two years, so each year column counts it and the columns add to more than 753.
+A record can serve two years, so each year column counts it and the columns add to more than 756.
 
-How the claims stand: 536 are stated by the page, 174 are an inference the researcher took (read `notes`), and 43 were read
-by the researcher from a picture. Confidence is 236 high, 468 medium and 49 low. 56 records are marked `sensitive`.
+How the claims stand: 539 are stated by the page, 174 are an inference the researcher took (read `notes`), and 43 were read
+by the researcher from a picture. Confidence is 237 high, 470 medium and 49 low. 56 records are marked `sensitive`.
 573 are about Atlantic City itself; the rest are state, national or world facts offered as a hint about the town.
 
 Hand checks (`CHECKS.md`): 81 records were read next to their pages. 62 were supported in full, 17 needed a fix and

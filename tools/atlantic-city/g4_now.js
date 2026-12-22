@@ -479,7 +479,7 @@
     P_.box(L,x-17,x+17,y,y+14,z-15,z+15,0xd8d0c0,0); P_.box(L,x-19,x+19,y+14,y+16,z-17,z+17,0xc4bcae,0); winMesh(L,{name:'acw-plinth'});
     const D=makeDon(); bronze(D.root); D.jaw.rotation.x=0.12; D.root.position.set(x, y+16, z); D.root.rotation.y=0.05; add(D.root);
     hfDisc(x,z,9,y+16+40,1);
-    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDWALK',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
+    const pl=new T.Mesh(new T.PlaneGeometry(28,8), mat({key:'plaque', map:signTex('plaque','DON PELLICANO\nFRIEND OF THE BOARDS',{w:512,h:146,bg:'#6a4a2a',fg:'#f0d090',inner:'#c8a060'}), cel:false}));
     pl.position.set(x, y+8, z+15.2); add(pl);
     W.statue=[x, y+30, z];
   }
@@ -608,7 +608,8 @@
     const keep=W.me;
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
-    for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
+    for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
+    W.d5tex=[];
     W.era=to || (NOW()?'1927':'now');
     build(); scene.add(W.root);
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
