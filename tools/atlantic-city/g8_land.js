@@ -165,8 +165,8 @@
       if(loco && !now){ L.push({g:new T.CylinderGeometry(4,5,14,8), m:bwM(0,46,20,1), c:0x2a2630}); }
       const g=bwMerge(L), m=solid(g, 0xffffff, {key:'train', inkW:0.9}); m.material.vertexColors=true; add(m); cars.push(m); }
     const T_={s:0, dir:1, sp:now?150:130, wait:0};
-    W.anim.push(dt=>{ if(T_.wait>0){ T_.wait-=dt; return; } T_.s+=T_.dir*T_.sp*dt; if(T_.s>bl-10 || T_.s<10){ T_.dir*=-1; T_.s=clamp(T_.s,10,bl-10); T_.wait=12; }
-      for(let i=0;i<cars.length;i++){ const p=at(T_.s-T_.dir*i*70); cars[i].position.set(p[0], Math.max(ldGroundY(p[0],p[1]),14)+4, p[1]); cars[i].rotation.y=p[2]; } });
+    W.trainAt=[0,20,0]; W.anim.push(dt=>{ W.trainAt.moving=!(T_.wait>0); if(T_.wait>0){ T_.wait-=dt; return; } T_.s+=T_.dir*T_.sp*dt; if(T_.s>bl-10 || T_.s<10){ T_.dir*=-1; T_.s=clamp(T_.s,10,bl-10); T_.wait=12; }
+      for(let i=0;i<cars.length;i++){ const p=at(T_.s-T_.dir*i*70); cars[i].position.set(p[0], Math.max(ldGroundY(p[0],p[1]),14)+4, p[1]); cars[i].rotation.y=p[2]; if(!i){ W.trainAt[0]=p[0]; W.trainAt[2]=p[1]; } } });
   }
 
   // ---------- the houses along the streets, as built up as their place was; trees in the woods and the yards; salt hay ----------

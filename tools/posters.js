@@ -26,6 +26,8 @@ const seen=()=>{ try{ localStorage.setItem('sr_seen_home','1'); localStorage.set
     await p.waitForFunction(()=>document.getElementById('hzwin').classList.contains('tuning'),null,{timeout:20000}).catch(()=>{});
     await p.waitForFunction(()=>!document.getElementById('hzwin').classList.contains('tuning'),null,{timeout:120000});
     await sleep(2500);
+    // the home's camera glides to the grid over its first frames: count them, not seconds (a slow machine draws one a second)
+    await p.evaluate(()=>new Promise(res=>{ let n=0; const t0=performance.now(); (function f(){ if(++n>=60 || performance.now()-t0>240000) return res(); requestAnimationFrame(f); })(); }));
     await p.addStyleTag({content:'.hz-nm,.hz-pip,.hz-tune{visibility:hidden!important} body.hz .hzdeck::after,.hz-screen::before{display:none!important}'});
     await sleep(1500);
     const clip=await p.evaluate(()=>{ const r=document.getElementById('hzscreen').getBoundingClientRect(); return {x:r.left,y:r.top,width:r.width,height:r.height}; });

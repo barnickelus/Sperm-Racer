@@ -67,6 +67,7 @@
         c=mix(c, BW_INK, fr*0.75*bwRange(u+v));
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
+        `+NEAR_SHOP+`
       }
       `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
@@ -205,7 +206,8 @@
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
     const NR=(NS/2).toFixed(1);
     W.stats.signs=SIGNS.list.length; W.stats.signsOver=SIGNS.over;
-    const YD=W.lhYard, L0=SIGN_ROWS.filter(s=>!(YD && s.x>YD[0] && s.x<YD[1] && s.z>YD[2] && s.z<YD[3]+2)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
+    const inYd=s=>(W.yards||[]).some(YD=>s.x>YD[0]-30 && s.x<YD[1]+30 && s.z>YD[2]-2 && s.z<YD[3]+30);   // (a yard's signs go with its row, the blades on the corners too)
+    const L0=SIGN_ROWS.filter(s=>!inYd(s)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
     // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
     for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
     batch(g, L, {key:'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
@@ -221,7 +223,7 @@
         c=mix(c, mix(${bwG3(0xf6eee0)}, ${bwG3(0xffd890)}*3.0*mix(0.6,1.0,on), n), bulb);
         if(!gl_FrontFacing) c=mix(${bwG3(0x4a3e52)}, ${bwG3(0x1c1626)}, n);   // (its back: the bare board, not its lettering backwards)
         diffuseColor.rgb=c; }`});
-    batch(bwGeo('box'), W.signFrames, {key:'sframe'});
+    batch(bwGeo('box'), W.signFrames.filter(s=>!inYd(s)), {key:'sframe'});
   }
 
   // ---------- the town: shop rows along the boards, and the blocks behind, every one a box with windows and a roof ----------
@@ -276,9 +278,10 @@
     // the lighthouse stands in its own yard on Pacific Avenue, as it did: the row of shops laid out over it is left undrawn, and
     // the ground there cleared (the row is still laid out exactly as before, dice and all, so the rest of the town is the same;
     // its signs are left out where they are drawn)
-    const YD=W.lhYard=[5952,6228,-936,-745], inYd=o=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2;
+    // (and so with the block the granite church stands on: d4_corners)
+    W.lhYard=[5952,6228,-936,-745]; W.yards=[W.lhYard,CHURCH]; const inYd=o=>W.yards.some(YD=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2);
     for(const L of [bodies,flats,gables,awn,tanks,chims,hvac,empties,gates]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
-    lighthouseYard();
+    lighthouseYard(); graniteChurch();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.1}));
     batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
