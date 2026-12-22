@@ -6,7 +6,7 @@
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
                  mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
-                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew','fin:leo':'finch','in:pawn':'pawn',
+                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
                  'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
     const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
@@ -23,8 +23,9 @@
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2}};
-    let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
+    const VOICE_UP={cast:1.2,crowd:1.15};
     const packs=new Map(), decoded=new Map(), recent=new Map();
     function memo(cache,k,max,read){
       if(cache.has(k)){ const v=cache.get(k); cache.delete(k); cache.set(k,v); return v; }
@@ -37,9 +38,11 @@
       if(!res.ok) throw Error('Speech asset unavailable');
       return res;
     }
-    function prime(){
-      if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
-      loading=get('cast-v2.json').then(r=>r.json()).then(data=>{table=data;})
+    function prime(again){
+      if(mode===2 || W.mute || (table && !again) || loading || Date.now()<retry) return loading;
+      // (the list is asked for by the edition of this page: a tablet that kept yesterday's list under the same name had no
+      // take for any new line, and those speakers were silent)
+      loading=get('cast-v2.json?v='+(window.ACW_CAST||''),again?{cache:'reload'}:undefined).then(r=>r.json()).then(data=>{table=data;})
         .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
       return loading;
     }
@@ -102,6 +105,26 @@
       const cut=v.story || v.bird ? 16000 : airCutoff(v.named ? d*.55 : d);
       return {pan,gain,cut};
     }
+    // The way out for every voice. A voice in a film that is thinking, not speaking, is recorded close to the mouth: heavy in the
+    // chest, dull on top, with the world turned down behind it. Out of doors it is the other way about: thrown, light in the
+    // chest, clear in the words, and the surf goes on. So out of doors the low end is taken off and the words are lifted (rooms
+    // keep the full voice), and a gentle hand holds the loudest syllables so that all of it can stand well over the noise.
+    let bus=null;
+    function way(which){
+      const out=W.au.out, ctx=actx;
+      if(!bus || bus.out!==out){
+        const eq=(type,hz,q)=>{ const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=hz; f.Q.value=q; f.gain.value=0; return f; };
+        const all=ctx.createGain(), cast=ctx.createGain(), crowd=ctx.createGain(), hp=eq('highpass',70,.5), chest=eq('lowshelf',270,.7), word=eq('peaking',2700,.6), air=eq('highshelf',5600,.7), hold=ctx.createDynamicsCompressor(), up=ctx.createGain();
+        hold.threshold.value=-15; hold.knee.value=12; hold.ratio.value=3.2; hold.attack.value=.004; hold.release.value=.16;
+        cast.gain.value=VOICE_UP.cast; crowd.gain.value=VOICE_UP.crowd; cast.connect(all); crowd.connect(all);
+        all.connect(hp); hp.connect(chest); chest.connect(word); word.connect(air); air.connect(hold); hold.connect(up); up.connect(out);
+        bus={out,cast,crowd,hp,chest,word,air,up,open:null};
+      }
+      const open=!(IN.room||IN.ph||GATE.ph);
+      if(open!==bus.open){ const t=ctx.currentTime, k=open?1:0, set=(q,v)=>bus.open===null ? q.setValueAtTime(v,t) : q.setTargetAtTime(v,t,.1);
+        set(bus.hp.frequency,70+65*k); set(bus.chest.gain,-4.5*k); set(bus.word.gain,2.5*k); set(bus.air.gain,2*k); bus.open=open; }
+      return bus[which];
+    }
     function current(v){
       return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
@@ -152,7 +175,8 @@
       // (what a bird says in the middle of the Don's talk belongs to that talk: the Don waits for him)
       const bird=named==='tony'||named==='vinny', aside=bird && W.don?.talk || null;
       if(!story && !aside && W.don?.talk) return;
-      if(bird && !aside && active?.named && active.named!=='tony' && active.named!=='vinny') return;
+      // (he waits for the Don's people and the story's; he talks right over a pigeon)
+      if(bird && !aside && active?.named && !/^(tony|vinny|pgn_a|pgn_b|crew)$/.test(active.named)) return;
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
@@ -167,7 +191,9 @@
       if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,aside,bird,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
-      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      if(mix(v).gain<.09) return;
+      // (a line of the cast that the list does not know: the list may be an old one, so it is fetched afresh, once)
+      if(table && !Array.isArray(table[who]?.[text])){ if(named && !refetched){ refetched=true; prime(true); } return; }
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
@@ -179,8 +205,9 @@
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92);
       v.take=b.take={}; pending=v;
-      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{
         if(!table) await prime();
         const clip=table?.[who]?.[text];
@@ -194,7 +221,7 @@
         v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
         v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
-        (v.pan||v.gain).connect(W.au.out); acPlace.send(v.pan||v.gain);
+        (v.pan||v.gain).connect(way(named?'cast':'crowd')); acPlace.send(v.pan||v.gain,true);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
@@ -218,9 +245,10 @@
       out.set(q.speakerId,pose.head,pose.jaw);
       acCameo.move(active,pose.jaw,pose.wide,pose.round);
     }
-    return {prime,stop,tick,expression,crowdPose,change,
+    return {prime,stop,tick,expression,crowdPose,change,way,
       get performance(){return active?.person?active:null},
       get busy(){return !!(pending || active);},
+      get stage(){const v=active||pending; return v ? v.named ? 2 : 1 : 0;},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
       get mode(){return mode;},
@@ -229,7 +257,7 @@
       has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
       get ready(){return !!table;},
       clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
-      get duck(){return active ? active.named ? .44 : .72 : 1;},
+      get duck(){return active ? active.named ? .74 : .84 : 1;}   /* (what is behind a voice steps back a little; it never leaves) */,
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
   })();

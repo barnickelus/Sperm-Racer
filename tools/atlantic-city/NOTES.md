@@ -7,6 +7,30 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, third round: voices that are heard, out of doors, and a thicker Tony
+
+Done (on the branch, waiting for his word before main)
+- He could not hear Tony, Vinny, the Don or the crew, and what he heard sounded like "a small empty room", a character's thoughts in a
+  film. Six causes, all in `VOICES.md`, "A voice in the open air". The likeliest for the silence: his iPad kept the list of recordings
+  of the version before (same symptom in a test with the old list; not provable without the iPad).
+- **Editions.** `build.py` names each build (`ac-edition.json`, the small print on the card). An old page fetches the new one by itself on opening,
+  or offers it on the card. Change `DAY` in `build.py` with each round. Commit `ac-edition.json` with the page.
+- **Tony** has a new blend and a thicker accent (`thick()` in `make-voices.py`), 613 lines recorded again; `pack-scenes.py --again BANK`
+  replaces a whole voice. 433 missing takes of what people say to a bird were recorded (`mind-lines.mjs`).
+- Loudness as a tablet's speaker gives it (400 Hz to 7 kHz, in a test browser): Tony, Vinny and the pigeons mostly 10 to 18 dB over the
+  boardwalk's noise; the Don's table about 20 over on its quiet roof.
+
+Learned
+- Counting a line as "played" says nothing of whether it can be heard. Measure the level against the rest, in the band a tablet plays,
+  and test with a browser that holds yesterday's files.
+- A browser may keep any file with a fixed name. Whatever the page fetches and we may change needs its edition in the address
+  (the packs have theirs in their names).
+
+Open
+- Does he hear them now, on the iPad? Is Tony's accent right, or too thick? Vinny's is as it was.
+- The Don and his family live only in 1927 and 1929 and are heard within about 240 units of the roof table: does he know where to look?
+- His reference pictures have still not arrived; the question about the 1927 and 1929 accent (everyone, or the well-to-do) is open.
+
 ## 2026-12-22, second round: real days and a surf, the birds from today, the Don's family, talk that does not run out
 
 Done (live on 2026-12-22 as b3b3246, on his "Yes put on main"; the racing game's new work on main was merged in first. The live page

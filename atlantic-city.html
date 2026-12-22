@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, today and a hundred years back: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, and listen to them size everybody up.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='5c30b613';window.ACW_CAST='1b44097d';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -37,6 +37,7 @@
   #acwcover .yrs{display:none;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px;font:italic 400 15px/1 "Bodoni Moda",Georgia,serif;color:#2c3a6b;}
   #acwcover.ready.been .yrs{display:flex;} #acwcover .yrs button{font-size:15px;padding:8px 14px;min-height:40px;border-width:2px;box-shadow:2px 2px 0 #141016;}
   #acwcover .yrs button[aria-pressed=true]{background:#e8b93a;} #acwcover.busy{cursor:progress;} #acwcover.busy .go,#acwcover.busy .yrs{opacity:.55;}
+  #acwcover .ed{margin-top:8px;font-style:normal;font-size:12px;opacity:.6;} #acwcover .newer{display:none;margin:14px auto 0;background:#e8b93a;} #acwcover.newer .newer{display:inline-block;}
   #acwcover .again{display:none;} #acwcover.back .again{display:block;} #acwcover.back .first{display:none;}
   @media (pointer:coarse){ #acwcover .keys{display:none;} }
   @media (max-height:460px){ #acwcover .card{padding:12px 18px 12px;} #acwcover p{margin-top:8px;font-size:14.5px;} #acwcover .go{margin-top:10px;} #acwcover small{margin-top:8px;} }
@@ -2420,9 +2421,23 @@
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
     <div class="yrs"><span>Set out from</span><button type="button" data-y="now">today</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1989">1989</button></div>
+    <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
+    <small class="ed">Version of 22 December 2026 &middot; 5c30b613</small>
   </div>
 </div>
+<script>
+/* A tablet may keep a page for days, and its old files with it. So the page asks what the latest edition is (a file of a few bytes,
+   never from the browser's own store): on opening, an older page fetches the new one, once; later on it only offers to, on the card. */
+(function(){ var c=document.getElementById('acwcover'), last=0;
+  function go(e){ location.replace(location.pathname+'?v='+e); }
+  function ask(first){ if(!window.fetch || Date.now()-last<120000) return; last=Date.now();
+    fetch('ac-edition.json?t='+last,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !/^[0-9a-f]{8}$/.test(d.edition) || d.edition===window.ACW_EDITION) return;
+      if(first && !document.documentElement.classList.contains('acw-live') && location.search.indexOf('v='+d.edition)<0) return go(d.edition);
+      c.classList.add('newer'); c.querySelector('.newer').onclick=function(){ go(d.edition); }; }).catch(function(){}); }
+  if(/^https?:$/.test(location.protocol)){ ask(true); document.addEventListener('visibilitychange',function(){ if(!document.hidden) ask(false); }); } })();
+</script>
 <script>if(window.__srHome!=='classic') document.body.classList.add('hz');</script>
 <div id="app"></div>
 
@@ -129146,7 +129161,11 @@ const ACW=(function(){
     }
     b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
     if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
-    acSpeech.say(b,text,key,person,tone,reaction); return b;
+    acSpeech.say(b,text,key,person,tone,reaction);
+    // One voice at a time has the full stage. Anyone else who speaks just then is heard as well, a little under it, as in any crowd:
+    // their words used to be shown and not heard. (Overheard talk sees to its own: g_scene.)
+    if(person && !acSpeech.owns(b) && !String(key).startsWith('sc:') && b.sp.visible) acAir.say(person,text,reaction && reaction.act,reaction && reaction.intensity);
+    return b;
   }
   function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
@@ -129261,7 +129280,8 @@ const ACW=(function(){
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
     A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell*(0.65+0.13*Math.min(WX.ft,9)), t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
-    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
+    A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js)
+    A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
@@ -134267,7 +134287,8 @@ const ACW=(function(){
     if((st && !stOk) || (er && !erOk)) return 0;
     return 1+tg.length*0.6+(en?3:0); }
   function mindLine(pool, c){ if(!pool || !pool.length) return null; let t=0; const ok=[];
-    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); ok.push([l,w]); t+=w; }
+    for(const l of pool){ let w=lineOk(l.tg, c); if(!w) continue; w*=FRESH.weight(l.s); if(!c.kid && /\{(pal|thing|food)\}/.test(l.s)) w*=.3;   // (with a name or a thing in it, it can only be read: seldom)
+      ok.push([l,w]); t+=w; }
     if(!ok.length) return null; let v=Math.random()*t, pick=ok[ok.length-1][0]; for(const [l,w] of ok){ v-=w; if(v<=0){ pick=l; break; } }
     FRESH.said(pick.s);
     return pick.s.replace(/\{(\w+)\}/g, (m,k)=>k==='bird' ? (c.gull?'gull':'crow') : k==='Bird' ? (c.gull?'Gull':'Crow') : k==='acc' ? (c.gull?'sunglasses':'a scarf')
@@ -134735,6 +134756,17 @@ function voiceOver(p,noise){
  const n=Math.max(0,Math.min(1,noise||0)); if(n<.05) return p;
  p.volume*=1+.32*n; p.edge+=2.4*n; p.low-=1.1*n; p.pitch*=2**(.8*n/12); p.stretch*=1-.045*n; p.husk=(p.husk||0)*(1-.7*n); p.creak=(p.creak||0)*(1-n);
  return p;
+}
+// How clear each recorded voice is, against its own middle (300 to 1200 Hz), in decibels: the chest (80 to 300), the edge that
+// carries the words (2 to 5 kHz) and the air (5 to 9 kHz). measure-voices.mjs --clear prints this table from the packs. Some of
+// the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
+const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-12,-11],pier2:[1,-14,-14],pier5:[-2,-15,-16],pier0:[2,-10,-11],pier3:[-2,-9,-12],pier1:[1,-18,-16],pier4:[-2,-13,-15],
+  tony:[0,-12,-13],vinny:[-1,-15,-18],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
+  wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-4,-13,-19],boy:[-3,-11,-15]};
+// Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
+function voiceClear(p,bank){
+ const c=VOICE_CLEAR[bank]; if(!c) return p; const cap=(v,m)=>Math.max(0,Math.min(m,v));
+ p.low-=cap(.8*(c[0]+.5),4); p.edge+=cap(.8*(-9.5-c[1]),6.5); p.air+=cap(.6*(-12-c[2]),4.5); return p;
 }
 // A run of numbers from -1 to 1 that is the same every time for the same seed.
 function voiceDice(seed){ let s=(seed||1)>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/2147483648-1; }; }
@@ -135416,7 +135448,7 @@ async function phraseSpeed(x,sr,speed,valid){
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
                  mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
-                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew','fin:leo':'finch','in:pawn':'pawn',
+                 'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
                  'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
     const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
@@ -135433,8 +135465,9 @@ async function phraseSpeed(x,sr,speed,valid){
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2}};
-    let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
+    const VOICE_UP={cast:1.2,crowd:1.15};
     const packs=new Map(), decoded=new Map(), recent=new Map();
     function memo(cache,k,max,read){
       if(cache.has(k)){ const v=cache.get(k); cache.delete(k); cache.set(k,v); return v; }
@@ -135447,9 +135480,11 @@ async function phraseSpeed(x,sr,speed,valid){
       if(!res.ok) throw Error('Speech asset unavailable');
       return res;
     }
-    function prime(){
-      if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
-      loading=get('cast-v2.json').then(r=>r.json()).then(data=>{table=data;})
+    function prime(again){
+      if(mode===2 || W.mute || (table && !again) || loading || Date.now()<retry) return loading;
+      // (the list is asked for by the edition of this page: a tablet that kept yesterday's list under the same name had no
+      // take for any new line, and those speakers were silent)
+      loading=get('cast-v2.json?v='+(window.ACW_CAST||''),again?{cache:'reload'}:undefined).then(r=>r.json()).then(data=>{table=data;})
         .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
       return loading;
     }
@@ -135512,6 +135547,26 @@ async function phraseSpeed(x,sr,speed,valid){
       const cut=v.story || v.bird ? 16000 : airCutoff(v.named ? d*.55 : d);
       return {pan,gain,cut};
     }
+    // The way out for every voice. A voice in a film that is thinking, not speaking, is recorded close to the mouth: heavy in the
+    // chest, dull on top, with the world turned down behind it. Out of doors it is the other way about: thrown, light in the
+    // chest, clear in the words, and the surf goes on. So out of doors the low end is taken off and the words are lifted (rooms
+    // keep the full voice), and a gentle hand holds the loudest syllables so that all of it can stand well over the noise.
+    let bus=null;
+    function way(which){
+      const out=W.au.out, ctx=actx;
+      if(!bus || bus.out!==out){
+        const eq=(type,hz,q)=>{ const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=hz; f.Q.value=q; f.gain.value=0; return f; };
+        const all=ctx.createGain(), cast=ctx.createGain(), crowd=ctx.createGain(), hp=eq('highpass',70,.5), chest=eq('lowshelf',270,.7), word=eq('peaking',2700,.6), air=eq('highshelf',5600,.7), hold=ctx.createDynamicsCompressor(), up=ctx.createGain();
+        hold.threshold.value=-15; hold.knee.value=12; hold.ratio.value=3.2; hold.attack.value=.004; hold.release.value=.16;
+        cast.gain.value=VOICE_UP.cast; crowd.gain.value=VOICE_UP.crowd; cast.connect(all); crowd.connect(all);
+        all.connect(hp); hp.connect(chest); chest.connect(word); word.connect(air); air.connect(hold); hold.connect(up); up.connect(out);
+        bus={out,cast,crowd,hp,chest,word,air,up,open:null};
+      }
+      const open=!(IN.room||IN.ph||GATE.ph);
+      if(open!==bus.open){ const t=ctx.currentTime, k=open?1:0, set=(q,v)=>bus.open===null ? q.setValueAtTime(v,t) : q.setTargetAtTime(v,t,.1);
+        set(bus.hp.frequency,70+65*k); set(bus.chest.gain,-4.5*k); set(bus.word.gain,2.5*k); set(bus.air.gain,2*k); bus.open=open; }
+      return bus[which];
+    }
     function current(v){
       return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
@@ -135562,7 +135617,8 @@ async function phraseSpeed(x,sr,speed,valid){
       // (what a bird says in the middle of the Don's talk belongs to that talk: the Don waits for him)
       const bird=named==='tony'||named==='vinny', aside=bird && W.don?.talk || null;
       if(!story && !aside && W.don?.talk) return;
-      if(bird && !aside && active?.named && active.named!=='tony' && active.named!=='vinny') return;
+      // (he waits for the Don's people and the story's; he talks right over a pigeon)
+      if(bird && !aside && active?.named && !/^(tony|vinny|pgn_a|pgn_b|crew)$/.test(active.named)) return;
       // Story > cast > player reactions > chatter. Protect a speaking local
       // from other locals, but let a reaction displace a pending ambient line.
       const priority=story?3:named?2:key==='p'?0:1;
@@ -135577,7 +135633,9 @@ async function phraseSpeed(x,sr,speed,valid){
       if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,aside,bird,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
                priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
-      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      if(mix(v).gain<.09) return;
+      // (a line of the cast that the list does not know: the list may be an old one, so it is fetched afresh, once)
+      if(table && !Array.isArray(table[who]?.[text])){ if(named && !refetched){ refetched=true; prime(true); } return; }
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
@@ -135589,8 +135647,9 @@ async function phraseSpeed(x,sr,speed,valid){
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92);
       v.take=b.take={}; pending=v;
-      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{
         if(!table) await prime();
         const clip=table?.[who]?.[text];
@@ -135604,7 +135663,7 @@ async function phraseSpeed(x,sr,speed,valid){
         v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
         v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
-        (v.pan||v.gain).connect(W.au.out); acPlace.send(v.pan||v.gain);
+        (v.pan||v.gain).connect(way(named?'cast':'crowd')); acPlace.send(v.pan||v.gain,true);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
@@ -135628,9 +135687,10 @@ async function phraseSpeed(x,sr,speed,valid){
       out.set(q.speakerId,pose.head,pose.jaw);
       acCameo.move(active,pose.jaw,pose.wide,pose.round);
     }
-    return {prime,stop,tick,expression,crowdPose,change,
+    return {prime,stop,tick,expression,crowdPose,change,way,
       get performance(){return active?.person?active:null},
       get busy(){return !!(pending || active);},
+      get stage(){const v=active||pending; return v ? v.named ? 2 : 1 : 0;},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
       get mode(){return mode;},
@@ -135639,7 +135699,7 @@ async function phraseSpeed(x,sr,speed,valid){
       has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
       get ready(){return !!table;},
       clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
-      get duck(){return active ? active.named ? .44 : .72 : 1;},
+      get duck(){return active ? active.named ? .74 : .84 : 1;}   /* (what is behind a voice steps back a little; it never leaves) */,
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
   })();
@@ -135956,7 +136016,7 @@ const acAir=(()=>{
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
+      A.far=gain(1); A.far.connect(acSpeech.way('crowd')); acPlace.send(A.far,true);   // (out by the way of all voices: g_voice.js)
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
@@ -136070,7 +136130,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -136088,7 +136148,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
+    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -136118,7 +136178,7 @@ const acAir=(()=>{
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
-    A.far.gain.setTargetAtTime(mode===0?(acSpeech.busy?.62:1):0,t,.15);
+    A.far.gain.setTargetAtTime(mode===0?[.95,.6,.36][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
     look(r);
     // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
     // who are not being given a voice of their own just now are counted into it, a little brighter.
@@ -141845,17 +141905,19 @@ const acPlace=(()=>{
     const D=taps.map(([s,pan])=>{ const d=ctx.createDelay(.4); d.delayTime.value=s; f.connect(d); d.connect(noiPan(ctx,o,pan)); return d; });
     // (each tap feeds the other, a little weaker each time round)
     D.forEach((d,k)=>{ const g=ctx.createGain(); g.gain.value=back; d.connect(g); g.connect(D[(k+1)%D.length]); }); return {i,o}; }
-  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.017,-.4],[.029,.45],[.043,-.1]],.56,2700)}; E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); }catch(e){ E=null; } }
+  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.0231,-.4],[.0371,.45],[.0533,-.15],[.0717,.2]],.44,2300)};   // (nearer returns than these, under about 20 ms, are a bare closet, whatever the place)
+    E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); E.say=actx.createGain(); E.say.gain.value=.6; E.say.connect(E.in); }catch(e){ E=null; } }
   function tick(t){ init(); if(!E || t<due) return; due=t+.25; const r=acEar.ok ? acEar : me().r; let s=0, n=0;
     if(IN.ph || GATE.ph) n=1; else if(IN.room) n=NOI_ROOM[IN.room.id]??.4;
     else { const x=r.x, z=r.z, y=r.y;
-      const P=y<MAP.DECK_Y+22 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.5*clamp(1-P[3]/110,0,1);   // (low down beside the piles)
+      const P=y<MAP.DECK_Y-4 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.22*clamp(1-P[3]/26,0,1);   // (in among the piles, not on the open sand beside them: that strip had an indoor sound)
       // (how many of eight ways a wall stands within a street's width: an avenue has three to five, the boards one or two, the sand none)
       let c=0; for(let k=0;k<8;k++){ const a=k*.7854; for(const d of [70,130,200]) if(hfAt(x+Math.sin(a)*d,z+Math.cos(a)*d)>y+36){ c++; break; } } s=clamp((c-1.2)/3,0,1); }
-    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.36*street,t,.2); E.near.i.gain.setTargetAtTime(.34*near,t,.15);
+    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.22*street,t,.2); E.near.i.gain.setTargetAtTime(.28*near,t,.15);
     loud=IN.room||IN.ph||GATE.ph ? 0 : clamp(.62*Math.sqrt(Math.max(0,WX.rain))+.35*clamp((WX.wind-.8)/.7,0,1)+.55*acAir.road+.22*acAir.crowd,0,1); }
   // (node: whatever is heard at full strength; when it is disconnected this goes with it)
-  return {tick, send(node){ init(); if(E) node.connect(E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
+  // (voice: someone speaking to the ear is heard more straight than thrown back)
+  return {tick, send(node,voice){ init(); if(E) node.connect(voice ? E.say : E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
     get loud(){ return loud; }, get status(){ return {street:+street.toFixed(2), close:+near.toFixed(2), loud:+loud.toFixed(2)}; }};
 })();
 
