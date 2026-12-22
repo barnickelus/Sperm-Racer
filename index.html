@@ -70579,7 +70579,7 @@ function evScore(P,t,still){ const H=P.hb; if(still){ H[0]=0.55; H[2]=H[4]=0; H[
   H[0]=0.30+g[0]*(0.75*Math.exp(-b*2.6)+(b>0.75?0.45*Math.exp(-(b-0.75)*3.0):0))+(b>2?g[1]*0.6*Math.exp(-(b-2)*2.6):0); H[1]=3+b*24; H[2]=g[0]*Math.exp(-b*0.75); const c=b>=2?b-2:b+2; H[3]=3+c*24; H[4]=g[1]*0.85*Math.exp(-c*0.75); }
 /* — EVERY FRAME: where you are says what the moon is, and the moon says everything else — */
 const _evC=new T.Color(), _evP=new T.Vector3(), EV_FLY=[[1,0.93,0.6,0.9],[0.8,1,0.25,0.8],[0.7,0.95,1,0.35],[1,0.7,0.2,0.45],[1,0.6,0.85,0.35],[1,0.4,0.15,0.3],[1,0.98,0.85,0.75],[1,0.8,0.3,0.8]];   // (the fireflies of each part: colour, how many)
-function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && state!=='menu', idx=on ? Math.max(0,Math.min(N-1,me.idx||0)) : 0, dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), still=wlRM(), U=EV_U; if(t!==P.lt||P.lt==null) evScore(P,t,still); P.lt=t;
+function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && state!=='menu', idx=on ? (EVE_DEEP ? esAlong(me,me.idx||0) : Math.max(0,Math.min(N-1,me.idx||0))) : 0, dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), still=wlRM(), U=EV_U; if(t!==P.lt||P.lt==null) evScore(P,t,still); P.lt=t;
   if(!on||SIM.warped||Math.abs(idx-P.pu)>40) P.pu=idx; else P.pu+=(idx-P.pu)*Math.min(1,dt*9); const u=P.pu/(N-1), S=evLook(u,P.s), H=P.hb, cp=camera.position; P.u=u;
   U.uT.value=still?0:t; U.uPU.value=P.pu; U.uLv.value=Math.min(1.5,H[0]); U.uW1.value.set(H[1],Math.min(1.1,H[2])); U.uW2.value.set(H[3],Math.min(1.1,H[4]));
   U.uHor.value.set(S[0],S[1],S[2]); U.uGlo.value.set(S[3],S[4],S[5]); U.uMid.value.set(S[6],S[7],S[8]); U.uInk.value.set(S[9],S[10],S[11]); U.uRim.value.set(S[12],S[13],S[14]); U.uMoC.value.set(S[15],S[16],S[17]); U.uRoad.value.set(S[30],S[31],S[32]); U.uFog.value.set(92,S[19]*0.94,0.84); { let k=0; for(const r of racers){ if(k>5) break; if(!isFinite(r.x)||r.spectator) continue; const h=r.head||0; U.uRc.value[k++].set(r.x,r.z,Math.sin(h),Math.cos(h)); } for(;k<6;k++) U.uRc.value[k].set(0,-1e6,0,1); }
@@ -70620,6 +70620,8 @@ function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && 
 const ES={ I0:1600, I1:1772, N1:18.6, N2:8.2, Q:43, RB:12.6, SD:12, NR:88, NS:14, t:0, pu:0, fl:0, S1:0, A0:0 };
 ES.A0=3.14159-6.2831853*((ES.N1+ES.N2)%1);   // (her last loop ends out on the right of the road, on its way down)
 const esRad=x=>ES.RB*(0.16+0.84*Math.pow(Math.min(1,x*1.22),0.62))*(x<0.012 ? 0.15+x/0.012*0.85 : 1);
+// where a racer is along the road, between one sample and the next: what follows the pack has to move as evenly as the pack does
+const esAlong=(r,i)=>{ const N=SAMP.length, s=SAMP[Math.max(0,Math.min(N-1,Math.round(i)))]; return Math.max(0,Math.min(N-1,i+Math.max(-1.5,Math.min(1.5,((r.x-s.p.x)*s.t.x+(r.z-s.p.z)*s.t.z)/10.04)))); };
 const esStage=(x,z)=>Math.hypot(x+1395,z+1625)<140||Math.hypot(x+1642,z+2135)<115;   // (her two places in the open: nothing else grows there)
 /* the living light: a second colour for each part, and for her, from her tail to her head */
 const EV_LUM=[0x5ce8ff,0xb4ff2e,0x3dffd2,0xffd22a,0x5cf2ff,0x9dff1e,0x2ee6ff,0xffc03a].map(evC);
@@ -70748,8 +70750,8 @@ function esNeckSet(m,p,np,cen,r0,r1,s0,l0,l1,ux,uy,uz,G0){ const n=ES.NR, sd=ES.
    the light in her throat; the tongue. THE FIRST: she is waiting at the end of the coils with nothing lit but her eyes; she rises
    against the moon, and the light runs up her; she turns on you, opens, and comes down over the road as you go under. THE SECOND, which
    begins when the first is behind you: she comes up in the pool ahead, only the eyes at first, and watches you go by — */
-const ES_K1=[[1700,-1404,60,-1706,4,0,0.0,0.25,0,0],[1775,-1404,60,-1704,4,0,0.0,0.25,0,0],[1779,-1406,63,-1692,3,0,0.08,0.0,0,0.25],[1783,-1412,84,-1675,6,0.03,0.9,0.0,0.05,0.35],[1786,-1417,89,-1668,9,0.30,1.0,0.3,0.5,0.2],[1789,-1420,82,-1668,11,1.0,1.0,0.7,1.0,0],[1794,-1422,86,-1678,10,1.0,1.0,0.9,1.0,0],[1798,-1427,108,-1690,6,0.82,1.0,1.0,1.0,0],[1801,-1439,121,-1696,3,0.56,1.0,1.0,1.0,0],[1805,-1456,122,-1700,0,0.22,1.0,1.0,0.9,0],[1810,-1484,118,-1686,-2,0.03,1.0,1.0,0.6,0],[1818,-1512,112,-1654,0,0,1.0,1.0,0.4,0]];
-const ES_K2=[[1816,-1650,-46,-2146,0,0,0.0,0.3,0,0],[1819,-1650,-26,-2144,0,0,0.05,0.2,0,0],[1823,-1646,2,-2140,0,0,0.30,0.0,0,0],[1828,-1644,20,-2136,3,0,1.0,0.10,0.1,0],[1835,-1644,62,-2132,11,0.08,1.0,0.45,0.35,0.9],[1841,-1640,58,-2132,11,0.16,1.0,1.0,0.5,0.4],[1847,-1640,16,-2138,3,0,0.8,1.0,0.1,0],[1852,-1642,-34,-2146,-6,0,0.2,1.0,0,0]];
+const ES_K1=[[1700,-1404,60,-1706,4,0,0.0,0.25,0,0],[1775,-1404,60,-1704,4,0,0.0,0.25,0,0],[1779,-1406,63,-1692,3,0,0.08,0.0,0,0.25],[1783,-1412,84,-1675,6,0.03,0.9,0.0,0.05,0.35],[1786,-1417,89,-1668,9,0.30,1.0,0.3,0.5,0.2],[1789,-1420,82,-1668,11,1.0,1.0,0.7,1.0,0],[1794,-1422,86,-1678,10,1.0,1.0,0.9,1.0,0],[1798,-1427,112,-1690,6,0.82,1.0,1.0,1.0,0],[1801,-1439,125,-1696,3,0.56,1.0,1.0,1.0,0],[1805,-1456,125,-1700,0,0.22,1.0,1.0,0.9,0],[1810,-1484,118,-1686,-2,0.03,1.0,1.0,0.6,0],[1818,-1512,112,-1654,0,0,1.0,1.0,0.4,0]];
+const ES_K2=[[1816,-1657,-46,-2148,0,0,0.0,0.3,0,0],[1819,-1657,-26,-2146,0,0,0.05,0.2,0,0],[1823,-1653,2,-2142,0,0,0.30,0.0,0,0],[1828,-1651,20,-2138,3,0,1.0,0.10,0.1,0],[1835,-1651,62,-2134,11,0.08,1.0,0.45,0.35,0.9],[1841,-1647,62,-2134,11,0.16,1.0,1.0,0.5,0.4],[1847,-1647,46,-2138,6,0.03,1.0,1.0,0.3,0],[1854,-1648,4,-2143,0,0,0.6,1.0,0.1,0],[1862,-1649,-44,-2150,-6,0,0.2,1.0,0,0]];
 const _esk=new Float32Array(10);
 function esKey(K,u,o){ const n=K.length; let k=0; while(k<n-2&&u>K[k+1][0]) k++; const p=K[Math.max(0,k-1)], a=K[k], b=K[k+1], q=K[Math.min(n-1,k+2)], h=b[0]-a[0], t=Math.max(0,Math.min(1,(u-a[0])/h)), t2=t*t, t3=t2*t; for(let i=1;i<10;i++){ const m0=k?(b[i]-p[i])/(b[0]-p[0])*h:0, m1=k<n-2?(q[i]-a[i])/(q[0]-a[0])*h:0; let v=(2*t3-3*t2+1)*a[i]+(t3-2*t2+t)*m0+(3*t2-2*t3)*b[i]+(t3-t2)*m1; if(i>4) v=Math.max(0,Math.min(1,v)); o[i]=v; } return o; }
 const ES_CUT=1816;   // (where the one ends and the other begins: by then she is over and behind you)
@@ -70858,7 +70860,7 @@ function evLiving(P,G,F,h){ const R=harbRnd(0x11fe), N=SAMP.length, {at,foot,cle
   const m=evJellyMat(); for(let p=0;p<8;p++){ const L=J.filter(j=>evPart(j.i/(N-1))===p); if(!L.length) continue; const q=new T.Mesh(evJellyGeo(L),m); q.name='evMedusas'; q.frustumCulled=false; q.userData.u=[Math.min(...L.map(j=>j.i)),Math.max(...L.map(j=>j.i))]; P.g.add(q); (P.jelly=P.jelly||[]).push(q); } }
 function evLivingTick(P,t,still){ const L=evLum(P.u), U=EV_U, w0=P.pu; U.uLum.value.set(L[0],L[1],L[2]); U.uBr.value=1-0.86*edenSm((w0-1758)/12)*(1-edenSm((w0-1779)/6))+0.45*edenSm((w0-1780)/5)*(1-edenSm((w0-1788)/16)); for(const m of P.jelly||[]) m.visible=P.pu>m.userData.u[0]-120&&P.pu<m.userData.u[1]+30;
   // the rings she makes coming up, and going down again
-  const u=P.pu, a=edenSm((u-1819)/5)*(1-edenSm((u-1868)/14)); U.uRg.value.set(-1642,-2135,u<1845 ? Math.max(0,(u-1819)*4.4) : 40+(u-1845)*4.4,a); }
+  const u=P.pu, a=edenSm((u-1819)/5)*(1-edenSm((u-1868)/14)); U.uRg.value.set(-1649,-2137,u<1845 ? Math.max(0,(u-1819)*4.4) : 40+(u-1845)*4.4,a); }
 
 /* ============== THE LABYRINTH KIT (Ariadne) ==============================================
    Ariadne gave Theseus the thread through the labyrinth; here the labyrinth is the egg's own
