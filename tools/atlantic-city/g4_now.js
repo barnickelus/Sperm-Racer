@@ -177,9 +177,9 @@
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
       nfLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
     else {                                                                                                   // a bikini, bare feet
-      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23});
-      F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
-      nfLimbs(F,true,{leg:0,arm:0}); }
+      nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23}); F.lathe([[0,18.0],[4.02,18.1],[4.28,19.5],[4.24,21.0],[4.17,22.3],[0,22.4]],0,2,{sx:1,sz:.78});   // (cut to the waist, as they were; its lower half goes with the thighs)
+      nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
+      nfLimbs(F,true,{leg:17.4,loose:.02,arm:0}); }
     // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
     if(!bare && !sen && !Y89()) phoneNow(F, ax);
     if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
