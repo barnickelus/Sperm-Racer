@@ -68609,6 +68609,10 @@ function edenTick(E, tsec){
  * lie of the land. What was missing was night. There is no mist now and no blue void: the high sky is black, the light is
  * all low behind the garden (the moon, and the glow round it), and everything that grows stands BLACK in front of it with a
  * fine lit edge, as cut paper does before a lamp. What gives light itself (a flower, a gill, a fruit) is a pure colour.
+ * DRAWN FOR THE CAST. The racers are cartoons: a heavy black outline, two or three flat steps of light, one crisp highlight. So
+ * the garden is in flat steps too (evSt): rings of glow round the moon, each plant one tone for how far off it stands, petals in
+ * three. It has no outlines of its own but thin coloured ones, and no grain. And because a black outline is lost against black,
+ * the ROAD is a lit plane, the brightest calm thing there is, with a pool of light under every racer.
  *
  * THE MOON AND THE TREE hang where the road is going (a slow mean of its heading: evPlan), so the way in is always the
  * way to them. The tree is a small black shape in the moon at the gate; it is half the moon at the toadstools, all of it over
@@ -68653,14 +68657,16 @@ const _evL=new Array(30), evRim=u=>{ evLook(u,_evL); return [_evL[12],_evL[13],_
 // the course's light, shared by every material of the kit
 const EV_U={ uT:{value:0}, uHor:{value:new T.Vector3()}, uGlo:{value:new T.Vector3()}, uMid:{value:new T.Vector3()}, uInk:{value:new T.Vector3()}, uRim:{value:new T.Vector3()}, uMoC:{value:new T.Vector3()},
   uMoD:{value:new T.Vector3(1,0.1,0)}, uMo:{value:new T.Vector4(0,0.11,0.11,0.08)}, uTr:{value:new T.Vector4(0,0,1,0)}, uFog:{value:new T.Vector3(150,1000,0.9)}, uPU:{value:0}, uW1:{value:new T.Vector2(-99,0)}, uW2:{value:new T.Vector2(-99,0)},
-  uLv:{value:0.5}, uPet:{value:0}, uWet:{value:1}, tSky:{value:null}, tTree:{value:null}, tN:{value:null} };
+  uLv:{value:0.5}, uPet:{value:0}, uRc:{value:Array.from({length:6},()=>new T.Vector4(0,-1e6,0,1))}, tSky:{value:null}, tTree:{value:null}, tN:{value:null} };
 /* — THE AIR, as shader text: how far a thing has gone into the dark, and what the dark is made of in that direction (the high
      sky's black, the horizon's colour, the glow round the moon), so whatever goes far enough goes into exactly the sky behind it — */
-const EV_AIR=`uniform vec3 uHor,uGlo,uMid,uInk,uRim,uMoC,uMoD,uFog; uniform vec4 uMo,uTr; uniform vec2 uW1,uW2; uniform float uT,uPU,uLv,uPet,uWet;
+const EV_AIR=`uniform vec3 uHor,uGlo,uMid,uInk,uRim,uMoC,uMoD,uFog; uniform vec4 uMo,uTr; uniform vec2 uW1,uW2; uniform float uT,uPU,uLv,uPet;
+  float evSt(float x,float n){ x*=n; return (floor(x)+smoothstep(0.90,1.0,fract(x)))/n; }
   vec3 evAir(vec3 d){ float e=max(d.y,0.0), m=max(dot(d,uMoD),0.0), m8=m*m; m8*=m8; m8*=m8;
-    vec3 c=mix(uMid,uMid*0.16,smoothstep(0.06,0.42,e)); c=mix(c,uHor,exp(-e*7.5)*(0.70+0.30*m8));
-    return c+uGlo*((0.46*pow(m,70.0)+0.17*m8)*exp(-e*2.6)+0.13*exp(-e*17.0)); }
-  float evDark(float d){ float f=clamp((d-uFog.x)/(uFog.y-uFog.x),0.0,1.0); return f*f*(3.0-2.0*f)*uFog.z; }
+    vec3 c=mix(uMid,uMid*0.16,smoothstep(0.06,0.42,e)); c=mix(c,uHor,evSt(exp(-e*7.0),6.0)*(0.74+0.26*evSt(m8,3.0)));
+    return c+uGlo*(0.62*evSt((0.76*pow(m,70.0)+0.30*m8)*exp(-e*2.2),5.0)+0.17*step(e,0.022)+0.08*step(e,0.050)); }
+  float evDark(float d){ float f=clamp((d-uFog.x)/(uFog.y-uFog.x),0.0,1.0); return evSt(pow(f,0.70)*0.999,5.0)*uFog.z; }
+  vec3 evFar(){ return uHor*0.62+uInk*0.30; }
   float evWave(float d){ return uW1.y*exp(-(d-uW1.x)*(d-uW1.x)*0.030)+uW2.y*exp(-(d-uW2.x)*(d-uW2.x)*0.030); }`;
 /* — THE SKY, as shader text: the air, stars, the moon, the tree in it, and two rows of far garden (tSky: painted). The dome is
      this; so is the pool, along the ray it throws back — */
@@ -68671,14 +68677,14 @@ const EV_SKY=EV_AIR+`uniform sampler2D tSky,tTree;
   vec3 evSky(vec3 d, float full){ float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.z,d.x), da=evW(az-uMo.x); vec3 c=evAir(d);
     float dm=length(vec2(da*cos(el),el-uMo.y))/uMo.z;
     if(full>0.5 && el>0.05){ vec2 sp=vec2(az*70.0,el*70.0), ci=floor(sp); float h=evH(ci); if(h>0.972){ vec2 f=fract(sp)-0.5-(vec2(evH(ci+3.1),evH(ci+7.7))-0.5)*0.6; float s=smoothstep(0.15,0.0,length(f))*(0.25+0.75*fract(h*91.0)); s*=0.65+0.35*sin(uT*(0.6+fract(h*37.0)*1.6)+h*60.0); c+=(uMoC*0.5+0.4)*s*smoothstep(0.05,0.22,el)*smoothstep(1.1,2.2,dm); } }
-    if(dm<1.03){ vec2 q=vec2(da*cos(el),el-uMo.y)/uMo.z; float sea=smoothstep(0.44,0.70,evN(q*1.7+7.3)*0.72+evN(q*4.1+2.1)*0.28), k=1.0-smoothstep(0.985,1.012,dm); c=mix(c,mix(uMoC*1.10,uMoC*uMoC*0.96,0.34*sea+0.16*dm*dm*dm),k); }
+    if(dm<1.03){ vec2 q=vec2(da*cos(el),el-uMo.y)/uMo.z; float nn=evN(q*1.35+7.3)*0.8+evN(q*3.1+2.1)*0.2, sea=0.5*smoothstep(0.52,0.545,nn)+0.5*smoothstep(0.66,0.685,nn), k=1.0-smoothstep(0.988,1.008,dm); c=mix(c,mix(uMoC*1.10,uMoC*uMoC*0.96,0.30*sea+0.16*smoothstep(0.90,0.915,length(q+vec2(0.10,-0.08)))),k); }
     if(uTr.z>0.01){ float tw=evW(az-uTr.x)/uMo.w/1.80+0.5, th=(el-uTr.y)/uMo.w; if(tw>0.0 && tw<1.0 && th>0.0 && th<1.0){ vec4 t=texture2D(tTree,vec2(tw,th)); c=mix(c,uInk*0.8,t.r*uTr.z); c+=vec3(1.0,0.30,0.08)*t.g*uTr.w*uTr.z; } }
     float gap=1.0-0.55*exp(-da*da*42.0);                                          // (the far garden stands lower where the way in is)
     float f1=texture2D(tSky,vec2(az*0.4774648,el/(0.105*gap))).r*step(el,0.105*gap), f2=texture2D(tSky,vec2(az*0.3183099+0.31,el/(0.165*gap))).g*step(el,0.165*gap);
     c=mix(c,mix(uInk,c,0.40),f1); c=mix(c,uInk*1.15,f2*0.94);
     if(el<0.0) c=mix(uInk,uHor*0.34,0.35);
     return c; }`;
-const EV_FOG=`{ vec3 evd=vW-cameraPosition; float evl=length(evd); c=mix(c,evAir(evd/evl),evDark(evl)*FK); }`;
+const EV_FOG=`c=mix(c,evFar(),evDark(length(vW-cameraPosition))*FK);`;
 function evSkyDome(){ const m=new T.Mesh(new T.SphereGeometry(1150,48,24), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:EV_U,
     vertexShader:'varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:'precision highp float; varying vec3 vP; '+EV_SKY+' void main(){ gl_FragColor=vec4(evSky(normalize(vP-cameraPosition),1.0),1.0); }' })); m.name='evSky'; m.frustumCulled=false; m.renderOrder=-5; return m; }
@@ -68702,7 +68708,7 @@ function evFreeArt(){ const A=EV.ART; if(!A) return; EV.ART=null; artFreeTex(A.s
      has (its part's edge light, or its own colour), iD where on the road it stands, its own number, how open it stands, how
      bright. What it is: 0 stalk or bark, 1 broad leaf, 2 petal (worked out here: position is angle, along, across; normal is
      width, how far it curls open, how far it leans), 3 a light, 4 gills, 5 cap, 6 blade of grass, 7 a bell, 8 fruit, 9 iron — */
-const EV_PV=`attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO;
+const EV_PV=`attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO,vF;
   void main(){ vec3 p=position, n=normal; vA=aA; vC=iC;
     #ifdef USE_INSTANCING
       mat4 im=modelMatrix*instanceMatrix;
@@ -68714,30 +68720,37 @@ const EV_PV=`attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying ve
     if(aA.z>1.5 && aA.z<2.5){ float t=p.y, s=p.z, a0=mix(0.10,normal.z,op), a1=mix(0.14,normal.y,op), al=a0+a1*t, r=(cos(a0)-cos(al))/a1, h=(sin(al)-sin(a0))/a1, w=normal.x*pow(sin(3.14159*pow(clamp(t,0.0,1.0),0.72)*0.985+0.02),0.72)*(1.0-0.35*(1.0-op));
       vec3 e=vec3(cos(p.x),0.0,sin(p.x)), sd=vec3(-e.z,0.0,e.x), nn=vec3(0.0,sin(al),0.0)-e*cos(al); float cup=(1.05-0.6*op)*s*s*w, rf=sin(t*17.0+p.x*5.0)*0.035*s*s*t;
       p=e*r+vec3(0.0,h,0.0)+sd*s*w+nn*(cup+rf); n=normalize(nn-sd*s*0.7); }
-    vec4 w4=im*vec4(p,1.0); vec3 o=im[3].xyz; float ph=iD.y*6.2832+o.x*0.013;
+    vec4 w4=im*vec4(p,1.0); vec3 o=im[3].xyz;
+    #ifdef USE_INSTANCING
+      vF=evDark(distance(o.xz,cameraPosition.xz));
+    #else
+      vF=evDark(distance(w4.xz,cameraPosition.xz));
+    #endif
+    float ph=iD.y*6.2832+o.x*0.013;
     w4.xz+=vec2(sin(uT*0.62+ph),cos(uT*0.47+ph*1.7))*aA.w*aA.w*(1.3+1.6*wv); w4.y+=sin(uT*0.9+ph*2.1)*aA.w*0.5;
     #ifdef USE_INSTANCING
       w4.y-=130.0*smoothstep(98.0,118.0,abs(d));
     #endif
    
     vW=w4.xyz; vN=mat3(im)*n; vL=(0.62+0.42*uLv+0.95*wv)*iD.w; gl_Position=projectionMatrix*viewMatrix*w4; }`;
-const EV_PF=`precision highp float; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO; uniform sampler2D tN;
-  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V), k=vA.z, x=vA.x, t=vA.y, FK=1.0; if(nv<0.0) N=-N; float an=abs(nv), fr=(1.0-an)*(1.0-an); fr*=1.0-an; float up=max(N.y,0.0), mo=max(dot(N,uMoD),0.0), bk=max(dot(-V,uMoD),0.0); bk*=bk; bk*=bk;
-    vec3 c=uInk*(0.55+0.85*up)+vC*(0.40*fr+0.09*mo);
-    if(k<0.5){ float g=texture2D(tN,vec2(x*2.0,t*5.0)).b; c*=0.62+0.76*g; }
-    else if(k<1.5){ float ax=abs(x), sv=abs(fract(t*7.0-ax*1.15)-0.5)*2.0; float mid=1.0-smoothstep(0.0,0.05,ax), ve=smoothstep(0.90,1.0,sv)*(1.0-ax*0.5), ed=smoothstep(0.90,1.0,ax);
-      float cl=1.0-0.85*smoothstep(110.0,380.0,length(vW-cameraPosition)); c=uInk*(0.6+0.6*up)+vC*(0.035+0.20*bk*(1.0-0.45*ax))+vC*(0.50*ed+0.30*mid+0.15*ve)*(0.45+0.55*vL)*cl; }
-    else if(k<2.5){ float in1=step(0.0,nv), ve=pow(abs(cos(x*7.0)),10.0); vec3 hot=mix(vec3(1.0,0.86,0.42),vC,0.18), deep=vC*vec3(0.62,0.40,0.74); float pale=smoothstep(0.55,0.85,min(vC.r,vC.g)); deep=mix(deep,vC*uRim*1.05,pale); vec3 q=mix(hot,vC,smoothstep(0.02,mix(0.42,0.78,pale),t)); q=mix(q,deep,smoothstep(0.55,1.0,t)*0.55); q=mix(q,q*0.72,ve*0.35*smoothstep(0.1,0.4,t)); q+=vC*0.55*smoothstep(0.80,1.0,abs(x))*smoothstep(0.1,0.3,t);
-      vec3 ou=vC*mix(uGlo,vec3(1.0),0.5)*(0.16+0.24*t+0.34*fr)+uInk; c=mix(ou,q*(0.42+0.62*vO)*vL*(1.0+0.25*pale),in1); FK=0.72; }
-    else if(k<3.5){ c=mix(vC,vec3(1.0),0.35*an)*(0.55+0.75*vL); FK=0.6; }
-    else if(k<4.5){ float s=abs(fract(x*28.0)-0.5)*2.0; c=mix(vC*0.42,mix(vC,vec3(1.0,0.90,0.52),0.30+0.45*(1.0-t)),s*s)*(1.25-0.55*t)*vL*1.45; FK=0.55; }
-    else if(k<5.5){ vec2 q=vec2(x*9.0,t*3.2); q.x+=0.5*mod(floor(q.y),2.0); vec2 f=fract(q)-0.5; float sp=1.0-smoothstep(0.20,0.27,length(f*vec2(1.0,0.8))); c=uInk*(0.9+1.2*up)+vC*(0.55*fr+0.13*mo+0.09*up)+vC*sp*0.34*vL*smoothstep(0.02,0.3,t); }
-    else if(k<6.5){ float ed=smoothstep(0.55,1.0,abs(x)); c=uInk*(0.45+0.7*t)+vC*(0.06*t*t+0.30*ed*t*t+0.30*bk*t*t); }
-    else if(k<7.5){ float in1=step(nv,0.0); c=mix(vC*(0.34+0.50*smoothstep(0.2,1.0,t)+0.35*fr),mix(vC,vec3(1.0),0.4)*1.1,in1)*(0.35+0.75*vL); FK=0.65; }
-    else if(k<8.5){ vec3 q=vC*(0.30+0.55*smoothstep(-0.9,0.8,-N.y)+0.22*mo)+vec3(1.0,0.72,0.25)*(0.55*fr+0.20*pow(an,3.0)); vec3 H=normalize(V+vec3(0.0,1.0,0.0)); q+=0.5*pow(max(dot(N,H),0.0),40.0); c=q*(0.42+0.72*vL); FK=0.65; }
-    else { c=uInk*0.5+vC*(0.62*fr+0.30*mo*up); }
-    `+EV_FOG+` gl_FragColor=vec4(c,1.0); }`;
-function evPlantMat(near){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:EV_AIR+EV_PV, fragmentShader:'precision highp float; '+EV_AIR+EV_PF.replace('precision highp float;','').replace('FK=1.0;',near?'FK=1.0; const float NR=0.30;':'FK=1.0; const float NR=1.0;').replace('evDark(evl)*FK','evDark(evl)*FK*NR') }); }   // (near: the tree of the last part, which the dark hardly takes: it is to be seen from as far as it stands)
+const EV_PF=`precision highp float; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO,vF;
+  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V), k=vA.z, x=vA.x, t=vA.y, FK=1.0; if(nv<0.0) N=-N; float an=abs(nv), ed=smoothstep(0.36,0.30,an), up=smoothstep(0.30,0.36,N.y), mo=smoothstep(0.28,0.34,dot(N,uMoD)), li=smoothstep(0.02,0.08,dot(N,normalize(vec3(uMoD.x,0.55,uMoD.z)))), near=1.0-smoothstep(120.0,360.0,length(vW-cameraPosition));
+    vec3 ink=uInk*1.05, c=ink+uInk*0.55*up+vC*(0.30*ed+0.10*mo);
+    if(k<0.5){}
+    else if(k<1.5){ float ax=abs(x), sv=abs(fract(t*7.0-ax*1.15)-0.5)*2.0, mid=1.0-smoothstep(0.030,0.045,ax), ve=smoothstep(0.93,0.96,sv)*step(ax,0.86), rim=smoothstep(0.91,0.935,ax);
+      c=ink+uHor*0.085*step(0.0,x)+vC*(0.42*rim+0.34*mid+0.13*ve)*(0.55+0.45*vL)*near; }
+    else if(k<2.5){ float in1=step(0.0,nv), pale=smoothstep(0.55,0.85,min(vC.r,vC.g)), rl=smoothstep(0.050,0.030,abs(x))*step(0.16,t); vec3 hot=mix(vec3(1.0,0.86,0.36),vec3(1.0,0.93,0.66),pale), deep=mix(vC*vec3(0.60,0.34,0.74),mix(vC,uRim,0.75)*0.80,pale);
+      vec3 q=mix(hot,vC,smoothstep(0.20,0.225,t+0.05*abs(x))); q=mix(q,deep,mix(smoothstep(0.62,0.64,t-0.22*abs(x)+0.05)*step(0.0,x),0.75*smoothstep(0.80,0.82,t+0.10*abs(x)),pale)); q=mix(q,mix(vC,vec3(1.0),0.45),max(rl*0.7,smoothstep(0.87,0.90,abs(x))*step(0.12,t)*0.75));
+      vec3 ou=vC*mix(uGlo,vec3(1.0),0.4)*(0.20+0.16*step(0.5,t)+0.20*ed)+uInk; c=mix(ou,q*(0.46+0.56*vO)*vL*(1.0+0.20*pale),in1); FK=0.80; }
+    else if(k<3.5){ c=mix(vC,vec3(1.0),0.5*smoothstep(0.55,0.60,an))*(0.55+0.75*vL); FK=0.6; }
+    else if(k<4.5){ float s=smoothstep(0.34,0.42,abs(fract(x*22.0)-0.5)*2.0); c=mix(vC*0.55,mix(vC,vec3(1.0,0.88,0.46),0.62-0.40*step(0.42,t)),s)*(1.30-0.30*step(0.42,t)-0.20*step(0.80,t))*vL*1.25; FK=0.62; }
+    else if(k<5.5){ vec2 q=vec2(x*9.0,t*3.2); q.x+=0.5*mod(floor(q.y),2.0); vec2 f=fract(q)-0.5; float sp=1.0-smoothstep(0.235,0.255,length(f*vec2(1.0,0.8))); c=ink+uInk*0.9*up+vC*(0.42*ed+0.10*li)+vC*sp*(0.26+0.16*li)*vL*step(0.10,t); }
+    else if(k<6.5){ c=ink*0.9+uHor*0.10*step(0.0,x)+vC*0.20*step(0.62,t)*step(0.0,x)*near; }
+    else if(k<7.5){ float in1=step(nv,0.0); c=mix(vC*(0.44+0.24*smoothstep(0.50,0.53,t)+0.22*smoothstep(0.86,0.88,t)),mix(vC,vec3(1.0),0.5)*1.1,in1)*(0.40+0.75*vL); FK=0.70; }
+    else if(k<8.5){ vec3 H=normalize(V+normalize(vec3(uMoD.x*0.5-uMoD.z*0.6,0.9,uMoD.z*0.5+uMoD.x*0.6))); float lt=dot(N,normalize(vec3(uMoD.x*0.7,-0.35,uMoD.z*0.7)+V*0.5)); vec3 q=vC*(0.46+0.30*smoothstep(0.02,0.07,lt)+0.30*smoothstep(0.55,0.60,lt)); q=mix(q,vec3(1.0,0.66,0.20),0.55*smoothstep(0.30,0.24,an)); q=mix(q,vec3(1.0,0.95,0.84),smoothstep(0.935,0.95,dot(N,H))); c=q*(0.45+0.72*vL); FK=0.70; }
+    else { c=uInk*0.5+vC*(0.50*ed+0.24*mo*up); }
+    c=mix(c,evFar(),vF*FK*NR); gl_FragColor=vec4(c,1.0); }`;
+function evPlantMat(near){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:EV_AIR+EV_PV, fragmentShader:'precision highp float; const float NR='+(near?'0.34':'1.0')+'; '+EV_AIR+EV_PF.replace('precision highp float;','') }); }   // (near: the tree of the last part, which the dark hardly takes: it is to be seen from as far as it stands)
 /* — SHAPES. A bag that takes tubes, turned forms, blades and petals, and gives one geometry — */
 function evBag(){ const P=[],N=[],A=[],I=[]; const B={P,N,A,I,
   v(x,y,z,nx,ny,nz,a,b,k,f){ P.push(x,y,z); N.push(nx,ny,nz); A.push(a,b,k,f||0); return P.length/3-1; },
@@ -68797,7 +68810,7 @@ const EV_K={
   // a toadstool, over the road: one unit is its height
   toad(R){ const B=evBag(); B.tube(evCurve([[0,-0.05,0],[0.02,0.3,0],[0.07,0.62,0],[0.16,0.90,0]],8),t=>0.085-0.045*t+0.03*Math.pow(1-t,4),8,0,0); const o={x:0.17,y:0.90,z:0}; B.lathe([[0.66,-0.075],[0.70,-0.02],[0.64,0.10],[0.50,0.22],[0.30,0.31],[0.13,0.345],[0.001,0.35]],20,5,0,o); B.lathe([[0.665,-0.075],[0.40,-0.02],[0.05,0.03]].reverse(),20,4,0,Object.assign({flip:true},o)); B.lathe([[0.045,-0.19],[0.15,-0.235],[0.165,-0.26]],10,7,0,o); return B.geo(); },
   // a fruit: ripe, with its stalk and a leaf. One unit is its radius
-  fruit(){ const B=evBag(); B.lathe([[0.02,0.58],[0.32,0.83],[0.68,0.77],[0.95,0.40],[0.98,-0.12],[0.80,-0.60],[0.42,-0.88],[0.08,-0.80]],12,8,1); B.tube([[0,0.60,0],[0.04,1.2,0.02],[0.16,1.8,0]],0.07,3,0,1); B.blade([[0.08,1.45,0],[0.62,1.86,0.1],[1.30,1.62,0.2]],t=>0.36*Math.sin(Math.PI*(0.06+0.94*t)),[0,0.2,1],1,1,1,0.3); return B.geo(); },
+  fruit(){ const B=evBag(); B.lathe([[0.02,0.58],[0.28,0.83],[0.62,0.80],[0.90,0.50],[1.0,0.02],[0.88,-0.46],[0.60,-0.80],[0.12,-0.88]],16,8,1); B.tube([[0,0.60,0],[0.04,1.2,0.02],[0.16,1.8,0]],0.07,3,0,1); B.blade([[0.08,1.45,0],[0.62,1.86,0.1],[1.30,1.62,0.2]],t=>0.36*Math.sin(Math.PI*(0.06+0.94*t)),[0,0.2,1],1,1,1,0.3); return B.geo(); },
   // a bracket of fungus in the hollow log
   shelf(){ const B=evBag(), n=10, b0=B.P.length/3; for(let i=0;i<=n;i++){ const a=i/n*Math.PI, c=Math.sin(a), s=Math.cos(a); B.v(0,0.22,0,0,1,0,0.5,0.1,8,0); B.v(c*0.6,0.26,s*0.6,0,1,0,i/n,0.5,8,0); B.v(c,0.02,s,c,0.2,s,i/n,0.95,8,0); B.v(c*0.96,-0.04,s*0.96,0,-1,0,i/n*0.5,0.7,4,0); B.v(0,-0.16,0,0,-1,0,i/n*0.5,0,4,0); } for(let i=0;i<n;i++) for(let j=0;j<4;j++){ if(j===2) continue; const a=b0+i*5+j, c=a+5; B.I.push(a,c,a+1,a+1,c,c+1); } return B.geo(); } };
 /* — PLANTING. A plant is put by the sample of the road it stands at, how far out on which side, and turned so that its +x is
@@ -68825,12 +68838,12 @@ function evInside(i){ const N=SAMP.length, a=SAMP[Math.max(0,i-22)], b=SAMP[Math
      an oil sheen that turns from green to gold across them, a pale lit edge, and lozenges down her back that take the record — */
 function evHideMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying vec3 vN,vW,vC; varying vec4 vA,vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=mat3(modelMatrix)*normal; vA=aA; vC=iC; vD=iD; gl_Position=projectionMatrix*viewMatrix*w; }',
   fragmentShader:'precision highp float; varying vec3 vN,vW,vC; varying vec4 vA,vD; '+EV_AIR+`
-  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V); if(nv<0.0) N=-N; float an=abs(nv), FK=0.9, k=vA.z, wv=evWave(vD.x-uPU); vec3 c;
+  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V); if(nv<0.0) N=-N; float an=abs(nv), FK=0.86, k=vA.z, wv=evWave(vD.x-uPU); vec3 c;
     if(k<0.5){ float run=vA.x+uT*7.0*vD.y; vec2 q=vec2(vA.y*22.0,run*0.42); float row=floor(q.y); q.x+=0.5*mod(row,2.0); vec2 f=vec2(fract(q.x)-0.5,fract(q.y)); float e=length(vec2(f.x*1.12,(f.y-0.10)*0.72)), sc=smoothstep(0.60,0.42,e), ln=smoothstep(0.36,0.50,e)*(1.0-smoothstep(0.50,0.60,e));
-      float back=smoothstep(0.32,0.12,abs(vA.y-0.5)), bz=abs(fract(run*0.0278)-0.5)*2.0, loz=1.0-smoothstep(0.0,0.05,abs(vA.y-0.5)*2.6+bz-0.62); float fr=pow(1.0-an,2.6);
-      vec3 oil=mix(vec3(0.10,0.85,0.42),vec3(1.0,0.72,0.18),smoothstep(0.25,0.85,an+0.25*sin(row*0.7)));
-      c=uInk*(0.5+0.6*max(N.y,0.0))+oil*vD.w*(0.13*sc*(0.4+0.6*max(N.y,0.0))+0.34*ln*fr+0.20*pow(max(dot(N,normalize(V+uMoD)),0.0),14.0)*sc)+vC*(0.80*fr*(0.55+0.45*sc)+0.16*ln*max(dot(N,uMoD),0.0)); c+=mix(vC,vec3(0.72,1.0,0.16),0.65)*loz*back*vD.z*(0.20+0.42*uLv+1.2*wv)*(0.45+0.55*sc); }
-    else if(k<1.5){ vec2 q=vA.xy; float r=length(q), sl=1.0-smoothstep(0.05,0.11,abs(q.x)*(1.0+1.4*q.y*q.y)); vec3 ir=mix(vec3(1.0,0.86,0.16),vec3(0.45,1.0,0.12),smoothstep(0.1,0.85,r)); ir*=0.75+0.25*sin(atan(q.y,q.x)*22.0)*smoothstep(0.2,0.6,r); c=mix(ir*(0.95+0.5*uLv+0.8*wv),vec3(0.02,0.0,0.0),sl*step(abs(q.y),0.86)); c=mix(c,uInk*0.5,smoothstep(0.84,0.95,r)); c+=vec3(0.9)*smoothstep(0.16,0.08,length(q-vec2(-0.32,0.38))); FK=0.5; }
+      float back=step(abs(vA.y-0.5),0.22), bz=abs(fract(run*0.0278)-0.5)*2.0, loz=1.0-smoothstep(0.0,0.035,abs(vA.y-0.5)*2.6+bz-0.62), dn=1.0-smoothstep(0.0,0.035,abs(vA.y-0.5)*2.6+bz-0.92), ed=smoothstep(0.40,0.34,an), li=smoothstep(0.02,0.07,dot(N,normalize(vec3(uMoD.x,0.7,uMoD.z)))), hi=smoothstep(0.90,0.915,dot(N,normalize(V+vec3(uMoD.x,1.1,uMoD.z))));
+      vec3 oil=mix(vec3(0.10,0.72,0.36),vec3(0.92,0.66,0.16),step(0.5,fract(row*0.125)));
+      c=uInk*0.75+oil*vD.w*(0.075+0.085*li)*sc+oil*vD.w*0.10*hi*sc+vC*(0.52*ed*(0.45+0.55*sc)); c+=mix(vC,vec3(0.72,1.0,0.16),0.75)*(loz-0.45*dn)*back*vD.z*(0.16+0.40*uLv+1.1*wv)*sc; }
+    else if(k<1.5){ vec2 q=vA.xy; float r=length(q), sl=1.0-smoothstep(0.05,0.11,abs(q.x)*(1.0+1.4*q.y*q.y)); vec3 ir=mix(vec3(1.0,0.92,0.22),vec3(0.42,0.96,0.12),step(0.52,r)); c=mix(ir*(0.95+0.5*uLv+0.8*wv),vec3(0.02,0.0,0.0),sl*step(abs(q.y),0.86)); c=mix(c,uInk*0.5,smoothstep(0.84,0.95,r)); c+=vec3(0.9)*smoothstep(0.16,0.08,length(q-vec2(-0.32,0.38))); FK=0.5; }
     else if(k<2.5){ c=vec3(1.0,0.10,0.10)*(0.75+0.4*uLv); FK=0.5; }
     else { c=uInk*0.25; }
     `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
@@ -68863,26 +68876,30 @@ function evMoths(list){ const m=new T.Mesh(evMothGeo(list),new T.ShaderMaterial(
       float fl=0.30+0.95*sin(uT*(5.5+aQ.z*3.0)+aQ.z*50.0), c=cos(fl), s=sin(fl); vec3 p=position; float x=abs(p.x); vec3 q=r*(sign(p.x)*x*c)+u*(p.y+x*s+0.06*sin(fl*2.0))+f*p.z; vM=aM; vF=fl; vW=o+q*aQ.w; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
     fragmentShader:'precision highp float; varying vec3 vM,vW; varying float vF; '+EV_AIR+`void main(){ vec2 p=vec2(abs(vM.x),vM.y); float e1=length((p-vec2(0.60,0.36))*vec2(1.0,1.25)), e2=length(p-vec2(0.42,-0.26)); vec3 b=mix(vec3(0.52,0.98,0.80),vec3(0.90,1.0,0.94),smoothstep(0.9,0.1,p.x)); b=mix(b,vec3(0.30,0.72,1.0),smoothstep(0.52,0.62,p.y-0.05*p.x)); b*=0.80+0.20*pow(abs(cos(atan(p.y,p.x+0.02)*13.0)),0.4);
       b=mix(b,vec3(0.08,0.05,0.22),smoothstep(0.125,0.105,e1)); b=mix(b,vec3(1.0,0.80,0.36),smoothstep(0.080,0.062,e1)); b=mix(b,vec3(0.08,0.05,0.22),smoothstep(0.105,0.088,e2)); b=mix(b,vec3(1.0,0.80,0.36),smoothstep(0.066,0.050,e2)); b=mix(vec3(0.92,0.96,0.90),b,step(0.5,vM.z)); vec3 c=b*(0.62+0.30*uLv); float FK=0.75; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' })); m.name='evMoths'; m.frustumCulled=false; return m; }
-/* — THE GROUND: loam so dark it is nearly nothing, worked with the garden's own grain, a breath of the horizon's colour where it is far — */
-function evGroundMat(){ return new T.ShaderMaterial({ fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; uniform sampler2D tN; '+EV_AIR+`void main(){ vec4 a=texture2D(tN,vW.xz*0.085), b=texture2D(tN,vW.xz*0.017+0.37); float g=a.r*0.55+a.b*0.45, m=b.g; vec3 V=normalize(cameraPosition-vW); vec3 c=uInk*(0.35+1.15*g*m)+uHor*0.11*smoothstep(0.42,0.80,g*0.5+m*0.6)+uRim*0.05*smoothstep(0.66,0.9,a.r)*m; float FK=0.92; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+/* — A POOL OF LIGHT under every racer (uRc: where each is and which way it goes), long ahead of it, in two flat steps: what its black
+     outline is seen against. It is her old wake, drawn — */
+const EV_POOLS=`uniform vec4 uRc[6]; float evPools(vec3 w){ float a=0.0; for(int i=0;i<6;i++){ vec2 q=w.xz-uRc[i].xy, f=uRc[i].zw; float u=dot(q,f)-13.0, v=q.x*f.y-q.y*f.x, r=length(vec2(u*0.60,v)); a=max(a,0.55*(1.0-smoothstep(20.2,21.0,r))+0.45*(1.0-smoothstep(13.4,14.2,r))); } return a; }`;
+/* — THE GROUND: loam in two or three flat darks, in big shapes, and lighter by steps as it goes off — */
+function evGroundMat(){ return new T.ShaderMaterial({ fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; uniform sampler2D tN; '+EV_AIR+EV_POOLS+`void main(){ float m=texture2D(tN,vW.xz*0.0042+0.37).g*0.62+texture2D(tN,vW.xz*0.013).g*0.38; vec3 c=uInk*0.85+uHor*(0.10+0.075*smoothstep(0.50,0.512,m)+0.06*smoothstep(0.60,0.612,m)); c+=uRim*evPools(vW)*0.10; float FK=0.96; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
 /* — THE POOL: the sky again, along the ray the water throws back, in long slow ripples, and black where you look down into it — */
-function evWaterMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; '+EV_SKY+`void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float far=smoothstep(60.0,700.0,L); vec2 p=vW.xz; float r1=sin(p.x*0.050+p.y*0.031+uT*0.55+1.7*sin(p.y*0.019-uT*0.21)), r2=sin(p.y*0.113-p.x*0.047-uT*0.8+1.3*sin(p.x*0.041+uT*0.33)); vec2 nn=vec2(r1*0.6+r2*0.4,r2*0.7-r1*0.3)*(0.012+0.016*(1.0-far));
-      vec3 R=normalize(vec3(D.x+nn.x,max(-D.y+nn.y*0.55,0.004),D.z+nn.y)); vec3 s=evSky(R,0.0); float fr=0.26+0.74*pow(1.0-min(1.0,abs(D.y)),2.4); vec3 c=mix(uInk*0.45,s,fr); c+=uRim*0.045*smoothstep(0.90,1.0,r1*r2)*(1.0-far); float FK=0.30; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+function evWaterMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; '+EV_SKY+`void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float far=smoothstep(60.0,700.0,L); vec2 p=vW.xz; float r1=evSt(0.5+0.5*sin(p.x*0.050+p.y*0.031+uT*0.55+1.7*sin(p.y*0.019-uT*0.21)),3.0)*3.0-1.5, r2=evSt(0.5+0.5*sin(p.y*0.113-p.x*0.047-uT*0.8+1.3*sin(p.x*0.041+uT*0.33)),3.0)*3.0-1.5; vec2 nn=vec2(r1*0.6+r2*0.4,r2*0.7-r1*0.3)*(0.012+0.016*(1.0-far));
+      vec3 R=normalize(vec3(D.x+nn.x,max(-D.y+nn.y*0.55,0.004),D.z+nn.y)); vec3 s=evSky(R,0.0); float fr=0.26+0.74*pow(1.0-min(1.0,abs(D.y)),2.4); vec3 c=mix(uInk*0.45,s,fr); c+=uHor*0.10; float FK=0.34; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
 /* the water the tree stands in: the same, and in it the light of the hollow and the fruit, met by the ray as they stand (uHc the
    foot of the hollow, uHn the way it faces) */
 function evTreeWaterMat(c,n){ const m=evWaterMat(); m.uniforms=Object.assign({},EV_U,{uHc:{value:c},uHn:{value:n}}); m.fragmentShader=m.fragmentShader.replace('void main(){','uniform vec3 uHc,uHn; void main(){').replace('float fr=0.26',`float dn=dot(R,uHn); if(abs(dn)>0.01){ float tt=dot(uHc-vW,uHn)/dn; if(tt>0.0){ vec3 q=vW+R*tt-uHc; vec2 h=vec2(dot(q,vec3(-uHn.z,0.0,uHn.x)),q.y); float al=length(vec2(h.x/(38.0*(1.0-0.30*smoothstep(30.0,100.0,h.y))),(h.y-46.0)/56.0)), tr=1.0-smoothstep(62.0,74.0,abs(h.x)); s=mix(s,uInk*0.7,tr*(1.0-smoothstep(110.0,135.0,h.y))); s=mix(s,mix(vec3(1.0,0.66,0.20),vec3(0.62,0.10,0.02),smoothstep(0.25,1.0,al))*(0.85+0.25*uLv),1.0-smoothstep(0.92,1.02,al)); s=mix(s,vec3(1.0,0.34,0.10),1.0-smoothstep(0.92,1.04,length(vec2(h.x/18.0,(h.y-30.6)/21.0)))); } }
       float fr=0.26`); return m; }
-/* — THE ROAD: a wet black path. It keeps the grain it is worn with, and it gives back the low light it runs toward: the glow in
-     the sky lies down it in a long broken streak, so the way is always the brightest dark in the picture. Petals lie on it in the avenue — */
-function evRoadMat(len){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; varying vec2 vU; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vU=vec2(uv.x*2.0-1.0,uv.y*'+(len/40).toFixed(3)+'); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; varying vec2 vU; uniform sampler2D tN; '+EV_AIR+`
+/* — THE ROAD: a lit plane. The moon lies down it in three flat steps, lighter the farther it goes, so whatever is on it stands dark
+     against it, outline and all; the garden throws its shapes over its two sides, and between them it is kept calm. In the avenue
+     there are petals along its edges — */
+function evRoadMat(len){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; varying vec2 vU; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vU=vec2(uv.x*2.0-1.0,uv.y*'+(len/40).toFixed(3)+'); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; varying vec2 vU; uniform sampler2D tSky; '+EV_AIR+EV_POOLS+`
     float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-    void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float nr=1.0-smoothstep(40.0,260.0,L); vec4 a=texture2D(tN,vW.xz*0.125), b=texture2D(tN,mat2(0.8,-0.6,0.6,0.8)*vW.xz*0.021+0.61); float wear=(b.g-0.5)*1.3+(a.r-0.5)*0.5*nr, x=abs(vU.x);
-      vec3 c=uInk*(1.05+0.9*wear)+uHor*(0.060+0.075*wear)*(1.0-0.45*x);
-      float w=(b.r-0.5)+(a.g-0.5)*nr*0.8; vec3 R=normalize(vec3(D.x+(b.b-0.5)*0.05,-D.y*0.55+0.05+0.02*w,D.z)); float fr=0.08+0.64*pow(1.0-min(1.0,abs(D.y)),3.2); c+=evAir(R)*fr*(0.70+0.62*wear)*uWet;
-      float m=max(dot(normalize(vec3(R.x,uMoD.y*0.9,R.z)),uMoD),0.0); c+=uMoC*(0.42*pow(m,240.0)+0.14*pow(m,40.0))*fr*(0.55+1.6*max(wear+0.18,0.0))*uWet;
-      c*=1.0-0.42*smoothstep(0.80,1.0,x);
-      float v=fract(vU.y/48.0)*48.0; for(int k=0;k<3;k++){ float y0=k==0?6.0:k==1?11.5:20.0, hl=k==1?3.6:1.9; float q=length(vec2(vU.x*22.0/0.62,(v-y0-hl)/hl)); c=mix(c,uRim*(0.42+0.40*uLv),(1.0-smoothstep(0.70,1.10,q))*0.80*smoothstep(18.0,60.0,L)); }
-      if(uPet>0.01){ for(int k=0;k<2;k++){ vec2 g=vW.xz/(k==0?6.5:4.3)+float(k)*17.3, ci=floor(g); float h=h2(ci+float(k)*3.0); if(h<uPet*(0.35+0.5*x)){ vec2 f=fract(g)-0.5-(vec2(h2(ci+3.1),h2(ci+7.7))-0.5)*0.5; float t=h2(ci+1.3)*6.28; f=mat2(cos(t),-sin(t),sin(t),cos(t))*f; float e=length(f*vec2(1.0,1.75+0.8*f.x)); c=mix(c,mix(uGlo,vec3(1.0,0.86,0.92),0.30+0.4*h2(ci+9.0))*(0.42+0.22*uLv),1.0-smoothstep(0.24,0.27,e)); } } }
+    void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float x=abs(vU.x), gz=1.0-min(1.0,abs(D.y)), m=max(dot(normalize(vec3(D.x,0.0,D.z)),normalize(vec3(uMoD.x,0.0,uMoD.z))),0.0);
+      float lv=evSt(0.16+0.50*smoothstep(0.38,0.96,gz)+0.34*pow(m,24.0)*smoothstep(0.30,0.80,gz),7.0);
+      vec3 c=mix(uInk*1.2+uHor*0.16,uHor*0.72+uGlo*0.20+uInk*0.3,lv);
+      float sd=step(0.0,vU.x), sh=texture2D(tSky,vec2(vU.y/760.0+0.37*sd,(1.0-x)*1.30+0.02)).g*step(x,1.0); c=mix(c,uInk+uHor*0.20,smoothstep(0.35,0.60,sh)*0.72);
+      c+=mix(uRim,uGlo,0.5)*evPools(vW)*0.17;
+      float v=fract(vU.y/48.0)*48.0; for(int k=0;k<3;k++){ float y0=k==0?6.0:k==1?11.5:20.0, hl=k==1?3.6:1.9; float q=length(vec2(vU.x*22.0/0.62,(v-y0-hl)/hl)); c=mix(c,uRim*(0.58+0.40*uLv),(1.0-smoothstep(0.86,1.02,q))*0.85*smoothstep(18.0,60.0,L)); }
+      if(uPet>0.01){ for(int k=0;k<2;k++){ vec2 g=vW.xz/(k==0?6.5:4.3)+float(k)*17.3, ci=floor(g); float h=h2(ci+float(k)*3.0); if(h<uPet*0.85*smoothstep(0.30,0.95,x)){ vec2 f=fract(g)-0.5-(vec2(h2(ci+3.1),h2(ci+7.7))-0.5)*0.5; float t=h2(ci+1.3)*6.28; f=mat2(cos(t),-sin(t),sin(t),cos(t))*f; float e=length(f*vec2(1.0,1.75+0.8*f.x)); c=mix(c,mix(uGlo,vec3(1.0,0.86,0.92),step(0.5,h2(ci+9.0))*0.6+0.1)*(0.62+0.22*uLv),1.0-smoothstep(0.245,0.262,e)); } } }
       float FK=1.0; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
 /* the edge of the road: a cord of dew just proud of it, in the colour of the part you are in (a bead every few feet, and the
    record's accents run away from you down it), and the bank under it, down to the loam or the water */
@@ -68898,7 +68915,7 @@ function evAirPts(n,fall){ const R=harbRnd(fall?0x9e7a:0xf1ef), P=[], S=[]; for(
       `+(fall?'p.y=mod(p.y-uT*(3.0+aS.x*4.0),64.0); p.x+=sin(uT*0.8+s)*5.0; p.z+=cos(uT*0.6+s*1.3)*5.0; vR=uT*(0.8+aS.x)+s;':'p+=vec3(sin(uT*0.31+s)*8.0,sin(uT*0.53+s*1.3)*3.0,cos(uT*0.27+s*0.7)*8.0); p.y=p.y*0.55; vR=0.0;')+`
       p.xz=cameraPosition.xz+mod(p.xz-cameraPosition.xz+210.0,420.0)-210.0; p.y+=cameraPosition.y-22.0; vec4 mv=viewMatrix*vec4(p,1.0); float dz=-mv.z; gl_Position=projectionMatrix*mv; gl_PointSize=min(aS.y*projectionMatrix[1][1]*uH*0.5/max(dz,1.0),26.0);
       vA=uAmp*smoothstep(14.0,40.0,dz)*(1.0-smoothstep(150.0,205.0,dz))`+(fall?'':'*(0.10+0.90*smoothstep(-0.1,0.9,sin(uT*(0.7+aS.x*0.6)+s*5.0)))')+`; }`,
-    fragmentShader:'precision mediump float; uniform vec3 uCol; varying float vA,vR; void main(){ vec2 q=gl_PointCoord-0.5; '+(fall?'float c=cos(vR),s=sin(vR); q=mat2(c,-s,s,c)*q; float a=1.0-smoothstep(0.30,0.40,length(q*vec2(1.0,1.7+1.6*abs(sin(vR*1.7))))); a*=vA; if(a<0.02) discard; gl_FragColor=vec4(uCol*(0.72+0.28*sin(vR*2.3)),a);':'float r=length(q)*2.0, a=(1.0-smoothstep(0.0,1.0,r)); a=a*a*0.55+0.9*(1.0-smoothstep(0.16,0.30,r)); a*=vA; if(a<0.01) discard; gl_FragColor=vec4(uCol*a,1.0);')+' }' })); m.frustumCulled=false; m.name=fall?'evPetals':'evFlies'; return m; }
+    fragmentShader:'precision mediump float; uniform vec3 uCol; varying float vA,vR; void main(){ vec2 q=gl_PointCoord-0.5; '+(fall?'float c=cos(vR),s=sin(vR); q=mat2(c,-s,s,c)*q; float a=1.0-smoothstep(0.30,0.40,length(q*vec2(1.0,1.7+1.6*abs(sin(vR*1.7))))); a*=vA; if(a<0.02) discard; gl_FragColor=vec4(uCol*(0.72+0.28*sin(vR*2.3)),a);':'float r=length(q)*2.0, a=0.95*(1.0-smoothstep(0.40,0.52,r))+0.16*(1.0-smoothstep(0.90,1.0,r)); a*=vA; if(a<0.01) discard; gl_FragColor=vec4(uCol*a,1.0);')+' }' })); m.frustumCulled=false; m.name=fall?'evPetals':'evFlies'; return m; }
 // (more kinds: the briar that crosses the road, thorns and all; and a limb of the orchard, held out over it to hang fruit from)
 EV_K.briar=function(R){ const B=evBag(), sp=evCurve([[0,-3,0],[-4,28,2],[6,56,0],[28,70,-3],[52,70,3],[76,54,0],[88,26,-2],[88,-3,0]],30), n=sp.length-1; B.tube(sp,t=>1.75-0.5*Math.sin(t*3.14),5,0,t=>Math.sin(t*3.14)*0.7); for(let i=1;i<n;i++) for(let q=0;q<2;q++){ const a=sp[i], b=sp[i+1], tx=b[0]-a[0], ty=b[1]-a[1], tz=b[2]-a[2], l=Math.hypot(tx,ty,tz)||1, w=R()*6.28, px=-ty/l*Math.cos(w), py=tx/l*Math.cos(w), pz=Math.sin(w), L=3.6+R()*3.0, f=Math.sin(i/n*3.14)*0.7, b0=B.P.length/3, s=q*0.5;
       const cx=a[0]+tx*s, cy=a[1]+ty*s, cz=a[2]+tz*s; for(const [o,h] of [[-1.3,1.2],[1.3,1.2]]) B.v(cx+tx/l*o+px*h,cy+ty/l*o+py*h,cz+tz/l*o+pz*h,px,py,pz,0.9,0.5,0,f); B.v(cx+px*L-tx/l*2.0,cy+py*L-ty/l*2.0,cz+pz*L,px,py,pz,0.9,0.5,0,f); B.v(cx-py*0.9,cy+px*0.9,cz+0.9,-py,px,0.3,0.9,0.5,0,f); B.I.push(b0,b0+1,b0+2,b0,b0+3,b0+2,b0+1,b0+2,b0+3); } return B.geo(); };
@@ -68939,7 +68956,7 @@ function evTreeArt(wood,fruit,tips){ const A=evArt(); if(A.tree) return A.tree.t
   const keep=renderer.getRenderTarget(), ac=renderer.autoClear, sci=renderer.getScissorTest(), cc=renderer.getClearColor(new T.Color()).clone(), ca=renderer.getClearAlpha(); renderer.setScissorTest(false); renderer.autoClear=true; renderer.setClearColor(0x000000,1);
   try{ renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam); } finally { renderer.setRenderTarget(keep); renderer.setClearColor(cc,ca); renderer.autoClear=ac; renderer.setScissorTest(sci); a.material.dispose(); b.material.dispose(); h.material.dispose(); h.geometry.dispose(); bl.geometry.dispose(); }
   A.tree=rt; return rt.texture; }
-function evHollowMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec2 vU; void main(){ vU=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'precision highp float; varying vec2 vU; uniform float uT,uLv; void main(){ vec2 p=vec2(vU.x/36.0,(vU.y-34.0)/62.0); float r=length(p), a=atan(p.y,p.x), ry=0.5+0.5*sin(a*26.0+sin(uT*0.17)*0.6), k=0.80+0.26*uLv; vec3 c=mix(vec3(1.0,0.90,0.62),vec3(1.0,0.56,0.10),smoothstep(0.10,0.52,r)); c=mix(c,vec3(0.62,0.10,0.02),smoothstep(0.45,1.05,r)); c*=1.0-0.30*ry*smoothstep(0.16,0.5,r); c*=1.0-0.62*smoothstep(0.62,1.12,r); gl_FragColor=vec4(c*k,1.0); }' }); }
+function evHollowMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec2 vU; void main(){ vU=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'precision highp float; varying vec2 vU; uniform float uT,uLv; void main(){ vec2 p=vec2(vU.x/36.0,(vU.y-34.0)/62.0); float r=length(p), a=atan(p.y,p.x), ry=0.5+0.5*sin(a*26.0+sin(uT*0.17)*0.6), k=0.80+0.26*uLv; float ra=smoothstep(0.46,0.54,ry); vec3 c=mix(vec3(1.0,0.90,0.58),vec3(1.0,0.62,0.14),smoothstep(0.38,0.40,r+0.05*ra)); c=mix(c,vec3(0.90,0.28,0.04),smoothstep(0.64,0.66,r+0.10*ra)); c=mix(c,vec3(0.46,0.07,0.03),smoothstep(0.90,0.92,r+0.12*ra)); gl_FragColor=vec4(c*k,1.0); }' }); }
 function evTree(P,mat,hide,egg,F){ mat=evPlantMat(true); const S=F.shrine, G=new T.Group(), c=[1.0,0.70,0.26]; G.position.set(S.x+S.f.x*28,S.wl,S.z+S.f.z*28); G.rotation.y=S.ry+0.24; P.tree=G; const W=evTreeWood(), N=SAMP.length;   // (local: -z is where you come from, y 0 the water)
   const w=new T.Mesh(evOwn(W.geo,c,N-1,1,1),mat); w.name='evTree'; G.add(w);
   { const g=EV_K.fruit(), n=W.hang.length+10, m=new T.InstancedMesh(g,mat,n), C=new Float32Array(n*3), D=new Float32Array(n*4), R=harbRnd(0xf12), M=new T.Matrix4(), pts=W.hang.map(q=>[q[0],q[1]-14-R()*22,q[2],7.5+R()*2.5]); for(const q of [[-58,60,-62,6.5],[64,72,-54,7],[-30,112,-48,7.5],[36,122,-44,6.5],[-84,96,-30,8],[92,104,-24,8],[-12,142,-40,7],[58,146,-30,7.5],[-62,150,-28,7],[14,168,-44,8]]) pts.push(q);
@@ -69051,15 +69068,15 @@ const _evC=new T.Color(), _evP=new T.Vector3(), EV_FLY=[[1,0.93,0.6,0.9],[0.8,1,
 function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && state!=='menu', idx=on ? Math.max(0,Math.min(N-1,me.idx||0)) : 0, dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), still=wlRM(), U=EV_U; if(t!==P.lt||P.lt==null) evScore(P,t,still); P.lt=t;
   if(!on||SIM.warped||Math.abs(idx-P.pu)>40) P.pu=idx; else P.pu+=(idx-P.pu)*Math.min(1,dt*9); const u=P.pu/(N-1), S=evLook(u,P.s), H=P.hb, cp=camera.position; P.u=u;
   U.uT.value=still?0:t; U.uPU.value=P.pu; U.uLv.value=Math.min(1.5,H[0]); U.uW1.value.set(H[1],Math.min(1.1,H[2])); U.uW2.value.set(H[3],Math.min(1.1,H[4]));
-  U.uHor.value.set(S[0],S[1],S[2]); U.uGlo.value.set(S[3],S[4],S[5]); U.uMid.value.set(S[6],S[7],S[8]); U.uInk.value.set(S[9],S[10],S[11]); U.uRim.value.set(S[12],S[13],S[14]); U.uMoC.value.set(S[15],S[16],S[17]); U.uFog.value.set(S[18],S[19],0.90);
+  U.uHor.value.set(S[0],S[1],S[2]); U.uGlo.value.set(S[3],S[4],S[5]); U.uMid.value.set(S[6],S[7],S[8]); U.uInk.value.set(S[9],S[10],S[11]); U.uRim.value.set(S[12],S[13],S[14]); U.uMoC.value.set(S[15],S[16],S[17]); U.uFog.value.set(92,S[19]*0.94,0.84); { let k=0; for(const r of racers){ if(k>5) break; if(!isFinite(r.x)||r.spectator) continue; const h=r.head||0; U.uRc.value[k++].set(r.x,r.z,Math.sin(h),Math.cos(h)); } for(;k<6;k++) U.uRc.value[k].set(0,-1e6,0,1); }
   // the moon stands where the way in goes; near the end that is where the tree is
   const i0=Math.floor(P.pu), f=P.pu-i0; let az=P.az[i0]+(P.az[Math.min(N-1,i0+1)]-P.az[i0])*f; const T0=P.tree.position, dx=T0.x-cp.x, dz=T0.z-cp.z, far=Math.hypot(dx,dz), k=edenSm((P.pu-2440)/60); if(k>0){ let b=Math.atan2(dz,dx)-az; b-=6.2831853*Math.floor((b+Math.PI)/6.2831853); az+=b*k; } const D2=0.0174533; if(!on) az+=0.10;
   const el=S[21]*D2, rad=S[20]*D2; U.uMo.value.set(az,el,rad,S[23]*D2*(k>0 ? 1+k*(Math.atan2(EV_TREE.H,Math.max(200,far))/(S[23]*D2)-1) : 1)); U.uMoD.value.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)); U.uTr.value.set(az,k>0?-0.012*k:-0.003,k>0?1-edenSm((1330-far)/110):1,(0.45+0.45*U.uLv.value)*(0.35+0.75*edenSm((u-0.3)/0.5)));
   const part=evPart(u), near=(a,b,e)=>edenSm((u-a)/e)*edenSm((b-u)/e); U.uPet.value=0.62*near(EV_B[4],EV_B[5]+0.008,0.012)+0.10*near(0.80,1.01,0.02); P.part=part;
   // the dark the racers and the shared pieces fade into, and the light on them: the moon behind them as an edge, a plain warm light from over your shoulder
   if(scene.fog){ scene.fog.near=S[18]; scene.fog.far=S[19]*1.05; _evC.setRGB(S[0]*0.7,S[1]*0.7,S[2]*0.7); scene.fog.color.copy(_evC).convertSRGBToLinear(); }
-  const mx=U.uMoD.value.x, mz=U.uMoD.value.z; sun.color.setRGB(S[24],S[25],S[26]); sun.intensity=0.74; sun.position.set(-mx*150+mz*90,150,-mz*150-mx*90); rim.color.setRGB(S[12],S[13],S[14]); rim.intensity=0.95; rim.position.set(mx*150,46,mz*150); hemi.color.setRGB(0.42+S[27]*0.4,0.42+S[28]*0.4,0.42+S[29]*0.4); hemi.groundColor.setRGB(S[27]*0.35,S[28]*0.35,S[29]*0.35); hemi.intensity=0.52; fill.color.setRGB(S[3],S[4],S[5]); fill.intensity=0.22; fill.position.set(-mz*120,20,mx*120);
-  const hex=(a,q)=>(Math.round(Math.min(1,S[a]*q)*255)<<16)|(Math.round(Math.min(1,S[a+1]*q)*255)<<8)|Math.round(Math.min(1,S[a+2]*q)*255), X=P.lx, pl=near(EV_B[6]+0.004,EV_B[7],0.01); X.bloom=1.25; X.thr=0.76; X.knee=0.24; X.persist=0.5; X.vig=0.22; X.mist=0.52; X.mistH=1.6; X.mistDen=0.0014*(1-pl); X.mistAir=0; X.mistCol=hex(0,0.45); X.mistGlow=1.75; X.lit=0.30; X.litCol=hex(24,1); X.litR=60; X.warpCol=hex(0,1.7); LUX.live=X;
+  const mx=U.uMoD.value.x, mz=U.uMoD.value.z; sun.color.setRGB(S[24],S[25],S[26]); sun.intensity=0.74; sun.position.set(-mx*150+mz*90,150,-mz*150-mx*90); rim.color.setRGB(S[12],S[13],S[14]); rim.intensity=1.25; rim.position.set(mx*150,46,mz*150); hemi.color.setRGB(0.42+S[27]*0.4,0.42+S[28]*0.4,0.42+S[29]*0.4); hemi.groundColor.setRGB(S[27]*0.35,S[28]*0.35,S[29]*0.35); hemi.intensity=0.52; fill.color.setRGB(S[3],S[4],S[5]); fill.intensity=0.22; fill.position.set(-mz*120,20,mx*120);
+  const hex=(a,q)=>(Math.round(Math.min(1,S[a]*q)*255)<<16)|(Math.round(Math.min(1,S[a+1]*q)*255)<<8)|Math.round(Math.min(1,S[a+2]*q)*255), X=P.lx, pl=near(EV_B[6]+0.004,EV_B[7],0.01); X.bloom=1.0; X.thr=0.86; X.knee=0.16; X.persist=0.5; X.vig=0.22; X.mist=0.52; X.mistH=1.6; X.mistDen=0.0014*(1-pl); X.mistAir=0; X.mistCol=hex(0,0.45); X.mistGlow=1.75; X.lit=0.30; X.litCol=hex(24,1); X.litR=60; X.warpCol=hex(0,1.7); LUX.live=X;
   // what is past the dark is not drawn; nor are the pieces of parts you are not in
   const ff=S[19]+40; for(const m of P.chunks){ if(m.userData.k!=null && (m.userData.k*EV_RUN>P.pu+120 || (m.userData.k+1)*EV_RUN<P.pu-120)){ m.visible=false; continue; } const b=m.geometry.boundingSphere, d=Math.hypot(b.center.x-cp.x,b.center.y-cp.y,b.center.z-cp.z)-b.radius; m.visible=d<ff; }
   P.tree.visible=far<1330; P.treePool.visible=far<900; P.gate.visible=Math.hypot(P.gate.position.x-cp.x,P.gate.position.z-cp.z)<900; P.pool.visible=u>0.655&&u<0.80; if(P.moths){ P.moths[0].visible=u>0.175&&u<0.345; P.moths[1].visible=pl>0.01; }
