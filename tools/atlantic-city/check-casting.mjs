@@ -9,7 +9,7 @@ const W={t:90};
 let seed=42;
 const math=Object.create(Math);
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const env=vm.createContext({Math:math,W,FIND_KINDS:[]});
+const env=vm.createContext({Math:math,W,FIND_KINDS:[],NOW:()=>false});
 for(const [,src,inline] of scripts){
   const js=src?read('../../'+src):inline;
   new vm.Script(js);

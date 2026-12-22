@@ -4,23 +4,25 @@
     if(NOW()) return buildTrafficNow();
     const A=MAP, Y=A.TOWN_Y;
     // the overhead wire and its poles down Atlantic Avenue (the poles at the kerb, the wire over each track)
-    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*62, s:3, sy:104, c:0x3a3440});
+    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*71, s:3, sy:104, c:0x3a3440});
     batch(bwGeo('box'), wp, {key:'pole'});
     for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+100, A.ATLANTIC+s*19); add(w); }
-    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:124, c:0x141016});
+    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:142, c:0x141016});
     batch(bwGeo('boxc'), span, {key:'pole'});
     W.trolleys=[{s:-1, ph:0}, {s:1, ph:0.5}, {s:-1, ph:0.27}, {s:1, ph:0.77}].map(t=>Object.assign(t,{L:A.INLET_X-A.X0-2200, x0:A.X0+1300, sp:55}));
     W.trolB=batch(trolleyGeo(), W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0x2f7a5a})), Object.assign({key:'trolley', noCull:true, noChunk:true}, CAR_PAINT, {frag:CAR_PAINT.frag+TROLLEY_FRAG}));
     // motor cars: black and bottle-green, up and down the avenues; sedans, touring cars and a few trucks (d3_street)
     W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:av===A.ATLANTIC?50:26, z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
+    W.cars.push(...sideCars(16,[0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30],38,56,18)); W.trolleys.forEach(t=>{ t.av=A.ATLANTIC; t.off=19; t.dir=1; driveStart(t,118); }); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,40); });
     const CG=carsOld(), KEYS=['car','car-t','car-v'];
     W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=h<0.6?0:h<0.86?1:2; });
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.anim.push(dt=>{ const d=new T.Object3D();
-      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?19:-19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
+      drive([W.cars,W.trolleys], dt, W.t);   // (they mind the lights and each other: d4_corners)
+      W.trolleys.forEach((t,i)=>{ d.position.set(t.px, MAP.TOWN_Y, t.pz); d.rotation.set(0,t.ry,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); });
       W.trolB.m.instanceMatrix.needsUpdate=true;
-      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
-        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
+      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return;
+        d.position.set(c.px, MAP.TOWN_Y+Math.abs(Math.sin(W.t*(c.v>3?9:21)+i))*(c.v>3?0.6:0.2), c.pz); d.rotation.set(0,c.ry,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); });
       for(const B of W.carBs) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
     { const g=new T.Group(); add(g);
@@ -267,6 +269,7 @@
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
+    acNoise.tick(dt);   // the noises of the place, and how the place throws a sound back (g_noise.js)
     acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
     let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
@@ -289,4 +292,4 @@
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); acNoise.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }

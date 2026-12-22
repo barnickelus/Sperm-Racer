@@ -20,7 +20,7 @@ export function boardwalk(){
     clamp,sm:(a,b,v)=>T.MathUtils.smoothstep(v,a,b),wrapA:v=>Math.atan2(Math.sin(v),Math.cos(v)),
     BANTER:[],BANTER_29:[],Y29:()=>false,Y89:()=>false,TODAY:()=>false,NOW:()=>W.era==='now'};
   const api=vm.runInNewContext([bwM,peopleSrc,nowSrc,...['g_mind','g_drives','g_casting','g_cameo','g_player','g_focus'].map(p=>read(p+'.js')),
-    '({acFocus,acFigure,acCasting,acCameo,mindOf,drvFeel,PPL,crowdView,personGeo,PPL_COVERAGE,PPL_FACE_MASK,PPL_VDECL,PPL_VTX,mindPut,pplTalk})'].join('\n'),env);
+    '({acFocus,acFigure,acCasting,acCameo,mindOf,drvFeel,PPL,crowdView,personGeo,PPL_COVERAGE,PPL_FACE_MASK,PPL_VDECL,PPL_VTX,mindPut,pplTalk,pplManner,pplBeat})'].join('\n'),env);
   api.PPL.u=u;
   function citizen(id,kind,x){
     const q={kind,x,y:0,z:0,ph:.39*id,hd:0,sc:1,L:0,sp:0,off:[0,0],pose:0,
@@ -29,7 +29,7 @@ export function boardwalk(){
     function write(){
       const a=q.look;
       const attrs={aPose:[q.x,q.z,q.hd,q.y],aMove:[q.L,q.sp,q.ph,q.pose],aC1:q.c1,aC2:q.c2,aC3:q.c3,
-        aSk:[...q.sk,q.sc],aOff:[...q.off,a.size+128*a.style,a.face+128*a.detail],
+        aSk:[...q.sk,q.sc],aOff:[...q.off,a.size+128*a.style,a.face+128*(a.detail+8*api.pplManner(q,a))],
         aHr:[...q.hr,id],aAct:[0,0,0,0],aAim:[0,0,0]};
       for(const [k,v] of Object.entries(attrs))q.gA.setAttribute(k,new T.InstancedBufferAttribute(Float32Array.from(v),v.length));
     }

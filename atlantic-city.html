@@ -122855,6 +122855,32 @@ const ACW=(function(){
       g=mix(g, mix(vec3(0.86,0.8,0.68), vec3(0.18,0.26,0.2), step(0.8,bwH(vec2(floor(u/700.0),3.0)))), rail*0.9);
       c=mix(c, g, nkw); } }`;
 
+  // a shop's window close to: goods on their shelves, by the bay (rounds and shells, boxes tied with ribbon, bottles and jars, hats
+  // on stands, clothes on forms), a price card here and there, and one bay in four the door. By day the sky lies across the glass;
+  // at night the goods stand in the shop's own light.
+  const NEAR_SHOP=`if(st>2.5 && st<3.5 && sto<0.5){ float px=(fx-0.5)*70.0, py=(fy-y0)*70.0, fwp=max(fwidth(u),fwidth(v)), nks=acwNear(200.0,560.0)*inW*(1.0-smoothstep(1.0,2.6,fwp));
+    if(nks>0.01){ float row0=floor((abs(N.x)>0.5 ? vSW.x : vSW.z)/40.0), hk=bwH(vec2(cx+row0*3.7,17.0)), kd=floor(fract(hk*9.7)*5.0);
+      vec3 g=mix(vec3(0.2,0.15,0.13),vec3(0.34,0.27,0.2),py/49.0); float item=0.0;
+      if(hk<0.27){   // the door: a panel below, glass above, a brass plate, its frame
+        float ax=abs(px); g=mix(g, vec3(0.3,0.38,0.44), 0.5);
+        vec3 dc=mix(vec3(0.2,0.3,0.25),mix(vec3(0.4,0.16,0.12),vec3(0.3,0.2,0.12),step(0.5,fract(hk*31.0))),step(0.4,fract(hk*13.0)));
+        float inD=step(ax,12.5), gl=step(ax,8.5)*step(17.0,py)*step(py,42.0); g=mix(g, mix(dc, vec3(0.36,0.42,0.46), gl), inD); g=mix(g, dc*0.55, step(ax,8.5)*inD*(bwLine(py-4.0,0.6)+bwLine(py-14.0,0.6)));
+        g=mix(g, vec3(0.8,0.62,0.26), step(length(vec2(px-10.4,(py-21.0)*0.45)),1.5)); g=mix(g, dc*0.5, step(12.5,ax)*step(ax,14.2)); }
+      else {
+        float rows=kd<2.5 ? 4.0 : kd<3.5 ? 2.0 : 1.0, rh=49.0/rows, ry=mod(py,rh), rn=floor(py/rh), cw=kd<2.5 ? 6.7 : kd<3.5 ? 15.0 : 15.0, ci=floor(px/cw), ix=px-(ci+0.5)*cw, h=bwH(vec2(ci+cx*13.0,rn+row0)), h2=fract(h*17.3);
+        vec3 ic=mix(mix(vec3(0.82,0.72,0.5),vec3(0.7,0.24,0.18),step(0.35,h)),mix(vec3(0.24,0.4,0.42),vec3(0.86,0.62,0.24),step(0.8,h)),step(0.58,h));
+        if(kd<0.5) item=step(length(vec2(ix,ry-2.9)),2.1+0.8*h2);
+        else if(kd<1.5){ float bh=5.0+5.0*h2; item=step(abs(ix),2.9)*step(0.7,ry)*step(ry,bh); ic=mix(ic, vec3(0.93,0.88,0.76), step(abs(ix),0.45)+step(abs(ry-bh*0.5),0.45)); }
+        else if(kd<2.5){ item=max(step(abs(ix),2.1)*step(ry,6.2+h2), step(abs(ix),0.85)*step(ry,8.8+h2)); ic=mix(ic, vec3(0.92,0.88,0.78), step(abs(ry-3.4),1.1)); }
+        else if(kd<3.5){ float hy=ry-(11.0+3.0*h2); item=max(step(length(vec2(ix/4.3,max(hy,0.0)/5.0)),1.0)*step(0.0,hy), max(step(abs(ix),6.6)*step(abs(hy),0.7), step(abs(ix),0.4)*step(ry,12.0))); ic=mix(ic, vec3(0.16,0.12,0.13), step(abs(hy-1.6),0.8)); }
+        else { float t=(py-9.0)/28.0, hw=t<0.5 ? mix(6.2,3.1,smoothstep(0.0,0.5,t)) : mix(3.1,3.9,smoothstep(0.5,0.85,t))-2.6*smoothstep(0.9,1.0,t), fr=step(length(vec2(ix,py-39.5)),2.3)+step(abs(ix),0.55)*step(py,9.0)+step(abs(ix),3.4)*step(py,1.2);   // (a dress on a form: skirt, waist, shoulders; its stand)
+          item=max(step(abs(ix),hw)*step(0.0,t)*step(t,1.0), min(fr,1.0)); ic*=0.92+0.1*sin(ix*1.9)*step(t,0.5); ic=mix(ic, ic*0.5, bwLine(t*28.0-14.0,0.9)); ic=mix(ic, vec3(0.93,0.9,0.82), step(0.86,t)*step(abs(ix),1.6)); ic=mix(ic, vec3(0.78,0.66,0.5), min(fr,1.0)*(1.0-step(0.0,t)*step(t,1.0))); }
+        ic*=0.88+0.16*step(0.0,-ix); g=mix(g, ic, item);
+        g=mix(g, vec3(0.12,0.09,0.08), max(bwLine(ry-0.3,0.5)*step(rows,3.0+2.0)*step(1.5,rows), 0.0));
+        g=mix(g, vec3(0.95,0.92,0.84), step(0.7,h2)*step(abs(ix-1.0),1.7)*step(ry,2.6)*step(0.4,ry)); }
+      vec3 day=g*0.95+vec3(0.1,0.12,0.15)*smoothstep(0.52,0.6,fract((u*0.6+v)/88.0))*(1.0-smoothstep(0.7,0.78,fract((u*0.6+v)/88.0)));
+      c=mix(c, mix(day, g*0.3, uNight), nks); acwGC=mix(acwGC, g*vec3(1.5,1.2,0.82)+vec3(0.1,0.07,0.03), nks); } }`;
+
   // the boards close to: each board's grain, two nails at its ends; (at any distance) a paler track worn down the middle of
   // the walk and the boards darker toward the edges
   const NEAR_DECK=`{ float nk=acwNear(130.0,400.0)*(1.0-smoothstep(0.25,0.6,fwidth(r/Wd)));
@@ -123193,6 +123219,7 @@ const ACW=(function(){
         c=mix(c, BW_INK, fr*0.75*bwRange(u+v));
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
+        `+NEAR_SHOP+`
       }
       `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
@@ -123331,7 +123358,8 @@ const ACW=(function(){
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
     const NR=(NS/2).toFixed(1);
     W.stats.signs=SIGNS.list.length; W.stats.signsOver=SIGNS.over;
-    const YD=W.lhYard, L0=SIGN_ROWS.filter(s=>!(YD && s.x>YD[0] && s.x<YD[1] && s.z>YD[2] && s.z<YD[3]+2)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
+    const inYd=s=>(W.yards||[]).some(YD=>s.x>YD[0]-30 && s.x<YD[1]+30 && s.z>YD[2]-2 && s.z<YD[3]+30);   // (a yard's signs go with its row, the blades on the corners too)
+    const L0=SIGN_ROWS.filter(s=>!inYd(s)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
     // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
     for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
     batch(g, L, {key:'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
@@ -123347,7 +123375,7 @@ const ACW=(function(){
         c=mix(c, mix(${bwG3(0xf6eee0)}, ${bwG3(0xffd890)}*3.0*mix(0.6,1.0,on), n), bulb);
         if(!gl_FrontFacing) c=mix(${bwG3(0x4a3e52)}, ${bwG3(0x1c1626)}, n);   // (its back: the bare board, not its lettering backwards)
         diffuseColor.rgb=c; }`});
-    batch(bwGeo('box'), W.signFrames, {key:'sframe'});
+    batch(bwGeo('box'), W.signFrames.filter(s=>!inYd(s)), {key:'sframe'});
   }
 
   // ---------- the town: shop rows along the boards, and the blocks behind, every one a box with windows and a roof ----------
@@ -123402,9 +123430,10 @@ const ACW=(function(){
     // the lighthouse stands in its own yard on Pacific Avenue, as it did: the row of shops laid out over it is left undrawn, and
     // the ground there cleared (the row is still laid out exactly as before, dice and all, so the rest of the town is the same;
     // its signs are left out where they are drawn)
-    const YD=W.lhYard=[5952,6228,-936,-745], inYd=o=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2;
+    // (and so with the block the granite church stands on: d4_corners)
+    W.lhYard=[5952,6228,-936,-745]; W.yards=[W.lhYard,CHURCH]; const inYd=o=>W.yards.some(YD=>o.x>YD[0] && o.x<YD[1] && o.z>YD[2] && o.z<YD[3]+2);
     for(const L of [bodies,flats,gables,awn,tanks,chims,hvac,empties,gates]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
-    lighthouseYard();
+    lighthouseYard(); graniteChurch();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.1}));
     batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
@@ -123959,6 +123988,137 @@ const ACW=(function(){
     if(piles.length) batch(bwGeo('box'), piles, {key:'pile'});
     W.groins=XS; W.stats.groins=n; W.stats.groinRocks=rocks.length;
   }
+  // ---------- THE CORNERS: traffic lights and the cars that mind them, the signal towers, the fire engine, the granite church, the bell buoy ----------
+  // (from the research records TRN-017, TRN-018, TRN-019 and ARC-030, ARC-031; HISTORY.md says what is theirs and what is ours.
+  //  Nothing here draws from the shuffle: what varies goes by a number from the thing itself)
+
+  // ---- the lights. All the lights of one avenue change together, as they were made to from 1925 (worked at once from a tower);
+  // in between, the side streets have their turn. 0 go, 1 change, 2 stop. (The shader below says the same thing.)
+  const SIG={ T:30, G:14, C:17.5, S:26.5, off:av=>av===MAP.PACIFIC ? 0 : av===MAP.ATLANTIC ? 11 : 20,
+    ave:(av,t)=>{ const p=((t+SIG.off(av))%SIG.T+SIG.T)%SIG.T; return p<SIG.G ? 0 : p<SIG.C ? 1 : 2; },
+    str:(av,t)=>{ const p=((t+SIG.off(av))%SIG.T+SIG.T)%SIG.T; return p<SIG.C ? 2 : p<SIG.S ? 0 : 1; } };
+  const SIG_STREETS=()=>{ const out=[]; for(let k=Math.ceil((MAP.X0+900)/MAP.STREET); k*MAP.STREET<MAP.INLET_X-200; k++) out.push(k*MAP.STREET); return out; };
+  function buildSignals(){
+    const A=MAP, Y=A.TOWN_Y, now=NOW(), posts=[], lamps=[], half=A.AVE_W/2, IR=0x2a3a34;
+    const lamp=(x,y,z,ry,kind,side,av)=>lamps.push({x,y,z,ry,s:now?3.6:3.3,c:0xffffff,kind,side,ph:SIG.off(av)});
+    for(const av of [A.PACIFIC,A.ATLANTIC,A.ARCTIC]) for(const X of SIG_STREETS()) for(const q of [-1,1]){
+      // (two to a crossing, on opposite corners, each on the right hand of one stream)
+      const x=X+q*49, z=av+q*(half+6);
+      posts.push({x,y:Y,z,s:1,ry:q>0?0:Math.PI,c:0xffffff}); hfBox(x-2,x+2,z-2,z+2,Y+(now?122:72),4);
+      if(!now){ for(const a of [0,1,2,3]){ const ry=a*Math.PI/2, dx=Math.sin(ry)*5.2, dz=Math.cos(ry)*5.2, side=a%2 ? 0 : 1; lamp(x+dx,Y+65.5,z+dz,ry,0,side,av); lamp(x+dx,Y+57.5,z+dz,ry,2,side,av); } }
+      // (the later kind: one head out on the arm over the lanes, one on the pole for the side street)
+      else { const hz=z-q*50; for(const s of [-1,1]) for(let i=0;i<3;i++){ lamp(x+s*3.8,Y+114-i*8,hz,s*Math.PI/2,i,0,av); lamp(x,Y+78-i*8,z+s*3.8,s>0?0:Math.PI,i,1,av); } } }
+    const cyl=(r,h,x,y,z,c,rx)=>({g:new T.CylinderGeometry(r,r,h,7), m:bwM(x,y,z,1,1,1,rx||0,0,0), c, fix:1});
+    const g=carGeo(now ? [cyl(2,122,0,61,0,0x8a9094), cyl(1.3,56,0,120,-27,0x8a9094,Math.PI/2), cBox(7,27,7,0,106,-50,TODAY()?0x1c1c20:0xd8a828,1), cBox(7,27,7,0,70,0,TODAY()?0x1c1c20:0xd8a828,1), cBox(6,3,6,0,1.5,0,0x9a9ca0,1)]
+      : [cyl(2,54,0,27,0,IR), cyl(3.6,5,0,2.5,0,IR), cyl(2.8,2,0,40,0,IR), cBox(10,18,10,0,61.5,0,IR,1), {g:new T.ConeGeometry(7,5,8), m:bwM(0,73,0,1), c:0x3a4a42, fix:1}, {g:new T.SphereGeometry(1.4,6,5), m:bwM(0,76.5,0,1), c:0xc8a040, fix:1}]);
+    batch(g, posts, Object.assign({key:'sigpost', inkW:0.7, chunk:5000}, CAR_PAINT));
+    batch(new T.CircleGeometry(1,10), lamps, {key:'siglamp', ink:false, cel:false, chunk:5000, attr:{aLamp:v=>v.kind+4*v.side, aSigP:v=>v.ph},
+      vdecl:'attribute float aLamp; attribute float aSigP; varying float vLamp; varying float vSigP;\n', vtx:'vLamp=aLamp; vSigP=aSigP;', fdecl:'varying float vLamp; varying float vSigP;\n',
+      frag:`{ float l=floor(vLamp+0.5), sd=step(3.5,l), k=l-4.0*sd, p=mod(uT+vSigP,${SIG.T.toFixed(1)}), st;
+        if(sd<0.5) st=p<${SIG.G.toFixed(1)} ? 2.0 : p<${SIG.C.toFixed(1)} ? ${now?'1.0':'0.0'} : 0.0;
+        else st=p<${SIG.C.toFixed(1)} ? 0.0 : p<${SIG.S.toFixed(1)} ? 2.0 : ${now?'1.0':'0.0'};
+        vec3 c=k<0.5 ? vec3(1.0,0.09,0.06) : k<1.5 ? vec3(1.0,0.6,0.05) : vec3(0.08,0.95,0.42);
+        diffuseColor.rgb=abs(st-k)<0.5 ? c*mix(1.5,3.4,uNight) : c*0.13; }`});
+    W.stats.signals=posts.length;
+  }
+
+  // ---- the driving. A car goes at its own pace, stops for the light and for the car in front, and starts again; at the end of its
+  // run it turns round. (Before, each car's place was read off the clock, and they went through each other and never stopped.)
+  // c: av the line it keeps to, off its lane, x0 and L its run, sp its pace, dir, ph where it began; vert: it goes up a side street.
+  function driveStart(c, half){ c.q=(((c.dir>0?c.ph:c.ph+1)%2)+2)%2; c.v=c.sp; c.len=half; c.pull=0; }
+  function drive(sets, dt, t){ dt=Math.min(dt,.1); const all=sets.flat(), F=W.fire && W.fire.on ? W.fire : null;
+    for(const c of all){ const u=c.q, s=u<1?u:2-u; c.hd=u<1?1:-1; c.at=c.x0+s*c.L; }
+    for(const c of all){ let want=c.sp; const D=c.hd;
+      // the next crossing: the front of the car stops short of it
+      const lines=c.vert ? [MAP.ATLANTIC,MAP.ARCTIC] : null, reach=(c.vert?MAP.AVE_W/2:42)+13+c.len;
+      const stopFor=(cross,red)=>{ const d=(cross-c.at)*D-reach; if(d>-9 && d<150 && red) want=Math.min(want, d<3 ? 0 : Math.max(5,d*.9)); };
+      if(c.vert) for(const av of lines) stopFor(av, SIG.str(av,t)!==0);
+      else { const k=D>0 ? Math.ceil((c.at+reach-9)/MAP.STREET) : Math.floor((c.at-reach+9)/MAP.STREET), X=k*MAP.STREET; if(X>MAP.X0+900 && X<MAP.INLET_X-200) stopFor(X, SIG.ave(c.av,t)!==0); }
+      // whoever is in front, in the same lane, going the same way
+      for(const o of all){ if(o===c || o.av!==c.av || !!o.vert!==!!c.vert || o.hd!==D || Math.abs(o.off-c.off)>20) continue; const d=(o.at-c.at)*D; if(d<0 || d>c.len+o.len+120 || (d===0 && o.i>c.i)) continue; const gap=d-c.len-o.len-12; want=Math.min(want, gap<1 ? 0 : o.v+gap*.8); }
+      // a fire engine: over to the kerb, and stand until it is by (TRN-019)
+      let pull=0; if(F && c.av===MAP.PACIFIC && !c.vert){ const d=(c.at-F.x)*F.dir; if(d>-200 && d<1200){ pull=1; if(c.pull>.8) want=0; else want=Math.min(want,28); } }
+      c.pull+=clamp(pull-c.pull,-dt*.6,dt*.9);
+      c.v+=clamp(want-c.v,-120*dt,30*dt); if(c.v<.4 && want===0) c.v=0; }
+    for(const c of all){ c.q=(c.q+c.v*dt/c.L)%2; const u=c.q, s=u<1?u:2-u, D=u<1?1:-1, along=c.x0+s*c.L, lat=laneZ(0, lerp(c.off,Math.max(c.off,49),c.pull), u, D); c.hd=D;
+      if(c.vert){ c.px=c.av-lat; c.pz=along; c.ry=D>0?0:Math.PI; } else { c.px=along; c.pz=c.av+lat; c.ry=D>0?Math.PI/2:-Math.PI/2; } } }
+  // cars on the side streets, up from Pacific Avenue to the bay and back; not on the streets the two towers stand in
+  function sideCars(n, colours, sp0, sp1, off){ const h=v=>Math.abs(Math.sin(v*78.233+1.7)*43758.5453)%1, S=SIG_STREETS().filter(x=>x!==TOWER.pac && x!==TOWER.atl && x>-8000), out=[];
+    for(let i=0;i<n;i++) out.push({av:S[Math.floor((i+.5)*S.length/n)], off, vert:1, z:0, x0:-2540, L:1720, sp:sp0+(sp1-sp0)*h(i), ph:h(i+40)*2, dir:1, c:colours[Math.floor(h(i+90)*colours.length)]}); return out; }
+
+  // ---- the two signal towers of 1927 and 1929, an officer in each: Pacific Avenue's in the roadway at Tennessee Avenue,
+  // Atlantic Avenue's at South Carolina Avenue. (Atlantic's stood in the middle of the street; there the game's trolleys leave no room, so it is
+  // at the mouth of the side street.) On the roof the lamp that flashes when the engines are out.
+  const TOWER={pac:1260, atl:1680};   // (Tennessee Avenue and South Carolina Avenue, by the game's map: g6_mapdata)
+  function buildTowers(){ W.fire=null; if(NOW()) return;
+    const A=MAP, Y=A.TOWN_Y, GR=0x2f5a48, spots=[[TOWER.pac,A.PACIFIC],[TOWER.atl,A.ATLANTIC-A.AVE_W/2-13]], lampM=[];
+    for(const [x,z] of spots){ const L=[], b=(w,h,d,dx,y,dz,c)=>L.push({g:new T.BoxGeometry(w,h,d), m:bwM(x+dx,Y+y,z+dz,1), c});
+      L.push({g:new T.CylinderGeometry(3.2,4,74,8), m:bwM(x,Y+37,z,1), c:GR}, {g:new T.CylinderGeometry(6,8,4,10), m:bwM(x,Y+2,z,1), c:0xc8c4bc});
+      for(let i=0;i<9;i++) b(.8,.8,6,-4.4,10+i*7.4,0,0x8a8a84); for(const s of [-1,1]) b(.8,66,.8,-4.4,38,s*3,0x8a8a84);   // (the ladder up the post)
+      b(30,3,30,0,75,0,GR); b(28,19,28,0,86,0,GR); b(29,1.6,29,0,96,0,0xf0dcc0);
+      for(const sx of [-1,1]) for(const sz of [-1,1]) b(2.4,25,2.4,sx*12.8,108,sz*12.8,0xf0dcc0);
+      b(35,2.6,35,0,121.5,0,GR); L.push({g:new T.ConeGeometry(24,13,4).rotateY(Math.PI/4), m:bwM(x,Y+129,z,1), c:0x8a3a30});
+      hfBox(x-15,x+15,z-15,z+15,Y+124,1);
+      const m=solid(bwMerge(L), 0xffffff, {key:'sigtower', inkW:0.9}); m.material.vertexColors=true; add(m);
+      // the officer: summer blues, a cap; he turns to look up and down the avenue
+      const O=[], o=(g,dx,y,dz,c)=>O.push({g, m:bwM(dx,y,dz,1), c}); o(new T.CylinderGeometry(4.6,5.2,19,10),0,9.5,0,0x24305a); o(new T.SphereGeometry(3.4,12,9),0,23,0,0xe0b090); o(new T.CylinderGeometry(4.2,3.6,2.8,12),0,26.4,0,0x1c2448); o(new T.BoxGeometry(4.6,.6,3),0,25.2,3.4,0x101018);
+      for(const s of [-1,1]) o(new T.CylinderGeometry(1.4,1.3,13,7).rotateX(-.5),s*5.4,12.5,1.6,0x24305a); o(new T.BoxGeometry(1.4,1.4,.6),1.8,15.5,4.9,0xe8c860);
+      const off=solid(bwMerge(O), 0xffffff, {key:'sigtower', inkW:0.7}); off.material.vertexColors=true; off.position.set(x,Y+80,z); add(off);
+      const lm=new T.MeshBasicMaterial({color:0x4a1410, fog:false}), l=new T.Mesh(new T.SphereGeometry(4.2,12,9), lm); l.position.set(x,Y+139,z); add(l); lampM.push(lm); W.anim.push(()=>{ off.rotation.y=Math.PI/2*Math.sin(W.t*.21+x)*1.2+Math.PI/2; }); }
+    fireEngine(lampM); }
+
+  // the engine: a long red motor pumper, brass and ladders, two men on the step behind. Now and then it comes the length of Pacific
+  // Avenue with its bell and its siren going; the towers flash, and everything on wheels stands at the kerb.
+  function fireEngine(lamps){ const A=MAP, Y=A.TOWN_Y, RD=0xb81e1a, BR=0xd8a840, P=[cBox(20,5,112,0,11,0,0x1a1618,1), cBox(20,16,28,0,24,42,RD,1), cBox(21,18,2.4,0,24,57,BR,1), cBox(26,12,18,0,24,20,RD,1), cBox(25,9,4,0,35,14,0x2a1c18,1), cBox(27,15,54,0,27,-28,RD,1),
+      cBox(24,2,48,0,35.5,-28,0x3a2a26,1), cBox(30,1.6,64,0,12.5,-16,0x2a2428,1), cBox(26,3,3,0,12,60,0x2a2428,1), {g:new T.CylinderGeometry(7,7,13,14), m:bwM(0,32,-4,1,1,1,0,0,Math.PI/2), c:BR, fix:1},
+      {g:new T.SphereGeometry(4,10,7), m:bwM(0,39,34,1), c:BR, fix:1}, {g:new T.SphereGeometry(3.6,9,7), m:bwM(-9,31,58,1), c:0xfff0c0, fix:1}, {g:new T.SphereGeometry(3.6,9,7), m:bwM(9,31,58,1), c:0xfff0c0, fix:1},
+      ...[-1,1].flatMap(s=>[cBox(1.4,1.4,70,s*15,38,-20,0xc89858,1), cBox(1.4,1.4,70,s*15,33,-20,0xc89858,1), ...Array.from({length:8},(_,i)=>cBox(1,5,1,s*15,35.5,-50+i*9,0xc89858,1))]),
+      ...cWheel(-14,40,10,RD), ...cWheel(14,40,10,RD), ...cWheel(-14,-34,10,RD), ...cWheel(14,-34,10,RD)];
+    const man=(x,y,z,c)=>[{g:new T.CylinderGeometry(4,4.8,20,8), m:bwM(x,y+10,z,1), c:0x1c2030, fix:1}, {g:new T.SphereGeometry(3.3,9,7), m:bwM(x,y+23,z,1), c:0xe0b090, fix:1}, {g:new T.SphereGeometry(3.9,9,5,0,6.3,0,1.6), m:bwM(x,y+24,z,1), c, fix:1}, {g:new T.CylinderGeometry(5.4,5.4,.8,10), m:bwM(x,y+24,z-1,1), c, fix:1}];
+    P.push(...man(-6,24,12,0x141016), ...man(6,24,12,0xe8e0d0), ...man(-7,13,-60,0x141016), ...man(7,13,-60,0x141016));
+    const g=new T.Group(), m=solid(carGeo(P), 0xffffff, Object.assign({key:'engine', inkW:1}, CAR_PAINT)); m.material.vertexColors=true; g.add(m); g.visible=false; add(g);
+    const F=W.fire={on:false, g, x:0, z:0, dir:1, sp:150, next:55, runs:0, at:[0,Y+30,0]}, dull=new T.Color(0x4a1410), hot=new T.Color(0xff3018).multiplyScalar(3);
+    W.anim.push(dt=>{ dt=Math.min(dt,.1);
+      if(!F.on){ F.next-=dt; if(F.next<0){ const r=me() ? me().r : {x:0}; F.on=true; F.runs++; F.dir=F.runs%2 ? 1 : -1; F.x=clamp(r.x-F.dir*2600, A.X0+1000, A.INLET_X-500); F.end=clamp(r.x+F.dir*3400, A.X0+900, A.INLET_X-400); if((F.end-F.x)*F.dir<1500) F.x=clamp(F.end-F.dir*4000, A.X0+900, A.INLET_X-400); g.visible=true; for(const l of lamps) l.color.copy(dull); } }
+      else { F.x+=F.dir*F.sp*dt; F.z=A.PACIFIC+F.dir*20; g.position.set(F.x,Y+Math.abs(Math.sin(W.t*13))*.8,F.z); g.rotation.y=F.dir*Math.PI/2; F.at[0]=F.x; F.at[2]=F.z;
+        const lit=(W.t*2.2)%1<.5; for(const l of lamps) l.color.copy(lit?hot:dull);
+        if((F.end-F.x)*F.dir<0){ F.on=false; g.visible=false; F.next=190+110*(Math.abs(Math.sin(F.runs*12.9898)*43758.5453)%1); for(const l of lamps) l.color.copy(dull); } } }); }
+
+  // ---- the granite church on Pacific Avenue at Tennessee Avenue: two towers, three round doors, a red tile roof; built in 1905 and standing still
+  // (ARC-030). The real one is 76 feet by 150 with towers of 120; the game's blocks are narrower than the real ones, and it is made to them.
+  const CHURCH=[906,1194,-1046,-745];
+  function graniteChurch(){ yardClear(CHURCH);
+    const Y=MAP.TOWN_Y, x=1050, zf=-776, S=0xd8d2c4, S2=0xc8c0b0, TL=0xa8432e, DK=0x241c28, L=[], box=(x0,x1,y0,y1,z0,z1,c,w)=>P_.box(L,x0,x1,Y+y0,Y+y1,z0,z1,c,w);
+    const arch=(ax,y,w,h,z,c)=>{ L.push({g:new T.BoxGeometry(w,h-w/2,1.6), m:bwM(ax,Y+y+(h-w/2)/2,z,1), c, w:0}, {g:new T.CylinderGeometry(w/2,w/2,1.6,18), m:bwM(ax,Y+y+h-w/2,z,1,1,1,Math.PI/2,0,0), c, w:0}); };
+    const side=(X,s,y,w,h,zc,c)=>{ L.push({g:new T.BoxGeometry(1.6,h-w/2,w), m:bwM(X+s*.8,Y+y+(h-w/2)/2,zc,1), c, w:0}, {g:new T.CylinderGeometry(w/2,w/2,1.6,18), m:bwM(X+s*.8,Y+y+h-w/2,zc,1,1,1,0,0,Math.PI/2), c, w:0}); };
+    box(910,1190,0,3,-1042,-748,0xb8b4aa,0);                                                    // the ground it stands on
+    box(x-70,x+70,0,170,-1030,zf-10,S,0); P_.gable(L,x,Y+170,(zf-1040)/2+4,152,252,96,TL,0);        // the nave under its tiles
+    box(x-108,x+108,0,150,-990,-912,S,0); L.push({g:bwGeo('gable'), m:bwM(x,Y+150,-951,88,72,226,0,Math.PI/2,0), c:TL});   // the crossing's two arms
+    box(x-62,x+62,0,212,zf-12,zf,S,0); P_.gable(L,x,Y+212,zf-6,130,14,84,S2,0);                   // the front, and its gable
+    for(let i=0;i<3;i++) box(x-66+i*4,x+66-i*4,3+i*3,6+i*3,zf,zf+24-i*7,0xc8c4bc,0);               // the steps
+    for(const s of [-1,0,1]){ arch(x+s*40,12,31,72,zf+.5,S2); arch(x+s*40,12,24,66,zf+1.4,0x5a2a20); }   // three doors, each in its arch
+    L.push({g:new T.CylinderGeometry(33,33,2,28), m:bwM(x,Y+142,zf+.4,1,1,1,Math.PI/2,0,0), c:S2, w:0}, {g:new T.CylinderGeometry(27,27,2,28), m:bwM(x,Y+142,zf+1.2,1,1,1,Math.PI/2,0,0), c:0x2c3a6b, w:0});
+    for(let i=0;i<8;i++){ const a=i*Math.PI/4; L.push({g:new T.CylinderGeometry(6.4,6.4,2,12), m:bwM(x+Math.cos(a)*18,Y+142+Math.sin(a)*18,zf+2,1,1,1,Math.PI/2,0,0), c:[0xb83a30,0xd8a838,0x3a7a6a,0x6a4a9a][i%4], w:0}); }
+    L.push({g:new T.CylinderGeometry(7,7,2,14), m:bwM(x,Y+142,zf+2,1,1,1,Math.PI/2,0,0), c:0xe8c860, w:0});
+    for(const s of [-1,1]){ const tx=x+s*93, z0=zf-58, z1=zf+4;                                      // the towers
+      box(tx-31,tx+31,0,396,z0,z1,S,0); for(const y of [92,196,296,392]) box(tx-33.5,tx+33.5,y,y+6,z0-2.5,z1+2.5,S2,0);
+      for(const [y,w,h] of [[24,15,54],[112,15,66],[214,17,66]]) arch(tx,y,w,h,z1+.6,DK);
+      for(const d of [-1,1]){ arch(tx+d*13,310,17,68,z1+.6,DK); arch(tx+d*13,310,17,68,z0-.6,DK); side(tx+d*31,d,310,17,68,(z0+z1)/2-13,DK); side(tx+d*31,d,310,17,68,(z0+z1)/2+13,DK); }   // the belfry, open on four sides
+      P_.pyr(L,tx,Y+398,(z0+z1)/2,74,74,72,TL,0); L.push({g:new T.BoxGeometry(2.4,26,2.4), m:bwM(tx,Y+482,(z0+z1)/2,1), c:BW.GOLD, w:0}, {g:new T.BoxGeometry(13,2.4,2.4), m:bwM(tx,Y+487,(z0+z1)/2,1), c:BW.GOLD, w:0});
+      for(let i=0;i<5;i++) side(x+s*70,s,60,20,84,-1016+i*(i<1?0:44)+(i>1?44:0),i%2?0x3a4a7a:0x6a3a4a);
+      W.steeples.push([tx,Y+470,(z0+z1)/2]); }
+    winMesh(L,{name:'acw-granite'}); }
+  // a yard is cleared of the row laid out over it: the ground goes back to bare, to be built on again
+  function yardClear(YD){ if(!HF.h) return; const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; } }
+
+  // ---- the bell buoy off the inlet: a red can with a cage on it, a bell in the cage, a lamp on top; the swell rings it (g_noise.js)
+  function buildBuoy(){ const L=[], IRN=0x8a2a24, c=(r0,r1,h,y,col)=>L.push({g:new T.CylinderGeometry(r0,r1,h,14), m:bwM(0,y,0,1), c:col});
+    c(26,26,16,4,IRN); c(20,26,5,14.5,0x6a201c); for(let i=0;i<4;i++){ const a=i*Math.PI/2+.78; L.push({g:new T.CylinderGeometry(1.4,1.4,62,6), m:bwM(Math.cos(a)*10,46,Math.sin(a)*10,1,1,1,-Math.sin(a)*.2,0,Math.cos(a)*.2), c:IRN}); }
+    c(7,13,16,42,0xc89a40); c(12,12,2,76,IRN); c(4,4,9,81,0xfff0c0); c(5.5,5.5,2,86.5,IRN);
+    const g=new T.Group(), m=solid(bwMerge(L), 0xffffff, {key:'buoy', inkW:1}); m.material.vertexColors=true; g.add(m); const X=7050, Z=2050; g.position.set(X,0,Z); add(g); W.buoyAt=[X,50,Z];
+    const lm=new T.MeshBasicMaterial({color:0xffffff, fog:false}), l=new T.Mesh(new T.SphereGeometry(5,10,8), lm); l.position.y=81; g.add(l);
+    W.anim.push(()=>{ const t=W.t, w=.6+WX.wind; g.position.y=2.6*w*Math.sin(t*.9)+1.2*Math.sin(t*1.7); g.rotation.set(.1*w*Math.sin(t*.8+1),0,.12*w*Math.sin(t*.63)); const on=W.night>.3 && t%4<.7; lm.color.setRGB(on?5:.6,on?1.1:.5,on?.8:.4); }); }
 
   // ---------- THE PEOPLE: the summer of 1927 on the boards, the beach, the piers and the sidewalks ----------
   // Every one is an instance drawn and moved on the graphics card: where it walks (back and forth along a line), how it
@@ -124209,6 +124369,10 @@ const ACW=(function(){
       F.at();
     }
   }
+  // Four fingers, each of two lengths with a joint between (the shader closes them there, and at the knuckles), tapering to a
+  // rounded tip; the middle one longest, the little one short.
+  function neoFingers(F,x,s,fa){ for(let j=0;j<4;j++){ const z=(1.5-j)*.4+.09, tip=14.86+[.34,0,.2,.74][j], w=j===3?.2:.235;
+      F.sections([[tip,.04,.05,z,x-s*.2],[tip+.22,w*.62,w*.7,z,x-s*.19],[16.17,w*.88,w*.98,z,x-s*.12],[17.5,w*1.05,w*1.1,z,x-s*.02]],fa,0,{seg:4,nh:1}); } }
   function periodBody(F,f){
     // The neckline overlaps the oscillating jaw. The costume is continuous
     // through the waist, and each joint has a rounded end inside its sleeve.
@@ -124253,8 +124417,8 @@ const ACW=(function(){
         [[2.12,1.55],[2.16,1.97],[2.06,4.56],[1.99,10.63],[1.93,11.33]];
       F.lathe(calf,sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6,ln:f?0:4});
       if(F.fine)F.sph(f?1.1:1.83,leg,10.5,0,sh,2,{sx:1,sy:1,sz:1.19,w:6,h:4,ln:f?0:4});                    // (the knee itself, so a bent leg has no gap at the kneecap; near to only)
-      F.sections([[.1,1.02,2.56,1.05,leg],[.32,f?1.15:1.32,2.75,1.05,leg],
-        [1.03,1.14,2.66,1,leg],[1.53,.93,1.72,.38,leg],[1.98,.68,1.05,-.24,leg]],
+      F.sections([[.08,1.02,2.84,1.28,leg],[.32,f?1.16:1.34,3.04,1.28,leg],
+        [.98,f?1.08:1.2,2.9,1.18,leg],[1.5,.94,1.98,.48,leg],[1.98,.7,1.12,-.2,leg]],
         sh,4,{seg:8});
       F.sph(1,leg,1.53,-.24,sh,4,{sx:1,sy:1.22,sz:1.24,w:5,h:3});
       const r=f?1.04:1.37;
@@ -124270,7 +124434,7 @@ const ACW=(function(){
       // Thenar mound, thumb and four tapered fingers follow the forearm.
       F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
       F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
-      for(let j=0;j<4;j++)F.lim(.24,.145,17.36,15.11+.22*Math.abs(j-1),x-s*.13,(1.5-j)*.396+.09,fa,0,{seg:4,rz:-s*.129,closed:true,nh:1});
+      neoFingers(F,x,s,fa);
     }
     periodHead(F,f);
   }
@@ -124315,8 +124479,8 @@ const ACW=(function(){
         F.lathe([[.67*t,1.36],[.65*t,3.7],[1.18*t,7.61],[t,10.42],[1.12*t,11.44]],sh,c.calf||0,{sx:1,sz:1.19,x:leg,z:-.11,seg:6});
       }
       if(c.sock!=null) F.lim(.82*t,.76*t,4.5,1.4,leg,-.11,sh,c.sock,{sz:1.19});
-      const foot=(slot,k)=>{ F.sections([[.1,1.02*k,2.56*k,1.05,leg],[.32,(f?1.15:1.32)*k,2.75*k,1.05,leg],
-          [1.03*k,1.14*k,2.66*k,1,leg],[1.53*k,.93*k,1.72*k,.38,leg],[1.98*k,.68*k,1.05*k,-.24,leg]],sh,slot,{seg:8});
+      const foot=(slot,k)=>{ F.sections([[.08,1.02*k,2.84*k,1.28,leg],[.32,(f?1.16:1.34)*k,3.04*k,1.28,leg],
+          [.98*k,(f?1.08:1.2)*k,2.9*k,1.18,leg],[1.5*k,.94*k,1.98*k,.48,leg],[1.98*k,.7*k,1.12*k,-.2,leg]],sh,slot,{seg:8});
         F.sph(1,leg,1.53*k,-.24,sh,slot,{sx:k,sy:1.22,sz:1.24*k,w:5,h:3}); };
       if(c.shoe==='sandal'){ foot(0,.84); F.box(2.1,.28,5.3,leg,.14,1.0,sh,12); F.box(2.3,.3,.55,leg,1.22,2.0,sh,12); }
       else if(c.shoe==null) foot(0,.84); else foot(c.shoe,1);
@@ -124328,7 +124492,7 @@ const ACW=(function(){
       if(longA && c.cuff!=null) F.lim(f?.88:1.02,f?.86:1.0,19.51,18.79,x,0,fa,c.cuff);
       F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
       F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
-      for(let j=0;j<4;j++)F.lim(.24,.145,17.36,15.11+.22*Math.abs(j-1),x-s*.13,(1.5-j)*.396+.09,fa,0,{seg:4,rz:-s*.129,closed:true,nh:1});
+      neoFingers(F,x,s,fa);
     }
   }
   // a woman's chest under her top: two soft forms in the cloth's colour, with no line of their own (k: how full). Not for
@@ -124370,23 +124534,28 @@ const ACW=(function(){
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
   const PPL_WHERE=`uniform vec4 uBird;
-    float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy;
+    float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw;
     // (the sand's height, as a_head.js has it: one who walks up off the beach, or back down to the water, keeps their feet on it)
     float acwSand(vec2 p){ float s=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); if(p.y<300.0) return 16.0; if(p.y>s+120.0) return -12.0;
       float t=(p.y-300.0)/(s-300.0); return max(-12.0, p.y<=s ? 16.0-14.0*pow(t,1.4)+1.2*sin(p.x*0.013+p.y*0.02)*(1.0-t) : 2.0-16.0*min(1.0,(p.y-s)/120.0)); }
     vec2 acwR(vec2 v, float a){ float c=cos(a), s=sin(a); return vec2(c*v.x-s*v.y, s*v.x+c*v.y); }
     vec2 pplWhere(out float hd){
       float pose=aMove.w, L=aMove.x, ph=aMove.z; hd=aPose.z; vec2 dir=vec2(sin(hd),cos(hd)), pos=aPose.xy;
-      acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0; acwDy=0.0;
+      acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0;
       acwTW=uT-aAct.w-(acwId>0.5 ? clamp(acwTa,0.0,aAct.z-aAct.y) : 0.0);
       acwOn=acwId>0.5 ? smoothstep(0.0,0.2,acwTa)*(1.0-smoothstep(aAct.z,aAct.z+0.6,uT)) : 0.0;
       float d=acwTW*aMove.y+ph*L*2.0;
-      if(L>0.5){ float u=mod(d, 2.0*L); float s=u<L ? u : 2.0*L-u; pos=aPose.xy+dir*s; if(u>=L) hd+=3.14159; }
+      // (out along one side of their line and back along the other, walking round in a small half circle at each end: pplBeat)
+      if(L>0.5){ float u=mod(d, 2.0*L), R=min(6.0,L/3.2), w=1.5708*R, e1=u-L, e0=u<L ? u : u-2.0*L, s, la;
+        if(abs(e1)<w){ float q=e1/R; s=L-w+R*cos(q); la=R*sin(q); hd+=q+1.5708; }
+        else if(abs(e0)<w){ float q=e0/R; s=w-R*cos(q); la=-R*sin(q); hd+=q+4.71239; }
+        else { s=u<L ? u : 2.0*L-u; la=u<L ? -R : R; if(u>=L) hd+=3.14159; }
+        pos=aPose.xy+dir*s+vec2(dir.y,-dir.x)*la; }
       { vec2 dc=vec2(sin(hd),cos(hd)); pos+=dc*aOff.x+vec2(dc.y,-dc.x)*aOff.y; }
       if(pose>3.5 && pose<4.5) pos+=dir*sin(uT*0.15+ph*50.0)*24.0;
       if(acwId>0.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), back=1.0-smoothstep(aAct.z, aAct.z+max(1.6,dl/28.0), uT), fc=0.0, tg=0.0;
         if(dl>0.5 && aAim.z>0.0){ float go=min(dl, aAim.z*max(0.0,acwTa)); acwMv=go*back; pos+=dv/dl*acwMv;
-          if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
+          if(go<dl-0.5 && back>0.999){ acwGo=1.0; tg=atan(dv.x,dv.y); fc=1.0; } else if(back<0.999 && acwMv>1.0){ acwGo=1.0; acwFw=-1.0; tg=atan(-dv.x,-dv.y); fc=1.0; } }
         if(fc<0.5){ vec2 tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; tg=atan(tb.x,tb.y)+(acwId>4.5 && acwId<5.5 ? 2.3 : 0.0); fc=acwOn*(acwId>14.5 ? 0.0 : acwId>13.5 ? 0.5 : 1.0)*(aAim.z<-0.5 ? 0.8*step(1.0,dot(tb,tb)) : 1.0); }
         hd+=(mod(tg-hd+3.14159,6.28318)-3.14159)*fc;
         if(acwId>14.5) acwDy=acwSand(pos)-acwSand(p0); }
@@ -124400,9 +124569,29 @@ const ACW=(function(){
         if(fd<RB) pos+=(fd>0.05 ? fb/fd : vec2(1.0,0.0))*(RB-fd); }
       return pos; }
   `;
+  // THE WALK, worked out from the foot up. A foot comes down on its heel, lies flat while the body passes over it, and rolls off
+  // its ball, its toes bent; then it swings through to the next step. On the ground it does not move at all: the hip and the
+  // knee are whatever angles reach it there (acwLeg), and the hips ride up over a straight leg and down between steps. The
+  // length of a step goes with the pace and the size of the walker, as it does in people (about 22 units for a pair of steps
+  // at a stroll, 32 at a brisk walk), so nobody glides. run: past a fast walk, both feet leave the ground.
+  const PPL_GAIT=`
+    float acwStride(float v, float s, float old){ return s*32.0*pow(max(v,4.0)/(31.0*sqrt(s)),0.6)*(1.0-0.16*old); }
+    vec2 acwRoll(float z, float t, float o){ float c=cos(t), s=sin(t); return vec2(z+o+1.7*s-c*o, 1.7*c+s*o); }
+    // (f: 0 the heel comes down .. 1; C: a pair of steps, over the walker's size; b: the share of it a foot is down.
+    //  Returns the ankle, ahead of the hip and above the ground, the foot's pitch and the bend of its toes)
+    vec4 acwFoot(float f, float C, float b, float run){ float TO=mix(0.86,1.1,run), HS=mix(-0.32,-0.08,run), z0=C*b*0.5-2.0;
+      if(f<b){ float u=f/b, t=TO*pow(smoothstep(0.56,1.08,u)*1.0681,1.25)+HS*(1.0-smoothstep(0.0,0.17,u));
+        return vec4(acwRoll(z0-C*f, t, t>0.0 ? 2.1 : -1.35), t, max(t,0.0)); }
+      float u=(f-b)/(1.0-b), m=-C*(1.0-b)*0.75, u2=u*u, u3=u2*u; vec2 A=acwRoll(z0-C*b,TO,2.1), B=acwRoll(z0,HS,-1.35);
+      return vec4((2.0*u3-3.0*u2+1.0)*A.x+(2.0*u3-3.0*u2+u)*m+(3.0*u2-2.0*u3)*B.x, mix(A.y,B.y,smoothstep(0.0,1.0,u))+mix(0.75,3.0,run)*sin(3.14159*pow(u,0.7)),
+        mix(TO,HS,smoothstep(-0.05,0.8,u)), TO*(1.0-smoothstep(0.0,0.22,u))); }
+    float acwHip(float c, float C, float b, float run){ float z0=C*b*0.5-1.62, low=2.06+sqrt(max(40.0,296.5-z0*z0));
+      return mix(low+0.78*max(0.0,18.85-low)*(0.5-0.5*cos(12.5664*(c-0.045))), low+0.55-1.15*(0.5+0.5*cos(12.5664*(c-b*0.5))), run); }
+    vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
+  `;
   const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; uniform vec3 uWind; uniform float uWet;
-  `+PPL_WHERE+`
+  `+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
     // that cross the town with the wind, about sixty metres from one to the next, so skirts and hair lift along the boards
     // in a wave and not all at once.
@@ -124485,21 +124674,39 @@ const ACW=(function(){
       bp+=nn*wd*aSk.w; }`;
   const PPL_VTX=(ink)=>`{
     float hd; vec2 pos=pplWhere(hd);
-    float pose=aMove.w, L=aMove.x, ph=aMove.z;
+    float pose=aMove.w, L=aMove.x, ph=aMove.z, part=aPS.x;
+    // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
+    //  Nearly all of what a person costs is here, and it is paid at every point.)
+    bool pSk=part>9.5, pLeg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5);
     float lnc=floor(fract(aPS.y)*16.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
-    float d=acwTW*aMove.y+ph*L*2.0, wph=d/6.5, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
-    if(acwGo>0.5){ walk=1.0; wph=acwMv/(acwId>8.5 && acwId<9.5 ? 9.0 : 6.5); }
+    float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*(acwId>0.5 && acwTa>=0.0 && uT<aAct.z ? 0.0 : 1.0);
+    float vv=aMove.y; if(acwGo>0.5){ walk=1.0; vv=aAim.z; d=acwFw*acwMv; }
+    // who is walking (packed over the figure's details by pplManner): how old, 0 to 1; a woman; how lively, 0 to 1 (the same
+    // number their voice has); one who pushes a rolling chair. A child has none of it, and is lively.
+    float mn=floor(aOff.w/1024.0), old=mod(mn,4.0)/3.0, fem=mod(floor(mn/4.0),2.0), vig=aSk.w<0.75 ? 1.0 : mod(floor(mn/8.0),4.0)/3.0, pusher=mod(floor(mn/32.0),2.0);
     float h1=fract(ph*53.17), h2=fract(ph*171.31), h3=fract(ph*7.713+0.31);
     // the joints: thighs and knees, shoulders and elbows (positive swings back), the arms' lift out to the side
     float legL=0.0, legR=0.0, knL=0.04, knR=0.04, armL=0.03, armR=0.03, armZL=-0.08, armZR=0.08, elL=-0.2, elR=-0.2, elZL=0.0, elZR=0.0, bodyY=0.0, lie=0.0, lap=0.0;
     // the trunk moves too, not only the limbs: lean (forward is positive), twist (the shoulders against the hips), roll (the
     // shoulders' tilt), sway (the hips over one foot or the other), rise (the chest with the breath), shrug, the head's own tilt
     float lean=0.0, twist=0.0, hipTw=0.0, roll=0.0, sway=0.0, rise=0.0, shrug=0.0, hroll=0.0, swell=0.0;
-    if(walk>0.5){ float sw=sin(wph), cw=cos(wph); legL=sw*0.5; legR=-legL; knL=0.06+0.75*pow(max(0.0,-cw),1.5); knR=0.06+0.75*pow(max(0.0,cw),1.5);
-      armL=-sw*0.42; armR=sw*0.42; elL=-0.22-0.5*max(0.0,sw); elR=-0.22-0.5*max(0.0,-sw); bodyY=0.25-1.5*sw*sw;
-      // (the shoulder goes forward with its arm and the hip with its leg; the weight rides over the foot on the ground; a brisk
-      //  walker leans into it; the arms clear the hips)
-      twist=-0.17*sw; hipTw=0.06*sw; sway=-0.62*cw; roll=0.028*cw; lean=0.03+0.0022*aMove.y; armZL-=0.05*abs(sw); armZR+=0.05*abs(sw); }
+    // the feet (their pitch, less the leg's; the bend of the toes; how far they turn out) and the hands (the wrist; how far the
+    // fingers are closed: 0 at ease, 1 a fist, below 0 spread; pt1: the first finger held straight)
+    float ftL=0.0, ftR=0.0, toL=0.0, toR=0.0, tout=0.16, wrL=0.0, wrR=0.0, gpL=0.05, gpR=0.05, ptF=0.0, thA=0.0, thM=0.0;
+    if(walk>0.5){ float run=smoothstep(40.0,62.0,vv), C=acwStride(vv,aSk.w,old)/aSk.w, b=mix(0.62+0.03*old,0.38,run), c=d/(C*aSk.w)+h2;
+      wph=6.28318*fract(c)-1.5708; float sw=sin(wph), cw=cos(wph), H=acwHip(c,C,b,run)-0.3*old;
+      bodyY=H-19.0; tout=0.09;
+      if(pSk || (pLeg && pLf)){ vec4 f=acwFoot(fract(c),C,b,run); vec2 g=acwLeg(f.x,f.y-H); legL=g.x; knL=g.y; ftL=f.z-legL-knL; toL=f.w; }
+      if(pSk || (pLeg && !pLf)){ vec4 f=acwFoot(fract(c+0.5),C,b,run); vec2 g=acwLeg(f.x,f.y-H); legR=g.x; knR=g.y; ftR=f.z-legR-knR; toR=f.w; }
+      thA=0.0155*C; thM=-0.0055*C;                                                                          // (about how far the thighs go, for the cloth over them)
+      // (the arms swing against the legs, the forearm a little after the upper arm and the hand after that; wider the brisker
+      //  and the livelier, less in age; the shoulder goes with its arm and the hip with its leg; the weight rides over the foot
+      //  on the ground, more in the hips of a woman and the shoulders of a man)
+      float A=(0.12+0.0095*min(vv,40.0)/sqrt(aSk.w))*(0.7+0.6*vig)*(1.0-0.4*old)*(1.0+0.5*run), e0=0.16+0.12*h1+0.12*old+1.15*run;
+      if(pArm){ armL=-sw*A-0.02; armR=sw*A-0.02; elL=-e0-1.25*A*(0.5+0.5*sin(wph-0.45)); elR=-e0-1.25*A*(0.5-0.5*sin(wph-0.45));
+      wrL=-0.45*A*sin(wph-1.0); wrR=0.45*A*sin(wph-1.0); gpL=gpR=mix(0.1+0.12*h3,0.75,run); armZL-=0.05*abs(sw); armZR+=0.05*abs(sw); elZL=0.06; elZR=-0.06; }
+      twist=-(0.07+0.24*A)*sw; hipTw=(0.05+0.035*fem)*sw; sway=-(0.5+0.25*fem+0.2*old)*cw; roll=(0.034-0.014*fem+0.02*vig)*cw; lean=0.015+0.0016*vv+0.12*run;
+      if(pusher>0.5){ armL=0.18; armR=0.18; armZL=-0.26; armZR=0.26; elL=elR=-1.95; elZL=0.17; elZR=-0.17; gpL=gpR=0.95; wrL=wrR=0.0; twist*=0.3; lean+=0.07; } }
     float sit=step(1.5,pose)*step(pose,2.5);
     if(sit>0.5){ legL=-1.45; legR=-1.45+0.12*(h3-0.5); knL=1.42; knR=1.5; bodyY=-16.5; armL=-0.3; armR=-0.36+0.25*h1; elL=-0.95; elR=-0.8-0.4*h2; armZL=-0.14; armZR=0.14; lap=1.0; }
     if(pose>6.5){ legL=-1.72; legR=-1.66; knL=0.84; knR=0.95; bodyY=-15.3; armL=-0.62; armR=-0.7; elL=-0.75; elR=-0.6; armZL=-0.16; armZR=0.16; lap=1.0; }
@@ -124508,6 +124715,12 @@ const ACW=(function(){
     if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); bodyY=j*7.0-1.4*(1.0-j); armZR=1.1+0.5*sin(uT*10.0+ph*3.0); armZL=-armZR; elL=elR=-0.4;
       legL=sin(uT*10.0+ph*9.0)*0.4; legR=-legL; knL=knR=0.7*(1.0-j); }                                                                  // playing
     if(pose>5.5 && pose<6.5){ lie=1.0; armZL=-0.35; armZR=0.35; elL=elR=-0.1; if(h3<0.5){ legR=-0.9; knR=1.8; } }                         // lying in the sun
+    if(walk<0.5){ ftL=clamp(-legL-knL,-0.9,0.9); ftR=clamp(-legR-knR,-0.9,0.9);                             // (a foot stays flat on what it stands on, whatever the leg above it does)
+      if(sit>0.5 || pose>6.5){ gpL=0.25; gpR=0.25; tout=0.12; }
+      else if(pose>3.5 && pose<4.5){ ftL=ftR=0.9; gpL=gpR=-0.1; tout=0.0; }                                    // (swimming: the toes pointed, the hands flat)
+      else if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); ftL=mix(ftL,0.7,j); ftR=mix(ftR,0.7,j); gpL=gpR=-0.25; }
+      else if(lie>0.5){ ftL=legL+knL>0.1 ? ftL : 0.5; ftR=legR+knR>0.1 ? ftR : 0.5; tout=0.5; }
+      if(pose>2.5 && pose<3.5) gpR=-0.25; }
     // breathing, always: the chest fills and the shoulders ride on it (each at their own rate, about fourteen a minute)
     { float br=sin(uT*(1.3+0.45*h2)+ph*40.0); rise=0.1*br; swell=0.022*br; }
     // standing still, nobody stands square for long: the weight goes onto one leg, the other knee eases, the shoulders tip
@@ -124518,9 +124731,25 @@ const ACW=(function(){
       armL+=0.035*sin(uT*0.71+ph*9.0); armR+=0.035*sin(uT*0.63+ph*5.0);
       // (and the arms hang as arms do: a little forward of the hips, the elbows eased and never both alike, the hands turned in)
       elL-=0.1+0.24*h1; elR-=0.12+0.26*h2; armL-=0.03+0.05*h2; armR-=0.02+0.06*h1; elZL+=0.07+0.08*h3; elZR-=0.07+0.08*h1; }
+    // and nobody stands with both arms hanging for long. Each has a way or two of their own of standing (hands behind the
+    // back, on the hips, in the pockets, arms folded, hands together in front), takes it up for a while, lets it go, and
+    // takes it up again: the shape of a waiting crowd is in this. (The numbers put the wrist and the elbow where they
+    // belong on the body: solved once, by a program. A woman's bag hangs from the left hand, so that hand is left alone.)
+    if(still>0.5 && aSk.w>0.75){ float hs=fract(h1*7.77+h2*3.31+h3*1.7), on=smoothstep(-0.12,0.12,sin(uT*(0.13+0.09*h2)+ph*41.0)+0.45), bag=fem*step(h1,0.34), oL=on*(1.0-bag);
+      if(!pArm){ if(hs<0.2-0.12*fem) shrug-=0.12*on; else if(hs>=(fem>0.5 ? 0.46 : 0.64) && hs<0.78) lean-=0.02*oL; }
+      else if(hs<0.2-0.12*fem){ armL=mix(armL,0.47,on); armR=mix(armR,0.47,on); armZL=mix(armZL,-0.14,on); armZR=mix(armZR,0.14,on); elL=mix(elL,-0.05,on); elR=mix(elR,-0.08,on); elZL=mix(elZL,0.83,on); elZR=mix(elZR,-0.86,on); gpL=gpR=mix(0.05,0.6,on); shrug-=0.12*on; }
+      else if(hs<0.46){ armR=mix(armR,0.19,on); armZR=mix(armZR,0.66,on); elR=mix(elR,-1.52,on); elZR=mix(elZR,-1.2,on); gpR=mix(gpR,0.35,on); wrR=0.5*on;
+        if(hs>0.36){ armL=mix(armL,0.19,oL); armZL=mix(armZL,-0.66,oL); elL=mix(elL,-1.52,oL); elZL=mix(elZL,1.2,oL); gpL=mix(gpL,0.35,oL); wrL=0.5*oL; } }
+      else if(hs<0.64 && fem<0.5){ armR=mix(armR,0.27,on); armZR=mix(armZR,0.28,on); elR=mix(elR,-0.92,on); elZR=mix(elZR,-0.51,on); gpR=mix(gpR,0.9,on);
+        if(hs>0.54){ armL=mix(armL,0.27,on); armZL=mix(armZL,-0.28,on); elL=mix(elL,-0.92,on); elZL=mix(elZL,0.51,on); gpL=mix(gpL,0.9,on); } }
+      else if(hs<0.78){ armL=mix(armL,-0.44,oL); armR=mix(armR,-0.37,oL); armZL=mix(armZL,-0.12,oL); armZR=mix(armZR,0.11,oL); elL=mix(elL,-1.91,oL); elR=mix(elR,-1.69,oL); elZL=mix(elZL,0.99,oL); elZR=mix(elZR,-1.09,oL); gpL=gpR=mix(0.05,0.5,oL); lean-=0.02*oL; }
+      else if(hs<0.9){ armL=mix(armL,-0.29,oL); armR=mix(armR,-0.29,oL); armZL=mix(armZL,-0.07,oL); armZR=mix(armZR,0.07,oL); elL=mix(elL,-0.34,oL); elR=mix(elR,-0.4,oL); elZL=mix(elZL,0.69,oL); elZR=mix(elZR,-0.69,oL); gpL=gpR=mix(0.05,0.45,oL); } }
+    // age bends the back, eases the knees and keeps the hands near the body
+    lean+=0.1*old*old*(1.0-sit)*(1.0-lie);
     float phn=step(0.12,fract(pose));                                                                     // (today: reading the telephone, held up in front)
     float ucan=step(0.03,fract(fract(pose)*4.0+0.001));                                                   // (one who has an umbrella with them: a sixteenth more on the pose; g_town.js)
-    if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; }
+    if(phn>0.5){ armR=sit>0.5||pose>6.5 ? -0.3 : 0.12; elR=sit>0.5||pose>6.5 ? -1.45 : -1.72; armZR=0.2; elZR=0.0; gpR=0.7; wrR=0.0; }
+    if(fem>0.5 && h1<0.34) gpL=max(gpL,0.85);                                                              // (the bag's strap is in the hand)
     vec3 wp0=vec3(pos.x, aPose.w+acwDy, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
     float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
@@ -124536,9 +124765,10 @@ const ACW=(function(){
       float bt=sin(uT*(4.4+1.5*h1)+ph*17.0), b2=sin(uT*(3.7+1.2*h2)+ph*11.0);
       elR=mix(elR,-1.2-0.38*bt,0.85*g); armR=mix(armR,-0.3-0.1*bt,0.85*g); armZR=mix(armZR,0.34+0.2*bt,g);
       if(h2>0.5){ elL=mix(elL,-1.1-0.34*b2,0.8*g); armL=mix(armL,-0.26-0.1*b2,0.8*g); armZL=mix(armZL,-0.34-0.2*b2,g); }
+      elZR=mix(elZR,0.0,g); elZL=mix(elZL,0.0,h2>0.5 ? g : 0.0); gpR=mix(gpR,-0.12+0.2*bt,g); gpL=mix(gpL,-0.1+0.2*b2,h2>0.5 ? g : 0.0); wrR=mix(wrR,-0.35*bt,g); wrL=mix(wrL,-0.3*b2,g);
       lean+=0.045*g; twist+=0.05*b2*g; hroll+=0.04*bt*g; }
     float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*max(step(0.45,fract(ph*7.0)),phn)*step(pose,2.5);   // (and one reading the telephone holds it up at the bird, filming)
-    if(pt>0.01){ armR=mix(armR,-2.5,pt); elR=mix(elR,-0.05,pt); armZR=mix(armZR,0.12,pt); }
+    if(pt>0.01){ armR=mix(armR,-2.5,pt); elR=mix(elR,-0.05,pt); armZR=mix(armZR,0.12,pt); elZR=mix(elZR,0.0,pt); gpR=mix(gpR,0.95,pt); ptF=pt*(1.0-phn); wrR=mix(wrR,0.0,pt); }
     // what one does about the bird (g_mind): 1 shoo, 2 step back, 3 come closer, 4 toss a crumb, 5 hold the food close, 6 call a
     // friend over, 7 walk off, 8 film it (or point), 9 chase it, 10 clap and laugh, 11 jump, 12 wag a finger, 13 a hand to the
     // heart, 14 shrug
@@ -124546,7 +124776,9 @@ const ACW=(function(){
       // (a movement starts by gathering itself, goes a little past its mark and comes back to it)
       float kick=exp(-4.0*tq)*sin(tq*13.0), ant=smoothstep(0.0,0.06,ta)*(1.0-smoothstep(0.06,0.24,ta))*(1.0-sitn), o=acwOn*(1.0+0.28*kick), ob=acwOn*(1.0-sitn*0.6);
       float beat=ta*(.82+.38*h3);
-      bodyY-=0.9*ant;
+      bodyY-=0.9*ant; elZL=mix(elZL,0.0,o); elZR=mix(elZR,0.0,o); wrL=mix(wrL,0.0,o); wrR=mix(wrR,0.0,o);
+      { float gg=acwId<2.5 ? -0.25 : acwId<3.5 ? 0.1 : acwId<4.5 ? 0.3 : acwId<5.5 ? 0.8 : acwId<8.5 ? 0.1 : acwId<9.5 ? 0.9 : acwId<11.5 ? -0.25 : acwId<12.5 ? 0.95 : acwId<13.5 ? 0.05 : -0.2;
+        if(acwId<14.5){ gpL=mix(gpL,gg,o*(acwId>11.5 && acwId<12.5 ? 0.6 : 1.0)); gpR=mix(gpR,gg,o); } if((acwId>7.5 && acwId<8.5 && phn<0.5) || (acwId>11.5 && acwId<12.5)){ gpR=mix(gpR,0.95,o); ptF=max(ptF,o); } }
       if(acwId<1.5){ lean+=0.13*ob; twist+=0.1*sin(beat*6.5)*ob; }                                          // shooing: into it, swinging with the arms
       else if(acwId<2.5){ lean-=0.12*ob; shrug+=0.3*ob; }                                                  // stepping back: away, the shoulders up
       else if(acwId<3.5){ lean+=0.1*ob; hroll+=0.13*(h1>0.5 ? 1.0 : -1.0)*ob; }                            // coming closer: the head on one side
@@ -124587,7 +124819,7 @@ const ACW=(function(){
     // Use two spare components instead of another vertex attribute. The
     // shared Three material is already at the WebGL attribute limit.
     vec2 shape=mod(aOff.zw,128.0)*.01;
-    float style=floor(aOff.z/128.0), detail=floor(aOff.w/128.0), hat=mod(style,2.0);
+    float style=floor(aOff.z/128.0), detail=mod(floor(aOff.w/128.0),8.0), hat=mod(style,2.0);
     if(opt>0.5 && opt<2.5) show*=hat;
     if(opt>7.5) show=opt<8.5 ? hat : opt<9.5 ? 1.0-hat :
       opt<10.5 ? float(style==2.0) : opt<11.5 ? float(style!=2.0) :
@@ -124599,14 +124831,14 @@ const ACW=(function(){
     // holds it in the right hand before the shoulder. The rest pull their shoulders up and their heads down, and some hold a
     // hand over the head. Nobody lying, sitting or swimming does either (they leave the sand instead: g_town.js).
     float uth=0.1+0.4*h1, umb=ucan*smoothstep(uth,uth+0.14,uWet)*step(pose,1.5)*(1.0-lie);
-    if(umb>0.01){ armR=mix(armR,0.1,umb); elR=mix(elR,-1.72,umb); armZR=mix(armZR,0.02,umb); elZR=mix(elZR,0.0,umb); }
+    if(umb>0.01){ armR=mix(armR,0.1,umb); elR=mix(elR,-1.72,umb); armZR=mix(armZR,0.02,umb); elZR=mix(elZR,0.0,umb); gpR=mix(gpR,1.0,umb); wrR=mix(wrR,0.0,umb); ptF*=1.0-umb; }
     { float soak=(1.0-ucan)*smoothstep(0.2,0.55,uWet)*step(pose,1.5)*step(0.001,shape.x)*(acwId>0.5 && acwId<14.5 ? 1.0-acwOn : 1.0);
       shrug+=0.42*soak; lean+=0.07*soak; headP+=0.15*soak;
-      if(h3>0.62){ armL=mix(armL,-2.75,soak); elL=mix(elL,-1.85,soak); armZL=mix(armZL,-0.25,soak); } }
+      if(h3>0.62){ armL=mix(armL,-2.75,soak); elL=mix(elL,-1.85,soak); armZL=mix(armZL,-0.25,soak); elZL=mix(elZL,0.0,soak); gpL=mix(gpL,-0.1,soak); } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb);
-    vec3 p=bp, n=hn; float part=aPS.x, bend=0.0;
+    vec3 p=bp, n=hn; float bend=0.0;
     // the air round this one, in its own frame: the breeze, and the air of its own walking (which comes from in front)
-    vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float wm=min(length(wl),1.5); vec2 wdir=wl/max(length(wl),1e-4);
+    vec2 wdir=vec2(0.0); float wm=0.0; if(pSk || part<0.5 || (part>4.5 && part<5.5)){ vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float w1=length(wl); wm=min(w1,1.5); wdir=wl/max(w1,1e-4); }
     if(show<0.5) p=vec3(0.0,26.0,0.0);
     else if(opt>23.5 && bp.y>48.6){ vec2 ax=vec2(${UMB_AT[0].toFixed(2)},${UMB_AT[1].toFixed(2)}); float ur=length(bp.xz-ax); p.xz=ax+(bp.xz-ax)*mix(0.12,1.0,umb); p.y-=(1.0-umb)*0.7*ur; }   // (it opens)
     if(part<4.5 || part>5.5){ p.x*=bw; p.z*=1.0+(bw-1.0)*0.6; }
@@ -124614,7 +124846,15 @@ const ACW=(function(){
     // of the back hollow, the chest forward, the shoulders back again and the head carried over them (the arms hang from
     // the shoulders and the head sits on the neck, so each takes the trunk's place there; below the hips nothing is moved)
     { float yy=(part>2.5 && part<4.5) || (part>7.5 && part<9.5) ? 31.6 : part>4.5 && part<5.5 ? 34.6 : clamp(p.y,19.5,34.6);
-      float up=smoothstep(31.0,34.6,yy); p.z+=(0.75+0.5*h2)*(0.3*sin((yy-22.6)*0.36)*(1.0-up)+0.1*up)*(1.0-lie); }
+      float up=smoothstep(31.0,34.6,yy); p.z+=(0.75+0.5*h2)*(0.3*sin((yy-22.6)*0.36)*(1.0-up)+0.1*up)*(1.0-lie);
+      { float k=smoothstep(26.0,34.6,yy)*old*old; p.z+=1.15*k; p.y-=0.55*k; } }                              // (and in age the upper back rounds and the head goes forward)
+    // and a back is not a slab: the shoulder blades with the hollow of the spine between them, the small of the back drawn
+    // in, the seat; and in front a belly on the stout. (The coat's own panels lie on the front and go with it.)
+    if(part<2.5 || part>9.5){ float ty=(bp.y-20.4)/2.3, wy=(bp.y-25.2)/2.1, by=(bp.y-30.1)/1.9, gt=exp(-ty*ty)*(0.2+0.52*fem)*(1.0-0.75*lap), gw=-0.42*exp(-wy*wy), gb=0.42*exp(-by*by)*smoothstep(0.25,1.7,abs(bp.x)), sf2=part>9.5 ? 0.5 : 1.0;
+      float bk=smoothstep(0.1,1.7,-bp.z)*sf2, stout=clamp((bw-1.02)/0.16,0.0,1.0)*(1.0-0.45*fem), vy=(bp.y-23.4)/3.4, gv=stout*1.15*exp(-vy*vy), fw=smoothstep(0.1,1.7,bp.z)*sf2;
+      if(part<0.5 && lnc>1.5 && lnc<2.5) bk=0.0; if(part>0.5 && part<2.5) fw*=0.35;
+      p.z+=fw*gv-bk*(gt+gw+gb); n.y+=bk*(2.0*ty/2.3*gt+2.0*wy/2.1*gw+2.0*by/1.9*gb)*abs(n.z)*-1.0+fw*2.0*vy/3.4*gv*abs(n.z);
+      if(part<0.5) n.x+=bk*0.3*exp(-by*by)*sign(bp.x)*(1.0-smoothstep(0.3,1.5,abs(bp.x))); }
     if((part<0.5 && lnc>1.5 && lnc<2.5) || (part>4.5 && part<5.5 && lnc>0.5 && lnc<1.5 && bp.y<34.6)){     // hair that hangs, and a tail or a curl below the ear: the air carries it downwind and plays in it
       float hg=max(0.0,34.6-bp.y); vec2 hw=wdir*wm; hw.y=min(hw.y,0.25);                                   // (never forward through the face)
       p.xz+=hw*0.075*hg*sqrt(hg)+vec2(sin(uT*3.1+ph*37.0+bp.y*0.55), cos(uT*2.6+ph*11.0+bp.y*0.4))*0.016*hg*(0.35+wm); }
@@ -124623,6 +124863,11 @@ const ACW=(function(){
       p.xz+=wdir*0.32*wm*hg*(0.4+0.6*lee)+vec2(sin(fa),cos(fa))*0.13*wm*lee*hg*sin(fa*7.0-uT*(9.0+3.0*h1)+ph*17.0+bp.y); }
     if((part>0.5 && part<2.5) || (part>5.5 && part<7.5)){                                                  // a leg: the knee, then the hip
       bool lf=part<1.5 || part<6.5 && part>5.5; float a=lf?legL:legR, k=lf?knL:knR;
+      if(part>5.5 && bp.y<2.35 && lnc<3.5){                                                                  // the foot: its toes, then the ankle (a trouser's hem stays with the leg)
+        float fx=lf?-1.95*bw:1.95*bw, tb=lf?toL:toR, ft=lf?ftL:ftR, at=1.0-smoothstep(1.55,2.35,bp.y);
+        if(tb>0.0){ float zz=p.z-2.1; if(zz>0.0){ vec2 q=acwR(vec2(p.y-0.35,zz),-tb*smoothstep(0.0,0.9,zz)); p.y=q.x+0.35; p.z=q.y+2.1; } }
+        p.x-=fx; p.xz=acwR(p.xz,(lf?1.0:-1.0)*tout*at); p.x+=fx;
+        p.y-=1.7; p.yz=acwR(p.yz,ft*at); n.yz=acwR(n.yz,ft*at); p.y+=1.7; }
       if(part>5.5){ p.y-=10.5; p.yz=acwR(p.yz,k); n.yz=acwR(n.yz,k); p.y+=10.5; }
       bend=k;
       float ah=a*(1.0-smoothstep(19.2,20.9,p.y));                                                          // (the top of a thigh is in the pelvis and stays there)
@@ -124631,6 +124876,14 @@ const ACW=(function(){
       bool lf=part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?elZL:elZR, sx=(lf?-5.6:5.6)*bw;
       if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0?5.04:4.42)*bw;
       bend=-e;
+      if(part>7.5 && bp.y<18.75 && opt<22.5 && opt>19.5){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
+        float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z;
+        if(bp.y<17.45 && fz<0.96){ g=(g<0.0 ? g : g*(1.0-0.92*(lf?0.0:ptF)*step(0.42,fz)))+0.26+0.1*(0.7-fz)*step(0.0,g);
+          vec2 k1=vec2(sx,17.35), k2=vec2(sx,16.2);
+          if(bp.y<16.15){ p.xy=acwR(p.xy-k2,sg*1.45*g)+k2; n.xy=acwR(n.xy,sg*1.45*g); }
+          p.xy=acwR(p.xy-k1,sg*1.2*g)+k1; n.xy=acwR(n.xy,sg*1.2*g); if(lf?gpL<0.0:gpR<0.0) p.z+=(fz-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR); }
+        else if(fz>0.96) p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y);
+        p.y-=18.7; p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); p.y+=18.7; }
       if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
       p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
     else if(part>4.5 && part<5.5){
@@ -124654,7 +124907,7 @@ const ACW=(function(){
       // (the thighs carry the cloth: the one in front pushes the front of the skirt out, the one behind pushes the back,
       //  each on its own side, so a knee never comes through on a long stride; and the hem hears of a step a little late)
       //  (late in following a leg that goes away from it, that is: a leg that comes at it moves it at once)
-      float lg=0.5*sin(wph-0.8*hang), sL=walk>0.5 ? lg : legL, sR=walk>0.5 ? -lg : legR, sx=smoothstep(-1.3,1.3,p.x);
+      float lg=thA*sin(wph-0.8*hang), sL=walk>0.5 ? thM+lg : legL, sR=walk>0.5 ? thM-lg : legR, sx=smoothstep(-1.3,1.3,p.x);
       float dzl=-hh*sin(mix(sL,sR,sx)), dzn=-hh*sin(mix(legL,legR,sx)), push=(1.0-lap)*0.9*mix(min(min(dzl,dzn),0.0),max(max(dzl,dzn),0.0),smoothstep(-1.2,1.2,p.z));
       float face=dot(er,wdir), lee=smoothstep(-0.2,0.8,face), wnd=1.0-smoothstep(-0.8,0.2,face), air=wm*(1.0-0.7*lap);
       // how slack the cloth is here: drawn tight over a pushing thigh and where the wind lays it on the legs, full on the side away
@@ -124762,6 +125015,9 @@ const ACW=(function(){
     [0x8fb0d0,0xd8c49a],[0xa3301f,0xf0ece0],[0x141016,0xf0ece0],[0xf0ece0,0x1c2448],[0xf0ece0,0x141016]];
   // (and a bather's head: white rubber caps on many, black, red or blue ones on some, and a good share bare-headed. CLO-002, CLO-016, CLO-017)
   const CAPB=[0xf0ece0,0xf0ece0,0xf0ece0,0x141016,0xa8322a,0x2a4a8a];
+  // how one carries oneself, in one small number for the shader (PPL_VTX, "who is walking"): age in four steps, a woman, how
+  // lively in four steps (the number their voice has), one who pushes a rolling chair
+  function pplManner(r, a){ const g=a.age; return (g<36?0:g<50?1:g<63?2:3)+(FEM_KINDS.has(r.kind)?4:0)+8*Math.round(3*mh(r,34))+(r.where==='chair'&&r.pose===1?32:0); }
   // one record per person; the kind picks the mesh
   function person(kind, x, z, hd, y, L, sp, pose, o){
     o=o||{}; if(NOW() && NOW_KIND[kind]) kind=NOW_KIND[kind]();   // (today's crowd: the same places, today's clothes)
@@ -124800,9 +125056,18 @@ const ACW=(function(){
   function pplOffPut(r){ const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0);
     if(r.gA){ const A=r.gA.getAttribute('aOff'); A.array[r.gi*4]=o0; A.array[r.gi*4+1]=o1; A.needsUpdate=true; }
     if(r.sA){ const A=r.sA.getAttribute('aOff'); A.array[r.si*2]=o0; A.array[r.si*2+1]=o1; A.needsUpdate=true; } }
+  // a walk out and back along a line of length L (d: how far one has walked): out on one side of it, back on the other, and
+  // round in a small half circle at each end. Returns [x and z from where the line begins, heading]; the shader's pplWhere
+  // has the same sums, and the rolling chairs ask here too.
+  const _beat=[0,0,0];
+  function pplBeat(d, L, hd){ const P=2*L, u=((d%P)+P)%P, R=Math.min(6,L/3.2), w=1.5708*R, e1=u-L, e0=u<L?u:u-P, sx=Math.sin(hd), cz=Math.cos(hd); let s, la, h=hd;
+    if(Math.abs(e1)<w){ const q=e1/R; s=L-w+R*Math.cos(q); la=R*Math.sin(q); h+=q+1.5708; }
+    else if(Math.abs(e0)<w){ const q=e0/R; s=w-R*Math.cos(q); la=-R*Math.sin(q); h+=q+4.71239; }
+    else { s=u<L?u:P-u; la=u<L?-R:R; if(u>=L) h+=Math.PI; }
+    _beat[0]=sx*s+cz*la; _beat[1]=cz*s-sx*la; _beat[2]=h; return _beat; }
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
-    if(r.L>0.5){ const d=tw*r.sp+r.ph*r.L*2, u=((d%(2*r.L))+2*r.L)%(2*r.L), s=u<r.L?u:2*r.L-u; x=r.x+Math.sin(r.hd)*s; z=r.z+Math.cos(r.hd)*s; if(u>=r.L) hd+=Math.PI; }
+    if(r.L>0.5){ const q=pplBeat(tw*r.sp+r.ph*r.L*2, r.L, r.hd); x=r.x+q[0]; z=r.z+q[1]; hd=q[2]; }
     { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene)
     if(r.pose===4){ x+=Math.sin(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; z+=Math.cos(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; }
     let dy=0;
@@ -124860,7 +125125,7 @@ const ACW=(function(){
       list.forEach((r,i)=>{ Po.set([r.x,r.z,r.hd,r.y],i*4); Mo.set([r.L,r.sp,r.ph,r.pose+(r.phone?0.25:0)+(r.umb?0.0625:0)],i*4); c1.set(r.c1,i*3); c2.set(r.c2,i*3); c3.set(r.c3,i*3); hr.set(r.hr,i*4); hr[i*4+3]=r.speakerId=++speakerId;
         if(r.kind!=='kid' && r.kind!=='nkid'){
           const a=r.look=acCasting.look(r);
-          Of[4*i+2]=a.size+128*a.style; Of[4*i+3]=a.face+128*a.detail;
+          Of[4*i+2]=a.size+128*a.style; Of[4*i+3]=a.face+128*(a.detail+8*pplManner(r,a));
         }
         sk.set([r.sk[0],r.sk[1],r.sk[2],r.sc],i*4); Of.set(r.off,i*4);
         const ex=r.L>0.5?Math.abs(Math.sin(r.hd))*r.L:0, ez=r.L>0.5?Math.abs(Math.cos(r.hd))*r.L:0;
@@ -124979,8 +125244,8 @@ const ACW=(function(){
       {g:new T.CylinderGeometry(4,4,2,8), m:bwM(0,4,12,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.BoxGeometry(18,2,2), m:bwM(0,26,-16,1), c:0x6a4a30}]);
     const list=W.chairs.map(c=>({x:c.x, y:MAP.DECK_Y, z:c.z, s:1, ry:c.hd, c:0xffffff}));
     W.chairB=batch(g, list, {key:'chair', noCull:true, noChunk:true});
-    W.anim.push(()=>{ const d=new T.Object3D(), B=W.chairB; W.chairs.forEach((c,i)=>{ const u=((W.t*c.sp+c.ph*c.L*2)%(2*c.L)+2*c.L)%(2*c.L), s=u<c.L?u:2*c.L-u, hd=c.hd+(u>=c.L?Math.PI:0);
-        d.position.set(c.x+Math.sin(c.hd)*s+Math.sin(hd)*20, MAP.DECK_Y, c.z+Math.cos(c.hd)*s+Math.cos(hd)*20); d.rotation.set(0,hd,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); B.m.instanceMatrix.needsUpdate=true; });
+    W.anim.push(()=>{ const d=new T.Object3D(), B=W.chairB; W.chairs.forEach((c,i)=>{ const q=c.L>0.5 ? pplBeat(W.t*c.sp+c.ph*c.L*2, c.L, c.hd) : [0,0,c.hd], hd=q[2];
+        d.position.set(c.x+q[0]+Math.sin(hd)*20, MAP.DECK_Y, c.z+q[1]+Math.cos(hd)*20); d.rotation.set(0,hd,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); B.m.instanceMatrix.needsUpdate=true; });
   }
 
   // ---------- THE BIRDS: Tony and Vinny themselves (makeCell), flown on this world's own physics and drawn by their kit ----------
@@ -125329,23 +125594,25 @@ const ACW=(function(){
     if(NOW()) return buildTrafficNow();
     const A=MAP, Y=A.TOWN_Y;
     // the overhead wire and its poles down Atlantic Avenue (the poles at the kerb, the wire over each track)
-    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*62, s:3, sy:104, c:0x3a3440});
+    const wp=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]) wp.push({x, y:Y, z:A.ATLANTIC+s*71, s:3, sy:104, c:0x3a3440});
     batch(bwGeo('box'), wp, {key:'pole'});
     for(const s of [-1,1]){ const w=new T.Mesh(new T.BoxGeometry(A.INLET_X-A.X0-1500, 0.8, 0.8), mat({color:0x141016, cel:false})); w.position.set((A.X0+A.INLET_X)/2+600, Y+100, A.ATLANTIC+s*19); add(w); }
-    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:124, c:0x141016});
+    const span=[]; for(let x=A.X0+1200; x<A.INLET_X-300; x+=520) span.push({x, y:Y+101, z:A.ATLANTIC, s:0.7, sy:0.7, sz:142, c:0x141016});
     batch(bwGeo('boxc'), span, {key:'pole'});
     W.trolleys=[{s:-1, ph:0}, {s:1, ph:0.5}, {s:-1, ph:0.27}, {s:1, ph:0.77}].map(t=>Object.assign(t,{L:A.INLET_X-A.X0-2200, x0:A.X0+1300, sp:55}));
     W.trolB=batch(trolleyGeo(), W.trolleys.map(()=>({x:0,y:Y,z:A.ATLANTIC,s:1,c:0x2f7a5a})), Object.assign({key:'trolley', noCull:true, noChunk:true}, CAR_PAINT, {frag:CAR_PAINT.frag+TROLLEY_FRAG}));
     // motor cars: black and bottle-green, up and down the avenues; sedans, touring cars and a few trucks (d3_street)
     W.cars=[]; for(let i=0;i<46;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:av===A.ATLANTIC?50:26, z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(40,70), ph:rnd(), dir, c:PICK([0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30])}); }
+    W.cars.push(...sideCars(16,[0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30],38,56,18)); W.trolleys.forEach(t=>{ t.av=A.ATLANTIC; t.off=19; t.dir=1; driveStart(t,118); }); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,40); });
     const CG=carsOld(), KEYS=['car','car-t','car-v'];
     W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=h<0.6?0:h<0.86?1:2; });
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.anim.push(dt=>{ const d=new T.Object3D();
-      W.trolleys.forEach((t,i)=>{ const u=((W.t*t.sp/t.L+t.ph)%2+2)%2, s=u<1?u:2-u, dir=u<1?1:-1; d.position.set(t.x0+s*t.L, MAP.TOWN_Y, MAP.ATLANTIC+(dir>0?19:-19)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); t.px=d.position.x; t.pz=d.position.z; });
+      drive([W.cars,W.trolleys], dt, W.t);   // (they mind the lights and each other: d4_corners)
+      W.trolleys.forEach((t,i)=>{ d.position.set(t.px, MAP.TOWN_Y, t.pz); d.rotation.set(0,t.ry,0); d.updateMatrix(); W.trolB.m.setMatrixAt(i,d.matrix); });
       W.trolB.m.instanceMatrix.needsUpdate=true;
-      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
-        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*0.6, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; });
+      W.cars.forEach((c,i)=>{ const B=W.carBs[c.k]; if(!B) return;
+        d.position.set(c.px, MAP.TOWN_Y+Math.abs(Math.sin(W.t*(c.v>3?9:21)+i))*(c.v>3?0.6:0.2), c.pz); d.rotation.set(0,c.ry,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); });
       for(const B of W.carBs) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a yellow biplane up and down the beach, towing the Grand Pier's message
     { const g=new T.Group(); add(g);
@@ -125592,6 +125859,7 @@ const ACW=(function(){
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
+    acNoise.tick(dt);   // the noises of the place, and how the place throws a sound back (g_noise.js)
     acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
     let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
@@ -125614,7 +125882,7 @@ const ACW=(function(){
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); acNoise.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
   // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
   // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
@@ -126623,13 +126891,15 @@ const ACW=(function(){
     // (the cars themselves, by year, are made in d3_street: 1989's long square sedans and wagons, today's sedans and SUVs)
     W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?18:48), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
       c:PICK(Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1989: wood-brown, tan, maroon, two-tone)
+    W.cars.push(...sideCars(20,Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a] : [0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0xc8202a,0x2a5ab8],44,64,19)); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,52); });
     const CG=carsNow(), KEYS=['carnow','carnow-b'];
     W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y89() ? (h<0.78?0:1) : (h<0.55?0:1); });
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
     W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
-    W.anim.push(dt=>{ const d=new T.Object3D(), go=(list, bob)=>{ list.forEach((c,i)=>{ const B=list===W.jitneys ? W.jitB : W.carBs[c.k]; if(!B) return; const u=((W.t*c.sp/c.L+c.ph)%2+2)%2, s=u<1?u:2-u, dir=(u<1?1:-1)*c.dir;
-        d.position.set(c.x0+(c.dir>0?s:1-s)*c.L, MAP.TOWN_Y+Math.abs(Math.sin(W.t*9+i))*bob, laneZ(c.av, c.off, u, dir)); d.rotation.set(0,dir>0?Math.PI/2:-Math.PI/2,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); };
+    W.jitneys.forEach((c,i)=>{ c.i=100+i; driveStart(c,62); });
+    W.anim.push(dt=>{ drive([W.cars,W.jitneys], dt, W.t); const d=new T.Object3D(), go=(list, bob)=>{ list.forEach((c,i)=>{ const B=list===W.jitneys ? W.jitB : W.carBs[c.k]; if(!B) return;
+        d.position.set(c.px, MAP.TOWN_Y+(c.v>3 ? Math.abs(Math.sin(W.t*9+i))*bob : 0), c.pz); d.rotation.set(0,c.ry,0); d.updateMatrix(); B.m.setMatrixAt(c.j,d.matrix); }); };
       go(W.cars, 0.3); go(W.jitneys, 0.5); for(const B of W.carBs.concat([W.jitB])) if(B) B.m.instanceMatrix.needsUpdate=true; });
     // the banner plane: a little white monoplane, towing the crab legs up and down the beach
     { const g=new T.Group(); add(g);
@@ -128575,8 +128845,8 @@ const ACW=(function(){
       if(loco && !now){ L.push({g:new T.CylinderGeometry(4,5,14,8), m:bwM(0,46,20,1), c:0x2a2630}); }
       const g=bwMerge(L), m=solid(g, 0xffffff, {key:'train', inkW:0.9}); m.material.vertexColors=true; add(m); cars.push(m); }
     const T_={s:0, dir:1, sp:now?150:130, wait:0};
-    W.anim.push(dt=>{ if(T_.wait>0){ T_.wait-=dt; return; } T_.s+=T_.dir*T_.sp*dt; if(T_.s>bl-10 || T_.s<10){ T_.dir*=-1; T_.s=clamp(T_.s,10,bl-10); T_.wait=12; }
-      for(let i=0;i<cars.length;i++){ const p=at(T_.s-T_.dir*i*70); cars[i].position.set(p[0], Math.max(ldGroundY(p[0],p[1]),14)+4, p[1]); cars[i].rotation.y=p[2]; } });
+    W.trainAt=[0,20,0]; W.anim.push(dt=>{ W.trainAt.moving=!(T_.wait>0); if(T_.wait>0){ T_.wait-=dt; return; } T_.s+=T_.dir*T_.sp*dt; if(T_.s>bl-10 || T_.s<10){ T_.dir*=-1; T_.s=clamp(T_.s,10,bl-10); T_.wait=12; }
+      for(let i=0;i<cars.length;i++){ const p=at(T_.s-T_.dir*i*70); cars[i].position.set(p[0], Math.max(ldGroundY(p[0],p[1]),14)+4, p[1]); cars[i].rotation.y=p[2]; if(!i){ W.trainAt[0]=p[0]; W.trainAt[2]=p[1]; } } });
   }
 
   // ---------- the houses along the streets, as built up as their place was; trees in the woods and the yards; salt hay ----------
@@ -131086,6 +131356,67 @@ function voiceExpress(p,{act,heat=0,cue,energy=1,lively=0,strength=1}={}){
  p.feeling=kind; p.stirred=u;
  return p;
 }
+// The way one person speaks, whatever they say and however they feel. The recordings are read by clear, even voices; here
+// each speaker gets what a life leaves in a voice: roughness (grain: the cycles of the voice uneven, more with age and in
+// anger), breath in the tone (husk), a creak as the line runs down (creak), long or short pauses (rest), a tune they fall
+// into at the end of a phrase (tune: 1 lifts, -1 drops, 2 sings, 0 none), and an in-breath before a long line or a heated one
+// (breath). own: three numbers from 0 to 1 that are this person's for good. now: 1989 and today, when more of the young let a
+// plain statement rise at its end.
+function voiceWay(p,{age=40,size=100,fem=0,lively=0,own=[.5,.5,.5],text='',now=false}={}){
+ const [a,b,c]=own, old=Math.max(0,Math.min(1,(age-48)/30)), hot=p.feeling==='hot'?p.stirred||0:0, afraid=p.feeling==='fear'?p.stirred||0:0;
+ const cl=(v,m)=>Math.max(0,Math.min(m,v));
+ p.grain=cl(.62*old*(.5+a)+.5*Math.max(0,a-.72)/.28*(fem?.5:1)+.22*hot,.85);
+ p.husk=cl(.5*old*b+.75*Math.max(0,b-.66)/.34*(fem?1:.6)+(p.feeling==='cool'?.18:0)+.2*afraid-.25*hot,.8);
+ p.creak=cl((.35+.4*old)*Math.max(0,c-.45)/.55*(1-(p.raised||0))-(p.ask?1:0),.7);
+ p.rest=Math.max(.5,Math.min(1.75,(1.02+.45*old-.22*lively+.34*(c-.5))*(1-.3*(p.raised||0))));
+ const t=(a*7.31+b*3.77)%1, up=now && age<34 ? .34 : .12;
+ p.tune=p.ask?0:t<up?1:t<up+.3?-1:t<up+.44?2:0;
+ const long=Math.max(0,Math.min(1,(String(text).length-38)/45));
+ p.breath=cl(.3*long+.45*old*(.4+a)+.55*Math.max(hot,afraid)+(size>112?.18:0)-.12,1);
+ if(p.breath<.16) p.breath=0;
+ p.seed=1+Math.floor(1e6*((a+b*17.3+c*5.1)%1));
+ return p;
+}
+// Nobody talks over a wet street or a passing motor as they do in a quiet room: the voice comes up, brighter more than
+// louder, a little higher and a little slower. noise: 0 quiet to 1 loud, where the speaker stands.
+function voiceOver(p,noise){
+ const n=Math.max(0,Math.min(1,noise||0)); if(n<.05) return p;
+ p.volume*=1+.32*n; p.edge+=2.4*n; p.low-=1.1*n; p.pitch*=2**(.8*n/12); p.stretch*=1-.045*n; p.husk=(p.husk||0)*(1-.7*n); p.creak=(p.creak||0)*(1-n);
+ return p;
+}
+// A run of numbers from -1 to 1 that is the same every time for the same seed.
+function voiceDice(seed){ let s=(seed||1)>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/2147483648-1; }; }
+// The pauses inside a line, made longer or shorter; the words are not touched. A pause is 70 ms or more of near silence.
+function voicePauses(x,sr,k){
+ if(!(Math.abs((k||1)-1)>.04)) return x;
+ const n=Math.round(sr*.01), quiet=[], parts=[]; let run=-1, from=0, size=0;
+ for(let i=0;i+n<=x.length;i+=n){ let q=0; for(let j=0;j<n;j++) q+=x[i+j]*x[i+j];
+  if(q<.0001*n){ if(run<0) run=i; } else { if(run>0 && i-run>=.07*sr) quiet.push([run,i]); run=-1; } }
+ if(!quiet.length) return x;
+ for(const [a,b] of quiet){ const len=b-a, want=Math.round(Math.max(.05*sr,Math.min(len+.34*sr,len*k))), cut=Math.min(want,len), half=cut>>1;
+  // (kept: the quiet's own first and last parts, so nothing clicks; made longer with silence between them)
+  parts.push(x.subarray(from,a+half),new Float32Array(Math.max(0,want-len))); from=b-(cut-half); }
+ parts.push(x.subarray(from));
+ for(const q of parts) size+=q.length;
+ const y=new Float32Array(size); let at=0; for(const q of parts){ y.set(q,at); at+=q.length; }
+ return y;
+}
+// Breath in the tone: a soft hiss that rises and falls with the voice itself.
+function voiceHusk(x,sr,amount,seed){
+ if(!(amount>.03)) return x;
+ const dice=voiceDice(seed), up=1-Math.exp(-1/(sr*.004)), down=1-Math.exp(-1/(sr*.03)), cut=1-Math.exp(-2*Math.PI*1500/sr), top=1-Math.exp(-2*Math.PI*6500/sr);
+ let env=0, l1=0, l2=0;
+ for(let i=0;i<x.length;i++){ const m=Math.abs(x[i]); env+=(m-env)*(m>env?up:down); const w=dice(); l1+=(w-l1)*cut; l2+=(w-l1-l2)*top; x[i]+=l2*env*.62*amount; }
+ return x;
+}
+// The breath drawn before the words: air through an open mouth, swelling and cut off, then the smallest wait. Peak level given.
+function voiceBreath(sr,amount,peak,seed){
+ const dice=voiceDice(seed+7), n=Math.round(sr*(.2+.17*amount)), y=new Float32Array(n+Math.round(sr*.05)); let a1=0,a2=0,b1=0,b2=0,most=1e-6;
+ const res=(hz,q)=>{ const w=2*Math.PI*hz/sr, r=Math.exp(-w/(2*q)); return [2*r*Math.cos(w),-r*r]; }, [c1,c2]=res(1250,2.2), [d1,d2]=res(2700,2.6);
+ for(let i=0;i<n;i++){ const w=dice(), u=i/n, e=Math.min(1,u/.62)**1.4*(u>.86?Math.max(0,(1-u)/.14):1), p=w+c1*a1+c2*a2, q=w+d1*b1+d2*b2; a2=a1; a1=p; b2=b1; b1=q; y[i]=(p+.5*q)*e; most=Math.max(most,Math.abs(y[i])); }
+ for(let i=0;i<n;i++) y[i]*=peak/most;
+ return y;
+}
 function voiceTone(ctx,src,level,p){
  let out=src;
  for(const [kind,hz,db] of [['highpass',65,0],['lowshelf',245,p.low],['peaking',2450,p.edge],['highshelf',4900,p.air]]){
@@ -131108,7 +131439,9 @@ function voiceContour(p){
    +.21*anger*Math.exp(-12*u)-.25*trust*u-mean
    +(p.tremor||0)*Math.sin(2*Math.PI*6.3*t)
    // A question lifts over its last quarter (and the rest sits a little lower, to keep the average).
-   +(p.ask ? 2.8*Math.max(0,(u-.74)/.26)**1.5-.29 : 0);
+   +(p.ask ? 2.8*Math.max(0,(u-.74)/.26)**1.5-.29 : 0)
+   // The tune this person falls into: a lift at the end, a drop, or a sing-song.
+   +(p.tune===1 ? 1.7*Math.max(0,(u-.78)/.22)-.187 : p.tune===-1 ? -1.9*Math.max(0,(u-.72)/.28)+.266 : p.tune===2 ? .8*Math.sin(2*Math.PI*2.5*u) : 0);
 }
 // The length of one cycle of the voice in each 10 ms, 0 where nothing is voiced.
 // Searched within an octave either side of the speaker's usual pitch when known.
@@ -131152,8 +131485,10 @@ function voiceTrack(x,sr,hz){
 // factor is the pitch ratio; curve(u,t) adds semitones along the phrase.
 // spread widens (above 1) or flattens (below 1) the line's own tune about its
 // middle pitch: a lively voice swings further than the even reading recorded.
-async function voicePitch(x,sr,factor,curve,valid,hz,spread=1){
- if(!curve && Math.abs(factor-1)<.003 && Math.abs(spread-1)<.01) return x;
+// grain makes the cycles uneven, as a worn voice is: every other one weaker, each a hair early or late. creak lets the voice
+// run down at the end of the line: slower cycles, every other one nearly lost.
+async function voicePitch(x,sr,factor,curve,valid,hz,spread=1,grain=0,creak=0,seed=1){
+ if(!curve && Math.abs(factor-1)<.003 && Math.abs(spread-1)<.01 && !(grain>.02) && !(creak>.02)) return x;
  const N=x.length, T=voiceTrack(x,sr,hz), step=Math.round(.005*sr);
  let middle=0;
  if(Math.abs(spread-1)>=.01){ const v=Array.from(T.period).filter(Boolean).sort((a,b)=>a-b); middle=v.length>4 ? v[v.length>>1] : 0; }
@@ -131193,20 +131528,22 @@ async function voicePitch(x,sr,factor,curve,valid,hz,spread=1){
   if((at.length&31)===0 && !(await rest())) return null;
  }
  const y=new Float32Array(N), w=new Float32Array(N);
- let i=0, ts=at.length?at[0]:N;
+ let i=0, ts=at.length?at[0]:N, turn=0; const dice=voiceDice(seed), worn=grain>.02||creak>.02;
  for(let k=0;k<ts && k<N;k++){ y[k]=x[k]; w[k]=1; }
  while(ts<N){
   while(i+1<at.length && Math.abs(at[i+1]-ts)<=Math.abs(at[i]-ts)) i++;
   const P=len[i], h=Math.max(8,Math.round(P||step)), from=at[i], to=Math.round(ts);
+  const end=creak>.02 && P ? creak*Math.max(0,Math.min(1,(ts/N-.8)/.14)) : 0, odd=worn && P ? (turn^=1) : 0, loud=worn && P ? 1-odd*Math.min(.8,.34*grain+.85*end)-.16*grain*Math.abs(dice()) : 1;
   for(let j=-h;j<h;j++){
    const a=from+j, b=to+j;
    if(a<0 || a>=N || b<0 || b>=N) continue;
    const g=.5+.5*Math.cos(Math.PI*j/h);
-   y[b]+=x[a]*g; w[b]+=g;
+   y[b]+=x[a]*g*loud; w[b]+=g;
   }
   let f=curve ? factor*2**(curve(ts/N,ts/sr)/12) : factor;
   if(P && middle) f*=Math.max(.62,Math.min(1.6,middle/P))**(spread-1);
-  ts+=P ? P/Math.max(.5,Math.min(2,f)) : step;
+  if(end) f*=1-.3*end;
+  ts+=P ? P/Math.max(.5,Math.min(2,f))*(worn ? 1+.028*(grain+end)*dice() : 1) : step;
  }
  for(let k=0;k<N;k++) y[k]=w[k]>.2 ? y[k]/w[k] : y[k]*5;
  return y;
@@ -131307,8 +131644,9 @@ async function voiceTake(raw,sr,p,valid,text){
  const [a,b]=voiceSpan(raw,sr);
  let x=raw.slice(a,b);
  const tract=p.tract||1;
- x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1);
+ x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
  if(!x) return null;
+ x=voicePauses(x,sr,p.rest||1);
  let pace=p.stretch;
  if(syllables>=4){
   // Between 2.8 and 6.4 syllables a second once played, when the line allows.
@@ -131320,15 +131658,20 @@ async function voiceTake(raw,sr,p,valid,text){
  const pcm=await phraseSpeed(x,sr,pace/tract,valid);
  if(!pcm) return null;
  voicePunch(pcm,sr,p.punch||1);
+ voiceHusk(pcm,sr,p.husk||0,p.seed||1);
  const fade=Math.min(pcm.length>>1,Math.round(sr*.02));
  for(let i=0;i<fade;i++) pcm[pcm.length-1-i]*=i/fade;
  // Twice: holding the peaks takes a little off the speech level, and the second
  // pass gives that back.
  voiceHold(pcm,sr,voiceLevel(pcm,sr,true));
  voiceHold(pcm,sr,voiceLevel(pcm,sr,true));
- const level=voiceLevel(pcm,sr);
- return {pcm,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth:voiceMouth(pcm,sr,level,text),
-  duration:pcm.length/sr/tract};
+ const level=voiceLevel(pcm,sr), mouth=voiceMouth(pcm,sr,level,text);
+ if(!(p.breath>0)) return {pcm,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth,duration:pcm.length/sr/tract,breath:0};
+ // The breath goes before the words, and the mouth opens a little for it.
+ const air=voiceBreath(sr,p.breath,(.022+.03*p.breath)/level,p.seed||1), all=new Float32Array(air.length+pcm.length), hop=Math.round(sr*.01), lead=Math.round(air.length/hop), lips=new Uint8Array(lead*3+mouth.length);
+ all.set(air); all.set(pcm,air.length); lips.set(mouth,lead*3);
+ for(let f=0;f<lead;f++) lips[f*3]=Math.round(70*p.breath*Math.sin(Math.PI*Math.min(1,f/lead))**.7);
+ return {pcm:all,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth:lips,duration:all.length/sr/tract,breath:air.length/sr/tract};
 }
 // The same work on a thread of its own, where the browser has one to give: a
 // line costs about 35 ms to prepare on a laptop and four times that on a phone,
@@ -131337,8 +131680,10 @@ async function voiceTake(raw,sr,p,valid,text){
 const voicePrepare=(()=>{
  let worker=null, broken=false, serial=0;
  const waiting=new Map();
+ // (the whole profile goes across. For a time only the pitch, the build and the pace did, and the feeling put in by voiceExpress
+ //  was never heard where the worker did the work: check-voices.mjs now holds the two ways to the same samples.)
  function start(){
-  const source=[voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
+  const source=[voiceDice,voicePauses,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
    '\nconst VOICE_FLAT=new Set('+JSON.stringify([...VOICE_FLAT])+'),VOICE_ROUND=new Set('+JSON.stringify([...VOICE_ROUND])+');'+
    '\nonmessage=async e=>{const m=e.data;let take=null;try{take=await voiceTake(m.raw,m.sr,m.p,null,m.text)}catch(_){}'+
    'postMessage({id:m.id,take},take?[...new Set([take.pcm.buffer,take.mouth.buffer])]:[])};';
@@ -131354,7 +131699,7 @@ const voicePrepare=(()=>{
     const id=++serial, copy=raw.slice();
     take=await new Promise(done=>{
      waiting.set(id,done);
-     worker.postMessage({id,raw:copy,sr,p:{pitch:p.pitch,tract:p.tract,stretch:p.stretch,hz:p.hz,D:p.D,years:p.years},text},[copy.buffer]);
+     worker.postMessage({id,raw:copy,sr,p:{...p,D:[...p.D]},text},[copy.buffer]);
     });
    }catch(_){ broken=true; }
    if(take!==undefined) return take && (!valid || valid()) ? take : null;
@@ -131469,7 +131814,7 @@ async function phraseSpeed(x,sr,speed,valid){
       // contralto at the bottom to a tenor or a soprano at the top, most in between.
       const voice=(m.fem?-3.3:-4.4)+(m.fem?6.6:7.8)*(mh(q,36)+mh(q,37))/2;
       return m.cast={...a,preset,temper,mb:m.lt,e,fem:m.fem,voice,
-        energy:.78+.38*mh(q,34),delay:mh(q,35)*.24};
+        energy:.78+.38*mh(q,34),delay:mh(q,35)*.24,own:[mh(q,38),mh(q,39),mh(q,40)]};
     }
     function weight(a,act,previous){
       const mask=ranges[a.temper][1], pair=accents[act];
@@ -131508,6 +131853,7 @@ async function phraseSpeed(x,sr,speed,valid){
       // How lively the person is by nature: the widest their drives may swing.
       const reach=ranges[a.temper][1], lively=clamp(([...reach].reduce((n,c)=>n+Number(c),0)/8-5.2)/2.4,-1,1);
       voiceExpress(p,{act:D.act,heat:D.heat||0,cue:voiceCue(text),energy:a.energy,lively});
+      voiceWay(p,{age:a.age,size:a.size,fem:a.fem,lively,own:a.own,text,now:NOW()});
       // Never more than seven semitones above or six below the recording: past that the voice stops sounding like a person.
       p.pitch=clamp(p.pitch,.707,1.5); p.stretch=clamp(p.stretch,.86,1.2);
       voiceRange(p,voices[a.preset][0]);
@@ -131717,6 +132063,8 @@ async function phraseSpeed(x,sr,speed,valid){
                  sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
     const roles={'mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
                  'mob:skua':'skuaboss',skua:'skuaboss','fin:leo':'finch','in:pawn':'pawn'};
+    const ways={don:{grain:.5,husk:.12,creak:.4,rest:1.4,tune:-1},sal:{grain:.3,creak:.25,rest:1.15,tune:0},nicky:{grain:0,husk:0,creak:0,rest:.7,tune:2},
+                augie:{grain:.08,rest:1.1,tune:1},skuaboss:{grain:.6,creak:.3,rest:1.05,tune:-1},pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0}};
     let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const packs=new Map(), decoded=new Map(), recent=new Map();
@@ -131862,11 +132210,13 @@ async function phraseSpeed(x,sr,speed,valid){
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
-      if(actor) p=acCasting.profile(actor,v.drives,text);
+      if(actor) p=voiceOver(acCasting.profile(actor,v.drives,text),acPlace.loud);
       else {
         const [size,face,age]=sizes[who];
         // The story's cast keep their own manner: the words move them, but less than a passer-by.
-        p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
+        p=voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6});
+        // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
+        p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
@@ -131883,7 +132233,7 @@ async function phraseSpeed(x,sr,speed,valid){
         v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
         v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
         if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
-        (v.pan||v.gain).connect(W.au.out);
+        (v.pan||v.gain).connect(W.au.out); acPlace.send(v.pan||v.gain);
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
@@ -132228,11 +132578,11 @@ const acAir=(()=>{
     const au=W.au; if(!au || A) return;
     try{
       A={noise:au.nb,engines:[]};
-      A.bus=gain(0); A.bus.connect(au.out);
+      A.bus=gain(0); A.bus.connect(au.out); A.echo=gain(.6); A.bus.connect(A.echo); acPlace.send(A.echo);
       A.seaLP=low(2000); A.sea=gain(0); A.seaPan=panner(); chain(A.sea,A.seaLP,A.seaPan,A.bus);
       A.murLP=low(1000); A.mur=gain(0); A.murPan=panner(); chain(A.murLP,A.mur,A.murPan,au.out);     // the far bed: the crowd
       A.midLP=low(1800); A.mid=gain(0); A.midPan=panner(); chain(A.midLP,A.mid,A.midPan,au.out);     // the middle bed: a handful whose words run together
-      A.far=gain(1); A.far.connect(au.out);
+      A.far=gain(1); A.far.connect(au.out); acPlace.send(A.far);
       // the weather's own sounds (g_weather.js): the wind, low and gusting; the rain, a hiss with a patter under it
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
@@ -132346,7 +132696,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
-    const prof=acCasting.profile(actor,drives,take.text);
+    const prof=voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -132364,7 +132714,7 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=acCasting.profile(actor,drives,text);
+    const prof=voiceOver(acCasting.profile(actor,drives,text),acPlace.loud);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
@@ -132446,7 +132796,7 @@ const acAir=(()=>{
           if(rnd()<.06) airBurst(actx,A.bus,A.noise,t+.05,'bandpass',R1(700,1100),7,.03*airGain(bd),.03,.12,pan(dx,dy,dz,bd)); } } }
     // motors on the avenues: the two nearest
     A.roadT-=dt;
-    if(A.roadT<0){ A.roadT=.12; const near=vehicles(r);
+    if(A.roadT<0){ A.roadT=.12; const near=vehicles(r); A.road=near[0] && near[0][2]!=='ev' ? airGain(near[0][0]) : near[0] ? .4*airGain(near[0][0]) : 0;
       for(let i=0;i<2;i++){
         let en=A.engines[i];
         if(!en){ en=A.engines[i]={lp:low(600),g:gain(0),pan:panner(),kind:null,c:null}; chain(en.lp,en.g,en.pan,A.bus); }
@@ -132457,7 +132807,7 @@ const acAir=(()=>{
         if(!hit || !en.src){ en.g.gain.setTargetAtTime(0,t,.15); en.c=null; continue; }
         const [d,c,,hx,hy,hz]=hit, dx=hx-r.x, dy=hy-r.y, dz=hz-r.z;
         if(en.c!==c){ en.c=c; en.boom=!old && kind!=='tram' && kind!=='trolley' && airChance(Math.round(hx*7+hz))()<.22; en.beat=t+.1; }   // (a car in four or five with its stereo up)
-        en.src.playbackRate.setTargetAtTime(kind==='trolley'?.62:kind==='tram'?.55:kind==='v8'?.75+.3*(c.sp||55)/70:kind==='ev'?.8+.4*(c.sp||55)/70:(old?.8:.85)+.45*(c.sp||55)/70,t,.2);
+        en.src.playbackRate.setTargetAtTime(kind==='trolley'?.62:kind==='tram'?.55:kind==='v8'?.75+.3*(c.v??c.sp??55)/70:kind==='ev'?.8+.4*(c.v??c.sp??55)/70:(old?.8:.85)+.45*(c.v??c.sp??55)/70,t,.2);
         en.g.gain.setTargetAtTime((kind==='old'?.2:kind==='v8'?.2:kind==='ev'?.09:kind==='tram'?.08:.13)*airGain(d*.7),t,.15); en.lp.frequency.setTargetAtTime(airCutoff(d*.6)*(kind==='ev'?2.5:1),t,.15);
         const pn=pan(dx,dy,dz,d); if(en.pan.pan) en.pan.pan.setTargetAtTime(pn,t,.15);
         // its stereo: the bass and the kick come through the doors, heard to about fifty feet and then fast gone (research TRN-063)
@@ -132477,6 +132827,8 @@ const acAir=(()=>{
   }
   return {init,tick,stop,say,thunder,
     get on(){return !!A;},
+    // (how loud the road and the crowd are where the ear is, 0 to 1: g_noise.js)
+    get road(){return A ? A.road||0 : 0;}, get crowd(){return Math.min(1,M/3);},
     get murmur(){return !!built;},
     get bands(){ const o=scan.out; return [o.near,o.mid,o.far]; },
     get status(){return {recordings:poolN,murmurFrom:built,crowd:+M.toFixed(2),near:+scan.out.near.toFixed(2),middle:+Mm.toFixed(2),far:+Mf.toFixed(2),
@@ -136040,6 +136392,182 @@ const acFocus=(()=>{
       get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
       get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')+(s.rid?' '+s.rid:'')), machines:(hums||[]).map(m=>m.kind), recs:acMusic.rec.status}, stat); } };
   })();
+// ---------- the noises of the place ----------
+// Every noise here belongs to something that is there to be seen: a flagpole, a steeple, a lifeguard's stand, a train on the
+// meadows, a shop with its name over the door. It is heard from where that thing stands, at the hours and in the weather when it
+// would sound, and in the years it belongs to. None of it is a recording: each is made on the spot, as in g_air.js. The research
+// records say what stood where (HISTORY.md, "Noises"); what each thing sounded like is the game's own guess.
+
+// ---- the sounds themselves. ctx and dest are given, so the same code plays in the game and renders for the listening sheet.
+function noiPan(ctx,dest,pan){ if(!ctx.createStereoPanner) return dest; const p=ctx.createStereoPanner(); p.pan.value=pan||0; p.connect(dest); return p; }
+// One struck note: partials [ratio, strength, how long it rings].
+function noiStrike(ctx,out,t,hz,level,parts){ for(const [r,a,d] of parts){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=hz*r;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level*a,t+.004); g.gain.setTargetAtTime(0,t+.006,d/3); o.connect(g); g.connect(out); o.start(t); o.stop(t+d*1.7); } }
+const NOI_BELL=[[.5,.5,5.5],[1,.8,3.6],[1.19,.55,2.6],[1.5,.25,2],[2,.6,1.7],[2.51,.22,1],[3.01,.18,.7],[4.17,.12,.35]];
+const NOI_TING=[[1,1,.16],[2.76,.6,.09],[5.4,.3,.05]];
+// A church bell, n strokes.
+function noiBell(ctx,dest,t,n,hz,level,pan,dull){ const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=dull||3000; lp.connect(noiPan(ctx,dest,pan)); for(let i=0;i<n;i++) noiStrike(ctx,lp,t+i*1.55,hz,level,NOI_BELL); }
+// The bell buoy: four clappers hung loose, struck by the swell as it comes, no two gaps alike.
+function noiBuoy(ctx,dest,t,level,pan){ const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1900; lp.connect(noiPan(ctx,dest,pan)); let a=t; const n=2+Math.floor(Math.random()*4); for(let i=0;i<n;i++){ noiStrike(ctx,lp,a,430,level*(.4+.6*Math.random()),NOI_BELL); a+=.35+1.3*Math.random(); } }
+// A rope against a hollow flagpole, and the flag's own crack.
+function noiHalyard(ctx,dest,t,level,pan,wind){ const out=noiPan(ctx,dest,pan), n=2+Math.floor(3*wind*Math.random()); let a=t; for(let i=0;i<n;i++){ noiStrike(ctx,out,a,1650+240*Math.random(),level*(.35+.65*Math.random()),NOI_TING); a+=.12+.5*Math.random()/Math.max(.4,wind); } }
+function noiFlag(ctx,dest,noise,t,level,pan,wind){ const n=2+Math.floor(4*wind*Math.random()); let a=t; for(let i=0;i<n;i++){ airBurst(ctx,dest,noise,a,'bandpass',420+420*Math.random(),.8,level*(.4+.6*Math.random()),.012,.07,pan); a+=.09+.2*Math.random(); } }
+// The guard's whistle: a pea rattling in it, one long blast or two short.
+function noiWhistle(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan), B=Math.random()<.5 ? [[0,.75]] : [[0,.2],[.3,.5]];
+  for(const [at,len] of B){ const a=t+at, g=ctx.createGain(), p=ctx.createOscillator(), pg=ctx.createGain(), pf=ctx.createGain(); g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level,a+.02); g.gain.setValueAtTime(level*.9,a+len-.05); g.gain.linearRampToValueAtTime(0,a+len);
+    p.frequency.value=41; pg.gain.value=level*.45; pf.gain.value=70; p.connect(pg); pg.connect(g.gain); p.connect(pf);
+    for(const hz of [2780,2955]){ const o=ctx.createOscillator(); o.frequency.value=hz; pf.connect(o.frequency); o.connect(g); o.start(a); o.stop(a+len+.02); } p.start(a); p.stop(a+len+.02); g.connect(out); } }
+// Water among the piles: a slap, and the gulp of the hollow after it. A timber takes the strain with a groan.
+function noiSlosh(ctx,dest,noise,t,level,pan){ airBurst(ctx,dest,noise,t,'lowpass',420,.7,level,.16,.7,pan); airBurst(ctx,dest,noise,t+.18,'bandpass',1100,.8,level*.3,.05,.45,pan); const out=noiPan(ctx,dest,pan), n=1+Math.floor(3*Math.random());
+  for(let i=0;i<n;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), a=t+.3+i*.13+.2*Math.random(), hz=170+190*Math.random(); o.frequency.setValueAtTime(hz,a); o.frequency.exponentialRampToValueAtTime(hz*1.9,a+.09); g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level*.4,a+.02); g.gain.setTargetAtTime(0,a+.05,.03); o.connect(g); g.connect(out); o.start(a); o.stop(a+.25); } }
+function noiCreak(ctx,dest,t,level,pan){ const o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain(), len=.35+.6*Math.random(), hz=24+16*Math.random(); o.type='sawtooth'; o.frequency.setValueAtTime(hz,t); o.frequency.linearRampToValueAtTime(hz*(1.2+.7*Math.random()),t+len*.6); o.frequency.linearRampToValueAtTime(hz*.9,t+len);
+  f.type='bandpass'; f.frequency.value=480+420*Math.random(); f.Q.value=5; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+len*.3); g.gain.linearRampToValueAtTime(0,t+len); o.connect(f); f.connect(g); g.connect(noiPan(ctx,dest,pan)); o.start(t); o.stop(t+len+.02); }
+// A drop falling in the wet dark under the boards.
+function noiDrip(ctx,dest,t,level,pan){ const o=ctx.createOscillator(), g=ctx.createGain(), hz=820+700*Math.random(); o.frequency.setValueAtTime(hz,t); o.frequency.exponentialRampToValueAtTime(hz*1.7,t+.045); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.004); g.gain.setTargetAtTime(0,t+.02,.02); o.connect(g); g.connect(noiPan(ctx,dest,pan)); o.start(t); o.stop(t+.16); }
+// Sparrows quarrelling in a gutter; a pigeon on a ledge.
+function noiSparrow(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan), n=2+Math.floor(5*Math.random()); let a=t; for(let i=0;i<n;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), hz=3300+1300*Math.random(), len=.05+.06*Math.random(); o.frequency.setValueAtTime(hz,a); o.frequency.linearRampToValueAtTime(hz*1.22,a+len*.35); o.frequency.linearRampToValueAtTime(hz*.86,a+len);
+    g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level*(.5+.5*Math.random()),a+.012); g.gain.linearRampToValueAtTime(0,a+len); o.connect(g); g.connect(out); o.start(a); o.stop(a+len+.01); a+=len+.06+.22*Math.random(); } }
+function noiCoo(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan); for(const [at,len,f0,f1] of [[0,.22,300,340],[.3,.62,330,425],[1.02,.34,360,300]]){ const o=ctx.createOscillator(), g=ctx.createGain(), r=ctx.createOscillator(), rg=ctx.createGain(), a=t+at; o.type='triangle'; o.frequency.setValueAtTime(f0,a); o.frequency.linearRampToValueAtTime(f1,a+len*.5); o.frequency.linearRampToValueAtTime(f0*.95,a+len);
+    g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level,a+len*.35); g.gain.linearRampToValueAtTime(0,a+len); r.frequency.value=23; rg.gain.value=level*.4; r.connect(rg); rg.connect(g.gain); o.connect(g); g.connect(out); o.start(a); o.stop(a+len+.02); r.start(a); r.stop(a+len+.02); } }
+// The train across the meadows: in the old years a steam whistle, three pipes and their breath; later an air horn's chord.
+// Blown for a crossing: two long, a short, a long.
+function noiTrain(ctx,dest,noise,t,level,pan,steam,dull){ const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=dull||1500; lp.Q.value=.4; lp.connect(noiPan(ctx,dest,pan)); let a=t;
+  for(const len of [1.5,1.5,.5,2.1]){ const g=ctx.createGain(); g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(level,a+(steam?.16:.05)); g.gain.setValueAtTime(level,a+len-.12); g.gain.linearRampToValueAtTime(0,a+len+(steam?.25:.08)); g.connect(lp);
+    for(const hz of steam ? [349,415,523] : [311,370,415,494,622]){ const o=ctx.createOscillator(), og=ctx.createGain(); o.type=steam?'triangle':'sawtooth'; og.gain.value=steam?.34:.14; o.frequency.setValueAtTime(hz*(steam?.93:.99),a); o.frequency.linearRampToValueAtTime(hz,a+(steam?.22:.06)); if(steam) o.frequency.linearRampToValueAtTime(hz*.94,a+len+.25); o.connect(og); og.connect(g); o.start(a); o.stop(a+len+.3); }
+    if(steam) airBurst(ctx,lp,noise,a,'bandpass',1300,.6,level*.35,.12,len); a+=len+.55; } }
+// Steam at the cylinders: a run of chuffs.
+function noiChuff(ctx,dest,noise,t,level,pan,n){ for(let i=0;i<n;i++) airBurst(ctx,dest,noise,t+i*.27,'bandpass',(i&1)?520:640,.7,level*(i%4===0?1:.75),.02,.13,pan); }
+// Behind the counters: fat in a pan and a plate put down; the auctioneer's gavel; a shot and the tin duck it hit; a shop's door
+// bell; an arcade's machines; a roll of quarters (no tune in it: the notes fall as they like).
+function noiSizzle(ctx,dest,noise,t,level,pan){ airBurst(ctx,dest,noise,t,'highpass',3800,.5,level*.8,.08,1.5,pan); if(Math.random()<.75){ const out=noiPan(ctx,dest,pan), a=t+.4+Math.random(); noiStrike(ctx,out,a,2100+900*Math.random(),level*.6,[[1,1,.09],[1.83,.7,.06],[3.1,.3,.04]]); if(Math.random()<.5) noiStrike(ctx,out,a+.13,2500+900*Math.random(),level*.35,[[1,1,.07],[2.1,.5,.04]]); } }
+function noiGavel(ctx,dest,noise,t,level,pan){ for(const [at,k] of [[0,.6],[.42,.7],[1.05,1]]){ airBurst(ctx,dest,noise,t+at,'bandpass',950,1.8,level*k,.001,.05,pan); noiStrike(ctx,noiPan(ctx,dest,pan),t+at,310,level*k*.7,[[1,1,.06],[2.3,.4,.03]]); } }
+function noiGallery(ctx,dest,noise,t,level,pan){ const n=1+Math.floor(4*Math.random()); let a=t; for(let i=0;i<n;i++){ airBurst(ctx,dest,noise,a,'bandpass',1700,.7,level,.001,.045,pan); if(Math.random()<.55) noiStrike(ctx,noiPan(ctx,dest,pan),a+.06,1250+600*Math.random(),level*.5,[[1,1,.35],[2.7,.5,.2],[4.1,.25,.1]]); a+=.5+.8*Math.random(); } }
+function noiDoor(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan); for(let i=0;i<4;i++) noiStrike(ctx,out,t+i*.075+.02*Math.random(),2350+60*(i&1),level*(1-.18*i),[[1,1,.5],[2.4,.4,.25]]); }
+function noiArcade(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan), n=5+Math.floor(9*Math.random()), up=Math.random()<.5; for(let i=0;i<n;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), a=t+i*.07; o.type='square'; o.frequency.setValueAtTime(260+(up?i:n-i)*70+400*Math.random(),a); g.gain.setValueAtTime(level*.5,a); g.gain.setTargetAtTime(0,a+.03,.015); o.connect(g); g.connect(out); o.start(a); o.stop(a+.09); } }
+// A shop opening or shutting for the night: the slats of its shutter, and the bar dropped. A broom on the boards in the morning.
+function noiShutter(ctx,dest,noise,t,level,pan){ for(let i=0;i<22;i++) airBurst(ctx,dest,noise,t+i*.05*(1-.012*i),'bandpass',1500+260*(i%3),1.6,level*(.5+.5*Math.random()),.002,.03,pan); airBurst(ctx,dest,noise,t+1.05,'lowpass',380,.8,level*1.6,.003,.12,pan); }
+function noiBroom(ctx,dest,noise,t,level,pan){ const n=3+Math.floor(4*Math.random()); for(let i=0;i<n;i++) airBurst(ctx,dest,noise,t+i*.62,'bandpass',2600+500*(i&1),.6,level,.13,.2,pan); }
+// The flasher behind a sign of many bulbs: a drum turning, its contacts snapping over.
+function noiFlasher(ctx,dest,noise,t,level,pan){ for(let i=0;i<4;i++) airBurst(ctx,dest,noise,t+i*.5,'bandpass',2100,3,level*(i&1?.7:1),.001,.012,pan); }
+// A sail or a beach umbrella taking a gust.
+function noiCanvas(ctx,dest,noise,t,level,pan){ airBurst(ctx,dest,noise,t,'lowpass',340,.8,level,.05,.16,pan); airBurst(ctx,dest,noise,t+.12+.1*Math.random(),'bandpass',760,.7,level*.5,.02,.1,pan); }
+// Crickets, made once and looped: a few of them, each keeping its own time, three pulses to a chirp.
+function noiCrickets(sr,seconds,seed){ const n=Math.round(sr*seconds), x=new Float32Array(n), chance=airChance(seed);
+  for(let c=0;c<7;c++){ const hz=4100+900*chance(), beats=Math.round(seconds*(1.9+.7*chance())), loud=.25+.75*chance(), off=chance()*n;
+    for(let b=0;b<beats;b++) for(let k=0;k<3;k++){ const at=Math.floor(off+n*b/beats+k*.034*sr), len=Math.floor(.021*sr); for(let i=0;i<len;i++) x[(at+i)%n]+=.12*loud*Math.sin(2*Math.PI*hz*i/sr)*Math.sin(Math.PI*i/len); } }
+  return x; }
+
+// The fire engine: a hand-geared siren winding up and running down, and the bell struck as fast as an arm can go. Made once, looped.
+function noiSiren(sr){ const len=6, n=sr*len, x=new Float32Array(n); let ph=0; for(let i=0;i<n;i++){ const t=i/sr, k=t<2.6 ? 1-Math.pow(1-t/2.6,2.2) : Math.pow(1-(t-2.6)/3.4,1.25), hz=170+520*k; ph+=hz/sr; const w=2*Math.PI*ph; x[i]=(.5*Math.sin(w)+.28*Math.sin(2*w)+.2*Math.sin(3*w)+.1*Math.sin(5*w))*(.12+.5*k); }
+  for(let b=0;b<14;b++){ const at=Math.floor(b*n/14); for(let i=0;i<sr*.9;i++){ const t=i/sr; x[(at+i)%n]+=.34*Math.exp(-t*5)*(Math.sin(2*Math.PI*820*t)+.6*Math.sin(2*Math.PI*2140*t)*Math.exp(-t*4)+.3*Math.sin(2*Math.PI*3480*t)*Math.exp(-t*9))*Math.min(1,i/40); } }
+  return x; }
+
+// ---- where the ear is, and what that does to a sound ----
+// Between buildings a sound comes back off the far wall; low beside the boards' or a pier's piles it comes back at once, and in a
+// marble room many times over; on the open sand it does not come back at all. close: how much is standing round the ear, by the height of the
+// town at sixteen places about it. loud: how noisy it is here, for the people who have to talk over it (voiceOver).
+// The nearest piles to a place: a pier's flank, or the boards' seaward edge. [x, y, z of the spot, how far, over the water or not]
+function noiPiles(x,z){ let b=null; for(const p of PIERS){ if(z<MAP.BW_Z1+60 || z>p.z1+150) continue; const dx=Math.max(0,Math.abs(x-p.x)-p.w/2), dz=Math.max(0,z-p.z1), d=Math.hypot(dx,dz); if(d<240 && (!b || d<b[3])) b=[clamp(x,p.x-p.w/2,p.x+p.w/2),4,Math.min(z,p.z1),d,z>shoreZ(x)-70]; }
+  if(!b && x>MAP.BW_X0 && x<MAP.BW_X1 && z>MAP.BW_Z1-30 && z<MAP.BW_Z1+150) b=[x,20,MAP.BW_Z1-12,Math.max(0,z-MAP.BW_Z1),false]; return b; }
+const NOI_ROOM={lh:.75,lucy:.35,sultana:.8,lobby:.8,pawn:.18,junction:1};
+const acPlace=(()=>{
+  let E=null, due=0, street=0, near=0, loud=0;
+  function net(taps,back,hz){ const ctx=actx, i=ctx.createGain(), f=ctx.createBiquadFilter(), o=ctx.createGain(); f.type='lowpass'; f.frequency.value=hz; f.Q.value=.4; i.gain.value=0; o.gain.value=1; i.connect(f);
+    const D=taps.map(([s,pan])=>{ const d=ctx.createDelay(.4); d.delayTime.value=s; f.connect(d); d.connect(noiPan(ctx,o,pan)); return d; });
+    // (each tap feeds the other, a little weaker each time round)
+    D.forEach((d,k)=>{ const g=ctx.createGain(); g.gain.value=back; d.connect(g); g.connect(D[(k+1)%D.length]); }); return {i,o}; }
+  function init(){ if(E || !W.au) return; try{ E={street:net([[.083,-.55],[.131,.55]],.3,1900), near:net([[.017,-.4],[.029,.45],[.043,-.1]],.56,2700)}; E.street.o.connect(W.au.out); E.near.o.connect(W.au.out); E.in=actx.createGain(); E.in.connect(E.street.i); E.in.connect(E.near.i); }catch(e){ E=null; } }
+  function tick(t){ init(); if(!E || t<due) return; due=t+.25; const r=acEar.ok ? acEar : me().r; let s=0, n=0;
+    if(IN.ph || GATE.ph) n=1; else if(IN.room) n=NOI_ROOM[IN.room.id]??.4;
+    else { const x=r.x, z=r.z, y=r.y;
+      const P=y<MAP.DECK_Y+22 && baseAt(x,z).k!=='deck' ? noiPiles(x,z) : null; if(P) n=.5*clamp(1-P[3]/110,0,1);   // (low down beside the piles)
+      // (how many of eight ways a wall stands within a street's width: an avenue has three to five, the boards one or two, the sand none)
+      let c=0; for(let k=0;k<8;k++){ const a=k*.7854; for(const d of [70,130,200]) if(hfAt(x+Math.sin(a)*d,z+Math.cos(a)*d)>y+36){ c++; break; } } s=clamp((c-1.2)/3,0,1); }
+    street+=(s-street)*.5; near+=(n-near)*.6; E.street.i.gain.setTargetAtTime(.36*street,t,.2); E.near.i.gain.setTargetAtTime(.34*near,t,.15);
+    loud=IN.room||IN.ph||GATE.ph ? 0 : clamp(.62*Math.sqrt(Math.max(0,WX.rain))+.35*clamp((WX.wind-.8)/.7,0,1)+.55*acAir.road+.22*acAir.crowd,0,1); }
+  // (node: whatever is heard at full strength; when it is disconnected this goes with it)
+  return {tick, send(node){ init(); if(E) node.connect(E.in); }, stop(){ if(E) try{ E.street.o.disconnect(); E.near.o.disconnect(); }catch(_){} E=null; street=near=loud=0; due=0; },
+    get loud(){ return loud; }, get status(){ return {street:+street.toFixed(2), close:+near.toFixed(2), loud:+loud.toFixed(2)}; }};
+})();
+
+// ---- what sounds, where, when ----
+// Each: of (the thing it belongs to), eras (left out: all four), at() (where those things stand, or none), when(h) (0 not now, 1
+// as often as it ever is), every (seconds between, at its most often), R (how far it carries), lv, go.
+const acNoise=(()=>{
+  let A=null, era='', T_=null, acc=0, lastHour=null, crowded=0;
+  const stat={}, all=['1927','1929','1989','now'], old=()=>W.era==='1927'||W.era==='1929', day=(a,b,h)=>h>=a && h<b ? 1 : 0;
+  const dry=()=>WX.rain<.15 ? 1 : 0, wind=()=>clamp((WX.wind-.45)/.9,0,1), warm=()=>W.era!=='1929';
+  const shopsAt=(...names)=>names.flatMap(n=>acMusic.shops(n,MAP.TOWN_Y+26,-30));
+  const piles=(r,wet)=>{ const P=noiPiles(r.x,r.z); return P && (!wet || P[4]) ? [[P[0]+60*(Math.random()-.5),P[1],P[2]+60*(Math.random()-.5)]] : []; };
+  const lots=()=>(W.lots||[]).filter(L=>!L.own).map(L=>[(L.x0+L.x1)/2,MAP.TOWN_Y+26,-24]);
+  const MAKERS=[
+    {id:'halyard', of:'the flagpoles', at:()=>W.flagSpots, when:()=>wind(), every:[2.5,8], R:420, lv:.05, go:(d,t,l,p)=>noiHalyard(actx,d,t,l,p,WX.wind)},
+    {id:'flag', of:'the flags on them', at:()=>W.flagSpots, when:()=>wind()*dry(), every:[1.6,5], R:380, lv:.16, go:(d,t,l,p)=>noiFlag(actx,d,A.nb,t,l,p,WX.wind)},
+    {id:'whistle', of:'the lifeguards’ stands', eras:['1927','1989','now'], at:()=>W.guards, when:h=>day(9.5,18,h)*dry(), every:[24,70], R:1100, lv:.05, go:(d,t,l,p)=>noiWhistle(actx,d,t,l,p)},
+    {id:'umbrella', of:'the beach umbrellas', at:()=>W.umbrellas, when:()=>wind(), every:[3,9], R:260, lv:.13, go:(d,t,l,p)=>noiCanvas(actx,d,A.nb,t,l,p)},
+    {id:'slosh', of:'the water among the piers’ piles', at:r=>piles(r,true), when:()=>1, every:[1.4,3.6], R:380, lv:.24, go:(d,t,l,p)=>noiSlosh(actx,d,A.nb,t,l,p)},
+    {id:'creak', of:'the timbers of the piers and the boards', at:r=>piles(r), when:()=>.5+.5*wind(), every:[4,11], R:300, lv:.12, go:(d,t,l,p)=>noiCreak(actx,d,t,l,p)},
+    {id:'drip', of:'the wet boards, dripping through', at:r=>A.wet>.05 ? piles(r) : [], when:()=>1, every:[.6,2], R:190, lv:.08, go:(d,t,l,p)=>noiDrip(actx,d,t,l,p)},
+    {id:'sparrow', of:'the steeples and the shop fronts', at:()=>[...(W.steeples||[]).map(s=>[s[0],MAP.TOWN_Y+90,s[2]]),...lots().filter((_,i)=>i%4===0)], when:h=>dry()*(day(5,9,h)+.35*day(9,18.5,h)), every:[3,10], R:420, lv:.04, go:(d,t,l,p)=>noiSparrow(actx,d,t,l,p)},
+    {id:'pigeon', of:'the ledges over the shops', at:()=>lots().filter((_,i)=>i%5===2).map(p=>[p[0],p[1]+70,p[2]]), when:h=>dry()*day(6,19,h), every:[8,22], R:260, lv:.06, go:(d,t,l,p)=>noiCoo(actx,d,t,l,p)},
+    {id:'train', of:'the train on the meadows', at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:h=>day(5,24,h), every:[30,65], R:9000, lv:.3, far:true, go:(d,t,l,p,c)=>noiTrain(actx,d,A.nb,t,l,p,old(),c)},
+    {id:'chuff', of:'the train on the meadows', eras:['1927','1929'], at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:()=>1, every:[2.2,2.2], R:1500, lv:.3, go:(d,t,l,p)=>noiChuff(actx,d,A.nb,t,l,p,8)},
+    {id:'gong', of:'the trolleys, pulling away', eras:['1927','1929'], at:()=>(W.trolleys||[]).filter(t=>t.v>1 && t.v<32).map(t=>[t.px,MAP.TOWN_Y+20,t.pz]), when:()=>1, every:[3,6], R:1100, lv:.07, go:(d,t,l,p)=>{ const o=noiPan(actx,d,p); for(const k of [0,.24]) noiStrike(actx,o,t+k,690,l,[[1,1,.9],[2.4,.6,.4],[3.9,.3,.15]]); }},
+    {id:'buoy', of:'the bell buoy off the inlet', at:()=>W.buoyAt ? [W.buoyAt] : [], when:()=>.5+wind(), every:[5,12], R:4200, lv:.055, far:true, go:(d,t,l,p)=>noiBuoy(actx,d,t,l,p)},
+    {id:'kitchen', of:'the lunch counters and frying stands', at:()=>shopsAt('LUNCHEONETTE','HOT FRANKFURTERS 5¢','DOUGHNUTS','OYSTER BAR','CLAMS • CHOWDER','CHEESESTEAKS','FUNNEL CAKES','FRESH-CUT FRIES','HOT DOGS','TACOS','CRAB SHACK'), when:h=>day(8,23,h), every:[1.8,5], R:230, lv:.055, go:(d,t,l,p)=>noiSizzle(actx,d,A.nb,t,l,p)},
+    {id:'gavel', of:'the auction rooms', eras:['1927','1929'], at:()=>shopsAt('AUCTION TODAY'), when:h=>day(11,22,h), every:[14,34], R:300, lv:.1, go:(d,t,l,p)=>noiGavel(actx,d,A.nb,t,l,p)},
+    {id:'gallery', of:'the shooting galleries', eras:['1927','1929'], at:()=>shopsAt('SHOOTING GALLERY'), when:h=>day(11,23,h), every:[4,12], R:420, lv:.07, go:(d,t,l,p)=>noiGallery(actx,d,A.nb,t,l,p)},
+    {id:'arcade', of:'the arcades', eras:['1989','now'], at:()=>shopsAt('VIDEO ARCADE','PINBALL','ARCADE','PRIZE ARCADE','VR ARCADE'), when:h=>day(10,24,h), every:[1.6,5], R:300, lv:.022, go:(d,t,l,p)=>noiArcade(actx,d,t,l,p)},
+    {id:'doorbell', of:'the shops’ doors', at:()=>shopsAt('CIGARS','TEA ROOM','SOUVENIRS','CANDY KITCHEN','LINENS','GIFT SHOP','FUDGE','SALT WATER TAFFY'), when:h=>day(9,21,h), every:[9,26], R:220, lv:.035, go:(d,t,l,p)=>noiDoor(actx,d,t,l,p)},
+    {id:'shutter', of:'the shop fronts, opening and shutting', at:lots, when:h=>day(7.6,9.2,h)+day(22.4,24,h), every:[4,12], R:420, lv:.06, go:(d,t,l,p)=>noiShutter(actx,d,A.nb,t,l,p)},
+    {id:'broom', of:'the shop fronts, swept in the morning', at:lots, when:h=>dry()*day(5.6,9,h), every:[5,14], R:260, lv:.05, go:(d,t,l,p)=>noiBroom(actx,d,A.nb,t,l,p)},
+    {id:'flasher', of:'the great sign of bulbs on its pier', eras:['1927','1929'], at:()=>W.spectacular ? [W.spectacular] : [], when:()=>W.night>.4 ? 1 : 0, every:[2,2], R:330, lv:.05, go:(d,t,l,p)=>noiFlasher(actx,d,A.nb,t,l,p)},
+    {id:'tackle', of:'the boats in the basin', at:()=>W.marina ? [W.marina] : [], when:()=>.4+wind(), every:[1.5,4], R:900, lv:.05, go:(d,t,l,p)=>noiHalyard(actx,d,t,l,p,WX.wind)} ];
+  // The church bells strike the hour, by the game's own clock, from the steeple nearest the ear.
+  const STRIKE={id:'strike', of:'the church steeples', at:()=>W.steeples, R:3600, lv:.075};
+  // What goes on without a stop: crickets in the yards on a warm night; the banner plane; the rum runner; jet skis; rain on canvas.
+  const LOOPS=[
+    {id:'siren', of:'the fire engine on Pacific Avenue', eras:['1927','1929'], at:()=>W.fire && W.fire.on ? [W.fire.at] : [], R:3400, lv:.16, soft:1.3, buf:'siren', rate:()=>1, hz:5200, hp:160, dop:1},
+    {id:'crickets', of:'the yards and the salt hay', eras:['1927','1989','now'], lv:.05, at:r=>{ const z=Math.min(r.z,-420); return dry() && W.night>.45 ? [[r.x,MAP.TOWN_Y,z]] : []; }, R:900, buf:'cricket', rate:()=>1, hp:2500},
+    {id:'plane', of:'the banner plane', at:()=>W.planeAt && W.plane && W.plane.g.visible!==false ? [W.planeAt] : [], R:2200, lv:.13, soft:.35, buf:'motor', rate:()=>old() ? 2.7 : 3.4, hz:900},
+    {id:'runner', of:'the rum runner', eras:['1927','1929'], at:()=>W.rum && W.rum.g.visible ? [[W.rum.g.position.x,8,W.rum.g.position.z]] : [], R:1300, lv:.14, soft:.5, buf:'motor', rate:()=>1.7, hz:420},
+    {id:'jetski', of:'the jet skis', eras:['now'], at:()=>W.night<.5 && W.jets ? W.jets.filter(j=>j.px!=null).map(j=>[j.px,6,j.pz]) : [], R:1000, lv:.07, soft:.6, buf:'motor', rate:()=>4.1, hz:1500},
+    {id:'canvas', of:'the umbrellas and tents in the rain', at:()=>WX.rain>.12 ? W.umbrellas : [], R:170, lv:.16, buf:'noise', rate:()=>.7, hz:620, hp:180},
+    {id:'fountain', of:'the Fountain of Light', at:()=>W.fountain ? [W.fountain] : [], R:520, lv:.1, buf:'noise', rate:()=>1, hz:5200, hp:900} ];
+  // How strong a thing is at a distance. What carries for miles (a bell, a whistle, a train) falls off slowly; far ones are dull.
+  const noiFall=(d,R)=>Math.pow(120/(Math.max(0,d)+120),.62)*(1-sm(R*.7,R,d));
+  const panAt=(dx,dy,dz,d)=>{ const e=camera.matrixWorld.elements; return clamp((dx*e[0]+dy*e[1]+dz*e[2])/Math.max(65,d),-.8,.8); };
+  function init(){ if(A || !W.au) return; try{ const mk=(x,sr)=>{ const b=actx.createBuffer(1,x.length,sr); b.copyToChannel(x,0); return b; };
+      A={nb:W.au.nb, bus:actx.createGain(), wet:0, buf:{noise:W.au.nb, motor:mk(airMotorOf(24000,'old',31),24000), cricket:mk(noiCrickets(24000,5,5),24000), siren:mk(noiSiren(16000),16000)}}; A.bus.connect(W.au.out); acPlace.send(A.bus); }catch(e){ console.warn('acw noise',e); A=null; } }
+  function nearest(list,r,R){ let b=null, bd=R; for(const p of list||[]){ const d=Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z); if(d<bd){ bd=d; b=p; } } return b && [b,bd]; }
+  function shut(L){ if(!L.on) return; const o=L.on; L.on=null; try{ o.g.gain.setTargetAtTime(0,actx.currentTime,.1); o.s.stop(actx.currentTime+.6); }catch(_){} setTimeout(()=>{ try{ o.p.disconnect(); }catch(_){} },900); }
+  function loop(L,r,t,quiet){ const hit=!quiet && (!L.eras || L.eras.includes(W.era)) ? nearest(L.at(r),r,L.R) : null;
+    if(!hit){ if(L.on){ L.on.g.gain.setTargetAtTime(0,t,.3); if((L.idle=(L.idle||0)+.25)>2) shut(L); } return; } L.idle=0;
+    const [p,d]=hit, dx=p[0]-r.x, dy=p[1]-r.y, dz=p[2]-r.z;
+    if(!L.on){ const s=actx.createBufferSource(), f=actx.createBiquadFilter(), h=actx.createBiquadFilter(), g=actx.createGain(), pn=actx.createStereoPanner ? actx.createStereoPanner() : actx.createGain(); s.buffer=A.buf[L.buf]; s.loop=true; f.type='lowpass'; f.frequency.value=L.hz||9000; h.type='highpass'; h.frequency.value=L.hp||40; g.gain.value=0; s.connect(f); f.connect(h); h.connect(g); g.connect(pn); pn.connect(A.bus); s.start(t,Math.random()*Math.max(.01,s.buffer.duration-.1)); L.on={s,f,g,p:pn}; L.d=d; stat[L.id]=(stat[L.id]||0)+1; }
+    // (coming toward the ear a motor sounds a little higher than going away)
+    const v=clamp((L.d-d)/.25,-160,160); L.d=d; L.on.s.playbackRate.setTargetAtTime(L.rate()*(L.buf==='motor' || L.dop ? 1+v/2600 : 1),t,.25);
+    L.on.g.gain.setTargetAtTime(L.lv*noiFall(d,L.R),t,.25); L.on.f.frequency.setTargetAtTime(Math.min(L.hz||9000,500+(L.hz||9000)*Math.pow(clamp(1-d/L.R,0,1),L.soft||1)),t,.25); if(L.on.p.pan) L.on.p.pan.setTargetAtTime(panAt(dx,dy,dz,d),t,.2); }
+  function tick(dt){ if(!W.au || !actx || !W.built) return; init(); if(!A) return; const t=actx.currentTime; acPlace.tick(t);
+    if(era!==W.era){ era=W.era; T_=MAKERS.map(()=>R1(.5,6)); for(const L of LOOPS) shut(L); lastHour=null; }
+    // (the boards drip for a while after the rain has gone)
+    A.wet+=((WX.rain>.15 ? 1 : 0)-A.wet)*Math.min(1,dt/(WX.rain>.15 ? 4 : 50));
+    acc+=dt; if(acc<.25) return; const step=acc; acc=0;
+    const r=acEar.ok ? acEar : me().r, h=W.hour||12, quiet=!!(IN.room || IN.ph || GATE.ph || acSpeech.mode==null);
+    A.bus.gain.setTargetAtTime(quiet ? 0 : .7+.3*acSpeech.duck,t,.2);
+    for(const L of LOOPS) loop(L,r,t,quiet);
+    const hr=Math.floor(h); if(lastHour!==null && hr!==lastHour && !quiet && h>=6 && h<21.3 && h-hr<.2){ const hit=nearest(STRIKE.at(),r,STRIKE.R); if(hit){ const [p,d]=hit; noiBell(actx,A.bus,t+.1,(hr+11)%12+1,old() ? 262 : 277,STRIKE.lv*noiFall(d,STRIKE.R),panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),500+2800*Math.pow(clamp(1-d/STRIKE.R,0,1),1.6)); stat.strike=(stat.strike||0)+1; } } lastHour=hr;
+    if(quiet) return; crowded=Math.max(0,crowded-.5*step);
+    for(let i=0;i<MAKERS.length;i++){ const m=MAKERS[i]; if((T_[i]-=step)>0) continue; const rate=!m.eras || m.eras.includes(W.era) ? m.when(h) : 0;
+      if(rate<=.02){ T_[i]=R1(2,4); continue; }
+      // (never a rattle of everything at once: two of these in a breath at most, and the next waits its turn)
+      if(crowded>1.1){ T_[i]=R1(.4,1.2); continue; }
+      const hit=nearest(m.at(r),r,m.R); if(!hit){ T_[i]=R1(1.5,3); continue; }
+      const [p,d]=hit, lv=m.lv*(m.far ? noiFall(d,m.R) : airGain(d*.62)*(1-sm(m.R*.7,m.R,d))); T_[i]=R1(m.every[0],m.every[1])/Math.min(1,rate);
+      if(lv<.0012) continue; m.go(A.bus,t+.03+.1*Math.random(),lv,panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),700+4500*Math.pow(clamp(1-d/m.R,0,1),2)); stat[m.id]=(stat[m.id]||0)+1; crowded+=.6; } }
+  function stop(){ for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
+  return {tick, stop, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
+})();
 
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
@@ -136216,14 +136744,14 @@ const acFocus=(()=>{
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
   function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
-    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.brighton=W.fountain=W.steel29=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
+    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
     buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)

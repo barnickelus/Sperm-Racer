@@ -7,6 +7,47 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22: people who walk, voices with character, noises of the place, the avenues' corners
+
+Done
+- The steward asked: "Put live, then Keep enhancing and working out city details, npc prototype anatomical build and
+  movements, with character voice enhancements. Work on environmental noises." The building-light fix went live first
+  (86c9efa). All of this is on the working branch and waits for his yes.
+- **People** (`e_people.js`): a walk worked out from the foot up, wrists and fingers, a back with a shape, ways of standing,
+  age in the back and the step, walkers who walk round at the end of a beat (`VOICES.md`, "How the figure moves").
+- **Voices** (`voiceWay` and `voiceOver` in `g_voice_tone.js`; `ways` in `g_voice.js`): grain, husk, creak, pauses, a tune
+  of one's own, a breath before a line; people speak up where it is loud (`VOICES.md`, "A voice of one's own").
+- **Noises** (`g_noise.js`, new): 22 that come and go, 7 that go on, church bells on the hour, and an echo from the walls
+  about the listener (`HISTORY.md`, "Noises of the place").
+- **Corners** (`d4_corners.js`, new): traffic lights and cars that mind them, the two towers, the fire engine, the granite
+  church, a bell buoy; `g_near.js`: goods in the shop windows (`HISTORY.md`, "The corners of the avenues").
+- Two new checks, `check-noise.mjs` and `check-corners.mjs`; 11 in all, and they hold. All four years were opened with a
+  tablet's settings: no page errors, no bad shaders.
+
+Faults found
+- **Live since 70993f7, and still live until this goes out:** the background thread that prepares lines was not sent the
+  wider tune, the shake, the punch or the question's lift, so most players never heard them, though the steward had been
+  told they were there. Now sent, and `check-voices.mjs` fails if thread and page differ.
+- Cars passed through one another, trolley poles stood in the roadway, and "A Steeple Top" could not be reached in 1927 or
+  1929 because no steeple stood in them. All three are put right.
+
+Cost (software drawing, the live version against this one, 1927 boards): draw calls 577 to 601, triangles 3.24 to 3.38
+million; the page's own work per frame about the same (16.6 to 21.9 ms against 19.3 to 23.4 at a quarter speed). The new walk
+first made the people far dearer to draw (568 ms a frame to 930, timed once each); now 488 against 479. Not measured on a real
+phone or tablet.
+
+Learned
+- Time the people apart from the rest (hide `PPL.meshes`, draw again): the whole frame hid a rise of more than half in one part.
+- In a vertex shader, work out only the limb the point is on.
+- A sheet made by calling the voice code on the page is not what a player hears; go through `voicePrepare`.
+- `check-*.mjs` compare with the built page: run `build.py` first or they stop with "Rebuild".
+
+Open
+- He has not seen or heard any of this yet, and has not said whether the lamp shadows and the building light now hold still
+  on his iPad.
+- The noises and the voices' new ways were judged by numbers, not by ear.
+- The Don, Nicky and the other story birds have ways of their own now, but no listening sheet of them was made.
+
 ## 2026-12-21, night: the sunlight that flashed on the buildings
 
 Done

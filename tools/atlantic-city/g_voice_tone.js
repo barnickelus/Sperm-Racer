@@ -138,6 +138,67 @@ function voiceExpress(p,{act,heat=0,cue,energy=1,lively=0,strength=1}={}){
  p.feeling=kind; p.stirred=u;
  return p;
 }
+// The way one person speaks, whatever they say and however they feel. The recordings are read by clear, even voices; here
+// each speaker gets what a life leaves in a voice: roughness (grain: the cycles of the voice uneven, more with age and in
+// anger), breath in the tone (husk), a creak as the line runs down (creak), long or short pauses (rest), a tune they fall
+// into at the end of a phrase (tune: 1 lifts, -1 drops, 2 sings, 0 none), and an in-breath before a long line or a heated one
+// (breath). own: three numbers from 0 to 1 that are this person's for good. now: 1989 and today, when more of the young let a
+// plain statement rise at its end.
+function voiceWay(p,{age=40,size=100,fem=0,lively=0,own=[.5,.5,.5],text='',now=false}={}){
+ const [a,b,c]=own, old=Math.max(0,Math.min(1,(age-48)/30)), hot=p.feeling==='hot'?p.stirred||0:0, afraid=p.feeling==='fear'?p.stirred||0:0;
+ const cl=(v,m)=>Math.max(0,Math.min(m,v));
+ p.grain=cl(.62*old*(.5+a)+.5*Math.max(0,a-.72)/.28*(fem?.5:1)+.22*hot,.85);
+ p.husk=cl(.5*old*b+.75*Math.max(0,b-.66)/.34*(fem?1:.6)+(p.feeling==='cool'?.18:0)+.2*afraid-.25*hot,.8);
+ p.creak=cl((.35+.4*old)*Math.max(0,c-.45)/.55*(1-(p.raised||0))-(p.ask?1:0),.7);
+ p.rest=Math.max(.5,Math.min(1.75,(1.02+.45*old-.22*lively+.34*(c-.5))*(1-.3*(p.raised||0))));
+ const t=(a*7.31+b*3.77)%1, up=now && age<34 ? .34 : .12;
+ p.tune=p.ask?0:t<up?1:t<up+.3?-1:t<up+.44?2:0;
+ const long=Math.max(0,Math.min(1,(String(text).length-38)/45));
+ p.breath=cl(.3*long+.45*old*(.4+a)+.55*Math.max(hot,afraid)+(size>112?.18:0)-.12,1);
+ if(p.breath<.16) p.breath=0;
+ p.seed=1+Math.floor(1e6*((a+b*17.3+c*5.1)%1));
+ return p;
+}
+// Nobody talks over a wet street or a passing motor as they do in a quiet room: the voice comes up, brighter more than
+// louder, a little higher and a little slower. noise: 0 quiet to 1 loud, where the speaker stands.
+function voiceOver(p,noise){
+ const n=Math.max(0,Math.min(1,noise||0)); if(n<.05) return p;
+ p.volume*=1+.32*n; p.edge+=2.4*n; p.low-=1.1*n; p.pitch*=2**(.8*n/12); p.stretch*=1-.045*n; p.husk=(p.husk||0)*(1-.7*n); p.creak=(p.creak||0)*(1-n);
+ return p;
+}
+// A run of numbers from -1 to 1 that is the same every time for the same seed.
+function voiceDice(seed){ let s=(seed||1)>>>0; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/2147483648-1; }; }
+// The pauses inside a line, made longer or shorter; the words are not touched. A pause is 70 ms or more of near silence.
+function voicePauses(x,sr,k){
+ if(!(Math.abs((k||1)-1)>.04)) return x;
+ const n=Math.round(sr*.01), quiet=[], parts=[]; let run=-1, from=0, size=0;
+ for(let i=0;i+n<=x.length;i+=n){ let q=0; for(let j=0;j<n;j++) q+=x[i+j]*x[i+j];
+  if(q<.0001*n){ if(run<0) run=i; } else { if(run>0 && i-run>=.07*sr) quiet.push([run,i]); run=-1; } }
+ if(!quiet.length) return x;
+ for(const [a,b] of quiet){ const len=b-a, want=Math.round(Math.max(.05*sr,Math.min(len+.34*sr,len*k))), cut=Math.min(want,len), half=cut>>1;
+  // (kept: the quiet's own first and last parts, so nothing clicks; made longer with silence between them)
+  parts.push(x.subarray(from,a+half),new Float32Array(Math.max(0,want-len))); from=b-(cut-half); }
+ parts.push(x.subarray(from));
+ for(const q of parts) size+=q.length;
+ const y=new Float32Array(size); let at=0; for(const q of parts){ y.set(q,at); at+=q.length; }
+ return y;
+}
+// Breath in the tone: a soft hiss that rises and falls with the voice itself.
+function voiceHusk(x,sr,amount,seed){
+ if(!(amount>.03)) return x;
+ const dice=voiceDice(seed), up=1-Math.exp(-1/(sr*.004)), down=1-Math.exp(-1/(sr*.03)), cut=1-Math.exp(-2*Math.PI*1500/sr), top=1-Math.exp(-2*Math.PI*6500/sr);
+ let env=0, l1=0, l2=0;
+ for(let i=0;i<x.length;i++){ const m=Math.abs(x[i]); env+=(m-env)*(m>env?up:down); const w=dice(); l1+=(w-l1)*cut; l2+=(w-l1-l2)*top; x[i]+=l2*env*.62*amount; }
+ return x;
+}
+// The breath drawn before the words: air through an open mouth, swelling and cut off, then the smallest wait. Peak level given.
+function voiceBreath(sr,amount,peak,seed){
+ const dice=voiceDice(seed+7), n=Math.round(sr*(.2+.17*amount)), y=new Float32Array(n+Math.round(sr*.05)); let a1=0,a2=0,b1=0,b2=0,most=1e-6;
+ const res=(hz,q)=>{ const w=2*Math.PI*hz/sr, r=Math.exp(-w/(2*q)); return [2*r*Math.cos(w),-r*r]; }, [c1,c2]=res(1250,2.2), [d1,d2]=res(2700,2.6);
+ for(let i=0;i<n;i++){ const w=dice(), u=i/n, e=Math.min(1,u/.62)**1.4*(u>.86?Math.max(0,(1-u)/.14):1), p=w+c1*a1+c2*a2, q=w+d1*b1+d2*b2; a2=a1; a1=p; b2=b1; b1=q; y[i]=(p+.5*q)*e; most=Math.max(most,Math.abs(y[i])); }
+ for(let i=0;i<n;i++) y[i]*=peak/most;
+ return y;
+}
 function voiceTone(ctx,src,level,p){
  let out=src;
  for(const [kind,hz,db] of [['highpass',65,0],['lowshelf',245,p.low],['peaking',2450,p.edge],['highshelf',4900,p.air]]){
@@ -160,7 +221,9 @@ function voiceContour(p){
    +.21*anger*Math.exp(-12*u)-.25*trust*u-mean
    +(p.tremor||0)*Math.sin(2*Math.PI*6.3*t)
    // A question lifts over its last quarter (and the rest sits a little lower, to keep the average).
-   +(p.ask ? 2.8*Math.max(0,(u-.74)/.26)**1.5-.29 : 0);
+   +(p.ask ? 2.8*Math.max(0,(u-.74)/.26)**1.5-.29 : 0)
+   // The tune this person falls into: a lift at the end, a drop, or a sing-song.
+   +(p.tune===1 ? 1.7*Math.max(0,(u-.78)/.22)-.187 : p.tune===-1 ? -1.9*Math.max(0,(u-.72)/.28)+.266 : p.tune===2 ? .8*Math.sin(2*Math.PI*2.5*u) : 0);
 }
 // The length of one cycle of the voice in each 10 ms, 0 where nothing is voiced.
 // Searched within an octave either side of the speaker's usual pitch when known.
@@ -204,8 +267,10 @@ function voiceTrack(x,sr,hz){
 // factor is the pitch ratio; curve(u,t) adds semitones along the phrase.
 // spread widens (above 1) or flattens (below 1) the line's own tune about its
 // middle pitch: a lively voice swings further than the even reading recorded.
-async function voicePitch(x,sr,factor,curve,valid,hz,spread=1){
- if(!curve && Math.abs(factor-1)<.003 && Math.abs(spread-1)<.01) return x;
+// grain makes the cycles uneven, as a worn voice is: every other one weaker, each a hair early or late. creak lets the voice
+// run down at the end of the line: slower cycles, every other one nearly lost.
+async function voicePitch(x,sr,factor,curve,valid,hz,spread=1,grain=0,creak=0,seed=1){
+ if(!curve && Math.abs(factor-1)<.003 && Math.abs(spread-1)<.01 && !(grain>.02) && !(creak>.02)) return x;
  const N=x.length, T=voiceTrack(x,sr,hz), step=Math.round(.005*sr);
  let middle=0;
  if(Math.abs(spread-1)>=.01){ const v=Array.from(T.period).filter(Boolean).sort((a,b)=>a-b); middle=v.length>4 ? v[v.length>>1] : 0; }
@@ -245,20 +310,22 @@ async function voicePitch(x,sr,factor,curve,valid,hz,spread=1){
   if((at.length&31)===0 && !(await rest())) return null;
  }
  const y=new Float32Array(N), w=new Float32Array(N);
- let i=0, ts=at.length?at[0]:N;
+ let i=0, ts=at.length?at[0]:N, turn=0; const dice=voiceDice(seed), worn=grain>.02||creak>.02;
  for(let k=0;k<ts && k<N;k++){ y[k]=x[k]; w[k]=1; }
  while(ts<N){
   while(i+1<at.length && Math.abs(at[i+1]-ts)<=Math.abs(at[i]-ts)) i++;
   const P=len[i], h=Math.max(8,Math.round(P||step)), from=at[i], to=Math.round(ts);
+  const end=creak>.02 && P ? creak*Math.max(0,Math.min(1,(ts/N-.8)/.14)) : 0, odd=worn && P ? (turn^=1) : 0, loud=worn && P ? 1-odd*Math.min(.8,.34*grain+.85*end)-.16*grain*Math.abs(dice()) : 1;
   for(let j=-h;j<h;j++){
    const a=from+j, b=to+j;
    if(a<0 || a>=N || b<0 || b>=N) continue;
    const g=.5+.5*Math.cos(Math.PI*j/h);
-   y[b]+=x[a]*g; w[b]+=g;
+   y[b]+=x[a]*g*loud; w[b]+=g;
   }
   let f=curve ? factor*2**(curve(ts/N,ts/sr)/12) : factor;
   if(P && middle) f*=Math.max(.62,Math.min(1.6,middle/P))**(spread-1);
-  ts+=P ? P/Math.max(.5,Math.min(2,f)) : step;
+  if(end) f*=1-.3*end;
+  ts+=P ? P/Math.max(.5,Math.min(2,f))*(worn ? 1+.028*(grain+end)*dice() : 1) : step;
  }
  for(let k=0;k<N;k++) y[k]=w[k]>.2 ? y[k]/w[k] : y[k]*5;
  return y;
@@ -359,8 +426,9 @@ async function voiceTake(raw,sr,p,valid,text){
  const [a,b]=voiceSpan(raw,sr);
  let x=raw.slice(a,b);
  const tract=p.tract||1;
- x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1);
+ x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
  if(!x) return null;
+ x=voicePauses(x,sr,p.rest||1);
  let pace=p.stretch;
  if(syllables>=4){
   // Between 2.8 and 6.4 syllables a second once played, when the line allows.
@@ -372,15 +440,20 @@ async function voiceTake(raw,sr,p,valid,text){
  const pcm=await phraseSpeed(x,sr,pace/tract,valid);
  if(!pcm) return null;
  voicePunch(pcm,sr,p.punch||1);
+ voiceHusk(pcm,sr,p.husk||0,p.seed||1);
  const fade=Math.min(pcm.length>>1,Math.round(sr*.02));
  for(let i=0;i<fade;i++) pcm[pcm.length-1-i]*=i/fade;
  // Twice: holding the peaks takes a little off the speech level, and the second
  // pass gives that back.
  voiceHold(pcm,sr,voiceLevel(pcm,sr,true));
  voiceHold(pcm,sr,voiceLevel(pcm,sr,true));
- const level=voiceLevel(pcm,sr);
- return {pcm,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth:voiceMouth(pcm,sr,level,text),
-  duration:pcm.length/sr/tract};
+ const level=voiceLevel(pcm,sr), mouth=voiceMouth(pcm,sr,level,text);
+ if(!(p.breath>0)) return {pcm,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth,duration:pcm.length/sr/tract,breath:0};
+ // The breath goes before the words, and the mouth opens a little for it.
+ const air=voiceBreath(sr,p.breath,(.022+.03*p.breath)/level,p.seed||1), all=new Float32Array(air.length+pcm.length), hop=Math.round(sr*.01), lead=Math.round(air.length/hop), lips=new Uint8Array(lead*3+mouth.length);
+ all.set(air); all.set(pcm,air.length); lips.set(mouth,lead*3);
+ for(let f=0;f<lead;f++) lips[f*3]=Math.round(70*p.breath*Math.sin(Math.PI*Math.min(1,f/lead))**.7);
+ return {pcm:all,sr,level,tract,pace,trimmed:[a/sr,(raw.length-b)/sr],mouth:lips,duration:all.length/sr/tract,breath:air.length/sr/tract};
 }
 // The same work on a thread of its own, where the browser has one to give: a
 // line costs about 35 ms to prepare on a laptop and four times that on a phone,
@@ -389,8 +462,10 @@ async function voiceTake(raw,sr,p,valid,text){
 const voicePrepare=(()=>{
  let worker=null, broken=false, serial=0;
  const waiting=new Map();
+ // (the whole profile goes across. For a time only the pitch, the build and the pace did, and the feeling put in by voiceExpress
+ //  was never heard where the worker did the work: check-voices.mjs now holds the two ways to the same samples.)
  function start(){
-  const source=[voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
+  const source=[voiceDice,voicePauses,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
    '\nconst VOICE_FLAT=new Set('+JSON.stringify([...VOICE_FLAT])+'),VOICE_ROUND=new Set('+JSON.stringify([...VOICE_ROUND])+');'+
    '\nonmessage=async e=>{const m=e.data;let take=null;try{take=await voiceTake(m.raw,m.sr,m.p,null,m.text)}catch(_){}'+
    'postMessage({id:m.id,take},take?[...new Set([take.pcm.buffer,take.mouth.buffer])]:[])};';
@@ -406,7 +481,7 @@ const voicePrepare=(()=>{
     const id=++serial, copy=raw.slice();
     take=await new Promise(done=>{
      waiting.set(id,done);
-     worker.postMessage({id,raw:copy,sr,p:{pitch:p.pitch,tract:p.tract,stretch:p.stretch,hz:p.hz,D:p.D,years:p.years},text},[copy.buffer]);
+     worker.postMessage({id,raw:copy,sr,p:{...p,D:[...p.D]},text},[copy.buffer]);
     });
    }catch(_){ broken=true; }
    if(take!==undefined) return take && (!valid || valid()) ? take : null;
