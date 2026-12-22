@@ -1234,7 +1234,8 @@ await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shutt
 });
 
 await check('Perla, the jewel box: a strand of great pearls runs round the whole road, the box and its dancer stand at the head of the lap, all of it off the lane; eight rooms, each in its own light, none washed out; the lights go down on the last lap and no other; the smashables, pads and ramps stand where they stood; ?perla=0 builds her as she stands, and none of it is on Vera', async () => {
-  json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3 })); json(await call('race_start'));
+  // (started twice: the first time a page builds her, old or new, a few more numbers are drawn, and the smashables fall elsewhere)
+  for (let k = 0; k < 2; k++) { json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3 })); json(await call('race_start')); }
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
   for (const n of ['perlaJewel', 'pzSky', 'pzTable', 'pzSmash', 'pzDancer', 'pzDancerGlass']) assert.ok((await node(n)).type, n + ' is on the course');
   const course = async page => { const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000, page })).root; return (g.children || []).find(c => (c.children || []).some(k => k.name === 'road')); };
@@ -1262,7 +1263,7 @@ await check('Perla, the jewel box: a strand of great pearls runs round the whole
     const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&perla=0`, { waitUntil: 'load', timeout: 180000 });
     let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /perla=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
     assert.ok(off, 'the ?perla=0 page connects');
-    json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
+    for (let k = 0; k < 2; k++) { json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page })); }
     for (const q of ['perlaJewel', 'pzSky', 'pzDancer']) assert.ok(!(await has(q, off.page)), '?perla=0 has none of it: ' + q);
     assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
     const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.6 && l.mistAir > 0.0003, '?perla=0 keeps her air as it stands: ' + JSON.stringify(l));
