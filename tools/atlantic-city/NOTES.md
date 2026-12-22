@@ -9,7 +9,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
 
-Done (put on main at his word, "Push live")
+Done (live on main since 2026-12-22, edition c86ac269, at his word)
 - "Monopoly game by name if legally allowed": the birds say it now, 12 lines recorded again (`HISTORY.md`, "Its name"). Only in talk; `check-birds.mjs` holds that.
 - "Dont combine sperm racer with Atlantic city game": every build used to take the racing game's newest `index.html` as its engine, so its changes
   came along. The engine is now fixed at one commit (`ENGINE` in `build.py`), and going live no longer merges main (`CLAUDE.md`, "Branches and going live").
