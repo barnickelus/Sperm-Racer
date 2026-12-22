@@ -272,7 +272,7 @@
   // (until: the moment a stop they are all making together ends; a gesture made within it ends with it, so nobody walks on alone.
   //  One who is sitting only half turns: a shrug or a look.)
   function scAct(q, name, dur, ax, az, toBird, until){ if(q.pose===2 || q.pose===7) name=name==='shrug' ? 'shrug' : 'stare';
-    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6) return false;
+    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6 || q.wk && !walkHold(q)) return false;
     if(q.act && W.t<q.act.t1 && !q.act.scene) return false;
     const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0, t1=until!=null ? until : now+dur; if(t1<=now+0.05) return false;
     q.act={id:A.id, t0:now, t1, dl, ax, az, sp:toBird ? 0 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
