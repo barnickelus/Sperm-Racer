@@ -1525,7 +1525,7 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   // a boost: the shades come down over his eyes and the whole name burns
   const up = (await node('tny-shades')).position; json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
   const dn = (await node('tny-shades')).position, v = await lit();
-  assert.ok(up[1] - dn[1] > 1, 'the shades drop: ' + JSON.stringify([up, dn])); assert.ok(Math.min(...v) > 0.7, 'and the name blazes: ' + JSON.stringify(v));
+  assert.ok(up[1] > 0.5 && Math.abs(dn[1]) < 0.2, 'the shades drop: ' + JSON.stringify([up, dn])); assert.ok(Math.min(...v) > 0.7, 'and the name blazes: ' + JSON.stringify(v));
   json(await call('race_drive', { seconds: 4 }));
   // something to pump about: the fist goes up over his hair and lands with a sunburst
   const pumps = async (n) => { let top = 0, burst = false, arm = false; for (let i = 0; i < n && !(burst && top > 8.5); i++) { json(await call('race_drive', { seconds: 0.07 })); if ((await node('tny-arm')).visible !== false) { arm = true; top = Math.max(top, (await node('tny-fist')).position[1]); } burst = burst || (await node('tny-burst')).visible !== false; } return { top, burst, arm }; };
