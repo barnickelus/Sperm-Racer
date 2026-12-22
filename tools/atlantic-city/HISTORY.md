@@ -736,6 +736,18 @@ game's own.
   records do not say which stretches have them, nor the mats' colour: the game puts the dunes at the two quiet ends. The
   game's beach is narrower than the real one, so its dunes are lower and thinner too.
 
+### The rolling chairs, by year (`d6_chairs.js`)
+
+- **1927 and 1929:** a boxy chair for two with a rounded front under a flat cloth roof on four slim posts, a man behind
+  [TRN-021, STR-020]. The colours of the wicker, cushion and cloth are the game's.
+- **1989:** white wicker, navy and white plaid cushions, a dark brown roof with a white fringe, a small dark red plaque, and a pusher
+  in a white shirt and dark trousers [TRN-047, BRD-050]; these come from a picture of 1985. The plaque's words are left off, and
+  so are his braces and red bow tie. **Invented:** a card of fares in front in that year.
+- **Today:** white wicker, a red seat, a red and white striped roof on black poles [TRN-069]; a card of fares in front, black and
+  red on white [STR-035, TRN-028]; the pusher in a red polo shirt and khaki, or a plain navy jacket [TRN-069, TRN-029].
+- The city's rule is 50 inches wide at the seat, 60 long and 78 high at most [TRN-026]. The game's is about that wide and long, and
+  some six inches higher, so that hats clear the roof. **Invented:** the wheels, their size and their spokes.
+
 ## Noises of the place (invented)
 
 The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none

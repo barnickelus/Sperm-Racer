@@ -79,3 +79,4 @@ file and read its first lines before you edit it, because the code moves faster 
 - December 2026, the shore's own things (`d5_shore.js`): the roof thermometer (BRD-002), the painted roof board (BRD-004, BRD-006), riders and
   a pony cart in October 1929 (STR-074, STR-075, STR-076), the double-decked coach (TRN-022), the grey lamps of 1989 (STR-026), the crane
   (ARC-020), and today's dunes, fences and mats (STR-082, STR-083, MAP-066).
+- December 2026, the rolling chairs by year (`d6_chairs.js`): STR-020, STR-035, TRN-021, TRN-026, TRN-028, TRN-029, TRN-047, TRN-069, BRD-050.

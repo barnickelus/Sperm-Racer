@@ -104,7 +104,7 @@
   function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
-  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','jitney','trolley','groin','wcar','gate','sculpt','horse','horseleg','ponycart','coach','lamptall','dunefence']);   // (not the land's woods: their ground is not the town's)
+  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','chairw','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','jitney','trolley','groin','wcar','gate','sculpt','horse','horseleg','ponycart','coach','lamptall','dunefence']);   // (not the land's woods: their ground is not the town's)
   // (one shadow material for each height things sway from: the kit's lean grows as (height/danceH) squared, so a shadow
   //  drawn with another batch's danceH sways that much more. A lamp's, at 1 in place of 88, swung its shadow's tip some
   //  190 units across the ground on every beat.)

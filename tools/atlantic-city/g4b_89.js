@@ -48,7 +48,7 @@
     {id:'ylighthouse', name:'The Dark Lighthouse', at:()=>W.lighthouse, r:520, note:'Dark since 1933 and locked up, the paint peeling. Somebody ought to fix it.'},
     {id:'yplane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'ALL-YOU-CAN-EAT BUFFET, $7.95, it says. Tony has questions about the shrimp.'},
     {id:'yjitney', name:'A Jitney', test:B=>W.jitneys && W.jitneys.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<220 && B.r.y<300), note:'Little buses up and down Pacific Avenue, day and night. The trolley’s long gone.'},
-    {id:'ychair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairB && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'Sixty years on, and they still push these along the boards.'},
+    {id:'ychair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'Sixty years on, and they still push these along the boards.'},
     {id:'ysnap', name:'Your Picture Taken', test:B=>B.mode==='ground' && B.gk==='deck' && B.groundT>5, note:'Stand still on the boards and somebody snaps you with a camera. Flash and all.'},
     {id:'ynight', name:'The Boards in Neon', test:B=>W.night>0.8 && B.r.y>420, note:'Gold glass and tubes of neon from one end of the boards to the other, and searchlights over the domes.'},
     {id:'yguard', name:'The Beach Patrol', test:B=>W.guards && W.guards.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<140 && B.r.y<s[1]+200), note:'Red suits, a tall chair and a rowboat. Some things never change.'},

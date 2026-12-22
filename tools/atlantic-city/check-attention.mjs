@@ -18,6 +18,7 @@ const setup=[
   part('a_head','function onPier','function baseAt'),
   part('g4_now','const NOW_KIND=', 'function personPartsNow'),
   part('g4_now','const NC_TODAY=', 'function townNowFrag'),
+  part('d6_chairs','function chairMan(', '  // a cushion:'),
   part('g4b_89','const NC89=', 'const NOWB89='),
   part('g4c_29','const KEEP_29=', 'const HALL29='),
   part('g4d_site27','function workers27','LINES.site='),

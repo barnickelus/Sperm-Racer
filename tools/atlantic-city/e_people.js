@@ -973,7 +973,7 @@
     // the rolling chairs: a chair for two under a flat canopy, pushed along the boards; its riders sit in it and go where it goes
     // (in the old years they keep to the lanes on the ocean side, next to the rail and the benches: research TRN-021)
     W.chairs=[]; for(let i=0;i<70*Q;i++){ const x=R1(A.BW_X0+200, A.BW_X1-200), z=NOW()?R1(70,230):R1(178,232), e=rnd()<0.5?Math.PI/2:-Math.PI/2, L=fitX(x,e,R1(600,2400),A.BW_X0+60,A.BW_X1-60), sp=R1(16,22), ph=rnd();
-      W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair';
+      W.chairs.push({x, z, hd:e, L, sp, ph}); const pu=person('man', x, z, e, Y, L, sp, 1, {ph, c1:0x2c3a6b, c2:0x2c3a6b, c3:0x2c3a6b}); pu.where='chair'; chairMan(pu);
       for(const s of [-5,5]){ const r=person(rnd()<0.5?'woman':'man', x, z, e, Y+17, L, sp, 2, {ph, off:[24,s]}); r.where='chair'; } }
     // the beach: under the umbrellas, on the blankets, in the sun; children at play; walkers by the water; bathers in the surf
     for(const [ux,uy,uz] of W.umbrellas){ const n=RI(0,3); for(let k=0;k<n;k++){ const a=R1(0,6.28), d=R1(8,30), x=ux+Math.cos(a)*d, z=uz+Math.sin(a)*d, q=rnd();
@@ -1133,19 +1133,3 @@
     }
     return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
   })();
-  // the rolling chairs themselves (a seat for two under a flat canopy in the old years, a wicker hood later; two wheels and a push bar), moved along with the people in them
-  function buildChairs(){
-    if(!W.chairs || !W.chairs.length) return;
-    const g=bwMerge([{g:new T.BoxGeometry(22,12,14), m:bwM(0,14,0,1), c:0xd8b070}, {g:new T.BoxGeometry(22,22,3), m:bwM(0,25,-7,1), c:0xd8b070},
-      // (the old years: a boxy chair under a flat canopy of cloth on four slim posts, as a photograph of the boards about 1925 shows
-      //  them: research TRN-021. In 1989 and today, the wicker hood they had before)
-      ...(NOW() ? [{g:new T.SphereGeometry(12,10,6,0,Math.PI,0,Math.PI/2), m:bwM(0,36,-4,1,1,1,0,Math.PI/2,0), c:0x2c3a6b}]
-        : [{g:new T.BoxGeometry(25,1.4,22), m:bwM(0,49,-1,1), c:0xece2c8}, {g:new T.BoxGeometry(25.4,2.6,22.4), m:bwM(0,47.2,-1,1), c:0x2c3a6b},
-          ...[[-11.2,-9.6],[11.2,-9.6],[-11.2,7.8],[11.2,7.8]].map(([px,pz])=>({g:new T.CylinderGeometry(0.55,0.55,29,5), m:bwM(px,34.5,pz,1), c:0x3a3440}))]),
-      {g:new T.CylinderGeometry(9,9,2,12), m:bwM(-12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.CylinderGeometry(9,9,2,12), m:bwM(12,9,0,1,1,1,0,0,Math.PI/2), c:0x3a3440},
-      {g:new T.CylinderGeometry(4,4,2,8), m:bwM(0,4,12,1,1,1,0,0,Math.PI/2), c:0x3a3440}, {g:new T.BoxGeometry(18,2,2), m:bwM(0,26,-16,1), c:0x6a4a30}]);
-    const list=W.chairs.map(c=>({x:c.x, y:MAP.DECK_Y, z:c.z, s:1, ry:c.hd, c:0xffffff}));
-    W.chairB=batch(g, list, {key:'chair', noCull:true, noChunk:true});
-    W.anim.push(()=>{ const d=new T.Object3D(), B=W.chairB; W.chairs.forEach((c,i)=>{ const q=c.L>0.5 ? pplBeat(W.t*c.sp+c.ph*c.L*2, c.L, c.hd) : [0,0,c.hd], hd=q[2];
-        d.position.set(c.x+q[0]+Math.sin(hd)*20, MAP.DECK_Y, c.z+q[1]+Math.cos(hd)*20); d.rotation.set(0,hd,0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); c.px=d.position.x; c.pz=d.position.z; }); B.m.instanceMatrix.needsUpdate=true; });
-  }

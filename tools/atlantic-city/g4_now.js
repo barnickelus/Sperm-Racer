@@ -61,7 +61,7 @@
     {id:'njitney', name:'A Jitney', test:B=>W.jitneys && W.jitneys.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<220 && B.r.y<300), note:'Little blue buses up and down Pacific Avenue, day and night. The trolley’s long gone.'},
     {id:'ncruise', name:'The Cruise Ship', test:B=>W.cruise && Math.hypot(W.cruise.x-B.r.x, 6600-B.r.z)<1200, note:'A floating hotel, bigger than the casinos.'},
     {id:'njets', name:'Jet Skis', test:B=>W.jets && W.jets.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<200 && B.r.y<200), note:'Loud, fast, and no fish anywhere near them.'},
-    {id:'nchair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairB && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'A hundred years, and they still push these along the boards.'},
+    {id:'nchair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'A hundred years, and they still push these along the boards.'},
     {id:'nselfie', name:'Your Picture Taken', test:B=>B.mode==='ground' && B.gk==='deck' && B.groundT>5, note:'Stand still on the boards and somebody takes your picture with a telephone.'},
     {id:'nnight', name:'The Strip at Night', test:B=>W.night>0.8 && B.r.y>420, note:'Glass towers lit floor by floor, crowns of colour, and the old Pelican glowing.'},
     {id:'nguard', name:'The Beach Patrol', test:B=>W.guards && W.guards.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<140 && B.r.y<s[1]+200), note:'Red suits, a tall chair and a rowboat. Some things never change.'},

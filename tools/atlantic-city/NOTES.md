@@ -7,6 +7,52 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, second round: real days and a surf, the birds from today, the Don's family, talk that does not run out
+
+Done (on the branch; not on main until he says so)
+- The steward asked for real weather and surf (he sent the state archive's climate page), surf in the talk, better secondary
+  birds, talk that does not repeat, voices for Tony and Vinny as birds of today, and more work on people and the city. He also
+  sent reference pictures for the figures and a line like Alphonse Mucha's: **the pictures never arrived** (asked again).
+- **Real days** (`make_almanac.py`, `g_almanac.js`, `g_almanacdata.js`, `g_surf.js`): each day in the game is one that was, with its
+  weather from the station and airport and its surf from a buoy (borrowed for 1927 and 1929; `HISTORY.md`, "Real days"). Waves
+  break, riders ride them in 1989 and today, and people, birds and noise all follow the sea.
+- **Tony and Vinny** (`g_birds.js`, `g_birds_lines.js`): from today, voices of their own, 1,181 recorded lines. They read the person
+  in front of them (what he is doing, his nature) and a gold mark shows whom they mean.
+- **The Don, Nicky, Sal, Augie, the Captain, the hired birds and the pigeons** (`g3a_flock.js`, `g_flock.js`, `g_flock_lines.js`): new bodies with
+  feathers, heads, lids and wings that talk, and conversations of their own. In 1989 and today the Don is a statue.
+- **Talk** (`g_threads_lines.js`, `g_fresh.js`, `g_town_lines.js`): whole conversations by subject and year, and a memory that keeps
+  what has been heard from coming back while anything unheard is left. A listener's first hundred exchanges in a year bring back
+  at most four whole ones (counted by program). The town's news now goes by the day.
+- **People** (`e_people.js`, `e2_paint.js`): a flowing outline that swells and thins, drawn hair and folds, sloping shoulders, a hand to
+  the hat in a gust, eyes shaded, a look at the watch.
+- **The shore's own things** (`d5_shore.js`): `HISTORY.md`, "The shore's own things". Research records 756.
+- **The rolling chairs** (`d6_chairs.js`): made anew for each year from the records, with wheels that turn (`HISTORY.md`, "The rolling
+  chairs, by year"). The nearest six or ten are drawn whole, the rest plainly.
+- Voices: 11,975 takes in 642 packs (164 MB, about 15 KB fetched for a line). Checks 14, and a play test (below).
+
+Faults found, all in this round's own work and none of them ever live
+- **Tony and Vinny had vanished.** Their new talk was a function called `birdsTick`, and so was their flight. In one function a second
+  `function x` replaces the first without a word. It stood so for eight commits, passed every check, and came to light only when a
+  film was made for the steward. Now `check-names.mjs` reads the world as a strict block, where that is an error of grammar.
+- **The Don lost his head the first time he spoke**, and so would any of his family: one number was never given a first value, and
+  what is no number stays none. `check-birds.mjs` now moves each kind of bird through a minute of everything it does.
+- **The pigeons and hired hands were never heard**: recorded, but given no nature, and the engine is silent for whoever has none.
+  `check-voices.mjs` now asks for all four things a speaker needs.
+
+Learned
+- Thirteen checks held while the hero was missing. They read code; nobody had looked. `play-test.mjs` plays the page in all four
+  years: the bird is drawn where he is, flapping lifts him, the lens follows, no part is lost. Run it before showing anything.
+- Test scripts that set a bird's place by hand hide a broken flight. Press the keys.
+
+Cost (software drawing, touch settings, one view of the boards): 1927 live 692 ms, now 555; close by 696 and 585; beach 267 and 255.
+Today was not measured against live. The new gestures are worked out only within about sixty feet and cost nothing that can
+be told from noise. Not measured on a real tablet.
+
+Open
+- The reference pictures. Whether lamp shadows and light hold still on his iPad, and how smoothly it runs there.
+- Voices were checked by a recogniser and by numbers, not by ear. "Boss" as Nicky and Augie say it may be a little broad.
+- The accent for 1927 and 1929 (he was offered choices); parasols, fur collars, hat crowns.
+
 ## 2026-12-22: people who walk, voices with character, noises of the place, the avenues' corners
 
 Done

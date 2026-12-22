@@ -192,7 +192,7 @@
     {id:'marigold', name:'The Marigold’s Twin Domes', at:()=>{ const h=HOTELS.find(q=>q.id==='marigold'); return h&&[h.cx,h.top-80,h.cz]; }, r:420, note:'Two domes and a chimney like a bell tower.'},
     {id:'pelican', name:'The Pelican’s Spire', at:()=>{ const h=HOTELS.find(q=>q.id==='pelican'); return h&&[h.cx,h.top-60,h.cz]; }, r:300, note:'The tallest perch on the shore. What a view!'},
     {id:'gull', name:'The Golden Gull Sign', at:()=>{ const h=HOTELS.find(q=>q.id==='gull'); return h&&[h.cx,h.top-200,h.cz]; }, r:320, note:'A hotel named for Tony, he says. Nobody can prove otherwise.'},
-    {id:'chair', name:'A Rolling Chair', test:B=>W.chairs && W.chairs.some((c,i)=>{ const m=new T.Matrix4(); W.chairB.m.getMatrixAt(i,m); return Math.hypot(m.elements[12]-B.r.x, m.elements[14]-B.r.z)<120 && B.r.y<MAP.DECK_Y+150; }), note:'Pushed along the boards in wicker, like a king.'},
+    {id:'chair', name:'A Rolling Chair', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'Pushed along the boards in wicker, like a king.'},
     {id:'trolley', name:'The Atlantic Avenue Trolley', test:B=>W.trolleys && W.trolleys.some(t=>t.px!=null && Math.hypot(t.px-B.r.x,t.pz-B.r.z)<220 && B.r.y<300), note:'Clang, clang! All the way down the island.'},
     {id:'plane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'SEE THE DIVING HORSE, it says. Subtle.'},
     {id:'liner', name:'The Ocean Liner', test:B=>W.liner && Math.hypot(W.liner.x-B.r.x, 6200-B.r.z)<1100, note:'Bound for Europe, three funnels smoking.'},
