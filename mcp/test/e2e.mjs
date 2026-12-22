@@ -1233,24 +1233,62 @@ await check('Aurora, the dawn sewn: the hoop, the lights, the loom and its shutt
   for (const n of ['auroraSewn', 'auSky', 'auLake']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Felicia: ' + n);
 });
 
-await check('Perla, Penelope and Felicity are themselves: the beadwork studio, the teal labyrinth and the woven valley play, and nothing of the jewel box, the clock or the bazaar, which are at ?perla=1, ?penelope=1 and ?felicity=1 with the smashables, pads and ramps where theirs stand', async () => {
+await check('Penelope, the long clock: six timekeepers over six enamelled wedges, a floor and a sky that go from midnight to noon, the egg in front of its sunburst from any distance, none of it washed out; the walls you see are the walls you hit; ?penelope=0 builds her as she stands with the same maze to a hair, and none of it is on Ariadne', async () => {
+  json(await call('race_setup', { course: 'Penelope', character: 'king', seed: 3 })); json(await call('race_start'));
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, NEW = ['pnSky', 'pnDial', 'pnCase', 'pnGates', 'pnColumns', 'pnSubdials', 'pnBurst', 'pnHour-hourglass', 'pnHour-moon', 'pnHour-candle', 'pnHour-bell', 'pnHour-metronome', 'pnHour-cuckoo'];
+  for (const n of NEW) assert.ok((await node(n)).type, n + ' is on the course');
+  json(await call('race_drive', { seconds: 2, autopilot: false, keys: ['arrowup'] }));
+  { const l = json(await call('race_fx', {})).lux.light; assert.ok(!(l.mist > 0.02) && !(l.aer > 0.02), 'no veil over the enamel: ' + JSON.stringify(l)); }
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the dial');
+  // two pages of our own, one after the other, ?penelope=0 and hers: the same mazes, and what is only hers
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-features=LocalNetworkAccessChecks'] });
+  try {
+    const open = async q => { const tag = 'pnTest=' + (q ? 'off' : 'on'), pp = await b.newPage({ viewport: { width: 300, height: 560 } });
+      // (these two pages answer in the game's own scope: a line put in on the way to them, never in the game; a page handed over like that may not call localhost unless this browser is told it may)
+      await pp.route(u => /\/index\.html/.test(u.pathname), async rt => { const t = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), anc = "if(new URLSearchParams(location.search).has('mcp')) import("; assert.ok(t.includes(anc)); await rt.fulfill({ status: 200, contentType: 'text/html', body: t.replace(anc, 'window.__ev=s=>eval(s);\n' + anc) }); });
+      await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&${tag}${q}`, { waitUntil: 'load', timeout: 180000 });
+      let r = null; for (let k = 0; k < 120 && !r; k++){ r = json(await call('scene_pages')).pages.find(v => v.url.includes(tag)); if (!r) await new Promise(s => setTimeout(s, 1000)); } assert.ok(r, 'the page connects: ' + tag); return { pp, ev: s => pp.evaluate(q => window.__ev(q), s), page: r.page }; };
+    const race = async (o, no) => { await o.ev(`mzNextBy.Penelope={no:${no},mode:'six'}; mzSeedNext=null; 0`); json(await call('race_setup', { course: 'Penelope', character: 'king', seed: 3, page: o.page })); json(await call('race_start', { page: o.page }));
+      return o.ev(`JSON.stringify([MAZE.no,MAZE.baseSeed,MAZE.attempt,MAZE.walls.map(w=>[w.t,w.cx,w.cz,w.R,w.a0,w.a1,w.x0,w.z0,w.x1,w.z1,w.hw,w.f0,w.f1,w.fl]),MAZE.gates.map(q=>[q.k,q.th,q.r,q.hg]),MAZE.turns.map(t=>[t.x,t.z,t.a0,t.a1]),MAZE.marks,MAZE.pads,MAZE.boxes,MAZE.padMesh.count,racers.map(r=>[r.x,r.z,r.head]),items.map(i=>[i.base.x,i.base.y,i.base.z])])`); };
+    const off = await open('&penelope=0'), mazes = [12, 4821], stood = []; for (const no of mazes) stood.push(await race(off, no));
+    for (const n of NEW) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?penelope=0 has none of it: ' + n);
+    { const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.2 && l.aer > 0.2, '?penelope=0 keeps her sea air: ' + JSON.stringify(l)); }
+    await off.pp.close(); const on = await open(''); for (const k of [0, 1]) assert.equal(await race(on, mazes[k]), stood[k], 'maze #' + mazes[k] + ': the walls, gates, turns, bars, pads, boxes and the grid are the same either way');
+    // what you see is what you hit: every point of the wall meshes is on its wall (never past its face by more than a hair), and exactly as high
+    const w = JSON.parse(await on.ev(`(()=>{ let far=-9, high=-9, n=0; trackGroup.traverse(o=>{ if(o.name!=='pnWall') return; const p=o.geometry.attributes.position; for(let i=0;i<p.count;i+=7){ const x=p.getX(i), z=p.getZ(i), d=mzNear(MAZE,x,z); if(d>far) far=d; const h=p.getY(i)-mzFloorY(Math.hypot(x,z)); if(h>high) high=h; n++; } }); return JSON.stringify({far,high,n,H:MAZE.C.H,cols:MAZE.pn.keep.map(o=>mzNear(MAZE,o.g.position.x,o.g.position.z))}); })()`));
+    assert.ok(w.n > 5000 && w.far < 0.12 && w.high < w.H + 0.3, 'the walls you see stand where the walls you hit do: ' + JSON.stringify(w)); assert.ok(w.cols.length === 6 && w.cols.every(d => d < -1.4), 'the six columns stand inside walls, not in a lane: ' + JSON.stringify(w.cols));
+    // the hours: set down in each, the sky over you is another, and none of them is washed out
+    const seen = new Set(), sun = []; for (const rho of [1040, 800, 600, 400, 230, 90]) {
+      sun.push(+(await on.ev(`(()=>{ const r=racers.find(q=>q.you), a=MAZE.antes[0].th; r.x=Math.cos(a)*${rho}; r.z=Math.sin(a)*${rho}; r.head=Math.atan2(-r.x,-r.z); r.spd=0; r.y=mzFloorAt(r.x,r.z)+HOVER_H; r._mz=null; camera.position.set(r.x-Math.sin(r.head)*38,r.y+20,r.z-Math.cos(r.head)*38); MAZE.pn.lit=false; return 0; })()`)));
+      json(await call('race_drive', { seconds: 0.2, autopilot: false, keys: [], page: on.page })); const li = json(await call('race_light', { page: on.page })); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `not washed out at ${rho}: ` + JSON.stringify(li));
+      const q = JSON.parse(await on.ev(`JSON.stringify([MAZE.pn.U.uZen.value.getHexString(),(()=>{ const c=camera.position, a=TRACK_PULSE.egg.position.clone().sub(c), b=MAZE.pn.burst.position.clone().sub(c); return [a.angleTo(b), b.length()-a.length(), MAZE.pn.burst.visible?MAZE.pn.burst.scale.x:0]; })()])`)); seen.add(q[0]); sun[sun.length - 1] = q[1]; }
+    assert.equal(seen.size, 6, 'six places from the gate to the egg, six skies: ' + [...seen]); assert.ok(sun.every(v => v[0] < 0.002 && v[1] > 18), 'the sunburst is centred on the egg as the lens sees it, and behind it, at every distance: ' + JSON.stringify(sun)); assert.ok(sun[0][2] > 1 && sun[5][2] < 0.5, 'and it is drawn in at the last ring: ' + JSON.stringify(sun.map(v => v[2])));
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /pnTest=/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
+  json(await call('race_setup', { course: 'Ariadne', character: 'king', seed: 3 })); json(await call('race_start'));
+  for (const n of NEW) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Ariadne: ' + n);
+});
+
+await check('Perla and Felicity are themselves: the beadwork studio and the woven valley play, and nothing of the jewel box or the bazaar, which are at ?perla=1 and ?felicity=1 with the smashables, pads and ramps where theirs stand', async () => {
   const has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError, laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); };
   // (started twice on each page: the first time a page builds a course a few more numbers may be drawn, and the smashables fall elsewhere)
   const start = async (course, page) => { for (let k = 0; k < 2; k++) { json(await call('race_setup', { course, character: 'king', seed: 3, page })); json(await call('race_start', { page })); } };
-  const C = { Perla: ['perlaJewel', 'pzSky', 'pzTable', 'pzDancer'], Penelope: ['pnSky', 'pnDial', 'pnGates', 'pnColumns', 'pnBurst'], Felicity: ['felicityRug', 'fySky', 'fyJars', 'fyRoll'] }, stood = {};
-  for (const [course, other] of Object.entries(C)) { await start(course); for (const q of other) assert.ok(!(await has(q)), `${course} is herself, without ${q}`); if (course !== 'Penelope') stood[course] = await laid();
+  const C = { Perla: ['perlaJewel', 'pzSky', 'pzTable', 'pzDancer'], Felicity: ['felicityRug', 'fySky', 'fyJars', 'fyRoll'] }, stood = {};
+  for (const [course, other] of Object.entries(C)) { await start(course); for (const q of other) assert.ok(!(await has(q)), `${course} is herself, without ${q}`); stood[course] = await laid();
     const l = json(await call('race_fx', {})).lux.light; if (course !== 'Felicity') assert.ok(l.mist > 0.2, course + ' keeps her own air: ' + JSON.stringify(l)); }
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
-    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&perla=1&penelope=1&felicity=1`, { waitUntil: 'load', timeout: 180000 });
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&perla=1&felicity=1`, { waitUntil: 'load', timeout: 180000 });
     let on = null; for (let k = 0; k < 120 && !on; k++){ on = json(await call('scene_pages')).pages.find(q => /perla=1/.test(q.url)); if (!on) await new Promise(r => setTimeout(r, 1000)); }
-    assert.ok(on, 'the page with the other three connects');
+    assert.ok(on, 'the page with the other two connects');
     for (const [course, other] of Object.entries(C)) { await start(course, on.page); for (const q of other) assert.ok(await has(q, on.page), `${course}'s other idea has ${q}`);
-      if (stood[course]) assert.equal(await laid(on.page), stood[course], course + ': the smashables, the pads, the ramps and the hazards stand in the same places either way'); }
-    assert.equal(json(await call('page_logs', { level: 'error', page: on.page })).entries.length, 0, 'no page errors on the other three');
+      assert.equal(await laid(on.page), stood[course], course + ': the smashables, the pads, the ramps and the hazards stand in the same places either way'); }
+    assert.equal(json(await call('page_logs', { level: 'error', page: on.page })).entries.length, 0, 'no page errors on the other two');
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /perla=1/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
 });
