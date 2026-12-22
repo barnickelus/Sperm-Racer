@@ -21,7 +21,7 @@
     B|Shall we just watch the sea for a while?
     B,dark|Let’s walk down where it’s quiet.
     e9|There’s no hurry, is there? Let’s go the long way.
-    C,day,dry,boards|Let’s go down on the sand. Shoes off.
+    su,C,day,dry,boards|Let’s go down on the sand. Shoes off.
     C,rn|Let’s make a run for the arcade. Come on!
     A,rn|We should get in out of this. Shall we?
     B,rn|Let’s stand under the awning and watch it come down.
@@ -84,7 +84,7 @@
     nw,e7,n:wheel,+ride|The wheel’s open. Come on, we’re doing it.
     nw,C,dark,y:show|Doors are at eight. Drinks first?
     nw,e8|I’ll call a car. We’re not walking back.
-    nw,B,eve,dry|Let’s sit on the sand till the sun goes.
+    nw,B,eve,dry|Let’s watch it get dark from inside. With soup.
     nw,C,pl,am|Let’s rent those bikes. The whole boardwalk.
     nw,e3|Let’s get a table at the rooftop place. I know the host.
     nw,C,wk|Break’s over in ten. Coffee?
@@ -137,7 +137,7 @@
     A,fm|Look at that big wave. Here it comes!
     C,fm,n:wheel|See the big wheel? Look how high!
     B,fm,dark|Look. The first star. Make a wish.
-    A,fm,day|See the lifeguard? That is who you listen to.
+    su,A,fm,day|See the lifeguard? That is who you listen to.
     B,fm|Listen. Do you hear the sea breathing?
     B,fm,rn|Rain is only water, love. We won’t melt.
     C,fm,27,89,nw,day,dry|Look at you! Brown as a berry already.
@@ -196,12 +196,16 @@
     e8,wnd|I’ve got sand in my teeth.
     A,fog|Can’t see a thing. What did we come for?
     A,cold|I can’t feel my fingers.
+    nw,A,cold|This wind has a personal problem with me.
+    nw,B,cold|My coffee was hot for about a minute.
+    nw,C,cold|I can see my breath! I can see everybody’s breath!
+    nw,B,boards|Everything’s shut. It’s like the town’s holding its breath.
     B|It’s too loud. All of it.
     e4,day|Nobody looks at the sea. They look at each other.
     e5|Everything here is built to empty your pockets.
     e7|I’m bored. There, I said it.
     e3|The service here is not what it was.
-    A,sand|Sand in everything. Everything.
+    su,A,sand|Sand in everything. Everything.
     e1,bench|Somebody’s left their rubbish under this bench.
     A,dark|It’s late and I’m tired and we’re miles from the room.
     A,dn|You’ve been short with me all day.
@@ -254,7 +258,7 @@
     nw,e8|The parking app took my money twice.
     nw,e6|I don’t love how empty that block is.
     nw,A,y:local|Rent went up again. For this.
-    nw,e5|Everything’s a subscription now. Even the beach chairs.
+    nw,e5|Everything’s a subscription now. Even the heat.
     nw,e4|It used to have a soul, this place.
     nw,e3|No signal. How am I supposed to post?
     nw,e7|My phone’s at four percent. I’m not okay.
@@ -326,7 +330,7 @@
     nw,e6|My battery’s dying and the tickets are on my phone.
     nw,e1|We’re going to hit all the traffic going home.
     nw,e6,dark|It gets sketchy two blocks in. Stay on the boards.
-    nw,e2,day,dry|You didn’t put sunscreen on, did you.
+    nw,e2,day,dry|You didn’t bring a hat, did you.
     nw,e4|Everyone looks so happy in their pictures. Are they?
     nw,e5,gry|The app says rain in twenty minutes.
     nw,e3|Nobody liked my post. Not one person.
@@ -480,7 +484,7 @@
     nw,e5|They say that tower’s been sold again. Pennies on the dollar.
     nw,A|They’re talking about closing another one.
     nw,e6|They say the water’s over the back streets every full moon now.
-    nw,e3|There’s a big concert on the beach this summer.
+    nw,e3|There’s a big concert on the beach in August. If we live that long.
     nw,e8|They want to put windmills out there. Off the coast.
     nw,B|You can bet on anything from your phone now. Anything.
     nw,C|They’re filming something on the pier this week!
@@ -1081,11 +1085,14 @@
     B,fog|Can’t see a thing, can you?
     C,hot|Hot enough for you?
     A,cold|Bitter out, isn’t it.
+    nw,A,boards|Two places open. Two. I counted.
+    nw,B,boards|You can hear the ocean when nobody’s here.
+    nw,C,cold,boards|Who comes to the beach in the winter? Us! We do!
   `),
   kid_ask:scL(`
-    k,27,89,nw,day|Can I have an ice cream? Please?
+    su,k,27,89,nw,day|Can I have an ice cream? Please?
     k|Carry me. My legs are broken.
-    k,day,dry|Are we going in the water? When?
+    su,k,day,dry|Are we going in the water? When?
     k,n:ride|The horses! Can I ride the horses?
     k,n:wheel|Can we go on the big wheel? Can we?
     k|I’m hungry.
@@ -1094,14 +1101,14 @@
     k,old|I want taffy. The pink kind.
     k,md|Can I have quarters for the arcade?
     k,nw|Can I play on your phone?
-    k,sand|Can I dig a hole to the other side?
+    su,k,sand|Can I dig a hole to the other side?
     k,n:fire|Can we stay for the fireworks? Please, please?
     k,cold|Can we go home now? I’m cold.
     k,rn|Can I jump in that puddle?
     k,n:horse|Can we see the horse jump? Can we?
     k|Can I have a balloon?
     k,n:light|Can we climb the lighthouse?
-    k,sand|Can I bury your feet?
+    su,k,sand|Can I bury your feet?
     k|Piggyback? Please?
     k,nt|I’m not sleepy. Can we stay?
     k,md,n:casino|What’s in there? Can I see?
@@ -1153,7 +1160,7 @@
   kr_sweet:scL(`
     k|I love you too.
     k|I know.
-    k|Can I have an ice cream, then?
+    su,k|Can I have an ice cream, then?
   `),
   kr_news:scL(`
     k|Really?

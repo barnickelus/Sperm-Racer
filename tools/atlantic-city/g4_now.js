@@ -4,7 +4,7 @@
   // jitneys run instead, and the people wear T-shirts and hold their telephones up at the birds. The world is built again,
   // whole, for the other year (travel); the haul, the sights, the hour and the bird you fly go through with you.
   // Every name on every sign is the game's own.
-  const NOW_YEAR=Math.max(2026, new Date().getFullYear());
+  const NOW_YEAR=2027;   // (the winter of early 2027: the steward's year for it)
   const SHOPS_NOW=(()=>{ const P=[{bg:'#ff4a8a',fg:'#ffffff'},{bg:'#141016',fg:'#6fe8ff'},{bg:'#2a8ad8',fg:'#fff36a'},{bg:'#f8d030',fg:'#141016'},{bg:'#ffffff',fg:'#e8303c'},{bg:'#2fc0a0',fg:'#ffffff'},{bg:'#141016',fg:'#ff5ab4'},{bg:'#8a5ae0',fg:'#ffffff'}];
     return ['T-SHIRTS 3 FOR $10','PIZZA BY THE SLICE','SALT WATER TAFFY','FROZEN YOGURT','ARCADE','PHONE CASES','SUNGLASSES','SMOOTHIES','FUNNEL CAKES','CHEESESTEAKS','GIFT SHOP','TATTOOS',
       'PSYCHIC • TAROT','FUDGE','CRAB SHACK','BUBBLE TEA','ICE CREAM','SUNSCREEN • TOWELS','FRESH-CUT FRIES','HOT DOGS','LEMONADE','CASH FOR GOLD','PRIZE ARCADE','KARAOKE BAR',
@@ -14,31 +14,33 @@
     'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots89','lotsNow','shutAt','emptyAt'];
 
   // ---------- what they say today ----------
+  // (the winter of early 2027, since the steward's word of 2026-12-22: before that it was the summer)
   const LINES_NOW={
-    tony:['Watch your fries! The gulls here are criminals!','Get a picture, he’s posing!','Is that gull wearing sunglasses?','Ma, the seagull has a gold chain!','Don’t feed it, Kevin!','A gull in shades. Going viral.','He’s eyeing your pizza, babe.','Okay, that gull is iconic.','He took my funnel cake!'],
-    vinny:['A crow in a scarf? This town, I swear.','He’s looking at my phone!','Crows remember faces, you know.','Is that crow judging me?','Mind your earrings, he likes shiny stuff.','Hey, crow! Smile!','Most stylish crow I ever saw.','Get a video of the crow!'],
-    bw:['Where’d we park?','My phone’s at three percent.','Text me when you’re at the casino.','You can still ride the rolling chairs!','Is it hot or is it me?','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on sunscreen?','I’m down twenty bucks already.','Remember when the Golden Gull was right there?','Half these stores are empty now.','My grandma came down on the bus every month in the eighties.','They should build something on that lot.','The Backbeat used to be the Sultana, you know. Domes and everything.','Selfie! Everybody squeeze in!','Fries! Get your fries!','This boardwalk is a hundred years old, you know.','Let’s hit the outlets after.','Free Wi-Fi out here!'],
-    rail:['Look, dolphins!','Is that a cruise ship?','The ocean’s so loud.','Smell that sea air!'],
-    beach:['Who has the sunscreen?','Keep the gulls off the cooler!','Put the phone down, we’re at the beach!','Who brought the speaker?','I buried the car keys. Again.','Is the water cold?'],
-    surf:['It’s freezing!','Wave!','Boogie board race!','Whoa!','Here comes a big one!'],
-    shore:['Look, a crab!','Shells!','Watch out for jellyfish!'],
-    pier:['The wheel! Let’s go up!','I won a giant banana!','Hold my lemonade.','Look how high that ride goes!','I am NOT going on the drop tower.'],
-    stand:['What a crowd!'],
-    angler:['Not a bite all morning.','Stripers running yet?','Hey! Beak off the bait, bird!','Shh. You’ll spook ’em.'],
-    guard:['Swim near the stand!','Red flag, out of the water!','Everybody out by five!'],
+    tony:['Watch your fries! The gulls here are criminals!','Get a picture, he’s posing!','Is that gull wearing sunglasses? In the winter?','Ma, the seagull has a gold chain!','Don’t feed it, Kevin!','A gull in shades. Going viral.','He’s eyeing your pizza, babe.','Okay, that gull is iconic.','He took my soft pretzel!'],
+    vinny:['A crow in a scarf. Same, buddy. Same.','He’s looking at my phone!','Crows remember faces, you know.','Is that crow judging me?','Mind your earrings, he likes shiny stuff.','Hey, crow! Smile!','Most stylish crow I ever saw.','Get a video of the crow!'],
+    bw:['Where’d we park?','My phone’s at three percent.','Text me when you’re at the casino.','You can still ride the rolling chairs!','I can’t feel my face.','Taffy for Grandma, don’t forget.','Two-for-one sweatshirts!','Where are your gloves?','I’m down twenty bucks already.','Remember when the Golden Gull was right there?','Half these stores are empty now.','My grandma came down on the bus every month in the eighties.','They should build something on that lot.','The Backbeat used to be the Sultana, you know. Domes and everything.','Selfie! Everybody squeeze in!','Is anything open?','This boardwalk is a hundred years old, you know.','The room was forty bucks. Now I know why.','Why did we come in the winter?','It’s pretty, in a sad way.'],
+    rail:['Look at that gray.','That wind goes right through you.','The ocean’s so loud.','Smell that sea air!'],
+    beach:['There’s snow on the sand!','Five more minutes, then coffee.','We’ve got the whole beach!','My ears hurt.'],
+    surf:['It’s freezing!','Whoa!','Here comes a big one!'],
+    shore:['Look, sea glass!','Shells!','Not another soul out here.'],
+    pier:['The rides are shut till spring.','They keep the wheel going. In this!','Hold my coffee.','I am NOT going up in that wind.'],
+    stand:['What a crowd. All six of us.'],
+    angler:['Not a bite all morning.','The stripers are long gone.','Hey! Beak off the bait, bird!','Shh. You’ll spook ’em.'],
+    guard:['See you in May.'],
     town:['Jitney’s here!','Two bucks to the other end of town?','Anybody got a charger?','Is this the bus to the casino?','Green light, let’s go!','Another empty lot.','This block used to be all houses.'],
-    chair:['Faster, buddy!','My grandma rode in one of these!','Is there a cup holder in this thing?'],
-    bench:['Taking a break.','My feet!','Nice day, huh, bird?'],
-    night:['Look at all the lights!','Let’s hit the casino!','The wheel’s doing the rainbow thing!','Is the club open yet?','Fireworks tonight!'] };
+    chair:['Faster, buddy! I’m freezing!','My grandma rode in one of these!','Is there a heater in this thing?'],
+    bench:['Taking a break.','My feet are ice.','Cold enough for you, bird?'],
+    night:['Look at all the lights!','Let’s hit the casino. It’s warm in there.','The wheel’s doing the rainbow thing!','Is the club open yet?','Dark at five. I hate this.'] };
 
-  // ---------- the sights: 1927's, and today's ----------
+
+  // ---------- the sights: 1927’s, and those of the winter of 2027 ----------
   // (and the Junction, the chamber under the boards the pipe comes out in: in the journal of every year, g9c_junction)
   const SIGHT_JN={id:'junction', name:'The Junction', test:()=>false, note:'A round brick chamber under the boards where the old pipes meet, with a year over each one.'};
   SIGHTS.push({id:'portal', name:'The Glowing Drainpipe', test:()=>false, note:'Under the boardwalk, a light in an old pipe. Crawl in, and you come out somewhere else entirely.'}, SIGHT_JN);
   const SIGHTS_1927=SIGHTS.slice();
   const hotelAt=(id,dy)=>()=>{ const h=HOTELS.find(q=>q.id===id); return h&&[h.cx,h.top-(dy||0),h.cz]; };
   const SIGHTS_NOW=[
-    {id:'nportal', name:'The Pipe Back to 1927', test:()=>false, note:'The same old pipe under the boards. Crawl back in to the Junction, and home.'},
+    {id:'nportal', name:'The Shut Pipe', test:()=>false, note:'The pipe the two of them came out of. A round steel plate has been over this end since who knows when. It hums anyway.'},
     SIGHT_JN,
     {id:'ngull', name:'Where the Golden Gull Stood', at:hotelAt('gullLot',110), r:420, note:'Tony’s hotel stood here for ninety-odd years, a casino for the last forty. They blew it up and paved the spot. Twenty dollars to park.'},
     {id:'nsultana', name:'The Backbeat', at:hotelAt('sultana',160), r:420, note:'The Sultana Palace, sold and named for music. Down came the onion domes and the minarets, and the palace was painted black. The 1927 lobby is still inside.'},
@@ -53,20 +55,17 @@
     {id:'nwheel', name:'The Light-Up Wheel', at:()=>W.wheelAt, r:460, note:'Where the old wheel turned: lights in every colour, chasing all night.'},
     {id:'ndrop', name:'The Drop Tower', at:()=>W.dropAt, r:300, note:'Up slow, down fast. People pay money for this.'},
     {id:'ncarousel', name:'The Carousel', at:()=>W.carouselAt, r:300, note:'Still going round after all these years.'},
+    {id:'nray', name:'Ray’s Door', test:()=>false, note:'A dumpster behind the dark Heron, with a man beside it who used to hold the door at the Sultana Palace. He still does.'},
+    {id:'nsnow', name:'Snow on the Beach', test:B=>WX.snow>0.35 && B.r.z>MAP.BW_Z1+20 && B.r.y<400, note:'White down to the tide line. Nobody told the ocean.'},
     {id:'nshops', name:'The Pier Shops', at:()=>W.ballroom, r:520, note:'The ballroom pier is all shops and restaurants now. No diving horse.'},
     {id:'nhipp', name:'Hippodrome Hall', at:()=>W.hipp, r:560, note:'The green dome made it. Live music tonight.'},
     {id:'nlucy', name:'Lucy, Still Standing', at:()=>W.lucy, r:700, note:'A hundred years on, she’s still there at Margate. Some things don’t change.'},
     {id:'nlighthouse', name:'The Old Lighthouse', at:()=>W.lighthouse, r:520, note:'Still at the inlet, still turning its light at night.'},
-    {id:'nplane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'ALL-YOU-CAN-EAT CRAB LEGS, it says. Tony is interested.'},
     {id:'njitney', name:'A Jitney', test:B=>W.jitneys && W.jitneys.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<220 && B.r.y<300), note:'Little blue buses up and down Pacific Avenue, day and night. The trolley’s long gone.'},
     {id:'ncruise', name:'The Cruise Ship', test:B=>W.cruise && Math.hypot(W.cruise.x-B.r.x, 6600-B.r.z)<1200, note:'A floating hotel, bigger than the casinos.'},
-    {id:'njets', name:'Jet Skis', test:B=>W.jets && W.jets.some(j=>j.px!=null && Math.hypot(j.px-B.r.x,j.pz-B.r.z)<200 && B.r.y<200), note:'Loud, fast, and no fish anywhere near them.'},
     {id:'nchair', name:'Still Rolling Chairs!', test:B=>W.chairs && W.chairs.some(c=>c.px!=null && Math.hypot(c.px-B.r.x, c.pz-B.r.z)<120 && B.r.y<MAP.DECK_Y+150), note:'A hundred years, and they still push these along the boards.'},
     {id:'nselfie', name:'Your Picture Taken', test:B=>B.mode==='ground' && B.gk==='deck' && B.groundT>5, note:'Stand still on the boards and somebody takes your picture with a telephone.'},
     {id:'nnight', name:'The Strip at Night', test:B=>W.night>0.8 && B.r.y>420, note:'Glass towers lit floor by floor, crowns of colour, and the old Pelican glowing.'},
-    {id:'nguard', name:'The Beach Patrol', test:B=>W.guards && W.guards.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<140 && B.r.y<s[1]+200), note:'Red suits, a tall chair and a rowboat. Some things never change.'},
-    {id:'nsculpt', name:'Sand Sculptures', test:B=>W.sculpts && W.sculpts.some(s=>Math.hypot(s[0]-B.r.x,s[2]-B.r.z)<160 && B.r.y<s[1]+160), note:'Still sculpting the sand by the boards. Tip jar optional.'},
-    {id:'nswim', name:'A Swim', test:B=>B.mode==='water' && B.r.z<shoreZ(B.r.x)+300, note:'Tony bobs among the boogie boards. Nobody is sure about this.'},
     {id:'nperch', name:'A Perch on the Rail', test:B=>B.mode==='ground' && (B.gk==='rail' || B.gk==='lamp'), note:'The classic spot, a hundred years on. Still the best seat on the boards.'} ];
 
   // ---------- the finds today ----------
@@ -108,12 +107,41 @@
 
   // ---------- the people today: the same places, today's clothes, a telephone in the hand ----------
   // (one draw each, as before, so everyone stands where they stood: in 1989 one in four is off a casino bus, grey and in a windbreaker
-  //  or a cardigan with a cup of quarters; today one in three is in a hoodie and joggers, or leggings and sneakers)
-  const NOW_KIND={ man:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.32?'nhood':q<0.66?'ntee':'nteeh'); },
-    woman:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.34?'nleg':q<0.7?'ntank':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
+  //  or a cardigan with a cup of quarters; in the winter of 2027 it is padded coats, long coats, and hoods up)
+  const NOW_KIND={ man:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.36?'nhood':'ntee'); },
+    woman:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.56?'nleg':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
   const PHONE_KINDS=new Set(['ntee','nteeh','ntank','nsun','nkid','nhood','nleg']);
+  // who is out on the boards in the winter: one in three or four of those who would be there in the summer, nobody on the
+  // beach but a few walking by the water, no guards. Who stays is drawn from each one's own numbers, never the shuffle.
+  const KEEP_WIN={ bw:0.3, rail:0.12, bench:0.16, chair:0.45, ride:1, beach:0, surf:0, shore:0.12, guard:0, pier:0.14, stand:0, angler:0.35, town:0.72 };
+  function peopleWinter(){ const cut=new Set();
+    PPL.rec=PPL.rec.filter(r=>{ if(r.kind==='ntrunks' || r.kind==='nbikini' || r.kind==='guard') return false;
+      if(r.where==='chair'){ const k=Math.round(r.ph*1e6); return h29({ph:r.ph,x:0,z:0},1)<KEEP_WIN.chair || (cut.add(k), false); }   // (a chair goes with the one who pushes it and the two in it)
+      const k=KEEP_WIN[r.where]; return h29(r,1) < (k==null ? 1 : k)*(r.kind==='nkid' ? 0.4 : 1); });
+    W.chairs=W.chairs.filter(c=>!cut.has(Math.round(c.ph*1e6))); }
+  // what is worn that winter: a quilted coat and a knitted hat; a hood up over a coat; a woman's short quilted coat and a
+  // bobble hat, or her long one with a scarf. (The same kinds as the summer's, so all that asks what kind someone is stands.)
+  function personPartsWinter(kind, F){ const kid=kind==='nkid', fem=kind==='nleg'||kind==='ntank'||kind==='nsun', hood=kind==='nhood', long=kind==='nsun', ax=fem?4.42:5.04;
+    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});
+    if(!fem){ F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
+      neoTop(F,[[5.0,16.7],[5.34,18.1],[5.12,22.6],[5.16,27.2],[5.42,31],[5.4,32.5],[3.3,33.7],[2.3,34.2]],1,{sz:.8,amp:.02,dip:.08,ln:hood?17:25});
+      neoLimbs(F,false,{leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
+      if(!kid) F.sph(1,0,26.3,-4.9,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5}); }
+    else { F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78});
+      F.lathe([[4.5,19.2],[4.78,20.5],[4.18,23.9],[4.05,26.2],[4.32,28.2],[4.62,31],[4.66,32.5],[2.8,33.6],[1.9,34.1]],0,1,{sx:1,sz:.82,seg:12,ln:long?17:25});
+      if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3]),10,1);
+      neoLimbs(F,true,{leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
+      if(!long) F.sph(1,3.95,19.5,2.1,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
+    if(!Y89()) phoneNow(F, ax);
+    if(kid) F.grow(1.3,35.54);
+    neoFace(F,fem,{clean:kid});
+    if(hood){ neoHair(F,'short',{lock:9}); neoHoodUp(F,1); }
+    else if(long){ neoHair(F,'long'); neoScarf(F,-1); }
+    else { neoHair(F,kid?'short':fem?'long':'short'); neoKnit(F,kid||fem?1:0); if(!fem) neoScarf(F,1); }
+    if(kid) F.grow(); }
   // (everyone is on the one figure of the 1927 pair: the same head and face, hands and feet, in the clothes of the year)
   function personPartsNow(kind, F){
+    if(TODAY() && kind!=='ntrunks' && kind!=='nbikini'){ personPartsWinter(kind, F); return; }
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
     const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04, T_M={sx:1,sz:.72,seg:10}, T_F={sx:1,sz:.76,seg:10};
     F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
@@ -178,7 +206,10 @@
     BIKINI:[0xff4a8a,0x141418,0xf8d030,0x2fc0a0,0xe8303c,0x6ac8f0,0xf6f6f2],
     HOOD:[0x9aa0a8,0x1c1c22,0x2a3450,0x5a6248,0x6a2a34,0xe8e2d4,0xc8303a,0x2e4a3a,0x8a7a6a], JOG:[0x2a2a30,0x4a4a52,0x7a7a82,0x1c1c22,0x3a4a5a,0x9aa0a8],
     LTOP:[0xf6f6f2,0x141418,0xff7ab0,0x6ac8f0,0x8a5ae0,0xe8303c,0xf8e040,0x9aa0a8,0xb8e8d8], LEGS:[0x141418,0x2a2a30,0x3a3a48,0x5a6a8a,0x8a5a7a,0x2a4a5a,0x141418] };
+  const NC_WIN={ COAT:[0x18181e,0x18181e,0x24262e,0x1e2a48,0x2a3450,0x4a4e58,0x4a5236,0x6a2430,0x8a8e98,0xb8782a,0x1e5a5e,0xa8262e], TROU:[0x1c1c22,0x2a3a5a,0x34466a,0x2a2a30,0x4a4a52,0x5a5038],
+    HAT:[0x18181e,0x7a7a84,0x9a2a30,0x24345a,0xe6e0d2,0x3a5a3e,0xc8702a,0x5a5a62], COATW:[0x18181e,0x18181e,0xb48a5a,0xe6dccb,0x7a7e88,0x6a2234,0x2e4a3a,0xc48a94,0x2a3450,0x8a6a9a], HATW:[0xe6e0d2,0xc8a0a8,0x9a2a30,0x18181e,0x8a8e98,0x4a7a86,0xd8a83a] };
   function personColsNow(r, kind, o, C){ const NC=Y89() ? NC89 : NC_TODAY;   // (1989: the eighties' colours, g4b_89)
+    if(TODAY() && kind!=='ntrunks' && kind!=='nbikini'){ const f=kind==='nleg'||kind==='ntank'||kind==='nsun'; r.c1=C(o.c1||PICK(f?NC_WIN.COATW:NC_WIN.COAT)); r.c2=C(o.c2||PICK(NC_WIN.TROU)); r.c3=C(o.c3||PICK(f||kind==='nkid'?NC_WIN.HATW:NC_WIN.HAT)); return; }
     if(kind==='ntee'||kind==='nteeh'||kind==='nkid'){ r.c1=C(o.c1||PICK(NC.TEE)); r.c2=C(o.c2||PICK(NC.SHORTS)); r.c3=C(o.c3||(kind==='nteeh'?PICK(NC.HAIR):PICK(NC.CAPS))); }
     else if(kind==='ntank'){ r.c1=C(o.c1||PICK(NC.TOPS)); r.c2=C(PICK(NC.SHORTSW)); r.c3=C(PICK(NC.HAIR)); }
     else if(kind==='nsun'){ r.c1=C(o.c1||PICK(NC.DRESS)); r.c2=C(0xe8c8a8); r.c3=C(PICK(NC.HAT)); }
@@ -458,7 +489,7 @@
       W.anim.push(dt=>{ const C=W.cruise; C.x-=dt*26; if(C.x<-14000) C.x=14000; C.g.position.x=C.x; C.g.position.y=Math.sin(W.t*0.35)*1.2;
         const d=new T.Object3D(); W.sails.forEach((s,i)=>{ s.a+=s.w*dt; const x=s.x+Math.cos(s.a)*s.r, z=s.z+Math.sin(s.a)*s.r; d.position.set(x, Math.sin(W.t+i)*1.5, z); d.rotation.set(Math.sin(W.t*0.8+i)*0.05,-s.a+(s.w>0?0:Math.PI),Math.sin(W.t*0.6+i)*0.08); d.updateMatrix(); W.sailB.m.setMatrixAt(i,d.matrix); s.px=x; s.pz=z; });
         W.sailB.m.instanceMatrix.needsUpdate=true;
-        W.jets.forEach((j,i)=>{ j.a+=j.w*dt; const x=j.cx+Math.cos(j.a)*j.r*1.6, z=j.cz+Math.sin(j.a)*j.r; d.position.set(x, 1+Math.abs(Math.sin(W.t*6+i))*1.6, z); d.rotation.set(0,-j.a+(j.w>0?0:Math.PI),(j.w>0?-0.35:0.35)); d.updateMatrix(); W.jetB.m.setMatrixAt(i,d.matrix); j.px=x; j.pz=z;
+        if(!TODAY()) W.jets.forEach((j,i)=>{ j.a+=j.w*dt; const x=j.cx+Math.cos(j.a)*j.r*1.6, z=j.cz+Math.sin(j.a)*j.r; d.position.set(x, 1+Math.abs(Math.sin(W.t*6+i))*1.6, z); d.rotation.set(0,-j.a+(j.w>0?0:Math.PI),(j.w>0?-0.35:0.35)); d.updateMatrix(); W.jetB.m.setMatrixAt(i,d.matrix); j.px=x; j.pz=z;
           if(Math.random()<dt*10) emit(x, 2, z, {color:0xeaf6ff, vx:(Math.random()-0.5)*20, vy:14+Math.random()*12, vz:(Math.random()-0.5)*20, life:0.7, s0:5, s1:1, op:0.7, grav:40}); });
         W.jetB.m.instanceMatrix.needsUpdate=true; }); }
     // gulls wheeling over the piers, as ever
@@ -467,6 +498,32 @@
       W.flockB=batch(fg, fl, {key:'flock', noCull:true, noChunk:true, inkW:0.6});
       W.anim.push(dt=>{ const d=new T.Object3D(); W.flock.forEach((f,i)=>{ f.a+=f.w*dt*0.6; d.position.set(f.cx+Math.cos(f.a)*f.r, f.y+Math.sin(W.t*0.5+i)*20, f.cz+Math.sin(f.a)*f.r); d.rotation.set(0,-f.a+(f.w>0?0:Math.PI),(f.w>0?-0.3:0.3)); d.scale.set(1,1+0.8*Math.sin(W.t*6+i*2),1); d.updateMatrix(); W.flockB.m.setMatrixAt(i,d.matrix); }); W.flockB.m.instanceMatrix.needsUpdate=true; }); }
   }
+
+  // ---------- THE WINTER OF 2027: what is put away, what the plough left, and what the wind is blowing about ----------
+  function buildWinter(){
+    if(W.plane){ W.root.remove(W.plane.g); W.plane=null; W.planeAt=null; }   // (nobody to read a banner)
+    for(const b of [W.sailB,W.jetB]) if(b) for(const m of [b.m,b.h,...(b.all||[])]) if(m) m.visible=false;
+    const R=bwRnd(0x5A0E), A=MAP, heaps=[], X0=A.BW_X0, X1=A.BW_X1;
+    // the ploughed heaps: along both edges of the boards, and at the kerbs of the avenues and the street corners
+    const heap=(x,z,y,s)=>heaps.push({x, y:y-1, z, s:s*(0.8+0.5*R()), sy:s*(0.32+0.2*R()), sz:s*(0.55+0.25*R()), ry:(R()-0.5)*0.5, c:0xf3f6fd});
+    for(let x=X0+120;x<X1-120;x+=70+R()*190){ const sea=R()<0.62, z=sea ? A.BW_Z1-9-R()*5 : A.BW_Z0+9+R()*5; if(sea && onPier(x,A.BW_Z1+5)) continue; if(Math.abs(x-PORT.x)<60 && sea) continue; heap(x,z,A.DECK_Y,15+13*R()); }
+    for(const av of [A.PACIFIC,A.ATLANTIC]) for(let x=A.X0+1200;x<A.INLET_X-500;x+=120+R()*260){ const st=Math.abs((((x+A.STREET/2)%A.STREET)+A.STREET)%A.STREET-A.STREET/2); if(st<60) continue; heap(x, av+(R()<0.5?-1:1)*(A.AVE_W/2-3), A.TOWN_Y, 13+12*R()); }
+    // a snowman somebody gave up on, by the ocean rail near the pipe: a traffic cone for a hat, one arm left, leaning
+    const sx=612, sz=A.BW_Z1-26, sy=A.DECK_Y;
+    const man=solid(bwMerge([{g:new T.SphereGeometry(8.6,14,10), m:bwM(0,6.6,0,1,0.92,1), c:0xf4f7fd}, {g:new T.SphereGeometry(6.2,14,10), m:bwM(1.4,17.2,0.4,1,0.94,1), c:0xf4f7fd}, {g:new T.SphereGeometry(4.6,14,10), m:bwM(3.2,25.6,0.8,1), c:0xf4f7fd},
+      {g:new T.ConeGeometry(3.4,9,12), m:bwM(4.6,33.2,0.9,1,1,1,0,0,-0.2), c:0xf0702a}, {g:new T.BoxGeometry(9,1,9), m:bwM(3.9,29.4,0.9,1,1,1,0,0,-0.2), c:0xf0702a}, {g:new T.CylinderGeometry(2.5,2.8,1.8,12), m:bwM(4.6,33,0.9,1,1,1,0,0,-0.2), c:0xf6f6f2},
+      {g:new T.SphereGeometry(0.75,6,5), m:bwM(1.7,26.6,-3.7,1), c:0x1a1a20}, {g:new T.SphereGeometry(0.75,6,5), m:bwM(4.7,26.4,-3.6,1), c:0x1a1a20}, {g:new T.ConeGeometry(0.8,4.6,6), m:bwM(3.2,25,-6.2,1,1,1,-1.4,0,0), c:0xe8742a},
+      {g:new T.CylinderGeometry(0.4,0.6,13,5), m:bwM(-8.6,20.6,0,1,1,1,0,0,0.95), c:0x5a4030}, {g:new T.CylinderGeometry(0.3,0.4,4,5), m:bwM(-13.4,25.6,0,1,1,1,0,0,0.2), c:0x5a4030}]), 0xffffff, {key:'snowman'});
+    man.position.set(sx,sy,sz); man.rotation.set(0,0.25,-0.09); add(man); hfDisc(sx+4,sz,5,sy+36,1); W.snowman={g:man, x:sx, z:sz};
+    const hb=batch(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), heaps, {key:'snowheap', ink:true, inkW:0.5, frag:`{ float k=bwN(vSW.xz*0.16+vSW.y*0.2); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0xa9adbd)}, smoothstep(0.55,0.8,k)*0.65); }`});
+    // rubbish on the wind: bags, cups' lids, sheets of a paper, tumbling along the boards near whoever is looking
+    const bags=[...Array(9)].map((_,i)=>({x:-300+i*70, z:20+R()*260, y:0, v:0, h:R()*6, k:0.7+0.6*R(), s:2.6+2.2*R(), c:[0xf6f6f2,0xf6f6f2,0xd8dce4,0xc8a070,0x9ab8d8][i%5]}));
+    const bb=batch(new T.IcosahedronGeometry(1,0), bags.map(b=>({x:0,y:0,z:0,s:1,c:b.c})), {key:'windbag', noCull:true, noChunk:true, inkW:0.6});
+    W.anim.push(dt=>{ const lie=WX.snow>0.2; man.visible=WX.snow>0.12; if(hb) for(const m of [hb.m,hb.h,...(hb.all||[])]) if(m) m.visible=lie;
+      const c=camera.position, d=new T.Object3D(); bags.forEach((b,i)=>{ b.h+=dt*(2+3*WX.wind)*b.k; const gust=0.35+0.65*Math.max(0,Math.sin(W.t*0.31+i*1.9)); b.x+=dt*46*WX.wind*gust*b.k; b.z+=dt*7*Math.sin(b.h*0.6); b.z=clamp(b.z,8,A.BW_Z1-10);
+        if(b.x>c.x+620) b.x-=1240; else if(b.x<c.x-620) b.x+=1240; b.y=A.DECK_Y+b.s*0.6+Math.abs(Math.sin(b.h))*9*gust*WX.wind; const on=b.x>X0 && b.x<X1;
+        d.position.set(b.x, on ? b.y : -60, b.z); d.rotation.set(b.h*1.3,b.h*0.7,b.h); d.scale.set(b.s,b.s*0.7,b.s*0.9); d.updateMatrix(); if(bb) bb.m.setMatrixAt(i,d.matrix); if(bb && bb.h) bb.h.setMatrixAt(i,d.matrix); });
+      if(bb){ bb.m.instanceMatrix.needsUpdate=true; if(bb.h) bb.h.instanceMatrix.needsUpdate=true; } }); }
 
   // ---------- the Don, a hundred years on: bronze, on the Pelican's terrace where his crate stood ----------
   function bronze(o){ const dk=bwLin(0x4a3220), lt=bwLin(0xc89a5a);
@@ -513,24 +570,39 @@
     const cg=new T.CylinderGeometry(22,7,300,28,8,true).translate(0,150,0), cp=cg.attributes.position, cc=new Float32Array(cp.count*3);
     for(let i=0;i<cp.count;i++){ const h=cp.getY(i)/300, a=Math.atan2(cp.getZ(i), cp.getX(i)), k=Math.pow(1-h,1.7)*(0.55+0.45*Math.max(0,Math.sin(a*5))); cc[i*3]=lerp(0.25,0.55,h)*k; cc[i*3+1]=lerp(0.85,0.3,h)*k; cc[i*3+2]=lerp(0.8,1.0,h)*k; }
     cg.setAttribute('color', new T.BufferAttribute(cc,3)); const col=add_(cg, 0.3); col.position.set(x, cy+2, mz+12);
-    W.portal={x, z:mz, y:sy, G, sw, col, glow, hintT:-99, puffT:0, humT:0};
+    // the plate that shuts it, in the winter of 2027: steel, bolted on, with a sign for anybody who needs telling
+    const pl=new T.Group(); pl.add(solid(new T.CylinderGeometry(R+1.2,R+1.2,1.6,24).rotateX(Math.PI/2).translate(x,cy,mz+1.6), 0x8a8e96, {key:'pipeplate'}));
+    for(let i=0;i<8;i++){ const a=i/8*6.2832; pl.add(solid(new T.SphereGeometry(0.9,8,6).translate(x+Math.cos(a)*(R-0.6),cy+Math.sin(a)*(R-0.6),mz+2.6), 0x5a5e66, {key:'pipeplate'})); }
+    const sg=new T.Mesh(new T.PlaneGeometry(13,5.2), mat({key:'pipesign', cel:false, map:signTex('pipeoneway','ONE WAY',{w:512,h:205,bg:'#f0f0ea',fg:'#141016',inner:'#c8303a',font:'Anton'})})); sg.position.set(x+0.4,cy+0.8,mz+2.7); sg.rotation.z=-0.07; pl.add(sg); G.add(pl);
+    W.portal={x, z:mz, y:sy, G, sw, col, glow, plate:pl, hintT:-99, puffT:0, humT:0, k:pipeOpen()?1:0, flash:0, offT:0};
+    pipeLook(0); }
+  // how the pipe looks: lit or dark, open or shut. (flash: it is lit for as long as they are coming out of it, whatever it is after)
+  function pipeLook(dt){ const P=W.portal, st=pipeState(), on=(pipeOpen() || W.t<P.flash) ? 1 : 0; P.k+=(on-P.k)*(dt ? Math.min(1,dt*2.2) : 1);
+    P.sw.visible=P.col.visible=P.glow.visible=P.k>0.03; P.sw.scale.set(P.k,P.k,1); P.sw.position.set(P.x*(1-P.k), (P.y+4)*(1-P.k), 0); P.plate.visible=st==='shut' && W.t>=P.flash;
   }
   const gateCount=()=>{ try{ return +localStorage.getItem('acw_gate')||0; }catch(_){ return 0; } };
   function portalTick(dt){
     const P=W.portal; if(!P) return; const t=W.t;
-    P.col.rotation.y+=dt*0.45; P.col.material.opacity=(0.07+0.3*W.night)*(0.8+0.2*Math.sin(t*2.1)); P.glow.material.opacity=(0.18+0.34*W.night)*(0.85+0.15*Math.sin(t*3.1));
-    P.puffT-=dt; if(P.puffT<=0){ P.puffT=0.16+Math.random()*0.12; const c=[0x6ff0e0,0xb080ff,0xffd870][Math.floor(Math.random()*3)];
+    pipeLook(dt); const open=pipeOpen(), lit=P.k>0.5;
+    P.col.rotation.y+=dt*0.45; P.col.material.opacity=P.k*(0.07+0.3*W.night)*(0.8+0.2*Math.sin(t*2.1)); P.glow.material.opacity=P.k*(0.18+0.34*W.night)*(0.85+0.15*Math.sin(t*3.1));
+    P.puffT-=dt; if(lit && P.puffT<=0){ P.puffT=0.16+Math.random()*0.12; const c=[0x6ff0e0,0xb080ff,0xffd870][Math.floor(Math.random()*3)];
       emit(P.x+(Math.random()-0.5)*12, P.y+6, P.z+2+Math.random()*8, {color:c, vx:(Math.random()-0.5)*8, vy:22+Math.random()*26, vz:4+Math.random()*6, life:1.6+Math.random()*1.2, s0:3.5, s1:0.5, op:0.9}); }
     if(GATE.ph || W.cover || !W.birds.length) return;
     const B=me(), r=B.r, dx=r.x-P.x, dz=r.z-P.z, d=Math.hypot(dx,dz);
-    P.humT-=dt; if(P.humT<=0 && d<420){ P.humT=2.3; sfxHum(1-d/420); }
+    P.humT-=dt; if(open && P.humT<=0 && d<420){ P.humT=2.3; sfxHum(1-d/420); }
     // in he goes: on his own feet, into the mouth
-    if(B.mode==='ground' && Math.abs(dx)<10 && r.z<P.z+7 && r.z>MAP.BW_Z1-2 && W.t>(GATE.coolT||0)){ gateStart(); return; }
+    if(open && B.mode==='ground' && Math.abs(dx)<10 && r.z<P.z+7 && r.z>MAP.BW_Z1-2 && W.t>(GATE.coolT||0)){ gateStart(); return; }
+    if(!open){ pipeOffTick(d); return; }
     if(B.mode==='air'){
       if(d<170 && r.y<P.y+240 && t-P.hintT>9){ P.hintT=t; hint(isTouch?'A light in the old pipe! Land on the sand beside it: Land':'A light in the old pipe! Land on the sand beside it: E'); }
-      else if(!gateCount() && d<900 && t-P.hintT>30){ P.hintT=t; hint('What’s that glowing under the boardwalk?'); } }
+      else if(!ROAD.jn && d<900 && t-P.hintT>30){ P.hintT=t; hint('What’s that glowing under the boardwalk?'); } }
     else if(d<120 && t-P.hintT>8){ P.hintT=t; hint(isTouch?'Walk into the pipe to crawl through: push the stick up':'Walk into the pipe to crawl through: W'); }
   }
+
+  // a pipe that goes nowhere yet, or no longer: they come up to it, and it is off
+  function pipeOffTick(d){ const Q=ROAD.seen, st=pipeState(); if(d>110 || birdsBusy() || me().mode!=='ground') return;
+    if(st==='shut' && !Q.kick && Q.shut && roadFound()){ Q.kick=1; roadSave(); birdsSay(ROAD_SAY.pipeKick); }
+    else if(st==='dark' && W.era==='1927' && !Q.off){ Q.off=1; roadSave(); birdsSay(ROAD_SAY.pipeOff); } }
 
   // ---------- THE CRAWL: in he goes; the tunnel of light; the years go by; out the other end ----------
   const GATE={ ph:null, t:0, camK:0 };
@@ -550,13 +622,17 @@
   `;
   function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><b></b><small></small>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
   function gateReset(){ GATE.ph=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
-  function gateStart(){
-    const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.to=null;   // (into the pipe: it comes out in the Junction, g9c_junction)
-    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null;
-    g.querySelector('b').textContent=GATE.from==='now' ? 'today' : GATE.from;
-    g.querySelector('small').textContent='Crawling in... somewhere under the boards';
-    if(W.au) sfxGate();
-    say(B, PICK(B.gull?['Vin, check this out!','What’s that light?','Here goes nothin’...']:['Tony, wait up!','Smells like trouble.','After you, pal.']), 1.6);
+  // via: 'pipe' (on his own feet, into the mouth on the sand: it comes out in the Junction, g9c_junction; or, while it is the
+  // one way there is, straight in the winter), or 'dump' (a hop over the side: g7b_road)
+  function gateStart(via){
+    const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=via==='dump' ? '1927' : pipeState()==='way' ? 'now' : null; birdsReset(3); acSpeech.stop();
+    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=GATE.to ? roadFound(GATE.to) : true, first=GATE.to && !ROAD.seen['go'+GATE.via];
+    g.querySelector('b').textContent=eraKnown(GATE.from);
+    g.querySelector('small').textContent=via==='dump' ? 'Over the side... it smells, but it opens' : GATE.to ? 'Crawling in... it goes the one way' : 'Crawling in... somewhere under the boards';
+    if(W.au) sfxGate(); if(via==='dump') ROAD.dump=1;
+    if(first){ ROAD.seen['go'+GATE.via]=1; roadSave(); birdsSay(via==='dump' ? ROAD_SAY.dumpIn : ROAD_SAY.pipeIn); return; }
+    if(GATE.to){ say(B, FRESH.pick(PIPE_SAY[known ? GATE.to : 'dark'][B.gull?'g':'v']), 2); return; }
+    say(B, birdOne(B,'crawl'), 1.8);
   }
   // a bird, set down by the pipe (or in it): on the sand, crouched by k, walking or not
   function crawlSet(B, x, z, hd, k, moving){ const r=B.r, sy=W.portal ? W.portal.y : sandY(x,z);
@@ -564,6 +640,7 @@
     r.air=false; r._flyOwn=false; r.glide=0; r.stoop=0; r.spd=moving?22:0; r.vy=0; r._bank=0; }
   function gateDrive(dt, B, O){
     const G=GATE, mz=PORT.z, px=PORT.x, g=gateEl(); G.t+=dt;
+    if(G.via==='dump' && (G.ph==='in' || G.ph==='settle' || G.ph==='out')) return dumpDrive(dt, B, O, g);
     if(G.ph==='in'){
       const r=B.r, hd=wrapA(r.head+clamp(wrapA(Math.PI-r.head),-1,1)*6*dt);
       crawlSet(B, r.x+(px-r.x)*Math.min(1,5*dt), r.z-24*dt, hd, Math.min(1,(B.crawl||0)+dt*3), true);
@@ -571,13 +648,14 @@
         if(e<1){ crawlSet(O, ox, oz, Math.atan2(px-o0[0], tz-o0[2]), 0, true); O.r.y=lerp(o0[1], sy+HOVER_H, ee)+Math.sin(ee*Math.PI)*18; O.r.air=true; O.r._flyOwn=true; O.r.flyLaunch='flap'; if(!(O.flapT>0)){ flap(O,0.8); O.flapT=0.22; } O.flapT-=dt; }
         else crawlSet(O, px, Math.min(O.r.z, tz), Math.PI, Math.min(1,(O.crawl||0)+dt*3), true); }
       if(G.t>0.75 && !G.dim){ G.dim=true; g.classList.add('on'); }
-      if(G.t>1.5){ G.ph=null; G.t=0; for(const Q of W.birds) Q.crawl=0; junctionEnter(); g.classList.remove('on'); return true; }
+      if(G.t>1.5){ if(G.to){ G.ph='count'; G.t=0; return; } G.ph=null; G.t=0; for(const Q of W.birds) Q.crawl=0; junctionEnter(); g.classList.remove('on'); return true; }
     }
     else if(G.ph==='jin'){ junctionCrawl(dt, B, O); }
     else if(G.ph==='count'){
-      const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to);
-      g.querySelector('b').textContent=(k>=1 && G.to==='now') ? 'today' : String(Math.round(lerp(y0,y1,k)));
-      if(G.t>1.75){ if(IN.room) junctionLeave(); travel(G.to); G.ph='settle'; G.n=0; return true; }
+      const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to), known=roadFound(G.to), say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (a year they have not been to is not told: the numbers run, and are lost)
+      g.querySelector('b').textContent=!known && k>0.45 ? '? ? ?' : String(Math.round(lerp(y0,y1,k)));
+      if(say_) g.querySelector('small').textContent=say_[1];
+      if(G.t>1.75 && !(BT.play && G.t<7)){ if(IN.room) junctionLeave(); travel(G.to); G.ph='settle'; G.n=0; return true; }
     }
     else if(G.ph==='settle'){ G.n++; crawlSet(B, px, mz-24, 0, 1, false); if(O) crawlSet(O, px, mz-46, 0, 1, false);
       if(G.n>=3){ G.ph='out'; G.t=0; g.classList.remove('on'); } }
@@ -585,11 +663,12 @@
       const lz=mz-24+Math.min(G.t,2.1)*28, oz=mz-46+Math.min(Math.max(0,G.t-0.25)*30,72), side=z=>sm(mz+8,mz+28,z)*24;
       crawlSet(B, px-side(lz), lz, Math.PI*sm(2.1,2.7,G.t), 1-sm(mz,mz+12,lz), G.t<2.1); if(O) crawlSet(O, px+side(oz)*0.8, oz, Math.PI*sm(2.4,2.95,G.t), 1-sm(mz,mz+12,oz), G.t<2.65);
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
-        if(Y89()){ toast('Atlantic City, 1989','The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), birdOne(me(),'in89'), 3); }, 2400); }
-        else if(NOW()){ toast('Atlantic City, today','Home. Same sea, same boards. The boom of the eighties is over: some casinos shut, some came down, and the town is half the size it was.'); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), birdOne(me(),'inNow'), 3.4); }, 2400); }
+        if(roadArrive()) return;
+        if(Y89()){ toast('Atlantic City, 1989','Home. The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), birdOne(me(),'in89'), 3); }, 2400); }
+        else if(NOW()){ toast(...eraToast('now')); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), birdOne(me(),'inNow'), 3.4); }, 2400); }
         else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
           setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), birdOne(me(),'in29'), 3); }, 2600); }
-        else { toast('Atlantic City, 1927','A hundred years back. Everybody is dressed for church, a hot dog is a nickel, and nobody has a phone.'); setTimeout(()=>{ if(W.on && !NOW() && !Y29() && me()) say(me(), birdOne(me(),'in27'), 3.4); }, 2600); }
+        else { toast('Atlantic City, 1927','Everybody is dressed for church, a hot dog is a nickel, and people are happy.'); setTimeout(()=>{ if(W.on && !NOW() && !Y29() && me()) say(me(), birdOne(me(),'in27'), 3.4); }, 2600); }
         timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
@@ -600,7 +679,8 @@
     const G=GATE; const want=(G.ph==='in' || G.ph==='count' || G.ph==='settle' || (G.ph==='out' && G.t<2.2)) ? 1 : 0;
     G.camK+=(want-G.camK)*Math.min(1,(want>G.camK?3.2:1.4)*dt); if(G.ph==='settle' || (G.ph==='out' && G.t<0.1)) G.camK=1;
     const k=G.camK; if(k<0.002) return; const kk=k*k*(3-2*k), y=W.portal?W.portal.y:16;
-    _gs.set(PORT.x+62, y+50, PORT.z+128); _gt.set(PORT.x, y+10, PORT.z-6);
+    if(G.via==='dump' && DUMP.at){ const D=DUMP.at; _gs.set(D[0]+DUMP.cam[0], D[1]+DUMP.cam[1], D[2]+DUMP.cam[2]); _gt.set(D[0], D[1]+14, D[2]); }
+    else { _gs.set(PORT.x+62, y+50, PORT.z+128); _gt.set(PORT.x, y+10, PORT.z-6); }
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);
   }
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
@@ -610,13 +690,13 @@
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
     for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
     W.d5tex=[];
-    W.era=to || (NOW()?'1927':'now');
+    W.era=to || ROAD_HOME; ROAD.at=W.era; roadSave();
     build(); scene.add(W.root);
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
   function travel(to){
     eraBuild(to);
-    const B=me(), O=mate(); crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false);
+    const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false); if(W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
     if(W.portal) W.portal.hintT=W.t+9;
     W.sights.portal=W.sights.nportal=W.sights.yportal=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
     hudSights();
@@ -624,8 +704,8 @@
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
   function hudEra(){ if(!W.hud) return; const now=NOW(), y89=Y89(), y29=Y29();
     W.hud.classList.toggle('now', now); W.hud.classList.toggle('y89', y89); W.hud.classList.toggle('y29', y29);
-    const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=y89?'on the wing, summer of 1989':now?'on the wing, these days':y29?'on the wing, autumn of 1929':'on the wing, summer of 1927';
-    const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=y89?'Sights in 1989':now?'Sights today':y29?'Sights in 1929':'Sights';
+    const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=roadFound() ? 'on the wing, '+ERA_WHEN[W.era] : 'on the wing, somewhere';
+    const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=roadFound() ? 'Sights in '+eraName(W.era) : 'Sights';
     const f=W.hud.querySelector('.journal .fam'); if(f) f.style.display=W.don?'':'none'; }
 
   // ---------- the sounds of the way through, and today's music out of the piers and the casinos ----------

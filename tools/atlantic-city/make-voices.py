@@ -20,17 +20,26 @@ is handed British sounds where the old stage accent used them.
          "can't", "rather" and "half", the rounded o of "hot" and the y-glide of
          "new" and "Tuesday", but the American "oh" of "stroll" and "gold".
   brit   the same sounds with the British "oh" too, for comparison.
-  jersey for Tony and Vinny, who are from today: American sounds as they are
-         said in North Jersey, with the high "aw" of "coffee" and "talk", the
-         tight a of "man" and "bad", a d for the th of "them" and "that", "yuman"
-         for "human". The r after a vowel is kept, as most there keep it now. A
-         word written in CAPITALS is leaned on: longer, and stressed.
+  jersey Vinny's: American sounds as they are said in North Jersey, with the
+         high "aw" of "coffee" and "talk", the tight a of "man" and "bad", a d for
+         the th of "them" and "that", "yuman" for "human", "ahrange" for "orange".
+         The r after a vowel is kept, as most there keep it now. A word written in
+         CAPITALS is leaned on: longer, and stressed.
   thick  Tony's, since the steward asked for more of it (2026-12-22): all of the
          above, and the r after a vowel goes ("ovah", "heah", "fawty", but "over
          it" keeps it), every th of "the", "mother" and "they" is a d and that of
-         "with" and "nothing" a t, the "aw" is higher and longer, "down" is
-         "dæown", "like" leans toward "loik", and the little words are swallowed
-         ("ya", "fuh", "a" for "of").
+         "with" and "nothing" a t, "bad" is nearly "be-ad", "down" is "dæown",
+         "time" leans toward "toime", and the little words are swallowed ("ya",
+         "fuh", "a" for "of").
+
+Which spelling of a sound the model really says higher or rounder was measured,
+not guessed (2026-12-22): "coffee" written ʊɔː came out as open as the plain
+American vowel (first resonance about 555 Hz against 590), written oə at 470; "bad"
+written ɛə at 517, eə at 414; "time" is backed by ɒɪ. The accents use the second ones.
+
+A voice has two halves: the sound of the throat, and the melody and pace. TUNE
+gives a bank the melody of other voices than its throat (Tony's is quicker and
+higher than the voices he is made of; Vinny's is a younger man's).
 
 The six local banks are the blends in VOICES.md; --lean moves a blend toward
 its British (or second) voice.
@@ -43,7 +52,7 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'pier4': ('am_fenrir', 'am_puck', .56, 1.055), 'pier5': ('af_nova', 'af_jessica', .62, 1.025),
     'local_m': ('am_michael', None, 1, 1), 'local_f': ('af_heart', None, 1, 1),
     # (a fifth part: a little of a third voice, over the two)
-    'tony': ('am_fenrir', 'am_liam', .523, 1.06, ('im_nicola', .12)), 'vinny': ('am_michael', 'am_onyx', .50, .97, ('im_nicola', .14)),
+    'tony': ('am_fenrir', 'am_liam', .523, 1.27, ('im_nicola', .12)), 'vinny': ('am_michael', 'am_liam', .667, 1.07, ('im_nicola', .10)),
     'finch': ('am_echo', None, 1, 1),
     # the Don's family, the Captain of the skuas, and the pigeons (flock-lines.mjs lists what they say)
     'don': ('am_onyx', 'bm_george', .60, .84, ('im_nicola', .24)), 'nicky': ('am_fenrir', 'am_adam', .55, .96, ('im_nicola', .10)),
@@ -55,9 +64,16 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     # the people of the story (story-lines.mjs lists what they say; the clerk in his window is 'finch', the pawnbroker 'pawn')
     'mac': ('am_santa', 'am_onyx', .50, .90), 'dee': ('af_kore', 'af_nova', .58, .93), 'wren': ('bf_isabella', 'af_heart', .46, 1.0),
     'robin': ('af_heart', 'af_jessica', .58, 1.04), 'walter': ('am_michael', 'bm_george', .62, .95), 'guide': ('am_echo', 'am_puck', .52, 1.03),
+    # Dottie, who feeds the birds; Ray, who talks about doors; and Ray at twenty-eight, on the door of the Sultana Palace
+    'dot': ('af_alloy', 'bf_lily', .50, 1.0), 'ray': ('am_michael', 'am_santa', .5625, .92, ('am_onyx', .20)), 'rayb': ('am_eric', 'am_michael', .55, 1.02),
     'host': ('am_liam', 'am_eric', .60, 1.02), 'keeper': ('bm_lewis', 'am_santa', .52, .92), 'barker': ('am_fenrir', 'bm_fable', .60, 1.04),
     'clerk': ('bm_george', 'bm_daniel', .55, .94), 'agent': ('am_adam', 'am_fenrir', .62, 1.03), 'pawn': ('af_bella', None, 1, 1),
 }
+# the melody half of a voice, where it is not that of the blend above: voices and their shares
+TUNE = {'tony': {'am_eric': .65, 'am_fenrir': .20, 'im_nicola': .15}, 'vinny': {'am_michael': .60, 'am_liam': .40},
+        'ray': {'am_michael': .60, 'am_echo': .40}, 'rayb': {'am_eric': .50, 'am_michael': .50}}
+# a fast talker does not wait at a full stop: how much is left of the pauses inside a take
+PAUSE = {'tony': .55, 'vinny': .85}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 
@@ -91,11 +107,18 @@ SHUT = '(?![ˈˌ]?[' + VOWEL + '])'  # a consonant that closes the syllable: no 
 def jersey(ph):
     """American sounds as they are said in North Jersey (see the top of this file)."""
     out = []
+    # ("on" and "want" are not "aw" words up there; "dog" is, and the speller does not know it; "orange", "Florida", "forest" have an "ah")
+    ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
+    ph = re.sub(r'w([ˈˌ]?)ɔː?n(?=t|ə)', r'w\1ɑːn', ph)
+    for a, b in AW:
+        ph = re.sub(a, b, ph)
+    ph = re.sub(r'(fl|f|h|m|b)([ˈˌ]?)ɔː?ɹ(?=ɪdʒ|ɪd|ɪs|ɪb|oʊ|ᵻ|ɪn|ɚ|ə)', r'\1\2ɑːɹ', ph)
+    ph = re.sub(r'(?<![^ ])([ˈˌ]?)ɔː?ɹ(?=[ɪᵻ]ndʒ)', r'\1ɑːɹ', ph)
     for i, w in enumerate(ph.split(' ')):
         core = w.strip('ˈˌ,.!?…—"“”;:').replace('ˈ', '').replace('ˌ', '')
         if (core in LITTLE or core.startswith('ðæt')) and not (core.startswith('ðeɪ') and i % 2):  # ("they" goes both ways)
             w = w.replace('ð', 'd')
-        w = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'ʊɔ', w)
+        w = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'oə', w)
         w = re.sub(r'(?<=[ˈˌ])æ(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ|v)' + SHUT + ')', 'ɛə', w)
         w = re.sub(r'(?<![ˈˌ])æ(?=(m|n)' + SHUT + ')', 'ɛə', w)
         w = w.replace('hj', 'j')
@@ -115,10 +138,6 @@ AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[ 
 def thick(ph):
     """jersey(), and everything on top of it (see the top of this file)."""
     out = []
-    # ("on" is not one of the "aw" words up there; "dog" is, and the speller does not know it)
-    ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
-    for a, b in AW:
-        ph = re.sub(a, b, ph)
     words = jersey(ph).split(' ')
     for i, w in enumerate(words):
         end = re.search(r'[,.!?…—"“”;:]*$', w).group(0)
@@ -144,9 +163,9 @@ def thick(ph):
                 got += 'ə' if before in 'ɪɛʊoeɔ' or got.endswith('ɔː') else ''
             else:
                 got += c
-        body = got.replace('ʊɔ', 'ʊɔː')
+        body = re.sub('ɔː?ə', 'oə', got).replace('ɛə', 'eə')
         body = re.sub('aʊ', 'æʊ', body)
-        body = re.sub('aɪ', 'ɑɪ', body)
+        body = re.sub('aɪ', 'ɒɪ' if 'ˈ' in body else 'ɑɪ', body)  # (only where it is leaned on: "my ma" has to stay "my ma")
         out.append(body + end)
     return ' '.join(out)
 
@@ -203,7 +222,34 @@ def accent(tokenizer, text, kind):
     return ph if kind == 'brit' else ph.replace('əʊ', 'oʊ')
 
 
+def brisk(pcm, sr, keep):
+    """The pauses inside a take, cut to this share of what they were (never under a tenth of a second)."""
+    import numpy
+    n = int(.01 * sr)
+    still = [float(numpy.sqrt(numpy.mean(pcm[i:i + n] ** 2))) < .006 for i in range(0, len(pcm) - n, n)]
+    out, i, at = [], 0, 0
+    while i < len(still):
+        j = i
+        while j < len(still) and still[j] == still[i]:
+            j += 1
+        if still[i] and i > 0 and j < len(still) and j - i > 13:
+            left = max(10, int((j - i) * keep))
+            a, b = (i + left // 2) * n, (j - (left - left // 2)) * n
+            out.append(pcm[at:a])
+            at = b
+        i = j
+    return numpy.concatenate(out + [pcm[at:]])
+
+
 def style(kokoro, bank, lean=0.0):
+    v, speed = blend(kokoro, bank, lean)
+    if bank in TUNE:
+        v = v.copy()
+        v[..., 128:] = sum(kokoro.get_voice_style(n) * w for n, w in TUNE[bank].items())[..., 128:]
+    return v, speed
+
+
+def blend(kokoro, bank, lean=0.0):
     first, second, share, speed = BANKS[bank][:4]
     a = kokoro.get_voice_style(first)
     if second is None:
@@ -264,6 +310,8 @@ def main():
             loud = numpy.flatnonzero(numpy.abs(pcm) > 0.004)
             if len(loud):
                 pcm = pcm[max(0, loud[0] - int(.03 * sr)):min(len(pcm), loud[-1] + int(.09 * sr))]
+        if j['bank'] in PAUSE:
+            pcm = brisk(pcm, sr, PAUSE[j['bank']])
         wav = out / (j['id'] + '.wav')
         soundfile.write(wav, pcm, sr)
         # The game's takes are 24 kHz mono MP3.

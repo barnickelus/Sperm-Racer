@@ -290,6 +290,7 @@
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
     batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
     if(empties.length || gates.length) emptyLots(empties, gates, Y);
+    W.awns=awn.map(a=>({x0:a.x-a.s/2, x1:a.x+a.s/2, z:a.z, f:a.ry ? -1 : 1, y:a.y+a.sy/2, d:a.sz*Math.cos(a.rx), k:Math.tan(a.rx)}));   // (what a bird who has hit the wall comes down on: g_slap.js)
     batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`});
     W.stats.buildings=bodies.length;
   }

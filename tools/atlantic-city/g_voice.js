@@ -4,10 +4,10 @@
     // (build, face, age; and how far the voice is moved from its recording, in semitones: it keeps them apart from each other)
     const sizes={tony:[96,96,29],vinny:[99,100,33],augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
-                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6]};
+                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6],dot:[86,92,63,1.5],ray:[104,110,66,-1],rayb:[100,108,28,.4]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
                  'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
-                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent'};
+                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent','road:dot':'dot','road:ray':'ray','road:ry':'rayb'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
     const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
     const roleOf=key=>roles[key] || (rolesBy[key] ? rolesBy[key][NOW()?1:0] : undefined);
@@ -15,14 +15,17 @@
     const natures={mac:{e:9,lt:'ISFP',own:[0,0,0,0,0,0,0,.15]},dee:{e:2,lt:'ESFJ',own:[0,0,.1,0,0,0,0,.15]},wren:{e:2,lt:'ENFJ',own:[0,0,0,0,.1,0,0,.1]},robin:{e:7,lt:'ENFP',own:[0,0,.1,0,.05,0,0,.1]},
       walter:{e:3,lt:'ESTJ',own:[0,.05,.05,0,0,.05,0,.05]},guide:{e:7,lt:'ENTP',own:[0,0,0,0,.1,0,0,0]},host:{e:2,lt:'ESFJ',own:[0,0,.05,0,0,0,.05,.05]},keeper:{e:5,lt:'ISTJ',own:[0,0,0,0,.05,.1,.1,0]},
       barker:{e:7,lt:'ESFP',own:[0,.1,0,0,0,0,0,0]},clerk:{e:1,lt:'ISTJ',own:[0,0,-.1,.05,0,.15,.1,-.05]},agent:{e:8,lt:'ESTJ',own:[0,0,-.1,.25,0,0,.1,-.1]},boy:{e:7,lt:'ESFP',own:[0,.1,0,0,.1,0,0,0]},
+      // (Dottie means every word and is sure of all of it; Ray has been sure of one thing for a long time, and is tired and kind; at thirty he was only correct)
+      dot:{e:7,lt:'ENFP',own:[0,.1,.1,0,.1,0,0,.1]},ray:{e:5,lt:'INFJ',own:[0,0,0,0,-.05,.05,0,.15]},rayb:{e:1,lt:'ISFJ',own:[0,0,0,0,0,.05,.05,.1]},
       // (of the two pigeons one has seen it all and one has not; the hired hands are young and out for a lark)
       pgn_a:{e:9,lt:'ISTP',own:[0,0,-.05,.05,-.1,0,0,0]},pgn_b:{e:7,lt:'ISFP',own:[.05,.05,.1,0,.1,-.1,0,.05]},crew:{e:7,lt:'ESTP',own:[0,.1,0,.05,.05,.1,0,0]}};
     // (the two birds are recorded as they are to sound: little is done to them)
-    const ways={tony:{grain:0,husk:0,creak:0,rest:.8,tune:0},vinny:{grain:.1,husk:.05,creak:.12,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
+    const ways={tony:{grain:0,husk:0,creak:0,rest:.8,tune:0},vinny:{grain:.03,husk:.03,creak:.04,rest:1.05,tune:-1},don:{grain:.42,husk:.12,creak:.34,rest:1.4,tune:-1},sal:{grain:.12,creak:.05,rest:.75,tune:1},nicky:{grain:.1,husk:0,creak:.12,rest:.8,tune:-1},
                 augie:{grain:.16,husk:.06,creak:.18,rest:1.1,tune:2},skuaboss:{grain:.62,creak:.3,rest:1.05,tune:-1},crew:{grain:.05,rest:.8,tune:1},pgn_a:{grain:.2,creak:.12,rest:1,tune:-1},pgn_b:{grain:.08,husk:.04,rest:.85,tune:2},
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
-                keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2}};
+                keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2},
+                dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0}};
     let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const VOICE_UP={cast:1.2,crowd:1.15};
@@ -81,8 +84,9 @@
       v.src.stop(now+.07);
     }
     function stop(){pending=null; fade();}
-    function allowed(){return W.on && W.au && !W.mute && !W.cover && mode!==2 && !document.hidden &&
-      !GATE.ph && !IN.ph && actx && actx.state==='running';}
+    // (on the way between the years only the two birds are heard: they talk the whole way)
+    function allowed(bird){return W.on && W.au && !W.mute && !W.cover && mode!==2 && !document.hidden &&
+      (bird || !GATE.ph) && !IN.ph && actx && actx.state==='running';}
     function change(){
       mode=(mode+1)%3; stop();
       try{localStorage.setItem('acVoiceMode',String(mode));}catch(_){}
@@ -126,7 +130,7 @@
       return bus[which];
     }
     function current(v){
-      return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
+      return allowed(v.bird) && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
         (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
         (v.story || v.aside || !W.don?.talk) && (v.named || !mode);
     }
@@ -169,7 +173,7 @@
       // The same bubble and position callback can be reused for a different line.
       b.take=null;
       if(pending?.bubble===b) pending=null;
-      if(!allowed() || !text || text==='…') return;
+      if(!allowed(/^bird:/.test(key)) || !text || text==='…') return;
       const named=roleOf(key), news=!named && q?.say==='news', now=actx.currentTime;
       const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
       // (what a bird says in the middle of the Don's talk belongs to that talk: the Don waits for him)

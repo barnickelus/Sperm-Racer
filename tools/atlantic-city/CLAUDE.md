@@ -13,9 +13,16 @@ sounds to judge, not code.
 
 - Live: https://barnickelus.github.io/Sperm-Racer/atlantic-city.html
 - Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, late October
-  1929, summer 1989 and today. The two are from today (the steward's decision, 2026-12-21) and
-  visit the other years: Jersey shore talk of about 2010, sarcastic, hard on themselves, forever
-  sizing people up. The page opens on today.
+  1929, summer 1989 and the winter of early 2027. The two are from 1989 and the page opens there
+  (the steward's decision, 2026-12-22; `g_road.js` holds the story's order). A lady who feeds the
+  birds tells them of a tunnel; it goes one way, to the winter of 2027, where the town has come
+  down in the world; a homeless man who talks about doors shows them a dumpster; that opens on
+  1927, where people are happy; when they know a few of them the other pipes open.
+- Jersey shore talk, sarcastic, forever sizing people up. Tony is out to impress and prove himself;
+  Vinny is the harder on himself. In a new year nobody tells them where they are: they work it out,
+  and the screen does not name a year they have not found. Most of what they say follows from
+  something that happened (`g_events.js`). Bad landings are cartoon crashes; they bounce off people.
+- In the code the present is still called `now`; `TODAY()` is true in it.
 - Build: `python3 tools/atlantic-city/build.py` (writes `atlantic-city.html` and `ac-edition.json`; commit both). Checks: `node tools/atlantic-city/check-all.mjs`.
   Before a version goes anywhere, play it too: `node tools/atlantic-city/play-test.mjs` (all four
   years in a browser, about two minutes). The checks read the code; they do not see the picture.
