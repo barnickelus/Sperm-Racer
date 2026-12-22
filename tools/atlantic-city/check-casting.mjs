@@ -96,6 +96,8 @@ const {createRequire}=await import('node:module');
 const T=createRequire(import.meta.url)('../../three.min.js');
 const people=read('e_people.js');
 assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after changing the crowd');
+const paint=read('e2_paint.js'); assert(read('../../atlantic-city.html').includes(paint.trim()),'Rebuild after changing the painted clothes');
+assert(people.includes('+PPL_LINE+PPL_PAINT') && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
 const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
 const geo=vm.runInNewContext(bwM+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
 for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){
@@ -104,7 +106,7 @@ for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woma
   assert(count<65536 && count>0 && g.index.array.every(i=>i<count));
   if(!hull && (kind==='man'||kind==='woman')){
     const opts=new Set(Array.from(g.attributes.aPS.array).filter((_,i)=>i%3===2));
-    for(const opt of [8,9,13,kind==='woman'?14:12])assert(opts.has(opt));
+    for(const opt of [8,9,13,...(kind==='woman'?[14]:[])])assert(opts.has(opt),kind+' lacks part '+opt);   // (a moustache is painted: e2_paint.js)
   }
   g.dispose();
 }
