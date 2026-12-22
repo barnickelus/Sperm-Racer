@@ -51442,7 +51442,7 @@ function wrSet(mat, key, o){ o=o||{}; const prev=mat.onBeforeCompile; mat.fog=fa
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWr; uniform vec3 uGD, uGI; uniform float uFlash;\n'+WR_AIR+(o.fdecl||''))
       .replace('#include <aomap_fragment>', o.flat ? `#include <aomap_fragment>\n{ float lt=wrLit(vWr); reflectedLight.indirectDiffuse*=mix(vec3(0.62,0.56,0.58), 0.45+0.55*uGD/max(max(uGD.r,uGD.g),uGD.b), lt)+vec3(0.3,0.3,0.5)*uFlash; }`
         : `#include <aomap_fragment>\n{ float lt=wrLit(vWr); reflectedLight.directDiffuse*=uGD*mix(0.075,1.0,lt);
-             reflectedLight.indirectDiffuse*=mix(vec3(0.31,0.235,0.33),uGI,lt); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(0.42,0.44,0.86)*uFlash*(1.15-lt); }`)
+             reflectedLight.indirectDiffuse*=mix(vec3(0.31,0.235,0.33),uGI,lt); reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(0.27,0.29,0.62)*uFlash*(1.15-lt); }`)
       .replace('#include <fog_fragment>','gl_FragColor.rgb=wrAir(gl_FragColor.rgb, vWr);');
     if(o.frag) sh.fragmentShader=o.frag(sh.fragmentShader); };
   mat.customProgramCacheKey=()=>'wr:'+key; return mat; }
@@ -51686,7 +51686,7 @@ function wrPuffs(list){   // a rig's dust (rig: thrown back off its wheels, spre
           float a=smoothstep(wd*1.2,wd*0.6,abs(x)+(n-0.5)*wd*1.7)*(1.0-smoothstep(0.55,1.0,e))*vF.w; if(a<0.012) discard;
           vec3 c=mix(vec3(0.045,0.03,0.032), vec3(0.26,0.15,0.11)*(0.45+uGD*0.65), smoothstep(0.48,0.78,n)*0.85); c=mix(c, vec3(1.0,0.34,0.07), exp(-e*26.0)*0.8); gl_FragColor=vec4(wrAir(c,vW),a); return; }
         float r=length(vQ), n=n2(vQ*1.9+vF.z*31.0+vec2(0.0,-uT*0.2))*0.62+n2(vQ*4.3-vF.z*17.0)*0.38, f=1.0-r+0.8*(n-0.5);
-        float a=smoothstep(0.06,0.55,f)*(1.0-smoothstep(0.45,1.0,vAge))*smoothstep(0.0,0.10,vAge)*-vF.w; if(a<0.012) discard;
+        float a=smoothstep(0.06,0.55,f)*(1.0-smoothstep(0.45,1.0,vAge))*smoothstep(0.0,0.10,vAge)*smoothstep(50.0,190.0,length(vW-uEye))*-vF.w; if(a<0.012) discard;
         gl_FragColor=vec4(wrAir(mix(uDust*0.46, uDust, smoothstep(-0.7,0.9,vQ.y*0.8-vQ.x*0.35+(n-0.5)*2.4))*mix(0.42,1.0,wrLit(vW)),vW), a); }`,
     wrPick('uT','uRig','uEye','uFront','uFoot','uLow','uFootS','uFootL','uSunD','uFogR','uDust','uGD'), {});
   m.renderOrder=2; m.name='wrPuffs'; return m; }
@@ -51746,7 +51746,7 @@ function wrRigs(fire, dust){
     for(const s of [-1,1]){ b(P,1.2,10,17,s*5.6,5.4,37,WR.STEEL,-0.35,s*0.62,0); b(P,1.0,12,34,s*9.6,16,10,0x54241a,0,0,s*0.12); for(const z of [-4,6,16,26]) P.push(still({g:new T.ConeGeometry(0.9,6,5), m:bwM(s*13.4,20,z,1,1,1,0,0,-s*1.35), c:WR.CHROME})); }
     b(P,16,15,13,0,23,-15,0x6b2417); b(P,19,1.6,17,0,31.4,-15,WR.IRON); b(P,16.4,4,8,0,26,-13,WR.BLACK); b(P,15,14,20,0,17,-33,WR.IRON); b(P,17,1.6,21,0,24.6,-33,WR.RUSTL); wheels(P,6,3.2,8.8,[24,11,-2,-20,-34]);
     let k=0.1; for(const z of [21,13]) for(const s of [-1,1]) pipe(P,0,s*4.6,z,24,43-(z<20?4:0),1.5,(k+=0.21),4.4,22);
-    for(let q=0;q<12;q++) dust.push({x:(q%2?7:-7), y:2, z:-30-q, w:9, h:20, ph:q/12, a:0.62, rig:0}); }
+    for(let q=0;q<12;q++) dust.push({x:(q%2?7:-7), y:2, z:-30-q, w:9, h:20, ph:q/12, a:0.40, rig:0}); }
   // the landship
   { const P=B; const g1=wrHull(76,20,0,9,20,WR.RUSTD), g2=wrHull(76,20,9,20,20,0x24393c,true); for(const g of [g1,g2]) P.push(still({g:g.g, m:bwM(0,8,0,1), c:g.c}));
     for(const s of [-1,1]){ b(P,5.4,8.5,52,s*8.6,6.4,-4,WR.IRON); for(const z of [22,-30]){ const t=wrCyl(4.3,4.3,5.4,10); t.rotateZ(Math.PI/2); P.push(still({g:t, m:bwM(s*8.6,6.4,z,1), c:WR.IRON})); } wheels(P,4.4,1.2,11.6,[18,7,-4,-15,-26],WR.STEEL); for(let q=0;q<6;q++) P.push(still({g:new T.ConeGeometry(0.8,7,5), m:bwM(s*12.2,24,18-q*8,1,1,1,0,0,-s*1.1), c:WR.BONE})); }
@@ -51757,14 +51757,14 @@ function wrRigs(fire, dust){
       let g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(Q,3)); g.setIndex(I); g=g.toNonIndexed(); g.computeVertexNormals(); P.push(still({g, c:0xc22a1c})); }
     for(const [z,f] of [[17.2,1],[13.2,-1]]){ for(const a of [-0.72,0.72]) b(P,2.6,26,0.4,0,58,z,WR.BLACK,0,0,a); P.push(still({g:new T.CircleGeometry(7.4,14), m:bwM(0,59.4,z+f*0.5,1,1,1,0,f>0?0:Math.PI,0), c:WR.BONE})); for(const s of [-1,1]) P.push(still({g:new T.CircleGeometry(2.1,10), m:bwM(s*3,60,z+f*0.8,1,1,1,0,f>0?0:Math.PI,0), c:WR.BLACK})); b(P,8.4,5,0.3,0,53.2,z+f*0.4,WR.BONE); for(const s of [-2,0,2]) b(P,0.6,3,0.2,s,52.4,z+f*0.7,WR.BLACK); }
     pipe(P,1,-4.4,-33,26,46,1.7,0.43,4.6,20); pipe(P,1,4.4,-33,26,46,1.7,0.77,4.6,20);
-    for(let q=0;q<14;q++) dust.push({x:(q%2?9:-9), y:2, z:-32-q, w:11, h:24, ph:(q+0.4)/14, a:0.66, rig:1}); }
+    for(let q=0;q<14;q++) dust.push({x:(q%2?9:-9), y:2, z:-32-q, w:11, h:24, ph:(q+0.4)/14, a:0.42, rig:1}); }
   // the jaw
   { const P=C; b(P,20,6,46,0,10,-6,WR.IRON); b(P,18,13,24,0,19,-14,0xa66a20); b(P,18.4,3,24.4,0,16,-14,WR.BLACK); b(P,15,10,13,0,29,-2,0xa66a20); b(P,15.4,4,4,0,30.5,3.6,0xffd9a0); b(P,17,1.5,16,0,34.8,-2,WR.IRON); wheels(P,7.2,4.6,12,[8,-9,-25]);
     for(const s of [-1,1]){ P.push(still(wrBeam([s*13,12,2],[s*18.5,11,32],2.6,WR.RUSTL))); P.push(still(wrBeam([s*9,26,0],[s*18.5,14,30],1.6,WR.STEEL))); }
     { const g=wrCyl(8.4,8.4,34,14); g.rotateZ(Math.PI/2); g.translate(0,11,33); P.push({g:hub(g,11,33), c:WR.STEEL}); for(let r=0;r<7;r++) for(let q=0;q<7;q++){ const a=q/7*6.283+r*0.45, k=new T.ConeGeometry(1.7,6.4,4); k.translate(0,10.6,0); k.rotateX(a); k.translate(-15+r*5,11,33); P.push({g:hub(k,11,33), c:r%2?WR.BONE:WR.CHROME}); } }
     P.push(still(wrBeam([0,24,-24],[0,58,-32],2.2,WR.RUSTL))); P.push(still(wrBeam([0,58,-32],[0,50,-60],1.8,WR.RUSTL))); P.push(still(wrBeam([0,50,-60],[0,34,-60],0.5,WR.BLACK))); b(P,8,4,15,0,31,-60,WR.TEAL,0.2,0.5,0.1); b(P,7,2,8,0,33.6,-60,WR.BLACK,0.2,0.5,0.1);
     for(const s of [-1,1]) pipe(P,2,s*10.6,-4,16,42,1.8,s>0?0.3:0.62,5,24);
-    for(let q=0;q<12;q++) dust.push({x:(q%2?10:-10), y:2, z:-26-q, w:10, h:20, ph:(q+0.7)/12, a:0.62, rig:2}); }
+    for(let q=0;q<12;q++) dust.push({x:(q%2?10:-10), y:2, z:-26-q, w:10, h:20, ph:(q+0.7)/12, a:0.40, rig:2}); }
   const gs=[A,B,C].map(p=>bwMerge(p)); let n=0; for(const g of gs) n+=g.attributes.position.count; const G={position:3,normal:3,uv:2,color:3}, geo=new T.BufferGeometry(), id=new Float32Array(n);
   for(const k in G){ const a=new Float32Array(n*G[k]); let o=0; for(const g of gs){ a.set(g.attributes[k].array,o); o+=g.attributes[k].array.length; } geo.setAttribute(k,new T.BufferAttribute(a,G[k])); }
   { let o=0; gs.forEach((g,i)=>{ id.fill(i,o,o+=g.attributes.position.count); g.dispose(); }); } geo.setAttribute('aRig',new T.BufferAttribute(id,1));
@@ -51774,8 +51774,8 @@ function wrRigs(fire, dust){
         objectNormal.yz=vec2(objectNormal.y*rgC-objectNormal.z*rgS, objectNormal.y*rgS+objectNormal.z*rgC); objectNormal=normalize(mat3(rgM)*objectNormal);`)
       .replace('#include <begin_vertex>','vec3 transformed=(rgM*vec4(rgP,1.0)).xyz; vRg=position+vec3(aRig*40.0,0.0,0.0);') }));
   m.frustumCulled=false; m.name='wrRigs'; WS_GRP.add(m); return m; }
-// how far ahead of the player the convoy keeps, by where the player is round the lap: across the infield off the line, then just far enough up its track to be in an upright frame
-const WR_LEAD=[[0,0.170],[0.04,0.165],[0.16,0.070],[0.25,0.056],[0.33,0.050],[0.36,0.062],[0.45,0.062],[0.57,0.068],[0.63,0.052],[0.67,0.062],[0.73,0.115],[0.90,0.125],[1.0,0.170]];
+// how far ahead of the player the convoy keeps, by where the player is round the lap: across the infield off the line, then just far enough up its track to be in an upright frame (never falling back faster than the player comes on: it slows to be caught, it does not reverse)
+const WR_LEAD=[[0,0.170],[0.04,0.165],[0.24,0.060],[0.33,0.050],[0.36,0.060],[0.45,0.062],[0.57,0.068],[0.63,0.052],[0.67,0.062],[0.73,0.115],[0.90,0.125],[1.0,0.170]];
 function wrLead(u){ let k=0; while(k<WR_LEAD.length-2 && u>WR_LEAD[k+1][0]) k++; const [a,x]=WR_LEAD[k], [b,y]=WR_LEAD[k+1], f=fSm(a,b,u); return x+(y-x)*f; }
 const _wrQ=new T.Quaternion(), _wrE=new T.Euler(0,0,0,'YXZ'), _wrP=new T.Vector3(), _wrO=new T.Vector3(1.28,1.28,1.28);   // (built at 60 to 80 long, run a quarter bigger)
 function wrConvoy(P, u, t, still){
@@ -51845,7 +51845,7 @@ function wrBeast(fire, SHL){
 /* — THE DRESSING — */
 function warDress(){
   wsFreeArt(); WS_ART={}; WR_GL=null; WR_PATH=null;
-  const P={ u:0, hT:null, tun:0, still:false, war:true, fire:0.3, ch:0, st:{t0:-99, seed:0.5, last:-99, ph:-1, bar:0, off:0}, E:{D:900,in:0,dusk:0}, L:{} }, N=SAMP.length, iS=innerSign, out=-iS;
+  const P={ u:0, hT:null, tun:0, fire:0.3, ch:0, st:{t0:-99, seed:0.5, last:-99, ph:-1, bar:0, off:0}, E:{D:900,in:0,dusk:0}, L:{} }, N=SAMP.length, iS=innerSign, out=-iS;
   // — off with the flesh, as LAST GAS takes it off (the tube, its fringe, the villi, the cells, the ribs, the membrane, the motes, the gantry); the ramps to rusted plate —
   const gone=new Set();
   for(const c of [...trackGroup.children]){ const g=c.geometry, gt=g&&g.type, mc=c.material&&c.material.color ? c.material.color.getHex() : -1;
@@ -51872,7 +51872,7 @@ function warDress(){
   const drum=(x,z,c,burn)=>{ const y=wsGY(x,z); L.drum.push({x, y:y-0.2, z, s:1.5, ry:R()*6.3, c}); SHL.push({x,z,r:2.1,h:6}); if(burn) fire.push({x, y:y+5.4, z, w:2.6, h:9, ph:R(), k:0, pool:30}); };
   const stakes=(i,side,n,len)=>{ let any=false; for(let q=0;q<n;q++){ const ln=len*(0.78+0.36*R()), lean=0.36+0.2*R(), p=spot(i+Math.round(q*1.5),side,4.5+ln*Math.sin(lean)); if(!free(p.x,p.z,1.5)) continue; const o=wsAt(p.x,p.z,{}); if(o.e<ln*Math.sin(lean)+3) continue; any=true;
       L.stake.push({x:p.x, y:wsGY(p.x,p.z)-1.5, z:p.z, s:2.0+R()*0.7, sy:ln+1.5, sz:2.0, ry:toRoad(p)+(R()-0.5)*0.35, rx:lean, c:pick([WR.IRON,WR.RUSTD,WR.RUST,WR.IRON])}); SHL.push({x:p.x,z:p.z,r:1.5,h:ln*0.85,tip:0.5}); } return any; };
-  const flag=(i,side,e,cell,h,w)=>{ const p=spot(i,side,e+w); if(!free(p.x,p.z,1.5)) return false; const y=wsGY(p.x,p.z), s=p.s, f=Math.atan2(-s.t.x,-s.t.z)+side*iS*0.0+(R()-0.5)*0.12, rx=Math.cos(f), rz=-Math.sin(f), dr=(rx*s.n.x+rz*s.n.z)*side>0?-1:1;   // (hung on the road's side of its mast, its face to whoever is coming)
+  const flag=(i,side,e,cell,h,w)=>{ const p=spot(i,side,e+w); if(!free(p.x,p.z,1.5)) return false; const y=wsGY(p.x,p.z), s=p.s, f=Math.atan2(-s.t.x,-s.t.z)+(R()-0.5)*0.12, rx=Math.cos(f), rz=-Math.sin(f), dr=(rx*s.n.x+rz*s.n.z)*side>0?-1:1;   // (hung on the road's side of its mast, its face to whoever is coming)
     L.stake.push({x:p.x, y:y-2, z:p.z, s:1.5, sy:h+8, sz:1.5, ry:f, rx:0, c:WR.IRON}); const cx=p.x+rx*dr*(w/2+0.6), cz=p.z+rz*dr*(w/2+0.6); L.stake.push({x:p.x-rx*dr*2.5, y:y+h, z:p.z-rz*dr*2.5, s:0.9, sy:w+5.5, sz:0.9, ry:f, rz:dr>0?-Math.PI/2:Math.PI/2, c:WR.IRON});
     L.flag.push({x:cx, y:y+h-0.4, z:cz, s:w, sy:w*3.0, sz:1, ry:f, cell}); SHL.push({x:p.x,z:p.z,r:0.9,h:h,tip:4}); return true; };
   const torch=(i,side,e,s)=>{ const p=spot(i,side,e); if(!free(p.x,p.z,3)) return false; const y=wsGY(p.x,p.z); s=s||1; L.torch.push({x:p.x,y:y-0.6,z:p.z,s,ry:along(p)+R()*0.6,c:WR.IRON}); fire.push({x:p.x,y:y+31.4*s,z:p.z,w:3.6*s,h:14*s,ph:R(),k:0,pool:46}); SHL.push({x:p.x,z:p.z,r:1.1,h:30*s,tip:2.4}); return true; };
@@ -51996,7 +51996,8 @@ function warDress(){
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ float ph=instanceMatrix[3].x*0.31+instanceMatrix[3].z*0.17, dn=-position.y; transformed.z+=dn*(2.6*sin(uT*3.1+ph-dn*3.4+position.x*1.7)+1.3*sin(uT*5.3+ph*1.7-dn*5.0)+1.2*uBeat); transformed.x+=0.10*dn*sin(uT*2.3+ph-dn*2.0); }\n#endif') });
     const m=wsBatch(wrGeoFlag(), L.flag, 'wrFlags', fm); if(m) m.geometry.setAttribute('aCell',new T.InstancedBufferAttribute(new Float32Array(L.flag.map(f=>f.cell)),1)); }
   for(const [mk,list] of [[wsGeoDrum,L.drum],[wsGeoPole,L.pole],[wsGeoPumpBase,L.pumpS]]) for(const q of wrPlace(mk(),list)) set.misc.push(q);   // (few of each, and still: into the set, not a draw of their own)
-  for(const k in set) if(set[k].length){ const m=new T.Mesh(wrMerge(set[k]), k==='misc'?dm:sm); m.name='wrSet_'+k; G.add(m); }
+  for(const k in set) if(set[k].length){ const m=new T.Mesh(wrMerge(set[k]), k==='misc'?dm:sm); if(k==='beast'){ const p=m.geometry.attributes.position.array, c=m.geometry.attributes.color.array, y0=SAMP[F.tn[0][0]].p.y; for(let q=0;q<c.length;q+=3){ const w=1-fSm(6,78,p[q+1]-y0); c[q]*=1.55+0.55*w; c[q+1]*=1.45-0.12*w; c[q+2]*=1.42-0.55*w; } }   // (bone stands lighter than anything round it, and the torches' light is on its lower half)
+      m.name='wrSet_'+k; G.add(m); }
   { const m=new T.Mesh(bwMerge(signs), wrSet(new T.MeshBasicMaterial({map:art, alphaTest:0.5, side:T.DoubleSide}),'signs',{flat:true})); m.name='wrSigns'; m.frustumCulled=false; G.add(m); }
   { const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(wires,3)); const m=new T.LineSegments(g, wrSet(new T.LineBasicMaterial({color:bwLin(0x140f0e)}),'wires',{flat:true})); m.name='wrWires'; m.frustumCulled=false; G.add(m); }
   wrFires(fire); wrPuffs(puff); wrPack(); P.grit=wrGrit(isTouch?90:130, R);
@@ -52030,6 +52031,8 @@ function wrTick(P, t){
   // the record: what its light says, or the bar's beat with another record on
   let lvl=0.2+0.95*Math.exp(-(B.bar||0)*2.3)+0.35*Math.exp(-(B.phase||0)*4.5), ph=Math.floor((B.beats||0)+(B.k||0)), wave=-1; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null;
   if(sg){ const b=(B.beats||0)+(B.k||0), n=Math.floor(b/4), Q=sg.lights(n, b-4*n, P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; ph=Q.ph||0; wave=Q.wave==null?-1:Q.wave; } } else if((B.bar||0)<0.25) wave=B.bar;
+  // (a frame drawn again on a clock that stands still keeps the light it had: a record's clock runs on under a held picture, and the same frame must be the same picture)
+  if(t===P.lt && P.hb){ lvl=P.hb[0]; ph=P.hb[1]; wave=P.hb[2]; } else { const H=P.hb||(P.hb=[0,0,0]); H[0]=lvl; H[1]=ph; H[2]=wave; P.lt=t; }
   const want=still ? 0.55 : Math.max(0.1, Math.min(1.35, 0.1+(lvl-0.22)*0.82)); P.fire=want>P.fire ? want : P.fire+(want-P.fire)*(1-Math.exp(-d*6)); if(!(d>0)) P.fire=want; U.uFire.value=P.fire;
   const cw=ph*0.125; P.ch+=(cw-P.ch)*(Math.abs(cw-P.ch)>1.5?1:1-Math.exp(-d*14)); U.uChase.value=still?0:P.ch%1000;
   // the lightning: a stroke on the record's flames and landings, never two within a second; in the frame when the storm is
