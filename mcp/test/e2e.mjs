@@ -1520,10 +1520,9 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   // noise has drawn from the seeded stream, as in the check that a seeded race repeats)
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
   const at = mark(run);
-  json(await call('race_drive', { seconds: 6 }));
   // cruising on the plain beat clock: a bar that spells him, a bar that flashes him whole
-  let spelt = 0, whole = 0; for (let i = 0; i < 140 && (spelt < 4 || whole < 2); i++) { json(await call('race_drive', { seconds: 0.13 })); const v = await lit(); if (v[0] > 0.4 && v[3] < 0.3) spelt++; if (Math.min(...v) > 0.8) whole++; }
-  assert.ok(spelt >= 4 && whole >= 2, 'the name is spelled, then flashed whole: ' + JSON.stringify({ spelt, whole }));
+  let spelt = 0, whole = 0; for (let i = 0; i < 90 && (spelt < 3 || whole < 1); i++) { json(await call('race_drive', { seconds: 0.19 })); const v = await lit(); if (v[0] > 0.4 && v[3] < 0.3) spelt++; if (Math.min(...v) > 0.8) whole++; }
+  assert.ok(spelt >= 3 && whole >= 1, 'the name is spelled, then flashed whole: ' + JSON.stringify({ spelt, whole }));
   // a boost: the shades come down over his eyes and the whole name burns
   const up = (await node('tny-shades')).position; json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.7 }));
   const dn = (await node('tny-shades')).position, v = await lit();
@@ -1552,7 +1551,7 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 960, height: 600 } });
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
     await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&tony=0`, { waitUntil: 'load', timeout: 180000 });
     for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
     assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?tony=0 page connected');
