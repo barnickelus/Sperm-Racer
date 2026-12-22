@@ -7,6 +7,27 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, fifth round: Tony's way of talking
+
+Done (on the branch; **not on main** until he says so)
+- He said: "Vin's voice is good. Tony's jersey accent isnt right, the cadence needs work", and named the manner he means: the quick
+  wise-guy talk of a gangster film, "but not as agressive". Vinny is approved: leave his recordings and settings alone.
+- Tony's 950 takes are recorded again. New: `cadence.py`, which writes the accent and makes the timing and the tune by rule
+  (`VOICES.md`, "Tony, Vinny and the other birds"). `thick()` is gone. The game no longer bends his takes a second time (`ways` in `g_voice.js`).
+- A manner of speaking is copied, never an actor's voice, and no line of a film is quoted.
+
+Learned
+- The accent was only half of it. The voice maker reads every sentence to one falling tune, and no blend of voices or speed changes that.
+  The model can be cut at the lengths and the melody, and both follow what they are given almost exactly (0.98).
+- What it speaks runs about 60 ms ahead of the places its lengths give. The first tries put every peak on the wrong syllable for that.
+- A pause shorter than the voice maker would make itself is hummed through: "Thank you. (uhhh) Wait." It showed as a stray "and" or "uh" in what
+  the recogniser wrote down. The pauses are made silent now (`hush`). Read what the recogniser hears, not only how much.
+- A rule that hurries everything before the main word turns a long sentence into a rattle. There is a limit (7 syllables a second in a thought).
+- The game's own feelings, pauses and question-lift were being added on top of the recording. A take that is directed needs them off.
+
+Open
+- To ask him: is this the way Tony talks now; more of it or less? The rest of what was open in the fourth round is still open.
+
 ## 2026-12-22, fourth round: from 1989, one way to the winter of 2027, and what goes wrong on the way
 
 Done (on the branch; **not on main** until he says so)

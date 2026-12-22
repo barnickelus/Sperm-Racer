@@ -32,6 +32,8 @@ The rules, for each thought (a stretch between two marks):
 What was measured (2026-12-22): the voice runs ahead of the places the lengths give
 by about 60 ms, so what is wanted of a sound is asked 60 ms earlier (LEAD); and the
 strength track follows the loudness heard at 0.9 and tells where a voice stops.
+A pause shorter than the model would have made is hummed through, so it is made
+silent (hush).
 """
 import pathlib
 import re
@@ -45,6 +47,7 @@ WAY = {'tony': dict(
     punch=1.25, nuc=1.5, lean=1.75,                # the word that carries it: its first consonant, its vowel, its vowel when in capitals
     str=.92, weak=.82, tail=.85,                   # other stressed vowels, the small ones before, the small ones after
     comma=.05, gap=.12, beat=.26,                  # pauses, seconds
+    most=7.0, word=.16, each=.17,                  # at most so many syllables a second in a thought; a thought of a few syllables: so long, and so much for each
     own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
     floor=10, roof=14, key=1.06, loud=.35)}
 LEAD = .06
@@ -241,6 +244,11 @@ def lengths(ph, d, U, P):
         j = u['words'][-1][1]
         d[j] = min(d[j], 6 if ph[j - 1] in VOWEL else 4)
     d *= r / P['pace']
+    for i, u in enumerate(U):  # a long thought without a comma must not turn into a rattle, nor a string of single words drag
+        a, b, k = u['words'][0][0] + 1, u['words'][-1][1] + 1, len(u['syl'])
+        long = d[a:b - 1].sum() * .025 + min(d[b - 1], 6) * .025
+        q = long * P['pace'] / WAY['tony']['pace']  # (as it is at his usual pace, so that a quicker line is still a quicker one)
+        d[a:b] *= max(k / (P['most'] if k > 4 else P['most'] + 1) / q, 1) if k > 2 else min((P['word'] + P['each'] * k) / q, 1)
     for i, u in enumerate(U[:-1]):
         a, c = u['mark']
         b = a
@@ -248,7 +256,7 @@ def lengths(ph, d, U, P):
             b += 1
         nxt = U[i + 1]
         short = i == len(U) - 2 and len(nxt['words']) <= 3 and nxt['kind'] == 'down' and (i or len(u['words']) > 3)
-        g = .02 if c == ',' and nxt['kind'] in CALLED else P['comma'] if c == ',' else P['beat'] if short else P['gap']
+        g = .045 if c == ',' and nxt['kind'] in CALLED else P['comma'] if c == ',' else P['beat'] if short else P['gap']
         g *= 1.6 if c == '…' else 1
         d[a + 1:b + 1] = g / .025 / (b - a)
         u['gap'] = (a + 1, b, g)
@@ -261,14 +269,16 @@ def lengths(ph, d, U, P):
     return np.array(n, np.int64)
 
 
-def pauses(n, en, U, P):
-    """The pauses as they came out, by the strength of the sound, put right for the ones that were wanted."""
-    n, end = n.copy(), np.cumsum(n * 2)
+def hush(n, en, U, P):
+    """The pauses made silent. (A pause shorter than the model would make is hummed through, if it is left to it.)"""
+    en, i = en.copy(), np.arange(len(en))
+    end = np.cumsum(n * 2) - LEAD * 80 * P['slack']
     for u in U[:-1]:
         a, b, g = u['gap']
-        got = (en[max(0, end[a - 1] - 16):end[b] + 4] < 3.2).sum() / 2
-        n[a] = max(1, n[a] + int(round(np.clip(g / .025 * P['slack'] - got, -8, 10))))
-    return n
+        if g >= .04:
+            m = step(i, end[a - 1] + 2, .6) * (1 - step(i, end[b] - 1, .6))
+            en += (np.minimum(en, -9) - en) * m
+    return en
 
 
 bell = lambda t, c, w: np.exp(-.5 * ((t - c) / w) ** 2)
@@ -389,11 +399,9 @@ class Speaker:
         U = plan(ph, big)
         n = lengths(ph, d[0], U, P)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
-        for _ in range(2 if len(U) > 1 else 0):
-            n = pauses(n, en[0, 0], U, P)
-            f0, en, laid = self.run('B', sounds, text, n[None], st)
-        f = melody(ph, n, f0[0, 0], en[0, 0], U, P)
-        s = strength(n, en[0, 0], U, P)
+        en = hush(n, en[0, 0], U, P)
+        f = melody(ph, n, f0[0, 0], en, U, P)
+        s = strength(n, en, U, P)
         pcm = self.run('C', f[None, None].astype(np.float32), s[None, None].astype(np.float32), laid, st)[0]
         loud = np.flatnonzero(np.abs(pcm) > .005)
         pcm = pcm[max(0, loud[0] - 960):loud[-1] + 2400]

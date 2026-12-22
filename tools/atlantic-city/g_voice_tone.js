@@ -62,7 +62,7 @@ function voiceHold(x,sr,want){
 // The usual pitch of each recorded voice in hertz (median over its takes), and
 // whether it is a woman's (a third number: how high that voice may go, where it is not the usual). measure-voices.mjs prints
 // this table from the packs.
-const VOICE_HZ={tony:[168,0,190],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],
+const VOICE_HZ={tony:[166,0,190],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],
   local_m:[121,0],pier0:[128,0],pier2:[126,0],pier4:[138,0],local_f:[210,1],pier1:[170,1],pier3:[186,1],pier5:[180,1]};
 // Where the words are: the takes carry 0.10 to 0.73 s of silence at the ends.
 function voiceSpan(x,sr){
@@ -170,7 +170,7 @@ function voiceOver(p,noise){
 // How clear each recorded voice is, against its own middle (300 to 1200 Hz), in decibels: the chest (80 to 300), the edge that
 // carries the words (2 to 5 kHz) and the air (5 to 9 kHz). measure-voices.mjs --clear prints this table from the packs. Some of
 // the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
-const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-11,-11],pier2:[1,-14,-14],pier5:[-3,-15,-17],pier0:[2,-10,-11],pier3:[-2,-9,-11],pier1:[1,-18,-15],pier4:[-2,-13,-14],tony:[-1,-11,-14],vinny:[0,-11,-12],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],
+const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-11,-11],pier2:[1,-14,-14],pier5:[-3,-15,-17],pier0:[2,-10,-11],pier3:[-2,-9,-11],pier1:[1,-18,-15],pier4:[-2,-13,-14],tony:[-1,-12,-16],vinny:[0,-11,-12],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],
   don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
   wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-3,-13,-17],boy:[-3,-11,-15],dot:[0,-14,-13],ray:[-3,-13,-15],rayb:[2,-9,-14]};
 // Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
