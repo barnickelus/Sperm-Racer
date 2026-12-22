@@ -57727,7 +57727,7 @@ const ST={ DRAWS:{world:144, gate:4, tunnel:52, scenery:216}, INK:0x0b080d,
   // circle at the line; the second, the far end of the wave
   CUT:[ {u:0,     to:0, kind:'card'},
         {u:0.128, to:1, kind:'wave'},
-        {u:0.250, to:2, body:0xf0142e, t:'WAVE HELLO'},
+        {u:0.250, to:2, body:0x1a28ff, t:'WAVE HELLO'},
         {u:0.366, to:3, body:0xff1fa0, t:'LEGS FOR DAYS'},
         {u:0.470, to:4, body:0xffd60a, t:'THROWING SHADE'},
         {u:0.632, to:5, body:0x18d2f5, t:'THE DRIPPING'},
@@ -57736,11 +57736,11 @@ const ST={ DRAWS:{world:144, gate:4, tunnel:52, scenery:216}, INK:0x0b080d,
   // the channels: the sky low and high, the sand and its line, the sea and its line, what is drawn in the sky (gr) and where
   // (azimuth, height, size), and the colour the channel's tubes burn in at closedown and its rim light has all day (neon)
   CH:[ {s0:0x5c14d0, s1:0x1d0a66, sand:0x140c24, sl:0xc1cff2, sea:0x0e0634, wl:0x9a70ff, gr:0x7a34ee, G:[0,0,0],            neon:0xa070ff},
-       {s0:0xffd60a, s1:0xff7a00, sand:0xf0142e, sl:0x0b080d, sea:0x1634e8, wl:0xffffff, gr:0xf0142e, G:[-2.60,0.080,0.105], neon:0xffe23a},
+       {s0:0xffd60a, s1:0xff7a00, sand:0xf0142e, sl:0x0b080d, sea:0x1634e8, wl:0xffffff, gr:0xf0142e, G:[-3.00,0.086,0.112], neon:0xffe23a},
        {s0:0x18d2f5, s1:0x1560f5, sand:0xffd60a, sl:0x0b080d, sea:0x0a2ab8, wl:0xffffff, gr:0xffffff, G:[0,0,0],            neon:0x3ae8ff},
        {s0:0x16d35a, s1:0x067a4a, sand:0x0a3d2c, sl:0x16d35a, sea:0x063a2a, wl:0x8affb0, gr:0x067a4a, G:[0,0,0],            neon:0x3dff7a},
        {s0:0xff1fa0, s1:0x8a12d8, sand:0x18d2f5, sl:0x0b080d, sea:0x2a0a86, wl:0xff8ad0, gr:0xffd60a, G:[-0.80,0.060,0.135], neon:0xff4ac0},
-       {s0:0xf01818, s1:0x14060a, sand:0x14060a, sl:0xf01818, sea:0x0b0508, wl:0xf01818, gr:0xfff2d8, G:[0.24,0.105,0.125],  neon:0xff3a30},
+       {s0:0xf01818, s1:0x6e0618, sand:0x14060a, sl:0xf01818, sea:0x0b0508, wl:0xf01818, gr:0xfff2d8, G:[0.10,0.105,0.130],  neon:0xff3a30},
        {s0:0x1a28ff, s1:0x080a3c, sand:0x18d2f5, sl:0x0b080d, sea:0x080a3c, wl:0x18d2f5, gr:0x5a7cff, G:[0,0,0],            neon:0x5a7cff} ],
   KEY:['s0','s1','ink','sand','sl','sea','wl','gr'], ART:null };
 const stV3=h=>new T.Vector3((h>>16&255)/255,(h>>8&255)/255,(h&255)/255), stMix=(a,b,k)=>{ const f=s=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k); return f(16)<<16|f(8)<<8|f(0); };
@@ -57800,7 +57800,7 @@ function stSky(){
             vec2 f=fract(mat2(0.7071,-0.7071,0.7071,0.7071)*q/0.0125)-0.5; e=mix(gr,mix(ink,s0,nt),fi((length(f)-0.62*min(1.0,sh))*0.0125)); }
           c=mix(c,e,fi(r-R)); }
         // the wet paint over it all, and its line, pressed heavier under a drip
-        float y=paint(az,el,ce,0.236,40.0,G.w,0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0062+0.0022*smoothstep(0.23,0.12,el)));
+        float y=paint(az,el,ce,0.236,40.0,G.w,m>4.5 && m<5.5 ? 0.075 : 0.150); c=mix(c,s1,fi(y)); c=mix(c,ink,ln(y,0.0062+0.0022*smoothstep(0.23,0.12,el)));
         if(el<0.0) c=stK(5,w);
         gl_FragColor=vec4(c,1.0); }` });
   const m=new T.Mesh(new T.SphereGeometry(1150,48,24), mat); m.frustumCulled=false; m.renderOrder=-2; m.name='stSky'; return m; }
@@ -57844,8 +57844,8 @@ function stTubeMat(){ const G=arcG3, B=[0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0
      the record is aSw (how far this point moves at full lean, and its phase). — */
 ST.LEAN='attribute vec4 aSw; uniform vec4 uBt; ';
 function stFillMat(){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, uniforms:ST_U,
-  vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
-  fragmentShader:'precision highp float; varying vec3 vC, vN; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); gl_FragColor=vec4(vC*(n.y>0.72 || k>0.02 ? 1.0 : k>-0.45 ? 0.80 : 0.66),1.0); }' }); }
+  vertexShader:`attribute vec3 color; attribute float aFx; varying vec3 vC, vN; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vC=aFx>1.5 ? color*(0.78+0.34*uBt.x) : aFx>0.5 ? color*(0.30+1.05*uBt.x) : color; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+  fragmentShader:'precision highp float; varying vec3 vC, vN; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; float k=dot(n,vec3(-0.56,0.62,0.55)); vec3 d=vC*vC; gl_FragColor=vec4(n.y>0.72 || k>0.02 ? vC : k>-0.45 ? mix(vC,d,0.70)*0.94 : d*0.84,1.0); }' }); }
 function stLineMat(){ return new T.ShaderMaterial({ fog:false, side:T.BackSide, uniforms:ST_U,
   vertexShader:`attribute vec3 aN; varying vec3 vW; ${ST.LEAN} void main(){ vec3 p=position+aSw.xyz*sin(uBt.z+aSw.w); vec4 w=modelMatrix*vec4(p,1.0), v=viewMatrix*w; vW=w.xyz;
     vec3 n=(viewMatrix*vec4(aN,0.0)).xyz; float k=0.75+0.65*smoothstep(-0.25,0.85,dot(normalize(n.xy+vec2(1e-4)),vec2(0.42,-0.91))); v.xyz+=n*clamp(-v.z*0.0062*k,0.18,4.2*k); gl_Position=projectionMatrix*v; }`,
@@ -57883,7 +57883,7 @@ function stRun(w,b,R,len){ const S=new T.Shape(), n=Math.max(2,Math.round(w/15))
 ST.SHEET={ t:[0,0,1024,96], n:[0,776,112,150], air:[0,672,384,96], eye:[640,672,192,104] };
 function stArt(){ if(ST.ART) return ST.ART; const mk=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new T.CanvasTexture(c); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter; t.encoding=T.LinearEncoding; return t; };
   const type=(g,W,H)=>{ g.clearRect(0,0,W,H); const a={f:'cond',al:'c',fill:'#fff'};
-    ST.CUT.forEach((c,i)=>{ if(c.t) vicText(g,c.t,512,i*84+48,Object.assign({s:78,mw:980,ls:0.02},a)); });
+    ST.CUT.forEach((c,i)=>{ if(c.t) vicText(g,c.t,512,i*84+48,Object.assign({s:66,mw:960,ls:0.03},a)); });
     for(let k=1;k<=8;k++) vicText(g,String(k),(k-1)*128+64,856,Object.assign({s:150,mw:120},a));
     vicText(g,'ON AIR',192,724,Object.assign({s:84,mw:360,ls:0.05},a));
     // four pictures for the wall: an eye, a pair of lips, a palm, a wave
@@ -57907,11 +57907,11 @@ function stArt(){ if(ST.ART) return ST.ART; const mk=(w,h,draw)=>{ const c=docum
   try{ if(document.fonts && document.fonts.check && !document.fonts.check('400 64px Anton')) document.fonts.load('400 64px Anton').then(()=>{ if(ST.ART===A) for(const [t,f] of [[A.type,type],[A.card,card]]) if(t.image.width){ f(t.image.getContext('2d'),t.image.width,t.image.height); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){}
   return A; }
 // cells of the sheet: a set's title, a number, ON AIR, a picture (0 eye, 1 lips, 2 palm, 3 wave)
-const stUV=(x,y,w,h)=>[x/1024,1-(y+h)/1024,(x+w)/1024,1-y/1024], stTitle=i=>stUV(6,i*84+4,1012,84), stNum=k=>stUV((k-1)*128+4,776,120,160), stPic=k=>stUV(400+k*160-6,668,152,110);
+const stUV=(x,y,w,h)=>[x/1024,1-(y+h)/1024,(x+w)/1024,1-y/1024], stTitle=i=>stUV(6,i*84+11,1012,72), stNum=k=>stUV((k-1)*128+4,776,120,160), stPic=k=>stUV(400+k*160-6,668,152,110);
 function stPrint(){ const P=[], U=[], C=[], D=[], F=[], v=new T.Vector3(), B={ F:null, quad(x,y,z,w,h,uv,paper,ink,fx){ const p=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(paper), k=(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])(ink);
       for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ v.set(x+(a-0.5)*w,y+(b-0.5)*h,z); if(B.F) v.applyMatrix4(B.F); P.push(v.x,v.y,v.z); U.push(uv[0]+(uv[2]-uv[0])*a,uv[1]+(uv[3]-uv[1])*b); C.push(...p); D.push(...k); F.push(fx||0); } return B; },
     mesh(){ const g=new T.BufferGeometry(), A=(a,n)=>new T.Float32BufferAttribute(a,n); g.setAttribute('position',A(P,3)); g.setAttribute('uv',A(U,2)); g.setAttribute('color',A(C,3)); g.setAttribute('aInk',A(D,3)); g.setAttribute('aFx',A(F,1)); g.computeBoundingSphere();
-      const m=new T.ShaderMaterial({ fog:false, uniforms:Object.assign({map:{value:stArt().type}},ST_U), vertexShader:'attribute vec3 color, aInk; attribute float aFx; uniform vec3 uRace[8]; uniform vec4 uBt; varying vec2 vU; varying vec3 vP, vI; void main(){ vU=uv; vI=aInk; vP=color; if(aFx>9.5){ int k=int(aFx-9.5); for(int i=0;i<8;i++) if(i==k) vP=uRace[i]; } else if(aFx>0.5) vP=color*(0.30+1.05*uBt.x); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      const m=new T.ShaderMaterial({ fog:false, uniforms:Object.assign({map:{value:stArt().type}},ST_U), vertexShader:'attribute vec3 color, aInk; attribute float aFx; uniform vec3 uRace[8]; uniform vec4 uBt; varying vec2 vU; varying vec3 vP, vI; vec3 bar(float i){ return i<0.5 ? vec3(1.0,0.84,0.04) : i<1.5 ? vec3(0.09,0.82,0.96) : i<2.5 ? vec3(0.09,0.83,0.35) : i<3.5 ? vec3(1.0,0.12,0.63) : i<4.5 ? vec3(0.94,0.08,0.18) : vec3(0.76,0.81,0.95); } void main(){ vU=uv; vI=aInk; vP=color; if(aFx>19.5) vP=bar(mod(aFx-20.0+floor(uBt.w*0.25+0.01),6.0)); else if(aFx>9.5){ int k=int(aFx-9.5); for(int i=0;i<8;i++) if(i==k) vP=uRace[i]; } else if(aFx>0.5) vP=color*(0.30+1.05*uBt.x); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
         fragmentShader:'precision highp float; uniform sampler2D map; varying vec2 vU; varying vec3 vP, vI; void main(){ gl_FragColor=vec4(mix(vP,vI,texture2D(map,vU).a),1.0); }' }); const o=new T.Mesh(g,m); o.name='stPrint'; return o; } }; return B; }
 /* — A PLACE ON THE LAP, as a driver sees it: x to their right, y up, z back toward them; sg says which side the infield is. — */
 function stFrame(u, inS){ const N=STEPS, s=SAMP[((Math.round(u*N)%N)+N)%N], l=Math.hypot(s.t.x,s.t.z), tx=s.t.x/l, tz=s.t.z/l, R=new T.Vector3(-tz,0,tx);
@@ -57927,17 +57927,17 @@ function stCabinet(B, Pr, i, inS){ const c=ST.CUT[i], f=stFrame(c.u,inS), sg=f.s
   const ex=cx-sg*6, ey=T0+22; B.put(new T.CylinderGeometry(15,19,8,16),ex,ey+3,0,{c:K}); for(const s of [-1,1]){ B.bar([ex,ey+5,0],[ex+s*50,ey+66,0],2.8,K); B.put(new T.IcosahedronGeometry(4.6,1),ex+s*50,ey+66,0,{c:W}); }
   B.put(new T.CylinderGeometry(18,18,8,28),px,ey+13,2,{r:[Math.PI/2,0,0],c:W}); Pr.quad(px,ey+13,6.3,18,25,stNum(c.to+1),W,K);
   const ax=cx+sg*34; B.box(ax,ey+8,2,41,15,14,0xff1e28,{fx:1}); Pr.quad(ax,ey+8,9.3,37,11.5,stUV(4,680,376,88),0xff1e28,W,1);
-  Pr.quad(cx,T0+13.2,13.4,92,8.4*1.02,stTitle(i),c.body,K); B.F=Pr.F=null;
+  B.cut(stRR(cx-50,T0+5.6,cx+50,T0+19.8,3),13,1.6,K,{seg:3,line:0}); Pr.quad(cx,T0+12.7,14.8,134,9.5,stTitle(i),K,W); B.F=Pr.F=null;
   return { P:new T.Vector3(cx,17,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(48.5,57,17,1), f, cx, i }; }
 // the glass in each: scan lines and a slow band of snow, gone before the lens is near it; and on a set that is not the next one, or the last, the channel it plays, flat
 function stGlass(G){ const P=[], L=[], D=[], v=new T.Vector3(); for(const g of G) for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const x=(a-0.5)*97, y=-30+b*104; v.set(g.cx+x,y,0).applyMatrix4(g.f.m); P.push(v.x,v.y,v.z); L.push(x,y-17); const c=stV3(ST.CH[ST.CUT[g.i].to].s0); D.push(c.x,c.y,c.z,g.i); }
   const q=new T.BufferGeometry(); q.setAttribute('position',new T.Float32BufferAttribute(P,3)); q.setAttribute('aL',new T.Float32BufferAttribute(L,2)); q.setAttribute('aD',new T.Float32BufferAttribute(D,4)); q.computeBoundingSphere();
   const m=new T.Mesh(q,new T.ShaderMaterial({ fog:false, transparent:true, depthWrite:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:ST_U, vertexShader:'attribute vec2 aL; attribute vec4 aD; varying vec2 vL; varying vec4 vD; varying float vZ; void main(){ vL=aL; vD=aD; vec4 e=modelViewMatrix*vec4(position,1.0); vZ=length(e.xyz); gl_Position=projectionMatrix*e; }',
     fragmentShader:`precision highp float; varying vec2 vL; varying vec4 vD; varying float vZ; uniform float uT; uniform vec2 uLive; float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-      void main(){ vec2 q=abs(vL)-vec2(48.5,57.0)+17.0; if(length(max(q,0.0))+min(max(q.x,q.y),0.0)-17.0>0.0) discard; float live=max(step(abs(uLive.x-vD.w),0.5),step(abs(uLive.y-vD.w),0.5)), near=smoothstep(90.0,240.0,vZ), y=vL.y/5.2, f=fwidth(y), sc=(1.0-smoothstep(0.25,0.25+f,abs(fract(y)-0.5)))*(1.0-smoothstep(0.5,0.9,f));
-        float b=mod(vL.y+uT*15.0,150.0)-75.0, on=step(abs(b),7.0), n=h(floor(vec2(vL.x/3.2+uT*31.0*h(vec2(floor(vL.y/2.4),floor(uT*6.0))),vL.y/2.4)));
+      void main(){ vec2 q=abs(vL)-vec2(48.5,57.0)+17.0; if(length(max(q,0.0))+min(max(q.x,q.y),0.0)-17.0>0.0) discard; float live=max(step(abs(uLive.x-vD.w),0.5),step(abs(uLive.y-vD.w),0.5)), near=smoothstep(140.0,270.0,vZ), y=vL.y/5.2, f=fwidth(y), sc=(1.0-smoothstep(0.25,0.25+f,abs(fract(y)-0.5)))*(1.0-smoothstep(0.5,0.9,f));
+        float b=mod(vL.y+uT*15.0,150.0)-75.0, on=step(abs(b),7.0)*step(4.0,vL.y+vL.x*0.0), n=h(floor(vec2(vL.x/3.2+uT*31.0*h(vec2(floor(vL.y/2.4),floor(uT*6.0))),vL.y/2.4)));
         vec4 c=vec4(0.03,0.02,0.05,0.20*sc); c=mix(c,vec4(vec3(n<0.5 ? 0.10 : 0.78),0.62),on); // two strokes of light on the glass, as a cartoonist puts them
-        float g=vL.x*0.62+vL.y; float st=(step(abs(g-10.0),4.6)+step(abs(g-22.0),1.7))*step(vL.x,-8.0)*step(-40.0,vL.x)*step(8.0,vL.y); c=mix(c,vec4(1.0,1.0,1.0,0.34),min(1.0,st));
+        float g=vL.x*0.62+vL.y; float st=(step(abs(g-21.0),3.4)+step(abs(g-31.0),1.3))*step(abs(vL.y-41.0),9.0)*step(vL.x,0.0); c=mix(c,vec4(1.0,1.0,1.0,0.55),min(1.0,st));
         gl_FragColor=live>0.5 ? vec4(c.rgb,c.a*near) : vec4(mix(vD.rgb,vec3(0.03,0.02,0.05),0.25*sc),smoothstep(260.0,420.0,vZ)); }` })); m.name='stGlass'; m.renderOrder=4; return m; }
 /* THE CARD ITSELF, over the line: a board 214 wide with the road through the circle in the middle of it. */
 function stCard(B, inS){ const f=stFrame(0,inS), cx=f.sg*9.5; const S=new T.Shape([[-107,-45],[107,-45],[107,114],[-107,114]].map(p=>new T.Vector2(p[0]+cx,p[1]))), H=new T.Path(); H.absarc(cx,21,57,0,Math.PI*2,false); S.holes.push(H); B.F=f.m; B.cut(S,-4,8,ST.INK,{seg:24}); B.F=null;
@@ -57948,12 +57948,12 @@ function stCard(B, inS){ const f=stFrame(0,inS), cx=f.sg*9.5; const S=new T.Shap
 // a tower of the bars: a slab with the next bar's paint run over its top
 function stTower(B, w, d, h, c, p, R){ B.box(0,h/2,0,w,h,d,c); B.box(0,h-4,0,w+3,9,d+3,p); for(const [r,x,z,l] of [[0,0,d/2,w],[Math.PI/2,w/2,0,d],[-Math.PI/2,-w/2,0,d],[Math.PI,0,-d/2,w]]){ const g=new T.ExtrudeGeometry(stRun(l+2.6,h*0.05,R,h*0.42),{depth:1.6,bevelEnabled:false,curveSegments:5}); B.put(g,x,h,z,{r:[0,r,0],c:p}); g.dispose(); } }
 // a wave in one line: up its back, over the road and down in a hook. o runs out from the road; k: which side out is (+1: the driver's right)
-function stWave(B, k, z, sc, c, c2){ const X=o=>k*(o*sc+(sc-1)*-30), Y=y=>y*sc, S=new T.Shape(); S.moveTo(X(215),Y(-40)); S.bezierCurveTo(X(140),Y(-16),X(104),Y(104),X(28),Y(116)); S.bezierCurveTo(X(-14),Y(122),X(-52),Y(102),X(-46),Y(66)); S.bezierCurveTo(X(-40),Y(80),X(-18),Y(90),X(2),Y(82)); S.bezierCurveTo(X(34),Y(68),X(42),Y(24),X(52),Y(-40)); S.closePath(); B.cut(S,z-3,6,c,{seg:14});
+function stWave(B, k, z, sc, c, c2){ const X=o=>k*(o*sc+(sc-1)*-30), Y=y=>y*sc*0.74, S=new T.Shape(); S.moveTo(X(215),Y(-40)); S.bezierCurveTo(X(140),Y(-16),X(104),Y(104),X(28),Y(116)); S.bezierCurveTo(X(-14),Y(122),X(-52),Y(102),X(-46),Y(66)); S.bezierCurveTo(X(-40),Y(80),X(-18),Y(90),X(2),Y(82)); S.bezierCurveTo(X(34),Y(68),X(42),Y(24),X(52),Y(-40)); S.closePath(); B.cut(S,z-3,6,c,{seg:14});
   const T0=(P,w)=>stStroke(P.map(p=>[X(p[0]),Y(p[1])]),u=>sc*w*(0.12+0.88*Math.sin(Math.PI*Math.min(1,u*1.02))),22);
   B.cut(T0([[96,-36],[78,30],[50,82],[12,100],[-28,92]],20),z+3,1.6,c2,{seg:4,line:0}); B.cut(T0([[132,-30],[108,34],[74,88],[34,108]],5),z+3,1.8,ST.INK,{seg:4,line:0}); B.cut(T0([[70,-36],[60,20],[38,66],[8,88]],4),z+5,1.2,ST.INK,{seg:4,line:0}); }
 // a flamingo cut out of board, 118 high at scale 1, looking to the driver's left (k -1: right)
 function stFlamingo(B, k, sc, sw){ const X=x=>k*x*sc, Y=y=>y*sc, P=0xff3fae, D=0xff1f8c, K=ST.INK, sp=(L,w,n)=>stStroke(L.map(p=>[X(p[0]),Y(p[1])]),typeof w==='number' ? w*sc : u=>w(u)*sc,n||16), o={sw,seg:4};
-  B.cut(sp([[13,60],[12,34],[13,-12]],3.0,6),-2.5,3,K,Object.assign({line:0},o)); B.cut(sp([[5,60],[-14,42],[-13,36],[9,30]],3.0,10),-2.5,3,K,Object.assign({line:0},o));
+  B.cut(sp([[13,60],[12,34],[13,-12]],3.6,6),-2.5,3,D,o); B.cut(sp([[5,60],[-14,42],[-13,36],[9,30]],3.6,10),-2.5,3,D,o);
   { const S=new T.Shape(); S.moveTo(X(-20),Y(66)); S.bezierCurveTo(X(-18),Y(48),X(16),Y(44),X(34),Y(58)); S.bezierCurveTo(X(44),Y(64),X(50),Y(76),X(58),Y(80)); S.bezierCurveTo(X(40),Y(84),X(18),Y(90),X(0),Y(84)); S.bezierCurveTo(X(-12),Y(81),X(-20),Y(76),X(-20),Y(66)); B.cut(S,0,5,P,{sw,seg:8}); }
   B.cut(sp([[-10,68],[-26,70],[-34,84],[-24,96],[-16,106],[-22,117],[-33,116]],u=>9.5-4.2*Math.sin(Math.PI*Math.min(1,u*0.72))+3.6*Math.max(0,u-0.72)/0.28,26),1.2,5,P,o);
   { const S=new T.Shape(); S.moveTo(X(-31),Y(121)); S.quadraticCurveTo(X(-45),Y(118),X(-46),Y(103)); S.quadraticCurveTo(X(-38),Y(105),X(-31),Y(111)); S.closePath(); B.cut(S,1.8,5,K,{sw,seg:5,line:0}); }
@@ -57966,41 +57966,43 @@ function stSetSmall(B, Pr, x, y, z, w, h, c, paper, ink, uv, fx, ry){ const m=ne
 /* THE COURSE, laid out. Everything is placed from the road (a place on the lap, how far out: more than nothing toward the
    infield), stands on the sand or in the sea, and is as high over the ROAD as it says, however far below it the ground lies. */
 function stScenery(inS, tun){
-  const F=TC_F, N=STEPS, B=stBag(), Pr=stPrint(), I=stBag(), K=ST.INK, W=0xf4f0ff, BAR=[0xc1cff2,0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0142e,0x1a28ff], R=harbRnd(0x5EAC4), P=TRACK_PULSE.tc;
+  const F=TC_F, N=STEPS, BG=[0,1,2,3].map(stBag), IG=[0,1,2,3].map(stBag), Pr=stPrint(), K=ST.INK, W=0xf4f0ff, BAR=[0xc1cff2,0xffd60a,0x18d2f5,0x16d35a,0xff1fa0,0xf0142e,0x1a28ff], R=harbRnd(0x5EAC4), P=TRACK_PULSE.tc;
+  // four lots, a quarter of the island each, so that what is behind the lens is not drawn: the street, the south-west, the north, the east
+  let B=BG[0]; const lot=u=>u>0.925 || u<0.13 ? 0 : u<0.36 ? 1 : u<0.63 ? 2 : 3, go=u=>{ B=BG[lot(u)]; };
   // stand at u, lat out, needing r of clear ground round it: the frame there, its foot on the ground (y: how far under the road that is)
-  const at=(u,lat,r)=>{ const f=stFrame(u,inS), s=f.s, sd=Math.sign(lat)||1; let o=Math.abs(lat), x, z; for(let k=0;k<30;k++,o+=6){ x=s.p.x+s.n.x*inS*sd*o; z=s.p.z+s.n.z*inS*sd*o; if(tcClear(x,z,tun)>=r) break; if(k===29) return null; }
+  const at=(u,lat,r)=>{ const f=stFrame(u,inS), s=f.s, sd=Math.sign(lat)||1; let o=Math.abs(lat), x, z; for(let k=0;k<30;k++,o+=6){ x=s.p.x+s.n.x*inS*sd*o; z=s.p.z+s.n.z*inS*sd*o; if(tcClear(x,z,tun)>=r) break; if(k===29) return null; } go(u);
     const g=Math.max(TC_SEA_Y-1,F.footAt(x,z,Math.min(r,14))-1.5); return { x, z, y:g, dn:s.p.y-g, f, right:sd*f.sg, m:new T.Matrix4().copy(f.m).setPosition(x,g,z) }; };
   const on=(p,fn)=>{ if(!p) return; B.F=Pr.F=p.m; fn(p); B.F=Pr.F=null; };
   // — 1: the street of the bars, down both sides from the last set to the wave —
   { const H=[118,176,92,206,142,232,108,184,126,214]; let k=0;
     for(const [sd,lat,us] of [[-1,64,[0.9595,0.9705,0.9815,0.9915,0.0125,0.0235,0.034,0.0445]],[1,92,[0.965,0.9775,0.989,0.0135,0.0255,0.0375,0.0495]]]) us.forEach((u,j)=>{ const w=46+6*((j*2+k)%3), d=30, i=(j*(sd<0 ? 1 : 2)+(sd<0 ? 1 : 4))%7; on(at(u,sd*lat,w/2+4),p=>stTower(B,w,d,H[(j*3+(sd<0 ? 0 : 4))%10]+p.dn,BAR[i],BAR[(i+3)%7],R)); k++; }); }
   // — 2: umbrellas like houses, a ball, and the lighthouse on its point —
-  for(const [u,lat,h,c] of [[0.146,-80,92,0xf0142e],[0.170,-86,112,0x1a28ff],[0.186,96,84,0xf0142e],[0.200,-82,96,0xf0142e],[0.222,-88,118,0x1a28ff],[0.238,96,90,0xf0142e]]) on(at(u,lat,44),p=>{ const y=h+p.dn, s=[h*0.72,y/1.13,h*0.72], r=[0.10*p.right,u*40,0.07*p.right];
+  for(const [u,lat,h,c] of [[0.146,-80,76,0xf0142e],[0.166,-92,96,0x1a28ff],[0.180,-84,70,0xf0142e],[0.186,96,72,0xf0142e],[0.204,-84,78,0x1a28ff],[0.222,-90,98,0xf0142e],[0.238,96,74,0x1a28ff]]) on(at(u,lat,44),p=>{ const y=h+p.dn, s=[h*0.72,y/1.13,h*0.72], r=[0.10*p.right,u*40,0.07*p.right];
     B.put(tcUmbGeo(true),0,0,0,{s,c,r}); B.put(tcUmbGeo(false),0,0,0,{s,c:W,r}); B.bar([0,0,0],[Math.sin(-r[2])*y*0.9,y*0.95,Math.sin(r[0])*y*0.9],3.2,K,{line:0}); });
   for(const [u,lat,r] of [[0.158,92,27],[0.214,-78,24],[0.300,100,30],[0.860,96,26]]) on(at(u,lat,r+2),p=>B.put(tcBallGeo(),0,r*0.8+Math.max(0,p.dn-14),0,{s:r,lin:true,r:[0.5,u*30,0.3]}));
-  { let b=null; for(let x=-860;x<=-520;x+=20) for(let z=860;z<=1060;z+=20){ if(tcClear(x,z,tun)<30) continue; const g=F.footAt(x,z,16); if(g<F.SEA+1.5) continue; const q=-Math.abs(x+700)-Math.abs(z-940); if(!b || q>b.q) b={x,z,g,q}; } if(b) B.put(tcLightGeo(),b.x,b.g-2,b.z,{s:215,lin:true}); }
+  { let b=null; for(let x=-860;x<=-520;x+=20) for(let z=860;z<=1060;z+=20){ if(tcClear(x,z,tun)<30) continue; const g=F.footAt(x,z,16); if(g<F.SEA+1.5) continue; const q=-Math.abs(x+700)-Math.abs(z-940); if(!b || q>b.q) b={x,z,g,q}; } go(0.18); if(b) B.put(tcLightGeo(),b.x,b.g-2,b.z,{s:215,lin:true}); }
   // — 3: three waves over the road, and boards like the fins of something —
-  [[0.317,1.00,W,0x1560f5],[0.329,1.14,0x18d2f5,W],[0.341,1.30,0x1560f5,0x18d2f5]].forEach(([u,sc,c,c2])=>{ const f=stFrame(u,inS); B.F=f.m; stWave(B,-f.sg,0,sc,c,c2); B.F=null; });
-  { const g=tcBoardGeo(); for(const [u,lat,n,H] of [[0.272,-62,4,120],[0.300,-66,4,132],[0.352,84,4,118],[0.878,78,4,104]]) for(let j=0;j<n;j++) on(at(u+j*0.0052,lat+(lat<0 ? -1 : 1)*(j%2)*16,12),p=>{ const h=H*(0.82+0.09*((j*2)%4))+p.dn, c=[0xf0142e,0xff1fa0,W,0x16d35a,0xffd60a][(j+Math.round(u*50))%5]; B.put(g,0,-4,0,{s:[h*0.92,h,h],c,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); B.box(0,h*0.46,2.6,h*0.016,h*0.84,1.2,K,{line:0,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); }); }
+  [[0.3305,0.96,W,0x1560f5],[0.3395,1.04,0x1560f5,0x18d2f5],[0.3485,1.12,W,0x18d2f5]].forEach(([u,sc,c,c2])=>{ const f=stFrame(u,inS); go(u); B.F=f.m; stWave(B,-f.sg,0,sc,c,c2); B.F=null; });
+  { const g=tcBoardGeo(); for(const [u,lat,n,H] of [[0.268,-66,4,92],[0.298,-72,5,104],[0.352,84,4,90],[0.878,78,4,84]]) for(let j=0;j<n;j++) on(at(u+j*0.0052,lat+(lat<0 ? -1 : 1)*(j%2)*16,12),p=>{ const h=H*(0.82+0.09*((j*2)%4))+p.dn, c=[0xf0142e,0xff1fa0,W,0x16d35a,0xffd60a][(j+Math.round(u*50))%5]; B.put(g,0,-4,0,{s:[h*0.92,h,h],c,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); B.box(0,h*0.46,2.6,h*0.016,h*0.84,1.2,K,{line:0,r:[0,0.25*(j-1.5)*0.6,0.05*(j-1.5)]}); }); }
   // — 4: flamingos —
-  for(const [u,lat,sc,k] of [[0.386,-74,1.00,1],[0.398,-96,1.35,-1],[0.408,-72,0.92,1],[0.418,-90,1.25,1],[0.430,-74,1.05,-1],[0.442,-80,1.20,1],[0.404,98,0.95,-1],[0.452,104,1.10,1],[0.460,-74,0.95,-1]]) on(at(u,lat,34*sc),p=>{ const h=sc*(0.9+p.dn/170); stFlamingo(B,k*p.right*-1,h,[p.f.R.x*0.0009/h,p.f.R.z*0.0009/h,p.y,u*90]); });
+  for(const [u,lat,sc,k] of [[0.386,-72,0.80,1],[0.398,-100,1.20,-1],[0.409,-74,0.78,1],[0.419,-98,1.12,1],[0.431,-76,0.84,-1],[0.443,-84,1.02,1],[0.404,98,0.80,-1],[0.452,104,0.92,1],[0.460,-74,0.78,-1]]) on(at(u,lat,34*sc),p=>{ const h=sc*(0.9+p.dn/170); stFlamingo(B,k*p.right*-1,h,[p.f.R.x*0.0009/h,p.f.R.z*0.0009/h,p.y,u*90]); });
   // — palms, in ink: an avenue on 5, and a few wherever there is sand to stand on —
-  { const G=[tcPalmGeo(0.16,8,11),tcPalmGeo(0.26,7,23),tcPalmGeo(0.08,9,37)], L=[]; for(let u=0.482,j=0;u<0.626;u+=0.0085,j++) L.push([u,-(46+22*(j%3)),104+30*((j*5)%4)/3],[u+0.004,72+20*(j%2),96+36*((j*3)%4)/3]);
-    L.push([0.136,-62,120],[0.150,82,96],[0.262,74,112],[0.268,-58,96],[0.286,88,120],[0.372,80,110],[0.476,76,104],[0.640,-60,112],[0.655,-70,92],[0.712,-58,104],[0.742,-62,96],[0.846,86,104],[0.938,-66,110],[0.944,92,120]);
-    L.forEach(([u,lat,h],j)=>{ const p=at(u,lat,8); if(!p || F.footAt(p.x,p.z,3)<F.SEA+0.4) return; const H=h+p.dn, a=Math.atan2(-p.f.R.z*-p.right,p.f.R.x*-p.right)+(R()-0.5)*0.9; I.put(G[j%3],p.x,p.y,p.z,{s:H,r:[0,a+Math.PI*(j%4===0),0],sw:[p.f.R.x*0.00042,p.f.R.z*0.00042,p.y,j*1.3]}); }); }
+  { const G=[tcPalmGeo(0.16,8,11),tcPalmGeo(0.26,7,23),tcPalmGeo(0.08,9,37)], L=[]; for(let u=0.480,j=0;u<0.626;u+=0.0155,j++) L.push([u,-(u>0.495 && u<0.53 || u>0.578 && u<0.61 ? 72+26*(j%2) : 50+24*(j%2)),72+30*((j*5)%4)/3],[u+0.0075,74+22*(j%2),66+30*((j*3)%4)/3]);
+    L.push([0.136,-62,92],[0.150,82,76],[0.262,74,84],[0.268,-58,76],[0.286,88,92],[0.372,80,84],[0.476,76,80],[0.640,-60,86],[0.655,-70,74],[0.712,-58,84],[0.742,-62,76],[0.846,86,84],[0.938,-66,88],[0.944,92,92]);
+    L.forEach(([u,lat,h],j)=>{ const p=at(u,lat,8), I=IG[lot(u)]; if(!p || F.footAt(p.x,p.z,3)<F.SEA+0.4) return; const H=h+p.dn, a=Math.atan2(-p.f.R.z*-p.right,p.f.R.x*-p.right)+(R()-0.5)*0.9; I.put(G[j%3],p.x,p.y,p.z,{s:H,r:[0,a+Math.PI*(j%4===0),0],sw:[p.f.R.x*0.00042,p.f.R.z*0.00042,p.y,j*1.3]}); }); }
   // — 6: the castle, dribbled out of wet sand, black against the red, its windows lit; it stands where the road is looking —
-  { const cx=612, cz=78, y=Math.max(F.SEA-1,F.footAt(cx,cz,40)-3), a=Math.atan2(292-cx,-392-cz), M=new T.Matrix4().makeRotationY(a).setPosition(cx,y,cz); B.F=M; const C=0x14060a, Y=0xffc21a, win=(x,h,z,w)=>{ const S=stRR(x-w/2,h,x+w/2,h+w*1.9,w*0.49); B.cut(S,z,1.6,Y,{seg:4,line:0,fx:1}); };
-    for(const [x,z,r,h] of [[0,0,46,262],[-62,16,34,196],[60,20,36,212],[-112,34,26,140],[108,38,27,150],[-30,44,22,124],[34,46,22,132]]){ B.put(stDribble(1,R),x,0,z,{s:[r,h,r],c:C}); for(let k=0;k<3;k++) if(h>130 || k<2) win(x+(k%2 ? 4 : -4),h*(0.16+0.17*k),z+r*(1.12-0.30*k),r*(0.26-0.04*k)); }
-    B.cut(stRR(-120,-10,120,44,8),30,14,C,{seg:3}); B.cut(stRR(-11,-10,11,32,10.9),44.4,1.8,Y,{seg:6,line:0,fx:1}); for(let k=0;k<9;k++) B.box(-112+k*28,47,37,13,10,13,C); B.F=null; }
+  { const cx=612, cz=78, y=Math.max(F.SEA-1,F.footAt(cx,cz,40)-3), a=Math.atan2(292-cx,-392-cz), M=new T.Matrix4().makeRotationY(a).setPosition(cx,y,cz); go(0.7); B.F=M; const C=0x14060a, Y=0xffc21a, win=(x,h,z,w)=>{ const S=stRR(x-w/2,h,x+w/2,h+w*1.9,w*0.49); B.cut(S,z,1.6,Y,{seg:4,line:0,fx:2}); };
+    for(const [x,z,r,h] of [[0,0,46,262],[-62,16,34,196],[60,20,36,212],[-112,34,26,140],[108,38,27,150],[-30,44,22,124],[34,46,22,132]]){ B.put(stDribble(1,R),x,0,z,{s:[r,h,r],c:C}); for(let k=0;k<3;k++) if(h>130 || k<2) win(x+(k%2 ? 4 : -4),h*(0.16+0.17*k),z+r*(1.12-0.30*k),r*(0.36-0.05*k)); }
+    B.cut(stRR(-120,-10,120,44,8),30,14,C,{seg:3}); B.cut(stRR(-11,-10,11,32,10.9),44.4,1.8,Y,{seg:6,line:0,fx:2}); for(let k=0;k<9;k++) B.box(-112+k*28,47,37,13,10,13,C); B.F=null; }
   // — 7: the wall of televisions, dead ahead down the last long dive; and sets left about on the sand —
-  { const M=new T.Matrix4().makeRotationY(Math.PI+0.16).setPosition(1172,Math.max(F.SEA,F.footAt(1172,930,30))-3,930), y0=18; B.F=Pr.F=M; const cw=62, ch=46, c0=[0x0b080d,0x2a2440,0x0b080d,0x2a2440];
-    B.box(0,y0/2,0,4*cw+8,y0,26,0x1d0a66); for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const i=(2-r)*4+c, x=(c-1.5)*cw, y=y0+r*ch, ry=0; if(i<8) stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],0x5a7cff,K,stNum(i+1),10+i,ry); else stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],[0xff1fa0,0xffd60a,0x16d35a,0x18d2f5][c],K,stPic(c),0,ry); }
+  { const M=new T.Matrix4().makeRotationY(Math.PI+0.16).setPosition(1172,Math.max(F.SEA,F.footAt(1172,930,30))-3,930), y0=18; go(0.9); B.F=Pr.F=M; const cw=62, ch=46, c0=[0x0b080d,0x2a2440,0x0b080d,0x2a2440];
+    B.box(0,y0/2,0,4*cw+8,y0,26,0x1d0a66); for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const i=(2-r)*4+c, x=(c-1.5)*cw, y=y0+r*ch, ry=0; if(i<8) stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],0x5a7cff,K,stNum(i+1),10+i,ry); else stSetSmall(B,Pr,x,y,0,cw-3,ch-2,c0[(r+c)%4],[0xff1fa0,0xffd60a,0x16d35a,0x18d2f5][c],K,stPic(c),20+c,ry); }
     B.bar([-40,y0+3*ch,0],[-86,y0+3*ch+62,0],3,K); B.bar([-40,y0+3*ch,0],[6,y0+3*ch+62,0],3,K); B.box(66,y0+3*ch+7,0,58,17,14,0xff1e28,{fx:1}); Pr.quad(66,y0+3*ch+7,7.4,50,13,stUV(4,680,376,88),0xff1e28,W,1); B.F=Pr.F=null; }
-  [[0.803,-64,1.2,1],[0.815,92,1.0,2],[0.826,-66,1.0,3],[0.838,-62,1.3,0],[0.848,-68,0.9,2],[0.868,-62,1.1,1]].forEach(([u,lat,k,g],j)=>on(at(u,lat,36*k),p=>{ let y=0; const n=2+(j%2); for(let i=0;i<n || y<p.dn+44;i++){ const w=(66-9*Math.min(i,3))*k, h=(50-7*Math.min(i,3))*k, q=(i*3+j)%6; stSetSmall(B,Pr,(i%2 ? 5 : -4)*k,y,0,w,h,[0xffd60a,0xff1fa0,W,0xf0142e,0x16d35a,0x0b080d][q],BAR[(q*2+j+3)%7],K,stPic((g+i)%4),0,(i%2 ? -0.18 : 0.14)+(lat<0 ? 1 : -1)*p.f.sg*-0.25); y+=h; if(i>5) break; } }));
+  [[0.803,-64,1.2,1],[0.815,92,1.0,2],[0.826,-66,1.0,3],[0.838,-62,1.3,0],[0.848,-68,0.9,2],[0.868,-62,1.1,1]].forEach(([u,lat,k,g],j)=>on(at(u,lat,36*k),p=>{ let y=0; const n=2+(j%2); for(let i=0;i<n || y<p.dn+44;i++){ const w=(66-9*Math.min(i,3))*k, h=(50-7*Math.min(i,3))*k, q=(i*3+j)%6; stSetSmall(B,Pr,(i%2 ? 5 : -4)*k,y,0,w,h,[0xffd60a,0xff1fa0,W,0xf0142e,0x16d35a,0x0b080d][q],BAR[(q*2+j+3)%7],K,stPic((g+i)%4),20+(q*2+j)%6,(i%2 ? -0.18 : 0.14)+(lat<0 ? 1 : -1)*p.f.sg*-0.25); y+=h; if(i>5) break; } }));
   // — the sets over the road, their glass, and the card —
-  const cut=P.cut; for(let i=2;i<ST.CUT.length;i++) cut[i]=stCabinet(B,Pr,i,inS);
+  const cut=P.cut; for(let i=2;i<ST.CUT.length;i++){ go(ST.CUT[i].u); cut[i]=stCabinet(B,Pr,i,inS); }
   { const i1=tun[0][1], f=stFrame(i1/N,inS), cx=-f.sg*2; cut[1]={ P:new T.Vector3(cx,22,0).applyMatrix4(f.m), N:f.t, S:new T.Vector4(45,45,45,1), f, cx, i:1 }; }
-  const G=B.geo(true), fill=new T.Mesh(G,stFillMat()), line=new T.Mesh(G,stLineMat()), ink=new T.Mesh(I.geo(false),stInkMat()); fill.name='stFill'; line.name='stLine'; ink.name='stInk'; for(const o of [fill,line,ink]){ o.frustumCulled=false; trackGroup.add(o); }
+  { const fm=stFillMat(), lm=stLineMat(), im=stInkMat(), add=(g,m,nm)=>{ g.boundingSphere.radius+=12; const o=new T.Mesh(g,m); o.name=nm; trackGroup.add(o); }; BG.forEach((b,i)=>{ if(b.P.length){ const g=b.geo(true); add(g,fm,'stFill'+i); add(g,lm,'stLine'+i); } if(IG[i].P.length) add(IG[i].geo(false),im,'stInk'+i); }); }
   { const o=Pr.mesh(); o.frustumCulled=false; trackGroup.add(o); } trackGroup.add(stGlass(cut.slice(2)));
   // — and birds: two skeins and a loose flock, gulls by day, bats for the late film —
   { const GL=[]; let cx=0, cz=0; for(const s of SAMP){ cx+=s.p.x/N; cz+=s.p.z/N; } for(const [rr,hh,w,a0] of [[760,150,0.020,0.4],[560,190,0.016,3.3]]) for(let k=0;k<9;k++){ const q=Math.ceil(k/2), sd=k%2 ? 1 : -1, r=rr+(k ? sd*q*14 : 0), a=a0-q*18/rr; GL.push({cx,cz,a,r,w,ph:0,x:cx+Math.cos(a)*r,y:hh+R()*4,z:cz+Math.sin(a)*r,s:22,ry:-a,rz:sd*0.05,c:TC_INK}); }
@@ -58034,7 +58036,7 @@ function stTick(P, t){
     const a=cu(g+1), b=cu(g); U.uQaP.value.copy(a.P); U.uQaN.value.copy(a.N); U.uQaS.value.copy(a.S); U.uQbP.value.copy(b.P); U.uQbN.value.copy(b.N).negate(); U.uQbS.value.copy(b.S); U.uLive.value.set(a.i,b.i); }
   U.uPx.value=0.9*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
   // the record: the lamps burn on the one and on the snare's four, the big birds step a side to every beat
-  { const b=beatOf(t), x=(b.beats||0)+(b.k||0), bar=((x%4)+4)%4, hit=(a,w)=>bar>=a ? w*Math.exp(-(bar-a)*3.4) : 0; U.uBt.value.set(still ? 0.55 : Math.min(1,0.12+Math.max(hit(0,1),hit(3,0.85),0.9*Math.exp(-(bar+1)*3.4))),still ? 1.2 : bar,still ? 0 : x*Math.PI*0.5,x); }
+  { const b=beatOf(t), x=(b.beats||0)+(b.k||0), bar=((x%4)+4)%4, hit=(a,w)=>bar>=a ? w*Math.exp(-(bar-a)*3.4) : 0; U.uBt.value.set(still ? 0.55 : Math.min(1,0.12+Math.max(hit(0,1),hit(3,0.85),0.9*Math.exp(-(bar+1)*3.4))),still ? 1.2 : bar,still ? 0 : x*Math.PI*0.5,still ? 0 : x); }
   // the light on the racers is the channel's they are in
   { let q=g; if(me && !free) q=lap*n+k; const c=ch(q), z=nt(q), L=P.lit||(P.lit={k:null,a:new T.Color(),r:new T.Color(),z:0}), C0=ST.CH[c], dt=Math.max(0,Math.min(0.1,t-(P.lt==null ? t : P.lt))), f=L.k==null || SIM.warped ? 1 : 1-Math.exp(-dt*9); L.k=q; const co=(h,o)=>{ o.setHex(h); return o; };
     L.a.lerp(co(stMix(0xffffff,C0.s0,0.30),_stC),f); L.r.lerp(co(C0.neon,_stC),f); L.z+=(z-L.z)*f;
