@@ -99653,13 +99653,13 @@ const vlbDome=(az, v, off, out)=>{ const r=vlbRim(Math.abs(az)), el=r+(Math.PI/2
 const VLB_APEX=HEAD_CY+HEAD_RY+VLB_LIFT+0.42;
 function vlbHelmGeo(){ return tonyKeep('vlbHelm', ()=>{
   const M=vlbMaker(), lea=dbLin('#5c2f1c'), brass=dbLin('#e8b64a'), hi=dbLin('#ffe08a'), dark=dbLin('#b57a3e'), PI=Math.PI, ref=[0,HEAD_CY,0], id=null;
-  const dome=vlbGrid(40,10,(u,v,o)=>vlbDome((u*2-1)*PI, v, 0.42, o), ref, true); M.add(dome, id, lea, 0);
+  const dome=vlbGrid(38,9,(u,v,o)=>vlbDome((u*2-1)*PI, v, 0.42, o), ref, true); M.add(dome, id, lea, 0);
   M.ink(vlbGrid(40,9,(u,v,o)=>vlbDome((u*2-1)*PI, v, 0.3+0.32*Math.min(1,v*7), o), ref, true), id, 0.24);
   const lay=(g,c,k)=>M.add(g, id, c, k);
   // a band: its section (across, height) swept along a line of the dome
   const SEC=[[-1,-0.5],[-1,0.55],[-0.8,0.95],[0,1.1],[0.8,0.95],[1,0.55],[1,-0.5]], COMB=[[-1,-0.5],[-1,0.5],[-0.72,0.8],[-0.3,0.95],[-0.2,2.7],[0,3.05],[0.2,2.7],[0.3,0.95],[0.72,0.8],[1,0.5],[1,-0.5]];
   const sec=(S,v)=>{ const q=v*(S.length-1), i=Math.min(S.length-2,Math.floor(q)), f=q-i; return [S[i][0]+(S[i+1][0]-S[i][0])*f, S[i][1]+(S[i+1][1]-S[i][1])*f]; };
-  const brow=(S,w,h,v0,o2)=>vlbGrid(o2||44,S.length-1,(u,v,o)=>{ const s=sec(S,v); vlbDome((u*2-1)*PI, v0+s[0]*w, 0.42+s[1]*h, o); }, ref, true);
+  const brow=(S,w,h,v0,o2)=>vlbGrid(o2||38,S.length-1,(u,v,o)=>{ const s=sec(S,v); vlbDome((u*2-1)*PI, v0+s[0]*w, 0.42+s[1]*h, o); }, ref, true);
   lay(brow(SEC,0.095,0.2,0.055), brass, 1);
   const over=(S,w,h,side)=>vlbGrid(side?22:30,S.length-1,(u,v,o)=>{ const s=sec(S,v), a0=side?vlbRim(PI/2)+0.1:vlbRim(0)+0.12, a1=side?PI-a0:PI-vlbRim(PI)-0.1, b=a0+(a1-a0)*u, tp=side?1:1-0.35*Math.abs(u*2-1);
     if(side) vlbOut(Math.cos(b), Math.sin(b), -0.1+s[0]*w*0.8, 0.42+s[1]*h, o); else vlbOut(s[0]*w*tp, Math.sin(b), Math.cos(b), 0.42+s[1]*h*(s[1]>1.5?tp:1), o); }, ref);
@@ -99667,7 +99667,7 @@ function vlbHelmGeo(){ return tonyKeep('vlbHelm', ()=>{
   // the goggles' strap, right round, and its buckle at the back
   const STR=[[-1,-0.5],[-0.9,0.55],[0.9,0.55],[1,-0.5]]; lay(vlbGrid(40,3,(u,v,o)=>{ const s=sec(STR,v), az=(u*2-1)*PI, aa=Math.abs(az); vlbDome(az, 0.36+0.06*Math.cos(az)+s[0]*0.07, 0.42+s[1]*0.2, o); }, ref, true), dark, 0);
   { const p=vlbDome(PI,0.3,0.66,new T.Vector3()), q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1), new T.Vector3(0,0.62,-0.78).normalize()), f=new T.TorusGeometry(0.52,0.13,6,4); f.rotateZ(PI/4); f.scale(1.15,0.95,1.2); f.computeVertexNormals(); M.add(f, new T.Matrix4().compose(p,q,new T.Vector3(1,1,1)), hi, 1); }
-  const riv=new T.SphereGeometry(0.15,7,5), p=new T.Vector3(); for(let k=0;k<14;k++){ vlbDome((k+0.5)/14*2*PI-PI, 0.055, 0.62, p); M.add(riv, new T.Matrix4().makeTranslation(p.x,p.y,p.z), hi, 1); }
+  const riv=new T.SphereGeometry(0.15,6,4), p=new T.Vector3(); for(let k=0;k<14;k++){ vlbDome((k+0.5)/14*2*PI-PI, 0.055, 0.62, p); M.add(riv, new T.Matrix4().makeTranslation(p.x,p.y,p.z), hi, 1); }
   return M.done(); }); }
 // the point on the crown, and the valve in it (the kit's hair, on the tuft's spring: it rattles with the beat)
 function vlbValve(col){ const y=VLB_APEX+0.45, L=[]; for(const [r,h] of [[0.95,-0.62],[0.86,-0.4],[0.62,-0.2],[0.5,-0.02],[0.62,0.1],[0.6,0.26],[0.4,0.4],[0.24,0.72],[0.1,1.12],[0.0,1.24]]) L.push(new T.Vector2(Math.max(r,0.001),h));
@@ -99678,7 +99678,7 @@ function vlbValvePaint(geo){ const c=geo.attributes.color, p=geo.attributes.posi
 const VLB_ROOT=[1.85,0.05,3.0];
 function vlbBeardGeo(){ return tonyKeep('vlbBeard', ()=>{
   const M=vlbMaker(), dk=dbLin('#a8611a'), md=dbLin('#f0b23a'), lt=dbLin('#ffd968'), brass=dbLin('#e8b64a'), V=T.Vector3, ref=new V();
-  const lock=(pts, rad, t0, N, g0)=>{ const cv=new T.CatmullRomCurve3(pts), S=N||16, R=10, g=taperTube(cv, S, R, rad); g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, c=new V(), o=new V(), q=new V();
+  const lock=(pts, rad, t0, N, g0)=>{ const cv=new T.CatmullRomCurve3(pts), S=N||16, R=9, g=taperTube(cv, S, R, rad); g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, c=new V(), o=new V(), q=new V();
     // welded along its seam, and how far inside each point lies (what faces the skull, or a neighbour, is lit from within)
     for(let i=0;i<=S;i++){ const a=i*(R+1), b=a+R; q.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize(); n.setXYZ(a,q.x,q.y,q.z); n.setXYZ(b,q.x,q.y,q.z); }
     const at=i=>Math.floor(i/(R+1))/S, inner=i=>{ cv.getPointAt(at(i),c); q.fromBufferAttribute(p,i).sub(c).normalize(); o.copy(c).sub(ref.set(0,HEAD_CY,0)); o.normalize(); return 0.5-0.62*q.dot(o); };
@@ -99832,7 +99832,7 @@ function vlbDress(g, K, X){
   if(ud.glow) ud.glow.material.color.multiplyScalar(0.7);
   S.BU.uInk.value=dbLin('#3a2210');
   // the ink round the head was drawn with twenty corners: his is drawn round
-  if(ud.flow && ud.flow.hol){ const F=ud.flow, SY=HEAD_RY/HEAD_RX, SZ=HEAD_RZ/HEAD_RX, N=52, p=[], ix=[], H=F.hz.filter(h=>h[1]!==2); let m=0;
+  if(ud.flow && ud.flow.hol){ const F=ud.flow, SY=HEAD_RY/HEAD_RX, SZ=HEAD_RZ/HEAD_RX, N=44, p=[], ix=[], H=F.hz.filter(h=>h[1]!==2); let m=0;
     for(const [z] of H){ const R=flowR(z,F.K), e=0.02, A=flowR(z+e,F.K), B=flowR(z-e,F.K), dx=(A[0]-B[0])/(2*e), dy=(A[1]-B[1])/(2*e); m++;
       for(let j=0;j<N;j++){ const th=j/N*Math.PI*2, c=Math.cos(th), s=Math.sin(th); let x, y, w; if(z>=0){ const q=Math.sqrt(Math.max(0,1-z*z/(HEAD_RZ*HEAD_RZ))); x=q*c/HEAD_RX; y=q*s/HEAD_RY; w=z/(HEAD_RZ*HEAD_RZ); } else { x=R[1]*c; y=R[0]*s; w=-(R[0]*dy*s*s+R[1]*dx*c*c); }
         const l=FLOW.OW/(Math.hypot(x,y,w)||1); p.push(R[0]*c+x*l, (R[1]*s+y*l)/SY, (z+w*l)/SZ); } }
