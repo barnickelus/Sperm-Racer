@@ -22,7 +22,8 @@
       if(UMB_KINDS.has(r.kind) && !r.say && (r.where==='bw'||r.where==='rail'||r.where==='pier'||r.where==='town') && r.pose<=1 && mh(r,42)<sh){ r.umb=1; n++; } }
     TOWN.stat.umb=n; }
   // ---- the pictures' own numbers for one person: the pose, the shadow's size ----
-  function townPose(r, p){ r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
+  const roomLift=(r, dy)=>{ r.y+=dy; for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]) if(g){ const A=g.getAttribute('aPose'); A.array[i*4+3]=r.y; A.needsUpdate=true; } };   // (up out of a canvas chair, and down into it again)
+  function townPose(r, p){ if(r.deck && (p===2)!==(r.pose===2)) roomLift(r, p===2 ? 5.6 : -5.6); r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
     if(r.gA){ const A=r.gA.getAttribute('aMove'); A.array[r.gi*4+3]=p+f; A.needsUpdate=true; }
     if(r.sA){ const A=r.sA.getAttribute('aMove'); A.array[r.si*4+3]=p; A.needsUpdate=true; } }
   function townShade(r, on){ if(r.sA){ const A=r.sA.getAttribute('aSk'); A.array[r.si*4+3]=on ? r.sc : 0; A.needsUpdate=true; } }
