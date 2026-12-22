@@ -36,7 +36,7 @@
   const ERA=()=>Y89()?'89':TODAY()?'nw':Y29()?'29':'27';   // (1929 says 1927's lines too, all but the summer's: 'su')
 
   // a number of the person's own, 0..1, for the k-th thing drawn about them
-  function mh(r, k){ const v=Math.sin(r.ph*(127.1+k*31.7)+r.x*0.01731+r.z*0.02719+r.y*0.0131+(r.off?r.off[1]:0)*0.37+k*7.13)*43758.5453; return v-Math.floor(v); }
+  function mh(r, k){ const h=r.h0, v=Math.sin(r.ph*(127.1+k*31.7)+(h?h[0]:r.x)*0.01731+(h?h[1]:r.z)*0.02719+(h?h[3]:r.y)*0.0131+(h?h[2]:r.off?r.off[1]:0)*0.37+k*7.13)*43758.5453; return v-Math.floor(v); }
   function byShare(sh, u){ let t=0; for(const s of sh) t+=s; let v=u*t; for(let i=0;i<sh.length;i++){ v-=sh[i]; if(v<=0) return i; } return sh.length-1; }
   const MBTI_SH=MBTI_PCT.map(a=>a[1]);
   let _mindId=0;
@@ -56,7 +56,8 @@
     scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35} };   // (16: knocked by a bird: g_slap)
   const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
-  function mindPath(x, z, tx, tz){ const k0=groundKind(x,z), g0=groundAt(x,z);
+  function mindPath(x, z, tx, tz){ const k0=groundKind(x,z), g0=groundAt(x,z), l=Math.hypot(tx-x,tz-z);
+    if(roomFor(x,z,3)) for(let d=4;d<=l+3;d+=4) if(!roomFor(x+(tx-x)*d/l, z+(tz-z)*d/l, 3)) return false;   // (nor through a bench: g_room.js)
     for(const f of [0.35, 0.7, 1]){ const px=x+(tx-x)*f, pz=z+(tz-z)*f; if(groundKind(px,pz)!==k0 || Math.abs(groundAt(px,pz)-g0)>=6) return false; } return true; }
   function mindPut(q){ const a=q.act;
     for(const [g,i] of [[q.gA,q.gi],[q.sA,q.si]]){ if(!g) continue; const A=g.getAttribute('aAct'), M=g.getAttribute('aAim');

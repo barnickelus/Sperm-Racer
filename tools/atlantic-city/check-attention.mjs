@@ -12,7 +12,7 @@ function part(name,start,end){
 }
 const camera=new T.PerspectiveCamera(64,1.6,1,4000);
 const setup=[
-  read('../../index.html').match(/function bwRnd\(seed\).*$/m)[0],
+  read('../../atlantic-city.html').match(/function bwRnd\(seed\).*$/m)[0],
   part('a_head','const MAP=',"// ---------- the world's own"),
   part('a_head','const NOW=', 'const eraYear='),
   part('a_head','function onPier','function baseAt'),

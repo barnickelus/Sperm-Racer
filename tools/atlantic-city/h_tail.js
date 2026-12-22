@@ -17,10 +17,11 @@
   #acw .clock i{display:block;font:italic 600 12px/1.15 "Bodoni Moda",serif;color:#5a4a3a;margin-top:3px;text-align:right;white-space:nowrap;}
   #acw .haul{grid-area:haul;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:#f3e3c0;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;transition:transform .18s;}
   #acw .haul.pop{transform:scale(1.18) rotate(-2deg);}
-  #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(400px,92vw);display:none;align-items:center;gap:8px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
+  #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(420px,92vw);display:none;align-items:center;gap:10px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
   #acw .job.on{display:flex;}
-  #acw .job i{flex:none;width:22px;height:22px;border-radius:50%;background:#d6452f;border:2px solid #141016;display:flex;align-items:center;justify-content:center;transition:transform .15s linear;}
-  #acw .job i:before{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #f6eee0;margin-top:-2px;}
+  #acw .job i{flex:none;width:40px;height:40px;}
+  #acw .job svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .15s linear;}   /* (an arrow with a head and a tail: he could not tell which corner of a triangle was the point) */
+  #acw .job small{display:block;margin-top:1px;font:700 12.5px/1.2 "Bodoni Moda",serif;color:#ffcf6b;} #acw .job small:empty{display:none;}
   #acw .journal .fam{margin:0 0 10px;padding:7px 9px;background:#2c3a6b;color:#f6eee0;border-radius:8px;}
   #acw .journal .fam b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#f0c050;}
   #acw .journal .fam p{margin:3px 0 0;font:italic 400 13.5px/1.35 "Bodoni Moda",serif;}
@@ -70,7 +71,7 @@
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
   @media (max-width:760px), (max-height:520px){ #acw .top{left:8px;right:8px;top:8px;gap:6px 8px;} #acw .plate{padding:4px 10px 5px;} #acw .plate b{font-size:15px;} #acw .plate i{font-size:11.5px;}
-    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:19px;height:19px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
+    #acw .who{font-size:12.5px;padding:2px 8px;} #acw .clock, #acw .haul{font-size:13px;padding:3px 8px;} #acw .job{font-size:12.5px;padding:3px 9px 3px 5px;} #acw .job i{width:34px;height:34px;} #acw .job small{font-size:11.5px;} #acw .btns{gap:5px;} #acw button{padding:6px 10px;font-size:12.5px;min-height:34px;box-shadow:2px 2px 0 #141016;} }
   @media (max-width:560px) and (orientation:portrait){ #acw .top{grid-template-areas:"btns btns btns" "plate . clock" "who . haul" ". . acct" "job job job";} #acw .job{justify-self:center;} #acw .btns{justify-content:center;}
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
@@ -79,7 +80,7 @@
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, these days</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
-      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
+      <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="15.5" fill="#d6452f" stroke="#141016" stroke-width="2"/><path d="M0 -19.5L11 -4.5H4.2V12.5L0 9.5L-4.2 12.5V-4.5H-11Z" fill="#fff6e2" stroke="#141016" stroke-width="2" stroke-linejoin="round"/></svg></i><div><span></span><small></small></div></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
       <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
       <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City</b><i>Tony and Vinny are on their way...</i></div>`;
@@ -187,6 +188,7 @@
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(Y29()) build29(); else if(TODAY()) buildWinter();
+    roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
@@ -254,7 +256,7 @@
     if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
-    if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
