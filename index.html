@@ -100533,11 +100533,11 @@ NEO_HEAVY.desiJr=2;
 /* ============== RAVI CHANDRA JR., SECOND CUT ============== *
  * One idea: the leading man, for whom a wind machine is always on. All his gags are the first cut's (rvjTick runs them); what is new is
  * what they are played in:
- *   QUIFF   seven big sculpted locks that all go one way: up off the brow, over, and away behind him in points. One swoosh, blue-black
+ *   QUIFF   eight big sculpted locks that all go one way: up off the brow, over, and away behind him in points. One swoosh, blue-black
  *           and glossy, a rim of warm light along its edge, and a wave going through it slowly, however fast he is going (the wind
  *           machine). A hit still flattens it over his eyes and the comb still brings it back.
  *   COAT    a peacock's: nine feathers of silk down his back, embroidered in gold, an eye in each, set with little round mirrors. It
- *           lies along his back as a short coat, and it OPENS, up and out behind his head, a feather after the next: ON the downbeat of
+ *           lies back over his tail as a train, and it OPENS, up and out behind his head, a feather after the next: ON the downbeat of
  *           his record's choruses (RV2_OPEN), at the hold of every hair flip, for a look back, and through a win. On every beat some of
  *           the mirrors catch the light, like the cameras at a premiere.
  *   SCARF   rani pink silk with a gold border, two ends of it streaming out behind him in the same slow wind.
@@ -100558,9 +100558,10 @@ const RV2_LOCKS=[
   [[[0.25,5.5,4.05],[0.3,7.1,4.4],[1.75,8.85,3.1],[3.7,8.6,0.7],[6.0,9.6,-1.5]], 1.24, [[0.4,6.0,-1.9],[0.5,6.6,1.2],[0.5,5.7,4.2],[0.3,3.5,5.4]]],
   [[[1.25,5.3,3.85],[1.6,6.5,4.0],[2.95,7.5,2.8],[4.4,7.1,0.7],[6.0,7.7,-1.2]], 1.0, [[1.4,5.9,-1.8],[1.6,6.3,1.0],[1.6,5.4,3.7],[1.4,3.8,4.8]]],
   [[[2.3,4.6,3.0],[2.8,5.85,2.7],[3.25,6.5,0.5],[2.95,6.3,-2.1],[2.8,6.8,-4.6]], 0.84, [[2.3,5.3,-1.6],[2.6,5.6,0.8],[2.7,5.0,2.8],[2.5,4.2,3.9]]],
-  [[[0.2,5.9,0.4],[0.3,6.9,-0.8],[0.6,7.1,-2.6],[0.8,6.5,-4.2],[0.9,6.9,-6.0]], 1.25, [[0.2,5.8,-0.6],[0.2,6.2,-1.8],[0.3,5.6,-3.2],[0.4,5.2,-4.4]]] ];
+  [[[0.2,5.9,0.4],[0.3,6.9,-0.8],[0.6,7.1,-2.4],[0.8,6.9,-3.9],[1.0,7.5,-5.4]], 1.2, [[0.2,5.8,-0.6],[0.2,6.2,-1.8],[0.3,5.6,-3.2],[0.4,5.2,-4.4]]],
+  [[[0.1,5.3,3.5],[0.3,7.0,3.0],[1.0,7.9,0.6],[1.9,7.6,-2.0],[3.0,8.4,-4.6]], 1.75, [[0.0,5.6,-2.2],[0.0,6.0,0.2],[0.0,5.6,2.6],[0.0,4.6,4.2]]] ];   // (the last: the body of the wave, under and between the others)
 function rv2QuiffGeo(){ return tonyKeep('rv2Quiff', ()=>{
-  const V=T.Vector3, S=20, R=10, P=[], N=[], U=[], W=[], MP=[], MN=[], K=[], I=[];
+  const V=T.Vector3, S=20, R=13, P=[], N=[], U=[], W=[], MP=[], MN=[], K=[], I=[];
   RV2_LOCKS.forEach(([pts,r,ms],k)=>{ const rf=u=>r*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(0.05+0.95*u,0.78))),0.82)+0.02, A=[pts,ms].map((a,j)=>{ const g=taperTube(new T.CatmullRomCurve3(a.map(p=>new V(...p))), S, R, j ? u=>0.82*rf(u) : rf); g.computeVertexNormals(); const n=g.attributes.normal, q=new V();
       for(let i=0;i<=S;i++){ const a0=i*(R+1), b=a0+R; q.set(n.getX(a0)+n.getX(b),n.getY(a0)+n.getY(b),n.getZ(a0)+n.getZ(b)).normalize(); n.setXYZ(a0,q.x,q.y,q.z); n.setXYZ(b,q.x,q.y,q.z); } return g; });
     const v0=P.length/3, p=A[0].attributes.position, n=A[0].attributes.normal, mp=A[1].attributes.position, mn=A[1].attributes.normal;
@@ -100583,12 +100584,12 @@ void main(){
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
-/* THE COAT. Built twice, closed along his back and open behind his head, and the shader goes between (uOp), the middle feather first. In
+/* THE COAT. Built twice, as a train laid back over his tail, and open behind his head, and the shader goes between (uOp), the middle feather first. In
    the frame of the group that rides his spine at RV2_COAT.z. Its uv: across the nine feathers, and out along them. */
 const RV2_COAT={ z:-5.0, N:9 };
 function rv2CoatGeo(FK){ return tonyKeep('rv2Coat', ()=>{
   const V=T.Vector3, NF=RV2_COAT.N, NU=NF*6, NV=9, v=new V(), P=[[],[]], uv=[], ix=[], ed=a=>{ const s=((a*0.5+0.5)*NF)%1*2-1, q=Math.abs(a)>0.9999?1:Math.abs(s); return 1-0.15*Math.pow(q,2.4); };
-  const shut=(a,r)=>{ const e=1+(ed(a)-1)*r*r, zz=-0.2-5.3*r*e, R=flowR(RV2_COAT.z+zz,FK), ph=a*(1.5-0.12*r), pl=0.3+1.3*r*r+0.1*Math.cos(a*Math.PI*NF)*r; return v.set((R[0]+pl)*Math.sin(ph), (R[1]+pl)*Math.cos(ph), zz); };
+  const shut=(a,r)=>{ const e=1+(ed(a)-1)*r*r, ph=a*0.86, R=0.5+5.2*r*e, x=R*Math.sin(ph), b=R*Math.cos(ph); return v.set(x, 1.62-0.15*b-0.055*x*x+0.1*Math.cos(a*Math.PI*NF)*r, -0.1-b); };   // a train, laid back over the tail and falling away at the sides
   const open=(a,r)=>{ const e=1+(ed(a)-1)*r*r, ph=a*1.6, R=1.0+6.4*r*e*(1-0.08*a*a); return v.set(R*Math.sin(ph), R*Math.cos(ph)*0.96+0.1, -1.2-0.5*r+0.16*Math.cos(a*Math.PI*NF)*r); };
   for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const a=i/NU*2-1, r=j/NV; shut(a,r); P[0].push(v.x,v.y,v.z); open(a,r); P[1].push(v.x,v.y,v.z); uv.push(i/NU,r); }
   for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i; ix.push(a,a+1,a+NU+1, a+1,a+NU+2,a+NU+1); }
@@ -100646,7 +100647,7 @@ const RV2_SCARF_FS=DB_GLSL_L+`uniform vec3 uInk; varying vec3 vNv, vV; varying v
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.02, fw=fwidth(d)*0.7+1e-4, lit=smoothstep(-fw,fw,d), hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4;
   vec3 c=mix(${tonyV3('#a80f5c')},${tonyV3('#f2307f')},lit); c=mix(c, ${tonyV3('#ffa3cb')}, 0.75*smoothstep(0.93-hw,0.93+hw,hs));
-  float ax=abs(vU.x), aw=fwidth(vU.x)*0.75+1e-4, end=-vU.y, ew=fwidth(vU.y)*0.75+1e-4; float g=max(1.0-smoothstep(0.16-aw,0.16+aw,abs(ax-0.76)*1.5), 1.0-smoothstep(0.3-ew,0.3+ew,abs(end-0.55)));
+  float ax=abs(vU.x), aw=fwidth(vU.x)*0.75+1e-4, end=-vU.y, ew=fwidth(vU.y)*0.75+1e-4; float g=max(1.0-smoothstep(0.16-aw,0.16+aw,abs(ax-0.76)*1.5), 1.0-smoothstep(0.3-ew,0.3+ew,abs(end-0.5)*1.5));
   c=mix(c, mix(${tonyV3('#b0741c')},${tonyV3('#ffd04e')},lit), g); c=mix(c, uInk, max(smoothstep(0.9-aw,0.9+aw,ax), 1.0-smoothstep(0.1-ew,0.1+ew,end)));
   gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
@@ -100706,16 +100707,16 @@ function rv2Tick(o, R, now, dt, S, C, q){
   /* ---- THE COAT OPENS. t: seconds from the downbeat it is on. Wide at 0, thrown there in a sixth of a second (it never opens past that), held, and let down.
      The quiff dips before it and is flung back with it. */
   const sc=P ? G.sc : vlbSchedule(G, now, 'heroShot', RV2_OPEN, null, RV2_BIG), nw=now+0.017; let up=0, dip=0, fling=0;
-  if(!P && !win && !lost && !q.idle && !q.spin && !D.out && racing && !(q.lk && q.lk.g && q.lk.g.ov && Math.abs(S.phi||0)>0.4)) for(let i=0;i<sc.n;i++){ const t=nw-sc.t[i], big=sc.k[i]===2, h=big?1.5:0.75; if(t<-0.8 || t>h+0.8) continue;
+  if(!P && !win && !lost && !q.idle && !q.spin && !D.out && racing && !(q.lk && q.lk.g && q.lk.g.ov && Math.abs(S.phi||0)>0.4)) for(let i=0;i<sc.n;i++){ const t=nw-sc.t[i], big=sc.k[i]===2, h=big?1.05:0.6; if(t<-0.8 || t>h+0.8) continue;
     up=Math.max(up, t<-0.17 ? 0 : t<0 ? Math.pow((t+0.17)/0.17,2) : t<h ? 1-0.05*ease(t/h) : 0.95*(1-ease((t-h)/0.7))); dip=Math.max(dip, t<0 ? ease((t+0.7)/0.45)*(1-ease((t+0.17)/0.17)) : 0); fling=Math.max(fling, t<-0.17 ? 0 : t<0 ? Math.pow((t+0.17)/0.17,2) : Math.exp(-t*2.6)); }
   G.up=up;
   // the rest of the time: the hold of a hair flip, a look back, a win (it breathes with the beat); folded for a boost; ruffled by a hit
   const fu=D.flipB!=null ? x-D.flipB : -9, look=!P && q.lk && q.lk.g && q.lk.g.ov ? ldClamp((Math.abs(S.phi||0)-0.35)/0.6,0,1) : 0, flipH=fu>=0.55 && fu<2.5 && !boost ? 1 : 0;
-  const hT=P ? (cur==='flip'||cur==='win'||cur==='open'||cur==='dance' ? 1 : cur==='back' ? 0.9 : cur==='pass' ? 0.55 : 0) : lost||q.spin||D.out ? 0 : win ? 0.9+0.1*Math.exp(-C.phase*4) : boost ? 0 : Math.max(flipH, 0.9*look);
+  const hT=P ? (cur==='flip'||cur==='win'||cur==='open'||cur==='dance' ? 1 : cur==='back' ? 0.9 : cur==='pass' ? 0.55 : 0) : lost||q.spin||D.out ? 0 : win ? 0.9+0.1*Math.exp(-C.phase*4) : boost ? 0 : Math.max(flipH, 0.9*look, 0.07*Math.exp(-C.phase*4));   // (cruising, the train of it lifts a little on the beat)
   if(P){ G.hold=hT; G.holdV=0; } else dbSpring(G,'hold','holdV',hT,win||flipH?13:8,0.72,dt);
   const op=Math.max(up, ldClamp(G.hold,0,1.05)); G.OP.set(op, (0.05+0.16*sp)*(1-0.7*Math.min(1,op))+(q.spin||(!P&&now-D.pTake<1.2) ? 0.35 : 0)+(P?0:0.05), now*(5+7*sp)); G.op.position.set(0,op,0);
   // the mirrors: on every beat, some of them; all the brighter while it is open
-  G.GT.set(P ? 0.4 : (lost?0:1)*Math.exp(-C.phase*4.5)*(0.35+0.65*Math.min(1,op)+(boost?0.3:0)), P ? 3 : Math.floor(x)%97, P ? 0.5 : 0.35+0.65*Math.min(1,op));
+  G.GT.set(P ? 0.4 : (lost?0:1)*Math.exp(-C.phase*4.5)*(0.6+0.4*Math.min(1,op)+(boost?0.3:0)), P ? 3 : Math.floor(x)%97, P ? 0.5 : 0.35+0.65*Math.min(1,op));
   // ---- THE WIND MACHINE: the quiff's slow wave, whatever his speed; it dips and is flung with the coat
   if(!P){ G.wp+=dt*(1.9+0.9*sp); G.fl+=(fling-G.fl)*Math.min(1,dt*30); const wv=lost ? 0.02 : 0.085+0.05*sp+0.06*D.wind+0.05*Math.min(1,op); D.QU.uQ.value.set(D.qa+0.16*dip-0.34*G.fl, D.qy, wv*(1-ldClamp(D.mess,0,1)), G.wp); }
   else D.QU.uQ.value.set(cur==='flip'||cur==='win' ? -0.26 : cur==='lose' ? 0.12 : -0.04, 0, 0.1, 1.1);
