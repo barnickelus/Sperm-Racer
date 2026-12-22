@@ -12,7 +12,8 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Done
 - The steward asked: "Put live, then Keep enhancing and working out city details, npc prototype anatomical build and
   movements, with character voice enhancements. Work on environmental noises." The building-light fix went live first
-  (86c9efa). All of this is on the working branch and waits for his yes.
+  (86c9efa). He saw the pictures and sounds and said "Yes put on main"; this round went live on 2026-12-22 (94e1ed7, with
+  another session's racing-game previews merged in). The live page matched the build, started and spoke with no errors.
 - **People** (`e_people.js`): a walk worked out from the foot up, wrists and fingers, a back with a shape, ways of standing,
   age in the back and the step, walkers who walk round at the end of a beat (`VOICES.md`, "How the figure moves").
 - **Voices** (`voiceWay` and `voiceOver` in `g_voice_tone.js`; `ways` in `g_voice.js`): grain, husk, creak, pauses, a tune
@@ -25,7 +26,7 @@ Done
   tablet's settings: no page errors, no bad shaders.
 
 Faults found
-- **Live since 70993f7, and still live until this goes out:** the background thread that prepares lines was not sent the
+- **Live from 70993f7 until 94e1ed7:** the background thread that prepares lines was not sent the
   wider tune, the shake, the punch or the question's lift, so most players never heard them, though the steward had been
   told they were there. Now sent, and `check-voices.mjs` fails if thread and page differ.
 - Cars passed through one another, trolley poles stood in the roadway, and "A Steeple Top" could not be reached in 1927 or
@@ -41,10 +42,12 @@ Learned
 - In a vertex shader, work out only the limb the point is on.
 - A sheet made by calling the voice code on the page is not what a player hears; go through `voicePrepare`.
 - `check-*.mjs` compare with the built page: run `build.py` first or they stop with "Rebuild".
+- The live `index.html` never matches the repository's: publishing slims it (`tools/slim-page.mjs`). Compare main's copy instead.
+- Another session also pushes to main. Fetch it just before a push and merge what is new.
 
 Open
-- He has not seen or heard any of this yet, and has not said whether the lamp shadows and the building light now hold still
-  on his iPad.
+- He has not said whether the lamp shadows and the building light now hold still on his iPad, or what he thinks of the new
+  sounds and voices.
 - The noises and the voices' new ways were judged by numbers, not by ear.
 - The Don, Nicky and the other story birds have ways of their own now, but no listening sheet of them was made.
 
