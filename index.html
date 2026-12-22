@@ -48925,6 +48925,7 @@ const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: 
 const EVE_DEEP=EVE_ON && !/[?&]eve=1\b/.test(location.search);   // ...and the garden alive, and the serpent in motion (see EVE — SHE MOVES); ?eve=1 is the garden as THE ONLY WAY IS IN built it
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
 const AURORA_ON=!/[?&]aurora=0\b/.test(location.search);   // Aurora as a sewn dawn, night to morning in a lap and a last lap in full day (see AURORA — THE DAWN, SEWN); ?aurora=0 is Aurora exactly as she stands
+const PERLA_ON=!/[?&]perla=0\b/.test(location.search);   // Perla as a jewel box on a dressing table at night, her road a necklace laid out round it (see PERLA — THE JEWEL BOX); ?perla=0 is Perla exactly as she stands
 const PEN_ON=!/[?&]penelope=0\b/.test(location.search);   // Penelope as a colossal clock: six ways of telling the time, midnight at the rim to noon at the egg (see PENELOPE — THE LONG CLOCK); ?penelope=0 is Penelope exactly as she stands
 const FELICITY_ON=!/[?&]felicity=0\b/.test(location.search);   // Felicity as one great rug hung about with dyed cloth in a hot wind (see FELICITY — THE GREAT RUG); ?felicity=0 is Felicity exactly as she stands
 const LILY_ON=!/[?&]lily=0\b/.test(location.search);   // Lily as a glazed water garden, the evening poured down its sky in a lap (see LILY — EVENING IS POURED); ?lily=0 is Lily exactly as she first stood
@@ -49248,8 +49249,11 @@ const TRACKS=[
   {name:'Perla', sc:2.13, wig:0.22, laps:4, voxel:true, bead:true, key:2, tempo:186, sky:0x0a0714,
    // THE HAZE (see perlaBeams): smoke in the studio, dry ice on the board below the plinth, the lamps blooming into it.
    // The threshold stays high: the checker deck is near white, and only what is brighter than it should glow
-   lux:{bloom:1.25, thr:1.0, knee:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
+   // (PERLA_ON, the jewel box: a breath of face powder low on the velvet, and only a lamp or a stone glows: pzAirNow. Without it, as she stands.)
+   lux:PERLA_ON ? {bloom:0.6, thr:1.02, knee:0.16, vig:0.18, mist:0.34, mistH:4, mistDen:0.0012, mistAir:0.0001, mistCol:0x7a3a68, mistWisp:0.6, mistScale:0.018, mistRise:0.3, mistGlow:0.3, lit:0.2, litCol:0xffc8d8, warpCol:0xff9ac8}
+     : {bloom:1.25, thr:1.0, knee:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
         mistWisp:0.75, mistScale:0.02, mistRise:0.5, mistGlow:1.6},
+   air:PERLA_ON ? (S,X)=>pzAirNow(S,X) : undefined,
    tunnels:[[0.34,0.44]], critters:[0.6], pills:[0.2],
    ctrl:[[354,8,210],[427,20,-51],[290,36,-310],[30,50,-400],[-245,42,-320],
          [-396,28,-71],[-315,18,170],[-94,12,333],[142,8,373],[300,8,313]]},
@@ -66828,6 +66832,430 @@ function loomTick(L, t){
   }
 }
 
+/* ============== PERLA — THE JEWEL BOX ============== *
+ * Perla re-dressed, behind PERLA_ON (?perla=0 builds her exactly as she stands: BEADWORK KIT and THE BEAD BOARD below).
+ * In one sentence: dressed up after dark: a necklace laid out round a colossal dressing table, and the pack races along it, past the scent, into the jewel box and home.
+ *
+ * What she made you feel is kept: polished, spoilt, a little breathless; one light on you and velvet dark all round. What was in the way: the brightest thing in the picture was the floor, and her beads were too small to be beads.
+ *  · THE NECKLACE. One strand of great pearls runs down both sides of the road the whole way round; every eighth is a stone of the room you are in. The record's accents run along it, and the pearls jump as they pass.
+ *  · A BEAD IS PERFECTLY ROUND (pzBeadMat): each is one small square turned to the lens and shaded as a ball, so there can be thousands of them, big or small, near or far: a body, a shadow in colour, one crisp highlight. Everything of beads
+ *    here (pearls, glass, crystal, bulbs) is this one thing. They hang and swing, lie and roll, and knock on the beat.
+ *  · THE ROAD IS VELVET, one deep calm colour a room, its nap brushed in the same colour; all its pattern is in the ribbon down each edge.
+ *  · THE ROOMS (PZ_ROOMS), two or three colours each. THE CLASP: raspberry and gold, the name on its chain, busts in their pearls, and the looking glass. THE PEARLS: sapphire and rose, strands swung over the road. THE SCENT: aubergine, amber and
+ *    aqua, cut bottles whose colour lies on the road. THE BOX: rose satin and gold; in by the keyhole; the lid is a glass, and before it the dancer on her spring. THE RING: deep teal, a ring stood on its edge with the road through it.
+ *    THE POWDER: mulberry, coral and red, lipsticks, a brush, the puff. THE DROPS: amethyst and ice, a chandelier. THE SPILL: plum, rose and turquoise: bangles over the road, a bowl gone over, and beads everywhere.
+ *  · DEPTH. The road's own strand and what hangs over it are richest; what stands on the table is plain; the far side of the room is only lamplight, out of focus. The sky has no line in it.
+ *  · THE LAST LAP: the box is wound up. The lights go down, the bulbs come on, the dancer turns with the record, and every facet answers it.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED: the shared builder's steps for her are passed over (pzBurn draws from Math.random what they would have drawn), and everything here is built in one piece at the end of the build, in mcpIsolate.
+ *    (auAt, auDir, auHex, auLin, AU_V: Aurora's rulers, borrowed.)
+ * ---------------------------------------------------------------------------------- */
+/* — THE ROOMS. from, to: where round the lap it holds. sky: five colours from the horizon up, as they show; cut: how high the edges of the upper four lie. key: where the lamp stands (bearing, height); lit, shd: what it does to the lit and the
+     shaded side of a thing. air: what far things go toward, how far off it starts and ends, how much. table: the table's top. rug: the velvet, the ribbon, its thread, the satin beside it. gem: the room's own stone (lit, shaded, kind).
+     sun, hemi, edge: the racers' light. — */
+const PZ_ROOMS=[
+ {k:'clasp', from:0.960, to:0.062, sky:[0xE08AA0,0xA8508A,0x683470,0x3C2260,0x201644], cut:[2.2,7,14,24], key:[150,44], lit:[1.05,1.0,0.98], shd:[1,0.96,1.05], air:[0xA85484,240,1700,0.90], table:0x3A1648, rug:[0x8A2A5C,0x4A1A50,0xF0BE78,0x6C2456], gem:[0xFFC25A,0xA0522A,2],
+  sun:[0xfff0e4,0.94], hemi:[0xf0a8c8,0x5a2450,0.80], edge:[0xff9ac0,0.85], warp:0xffa0c8},
+ {k:'pearls', from:0.092, to:0.226, sky:[0xD88CB0,0x8E5CA4,0x4E4490,0x2A2C6C,0x161A48], cut:[2.2,7,14,24], key:[120,44], lit:[1.02,1.0,1.02], shd:[0.98,0.98,1.08], air:[0x7E5A9C,240,1700,0.90], table:0x22204E, rug:[0x384090,0x5A2A6C,0xF4C8D0,0x34327A], gem:[0xFF8FB8,0xA83A7A,1],
+  sun:[0xffeef0,0.92], hemi:[0xc0b0f0,0x3a306e,0.84], edge:[0xffa0cc,0.85], warp:0xc8a8ff},
+ {k:'scent', from:0.250, to:0.326, sky:[0xF2B088,0xC06E84,0x74427E,0x40286A,0x20184A], cut:[2.2,7,14,24], key:[60,44], lit:[1.06,1.0,0.94], shd:[1.02,0.95,1.04], air:[0xA8627E,240,1700,0.90], table:0x34184A, rug:[0x5E2F70,0x2A5A70,0xF6C070,0x4C2862], gem:[0xFFB040,0xB04A1C,1],
+  sun:[0xffeccc,0.94], hemi:[0xe0b0d8,0x4c2858,0.82], edge:[0xffb878,0.85], warp:0xffbc80},
+ {k:'box', from:0.344, to:0.436, sky:[0xF0A0A8,0xBC5C88,0x743A78,0x422664,0x221646], cut:[2.2,7,14,24], key:[130,50], lit:[1.05,1.0,0.98], shd:[1,0.95,1.03], air:[0xB4607E,260,1700,0.86], table:0x3A1648, rug:[0x9A3260,0x6C1E50,0xFFD08A,0x7E2A58], gem:[0xFFC25A,0xA0522A,2],
+  sun:[0xfff0dc,0.96], hemi:[0xf4b0c4,0x6a2848,0.80], edge:[0xffb890,0.85], warp:0xffa8b8},
+ {k:'ring', from:0.456, to:0.522, sky:[0xE498A4,0x9A6490,0x3E5A86,0x1E3E6A,0x142446], cut:[2.2,6.5,13,23], key:[-30,44], lit:[1.03,1.0,0.99], shd:[0.96,1.0,1.06], air:[0x7A6488,240,1700,0.90], table:0x16304A, rug:[0x1E6070,0x8A2E60,0xF4DCC0,0x1C4C62], gem:[0xE8FBFF,0x5C9CC4,3],
+  sun:[0xfff2ea,0.94], hemi:[0xa8d4e8,0x2a4c64,0.82], edge:[0xffa8b8,0.85], warp:0x98dce8},
+ {k:'powder', from:0.548, to:0.650, sky:[0xFFC8A4,0xEC8C88,0xA85280,0x643468,0x34204E], cut:[2.4,7.5,14.5,24], key:[-90,44], lit:[1.05,1.0,0.96], shd:[1.02,0.96,1.0], air:[0xDC8284,230,1700,0.90], table:0x4A1C46, rug:[0x8A3656,0xC44A50,0xFFDCB4,0x702C50], gem:[0xFF7A5C,0xA82A48,1],
+  sun:[0xffecd4,0.96], hemi:[0xf8bcb0,0x6e2c4c,0.80], edge:[0xffb090,0.85], warp:0xffb8a0},
+ {k:'drops', from:0.676, to:0.796, sky:[0xD094C8,0x8C68B4,0x5450A0,0x302E78,0x181A4C], cut:[2.2,7,14,24], key:[-160,46], lit:[1.02,1.0,1.03], shd:[0.98,0.98,1.06], air:[0x8266AC,240,1700,0.90], table:0x261E54, rug:[0x51408E,0x2E7088,0xE8E4F8,0x43347C], gem:[0xE4F6FF,0x7C98DC,3],
+  sun:[0xf4ecff,0.94], hemi:[0xc0b4f4,0x3c3270,0.84], edge:[0xa8d8ff,0.85], warp:0xb8c0ff},
+ {k:'spill', from:0.822, to:0.930, sky:[0xFF9CB4,0xC8589C,0x7C3A8C,0x44286E,0x221848], cut:[2.2,7,14,24], key:[170,44], lit:[1.04,1.0,0.99], shd:[1,0.96,1.05], air:[0xBC5C96,240,1700,0.90], table:0x381850, rug:[0x74296E,0x187C88,0xFFD0DC,0x5C2464], gem:[0x4CE0D8,0x127890,1],
+  sun:[0xffeeec,0.94], hemi:[0xf0a8d8,0x54245c,0.82], edge:[0xff9cc8,0.85], warp:0xff9cd0}];
+function pzHex2(a,b,t){ return [16,8,0].reduce((o,s)=>o|(Math.round(((a>>s)&255)+(((b>>s)&255)-((a>>s)&255))*t)<<s),0); }
+/* the last lap: the lights go down and the bulbs come on. What changes in each */
+const PZ_WOUND=PZ_ROOMS.map(r=>Object.assign({}, r, {sky:[pzHex2(r.sky[0],0x5A1C60,0.62),pzHex2(r.sky[1],0x34145A,0.72),pzHex2(r.sky[2],0x1C1048,0.80),0x140A34,0x0A0622], lit:r.lit.map((v,i)=>v*[0.62,0.51,0.68][i]), shd:r.shd.map((v,i)=>v*[0.50,0.46,0.70][i]), air:[pzHex2(r.air[0],0x2A1048,0.70),200,1600,0.88], table:pzHex2(r.table,0x0C0620,0.5),
+  sun:[0xffe0c0,0.84], hemi:[pzHex2(r.hemi[0],0x8878d0,0.4),r.hemi[1],0.80], edge:[r.edge[0],1.15], wound:1}));
+function pzRoomAt(u){ u=((u%1)+1)%1; const L=PZ_ROOMS, n=L.length; if(u>=L[0].from || u<=L[0].to) return [0,0,0]; for(let k=1;k<n;k++){ if(u<L[k].from) return [k-1,k,(u-L[k-1].to)/(L[k].from-L[k-1].to)]; if(u<=L[k].to) return [k,k,0]; } return [n-1,0,(u-L[n-1].to)/(L[0].from-L[n-1].to)]; }
+const PZ_U={ uT:{value:0}, uEye:{value:AU_V(0,60,0)}, uSun:{value:auDir(0,40)}, uLit:{value:AU_V(1,1,1)}, uShd:{value:AU_V(1,1,1)}, uAir:{value:AU_V(0.4,0.1,0.2)}, uFog:{value:AU_V(200,1600,0.9)}, uTable:{value:AU_V(0.04,0.01,0.06)}, uHor:{value:AU_V(0.6,0.2,0.3)},
+  uLap:{value:null}, uRow:{value:null}, uTag:{value:null}, uWound:{value:0}, uKick:{value:0}, uLvl:{value:0.4}, uBeat:{value:0}, uWave:{value:new T.Vector2(-1,0)}, uSwing:{value:1}, uRoad:{value:AU_V(1,1,1)},
+  uS:{value:Array.from({length:10},()=>AU_V(0,0,0))}, uCutA:{value:new T.Vector4(3,7,12,20)}, uCutB:{value:new T.Vector4(3,7,12,20)}, uMix:{value:0} };
+const pzPick=(...k)=>{ const o={}; for(const n of k) o[n]=PZ_U[n]; return o; };
+const PZ_LIB=`
+  vec3 dec(vec3 c){ return c*c*(c*0.31+0.69); }
+  float h11(float p){ p=fract(p*0.1031); p*=p+33.33; p*=p+p; return fract(p); }
+  float h21(vec2 p){ vec2 q=fract(p*vec2(0.1031,0.1377)); q+=dot(q,q.yx+19.19); return fract((q.x+q.y)*q.x*13.7); }
+  float bar(float x, float a, float b){ float w=fwidth(x)+1e-4; return smoothstep(a-w,a+w,x)*(1.0-smoothstep(b-w,b+w,x)); }`;
+const PZ_AIRV=`float pzAir(float far){ float f=smoothstep(uFog.x,uFog.y,far); return uFog.z*(1.0-(1.0-f)*(1.0-f)); }`;      // (the air is worked out at the corners of things)
+/* — THINGS. aC: a surface where the lamp falls; aD: the same in shade, in its own colour. aU: u, v, half sizes; aK: how it is made (PZ_K), its measure, its gloss, a number of its own. — */
+const PZ_K={plain:0, gold:1, quilt:2, glass:3, facet:4, glassy:5, bulb:6, name:7, hair:8, hoop:9, velvet:10, drape:11};
+function pzMat(){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:pzPick('uT','uEye','uSun','uLit','uShd','uAir','uFog','uHor','uWound','uKick','uLvl','uTag','uBeat'),
+    vertexShader:`attribute vec3 aC, aD; attribute vec4 aU, aK; varying vec3 vW, vN, vC, vD; varying vec4 vU, vK; varying vec2 vF; uniform vec3 uEye, uFog; ${PZ_AIRV}
+      void main(){ vU=aU; vK=aK; vC=aC*aC*(aC*0.31+0.69); vD=aD*aD*(aD*0.31+0.69); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=mat3(modelMatrix)*normal; float far=length(uEye-w.xyz); vF=vec2(pzAir(far),smoothstep(110.0,620.0,far)); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`varying vec3 vW, vN, vC, vD; varying vec4 vU, vK; varying vec2 vF; uniform vec3 uEye, uSun, uLit, uShd, uAir, uHor; uniform float uT, uWound, uKick, uLvl, uBeat; uniform sampler2D uTag;
+      ${PZ_LIB}
+      void main(){ vec3 V=normalize(uEye-vW), N=normalize(vN); if(!gl_FrontFacing) N=-N; float K=floor(vK.x+0.5), p=vK.y, mt=vF.y; vec3 a=vC, b=vD, c;
+        if(K==1.0){ // gold: what it is stood in, in three flat steps: the dark of the table, itself, the lamp
+          vec3 R=reflect(-V,N); float t=R.y+0.30*dot(R,uSun), w=fwidth(t)*0.7+0.02+mt*0.35; vec3 lo=a*a*vec3(0.50,0.42,0.55)+vec3(0.030,0.0,0.012), hi=mix(a,vec3(1.0,0.97,0.90),0.66);
+          c=mix(lo,a,smoothstep(-0.18-w,-0.18+w,t)); c=mix(c,hi,smoothstep(0.46-w,0.46+w,t)*(1.0-0.45*smoothstep(0.98-w,0.98+w,t))); c=mix(c,uHor*0.75+a*0.2,(1.0-smoothstep(-0.78-w,-0.78+w,t))*0.8); c*=uLit*(1.0-0.16*uWound); c+=hi*uWound*uKick*uLvl*0.22*smoothstep(0.46-w,0.46+w,t); }
+        else if(K==4.0){ // a cut stone: each face has a share of the lamp, and it changes as you go by
+          vec3 R=reflect(-V,N); float s=h21(floor(N.xz*17.0+N.y*9.0)+vK.w*7.0), t=0.5+0.5*sin(dot(R,vec3(3.1,4.7,3.9))+s*6.283+uWound*uT*1.3), w=0.03; vec3 hi=mix(a,vec3(1.0),0.62);
+          c=mix(b,a,smoothstep(0.30-w,0.30+w,t)); c=mix(c,hi,smoothstep(0.68-w,0.68+w,t)); c=mix(c,vec3(1.18,1.14,1.16),smoothstep(0.93-w,0.93+w,t)*(1.0-0.6*mt)); c*=mix(vec3(1.0),uLit,0.5); c+=(a+0.08)*uWound*(0.22+0.95*uLvl*uKick*step(0.55,fract(s+floor(uBeat)*0.37))); }
+        else if(K==3.0){ // glass, with something in it to the height p: its colour lives in the middle, its edge is a line of light
+          float f=max(0.0,dot(N,V)), w=fwidth(vU.y)+0.01, in1=1.0-smoothstep(p-w,p+w,vU.y); vec3 S=normalize(vec3(V.z,0.0,-V.x)); float sx=dot(N,S), sw=fwidth(sx)+0.01, ln=1.0-0.75*mt;
+          vec3 air0=mix(b*0.8+uHor*0.06,(uHor*0.5+a*0.5)*0.46+b*0.35,smoothstep(0.1,0.9,f)), liq=mix(b,a,smoothstep(0.12,0.92,f)*(0.62+0.38*smoothstep(0.0,p,vU.y))); c=mix(air0,liq,in1); c=mix(c,a*1.2+0.10,bar(vU.y,p-0.9,p+0.5)*0.85);
+          c=mix(c,mix(a,vec3(1.0),0.7),smoothstep(0.30+sw,0.30-sw,f)*0.55*ln); c=mix(c,vec3(1.0),(smoothstep(-0.66-sw,-0.66+sw,sx)*(1.0-smoothstep(-0.50-sw,-0.50+sw,sx))*0.80+smoothstep(0.72-sw,0.72+sw,sx)*(1.0-smoothstep(0.79-sw,0.79+sw,sx))*0.45)*ln*smoothstep(-0.55,-0.45,-abs(N.y))); c*=uLit; c+=(a+0.06)*in1*uWound*(0.42+0.50*uLvl*uKick)*(0.35+0.65*f); }
+        else if(K==5.0){ // the looking glass: the room behind you, painted: its lamplight low down, the dark over it, two slants of shine
+          float y=vU.y/vU.w, x=vU.x+vU.y*0.42; c=mix(a,b,smoothstep(0.0,0.80,y)); c=mix(c,mix(c,a,0.42)+0.02,(0.62*bar(x,p*0.10,p*0.30)+0.45*bar(x,p*0.36,p*0.42))); c*=1.0-0.25*uWound; }
+        else if(K==6.0){ float f=max(0.0,dot(N,V)); c=mix(b,a,f)*(0.9+0.9*uWound); }
+        else if(K==7.0){ vec2 q=vec2(0.5+vU.x/(2.0*vU.z),0.5+vU.y/(2.0*vU.w)); if(gl_FrontFacing) q.x=1.0-q.x; vec4 t=texture2D(uTag,q); if(t.a<0.5) discard; c=dec(t.rgb)*uLit*(1.0+0.25*uWound*uKick*uLvl); }
+        else { float gl=vK.z;
+          if(K==2.0){ // satin over down, buttoned: each cushion catches the lamp on its upper half
+            vec2 q=vU.xy/p; float u=q.x+q.y, v=q.y-q.x, w=fwidth(u)+fwidth(v), l=1.0-smoothstep(0.35,0.9,w), t=(fract(u)+fract(v))*0.5, sm=min(min(fract(u),1.0-fract(u)),min(fract(v),1.0-fract(v))); vec3 k=mix(b,a,smoothstep(0.24,0.62,t)); k=mix(b*0.72,k,smoothstep(0.02,0.10+w*0.5,sm)); vec2 g=vec2(abs(fract(u+0.5)-0.5),abs(fract(v+0.5)-0.5)); k=mix(k,vec3(0.95,0.72,0.40),1.0-smoothstep(0.075,0.075+w,length(g))); a=mix(mix(a,b,0.42),k,l); b=mix(b,a*0.8,0.35); }
+          else if(K==9.0){ float x=vU.y/p, r=abs(fract(x)-0.5), l=smoothstep(0.35,0.9,fwidth(x)), s=mix(smoothstep(0.25-fwidth(r),0.25+fwidth(r),r),0.5,l); a=mix(a,b,s); b=a*0.55; }
+          else if(K==8.0){ float x=vU.x/p, w=fwidth(x), r=abs(fract(x)-0.5)*2.0; a=mix(a,b,smoothstep(0.45-w,0.45+w,r)*(1.0-smoothstep(0.3,0.8,w))*0.55); b=mix(b,a,0.35); }
+          float nl=dot(N,uSun), e=max(clamp(fwidth(nl)*0.7,0.006,0.16),mt*0.42), d=smoothstep(0.06-e,0.06+e,nl);
+          if(K==10.0){ float f=1.0-max(0.0,dot(N,V)); c=mix(b,a,d); c+=a*0.75*f*f*(0.35+0.65*d)*(1.0-0.5*mt); c*=mix(uShd,uLit,d); }      // (velvet: dark where you look into it, light where you look along it)
+          else if(K==11.0){ float x=vU.x/p, s=0.5+0.5*sin(x*6.2832+0.7*sin(vU.y*0.03+x)); s=mix(s,0.5,smoothstep(0.3,0.9,fwidth(x))); float w=fwidth(s)+0.03; c=mix(b,a,smoothstep(0.42-w,0.42+w,s)); c=mix(c,a*1.22,smoothstep(0.88-w,0.88+w,s)); c*=uLit; }      // (cloth hung in folds)
+          else { c=mix(b*uShd,a*uLit,d); float d2=smoothstep(0.66-e,0.66+e,nl); c*=1.0+0.13*d2*(1.0-0.6*mt); if(gl>0.0){ float sp=dot(N,normalize(uSun+V)), w=fwidth(sp)+0.001; c=mix(c,vec3(1.0,0.98,0.97),gl*smoothstep(0.982-w,0.982+w,sp)*(1.0-0.85*mt)); } }
+          float f=1.0-max(0.0,dot(N,V)); c+=uHor*0.30*smoothstep(0.62,0.95,f)*(1.0-d*0.6)*(1.0-0.5*mt); }
+        gl_FragColor=vec4(mix(c,uAir,vF.x),1.0);
+        #include <encodings_fragment>
+      }` });
+  m.extensions={derivatives:true}; return m; }
+/* — A BEAD. aQ: which corner; aB: radius, what it is made of (PZ_B), how it moves (PZ_M), its own number; aS: for that motion. The square stands square to the line from the lens to the middle of the ball, and is as big as the ball looks. — */
+const PZ_B={pearl:0, glass:1, gold:2, cut:3, bulb:4, bead:5, puff:6}, PZ_M={still:0, swing:1, hop:2, wave:3, spin:4, blow:5, roll:6};
+function pzBeadMat(){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:pzPick('uT','uEye','uSun','uLit','uShd','uAir','uFog','uHor','uWound','uKick','uLvl','uBeat','uWave','uSwing'),
+    vertexShader:`attribute vec2 aQ; attribute vec4 aB; attribute vec3 aS, aC, aD; varying vec2 vQ; varying vec3 vC, vD, vL, vG, vA; varying vec4 vF; uniform vec3 uEye, uSun, uFog; uniform float uT, uBeat, uSwing; uniform vec2 uWave; ${PZ_AIRV}
+      void main(){ vec3 p=position; float M=floor(aB.z+0.5), n=aB.w, R=aB.x; vA=vec3(0.0,1.0,0.0);
+        if(M==1.0) p+=aS*(sin(uT*1.55+n*6.283)+0.22*sin(uT*3.3+n*17.0))*uSwing;                                                   // hung: it swings as far as it hangs
+        else if(M==2.0){ float b=fract(uBeat*0.5+n); b=b<0.5?b*2.0:0.0; p.y+=aS.y*4.0*b*(1.0-b)*uSwing; vA=normalize(vec3(sin(n*40.0+aS.x*uBeat),0.6*cos(n*23.0),cos(n*31.0+aS.z*uBeat))); }      // loose: it jumps on its beat
+        else if(M==3.0){ float d=aS.x-uWave.x; d-=floor(d+0.5); p.y+=aS.y*uWave.y*pow(max(0.0,1.0-abs(d)/0.012),2.0); }          // on the road's strand: up as the accent passes
+        else if(M==4.0) vA=normalize(aS);
+        else if(M==5.0){ float b=fract(uBeat*0.125+floor(n*4.0)*0.0)*2.0, e=min(1.0,b), g=1.0-exp(-4.0*e); p+=aS*g; R*=(0.35+0.65*g)*(1.0-e*e)*step(0.001,uSwing); }      // powder: up on every other bar, and gone
+        else if(M==6.0){ float a=uBeat*0.785398+n*6.283, q=sin(a)*uSwing; p+=aS*q; float l=length(aS)+1e-3; vec3 f=aS/l; a=q*l/R; vA=cos(a)*vec3(0.0,1.0,0.0)+sin(a)*f; }                  // on the table: it rolls away and back
+        vec4 w=modelMatrix*vec4(p,1.0); vec3 D=uEye-w.xyz; float far=length(D); vec3 V=D/far, X=normalize(vec3(V.z,0.0,-V.x)+vec3(1e-5,0.0,0.0)), Y=cross(V,X); float k=R*1.04*far/sqrt(max(far*far-R*R,far*far*0.2));
+        vQ=aQ*1.04; vec3 A=vA; vL=vec3(dot(uSun,X),dot(uSun,Y),dot(uSun,V)); vG=vec3(0.0,Y.y,V.y); vA=vec3(dot(A,X),dot(A,Y),dot(A,V)); vC=aC*aC*(aC*0.31+0.69); vD=aD*aD*(aD*0.31+0.69); vF=vec4(pzAir(far),smoothstep(140.0,700.0,far),aB.y,n);
+        gl_Position=projectionMatrix*viewMatrix*vec4(w.xyz+(X*aQ.x+Y*aQ.y)*k,1.0); }`,
+    fragmentShader:`varying vec2 vQ; varying vec3 vC, vD, vL, vG, vA; varying vec4 vF; uniform vec3 uLit, uShd, uAir, uHor; uniform float uT, uWound, uKick, uLvl, uBeat;
+      ${PZ_LIB}
+      void main(){ float r2=dot(vQ,vQ), r=sqrt(r2), aw=fwidth(r)+1e-4; float K=floor(vF.z+0.5); if(K==6.0) r+=0.045*sin(atan(vQ.y,vQ.x)*13.0+vF.w*40.0)+0.03*sin(atan(vQ.y,vQ.x)*29.0+vF.w*9.0)+0.05; if(r>1.0+aw*0.5) discard; vec3 n=vec3(vQ,sqrt(max(0.0,1.0-r2))), a=vC, b=vD, c, L=vL; float mt=vF.y, nl=dot(n,L), up=dot(n,vG); vec3 H=normalize(L+vec3(0.0,0.0,1.0)); float sp=dot(n,H);
+        if(K==0.0){ // pearl: a soft body, its shadow in colour, the velvet's light come back up into it, and one round highlight
+          float e=0.16+0.3*mt; c=mix(b*uShd,a*uLit,smoothstep(-0.10-e,-0.10+e,nl)); c=mix(c,a*uLit*1.05+0.02,smoothstep(0.55,0.9,nl)*0.7); c=mix(c,uHor*0.55+b*0.55,smoothstep(0.35,0.95,-nl)*0.75*(1.0-0.5*mt)); c=mix(c,b*0.72,smoothstep(0.82,1.0,r)*0.85*(1.0-0.8*mt)); }
+        else if(K==1.0 || K==5.0){ // glass, or a bead of it with the hole for its thread: the light goes through and lies on the far side
+          float t=dot(normalize(L.xy+1e-4),vQ); c=mix(b,a,smoothstep(0.55,-0.75,t)); c=mix(c,mix(a,vec3(1.0),0.35),smoothstep(-0.38,-0.62,t)*smoothstep(0.98,0.80,r)*0.75*(1.0-0.7*mt)); c=mix(c,b*0.55,smoothstep(0.80,1.0,r)*0.6); c*=uLit; if(K==5.0){ float h=abs(dot(n,vA)), hw=fwidth(h)+0.004; c=mix(c,mix(a,vec3(1.0),0.3),smoothstep(0.90-hw,0.90+hw,h)*(1.0-mt)); c=mix(c,b*0.25,smoothstep(0.935-hw,0.935+hw,h)); } c+=a*uWound*(0.30+0.55*uLvl*uKick); }
+        else if(K==2.0){ float t=2.0*n.z*up-vG.z+0.3*nl, w=fwidth(t)*0.5+0.03+mt*0.3; vec3 lo=a*a*vec3(0.50,0.42,0.55)+vec3(0.03,0.0,0.012), hi=mix(a,vec3(1.0,0.97,0.9),0.66); c=mix(lo,a,smoothstep(-0.2-w,-0.2+w,t)); c=mix(c,hi,smoothstep(0.55-w,0.55+w,t)); c*=uLit; }
+        else if(K==3.0){ // crystal, cut in rings of eight
+          float an=atan(vQ.y,vQ.x)*1.27324+vF.w*3.0+uWound*uT*0.4, sc=floor(an), x=abs(fract(an)-0.5)*2.0, ph=(sc+0.5-vF.w*3.0-uWound*uT*0.4)*0.785398, rr=r*(0.93+0.07*cos((x-1.0)*0.6)), z=rr<0.40?0.0:rr<0.44+0.34*(1.0-x)?1.0:2.0, s=h11(sc*7.0+z*31.0+floor(vF.w*97.0)); vec2 l2=normalize(L.xy+1e-4);
+          float t=z<0.5?0.60+0.24*step(0.0,dot(vQ,vec2(0.6,0.8))):0.46+(z<1.5?0.34:-0.30)*dot(vec2(cos(ph),sin(ph)),l2)+0.42*(s-0.5), w=0.02; vec3 hi=mix(a,vec3(1.0),0.72); c=mix(b,mix(a,b,0.42),smoothstep(0.24-w,0.24+w,t)); c=mix(c,a,smoothstep(0.42-w,0.42+w,t)); c=mix(c,hi,smoothstep(0.64-w,0.64+w,t)); c=mix(mix(a,b,0.30),c,1.0-0.78*mt); c*=uLit; c+=(a+0.05)*uWound*(0.22+0.95*uLvl*uKick*step(0.5,fract(s+floor(uBeat)*0.37))); }
+        else if(K==4.0){ float on=0.62+0.38*uWound*(0.55+0.45*step(0.5,fract(vF.w*0.5+floor(uBeat)*0.5))*uLvl*1.2); c=mix(a,vec3(1.0,0.99,0.95),smoothstep(0.85,0.2,r)*0.85)*(0.72+0.62*on+0.35*uWound); c=mix(c,b,smoothstep(0.80,1.0,r)*0.6); }
+        else { c=mix(b*uShd,a*uLit,smoothstep(-0.55,0.55,nl+0.10*sin(atan(vQ.y,vQ.x)*13.0+vF.w*40.0)*r2)); c=mix(c,uHor*0.6+b*0.5,smoothstep(0.5,1.0,-up)*0.4); }
+        if(K!=4.0 && K!=6.0 && K!=3.0){ float w=fwidth(sp)+0.002, k=smoothstep(0.958-w,0.958+w,sp); c=mix(c,vec3(1.03,1.01,1.0),k*(1.0-0.9*mt)); }
+        gl_FragColor=vec4(mix(c,uAir,vF.x*(K==4.0?1.0-0.45*uWound:1.0)),1.0-smoothstep(1.0-aw*0.5,1.0+aw*0.5,r));
+        #include <encodings_fragment>
+      }` });
+  m.extensions={derivatives:true}; m.alphaToCoverage=true; return m; }
+/* — THE VELVET. uv: across (to the lap's outside, +), along. aK.x: the lap; y: 0 the road, 1 the satin beside it, 2 the stand's side down to the table; z: whose room. uRow: velvet, ribbon, thread, satin. uLap: the light that lies on it. — */
+function pzRugMat(){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:pzPick('uT','uEye','uAir','uFog','uLap','uRow','uWave','uLvl','uKick','uRoad','uWound','uHor','uTable'),
+    vertexShader:`attribute vec4 aK; varying vec3 vW; varying vec2 vU, vF; varying vec4 vK; uniform vec3 uEye, uFog; ${PZ_AIRV} void main(){ vU=uv; vK=aK; vW=position; float far=length(uEye-position); vF=vec2(pzAir(far),smoothstep(130.0,600.0,far)); gl_Position=projectionMatrix*viewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vW; varying vec2 vU, vF; varying vec4 vK; uniform vec3 uEye, uAir, uRoad, uHor, uTable; uniform sampler2D uLap, uRow; uniform vec2 uWave; uniform float uT, uLvl, uKick, uWound;
+      ${PZ_LIB}
+      vec3 dye(float c, float r){ return dec(texture2D(uRow,vec2((c+0.5)/4.0,(r+0.5)/8.0)).rgb); }
+      // what is sewn on the ribbon, a room to its own: how far from the middle of its mark (1 its edge)
+      float trim(float r, float q, float s){ float x=fract(s/8.0)-0.5, a=abs(q);
+        if(r<0.5) return length(vec2(x*8.0,q))/2.0;      // pearls
+        if(r<1.5) return min(length(vec2(x*8.0,q-1.15)), length(vec2((fract(s/8.0+0.5)-0.5)*8.0,q+1.15)))/1.3;      // two rows of small ones
+        if(r<2.5) return abs(x)*2.7+a/2.3;      // lozenges
+        if(r<3.5) return length(vec2((fract(s/6.0)-0.5)*6.0,q))/1.7;      // gold buttons
+        if(r<4.5) return max(abs(fract(s/10.0)-0.5)*2.9,a/1.5);      // long cut stones
+        if(r<5.5) return length(vec2((fract(s/7.0)-0.5)*5.6,min(0.0,q+1.4)+max(0.0,q+1.4)*0.55))/2.1;      // scallops
+        if(r<6.5) return length(vec2(x*8.0*(1.0+0.28*q),q))/2.1;      // drops
+        return min(length(vec2((fract(s/12.0)-0.5)*12.0,q))/2.1, length(vec2((fract(s/12.0+0.5)-0.5)*12.0,q))/1.1); }      // big and little
+      void main(){ vec3 V=normalize(uEye-vW); float o=abs(vU.x), s=vU.y, r=mod(floor(vK.z+0.5),8.0), mt=vF.y; vec4 lt=texture2D(uLap,vec2(vK.x,(vU.x+56.0)/92.0)); vec3 lp=lt.rgb*2.0, c;
+        float d=vK.x-uWave.x; d-=floor(d+0.5); float wv=uWave.y*(1.0-smoothstep(0.0,0.014,abs(d))), g=1.0-abs(V.y); vec3 th=dye(2.0,r), sa=dye(3.0,r), f=dye(0.0,r);
+        if(vK.y<0.5){ vec3 b=dye(1.0,r); float w=fwidth(o)+0.02;
+          // the nap, brushed in long strokes one way and the other: the same colour, a tone apart
+          float n=sin(s*0.0262+1.9*sin(vU.x*0.105+s*0.0068)+0.8*sin(s*0.0113)), nw=fwidth(n)+0.03; c=f*mix(0.90,1.14,smoothstep(0.05-nw,0.05+nw,n)*(1.0-0.55*mt)+0.27*mt); c*=0.92+0.40*g*g*g;
+          float q=(o-17.9)*sign(vU.x), m=trim(r,q,s), mw=fwidth(s)*0.24+fwidth(q)*0.42+1e-3, l=1.0-smoothstep(0.6,1.5,mw); vec3 e=mix(b,b*0.5,smoothstep(1.0+mw,1.0-mw,length(vec2(m,0.0))-0.16)*l*0.8); e=mix(e,mix(th*0.62,th,smoothstep(0.95+mw,0.95-mw,m+0.22*q/2.0)),smoothstep(1.0+mw,1.0-mw,m)*l); e=mix(e,mix(b,th,0.42),(1.0-l)); e+=th*0.55*wv;
+          c=mix(c,e,smoothstep(14.8-w,14.8+w,o)); float ln=1.0-smoothstep(0.26,0.26+w,min(abs(o-14.8),abs(o-20.9))); c=mix(c,th*(0.80+0.6*wv+0.12*uKick*uLvl),ln*min(1.0,0.55/w)); c=mix(c,sa*0.8,smoothstep(21.1-w,21.1+w,o));
+          float jd=vK.x*6725.0; jd=min(jd,6725.0-jd); if(jd<13.0){ float x=vU.x/3.1+0.5*step(6.2,jd), y=(mod(jd,6.2)-3.1)/3.1, k=length(vec2((fract(x)-0.5)*2.0,y)), kw=fwidth(x)*1.2+0.03; c=mix(c,b*0.8,step(jd,12.4)); if(jd<12.4) c=mix(c,mix(vec3(0.92,0.62,0.66),vec3(0.98,0.90,0.88),smoothstep(0.35+kw,0.35-kw,length(vec2((fract(x)-0.5)*2.0+0.25,y-0.25))-0.2)),smoothstep(0.86+kw,0.86-kw,k)); } }      // (the line: two rows of pearls sewn across)
+        else if(vK.y<1.5){ float u=(s+o*1.6)/13.0, v=(s-o*1.6)/13.0, w=fwidth(u)+fwidth(v), l=1.0-smoothstep(0.25,0.8,w), sm=min(min(fract(u),1.0-fract(u)),min(fract(v),1.0-fract(v))); c=sa*(0.92+0.34*g*g*g); c*=mix(1.0,0.80+0.20*smoothstep(0.015,0.09+w*0.4,sm),l); c*=0.62+0.38*smoothstep(0.0,3.4,vK.w); c+=th*0.12*wv; }      // (satin, quilted; the strand's shade on it)
+        else { float y=clamp(vK.w,0.0,1.0), x=s/9.0, fl=0.5+0.5*sin(x*6.2832); fl=mix(fl,0.5,smoothstep(0.3,0.9,fwidth(x))); c=mix(sa*0.62,sa*0.34,fl); c=mix(c,uTable*0.75,smoothstep(0.0,1.0,y)); lp=vec3(1.0); }
+        { float jn=(fract(vK.z)-0.5)*9.6, jw=fwidth(jn)+0.05; if(abs(jn)<4.6 && vK.y<1.5) c=mix(c,mix(c,th,0.55),(1.0-smoothstep(0.45,0.45+jw,abs(jn)))*min(1.0,0.7/jw)); }      // (one velvet sewn to the next)
+        lp=mix(lp,lp*lp*lp*1.15,uWound); c=c*lp*uRoad+max(lp-1.0,0.0)*0.15*step(vK.y,1.5)+c*uWound*(1.0-lt.a)*vec3(1.25,0.80,0.62)*(0.75+0.45*uKick*uLvl); gl_FragColor=vec4(mix(c,uAir,vF.x),1.0);
+        #include <encodings_fragment>
+      }` });
+  m.extensions={derivatives:true}; return m; }
+/* — THE TABLE, polished dark: it takes the lamplight of the room along it, and nothing else — */
+function pzTableMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:pzPick('uEye','uAir','uFog','uTable','uHor'),
+    vertexShader:`varying vec3 vW; void main(){ vW=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vW; uniform vec3 uEye, uAir, uFog, uTable, uHor; ${PZ_AIRV}
+      void main(){ vec3 D=uEye-vW; float far=length(D), g=1.0-D.y/far; g*=g; g*=g; vec3 c=uTable*(0.9+0.5*g)+uHor*0.30*g; c=mix(c,uAir,pzAir(far)); gl_FragColor=vec4(mix(c,uHor*0.92,smoothstep(500.0,2200.0,far)),1.0);
+        #include <encodings_fragment>
+      }` }); }
+/* — THE ROOM BEYOND: five colours laid one into the next, and lamps a long way off, out of focus. The furthest thing there is: nowhere an edge. In display colours. — */
+function pzSky(){
+  const m=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:pzPick('uT','uS','uCutA','uCutB','uMix','uWound'),
+    vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vP; uniform vec3 uS[10]; uniform vec4 uCutA, uCutB; uniform float uT, uMix, uWound;
+      float h11(float p){ p=fract(p*0.1031); p*=p+33.33; p*=p+p; return fract(p); }
+      vec3 wash(float u, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec4 k){ vec3 c=mix(c0,c1,smoothstep(k.x-3.0,k.x+3.5,u)); c=mix(c,c2,smoothstep(k.y-4.5,k.y+4.5,u)); c=mix(c,c3,smoothstep(k.z-6.0,k.z+6.0,u)); return mix(c,c4,smoothstep(k.w-9.0,k.w+9.0,u)); }
+      void main(){ vec3 d=normalize(vP); float el=asin(clamp(d.y,-1.0,1.0))*57.29578, az=atan(d.x,-d.z)*57.29578, u=el+1.3*sin(az*0.05+0.6);
+        vec3 c=wash(u,uS[0],uS[1],uS[2],uS[3],uS[4],uCutA); if(uMix>0.0) c=mix(c,wash(u,uS[5],uS[6],uS[7],uS[8],uS[9],uCutB),uMix);
+        if(el>0.0 && el<26.0){ float w=15.0, i=floor(az/w), y=3.0+15.0*h11(i+31.0), R=1.7+2.6*h11(i+7.0); vec2 q=vec2(az-(i+0.3+0.4*h11(i+3.0))*w,el-y); float r=length(q)/R; c+=mix(uS[0],vec3(1.0,0.80,0.66),0.5)*(1.0-smoothstep(0.60,1.0,r))*(0.10+0.07*uWound)*(0.4+0.6*h11(i+90.0)); }
+        c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/200.0; gl_FragColor=vec4(c,1.0); }` });
+  const s=new T.Mesh(new T.SphereGeometry(2500,32,20),m); s.name='pzSky'; s.frustumCulled=false; s.renderOrder=5; return s; }      // (after everything solid: what is hidden is not worked out)
+/* — THE LIGHT ON THE VELVET: a strip as long as the lap and as wide as what may be driven, grey for plain light. What stands beside the road lays its colour there (pzLit); its fourth channel is the bulbs', for the last lap (PZ_POOLS). — */
+let PZ_LITS=[], PZ_POOLS=[], PZ_TINT=null; const pzLit=(i,w,o0,o1,hex,k,sk)=>PZ_LITS.push([i,w,o0,o1,hex,k==null?1:k,sk||0]);
+function pzLapLight(){ const W=2048, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d',{willReadFrequently:true}), X=i=>i/STEPS*W, Y=o=>(36-o)/92*H; g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  for(const [i,w,o0,o1,hex,k,sk] of PZ_LITS){ const q=v=>Math.round(255*Math.max(0,Math.min(1,v))), [r,gg,b]=auLin(hex), l=0.30*r+0.59*gg+0.11*b, f=v=>q(0.34+0.46*(v*0.85+l*0.15)); g.globalAlpha=k; g.fillStyle=`rgb(${f(r)},${f(gg)},${f(b)})`; for(const t of [-STEPS,0,STEPS]){ g.beginPath(); if(w<0){ g.ellipse(X(i+t),Y(o0),X(-w),o1/92*H,0,0,Math.PI*2); g.fill(); } else { g.moveTo(X(i+t+sk),Y(o0)); g.lineTo(X(i+t+w+sk),Y(o0)); g.lineTo(X(i+t+w-sk),Y(o1)); g.lineTo(X(i+t-sk),Y(o1)); g.fill(); } } } g.globalAlpha=1;
+  const I=g.getImageData(0,0,W,H).data, D=new Uint8Array(W*H*4); for(let y=0;y<H;y++) D.set(I.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4); artFreeCanvas(c);
+  for(const [i,o,r] of PZ_POOLS){ const x0=X(i), y0=(o+56)/92*H, rx=r/9.6/STEPS*W, ry=r/92*H; for(let y=Math.max(0,Math.floor(y0-ry));y<=Math.min(H-1,y0+ry);y++) for(let x=Math.floor(x0-rx);x<=x0+rx;x++){ const q=Math.hypot((x-x0)/rx,(y-y0)/ry); if(q>=1) continue; const v=Math.round(255*0.75*(1-q)*(1-q*0.4)), k=(y*W+((x%W)+W)%W)*4+3; D[k]=Math.max(0,D[k]-v); } }
+  PZ_TINT=new Float32Array(STEPS*3); for(let i=0;i<STEPS;i++){ const x=Math.round(X(i))%W; let r=0,gg=0,b=0,n=0; for(let y=18;y<46;y+=4){ const p=(y*W+x)*4; r+=D[p]; gg+=D[p+1]; b+=D[p+2]; n++; } PZ_TINT.set([r/n/128,gg/n/128,b/n/128],i*3); }
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); t.needsUpdate=true; return t; }
+function pzRows(){ const D=new Uint8Array(4*8*4); for(let j=0;j<8;j++) PZ_ROOMS[j].rug.forEach((c,i)=>D.set([(c>>16)&255,(c>>8)&255,c&255,255],(j*4+i)*4)); const r=new T.DataTexture(D,4,8,T.RGBAFormat); r.magFilter=r.minFilter=T.NearestFilter; r.generateMipmaps=false; r.needsUpdate=true; return r; }
+/* the name, cut out of gold sheet, as it is worn */
+function pzTag(){ const c=document.createElement('canvas'); c.width=1024; c.height=448; const t=new T.CanvasTexture(c); t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); t.minFilter=T.LinearFilter; t.generateMipmaps=false;
+  const draw=()=>{ const g=c.getContext('2d'); g.clearRect(0,0,1024,448); g.textAlign='center'; g.textBaseline='alphabetic'; g.lineJoin='round'; g.lineCap='round'; g.font='400 300px '+VIC_FACE.script; const k=Math.min(1.25,820/g.measureText('Perla').width), P=(dx,dy,f)=>{ g.save(); g.translate(512+dx,292+dy); g.scale(k,1); f(); g.restore(); };
+    const under=(w,col,dx,dy)=>{ g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.moveTo(150+dx,372+dy); g.bezierCurveTo(360+dx,410+dy,640+dx,330+dy,880+dx,372+dy); g.stroke(); for(const x of [46,978]){ g.beginPath(); g.arc(x+dx*0.5,190+dy,26,0,Math.PI*2); g.stroke(); } g.beginPath(); g.moveTo(72+dx*0.5,196+dy); g.lineTo(190+dx,232+dy); g.stroke(); g.beginPath(); g.moveTo(952+dx*0.5,196+dy); g.lineTo(820+dx,240+dy); g.stroke(); };
+    under(40,'#6A1C38',9,13); P(9,13,()=>{ g.strokeStyle='#6A1C38'; g.lineWidth=46; g.strokeText('Perla',0,0); }); under(30,'#D98A34',0,0); P(0,0,()=>{ g.strokeStyle='#D98A34'; g.lineWidth=34; g.strokeText('Perla',0,0); }); under(14,'#FFDC90',-3,-4); P(0,0,()=>{ g.fillStyle='#FFE4A4'; g.strokeStyle='#FFE4A4'; g.lineWidth=7; g.strokeText('Perla',0,0); g.fillText('Perla',0,0); });
+    t.needsUpdate=true; }; draw();
+  if(typeof vicFontsWarm==='function') try{ const r=vicFontsWarm(); if(r && r.then) r.then(draw).catch(()=>{}); }catch(_){} if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw).catch(()=>{}); return t; }
+/* — THE WORKSHOP. Buckets by where a thing stands, each one draw; beads in their own. S, how a surface is made: {k: PZ_K's name, c: lit, d: shaded (a hex, or a function of (i,j)), p: its measure, g: its gloss, n: a number of its own}. — */
+const PZ_OUT=HW*1.28, PZ_IN=HW*2.2, PZ_TABLE=-17, pzBag=()=>new Map(), pzS=(k,c,d,p,g,n)=>({k:PZ_K[k],c,d:d==null?pzShade(c):d,p:p==null?1:p,g:g||0,n:n||0});
+function pzShade(c){ const h=[(c>>16)&255,(c>>8)&255,c&255]; return (Math.round(h[0]*0.56+18)<<16)|(Math.round(h[1]*0.42+4)<<8)|Math.min(255,Math.round(h[2]*0.60+34)); }      // (a shadow in colour: toward plum, never grey)
+function pzBk(B,x,z){ const k=Math.floor((x+3000)/620)*100+Math.floor((z+3000)/620); let b=B.get(k); if(!b){ b={P:[],N:[],U:[],C:[],D:[],K:[],I:[], Q:[],B:[],S:[],lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]}; B.set(k,b); } return b; }
+/* a sheet: n by m, P(i,j) its points. o.U, o.V its measures (else its own lengths), o.h its half sizes, o.wrap: joined round i, o.at: whose bucket, o.flip: its face the other way */
+function pzGrid(B, n, m, P, S, o){ o=o||{}; const Q=[]; for(let j=0;j<=m;j++) for(let i=0;i<=n;i++) Q.push(P(i,j)); const q=(i,j)=>Q[j*(n+1)+i], at=o.at||[q(n>>1,m>>1)[0],q(n>>1,m>>1)[2]], b=pzBk(B,at[0],at[1]), f=(v,i,j)=>typeof v==='function'?v(i,j):v, X=[];
+  const nrm=(i,j)=>{ const W=o.wrap, i0=W?(i-1+n)%n:Math.max(0,i-1), i1=W?(i+1)%n:Math.min(n,i+1), g=jj=>{ const a=q(i0,jj), c=q(i1,jj); return [c[0]-a[0],c[1]-a[1],c[2]-a[2]]; }; let u=g(j); const d=q(i,Math.max(0,j-1)), e=q(i,Math.min(m,j+1)); if(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]<1e-5) u=g(j<m/2?j+1:j-1); const v=[e[0]-d[0],e[1]-d[1],e[2]-d[2]], x=u[1]*v[2]-u[2]*v[1], y=u[2]*v[0]-u[0]*v[2], z=u[0]*v[1]-u[1]*v[0], l=(Math.hypot(x,y,z)||1)*(o.flip?-1:1); return [x/l,y/l,z/l]; };
+  const Lu=[], Lv=[]; for(let j=0;j<=m;j++){ let l=0; for(let i=0;i<=n;i++){ if(i){ const a=q(i-1,j), c=q(i,j); l+=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]); } Lu.push(l); } } for(let i=0;i<=n;i++){ let l=0; for(let j=0;j<=m;j++){ if(j){ const a=q(i,j-1), c=q(i,j); l+=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]); } Lv[j*(n+1)+i]=l; } }
+  const h=o.h||[Lu[(m>>1)*(n+1)+n],Lv[m*(n+1)+(n>>1)]]; for(let j=0;j<=m;j++) for(let i=0;i<=n;i++){ const p=q(i,j), N=nrm(i,j), c=f(S.c,i,j), d=f(S.d,i,j); X.push(b.P.length/3); b.P.push(p[0],p[1],p[2]); b.N.push(N[0],N[1],N[2]); b.U.push(o.U?o.U(i,j):Lu[j*(n+1)+i],o.V?o.V(i,j):Lv[j*(n+1)+i],h[0],h[1]); b.C.push((c>>16)&255,(c>>8)&255,c&255); b.D.push((d>>16)&255,(d>>8)&255,d&255); b.K.push(S.k,f(S.p,i,j),S.g,S.n); }
+  for(let j=0;j<m;j++) for(let i=0;i<n;i++){ const a=X[j*(n+1)+i], c=a+1, d=a+n+1, e=d+1; if(o.hole && o.hole(i,j)) continue; b.I.push(a,c,d,c,e,d); } }
+/* a flat face, its corners in order; cut stones are made of these: every face its own light */
+function pzFace(B, L, S, at){ const b=pzBk(B,at[0],at[1]), u=[L[1][0]-L[0][0],L[1][1]-L[0][1],L[1][2]-L[0][2]], v=[L[2][0]-L[0][0],L[2][1]-L[0][1],L[2][2]-L[0][2]], n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], l=Math.hypot(...n)||1, k=b.P.length/3; for(const p of L){ b.P.push(...p); b.N.push(n[0]/l,n[1]/l,n[2]/l); b.U.push(0,0,1,1); b.C.push((S.c>>16)&255,(S.c>>8)&255,S.c&255); b.D.push((S.d>>16)&255,(S.d>>8)&255,S.d&255); b.K.push(S.k,S.p,S.g,S.n); } for(let i=1;i<L.length-1;i++) b.I.push(k,k+i,k+i+1); }
+/* turned about a line: O its foot, Z along it, X and Y across; prof [[r, along], ...] */
+function pzTurn(B, O, X, Y, Z, prof, S, M, o){ M=M||14; pzGrid(B,M,prof.length-1,(i,j)=>{ const a=(i%M)/M*Math.PI*2, r=prof[j][0], c=Math.cos(a)*r, s=Math.sin(a)*r, h=prof[j][1]; return [O[0]+X[0]*c+Y[0]*s+Z[0]*h,O[1]+X[1]*c+Y[1]*s+Z[1]*h,O[2]+X[2]*c+Y[2]*s+Z[2]*h]; },S,Object.assign({wrap:true,at:[O[0],O[2]],V:(i,j)=>prof[j][1]},o)); }
+/* a profile, rounded */
+const pzSm=(L,n)=>{ const O=[]; for(let i=0;i<L.length-1;i++){ const a=L[Math.max(0,i-1)], b=L[i], c=L[i+1], d=L[Math.min(L.length-1,i+2)]; for(let k=0;k<n;k++){ const t=k/n; O.push([0,1].map(q=>Math.max(q?-1e9:0.01,0.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t)))); } } O.push(L[L.length-1]); return O; };
+const pzPost=(B,x,y,z,prof,S,M,o)=>pzTurn(B,[x,y,z],[1,0,0],[0,0,-1],[0,1,0],prof,S,M,o);
+const pzBall=(r,k,n)=>{ const L=[]; n=n||7; for(let q=0;q<=n;q++){ const a=-Math.PI/2+q/n*Math.PI; L.push([Math.max(0.01,r*Math.cos(a)),r*(k||1)*Math.sin(a)]); } return L; };
+/* turned, and cut: every face flat */
+function pzCutPost(B, x, y, z, prof, S, M){ const P=(j,k)=>{ const a=-k/M*Math.PI*2+(j%2)*Math.PI/M*0; return [x+Math.cos(a)*prof[j][0],y+prof[j][1],z+Math.sin(a)*prof[j][0]]; }; for(let j=0;j<prof.length-1;j++) for(let k=0;k<M;k++) pzFace(B,[P(j,k),P(j+1,k),P(j+1,k+1),P(j,k+1)],S,[x,z]); }
+/* a tube along points */
+function pzTube(B, L, r, S, M, o){ M=M||8; const n=L.length-1, T3=k=>{ const a=L[Math.max(0,k-1)], b=L[Math.min(n,k+1)], l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1; return [(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l]; }; let u=null; const F=L.map((_,k)=>{ const t=T3(k); let a=u||(Math.abs(t[1])<0.9?[0,1,0]:[1,0,0]); const d=a[0]*t[0]+a[1]*t[1]+a[2]*t[2]; a=[a[0]-t[0]*d,a[1]-t[1]*d,a[2]-t[2]*d]; const l=Math.hypot(...a)||1; a=a.map(v=>v/l); u=a; return [a,[t[1]*a[2]-t[2]*a[1],t[2]*a[0]-t[0]*a[2],t[0]*a[1]-t[1]*a[0]]]; });
+  pzGrid(B,M,n,(i,j)=>{ const a=-(i%M)/M*Math.PI*2, R=typeof r==='function'?r(j/n):r, c=Math.cos(a)*R, s=Math.sin(a)*R, [x,y]=F[j], p=L[j]; return [p[0]+x[0]*c+y[0]*s,p[1]+x[1]*c+y[1]*s,p[2]+x[2]*c+y[2]*s]; },S,Object.assign({wrap:true,at:[L[n>>1][0],L[n>>1][2]]},o)); }
+/* a brilliant: O the middle of its girdle, Z up out of the setting; r its girdle; eight sides, cut in rings */
+function pzGem(B, O, X, Y, Z, r, S, o){ o=o||{}; const n=o.n||8, P=(a,q,h)=>{ const c=Math.cos(a)*q, s=Math.sin(a)*q; return [O[0]+X[0]*c+Y[0]*s+Z[0]*h,O[1]+X[1]*c+Y[1]*s+Z[1]*h,O[2]+X[2]*c+Y[2]*s+Z[2]*h]; }, w=Math.PI*2/n, at=[O[0],O[2]], F=(...L)=>pzFace(B,L,S,at), tb=[]; const cr=o.crown||0.34, pv=o.pav||0.86;
+  for(let k=0;k<n;k++){ const a=k*w, m=a+w/2, b=a+w, T0=P(a,r*0.56,r*cr), T1=P(b,r*0.56,r*cr), M=P(m,r*0.80,r*cr*0.62), M0=P(m-w,r*0.80,r*cr*0.62), G0=P(a,r,0), G1=P(b,r,0), Gm=P(m,r*0.985,0); tb.push(T0); F(T0,M,T1); F(T0,M0,G0,M); F(M,G0,Gm); F(M,Gm,G1); const Q=P(m,r*0.42,-r*pv*0.52), Q0=P(m-w,r*0.42,-r*pv*0.52), E=P(0,0.001,-r*pv); F(G0,Q,Gm); F(Gm,Q,G1); F(G0,Q0,Q); F(Q0,E,Q); } F(...tb); }
+/* one bead: where, how big, of what (PZ_B), lit, shaded; o.m how it moves (PZ_M), o.n its number, o.s for the motion */
+function pzBead(B, x, y, z, r, kind, c, d, o){ o=o||{}; const b=pzBk(B,x,z), s=o.s||[0,0,0], k=b.P.length/3, C=[(c>>16)&255,(c>>8)&255,c&255], D=[(d>>16)&255,(d>>8)&255,d&255]; for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ b.P.push(x,y,z); b.Q.push(u,v); b.B.push(r,PZ_B[kind],PZ_M[o.m||'still'],o.n==null?((x*0.137+z*0.071+y*0.31)%1+1)%1:o.n); b.S.push(s[0],s[1],s[2]); b.C.push(...C); b.D.push(...D); } b.I.push(k,k+1,k+2,k,k+2,k+3); }
+function pzFlush(B, mat, name, G){ let n=0; for(const [k,b] of B){ if(!b.I.length) continue; const g=new T.BufferGeometry(), be=b.Q.length>0; for(const [a,v,s] of [['position',b.P,3]].concat(be?[['aB',b.B,4],['aS',b.S,3]]:[['normal',b.N,3],['aU',b.U,4],['aK',b.K,4]])) g.setAttribute(a,new T.Float32BufferAttribute(v,s)); if(be) g.setAttribute('aQ',new T.BufferAttribute(new Int8Array(b.Q),2)); g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(b.C),3,true)); g.setAttribute('aD',new T.BufferAttribute(new Uint8Array(b.D),3,true)); g.setIndex(b.I); g.computeBoundingSphere(); g.boundingSphere.radius+=be?45:2; const m=new T.Mesh(g,mat); m.name=name+'_'+k; G.add(m); n+=b.I.length/3; } return n; }
+let PZ_TUN=[[238,308]]; const pzInT=i=>PZ_TUN.some(([a,b])=>i>=a&&i<=b);
+/* a strand: beads touching, along points; st(k, n) what each is: [radius, kind, lit, shaded]; sw: which way it swings and how far at its lowest */
+const PZ_PEARL=[0xFFF2EC,0xCC7FA4], PZ_ROSE=[0xFFC2D0,0xB84A88];
+function pzStrand(B, P, r, st, sw, n0){ let acc=0, k=0, last=P(0); const N=400, y0=Math.max(P(0)[1],P(1)[1]); let lo=1e9; for(let q=0;q<=40;q++) lo=Math.min(lo,P(q/40)[1]); let need=0; for(let q=1;q<=N;q++){ const p=P(q/N); acc+=Math.hypot(p[0]-last[0],p[1]-last[1],p[2]-last[2]); last=p; if(acc>=need){ const e=st?st(k):[r,'pearl',...PZ_PEARL], w=sw?Math.pow(Math.max(0,(y0-p[1])/Math.max(1,y0-lo)),1.2):0; pzBead(B,p[0],p[1],p[2],e[0],e[1],e[2],e[3],sw?{m:'swing',n:n0||0,s:[sw[0]*w,0.06*(sw[0]+sw[2])*w,sw[2]*w]}:null); const nx=st?st(k+1)[0]:r; need=acc+(e[0]+nx)*0.985; k++; } } return k; }
+const pzSag=(a,b,s)=>t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-s*4*t*(1-t),a[2]+(b[2]-a[2])*t];
+
+/* — THE BOX'S PLACE: at the head of the lap, square to the road as it goes in. pzBx(f, l, y): f along the way in, l to the left of it. — */
+const PZ_BOX={f0:28, f1:716, r:-158, l:242, floor:56, rim:126}; let PZ_BO=null;
+const pzBxInit=()=>{ const a=-75*Math.PI/180, b=-165*Math.PI/180, s=SAMP[238].p; PZ_BO={x:s.x,z:s.z,F:[Math.sin(a),-Math.cos(a)],L:[Math.sin(b),-Math.cos(b)]}; }, pzBx=(f,l,y)=>[PZ_BO.x+PZ_BO.F[0]*f+PZ_BO.L[0]*l,y,PZ_BO.z+PZ_BO.F[1]*f+PZ_BO.L[1]*l];
+/* — THE ROAD wears its velvet; beside it the satin, as far out as may be driven, and the stand's side down to the table (or the box's floor); and along the edge of that, the strand, all the way round. — */
+function pzRoad(beads, rm, G){ const N=STEPS, D=[0]; for(let i=0;i<N;i++) D.push(D[i]+SAMP[i].p.distanceTo(SAMP[(i+1)%N].p)); const kd=480*Math.round(D[N]/480)/D[N];
+  const hr=i=>{ if(i>=N) return 8; const [a,b,f]=pzRoomAt(i/N), r=f<0.5?a:b; return r===0 && i>N/2 ? 8 : r; };      // (whose velvet: it changes half way between two rooms; 8 is the first again)
+  const road=G.getObjectByName('road'); if(road){ const g=road.geometry, P=g.attributes.position, n=P.count, U=new Float32Array(n*2), K=new Float32Array(n*4); for(let v=0;v<n;v++){ const i=v>>1, s=SAMP[i%N], o=-innerSign*((P.getX(v)-s.p.x)*s.n.x+(P.getZ(v)-s.p.z)*s.n.z); U[v*2]=Math.sign(o)*HW; U[v*2+1]=D[Math.min(N,i)]*kd; K.set([i/N,0,hr(i),0],v*4); }
+    g.setAttribute('uv',new T.BufferAttribute(U,2)); g.setAttribute('aK',new T.BufferAttribute(K,4)); const old=road.material; road.material=rm; if(old.map) old.map.dispose(); old.dispose(); }
+  const lay=(i,o,y)=>{ const s=SAMP[((i%N)+N)%N], k=-innerSign*o/(Math.abs(o)===HW?1:Math.cos(s.bank||0)); return [s.p.x+s.bn.x*k,s.p.y+s.bn.y*k+(y||0),s.p.z+s.bn.z*k]; }, lim=(i,sd)=>sd>0 ? PZ_OUT+7 : (pzInT(i)?PZ_OUT+7:PZ_IN+7);
+  for(let a=0;a<N;a+=70) for(const sd of [1,-1]){ const P=[], U=[], K=[], I=[], cut=[a]; for(const [x,y] of PZ_TUN) for(const e of [x,y]) if(e>a&&e<a+70) cut.push(e); cut.push(a+70); cut.sort((p,q)=>p-q);
+      for(let c=0;c<cut.length-1;c++){ const s0=cut[c], s1=cut[c+1], st=((s1-s0)%2)?1:2, L=lim((s0+s1)/2,sd); for(let i=s0;i<=s1;i+=st){ const e=lay(i,sd*HW,0.02), f=lay(i,sd*(L-3.6),0.02), h=lay(i,sd*L,-1.2), fl=s0>=PZ_TUN[0][0]&&s1<=PZ_TUN[0][1]&&i<=302?PZ_BOX.floor-0.6:PZ_TABLE, m=lay(i,sd*(L+3),-9), b=lay(i,sd*(L+9),0), my=Math.max(fl,m[1]); for(const [p,o,y,w] of [[e,HW,1,L-HW],[f,L-3.6,1,3.6],[h,L,1,0],[h,L,2,0],[[m[0],my,m[2]],L+3,2,0.35],[[b[0],Math.min(my,fl),b[2]],L+9,2,1]]){ P.push(...p); U.push(sd*o,D[i]*kd); K.push(i/N,y,hr(i),w); }
+            const w=P.length/3-6; if(i>s0) for(const t of [0,1,3,4]){ const p=w-6+t; I.push(p,p+1,w+t,w+t,p+1,w+t+1); } } }
+      const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,4)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,rm); m.name='pzVerge_'+a+(sd>0?'o':'i'); G.add(m); }
+  // the strand (graduated, as a good one is: smaller on the outside of the one bend where you look across it to the road)
+  for(const sd of [1,-1]){ let need=0, acc=0, last=null, k=0; const cuts=sd<0?PZ_TUN:[]; for(let q=0;q<N*12;q++){ const i=q/12, i0=Math.floor(i), t=i-i0, gr=sd>0?fSm(630,640,i)*(1-fSm(662,674,i)):0, R=3.45*(1-0.44*gr), up=R*(0.90-0.48*gr), o=sd*(lim(i,sd)-3.6), A=lay(i0,o,up), Z=lay(i0+1,o,up), p=[A[0]+(Z[0]-A[0])*t,A[1]+(Z[1]-A[1])*t,A[2]+(Z[2]-A[2])*t]; if(last) acc+=Math.min(12,Math.hypot(p[0]-last[0],p[1]-last[1],p[2]-last[2])); last=p; if(acc<need || cuts.some(([x,y])=>(Math.abs(i-x)<0.7||Math.abs(i-y)<0.7))) continue;
+      const rm0=PZ_ROOMS[hr(Math.floor(i))%8], st=k%8===7, g=rm0.gem; pzBead(beads,p[0],p[1],p[2],st?R*1.10:R,st?['pearl','glass','gold','cut'][g[2]]:'pearl',st?g[0]:PZ_PEARL[0],st?g[1]:PZ_PEARL[1],{m:'wave',s:[i/N,3.4,0]}); need=acc+(st||k%8===6?R*2.26:R*2.16); k++; } } }
+/* the strand's neighbours on the table: where the road is, for whatever stands by it */
+const pzAt=(i,o,y)=>{ const p=auAt(i,o); return [p.x,p.y+(y||0),p.z]; };
+/* a gold post with a ball on it, foot on the table */
+function pzMast(B, p, y1, r, c){ const h=y1-PZ_TABLE; pzPost(B.solid,p[0],PZ_TABLE,p[2],[[r*3.2,0],[r*3.0,2.5],[r*1.1,6],[r,h]],pzS('gold',c||0xE0A048,null),9); pzPost(B.solid,p[0],y1+r*1.5,p[2],pzBall(r*2.1,1,6),pzS('gold',c||0xE0A048,null),12); }
+
+/* THE CLASP. Busts in velvet, their pearls on; the name on its chain across the line; and beyond them the looking glass, its bulbs lit */
+function pzBust(B, x, z, face, s, c, d, n){ const y0=PZ_TABLE, pr0=[[20,0],[20,3],[4,6],[3.2,20],[12,23],[31,36],[39,52],[37,65],[27,75],[15.5,83],[12.4,94],[12.2,107],[9,111],[0.1,112]], pr=pzSm(pr0,2).map(v=>[v[0]*s,v[1]*s]), F=face, X=[-F[1],F[0]], K=0.64;
+  pzGrid(B.solid,34,pr.length-1,(i,j)=>{ const a=(i%34)/34*Math.PI*2, q=pr[j][0], c1=Math.cos(a)*q, s1=Math.sin(a)*q*(j>6?K:1); return [x+X[0]*c1+F[0]*s1,y0+pr[j][1],z+X[1]*c1+F[1]*s1]; },Object.assign(pzS('velvet',c,d),{}),{wrap:true,at:[x,z]});
+  const R=h=>{ for(let j=1;j<pr.length;j++) if(pr[j][1]>=h){ const f=(h-pr[j-1][1])/(pr[j][1]-pr[j-1][1]); return pr[j-1][0]+(pr[j][0]-pr[j-1][0])*f; } return 0; };
+  n.forEach(([h,dp,r,cl],k)=>{ let acc=0, need=0, last=null; for(let q=0;q<=240;q++){ const a=q/240*Math.PI*2, fr=0.5+0.5*Math.sin(a), y=(h-dp*Math.pow(fr,2.2))*s, e=R(y)+r*0.75, p=[x+X[0]*Math.cos(a)*e+F[0]*Math.sin(a)*e*K,y0+y,z+X[1]*Math.cos(a)*e+F[1]*Math.sin(a)*e*K]; if(last) acc+=Math.hypot(p[0]-last[0],p[1]-last[1],p[2]-last[2]); last=p; if(acc>=need && q<237){ if(Math.sin(a)>-0.35) pzBead(B.beads,...p,r,'pearl',...(cl||PZ_PEARL)); need=acc+r*1.98; } } }); }
+function pzClasp(B){
+  const look=(i,o,j)=>{ const a=auAt(i,o), b=auAt(j,0), l=Math.hypot(b.x-a.x,b.z-a.z); return [a.x,a.z,[(b.x-a.x)/l,(b.z-a.z)/l]]; };
+  const V=[[0x9E2C66,0x4A1450],[0x5A2C86,0x2A1450],[0xB83A62,0x5C1846]]; [[14,78],[27,80],[40,84],[-10,76],[-24,78],[-34,-96],[-18,-94]].forEach(([i,o],k)=>{ const [x,z,f]=look(i,o,i-18), v=V[k%3]; pzBust(B,x,z,f,0.92+0.08*(k%2),v[0],v[1],[[100,8,4.6],[90,26,5.2,k%2?PZ_ROSE:PZ_PEARL]].concat(k%3===0?[[82,40,5.6]]:[])); });
+  // the line: two gold posts, and the name between them
+  for(const o of [42,-62]) pzMast(B,pzAt(0,o),auAt(0,0).y+96,2.6); const A=pzAt(0,42,94), Z=pzAt(0,-62,94), w=46, y=auAt(0,0).y+66, l=pzAt(0,w-10,0), r=pzAt(0,-w-10,0), hh=w*448/1024; l[1]=r[1]=y+hh*0.15;
+  pzStrand(B.beads,pzSag(A,l,5),4.4,null,null); pzStrand(B.beads,pzSag(Z,r,5),4.4,null,null);
+  const R=auAt(0,0).r, C=pzAt(0,-10,0); pzGrid(B.solid,1,1,(i,j)=>[C[0]+R[0]*(0.5-i)*2*w,y+(0.5-j)*2*hh,C[2]+R[1]*(0.5-i)*2*w],pzS('name',0xffffff),{U:i=>(i-0.5)*2*w,V:(i,j)=>(0.5-j)*2*hh,h:[w,hh]});
+  pzLit(-7,14,34,-54,0xFFD0A0,0.25); }
+function pzLooking(B){ const x=736, z=-262, F=(()=>{ const d=[866-736,560+262], l=Math.hypot(...d); return [d[0]/l,d[1]/l]; })(), X=[F[1],-F[0]], W=90, H0=28, H1=128, y0=PZ_TABLE, P=(u,y,f)=>[x+X[0]*u+F[0]*(f||0),y0+y,z+X[1]*u+F[1]*(f||0)], ar=(t,g)=>{ const s=W+g, ph=(H1-H0)/(Math.PI*W/1.0+2*(H1-H0)); if(t<ph) return [-s,H0+(H1-H0)*t/ph]; if(t>1-ph) return [s,H1-(H1-H0)*(t-1+ph)/ph]; const a=Math.PI*(1-(t-ph)/(1-2*ph)); return [Math.cos(a)*s,H1+Math.sin(a)*s]; };
+  pzGrid(B.solid,28,3,(i,j)=>{ const [u,y]=ar(i/28,-4), k=j/3; return P(u*(1-k),y+(H0+4-y)*k*(1-k*0.0)*(k===1?1:k),0); },pzS('glassy',0xF0A8B0,0x3A2468,2*W),{U:(i,j)=>{ const [u]=ar(i/28,-4); return u*(1-j/3); },V:(i,j)=>{ const [,y]=ar(i/28,-4), k=j/3; return (y+(H0+4-y)*(k===1?1:k*k))-H0; },h:[W,H1+W-H0]});
+  const L=[]; for(let i=0;i<=44;i++){ const [u,y]=ar(i/44,8); L.push(P(u,y,0)); } pzTube(B.solid,L,11,pzS('gold',0xE09A50,null),8); pzTube(B.solid,[P(-W-14,H0,0),P(0,H0-3,0),P(W+14,H0,0)],11,pzS('gold',0xE09A50,null),8);
+  for(let i=0;i<19;i++){ const [u,y]=ar((i+0.5)/19,8); pzBead(B.beads,...P(u,y,12),10.5,'bulb',0xFFD69A,0xE07A4A,{n:(i%2)*1.0}); }
+  for(const s of [1,-1]){ pzPost(B.solid,...P(s*(W+16),0,0),[[30,0],[26,8],[8,16],[6.5,H0+62],[11,H0+68],[5,H0+75],[0.1,H0+78]],pzS('gold',0xD08844,null),12); } pzTube(B.solid,[P(-W-16,9,0),P(W+16,9,0)],7,pzS('gold',0xD08844,null),7); }
+
+/* THE PEARLS. Strands swung over the road from post to post, three deep; and pearls as big as houses, each in its gold cup */
+function pzPearls(B){ let k=0; for(const i of [61,74.5,131,144,157]){ const Y=auAt(i,0).y+100, a=pzAt(i,42), b=pzAt(i+1.2,-64), f=auAt(i,0).f; a[1]=b[1]=Y; pzMast(B,a,Y+4,2.8); pzMast(B,b,Y+4,2.8); const cl=k%2?PZ_ROSE:PZ_PEARL; [[27,7.2],[41,5.8]].forEach(([s,r],q)=>pzStrand(B.beads,pzSag([a[0]+f[0]*q*5,Y-3-q*3,a[2]+f[1]*q*5],[b[0]+f[0]*q*5,Y-3-q*3,b[2]+f[1]*q*5],s),r,null,[f[0]*7,0,f[1]*7],k*0.21+q*0.11)); if(k%2===0) for(const [p,sd] of [[a,1],[b,-1]]) pzStrand(B.beads,t=>[p[0]+auAt(i,0).r[0]*sd*5,Y-6-t*62,p[2]+auAt(i,0).r[1]*sd*5],5.0,n=>n===6?[9,'pearl',...PZ_ROSE]:[5.0-0.12*n,'pearl',...cl],[f[0]*8,0,f[1]*8],k*0.3); pzLit(i-0.8,1.6,42,-64,0xFFC8D8,0.32); k++; }
+  // over the leap (the ramp throws the pack sixty high here): two necklaces hung open, round over the top and falling straight down beside the road. Nothing crosses under: from up there the lane ahead is looked down on between the two falls
+  for(const [i,y,cl] of [[98,96,PZ_ROSE],[111,100,PZ_PEARL]]){ const q=auAt(i,0), R=57, C=pzAt(i,-4,0), P=(o,h)=>[C[0]+q.r[0]*o,h,C[2]+q.r[1]*o]; for(const o of [54,-62]) pzMast(B,pzAt(i,o),q.y+y+4,2.8); const L=y-3, A=Math.PI*R, T0=2*L+A; pzStrand(B.beads,t=>{ const s=t*T0; if(s<L) return P(R,q.y+3+s); if(s>L+A) return P(-R,q.y+3+(T0-s)); const a=(s-L)/R; return P(Math.cos(a)*R,q.y+y+Math.sin(a)*R); },6.6,n=>n%7===3?[8.6,'pearl',...PZ_ROSE]:[6.4,'pearl',...cl],null); }
+  [[80,86,30],[97,92,40],[116,86,27],[128,104,46],[147,88,30],[160,96,36],[88,-104,30],[112,-110,38],[139,-104,30]].forEach(([i,o,r],q)=>{ const p=auAt(i,o), y=p.y+16+(q%2)*8; pzPost(B.solid,p.x,PZ_TABLE,p.z,[[r*0.9,0],[r*0.8,4],[r*0.22,12],[r*0.15,(y-PZ_TABLE)*0.55],[r*0.24,(y-PZ_TABLE)*0.8],[r*0.74,y-PZ_TABLE],[r*0.80,y-PZ_TABLE+2.5]],pzS('gold',0xE0A048,null),16); pzBead(B.beads,p.x,y+r*0.78,p.z,r,'pearl',...(q%3===1?PZ_ROSE:PZ_PEARL)); }); }
+
+/* THE BOX. In at the keyhole; satin, buttoned; rolls of rings either hand; the lid thrown back, a glass in it; and before the glass the dancer, on her spring */
+function pzBox(B, P){ const {f0,f1,r,l,floor,rim}=PZ_BOX, T0=PZ_TABLE, sat=(o)=>Object.assign(pzS('quilt',0xF08CA8,0x9C3468,34),o||{}), lac=pzS('plain',0x3E46A8,0x221E62), gold=pzS('gold',0xE6A650,null), c0=auAt(239.4,0), ey=c0.y, el=-3;
+  // the keyhole: its outline, so far out from its middle
+  const K=[]; { const q=[]; for(let a=-46;a<=226;a+=8) q.push([Math.cos(a*Math.PI/180)*47,55+Math.sin(a*Math.PI/180)*47]); q.push([-40,4],[-49,-13]); q.unshift([49,-13],[40,4]); for(const v of q) K.push(v); } const kn=K.length-1;
+  const out=(i,g)=>{ const a=Math.max(0,i-1), b=Math.min(kn,i+1), t=[K[b][0]-K[a][0],K[b][1]-K[a][1]], h=Math.hypot(...t); return [K[i][0]+t[1]/h*g,K[i][1]-t[0]/h*g]; };
+  const crest=x=>rim-ey+66*Math.pow(Math.max(0,0.5+0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,Math.abs(x)-26)/104))),1); const wallK=(f,S)=>{ // the wall it is cut in: from its edge out to the wall's own
+    const L1=l-el, R1=-r+el, top=rim-ey, bot=T0-ey, E=i=>{ const [x,y]=K[i]; if(i<=1) return [L1,y<0?bot:-8]; if(i>=kn-1) return [-R1,y<0?bot:-8]; const a=(i-2)/(kn-4); if(a<0.12) return [L1,top*(a/0.12)]; if(a>0.88) return [-R1,top*(1-a)/0.12]; const x1=L1+(-R1-L1)*(a-0.12)/0.76; return [x1,crest(x1)]; };
+    pzGrid(B.solid,kn,3,(i,j)=>{ const a=K[i], b=E(i), t=j/3; return pzBx(f,el+a[0]+(b[0]-a[0])*t,ey+a[1]+(b[1]-a[1])*t); },S,{U:(i,j)=>K[i][0]+(E(i)[0]-K[i][0])*j/3,V:(i,j)=>K[i][1]+(E(i)[1]-K[i][1])*j/3,at:[PZ_BO.x,PZ_BO.z]}); };
+  const fw=14; wallK(fw,lac); wallK(f0,sat()); pzGrid(B.solid,kn,1,(i,j)=>pzBx(j?f0:fw,el+K[i][0],ey+K[i][1]),gold,{at:[PZ_BO.x,PZ_BO.z]});
+  for(const [g0,g1,f] of [[0,9,fw-3.5],[14,16.5,fw-1.5]]){ pzGrid(B.solid,kn,1,(i,j)=>{ const q=out(i,j?g1:g0); return pzBx(f,el+q[0],ey+q[1]); },gold,{at:[PZ_BO.x,PZ_BO.z]}); pzGrid(B.solid,kn,1,(i,j)=>{ const q=out(i,g1); return pzBx(j?fw:f,el+q[0],ey+q[1]); },gold,{at:[PZ_BO.x,PZ_BO.z]}); }
+  // the other walls: satin within, lacquer without, gold along the top
+  const wall=(a,b,n)=>{ const s=(q,g,y)=>{ const u=a[0]+(b[0]-a[0])*q, v=a[1]+(b[1]-a[1])*q; return pzBx(u+n[0]*g,v+n[1]*g,y); }, w=Math.hypot(b[0]-a[0],b[1]-a[1]), m=Math.max(1,Math.round(w/90)); pzGrid(B.solid,m,2,(i,j)=>s(i/m,0,floor+(rim-floor)*j/2),sat(),{U:i=>i/m*w,V:(i,j)=>(rim-floor)*j/2}); pzGrid(B.solid,m,2,(i,j)=>s(i/m,14,T0+(rim-T0)*j/2),lac); pzGrid(B.solid,m,1,(i,j)=>s(i/m,j?17:-3,rim+0.6),pzS('gold',0xE6A650,null)); pzGrid(B.solid,m,1,(i,j)=>s(i/m,-3,rim-(j?5:-0.6)),gold); pzGrid(B.solid,m,1,(i,j)=>s(i/m,17,rim-(j?5:-0.6)),gold); for(const q of [0,1]) pzGrid(B.solid,1,2,(i,j)=>s(q,i?17:-3,T0+(rim+0.6-T0)*j/2),gold); };
+  wall([fw,r],[f1,r],[0,-1]); wall([f1,r],[f1,l+70],[1,0]); wall([fw,l],[466,l],[0,1]); wall([626,l],[f1,l],[0,1]); { const n=28, X=i=>l+14+(r-14-l-14)*i/n, Y=i=>ey+crest(X(i)); pzGrid(B.solid,n,1,(i,j)=>pzBx(fw+(j?17:-3),X(i),Y(i)+0.6),gold); for(const g of [fw-3,fw+17]) pzGrid(B.solid,n,1,(i,j)=>pzBx(g,X(i),Y(i)-(j?7:-0.6)),gold); for(let i=1;i<n;i+=1) pzBead(B.beads,...pzBx(fw+7,X(i),Y(i)+6.5),6.6,'pearl',...(i%4===2?PZ_ROSE:PZ_PEARL)); }
+  pzGrid(B.solid,4,4,(i,j)=>pzBx(f0+(f1-f0)*i/4,r+(l+13-r)*j/4,floor),pzS('velvet',0x8E2E5E,0x5A1C4C));
+  // the lid: thrown back, a glass in a gold frame, bulbs of pearl along it
+  { const W0=r+16, W1=l+30, H0=rim+8, H1=rim+206, M=(u,h,g)=>pzBx(f1+4+(h-H0)*0.16+(g||0),W0+(W1-W0)*u,h), arch=u=>H1-34*Math.pow(Math.abs(u-0.5)*2,2.4); pzGrid(B.solid,16,2,(i,j)=>M(i/16,H0+(arch(i/16)-H0)*j/2),pzS('glassy',0xF2A6B4,0x4A2C78,W1-W0),{U:i=>i/16*(W1-W0),V:(i,j)=>(arch(i/16)-H0)*j/2,h:[W1-W0,H1-H0]}); pzGrid(B.solid,16,1,(i,j)=>M(i/16,j?arch(i/16)+12:T0+60,13),lac);
+    const L=[]; for(let i=0;i<=20;i++) L.push(M(i/20,arch(i/20)+4,-3)); L.unshift(M(0,H0,-3),M(0,H0+90,-3)); L.push(M(1,H0+90,-3),M(1,H0,-3)); pzTube(B.solid,L,8,gold,8); for(let i=0;i<=22;i++){ const u=i/22; pzBead(B.beads,...M(u,arch(u)+4,-14),7.6,'pearl',...(i%4===2?PZ_ROSE:PZ_PEARL)); } P.pane=M; }
+  // rolls of velvet, a ring in each
+  const G=[[0xFF5C8C,0xA01850],[0x58E0E8,0x1470A0],[0xFFC24A,0xB0561C],[0xE8F8FF,0x6CA0D0],[0xB478FF,0x5228A0]]; [[96,-98,30],[196,-104,34],[300,-106,30],[404,-108,34],[120,128,32],[226,140,30],[330,176,34]].forEach(([f,q,s],k)=>{ const w=q<0?46:58, a=pzBx(f,q-w,floor+13), n=[PZ_BO.L[0],0,PZ_BO.L[1]], F3=[PZ_BO.F[0],0,PZ_BO.F[1]]; pzTurn(B.solid,a,F3,[0,1,0],n,pzSm([[0.1,-7],[10,-5],[15.5,0],[17,8],[17,2*w-8],[15.5,2*w],[10,2*w+5],[0.1,2*w+7]],2),pzS('velvet',0xC04878,0x9E3468),22); for(const e of [-7,2*w+7]) pzBead(B.beads,a[0]+n[0]*e,a[1],a[2]+n[2]*e,5.6,'pearl',...PZ_PEARL); const c=pzBx(f,q,floor+24+s), L=[]; for(let i=0;i<=26;i++){ const t=i/26*Math.PI*2-Math.PI/2; L.push([c[0]+n[0]*Math.cos(t)*s,c[1]+Math.sin(t)*s,c[2]+n[2]*Math.cos(t)*s]); } pzTube(B.solid,L,4.4,gold,8); pzTurn(B.solid,[c[0],c[1]+s,c[2]],F3,n,[0,1,0],[[5,0],[14,12],[15.5,13]],gold,10); pzGem(B.solid,[c[0],c[1]+s+16,c[2]],F3,n,[0,1,0],19,pzS('facet',G[k%5][0],G[k%5][1],1,0,k*0.17)); });
+  // pearls thrown over the rim
+  for(let k=0;k<6;k++) pzStrand(B.beads,pzSag(pzBx(40+k*108,r+5,rim+4),pzBx(40+(k+1)*108,r+5,rim+4),30+8*(k%2)),6.4,null,null);
+  // her stage
+  const d=pzBx(590,-24,floor); pzPost(B.solid,d[0],floor,d[2],[[62,0],[62,4],[50,8],[46,24],[52,30],[52,36]],gold,24); pzPost(B.solid,d[0],floor+36,d[2],[[51.5,0],[0.1,0.5]],pzS('velvet',0x9A3260,0x5A1C4C),24); for(let k=0;k<20;k++){ const a=k/20*Math.PI*2; pzBead(B.beads,d[0]+Math.cos(a)*50,floor+16,d[2]+Math.sin(a)*50,4.6,'pearl',...PZ_PEARL); }
+  { const L=[]; for(let i=0;i<=64;i++){ const t=i/64, a=t*Math.PI*8; L.push([d[0]+Math.cos(a)*12*(1-0.35*t),floor+38+t*26,d[2]+Math.sin(a)*12*(1-0.35*t)]); } pzTube(B.solid,L,1.7,gold,6); }
+  P.stage=[d[0],floor+64,d[2]]; pzLit(238,70,36,-36,0xFFC0B0,0.30); }
+/* the key the box is wound with, by the keyhole; it stands still till the last lap. Its own line is Z, out of the wall */
+function pzKey(){ const B=pzBag(), g=pzS('gold',0xE6A650,null), at={at:[0,0]}; pzTurn(B,[0,0,0],[1,0,0],[0,1,0],[0,0,1],[[15,0],[15,3],[11,5],[5,6],[5,24],[9,26],[9,34],[0.1,36]],g,16,at); for(const s of [1,-1]){ const L=[]; for(let k=0;k<=22;k++){ const a=k/22*Math.PI*2; L.push([s*(23+17*Math.cos(a)*s),15*Math.sin(a),30]); } pzTube(B,L,4.6,g,8,at); } return B; }
+/* the dancer: cut like a stone, nobody in particular; she stands on one toe, her other foot at her knee, her arms in a round over her head */
+function pzDancer(){ const B=pzBag(), at=[0,0], skin=n=>pzS('facet',0xFFE0DC,0xC8709C,1,0,n), tu=n=>pzS('facet',0xFFA8C8,0xB83C80,1,0,n), go=pzS('facet',0xFFD088,0xB06030,1,0,0.4);
+  const rings=(L,M,S)=>{ const q=(j,k)=>{ const [x,y,z,rx,rz]=L[j], a=k/M*Math.PI*2+(j%2)*Math.PI/M; return [x+Math.cos(a)*rx,y,z+Math.sin(a)*(rz==null?rx:rz)]; }; for(let j=0;j<L.length-1;j++) for(let k=0;k<M;k++){ const o=j%2; pzFace(B,[q(j,k),q(j+1,k+(o?1:0)),q(j,k+1)],S,at); pzFace(B,[q(j,k+(o?0:1)),q(j+1,k),q(j+1,k+1)],S,at); } };
+  const limb=(a,b,r0,r1,S)=>{ const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], l=Math.hypot(...d), t=d.map(v=>v/l), u=Math.abs(t[2])<0.9?[0,0,1]:[0,1,0], x=[t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0]], y=[t[1]*x[2]-t[2]*x[1],t[2]*x[0]-t[0]*x[2],t[0]*x[1]-t[1]*x[0]], M=5, q=(p,r,k)=>{ const an=k/M*Math.PI*2, c=Math.cos(an)*r, s=Math.sin(an)*r; return [p[0]+x[0]*c+y[0]*s,p[1]+x[1]*c+y[1]*s,p[2]+x[2]*c+y[2]*s]; }; for(let k=0;k<M;k++) pzFace(B,[q(a,r0,k),q(b,r1,k),q(b,r1,k+1),q(a,r0,k+1)],S,at); };
+  limb([0,0,0],[0,9,0],1.2,2.9,tu(0.1)); limb([0,9,0],[0,28,0],2.9,4.4,skin(0.2)); limb([0,28,0],[-1,52,0],4.2,6.0,skin(0.3)); limb([3,50,0],[31,36,4],5.4,4.0,skin(0.5)); limb([31,36,4],[6,24,3],4.0,2.4,skin(0.6)); limb([6,24,3],[1,17,2],2.4,0.8,tu(0.2));
+  { const M=18; for(let k=0;k<M;k++){ const w=Math.PI*2/M, p=(a,r,y)=>[Math.cos(a)*r,y,Math.sin(a)*r]; for(const [y0,y1,y2,r,n] of [[63,52,46,35,0.1],[60,44,40,27,0.6]]){ const a=k*w; pzFace(B,[p(a,6,y0),p(a,r,y1-2.5),p(a+w/2,r*1.04,y1+2.0)],tu(n),at); pzFace(B,[p(a,6,y0),p(a+w/2,r*1.04,y1+2.0),p(a+w,r,y1-2.5),p(a+w,6,y0)],tu(n+0.3),at); pzFace(B,[p(a,r,y1-2.5),p(a,5,y2),p(a+w,5,y2),p(a+w/2,r*1.04,y1+2.0)],tu(n+0.5),at); } } }
+  rings([[0,54,0,6.5,5.5],[0,62,0,5.2,4.4],[0,70,0,7.6,5.6],[0,77,0,7.8,5.0],[0,81,0,4,3]],7,tu(0.8)); limb([0,80,0],[0,88,0],2.4,2.2,skin(0.4)); rings([[0,86,0,0.4],[0,89,0,5.4,6.0],[0,95,0,7.6,8.0],[0,101,0,6.0,6.6],[0,105,0,0.4]],7,skin(0.9)); rings([[0,102,-2,0.4],[0,106,-2,5.0],[0,111,-2,4.0],[0,114,-2,0.3]],6,go); rings([[0,99,0,7.9,8.4],[0,101.6,0,7.2,7.6]],9,go);
+  for(const s of [1,-1]){ limb([s*7,78,0],[s*25,88,3],3.0,2.6,skin(0.3)); limb([s*25,88,3],[s*25,108,4],2.6,2.2,skin(0.6)); limb([s*25,108,4],[s*7,122,4],2.2,1.0,skin(0.1)); } return B; }
+
+/* THE RING, stood on its edge, the road through it; its stone, and the light out of the stone */
+function pzRing(B){ const i=343, C=pzAt(i,-10,15), q=auAt(i,0), A0=48*Math.PI/180, X=[q.r[0]*Math.cos(A0),-Math.sin(A0),q.r[1]*Math.cos(A0)], Y=[q.r[0]*Math.sin(A0),Math.cos(A0),q.r[1]*Math.sin(A0)], Z=[q.f[0],0,q.f[1]], W=(x,y,z)=>[C[0]+X[0]*x+Y[0]*y+Z[0]*z,C[1]+X[1]*x+Y[1]*y,C[2]+X[2]*x+Y[2]*y+Z[2]*z], R=72, gold=pzS('gold',0xF0AC74,null), L=n=>{ const O=[]; for(let k=0;k<=n;k++){ const t=k/n*Math.PI*2-Math.PI/2; O.push([Math.cos(t),Math.sin(t)]); } return O; };
+  pzGrid(B.solid,12,56,(a,j)=>{ const [c,s]=L(56)[j], an=-a/12*Math.PI*2, w=9.5+4.5*Math.max(0,s), rr=R+6.5*Math.cos(an), z=Math.sin(an)*w; return W(c*rr,s*rr,z); },gold,{wrap:true,at:[C[0],C[2]]});
+  for(const sd of [1,-1]) for(let k=0;k<8;k++){ const t=Math.PI/2+sd*(0.36+k*0.135), c=Math.cos(t), s=Math.sin(t), r=R+8.5; for(const z of [1,-1]) pzBead(B.beads,...W(c*r,s*r,z*7.5),5.2-k*0.24,'cut',0xEAFBFF,0x74A8DC); }
+  const top=R+6; pzTurn(B.solid,W(0,top-4,0),X,Z,Y,[[10,0],[16,6],[28,18],[31,22],[29,22]],gold,16); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3, c=Math.cos(a), s=Math.sin(a), at=(r,h)=>W(c*r,top+h,s*r); pzTube(B.solid,[at(28,12),at(36,26),at(33,36)],2.6,gold,6); }
+  pzGem(B.solid,W(0,top+28,0),X,Z,Y,38,pzS('facet',0xDDF6FF,0x6C9CE0,1,0,0.3)); pzGem(B.solid,W(0,top+28.3,0),X,Z,Y,37.5,pzS('facet',0xFFD8EC,0xB88CE0,1,0,0.8),{crown:0.30}); 
+  const cs=[0xFF9CC8,0x9CE8FF,0xFFE0A0,0xE8F8FF,0xC8A8FF]; for(let k=0;k<9;k++) pzLit(i-17+k*3.6,1.0+(k%3)*0.7,24-(k*13)%30,-10-(k*17)%26,cs[k%5],0.55,(k%2?1:-1)*(0.8+k*0.12)); }
+
+/* THE SCENT. Cut bottles on their boxes, either hand; the light goes through them and lies on the road in their colours */
+function pzFlask(B, i, o, y0, X, prof, liq, c, d, o2){ o2=o2||{}; const p=auAt(i,o), M=o2.M||28, kz=o2.kz||1, pw=o2.pw||2, a0=o2.yaw||0, q=p.r, f=p.f, c0=Math.cos(a0), s0=Math.sin(a0), xx=[q[0]*c0+f[0]*s0,q[1]*c0+f[1]*s0], zz=[-q[0]*s0+f[0]*c0,-q[1]*s0+f[1]*c0], pr=o2.raw?prof:pzSm(prof,2); pzGrid(B.solid,M,pr.length-1,(a,j)=>{ const t=-(a%M)/M*Math.PI*2, C=Math.cos(t), S=Math.sin(t), k=Math.pow(Math.pow(Math.abs(C),pw)+Math.pow(Math.abs(S),pw),-1/pw)*pr[j][0]*X, u=C*k, v=S*k*kz; return [p.x+xx[0]*u+zz[0]*v,p.y+y0+pr[j][1]*X,p.z+xx[1]*u+zz[1]*v]; },pzS('glass',c,d,liq*X),{wrap:true,at:[p.x,p.z],V:(a,j)=>pr[j][1]*X}); return p; }
+function pzBottle(B, i, o, kind, X, C, y0){ const at=auAt(i,o), base=y0==null?-10:y0, gold=pzS('gold',0xE6A650,null), y=h=>at.y+base+h*X, tb=[0xC04888,0x5C1C58]; pzPost(B.solid,at.x,PZ_TABLE,at.z,[[30*X,0],[30*X,at.y+base-PZ_TABLE-0.1],[0.1,at.y+base-PZ_TABLE]],Object.assign(pzS('hoop',tb[0],tb[1],14)),24);
+  const G=(L,M)=>pzPost(B.solid,at.x,y(0),at.z,L.map(v=>[v[0]*X,v[1]*X]),gold,M||18), T=(h,r,k)=>pzBead(B.beads,at.x,y(h),at.z,r*X,k||'cut',C[2]||C[0],C[3]||C[1]);
+  if(kind==='round'){ pzFlask(B,i,o,base,X,[[15,0],[24,3],[37,22],[38,34],[31,52],[14,62],[8,65],[7,69]],50,C[0],C[1],{kz:0.42,yaw:0.2}); G([[9,67],[10,69],[10,76],[7,78]]); T(88,11.5); }
+  else if(kind==='square'){ pzFlask(B,i,o,base,X,[[23,0],[26,2],[26,52],[23,57],[10,60],[8,66]],40,C[0],C[1],{pw:7,M:36,yaw:0.5,raw:true}); G([[10,63],[11,65],[11,72],[8,74]]); const p=[at.x,y(82),at.z]; pzGem(B.solid,p,[1,0,0],[0,0,1],[0,1,0],15*X,pzS('facet',C[2]||C[0],C[3]||C[1],1,0,0.2),{crown:0.6,pav:0.75}); }
+  else if(kind==='ball'){ pzFlask(B,i,o,base,X,[[14,0],[22,2],[32,18],[33,29],[26,44],[12,53],[8,57],[8,62]],36,C[0],C[1]); G([[10,60],[11,61],[11,70],[6,73],[5,80],[0.1,81]]); const q=[-at.f[0],0,-at.f[1]], sg=o>0?0.7:-0.7, P=(k,h)=>[at.x+q[0]*k*X+at.r[0]*k*X*sg,y(h),at.z+q[2]*k*X+at.r[1]*k*X*sg], L=[]; for(let k=0;k<=12;k++){ const t=k/12; L.push(P(8+t*42,68+10*Math.sin(t*3.1)-26*t*t)); } pzTube(B.solid,L,2.0*X,pzS('velvet',0xC04888,0x5C1C58),7); const e=L[12]; pzBead(B.beads,e[0],e[1]-10*X,e[2],14*X,'pearl',0xFFB0CC,0xA83C80); for(let k=0;k<5;k++) pzBead(B.beads,e[0],e[1]-(27+k*5)*X,e[2],(3.4-k*0.25)*X,'pearl',...PZ_PEARL,{m:'swing',n:0.3,s:[k*1.1,0,k*0.6]}); }
+  else { pzFlask(B,i,o,base,X,[[17,0],[20,3],[17,30],[13,58],[15,78],[8,84],[6,88]],64,C[0],C[1],{pw:3.2,M:32}); G([[8,86],[9,88],[9,94],[6,96]]); pzCutPost(B.solid,at.x,y(96),at.z,[[4,0],[9.5,7],[7.5,17],[0.05,31]].map(v=>[v[0]*X,v[1]*X]),pzS('facet',C[2]||C[0],C[3]||C[1],1,0,0.4),7); } }
+const PZ_SC={amber:[0xFFB648,0x9A3A18,0xFFD890,0xC0681C], aqua:[0x62ECE2,0x0C6488,0xD0FFFA,0x3C9CC0], rose:[0xFF8CB8,0x981E62,0xFFD0E0,0xC84C90], lilac:[0xC79CFF,0x4C2696,0xF0E0FF,0x8C5CD0]};
+function pzScent(B){ const L=[[172,74,'square',1.0,'amber'],[184,82,'round',1.12,'aqua'],[196,78,'tall',0.96,'rose'],[207,92,'ball',1.08,'amber'],[219,96,'square',1.05,'lilac'],[178,-96,'ball',1.0,'rose'],[190,-92,'tall',1.06,'amber'],[201,-94,'round',1.0,'lilac'],[213,-90,'square',0.96,'aqua'],[226,-96,'ball',1.0,'amber']]; L.forEach(([i,o,k,X,c],n)=>{ pzBottle(B,i,o,k,X,PZ_SC[c]); const a=o>0?1:-1, h=[0xFFA838,0x40E0E0,0xFF6CA4,0xA878FF][['amber','aqua','rose','lilac'].indexOf(c)]; pzLit(i-6,3.6,a>0?36:-8,a>0?4:-56,h,0.80,-1.6*a); pzLit(-1+i-4.2,-2.0,a>0?14:-26,8,h,0.7); }); }
+
+/* THE POWDER. Lipsticks stood like towers, brushes in their pot, a brush laid over the road from box to box, and the puff, which dabs on the bar */
+function pzStick(B, i, o, y1, r, c, d){ const p=auAt(i,o), y=p.y+y1-PZ_TABLE, e=y-r*3.4, cs=pzS('plain',0x5A1C52,0x2A0E38,1,0.9), gold=pzS('gold',0xF0B060,null); pzPost(B.solid,p.x,PZ_TABLE,p.z,[[r*1.32,0],[r*1.32,e-r*2.4]],cs,20); pzPost(B.solid,p.x,PZ_TABLE,p.z,[[r*1.38,e-r*2.5],[r*1.38,e-r*2.0],[r*1.12,e-r*1.96],[r*1.12,e],[r*0.98,e+0.4]],gold,20);
+  const M=22, X=p.r, Z=p.f; pzGrid(B.solid,M,5,(a,j)=>{ const t=-(a%M)/M*Math.PI*2, C=Math.cos(t), S=Math.sin(t), k=[1,1,0.93,0.6,0.25,0.01][j], sl=0.95*r*(C*0.75-S*0.65), top=e+r*2.35; const h=j===0?e-0.5:j===1?top+sl-r*0.10:top+sl*k+(j>1?r*0.10*(1-k):0); return [p.x+(X[0]*C+Z[0]*S)*r*0.96*k,PZ_TABLE+h,p.z+(X[1]*C+Z[1]*S)*r*0.96*k]; },pzS('plain',c,d,1,0.8),{wrap:true,at:[p.x,p.z]}); }
+function pzBrush(B, a, b, r, c, d, hc, hd){ const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], l=Math.hypot(...v), Z=v.map(q=>q/l), u=Math.abs(Z[1])<0.9?[0,1,0]:[1,0,0], X0=[u[1]*Z[2]-u[2]*Z[1],u[2]*Z[0]-u[0]*Z[2],u[0]*Z[1]-u[1]*Z[0]], xl=Math.hypot(...X0), X=X0.map(q=>q/xl), Y=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]], T=(p,S,M)=>pzTurn(B.solid,a,X,Y,Z,p,S,M||14); T(pzSm([[0.1,0],[r*0.45,r*0.4],[r*0.62,l*0.12],[r*0.9,l*0.40],[r*0.75,l*0.58]],2),pzS('plain',c,d,1,0.9)); T([[r*0.80,l*0.57],[r*0.84,l*0.585],[r*0.80,l*0.60],[r*1.15,l*0.70],[r*1.22,l*0.71],[r*1.1,l*0.715]],pzS('gold',0xF0B060,null)); T(pzSm([[r*1.10,l*0.705],[r*1.75,l*0.80],[r*2.15,l*0.89],[r*1.7,l*0.965],[r*0.8,l*0.995],[0.1,l]],2),pzS('hair',hc,hd,r*0.55),20); }
+function pzPowder(B){ const R=[[0xF0304C,0x7E1038],[0xFF6C54,0xA02440],[0xF04C98,0x84205C]], drum=(i,o,r,h,c,d)=>{ const p=auAt(i,o), y=p.y+h-PZ_TABLE; pzPost(B.solid,p.x,PZ_TABLE,p.z,[[r,0],[r,y-9]],pzS('quilt',c,d,17),24); pzPost(B.solid,p.x,PZ_TABLE,p.z,[[r*1.05,y-10],[r*1.05,y-1.5],[r*0.98,y],[0.1,y+0.2]],pzS('plain',0xFFD8C8,0xD07C8C,1,0.5),24); return [p.x,p.y+h,p.z]; };
+  [[386,74,84,11,0],[391,98,104,12.5,1],[397,78,66,10.5,2],[440,82,92,12,0],[446,106,74,11,2],[424,-100,86,12,1],[430,-122,66,11,0]].forEach(([i,o,y,r,k])=>pzStick(B,i,o,y,r,...R[k]));
+  // the brush for a bridge
+  { const a=drum(409,-82,23,47,0xF08CA0,0xA03860), b=drum(409,60,19,47,0xF08CA0,0xA03860), f=auAt(409,0).r; pzBrush(B,[a[0]-f[0]*26,a[1]+9,a[2]-f[1]*26],[b[0]+f[0]*74,b[1]+9,b[2]+f[1]*74],9.5,0xC02848,0x5C1038,0xFFD4CC,0xE08898); }
+  // the puff on its box
+  { const p=drum(423,108,52,12,0xFF9C8C,0xB04064); const c=[p[0],p[1]+34,p[2]]; pzBead(B.beads,...c,40,'puff',0xFFF0E4,0xF0A8AC); for(let k=0;k<11;k++){ const a=k/11*Math.PI*2; pzBead(B.beads,c[0]+Math.cos(a)*37,c[1]-9+3*Math.sin(k*4.1),c[2]+Math.sin(a)*37,17,'puff',0xFFE4D8,0xEC98A4); } pzPost(B.solid,c[0],c[1]+36,c[2],pzSm([[15,0],[17,3],[6,9],[4,13],[9,20],[8,26],[0.1,29]],2),pzS('plain',0xE83C64,0x84184C,1,0.8),16);
+    for(let k=0;k<9;k++){ const a=k*2.4, q=30+14*(k%3); pzBead(B.beads,c[0]+Math.cos(a)*30,c[1]-6,c[2]+Math.sin(a)*30,15+5*(k%3),'puff',0xFFE8DC,0xF4B0AC,{m:'blow',n:k*0.11,s:[Math.cos(a)*q,20+13*(k%4),Math.sin(a)*q]}); } }
+  // the pot of brushes
+  { const p=drum(452,98,27,20,0xE84C6C,0x84184C); [[-20,86,-8],[4,102,10],[24,80,2],[-2,74,-22]].forEach(([x,h,z],k)=>pzBrush(B,[p[0]-x*0.2,p[1]-6,p[2]-z*0.2],[p[0]+x*1.3,p[1]+h,p[2]+z*1.3],5.6,[0x5A1C52,0xC02848][k%2],0x2A0E38,0xFFDCD0,0xE4909C)); } }
+
+/* THE DROPS. A chandelier hung over the road, its strings swinging; then a curtain of beads, held back for you */
+function pzDrops(B){ const i=510, C=pzAt(i,-8), gold=pzS('gold',0xE8B478,null), ice=[0xE8F8FF,0x7C98E0], vio=[0xE0C4FF,0x7850C8], ros=[0xFFC4E0,0xC058A4], P=(a,r,y)=>[C[0]+Math.cos(a)*r,C[1]+y,C[2]+Math.sin(a)*r], ring=(r,y,t)=>{ const L=[]; for(let k=0;k<=36;k++) L.push(P(k/36*Math.PI*2,r,y)); pzTube(B.solid,L,t,gold,6); };
+  pzPost(B.solid,C[0],C[1]+64,C[2],pzSm([[0.1,0],[6,6],[9,16],[4,26],[3,44],[8,56],[10,64],[4,74],[2.4,90],[2.4,240]],2),gold,12);
+  [[66,90,14,2.8],[44,122,10,2.3],[24,150,7,2]].forEach(([r,y,n,t],q)=>{ ring(r,y,t); const up=[[24,150],[10,172],[3,186]][q], n2=n*(q?1:1); for(let k=0;k<n2;k++){ const a=(k+0.5*(q%2))/n2*Math.PI*2, A=P(a,r,y), Z=P(a+0.10,q===0?44:up[0],q===0?122:up[1]); if(k%2===0||q) pzStrand(B.beads,pzSag(Z,A,9),2.9,m=>[2.9,'cut',...(m%3===2?vio:ice)],null);
+      const D=(a1,r1,y1,len,c)=>{ let h=y1-3; for(let m=0;m<len;m++){ pzBead(B.beads,...P(a1,r1,h),2.3+0.5*m,'cut',...ice,{m:'swing',n:(a1*0.3)%1,s:[1.2*m,0,1.0*m]}); h-=4.6+m*1.0; } pzBead(B.beads,...P(a1,r1,h-4.6),7.2-q*1.2,'cut',...c,{m:'swing',n:(a1*0.3)%1,s:[1.2*len+1,0,1.0*len+1]}); }; D(a,r,y,3,[ros,vio,ice][k%3]);
+      if(q===0 && k%2===0){ pzPost(B.solid,A[0],A[1]+1,A[2],[[0.1,0],[4.6,3],[5.6,6],[2.6,7],[2.4,17]],gold,9); pzBead(B.beads,A[0],A[1]+24,A[2],7.4,'bulb',0xFFE4B8,0xF09868,{n:k%4?0:1}); } } });
+  PZ_POOLS.push([i,8,44],[i,-26,40]); for(let k=0;k<8;k++) pzLit(i-15+k*4.1,0.9+(k%3)*0.5,26-(k*17)%28,-8-(k*13)%30,[0xC8ECFF,0xE4C8FF,0xFFD0E8][k%3],0.42,(k%2?1:-1)*0.9);
+  // the curtain
+  const j=549, Y=112, R=auAt(j,0).r, a=pzAt(j,44), b=pzAt(j,-64); pzMast(B,a,a[1]+Y,2.8,0xE8B478); pzMast(B,b,b[1]+Y,2.8,0xE8B478); const T0=pzAt(j,0); pzTube(B.solid,[pzAt(j,44,Y-3),pzAt(j,-64,Y-3)],2.4,gold,7); for(const [s,e,n] of [[43,-9,12],[-63,-11,12]]) for(let k=0;k<n;k++){ const o0=s+(e-s)*k/(n-0.4), o1=s+(s>0?-1:1)*(k*0.62), pt=(o,y)=>pzAt(j+(k%2?0.12:-0.12),o,y), A=pt(o0,Y-6), M=pt(o1,50-k*0.2), Q=pt(o0+(o1-o0)*0.42,72-k*0.3), W=pt(o1,2), cl=[ice,vio,ice,ros][k%4]; let L=t=>{ if(t<0.62){ const q=t/0.62, v=(1-q); return [0,1,2].map(z=>v*v*A[z]+2*v*q*Q[z]+q*q*M[z]); } const q=(t-0.62)/0.38; return [M[0]+(W[0]-M[0])*q,M[1]+(W[1]-M[1])*q,M[2]+(W[2]-M[2])*q]; }; pzStrand(B.beads,L,2.75,m=>[2.75,m%5===4?'cut':'glass',...cl],null); }
+  for(const o of [41,-61]){ const q=pzAt(j,o,50), L=[]; for(let k=0;k<=12;k++){ const t=k/12*Math.PI*2; L.push([q[0]+R[0]*Math.cos(t)*7,q[1],q[2]+R[1]*Math.cos(t)*7+Math.sin(t)*3]); } pzTube(B.solid,L,1.8,gold,6); }
+  // earrings on their stands
+  [[478,80],[492,-100],[528,86],[538,-104],[466,-96]].forEach(([i2,o],k)=>{ const p=auAt(i2,o), h=p.y+78, r=p.r; pzMast(B,[p.x,0,p.z],h,2.6,0xE8B478); pzTube(B.solid,[[p.x-r[0]*26,h-4,p.z-r[1]*26],[p.x,h+4,p.z],[p.x+r[0]*26,h-4,p.z+r[1]*26]],2.2,gold,7); for(const s of [1,-1]){ let y=h-10; const cs=[ice,vio,ros][k%3]; for(const [q,rr] of [[0,4],[1,6.5],[2,10.5],[3,14]]){ y-=rr; pzBead(B.beads,p.x+s*r[0]*26,y,p.z+s*r[1]*26,rr,'cut',...(q%2?ice:cs),{m:'swing',n:k*0.19+s*0.05,s:[1.4*q,0,1.4*q]}); y-=rr*0.96; } } }); }
+
+/* THE SPILL. Bangles stood over the road; a bowl gone over, and its beads everywhere, jumping on the beat */
+function pzSpill(B){ const CL=[[0xFF6CA4,0xA01860],[0x4CE4DA,0x0E7490],[0xFFC450,0xB0541C],[0xFFF0EC,0xC878A4],[0xB48CFF,0x5228A4]], H=(k)=>{ const x=Math.sin(k*127.1+3.7)*43758.5453; return x-Math.floor(x); };
+  [[586,[3,0,0]],[603,[1,1,2]],[621,[0,4,3]],[638,[2,1,3]]].forEach(([i,p],n)=>{ const q=auAt(i,-10), C=[q.x,q.y+25,q.z], yaw=(n%2?-1:1)*0.16, X=[q.r[0]*Math.cos(yaw)+q.f[0]*Math.sin(yaw),0,q.r[1]*Math.cos(yaw)+q.f[1]*Math.sin(yaw)], R=72, m=26; for(let k=0;k<m;k++){ const a=k/m*Math.PI*2, c=Math.cos(a), s=Math.sin(a), cl=CL[p[k%p.length]], big=k%p.length===0; if(C[1]+s*R<PZ_TABLE) continue; pzBead(B.beads,C[0]+X[0]*c*R,C[1]+s*R,C[2]+X[2]*c*R,big?9.2:8.2,cl===CL[3]?'pearl':cl===CL[2]?'gold':'bead',cl[0],cl[1],{m:'spin',s:[-X[0]*s,c,-X[2]*s]}); } pzLit(i-0.9,1.8,42,-64,CL[p[1]][0],0.34); });
+  // the bowl, over on its side, on the far side of the bend: dead ahead of you, and never between you and the road
+  const at=auAt(645,-116), g=[at.r[0]*0.86-at.f[0]*0.5,0,at.r[1]*0.86-at.f[1]*0.5], gl=Math.hypot(g[0],g[2]), Z=[g[0]/gl*0.93,0.36,g[2]/gl*0.93], X=[-g[2]/gl,0,g[0]/gl], Y=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]]; const O=[at.x-Z[0]*36,at.y+26,at.z-Z[2]*36]; pzTurn(B.solid,O,X,Y,Z,pzSm([[0.1,-14],[14,-14],[15,-9],[9,-5],[30,2],[46,18],[53,40],[55,54],[52,54],[43,20],[28,6],[0.1,3]],2),pzS('plain',0x4CD4D4,0x126C94,1,0.9),30); pzTurn(B.solid,O,X,Y,Z,[[53.5,52.5],[56,54],[53.5,55.5],[51.5,54]],pzS('gold',0xF0B468,null),30);
+  let n=0; const drop=(i,o,y,r,m)=>{ const p=auAt(i,o), c=CL[Math.floor(H(n*3.1)*5)%5]; pzBead(B.beads,p.x,p.y+y,p.z,r,c===CL[3]?'pearl':'bead',c[0],c[1],Object.assign({n:Math.floor(H(n*1.7)*4)/4,m:m?'hop':'spin',s:m?[H(n)*0.7,m,H(n*2)*0.7]:[H(n)-0.5,0.4,H(n*5)-0.5]})); n++; };
+  for(let k=0;k<150;k++){ const a=H(k*1.31), b=H(k*2.17), i=621+a*40, o=-(61+b*46), r=4.5+6.5*Math.pow(H(k*4.3),1.6); drop(i,o,-13+r+9*(1-b)+6*H(k*7.7)*(1-b),r,k%3===0?7+6*H(k*5.1):0); }
+  for(let k=0;k<70;k++){ const a=H(k*1.77+9), b=H(k*2.9+4), i=584+a*30, o=41+b*40, r=5+6*Math.pow(H(k*3.3+2),1.5); drop(i,o,-15+r+7*(1-b),r,k%3===0?7+6*H(k*5.1):0); }
+  for(let k=0;k<16;k++){ const i=576+k*5, o=k%2?74+20*H(k*3.3):-(92+24*H(k*1.9)), p=auAt(i,o), r=11+7*H(k*6.1), c=CL[k%5]; pzBead(B.beads,p.x,PZ_TABLE+r,p.z,r,'bead',c[0],c[1],{m:'roll',n:H(k*8.8),s:[p.f[0]*26,0,p.f[1]*26]}); } }
+
+/* what stands further off on the table: few, plain, tall, and going off into the air */
+function pzFar(B){ const T=[[20,210,'tall',2.0,'rose'],[140,230,'ball',2.0,'lilac'],[214,220,'round',1.9,'rose'],[376,-210,'ball',2.0,'rose'],[470,190,'square',1.9,'lilac'],[600,230,'tall',2.2,'rose'],[668,220,'ball',1.9,'amber']]; T.forEach(([i,o,k,X,c])=>pzBottle(B,i,o,k,X,PZ_SC[c],-24)); [[330,-160,150,20,0],[338,-200,110,18,2],[528,210,150,22,1],[655,-220,140,20,0],[318,200,130,20,1]].forEach(([i,o,y,r,k])=>pzStick(B,i,o,y,r,[0xF0304C,0xFF6C54,0xF04C98][k],[0x7E1038,0xA02440,0x84205C][k])); }
+/* a hand mirror, stood on its handle */
+function pzHand(B, i, o, y1, R, face){ const p=auAt(i,o), q=auAt(face,0), l=Math.hypot(q.x-p.x,q.z-p.z), F=[(q.x-p.x)/l,(q.z-p.z)/l], X=[F[1],-F[0]], y=p.y+y1-R, gold=pzS('gold',0xE8A060,null), P=(u,v,f)=>[p.x+X[0]*u+F[0]*(f||0),y+v,p.z+X[1]*u+F[1]*(f||0)]; pzGrid(B.solid,30,3,(a,j)=>{ const t=a/30*Math.PI*2, k=1-j/3; return P(Math.cos(t)*R*0.82*k,Math.sin(t)*R*k,0); },pzS('glassy',0xF4B0C0,0x40246C,1.7*R),{U:(a,j)=>Math.cos(a/30*Math.PI*2)*R*0.82*(1-j/3),V:(a,j)=>R+Math.sin(a/30*Math.PI*2)*R*(1-j/3),h:[R,2*R]});
+  const L=[]; for(let a=0;a<=36;a++){ const t=a/36*Math.PI*2-Math.PI/2; L.push(P(Math.cos(t)*R*0.88,Math.sin(t)*R*1.05,0)); } pzTube(B.solid,L,R*0.10,gold,8); pzPost(B.solid,p.x,PZ_TABLE,p.z,pzSm([[R*0.42,0],[R*0.40,4],[R*0.12,12],[R*0.13,(y-R*1.3-PZ_TABLE)*0.6],[R*0.20,(y-R*1.2-PZ_TABLE)],[R*0.10,(y-R*1.02-PZ_TABLE)]],2),gold,14); for(let k=0;k<22;k++){ const t=k/22*Math.PI*2; pzBead(B.beads,...P(Math.cos(t)*R*0.88,Math.sin(t)*R*1.05,R*0.12),R*0.085,'pearl',...PZ_PEARL); } }
+function pzMore(B,P){ pzHand(B,579,96,104,42,556); pzScent(B); pzPowder(B); pzDrops(B); pzSpill(B); pzFar(B); }
+
+/* — BUILT. In one piece, at the end of the shared build. — */
+// (what the bead kit's own Perla would have drawn from Math.random at each step this kit passes over: every object made draws its id. Drawn here, so what is built after it does not move)
+const PZ_BURN={ land:16, gate:0, deck:28, tunnel:0, scenery:560 }, PZ_BURN1={ deck:4, scenery:16 };
+let PZ_FIRST={};      // (the first time on a page, her old build also made its pictures: so many more)
+function pzBurn(k){ let n=PZ_BURN[k]; if(PZ_BURN1[k] && !PZ_FIRST[k]){ PZ_FIRST[k]=1; n+=PZ_BURN1[k]; } for(;n>0;n--) Math.random(); }
+function pzFreeArt(){ for(const k of ['uLap','uRow','uTag']){ if(PZ_U[k].value) PZ_U[k].value.dispose(); PZ_U[k].value=null; } }
+function pzDress(){
+  const G=trackGroup, N=STEPS, P={box:true, L:{}, lvl:0.4, lt:null, seen:null, wt:-9, wn:null, w0:0, tint:[1,1,1], spin:0};
+  PZ_TUN=(TRACKS[selTrack].tunnels||[]).map(([a,b])=>[Math.ceil(a*N),Math.floor(b*N)]);
+  for(const o of [...G.children]){ const m=o.material; if(!m || Array.isArray(m)) continue; if((o.isLine && m.blending===T.AdditiveBlending) || (o.isMesh && m.transparent && m.opacity<0.2 && m.depthWrite===false && m.color && m.color.getHex()===0xff6f96)) o.visible=false; }      // (the flesh the shared builder leaves on every course)
+  if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false;
+  pzFreeArt(); PZ_U.uRow.value=pzRows(); PZ_U.uTag.value=pzTag(); PZ_LITS=[]; PZ_POOLS=[]; pzBxInit();
+  const B={solid:pzBag(), beads:pzBag()}, mat=pzMat(), bm=pzBeadMat(); pzRoad(B.beads, pzRugMat(), G);
+  { const g=new T.CircleGeometry(2300,48); g.rotateX(-Math.PI/2); g.translate(0,PZ_TABLE,0); const t=new T.Mesh(g,pzTableMat()); t.name='pzTable'; t.renderOrder=3; G.add(t); }
+  pzClasp(B); pzLooking(B); pzPearls(B); pzBox(B,P); pzRing(B); if(typeof pzMore==='function') pzMore(B,P); PZ_U.uLap.value=pzLapLight(); P.tris=pzFlush(B.solid,mat,'pzThings',G)+pzFlush(B.beads,bm,'pzBeads',G);
+  // the dancer, and herself again in the glass behind her
+  { const g=new T.Group(); pzFlush(pzDancer(),mat,'pzDancer',g); const d=P.dancer=g.children[0]; d.name='pzDancer'; d.position.set(...P.stage); d.scale.setScalar(1.12); G.add(d); const r=P.shade=new T.Mesh(d.geometry,mat); r.name='pzDancerGlass'; r.matrixAutoUpdate=false; G.add(r); }
+  { const g=new T.Group(); pzFlush(pzKey(),mat,'pzKey',g); const k=P.wind=g.children[0], F=PZ_BO.F, L0=PZ_BO.L, p=pzBx(13,-94,auAt(239.4,0).y+30); k.name='pzKey'; k.matrixAutoUpdate=false; P.windAt=new T.Matrix4().set(L0[0],0,-F[0],p[0], 0,1,0,p[1], L0[1],0,-F[1],p[2], 0,0,0,1); P.turned=0; G.add(k); }
+  // the pads and the ramps, in gold; the smashables: big glass beads, one draw for them all
+  for(const o of G.children){ if(o.isGroup) for(const c of o.children){ const g=c.isMesh && c.geometry && c.geometry.parameters; if(!g) continue; if(g.depth===12 && g.height===4.5){ c.material.dispose(); c.material=new T.MeshLambertMaterial({color:irisLin(0xE8A04C), emissive:irisLin(0x6a2030)}); } else if(c.material.map===TEX_JUMP){ c.material.blending=T.NormalBlending; c.material.color.copy(irisLin(0xFFF0E8)); c.material.opacity=0.95; } }
+    else if(o.isMesh && o.material && o.material.map===TEX_PAD){ o.material.blending=T.NormalBlending; o.material.color.copy(irisLin(0xFFD88A)); } else if(o.isSprite) o.material.opacity*=0.35; }
+  if(breakables.length){ const b0=pzBag(), g0=new T.Group(), cs=[[0xFF6C9C,0xA01C58],[0x4CE0D8,0x127890],[0xFFC04C,0xB0561C],[0xC08CFF,0x5A2CA8]]; breakables.forEach((b,i)=>{ for(const q of [...b.mesh.children]){ b.mesh.remove(q); if(q.geometry && q.geometry.dispose) q.geometry.dispose(); if(q.material && q.material.dispose) q.material.dispose(); } const p=[b.x,b.y+1.6,b.z], k=Math.floor((p[0]+3000)/620)*100+Math.floor((p[2]+3000)/620); pzBead({get:()=>b0.get(0)||(b0.set(0,pzBk(pzBag(),0,0)),b0.get(0)), set:()=>{}},p[0],p[1],p[2],4.6,'bead',cs[i%4][0],cs[i%4][1],{m:'spin',n:0.13*i%1,s:[Math.sin(i*2.1),0.35,Math.cos(i*2.1)]}); });
+    pzFlush(b0,bm,'x',g0); const m=g0.children[0]; m.name='pzSmash'; m.frustumCulled=false; G.add(m); P.smash={m, gone:-1, list:breakables.slice(), y:Array.from({length:breakables.length},(_,i)=>m.geometry.attributes.position.getY(i*4))}; }
+  skyDome=pzSky(); G.add(skyDome); { const g=new T.Group(); g.name='perlaJewel'; G.add(g); }
+  groundPlane.visible=false; camera.far=2700; camera.updateProjectionMatrix(); flesh.intensity=0; pzTick(P,0); return P; }
+
+const _pzA=new T.Color(), _pzV=new T.Vector3(), _pzM=new T.Matrix4(), _pzN=new T.Matrix4();
+/* — THE CLOCK: the room the player is in and the light of it; the record; the dancer. — */
+function pzTick(P, t){
+  const U=PZ_U, B=beatOf(t), still=wlRM(), N=STEPS; U.uT.value=still?0:t%3600; U.uEye.value.copy(camera.position); let me=null; if(state==='race'||state==='done'||state==='count') for(const r of racers) if(r.you){ me=r; break; }
+  const d=Math.max(0,Math.min(0.25,t-(P.lt==null?t:P.lt))), same=t===P.lt, laps=lapsOf(); P.lt=t;
+  let u=0.02, lap=0; if(SIM.cam && SIM.cam.free && SIM.cam.hour!=null){ u=SIM.cam.hour; lap=SIM.cam.lap||0; } else if(me && state!=='count'){ lap=me.lap|0; u=me.prog||0; if(lap===0 && !me._cp && u>0.6) u=0; } else if(state==='menu') u=nearest(camera.position.x, camera.position.z)/N;
+  P.wound=laps>1 && lap>=laps-1; const [i0,i1,f0]=pzRoomAt(u), dn=P.wound && lap===laps-1 && u<0.06, f=dn?u/0.06:f0, m=f*f*(3-2*f), A=(!P.wound||dn?PZ_ROOMS:PZ_WOUND)[i0], Z=(P.wound?PZ_WOUND:PZ_ROOMS)[i1]; P.room=(m<0.5?A:Z).k; P.u=u;      // (dn: over the line for the last time, and the lights go down)
+  const L=(a,b)=>a+(b-a)*m, key=i0+','+i1+','+f.toFixed(4)+','+P.wound+lap; if(P.seen!==key){ P.seen=key; const mx=(v,a,b)=>v.set(L(a[0],b[0]),L(a[1],b[1]),L(a[2],b[2])), hx=(v,a,b)=>mx(v,auLin(a),auLin(b));
+    U.uSun.value.copy(auDir(A.key[0],A.key[1])).lerp(_pzV.copy(auDir(Z.key[0],Z.key[1])),m); if(U.uSun.value.lengthSq()<0.05) U.uSun.value.y+=0.4; U.uSun.value.normalize(); mx(U.uLit.value,A.lit,Z.lit); mx(U.uShd.value,A.shd,Z.shd); hx(U.uAir.value,A.air[0],Z.air[0]); U.uFog.value.set(L(A.air[1],Z.air[1]),L(A.air[2],Z.air[2]),L(A.air[3],Z.air[3])); hx(U.uTable.value,A.table,Z.table); hx(U.uHor.value,A.sky[0],Z.sky[0]);
+    for(let q=0;q<5;q++){ U.uS.value[q].set(...auHex(A.sky[q])); U.uS.value[q+5].set(...auHex(Z.sky[q])); } U.uCutA.value.set(...A.cut); U.uCutB.value.set(...Z.cut); U.uMix.value=A===Z?0:m;
+    { const n=U.uWound.value=!P.wound?0:dn?m:1; U.uRoad.value.set(1.0-0.50*n,0.98-0.54*n,1.0-0.34*n); } P.key=L(A.sun[1],Z.sun[1]); P.sky2=L(A.hemi[2],Z.hemi[2]); P.sunC=new T.Color(A.sun[0]).lerp(_pzA.setHex(Z.sun[0]),m); P.hemiC=new T.Color(A.hemi[0]).lerp(_pzA.setHex(Z.hemi[0]),m); hemi.groundColor.setHex(A.hemi[1]).lerp(_pzA.setHex(Z.hemi[1]),m); rim.color.setHex(A.edge[0]).lerp(_pzA.setHex(Z.edge[0]),m); rim.intensity=L(A.edge[1],Z.edge[1])*1.2; fill.intensity=0;
+    sun.position.copy(U.uSun.value).multiplyScalar(300); if(sun.position.y<140) sun.position.y=140; rim.position.set(-U.uSun.value.x*200,80,-U.uSun.value.z*200);
+    if(scene.fog){ scene.fog.color.setRGB(U.uAir.value.x,U.uAir.value.y,U.uAir.value.z); scene.fog.near=900; scene.fog.far=2300; if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color); } }
+  // the colour that lies on the road where you are falls on you too
+  { const k=((Math.round(u*N)%N)+N)%N*3, q=SIM.warped?1:Math.min(1,d*9); for(let c=0;c<3;c++){ const w=PZ_TINT?PZ_TINT[k+c]:1; P.tint[c]+=(w-P.tint[c])*q; } const T3=P.tint, l=Math.max(0.35,(T3[0]+T3[1]+T3[2])/3); sun.color.setRGB(P.sunC.r*(0.55+0.45*T3[0]/l),P.sunC.g*(0.55+0.45*T3[1]/l),P.sunC.b*(0.55+0.45*T3[2]/l)); hemi.color.copy(P.hemiC); sun.intensity=P.key*(0.84+0.16*Math.min(1.1,l)); hemi.intensity=P.sky2; }
+  if(P.smash){ const S=P.smash; let n=0; for(const v of S.list) if(!v.mesh.visible) n++; if(n!==S.gone){ S.gone=n; const p=S.m.geometry.attributes.position; S.list.forEach((v,i)=>{ const y=v.mesh.visible?S.y[i]:-900; for(let q=0;q<4;q++) p.setY(i*4+q,y); }); p.needsUpdate=true; } }
+  // the record: its own lights where it has them, else the beat
+  const b=(B.beats||0)+(B.k||0), bar=Math.floor(b/4); let lvl=0.25+0.55*Math.exp(-(B.phase||0)*3.6)+0.35*Math.exp(-(B.bar||0)*2.0), hit=(B.bar||0)<0.5; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null; if(sg){ const Q=sg.lights(bar,b-4*bar,P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; hit=Q.wave!=null && Q.wave>=0 && Q.wave<0.6; } }
+  if(!same){ const want=still?0.5:Math.max(0.05,Math.min(1.3,lvl)); P.lvl=want>P.lvl?want:P.lvl+(want-P.lvl)*(1-Math.exp(-d*12)); U.uLvl.value=P.lvl; U.uKick.value=still?0:Math.exp(-(B.phase||0)*4.2); U.uSwing.value=still?0:1; U.uBeat.value=still?0:(((b%1024)+1024)%1024)+(B.phase||0)*0;
+    if(t<P.wt) P.wt=-9; if(hit && !still && t-P.wt>1.2 && bar!==P.wn){ P.wn=bar; P.wt=t; P.w0=u+0.004; } const a=t-P.wt; U.uWave.value.set((((P.w0+a*0.085)%1)+1)%1, a>=0 && a<2.4 && !still ? Math.min(1,(2.4-a)/0.6) : 0);
+    P.spin+=d*(still?0:(P.wound?1.9:0.75)*(1+0.5*U.uKick.value)); }
+  if(P.wind){ if(!P.wound) P.b0=null; else if(P.b0==null) P.b0=Math.floor(b); if(!same) P.turned+=((P.b0!=null&&!still?(Math.floor(b)-P.b0)*Math.PI/4:0)-P.turned)*Math.min(1,d*11); P.wind.matrix.multiplyMatrices(P.windAt,_pzN.makeRotationZ(P.turned)); P.wind.matrixWorldNeedsUpdate=true; }      // (an eighth of a turn to the beat)
+  { const D=P.dancer; if(D && PZ_BO){ D.rotation.y=-P.spin; D.position.y=P.stage[1]+(still?0:1.6*Math.sin(t*2.4)); const O=P.pane(0.60,PZ_BOX.rim+14,-1.5), F=PZ_BO.F, X=PZ_BO.L, k=1.02; _pzM.set(X[0]*k,0,F[0]*0.02,O[0], 0,k,0,O[1], X[1]*k,0,F[1]*0.02,O[2], 0,0,0,1); _pzN.makeRotationY(P.spin+2.2); P.shade.matrix.multiplyMatrices(_pzM,_pzN); P.shade.matrixWorldNeedsUpdate=true; } }
+}
+/* the air (LUX.live): a breath of face powder low on the velvet; a boost's tunnel in the room's own colour */
+function pzAirNow(S,X){ const P=TRACK_PULSE.jewel, r=((P&&P.wound?PZ_WOUND:PZ_ROOMS).find(q=>P&&q.k===P.room))||PZ_ROOMS[0], nt=r.wound?1:0; X.mist=nt?0.12:0.34; X.mistCol=nt?r.table:r.air[0]; X.bloom=0.52+0.10*S.down+0.04*nt; X.vig=0.16+0.08*nt; X.lit=0.14+0.14*S.tunnel+0.28*S.boost+0.14*nt; X.litCol=r.edge[0]; X.warp=0.72; X.warpCol=r.warp; }
+
+/* ============== PERLA — THE JEWEL BOX ENDS ============== */
+
 /* ============== BEADWORK KIT (Perla) ============== *
  * Glossy seed-bead sculpture: thousands of small shiny plastic beads laid in rows that
  * FOLLOW the form, lit like a product shot — magenta rim one side, blue the other, on a
@@ -78654,6 +79082,7 @@ function artLeave(idx){
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
   if(!tk.eden) evFreeArt();    // (Eve's garden: the far rows of it, the tree in the moon, her name)
   if(!tk.coil) irFreeArt();    // (Iris's clay country: the shade on her ground, her sky's bands)
+  if(!tk.bead) pzFreeArt();    // (Perla's jewel box: her velvets, the light on her road, her name)
   if(!tk.loom) fyFreeArt();    // (Felicity's rug: its dyes, the light on it)
   if(!tk.dawn) auFreeArt();    // (Aurora's dawn: the map of her patches, the light on her road)
   if(!tk.macro){ lyFreeArt(); LQ_U.tDrip.value=null; PARTS.mesh.material.uniforms.uGain.value=1; }   // (Lily's glazed garden: the glaze that ran down her sky, her name)
@@ -78758,6 +79187,7 @@ function buildTrack(idx){
   const mosaic=!!TRACKS[idx].mosaic;     // ...or as optically-mixing Chuck-Close tiles
   const felt  =!!TRACKS[idx].felt;       // ...or as marbled felt strata, tufts and thread
   const bead  =!!TRACKS[idx].bead;       // ...or as glossy beadwork under a studio rig
+  const pzb   =bead && PERLA_ON;         // ...and Perla as re-dressed, the jewel box (see PERLA — THE JEWEL BOX)
   const pool  =!!TRACKS[idx].pool;       // ...or as a 70s natatorium under a light canopy
   const paint =!!TRACKS[idx].paint;      // ...or as a plein-air oil of a misty harbour
   const macro =!!TRACKS[idx].macro;      // ...or as a tilt-shift toy pond on a windowsill
@@ -79450,6 +79880,8 @@ function buildTrack(idx){
     skyDome=vicSky(); trackGroup.add(skyDome);
     vicGround(ccx, ccz);
     TRACK_PULSE.vic={};
+  } else if(pzb){
+    pzBurn('land');   // Perla: the jewel box, built in one piece at the end (pzDress); this keeps the build's random numbers in step with ?perla=0
   } else if(bead){
     // Perla: the studio backdrop, the floor level, the plinth's piers (THE BEAD BOARD)
     PERLA_FLOOR_Y=perlaFloorLevel(innerSign); PERLA_Q={c:[], b:[]};
@@ -80150,6 +80582,8 @@ function buildTrack(idx){
     // (the Sun Gate: teCity)
   } else if(mosaic){
     tessaGate(innerSign);                 // a tile gantry spelling START, posts on the floor
+  } else if(pzb){
+    pzBurn('gate');
   } else if(bead){
     perlaGate(innerSign);                 // peg posts, a strung beam, START in beads
   } else if(TRACKS[idx].jersey){
@@ -80466,6 +80900,8 @@ function buildTrack(idx){
   } else if(mosaic){
     // shoulders, fascia and tile parapets standing ON the shoulder at the corridor limits
     tessaDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
+  } else if(pzb){
+    pzBurn('deck');
   } else if(bead){
     // shoulders, a gloss fascia and square pegs standing ON the shoulder at the corridor limits
     perlaDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
@@ -80645,6 +81081,8 @@ function buildTrack(idx){
     // (the Gold Hall: teCity)
   } else if(mosaic){
     tessaTunnel(tun.map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
+  } else if(pzb){
+    pzBurn('tunnel');
   } else if(bead){
     perlaTunnel(tun.map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
   } else if(vox){
@@ -81775,6 +82213,8 @@ function buildTrack(idx){
     if(cyl.length)  trackGroup.add(feltBatch(new T.CylinderGeometry(0.8,1,1,8), cyl));
     if(cone.length) trackGroup.add(feltBatch(new T.ConeGeometry(1,2,7), cone));
     BOX.dispose();
+  } else if(pzb){
+    pzBurn('scenery');
   } else if(bead){
     // the studio: the board, the softboxes and their pools, the work on its turntable, orbs and
     // strands resting on the board (see THE BEAD BOARD). The old orbs hung at road height.
@@ -81994,6 +82434,7 @@ function buildTrack(idx){
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
   if(oph && OPHELIA_ON) TRACK_PULSE.river=mcpIsolate(rvDress, 64);   // Ophelia: the river in the flood of summer over the shared road (OPHELIA — HIGH SUMMER, FROM THE WATER), its numbers its own
+  if(pzb) TRACK_PULSE.jewel=mcpIsolate(pzDress, 66);   // Perla: the dressing table and the jewel box over the shared road (PERLA — THE JEWEL BOX), its numbers its own
   if(fely) TRACK_PULSE.felicity=mcpIsolate(fyDress, 65);   // Felicity: the great rug and the hot wind over the shared road (FELICITY — THE GREAT RUG), its numbers its own
   if(auro) TRACK_PULSE.aurora=mcpIsolate(auDress, 64);   // Aurora: the dawn, sewn, over the shared road (AURORA — THE DAWN, SEWN), its numbers its own
   if(mosaic && TESSA_ON) TRACK_PULSE.tessa=mcpIsolate(teDress, 63);   // Tessa: the city of tesserae over the shared road (TESSA — THE CITY OF TESSERAE), its numbers its own
@@ -126366,6 +126807,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   // Pixie as six levels and a boss: the palettes load, the sky is drawn, the record says when things jump, the boards count
   if(TRACK_PULSE.b8) b8Tick(TRACK_PULSE.b8, tsec);
   // Tessa: a slow wave turns the tiles' accents a little and back; the portrait pylon turns
+  if(TRACK_PULSE.jewel) pzTick(TRACK_PULSE.jewel, tsec);   // (the jewel box: the light, the record, the dancer)
   if(TRACK_PULSE.felicity) fyTick(TRACK_PULSE.felicity, tsec);   // (the great rug: the light, the wind, the record)
   if(TRACK_PULSE.aurora) auTick(TRACK_PULSE.aurora, tsec);   // (the dawn, sewn: the hour, the record, the needle, the loom)
   if(TRACK_PULSE.tessa) (TRACK_PULSE.tessa.city ? teTick : tessaTick)(TRACK_PULSE.tessa, tsec);   // (the city of tesserae: the hour, the record, the turning tiles)
