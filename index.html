@@ -51492,8 +51492,8 @@ function wrSky(){
         float D=cameraPosition.x-uFront.x, west=-hz.x, S=0.0; vec3 sc=vec3(0.0);
         float drift=0.5; vec3 ins=wrDeep(e);
         if(D<220.0){ drift=n2(vec2(r1*1.3+uT*0.22, el*8.0-uT*0.05))*0.6+n2(vec2(r2*1.4+uT*0.4, el*23.0))*0.4; ins*=0.72+0.56*drift; }
-        if(D>0.0){ if(west>0.015){ float dist=(D+30.0)/west, y=el/max(0.05,sqrt(1.0-el*el))*dist, z=cameraPosition.z+hz.y*dist, te=uT*0.03;
-            float cr=fb(vec2(z*0.0052+te, 4.0+te*0.6)), top=uFront.y*(0.42+1.12*cr)*smoothstep(0.0,0.10,west);
+        if(D>0.0){ if(west>0.015){ float dist=(D+30.0)/(0.30+0.70*west), y=el/max(0.05,sqrt(1.0-el*el))*dist, z=cameraPosition.z+hz.y*dist, te=uT*0.03;
+            float cr=fb(vec2(z*0.0052+te, 4.0+te*0.6)), top=uFront.y*(0.42+1.12*cr)*smoothstep(0.0,mix(0.05,0.42,smoothstep(0.0,260.0,D)),west);   // (it bends round behind the course at its two ends, and runs down there: a plane would smear along itself)
             vec2 p=vec2(z*0.92,y*1.25)*0.0135+vec2(te*1.2,-te*2.2); p+=0.5*(vec2(n2(p*1.3),n2(p*1.3+9.0))-0.5); float f1=pf(p), f2=pf(p+vec2(0.13,0.21)), f3=n2(p*7.0-vec2(0.0,te*6.0));
             float ed=5.0+dist*0.010; S=1.0-smoothstep(top-ed,top+ed,y+(0.40-f1)*52.0+(f3-0.5)*16.0);
             // (black plum in the body, its heads burnt orange where the sun gets round them, the last of the light along the crown)
@@ -52036,7 +52036,7 @@ function wrTick(P, t){
   let u=0, lap=0, s=0, x=0; if(!me){ P.u=0; u=0.10; x=camera.position.x; }
   else { const laps=lapsOf()||3; u=(!me._cp && (me.prog||0)>0.6) ? 0 : (me.prog||0); lap=me.lap|0; const g=Math.min(1,Math.max(0,(lap+u)/laps)); if(SIM.warped) P.u=g; else if(g>P.u) P.u+=Math.min((g-P.u)*(1-Math.exp(-d/0.5)), d*0.06); if(me.finished) u=0.97; x=isFinite(me.x)?me.x:0; s=P.u*3; }
   const fx=wrFront(s), D=x-fx, ins=1-fSm(-130,70,D), du=wrDusk(s,u,Math.min(2,Math.floor(s+1e-6))), broke=fSm(2.70,2.97,s), A=WR_SKY.furnace, Z=WR_SKY.dusk;
-  P.E.D=D; P.E.in=ins; P.E.dusk=du; U.uFront.value.set(fx, (150+45*fSm(0.8,1.2,s)+75*fSm(1.8,2.1,s))*(1-0.6*broke), 560-40*fSm(1.7,2.1,s), 0); U.uDark.value=ins;
+  P.E.D=D; P.E.in=ins; P.E.dusk=du; U.uFront.value.set(fx, (150+45*fSm(0.8,1.2,s)+75*fSm(1.8,2.1,s))*(1-0.6*broke), 660, 0); U.uDark.value=ins;
   wrMix(U.uFoot.value,A.foot,Z.foot,du); wrMix(U.uLow.value,A.low,Z.low,du); wrMix(U.uMid.value,A.mid,Z.mid,du); wrMix(U.uTop.value,A.top,Z.top,du); wrMix(U.uZen.value,A.zen,Z.zen,du); wrMix(U.uFootL.value,A.sunny,Z.sunny,du); wrMix(U.uSunC.value,A.sun,Z.sun,du); wrMix(U.uBar.value,A.bar,Z.bar,du); wrMix(U.uGD.value,A.GD,Z.GD,du); wrMix(U.uGI.value,A.GI,Z.GI,du);
   U.uFogR.value.set(460-250*du, 2100-1000*du); U.uDust.value.set(0.95-0.08*du, 0.68-0.36*du, 0.40-0.22*du); U.uDust.value.lerp(_wrF.set(0.50,0.24,0.15),ins*0.75); U.uSandK.value=0.28+0.72*Math.max(ins,0.6*fSm(620,120,D));
   // the record: what its light says, or the bar's beat with another record on
