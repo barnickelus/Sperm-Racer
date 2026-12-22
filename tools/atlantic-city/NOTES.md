@@ -7,9 +7,27 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-22, seventh round: Tony's accent again
+
+"The d sounds are off and it doesnt really sound like a New Jersey accent."
+- Two faults, both in `wise()` (`cadence.py`), found by measuring Tony against a recorded man from Newark (named there; study only): every th was a
+  plain hard d, and nearly every r after a vowel was dropped. Also "ain't" came out with an ng, and words in capitals such as HOUSE as "hah-oos".
+- `cadence.py` now makes sounds that lie between two of the model's letters (`MIX`): a th against the teeth, the "aw" of coffee, the "a" of bad, a
+  half-said r. `HOW` has three strengths. Sent to him with the old one, the same five lines each: A = `light` (every r said), B = `mid` (some weak),
+  C = `thick` (r's mostly gone, as in old Newark). The recogniser of words got 13% of the old reading's words wrong, and 1%, 5% and 4% of A, B and C's.
+- He answered "Its better push to live" without naming a letter. **B is what went in**, because it was the one recommended to him; A and C are one word away
+  (`how` in `Speaker.say`, then `pack-scenes.py jobs --again tony`, about 17 minutes for the bank). Vinny was not touched.
+- All 1,138 of Tony's takes were recorded again (60 packs replaced; every other voice byte for byte as it was). Same note (166 Hz) and same length in all as
+  before (2,077 seconds, 2,101 before). On 48 by lot the recogniser of words got 6.5% wrong (about 12% before), and of 41 th heard 3 were a hard d.
+- Edition 50cc275a.
+
+Open
+- Whether it is New Jersey enough is for his ear. If the free voice maker cannot get there, a ready-made New Jersey voice from his ElevenLabs account is the
+  other way: it costs his credits, so samples and a price first, and his yes. He has been told.
+
 ## 2026-12-22, sixth round: the arrow, their own story, the crash mark, room to walk
 
-Done (put on main at his word, "Push live")
+Done (live on main since 2026-12-22, edition c86ac269, at his word)
 - "Monopoly game by name if legally allowed": the birds say it now, 12 lines recorded again (`HISTORY.md`, "Its name"). Only in talk; `check-birds.mjs` holds that.
 - "Dont combine sperm racer with Atlantic city game": every build used to take the racing game's newest `index.html` as its engine, so its changes
   came along. The engine is now fixed at one commit (`ENGINE` in `build.py`), and going live no longer merges main (`CLAUDE.md`, "Branches and going live").
