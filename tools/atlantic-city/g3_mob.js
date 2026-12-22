@@ -216,7 +216,7 @@
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
       const st=D.stage, air=B.mode==='air';
-      if(st==='new'){ if(onRoof) donTalk('meet'); else { D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
+      if(st==='new'){ if(onRoof) donTalk('meet'); else { if(!roadGuess()) D.waitT-=dt*(air?1:0.5); if(D.waitT<=0) salSend('summon'); } }
       else if(st==='meet' || st==='job' || st==='carry'){ if(onRoof) donTalk(st); else if(air && d<300 && Math.abs(r.y-D.y)<140 && t-D.hintT>10){ D.hintT=t; hint(isTouch?'Land beside the Don: Land':'Land beside the Don: E'); }
         else if(air && d<900 && r.y<D.y-40 && t-D.hintT>12){ D.hintT=t; hint(isTouch?'He’s up on the roof. Flap to climb!':'He’s up on the roof. Hold Space to climb!'); } }
       else if(st==='owe' || st==='square'){ D.waitT-=dt*(air?1:0.5); if(st==='square' && (donCold() || D.sal.mode!=='perch')) D.waitT=Math.max(D.waitT, 20);   // (no jobs while he's cold, nor while Sal is out on the trade's errands: g9e_trade)
@@ -282,7 +282,7 @@
   const _jf=new T.Vector3();
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob());   // (Mr. Finch's errand first, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
+    const F=roadJob() || timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob() || roadJob(true));   // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;

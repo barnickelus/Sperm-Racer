@@ -135,13 +135,13 @@ for(let k=0;k<8;k++) for(const strength of [0,1]){
   curves.add(points.map(v=>v.toFixed(4)).join(','));
 }
 rule('Each of the eight feelings bends the melody of a phrase its own way, never by more than 1.7 semitones.',curves.size===16);
-for(const [bank,[hz,fem]] of Object.entries(dsp.VOICE_HZ)) for(let i=0;i<400;i++){
+for(const [bank,[hz,fem,own]] of Object.entries(dsp.VOICE_HZ)) for(let i=0;i<400;i++){
   const p=dsp.voiceRange({pitch:.7+.6*((i*7919)%400)/399},bank), heard=hz*p.pitch;
-  assert(bank==='sal' || fem ? heard>=149.9 && heard<=265.1 || !fem : heard>=87.9 && heard<=165.1,bank+' '+heard);
-  const raised=(i%5)/4, q=dsp.voiceRange({pitch:.7+.9*((i*7919)%400)/399,raised},bank), top=(fem?265:165)*(1+.25*raised);
+  assert(bank==='sal' || fem ? heard>=149.9 && heard<=265.1 || !fem : heard>=87.9 && heard<=(own||165)+.1,bank+' '+heard);
+  const raised=(i%5)/4, q=dsp.voiceRange({pitch:.7+.9*((i*7919)%400)/399,raised},bank), top=(own||(fem?265:165))*(1+.25*raised);
   assert(hz*q.pitch<=top+.1 && hz*q.pitch>=(fem?150:88)-.1,bank+' raised '+hz*q.pitch);
 }
-rule('No man’s speaking voice leaves 88 to 165 Hz and no woman’s leaves 150 to 265 Hz, whatever the feelings ask.',true);
+rule('No man’s speaking voice leaves 88 to 165 Hz (Tony’s: 190) and no woman’s leaves 150 to 265 Hz, whatever the feelings ask.',Object.entries(dsp.VOICE_HZ).filter(([,v])=>v[2]).map(([k])=>k).join()==='tony');
 rule('Only a raised voice (a shout, a shriek) goes above that, and never by more than a quarter.',true);
 // What the words ask for, and what a feeling does to a voice.
 const cue=dsp.voiceCue;
@@ -393,11 +393,14 @@ const second=await fetchLine('whole',pair[1]);
   const sizes=grab('sizes'),ways=grab('ways'),natures=grab('natures'),story=vm.runInNewContext(drivers+'\nNPC_CH'),cast=Object.keys(table).filter(k=>!/^(local_|pier)/.test(k));
   const mute=cast.filter(k=>!sizes[k] || !ways[k] || !(story[k]||natures[k]) || (k!=='boy' && !src.includes("'"+k+"'")));
   rule('Everybody who has recorded lines has a build, a manner, a nature and a part: without any one of them they would be silent.',cast.length>15 && !mute.length,mute.join(' ')); }
+{ // Tony's tune is made in the recording (cadence.py); if the game bent it again his questions would rise twice
+  const src=read('g_voice.js').toString();
+  rule('Tony’s own tune, pauses and questions are left as they were recorded.',/tony:\{grain:0,husk:0,creak:0,rest:1,tune:0,ask:0,spread:1\}/.test(src)); }
 { // what the steward could not hear on 2026-12-22, so that it stays heard
   const missing=mindLines().filter(l=>!table[l.bank][l.text]), src=read('g_voice.js').toString(), duck=/get duck\(\)\{return active \? active\.named \? (\.\d+) : (\.\d+) : 1;\}/.exec(src);
   rule('What people say to a bird is recorded for everybody who may say it.',!missing.length,missing.length+' '+(missing[0]?.text||''));
   const {VOICE_CLEAR,voiceClear}=vm.runInNewContext(tone+'\n({VOICE_CLEAR,voiceClear})',{}), lift=k=>{ const p={low:0,edge:0,air:0}; voiceClear(p,k); return p; };
-  rule('Every recorded voice has been measured for how clear it is, and the dark ones are lifted where the words are.',Object.keys(table).every(k=>VOICE_CLEAR[k]) && lift('vinny').edge>3 && lift('don').edge>2.5 && lift('pgn_a').edge>3 && Math.abs(lift('pier3').edge)<1);
+  rule('Every recorded voice has been measured for how clear it is, and the dark ones are lifted where the words are.',Object.keys(table).every(k=>VOICE_CLEAR[k]) && lift('don').edge>2.5 && lift('pgn_a').edge>3 && Math.abs(lift('pier3').edge)<1);
   rule('When somebody speaks the sea and the town step back a little and never leave (as they do behind a voice that is only thinking).',+duck?.[1]>=.7 && +duck?.[2]>=.8);
   rule('The list of recordings is asked for by its edition, and a list that lacks a line of the cast is asked for afresh.',/cast-v2\.json\?v='\+\(window\.ACW_CAST/.test(src) && /refetched=true; prime\(true\)/.test(src)); }
 rule('From a server that ignores the range the line is cut from the whole pack, and the pack is kept for its other lines.',

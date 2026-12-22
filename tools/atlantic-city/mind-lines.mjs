@@ -20,6 +20,8 @@ export function mindLines(){
   for(const e in T.BACK) for(const k in T.BACK[e]) for(const s of [].concat(T.BACK[e][k])) add(+e,s);
   for(const P of [T.GEN,T.PR]) for(const k in P) for(const s of P[k]) add(0,s);
   for(const A of [T.GIFT,T.PAY,T.CAUGHT,T.CAUGHT_NONE]) for(const s of A) add(0,s);
+  // (what they say when a bird bounces off them, or hits a wall in front of them)
+  { const B=vm.runInNewContext(read('g_events_lines.js')+'\n;[BONK,SAWIT]'); for(const W of B) for(const e in W) if(e!=='k') for(const s of W[e]) add(+e,s); }
   const quoted=t=>[...t.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m=>m[1]).filter(t=>/[a-z] .*[.!?]$/.test(t));
   for(const row of read('g9e_trade.js').split('\n')){ for(const m of row.matchAll(/coopSay\(((?:[^()]|\([^()]*\))*)\)/g)) for(const s of quoted(m[1])) out.set('crew|'+s,{bank:'crew',text:s,how:'call'});
     if(row.includes("'snoop')")) for(const s of quoted(row.slice(0,row.indexOf("'snoop')")))) out.set('agent|'+s,{bank:'agent',text:s,how:'call'}); }

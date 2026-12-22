@@ -402,71 +402,56 @@
         ['I heard one of the sharks woke up.', 'They say the fudge is from last summer.', 'A guy told me the beads come from a wreck. They come from a truck.'] ],
         re:['Who buys a shark? Then I bought a shark.', 'My kid wants the big one. It doesn’t fit in the car.', 'Gold faucets inside, and out here three T-shirts for ten.'] } ],
     'nw':[
-      { id:'wage', at:7.5, src:'phone', rec:'TOP-033', say:[
-        ['Minimum wage went to fifteen ninety-two. Since January.', 'Fifteen ninety-two an hour now. Fifteen twenty-three if you’re seasonal.', 'The minimum went up forty-three cents. I looked it up.'],
-        ['They say the minimum went up forty cents or so.', 'Wages went up a little, I saw somewhere.', 'Somebody posted that the minimum changed.'],
-        ['I heard it’s going to twenty by summer.', 'They say seasonal workers get nothing.', 'Someone online said they’re cutting it back. Can they?'] ],
-        re:['Forty-three cents. Rent went up more than that.', 'Seasonal gets less. Guess what this whole town is.', 'It’s something.'] },
-      { id:'online', at:9.0, src:'phone', rec:'TOP-024 TOP-025', say:[
-        ['Online gambling out-earned the casino floors last year. First time.', 'Two point nine billion on the floors. Two point nine one on phones. The phones won.', 'Internet gaming is up twenty-two per cent. The floors, under three.'],
-        ['They say more people gamble on their phones than in the buildings now.', 'The apps are beating the casinos, I read.', 'Somebody said online is bigger than the floors now.'],
-        ['I heard they’re closing the floors and keeping the apps.', 'They say nobody comes here any more. Look around, though.', 'Someone posted that the casinos are all for sale.'] ],
-        re:['Then what’s all this for? The buildings, I mean.', 'You can lose your shirt on the bus now. Progress.', 'Sports bets alone made over a billion. From couches.'] },
       { id:'smoke', at:11.0, src:'phone', rec:'TOP-070', say:[
         ['There’s a new bill on casino smoking. Keeps a quarter of the floor.', 'Casinos still get to allow smoking on twenty-five per cent of the floor. Since 2006.', 'New bill in the Assembly. Not a ban. A compromise, they’re calling it.'],
         ['They say they’re banning smoking in the casinos. Or not. Again.', 'Something about a smoking bill, I saw.', 'Somebody said the smoking fight is back.'],
         ['I heard smoking’s banned on the whole island from Monday.', 'They say the dealers are walking out over it.', 'Someone posted that vaping counts double. That can’t be right.'] ],
         re:['Every other workplace in the state. But not the dealers.', 'They say it’ll cost jobs. They always say that.', 'Twenty years of “next session”.'] },
-      { id:'pageant', on:'08-14 08-31', at:13.0, src:'phone', rec:'TOP-062', say:[
-        ['The pageant’s in Florida this year. West Palm Beach.', 'The pageant hasn’t been at the Hall since 2019. Now it’s a thousand miles away.', 'End of August, in West Palm Beach. It started right here on these boards.'],
-        ['They say the pageant’s not coming back.', 'The pageant moved, I read. South somewhere.', 'Somebody said the pageant’s in Florida now.'],
-        ['I heard they sold the pageant to a casino in Nevada.', 'They say it’s cancelled for good.', 'Someone posted it’s coming back next year. I’ll believe it when I see it.'] ],
-        re:['My grandmother watched the parade from a rolling chair.', 'It left before. It came back before.', 'There she goes.'] },
-      { id:'air', on:'07-01 07-12', at:15.0, src:'phone', rec:'TOP-071 FUN-079', say:[
-        ['The airshow’s back. Over the beach, free, noon to three.', 'They brought the airshow back as a festival. You watch from the boards.', 'The old airshow got cancelled. This one’s the new one. Still free.'],
-        ['They say there’ll be planes over the beach again.', 'Some kind of airshow’s coming back, I saw.', 'Somebody said the jets are flying again this year.'],
-        ['I heard they’re charging fifty dollars to stand on the beach.', 'They say it’s drones now. No pilots.', 'Someone posted the whole thing’s moved to the bay side.'] ],
-        re:['You could feel those jets in your teeth.', 'Free, unless you want the tent with the catering.', 'The gulls hate it.'] },
-      { id:'storm', at:10.0, wet:1, src:'phone', rec:'TOP-032', say:[
-        ['The city says move your car to high ground by five.', 'Flood warning. Free parking in the garage, the city says.', 'The Beach Patrol’s keeping people out of the water. It’s on the alert.'],
-        ['They say it’s going to flood on the bay side.', 'There’s some kind of flood alert, I saw.', 'Somebody said to move the cars.'],
-        ['I heard they’re closing the bridges.', 'They say the whole island’s being evacuated.', 'Someone posted the Boardwalk’s underwater. We’re standing on it.'] ],
-        re:['Every storm, the same streets.', 'Offshore, they said. It’s always offshore until it isn’t.', 'My car’s already on the high ground. I learned.'] },
-      { id:'hours', at:21.4, src:'phone', rec:'TOP-028 FUN-076', say:[
-        ['Beach closes at ten. The patrol went off at six.', 'Ten o’clock and you’re off the sand. And no sleeping under the boards.', 'The beach is six to ten. It says so on the sign and on the app.'],
-        ['They say you can’t be on the beach after ten.', 'The beach closes at night now, I read.', 'Somebody said they ticket you under the Boardwalk.'],
-        ['I heard they lock the beach. With what, I don’t know.', 'They say it’s a thousand-dollar fine.', 'Someone posted the beach is closed all week. It’s right there.'] ],
-        re:['It used to be you slept on the sand all night in August.', 'No guard after six. Remember that.'] },
-      { id:'heat', on:'07-04 07-05', at:9, src:'phone', rec:'STR-070', say:[
-        ['Ninety-nine on Friday. Hottest day of the year, {src} says.', 'It never got under seventy-eight all night. I slept on the bathroom tile.', 'High nineties for the Fourth. On a beach. With everybody.'],
-        ['They say it’s a hundred in the shade somewhere.', 'It’s a record or something, I saw.', 'Somebody said drink water. I’m drinking something.'],
-        ['I heard they’re shutting off the power at noon.', 'They say you can fry an egg on the boards. People are trying.', 'Someone posted it’s a hundred and fifteen. Where, in a pizza oven?'] ],
-        re:['The beach is free. The shade isn’t.', 'I’ve sweated through two shirts and it’s still morning.', 'In February you’ll be asking where it went.'] },
       { id:'planks', at:8.6, src:'word', x:600, rec:'STR-050', say:[
         ['They’re replacing the boards, section by section. Six million for one stretch.', 'That piece was over a hundred years old. They’re finally doing it.', 'There’s new ramps going in that can hold a truck.'],
         ['They say they’re rebuilding the whole Boardwalk.', 'Some of these boards are a hundred years old, I read.', 'Somebody said there’s millions more coming for it.'],
         ['I heard they’re paving it.', 'They say it’s all going to be plastic.', 'Someone posted they’re selling the old boards. Fifty bucks each.'] ],
         re:['I tripped on the old one for years. I’ll miss it.', 'Six million, and it still squeaks. Good.', 'My grandfather laid boards here. These exact ones, probably.'] },
-      { id:'organ', at:11.4, src:'word', x:-4350, rec:'FUN-073', say:[
-        ['Free organ concert at noon, in the Hall. Weekdays, all summer.', 'Biggest musical instrument on earth, they call it. And it’s free at noon.', 'Half an hour, at noon. You feel it in your ribs.'],
-        ['They say there’s a giant organ in the Hall.', 'Something free at noon, I saw a sign.', 'Somebody said it’s been in there since 1929.'],
-        ['I heard it’s so loud they only play half of it.', 'They say there’s a guy who lives inside it.', 'Someone posted that it set off car alarms in Margate.'] ],
-        re:['Free, and air-conditioned. I’m in.', 'It’s older than anybody here, and it still shows up for work.', 'My phone couldn’t record it. The sound just broke.'] },
-      { id:'engine', at:13.6, src:'word', x:-900, rec:'TRN-067', say:[
-        ['They built a fire engine just for the Boardwalk. A light one.', 'A regular fire truck’s too heavy for the boards. So they got a little one.', 'It does the boards, the piers and the beach. Since January.'],
-        ['They say there’s a tiny fire truck now.', 'The boards can’t hold a real engine, I read.', 'Somebody said it’s just for up here.'],
-        ['I heard a fire truck fell through the boards.', 'They say it runs on a battery and lasts ten minutes.', 'Someone posted you can rent it for parties.'] ],
-        re:['It’s adorable. I hope it works.', 'A hundred years of wooden boards, and they just thought of it.', 'Let’s not find out.'] },
+      { id:'storm', at:10.0, wet:1, src:'phone', rec:'TOP-032', say:[
+        ['The city says move your car to high ground by five.', 'Flood warning. Free parking in the garage, the city says.', 'Stay off the sand. The waves are coming right up under the boards.'],
+        ['They say it’s going to flood on the bay side.', 'There’s some kind of flood alert, I saw.', 'Somebody said to move the cars.'],
+        ['I heard they’re closing the bridges.', 'They say the whole island’s being evacuated.', 'Someone posted the Boardwalk’s underwater. We’re standing on it.'] ],
+        re:['Every storm, the same streets.', 'Offshore, they said. It’s always offshore until it isn’t.', 'My car’s already on the high ground. I learned.'] },
+      { id:'wind', at:16.2, src:'phone', rec:'TOP-072', say:[
+        ['No windmills out there. That project lost its approval.', 'They were going to put up a hundred and ninety-five turbines. Now, nothing.', 'The company asked to get out of its own contract. So that’s that.'],
+        ['They say the wind farm’s dead.', 'There was supposed to be turbines out there, I read.', 'Somebody said you’d have seen them from the wheel.'],
+        ['I heard they’re building it in secret.', 'They say the whales voted.', 'Someone posted a picture of a turbine. It was a ceiling fan.'] ],
+        re:['I’d have liked something to look at out there.', 'A million homes, they said. I’d have settled for mine.', 'Depends which sign’s on your lawn.'] },
+      { id:'online', at:9.0, src:'phone', rec:'TOP-024 TOP-025', say:[
+        ['Two point nine billion on the floors. Two point nine one on phones. The phones won.', 'Internet gaming is up twenty-two per cent. The floors, under three.'],
+        ['They say more people gamble on their phones than in the buildings now.', 'The apps are beating the casinos, I read.', 'Somebody said online is bigger than the floors now.'],
+        ['I heard they’re closing the floors and keeping the apps.', 'They say nobody comes here any more. Look around, though.', 'Someone posted that the casinos are all for sale.'] ],
+        re:['Then what’s all this for? The buildings, I mean.', 'You can lose your shirt on the bus now. Progress.', 'Sports bets alone made over a billion. From couches.'] },
       { id:'keys', at:17.2, src:'phone', rec:'TOP-026', say:[
-        ['The state’s running the city’s money for six more years. New law, in January.', 'They took it over in 2016, and now they’re staying till 2031.', 'Ten years of the state holding the checkbook. And now six more.'],
+        ['They took it over in 2016, and now they’re staying till 2031.', 'Ten years of the state holding the checkbook. And now six more.'],
         ['They say the state’s still in charge here.', 'The takeover got extended, I saw.', 'Somebody said the city can’t buy a stapler without asking.'],
         ['I heard the state’s selling the beach.', 'They say the whole city’s going to be a county park.', 'Someone posted the casinos are seceding.'] ],
         re:['It’s like having your mother on your bank account.', 'Are we better off? Depends who you ask. Don’t ask my landlord.', 'Everybody’s in charge here, and nobody’s in charge here.'] },
-      { id:'wind', at:16.2, src:'phone', rec:'TOP-072', say:[
-        ['No windmills out there. That project lost its approval last August.', 'They were going to put up a hundred and ninety-five turbines. Now, nothing.', 'The company asked to get out of its own contract. So that’s that.'],
-        ['They say the wind farm’s dead.', 'There was supposed to be turbines out there, I read.', 'Somebody said you’d have seen them from the wheel.'],
-        ['I heard they’re building it in secret.', 'They say the whales voted.', 'Someone posted a picture of a turbine. It was a ceiling fan.'] ],
-        re:['I’d have liked something to look at out there.', 'A million homes, they said. I’d have settled for mine.', 'Depends which sign’s on your lawn.'] } ] };
+      { id:'engine', at:13.6, src:'word', x:-900, rec:'TRN-067', say:[
+        ['They built a fire engine just for the Boardwalk. A light one.', 'A regular fire truck’s too heavy for the boards. So they got a little one.'],
+        ['They say there’s a tiny fire truck now.', 'The boards can’t hold a real engine, I read.', 'Somebody said it’s just for up here.'],
+        ['I heard a fire truck fell through the boards.', 'They say it runs on a battery and lasts ten minutes.', 'Someone posted you can rent it for parties.'] ],
+        re:['It’s adorable. I hope it works.', 'A hundred years of wooden boards, and they just thought of it.', 'Let’s not find out.'] },
+      { id:'snow', on:'02-22 02-26', at:7.2, src:'phone', say:[
+        ['Sixteen inches at the airport. Sixteen!', 'They closed the schools, the buses and half the casinos’ parking. Not the casinos.', 'It’s the biggest one in ten years, {src} says.'],
+        ['They say it’s going to snow all day.', 'There’s a foot out there already, I saw.', 'Somebody said the bridges are shut.'],
+        ['I heard they’re plowing the ocean.', 'They say it’s snowing in Florida, too.', 'Someone posted a penguin. On our beach.'] ],
+        re:['Snow on a beach. It looks like a mistake.', 'I shoveled out my car, and somebody parked in it.', 'It’s pretty. For about an hour.'] },
+      { id:'heron', at:10.6, src:'word', x:-1900, say:[
+        ['Somebody’s buying the Heron again. That’s the fourth somebody.', 'There’s a man in a hard hat outside the Heron. He’s been there an hour. He’s just looking.', 'They took the plywood off one window at the Heron and put it on another.'],
+        ['They say the Heron’s going to be a water park.', 'Somebody bought it, I read. Somebody always buys it.', 'Somebody said apartments.'],
+        ['I heard they’re opening it tomorrow.', 'They say it’s haunted by a slot machine.', 'Someone posted it’s going to be a museum of parking.'] ],
+        re:['They’ve been reopening it since they closed it.', 'I got married in there. It was a buffet at the time.', 'I’ll believe it when the lights are on.'] },
+      { id:'dumpster', at:15.4, src:'word', x:-1700, say:[
+        ['There’s a light in the dumpster behind the Heron. I saw it. I’m not looking twice.', 'It hums. The dumpster behind the Heron. It hums, and it’s warm.', 'That fellow who talks about doors? He’s back there holding the lid open. For nobody.'],
+        ['They say there’s something in a dumpster behind the Heron.', 'Some kind of light back there at night, I saw.', 'Somebody said it’s kids.'],
+        ['I heard it’s a hot tub.', 'They say the casino left it running.', 'Someone posted that it’s aliens. In a dumpster. Here.'] ],
+        re:['He held a door for me once, that man. Years ago. White gloves.', 'I’ve seen worse things in better dumpsters.', 'He says good morning to me every day. I should say it back.'] } ] };
   // who it came from, as the teller would name them
   const TOWN_SRC={ boys:{'29':'the extra'}, paper:{'27':'the paper', '29':'the paper', '89':'the paper', nw:'the paper'},
     radio:{'27':'the wireless', '29':'the wireless', '89':'the radio', nw:'the radio'}, tv:{'89':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
@@ -497,7 +482,7 @@
     dusk:['Come along. It’s getting dark.', 'That’s the sun gone. Up we go.', 'Supper. Everybody up.', 'Shake out the blanket. We’re going.', 'One last look at the water. There.', 'My feet are freezing. Come on.'],
     duskKid:['Five more minutes!', 'But I’m not cold!', 'Can we come back tomorrow?'],
     rain:{ old:['Run for it!', 'It’s coming down! The hamper!', 'Up to the boards, quick!', 'My hat!', 'I said it looked like rain. I said so.', 'The blanket! Never mind the blanket!'],
-      md:['Run for it!', 'Grab the cooler!', 'Go, go, go!', 'The towels! Leave the towels!', 'I told you it was going to rain.', 'Get the radio!'] },
+      md:['Run for it!', 'Grab the cooler!', 'Go, go, go!', 'The towels! Leave the towels!', 'I told you it was going to rain.', 'Get the radio!'], nw:['Run for it!', 'Go, go, go!', 'I told you it was going to rain.'] },
     back:['It’s stopped. Back we go.', 'There, it has blown over.', 'The sand will be wet. I don’t care.', 'Sun’s out! Come on!'],
     umb:['I told you to bring the umbrella.', 'Get under here. There’s room.', 'Lovely weather for gulls.', 'It’s only a shower.'] };
   // ---- a bird they know again, or have heard about (g_mind.js picks by these marks) ----
@@ -590,15 +575,17 @@
       ['What are you watching these days?', 'Whatever the app tells me to.'],                                               // TOP-124
       'Nobody watches the same thing any more. It’s all streaming.',                                                        // TOP-124
       ['My kid keeps saying “six-seven”.', 'What does it mean?', 'Nobody knows. That’s the point.'],                        // TOP-061
-      ['There’s a free concert at the plaza tonight. Seven o’clock.', 'Free? In this town?'],                               // TOP-128
       ['The Who played the Hall on their farewell tour.', 'They were a reunion act when my dad saw them.'],                 // TOP-127 TOP-118
       'Every casino has a band from when I was in high school.',                                                            // TOP-126
       ['I bought the record. On vinyl.', 'You don’t own a record player.', 'That’s not the point.'],                        // TOP-147
-      ['No big concert on the beach again this year.', 'Again.'],                                                           // TOP-127
       ['Ninety-one per cent of people have a smartphone.', 'And the other nine are happier.'],                              // TOP-125
-      'Thursday is the jazz on the plaza. Seven o’clock, and it’s free.',                                                   // TOP-128
       'A hundred million people pay for music on their phones. I’m three of them.',                                         // TOP-147
       'More people stream now than watch cable and broadcast put together.',                                                // TOP-124
+      ['02-01 02-28|Everything’s closed.', 'It’s February.', 'It was closed in July.'],                                     // (the game's own)
+      ['01-25 02-14|They plowed the Boardwalk before they plowed my street.', 'You live on the wrong ocean.'],   // (the game's own)
+      ['You can park anywhere.', 'That’s how you know.'],                                                                   // (the game's own)
+      'The wind chill has a wind chill.',                                                                                   // (the game's own)
+      ['I come down every winter. It’s cheaper.', 'It’s cheaper because it’s closed.'],                                                    // (the game's own)
       ['Who’s at the casino this weekend?', 'Somebody my mother saw in 1978.'],                                             // TOP-126
       'Everybody on this Boardwalk is looking at a phone. Me too.' ] };                                                     // TOP-125
   // (each made ready: its marks, and its lines)

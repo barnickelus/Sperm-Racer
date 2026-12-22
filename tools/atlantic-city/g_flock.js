@@ -30,6 +30,7 @@
     const B=W.benches||[], nb=Math.round(16*Q); for(let i=0;i<nb && B.length;i++){ const b=B[Math.floor((i+0.2+0.6*rn())/nb*B.length)]; put(b[0]+40*(rn()-0.5), clamp(b[1]-34+20*(rn()-0.5),40,262), 7+Math.floor(7*rn()), 46); }
     for(const p of PIERS) if(rn()<0.8) put(p.x+(rn()-0.5)*p.w*0.4, MAP.BW_Z1+80+260*rn(), 6+Math.floor(5*rn()), 34);
     for(let i=0;i<Math.round(9*Q);i++){ const k=Math.round((MAP.X0+1400+rn()*(MAP.INLET_X-MAP.X0-2200))/MAP.STREET); put(k*MAP.STREET+46*(rn()<0.5?-1:1), -60-240*rn(), 6+Math.floor(5*rn()), 26); }
+    if(typeof DOTP!=='undefined'){ put(DOTP.x+6, DOTP.z-34, 13, 26); F[F.length-1].tame=true; }   // (Dottie's own, at her feet; they do not get up for a gull while there is bread: g7b_road)
     const list=[]; for(const f of F){ for(let i=0;i<f.n;i++){ const a=rn()*6.28, d=Math.sqrt(rn())*f.R, x=f.x+Math.cos(a)*d, z=f.z+Math.sin(a)*d; f.L.push({x, z, y:groundAt(x,z), hd:rn()*6.28, m:'stand', t:rn()*2, tx:x, tz:z, ph:rn()*6, dn:0, hb:0, fy:0, yaw:0, ty:0, pf:0, sp:9+4*rn(), k:rn()}); list.push(0); } f.y=groundAt(f.x,f.z); }
     if(!list.length) return; PGN.max=Math.min(list.length, Math.round(90*Math.max(0.5,Q)));
     const g=pgnGeo(), o={key:'pgn', vdecl:PGN_VD, vtx:PGN_VX, noCull:true, noChunk:true, inkW:0.75, noShade:true};
@@ -41,7 +42,7 @@
   const ERA_SEED=()=>({'1927':19270701,'1929':19291029,'1989':19890701}[W.era]||20260701);
   // (blue bars mostly, some dark, a red one, a pied one: how much of the painted colour is kept)
   const PGN_COL=k=>k<0.55 ? [1,1,1] : k<0.78 ? [0.66,0.67,0.72] : k<0.9 ? [1.12,0.78,0.64] : [1.7,1.62,1.5];
-  function pgnFlush(f, by){ if(f.up>0) return; f.up=0.01; f.quiet=W.t+5; const B=me(), ang=Math.random()*6.28; let nx=f.home[0], nz=f.home[1]; const away=Math.sign((f.x-(by ? by.x : B.r.x))||1);
+  function pgnFlush(f, by){ if(f.up>0) return; f.up=0.01; f.quiet=W.t+5; birdEvent('flock',{delay:0.9}); const B=me(), ang=Math.random()*6.28; let nx=f.home[0], nz=f.home[1]; const away=Math.sign((f.x-(by ? by.x : B.r.x))||1);
     if(Math.random()<0.7){ nx=clamp(f.x+away*(70+120*Math.random()), MAP.BW_X0+80, MAP.BW_X1-80); if(Math.abs(groundAt(nx,f.z)-f.y)>1) nx=f.home[0]; else nz=f.z; }
     f.x=nx; f.z=nz; f.L.forEach((p,i)=>{ const a=Math.random()*6.28, d=Math.sqrt(Math.random())*f.R; let tx=nx+Math.cos(a)*d, tz=nz+Math.sin(a)*d; if(Math.abs(groundAt(tx,tz)-f.y)>1.5){ tx=nx; tz=nz; }
       p.f={t:-0.25*Math.random()*(1+i*0.06), T:5.5+3.5*Math.random(), x0:p.x, z0:p.z, y0:p.y, tx, tz, h:44+60*Math.random(), R:34+50*Math.random(), a:ang+0.8*(Math.random()-0.5), w:(ang>3.14?1:-1)*(5.2+1.2*Math.random())}; p.m='fly'; });
@@ -56,7 +57,7 @@
     const lk=near.length ? near[(PGN.turn=(PGN.turn||0)+1)%Math.min(4,near.length)][1] : null; if(lk && !lk.up){ lk.feet=[]; for(const q of attention.around(lk.x,lk.z)){ if(q.away || Math.abs(q.x-lk.x)>q.L+lk.R+40) continue; pplPos(q,_pgp); if(Math.abs(_pgp.x-lk.x)<lk.R+26 && Math.abs(_pgp.z-lk.z)<lk.R+26) lk.feet.push([_pgp.x,_pgp.z]); } }
     PGN.near=near.length ? near[0] : null;
     for(const [d,f] of near){ if(n>=PGN.max) break; const bd=Math.hypot(r.x-f.x,r.z-f.z), low=r.y-f.y;
-      if(!f.up && W.t>f.quiet && !W.cover){ if(air && bd<f.R+34 && low<70 && me_.v>60) pgnFlush(f,r); else for(const O of W.birds) if(O!==me_ && O.mode==='air' && O.v>90 && Math.hypot(O.r.x-f.x,O.r.z-f.z)<f.R && O.r.y-f.y<40) { pgnFlush(f,O.r); break; }
+      if(!f.up && !f.tame && W.t>f.quiet && !W.cover){ if(air && bd<f.R+34 && low<70 && me_.v>60) pgnFlush(f,r); else for(const O of W.birds) if(O!==me_ && O.mode==='air' && O.v>90 && Math.hypot(O.r.x-f.x,O.r.z-f.z)<f.R && O.r.y-f.y<40) { pgnFlush(f,O.r); break; }
         if(!f.up && W.trams && W.tramB && W.tramB.m.visible) for(const q of W.trams) if(Math.hypot(q.x-f.x,q.z-f.z)<f.R*0.7){ pgnFlush(f,q); break; } }
       let flying=0;
       for(const p of f.L){ if(n>=PGN.max) break; let hop=0;
@@ -84,7 +85,7 @@
   function chatPick(L){ const T_=birdSky(), y={'1927':'27','1929':'29','1989':'89'}[W.era]||'26'; if(W.night>0.55) T_.add('nt');
     let sum=0; const c=[]; for(const p of L){ if(p.y && !p.y.includes(y)) continue; if(p.w && !p.w.some(t=>T_.has(t))) continue; const v=FRESH.weight(p.l[0][1])*(p.w ? 2.2 : p.y ? 1.8 : 1); c.push([p,v]); sum+=v; }
     let v=Math.random()*sum; for(const [p,x] of c){ v-=x; if(v<=0) return p; } return c.length ? c[c.length-1][0] : null; }
-  const chatFree=()=>!CHAT.play && !BT.play && !W.cover && !IN.room && !IN.ph && !GATE.ph && !(W.don && W.don.talk) && !mindTalking() && !acSpeech.busy;
+  const chatFree=()=>!CHAT.play && !BT.play && !W.cover && !IN.room && !IN.ph && !GATE.ph && !storyTalk() && !mindTalking() && !acSpeech.busy;
   // at: where each of them speaks from (functions); keep: whether the bird is still near enough to be told the rest
   function chatStart(piece, at, keep){ if(!piece) return false; CHAT.play={L:piece.l, i:-1, t:0, gap:0.05, b:null, at, keep}; return true; }
   function chatTick(dt){ const P=CHAT.play; if(!P) return; P.t+=dt; if((P.keep && !P.keep()) || W.cover || IN.ph || GATE.ph || (W.don && W.don.talk)){ CHAT.play=null; if(W.don && !W.don.talk) W.don.speaking=null; return; }
