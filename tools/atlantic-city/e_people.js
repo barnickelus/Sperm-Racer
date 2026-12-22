@@ -685,11 +685,12 @@
     // hand to their hats, and take it down when it has gone by (the same gust that lifts the skirts, so it runs down the
     // crowd). And one who stands with nothing to do will now and then, for a few seconds, shade the eyes and look out, look
     // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
-    // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were.)
-    if((pArm || (part>4.5 && part<5.5)) && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
-      float bag=fem*step(h1,0.34), gs=hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
+    // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were. Only within
+    // about sixty feet of the eye: farther off nobody could tell, and it would be worked out for nothing.)
+    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+      float bag=fem*step(h1,0.34), nr=1.0-smoothstep(360.0,440.0,cd), gs=nr*hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
       float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
-      float fg=still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
+      float fg=nr*still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
       if(gs>0.0){ armL=mix(armL,-0.2,gs); armZL=mix(armZL,-2.35,gs); elL=mix(elL,-0.46,gs); elZL=mix(elZL,-1.84,gs); gpL=mix(gpL,0.12,gs); headP+=0.12*gs; }
       if(fg>0.0){
         if(fk<0.2){ fg*=1.0-smoothstep(0.2,0.5,uDusk); armR=mix(armR,-0.3,fg); armZR=mix(armZR,2.23,fg); elR=mix(elR,-2.52,fg); elZR=mix(elZR,1.09,fg); gpR=mix(gpR,0.0,fg); headP-=0.06*fg; headY+=(h1-0.5)*0.9*fg; }
