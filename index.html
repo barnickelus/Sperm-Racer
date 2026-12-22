@@ -49467,7 +49467,7 @@ function novaListen(P, me, t){
  *   ROUND THE STAR (.226) flares off the star arch over the road. Red
  *   OVER THE TOP (.40)    out into the cold: the jump, the Wheel (a station; the road runs through its hub), the world you
  *                         came from as a thin blue edge. Blue
- *   SECOND DIVE (.57)     the belt, then the wreck of the Second Thoughts lies between you and the star: dark, and the
+ *   SECOND DIVE (.57)     the belt, then a wreck, a long ship, lies between you and the star: dark, and the
  *                         star comes through the holes in her in bars across the road. Violet
  *   NEARER (.695)         twice as close: the flares again, bigger. Gold
  *   FINAL APPROACH (.77)  the regatta: solar sails running out before the star's light. Green
@@ -49545,15 +49545,16 @@ function nvBake(){ const S=isTouch ? 512 : 1024, rt=new T.WebGLCubeRenderTarget(
   const keep=renderer.getRenderTarget(), xr=renderer.autoClear, sci=renderer.getScissorTest(); renderer.setScissorTest(false); renderer.autoClear=true;
   try{ cc.update(renderer, sc); } finally { renderer.setRenderTarget(keep); renderer.autoClear=xr; renderer.setScissorTest(sci); ms.geometry.dispose(); m.dispose(); }
   return rt; }
-/* the lettering, one sheet: her name and the ten numbers in the home deck's neon face (Monoton), the wreck's name in Space
-   Mono. White on nothing: the material gives it its light. Drawn at once in whatever is there, and again when the faces are */
+/* the lettering, one sheet: her name and the ten numbers in the home deck's neon face (Monoton). White on nothing: the material
+   gives it its light (a corner of it is solid, for the hoops' own rings). Drawn at once in whatever is there, and again when the
+   face is */
 const NV_NUM=k=>[((10-k)%5)*256, 256+Math.floor((10-k)/5)*256, 256, 256];   // the cell of number k on the sheet
-function nvSignTex(){ const c=document.createElement('canvas'); c.width=1280; c.height=1024; const g=c.getContext('2d');
-  const draw=()=>{ if(!c.width) return; g.clearRect(0,0,1280,1024); g.fillStyle='#fff'; vicText(g,'NOVA',640,138,{f:'neon', s:236, al:'c', fill:'#fff', mw:1180, ls:0.03});
+function nvSignTex(){ const c=document.createElement('canvas'); c.width=1280; c.height=768; const g=c.getContext('2d');
+  const draw=()=>{ if(!c.width) return; g.clearRect(0,0,1280,768); g.fillStyle='#fff'; vicText(g,'NOVA',640,138,{f:'neon', s:236, al:'c', fill:'#fff', mw:1180, ls:0.03});
     for(let k=1;k<=10;k++){ const [x,y,w,h]=NV_NUM(k); vicText(g,String(k),x+w/2,y+h/2+8,{f:'neon', s:200, al:'c', fill:'#fff', mw:236}); }
-    g.fillRect(1256,1000,24,24); vicText(g,'SECOND THOUGHTS',20,832,{f:'mono', w:700, s:120, al:'l', fill:'#fff', mw:1240}); vicText(g,'T-MINUS',20,960,{f:'mono', w:700, s:104, al:'l', fill:'#fff', mw:560}); };
+    g.fillStyle='#fff'; g.fillRect(1256,0,24,24); };
   draw(); const t=new T.CanvasTexture(c); t.anisotropy=8; t.minFilter=T.LinearMipmapLinearFilter;
-  try{ const F=['400 64px Monoton','700 64px "Space Mono"']; if(document.fonts && document.fonts.check && !F.every(f=>document.fonts.check(f))) Promise.all(F.map(f=>document.fonts.load(f))).then(()=>{ if(NV.ART && NV.ART.sign===t){ draw(); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){}
+  try{ const F=['400 64px Monoton']; if(document.fonts && document.fonts.check && !F.every(f=>document.fonts.check(f))) Promise.all(F.map(f=>document.fonts.load(f))).then(()=>{ if(NV.ART && NV.ART.sign===t){ draw(); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){}
   return t; }
 function nvArt(){ return NV.ART || (NV.ART={ nz:nvNoiseTex(), cr:nvCraterTex(), neb:nvBake(), sign:nvSignTex() }); }
 function nvFreeArt(){ const A=NV.ART; if(!A) return; NV.ART=null; A.nz.dispose(); A.cr.dispose(); A.neb.dispose(); artFreeTex(A.sign); NV_U.tNeb.value=NV_U.tNz.value=NV_U.tCr.value=null; }
@@ -49668,9 +49669,9 @@ function nvRoad(road, bar){ const g=road.geometry, n=g.attributes.position.count
     fragmentShader:'precision highp float; varying vec3 vW, vC; varying vec2 vUv; uniform sampler2D tNz; uniform vec3 uSun, uAmb; uniform float uLv, uT; uniform vec2 uWv; '+NV_NEB+NV_LINE+NV_BAR+`
       void main(){ float s=vUv.y*260.0, la=(vUv.x-0.5)*44.0, u=vUv.y/40.0; vec3 V=normalize(cameraPosition-vW), L=vec3(0.0,105.0,0.0)-vW; float r=length(L); L/=r;
         vec2 nz=texture2D(tNz,vW.xz*0.021).rg-0.5; vec3 N=normalize(vec3(nz.x*0.05,1.0,nz.y*0.05)), R=reflect(-V,N); float f=0.10+0.90*pow(1.0-max(0.0,V.y),4.0), sh=nvBar(vW);
-        vec3 c=vec3(0.010,0.009,0.022)+uAmb*0.10; c+=nvNeb(R)*min(f,0.42)*0.9;
+        vec3 c=vec3(0.006,0.006,0.020)+uAmb*0.09; c+=nvNeb(R)*min(f,0.42)*0.9;
         float g=max(0.0,dot(R,L)); c+=uSun*sh*(pow(g,140.0)*1.5+pow(g,14.0)*(0.10+0.32*smoothstep(150.0,520.0,r)));                          // the star, laid down the road
-        c+=uSun*sh*(0.07+0.42*exp(-r/240.0))*(0.8+0.8*nz.x);                                                  // ...and its light on it
+        c+=uSun*sh*(0.030+0.34*exp(-r/240.0))*(0.8+0.8*nz.x);                                                  // ...and its light on it
         if(vW.z<-204.0 && vW.z>-320.0 && vW.x>-1130.0 && vW.x<-330.0) c+=uSun*sh*0.30*(0.8+0.8*nz.x);        // (past the wreck: a bar of it is bright)
         float x=(uWv.x-u)*60.0, wv=uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)), k=0.55+0.25*uLv+1.1*wv;
         float ed=smoothstep(4.0,0.0,22.0-abs(la));
@@ -49703,14 +49704,14 @@ function nvMoon(){ const Mo=NV.MOON, R=Mo.r, rings=[0], P=[], U=[], N=[], J=[], 
       P.push(Math.sin(th)*ca*r, Math.cos(th)*r-R, Math.sin(th)*sa*r); U.push(ux/560,uz/560); N.push(Math.sin(th)*ca,Math.cos(th),Math.sin(th)*sa); if(q && k){ const b=q*(SG+1)+k, c=b-SG-1; J.push(c-1,b,b-1, c-1,c,b); } } });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(J); g.computeVertexNormals(); g.computeBoundingSphere();
   const m=new T.Mesh(g,new T.ShaderMaterial({ fog:false, uniforms:Object.assign({uFire:{value:0}}, NV_U), vertexShader:'varying vec3 vW, vN; varying vec2 vUv; void main(){ vUv=uv; vN=normal; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader:`precision highp float; varying vec3 vW, vN; varying vec2 vUv; uniform sampler2D tCr, tNz; uniform vec3 uSun, uAmb; uniform float uLv, uFire;
+    fragmentShader:`precision highp float; varying vec3 vW, vN; varying vec2 vUv; uniform sampler2D tCr, tNz; uniform vec3 uSun, uAmb, uRim; uniform float uLv, uFire;
       float pool(vec2 p, float r){ vec2 d=vW.xz-p; return exp(-dot(d,d)/(r*r)); }
       void main(){ vec3 N=normalize(vN), S=vec3(0.0,105.0,0.0)-vW; float r=length(S); vec3 L=S/r; vec2 t=normalize(L.xz-N.xz*dot(L.xz,N.xz)+1e-4);
         vec2 h0=texture2D(tCr,vUv).rg; float h1=texture2D(tCr,vUv+t*0.0045).r, h2=texture2D(tCr,vUv*4.3).r-texture2D(tCr,vUv*4.3+t*0.010).r;
-        float rel=(h0.r-h1)*3.6+h2*0.7, d=dot(N,L), k=smoothstep(0.0,0.30,d*0.9+rel)*smoothstep(-0.16,0.10,d);
+        float rel=(h0.r-h1)*3.6+h2*0.7, d=dot(N,L), k=smoothstep(0.02,0.62,d*0.62+rel*1.15)*smoothstep(-0.16,0.10,d);
         float al=0.55+0.75*(h0.g-0.45)+0.25*(texture2D(tNz,vUv*3.0).r-0.5);
-        vec3 a=vec3(0.60,0.50,0.62)*al, c=a*(uSun*k*1.15+uAmb*(0.35+0.4*h0.r));
-        c+=a*(vec3(1.0,0.55,0.16)*(pool(vec2(-1960.0,-470.0),74.0)*(1.0+3.4*uFire)+pool(vec2(-2250.0,-318.0),70.0)*0.7)+vec3(0.55,0.24,1.0)*(pool(vec2(-2330.0,-480.0),80.0)*0.8+pool(vec2(-1960.0,-318.0),60.0)*0.5)+vec3(1.0,0.55,0.16)*0.30*exp(-abs(vW.z+400.0)/46.0)*smoothstep(-1600.0,-1900.0,vW.x))*(0.7+1.4*rel+0.25*uLv);
+        vec3 a=vec3(0.40,0.36,0.60)*al, c=a*(uSun*k*1.05+uAmb*(0.35+0.4*h0.r)+uRim*0.16);
+        c+=a*(vec3(1.0,0.55,0.16)*(pool(vec2(-1960.0,-470.0),74.0)*(1.0+3.4*uFire)+pool(vec2(-2250.0,-318.0),70.0)*0.7)+vec3(0.55,0.24,1.0)*(pool(vec2(-2330.0,-480.0),80.0)*0.8+pool(vec2(-1960.0,-318.0),60.0)*0.5)+vec3(1.0,0.55,0.16)*0.30*exp(-abs(vW.z+400.0)/46.0)*smoothstep(-1600.0,-1900.0,vW.x))*(0.75+1.6*rel+0.25*uLv)*1.35;
         gl_FragColor=vec4(c,1.0); }` })); m.position.set(Mo.x,Mo.y,Mo.z); m.name='nvMoon'; return m; }
 // how high the moon stands at a place (its smooth ball: the pad is on the flat of it)
 function nvMoonY(x,z){ const M=NV.MOON, d2=(x-M.x)*(x-M.x)+(z-M.z)*(z-M.z); return d2<M.r*M.r ? M.y-M.r+Math.sqrt(M.r*M.r-d2) : -1e9; }
@@ -49771,10 +49772,10 @@ function nvSmoke(){ const n=22, R=harbRnd(0x51e), g=new T.InstancedBufferGeometr
     fragmentShader:`precision highp float; varying vec2 vUv; varying float vA, vF; uniform sampler2D tNz; uniform float uT; void main(){ vec2 q=vUv-0.5; float r=length(q)*2.0, n=texture2D(tNz,vUv*0.45+uT*0.01).r, a=smoothstep(1.0,0.25,r+(n-0.5)*0.9)*vA; vec3 c=mix(vec3(0.42,0.34,0.52),vec3(1.0,0.80,0.62),smoothstep(0.3,0.9,vUv.y+n*0.3))*0.62+vec3(1.5,0.62,0.18)*vF*(1.0-vUv.y); gl_FragColor=vec4(c,a); }` })); m.frustumCulled=false; m.name='nvSmoke'; m.renderOrder=3; return m; }
 /* — THE STAR: a boiling skin, brighter to its edge, in rays; and the flares, loops of its fire that leave it, cross over the
      road and go home. — */
-function nvStar(){ const G=new T.Group(), U=Object.assign({uA:{value:new T.Vector3(1,0.8,0.5)}, uB:{value:new T.Vector3(1,0.3,0.1)}, uK:{value:1}, uCo:{value:1}}, NV_U); G.name='nvStar'; G.position.set(0,NV.SY,0);
+function nvStar(){ const G=new T.Group(), U=Object.assign({uA:{value:new T.Vector3(1,0.8,0.5)}, uB:{value:new T.Vector3(1,0.3,0.1)}, uK:{value:1}, uCo:{value:1}, uFl:{value:0.6}}, NV_U); G.name='nvStar'; G.position.set(0,NV.SY,0);
   const skin='float bo(vec3 n){ vec3 w=abs(n); w/=w.x+w.y+w.z; float a=texture2D(tNz,n.zy*0.9+uT*0.008).g*w.x+texture2D(tNz,n.xz*0.9-uT*0.007).g*w.y+texture2D(tNz,n.xy*0.9+uT*0.006).g*w.z, b=texture2D(tNz,n.zy*2.7-uT*0.02).r*w.x+texture2D(tNz,n.xz*2.7+uT*0.018).r*w.y+texture2D(tNz,n.xy*2.7-uT*0.016).r*w.z; return a*0.62+b*0.52; } ';
   const vs='varying vec3 vN, vV; void main(){ vN=normalize(position); vec4 w=modelMatrix*vec4(position,1.0); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }';
-  G.add(new T.Mesh(new T.SphereGeometry(NV.STAR,40,26), new T.ShaderMaterial({ fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK; '+skin+'void main(){ vec3 n=normalize(vN); float f=1.0-max(0.0,dot(n,normalize(vV))), b=bo(n); vec3 c=mix(uB*0.62,uB,smoothstep(0.30,0.55,b)); c=mix(c,uA,smoothstep(0.52,0.84,b+f*0.22)); c+=uA*pow(f,3.0)*0.45+uA*smoothstep(0.82,1.0,b)*0.30; gl_FragColor=vec4(c*uK,1.0); }' })));
+  G.add(new T.Mesh(new T.SphereGeometry(NV.STAR,40,26), new T.ShaderMaterial({ fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK, uFl; '+skin+'void main(){ vec3 n=normalize(vN); float f=1.0-max(0.0,dot(n,normalize(vV))), b=bo(n); vec3 c=mix(uB*uFl,uB,smoothstep(0.30,0.55,b)); c=mix(c,uA,smoothstep(0.52,0.84,b+f*0.22)); c+=uA*pow(f,3.0)*0.45+uA*smoothstep(0.82,1.0,b)*0.30; gl_FragColor=vec4(c*uK,1.0); }' })));
   // inside it, for whoever has arrived: the same fire, seen from the heart, deep enough to see a winner against
   const inn=new T.Mesh(new T.SphereGeometry(NV.STAR*0.985,40,26), new T.ShaderMaterial({ side:T.BackSide, fog:false, uniforms:U, vertexShader:vs, fragmentShader:'precision highp float; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uA, uB; uniform float uT, uK; '+skin+'void main(){ vec3 n=normalize(vN); float b=bo(n*1.3); vec3 c=mix(vec3(0.36,0.05,0.20),vec3(0.96,0.34,0.14),smoothstep(0.40,0.74,b)); c=mix(c,vec3(1.15,0.86,0.48),smoothstep(0.70,0.96,b)); gl_FragColor=vec4(c*(0.62+0.38*smoothstep(-0.6,0.7,n.y)),1.0); }' })); inn.name='nvHeart'; G.add(inn);
   const co=new T.Mesh(new T.PlaneGeometry(1,1), new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:U, vertexShader:'varying vec2 vUv; void main(){ vUv=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
@@ -49782,11 +49783,20 @@ function nvStar(){ const G=new T.Group(), U=Object.assign({uA:{value:new T.Vecto
   return {g:G, U, co, inn}; }
 function nvFlares(){ const P=[], N=[], UV=[], J=[];
   // [the middle of the loop as an angle round the star, half its spread, how far out it goes, how high it is over the road, its thickness]
-  for(const [a0,da,rm,h,th] of [[-1.16,0.30,476,60,8],[-0.62,0.30,500,86,11],[-0.05,0.32,480,58,8],[0.50,0.30,506,90,11],[1.08,0.30,480,60,8],  [-1.02,0.36,322,56,7],[-0.30,0.38,340,80,9],[0.42,0.36,322,56,7],[1.02,0.36,340,82,9]]) for(const st of [0,1]){ const RS=st ? 4 : 6, LS=st ? 22 : 30, pts=[]; for(let q=0;q<=LS;q++){ const f=q/LS, s=Math.sin(f*Math.PI), w=Math.pow(s,0.62), a=a0+(f*2-1)*da*(0.45+0.55*w)+(st ? 0.03 : 0), r=80+(rm-80+(st ? 16 : 0))*w; pts.push(new T.Vector3(Math.cos(a)*r, NV.SY+(h+16-NV.SY+(st ? 9 : 0))*w+14*Math.sin(f*Math.PI*2)*w, Math.sin(a)*r)); }
-      const cv=new T.CatmullRomCurve3(pts), g=new T.TubeGeometry(cv,LS,th*(st ? 0.42 : 1),RS,false), b=P.length/3, ga=g.attributes; for(let i=0;i<ga.position.count;i++){ P.push(ga.position.getX(i),ga.position.getY(i),ga.position.getZ(i)); N.push(ga.normal.getX(i),ga.normal.getY(i),ga.normal.getZ(i)); UV.push(ga.uv.getX(i)+a0*3+st*0.37, ga.uv.getX(i)); } for(const k of g.index.array) J.push(b+k); g.dispose(); }
+  for(const [a0,da,rm,h,th] of [[-1.16,0.30,480,44,9],[-0.62,0.30,506,72,11],[-0.05,0.32,484,42,9],[0.50,0.30,510,76,11],[1.08,0.30,484,46,9],  [-1.02,0.36,326,42,8],[-0.30,0.38,344,68,9],[0.42,0.36,326,42,8],[1.02,0.36,344,70,9]]) for(const st of [0,1]){ const RS=st ? 4 : 6, LS=st ? 22 : 30, pts=[]; for(let q=0;q<=LS;q++){ const f=q/LS, s=Math.sin(f*Math.PI), w=Math.pow(s,0.62), a=a0+(f*2-1)*da*(0.45+0.55*w)+(st ? 0.03 : 0), r=80+(rm-80+(st ? 16 : 0))*w; pts.push(new T.Vector3(Math.cos(a)*r, NV.SY+(h+16-NV.SY+(st ? 9 : 0))*w+14*Math.sin(f*Math.PI*2)*w, Math.sin(a)*r)); }
+      const cv=new T.CatmullRomCurve3(pts), g=new T.TubeGeometry(cv,LS,th*(st ? 0.42 : 1),RS,false), b=P.length/3, ga=g.attributes; for(let i=0;i<ga.position.count;i++){ P.push(ga.position.getX(i),ga.position.getY(i),ga.position.getZ(i)); N.push(ga.normal.getX(i),ga.normal.getY(i),ga.normal.getZ(i)); UV.push(ga.uv.getX(i)+a0*3+st*0.37, ga.uv.getY(i)); } for(const k of g.index.array) J.push(b+k); g.dispose(); }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(UV,2)); g.setIndex(J); g.computeBoundingSphere();
   const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:NV_U, vertexShader:'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.0); vN=normal; vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uHot; uniform float uT, uLv; void main(){ float e=pow(abs(dot(normalize(vN),normalize(vV))),1.5), n=texture2D(tNz,vec2(vUv.x*1.4-uT*0.16,vUv.x*0.3)).r, n2=texture2D(tNz,vec2(vUv.x*4.0-uT*0.42,0.4)).g; float a=e*(0.10+1.7*n*n*n2)*(0.75+0.30*uLv); gl_FragColor=vec4(uHot*a*1.05+vec3(1.0,0.80,0.50)*pow(e,6.0)*a*a*0.8,1.0); }' })); m.name='nvFlares'; m.frustumCulled=false; m.renderOrder=2; return m; }
+    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vN, vV; uniform sampler2D tNz; uniform vec3 uHot; uniform float uT, uLv; void main(){ float e=pow(abs(dot(normalize(vN),normalize(vV))),1.5), n=texture2D(tNz,vec2(vUv.x*0.9-uT*0.10,vUv.y+uT*0.03)).g, n2=texture2D(tNz,vec2(vUv.x*2.3-uT*0.33,vUv.y*2.0+0.3)).r; float a=e*smoothstep(0.30,0.95,n*0.75+n2*0.42)*(0.85+0.35*uLv); gl_FragColor=vec4(uHot*vec3(1.0,0.62,0.45)*a*0.95+vec3(1.0,0.62,0.18)*a*a*0.58+vec3(0.9,0.9,0.8)*pow(a,5.0)*0.34,1.0); }' })); m.name='nvFlares'; m.frustumCulled=false; m.renderOrder=2; return m; }
+/* — THE SHELL: somebody began to build round the star, and stopped: a broken bowl of six-sided glass on the outside of the
+     bend, each pane turned to it, lit where it is near the road and gone in ragged steps higher up. It is what stands ahead of
+     you all the way round, both times — */
+function nvShell(mat){ const B=nvBag(), R=harbRnd(0x6e5), RS=560, H=42, up=new T.Vector3(0,1,0), c=new T.Vector3(0,40,0);
+  for(let row=0;row<6;row++) for(let k=-14;k<=14;k++){ const y=-70+row*H*1.56, el=Math.asin(Math.min(0.9,(y-40)/RS)), a=(k+(row%2 ? 0.5 : 0))*(H*1.80/RS); if(a<-0.94 || a>1.30+0.06*R() || R()<[0.10,0.0,0.05,0.30,0.60,0.80][row]) continue;
+      const p=new T.Vector3(Math.cos(a)*Math.cos(el)*RS, y, Math.sin(a)*Math.cos(el)*RS), z=c.clone().sub(p).normalize(), x=new T.Vector3().crossVectors(up,z).normalize(), v=new T.Vector3().crossVectors(z,x), loose=row>2 && R()<0.35; if(loose){ p.addScaledVector(z,-20-R()*60); z.applyAxisAngle(x,(R()-0.5)*0.9); v.crossVectors(z,x); }
+      B.F=new T.Matrix4().makeBasis(x,v,z).setPosition(p); const C=(q,r,d)=>[Math.sin(q*1.0472)*r,Math.cos(q*1.0472)*r,d||0], lo=[0x5a1430,0x6a1a26,0x481238][R()*3|0], hi=[0xff7a2a,0xff9a3a,0xf0522a][R()*3|0], md=[0xa82c28,0x98243a,0xb83c22][R()*3|0];
+      for(let q=0;q<6;q++){ const t=j=>{ const h=Math.cos(j*1.0472); return h>0.6 ? lo : h<-0.6 ? hi : md; }; B.tri([0,0,0],C(q+1,H*0.90),C(q,H*0.90),md,t(q+1),t(q),0.42,-1); const o=[C(q,H*0.97),C(q+1,H*0.97),C(q+1,H*0.925),C(q,H*0.925)], e=0xffc266; B.tri(o[0],o[2],o[1],e,e,e,1.05,-3); B.tri(o[0],o[3],o[2],e,e,e,1.05,-3); } }
+  B.F=null; return B.mesh(mat,'nvShell'); }
 /* — THE WHEEL: the station the road runs through the hub of. The great ring turns (nvWheel); the collar the road is held in
      and the four wings of cells stand still. — */
 const NV_WH={u:0.43, R:86};
@@ -49799,7 +49809,7 @@ function nvStation(mat){ const s=nvAt(NV_WH.u), B=nvBag(), W=0xe8eaf4, D=0x2a304
   G.add(B.mesh(mat,'nvCollar'));
   const w=nvBag(), R=NV_WH.R; w.put(new T.TorusGeometry(R,8.5,6,48),0,0,0,{c:W,r:[0,1.5708,0]}); for(let k=0;k<56;k++){ const a=k/56*6.2832, y=Math.sin(a), z=Math.cos(a); if(k%7===0){ w.box(0,y*R,z*R,22,20,11,k%14 ? 0xd8dcec : 0xff7a2a,0,0,[-a,0,0]); continue; } for(const x of [-7.0,7.0]) w.box(x,y*(R-3.6),z*(R-3.6),1.6,3.0,4.4,(k*7)%5===0 ? CY : AM,1.25,-1,[-a,0,0]); w.box(0,y*(R-8.6),z*(R-8.6),5,0.8,5.4,AM,0.9,-3,[-a,0,0]); }
   const wm=w.mesh(mat,'nvWheel'); G.add(wm); return {g:G, wheel:wm}; }
-/* — THE WRECK of the Second Thoughts: a long ship lying along the road between it and the star, ribs and what is left of her
+/* — THE WRECK: a long ship lying along the road between it and the star, ribs and what is left of her
      plates (NV.WRECK.solid is where she is whole: the road's shade is cut to it), her bow to the star, her engines cold. — */
 function nvWreck(mat){ const B=nvBag(), W=NV.WRECK, zc=-154, yc=30, R=56, H=0x4a4058, H2=0x352e44, RU=0x7a3a34, VI=0x9a48ff, P=(x,a,r)=>[x,yc+Math.sin(a)*r,zc-Math.cos(a)*r];
   const RD=harbRnd(0x88e1);
@@ -49828,24 +49838,27 @@ function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=
     if(f<0.6) c.copy(cA).lerp(cB,f/0.6); else c.copy(cB).lerp(cC,(f-0.6)/0.4);
     B.F=m.clone(); B.put(hs,0,0,-1.2,{c:0x3a3650}); for(let k=0;k<6;k++){ const a=k/6*6.2832; B.box(Math.cos(a)*(R+3.6),Math.sin(a)*(R+3.6),-1.2,7,9,7.5,0x565070,0,0,[0,0,a]); } B.F=null;
     const add=(px,py,pz,tu,tv)=>{ v.set(px,py,pz).applyMatrix4(m); pos.push(v.x,v.y,v.z); uv.push(tu,tv); K.push(n); col.push(c.r,c.g,c.b); };
-    const b0=pos.length/3, rp=ring.attributes.position; for(let i=0;i<rp.count;i++) add(rp.getX(i),rp.getY(i),rp.getZ(i)+1.4,1274/1280,1-1018/1024); for(const k of ring.index.array) J.push(b0+k);
-    const [sx,sy,sw,sh]=NV_NUM(n), b=pos.length/3, S=12.5; for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]) add(i*S,18.5+j*S,0,(sx+(i+1)/2*sw)/1280,1-(sy+(1-j)/2*sh)/1024); J.push(b,b+1,b+2,b,b+2,b+3);
+    const b0=pos.length/3, rp=ring.attributes.position; for(let i=0;i<rp.count;i++) add(rp.getX(i),rp.getY(i),rp.getZ(i)+1.4,1270/1280,1-10/768); for(const k of ring.index.array) J.push(b0+k);
+    const [sx,sy,sw,sh]=NV_NUM(n), b=pos.length/3, S=12.5; for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]) add(i*S,18.5+j*S,0,(sx+(i+1)/2*sw)/1280,1-(sy+(1-j)/2*sh)/768); J.push(b,b+1,b+2,b,b+2,b+3);
     P.hoops.push({k:n, u:s.u}); }
   ring.dispose(); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.setIndex(J);
   P.hot=new Float32Array(11); const mt=new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{tS:{value:nvArt().sign}, uH:{value:P.hot}},
-    vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-0.9,0.0,0.75))*(0.40+0.75*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
-    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ float a=texture2D(tS,vUv).a*(vUv.y<0.02 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25,a); }' });
+    vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-1.1,0.0,0.6)*0.6)*min(1.08,0.42+0.52*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
+    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ float a=texture2D(tS,vUv).a*(vUv.y>0.97 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25,a); }' });
   const h=new T.Mesh(g,mt); h.name='nvCount'; h.frustumCulled=false; h.renderOrder=3; return {lit:h, housing:B}; }
 /* — THE ROCKS: facets and one hard light. Each part of the map has its own two shapes, turning slowly in the vertex shader; thick in the belt (the wide
      turn and the dive after it), a few everywhere else, always clear of the road and of what else stands there. — */
 function nvRockGeo(det,seed){ const g=new T.IcosahedronGeometry(1,det), p=g.attributes.position, v=new T.Vector3(), f=(x,y,z)=>Math.sin(x*2.1+seed)*Math.cos(y*1.7-seed*0.7)*Math.sin(z*2.3+seed*1.9); for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const k=1+0.34*f(v.x,v.y,v.z)+0.20*f(v.x*2.1+3,v.y*2.1,v.z*2.1)+0.07*f(v.x*5+1,v.y*5,v.z*5+2); p.setXYZ(i,v.x*k*1.18,v.y*k*0.86,v.z*k); }
-  g.computeVertexNormals(); g.deleteAttribute('uv'); g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3)); return g; }
+  g.computeVertexNormals(); g.deleteAttribute('uv');
+  // (no two facets quite the same grey, and here and there one that is ore, and holds a light of its own)
+  const R=harbRnd(0x91+seed*1000|0), C=new Float32Array(p.count*3), A=new Float32Array(p.count*2); for(let i=0;i<p.count;i+=3){ const k=0.62+R()*0.70, ore=R()<0.055; for(let j=i;j<i+3;j++){ C[j*3]=ore ? 0.9 : k; C[j*3+1]=ore ? 1.7 : k*0.97; C[j*3+2]=ore ? 2.6 : k*1.06; A[j*2]=ore ? 0.95 : 0; A[j*2+1]=-3; } } g.setAttribute('color',new T.BufferAttribute(C,3)); g.setAttribute('aG',new T.BufferAttribute(A,2)); return g; }
 function nvRocks(){ const R=harbRnd(0x3be7), N=SAMP.length, road=[]; for(let i=0;i<N;i+=3) road.push(SAMP[i].p);
-  const free=(x,y,z,s)=>{ if(Math.hypot(x,z)<175+s) return false; if(Math.hypot(x-NV_ROCK.x-60,z+400)<360+s) return false; if(x>-1010-s && x<-280+s && z>-232-s && z<-84+s && y>-60-s && y<120+s) return false; const st=nvAt(NV_WH.u).p; if(Math.abs(x-st.x)<60+s && Math.hypot(z-st.z,y-st.y)<310+s) return false;
+  const free=(x,y,z,s)=>{ if(s>17 && x>-1330 && x<-600 && z>-240 && z<400) return false;   // (nothing big in the pocket of the last bend: the count begins there)
+    { const r=Math.hypot(x,z); if(r<175+s || (x>-60 && Math.abs(r-560)<70+s)) return false; } if(Math.hypot(x-NV_ROCK.x-60,z+400)<360+s) return false; if(x>-1010-s && x<-280+s && z>-232-s && z<-84+s && y>-60-s && y<120+s) return false; const st=nvAt(NV_WH.u).p; if(Math.abs(x-st.x)<60+s && Math.hypot(z-st.z,y-st.y)<310+s) return false;
     if(y-s<nvMoonY(x,z)) return false; const d2=(s*1.25+36)*(s*1.25+36); for(const q of road){ const a=q.x-x, b=q.z-z; if(a*a+b*b<d2 && y+s*1.3>q.y-9 && y-s*1.3<q.y+95) return false; } return true; };
   const L=[[],[],[],[],[],[]], tint=[[0.44,0.38,0.48],[0.32,0.29,0.40],[0.52,0.40,0.38],[0.28,0.26,0.38]], put=(x,y,z,s,far)=>{ if(!free(x,y,z,s)) return false; L[(x<-1000 ? 0 : x<-250 ? 2 : 4)+(s>13 && !far ? 0 : 1)].push([x,y,z,s]); return true; };
   // the near ones, by the road: [from, to, how many, off the road from, to, height from, to, size from, to]
-  for(const [u0,u1,n,o0,o1,y0,y1,s0,s1] of [[0.10,0.21,16,50,170,-40,46,3,11],[0.215,0.345,20,44,170,-30,60,4,15],[0.35,0.41,6,60,200,-60,30,4,14],[0.465,0.60,36,42,170,-46,62,4,17],[0.475,0.60,13,110,300,-90,70,26,64],[0.60,0.70,18,44,200,-50,60,4,15],[0.70,0.765,12,44,150,-30,50,3,11],[0.77,0.87,10,60,200,-70,10,4,12],[0.86,0.90,12,44,140,-30,50,4,13]])
+  for(const [u0,u1,n,o0,o1,y0,y1,s0,s1] of [[0.11,0.21,9,54,170,-40,30,4,11],[0.215,0.345,20,44,170,-30,60,4,15],[0.35,0.41,6,60,200,-60,30,4,14],[0.465,0.60,36,42,170,-46,62,4,17],[0.475,0.60,13,110,300,-90,70,26,64],[0.60,0.70,18,44,200,-50,60,4,15],[0.70,0.765,12,44,150,-30,50,3,11],[0.77,0.87,10,60,200,-70,10,4,12],[0.86,0.90,12,44,140,-30,50,4,13]])
     for(let k=0,t=0;k<n && t<n*9;t++){ const s=SAMP[Math.floor((u0+R()*(u1-u0))*(N-1))], sd=R()<0.5 ? 1 : -1, z=s0+(s1-s0)*Math.pow(R(),1.7), o=o0+z+(o1-o0)*Math.pow(R(),1.4); if(put(s.p.x+s.n.x*sd*o, s.p.y+y0+(y1-y0)*R(), s.p.z+s.n.z*sd*o, z)) k++; }
   // the belt beyond: a band of them out past the wide turn, small with distance
   for(let k=0,t=0;k<20 && t<500;t++){ const a=Math.PI+(R()-0.5)*1.7, r=1750+R()*900, s=8+R()*R()*44; if(put(Math.cos(a)*r,-150+R()*330,Math.sin(a)*r,s,true)) k++; }
@@ -49859,8 +49872,8 @@ function nvChevrons(){ const P=[], K=[], U=[], C=[], J=[], N=SAMP.length, c=[0,0
     const sd=cr>0 ? 1 : -1, q=SAMP[i], n=P.length/3, x=q.p.x-q.n.x*sd*(HW+20), y=q.p.y+21, z=q.p.z-q.n.z*sd*(HW+20); nvNeon(q.u,c);   // (on the outside of the bend, where the lens is looking)
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ P.push(x-q.n.x*u*12*1, y+v*11, z-q.n.z*u*12*1); U.push(u*(-sd),v); K.push(run); C.push(c[0],c[1],c[2]); } J.push(n,n+1,n+2,n,n+2,n+3); run++; }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setIndex(J);
-  const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, blending:T.AdditiveBlending, extensions:{derivatives:true}, uniforms:NV_U, vertexShader:'attribute float aK; attribute vec3 color; varying vec2 vUv; varying vec3 vC; varying float vK; void main(){ vUv=uv; vC=color; vK=aK; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vK; uniform float uT; void main(){ vec2 p=vUv; float x=p.x+abs(p.y)*0.62, f=fwidth(x)+0.01, a=0.0; for(int i=0;i<2;i++){ float o=0.62-float(i)*0.62; a+=(smoothstep(0.15+f,0.15,abs(x-o)))*(i==0 ? 1.0 : 0.55); } a*=smoothstep(0.86,0.82,abs(p.y)); float k=0.45+1.1*max(0.0,sin(uT*7.0-vK*0.9)); gl_FragColor=vec4(mix(vC,vec3(1.0),0.35)*a*k,1.0); }' })); m.name='nvChevrons'; m.frustumCulled=false; m.renderOrder=3; return m; }
+  const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, blending:T.AdditiveBlending, extensions:{derivatives:true}, uniforms:NV_U, vertexShader:'attribute float aK; attribute vec3 color; varying vec2 vUv; varying vec3 vC; varying float vK, vZ; void main(){ vUv=uv; vC=color; vK=aK; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
+    fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vK, vZ; uniform float uT; void main(){ vec2 p=vUv; float x=p.x+abs(p.y)*0.62, f=fwidth(x)+0.01, a=0.0; for(int i=0;i<2;i++){ float o=0.62-float(i)*0.62; a+=(smoothstep(0.15+f,0.15,abs(x-o)))*(i==0 ? 1.0 : 0.55); } a*=smoothstep(0.86,0.82,abs(p.y)); float k=0.45+1.1*max(0.0,sin(uT*7.0-vK*0.9)); gl_FragColor=vec4(mix(vC,vec3(1.0),0.10)*a*k*smoothstep(30.0,95.0,vZ),1.0); }' })); m.name='nvChevrons'; m.frustumCulled=false; m.renderOrder=3; return m; }
 // — everything, over the shared road. (Then the race's own stream is moved on by as many numbers as novaDress takes from it, so
 //   that whatever is built next, the countdown's course with its breakables, is the same with this kit or without it) —
 function nvBuild(){ const P=mcpIsolate(nvDress, 99); if(MCP_SEED!=null) for(let i=0;i<NV.DRAWS;i++) Math.random(); return P; }
@@ -49879,10 +49892,10 @@ function nvDress(){
   add(nvGrid());
   { const s=P.stn=nvStation(mat); add(s.g); } add(nvWreck(mat)); P.sails=add(nvSails(mat)); P.rocks=add(nvRocks());
   { const h=nvHoops(P); P.cnt=[add(h.housing.mesh(mat,'nvHousing')), add(h.lit)]; }
-  P.star=nvStar(); add(P.star.g); add(nvFlares()); add(nvChevrons());
+  add(nvShell(mat)); P.star=nvStar(); add(P.star.g); add(nvFlares()); add(nvChevrons());
   P.rocket=add(nvRocket(mat)); P.smoke=add(nvSmoke());
   // her name over the gate, in neon, to be read from both ways
-  { const x=nvAt(NV_GATE).p.x-3.0, g=new T.PlaneGeometry(80,18.8), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, 0.04+uv.getX(i)*0.92, 1-(0.012+(1-uv.getY(i))*0.232)); P.sign=new T.MeshBasicMaterial({map:A.sign, color:new T.Color(1.9,1.0,0.16), transparent:true, depthWrite:false, fog:false});
+  { const x=nvAt(NV_GATE).p.x-3.0, g=new T.PlaneGeometry(80,18.8), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, 0.04+uv.getX(i)*0.92, 1-(0.016+(1-uv.getY(i))*0.309)); P.sign=new T.MeshBasicMaterial({map:A.sign, color:new T.Color(1.9,1.0,0.16), transparent:true, depthWrite:false, fog:false});
     { const b=nvBag(); b.box(x+3,64,NV.MOON.z,3.2,21,90,0x07050f); for(const y of [53.6,74.4]) b.box(x+3,y,NV.MOON.z,4.4,0.9,91,0x9a48ff,1.5,-3); for(const z of [-45,45]) b.box(x+3,64,NV.MOON.z+z,4.4,21.6,0.9,0x9a48ff,1.5,-3); add(b.mesh(mat,'nvSignBoard')); }
     for(const sd of [-1,1]){ const m=new T.Mesh(g,P.sign); m.position.set(x+(sd>0 ? 5.2 : 0.8),64,NV.MOON.z); m.rotation.y=sd*1.5708; m.name='nvSign'; m.renderOrder=3; add(m); } }
   // — the smashables: a lump of clear ice apiece, one draw for them all (each cluster's own group stays, empty, where the game keeps it;
@@ -49893,6 +49906,7 @@ function nvDress(){
   camera.far=6400; camera.updateProjectionMatrix();
   scene.background.setHex(0x000000); if(scene.fog){ scene.fog.color.setHex(0x000000); scene.fog.near=900; scene.fog.far=6000; }
   hemi.intensity=0.5; rim.intensity=0.5; rim.position.set(-60,80,-80); sun.intensity=1.5; flesh.intensity=0.2;
+  if(state==='menu' || state==='load') camera.position.set(-2520,96,-352);   // (the home screen's lens comes down onto the grid from over the blast wall, not across the map and through the star)
   nvTick(P, 0); return P;
 }
 function nvKey(u,o){ const K=NV_KEYS; let i=0; while(i<K.length-2 && u>K[i+1][0]) i++; let f=Math.max(0,Math.min(1,(u-K[i][0])/(K[i+1][0]-K[i][0]))); f=f*f*(3-2*f); const a=K[i], b=K[i+1]; for(let k=0;k<21;k++) o[k]=a[k+1]+(b[k+1]-a[k+1])*f; return o; }
@@ -49901,8 +49915,9 @@ function nvKey(u,o){ const K=NV_KEYS; let i=0; while(i<K.length-2 && u>K[i+1][0]
 function nvTick(P, t){
   const me=racers.find(r=>r.you), N=SAMP.length, on=me && state!=='menu', u=on ? Math.max(0,Math.min(1,me.idx/(N-1))) : 0, sm=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); }, still=wlRM(), dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), U=NV_U;
   if(!on || SIM.warped || Math.abs(u-P.u)>0.05) P.u=u; else P.u+=(u-P.u)*Math.min(1,dt*3);
-  const S=nvKey(P.u,P.s), near=sm((u-0.93)/0.07); U.uT.value=t; U.uC1.value.set(S[0],S[1],S[2]); U.uC2.value.set(S[3],S[4],S[5]); U.uC3.value.set(S[6],S[7],S[8]); U.uSun.value.set(S[9],S[10],S[11]); U.uAmb.value.set(S[12],S[13],S[14]);
-  nvBody(NV_SKY.uGi.value,S[15],S[16],S[17]); nvBody(NV_SKY.uWo.value,S[18],S[19],S[20]);
+  const S=nvKey(P.u,P.s), near=sm((u-0.93)/0.07); U.uT.value=still ? 0 : t; U.uC1.value.set(S[0],S[1],S[2]); U.uC2.value.set(S[3],S[4],S[5]); U.uC3.value.set(S[6],S[7],S[8]); U.uSun.value.set(S[9],S[10],S[11]); U.uAmb.value.set(S[12],S[13],S[14]);
+  if(!on){ S[15]=17.5; S[16]=6.2; S[17]=8.4; }   // (the home screen's window looks up the pad from low on its right: the giant hangs over the star there, lit from its side)
+  NV_SKY.uGL.value.set(-0.42,0.20,on ? 0.88 : -0.88).normalize(); nvBody(NV_SKY.uGi.value,S[15],S[16],S[17]); nvBody(NV_SKY.uWo.value,S[18],S[19],S[20]);
   U.uRim.value.set(0.25+S[0]*0.6,0.2+S[1]*0.6,0.3+S[2]*0.6); NV_SKY.uWA.value.set(0.12+S[3]*0.30,0.20+S[4]*0.62,0.25+S[5]*0.72);
   // the record, or with none the beat (a frame that stands still keeps the light it had)
   { let lv=0.5, wx=-9, wa=0, B=null; if(t===P.lt){ lv=P.hb[0]; wx=P.hb[1]; wa=P.hb[2]; }
@@ -49911,7 +49926,8 @@ function nvTick(P, t){
       P.hb[0]=lv; P.hb[1]=wx; P.hb[2]=wa; }
     P.lv=lv; U.uLv.value=lv; U.uWv.value.set(wx,wa); }
   // the star: red-gold far off, gold close, white at the end, and it swells
-  { const s=P.star, hot=sm((u-0.60)/0.30), a=s.U.uA.value, b=s.U.uB.value; const fin=me && me.finished ? 1 : sm((u-0.975)/0.03); a.set(1.0,0.80+0.06*hot+0.12*fin,0.42+0.16*hot+0.36*fin); b.set(1.0,0.30+0.12*hot+0.40*fin,0.06+0.02*hot+0.60*fin); s.U.uK.value=0.98+0.08*Math.min(1.2,P.lv)+0.15*fin; s.U.uCo.value=1-0.62*sm((u-0.86)/0.10); s.g.scale.setScalar((1+0.02*Math.sin(t*1.3))*(1+0.55*near)); s.co.quaternion.copy(camera.quaternion);
+  { const s=P.star, hot=sm((u-0.60)/0.30), a=s.U.uA.value, b=s.U.uB.value; const fin=me && me.finished ? 1 : sm((u-0.975)/0.03); a.set(1.0,0.80+0.06*hot+0.12*fin,0.42+0.16*hot+0.36*fin); b.set(1.0,0.30+0.12*hot+0.40*fin,0.06+0.02*hot+0.60*fin); s.U.uK.value=0.98+0.08*Math.min(1.2,P.lv)+0.15*fin; s.U.uFl.value=0.6+0.32*fin; s.U.uCo.value=1-0.62*sm((u-0.86)/0.10); if(me && me.finished) P.finT=Math.min(1,P.finT+dt*1.8); else P.finT=0; s.g.scale.setScalar((1+0.02*Math.sin(t*1.3))*(1+0.55*near+1.15*sm(P.finT)));   // (at the line it goes: it swallows the road, and you, and the lens)
+    s.co.quaternion.copy(camera.quaternion);
     const d2=camera.position.x*camera.position.x+(camera.position.y-NV.SY)*(camera.position.y-NV.SY)+camera.position.z*camera.position.z, ins=d2<Math.pow(NV.STAR*0.97*s.g.scale.x,2); s.inn.visible=ins; s.co.visible=!ins; U.uHot.value.set(1.0,0.34+0.30*sm((u-0.60)/0.12),0.12+0.14*sm((u-0.60)/0.12)); }
   // the giant and the world are measured in the lens's own pixels (their edges, the stars' size)
   NV_SKY.uPx.value=1.2*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
@@ -49920,8 +49936,8 @@ function nvTick(P, t){
       const x=NV_ROCK.x+7.0*Math.pow(s,2.92), y=NV_ROCK.y+78*(1-Math.exp(-Math.pow(s/2.5,2.0))), k=sm((x-NV_ROCK.x-60)/1500), z=NV_ROCK.z+(0-NV_ROCK.z)*k*k, ln=-1.45*sm((s-1.0)/2.4); g.position.set(Math.min(x,-60),y,z); g.rotation.set(0,s>1.2 ? -0.16*k : 0,ln);
       const fire=sm(T0/0.4)*(0.92+0.08*Math.sin(t*43)); f.material.uniforms.uF.value=fire; f.visible=fire>0.01; { const w=g.userData.glow; w.visible=f.visible; w.scale.setScalar((34+30*sm(s/3)+26*sm((s-3)/3))*fire*(0.94+0.06*Math.sin(t*37))); } f.scale.set(1+0.4*sm(s/3),(26+60*sm(s/2.5)+150*sm((s-3)/4))*(0.9+0.1*Math.sin(t*31)),1+0.4*sm(s/3)); P.moon.material.uniforms.uFire.value=fire*Math.exp(-s*0.8); P.smoke.material.uniforms.uL.value=T0<0 ? -1 : T0; } else P.moon.material.uniforms.uFire.value=0; }
   // what is too far off to be more than a speck is not drawn (each comes on while it is behind the lens): the count until you are
-  // round the star for the second time, the station, the regatta and the belt's small rocks until you are at the end of the first straight; the pad once you have dived past it
-  { const a=u>0.70, b=u>0.215; for(const o of P.cnt) o.visible=a; P.stn.g.visible=P.sails.visible=b; P.pad.visible=u<0.62; for(const o of P.rocks.children) if(o.name==='nvRock1') o.visible=b; }
+  // round the star for the second time, the station, the regatta and the belt until you are at the end of the first straight; the pad once you have dived past it
+  { const a=u>0.70, b=u>0.215; for(const o of P.cnt) o.visible=a; P.stn.g.visible=P.sails.visible=b; P.pad.visible=u<0.62; for(const o of P.rocks.children) if(o.name==='nvRock0' || o.name==='nvRock1') o.visible=b; }
   if(!still) P.stn.wheel.rotation.x=t*0.16;
   P.sails.position.set(-12*Math.sin(t*0.13),6*Math.sin(t*0.21),0);
   P.sign.color.setRGB(1.9,1.0,0.16).multiplyScalar(0.62+0.42*Math.min(1.2,P.lv));
