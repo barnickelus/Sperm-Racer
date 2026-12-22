@@ -51732,7 +51732,8 @@ function wrCarve(land, road){
 function wrPath(){
   const F=WS_F, N=F.N, out=-innerSign, M=420, o={}; let P=[], fort=u=>u>0.84||u<0.06;
   for(let q=0;q<M;q++){ const i=Math.floor(q/M*N), s=SAMP[i], l=out*(HW*1.28+(fort(i/N)?82:62)); P.push([s.p.x+s.n.x*l, s.p.z+s.n.z*l]); }
-  for(let it=0;it<90;it++){ const Q=P.map((p,q)=>{ const a=P[(q+M-1)%M], b=P[(q+1)%M]; return [p[0]*0.5+(a[0]+b[0])*0.25, p[1]*0.5+(a[1]+b[1])*0.25]; });
+  // (first over long reaches, then short: where the road bends the other way the track swings wide of the bend instead of turning a corner no rig 80 long could take)
+  for(const [st,n] of [[9,50],[5,40],[2,30],[1,30]]) for(let it=0;it<n;it++){ const Q=P.map((p,q)=>{ const a=P[(q+M-st)%M], b=P[(q+st)%M]; return [p[0]*0.5+(a[0]+b[0])*0.25, p[1]*0.5+(a[1]+b[1])*0.25]; });
     for(const p of Q){ wsAt(p[0],p[1],o); if(o.k<0) continue; const want=fort(o.k/N)?82:60, s=SAMP[o.k].p, dx=p[0]-s.x, dz=p[1]-s.z, d=Math.hypot(dx,dz)||1; if(o.e<want){ const k=Math.min(6,want-o.e); p[0]+=dx/d*k; p[1]+=dz/d*k; } }
     P=Q; }
   // evenly spaced again, its heights the land's (eased), its sides
@@ -51954,7 +51955,7 @@ function warDress(){
   const V=[ [0.066,'i','flag',2],[0.070,'o','tower',5,1],[0.096,'i','torch'],[0.106,'i','flag',0],
     [0.156,'i','tower',5,3],[0.170,'i','flag',2],[0.186,'o','stakes',6],[0.188,'i','stakes',5],[0.200,'i','torch'],[0.214,'i','flag',0],[0.228,'o','torch'],[0.234,'i','tower',6,1],[0.256,'i','stakes',5],[0.264,'o','torch'],[0.284,'i','flag',0],[0.300,'i','torch'],[0.310,'o','stakes',6],[0.322,'i','stakes',5],[0.330,'o','torch'],[0.338,'i','flag',1],[0.352,'i','torch'],[0.366,'o','torch'],
     [0.384,'i','torch'],[0.394,'o','torch'],[0.413,'i','torch'],[0.423,'o','torch'],[0.441,'o','torch'],[0.441,'i','torch'],
-    [0.568,'o','torch'],[0.572,'i','boxes',0],[0.660,'i','torch'],[0.672,'o','boxes',1],[0.700,'i','boxes',2],[0.724,'i','torch'],[0.732,'o','boxes',0],[0.744,'i','flag',0],[0.752,'i','boxes',1],[0.764,'o','torch'],[0.846,'i','flag',0],[0.852,'i','torch'],[0.858,'i','stakes',5],[0.874,'o','flag',0],[0.884,'i','flag',0],[0.896,'o','torch'],
+    [0.568,'o','torch'],[0.652,'i','torch'],[0.664,'i','boxes',2],[0.724,'i','torch'],[0.734,'o','boxes',1],[0.744,'i','flag',0],[0.764,'o','torch'],[0.846,'i','flag',0],[0.852,'i','torch'],[0.858,'i','stakes',5],[0.874,'o','flag',0],[0.884,'i','flag',0],[0.896,'o','torch'],
     [0.022,'o','torch'],[0.034,'o','flag',0],[0.044,'o','stakes',5],[0.052,'o','torch'] ];
   const CFG=[ [[[0,-6.2],[0,6.2]],[[0,0,0,0]],[[2,0,0.3,2]]], [[[0,-6.2,0,1],[0,6.2,0,3]],[[-3,3,0,0]]], [[[0,-6.2,0,2],[1,6.2,0,0]],[[0,-5,0,4],[2,6,0.1,1]],[[0,0,0.5,0]]] ];
   for(const [u,sd,what,a,b] of V){ const i=ix(u), side=sd==='o'?out:iS; let ok=false; for(const dk of [0,2,-2,4,-4,6]){ const k=i+dk;
