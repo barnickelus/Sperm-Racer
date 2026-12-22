@@ -12,7 +12,7 @@ const read=path=>readFileSync(new URL(path,import.meta.url));
 const table=JSON.parse(read('../../ac-voices/cast-v2.json')), SR=24000;
 const chain=vm.runInNewContext(read('g_voice_tone.js')+'\n'+read('g_casting.js')+
   '\n({voiceTake,voiceRange,performanceProfile,voiceSyllables,VOICE_HZ,acCasting})',
-  {performance,setTimeout,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),mh:()=>.5});
+  {performance,setTimeout,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),mh:()=>.5,NOW:()=>false});
 const packs=new Map(), pack=p=>packs.get(p)||packs.set(p,read('../../ac-voices/'+p+'.bin')).get(p);
 function decode(bytes){
   return new Promise((done,fail)=>{

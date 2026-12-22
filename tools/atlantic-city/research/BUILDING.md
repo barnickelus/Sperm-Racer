@@ -70,3 +70,7 @@ file and read its first lines before you edit it, because the code moves faster 
 - December 2026, old records (`g_radio.js`, `g_music.js`, `ac-music/pd/`): the radios' station and the phonographs of
   a tea room and a soda fountain play twenty-four public-domain American 78s of 1920 to 1925 in 1927 and 1929 (TOP-139 for radio's newness;
   the records' own sources are in `ac-music/pd/records.json`).
+- December 2026, the corners of the avenues (`d4_corners.js`, `g_near.js`): traffic lights on the three avenues and cars that
+  mind them (TRN-017), the two traffic towers (TRN-018), the fire engine and the flashing signal (TRN-019), the granite
+  church at Pacific and Tennessee (ARC-030, ARC-031), and goods in the shop windows (FUN-033 for the shells). The noises
+  of the place (`g_noise.js`) are invented and rest on no record.

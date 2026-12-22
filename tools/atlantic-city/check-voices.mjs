@@ -31,7 +31,7 @@ for(const [who,bank] of Object.entries(lines))
   for(const s of Object.values(bank).flatMap(o=>Object.values(o).flat()))
     assert.ok(table[who][s.replace(/^[^|]{1,12}\|/,'')],who+' '+s);
 const game=read('../../atlantic-city.html').toString();
-for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_air.js','g_weather.js','g_scene_lines.js','g_scene.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
+for(const p of ['g_voice_tone.js','g_casting.js','g_cameo.js','g_voice.js','g_air.js','g_noise.js','g_weather.js','g_scene_lines.js','g_scene.js','g_life.js','g_mind.js','g3_mob.js','g_drives.js','h_tail.js'])
   assert(game.includes(read(p).toString().trim()),'Rebuild after editing '+p);
 new vm.Script(game.slice(game.lastIndexOf('<script>')+8,game.lastIndexOf('</script>')));
 console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and game script checked.');
@@ -40,7 +40,8 @@ console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and g
 // sentence; a rule that fails prints its sentence.
 const tone=read('g_voice_tone.js').toString();
 let clock=0,yields=0;
-const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,voiceCue,voiceExpress,voicePunch,VOICE_HZ})',{
+const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,voiceCue,voiceExpress,voicePunch,VOICE_HZ,voiceWay,voiceOver,voicePauses,voiceHusk,voiceBreath,voicePrepare})',{
+  setTimeout,
   performance:{now:()=>++clock},scheduler:{yield:async()=>{yields++;}}
 });
 const rules=[];
@@ -192,6 +193,43 @@ function heardAt(x,part,about){
   rule('Anger lands harder on the stressed syllables: the gap between strong and weak grows by 2 to 5 dB, and nothing is moved by more than 3.5 dB.',
     after-before>2 && after-before<5 && most<=1.5001 && least>=.6999 && dsp.voicePunch(words,sr,1)===words);
 }
+// ---- what a life leaves in a voice (voiceWay), and where the speaker stands (voiceOver)
+{
+  // How uneven a buzz is from one cycle to the next: the mean step in strength between neighbouring cycles.
+  const uneven=x=>{ const tr=dsp.voiceTrack(x,sr,120), e=[]; for(let i=Math.round(.1*sr);i<x.length-.1*sr;){ const P=tr.period[Math.min(tr.period.length-1,Math.round(i/tr.hop))]||200; let q=0; for(let j=0;j<P;j++) q=Math.max(q,Math.abs(x[i+j]||0)); e.push(q); i+=Math.round(P); } let d=0; for(let k=1;k<e.length;k++) d+=Math.abs(e[k]-e[k-1])/((e[k]+e[k-1])/2+1e-9); return d/(e.length-1); };
+  const middle=x=>{ const v=Array.from(dsp.voiceTrack(x,sr,120).period).filter(Boolean).sort((a,b)=>a-b); return sr/v[v.length>>1]; };
+  const even=await dsp.voicePitch(vowel(120,1.2),sr,1,null,()=>true,120,1,0,0,5), worn=await dsp.voicePitch(vowel(120,1.2),sr,1,null,()=>true,120,1,.6,0,5);
+  rule('Age roughens a voice: its cycles come out uneven, and its pitch stays within 3%.',uneven(worn)>uneven(even)+.08 && Math.abs(middle(worn)/120-1)<.03);
+  const ran=await dsp.voicePitch(vowel(120,1.2),sr,1,null,()=>true,120,1,0,.6,5), tail=ran.subarray(Math.round(1.12*sr),Math.round(1.19*sr)), head=ran.subarray(Math.round(.3*sr),Math.round(.9*sr));
+  rule('A creak comes only as the line runs down: the first three quarters are left as they were.',uneven(head)<uneven(even)+.03 && rms(tail)<rms(head));
+  const way=(age,own,more={})=>dsp.voiceWay(dsp.voiceExpress(profile({age}),{cue:dsp.voiceCue('')}),{age,own,text:'',...more});
+  rule('The old are rougher, breathier and slower to the next phrase than the young with the same nature.',
+    way(76,[.5,.5,.5]).grain>way(24,[.5,.5,.5]).grain+.2 && way(76,[.5,.5,.5]).husk>way(24,[.5,.5,.5]).husk && way(76,[.5,.5,.5]).rest>way(24,[.5,.5,.5]).rest+.2);
+  let kinds=new Set(), most=0; for(let i=0;i<400;i++){ const q=way(20+i%60,[(i*.618)%1,(i*.414)%1,(i*.732)%1]); kinds.add(q.tune); most=Math.max(most,q.grain,q.husk,q.creak); }
+  rule('People differ: some lift the end of a phrase, some drop it, some sing it and some do none of these; and no voice is all gravel or all air.',kinds.size===4 && most<=.85);
+  const two=new Float32Array(Math.round(1.6*sr)); two.set(vowel(120,.6),0); two.set(vowel(120,.6),sr);
+  const sound=x=>{ let c=0; for(let i=0;i<x.length;i+=240){ let q=0; for(let j=i;j<Math.min(x.length,i+240);j++) q+=x[j]*x[j]; if(q>.0001*240) c++; } return c; };
+  const slow=dsp.voicePauses(two,sr,1.7), fast=dsp.voicePauses(two,sr,.5);
+  rule('A pause is stretched or cut and the words on either side of it are not touched.',slow.length>two.length+.15*sr && fast.length<two.length-.1*sr && Math.abs(sound(slow)-sound(two))<=3 && Math.abs(sound(fast)-sound(two))<=3 && dsp.voicePauses(two,sr,1)===two);
+  const loud=vowel(120,1), airy=dsp.voiceHusk(loud.slice(),sr,.8,9), hiss=airy.map((v,i)=>v-loud[i]);
+  rule('Breath in the tone lies at least 10 dB under the voice, and there is none where the voice is silent.',20*Math.log10(rms(hiss)/rms(loud))<-10 && rms(dsp.voiceHusk(new Float32Array(sr),sr,.8,9))===0);
+  const p=dsp.voiceRange(profile({}),'pier0'), plain=await dsp.voiceTake(two,sr,p,()=>true,'la la la la la la'), drawn=await dsp.voiceTake(two,sr,{...p,breath:.8,seed:4},()=>true,'la la la la la la'), lead=Math.round(drawn.breath*drawn.tract*sr);
+  rule('A breath is drawn before the words: under half a second, at least 12 dB below the voice, the mouth a little open for it.',
+    drawn.breath>.2 && drawn.breath<.5 && 20*Math.log10(rms(drawn.pcm.subarray(0,lead))/rms(plain.pcm))<-12 && Math.max(...drawn.mouth.subarray(0,60))>20 && Math.max(...drawn.mouth.subarray(0,60))<90 && plain.breath===0);
+  const calm=profile({}), over=dsp.voiceOver({...calm},1);
+  rule('In noise people speak up: brighter and up to 3 dB louder, and no more than a semitone higher.',over.edge>calm.edge+2 && over.volume/calm.volume<1.42 && over.volume>calm.volume && over.pitch/calm.pitch<=2**(1/12) && dsp.voiceOver({...calm},0).volume===calm.volume);
+}
+// The worker does the same work as the page. (For a time it was sent only the pitch, the build and the pace, so the feeling never
+// reached the ear where a worker was to be had; every number of the profile that voiceTake reads has to make the crossing.)
+{
+  const Blob=class{ constructor(parts){ this.text=parts.join(''); } }, box={self:null};
+  const Worker=class{ constructor(source){ const w=this; this.env=vm.createContext({performance:{now:()=>++clock},Uint8Array,Float32Array,postMessage:data=>w.onmessage({data})}); vm.runInContext(source,this.env); } postMessage(m){ this.env.onmessage({data:structuredClone(m)}); } };
+  const other=vm.runInNewContext(tone+'\n({voicePrepare})',{performance:{now:()=>++clock},Worker,Blob,URL:{createObjectURL:b=>b.text}});
+  const p=dsp.voiceRange(dsp.voiceWay(dsp.voiceExpress(profile({age:70}),{act:'scold',heat:.9,cue:dsp.voiceCue('What do you want?!'),energy:1.1,lively:1}),{age:70,own:[.9,.8,.7],text:'What do you want from me, bird, at this hour of the day?!'}),'pier0');
+  const near=await dsp.voiceTake(vowel(120,1.4),sr,p,()=>true,'What do you want'), far=await other.voicePrepare(vowel(120,1.4),sr,p,()=>true,'What do you want');
+  let gap=0; for(let i=0;i<near.pcm.length;i++) gap=Math.max(gap,Math.abs(near.pcm[i]-far.pcm[i]));
+  rule('A line comes out of the worker sample for sample as it comes out of the page.',other.voicePrepare.where()==='worker' && near.pcm.length===far.pcm.length && gap<1e-6 && p.spread>1.1 && p.punch>1 && p.grain>.2);
+}
 const padded=new Float32Array(Math.round(1.8*sr)); padded.set(said.subarray(0,sr),Math.round(.3*sr));
 const [from,to]=dsp.voiceSpan(padded,sr);
 rule('Silence at the ends of a recording is cut to 20 ms before the first sound and 80 ms after the last.',
@@ -285,7 +323,7 @@ const pendingReads=[];
 let staleReads=0;
 const W={on:true,au:{},don:{},era:'27'},IN={},actx={state:'running',currentTime:1,
   decodeAudioData:bytes=>new Promise(resolve=>pendingReads.push({n:bytes.byteLength,resolve}))};
-const env={W,IN,actx,GATE:{},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
+const env={W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
   me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,acEar:{ok:false,x:0,y:0,z:0},
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async(url,init)=>{
     // Three kinds of server: one that sends the bytes asked for (as the live
