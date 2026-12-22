@@ -63527,7 +63527,7 @@ const AU_BYDAY={
   reels:{sky:[0xFFF6C4,0xFFDA5C,0xFFB23A,0x52BEEC,0x2E90DA], cloud:[0xFFFFFF,0xFFE6A8,0xF08A30,1], disc:[230,9.5,1], road:0x9A3A4E, warp:0xffd060},
   lake:{sky:[0xFFFCE4,0xB0F4E8,0x58DAD8,0x26B4C8,0x1684AC], cloud:[0xFFFFFF,0xC0F0F0,0x22A0B8,1], disc:[-88,9.5,1], air:[0x7CE0DC,700,2700,0.5], road:0x1C7C94, lake:[0x0E6A88,0x1692AC,0xE4FFF4], warp:0x70f0e8},
   garden:{sky:[0xFFF9CC,0xFFE468,0x62C8FA,0x2C98EC,0x1C6CD0], cloud:[0xFFFFFF,0xC4E8FC,0x3C9CE8,1], disc:[-44,9.5,1], road:0x3070D0}};
-const AU_DAYS=AU_HOURS.map(h=>Object.assign({}, h, {light:[1.24,1.14,0.94], open:[0.22,0.30,0.44], under:[0.18,0.17,0.17], key:[0xfff6e0,1.0], hemi:[0xd0e8ff,0x7a7a80,0.78], star:0, lights:0, air:[AU_BYDAY[h.k].sky[1],700,2700,0.5]}, AU_BYDAY[h.k]));
+const AU_DAYS=AU_HOURS.map(h=>Object.assign({}, h, {light:[1.24,1.14,0.94], open:[0.22,0.30,0.44], under:[0.18,0.17,0.17], key:[0xfff6e0,1.0], hemi:[0xd0e8ff,0x7a7a80,0.78], edge:[0xfff0b0,0.55], star:0, lights:0, air:[AU_BYDAY[h.k].sky[1],700,2700,0.5]}, AU_BYDAY[h.k]));
 function auHourAt(u){ u=((u%1)+1)%1; const L=AU_HOURS, n=L.length; if(u<L[0].from) return [n-1,0,(u+1-L[n-1].to)/(L[0].from+1-L[n-1].to)]; for(let k=0;k<n;k++){ if(u<=L[k].to) return [k,k,0]; if(k<n-1 && u<L[k+1].from) return [k,k+1,(u-L[k].to)/(L[k+1].from-L[k].to)]; } return [n-1,0,(u-L[n-1].to)/(L[0].from+1-L[n-1].to)]; }
 /* the land's patches, by the hour of the road they lie nearest: two calm tones for beside the road, then six for the valley */
 const AU_PATCH=[
@@ -63547,7 +63547,7 @@ const AU_U={ uT:{value:0}, uEye:{value:AU_V(0,60,0)}, uSun:{value:auDir(-68,38)}
 const auPick=(...k)=>{ const o={}; for(const n of k) o[n]=AU_U[n]; return o; };
 /* — THE CLOTH. One shader for every made thing (auMat) and, with a define, for the land and the road. aK: x how it is made (AU_K), y its measure (the pitch of its stitches, the width of its thread),
      z how far it moves, w how (its whole part: 0 a nod on the beat, 1 the warp's shed, 2 afloat) and when (the rest). uv in units of length: u along a hem, v in from it. — */
-const AU_K={felt:0, hem:1, wound:2, gloss:3, metal:4, light:5, cord:6, zig:7, wood:8, quilt:9, pleat:10, dot:11, patch:12};
+const AU_K={felt:0, hem:1, wound:2, gloss:3, metal:4, light:5, cord:6, zig:7, wood:8, pleat:10, dot:11, patch:12};
 const AU_LIB=`
   vec3 dec(vec3 c){ return c*c*(c*0.31+0.69); }
   float h21(vec2 p){ vec2 q=fract(p*vec2(0.1031,0.1377)); q+=dot(q,q.yx+19.19); return fract((q.x+q.y)*q.x*13.7); }
@@ -63619,7 +63619,6 @@ function auMat(kind){
         else if(K==6.0){ float x=vU.y/p+vU.x, w=fwidth(x)+1e-4, r=abs(fract(x)-0.5)*2.0, l=smoothstep(0.35,0.9,w); a=mix(mix(a,vD,smoothstep(0.5-w,0.5+w,r)),(a+vD)*0.5,l); }
         else if(K==7.0){ float y=(vU.y+abs(fract(vU.x/p)-0.5)*p*0.9)/(p*0.55), w=fwidth(y)+1e-4, r=mod(y,2.0), l=smoothstep(0.4,1.1,w), s=smoothstep(0.0,w,r)*(1.0-smoothstep(1.0,1.0+w,r)); a=mix(a,vD,mix(s,0.5,l)); }
         else if(K==8.0){ float x=vU.y/p+sin(vU.x*0.09)*0.35, w=fwidth(x)+1e-4, r=abs(fract(x)-0.5); a=mix(a,vD,(1.0-smoothstep(0.07-w,0.07+w,r))*(1.0-smoothstep(0.3,0.8,w))*0.8); }
-        else if(K==9.0){ vec2 g=vec2(vU.x+vU.y,vU.x-vU.y)/p, q=fract(g)-0.5; float d=0.5-max(abs(q.x),abs(q.y)), w=max(fwidth(g.x),fwidth(g.y)), l=smoothstep(0.3,0.9,w); a*=1.0-0.42*(1.0-smoothstep(0.03,0.03+w,d))*(1.0-l); vec2 b=floor(g+0.5), z=g-b; a=mix(a, vD, (1.0-smoothstep(0.09-w,0.09+w,length(z)))*(1.0-l)); }
         else if(K==10.0){ float x=(fract(vU.x+0.5)-0.5)*p, zg=1.0-abs(sin(vU.x*6.28318)); float w=fwidth(vU.y)+1e-4, cap=smoothstep(-w,w,vU.y-zg*vK.z*0.5+vK.z*0.25); if(vK.z>0.0) a=mix(a,vD,cap); float s=seam(vU.y,x,9.0,5.6,0.62); c=a*lit(N); vec3 th=uThread*(0.55+0.9*wave(vK.w)+0.35*uKick*uLvl); c=mix(c,th,s*0.95); gl_FragColor=vec4(air(c,far),1.0);
           #include <encodings_fragment>
           return; }
@@ -63874,7 +63873,7 @@ function auSafety(B, F){ const A=auAt(AU_PIN,0), P=(o,y,d)=>AU_V(A.x+A.r[0]*o+A.
   { const X=[A.r[0],0,A.r[1]]; auPiece(B,[A.x+A.r[0]*49,A.y+55,A.z+A.r[1]*49],X,[0,1,0],a=>{ const c=Math.cos(a), s=Math.sin(a); return Math.min(16/Math.max(0.001,Math.abs(s)), c>0?15:9/Math.max(0.001,-c), 17.5); },Object.assign({},gd),{n:36,h:4.2}); }      // the head, gold
   for(const [o,c,t] of [[54,0xF05A4C,0xFFE2B8],[-78,0x2FB0A8,0xE6FFF4]]){ const p=auAt(AU_PIN,o), g=F.g(p.x,p.z)-4, y=A.y+(o>0?38:45); auLathe(B,p.x,p.z,[[17,g],[17,g+5],[12.5,g+6.5]],auS('wood',0xF2B866,0xB0662A,4),18); auLathe(B,p.x,p.z,[[11.5,g+6],[12.8,(g+y)/2],[11.5,y-6]],auS('wound',c,t,2.6),18,{U:(i,j)=>[g+6,(g+y)/2,y-6][j]}); auLathe(B,p.x,p.z,[[12.5,y-6.5],[17,y-5],[17,y],[0.05,y]],auS('wood',0xF2B866,0xB0662A,4),18); } }
 /* THE LOOM: the road runs through it. Beams, the warp down the length of it, the combs that lift every other thread, and the cloth, which begins in the dark half way down and is finished at the far end */
-function auLoom(B, P){ const [a,b]=AU_TUN[0], i0=a+1, i1=b-1, FR=[i0,i0+13.5,i0+27,i0+40.5,i1], W0=-55, W1=37, H=60, wd=auS('wood',0x5A2050,0x8A3A6A,4.6), gd=auS('metal',0xFFC04A), ar=o=>7*Math.sin(Math.PI*(o-W0)/(W1-W0));
+function auLoom(B){ const [a,b]=AU_TUN[0], i0=a+1, i1=b-1, FR=[i0,i0+13.5,i0+27,i0+40.5,i1], W0=-55, W1=37, H=60, wd=auS('wood',0x5A2050,0x8A3A6A,4.6), gd=auS('metal',0xFFC04A), ar=o=>7*Math.sin(Math.PI*(o-W0)/(W1-W0));
   const at=(i,o,y)=>{ const p=auAt(i,o); return [p.x,p.y+y,p.z]; };
   FR.forEach((i,k)=>{ const A=auAt(i,0), X=[A.r[0],A.r[1]], Z=A.f, big=k===0||k===4; for(const o of [W1+4,W0-4]){ const p=auAt(i,o); auBox(B,[p.x,p.z],X,Z,big?8:5.5,H+30,big?9:6,wd,A.y-30); auBox(B,[p.x,p.z],X,Z,big?10:7.4,3,big?11:8,gd,A.y+18); auBox(B,[p.x,p.z],X,Z,big?10:7.4,3,big?11:8,gd,A.y+40); if(big) auLathe(B,p.x,p.z,auBall(6.4,A.y+H+8,1,7),gd,12); }
     const m=auAt(i,(W0+W1)/2); auBox(B,[m.x,m.z],X,Z,W1-W0+(big?26:14),big?8:5,big?8:5,wd,A.y+H-(big?4:2)); if(big){ const e=big?1:0; auPiece(B,[m.x-A.f[0]*4.6,A.y+H+15,m.z-A.f[1]*4.6],[X[0],0,X[1]],[0,1,0],q=>q>0.01&&q<Math.PI-0.01?Math.min(30,16/Math.max(0.02,Math.sin(q))*(0.75+0.25*Math.sin(q))):30,auS('hem',0xC83A74,0xFFD98A,1.3),{n:24,a0:0,a1:Math.PI,h:1.4}); auPiece(B,[m.x-A.f[0]*6.4,A.y+H+16,m.z-A.f[1]*6.4],[X[0],0,X[1]],[0,1,0],()=>9.5,auS('hem',0xFFC24A,0xB02C5C,0.9),{n:24,a0:0,a1:Math.PI,h:0.8}); } });
@@ -63884,9 +63883,9 @@ function auLoom(B, P){ const [a,b]=AU_TUN[0], i0=a+1, i1=b-1, FR=[i0,i0+13.5,i0+
   [i0+6.8,i0+20,i0+33.6].forEach((i,k)=>{ const A=auAt(i,0), X=[A.r[0],A.r[1]], m=auAt(i,(W0+W1)/2), mv=[k%2?3.2:-3.2,1,0]; auBox(B,[m.x,m.z],X,A.f,W1-W0-2,2.6,2.6,auS('felt',0xFFB84A,null,2,mv),A.y+H-1.5); auBox(B,[m.x,m.z],X,A.f,W1-W0-2,2.2,2.6,auS('felt',0xFFB84A,null,2,mv),A.y+H-19); for(let q=0;q<=22;q++){ const p=auAt(i,W0+3+q*(W1-W0-6)/22); auBox(B,[p.x,p.z],X,A.f,0.8,17,1,auS('felt',0xFFE9C0,null,2,mv),A.y+H-18); } });
   // the cloth: over the road, and down both sides of it; each band of it an hour of the lap
   const HU=[[0x1B2480,0x7CFFCF],[0x1B2480,0x7A4CE0],[0x176E7A,0xFF9A72],[0x5E2064,0xFFC24A],[0xBC3E84,0xFFE09A],[0xF2607E,0x74307C],[0xFF9C78,0xB48AE4],[0xDC5A40,0xFFCB62],[0xFFB93A,0x1B8796]], c0=i0+22, st=(i1-c0)/HU.length;
-  HU.forEach(([c,t],k)=>{ const s0=c0+k*st, s1=s0+st, S=auS('zig',c,t,9.2), n=4; let e=(i)=>k===0?1.6*Math.sin(i*2.1)+1.0*Math.sin(i*4.3):0; auGrid(B,16,n,(i,j)=>{ const o=W1+0.5-(W1-W0+1)*i/16; return at(s0+(j===0?e(i):0)+(s1-s0)*j/n,o,H-9+ar(o)); },S,{U:i=>i*5.75,V:(i,j)=>j/n*st*9.62});
+  HU.forEach(([c,t],k)=>{ const s0=c0+k*st, s1=s0+st, S=auS('zig',c,t,9.2), n=4; const e=i=>k===0?1.6*Math.sin(i*2.1)+1.0*Math.sin(i*4.3):0; auGrid(B,16,n,(i,j)=>{ const o=W1+0.5-(W1-W0+1)*i/16; return at(s0+(j===0?e(i):0)+(s1-s0)*j/n,o,H-9+ar(o)); },S,{U:i=>i*5.75,V:(i,j)=>j/n*st*9.62});
     if(k>1) for(const o of [W1+1.5,W0-1.5]) auGrid(B,n,3,(i,j)=>{ const s=s0+(s1-s0)*i/n; return at(s,o,j===0?-46:j===1?-10:j===2?20:H-9); },S,{U:(i,j)=>[-46,-10,20,H-9][j],V:i=>i/n*st*9.62}); });
-  P.loom={i0,i1,W0,W1}; }
+}
 /* THE SHUTTLES (two): boats of boxwood that fly over the road, one each way, on the beat */
 function auShuttles(mat, G){ const B=auBag(), X=[0,1,0], Y=[0,0,1], Z=[1,0,0]; auTurn(B,[0,0,0],[0,0.62,0],[0,0,1],Z,[[0.02,-15],[1.6,-11],[3.6,-5.5],[4.1,0],[3.6,5.5],[1.6,11],[0.02,15]],auS('wood',0xFFB040,0xE0702A,3.4),12); auTurn(B,[0,1.6,0],[0,1,0],[0,0,1],Z,[[0.02,-6],[2.2,-5.6],[2.6,0],[2.2,5.6],[0.02,6]],auS('wound',0xF0407A,0xFFD0E0,1.3),10,{U:(i,j)=>j*3}); const L=[]; for(const i of [AU_TUN[0][0]+17,AU_TUN[0][0]+38]){ const g=new T.Group(), A=auAt(i,0); g.name='auShuttle'; auFlush(B,mat,'auShuttleBody',g); g.userData={A,i}; g.rotation.y=Math.atan2(-A.r[1],A.r[0]); G.add(g); L.push(g); } return L; }
 /* THE THREAD OF LIGHT: where it goes, by the sample: under the ground and up and over the road and under again, four times */
@@ -63906,16 +63905,16 @@ function auShears(B, C, a, H, s){ const X=[Math.cos(a),0,Math.sin(a)], Z=[-X[2],
 /* THE REELS: three of them, laid end to end over the road with daylight between: the road runs through the bore. Each turns on the beat */
 const AU_REELS=[[449.5,464],[469,483],[488,502.5]];
 function auReels(mat, G){ const L=[], C=[[0xD83A48,0xFF8A78,0xFFC24A,0xFFF0D0,0x8A1E3A],[0xF59A2E,0xFFD070,0xC02C48,0xFFF0D0,0xB05A18],[0x2A9C98,0x8CE4D0,0xE84A44,0xFFF0D0,0x14606A]]; AU_REELS.forEach(([a,b],q)=>{ const B=auBag(), A=auAt(a,0), Z2=auAt(b,0), p=AU_V(A.x,A.y+9,A.z), e=AU_V(Z2.x,Z2.y+9,Z2.z), d=e.clone().sub(p), Ln=d.length(); d.normalize(); const [c,c2,t,iv,dk]=C[q], X=[1,0,0], Y=[0,1,0], Z=[0,0,1], O=[0,0,0], F=8, Rb=43, Rd=61, Rf=77, M=44;
-    const cyl=(r0,z0,r1,z1,S,o)=>auTurn(B,O,X,Y,Z,[[r0,z0],[r1,z1]],S,M,Object.assign({at:[0,0]},o)), arc=r=>({U:i=>i/M*Math.PI*2*r,V:(i,j)=>j*Math.abs(0)});
+    const cyl=(r0,z0,r1,z1,S,o)=>auTurn(B,O,X,Y,Z,[[r0,z0],[r1,z1]],S,M,Object.assign({at:[0,0]},o));
     for(const [z0,sg] of [[0,1],[Ln,-1]]){ const f=(r0,r1,S,dz)=>{ const z=z0-sg*(dz||0); auTurn(B,O,X,Y,Z,sg>0?[[r1,z],[r0,z]]:[[r0,z],[r1,z]],S,M,{at:[0,0],U:i=>Math.round(Math.PI*2*(r0+r1)/2/S.p)*S.p*i/M,V:(i,j)=>(sg>0?1-j:j)*(r1-r0)}); }; f(Rb,49,auS('felt',iv)); f(49,66,auS('dot',c,iv,8.5)); f(66,Rf,auS('zig',t,dk,11.0)); cyl(Rf,z0,Rf,z0+sg*F,auS('felt',iv)); cyl(Rf,z0+sg*F,Rd-1,z0+sg*F,auS('felt',t)); }
     cyl(Rd,F,Rd,Ln-F,auS('wound',c,c2,3.4),{U:(i,j)=>j*(Ln-2*F)}); const nb=Math.round(Ln/13); for(let k=0;k<nb;k++) cyl(Rb,Ln*k/nb,Rb,Ln*(k+1)/nb,auS('felt',k%2?iv:c));
     const g=new T.Group(); g.name='auReel'; auFlush(B,mat,'auReelBody_'+q,g); const x=AU_V(0,1,0).cross(d).normalize(), y=d.clone().cross(x); g.position.copy(p); g.userData.q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,d)); g.quaternion.copy(g.userData.q); G.add(g); L.push(g); }); return L; }
 
 /* — THE COUNTRY, hour by hour. — */
-function auCountry(B, F, P){ const R=harbRnd(0xd4a7), OUT=AU_OUT, INN=AU_IN, U=i=>(((i/STEPS)%1)+1)%1, ok=(x,z,r)=>pixClear(x,z,r) && auLakeAt(x,z)<0.02;
+function auCountry(B, F){ const R=harbRnd(0xd4a7), OUT=AU_OUT, INN=AU_IN, U=i=>(((i/STEPS)%1)+1)%1, ok=(x,z,r)=>pixClear(x,z,r) && auLakeAt(x,z)<0.02;
   const peak=(i,o,Rr,H,c,t,q)=>{ const p=auAt(i,o); if(!pixClear(p.x,p.z,Rr*0.86)) return false; auPeak(B,F,p.x,p.z,Rr,H,Object.assign({c,t,u:U(i),N:7+((R()*4)|0),rot:R()*6,lean:[(R()-0.5)*H*0.22,(R()-0.5)*H*0.22]},q)); return true; };
   const pk=(x,z,Rr,H,c,t,u,q)=>auPeak(B,F,x,z,Rr,H,Object.assign({c,t,u,N:8+((R()*4)|0),rot:R()*6,lean:[(R()-0.5)*H*0.2,(R()-0.5)*H*0.2]},q));
-  auHoop(B); auSafety(B,F); auLoom(B,P); auThread(B,F);
+  auHoop(B); auSafety(B,F); auLoom(B); auThread(B,F);
   const mound=(i,o,r,H,C,t,q)=>{ const p=auAt(i,o); if(!ok(p.x,p.z,r*1.08)) return false; auMound(B,F,p.x,p.z,r,H,C,t,Object.assign({seed:R()*6},q)); return true; };
   // THE LIGHTS: snowdrifts, stuffed and quilted, close by on both sides, two peaks behind them, and a few firs of night-blue
   { const SN=[0xB4C2FF,0x8FA0F6,0x7486EA,0xDCE6FF], T2=0x3A48C0; for(const [i,o,r,H] of [[14,110,58,46],[29,122,72,64],[43,96,46,40],[52,132,64,58],[66,120,66,62],[78,100,48,42],[90,124,66,60],[101,96,44,40],[8,-126,58,44],[26,-142,70,50],[44,-150,76,56],[62,-138,60,46],[80,-128,54,42],[98,-122,50,44],[689,112,56,46]]) mound(i,o,r,H,SN,T2); }
@@ -63964,7 +63963,7 @@ function auDress(){
   for(const o of [...G.children]){ const m=o.material; if(!m || Array.isArray(m)) continue; if((o.isLine && m.blending===T.AdditiveBlending) || (o.isMesh && m.transparent && m.opacity<0.2 && m.depthWrite===false && m.color && m.color.getHex()===0xff6f96)) o.visible=false; }
   if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false;
   auFreeArt(); auMaps(); AU_U.uLap.value=auLapLight();
-  const F=P.F=auField(), B=auBag(), mat=auMat(), rm=auMat('ROAD'); P.land=auLand(F, auMat('LAND'), G); auRoad(F, B, rm, G); auCountry(B, F, P); P.tris=auFlush(B, mat, 'auSewn', G);
+  const F=P.F=auField(), B=auBag(), mat=auMat(), rm=auMat('ROAD'); P.land=auLand(F, auMat('LAND'), G); auRoad(F, B, rm, G); auCountry(B, F); P.tris=auFlush(B, mat, 'auSewn', G);
   P.shuttles=auShuttles(mat, G); P.needle=auNeedle(mat, G); P.reels=auReels(mat, G); P.rib=auRibbons(F); G.add(P.rib); G.add(auWater());
   for(const o of G.children){ if(o.isGroup) for(const c of o.children){ const g=c.isMesh && c.geometry && c.geometry.parameters; if(!g) continue;
       if(g.depth===12 && g.height===4.5){ c.material.dispose(); c.material=new T.MeshLambertMaterial({color:irisLin(0xFF6A4A), emissive:irisLin(0x5a1c20)}); }
