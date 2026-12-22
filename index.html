@@ -103810,7 +103810,7 @@ uniform float uT, uFl, uBl;
 #include <fog_pars_vertex>
 void main(){ vec3 p=position, n=normal;
 #ifdef RYL_CAPE
-  if(aK.x>7.5){ float v=uv.y, f=v*v; vec3 d=normalize(vec3(p.x*0.55,1.0,0.0)); p+=d*(uFl*f*sin(uT*8.0-v*7.0+uv.x*3.0)+uBl*f*0.8*(0.55+0.45*sin(uv.x*3.14159))); }
+  if(aK.x>7.5){ float v=uv.y, f=v*v; vec3 d=normalize(vec3(p.x*0.55,1.0,0.0)); p+=d*(uFl*f*sin(uT*8.0-v*7.0+uv.x*3.0)+uBl*f*0.45*(0.55+0.45*sin(uv.x*3.14159))); }
 #endif
   vC=color; vU=uv; vKt=aK; vP=position; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
@@ -103899,14 +103899,14 @@ function kngTick(o, R, now, dt, S, C, q){
   const D=S.dkj, G=S.kng; if(!D) return; dkjTick(o, R, now, dt, S, C, q); if(!G) return;
   const P=!!q.portrait, cur=S.cur, x=C.beats+(C.k||0), rate=C.rate>0.2?C.rate:2, lost=!P && (!!q.lost || cur==='lose'), win=!P && !lost && !!(q.fin||q.celeb), racing=!!q.racing, ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   { const hd=R.head||0; if(G.hdP==null) G.hdP=hd; let d=hd-G.hdP; d-=Math.round(d/6.2832)*6.2832; G.hdP=hd; const y=dt>0 ? ldClamp(d/dt,-4,4) : 0; G.yr+=(y-G.yr)*Math.min(1,dt*6); }
-  /* ---- THE CROWN'S WEIGHT. Tossed so that it LANDS on the beat (t: seconds from it), and the hair gives under it. For the player, racing, it goes half as high.
+  /* ---- THE CROWN'S WEIGHT. Tossed so that it LANDS on the beat (t: seconds from it), and the hair gives under it. For the player, racing, it goes a third as high: the road ahead stays in sight.
      In a corner it slides over; a hit leaves it over one eye until his hand has put it straight on a downbeat. */
   let up=0, th=0, fl=0; const sc=P ? G.sc : vlbSchedule(G, now, 'coronation', KNG_TOSS, null, KNG_BIG), nw=now+0.017, mine=racing && !!R.you;
   const tss=(t,h)=>{ const w=0.62; if(t<-w-0.25 || t>1) return; if(t<-w){ up=Math.min(up,-0.14*ease((t+w+0.25)/0.25)); return; } if(t<0){ const u=(t+w)/w; up=Math.max(up,h*4*u*(1-u)); } else { th=Math.max(th,Math.exp(-t*9)); up=Math.min(up,0)-0.24*Math.exp(-t*8)*Math.sin(Math.min(Math.PI,t*24)); } fl=Math.max(fl, t<0?0:Math.exp(-t*3)); };
-  if(!P && !lost && !q.spin && !G.askew && !D.flying){ if(racing) for(let i=0;i<sc.n;i++) tss(nw-sc.t[i], (sc.k[i]===2?1.9:1.3)*(mine?0.6:1)); else if(win || q.idle){ const b=win?4:16, k=Math.round(x/b)*b, near=(x-k)/rate; tss(near, win?2.0:1.2); } }
+  if(!P && !lost && !q.spin && !G.askew && !D.flying){ if(racing) for(let i=0;i<sc.n;i++) tss(nw-sc.t[i], (sc.k[i]===2?1.9:1.3)*(mine?0.35:1)); else if(win || q.idle){ const b=win?4:16, k=Math.round(x/b)*b, near=(x-k)/rate; tss(near, win?2.0:1.2); } }
   if((S.ev&&S.ev.takeT||-9)!==G.pTake){ G.pTake=S.ev&&S.ev.takeT||-9; if(!P && now-G.pTake<0.2){ G.askew=true; G.fixB=null; } }
-  if(G.askew && !q.spin && !D.flying && G.fixB==null && C.rate>0.2 && now-G.pTake>1.2) G.fixB=Math.ceil((x+0.8*rate)/4)*4;   // (out of the spin: straight on the next downbeat he has time for)
-  const fx=G.fixB!=null ? (x-G.fixB)/rate : -9, slT=G.askew && fx<0 ? 1.25 : racing ? ldClamp(-0.75*G.yr,-0.85,0.85) : 0; if(P){ G.sl=cur==='hit'||cur==='take'?1.25:cur==='lose'?0.8:0; G.slV=0; } else dbSpring(G,'sl','slV',slT,fx>=0&&fx<0.4?26:G.askew?9:6.5,fx>=0?0.6:0.42,dt); if(fx>0.5){ G.askew=false; G.fixB=null; }
+  if(G.askew && !q.spin && !D.flying && G.fixB==null && C.rate>0.2 && now-G.pTake>1.2) G.fixB=now+(Math.ceil((x+0.8*rate)/4)*4-x)/rate;   // (out of the spin: straight on the next downbeat he has time for, as a time on our own clock)
+  const fx=G.fixB!=null ? now-G.fixB : -9, slT=G.askew && fx<0 ? 1.25 : racing ? ldClamp(-0.75*G.yr,-0.85,0.85) : 0; if(P){ G.sl=cur==='hit'||cur==='take'?1.25:cur==='lose'?0.8:0; G.slV=0; } else dbSpring(G,'sl','slV',slT,fx>=0&&fx<0.4?26:G.askew?9:6.5,fx>=0?0.6:0.42,dt); if(fx>0.5){ G.askew=false; G.fixB=null; }
   { const c=D.crown, a=ldClamp(G.sl,-1.5,1.5), sgn=a; c.position.x+=1.35*sgn; c.position.y+=up-0.42*a*a-0.1; c.position.z+=0.55*Math.abs(a); c.rotation.z-=0.34*sgn; c.rotation.x+=0.12*Math.abs(a); const s=0.13*th; c.scale.x*=1+s; c.scale.z*=1+s; c.scale.y*=1-s; }
   if(!P){ dbSpring(G,'sq','sqV',th>0.6?1:0,30,0.35,dt); S.HU.uFlex.value.y+=0.1*G.sq; }                                        // (the afro gives under it)
   // ---- his hand, up to the crown: the arm is the champagne's, empty
