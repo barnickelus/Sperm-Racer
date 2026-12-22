@@ -18,7 +18,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1
 function look(){ const {W,MAP:M,PPL,pplBeat,pplPos,renderer:R}=window.__acTest, T=window.THREE, root=W.root; root.updateMatrixWorld(true);
   // left out: people, birds, ink lines, the sky and the sea, what can be picked up, umbrellas, what can be seen through, and
   // the traffic (a car that goes by as somebody crosses is a matter for d4_corners.js, not for where people are put)
-  const skip=/^acw-ppl|ink$|sky|cloud|sea|surf|foam|water|heat|air|rain|snow|shadow|gull|pgn|pigeon|flock|^umb$|windbag|slapmark|^(car|carnow|jitney|trolley)(-|$)/i, list=[];
+  const skip=/^acw-ppl|ink$|sky|cloud|sea|surf|foam|water|heat|air|rain|snow|shadow|gull|pgn|pigeon|flock|^umb$|windbag|slapmark|^(tram|car|carnow|jitney|trolley)(-|$)/i, list=[];
   root.traverseVisible(o=>{ if(!o.isMesh || skip.test(o.name) || skip.test(o.material.name||'') || o.geometry.isInstancedBufferGeometry || o.material.transparent && !o.material.depthWrite) return; for(let k=o;k;k=k.parent) if(k.name==='acw-finds' || W.birds.some(b=>b.o===k)) return; list.push(o); });
   const mat=id=>new T.ShaderMaterial({side:T.DoubleSide, blending:T.NoBlending, uniforms:{uId:{value:id}}, vertexShader:'varying float vY; void main(){ vec4 p=vec4(position,1.0);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p; vY=p.y; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader:'uniform float uId; varying float vY; void main(){ gl_FragColor=vec4(mod(uId,256.0)/255.0, floor(uId/256.0)/255.0, clamp((vY+30.0)/160.0,0.0,1.0), gl_FrontFacing?1.0:0.5); }'});
@@ -34,6 +34,8 @@ function look(){ const {W,MAP:M,PPL,pplBeat,pplPos,renderer:R}=window.__acTest, 
     if(r.L>0.5) for(let i=0,m=Math.ceil(r.L/5);i<m;i++){ const q=pplBeat(i*10,r.L,r.hd), s=Math.sin(q[2]), c=Math.cos(q[2]), u=r.off[0]+(r.dv?r.dv[0]:0), v=r.off[1]+(r.dv?r.dv[1]:0); see(r.x+q[0]+s*u+c*v, r.z+q[1]+c*u-s*v); } else { pplPos(r,o); see(o.x,o.z); }
     if(!b) continue; if(r.L<=0.5 && (r.pose===2 || r.pose===7 || w==='bench' || w==='stand')){ out.sat++; continue; }   // (sitting on a bench, on a grandstand, in the saddle: as it should be)
     out.touch.push([w, +(b/n).toFixed(3), Object.keys(by).join('+'), Math.round(r.x), Math.round(r.z)]); }
+  // the little trams of 1989 and today go through the crowd, and it steps out of their way (tramPart): nobody is in one just now
+  out.trams=0; out.run=0; if(W.trams && W.tramB && W.tramB.m.visible) for(const c of W.trams){ out.trams++; for(const r of PPL.rec){ if(r.away || r.where==='ride') continue; pplPos(r,o); if(o.z>90 && o.z<215 && Math.abs(o.x-c.x)<80 && Math.abs(o.z-c.z)<19) out.run++; } }
   out.touch.sort((a,b)=>b[1]-a[1]); out.room=W.stats.room; return out; }
 
 async function year(y){ const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -43,7 +45,7 @@ async function year(y){ const b=await chromium.launch({args:['--no-sandbox','--u
     await p.evaluate(()=>document.querySelector('#acwcover [data-b="0"]').click()); await p.waitForTimeout(600); return await p.evaluate(look); } finally{ await b.close(); } }
 
 // what is let pass: a few who brush something at one point of a long walk
-const t=Date.now(), line=[...YEARS]; let failed=0; await Promise.all([0,1].map(async()=>{ for(let y; (y=line.shift());){ let s, ok=false; try{ const r=await year(y), full=r.touch.filter(q=>q[1]>0.05); ok=r.people>100 && !full.length && r.touch.length<=Math.ceil(r.people*0.01);
-      s=`${r.people} people; ${r.touch.length} brush something on their way, ${full.length} stand in it or keep walking through it; ${r.sat} sit on a bench or a stand`+(ok ? '' : r.touch.slice(0,6).map(q=>'\n        '+q.join(' ')).join('')); }catch(e){ s='it could not be looked at: '+e.message.split('\n')[0].slice(0,200); }
+const t=Date.now(), line=[...YEARS]; let failed=0; await Promise.all([0,1].map(async()=>{ for(let y; (y=line.shift());){ let s, ok=false; try{ const r=await year(y), full=r.touch.filter(q=>q[1]>0.05); ok=r.people>100 && !r.run && !full.length && r.touch.length<=Math.ceil(r.people*0.01);
+      s=`${r.people} people; ${r.touch.length} brush something on their way, ${full.length} stand in it or keep walking through it; ${r.sat} sit on a bench or a stand${r.trams ? '; '+r.run+' in the way of '+r.trams+' trams' : ''}`+(ok ? '' : r.touch.slice(0,6).map(q=>'\n        '+q.join(' ')).join('')); }catch(e){ s='it could not be looked at: '+e.message.split('\n')[0].slice(0,200); }
     if(!ok) failed++; console.log((ok?'  ok   ':'  FAIL ')+y+'  '+s); } }));
 server.close(); console.log((failed?'FAIL':'PASS')+': '+YEARS.length+' year'+(YEARS.length>1?'s':'')+' looked at in '+Math.round((Date.now()-t)/1000)+' s'); process.exit(failed?1:0);

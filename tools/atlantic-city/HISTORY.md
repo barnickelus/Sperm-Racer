@@ -237,6 +237,38 @@ The order is the steward's (2026-12-22); the people and their words are the game
   Labor Statistics, Bulletin 495, 1929: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0495_1929.pdf).
   "They don't slice it yet" is right: sliced loaves first went on sale in 1928.
 
+## What the birds know, and where they come from (the families invented, the facts looked up)
+
+The steward asked on 2026-12-22 for their backstories, why they want to own the city, the talk of 1989, and facts about the town with its
+places and streets pointed out. The words are in `g_tour_lines.js`.
+
+Invented: everything about Tony and Vinny. Tony was hatched on a dome of the old Marigold and saw it blown up; Vinny grew up on a fire escape
+behind a nightclub on Kentucky Avenue; they met on the bricks, found the board game in the trash one winter, and shook on owning the town.
+The hotels Marigold, Golden Gull, Pelican and Sultana Palace are the game's own. So are Cousin Carmine and the eleven dollars.
+
+Looked up, and what each rests on:
+
+- **The old hotel with yellow domes** was brought down in 1972, in several goes, April to May [TRM].
+- **The clubs on Kentucky Avenue**: the best known opened in 1935, had a show at six in the morning, and closed in 1986
+  (https://en.wikipedia.org/wiki/Club_Harlem).
+- **The board game** took its streets from this town. It grew from one that a woman, Lizzie Magie, patented in 1904 to show what landlords do; it
+  was sold under its present name from 1935 (https://en.wikipedia.org/wiki/History_of_Monopoly). It spells Marven Gardens with an i
+  [MAR]. Illinois Avenue was renamed in the 1980s, and St. Charles Place went under a casino that opened on 30 March 1987. In 1973 the city meant to
+  rename Baltic and Mediterranean Avenues and gave it up after an outcry (record MAP-051). That St. James Place is landed on most of those named is a
+  saying among players, not a count made here.
+- **The streets** to the beach are named for states, those along it for seas (MAP-014).
+- **The boardwalk** began in 1870 to keep sand out of the hotels. **Salt water taffy** and the flood is a legend, and Vinny says so.
+- **The lighthouse** has 228 steps, was lit in 1857 and dark from 1933, and now stands inland [LHF, ALH] (MAP-053). **Lucy** was built in 1881 to sell lots [LNR].
+- **The diving horse** went up to four times a day and stopped in the 1970s. The tide gauge on that pier read wrong because crowds pushed the pier down.
+- **The first casino** opened on 26 May 1978 with long lines and signs giving the wait; the first bet, ten dollars, was lost
+  (https://www.inquirer.com/philly/entertainment/20080523_30_facts_about_gambling_s_start_in_Atlantic_City.html). Casinos here may not bar a player
+  for counting cards (Uston v. Resorts, 1982).
+- **The hall's organ** is the largest there is, 33,112 pipes; the Beatles played the hall in August 1964.
+- **The news of summer 1989** (pictures, the 93-second fight, the bicycle race won by eight seconds, the mayor's arrest, the clean water, the
+  wage) is from the research records, chiefly FUN-045, 056, 060, 061, TOP-021, 050, 051, 112 to 123, 141, 144, CEN-034, 057 and MAP-043. Dated news is
+  said only from about its date. The tanker ran aground in Alaska on 24 March 1989; that birds were washed there by hand is general
+  knowledge, not looked up. The probe passed Neptune on 25 August 1989.
+
 ## The winter of early 2027 (the days measured, a year early; the town mostly invented)
 
 The steward's choice, made in December 2026, so it had not happened yet. Its days are the ones before: late January and February
@@ -266,7 +298,8 @@ What 1989 draws on:
 - The lots are named by the real cross streets of the Boardwalk ("on the Boardwalk at Kentucky Avenue"). A well-known
   property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
   [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
-  itself is used: not its name, its board, its cards or its look.
+  itself is used: not its name, its board, its cards or its look. Since 2026-12-22 the birds talk about it, at the steward's word
+  ("What the birds know", below), and say "that board game": its name is a company's mark, and the game names no company's goods.
 - Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
 - Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
 

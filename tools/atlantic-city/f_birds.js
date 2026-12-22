@@ -88,7 +88,7 @@
           const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
-          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); say(B, birdOne(B,'bump'), 2.4); } }
+          if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); if(!(W.t-B.ouchT<14) && !BT.play){ B.ouchT=W.t; say(B, birdOne(B,'bump'), 2.4); } } }
         } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
           r.x=nx; r.z=nz; const gk=groundKind(nx,nz); if(slapGround(B, g, gk, I)) return; if(B===me()) landEvent(B, gk); land(B, g, gk); return; }
       } else { r.x=nx; r.z=nz; r.y=ny; }
