@@ -17,7 +17,9 @@ were moved here on that day, lightly edited to leave out that project's own chec
   C = `thick` (r's mostly gone, as in old Newark). The recogniser of words got 13% of the old reading's words wrong, and 1%, 5% and 4% of A, B and C's.
 - He answered "Its better push to live" without naming a letter. **B is what went in**, because it was the one recommended to him; A and C are one word away
   (`how` in `Speaker.say`, then `pack-scenes.py jobs --again tony`, about 17 minutes for the bank). Vinny was not touched.
-- Early check on the first 200 takes: the recogniser of words gets about 4% wrong (about 12% with the old accent); a hard d in 1 of 20 th heard.
+- All 1,138 of Tony's takes were recorded again (60 packs replaced; every other voice byte for byte as it was). Same note (166 Hz) and same length in all as
+  before (2,077 seconds, 2,101 before). On 48 by lot the recogniser of words got 6.5% wrong (about 12% before), and of 41 th heard 3 were a hard d.
+- Edition 50cc275a.
 
 Open
 - Whether it is New Jersey enough is for his ear. If the free voice maker cannot get there, a ready-made New Jersey voice from his ElevenLabs account is the
