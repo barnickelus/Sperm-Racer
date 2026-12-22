@@ -52041,13 +52041,13 @@ function wrTick(P, t){
   U.uFogR.value.set(460-250*du, 2100-1000*du); U.uDust.value.set(0.95-0.08*du, 0.68-0.36*du, 0.40-0.22*du); U.uDust.value.lerp(_wrF.set(0.50,0.24,0.15),ins*0.75); U.uSandK.value=0.28+0.72*Math.max(ins,0.6*fSm(620,120,D));
   // the record: what its light says, or the bar's beat with another record on
   let lvl=0.2+0.95*Math.exp(-(B.bar||0)*2.3)+0.35*Math.exp(-(B.phase||0)*4.5), ph=Math.floor((B.beats||0)+(B.k||0)), wave=-1; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null;
-  if(sg){ const b=(B.beats||0)+(B.k||0), n=Math.floor(b/4), Q=sg.lights(n, b-4*n, P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; ph=Q.ph||0; wave=Q.wave==null?-1:Q.wave; } } else if((B.bar||0)<0.25) wave=B.bar;
+  if(sg){ const b=(B.beats||0)+(B.k||0), n=Math.floor(b/4), Q=sg.lights(n, b-4*n, P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; ph=Q.ph||0; wave=Q.wave==null?-1:Q.wave; } } else if((B.bar||0)<0.25 && Math.floor(((B.beats||0)+(B.k||0))/4)%2===0){ wave=B.bar; lvl=2; }
   // (a frame drawn again on a clock that stands still keeps the light it had: a record's clock runs on under a held picture, and the same frame must be the same picture)
   if(t===P.lt && P.hb){ lvl=P.hb[0]; ph=P.hb[1]; wave=P.hb[2]; } else { const H=P.hb||(P.hb=[0,0,0]); H[0]=lvl; H[1]=ph; H[2]=wave; P.lt=t; }
-  const want=still ? 0.55 : Math.max(0.1, Math.min(1.35, 0.1+(lvl-0.22)*0.82)); P.fire=want>P.fire ? want : P.fire+(want-P.fire)*(1-Math.exp(-d*6)); if(!(d>0)) P.fire=want; U.uFire.value=P.fire;
+  const want=still ? 0.55 : Math.max(0.1, Math.min(1.45, 0.1+(lvl-0.55)*0.95)); P.fire=want>P.fire ? want : P.fire+(want-P.fire)*(1-Math.exp(-d*14)); if(!(d>0)) P.fire=want; U.uFire.value=P.fire;
   const cw=ph*0.125; P.ch+=(cw-P.ch)*(Math.abs(cw-P.ch)>1.5?1:1-Math.exp(-d*14)); U.uChase.value=still?0:P.ch%1000;
-  // the lightning: a stroke on the record's flames and landings, never two within a second; in the frame when the storm is
-  { const S=P.st; if(t<S.t0) { S.t0=-99; S.last=-99; } if(!still && wave>=0 && wave<0.3 && t-S.last>1.05 && ph!==S.ph){ S.last=S.t0=t; S.ph=ph; const h=q=>{ const v=Math.sin((ph+1)*12.9898+q*78.233)*43758.5453; return v-Math.floor(v); }; S.seed=h(1)*90; S.off=(h(2)-0.5)*0.44; S.bar=h(3)<0.5?-1:1; }
+  // the lightning: a stroke on the record's flames and landings (its light past 1.7: about fourteen a minute), never two within 1.6 s; in the frame when the storm is
+  { const S=P.st; if(t<S.t0) { S.t0=-99; S.last=-99; } if(!still && lvl>1.7 && wave>=0 && wave<0.3 && t-S.last>1.6 && ph!==S.ph){ S.last=S.t0=t; S.ph=ph; const h=q=>{ const v=Math.sin((ph+1)*12.9898+q*78.233)*43758.5453; return v-Math.floor(v); }; S.seed=h(1)*90; S.off=(h(2)-0.5)*0.44; S.bar=h(3)<0.5?-1:1; }
     const a=t-S.t0, f=a<0||still ? 0 : Math.min(1, Math.exp(-a*8)+(a>0.12 ? 0.85*Math.exp(-(a-0.12)*7) : 0)), v=f<0.004?0:f; camera.getWorldDirection(_wrF); let az=Math.atan2(_wrF.x,-_wrF.z)+S.off; if(ins<0.4 && Math.sin(az)>-0.12) az=-1.57+S.off*2;
     U.uFlash.value=v*(0.55+0.45*ins); U.uBolt.value.set(az, S.seed, a<0.05||(a>0.12&&a<0.24) ? 1 : v*0.5, 0.5*S.bar); P.fl=v*ins; }
   // the racers' own light: the hour's, but never so dark that they are not seen; in the pipe the lamps have it
