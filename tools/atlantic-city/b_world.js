@@ -130,7 +130,7 @@
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
-      c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      c*=0.955+0.05*bwN(p*0.11);                                                                       // (the sheet's own tone: paper, not tiles)
       `+NEAR_SAND+`
       float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
       c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)

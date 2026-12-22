@@ -12,9 +12,22 @@
     // skin where a neckline is cut away: a shade under the chin, the collarbones in two fine strokes
     vec3 pfSkin(float x, float y, float fr, float f, inout float ink, float on){ float ax=abs(x);
       ink=max(ink, fr*on*0.55*pplStroke(pfSeg(vec2(ax,y),vec2(0.42,32.62),vec2(2.1,33.12)),0.028,f)*smoothstep(0.3,0.9,ax));
-      return vSkn*mix(0.8,1.0,smoothstep(0.0,1.1,33.7-y)*fr+1.0-fr); }
-    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5)) return;
+      return vSkn*mix(1.0,0.66,fr*smoothstep(33.5,35.1,y)); }
+    // the folds of a bodice, as a pen draws them: a few strokes from under the bust, drawing together at the waist; no two dresses alike
+    float pfGather(float x, float y, float fr, float h, float f){ if(y>28.6 || y<20.0) return 0.0; h=floor(h*61.0+0.5)/61.0; float r=0.0, sx=x<0.0 ? -1.0 : 1.0, ax=abs(x);
+      for(float i=0.0;i<4.0;i+=1.0){ float q=pplHash(i*3.7+sx*1.3+h*17.0), t=clamp((27.5+0.7*q-0.3*i-y)/(3.0+2.6*q),0.0,1.0), xs=(0.42+0.8*i+0.3*q)*mix(1.16,0.86,smoothstep(0.0,0.8,t))+0.08*sin(y*1.1+i);
+        r=max(r,pplStroke(ax-xs,0.05*pow(max(sin(3.1416*min(t*1.03,1.0)),0.0),0.7),f)*step(0.001,t)*step(t,0.97)*step(0.18,q)); }
+      return r; }
+    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5) || k>27.5) return;
       float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
+      if(k>25.5){
+        if(y>36.0){ // a straw hat: the plait goes round and round, its rows drawn finer than the edge
+          float r=length(vec2(x,(L.z+0.17)/1.08)), cr=step(39.0,y)*step(r,2.95), u=cr>0.5 && r>1.9 ? y*2.6+r*1.2 : r*2.5, g=(fract(u)-0.5)/2.5, w=fwidth(u)/2.5; c*=0.97+0.06*step(0.5,fract(u*0.5)); ink=max(ink,0.42*pplStroke(g,0.022,w)*(1.0-smoothstep(0.12,0.3,w))); return; }
+        if(y<17.2){ // the finger nails, on the backs of the fingers; the thumb's on its front
+          float mn=step(4.55,ax), cx=mix(4.42,5.04,mn), hs=mix(1.0,1.16,mn), j=clamp(floor((1.5*hs*0.42+0.08*hs+0.21-L.z)/(0.42*hs)+0.5-0.5+0.0),0.0,3.0);
+          float tip=j<0.5 ? 15.2 : j<1.5 ? 14.86 : j<2.5 ? 15.06 : 15.6, zt=((1.5-j)*0.42+0.08)*hs+(1.5-j)*0.05; vec2 n=vec2((L.z-zt)/(0.125*hs),(y-tip-0.27)/0.24); float d=k<26.5 ? length(n)-1.0 : 9.0, on=step(cx-0.2,ax);
+          c=mix(c,mix(c,vec3(0.86,0.52,0.47),0.55),pfFill(d*0.12,f)*on); ink=max(ink,0.5*on*pplStroke(d*0.12,0.012,f)); }
+        return; }
       if(k>24.5){ // a quilted coat: rolls of down between lines of stitching, lit on top and shaded under; its zip, its pockets
         float v=(y-0.12*sin(x*2.3+y))/2.35, u=fract(v); c*=mix(0.8,1.07,smoothstep(0.02,0.62,u)); ink=max(ink,0.85*pplStroke((min(u,1.0-u))*2.35,P*0.9,f)); ink=max(ink,0.3*pplStroke((u-0.2)*2.35,P*0.5,f)*smoothstep(0.35,0.6,fract(ax*0.9+floor(v)*0.37)));
         if(fr>0.5 && ax<3.2){ c=mix(c,c*0.55,pfFill(ax-0.12,f)); ink=max(ink,0.9*pplStroke(ax-0.14,P*0.6,f)); ink=max(ink,pplStroke(pfSeg(q,vec2(2.2,22.8),vec2(3.0,20.4)),P*1.2,f)); }
@@ -52,10 +65,10 @@
         else { ink=max(ink,max(0.75*pplStroke(x,P*(y<20.8 ? 1.5 : 0.7),f)*step(y,32.7),pplStroke(y-32.95-0.05*ax*ax,P,f)*step(ax,2.6))); }
         return; }
       if(k<11.5 || (k>14.5 && k<15.5)){ // a frock's round neck with its worked band; a fitted top's
-        float fk=step(k,11.5), d=pfOval(x,y,mix(2.55,2.78,fk),fr>0.5 ? 2.2 : 0.75), s=pfFill(d,f), band=pfFill(abs(d-0.2)-0.17,f)*fk, a=atan(x/2.78,(33.9-y)/2.2);
+        float fk=step(k,11.5), d=pfOval(x,y,mix(2.55,2.78,fk),mix(0.75,2.2,smoothstep(-0.9,0.9,L.z))), s=pfFill(d,f), band=pfFill(abs(d-0.2)-0.17,f)*fk, a=atan(x/2.78,(33.9-y)/2.2);
         if(h>0.45){ c=mix(c,tr,band); float o=length(vec2((fract(a*7.0)-0.5)*0.42,d-0.2))-0.075; c=mix(c,CRM,pfFill(o,f)*fk*fr); ink=max(ink,0.7*fk*pplStroke(d-0.37,P*0.7,f)); }
         else if(fk>0.5 && fr>0.5){ float g=min(abs(ax-0.32),abs(ax-0.86)); ink=max(ink,0.6*pplStroke(g,P*0.7,f)*smoothstep(27.6,28.6,y)*step(0.0,d)); ink=max(ink,0.6*pplStroke(d-0.3,P*0.6,f)); }
-        c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,pplStroke(d,P*1.1,f));
+        c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,pplStroke(d,P*1.1,f)); if(fk<0.5) ink=max(ink,0.4*pfGather(x,y,fr,h,f));
         if(fk<0.5){ float g=abs(dot(vec2(x+2.4,y-33.4),vec2(0.9157,0.4019)))-0.26; c=mix(c,dk,pfFill(g,f)); ink=max(ink,pplStroke(g,P*0.9,f)); }
         return; }
       if(k<12.5){ // a T-shirt: a ribbed neck; stripes, a band or an emblem on some; a pack's straps on others
@@ -67,7 +80,7 @@
       if(k<14.5 || k>18.5){ // tank top, sundress, bathing suit: cut low, and cut away at the arms
         float sd=step(13.5,k)*step(k,14.5), bt=step(18.5,k), d=pfOval(x,y,sd>0.5 ? 2.5 : 2.4,fr>0.5 ? mix(3.05,3.5,bt) : mix(1.6,2.9,max(sd,bt))), a=mix(mix(3.05,2.92,sd),3.4,bt)+1.9*pow(clamp((31.4-y)/3.2,0.0,1.0),2.0), g=(a-ax)*0.9*step(28.2,y)+9.0*step(y,28.2);
         float s=max(pfFill(d,f),pfFill(g,f)); c=mix(c,pfSkin(x,y,fr,f,ink,pfFill(d,f)),s); ink=max(ink,max(pplStroke(d,P,f)*step(ax,a),pplStroke(g,P,f)*step(0.0,d)));
-        ink=max(ink,0.5*max(pplStroke(d-0.26,P*0.5,f)*step(ax,a-0.2),0.0)); return; }
+        ink=max(ink,0.5*max(pplStroke(d-0.26,P*0.5,f)*step(ax,a-0.2),0.0)); if(bt<0.5) ink=max(ink,(1.0-s)*pfGather(x,y,fr,h,f)*mix(0.45,0.8,sd)); return; }
       if(k<16.5){ // a hoodie: its pocket, its strings, its ribbed hem
         if(fr>0.5){ float d=max(max(y-23.1,19.7-y),ax-mix(2.95,1.5,clamp((y-20.8)/2.3,0.0,1.0))); c=mix(c,c*0.92,pfFill(d,f)); ink=max(ink,pplStroke(d,P,f)); float g=pfSeg(q,vec2(0.5,33.2),vec2(0.74,30.1))-0.085; c=mix(c,CRM,pfFill(g,f)); ink=max(ink,0.8*pplStroke(g,P*0.6,f)); }
         ink=max(ink,0.8*pplStroke(y-19.1,P*0.8,f)); return; }
@@ -118,6 +131,11 @@
 
     // HAIR, in locks: flat ribbons of a few near tones laid side by side, each with its line, all of them running in one long
     // wave from the crown down; a band of light goes across them where the head turns to the sky. (mul: the tone of the lock)
+    // (a lock of long hair, e3_figure.js: L.x is how far across it the point is, L.w how light the lock is; strands along it, some of them
+    //  fading out, and a gleam where it turns)
+    float pplLock(vec4 L, float d, out float mul){ float far=1.0-smoothstep(170.0,300.0,d), j=L.w-28.0, u=L.x+0.16*sin(L.y*1.3+j*2.0), g=sin(L.y*1.05+j*1.7+L.z*0.6); mul=mix(1.0,(0.78+0.2*j)*(1.0+0.9*pow(max(g,0.0),6.0)*(1.0-0.7*abs(u))),far); if(far<=0.0) return 0.0;
+      float w=fwidth(L.x), r=0.0; for(float i=0.0;i<5.0;i+=1.0){ float s=sin(L.y*0.6+i*2.1+j*1.3); r=max(r,pplStroke(u-(i-2.0)*0.34-0.05*sin(L.y*0.9+i*1.7),0.022+0.035*max(s,0.0),w)*smoothstep(-0.8,0.0,s)*(0.55+0.45*sin(i*2.4+j))); }
+      return r*far*(1.0-smoothstep(0.25,0.6,w)); }
     float pplHair(vec4 L, float d, out float mul){ mul=1.0; float far=1.0-smoothstep(170.0,300.0,d); if(far<=0.0) return 0.0; float u, w, sc, lt;
       if(L.w<1.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z); if(abs(a)>3.05) return 0.0; sc=6.28318*r/15.0; u=a*15.0/6.28318+0.5+0.34*sin(q.y*1.35+a*1.6)+0.12*sin(q.y*3.3-a*3.0); w=smoothstep(0.35,1.2,r); lt=(q.y-1.35-0.22*sin(a*5.0+1.0))/0.34; }
       else { u=L.x*1.7+0.5+0.42*sin(L.y*0.62+L.x*0.4)+0.15*sin(L.y*1.7+1.0); sc=1.0/1.7; w=1.0; lt=(fract(L.y*0.16+0.1*sin(L.x*2.0))-0.5)/0.13; }
