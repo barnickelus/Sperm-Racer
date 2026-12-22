@@ -109,7 +109,7 @@ for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woma
 console.log('Desktop and touch geometry, outfit parts and outline indices checked.');
 // The base material reserves position, normal, uv, aDance and aAtt. Chrome
 // rejects a 17th attribute even on the ink pass. Count slots before linking.
-const decl=people.split('const PPL_VDECL=`')[1].split('`')[0];
+const decl=people.split('const PPL_VDECL=SURF_GLSL+`')[1].split('`')[0];
 const slots=5+[...decl.matchAll(/attribute\s+(\w+)\s+\w+;/g)]
   .reduce((n,[,type])=>n+(type.startsWith('mat')?Number(type[3]):1),0);
 assert(slots<=16,'Crowd shader exceeds the 16-attribute budget');

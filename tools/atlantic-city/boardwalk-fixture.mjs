@@ -18,6 +18,7 @@ export function boardwalk(){
   const env={T,W,Float32Array,camera,BW_U,acSpeech,IN,GATE:{},attention:{around:()=>people},
     bwG3:n=>{const c=new T.Color(n).convertSRGBToLinear();return 'vec3('+c.toArray().map(n=>n.toFixed(6))+')'},
     clamp,sm:(a,b,v)=>T.MathUtils.smoothstep(v,a,b),wrapA:v=>Math.atan2(Math.sin(v),Math.cos(v)),
+    SURF_GLSL:read('g_surf.js').match(/const SURF_GLSL=`([\s\S]*?)`;/)[1], SURFU:{uSf:{value:new T.Vector4(0,290,18,30)}}, surfY:()=>0,
     BANTER:[],BANTER_29:[],Y29:()=>false,Y89:()=>false,TODAY:()=>false,NOW:()=>W.era==='now'};
   const api=vm.runInNewContext([bwM,peopleSrc,nowSrc,...['g_mind','g_drives','g_casting','g_cameo','g_player','g_focus'].map(p=>read(p+'.js')),
     '({acFocus,acFigure,acCasting,acCameo,mindOf,drvFeel,PPL,crowdView,personGeo,PPL_COVERAGE,PPL_FACE_MASK,PPL_VDECL,PPL_VTX,mindPut,pplTalk,pplManner,pplBeat})'].join('\n'),env);

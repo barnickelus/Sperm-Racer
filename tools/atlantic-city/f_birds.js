@@ -78,6 +78,8 @@
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
+      // (skimming the sea: he lifts over a swell that stands up in front of him, and a crest that catches him wets him)
+      if(g<=0 && feet<60 && !B.landing && !I.dive){ const wv=surfY(nx,nz); if(feet<wv+5){ ny=wv+5+HOVER_H; B.vy=Math.max(B.vy,wv>10 ? 26 : 0); if(wv>14 && (!B.sprayT || W.t-B.sprayT>1.2)){ B.sprayT=W.t; burst(nx,wv+2,nz,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash(); } } }
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
       else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
@@ -109,7 +111,7 @@
         else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
           r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
-      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0)+(B.fall||0); r.surfY=B.g;
+      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;

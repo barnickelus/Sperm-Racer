@@ -122994,12 +122994,8 @@ const ACW=(function(){
   }
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
-  function buildSea(){
-    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
-    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
-      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
-      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
-      float bay=step(p.y,-2000.0);
+  // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
+  const SEA_GLSL=`vec3 acwSea(vec2 p, float off, float D){ float bay=step(p.y,-2000.0);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
       deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
@@ -123009,7 +123005,16 @@ const ACW=(function(){
       float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
       mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
       c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
-      // the surf: foam lines running in to the sand, scalloped, a lip of foam at the edge (none in the bay)
+      return c; }
+`;
+  function buildSea(){
+    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
+    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
+      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
+      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
+      float bay=step(p.y,-2000.0);
+      vec3 c=acwSea(p, off, D);
+      // the surf where it is too far along the beach to be drawn in the round (g_surf.js): foam lines running in, a lip at the edge (none in the bay)
       float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
       float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
       for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }
@@ -123150,6 +123155,130 @@ const ACW=(function(){
     batch(bwGeo('cyl'), fp, {key:'pole'});
     W.flagSpots=fp.map(f=>[f.x, Y+140, f.z]);
   }
+  // ---------- THE SURF: swells that come in, stand up, throw their lip and break, as high as that day's were ----------
+  // A strip of water along the beach, one drawing, that goes with the lens. Each swell travels in from the open sea; over
+  // the shallows it stands up; where the water is too thin for its height its crest pitches over; and it runs on as white
+  // water to the sand, up the slope and back. How high and how far apart comes from the almanac (WX.ft, WX.T: feet at the
+  // beach, seconds between swells). Drawn as a print would have it: ribs of two blues running up the face, a white crest with
+  // a scalloped edge, an ink line under it, and lace behind.
+  // The same sum is done here (surfAt) for whatever floats on it: the birds, the bathers, the surfers.
+  const SURFU={ uSf:{value:new T.Vector4(0,290,18,30)}, uSg:{value:new T.Vector2(0,0)} };   // (how far the swells have come in, in swells; the way between two; their height; how far they run up the sand / where the strip is; whether it is there)
+  const SURF={ m:null, P:0, lam:290, H:18, run:30, riders:[], X:[], brk:0, nb:null };
+  const SURF_C=55;   // (how fast a swell comes in, units a second)
+  const SURF_GLSL=`uniform vec4 uSf;
+  float acwShoreZ(float x){ return 1150.0+40.0*sin(x*0.0011)+18.0*sin(x*0.0047+1.3); }
+  // at x along the beach and s out from the sand's edge: the height; how far from the crest, in its own widths (before it is less than nothing); how near to breaking (1: it breaks here); the crest's height
+  vec4 acwSurf(float x, float s){ float lam=uSf.y, ph=s/lam+uSf.x+0.16*sin(x*0.0021+uSf.x*0.15)+0.07*sin(x*0.0083-uSf.x*0.3), n=floor(ph), d=(ph-n-0.5)*lam;
+    float a=(0.8+0.3*sin(n*2.4))*(0.92+0.1*sin(n*0.71))*(0.84+0.28*sin(x*0.0043+n*2.1)*sin(x*0.0019-n*1.3)), A=uSf.z*a, b=max(0.0,(s-d)/(58.0+3.2*A));
+    float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), h=A*mix(mix(0.42,1.0,1.0-smoothstep(1.0,3.4,b)), 0.64*sqrt(min(b,1.0)), br);
+    float w=d<0.0 ? mix(mix(2.6,0.85,q),0.62,br)*A+5.0 : mix(2.8,1.9,q)*A+12.0, e=d/w;
+    return vec4(h*exp(-e*e)*(1.0-smoothstep(0.36,0.5,abs(ph-n-0.5))), e, b, h); }
+`;
+  function surfAt(x, s, o){ const F=SURF, lam=F.lam, ph=s/lam+F.P+0.16*Math.sin(x*0.0021+F.P*0.15)+0.07*Math.sin(x*0.0083-F.P*0.3), n=Math.floor(ph), u=ph-n-0.5, d=u*lam;
+    const a=(0.8+0.3*Math.sin(n*2.4))*(0.92+0.1*Math.sin(n*0.71))*(0.84+0.28*Math.sin(x*0.0043+n*2.1)*Math.sin(x*0.0019-n*1.3)), A=F.H*a, b=Math.max(0,(s-d)/(58+3.2*A));
+    const q=1-sm(1,1.7,b), br=1-sm(0.6,0.96,b), h=A*lerp(lerp(0.42,1,1-sm(1,3.4,b)), 0.64*Math.sqrt(Math.min(b,1)), br), w=d<0 ? lerp(lerp(2.6,0.85,q),0.62,br)*A+5 : lerp(2.8,1.9,q)*A+12, e=d/w;
+    const y=h*Math.exp(-e*e)*(1-sm(0.36,0.5,Math.abs(u))); if(o){ o.d=d; o.n=n; o.b=b; o.h=h; o.br=br; o.w=w; } return y; }
+  // how high the water stands at a place (0 where the strip is not: the bay, the inlet, far out)
+  function surfY(x, z){ const s=z-shoreZ(x); return s<0 || s>900 || x>MAP.INLET_X-200 || x<MAP.X0+500 ? 0 : surfAt(x, s)*(1-sm(700, 900, s)); }
+  function surfBuild(){ SURF.m=null; SURF.riders=[];
+    // columns: close together before the lens, wide apart far along the beach; rows: close together where it breaks
+    const X=[], S=[]; for(let i=-64;i<=64;i++) X.push(Math.sign(i)*(18*Math.abs(i)+0.178*Math.pow(Math.abs(i),2.5)));
+    for(let i=0;i<18;i++) S.push(-170+170*i/18); for(let s=0;s<400;s+=6) S.push(s); for(let s=400, k=8;s<960;s+=k, k*=1.22) S.push(s); S.push(1000);
+    const nx=X.length, ns=S.length, pos=new Float32Array(nx*ns*3), nor=new Float32Array(nx*ns*3), idx=[];
+    for(let j=0;j<ns;j++) for(let i=0;i<nx;i++){ const k=(j*nx+i)*3; pos[k]=X[i]; pos[k+2]=S[j]; nor[k+1]=1; if(i<nx-1 && j<ns-1){ const a=j*nx+i; idx.push(a,a+nx,a+1, a+1,a+nx,a+nx+1); } }
+    const g=new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos,3)); g.setAttribute('normal', new T.BufferAttribute(nor,3)); g.setIndex(idx);
+    const m=new T.Mesh(g, mat({key:'surf', cel:false, side:T.DoubleSide, uniforms:Object.assign({}, SKYU, SURFU),
+      vdecl:'uniform vec2 uSg; varying vec4 vSf; varying vec4 vSh;\n'+SURF_GLSL+`
+  float acwSand0(float x, float z){ float t=clamp((z-300.0)/(acwShoreZ(x)-300.0),0.0,1.0); return 16.0-14.0*pow(t,1.4)+1.2*sin(x*0.013+z*0.02)*(1.0-t); }\n`,
+      vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s));
+        vec4 v=acwSurf(x,s); float g=v.x/max(v.w,0.01), c=smoothstep(0.64,0.84,v.z)*(1.0-smoothstep(1.0,1.2,v.z));
+        // the sheet that runs up the sand after each one, and draws back
+        float p0=uSf.x+0.16*sin(x*0.0021+uSf.x*0.15)+0.07*sin(x*0.0083-uSf.x*0.3)-0.5, tau=fract(p0), nn=floor(p0);
+        float run=uSf.w*(0.7+0.3*sin(nn*2.4+2.4))*(0.8+0.2*sin(x*0.009+nn*3.0))*sin(3.1416*pow(tau,0.55));
+        float y=0.7+v.x*edge; bp.z=zz;
+        if(s>0.0){ y-=c*pow(g,8.0)*v.w*0.12*edge; bp.z-=c*pow(g,2.5)*v.w*1.25*edge; y=max(y, s<18.0 ? 2.6-0.11*s : 0.7); }
+        else y=acwSand0(x,zz)+0.5+0.9*clamp(1.0+s/max(run,1.0),0.0,1.0);
+        bp.y=y; vSf=vec4(g*edge, v.y, v.z, v.w); vSh=vec4(x, s, run, c); }`,
+      fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL,
+      frag:`{ float x=vSh.x, s=vSh.y, g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
+        vec3 white=mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), ink=mix(${bwG3(0x1d3a5a)}, ${bwG3(0x0c1430)}, uNight);
+        vec3 c;
+        if(s<0.0){ float sc=5.0*abs(sin(x*0.043))+3.0*sin(x*0.017), edge=vSh.z+sc-(-s); if(edge<0.0 || vSh.z<2.0) discard;
+          vec3 wet=mix(${bwG3(BW.SANDD)}, ${bwG3(0x3a4a6a)}, uNight*0.7), sh=mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight);
+          c=mix(sh, wet, 0.62*smoothstep(0.0,0.9,-s/max(vSh.z,1.0))); float la=bwN(vec2(x*0.09, s*0.16)+vec2(0.0,uT*0.4)); c=mix(c, white, step(0.62,la)*0.75);
+          c=mix(c, white, 1.0-smoothstep(2.2,3.6,edge)); }
+        else { c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), acwSea(vSW.xz, s, D), smoothstep(-6.0,46.0,s));
+          float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), up=smoothstep(0.1,0.5,g)*step(e,0.25);
+          // the face: ribs of a second blue running up it and leaning over with the crest; the light comes through near the top
+          vec3 f0=mix(${bwG3(0x2f8f9e)}, ${bwG3(0x1c3f6e)}, uNight), f1=mix(${bwG3(0x1f6c86)}, ${bwG3(0x142f58)}, uNight), f2=mix(${bwG3(0x9fe6cc)}, ${bwG3(0x4a86ae)}, uNight);
+          float rib=fract(x*0.058+1.5*g*g+0.35*sin(x*0.013)+0.12*sin(g*9.0+x*0.02)), aa=fwidth(rib)+0.02, near=1.0-smoothstep(500.0,1600.0,D);
+          vec3 fc=mix(f0, f1, smoothstep(0.42-aa,0.42+aa,rib)*(1.0-smoothstep(1.0-aa,1.0,rib))*near); fc=mix(fc, f2, smoothstep(0.55,0.95,g)*0.65); fc=mix(fc, f1*0.7, vSh.w*(1.0-smoothstep(0.2,0.75,g))*0.8);
+          c=mix(c, fc, up*mix(0.45,1.0,q));
+          c=mix(c, ink, (1.0-smoothstep(0.0,0.07,abs(rib-0.42)))*up*q*(1.0-br)*0.35*near);
+          c=mix(c, f0, smoothstep(0.25,0.7,g)*step(0.25,e)*0.5);
+          // the white: a scalloped crest as it stands up, all the front of it once it has broken, and lace behind
+          float sc=0.07*abs(sin(x*0.11+b*3.0))+0.05*sin(x*0.29-uT*2.0)+0.03*sin(x*0.61+uT*3.0), th=mix(1.12,0.8,q)-0.62*br+sc+(e>0.0?0.05:0.0);
+          float cap=step(th,g), body=bwN(vec2(x*0.07,s*0.09+uT*0.5));
+          vec3 foam=mix(white, mix(${bwG3(0xbfdcd8)}, ${bwG3(0x6a84b4)}, uNight), step(0.6,body)*0.8*br+vSh.w*0.35*step(e,0.0));
+          c=mix(c, ink, (1.0-smoothstep(0.0,0.05,th-g))*step(g,th)*q*step(e,0.6)*(1.0-smoothstep(300.0,1400.0,D))*0.8);
+          c=mix(c, foam, cap);
+          float back=step(0.0,e)*(1.0-cap)*smoothstep(0.02,0.4,br+0.5*step(b,0.7))*(1.0-smoothstep(1.0,9.0,e)), lace=bwN(vec2(x*0.045,s*0.075)+3.1);
+          c=mix(c, white, back*step(0.52+0.05*e,lace)*0.9);
+          float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7);
+          c+=uGlow*0.16*smoothstep(0.6,1.0,g)*step(e,0.0)*(1.0-uNight)*(1.0-cap);
+          c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85); }
+        diffuseColor.rgb=c; }`}));
+    m.frustumCulled=false; m.renderOrder=-4; m.name='acw-surf'; SURF.m=add(m); surfersBuild(); }
+  // where the crest of swell n stands, off the sand at x; and where one breaks
+  const surfCrest=(x,n)=>(n+0.5-SURF.P-0.16*Math.sin(x*0.0021+SURF.P*0.15)-0.07*Math.sin(x*0.0083-SURF.P*0.3))*SURF.lam;
+  const surfSet=n=>(0.8+0.3*Math.sin(n*2.4))*(0.92+0.1*Math.sin(n*0.71));
+  function surfTick(dt){ const F=SURF, ft=WX.ft, lam=SURF_C*0.75*clamp(WX.T,4,16);
+    F.lam=lam; F.P=(F.P+dt*SURF_C/lam)%4096; F.H=7*ft; F.run=13+6.4*ft;
+    SURFU.uSf.value.set(F.P, F.lam, F.H, F.run); const cx=Math.round(clamp(camera.position.x, MAP.X0+400, MAP.INLET_X-200)/18)*18; SURFU.uSg.value.set(cx, 1);
+    if(F.m){ F.m.position.x=cx; F.m.visible=M_OUT(); }
+    // the next one to break before the lens: its sound starts two seconds ahead, as it gathers (g_air.js)
+    { const n=F.nb==null || Math.abs(F.nb-F.P)>9 ? (F.nb=Math.ceil(F.P)) : F.nb, A=F.H*surfSet(n)*0.84; if(surfCrest(cx,n)<1.25*(58+3.2*A)+2.1*SURF_C){ F.nb=n+1; F.brk=clamp(0.3+0.16*Math.pow(A/7,0.95),0.25,1.7); } }
+    if(!M_OUT() || !W.on) return;
+    // spray, where a big one meets a pier's legs or the end of a jetty
+    if(ft>3.2 && dt<0.2){ const hit=(x,s0,w)=>{ if(Math.abs(x-camera.position.x)>1500) return; const n=Math.round(s0/lam+F.P-0.5+0.16*Math.sin(x*0.0021+F.P*0.15)), sc=surfCrest(x,n); if(sc<=s0 && sc+dt*SURF_C>s0){ const h=F.H*surfSet(n);
+        burst(x+(Math.random()-0.5)*w, 6+h*0.7, shoreZ(x)+s0, 0xf4fbff, Math.round(8+h*0.35), 30+h*1.1, 0.7+h*0.006, 5+h*0.04); } };
+      for(const p of PIERS){ for(let s=110;s<520 && shoreZ(p.x)+s<p.z1;s+=100){ hit(p.x-p.w/2,s,20); hit(p.x+p.w/2,s,20); } }
+      for(const g of W.groinX||[]) hit(g,150,24); }
+    surfersTick(dt); }
+
+  // ---------- THE SURFERS (1989 and today): they sit out past the break, go for a good one, ride along it, and paddle back ----------
+  // (the city keeps beaches for them; none when it is flat, and none in a storm sea or in the dark)
+  function surfersBuild(){ SURF.riders=[]; if(!NOW()) return;
+    const COL=Y89() ? [[0xff4f8a,0x2ad0c0],[0xf2e23a,0x7a3ad0],[0x38c8f0,0xff6a3a],[0xf6f0e0,0xe23a4a],[0x9af04a,0x2a3a8a]] : [[0xf6f0e0,0x2a6a8a],[0xe8c878,0x3a2a24],[0x8ac8c0,0xf6f0e0],[0xf0a088,0x2a3a5a],[0xdfe8e4,0x9a3a2a]];
+    const SK=[0xe8b890,0xc88a5e,0x8a5a3c,0xf0c8a4], cap=(r,l)=>new T.CylinderGeometry(r*0.8,r,l,8,1).translate(0,-l/2,0);
+    const limb=(g,a,b,r,c)=>{ const A=new T.Vector3(...a), B=new T.Vector3(...b), d=B.clone().sub(A), q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0), d.clone().normalize()); g.push({g:cap(r,d.length()), m:new T.Matrix4().compose(A,q,new T.Vector3(1,1,1)), c}, {g:new T.SphereGeometry(r*0.84,8,6), m:bwM(b[0],b[1],b[2],1), c}); };
+    const fig=(pose,sk,tr)=>{ const g=[], hip=pose===0?[0,9,0]:pose===1?[0,3.4,0]:[0,2.6,-6], ch=pose===0?[1.5,17,2.5]:pose===1?[0,12,0.6]:[0,4.4,4], hd=pose===0?[2.6,22.4,4.6]:pose===1?[0,17.4,1.2]:[0,7.6,9.5];
+      const v=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
+      limb(g,ch,hip,2.7,sk); g.push({g:new T.SphereGeometry(3.3,10,8), m:bwM(hip[0],hip[1],hip[2],1,0.85,1), c:tr}, {g:new T.SphereGeometry(3.1,10,8), m:bwM(ch[0],ch[1],ch[2],1.15,0.95,0.8), c:sk}, {g:new T.SphereGeometry(2.7,10,8), m:bwM(hd[0],hd[1],hd[2],0.88,1.12,0.95), c:sk}, {g:new T.SphereGeometry(2.85,10,8), m:bwM(hd[0],hd[1]+0.9,hd[2]-0.6,0.95,1,1), c:[0x3a2a20,0xc8a050,0x201814][(sk>>3)%3]});
+      if(pose===0){ limb(g,hip,[-1,6.4,8],2,tr); limb(g,[-1,6.4,8],[0,1.2,7],1.5,sk); limb(g,hip,[1,5.4,-6.5],2,tr); limb(g,[1,5.4,-6.5],[0,1.2,-9],1.5,sk); limb(g,v(ch,0,1.4,2),[2.2,15.6,10.5],1.2,sk); limb(g,[2.2,15.6,10.5],[1.2,17.4,16],1,sk); limb(g,v(ch,0,1.4,-2),[2,18.6,-6],1.2,sk); limb(g,[2,18.6,-6],[0.6,21,-11],1,sk); }
+      else if(pose===1){ for(const s of [-1,1]){ limb(g,v(hip,1.4*s,0,0),[5.4*s,2.2,5],2,tr); limb(g,[5.4*s,2.2,5],[5.8*s,-6,4.4],1.5,sk); limb(g,v(ch,2.8*s,1,0),[4.6*s,7,2.6],1.2,sk); limb(g,[4.6*s,7,2.6],[2*s,3.4,6],1,sk); } }
+      else for(const s of [-1,1]){ limb(g,v(hip,1.2*s,0,0),[1.6*s,2,-14],1.7,tr); limb(g,[1.6*s,2,-14],[1.8*s,1.4,-21],1.3,sk); limb(g,v(ch,2.8*s,0.6,0.6),[6.4*s,1.4,8+3*s],1.2,sk); limb(g,[6.4*s,1.4,8+3*s],[7*s,-2.4,10+5*s],1,sk); }
+      return g; };
+    const nR=7; let k=0; const spots=TODAY() ? [600,-2600,5400] : [600,-3600];   // (between the jetties, a few together)
+    for(let i=0;i<nR;i++){ const [bc,tr]=COL[i%COL.length], sk=SK[(i*3)%4], o=new T.Group(), P=[];
+      const bd=()=>[{g:new T.SphereGeometry(1,14,8), m:bwM(0,0,0,5.4,1.1,23), c:bc},{g:new T.BoxGeometry(1.2,0.3,40), m:bwM(0,1.05,0,1), c:tr},{g:new T.ConeGeometry(1.4,5,6), m:bwM(0,-2.4,-17,0.4,1,1,Math.PI), c:tr}];
+      for(let p=0;p<3;p++){ const m=solid(bwMerge(bd().concat(fig(p,sk,tr))), 0xffffff, {key:'surfer', vc:true}); m.material.vertexColors=true; m.visible=false; o.add(m); P.push(m); }
+      o.visible=false; add(o); SURF.riders.push({o, P, x0:spots[k++%spots.length]+((i*173)%420)-210, x:0, s:300, st:'sit', t:i*2.1, dir:i%2?1:-1, n:0, u:(i*0.618)%1, y:0, out:false}); } }
+  const _su={};
+  function surfersTick(dt){ if(!SURF.riders.length) return; const F=SURF, fit=WX.ft>1.8 && WX.ft<9.5 && W.hour>6.5 && W.hour<19 && WX.kind!=='storm';
+    for(const r of F.riders){ if(!fit){ if(r.out && r.st==='sit' && Math.random()<dt*0.2){ r.out=false; r.o.visible=false; } if(!r.out) continue; } else if(!r.out){ r.out=true; r.x=r.x0; r.s=0; r.st='sit'; }
+      const A=F.H*0.9, line=1.35*(58+3.2*A)+26+40*r.u; r.t+=dt; if(!r.s) r.s=line;
+      if(r.st==='sit'){ r.s+=clamp(line-r.s,-1,1)*9*dt; r.x+=clamp(r.x0-r.x,-1,1)*6*dt;
+        if(r.t>5+16*r.u){ const n=Math.round(r.s/F.lam+F.P-0.5), d=surfCrest(r.x,n)-r.s; if(d>2 && d<16 && surfSet(n)>0.84){ r.st='ride'; r.n=n; r.t=0; r.dir=Math.random()<0.5?-1:1; } } }
+      else if(r.st==='ride'){ const c=surfCrest(r.x,r.n); surfAt(r.x,Math.max(1,c),_su); r.s=c-0.42*_su.w; r.x+=r.dir*(30+34*Math.min(1,r.t))*dt;
+        if(r.s<46 || r.t>9+4*r.u || onPier(r.x+r.dir*90, shoreZ(r.x)+20) || (W.groinX||[]).some(g=>Math.abs(g-r.x-r.dir*30)<26)){ r.st='paddle'; r.t=0; if(M_OUT() && Math.abs(r.x-camera.position.x)<1500) burst(r.x,5,shoreZ(r.x)+r.s,0xf4fbff,16,34,0.6,5); } }
+      else { r.s+=16*dt; r.x+=clamp(r.x0-r.x,-1,1)*13*dt; if(r.s>=line){ r.st='sit'; r.t=2*r.u; } }
+      const near=Math.abs(r.x-camera.position.x)<3200; r.o.visible=near && M_OUT(); if(!near) continue;
+      const p=r.st==='ride'?0:r.st==='sit'?1:2; for(let i=0;i<3;i++) r.P[i].visible=i===p;
+      const z=shoreZ(r.x)+r.s, y=surfAt(r.x,r.s), dy=(surfAt(r.x,r.s+8)-surfAt(r.x,r.s-8))/16, o=r.o; o.position.set(r.x, 1.6+y, z);
+      // (which way he points: along the wave and down it, sat facing out to sea, or paddling out)
+      const hd=r.st==='ride' ? (r.dir>0 ? 2.15 : -2.15) : 0; r.hd=r.hd==null ? hd : r.hd+wrapA(hd-r.hd)*Math.min(1,3*dt);
+      o.rotation.set(0,0,0); o.rotateY(r.hd); o.rotateX(-Math.atan(dy*Math.cos(r.hd))*0.8); o.rotateZ(r.st==='ride' ? r.dir*(0.22+0.1*Math.sin(r.t*2.6)) : Math.atan(dy*Math.sin(r.hd))*0.6); } }
 
   // ---------- BUILDINGS: one merge with colour and a window style per part (0 none, 1 sash, 2 arched, 3 shop front, 4 porthole) ----------
   function mergeW(parts){
@@ -123969,7 +124098,7 @@ const ACW=(function(){
 
   // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1989 and today (STR-030, STR-032,
   // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
-  function buildGroins(){
+  function buildGroins(){ W.groinX=[];
     if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
     // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella or a sand sculpture)
@@ -123977,7 +124106,7 @@ const ACW=(function(){
     const clear=x=>{ for(let k=0;k<24;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*25; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
     const XS=[-8200,-6900,-5400,-3900,-600,600,2700,5100,6200].map(clear).filter(x=>x>A.BW_X0+200 && x<A.BW_X1-150);
     let n=0;
-    for(const gx of XS){ const z1=shoreZ(gx)+170;
+    for(const gx of XS){ const z1=shoreZ(gx)+170; W.groinX.push(gx);
       for(let z=A.BW_Z1+10, i=0; z<z1; z+=11, i++){ if(onPier(gx, z)) continue;
         for(const s of [-1,1]){ const q=gx*7+z*3+s, r=7+6*h(q), x=gx+s*(5+4*h(q+1)), y=Math.max(sandY(x,z), -6)+r*0.25;
           rocks.push({x, y, z:z+4*h(q+2), s:r, sy:r*(0.65+0.3*h(q+3)), sz:r*(0.8+0.4*h(q+4)), ry:h(q+5)*6, rx:h(q+6)*0.6, c:PICK_H([0x4a4448,0x55504e,0x3e3a3e,0x5e5854], q), gy:sandY(x,z)}); }
@@ -124589,7 +124718,7 @@ const ACW=(function(){
       return mix(low+0.78*max(0.0,18.85-low)*(0.5-0.5*cos(12.5664*(c-0.045))), low+0.55-1.15*(0.5+0.5*cos(12.5664*(c-b*0.5))), run); }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,296.5), k=acos(clamp((D-149.69)/149.6,-1.0,1.0)); return vec2(atan(-z,-y)-atan(8.8*sin(k),8.5+8.8*cos(k)), k); }
   `;
-  const PPL_VDECL=`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
+  const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying vec2 vGd; varying vec4 vLn; uniform vec3 uWind; uniform float uWet;
   `+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
@@ -124946,7 +125075,7 @@ const ACW=(function(){
     if(lie>0.5){ p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=3.0; }
     p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
-    bp=p+wp0; hn=n;
+    bp=p+wp0; hn=n; if(pose>3.5 && pose<4.5) bp.y+=acwSurf(wp0.x, max(0.0,wp0.z-acwShoreZ(wp0.x))).x;   // (a swimmer goes up and down with the swell: g_surf.js)
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=floor(aPS.y+0.01), fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
@@ -124981,7 +125110,7 @@ const ACW=(function(){
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uFaceId:{value:0}, uFaceMix:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,Y29() ? 1.0 : 0.62)}, uWet:{value:0}, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec2 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -125073,7 +125202,7 @@ const ACW=(function(){
     let dy=0;
     if(a && a.sp>0){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(dl>0.5){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), back=1-sm(a.t1, a.t1+Math.max(1.6,dl/28), W.t), x0=x, z0=z; x+=dx/dl*go*back; z+=dz/dl*go*back;
       if(a.id===15) dy=Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)); } }
-    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; return out; }
+    out.x=x; out.z=z; out.hd=hd; out.y=dy+r.y+(r.pose===2?-16.5:r.pose===4?-27:r.pose===6?-34:r.pose===7?-15.3:0)*r.sc; if(r.pose===4) out.y+=surfY(x,z); return out; }
   // the crowd, placed
   function buildPeople(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
@@ -125327,6 +125456,8 @@ const ACW=(function(){
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const g=groundAt(nx,nz), feet=ny-HOVER_H, was=r.y-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
+      // (skimming the sea: he lifts over a swell that stands up in front of him, and a crest that catches him wets him)
+      if(g<=0 && feet<60 && !B.landing && !I.dive){ const wv=surfY(nx,nz); if(feet<wv+5){ ny=wv+5+HOVER_H; B.vy=Math.max(B.vy,wv>10 ? 26 : 0); if(wv>14 && (!B.sprayT || W.t-B.sprayT>1.2)){ B.sprayT=W.t; burst(nx,wv+2,nz,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash(); } } }
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
       else if(feet<g){
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
@@ -125358,7 +125489,7 @@ const ACW=(function(){
         else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
           r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
-      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0)+(B.fall||0); r.surfY=B.g;
+      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;
@@ -125853,7 +125984,7 @@ const ACW=(function(){
     acSpeech.tick(); acAir.tick(dt);
     const sz=shoreZ(r.x), dShore=Math.hypot(Math.max(0,Math.abs(r.z-sz)-60), Math.max(0,r.y-20)*0.6), surf=clamp(1-dShore/1600,0.05,1);
     const swell=0.55+0.45*Math.pow(0.5+0.5*Math.sin(W.t*0.85),3);
-    A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell, t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
+    A.surf.gn.gain.setTargetAtTime((acAir.on?0.13:0.32)*surf*swell*(0.65+0.13*Math.min(WX.ft,9)), t, 0.2);   // (with the waves of g_air.js over it, this is the roar far out)
     const bw=Math.hypot(Math.max(0,Math.abs(r.z-150)-200), Math.max(0,r.y-40)), crowd=clamp(1-bw/900,0,1)*(1-0.6*W.night);
     A.crowd.gn.gain.setTargetAtTime((acAir.murmur?0.018:0.07)*crowd*acSpeech.duck, t, 0.3);   // (a hiss until the murmur of real voices is ready: g_air.js) A.crowd.f.frequency.setTargetAtTime(700+300*Math.sin(W.t*1.3), t, 0.2);
     A.wind.gn.gain.setTargetAtTime(B.mode==='air' ? 0.012+0.05*clamp((B.v-80)/300,0,1) : 0.004, t, 0.2);
@@ -132396,7 +132527,9 @@ function airBurst(ctx,dest,noise,t,kind,hz,q,peak,rise,fall,pan){
  return g;
 }
 // A wave: the swell gathers, breaks, and the foam hisses back down the sand.
+// (the bigger it is the longer it gathers and the lower it lands: past about six feet it shakes the boards)
 function airWave(ctx,dest,noise,t,size,side){
+ if(size>.8){ const k=size-.8; airBurst(ctx,dest,noise,t+2.05,'lowpass',95,.8,1.5*k,.05,1.1+k,side*.2); airBurst(ctx,dest,noise,t+2.6,'bandpass',420,.5,.4*k,.5,3+2*k,side*.5); }
  airBurst(ctx,dest,noise,t,'lowpass',210,.6,.5*size,2.4,3.2,side*.3);
  airBurst(ctx,dest,noise,t+2.1,'bandpass',760,.55,.34*size,.32,1.7,side*.45);
  airBurst(ctx,dest,noise,t+2.5,'highpass',2900,.5,.085*size,.7,3.6,side*.6);
@@ -132589,7 +132722,7 @@ const acAir=(()=>{
       A.motor={};
       // (the motors of each year: a 1920s four putting along, the 1989 eight's burble, today's tyres and whine; the 1989 motor tram the later hum)
       for(const [k,sd] of [['old',11],['new',12],['v8',13],['ev',14]]){ const x=airMotorOf(24000,k,sd), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[k]=b; }
-      A.waveT=actx.currentTime+1; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
+      SURF.brk=0; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
     }catch(e){ console.warn('acw air',e); A=null; }
   }
   function drop(v){
@@ -132774,10 +132907,10 @@ const acAir=(()=>{
     if(WX.fog>.6){ A.fogT=(A.fogT==null ? 4 : A.fogT)-dt; if(A.fogT<0){ A.fogT=R1(18,30); airFoghorn(actx,A.bus,t+.05,.07,.5); counts.foghorns=(counts.foghorns||0)+1; } } else A.fogT=null;
     // the sea: a wave every few seconds, duller and quieter with distance from the water
     const sea=q=>Math.hypot(Math.max(0,shoreZ(q.x)-q.z-40),Math.max(0,q.y-20)*.6), sz=shoreZ(r.x), dSea=Math.min(sea(r),sea(b)), surf=clamp(1-dSea/1700,0,1);
-    A.sea.gain.setTargetAtTime((.5*surf*surf+.04*surf)*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
+    A.sea.gain.setTargetAtTime((.5*surf*surf+(.04+.012*WX.ft)*surf)*(.8+.045*Math.min(WX.ft,9))*(1+.4*Math.max(0,WX.wind-.62)),t,.4); A.seaLP.frequency.setTargetAtTime(500+9000*surf*surf*surf,t,.4);
     if(A.seaPan.pan) A.seaPan.pan.setTargetAtTime(r.z<sz ? clamp(e[2]*.65,-.65,.65) : 0,t,.4);
-    if(A.waveT<t-2) A.waveT=t+.2;
-    if(surf>.05 && A.waveT<t+1){ airWave(actx,A.sea,A.noise,A.waveT,.5+.5*rnd(),2*rnd()-1); A.waveT+=6+5*rnd(); counts.waves++; }
+    // (each one you hear is one you can see: it is started as a swell comes up to where it will break, g_surf.js)
+    if(SURF.brk>0){ if(surf>.05){ airWave(actx,A.sea,A.noise,t+.03,SURF.brk,1.6*rnd()-.8); counts.waves++; } SURF.brk=0; }
     // gulls, more of them near the water and by day
     A.gullT-=dt;
     if(A.gullT<0){ A.gullT=R1(2.5,9)/(.35+.65*surf)*(1+2*night);
@@ -132851,10 +132984,248 @@ function earTick(dt){
   E.x+=(x-E.x)*k; E.y+=(y-E.y)*k; E.z+=(z-E.z)*k; E.landed=hit; E.ok=true;
   E.far=Math.hypot(E.x-r.x,E.y-r.y,E.z-r.z);
 }
+  // ---------- THE ALMANAC'S DAYS (made by make_almanac.py from NOAA's station, airport and buoy records; do not edit) ----------
+  // each day: its date; the sky, the wind (knots) and the warmth ((F-30)/2) of its 24 hours; the surf at the beach (half feet)
+  // and its period (seconds) for each three hours; the water (F); the high, the low (F) and the rain (inches).
+  const ALMANAC={
+    '1927':{year:1927,first:50,days:[
+      ["07-01","cccccccccccccccccccccccc","777777777779999999777777","ffeedcdfgijklllllkkjigfe","33333333","57776667",76,73,55,0.0],
+      ["07-02","ccccfffffooooooccccccccc","777777777777777999777777","ihhhhghhijjkkkkkkkkjjihh","23344466","66678777",76,71,63,0.0],
+      ["07-03","cccccccccccccccccccccccc","777777777779999999777777","jiihhghijklmnnnnnmmlkjih","55544444","77777777",75,77,63,0.0],
+      ["07-04","cccccccccccccccccccccccc","777777777779999999777777","ihhggfghiklmmnnnmmlkjihg","44545555","77788868",75,76,60,0.0],
+      ["07-05","cccccccccccccccccccccccc","777777777779999999777777","ffeedcdfgijklllllkkjigfe","56798778","87677776",74,73,55,0.0],
+      ["07-06","cccccccpppppcccccccccccc","777777777779999999777777","ihhhggghijkllmmmlllkjiih","88877776","77777777",72,74,62,0.0],
+      ["07-07","oooofffffooooooorroooooo","7777777777777777dd777777","jjjjjijjkklllmmmmlllkkjj","66555555","67777777",75,74,67,0.09],
+      ["07-08","cccccccccccccccccccccccc","777777777779999999777777","iihhgggijklmmnnnmmllkjih","54444444","77777777",76,76,62,0.0],
+      ["07-09","oooofffffooooooroooooooo","777777777777777d77777777","iiiihhhiiijjjjjjjjjjiiii","44444454","78877544",76,69,65,0.02],
+      ["07-10","ooooffffforroooooooooooo","7777777777dd777777777777","iiiiihiijjkkkllllkkkjjii","55455565","45565456",74,72,65,0.09],
+      ["07-11","ccccfffffccooooooooccccc","777777777777777777777777","jjiiiiijjkkklllllkkkkjji","55444445","56666668",73,72,66,0.0],
+      ["07-12","cccccccppppppppccccccccc","777777777779999999777777","kjjjjijjklmmmnnnmmmllkkj","44555444","89997489",75,76,67,0.0],
+      ["07-13","ccccfffffppppppppccccccc","777777777779999999777777","mmmllllmnnoopppppooonnml","45456797","99645566",75,80,72,0.0],
+      ["07-14","cccccccccppppppppccccccc","777777777779999999777777","mmlllllmmnnnooooonnnnmml","76666677","66666aed",76,78,72,0.0],
+      ["07-15","ccccfffffcccppppppppcccc","777777777779999999777777","lllllkllmmmnnnnnnnnmmmll","77777767","cccbbbbb",76,77,71,0.0],
+      ["07-16","ccccfffffcccppppppppcccc","777777777779999999777777","llkkkkkllmmmnnnnnmmmlllk","77789acc","bbaaa767",76,76,70,0.0],
+      ["07-17","ooooooooorrooooooooooooo","777777777dd7777777777777","kjjjjjjjkkllllllllllkkkj","aabaaab9","78877777",74,73,68,0.14],
+      ["07-18","oooooooooooorrrroooooooo","777777777777dddd77777777","jjiiiiijjkkklllllkkkkjji","88877667","88878566",71,72,66,0.32],
+      ["07-19","ooooooooooorrrrssrrroooo","77777777777ddddkkddd7777","iihhhhhiijjjkkkkkjjjjiih","66766555","67777677",71,70,64,2.88],
+      ["07-20","ccccccccpppppccccccccccc","777777777779999999777777","jiiihhhijklmmnnnmmmlkjji","55555556","76677876",71,76,64,0.0],
+      ["07-21","cccccccccpppppcccccccccc","777777777779999999777777","jjiiihijkllmmnnnmmmlkkji","66676667","67778777",73,76,65,0.0],
+      ["07-22","cccccccccccooooooooccccc","777777777777777777777777","jjjjjijjkklllmmmmlllkkjj","66555556","6766569d",74,74,67,0.0],
+      ["07-23","ooooffffforroooooooooooo","7777777777dd777777777777","kjjjjjjjkkllllllllllkkkj","66776766","dhhghhhh",76,73,68,0.17],
+      ["07-24","cccccccccccccccccccccccc","777777777779999999777777","kkjjihiklmoopqqqpponmlkj","66666655","hhhgfefe",77,82,65,0.0],
+      ["07-25","ccccccccccchhhhhhhcccccc","777777777775555555777777","mllkkjklnopqrsssrrqponmk","65555566","eeeeeeea",78,86,68,0.0],
+      ["07-26","ccccccccccccppppppppcccc","777777777779999999777777","lllkkkklmmnooooooonnmmlk","65655565","cab88899",76,79,70,0.0],
+      ["07-27","ccccfffffooooooccccccccc","777777777777777999777777","kkkjjjjkllmnnnnnnnmmllkj","55555555","88888886",76,77,68,0.0],
+      ["07-28","ccccccccccchhhhhhhcccccc","777777777775555555777777","mllkkjklnopqrsssrrqponmk","54554444","45655898",77,86,68,0.0],
+      ["07-29","ccccccccccchhhhhhhcccccc","777777777775555555777777","onmmlllnpqstuuuuutsrqpnm","58777654","75566666",75,91,71,0.0],
+      ["07-30","ccccccccppppppppcccccccc","777777777779999999777777","mlllllllmmnnnnnnnnnnmmml","43333333","65678887",75,77,72,0.0],
+      ["07-31","ccccffffrrrrssrrrooccccc","77777777ddddkkdddbb77777","llkkkjkllmnnnoooonnmmllk","446abab9","64456677",73,78,69,1.59],
+      ["08-01","oooofffffrrrssrooooooooo","777777777dddkkd777777777","jjjiiiijkklllmmmmlllkkji","98878988","76767768",73,74,66,0.76],
+      ["08-02","cccccccccccccccccccccccc","777777777779999999777777","kkjjihiklnopqqqqqpponlkj","88986776","88888998",74,83,65,0.0],
+      ["08-03","ccccccccoooooooocccccccc","777777777777777799777777","gggffffghhiiijjjjiiihhgf","67655444","8a999989",74,68,60,0.0],
+      ["08-04","ccccccccoorrooppcccccccc","77777777bbddbb9999777777","hgggfffghijkklllkkkjihhg","44444555","9999aaa9",75,72,60,0.12],
+      ["08-05","ccccccccccpppppccccccccc","777777777779999999777777","kkjjiiiklmnnoooooonmmlkj","54656666","6498abbb",77,79,66,0.0],
+      ["08-06","ccccccccccccpppppccccccc","777777777779999999777777","jiiihhhijkllmmmmmmllkjii","6677889b","bb88bcce",77,75,64,0.0],
+      ["08-07","cccccccccccpppppcccccccc","777777777779999999777777","lkkkjjjklmmnnoooonnmmlkk","dfgedcad","edeeedde",76,78,68,0.0],
+      ["08-08","oooooooooooooooooooooooo","777777777777777777777777","llllkklllmmmnnnnnmmmmlll","ccca9887","cca8baca",75,76,71,0.0],
+      ["08-09","ccccccoorroohhhhhhcccccc","777777bbddbb555555777777","lkjjihikmnpqrrrrrqponmkj","76676666","aa999998",75,85,65,0.11],
+      ["08-10","cccccccccccccccccccccccc","777777777779999999777777","ggffeeeghijjkkkkkkjiihgf","65668abd","a9845667",74,71,58,0.0],
+      ["08-11","ccccccccccpppppccccccccc","777777777779999999777777","hhhggfghijkkllllllkkjihg","ca999998","78877787",73,73,61,0.0],
+      ["08-12","ccccccccccccpppppccccccc","777777777779999999777777","jiiihhhijkkllmmmlllkkjii","77676666","77776667",73,74,64,0.0],
+      ["08-13","cccccccpppppcccccccccccc","777777777779999999777777","jjjiihijklmmnnnnnnmllkji","77666656","77776777",74,77,65,0.0],
+      ["08-14","ccccffffrrrrooppppppcccc","77777777ddddbb9999777777","lllkkkklmmnnooooonnnmmlk","65655655","77788878",74,78,70,0.24],
+      ["08-15","cccccccccoorrrrooccccccc","777777777bbddddbb9777777","jjiihghjklnnopppoonmlkji","55555566","78877777",75,80,63,0.38],
+      ["08-16","cccccccccbbbbbbbbbcccccc","777777777fffffffff777777","hggffefgijklmnnnmmlkjigf","56555555","77787777",76,76,58,0.0],
+      ["08-17","cccccccppppppppccccccccc","777777777779999999777777","jjjiiiijkklllmmmmlllkkji","55556666","87788888",76,74,66,0.0],
+      ["08-18","ccccccccoorrrroocccccccc","77777777bbddddbb99777777","hhgggfghijjkklllkkkjiihg","6677788a","88875556",75,72,61,0.48],
+      ["08-19","ccccccooroobbbbbbbcccccc","777777bbdbbfffffff777777","gggffffghhiiijjjjiiihhgf","a9998887","67777787",74,68,60,0.04],
+      ["08-20","cccccccccppppppppccccccc","777777777779999999777777","hhhgggghiijjjkkkkjjjiihg","76676666","77785555",74,70,62,0.0],
+      ["08-21","cccccccooooooooccccccccc","777777777777777999777777","hhhhhghhiijjkkkkkjjjiihh","87667776","a9655776",74,70,63,0.0],
+      ["08-22","ccccfffffcooroopppppcccc","7777777777bbdbb999777777","jiiiihiijkklllllllkkkjii","ededdede","87878aad",76,73,65,0.01],
+      ["08-23","oooooooooooooooorrrroooo","7777777777777777dddd7777","llkkkkkllmmmnnnnnmmmlllk","ddccbcbc","bcdecdbg",75,76,70,0.27],
+      ["08-24","cccccccccbbbbbbbbbcccccc","777777777fffffffff777777","hggfeeegiklmnooonnmljihf","efhonqqo","gfee89aa",75,78,57,0.0],
+      ["08-25","cccccccccccccccccccccccc","777777777779999999777777","eeddcbcefgiijkkkjjihgfed","ghggfeee","eeeedded",74,70,53,0.0],
+      ["08-26","ccccccoorrrrssrrrooccccc","777777bbddddkkdddbb77777","feeedddefghhiiiiiihhgfee","dddcbcba","ddddddcb",75,67,56,2.43],
+      ["08-27","oooooooooorrrroooooooooo","7777777777dddd7777777777","dddddcddeeffgggggfffeedd","9aa97766","cccccba9",75,62,55,0.48],
+      ["08-28","cccccccppbbbbboorooccccc","777777777fffffbbdbb77777","gggffffghiijjjjjjjiihhgf","54444444","9abaa944",75,69,60,0.02],
+      ["08-29","cccccccpppppcccccccccccc","777777777779999999777777","iihhhghhijkkkllllkkjjiih","44344567","b9474445",74,72,63,0.0],
+      ["08-30","ccccccccccccpppppccccccc","777777777779999999777777","jiiihhhijkllmmmmmmllkjii","88876654","66666666",76,75,64,0.0],
+      ["08-31","cccccccooooooooccccccccc","777777777777777999777777","kkkkkjkkllmmmnnnnmmmllkk","54554554","84444aaa",75,76,69,0.0]]},
+    '1929':{year:1929,first:0,days:[
+      ["10-29","oooooooooooooooooooooooo","777777777777777777777777","99988889999aaaaaaa999998","aa9aa999","ccbceccc",61,50,47,0.0],
+      ["10-30","ooooooooorrrrooooooooooo","777777777dddd77777777777","aaaa999aabbbcccccbbbbaaa","99a99999","cccc9a88",61,54,49,0.53],
+      ["10-31","cccccccccoooooorrrrooccc","777777777777777ddddbb777","dddccccdeeffgggggfffeedc","9abbdfhh","8889aaab",61,62,54,0.45],
+      ["11-01","cccccccccccooooooooccccc","777777777777777777777777","ffeeeeeffgghhhhhhhhggffe","gfcdba87","bbaa9999",60,65,58,0.0],
+      ["11-02","oooooooooooooooooooooooo","777777777777777777777777","gfffffffgghhhhhhhhhhgggf","88887666","a9888888",60,65,60,0.0],
+      ["11-03","cccccccooooooorrrroocccc","77777777777777ddddbb7777","eeeddddeffggghhhhgggffed","777777a9","87755466",59,64,56,0.4],
+      ["11-04","cccccccoorrrrrrooccccccc","7777777bbddddddbba777777","99887779abcddeeeddccba98","76999987","54ccdeee",59,58,44,0.91]]},
+    '1989':{year:1989,first:34,days:[
+      ["07-01","cccccccccccccccccccccccc","3300003045347989aa9aa865","eededcdfilnoopppoonnlkjh","33333333","57776667",76,80,54,0],
+      ["07-02","ccccccccccccccccccccpppp","544553407a9675accabc9866","hgggfffgkmoprrsrsrpomlkk","23344466","66678777",76,86,60,0],
+      ["07-03","pppppppppppppooohpppoooo","66666436669679dd97896755","iiiiihhjlnprrsrqsrqpnlll","55544444","77777777",75,86,64,0],
+      ["07-04","oooooppppooooooorrrooopp","45544435666a8a79a9778766","lkkkkiiklnoppqponmmmmlkk","44545555","77788868",75,82,66,0],
+      ["07-05","pppprrrroorrroooooooooro","66765775baccb9c9beacaa89","klllllllmmmnnooooonnnnmm","56798778","87677776",74,79,70,0],
+      ["07-06","rrooooorrrrrroooooopppor","a7565555565543566a776679","mmmmllllmnnmmmnnnnoonnmm","88877776","77777777",72,78,73,0],
+      ["07-07","osrpppfffppchhhhhhhbcccc","6e75785678978aaabdad6666","mlkjkklllnoqssutttstrpnn","66555555","67777777",75,90,69,0],
+      ["07-08","ccspppppcccppppppccccccc","867355546aa999cb9bc85656","nmmkjiijlnopqqrqpqqpmjhg","54444444","77777777",76,84,62,0],
+      ["07-09","cccccccccccccccbbppppppp","77334432039cbbcdeaca8a98","fffeeddgknopqqrrrrrqpooo","44444454","78877544",76,85,57,0],
+      ["07-10","pccccccccccchhhhhhhbbbbb","78874569aacbdefhiiedeeee","nmlllkklnoqrsttuuuttssrr","55455565","45565456",74,90,70,0],
+      ["07-11","pppppppppcchhhhhhhhccccc","cacb65479aaa89dcedc86658","qrqqonnopqrsstuuuutsqnlm","55444445","56666668",73,91,73,0],
+      ["07-12","cccpppppppppppspooooooop","aa5344867788556667565544","mmkkkhgijlnnooppolllklkk","44555444","89997489",75,80,63,0],
+      ["07-13","ooooooorroorrrrrrooooroo","5630457989877a9866765556","jjjjjjjjiiihghhhiiiiiiih","45456797","99645566",75,69,63,0],
+      ["07-14","oooooopppppccpppppppppcc","767686536889899aab778754","hhhhggghijlnnppqpppnmljh","76666677","66666aed",76,82,63,0],
+      ["07-15","ccccccccccccpppppppppppp","65457558857846448aac8866","gfffeffgilnoppprononmkij","77777767","cccbbbbb",76,84,59,0],
+      ["07-16","ppppppooorrrrrrrrrrrrroo","536565667689aae6bcceecgf","jiiiiikkllmllkkjjiiiihhi","77789acc","bbaaa767",76,74,65,0],
+      ["07-17","ooooooooooooooppoopccppp","hcccfcaaaaa9886438888666","ihhhhhhhghijklmnnllljjhi","aabaaab9","78877777",74,76,63,0],
+      ["07-18","ppppppcccppppppppppppccc","5454665448aaa89aabb95644","hgffeeefikllmmmmmmlljhhg","88877667","88878566",71,75,58,0],
+      ["07-19","pccccfffpccccccccccppppc","445444400545a6aa8bccba78","ffedddddhklnnoopoonmkkkk","66766555","67777677",71,80,56,0],
+      ["07-20","pppppppoooooppprppbbppsp","865555569bb9ccccccdda784","kkkkkkklmmnnppooppponmmm","55555556","76677876",71,81,70,0],
+      ["07-21","ppppffoooooooooooooooooo","46404579876887aabc88a985","klkkllkjjkklmoonmmlkkkkk","66676667","67778777",73,79,69,0],
+      ["07-22","oorrrrrrffooopppppsspppp","05775543343377889ba88330","kkkkkkkklmpqprrqrrqppoml","66555556","6766569d",74,84,70,0],
+      ["07-23","ppppppppppphhhhhpppppppp","04634003597878a8b8877544","lmmllkllnqrsttuurqqqomlm","66776766","dhhghhhh",76,91,71,0],
+      ["07-24","ppppppfffccchhhhhccccccc","333245545433543689866433","kljjijjjloqrsttssrqpomkj","66666655","hhhgfefe",77,89,67,0],
+      ["07-25","pcccccccccchhhhhhcooooop","000300003566775aaaba9898","iihhghghmoqsttttsrppoonn","65555566","eeeeeeea",78,89,62,0],
+      ["07-26","ppppppcccccchhhhhhpspppp","8666567778555438d9cb8878","nmmllllmnoqrtuutssqponmm","65655565","cab88899",76,91,73,0],
+      ["07-27","pppppcccopcchhhhhhhcpppp","8766543569678a8a9dda9888","mmlllkklmoqrsstuutsrppoo","55555555","88888886",76,90,71,0],
+      ["07-28","pporoooppccchhhhhhhpppcc","98a667987cca9c87cdcc87b9","ooomllllmopqssstttsqolml","54554444","45655898",77,89,72,0],
+      ["07-29","bcccccccccccccccccccpppp","d98b8877ba6958675a986530","kihgfedfhkmnoppponnmkhhg","58777654","75566666",75,81,57,0],
+      ["07-30","pcccccpppppppppooroooooo","003450005664559999986454","eefggeeghlnopqpnnmmmlkjk","43333333","65678887",75,82,58,0],
+      ["07-31","rrrrrrrrrrroorroooopppcc","576676557a8a8576b9b96656","jljijhhhhiikjjjjkkkkjihh","446abab9","64456677",73,72,64,0],
+      ["08-01","cpoopppppoooroobppppppcc","769a98aa9768588dccaa7654","ghhhihhiikllkmmmmllkjhgf","98878988","76767768",73,73,67,0.0],
+      ["08-02","cppppppppppppccppppppppo","465557000535306abcb86668","fffgggggjkmnopqpopomlkjj","88986776","88888998",74,78,66,0.0],
+      ["08-03","poooopcccccccchhhhhpcccc","888aa8a98a8a7b8885685666","ijjkkjjklmnpqrstsssrqonn","67655444","8a999989",74,89,71,0.01],
+      ["08-04","ccppppffpppphhhhhhhccccc","65668565988aa8aacdb9878a","mmlllkkknoqrttuuuutsrqqp","44444555","9999aaa9",75,89,74,0.0],
+      ["08-05","ppppppppppphhhhhhhhccccc","987a88a7b8aaa788a7878778","ppppoooooprssttuuuutrpon","54656666","6498abbb",77,92,78,0.0],
+      ["08-06","cpppppppppphhhhhpppppppp","86406034868a8cccc66aa887","nnmmmmmnopqstuturrsrpoon","6677889b","bb88bcce",77,86,78,0.0],
+      ["08-07","pccppppfoooooooorrrroooo","86535644446666999a8c8888","nnnnnnmnnoopppnnlkiiiihh","dfgedcad","edeeedde",76,80,67,0.11],
+      ["08-08","opccccccccccccccccpppppc","9aa888768baaccac9ba88797","ihfeddbcfgikklmmmmkjigge","ccca9887","cca8baca",75,76,58,0.0],
+      ["08-09","cccccccccccccccppppppppp","676656546a86664867876543","dcbbbcbcdhklmmnmmllkigff","76676666","aa999998",75,73,60,0.0],
+      ["08-10","ppppppppppooooooooorrrrr","43344466877b9ca9aabaaacb","edeeffefgjklkkkjkkjhhhii","65668abd","a9845667",74,72,67,0.23],
+      ["08-11","rrrrrrrrrrrrooorrrrrrrrr","acbcab8aaccb866567665568","ijjjjjjijjijjjkkjjjjjjjj","ca999998","78877787",73,73,69,2.31],
+      ["08-12","ooooooppoooorrrrooooooor","76665666a8797658a8765555","jjjjjkkllmnnmllmmmmmllll","77676666","77776667",73,75,72,0.9],
+      ["08-13","ooooooooorrrrpppppcccccc","44644544878a8abdba988665","lkkklkkkmmnomoqqqqponmml","77666656","77776777",74,79,73,0.02],
+      ["08-14","ccccpppffooooorrrpppppoo","344564334034887658686055","llllkkjklmnoonnooonnmlll","65655655","77788878",74,80,73,0.01],
+      ["08-15","oooofffffoorrrrroooosspo","505534000325640336670440","llmmmllllmnnlnmnooonmlll","55555566","78877777",75,79,73,0.0],
+      ["08-16","pffffffffopppppppppppppp","30433345675888ba9abbaa77","kkjkjkkllmopqrprrrqpnmll","56555555","77787777",76,81,71,0.0],
+      ["08-17","ppppppfffooooopppppppppp","4455000457aa677a85855304","lkklkkkkklmopqrqnnonmkii","55556666","87788888",76,80,72,0.0],
+      ["08-18","pppoooooooooorrrrrrrrrro","44456966769baaab8baa9beb","hhiiihiijjklmmllkkkkkkll","6677788a","88875556",75,75,69,0.11],
+      ["08-19","rrrrrrrrrroppppooooppppp","d9aacddccbca87caaca94544","llllllllmmnooooonnnmlkkk","a9998887","67777787",74,77,72,0.04],
+      ["08-20","poooppffffppppbbbpppppoo","300000066abbdcdddb977788","jiiihhikkmnopqrrrrqoonnn","76676666","77785555",74,83,72,0.0],
+      ["08-21","pppppproppboorrppppppppp","a8989abe8cedbbdcbdcaa9aa","mmmnnnnnmopnnnmnpqponnnn","87667776","a9655776",74,81,76,0.13],
+      ["08-22","pcccccccppppcccccccccppo","9a98876689799ac9bba87887","nmmllkjjkmnpqqrrrrqpnmmm","66665656","66788877",75,86,72,0.0],
+      ["08-23","ooopppppppppchhhhhhppppp","699678789acbbcbdd9955686","mmmlmlllmnpprststssrpnom","55555454","78878677",76,88,75,0.0],
+      ["08-24","pppppppppccccccccccccccp","6988867887a988a898845545","mllkjiihilmnopoonnnmkjih","45666655","65455566",75,77,68,0.0],
+      ["08-25","ppppppcccccccccccccccccc","4555888779cbcbb8aa655303","gffeeedehjkmlllllkkjgfed","55656666","66a45666",75,71,63,0.0],
+      ["08-26","ccccccccccccccppppppcccc","004003000778686888877600","ceccbbbccikmnopooqonljig","78777665","8ccccccc",75,80,63,0.0],
+      ["08-27","cccooopccccppppppppppppp","000343476766768989a97444","gggghhgghklnnonmmllliiii","55544455","ccccbccc",76,75,69,0.0],
+      ["08-28","pooooopppppppppprppppppp","35000040458308abcbba6555","iiiiihihkmnpqpqqpoonnmmm","54444444","9abaa944",75,79,72,0.0],
+      ["08-29","pooooooooooooooooppspppo","67699355887b8799accab899","mmmlkkllmnnopppppponmmmm","44344567","b9474445",74,78,72,0.29],
+      ["08-30","osoooooffrrchhhhhhhccccc","779997837a89aca8dfd98699","mmmnmmmmnmnqsstrsssqolll","88876654","66666666",76,87,73,0.01],
+      ["08-31","cccccccccccccccccccccccc","777676346aa7956577766666","jhhhgffdhkmnoopqqqpnnnnn","54554554","84444aaa",75,82,67,0.0]]},
+    'now':{year:2026,first:31,days:[
+      ["07-01","cccccccccchhhhhhhhhcccco","77865687cba64acb9b885565","mlllllmnqrsuvvuuuusqpooo","56666788","44444555",72,78,72,0.0],
+      ["07-02","cccccccccchhhhhhhhhbcccc","46956445565598888cad7747","onmmmmnpsvxyzzyyzzyvtrqr","87766666","65555555",72,83,71,0.0],
+      ["07-03","cccccccccchhhhhhhhhccccc","7665634666aa7748dcb85940","rrqqppqtvxyzzzzzzzzywusq","65544455","55555574",74,99,75,0.0],
+      ["07-04","cccccccccchhhhhhhhhccbrc","4400434036a796ca37db8ni8","qqpnooqtvwyzzzzzzzywtsoo","54444456","67799ba7",74,97,78,0.0],
+      ["07-05","ccccccccccchhhhhhbbcoooo","964556566655639bcddab999","nnnmmmnnoopstuvvtrponnnn","65544544","49babd64",73,83,71,0.0],
+      ["07-06","ocporcoorooropssorcooooo","983ab986645345507566445b","nmmmmmmnnoooprpononnmmlk","44577899","44455677",74,79,71,0.1],
+      ["07-07","ooooooooooooooooooooooop","655768788665477536664566","kjjjjiiiijjlnnnnnmmlllkk","cbba9887","77777666",73,73,69,0.0],
+      ["07-08","ooooooooooopppoccccccccc","644674699443008a87a95443","kjjjjjjklmoooqpqpoomllkk","77777766","65666776",73,74,67,0.0],
+      ["07-09","ccccccccccpprccccccrrrco","453345676a798cadabb39843","kkkjjklnoqrqorqppoonnnmm","77666666","88888999",72,77,72,0.15],
+      ["07-10","ccoooocccchhhhhhhhhccccc","336656876599acbf97964304","mllllllmoqsuuvutsssrqpoo","65555556","79999887",74,88,74,0.0],
+      ["07-11","cccccccccccccsscooopcccc","440000350000000096875554","nnmllmmnoooooooollmlllll","65655666","77887556",75,81,73,0.09],
+      ["07-12","pppccccccccccccccccccccc","445555568998aaaaaaaaaa40","kkkkkkkklmnqpppppppppphg","55565565","55555566",75,77,73,0.0],
+      ["07-13","cccccccccccccccccccccccc","600000444444449999976666","mffffdggggggggqqqqpmmlll","55566566","66688799",76,77,72,0.0],
+      ["07-14","cccccccccccchhhhhhhbbbbb","6666633388aadddddddddddd","mmmmmhhhmmqqssssssssssss","65566787","75576455",75,82,71,0.0],
+      ["07-15","ccccccccccccchhhhhhccccc","6666baaaaaaaaacdbe865a53","mmmmllmmmmmmmyyyxwwvusqo","77765554","55555555",75,96,76,0.0],
+      ["07-16","cccccccccccooohhhhhccccc","000000000009899999999999","onmmlllnprrruuuuuuuuuuuu","45545676","7c95cg98",76,91,77,0.0],
+      ["07-17","cccccooooooooooooccccccc","666664003854456433344444","mmmmmikkknooqrrrrrrppppp","55566555","ffffffee",76,82,75,0.0],
+      ["07-18","ccccccpooooooooooosccccc","6666666338fgfceecbbbbbbb","mmmmmmilloppqqqqtttttttt","5666777a","eeee8556",76,80,74,0.16],
+      ["07-19","cccccccccccccccccccccccc","66669c889aaaa88c67756666","mmmmllkklmmmpqqrrppommmm","87778877","66667888",76,83,72,0.0],
+      ["07-20","cccccccccccccccccccccccc","66660400330000adbcbbb666","mmmmgeffhkmmmmqqqpooommm","77765545","88877887",76,78,68,0.0],
+      ["07-21","ccccccoooooobbbbbppccccc","66666666ddhhhhiieacc9999","mmmmmmmmooppppppqqppllll","55677999","54455666",75,80,71,0.72],
+      ["07-22","cccrrccccccccchhhhhcpoop","666999999999999bbbbbbbbb","mmmlllllllllllttttsrqqpn","cabdcccb","67788998",75,87,71,0.18],
+      ["07-23","oorcccccccccppcccccccccc","66666669aaa4487986673300","nmjihhhjkmnoonoonmmljhgg","aaa98776","88987778",75,75,66,0.13],
+      ["07-24","cccccccccccccccccccccccc","00000003788cb9a9b6640000","fefeeefjlnooppponnmkjiih","66555566","77678886",75,74,66,0.0],
+      ["07-25","cccccccccccccccccccccccc","00004035769cbdaaab846400","ghgggfggkmnoooonnmmkiiig","66678887","55776666",75,73,66,0.0],
+      ["07-26","cccccccccccccccccccccccc","004440046857087a96654430","gffeddehlmopppppoonmllkk","77887766","77766667",75,75,64,0.0],
+      ["07-27","ccccccccppccccccppppcccc","440044364455aaaacb564335","kkjijjjlmmqqrqqqpoponnmm","66655656","77667644",75,77,70,0.0],
+      ["07-28","ccccccccccccbbbbrbbbrrrc","4656446678abghefchedd444","lllllllmooqpqpponooonkjj","56556789","45545556",75,78,69,0.21],
+      ["07-29","oooooooocccppbbchbcccccc","6b896678bbaccddceebb8887","jjjjkkkkmoppqqrrsrqonmll","99876666","66666666",75,84,69,0.0],
+      ["07-30","pppoccccbooooooooorrrppp","88566688edhedabaa4703433","lkkkkjjlnnnnoppppmmllkll","56666776","45578888",75,79,70,0.0],
+      ["07-31","cooooooooopccccccccccccc","000300030000079889976454","kjkjjjklmnprrrrrrqponnmm","66666677","99889999",76,79,70,0.0],
+      ["08-01","cccccccccccohccccccccccc","40300004355a68bb9c9a7798","mllkjklnprrqsrrqqpoooooo","76655566","99888887",76,80,74,0.0],
+      ["08-02","ccccccccccbbbcccppppoooo","8666658979ddeaabab9a8dbc","onnnnnnooprrrrrrqppppppp","55666556","55777545",77,79,77,0.15],
+      ["08-03","ooooopcrrrroopchsccccccc","efedc7ab8aa76ac664653308","ooooooonnmnoppqsmnonnmml","9cffedca","67899988",76,79,74,0.78],
+      ["08-04","cccccccccccccccccccccccc","554000347b9b867599863440","lkjjiiilnoppqqqqqpommlll","99988777","88877777",76,77,72,0.0],
+      ["08-05","ccccoooopppprpcccccccccc","33404543688a7ca8aacaba66","lklllmmnpqqpoprrsrqpppoo","76655566","77776775",77,80,74,0.07],
+      ["08-06","cccccccccchhhhhhhhhccccc","6554344899c89bbab7864443","oooonnnprsttuuttttsrqppp","66666777","55555555",77,82,76,0.0],
+      ["08-07","cccccccccchhhhhhhhhccccc","4666434556768cbc86674400","ooooonoqrstuvuuuussrqpoo","76655556","55555545",77,83,77,0.0],
+      ["08-08","cccccccccchhhhhccccccccc","30303346673866c379984440","onnnnnnpprtuuuvnqrrpoonn","76667877","66668776",78,85,73,0.15],
+      ["08-09","cccccccccccchhhhhhhccccc","0055555555887bbee9660000","llmmmmmmmmrrtuuuuuttnmmm","67766666","66667666",78,90,77,0.0],
+      ["08-10","cccccccccccchhhhhhhccccc","6666666660007778888888cc","mmmmmmmmmqqqtuuuuuuummll","54444444","66555543",79,87,73,0.02],
+      ["08-11","cccccccccccccccccccccccc","666666666666999999999999","mmmmmmmllllqpppppppppppp","55543444","44444555",78,84,72,0.0],
+      ["08-12","cccccccccccccccccccccccc","666666666666666666666666","mmmmmmmmmmmmmmmmmmmmmmmm","44344444","55378ddd",78,81,74,0.0],
+      ["08-13","cccccccccccbbbbhhhcccccc","66663355555zzzz99a977776","mmmklllllllrrrrstsrqqonm","44455555","8348bccc",78,86,74,0.0],
+      ["08-14","cccccccccccccccccccccccc","666666666666688799566x00","mmmmmmmmoorrrrrqqqonnmkj","55555445","ccccbbbb",78,82,76,0.0],
+      ["08-15","cccccccccppccccccccccccc","6666666697886aaaaaaaaaaa","mmmmmmmmmnppqqqqqqqqqqqq","54554445","bb64458b",78,78,72,0.0],
+      ["08-16","cccccccccbbccooooccccccc","666666600ddcccccaaaaaaaa","mmmmmmmkkoooqooooooollll","44444567","ba874445",78,79,75,0.01],
+      ["08-17","croccorpooooppcccccccccc","6d777664765aaaa454443306","mlllllllnmooqqqsrsqqnnnm","8ab87555","56666666",77,86,75,0.35],
+      ["08-18","cccccccccccpppcccccccccc","66666666555839cccccccccc","mmmmmmmmnnnprqqqqqqqqqqq","55555555","66667877",78,80,76,0.01],
+      ["08-19","cccccffcccccccccchhccccc","66666055555555555bbbbbbb","mmmmmllllllllllllttttttt","55555555","7799a999",79,87,75,0.0],
+      ["08-20","cccccccccccccccrsrrssrrr","666000000357aaa777766666","mmmjjjilopqrsqqoooonnnnn","55545546","99988845",79,82,68,0.46],
+      ["08-21","rrrrrrrrrrrrrrrpppcccccc","666666666666666399653330","mmmmmmmmmmmmmmmppnllkkjj","ba9a9999","66666777",77,77,66,0.0],
+      ["08-22","ccccccrrrooppppppcoooooo","666666455444435766455557","mmmmmmjjjklllllmmmlkkkkk","98776666","7766667a",77,75,71,0.07],
+      ["08-23","cpprrrrrcccppccccccccccc","655777777559aacdcb887770","mllkkkkkkmmopppqqpoollli","67766767","accadd69",77,82,71,0.74],
+      ["08-24","cccccccccccccccccccccccc","630300003466b8daa7744444","mhhhghffllppqqqqqpplljjj","76666666","9898aa8a",76,81,70,0.0],
+      ["08-25","cccccccccccccbppppcccccc","66666660497cbdc778888888","mmmmmmmfkllmoonnnnnnnnnn","55665445","758b9aaa",74,78,68,0.0],
+      ["08-26","cccccccccccccccccccccccc","600000003004488888888888","mgggggghkmmoonnnnnnnnnnn","53444455","a3798899",74,79,68,0.0],
+      ["08-27","cccccccccccbbbbccccccccc","66666666dbcddddc88b77766","mmmmmmmmooppppprllnnnnll","65855576","c7c444a9",74,81,77,0.0],
+      ["08-28","ccccccccccccsoopcccccccc","666660000000083444330005","mmmmmllllllllkjmmnnlllkj","67776766","98877888",74,80,69,1.06],
+      ["08-29","cccccccccccccccccccccccc","666666666766664884405000","mmmmmmmghjkknmonnmmjhhgf","67766655","86556778",74,74,66,0.0],
+      ["08-30","cccccccccccccccccccccccc","66666666689aa8abbaa88777","mmmmmmmmknopqqrrroonmmmm","54454566","88885445",74,78,70,0.0],
+      ["08-31","ccccppfppccccccccccccccc","777700004475559655455444","llllkkjjklnoooonnnlllkkk","65454444","55587888",74,77,71,0.53]]}};
+  // ---------- THE ALMANAC: real days ----------
+  // Each year keeps a calendar of days that were (g_almanacdata.js, from the records of the government's station, airport and
+  // buoys: make_almanac.py says what was measured and what had to be worked out). A day here follows a day there: its warmth
+  // and rain, its sky by the hour, and the surf. So the birds can be on the sand for the 24th of August 1927, when a great
+  // hurricane went by out at sea, or the 7th of August 1989, when another sent its long swells in under a fair sky.
+  // Days pass only in the year the birds are in; the others wait where they were left (kept in the browser).
+  const CAL={ era:null, i:0, h:null, shown:-1, now:{F:72,kt:7,ft:2.5,T:7,water:72,sky:'c'} };
+  const CAL_GALE={'1927':['08-22','08-26'], '1989':['08-05','08-09']};   // (while a hurricane is out at sea: HURDAT2, AL011927 and AL051989)
+  const CAL_SKY={c:'clear', p:'partly', b:'breezy', o:'overcast', f:'fog', r:'rain', s:'storm', h:'heat'};
+  const calB=(s,i)=>parseInt(s[i],36);
+  function calSaved(){ try{ return JSON.parse(localStorage.getItem('acw_days')||'{}')||{}; }catch(_){ return {}; } }
+  function calSave(){ const d=calSaved(); d[CAL.era]=CAL.day[0]; try{ localStorage.setItem('acw_days', JSON.stringify(d)); }catch(_){} }
+  const calDay=()=>CAL.day;
+  function calSet(i){ const A=ALMANAC[CAL.era]; CAL.i=((i%A.days.length)+A.days.length)%A.days.length; CAL.day=A.days[CAL.i]; }
+  function calEnter(){ const A=ALMANAC[W.era]||ALMANAC['1927'], was=calSaved()[W.era]; CAL.era=W.era; CAL.h=null; CAL.shown=-1;
+    const i=was ? A.days.findIndex(d=>d[0]===was) : -1; calSet(i>=0 ? i : A.first); }
+  const CAL_DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], CAL_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function calDate(){ const [m,d]=CAL.day[0].split('-').map(Number), y=ALMANAC[CAL.era].year; return {y, m, d, dow:new Date(Date.UTC(y,m-1,d)).getUTCDay()}; }
+  function calName(short){ const D=calDate(); return short ? CAL_MON[D.m-1].slice(0,3)+' '+D.d : CAL_DOW[D.dow]+', '+CAL_MON[D.m-1]+' '+D.d+(TODAY() ? '' : ', '+D.y); }
+  const surfWord=ft=>ft<1.5 ? 'flat' : ft<3 ? 'small surf' : ft<4.75 ? 'good surf' : ft<7.5 ? 'heavy surf' : 'storm surf';
+  const surfFt=ft=>ft<1 ? 'ankle high' : Math.round(ft)+' ft';
+  // what it is like at this hour of this day
+  function calAt(h){ const D=CAL.day, N=CAL.now, i=Math.floor(h)%24, j=(i+1)%24, f=h-Math.floor(h);
+    N.sky=D[1][i]; N.kt=lerp(calB(D[2],i), calB(D[2],j), f); N.F=30+2*lerp(calB(D[3],i), calB(D[3],j), f);
+    // (the surf is kept for each three hours, and runs on into the next day's)
+    const q=h/3-0.5, a=Math.floor(q), g=q-a, A=ALMANAC[CAL.era].days, at=(k,c)=>{ const E=k<0 ? A[Math.max(0,CAL.i-1)] : k>7 ? A[Math.min(A.length-1,CAL.i+1)] : D; return calB(E[c],(k+8)%8); };
+    N.ft=0.5*lerp(at(a,4), at(a+1,4), g); N.T=lerp(at(a,5), at(a+1,5), g); N.water=D[6];
+    const G=CAL_GALE[CAL.era]; N.gale=!!G && D[0]>=G[0] && D[0]<=G[1]; return N; }
+  // the card at the start of a day: what the record says of it
+  function calCard(){ const D=CAL.day, F=ERA_F(D); return ['★ '+calName(), F]; }
+  function ERA_F(D){ let hi=0; for(let k=0;k<8;k++) hi=Math.max(hi, calB(D[4],k)/2); const G=CAL_GALE[CAL.era], gale=G && D[0]>=G[0] && D[0]<=G[1];
+    return 'High '+D[7]+'°, low '+D[8]+'°'+(D[9]>=0.01 ? ', '+D[9].toFixed(2)+' inches of rain' : ', dry')+'. The sea '+D[6]+'°, '+surfWord(hi)+(hi>=1 ? ' to '+Math.round(hi)+' feet' : '')+'.'+(gale ? ' A hurricane is out at sea.' : ''); }
+  function calTick(){ if(CAL.era!==W.era) calEnter(); const h=W.hour;
+    if(CAL.h!=null && h<CAL.h-12){ calSet(CAL.i+1); calSave(); }
+    if(CAL.h!=null && CAL.shown!==CAL.i && h>=6 && h<12 && W.on && !W.cover && !IN.room && !IN.ph && !GATE.ph && !(W.don && W.don.talk)){ CAL.shown=CAL.i; if(CAL.h<6.5) toast(...calCard()); }
+    if(CAL.h==null && h>=6) CAL.shown=CAL.i;
+    CAL.h=h; return calAt(h); }
   // ---------- THE WEATHER ----------
   // More than fair days. The sea breeze stiffens; a grey lid of cloud comes over; fog comes in off the water; it rains; a
   // storm blows up with thunder; a heat settles that makes the far end of the boards shimmer; and in the autumn of 1929 it
-  // is cold. It turns by itself, a couple of minutes to each, differently in each year and at each hour of the day.
+  // is cold. It is the weather of real days, hour by hour (g_almanac.js), and so is the surf that comes with it (g_surf.js).
   // Almost nothing new is drawn for it. What it moves was already there: the sky's own colours, the haze, the two lights,
   // the wind in the clothes and the flags (uWind), the sounds of the air (g_air.js) and what people find to say to each
   // other (g_scene.js reads WX.tags). The rain itself is one drawing of thin lines that stays round the camera.
@@ -132862,31 +133233,26 @@ function earTick(dt){
     clear:   {wind:0.62, gray:0,    fog:0,    rain:0, heat:0, dark:0, name:'',         say:'The sky clears.'},
     breezy:  {wind:1.3,  gray:0.12, fog:0,    rain:0, heat:0, dark:0, name:'windy',    say:'The wind gets up.'},
     overcast:{wind:0.8,  gray:0.8,  fog:0.12, rain:0, heat:0, dark:0.5, name:'overcast', say:'Cloud comes over.'},
+    partly:  {wind:0.8,  gray:0.26, fog:0,    rain:0, heat:0, dark:0.1, name:'', say:''},
     fog:     {wind:0.28, gray:0.6,  fog:1,    rain:0, heat:0, dark:0.1, name:'sea fog',  say:'Fog comes in off the water.'},
     rain:    {wind:1.0,  gray:1,    fog:0.4,  rain:0.8, heat:0, dark:0.55, name:'rain',   say:'It starts to rain.'},
     storm:   {wind:1.55, gray:1,    fog:0.5,  rain:1, heat:0, dark:1, name:'storm',    say:'A storm blows up.'},
     heat:    {wind:0.3,  gray:0,    fog:0.07, rain:0, heat:1, dark:0, name:'hot',      say:'The heat settles in.'} };
-  // how often each comes, by the year: the summers of 1927, 1989 and today; the last week of October 1929
-  const WX_ODDS={ '1927':{clear:5,breezy:2,overcast:1.2,fog:1,rain:1,storm:0.6,heat:1.5}, '1929':{overcast:4,breezy:3,rain:2,fog:1.5,clear:1.5,storm:0.4},
-    '1989':{clear:4,heat:2,breezy:1.5,overcast:1.5,rain:1,storm:0.7,fog:0.8}, 'now':{clear:4,breezy:2,overcast:1.5,rain:1.2,storm:0.7,fog:1,heat:1} };
-  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, tags:['clr','dry'], t:60, n:0, era:null, hold:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
+  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, F:72, ft:2.5, T:7, tags:['clr','dry'], sea:['roll'], n:0, era:null, hold:null, holdFt:null, holdT:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
     // (for the tests, and for anything that wants a certain sky: hold one kind, or let it turn again)
     set(kind){ WX.hold=WX_KINDS[kind] ? kind : null; if(WX.hold){ WX.kind=WX.hold; WX.name=WX_KINDS[kind].name; } } };
-  // what comes next: never the same again; fog likes the early morning and the night; the heat is a thing of the middle of the day
-  function wxNext(){ const odds=WX_ODDS[W.era]||WX_ODDS['1927'], h=W.hour, w={};
-    for(const k in odds){ if(k===WX.kind) continue;
-      w[k]=odds[k]*(k==='fog' ? (h<9 || h>=20 ? 2.5 : h>11 && h<17 ? 0.4 : 1) : k==='heat' ? (h>10.5 && h<17.5 ? 1 : 0) : 1)*((k==='storm' && WX.kind==='clear') || (k==='clear' && WX.kind==='storm') ? 0.3 : 1); }
-    let t=0; for(const k in w) t+=w[k]; let v=Math.random()*t; for(const k in w){ v-=w[k]; if(v<=0) return k; } return 'clear'; }
-  function wxTick(dt){ const X=WX;
-    if(X.era!==W.era){ X.era=W.era; X.kind=X.hold || (Y29() ? 'breezy' : 'clear'); X.t=45+30*Math.random(); X.n=0; X.flash=0;
-      const K=WX_KINDS[X.kind]; X.wind=K.wind+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
-    X.t-=dt;
-    if(X.hold){ if(X.kind!==X.hold) X.kind=X.hold; }
-    else if(X.t<=0 && !W.timeStop){ X.kind=wxNext(); X.t=80+70*Math.random(); X.n++; const K=WX_KINDS[X.kind];
-      if(W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
+  function wxTick(dt){ const X=WX, A=calTick();   // (the day's own record: g_almanac.js)
+    const kind=X.hold || CAL_SKY[A.sky] || 'clear';
+    // (a real wind in knots stands in for most of what each kind of weather used to blow)
+    const wind=k=>X.hold ? WX_KINDS[k].wind : clamp(0.4*WX_KINDS[k].wind+0.6*(0.22+0.072*A.kt), 0.25, 1.75);
+    if(X.era!==W.era){ X.era=W.era; X.kind=kind; X.flash=0; X.ft=A.ft; X.T=A.T;
+      const K=WX_KINDS[X.kind]; X.wind=wind(kind)+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
+    if(X.kind!==kind){ const was=X.kind; X.kind=kind; X.n++; const K=WX_KINDS[kind];
+      if(K.say && !X.hold && !(kind==='clear' && was==='partly') && W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
+    X.F=A.F; X.ft+=((X.holdFt!=null ? X.holdFt : A.ft)-X.ft)*Math.min(1, dt/5); X.T+=((X.holdT!=null ? X.holdT : A.T)-X.T)*Math.min(1, dt/5);
     // it turns over a quarter of a minute; the rain waits for the cloud, and goes before it does
     const K=WX_KINDS[X.kind], k=Math.min(1, dt/6); X.name=K.name;
-    X.wind+=(K.wind+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
+    X.wind+=(wind(kind)+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
     X.rain+=((X.gray>0.6 ? K.rain : 0)-X.rain)*Math.min(1, dt/3.5);
     // lightning: a flicker of the whole sky, and the thunder after it (g_air.js)
     X.flash=Math.max(0, X.flash-dt*5);
@@ -132897,6 +133263,8 @@ function earTick(dt){
     if(X.rain<=0.3) tg.push('dry');
     if(X.wind>1.05) tg.push('wnd'); if(X.heat>0.5) tg.push('hot');
     if(Y29() || ((X.rain>0.3 || X.wind>1.05) && (W.hour<8 || W.hour>=20.5))) tg.push('cold');
+    // the sea, for what people find to say of it and for who goes in: calm, rolling, big, wild; and a hurricane off the coast
+    const se=X.sea; se.length=0; se.push(X.ft<1.6 ? 'calm' : X.ft<4.4 ? 'roll' : X.ft<7.6 ? 'big' : 'wild'); if(X.T>=11 && X.ft>=2) se.push('swell'); if(A.gale) se.push('gale');
     // the rain: only while it falls, and never indoors
     const M=X.mesh;
     if(M){ const on=X.rain>0.02 && M_OUT(); M.visible=on;
@@ -134727,6 +135095,9 @@ function earTick(dt){
     radio:{'27':'the wireless', '29':'the wireless', '89':'the radio', nw:'the radio'}, tv:{'89':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
     eye:{'27':'my own eyes', '29':'my own eyes', '89':'my own eyes', nw:'my own eyes'} };
   const TOWN_L={
+    // the surf has got up: out of the water
+    rough:{ old:['That is enough. Out you come.', 'The rope went right out of my hands.', 'It knocked me clean over. I am finished with it for today.', 'The guard is blowing everybody in. Come along.', 'I swallowed half the ocean. No more.', 'They say there is a storm out at sea.', 'It has gone over my head twice. That is plenty.', 'My cap is halfway to Brigantine.'],
+      md:['Nope. Nope. I’m out.', 'The guards are pulling everybody in.', 'That last one took my sunglasses.', 'I have sand in places I didn’t know I had.', 'Red flag. Everybody out.', 'It just picked me up and threw me.', 'Kids. Out. Right now.', 'I got tumbled like laundry.'] },
     // the listener had it straighter, and says so (their own straight telling follows)
     fix:['No, no. I had it from {src}.', 'That’s not how {src} had it.', 'You have it crooked. Listen.', 'Who told you that? Listen.'],
     // one who has heard nothing asks one who has
@@ -134890,7 +135261,7 @@ function earTick(dt){
     r.act.ax=ax; r.act.az=az; r.act.sp=sp; r.act.t1=1e9; if(snap) r.act.t0=now-d/sp-5;
     mindPut(r); if(r.grp) sceneHeld(r);
     r.pl=1; r.pld=d; r.plT=snap ? now : now+d/sp+0.4; TOWN.stat.left++;
-    if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
+    if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : WX.ft>4.6 && W.hour<18 ? TOWN_L.rough[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
   // (a word as they go, from whoever is near enough the ear to be heard, and not too many at once)
   function townWord(r, pool, reach){ const T=TOWN; if(W.t<T.sayT || !pool || W.cover) return false; pplPos(r,_tp); const E=acEar; if(Math.hypot(_tp.x-E.x, _tp.z-E.z)>reach) return false;
     T.sayT=W.t+2.5+4*Math.random(); mindSay(r, newsRnd(pool), 'ppl', 0.2+0.8*Math.random()); return true; }
@@ -134902,7 +135273,8 @@ function earTick(dt){
     for(const r of T.sand){ const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
       if(r.pl===1){ if(now>=r.plT){ r.pl=2; r.away=true; townShade(r, false); } continue; }
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
-      const out=night || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
+      const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
+      const out=night || rough || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
       if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
       else if(r.pl===2 && !out){ townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
@@ -136584,6 +136956,7 @@ const acNoise=(()=>{
   #acw button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
   #acw button.red{background:#d6452f;color:#f6eee0;}
   #acw .clock{grid-area:clock;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:rgba(243,227,192,.9);border:2px solid #141016;border-radius:8px;padding:4px 10px;}
+  #acw .clock i{display:block;font:italic 600 12px/1.15 "Bodoni Moda",serif;color:#5a4a3a;margin-top:3px;text-align:right;white-space:nowrap;}
   #acw .haul{grid-area:haul;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:#f3e3c0;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;transition:transform .18s;}
   #acw .haul.pop{transform:scale(1.18) rotate(-2deg);}
   #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(400px,92vw);display:none;align-items:center;gap:8px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
@@ -136688,8 +137061,8 @@ const acNoise=(()=>{
     W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
-  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(WX.name ? ' · '+WX.name : '');
-    if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(W.on && CAL.era ? '<i>'+calName(true)+' · '+Math.round(WX.F)+'°'+(WX.name ? ' · '+WX.name : '')+' · surf '+surfFt(WX.ft)+'</i>' : '');
+    if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').innerHTML=s.replace('<i>', (W.timeStop?' ⏸':'')+'<i>'); } }
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
     else if(a==='time') dayNext();
@@ -136748,7 +137121,7 @@ const acNoise=(()=>{
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
-    buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
@@ -136821,7 +137194,7 @@ const acNoise=(()=>{
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
+    wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)

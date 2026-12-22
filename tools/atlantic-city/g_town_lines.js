@@ -171,6 +171,9 @@
     radio:{'27':'the wireless', '29':'the wireless', '89':'the radio', nw:'the radio'}, tv:{'89':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
     eye:{'27':'my own eyes', '29':'my own eyes', '89':'my own eyes', nw:'my own eyes'} };
   const TOWN_L={
+    // the surf has got up: out of the water
+    rough:{ old:['That is enough. Out you come.', 'The rope went right out of my hands.', 'It knocked me clean over. I am finished with it for today.', 'The guard is blowing everybody in. Come along.', 'I swallowed half the ocean. No more.', 'They say there is a storm out at sea.', 'It has gone over my head twice. That is plenty.', 'My cap is halfway to Brigantine.'],
+      md:['Nope. Nope. I’m out.', 'The guards are pulling everybody in.', 'That last one took my sunglasses.', 'I have sand in places I didn’t know I had.', 'Red flag. Everybody out.', 'It just picked me up and threw me.', 'Kids. Out. Right now.', 'I got tumbled like laundry.'] },
     // the listener had it straighter, and says so (their own straight telling follows)
     fix:['No, no. I had it from {src}.', 'That’s not how {src} had it.', 'You have it crooked. Listen.', 'Who told you that? Listen.'],
     // one who has heard nothing asks one who has

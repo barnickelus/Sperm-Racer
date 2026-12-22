@@ -34,7 +34,7 @@
     r.act.ax=ax; r.act.az=az; r.act.sp=sp; r.act.t1=1e9; if(snap) r.act.t0=now-d/sp-5;
     mindPut(r); if(r.grp) sceneHeld(r);
     r.pl=1; r.pld=d; r.plT=snap ? now : now+d/sp+0.4; TOWN.stat.left++;
-    if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
+    if(!snap) townWord(r, run ? TOWN_L.rain[NOW() ? 'md' : 'old'] : WX.ft>4.6 && W.hour<18 ? TOWN_L.rough[NOW() ? 'md' : 'old'] : scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); }
   // (a word as they go, from whoever is near enough the ear to be heard, and not too many at once)
   function townWord(r, pool, reach){ const T=TOWN; if(W.t<T.sayT || !pool || W.cover) return false; pplPos(r,_tp); const E=acEar; if(Math.hypot(_tp.x-E.x, _tp.z-E.z)>reach) return false;
     T.sayT=W.t+2.5+4*Math.random(); mindSay(r, newsRnd(pool), 'ppl', 0.2+0.8*Math.random()); return true; }
@@ -46,7 +46,8 @@
     for(const r of T.sand){ const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
       if(r.pl===1){ if(now>=r.plT){ r.pl=2; r.away=true; townShade(r, false); } continue; }
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
-      const out=night || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
+      const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
+      const out=night || rough || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
       if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
       else if(r.pl===2 && !out){ townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----

@@ -14,6 +14,7 @@
   #acw button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #141016;}
   #acw button.red{background:#d6452f;color:#f6eee0;}
   #acw .clock{grid-area:clock;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:rgba(243,227,192,.9);border:2px solid #141016;border-radius:8px;padding:4px 10px;}
+  #acw .clock i{display:block;font:italic 600 12px/1.15 "Bodoni Moda",serif;color:#5a4a3a;margin-top:3px;text-align:right;white-space:nowrap;}
   #acw .haul{grid-area:haul;justify-self:end;margin-right:4px;font:italic 700 15px/1 "Bodoni Moda",serif;background:#f3e3c0;border:2px solid #141016;border-radius:8px;padding:4px 10px;box-shadow:2px 2px 0 #141016;transition:transform .18s;}
   #acw .haul.pop{transform:scale(1.18) rotate(-2deg);}
   #acw .job{grid-area:job;justify-self:end;margin-right:4px;max-width:min(400px,92vw);display:none;align-items:center;gap:8px;font:italic 700 14.5px/1.25 "Bodoni Moda",serif;color:#f6eee0;background:#2c3a6b;border:2px solid #141016;border-radius:8px;padding:5px 11px 5px 7px;box-shadow:2px 2px 0 #141016;}
@@ -118,8 +119,8 @@
     W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
-  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(WX.name ? ' · '+WX.name : '');
-    if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(W.on && CAL.era ? '<i>'+calName(true)+' · '+Math.round(WX.F)+'°'+(WX.name ? ' · '+WX.name : '')+' · surf '+surfFt(WX.ft)+'</i>' : '');
+    if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').innerHTML=s.replace('<i>', (W.timeStop?' ⏸':'')+'<i>'); } }
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
     else if(a==='time') dayNext();
@@ -178,7 +179,7 @@
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
-    buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
@@ -251,7 +252,7 @@
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
+    wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)

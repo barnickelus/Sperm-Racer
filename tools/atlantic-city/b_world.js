@@ -78,12 +78,8 @@
   }
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
-  function buildSea(){
-    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
-    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL, frag:`{
-      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
-      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
-      float bay=step(p.y,-2000.0);
+  // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
+  const SEA_GLSL=`vec3 acwSea(vec2 p, float off, float D){ float bay=step(p.y,-2000.0);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
       deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
@@ -93,7 +89,16 @@
       float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
       mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
       c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
-      // the surf: foam lines running in to the sand, scalloped, a lip of foam at the edge (none in the bay)
+      return c; }
+`;
+  function buildSea(){
+    const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
+    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
+      vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
+      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
+      float bay=step(p.y,-2000.0);
+      vec3 c=acwSea(p, off, D);
+      // the surf where it is too far along the beach to be drawn in the round (g_surf.js): foam lines running in, a lip at the edge (none in the bay)
       float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
       float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
       for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }

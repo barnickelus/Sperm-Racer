@@ -1,7 +1,7 @@
   // ---------- THE WEATHER ----------
   // More than fair days. The sea breeze stiffens; a grey lid of cloud comes over; fog comes in off the water; it rains; a
   // storm blows up with thunder; a heat settles that makes the far end of the boards shimmer; and in the autumn of 1929 it
-  // is cold. It turns by itself, a couple of minutes to each, differently in each year and at each hour of the day.
+  // is cold. It is the weather of real days, hour by hour (g_almanac.js), and so is the surf that comes with it (g_surf.js).
   // Almost nothing new is drawn for it. What it moves was already there: the sky's own colours, the haze, the two lights,
   // the wind in the clothes and the flags (uWind), the sounds of the air (g_air.js) and what people find to say to each
   // other (g_scene.js reads WX.tags). The rain itself is one drawing of thin lines that stays round the camera.
@@ -9,31 +9,26 @@
     clear:   {wind:0.62, gray:0,    fog:0,    rain:0, heat:0, dark:0, name:'',         say:'The sky clears.'},
     breezy:  {wind:1.3,  gray:0.12, fog:0,    rain:0, heat:0, dark:0, name:'windy',    say:'The wind gets up.'},
     overcast:{wind:0.8,  gray:0.8,  fog:0.12, rain:0, heat:0, dark:0.5, name:'overcast', say:'Cloud comes over.'},
+    partly:  {wind:0.8,  gray:0.26, fog:0,    rain:0, heat:0, dark:0.1, name:'', say:''},
     fog:     {wind:0.28, gray:0.6,  fog:1,    rain:0, heat:0, dark:0.1, name:'sea fog',  say:'Fog comes in off the water.'},
     rain:    {wind:1.0,  gray:1,    fog:0.4,  rain:0.8, heat:0, dark:0.55, name:'rain',   say:'It starts to rain.'},
     storm:   {wind:1.55, gray:1,    fog:0.5,  rain:1, heat:0, dark:1, name:'storm',    say:'A storm blows up.'},
     heat:    {wind:0.3,  gray:0,    fog:0.07, rain:0, heat:1, dark:0, name:'hot',      say:'The heat settles in.'} };
-  // how often each comes, by the year: the summers of 1927, 1989 and today; the last week of October 1929
-  const WX_ODDS={ '1927':{clear:5,breezy:2,overcast:1.2,fog:1,rain:1,storm:0.6,heat:1.5}, '1929':{overcast:4,breezy:3,rain:2,fog:1.5,clear:1.5,storm:0.4},
-    '1989':{clear:4,heat:2,breezy:1.5,overcast:1.5,rain:1,storm:0.7,fog:0.8}, 'now':{clear:4,breezy:2,overcast:1.5,rain:1.2,storm:0.7,fog:1,heat:1} };
-  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, tags:['clr','dry'], t:60, n:0, era:null, hold:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
+  const WX={kind:'clear', name:'', wind:0.62, gray:0, fog:0, rain:0, heat:0, dark:0, flash:0, F:72, ft:2.5, T:7, tags:['clr','dry'], sea:['roll'], n:0, era:null, hold:null, holdFt:null, holdT:null, mesh:null, veil:null, boltT:9, off:[0,0,0],
     // (for the tests, and for anything that wants a certain sky: hold one kind, or let it turn again)
     set(kind){ WX.hold=WX_KINDS[kind] ? kind : null; if(WX.hold){ WX.kind=WX.hold; WX.name=WX_KINDS[kind].name; } } };
-  // what comes next: never the same again; fog likes the early morning and the night; the heat is a thing of the middle of the day
-  function wxNext(){ const odds=WX_ODDS[W.era]||WX_ODDS['1927'], h=W.hour, w={};
-    for(const k in odds){ if(k===WX.kind) continue;
-      w[k]=odds[k]*(k==='fog' ? (h<9 || h>=20 ? 2.5 : h>11 && h<17 ? 0.4 : 1) : k==='heat' ? (h>10.5 && h<17.5 ? 1 : 0) : 1)*((k==='storm' && WX.kind==='clear') || (k==='clear' && WX.kind==='storm') ? 0.3 : 1); }
-    let t=0; for(const k in w) t+=w[k]; let v=Math.random()*t; for(const k in w){ v-=w[k]; if(v<=0) return k; } return 'clear'; }
-  function wxTick(dt){ const X=WX;
-    if(X.era!==W.era){ X.era=W.era; X.kind=X.hold || (Y29() ? 'breezy' : 'clear'); X.t=45+30*Math.random(); X.n=0; X.flash=0;
-      const K=WX_KINDS[X.kind]; X.wind=K.wind+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
-    X.t-=dt;
-    if(X.hold){ if(X.kind!==X.hold) X.kind=X.hold; }
-    else if(X.t<=0 && !W.timeStop){ X.kind=wxNext(); X.t=80+70*Math.random(); X.n++; const K=WX_KINDS[X.kind];
-      if(W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
+  function wxTick(dt){ const X=WX, A=calTick();   // (the day's own record: g_almanac.js)
+    const kind=X.hold || CAL_SKY[A.sky] || 'clear';
+    // (a real wind in knots stands in for most of what each kind of weather used to blow)
+    const wind=k=>X.hold ? WX_KINDS[k].wind : clamp(0.4*WX_KINDS[k].wind+0.6*(0.22+0.072*A.kt), 0.25, 1.75);
+    if(X.era!==W.era){ X.era=W.era; X.kind=kind; X.flash=0; X.ft=A.ft; X.T=A.T;
+      const K=WX_KINDS[X.kind]; X.wind=wind(kind)+(Y29() ? 0.25 : 0); X.gray=K.gray; X.fog=K.fog; X.rain=K.rain; X.heat=K.heat; X.dark=K.dark; X.name=K.name; }
+    if(X.kind!==kind){ const was=X.kind; X.kind=kind; X.n++; const K=WX_KINDS[kind];
+      if(K.say && !X.hold && !(kind==='clear' && was==='partly') && W.on && !W.cover && !IN.room && !(W.don && W.don.talk)) toast(K.say); }
+    X.F=A.F; X.ft+=((X.holdFt!=null ? X.holdFt : A.ft)-X.ft)*Math.min(1, dt/5); X.T+=((X.holdT!=null ? X.holdT : A.T)-X.T)*Math.min(1, dt/5);
     // it turns over a quarter of a minute; the rain waits for the cloud, and goes before it does
     const K=WX_KINDS[X.kind], k=Math.min(1, dt/6); X.name=K.name;
-    X.wind+=(K.wind+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
+    X.wind+=(wind(kind)+(Y29() ? 0.25 : 0)-X.wind)*k; X.gray+=(K.gray-X.gray)*k; X.fog+=(K.fog-X.fog)*k; X.heat+=(K.heat-X.heat)*k; X.dark+=(K.dark-X.dark)*k;
     X.rain+=((X.gray>0.6 ? K.rain : 0)-X.rain)*Math.min(1, dt/3.5);
     // lightning: a flicker of the whole sky, and the thunder after it (g_air.js)
     X.flash=Math.max(0, X.flash-dt*5);
@@ -44,6 +39,8 @@
     if(X.rain<=0.3) tg.push('dry');
     if(X.wind>1.05) tg.push('wnd'); if(X.heat>0.5) tg.push('hot');
     if(Y29() || ((X.rain>0.3 || X.wind>1.05) && (W.hour<8 || W.hour>=20.5))) tg.push('cold');
+    // the sea, for what people find to say of it and for who goes in: calm, rolling, big, wild; and a hurricane off the coast
+    const se=X.sea; se.length=0; se.push(X.ft<1.6 ? 'calm' : X.ft<4.4 ? 'roll' : X.ft<7.6 ? 'big' : 'wild'); if(X.T>=11 && X.ft>=2) se.push('swell'); if(A.gale) se.push('gale');
     // the rain: only while it falls, and never indoors
     const M=X.mesh;
     if(M){ const on=X.rain>0.02 && M_OUT(); M.visible=on;
