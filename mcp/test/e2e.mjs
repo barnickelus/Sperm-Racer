@@ -2059,6 +2059,8 @@ await check('Kasi Jr., the second coat: the same man (shades, cans, high-top, ar
   let b0 = null; for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 3 })); json(await call('race_fx', { boost: 'item' })); b0 = await watch(1.5); if (b0.lamps.travel > 60) break; }
   assert.ok(b0.lamps.travel > 60, 'a boost: the lamps: ' + JSON.stringify(b0.lamps));
   const m = await watch(3); assert.ok(m.neck.snaps <= 2 && m.shades, 'his neck eases: ' + m.neck.snaps);
+  // a hit: the power goes (the probe drops from 100 to nothing)
+  json(await call('race_fx', { hit: 1 })); const h = await watch(2); assert.ok(h.power.travel >= 90, 'a hit cuts his power: ' + JSON.stringify(h.power));
   // the winner's lamps, and a loser's
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
   let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 0.8 }));   // (his own party: the fix-up takes over 5.5 s after the line)
