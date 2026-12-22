@@ -49563,7 +49563,9 @@ function nvFreeArt(){ const A=NV.ART; if(!A) return; NV.ART=null; A.nz.dispose()
 const NV_LIT=`uniform vec3 uSun, uAmb, uRim; uniform float uLv, uT; uniform vec2 uWv;
   const vec3 STAR=vec3(0.0,105.0,0.0);
   vec3 nvShade(vec3 a, vec3 N, vec3 W){ vec3 L=STAR-W; float r=length(L); L/=r; vec3 V=normalize(cameraPosition-W); float d=dot(N,L), k=smoothstep(0.0,0.10,d)*(0.42+0.58*d), f=pow(1.0-clamp(abs(dot(N,V)),0.0,1.0),3.0);
-    return a*(uSun*k*(1.35+0.5*exp(-r/300.0))+uAmb*(0.65+0.35*N.y))+uSun*f*smoothstep(-0.45,0.2,d)*0.55+uRim*f*0.22; }
+    vec3 c=a*(uSun*k*(1.35+0.5*exp(-r/300.0))+uAmb*(0.65+0.35*N.y))+uSun*f*smoothstep(-0.45,0.2,d)*0.55+uRim*f*0.22;
+    if(W.x<-1700.0){ vec3 q=vec3(-2060.0,-14.0,-404.0)-W; float m=length(q); c+=a*vec3(1.0,0.60,0.27)*1.25*exp(-m*m/26000.0)*max(0.0,dot(N,q/m)*0.8+0.2); }   // (the pad's floodlights, from under)
+    return c; }
   // a lamp: what it burns at. p >= 0: its place on the road (the record's wave runs by it); -1: steady; -2: blinks; -3: with the record's level
   float nvLamp(float p){ if(p<-2.5) return 0.35+0.75*uLv; if(p<-1.5) return 0.15+1.2*step(0.86,fract(uT*0.55+p*0.37)); if(p<-0.5) return 1.0; float x=(uWv.x-p)*60.0; return 0.62+0.18*uLv+uWv.y*exp(-abs(x)*(x>0.0 ? 1.1 : 6.0)); }`;
 const NV_VS=`attribute vec3 color; attribute vec2 aG; varying vec3 vW, vN, vC; varying vec2 vG;
@@ -49711,19 +49713,22 @@ function nvMoon(){ const Mo=NV.MOON, R=Mo.r, rings=[0], P=[], U=[], N=[], J=[], 
         float rel=(h0.r-h1)*3.6+h2*0.7, d=dot(N,L), k=smoothstep(0.02,0.62,d*0.62+rel*1.15)*smoothstep(-0.16,0.10,d);
         float al=0.55+0.75*(h0.g-0.45)+0.25*(texture2D(tNz,vUv*3.0).r-0.5);
         vec3 a=vec3(0.40,0.36,0.60)*al, c=a*(uSun*k*1.05+uAmb*(0.35+0.4*h0.r)+uRim*0.16);
-        c+=a*(vec3(1.0,0.55,0.16)*(pool(vec2(-1960.0,-470.0),74.0)*(1.0+3.4*uFire)+pool(vec2(-2250.0,-318.0),70.0)*0.7)+vec3(0.55,0.24,1.0)*(pool(vec2(-2330.0,-480.0),80.0)*0.8+pool(vec2(-1960.0,-318.0),60.0)*0.5)+vec3(1.0,0.55,0.16)*0.30*exp(-abs(vW.z+400.0)/46.0)*smoothstep(-1600.0,-1900.0,vW.x))*(0.75+1.6*rel+0.25*uLv)*1.35;
+        c+=a*(vec3(1.0,0.55,0.16)*(pool(vec2(-1960.0,-470.0),74.0)*(1.0+3.4*uFire)+pool(vec2(-2250.0,-318.0),70.0)*0.7+pool(vec2(-2150.0,-540.0),60.0)*0.6)+vec3(0.55,0.24,1.0)*(pool(vec2(-2330.0,-480.0),80.0)*0.8+pool(vec2(-1960.0,-318.0),60.0)*0.5)+vec3(1.0,0.55,0.16)*0.30*exp(-abs(vW.z+400.0)/46.0)*smoothstep(-1600.0,-1900.0,vW.x))*(0.75+1.6*rel+0.25*uLv)*1.35;
         gl_FragColor=vec4(c,1.0); }` })); m.position.set(Mo.x,Mo.y,Mo.z); m.name='nvMoon'; return m; }
 // how high the moon stands at a place (its smooth ball: the pad is on the flat of it)
 function nvMoonY(x,z){ const M=NV.MOON, d2=(x-M.x)*(x-M.x)+(z-M.z)*(z-M.z); return d2<M.r*M.r ? M.y-M.r+Math.sqrt(M.r*M.r-d2) : -1e9; }
-/* — THE PAD: a blast wall behind the grid, the gate with her name on it, the rocket's own round pad and its tower, the
+/* — THE PAD: a fan of blades behind the grid, the gate with her name on it, the rocket's own round pad and its tower, the
      launch rail's blades running away down the road, a control house and three tanks. — */
 const nvAt=u=>SAMP[Math.max(0,Math.min(SAMP.length-1,Math.round(u*(SAMP.length-1))))];
 const NV_ROCK={x:-1950, y:8, z:-466}, NV_GATE=0.033;   // where the rocket stands
 function nvPad(mat){ const B=nvBag(), AM=0xffa51f, VI=0x9a48ff, W=0xfff0d8, D=0x2a2438, D2=0x1a1626, RD=0xff4a2a, y0=14, zc=-400;
   // the causeway under the road, and its lamps
   B.box(-2190,1,zc,590,16,74,D); for(const sd of [1,-1]) for(let x=-2460;x<=-1920;x+=30) B.box(x,8,zc+sd*37.4,9,1.0,0.8,AM,1.0,-1);
-  // the blast wall: seven blades leaning back, a line of light down each
-  for(let k=-3;k<=3;k++){ const a=k*0.30, x=-2470+34*(1-Math.cos(a)), z=zc+k*24; B.box(x-6,20,z,7,72,20,D2,0,0,[0,-a,0.16]); B.box(x-1.2,27,z,1,46,1.6,k%2 ? VI : AM,1.15,-3,[0,-a,0.16]); }
+  // the apron the grid stands on: the road's own lines, carried back to the wall, and the start line's lamps
+  B.box(-2408,8,zc,116,11.8,60,0x0a0816); for(let x=-2362;x>-2464;x-=13) B.box(x,13.94,zc,0.26,0.1,44,AM,0.8,-1); for(let k=-2.5;k<=2.6;k++) B.box(-2407,13.94,zc+k*7.333,112,0.1,0.2,AM,0.7,-1); for(const sd of [1,-1]) B.box(-2407,13.96,zc+sd*22.5,114,0.14,1,AM,1.35,-1); for(let k=0;k<12;k++) B.box(-2351.4,14.0,zc-20.2+k*3.67,1.6,0.3,2.1,k%2 ? W : AM,1.35,-3);
+  // the blast wall: blades fanned like a rising sun behind the grid, a line of light down each
+  for(let k=-6;k<=6;k++){ const a=k*0.235, sy=Math.cos(a), sz=Math.sin(a), l0=16, l1=84-Math.abs(k)*3.4, x=-2470+Math.abs(k)*1.2, at=(r,dx)=>[x+dx,4+sy*r,zc+sz*r], c=k%2 ? VI : AM; B.box(x,4+sy*(l0+l1)/2,zc+sz*(l0+l1)/2,4,l1-l0,7.5,k%2 ? D2 : D,0,0,[-(-a),0,0]); B.bar(at(l0+4,2.3),at(l1-3,2.3),1.1,c,1.4,-3); }
+  B.box(-2470,-6,zc,12,30,150,D2); for(const y of [6,9.4]) B.box(-2463.7,y,zc,0.8,0.8,148,y>8 ? AM : VI,1.3,-1);
   // the gate
   { const x=nvAt(NV_GATE).p.x, z1=35; for(const sd of [1,-1]){ B.box(x,30,zc+sd*(z1+3.5),9,46,7,D); B.box(x-1,58,zc+sd*(z1+2),6,12,4.5,D); B.box(x,2,zc+sd*(z1+4),16,22,13,D2); B.box(x-4.8,30,zc+sd*(z1+2),0.8,40,1.5,AM,1.4,-3); B.box(x-4.8,30,zc+sd*(z1+5.2),0.8,40,0.7,VI,1.2,-1);
       for(let q=0;q<5;q++) B.bar([x,12+q*9,zc+sd*(z1+7)],[x,20+q*9,zc+sd*(z1+17-q*1.6)],1.1,0x4a4060); B.bar([x,-8,zc+sd*(z1+19)],[x,60,zc+sd*(z1+7)],1.6,0x4a4060); }
@@ -49734,7 +49739,7 @@ function nvPad(mat){ const B=nvBag(), AM=0xffa51f, VI=0x9a48ff, W=0xfff0d8, D=0x
     for(let q=0;q<9;q++){ const y=4+q*14; for(const j of [1,-1]){ const f=(q+(j>0?1:0))%2 ? 1 : -1; B.bar([R.x-w*f,y,ty+j*w],[R.x+w*f,y+14,ty+j*w],1.0,st); B.bar([R.x+j*w,y,ty-w*f],[R.x+j*w,y+14,ty+w*f],1.0,st); } B.box(R.x,y+14,ty,w*2+2,1.1,w*2+2,0x3a2434); if(q%2) B.box(R.x-w-0.6,y+14,ty,0.7,1.3,w*2,W,1.0,-1); }
     for(const [y,l] of [[40,17],[70,18],[98,19]]) { B.box(R.x,y,ty+w+l/2,4,3,l,0x5a4660); B.box(R.x-2.4,y+1.2,ty+w+l/2,0.5,0.7,l,AM,1.2,-1); } B.bar([R.x,H-2,ty],[R.x,H+22,ty],1.0,st); B.box(R.x,H+22,ty,2.4,2.4,2.4,RD,1.7,-2); }
   // the control house and its dish; the tanks
-  { const x=-2070, z=-316; B.put(new T.CylinderGeometry(17,20,20,8),x,6,z,{c:D}); B.put(new T.CylinderGeometry(21,16,9,8),x,21,z,{c:0x3a3250}); B.put(new T.CylinderGeometry(20.6,18.6,3.2,8),x,21.8,z,{c:0xffd28a,g:1.0,p:-1}); B.put(new T.CylinderGeometry(12,20,5,8),x,28,z,{c:D}); B.bar([x,30,z],[x,42,z],1.4,0x6a5a80);
+  { const x=-2150, z=-536; B.put(new T.CylinderGeometry(17,20,20,8),x,6,z,{c:D}); B.put(new T.CylinderGeometry(21,16,9,8),x,21,z,{c:0x3a3250}); B.put(new T.CylinderGeometry(20.6,18.6,3.2,8),x,21.8,z,{c:0xffd28a,g:1.0,p:-1}); B.put(new T.CylinderGeometry(12,20,5,8),x,28,z,{c:D}); B.bar([x,30,z],[x,42,z],1.4,0x6a5a80);
     B.put(new T.SphereGeometry(13,16,5,0,6.2832,0,1.05),x-3,40,z-2,{c:0xe8dccb,r:[0,0,2.25]}); B.box(x-14,49,z-2,1.6,1.6,1.6,RD,1.6,-2);
     for(let k=0;k<3;k++){ const tx=-1930+k*30, tz=-326-k*2; B.put(new T.SphereGeometry(12,18,12),tx,10,tz,{c:k===1 ? 0xffb04a : 0xf0e6da, sm:1}); B.put(new T.TorusGeometry(12.3,0.6,4,24),tx,10,tz,{c:AM,g:1.1,p:-3,r:[1.5708,0,0]}); for(const a of [0.6,2.4,4.2]) B.bar([tx+Math.cos(a)*9,-14,tz+Math.sin(a)*9],[tx+Math.cos(a)*7,4,tz+Math.sin(a)*7],1.2,0x5a4660); } }
   const m=B.mesh(mat,'nvPad'); return m; }
@@ -49892,7 +49897,7 @@ function nvDress(){
   add(nvGrid());
   { const s=P.stn=nvStation(mat); add(s.g); } add(nvWreck(mat)); P.sails=add(nvSails(mat)); P.rocks=add(nvRocks());
   { const h=nvHoops(P); P.cnt=[add(h.housing.mesh(mat,'nvHousing')), add(h.lit)]; }
-  add(nvShell(mat)); P.star=nvStar(); add(P.star.g); add(nvFlares()); add(nvChevrons());
+  P.shell=add(nvShell(mat)); P.star=nvStar(); add(P.star.g); add(nvFlares()); P.chev=add(nvChevrons());
   P.rocket=add(nvRocket(mat)); P.smoke=add(nvSmoke());
   // her name over the gate, in neon, to be read from both ways
   { const x=nvAt(NV_GATE).p.x-3.0, g=new T.PlaneGeometry(80,18.8), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, 0.04+uv.getX(i)*0.92, 1-(0.016+(1-uv.getY(i))*0.309)); P.sign=new T.MeshBasicMaterial({map:A.sign, color:new T.Color(1.9,1.0,0.16), transparent:true, depthWrite:false, fog:false});
@@ -49916,7 +49921,7 @@ function nvTick(P, t){
   const me=racers.find(r=>r.you), N=SAMP.length, on=me && state!=='menu', u=on ? Math.max(0,Math.min(1,me.idx/(N-1))) : 0, sm=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); }, still=wlRM(), dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), U=NV_U;
   if(!on || SIM.warped || Math.abs(u-P.u)>0.05) P.u=u; else P.u+=(u-P.u)*Math.min(1,dt*3);
   const S=nvKey(P.u,P.s), near=sm((u-0.93)/0.07); U.uT.value=still ? 0 : t; U.uC1.value.set(S[0],S[1],S[2]); U.uC2.value.set(S[3],S[4],S[5]); U.uC3.value.set(S[6],S[7],S[8]); U.uSun.value.set(S[9],S[10],S[11]); U.uAmb.value.set(S[12],S[13],S[14]);
-  if(!on){ S[15]=17.5; S[16]=6.2; S[17]=8.4; }   // (the home screen's window looks up the pad from low on its right: the giant hangs over the star there, lit from its side)
+  if(!on){ S[15]=20.5; S[16]=6.4; S[17]=8.4; }   // (the home screen's window looks up the pad from low on its right: the giant hangs over the star there, lit from its side)
   NV_SKY.uGL.value.set(-0.42,0.20,on ? 0.88 : -0.88).normalize(); nvBody(NV_SKY.uGi.value,S[15],S[16],S[17]); nvBody(NV_SKY.uWo.value,S[18],S[19],S[20]);
   U.uRim.value.set(0.25+S[0]*0.6,0.2+S[1]*0.6,0.3+S[2]*0.6); NV_SKY.uWA.value.set(0.12+S[3]*0.30,0.20+S[4]*0.62,0.25+S[5]*0.72);
   // the record, or with none the beat (a frame that stands still keeps the light it had)
@@ -49937,7 +49942,7 @@ function nvTick(P, t){
       const fire=sm(T0/0.4)*(0.92+0.08*Math.sin(t*43)); f.material.uniforms.uF.value=fire; f.visible=fire>0.01; { const w=g.userData.glow; w.visible=f.visible; w.scale.setScalar((34+30*sm(s/3)+26*sm((s-3)/3))*fire*(0.94+0.06*Math.sin(t*37))); } f.scale.set(1+0.4*sm(s/3),(26+60*sm(s/2.5)+150*sm((s-3)/4))*(0.9+0.1*Math.sin(t*31)),1+0.4*sm(s/3)); P.moon.material.uniforms.uFire.value=fire*Math.exp(-s*0.8); P.smoke.material.uniforms.uL.value=T0<0 ? -1 : T0; } else P.moon.material.uniforms.uFire.value=0; }
   // what is too far off to be more than a speck is not drawn (each comes on while it is behind the lens): the count until you are
   // round the star for the second time, the station, the regatta and the belt until you are at the end of the first straight; the pad once you have dived past it
-  { const a=u>0.70, b=u>0.215; for(const o of P.cnt) o.visible=a; P.stn.g.visible=P.sails.visible=b; P.pad.visible=u<0.62; for(const o of P.rocks.children) if(o.name==='nvRock0' || o.name==='nvRock1') o.visible=b; }
+  { const a=u>0.70, b=u>0.215; for(const o of P.cnt) o.visible=a; P.stn.g.visible=P.sails.visible=b; P.pad.visible=u<0.62; P.shell.visible=P.chev.visible=on; for(const o of P.rocks.children) if(o.name==='nvRock0' || o.name==='nvRock1') o.visible=b; }
   if(!still) P.stn.wheel.rotation.x=t*0.16;
   P.sails.position.set(-12*Math.sin(t*0.13),6*Math.sin(t*0.21),0);
   P.sign.color.setRGB(1.9,1.0,0.16).multiplyScalar(0.62+0.42*Math.min(1.2,P.lv));
