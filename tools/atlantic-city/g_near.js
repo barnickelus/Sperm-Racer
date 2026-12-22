@@ -1,0 +1,78 @@
+
+  // ---------- NEAR: WHAT THE EYE FINDS CLOSE TO ----------
+  // Close to, a wall is brick in courses or stucco with its grain and its weather; a window has its sashes, a curtain drawn
+  // back, a cool gleam on the glass; the boards have their grain and their nails and a pale track worn down the middle;
+  // the sand has footprints and bits of shell; a sidewalk has its kerb and its cracked slabs; a street its grit and tar.
+  // All of it comes in as the bird draws near and is gone by the middle distance (and wherever it would be finer than the
+  // picture can hold), so far off the town keeps its flat colours and nothing shimmers. It is laid in under the light, so
+  // the sun and the shade fall over it. (acwNear and acwCam are in every surface: g_sun.js.)
+
+  // a wall, by its own colour: strong red-brown is brick; pale is dressed stone or terra cotta in blocks; the rest stucco.
+  // u: along the wall, v: up it (units), c0: the wall's colour, wall: 1 on the wall, 0 on glass
+  const NEAR_WALL=`{ float nk=acwNear(150.0,480.0), u=(abs(N.x)>0.5) ? vSW.z : vSW.x, v=vSW.y-(${MAP.TOWN_Y.toFixed(1)});
+    if(nk>0.01 && abs(N.y)<0.35 && acwWall>0.01){
+      float lum=dot(c0,vec3(0.3,0.59,0.11)), k=nk*acwWall;
+      if(c0.r>1.9*c0.g && lum<0.36){   // brick: courses of 2.4, bricks of 6.6, each a little its own colour, in pale mortar
+        float bc=v/2.4, row=floor(bc), bu=u/6.6+0.5*mod(row,2.0), fw=fwidth(bc), kk=k*(1.0-smoothstep(0.22,0.5,fw));
+        float h=bwH(vec2(floor(bu),row));
+        c*=mix(1.0, 0.86+0.26*h-0.14*step(0.93,h), kk);
+        float mo=max(bwLine((fract(bc+0.5)-0.5)*2.4,0.2), bwLine((fract(bu+0.5)-0.5)*6.6,0.2));
+        c=mix(c, c0*1.25+vec3(0.05,0.045,0.04), mo*0.55*kk); }
+      else if(lum>0.5){   // stone: blocks in courses, the joints faint
+        float bc=v/11.0, bu=u/23.0+0.5*mod(floor(bc),2.0), fw=fwidth(bc), kk=k*(1.0-smoothstep(0.25,0.5,fw));
+        c*=mix(1.0, 0.95+0.07*bwH(vec2(floor(bu),floor(bc))), kk);
+        c=mix(c, c*0.8, max(bwLine((fract(bc+0.5)-0.5)*11.0,0.18), bwLine((fract(bu+0.5)-0.5)*23.0,0.18))*0.5*kk); }
+      else {   // stucco: a grain, and its weather
+        float g=bwN(vec2(u,v)*0.45)*0.6+bwN(vec2(u,v)*1.9)*0.4;
+        c*=mix(1.0, 0.94+0.11*g, k); }
+      // everything: the rain's streaks down the wall, and the dark of the splash along its foot
+      float st=bwN(vec2(u*0.5, v*0.018)); c*=1.0-0.08*k*smoothstep(0.58,0.86,st);
+      c*=1.0-0.14*k*(1.0-smoothstep(0.0,12.0,v))*step(0.0,v); } }`;
+
+  // a window close to: the sashes' meeting rail and the bar down the middle, painted; a curtain drawn back in about half of
+  // them, a blind half down in some; the sky's gleam on the upper glass by day
+  const NEAR_WINDOW=`{ float nkw=acwNear(140.0,420.0)*step(st,2.5)*inW;
+    if(nkw>0.01){ float fxl=(fx-0.5)/wx, fyl=(fy-y0)/(y1-y0), ht=(y1-y0)*70.0;
+      float cur=bwH(vec2(cx*1.7,sto+4.0)), side=1.0-abs(fxl), cw=0.16+0.22*fract(cur*7.0);
+      vec3 cc=mix(vec3(0.84,0.78,0.62), mix(vec3(0.62,0.2,0.16), vec3(0.3,0.42,0.3), step(0.88,cur)), step(0.76,cur));
+      cc*=0.82+0.18*sin(fxl*38.0+cur*9.0);
+      vec3 g=c;
+      g=mix(g, cc*mix(1.0,0.4,uNight), step(0.45,cur)*step(side,cw)*0.9);
+      g+=vec3(0.07,0.08,0.1)*smoothstep(0.55,1.0,fyl)*(1.0-step(side,cw)*step(0.45,cur))*(1.0-uNight);
+      float rail=max(bwLine((fyl-0.5)*ht,0.5), bwLine(fxl*wx*CW,0.4)*step(fyl,0.5)+bwLine(fxl*wx*CW,0.4)*step(0.5,fyl));
+      g=mix(g, mix(vec3(0.86,0.8,0.68), vec3(0.18,0.26,0.2), step(0.8,bwH(vec2(floor(u/700.0),3.0)))), rail*0.9);
+      c=mix(c, g, nkw); } }`;
+
+  // the boards close to: each board's grain, two nails at its ends; (at any distance) a paler track worn down the middle of
+  // the walk and the boards darker toward the edges
+  const NEAR_DECK=`{ float nk=acwNear(130.0,400.0)*(1.0-smoothstep(0.25,0.6,fwidth(r/Wd)));
+    float pr=fract(r/Wd), pl=fract((q+jo)/L);
+    if(vSW.z>${MAP.BW_Z0.toFixed(1)} && vSW.z<${MAP.BW_Z1.toFixed(1)}){ float m=1.0-smoothstep(25.0,115.0,abs(vSW.z-${((MAP.BW_Z0+MAP.BW_Z1)/2).toFixed(1)}));
+      c=mix(c, c*1.1+vec3(0.025,0.02,0.012), m*(0.25+0.2*bwN(vSW.xz*0.03)));
+      c*=1.0-0.12*smoothstep(110.0,148.0,abs(vSW.z-${((MAP.BW_Z0+MAP.BW_Z1)/2).toFixed(1)})); }
+    if(nk>0.01){
+      float gr=sin(pr*Wd*6.0+sin(q*0.3+t*40.0)*1.8+t*21.0)+0.5*sin(pr*Wd*17.0+q*0.08);
+      c*=1.0-0.09*nk*smoothstep(0.7,1.4,gr);
+      vec2 nd=vec2(min(pl,1.0-pl)*L-0.95, (abs(pr-0.5)-0.27)*Wd);
+      c=mix(c, vec3(0.05,0.045,0.05), (1.0-smoothstep(0.16,0.3,length(nd)))*0.75*nk); } }`;
+
+  // the sand close to: its grain, bits of shell, and footprints, going this way and that
+  const NEAR_SAND=`{ float nk=acwNear(130.0,380.0);
+    if(nk>0.01){
+      c*=1.0+nk*(0.07*(bwH(floor(p*3.0))-0.5));
+      c=mix(c, vec3(0.92,0.88,0.8), step(0.992,bwH(floor(p*1.6)+7.0))*0.5*nk);
+      vec2 cell=floor(p/vec2(11.0,17.0)), f=fract(p/vec2(11.0,17.0))-0.5; float h=bwH(cell+3.3);
+      if(h<0.42){ float a=h*40.0, s=sin(a), co=cos(a); vec2 q2=vec2(f.x*11.0, f.y*17.0); q2=vec2(co*q2.x-s*q2.y, s*q2.x+co*q2.y);
+        q2.x+=(fract(h*13.0)<0.5?1.6:-1.6);
+        float d=length(q2/vec2(1.3,2.9)); c*=1.0-0.14*nk*(1.0-smoothstep(0.75,1.0,d)); } } }`;
+
+  // the sidewalk close to: each slab its own grey, a crack across some; the kerb's stone along the street
+  const NEAR_WALK=`{ float nk=acwNear(150.0,450.0);
+    if(nk>0.01){ vec2 sl=floor(p/22.0), sf=fract(p/22.0); float h=bwH(sl+1.7);
+      c*=1.0+nk*0.1*(h-0.5);
+      if(h>0.78){ float cr=abs((sf.y-0.5)-(sf.x-0.5)*(h-0.85)*6.0-0.1*sin(sf.x*17.0+h*30.0)); c=mix(c, c*0.6, bwLine(cr*22.0,0.12)*nk); }
+      c=mix(c, vec3(0.74,0.72,0.7), step(-5.0,walk)*0.6*nk); } }`;
+  const NEAR_ROAD=`{ float nk=acwNear(150.0,450.0);
+    if(nk>0.01){ c*=1.0+nk*0.14*(bwH(floor(p*2.6))-0.5);
+      float tar=bwN(p*vec2(0.02,0.05)+3.0); c=mix(c, c*0.7, bwLine(tar-0.5,0.012)*0.8*nk);
+      c=mix(c, c*0.6, step(-2.0,road)*0.7*nk); } }`;

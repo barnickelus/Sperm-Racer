@@ -1,0 +1,1182 @@
+# Notes on the Atlantic City game
+
+Claude's own notes on the game, newest first: what was done, what was learned and what is open.
+They are opinion and status, not checked history (that is `HISTORY.md`, with its sources). Add an
+entry at the end of each session that works on the game.
+
+Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
+were moved here on that day, lightly edited to leave out that project's own checks.
+
+## 2026-12-21, night: the sunlight that flashed on the buildings
+
+Done
+- The steward said "Put live. Also solve the sunlight /cloud/building anomaly if you haven't
+  already". The lamp-shadow fix and the thirteen records went live (168dac1; the live page matched
+  the build and started with no errors). This fix came after that push.
+- Cause: the buildings' shade was worked out for a square of town ahead of the lens, made again
+  about every 0.6 s and moved with the view. On a tablet the square had 384 spots of 13.3 units
+  but moved in steps of 10, so the walls were read from other places each time. With the sun held
+  still, 1 to 11% of wall spots inside the square flipped between sun and shade at each update,
+  most in the early afternoon. On a desktop (spots of 10) none did. On both, the square's border
+  also swept over the town, and buildings beyond it had no shade at all.
+- Fix in `g_sun.js`: one map of the whole town that lies still, its spots the height field's own
+  12-unit cells, made in 20 strips on a tablet (12 on a desktop). With the bird moving and the sun
+  still, flips went from 5 to 10% of wall spots an update to 0. Four years checked, no shader errors.
+- Cost: a strip took about the same as before in software drawing (11.7 ms against 11.9), but
+  there are five times as many to a map on a tablet. Not measured on a real phone or tablet.
+
+Learned
+- Test shadows and shade with touch on (`hasTouch`, `isMobile`): W.quality is 0.55 there and
+  1 on a desktop, and this fault existed only at 0.55.
+
+Open
+- Far buildings now have shade where they had none, so the distance is a little darker early
+  and late in the day. Ask him how it looks, and whether the iPad runs as smoothly as before.
+
+## 2026-12-21, evening: thirteen more records, waltzes and dance bands
+
+Done
+- The steward asked: "Add more records, waltzes and dance bands". Thirteen more Library of Congress
+  National Jukebox sides, all marked "instrumental" (those marked "with vocal refrain" left out),
+  1920 to 1925: seven waltzes and six dance-band records. Twenty-four records now, 18.4 MB in
+  all; a record is fetched only near a set that plays it, as before.
+- The station plays eighteen of them (the dance bands, with three waltzes). Phonographs: the tea
+  room (waltzes, Hawaiian guitars and sweet bands) in 1927 and, of an afternoon, in 1929; and a
+  new one at the 1927 soda fountain (the hot dance bands). `check-records.mjs` now also fails if
+  a record is in the manifest but no set plays it, and if the page names any of the new players.
+- Tested in a browser: the 1927 radio, the 1927 and 1929 tea rooms and the 1927 soda fountain
+  each played a record; no errors. Sent: a sampler of the thirteen and a clip of the two new
+  phonographs as heard in the game.
+
+Learned
+- 'Columbia' cannot be on the check's list of names the page must not carry: it is a street of
+  the town (Columbia Place).
+- The 1927 and 1929 tea rooms stand in the same place, so their piles start alike.
+
+Open
+- He has not heard the new records yet.
+
+## 2026-12-21, evening: the lamp shadows that swung
+
+Done
+- The steward sent two iPad pictures from a pier in 1927 at 5:25 and 5:40 pm: "the shadows coming
+  from the light poles, theyre wagging, they're aiming to the left then swing to the right and back
+  to the left", then "Its on all the light poles, it may be time of day dependent. Also, there's a
+  weird sun light flashing on the buildings like fast moving clouds are whizzing by. I think they
+  are both related".
+- Cause: a shadow is a second drawing of the lamp, laid flat along the sun. Every lamp sways a
+  little on the band's beat (the kit's lean, which grows as (height/danceH) squared). All the
+  batches' shadows shared one material, whose danceH was the kit's default of 1, while the lamps'
+  is 88. So each lamp's shadow tip swung about 195 units side to side on every beat, against a
+  shadow about 190 long at 5:30 pm: some 45 degrees each way. The lamp itself sways only about
+  2 units. Fix in `g_sun.js`: one shadow material for each danceH. Of the batches that cast
+  shadows, only the lamps have a danceH other than 1.
+
+Learned
+- The sun's own path is smooth. (Corrected later the same night: this entry first said headless
+  Chromium does not draw the cast shadows. It does. The lamps filmed were standing in the hotels'
+  shade, where the game casts none. Filmed in the sun on the pier, the old version shows the fan
+  of shadows and the fixed one a still shadow.)
+- The beat's lean cycle is about one second, not the eight he saw; I have not explained that.
+  The "flashing on the buildings" was a separate fault: see the entry above.
+
+Open
+- Ask him whether the shadows hold still now, and whether the flashing on the buildings is gone.
+
+## 2026-12-21, later: old records in 1927 and 1929
+
+The steward answered the question about public-domain media: "Use the public domain audio, start with 1920s recordings."
+That is his leave to change the "music is original" rule, and CLAUDE.md now says so, with the limits I chose (his to
+change): United States records first published in 1925 or earlier, tunes published by 1930, no words, nothing from the
+minstrel stage, old years only, makers named only in HISTORY.md and `ac-music/pd/records.json`.
+
+- Eleven records (`ac-music/pd/`, 8.3 MB in all, 0.6 to 1 MB each): Whiteman's Whispering and April Showers, Margie,
+  Charleston, Copenhagen, Tin Roof Blues, Panama, Chattanooga Stomp, The Thunderer, and two Hawaiian-guitar sides. Found
+  through the Internet Archive (Library of Congress Jukebox, UCSB, Great 78 Project, two private transfers). The
+  Wikimedia Commons file server refused downloads (HTTP 429), so nothing came from there. `music/records.py` holds the
+  credits and makes the files (mono, 22.05 kHz, 32 kbps, -18 LUFS like the game's own pieces, no tags, hashed names).
+- `g_music.js` has a record store (`acMusic.rec`): fetch only when a set is about to play, decode at 16 kHz through an
+  OfflineAudioContext (about 13 MB a record instead of 38 at 48 kHz), let go 8 s after no set wants it. `g_radio.js`:
+  the station (one for the whole town, by the game's clock, so every door plays the same record; patter between records
+  and while one loads) and a tea-room phonograph (a 'horn' set, its own shuffled pile, a needle click). If two records
+  fail to load, the radios go back to the game's tunes (tested with the files blocked).
+- `check-records.mjs` (the ninth check): every file in the list with its hash, dates within the limits, the game's table
+  matching the list, records only in the 1927 and 1929 branches, and no performer or label named in the page.
+- Not listened to by me. "No words" rests on the catalogue entries (the Library of Congress marks its four
+  "instrumental"); Margie, Charleston, Copenhagen and Chattanooga Stomp I believe are instrumental but did not hear.
+  The steward has two files to judge: the records in the game, and the eleven records eight seconds each.
+- Open: more records (waltzes, a 1925 Charleston-era dance band or two), public-domain pictures or film (not started);
+  the accent choice (task 97) and the other questions from the street round still wait on him.
+
+## 2026-12-21: the street's sounds and the street close to
+
+The steward asked for more detail in store signs, car styles and scale, sidewalks, jetties, and a soundscape: hums
+of cars and machines, radio stations, a ballgame over the radio. He also asked whether public-domain sound or
+pictures could be used (answered in chat; using any would change the "music is original" rule, so it waits for him).
+
+- Sound (`g_radio.js`, new; `g_air.js`; `g_music.js`): radios through an AM-set filter in shops in 1927 and 1929
+  (ballgame, football, a market report, dance music from the game's own tunes), beach radios and phones later; a
+  building site, the 1929 riveting, the wheel's hum, air-conditioning hum later; motors by year (`airMotorOf`: four-
+  cylinder, V8 lope, electric whine), stereo thumps and tram chimes. The announcers' talk is a wordless babble
+  (`airPatter`). check-air holds 33 rules (was 28). Recordings and LUFS figures are in the scratch folder only.
+  I measured the clips but did not listen to them; the steward has the listening page.
+- The street (`d3_street.js`, new): the cars were half size (a 1927 car stood lower than a woman beside it). Cars
+  are now at the people's scale, three kinds in the old years and two in each later year, with parts that keep their
+  own colour whatever the paint (a negative vertex colour, put back in the shader: `carGeo`, `CAR_PAINT`). Cars keep
+  to the right and U-turn at the end of a run (`laneZ`); the trolley is tall and long, its wire raised to meet its
+  pole, the wire poles moved to the kerb. Kerbs (no ink, one draw for the town), hydrants, blade signs on corner
+  buildings (a second sign batch with the plane turned a quarter; 71 of 128 sign places used), shops on both sides of
+  Atlantic Avenue (by hash, with their own counter so no other shop changes its name), and nine rock jetties in 1989
+  and today, kept clear of the lifeguard stands and umbrellas.
+- Scale, learned: the town is drawn about 1.7 units to the foot across and along the map, but the people, storeys
+  and now the cars are about 7 to the foot. The avenues are therefore some 18 "feet" wide at the people's scale, and
+  the cars are slimmer than real for their length to fit two lanes. Widening the avenues would move every building;
+  that is the steward's call if he wants it.
+- Cost: about 6% more draw calls and 5% more triangles at the fixed views; frame time within the test machine's
+  noise (cost_det.js, 1927 and today).
+- Open: the steward's answer on public-domain media; traffic towers (TRN-017 to 019) still for later; shop windows
+  are plain blue panes (goods or lettering in them would be the next close-up detail).
+
+## 2026-12-21: the live crash and the shadow with nobody above it
+
+The steward sent an iPad picture of 1927 at 7:50 am with an error bar ("Attempted to assign to
+readonly property") and a circled shadow that "moves arround erratically".
+
+- One fault caused both. A company spoken across to by another held `live=true` instead of the
+  scene; when a bird came up to one of them, `sceneHeld` set `.stop` on `true` and threw. The
+  throw came before `mi.busy` was set, so the same person reacted again every frame while the bird
+  stayed near, and each throw skipped the rest of `frame()`: `crowdView.tick` (which bodies are
+  drawn) and `sunTick` (the birds' shadows). The shadow rows went on taking the person's new
+  action while the drawn bodies stayed as they were, so a shadow slid about with nobody over it.
+- Fixed: the company holds the scene itself (`g_scene.js`), and `frame()` puts the picture
+  together in a `finally`, so a failure in the town's life can no longer part people from their
+  shadows (`h_tail.js`). `check-scenes.mjs` holds both (rules 13 and 14).
+- Learned: reproduced on the old build by finding a company with `grp.live===true` and calling
+  `mindReact(q,'n',{act:'shoo'})` (scratch `across.js`); the fixed build does not throw. A sweep of
+  all 1,928 people's body rows against their shadow rows found them in step, which is what pointed
+  away from the shadows themselves and toward the skipped frame.
+
+## 2026-12-21, last: more of the town from the research database
+
+The steward's request: "Keep enhancing the city details from the new historical data base".
+
+Done (all in a new part, `d2_details.js`, plus small changes in `c_build.js`, `g4_now.js`, `g4b_89.js`, `h_tail.js`;
+`HISTORY.md` has what each took from its record and what is invented):
+- 1927 and 1929: Brighton Park on the boards at Park Place (its shops are left undrawn, as Convention Hall's are);
+  steamer decks with rows of long chairs on the hotels' porch and arcade roofs (few left out in late October 1929);
+  a lit "spectacular" sign on a steel frame over the Ocean Pier's booths, the game's own toothpaste.
+- 1929 only: the Fountain of Light in the park, its jets white by day and changing colour after dark; behind the park a
+  24-storey hotel half built, brick to the tenth floor, steel to the twenty-second, a derrick on top.
+- 1989: two yellow-and-white trams on the boards; the Golden Gull's new tower in pale pink glass.
+- Today: three green trams between Connecticut and Albany Avenues, none from 6 to 10 in the morning; the north-end hotel
+  (now "THE BEACON") is the tallest tower on the boards, with a white ball beside it that lights up in colours at night.
+
+Measured (software renderer, 960×540, touch on): at four fixed views in each year, 0 to 14 more draw calls and under
+1% more triangles than before; frame time with the CPU slowed four times is within the run-to-run noise (for example
+1927 median 398 ms before, 398 after; today 205 before, 193 after). No page errors in any year. check-all: all 8 hold.
+
+Learned:
+- A batch's ink is a second mesh (`.h`); hiding a batch means hiding both, or a parked tram shows as a black shadow.
+- Nothing new draws from the shuffle (`rnd`): the park hides lots that are still laid out, dice and all, so the rest
+  of the town stands where it stood.
+- The lit ball, set straight behind its tower, was hidden from the sea; it now sits beside the tower on a drum.
+
+Open:
+- The shops in the park plot are no longer for sale at Mr. Finch's window in the old years. A player who had already
+  bought one there (unlikely: lots sell nearest his window first, and the park is far from it) keeps the deed, and
+  sees the park in 1927 and their shop in 1989 and today.
+- Left for later: the traffic towers of 1923 to 1930, and a tram's warning sound and stop calls.
+- Still waiting on the steward: the naming and quoting rule, the accent choice, the tunes, the face-pose idea.
+
+Live: the steward said "Yes put live"; pushed to main at f2ba6c1. The live page matched the build on the third try,
+the Pages deployment reported success, and the live page loaded and played with no errors (voices downloaded).
+
+## 2026-12-21, later: the town's own life (plans for the day, news that travels, memory, the talk of each year)
+
+The steward's request: "Yes a engine for these things and other npc behaviors like leaving the beach
+when the sun goes down or when it rains and they'll pull out umbrellas. Things like that and if we
+can draw conversation topics relevant from our historical data cache. Maybe them talking about
+relevant popular culture. Or even throw in dialogue from movies or tv shows of that time period
+characters. Also, could every npc be a potential memory of the interaction?" Built on the working
+branch for him to try; not on main.
+
+Done
+- **Plans** (`g_town.js`, with the umbrella and the rain hunch drawn in `e_people.js`): bathers
+  walk up off the sand at dusk and in rain, each at their own moment, and come back; those on the
+  boards with an umbrella put it up and stay, the others go in (only out of sight); lifeguards keep
+  hours; the boards thin late at night; in 1989 a fifth go home at sundown.
+- **News**: each year has a day of news (30 pieces, each in three tellings: straight, "they say",
+  bent). It breaks at its hour from newsboys, the paper, a wireless, a television or every
+  telephone, or at one spot on the boards, and passes from person to person along 220-unit
+  stretches, losing sureness. People say who told them, ask, and are put right by someone surer.
+  Companies say it through the scene engine; people alone and the 1929 newsboys say it too.
+- **Memory**: fed, paid, robbed, caught or seen twice, per bird and per person, kept in the browser
+  (`acw_folk`, 360 people a year). It changes what they say and do. What a bird does also becomes
+  news and travels a few hundred yards.
+- **The talk of each year**: 72 things to talk of, from 76 new research records (TOP-073 to
+  TOP-148, each quote checked by the kit; twelve read by hand, `research/CHECKS.md` round 4).
+- **A rule changed**, on his request for popular culture and period dialogue. Before: no real
+  people's names, no famous film or song lines. Now: stars of pictures, music, sport and flying
+  may be named in talk; office-holders, racketeers, business people, companies and their goods may
+  not; lines are quoted only from works of 1930 or earlier, in 1927 and 1929; in 1989 and today
+  works are named, not quoted. The limits are Claude's reading of his request and were put to him
+  as his to change. Written in `CLAUDE.md`, `research/BUILDING.md` and `HISTORY.md`.
+- **A new check**, `check-town.mjs` (26 rules), now part of `check-all.mjs` (eight checks): every
+  piece of news and every topic names records that exist, quoted words match their record, nothing
+  is longer than a bubble holds (90 letters), banned names are absent, and the news and memory
+  behave (spreads from one place, loses sureness, the surer version wins, forgotten at five in the
+  morning, remembered on another day).
+- Three older checks needed stand-ins for the new engine, and `g_mind.js` now works without it
+  (the casting page loads the mind alone).
+
+Measured
+- Headless, all four years: no page errors. Plans: 1927 dusk, dawn and rain; 1929 dusk; 1989 night
+  and rain; today rain. Everyone on the sand leaves in rain and returns.
+- One piece of news from one spot crosses about 25 stretches in under two minutes, straight near
+  the source and bent far off. One robbery reaches about 450 people over 2,400 units in two
+  minutes, of whom about 190 have it straight.
+- Cost on a phone-like profile (touch, processor slowed four times): about 0.05 ms a frame, worst
+  moment 9 ms when rain starts. Moving the clock by hand first cost up to 160 ms once; the catch-up
+  now takes longer strides and no longer shows.
+
+Learned
+- A bubble holds four lines of about 26 letters; anything past 90 letters is cut off. The check
+  now holds every new line to that.
+- "I saw it" lines must be kept for eyewitnesses (marked with a star in `g_town_lines.js`).
+- In rain it reads far better when the people who stay out are the ones with umbrellas.
+- My test server in the scratch folder does not survive a container restart; start it again.
+
+Open
+- Put live on main at the steward's word the same day (commit 42d9820). The live page matched the
+  build byte for byte, the Pages deployment succeeded, and the live load-and-play and voice tests
+  ran with no errors. He has not yet said how it plays.
+- The quoting and naming limits above are his to confirm or change.
+- None of the roughly 600 new lines has a recorded voice; they are words in bubbles.
+- People vanish at the foot of the boardwalk when they leave the sand (no stairs walked); swimmers
+  stand up at once when they leave; people on the boards come and go only out of sight.
+- Rumours are wiped at five in the morning and when the clock is set back; memory is kept.
+- A lifeguard you keep in view past six stays on the stand (people come and go only out of
+  sight); he no longer calls out when off duty.
+- The 1989 title fight is talked of "at the Hall", which the game does not draw in 1989.
+- Real play was tested by stepping the clock by hand, not by a person flying about for an hour.
+- Still waiting on the steward from before: the eleven tunes, the heat shimmer and stoop streaks,
+  the accent choice, and the idea of face poses.
+
+## 2026-12-21, last: the game's notes moved here, and the game kept apart from other projects
+
+Done
+- The steward decided that the game's notes are kept in the game's own folder, and that anything
+  from his other projects used as a tool for the game is kept apart too. The game's entries from
+  2026-12-13 on were moved into this file.
+- Looked for what the game takes from his other projects: no code, no data and no checks. Two
+  ideas live in the game's own code (one record of deeds with every year worked out from it, in
+  `g5_time.js`; who speaks next, in the attention code described in `VOICES.md`). Two files named
+  the other project: the heading in `VOICES.md` (now "NPC attention") and a rule line in
+  `research/BUILDING.md` (reworded). The built page does not change.
+- Added `CLAUDE.md` in this folder with the working rules for game sessions, and a short pointer to
+  it at the top of the repository.
+- At the steward's word, the same day: the moved entries were taken out of the other project's
+  notes (a short line there says where they went, and its rules now say game work is not logged
+  there), and this notes move was put on main so that new sessions find it. The live page is
+  the same page as before.
+- He asked whether some part of that project could enrich the play and the people (what they do,
+  what they are like, how they behave). Answer given: no code to take, and none wanted, but three
+  of its ideas would suit the game if rebuilt in the game's own files. (1) News that travels:
+  each person holds a few things they have heard, each with how sure they are and who told them,
+  and it passes from person to person along the boards. Today's people already tell 1927 tales
+  with a degree of sureness (`g5_time.js`); nothing yet travels within a day. (2) People who
+  remember the birds: fed or robbed, and they tell their company. (3) A plan for the day that
+  changes when the weather or the news does. Recommended first: news that travels, starting with
+  October 1929. (He chose all three the same day: see the entry above.)
+
+Open
+- (Answered the same day: all three were built; see the entry above.)
+- Still waiting on the steward: the eleven tunes, the heat shimmer and stoop streaks, and the
+  accent for the old years (A, B, C or D).
+- Not built yet from the research records: parasols, fur collars on the 1929 coats, taller 1929
+  hat crowns, and the Black workers who pushed the rolling chairs and staffed the hotels.
+
+## 2026-12-21, later: the first build round from the research database, and thin lamp-post shadows
+
+Done
+- The steward said: "Yes, start adding and rebuilding from new data. Also fix the shadow anomy
+  with the light poles along the building." Both are on the Sperm-Racer branch
+  `claude/serene-shannon-rq8ig2`, commit 0e40cfb. After seeing the before and after pictures the
+  steward said "Yes put live", and 0e40cfb went to main. That also put the research database
+  (`tools/atlantic-city/research/`) on main. The public page was checked after the push: its
+  file matches the build, the play test and the voice test passed, and no test hooks were left in.
+- The shadow: in today's car park, the light standards (3 units wide) were entered in the shade map
+  as roofs. The map's squares are 10 units, so each post shaded the ground and the wall beside it
+  as a broad stepped band. Thin posts now stay out of the shade map (birds can still perch on
+  them), and the car-park posts cast thin shadows of their own that follow the sun.
+- From the records, in 1927 and 1929 only: benches turned to face the walk with their backs to
+  the sea, in wood and black iron (STR-017); rows of canvas deck chairs on the sand by the rail in
+  1927 (STR-022); rolling chairs with a flat canopy, kept to the lanes by the rail (TRN-021);
+  women's hat colours from a 1927 catalogue, with brims rolled up at the back (CLO-005, CLO-006);
+  bathers mostly in one dark suit and white caps instead of stripes (CLO-001 to -003, -016,
+  -017); wide men's trousers (CLO-068); the 1929 coat and hat colours (CLO-020, -021, -023,
+  -026). 1989 and today keep their old benches and hooded chairs. The game's `HISTORY.md` lists
+  each change, its record and what was invented around it.
+- Checks: the game's own checks passed (7 of 7) and the page rules held (no test hooks, three map
+  credits). Before and after pictures were taken from the same views. The random choices that
+  place people are the same as before, so everyone stands where they stood. The scene grew by 11
+  to 20 draw calls in 1927 (the deck chairs) and by 3 small pieces today.
+
+Learned
+- A shader shared under one name must not change between years: the old benches needed their own
+  name, or a trip in time would have shown the wrong one.
+- A catalogue says what a shop hoped to sell, and a few photographs show a few days on a few
+  blocks; the round treats them as a painter's references, and `HISTORY.md` says so.
+
+Open
+- Still waiting on him: the eleven tunes, the heat shimmer and stoop streaks, and the accent
+  choice (task 97).
+- Not built yet from the records: parasols, hair (only close up), fur collars on 1929 coats, the
+  1929 hats' taller crowns, and the Black workers who pushed the rolling chairs and staffed the
+  hotels, which `HISTORY.md` already lists as missing.
+
+## 2026-12-21, earlier: a checked research database of Atlantic City details for the next build, and three repositories read
+
+Done
+- The steward asked for research on details from the four times in the game that could help the
+  build or the storyline: "clothing styles and cuts, brands, advertising, building architecture,
+  census, topical conversations, maps", down to "edges of boardwalks or fire hydrant styles", as
+  a database a later build session can build from. It is in `tools/atlantic-city/research/` on the
+  Sperm-Racer branch `claude/serene-shannon-rq8ig2` (commits f392609, 69a2a0c, 62a5298, 10aa89f,
+  14fd35f and 841954c). It is not on main and does not touch the live game.
+- 677 records in nine subjects (clothing, brands and advertising, architecture, street and
+  boardwalk, census and prices, topics and slang, maps, transport and sounds, food and
+  amusements) for summer 1927, late October 1929, summer 1989 and today. By year: 1927 222,
+  1929 231, 1989 204, today 193 (a record can cover two years). 277 source pages (310 counting second sources).
+- Each record carries the claim in the researcher's words, an exact quote of 4 to 60 words from a
+  page that was actually fetched, the source, the scope (years, place), a confidence, what the
+  claim rests on (stated, inferred, observed), which parts of the game it could serve and one line
+  of how to use it. A program checks every quote against the stored page text, and did so again
+  on the day of assembly: 646 exact, 31 the same letters with different punctuation, none
+  unconfirmed. `views/` has an index (one line a record), pages by year and by subject, a
+  coverage table, and a list of where sources disagree. `BUILDING.md` maps each part of the game to its files. `gaps/` says what was looked for
+  and not found.
+- Method: nine researcher agents ran in parallel on one subject each, with a shared page cache and
+  a rule that real names, brands and people are evidence only and never go on the game's signs or
+  into its talk. The account's five-hour usage limit stopped all nine once; nothing saved was
+  lost, and only the thin subjects were resumed. A second pass filled 1989 and today (census,
+  topics, clothing, brands, transport, food, weather); a third pass added hair.
+- Checks, all by this same Claude session (so a careful second reading, not an independent check):
+  three hand rounds, 69 records read against their pages, 50 supported in full, 17
+  fixed and 2 weak but labelled; two of the fixed had a detail the page contradicts (a
+  Philadelphia official placed in Atlantic City, and which way a photographer faced) and the rest
+  had a clause the page does not give (pictures were compared with the pictures themselves);
+  and three automatic scans of every record (numbers in a claim must appear in the source,
+  conclusions tacked on with "so", and words in a claim that are absent near the quote).
+  `CHECKS.md` lists every record read and what changed.
+- The steward also sent three repositories to look at (humanoit, VoiceStudio, GNM). I read their
+  READMEs, licences and layouts and ran none of them. humanoit (MIT) is body, hair, cloth and pose
+  tools for Unreal and Godot; its gaze-target hold is the only idea worth borrowing (the game's
+  people already blink and drift their eyes). VoiceStudio (AGPL, default voice weights
+  non-commercial) needs a GPU and cannot run in the page; its voice description prompts might help
+  someone audition a 1930s stage accent offline. GNM (Google, Apache code) is a research tool for
+  photoreal heads; its list of 68 standard face controls shows what the game's faces lack (a cheek
+  lift on a real smile, a nose wrinkle).
+
+Learned
+- A program that checks quotes cannot catch a claim that runs past its quote. In the hand checks
+  about one claim in four had an extra clause the page does not support (an invented superlative,
+  the wrong city, a "so ..." conclusion, a first-person "I found"). Sampling by hand and the three
+  scans found them; the fixes are listed in `CHECKS.md`.
+- Tables read from scanned reports lose the link between label and number (the casino
+  commission's job table, census tables). Pair them only where the page does.
+- Some researchers' "how to build it" lines told the builder to put real slogans and business
+  names on signs, against the game's rule. 51 were rewritten and every rendered page now
+  starts with the rule.
+- The game's `HISTORY.md` gives 37,962 people for 1990 and 38,489 for 2020. The sources found give
+  37,986 (the state data centre) and 38,497 (the 2020 census as Wikipedia reproduces it).
+  census.gov was blocked from here, so this is not settled and `HISTORY.md` was not changed.
+- Pages the kit could not read: Britannica, HathiTrust, newspapers.com, the Wayback Machine, the
+  county library's archive, nj.com, Washington Post and several state archives. 1927 and 1929
+  local daily papers are missing for that reason, so day-by-day talk for those weeks rests on
+  national papers, trade papers and the 1939 WPA guide.
+- Care: one record was cut back because a news item about a mayor's re-election also carried an
+  allegation about his family, which the game has no use for; the two records on his 1989 arrest
+  now say that most charges were later dropped and tell the builder to invent the name; one phone
+  number was removed.
+
+Open
+- The steward has not said what he thinks of the eleven tunes, of the heat shimmer and the stoop's
+  streaks, or which accent (A, B, C or D) he wants for the old years (task 97). Nothing in the game
+  was re-recorded; the old-years voice packs would add about 45 MB.
+- Gaps the database says plainly: nothing from Atlantic City itself dated
+  October 1929 for ads, signs or hotel rates; no sign text dated 1989 (the casino sign pictures
+  are from 1985 and 1986); few current Boardwalk shop signs; weather, hair and the 1989 piers are
+  the thinnest parts of the coverage table; architecture and maps had one research pass, not two.
+- A person should spot-check the database (README says how); a historian would do better. The
+  608 records not read by hand have had only the three scans; expect about a quarter to run a little
+  past their page.
+- The population figures in `HISTORY.md` need settling against census.gov.
+- Optional, for the steward's say: a few extra face poses (cheek lift, nose wrinkle), shown first
+  as before and after pictures on the branch.
+
+## 2026-12-20, last: shadows that follow the sun, close-up detail, and music from places in Atlantic City, now live
+
+Done
+- The steward sent a picture of the 1927 boardwalk at 5:50 pm and asked for "little details and
+  textures on buildings and surrounding areas when observed as foreground and mid ground",
+  shadows of "the people and things" that "change with the sun and move positions", and "music
+  coming from certain areas". All three are on the Sperm-Racer branch
+  `claude/serene-shannon-rq8ig2` as e0a8b7b and 5ddce3b. He then said "Yes put live", and
+  Sperm-Racer main is now 5ddce3b.
+- Checked before the push to main: main (7fab570) was an ancestor of 5ddce3b; the shared kit on
+  main was unchanged; a fresh build gave the same page as the commit; all seven game checks
+  passed; no test hooks, no project name, the map credit present; the tree was clean.
+- Checked after: the live page's hash equals the build's (b1f0d19f56c4958c...); all eleven
+  tunes served from the live site are the same bytes as the repository's; the live game starts
+  with no errors; voices still download in pieces (16 partial downloads, no errors). The
+  in-browser music test needs test hooks the live page does not have, so it was not run live.
+- The sun now follows Atlantic City's real path for summer and for late October. Buildings put
+  the ground and walls in shade (worked out from the roof heights the game already had); lamps,
+  benches, umbrellas, chairs, booths, vehicles, the 48 nearest people and both birds cast
+  shadows on their own ground, long or short and turning with the hour. Far people's foot
+  shadows stretch along the sun.
+- Close-up texture (brick courses, stone joints, stains, curtains, board grain and nails,
+  shells and footprints, pavement slabs, street seams) fades in only within about 150 to 450
+  units of the eye, in all four years.
+- Eleven short looping pieces, written by rules from a seed and played on an MIT-licensed
+  sound bank, play from places in each year (ballroom, carousel, Hippodrome, penny arcade;
+  radio and violin in 1929; lounges, arcades and a record shop in 1989; a club, casinos,
+  karaoke bar and arcades today). They load only near their place: 0.5 to 0.9 MB a year.
+- Checked: no shader errors in any year at several hours; the seven game checks pass; no test
+  hooks, no project name, the map credit present. Measured cost: 3 to 26% more triangles (most
+  in close crowded views) and about 55 more draw calls; on phones and tablets the people's
+  shadows are only the cheap drawn-out kind. In a browser test every year's music loaded and was heard near its
+  place, with no errors.
+
+Learned
+- The synth's built-in reverb drifts between repeats, so its loops had seams. Rendering dry and
+  adding a reverb wrapped round the loop removed them. Tempos must give a whole number of
+  microseconds a beat, or the loop drifts by a sample each time.
+- The kit's lighting read the camera position from a value that is zero for its basic
+  materials; the game's own patched materials now get the real one.
+- In one of six fly-past runs the game logged one caught error from the people's minds
+  (`mindTick`) while the bird was being moved by the test every frame. It did not recur in five
+  more runs and I did not find its cause.
+
+Open
+- The steward has not said what he thinks of the music. The tunes are a machine's; he may want
+  some changed or dropped. A listening medley and a recorded fly-past were sent to him.
+- Building shade has a stepped edge close up (12-unit cells).
+- Trees and hay bales cast no shadow.
+- The modern years' walls get the same brick, stone and stucco rule as 1927.
+- The open items of the entries below still stand: the heat and stoop feedback and the
+  accent choice.
+
+## 2026-12-20, later still: the ear, talk and weather round and the heat and stoop round went live
+
+Done
+- The steward asked whether the latest version was on main and, if not, to push it. It was
+  not: main had the cloth version (b77ce73). Sperm-Racer commit 7fab570 (which carries 3a1b1f2,
+  the ear, talk and weather round, and the heat and stoop round) is now main.
+- Checked before the push: main was an ancestor of 7fab570; the shared kit on main was
+  unchanged; a fresh build gave the same page as the commit; all seven game checks passed; no
+  test hooks, no project name, the map credit present; the tree was clean.
+- Checked after: the live page's hash equals the build's (38c72fa6ecad06c7...); the live game
+  starts with no errors; voices play and download in pieces (17 pieces, all answered with
+  partial content).
+
+Open
+- The steward has not yet said how the heat, the stoop's streaks or the rush of air look and
+  sound to him; the open items of the two entries below still stand, except that both rounds
+  are now on main.
+
+## 2026-12-20, after that: the cloth version went live; heat off the beach and a stoop, borrowed from the racing game's own air
+
+Done
+- The steward wrote: "Put cloth version on main" and then that some of the atmospheric effects
+  used in the racing game could be good here, "like the heat off the beach that we used in
+  Rosalie's course", and "maybe some warp effects when the birds dive". I read the first
+  sentence as approval for the cloth commit only (b77ce73), not for the later round (the ear,
+  the talk and the weather, 3a1b1f2), which he has not commented on.
+- The cloth version is live. Checked before the push: main was an ancestor of the commit, the
+  shared kit on main was unchanged, the page rebuilt and its checks passed, the tree was clean.
+  Checked after: the live page's hash equals the built page's, the page starts with no errors,
+  and voices download in pieces as they should.
+- The racing game's finishing pass (in the shared kit, which was not changed) already draws,
+  over the finished picture, heat shimmer, low mist, haze, a boost's "warp", a ring of bent
+  light and an afterglow. The Atlantic City game already used the mist and haze for weather.
+  Two more are now driven from the game's weather file:
+  - Heat off the ground. The far sand, the far boards and the sea's edge waver on a bright
+    day between mid-morning and late afternoon, strongest about noon. About half strength on
+    an ordinary clear day; full strength, starting nearer, with a pale sand-coloured glare
+    low over the beach, in the weather the game calls hot. None at night, in autumn 1929,
+    under cloud, in rain or fog; less in a breeze; none when the lens is high above the
+    ground; most over sand, least over water.
+  - The stoop. When the bird the player flies dives (the Dive button or Shift), streaks of
+    air run in from the picture's edges toward the point he is falling to, starting about
+    half a second in, and are gone about two seconds after he pulls out. The top strength is
+    0.52 of what a race's strongest boost uses.
+  - With it, a rush of air in the sound, rising with the bird's speed; silent at a cruise and
+    in a fast glide.
+- A player who has asked their device for less motion gets neither shimmer nor streaks.
+- Checks: three new rules (the rush, when there is heat, how the stoop opens) in the game's
+  air check, now 28 rules; the full set of seven checks passes. A stepped film (heat on a
+  clear day and on a hot day, each beside the same view without it; a three-second stoop
+  beside the same stoop without streaks) was recorded with no page errors. The stoop's sound
+  was captured and measured: about 11 dB above the quiet of the high air at the bottom of a
+  three-second stoop (from about -43.5 dB to -32.5 dB), back down within two seconds.
+- Sperm-Racer's working branch has the work (7fab570). Nothing of it is on main.
+
+Learned
+- The Atlantic City game's frame never ran the kit's own stepper for the warp, so setting the
+  warp's strength did nothing until the game stepped it itself.
+- The kit aims the warp at "the racer you drive". The world has no racers, so for the one
+  draw a stand-in is placed at the point the bird is falling toward. The kit did not need
+  changing.
+- The kit's heat goes only by distance and by how level the line of sight is. That suits a
+  racer on a road. A bird's lens can look down on a whole town, which would all swim; hence
+  the rule on the lens's height and on what ground lies ahead.
+- Heat and warp are switches inside the finishing pass that already runs every frame; they
+  add no drawing pass. I did not measure frame time on a phone.
+- My first strength for the stoop (0.62) looked like a rocket in the stills: long white lanes
+  over much of the picture. I lowered it to 0.52. That is my eye on stills, not the steward's
+  judgement of it in motion.
+- The first rule for the rush was not quite silent in a fast glide; the new check found it.
+
+Open
+- The steward has not yet seen this round. For him to judge: whether the streaks are too
+  strong or too weak for a gull, whether the shimmer reads as heat, and the rush of air,
+  which I can measure but not hear.
+- Whether the round before this (the ear, the talk, the weather) and this one go on main.
+  Neither is approved.
+- Not brought over, on purpose: the afterglow (it would smear the crowd), the ring of bent
+  light, and the glow of the air toward a low sun. The last is the natural next one to try,
+  for dawn and dusk.
+- Still open from before: his choice among the four accent samples; whether the flowing
+  manner of the figures is what he meant; land money and the trust; protection as a weekly
+  fee.
+
+## 2026-12-20, earlier: the game listens from the centre of the picture; people talk to each other; weather
+
+Done
+- The steward sent a screenshot of the live game with drawings on it: a green mark at the
+  centre of the picture, rings round figures, bands across the boardwalk at growing distances,
+  arrows on walkers. His words asked for the sound to be heard from that centre point, for
+  what is too far to be folded into a middle and a far noise, for the people heard clearly to
+  have who they are count (sex, Myers-Briggs, Enneagram), for a generator that gives them
+  storylines with each other and with the town in that year and hour, for them to act
+  naturally and not notice a listener at a distance, for personal space from far to touching,
+  for more kinds of weather, and above all for people who do not repeat themselves. He did
+  not answer whether the cloth version should go on main. All of this round is on the working
+  branch only.
+- The ear. The game now listens from where the centre of the picture meets the ground beyond
+  the bird, at head height. Near it words are clear, further off voices are a mumble, and
+  beyond that the crowd is one sound. A thin ring shows the spot when it is away from the bird.
+- Company and talk. About half the people now walk or sit in company (sweethearts, married
+  couples, friends, a parent and a grown child, a parent with a small child, workmates), each
+  with a reason for being in town that belongs to the year. Talk is assembled: one opens, the
+  other answers according to their nature, the first may have the last word. Lines are chosen
+  to fit the year, place, hour, weather, bond, reason, nature, sex, age and what the company
+  has already said and agreed. Mood moves with each answer; a run of cold answers ends in a
+  falling-out, a stretch of walking apart, and a making-up. A bird close by stops them; from
+  a roof they can be listened to. 1,024 lines, 1,902 recordings made on this machine with the
+  free local voice model (19 MB; the game downloads one line at a time).
+- Weather. Clear, windy, overcast, sea fog, rain, storm and heat turn by themselves, with
+  odds by year and hour. Only the rain is new drawing. Sound and talk follow the weather.
+- A listening page with the game's own sound and what was said written out, and pictures of
+  each weather, went to the steward. The game's seven checks hold (a new one for the talk).
+
+Learned (opinion)
+- The game's world is painted, not lit. Dimming the sun for cloud changed nothing in the
+  picture; I measured the same colours in clear weather and in rain before I believed it.
+  Weather had to be made from what the painting already had: its own dusk, the kit's depth
+  haze, and one sheet over the picture.
+- My first storm was a bright mist. A storm is dark first and wet second.
+- Reading a transcript of the game's own talk found what no rule had: "Good. That's settled,
+  then" after a comforting answer; a quarrel that was never made up because the listener had
+  moved away, leaving a pair walking apart for good; two conversations at the listener's
+  elbow on top of each other. A last word has to know what it follows. Whatever starts for
+  an audience has to finish without one.
+- I added a comment in the middle of a line that held several statements and cut the rest of
+  the line off. This file's long lines make that easy to do. The build check caught it.
+- Looking at my own final pictures found one more: in fog, rain and storm the words over
+  people's heads were dimmed with the scene, because the haze is laid over the picture by
+  distance and the bubbles had none. They now mark themselves as close to the lens.
+- In the old years my test's rooftop was too tall for the lens to reach the boardwalk, so
+  the ear sat on the sand and one recording had almost no talk in it. The numbers looked
+  fine; the transcript did not. I re-aimed the test and recorded those four again.
+- Thunder made only of very low sound did not rise above the storm in the recording, and
+  would be silent on a telephone's speaker.
+
+Open
+- His ear and eye: whether the listening point feels right, whether the talk sounds like
+  people, whether rain sounds like rain, whether the storm is too dark. None of that can be
+  measured here.
+- People do not yet put up umbrellas, hurry for cover or leave the beach in rain.
+- Whether to put this round, and the cloth before it, on main: asked, not answered.
+- Still open from before: the accent for the old years (his choice of A, B, C or D); whether
+  the flowing manner is what he meant.
+- Children in company have words to read but no recorded voice.
+- Not measured: a telephone. The fog and the rain haze use the kit's own air, which the kit
+  switches off on a weak device; plain haze stands in there, and I have not seen it on one.
+
+## 2026-12-20, latest: the flowing figures went live; the game's own moving cloth
+
+Done
+- The steward wrote "Pit on main". I took that as approval for the flowing-figures version only
+  and put it on Sperm-Racer's main. The live page was checked against the built one (same
+  file) and loads without errors.
+- He sent a research paper on simulated clothing (a learned cloth solver, 2026). I read the
+  project page and the code's front page through a summarising fetch, not the paper itself, and
+  ran nothing. My report: it cannot run inside the game (it needs a strong graphics card and
+  keeps the state of every cloth point from frame to frame; the crowd keeps none). He answered
+  that the game must not be overloaded, that the paper is an example of what looks good, and
+  that I should make my own rendition that works in the game's drawing library.
+- Built that on the working branch. No code, data or model of the paper is used. The cloth is
+  worked out afresh each frame from what pushes it: a sea breeze with travelling gusts,
+  stronger in October 1929; skirts that press on the windward side, fill and flutter on the
+  other, swing with the stride and trail it at the hem; shirt tails and hair carried downwind;
+  wrinkles at elbows, knees and ankles that deepen as the joint bends, made by turning the
+  light and not by adding triangles.
+- Seated people were photographed for the first time. A thigh came through the lap of a seated
+  woman's skirt and a seated man's knee had a hole; both were in the live version already.
+  Both are mended on the branch.
+- Measured against the live version, in turn, twice each: no slowing that can be told from the
+  machine's own noise (about 5 per cent); triangles up by 0.7 per cent in 1927 and not at all
+  today. The game's six checks hold. Nothing of this is on main.
+
+Learned (opinion)
+- "Looks simulated" is mostly three things a viewer reads at once: cloth is late (the hem
+  hears of a step after the hip does), cloth is pushed and never passed through, and cloth
+  differs from one side of the body to the other. All three can be had without memory.
+- My first pressed skirt was a bubble: I drew the cloth toward the legs more and more toward
+  the hem. Cloth hangs from something; holding it to the hips' outline, and to the thighs only
+  in a strong wind, gave the plumb front and flying back that a wind makes.
+- The delay that makes a hem trail also made the forward leg walk through the skirt. A delay
+  may apply only to a leg going away from the cloth.
+- I had never photographed anyone sitting. Two old faults were waiting there. A study set
+  should include every pose the game uses, not the two I think of first.
+
+Open
+- Whether the cloth reads as cloth to him, and whether the wind is too much or too little.
+  Only his eye can say. The film sent to him shows the live version beside the new one.
+- Whether to put it on main: asked, not yet answered.
+- Still open from before: whether the flowing manner is what he meant; the accent for the old
+  years (his choice of A, B, C or D); how the sound strikes his ear.
+- Not measured: a telephone's graphics chip. The wrinkles cost a little for every pixel of a
+  person, which the test machine does not weigh as a telephone would.
+
+## 2026-12-20, last: the game's people drawn in a flowing manner
+
+Done
+- The steward looked at the people and wrote that they should not be so blocky. He attached
+  three pictures: poster drawing of about 1900 and a living illustrator in that line. I read
+  that as: long curves, cloth and hair in folds and locks, a contour that swells and thins,
+  soft modelling. Built on Sperm-Racer's working branch in that manner; no work was copied.
+  Nothing went to main. He has still not answered whether the earlier round should go live.
+- Light and line: one soft turn from light to shade in place of two flat tones; the people's
+  own contour, heavier under a form and away from the light; inner lines for hair strands,
+  skirt folds, shirt hems, trouser creases and gathers.
+- Shapes: skirts and shirts that hang in folds with an uneven hem; hair grown from a hairline
+  with tapering locks; a cloche and a felt hat with real shapes; sloping shoulders; curved
+  thighs and upper arms; a woman's chest under her top in the later years.
+- Stance: the back is an S from the side; standers put their weight well onto one leg with
+  the hip out and the shoulders against it; the arms hang eased and unalike.
+- Checked in pictures for every kind of person in 1927, 1929, 1989 and today. The game's six
+  checks hold. Sent him a before and after sheet.
+
+Learned (opinion)
+- Three times a patch of the wrong colour showed on a shirt and three times my first
+  explanation was wrong (the line of the back; then the seat; then the hip turn). Each was a
+  real fault and worth fixing, but the patch stayed. What found it was enlarging the picture
+  until the patch had a shape: a flat-topped strip, which could only be the top of a tube. A
+  shirt is an oval in plan and the two legs under it are round, so they meet the cloth at the
+  front corners first. Look at the evidence closely before theorising.
+- Flowing forms cost triangles. The first build was about a fifth heavier per person; trimming
+  what cannot be seen took half of that back. On the test machine a frame takes about 5 to 7
+  per cent longer than before (paired runs; the machine's own noise is about 5 per cent). A
+  telephone was not measured.
+- A study picture through a long lens makes the contour look four or five times heavier than
+  it is in play. Studies are now taken with the game's own lens, close.
+
+Open
+- Whether this is the manner he meant. Only his eye can say.
+- Hands are still mittens with a pointing finger, shoes are plain, and lapels are angular.
+- The drawn portrait card and the audition page's figures were not touched.
+- Still open from before: accent strength; how the sound strikes his ear; whether the movement
+  reads as alive; land money and the trust; protection as a weekly fee; whether to go live.
+
+## 2026-12-20, later: the game's sound, voices and people
+
+Done
+- The steward listened to the live Atlantic City game and asked for seven things: the upgraded
+  people in every year, smoother linework, better movement, a transatlantic accent for the old
+  years, voices with range and feeling, crowd sound that works like atmospheric perspective,
+  and background sounds that are not voices. Built on Sperm-Racer's working branch. Nothing
+  went to main; he has not yet been asked.
+- Sound with distance. Words are clear within about ten metres, muffled to a tune by sixteen,
+  and a crowd far off is a murmur made from the game's own recordings. Before, a voice was
+  silent past twelve metres and there was no crowd sound at all.
+- Sounds of the place: surf, gulls, footsteps on the boards, rolling chairs, motor cars with
+  horns of the period in the old years, slot machines in the later ones.
+- Voices. Each person now has a voice of their own inside the range of their recording, and a
+  line is played with the feeling of the moment: pitch, pace, loudness, a tremor, a rise on a
+  question. The recordings themselves are calm readings and that cannot be changed by
+  playback: nobody laughs, sobs or shouts.
+- Accent. Forty samples in four strengths were sent to him. Nothing was re-recorded. He wrote
+  "1930's"; the game's old years are 1927 and 1929, and he was told so.
+- People. All sixteen kinds of person, in all four years, are now built from one figure with
+  a modelled face. Before, only the 1927 man and woman had it. People near the camera are
+  drawn from a finer build of the same figure. The close-up face works in every year.
+- Movement. Walkers turn the shoulders against the hips and lean into the walk; standers
+  shift their weight from leg to leg and breathe; heads glance and rest; a speaker's hands
+  come up with the line and go down after it; reactions gather, overshoot and settle, and the
+  trunk joins in. A skirt now goes with the legs. The startled jump no longer holds the arms
+  out like wings.
+- Sent to him to judge: a listening sheet (117 clips), two linework pictures, a before and
+  after film of the movement (73 seconds), and a before and after sheet of the later years'
+  people.
+- Checks: 39 rules for the voices, 19 for the air, the figure checks for all sixteen kinds and
+  a new one for the speaker's hands all hold. The final page has no test hooks and does not
+  name this project.
+
+Learned (opinion)
+- The first movement clips were wrong and looked plausible. The recorder took a picture while
+  the game ran on, so several steps of the game passed for each picture and a gesture of 2.6
+  seconds came out a third of a second long. I had judged the walk "natural" from those. The
+  recorder now holds the game and releases one step per picture, and prints the game time it
+  covered. Same lesson as last time: try the yardstick on a known answer first.
+- A subject picked by position can hide the thing being shown. The first man chosen for the
+  speaking clip was one of the one in five who keep their hands still. The subject is now
+  chosen for what the clip is meant to show.
+- The later years became cheaper to draw, which I did not expect: about 2.1 million triangles
+  a frame against 4 to 4.9 million before, with the same crowd. I measured twice before
+  believing it and compared the two pictures to see that nobody was missing. I do not know
+  exactly which of the old figures were the heavy ones.
+- Frame time on the test machine follows the area painted, not the triangle count, so it says
+  little about a telephone. That was not measured.
+
+Open
+- Which accent strength he wants, and whether the Don and his crew should keep their own way
+  of speaking. The re-recording waits for that.
+- How the sound and the voices strike his ear, and whether the movement reads as alive to his
+  eye. The numbers cannot stand in for either.
+- The drawn portrait card is still for the 1927 and 1929 man and woman only.
+- Recorded sound effects (through his own credits elsewhere) were not used; everything here
+  is synthesised or cut from the game's recordings.
+- Still open from before: whether the cartoon faces are wanted anywhere; whether land money
+  should land in the trust; whether protection should be a weekly fee.
+
+## 2026-12-20: the game's voices calibrated
+
+Done
+- The steward had worked on the Atlantic City game with ChatGPT: a voice engine that plays
+  recorded lines, and a new template for the people. He asked for the voice engine to be
+  calibrated, for three repositories to be looked at for ideas, and for development to be
+  pushed further. Built on Sperm-Racer's working branch (be24992). He said yes to putting it
+  live, and it went to main the same day.
+- The live version was merged into the branch. His new template for the people replaces the
+  cartoon faces of 2026-12-17, which stay in history (9e90c15). The walking recalibration and
+  the two bug fixes carried over; both bugs had been in the live version until then.
+- The voice engine was measured on all 2,872 recordings, then changed where the numbers showed
+  a fault:
+  - Pitch was made by playing a recording faster or slower, so a higher voice was also a
+    faster one with a smaller head. Pitch now moves by itself.
+  - A fifth of the shipped sound was silence at the ends of lines. It is trimmed when played.
+  - A third of lines were held back in loudness, and the Don was the quietest voice. Levels
+    now match within about half a decibel for 9 lines in 10.
+  - Some women were pushed down into a man's range. Each voice now has a range it stays in.
+  - To play one line the game downloaded a whole pack. On a slow phone connection only 4 of
+    25 lines were heard. It now asks for the line alone: 20 of 20 on the same connection.
+- From the three repositories, ideas only and no code: eyes that glance and blink per person,
+  lips that take round and spread shapes, tests that count over simulated minutes, and checks
+  written as one plain sentence each with one command that ends in PASS or FAIL.
+- A page with nine lines, each as the game played it before and as it plays it now, was sent
+  to the steward to judge by ear.
+- Checks: 28 rules for the voices and 9 for the eyes hold. Walking, every building that can be
+  entered, and the audition page were rerun. Frame time is the same as the live version on the
+  test machine. The final page has no test hooks and does not name this project.
+- After it went live: the public page is the built page byte for byte, loads with no errors,
+  and played three recorded lines fetched as parts of files (53 KB in all).
+
+Learned (opinion)
+- Measuring before changing found faults nobody had named. The slow-connection result was the
+  largest and was invisible on a fast line.
+- Telling lip shapes from the sound alone was tried and was right about 6 times in 10, so the
+  words of the line decide the shape and the sound only sets the timing. A measured failure
+  changed the design, and the game's notes say so.
+- Twice the test's own yardstick was wrong while the code under test was right. A new measure
+  should be tried on a signal with a known answer before it is trusted.
+- Numbers show the engine does what was asked. They cannot show that a voice sounds right.
+  That is for the steward's ears.
+
+Open
+- The steward has not yet said how the voices sound to him. The numbers cannot stand in for
+  that.
+- About 6 in 10 crowd lines have a recording outside 1927 (7 in 10 in 1927). That rises only
+  by recording more lines, which is his work with ChatGPT.
+- The game's voice notes, from his work with ChatGPT, had a heading that named one of his other
+  projects. The page players load does not name it. (He decided on 2026-12-21 to keep the game
+  separate; the heading was renamed.)
+- Still open from before: whether the cartoon faces are wanted anywhere; whether land money
+  should land in the trust; whether protection should be a weekly fee.
+
+## 2026-12-17, later: the birds' walking recalibrated
+
+Done
+- The steward asked to recalibrate the birds' walking controls. Built on Sperm-Racer's working
+  branch (99004bf), not live. Flight is unchanged.
+- Measured first, then the same test was run on the old and new versions with an even clock:
+  - A thumb a little to one side on the stick, 3 seconds: old veered 54 degrees, new 4.
+  - A tap of a turn key: old 15 degrees, new 8. Held a second: old 149, new 112.
+  - Walking and turning 2 seconds: old turned almost a full circle, new about half.
+  - Camera dragged round, then walking: old stayed off to the side, new comes back behind.
+  - A 20-unit step down: old took off and flew at nearly three times walking speed, new hops
+    down on foot. A wall met at an angle: old stopped dead, new slides along it.
+- Walking into, round and out of every building that can be entered gave the same results
+  as before. The final page loads with no errors and no test hooks.
+
+Learned (opinion)
+- The steward named no single fault, so measuring each part of walking against the old
+  version gave him numbers to judge instead of a guess at what he meant.
+- The birds' feet step to the band's beat, not to the ground they cover, so they slide a
+  little at walking speed. That comes from the racing game's own drawing and was left as is.
+
+Open
+- The steward to try walking and say whether it goes live, with the faces.
+
+## 2026-12-17: faces for the game's people, drawn the racers' way
+
+Done
+- The steward asked to keep working on the people of the Atlantic City game in the style of
+  the main racing game's cartoon characters.
+- Built on Sperm-Racer's working branch (9e90c15), not live:
+  - The crowd: big heads, round mitts and shoes, and a face painted on by the graphics code
+    (round eyes with sliding lids, floating brows, a mouth that grins, gapes or tightens).
+    Each face has its own features. Its look at rest comes from the person's nature, read as
+    eight drives. Answers to the birds and talking change it, and everyone blinks.
+  - The story's people (the Finch family, Miss Wren, Mac and Dee, the guide, the pawnbroker,
+    and the people indoors) now wear the same face. Mr. Finch's and the pawnbroker's answers
+    in the trade show on their faces. Some hats and glasses were moved off their eyes.
+  - Two bugs from the 1929 round, already live, were fixed. Both were code left behind a
+    comment. One made the inside of the Lucy building in 1927 throw an error on every frame.
+    The other turned off the limit on how often a deed is written in the record.
+- Checks: portraits of the crowd and the story's people in all four years, old against new.
+  Walks through every building that can be entered. The final page loads with no errors and
+  no test hooks.
+- Cost, measured on a test machine without a graphics card: frames take about a quarter
+  longer, because the round shapes add about a quarter more triangles. The painted faces
+  themselves add about 2%. Phones and tablets get a lighter cut; there the triangles rose
+  about a fifth. How it runs on a real device was not measured.
+
+Learned (opinion)
+- Three things cost the most time. The graphics card takes at most 16 inputs per shape, so
+  the face's numbers had to share spare ones. The kind of material these figures use is not
+  told where the camera is, so their faces stayed blank until it was passed in. And a line of
+  code written after a comment on the same line silently stops running.
+- Taking the old version's pictures first found the two live bugs. Before-pictures are worth
+  taking for any change that touches what people see.
+
+Open
+- The steward to look at the pictures and say whether this goes live.
+- Still open from before: whether land money should land in the trust instead of the pocket,
+  and whether protection should be a weekly fee.
+
+## 2026-12-16, latest: the trade, rivals and drives in the game
+
+Done
+- The steward asked for money that behaves by year, a way to move things across time, the
+  Don's family as a business partner, protection, a crew, rival gangs, and natures that
+  shape how characters answer, worked out by simulating play from both ends.
+- Two simulation agents were run: one played four kinds of player against draft rules,
+  one played the characters by nature. Both are AI work, not independent checks.
+- Built on Sperm-Racer's working branch (a527e10), not live:
+  - Three pockets: 1920s money, 1989 money, today's. Later money is held, and no good, in an
+    earlier year; 1989 money spends today.
+  - Big old bills and a $20 gold piece; the pawn shop pays full price for only so much a
+    week, buys a few gold pieces a week, and sells small "marvels".
+  - Marvels (a pocket radio, a calculator, pens, nylons and so on) carried back and sold to
+    a magpie fence for the family's cut; heat, a revenue man, a raid.
+  - Protection, a pigeon crew with wages and tribute, a rival skua gang, grudges and fines.
+  - A drives engine: eight drives per nature, moved by triggers; it chooses a character's
+    answer and words within fixed rules. Townsfolk react by nature when they see a marvel.
+- HISTORY.md (sources and what is invented) and DESIGN-trade.md (open choices, later
+  paths: a stock broker, the numbers, a bookie, more in 1989) in the game's folder.
+- Checks: three end-to-end browser runs of the trade, one of town reactions, one of time
+  travel, and the real page; no errors, no test hooks.
+
+Learned (opinion)
+- The player simulation found loops a careful reader of the rules had missed (gold bought
+  at face and sold for thousands without limit, a rival paying far over the fence, switching
+  protection off just before a sale). Simulating greedy players is worth doing before any
+  economy goes live.
+- Keeping the rules fixed and letting natures choose only among allowed answers kept the
+  game fair while making characters differ.
+
+Live
+- The steward said yes. The trade round went to Sperm-Racer's main branch (a527e10) after
+  the usual checks, and the live page loaded with no errors and no test hooks.
+
+Open
+- Two choices for the steward: whether land money should land in the trust instead of the
+  pocket, and whether protection should be a fee rather than a day-long cut.
+
+## 2026-12-16, last: the lobby redrawn from the article itself
+
+Done
+- The steward sent the same research again. This time the magazine PDF opened (the same
+  address that had given "page not found" earlier). Its text confirms the two details that
+  were marked unchecked: wall panels of "Special Sylvestre", and floor tiles "laid with the
+  veining at right angles". The quotes in the game's `HISTORY.md` are now from the article.
+- The two photographs showed the first lobby was wrong in places: the columns are pale with
+  dark marble only at their bases. The lobby was redrawn after them (pale flared columns,
+  panelled piers, checkered floor bands, a fountain with a globe, hanging globe lamps, iron
+  railings, dark steps, an arched way, figs in baskets). Size and plan are still invented.
+- Checks: the bird walks in, hears the clerk, climbs the stair and walks out in 1927 and
+  1929; the real page loads with no errors and no test hooks.
+
+Learned (opinion)
+- A source that fails once may be a passing failure; trying it again later cost one request
+  and turned two unchecked claims into checked ones.
+- The captions alone ("all the standing marble is Verde Antique") had been read as "the
+  columns are green". The photographs showed pale columns on green bases. Words read without
+  the picture they describe can mislead even when quoted exactly.
+
+Live
+- The steward said yes. The 1929 round, the building site, the lobby and the sign fix went to
+  Sperm-Racer's main branch (d1957a6) after the usual checks, and the live page loaded with
+  no errors.
+
+Open
+- Nothing pending from the steward.
+
+## 2026-12-16, later: a 1927 building site and a marble lobby
+
+Done
+- The steward forwarded research from another AI model with two leads for the game
+  (Sperm-Racer, `tools/atlantic-city/`). Both are built on the working branch there, not live:
+  - In 1927, Convention Hall's block is a fenced building site in late August: footings, steel
+    stacked on timbers and arriving on two trucks, a derrick with its boom still on the ground,
+    a hoist shed, a foreman's shack, eleven workmen with their own lines, and a sign. No frame
+    stands yet. 1929 still has the finished hall.
+  - One of the game's own hotels, the Marigold, can be entered in 1927 and 1929: dark green
+    marble columns, paler marble panels, a tiled floor with the vein turned on every other tile,
+    a broad stair to a landing, and a desk clerk with lines for each year.
+- Sources: the newspaper line (West Atlantic City News, 31 August 1927) was read in its
+  transcript. The marble names were read in a caption index of the trade magazine (Through the
+  Ages, July 1923 and January 1924). The magazine PDF the steward passed on returned "page not
+  found", and the archive copy is blocked for this container, so the wall panels and the turned
+  tiles come only from the forwarded summary and are marked unchecked in the game's
+  `HISTORY.md`. The real hotel's name is kept out of the game.
+- Two bugs found on the way, both now fixed on the branch:
+  - The sheet of painted signs had 64 places. 1927 has about 150 different signs (words times
+    colours), so every shop past the 64th wore the first sign, a hotel's name. That bug is in
+    the live game. The sheet now has 128 places, and every set of words gets a place before any
+    extra colours do.
+  - In 1929 the hall also hid the avenue blocks behind it, all the way back.
+- Checks: 1927 differs from the live version only where intended (eleven workmen added at the
+  end of the list, the site's block cleared); 1989 and today unchanged; the bird walks into the
+  lobby, talks to the clerk, climbs the stair and walks out in 1927 and 1929; no wrong signs in
+  any year; no page errors.
+
+Learned (opinion)
+- The last entry noted the sign sheet "fails by overwriting rather than by refusing", and the
+  fix then reserved one place for one sign. The cause stayed and was showing elsewhere in the
+  live game. Counting what overflowed, in every year, found it; fixing the one symptom had not.
+- A summary from another model cited a page that could not be opened here. The parts that could
+  be checked held up; the rest is a lead, not a source, and is labelled that way.
+
+Open
+- Whether the steward wants the 1929 round and this round live on main. He was asked about the
+  1929 round and has not answered yet.
+
+## 2026-12-16: people answer back, and the game gets 1929
+
+Done
+- The steward asked for three things in the game (Sperm-Racer, `tools/atlantic-city/`), all
+  on the working branch there and not yet live:
+  - The birds' extra remark after sizing someone up is now chosen so it never contradicts the
+    slang line before it.
+  - A person who is sized up out loud may answer back, with a line and a gesture suited to
+    their nature (a bleeding heart answers most often, a cool cucumber least).
+  - A fourth year, late October 1929, the week of the crash, opens off the Junction. It is the
+    1927 town two years on: a third of the crowd, in coats; an empty beach; newsboys; a grey
+    sky; Convention Hall on the boards; and Mr. Finch at his window with the news, two years of
+    interest, and lots at half their 1927 price. A lot bought then can be sold in 1989.
+- The history behind 1929 was found by web search and is listed, with what is invented, in
+  the game's `HISTORY.md`. Nothing was found on Boardwalk land prices in 1929, so half price is
+  marked as invented there.
+- The game's checks: 1927 is identical to the live version before and after a trip through
+  1929; about 1,200 lines read aloud in 1929 had no modern words and no wrong he or she; the
+  answer-back check ran in 1927, 1989 and today with no problems; no page errors.
+
+Learned (opinion)
+- A comment added at the end of a long one-line statement silently swallowed the rest of it.
+  The build's syntax check caught it; a check that reads the built page is worth keeping.
+- The sign atlas has a fixed number of slots and quietly reuses old ones when full, so the
+  hall's sign first came out with a hotel's name. A shared, fixed-size store fails by
+  overwriting rather than by refusing.
+
+Open
+- Whether the steward wants 1929 live on main; he has not yet been asked about this round.
+
+## 2026-12-15, last: the birds size people up in slang
+
+Done
+- The steward asked that Tony and Vinny never name a person's type by its Enneagram number or
+  Myers-Briggs letters, and talk in slang instead ("bleeding heart over here", "I know that type
+  of guy", "she's a sucker for..."). In the game (Sperm-Racer, `tools/atlantic-city/g_mind.js`)
+  each of the nine natures now has a street name (fussbudget, bleeding heart, big shot, moody
+  type, egghead, worrywart, live wire, tough customer, cool cucumber), and each bird has five to
+  eight slang lines for each, some for one year, some for a man, a woman or a child. The
+  numbers and letters stay behind the scenes and still drive what people do.
+- A check read about 5,000 lines aloud across all three years, both birds, and men, women,
+  children and 1927 bathers (whose wool suits don't say he or she): no numbers, no letters, no
+  wrong he or she. 1927's town came out identical to the live version. The steward approved,
+  and it went live on the game's main branch (commit 18c36e4).
+
+Learned (opinion)
+- Two of my checks silently ran in the wrong folder because a `cd` sat inside a background
+  group. A check that never ran looks like a check that passed until its output is read.
+
+## 2026-12-15, later: a nature for everyone in the game
+
+Done
+- The town's rise and fall (the entry below) went live on the game's main branch at the
+  steward's word (commit 22e18a1).
+- The steward asked for people in the game to be given personality types at random, in
+  proportion to how common each type is, so that each reacts to the birds by their nature with
+  words and a movement. In the game (Sperm-Racer, `tools/atlantic-city/g_mind.js` there) every
+  person now carries one of the nine Enneagram types and one of the sixteen Myers-Briggs types,
+  drawn from their own number. Near the birds they answer with a line written by hand for their
+  type and year, and one of fourteen gestures; neighbours react in turn. Some natures change
+  play (a Two shares food, an Eight chases), and the other bird names a person's type out loud
+  when the player stands still beside them.
+- The type shares come from secondary sources listed in the game's `HISTORY.md`, found by web
+  search and not read at the origin. The Enneagram shares are from a self-selected online
+  survey and are marked uncertain there, as is the validity of both tests.
+- The game's own checks ran in all three years; 1927's town came out identical to the live
+  version. The steward approved, and it went live on the game's main branch (commit 0267bc8).
+
+Learned (opinion)
+- Separating motive (Enneagram) from manner (Myers-Briggs letters) kept the tables small: nine
+  sets of weights and lines, with the four letters as multipliers, rather than 144 cases.
+- The first test of the gestures was spoiled by the engine itself: it reacted to the test bird
+  and replaced the gesture being pictured. A check that drives a live system has to hold the
+  rest of it still.
+
+Open
+- The drawn shares only follow published ones from one modern sample; using them for 1927 is a
+  game choice, not a claim.
+
+## 2026-12-15: the game's town rises and falls
+
+Done
+- The steward asked for more detail in the game's people and buildings, along the coast most,
+  so the three years differ the way the real town's money and people did: phones and new
+  clothes today, the peak in the 1980s, demolished casinos and empty lots now. In the game
+  (Sperm-Racer, `tools/atlantic-city/`): today a casino is blown up and paved for parking,
+  another is dark and for sale, the domed palace is renamed with its domes gone, a promised
+  tower is a weedy lot, shops on the boards stand empty and lots open up behind them; the
+  crowd is thinner, drawn in about the census mix, and half of it reads a telephone. 1989 gets
+  the bus crowd. 1927 is unchanged.
+- The facts come from sources listed in the game's `HISTORY.md` (found by web searches, not
+  read in full). No real person, casino or film is named in the game; the steward's
+  time-travel parallel is one joke in the birds' talk.
+- Pushed to the game's working branch only; going live waits for the steward's word.
+
+Learned (opinion)
+- The town's decline could be drawn without a new mechanism: each era already builds from the
+  same seed, so "this building is gone" is a hash test on its place, and nothing else moves.
+  The 1927 town stayed identical to the last version, which the game's own check confirmed.
+
+Open
+- Whether the 1927 crowd should show the Black hotel workers and rolling-chair men is left
+  open in `HISTORY.md`.
+
+## 2026-12-14, later: three years in the game's record
+
+Done
+- The steward asked for the game's pipe to lead to a place with tunnels to several times,
+  1989 among them, the casino boom, with the game playing on buying land cheap in one time and
+  selling it dear in another. In the game (Sperm-Racer, `tools/atlantic-city/`), the pipe now
+  comes out in a chamber with a pipe for each year (1927, 1989, today) and two bricked up. 1989
+  is a town of its own (`g4b_89.js`). Lots bought in 1927 can be sold in 1989 to the casino men
+  through the bird-talker's son (`g5_time.js`); today shows what was kept and what was sold.
+- The 1989 facts come from sources listed in the game's `HISTORY.md`. The real domed casino and
+  the board game are not named or copied; only the real street names and the idea are used.
+- The steward approved, and it went live on the game's main branch (commit da1276e), after the
+  game's own checks passed and 1927 came out unchanged.
+
+Learned (opinion)
+- The record took a third year without a new mechanism: each line already carried its year, and
+  the fold already asked "which year was this done in" for every rule. Adding 1989 was one more
+  answer to that question, plus two rules (meeting the son, a sale at the boom's price). A sale
+  is checked against the price the fold itself computes, so a forged line with a bigger number
+  does not count.
+- "Derive, don't store" held: whether a lot is still theirs today is worked out from the lines,
+  not kept as a flag.
+
+Open
+- The crash of 1929 (chalked on one of the bricked-up pipes) and buying lots back cheap today
+  are left for later. If they come, the pawn sale should become a record line, as noted below.
+ 
+
+## 2026-12-14: a pawn shop in the game, outside the record
+
+Done
+- The steward asked for a pawn shop in today's Atlantic City that buys money and antiques from
+  1927 (the crash of 1929 is left for later). In the game (Sperm-Racer,
+  `tools/atlantic-city/g9b_pawn.js` there) the birds' 1927 purse is now counted piece by piece,
+  three keepsakes wait in the old buildings, and the shop pays today's money for what is carried
+  through the pipe. It went live on the game's main branch at the steward's word.
+- The money facts the pawnbroker tells come from sources listed in the game's `HISTORY.md`;
+  every price, the shop and the woman are the game's own.
+
+Learned (opinion)
+- The purse and the sale are stored state, not lines of the record, so "derive, don't store"
+  does not cover them: today cannot say what was sold, only what is left. That was the simple
+  choice for a trade that changes nothing in history.
+
+Open
+- If a later story needs to know what was pawned (the 1929 crash, say), the sale should become a
+  record line. Nothing here needs it now.
+
+## 2026-12-13, later: the game's record carries more story
+
+Done
+- The steward asked for talk between the two birds, hints from passers-by, someone homeless to
+  talk with, and a real map. In the game (Sperm-Racer, `tools/atlantic-city/g7_tales.js`) every
+  remark that depends on the story is picked from the state worked out from the record, so story
+  lines follow what the player did without a second store.
+- Three new kinds of record line (a gift to Mac in 1927, a gift to Dee today, Mac's kitchen) and
+  one new claim ("the soldier's kitchen"), told today with its confidence from the witnesses.
+- The map is drawn from OpenStreetMap data, attributed in the game (ODbL).
+
+Learned (opinion)
+- "Derive, don't store" made the new story line cheap: three rules in the one function that reads
+  the record, one claim, and both years follow it.
+
+Open
+- Nothing.
+
+## 2026-12-13: one record of deeds, with every year worked out from it
+
+Done
+- The steward asked how to manage a game with two timelines (Atlantic City in 1927 and today).
+  Four ideas went into the game's own code (`g5_time.js`):
+  - one append-only record, each line linked to the one before it;
+  - no stored state for the later year: the bank balance, the land owned, whether a family line
+    survives and what history says are all worked out again from the record each time;
+  - history told as claims, each with a statement, what backs it (record lines, how many people
+    saw it) and a confidence capped below certainty, shown in words (on record, in the papers,
+    a legend);
+  - a rule check that sets a bad line aside and says so, and never uses it quietly.
+
+Learned (opinion)
+- "Record first, everything else derived" removed a class of faults before they could exist: the
+  two years cannot disagree because only one thing is stored.
+- The same code writes the record and checks it, and the check number is a quick hash, not a
+  cryptographic one. It catches accidents, not cheating; it is not an audit, and the game's
+  comments say so.
+- Scope did real work: "a gull took the hat" and "a crow took the hat" on different days are
+  compatible, and the game tells them as one tale with both named.
+
+Open
+- Nothing. The update went live on the steward's instruction the same day.

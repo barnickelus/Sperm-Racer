@@ -1,4 +1,4 @@
-# Atlantic City, 1927 and today: what the game draws on
+# Atlantic City, 1927, 1929, 1989 and today: what the game draws on
 
 These notes say what the game draws from history and where it takes liberties. A research pass gathered them from the
 sources listed below. They have not been checked again by hand. Where the sources disagree, or where nothing was found,
@@ -20,7 +20,69 @@ the note says **uncertain**. Anything the game makes up is called invented.
 | S28 | Wikipedia, Series of 1928 (U.S. currency), the first small-size notes (found by a web search, not read in full): https://en.wikipedia.org/wiki/Series_of_1928_(U.S._Currency) |
 | APX | APMEX, the history of small-size notes and of 90% silver coins (found by a web search, not read in full): https://learn.apmex.com/learning-guide/history/about-us-currency-small-sized-notes/ and https://learn.apmex.com/learning-guide/history/the-history-of-90-precent-silver-coins/ |
 | GS | Greysheet, 1927 Peace dollar and large-size 1923 silver certificate prices (found by a web search, not read in full): https://www.greysheet.com/coin-prices/item/1927-united-states-peace-dollar/7895 and https://www.greysheet.com/prices/sp/united-states-paper-money-silver-certificates-large/9212/1923 |
+| RUT | Rutgers, Center on the American Governor, Atlantic City and casino gambling (found by a web search, not read in full): https://governors.rutgers.edu/atlantic-city-and-casino-gambling-history/ |
+| ANN | Sternlieb and Hughes, on Atlantic City's casino boom, *Annals of the AAPSS* 474 (1984), abstract only: https://ideas.repec.org/a/sae/anname/v474y1984i1p61-71.html |
+| CWL | Commonweal, on Atlantic City (found by a web search, not read in full): https://www.commonwealmagazine.org/node/70440 |
+| NVR | Wikipedia, List of Atlantic City casinos that never opened (found by a web search, not read in full): https://en.wikipedia.org/wiki/List_of_Atlantic_City_casinos_that_never_opened |
+| UPI | UPI, April 28, 1983, the $40 million shopping pier (found by a web search, not read in full): https://www.upi.com/Archives/1983/04/28/40-million-shopping-pier-arrives-as-famed-Atlantic-City-fun-piers-fade/4043420350400/ |
+| SJ | SouthJersey.com, the ocean-liner-shaped mall closing (found by a web search, not read in full): https://www.southjersey.com/article/6001/ACs-Ocean-LinerShaped-Mall-Closing- |
+| INQ | Philadelphia Inquirer archives, the 1990 opening of the domed casino (found by a web search, not read in full): https://www.inquirer.com/philly/business/tourism_casinos/Archives_Trump_Taj_Mahal_Donald_Trump_Atlantic_City_1990_Opening.html |
+| CAS | Casino.org blog, the domed casino's rise and fall (found by a web search, not read in full): https://www.casino.org/blog/the-taj-mahal-the-rise-and-fall-of-the-eighth-wonder-of-the-world/ |
+| MAR | Wikipedia, Marven Gardens (found by a web search, not read in full): https://en.wikipedia.org/wiki/Marven_Gardens |
+| NJG | New Jersey Casino Control Commission, gaming in New Jersey; NJ101.5, the first legal casino; Atlantic City Free Public Library, casino gambling history (found by a web search, not read in full): https://nj.gov/casinos/law/gamingnj , https://nj1015.com/the-first-legal-casino-in-new-jersey/ , https://acfpl.org/ac-history-menu/archival-collections/15-heston-archives/68-history-of-casino-gambling-in-atlantic-city |
+| BLT | Arizona Daily Star and Time magazine on Atlantic City's empty lots in the boom (found by a web search, not read in full): https://tucson.com/rac/blight/article_b74e5ad6-fd10-579e-bbbb-40f435a6d400.html and https://content.time.com/time/subscriber/article/0,33009,958614-2,00.html |
+| PHE | Philadelphia Encyclopedia, Atlantic City (found by a web search, not read in full): https://philadelphiaencyclopedia.org/essays/atlantic-city/ |
+| INQ11 | Philadelphia Inquirer, February 24, 2011, on the town's Black history (found by a web search, not read in full): https://www.inquirer.com/philly/entertainment/20110224_Shoring_up_the_Boardwalk_Empire.html |
+| NPSL | National Park Service, the Liberty Hotel (found by a web search, not read in full): https://www.nps.gov/places/liberty-hotel.htm |
+| WBH | Wikipedia, Black history in Atlantic City (found by a web search, not read in full): https://en.wikipedia.org/wiki/Black_history_in_Atlantic_City,_New_Jersey |
+| CPD | City Population, Atlantic City by census (found by a web search, not read in full): https://www.citypopulation.de/en/usa/newjersey/admin/atlantic/3400102080__atlantic_city |
+| FED | Federal Reserve Bank of Philadelphia, report on Atlantic City, April 2009 (found by a web search, not read in full): https://www.philadelphiafed.org/-/media/frbp/assets/Community-Development/Reports/AC-report_April-29-2009.pdf |
+| QF | U.S. Census QuickFacts, Atlantic City, and Census Dots (found by a web search, not read in full): https://census.gov/quickfacts/fact/table/atlanticcitycitynewjersey/PST045223 and https://www.censusdots.com/race/atlantic-city-nj-demographics |
+| RJ | Las Vegas Review-Journal, Atlantic City casino workers (found by a web search, not read in full): https://www.reviewjournal.com/business/casinos-gaming/as-atlantic-citys-fortunes-fade-casino-workers-fear-bleak-future/amp |
+| C14 | NPR, CBS and Time on the casinos that closed in 2014 (found by a web search, not read in full): https://www.npr.org/2014/09/01/344882784/showboat-casino-closes-after-27-years-on-atlantic-city-boardwalk , https://www.cbsnews.com/news/atlantic-city-officials-imagine-new-uses-for-shuttered-casinos and https://time.com/3242614/three-atlantic-city-casinos-will-go-dark-this-month |
+| ABC | 6abc, a timeline of the casinos that reopened in 2018 (found by a web search, not read in full): https://6abc.com/post/timeline-of-atlantic-citys-newest-casinos/3669643/ |
+| TAJ | Wikipedia, the domed casino of 1990 (found by a web search, not read in full): https://en.wikipedia.org/wiki/Trump_Taj_Mahal |
+| C21 | NPR and CBS, February 17, 2021, a casino on the boards imploded (found by a web search, not read in full): https://www.npr.org/2021/02/17/968656595/in-seconds-atlantic-citys-trump-plaza-and-casino-is-reduced-to-rubble and https://www.cbsnews.com/news/trump-plaza-hotel-casino-imploded-atlantic-city |
+| B80 | Washington Times (2008), PBS NewsHour and Time on the boom and the town behind it (found by a web search, not read in full): https://www.washingtontimes.com/news/2008/may/14/the-promise-of-casinos/ , https://www.pbs.org/newshour/nation/inside-atlantic-citys-boom-bust and https://content.time.com/time/subscriber/article/0,33009,958614-2,00.html |
+| SLN | Shore Local News, the casino bus trips (found by a web search, not read in full): https://shorelocalnews.com/?p=82020 |
+| NOW | Next City, PhillyVoice and Marketplace on the town today (found by a web search, not read in full): https://nextcity.org/forefront/view/has-atlantic-city-reached-the-end , https://www.phillyvoice.com/whats-next-ac/ and https://www.marketplace.org/story/2014/09/08/rise-and-fall-and-rise-and-fall-atlantic-city |
+| BP29 | Brad Parks on the town's earlier falls, the summer of 1929 its peak (found by a web search, not read in full): https://www.yahoo.com/news/atlantic-city-has-been-left-for-dead-before-96974778107.html |
+| RUT2 | Rutgers, Center on the American Governor, Atlantic City and casino gaming, the Depression years (found by a web search, not read in full): https://governors.rutgers.edu/wp-content/uploads/2020/07/AC_CasinoGaming.pdf |
+| BWH | Wikipedia, Boardwalk Hall, once Convention Hall (found by a web search, not read in full): https://en.wikipedia.org/wiki/Boardwalk_Hall |
+| NHL | National Park Service, National Historic Landmark nomination of Convention Hall (found by a web search, not read in full): https://npgallery.nps.gov/NRHP/GetAsset/NHLS/87000814_text |
+| WSC | Wikipedia, Wall Street crash of 1929 (found by a web search, not read in full): https://en.wikipedia.org/wiki/Wall_Street_crash_of_1929 |
+| FRH | Federal Reserve History, the banking panics of 1930 and 1931 (found by a web search, not read in full): https://www.federalreservehistory.org/essays/banking-panics-1930-31 |
+| FIN | Financial History, the run on the Atlantic City National Bank, January 1933 (found by a web search, not read in full): https://finhist.com/bank-runs/episodes/13900.html |
+| ENC | Encyclopedia.com, housing 1929 to 1941 (found by a web search, not read in full): https://www.encyclopedia.com/education/news-and-education-magazines/housing-1929-1941 |
+| HOT | Wikipedia, the Shelburne Hotel and the Claridge Hotel (found by a web search, not read in full): https://en.wikipedia.org/wiki/Shelburne_Hotel_(Atlantic_City,_New_Jersey) and https://en.wikipedia.org/wiki/The_Claridge_Hotel_(Atlantic_City) |
+| WACN | The West Atlantic City News, August 31, 1927, "Convention Hall Steel" (the page's transcript at the New Jersey Archive, read in full): https://www.njarchive.org/periodicals/NJA-P-Q617M4A4/1927-08-31?view=transcript |
+| TTA | *Through the Ages* (a magazine of the National Association of Marble Dealers), January 1924 (Vol. 1, No. 9), "Creating 'Atmosphere' with Marble", pp. 3-5, with two photographs of the lobby: the scanned issue, read (https://www.usmodernist.org/TTA/TTA-1924-01.pdf, pages 5 and 6 of the file). The July 1923 issue's stair photograph (Vol. 1, No. 3, "Stairways in Marble", p. 6) is known only from its caption, as listed by Quarries and Beyond: https://quarriesandbeyond.org/articles_and_books/throvgh_the_ages/article_list/throvgh_the_ages_article_list_1923.html |
+| TRM | Wikipedia, Traymore Hotel, and Guinness World Records, largest demolition (found by a web search, not read in full): https://en.wikipedia.org/wiki/Traymore_Hotel and https://www.guinnessworldrecords.com/world-records/69369-largest-demolition |
 | OSM | OpenStreetMap: the shapes of the land, the streets, the rail lines and the marsh. © OpenStreetMap contributors, Open Database License 1.0 |
+| MBM | The MBTI Manual (1998), table of type shares in a US sample, as quoted by mrob.com (https://mrob.com/pub/MBTI-16.html), Practice Aptitude Tests (https://www.practiceaptitudetests.com/resources/the-rarest-and-most-common-personality-types/) and ThinkImpact (https://www.thinkimpact.com/most-common-personality-types/). The manual itself was not read |
+| ENS | The Enneagram Population Distribution Survey (189,957 people answering online), as quoted by HiPeople (https://www.hipeople.io/blog/most-common-enneagram-type) and TestGorilla (https://testgorilla.com/blog/most-common-enneagram-type). The survey itself was not read |
+| TRU | Truity on how common each Enneagram type is, with shares that differ from ENS: https://www.truity.com/blog/node/18298 |
+| VAL | On how well such tests hold up: a systematic review of Enneagram studies (https://pubmed.ncbi.nlm.nih.gov/33332604/) and Scientific American (https://scientificamerican.com/article/personality-tests-arent-all-the-same-some-work-better-than-others) |
+| CPI | Federal Reserve Bank of Minneapolis, consumer price index since 1913: https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator/consumer-price-index-1913- |
+| FRX | Federal Reserve Bank of New York, circular on the new small-size notes, 1929: https://fraser.stlouisfed.org/title/federal-reserve-bank-new-york-circulars-466/937a-new-small-size-national-bank-notes-15606/fulltext |
+| USC | U.S. Currency Education Program, the history of the notes and their redesigns: https://www.uscurrency.gov/history and https://www.uscurrency.gov/denominations/1 |
+| ELG | Elgin wristwatches, a 1927 men's model at $47.50: https://elginwristwatches.com/page226.html |
+| ERH | Early Radio History, the broadcast band in the 1920s: https://www.earlyradiohistory.us/buildbcb.htm |
+| BPN | Literary Hub, the first ballpoint pen sold in New York, 1945: https://lithub.com/this-week-in-literary-history-the-first-ballpoint-pen-is-sold-in-new-york-city/ |
+| NYL | Smithsonian Magazine, nylon stockings, 1939 and 1940: https://www.smithsonianmag.com/arts-culture/stocking-series-part-1-wartime-rationing-and-nylon-riots-25391066/ |
+| LIQ | Liquor prices in New York, January 1926, from a history of Prohibition (the excerpt read online): https://erenow.org/modern/last-call-the-rise-and-fall-of-prohibition/15.php |
+| MOB | The Mob Museum on Prohibition: bathtub gin (https://prohibition.themobmuseum.org/the-history/the-prohibition-underworld/bootleggers-and-bathtub-gin/) and rum running (https://prohibition.themobmuseum.org/the-history/the-rise-of-organized-crime/rum-running/) |
+| NARA | National Archives, *Prologue*, smugglers and bootleggers (2011): https://www.archives.gov/publications/prologue/2011/fall/smugglers-bootleggers-scofflaws |
+| SEP | The Saturday Evening Post, the costs of a 1922 liquor run: https://www.saturdayeveningpost.com/2022/05/so-you-want-to-be-a-bootlegger/ |
+| SUN | Yankee Magazine, sunglasses first sold on the Boardwalk, 1929: https://newengland.com/yankee/magazine/shades-of-greatness-foster-grant-sunglasses/ |
+| GRA | Federal Reserve History, the Gold Reserve Act (gold at $20.67 an ounce until 1934): https://www.federalreservehistory.org/essays/gold-reserve-act |
+| DEA | Wikipedia, the twenty-dollar gold piece (0.9675 of an ounce of gold) and the 1933 gold order: https://en.wikipedia.org/wiki/Double_eagle and https://en.wikipedia.org/wiki/Executive_Order_6102 |
+| AU26 | Fortune, the price of gold and silver on December 11, 2026: https://fortune.com/article/current-price-of-gold-12-11-2026/ and https://fortune.com/article/current-price-of-silver-12-11-2026/ |
+| ADM | Portable adding machines of the 1920s: Burroughs Class 8 at $100 (https://burroughsinfo.com/group_f.htm) and a Smithsonian record of one at $65, 1924 (https://si.edu/es/object/portable-adding-machine%3Anmah_690313). Both found by a web search; prices not read on the page |
+| PRO | Protection rackets: Wikipedia (https://en.wikipedia.org/wiki/Protection_racket) and the Detroit Historical Society on the cleaners' and dyers' war (https://detroithistorical.org/learn/encyclopedia-of-detroit/cleaners-and-dyers-war) |
+| BOSS | Wikipedia, the town's political boss of the 1920s and 1930s, and what he was charged with taking from vice: https://en.wikipedia.org/wiki/Enoch_L._Johnson |
+| TAX | Weekly payments by horse rooms and numbers banks in the mid-1930s, as quoted from a book on the town (hearsay in the book itself): https://awesomestories.com/pdf/make/139486 |
+| NUM | Wikipedia, the numbers game (penny bets, paid at 600 to 1): https://en.wikipedia.org/wiki/Numbers_game |
 
 ## The land around the town
 
@@ -97,7 +159,35 @@ Survey's description of the Marlborough-Blenheim [HABS-B]:
 
 The real Blenheim was imploded in the fall of 1978, after a preservation group won a short stay for its rotunda; one
 listing gives 1979, so the year is **uncertain** [MB]. The game keeps its Sultana standing today as a casino: slot
-machines in the old lobby and a bar under the dome. That is invented too.
+machines in the old lobby and a bar under the dome. That is invented too. Today it is called The Backbeat and has lost its
+onion domes and minarets outside (see the next section); 1989 still has them all.
+
+### The Marigold's lobby (1927 and 1929; invented, after the Traymore's)
+
+The Marigold is the game's own hotel. Its lobby is drawn from an article in a marble trade magazine about the lobby of the
+Hotel Traymore on the Boardwalk, and from the article's two photographs [TTA]. The article says:
+
+- "In the floors the field is of Venoso, a sharply veined marble, and the tiles are laid with the veining at right angles,
+  producing a warm tone which at the same time is full of life."
+- "For the walls, Vermont Verde Antique is arranged in plain massive fashion, lightened to the required degree by panels of
+  Special Sylvestre. By this means, and by the judicious use of plants and shrubbery, is the interior endowed with the deeply
+  rich and cool feeling which is a part of the atmosphere of this famous hotel."
+- Under the first photograph: "Part of Main Lobby of the Hotel Traymore at Atlantic City, N.J. All the standing marble is
+  Verde Antique." Under the second: "Another view of the Lobby of Hotel Traymore, Atlantic City."
+- An earlier issue's caption to a photograph of the stair, not seen: "Severe in line, but richly massive. A combination of
+  Verde Antique and Special Silvestre" (July 1923; the two issues spell the name differently).
+
+What the game takes from the photographs, which are black and white: round columns, pale above, flaring at the top, standing
+on dark marble; square piers, dark marble below with lighter panels let in, pale above; bands of dark and light squares in
+the floor along the rows of columns; a fountain with a globe in the middle of the hall; globe lamps hanging from the
+ceiling; iron railings on the floor above; a broad stair of dark steps rising to it; an arched way through a dark marble wall
+under the landing; a tall fig in a wicker basket. Which marble is which in the photographs is read from the words, and the
+colours of the two pale marbles are **uncertain**: the game makes them pale and warm, with soft veins.
+
+The room's size and plan are invented: two rows of four columns, windows on the sea, the stair hall behind. So are the
+desk, the clerk, the chairs, the palms, and the guests. In 1929 the lobby is emptier, with trunks by the door and a man
+behind a newspaper. In 1989 and today the Marigold is a casino, and there is no way into the lobby. The real Traymore was
+brought down by controlled implosions in April and May 1972 [TRM].
 
 ## Old money, and the pawn shop today (invented)
 
@@ -114,16 +204,512 @@ today's town only. What she says about the money of 1927 follows these sources:
   for much more [GS]. A large 1923 dollar note sells for about $25 and up, by condition [GS].
 
 The game's offers are rounded and fixed, and are not a price guide: a nickel $1.50, a dime $4, a quarter $11, a silver
-dollar $50, big paper money thirty times its face, loose change twenty times its face, a gold pocket watch $650, a
-string of pearls $300, an old-cut diamond ring $1,500. The three keepsakes (a brass spyglass on the lighthouse's top
-landing, a silver souvenir spoon in Lucy's hall, a dance record on the Sultana's bandstand) are invented, and so are
-their prices: $120, $45 and $35. Silver and collector prices move from year to year.
+dollar $50, big one-dollar notes thirty times their face, a big five $60, a big ten $80, a big twenty $100, loose change
+twenty times its face, a gold pocket watch $650, a string of pearls $300, an old-cut diamond ring $1,500. The three
+keepsakes (a brass spyglass on the lighthouse's top landing, a silver souvenir spoon in Lucy's hall, a dance record on
+the Sultana's bandstand) are invented, and so are their prices: $120, $45 and $35. Silver and collector prices move
+from year to year.
 
-The shop buys things from 1927, the game's past. The year 1929 comes in only as the year the big bills went out; the
-crash of October 1929 is left for later.
+Since the trade was added, the shop pays full price for only fifty dollars of old paper money a game week, and she
+also buys $20 gold pieces, a few a week. Her weekly appetite and the gold prices are under "The gold piece" in "The
+trade" below.
+
+The shop buys things from 1927 and 1929, the game's past. The crash of October 1929 is now in the game (see "1929"
+below).
+
+## The Junction and 1989 (mostly invented)
+
+The drainpipe under the boards now comes out in the Junction, a round brick chamber with a pipe for each year: 1927,
+1929, 1989 and today. One more is bricked up, chalked "?". The Junction, its pipes and its plates are invented.
+
+What 1989 draws on:
+
+- New Jersey voted for casino gambling in Atlantic City on November 2, 1976, and the first casino opened on May 26,
+  1978 [NJG, RUT]. Land prices went wild after the vote, and speculators held empty lots on and near the Boardwalk
+  waiting for a casino to buy them out; some casinos were announced and never built [ANN, BLT, NVR, CWL].
+- In 1983 a $40 million shopping mall built like an ocean liner opened on an old amusement pier [UPI]. It was replaced
+  in 2006 [SJ]. The game's S.S. Sea Queen, on the Grand Pier, is its own.
+- The biggest domed casino on the boards opened on April 2, 1990, at a cost of more than a billion dollars, with onion
+  domes and minarets [INQ, CAS]. The game's Sultana Palace stands in for it, and has its grand opening a summer early.
+  It takes nothing from the real casino but domes and the size of the occasion: no name, no owner, no sign.
+- The lots are named by the real cross streets of the Boardwalk ("on the Boardwalk at Kentucky Avenue"). A well-known
+  property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
+  [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
+  itself is used: not its name, its board, its cards or its look.
+- Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
+- Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
+
+Invented: Walter Finch and the Finch Land & Title office (Finch & Wren Land, if Mr. Finch married Miss Wren in 1927);
+the casino men's offers, from about $800,000 to $2.9 million a lot by its width, highest near the Sultana; every casino, motel, shop
+and billboard name; the 1989 crowd, its talk and its finds; the music. Held lots are worth $350,000 each today; sold
+lots belong to the casinos. Nothing in 1989 names a real business or a real person.
+
+## The rise and the fall: the town in each year
+
+The three years now differ in who is on the boards, how many there are, what stands along the boards and what is left
+behind them. 1927 is left exactly as it was.
+
+What the game draws on:
+
+- The town peaked around 1930 at about 66,000 people. About a quarter were Black, most of them from the South, and nearly
+  all the hotel workers were Black; Black men pushed the rolling chairs [PHE, INQ11, NPSL, WBH].
+- The town shrank from the 1960s: about 42,000 in the mid-1970s, 37,962 in 1990 and 38,489 in 2020 [CPD, FED].
+- Casino money peaked in 2006 at about $5.2 billion a year [RJ]. In 2014 four casinos on the boards shut, in January,
+  on August 31, on September 2 and on September 16, and about 5,100 jobs went with them [C14].
+- The domed casino of 1990 shut on October 10, 2016. New owners reopened it on June 27, 2018 with a music theme, and its
+  domes and minarets came off [ABC, TAJ]. One casino that had cost $2.4 billion shut in 2014, two years after it opened,
+  and reopened under another name in 2018 [C14, ABC].
+- The casino with the biggest name on the boards was imploded on February 17, 2021, and the site was cleared [C21].
+- In the 1980s, two blocks back from the casinos, there was poor housing and empty lots held by speculators [B80, BLT].
+  In 1981 about 5.9 million people came by bus, many of them older, with a roll of quarters and buffet coupons in the
+  ticket [SLN].
+- Today about a third of the town is Black, a third Hispanic, one in six Asian and about one in five white [QF]. About
+  one in three lives in poverty, and the median household income is about $36,000 [RJ]. There are empty storefronts on
+  Atlantic Avenue and lots the size of a football field by the closed casino [NOW].
+
+How the game shows it (every name and number the game's own):
+
+- **Today:** the Golden Gull, Tony's hotel and a casino in 1989, was blown up; its lot is paved and fenced, PARK $20. The
+  Heron is a shut casino: dull glass, plywood on the doors, THE HE ON on the sign, FOR SALE on the fence. The Sultana
+  Palace is now The Backbeat: painted black, its onion domes and minarets gone, a giant record on the front; the low
+  dome over the 1927 rotunda is kept (invented). The Osprey Towers promised in 1989 were never built; the lot is weeds and
+  young trees, its billboard peeling (some casinos announced in the boom never came [NVR]). The Seaglass stands open;
+  its story is not told yet.
+- About one shop in four on the boards stands empty, FOR LEASE behind a roll-down gate. Behind the boards about one
+  building in four has gone to an empty lot (some fenced, some with things dumped on them), and about one row house in
+  five across the island. In 1989 it is about one in eleven and one in twelve.
+- The crowd today is about three quarters of 1927's on the boards and the sand, and a little thinner in town; in 1989 it
+  is a tenth fuller. Today's crowd is drawn in skin tones mixed in about the census shares. That is a painter's mix,
+  not a claim about who any one figure is.
+- Today about half of those standing, walking or sitting hold a telephone up in front of them and read it, its screen
+  lit at night; near a bird they hold it up to film. New clothes: hoodies and joggers, leggings and white sneakers, a
+  bag across the body, earbuds.
+- In 1989 about one in four of the crowd came on a casino bus: grey or white hair, windbreakers, cardigans, slacks, white
+  sneakers and a plastic cup of quarters. Five buses are parked on the lot where the Seaglass is coming.
+- The talk notices all of it. One joke of Tony's is about a man who goes back in time, buys up the town and builds a gold
+  casino with his name on it. It nods at a story everybody knows; nothing of any film is used.
+
+**Uncertain:** how mixed the 1927 boardwalk crowd should be. The 1927 crowd was not changed this round, and it does not
+yet show the Black workers in the hotels or behind the rolling chairs.
+
+## The people's natures (invented, on published shares)
+
+Everyone on the boards, the beach, the piers and the streets now has a nature of their own, in all three years. It is
+two things. One of the nine Enneagram types says what they want (to be right, to be needed, to be admired, and so on).
+One of the sixteen Myers-Briggs types says how they go about it: outgoing or inward, practical or dreamy, head or heart,
+planned or loose. Each is drawn by the person's own number, apart from their looks, so a person keeps their nature for as
+long as the town stands.
+
+The shares drawn follow the published ones:
+
+- **Myers-Briggs** [MBM]: ISFJ 13.8%, ESFJ 12.3, ISTJ 11.6, ISFP 8.8, ESTJ 8.7, ESFP 8.5, ENFP 8.1, ISTP 5.4, INFP 4.4,
+  ESTP 4.3, INTP 3.3, ENTP 3.2, ENFJ 2.5, INTJ 2.1, ENTJ 1.8, INFJ 1.5. These come from one US sample of the 1990s and are
+  used for 1927 and 1989 too: whether people then would have answered the same way is **uncertain**.
+- **Enneagram** [ENS]: One 8.9%, Two 8.5, Three 10.5, Four 15.0, Five 4.8, Six 16.1, Seven 13.7, Eight 6.3, Nine 16.2.
+  These come from people who chose to take a test online, so they are **uncertain**. Truity's shares differ [TRU].
+
+Neither test is a settled science. Reviews find the Enneagram's evidence mixed and the Myers-Briggs types less reliable
+than the trait measures psychologists use [VAL]. The game uses them as a way to give a crowd many different characters,
+not as a claim about people.
+
+What the game makes of them is invented:
+
+- Near the birds a person notices them, and answers by their nature with a line and a gesture: a scold, a step back, a
+  crumb tossed, a camera raised, a call to friends, a chase. The lines are written by hand for each nature and year.
+  Outgoing people speak more often; inward people sometimes only mutter.
+- Twos are the likeliest to share a snack. A Three with a camera pays a coin if the bird holds still for the picture.
+  Sixes raise the alarm and the people around them turn. Sevens call friends over. Eights chase, and catching the bird on
+  the ground knocks a snack loose. Nines hardly look up.
+- When the bird stands still beside someone, the other bird sizes them up out loud, the way two wiseguys would: never by
+  a number or by letters, but in slang ("Bleeding heart over here", "Oh, I know that type of guy", "She's a sucker for a
+  sad face"). Each nature has a street name: the fussbudget, the bleeding heart, the big shot, the moody type, the
+  egghead, the worrywart, the live wire, the tough customer and the cool cucumber. The journal keeps the kinds met so
+  far, nine in all, by those names. The numbers and letters above stay behind the scenes.
+
+## 1929: the crash (some history, mostly invented)
+
+The pipe that was bricked up and chalked "1929?" now opens on Atlantic City in late October 1929, the week of the crash.
+It is the 1927 town two years on: the same streets, hotels and shops, built from the same dice, with the summer gone out
+of it.
+
+What 1929 draws on:
+
+- The summer of 1929 was the town's peak, with close to a million people on Labor Day [BP29]. The crash that autumn hurt
+  the tourist trade, and in the years after the city came close to bankruptcy [RUT2].
+- The crash began on Thursday, October 24, 1929, when the ticker ran hours behind the trading; the big bankers bought
+  that afternoon to steady the market, and Tuesday the 29th was worse [WSC]. Many had bought shares on margin, paying a
+  small part down [WSC]; "a dime on the dollar" is the game's way of saying it, and the share is **uncertain**.
+- In late August 1927 the hall's site was ready for its steel: "Steel is arriving for the superstructure of the Convention
+  hall." The frame of Section No. 1, the front of the hall with the great ballroom, came to 27 carloads; "the steel units
+  will be delivered to the site in trucks. Construction will be started in the next few days" [WACN]. So the game's 1927
+  shows the block as a building site behind a board fence, on the same spot as its 1929 hall: footings in rows, piles of
+  steel in red primer on timbers, two trucks unloading, a derrick being rigged, a hoist engine in a shed, the foreman's
+  shack, and eleven men, with lines of their own. No frame is up. **Invented:** the layout of the site, the fence and its
+  signs, the derrick, the primer's colour, the men and what they say.
+- Convention Hall was dedicated on May 31, 1929: a hall 650 by 350 feet on the Boardwalk, under one arched roof [BWH,
+  NHL]. The game builds it in 1929 only, a block off its real spot: where it really stands, the game has its own
+  Marigold hotel, so the hall takes the next block along. Its shape is drawn freely: a long front with five tall arched
+  windows, and the arched roof behind.
+- Banks failed across the country in 1930 and 1931 [FRH], and in Atlantic City at least two closed in one week in
+  January 1933 [FIN]. The Penny Savings, "closed 1931" in today's town unless Mr. Finch married, is invented; so is his
+  "safe as houses."
+- House prices across the country fell by about a third between 1929 and 1933 [ENC]. Nothing was found on land prices
+  on the Boardwalk in October 1929. **Invented:** a lot at Mr. Finch's window goes for half what it cost in 1927.
+- Prohibition lasted until the end of 1933, four more years.
+- Lucy the Elephant's howdah blew off in a storm in 1928 [LNR] or 1929 [LUCY5]. The game keeps it on her back in 1929;
+  the guide inside calls it a patch job.
+- Some of the grand hotels failed in the Depression (the Shelburne went bankrupt in 1931), while the Claridge was still
+  being finished and opened in 1930 [HOT]. The game's hotels are its own and none of this is shown.
+
+**Invented:** the crowd of 1929 (a third of the summer's, in overcoats and felt hats, fewer children, nobody in the water,
+no umbrellas or bathing tents, no lifeguards, no diving horse, newsboys on the boards); the grey sky; everything anybody
+says; the newsboys' headlines (no paper is named); Mr. Finch's news and his book with two years of interest at 4½%;
+Mrs. Finch, if the note was carried in 1927; land at half price. A lot bought in 1929 fetches the same from the casino
+men in 1989 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
+people tell of today happened in 1927.
+
+## The trade: things across time, the fence and the rivals (some history, mostly invented)
+
+Money belongs to its year in the game. Money made today is no good in 1927 or 1929, and only today's one-dollar bill would
+pass in 1989; the notes changed size in July 1929 [FRX] and were redrawn from 1996 on, with colour from 2003 [USC], so a
+modern twenty would look like play money to anyone before. The game keeps three pockets: old money (1927 and 1929),
+1989 money, and today's. Later money carried back is shown as held, and spends nothing. 1989 money still spends today:
+all American notes since 1861 are still legal tender [USC].
+
+What does travel is things. Low Tide Pawn sells a few odds and ends for today's dollars; carried down the pipe, most of
+them are things nobody in 1927 has seen:
+
+- A pocket radio. A 1927 radio set was a piece of furniture, and the broadcast band was the same AM band (550 to 1500
+  kilocycles) that a pocket radio still picks up [ERH].
+- A solar calculator. A portable adding machine cost $65 to $100 in the mid-1920s [ADM].
+- A quartz wristwatch. A good wristwatch cost $47.50 in 1927 [ELG].
+- Ballpoint pens: the first were sold in New York in October 1945, at $12.50 [BPN].
+- Nylons: nylon stockings went on sale in 1939 and 1940 [NYL].
+- A bottle of real bourbon. Prohibition was the law; a case of Scotch cost $59 in New York in 1926 [LIQ], and most of
+  what was sold was cut or made in bathtubs [MOB].
+- A flashlight, the bad buy: 1927 already had them, "$1.00 up" [SUN is about sunglasses, the other bad buy: they were
+  first sold on this Boardwalk in 1929, at a dime store].
+
+The buyer is the Don's fence, Augie Gazza, a magpie on the Hotel Pelican's terrace. He pays in big old bills, less the
+family's cut. **Invented:** all of it, and the prices: the game's own round numbers, set from what such things cost then.
+He pays less for a kind he already has (the same kind fetches three-quarters of the last, and two sales' worth wears off
+each game day); 1929, after the crash, pays 60% of 1927. The Captain at the Inlet pays a little more than Augie does
+after the family's cut, takes no cut, and may lowball or rob.
+
+**Heat.** Every sale warms things up with the revenue men, by how strange the thing is; so does a passer-by who goes for a
+policeman. Heat cools with time. At 40 a revenue man walks the boards under the Pelican, once a game day (fly low over his head and
+he goes home without his hat); at 70 Augie buys nothing; a sale that takes it to 95 is a raid, and half the sale is lost.
+**Invented**, all of it.
+
+**The gold piece.** In 1927 and 1929 gold was $20.67 an ounce [GRA]; a twenty-dollar gold piece holds 0.9675 of an ounce
+[DEA]; on December 11, 2026, gold was $3,722 an ounce [AU26]. Mr. Finch swaps one for twenty dollars of paper, at par, and
+the pawn shop pays $3,200 for each of the first two in a game week, $1,600 for the next two, and then buys no more
+that week. Mr. Finch lets go of one a game day. In 1933 Americans had to
+hand in their gold coins, but not collectors' coins [DEA]; the game leaves that out. **Invented:** the shop's price and its
+weekly appetite. The same appetite holds for paper: full price for the first fifty dollars of old notes in a game week,
+then half, then a quarter. Big old bills fetch less than ones: there were more of them, and collectors pay for rarity.
+
+**The rivals and the family's terms.** Atlantic City's boss of the 1920s took money from the town's vice: bars that sold on
+Sundays, gambling rooms, and a share on liquor [BOSS]. Horse rooms and numbers banks paid by the week, about $100 to $160
+by one account of the mid-1930s, itself hearsay [TAX]. A protection racket sells safety from the gang that sells it, and
+its price is set so the payments keep coming [PRO]. Rum boats lay offshore, and their cargoes were hijacked, by sea and on
+the road, until the Navy cleared them in the mid-1920s [MOB, NARA, SEP]. **Invented:** the skuas (sea birds that rob other
+birds of their catch in flight) at the Inlet, their captain, his rum crates and his toll; the Don's offer of protection,
+for 30% instead of 20%; the pigeon crew from a rooftop coop, a dollar to sign and a dollar a day each, who carry one
+more thing each and chase off skuas; and what the Don does when he hears about the crew or a sale to the skuas.
+
+**The natures, as drives.** The people's nine natures and sixteen letter-sets (above) are read as eight drives (fear,
+greed, trust, anger, wonder, pride, duty, warmth), and each response leans on the same eight. When a bird lands with a
+sack of marvels, a worrywart most often goes for a policeman, a big shot offers to buy, a live wire calls a friend, a
+tough customer grabs, an egghead stares and a cool cucumber shrugs. The Don, Augie, the Captain, Nicky, Sal, the
+pawnbroker and Mr. Finch have natures too, and theirs choose among the answers the rules allow: whether the Don takes
+a crew in his stride or squeezes, whether Augie pays a premium or haggles, whether the Captain deals or robs. The rules
+(prices, cuts, fines) stay fixed. **Invented:** every number. They came from two simulations run for the game by AI
+agents (the players' one found that gold, the Captain's prices and switching protection off for a sale paid far too
+well, and the game was changed: the gold limits above, the Captain's price, and the family's cut holding for a game day
+once protection is taken): one played the trade from the players' side, looking for loops that pay without end; the other tried the
+natures of the townspeople and the gangsters against each new event and wrote their lines. Neither was checked by a
+person, and drives like these are a game's device, not psychology [VAL].
+
+## Details from the research records (1927 and 1929)
+
+The research database in `research/` holds checked notes, each with its source and the exact words quoted from it. This
+round took a few of them into the game, chosen because they read from a flying bird's height and cost almost nothing to
+draw. The record numbers below lead to the sources.
+
+- **Benches** [STR-017]: a photograph of the boards in 1925 shows wooden-slat benches on black cast-iron ends, set with
+  their backs to the sea rail, so whoever sits looks along the boards at the crowd, not out to sea. The game's benches were
+  green and faced the sea; now, in 1927 and 1929, they are wood and iron and face the walk, and their sitters with them.
+  In 1989 and today they stay as they were.
+- **Deck chairs** [STR-022]: in a 1925 photograph, rows of folding wooden deck chairs with canvas seats stand shoulder to
+  shoulder on the sand just outside the rail. The game now has such rows in 1927, put away by October 1929. **Invented:**
+  how many rows, where, and the canvas colours.
+- **Rolling chairs** [TRN-021]: a photograph of about 1925 shows boxy chairs for two under a flat cloth canopy on slim
+  posts, keeping to the lanes on the ocean side. The game's chairs had a round hood and went anywhere on the boards; now, in
+  1927 and 1929, they have the canopy and keep to that side. **Invented:** the canopy's colours.
+- **Women's hats, 1927** [CLO-005, CLO-006]: a mail-order catalogue of spring 1927 sells soft hats with a narrow brim rolled
+  up at the back, in black, sand, a rose tan, an almond green, an old rose, a pearl grey, a Copenhagen blue, a castilian red
+  and a wild honey. The game's hats now take those colours, and their brims turn up behind.
+- **Bathing suits, 1927** [CLO-001, CLO-002, CLO-003, CLO-016, CLO-017]: photographs of the surf in 1928 show mostly one
+  dark wool suit, navy or black, many under white rubber caps and some bare-headed; the catalogue's two-colour women's
+  suits come in powder blue with buff, red with white or black with white, and its men's "Life Guard" outfit is a white
+  wool shirt over dark trunks. The game's bathers were nearly all in bold stripes; now most wear one dark colour, a few the
+  catalogue's pairs. **Invented:** the shares of each.
+- **Men's trousers** [CLO-068]: wide "Oxford bags" were the cut of the middle and late 1920s; the game's men now wear them,
+  full from the knee to the hem. The same men walk in 1929.
+- **Coats and hats, autumn 1929** [CLO-020, CLO-021, CLO-023, CLO-026]: that autumn's catalogue gives men's overcoats in
+  dark Oxford grey or dark blue, snap-brim felts in grey, sand tan, brown or black, and women's coats in black, tan and
+  tweeds under hats in a rose tan, a royal blue, navy, brown or black. The 1929 crowd now takes those colours.
+
+What a catalogue sold is what a shop hoped people would buy, not a count of what they wore; and a few photographs show a
+few days on a few blocks. These are a painter's references, not a census.
+
+## More of the town from the research records (some history, the drawing invented)
+
+Each of these comes from a record in `research/records/`, named in brackets. What the records say is kept; how each
+thing looks is the game's own drawing, since no picture was copied. Every name and word on them is the game's own.
+
+- **Brighton Park (1927 and 1929).** The plot on the Boardwalk between Indiana Avenue and Park Place was a park
+  (MAP-030, ARC-059). The shops that stood there in the game are gone: a lawn, two gravel paths, a clipped hedge,
+  four trees, benches and two lamps. The records place the park in 1929 and today; that it was there in 1927 too is
+  assumed, not checked.
+- **The Fountain of Light (1929 only).** Handed to the city on Monday 21 October 1929, a week before the crash, for the
+  fiftieth year of the electric lamp: a basin 18 feet wide and 10 feet high, jets of 15, 20 and 30 feet, and 30 lamps
+  behind colour screens for 72 colour effects (STR-006, MAP-030, FUN-019). The game has the sizes and the three heights
+  of jet; by day the water is white, after dark each set of jets goes through a wheel of colours and now and then all
+  turn one colour together. The order of the real effects was not found, so the sequence is invented.
+- **A tower hotel going up behind the park (1929 only).** A 24-storey hotel about 370 feet high opened beside Brighton
+  Park in 1930 (ARC-058), so in October 1929 it was building. The game shows brick to the tenth floor, bare steel to
+  the twenty-second and a derrick on top, with a hoarding: "OPENING 1930 • 24 STORIES BY THE SEA". How far it had
+  got that October no source says; the stage is a guess. It carries no name.
+- **Steamer decks (1927 and 1929).** A 1928 booklet says the hotel fronts had many "steamer decks" at the second
+  storey, set with steamer chairs, looking over the boards and the sea, so the walk felt like a liner's deck (ARC-046;
+  ARC-007 on the first such deck above the shops). Rows of long chairs now stand on the porch and arcade roofs of the
+  Sultana, the Marigold, the Cormorant and the wooden hotels. In late October 1929 most are put away; a few are left.
+- **An electric spectacular on the Ocean Pier (1927 and 1929).** In 1926 a giant lit sign went up on a pier, read from
+  the boards and miles of beach, with 26,000 bulbs and then 1,000 more (BRD-001); toothpaste was among the goods such
+  signs sold (BRD-003). The game's sign stands on a steel frame over the pier's booths, facing the boards:
+  "SURFWHITE DENTAL CREAM", "FOR TEETH AS WHITE AS THE SURF". The brand and its words are invented. Its bulbs chase
+  round its edge at night; the game does not draw 27,000 of them.
+- **Trams on the boards (1989 and today).** In the 1980s yellow-and-white motor trams of two coupled cars with canopy
+  roofs ran among the strollers (STR-028, BRD-047, TRN-048), and in 1989 a casino ran its own, with fares (BRD-034).
+  Today's code: a power car that carries riders and one more coach, 16 riders each, held to 4 miles an hour, only
+  between Connecticut and Albany Avenues, never passing each other, and none from 6 to 10 in the morning (TRN-031,
+  STR-040). The 2015 trams were neon green (TRN-062); what today's look like no source says, so the green is kept.
+  The game runs two yellow trams in 1989 (9 in the morning to midnight, invented) and three green ones today (10 in
+  the morning to 2 at night, as in 2015), eastbound on the town side, westbound on the sea side.
+- **A pink glass tower (1989).** In 1989 a casino at Park Place built a 750-room tower of light pink glass, about 375
+  feet, the tallest building in town for a year (ARC-044). The Golden Gull now has a second, taller tower in pale pink
+  glass beside its gold one.
+- **The tallest tower and its lit ball (today).** The tallest structure in the city, a 710-foot hotel tower, stands at
+  the north end of the boards, with a white sphere on the roof behind it whose lights show colours and designs
+  (ARC-022, ARC-023, BRD-024). The game's north-end hotel, "THE BEACON", is now the tallest tower on the boards, with
+  a white ball on a drum beside it, which after dark cycles through colour sweeps, bands and a turning pinwheel. Its
+  designs are the game's own.
+
+Left for later: the traffic towers of 1923 to 1930 at Pacific and Tennessee and in the middle of Atlantic Avenue at
+South Carolina (TRN-017, TRN-018, TRN-019; the middle of Atlantic Avenue is where the game's trolleys run), and the
+tram's warning sound and stop calls (TRN-033, TRN-061: what today's trams play is not confirmed).
+
+## The town's own life: plans, news and memory (some history, mostly invented)
+
+The people now do three things whether or not a bird is near. The workings are in `g_town.js` and every word is written by
+hand in `g_town_lines.js`; nothing is made up while you play. Record numbers lead to the research database in `research/`.
+
+### A plan for the day (invented, on a few records)
+
+Bathers come up off the sand as the sun goes down and when it rains, each at their own moment, and go back when it is
+over; people on the boards put up an umbrella if they brought one and stay out under it, and the rest hunch, hurry and
+go in; the boards thin out late at night and in the wet. **From the records:** today the beach patrol guards the water from ten to six and the beach
+closes at ten [TOP-028]; in 1989 the day visitors who came by bus mostly went home the same day [CLO-035, CEN-032], so the
+1989 boards thin by about a fifth at sundown. **Invented:** every hour and share else, how many carry an umbrella in each
+year, and the lifeguards' hours in the older years (nine to six).
+
+### News that travels (the straight tellings from the records; the rest invented)
+
+Each year has one day of news. A piece breaks at its hour, in the way news reached people that year (newsboys and the
+morning paper, a wireless loud-speaker, a television in a bar, a telephone in every pocket, or simply something that
+happened at one spot on the boards), and then goes along the boards from person to person. Each telling loses a little
+sureness. Every piece is written in three tellings:
+
+- **straight**, as the record has it;
+- **"they say"**, the gist with the detail gone;
+- **bent**, what it has become after too many mouths. **The bent tellings are the game's inventions and are never true.**
+  So are the remarks people make about a piece of news, and the hour at which each piece breaks, unless noted.
+
+The news of each year, and where it came from:
+
+- **1927:** the mayor names censors for the Boardwalk amusements [FUN-007]; the pageant's dates, its parades and a film
+  test for the contestants [FUN-006, TOP-008, TOP-064]; the real-estate men on the building slump that did not come
+  [TOP-012, TOP-013]; the police close the electric "flash" games on the boards [FUN-001]; the pier's fish haul, at noon
+  and at four as the guide gives it [FUN-029]; a local lawyer's speedboat entered for a national race [TOP-015]; what a
+  night club charged for ginger ale [FUN-002, FUN-003].
+- **1929:** Monday's fall of thirty-eight points and Tuesday's sixteen million shares [TOP-019]; the ticker running hours
+  late [TOP-018]; the bankers' meeting (in the game since the 1929 round, see above); the women ruined at the brokers'
+  boards [TOP-016]; closing prices on the wireless at five [TOP-068]; and the show-business paper's headline, "Wall St.
+  Lays an Egg" [TOP-067].
+- **1989:** fewer beach closings than the year before [TOP-050, TOP-051]; the arrest of the mayor and thirteen others
+  [TOP-021, TOP-037, TOP-046]; the first casino refused a licence [TOP-020, FUN-046]; the cost of the great new casino
+  going up [TOP-035]; Pete Rose put out of baseball [TOP-057]; the song at number one [TOP-056]; and Mike Tyson's
+  heavyweight title fight, stopped in ninety-three seconds [TOP-048, FUN-060, FUN-065].
+- **Today:** the minimum wage [TOP-033]; online gambling out-earning the casino floors [TOP-024, TOP-025]; the bill on
+  smoking in casinos [TOP-070]; the pageant gone to Florida [TOP-062]; the airshow back over the beach [TOP-071,
+  FUN-079]; the beach's closing hour [TOP-028, FUN-076]; and, only on a day of rain, the city's flood warning to move
+  cars to high ground [TOP-032].
+
+**Squeezed into one day.** These things did not all happen on one day. The 1929 day is the Tuesday of the crash, with
+Monday's fall in the morning paper; the late ticker was the Thursday before, and the famous headline was printed the
+day after. The 1989 news ran from late July to late August of that year, and the 1927 news through that summer. The
+game puts each year's into one day so that there is something new to hear at every hour.
+
+**Not named.** The mayors, the developer, the racketeers and the casinos are not named in the game ("the mayor", "that New
+York developer", "the big new one"). The title fight was at Convention Hall, which the game does not draw in 1989; the
+word of it starts on that block.
+
+**What the birds do is news as well** (invented): a robbery or a kindness is seen by the person it was done to, their
+company and whoever stood by, and the word of it goes a few hundred yards along the boards, bending as it goes.
+
+### The talk of each year (from the records; some lines quoted)
+
+People also talk about what was in the air: pictures, songs, sport, the wireless and television, crazes and catchphrases
+[TOP-073 to TOP-148]. Two rules, set in December 2026 when the steward asked for talk of popular culture and for lines
+from the pictures and shows of each time:
+
+- **A line is quoted only from a work published in 1930 or earlier,** which is out of copyright in the United States,
+  and only in 1927 and 1929, word for word as the record has it. The quoted works: the magazine's definition of "It"
+  [TOP-074]; the French lecturer's "Day by day, in every way" [TOP-084]; the songs "Ain't She Sweet" [TOP-090], "Blue
+  Skies" [TOP-092], "Yes Sir, That's My Baby" [TOP-094], "Yes! We Have No Bananas" [TOP-093], "Lucky Lindy" [TOP-098],
+  "Show Me the Way to Go Home" [TOP-095], "Tiptoe Through the Tulips" [TOP-103], "Singin' in the Rain" [TOP-102], "Side
+  by Side" [TOP-099], "Button Up Your Overcoat" [TOP-107], "Am I Blue?" [TOP-108], "Me and My Shadow" [TOP-100] and
+  "Makin' Whoopee" [TOP-104]; the first words of the first talking picture [TOP-079]; and three catchphrases, a night-club
+  hostess's "Hello, sucker!" [TOP-133], a crooner's "Heigh-ho, everybody!" [TOP-134] and a radio serial's "Check and
+  double check" [TOP-088]. A sung line shows between two notes (♪).
+- **In 1989 and today nothing is quoted.** Pictures, songs and programmes are named and talked about, no more.
+
+**Who is named.** Stars of the pictures, of sport, of music and of flying are named as the talk of their day (a film
+actress, the ballplayers, the prize-fighters, a bandmaster, the singers and bands of 1989). Office-holders, racketeers
+and people of business are not; nor is any company or its goods ("that new hand-held game", "Tin Lizzies" for the car
+everybody called by that name).
+
+**Invented:** the answers people give each other, and who says what.
+
+### Memory (invented)
+
+Anyone a bird has had dealings with remembers that bird, not the other one: fed, paid, robbed, caught stealing, or simply
+seen more than once. They greet it accordingly, tell their company, and know it again on another day (the browser keeps
+the last 360 people of each year; older ones are forgotten). Someone who has only heard of a thieving gull guards their
+lunch a little; someone who has heard of a kind crow comes a little closer.
+
+## The street's sounds, and the street close to (some history, mostly invented)
+
+The steward asked for the little things that make a place believable: store signs, cars of each year at the right
+size, sidewalks and kerbs, jetties on the beach, and the hum of the town: motors, machines, radios, a ballgame heard
+through a shop door. What comes from a record names it; the rest is the game's own.
+
+- **Radios (all four years).** Radio came to the town early: a station broadcast from a hotel on the boards in the
+  1920s (TOP-010) and another began in 1925 (BRD-057, TRN-070); ballgames, football and market reports were on the air
+  by 1927 to 1929 (TOP-068, TOP-080, TOP-139, TOP-145). In 1927 a cigar store, a tea room and an oyster bar have a set
+  playing through the open door; in October 1929 a luncheonette and a cigar store. The sound is made in the game: a
+  set's narrow, crackling voice is a filter over the game's own music or over talk that sounds like an announcer
+  without saying words. No real broadcast, team or player is heard (in 1927 and 1929 the music is now old records:
+  the next section); the ballgame is a ballgame in spirit, a
+  crack of the bat now and then and the crowd coming up. In 1989 and today, radios and phones play on the beach beside
+  some umbrellas. Which shops had sets, and what each played at each hour, is invented.
+- **Machines.** In 1927 a building site knocks and clangs; in 1929 the steel frame of the tower hotel going up behind
+  Brighton Park (ARC-058) rings with riveting by day; the wheel on the Ocean Pier hums; in 1989 and today the casinos'
+  air-conditioning hums along the boards. The rhythms are invented.
+- **Motors by year.** 1927 and 1929 cars run on a small four-cylinder sound; 1989's lope like a big V8; today's are
+  mostly a soft tyre hiss and an electric whine. Some later cars thump a car stereo (TRN-063). The trams on the boards
+  chime as they come (TRN-033; what today's trams really play is not confirmed, so the chime is the game's own).
+- **Cars at the people's size.** The cars had been drawn about half size. They are now made to the people's scale
+  (about 7 units to the foot): in 1927 and 1929 upright closed sedans and open touring cars on thin wheels with running
+  boards and a spare tyre, and a few delivery trucks (TRN-010: the town's 1920s jitneys were ordinary sedans and
+  touring cars); in 1989 long square sedans with chrome bumpers, and wood-sided station wagons; today smaller sedans
+  and tall SUVs. Their shapes are generic; none copies a make. The streets in the game are narrower than the real
+  ones (the town is drawn shorter across than along), so the cars are a little slim for their length to keep two
+  lanes a side. They drive on the right now, and turn round at the end of their run.
+- **The trolley.** The Atlantic Avenue streetcar is now about 33 feet long and 10 feet high, green below and cream at
+  the windows, its pole reaching up to the wire; the wire's poles stand at the kerb and span wires cross the avenue.
+  The colours are the game's own.
+- **Kerbs and hydrants.** Granite kerbstones line every avenue and street, and hydrants stand near the kerb at many
+  corners (STR-049, which gives neither the hydrant's make nor its colour; the game's are red, and yellow today).
+  Sidewalks are concrete slabs (STR-048).
+- **Blade signs.** Corner buildings, on the boards and along the avenues, carry a narrow sign standing out over the
+  sidewalk, its word reading down (BRD-014: blade signs on the corner towers of the 1926 Boardwalk fronts). The words
+  are trades, by year (LUNCH, BILLIARDS, FURS; in 1989 LIQUORS, DINER; today NAILS, PHONES), and name no business.
+  Atlantic Avenue now has shops on both sides, as a main street did; before, only one side had them.
+- **Jetties (1989 and today).** Dark rock groins run straight out from the boards across the beach into the surf
+  (STR-030, STR-032), nine of them, as the engineers who watched the beach in 1986 to 1988 counted, of wood and stone
+  (MAP-035). Where each stands is the game's choice; each is kept clear of the lifeguard stands and umbrellas, and a
+  bird can perch on the rocks. Whether the beach had them in 1927 the records do not say, so 1927 and 1929 have none.
+
+## Old records on the radio and the phonograph (from records; the choice of records is the game's)
+
+On 2026-12-21 the steward asked for public-domain sound, beginning with 1920s recordings. In 1927 and 1929 the radios'
+music is now real records: twenty-four American 78s of 1920 to 1925. A record first published in the United States before 1926
+is in the public domain there from 1 January 2026 (the Music Modernization Act, 17 U.S.C. sec. 1401); every tune was
+published by 1925, and none of the records has words, as far as their catalogue entries say (the Library of Congress marks
+its seventeen "instrumental", and the game leaves out those it marks "with vocal refrain"; the rest are dance, jazz,
+band and Hawaiian-guitar sides). Records of 1926 to 1929, which a radio
+of 1927 or 1929 would more likely have played, are not free yet (a 1927 record is free in 2028, a 1929 one in 2030), so the
+station plays the hits of a few years before. That is the game's compromise, not history.
+
+- **The station.** Every set in town is on the same station, by the game's clock, so the same record is heard from door to
+  door along the boards. Between records the announcer talks (the game's wordless patter). Which records it plays, in what
+  order, and that there is only one station, is invented.
+- **The station's records.** Mostly the dance bands of 1920 to 1925 (fox-trots, one-steps, a stomp or two, a march), with a
+  waltz now and then, as a dance programme of the time had.
+- **The phonographs.** A tea room has a wind-up phonograph instead of a radio, playing its own pile: waltzes, the Hawaiian
+  guitars that were the rage of the early 1920s, and the sweet dance bands. In 1927 the soda fountain has one too, with the
+  hot dance bands. In late October 1929 the tea room's phonograph plays its waltzes of an afternoon. The needle goes down
+  with a click on each record. Which shop has a phonograph, and what is in its pile, is invented.
+- **Not heard.** The ballroom keeps the game's own band (a live band is not a record), and so do the carousel, the
+  Hippodrome and the arcades. In 1989 and today nothing changes.
+- **Names.** The game names no performer, label or record; they are here and in `ac-music/pd/records.json`, with where each
+  transfer was found and the rights note of the library that holds it.
+
+| Record | Tune by | Played by | Recorded | Label | Transfer found at |
+| --- | --- | --- | --- | --- | --- |
+| Whispering | John Schonberger (music), 1920 | Paul Whiteman and His Ambassador Orchestra | 1920-08-23 | Victor 18690, matrix B-24393-9 | archive.org/details/loc-jukebox-37810-whispering |
+| April Showers | Louis Silvers (music), 1921 | Paul Whiteman and His Orchestra | 1921-10-27 | Victor 18825, matrix B-25675-3 | archive.org/details/loc-jukebox-42567-april-showers |
+| Charleston | James P. Johnson (music), 1923 | Golden Gate Orchestra (the California Ramblers) | 1925-04-02 | Edison 51542, matrix 10292 (issued July 1925) | archive.org/details/edison-51542_01_10292 |
+| Copenhagen | Charlie Davis, 1924 | The Wolverine Orchestra (with Bix Beiderbecke) | 1924-05-06 | Gennett 5453-B, matrix 11853 | archive.org/details/78_copenhagen_wolverine-orchestra-davis_gbia0009180b |
+| Tin Roof Blues | New Orleans Rhythm Kings (Mares, Pollack, Roppolo, Stitzel, Brunies), 1923 | The Original Memphis Five | 1923-10-04 | Victor 19170, matrix B-28718-1 | archive.org/details/loc-jukebox-68232-tin-roof-blues |
+| Panama | William H. Tyers, 1911 | Friars Society Orchestra (the New Orleans Rhythm Kings) | 1922 | Gennett 4968-A, matrix 11182-B | archive.org/details/78_panama_friars-society-orchestra-tyers-husk-ohara_gbia0446634a |
+| Chattanooga Stomp | Joe Oliver and Alphonse Picou, 1923 | King Oliver's Jazz Band (with Louis Armstrong) | 1923-10-15 | Columbia 13003-D, matrix 81300-3 | archive.org/details/king-olivers-jazz-band-chattanooga-stomp-shimmy-one-step-columbia-13003-d-81300- |
+| Margie | Con Conrad and J. Russel Robinson (music), 1920 | Gene Rodemich's Orchestra | 1920 | Brunswick 2060-A (November 1920) | archive.org/details/brunswick-2060-a-margie |
+| The Thunderer | John Philip Sousa, 1889 | Prince's Band | 1920-01-14 | Columbia, matrix 46951-3 | archive.org/details/loc-jukebox-654637-the-thunderer |
+| Hawaiian Dreams | Herbert Marple | Ferera and Franchini (Hawaiian guitars) | 1923 | Silvertone 2282-A, matrix 5282-A | archive.org/details/78_hawaiian-dreams_ferera-and-franchini-marple_gbia0045294a |
+| Kamehameha March | traditional Hawaiian march | Ferera and Franchini (Hawaiian guitars and xylophone) | 1920 | Gennett 4645-B (August 1920) | archive.org/details/78_kamchameha-march_ferera-and-franchini_gbia0430083b |
+| All Alone | Irving Berlin, 1924 | Paul Whiteman and His Orchestra | 1924-09-12 | Victor, matrix B-30817-3 | archive.org/details/loc-jukebox-71232-all-alone-waltz |
+| The Waltz of Long Ago | Irving Berlin, 1923 | Paul Specht and His Orchestra | 1923-10-08 | Columbia, matrix 81269-3 | archive.org/details/loc-jukebox-671824-the-waltz-of-long-ago |
+| The Merry Widow: Waltz | Franz Lehár, 1905 (arranged by Hugo Frey) | The Troubadours | 1924-06-27 | Victor, matrix B-30335-3 | archive.org/details/loc-jukebox-70578-the-merry-widow-waltz |
+| The Midnight Waltz | Walter Donaldson (music), 1925 | Ben Selvin's Orchestra (as The Cavaliers) | 1925-02-27 | Columbia, matrix 140403-1 | archive.org/details/loc-jukebox-675580-the-midnight-waltz |
+| Victor Herbert Waltz Gems | Victor Herbert, waltzes from his operettas, to 1922 | Prince's Dance Orchestra | 1922-05-19 | Columbia, matrix 80358-1 | archive.org/details/loc-jukebox-668211-victor-herbert-waltz-gems |
+| Popular Songs of Yesterday: Medley Waltz No. 3 | old songs, to 1922 (arranged by Joe Green) | International Novelty Orchestra | 1922-05-05 | Victor, matrix C-26333-6 | archive.org/details/loc-jukebox-61862-popular-songs-of-yesterday-medley-waltz-no-3 |
+| Adoration Waltz | Frank Magine, 1924 | The Troubadours | 1924-03-06 | Victor, matrix B-29580-2 | archive.org/details/loc-jukebox-69469-adoration-waltz |
+| Avalon | Vincent Rose (music), 1920 | Paul Whiteman and His Ambassador Orchestra | 1920-08-23 | Victor, matrix C-24391-3 | archive.org/details/loc-jukebox-37794-avalon |
+| Song of India | Nikolai Rimsky-Korsakov, 1896 (from Sadko; arranged for dancing) | Paul Whiteman and His Orchestra | 1921-05-31 | Victor, matrix B-25322-4 | archive.org/details/loc-jukebox-41178-song-of-india |
+| Toot, Toot, Tootsie! (Goo'bye) | Ernie Erdman and Dan Russo (music), 1922 | The Benson Orchestra of Chicago | 1922-09-13 | Victor, matrix B-26872-3 | archive.org/details/loc-jukebox-63830-toot-toot-tootsie-goo-bye |
+| Where the Lazy Daisies Grow | Cliff Friend, 1924 | Jean Goldkette and His Orchestra | 1924-03-27 | Victor, matrix B-29808-2 | archive.org/details/loc-jukebox-69783-where-the-lazy-daisies-grow |
+| When My Sugar Walks Down the Street | Jimmy McHugh and Irving Mills, 1924 | Fred Waring's Pennsylvanians | 1925-02-27 | Victor, matrix B-31877-4 | archive.org/details/loc-jukebox-72767-when-my-sugar-walks-down-the-street-all-the-little-birdies-g |
+| Loose Feet | Spencer Williams, 1923 | The Benson Orchestra of Chicago | 1923-01-31 | Victor, matrix B-27519-4 | archive.org/details/loc-jukebox-66190-loose-feet |
+
+The transfers are by the Library of Congress National Jukebox (Whispering, April Showers, Tin Roof Blues, The Thunderer,
+and all thirteen added later the same day: the seven waltzes and Avalon to Loose Feet),
+the University of California, Santa Barbara (Charleston), the Great 78 Project (Copenhagen, Panama, Hawaiian Dreams,
+Kamehameha March) and private collectors (Chattanooga Stomp, Margie), all through the Internet Archive. The issue month of
+Charleston (July 1925) rests on one collectors' listing; its recording date (2 April 1925) is in the Discography of
+American Historical Recordings.
 
 ## What was left out, for now
 
-- **Convention Hall** (today Boardwalk Hall) was being built in 1927 and opened in May 1929. How far along it was in the
-  summer of 1927 is **uncertain**: probably a large pit with piling and foundations.
-- **The Traymore:** nothing was found on what its rooms looked like.
+- **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].
+- **Buying lots back cheap today**, and the Depression years after 1929.
+- **The rest of the underworld and the stock market:** a broker's office in 1927 (the Dow stood near 170 to 185 that
+  summer, peaked at 381 on September 3, 1929, and was 230 on October 29 [FRC, WSC]), the numbers game [NUM], a bookie
+  room, a 1989 card shop, and turf for the birds' own crew. A note on how they might work is in `DESIGN-trade.md`.
+
+- **Convention Hall** (today Boardwalk Hall) is shown as a building site in 1927 and finished in 1929; in 1989 and today
+  the game has shops and casinos on its block instead.
+- **The Traymore** itself, and the photographs of its lobby: the game's Marigold borrows only what the captions say.

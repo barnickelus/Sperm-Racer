@@ -13,10 +13,30 @@
     const B={id, o, r, name:id==='tonyGull'?'Tony':'Vinny', full:t.name, gull:id==='tonyGull', mode:'ground', v:0, vy:0, flapT:0, gk:'deck', g:MAP.DECK_Y, airT:0, groundT:0, ai:{}, wet:0, bob:Math.random()*6};
     return B;
   }
-  function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; }
+  function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; B.fall=0; B.fv=0; }
   function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()) sfxWing(0.5); }
+  // the stroke the kit is drawing (its clock is the frame's, in seconds: W.last). Each beat starts a stroke from wherever the
+  // wing is; asked for again before that stroke is done, beat after beat, the wing never gets back up and only trembles. So
+  // a run of beats (Flap held, the take-off, the glide's rhythm, the flare, the companion's) waits for the last stroke to
+  // finish, and every beat is a whole one, up and down. A press of Flap never waits: it is the player's, and shows at once
+  function strokeDone(B){ const N=B.o && B.o.userData.neo, S=N && N.tgl && N.tgl.sk; return !S || !(S.T>0) || !(S.n>0) || W.last>=S.t0+S.T*S.n-0.02; }
   const me=()=>W.birds[W.me], mate=()=>W.birds[1-W.me];
   // one step of one bird under an input {turn, pitch, flapHeld, flapPress, dive, landPress} (a player's or the companion's)
+  // ON FOOT: the player's keys and stick, shaped for walking (the companion's own steering, with no stick, goes straight through).
+  // The stick has a rest in the middle and then the whole of its travel; its turn is gentle near the middle and full at the rim,
+  // so pushing it forward walks him straight. A key's turn comes on over a moment: a tap nudges him round, held it turns him.
+  const WALK_DZ=0.15, WALK_BACK=14, WALK_HOP=24, _wIn=[0,0];
+  function walkInput(B, I, dt){
+    if(I.sx==null){ _wIn[0]=I.turn; _wIn[1]=I.pitch; return _wIn; }
+    const m=Math.hypot(I.sx, I.sy), k=m>WALK_DZ ? Math.min(1,(m-WALK_DZ)/(1-WALK_DZ))/m : 0, sx=I.sx*k, sy=I.sy*k;
+    B.kt=(B.kt||0)+(I.kTurn-(B.kt||0))*Math.min(1,(I.kTurn ? 7 : 14)*dt);
+    _wIn[0]=clamp(B.kt-sx*Math.abs(sx),-1,1); _wIn[1]=clamp(I.kWalk+sy,-1,1); return _wIn;
+  }
+  // (outdoors, met at an angle: the part of his step that runs along a wall's face, as the town's walls run, east-west or north-south)
+  function walkSlide(B, dt){ const r=B.r, dx=Math.sin(r.head)*B.v*dt, dz=Math.cos(r.head)*B.v*dt;
+    for(const q of Math.abs(dx)>Math.abs(dz) ? [[dx,0],[0,dz]] : [[0,dz],[dx,0]]){ if(Math.abs(q[0])+Math.abs(q[1])<0.02) continue;
+      const x=r.x+q[0], z=r.z+q[1], g=groundAt(x,z); if(g<=B.g+7 && g>=B.g-9){ if(B.g-g>2) B.fall=(B.fall||0)+(B.g-g); r.x=x; r.z=z; B.g=g; B.gk=groundKind(x,z); return true; } }
+    return false; }
   function birdStep(B, I, dt){
     const r=B.r, F=FLT; IN.y=r.y;   // (indoors, the floors and walls he meets are the ones at his own height)
     if(B.mode==='air'){
@@ -50,9 +70,9 @@
       const down=I.dive || B.landing || I.pitch<-0.1 || B.vy<-20;
       if(!climbing && !down && !zoom){ B.rhythmT=(B.rhythmT||0)-dt; if(B.rhythmT<=0){ B.beatsQ=B.gull ? 2+(Math.random()<0.5?1:0) : 4+Math.floor(Math.random()*3); B.rhythmT=B.gull ? 2.8+Math.random()*1.8 : 2+Math.random()*0.8; } }
       let working=false;
-      if(climbing){ working=true; if(B.flapT<=0 && (I.flapHeld || B.airT<0.7 || !(B.liftT>0))) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
-      else if(!down && !zoom && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
-      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
+      if(climbing){ working=true; if(B.flapT<=0 && strokeDone(B) && (I.flapHeld || B.airT<0.7 || !(B.liftT>0))) flap(B, I.flapHeld?1:0.87), B.flapT=beat; }
+      else if(!down && !zoom && (B.beatsQ||0)>0){ working=true; if(B.flapT<=0 && strokeDone(B)){ flap(B, 0.8); B.flapT=beat; B.beatsQ--; } }
+      else if(B.landing && hgt<26 && hgt>4){ working=true; if(B.flapT<=0 && strokeDone(B)) flap(B, 0.7), B.flapT=beat*0.8; }   // (the flare: a few beats as his feet come down)
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
@@ -78,26 +98,28 @@
       r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);
     } else {
       B.groundT+=dt; B.airT=0; r._bank*=Math.max(0,1-6*dt); r.glide=0; r.stoop=0; r.air=false; r._flyOwn=false;
-      const water=B.mode==='water';
-      r.head=wrapA(r.head+I.turn*(water?1.4:2.6)*dt);
-      const tv=I.pitch>0.1 ? (water?FLT.PADDLE:FLT.WALK)*I.pitch : I.pitch<-0.1 ? -12 : 0;
-      B.v+=(tv-B.v)*Math.min(1,7*dt);
+      const water=B.mode==='water', W2=walkInput(B, I, dt), tn=W2[0], wk=W2[1], fw=clamp(Math.abs(B.v)/FLT.WALK,0,1);
+      r.head=wrapA(r.head+tn*(water ? 1.2 : 2.1-0.6*fw)*dt);   // (he turns briskly on the spot, more steadily on the move)
+      const tv=wk>0.05 ? (water?FLT.PADDLE:FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
+      B.v+=(tv-B.v)*Math.min(1,(Math.abs(tv)>Math.abs(B.v) ? 6 : 10)*dt);   // (he gets going in a moment, and stops a little quicker)
       if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, PICK(['Bah! Wet feathers!','Crows don’t swim, pal.','Get me outta here!']), 2); return; }
       if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundAt(nx,nz), k2=groundKind(nx,nz);
-        if(g2>B.g+7){ if(!(IN.room && inSlide(B, dt))) B.v=0; }             // a step too high: he stops at it (indoors he slides along a wall)
-        else if(g2<B.g-9 && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); return; }   // off the edge: he spreads his wings
-        else { r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
-      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0); r.surfY=B.g;
+        if(g2>B.g+7){ if(!(IN.room ? inSlide(B, dt) : walkSlide(B, dt) || inSlide(B, dt))) B.v=0; }   // a step too high: he slides along it where he can (a kerb, a bench, a wall), or stops at it
+        else if(g2<B.g-WALK_HOP && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); B.fall=0; return; }   // off a real edge: he spreads his wings
+        else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
+          r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
+      if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
+      B.bob+=dt*1.7; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9:0)+(B.fall||0); r.surfY=B.g;
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;
   }
-  function land(B, g, k){ const r=B.r, hard=B.vy<-140; B.landing=false; B.liftT=0; B.beatsQ=0;
+  function land(B, g, k){ const r=B.r, hard=B.vy<-140; B.landing=false; B.liftT=0; B.beatsQ=0; B.fall=0; B.fv=0;
     B.g=g; B.gk=k; B.mode=k==='sea'?'water':'ground'; r.y=g+HOVER_H+(B.mode==='water'?-5:0); r.surfY=g; B.v=Math.min(B.v*0.15, 20); B.vy=0; r.air=false; r._flyOwn=false;
     if(B.mode==='water') splash(B); else if(hard) burst(r.x,r.y-1,r.z,0xe8dcc0,8,30,0.4,4);
     if(B===me()){ sfxLand(); if(k==='rail'||k==='lamp') hint('Perched. Watch the people; Space to fly on.'); }
     sightNear(B, true); }
-  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.vy=62; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
+  function takeOff(B){ const r=B.r, wet=B.mode==='water'; B.mode='air'; B.fall=0; B.fv=0; B.vy=62; B.v=Math.max(B.v,95); r.air=true; r._flyOwn=true; r.flyLaunch='flap'; flap(B,1);
     r.y=Math.max(r.y, B.g+HOVER_H)+3; B.airT=0; B.liftT=0.6; B.noLandT=0.6; B.landing=false; B.flapT=FLT.FLAP; if(wet) splash(B); }   // (two or three beats lift him clear of the hats; higher than that he must beat for)   // (from the water too: up out of it, never straight back in)
   function splash(B){ const r=B.r; burst(r.x,1,r.z,0xeaf6ff,14,40,0.6,5); if(B===me()) sfxSplash(); }
 
@@ -117,7 +139,7 @@
       r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.2,-2.2,2.2)*dt); r._bank+=(clamp(wrapA(want-r.head),-1,1)*0.6-r._bank)*Math.min(1,4*dt);
       B.v+=((L.v+clamp(fwd*1.2,-70,160))-B.v)*Math.min(1,2.5*dt); B.v=clamp(B.v,50,FLT.DIVE+60);
       B.vy+=(clamp((ty-r.y)*2.2,-320,140)-B.vy)*Math.min(1,3*dt);
-      B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0) flap(B,0.87);
+      B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=(!working && !L.r.stoop)?1:0; r.stoop=L.r.stoop && B.vy<-60 ? 1 : 0;
       const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, ny=r.y+B.vy*dt, g=groundAt(nx,nz);
       if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=40*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,30); } }
@@ -134,7 +156,7 @@
       const want=Math.atan2(dx,dz); r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.4,-2.6,2.6)*dt);
       B.v+=(clamp(d*1.1,40,220)-B.v)*Math.min(1,2*dt);
       const ty=gs+HOVER_H+clamp(d*0.35,0,200); B.vy+=(clamp((ty-r.y)*2,-160,120)-B.vy)*Math.min(1,3*dt);
-      B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0) flap(B,0.87);
+      B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=1; r.stoop=0;
       let nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; if(d<B.v*dt){ nx=A.spot[0]; nz=A.spot[1]; }
       const ny=r.y+B.vy*dt, g=groundAt(nx,nz);
@@ -193,9 +215,10 @@
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
     const BD=lerp(baseD, 150*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, 0.12, fk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
+    else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
     const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yawT=(cy==null ? r.head+Math.PI : cy)+C.dyaw;   // (on a spiral stair, the lens stands out in the open well)
     if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
-    C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air?2.6:4)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
+    C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air ? 2.6 : cy!=null ? 4 : 3)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
     C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
     const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(r.y-C.ly)*k; C.lz+=(r.z-C.lz)*k;
     if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }

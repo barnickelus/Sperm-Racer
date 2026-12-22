@@ -113,7 +113,7 @@
   };
   PWR.band=()=>0.12;
   // the shop front, today: the three gold balls on a bracket over the sign, the windows, the door
-  PWR.doorsMake=function(R){ R.doors=[]; const P=W.pawnAt; if(!NOW() || !P) return;
+  PWR.doorsMake=function(R){ R.doors=[]; const P=W.pawnAt; if(!TODAY() || !P) return;
     const Y=MAP.TOWN_Y, x=(P.x0+P.x1)/2, zf=P.z, bx=P.x0+14, F=[];
     F.push({g:new T.BoxGeometry(2.4,2.4,30), m:bwM(bx,Y+140,zf+15,1), c:0x2a2034}, {g:new T.BoxGeometry(1.6,12,1.6), m:bwM(bx,Y+133,zf+3,1,1,1,0.9,0,0), c:0x2a2034},
       {g:new T.BoxGeometry(16,1.6,1.6), m:bwM(bx,Y+138,zf+28,1), c:0x2a2034});
@@ -144,6 +144,8 @@
     if(has('watch')) S.push(['npc','A gold pocket watch... and it’s still ticking.']);
     if(has('pearls')) S.push(['npc','Pearls. Real ones. My grandmother had a string just like this.']);
     if(has('ring')) S.push(['npc','An old-cut diamond. They don’t cut them like this anymore.']);
+    if(has('gold')) S.push(['npc','A twenty-dollar gold piece. Nearly an ounce of gold, honey. Do you know what gold costs?'], ['npc','Two a week. I’m a small shop. More than that, I pay what I can.']);
+    if(has('b5') || has('b10') || has('b20')) S.push(['npc','Big old fives and tens and twenties. The higher the number, the more common they are.']);
     for(const id of H.keep||[]) if(KEEPS[id]) S.push(['npc', KEEP_PAWN[id]]);
     S.push(['npc', first ? 'A hundred years old and brand new. That’s not possible.' : 'Mint condition. Again. I’ve stopped asking.']);
     if(first) S.push(['tony','Don’t ask, lady.'], ['vinny','So what’ll you give us?']);
@@ -159,10 +161,13 @@
       ['npc','Gold is gold. And a watch like that, somebody made it by hand.'],
       ['vinny','Tony. Everything in 1927 is from before ’29.'], ['tony','Vin, I think we just found our business plan.'] ] }; }
   function pawnSell(){ const H=W.haul, n=PWR.npcs[0]; if(!H || IN.talk) return; const L=oldLots(H), c=L.reduce((a,l)=>a+l.c,0); if(!c) return;
-    H.centsNow=(H.centsNow|0)+c; H.cents=0; H.old={}; H.keep=[]; const P=H.pawn||(H.pawn={}); P.n=(P.n|0)+1; P.sold=(P.sold|0)+c;
+    const pw0=paperWeek(), pf=L.reduce((a,l)=>a+(l.paper ? l.face : 0),0), low=L.some(l=>l.low); paperSold(pf); goldSold(L.reduce((a,l)=>a+(l.gold|0),0));   // (her appetite this week: g9e_trade)
+    const pr=pf>0 && pw0>0 ? npcRespond('pawn', 'bills', {full:!low}) : null, pl=pr ? npcLine('pawn', pr) : null;   // (bills again this week: her nature picks the words, the rule the price)
+    const keepG=((H.old && H.old.gold)|0)-L.reduce((a,l)=>a+(l.gold|0),0);   // (gold she can't take this week stays in the pocket)
+    H.centsNow=(H.centsNow|0)+c; H.cents=0; H.old={}; H.keep=[]; if(keepG>0){ H.old={gold:keepG}; H.cents=keepG*2000; } const P=H.pawn||(H.pawn={}); P.n=(P.n|0)+1; P.sold=(P.sold|0)+c;
     haulSave(); hudHaul(true); timeHud(); if(W.au){ sfxCoin(500); sfxChime(); }
     burst(PWR.ox, 38, PWR.oz+PW.CZ-2, 0x7cae6a, 16, 34, 0.7, 3);
-    if(n) sayAt(()=>[n.x, n.y+46, n.z], anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
+    if(n) sayAt(()=>[n.x, n.y+46, n.z], pl || anyOf(['Pleasure doing business, birds.','Cash. Don’t spend it all on fries.','Don’t tell anybody I paid a crow.','Come back any time. Bring more of that.']), 3, 'ppl', 'in:pawn');
     toast(P.n===1 ? '★ Sold, to Low Tide Pawn' : 'Sold, to Low Tide Pawn', cash(c)+' in today’s money, for things from 1927.');
     const B=me(); setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, B.gull ? anyOf(['A nickel for a buck fifty, Vin! We’re in business.','Vin. We gotta go back for more.']) : anyOf(['A hundred years of interest, Tony. And no bank.','Tony. I love the future.']), 3); }, 2600);
     pawnDraw(); }
@@ -178,9 +183,12 @@
     h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">Nothing old on the tray.</p>';
     h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell it all · '+cash(tot) : 'Nothing to sell: bring something from 1927')+'</button>';
     h+='<button data-k="2">'+key(2)+'“Why’s old money worth so much?”</button>';
+    if(L.some(l=>l.low)) h+='<small>She’s bought a lot of this lately: big bills and gold fetch less this week.</small>';
+    if(goldFace(H) && !L.some(l=>l.gold)) h+='<small>She’s bought all the gold she can this week. Keep it for another week.</small>';
+    h+=pawnStockHtml(key);   // (the odds and ends: g9e_trade)
     h+='<small>'+(P.sold ? 'Sold here so far: '+cash(P.sold)+'. ' : '')+'In 1927 a nickel is a nickel. Over here it’s a collector’s piece.</small>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
-  function pawnAct(k){ if(!PAWN.panel) return false; if(k===1) pawnSell(); else if(k===2) pawnWhy(); else return false; return true; }
+  function pawnAct(k){ if(!PAWN.panel) return false; if(k===1) pawnSell(); else if(k===2) pawnWhy(); else if(k>=3 && k<=6){ const id=stockToday()[k-3]; if(id) pawnBuy(id); } else return false; return true; }
   const PAWN_CSS=`
   #acw .pawn{position:absolute;left:12px;top:104px;width:min(330px,86vw);background:#f3ead2;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:9px 13px 10px;pointer-events:auto;display:none;}
   #acw .pawn.on{display:block;}

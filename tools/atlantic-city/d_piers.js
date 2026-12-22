@@ -161,7 +161,7 @@
     for(const s of [1,-1]){ const c=new T.Mesh(beamGeo(s), bm); beam.add(c); }
     W.beam={g:beam, m:bm}; W.lighthouse=[x,Y+H+30,z];
     W.lhHF=()=>{ hfDisc(x,z,56,Y+H+10,1); hfBox(x-150,x-40,z-60,z+60,Y+90,1); hfBox(x-155,x-35,z-65,z+65,Y+90+36,1); };   // (its own footprint, again, once its yard is cleared)
-    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3; });
+    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3 && !Y89(); });   // (dark from 1933 till it was lit again: dark in 1989)
   }
   function buildLucy(){
     const x=-7600, z=640, y=sandY(x,z)-13;
@@ -187,7 +187,19 @@
         if(rnd()<0.7) blankets.push({x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
-      tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); hfBox(x-20,x+20,z-20,z+20,y+60,1); }
+      tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!Y29()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
+    // (1927: rows of folding deck chairs, wooden frames and canvas seats, shoulder to shoulder on the sand just outside the rail, facing
+    //  the sea, as a photograph of the beach in 1925 shows them: research STR-022. Placed by their own number, not the shuffle, so
+    //  nothing else on the beach moves)
+    const dch=[]; if(W.era==='1927'){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
+      for(let x=MAP.BW_X0+320, i=0; x<MAP.BW_X1-320; x+=300, i++){ if(hh(i)>0.55*Math.min(1,W.quality) || Math.abs(x+7600)<320) continue;
+        const n=4+Math.floor(hh(i+0.37)*9), c=CANV[Math.floor(hh(i+0.71)*CANV.length)];
+        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*13.5, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110)) continue;
+          dch.push({x:cx, y:sandY(cx,z), z, s:1, ry:(hh(i*13+k)-0.5)*0.12, c}); } } }
+    if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
+      {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
+      {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838}]), dch, {key:'dchair'});
+    if(Y29()){ um.length=pole.length=blankets.length=tents.length=tentR.length=0; }   // (late October 1929: the summer's things put away; g4c_29)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
       chairs.filter(q=>Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});

@@ -1,0 +1,211 @@
+  // Atlantic City speech. No network work at the cover. Bubble text stays authoritative.
+  const acSpeech=(()=>{
+    const root='ac-voices/', labels=['All voices','Cast only','Voices off'];
+    const sizes={augie:[90,117,38],don:[120,99,64],skuaboss:[115,128,53],nicky:[86,90,31],
+                 sal:[108,102,41],pawn:[96,90,57],finch:[87,108,61]};
+    const roles={'mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
+                 'mob:skua':'skuaboss',skua:'skuaboss','fin:leo':'finch','in:pawn':'pawn'};
+    let mode=0, table, loading, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
+    const packs=new Map(), decoded=new Map(), recent=new Map();
+    function memo(cache,k,max,read){
+      if(cache.has(k)){ const v=cache.get(k); cache.delete(k); cache.set(k,v); return v; }
+      const p=read().catch(e=>{if(cache.get(k)===p) cache.delete(k); throw e;});
+      cache.set(k,p); if(cache.size>max) cache.delete(cache.keys().next().value);
+      return p;
+    }
+    async function get(name,init){
+      const res=await fetch(root+name,init);
+      if(!res.ok) throw Error('Speech asset unavailable');
+      return res;
+    }
+    function prime(){
+      if(mode===2 || W.mute || table || loading || Date.now()<retry) return loading;
+      loading=get('cast-v2.json').then(r=>r.json()).then(data=>{table=data;})
+        .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
+      return loading;
+    }
+    // A line is about 15 KB of a 270 KB pack, so ask for its bytes alone. A server
+    // that ignores the range answers with the whole pack: keep that for its other lines.
+    async function bytes(pack,start,length){
+      let whole=packs.get(pack);
+      if(!whole){
+        const res=await get(pack+'.bin',{headers:{Range:'bytes='+start+'-'+(start+length-1)}});
+        if(res.status===206){
+          const part=await res.arrayBuffer();
+          if(part.byteLength!==length) throw Error('Speech asset unavailable');
+          return part;
+        }
+        whole=memo(packs,pack,5,()=>res.arrayBuffer());
+      }
+      return (await whole).slice(start,start+length);
+    }
+    // The takes are 24 kHz. Decoded by the page's own audio they come back at 44.1
+    // or 48 kHz, twice the samples to work on for nothing: decode at their own rate.
+    let decoder=null;
+    function decode(data){
+      if(!decoder){
+        try{ decoder=new OfflineAudioContext(1,1,24000); }catch(_){ decoder=actx; }
+      }
+      return decoder.decodeAudioData(data);
+    }
+    function buffer([pack,start,length]){
+      return memo(decoded,pack+':'+start,24,async()=>decode(await bytes(pack,start,length)));
+    }
+    function fade(){
+      const v=active; if(!v) return; active=null; acCameo.hide(v);
+      const now=actx.currentTime;
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setTargetAtTime(0,now,.012);
+      v.src.stop(now+.07);
+    }
+    function stop(){pending=null; fade();}
+    function allowed(){return W.on && W.au && !W.mute && !W.cover && mode!==2 && !document.hidden &&
+      !GATE.ph && !IN.ph && actx && actx.state==='running';}
+    function change(){
+      mode=(mode+1)%3; stop();
+      try{localStorage.setItem('acVoiceMode',String(mode));}catch(_){}
+      prime(); return labels[mode];
+    }
+    function mix(v){
+      // A voice of the crowd is heard from the ear (g_air.js: where the middle of the picture
+      // rests), or from the bird if the bird is nearer to it: what is said at his side is
+      // never lost. Talk that was not meant for him (a scene, g_scene.js) is heard from the
+      // ear alone. The story's cast are heard from the bird.
+      const p=typeof v.pos==='function'?v.pos():v.pos, b=me().r, E=acEar;
+      const bd=Math.hypot(p[0]-b.x,p[1]-b.y,p[2]-b.z), ed=E.ok?Math.hypot(p[0]-E.x,p[1]-E.y,p[2]-E.z):bd;
+      const r=v.named||v.story||!E.ok ? b : v.scene||ed<bd ? E : b;
+      const x=p[0]-r.x,y=p[1]-r.y,z=p[2]-r.z,d=Math.hypot(x,y,z);
+      const e=camera.matrixWorld.elements;
+      const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
+      const gain=v.story ? .96 : v.named ? .86*clamp(1-(d-95)/470,0,1)
+        : (v.soft ? .32 : .58)*clamp(1-(d-50)/260,0,1);
+      // What is far is dull as well as quiet (g_air.js). The story's talk stays clear.
+      const cut=v.story ? 16000 : airCutoff(v.named ? d*.55 : d);
+      return {pan,gain,cut};
+    }
+    function current(v){
+      return allowed() && v.bubble.take===v.take && v.bubble.life>0 && v.room===IN.room && v.era===W.era &&
+        (!v.story || (W.don && W.don.talk===v.story && v.story.i===v.line)) &&
+        (v.story || !W.don?.talk) && (v.named || !mode);
+    }
+    function tick(){
+      if(pending && !current(pending)) pending=null;
+      const v=active; if(!v) return;
+      if(!current(v)){fade();return;}
+      const now=actx.currentTime;
+      if(now<v.next) return;
+      v.next=now+.05;
+      const {pan,gain,cut}=mix(v);
+      v.gain.gain.setTargetAtTime(gain,now,.055);
+      v.air.frequency.setTargetAtTime(cut,now,.07);
+      if(v.pan) v.pan.pan.setTargetAtTime(pan,now,.07);
+    }
+    // One voiced rig at a time. The mouth is read off the sound on the audio clock,
+    // so a missed frame cannot put it out of step.
+    function expression(who){
+      const v=active;
+      if(!v || v.who!==who) return null;
+      // What is scheduled now is heard a little later (more over Bluetooth):
+      // the mouth waits for the sound.
+      const elapsed=actx.currentTime-v.start-clamp((actx.outputLatency||0)+(actx.baseLatency||0),0,.4);
+      const [open,wide,round]=v.play.mouth(elapsed);
+      const [fear,,trust,anger,wonder,pride]=v.drives;
+      const lean=.05*(anger+trust-wonder-pride);
+      const dt=Math.max(0,elapsed-v.poseTime);
+      v.poseTime=Math.max(0,elapsed);
+      v.nod+=(open-v.nod)*(1-Math.exp(-dt*14));
+      v.lips[0]=wide; v.lips[1]=round;
+      return {jaw:.27*open,wide,round,head:lean+v.nod*(.08+.06*fear+.06*anger)};
+    }
+    function performanceDrives(named,text,mi,reaction){
+      if(reaction?.feelings) return reaction.feelings;
+      const last=named && NPC.last[named];
+      if(last && last.text===text) return last.feelings;
+      return drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
+    }
+    async function speak(b,text,key,q,tone,reaction){
+      // The same bubble and position callback can be reused for a different line.
+      b.take=null;
+      if(pending?.bubble===b) pending=null;
+      if(!allowed() || !text || text==='…') return;
+      const named=roles[key], now=actx.currentTime;
+      const story=named && W.don && W.don.talk && key==='mob:'+W.don.speaking ? W.don.talk : null;
+      if(!story && W.don?.talk) return;
+      // Story > cast > player reactions > chatter. Protect a speaking local
+      // from other locals, but let a reaction displace a pending ambient line.
+      const priority=story?3:named?2:key==='p'?0:1;
+      // (people talking among themselves, g_scene.js: the answer follows the remark, so there is no wait between their lines)
+      const scene=!named && typeof key==='string' && key.startsWith('sc:');
+      if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(scene?.12:priority?1.5:3.6))) return;
+      const mi=named?NPC_CH[named]:mindOf(q);
+      if(!mi || mi.kid) return;
+      const actor=named ? null : acCasting.actor(q,mi);
+      const who=named || acCasting.voices[actor.preset][0];
+      if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
+      const v={named,story,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
+               priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
+      if(mix(v).gain<.09 || (table && !Array.isArray(table[who]?.[text]))) return;
+      const base=performanceDrives(named,text,mi,reaction);
+      v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
+      let p;
+      if(actor) p=acCasting.profile(actor,v.drives,text);
+      else {
+        const [size,face,age]=sizes[who];
+        // The story's cast keep their own manner: the words move them, but less than a passer-by.
+        p=voiceRange(voiceExpress(performanceProfile({D:v.drives,mb:mi.lt,size,face,age,shift:0,pace:0}),{cue:voiceCue(text),strength:.6}),who);
+      }
+      v.take=b.take={}; pending=v;
+      const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named||scene?1.4:.7);
+      try{
+        if(!table) await prime();
+        const clip=table?.[who]?.[text];
+        if(!valid() || !Array.isArray(clip)) return;
+        const audio=await buffer(clip);
+        if(!valid() || mix(v).gain<.06) return;
+        const take=await voicePrepare(audio.getChannelData(0),audio.sampleRate,p,valid,text);
+        if(!take || !valid()) return;
+        const {pan,gain,cut}=mix(v); if(gain<.06) return;
+        const play=v.play=voicePlay(actx,take,p), src=v.src=play.src;
+        v.air=actx.createBiquadFilter(); v.air.type='lowpass'; v.air.Q.value=.5; v.air.frequency.value=cut;
+        v.gain=actx.createGain(); play.out.connect(v.air); v.air.connect(v.gain);
+        if(actx.createStereoPanner){v.pan=actx.createStereoPanner(); v.pan.pan.value=pan; v.gain.connect(v.pan);}
+        (v.pan||v.gain).connect(W.au.out);
+        const t=v.start=actx.currentTime+.015; v.next=t+.05;
+        v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
+        src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
+        fade(); src.start(t); active=v; played++;
+        if(!named){
+          lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
+        }
+        const duration=play.duration+.165;
+        if(story) story.t=Math.max(story.t,duration);
+        b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
+        if(actor) acCameo.show(v,actor,q,mi);
+      }finally{ if(pending===v) pending=null; }
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+    // One shared shader uniform selects the speaking instance, including its ink.
+    function crowdPose(out){
+      const q=active?.person;
+      if(!q || !current(active)){ out.set(0,0,0); return; }
+      const pose=expression(active.who);
+      out.set(q.speakerId,pose.head,pose.jaw);
+      acCameo.move(active,pose.jaw,pose.wide,pose.round);
+    }
+    return {prime,stop,tick,expression,crowdPose,change,
+      get performance(){return active?.person?active:null},
+      get busy(){return !!(pending || active);},
+      owns(b){return active?.bubble===b || pending?.bubble===b;},
+      get label(){return labels[mode];},
+      get mode(){return mode;},
+      // For the murmur and the overheard talk (g_air.js): which lines a voice has, and one of them.
+      lines(who){return table && table[who] ? Object.keys(table[who]) : null;},
+      has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
+      get ready(){return !!table;},
+      clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
+      get duck(){return active ? active.named ? .44 : .72 : 1;},
+      get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
+      say(...args){speak(...args).catch(()=>{});}};
+  })();

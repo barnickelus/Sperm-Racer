@@ -25,9 +25,23 @@
   #acw .journal .fam p{margin:3px 0 0;font:italic 400 13.5px/1.35 "Bodoni Moda",serif;}
   #acw .journal .fam button{margin-top:6px;font-size:12px;padding:4px 10px;min-height:0;box-shadow:2px 2px 0 #141016;}
   #acw .journal .jh{margin:0 0 8px;font:italic 400 14px/1.35 "Bodoni Moda",serif;}
+  #acw .journal .kinds{margin:0 0 10px;padding:7px 9px;background:#f3e3c0;border:2px solid #141016;border-radius:8px;}
+  #acw .journal .kinds>b{display:block;font:700 14px/1.2 "Bodoni Moda",serif;color:#a3301f;}
+  #acw .journal .kinds p{margin:3px 0 6px;font:italic 400 13px/1.35 "Bodoni Moda",serif;}
+  #acw .journal .kinds .kl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 6px;font:400 12.5px/1.2 "Bodoni Moda",serif;}
+  #acw .journal .kinds .kl small{display:block;font:italic 400 11.5px/1.2 "Bodoni Moda",serif;opacity:.8;}
+  #acw .journal .kinds .kl .no{opacity:.45;}
   #acw .toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .45s cubic-bezier(.2,1.4,.4,1);background:#fbf4e4;border:3px solid #141016;border-radius:12px;padding:8px 18px 9px;box-shadow:4px 4px 0 #141016;text-align:center;max-width:min(560px,80vw);}
   #acw .toast.on{transform:translate(-50%,0);}
   #acw.covered{visibility:hidden;}
+  #acw .cameo{position:absolute;left:18px;bottom:22px;width:clamp(112px,15vw,204px);border-radius:49% 49% 9px 9px;overflow:hidden;border:3px solid #211a21;background:#211a21;box-shadow:0 0 0 2px #e9cb92,0 6px 15px #110c1c70;}
+  #acw .cameo svg{display:block;width:100%;height:auto;filter:saturate(.7);}
+  #acw .cameo strong{display:block;text-align:center;color:#f6e4bd;font:italic 700 17px Georgia,serif;padding:3px 0 5px}
+  #acw.touch .cameo{left:auto;right:12px;bottom:176px;width:clamp(90px,14vw,164px)}
+  @media(max-height:570px){#acw .cameo,#acw.touch .cameo{width:82px;right:16px;left:auto;bottom:134px}}
+  @media(max-height:395px){#acw .cameo{display:none}}
+  @media(prefers-reduced-motion:no-preference){#acw .ac-lids{animation:acBlink 3s infinite}}
+  @keyframes acBlink{0%,56%,61%,100%{transform:scaleY(1)}58%{transform:scaleY(.06)}}
   #acw .toast b{display:block;font:700 19px/1.2 "Bodoni Moda",serif;color:#a3301f;}
   #acw .toast small{display:block;font:italic 400 14px/1.3 "Bodoni Moda",serif;margin-top:2px;}
   #acw .help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(251,244,228,.93);border:2.5px solid #141016;border-radius:12px;padding:8px 16px;font:400 13.5px/1.5 "Bodoni Moda",serif;text-align:center;max-width:94vw;}
@@ -46,6 +60,11 @@
   #acw .stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f3e3c0;border:3px solid #141016;}
   #acw .pads{position:absolute;right:18px;bottom:22px;display:none;gap:10px;align-items:flex-end;pointer-events:auto;}
   #acw .pads button{min-width:66px;min-height:66px;border-radius:50%;font-size:14px;touch-action:none;}
+  /* where the ear is, when it is away from the bird: a small ring in the middle of the picture */
+  #acw .ear{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6), inset 0 0 0 1.5px rgba(20,16,22,.4);opacity:0;pointer-events:none;}
+  #acw .ear i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fbf4e4;box-shadow:0 0 0 1.5px rgba(20,16,22,.6);}
+  #acw .ear.hear{animation:acwear 1.2s ease-in-out infinite;} @keyframes acwear{50%{transform:scale(1.22);}}
+  #acw.covered .ear{display:none;}
   #acw.touch .stick, #acw.touch .pads{display:flex;} #acw.touch .stick{display:block;}
   #acw.touch .help{bottom:auto;top:120px;font-size:12.5px;}
   /* small screens: smaller type; a phone held upright has the buttons in their own rows along the top, the plate and the clock under them */
@@ -55,18 +74,18 @@
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, summer of 1927</i></div><div class="who"></div>
-      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
+      <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
       <div class="clock"></div><div class="haul"></div><div class="nestegg"></div><div class="job"><i></i><span></span></div></div><div class="toast"><b></b><small></small></div><div class="hint"></div>
-      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><ul></ul></div>
-      <div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
+      <div class="help"></div><div class="journal"><h3>Sights</h3><p class="jh"></p><div class="fam"><b>Don Pellicano</b><p></p><button data-j="donagain">Start the Don’s story again</button></div><div class="hist"><b></b><p></p><div class="hl"></div><small class="chk"></small><button data-j="recagain">Start the record again</button></div><div class="kinds"><b></b><p></p><div class="kl"></div></div><ul></ul></div>
+      <div class="ear"><i></i></div><div class="stick"><i></i></div><div class="pads"><button data-p="dive">Dive</button><button data-p="land">Land</button><button data-p="flap">Flap</button></div>
       <div class="load"><b>Atlantic City, 1927</b><i>Tony and Vinny are on their way...</i></div>`;
     document.body.appendChild(el); W.hud=el;
     el.querySelector('.help').innerHTML=isTouch
-      ? '<b>Stick</b> steer &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it'
-      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
+      ? '<b>Stick</b> steer (on the ground: walk and turn) &middot; <b>Flap</b> beat the wings: every beat lifts him, hold it to climb (on the ground: take off) &middot; <b>Dive</b> stoop &middot; <b>Land</b> come down or take off &middot; drag the sky to look around<br>See a glint? Fly low over it to snatch it &middot; land by someone and stand still: the other bird sizes them up'
+      : '<kbd>Space</kbd> flap: every beat lifts him, hold it to climb &middot; <kbd>W</kbd><kbd>S</kbd> nose up / glide down (on the ground: walk, step back) &middot; <kbd>A</kbd><kbd>D</kbd> turn &middot; <kbd>Shift</kbd> stoop &middot; <kbd>E</kbd> land / take off &middot; fly low over a glint to snatch it &middot; land by someone and stand still: the other bird sizes them up<br><kbd>Tab</kbd> swap bird &middot; <kbd>C</kbd> camera &middot; <kbd>N</kbd> time of day &middot; <kbd>J</kbd> sights &middot; <kbd>G</kbd> map &middot; <kbd>M</kbd> sound &middot; <kbd>H</kbd> help &middot; <kbd>Esc</kbd> home &middot; drag to look, wheel to zoom';
     el.querySelectorAll('.btns button').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); act(b.dataset.a); b.blur(); }));
     el.querySelector('[data-j="donagain"]').addEventListener('click', e=>{ e.preventDefault(); donRestart(); e.target.blur(); });
     el.querySelector('[data-j="recagain"]').addEventListener('click', e=>{ e.preventDefault(); recForget(e.target); e.target.blur(); });
@@ -84,34 +103,37 @@
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW();
-    // (today, what they still carry from 1927 is shown beside today's money: the old purse, and any keepsakes)
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y89=Y89();
+    // (the money that spends here first; then, small, what else they carry: old money and keepsakes over here, later money back there, held)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
-    el.textContent='Snacks '+H.food+' · '+money(purse())+old;
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?' in today’s money'+(c27?', and '+money(c27)+' of 1927 money':''):'')
-      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+(H.best?'. Best find: '+H.best.name+'.':'.');
+    const later=held ? ' · '+(y89 ? 'today’s ' : 'modern ')+money(held)+', no good here' : '';
+    el.textContent='Snacks '+H.food+' · '+money(purse())+old+later+sackHud();
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in today’s money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(held ? ', and '+money(held)+' of '+(y89 ? 'today’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
+      +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+sackLine()+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
   function hudWho(){ if(!W.hud || W.birds.length<2) return; const B=me(), O=mate(); W.hud.querySelector('.who').innerHTML=B.full+' <small>with '+O.name+'</small>'; }
   function hudSights(){ if(!W.hud) return; const n=SIGHTS.filter(s=>W.sights[s.id]!=null).length; W.hud.querySelector('[data-a="journal"]').textContent='Sights '+n+'/'+SIGHTS.length;
-    W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); }
+    W.hud.querySelector('.journal ul').innerHTML=SIGHTS.map(s=>W.sights[s.id]!=null ? `<li><b>★ ${s.name}</b><small>${s.note}</small></li>` : `<li class="no">? ? ?</li>`).join(''); mindJournal(); }
   function toast(title, note){ if(!W.hud) return; const t=W.hud.querySelector('.toast'); t.querySelector('b').textContent=title; t.querySelector('small').textContent=note||''; t.classList.add('on'); W.hud.classList.add('toasting'); clearTimeout(W.toastTo); W.toastTo=setTimeout(()=>{ t.classList.remove('on'); if(W.hud) W.hud.classList.remove('toasting'); }, note?5200:2600); }
   function hint(text){ if(!W.hud) return; const h=W.hud.querySelector('.hint'); h.textContent=text; h.classList.add('on'); clearTimeout(W.hintTo); W.hintTo=setTimeout(()=>h.classList.remove('on'), 3200); }
-  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am');
+  function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(WX.name ? ' · '+WX.name : '');
     if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').textContent=s+(W.timeStop?' ⏸':''); } }
   function act(a){
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
     else if(a==='time') dayNext();
     else if(a==='journal'){ if(AM.on) mapShow(false); W.hud.querySelector('.journal').classList.toggle('on'); }
     else if(a==='map') mapToggle();
-    else if(a==='sound'){ W.mute=!W.mute; W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
+    else if(a==='voices'){ W.hud.querySelector('[data-a="voices"]').textContent=acSpeech.change(); }
+    else if(a==='sound'){ W.mute=!W.mute; if(W.mute) acSpeech.stop(); W.hud.querySelector('[data-a="sound"]').textContent=W.mute?'Sound off':'Sound on'; }
     else if(a==='help'){ W.help=!W.help; W.hud.querySelector('.help').style.display=W.help?'':'none'; }
     else if(a==='exit'){ if(W.solo) coverShow(); else exit(); }
   }
 
   // ---------- INPUT: the world's own keys while it is open (the game's handlers do not see them) ----------
   const KEYMAP={'tab':'swap','q':'swap','n':'time','j':'journal','m':'sound','h':'help','g':'map'};
-  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3']);
+  const USED=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','shift','e','escape','c','t','1','2','3','4','5','6']);
   function onKey(e){
     if(!W.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const k=(e.key||'').toLowerCase();
@@ -125,7 +147,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k==='1' || k==='2' || k==='3'){ if(!macAct(+k) && !pawnAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, or the bank's book, whichever is open: g7_tales, g9b_pawn, g5_time)
+      else if(k>='1' && k<='6'){ if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -139,31 +161,33 @@
     else { if(C.drag && C.drag.id===e.pointerId) C.drag=null; }
   }
   function onWheel(e){ if(!W.on) return; e.preventDefault(); W.cam.zoom=clamp(W.cam.zoom*Math.exp(e.deltaY*0.0012),0.35,4); }
-  const _in={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
+  const _in={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false, kTurn:0,kWalk:0,sx:0,sy:0};
   function readInput(){
     const K=W.keysDown, P=W.pressed, h=k=>K.has(k), I=_in, S=W.stick||{x:0,y:0}, pad=W.pad||{};
-    I.turn=((h('a')||h('arrowleft'))?1:0)-((h('d')||h('arrowright'))?1:0)-S.x;
-    I.pitch=((h('w')||h('arrowup'))?1:0)-((h('s')||h('arrowdown'))?1:0)-S.y;
-    I.turn=clamp(I.turn,-1,1); I.pitch=clamp(I.pitch,-1,1);
+    I.kTurn=((h('a')||h('arrowleft'))?1:0)-((h('d')||h('arrowright'))?1:0); I.kWalk=((h('w')||h('arrowup'))?1:0)-((h('s')||h('arrowdown'))?1:0);
+    I.sx=S.x; I.sy=-S.y;
+    I.turn=clamp(I.kTurn-S.x,-1,1); I.pitch=clamp(I.kWalk-S.y,-1,1);
     I.flapHeld=h(' ')||!!pad.flap; I.flapPress=P.has(' ')||P.has('pad:flap'); I.dive=h('shift')||!!pad.dive; I.landPress=P.has('e')||P.has('pad:land');
-    // (on the ground the stick walks: forward is up)
+    // (on the ground the keys and the stick walk, forward is up, each in its own way: kTurn, kWalk, sx, sy; f_birds walkInput)
     P.clear(); return I;
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; BUB.pool.length=0;
-    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
+  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
+    W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.brighton=W.fountain=W.steel29=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
     const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
-    W.root=new T.Group(); W.root.name='acw-root'; hfInit();
-    buildSky(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
-    if(NOW()) buildHotelsNow(); else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
+    W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
+    buildSky(); wxBuild(); buildSea(); buildSand(); buildTown(); buildBoardwalk();
+    if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildSpecials(); buildSigns(); buildTraffic(); buildPeople(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildPortal(); buildTime(); buildMap(); buildTales();
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildSigns(); buildTraffic(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildPortal(); buildTime(); buildMap(); buildTales();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
+    if(Y29()) build29();
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean);
+    sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
     try{ const s=JSON.parse(localStorage.getItem('acw_sights')||'[]'); for(const k of s) W.sights[k]=0; }catch(_){}
@@ -198,18 +222,25 @@
     removeEventListener('pointerdown', onPtr, true); removeEventListener('pointermove', onPtr, true); removeEventListener('pointerup', onPtr, true); removeEventListener('pointercancel', onPtr, true);
     renderer.domElement.removeEventListener('wheel', onWheel);
     audStop();
+    acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
     for(const t of Object.values(W.tex)) try{ t.dispose(); }catch(_){}
     const S=W.saved; if(S){ for(const c of S.removed) scene.add(c); scene.fog=S.fog; scene.background=S.bg;
       camera.fov=S.fov; camera.near=S.near; camera.far=S.far; camera.position.copy(S.pos); camera.quaternion.copy(S.quat); camera.updateProjectionMatrix();
       hemi.intensity=S.hemi.i; hemi.color.copy(S.hemi.c); hemi.groundColor.copy(S.hemi.g); sun.intensity=S.sun.i; sun.color.copy(S.sun.c); sun.position.copy(S.sun.p);
-      LUX.force=S.force; LUX.live=S.live; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
+      LUX.force=S.force; LUX.live=S.live; LUX.wp=0; LUX.wpPk=0; BW_U.uT.value=S.uT; BW_U.uNight.value=S.uN; BW_U.uBeat.value.copy(S.uB); }
     W.saved=null; W.built=false; gateReset(); W.era='1927'; reset();
-    if(W.hud){ W.hud.remove(); W.hud=null; }
+    if(W.hud){ W.hud.remove(); W.hud=null; W.earEl=null; W.earO=0; W.earHear=false; }
     document.body.classList.remove('acw-on'); W.keysDown.clear(); keys.clear();
     state='menu'; try{ cupHomeShow(); }catch(e){ $('start').classList.remove('hidden'); }
     try{ MENU_MUSIC.sync && MENU_MUSIC.sync(0.3); }catch(_){}
   }
+
+  // The ring that shows where the ear is: nothing while it is by the bird, clearer the farther off it rests.
+  function earMark(){ const el=W.earEl||(W.earEl=W.hud && W.hud.querySelector('.ear')); if(!el) return;
+    const on=W.au && !W.mute && acSpeech.mode!==2 && !IN.room && !IN.ph && !GATE.ph && acEar.landed && me().mode!=='air', o=on ? 0.62*clamp((acEar.far-90)/150,0,1) : 0;
+    if(Math.abs(o-(W.earO||0))>0.02 || (o===0 && W.earO)){ W.earO=o; el.style.opacity=o.toFixed(2); }
+    const hear=o>0 && (acSpeech.busy || acScene.busy); if(hear!==!!W.earHear){ W.earHear=hear; el.classList.toggle('hear',hear); } }
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
@@ -218,15 +249,23 @@
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ acSpeech.stop(); if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
-    dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt);
-    if(PPL.u){ PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
-    bubTick(dt); findsTick(dt); portalTick(dt); donTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
-    W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
-    audTick(dt); hudClock(); updateParticles(dt);
-    LUX.t+=dt; LUX.dtLast=dt;
-    luxRender();
+    wxTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
+    if(PPL.u){ acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
+    //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
+    try{
+      acFocus.tick(B.r);
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); timeTick(dt); talesTick(dt); mapTick(dt); padLabel();
+      W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
+      audTick(dt); hudClock(); earMark(); updateParticles(dt);
+    } finally {
+      LUX.t+=dt; LUX.dtLast=dt;
+      crowdView.tick();
+      sunTick(dt);
+      airDraw();
+    }
   }
 
   // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------
@@ -237,12 +276,12 @@
   function coverReady(){ const c=cover(); if(!c) return; document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
-  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
+  function coverShow(){ const c=cover(); if(!c) return; W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
-    W.cover=false; c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
+    W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
     if(!W.flown){ W.flown=true; helpFor(14000); toast('Atlantic City, 1927','Fly where you like. Land anywhere. Watch the people.'); setTimeout(findsWord, 6500); }
   }
   if(W.solo){
@@ -256,7 +295,7 @@
 
   // ---------- read-only, for tests and the curious ----------
   try{ Object.defineProperty(window, 'srWorld', { value:Object.freeze({
-    get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
+    get closeup(){ return acFocus.status; }, get voices(){ return acSpeech.status; }, get talk(){ return acScene.status; }, get weather(){ return {kind:WX.kind, wind:+WX.wind.toFixed(2), grey:+WX.gray.toFixed(2), fog:+WX.fog.toFixed(2), rain:+WX.rain.toFixed(2), heat:+WX.heat.toFixed(2), shimmer:+HEAT.k.toFixed(2), stoop:+LUX.wp.toFixed(2), tags:WX.tags.slice()}; }, get attention(){ return attention.status; }, get on(){ return W.on; }, get cover(){ return !!W.cover; }, get era(){ return W.era; }, get gate(){ return GATE.ph; }, get built(){ return W.built; }, get hour(){ return +W.hour.toFixed(2); }, get night(){ return +W.night.toFixed(2); },
     get stats(){ return Object.assign({}, W.stats, {sights:Object.keys(W.sights).length, of:SIGHTS.length}); },
     get birds(){ return W.birds.map(b=>({id:b.id, mode:b.mode, x:+b.r.x.toFixed(1), y:+b.r.y.toFixed(1), z:+b.r.z.toFixed(1), head:+b.r.head.toFixed(2), v:+b.v.toFixed(1), you:b===me()})); },
     get view(){ const c=camera.position, ri=renderer.info.render; return {frames:W.frames||0, cam:[+c.x.toFixed(0),+c.y.toFixed(0),+c.z.toFixed(0)], calls:ri.calls, tris:ri.triangles, progs:(renderer.info.programs||[]).length, kids:scene.children.length, state}; },

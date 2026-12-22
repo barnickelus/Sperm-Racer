@@ -34,8 +34,12 @@ const ACW=(function(){
   const W={ on:false, built:false, root:null, t:0, now:0, last:0, birds:[], me:0, saved:null, hud:null, keysDown:new Set(), pressed:new Set(),
     hour:16.5, night:0, dayK:1, cam:{ yaw:0, pitch:0.18, dist:120, dyaw:0, dpitch:0, drag:null, dragT:-9, mode:0, zoom:1, lx:0, ly:0, lz:0, init:false },
     sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1927' };
-  // which Atlantic City: '1927', or 'now' (a hundred years on, through the drainpipe under the boards: g4_now)
-  const NOW=()=>W.era==='now';
+  // which Atlantic City: '1927', '1929' (the crash: g4c_29), '1989' (the casino boom: g4b_89) or 'now' (a hundred years
+  // on); the drainpipe under the boards leads to the Junction, a chamber with a tunnel to each (g9c_junction). NOW() is any
+  // modern year: 1989 is built as today is, with its own differences (Y89); what is only today's asks TODAY(). 1929 is the
+  // old town two years on, built as 1927 is, with its own differences where Y29() asks
+  const NOW=()=>W.era==='1989' || W.era==='now', Y89=()=>W.era==='1989', TODAY=()=>W.era==='now', Y29=()=>W.era==='1929';
+  const eraYear=e=>e==='1927' ? 1927 : e==='1929' ? 1929 : e==='1989' ? 1989 : NOW_YEAR;
   // ---------- its own canvas textures (never the kit's BW_TEX: those go when a course is changed) ----------
   function tex(key, w, h, draw, o){
     if(W.tex[key]) return W.tex[key];
@@ -60,15 +64,16 @@ const ACW=(function(){
   }
   // ---------- one patch for this world's own surfaces (the kit's bwPatch, with this world's own program keys) ----------
   function mat(o){ o=o||{}; const m=bwPatch(new T.MeshBasicMaterial({color:o.color!=null?bwLin(o.color):0xffffff, map:o.map||null, side:o.side||T.FrontSide, transparent:!!o.transparent, alphaTest:o.alphaTest||0, vertexColors:!!o.vc, fog:o.fog!==false, depthWrite:o.depthWrite!==false}), o);
-    if(o.key) m.customProgramCacheKey=()=>'acw-'+o.key; W.mats.push(m); return m; }
+    if(o.key) m.customProgramCacheKey=()=>'acw-'+o.key; W.mats.push(m); return sunPatch(m); }   // (sunPatch: the light is the sun's, g_sun.js)
   function inkMat(o){ o=o||{}; const m=bwPatch(new T.MeshBasicMaterial({color:bwLin(o.inkCol||BW.INK), side:T.BackSide}), Object.assign({hull:true}, o));
-    if(o.key) m.customProgramCacheKey=()=>'acw-hull-'+o.key; return m; }
+    if(o.key) m.customProgramCacheKey=()=>'acw-hull-'+o.key; return sunPatch(m); }
   // a solid in this world: its fill and its ink
-  function solid(geo, col, o){ o=o||{}; const m=bwSolid(geo, col, o); if(o.key) m.material.customProgramCacheKey=()=>'acw-'+o.key; return m; }
+  function solid(geo, col, o){ o=o||{}; const m=bwSolid(geo, col, o); if(o.key) m.material.customProgramCacheKey=()=>'acw-'+o.key; sunPatchObj(m); for(const c of m.children) sunPatchObj(c); return m; }
   // a batch in this world: the kit's bwBatch into this world's root (big cells: this is a town, not a lap)
   function batch(geo, list, o){ o=Object.assign({chunk:2600}, o||{}); o.parent=o.parent||W.root; const b=bwBatch(geo, list, o);
     if(b && o.key && !o.hull){ for(const m of b.all) m.material.customProgramCacheKey=()=>'acw-'+o.key; }
     if(b && geo.attributes.color) b.m.material.vertexColors=true;   // (a model merged from coloured parts keeps its colours: the kit's batch is one colour an instance)
+    if(b){ sunPatchObj(b.m); if(b.h) sunPatchObj(b.h); sunCastBatch(b, o); }   // (the sun's light; and a shadow, for what stands on the ground: g_sun.js)
     return b; }
   const add=(o,p)=>{ (p||W.root).add(o); return o; };
 

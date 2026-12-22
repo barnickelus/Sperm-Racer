@@ -77,17 +77,24 @@
     {id:'swim',    w:c=>!c.now && c.sea && !c.S.deeds.swim ? 2 : 0, L:[['v','Bet you won’t go swimmin’ with the bathers.'],['t','Bet I will.'],['v','In front of everybody?'],['t','Specially in front of everybody.']]},
     {id:'night',   w:c=>c.night && !c.now ? 1.5 : 0, L:[['v','This town never sleeps.'],['t','Neither does the Don. Keep movin’.']]},
     {id:'nightnow',w:c=>c.night && c.now ? 1.5 : 0, L:[['t','All them lights, Vin.'],['v','In ’27 it was bulbs. Now the whole town’s a jukebox.']]},
+    {id:'gullgone',w:c=>c.now ? 2.5 : 0, L:[['t','Vin. VIN. Where’s the Gull?'],['v','That’s it, Tony. The parking lot.'],['t','They knocked down my hotel? For CARS?'],['v','Twenty bucks a car, though.']]},
+    {id:'herondark',w:c=>c.now ? 1.5 : 0, L:[['v','The Heron’s dark. Every window.'],['t','In ’89 it was a motel with a pool. Then a casino. Now nothin’.'],['v','Somebody bet the whole building and lost.']]},
+    {id:'domesgone',w:c=>c.now ? 1.5 : 0, L:[['t','Where’d the Sultana’s domes go?'],['v','New owners. Took ’em down and painted the place black.'],['t','A palace with no domes. What’s the point?']]},
+    {id:'peak',    w:c=>c.now && c.gate>1 ? 2 : 0, L:[['v','In ’89 this place was packed, Tony. Buses, quarters, searchlights.'],['t','And now half the shops got FOR LEASE signs.'],['v','The top was the top. Told ya.']]},
+    {id:'emptylot',w:c=>c.now ? 1.2 : 0, L:[['v','Look at all the empty lots in town, Tony.'],['t','Sixty-six thousand people lived here when we was young. Now it’s more like thirty-eight.'],['v','More room for birds.']]},
+    {id:'almanac', w:c=>c.now && (c.sold || c.lots) ? 1.5 : 0, L:[['t','Think about it, Vin. A guy goes back in time, buys up the whole town, builds a big gold casino with his name on it.'],['v','Sounds like a movie.'],['t','Nah. Who’d believe it?']]},
+    {id:'filming', w:c=>c.now ? 1.2 : 0, L:[['t','Everybody’s readin’ them little screens.'],['v','Hold still, Tony. That one’s filmin’ you.'],['t','Get my good side.']]},
     {id:'phones',  w:c=>c.now ? 1.5 : 0, L:[['v','Nobody looks up anymore, Tony. We could take every fry on this boardwalk.'],['t','We could. We should. We will.']]},
     {id:'map',     w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where’s that taffy cart again?'],['t','Look at the map, Vin. Real streets and everything.']]},
     {id:'idle',    w:()=>0.6, L:[['t','You ever think about settlin’ down, Vin?'],['v','With what? A pension of bread crusts?']]},
     {id:'idle2',   w:()=>0.6, L:[['v','Tony. Your feathers are a mess.'],['t','It’s called windswept. Look it up.']]} ];
 
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
-    return { now, S, lots:S.lots.length, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
-      purse:now ? (H.centsNow|0) : (H.cents|0), old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
+    return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t,
+      purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   function banterPick(){ const c=banterCtx(), L=[]; let sum=0;
-    for(const b of BANTER){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
+    for(const b of (c.y89 ? BANTER_89 : Y29() ? BANTER_29 : BANTER)){ if(TL.recent.includes(b.id) || (b.once && TL.done[b.id])) continue; const w=b.w(c); if(w>0){ L.push([b,w]); sum+=w; } }
     if(!sum) return null; let x=Math.random()*sum; for(const [b,w] of L){ x-=w; if(x<=0) return b; } return L[L.length-1][0]; }
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   function banterTick(dt){ const B=me(), O=mate(); if(!O) return;
@@ -102,6 +109,8 @@
 
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
   function peopleHint(){ const S=fold(), now=NOW(), gate=gateCount(), L=[];
+    if(Y89()) return anyOf(hints89(S));
+    if(Y29()) return anyOf(hints29(S));
     if(!now){
       if(!S.open) L.push('They say the clerk at the Penny Savings talks to the gulls like they’re customers.', 'Old Finch at the savings window? Chats with pigeons. Harmless.');
       else if(!S.note) L.push('Poor Mr. Finch. Sweet on the taffy girl and too shy to say boo.');
@@ -117,8 +126,9 @@
       L.push('Some swell left his spyglass up the lighthouse stairs. Two hundred steps, and he forgets it at the top!', 'The bandleader at the Sultana keeps losing his records. Dropped one right off the bandstand.');
     } else {
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
-      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! Now they’re millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
+      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! In the eighties they went for millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
       else L.push('Some bird trust owns those shops. I’m serious. Look at the sign!');
+      L.push('Sell at the top, my father always said. The top was 1989.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
       if(!S.deeN) L.push('Be nice to Dee by the boards. She looks out for everybody.');
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');
@@ -141,6 +151,7 @@
   function buildTales(){
     const now=NOW(), y=sandY(MACP.x, MACP.z);
     TL.talk=null; TL.panel=false; TL.play=null; TL.bT=Math.max(TL.bT, 30); macShow(false);
+    if(Y89()){ W.mac=null; return; }   // (1989: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
     const M=W.mac={ x:MACP.x, z:MACP.z, y, hd:-0.2, root:new T.Group(), fig:null, glow:null, speaking:false, hello:-99, called:false };
     M.root.name='acw-tales'; add(M.root);
     const fig=M.fig=now ? makeDee() : makeMac(); fig.root.position.set(M.x, y, M.z); fig.root.rotation.y=M.hd; M.root.add(fig.root);
@@ -189,6 +200,7 @@
     if(!S.open) L.push([['mac','The clerk at the Penny Savings, Finch. He talks to you birds. I’ve seen it.'],['mac','Never laughed at him, me. A man talks to who listens.']]);
     else if(!S.note) L.push([['mac','Finch is soft on the taffy girl. Any fool can see it but the taffy girl.']]);
     if(!gate) L.push([['mac','There’s a light under the boards, near the pipe there. Hums at night.'],['mac','I don’t go near it. I’ve seen enough lights.']]);
+    if(Y29()){ L.push(...macWords29(S)); return L; }
     L.push([['mac','You know what a man with sense would do? Buy a lot on these boards. Two dollars!'],['mac','Sand is sand, they say. Not forever, it ain’t.']],
       [['mac','Everybody’s buying stock on margin. Like the trenches: everybody’s sure, right up till the whistle.']],
       [['mac','The fellas up on the Pelican’s roof. The big birds. Stay clear, little ones.']],

@@ -119,9 +119,9 @@
     if(w>420 && h>300){ g.save(); g.fillStyle=now?'rgba(255,255,255,.92)':S.land; g.strokeStyle='#141016'; g.lineWidth=2; g.fillRect(x0, y0, cw, ch); g.strokeRect(x0, y0, cw, ch);
       if(!now){ g.lineWidth=0.8; g.strokeRect(x0+4, y0+4, cw-8, ch-8); }
       g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=S.text;
-      if(now){ g.font=amFont(S, 15, 700); g.fillText('Atlantic City & around', x0+cw/2, y0+19); g.font=amFont(S, 11.5, 400); g.fillText('as it lies today', x0+cw/2, y0+36); }
+      if(now){ g.font=amFont(S, 15, 700); g.fillText('Atlantic City & around', x0+cw/2, y0+19); g.font=amFont(S, 11.5, 400); g.fillText(Y89() ? 'as it lay in 1989' : 'as it lies today', x0+cw/2, y0+36); }
       else { g.font=amFont(S, 17, 700); if('letterSpacing' in g) g.letterSpacing='2.5px'; g.fillText('ATLANTIC CITY', x0+cw/2+1, y0+21); if('letterSpacing' in g) g.letterSpacing='0px';
-        g.font=amFont(S, 12.5, 400, true); g.fillText('and Vicinity', x0+cw/2, y0+39); g.font=amFont(S, 12, 700); g.fillText('~ 1927 ~', x0+cw/2, y0+56); }
+        g.font=amFont(S, 12.5, 400, true); g.fillText('and Vicinity', x0+cw/2, y0+39); g.font=amFont(S, 12, 700); g.fillText(Y29() ? '~ 1929 ~' : '~ 1927 ~', x0+cw/2, y0+56); }
       g.restore(); B.push([x0-4, y0-4, x0+cw+4, y0+ch+4]); }
     // the compass: north leans to the right
     const cx=34, cy=h-70, r=20; g.save(); g.translate(cx, cy); g.fillStyle=now?'rgba(255,255,255,.85)':'rgba(239,226,196,.9)'; g.strokeStyle='#141016'; g.lineWidth=1.2;
@@ -222,7 +222,7 @@
   function mapShow(on){ if(!W.hud) return; if(!on && !AM.el) return; const el=amEl(); AM.on=!!on; el.classList.toggle('on', AM.on); W.hud.classList.toggle('mapping', AM.on);
     const b=W.hud.querySelector('[data-a="map"]'); if(b) b.classList.toggle('on', AM.on); if(!AM.on){ AM.pts.clear(); return; }
     W.hud.querySelector('.journal').classList.remove('on');
-    el.querySelector('.mh b').textContent=NOW() ? 'Atlantic City today' : 'Atlantic City, 1927';
+    el.querySelector('.mh b').textContent=Y89() ? 'Atlantic City, 1989' : NOW() ? 'Atlantic City today' : Y29() ? 'Atlantic City, 1929' : 'Atlantic City, 1927';
     el.querySelector('[data-m="me"]').textContent='Find '+me().name;
     el.querySelector('.nt').textContent='The real streets and shore. The game’s town is drawn smaller: block for block from the Inlet to Chelsea, then Ventnor and Margate squeezed into the last few blocks before Lucy.';
     amSize(); amCentre(); AM.t=0; mapTick(0); }
