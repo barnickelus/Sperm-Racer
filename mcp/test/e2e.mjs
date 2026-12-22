@@ -2289,6 +2289,46 @@ await check('the origin story: the trailer opens from the home deck and by ?orig
   } finally { await b.close(); }
 });
 
+await check('the winner fixes himself up: first over the line he goes to the glass (his hair, his gear, one look, his hands on them), then down the road to an egg that is there for him, and the results come up on the board they always had; a loser does not, a tap goes to the results, and ?groom=0 is the finish as it was', async () => {
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), sleep = ms => new Promise(q => setTimeout(q, ms));
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const open = async (q) => { const sp = json(await call('scene_pages')), had = sp.pages.map(p => p.id), tab = await b.newPage({ viewport: { width: 420, height: 820 } }), bad = []; tab.on('pageerror', e => bad.push(e.message));
+      await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}${q}`, { waitUntil: 'load', timeout: 180000 });
+      for (let k = 0; k < 180; k++) { const p = json(await call('scene_pages')).pages.find(p => !had.includes(p.id)); if (p) return { tab, page: p.id, bad }; await sleep(1000); } throw new Error('the page did not connect'); };
+    const drive = async (P, seconds, more) => json(await call('race_drive', { page: P.page, seconds, ...more })), state = async (P) => json(await call('race_state', { page: P.page }));
+    const named = async (P, root) => { const r = await callRaw('scene_graph', { page: P.page, root, depth: 0 }); return !r.isError; };
+    const grid = async (P, to, you, spread) => { json(await call('race_setup', { page: P.page, course: 'Victoria', character: 'tonyGuido', difficulty: 'medium', seed: 11, rivals: ['sledge', 'kingJr', 'proto', 'chad', 'juanJr'] })); json(await call('race_start', { page: P.page })); await drive(P, 1);
+      json(await call('race_warp', { page: P.page, to, you, spread })); return (await drive(P, 40, { untilFinish: true })).you.place; };
+    const board = (P) => P.tab.evaluate(() => ({ up: !document.getElementById('finish').classList.contains('hidden'), rows: [...document.querySelectorAll('#board .row')].map(r => r.textContent.trim()), took: getComputedStyle(document.getElementById('finish')).pointerEvents }));
+    // the finish as it was, on a page of its own: the results after 7.6 s, and what they say
+    const old = await open('&groom=0'); assert.equal(await grid(old, 1.95, 'front', 60), 1, 'he wins');
+    assert.ok(!(await state(old)).finish, '?groom=0: no scene'); await drive(old, 7.2); assert.equal((await state(old)).state, 'race'); await drive(old, 0.8); assert.equal((await state(old)).state, 'done', 'the results after 7.6 s, as ever'); const was = await board(old); assert.equal(was.rows.length, 6);
+    assert.equal(old.bad.length, 0, old.bad.join()); await old.tab.close();
+    // the same race with it: the party, the glass, the road, the results
+    const P = await open(''); assert.equal(await grid(P, 1.95, 'front', 60), 1, 'he wins');
+    let f = (await state(P)).finish; assert.ok(f && f.who === 'Tony the Guido' && f.part === 'party' && f.row === 'tonyGuido', JSON.stringify(f)); await drive(P, 5.2); f = (await state(P)).finish; assert.equal(f.part, 'party', 'the celebration is his own for 5.5 s'); assert.ok(!(await named(P, 'gm-hose')), 'nothing made yet');
+    const seen = new Set(), hands = new Set(); let glass = 0, count = -9, egg = null, came = 1e9, at = 5.2, st = null, most = 0;
+    for (let i = 0; i < 60; i++) { await drive(P, 0.15); at += 0.15; st = await state(P); if (st.state === 'done') break; f = st.finish; seen.add(f.part); if (f.part === 'at the glass') { glass += 0.15; assert.ok(f.count >= count, 'the counts run on'); count = f.count; most = Math.max(most, f.hands.length); for (const h of f.hands) hands.add(h); assert.ok(await named(P, 'gm-rig')); }
+      if (f.part === 'to the egg') { egg = f.egg; came = Math.min(came, f.egg.away); if (glass > 0 && egg.away > 100) assert.ok(await named(P, 'gm-egg'), 'an egg down the road'); } }
+    assert.equal(st.state, 'done', 'the results come up by themselves'); assert.ok(at > 10.5 && at < 14, 'about twelve seconds in all: ' + at.toFixed(1));
+    for (const k of ['at the glass', 'to the egg']) assert.ok(seen.has(k), k + ': ' + [...seen]); assert.ok(glass > 2.2 && glass < 4.6, 'about three seconds at the glass: ' + glass.toFixed(1)); assert.ok(most === 2 && [...hands].some(h => h === 'right comb') && [...hands].some(h => /pinch/.test(h)), 'a comb, and the chain: ' + [...hands]);
+    assert.ok(egg && !egg.ownOfTheCourse && came < 100, 'he goes to it: ' + JSON.stringify({ egg, came }));
+    assert.deepEqual((await board(P)).rows, was.rows, 'the same board, to the tenth of a second'); assert.ok(!(await named(P, 'gm-hose')) || (await state(P)).finish.hands.length === 0, 'his arms put away');
+    // the next race: all of it gone
+    assert.ok(await grid(P, 1.95, 'back', 40) > 1, 'he loses'); for (const k of ['gm-egg', 'gm-pool', 'gm-glow', 'gm-rig']) assert.ok(!(await named(P, k)), 'gone: ' + k);
+    f = (await state(P)).finish; assert.ok(f && f.who !== 'Tony the Guido', 'it is the winner\'s: ' + JSON.stringify(f)); let cut = false; for (let i = 0; i < 14 && !cut; i++) { await drive(P, 0.25); f = (await state(P)).finish; cut = !!f && f.part === 'at the glass' && f.count > 2.5 && f.hands.length > 0; } assert.ok(cut, 'your film opens on the winner at the glass');
+    await drive(P, 1.5); assert.equal((await state(P)).state, 'race'); await P.tab.mouse.click(210, 420); await drive(P, 0.1); assert.equal((await state(P)).state, 'done', 'a tap goes to the results, for a loser too');
+    // a tap in the first two seconds does nothing; after them it is the results, and it presses nothing on them
+    assert.equal(await grid(P, 1.95, 'front', 60), 1); await drive(P, 1); await P.tab.mouse.click(210, 420); await drive(P, 0.2); assert.equal((await state(P)).state, 'race', 'too soon'); await drive(P, 6.5); assert.equal((await state(P)).finish.part, 'at the glass');
+    await P.tab.mouse.click(210, 420); await drive(P, 0.1); const cutTo = await board(P); assert.equal((await state(P)).state, 'done'); assert.ok(cutTo.up && cutTo.rows.length === 6); assert.ok(!(await named(P, 'gm-rig')) && !(await named(P, 'gm-egg')), 'cut short, nothing is left behind');
+    // a key does the same, let go; one held since the race does not
+    assert.equal(await grid(P, 1.95, 'front', 60), 1); await drive(P, 3); await P.tab.keyboard.down('x'); await drive(P, 0.1); assert.equal((await state(P)).state, 'race'); await P.tab.keyboard.up('x'); await drive(P, 0.1); assert.equal((await state(P)).state, 'done', 'a key');
+    assert.equal(P.bad.length, 0, P.bad.join()); assert.equal(json(await call('page_logs', { page: P.page, level: 'error' })).entries.length, 0, 'no page errors');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
 await check('no page errors through all of it', async () => {
   const l = json(await call('page_logs', { level: 'error' }));
   assert.deepEqual(l.entries, []);

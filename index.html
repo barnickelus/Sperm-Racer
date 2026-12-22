@@ -120015,13 +120015,15 @@ let GROOM=(()=>{
     return G.hands[pose]=H; }
   /* ---- THE HOSE: a cubic from the shoulder to the wrist; aT along it, x and z across it in radii */
   const ARM_VS=`
-attribute float aT; uniform vec3 uP0,uP1,uP2,uP3,uUp; uniform float uR; varying vec3 vNv, vV, vC; varying vec2 vU;
+attribute float aT; uniform vec3 uP0,uP1,uP2,uP3,uUp; uniform float uR; varying vec3 vNv, vV, vC, vTg; varying vec2 vU;
 #include <fog_pars_vertex>
 void main(){ float t=aT, u=1.0-t; vec3 c=u*u*u*uP0+3.0*u*u*t*uP1+3.0*u*t*t*uP2+t*t*t*uP3, d=u*u*(uP1-uP0)+2.0*u*t*(uP2-uP1)+t*t*(uP3-uP2);
   vec3 tg=normalize(d+vec3(0.0,1e-4,0.0)), n2=normalize(cross(uUp,tg)), n1=cross(tg,n2); vec3 p=c+(n1*position.x+tg*position.y+n2*position.z)*uR, n=n1*normal.x+tg*normal.y+n2*normal.z;
-  vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*n); vTg=normalize((modelViewMatrix*vec4(tg,0.0)).xyz); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
+  // (its ink is measured across the hose, not off the eye: where a hose bends toward the lens the whole of it turned away, and was one black patch)
+  const ARM_FS=()=>TONY_PROP_FS.replace('varying vec3 vNv, vV, vC;','varying vec3 vNv, vV, vC, vTg;').replace('rim=dot(n,normalize(vV))','rim=dot(n,normalize(vV-vTg*dot(vV,vTg)+vec3(1e-4)))');
   const HAND_VS=`varying vec3 vNv, vV, vC; varying vec2 vU;
 #include <fog_pars_vertex>
 void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(position,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
@@ -120284,7 +120286,7 @@ void main(){ vC=color; vU=vec2(0.0); vNv=normalize(normalMatrix*normal); vec4 mv
     G.hairM=meshes(hairO.concat(hatO)).filter(m=>m.visible); if(row.old) G.hairM=meshes([neck]).filter(m=>m.visible && m!==ud.head && !m.isSprite); hull(G); if(row.old){ let x=0; for(let e=0;e<HE;e++) for(const a of [8,9,10,11,12,28,29,30,31,32]) x=Math.max(x,G.hull[e*HA+a]*Math.cos(eAt(e))); G.W=cl(2*x+5.6,13.2,17); }
     const g=new T.Group(); g.name='gm-rig'; neck.add(g); G.g=g; G.head=trk(9); G.hands={}; G.nud=[]; G.ev=[]; G.faces=[]; G.fl=[]; G.dip=[]; G.tg={ t:9, p:[0,0,0], s:1 };
     const sh=row.sh||[2.7,HC-0.75,-1.5];
-    G.armM=dbShader(ARM_VS, TONY_PROP_FS, { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); const hg=hoseGeo(G.style); G.junk.push(hg, G.armM);
+    G.armM=dbShader(ARM_VS, ARM_FS(), { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); const hg=hoseGeo(G.style); G.junk.push(hg, G.armM);
     const hm=G.handM=dbShader(HAND_VS, TONY_PROP_FS, { uInk:{value:dbLin(DB_INK)}, uGl:{value:0} }, { vertexColors:true, defines:{TONY_BEND:''} }); G.junk.push(hm);
     G.arms=[-1,1].map((sd,i)=>{ const U={ uP0:{value:V()}, uP1:{value:V()}, uP2:{value:V()}, uP3:{value:V()}, uUp:{value:V(0,0,1)}, uR:{value:HOSE} }, mt=G.armM.clone(); Object.assign(mt.uniforms,U); G.junk.push(mt); const m=new T.Mesh(hg,mt), h=new T.Mesh(hg,hm);
       m.name='gm-hose'; h.name='gm-hand'; m.frustumCulled=h.frustumCulled=false; m.visible=h.visible=false; g.add(m); g.add(h); return { sd, U, m, h, T:trk(15), S0:V(sh[0]*sd,sh[1],sh[2]), e:0, eV:0, pose:null, shown:null, pop:0, used:false, t0:99, t1:-99, win:[], lock:-9 }; });
@@ -120424,7 +120426,9 @@ void main(){ vec3 n=normalize(vN), v=normalize(vV); float f=max(dot(n,v),0.0), w
   function free(G){ const i=G0.list.indexOf(G); if(i>=0) G0.list.splice(i,1); before(G.nud ? G : { nud:[] }); if(G.g && G.g.parent) G.g.parent.remove(G.g); for(const q of G.junk) if(q.dispose) q.dispose(); G.junk.length=0; if(G.hide && !G.shown) for(const [q,v] of G.hide) q.visible=v;
     const E=G.egg; if(E){ for(const o of [E.g,E.h,E.h2,E.pool]) if(o){ if(o.parent) o.parent.remove(o); o.traverse(m=>{ if(m.isMesh){ m.geometry.dispose(); } if(m.material) m.material.dispose(); }); } G.egg=null; } G.on=false; if(G.r._gm===G) G.r._gm=null; if(!G0.list.length) G0.live=false; }
   function clear(){ while(G0.list.length) free(G0.list[0]); G0.live=false; }
-  return Object.assign(G0,{ arm, tick, cue, before, act, face, after, step, cam, clear, SCORE, MOVE, LOOK });
+  // what the scene is doing, for a tool (race_state): which part of it, how far through its counts, whose hands are out and what is made
+  function view(){ const G=G0.list[0]; if(!G) return null; const E=G.egg; return { who:G.r.name, at:+G.t.toFixed(2), part:['party','party over','at the glass','to the egg','there'][G.ph], count:G.ph<2 ? null : +G.c.toFixed(2), of:G.N||null, beatsACount:G.gr||null, hands:G.arms.filter(A=>A.m.visible).map(A=>(A.sd<0 ? 'right ' : 'left ')+A.shown), row:SCORE[G.r.id] ? G.r.id : G.row===SCORE.hat ? 'hat' : 'any', egg:E ? { ownOfTheCourse:!!E.own, away:+Math.hypot(E.p.x-G.r.x,E.p.z-G.r.z).toFixed(1) } : null }; }
+  return Object.assign(G0,{ view, arm, tick, cue, before, act, face, after, step, cam, clear, SCORE, MOVE, LOOK });
 })();
 /* A TAP (a click, a key) CUTS THE FINISH SHORT, once two seconds of it have been seen, whether you won or not: straight to the
    results. (Until now it did nothing: the only way past was the cross in the corner, which still works.) It has to be a press that
@@ -129607,6 +129611,7 @@ if(new URLSearchParams(location.search).has('mcp')) import('./mcp/bridge.js').th
     'race.manual': ({manual})=>{ if(manual && !SIM.manual) SIM.t=performance.now()/1000; SIM.manual=!!manual; if(!manual) last=performance.now(); hold([]); return { manual:SIM.manual, state }; },
 
     'race.state': ()=>({ state, manual:SIM.manual, raceTime:r1(raceTime), course:course(), music:musicBeat(),
+      ...(GROOM.live ? { finish:GROOM.view() } : {}),   // (the winner's scene: see GROOM)
       standings:[...racers].sort((a,b)=>a.place-b.place).map(view) }),
 
     'race.drive': async ({seconds=5, autopilot=true, keys:extra=[], untilFinish=false, fly='never'}={})=>{
