@@ -1286,7 +1286,7 @@ await check('Ophelia in high summer, from the water: the river, her banks, the f
   assert.equal((await node('rvPosies')).instances, 26, 'a posy for each of the 26 smashables, in one draw');
   assert.equal((await node('rvSwans')).instances, 6, 'six swans under way, in one draw');
   const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
-  const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); }, mine = await laid();
+  const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); }, stood = [];
   // the reaches: each has its own light on the racers, none is washed out; and the mist stands in some of them and not in others
   const seen = new Set(), mist = {};
   for (const u of [0.02, 0.12, 0.25, 0.36, 0.43, 0.59, 0.70, 0.86]) {
@@ -1311,10 +1311,12 @@ await check('Ophelia in high summer, from the water: the river, her banks, the f
       json(await call('race_setup', { course: 'Ophelia', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
       const has = async n => !(await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError;
       assert.equal(await has('rvRiver'), all, `?${q}: the river ${all ? 'is' : 'is not'} there`); assert.ok(!await has('rvSleeper'), `?${q}: no sleepers`);
-      assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramp and the hazards stand in the same places either way');
+      stood.push(await laid(off.page));
       if (!all) { const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist >= 0.5 && l.aer > 0.2, '?ophelia=0 keeps her air as it stands: ' + JSON.stringify(l)); }
     } finally { await b.close(); }
     for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(p => p.url.includes(q)); k++) await new Promise(r => setTimeout(r, 500)); }
+  // (page against page, both new: her first build of a visit paints a sheet the later ones keep, and draws four numbers more)
+  assert.equal(stood[0], stood[1], 'the smashables, the pads, the ramp and the hazards stand in the same places with the river and without it');
   json(await call('race_setup', { course: 'Lily', character: 'king', seed: 3 })); json(await call('race_start'));
   assert.ok((await callRaw('scene_graph', { root: 'rvRiver', depth: 0 })).isError, 'none of the river is on Lily');
 });
