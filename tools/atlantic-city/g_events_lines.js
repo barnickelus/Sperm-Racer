@@ -178,7 +178,7 @@
       carousel:[['v','Round and round, and nobody gets nowhere.'],['t','It’s a RIDE, Vin.'],['v','That’s what I told my ma.']],
       ncarousel:[['v','Still goin’ round. Nobody told it.']],
       sultana:[['t','Look at the domes! REAL ones! Before they put the lights on!'],['v','They’re not even sellin’ anything. They’re just up there.']],
-      marigold:[['t','Two domes! They had so many domes they gave one place TWO!']],
+      marigold:[['t','Vin. That’s my DOME. That’s my HOUSE, Vin. It ain’t even OLD yet.'],['v','So go sit on it.'],['t','Gimme a minute.']],
       pelican:[['t','I’m gonna stand on top of that thing. Everybody’ll see me.'],['v','That’s a long way to fall in front of people.']],
       gull:[['t','It’s the GULL, Vin! Before the mirrors! It’s like findin’ your ma’s weddin’ picture!'],['v','She looks happy.']],
       chair:[['t','A guy pushes you, and you SIT there! In a CHAIR! This is how I should be livin’!'],['v','You’d make me push.']],
