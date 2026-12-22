@@ -118,8 +118,8 @@ def wise(ph):
         body = re.sub('^w([ˈˌ]?)ɪ[ðθ\ue001]$', lambda m: 'w' + m.group(1) + ('ɪ\ue001' if nxt and nxt in VOWEL else 'ɪ\ue002'), body).replace('θ', '\ue003')
         if core not in RINGS:
             body = re.sub('(?<!ˈ)ɪŋ(?=z?$)', 'ɪn', body)
-        if core not in LAX:
-            body = re.sub(r'(?<=[ˈˌ])æ(ː?)(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ)' + SHUT + ')', '\ue005ə', body)
+        if core not in LAX and not core.endswith('hæd'):  # ("he's had" is one word to the speller)
+            body = re.sub(r'(?<=[ˈˌ])æ(ː?)(?=(m|n(?!d?ʒ)|f|s|θ|b|d(?!ʒ)|ɡ|ʃ)' + SHUT + ')', '\ue005ə', body)
         body = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'Q', body)  # (the "aw", held aside)
         # the r after a vowel: said, or half said, or gone (HOW), but always there in "work" and "bird" and before a vowel
         got = ''
