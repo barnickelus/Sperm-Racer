@@ -59948,7 +59948,7 @@ function irMat(tex, o){ o=o||{};
       #ifdef ROAD
         float ink=1.0-smoothstep(0.24,0.34,max(tx.r,max(tx.g,tx.b))); a=mix(a, uRoad*(0.70+2.9*tx.g), ink);      // (its dark ropes take the hour's own tone)
       #else
-        { float L=dot(a,vec3(0.30,0.59,0.11)), w=fwidth(L)+0.012; a=mix(a, mix(uCalmA*mix(0.56,1.0,smoothstep(0.062-w*0.5,0.062+w*0.5,L)),uCalmB,smoothstep(0.17-w,0.17+w,L)), clamp(-vK.w,0.0,1.0)*(1.0-plain)); }      // calm below: the stripes stay, in the hour's two tones and a shade of the first
+        { float L=dot(a,vec3(0.30,0.59,0.11)), w=fwidth(L)+0.012; a=mix(a, mix(uCalmA*mix(0.74,1.0,smoothstep(0.062-w*0.5,0.062+w*0.5,L)),uCalmB,smoothstep(0.17-w,0.17+w,L)), clamp(-vK.w,0.0,1.0)*(1.0-plain)); }      // calm below: the stripes stay, in the hour's two tones and a shade of the first
       #endif
         a=mix(a*vC, vC, plain);
         // the coil: its slope along the way the sheet's u climbs over this face
@@ -60360,8 +60360,10 @@ function irTick(P, t){
   if(P.smash){ const S=P.smash; let n=0; for(const v of S.list) if(!v.b.mesh.visible) n++; if(n!==S.gone){ S.gone=n; S.list.forEach((v,i)=>{ S.d.position.set(v.x,v.y,v.z); S.d.rotation.set(0,v.r,0); S.d.scale.setScalar(v.b.mesh.visible?1:0.0001); S.d.updateMatrix(); S.m.setMatrixAt(i,S.d.matrix); }); S.m.instanceMatrix.needsUpdate=true; } }
 }
 /* the air (LUX.live): hardly any. The heat still swims at the end of the straight at noon and at sundown; the racers take the light of the place: gold, violet in the slot, the kilns' at dusk. */
+const IR_WARP={noon:0x38b4c0, gold:0xf08a30, cobalt:0x4a78f0, slot:0xf0586a, storm:0xf0a840, sundown:0xf85c40, dusk:0x9a68f4};
 function irAirNow(S,X){ const P=TRACK_PULSE.iris, k=P&&P.country?P.hour:'noon', o=1-S.tunnel, g=Math.pow(0.5+0.5*Math.sin(S.t*0.31),3); X.heat=(k==='noon'?0.42:k==='sundown'?0.32:k==='gold'?0.2:0)*(0.8+0.6*g)*o; X.mist=0; X.aer=0; X.bloom=0.66+0.10*S.down+(k==='dusk'?0.22:0); X.vig=0.16+(k==='dusk'?0.06:0);
-  X.lit=0.14+0.30*S.tunnel+(k==='dusk'?0.30+0.14*S.beat:0)+0.30*S.boost; X.litCol=k==='dusk'?0xffa060:k==='storm'?0xffc870:k==='sundown'?0xff9468:S.tunnel>0.4?0xe8906a:0xffd8a0; }
+  X.lit=0.14+0.30*S.tunnel+(k==='dusk'?0.30+0.14*S.beat:0)+0.30*S.boost; X.litCol=k==='dusk'?0xffa060:k==='storm'?0xffc870:k==='sundown'?0xff9468:S.tunnel>0.4?0xe8906a:0xffd8a0;
+  X.warp=0.72; X.warpCol=IR_WARP[k]||0xffb060; }      // (a boost's tunnel in the hour's own colour, never a white one)
 /* ============== MACRO KIT (Lily) ============== *
  * Toy-scale clay pond under tilt-shift blur. Two material rules carry the whole look:
  *  1. The WATER is gloss — hard white specular, like the natatorium road. Wet reads as
