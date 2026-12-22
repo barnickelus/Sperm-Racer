@@ -48754,6 +48754,7 @@ const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up bo
 const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven channels, the road running through the televisions between them (see STACEY — SEVEN CHANNELS); ?stacey=0 is Stacey exactly as she stands
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
+const TESSA_ON=!/[?&]tessa=0\b/.test(location.search);   // Tessa as a city of glass tiles, seven pictures and a night in a lap (see TESSA — THE CITY OF TESSERAE); ?tessa=0 is Tessa exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
      "Ophelia's Run" is written STRICTLY in the minor pentatonic (0,3,5,7,10 and octaves).
@@ -48945,9 +48946,11 @@ const TRACKS=[
 
    // TILED AIR: an evening haze laid in tile-sized cells, taking the colour of the light it stands in (amb) and the glow
    // of the lit tiles; it brightens on the beat
-   lux:{bloom:1.05, mist:0.5, mistH:8, mistDen:0.0016, mistCol:0x3a5870, mistCell:6, mistWisp:0.85, mistScale:0.02, mistRise:0.2, mistGlow:1.5,
+   // (TESSA_ON, the city of tesserae: no haze at all, so the colour and the dark grout reach the eye: teAirNow. Without it, as she stands.)
+   lux:TESSA_ON ? {bloom:0.7, thr:1.0, vig:0.14, lit:0.2, litCol:0xffd890, warpCol:0xffd070}
+     : {bloom:1.05, mist:0.5, mistH:8, mistDen:0.0016, mistCol:0x3a5870, mistCell:6, mistWisp:0.85, mistScale:0.02, mistRise:0.2, mistGlow:1.5,
         aer:0.4, aerH:80, aerDen:0.001, aerCol:0x6a6480, amb:0.5, lit:0.4},
-   air:(S,X)=>{ X.mistGlow=1.1+0.6*S.beat; X.lit=0.35+0.2*S.down+0.4*S.boost; },
+   air:TESSA_ON ? (S,X)=>teAirNow(S,X) : (S,X)=>{ X.mistGlow=1.1+0.6*S.beat; X.lit=0.35+0.2*S.down+0.4*S.boost; },
    tunnels:[[0.30,0.40]], critters:[0.58], pills:[0.26],
    ctrl:[[359,8,201],[420,22,-60],[280,38,-320],[30,52,-410],[-250,44,-320],
          [-401,30,-71],[-320,18,170],[-89,12,331],[142,8,379],[308,8,317]]},
@@ -53350,6 +53353,571 @@ function tessaTick(P, tsec){
   P.u.uT.value=tsec;
   if(P.pylon) P.pylon.rotation.y=P.ry0+tsec*0.026;
 }
+
+/* ============== TESSA — THE CITY OF TESSERAE ============== *
+ * Tessa re-dressed, behind TESSA_ON (?tessa=0 builds her exactly as she stands: the MOSAIC KIT and THE TESSELLATION above). In one
+ * sentence: a city on a mosaic sea, every wall and dome of it laid in glass and gold tiles, driven through from a gold sunburst to a
+ * silver moon; each thing in it is loose tiles beside the road and a picture from down the road.
+ *
+ * Her idea is kept: everything is tiles, and tiles make pictures when you stand back. What was missing was the picture.
+ *  · ONE TILE SHADER (teMat). A surface is plain geometry with a skin: how its tiles are cut (square, star and cross, fish scale, broken,
+ *    zigzag, lozenge), their three colours, and how much of them is gold leaf. The shader lays them: the dark grout, a lit edge and a shaded one, each
+ *    tile a hair off its neighbour's angle so a few always catch the sun. A picture is one texel a tile (teAtlas), so near it is
+ *    flat squares of colour and far it is whatever was drawn. Where tiles would be finer than the screen they melt into their mean: nothing shimmers.
+ *  · TILES TURN OVER. Every tile has a back. On the record's accents a band of them turns down the road ahead, showing its gold;
+ *    a picture with a second picture on its back moves (the Face winks, the Swimmers swim); on the last lap the whole city turns its night
+ *    side, gold on midnight, out from the gate as you cross the line.
+ *  · THE SKY IS A DOME OF GLASS TILES (teSky) with a picture for each hour, and it goes from one to the next tile by tile.
+ *  · THE HOURS (TE_HOURS), two or three ruling colours each. THE SUN GATE: cobalt and gold. THE BAZAAR: emerald and copper, star-tiled houses
+ *    shoulder to shoulder and arches over the street. THE BATHS: turquoise and white, columns, the Swimmers. THE GOLD HALL: leaf and
+ *    crimson. THE FACE: coral and cream. THE WHALE: ultramarine over a saffron sun, and the road goes under it. THE PEACOCK: violet and
+ *    green gold. THE MOON: silver on slate, and the serpent bench.
+ *  · THE RACERS ARE THE SHARPEST THING HERE: a plain deep road of big quiet tiles, the verge a step darker, one bright broken-tile bench at the edge of
+ *    what may be driven; the patterns begin over their heads.
+ *  · THE ROAD AND THE LAP ARE UNTOUCHED. The shared builder's Tessa branches are passed over (teBurn draws from Math.random what they
+ *    would have drawn), and everything here is built in one piece at the end of the build, in mcpIsolate.
+ * ---------------------------------------------------------------------------------- */
+const teDir=(az,el)=>{ const a=az*Math.PI/180, e=el*Math.PI/180; return new T.Vector3(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); };   // (a compass bearing: 0 up the map, 90 to its right)
+const teHex=h=>{ const c=new T.Color(h); return [c.r,c.g,c.b]; }, teLin=h=>{ const c=new T.Color(h).convertSRGBToLinear(); return [c.r,c.g,c.b]; };
+const TE_V=(x,y,z)=>new T.Vector3(x,y,z), TE_SEA=-26;
+/* — THE HOURS. from, to: where round the lap it holds. sun: bearing, height; light, open (the sky's), under (the sea's), linear. air: what far things go toward, how far
+     off it starts and ends, how much. sky: horizon, low, middle, top, then the picture's two colours, as they show. pic: which picture, its bearing, its height, its size. sea: deep, mid, foam.
+     road, verge, line: the road's tone, the verge's, its edge tiles. bench: three. key, hemi, rim: the racers' own light. — */
+const TE_HOURS=[
+ {k:'sun', from:-0.022, to:0.066, sun:[128,44], light:[1.18,1.06,0.82], open:[0.20,0.27,0.46], under:[0.12,0.13,0.24], air:[0x3A6CC8,700,2700,0.55],
+  sky:[0x5FA8E8,0x2C6AD0,0x1A45A8,0x0F2A78,0xFFC63A,0xFFF0C4], pic:[1,-7,8.5,1], sea:[0x123A8C,0x1E5CB8,0x7FC4EE],
+  road:0x3D4C8E, verge:0x27336E, line:0xF0B63C, bench:[0x2450C0,0xF4E9D0,0xF2B32E], key:[0xfff2d8,0.95], hemi:[0xc4d8ff,0x4a4a80,0.72], edge:[0xffd070,0.5], warp:0x5a90ff},
+ {k:'bazaar', from:0.092, to:0.172, sun:[222,40], light:[1.26,1.00,0.66], open:[0.13,0.25,0.24], under:[0.16,0.12,0.08], air:[0x2F8C78,650,2500,0.55],
+  sky:[0xBFE8C4,0x4FB890,0x1F8468,0x0E5048,0xF08A4C,0xFFE2B0], pic:[2,12,2.5,1], sea:[0x0C4A44,0x14705E,0x74CBA4],
+  road:0x3C5A62, verge:0x2C4450, line:0xE89250, bench:[0x128A64,0xF6E4C0,0xD8642C], key:[0xffe6b8,0.95], hemi:[0xc0ecd8,0x8a5030,0.70], edge:[0xffa860,0.55], warp:0x3ccf9a},
+ {k:'baths', from:0.200, to:0.286, sun:[148,46], light:[1.12,1.08,0.94], open:[0.18,0.34,0.42], under:[0.10,0.26,0.30], air:[0x4CB4C8,650,2500,0.55],
+  sky:[0xE4FAF4,0x7FDCE0,0x36B2CC,0x1478A8,0xFFFFFF,0x1E8CC0], pic:[2,-62,2.5,0], sea:[0x0A6C8C,0x18A4B4,0xD8FAF0],
+  road:0x2F6484, verge:0x1F4A6C, line:0xF4F8F0, bench:[0x18A8B8,0xFBF6E8,0x1C4C9C], key:[0xf4fff8,0.92], hemi:[0xc4f4ff,0x2a7a90,0.78], edge:[0x9ff0ff,0.5], warp:0x4ad8e8},
+ {k:'hall', from:0.304, to:0.392, sun:[-60,62], light:[1.30,0.90,0.44], open:[0.34,0.17,0.13], under:[0.30,0.12,0.07], air:[0x8A3A24,500,2200,0.5],
+  sky:[0xFFE09A,0xE88A4A,0xB23A3A,0x5A1838,0xFFC63A,0xFFF0C4], pic:[4,-120,6,1], sea:[0x4A1830,0x7A2A3A,0xF0A860],
+  road:0x5E3240, verge:0x3E2034, line:0xFFC64A, bench:[0xB02A34,0xF8DFA8,0xE8A628], key:[0xffd890,0.85], hemi:[0xffc890,0x8a3028,0.80], edge:[0xffb040,0.85], warp:0xffb040},
+ {k:'face', from:0.412, to:0.512, sun:[38,36], light:[1.24,0.98,0.78], open:[0.36,0.20,0.26], under:[0.26,0.12,0.14], air:[0xF0907C,650,2500,0.50],
+  sky:[0xFFE8C8,0xFFB694,0xF27E6C,0xC44A5E,0xFFEFD6,0xA83058], pic:[3,178,14,1], sea:[0xA23C58,0xD8686A,0xFFE0C4],
+  road:0x7C4660, verge:0x5C3250, line:0xFFE6C2, bench:[0xF0644E,0xFFEFD8,0x7A2A5C], key:[0xffe8d0,0.95], hemi:[0xffd8cc,0xa04858,0.72], edge:[0xffc0a0,0.55], warp:0xff7a64},
+ {k:'whale', from:0.540, to:0.668, sun:[52,34], light:[1.22,0.98,0.66], open:[0.28,0.24,0.36], under:[0.18,0.14,0.24], air:[0xF4A83C,700,2600,0.52],
+  sky:[0xFFF0B0,0xFFD24A,0xFBA628,0xE87420,0xFFF8DC,0xF0541E], pic:[4,-121,5.5,1], sea:[0x1A2F8C,0x2C54C4,0xF4F4E8],
+  road:0x3A4488, verge:0x2A2F6C, line:0xFFD24A, bench:[0x2338B0,0xFFF6E0,0xF08A1E], key:[0xffe8b0,0.95], hemi:[0xffe6b0,0x3a3a90,0.72], edge:[0xffc850,0.7], warp:0xffb830},
+ {k:'peacock', from:0.694, to:0.852, sun:[306,33], light:[1.18,0.92,0.92], open:[0.26,0.17,0.40], under:[0.16,0.10,0.26], air:[0x9A3CA8,650,2500,0.52],
+  sky:[0xFFB8C0,0xE85CA8,0x9A34A8,0x4A1E80,0xFFD860,0x2CD0B0], pic:[5,150,3,1], sea:[0x3A1C78,0x6430A8,0xF088C8],
+  road:0x54407E, verge:0x3C2A64, line:0x54D8B4, bench:[0x7A2EB0,0x3CD0AC,0xFFD04A], key:[0xffe0f0,0.92], hemi:[0xe8b8ff,0x603080,0.74], edge:[0xff90d0,0.6], warp:0xd860ff},
+ {k:'moon', from:0.884, to:0.957, sun:[262,38], light:[0.62,0.70,0.94], open:[0.17,0.20,0.36], under:[0.09,0.09,0.20], air:[0x2A3468,560,2300,0.58],
+  sky:[0x7C90C8,0x38488C,0x1A2254,0x0A0D2A,0xF4F6FF,0x9FB4E8], pic:[6,84,9,1], sea:[0x0C1030,0x1E2A5C,0xC4D4FF],
+  road:0x4A5488, verge:0x2E3462, line:0xE4ECFF, bench:[0x141838,0xEEF2FF,0x8C9CD0], key:[0xdce8ff,0.82], hemi:[0xa8b8ff,0x3a3a78,0.84], edge:[0xd8e4ff,0.9], warp:0x9ab4ff}];
+const TE_U={ uT:{value:0}, uEye:{value:TE_V(0,60,0)}, uSun:{value:teDir(128,44)}, uSunC:{value:TE_V(1,1,1)}, uOpen:{value:TE_V(0.2,0.3,0.4)}, uUnder:{value:TE_V(0.1,0.1,0.2)}, uAir:{value:TE_V(0,0.2,0.5)}, uFog:{value:TE_V(700,2700,0.5)},
+  uAt:{value:null}, uLap:{value:null}, uWave:{value:new T.Vector4(0,0.007,0,0.006)}, uNight:{value:new T.Vector4(859,481,-1e4,0)}, uDark:{value:0}, uWink:{value:0}, uSwim:{value:0}, uLvl:{value:0.5}, uCaus:{value:0},
+  uSea0:{value:TE_V(0,0,0)}, uSea1:{value:TE_V(0,0,0)}, uSea2:{value:TE_V(1,1,1)}, uGl:{value:TE_V(0,0,0)},
+  uS:{value:[0,1,2,3,4,5,6,7,8,9,10,11].map(()=>TE_V(0,0,0))}, uPicA:{value:new T.Vector4(1,0,8,1)}, uPicB:{value:new T.Vector4(1,0,8,1)}, uMix:{value:0} };
+const tePick=(...k)=>{ const o={}; for(const n of k) o[n]=TE_U[n]; return o; };
+
+/* — THE TILES. aK: x how the tiles are cut (TE_CUT), y how much is gold leaf (on a two-sided picture: which clock turns it), z how far round the lap it stands, w its shade.
+     aR: a picture's place on the sheet, in tiles; on the other cuts, the third colour and how often the second comes. uv: in tiles (on the road, the verge: units across, units along). — */
+const TE_CUT={pic:0, star:1, scale:2, plain:3, broken:4, zig:5, loz:6, two:7, road:8, sea:9, glow:10, verge:11};
+const TE_H=`
+  vec3 h32(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }`;
+function teMat(kind){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, lights:false, defines:Object.assign({}, kind?{[kind]:1}:null, renderer.capabilities.isWebGL2?{GL2:1}:null),
+    uniforms:tePick('uT','uEye','uSun','uSunC','uOpen','uUnder','uAir','uFog','uAt','uLap','uWave','uNight','uDark','uWink','uSwim','uLvl','uCaus','uSea0','uSea1','uSea2','uGl'),
+    vertexShader:`
+      attribute vec4 aR, aK; attribute vec3 aA, aB; varying vec3 vW, vN, vA, vB; varying vec2 vU; varying vec4 vR, vK;
+      vec3 dec(vec3 c){ return c*c*(c*0.31+0.69); }
+      void main(){ vU=uv; vR=aR; vK=aK; vA=dec(aA); vB=dec(aB); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`
+      varying vec3 vW, vN, vA, vB; varying vec2 vU; varying vec4 vR, vK;
+      uniform sampler2D uAt, uLap; uniform vec3 uEye, uSun, uSunC, uOpen, uUnder, uAir, uFog, uSea0, uSea1, uSea2, uGl; uniform vec4 uWave, uNight; uniform float uT, uDark, uWink, uSwim, uLvl, uCaus;
+      ${TE_H}
+      vec3 dec(vec3 c){ return c*c*(c*0.31+0.69); }
+      vec3 air(vec3 c, float far){ return mix(c, uAir, uFog.z*smoothstep(uFog.x,uFog.y,far)); }
+      // how far a point of a cell is inside the eight-pointed star in it (two squares, one on its corner)
+      float star(vec2 q){ q=abs(q); return max(0.35355-max(q.x,q.y), 0.35355-(q.x+q.y)*0.70711); }
+      float box(vec2 q){ vec2 b=max(abs(q)-0.38,0.0); return 0.12-length(b); }
+      float turned(vec3 h){ return uNight.w*clamp((uNight.z-length(vW.xz-uNight.xy)-h.x*170.0)/80.0,0.0,1.0); }
+      void main(){
+        vec3 D=uEye-vW; float far=length(D); vec3 V=D/far;
+      #ifdef SEA
+        // the sea: big tiles, bands of colour rolling through them, and the sun or the moon on it
+        { vec2 u=vW.xz/24.0, fw=fwidth(u); float px=max(fw.x,fw.y), lod=smoothstep(0.30,0.85,px); vec2 id=floor(u), q=u-id-0.5; vec3 h=h32(id); vec2 p=(id+0.5)*24.0;
+          float f=sin(p.x*0.0105+sin(p.y*0.0068+uT*0.10)*1.8+uT*0.22)+sin(p.y*0.0125-uT*0.17+sin(p.x*0.0061)*2.0), k=abs(fract(f*0.85)*2.0-1.0);
+          float foam=smoothstep(0.86,0.92,k), mid=smoothstep(0.42,0.50,k); vec3 c=mix(mix(uSea0,uSea1,mid),uSea2,foam*0.85); c=mix(c, uSea0*0.52+uSea1*0.40+uSea2*0.08, lod*0.6);
+          c*=mix(0.86+0.28*h.x,1.0,lod); float cv=mix(smoothstep(0.03-px*0.7,0.03+px*0.7,box(q)),0.88,lod); vec3 n=normalize(vec3((h.x-0.5)*0.34,1.0,(h.y-0.5)*0.34)), R=reflect(-V,n);
+          c+=uGl*(smoothstep(0.86,0.97,dot(R,normalize(vec3(uSun.x,0.30,uSun.z))))*0.55+0.10*pow(1.0-max(0.0,V.y),4.0));
+          c=mix(uSea0*0.30,c,cv); c=mix(c, c*vec3(0.30,0.34,0.62), uDark*0.75); gl_FragColor=vec4(air(c,far),1.0); }
+      #else
+        float M=floor(vK.x+0.5); vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
+      #ifdef GROUND
+        // the road and its verge: big quiet tiles of the hour's own tone, the light of the place on them (uLap)
+        { vec3 lp=texture2D(uLap,vec2(vK.z,(vU.x+56.0)/92.0)).rgb*2.0; vec3 c; vec2 g=M<9.5 ? vec2((vU.x+22.0)/7.3333,vU.y/8.4) : vec2(vU.x/9.0,vU.y/9.0), fw=fwidth(g); float px=max(fw.x,fw.y), lod=smoothstep(0.30,0.95,px); vec2 id=floor(g), q=g-id-0.5; vec3 h=h32(id);
+          if(M<9.5){ float o=abs(vU.x); c=vA*mix(0.95+0.11*h.x,1.0,lod); c*=mix(1.0-0.30*(1.0-smoothstep(0.012-px*0.6,0.012+px*0.6,box(q))),0.965,lod);
+            // the edge: a course of light tiles, every fourth one the hour's bright; and a dash of them down the middle
+            float w=fwidth(o)+0.03; { vec2 e=vec2((o-20.35)/2.4,vU.y/4.2), fe=fwidth(e); float pe=max(fe.x,fe.y), le=smoothstep(0.35,0.9,pe), n=floor(e.y); vec2 k=vec2(e.x,fract(e.y)-0.5); vec3 t=mix(vec3(0.72,0.66,0.55), vB, step(2.5,mod(n,4.0))); t=mix(t, mix(vec3(0.72,0.66,0.55),vB,0.25), le); t*=0.93+0.10*h32(vec2(n,3.0)).x;
+              float on=smoothstep(19.05-w,19.05+w,o); c=mix(c, mix(c*0.35, t*0.86, mix(smoothstep(0.04-pe*0.6,0.04+pe*0.6,box(k)),0.86,le)), on); }
+            { float y=mod(vU.y,42.0), w2=fwidth(vU.y)+0.05; float on=(1.0-smoothstep(0.95-w,0.95+w,o))*smoothstep(0.0,w2,y)*(1.0-smoothstep(13.0-w2,13.0,y)); float br=smoothstep(0.10,0.10+w2,abs(mod(y,4.33)-2.165)*-1.0+2.165); c=mix(c, mix(c*0.4, vB*0.62, br), on*0.9); } }
+          else { // the verge: fish scales, two tones of one colour
+            float r=floor(g.y*2.0)+1.0, o1=0.5*mod(r,2.0); vec2 k=vec2(fract(g.x-o1)-0.5, g.y-r*0.5); float l=length(k); if(l>0.5){ r-=1.0; o1=0.5-o1; k=vec2(fract(g.x-o1)-0.5, g.y-r*0.5); l=length(k)*0.0+0.30; }
+            c=vA*mix(mix(0.86,1.16,smoothstep(0.40-px,0.40+px,l)),1.0,lod); }
+          float nt=turned(h); c*=lp; c=mix(c, c*vec3(0.62,0.66,0.92), nt); if(M<9.5) c+=vec3(0.020,0.022,0.032)*pow(1.0-max(0.0,dot(N,V)),3.0);
+          if(uCaus>0.01){ vec2 p=vW.xz*0.055; float a=sin(p.x*1.7+uT*0.9+sin(p.y*1.3+uT*0.5)*1.4)+sin(p.y*1.9-uT*0.7+sin(p.x*1.1-uT*0.4)*1.5); c+=vec3(0.10,0.24,0.26)*uCaus*smoothstep(0.80,1.0,1.0-abs(a)*0.9)*smoothstep(0.200,0.212,vK.z)*(1.0-smoothstep(0.285,0.296,vK.z)); }
+          gl_FragColor=vec4(air(c,far),1.0); }
+      #else
+        vec2 u=vU, fw=fwidth(u); float px=max(fw.x,fw.y), lod=smoothstep(0.32,0.95,px), gap=0.040, d=1.0, s0=0.0, l=0.0, frame=0.0, em=0.0, mt=vK.y; vec2 id=floor(u), q=u-id-0.5; vec3 h, c, C=dec(clamp(vR.xyz,0.0,1.0));
+        // — how the tiles are cut: which one this is, and where in it —
+        if(M==1.0){ s0=star(q); if(s0<0.0){ vec2 e=floor(u+0.5); q=u-e; id=e+0.5; } }
+        else if(M==2.0){ float r=floor(u.y*2.0)+1.0, o=0.5*mod(r,2.0); q=vec2(fract(u.x-o)-0.5, u.y-r*0.5); id=vec2(floor(u.x-o),r); l=length(q); if(l>0.5){ d=l-0.5; r-=1.0; o=0.5-o; q=vec2(fract(u.x-o)-0.5, u.y-r*0.5); id=vec2(floor(u.x-o),r); l=length(q); } else d=0.5-l; }
+        else if(M==4.0){ float a=9.0, b=9.0; vec2 n=id, w=u-id, bi=id; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); vec2 r=g+h32(n+g).xy*0.86+0.07-w; float k=dot(r,r); if(k<a){ b=a; a=k; bi=n+g; } else if(k<b) b=k; } id=bi; d=(sqrt(b)-sqrt(a))*0.5; q=vec2(0.0); }
+        else if(M==5.0){ float y=u.y+abs(fract(u.x*0.5)-0.5)*2.0; id=vec2(floor(u.x),floor(y)); vec2 f=vec2(fract(u.x),fract(y)); d=min(min(f.y,1.0-f.y)*0.75, min(f.x,1.0-f.x)); q=f-0.5; }
+        else if(M==6.0){ vec2 g=vec2(u.x+u.y,u.x-u.y); id=floor(g); q=g-id-0.5; }
+        h=h32(id+M*17.0);
+        // — the turn: over to its night side, over and back in the wave, over to its other picture —
+        float nt=turned(h), ds=vK.z-uWave.x; ds-=floor(ds+0.5); float wv=uWave.z*smoothstep(-uWave.y,uWave.y,ds+(h.y-0.5)*uWave.w), cs=cos(3.14159*nt+6.28318*wv), back=step(cs,0.0), sq=max(abs(cs),0.06);
+        if(M==7.0){ float t=clamp((vK.y<0.5?uWink:uSwim)*1.5-h.z*0.5,0.0,1.0), c2=cos(3.14159*t); frame=step(c2,0.0); sq*=max(abs(c2),0.06); mt=0.0; }
+        q.x/=sq;
+        // — its edge, and its colour —
+        if(M==1.0){ float s=s0>0.0 ? star(q) : -star(fract(q)-0.5); if(s0<0.0 && max(abs(q.x),abs(q.y))>0.5) s=-1.0; d=s; c=s0>0.0 ? (s>0.165 ? C : A_) : B_; if(s0>0.0 && s>0.13 && s<0.165) d=min(d,0.0); c=mix(c, vA*0.40+vB*0.46+C*0.14, lod); }
+        else if(M==2.0){ c=l>0.40 ? C : l>0.20 ? vA : vB; c=mix(c, vA*0.52+vB*0.20+C*0.28, lod); if(back>0.5||sq<0.97) d=min(d,0.5-abs(q.x)); }
+        else if(M==4.0){ c=h.x<0.52 ? vA : h.x<0.80 ? vB : C; c=mix(c, vA*0.52+vB*0.28+C*0.20, lod); if(sq<0.97) d*=sq; gap=0.05; }
+        else if(M==5.0){ float k=mod(id.y,3.0); c=k<0.5 ? vA : k<1.5 ? vB : C; c=mix(c, (vA+vB+C)*0.3333, lod); if(sq<0.97) d=min(d,0.5-abs(q.x)); }
+        else if(M==6.0){ d=box(q); c=mod(id.x+id.y,2.0)<0.5 ? vA : vB; vec2 a=abs(q); if(max(a.x,a.y)<0.17) c=C; c=mix(c, (vA+vB)*0.44+C*0.12, lod); }
+        else if(M==0.0 || M==7.0){ d=box(q); vec2 r=mod(id,vR.zw), o=vR.xy; o.x+=frame*vR.z; vec4 t;
+        #ifdef GL2
+          t=texture2DLodEXT(uAt,(o+r+0.5)/vec2(512.0,256.0),0.0); if(px>0.3){ float L=min(log2(max(px,0.5)*1.4)+0.0,3.0), e=0.5*exp2(max(L,0.0)); vec2 w=clamp(mod(u,vR.zw),vec2(e),vR.zw-e); t=mix(t, texture2DLodEXT(uAt,(o+w)/vec2(512.0,256.0),max(L,0.0)), smoothstep(0.32,0.60,px)); }
+        #else
+          t=texture2D(uAt,(o+r+0.5)/vec2(512.0,256.0));
+        #endif
+          c=dec(t.rgb); mt=max(mt,t.a<0.5 ? 1.0 : 0.0); }
+        else { d=box(q); c=h.x<vR.w ? vB : vA; if(h.z>0.955) c=C; c=mix(c, mix(vA,vB,vR.w), lod); }
+        float cv=mix(smoothstep(gap-px*0.7,gap+px*0.7,d),0.84,lod);
+        vec3 tint=c; c*=mix(0.88+0.24*h.z,1.0,lod);
+        // — the light on it: flat steps, one tile a hair off the next —
+        vec3 J=(h-0.5)*(1.0-lod*0.8), Nt=normalize(N+J*0.40), R=reflect(-V,Nt); float nl=dot(normalize(N+J*0.13),uSun), e=clamp(fwidth(nl)*0.5,0.01,0.2), dif=0.56*smoothstep(0.04-e,0.04+e,nl)+0.42*smoothstep(0.48-e,0.48+e,nl), ao=vK.w;
+        vec3 L=uSunC*dif*mix(0.35,1.0,ao)+mix(uUnder,uOpen,N.y*0.5+0.5)*mix(0.45,1.0,ao)*1.1; float sp=smoothstep(0.93,0.965,dot(R,uSun));
+        if(M==10.0){ c=vA*(0.55+0.95*uLvl); em=1.0; }
+        if(back>0.5){ // the other side: gold where the colour was light, midnight where it was dark (all gold in the wave)
+          float lm=smoothstep(0.10,0.40,dot(tint,vec3(0.34,0.56,0.10))+0.10*step(0.5,M==10.0?1.0:0.0)); lm=mix(lm,1.0,(1.0-step(0.5,nt))*0.85); vec3 g=mix(vec3(0.010,0.015,0.060),vec3(0.96,0.56,0.12),lm); c=g*(0.80+0.40*h.y); mt=lm; L=mix(L,vec3(0.62,0.60,0.66)+0.75*uLvl*lm,0.75); em=0.0; }
+        else if(nt>0.5) L*=0.8;
+        if(mt>0.5){ // leaf: what is seen in it, in three steps
+          float g=0.42+0.42*smoothstep(-0.05,0.02,R.y)+0.42*smoothstep(0.34,0.40,R.y); g=mix(g,0.95,lod*0.7); c=c*(L*0.55+0.32)*g*1.45+vec3(1.0,0.80,0.42)*sp*0.95*(1.0-lod*0.7)*mix(0.3,1.0,ao); }
+        else if(em<0.5) c=c*L+(uSunC*0.55+0.10)*smoothstep(0.955,0.975,dot(R,uSun))*(1.0-lod)*mix(0.2,1.0,ao);
+        { float b=(1.0-smoothstep(gap+0.035,gap+0.060,d))*(1.0-smoothstep(0.10,0.30,px)), k=dot(normalize(q+1e-4),vec2(-0.45,0.89)); c*=1.0+b*(step(0.30,k)*0.42-step(k,-0.30)*0.34); }      // (a lit edge above, a shaded one below)
+        vec3 gr=vec3(0.010,0.009,0.018)+c*0.10; c=mix(gr,c,cv);
+        gl_FragColor=vec4(air(c,far),1.0);
+      #endif
+      #endif
+        #include <encodings_fragment>
+      }`.replace(/A_/g,'vA').replace(/B_/g,'vB') });
+  m.extensions={derivatives:true}; return m;
+}
+
+/* — THE SKY: rings of glass tiles, a degree and a third each, a picture in them for each hour. The colours of two hours are up at once (uS) while one goes over to the other: every
+     tile picks its side as it turns. In display colours. — */
+function teSky(){
+  const m=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, depthTest:false, fog:false, uniforms:tePick('uT','uS','uPicA','uPicB','uMix','uDark','uLvl','uNight'),
+    vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec3 vP; uniform float uT, uMix, uDark, uLvl; uniform vec3 uS[12]; uniform vec4 uPicA, uPicB, uNight;
+      ${TE_H}
+      float wrap(float a){ return a-360.0*floor(a/360.0+0.5); }
+      // a cloud: half rounds one inside the other, on a level foot
+      vec2 cloud(vec2 p, float r, vec2 best){ p.x*=0.86; float l=length(p); return p.y>0.0 && l<r ? vec2(1.0+floor(l/(r*0.25)),r) : best; }
+      void main(){
+        vec3 v=normalize(vP); float el=asin(clamp(v.y,-1.0,1.0))*57.29578, az=atan(v.x,-v.z)*57.29578; const float S=1.36;
+        float row=floor(el/S), ec=(row+0.5)*S, n=max(3.0,floor(360.0*cos(ec*0.0174533)/S+0.5)), of=0.5*mod(row,2.0), a=(az+180.0)/360.0*n+of, col=floor(a), ac=(col+0.5-of)/n*360.0-180.0; vec2 q=vec2(a-col-0.5,el/S-row-0.5); col=mod(col,n);
+        vec3 h=h32(vec2(col,row+90.0));
+        // which hour this tile shows, and how far over it is
+        float t=clamp((uMix*1.45-h.x*0.25-0.20*clamp((ec+2.0)/40.0,0.0,1.0))/0.55,0.0,1.0), c1=cos(3.14159*t), dk=clamp((uDark*1.5-h.y*0.5),0.0,1.0), c2=cos(3.14159*dk); bool z=c1<0.0; q.x/=max(abs(c1*c2),0.05);
+        vec3 c0=z?uS[6]:uS[0], cA=z?uS[7]:uS[1], cB=z?uS[8]:uS[2], cC=z?uS[9]:uS[3], p0=z?uS[10]:uS[4], p1=z?uS[11]:uS[5]; vec4 pc=z?uPicB:uPicA;
+        float g=ec; vec3 c=mix(c0,cA,smoothstep(0.0,5.5,g)); c=mix(c,cB,smoothstep(5.0,14.0,g)); c=mix(c,cC,smoothstep(13.0,34.0,g)); c*=0.94+0.12*h.z; float lit=0.0;
+        vec2 p=vec2(wrap(ac-pc.y)*cos(ec*0.0174533),ec-pc.z); float r=length(p), f=atan(p.y,p.x)/6.28318; 
+        if(pc.x<1.5){ // the sunburst: a face of rings, long rays and short by turns
+          float k=fract(f*18.0+uT*0.006), i=floor(f*18.0+uT*0.006), lg=mod(i,2.0), R=lg<0.5?44.0:21.0, w=0.62*(1.0-r/R); if(r>6.4 && r<R && abs(k-0.5)*2.0<w){ c=lg<0.5?p0:p1; lit=1.0; } if(r<5.6){ c=r<2.2?p1:r<4.2?p0:mix(p0,vec3(0.85,0.30,0.08),0.55); lit=1.0; } }
+        else if(pc.x<2.5){ // clouds
+          vec2 b=vec2(0.0); for(int i=0;i<9;i++){ float j=float(i); vec2 o=vec2(wrap(ac-pc.y-(j*40.0+11.0*sin(j*2.7)-160.0)-1.5*sin(uT*0.03+j)), ec-0.6-5.6*fract(j*0.618)); o.x*=cos(ec*0.0174533); b=cloud(o-vec2(6.8,0.0),5.2,b); b=cloud(o+vec2(6.6,0.0),4.4,b); b=cloud(o,8.4+2.2*fract(j*0.37),b); }
+          if(b.x>0.5){ c=mod(b.x,2.0)<0.5?p1:p0; c=mix(c,cA,0.06*b.x); lit=0.6; } }
+        else if(pc.x<3.5){ // two slow scrolls, one winding into the other
+          float k=fract(f*3.0+log(max(r,1.0))*0.72-uT*0.008); if(r>3.0 && r<60.0){ if(k<0.17){ c=p0; lit=0.6; } else if(k<0.40) c=mix(c,p1,0.30); } if(r<3.0){ c=p0; lit=1.0; } }
+        else if(pc.x<4.5){ // a great low sun, ring on ring
+          float k=floor(r/2.0); if(r<10.2){ c=k<1.5?p0:k<2.5?mix(p0,p1,0.35):k<3.5?p1:k<4.5?mix(p0,p1,0.25):p1; lit=1.0; } else if(r<13.0) c=mix(c,p0,0.55); 
+          if(ec>5.0){ float y=ec-6.0-fract(floor((ac+20.0*sin(ec))/46.0)*0.37)*3.0, w=abs(wrap(ac*1.0-floor(ec/4.2)*67.0-uT*0.12)); if(mod(floor(ec/1.36),4.0)<0.5 && fract(w/52.0)<0.36 && r>13.0){ c=mix(c,p0,0.75); lit=0.5; } } }
+        else if(pc.x<5.5){ // bows, rising off the horizon, and eight-pointed lights
+          float x=wrap(ac-pc.y); for(int i=0;i<4;i++){ float j=float(i); vec2 o=vec2(wrap(ac-pc.y-(j*74.0-96.0)),ec+3.0); o.x*=cos(ec*0.0174533); float l=length(o), k=floor((l-9.0)/1.36); if(k>=0.0 && k<4.0){ c=k<0.5?p0:k<1.5?mix(p0,cA,0.5):k<2.5?p1:mix(p1,cC,0.5); lit=0.8; } }
+          if(h.x>0.972 && ec>15.0){ c=p0; lit=1.0; } }
+        else { // the moon: a crescent, the old moon in its arms, two rings of light; stars
+          float l2=length(p-vec2(2.4,1.3)); if(r<5.9){ if(l2>4.9){ c=p0; lit=1.0; } else c=mix(cB,p1,0.42); } else if(r>8.0 && r<9.4) c=mix(c,p1,0.55); else if(r>12.0 && r<13.4) c=mix(c,p1,0.30);
+          if(r>14.0 && h.x>0.955 && ec>4.0){ c=h.y>0.5?p0:p1; lit=h.y>0.5?1.0:0.5; } }
+        // its night side: ink, and the picture in gold
+        if(c2<0.0){ float hz=1.0-smoothstep(0.0,11.0,ec); c=lit>0.4 ? mix(vec3(1.0,0.74,0.26),vec3(1.0,0.93,0.72),step(0.62,dot(c,vec3(0.33)))*0.8)*(0.78+0.22*uLvl) : c*vec3(0.17,0.17,0.27)+vec3(0.012,0.014,0.062)+mix(vec3(0.0),c*0.20,hz); if(lit<0.1 && h.x>0.968 && ec>7.0) c=vec3(1.0,0.90,0.62); }
+        // the glass: a dark joint, a lit edge above, and here and there one that takes the light
+        vec2 fw=fwidth(vec2(el,el))/S; float px=max(fw.x,0.01), b=0.12-length(max(abs(q)-0.38,0.0)), cv=smoothstep(0.030-px*0.8,0.030+px*0.8,b);
+        float tw=pow(0.5+0.5*sin(uT*(0.5+h.x)+h.y*40.0),14.0)*step(0.86,h.z); c+=c*tw*0.45+vec3(0.05)*tw; { vec2 d=normalize(q+1e-4); float k=dot(d,vec2(-0.45,0.89)), e=1.0-smoothstep(0.055,0.085,b); c*=1.0+e*(step(0.3,k)*0.13-step(k,-0.3)*0.11); }
+        c=mix(c*0.42,c,mix(1.0,cv,0.92)); if(el<-1.0) c=mix(c0,cA,0.3)*(c2<0.0?0.25:1.0);
+        gl_FragColor=vec4(c,1.0);
+      }` });
+  m.extensions={derivatives:true}; const s=new T.Mesh(new T.SphereGeometry(1150,32,18), m); s.name='teSky'; s.frustumCulled=false; s.renderOrder=-3; return s;
+}
+
+/* — THE PICTURES. Each is drawn big and then laid: a tile takes the mean of what is under it and goes to the nearest colour in that picture's own box of tiles, so a picture is
+     made of its few colours and no others. Alpha: 0 is gold leaf. One sheet, one texel a tile; a picture sits on a power of two so its small copies keep to themselves. — */
+const TE_SHEET=[512,256];
+const TE_PIC={ face:[0,0,64,64], swim:[128,0,64,32], name:[256,0,64,16], sun:[256,16,64,16], rose:[256,32,64,32], eye:[320,0,32,16], scroll:[320,16,16,16], vault:[320,32,32,32], pier:[352,0,32,64], fish:[384,0,64,32], rays:[384,32,32,32], moon:[0,64,64,64], gem:[416,32,16,16], ladder:[432,32,16,16] };
+let TE_AT=null;
+function teDraw(D, key, dx, pal, draw){ const [X0,Y0,w,h]=TE_PIC[key], K=8, c=document.createElement('canvas'); c.width=w*K; c.height=h*K; const g=c.getContext('2d',{willReadFrequently:true}); g.scale(K,K); g.lineCap='round'; g.lineJoin='round'; draw(g,w,h);
+  const I=g.getImageData(0,0,w*K,h*K).data, P=pal.map(([hex,gold])=>[(hex>>16)&255,(hex>>8)&255,hex&255,gold?0:255]);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let r=0,G=0,b=0; for(let j=0;j<K;j++) for(let i=0;i<K;i++){ const o=((y*K+j)*w*K+x*K+i)*4; r+=I[o]; G+=I[o+1]; b+=I[o+2]; } r/=K*K; G/=K*K; b/=K*K;
+    let bd=1e9, q=P[0]; for(const p of P){ const d=(p[0]-r)*(p[0]-r)*0.8+(p[1]-G)*(p[1]-G)*1.3+(p[2]-b)*(p[2]-b)*0.7; if(d<bd){ bd=d; q=p; } } const o=((Y0+h-1-y)*TE_SHEET[0]+X0+dx+x)*4; D[o]=q[0]; D[o+1]=q[1]; D[o+2]=q[2]; D[o+3]=q[3]; } artFreeCanvas(c); }
+const teCss=h=>'#'+('000000'+h.toString(16)).slice(-6);
+function teAtlas(){ if(TE_AT) return TE_AT; const [W,H]=TE_SHEET, D=new Uint8Array(W*H*4).fill(255), C=teCss;
+  const el=(g,x,y,rx,ry,c,rot)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); g.fill(); }, line=(g,pts,w,c)=>{ g.strokeStyle=c; g.lineWidth=w; g.beginPath(); pts.forEach((p,i)=>i?(p.length>2?g.quadraticCurveTo(p[0],p[1],p[2],p[3]):g.lineTo(p[0],p[1])):g.moveTo(p[0],p[1])); g.stroke(); }, poly=(g,pts,c)=>{ g.fillStyle=c; g.beginPath(); pts.forEach((p,i)=>i?(p.length>4?g.bezierCurveTo(...p):p.length>2?g.quadraticCurveTo(...p):g.lineTo(...p)):g.moveTo(...p)); g.closePath(); g.fill(); };
+  // — THE FACE: Tessa herself, eyes open; and on the back of the tiles, the wink —
+  { const cor=0xF0583E, crm=0xFFE9C6, pl=0x32103C, pl2=0x6A2468, sk=0xF2AE6E, sk2=0xD07A44, wh=0xFFFFFF, tq=0x18B8B4, ink=0x140A18, red=0xD81E3C, gd=0xFFC02E, pk=0xF27E6C, dt=0x0C6A86;
+    const pal=[[cor],[crm],[pl],[pl2],[sk],[sk2],[wh],[tq],[ink],[red],[gd,1],[pk],[dt]];
+    for(const wink of [0,1]) teDraw(D,'face',wink*64,pal,(g,w,h)=>{ g.fillStyle=C(cor); g.fillRect(0,0,w,h); for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; poly(g,[[32,29],[32+60*Math.cos(a-0.10),29+60*Math.sin(a-0.10)],[32+60*Math.cos(a+0.10),29+60*Math.sin(a+0.10)]],C(crm)); }
+      el(g,32,29,27.5,27.5,C(gd)); el(g,32,29,25,25,C(pk));
+      // hair, down past the shoulders in three long waves a side
+      poly(g,[[32,5],[8,4,8,30],[7,44,2,64],[62,64],[57,44,56,30],[56,4,32,5]],C(pl)); for(const s of [-1,1]) for(const [a,b] of [[20,2.0],[15.5,1.7]]) line(g,[[32+s*a*0.7,10],[32+s*(a+4),22,32+s*(a+2.5),36],[32+s*(a+1),50,32+s*(a+6),64]],b,C(pl2));
+      poly(g,[[24,50],[24,60,14,64],[50,64],[40,60,40,50]],C(sk2)); poly(g,[[26,50],[26,58,18,64],[36,64],[36,52]],C(sk));      // the neck
+      poly(g,[[17,28],[17,12,32,12],[47,12,47,28],[47,44,32,54],[17,44,17,28]],C(sk)); poly(g,[[41,16],[47,20,47,28],[47,44,32,54],[42,42,41.5,30]],C(sk2));      // the face, and its shaded side
+      poly(g,[[16,27],[15,9,32,9],[49,9,48,27],[45,17,35,15],[24,16,16,27]],C(pl)); line(g,[[16.5,19],[32,9.5,47.5,19]],2.6,C(gd)); el(g,32,13.4,2.4,2.4,C(tq));      // the fringe, the band, the stone
+      line(g,[[20,25.2],[24,22,29,24.6]],2.0,C(ink)); if(wink) line(g,[[35.4,25.6],[41,24.4,44.6,27.4]],2.0,C(ink)); else line(g,[[35,24.6],[40,22,44,25.2]],2.0,C(ink));
+      const eye=x=>{ poly(g,[[x-5.4,31.5],[x-1,26.4,x+5.4,30.6],[x+1,35.6,x-5.4,31.5]],C(tq)); poly(g,[[x-5,32],[x-0.6,27.6,x+5,31.4],[x+0.6,36.4,x-5,32]],C(wh)); el(g,x+0.2,32,2.4,2.7,C(dt)); el(g,x+0.2,32,1.4,1.7,C(ink)); line(g,[[x-5.6,31.6],[x-0.8,26.8,x+5.8,30.6]],1.7,C(ink)); };
+      eye(24.6); if(wink){ line(g,[[34.6,31.6],[39.6,35.6,45,31]],2.3,C(ink)); line(g,[[36.4,34.2],[35.2,36.2]],1.2,C(ink)); line(g,[[43.2,34],[44.6,36]],1.2,C(ink)); } else eye(39.6);
+      line(g,[[32.6,31],[33.4,38],[30.4,39.4]],1.3,C(sk2)); el(g,21.6,39.6,2.6,1.7,C(pk)); el(g,42.2,39.4,2.2,1.5,C(cor));
+      poly(g,[[25.6,45],[28.6,42.2,32,43.8],[35.4,42.2,39,wink?43.2:44.6],[34.6,50,31.6,49.4],[28,49,25.6,45]],C(red)); line(g,[[25.6,45],[32,46.4,wink?40:39,wink?42.8:44.4]],1.1,C(ink));
+      for(const x of [15,49]){ el(g,x,44,3.2,3.2,C(gd)); el(g,x,44,1.3,1.3,C(tq)); } }); }
+  // — THE SWIMMERS: one arm out, and the other over —
+  { const na=0x123C88, aq=0x1CA8BC, lt=0x8FE8E4, fo=0xFFFFFF, sk=0xF2A062, sk2=0xC8683A, red=0xE8302E, ink=0x101430, gd=0xFFC02E, pal=[[na],[aq],[lt],[fo],[sk],[sk2],[red],[ink],[gd,1]];
+    for(const f of [0,1]) teDraw(D,'swim',f*64,pal,(g,w,h)=>{ g.fillStyle=C(aq); g.fillRect(0,0,w,h); g.fillStyle=C(na); g.fillRect(0,21,w,11); g.fillStyle=C(lt); g.fillRect(0,0,w,5);
+      const wave=(y,c,a,ph,t)=>{ const P=[[-4,y]]; for(let x=-4;x<68;x+=8) P.push([x+4,y+(((x+4)/8+ph)&1?a:-a),x+8,y]); line(g,P,t,C(c)); }; wave(5.5,fo,2.6,f,1.6); wave(26,aq,2,f+1,1.4); wave(30,aq,2,f,1.2);
+      // the body, along the top of the water: legs, trunk, arms, head (he goes to the left)
+      line(g,[[44,17],[54,f?14:19],[61,f?18:15]],3.6,C(sk2)); line(g,[[43,18],[52,f?21:16],[60,f?17:21]],3.6,C(sk)); el(g,34,17,13,5.4,C(sk),0.04); el(g,42.5,17.4,5.2,4.8,C(red),0.1); line(g,[[40,13.6],[41,21]],1.4,C(fo));
+      if(f){ line(g,[[26,15.5],[20,3.5,8,10]],4.0,C(sk)); line(g,[[8,10],[4,13]],3.0,C(sk2)); line(g,[[27,20],[34,27],[40,25]],3.6,C(sk2)); }
+      else { line(g,[[26,17],[13,15.5],[3,14.5]],4.0,C(sk)); line(g,[[27,18],[33,9],[42,8]],3.4,C(sk2)); }
+      el(g,18.5,18,6.2,5.6,C(sk)); poly(g,[[12.6,16.2],[14,10.6,20,11.4],[25.4,12.4,25,19],[20,16,12.6,16.2]],C(red)); line(g,[[18,12.6],[19.4,16.4]],1.5,C(fo)); el(g,14.4,18.2,2.0,1.9,C(ink)); el(g,14.0,17.8,0.9,0.9,C(lt)); line(g,[[16,18],[24,19]],1.0,C(ink)); line(g,[[12.8,21.6],[15,22.4]],1.2,C(sk2));
+      line(g,[[2,23.4],[14,25.4],[30,23.6],[46,24.8],[62,23.6]],1.7,C(fo)); for(const [x,y] of f?[[5,17],[3,20],[62,12],[58,10]]:[[58,9],[62,12],[63,22],[2,19]]) el(g,x,y,1.4,1.4,C(fo)); }); }
+  // — her name —
+  teDraw(D,'name',0,[[0x16309A],[0xFFC02E,1],[0xFFF4D8]],(g,w,h)=>{ g.fillStyle=C(0x16309A); g.fillRect(0,0,w,h); g.fillStyle=C(0xFFF4D8); g.fillRect(0,0,w,1); g.fillRect(0,h-1,w,1); g.fillStyle=C(0xFFC02E); const y0=3, H=10, b=(x,y,W2,H2)=>g.fillRect(x,y0+y,W2,H2);
+    let x=4; b(x,0,10,3); b(x+3.5,0,3,H); x+=12; b(x,0,3,H); b(x,0,9,3); b(x,4,8,2); b(x,H-3,9,3); x+=11; for(let k=0;k<2;k++){ b(x,0,10,3); b(x,0,3,6); b(x,4,10,2); b(x+7,4,3,6); b(x,H-3,10,3); x+=12; } b(x,0,3,H); b(x+7,0,3,H); b(x,0,10,3); b(x,5,10,2); });
+  // — the rounds: across, round the ring; up, out from the middle —
+  teDraw(D,'sun',0,[[0x1A3CB4],[0xFFC02E,1],[0xFFF2D0],[0x0E1C5C],[0x3E8CEC]],(g,w,h)=>{ g.fillStyle=C(0x1A3CB4); g.fillRect(0,0,w,h); g.fillStyle=C(0xFFC02E); g.fillRect(0,h-4,w,4); g.fillStyle=C(0xFFF2D0); g.fillRect(0,h-5,w,1); g.fillStyle=C(0x0E1C5C); g.fillRect(0,h-6,w,1); for(let k=0;k<16;k++) poly(g,[[k*4,h-6],[k*4+4,h-6],[k*4+2.6,1],[k*4+1.4,1]],C(k&1?0xFFF2D0:0xFFC02E)); g.fillStyle=C(0xFFC02E); g.fillRect(0,0,w,1); });
+  teDraw(D,'rose',0,[[0xB4202E],[0xFFC02E,1],[0xFFF0D0],[0x1C1448],[0xE8583A]],(g,w,h)=>{ g.fillStyle=C(0xB4202E); g.fillRect(0,0,w,h); g.fillStyle=C(0xFFC02E); g.fillRect(0,h-5,w,5); g.fillStyle=C(0x1C1448); g.fillRect(0,h-7,w,2); for(let k=0;k<8;k++){ el(g,k*8+4,h-13,3.1,6,C(0xFFC02E)); el(g,k*8+4,h-13,1.7,4,C(0xFFF0D0)); el(g,k*8,h-22,3.0,5,C(0x1C1448)); el(g,k*8+8,h-22,3.0,5,C(0x1C1448)); el(g,k*8,h-22,1.5,3,C(0xE8583A)); el(g,k*8+8,h-22,1.5,3,C(0xE8583A)); } g.fillStyle=C(0xFFC02E); g.fillRect(0,2,w,2); g.fillStyle=C(0x1C1448); g.fillRect(0,0,w,2); });
+  teDraw(D,'eye',0,[[0x120A34],[0x28D8E8],[0x0E8E7A],[0xFFCA3A,1],[0x7A2EB0],[0xF4FFE8]],(g,w,h)=>{ const R=[[4,0x120A34],[1,0xF4FFE8],[3,0x28D8E8],[3,0x0E8E7A],[3,0xFFCA3A],[2,0x7A2EB0]]; let y=h; for(const [n,c] of R){ y-=n; g.fillStyle=C(c); g.fillRect(0,y,w,n); } for(let k=0;k<16;k++){ g.fillStyle=C(0xFFCA3A); g.fillRect(k*2,0,1,2); } });
+  // — the runners: a wave that scrolls, fish, and what the piers, the vault and the arches are faced with —
+  teDraw(D,'scroll',0,[[0x16449C],[0xFFFFFF],[0x1CB0C0]],(g,w,h)=>{ g.fillStyle=C(0x16449C); g.fillRect(0,0,w,h); g.fillStyle=C(0xFFFFFF); g.fillRect(0,0,w,2); g.fillRect(0,h-2,w,2); poly(g,[[0,h-3],[0,4,9,4],[14,4,14,8],[13,11,10,9.6],[11.4,6.4,8,6.6],[4.6,7.4,5.4,13],[16,13]],C(0x1CB0C0)); line(g,[[0.8,12],[1,4.6,9,4.6],[13.6,4.8,13.4,8],[12.6,10,10.4,9.2]],1.2,C(0xFFFFFF)); });
+  teDraw(D,'fish',0,[[0x0F6E90],[0x1CB0C0],[0xFFFFFF],[0xF0602E],[0xFFC02E,1],[0x101A40]],(g,w,h)=>{ g.fillStyle=C(0x0F6E90); g.fillRect(0,0,w,h); const wv=(y,ph)=>{ for(let x=0;x<8;x++) line(g,[[x*8,y],[x*8+4,y+((x+ph)&1?3:-3),x*8+8,y]],1.6,C(0x1CB0C0)); }; wv(4,0); wv(16,1); wv(28,0);
+    for(const [x,y,s,c] of [[14,10,1,0xF0602E],[46,22,1,0xFFC02E]]){ poly(g,[[x-10,y],[x-2,y-7,x+6,y],[x+13,y-6],[x+13,y+6],[x+6,y],[x-2,y+7,x-10,y]],C(c)); line(g,[[x-2,y-3.4],[x-2,y+3.4]],1.5,C(0xFFFFFF)); line(g,[[x+3,y-2],[x+3,y+2]],1.3,C(0xFFFFFF)); el(g,x-6,y-0.6,1.3,1.3,C(0x101A40)); } });
+  teDraw(D,'pier',0,[[0x20347A],[0xE8D8B0],[0x0A1030],[0x3C62B8]],(g,w,h)=>{ g.fillStyle=C(0x20347A); g.fillRect(0,0,w,h); g.fillStyle=C(0xE8D8B0); g.fillRect(0,2,w,2); g.fillStyle=C(0x3C62B8); g.fillRect(0,6,w,2); const a=(r,c)=>{ g.fillStyle=C(c); g.beginPath(); g.arc(16,26,r,Math.PI,0); g.lineTo(16+r,64); g.lineTo(16-r,64); g.fill(); }; a(12,0xE8D8B0); a(10,0x0A1030); });
+  teDraw(D,'vault',0,[[0xF0AC24,1],[0xFFC94A,1],[0x1A1650],[0xFFF4DC],[0xC02838]],(g,w,h)=>{ g.fillStyle=C(0xF0AC24); g.fillRect(0,0,w,h); for(let j=0;j<h;j+=2) for(let i=(j/2)%2;i<w;i+=2){ g.fillStyle=C(0xFFC94A); g.fillRect(i,j,1,1); } g.fillStyle=C(0xC02838); g.fillRect(0,0,w,2); g.fillStyle=C(0x1A1650); g.fillRect(0,2,w,1); g.fillRect(0,31,w,1);
+    const st=(x,y,r,c)=>{ g.fillStyle=C(c); g.beginPath(); for(let k=0;k<16;k++){ const a=k*Math.PI/8, q=k&1?r*0.55:r; g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } g.fill(); }; for(const [x,y] of [[8,17],[24,17]]){ el(g,x,y,6.6,6.6,C(0x1A1650)); st(x,y,5,0xFFF4DC); el(g,x,y,1.4,1.4,C(0xC02838)); } });
+  teDraw(D,'rays',0,[[0xF0583E],[0xFFE9C6],[0xFFC02E,1]],(g,w,h)=>{ g.fillStyle=C(0xF0583E); g.fillRect(0,0,w,h); for(let k=0;k<8;k++) poly(g,[[k*4,h],[k*4+2,h],[k*4+2,0],[k*4,0]],C(0xFFE9C6)); g.fillStyle=C(0xFFC02E); g.fillRect(0,0,w,2); g.fillRect(0,h-2,w,2); });
+  teDraw(D,'gem',0,[[0x122A8C],[0xFFC02E,1],[0xFFF4D8],[0x3E8CEC]],(g,w,h)=>{ g.fillStyle=C(0x122A8C); g.fillRect(0,0,w,h); g.fillStyle=C(0xFFC02E); g.fillRect(0,0,w,2); g.fillRect(0,h-2,w,2); poly(g,[[8,3],[13,8],[8,13],[3,8]],C(0xFFF4D8)); poly(g,[[8,5.4],[10.6,8],[8,10.6],[5.4,8]],C(0x3E8CEC)); for(const x of [0,16]) poly(g,[[x,5],[x+3,8],[x,11],[x-3,8]],C(0xFFC02E)); });
+  teDraw(D,'ladder',0,[[0x10143C],[0xF0F4FF],[0x8C9CD0]],(g,w,h)=>{ g.fillStyle=C(0x10143C); g.fillRect(0,0,w,h); g.fillStyle=C(0xF0F4FF); g.fillRect(0,1,w,2); g.fillRect(0,h-3,w,2); for(let k=0;k<4;k++) poly(g,[[k*4,4],[k*4+4,4],[k*4+2,12]],C(k&1?0x8C9CD0:0xF0F4FF)); });
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.wrapS=t.wrapT=T.ClampToEdgeWrapping; t.needsUpdate=true; return TE_AT=t; }
+
+/* — SKINS. How a surface is tiled: teS.<cut>(...). t: the size of a tile in the world, or [across, up]. — */
+const teC4=(C,k)=>teHex(C==null?0xFFF0D0:C).concat(k==null?0:k);
+const teS={ star:(A,B,C,t,o)=>Object.assign({m:TE_CUT.star,A,B,r:teC4(C),t},o), scale:(A,B,C,t,o)=>Object.assign({m:TE_CUT.scale,A,B,r:teC4(C),t},o), plain:(A,B,k,C,t,o)=>Object.assign({m:TE_CUT.plain,A,B,r:teC4(C,k),t},o), broken:(A,B,C,t,o)=>Object.assign({m:TE_CUT.broken,A,B,r:teC4(C),t},o),
+  zig:(A,B,C,t,o)=>Object.assign({m:TE_CUT.zig,A,B,r:teC4(C),t},o), loz:(A,B,C,t,o)=>Object.assign({m:TE_CUT.loz,A,B,r:teC4(C),t},o), glow:(A,t)=>({m:TE_CUT.glow,A,B:A,r:teC4(A),t}), gold:(t,A)=>({m:TE_CUT.plain,A:A||0xFFB52A,B:0xFFD35E,r:teC4(0xE8901A,0.3),t,g:1}), pic:(k,t,o)=>Object.assign({m:TE_CUT.pic,A:0xffffff,B:0xffffff,r:TE_PIC[k],t},o), two:(k,t,which)=>({m:TE_CUT.two,A:0xffffff,B:0xffffff,r:TE_PIC[k],t,g:which}) };
+
+/* — THE BUILDER. Everything is a grid of points with a skin (teGrid), in buckets by where it stands, each one draw. — */
+const teBag=()=>({m:new Map(), one:false});
+function teBk(B,x,z){ const k=B.one?0:Math.floor((x+3400)/900)*64+Math.floor((z+3400)/900); let b=B.m.get(k); if(!b){ b={P:[],N:[],U:[],R:[],A:[],C:[],K:[],I:[]}; B.m.set(k,b); } return b; }
+/* P(i,j) -> [x,y,z] over nu by nv cells, u to the right and v up as it is looked at. o: U, V (functions of i and j, in tiles; else measured, to whole tiles), wrap (closed round u), ao (a number, or a
+   function of j/nv), nu/nv as given */
+function teGrid(B, nu, nv, P, S, o){ o=o||{}; const Q=[], w=nu+1; for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++) Q.push(P(i,j)); const m=Q[(nv>>1)*w+(nu>>1)], b=teBk(B,o.at?o.at[0]:m[0],o.at?o.at[1]:m[2]), n0=b.P.length/3, tu=Array.isArray(S.t)?S.t[0]:S.t, tv=Array.isArray(S.t)?S.t[1]:S.t;
+  const L=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]); let U=o.U, V=o.V;
+  if(!U){ const jm=o.jm==null?nv>>1:o.jm, c=[0]; for(let i=1;i<=nu;i++) c.push(c[i-1]+L(Q[jm*w+i],Q[jm*w+i-1])); const n=Math.max(1,Math.round(c[nu]/tu)), k=c[nu]>0?n/c[nu]:0; U=i=>c[i]*k; }
+  if(!V){ const im=nu>>1, c=[0]; for(let j=1;j<=nv;j++) c.push(c[j-1]+L(Q[j*w+im],Q[(j-1)*w+im])); const n=Math.max(1,Math.round(c[nv]/tv)), k=c[nv]>0?n/c[nv]:0; V=(i,j)=>c[j]*k; }
+  const A=teHex(S.A).map(v=>Math.round(v*255)), C=teHex(S.B).map(v=>Math.round(v*255)), ao=o.ao, r=S.r;
+  for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const p=Q[j*w+i], i0=o.wrap?(i+nu-1)%nu:Math.max(0,i-1), i1=o.wrap?(i+1)%nu:Math.min(nu,i+1), j0=Math.max(0,j-1), j1=Math.min(nv,j+1); let a=Q[j*w+i0], c=Q[j*w+i1], e=Q[j0*w+i], f=Q[j1*w+i];
+    if(L(a,c)<1e-4){ const jj=j===0?1:nv-1; a=Q[jj*w+i0]; c=Q[jj*w+i1]; } const ux=c[0]-a[0], uy=c[1]-a[1], uz=c[2]-a[2], vx=f[0]-e[0], vy=f[1]-e[1], vz=f[2]-e[2]; let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx; const l=Math.hypot(nx,ny,nz)||1;
+    b.P.push(p[0],p[1],p[2]); b.N.push(nx/l,ny/l,nz/l); b.U.push(U(i,j),V(i,j)); b.R.push(r[0],r[1],r[2],r[3]); b.A.push(A[0],A[1],A[2]); b.C.push(C[0],C[1],C[2]); b.K.push(S.m,S.g||0,0,ao==null?1:typeof ao==='function'?ao(j/nv,i/nu):ao); }
+  for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){ const a=n0+j*w+i, c=a+1, d=a+w, e=d+1; b.I.push(a,c,d, c,e,d); } }
+/* a flat rectangle: p its lower left corner, R along it (as seen), Uu up, w, h. */
+function teQuad(B, p, R, Uu, w, h, S, o){ teGrid(B,1,1,(i,j)=>[p[0]+R[0]*w*i+Uu[0]*h*j, p[1]+R[1]*w*i+Uu[1]*h*j, p[2]+R[2]*w*i+Uu[2]*h*j],S,o); }
+const TE_UP=[0,1,0];
+// bands up a face: [[y0,y1,skin],...]; a box on the ground: c its middle [x,z], f the way it faces [fx,fz], w across, d deep
+function teBox(B, c, f, w, d, y0, bands, top){ const R=[f[1],-f[0]], S=[[f,R,w,d],[R,[-f[0],-f[1]],d,w],[[-f[0],-f[1]],[-R[0],-R[1]],w,d],[[-R[0],-R[1]],f,d,w]];   // (R: to the right of whoever faces it)
+  let yt=y0; for(const [n,r,W,D] of S) for(const [a,b,s] of bands){ if(!s) continue; yt=Math.max(yt,b); teQuad(B,[c[0]+n[0]*D/2-r[0]*W/2,a,c[1]+n[1]*D/2-r[1]*W/2],[r[0],0,r[1]],TE_UP,W,b-a,s,{at:c,ao:v=>a<=y0+1?0.35+0.65*v:1}); }
+  if(top) teQuad(B,[c[0]-R[0]*w/2+f[0]*d/2,yt,c[1]-R[1]*w/2+f[1]*d/2],[R[0],0,R[1]],[-f[0],0,-f[1]],w,d,top,{at:c}); return yt; }
+/* turned on a wheel: prof [[r,y],...] from the foot up */
+function teLathe(B, x, z, prof, S, M, o){ M=M||14; o=o||{}; const tu=Array.isArray(S.t)?S.t[0]:S.t, rm=Math.max(...prof.map(p=>p[0])), n=o.n||Math.max(3,Math.round(Math.PI*2*rm/tu/(S.m===5?2:1))*(S.m===5?2:1));
+  teGrid(B,M,prof.length-1,(i,j)=>{ const a=-i/M*Math.PI*2+(o.rot||0); return [x+Math.cos(a)*prof[j][0],prof[j][1],z+Math.sin(a)*prof[j][0]]; },S,Object.assign({U:i=>i/M*n,wrap:true,at:[x,z]},o)); }
+const teDomeP=(r,y,h,n)=>{ const L=[]; n=n||6; for(let k=0;k<=n;k++){ const a=k/n*Math.PI/2; L.push([Math.max(0.01,r*Math.cos(a)),y+h*Math.sin(a)]); } return L; };
+const teBulbP=(r,y,h)=>[[0.80,0],[0.96,0.10],[1.0,0.22],[0.95,0.36],[0.78,0.50],[0.52,0.64],[0.28,0.77],[0.12,0.90],[0.01,1]].map(([a,b])=>[r*a,y+h*b]);
+const teBallP=(r,y,k)=>{ const L=[]; for(let q=0;q<=7;q++){ const a=-Math.PI/2+q/7*Math.PI; L.push([Math.max(0.01,r*Math.cos(a)),y+r*(k||1)*Math.sin(a)]); } return L; };
+function teFinial(B,x,z,y,s){ teLathe(B,x,z,[[s*0.22,y-s*0.5],[s*0.22,y+s*0.4],[s*0.62,y+s*0.9],[s*0.62,y+s*1.3],[s*0.16,y+s*1.8],[s*0.3,y+s*2.2],[0.01,y+s*3.6]],teS.gold(s*0.5),6); }
+/* a round, standing: c its middle, R to the right as it is seen, U2 up; r0..r1, turned from a0 to a1 (0 to the right, against the clock) */
+function teRound(B, c, R, U2, r0, r1, S, o){ o=o||{}; const n=o.n||24, k=o.k||2, a0=o.a0||0, a1=o.a1==null?Math.PI*2:o.a1, pw=S.r, m=S.m===0||S.m===7, nu=m?pw[2]*(o.turns||1)*(a1-a0)/(Math.PI*2):o.tu||Math.max(3,Math.round((a1-a0)*r1/(Array.isArray(S.t)?S.t[0]:S.t))), nv=m?pw[3]:o.tv||Math.max(1,Math.round((r1-r0)/(Array.isArray(S.t)?S.t[1]:S.t)));
+  teGrid(B,n,k,(i,j)=>{ const a=a1+(a0-a1)*i/n, r=r0+(r1-r0)*j/k, x=Math.cos(a)*r, y=Math.sin(a)*r; return [c[0]+R[0]*x+U2[0]*y, c[1]+R[1]*x+U2[1]*y, c[2]+R[2]*x+U2[2]*y]; },S,{U:i=>i/n*nu,V:(i,j)=>j/k*nv,ao:o.ao,at:[c[0],c[2]],wrap:a1-a0>6.28}); }
+/* a tube along points: r(t), S round it (or [S, S2, where]: a back and a belly, the belly taking the share `where` of the way round, below), K sides, sq how flat */
+function teTube(B, pts, r, S, K, o){ o=o||{}; const n=pts.length-1, up=o.up||TE_V(0,1,0), F=[], t=TE_V(0,0,0); for(let k=0;k<=n;k++){ const a=pts[Math.max(0,k-1)], b=pts[Math.min(n,k+1)]; t.subVectors(b,a).normalize(); const s=TE_V(0,0,0).crossVectors(t,up); if(s.lengthSq()<1e-5) s.set(1,0,0); s.normalize(); F.push([s,TE_V(0,0,0).crossVectors(s,t).normalize()]); }
+  const P=(k,h)=>{ const p=pts[k], R=Math.max(0.02,r(k/n)), x=Math.cos(h)*R, y=Math.sin(h)*R*(o.sq||1), [s,u]=F[k]; return [p.x+s.x*x+u.x*y, p.y+s.y*x+u.y*y, p.z+s.z*x+u.z*y]; }, at=o.at||[pts[n>>1].x,pts[n>>1].z];
+  const part=(S1,h0,h1,k)=>teGrid(B,n,k,(i,j)=>P(i,h0+(h1-h0)*j/k),S1,{at,wrap:false,jm:k>>1,ao:o.ao}); if(Array.isArray(S)){ const w=S[2]*Math.PI; part(S[0],-Math.PI/2+w,Math.PI*1.5-w,K); part(S[1],-Math.PI/2-w,-Math.PI/2+w,Math.max(3,K>>1)); } else part(S,-Math.PI/2,Math.PI*1.5,K); }
+
+/* — ON THE LAP. A point beside the road at sample i: o out of the lap (right as you drive), negative: into it. f the way the road runs, r to its right, up its bank. — */
+function teAt(i,o){ const N=STEPS, i0=Math.floor(i), a=SAMP[((i0%N)+N)%N], b=SAMP[(((i0+1)%N)+N)%N], t=i-i0, k=-innerSign*(o||0), L=(p,q)=>p+(q-p)*t, nx=L(a.n.x,b.n.x), nz=L(a.n.z,b.n.z), bk=Math.sin(L(a.bank||0,b.bank||0)), tx=L(a.t.x,b.t.x), tz=L(a.t.z,b.t.z), l=Math.hypot(tx,tz)||1, y=L(a.p.y,b.p.y);
+  return {x:L(a.p.x,b.p.x)+nx*k, z:L(a.p.z,b.p.z)+nz*k, y, ry:y+bk*k, f:[tx/l,tz/l], r:[-innerSign*nx,-innerSign*nz]}; }
+const TE_OUT=HW*1.28, TE_IN=HW*2.2;
+/* a wall along the road from sample i0 to i1, o its offset (a number, or a function of i): bands of skins by height over the road (y a number or a function of i; null: down to the sea) */
+function teWall(B, i0, i1, o, bands, q){ q=q||{}; const st=q.step||2, n=Math.max(1,Math.round((i1-i0)/st)), O=typeof o==='function'?o:()=>o, out=O(i0)>0, I=k=>out?i1-(i1-i0)*k/n:i0+(i1-i0)*k/n, Y=(y,i,p)=>y==null?TE_SEA:p.y+(typeof y==='function'?y(i):y), A=[]; for(let k=0;k<=n;k++) A.push(teAt(I(k),O(I(k))));
+  for(const [a,b,s] of bands) teGrid(B,n,1,(k,j)=>{ const p=A[k], y0=Y(a,I(k),p), y1=Y(b,I(k),p); return [p.x,j?Math.max(y0,y1):y0,p.z]; },s,{ao:a==null?(v=>0.2+0.8*v):q.ao});
+  if(q.cap){ const [y,d,s]=q.cap, sg=out?1:-1; teGrid(B,n,1,(k,j)=>{ const p=A[k], w=j*d*sg; return [p.x+p.r[0]*w,Y(y,I(k),p),p.z+p.r[1]*w]; },s); teGrid(B,n,1,(k,j)=>{ const p=A[k], w=d*sg; return [p.x+p.r[0]*w,Y(j?y:-20,I(k),p),p.z+p.r[1]*w]; },s,{ao:0.6}); }
+  // a crest of half rounds along the top
+  if(q.crest){ const [y,r,s,s2]=q.crest; let L=0, last=null; for(let k=0;k<=n*4;k++){ const i=out?i1-(i1-i0)*k/(n*4):i0+(i1-i0)*k/(n*4), p=teAt(i,O(i)); if(last) L+=Math.hypot(p.x-last.x,p.z-last.z); last=p; if(L>=r*2 || k===0){ if(k) L-=r*2; const R=out?[-p.f[0],0,-p.f[1]]:[p.f[0],0,p.f[1]], c=[p.x,Y(y,i,p),p.z]; teRound(B,c,R,TE_UP,r*0.02,r*0.94,s,{a0:0,a1:Math.PI,n:8,k:1}); if(s2) teRound(B,[c[0]-(out?1:-1)*p.r[0]*0.6,c[1],c[2]-(out?1:-1)*p.r[1]*0.6],R,TE_UP,r*0.02,r*0.5,s2,{a0:0,a1:Math.PI,n:6,k:1}); } } } }
+/* an arch over the road at sample i: feet at o0 (right) and o1 (left), sprung at height sp over the road, rising ri, its face bw wide and d deep. face, soffit, leg: skins. hs: how far past the half round its feet
+   come in (a horseshoe), in degrees */
+function teArch(B, i, o0, o1, sp, ri, bw, d, face, soffit, leg, q){ q=q||{}; const A=teAt(i,0), c=(o0+o1)/2, a=(o0-o1)/2, hs=(q.hs||0)*Math.PI/180, n=q.n||22, ph=k=>Math.PI+hs-(Math.PI+2*hs)*k/n, Rr=A.r, F=A.f, y=A.y+sp+Math.sin(hs)*ri, at=[A.x,A.z];
+  const P=(h,w,z)=>{ const x=c+(a+w)*Math.cos(h)/(hs?Math.cos(hs):1)*(hs?1:1); return [A.x+Rr[0]*x+F[0]*z, y+(ri+w)*Math.sin(h), A.z+Rr[1]*x+F[1]*z]; };
+  const m=face.m===0, U=m?(i2=>i2/n*face.r[2]*(q.turns||1)):null, V=m?((i2,j)=>j*face.r[3]):null, full=(Math.PI*(a+bw/2));
+  teGrid(B,n,1,(k,j)=>P(ph(k),j*bw,-d/2),face,{U,V,at,jm:1}); teGrid(B,n,1,(k,j)=>P(ph(n-k),j*bw,d/2),face,{U,V,at,jm:1}); teGrid(B,n,1,(k,j)=>P(ph(k),0,d/2-d*j),soffit,{at,ao:0.75}); teGrid(B,n,1,(k,j)=>P(ph(k),bw,-d/2+d*j),soffit,{at});
+  if(leg) for(const s of [1,-1]){ const p=P(s>0?-hs:Math.PI+hs,bw/2,0), q2=P(s>0?-hs:Math.PI+hs,0,0), w=bw; teBox(B,[p[0],p[2]],[-F[0],-F[1]],w,d+(q.leg||0),TE_SEA,[[TE_SEA,p[1]+0.2,leg]],leg); } }
+/* a column: foot, shaft, a head that opens */
+function teColumn(B, x, z, y0, y1, r, shaft, head, M){ const h=y1-y0; teLathe(B,x,z,[[r*1.55,y0],[r*1.55,y0+r*1.0],[r*1.05,y0+r*1.8]],head,M||10); teLathe(B,x,z,[[r,y0+r*1.8],[r*1.04,y0+h*0.45],[r*0.86,y1-r*2.4]],shaft,M||10); teLathe(B,x,z,[[r*0.9,y1-r*2.4],[r*1.05,y1-r*1.6],[r*1.75,y1-r*0.5],[r*1.8,y1]],head,M||10); }
+/* a tree: a stem and a ball of tiles */
+function teTree(B, x, z, y0, h, r, S, stem){ teLathe(B,x,z,[[r*0.16,y0],[r*0.12,y0+h-r*0.7]],stem,6); teLathe(B,x,z,teBallP(r,y0+h,1.06),S,12); }
+/* a door: an arch of dark or light set on a wall. c its foot's middle, R to the right as seen, N2 out of the wall */
+function teDoor(B, c, R, N2, w, h, S, rim){ const r=w/2, y=c[1]+h-r, p=[c[0]+N2[0]*0.5,c[1],c[2]+N2[2]*0.5]; teRound(B,[p[0],y,p[2]],R,TE_UP,0.02,r,S,{a0:0,a1:Math.PI,n:10,k:2}); if(h>r) teQuad(B,[p[0]-R[0]*r,p[1],p[2]-R[2]*r],R,TE_UP,w,h-r,S); if(rim){ const e=Math.max(1.6,w*0.16); teRound(B,[p[0]+N2[0]*0.4,y,p[2]+N2[2]*0.4],R,TE_UP,r,r+e,rim,{a0:0,a1:Math.PI,n:12,k:1}); for(const s of [-1,1]) teQuad(B,[p[0]+N2[0]*0.4+R[0]*(s*(r+e/2)-e/2),p[1],p[2]+N2[2]*0.4+R[2]*(s*(r+e/2)-e/2)],R,TE_UP,e,h-r,rim); } }
+// how far round the lap a point stands (off a coarse map, made once a build)
+function teNear(){ const M=new Map(), q=40; return (x,z)=>{ const k=Math.floor(x/q)*8192+Math.floor(z/q); let v=M.get(k); if(v!=null) return v; const X=(Math.floor(x/q)+0.5)*q, Z=(Math.floor(z/q)+0.5)*q; let bd=1e18, bi=0; for(let i=0;i<STEPS;i+=4){ const p=SAMP[i].p, d=(p.x-X)*(p.x-X)+(p.z-Z)*(p.z-Z); if(d<bd){ bd=d; bi=i; } } v=bi/STEPS; M.set(k,v); return v; }; }
+function teFlush(B, mat, name, near, G){ let n=0; for(const [k,b] of B.m){ if(!b.I.length) continue; if(near) for(let i=0;i<b.P.length/3;i++) b.K[i*4+2]=near(b.P[i*3],b.P[i*3+2]);
+    const g=new T.BufferGeometry(); for(const [a,v,s] of [['position',b.P,3],['normal',b.N,3],['uv',b.U,2],['aR',b.R,4],['aK',b.K,4]]) g.setAttribute(a,new T.Float32BufferAttribute(v,s)); g.setAttribute('aA',new T.BufferAttribute(new Uint8Array(b.A),3,true)); g.setAttribute('aB',new T.BufferAttribute(new Uint8Array(b.C),3,true));
+    g.setIndex(b.I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name=name+'_'+k; G.add(m); n+=b.I.length/3; } return n; }
+
+/* — THE CITY, chapter by chapter. — */
+function teHourAt(u){ u=((u%1)+1)%1; const L=TE_HOURS, n=L.length; if(u>=L[0].from+1) u-=1; for(let k=0;k<n;k++){ const h=L[k], m=L[(k+1)%n], nx=m.from+(k===n-1?1:0); if(u>=h.from && u<=h.to) return [k,k,0]; if(u>h.to && u<nx) return [k,(k+1)%n,(u-h.to)/(nx-h.to)]; } return [0,0,0]; }
+const teMixH=(u,f)=>{ const [a,b,t]=teHourAt(u), A=teHex(f(TE_HOURS[a])), Z=teHex(f(TE_HOURS[b])); return A.map((v,i)=>v+(Z[i]-v)*t); };
+const TE_TUN=[212,278], teIn=i=>i>=TE_TUN[0]&&i<=TE_TUN[1];      // (the hall stands inside both ends of the physics' tunnel)
+const TE_WHALE=398, TE_FACE={x:-606,z:-92};
+/* the ground: the road's own tiles, the verge, the bench at the edge of it, the wall the road stands on, down to the sea */
+function teGround(B, BG){ const N=STEPS, D=[0]; for(let i=0;i<N;i++) D.push(D[i]+SAMP[i].p.distanceTo(SAMP[(i+1)%N].p)); const kd=42*Math.round(D[N]/42)/D[N], cb=Math.cos;
+  const road=trackGroup.getObjectByName('road'); if(road){ const g=road.geometry, P=g.attributes.position, n=P.count, U=new Float32Array(n*2), R=new Float32Array(n*4), K=new Float32Array(n*4), A=new Uint8Array(n*3), C=new Uint8Array(n*3);
+    for(let v=0;v<n;v++){ const i=v>>1, s=SAMP[i%N], o=-innerSign*((P.getX(v)-s.p.x)*s.n.x+(P.getZ(v)-s.p.z)*s.n.z); U[v*2]=Math.sign(o)*HW; U[v*2+1]=D[Math.min(N,i)]*kd; K.set([TE_CUT.road,0,i/N,1],v*4); const a=teMixH(i/N,h=>h.road), c=teMixH(i/N,h=>h.line); for(let q=0;q<3;q++){ A[v*3+q]=a[q]*255; C[v*3+q]=c[q]*255; } }
+    g.setAttribute('uv',new T.BufferAttribute(U,2)); g.setAttribute('aR',new T.BufferAttribute(R,4)); g.setAttribute('aK',new T.BufferAttribute(K,4)); g.setAttribute('aA',new T.BufferAttribute(A,3,true)); g.setAttribute('aB',new T.BufferAttribute(C,3,true)); if(!g.attributes.normal) g.computeVertexNormals(); }
+  const lay=(i,o,y)=>{ const s=SAMP[i%N], k=-innerSign*o/cb(s.bank||0); return [s.p.x+s.bn.x*k, s.p.y+s.bn.y*k+(y||0), s.p.z+s.bn.z*k]; };
+  const vs={m:TE_CUT.verge,A:0xffffff,B:0xffffff,r:[0,0,0,0],t:8.4};
+  for(const [a,b] of [[0,60],[60,130],[130,212],[212,278],[278,350],[350,420],[420,490],[490,560],[560,630],[630,700]]){ const L=teIn(a+1)?TE_OUT+3:TE_IN+4;
+    for(const [o0,o1] of [[-L,-HW],[HW,TE_OUT+4]]){ const b0=teBk(BG,SAMP[(a+b)>>1].p.x,SAMP[(a+b)>>1].p.z), n0=b0.P.length/3; teGrid(BG,b-a,1,(i,j)=>lay(a+i,j?o1:o0,0.05),vs,{U:(i,j)=>j?o1:o0,V:i=>D[a+i]*kd,at:[SAMP[(a+b)>>1].p.x,SAMP[(a+b)>>1].p.z]});
+      for(let v=n0;v<b0.P.length/3;v++){ const i=a+(v-n0)%(b-a+1), c=teMixH(i/N,h=>h.verge); b0.K[v*4+2]=i/N; for(let q=0;q<3;q++) b0.A[v*3+q]=Math.round(c[q]*255); } } }
+  // the benches: broken tiles over one long rounded back that rises and falls; under them the wall down to the water
+  const prof=[[0,-1.2],[0.2,3.2],[1.5,5.0],[3.6,5.2],[5.0,3.6],[5.4,-1.4]], pier={m:0,A:0xffffff,B:0xffffff,r:TE_PIC.pier,t:2.3};
+  for(let k=0;k<TE_HOURS.length;k++){ const H=TE_HOURS[k], p=TE_HOURS[(k+TE_HOURS.length-1)%TE_HOURS.length], q=TE_HOURS[(k+1)%TE_HOURS.length], ev=v=>Math.round(v*N/2)*2, a=ev((H.from+p.to-(k?0:1))/2), b=ev((H.to+q.from+(k===7?1:0))/2), S=teS.broken(H.bench[0],H.bench[1],H.bench[2],4.2);
+    for(const sd of [1,-1]) for(let i0=a;i0<b;i0+=40){ const i1=Math.min(b,i0+40); let r0=i0, r1=i1; if(H.k==='hall' || (i0<TE_TUN[1] && i1>TE_TUN[0])){ if(teIn(i0)&&teIn(i1)) continue; if(i0<TE_TUN[0]) r1=Math.min(i1,TE_TUN[0]); else if(i1>TE_TUN[1]) r0=Math.max(i0,TE_TUN[1]); }
+      const n=(r1-r0)/2, lim=(sd>0?TE_OUT:TE_IN)+1.3, W=i=>((i%N)+N)%N, hh=i=>0.94+0.34*Math.sin(i*Math.PI/25+sd); if(n<1) continue; const nn=Math.floor(n), md=SAMP[W(r0+nn)].p;
+      teGrid(B,nn,5,(i,j)=>{ const ii=W(r0+i*2), P=prof[j]; return lay(ii,sd*(lim+P[0]),P[1]*(P[1]>0?hh(ii):1)); },S,{at:[md.x,md.z],ao:v=>v<0.15?0.4:1});
+      teGrid(B,nn,1,(i,j)=>{ const c=lay(W(r0+i*2),sd*(lim+5.2),-1); return [c[0],j?c[1]:Math.min(TE_SEA,c[1]-2),c[2]]; },pier,{at:[md.x,md.z],U:i=>{ const ii=r0+i*2; return (D[W(ii)]+(ii<0?-D[N]:ii>=N?D[N]:0))*kd/2.3; },V:(i,j)=>j?64:64-(lay(W(r0+i*2),sd*(lim+5.2),-1)[1]-TE_SEA)/2.3,ao:v=>0.45+0.55*v}); } } }
+/* a house on the street: w across the way it faces, d deep, from the water to h over the road. K: its colours. what: 0 a flat roof and a crest, 1 a dome, 2 a bulb, 3 a tower */
+function teHouse(B, i, o, w, d, h, K, what, q){ q=q||{}; const p=teAt(i,o), sg=o>0?1:-1, f=[-sg*p.r[0],-sg*p.r[1]], R=[f[1],0,-f[0]], c=[p.x,p.z], y=p.y, F=[p.x+f[0]*d/2,0,p.z+f[1]*d/2]; const top=teBox(B,c,f,w,d,TE_SEA,[[TE_SEA,y+11,K.dado],[y+11,y+h,K.wall],[y+h,y+h+5,K.band]],K.band);
+  const at=(x,yy,z)=>[F[0]+R[0]*x+f[0]*(z||0),yy,F[2]+R[2]*x+f[1]*(z||0)], NN=[f[0],0,f[1]];
+  if(q.doors!==0){ const n=q.doors||2, dw=Math.min(19,w/n*0.56); for(let k=0;k<n;k++) teDoor(B,at((k-(n-1)/2)*w/n,p.ry-3,0),R,NN,dw,Math.min(h*0.62,34+3*Math.sin(i+k)),K.door,K.band); }
+  if(h>62) for(let k=0;k<3;k++) teDoor(B,at((k-1)*w/3.2,y+h-22,0),R,NN,7,13,K.lamp,K.band);
+  if(what===0) for(let k=0,n=Math.max(2,Math.round(w/13));k<n;k++) teRound(B,at((k-(n-1)/2)*w/n,top,-1),R,TE_UP,0.1,w/n*0.47,K.roof,{a0:0,a1:Math.PI,n:8,k:1});
+  else { const r=Math.min(w,d)*(what===3?0.30:0.44); if(what===3){ teLathe(B,c[0],c[1],[[r,top],[r,top+h*0.45]],K.wall,12); teLathe(B,c[0],c[1],teBulbP(r*1.25,top+h*0.45,r*2.5),K.roof,12); teFinial(B,c[0],c[1],top+h*0.45+r*2.45,r*0.32); }
+    else { teLathe(B,c[0],c[1],[[r,top],[r,top+6]],K.band,14); if(what===1){ teLathe(B,c[0],c[1],teDomeP(r,top+6,r*0.96),K.roof,16); teFinial(B,c[0],c[1],top+6+r*0.95,r*0.2); } else { teLathe(B,c[0],c[1],teBulbP(r*1.08,top+6,r*2.0),K.roof,14); teFinial(B,c[0],c[1],top+4+r*2.0,r*0.2); } } } }
+// the colours a building of an hour is dressed in, a few ways each
+function teDressing(k){ const s=teS, G=s.gold(6); const D={
+  sun:[{dado:s.plain(0x16307C,0x1C3C98,0.3,0x2A54C0,9),wall:s.star(0x2452CC,0xF6ECD4,0xFFBE34,15),band:G,roof:s.scale(0x2048C0,0xFFBE34,0xF8F0DC,9),door:s.plain(0x0B1640,0x101E54,0.3,0x16286C,5),lamp:s.glow(0xFFC860,3)},
+       {dado:s.plain(0x16307C,0x1C3C98,0.3,0x2A54C0,9),wall:s.plain(0xF4E8CC,0xFFF6E2,0.4,0xFFC23A,8),band:s.loz(0x2048B8,0xFFC03A,0xF8F0DC,9),roof:G,door:s.plain(0x12286C,0x1A3890,0.3,0xFFBE34,5),lamp:s.glow(0xFFC860,3)}],
+  bazaar:[{dado:s.plain(0x0E4A44,0x125C50,0.35,0x1A705E,9),wall:s.star(0x16946A,0xF6E2BC,0xDC6A30,16),band:s.loz(0xD8682E,0xF6E2BC,0x0E5A4A,8),roof:s.scale(0xE07A3C,0xB84A20,0xFFC890,9),door:s.plain(0x06302E,0x0A403A,0.3,0x0E5048,5),lamp:s.glow(0xFFB860,3)},
+       {dado:s.plain(0x7C3418,0x8E401E,0.35,0xA64E26,9),wall:s.zig(0xE8803E,0xF8DCB0,0xB84C22,11),band:s.plain(0x128060,0x18987A,0.4,0xF6E2BC,7),roof:s.scale(0x18A078,0x0C6250,0xF6E2BC,9),door:s.plain(0x3C140A,0x4C1C0E,0.3,0x6A2A14,5),lamp:s.glow(0xFFD080,3)},
+       {dado:s.plain(0x0E4A44,0x125C50,0.35,0x1A705E,9),wall:s.plain(0xF4DEB4,0xFBEBCB,0.4,0xE07A3C,9),band:s.loz(0x149068,0xE07A3C,0xF8E8C8,8),roof:s.scale(0xE07A3C,0xF6E2BC,0x9A3C1A,9),door:s.plain(0x0A5A48,0x0E6C56,0.4,0xE07A3C,5),lamp:s.glow(0xFFB860,3)}],
+  baths:[{dado:s.plain(0x0E5478,0x14658C,0.35,0x1C7CA4,9),wall:s.plain(0xF2F6EE,0xFFFFFF,0.4,0x9CE8E4,9),band:s.zig(0x18A0B8,0xFFFFFF,0x1C4C9C,7),roof:s.scale(0x1CB0C0,0xFFFFFF,0x1C5CA4,10),door:s.plain(0x0A3C64,0x0E4C78,0.4,0x18A0B8,5),lamp:s.glow(0xA0F4F0,3)},
+       {dado:s.plain(0x0E5478,0x14658C,0.35,0x1C7CA4,9),wall:s.star(0x1CA6BC,0xF8F6EA,0x1C4C9C,15),band:s.plain(0xFFFFFF,0xF2F6EE,0.4,0x9CE8E4,7),roof:s.scale(0xF4F8F4,0x1CB0C0,0x7CD8DC,10),door:s.plain(0x0A3C64,0x0E4C78,0.4,0x18A0B8,5),lamp:s.glow(0xA0F4F0,3)}],
+  hall:[{dado:s.plain(0x5A1424,0x701A2C,0.35,0x8A2434,9),wall:s.star(0xB4242E,0x241650,0xFFBE34,17),band:G,roof:G,door:s.plain(0x1A1040,0x241650,0.3,0xFFBE34,5),lamp:s.glow(0xFFB040,3)}],
+  face:[{dado:s.plain(0x7A2A54,0x8C3462,0.35,0xA84474,9),wall:s.scale(0xF26850,0xFFE8CA,0xFFB48C,13),band:s.plain(0xFFF0DA,0xFFE2C0,0.4,0xF26850,7),roof:s.scale(0xFFE8CA,0xF26850,0xA8305C,9),door:s.plain(0x4C1840,0x5E2050,0.3,0x7A2A5C,5),lamp:s.glow(0xFFD0A0,3)},
+       {dado:s.plain(0x7A2A54,0x8C3462,0.35,0xA84474,9),wall:s.zig(0xFFE8CA,0xF26850,0xFFC4A0,12),band:s.loz(0x8A2C60,0xFFE8CA,0xF26850,8),roof:s.scale(0xE8503E,0xFFC4A0,0x8A2C60,9),door:s.plain(0x4C1840,0x5E2050,0.3,0x7A2A5C,5),lamp:s.glow(0xFFD0A0,3)}],
+  whale:[{dado:s.plain(0x1C2C84,0x243898,0.35,0x3048B4,9),wall:s.plain(0xFFF4DC,0xFFFFFF,0.4,0xFFC23A,9),band:s.zig(0x2840B8,0xFFFFFF,0xF0962A,7),roof:s.scale(0x2A48CC,0x182C88,0xFFFFFF,9),door:s.plain(0x141E60,0x1C2A7C,0.3,0x2840B8,5),lamp:s.glow(0xFFD060,3)},
+       {dado:s.plain(0x1C2C84,0x243898,0.35,0x3048B4,9),wall:s.star(0xF0962A,0xFFF4DC,0x2840B8,15),band:s.plain(0x2840B8,0x3450D0,0.4,0xFFFFFF,7),roof:s.scale(0xF6A82E,0xFFF4DC,0xD86418,9),door:s.plain(0x141E60,0x1C2A7C,0.3,0x2840B8,5),lamp:s.glow(0xFFD060,3)}],
+  peacock:[{dado:s.plain(0x3E1C74,0x4C2488,0.35,0x6030A4,9),wall:s.scale(0x7A34B8,0x2CC8A8,0xE070C0,13),band:s.gold(6,0xF8C030),roof:s.scale(0x28BCA0,0x7A34B8,0xFFD458,9),door:s.plain(0x240E50,0x30145F,0.3,0x5A2A9C,5),lamp:s.glow(0x80FFE0,3)},
+       {dado:s.plain(0x3E1C74,0x4C2488,0.35,0x6030A4,9),wall:s.star(0xD850A8,0x6A2CA8,0xFFD458,16),band:s.loz(0x28BCA0,0x4C2488,0xFFD458,8),roof:s.scale(0xE868B4,0x8A38B8,0xFFE0A0,9),door:s.plain(0x240E50,0x30145F,0.3,0x5A2A9C,5),lamp:s.glow(0xFFE070,3)}],
+  moon:[{dado:s.plain(0x1C2250,0x262E64,0.35,0x343E80,9),wall:s.star(0xE8EEFF,0x262E68,0x8C9CD0,16),band:s.plain(0xF0F4FF,0xD4DCF4,0.4,0x8C9CD0,7),roof:s.scale(0xC8D4F4,0x3A4688,0xFFFFFF,9),door:s.plain(0x0C1030,0x141A44,0.3,0x2A3470,5),lamp:s.glow(0xE4ECFF,3)},
+       {dado:s.plain(0x1C2250,0x262E64,0.35,0x343E80,9),wall:s.zig(0x2A3470,0xE8EEFF,0x5A6AAC,12),band:s.plain(0x8C9CD0,0xA4B2E0,0.4,0xFFFFFF,7),roof:s.scale(0x3A4688,0xE8EEFF,0x8C9CD0,9),door:s.plain(0x0C1030,0x141A44,0.3,0x2A3470,5),lamp:s.glow(0xE4ECFF,3)}] };
+  return D[k]; }
+function teCity(B, P){ const R=harbRnd(0x7E55A), OUT=TE_OUT, INN=TE_IN, s=teS, G=s.gold(5), DR={}; for(const h of TE_HOURS) DR[h.k]=teDressing(h.k); const pick=(k,n)=>DR[k][n%DR[k].length];
+  // — THE SUN GATE: half a sun standing on the horizon of the road, and the road goes through it —
+  { const i=20, A=teAt(i,0); teArch(B,i,35,-55,12,46,34,14,s.pic('sun',3),s.plain(0xFFF0D0,0xFFC23A,0.4,0x2452CC,7),s.star(0x2452CC,0xF6ECD4,0xFFBE34,15),{turns:1,n:32}); const c=-10, F=A.f, Rr=A.r;
+    for(let k=0;k<9;k++){ const h=Math.PI*(k+0.5)/9, x=c+81*Math.cos(h), y=A.y+12+81*Math.sin(h); teRound(B,[A.x+Rr[0]*x-F[0]*7.4,y,A.z+Rr[1]*x-F[1]*7.4],[Rr[0],0,Rr[1]],TE_UP,0.1,8.5,k%2?s.plain(0xFFF2D0,0xFFFFFF,0.3,0xFFC23A,4):s.gold(4),{n:14,k:1}); }
+    const w=84, hh=21, yy=A.y+39, o0=c-w/2; teQuad(B,[A.x+Rr[0]*o0-F[0]*9,yy,A.z+Rr[1]*o0-F[1]*9],[Rr[0],0,Rr[1]],TE_UP,w,hh,s.pic('name',w/64),{U:u=>u*64,V:(u,j)=>j*16}); teBox(B,[A.x+Rr[0]*c-F[0]*6.9,A.z+Rr[1]*c-F[1]*6.9],[-F[0],-F[1]],w+5,3.6,yy-2.5,[[yy-2.5,yy+hh+2.5,G]],G);
+    for(const o of [62,-84]) { const p=teAt(i,o); teLathe(B,p.x,p.z,[[12,TE_SEA],[12,A.y+66]],s.star(0x2452CC,0xF6ECD4,0xFFBE34,13),12); teLathe(B,p.x,p.z,[[14,A.y+66],[14,A.y+71]],G,12); teLathe(B,p.x,p.z,teBulbP(15,A.y+71,34),s.scale(0xFFC23A,0xF8F0DC,0x2452CC,8),14); teFinial(B,p.x,p.z,A.y+104,4); } }
+  teWall(B,-14,14,OUT+15,[[null,13,pick('sun',0).dado],[13,34,s.star(0x2452CC,0xF6ECD4,0xFFBE34,14)],[34,41,s.gold(6)]],{cap:[41,9,s.gold(6)],crest:[41,7.5,s.scale(0x2048C0,0xF8F0DC,0xFFBE34,5),s.gold(4)]});
+  for(let k=0;k<4;k++) teHouse(B,28+k*7.4,OUT+36,58,38,[46,68,40,58][k],pick('sun',k+1),[1,3,0,2][k]);
+  for(let k=0;k<7;k++){ const p=teAt(-15+k*4.6,-(INN+15)); teColumn(B,p.x,p.z,TE_SEA,p.y+46+(k%2)*8,4,s.zig(0x2452CC,0xF6ECD4,0xFFBE34,[4.2,6]),G); teLathe(B,p.x,p.z,teBallP(7,p.y+52+(k%2)*8),k%2?s.gold(4):s.scale(0x2048C0,0xF8F0DC,0xFFBE34,5),10); }
+  for(let k=0;k<5;k++) teHouse(B,29+k*6.6,-(INN+30),52,34,[34,56,38,64,40][k],pick('sun',k),[2,0,1,3,1][k],{doors:2});
+  // — THE BAZAAR: houses shoulder to shoulder, arches over the street, and the copper dome at the end of the first rise —
+  { const c=[1138,-228], y=TE_SEA; teLathe(B,c[0],c[1],[[70,y],[70,42]],pick('bazaar',0).dado,20); teLathe(B,c[0],c[1],[[66,42],[66,86]],s.star(0x16946A,0xF6E2BC,0xDC6A30,17),22); teLathe(B,c[0],c[1],[[70,86],[70,94]],s.loz(0xD8682E,0xF6E2BC,0x0E5A4A,8),22); teLathe(B,c[0],c[1],teDomeP(62,94,66,8),s.scale(0xE07A3C,0xB84A20,0xFFD8A0,14),24); teFinial(B,c[0],c[1],158,8);
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.5, x=c[0]+Math.cos(a)*84, z=c[1]+Math.sin(a)*84; if(!pixClear(x,z,12)) continue; teLathe(B,x,z,[[9,y],[8,112]],s.zig(0xE8803E,0xF8DCB0,0x128060,[5,7]),10); teLathe(B,x,z,teBulbP(11,112,26),s.scale(0x18A078,0x0C6250,0xF6E2BC,7),12); teFinial(B,x,z,137,3); } }
+  for(let k=0,i=61;i<134;i+=6.35,k++){ const h=[52,78,44,64,92,48,70,56,84,46,62,74][k%12]; if(i>74 && i<83 && false) continue; teHouse(B,i,OUT+33,57,40,h,pick('bazaar',k),[1,3,0,2,1,0,2,1,3,0][k%10],{doors:k%3===1?1:2});
+    { const p=teAt(i,OUT+12.6), a=[-p.f[0],0,-p.f[1]], o=[p.r[0],p.r[1]], S=k%2?s.zig(0xE07A3C,0xF8E8C8,0xE07A3C,[5,4]):s.zig(0x149068,0xF8E8C8,0x149068,[5,4]), w=40; teQuad(B,[p.x-a[0]*w/2,p.y+30,p.z-a[2]*w/2],a,[o[0]*0.62,0.78,o[1]*0.62],w,15,S); } }      // (an awning)
+  for(let k=0,i=68;i<132;i+=8.6,k++) teHouse(B,i,-(INN+28),50,34,[30,44,26,52,34,40,28,46][k%8],pick('bazaar',k+1),[2,1,0,3,1,2,0,1][k%8],{doors:2});
+  for(const [i,k] of [[80,0],[99,1],[118,2]]) teArch(B,i,34.5,-54.5,22,44,10,9,[s.zig(0x149068,0xF8E8C8,0xDC6A30,[7,5]),s.zig(0xE07A3C,0xF8E8C8,0x128060,[7,5]),s.star(0x16946A,0xF6E2BC,0xDC6A30,10)][k],s.plain(0xF4DEB4,0xE07A3C,0.35,0x149068,6),pick('bazaar',k).wall,{hs:12});
+  // — THE BATHS: a colonnade over the water, ribs across it, and the Swimmers —
+  { const c=[668,-893], a=[Math.sin(160*Math.PI/180),-Math.cos(160*Math.PI/180)], Rr=[a[1]*-1*-1,0,-a[0]], tz=4.1, w=64*tz, h=32*tz, y0=42; teBox(B,c,a,w+16,14,TE_SEA,[[TE_SEA,y0-8,pick('baths',0).dado],[y0-8,y0+h+8,s.plain(0xFFFFFF,0xF2F6EE,0.4,0x18A0B8,8)]],s.plain(0xFFFFFF,0xF2F6EE,0.4,0x18A0B8,8));
+    const f=[c[0]+a[0]*7.6,c[1]+a[1]*7.6], r=[a[1],0,-a[0]]; teQuad(B,[f[0]-r[0]*w/2,y0,f[1]-r[2]*w/2],r,TE_UP,w,h,s.two('swim',tz,1),{U:u=>u*64,V:(u,j)=>j*32}); for(let k=0;k<13;k++) teRound(B,[c[0]+r[0]*(k-6)*w/12.4,y0+h+8,c[1]+r[2]*(k-6)*w/12.4],r,TE_UP,0.1,10,s.scale(0x1CB0C0,0xFFFFFF,0x1C5CA4,6),{a0:0,a1:Math.PI,n:8,k:1}); }
+  for(let k=0,i=146;i<=206;i+=6,k++) for(const o of [OUT+6.5,-(INN+6.5)]){ const p=teAt(i,o); teColumn(B,p.x,p.z,Math.min(TE_SEA,p.ry-6),p.y+54,4.2,k%2?s.zig(0x18A0B8,0xFFFFFF,0x1C4C9C,[4.6,6]):s.plain(0xFFFFFF,0xEEF6F2,0.4,0x9CE8E4,5.4),k%2?s.plain(0xFFFFFF,0xF2F6EE,0.4,0x9CE8E4,4):s.gold(4),12); }
+  for(const o of [OUT+6.5,-(INN+6.5)]){ teWall(B,145,207,o,[[54,72,s.pic('scroll',1.15)]],{ao:1,cap:[72,6,s.plain(0xFFFFFF,0xF2F6EE,0.4,0x9CE8E4,6)]}); }
+  for(let k=0,i=146;i<=206;i+=12,k++) teArch(B,i,35,-55,68,26,8,7,k%2?s.zig(0x18A0B8,0xFFFFFF,0x1C4C9C,[7,4]):s.zig(0xFFFFFF,0x1C4C9C,0x18A0B8,[7,4]),s.plain(0xF2F6EE,0xFFFFFF,0.4,0x18A0B8,6),null,{n:16});
+  { const n=(204-158)/2, len=(()=>{ let L=0,q=null; for(let i=158;i<=204;i++){ const p=teAt(i,OUT+40); if(q) L+=Math.hypot(p.x-q.x,p.z-q.z); q=p; } return L; })(); teWall(B,158,204,OUT+40,[[null,2,pick('baths',0).dado],[2,82,s.two('swim',[len/64,2.5],1)],[82,89,s.plain(0xFFFFFF,0xF2F6EE,0.4,0x18A0B8,7)]],{cap:[89,10,s.plain(0xFFFFFF,0xF2F6EE,0.4,0x18A0B8,7)]}); }
+  // — THE GOLD HALL —
+  teHall(B,DR,s);
+  // — THE FACE, and the coral walls on the way to her —
+  teFaceWall(B,s);
+  teWall(B,284,336,OUT+30,[[null,13,pick('face',0).dado],[13,i=>34+10*Math.round(1.5+1.5*Math.sin(i*0.21)),s.scale(0xF26850,0xFFE8CA,0xFFB48C,14)]],{});
+  for(let k=0,i=288;i<342;i+=5.2,k++){ const p=teAt(i,OUT+15), h=30+12*((k*5)%4)/3; teTree(B,p.x,p.z,TE_SEA,p.y+h-TE_SEA,10.5+2*(k%2),[s.scale(0xF0583E,0xFFC4A0,0xFFF0DA,5),s.scale(0xFFF0DA,0xF26850,0xF0A890,5),s.scale(0x8A2C60,0xF26850,0xFFE8CA,5)][k%3],s.plain(0x7A2A54,0x8C3462,0.3,0xA84474,4)); }
+  for(let k=0,i=290;i<334;i+=7.4,k++){ const p=teAt(i,-(INN+16)), h=22+10*((k*3)%3); if(pixClear(p.x,p.z,9)) teTree(B,p.x,p.z,TE_SEA,p.y+h-TE_SEA,11,[s.scale(0xFFF0DA,0xF26850,0xF0A890,5),s.scale(0xF0583E,0xFFC4A0,0xFFF0DA,5)][k%2],s.plain(0x7A2A54,0x8C3462,0.3,0xA84474,4)); }
+  for(let k=0;k<4;k++) teHouse(B,344+k*7,OUT+36,56,40,[50,74,44,60][k],pick('face',k),[1,3,2,1][k]);
+  // — THE WHALE (its own mesh: it moves), and the long wave beside the road after it —
+  { const pr=[[0,0],[1.5,16],[5,30],[9.5,41],[11,49],[7,56],[0,59.5],[-8,58],[-13.5,52],[-14.5,45.5],[-11,41]], S0=s.zig(0x2A48CC,0xFFFFFF,0x3CB8D8,[7,8]), S1=s.scale(0xFFFFFF,0xBCE8F4,0x3CB8D8,6);
+    for(const [i0,i1,o] of [[411,442,OUT+22],[442,472,OUT+22]]){ const n=(i1-i0)|0, md=teAt((i0+i1)/2,o), env=i=>0.34+0.66*Math.min(1,(i-411)/11,(472-i)/13)*(0.86+0.14*Math.sin(i*0.42)); teGrid(B,n>>1,6,(k,j)=>{ const i=i1-(i1-i0)*k/(n>>1), p=teAt(i,o), e=env(i), q=pr[j]; return [p.x+p.r[0]*q[0]*e,p.y-3+q[1]*e,p.z+p.r[1]*q[0]*e]; },S0,{at:[md.x,md.z],ao:v=>0.35+0.65*v}); teGrid(B,n>>1,4,(k,j)=>{ const i=i1-(i1-i0)*k/(n>>1), p=teAt(i,o), e=env(i), q=pr[j+6]; return [p.x+p.r[0]*q[0]*e,p.y-3+q[1]*e,p.z+p.r[1]*q[0]*e]; },S1,{at:[md.x,md.z]});
+      teGrid(B,n>>1,1,(k,j)=>{ const i=i1-(i1-i0)*k/(n>>1), p=teAt(i,o); return [p.x,j?p.y-2:TE_SEA,p.z]; },s.plain(0x1C2C84,0x243898,0.35,0x3048B4,9),{at:[md.x,md.z]});
+      teGrid(B,n>>1,3,(k,j)=>{ const i=i1-(i1-i0)*k/(n>>1), p=teAt(i,o), e=env(i), q=[[0,59.5],[14,50],[22,30],[24,-40]][j]; return [p.x+p.r[0]*q[0]*e,p.y-3+q[1]*e,p.z+p.r[1]*q[0]*e]; },s.plain(0x2840B8,0x3450D0,0.4,0x3CB8D8,9),{at:[md.x,md.z]}); } }
+  for(let k=0;k<4;k++) teHouse(B,377+k*5.6,OUT+38,48,38,[40,58,36,50][k],pick('whale',k),[2,1,0,1][k]);
+  for(let k=0,i=414;i<476;i+=8.4,k++) teHouse(B,i,-(INN+30),46,34,[24,38,28,44,26,36,30,40][k%8],pick('whale',k),[1,2,0,1,2,1,0,2][k%8],{doors:2});
+  // — THE PEACOCK, the great dome, and feathers standing in the garden —
+  tePeacock(B,s); teGreatDome(B,s,60,455);
+  { let k=0; const fe=(i,o,h,r)=>{ const p=teAt(i,o); if(!pixClear(p.x,p.z,r*0.6)) return; const a=teAt(i-9,0), f=[a.x-p.x,a.z-p.z], l=Math.hypot(f[0],f[1]), F=[f[0]/l,f[1]/l], Rr=[F[1],0,-F[0]], y=p.y+h; teLathe(B,p.x-F[0]*1.2,p.z-F[1]*1.2,[[1.5,TE_SEA],[1.1,y]],s.gold(3),6); teRound(B,[p.x,y,p.z],Rr,TE_UP,0.1,r,s.pic('eye',1),{n:20,k:2}); teRound(B,[p.x-F[0]*0.5,y-r*0.1,p.z-F[1]*0.5],Rr,TE_UP,r*0.9,r*1.42,s.zig(0x1EA890,0xF8C838,0x7A2EB0,[3,3]),{n:20,k:1}); k++; };
+    for(let i=486;i<604;i+=3.4){ const q=(k*7)%5; if(i<546 || i>572) fe(i,OUT+17+(k%2)*14,30+q*7,9+(k%3)); } for(let i=496;i<604;i+=6.3) fe(i,-(INN+15+(k%2)*9),24+((k*3)%4)*7,8.5+(k%2)); }
+  for(let k=0;k<6;k++) teHouse(B,576+k*6.1,OUT+58,54,36,[48,72,42,60,50,66][k],pick('peacock',k),[1,3,2,1,0,2][k]);
+  // — THE MOON: silver trees and lamps, and the serpent bench —
+  teSerpent(B,s);
+  for(let k=0,i=606;i<690;i+=4.6,k++){ for(const [o,c] of [[OUT+(i>628&&i<676?62:16),0],[-(INN+15),1]]){ if((k+c)%2 && c) continue; const p=teAt(i+c*2,o), h=26+((k*5)%4)*7; if(!pixClear(p.x,p.z,10)) continue; if((k+c)%4===1){ teLathe(B,p.x,p.z,[[2,TE_SEA],[1.6,p.y+h]],s.plain(0x8C9CD0,0xE8EEFF,0.3,0xffffff,4),6); teLathe(B,p.x,p.z,teBallP(6.5,p.y+h+4),s.glow(0xDCE6FF,4),10); } else teTree(B,p.x,p.z,TE_SEA,p.y+h-TE_SEA,10+(k%2)*2,[s.scale(0xDCE4FA,0x5A6AAC,0xFFFFFF,5),s.scale(0x39457F,0xC8D4F4,0x8C9CD0,5)][k%2],s.plain(0x262E64,0x343E80,0.3,0x8C9CD0,4)); } }
+  for(let k=0;k<5;k++) teHouse(B,607+k*5.8,OUT+50,50,36,[54,40,72,46,58][k],pick('moon',k),[1,2,3,0,1][k]);
+  // — the rest of the city, out on the water: one to a place, big and plain, each in the colours of the hour it is seen from —
+  { let n=0; const put=[]; for(let q=0;q<900 && n<46;q++){ const i=R()*STEPS, u=i/STEPS, side=R()<0.5?1:-1, o=side*((side>0?150:190)+R()*(side>0?330:240)), p=teAt(i,o), r=26+R()*22; if(!pixClear(p.x,p.z,r+50)) continue; if(put.some(z=>Math.hypot(z[0]-p.x,z[1]-p.z)<z[2]+r+46)) continue; if(Math.hypot(p.x-60,p.z-455)<250 || Math.hypot(p.x+606,p.z+92)<170 || Math.hypot(p.x+80,p.z-1015)<190 || Math.hypot(p.x-1138,p.z+228)<150 || Math.hypot(p.x-668,p.z+893)<190) continue;
+      // (nothing between the straight before the Face and the Face, nor before the great dome)
+      if(p.x>-760 && p.x<-470 && p.z>-520 && p.z<0) continue; if(p.x>-520 && p.x<60 && p.z>330 && p.z<600) continue; if(p.x>-360 && p.x<20 && p.z>700) continue; put.push([p.x,p.z,r]); const [a,b,t]=teHourAt(u), K=pick(TE_HOURS[t<0.5?a:b].k,n), h=60+R()*70+p.y, w=n%4;
+      if(w===0){ teLathe(B,p.x,p.z,[[r,TE_SEA],[r,h*0.62]],K.wall,14); teLathe(B,p.x,p.z,[[r*1.06,h*0.62],[r*1.06,h*0.62+7]],K.band,14); teLathe(B,p.x,p.z,teDomeP(r,h*0.62+7,r*1.05),K.roof,16); teFinial(B,p.x,p.z,h*0.62+7+r,r*0.16); }
+      else if(w===1){ const q2=r*0.42; teLathe(B,p.x,p.z,[[q2,TE_SEA],[q2*0.9,h]],K.wall,10); teLathe(B,p.x,p.z,[[q2*1.3,h],[q2*1.3,h+6]],K.band,10); teLathe(B,p.x,p.z,teBulbP(q2*1.35,h+6,q2*3),K.roof,12); teFinial(B,p.x,p.z,h+5+q2*3,q2*0.3); }
+      else { const a2=R()*1.57, f=[Math.sin(a2),Math.cos(a2)], hh=h*(w===2?0.55:0.4); const top=teBox(B,[p.x,p.z],f,r*1.9,r*1.5,TE_SEA,[[TE_SEA,hh,K.wall],[hh,hh+6,K.band]],K.band); if(w===2) teLathe(B,p.x,p.z,teDomeP(r*0.72,top,r*0.76),K.roof,14); else teBox(B,[p.x,p.z],f,r*1.1,r*0.9,top,[[top,top+h*0.34,K.wall],[top+h*0.34,top+h*0.34+5,K.band]],K.roof); }
+      n++; } P.houses=n; }
+}
+/* the hall: a barrel of gold leaf on crimson walls, ribs of midnight, coloured windows, a high crossing in the middle; and the front it shows the road */
+function teHall(B, DR, s){ const [a,b]=TE_TUN, L=30.6, SP=24, rise=i=>31+36*Math.exp(-Math.pow((i-246)/6.5,2)), K=DR.hall[0];
+  const sec=(i,h)=>{ const A=teAt(i,0), x=L*Math.cos(h), y=A.y+SP+rise(i)*Math.sin(h); return [A.x+A.r[0]*x,y,A.z+A.r[1]*x]; };
+  for(let i0=a;i0<b;i0+=22){ const i1=Math.min(b,i0+22), n=(i1-i0)/2, md=teAt((i0+i1)/2,0), at=[md.x,md.z]; let D=[]; for(let k=0;k<=n;k++){ const p=teAt(i0+k*2,0); D.push(k?D[k-1]+Math.hypot(p.x-D.q.x,p.z-D.q.z):0); D.q=p; } const U0=(i0-a)*9.46/4.2;
+    teGrid(B,n,14,(k,j)=>sec(i0+k*2,Math.PI*j/14),s.pic('vault',4.2),{at,U:k=>U0+D[k]/4.2,V:(k,j)=>j/14*32,ao:0.9});
+    for(const sd of [1,-1]) for(const [y0,y1,S] of [[-16,5,s.plain(0x7A1A2A,0x8E2032,0.35,0xA82C3C,8)],[5,19,s.star(0xC02834,0x241650,0xFFBE34,14)],[19,24,s.gold(5)]]) teGrid(B,n,1,(k,j)=>{ const p=teAt(i0+k*2,sd*L); return [p.x,(j?y1:y0)+p.y,p.z]; },S,{at,ao:y0<0?(v=>0.3+0.7*v):1}); }
+  for(let i=a+5,k=0;i<b;i+=9.4,k++){ const A=teAt(i,0), n=18, F=A.f, r=rise(i); for(const [z0,z1,x0,S] of [[-3,3,0,k%2?s.zig(0x241650,0xFFF0D0,0xC02834,[5,3]):s.zig(0xC02834,0xFFF0D0,0x241650,[5,3])]]) teGrid(B,n,1,(q,j)=>{ const h=Math.PI-Math.PI*q/n, x=(L-1.6)*Math.cos(h), y=A.y+SP+(r-1.6)*Math.sin(h), z=j?z0:z1; return [A.x+A.r[0]*x+F[0]*z,y,A.z+A.r[1]*x+F[1]*z]; },S,{at:[A.x,A.z]});
+    for(const sd of [1,-1]){ const p=teAt(i+4.7,sd*(L-0.6)), f=[-sd*p.r[0],-sd*p.r[1]]; if(i+4.7<b-2) teDoor(B,[p.x,p.y+3.4+(p.ry-p.y)*0.5,p.z],[f[1],0,-f[0]],[f[0],0,f[1]],15,24,s.glow([0xFFB040,0xFF6A4A,0xFFD880][k%3],3.4),s.gold(3)); } }
+  // the front: two gold-domed blocks and the round between them
+  const A=teAt(a,0), F=A.f, Rr=A.r, W=(x,z)=>[A.x+Rr[0]*x+F[0]*z,A.z+Rr[1]*x+F[1]*z], T0=84; for(const [o,w] of [[52,42],[-55,48]]){ const c=W(o,8), top=teBox(B,c,[-F[0],-F[1]],w,26,TE_SEA,[[TE_SEA,A.y+14,K.dado],[A.y+14,A.y+T0,K.wall],[A.y+T0,A.y+T0+7,K.band]],K.band); teLathe(B,c[0],c[1],[[16,top],[16,top+8]],K.wall,14); teLathe(B,c[0],c[1],teBulbP(18,top+8,38),s.gold(5),16); teFinial(B,c[0],c[1],top+45,4); }
+  const lo=x=>SP+31*Math.sqrt(Math.max(0,1-Math.pow(x/L,2))); teGrid(B,20,1,(k,j)=>{ const x=-31+62*k/20, c=W(x,-4); return [c[0],A.y+(j?T0:lo(x)),c[1]]; },K.wall,{U:k=>62*k/20/17,V:(k,j)=>(j?T0:lo(-31+62*k/20))/17,at:[A.x,A.z]}); teArch(B,a-0.5,L+0.4,-L-0.4,SP,31,7,6,s.gold(4.6),s.gold(4.6),null,{n:20}); { const c=W(0,-6.5); teRound(B,[c[0],A.y+T0+4,c[1]],[Rr[0],0,Rr[1]],TE_UP,0.1,27,s.pic('rose',1),{n:32,k:2,turns:0.5}); } }
+/* the wall she is on: her picture, a gold frame, two scrolls of tile holding it up */
+function teFaceWall(B, s){ const {x,z}=TE_FACE, t=3.3, w=64*t, y0=4, cr=s.plain(0xFFF0DA,0xFFE2C0,0.4,0xF26850,9); teQuad(B,[x+w/2,y0,z],[-1,0,0],TE_UP,w,w,s.two('face',t,0),{U:u=>u*64,V:(u,j)=>j*64}); teBox(B,[x,z+7],[0,-1],w+20,12,TE_SEA,[[TE_SEA,y0-9,s.plain(0x7A2A54,0x8C3462,0.35,0xA84474,9)],[y0-9,y0+w+9,s.gold(8)]],s.gold(8));
+  for(let k=0;k<11;k++) teRound(B,[x+(k-5)*(w+20)/11,y0+w+9,z+2],[-1,0,0],TE_UP,0.1,10.4,k%2?s.scale(0xF26850,0xFFE8CA,0x8A2C60,5):s.scale(0xFFF0DA,0xF26850,0xF0A890,5),{a0:0,a1:Math.PI,n:10,k:1});
+  for(const sd of [1,-1]){ const X=x+sd*(w/2+34), P=[]; teLathe(B,X,z+8,[[15,TE_SEA],[13,y0+w*0.62]],s.zig(0xFFE8CA,0xF26850,0x8A2C60,[8,10]),12); teLathe(B,X,z+8,teBallP(21,y0+w*0.62+16),s.scale(0xF0583E,0xFFC4A0,0xFFF0DA,8),14); } }
+/* the whale, about the middle of its leap: from the water on the right, over the road, back into the water on the left. Returned as a group of its own, turning a little about that middle */
+function teWhale(mat, G){ const A=teAt(TE_WHALE,0), Rc=128, yb=A.y+52+22, yc=yb-Rc, s=teS, B=teBag(); B.one=true; const c=-8, at=(h,r)=>{ const x=c+Math.cos(h)*r; return TE_V(A.r[0]*x,Math.sin(h)*r,A.r[1]*x); };
+  // (h from the tail, low on the right, to the nose, low on the left)
+  const h0=0.30, h1=2.72, n=30, P=[]; for(let k=0;k<=n;k++) P.push(at(h0+(h1-h0)*k/n,Rc)); const rad=t=>{ const q=t<0.62?t/0.62:1; return t<0.62 ? 3.2+19.8*Math.pow(Math.sin(q*Math.PI/2),1.35) : 23*Math.pow(Math.max(0.0,1-Math.pow((t-0.62)/0.385,2.6)),0.5); };
+  const up=TE_V(-A.r[0],0,-A.r[1]), out=[]; const F=P.map((p,k)=>{ const u=TE_V(p.x-A.r[0]*c,p.y,p.z-A.r[1]*c).normalize(), w=TE_V(A.f[0],0,A.f[1]); return [u,w]; });      // (u: his back, away from the middle of the leap; w: along the road)
+  const pt=(k,a)=>{ const p=P[k], [u,w]=F[k], R=Math.max(0.05,rad(k/n)), x=Math.cos(a)*R*0.98, y=Math.sin(a)*R; return [p.x+w.x*x+u.x*y,p.y+w.y*x+u.y*y,p.z+w.z*x+u.z*y]; };
+  const bk=s.broken(0x2442C8,0x1A309C,0x3C86E8,8), be=s.zig(0xFFFFFF,0xD4ECF8,0xFFFFFF,[9,4.4]); teGrid(B,n,14,(i,j)=>pt(i,-0.62+(Math.PI+1.24)*j/14),bk,{jm:7}); teGrid(B,n,8,(i,j)=>pt(i,Math.PI+0.62+(Math.PI-1.24)*j/8),be,{jm:4,ao:0.95});
+  for(const sd of [1,-1]){ // an eye, a smile, a fin
+    const k=25, e=pt(k,sd>0?-0.22:Math.PI+0.22), w=F[k][1], u=F[k][0], tn=TE_V(0,0,0).crossVectors(w,u), N2=[-sd*0,0,0]; const Rr=[tn.x*sd,tn.y*sd,tn.z*sd], U2=[u.x,u.y,u.z], o=sd*1.1; const E=[e[0]+w.x*o,e[1]+w.y*o,e[2]+w.z*o]; teRound(B,E,Rr,U2,0.1,5.0,s.plain(0xFFFFFF,0xFFFFFF,0,0xFFFFFF,3),{n:16,k:1}); teRound(B,[E[0]+w.x*sd*0.6,E[1]+w.y*sd*0.6,E[2]+w.z*sd*0.6],Rr,U2,0.1,2.9,s.plain(0x0A1030,0x0A1030,0,0x141C50,3),{n:12,k:1});
+    { const L=[]; for(let q=19;q<=29;q++){ const a=-0.50-0.16*Math.sin((q-19)/10*Math.PI), v=pt(q,sd>0?a:Math.PI-a); L.push(TE_V(v[0]+w.x*sd*0.7,v[1],v[2]+w.z*sd*0.7)); } teTube(B,L,t=>1.0,s.plain(0x0E1850,0x141E60,0.3,0x141E60,3),5); }
+    { const q=17, v=pt(q,sd>0?-0.55:Math.PI+0.55), a=[v[0],v[1],v[2]], d=TE_V(w.x*sd*0.80-u.x*0.62,-u.y*0.62-0.1,w.z*sd*0.80-u.z*0.62).normalize(), t2=TE_V(P[q-1].x-P[q+1].x,P[q-1].y-P[q+1].y,P[q-1].z-P[q+1].z).normalize(); teGrid(B,6,3,(i,j)=>{ const h=i/6, ww=(1-h*h*0.72)*9.5*(j/3-0.5), l=h*38; return [a[0]+d.x*l+t2.x*(ww+h*h*17),a[1]+d.y*l+t2.y*(ww+h*h*17),a[2]+d.z*l+t2.z*(ww+h*h*17)]; },s.scale(0x2442C8,0x1A309C,0xBCE0F8,7)); } }
+  // the flukes
+  { const p=P[0], u=F[0][0], w=F[0][1], t2=TE_V(P[0].x-P[2].x,P[0].y-P[2].y,P[0].z-P[2].z).normalize(); for(const sd of [1,-1]) teGrid(B,7,3,(i,j)=>{ const h=i/7, l=h*30, ww=(5.5+7*Math.sin(h*Math.PI*0.86))*(1-h*0.55)*(j/3-0.45), bend=h*h*13; return [p.x+w.x*sd*l*0.96+t2.x*(ww+bend+2)+u.x*(3*h),p.y+t2.y*(ww+bend+2)+u.y*3*h,p.z+w.z*sd*l*0.96+t2.z*(ww+bend+2)+u.z*(3*h)]; },s.scale(0x2442C8,0x3C86E8,0xFFFFFF,6)); }
+  const g=new T.Group(); g.name='teWhale'; teFlush(B,mat,'teWhaleBody',()=>TE_WHALE/STEPS,g); g.position.set(A.x,yc,A.z); G.add(g); g.userData={ax:TE_V(A.f[0],0,A.f[1])}; return g; }
+// where the whale went in and out: rounds of foam standing up out of the water
+function teSplash(B, s){ const A=teAt(TE_WHALE,0); for(const [o,k] of [[118,1],[-136,1.15]]){ const p=teAt(TE_WHALE,o); for(let q=0;q<9;q++){ const a=q/9*Math.PI*2, R=30*k, x=p.x+Math.cos(a)*R, z=p.z+Math.sin(a)*R; if(!pixClear(x,z,10)) continue; teLathe(B,x,z,teDomeP(11+3*(q%3),TE_SEA,(26+10*((q*5)%4))*k,5),s.scale(0xFFFFFF,0xBCE8F4,0x3C86E8,7),10); } } }
+/* the peacock: a fan of eyes, standing across the end of the straight */
+function tePeacock(B, s){ const c=[-84,1018], a=-29*Math.PI/180, F=[Math.sin(a),-Math.cos(a)], Rr=[F[1],0,-F[0]], y0=26, at=(x,y,z)=>[c[0]+Rr[0]*x+F[0]*z,y,c[1]+Rr[2]*x+F[1]*z];
+  teBox(B,[c[0]-F[0]*8,c[1]-F[1]*8],F,70,34,TE_SEA,[[TE_SEA,y0-4,s.plain(0x3E1C74,0x4C2488,0.35,0x6030A4,9)],[y0-4,y0,s.gold(5)]],s.gold(5));
+  for(const [r0,r1,z,n,er,S] of [[20,150,-6,11,15,s.zig(0x178C7C,0x1EA890,0x0E6A74,[9,10])],[16,112,-3.5,9,13.5,s.zig(0x2A3CB8,0x178C7C,0x2450C8,[9,10])],[12,76,-1,7,11.5,s.zig(0x7A2EB0,0x2A3CB8,0x9A40C8,[8,9])]]){ const A0=-0.10, A1=Math.PI+0.10; teRound(B,at(0,y0+16,z),Rr,TE_UP,r0,r1-er*0.6,S,{a0:A0,a1:A1,n:28,k:2});
+    for(let k=0;k<n;k++){ const h=A0+(A1-A0)*(k+0.5)/n, x=Math.cos(h)*(r1-er), y=y0+16+Math.sin(h)*(r1-er); teRound(B,at(x,y,z+1),Rr,TE_UP,0.1,er,s.pic('eye',1),{n:18,k:2}); teRound(B,at(x,y,z+0.5),Rr,TE_UP,er*0.95,er*1.22,s.gold(3),{n:18,k:1}); } }
+  // his body, neck and head
+  teLathe(B,at(0,0,16)[0],at(0,0,16)[2],[[0.1,y0],[13,y0+4],[19,y0+15],[18,y0+27],[11,y0+40],[6.6,y0+54],[5.6,y0+66],[7.6,y0+74],[6.8,y0+81],[0.1,y0+86]],s.scale(0x2444D0,0x18308C,0x3CD0E8,7),16); const hd=at(0,y0+76,16);
+  for(const sd of [1,-1]){ teRound(B,at(sd*3.2,y0+77,23.4),Rr,TE_UP,0.1,2.4,s.plain(0xFFFFFF,0xFFFFFF,0,0xffffff,3),{n:12,k:1}); teRound(B,at(sd*3.2,y0+77,23.8),Rr,TE_UP,0.1,1.3,s.plain(0x0A1030,0x0A1030,0,0x0A1030,3),{n:10,k:1}); }
+  teGrid(B,4,2,(i,j)=>at((i/4-0.5)*4.4*(1-j/2),y0+74-j*2.4,23+j*5),s.gold(2)); for(let k=0;k<5;k++){ const h=Math.PI*(0.22+0.14*k), p=at(Math.cos(h)*20,y0+84+Math.sin(h)*19,15), q=at(0,y0+84,16); teTube(B,[TE_V(...q),TE_V((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2),TE_V(...p)],()=>0.6,s.gold(2),4); teRound(B,at(Math.cos(h)*20,y0+84+Math.sin(h)*19,15.6),Rr,TE_UP,0.1,3.4,s.plain(0x28D8E8,0x28D8E8,0,0xFFD458,2),{n:10,k:1}); } }
+/* the great dome in the middle of the water */
+function teGreatDome(B, s, x, z){ const y=TE_SEA; teLathe(B,x,z,[[132,y],[132,y+26]],s.plain(0x3E1C74,0x4C2488,0.35,0x6030A4,11),30); teLathe(B,x,z,[[132,y+26],[112,y+27]],s.plain(0xF8C8E0,0xFFE0F0,0.4,0xE868B4,11),30); teLathe(B,x,z,[[110,y+27],[110,y+88]],s.star(0xD850A8,0x6A2CA8,0xFFD458,22),30); teLathe(B,x,z,[[117,y+88],[117,y+99]],s.gold(9),30);
+  teLathe(B,x,z,teDomeP(107,y+99,122,9),s.scale(0x8A38C0,0x28BCA0,0xFFD458,23),32); teLathe(B,x,z,[[18,y+217],[18,y+236]],s.star(0xD850A8,0x6A2CA8,0xFFD458,9),12); teLathe(B,x,z,teBulbP(20,y+236,40),s.gold(6),14); teFinial(B,x,z,y+274,5);
+  for(let k=0;k<12;k++){ const a=k/12*Math.PI*2, c=Math.cos(a), n=Math.sin(a); teDoor(B,[x+c*110.6,y+34,z+n*110.6],[n,0,-c],[c,0,n],24,44,s.plain(0x240E50,0x30145F,0.3,0x5A2A9C,7),s.gold(5)); }
+  for(let k=0;k<6;k++){ const a=(k+0.5)/6*Math.PI*2, X=x+Math.cos(a)*146, Z=z+Math.sin(a)*146; teLathe(B,X,Z,[[13,y],[11,y+128]],s.zig(0x28BCA0,0xF8C8E0,0x7A34B8,[7,9]),12); teLathe(B,X,Z,teBulbP(16,y+128,38),s.scale(0xE868B4,0x8A38B8,0xFFE0A0,8),14); teFinial(B,X,Z,y+164,4); } }
+/* the serpent bench: in and out of the water beside the road, over it once, and his head waiting on the outside of the last bend */
+function teSerpent(B, s){ const sk=s.scale(0xE8EEFF,0x4A58A0,0x9AAAE0,9), be=s.zig(0x3A4688,0xE8EEFF,0x3A4688,[7,5]), V=(i,o,y)=>{ const p=teAt(i,o); return TE_V(p.x,p.y+y,p.z); };
+  { const L=[]; for(let i=616;i<=640;i+=1){ const h=Math.sin((i-616)/12*Math.PI-0.35); L.push(V(i,(TE_OUT+24)+4*Math.sin(i*0.4),-14+h*44)); } teTube(B,L,t=>8.6,[sk,be,0.34],10); }
+  { const L=[]; for(let k=0;k<=20;k++){ const h=k/20*Math.PI, i=643+k*0.55; L.push(V(i,-11+62*Math.cos(h),-20+82*Math.sin(h))); } teTube(B,L,t=>9.4,[sk,be,0.34],12); }
+  { const Q=[[930,742,-30,10],[955,722,20,10.5],[962,712,62,10.5],[946,706,92,10.5],[916,704,98,11.5],[893,704,88,12.5],[874,705,79,10.5],[864,705,76,6]], C=new T.CatmullRomCurve3(Q.map(q=>TE_V(q[0],q[1],q[2])).map((v,k)=>TE_V(Q[k][0],Q[k][2],Q[k][1]))), L=C.getPoints(26), r=t=>{ const x=Math.min(6.999,t*7), k=Math.floor(x), f=x-k; return Q[k][3]+(Q[k+1][3]-Q[k][3])*f; }; teTube(B,L,t=>t>0.985?0.6:r(t),[sk,be,0.36],12); } }
+
+
+/* — THE LIGHT ON THE ROAD: a strip as long as the lap and as wide as what may be driven, grey for plain daylight: the shade of the arches across it, the hall's dusk and the
+     coloured pools under its windows, the lamps at night. The road and the verge both read it. — */
+function teLapLight(){ const W=2048, H=64, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d',{willReadFrequently:true}), X=i=>i/STEPS*W, Y=o=>(36-o)/92*H; g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  const bar=(i,w,k,sk,o0,o1)=>{ g.fillStyle=k; g.beginPath(); const a=o0==null?36:o0, b=o1==null?-56:o1; g.moveTo(X(i+sk),Y(a)); g.lineTo(X(i+w+sk),Y(a)); g.lineTo(X(i+w-sk),Y(b)); g.lineTo(X(i-sk),Y(b)); g.fill(); }, pool=(i,o,ri,ro,col,a)=>{ g.save(); g.translate(X(i),Y(o)); g.scale(ri/STEPS*W,ro/92*H); const q=g.createRadialGradient(0,0,0,0,0,1); q.addColorStop(0,`rgba(${col},${a})`); q.addColorStop(0.55,`rgba(${col},${a*0.8})`); q.addColorStop(1,`rgba(${col},0)`); g.fillStyle=q; g.fillRect(-1,-1,2,2); g.restore(); };
+  bar(23,2.6,'#5a5e74',1.4); for(const i of [80,99,118]) bar(i+1.2,1.5,'#54605e',1.1); for(let i=146;i<=206;i+=12) bar(i+0.8,1.2,'#5e7078',0.8); for(let i=152;i<=206;i+=12) bar(i+0.8,0.8,'#667880',0.8);
+  bar(TE_WHALE-1.5,6.2,'#5a5668',1.6);
+  { const [a,b]=TE_TUN, q=g.createLinearGradient(X(a-3),0,X(b+3),0); q.addColorStop(0,'rgba(92,62,56,0)'); q.addColorStop(0.06,'rgba(92,62,56,1)'); q.addColorStop(0.94,'rgba(92,62,56,1)'); q.addColorStop(1,'rgba(92,62,56,0)'); g.fillStyle=q; g.fillRect(X(a-3),0,X(b+3)-X(a-3),H); const C=['255,176,80','255,120,86','255,214,130']; for(let i=a+5,k=0;i<b-6;i+=9.4,k++) for(const sd of [1,-1]) pool(i+4.7,sd*13,2.7,15,C[k%3],0.62); pool(246,0,5.5,24,'255,224,160',0.70); }
+  { const q=g.createLinearGradient(X(604),0,X(690),0); q.addColorStop(0,'rgba(104,108,140,0)'); q.addColorStop(0.16,'rgba(104,108,140,1)'); q.addColorStop(0.86,'rgba(104,108,140,1)'); q.addColorStop(1,'rgba(104,108,140,0)'); g.fillStyle=q; g.fillRect(X(604),0,X(690)-X(604),H); for(let i=616;i<684;i+=9.2) pool(i,20,2.6,17,'196,212,255',0.45); bar(645,1.6,'#4c5070',0.8); }
+  const I=g.getImageData(0,0,W,H).data, D=new Uint8Array(W*H*4); for(let y=0;y<H;y++) D.set(I.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4); artFreeCanvas(c);
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate=true; return t; }
+// (let go when another course is built: see artLeave)
+function teFreeArt(){ if(TE_AT) TE_AT.dispose(); TE_AT=null; TE_U.uAt.value=null; if(TE_U.uLap.value) TE_U.uLap.value.dispose(); TE_U.uLap.value=null; }
+// what the shared builder's own Tessa would have drawn from Math.random at each step this kit passes over (every object made draws its id; two sheets of hers are made once a visit): drawn here, so what is built after it does not move
+const TE_BURN={ sky:[16,16], deck:[28,24], scenery:[72,68] };
+let TE_BURNT={};
+function teBurn(k){ for(let n=TE_BURN[k][TE_BURNT[k]?1:0];n>0;n--) Math.random(); TE_BURNT[k]=1; }
+/* — BUILT. In one piece, at the end of the shared build (see the head of the kit). — */
+function teDress(){
+  const G=trackGroup, N=STEPS, P={city:true, lap:{}, k:null, L:{}, lvl:0.4, tun:0, lt:null, seen:-1, w0:0, wt:-9, wn:null, nt:null, wink:0, swim:0};
+  // the flesh the shared builder leaves on every course: the pink lines at the road's edges, the membrane, the motes, its gantry
+  for(const o of [...G.children]){ const m=o.material; if(!m || Array.isArray(m)) continue; if((o.isLine && m.blending===T.AdditiveBlending) || (o.isMesh && m.transparent && m.opacity<0.2 && m.depthWrite===false && m.color && m.color.getHex()===0xff6f96)) o.visible=false; }
+  if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false;
+  TE_U.uAt.value=teAtlas(); if(TE_U.uLap.value) TE_U.uLap.value.dispose(); TE_U.uLap.value=teLapLight();
+  const B=teBag(), BG=teBag(), mat=teMat(), gm=teMat('GROUND'), near=teNear(); teGround(B, BG); teCity(B, P); teSplash(B, teS); P.tris=teFlush(B, mat, 'teCity', near, G); teFlush(BG, gm, 'teVerge', null, G); P.whale=teWhale(mat, G);
+  { const r=G.getObjectByName('road'); if(r){ const old=r.material; r.material=gm; if(old.map) old.map.dispose(); old.dispose(); } }
+  { const g=new T.PlaneGeometry(8000,8000,8,8); g.rotateX(-Math.PI/2); const m=new T.Mesh(g,teMat('SEA')); m.name='teSea'; m.position.set(0,TE_SEA+0.5,0); m.frustumCulled=false; const n=g.attributes.position.count; for(const [a,s] of [['aR',4],['aK',4],['aA',3],['aB',3]]) g.setAttribute(a,new T.BufferAttribute(new Float32Array(n*s),s)); G.add(m); }
+  for(const o of G.children){ if(o.isGroup) for(const c of o.children){ const g=c.isMesh && c.geometry && c.geometry.parameters; if(!g) continue;
+      if(g.depth===12 && g.height===4.5){ c.material.dispose(); c.material=new T.MeshLambertMaterial({color:irisLin(0xE8641E), emissive:irisLin(0x5a1c06)}); }
+      else if(c.material.map===TEX_JUMP){ c.material.blending=T.NormalBlending; c.material.color.copy(irisLin(0xFFF0C8)); c.material.opacity=0.95; } }
+    else if(o.isMesh && o.material && o.material.map===TEX_PAD){ o.material.blending=T.NormalBlending; o.material.color.copy(irisLin(0xFFC63A)); }      // (the pads: laid in gold)
+    else if(o.isSprite) o.material.opacity*=0.35;      // (the halos over the pads: a glint, not a flare)
+    else if(o.isMesh && o.geometry.parameters && ((o.geometry.parameters.width===HW*2+8 && o.geometry.parameters.height===2) || (o.geometry.parameters.radiusTop===1.4 && o.geometry.parameters.height===16))) o.visible=false; }   // (the shared gantry: the Sun Gate says it better)
+  // the smashables: a stack of three loose tiles, one draw for them all
+  if(breakables.length){ const pr=[[0,0.9,0,6.2,1.7,0.1,0xffffff],[0.5,2.7,-0.2,5.4,1.7,0.55,0xF2B024],[-0.3,4.5,0.3,4.6,1.7,-0.35,0xffffff]].map(([x,y,z,w,h,r,c])=>({g:new T.BoxGeometry(w,h,w), m:bwM(x,y,z,1,1,1,0,r,0), c})), g=bwMerge(pr), m=new T.InstancedMesh(g,new T.MeshLambertMaterial({vertexColors:true, emissive:0x140e0c}),breakables.length), cs=[0xF0583E,0x1CA8BC,0xFFF0D0,0x7A34B8,0x16946A], c=new T.Color(), d=new T.Object3D();
+    P.smash={m, gone:-1, d, list:breakables.map((b,i)=>{ for(const q of [...b.mesh.children]){ b.mesh.remove(q); if(q.geometry) q.geometry.dispose(); if(q.material && q.material.dispose) q.material.dispose(); } return {b, x:b.x, y:b.y-1.6, z:b.z, r:i*2.1}; })};
+    breakables.forEach((b,i)=>m.setColorAt(i,c.setHex(cs[i%5]).convertSRGBToLinear())); m.name='teStacks'; m.frustumCulled=false; G.add(m); }
+  skyDome=teSky(); G.add(skyDome); P.sky=skyDome;
+  { const g=new T.Group(); g.name='tessaCity'; G.add(g); }
+  groundPlane.visible=false; camera.far=2700; camera.updateProjectionMatrix(); flesh.intensity=0;
+  teTick(P, 0); return P; }
+
+const _teA=new T.Color(), _teV=new T.Vector3();
+/* — THE CLOCK: the hour of the road the player is on; what the record says (its own lights where it has them, else the beat); which tiles are turning. — */
+function teTick(P, t){
+  const U=TE_U, B=beatOf(t), still=wlRM(); U.uT.value=t%3600; U.uEye.value.copy(camera.position);
+  let me=null; if(state==='race'||state==='done'||state==='count') for(const r of racers) if(r.you){ me=r; break; }
+  const d=Math.max(0,Math.min(0.25,t-(P.lt==null?t:P.lt))), same=t===P.lt; P.lt=t;
+  let u=0.02, lap=0; if(SIM.cam && SIM.cam.free && SIM.cam.hour!=null){ u=SIM.cam.hour; lap=SIM.cam.lap||0; }
+  else if(me && state!=='count'){ lap=me.lap|0; u=(me.prog||0); if(lap===0 && !me._cp && u>0.6) u=0.02; if(me.finished || state==='done') u=0.03; }
+  else if(state==='menu'){ u=nearest(camera.position.x, camera.position.z)/STEPS; }
+  const [i0,i1,f]=teHourAt(u), A=TE_HOURS[i0], Z=TE_HOURS[i1], m=f*f*(3-2*f); P.u=u; P.hour=m<0.5?A.k:Z.k;
+  const key=i0+m*(i1===i0?0:1)+(i1<i0?100:0); if(P.seen!==key){ P.seen=key; const mx=(v,a,b)=>v.set(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m), hx=(v,a,b)=>mx(v,teLin(a),teLin(b)), L=(a,b)=>a+(b-a)*m;
+    U.uSun.value.copy(teDir(A.sun[0],A.sun[1])).lerp(_teV.copy(teDir(Z.sun[0],Z.sun[1])),m); if(U.uSun.value.lengthSq()<0.05) U.uSun.value.y+=0.4; U.uSun.value.normalize();
+    mx(U.uSunC.value,A.light,Z.light); mx(U.uOpen.value,A.open,Z.open); mx(U.uUnder.value,A.under,Z.under); hx(U.uAir.value,A.air[0],Z.air[0]); U.uFog.value.set(L(A.air[1],Z.air[1]),L(A.air[2],Z.air[2]),L(A.air[3],Z.air[3]));
+    hx(U.uSea0.value,A.sea[0],Z.sea[0]); hx(U.uSea1.value,A.sea[1],Z.sea[1]); hx(U.uSea2.value,A.sea[2],Z.sea[2]); hx(U.uGl.value,A.sky[4],Z.sky[4]);
+    for(let q=0;q<6;q++){ U.uS.value[q].set(...teHex(A.sky[q])); U.uS.value[q+6].set(...teHex(Z.sky[q])); } U.uPicA.value.set(...A.pic); U.uPicB.value.set(...Z.pic); U.uMix.value=i0===i1?0:f; U.uCaus.value=L(A.k==='baths'?1:0,Z.k==='baths'?1:0);
+    P.key=L(A.key[1],Z.key[1]); P.sky2=L(A.hemi[2],Z.hemi[2]); sun.color.setHex(A.key[0]).lerp(_teA.setHex(Z.key[0]),m); hemi.color.setHex(A.hemi[0]).lerp(_teA.setHex(Z.hemi[0]),m); hemi.groundColor.setHex(A.hemi[1]).lerp(_teA.setHex(Z.hemi[1]),m); rim.color.setHex(A.edge[0]).lerp(_teA.setHex(Z.edge[0]),m); rim.intensity=L(A.edge[1],Z.edge[1])*1.2; fill.intensity=0;
+    sun.position.copy(U.uSun.value).multiplyScalar(300); if(sun.position.y<120) sun.position.y=120; rim.position.set(-U.uSun.value.x*200,60,-U.uSun.value.z*200);
+    if(scene.fog){ scene.fog.color.setRGB(U.uAir.value.x,U.uAir.value.y,U.uAir.value.z); scene.fog.near=1100; scene.fog.far=2400; if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color); } }
+  // the last lap: the city turns its night side, out from the gate
+  { const last=me && !me.finished ? lap>=lapsOf()-1 && lapsOf()>1 : (state==='done' || (me && me.finished)) ? P.nt!=null : (SIM.cam && SIM.cam.lap)?true:false; if(last && P.nt==null) P.nt=(SIM.warped || !me || (me.prog||0)>0.03) ? t-60 : t; if(!last) P.nt=null; const a=P.nt==null?-1:t-P.nt; if(P.nt!=null){ U.uNight.value.set(SAMP[0].p.x,SAMP[0].p.z,still?1e5:-60+a*620,1); U.uDark.value=Math.max(0,Math.min(1,still?1:a/2.4)); } else { U.uNight.value.w=0; U.uDark.value=0; } P.night=U.uDark.value; }
+  // the record
+  const b=(B.beats||0)+(B.k||0), bar=Math.floor(b/4); let lvl=0.25+0.55*Math.exp(-(B.phase||0)*3.6)+0.35*Math.exp(-(B.bar||0)*2.0), hit=(B.bar||0)<0.5 && bar%2===0; const sg=B.src==='station' && B.h && B.h.song && typeof B.h.song.lights==='function' ? B.h.song : null;
+  if(sg){ const Q=sg.lights(bar,b-4*bar,P.L); if(Q && Q.lvl===Q.lvl){ lvl=Q.lvl; hit=Q.wave!=null && Q.wave>=0 && Q.wave<0.6; } }
+  if(!same){ const want=still?0.55:Math.max(0.08,Math.min(1.3,lvl)); P.lvl=want>P.lvl?want:P.lvl+(want-P.lvl)*(1-Math.exp(-d*12)); U.uLvl.value=P.lvl;
+    // the wave: a band of tiles going over, away down the road, on an accent; never two within a second and a half
+    if(t<P.wt) P.wt=-9; if(hit && !still && t-P.wt>1.6 && bar!==P.wn){ P.wn=bar; P.wt=t; P.w0=u+0.006; } const a=t-P.wt, on=a>=0 && a<2.1 && !still; U.uWave.value.set((((P.w0+a*0.105)%1)+1)%1,0.0085,on?1:0,0.007);
+    // the Swimmers swim, a stroke to two beats; the Face winks on every other bar as you come up the straight to her
+    { const w=still?0:((Math.floor(b/2)%2)+2)%2; P.swim+=(w-P.swim)*Math.min(1,d*9); U.uSwim.value=Math.abs(w-P.swim)<0.02?w:P.swim; const x=b-4*bar, k=!still && ((bar%2)+2)%2===1 && x>=1 && x<2.4 ? 1 : 0; P.wink+=(k-P.wink)*Math.min(1,d*14); U.uWink.value=P.wink<0.02?0:P.wink>0.98?1:P.wink; }
+    if(P.whale){ const g=P.whale, x=still?0:Math.sin(b*Math.PI/8); g.quaternion.setFromAxisAngle(g.userData.ax, 0.055*x); } }
+  const inT=me && !me.finished && tunnelAt(me.prog||0) ? 1 : 0; P.tun+=(inT-P.tun)*(SIM.warped?1:Math.min(1,d*3)); sun.intensity=P.key*(1-0.16*P.tun)*(1-0.12*P.night); hemi.intensity=P.sky2*(1-0.06*P.night);
+  if(P.smash){ const S=P.smash; let n=0; for(const v of S.list) if(!v.b.mesh.visible) n++; if(n!==S.gone){ S.gone=n; S.list.forEach((v,i)=>{ S.d.position.set(v.x,v.y,v.z); S.d.rotation.set(0,v.r,0); S.d.scale.setScalar(v.b.mesh.visible?1:0.0001); S.d.updateMatrix(); S.m.setMatrixAt(i,S.d.matrix); }); S.m.instanceMatrix.needsUpdate=true; } }
+}
+/* the air (LUX.live): none. The racers take the light of the place; a boost's tunnel is the hour's own colour, never a white one. */
+function teAirNow(S,X){ const P=TRACK_PULSE.tessa, H=(P&&P.city&&TE_HOURS.find(h=>h.k===P.hour))||TE_HOURS[0], n=P&&P.night||0; X.mist=0; X.aer=0; X.bloom=0.62+0.10*S.down+0.16*n; X.vig=0.14+0.06*n; X.lit=0.12+0.24*S.tunnel+0.28*S.boost+(H.k==='moon'?0.18:0)+0.14*n; X.litCol=n>0.5?0xffc860:H.edge[0]; X.warp=0.72; X.warpCol=H.warp; }
 
 /* ============== 8-BIT BLOODSTREAM, second pass (Pixie) ============== *
  * The first cut put pastel blocks on a void, and it held up while the lap was ~3,000 units.
@@ -74394,6 +74962,7 @@ function artLeave(idx){
   if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
   if(!tk.coil) irFreeArt();    // (Iris's clay country: the shade on her ground, her sky's bands)
+  if(!tk.mosaic) teFreeArt();  // (Tessa's city: her pictures, the light on her road)
   if(!tk.testcard) stFreeArt();   // (Stacey's channels: her card and her lettering)
 }
 function buildTrack(idx){
@@ -75160,6 +75729,8 @@ function buildTrack(idx){
     skyDome=pixSky(); trackGroup.add(skyDome);
     TRACK_PULSE.pix=Object.assign({}, skyDome.userData.pix);
     pixPiers();
+  } else if(mosaic && TESSA_ON){
+    teBurn('sky');   // Tessa: the city of tesserae, built in one piece at the end (teDress); this keeps the build's random numbers in step with ?tessa=0
   } else if(mosaic){
     // Tessa: the tiled sky, the floor level, one set of shader uniforms, the piers (TESSELLATION)
     TESSA_FLOOR_Y=tessaFloorLevel(innerSign); TESSA_U=null; TESSA_MAT=null; TESSA_Q=[]; tessaUniforms();
@@ -75854,6 +76425,8 @@ function buildTrack(idx){
     pixGate(innerSign);                   // a block gantry spelling START, posts on the floor
   } else if(wire){
     veraGate(innerSign);                  // a vector gate spelling START; nothing lit on this course
+  } else if(mosaic && TESSA_ON){
+    // (the Sun Gate: teCity)
   } else if(mosaic){
     tessaGate(innerSign);                 // a tile gantry spelling START, posts on the floor
   } else if(bead){
@@ -76157,6 +76730,8 @@ function buildTrack(idx){
   } else if(pix){
     // shoulders, rumble strip, fascia and an outside parapet that stands ON the deck
     pixDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
+  } else if(mosaic && TESSA_ON){
+    teBurn('deck');
   } else if(mosaic){
     // shoulders, fascia and tile parapets standing ON the shoulder at the corridor limits
     tessaDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
@@ -76325,6 +76900,8 @@ function buildTrack(idx){
     /* root arches, the hollow log and the bell arbor were planned with the garden */
   } else if(pix){
     pixTunnel(tun.map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
+  } else if(mosaic && TESSA_ON){
+    // (the Gold Hall: teCity)
   } else if(mosaic){
     tessaTunnel(tun.map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
   } else if(bead){
@@ -77491,6 +78068,8 @@ function buildTrack(idx){
     TRACK_PULSE.arc.q=arcFlush(AK);       // every block above, as three instanced draws
   } else if(pix){
     Object.assign(TRACK_PULSE.pix, pixScenery(innerSign, ccx, ccz));   // heart, monuments, cells, districts
+  } else if(mosaic && TESSA_ON){
+    teBurn('scenery');
   } else if(mosaic){
     Object.assign(TRACK_PULSE.tessa, tessaScenery(innerSign, ccx, ccz));   // floor, portrait, statues, districts
     TRACK_PULSE.tessa.ry0=TRACK_PULSE.tessa.pylon ? TRACK_PULSE.tessa.pylon.rotation.y : 0;
@@ -77660,6 +78239,7 @@ function buildTrack(idx){
   if(TRACKS[idx].nova) TRACK_PULSE.nova=NOVA_ON ? nvBuild() : novaDress();   // Nova: the flight over the shared road (NOVA — THE FLIGHT); ?nova=0, the launch-day dressing as it stood (NOVA KIT)
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
+  if(mosaic && TESSA_ON) TRACK_PULSE.tessa=mcpIsolate(teDress, 63);   // Tessa: the city of tesserae over the shared road (TESSA — THE CITY OF TESSERAE), its numbers its own
   if(coil && IRIS_ON) TRACK_PULSE.iris=mcpIsolate(irDress, 62);   // Iris: the clay country over the shared road (IRIS — THE CLAY COUNTRY), its numbers its own
   if(TRACKS[idx].waste) TRACK_PULSE.waste=mcpIsolate(SERA_WAR ? warDress : wsDress, 97);   // Seraphina: the wasteland over the shared road (SERAPHINA — LAST GAS). (Every object it makes draws
                                                                       // its id from Math.random: seeded, it draws from a stream of its own, so a build after it, the
@@ -119734,7 +120314,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   // Pixie: the heart beats and turns, red cells turn like coins, copper bars drift
   if(TRACK_PULSE.pix) pixTick(TRACK_PULSE.pix, tsec);
   // Tessa: a slow wave turns the tiles' accents a little and back; the portrait pylon turns
-  if(TRACK_PULSE.tessa) tessaTick(TRACK_PULSE.tessa, tsec);
+  if(TRACK_PULSE.tessa) (TRACK_PULSE.tessa.city ? teTick : tessaTick)(TRACK_PULSE.tessa, tsec);   // (the city of tesserae: the hour, the record, the turning tiles)
   // Perla: the work turns on its turntable
   if(TRACK_PULSE.perla) perlaTick(TRACK_PULSE.perla, tsec);
   // Vera: the ECG write-head sweeps the horizon, solids tumble, the phage and helices turn
