@@ -48772,6 +48772,7 @@ const SIENNA_ON=!/[?&]sienna=0\b/.test(location.search);   // Sienna at sundown 
 const ROSALIE_ON=!/[?&]rosalie=0\b/.test(location.search);   // Rosalie pulled in her colour blocks at sundown (see ROSALIE — SUNDOWN AT SALT POINT); ?rosalie=0 is Rosalie exactly as she stands
 const NAMIE_ON=!/[?&]namie=0\b/.test(location.search);   // Namie in cherry season (see NAMIE — CHERRY SEASON in the WOODBLOCK KIT); ?namie=0 is Namie exactly as she stands
 const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up book (see PAIGE — THE POP-UP BOOK); ?paige=0 is Paige exactly as she stands
+const PIXIE_ON=!/[?&]pixie=0\b/.test(location.search);   // Pixie as six levels and a boss (see PIXIE — SIX LEVELS AND A BOSS); ?pixie=0 is Pixie exactly as she stands
 const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven channels, the road running through the televisions between them (see STACEY — SEVEN CHANNELS); ?stacey=0 is Stacey exactly as she stands
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
 const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: one moon, eight lights, the serpent, the tree (see EVE — THE ONLY WAY IS IN); ?eve=0 is Eve exactly as she stands
@@ -48908,9 +48909,10 @@ const TRACKS=[
 
    // 8-BIT AIR: fog in blocks (mistCell) and in steps (mistSteps), as a console would draw it, and a palette that cycles:
    // on each beat of the bar the light on the racers and the tint of the fog step to the next of four colours
-   lux:{bloom:1.1, mist:0.68, mistH:12, mistDen:0.0055, mistAir:0.0003, mistCol:0x3a2a78, mistWisp:0.95, mistScale:0.012, mistRise:0.15, mistGlow:1.4,
+   // (PIXIE_ON: no mist and no haze, and nothing glows but what is brighter than paint; the levels light the racers themselves: b8Tick)
+   lux:PIXIE_ON ? {bloom:0.8, thr:1.0, vig:0.08, lit:0.2} : {bloom:1.1, mist:0.68, mistH:12, mistDen:0.0055, mistAir:0.0003, mistCol:0x3a2a78, mistWisp:0.95, mistScale:0.012, mistRise:0.15, mistGlow:1.4,
         mistCell:8, mistSteps:5, aer:0.45, aerH:90, aerDen:0.0012, aerCol:0x4a3492, lit:0.5},
-   air:(S,X)=>{ const P=[0x40e0ff,0xff4fd8,0xffe14a,0xa070ff], c=P[Math.floor(S.bar)&3];
+   air:PIXIE_ON ? (S,X)=>b8Air(S,X) : (S,X)=>{ const P=[0x40e0ff,0xff4fd8,0xffe14a,0xa070ff], c=P[Math.floor(S.bar)&3];
      X.litCol=c; X.lit=(S.still ? 0.5 : 0.4+0.3*S.beat)+0.4*S.boost; X.mistCol=luxMix(0x3a2a78,c,0.22); X.mistGlow=1.2+(S.beat>0.5 ? 0.6 : 0); },
    critters:[0.62], pills:[0.22],
    ctrl:[[367,6,96],[430,16,-120],[279,32,-349],[30,48,-440],[-230,56,-350],
@@ -54453,6 +54455,396 @@ function pixTick(P, tsec){
     C.list.forEach((v,i)=>{ d.position.set(v.x,v.y,v.z); d.rotation.set(0, v.ph+tsec*v.w, 0); d.scale.setScalar(v.s); d.updateMatrix(); C.m.setMatrixAt(i,d.matrix); });
     C.m.instanceMatrix.needsUpdate=true; }
 }
+
+/* ============== PIXIE — SIX LEVELS AND A BOSS ============== *
+ * Pixie re-dressed, behind PIXIE_ON (?pixie=0 builds her exactly as she stands: the 8-BIT BLOODSTREAM KIT). In one sentence:
+ * a lap is one play of an old game about the bloodstream, six levels and a boss, and the road runs through all of them.
+ *
+ * What she already was is kept: the bloodstream in blocks, the banded sky, the viaduct, red cells, white cells and a heart.
+ * What was missing was the game. Every stretch is now a level with its own palette (sixteen entries, two or three of them
+ * ruling) and one idea at the scale of houses. Its name is on a gate over the road, its number beside it as big as a building:
+ *   1 PLASMA SEA    a gold sea in stepped waves under a teal sky, a sun made of squares, boats; READY on the board past the line
+ *   2 CELL BLOCK    pink and scarlet: red cells stacked like plates, and others as big as houses tumbling beside the road and over it
+ *   3 IMMUNE KEEP   blue and ice: a castle, white cells on guard with their eyes open, and the road goes in at its gate
+ *   4 NIGHT SHIFT   a street of towers at night whose windows are a meter for whatever record is on
+ *   5 DEEP BREATH   lime and violet: trees of the lung, right-angled, that fill and empty with the bar
+ *   6 HICCUPS       orange: columns that jump on the beat, and the things that live on them
+ *   BOSS THE BIG SOFTIE   a dark hall, and the heart, glaring. It keeps ahead of you all the way down it, over the road where
+ *                   the road is straight, looking back, beating to the record; its energy is the laps you have left
+ *
+ * THE PALETTE SWAP is how a console changed the scene, and how she does: a level is drawn in entries of its palette, not in
+ * colours, and when you pass under a gate the new one loads block by block, out from you along the ground and then up the sky
+ * (b8Sel). What belongs to a level you are not in stands as a paper mountain in this one's sky, until its palette is in.
+ * On the last lap the game speeds up: everything jumps twice as often, and every level comes up in its second palette.
+ *
+ * THE SKY IS A SCREEN. It is really drawn at 320 by 86 fat pixels, by hand, in an index buffer, a few times a beat (b8Paint): bands,
+ * sun, clouds, and one enormous creature to a level that goes along the horizon in steps. The dome only shows it.
+ *
+ * THE PACK COMES FIRST. The racers are smooth, round and outlined in black; the world is square, flat and has no line. The road
+ * is one deep tone a level, the verge a step darker, the kerb and the wall in two colours; what is big starts above their heads.
+ *
+ * HOW IT IS KEPT CHEAP. A level is one merged mesh of boxes (b8Bag) and one material for all of them; the blocks a wall is laid
+ * in are drawn by the shader, everything that moves is moved there too, and only the level you are in, the one ahead and the one
+ * just left are drawn at all. Every number comes from streams of its own, and then as many are taken from the race's stream as
+ * the old dressing takes (B8.DRAWS), so a seeded race is the same race with this or without it. */
+const B8={ DRAWS:{sky:136, gate:16, deck:44, tunnel:16, scenery:240}, W:320, H:86, HR:6,
+  // where the levels begin round the lap (the first a little before the line, so that the grid stands in it)
+  CUT:[0.950,0.135,0.250,0.360,0.458,0.610,0.768],
+  NAME:['PLASMA SEA','CELL BLOCK','IMMUNE KEEP','NIGHT SHIFT','DEEP BREATH','HICCUPS','THE BIG SOFTIE'],
+  /* the palettes. p: ground, ground's second, ink, road, road's second, verge, kerb, kerb's second, far ground, light, then the
+     level's own five (main, second, dark, accent, accent), white.   s: the sky, four bands from the horizon up; cloud, its middle,
+     its shade; sun, its second; creature, its light, its eye; two extras. z: the same on the last lap */
+  LV:[
+    { p:[0xf0a31a,0xffce4e,0x0b3f62,0x1b4674,0x204e7e,0x123558,0xffe6b8,0xf0602a,0xf0a31a,0xfff4d2,0xfff0cc,0xf0602a,0xa82a3c,0xffb52e,0x18b0b4,0xffffff],
+      s:[0x4be0c8,0x1cb8bc,0x0f8cac,0x0b628e,0xfff6dc,0xffd89a,0x7ed8cc,0xfff0a8,0xffb52e,0x0b3f62,0x17688a,0xfff6dc,0xf0602a,0xffce4e],
+      zp:[0x4a1a86,0xff4f86,0x1a0a44,0x2f2270,0x372a7e,0x1f1650,0xffd8a0,0xff4f86,0x4a1a86,0xfff4d2,0xffe0b0,0xff4f86,0x9a1a6a,0xffb52e,0xff7a3c,0xffffff],
+      zs:[0xff8a3c,0xec3f62,0x8c1f7c,0x36125c,0xffc27a,0xe85a6e,0xa82a78,0xfff6c8,0xff4f86,0x1a0a44,0x4a1a86,0xffe8c8,0xffd23a,0xff8a3c] },
+    { p:[0xd8486a,0xf0708a,0x4c0a26,0x501e4c,0x5a2456,0x38143c,0xfff0e8,0xe01838,0xe45a78,0xffe4dc,0xe01838,0xff7a8c,0x980e34,0xffc2c0,0xb01238,0xffffff],
+      s:[0xffc8b8,0xff9a98,0xf87088,0xdc4872,0xffe8dc,0xffc8b8,0xf87088,0xffe8dc,0xffc8b8,0x980e34,0xc82450,0xfff4ec,0xf05c74,0xe04460],
+      zp:[0x0c2a66,0x1c4c98,0x06163c,0x1e2c6a,0x243476,0x14204e,0xc8f0ff,0xff3a5c,0x0c2a66,0xd8f4ff,0xff3a5c,0xffa0b0,0xb81240,0xffd0d0,0x103a80,0xffffff],
+      zs:[0x2cc0e0,0x1480c8,0x0e4ea4,0x0a2c74,0x7ae8f4,0x2cc0e0,0x0e4ea4,0xe0fcff,0x7ae8f4,0x061a4c,0x0e3a84,0xe8ffff,0x1670b8,0x0e58a4] },
+    { p:[0x2c4cae,0x3c60c8,0x141f60,0x2c3c80,0x34458c,0x1f2c66,0xe4eaff,0xff8a2a,0x3456bc,0xf4f6ff,0xc8d4ff,0x8c9ff0,0x5468c8,0xff8a2a,0x2438a0,0xffffff],
+      s:[0x74b4ff,0x3c80f4,0x2456d8,0x1a3aa8,0xf4f6ff,0xb8ccff,0x88a8f0,0xf4f6ff,0xb8ccff,0x141f60,0x2c3c80,0xf4f6ff,0xd8e4ff,0x5c86ec],
+      zp:[0x8a1c88,0xb02c9c,0x3a0a4e,0x4a2470,0x542c7c,0x341858,0xffe0f4,0x38e0ff,0x9a2090,0xfff0fa,0xffd0f0,0xd888e0,0x8a40b8,0x38e0ff,0x6a1a80,0xffffff],
+      zs:[0xff9ac8,0xf0559e,0xb42c98,0x64207c,0xffe8f4,0xffb0d8,0xd870c0,0xffffff,0xffb0d8,0x3a0a4e,0x6a1a80,0xffe8f4,0xffd8ec,0xd050a8] },
+    { p:[0x1c0e52,0x34208c,0x0c0430,0x37287a,0x403088,0x241858,0x2cd8ff,0xff38b0,0x241466,0xe8f4ff,0x2c1c78,0x3c2a9a,0x1c1058,0x2cd8ff,0xff38b0,0xfff2c0],
+      s:[0x7a24b8,0x44168c,0x240c62,0x120640,0xfff2c0,0xffd86a,0x7a24b8,0xfff2c0,0xffd86a,0x0c0430,0x2c1c78,0xfff2c0,0x2cd8ff,0xff38b0],
+      zp:[0x06303a,0x0c5a58,0x021a22,0x12484e,0x185258,0x0a3036,0xffe23a,0x2cffa0,0x083c44,0xe8fff4,0x0c4a50,0x146468,0x062c34,0xffe23a,0x2cffa0,0xffffff],
+      zs:[0x10a088,0x0a6a6c,0x064050,0x032030,0xf4ffc8,0xffe23a,0x10a088,0xf4ffc8,0xffe23a,0x021a22,0x0c4a50,0xf4ffc8,0xffe23a,0x2cffa0] },
+    { p:[0xb4e05c,0xe4f49c,0x2c1864,0x3c2c78,0x463484,0x2a1c5a,0xf8ffd8,0x8a44f4,0xb4e05c,0xf8ffd8,0xff70a8,0xffa8c8,0x5426ac,0x8a44f4,0x3c1a84,0xffffff],
+      s:[0xe4f47a,0xb0e04c,0x68c450,0x30985c,0xfbffe0,0xd8f08c,0x9cd65a,0xfbffe0,0xe4f47a,0x2c1864,0x5426ac,0xfbffe0,0xff70a8,0xc8ea68],
+      zp:[0x3c1a84,0x6a34d0,0x1a0a40,0x3a2a80,0x44348e,0x261a5c,0xf0ffb0,0xb4f03c,0x44209a,0xf8ffd8,0xb4f03c,0xe0ff90,0x1c7a4c,0xff70a8,0x0e4a3c,0xffffff],
+      zs:[0xff70c0,0xa844f0,0x5a24b4,0x2a1268,0xffd8f0,0xff98d0,0xc860e8,0xffffff,0xffd8f0,0x0e4a3c,0x1c7a4c,0xf0ffb0,0xb4f03c,0xc858f0] },
+    { p:[0xd8481e,0xf4702a,0x5c142c,0x4c2250,0x56285a,0x38163e,0xfff0cc,0x14b4a8,0xe05420,0xfff4dc,0xffe4b0,0xf0a860,0x8a2238,0x14b4a8,0x6a1830,0xffffff],
+      s:[0xffc444,0xff9a2c,0xf86c24,0xd84420,0xfff0c0,0xffc444,0xf07a28,0xfff0c0,0xffc444,0x5c142c,0x8a2238,0xfff4dc,0xe85c22,0xc83c20],
+      zp:[0x0c4a5c,0x147a84,0x06242f,0x1c4460,0x244e6c,0x123048,0xffe8a0,0xff5a2a,0x105468,0xfff4dc,0xffb03a,0xf0702a,0x7a2030,0xff5a2a,0x5a1428,0xffffff],
+      zs:[0x4af0d0,0x18bcc0,0x0f80a0,0x0c4c78,0xe8fff4,0x9af4e0,0x18bcc0,0xffffff,0x9af4e0,0x06242f,0x144e68,0xe8fff4,0x1498b0,0x0e6890] },
+    { p:[0x0a3a40,0x125058,0x03141a,0x1d4652,0x23505c,0x12323c,0xffcc44,0xe8203c,0x0c4248,0xffe9b0,0x1a6460,0x2c8a80,0x0c3a3e,0xffcc44,0xe8203c,0xffffff],
+      s:[0x14746a,0x0e5452,0x083a40,0x05262e,0xffcc44,0xe8203c,0x0e5452,0xffe9b0,0xffcc44,0x03141a,0x0c3a3e,0xffe9b0,0x1c8a7c,0x2aa894],
+      zp:[0x5c0a14,0x861420,0x22040a,0x5a1c34,0x64223c,0x3e1024,0xffcc44,0xff3a2a,0x680c18,0xffe9b0,0x701a2a,0x98303c,0x3e0c18,0xffcc44,0xff5a2a,0xffffff],
+      zs:[0xff7a2a,0xd8341c,0x8a1420,0x3c0818,0xffcc44,0xff7a2a,0x8a1420,0xffe9b0,0xffcc44,0x22040a,0x5c0a14,0xffe9b0,0xe84a20,0xffa03a] } ],
+  // the pixel letters: five by seven, stems two thick, the game's own
+  FONT:{ A:'.###./##.##/##.##/#####/##.##/##.##/##.##', B:'####./##.##/##.##/####./##.##/##.##/####.', C:'.####/##.../##.../##.../##.../##.../.####', D:'####./##.##/##.##/##.##/##.##/##.##/####.',
+    E:'#####/##.../##.../####./##.../##.../#####', F:'#####/##.../##.../####./##.../##.../##...', G:'.####/##.../##.../##.##/##.##/##.##/.####', H:'##.##/##.##/##.##/#####/##.##/##.##/##.##', I:'##/##/##/##/##/##/##',
+    K:'##.##/##.##/####./###../####./##.##/##.##', L:'##.../##.../##.../##.../##.../##.../#####', M:'##...##/###.###/#######/##.#.##/##...##/##...##/##...##', N:'##..##/###.##/######/##.###/##..##/##..##/##..##',
+    O:'.###./##.##/##.##/##.##/##.##/##.##/.###.', P:'####./##.##/##.##/####./##.../##.../##...', R:'####./##.##/##.##/####./####./##.##/##.##', S:'.####/##.../##.../.###./...##/...##/####.', T:'######/..##../..##../..##../..##../..##../..##..',
+    U:'##.##/##.##/##.##/##.##/##.##/##.##/.###.', V:'##.##/##.##/##.##/##.##/##.##/.###./..#..', X:'##.##/##.##/.###./..#../.###./##.##/##.##', Y:'##..##/##..##/##..##/.####./..##../..##../..##..', '!':'##/##/##/##/../##/##', '/':'...#/...#/..#./..#./.#../.#../#...', ' ':'../../../../../../..',
+    '0':'#####/##.##/##.##/##.##/##.##/##.##/#####', '1':'.##./###./.##./.##./.##./.##./####', '2':'####./...##/...##/.###./##.../##.../#####', '3':'####./...##/...##/.###./...##/...##/####.', '4':'##.##/##.##/##.##/#####/...##/...##/...##',
+    '5':'#####/##.../##.../####./...##/...##/####.', '6':'.####/##.../##.../####./##.##/##.##/.###.', '7':'#####/...##/...##/..##./..##./.##../.##..', '8':'.###./##.##/##.##/.###./##.##/##.##/.###.', '9':'.###./##.##/##.##/.####/...##/...##/####.' },
+  // what is drawn in the sky: w m s a cloud and its two shades, o + W the creature, its light and its eye, x y the extras
+  ART:{ cloud:'........wwwww........./......wwwwwwwww......./...wwwwwwwwwwwwww...../..wwwwwwwwwwwwwwwwww../wwwwwwwwwwwwwwwwwwwwww/mmwwwwmmmmwwwwwmmmwwmm/.mmmmmmmmmmmmmmmmmmmm.',
+    puff:'....wwww......./..wwwwwww..www./.wwwwwwwwwwwwww/wwwmmwwwwmmwwww/.mmmmmmmmmmmmm.',
+    neck:'....oooooooo./...ooooooooo./...ooWWooooo./...ooWooooooo/...ooooooooo./....oooooo.../.....oooo..../....oooo...../....oooo...../....+ooo...../....+oooo..../.....+oooo.../.....+oooo.../....+ooooo...',
+    hump:'....oooooo..../..oooooooooo../.oooo++++oooo./.ooo......ooo./ooo........ooo',
+    germ0:'....o....o....../.....o..o......./...oooooooo...../.ooo+oooooooo.../.oo+oooooWWoWWo./oooooooooWooWooo/oooooooooWooWooo/oooooooooooooooo/.ooooooooooooo../..ooooooooooo.../....oo....oo..../....oo....oo..../....ooo...ooo...',
+    germ1:'....o....o....../....o....o....../...oooooooo...../.ooo+oooooooo.../.oo+oooooWWoWWo./oooooooooWooWooo/oooooooooWooWooo/oooooooooooooooo/.ooooooooooooo../..ooooooooooo.../......oooo....../.....oo.oo....../.....ooo.ooo....',
+    anti0:'oo..........oo/ooo........ooo/.ooo......ooo./..ooo....ooo../...oooooooo.../...oWWooWWo.../...oWoooWoo.../...oooooooo.../....oooooo..../.....oooo...../.....oooo...../....oo..oo..../...oo....oo.../...ooo...ooo..',
+    anti1:'............../oo..........oo/ooo........ooo/.oooo....oooo./...oooooooo.../...oWWooWWo.../...oWoooWoo.../...oooooooo.../....oooooo..../.....oooo...../.....oooo...../.....oooo...../......oo....../......ooo.....',
+    jelly0:'.....oooooo...../...oooooooooo.../..oo++oooooooo../.ooo+ooooooooooo/.oooooooWWooWWoo/.oooooooWoooWooo/.ooooooooooooooo/..o.oo.oo.oo.oo./..o..o..o..o..o./.o..o..o..o..o../.o...o..o..o..o./..o..o...o..o...',
+    jelly1:'................/................/.....oooooo...../..oooooooooooo../.oo++ooooooooooo/ooo+oooWWooWWooo/ooooooooWoooWooo/oooooooooooooooo/.o.oo.oo.oo.oo../..o..o..o..o..o./..o.o...o.o...o./................',
+    cell:'.....xxxxxxxxxx...../...xxxxxxxxxxxxxx.../..xxxxxyyyyyyxxxxx../.xxxxyyyyyyyyyyxxxx./.xxxxyyyyyyyyyyxxxx./..xxxxxyyyyyyxxxxx../...xxxxxxxxxxxxxx.../.....xxxxxxxxxx.....',
+    wee:'...xxxxxx.../.xxxyyyyxxx./.xxyyyyyyxx./.xxxyyyyxxx./...xxxxxx...' },
+  // carved: x red cell, p its dimple, h a highlight; the heart; a fish; the thing that lives on the columns
+  BOAT:'..........m........./..........mff......./..........mf......../..........m........./.........am........./........aamb......../.......aaamb......../......aaaambb......./.....aaaaambb......./....aaaaaambbb....../...aaaaaaambbb....../..bbbbbbbbmbbbb...../.aaaaaaaaambbbb...../..........m........./hhh.......m......hhh/hhhhhhhhhhhhhhhhhhhh/.howohowohowohowoh./.hhhhhhhhhhhhhhhhhh./..hhhhhhhhhhhhhhhh../...hhhhhhhhhhhhhh...',
+  CELL:'...xxxxx.../..xxxxxxx../.xhhxxxxxx./xxhpppppxxx/xxpppppppxx/xxpppppppxx/xxpppppppxx/xxxpppppxxx/.xxxxxxxxx./..xxxxxxx../...xxxxx...',
+  HEART:'...XXXX...XXXX.../..XXXXXX.XXXXXX../.XXXXXXXXXXXXXXX./XXXXXXXXXXXXXXXXX/XXXXXXXXXXXXXXXXX/XXXXXXXXXXXXXXXXX/XXXXXXXXXXXXXXXXX/.XXXXXXXXXXXXXXX./..XXXXXXXXXXXXX../...XXXXXXXXXXX.../....XXXXXXXXX..../.....XXXXXXX...../......XXXXX....../.......XXX......./........X........',
+  FISH:'..........cc/..bbbbb..cc./.bbbbbbbcc../bWkbbbbbbb../bWkbbbbbbb../bbbbbbbbcc../.aaaaa...cc./..........cc',
+  HIC:'.##..##./.##..##./########/#Wk##Wk#/#kk##kk#/########/##.kk.##/########' };
+const b8Rgb=(h,o)=>o.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255), _b8p=new T.Vector3(), _b8c=new T.Color(), _b8d=new T.Color();
+const b8U16=()=>Array.from({length:16},()=>new T.Vector3());
+/* what every surface reads. uA uB: the palette going out, the one coming in; uLv: their levels; uWp: where the change began and how far it has run; uBt: the lamps' level,
+   beats, beats since the bar began, one level per eighth of a bar; uMe: the player's place round the lap; uHt: where the heart stands; uSt: the pattern of the ground */
+const B8_U={ uA:{value:b8U16()}, uB:{value:b8U16()}, uLv:{value:new T.Vector2()}, uWp:{value:new T.Vector3(0,0,1e7)}, uBt:{value:new T.Vector4()}, uMe:{value:0}, uHt:{value:new T.Vector3()}, uEye:{value:0}, uPx:{value:0.0014}, uSa:{value:new T.Vector3()}, uSb:{value:new T.Vector3()}, uSky:{value:null}, uBrd:{value:null} };
+B8.SEE=`uniform vec3 uWp; uniform vec4 uBt; float b8h(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  // is the new palette in at this block yet (x), and has it only just come (y)?
+  vec2 b8Sel(vec3 w){ if(uWp.z>1e6) return vec2(1.0,0.0); vec3 c=floor((w+vec3(3.71,5.37,2.93))/18.0); float d=length((c.xz+0.5)*18.0-uWp.xy)*(0.82+0.36*b8h(c.xz+c.y*7.0)); return vec2(step(d,uWp.z),step(d,uWp.z)*step(uWp.z-34.0-0.05*uWp.z,d)); }
+`;
+/* — THE BLOCKS: one material. Light from one side, three flat tones, no gradient; the courses of a wall are drawn here, a lit edge above and to the left of
+     each block and a dark one below and to the right. fx 1 a lamp, 2 windows, 3 light running along, 5 plain (no courses), 6 a chasing lamp, 7 the verge, 8 plain and unshaded — */
+function b8Mat(both){ return new T.ShaderMaterial({ fog:false, side:both ? T.DoubleSide : T.FrontSide, extensions:{derivatives:true}, uniforms:B8_U,
+  vertexShader:`attribute vec4 aC, aMo; attribute vec2 aG, aL; attribute vec3 aPv; uniform vec3 uA[16], uB[16], uSa, uSb; uniform vec2 uLv; uniform vec4 uBt; uniform float uMe, uEye; varying vec3 vA, vB, vW; varying vec4 vG;
+    float q(float x, float s){ return floor(x/s+0.5)*s; }
+    vec3 tone(vec3 c, vec3 n, vec3 ink, float own, vec3 far, float fx){ float k=abs(n.z)*0.80-n.x*0.10; if(own<0.5) return far*(n.y>0.5 ? 1.06 : k>0.45 ? 0.90 : 0.74);
+      if(fx>6.5) return c; return n.y>0.5 ? mix(c,vec3(1.0,0.98,0.90),0.30) : n.y<-0.5 ? c*0.42 : k>0.45 ? c : mix(c*vec3(0.70,0.58,0.68),ink,0.14); }
+    void main(){ vec3 p=position, n=normal; float ty=aMo.x, b=uBt.y;
+      if(ty>0.5){ float f=fract(b*aMo.w+aMo.z);
+        if(ty<1.5){ float g=min(f/0.62,1.0); p.y+=q(aMo.y*4.0*g*(1.0-g),2.0); }                                                             // 1 hops
+        else if(ty<2.5){ float k=exp(-f*7.0)+0.55*exp(-fract(f+0.72)*9.0); p=aPv+(p-aPv)*(1.0+q(aMo.y*k,0.015)); }                               // 2 beats, lub-dub
+        else if(ty<3.5){ float x=b*0.5+aMo.z, a=(floor(x)+smoothstep(0.0,0.5,fract(x)))*0.7853982, c=cos(a), s=sin(a), cy=cos(aMo.w), sy=sin(aMo.w); vec3 d=p-aPv;   // 3 tumbles, an eighth of a turn at a time
+          float u=d.x*cy+d.z*sy, v=-d.x*sy+d.z*cy, u2=u*c-d.y*s; d.y=u*s+d.y*c; d.x=u2*cy-v*sy; d.z=u2*sy+v*cy; p=aPv+d; p.y+=q(aMo.y*sin(b*0.785+aMo.z*6.0),2.0);
+          u2=n.x*c-n.y*s; n.y=n.x*s+n.y*c; n.x=u2; }
+        else if(ty<4.5) p.y+=q(f*aMo.y,3.0);                                                                                                // 4 rises, and comes round again
+        else if(ty<5.5) p.y+=q(aMo.y*(sin(aPv.x*0.031+aPv.z*0.017-b*0.7854)+0.55*sin(aPv.z*0.043-aPv.x*0.011+b*0.5236)),4.0);                 // 5 swells
+        else if(ty<6.5){ float h=max(0.0,p.y-aPv.y), a=q(sin(b*1.5708+aMo.z),0.5)*aMo.y*h*h; p.x+=cos(aMo.w)*a; p.z+=sin(aMo.w)*a; }              // 6 sways
+        else if(ty<7.5) p.y+=q(aMo.y*(smoothstep(0.0,0.16,f)-smoothstep(0.42,0.86,f)),aMo.y/6.0);                                              // 7 jumps, and sinks
+        else if(ty<8.5){ float r=uMe-aMo.y; r-=floor(r+0.5); float k=r<0.0 ? 1.0 : r<0.012 ? 1.0-smoothstep(0.004,0.012,r) : r<0.40 ? 0.0 : 1.0;  // 8 a light by the road: rung as you pass, back for the next lap
+          float a=floor(b*2.0+aMo.z)*0.7853982, c=cos(a), s=sin(a); k*=0.45+0.55*smoothstep(48.0,110.0,distance(cameraPosition,aPv)); vec3 d=(p-aPv)*k*(1.0+0.6*step(0.0,r)*step(r,0.012)); p=aPv+vec3(d.x*c-d.z*s,d.y,d.x*s+d.z*c); p.y+=step(0.0,r)*step(r,0.012)*q(min(1.0,r/0.006)*16.0,4.0); n=vec3(n.x*c-n.z*s,n.y,n.x*s+n.z*c); }
+        else if(ty<9.5) p.y-=q(aMo.y*(smoothstep(0.0,0.12,f)-smoothstep(0.35,0.95,f)),aMo.y/6.0);                                              // 9 stamps
+        else { float k=exp(-f*7.0)+0.55*exp(-fract(f+0.72)*9.0); p=aPv+(p-aPv)*(1.0+q(aMo.y*k,0.015)); p.x+=cos(aMo.z)*uEye*aMo.w; p.z+=sin(aMo.z)*uEye*aMo.w; } }   // 10 an eye: beats with the heart and looks for you
+      int i=int(aC.a*255.0+0.5); vec3 ca=aC.rgb, cb=aC.rgb; if(i<16){ ca=uA[i]; cb=uB[i]; }
+      float oa=aL.x<-0.5 || abs(aL.x-uLv.x)<0.5 ? 1.0 : 0.0, ob=aL.x<-0.5 || abs(aL.x-uLv.y)<0.5 ? 1.0 : 0.0;
+      vA=tone(ca,n,uA[2],oa,uSa,aL.y); vB=tone(cb,n,uB[2],ob,uSb,aL.y); vG=vec4(aG,aL.y,oa+2.0*ob); vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; varying vec3 vA, vB, vW; varying vec4 vG; uniform vec3 uA[16], uB[16]; ${B8.SEE}
+    void main(){ vec2 S=b8Sel(vW); float s=S.x, fx=vG.z, own=s>0.5 ? step(1.5,vG.w) : mod(floor(vG.w+0.5),2.0); vec3 c=s>0.5 ? vB : vA; vec2 g=vG.xy, f=fract(g), w=fwidth(g); float k=1.0-smoothstep(0.22,0.55,max(w.x,w.y));
+      if(own>0.5){
+        if(fx>1.5 && fx<2.5){                                                                         // a tower's windows: the meter
+          vec2 id=floor(g); float col=b8h(vec2(id.x,3.0)), b=uBt.y, lv=floor((0.25+0.75*b8h(vec2(id.x,floor(b))))*uBt.w*11.0+1.5+2.0*col);
+          vec2 e=smoothstep(vec2(0.0),w+0.001,f-vec2(0.18,0.20))*smoothstep(vec2(0.0),w+0.001,vec2(0.82,0.78)-f); float in1=e.x*e.y, lit=step(id.y,lv), top=step(abs(id.y-lv),0.5);
+          vec3 D=s>0.5 ? uB[13] : uA[13], E=s>0.5 ? uB[14] : uA[14], W=s>0.5 ? uB[15] : uA[15], L=top>0.5 ? W : mix(D,E,step(4.5,id.y)); c=mix(c,mix(c*0.55,L,lit),in1*mix(0.35,1.0,k)); }
+        else { if(fx<4.5 || (fx>5.5 && fx<6.5)){ vec2 b=0.075+w*0.5; float hi=max(step(1.0-b.y,f.y),step(f.x,b.x)), lo=max(step(f.y,b.y),step(1.0-b.x,f.x)); c=mix(c,c*0.80,lo*k*(1.0-hi)); c=mix(c,mix(c,vec3(1.0),0.20),hi*k); }
+          if(fx>0.5 && fx<1.5) c*=0.62+0.62*uBt.x;
+          else if(fx>2.5 && fx<3.5) c=mix(c,vec3(1.0,0.97,0.86),0.85*step(fract(g.y*0.125-uBt.y*0.5),0.26));
+          else if(fx>5.5 && fx<6.5){ float a=1.0-fract(uBt.y*0.5-floor(g.x/8.0)/6.0); c*=0.42+0.95*a*a; }
+          else if(fx>6.5 && fx<7.5){ float q=step(0.5,fract((floor(g.x)+floor(g.y))*0.5)); c*=1.0+0.10*q; } } }
+      float d=own*floor(min(length(vW-cameraPosition),1400.0)/260.0)*0.075; c=mix(c,s>0.5 ? uB[8] : uA[8],d); c=mix(c,s>0.5 ? uB[9] : uA[9],S.y*0.8);
+      gl_FragColor=vec4(c,1.0); }` }); }
+/* — A BAG OF BOXES, merged. A place (F) is a foot on the ground and the two directions across and along the road; a colour under 16 is a palette entry, else a colour of its own — */
+function b8Bag(lv){ const P=[], N=[], C=[], G=[], L=[], M=[], V=[], I=[], B={F:null, lv, P};
+  const vert=(x,y,z,nx,ny,nz,c,gx,gy,fx,mo,pv)=>{ const F=B.F; if(F){ P.push(F.x+F.r[0]*x-F.t[0]*z,F.y+y,F.z+F.r[1]*x-F.t[1]*z); N.push(nx,ny,nz); } else { P.push(x,y,z); N.push(nx,ny,nz); }
+    if(c<16) C.push(0,0,0,c); else C.push(c>>16&255,c>>8&255,c&255,255); G.push(gx,gy); L.push(B.lv,fx); if(mo) M.push(mo[0],mo[1],mo[2],mo[3]); else M.push(0,0,0,0);
+    if(pv){ if(F) V.push(F.x+F.r[0]*pv[0]-F.t[0]*pv[2],F.y+pv[1],F.z+F.r[1]*pv[0]-F.t[1]*pv[2]); else V.push(pv[0],pv[1],pv[2]); } else V.push(0,0,0); };
+  // four corners, anticlockwise from the lower left as you face it, w and h its size in blocks
+  B.quad=(q,n,c,w,h,fx,o)=>{ const b=P.length/3, g0=o&&o.g||[0,0]; for(let i=0;i<4;i++) vert(q[i][0],q[i][1],q[i][2],n[0],n[1],n[2],c,g0[0]+(i===1||i===2 ? w : 0),g0[1]+(i>1 ? h : 0),fx||0,o&&o.mo,o&&o.pv); I.push(b,b+1,b+2,b,b+2,b+3); return B; };
+  // a box: the middle of its foot, its size, its colour. o: {cell, fx, mo:[kind,amount,phase,rate], pv, bot:1 (its underside is seen), ry}
+  B.box=(x,y,z,a,h,d,c,o)=>{ o=o||{}; const s=o.cell||10, fx=o.fx||0, X=a/2, Z=d/2, ca=Math.cos(o.ry||0), sa=Math.sin(o.ry||0), T3=(u,v,w)=>[x+u*ca+w*sa,y+v,z-u*sa+w*ca], R=(u,w)=>[u*ca+w*sa,0,-u*sa+w*ca], w1=Math.max(1,Math.round(a/s)), w2=Math.max(1,Math.round(d/s)), hh=fx===2 ? h/s : Math.max(1,Math.round(h/s)), oo={mo:o.mo,pv:o.pv,g:o.g};
+    B.quad([T3(-X,0,Z),T3(X,0,Z),T3(X,h,Z),T3(-X,h,Z)],R(0,1),c,w1,hh,fx,oo); B.quad([T3(X,0,Z),T3(X,0,-Z),T3(X,h,-Z),T3(X,h,Z)],R(1,0),c,w2,hh,fx,oo);
+    B.quad([T3(-X,0,-Z),T3(-X,0,Z),T3(-X,h,Z),T3(-X,h,-Z)],R(-1,0),c,w2,hh,fx,oo); if(!o.nb) B.quad([T3(X,0,-Z),T3(-X,0,-Z),T3(-X,h,-Z),T3(X,h,-Z)],R(0,-1),c,w1,hh,fx,oo);
+    if(!o.nt) B.quad([T3(-X,h,Z),T3(X,h,Z),T3(X,h,-Z),T3(-X,h,-Z)],[0,1,0],o.top==null ? c : o.top,w1,w2,fx===2 ? 0 : fx,oo); if(o.bot) B.quad([T3(-X,0,-Z),T3(X,0,-Z),T3(X,0,Z),T3(-X,0,Z)],[0,-1,0],c,w1,w2,fx===2 ? 0 : fx,oo); return B; };
+  // a picture cut out of blocks px wide, dep thick, standing on y with its middle at x: every run of one colour is one slab. map: letter -> colour; o.dep: letter -> its own thickness
+  B.art=(S,x,y,z,px,dep,map,o)=>{ o=o||{}; const R=typeof S==='string' ? S.split('/') : S, h=R.length, w=Math.max(...R.map(r=>r.length)), done=new Set();
+    for(let r=0;r<h;r++) for(let c=0;c<R[r].length;c++){ const ch=R[r][c]; if(map[ch]==null || done.has(r*99+c)) continue; let e=c; while(R[r][e+1]===ch && !done.has(r*99+e+1)) e++;
+        let f=r; for(;f+1<h;f++){ let ok=true; for(let k=c;k<=e && ok;k++) ok=R[f+1][k]===ch && !done.has((f+1)*99+k); if(!ok) break; } for(let j=r;j<=f;j++) for(let k=c;k<=e;k++) done.add(j*99+k);
+        const nx=e-c+1, ny=f-r+1, dd=o.dep && o.dep[ch]!=null ? o.dep[ch] : dep; B.box(x+((c+e+1)/2-w/2)*px*(o.flip ? -1 : 1),y+(h-1-f)*px,z,nx*px,ny*px,dd,map[ch],Object.assign({cell:px,bot:1},o)); } return B; };
+  B.text=(s,x,y,z,px,dep,c,o)=>{ const R=b8Word(s); return B.art(R,x,y,z,px,dep,{'#':c},o); };
+  B.mesh=(mat,name)=>{ if(!P.length) return null; const g=new T.BufferGeometry(), nv=P.length/3, A=(n,a,k,norm)=>g.setAttribute(n,new T.BufferAttribute(a,k,norm)), N4=new Int8Array(nv*4), L4=new Int8Array(nv*4); for(let i=0;i<nv;i++){ for(let j=0;j<3;j++) N4[i*4+j]=Math.round(N[i*3+j]*127); L4[i*4]=L[i*2]; L4[i*4+1]=L[i*2+1]; }   // (in fours: a phone's GPU takes no odd bytes)
+    A('position',new Float32Array(P),3); A('normal',N4,4,true); A('aC',new Uint8Array(C),4,true); A('aG',new Float32Array(G),2); A('aL',L4,4); A('aMo',new Float32Array(M),4); A('aPv',new Float32Array(V),3);
+    g.setIndex(nv>65535 ? new T.BufferAttribute(new Uint32Array(I),1) : new T.BufferAttribute(new Uint16Array(I),1)); g.computeBoundingSphere(); g.boundingSphere.radius+=30; const m=new T.Mesh(g,mat); m.name=name; trackGroup.add(m); return m; };
+  return B; }
+// a word as rows of # and .
+function b8Word(s){ const R=['','','','','','','']; for(let i=0;i<s.length;i++){ const G=(B8.FONT[s[i]]||B8.FONT[' ']).split('/'); for(let r=0;r<7;r++) R[r]+=(i ? '.' : '')+G[r]; } return R; }
+/* — THE SKY, a screen. Everything below draws numbers of the sky's palette into a buffer, a column every 1.125 degrees — */
+const b8Hash=(a,b)=>{ let h=Math.imul(a*374761393+b*668265263|0,1274126177); h^=h>>>13; h=Math.imul(h,1103515245); return ((h^h>>>16)>>>0)/4294967296; };
+function b8Sprites(){ if(B8.SP) return B8.SP; const K={w:4,m:5,s:6,o:9,'+':10,W:11,x:12,y:13}, O=B8.SP={}; for(const n in B8.ART){ const R=B8.ART[n].split('/'), w=Math.max(...R.map(r=>r.length)), d=new Uint8Array(w*R.length).fill(255); R.forEach((r,j)=>{ for(let i=0;i<r.length;i++) if(K[r[i]]!=null) d[j*w+i]=K[r[i]]; }); O[n]={w,h:R.length,d}; } return O; }
+function b8Spr(D,n,x,y,flip,big){ const s=B8.SP[n], W=B8.W, H=B8.H, k=big||1; x=Math.round(x); y=Math.round(y)+B8.HR; for(let j=0;j<s.h*k;j++){ const q=y+s.h*k-1-j; if(q<0 || q>=H) continue; const r=(j/k|0)*s.w; for(let i=0;i<s.w*k;i++){ const c=s.d[r+(flip ? s.w-1-(i/k|0) : (i/k|0))]; if(c!==255) D[q*W+((x+i)%W+W)%W]=c; } } }
+function b8Disc(D,x,y,r,c,c2,cut){ const W=B8.W, H=B8.H; y+=B8.HR; for(let j=-r;j<=r;j++) for(let i=-r;i<=r;i++){ const d=Math.sqrt((i+0.5)*(i+0.5)+(j+0.5)*(j+0.5)); if(d>r || y+j<B8.HR || y+j>=H) continue; if(cut && Math.hypot(i+0.5-cut[0],j+0.5-cut[1])<cut[2]) continue; D[(y+j)*W+((x+i)%W+W)%W]=c2!=null && d>r-2 ? c2 : c; } }
+const b8Rect=(D,x,y,w,h,c)=>{ const W=B8.W, H=B8.H; y+=B8.HR; for(let j=Math.max(0,y);j<Math.min(H,y+h);j++) for(let i=0;i<w;i++) D[j*W+((x+i)%W+W)%W]=c; };
+const b8Az=a=>Math.round((a+180)/360*B8.W);   // a heading, in degrees, as a column of the sky
+/* the picture: level lv, b beats in (whole and half steps only), the last lap or not */
+function b8Paint(D,lv,b,z){
+  const W=B8.W, H=B8.H, HR=B8.HR, n=Math.floor(b), h=Math.floor(b*2), ST=[0,0,1,1,1,2,2,1,1,0]; b8Sprites();
+  // the bands, their edges in broad steps
+  { const E=[[5,11,18],[6,12,19],[5,10,17],[6,12,19],[5,11,18],[5,11,18],[5,11,18]][lv]; for(let x=0;x<W;x++){ const s=ST[(x>>3)%10]+ST[(x>>4)%10]; for(let y=0;y<H;y++){ const e=y-HR; D[y*W+x]=e<0 ? 14 : e<E[0]+(s>>1) ? 0 : e<E[1]+s ? 1 : e<E[2]+s ? 2 : 3; } } }
+  if(lv===0){ b8Disc(D,b8Az(-76),8,7,7,8); for(const [a,y,k,v] of [[-128,8,0,3],[-100,12,1,4],[-50,10,1,5],[-28,7,0,3],[5,12,0,4],[40,8,0,3],[95,11,1,4],[150,8,0,3],[-160,12,1,5],[-112,20,0,6],[-60,19,0,5]]) b8Spr(D,k ? 'puff' : 'cloud',b8Az(a)+(n/v|0),y);
+    const x=b8Az(-52)-(n%60); b8Spr(D,'neck',x,-5+(n&1),1); for(let k=0;k<3;k++) b8Spr(D,'hump',x+14+k*14,-2+((n+k)&1)); }
+  else if(lv===1){ for(let k=0;k<15;k++){ const q=b8Hash(k,3), w=k%3===0, y=4+Math.floor(b8Hash(k,5)*30), sp=w ? 1 : 0.5; b8Spr(D,w ? 'cell' : 'wee',Math.floor(q*W+b*sp*2),y,0,w && k%2 ? 2 : 1); }
+    b8Spr(D,h&1 ? 'germ1' : 'germ0',b8Az(-160)+30-(h%90),0,1); }
+  else if(lv===2){ for(let k=0;k<13;k++){ const x=Math.floor((k+0.6*b8Hash(k,8))*W/13), t=6+Math.floor(b8Hash(k,9)*8); for(let y=0;y<t;y++){ const w=(t-y)*1.5|0; b8Rect(D,x-w,y,w,1,y>t-5+((k+y)%2) ? 4 : 13); b8Rect(D,x,y,w,1,y>t-4+((k+y)%2) ? 5 : 1); } }
+    for(const [a,y,k,v] of [[-170,14,0,4],[-128,13,1,3],[155,15,1,4],[-95,16,0,5],[110,13,0,4],[60,14,1,3],[0,13,0,4],[-150,24,0,5],[178,25,1,4]]) b8Spr(D,k ? 'puff' : 'cloud',b8Az(a)-(n/v|0),y);
+    b8Spr(D,n&1 ? 'anti1' : 'anti0',b8Az(-150)-(n%70),0); }
+  else if(lv===3){ for(let k=0;k<90;k++){ const x=Math.floor(b8Hash(k,1)*W), y=16+Math.floor(b8Hash(k,2)*50); if((k+h)%9) D[(y+HR)*W+x]=k%7 ? 13 : 4; } b8Disc(D,b8Az(120),14,7,7,null,[3,2,6]);
+    for(let k=0;k<40;k++){ const x=k*8, t=4+Math.floor(b8Hash(k,6)*13); b8Rect(D,x,0,7,t,10); for(let y=1;y<t-1;y+=2) for(let i=1;i<6;i+=2) if(b8Hash(k*9+i,y+(n>>2))>0.5) b8Rect(D,x+i,y,1,1,b8Hash(k,y)>0.5 ? 12 : 13); } }
+  else if(lv===4){ const br=Math.round(1.5-1.5*Math.cos(b*Math.PI/4)); for(const [a,y,k,v] of [[160,9,0,4],[118,14,1,3],[84,9,0,4],[58,15,1,5],[35,9,0,3],[-10,12,1,4],[-60,9,0,3],[-120,13,0,4],[140,24,0,5],[70,25,0,4]]) b8Spr(D,k ? 'puff' : 'cloud',b8Az(a)+(n/v|0),y+(k ? br : 0));
+    for(let k=0;k<26;k++){ const x=Math.floor(b8Hash(k,4)*W), y=Math.floor((b8Hash(k,7)*50+b*(1+k%2))%50), s=k%3===0 ? 3 : 2; b8Rect(D,x,y,s,s,4); if(s===3) b8Rect(D,x+1,y+1,1,1,1); }
+    b8Spr(D,n&1 ? 'jelly1' : 'jelly0',b8Az(75)+40-(n%80),2+(n&1)); }
+  else if(lv===5){ for(let k=0;k<64;k++){ const x=k*5, q=b8Hash(k,2), t=3+Math.floor(q*7+9*b8Hash(k,h)*(h&1 ? 0.6 : 1)); b8Rect(D,x,0,4,t,12); b8Rect(D,x,t+1,4,1,4); }
+    b8Disc(D,b8Az(20),15,7,4,5); for(const [a,y,k,v] of [[120,12,0,4],[78,15,1,3],[52,12,1,4],[0,20,0,4],[-10,12,1,4],[-110,12,0,3],[170,14,1,5],[90,24,0,5]]) b8Spr(D,k ? 'puff' : 'cloud',b8Az(a)-(n/v|0),y); }
+  else { // the hall: squares of light run out over the wall from the heart on every beat
+    const u=B8_U.uHt.value, cx=B8.hx==null ? b8Az(0) : B8.hx, cy=15, q=(h%8); for(let y=0;y<H-HR;y++) for(let x=0;x<W;x++){ let dx=Math.abs(x-cx); if(dx>W/2) dx=W-dx; const d=Math.max(dx,Math.abs(y-cy)), i=(y+HR)*W+x; if(d>8 && d%8===q%8 && d<70) D[i]=d<34 ? 13 : 12; else if((x&7)===0 && y>0 && (y&7)===((x>>3)&1 ? 4 : 0)) D[i]=12; } }
+}
+/* the screen as the dome shows it: both pictures, and between them the change, a block at a time from the horizon up */
+function b8SkyDraw(P,q){ const n=B8.W*B8.H, T8=P.thr, O=P.pix, A=P.bufA, Z=P.bufB, a=P.palA, z=P.palB; if(q>=1.1) for(let i=0;i<n;i++) O[i]=z[Z[i]]; else for(let i=0;i<n;i++){ const k=q-T8[i]; O[i]=k<0 ? a[A[i]] : k<0.05 ? z[4] : z[Z[i]]; } B8_U.uSky.value.needsUpdate=true; }
+const b8Pack=(L,p,o)=>{ for(let i=0;i<16;i++){ const h=i===14 ? p[8] : i===15 ? p[2] : L[i]; o[i]=(255<<24|(h&255)<<16|(h>>8&255)<<8|(h>>16&255))>>>0; } return o; };
+function b8Sky(){
+  const n=B8.W*B8.H, P=TRACK_PULSE.b8, buf=new Uint8Array(n*4); P.pix=new Uint32Array(buf.buffer); P.bufA=new Uint8Array(n); P.bufB=new Uint8Array(n); P.palA=new Uint32Array(16); P.palB=new Uint32Array(16); P.thr=new Float32Array(n);
+  for(let i=0;i<n;i++) P.thr[i]=Math.max(0,((i/B8.W|0)-B8.HR)/44)*0.62+0.38*b8Hash(i%B8.W,i/B8.W|0);
+  const t=new T.DataTexture(buf,B8.W,B8.H,T.RGBAFormat); t.magFilter=t.minFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; B8_U.uSky.value=t;
+  const m=new T.Mesh(new T.SphereGeometry(1150,32,24), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:B8_U, vertexShader:'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:`precision highp float; varying vec3 vP; uniform sampler2D uSky; uniform float uPx; void main(){ vec3 d=normalize(vP); vec2 p=vec2((atan(d.z,d.x)/6.2831853+0.5)*${B8.W}.0, asin(clamp(d.y,-1.0,1.0))/6.2831853*${B8.W}.0+${B8.HR}.0), s=floor(p+0.5), w=vec2(uPx*${(B8.W/6.2831853).toFixed(3)}); w.x/=max(0.05,sqrt(1.0-d.y*d.y));
+      p=s+clamp((p-s)/w,-0.5,0.5); gl_FragColor=vec4(texture2D(uSky,p/vec2(${B8.W}.0,${B8.H}.0)).rgb,1.0); }` }));
+  m.frustumCulled=false; m.renderOrder=-2; m.name='b8Sky'; return m; }
+/* — THE GROUND, one plane, seven patterns, in squares — */
+function b8Ground(x,z){ const m=new T.Mesh(new T.PlaneGeometry(7600,7600).rotateX(-Math.PI/2), new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:B8_U,
+    vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:`precision highp float; varying vec3 vW; uniform vec3 uA[16], uB[16], uHt; uniform vec2 uLv; ${B8.SEE}
+      float n2(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.0-2.0*f); return mix(mix(b8h(i),b8h(i+vec2(1.0,0.0)),f.x),mix(b8h(i+vec2(0.0,1.0)),b8h(i+vec2(1.0,1.0)),f.x),f.y); }
+      float fade(float S){ return 1.0-smoothstep(0.30,0.75,max(fwidth(vW.x),fwidth(vW.z))/S); }
+      void main(){ vec2 S=b8Sel(vW); float s=S.x, lv=s>0.5 ? uLv.y : uLv.x, b=uBt.y, k=0.0; vec3 g=s>0.5 ? uB[0] : uA[0], l=s>0.5 ? uB[1] : uA[1], far=s>0.5 ? uB[8] : uA[8], dk=g*0.80, c=g; vec2 w=vW.xz;
+        if(lv<0.5){ vec2 q=floor(w/12.0); float r=q.y+floor(abs(mod(q.x,12.0)-6.0)*0.5)+floor(b); k=fade(12.0); c=mix(c,l,k*step(mod(r,9.0),0.5)*step(0.35,b8h(vec2(floor(q.x/6.0),floor(r/9.0))))); c=mix(c,dk,k*step(abs(mod(r,9.0)-1.0),0.5)*step(0.35,b8h(vec2(floor(q.x/6.0),floor((r-1.0)/9.0))))); }
+        else if(lv<1.5){ vec2 q=w/64.0; q.x+=0.5*mod(floor(q.y),2.0); vec2 f=fract(q); k=fade(20.0); c=mix(c,l,k*step(0.07,f.x)*step(0.10,f.y)*step(0.45,b8h(floor(q)))); c=mix(c,dk,k*(1.0-step(0.07,f.x)*step(0.10,f.y))); }
+        else if(lv<2.5){ vec2 q=floor(w/56.0); k=fade(56.0); c=mix(c,l,k*mod(q.x+q.y,2.0)); }
+        else if(lv<3.5){ vec2 f=abs(fract(w/90.0)-0.5)*90.0; k=fade(18.0); c=mix(c,l,k*step(41.0,max(f.x,f.y))); c=mix(c,s>0.5 ? uB[14] : uA[14],k*step(43.6,max(f.x,f.y))*step(0.6,b8h(floor(w/90.0)))*0.8); }
+        else if(lv<4.5){ vec2 q=floor(w/22.0); float e=n2(q/7.0+vec2(b*0.03,0.0))+0.35*n2(q/2.6), e2=n2((q+vec2(0.0,1.0))/7.0+vec2(b*0.03,0.0))+0.35*n2((q+vec2(0.0,1.0))/2.6); k=fade(22.0); c=mix(c,l,k*step(0.66,e)); c=mix(c,dk,k*step(e,0.66)*step(0.66,e2)); }
+        else if(lv<5.5){ vec2 q=floor(w/14.0), i=floor(q/15.0), f=abs(mod(q,15.0)-7.0); float r=max(f.x,f.y), a=mod(floor(b*2.0)+floor(b8h(i)*8.0),8.0); k=fade(14.0); c=mix(c,l,k*step(abs(r-a),0.5)); c=mix(c,dk,k*step(abs(r-a+1.0),0.5)*step(0.5,a)); }
+        else { vec2 q=floor(w/46.0); float r=max(abs(w.x-uHt.x),abs(w.y-uHt.z)); k=fade(46.0); c=mix(c,l,k*mod(q.x+q.y,2.0)); r=floor(r/46.0)-floor(fract(b*0.5)*22.0); c=mix(c,s>0.5 ? uB[14] : uA[14],0.55*step(abs(r),0.5)*(1.0-fract(b*0.5))*k); }
+        float D=length(vW-cameraPosition); c=mix(c,far,min(1.0,floor(D/200.0)*0.17)); c=mix(c,s>0.5 ? uB[9] : uA[9],S.y*0.7); gl_FragColor=vec4(c,1.0); }` })); m.position.set(x,PIX_FLOOR_Y,z); m.frustumCulled=false; m.name='b8Ground'; return m; }
+/* — THE ROAD: one deep tone laid in two so near that only speed shows it, a kerb in blocks of two colours, a dash. Nothing on it shines — */
+function b8RoadMat(rep){ return new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:B8_U,
+  vertexShader:`varying vec2 vU; varying vec3 vW; void main(){ vU=vec2(uv.x,uv.y*${rep.toFixed(6)}); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`precision highp float; varying vec2 vU; varying vec3 vW; uniform vec3 uA[16], uB[16]; ${B8.SEE} void main(){ vec2 S=b8Sel(vW), q=vec2(vU.x*8.0,vU.y*12.0), i=floor(q), w=fwidth(q); bool n=S.x>0.5; vec3 rd=n ? uB[3] : uA[3], rk=n ? uB[4] : uA[4], k1=n ? uB[6] : uA[6], k2=n ? uB[7] : uA[7], c=mix(rd,rk,mod(i.x+i.y,2.0)*(1.0-smoothstep(0.4,0.9,max(w.x,w.y))));
+      float x=abs(vU.x-0.5), e=fwidth(vU.x), y=fract(vU.y), kb=step(0.5,fract(q.y/6.0)); c=mix(c,rd*0.62,smoothstep(0.436-e,0.436,x)); c=mix(c,mix(mix(k1,k2,kb),rd,0.16),smoothstep(0.448-e,0.448,x));
+      c=mix(c,mix(k1,rd,0.36),(1.0-smoothstep(0.022,0.022+e,x))*step(y,0.333)); { float r=floor(vU.y*20.0); if(r<4.0 && x<0.436) c=mix(rd*0.55,k1,mod(floor(vU.x*16.0)+r,2.0)); }
+      c=mix(c,n ? uB[9] : uA[9],S.y*0.6); gl_FragColor=vec4(c,1.0); }` }); }
+/* — THE BOARDS: a screen of blocks, each lit or not. One small picture (64 by 32) holds all three: the line's, the boss's energy, the score — */
+function b8Boards(of){ const P=[], U=[]; let buf=null; if(!of){ buf=new Uint8Array(64*32*4); const t=B8_U.uBrd.value=new T.DataTexture(buf,64,32,T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; }   // (of: another screen that shows the same picture)
+  return { px:of ? of.px : new Uint32Array(buf.buffer), key:'', add(F,x,y,z,w,h,cx,cy,cw,ch){ for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){ const u=x+(a-0.5)*w, v=y+b*h; P.push(F.x+F.r[0]*u-F.t[0]*z,F.y+v,F.z+F.r[1]*u-F.t[1]*z); U.push(cx+a*cw,cy+b*ch); } },
+    mesh(name){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.computeBoundingSphere(); const m=new T.Mesh(g,new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:B8_U, vertexShader:'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'precision highp float; uniform sampler2D uBrd; varying vec2 vU; void main(){ vec2 i=floor(vU), f=fract(vU), w=fwidth(vU); vec4 t=texture2D(uBrd,(i+0.5)/vec2(64.0,32.0)); float on=step(0.5,t.a), k=1.0-smoothstep(0.25,0.6,max(w.x,w.y)); vec3 c=mix(vec3(0.055,0.035,0.12),t.rgb,on); vec2 b=0.10+w*0.5; float hi=max(step(1.0-b.y,f.y),step(f.x,b.x)), lo=max(step(f.y,b.y),step(1.0-b.x,f.x)); c=mix(c,c*0.6,lo*k*(1.0-hi)); c=mix(c,mix(c,vec3(1.0),on>0.5 ? 0.35 : 0.07),hi*k); gl_FragColor=vec4(c,1.0); }' })); m.name=name; return m; },
+    rect(x,y,w,h,c){ for(let j=0;j<h;j++) for(let i=0;i<w;i++) if(x+i>=0 && x+i<64 && y+j>=0 && y+j<32) this.px[(y+j)*64+x+i]=c ? (255<<24|(c&255)<<16|(c>>8&255)<<8|(c>>16&255))>>>0 : 0; },
+    // text with its middle at cx (or from the left, l), its foot on row y
+    text(s,cx,y,c,l){ const R=b8Word(s), w=R[0].length, x=l ? cx : Math.round(cx-w/2); for(let r=0;r<7;r++) for(let i=0;i<R[r].length;i++) if(R[r][i]==='#') this.rect(x+i,y+6-r,1,1,c); } }; }
+/* — PLACES. From the road: u round the lap, lat out from it (more than nothing, toward the infield); as a driver sees it, x to their right, y up from the floor, z back toward
+     them. dn: how high the road is there. Moved outward until it stands r clear of every leg of the road. — */
+function b8At(u,lat,r){ const N=STEPS, s=SAMP[((Math.round(u*N)%N)+N)%N], l=Math.hypot(s.t.x,s.t.z), t=[s.t.x/l,s.t.z/l], R=[-t[1],t[0]], sd=Math.sign(lat)||1; let o=Math.abs(lat), x, z;
+  for(let k=0;;k++,o+=6){ x=s.p.x+s.n.x*innerSign*sd*o; z=s.p.z+s.n.z*innerSign*sd*o; if(r==null || pixClear(x,z,r)) break; if(k===40) return null; }
+  return { x, y:PIX_FLOOR_Y, z, t, r:R, s, dn:s.p.y-PIX_FLOOR_Y, sg:(s.n.x*R[0]+s.n.z*R[1])*innerSign>0 ? 1 : -1, right:sd*((s.n.x*R[0]+s.n.z*R[1])*innerSign>0 ? 1 : -1) }; }
+// the outside of the bend here: where a driver looks, and an upright phone sees
+const b8Out=u=>{ const s=SAMP[((Math.round(u*STEPS)%STEPS)+STEPS)%STEPS]; return (s.bank||0)>0.02 ? 1 : -1; };
+/* where a level begins: a low gate over the road with the level's name on its beam (the way through is 98 wide, off-centre, for the infield's apron may be driven, and 44 clear), and its
+   number beside it as big as a building, on the side a driver is looking at (higher where that is the outside of a bend: the deck leans up that way, and its wall with it). n 6: the boss has no number, only the word */
+function b8Gate(B,u,n,c,sd){ const f=b8At(u,0), cx=f.sg*9.5, W=49, T0=f.dn+44, nm=b8Word(B8.NAME[n]), px=Math.min(1.5,W*1.84/nm[0].length); B.F=f;
+  for(const k of [-1,1]){ const x=cx+k*(W+9); B.box(x,0,0,18,T0+16,18,c[1],{cell:9}); B.box(x,T0+16,0,24,7,24,c[0],{cell:7,bot:1}); B.box(x,f.dn-6,0,26,9,26,c[2],{cell:9}); }
+  B.box(cx,T0,0,W*2,16,12,c[2],{cell:16,fx:5,bot:1}); B.box(cx,T0+16,0,W*2,4,16,c[0],{cell:8}); B.text(B8.NAME[n],cx,T0+8-px*3.5,6.8,px,1.6,c[3],{fx:5}); if(n===6){ B.box(cx,T0+20,0,W*2,38,12,c[2],{cell:19,fx:5,bot:1}); B.box(cx,T0+58,0,W*2,4,16,c[0],{cell:8}); B.text('BOSS',cx,T0+23.4,7,4.4,3,0xff3a50,{fx:5}); } B.F=null;
+  if(n!==6 && sd){ const p=b8At(sd[0],sd[1],30); if(p){ B.F=p; const y=p.dn-(sd[1]<0 ? 3 : 15); B.box(0,0,0,54,y,28,c[2],{cell:14}); B.box(0,y,0,62,9,34,c[1],{cell:9,bot:1}); B.text(String(n+1),0,y+9,0,8.8,22,c[4]==null ? c[3] : c[4],{mo:[1,5,0,1]}); B.F=null; } } }
+/* — THE DECK, where the old one stood: a verge to 35 outside and 54 inside, a lip, and the walls where the physics has them, as blocks of two colours, one high and one low — */
+function b8Deck(inS, tun){ const B=b8Bag(-1), N=STEPS, inT=i=>tun.some(([a,b])=>i>=a-1 && i<=b+1), pt=(s,L)=>s.p.clone().addScaledVector(s.bn,L/Math.cos(s.bank||0)), Q=v=>[v.x,v.y,v.z], up=[0,1,0];
+  for(let i=0;i<N;i++){ const A=SAMP[i], D=SAMP[(i+1)%N];
+    for(const k of [1,-1]){ const out=k===inS ? 54 : 35, a=A.p.clone().addScaledVector(A.bn,k*HW), b=A.p.clone().addScaledVector(A.bn,k*out), c=D.p.clone().addScaledVector(D.bn,k*out), d=D.p.clone().addScaledVector(D.bn,k*HW), w=(out-HW)/16;
+      B.quad(k>0 ? [Q(a),Q(b),Q(c),Q(d)] : [Q(b),Q(a),Q(d),Q(c)],up,5,w,0.59,7,{g:[k*0.5+0.5,(i%22)*0.59]});
+      B.quad([[b.x,b.y-7,b.z],[c.x,c.y-7,c.z],Q(c),Q(b)],[0,0,1],2,1,1,5); }
+    if(!inT(i)) for(const [k,l] of [[-inS,29.3],[inS,49.3]]){ const j=i/3|0, h=j%2 ? 3.4 : 5.0, a=pt(A,k*l), b=pt(D,k*l), c=pt(D,k*(l+3)), d=pt(A,k*(l+3)), t=Math.max(a.y,d.y)+h, u=Math.max(b.y,c.y)+h, col=j%2 ? 7 : 6, g=[(i%3)/3,0];
+      B.quad([[b.x,b.y-1,b.z],[a.x,a.y-1,a.z],[a.x,t,a.z],[b.x,u,b.z]],[0,0,1],col,0.334,1,0,{g}); B.quad([[a.x,t,a.z],[b.x,u,b.z],[c.x,u,c.z],[d.x,t,d.z]],up,col,0.334,1,0,{g});
+      if(i%3===0) B.quad([[a.x,a.y-1,a.z],[d.x,d.y-1,d.z],[d.x,t,d.z],[a.x,t,a.z]],[1,0,0],col,1,1,0); } }
+  // the piers: a stack of blocks, every ninth sample
+  for(let i=4;i<N;i+=9){ const f=b8At(i/N,0), top=f.dn-3; if(top<9) continue; B.F=f; const tilt=Math.abs(Math.tan(f.s.bank||0)); B.box(0,0,0,34,Math.max(2,top-tilt*17-3),14,5,{cell:12,nt:1}); B.F=null; }
+  // lights by the road: an O at a time (oxygen), in runs of six, on the verge
+  const C=TRACK_PULSE.b8.lamps=[]; for(const [u,k] of [[0.022,1],[0.078,-1],[0.146,-1],[0.206,-1],[0.274,-1],[0.314,-1],[0.476,-1],[0.518,-1],[0.572,1],[0.648,-1],[0.698,-1],[0.752,1],[0.802,-1],[0.872,-1],[0.962,1]]) for(let j=0;j<6;j++){ const uu=u+j*0.0030, s=SAMP[Math.floor(uu*N)%N], q=s.p.clone().addScaledVector(s.bn,k*inS*25.6), y=q.y+5.2, pv=[q.x,y+2.6,q.z]; C.push([uu,k*25.6]);
+const o={cell:9,mo:[8,uu,j*0.5,0],pv,bot:1,fx:8}; for(const e of [-1,1]){ B.box(q.x+e*1.75,y+0.7,q.z,1.1,4.6,1.1,9,o); B.box(q.x,y+2.45+e*1.75,q.z,2.4,1.1,1.1,9,o); } }
+  B.mesh(TRACK_PULSE.b8.mat2,'b8Deck').frustumCulled=false; }
+/* A LITTLE PAST THE LINE (the lens that shows the grid before the off stands between them): a board across the road that says READY, then which lap it is, over a chequer; and on the beam as many hearts as there are laps to run */
+function b8Start(inS){ const B=b8Bag(-1), f=b8At(0.0165,0), cx=f.sg*9.5, T0=f.dn+42; B.F=f; for(const k of [-1,1]){ const x=cx+k*60; B.box(x,0,0,20,T0+26,20,0x0b628e,{cell:10}); B.box(x,T0+26,0,26,6,26,0xfff0cc,{cell:6,bot:1}); B.box(x,f.dn-6,0,28,10,28,0xf0602a,{cell:9}); }
+  B.box(cx,T0,0,102,26,10,0x0b3f62,{cell:13,fx:5,bot:1}); for(let k=0;k<17;k++) for(let j=0;j<2;j++) B.box(cx+(k-8)*6,T0-10+j*5,0,6,5,8,(k+j)&1 ? 0xfff6dc : 0x14182e,{cell:6,bot:1,fx:5}); B.box(cx,T0+26,0,102,4,14,0xfff0cc,{cell:6}); 
+  const L=lapsOf()||4; for(let k=0;k<L;k++) B.art('.##.##./#######/#######/#######/.#####./..###../...#...',cx+(k-(L-1)/2)*24,T0+34,0,2.6,6,{'#':0xf02c44},{mo:[1,4,-k*0.25,1]}); B.F=null;
+  TRACK_PULSE.b8.start=B.mesh(TRACK_PULSE.b8.mat,'b8Start'); TRACK_PULSE.b8.brd=b8Boards(); TRACK_PULSE.b8.brd.add(f,cx,T0+2,5.4,98,22,0,0,44,10); }
+/* 4: THE STREET. Towers on both sides of the narrow stretch, close as houses, their windows the record's meter; hoops of light over the road, one after another */
+function b8Street(inS, tun){ const [i0,i1]=tun[0], B=b8Bag(3); let n=0; for(let i=i0+4;i<i1-1;i+=4){ for(const k of [1,-1]){ const h1=b8Hash(i,k+5), h2=b8Hash(i,k+9), f=b8At(i/STEPS,k*(33.5+20)), H=f.dn+46+Math.floor(h1*9)*14+(n%3===0 ? 40 : 0), w=39; B.F=f; const d=40, rows=Math.floor(f.dn/11);
+        B.box(0,0,0,w,H,d,n%2 ? 12 : 10,{cell:11,fx:2,g:[n*9+(k>0 ? 4 : 0),-rows]}); B.box(0,H,0,w-10,8,d-10,11,{cell:9}); if(h2>0.45) B.box(0,H+8,0,10,14+Math.floor(h2*3)*10,10,h2>0.7 ? 13 : 14,{cell:10,fx:1}); n++; } }
+  let q=0; for(let i=i0+7;i<i1-3;i+=7,q++){ const f=b8At(i/STEPS,0), t=Math.abs(Math.tan(f.s.bank||0))*31, y=f.dn-t-4, T0=f.dn+44, c=q%2 ? 14 : 13; B.F=f; for(const k of [-1,1]) B.box(k*32.6,y,0,3.2,T0-y,3.2,c,{cell:8,fx:6,g:[q*8,0]}); B.box(0,T0,0,68.4,3.2,3.2,c,{cell:12,fx:6,g:[q*8,0],bot:1}); B.box(0,T0+9,0,48,3.2,3.2,c,{cell:12,fx:6,g:[q*8,0],bot:1}); for(const k of [-1,1]) B.box(k*25.6,T0+3.2,0,3.2,6,3.2,c,{cell:8,fx:6,g:[q*8,0],nt:1}); }
+  B.F=null; return B; }
+/* — the big things. Each stands in a place (B.F), y0 the height of the road there — */
+// a red cell lying flat: three slabs crossed, so that it is round in steps
+function b8Plate(B,x,y,z,R,h,c,o){ B.box(x,y,z,R*2,h,R*1.1,c,Object.assign({cell:h,bot:1},o)); B.box(x,y+0.3,z,R*1.6,h-0.1,R*1.6,c,Object.assign({cell:h,bot:1},o)); B.box(x,y+0.6,z,R*1.1,h-0.2,R*2,c,Object.assign({cell:h,bot:1},o)); }
+// a white cell with its eyes open: a ball in steps, looking down its front
+function b8Guard(B,x,y,z,s,o){ const k=s/9, c=10; for(const [w,h,d,y0] of [[9,5,7,2],[7,5,9,2],[7,7,7,1],[5,9,5,0],[9,7,5,1],[5,7,9,1]]) B.box(x,y+y0*k,z,w*k,h*k,d*k,c,Object.assign({cell:k*2.4,bot:1},o)); for(const e of [-1,1]){ B.box(x+e*1.7*k,y+4.0*k,z+4.4*k,1.8*k,2.4*k,1.0*k,0x141f60,Object.assign({fx:5},o)); B.box(x+e*1.7*k-0.35*k,y+5.3*k,z+4.8*k,0.7*k,0.8*k,0.6*k,0xffffff,Object.assign({fx:5},o)); } }
+// a tower of the keep: a shaft, a wider head with teeth, a roof in steps
+function b8Tower(B,x,z,w,h,c,roof,s){ s=s||10; B.box(x,0,z,w,h,w,c,{cell:s}); B.box(x,h,z,w+s,s*1.4,w+s,11,{cell:s*0.7,bot:1}); if(roof) for(let k=0;k<4;k++) B.box(x,h+s*1.4+k*s*1.3,z,(w+s*0.4)*(1-k*0.25),s*1.3,(w+s*0.4)*(1-k*0.25),14,{cell:s}); else for(const a of [-1,0,1]) for(const b of [-1,0,1]) if(a||b) B.box(x+a*(w+s*0.2)/2,h+s*1.4,z+b*(w+s*0.2)/2,s*0.9,s*1.1,s*0.9,c,{cell:s}); }
+// a tree of the lung: a trunk, arms at right angles, and at each end a bunch that fills on the bar
+function b8Tree(B,y0,h,w,ph){ const T=y0+h, bunch=(x,y,z,s,q)=>{ const mo=[2,0.20,q*0.25,0.25], o={cell:s*0.5,mo,pv:[x,y+s*0.4,z],bot:1}; B.box(x,y,z,s*1.6,s,s*1.1,10,o); B.box(x,y-s*0.22,z,s*1.05,s*1.44,s*1.25,10,o); B.box(x,y+s*0.2,z,s*1.2,s*0.6,s*1.5,11,o); };
+  B.box(0,0,0,w,T,w,12,{cell:w*0.5}); for(const [k,a,l,up,big] of [[1,0.10,2.2,0.7,1.15],[-1,0.34,2.5,0.8,1.35],[1,0.62,1.9,0.5,1.0]]){ const y=y0+h*a, L=l*w, t=w*0.55; B.box(k*(L/2+w*0.2),y,0,L,t,t,12,{cell:t,bot:1}); B.box(k*L,y+t,0,t,up*w,t,12,{cell:t}); bunch(k*L,y+t+up*w,0,big*w,ph+(k>0 ? 1 : 0)); } bunch(0,T,0,w*1.9,ph); }
+// a piece of ground that floats: a flat top and a point in steps under it
+function b8Isle(B,x,y,z,w,mo,c,c2){ for(let k=0;k<4;k++) B.box(x,y-9*(k+1),z,w*(1-k*0.24),9,w*0.7*(1-k*0.24),k ? c2 : c,{cell:9,bot:1,mo}); }
+const b8Fish={b:11,c:12,a:10,W:0xffffff,k:0x0b3f62};
+function b8Scenery(inS, tun){
+  const P=TRACK_PULSE.b8, BG=[0,1,2,3,4,5,6].map(b8Bag); let B=BG[0]; const on=(b,p,fn)=>{ if(!p) return; B=b; b.F=p; fn(p); b.F=null; }, yaw=(p,a)=>Math.atan2(p.r[1],p.r[0])+a;
+  // — 1, the sea: columns that swell in steps along both shores, three boats where the road is looking, fish that jump —
+  { B=BG[0]; const seen=new Set(); for(let u=0.946;u<1.140;u+=0.0032) for(const k of [-1,1]) for(let j=0;j<6;j++){ const s=SAMP[Math.floor((u%1)*STEPS)], o=(k===1 ? 74 : 54)+j*24, x=Math.round((s.p.x+s.n.x*k*inS*o)/22), z=Math.round((s.p.z+s.n.z*k*inS*o)/22), id=x*4096+z; if(seen.has(id)) continue; seen.add(id); if(!pixClear(x*22,z*22,16)) continue; const c=(x+z)&1 ? 0 : 1; B.box(x*22,PIX_FLOOR_Y-34,z*22,22,38+((x*7+z*3)%3)*3,22,c,{cell:22,top:c,mo:[5,7,0,0],pv:[x*22,0,z*22],fx:5}); } }
+  for(const [u,lat,px,w,dy] of [[0.0245,-104,6.0,0,15],[0.054,108,5.6,1,12],[0.0965,-100,6.6,0,18],[0.970,122,4.8,1,10]]) on(BG[0],b8At(u,lat,40),p=>B.art(B8.BOAT,0,Math.max(6,p.dn-dy),0,px,px*1.6,w ? {m:12,a:14,b:10,f:13,h:12,w:10,o:11} : {m:12,a:10,b:11,f:13,h:12,w:10,o:14},{mo:[1,5,w*0.5,0.5],flip:p.right>0,dep:{h:px*4,w:px*4.4,o:px*4.4,m:px},fx:5}));
+  for(const [u,lat,q] of [[0.031,78,0],[0.036,84,0.5],[0.078,-62,0],[0.083,-68,0.5],[0.112,-64,0.25]]) on(BG[0],b8At(u,lat,10),p=>B.art(B8.FISH,0,p.dn-22,0,3.4,7,b8Fish,{mo:[1,34,q,0.5],flip:p.right<0,fx:5}));
+  // — 2: plates of red cells, eight or nine high, leaning with the bar; and cells the size of houses, tumbling beside the road and over it —
+  for(const [u,lat,n,Rr] of [[0.1535,-74,8,22],[0.1760,-92,10,26],[0.2005,-78,9,24],[0.2200,-100,11,28],[0.1665,96,8,22],[0.2140,92,7,22]]) on(BG[1],b8At(u,lat,Rr+3),p=>{ const y0=Math.max(0,p.dn-10); B.box(0,0,0,Rr*1.5,y0,Rr*1.5,12,{cell:12}); const mo=[6,0.0006,u*60,yaw(p,0)]; for(let k=0;k<n;k++) b8Plate(B,((k*5)%3-1)*2.6,y0+k*10,((k*7)%3-1)*2.2,Rr,9.4,k%4===2 ? 11 : 10,{mo,pv:[0,y0,0]}); });
+  const cell=(p,x,y,z,px,ph,ax)=>B.art(B8.CELL,x,y-5.5*px,z,px,px*3.2,{x:10,p:12,h:11},{mo:[3,6,ph,yaw(p,ax)],pv:[x,y,z],dep:{p:px*1.6,h:px*3.3}});
+  for(const [u,lat,y,px,ph,ax] of [[0.1885,-112,58,6.0,0.3,0],[0.1650,-128,66,6.2,1.7,1.2],[0.2300,112,60,5.4,3.1,1.6]]) on(BG[1],b8At(u,lat,34),p=>cell(p,0,p.dn+y,0,px,ph,ax));
+  for(const [u,x,ph,ax] of [[0.1935,-10,0.4,0],[0.2065,16,1.9,0.8],[0.2195,-6,3.3,1.57]]){ const f=b8At(u,0); B=BG[1]; B.F=f; cell(f,f.sg*9.5+x,f.dn+88,0,5.4,ph,ax); B.F=null; }
+  // — 3: the keep. White cells on posts down the outside, the great towers dead ahead of the climb, and the wall with the gate in it —
+  for(const [u,lat,s,h] of [[0.264,-56,44,20],[0.2785,-58,50,16],[0.293,-56,44,26],[0.306,-66,58,14],[0.3215,-58,46,20],[0.270,86,46,20]]) on(BG[2],b8At(u,lat,s*0.45),p=>{ const y=p.dn+h-26; B.box(0,0,0,s*0.62,y,s*0.62,12,{cell:9}); B.box(0,y,0,s*0.86,8,s*0.86,11,{cell:8,bot:1}); const mo=[1,5,u*50,0.5]; b8Guard(B,0,y+8,0,s,{mo}); B.box(-p.right*s*0.66,y-22,s*0.2,4,s*1.75,4,11,{cell:4,mo}); B.art('#.#/###/.#.',-p.right*s*0.66,y-22+s*1.75,s*0.2,5,4,{'#':13},{mo}); });
+  { const f=b8At(tun[0][0]/STEPS+0.004,0), y0=f.dn; B=BG[2]; B.F=f; for(const [x,w,h,r] of [[-55,40,74,0],[55,40,74,0],[104,44,92,1],[-108,48,112,1]]) b8Tower(B,x,-14,w,y0+h,10,r,10); B.box(-90,0,-22,100,y0+50,22,10,{cell:12}); B.box(92,0,-22,60,y0+50,22,10,{cell:12});
+    for(let k=0;k<3;k++) for(const e of [-1,1]) B.box(e*(34-k*8+4),y0+34+k*7,-4,8.1,7,22,11,{cell:7,bot:1}); B.box(0,y0+52,-4,76,18,22,10,{cell:9,bot:1}); for(let k=-2;k<=2;k++) B.box(k*15,y0+70,-4,9,8,22,10,{cell:9}); for(const e of [-1,1]) B.box(e*37,0,-4,7,y0+52,22,11,{cell:7});
+    for(const x of [-108,104]) for(const y of [40,68]) B.box(x,y0+y,x<0 ? 10.4 : 8.4,8,14,1.4,14,{fx:5}); b8Flag(B,-108,y0+176,-14,1); b8Flag(B,104,y0+156,-14,0.9); B.text(B8.NAME[3],0,y0+57.5,8,1.05,1.6,14,{fx:5}); B.F=null; }
+  // the great towers, on the line of the road as it climbs
+  on(BG[2],b8At(0.3475,-150,70),p=>{ const y=p.dn; for(const [x,z,w,h,r] of [[0,0,58,118,1],[-54,24,42,84,1],[54,24,42,96,0],[-26,44,34,62,0],[30,48,34,54,0]]) b8Tower(B,x,z,w,y+h,10,r,10); for(const yy of [46,76,104]) B.box(0,y+yy,30,9,16,1.4,14,{fx:5}); b8Flag(B,0,y+184,0,1.3); });
+  // — 5: trees of the lung where the road is looking, two that meet over it, islands that rise and fall, breath in squares —
+  for(const [u,lat,h,w] of [[0.4865,-86,54,13],[0.5265,-90,58,14],[0.546,-80,78,20],[0.5745,88,66,17],[0.473,-104,60,15]]) on(BG[4],b8At(u,lat,w*1.6),p=>b8Tree(B,p.dn-4,h,w,Math.round(u*200)%4));
+  for(const [u,q] of [[0.5125,0]]){ const f=b8At(u,0), cx=f.sg*9.5, T0=f.dn+56; B=BG[4]; B.F=f; for(const e of [-1,1]){ B.box(cx+e*60,0,0,17,T0+11,17,12,{cell:8.5}); B.box(cx+e*34,T0,0,38,11,11,12,{cell:9,bot:1}); const pv=[cx+e*60,T0+20,0], o={mo:[2,0.2,q*0.25+(e>0 ? 0.25 : 0),0.25],pv,cell:12,bot:1}; B.box(cx+e*60,T0+11,0,46,28,34,10,o); B.box(cx+e*60,T0+17,0,34,28,42,11,o); } const o={mo:[2,0.2,q*0.25+0.5,0.25],pv:[cx,T0+12,0],cell:10,bot:1}; B.box(cx,T0+2,0,36,20,24,10,o); B.box(cx,T0-3,0,24,30,20,10,o); B.F=null; }
+  for(const [u,lat,y,w] of [[0.4715,-58,26,36],[0.5365,-58,28,36],[0.5575,-60,24,32],[0.5865,78,30,36]]) on(BG[4],b8At(u,lat,w*0.6),p=>b8Isle(B,0,p.dn+y,0,w,[7,18,u*40,0.25],11,12));
+  for(let k=0;k<13;k++){ const u=0.468+k*0.0106, sd=b8Out(u); on(BG[4],b8At(u,sd*((sd>0 ? 70 : 50)+34*(k%3)),10),p=>B.art('.######./#w....##/#w.....#/#......#/#......#/#......#/#.....##/.######.',0,p.dn-50,0,2.0+0.9*(k%3),3,{'#':15,w:15},{mo:[4,170,k*0.37,0.0625],fx:5})); }
+  // — 6: the columns, two ranks of them, jumping one after another; and what lives on them; three overhead that stamp —
+  { let n=0; for(let u=0.6165;u<0.764;u+=0.0074,n++){ const k=b8Out(u), a=n%3, h=[-2,10,4][a], mo=[7,22,-n*0.125,0.5]; on(BG[5],b8At(u,k*(k>0 ? 74 : 54),14),p=>{ B.box(0,0,0,24,p.dn+h,24,a===1 ? 11 : 10,{cell:12,mo}); B.box(0,p.dn+h,0,29,7,29,12,{cell:8,bot:1,mo}); });
+      if(n%4===3) on(BG[5],b8At(u+0.003,k*(k>0 ? 176 : 168),24),p=>{ const h=[70,48,84,58][(n>>2)%4], mo=[7,30,-n*0.125+0.5,0.5]; B.box(0,0,0,42,p.dn+h,42,8,{cell:14,mo}); B.box(0,p.dn+h,0,50,9,50,1,{cell:10,bot:1,mo}); }); }
+    for(const [u,lat,px,c,q] of [[0.6335,-98,6.6,13,0],[0.6535,-104,5.6,14,0.5],[0.6765,-92,6.6,13,0.25],[0.7105,-100,6.2,14,0],[0.7325,-94,6.8,13,0.5],[0.7540,106,6.4,14,0.25]]) on(BG[5],b8At(u,lat,30),p=>{ const y=p.dn-4, w=px*8.6, mo=[7,20,q,0.5]; B.box(0,0,0,w,y,w*0.8,11,{cell:13,mo}); B.box(0,y,0,w+10,9,w*0.8+10,10,{cell:9,bot:1,mo}); B.art(B8.HIC,0,y+9+20,0,px,px*4.4,{'#':c,W:0xffffff,k:0x2a0a1c},{mo:[1,30,q+0.12,0.5]}); });
+    for(const [u,q] of [[0.6960,0]]){ const f=b8At(u,0), cx=f.sg*9.5, T0=f.dn+86; B=BG[5]; B.F=f; for(const e of [-1,1]) B.box(cx+e*56,0,0,11,T0+12,13,12,{cell:11}); B.box(cx,T0,0,126,12,15,12,{cell:7,bot:1}); const mo=[9,14,q,0.5]; B.box(cx,T0-10,0,16,34,16,11,{cell:8,mo}); B.box(cx,T0-30,0,64,20,26,10,{cell:10,bot:1,mo}); for(let k=-3;k<=3;k+=2) B.box(cx+k*8.2,T0-36,0,8,6,26,13,{cell:8,bot:1,mo}); B.F=null; } }
+  // — the boss's hall: pillars with gold heads far back on both hands, fires in gold bowls along the wall, and the score on a wall of its own at the end —
+  { let n=0; for(let u=0.7765;u<0.946;u+=0.0085,n++){ const k=b8Out(u); on(BG[6],b8At(u,k*(k>0 ? 176 : 158)-k*(n%2)*22,15),p=>{ if(n%2===0){ const y=p.dn+96; B.box(0,0,0,24,y,24,10,{cell:12}); B.box(0,y,0,34,8,34,13,{cell:8,bot:1}); B.box(0,y+8,0,44,9,44,13,{cell:9,bot:1}); }
+      else { const y=p.dn+22; B.box(0,0,0,14,y,14,10,{cell:7}); B.box(0,y,0,30,9,30,13,{cell:7.5,bot:1}); [[22,14,14],[17,13,0xff8a2a],[10,12,13]].forEach(([w,h,c],q)=>B.box(0,y+9+q*13,0,w,h,w,c,{cell:6,fx:1,bot:1,mo:[1,4,q*0.3+n*0.37,2]})); } }); } }
+  on(BG[6],b8At(0.913,-108,62),p=>{ const y=p.dn+6; for(const e of [-1,1]) B.box(e*56,0,-6,14,y+84,14,10,{cell:7}); B.box(0,y-5,-6,126,84,8,13,{cell:16,fx:5,bot:1}); P.brd.add(p,0,y,0,116,74,0,14,30,18); });
+  b8Boss(P);
+  // — the numbers beside the road —
+  const GT=[[0.950,0,[0xfff0cc,0x0f8cac,0x0b3f62,0xffce4e,0xf0602a],[0.938,-76]],[0.135,1,[0xffc2c0,0xc81e42,0x4c0a26,0xffc2c0,0xffe4dc],[0.1225,-68]],[0.250,2,[0xf4f6ff,0x3c60c8,0x141f60,0xf4f6ff,0xdce6ff],[0.2415,92]],[0.458,4,[0xf8ffd8,0x5426ac,0x2c1864,0xe4f47a,0xff70a8],[0.501,-80]],[0.610,5,[0xfff0cc,0xb8401c,0x5c142c,0xffe4b0,0xff6a1c],[0.606,100]],[0.768,6,[0xffcc44,0x14746a,0x03141a,0xffcc44],0]]; P.gate=[];
+  for(const [u,n,c,sd] of GT){ const b=b8Bag(-1); b8Gate(b,u,n,c,sd); P.gate[n]=b.mesh(P.mat,'b8Gate'+(n+1)); }
+  { const b=b8Bag(-1); b8Four(b); P.gate[3]=b.mesh(P.mat,'b8Gate4'); }
+  BG[3]=b8Street(inS,tun); P.lv=BG.map((b,i)=>b.mesh(P.mat,'b8Level'+(i+1))); P.boards=P.brd.mesh('b8Boards'); trackGroup.add(P.boards);
+  { const road=trackGroup.getObjectByName('road'); let L=0; for(let i=0;i<STEPS;i++) L+=SAMP[i].p.distanceTo(SAMP[(i+1)%STEPS].p); P.len=L; if(road){ road.material.dispose(); road.material=b8RoadMat(Math.round(L/66)/40); } }
+  P.crate=b8CrateMats(); if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=false; for(const o of trackGroup.children) if(o.isLine) o.visible=false; }   // (nor the old pink threads along the road's edges: she has kerbs)
+// the fourth has the castle's gate for its own: only the number is wanted, on the wall's shoulder
+function b8Four(B){ const p=b8At(0.357,-80,30); if(!p) return; B.F=p; const y=p.dn-3; B.box(0,0,0,54,y,28,0x141f60,{cell:14}); B.box(0,y,0,62,9,34,0x3c60c8,{cell:9,bot:1}); B.text('4',0,y+9,0,8.8,22,0xff8a2a,{mo:[1,5,0,1]}); B.F=null; }
+function b8Flag(B,x,y,z,k){ B.box(x,y-24*k,z,3*k,52*k,3*k,12,{cell:8}); B.art('#####./######/#####./####..',x+10.5*k,y+8*k,z,3.4*k,2*k,{'#':13},{mo:[1,3,0,1],fx:5}); }
+/* THE BIG SOFTIE: the heart, sixteen blocks wide, with a face on it. It keeps ahead of you, looking back, all down the hall (b8BossAt); built round its own middle, facing the driver */
+function b8Boss(P){ const B=b8Bag(-1), px=5.2, y0=-7.5*px, mo=[2,0.085,0,0.5], pv=[0,0,0], RD=0xf01c38, RL=0xff4a5c, RK=0xb80e2c, o={mo,pv}; B.F={x:0,y:0,z:0,r:[1,0],t:[0,-1]};
+  const H=B8.HEART.split('/'), at=(r,c)=>H[r]!=null && H[r][c]==='X', er=(n)=>H.map((s,r)=>s.split('').map((ch,c)=>{ if(ch!=='X') return '.'; for(let a=-n;a<=n;a++) for(let b=-n;b<=n;b++) if(Math.abs(a)+Math.abs(b)<=n && !at(r+a,c+b)) return '.'; return 'X'; }).join(''));
+  // lit from above and the left, dark along the lower right edge
+  const sh=(rows,n)=>rows.map((s,r)=>s.split('').map((ch,c)=>ch!=='X' ? '.' : n===0 && (!at(r+1,c) || !at(r,c+1)) ? 'k' : n===1 && r>1 && r<4 && c>1 && c<4 ? 'l' : 'X').join('')), M={X:RD,l:0xffd8d8,k:RK};
+  B.art(sh(er(0),0),0,y0,0,px,20,M,o); B.art(sh(er(1),1),0,y0,0,px,30,{X:RL,l:0xffe0e0},o); B.art(sh(er(2),2),0,y0,0,px,38,M,o);
+  // the face: two eyes that follow you, brows, and a mouth shut tight
+  const eo={mo:[10,0.085,0,px*0.55],pv}; for(const e of [-1,1]){ B.box(e*2.7*px,y0+6.4*px,20,3.4*px,3.8*px,4,0xffffff,Object.assign({fx:5},o)); B.box(e*2.7*px,y0+6.9*px,22.4,1.8*px,2.5*px,4,0x12040c,Object.assign({fx:5},eo)); B.box(e*2.7*px-0.4*px,y0+8.5*px,24,0.7*px,0.7*px,4,0xffffff,Object.assign({fx:5},eo)); for(let k=0;k<4;k++) B.box(e*(1.2+k*1.0)*px,y0+(9.5+k*0.5)*px,24,1.12*px,1.1*px,7,0x4a0418,Object.assign({fx:5},o)); }
+  for(let k=-2;k<=2;k++) B.box(k*px*0.9,y0+(4.5-Math.abs(k)*0.4)*px,21,0.95*px,0.8*px,5,0x4a0418,Object.assign({fx:5},o));
+  // its two great vessels, cut short, red and blue
+  for(const [x,c,k] of [[-2.2,0xe0183c,0],[2.4,0x3a6cf0,1]]){ B.box(x*px,y0+13.2*px,-3,2.6*px,(3.6-k*0.8)*px,2.6*px,c,Object.assign({cell:px*1.3},o)); B.box(x*px,y0+(16.8-k*0.8)*px,-3,3.4*px,0.9*px,3.4*px,c,Object.assign({cell:px*1.1,bot:1},o)); }
+  B.box(0,-7.4*px-10,8,94,11,8,13,{cell:12,fx:5,bot:1}); const G=P.boss=new T.Group(); G.name='b8Boss'; const m=B.mesh(P.mat,'b8Heart'); m.frustumCulled=false; G.add(m); const bd=b8Boards(P.brd); bd.add({x:0,y:0,z:0,r:[1,0],t:[0,-1]},0,-7.4*px-8.6,12.4,90,8.2,0,10,48,4); const bm=bd.mesh('b8Energy'); bm.frustumCulled=false; G.add(bm); trackGroup.add(G); G.visible=false; }
+/* where it is: 250 ahead of the player on the line they are looking down, so that it is over the road where the road is straight and over the outside of the bend where it bends; it drops in at the
+   hall's door and, when the last bend comes, it has had enough and goes up through the roof */
+function b8BossAt(P,u,b,still){ const x=((u%1)+1)%1, G=P.boss, i=(x+0.005)*STEPS, a=SAMP[Math.floor(i)%STEPS], c=SAMP[(Math.floor(i)+1)%STEPS], f=i%1, tx=a.t.x+(c.t.x-a.t.x)*f, tz=a.t.z+(c.t.z-a.t.z)*f, l=Math.hypot(tx,tz)||1, D=250, w=SAMP[Math.floor((x+D/P.len)*STEPS)%STEPS];
+  let px=a.p.x+(c.p.x-a.p.x)*f+tx/l*D, pz=a.p.z+(c.p.z-a.p.z)*f+tz/l*D, py=(a.p.y+(c.p.y-a.p.y)*f)*0.55+w.p.y*0.45+61, k=1; const q=(v,s)=>Math.round(v/s)*s, sm=v=>{ v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); };
+  k-=sm((x-0.856)/0.016); py+=q(150*(1-sm((x-0.768)/0.012)),6)+q(210*(1-k),6)+(still ? 0 : q(7*Math.sin(b*Math.PI/4),3)); const lat=still ? 0 : q(16*Math.sin(b*Math.PI/8),4); px+=-tz/l*lat; pz+=tx/l*lat; G.position.set(px,py,pz); G.rotation.y=Math.atan2(-tx,-tz); G.visible=k>0.02; }
+// the smashables: the same three blocks, one yellow and one white, so that they are always the same thing to a driver (their two materials are made with the scenery, off the race's stream)
+function b8CrateMats(){ return [0xffd23a,0xfff6dc].map(h=>new T.ShaderMaterial({ fog:false, extensions:{derivatives:true}, uniforms:{c:{value:b8Rgb(h,new T.Vector3())}}, vertexShader:'varying vec2 vU; varying float vK; void main(){ vU=uv*2.0; vec3 n=normalize(mat3(modelMatrix)*normal); vK=n.y>0.5 ? 1.0 : dot(n,vec3(-0.62,0.0,0.78))>0.0 ? 0.86 : 0.55; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'precision highp float; varying vec2 vU; varying float vK; uniform vec3 c; void main(){ vec2 f=fract(vU), w=fwidth(vU), b=0.09+w*0.5; float hi=max(step(1.0-b.y,f.y),step(f.x,b.x)), lo=max(step(f.y,b.y),step(1.0-b.x,f.x)); vec3 k=c*(vK<0.7 ? vec3(0.62,0.44,0.56) : vec3(vK)); k=mix(k,k*0.70,lo*(1.0-hi)); k=mix(k,vec3(1.0),hi*0.30); gl_FragColor=vec4(k,1.0); }' })); }
+function b8Crate(grp){ const M=TRACK_PULSE.b8.crate; grp.children.forEach((o,i)=>{ if(o.isMesh){ o.material.dispose(); o.material=M[i===1 ? 1 : 0]; } }); }
+/* — the build, in the places the old dressing was built, each on a stream of its own; then the race's stream is moved on by what the old one took (and four more the first
+     time a page builds each of the two that keep a texture, as the old one does) — */
+function b8Step(k, fn){ mcpIsolate(fn,211+B8.DRAWS[k]); let n=B8.DRAWS[k]; if((k==='sky' || k==='scenery') && !(k==='sky' ? PIX_CELL_TEX : PIX_VEIN_TEX) && !B8['had_'+k]){ B8['had_'+k]=1; n+=4; } for(let i=0;i<n;i++) Math.random(); }
+function b8World(inS, cx, cz){ PIX_FLOOR_Y=pixFloorLevel(inS); const P=TRACK_PULSE.b8={ g:null, w0:null, sk:'', bk:'', lt:null, score:0, sr:0, last:null, mat:b8Mat(), mat2:b8Mat(1) }; skyDome=b8Sky(); trackGroup.add(skyDome); trackGroup.add(b8Ground(cx,cz)); scene.fog.near=5000; scene.fog.far=9000; }
+/* — EVERY FRAME. Where the player is says which level is on; a new one is loaded out from them; the record says when things jump. — */
+function b8Tick(P, t){
+  const U=B8_U, still=wlRM(), laps=lapsOf()||1, race=state==='race' || state==='done', me=race ? racers.find(r=>r.you) : null, C=camera.position, free=!me || (SIM.cam && SIM.cam.free), K=B8.CUT;
+  let tot, wx, wz;
+  if(!free){ tot=(!me._cp && (me.prog||0)>0.6 ? -1 : 0)+(me.lap|0)+(me.prog||0); wx=me.x; wz=me.z; }
+  else { let bi=0, bd=1e18; for(let i=0;i<STEPS;i+=4){ const p=SAMP[i].p, d=(p.x-C.x)*(p.x-C.x)+(p.z-C.z)*(p.z-C.z); if(d<bd){ bd=d; bi=i; } } tot=bi/STEPS+(me ? me.lap|0 : 0); wx=C.x; wz=C.z; }
+  const lap=Math.floor(tot), u=tot-lap; let k=0, turn=lap; if(u>=K[0]) turn=lap+1; else for(let i=6;i>0;i--) if(u>=K[i]){ k=i; break; } const z=laps>1 && turn>=laps-1 && race ? 1 : 0, g=turn*7+k;
+  // the beat, and how lit the record says the room is
+  let b, bar, lvl; { const B=beatOf(t); b=(B.beats||0)+(B.k||0); if(P.lt===t && P.b0!=null) b=P.b0; P.b0=b; bar=((b%4)+4)%4; const f=((b%1)+1)%1; lvl=Math.exp(-f*3.2)*(bar<1 ? 1 : 0.72); const sg=B.src==='station' && B.h && B.h.song; if(sg && sg.lights && !still){ const n=Math.floor(b/4), L=sg.lights(n,b-4*n,P.L||(P.L={})); if(L && L.lvl===L.lvl) lvl=0.35*lvl+0.65*Math.min(1,Math.max(0,L.lvl)); } if(still){ b=0; lvl=0.5; bar=1; } }
+  if(z) b*=2; U.uBt.value.set(lvl,b,bar,0.35+0.65*lvl); U.uMe.value=free ? -9 : ((u%1)+1)%1; U.uPx.value=0.9*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
+  // THE SWAP
+  if(g!==P.g || z!==P.z){ const jump=P.g==null || SIM.warped || free || still || Math.abs(g-P.g)>1, L=B8.LV[k], sw=b8Pack; P.from=P.g==null ? k : P.k; P.g=g;
+    if(jump) P.w0=null; else { P.w0=t; U.uWp.value.set(wx,wz,0); for(let i=0;i<16;i++) U.uA.value[i].copy(U.uB.value[i]); P.palA.set(P.palB); P.bufA.set(P.bufB); U.uLv.value.x=U.uLv.value.y; U.uSa.value.copy(U.uSb.value); }
+    const pal=z ? L.zp : L.p; for(let i=0;i<16;i++) b8Rgb(pal[i],U.uB.value[i]); sw(z ? L.zs : L.s,pal,P.palB); b8Rgb((z ? L.zs : L.s)[3],U.uSb.value); P.k=k; P.z=z; U.uLv.value.y=k; if(jump){ for(let i=0;i<16;i++) U.uA.value[i].copy(U.uB.value[i]); P.palA.set(P.palB); U.uLv.value.x=k; U.uSa.value.copy(U.uSb.value); } P.sk=''; }
+  let q=2; if(P.w0!=null){ const s=t-P.w0; if(s<0 || s>2.1){ P.w0=null; U.uWp.value.z=1e7; P.sk=''; } else { U.uWp.value.z=20+520*s+640*s*s; q=Math.max(0,(s-0.42)/1.35); } } else U.uWp.value.z=1e7;
+  // what is drawn: the level you are in, the next, and the last until its palette has gone
+  { const nx=(k+1)%7, pv=P.w0!=null ? P.from : -1; for(let i=0;i<7;i++){ const v=i===k || i===nx || i===pv || (free && (i===(k+6)%7)); if(P.lv[i]) P.lv[i].visible=v; if(P.gate[i]) P.gate[i].visible=v; } if(P.start) P.start.visible=k===0 || k===6 || free; }
+  // the sky's picture, on the half beats, and every frame while it changes
+  { if(k===6 || P.w0!=null && P.from===6){ b8BossAt(P,free ? 0.80 : u,b,still); const H=P.boss.position; U.uHt.value.copy(H); B8.hx=b8Az(Math.atan2(H.z-C.z,H.x-C.x)*57.29578); U.uEye.value=me && !free ? Math.max(-1,Math.min(1,Math.round(((me.x-SAMP[me.idx||0].p.x)*SAMP[me.idx||0].n.x+(me.z-SAMP[me.idx||0].p.z)*SAMP[me.idx||0].n.z)*innerSign*-0.09))) : 0; } else P.boss.visible=false;
+    const hb=Math.floor(b*2), key=k+'|'+z+'|'+hb+(k===6 ? '|'+(B8.hx>>1) : ''); if(key!==P.sk){ P.sk=key; b8Paint(P.bufB,k,hb/2,z); b8SkyDraw(P,q); } else if(q<1.2) b8SkyDraw(P,q); }
+  // the lights by the road, and the score: every light you pass counts, one you pass close counts for more; a level is worth a thousand
+  if(me && !free){ if(P.last==null || SIM.warped || tot<P.last || tot-P.last>0.05) P.last=tot; const lt=((me.x-SAMP[me.idx||0].p.x)*SAMP[me.idx||0].n.x+(me.z-SAMP[me.idx||0].p.z)*SAMP[me.idx||0].n.z)*innerSign; for(const [cu,cl] of P.lamps){ if(cu+Math.floor(P.last-cu)+1<=tot) P.score+=Math.abs(cl-lt)<13 ? 250 : 50; } if(P.sg!=null && g===P.sg+1) P.score+=1000; P.sg=g; P.last=tot; } else if(!race){ P.score=0; P.last=null; P.sg=null; }
+  if(P.sr!==P.score) P.sr=Math.abs(P.score-P.sr)<20 ? P.score : P.sr+Math.ceil((P.score-P.sr)*0.2);
+  // the boards
+  { const D=P.brd, n=Math.min(laps,Math.max(1,(me ? me.lap|0 : 0)+1)), done=me && me.finished, tx=!race ? 'PIXIE' : done ? 'CLEAR!' : tot<0 ? 'READY!' : u>0.5 && lap+2<=laps ? (lap+2===laps ? 'LAST!' : 'LAP '+(lap+2)) : u>0.5 ? 'GOAL!' : lap===0 ? 'GO!' : 'LAP '+n, bl=(Math.floor(b*2)&1), key=tx+P.sr+'|'+n+(z || k===6 ? bl : 0)+(tot<0 ? bl : 0); if(key!==P.bk){ P.bk=key; D.px.fill(0);
+      D.text(tx,22,2,tx==='LAST!' || tx==='GOAL!' ? (bl ? 0xff4a5c : 0xffd23a) : 0xffd23a); D.rect(0,0,44,1,bl ? 0xf0602a : 0x18b0b4); D.rect(0,9,44,1,bl ? 0x18b0b4 : 0xf0602a);
+      const left=laps-n+1, w=Math.floor(46/laps); for(let i=0;i<laps;i++) D.rect(1+i*w,11,w-1,2,i<left ? (left===1 && bl ? 0xffcc44 : 0xf01c38) : 0x34103e);
+      D.text(('00000'+Math.min(99999,P.sr)).slice(-5),15,15,0xffcc44); D.text('SCORE',15,24,0xff70a8); B8_U.uBrd.value.needsUpdate=true; } }
+  // the light on the racers: the level's own sky on them, its kerb round their edges
+  { const L=B8.LV[k], S=z ? L.zs : L.s, dt=Math.max(0,Math.min(0.1,t-(P.lt==null ? t : P.lt))), f=P.lit==null || SIM.warped ? 1 : 1-Math.exp(-dt*5), I=P.lit||(P.lit={a:new T.Color(1,1,1),r:new T.Color(1,1,1)}); _b8c.setHex(S[0]).lerp(_b8d.setHex(0xffffff),0.62); I.a.lerp(_b8c,f); _b8c.setHex((z ? L.zp : L.p)[7]); I.r.lerp(_b8c,f);
+    hemi.color.copy(I.a); hemi.groundColor.copy(I.a).multiplyScalar(0.70); hemi.intensity=0.88; sun.color.setRGB(1,0.98,0.93); sun.intensity=0.98; sun.position.set(-90,150,110); rim.color.copy(I.r); rim.intensity=0.62; rim.position.set(110,60,-70); fill.color.copy(I.r); fill.intensity=0.2; fill.position.set(60,30,120); flesh.intensity=0; }
+  P.lt=t; }
+// the air (LUX.live): none. A console has no haze; only what is brighter than paint glows
+function b8Air(S,X){ const P=TRACK_PULSE.b8; X.lit=0.2; X.litCol=P && P.lit ? P.lit.r.getHex() : 0xffffff; }
 
 /* ============== VECTOR VEIN, second pass (Vera) ============== *
  * The first cut was right about its language - unlit lines on near-black - and starved of
@@ -76250,6 +76642,8 @@ function buildTrack(idx){
       fg.setIndex(fi); fg.computeVertexNormals();
       fmat.side=T.DoubleSide; trackGroup.add(new T.Mesh(fg, fmat));
     }
+  } else if(pix && PIXIE_ON){
+    b8Step('sky',()=>b8World(innerSign,ccx,ccz));   // Pixie as six levels and a boss: her sky and her ground (PIXIE — SIX LEVELS AND A BOSS)
   } else if(pix){
     // Pixie: the banded sky, and a viaduct of stepped piers and banked caps (see pixPiers)
     PIX_FLOOR_Y=pixFloorLevel(innerSign);
@@ -76948,6 +77342,8 @@ function buildTrack(idx){
     /* the line is a poster frame with her name on it (vicScenery) */
   } else if(eden){
     /* the root arch and ringed medallion were planned with the garden (edenGate) */
+  } else if(pix && PIXIE_ON){
+    b8Step('gate',()=>b8Start(innerSign));   // the board over the line: READY, and the laps
   } else if(pix){
     pixGate(innerSign);                   // a block gantry spelling START, posts on the floor
   } else if(wire){
@@ -77254,6 +77650,8 @@ function buildTrack(idx){
     /* each set's barriers ride its deck edges (vicScenery) */
   } else if(eden){
     edenKerb();                           // glowing cord on each edge; the verge is in the plan
+  } else if(pix && PIXIE_ON){
+    b8Step('deck',()=>b8Deck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)])));   // the verge, the walls in blocks, the lights by the road
   } else if(pix){
     // shoulders, rumble strip, fascia and an outside parapet that stands ON the deck
     pixDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
@@ -77425,6 +77823,8 @@ function buildTrack(idx){
     hanaTrestle(HK, innerSign, b0, b1);
   } else if(eden){
     /* root arches, the hollow log and the bell arbor were planned with the garden */
+  } else if(pix && PIXIE_ON){
+    b8Step('tunnel',()=>{});              // (the street of level four is built with the rest)
   } else if(pix){
     pixTunnel(tun.map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
   } else if(mosaic && TESSA_ON){
@@ -78593,6 +78993,8 @@ function buildTrack(idx){
     const sc=arcScenery(AK, innerSign);
     TRACK_PULSE.arc.egg=sc.eggMat; TRACK_PULSE.arc.birds=sc.birds;
     TRACK_PULSE.arc.q=arcFlush(AK);       // every block above, as three instanced draws
+  } else if(pix && PIXIE_ON){
+    b8Step('scenery',()=>b8Scenery(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)])));   // the six levels, the boss, and the numbers over the road
   } else if(pix){
     Object.assign(TRACK_PULSE.pix, pixScenery(innerSign, ccx, ccz));   // heart, monuments, cells, districts
   } else if(mosaic && TESSA_ON){
@@ -78749,6 +79151,7 @@ function buildTrack(idx){
       if(vic) vicCrates(grp, i, VCM);
       if(tc) tcBrkStack(grp, k, s);
       if(tc && STACEY_ON) stStack(grp);
+      if(pix && PIXIE_ON) b8Crate(grp);
       trackGroup.add(grp);
       breakables.push({x:bx,z:bz,y:by,r:5.2,mesh:grp,alive:true,hue:oph?[6,48,272,46][k%4]:arc?42:eden?[168,72,24,276][k%4]:tc?[226,58,193,118,285,0,245][1+(k*3)%6]:sho?8:300+hue});
     }
@@ -120873,6 +121276,8 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(TRACK_PULSE.arc) arcTick(TRACK_PULSE.arc, tsec);
   // Pixie: the heart beats and turns, red cells turn like coins, copper bars drift
   if(TRACK_PULSE.pix) pixTick(TRACK_PULSE.pix, tsec);
+  // Pixie as six levels and a boss: the palettes load, the sky is drawn, the record says when things jump, the boards count
+  if(TRACK_PULSE.b8) b8Tick(TRACK_PULSE.b8, tsec);
   // Tessa: a slow wave turns the tiles' accents a little and back; the portrait pylon turns
   if(TRACK_PULSE.tessa) (TRACK_PULSE.tessa.city ? teTick : tessaTick)(TRACK_PULSE.tessa, tsec);   // (the city of tesserae: the hour, the record, the turning tiles)
   // Perla: the work turns on its turntable
