@@ -48753,6 +48753,7 @@ const NAMIE_ON=!/[?&]namie=0\b/.test(location.search);   // Namie in cherry seas
 const PAIGE_ON=!/[?&]paige=0\b/.test(location.search);   // Paige as a pop-up book (see PAIGE — THE POP-UP BOOK); ?paige=0 is Paige exactly as she stands
 const STACEY_ON=!/[?&]stacey=0\b/.test(location.search);   // Stacey as seven channels, the road running through the televisions between them (see STACEY — SEVEN CHANNELS); ?stacey=0 is Stacey exactly as she stands
 const NOVA_ON=!/[?&]nova=0\b/.test(location.search);   // Nova as a flight: the pad, the star, the station, the wreck, the count (see NOVA — THE FLIGHT); ?nova=0 is Nova exactly as she stands
+const EVE_ON=!/[?&]eve=0\b/.test(location.search);   // Eve as the only way in: one moon, eight lights, the serpent, the tree (see EVE — THE ONLY WAY IS IN); ?eve=0 is Eve exactly as she stands
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
 const TRACKS=[
   /* Ophelia — smooth wide oval, and the course that carries the shared song.
@@ -69527,6 +69528,511 @@ function edenTick(E, tsec){
     if(b.u) b.u.value=b.base*k; else b.m.color.setScalar(k); }
 }
 
+/* ============== EVE — THE ONLY WAY IS IN ============== *
+ * Eve re-dressed, behind EVE_ON (?eve=0 builds her exactly as she stands: the NIGHT GARDEN KIT above). In one sentence: a
+ * garden after dark seen from the height of a beetle, under one moon that changes colour as you go deeper, with a black
+ * tree standing in it that grows all the way in.
+ *
+ * What she already was is kept: the one long road that winds inward, the egg at its end, her record, the hollow log, the
+ * lie of the land. What was missing was night. There is no mist now and no blue void: the high sky is black, the light is
+ * all low behind the garden (the moon, and the glow round it), and everything that grows stands BLACK in front of it with a
+ * fine lit edge, as cut paper does before a lamp. What gives light itself (a flower, a gill, a fruit) is a pure colour.
+ * DRAWN FOR THE CAST. The racers are cartoons: a heavy black outline, two or three flat steps of light, one crisp highlight. So
+ * the garden is in flat steps too (evSt): rings of glow round the moon, each plant one tone for how far off it stands, petals in
+ * three. It has no outlines of its own but thin coloured ones, and no grain. And because a black outline is lost against black,
+ * the ROAD is a lit plane, the brightest calm thing there is, with a pool of light under every racer.
+ *
+ * THE MOON AND THE TREE hang where the road is going (a slow mean of its heading: evPlan), so the way in is always the
+ * way to them. The tree is a small black shape in the moon at the gate; it is half the moon at the toadstools, all of it over
+ * the pool; at the end it is real, and you are under it.
+ *
+ * THE RUN, in eight parts, each with the moon's colour, on the lines her record is written along ("Night Bloom", its form):
+ *   THE GATE (0)           ivory moon, violet dark: the iron gate with her name; lilies of the valley for lamps
+ *   THE FERNS (.092)       green: fronds close over the road; at the end the arbour of roots
+ *   THE MOTHS (.207)       azure: moonflowers hung over the way in, and the moths that come to them
+ *   THE TOADSTOOLS (.335)  amber: caps over the road, molten underneath; then through the hollow log
+ *   THE FLOWERS (.472)     magenta: the avenue. They open as you come, and to the record
+ *   THE SERPENT (.588)     blood red. The dark arches you have been driving under since the gate had scales on them; here
+ *                          are the coils they belong to, the road goes through them, and she is at the other end
+ *   THE POOL (.692)        silver and black: still water, the whole sky in it, the tree in the moon in it
+ *   THE TREE (.792)        gold and ruby: fruit over the road, roots over the road, the tree, the light in it, and her
+ *
+ * HOW IT IS KEPT CHEAP. One plant material (evPlantMat) draws every leaf, stem, petal, gill and fruit; each plant is one small
+ * shape, instanced by stretches of road (evBatch) and dropped when it is past the dark. The flowers open and the moths fly in
+ * the vertex shader. The far garden is painted into the sky; the pool is the same sky, asked for again. The kit draws its
+ * numbers from its own stream (mcpIsolate) and everything the shared build makes for her is still made first, so a seeded race
+ * lays the same course and runs the same with it or without it. */
+const EV={ART:null, WL:2.7, P0:1819, P1:1984};   // (the water's level, and the samples of the road that run over it)
+const EV_B=[0,0.092,0.207,0.335,0.472,0.588,0.692,0.792,1.0001];   // where each part begins
+const EV_CH=[
+  // the horizon, the glow round the moon, the high sky, the black of things, the light on their edges, the moon; where the dark begins and ends; the moon's half-width, height and
+  // offset and the tree's height in it (degrees); the road and the land; the light on the racers
+  {n:'gate',   hor:0x4230bc, glo:0x7a5cff, mid:0x0e0a3c, ink:0x080614, rim:0xb9b4ff, moon:0xfff0cc, fog:[150,1000], mo:[6.6,6.4,0], tr:4.6,  road:0x5a48e0, key:0xfff0dc, amb:0x6a5cc0},
+  {n:'fern',   hor:0x0e8a44, glo:0x3cec78, mid:0x021a0e, ink:0x030d08, rim:0x86ffa6, moon:0xe4ffb4, fog:[120, 820], mo:[5.8,6.2,0], tr:5.2,  road:0x0f8f7e, key:0xf0ffd8, amb:0x3a9a68},
+  {n:'moth',   hor:0x0a52b4, glo:0x2cb0ff, mid:0x030e30, ink:0x040a18, rim:0x92dcff, moon:0xe2f6ff, fog:[140, 940], mo:[6.4,6.4,0], tr:6.0,  road:0x2a74e0, key:0xe8f4ff, amb:0x3a78c8},
+  {n:'toad',   hor:0xb8540a, glo:0xffa62a, mid:0x24090e, ink:0x120610, rim:0xffc468, moon:0xffcf74, fog:[130, 860], mo:[6.2,6.2,0], tr:6.8,  road:0x86306e, key:0xffe6bc, amb:0xb07038},
+  {n:'flower', hor:0xa0126c, glo:0xff4cb4, mid:0x22051f, ink:0x130312, rim:0xff9ad8, moon:0xffcfe8, fog:[140, 940], mo:[6.6,6.4,0], tr:7.6,  road:0x7436c0, key:0xffe6f2, amb:0xb04a90},
+  {n:'snake',  hor:0x86060f, glo:0xff2418, mid:0x170206, ink:0x0c0204, rim:0xff6a48, moon:0xff4a26, fog:[110, 740], mo:[7.2,6.6,0], tr:8.4,  road:0x8e1444, key:0xffd8c4, amb:0xa03430},
+  {n:'pool',   hor:0x34568c, glo:0xa8ccf4, mid:0x060b1a, ink:0x04060b, rim:0xd8e8ff, moon:0xffffff, fog:[200,1200], mo:[9.6,7.4,0], tr:10.6, road:0x5c7cb0, key:0xf2f6ff, amb:0x5a7098},
+  {n:'tree',   hor:0xc8480c, glo:0xffb834, mid:0x300820, ink:0x14040c, rim:0xffd070, moon:0xffe08a, fog:[170,1050], mo:[8.6,7.0,0], tr:13.6, road:0x96204a, key:0xfff0cc, amb:0xb06a30}];
+const evC=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+const EV_CK=EV_CH.map(c=>[...evC(c.hor),...evC(c.glo),...evC(c.mid),...evC(c.ink),...evC(c.rim),...evC(c.moon),...c.fog,...c.mo,c.tr,...evC(c.key),...evC(c.amb),...evC(c.road)]);   // (one row a part: 18 colour, 2 dark, 4 moon and tree, 6 lights, 3 road)
+function evPart(u){ let k=0; while(k<7 && u>=EV_B[k+1]) k++; return k; }
+// the light at a place on the road: the part's own, and across a line between two of them, both
+function evLook(u,o){ const k=evPart(u), W=0.012, a=EV_CK[k]; let b=a, f=0; if(k<7 && EV_B[k+1]-u<W){ b=EV_CK[k+1]; f=0.5-0.5*(EV_B[k+1]-u)/W; } else if(k>0 && u-EV_B[k]<W){ b=EV_CK[k-1]; f=0.5-0.5*(u-EV_B[k])/W; }
+  for(let i=0;i<a.length;i++) o[i]=a[i]+(b[i]-a[i])*f; return o; }
+const _evL=new Array(33), evRim=u=>{ evLook(u,_evL); return [_evL[12],_evL[13],_evL[14]]; };
+// the course's light, shared by every material of the kit
+const EV_U={ uT:{value:0}, uHor:{value:new T.Vector3()}, uGlo:{value:new T.Vector3()}, uMid:{value:new T.Vector3()}, uInk:{value:new T.Vector3()}, uRim:{value:new T.Vector3()}, uRoad:{value:new T.Vector3()}, uMoC:{value:new T.Vector3()},
+  uMoD:{value:new T.Vector3(1,0.1,0)}, uMo:{value:new T.Vector4(0,0.11,0.11,0.08)}, uTr:{value:new T.Vector4(0,0,1,0)}, uFog:{value:new T.Vector3(150,1000,0.9)}, uPU:{value:0}, uW1:{value:new T.Vector2(-99,0)}, uW2:{value:new T.Vector2(-99,0)},
+  uLv:{value:0.5}, uPet:{value:0}, uRc:{value:Array.from({length:6},()=>new T.Vector4(0,-1e6,0,1))}, tSky:{value:null}, tTree:{value:null}, tN:{value:null} };
+/* — THE AIR, as shader text: how far a thing has gone into the dark, and what the dark is made of in that direction (the high
+     sky's black, the horizon's colour, the glow round the moon), so whatever goes far enough goes into exactly the sky behind it — */
+const EV_AIR=`uniform vec3 uHor,uGlo,uMid,uInk,uRim,uRoad,uMoC,uMoD,uFog; uniform vec4 uMo,uTr; uniform vec2 uW1,uW2; uniform float uT,uPU,uLv,uPet;
+  float evSt(float x,float n){ x*=n; return (floor(x)+smoothstep(0.90,1.0,fract(x)))/n; }
+  vec3 evAir(vec3 d){ float e=max(d.y,0.0), m=max(dot(d,uMoD),0.0), m8=m*m; m8*=m8; m8*=m8;
+    vec3 c=mix(uMid,uMid*0.16,smoothstep(0.06,0.42,e)); c=mix(c,uHor,evSt(exp(-e*6.2),6.0)*(0.90+0.14*evSt(m8,3.0)));
+    return c+uGlo*(0.62*evSt((0.76*pow(m,70.0)+0.30*m8)*exp(-e*2.2),5.0)+0.16*step(e,0.030)+0.13*step(e,0.066)+0.10*step(e,0.110)+0.05*step(e,0.165)); }
+  float evDark(float d){ float f=clamp((d-uFog.x)/(uFog.y-uFog.x),0.0,1.0); return evSt(pow(f,0.70)*0.999,5.0)*uFog.z; }
+  vec3 evFar(){ return mix(uHor,uRoad,0.42)*0.60+uInk*0.30; }
+  float evWave(float d){ return uW1.y*exp(-(d-uW1.x)*(d-uW1.x)*0.030)+uW2.y*exp(-(d-uW2.x)*(d-uW2.x)*0.030); }`;
+/* — THE SKY, as shader text: the air, stars, the moon, the tree in it, and two rows of far garden (tSky: painted). The dome is
+     this; so is the pool, along the ray it throws back — */
+const EV_SKY=EV_AIR+`uniform sampler2D tSky,tTree;
+  float evH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  float evN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(evH(i),evH(i+vec2(1.0,0.0)),f.x),mix(evH(i+vec2(0.0,1.0)),evH(i+vec2(1.0,1.0)),f.x),f.y); }
+  float evW(float a){ return a-6.2831853*floor((a+3.14159265)/6.2831853); }
+  vec3 evSky(vec3 d, float full){ float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.z,d.x), da=evW(az-uMo.x); vec3 c=evAir(d);
+    float dm=length(vec2(da*cos(el),el-uMo.y))/uMo.z;
+    if(full>0.5 && el>0.05){ vec2 sp=vec2(az*70.0,el*70.0), ci=floor(sp); float h=evH(ci); if(h>0.972){ vec2 f=fract(sp)-0.5-(vec2(evH(ci+3.1),evH(ci+7.7))-0.5)*0.6; float s=smoothstep(0.15,0.0,length(f))*(0.25+0.75*fract(h*91.0)); s*=0.65+0.35*sin(uT*(0.6+fract(h*37.0)*1.6)+h*60.0); c+=(uMoC*0.5+0.4)*s*smoothstep(0.05,0.22,el)*smoothstep(1.1,2.2,dm); } }
+    if(dm<1.03){ vec2 q=vec2(da*cos(el),el-uMo.y)/uMo.z; float nn=evN(q*1.35+7.3)*0.8+evN(q*3.1+2.1)*0.2, sea=0.5*smoothstep(0.52,0.545,nn)+0.5*smoothstep(0.66,0.685,nn), k=1.0-smoothstep(0.988,1.008,dm); c=mix(c,mix(uMoC*1.10,uMoC*uMoC*0.96,0.30*sea+0.16*smoothstep(0.90,0.915,length(q+vec2(0.10,-0.08)))),k); }
+    if(uTr.z>0.01){ float tw=evW(az-uTr.x)/uMo.w/1.80+0.5, th=(el-uTr.y)/uMo.w; if(tw>0.0 && tw<1.0 && th>0.0 && th<1.0){ vec4 t=texture2D(tTree,vec2(tw,th)); c=mix(c,uInk*0.8,t.r*uTr.z); c+=vec3(1.0,0.30,0.08)*t.g*uTr.w*uTr.z; } }
+    float gap=1.0-0.55*exp(-da*da*42.0);                                          // (the far garden stands lower where the way in is)
+    float f1=texture2D(tSky,vec2(az*0.4774648,el/(0.105*gap))).r*step(el,0.105*gap), f2=texture2D(tSky,vec2(az*0.3183099+0.31,el/(0.165*gap))).g*step(el,0.165*gap);
+    c=mix(c,mix(uInk,c,0.40),f1); c=mix(c,uInk*1.15,f2*0.94);
+    if(el<0.0) c=mix(uInk,uHor*0.34,0.35);
+    return c; }`;
+const EV_FOG=`c=mix(c,evFar(),evDark(length(vW-cameraPosition))*FK);`;
+function evSkyDome(){ const m=new T.Mesh(new T.SphereGeometry(1150,48,24), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, fog:false, uniforms:EV_U,
+    vertexShader:'varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'precision highp float; varying vec3 vP; '+EV_SKY+' void main(){ gl_FragColor=vec4(evSky(normalize(vP-cameraPosition),1.0),1.0); }' })); m.name='evSky'; m.frustumCulled=false; m.renderOrder=-5; return m; }
+/* — THE ART, made once a visit to her and let go when another course is built (evFreeArt) — */
+// the far garden: r its farther row, g its nearer one. Fronds, blades, broad leaves, buds on stems, a toadstool: black shapes, painted white
+function evSkyline(){ const W=2048, H=256, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), R=harbRnd(0x3e71); g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalCompositeOperation='lighter'; g.lineCap='round';
+  const wrap=(x,w,fn)=>{ for(const o of [0,-W,W]) if(x+o>-w && x+o<W+w){ g.save(); g.translate(x+o,0); fn(); g.restore(); } };
+  const frond=(x,h,ln,col)=>wrap(x,h*1.4,()=>{ g.strokeStyle=g.fillStyle=col; const n=20, P=[]; for(let k=0;k<=n;k++){ const t=k/n; P.push([ln*h*0.75*Math.pow(t,1.9), H-h*(t*1.12-0.36*Math.pow(t,3.2))]); } g.lineWidth=2.2; g.beginPath(); P.forEach(p=>g.lineTo(p[0],p[1])); g.stroke();
+    for(let k=3;k<n;k++){ const t=k/n, a=Math.atan2(P[k+1][1]-P[k][1],P[k+1][0]-P[k][0]), L=h*0.26*Math.sin(Math.PI*Math.pow(t,0.7))+2; for(const s of [-1,1]){ const b=a+s*1.15, x1=P[k][0]+Math.cos(b)*L, y1=P[k][1]+Math.sin(b)*L+L*0.18; g.beginPath(); g.moveTo(P[k][0],P[k][1]); g.quadraticCurveTo(P[k][0]+Math.cos(b-0.35)*L*0.6,P[k][1]+Math.sin(b-0.35)*L*0.6,x1,y1); g.quadraticCurveTo(P[k][0]+Math.cos(b+0.35)*L*0.6,P[k][1]+Math.sin(b+0.35)*L*0.6,P[k][0],P[k][1]); g.fill(); } } });
+  const blade=(x,h,ln,w,col)=>wrap(x,h,()=>{ g.fillStyle=col; g.beginPath(); g.moveTo(-w,H); g.quadraticCurveTo(-w*0.3+ln*h*0.15,H-h*0.6,ln*h*0.5,H-h); g.quadraticCurveTo(w*0.8+ln*h*0.2,H-h*0.55,w,H); g.fill(); });
+  const heart=(x,h,ln,col)=>wrap(x,h*1.2,()=>{ g.strokeStyle=g.fillStyle=col; g.lineWidth=2.4; g.beginPath(); g.moveTo(0,H); g.quadraticCurveTo(0,H-h*0.8,ln*h*0.28,H-h); g.stroke(); g.translate(ln*h*0.28,H-h); g.rotate(ln*0.9); const s=h*0.42; g.beginPath(); g.moveTo(0,-s*0.12); g.bezierCurveTo(-s*0.5,-s*0.55,-s*0.75,s*0.35,0,s*1.05); g.bezierCurveTo(s*0.75,s*0.35,s*0.5,-s*0.55,0,-s*0.12); g.fill(); });
+  const bud=(x,h,ln,col)=>wrap(x,h,()=>{ g.strokeStyle=g.fillStyle=col; g.lineWidth=2; g.beginPath(); g.moveTo(0,H); g.quadraticCurveTo(0,H-h*0.7,ln*h*0.2,H-h); g.stroke(); g.translate(ln*h*0.2,H-h); g.rotate(ln*0.6); const s=h*0.24; for(const a of [-0.5,0,0.5]){ g.save(); g.rotate(a); g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(-s*0.34,-s*0.6,0,-s*1.25); g.quadraticCurveTo(s*0.34,-s*0.6,0,0); g.fill(); g.restore(); } });
+  const toad=(x,h,col)=>wrap(x,h,()=>{ g.fillStyle=col; g.fillRect(-h*0.05,H-h,h*0.1,h); g.beginPath(); g.moveTo(-h*0.42,H-h*0.86); g.bezierCurveTo(-h*0.36,H-h*1.22,h*0.36,H-h*1.22,h*0.42,H-h*0.86); g.quadraticCurveTo(0,H-h*0.96,-h*0.42,H-h*0.86); g.fill(); });
+  for(const [col,mn,mx,n] of [['#f00',70,190,96],['#0f0',80,226,84]]){ g.fillStyle=col; g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W;x+=8){ const a=x/W*6.2832; g.lineTo(x,H-(26+11*Math.sin(a*5+1)+7*Math.sin(a*13)+5*Math.sin(a*29+2))); } g.lineTo(W,H); g.fill();
+    for(let k=0;k<n;k++){ const x=(k+R()*0.8)/n*W, h=mn+Math.pow(R(),1.7)*(mx-mn), ln=(R()<0.5?-1:1)*(0.5+R()*0.7), q=R(); q<0.34 ? frond(x,h,ln,col) : q<0.6 ? heart(x,h*0.84,ln,col) : q<0.8 ? bud(x,h*0.8,ln,col) : q<0.88 ? toad(x,h*0.62,col) : blade(x,h*0.9,ln,5+R()*6,col); }
+    for(let k=0;k<n*3;k++) blade(R()*W,30+R()*62,(R()-0.5)*1.6,2+R()*3,col); }
+  const t=new T.CanvasTexture(c); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.anisotropy=4; t.minFilter=T.LinearMipmapLinearFilter; return t; }
+function evArt(){ return EV.ART || (EV.ART={ sky:evSkyline(), tree:null, name:null }); }
+function evFreeArt(){ const A=EV.ART; if(!A) return; EV.ART=null; artFreeTex(A.sky); artFreeTex(A.name); if(A.tree) A.tree.dispose(); EV_U.tSky.value=EV_U.tTree.value=null; }
+/* — THE PLANT MATERIAL. aA: x across (-1..1, or the angle), y along (0..1), z what it is, w how much it sways. iC the light it
+     has (its part's edge light, or its own colour), iD where on the road it stands, its own number, how open it stands, how
+     bright. What it is: 0 stalk or bark, 1 broad leaf, 2 petal (worked out here: position is angle, along, across; normal is
+     width, how far it curls open, how far it leans), 3 a light, 4 gills, 5 cap, 6 blade of grass, 7 a bell, 8 fruit, 9 iron, 10 gold leaf — */
+const EV_PV=`attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO,vF;
+  void main(){ vec3 p=position, n=normal; vA=aA; vC=iC;
+    #ifdef USE_INSTANCING
+      mat4 im=modelMatrix*instanceMatrix;
+    #else
+      mat4 im=modelMatrix;
+    #endif
+    float d=iD.x-uPU, wv=evWave(d); vO=clamp(iD.z+(1.0-iD.z)*(1.0-smoothstep(13.0,40.0,d+iD.y*6.0)),0.0,1.0);
+    float op=vO+wv*0.10;
+    if(aA.z>1.5 && aA.z<2.5){ float t=p.y, s=p.z, a0=mix(0.10,normal.z,op), a1=mix(0.14,normal.y,op), al=a0+a1*t, r=(cos(a0)-cos(al))/a1, h=(sin(al)-sin(a0))/a1, w=normal.x*pow(sin(3.14159*pow(clamp(t,0.0,1.0),0.72)*0.985+0.02),0.72)*(1.0-0.35*(1.0-op));
+      vec3 e=vec3(cos(p.x),0.0,sin(p.x)), sd=vec3(-e.z,0.0,e.x), nn=vec3(0.0,sin(al),0.0)-e*cos(al); float cup=(1.05-0.6*op)*s*s*w, rf=sin(t*17.0+p.x*5.0)*0.035*s*s*t;
+      p=e*r+vec3(0.0,h,0.0)+sd*s*w+nn*(cup+rf); n=normalize(nn-sd*s*0.7); }
+    vec4 w4=im*vec4(p,1.0); vec3 o=im[3].xyz;
+    #ifdef USE_INSTANCING
+      vF=evDark(distance(o.xz,cameraPosition.xz));
+    #else
+      vF=evDark(distance(w4.xz,cameraPosition.xz));
+    #endif
+    float ph=iD.y*6.2832+o.x*0.013;
+    w4.xz+=vec2(sin(uT*0.62+ph),cos(uT*0.47+ph*1.7))*aA.w*aA.w*(1.3+1.6*wv); w4.y+=sin(uT*0.9+ph*2.1)*aA.w*0.5;
+    #ifdef USE_INSTANCING
+      w4.y-=130.0*smoothstep(98.0,118.0,abs(d));
+    #endif
+   
+    vW=w4.xyz; vN=mat3(im)*n; vL=(0.62+0.42*uLv+0.95*wv)*iD.w; gl_Position=projectionMatrix*viewMatrix*w4; }`;
+const EV_PF=`precision highp float; varying vec3 vN,vW,vC; varying vec4 vA; varying float vL,vO,vF;
+  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V), k=vA.z, x=vA.x, t=vA.y, FK=1.0; if(nv<0.0) N=-N; float an=abs(nv), ed=smoothstep(0.36,0.30,an), up=smoothstep(0.30,0.36,N.y), mo=smoothstep(0.28,0.34,dot(N,uMoD)), li=smoothstep(0.02,0.08,dot(N,normalize(vec3(uMoD.x,0.55,uMoD.z)))), near=1.0-smoothstep(120.0,360.0,length(vW-cameraPosition));
+    vec3 ink=uInk*1.05, c=ink+uInk*0.55*up+vC*(0.30*ed+0.10*mo);
+    if(k<0.5){}
+    else if(k<1.5){ float ax=abs(x), sv=abs(fract(t*7.0-ax*1.15)-0.5)*2.0, mid=1.0-smoothstep(0.030,0.045,ax), ve=smoothstep(0.93,0.96,sv)*step(ax,0.86), rim=smoothstep(0.91,0.935,ax);
+      c=ink+uHor*0.085*step(0.0,x)+vC*(0.42*rim+0.34*mid+0.13*ve)*(0.55+0.45*vL)*near; }
+    else if(k<2.5){ float in1=step(0.0,nv), pale=smoothstep(0.55,0.85,min(vC.r,vC.g)), rl=smoothstep(0.050,0.030,abs(x))*step(0.16,t); vec3 hot=mix(vec3(1.0,0.86,0.36),vec3(1.0,0.93,0.66),pale), deep=mix(vC*vec3(0.60,0.34,0.74),mix(vC,uRim,0.75)*0.80,pale);
+      vec3 q=mix(hot,vC,smoothstep(0.20,0.225,t+0.05*abs(x))); q=mix(q,deep,mix(smoothstep(0.62,0.64,t-0.22*abs(x)+0.05)*step(0.0,x),0.75*smoothstep(0.80,0.82,t+0.10*abs(x)),pale)); q=mix(q,mix(vC,vec3(1.0),0.45),max(rl*0.7,smoothstep(0.87,0.90,abs(x))*step(0.12,t)*0.75));
+      vec3 ou=vC*mix(uGlo,vec3(1.0),0.4)*(0.20+0.16*step(0.5,t)+0.20*ed)+uInk; c=mix(ou,q*(0.46+0.56*vO)*vL*(1.0+0.20*pale),in1); FK=0.80; }
+    else if(k<3.5){ c=mix(vC,vec3(1.0),0.5*smoothstep(0.55,0.60,an))*(0.55+0.75*vL); FK=0.6; }
+    else if(k<4.5){ float s=smoothstep(0.34,0.42,abs(fract(x*22.0)-0.5)*2.0); c=mix(vC*0.55,mix(vC,vec3(1.0,0.88,0.46),0.62-0.40*step(0.42,t)),s)*(1.30-0.30*step(0.42,t)-0.20*step(0.80,t))*vL*1.25; FK=0.62; }
+    else if(k<5.5){ vec2 q=vec2(x*9.0,t*3.2); q.x+=0.5*mod(floor(q.y),2.0); vec2 f=fract(q)-0.5; float sp=1.0-smoothstep(0.235,0.255,length(f*vec2(1.0,0.8))); c=ink+uInk*0.9*up+vC*(0.42*ed+0.10*li)+vC*sp*(0.26+0.16*li)*vL*step(0.10,t); }
+    else if(k<6.5){ c=ink*0.9+uHor*0.10*step(0.0,x)+vC*0.20*step(0.62,t)*step(0.0,x)*near; }
+    else if(k<7.5){ float in1=step(nv,0.0); c=mix(vC*(0.44+0.24*smoothstep(0.50,0.53,t)+0.22*smoothstep(0.86,0.88,t)),mix(vC,vec3(1.0),0.5)*1.1,in1)*(0.66+0.70*vL); FK=0.70; }
+    else if(k<8.5){ vec3 H=normalize(V+normalize(vec3(uMoD.x*0.5-uMoD.z*0.6,0.9,uMoD.z*0.5+uMoD.x*0.6))); float lt=dot(N,normalize(vec3(uMoD.x*0.7,-0.35,uMoD.z*0.7)+V*0.5)); vec3 q=vC*(0.46+0.30*smoothstep(0.02,0.07,lt)+0.30*smoothstep(0.55,0.60,lt)); q=mix(q,vec3(1.0,0.66,0.20),0.55*smoothstep(0.30,0.24,an)); q=mix(q,vec3(1.0,0.95,0.84),smoothstep(0.935,0.95,dot(N,H))); c=q*(0.45+0.72*vL); FK=0.70; }
+    else if(k<9.5){ c=uInk*0.5+vC*(0.50*ed+0.24*mo*up); }
+    else { c=mix(vC,vC*vec3(0.86,0.52,0.30),step(0.5,x))*(0.62+0.42*vL); FK=0.5; }
+    c=mix(c,evFar(),vF*FK*NR); gl_FragColor=vec4(c,1.0); }`;
+function evPlantMat(near){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:EV_AIR+EV_PV, fragmentShader:'precision highp float; const float NR='+(near?'0.34':'1.0')+'; '+EV_AIR+EV_PF.replace('precision highp float;','') }); }   // (near: the tree of the last part, which the dark hardly takes: it is to be seen from as far as it stands)
+/* — SHAPES. A bag that takes tubes, turned forms, blades and petals, and gives one geometry — */
+function evBag(){ const P=[],N=[],A=[],I=[]; const B={P,N,A,I,
+  v(x,y,z,nx,ny,nz,a,b,k,f){ P.push(x,y,z); N.push(nx,ny,nz); A.push(a,b,k,f||0); return P.length/3-1; },
+  // a tube along points [x,y,z]: rad and flex are numbers or functions of the way along
+  tube(pts,rad,sd,k,flex,o){ o=o||{}; const n=pts.length, rf=typeof rad==='function'?rad:()=>rad, ff=typeof flex==='function'?flex:()=>flex||0, b0=P.length/3; let ux=0.31,uy=0.17,uz=0.93;
+    for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1], tz=b[2]-a[2]; const l=Math.hypot(tx,ty,tz)||1; tx/=l; ty/=l; tz/=l;
+      const dt=ux*tx+uy*ty+uz*tz; ux-=tx*dt; uy-=ty*dt; uz-=tz*dt; const m=Math.hypot(ux,uy,uz)||1; ux/=m; uy/=m; uz/=m; const wx=ty*uz-tz*uy, wy=tz*ux-tx*uz, wz=tx*uy-ty*ux, t=i/(n-1), r=rf(t), f=ff(t);
+      for(let j=0;j<=sd;j++){ const q=j/sd*6.2832, c=Math.cos(q), s=Math.sin(q), nx=ux*c+wx*s, ny=uy*c+wy*s, nz=uz*c+wz*s; B.v(pts[i][0]+nx*r,pts[i][1]+ny*r,pts[i][2]+nz*r,nx,ny,nz,o.u!=null?o.u:j/sd,o.v!=null?o.v:t,k,f); } }
+    for(let i=0;i<n-1;i++) for(let j=0;j<sd;j++){ const a=b0+i*(sd+1)+j, c=a+sd+1; I.push(a,c,a+1,a+1,c,c+1); } return B; },
+  // a turned form: profile [r,y] from o (x,y,z), leaning along ax if given
+  lathe(pr,sg,k,flex,o){ o=o||{}; const b0=P.length/3, n=pr.length, ox=o.x||0, oy=o.y||0, oz=o.z||0, s=o.s||1;
+    for(let i=0;i<n;i++){ const a=pr[Math.max(0,i-1)], b=pr[Math.min(n-1,i+1)]; let ny=-(b[0]-a[0]), nr=b[1]-a[1]; const l=Math.hypot(ny,nr)||1; ny/=l; nr/=l; if(o.flip){ ny=-ny; nr=-nr; }
+      for(let j=0;j<=sg;j++){ const q=j/sg*6.2832, c=Math.cos(q), sn=Math.sin(q); B.v(ox+pr[i][0]*c*s,oy+pr[i][1]*s,oz+pr[i][0]*sn*s,c*nr,ny,sn*nr,j/sg,i/(n-1),k,flex||0); } }
+    for(let i=0;i<n-1;i++) for(let j=0;j<sg;j++){ const a=b0+i*(sg+1)+j, c=a+sg+1; I.push(a,c,a+1,a+1,c,c+1); } return B; },
+  // a leaf or blade on a spine of points, w(t) its half width, wide along sx,sy,sz; cup lifts its margins along the normal
+  blade(pts,w,side,k,flex,seg,cup){ const n=pts.length, S=seg||2, b0=P.length/3, ff=typeof flex==='function'?flex:()=>flex||0;
+    for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)], tx=b[0]-a[0], ty=b[1]-a[1], tz=b[2]-a[2], l=Math.hypot(tx,ty,tz)||1; let nx=(ty*side[2]-tz*side[1])/l, ny=(tz*side[0]-tx*side[2])/l, nz=(tx*side[1]-ty*side[0])/l; const t=i/(n-1), hw=w(t);
+      for(let j=0;j<=S;j++){ const x=j/S*2-1, u=(cup||0)*x*x*hw; B.v(pts[i][0]+side[0]*x*hw+nx*u,pts[i][1]+side[1]*x*hw+ny*u,pts[i][2]+side[2]*x*hw+nz*u,nx-side[0]*x*0.5,ny-side[1]*x*0.5,nz-side[2]*x*0.5,x,t,k,ff(t)); } }
+    for(let i=0;i<n-1;i++) for(let j=0;j<S;j++){ const a=b0+i*(S+1)+j, c=a+S+1; I.push(a,a+1,c,a+1,c+1,c); } return B; },
+  // a petal: angle, half width, how far it leans and curls when open (worked out in the vertex shader)
+  petal(ph,w,lean,curl,nt,ns){ const b0=P.length/3; for(let i=0;i<=nt;i++) for(let j=0;j<=ns;j++){ const t=i/nt, s=j/ns*2-1; P.push(ph,t,s); N.push(w,curl,lean); A.push(s,t,2,1); }
+    for(let i=0;i<nt;i++) for(let j=0;j<ns;j++){ const a=b0+i*(ns+1)+j, c=a+ns+1; I.push(a,a+1,c,a+1,c+1,c); } return B; },
+  geo(){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('aA',new T.Float32BufferAttribute(A,4)); g.setIndex(I); return g; } }; return B; }
+const evCurve=(p,n)=>{ const c=new T.CatmullRomCurve3(p.map(a=>new T.Vector3(a[0],a[1],a[2])),false,'centripetal'); return c.getPoints(n).map(v=>[v.x,v.y,v.z]); };
+/* the garden's kinds. Every shape stands at its foot, +x toward the road, y up, z the way you are going (evPut turns it) */
+const EV_K={
+  // a tuft of tall grass, taller than a racer
+  grass(R){ const B=evBag(); for(let k=0;k<8;k++){ const x=(R()-0.5)*9, z=(R()-0.5)*9, h=8+R()*11, a=R()*6.28, l=h*(0.12+R()*0.34), dx=Math.cos(a)*l, dz=Math.sin(a)*l, w=0.42+R()*0.34, p=[]; for(let i=0;i<=4;i++){ const t=i/4; p.push([x+dx*t*t,h*(t-0.12*t*t*t),z+dz*t*t]); }
+      const b=a+1.57+(R()-0.5); B.blade(p,t=>w*(1-t*t)+0.02,[Math.cos(b),0,Math.sin(b)],6,t=>t*0.55,1); } return B.geo(); },
+  // a broad cut leaf on a long stalk, hung out over the road with its face to whoever is coming
+  leaf(R){ const B=evBag(), st=evCurve([[0,-2,0],[3,26,1],[10,47,2],[20,57,0]],12); B.tube(st,t=>1.5*(1-t*0.62),5,0,t=>t*0.8); const sp=[]; for(let i=0;i<=16;i++){ const t=i/16; sp.push([20+15*t*(1.2-0.35*t),57+2.5*Math.sin(t*2.4)-25*t*t,-1.5*Math.sin(t*3)]); }
+      const W=t=>16*Math.pow(Math.sin(Math.PI*Math.pow(Math.min(1,t*0.97+0.03),0.62)),0.8);
+      for(let q=0;q<7;q++) for(const sd of [-1,1]){ const t0=q/7, t1=(q+0.80-0.10*(q%2))/7, b0=B.P.length/3; for(let i=0;i<=1;i++) for(let j=0;j<=4;j++){ const s=j/4, tt=(i?t1:t0), tb=t0+(t1-t0)*i, fx=Math.pow(s,1.2), at=Math.min(1,tb*(1-fx)+tt*fx+0.085*fx), f=at*16, i0=Math.min(15,Math.floor(f)), g=f-i0, a=sp[i0], b=sp[i0+1], cx=a[0]+(b[0]-a[0])*g, cy=a[1]+(b[1]-a[1])*g, cz=a[2]+(b[2]-a[2])*g, w=W(at)*s*(i===(q%2)?1:0.94);
+            const tx=sp[i0+1][0]-sp[i0][0], ty=sp[i0+1][1]-sp[i0][1], l=Math.hypot(tx,ty)||1, px=-ty/l, py=tx/l; B.v(cx+px*sd*w,cy+py*sd*w,cz+2.6*s*s,0.15*px*sd,0.25,-0.95,sd*s*(j===4?1:0.98),at,1,0.8+0.2*at); }
+          for(let j=0;j<4;j++){ const a=b0+j, c=a+5; B.I.push(a,a+1,c,a+1,c+1,c); } } return B.geo(); },
+  // a giant frond: up, over the road, and curled at the tip
+  frond(R){ const B=evBag(), sp=evCurve([[0,-2,0],[1,24,0],[9,50,1],[24,64,1],[41,60,0],[49,51,-1],[45,46,-1]],26); B.tube(sp,t=>1.35*(1-t*0.8),4,0,t=>t*0.9); const n=sp.length-1;
+      for(let i=4;i<n;i++){ const t=i/n, a=sp[i-1], b=sp[i+1], tx=b[0]-a[0], ty=b[1]-a[1], l=Math.hypot(tx,ty)||1, L=17*Math.pow(Math.sin(Math.PI*Math.pow(t,0.62)),0.85)+1.2; for(const sd of [-1,1]){ const px=-ty/l*sd, py=tx/l*sd, fx=tx/l, fy=ty/l, p=[]; for(let k=0;k<=3;k++){ const s=k/3; p.push([sp[i][0]+px*L*s+fx*L*0.42*s*s,sp[i][1]+py*L*s+fy*L*0.42*s*s-L*0.10*s*s,sp[i][2]+1.6*s*s]); } const w=1.25+0.5*Math.sin(t*3.1);
+          B.blade(p,q=>w*Math.sin(Math.PI*(0.12+0.88*q)),[fx,fy,0],1,0.4+t*0.5,1); } } return B.geo(); },
+  // a young frond, still rolled
+  crook(R){ const B=evBag(), p=[]; for(let i=0;i<=16;i++){ const t=i/16; p.push([3*t*t,46*t,0]); } for(let i=1;i<=26;i++){ const q=i/26, a=Math.PI-q*Math.PI*4.1, r=11.5*(1-q*0.86); p.push([3+11.5+Math.cos(a)*r-0*q,46+Math.sin(a)*r,0]); } B.tube(p,t=>2.1*(1-0.55*t)+0.25,6,0,t=>t*0.7); const n=p.length;
+      for(let i=12;i<n-6;i+=2){ const a=p[i-1], b=p[i+1], tx=b[0]-a[0], ty=b[1]-a[1], l=Math.hypot(tx,ty)||1, L=3.6*(1-(i/n)*0.45), px=-ty/l, py=tx/l; B.blade([[p[i][0],p[i][1],0],[p[i][0]+px*L*0.6,p[i][1]+py*L*0.6,1],[p[i][0]+px*L,p[i][1]+py*L-0.6,2.4]],q=>0.9*(1-q)+0.05,[tx/l,ty/l,0],1,0.5,1); } return B.geo(); },
+  // lily of the valley: a stem bowed over the road, its bells lit
+  bells(R){ const B=evBag(), sp=evCurve([[0,-2,0],[2,28,0],[9,52,0],[22,63,0],[36,58,0],[42,51,0]],22), n=sp.length-1; B.tube(sp,t=>1.35*(1-t*0.72),5,0,t=>t*0.9); const pr=[[0.3,0],[2.6,-0.9],[3.5,-3.0],[3.35,-4.8],[4.35,-6.4]];
+      for(const [t,s,dz] of [[0.42,1.18,3.2],[0.54,1.12,-3.4],[0.66,1.02,3.0],[0.77,0.92,-2.6],[0.87,0.80,2.0],[1,0.66,0]]){ const q=sp[Math.round(t*n)], y=q[1]-3.6; B.tube([[q[0],q[1],q[2]],[q[0]+0.6,q[1]-0.6,dz*0.7],[q[0]+0.6,y,dz]],0.28,3,0,t*0.9); B.lathe(pr,9,7,t*0.9,{x:q[0]+0.6,y:y,z:dz,s}); }
+      for(const sd of [-1,1]){ const p=[]; for(let i=0;i<=6;i++){ const t=i/6; p.push([-4*t-3*t*t,40*t-14*t*t*t,sd*(3+15*t)]); } B.blade(p,t=>6.4*Math.sin(Math.PI*Math.pow(0.04+0.96*t,0.7)),[0.86,0.3,sd*-0.4],1,t=>t*0.4,2,0.25); } return B.geo(); },
+  // a vine bowed over the road to hold a flower
+  vine(R){ const B=evBag(), sp=evCurve([[0,-2,0],[-3,26,0],[2,52,-1],[14,66,-2],[26,64,-3],[31,57,-4]],18); B.tube(sp,t=>1.55*(1-t*0.5),5,0,t=>t); for(const [t,sd] of [[0.35,1],[0.5,-1],[0.66,1],[0.8,-1]]){ const q=sp[Math.round(t*18)], p=[]; for(let i=0;i<=5;i++){ const s=i/5; p.push([q[0]+3*s,q[1]-9*s*s+2*s,q[2]+sd*13*s]); } B.blade(p,s=>4.2*Math.sin(Math.PI*Math.pow(0.05+0.95*s,0.6)),[0.9,0.35,0],1,t,2,0.2); } return B.geo(); },
+  // a lily's stem: straight up, then a neck
+  stem(R){ const B=evBag(), sp=evCurve([[0,-2,0],[1,20,0],[6,40,0],[14,50,-2],[19,51,-5]],14); B.tube(sp,t=>1.7*(1-t*0.35),6,0,t=>t); for(const [t,a,L] of [[0.12,0.6,30],[0.18,-0.9,26],[0.34,2.4,22],[0.46,-2.3,17]]){ const q=sp[Math.round(t*14)], c=Math.cos(a), s=Math.sin(a), p=[]; for(let i=0;i<=6;i++){ const u=i/6; p.push([q[0]+c*L*0.62*u,q[1]+L*(0.75*u-0.62*u*u*u),q[2]+s*L*0.62*u]); } B.blade(p,u=>2.6*Math.sin(Math.PI*Math.pow(0.06+0.94*u,0.6)),[-s,0,c],1,u=>0.2+u*0.5,2,0.3); } return B.geo(); },
+  // the open flowers: a lily (six petals, stamens), a moonflower's trumpet, a rose, a lotus. One unit is one petal
+  lily(){ const B=evBag(); for(let k=0;k<6;k++) B.petal(k*1.0472,k%2?0.24:0.30,0.52+(k%2)*0.10,1.55,7,4); for(let k=0;k<6;k++){ const a=k*1.0472+0.5, c=Math.cos(a), s=Math.sin(a); B.tube([[0,0.05,0],[c*0.10,0.34,s*0.10],[c*0.24,0.62,s*0.24]],0.012,3,3,1); B.tube([[c*0.19,0.63,s*0.19],[c*0.31,0.65,s*0.31]],0.034,4,3,1); } B.lathe([[0.10,-0.16],[0.13,0.02],[0.05,0.10]],6,0,1); return B.geo(); },
+  trumpet(){ const B=evBag(); for(let k=0;k<5;k++) B.petal(k*1.2566,0.34,0.20,1.95,8,4); B.lathe([[0.03,-0.42],[0.07,-0.30],[0.13,-0.05],[0.12,0.08]],6,0,1); B.tube([[0,0,0],[0,0.62,0]],0.03,4,3,1); B.lathe([[0.02,0.58],[0.07,0.64],[0.02,0.72]],5,3,1); return B.geo(); },
+  rose(){ const B=evBag(); for(const [n,w,l,c,o] of [[5,0.44,0.92,1.10,0.0],[5,0.38,0.50,0.95,0.6],[4,0.30,0.20,0.70,0.2]]) for(let k=0;k<n;k++) B.petal(k/n*6.2832+o,w,l,c,4,3); B.lathe([[0.02,-0.20],[0.16,-0.10],[0.12,0.04]],6,0,1); return B.geo(); },
+  lotus(){ const B=evBag(); for(const [n,w,l,c,o] of [[8,0.19,1.05,0.42,0.0],[8,0.18,0.70,0.40,0.39],[6,0.16,0.36,0.34,0.1]]) for(let k=0;k<n;k++) B.petal(k/n*6.2832+o,w,l,c,4,2); B.lathe([[0.02,0.02],[0.16,0.10],[0.17,0.22],[0.01,0.24]],8,3,0); return B.geo(); },
+  pad(){ const B=evBag(), n=22, b0=B.v(0,0,0,0,1,0,0,0,1,0); for(let i=0;i<=n;i++){ const a=0.16+i/n*5.96, e=1+0.03*Math.sin(a*5); B.v(Math.cos(a)*e*0.94,0.0,Math.sin(a)*e*0.94,0,1,0,0.86,i/n*2.4,1,0); B.v(Math.cos(a)*e,0.055,Math.sin(a)*e,0,1,0,1,i/n*2.4,1,0); } for(let i=0;i<n;i++){ const a=b0+1+i*2; B.I.push(b0,a+2,a,a,a+2,a+1,a+1,a+2,a+3); } return B.geo(); },
+  // a toadstool, over the road: one unit is its height
+  toad(R){ const B=evBag(); B.tube(evCurve([[0,-0.05,0],[0.02,0.3,0],[0.07,0.62,0],[0.16,0.90,0]],8),t=>0.085-0.045*t+0.03*Math.pow(1-t,4),8,0,0); const o={x:0.17,y:0.90,z:0}; B.lathe([[0.66,-0.075],[0.70,-0.02],[0.64,0.10],[0.50,0.22],[0.30,0.31],[0.13,0.345],[0.001,0.35]],20,5,0,o); B.lathe([[0.665,-0.075],[0.40,-0.02],[0.05,0.03]].reverse(),20,4,0,Object.assign({flip:true},o)); B.lathe([[0.045,-0.19],[0.15,-0.235],[0.165,-0.26]],10,7,0,o); return B.geo(); },
+  // a fruit: ripe, with its stalk and a leaf. One unit is its radius
+  fruit(){ const B=evBag(); B.lathe([[0.02,0.58],[0.28,0.83],[0.62,0.80],[0.90,0.50],[1.0,0.02],[0.88,-0.46],[0.60,-0.80],[0.12,-0.88]],16,8,1); B.tube([[0,0.60,0],[0.04,1.2,0.02],[0.16,1.8,0]],0.07,3,0,1); B.blade([[0.08,1.45,0],[0.62,1.86,0.1],[1.30,1.62,0.2]],t=>0.36*Math.sin(Math.PI*(0.06+0.94*t)),[0,0.2,1],1,1,1,0.3); return B.geo(); },
+  // a bracket of fungus in the hollow log
+  shelf(){ const B=evBag(), n=10, b0=B.P.length/3; for(let i=0;i<=n;i++){ const a=i/n*Math.PI, c=Math.sin(a), s=Math.cos(a); B.v(0,0.22,0,0,1,0,0.5,0.1,8,0); B.v(c*0.6,0.26,s*0.6,0,1,0,i/n,0.5,8,0); B.v(c,0.02,s,c,0.2,s,i/n,0.95,8,0); B.v(c*0.96,-0.04,s*0.96,0,-1,0,i/n*0.5,0.7,4,0); B.v(0,-0.16,0,0,-1,0,i/n*0.5,0,4,0); } for(let i=0;i<n;i++) for(let j=0;j<4;j++){ if(j===2) continue; const a=b0+i*5+j, c=a+5; B.I.push(a,c,a+1,a+1,c,c+1); } return B.geo(); } };
+/* — PLANTING. A plant is put by the sample of the road it stands at, how far out on which side, and turned so that its +x is
+     toward the road; evFlushPlants makes one instanced draw of each kind in each stretch of road — */
+const EV_RUN=112;   // (samples of road in a stretch)
+const _evM=new T.Matrix4(), _evQ=new T.Quaternion(), _evV=new T.Vector3(), _evS=new T.Vector3(), _evX=new T.Vector3(), _evY=new T.Vector3(), _evZ=new T.Vector3();
+function evPut(G,kind,i,side,lat,y,s,c,o){ o=o||{}; const q=SAMP[Math.max(0,Math.min(SAMP.length-1,i))], n=q.n, tl=Math.hypot(q.t.x,q.t.z)||1, tx=q.t.x/tl, tz=q.t.z/tl, al=o.al||0;
+  _evX.set(-side*n.x,0,-side*n.z); _evZ.set(tx,0,tz); _evY.set(0,1,0);
+  if(o.yaw){ const c1=Math.cos(o.yaw), s1=Math.sin(o.yaw), ax=_evX.x*c1+_evZ.x*s1, az=_evX.z*c1+_evZ.z*s1, bx=-_evX.x*s1+_evZ.x*c1, bz=-_evX.z*s1+_evZ.z*c1; _evX.set(ax,0,az); _evZ.set(bx,0,bz); }
+  _evM.makeBasis(_evX,_evY,_evZ); if(o.m) _evM.multiply(o.m); const sx=o.sx||1, sy=o.sy||1; _evM.scale(_evS.set(s*sx,s*sy,s*sx)); _evM.setPosition(q.p.x+n.x*side*lat+tx*al, y, q.p.z+n.z*side*lat+tz*al);
+  const k=kind+'|'+Math.floor(i/EV_RUN); let L=G.get(k); if(!L) G.set(k,L=[]); L.push({m:_evM.clone(), c, d:[i+al/10, o.ph==null?Math.abs(Math.sin(i*12.9898+side*4.1+lat))%1:o.ph, o.open==null?1:o.open, o.br==null?1:o.br]}); }
+// a flower's head set on its stem: where it is in the stem's own space, and which way it faces (dir: +x toward the road, z on)
+function evFace(dx,dy,dz){ const m=new T.Matrix4(); _evQ.setFromUnitVectors(_evV.set(0,1,0), new T.Vector3(dx,dy,dz).normalize()); return m.makeRotationFromQuaternion(_evQ); }
+function evHead(G,kind,i,side,lat,y0,s,hx,hy,hz,size,face,c,o){ evPut(G,kind,i,side,lat-hx*s,y0+hy*s,size,c,Object.assign({al:hz*s,m:face},o||{})); }
+function evFlushPlants(G,P,mat){ const geos={}; for(const [k,L] of G){ const kind=k.split('|')[0], base=geos[kind]||(geos[kind]=EV_K[kind](harbRnd(0x1E0+kind.length*77+kind.charCodeAt(0)*13)));
+    const g=new T.BufferGeometry(); for(const a in base.attributes) g.setAttribute(a,base.attributes[a]); g.setIndex(base.index); const n=L.length, C=new Float32Array(n*3), D=new Float32Array(n*4), m=new T.InstancedMesh(g,mat,n); let cx=0,cy=0,cz=0; const E=[];
+    L.forEach((v,i)=>{ m.setMatrixAt(i,v.m); C.set(v.c,i*3); D.set(v.d,i*4); const e=v.m.elements; E.push([e[12],e[13],e[14],Math.hypot(e[4],e[5],e[6])]); cx+=e[12]; cy+=e[13]; cz+=e[14]; }); cx/=n; cy/=n; cz/=n;
+    if(!base.boundingSphere) base.computeBoundingSphere(); const br=/^(lily|trumpet|rose|lotus)$/.test(kind) ? 1.2 : base.boundingSphere.radius+base.boundingSphere.center.length(); let r=0; for(const e of E) r=Math.max(r,Math.hypot(e[0]-cx,e[1]-cy,e[2]-cz)+br*e[3]); g.boundingSphere=new T.Sphere(new T.Vector3(cx,cy,cz),r+3);
+    g.setAttribute('iC',new T.InstancedBufferAttribute(C,3)); g.setAttribute('iD',new T.InstancedBufferAttribute(D,4)); m.name='ev_'+kind; m.userData.k=+k.split('|')[1]; P.g.add(m); P.chunks.push(m); } }
+// a shape that is not instanced takes its light and its place on the road as plain attributes
+function evOwn(geo,c,i,open,br){ const n=geo.attributes.position.count, C=new Float32Array(n*3), D=new Float32Array(n*4); for(let k=0;k<n;k++){ C[k*3]=c[0]; C[k*3+1]=c[1]; C[k*3+2]=c[2]; D[k*4]=i; D[k*4+1]=0.3; D[k*4+2]=open==null?1:open; D[k*4+3]=br==null?1:br; } geo.setAttribute('iC',new T.BufferAttribute(C,3)); geo.setAttribute('iD',new T.BufferAttribute(D,4)); return geo; }
+// which side of the road is the inside of the bend at i (0: neither to speak of): nothing tall stands there where you look across it
+function evInside(i){ const N=SAMP.length, a=SAMP[Math.max(0,i-22)], b=SAMP[Math.min(N-1,i+14)], c=b.t.x*a.n.x+b.t.z*a.n.z; return Math.abs(c)<0.16 ? 0 : c>0 ? 1 : -1; }
+/* — THE SERPENT. One hide for every piece of her: scales in rows that crawl along the body (she is always moving), black, with
+     an oil sheen that turns from green to gold across them, a pale lit edge, and lozenges down her back that take the record — */
+function evHideMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'attribute vec4 aA; attribute vec3 iC; attribute vec4 iD; varying vec3 vN,vW,vC; varying vec4 vA,vD; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=mat3(modelMatrix)*normal; vA=aA; vC=iC; vD=iD; gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader:'precision highp float; varying vec3 vN,vW,vC; varying vec4 vA,vD; '+EV_AIR+`
+  void main(){ vec3 V=normalize(cameraPosition-vW), N=normalize(vN); float nv=dot(N,V); if(nv<0.0) N=-N; float an=abs(nv), FK=0.86, k=vA.z, wv=evWave(vD.x-uPU); vec3 c;
+    if(k<0.5){ float run=vA.x+uT*7.0*vD.y; vec2 q=vec2(vA.y*22.0,run*0.42); float row=floor(q.y); q.x+=0.5*mod(row,2.0); vec2 f=vec2(fract(q.x)-0.5,fract(q.y)); float e=length(vec2(f.x*1.12,(f.y-0.10)*0.72)), sc=smoothstep(0.60,0.42,e), ln=smoothstep(0.36,0.50,e)*(1.0-smoothstep(0.50,0.60,e));
+      float back=step(abs(vA.y-0.5),0.22), bz=abs(fract(run*0.0278)-0.5)*2.0, loz=1.0-smoothstep(0.0,0.035,abs(vA.y-0.5)*2.6+bz-0.62), dn=1.0-smoothstep(0.0,0.035,abs(vA.y-0.5)*2.6+bz-0.92), ed=smoothstep(0.40,0.34,an), li=smoothstep(0.02,0.07,dot(N,normalize(vec3(uMoD.x,0.7,uMoD.z)))), hi=smoothstep(0.90,0.915,dot(N,normalize(V+vec3(uMoD.x,1.1,uMoD.z))));
+      vec3 oil=mix(vec3(0.10,0.72,0.36),vec3(0.92,0.66,0.16),step(0.5,fract(row*0.125)));
+      c=uInk*0.75+oil*vD.w*(0.075+0.085*li)*sc+oil*vD.w*0.10*hi*sc+vC*(0.52*ed*(0.45+0.55*sc)); c+=mix(vC,vec3(0.72,1.0,0.16),0.75)*(loz-0.45*dn)*back*vD.z*(0.16+0.40*uLv+1.1*wv)*sc; }
+    else if(k<1.5){ vec2 q=vA.xy; float r=length(q), sl=1.0-smoothstep(0.05,0.11,abs(q.x)*(1.0+1.4*q.y*q.y)); vec3 ir=mix(vec3(1.0,0.92,0.22),vec3(0.42,0.96,0.12),step(0.52,r)); c=mix(ir*(0.95+0.5*uLv+0.8*wv),vec3(0.02,0.0,0.0),sl*step(abs(q.y),0.86)); c=mix(c,uInk*0.5,smoothstep(0.84,0.95,r)); c+=vec3(0.9)*smoothstep(0.16,0.08,length(q-vec2(-0.32,0.38))); FK=0.5; }
+    else if(k<2.5){ c=vec3(1.0,0.10,0.10)*(0.75+0.4*uLv); FK=0.5; }
+    else { c=uInk*0.25; }
+    `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+// a length of her along points: rf(t) her half-width there. flow: how fast the scales run; loz: how much the lozenges show; oil: how much sheen
+function evBody(pts,rf,sd,c,i,loz,oil,flow,cull,inner){ const B=evBag(); B.tube(pts,rf,sd,0,0); const n=pts.length; let s=0; for(let k=0;k<n;k++){ if(k) s+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1],pts[k][2]-pts[k-1][2]); for(let j=0;j<=sd;j++){ const q=(k*(sd+1)+j)*4; B.A[q]=s; B.A[q+1]=j/sd; B.A[q+2]=0; } }
+  // (her back is up, or, in the coils, in: the angle across her is counted from her belly)
+  { let km=0, my=-1e9; for(let k=2;k<n-2;k++) if(pts[k][1]>my){ my=pts[k][1]; km=k; } let lo=0, ly=1e9; for(let j=0;j<sd;j++){ const y=B.N[(km*(sd+1)+j)*3+1]*(inner?-1:1); if(y<ly){ ly=y; lo=j; } } for(let k=0;k<n;k++) for(let j=0;j<=sd;j++) B.A[(k*(sd+1)+j)*4+1]=((j-lo+sd)%sd)/sd+(j===sd&&lo===0?1:0); }
+  if(cull){ const I=[]; for(let q=0;q<B.I.length;q+=3){ const a=B.I[q], b=B.I[q+1], d=B.I[q+2]; if(cull(B.P[a*3],B.P[a*3+1],B.P[a*3+2])||cull(B.P[b*3],B.P[b*3+1],B.P[b*3+2])||cull(B.P[d*3],B.P[d*3+1],B.P[d*3+2])) I.push(a,b,d); } B.I.length=0; for(const v of I) B.I.push(v); }
+  // (the seam, where the count goes from 1 back to 0: those faces are few and lie along her belly)
+  const g=B.geo(); evOwn(g,c,i,loz,oil); const D=g.attributes.iD.array; for(let q=1;q<D.length;q+=4) D[q]=flow; return g; }
+/* her head, nose along +z, one piece: turned from a list of widths, brows over the eyes, a long mouth, and a tongue of its own */
+function evHeadGeo(c,i){ const B=evBag(), S=[[-14,8.8,8.6,8.4],[-4,9.0,8.8,8.4],[6,11.2,9.2,8.2],[14,15.4,10.2,7.8],[21,17.8,10.9,7.2],[28,17.6,11.2,6.6],[35,15.0,10.4,6.0],[42,11.8,8.6,5.4],[49,9.0,6.8,4.7],[55,6.4,5.2,3.9],[59,3.8,3.6,2.9],[61,0.4,1.4,1.0]], sd=22;
+  S.forEach((q,k)=>{ const a=S[Math.max(0,k-1)], b=S[Math.min(S.length-1,k+1)], sl=(b[1]-a[1])/(b[0]-a[0]||1); for(let j=0;j<=sd;j++){ const t=j/sd*6.2832-1.5708, cs=Math.cos(t), sn=Math.sin(t), ex=Math.sign(cs)*Math.pow(Math.abs(cs),0.82), brow=(q[0]>18&&q[0]<42&&sn>0) ? Math.exp(-Math.pow((Math.abs(ex)-0.74)/0.16,2))*1.7*Math.sin((q[0]-18)/24*3.14159) : 0; B.v(ex*q[1],(sn>0?sn*q[2]:sn*q[3])+brow,q[0],ex*0.9,sn,-sl*0.8,q[0],j/sd,0,0); } });
+  for(let k=0;k<S.length-1;k++) for(let j=0;j<sd;j++){ const a=k*(sd+1)+j, d=a+sd+1; B.I.push(a,d,a+1,a+1,d,d+1); }
+  for(const s of [-1,1]){ const b0=B.v(s*15.2,5.4,33.5,s,0.3,0.4,0,0,1,0); const nx=s*0.80, ny=0.30, nz=0.52, ux=s*0.545, uy=-0.03, uz=-0.838; const vx=ny*uz-nz*uy, vy=nz*ux-nx*uz, vz=nx*uy-ny*ux; for(let j=0;j<=16;j++){ const t=j/16*6.2832, C=Math.cos(t), Q=Math.sin(t), r=4.3; B.v(s*13.6+(ux*C+vx*Q*s)*r,5.6+(uy*C+vy*Q*s)*r+0.0,34.0+(uz*C+vz*Q*s)*r,nx,ny,nz,C,Q,1,0); } for(let j=0;j<16;j++) B.I.push(b0,b0+1+j,b0+2+j); }
+  for(const s of [-1,1]){ const p=[[2.2*s,-1.6,59.6],[8.6*s,-1.9,49],[12.6*s,-1.5,40],[16.6*s,-0.5,29],[17.6*s,0.8,20]], b0=B.P.length/3; p.forEach(q=>{ B.v(q[0]*1.03,q[1]+0.42,q[2]+0.3,s,0,0.3,0,0,3,0); B.v(q[0]*1.03,q[1]-0.42,q[2]+0.3,s,0,0.3,0,0,3,0); }); for(let k=0;k<p.length-1;k++){ const a=b0+k*2; B.I.push(a,a+1,a+2,a+1,a+3,a+2); } }
+  return evOwn(B.geo(),c,i,0.0,2.3); }
+function evTongueGeo(c,i){ const B=evBag(), w=0.62; for(const s of [-1,1]) B.blade([[0,0,0],[0,-1.6,8],[s*0.3,-5.6,15],[s*2.0,-11.5,20],[s*5.0,-18.0,22]],t=>w*(1-0.72*t),[1,0,0],2,0,1); return evOwn(B.geo(),c,i,1,1); }
+// an arch of her over the road at sample i: up out of the ground on one side, over, down on the other, and (hump) up once more beyond
+function evArch(i,o){ const s=SAMP[i], tl=Math.hypot(s.t.x,s.t.z)||1, tx=s.t.x/tl, tz=s.t.z/tl, y0=s.p.y, sd=o.sd||1, H=o.h||54, W=o.w||66, sk=o.sk||0, at=(l,y,a)=>[s.p.x+s.n.x*l*sd+tx*a, y0+y, s.p.z+s.n.z*l*sd+tz*a], p=[];
+  if(o.hump){ p.push(at(-W-150,-18,-sk*2.1),at(-W-128,16,-sk*1.8),at(-W-100,33,-sk*1.5),at(-W-66,20,-sk*1.25),at(-W-30,-16,-sk*1.1)); } else p.push(at(-W-10,-22,-sk*1.05));
+  p.push(at(-W,8,-sk),at(-W*0.86,H*0.60,-sk*0.8),at(-W*0.46,H*0.96,-sk*0.42),at(0,H*1.05,0),at(W*0.46,H*0.96,sk*0.42),at(W*0.86,H*0.60,sk*0.8),at(W,8,sk),at(W+10,-22,sk*1.05)); return evCurve(p,o.hump?46:30); }
+/* — THE MOTHS: wings that beat and rounds that they fly, both in the vertex shader. aO their round's middle and half-width, aQ its
+     height, pace, number, size — */
+function evMothGeo(list){ const F=[[0.05,0.34],[0.42,0.66],[0.98,0.60],[0.90,0.26],[0.56,0.02],[0.05,-0.02]], Hd=[[0.05,0.02],[0.50,0.04],[0.66,-0.24],[0.50,-0.56],[0.40,-0.90],[0.44,-1.30],[0.33,-0.92],[0.27,-0.58],[0.05,-0.40]], P=[], A=[], I=[]; const fan=(L,h,sd)=>{ const b=P.length/3; for(const p of L){ P.push(p[0]*sd,h,p[1]); A.push(p[0]*sd,p[1],1); } for(let k=1;k<L.length-1;k++) I.push(b,b+k,b+k+1); };
+  for(const sd of [-1,1]){ fan(Hd,-0.01,sd); fan(F,0.02,sd); } { const b=P.length/3; for(const [x,z] of [[0,0.46],[0.075,0.2],[0,-0.55],[-0.075,0.2]]){ P.push(x,0.05,z); A.push(0,0,0); } I.push(b,b+1,b+2,b,b+2,b+3); }
+  const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aM',new T.Float32BufferAttribute(A,3)); g.setIndex(I); const O=[], Q=[]; for(const m of list){ O.push(m.x,m.y,m.z,m.r); Q.push(m.h,m.w,m.ph,m.s); } g.setAttribute('aO',new T.InstancedBufferAttribute(new Float32Array(O),4)); g.setAttribute('aQ',new T.InstancedBufferAttribute(new Float32Array(Q),4)); g.instanceCount=list.length; return g; }
+function evMoths(list){ const m=new T.Mesh(evMothGeo(list),new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:`attribute vec3 aM; attribute vec4 aO,aQ; varying vec3 vM,vW; varying float vF; uniform float uT;
+    void main(){ float a=aQ.z*6.2832+uT*aQ.y, b=a*1.7+aQ.z*20.0; vec3 o=aO.xyz+vec3(cos(a)*aO.w,sin(b)*aQ.x,sin(a)*aO.w), f=normalize(vec3(-sin(a)*sign(aQ.y),0.35*cos(b),cos(a)*sign(aQ.y))), r=normalize(cross(vec3(0.0,1.0,0.0),f)), u=cross(f,r);
+      float fl=0.30+0.95*sin(uT*(5.5+aQ.z*3.0)+aQ.z*50.0), c=cos(fl), s=sin(fl); vec3 p=position; float x=abs(p.x); vec3 q=r*(sign(p.x)*x*c)+u*(p.y+x*s+0.06*sin(fl*2.0))+f*p.z; vM=aM; vF=fl; vW=o+q*aQ.w; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.0); }`,
+    fragmentShader:'precision highp float; varying vec3 vM,vW; varying float vF; '+EV_AIR+`void main(){ vec2 p=vec2(abs(vM.x),vM.y); float e1=length((p-vec2(0.60,0.36))*vec2(1.0,1.25)), e2=length(p-vec2(0.42,-0.26)); vec3 b=mix(vec3(0.52,0.98,0.80),vec3(0.90,1.0,0.94),smoothstep(0.9,0.1,p.x)); b=mix(b,vec3(0.30,0.72,1.0),smoothstep(0.52,0.62,p.y-0.05*p.x)); b*=0.80+0.20*pow(abs(cos(atan(p.y,p.x+0.02)*13.0)),0.4);
+      b=mix(b,vec3(0.08,0.05,0.22),smoothstep(0.125,0.105,e1)); b=mix(b,vec3(1.0,0.80,0.36),smoothstep(0.080,0.062,e1)); b=mix(b,vec3(0.08,0.05,0.22),smoothstep(0.105,0.088,e2)); b=mix(b,vec3(1.0,0.80,0.36),smoothstep(0.066,0.050,e2)); b=mix(vec3(0.92,0.96,0.90),b,step(0.5,vM.z)); vec3 c=b*(0.62+0.30*uLv); float FK=0.75; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' })); m.name='evMoths'; m.frustumCulled=false; return m; }
+/* — A POOL OF LIGHT under every racer (uRc: where each is and which way it goes), long ahead of it, in two flat steps: what its black
+     outline is seen against. It is her old wake, drawn — */
+const EV_POOLS=`uniform vec4 uRc[6]; float evPools(vec3 w){ float a=0.0; for(int i=0;i<6;i++){ vec2 q=w.xz-uRc[i].xy, f=uRc[i].zw; float u=dot(q,f)-13.0, v=q.x*f.y-q.y*f.x, r=length(vec2(u*0.60,v)); a=max(a,0.55*(1.0-smoothstep(20.2,21.0,r))+0.45*(1.0-smoothstep(13.4,14.2,r))); } return a; }`;
+/* — THE GROUND: loam in two or three flat darks, in big shapes, and lighter by steps as it goes off — */
+function evGroundMat(){ return new T.ShaderMaterial({ fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; uniform sampler2D tN; '+EV_AIR+EV_POOLS+`void main(){ float m=texture2D(tN,vW.xz*0.0042+0.37).g*0.62+texture2D(tN,vW.xz*0.013).g*0.38; vec3 c=uInk*0.85+uRoad*(0.16+0.085*smoothstep(0.50,0.512,m)+0.07*smoothstep(0.60,0.612,m)); c+=uRoad*evPools(vW)*0.30; float FK=0.96; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+/* — THE POOL: the sky again, along the ray the water throws back, in long slow ripples, and black where you look down into it — */
+function evWaterMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; '+EV_SKY+`void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float far=smoothstep(60.0,700.0,L); vec2 p=vW.xz; float r1=evSt(0.5+0.5*sin(p.x*0.050+p.y*0.031+uT*0.55+1.7*sin(p.y*0.019-uT*0.21)),3.0)*3.0-1.5, r2=evSt(0.5+0.5*sin(p.y*0.113-p.x*0.047-uT*0.8+1.3*sin(p.x*0.041+uT*0.33)),3.0)*3.0-1.5; vec2 nn=vec2(r1*0.6+r2*0.4,r2*0.7-r1*0.3)*(0.012+0.016*(1.0-far));
+      vec3 R=normalize(vec3(D.x+nn.x,max(-D.y+nn.y*0.55,0.004),D.z+nn.y)); vec3 s=evSky(R,0.0); float fr=0.26+0.74*pow(1.0-min(1.0,abs(D.y)),2.4); vec3 c=mix(uInk*0.45,s,fr); c+=uHor*0.10; float FK=0.34; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+/* the water the tree stands in: the same, and in it the light of the hollow and the fruit, met by the ray as they stand (uHc the
+   foot of the hollow, uHn the way it faces) */
+function evTreeWaterMat(c,n){ const m=evWaterMat(); m.uniforms=Object.assign({},EV_U,{uHc:{value:c},uHn:{value:n}}); m.fragmentShader=m.fragmentShader.replace('void main(){','uniform vec3 uHc,uHn; void main(){').replace('float fr=0.26',`float dn=dot(R,uHn); if(abs(dn)>0.01){ float tt=dot(uHc-vW,uHn)/dn; if(tt>0.0){ vec3 q=vW+R*tt-uHc; vec2 h=vec2(dot(q,vec3(-uHn.z,0.0,uHn.x)),q.y); float al=length(vec2(h.x/(38.0*(1.0-0.30*smoothstep(30.0,100.0,h.y))),(h.y-46.0)/56.0)), tr=1.0-smoothstep(62.0,74.0,abs(h.x)); s=mix(s,uInk*0.7,tr*(1.0-smoothstep(110.0,135.0,h.y))); s=mix(s,mix(vec3(1.0,0.66,0.20),vec3(0.62,0.10,0.02),smoothstep(0.25,1.0,al))*(0.85+0.25*uLv),1.0-smoothstep(0.92,1.02,al)); s=mix(s,vec3(1.0,0.34,0.10),1.0-smoothstep(0.92,1.04,length(vec2(h.x/18.0,(h.y-30.6)/21.0)))); } }
+      float fr=0.26`); return m; }
+/* — THE ROAD: a lit plane. The moon lies down it in three flat steps, lighter the farther it goes, so whatever is on it stands dark
+     against it, outline and all; the garden throws its shapes over its two sides, and between them it is kept calm. In the avenue
+     there are petals along its edges — */
+function evRoadMat(len){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec3 vW; varying vec2 vU; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vU=vec2(uv.x*2.0-1.0,uv.y*'+(len/40).toFixed(3)+'); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec3 vW; varying vec2 vU; uniform sampler2D tSky; '+EV_AIR+EV_POOLS+`
+    float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    void main(){ vec3 D=vW-cameraPosition; float L=length(D); D/=L; float x=abs(vU.x), gz=1.0-min(1.0,abs(D.y)), m=max(dot(normalize(vec3(D.x,0.0,D.z)),normalize(vec3(uMoD.x,0.0,uMoD.z))),0.0);
+      float lv=evSt(0.16+0.50*smoothstep(0.38,0.96,gz)+0.34*pow(m,24.0)*smoothstep(0.30,0.80,gz),7.0);
+      vec3 c=mix(uInk+uRoad*0.24,uRoad*0.98+uGlo*0.10,lv);
+      float sd=step(0.0,vU.x), sh=texture2D(tSky,vec2(vU.y/760.0+0.37*sd,(1.0-x)*1.30+0.02)).g*step(x,1.0); c=mix(c,uInk+uRoad*0.26,smoothstep(0.35,0.60,sh)*0.78);
+      c+=(uRoad*0.7+uRim*0.3)*evPools(vW)*0.26;
+      float v=fract(vU.y/48.0)*48.0; for(int k=0;k<3;k++){ float y0=k==0?6.0:k==1?11.5:20.0, hl=k==1?3.6:1.9; float q=length(vec2(vU.x*22.0/0.62,(v-y0-hl)/hl)); c=mix(c,uRim*(0.58+0.40*uLv),(1.0-smoothstep(0.86,1.02,q))*0.85*smoothstep(18.0,60.0,L)); }
+      if(uPet>0.01){ for(int k=0;k<2;k++){ vec2 g=vW.xz/(k==0?6.5:4.3)+float(k)*17.3, ci=floor(g); float h=h2(ci+float(k)*3.0); if(h<uPet*0.85*smoothstep(0.30,0.95,x)){ vec2 f=fract(g)-0.5-(vec2(h2(ci+3.1),h2(ci+7.7))-0.5)*0.5; float t=h2(ci+1.3)*6.28; f=mat2(cos(t),-sin(t),sin(t),cos(t))*f; float e=length(f*vec2(1.0,1.75+0.8*f.x)); c=mix(c,mix(uGlo,vec3(1.0,0.86,0.92),step(0.5,h2(ci+9.0))*0.6+0.1)*(0.62+0.22*uLv),1.0-smoothstep(0.245,0.262,e)); } } }
+      float FK=1.0; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+/* the edge of the road: a cord of dew just proud of it, in the colour of the part you are in (a bead every few feet, and the
+   record's accents run away from you down it), and the bank under it, down to the loam or the water */
+function evEdge(P,mat){ const N=SAMP.length, step=2, prof=[[21.9,0.30],[22.7,1.20],[23.5,0.25],[25.6,-5.2]]; for(let a=0;a<N-1;a+=EV_RUN){ const b=Math.min(N-1,a+EV_RUN), V=[], A=[], C=[], I=[]; let cx=0,cy=0,cz=0,n=0;
+    for(const sd of [-1,1]){ const b0=V.length/3; let r=0; for(let i=a;;i=Math.min(b,i+step)){ const s=SAMP[i], c=evRim(i/(N-1)); prof.forEach((q,j)=>{ V.push(s.p.x+s.n.x*sd*q[0],s.p.y+q[1],s.p.z+s.n.z*sd*q[0]); A.push(i,j); C.push(c[0],c[1],c[2]); }); cx+=s.p.x; cy+=s.p.y; cz+=s.p.z; n++; r++; if(i>=b) break; }
+      for(let k=0;k<r-1;k++) for(let j=0;j<3;j++){ const q=b0+k*4+j, w=q+4; I.push(q,w,q+1,q+1,w,w+1); } }
+    cx/=n; cy/=n; cz/=n; let R=0; for(let i=a;i<=b;i+=step){ const s=SAMP[i].p; R=Math.max(R,Math.hypot(s.x-cx,s.y-cy,s.z-cz)); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(V,3)); g.setAttribute('aE',new T.Float32BufferAttribute(A,2)); g.setAttribute('iC',new T.Float32BufferAttribute(C,3)); g.setIndex(I); g.boundingSphere=new T.Sphere(new T.Vector3(cx,cy,cz),R+30); const m=new T.Mesh(g,mat); m.name='evEdge'; P.g.add(m); P.chunks.push(m); } }
+function evEdgeMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'attribute vec2 aE; attribute vec3 iC; varying vec2 vE; varying vec3 vC,vW; void main(){ vE=aE; vC=iC; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader:'precision highp float; varying vec2 vE; varying vec3 vC,vW; '+EV_AIR+`void main(){ float L=length(vW-cameraPosition), wv=evWave(vE.x-uPU), bd=pow(abs(sin(vE.x*3.14159)),24.0), nr=1.0-smoothstep(120.0,420.0,L); float k=1.0-smoothstep(1.55,2.1,vE.y); vec3 lit=vC*(0.62+0.18*uLv+0.9*wv)+vec3(0.55)*bd*nr; vec3 c=mix(uInk*0.55,lit,k); float FK=0.85; `+EV_FOG+' gl_FragColor=vec4(c,1.0); }' }); }
+/* — WHAT IS IN THE AIR: fireflies that wander and go in and out, and petals (spores, embers, leaves: the part's colour) coming down.
+     Both are boxes of points that go along with the lens — */
+function evAirPts(n,fall){ const R=harbRnd(fall?0x9e7a:0xf1ef), P=[], S=[]; for(let k=0;k<n;k++){ P.push((R()-0.5)*420,R()*64,(R()-0.5)*420); S.push(R(),fall?1.5+R()*1.5:0.9+R()*1.1); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aS',new T.Float32BufferAttribute(S,2)); const U=Object.assign({},EV_U,{uAmp:{value:1},uH:EDEN_H,uCol:{value:new T.Vector3(1,1,1)}});
+  const m=new T.Points(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:fall?T.NormalBlending:T.AdditiveBlending, fog:false, uniforms:U, vertexShader:`attribute vec2 aS; uniform float uT,uAmp,uH; varying float vA,vR; void main(){ vec3 p=position; float s=aS.x*40.0;
+      `+(fall?'p.y=mod(p.y-uT*(3.0+aS.x*4.0),64.0); p.x+=sin(uT*0.8+s)*5.0; p.z+=cos(uT*0.6+s*1.3)*5.0; vR=uT*(0.8+aS.x)+s;':'p+=vec3(sin(uT*0.31+s)*8.0,sin(uT*0.53+s*1.3)*3.0,cos(uT*0.27+s*0.7)*8.0); p.y=p.y*0.55; vR=0.0;')+`
+      p.xz=cameraPosition.xz+mod(p.xz-cameraPosition.xz+210.0,420.0)-210.0; p.y+=cameraPosition.y-22.0; vec4 mv=viewMatrix*vec4(p,1.0); float dz=-mv.z; gl_Position=projectionMatrix*mv; gl_PointSize=min(aS.y*projectionMatrix[1][1]*uH*0.5/max(dz,1.0),26.0);
+      vA=uAmp*smoothstep(14.0,40.0,dz)*(1.0-smoothstep(150.0,205.0,dz))`+(fall?'':'*(0.10+0.90*smoothstep(-0.1,0.9,sin(uT*(0.7+aS.x*0.6)+s*5.0)))')+`; }`,
+    fragmentShader:'precision mediump float; uniform vec3 uCol; varying float vA,vR; void main(){ vec2 q=gl_PointCoord-0.5; '+(fall?'float c=cos(vR),s=sin(vR); q=mat2(c,-s,s,c)*q; float a=1.0-smoothstep(0.30,0.40,length(q*vec2(1.0,1.7+1.6*abs(sin(vR*1.7))))); a*=vA; if(a<0.02) discard; gl_FragColor=vec4(uCol*(0.72+0.28*sin(vR*2.3)),a);':'float r=length(q)*2.0, a=0.95*(1.0-smoothstep(0.40,0.52,r))+0.16*(1.0-smoothstep(0.90,1.0,r)); a*=vA; if(a<0.01) discard; gl_FragColor=vec4(uCol*a,1.0);')+' }' })); m.frustumCulled=false; m.name=fall?'evPetals':'evFlies'; return m; }
+// (more kinds: the briar that crosses the road, thorns and all; and a limb of the orchard, held out over it to hang fruit from)
+EV_K.briar=function(R){ const B=evBag(), sp=evCurve([[0,-3,0],[-4,28,2],[6,56,0],[28,70,-3],[52,70,3],[76,54,0],[88,26,-2],[88,-3,0]],30), n=sp.length-1; B.tube(sp,t=>1.75-0.5*Math.sin(t*3.14),5,0,t=>Math.sin(t*3.14)*0.7); for(let i=1;i<n;i++) for(let q=0;q<2;q++){ const a=sp[i], b=sp[i+1], tx=b[0]-a[0], ty=b[1]-a[1], tz=b[2]-a[2], l=Math.hypot(tx,ty,tz)||1, w=R()*6.28, px=-ty/l*Math.cos(w), py=tx/l*Math.cos(w), pz=Math.sin(w), L=3.6+R()*3.0, f=Math.sin(i/n*3.14)*0.7, b0=B.P.length/3, s=q*0.5;
+      const cx=a[0]+tx*s, cy=a[1]+ty*s, cz=a[2]+tz*s; for(const [o,h] of [[-1.3,1.2],[1.3,1.2]]) B.v(cx+tx/l*o+px*h,cy+ty/l*o+py*h,cz+tz/l*o+pz*h,px,py,pz,0.9,0.5,0,f); B.v(cx+px*L-tx/l*2.0,cy+py*L-ty/l*2.0,cz+pz*L,px,py,pz,0.9,0.5,0,f); B.v(cx-py*0.9,cy+px*0.9,cz+0.9,-py,px,0.3,0.9,0.5,0,f); B.I.push(b0,b0+1,b0+2,b0,b0+3,b0+2,b0+1,b0+2,b0+3); } return B.geo(); };
+EV_K.limb=function(R){ const B=evBag(), sp=evCurve([[0,-4,0],[-3,24,1],[4,48,0],[20,66,-1],[38,70,-2],[58,64,-3]],20); B.tube(sp,t=>4.6*(1-t)+0.9+2.4*Math.pow(1-t,6),7,0,t=>t*t*0.5); const br=[[0.55,[8,10,10]],[0.62,[10,9,-13]],[0.75,[13,5,11]],[0.85,[10,9,-9]]], tips=[[58,64,-3]]; for(const [t,d] of br){ const q=sp[Math.round(t*20)]; B.tube([[q[0],q[1],q[2]],[q[0]+d[0]*0.6,q[1]+d[1]*0.9,q[2]+d[2]*0.6],[q[0]+d[0]*1.5,q[1]+d[1]*0.9,q[2]+d[2]*1.4]],u=>1.7*(1-u*0.7),4,0,0.5); tips.push([q[0]+d[0]*1.5,q[1]+d[1]*0.9,q[2]+d[2]*1.4],[q[0]+d[0]*0.8,q[1]+d[1],q[2]+d[2]*0.7]); }
+    tips.push([28,69,0],[14,60,0],[47,69,-2]); for(const p of tips) for(let k=0;k<5;k++){ const a=R()*6.28, e=(R()-0.35)*1.1, L=10+R()*7, c=Math.cos(a)*Math.cos(e), y=Math.sin(e), s=Math.sin(a)*Math.cos(e), x0=p[0]+c*2, y0=p[1]+y*2, z0=p[2]+s*2; B.blade([[x0,y0,z0],[x0+c*L*0.5,y0+y*L*0.5+0.6,z0+s*L*0.5],[x0+c*L,y0+y*L-1.6,z0+s*L]],t=>L*0.23*Math.sin(3.1416*(0.05+0.95*t)),[-s,0.25,c],6,0.7,1); } return B.geo(); };
+const EV_HANG=[[17,53],[29,57],[40,56],[52,52],[5,40],[-6,33]];   // (where a limb's fruit hangs, and how high its middle is)
+// a root bowed over the road, thick where it goes into the ground
+function evRoot(B,i,W,H,r,R,sk){ const s=SAMP[i], tl=Math.hypot(s.t.x,s.t.z)||1, tx=s.t.x/tl, tz=s.t.z/tl, p=[], a0=R()*6, n=9; for(let k=0;k<=n;k++){ const t=k/n, a=Math.PI*(1.10*t-0.05), l=Math.cos(a)*W*(1+0.05*Math.sin(t*9+a0)), y=Math.sin(a)*H*(1+0.05*Math.sin(t*7+a0*2)), al=(sk||0)*(t-0.5)*2+3*Math.sin(t*8+a0); p.push([s.p.x+s.n.x*l+tx*al,s.p.y+y-1,s.p.z+s.n.z*l+tz*al]); }
+  B.tube(evCurve(p,22),t=>r*(0.62+0.9*Math.pow(Math.abs(t-0.5)*2,3)+0.10*Math.sin(t*23+a0)),6,0,0); }
+/* — THE DOOR. The line itself: the hollow of the tree again, big enough to drive through. Roots from both sides up into a point,
+     a sunburst of gold leaf round the opening, the first fruit hung in the head of it. You do not reach the tree; you go in — */
+function evDoor(P,G,mat,i,ruby){ const s=SAMP[i], B=evBag(), R=harbRnd(0xd00a), g=new T.Group(), gold=[1.0,0.66,0.12]; g.position.set(s.p.x,s.p.y-1,s.p.z); g.rotation.y=Math.atan2(s.t.x,s.t.z); const og=(t,o)=>{ const a=Math.max(0,Math.min(1,t)); return [(47+o)*(1-Math.pow(a,2.3)),(96+o*1.7)*Math.pow(a,0.86)]; };
+  for(const sd of [-1,1]){ for(let k=0;k<4;k++){ const o=10+k*6.5, z0=(k%2?1:-1)*(4+k*3), p=[[sd*(47+o+26+k*7),-7,z0*3.2],[sd*(47+o+9),3,z0*2.0]]; for(let q=1;q<=7;q++){ const e=og(q/8,o+3*Math.sin(q*1.3+k)); p.push([sd*e[0],e[1],z0*(1-0.6*q/8)+4*Math.sin(q*0.9+k*2)]); } const top=96+o*1.7; p.push([-sd*(5+k*3),top+12,z0*0.3],[-sd*(30+k*13),top+28+k*4,z0*1.4],[-sd*(66+k*12),top+30+k*3,z0*3],[-sd*(92+k*10),top+14,z0*4]); const c=evCurve(p,34); B.tube(c,t=>(6.4-k*0.8)*(t<0.12?0.5+t*4.2:1)*(t>0.62?Math.max(0.12,1-(t-0.62)*2.3):1),7,0,0);
+      for(const q of [27,30,32,34]) for(let l=0;l<9;l++){ const a=R()*6.28, d=3+R()*17, L=11+R()*10, cx=c[q][0]+Math.sin(a)*d, cy=c[q][1]+(R()-0.45)*20, cz=c[q][2]+Math.cos(a)*d, b=R()*6.28; B.blade([[cx,cy,cz],[cx+Math.cos(b)*L*0.5,cy+2,cz+Math.sin(b)*L*0.5],[cx+Math.cos(b)*L,cy-2.5,cz+Math.sin(b)*L]],t=>L*0.27*Math.sin(3.1416*(0.06+0.94*t)),[-Math.sin(b),0.3,Math.cos(b)],6,0.3,1); } } }
+  const m=new T.Mesh(evOwn(B.geo(),gold,i,1,1),mat); m.name='evDoor'; g.add(m);
+  // the gold leaf: a band round the opening, and rays off it, long and short in turn
+  { const Q=evBag(), n=22, ring=o=>{ const L=[]; for(let k=0;k<=n;k++){ const e=og(k/n,o); L.push([e[0],e[1]]); } for(let k=n-1;k>=0;k--){ const e=og(k/n,o); L.push([-e[0],e[1]]); } return L; }, a=ring(1.0), b=ring(4.2), c=ring(6.0), l1=ring(44), l2=ring(24), N0=a.length, z=-1.5, V=(p,x)=>Q.v(p[0],p[1],z,0,0,-1,x,0,10,0), mid=(p,r,f)=>[p[0]+(r[0]-p[0])*f,p[1]+(r[1]-p[1])*f];
+    for(let k=0;k<N0-1;k++){ const q=V(a[k],0); V(b[k],0); V(a[k+1],0); V(b[k+1],0); Q.I.push(q,q+1,q+2,q+2,q+1,q+3); }
+    for(let k=1;k<N0-2;k++){ const t=mid((k%2?l1:l2)[k],(k%2?l1:l2)[k+1],0.5), m0=mid(c[k],c[k+1],0.5); let q=V(mid(c[k],c[k+1],0.10),0); V(m0,0); V(t,0); Q.I.push(q,q+1,q+2); q=V(m0,1); V(mid(c[k],c[k+1],0.90),1); V(t,1); Q.I.push(q,q+1,q+2); }
+    const r=new T.Mesh(evOwn(Q.geo(),gold,i,1,1),mat); r.name='evGold'; g.add(r); }
+  P.g.add(g); P.door=g; g.updateMatrixWorld(true); const th=evBag(), pts=[[0,66,0,8.5],[-15,72,3,5.2],[15,71,-3,5.4],[-27,60,2,5.0],[27,61,-2,4.8]]; pts.forEach((q,k)=>{ evPut(G,'fruit',i,1,q[0],s.p.y-1+q[1],q[3],ruby(),{al:q[2],br:1.15,yaw:k*1.7}); th.tube([[q[0],q[1]+q[3],q[2]],[q[0]*0.92,q[1]+q[3]+26,q[2]]],0.4,3,0,0); }); const t=new T.Mesh(evOwn(th.geo(),gold,i,1,1),mat); t.name='evDoorThreads'; g.add(t); }
+/* — THE IRON GATE: two posts, an arch of ironwork between them with her name in it, the leaves standing open; and round one post,
+     something that might be a vine — */
+function evGate(P,mat,hide){ const i=26, s=SAMP[i], B=evBag(), G=new T.Group(), c=evRim(0); G.position.set(s.p.x,s.p.y-1,s.p.z); G.rotation.y=Math.atan2(s.t.x,s.t.z); const W=43;   // (+x is the road's own n here, +z on)
+  const bar=(p,r,sd)=>B.tube(p,r,sd||5,9,0), scroll=(x,y,z,r,a0,turn,w)=>{ const p=[]; for(let k=0;k<=22;k++){ const q=k/22, a=a0+turn*q*4.6, rr=r*(1-q*0.86); p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr,z]); } bar(p,w,4); };
+  for(const sd of [-1,1]){ const x=sd*W; for(const [dx,dz] of [[-2.6,-2.6],[2.6,-2.6],[-2.6,2.6],[2.6,2.6]]) bar([[x+dx,-6,dz],[x+dx,60,dz]],0.85,4); for(const y of [4,31,58]) { bar([[x-3.6,y,-3],[x+3.6,y,-3]],1.0,4); bar([[x-3.6,y,3],[x+3.6,y,3]],1.0,4); } for(let q=0;q<2;q++) for(const m of [-1,1]) scroll(x,17.5+q*27+m*5.2,-3,4.6,m*1.57,m*sd,0.55);
+    B.lathe([[4.4,60],[4.9,62],[3.0,64],[3.6,67],[2.2,70],[0.9,74],[0.05,84]],8,9,0,{x});
+    // the leaves of the gate, open: bars and spear points, falling away from the post
+    const ca=Math.cos(0.30)*1, sa=Math.sin(0.30), L=40, at=(d,y)=>[x+sd*(4+d*sa),y,4+d*ca], top=d=>56-22*Math.pow(d/L,0.8)+10*Math.sin(d/L*3.14)*0.4; for(let k=0;k<=9;k++){ const d=k/9*L, h=top(d); bar([at(d,2),at(d,h)],0.62,4); const e=at(d,h); B.lathe([[1.3,0],[0.9,2.2],[0.05,7]],4,9,0,{x:e[0],y:e[1],z:e[2]}); } for(const yy of [4,26]) bar([at(0,yy),at(L,yy)],0.8,4); { const p=[]; for(let k=0;k<=9;k++) p.push(at(k/9*L,top(k/9*L)-4)); bar(p,0.9,4); } }
+  // the arch over the way in, two bows of it, and the scrolls between
+  for(const [h,y0,r] of [[25,46,1.25],[31,50,1.0]]){ const p=[]; for(let k=0;k<=24;k++){ const a=Math.PI*(1-k/24); p.push([Math.cos(a)*W,y0+Math.sin(a)*h*(h>30?1:1),0]); } bar(p,r,5); }
+  bar([[-W,45,0],[W,45,0]],1.2,5); bar([[-W,42,0],[W,42,0]],0.7,4); for(const sd of [-1,1]){ scroll(sd*31,52.5,0,5.6,sd>0?3.14:0,sd,0.8); scroll(sd*37.6,49.5,0,3.0,sd>0?0:3.14,-sd,0.6); for(let k=0;k<4;k++) scroll(sd*(8+k*8.4),42-2.6,0,2.4,1.57,k%2?1:-1,0.5); } B.lathe([[2.0,80],[2.9,82],[0.9,86],[0.05,95]],8,9,0,{});
+  const m=new T.Mesh(evOwn(B.geo(),c,i,1,1.2),mat); m.name='evGate'; G.add(m);
+  { const A=evArt(); if(!A.name){ const cv=document.createElement('canvas'); cv.width=512; cv.height=256; const g=cv.getContext('2d'); const draw=()=>{ if(!cv.width) return; g.clearRect(0,0,512,256); vicText(g,'EVE',256,136,{f:'serif', w:700, s:200, al:'c', fill:'#0a0616', ol:'#fff', olw:22, mw:470, ls:0.12}); }; draw(); A.name=new T.CanvasTexture(cv); A.name.anisotropy=8; const t=A.name; try{ if(document.fonts && document.fonts.load && !document.fonts.check('700 64px "Bodoni Moda"')) document.fonts.load('700 64px "Bodoni Moda"').then(()=>{ if(EV.ART && EV.ART.name===t){ draw(); t.needsUpdate=true; } }).catch(()=>{}); }catch(_){} }
+    P.name=new T.MeshBasicMaterial({map:A.name, color:0xffffff, transparent:true, depthWrite:false, fog:false, side:T.DoubleSide}); for(const sd of [-1,1]){ const q=new T.Mesh(new T.PlaneGeometry(44,22),P.name); q.position.set(0,56.5,sd*0.9); if(sd<0) q.rotation.y=Math.PI; q.name='evName'; q.renderOrder=3; G.add(q); } }
+  { const p=[]; for(let k=0;k<=60;k++){ const t=k/60, a=t*17.5; p.push([-W+Math.cos(a)*6.4,-3+t*54,Math.sin(a)*6.4]); } p.push([-W+9,55,-3],[-W+14,53,-7],[-W+17,48,-9]); const b=new T.Mesh(evBody(evCurve(p,130),t=>2.9*Math.min(1,0.35+t*2.4)*(t>0.93?Math.max(0.12,(1-t)/0.07):1),8,c,i,0.35,0.7,0.35),hide); b.name='evTail'; G.add(b); }
+  P.g.add(G); P.gate=G; G.updateMatrixWorld(true); }
+/* — THE TREE. Seven strands of her trunk, out of the water as roots, round a hollow, and up into seven boughs; the light is in the
+     hollow and the fruit is before it. The same tree is drawn once, small, for the one that stands in the moon (evTreeArt) — */
+const EV_TREE={H:292, ASP:1.80};
+function evTreeWood(){ const B=evBag(), R=harbRnd(0x7ee5), dir=(th,r,y)=>[Math.sin(th)*r,y,-Math.cos(th)*r], tips=[], RD=[2.2,8,12.5,13.5,12.5,12,11,8.6,5.6,3.4,1.2], rad=t=>{ const f=t*(RD.length-1), k=Math.min(RD.length-2,Math.floor(f)); return RD[k]+(RD[k+1]-RD[k])*(f-k); };
+  [0.60,-0.60,1.45,-1.45,2.28,-2.28,3.14].forEach((th,k)=>{ const sg=th>0?1:-1, fr=k<2, L=118+R()*34, up=R()*26, tw=0.42*(k%2?1:0.8), p=[dir(th*1.25,112+R()*26,-7),dir(th*1.18,84,2),dir(th*1.08,62,15)];
+    if(fr) p.push([sg*43,38,-32],[sg*38,64,-26],[sg*20,92,-20],[sg*7,118,-14]); else p.push(dir(th,45,38),dir(th+0.12,37,66),dir(th+0.26,29,96),dir(th+0.38,25,122)); const e=fr ? sg*0.95+0.2 : th+0.5*tw; p.push(dir(e,46,160+up*0.4),dir(e+0.10,92,192+up),dir(e+0.16,L*1.02,205+up),dir(e+0.20,L*1.24,190+up*0.7)); const c=evCurve(p,34); B.tube(c,rad,8,0,0); tips.push(c[c.length-1],c[29]);
+    for(const [t,a,l] of [[0.70,0.9,62],[0.76,-0.9,58],[0.84,0.7,48],[0.90,-0.6,40],[0.66,0.0,70]]){ const q=c[Math.round(t*34)], b=e+a+(R()-0.5)*0.4, up2=14+R()*26, m=[q,[q[0]+Math.sin(b)*l*0.45,q[1]+up2*0.8,q[2]-Math.cos(b)*l*0.45],[q[0]+Math.sin(b)*l*0.85,q[1]+up2,q[2]-Math.cos(b)*l*0.85],[q[0]+Math.sin(b)*l*1.1,q[1]+up2-9,q[2]-Math.cos(b)*l*1.1]]; const d=evCurve(m,8); B.tube(d,u=>3.6*(1-u*0.8),5,0,0); tips.push(d[8],d[6],d[4]); } });
+  const hang=tips.filter((q,k)=>k%3===0 && q[1]>150).slice(0,26);
+  for(const q of tips) for(let k=0;k<13;k++){ const a=R()*6.28, e=(R()-0.42)*2.0, d=3+R()*20, L=11+R()*11, cx=q[0]+Math.sin(a)*d, cy=q[1]+Math.sin(e)*d*0.8, cz=q[2]+Math.cos(a)*d, b=R()*6.28; B.blade([[cx,cy,cz],[cx+Math.cos(b)*L*0.5,cy+2,cz+Math.sin(b)*L*0.5],[cx+Math.cos(b)*L,cy-2.5,cz+Math.sin(b)*L]],t=>L*0.27*Math.sin(3.1416*(0.06+0.94*t)),[-Math.sin(b),0.3,Math.cos(b)],6,0.3,1); }
+  return {geo:B.geo(), hang, tips}; }
+function evTreeArt(wood,fruit,tips){ const A=evArt(); if(A.tree) return A.tree.texture; const S=512, rt=new T.WebGLRenderTarget(S,S,{format:T.RGBAFormat, generateMipmaps:true, minFilter:T.LinearMipmapLinearFilter, magFilter:T.LinearFilter, stencilBuffer:false}), sc=new T.Scene(), H=EV_TREE.H, w=H*EV_TREE.ASP/2, cam=new T.OrthographicCamera(-w,w,H,0,1,900), flat=c=>new T.ShaderMaterial({ side:T.DoubleSide, fog:false, vertexShader:'void main(){ vec4 p=vec4(position,1.0);\n#ifdef USE_INSTANCING\n p=instanceMatrix*p;\n#endif\n gl_Position=projectionMatrix*modelViewMatrix*p; }', fragmentShader:'void main(){ gl_FragColor=vec4('+c+',1.0); }' });
+  const a=new T.Mesh(wood,flat('1.0,0.0,0.0')), b=new T.InstancedMesh(fruit.geometry,flat('1.0,1.0,0.0'),fruit.count); b.instanceMatrix=fruit.instanceMatrix; const h=new T.Mesh(new T.PlaneGeometry(44,84),flat('1.0,0.75,0.0')); h.position.set(0,44,4); h.rotation.y=Math.PI; a.frustumCulled=b.frustumCulled=false; sc.add(a,b,h); const bl=new T.InstancedMesh(new T.SphereGeometry(1,12,8),a.material,tips.length), M=new T.Matrix4(); tips.forEach((q,k)=>{ const r=15+(k*7%11); M.makeScale(r*1.25,r*0.72,1); M.setPosition(q[0],q[1]+4,q[2]); bl.setMatrixAt(k,M); }); bl.frustumCulled=false; sc.add(bl); cam.position.set(0,0,-450); cam.lookAt(0,0,0); cam.updateMatrixWorld(true);
+  const keep=renderer.getRenderTarget(), ac=renderer.autoClear, sci=renderer.getScissorTest(), cc=renderer.getClearColor(new T.Color()).clone(), ca=renderer.getClearAlpha(); renderer.setScissorTest(false); renderer.autoClear=true; renderer.setClearColor(0x000000,1);
+  try{ renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam); } finally { renderer.setRenderTarget(keep); renderer.setClearColor(cc,ca); renderer.autoClear=ac; renderer.setScissorTest(sci); a.material.dispose(); b.material.dispose(); h.material.dispose(); h.geometry.dispose(); bl.geometry.dispose(); }
+  A.tree=rt; return rt.texture; }
+function evHollowMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:EV_U, vertexShader:'varying vec2 vU; void main(){ vU=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'precision highp float; varying vec2 vU; uniform float uT,uLv; void main(){ vec2 p=vec2(vU.x/36.0,(vU.y-34.0)/62.0); float r=length(p), a=atan(p.y,p.x), ry=0.5+0.5*sin(a*26.0+sin(uT*0.17)*0.6), k=0.80+0.26*uLv; float ra=smoothstep(0.46,0.54,ry); vec3 c=mix(vec3(1.0,0.90,0.58),vec3(1.0,0.62,0.14),smoothstep(0.38,0.40,r+0.05*ra)); c=mix(c,vec3(0.90,0.28,0.04),smoothstep(0.64,0.66,r+0.10*ra)); c=mix(c,vec3(0.46,0.07,0.03),smoothstep(0.90,0.92,r+0.12*ra)); gl_FragColor=vec4(c*k,1.0); }' }); }
+function evTree(P,mat,hide,egg,F){ mat=evPlantMat(true); const S=F.shrine, G=new T.Group(), c=[1.0,0.70,0.26]; G.position.set(S.x+S.f.x*28,S.wl,S.z+S.f.z*28); G.rotation.y=S.ry+0.24; P.tree=G; const W=evTreeWood(), N=SAMP.length;   // (local: -z is where you come from, y 0 the water)
+  const w=new T.Mesh(evOwn(W.geo,c,N-1,1,1),mat); w.name='evTree'; G.add(w);
+  { const g=EV_K.fruit(), n=W.hang.length+10, m=new T.InstancedMesh(g,mat,n), C=new Float32Array(n*3), D=new Float32Array(n*4), R=harbRnd(0xf12), M=new T.Matrix4(), pts=W.hang.map(q=>[q[0],q[1]-14-R()*22,q[2],7.5+R()*2.5]); for(const q of [[-58,60,-62,6.5],[64,72,-54,7],[-30,112,-48,7.5],[36,122,-44,6.5],[-84,96,-30,8],[92,104,-24,8],[-12,142,-40,7],[58,146,-30,7.5],[-62,150,-28,7],[14,168,-44,8]]) pts.push(q);
+    const th=evBag(); pts.slice(0,n).forEach((q,k)=>{ M.makeRotationY(R()*6.28); M.scale(_evS.set(q[3],q[3],q[3])); M.setPosition(q[0],q[1],q[2]); m.setMatrixAt(k,M); C.set([1.0,0.13+R()*0.12,0.05],k*3); D.set([N-1,R(),1,1.05],k*4); th.tube([[q[0]+q[3]*0.16,q[1]+q[3]*1.7,q[2]],[q[0]+1,q[1]+q[3]*1.7+(k<W.hang.length?16:42),q[2]+3]],0.45,3,0,0); }); g.setAttribute('iC',new T.InstancedBufferAttribute(C,3)); g.setAttribute('iD',new T.InstancedBufferAttribute(D,4)); m.frustumCulled=false; m.name='evTreeFruit'; G.add(m); const s=new T.Mesh(evOwn(th.geo(),c,N-1,1,1),mat); s.name='evTreeThreads'; G.add(s); P.treeFruit=m; EV_U.tTree.value=evTreeArt(W.geo,m,W.tips); }
+  { const sh=new T.Shape(); for(let k=0;k<=40;k++){ const t=k/40*6.2832, x=Math.sin(t)*39*(1-0.42*Math.max(0,-Math.cos(t))), y=46-Math.cos(t)*56; k?sh.lineTo(x,y):sh.moveTo(x,y); } const h=new T.Mesh(new T.ShapeGeometry(sh,1),evHollowMat()); h.position.set(0,0,6); h.name='evHollow'; G.add(h); P.hollow=h; }
+  // her, round the trunk, and down to the fruit
+  { const at=(a,r,y)=>[Math.sin(a)*r,y,-Math.cos(a)*r], p=[at(2.6,30,172),at(1.6,33,160),at(0.6,36,148),at(-0.4,38,138),at(-1.4,40,128),at(-2.4,46,117),at(-3.4,52,106),at(-4.4,58,94),at(-5.0,66,82),at(-5.35,72,68),[56,55,-60],[54,60,-80],[51,66,-92]]; const b=new T.Mesh(evBody(evCurve(p,96),t=>7.4*Math.min(1,0.12+t*3.2)*(t>0.92?1-(t-0.92)*2.2:1),10,[1.0,0.72,0.30],N-1,0.9,1.4,0.5),hide); b.name='evCoil'; G.add(b);
+    const h=new T.Group(); h.position.set(48,66,-103); h.scale.setScalar(0.74); h.add(new T.Mesh(evHeadGeo([1.0,0.72,0.30],N-1),hide)); const tg=new T.Mesh(evTongueGeo([1,0.1,0.1],N-1),hide); tg.position.set(0,-1.4,58); h.add(tg); h.name='evHeadTree'; h.rotation.order='YXZ'; h.rotation.set(0.20,Math.PI-0.20,0.10); G.add(h); P.heads.push({g:h,tg,ry:Math.PI-0.20,rx:0.20,home:h.position.clone(),near:420,parent:G}); }
+  { const nn=new T.Vector3(-S.f.x,0,-S.f.z), m=new T.Mesh(new T.CircleGeometry(S.PR*2.1,56).rotateX(-Math.PI/2),evTreeWaterMat(new T.Vector3(S.x+S.f.x*22,S.wl,S.z+S.f.z*22),nn)); m.position.set(S.x,S.wl+0.05,S.z); m.name='evTreePool'; P.g.add(m); P.treePool=m; }
+  P.g.add(G); G.updateMatrixWorld(true);
+  // the fruit at the end of the way: the egg, ripe. A stalk and two leaves on it, and her own light
+  if(egg){ { const o=egg.material; egg.material=evFruitMat(); o.dispose(); } const B=evBag(); B.tube([[0,17.2,0],[0.8,22,0],[3.4,27,0.6]],t=>1.5-0.7*t,6,0,0); for(const sd of [-1,1]){ const p=[]; for(let i=0;i<=8;i++){ const t=i/8; p.push([sd*(1+17*t),20.5+9*t-9*t*t,-2*t]); } B.blade(p,t=>5.4*Math.sin(3.1416*Math.pow(0.04+0.96*t,0.8)),[0.1*sd,0.35,-0.93],1,0,2,0.28); } const m=new T.Mesh(evOwn(B.geo(),[1.0,0.78,0.34],N-1,1,1.1),mat); m.name='evStalk'; m.scale.set(1,0.8,1); egg.add(m); egg.userData.edenPulse=evEggPulse; } }
+// ripe: gold where you look straight into it, ruby at its edge, a cool light off the moon on its shoulder
+function evFruitMat(){ const m=new T.MeshPhongMaterial({color:0x9a2408, emissive:0x000000, shininess:70, specular:0x6a5040}); m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{ float an=abs(dot(normalize(vNormal),normalize(vViewPosition))); vec3 e0=totalEmissiveRadiance; totalEmissiveRadiance=e0*(0.35+0.65*an*an)+e0.r*vec3(0.55,0.24,0.03)*pow(an,2.6); }'); }; m.customProgramCacheKey=()=>'eve-fruit'; return m; }
+// the egg as the fruit: gold and rose, lit from inside on the garden's own heartbeat (the bars of her record when it plays)
+function evEggPulse(e,tsec){ const ph=EDEN_CALL.on ? (EDEN_CALL.ph%1)*1.6 : tsec%1.6, b=Math.exp(-Math.pow((ph-0.10)/0.08,2))+0.6*Math.exp(-Math.pow((ph-0.40)/0.08,2)), s=1+0.025*b; e.scale.set(s,s*1.18,s); e.rotation.y=Math.sin(tsec*0.21)*0.5; e.material.color.setRGB(0.36,0.045,0.02); e.material.emissive.setRGB(0.58+0.26*b,0.045+0.05*b,0.012+0.02*b); if(e.userData.halo){ e.userData.halo.material.color.setRGB(1.0,0.62,0.26); e.userData.halo.material.opacity=0.20+0.14*b; } }
+/* — THE POOL'S BED: the loam under and beside her road is let down below the water, the water is laid along the road, and a bank
+     carries the deck where it stands higher (evEdge's skirt meets it) — */
+function evPool(P,F,tiles,old){ const N=SAMP.length, a=EV.P0, b=EV.P1, WL=EV.WL, R1=250, seen=new Map();
+  for(const m of tiles){ const p=m.geometry.attributes.position, bs=m.geometry.boundingSphere; let hit=false; for(let i=a;i<=b && !hit;i+=6){ const s=SAMP[i].p; if(Math.hypot(s.x-bs.center.x,s.z-bs.center.z)<bs.radius+R1) hit=true; } if(!hit) continue; for(let k=0;k<p.count;k++){ const x=p.getX(k), z=p.getZ(k), q=F.near(x,z,R1+40); if(q.i<a-14||q.i>b+14||q.d>R1+30) continue; const e=Math.min(1,Math.max(0,Math.min((q.i-a+14)/14,(b+14-q.i)/14))), h=p.getY(k), w=e*edenSm((R1+20-q.d)/70), low=Math.min(h,WL-9); p.setY(k,h+(low-h)*w); } p.needsUpdate=true; }
+  { const S=F.shrine, cx=S.x+S.f.x*20, cz=S.z+S.f.z*20; for(const m of tiles){ const p=m.geometry.attributes.position, bs=m.geometry.boundingSphere; if(Math.hypot(cx-bs.center.x,cz-bs.center.z)>bs.radius+220) continue; for(let k=0;k<p.count;k++){ const x=p.getX(k), z=p.getZ(k), d=Math.hypot(x-cx,z-cz); if(d>205) continue; const q=F.near(x,z,120), w=edenSm((205-d)/60)*edenSm((q.d-34)/22); p.setY(k,p.getY(k)*(1-w)+(S.wl-9)*w); } p.needsUpdate=true; } }
+  if(old){ const p=old.geometry.attributes.position; for(let k=0;k<p.count;k++){ const q=F.near(p.getX(k),p.getZ(k),400); if(q.i>=a-60&&q.i<=b+40&&q.d<400) p.setY(k,-900); } p.needsUpdate=true; }
+  const V=[], I=[], cols=[-262,-150,-60,0,60,150,262]; let r=0; for(let i=a-10;i<=b+10;i+=5){ const s=SAMP[i]; for(const l of cols) V.push(s.p.x+s.n.x*l,WL,s.p.z+s.n.z*l); r++; } for(let k=0;k<r-1;k++) for(let j=0;j<cols.length-1;j++){ const q=k*cols.length+j, w=q+cols.length; I.push(q,w,q+1,q+1,w,w+1); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(V,3)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,P.water); m.name='evPool'; P.g.add(m); P.pool=m;
+  // the bank: from the deck's skirt down to the bed, with a lip of wet stones' worth of slope
+  const bv=[], bi=[]; for(const sd of [-1,1]){ const b0=bv.length/3; let n=0; for(let i=a-16;i<=b+16;i+=3){ const s=SAMP[i], h=Math.max(0,s.p.y-WL); bv.push(s.p.x+s.n.x*sd*23.4,s.p.y+0.05,s.p.z+s.n.z*sd*23.4, s.p.x+s.n.x*sd*(26+h*0.95),WL-3.5,s.p.z+s.n.z*sd*(26+h*0.95)); n++; } for(let k=0;k<n-1;k++){ const q=b0+k*2; bi.push(q,q+1,q+2,q+1,q+3,q+2); } } const bg=new T.BufferGeometry(); bg.setAttribute('position',new T.Float32BufferAttribute(bv,3)); bg.setIndex(bi); bg.computeBoundingSphere(); const bm=new T.Mesh(bg,P.ground); bm.name='evBank'; bm.material.side=T.DoubleSide; P.g.add(bm); }
+/* — EVERYTHING, over the shared road. What the kit above made for her is made first, as it always was (so the race's own numbers
+     are drawn as they always were); then what is not wanted is taken off, what is kept is given its new skin, and the garden is planted — */
+function evDress(F){ const P={ g:new T.Group(), chunks:[], heads:[], u:0, pu:0, s:new Array(33), hb:[0.5,-99,0,-99,0], lx:{}, t0:0 }, N=SAMP.length, L=EK_LEN(); P.g.name='eveGarden'; const A=evArt(), E=TRACK_PULSE.eden; EV_U.tSky.value=A.sky; EV_U.tN.value=edenDetailTex();
+  P.water=evWaterMat(); P.ground=evGroundMat(); const mat=evPlantMat(), hide=evHideMat(), gone=new Set(E.chunks||[]), tiles=[]; let old=null, road=null; if(E.rings && E.rings[0]) gone.add(E.rings[0].g.parent); if(F.gate) gone.add(F.gate);
+  const swap=(m,to)=>{ const o=m.material; m.material=to; if(o && o.dispose) o.dispose(); }, key=m=>m && m.customProgramCacheKey ? String(m.customProgramCacheKey()) : '';
+  for(const c of [...trackGroup.children]){ const g=c.geometry, gt=g&&g.type, m=c.material, one=m&&!Array.isArray(m) ? m : null; if(c.name==='road'){ road=c; continue; }
+    if(gone.has(c)||c.isPoints||c.isLine||gt==='TubeGeometry'||(one&&one.type==='MeshLambertMaterial'&&g&&gt==='BufferGeometry'&&!one.vertexColors)||(one&&one.type==='MeshBasicMaterial'&&one.vertexColors&&one.blending===T.AdditiveBlending)){ trackGroup.remove(c); disposeObject(c); continue; }
+    if(!c.isMesh||!one) continue; if(key(one)==='eden-ground'){ tiles.push(c); swap(c,P.ground); } else if(gt==='PlaneGeometry'&&g.parameters.width===18000) swap(c,P.ground); else if(one.shininess===220&&!c.frustumCulled){ old=c; swap(c,P.water); }
+    else if(key(one).indexOf('-gwood')>0){ const p=g.attributes.position, n=p.count, a=new Float32Array(n*4); for(let k=0;k<n;k++){ a[k*4]=(p.getX(k)+p.getZ(k))*0.012; a[k*4+1]=p.getY(k)*0.05; } g.setAttribute('aA',new T.BufferAttribute(a,4)); evOwn(g,[0.62,0.34,0.12],Math.round(0.457*N),1,1); c.name='evLog'; swap(c,mat); } }
+  E.chunks=[]; E.air=E.mist=E.rays=E.rings=null; TRACK_PULSE.motes=null; trackGroup.remove(skyDome); disposeObject(skyDome); skyDome=evSkyDome(); trackGroup.add(skyDome); trackGroup.add(P.g);
+  if(road) swap(road,evRoadMat(L)); evEdge(P,evEdgeMat()); evPool(P,F,tiles,old);
+  // where the way in goes: the road's heading, slowly
+  { const hd=new Float32Array(N); let pv=0; for(let i=0;i<N;i++){ let a=Math.atan2(SAMP[i].t.z,SAMP[i].t.x); if(i){ while(a-pv>Math.PI) a-=6.2831853; while(a-pv<-Math.PI) a+=6.2831853; } hd[i]=pv=a; } const S=26, az=new Float32Array(N); for(let i=0;i<N;i++){ let w=0, s=0; for(let k=-80;k<=100;k+=2){ const j=Math.max(0,Math.min(N-1,i+k)), e=Math.exp(-(k-8)*(k-8)/(2*S*S)); w+=e; s+=hd[j]*e; } az[i]=s/w; } P.az=az; }
+  const G=new Map(), R=harbRnd(0xE5E5), idx=u=>Math.round(u*(N-1)), B=EV_B, at=i=>SAMP[Math.max(0,Math.min(N-1,i))], pool=i=>i>=EV.P0-8&&i<=EV.P1+8, foot=(i,sd,lat)=>pool(i)?EV.WL-2:(lat<64?at(i).p.y-1.0:(()=>{ const s=at(i); return F.seat(s.p.x+s.n.x*sd*lat,s.p.z+s.n.z*sd*lat,3)-0.6; })()), clear=(i,sd,lat)=>{ const s=at(i), q=F.near(s.p.x+s.n.x*sd*lat,s.p.z+s.n.z*sd*lat,lat+200); return q.d>=Math.min(lat,60)-2.5; };
+  const tint=(c,k,w)=>[c[0]*(1-w)+k[0]*w,c[1]*(1-w)+k[1]*w,c[2]*(1-w)+k[2]*w], inGate=i=>i>14&&i<34;
+  // — the verge: tall grass down both sides, thick by the road and thinner behind —
+  for(const sd of [-1,1]) for(let i=4;i<N-6;i+=2){ const ins=evInside(i)===sd, u=i/(N-1), c=evRim(u), pl=pool(i), logi=i>idx(0.445)-3&&i<idx(0.47)+3; if(logi) continue; if(inGate(i)&&R()<0.7) continue;
+      if(!pl||R()<0.34){ const lat=pl?31+R()*7+Math.max(0,at(i).p.y-EV.WL)*0.7:35+R()*9; evPut(G,'grass',i,sd,lat,foot(i,sd,lat),(ins?0.62:0.95)+R()*0.55,c,{yaw:R()*6.28}); }
+      if(!pl&&R()<0.62){ const lat=48+R()*46; if(clear(i,sd,lat)) evPut(G,'grass',i,sd,lat,foot(i,sd,lat),(ins?0.9:1.4)+R()*1.0,c,{yaw:R()*6.28}); } }
+  // — a run of one kind down the road, first one side and then the other; on the inside of a bend it stands back or not at all —
+  const row=(u0,u1,gap,jit,fn)=>{ let sd=R()<0.5?-1:1; for(let i=idx(u0);i<idx(u1);i+=gap+((R()*jit)|0)){ sd=-sd; if(inGate(i)) continue; fn(i,sd,evInside(i)===sd); } };
+  // 1 THE GATE: lilies of the valley for lamps, broad leaves, and the first dark arch
+  const ivory=[1.0,0.93,0.74]; row(0.016,B[1]+0.006,12,5,(i,sd,ins)=>{ if(ins) return; const s=1.0+R()*0.28, l=41+R()*4; evPut(G,'bells',i,sd,l,foot(i,sd,l),s,ivory); }); row(0.020,B[1],15,7,(i,sd,ins)=>{ const s=(ins?1.0:1.22)+R()*0.3, l=(ins?66:46)+R()*6; if(clear(i,sd,l)) evPut(G,'leaf',i,sd,l,foot(i,sd,l),s,evRim(i/N)); });
+  // (and small ones along the verge, bowed away from the road; so in every part: something low that is lit, close by) —
+  const low=(u0,u1,gap,jit,fn)=>{ for(const sd of [-1,1]) for(let i=idx(u0)+((R()*gap)|0);i<idx(u1);i+=gap+((R()*jit)|0)) if(!inGate(i)&&!pool(i)) fn(i,sd,at(i).p.y-0.8); };
+  low(0.004,B[1],9,7,(i,sd,y)=>evPut(G,'bells',i,sd,36+R()*8,y,0.40+R()*0.26,ivory,{yaw:2.4+R()*1.5,br:1.0}));
+  // 2 THE FERNS: fronds that close over the road, crooks behind them
+  row(B[1]-0.004,0.181,7,3,(i,sd,ins)=>{ const l=(ins?46:40)+R()*4; evPut(G,'frond',i,sd,l,foot(i,sd,l),1.0+R()*0.30,evRim(i/N)); }); row(B[1],0.207,10,6,(i,sd,ins)=>{ const l=(ins?84:54)+R()*22; if(clear(i,sd,l)) evPut(G,'crook',i,sd,l,foot(i,sd,l),0.95+R()*0.6,tint(evRim(i/N),[0.95,1.0,0.35],0.4)); }); row(0.1,0.205,13,8,(i,sd,ins)=>{ const l=62+R()*30; if(!ins&&clear(i,sd,l)) evPut(G,'leaf',i,sd,l,foot(i,sd,l),1.3+R()*0.5,evRim(i/N)); });
+  // 3 THE MOTHS: moonflowers, hung over the way in
+  const moon=[0.86,0.96,1.0], moths=[]; row(B[2]+0.004,B[3]-0.002,11,4,(i,sd,ins)=>{ const s=1.0+R()*0.24, l=(ins?46:43)+R()*4, y=foot(i,sd,l); evPut(G,'vine',i,sd,l,y,s,evRim(i/N)); evHead(G,'trumpet',i,sd,l,y,s,31,57,-4,20*s,evFace(0.22,-0.60,-0.77),moon,{open:0.30,br:1.05}); const q=at(i), hx=q.p.x+q.n.x*sd*(l-31*s), hz=q.p.z+q.n.z*sd*(l-31*s); for(let k=0;k<(R()<0.6?2:1);k++) moths.push({x:hx,y:y+49*s+R()*8,z:hz,r:13+R()*17,h:4+R()*5,w:(R()<0.5?-1:1)*(0.7+R()*0.6),ph:R(),s:6.5+R()*5}); });
+  row(B[2],B[3],16,9,(i,sd,ins)=>{ const l=(ins?80:58)+R()*24; if(clear(i,sd,l)) evPut(G,'leaf',i,sd,l,foot(i,sd,l),1.25+R()*0.6,evRim(i/N)); });
+  for(const [u,n] of [[0.232,8],[0.262,12],[0.292,10],[0.318,9]]) for(let k=0;k<n;k++){ const q=at(idx(u)); moths.push({x:q.p.x+(R()-0.5)*50,y:q.p.y+46+k*3.4,z:q.p.z+(R()-0.5)*50,r:26+R()*44,h:5+R()*8,w:(R()<0.5?-1:1)*(0.35+R()*0.4),ph:R(),s:10+R()*9}); }
+  low(B[2],B[3],7,6,(i,sd,y)=>{ const n=1+(R()*3|0); for(let k=0;k<n;k++) evPut(G,'trumpet',i,sd,35+R()*12,y+1.5+R()*4,8+R()*6,moon,{al:R()*9,m:evFace((R()-0.2)*0.8,0.8,-0.5-R()*0.5),open:0.45,br:0.9}); });
+  // 4 THE TOADSTOOLS: caps over the road, and what is under them
+  const amber=[1.0,0.56,0.13]; row(B[3]+0.003,0.441,12,5,(i,sd,ins)=>{ const s=(ins?66:74)+R()*30, l=(ins?56:47)+s*0.05+R()*8; evPut(G,'toad',i,sd,l,foot(i,sd,l),s,tint(amber,[1,0.34,0.06],R()*0.5)); if(R()<0.75){ const l2=l+22+R()*20, s2=26+R()*26; if(clear(i+4,sd,l2)) evPut(G,'toad',i+4,sd,l2,foot(i+4,sd,l2),s2,amber,{yaw:R()*6.28}); } }); row(B[3],0.443,9,5,(i,sd,ins)=>{ const s=11+R()*15, l=36+s*0.75+R()*4; evPut(G,'toad',i,sd,l,foot(i,sd,l),s,tint(amber,[1,0.8,0.3],R()*0.6),{yaw:R()*6.28}); });
+  { const SH=F.G.shelf||[]; for(const v of SH){ const M=new T.Matrix4().compose(new T.Vector3(v.x,v.y,v.z),new T.Quaternion().setFromEuler(new T.Euler(0,v.ry,v.rz||0)),new T.Vector3(v.s*1.9,v.sy*1.9,v.sz*1.9)), q=F.near(v.x,v.z,120), i=Math.max(0,q.i), k='shelf|'+Math.floor(i/EV_RUN); let L2=G.get(k); if(!L2) G.set(k,L2=[]); L2.push({m:M,c:R()<0.75?tint(amber,[1,0.8,0.3],R()*0.7):[0.16,0.92,0.74],d:[i,R(),1,1.25]}); } }
+  // 5 THE FLOWERS: the avenue. A lily either side of every few yards, open as you come
+  const pinks=[[1.0,0.16,0.52],[1.0,0.26,0.68],[0.86,0.20,0.94],[1.0,0.34,0.42]]; row(B[4]+0.003,B[5]-0.004,7,3,(i,sd,ins)=>{ const s=(ins?0.98:1.04)+R()*0.36, l=(ins?56:47)+R()*4, y=foot(i,sd,l); evPut(G,'stem',i,sd,l,y,s,evRim(i/N),{open:0}); evHead(G,'lily',i,sd,l,y,s,19,51,-5,24*s,evFace(0.34,0.16,-0.93),pinks[(R()*4)|0],{open:0.04,br:1.1}); });
+  row(B[4]+0.008,B[5]-0.004,18,7,(i,sd,ins)=>{ const s=1.14+R()*0.2, l=44+R()*4, y=foot(i,sd,l); evPut(G,'vine',i,sd,l,y,s,evRim(i/N)); evHead(G,'trumpet',i,sd,l,y,s,31,57,-4,22*s,evFace(0.12,-0.52,-0.84),[1.0,0.62,0.30],{open:0.05,br:1.05}); });
+  row(B[4],B[5],10,6,(i,sd,ins)=>{ const l=(ins?92:74)+R()*26, y=foot(i,sd,l), s=1.3+R()*0.5; if(!clear(i,sd,l)) return; evPut(G,'stem',i,sd,l,y,s,evRim(i/N),{open:0}); evHead(G,'lily',i,sd,l,y,s,19,51,-5,22*s,evFace(0.5,0.3,-0.8),pinks[(R()*4)|0],{open:0.04,br:0.95}); });
+  row(B[4]+0.002,B[5]-0.002,8,4,(i,sd,ins)=>{ if(ins&&R()<0.6) return; const s=0.62+R()*0.24, l=62+R()*9, y=foot(i,sd,l); evPut(G,'stem',i,sd,l,y,s,evRim(i/N),{open:0}); evHead(G,'lily',i,sd,l,y,s,19,51,-5,20+R()*7,evFace(0.42,0.30,-0.86),pinks[(R()*4)|0],{open:0.04,br:1.0}); });
+  // 6 THE SERPENT: briar across the road, roses in it, blood red
+  const blood=[1.0,0.05,0.09]; row(B[5]+0.004,0.657,14,5,(i,sd)=>{ const s=0.94+R()*0.16, l=44, y=foot(i,sd,l); evPut(G,'briar',i,sd,l,y,s,evRim(i/N)); for(const [hx,hy,hz] of [[4,54,-3],[28,71,-5],[66,63,-3]]) if(R()<0.8) evHead(G,'rose',i,sd,l,y,s,hx,hy,hz,13+R()*6,evFace((R()-0.5)*0.8,0.25,-0.9),blood,{open:0.35,br:1.05}); }); row(B[5],B[6],9,6,(i,sd,ins)=>{ const l=(ins?88:52)+R()*30; if(i>1706&&i<1790&&l<60) return; if(clear(i,sd,l)) evPut(G,R()<0.5?'crook':'leaf',i,sd,l,foot(i,sd,l),1.2+R()*0.6,evRim(i/N)); });
+  low(B[5],0.655,6,5,(i,sd,y)=>{ const n=1+(R()*3|0); for(let k=0;k<n;k++) evPut(G,'rose',i,sd,35+R()*12,y+3+R()*7,7+R()*5,blood,{al:R()*9,m:evFace((R()-0.2)*0.9,0.7,-0.8),open:0.5,br:0.95}); });
+  // 7 THE POOL: pads, and a few white lotuses; it is meant to be still
+  const white=[0.93,0.96,1.0]; for(const sd of [-1,1]) for(let i=EV.P0+6;i<EV.P1-4;i+=3+((R()*6)|0)){ const s=7+R()*R()*22, l=32+s+Math.max(0,at(i).p.y-EV.WL)*1.0+Math.pow(R(),1.5)*150; if(!clear(i,sd,Math.min(l,120))) continue; evPut(G,'pad',i,sd,l,EV.WL+0.12,s,[0.42,0.56,0.62],{yaw:R()*6.28}); if(R()<0.42) evPut(G,'lotus',i,sd,l+(R()-0.5)*s*0.5,EV.WL+0.9,(5+R()*5)*(s>16?1.7:1.1),white,{open:0.55,br:1.0,yaw:R()*6.28}); }
+  for(let i=EV.P0+14, sd=1;i<EV.P1-8;i+=17+((R()*8)|0)){ sd=-sd; if(evInside(i)===sd) continue; const l=46+Math.max(0,at(i).p.y-EV.WL)*0.6, s=1.05+R()*0.3; evPut(G,'stem',i,sd,l,EV.WL-2,s,evRim(i/N)); evHead(G,'lotus',i,sd,l,EV.WL-2,s,19,51,-5,20*s,evFace(0.20,0.86,-0.46),white,{open:0.12,br:1.05}); }
+  for(let k=0;k<12;k++){ const q=at(EV.P0+20+k*12); moths.push({x:q.p.x+(R()-0.5)*60,y:q.p.y+34+R()*24,z:q.p.z+(R()-0.5)*60,r:20+R()*40,h:4+R()*5,w:(R()<0.5?-1:1)*(0.4+R()*0.4),ph:R(),s:7+R()*4}); }
+  // 8 THE TREE: the orchard's limbs, their fruit over the road
+  const ruby=()=>[1.0,0.11+R()*0.13,0.04]; row(B[7]+0.004,0.972,12,5,(i,sd,ins)=>{ if(ins&&R()<0.6) return; const s=(ins?1.02:1.06)+R()*0.26, l=(ins?60:43)+R()*5, y=foot(i,sd,l); evPut(G,'limb',i,sd,l,y,s,evRim(i/N)); for(const [hx,hy] of EV_HANG) if(R()<0.86) evHead(G,'fruit',i,sd,l,y,s,hx,hy-R()*4,(R()-0.5)*8,6.0+R()*2.4,evFace(0,1,0),ruby(),{br:1.1}); }); row(B[7],0.98,17,9,(i,sd,ins)=>{ const l=(ins?86:64)+R()*30; if(clear(i,sd,l)) evPut(G,'limb',i,sd,l,foot(i,sd,l),1.3+R()*0.5,evRim(i/N)); });
+  low(B[7],0.984,7,6,(i,sd,y)=>{ const n=1+(R()*2.4|0); for(let k=0;k<n;k++){ const s=3.6+R()*2.8; evPut(G,'fruit',i,sd,33.5+s+R()*9,y+s*0.75,s,ruby(),{al:R()*12,m:evFace((R()-0.5)*0.9,0.9,(R()-0.5)*0.9),br:1.05}); } });
+  // — behind all of it, a farther row, bigger: what stands between the verge and the painted garden, so no land lies open —
+  for(const sd of [-1,1]) for(let i=30+((R()*8)|0);i<N-90;i+=9+((R()*9)|0)){ if(pool(i)||i>1706&&i<1792) continue; const k=evPart(i/(N-1)), l=112+R()*110, s=1.7+R()*1.3; if(!clear(i,sd,l)||F.near(at(i).p.x+at(i).n.x*sd*l,at(i).p.z+at(i).n.z*sd*l,400).d<l*0.72) continue; const y=foot(i,sd,l)-2, c=evRim(i/(N-1)), kd=[['leaf','bells'],['frond','crook'],['leaf','crook'],['toad'],['stem'],['crook','briar'],['leaf'],['limb']][k], q=kd[(R()*kd.length)|0];
+      if(q==='toad') evPut(G,q,i,sd,l,y,70+R()*70,amber,{yaw:R()*6.28,br:0.8}); else { evPut(G,q,i,sd,l,y,s*(q==='briar'?0.8:1),q==='bells'?ivory:c,{open:0}); if(q==='stem') evHead(G,'lily',i,sd,l,y,s,19,51,-5,26*s,evFace(0.5,0.3,-0.8),pinks[(R()*4)|0],{open:0.04,br:0.85}); if(q==='limb') for(const [hx,hy] of EV_HANG) if(R()<0.4) evHead(G,'fruit',i,sd,l,y,s,hx,hy,0,6*s*0.7,evFace(0,1,0),ruby(),{br:0.9}); } }
+  evDoor(P,G,mat,2560,ruby);
+  // the orchard goes on past the line, to the water
+  for(const sd of [-1,1]) for(let i=2530+(sd>0?4:0);i<N-6;i+=9+((R()*5)|0)){ if(Math.abs(i-2560)<8) continue; const l=(evInside(i)===sd?66:48)+R()*10, q=at(i), x=q.p.x+q.n.x*sd*l, z=q.p.z+q.n.z*sd*l, S=F.shrine; if(!clear(i,sd,l)||Math.hypot(x-S.x,z-S.z)<205) continue; const y=foot(i,sd,l), s=1.05+R()*0.35; evPut(G,'limb',i,sd,l,y,s,evRim(i/N)); for(const [hx,hy] of EV_HANG) if(R()<0.75) evHead(G,'fruit',i,sd,l,y,s,hx,hy-R()*4,(R()-0.5)*8,6.0+R()*2.4,evFace(0,1,0),ruby(),{br:1.1}); }
+  for(const sd of [-1,1]) for(let i=2512;i<N-8;i+=7+((R()*6)|0)){ const l=120+R()*130, q=at(i), x=q.p.x+q.n.x*sd*l, z=q.p.z+q.n.z*sd*l, S=F.shrine; if(F.near(x,z,400).d<l*0.7||Math.hypot(x-S.x,z-S.z)<235) continue; evPut(G,R()<0.6?'limb':'frond',i,sd,l,foot(i,sd,l)-2,1.8+R()*1.2,evRim(i/N),{}); }
+  // the grove round the tree: what stands behind her
+  { const S=F.shrine; for(let k=0;k<34;k++){ const a=(k/33-0.5)*4.3+(R()-0.5)*0.1, r=215+R()*190, x=S.x+S.f.x*(20+Math.cos(a)*r)+S.n.x*Math.sin(a)*r, z=S.z+S.f.z*(20+Math.cos(a)*r)+S.n.z*Math.sin(a)*r, q=F.near(x,z,300); if(q.d<70) continue; const s=1.8+R()*1.5, M=new T.Matrix4().makeRotationY(R()*6.28), k2=['limb','frond','leaf','crook'][(R()*4)|0], i=2552; M.scale(_evS.set(s,s,s)); M.setPosition(x,F.seat(x,z,6)-2,z); const kk=k2+'|'+Math.floor(i/EV_RUN); let L2=G.get(kk); if(!L2) G.set(kk,L2=[]); L2.push({m:M,c:evRim(0.95),d:[i,R(),1,1]}); } }
+  evFlushPlants(G,P,mat);
+  if(moths.length){ const a=evMoths(moths.slice(0,-12)), b=evMoths(moths.slice(-12)); P.g.add(a,b); P.moths=[a,b]; }
+  // the arbour of roots, the mouths of the log, the roots of the tree: one draw each
+  const solid=(bag,c,i,name)=>{ const g=evOwn(bag.geo(),c,i,1,1); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name=name; P.g.add(m); P.chunks.push(m); return m; }, RR=harbRnd(0x2007);
+  { const b=evBag(), w=evBag(); for(let i=idx(0.18)-3;i<=idx(0.205)+3;i+=5){ evRoot(b,i,42+RR()*4,46+RR()*8,3.2+RR()*1.6,RR,(RR()-0.5)*16); const s=at(i); for(let k=0;k<4;k++){ const l=(RR()*2-1)*26, top=44*Math.sqrt(1-l*l/2100), y=s.p.y+top, h=5+RR()*8, x=s.p.x+s.n.x*l+s.t.x*(RR()-0.5)*18, z=s.p.z+s.n.z*l+s.t.z*(RR()-0.5)*18; if(top-h<34) continue; w.tube([[x,y,z],[x,y-h,z]],0.16,3,0,0.2); w.lathe([[0.02,0.9],[0.62,0.2],[0.5,-0.5],[0.02,-0.8]],5,3,0.2,{x,y:y-h-0.6,z,s:1.25}); } } solid(b,evRim(0.19),idx(0.19),'evArbour'); solid(w,[0.72,1.0,0.22],idx(0.19),'evWorms'); }
+  { const b=evBag(); for(const i of [idx(0.445)-4,idx(0.47)+4]) for(let k=0;k<3;k++) evRoot(b,i+(k-1)*2,42.5+k*1.6,45+k*2,3.4-k*0.4,RR,(RR()-0.5)*8); solid(b,evRim(0.44),idx(0.457),'evLogMouths'); }
+  { const b=evBag(), I=[2392,2436,2474,2506,2530]; I.forEach((i,k)=>{ evRoot(b,i,44+RR()*4,50+RR()*8,4.4+k*0.35,RR,(RR()-0.5)*34); if(k>1) evRoot(b,i+3,52+RR()*4,62+RR()*8,2.6,RR,(RR()-0.5)*40); }); solid(b,[1.0,0.70,0.26],2480,'evRoots'); }
+  // — her: the dark arches from the gate on (each shows a little more of what it is), her coils, her head —
+  const body=(g,name)=>{ g.computeBoundingSphere(); const m=new T.Mesh(g,hide); m.name=name; P.g.add(m); P.chunks.push(m); return m; };
+  [[104,1,0.02,0.16,0.10,20,0],[212,-1,0.05,0.24,0.2,-26,1],[322,1,0.16,0.45,0.35,30,1],[655,-1,0.30,0.6,0.5,-34,1],[826,1,0.36,0.7,0.6,26,0],[1062,-1,0.42,0.8,0.7,30,1],[1322,1,0.55,0.9,0.8,-30,1],[1562,-1,0.8,1.1,1,34,1],[1604,1,0.9,1.2,1,-44,1],[1650,-1,1,1.3,1,40,1],[1688,1,1,1.3,1,-30,1],[2168,-1,0.5,0.9,0.8,36,1]].forEach(([i,sd,loz,oil,fl,sk,hump],k)=>body(evBody(evArch(i,{sd,sk,hump,h:55+(k%3)*3}),t=>9.0*(0.55+0.45*Math.sin(Math.min(1,Math.max(0,t*1.04))*3.1416)),10,evRim(i/N),i,loz,oil,fl),'evArch'+k));
+  { const i0=1712, i1=1778, p=[], turns=10.5, n=Math.round(turns*30), s0=SAMP[i0].p; for(let k=0;k<=n;k++){ const t=k/n, f=i0+t*(i1-i0), j=Math.floor(f), g=f-j, a=SAMP[j], b=SAMP[Math.min(N-1,j+1)], an=t*turns*6.2832+0.4, r=45.5+1.5*Math.sin(t*31); const x=a.p.x+(b.p.x-a.p.x)*g, y=a.p.y+(b.p.y-a.p.y)*g, z=a.p.z+(b.p.z-a.p.z)*g; p.push([x+a.n.x*Math.cos(an)*r,y+3+Math.sin(an)*r*1.02,z+a.n.z*Math.cos(an)*r]); }
+    const low=(x,y,z)=>{ const q=F.near(x,z,200); return y>q.y-14; }; body(evBody(p,t=>8.6*Math.min(1,0.4+t*5),10,evRim(0.64),1745,1,1.7,1,low,true),'evCoils');
+    // out of the last coil, over the road, and round to look at you
+    const j=1806, s=SAMP[j], tl=Math.hypot(s.t.x,s.t.z), tx=s.t.x/tl, tz=s.t.z/tl, w=(l,y,a)=>[s.p.x+s.n.x*l+tx*a,s.p.y+y,s.p.z+s.n.z*l+tz*a]; const nk=evCurve([w(-86,-24,66),w(-80,14,62),w(-66,50,54),w(-40,72,46),w(-13,72,37),w(3,58,24),w(5,47,9)],40); body(evBody(nk,t=>9.4-1.0*t,12,evRim(0.67),j,1,1.4,0.5),'evNeck');
+    const h=new T.Group(); h.position.set(...w(5,44,-2)); h.scale.setScalar(1.12); h.rotation.order='YXZ'; const ry=Math.atan2(-tx,-tz); h.rotation.set(0.24,ry,0); h.add(new T.Mesh(evHeadGeo(evRim(0.67),j),hide)); const tg=new T.Mesh(evTongueGeo([1,0.1,0.1],j),hide); tg.position.set(0,-1.4,58); h.add(tg); h.name='evHeadWay'; P.g.add(h); P.heads.push({g:h,tg,ry,rx:0.24,home:h.position.clone(),near:520,i:j}); }
+  evGate(P,mat,hide); evTree(P,mat,hide,TRACK_PULSE.egg,F);
+  P.flies=evAirPts(300,false); P.petals=evAirPts(230,true); P.g.add(P.flies,P.petals);
+  if(state==='menu' || state==='load'){ const s=SAMP[0], l=Math.hypot(s.t.x,s.t.z)||1; camera.position.set(s.p.x-s.t.x/l*64,s.p.y+26,s.p.z-s.t.z/l*64); }   // (the home screen's lens comes up the road to the grid, not in across the fields)
+  evTick(P,0); return P; }
+const EK_LEN=()=>{ let L=0; for(let i=1;i<STEPS;i++) L+=SAMP[i].p.distanceTo(SAMP[i-1].p); return L; };
+/* — THE RECORD. Night Bloom keeps no light score of its own, so the garden reads its form: how hard the heartbeat (one, and just
+     after it) and the snare on three light the garden in each of its sections. Every beat lights what is by you and leaves down
+     the road. With no record, or another, the same on the plain beat — */
+const EV_SEC={orchard:[0.55,0.40],stream:[0.55,0.55],moon:[0.45,0.95],bloom:[1.0,1.0],hollow:[0.60,0.0],arbor:[1.0,0.3],lake:[1.1,1.0],pollen:[0.9,0.9],beacon:[1.15,1.1],egg:[0.8,0.0]};
+function evScore(P,t,still){ const H=P.hb; if(still){ H[0]=0.55; H[2]=H[4]=0; H[1]=H[3]=-99; return; } const B=beatOf(t), sg=SONG_ENGINE.songs.nightBloom, x=(B.beats||0)+(B.k||0), n=Math.floor(x/4), b=x-4*n; let g=EV_SEC.stream; if(B.src==='station' && B.h && B.h.song===sg && sg.form){ let q=Math.max(0,n); if(q>=sg.bars) q=sg.loopFrom+(q-sg.bars)%(sg.bars-sg.loopFrom); for(const s of sg.form) if(q>=s.start&&q<s.start+s.bars) g=EV_SEC[s.id]||g; }
+  H[0]=0.30+g[0]*(0.75*Math.exp(-b*2.6)+(b>0.75?0.45*Math.exp(-(b-0.75)*3.0):0))+(b>2?g[1]*0.6*Math.exp(-(b-2)*2.6):0); H[1]=3+b*24; H[2]=g[0]*Math.exp(-b*0.75); const c=b>=2?b-2:b+2; H[3]=3+c*24; H[4]=g[1]*0.85*Math.exp(-c*0.75); }
+/* — EVERY FRAME: where you are says what the moon is, and the moon says everything else — */
+const _evC=new T.Color(), _evP=new T.Vector3(), EV_FLY=[[1,0.93,0.6,0.9],[0.8,1,0.25,0.8],[0.7,0.95,1,0.35],[1,0.7,0.2,0.45],[1,0.6,0.85,0.35],[1,0.4,0.15,0.3],[1,0.98,0.85,0.75],[1,0.8,0.3,0.8]];   // (the fireflies of each part: colour, how many)
+function evTick(P,t){ const me=racers.find(r=>r.you), N=SAMP.length, on=!!me && state!=='menu', idx=on ? Math.max(0,Math.min(N-1,me.idx||0)) : 0, dt=P.lt==null ? 0 : Math.max(0,Math.min(0.1,t-P.lt)), still=wlRM(), U=EV_U; if(t!==P.lt||P.lt==null) evScore(P,t,still); P.lt=t;
+  if(!on||SIM.warped||Math.abs(idx-P.pu)>40) P.pu=idx; else P.pu+=(idx-P.pu)*Math.min(1,dt*9); const u=P.pu/(N-1), S=evLook(u,P.s), H=P.hb, cp=camera.position; P.u=u;
+  U.uT.value=still?0:t; U.uPU.value=P.pu; U.uLv.value=Math.min(1.5,H[0]); U.uW1.value.set(H[1],Math.min(1.1,H[2])); U.uW2.value.set(H[3],Math.min(1.1,H[4]));
+  U.uHor.value.set(S[0],S[1],S[2]); U.uGlo.value.set(S[3],S[4],S[5]); U.uMid.value.set(S[6],S[7],S[8]); U.uInk.value.set(S[9],S[10],S[11]); U.uRim.value.set(S[12],S[13],S[14]); U.uMoC.value.set(S[15],S[16],S[17]); U.uRoad.value.set(S[30],S[31],S[32]); U.uFog.value.set(92,S[19]*0.94,0.84); { let k=0; for(const r of racers){ if(k>5) break; if(!isFinite(r.x)||r.spectator) continue; const h=r.head||0; U.uRc.value[k++].set(r.x,r.z,Math.sin(h),Math.cos(h)); } for(;k<6;k++) U.uRc.value[k].set(0,-1e6,0,1); }
+  // the moon stands where the way in goes; near the end that is where the tree is (but for the bend before
+  // the line, which turns away from it: there it stands behind the door)
+  const i0=Math.floor(P.pu), f=P.pu-i0; let az=P.az[i0]+(P.az[Math.min(N-1,i0+1)]-P.az[i0])*f; const T0=P.tree.position, dx=T0.x-cp.x, dz=T0.z-cp.z, far=Math.hypot(dx,dz), k=edenSm((P.pu-2440)/60); if(k>0){ let b=Math.atan2(dz,dx)-az; b-=6.2831853*Math.floor((b+Math.PI)/6.2831853); az+=b*k; const kd=edenSm((P.pu-2524)/14)*(1-edenSm((P.pu-2551)/10)); if(kd>0){ const D=P.door.position; b=Math.atan2(D.z-cp.z,D.x-cp.x)-az; b-=6.2831853*Math.floor((b+Math.PI)/6.2831853); az+=b*kd; } } const D2=0.0174533; if(!on) az+=0.09;
+  const el=S[21]*D2, rad=S[20]*D2; U.uMo.value.set(az,el,rad,S[23]*D2*(k>0 ? 1+k*(Math.atan2(EV_TREE.H,Math.max(200,far))/(S[23]*D2)-1) : 1)); U.uMoD.value.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)); U.uTr.value.set(az,k>0?-0.012*k:-0.003,k>0?1-edenSm((1330-far)/110):1,(0.45+0.45*U.uLv.value)*(0.35+0.75*edenSm((u-0.3)/0.5)));
+  const part=evPart(u), near=(a,b,e)=>edenSm((u-a)/e)*edenSm((b-u)/e); U.uPet.value=0.62*near(EV_B[4],EV_B[5]+0.008,0.012)+0.10*near(0.80,1.01,0.02); P.part=part;
+  // the dark the racers and the shared pieces fade into, and the light on them: the moon behind them as an edge, a plain warm light from over your shoulder
+  if(scene.fog){ scene.fog.near=S[18]; scene.fog.far=S[19]*1.05; _evC.setRGB(S[0]*0.7,S[1]*0.7,S[2]*0.7); scene.fog.color.copy(_evC).convertSRGBToLinear(); }
+  const mx=U.uMoD.value.x, mz=U.uMoD.value.z; sun.color.setRGB(S[24],S[25],S[26]); sun.intensity=0.74; sun.position.set(-mx*150+mz*90,150,-mz*150-mx*90); rim.color.setRGB(S[12],S[13],S[14]); rim.intensity=1.25; rim.position.set(mx*150,46,mz*150); hemi.color.setRGB(0.42+S[27]*0.4,0.42+S[28]*0.4,0.42+S[29]*0.4); hemi.groundColor.setRGB(S[27]*0.35,S[28]*0.35,S[29]*0.35); hemi.intensity=0.52; fill.color.setRGB(S[3],S[4],S[5]); fill.intensity=0.22; fill.position.set(-mz*120,20,mx*120);
+  const hex=(a,q)=>(Math.round(Math.min(1,S[a]*q)*255)<<16)|(Math.round(Math.min(1,S[a+1]*q)*255)<<8)|Math.round(Math.min(1,S[a+2]*q)*255), X=P.lx, pl=near(EV_B[6]+0.004,EV_B[7],0.01); X.bloom=1.0; X.thr=0.86; X.knee=0.16; X.persist=0.5; X.vig=0.22; X.mist=0.52; X.mistH=1.6; X.mistDen=0.0014*(1-pl); X.mistAir=0; X.mistCol=hex(0,0.45); X.mistGlow=1.75; X.lit=0.30; X.litCol=hex(24,1); X.litR=60; X.warpCol=hex(0,1.7); LUX.live=X;
+  // what is past the dark is not drawn; nor are the pieces of parts you are not in
+  const ff=S[19]+40; for(const m of P.chunks){ if(m.userData.k!=null && (m.userData.k*EV_RUN>P.pu+120 || (m.userData.k+1)*EV_RUN<P.pu-120)){ m.visible=false; continue; } const b=m.geometry.boundingSphere, d=Math.hypot(b.center.x-cp.x,b.center.y-cp.y,b.center.z-cp.z)-b.radius; m.visible=d<ff; }
+  P.tree.visible=far<1330; P.treePool.visible=far<900; P.door.visible=Math.hypot(P.door.position.x-cp.x,P.door.position.z-cp.z)<900; P.gate.visible=Math.hypot(P.gate.position.x-cp.x,P.gate.position.z-cp.z)<900; P.pool.visible=u>0.655&&u<0.80; if(P.moths){ P.moths[0].visible=u>0.175&&u<0.345; P.moths[1].visible=pl>0.01; }
+  { const A=P.flies.material.uniforms, a=EV_FLY[part][3], c=A.uCol.value; _evP.set(EV_FLY[part][0],EV_FLY[part][1],EV_FLY[part][2]); if(dt===0) c.copy(_evP); else c.lerp(_evP,Math.min(1,dt*1.5)); A.uAmp.value=(P.fa=P.fa==null?a:P.fa+(a-P.fa)*Math.min(1,dt*1.5)); }
+  { const A=P.petals.material.uniforms, a=near(EV_B[4]-0.004,EV_B[5]+0.01,0.012), g=near(EV_B[7]+0.01,1.02,0.02), r=near(EV_B[5]+0.01,EV_B[6],0.012); A.uAmp.value=Math.max(a,0.75*g,0.55*r); P.petals.visible=A.uAmp.value>0.01; a>g&&a>=r?A.uCol.value.set(1,0.46,0.76):g>r?A.uCol.value.set(1,0.62,0.16):A.uCol.value.set(0.85,0.05,0.08); }
+  if(P.name){ const q=0.80+0.22*U.uLv.value; P.name.color.setRGB(q,q*0.93,q*0.74); }
+  // she looks at you, and tastes the air
+  for(const h of P.heads){ const g=h.g; g.getWorldPosition(_evP); const X0=me&&on?me.x:cp.x, Z0=me&&on?me.z:cp.z, d=Math.hypot(X0-_evP.x,Z0-_evP.z), vis=d<1100; g.visible=vis; if(!vis) continue; let want=Math.atan2(X0-_evP.x,Z0-_evP.z)-(h.parent?h.parent.rotation.y:0)-h.ry; want-=6.2831853*Math.floor((want+Math.PI)/6.2831853); want=Math.max(-0.55,Math.min(0.55,want))*edenSm((h.near-d)/120+0.6); h.y=h.y==null||dt===0?want:h.y+(want-h.y)*Math.min(1,dt*3); const sw=still?0:1; g.rotation.y=h.ry+h.y+Math.sin(t*0.6)*0.07*sw; g.rotation.x=h.rx+Math.sin(t*0.83+1)*0.045*sw; g.position.set(h.home.x+Math.sin(t*0.5)*2.2*sw,h.home.y+Math.sin(t*0.71)*1.8*sw+(h.i?9*edenSm((130-d)/80):0),h.home.z); const q=(t*0.42)%1, lk=q<0.34?Math.sin(q/0.34*3.1416)*(0.86+0.14*Math.sin(t*46)):0; h.tg.scale.set(1,1,Math.max(0.02,lk*sw)); h.tg.rotation.x=lk*0.35*Math.sin(t*23)*sw; } }
+
 /* ============== THE LABYRINTH KIT (Ariadne) ==============================================
    Ariadne gave Theseus the thread through the labyrinth; here the labyrinth is the egg's own
    protective layers and the thread is the glowing trail every racer leaves on the floor.
@@ -74394,6 +74900,7 @@ function artLeave(idx){
   if(!tk.waste){ wsFreeArt(); WR_GL=null; WR_PATH=null; }   // (Seraphina's wasteland: her road, her signs, the fires' light on her ground)
   if(!tk.pop) pgFreeArt();     // (Paige's pop-up book: her road, her signs, the shade on her page)
   if(!tk.nova) nvFreeArt();    // (Nova's flight: her sky, her noise, her signs)
+  if(!tk.eden) evFreeArt();    // (Eve's garden: the far rows of it, the tree in the moon, her name)
   if(!tk.coil) irFreeArt();    // (Iris's clay country: the shade on her ground, her sky's bands)
   if(!tk.testcard) stFreeArt();   // (Stacey's channels: her card and her lettering)
 }
@@ -77659,6 +78166,7 @@ function buildTrack(idx){
   if(dawn){ dawnifyScene(trackGroup, ccx, ccz); dawnDressing(innerSign, ccx, ccz); }
 
   if(TRACKS[idx].nova) TRACK_PULSE.nova=NOVA_ON ? nvBuild() : novaDress();   // Nova: the flight over the shared road (NOVA — THE FLIGHT); ?nova=0, the launch-day dressing as it stood (NOVA KIT)
+  if(eden && EVE_ON) TRACK_PULSE.eve=mcpIsolate(()=>evDress(EK), 83);   // Eve: the only way is in, over her own garden (EVE — THE ONLY WAY IS IN), on a stream of its own
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
   if(coil && IRIS_ON) TRACK_PULSE.iris=mcpIsolate(irDress, 62);   // Iris: the clay country over the shared road (IRIS — THE CLAY COUNTRY), its numbers its own
@@ -119791,6 +120299,7 @@ function frameStep(now, dt, tsec, _f0, sim, draw){
   if(TRACK_PULSE.paige) pgTick(TRACK_PULSE.paige, tsec);
   // Eve: glow breathes, fronds sway, water ripples, fireflies drift
   if(TRACK_PULSE.eden) edenTick(TRACK_PULSE.eden, tsec);
+  if(TRACK_PULSE.eve) evTick(TRACK_PULSE.eve, tsec);
   // Iris: the sun breathes and the clouds drift, inside the dome's shader
   if(TRACK_PULSE.iris) (TRACK_PULSE.iris.country ? irTick : irisTick)(TRACK_PULSE.iris, tsec);   // (the clay country: the hour, the record, the storm)
   if(TRACK_PULSE.biolum){   // plankton shimmer on a faster cycle than the ambient beat
