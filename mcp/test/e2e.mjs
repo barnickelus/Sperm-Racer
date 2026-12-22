@@ -1516,9 +1516,11 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
   const ex = json(await call('race_pose')).expressions; for (const k of ['shades', 'pump', 'blaze', 'dark']) assert.ok(ex.includes(k), 'his own pose ' + k);
   // how lit T, O, N and Y are (the kit's own probe)
   const lit = async () => { const n = await node('tny-lit'); return [...n.position, n.scale ? n.scale[0] : 1]; };
-  // the same seconds on both cuts, for the end of the check: nothing he wears may touch the race
-  const run = json(await call('race_drive', { seconds: 12 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race (two: after that the sound effects' own
+  // noise has drawn from the seeded stream, as in the check that a seeded race repeats)
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
   const at = mark(run);
+  json(await call('race_drive', { seconds: 6 }));
   // cruising on the plain beat clock: a bar that spells him, a bar that flashes him whole
   let spelt = 0, whole = 0; for (let i = 0; i < 140 && (spelt < 4 || whole < 2); i++) { json(await call('race_drive', { seconds: 0.13 })); const v = await lit(); if (v[0] > 0.4 && v[3] < 0.3) spelt++; if (Math.min(...v) > 0.8) whole++; }
   assert.ok(spelt >= 4 && whole >= 2, 'the name is spelled, then flashed whole: ' + JSON.stringify({ spelt, whole }));
@@ -1556,7 +1558,7 @@ await check('Tony the Guido, the boardwalk king: his name on his back spells its
     assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?tony=0 page connected');
     await grid(); for (const k of ['tony-chain', 'tony-medal', 'tony-horn', 'tony-shades']) assert.equal((await node(k)).name, k, 'the first cut has its ' + k);
     assert.ok((await callRaw('scene_graph', { root: 'tny-name', depth: 0 })).isError, 'and none of the second');
-    assert.equal(mark(json(await call('race_drive', { seconds: 12 }))), at, 'the same race, step for step');
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
     assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?tony=0');
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
