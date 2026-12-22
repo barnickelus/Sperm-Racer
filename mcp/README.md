@@ -171,8 +171,8 @@ reports what it would give up, without changing the page; `{lux:{auto:true}}`
 switches the rule on under the tools, where it is off by default.
 
 `?lux=0` turns it off. A course asks for its own light with
-`TRACKS[i].lux={bloom, thr}` (Nova does; Stacey pushes both further, for her
-white lines and her neon night). From the tools:
+`TRACKS[i].lux={bloom, thr}` (Nova does; Stacey as she stood, `?stacey=0`, pushes
+both further, for her white lines and her neon night). From the tools:
 `race_fx {lux:{on, aa, scale, bloom, thr, knee, vig, persist, ripple, flash, reset}}`
 (and any key of the air below)
 sets it, and every `race_fx` reply reports what the GPU gave it and the light
