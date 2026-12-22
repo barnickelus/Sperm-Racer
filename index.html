@@ -92534,7 +92534,7 @@ const TNY_EXPR={
   fire:   {lidL:0.5,lidR:0.7,lidD:-0.85,lidDC:0.5,brL:0.2,brR:0.6,brT:-0.05,brA:0.7,mW:1.36,mO:0.5,mC:0.85,mT:1,mS:0.6,chk:0.8,hp:-0.1},
   win:    {lidL:0.5,lidR:0.62,lidD:-0.75,lidDC:0.7,brL:0.3,brR:0.62,brT:-0.05,brA:0.8,mW:1.5,mO:0.5,mC:1.0,mT:1,mS:0.55,chk:0.9,hp:-0.16},
   whistle:{lidL:0.5,lidR:0.7,lidD:-1.0,brL:0.1,brR:0.46,brT:-0.08,brA:0.7,mW:0.42,mO:0.36,mC:0,mR:1,mS:0.5,chk:0.5,gx:0.3,gy:0.25},
-  check:  {lidL:0.42,lidR:0.7,slant:0.12,lidD:-0.95,lidDC:0.3,brL:-0.04,brR:0.62,brT:0.02,brA:0.7,mW:1.16,mO:0,mC:0.6,mS:1.05,chk:0.4,hp:-0.04},
+  check:  {lidL:0.42,lidR:0.7,slant:0.12,lidD:-0.95,lidDC:0.3,brL:-0.04,brR:0.62,brT:0.02,brA:0.7,mW:1.34,mO:0.2,mC:0.8,mT:1,mS:0.95,chk:0.5,hp:-0.1},
   wary:   Object.assign({}, NEO_LOOKS.wary, {brA:0.65}),
   // for a sheet or a film (race_pose): the shades down, the fist up, the name ablaze, the name shorted out
   shades: {lidL:0.6,lidR:0.6,lidD:-1.0,brL:0.2,brR:0.5,brT:0,brA:0.75,mW:1.2,mO:0,mC:0.62,mS:1.0,chk:0.4,hp:-0.08},
@@ -92877,12 +92877,12 @@ function tnyDress(g, K, X){
   const TU=Object.assign({ uInk:{value:dbLin(DB_INK)}, uTnGl:GL, uLit:LIT, uFl:{value:0} },SQ), tank=new T.Mesh(tnyTankGeo(FK), dbShader(TNY_TANK_VS, TNY_TANK_FS, TU, { side:T.DoubleSide })); tank.name='tny-tank'; tank.frustumCulled=false; g.add(bodyPart(tank));
   const ng=new T.Group(); ng.name='tny-name-rig'; ng.position.set(0,HEAD_CY,TNY_N.z); g.add(bodyPart(ng)); if(ud.flow) flowRide(g, ng, TNY_N.z);
   const name=new T.Mesh(tnyNameGeo(FK), tnyMat(GL,{TNY_SIGN:''},{ uLit:LIT, uHop:HOP, uRun:RUN })); name.name='tny-name'; name.frustumCulled=false; ng.add(name);
-  const AU=kitArmUniforms(); AU.uA0.value.set(...TNY_ARM.a0); const arm=new T.Mesh(tnyArmGeo(tan), tnyMat(GL,{TONY_BEND:''},AU)); arm.name='tny-arm'; arm.frustumCulled=false; arm.visible=false; rigB.add(arm);
+  const AU=kitArmUniforms(); AU.uA0.value.set(...TNY_ARM.a0); const arm=new T.Mesh(tnyArmGeo(tan), tnyMat(GL,{TONY_BEND:''},AU)); arm.name='tny-arm'; arm.frustumCulled=false; arm.visible=false; const ag=new T.Group(); ag.name='tny-arm-rig'; rigB.add(ag); ag.add(arm);   // (mirrored, it is his left)
   const plane=tonyKeep('ting', ()=>new T.PlaneGeometry(1,1)), ting=new T.Mesh(plane, tonyTingMat()); ting.name='tny-ting'; ting.visible=false; ting.renderOrder=2; rig.add(ting);
-  const burst=new T.Mesh(plane, tnyBurstMat()); burst.name='tny-burst'; burst.visible=false; burst.frustumCulled=false; burst.renderOrder=2; rigB.add(burst);
-  const fist=new T.Object3D(); rigB.add(fist); ud.motionProbes.push(['fist',fist,'pos'],['shades',shades,'pos'],['horn',pend,'pos'],['name',ng,'pos']);
+  const burst=new T.Mesh(plane, tnyBurstMat()); burst.name='tny-burst'; burst.visible=false; burst.frustumCulled=false; burst.renderOrder=2; ag.add(burst);
+  const fist=new T.Object3D(); ag.add(fist); ud.motionProbes.push(['fist',fist,'pos'],['shades',shades,'pos'],['horn',pend,'pos'],['name',ng,'pos']);
   let rs=52711; const nr=()=>{ rs=(rs*16807)%2147483647; return (rs-1)/2147483646; };
-  S.tny={ turnU:X.cel.uTnTurn, GL:GL.value, shades, pick, chain, pend, low, SW:SW.value, tank, TU, name, LIT:LIT.value, HOP:HOP.value, RUN, arm, AU, ting, burst, fist, glow:ud.glow||null, g0, nr,
+  S.tny={ turnU:X.cel.uTnTurn, GL:GL.value, shades, pick, chain, pend, low, SW:SW.value, tank, TU, name, LIT:LIT.value, HOP:HOP.value, RUN, ag, arm, AU, ting, burst, fist, glow:ud.glow||null, g0, nr,
     L:{lvl:0, ph:0, dim:0, wave:-1, sec:null}, sec:null, secN:null, secB:0, pBar:null, sync:0, lvl:0.55, run:0, fl:0, hitT:-9, pTake:-9, buzz:0,
     sh:0, shV:0, sh0:0, sh0V:0, shHold:-9, pSh:0, landT:1e9, pCur:'rest', tingS:-9, aS:1e9, aE:-1e9, act:false, g2:1, lastQ:null, sfxP:null, bstT:-9, bstK:1, dp:0, dpV:0 };
   tnyTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });   // (posed before its first frame)
@@ -92958,14 +92958,16 @@ function tnyTick(o, R, now, dt, S, C, q){
   if(N!=null && now>=N-W){ const h0=low ? GJ_REST : Q!=null ? gjSettle(N-W-Q) : 0.6;
     if(now<N-PD){ const t=(now-(N-W))/(W-PD); wind=t*t*(3-2*t); hh=h0+(-0.35-h0)*wind; } else { const t=(now-(N-PD))/PD; wind=1-t; hh=-0.35+1.35*t*t; } }
   else if(Q!=null){ hh=gjSettle(sQ); if(low){ const t=ldClamp((sQ-0.5)/0.4,0,1); hh+=(GJ_REST-hh)*t*t*(3-2*t); } }
-  const want=(N!=null && N-now<W+0.3) || sQ<0.5 || low;
+  // (he pumps with the arm on the side he is not looking back over; caught out by a look, it folds away and comes up on the other)
+  const G=!P && q.lk && q.lk.g && q.lk.g.ov ? q.lk.g : null, sd=G && G.side<0 ? -1 : 1, clash=!!G && sd!==D.ag.scale.x; if(fp.e<0.03) D.ag.scale.x=G ? sd : 1;
+  const want=!clash && ((N!=null && N-now<W+0.3) || sQ<0.5 || low);
   if(P){ fp.e=cur==='pump' ? 1 : 0; fp.ev=0; hh=1; }
   else for(let n=Math.max(1,Math.ceil(dt/0.016)),i=0;i<n;i++){ const st=dt/n; fp.ev+=((want?1:0)-fp.e)*260*st-fp.ev*(want?20:30)*st; fp.e=Math.max(0,fp.e+fp.ev*st); }
   const e=Math.min(1.15,fp.e), e1=Math.min(1,e), on=D.arm.visible=e>0.02;
   { const K=A.k; let i=0; while(i<K.length-2 && hh>=K[i+1][0]) i++; const t=Math.max(0,(hh-K[i][0])/(K[i+1][0]-K[i][0]));
     for(let c=0;c<3;c++){ _tnyA.setComponent(c,(K[i][1][c]+(K[i+1][1][c]-K[i][1][c])*t)*e1); _tnyB.setComponent(c,(K[i][2][c]+(K[i+1][2][c]-K[i][2][c])*Math.min(1,t))*e1); }
-    // (looking back, his whole back turns with his head: the arm is turned the other way, to stay beside him, and held further out: clear of the face)
-    { const y=-(S.nkS||0)*0.9, c=Math.cos(y), s=Math.sin(y), w=P ? 0 : S.rd||0; for(const v of [_tnyA,_tnyB]){ v.x-=2.2*w*e1; const vx=v.x*c+v.z*s; v.z=-v.x*s+v.z*c; v.x=vx; } }
+    // (looking back, his whole back turns with his head: the arm is turned the other way, to stay beside him)
+    { const y=-(S.nkS||0)*0.9*D.ag.scale.x, c=Math.cos(y), s=Math.sin(y), w=P ? 0 : S.rd||0; for(let i=0;i<2;i++){ const v=i ? _tnyB : _tnyA; v.x-=0.8*w*e1; const vx=v.x*c+v.z*s; v.z=-v.x*s+v.z*c; v.x=vx; } }
     U.uA2.value.copy(U.uA0.value).add(_tnyA); U.uA1.value.copy(U.uA0.value).add(_tnyB); U.uAr.value=A.r*(0.25+0.75*e); }
   U.uAq.value=Q!=null && sQ<0.1 && wind===0 ? 1.2*Math.sin(Math.PI*sQ/0.1) : 0;
   _tnyA.copy(U.uA1.value).sub(U.uA0.value); _tnyB.copy(U.uA2.value).sub(U.uA1.value); _tnyA.cross(_tnyB); if(_tnyA.lengthSq()>1e-6) U.uAn.value.copy(_tnyA.normalize());
