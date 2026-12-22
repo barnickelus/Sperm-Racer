@@ -1517,13 +1517,14 @@ await check('Sledge Ruckus re-forged: the goggles, up on the grid, slam down for
   json(await call('race_drive', { seconds: 0.5 })); assert.ok(await down() > 0.8, 'the lights go and they slam down: ' + await down());
   json(await call('race_drive', { seconds: 4 })); assert.ok(await seen('sdg-dust'), 'at speed he drags the dust along');
   // a boost, wherever he is: down again while it burns, his mouth and the trap open together, and up once it is spent
-  for (let i = 0; i < 20 && await down() > 0.2; i++) json(await call('race_drive', { seconds: 0.4 }));
-  assert.ok(await down() < 0.2, 'then back up on his brow: ' + await down());
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 }));   // (out ahead of the field: a hit would knock them crooked, and he keeps them so while he is sooty)
+  for (let i = 0; i < 40 && await down() > 0.05; i++) json(await call('race_drive', { seconds: 0.4 }));
+  assert.ok(await down() < 0.1, 'then back up on his brow: ' + await down());
   json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 0.8 }));
   json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.5 }));
   assert.ok(await down() > 0.85, 'a boost: they slam down over his eyes: ' + await down());
   const open = ((await node('sdg-jaw')).rotation || [0])[0]; assert.ok(open > 0.08, 'and the trap opens with his grin: ' + open);
-  for (let i = 0; i < 24 && await down() > 0.2; i++) json(await call('race_drive', { seconds: 0.4 }));
+  for (let i = 0; i < 40 && await down() > 0.05; i++) json(await call('race_drive', { seconds: 0.4 }));
   json(await call('race_pose', { expression: 'back', hold: 3 })); json(await call('race_drive', { seconds: 1 }));
   const col = ((await node('sdg-state')).position || [0])[0]; assert.ok(col > 0.9, 'a look back: the collar lies down out of its way: ' + col);
   json(await call('race_pose', {}));
