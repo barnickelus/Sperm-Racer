@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='4d7532ca';window.ACW_CAST='9bed465f';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='c30c97fc';window.ACW_CAST='9bed465f';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 22 December 2026 &middot; 4d7532ca</small>
+    <small class="ed">Version of 22 December 2026 &middot; c30c97fc</small>
   </div>
 </div>
 <script>
@@ -129228,15 +129228,19 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       vec2 nd=vec2(min(pl,1.0-pl)*L-0.95, (abs(pr-0.5)-0.27)*Wd);
       c=mix(c, vec3(0.05,0.045,0.05), (1.0-smoothstep(0.16,0.3,length(nd)))*0.75*nk); } }`;
 
-  // the sand close to: its grain, bits of shell, and footprints, going this way and that
+  // the sand close to, drawn as a pen draws it on toned paper: the wind's ripples as fine lines that wander, part and close
+  // round a hollow; a fine grain; a few flecks; and footprints, soft ovals going this way and that
   const NEAR_SAND=`{ float nk=acwNear(130.0,380.0);
     if(nk>0.01){
-      c*=1.0+nk*(0.07*(bwH(floor(p*3.0))-0.5));
-      c=mix(c, vec3(0.92,0.88,0.8), step(0.992,bwH(floor(p*1.6)+7.0))*0.5*nk);
+      float n1=bwN(p*0.021+4.0), n2=bwN(p*0.057+vec2(9.0,2.0)), fld=(p.y*0.34+p.x*0.05)*0.16+n1*2.6+n2*0.75, fq=fld*3.2, ff=fwidth(fq);
+      float ln=abs(fract(fq)-0.5), kl=(1.0-smoothstep(0.16,0.45,ff))*smoothstep(0.42,0.70,bwN(p*0.034+17.0))*smoothstep(0.18,0.5,bwN(p*vec2(0.16,0.3)+41.0));   // (they come and go: ripples, not the grain of a board)
+      c=mix(c, c*vec3(0.80,0.73,0.62), (1.0-smoothstep(0.02+ff*0.35,0.03+ff*1.25,ln))*0.62*kl*nk);
+      float gr=bwN(p*5.1)*0.6+bwN(p*2.3+5.0)*0.4; c*=1.0+nk*0.075*(gr-0.5);
+      c=mix(c, c*vec3(0.74,0.68,0.6), smoothstep(0.80,0.86,bwN(p*vec2(2.1,3.4)+31.0))*0.38*nk);
       vec2 cell=floor(p/vec2(11.0,17.0)), f=fract(p/vec2(11.0,17.0))-0.5; float h=bwH(cell+3.3);
       if(h<0.42){ float a=h*40.0, s=sin(a), co=cos(a); vec2 q2=vec2(f.x*11.0, f.y*17.0); q2=vec2(co*q2.x-s*q2.y, s*q2.x+co*q2.y);
         q2.x+=(fract(h*13.0)<0.5?1.6:-1.6);
-        float d=length(q2/vec2(1.3,2.9)); c*=1.0-0.14*nk*(1.0-smoothstep(0.75,1.0,d)); } } }`;
+        float d=length(q2/vec2(1.3,2.9))+0.16*(n2-0.5); c*=mix(vec3(1.0), vec3(0.885,0.855,0.82), nk*(1.0-smoothstep(0.8,0.97,d))); } } }`;
 
   // the sidewalk close to: each slab its own grey, a crack across some; the kerb's stone along the street
   const NEAR_WALK=`{ float nk=acwNear(150.0,450.0);
@@ -129380,7 +129384,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
-      c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      c*=0.955+0.05*bwN(p*0.11);                                                                       // (the sheet's own tone: paper, not tiles)
       `+NEAR_SAND+`
       float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
       c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)
@@ -130140,9 +130144,17 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (the umbrellas' stripes: eight gores round each one's own pole, worked out from the cone's own corner, so they turn with it)
     batch(new T.ConeGeometry(0.5,1,16,1).translate(0,0.5,0), um, {key:'umb', vdecl:'varying vec2 vUL;\n', fdecl:'varying vec2 vUL;\n', vtx:'vUL=bp.xz;',
       frag:`{ float a=atan(vUL.y, vUL.x); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5, fract(a/6.2832*8.0))); }`, dance:true, sq:0.05, danceH:1});
-    batch(bwGeo('cyl'), pole, {key:'pole'});
+    // (a pole's line is as fine as the people's beside it; round one in three a cord is wound, two ways, and crosses itself)
+    batch(new T.CylinderGeometry(0.5,0.5,1,18,1).translate(0,0.5,0), pole, {key:'pole', ink:0.0017, inkW:0.85, vdecl:'varying float vPh;\n', fdecl:'varying float vPh;\n',
+      vtx:'vPh=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);',
+      frag:`{ float nk=acwNear(90.0,260.0)*step(vPh,0.36); if(nk>0.01){ vec3 N=normalize(vSN); float a=atan(N.z,N.x)/6.28318, y=vSW.y*0.085, d=1.0;
+        for(int i=0;i<2;i++){ float s=i==0?1.0:-1.0, u=a*s+y+vPh*7.0; d=min(d, abs(fract(u)-0.5)*5.4); }
+        float w=fwidth(vSW.y)*0.6; diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0x6a4f2c)}, (1.0-smoothstep(0.21,0.21+w,d))*nk); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0xd9b870)}, (1.0-smoothstep(0.12,0.12+w,d))*nk); } }`});
     W.blankets=blankets; W.bchairs=chairs; W.dchairs=dch; W.btents=tents;   // (the blankets are laid out when it is known who sits on them: g_rest.js)
-    W.blanketMat={key:'blanket', ink:false, frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x-vSW.z)/9.0))*0.6); }`};
+    // (a drawn edge as fine as the people's; and close to, the cloth's ribs along its stripes)
+    W.blanketMat={key:'blanket', ink:0.0017, inkW:0.85, inkMax:0.6, frag:`{ float q=(vSW.x-vSW.z)/9.0, f=fract(q), w=fwidth(q); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, (smoothstep(0.5-w,0.5+w,f)-smoothstep(1.0-w,1.0,f))*0.68);
+      float nk=acwNear(80.0,240.0); if(nk>0.01){ float r=q*20.0, wr=fwidth(r); diffuseColor.rgb*=1.0-0.16*nk*(1.0-smoothstep(0.05,0.05+wr*1.4,abs(fract(r)-0.5)))*(1.0-smoothstep(0.25,0.6,wr));
+        vec3 N=normalize(vSN); if(N.y<0.4) diffuseColor.rgb*=mix(vec3(1.0),vec3(0.8,0.76,0.8),nk); } }`};
     batch(bwGeo('box'), tents, {key:'tent', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/9.0))); }`});
     batch(bwGeo('cone'), tentR, {key:'tentr'});
     // the lifeguards' stands: a tall white chair with a red flag; their boat on the sand; lifelines out into the surf
@@ -130833,9 +130845,22 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // skin where a neckline is cut away: a shade under the chin, the collarbones in two fine strokes
     vec3 pfSkin(float x, float y, float fr, float f, inout float ink, float on){ float ax=abs(x);
       ink=max(ink, fr*on*0.55*pplStroke(pfSeg(vec2(ax,y),vec2(0.42,32.62),vec2(2.1,33.12)),0.028,f)*smoothstep(0.3,0.9,ax));
-      return vSkn*mix(0.8,1.0,smoothstep(0.0,1.1,33.7-y)*fr+1.0-fr); }
-    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5)) return;
+      return vSkn*mix(1.0,0.66,fr*smoothstep(33.5,35.1,y)); }
+    // the folds of a bodice, as a pen draws them: a few strokes from under the bust, drawing together at the waist; no two dresses alike
+    float pfGather(float x, float y, float fr, float h, float f){ if(y>28.6 || y<20.0) return 0.0; h=floor(h*61.0+0.5)/61.0; float r=0.0, sx=x<0.0 ? -1.0 : 1.0, ax=abs(x);
+      for(float i=0.0;i<4.0;i+=1.0){ float q=pplHash(i*3.7+sx*1.3+h*17.0), t=clamp((27.5+0.7*q-0.3*i-y)/(3.0+2.6*q),0.0,1.0), xs=(0.42+0.8*i+0.3*q)*mix(1.16,0.86,smoothstep(0.0,0.8,t))+0.08*sin(y*1.1+i);
+        r=max(r,pplStroke(ax-xs,0.05*pow(max(sin(3.1416*min(t*1.03,1.0)),0.0),0.7),f)*step(0.001,t)*step(t,0.97)*step(0.18,q)); }
+      return r; }
+    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5) || k>27.5) return;
       float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
+      if(k>25.5){
+        if(y>36.0){ // a straw hat: the plait goes round and round, its rows drawn finer than the edge
+          float r=length(vec2(x,(L.z+0.17)/1.08)), cr=step(39.0,y)*step(r,2.95), u=cr>0.5 && r>1.9 ? y*2.6+r*1.2 : r*2.5, g=(fract(u)-0.5)/2.5, w=fwidth(u)/2.5; c*=0.97+0.06*step(0.5,fract(u*0.5)); ink=max(ink,0.42*pplStroke(g,0.022,w)*(1.0-smoothstep(0.12,0.3,w))); return; }
+        if(y<17.2){ // the finger nails, on the backs of the fingers; the thumb's on its front
+          float mn=step(4.55,ax), cx=mix(4.42,5.04,mn), hs=mix(1.0,1.16,mn), j=clamp(floor((1.5*hs*0.42+0.08*hs+0.21-L.z)/(0.42*hs)+0.5-0.5+0.0),0.0,3.0);
+          float tip=j<0.5 ? 15.2 : j<1.5 ? 14.86 : j<2.5 ? 15.06 : 15.6, zt=((1.5-j)*0.42+0.08)*hs+(1.5-j)*0.05; vec2 n=vec2((L.z-zt)/(0.125*hs),(y-tip-0.27)/0.24); float d=k<26.5 ? length(n)-1.0 : 9.0, on=step(cx-0.2,ax);
+          c=mix(c,mix(c,vec3(0.86,0.52,0.47),0.55),pfFill(d*0.12,f)*on); ink=max(ink,0.5*on*pplStroke(d*0.12,0.012,f)); }
+        return; }
       if(k>24.5){ // a quilted coat: rolls of down between lines of stitching, lit on top and shaded under; its zip, its pockets
         float v=(y-0.12*sin(x*2.3+y))/2.35, u=fract(v); c*=mix(0.8,1.07,smoothstep(0.02,0.62,u)); ink=max(ink,0.85*pplStroke((min(u,1.0-u))*2.35,P*0.9,f)); ink=max(ink,0.3*pplStroke((u-0.2)*2.35,P*0.5,f)*smoothstep(0.35,0.6,fract(ax*0.9+floor(v)*0.37)));
         if(fr>0.5 && ax<3.2){ c=mix(c,c*0.55,pfFill(ax-0.12,f)); ink=max(ink,0.9*pplStroke(ax-0.14,P*0.6,f)); ink=max(ink,pplStroke(pfSeg(q,vec2(2.2,22.8),vec2(3.0,20.4)),P*1.2,f)); }
@@ -130873,10 +130898,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         else { ink=max(ink,max(0.75*pplStroke(x,P*(y<20.8 ? 1.5 : 0.7),f)*step(y,32.7),pplStroke(y-32.95-0.05*ax*ax,P,f)*step(ax,2.6))); }
         return; }
       if(k<11.5 || (k>14.5 && k<15.5)){ // a frock's round neck with its worked band; a fitted top's
-        float fk=step(k,11.5), d=pfOval(x,y,mix(2.55,2.78,fk),fr>0.5 ? 2.2 : 0.75), s=pfFill(d,f), band=pfFill(abs(d-0.2)-0.17,f)*fk, a=atan(x/2.78,(33.9-y)/2.2);
+        float fk=step(k,11.5), d=pfOval(x,y,mix(2.55,2.78,fk),mix(0.75,2.2,smoothstep(-0.9,0.9,L.z))), s=pfFill(d,f), band=pfFill(abs(d-0.2)-0.17,f)*fk, a=atan(x/2.78,(33.9-y)/2.2);
         if(h>0.45){ c=mix(c,tr,band); float o=length(vec2((fract(a*7.0)-0.5)*0.42,d-0.2))-0.075; c=mix(c,CRM,pfFill(o,f)*fk*fr); ink=max(ink,0.7*fk*pplStroke(d-0.37,P*0.7,f)); }
         else if(fk>0.5 && fr>0.5){ float g=min(abs(ax-0.32),abs(ax-0.86)); ink=max(ink,0.6*pplStroke(g,P*0.7,f)*smoothstep(27.6,28.6,y)*step(0.0,d)); ink=max(ink,0.6*pplStroke(d-0.3,P*0.6,f)); }
-        c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,pplStroke(d,P*1.1,f));
+        c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,pplStroke(d,P*1.1,f)); if(fk<0.5) ink=max(ink,0.4*pfGather(x,y,fr,h,f));
         if(fk<0.5){ float g=abs(dot(vec2(x+2.4,y-33.4),vec2(0.9157,0.4019)))-0.26; c=mix(c,dk,pfFill(g,f)); ink=max(ink,pplStroke(g,P*0.9,f)); }
         return; }
       if(k<12.5){ // a T-shirt: a ribbed neck; stripes, a band or an emblem on some; a pack's straps on others
@@ -130888,7 +130913,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(k<14.5 || k>18.5){ // tank top, sundress, bathing suit: cut low, and cut away at the arms
         float sd=step(13.5,k)*step(k,14.5), bt=step(18.5,k), d=pfOval(x,y,sd>0.5 ? 2.5 : 2.4,fr>0.5 ? mix(3.05,3.5,bt) : mix(1.6,2.9,max(sd,bt))), a=mix(mix(3.05,2.92,sd),3.4,bt)+1.9*pow(clamp((31.4-y)/3.2,0.0,1.0),2.0), g=(a-ax)*0.9*step(28.2,y)+9.0*step(y,28.2);
         float s=max(pfFill(d,f),pfFill(g,f)); c=mix(c,pfSkin(x,y,fr,f,ink,pfFill(d,f)),s); ink=max(ink,max(pplStroke(d,P,f)*step(ax,a),pplStroke(g,P,f)*step(0.0,d)));
-        ink=max(ink,0.5*max(pplStroke(d-0.26,P*0.5,f)*step(ax,a-0.2),0.0)); return; }
+        ink=max(ink,0.5*max(pplStroke(d-0.26,P*0.5,f)*step(ax,a-0.2),0.0)); if(bt<0.5) ink=max(ink,(1.0-s)*pfGather(x,y,fr,h,f)*mix(0.45,0.8,sd)); return; }
       if(k<16.5){ // a hoodie: its pocket, its strings, its ribbed hem
         if(fr>0.5){ float d=max(max(y-23.1,19.7-y),ax-mix(2.95,1.5,clamp((y-20.8)/2.3,0.0,1.0))); c=mix(c,c*0.92,pfFill(d,f)); ink=max(ink,pplStroke(d,P,f)); float g=pfSeg(q,vec2(0.5,33.2),vec2(0.74,30.1))-0.085; c=mix(c,CRM,pfFill(g,f)); ink=max(ink,0.8*pplStroke(g,P*0.6,f)); }
         ink=max(ink,0.8*pplStroke(y-19.1,P*0.8,f)); return; }
@@ -130939,12 +130964,147 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
 
     // HAIR, in locks: flat ribbons of a few near tones laid side by side, each with its line, all of them running in one long
     // wave from the crown down; a band of light goes across them where the head turns to the sky. (mul: the tone of the lock)
+    // (a lock of long hair, e3_figure.js: L.x is how far across it the point is, L.w how light the lock is; strands along it, some of them
+    //  fading out, and a gleam where it turns)
+    float pplLock(vec4 L, float d, out float mul){ float far=1.0-smoothstep(170.0,300.0,d), j=L.w-28.0, u=L.x+0.16*sin(L.y*1.3+j*2.0), g=sin(L.y*1.05+j*1.7+L.z*0.6); mul=mix(1.0,(0.78+0.2*j)*(1.0+0.9*pow(max(g,0.0),6.0)*(1.0-0.7*abs(u))),far); if(far<=0.0) return 0.0;
+      float w=fwidth(L.x), r=0.0; for(float i=0.0;i<5.0;i+=1.0){ float s=sin(L.y*0.6+i*2.1+j*1.3); r=max(r,pplStroke(u-(i-2.0)*0.34-0.05*sin(L.y*0.9+i*1.7),0.022+0.035*max(s,0.0),w)*smoothstep(-0.8,0.0,s)*(0.55+0.45*sin(i*2.4+j))); }
+      return r*far*(1.0-smoothstep(0.25,0.6,w)); }
     float pplHair(vec4 L, float d, out float mul){ mul=1.0; float far=1.0-smoothstep(170.0,300.0,d); if(far<=0.0) return 0.0; float u, w, sc, lt;
       if(L.w<1.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z); if(abs(a)>3.05) return 0.0; sc=6.28318*r/15.0; u=a*15.0/6.28318+0.5+0.34*sin(q.y*1.35+a*1.6)+0.12*sin(q.y*3.3-a*3.0); w=smoothstep(0.35,1.2,r); lt=(q.y-1.35-0.22*sin(a*5.0+1.0))/0.34; }
       else { u=L.x*1.7+0.5+0.42*sin(L.y*0.62+L.x*0.4)+0.15*sin(L.y*1.7+1.0); sc=1.0/1.7; w=1.0; lt=(fract(L.y*0.16+0.1*sin(L.x*2.0))-0.5)/0.13; }
       float c=floor(u), g=fract(u), j=pplHash(c+3.0); mul=mix(1.0,(0.74+0.55*j)*(1.0+0.85*exp(-lt*lt)*smoothstep(0.1,0.35,g)*(1.0-smoothstep(0.6,0.95,g))),far*w);
       float len=0.55+0.45*sin(c*2.4+L.y*0.9), dist=min(g,1.0-g)*sc; return pplStroke(dist,0.016+0.05*len,fwidth(u)*sc)*w*far; }
   `;
+  // ---------- THE FIGURE, IN ONE PIECE: trunk, arms, hands, legs, feet and long hair, for whoever is near the lens ----------
+  // The people were put together from turned forms, a limb to a length, and the line round them broke wherever two of them met: at
+  // the shoulder, the elbow, the knee and the wrist (the steward's screenshot of a lady on a towel, 2026-12-22, beside pictures of
+  // how he would have her drawn). Here an arm is one skin from the slope of the shoulder to the knuckles, a leg one skin from the
+  // hip to the ankle, a trunk one skin from the hem to the neck with the bust modelled in it; the shader bends them at the joints
+  // as it bends everybody (PPL_VTX). Each hand has four fingers and a thumb with a joint in each, each foot its toes, and long hair
+  // falls in locks. The figure for the middle distance (e_people.js) keeps its turned forms, cut to the same outline, so nobody
+  // changes shape on coming near.
+  //   A table of rows is [height, then whatever it says]; nfCurve draws each column through as a curve.
+  const nfCurve=(F,rows)=>{ const R=rows.slice().sort((a,b)=>a[0]-b[0]), n=R[0].length, C=[]; for(let k=1;k<n;k++) C.push(F.curve(R.map(r=>[r[0],r[k]]))); return y=>C.map(c=>c(y)); };
+  const nfRange=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+  // how a trunk narrows from the chest over the shoulders to the neck: [height, half-width, depth in front, depth behind]
+  const NF_SLOPE_F=[[30.4,3.8,2.62,2.75],[31.2,3.82,2.5,2.68],[31.9,3.62,2.2,2.42],[32.45,3.1,1.86,2.08],[32.9,2.45,1.56,1.76],[33.3,1.86,1.36,1.52],[33.8,1.3,1.12,1.26],[34.4,.8,.8,.9]];
+  const NF_SLOPE_M=[[30.4,4.8,3.2,3.2],[31.2,4.86,3.02,3.12],[31.9,4.6,2.66,2.86],[32.4,4.02,2.26,2.5],[32.85,3.18,1.92,2.16],[33.25,2.42,1.68,1.9],[33.7,1.72,1.44,1.56],[34.3,1.0,1.0,1.1]];
+  // A trunk. pts: the outline of what is worn, as for a turned form ([radius, height], from the hem up), sz its depth to its width:
+  // followed to the armpits, and from there the slope of the shoulders, stood off by the thickness of the cloth. o.bust: how full
+  // (0 for a man, or a frock of 1927, cut flat); o.amp, o.dip, o.from: the folds a shirt hangs in, as F.drape has them.
+  function nfTrunk(F, pts, slot, o={}){
+    const f=o.f, S=nfCurve(F, f ? NF_SLOPE_F : NF_SLOPE_M), P=pts.filter(q=>q[0]>0), sz=o.sz||.74, W0=F.curve(P.filter((q,i)=>!i||q[1]>P[i-1][1]+.01).map(q=>[q[1],q[0]*(o.grow||1)]));
+    const Y0=P[0][1], TOP=o.top||34.35, J=30.4, b0=S(J), add=Math.max(-.25,W0(J)-b0[0]), bust=o.bust||0, amp=o.amp||0, dip=o.dip||0, from=o.from||26.5, belly=o.belly||0;
+    const sm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };
+    const low=y=>{ const w=W0(y), d=w*sz*(1+belly*Math.max(0,Math.min(1,(25-y)/6))); return [w,d*(f?.97:1),d*(f?1.0:.98)]; };
+    const at=y=>{ const k=sm(J-2.4,J+.4,y), s=S(Math.max(J,y)), hi=[s[0]+add*(1-.35*sm(32,33.5,y)), s[1]+add*.8, s[2]+add*.8], a=low(Math.min(y,J)); return hi.map((v,i)=>a[i]+(v-a[i])*k); };
+    // (the bust is part of the cloth: full just under its middle, longer above than below)
+    const breast=(x,y)=>{ if(!bust) return 0; const e=y-29.05, g=Math.exp(-e*e/(e>0 ? 3.0 : .72)), h=Math.exp(-Math.pow((Math.abs(x)-1.62)/1.12,2)); return .92*bust*g*h; };
+    const cut=o.y0!=null, n=F.fine?(f?40:44):F.lo?8:14, ys=cut ? nfRange(o.y0,o.y1,F.fine?8:4) : [Y0].concat(F.fine ? nfRange(Y0+.5,J-3.4,5).concat(nfRange(J-2.9,J+.4,bust?9:5),nfRange(J+.9,TOP,9)) : [Y0+(J-Y0)*.42,J-2.6,J-1.2,J+.6,32.1,32.8,33.4,TOP]).filter((y,i,a)=>!i||y>a[i-1]+.05).reverse(), hem=ys.length-1;   // (from the neck down: what closes the last row is the underside of the hem)
+    const N=7, front=(x,y)=>{ const q=at(y), u=Math.min(1,Math.abs(x)/q[0]); return q[1]*Math.sqrt(1-u*u)+breast(x,y); };
+    F.rings((j,k)=>{ const y=ys[j], a=(k/n-.5)*2*Math.PI, q=at(y), c=Math.cos(a), s=Math.sin(a), sh=Math.pow(Math.abs(s),.9)*Math.sign(s); let x=q[0]*sh, z=c>0 ? q[1]*c : q[2]*c;
+      if(c>0) z+=breast(x,y)*Math.min(1,c*3);
+      if(o.out){ x+=o.out*s; z+=o.out*c; }
+      if(amp){ const A=N*(a+.25*Math.sin(2*a+1))+.6*Math.sin(y*.22+.4), g=amp*Math.pow(Math.max(0,(from-y)/(from-Y0)),1.5)*Math.cos(A); x*=1+g; z*=1+g; if(j===hem) return [x,y-dip*Math.cos(A),z]; }
+      return [x,y,z]; }, ys.length,n,0,slot,cut ? {ln:o.ln} : {ln:o.ln,end:[0,Y0+.7,0]});
+    return front; }
+  // (the neck goes down inside the trunk, which makes the slope of the shoulder up to it by itself: the neck never comes out through it)
+  function nfNeck(F, f){ const C=nfCurve(F, f ? [[32.6,1.2,1.12,-.3],[33.2,1.15,1.1,-.27],[33.9,1.07,1.07,-.16],[34.7,1.01,1.05,0],[35.5,1.05,1.12,.08],[36.3,1.2,1.3,.05]] : [[32.4,1.56,1.4,-.3],[33.1,1.48,1.38,-.26],[33.8,1.38,1.34,-.14],[34.6,1.27,1.28,0],[35.5,1.24,1.3,.08],[36.3,1.32,1.4,.05]]);
+    const ys=F.fine?nfRange(32.6,36.2,8):[32.6,33.6,34.6,36.2], n=F.fine?18:F.lo?6:9;
+    F.rings((j,k)=>{ const [w,d,z]=C(ys[j]), a=k/n*2*Math.PI; return [w*Math.sin(a),ys[j],z+d*Math.cos(a)]; }, ys.length,n,0,0,{ln:20}); }
+  // an arm: [height, half its width, half its depth, how far its middle lies toward the neck, how far forward]
+  const NF_ARM_F=[[32.6,.05,.05,1.3,-.1],[32.45,.5,.6,.96,-.1],[32.1,.82,.92,.6,-.08],[31.6,1.0,1.08,.3,-.05],[30.9,1.09,1.14,.1,0],[30.0,1.08,1.13,.02,.02],[29.0,1.0,1.07,0,.05],[27.8,.94,1.03,0,.08],[26.6,.88,.97,0,.06],[25.6,.8,.86,0,0],[24.8,.77,.83,0,-.06],[24.0,.82,.85,-.03,0],[23.1,.85,.85,-.04,.05],[22.0,.77,.75,-.02,.05],[20.9,.63,.63,0,.02],[19.8,.5,.56,0,0],[19.0,.43,.54,0,0],[18.5,.41,.6,0,.02]];
+  const NF_ARM_M=[[32.55,.05,.05,1.35,-.1],[32.35,.7,.75,.95,-.1],[31.95,1.12,1.18,.52,-.06],[31.3,1.36,1.42,.2,0],[30.5,1.42,1.5,.04,.03],[29.6,1.34,1.46,0,.05],[28.6,1.22,1.36,0,.06],[27.6,1.2,1.38,0,.12],[26.6,1.13,1.27,0,.1],[25.6,1.0,1.08,0,0],[24.8,.97,1.05,0,-.08],[24.0,1.08,1.1,-.05,0],[23.1,1.14,1.12,-.06,.06],[22.0,1.02,1.0,-.03,.06],[20.9,.82,.82,0,.03],[19.8,.64,.7,0,0],[19.0,.54,.66,0,0],[18.5,.5,.7,0,.02]];
+  // (the hand below the wrist, for either: half its thickness, half its breadth, forward)
+  const NF_PALM=[[18.5,.41,.6,.02],[18.0,.41,.74,.08],[17.5,.38,.84,.1],[17.1,.33,.86,.08],[16.85,.24,.78,.06],[16.7,.05,.5,.06]];
+  // s: -1 left, 1 right; c.arm: 'long' for a sleeve to the wrist, a height for a sleeve's hem, 0 for a bare arm
+  function nfArm(F, f, s, c, tag){ const T1=nfCurve(F, f?NF_ARM_F:NF_ARM_M), x0=s*(f?4.42:5.04), hs=f?1:1.16, sl=c.arm, long=sl==='long', q=c.quilt?1.22:1, loose=c.sleeve==null?(f?.12:.16):c.sleeve, n=F.fine?16:F.lo?5:8;
+    const part=y=>y>24.8 ? (s<0?3:4) : (s<0?8:9), P=nfCurve(F, NF_PALM.map(r=>[r[0],r[1]*hs,r[2]*hs,r[3]]));
+    const tube=(ys,fn,slot,o)=>F.rings((j,k)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=k/n*2*Math.PI; return [x0-s*m+w*Math.sin(a),y,z+d*Math.cos(a)]; }, ys.length,n,0,slot,Object.assign({pt:part,opt:tag},o));
+    const YS=F.fine ? [32.6,32.48,32.28,32.0,31.65,31.25,30.7,30.0,29.2,28.3,27.4,26.6,25.9,25.4,24.95,24.5,24.05,23.5,22.7,21.8,20.8,19.9,19.2,18.7] : [32.6,32.2,31.5,30.3,28.4,26.4,25.2,24.4,23.2,21.4,19.8,18.7];
+    // the skin: all of the arm, or what a sleeve leaves bare
+    const palm=F.fine?[18.3,17.9,17.5,17.15,16.9,16.7]:[18.1,17.4,16.8], both=y=>y>18.5 ? T1(y) : (([w,d,z])=>[w,d,0,z])(P(y)), bare=long ? [19.3,18.8].concat(palm) : YS.filter(y=>!sl||y<sl+1.2).concat(palm);
+    tube(bare, both, 0, {ln:26});
+    if(long){ // a sleeve to the wrist, wider than the arm by what the cloth takes, drawn in at the cuff
+      const add=y=>((y<20.5 ? .22 : .3)+loose*.6)*(y>31.6 ? Math.max(0,(32.6-y)) : 1);
+      tube(YS.filter(y=>y>19.1).concat([18.95]), y=>{ const [w,d,m,z]=T1(y), e=add(y); return [w*q+e,d*q+e,m,z]; }, 1, {ln:c.quilt?25:8});
+      if(c.cuff!=null) tube(F.fine?[19.75,19.6,18.9,18.72]:[19.7,18.75], y=>{ const [w,d,m,z]=T1(y), e=y>19.7||y<18.8 ? .16 : .28; return [w*q+e+loose*.4,d*q+e+loose*.4,m,z]; }, c.cuff, {}); }
+    else { // a short sleeve: it opens toward its hem and stands off the arm there (c.over: another over it, that some wear: [its hem, the number it goes by])
+      const short=(hem,op,more)=>{ const Y=(F.fine?[32.62,32.42,32.1,31.6,31.0,30.3,29.4,28.5,27,25.6]:[32.6,32.2,31.5,30.3,27]).filter(y=>y>hem+.4).concat([hem,hem+.13]);   // (a hem is turned in to the arm: nobody looks up a sleeve)
+        tube(Y, y=>{ const [w,d,m,z]=T1(Math.max(y,24)), u=(32.6-y)/(32.6-hem), e=y===hem+.13 ? -.04 : .05+more+(.2+loose)*u; return [w+e,d+e*1.1,m,z]; }, 1, {opt:op,ln:8}); };
+      if(sl) short(sl,tag,0); if(c.over) short(c.over[0],c.over[1],.06);
+      if(c.cuff!=null) tube([19.6,19.5,18.95,18.85], y=>{ const [w,d,m,z]=T1(y), e=y>19.55||y<18.9 ? .04 : .13; return [w+e,d+e,m,z]; }, c.cuff, {}); }
+    // the fingers, each with its joints, the middle one longest and the little one short; and the thumb, on the front of the hand
+    const fx=x0-s*.02, dn=F.fine?7:4, ft=F.fine?[0,.14,.3,.42,.55,.72,.86,.955,1]:[0,.42,.85,1], fr=t=>t>.94 ? (t>.98 ? .004 : .62) : 1-.17*t+.07*Math.exp(-Math.pow((t-.42)/.08,2));
+    for(let j=0;j<4;j++){ const tip=14.86+[.34,0,.2,.74][j], zb=((1.5-j)*.42+.08)*hs, zt=zb+(1.5-j)*.05, w=[.205,.21,.2,.17][j]*hs;
+      F.rings((i,k)=>{ const t=ft[i], y=17.2+(tip-17.2)*t, a=k/dn*2*Math.PI, r=w*fr(t); return [fx-s*.2*t*t+r*.94*Math.sin(a), y, zb+(zt-zb)*t+r*Math.cos(a)]; }, ft.length,dn,s<0?8:9,0,{opt:tag,ln:26}); }
+    const tt=F.fine?[0,.2,.4,.58,.72,.86,.96,1]:[0,.45,.85,1];
+    F.rings((i,k)=>{ const t=tt[i], a=k/dn*2*Math.PI, r=hs*(t>.95 ? (t>.98?.002:.15) : .33-.12*t+.03*Math.exp(-Math.pow((t-.58)/.1,2))), y=18.35-1.75*t, z=(.42+1.0*t-.22*t*t)*hs, tl=.5; return [x0-s*(.12+.3*t)+r*Math.sin(a), y+r*tl*Math.cos(a), z+r*(1-tl*.3)*Math.cos(a)]; }, tt.length,dn,s<0?8:9,0,{opt:tag,ln:27}); }
+  // a leg: [height, half its width, half its depth, out from the middle, forward]
+  const NF_LEG_F=[[20.95,1.42,1.62,0,-.05],[19.9,1.6,1.84,.02,-.05],[18.6,1.63,1.88,.05,0],[17.2,1.55,1.8,.06,.05],[15.6,1.42,1.64,.05,.08],[14,1.28,1.47,.03,.08],[12.5,1.14,1.32,0,.08],[11.4,1.08,1.27,-.02,.12],[10.5,1.05,1.23,-.03,.13],[9.6,.97,1.08,-.02,.02],[8.6,1.03,1.16,.02,-.14],[7.4,1.08,1.23,.05,-.22],[6.2,.98,1.1,.04,-.2],[5.0,.8,.9,.02,-.15],[3.9,.64,.75,0,-.1],[2.9,.57,.72,0,-.08],[2.2,.62,.8,0,-.08],[1.6,.66,.92,0,-.02]];
+  const nfLegRow=t=>NF_LEG_F.map(r=>[r[0],r[1]*t,r[2]*t,r[3],r[4]]);
+  // the foot, from the heel to the ball: [how far forward, half its breadth, its top, its sole]
+  const NF_FOOT=[[-1.4,.06,.95,.75],[-1.3,.42,1.3,.2],[-1.0,.66,1.72,.06],[-.45,.77,2.2,.05],[.2,.79,2.32,.05],[.9,.82,1.9,.05],[1.6,.92,1.45,.05],[2.3,1.02,1.08,.05],[2.9,1.03,.84,.05],[3.25,.92,.7,.05],[3.45,.6,.5,.1]];
+  function nfFoot(F, lx, s, sh, slot, k, up){ const zs=F.fine?[-1.4,-1.3,-1.05,-.6,-.1,.4,.95,1.5,2.05,2.6,3.05,3.3,3.45]:[-1.35,-.9,.1,1.2,2.4,3.4], n=F.fine?14:7, C=nfCurve(F, NF_FOOT);
+    const sec=(z,a,g)=>{ const [w,t,b]=C(z), c=Math.cos(a), si=Math.sin(a); return [lx+s*.04*z+w*k*g*Math.sign(si)*Math.pow(Math.abs(si),.8), up+(c>0 ? b+(t-b)*.38+(t-b)*.62*g*c : b+(t-b)*.38*(1+c*(.96+.04*g))), z*k]; };
+    F.rings((j,i)=>sec(zs[j],i/n*2*Math.PI,1), zs.length,n,sh,slot,{});
+    for(let i=0;i<5;i++){ const r=[.33,.215,.205,.195,.185][i]*k, x=lx+s*.12-s*[.64,.13,-.23,-.55,-.83][i]*k, tip=[4.35,4.3,4.1,3.85,3.5][i]*k, L=[1.75,2.6,2.5,2.4,2.2][i];
+      F.sph(r,x,up+r*.92+.03,tip-r*L,sh,slot,{sx:1,sy:.92,sz:L,w:5,h:4}); }
+    return sec; }
+  // c.leg: 'long' for cloth to the ankle, a height for a hem there, 0 for a bare leg (c.calf: the slot of a long sock; c.legSlot: of
+  // stockings); loose: how freely the cloth hangs (0 leggings .. 1 joggers); gather: drawn in at the ankle; bags: the wide ones of the
+  // twenties; sock: the slot of a short one; shoe: a slot, 'sandal', or nothing for bare feet; arm, cuff, quilt: the sleeves (nfArm)
+  function nfLeg(F, f, s, c){ const lx=s*(f?1.88:2.03), t=f?1:1.18, th=s<0?1:2, sh=s<0?6:7, part=y=>y>10.5?th:sh, L=nfCurve(F, nfLegRow(t)), loose=c.loose==null?.5:c.loose, n=F.fine?18:F.lo?5:8, long=c.leg==='long', bags=c.bags, k=f?.96:1.1;
+    const tube=(ys,fn,slot,o)=>F.rings((j,i)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=i/n*2*Math.PI; return [lx+s*m+w*Math.sin(a),y,z+d*Math.cos(a)]; }, ys.length,n,0,slot,Object.assign({pt:part},o));
+    const YS=F.fine ? [20.95,20.1,19.2,18.0,16.6,15.2,13.8,12.6,11.9,11.3,10.8,10.3,9.8,9.2,8.4,7.4,6.3,5.2,4.2,3.3,2.5,1.9,1.5] : [20.95,19.4,17.2,14.2,12,11,10,9,7.6,5.6,3.6,1.6];
+    const shoe=c.shoe, bareFoot=shoe==null||shoe==='sandal', up=shoe==='sandal'?.2:0;
+    if(long){ // trousers: full at the hip, straight from the knee, breaking on the shoe (c.bags: the wide ones of the twenties); or, close (loose under .2), leggings
+      const w1=bags?2.04:1.02*t+.62*loose, w0=bags?2.14:(c.gather?.92*t:1.0*t*(loose<.2?.72:1)+.62*loose), hem=c.gather?1.75:1.42, tight=Math.max(0,1-loose/.3), ln=c.crease||bags?(f?5:4):9;
+      tube(YS.filter(y=>y>hem+.2).concat([hem]), y=>{ const q=L(y), u=Math.max(0,Math.min(1,(20.95-y)/10)), v=Math.max(0,Math.min(1,(10.95-y)/9.4)), g=q[0]+.14, cl=y>10.95 ? Math.max(g,(1.55*t+.5*loose)*(1-u)+w1*u) : Math.max(q[0]+.06,w1*(1-v)+w0*v)*(c.gather&&y<3?.86:1);
+        const w=g*tight+cl*(1-tight), d=(q[1]+.14)*tight+cl*1.14*(1-tight); return [w,d,q[2]*tight,q[3]*tight-(1-tight)*.08]; }, 2, {ln});
+      if(c.gather) tube([2.1,1.7,1.35], ()=>[.86*t,1.02*t,0,-.05], 2, {ln:9}); }
+    else { const cut=c.calf!=null ? 9.4 : -1; tube(YS.filter(y=>y>cut), L, c.legSlot||0, {ln:0});
+      if(cut>0) tube(YS.filter(y=>y<cut+.9), y=>{ const q=L(y); return [q[0]+.05,q[1]+.05,q[2],q[3]]; }, c.calf, {});
+      if(c.leg){ const h=c.leg, Y=(F.fine?[20.95,20,19,18,17,16,15,14,13]:[20.9,18.8,16]).filter(y=>y>h+.4).concat([h,h+.13]);                     // shorts: a leg of cloth, a little wider at its hem, and the hem turned in
+        tube(Y, y=>{ const q=L(y), u=(20.95-y)/(20.95-h), e=y===h+.13 ? -.05 : .12+(.16+.42*loose)*u; return [q[0]+e,q[1]+e,q[2],q[3]]; }, 2, {ln:9}); } }
+    if(c.sock!=null) tube(F.fine?[4.7,4.5,3.4,2.4,1.5]:[4.6,1.5], y=>{ const q=L(y), e=y>4.6?.05:.12; return [q[0]+e,q[1]+e,q[2],q[3]]; }, c.sock, {});
+    if(bareFoot){ const sec=nfFoot(F,lx,s,sh,0,k,up);
+      if(shoe==='sandal'){ // a flat sandal: the sole, a strap over the toes and one round the ankle
+        const zs=F.fine?[-1.62,-1.5,-1.1,-.4,.5,1.4,2.3,3.1,3.8,4.2,4.4]:[-1.6,-.6,1.4,3.2,4.4], S=F.curve([[-1.62,.1],[-1.4,.62],[-.6,.9],[.6,.92],[1.8,1.08],[3,1.14],[3.8,.96],[4.3,.5],[4.4,.08]]), m=F.fine?12:6;
+        F.rings((j,i)=>{ const z=zs[j], w=S(z)*k, a=i/m*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*Math.sign(si)*Math.pow(Math.abs(si),.45), .13+.13*Math.sign(c1)*Math.pow(Math.abs(c1),.45), z*k]; }, zs.length,m,sh,12,{});
+        const nn=F.fine?16:8; F.rings((j,i)=>{ const z=[1.75,1.82,2.3,2.38][j], q=sec(z,i/nn*2*Math.PI,j===1||j===2?1.13:1.02); return [q[0],q[1]+.03,q[2]]; },4,nn,sh,12,{});
+        F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[2.35,2.4,2.68,2.74][j], q=L(y), e=j===1||j===2?.13:.04; return [lx+(q[0]+e)*Math.sin(a), y+up*.6, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{}); } }
+    else { // a shoe: the foot's own form, rounder at the toe, with a sole under it
+      const zs=F.fine?[-1.66,-1.55,-1.25,-.7,-.1,.5,1.1,1.8,2.6,3.3,3.9,4.25,4.4]:[-1.6,-1,.2,1.6,3,4.3], C=nfCurve(F, [[-1.66,.1,1.2,.5],[-1.5,.62,1.75,.08],[-1.0,.86,2.2,.05],[-.3,.94,2.42,.05],[.5,.94,2.2,.05],[1.3,1.02,1.72,.05],[2.2,1.13,1.36,.05],[3.1,1.13,1.16,.05],[3.8,.94,.94,.06],[4.25,.5,.66,.12],[4.4,.08,.42,.3]]), n2=F.fine?16:7;
+      F.rings((j,i)=>{ const z=zs[j], [w,tp,b]=C(z), a=i/n2*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*k*Math.sign(si)*Math.pow(Math.abs(si),.72), c1>0 ? b+(tp-b)*(.34+.66*c1) : b+(tp-b)*.34*(1-Math.pow(-c1,.4)), z*k*(f?.94:1)]; }, zs.length,n2,sh,shoe,{}); } }
+  // The limbs of anybody, by a few choices, so every year's people are drawn alike.
+  function nfLimbs(F, f, c){ for(const s of [-1,1]){ nfArm(F,f,s,c,F.armTag); nfLeg(F,f,s,c); } }
+
+  // LONG HAIR, IN LOCKS. Each begins under the crown, comes down round the head and lies on the shoulder it meets: over the breast,
+  // over the outside of the arm, or down the back, by the way round it grows. Each waves in its own time and ends in a point that
+  // turns out a little; neighbours wave nearly together, so that they read as one head of hair. What is on the head turns with it; the rest stays on the shoulders (PPL_VTX: the locks). ln 28 to 31: how
+  // light a lock is, so that they stay apart. o.n: how many; o.end: how far down (a height); o.wave.
+  function nfLocks(F, o={}){ const n=o.n||(F.fine?24:9), end=o.end||26.2, wave=o.wave==null?.52:o.wave, m=F.fine?(F.hull?17:25):8, k=F.fine?(F.hull?4:6):4, rq=(i,q)=>{ const v=Math.sin(i*127.1+q*311.7+3.3)*43758.5453; return v-Math.floor(v); };
+    for(let i=0;i<n;i++){ const u=(i+.5)/n, d=(1.0+u*(2*Math.PI-2.0)), a=d>Math.PI?d-2*Math.PI:d, sd=a<0?-1:1, A=Math.abs(a), r1=rq(i,1), r2=rq(i,2), r3=rq(i,3), front=A<1.55, side=A>=1.55&&A<2.15;
+      // (where it lies below the jaw: x out, z forward, at the shoulder, at the breast or the shoulder blade, and at its end)
+      const X=front ? [2.35+.5*r1,2.5+1.2*(A-1.0)+.3*r2,2.3+1.6*(A-1.0)+.5*r3] : side ? [3.5+.4*r1,4.2+.5*r2,4.5+.8*r3] : [3.3*Math.sin(A)+.5,4.3*Math.sin(A)+.2+.4*r2,4.7*Math.sin(A)+.5*r3-.1], Z=front ? [1.35,3.05+.35*r1,3.15+.35*r2] : side ? [-1.0-.7*r1,-2.3-.6*r2,-2.7-.5*r3] : [-2.3+.5*Math.sin(A),-3.55-.3*r1,-3.75-.45*r2];
+      const E=end+(front?1.7:0)+2.3*(r1-.5), sk=(th,g)=>[2.31*g*Math.sin(th)*Math.sin(a), 37.49+2.31*1.28*Math.cos(th), -.04+2.31*g*1.2*Math.sin(th)*Math.cos(a)];
+      const P=[sk(.82,1.06), sk(1.35,1.14+.05*r2), [2.62*Math.sin(a)+sd*.12,35.7,-.04+2.8*Math.cos(a)], [sd*X[0],33.4,Z[0]], [sd*X[1],31.4,Z[1]], [sd*(X[1]+X[2])/2,(31.2+E)/2,(Z[1]+Z[2])/2-.1], [sd*X[2],E+.7,Z[2]], [sd*(X[2]+.45),E,Z[2]+(front?.25:-.2)]], K=P.length-1;
+      const at=t=>{ const v=t*K, q=Math.min(K-1,Math.floor(v)), e=v-q, p0=P[Math.max(0,q-1)], p1=P[q], p2=P[q+1], p3=P[Math.min(K,q+2)]; return [0,1,2].map(c=>.5*(2*p1[c]+(p2[c]-p0[c])*e+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*e*e+(3*p1[c]-p0[c]-3*p2[c]+p3[c])*e*e*e)); };
+      const tx=Math.cos(a), tz=-Math.sin(a), ph=1.7*a+1.1*r3, fq=1.22+.2*r2, w=(o.w||.78)*(.8+.4*r1), C=[]; for(let j=0;j<m;j++){ const c=at(j/(m-1)), g=wave*Math.max(0,Math.min(1,(36.4-c[1])/4)), b=Math.sin(c[1]*fq+ph)*g; C.push([c[0]+tx*b, c[1], c[2]+tz*b+Math.cos(c[1]*fq+ph)*g*.3*(front||side?1:-1)]); }
+      F.rings((j,q)=>{ const t=j/(m-1), c=C[j], e=C[Math.max(0,j-1)], h=C[Math.min(m-1,j+1)], dy=h[1]-e[1]||-1, wd=w*(.62+.38*Math.min(1,t*4))*Math.pow(Math.max(0,Math.min(1,(1-t)/.42)),.85), an=q/k*2*Math.PI, x=wd*Math.cos(an), y=wd*.36*Math.sin(an);
+        const sl=-((h[0]-e[0])*tx+(h[2]-e[2])*tz)/dy; return [c[0]+tx*x+Math.sin(a)*y, c[1]+sl*x*.9, c[2]+tz*x+Math.cos(a)*y]; }, m,k,5,8,Object.assign({opt:19,ln:28+Math.floor(rq(i,4)*3.99)},F.fine ? {across:(j,q)=>Math.cos(q/k*2*Math.PI)} : {})); } }
+
+  // A straw hat for the beach: one line for its brim, a little lower before and behind than at the sides, a round crown, a band.
+  // The rings of straw are painted (e2_paint.js, k 27 on the head); its under side is in its own shade.
+  function nfSunHat(F){ const n=F.fine?52:F.lo?10:16; F.at(0,38.75,0,-.08);
+    const wavy=(r,a)=>{ const e=Math.max(0,(r-2.9)/2.9); return e*e*(.34*Math.cos(2*a)*-1+.16*Math.sin(3*a+.7)); };
+    const B=F.fine?[[2.6,.3],[2.86,.12],[3.6,.04],[4.5,-.04],[5.3,-.14],[5.72,-.22],[5.78,-.29],[5.68,-.33],[4.4,-.16],[2.7,.0]]:[[2.6,.3],[3.0,.08],[5.72,-.2],[5.7,-.33],[2.7,0]];
+    F.rings((j,k)=>{ const [r,y]=B[j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+wavy(r,a), -.12+r*1.07*Math.cos(a)]; }, B.length,n,5,3,{ln:27});
+    const K=F.fine?[[2.84,.06],[2.8,.5],[2.72,1.1],[2.52,1.62],[2.12,2.06],[1.5,2.36],[.8,2.5],[.02,2.54]]:[[2.84,.06],[2.7,1.1],[2.0,2.1],[.02,2.54]];
+    F.rings((j,k)=>{ const [r,y]=K[j], a=k/n*2*Math.PI; return [r*Math.sin(a), y, -.18+r*1.13*Math.cos(a)]; }, K.length,n,5,3,{ln:27});
+    F.rings((j,k)=>{ const [r,y]=[[2.83,.12],[2.92,.16],[2.87,.72],[2.76,.76]][j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+.02*Math.sin(a*3), -.18+r*1.13*Math.cos(a)]; }, 4,n,5,12,{nh:1});
+    F.at(); }
 
   // ---------- THE PEOPLE: the summer of 1927 on the boards, the beach, the piers and the sidewalks ----------
   // Every one is an instance drawn and moved on the graphics card: where it walks (back and forth along a line), how it
@@ -130964,10 +131124,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // walking stick, 6 a backpack, 7 dark glasses. The page picks by the person's own number, so nobody's place changes.
   // fine: the same figure with twice the facets round every form and its profiles
   // drawn through as curves, for the few people close enough for corners to show.
-  // (On a telephone "fine" is the desktop's ordinary figure.)
+  // The trunk, the limbs and long hair are made in e3_figure.js, in one piece each.
   const UMB_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg']), UMB_AT=[5.3,6.2];
   function personGeo(kind, hull, fine){
-    const lo=W.quality<0.8 && !fine, hi=!!fine && W.quality>=0.8, parts=[]; let G=null;
+    const lo=W.quality<0.8 && !fine, hi=!!fine, parts=[]; let G=null;
     const up=n=>hi?n*2:n;
     // A profile drawn through as a curve: one new point between each pair, on the
     // curve through its neighbours. A hem or a brim keeps its corner: where the
@@ -130988,8 +131148,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const armTag=kind==='woman'?20:fem?22:21;
     // A surface of rows of points, each row closed on itself (no seam in its shading), wound to face outward whichever
     // way its rows run. end: a point that closes the last row (the underside of a skirt).
-    const rings=(P,m,n,part,slot,o)=>{ const v=[], ix=[];
-      for(let j=0;j<m;j++) for(let k=0;k<n;k++){ const q=P(j,k); v.push(q[0],q[1],q[2]); }
+    // (o.pt: which part each point belongs to, by its height, for a limb in one piece; o.across: how far across a lock of hair it is, -1 to 1)
+    const rings=(P,m,n,part,slot,o)=>{ const v=[], ix=[], ac=o.across ? [] : null;
+      for(let j=0;j<m;j++) for(let k=0;k<n;k++){ const q=P(j,k); v.push(q[0],q[1],q[2]); if(ac) ac.push(o.across(j,k)); }
       const jm=Math.max(1,m>>1), ctr=[0,0,0]; for(let k=0;k<n;k++) for(let q=0;q<3;q++) ctr[q]+=v[(jm*n+k)*3+q]/n;
       const V=(i,q)=>v[i*3+q], A=(jm-1)*n, B=(jm-1)*n+1, Cc=jm*n, e1=[0,1,2].map(q=>V(B,q)-V(A,q)), e2=[0,1,2].map(q=>V(Cc,q)-V(A,q));
       const nx=e1[1]*e2[2]-e1[2]*e2[1], ny=e1[2]*e2[0]-e1[0]*e2[2], nz=e1[0]*e2[1]-e1[1]*e2[0], out=nx*(V(Cc,0)-ctr[0])+ny*(V(Cc,1)-ctr[1])+nz*(V(Cc,2)-ctr[2])>=0;
@@ -130997,7 +131158,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(o.end){ const b=v.length/3, c=b+n; for(let k=0;k<n;k++){ const i=((m-1)*n+k)*3; v.push(v[i],v[i+1],v[i+2]); } v.push(o.end[0],o.end[1],o.end[2]);   // (a hem is an edge: what closes it underneath has its own points, so the cloth's light does not turn under there)
         for(let k=0;k<n;k++){ if(out) ix.push(b+k,b+(k+1)%n,c); else ix.push(b+(k+1)%n,b+k,c); } }
       const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(v,3)); g.setIndex(ix); g.computeVertexNormals();
-      put(g,new T.Matrix4(),part,slot,o); };
+      put(g,new T.Matrix4(),part,slot,ac ? Object.assign({ac},o) : o); };
     // a smooth curve through points [x, y], x rising (for a hairline)
     const curve=pts=>x=>{ const L=pts.length-1; if(x<=pts[0][0]) return pts[0][1]; if(x>=pts[L][0]) return pts[L][1]; let i=0; while(pts[i+1][0]<x) i++;
       const p1=pts[i], p2=pts[i+1], p0=pts[Math.max(0,i-1)], p3=pts[Math.min(L,i+2)], h=p2[0]-p1[0], t=(x-p1[0])/h;
@@ -131015,7 +131176,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       //  clothes and the face: e2_paint.js)
       const leg=part===1||part===2||part===6||part===7;
       const ln=o.ln!=null ? o.ln : slot===8 && o.opt===19 && part===5 ? 1 : slot===8 && part===0 ? 2 : part===10 ? 3 : arm && (slot===1||slot===6) ? 8 : leg && slot===2 ? 9 : 0;
-      parts.push({g,m,part,slot:slot+ln/32,opt});
+      parts.push({g,m,part,slot:slot+ln/32,opt,pt:o.pt,ac:o.ac});
     };
     const F={
       // a group of parts placed together (a hat tipped, a child's bigger head): set, then clear with F.at()
@@ -131028,7 +131189,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       // a limb, a column, a brim: radius r1 at the top (y1), r2 at the bottom (y2); open-ended unless closed (a joint hides the ends)
       lim:(r1,r2,y1,y2,x,z,part,slot,o)=>{ o=o||{}; const s=o.seg||6; put(new T.CylinderGeometry(r1,r2,y1-y2,(lo&&s>5)?Math.max(5,s-(s>8?3:1)):up(s),1,!o.closed), bwM(x,(y1+y2)/2,z,o.sx||1,1,o.sz||1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
       dot:(r,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.CircleGeometry(r,up(6)), bwM(x,y,z,1,o.sy||1,1,o.rx||0,0,o.rz||0), part, slot, Object.assign({nh:1},o)); },
-      curve, rings, fine:hi,
+      curve, rings, fine:hi, lo, hull:!!hull, armTag,
       pl:(w,h,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.PlaneGeometry(w,h), bwM(x,y,z,1,1,1,o.rx||0,o.ry||0,o.rz||0), part, slot, Object.assign({nh:1},o)); },
       tor:(R,t,x,y,z,part,slot,o)=>{ o=o||{}; put(new T.TorusGeometry(R,t,hi?5:3,up(o.ts||(lo?5:7)),o.arc||Math.PI*2), bwM(x,y,z,o.sx||1,o.sy||1,o.sz||1,o.rx||0,o.ry||0,o.rz||0), part, slot, o); },
       // Sections [height, half-width, depth, depth offset, lateral offset].
@@ -131060,9 +131221,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       // o.from: the height the folds begin at (a shirt hangs smooth from the shoulders and folds only below the chest).
       // A skirt (part 10) is built smooth here and folded in the shader instead (PPL_VTX, "the cloth"), where the folds
       // can pull flat over a thigh and lift in the wind; the same numbers are in three places then: there, here and PPL_LINE.
+      // (its points stand closer together in front, where it goes over the thighs of one who sits)
       drape:(rows,part,slot,o={})=>{
-        const live=part===10 && o.amp==null, N=7, n=lo?10:(o.n||(hi?42:21)), amp=lo||live?0:(o.amp==null?.15:o.amp), dip=lo||live?0:(o.dip==null?.3:o.dip), R=soft(rows.map(r=>r.slice(0,3)),1,0), m=R.length, y0=o.from==null?R[0][0]:o.from, y1=R[m-1][0];
-        rings((j,k)=>{ const [y,w,d]=R[j], a=(k/n-.5)*2*Math.PI, A=N*(a+.25*Math.sin(2*a+1))+.6*Math.sin(y*.22+.4), c=Math.cos(A);
+        const live=part===10 && o.amp==null, N=7, n=lo?10:(o.n||(hi?live?66:42:21)), amp=lo||live?0:(o.amp==null?.15:o.amp), dip=lo||live?0:(o.dip==null?.3:o.dip), R=soft(rows.map(r=>r.slice(0,3)),1,0), m=R.length, y0=o.from==null?R[0][0]:o.from, y1=R[m-1][0];
+        rings((j,k)=>{ const [y,w,d]=R[j], a0=(k/n-.5)*2*Math.PI, a=live ? a0-.42*Math.sin(a0) : a0, A=N*(a+.25*Math.sin(2*a+1))+.6*Math.sin(y*.22+.4), c=Math.cos(A);
           const r=(1+amp*Math.pow(Math.max(0,(y0-y)/(y0-y1)),1.5)*c)/Math.hypot(Math.sin(a)/w,Math.cos(a)/d);
           return [r*Math.sin(a), y-(j===m-1?dip*c:0), r*Math.cos(a)]; }, m,n,part,slot,Object.assign({end:[0,y1+.8,0]},live?{ln:lo?0:3}:{},o)); },
       // Hair as it grows: a cap over the skull whose edge is the hairline. th(d): how far down from the crown it comes, by
@@ -131094,7 +131256,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     let nv=0, ni=0; for(const p of parts){ p.g.applyMatrix4(p.m); nv+=p.g.attributes.position.count; ni+=p.g.index.count; }
     const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*3), I=new Uint16Array(ni); let o=0, oi=0;
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
-      for(let i=0;i<c;i++){ A[(o+i)*3]=p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt; } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
+      for(let i=0;i<c;i++){ A[(o+i)*3]=p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt+(p.ac ? 0.4*p.ac[i] : 0); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
     const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
     return g;
   }
@@ -131145,12 +131307,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(cut==='bob') for(const s of [-1,1]) F.lock([[s*1.75,36.9,1.2],[s*1.82,36.1,1.42],[s*1.6,35.45,1.78],[s*1.22,35.2,2.05]],.36,5,8,{...hair,turn:1.2});   // a curl forward onto each cheek
     if(cut==='tail'){ F.sph(.62,0,38.35,-2.85,5,12,{...hair,w:6,h:4});
       F.lock([[0,38.4,-2.7],[0,38.25,-3.55],[.2,37,-4],[-.12,35.4,-3.75],[.22,33.9,-3.5],[0,32.9,-3.8]],.85,5,8,{...hair,flat:.7}); }
-    if(cut==='long'){
-      // it lies on her back in one mass that ends in locks, each to its own length, and one lock comes forward over a
-      // shoulder (it stays on the shoulders when the head turns; the air moves it: PPL_VTX)
-      for(const [x,y,z,w] of [[-1.7,28.6,-3.85,.62],[0,27.9,-3.95,.7],[1.75,28.9,-3.8,.6]]) F.lock([[x*.8,32.5,z-.25],[x*.9+.25,31,z-.2],[x-.2,29.6,z-.05],[x+.3,y,z+.1],[x+.75,y-.75,z+.35]],w,0,8,{flat:.5});
-      F.lock([[-2.15,36,-.7],[-2.75,34.6,-.45],[-3.1,33.5,.9],[-2.85,31.9,2.65],[-2.45,30.4,3.3],[-2.8,29.3,3.42]],.6,0,8,{flat:.5});
-      F.sections([[28.95,.8,.2,-3.8],[29.3,1.9,.5,-3.8],[30.5,2.3,.62,-3.95],[32.3,2.72,.7,-4.12],[33.8,2.5,.75,-3.5],[35.3,2.2,.8,-2.95],[37.2,2.05,.7,-2.75]],0,8,{seg:10}); }
+    if(cut==='long') nfLocks(F,o.locks);
   }
   function neoEarrings(F){ for(const s of [-1,1]) F.sph(.21,s*2.13,36.1,.45,5,7,{opt:16,sy:1.85,w:4,h:3,nh:1}); }
   // what is worn on the head after 1927: a ball cap and its peak, a sun hat
@@ -131167,10 +131324,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // a hood, up: it follows the head and comes down to the collar, with the face in its opening
   function neoHoodUp(F,slot){ const C=F.curve, line=C([[0,1.02],[.45,1.0],[.8,1.18],[.98,2.35],[1.3,2.8],[2,2.98],[3.1416,3.02]]);
     F.shell(line,(d,t)=>.3+.16*t+.1*Math.sin(d*5)*t,5,slot,{}); }
-  function neoSunHat(F){ F.at(0,38.75,0,-.08);
-    F.sph(2.73,0,0,-.18,5,3,{tl:1.63,sy:.86,sz:1.13,w:10,h:4});
-    F.lim(5.3,5.65,.12,-.14,0,-.1,5,3,{seg:14,closed:true,sz:1.06});
-    F.lim(2.76,2.8,.62,.14,0,-.18,5,12,{seg:12,sz:1.13,nh:1}); F.at(); }
   // a ring of points round a hat: its radius and height by the way round (a, 0 at the front), deeper front to back (sz)
   function hatRows(F,rows,fn,part,slot,o){ const n=W.quality<0.8&&!o.fine?10:o.fine?24:12, m=rows.length, sz=o.sz||1.13, z0=o.z||0;
     F.rings((j,k)=>{ const a=k/n*2*Math.PI, q=fn(rows[j][0],rows[j][1],a,j/(m-1)); return [q[0]*Math.sin(a), q[1], z0+q[0]*sz*Math.cos(a)]; }, m,n,part,slot,o); }
@@ -131200,57 +131353,27 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       F.at();
     }
   }
-  // Four fingers, each of two lengths with a joint between (the shader closes them there, and at the knuckles), tapering to a
-  // rounded tip; the middle one longest, the little one short.
-  function neoFingers(F,x,s,fa){ for(let j=0;j<4;j++){ const z=(1.5-j)*.4+.09, tip=14.86+[.34,0,.2,.74][j], w=j===3?.2:.235;
-      F.sections([[tip,.04,.05,z,x-s*.2],[tip+.22,w*.62,w*.7,z,x-s*.19],[16.17,w*.88,w*.98,z,x-s*.12],[17.5,w*1.05,w*1.1,z,x-s*.02]],fa,0,{seg:4,nh:1}); } }
   function periodBody(F,f){
-    // The neckline overlaps the oscillating jaw. The costume is continuous
-    // through the waist, and each joint has a rounded end inside its sleeve.
-    F.lathe([[2.92,32],[1.66,33.37],[1.07,34.22],[1.17,36.14]],0,0,{sx:1,sz:1.02,ln:20});
+    nfNeck(F,f);
     if(f){
-      F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:12,ln:11});                                                       // (her neckline and its band are painted: e2_paint.js)
+      const chest=nfTrunk(F,NEO_F,1,{f,sz:.76,ln:11,bust:.22});                                                         // (her neckline and its band are painted: e2_paint.js. A frock of 1927 is cut nearly flat)
       F.drape(NEO_SKIRT(11.2,5.8),10,1);
       F.lim(4.17,4.33,23,22,0,0,0,3,{sz:.8,seg:14});
       F.sph(.49,1.46,22.53,3.09,0,7,{w:5,h:3,sz:.43,nh:1});
-      // Pearls and a drop at the throat.
+      // Pearls and a drop at the throat, lying on her
       for(let k=-6;k<=6;k++){
-        const t=k/6,x=2.42*Math.sin(t*1.39),y=31.62+1.79*t*t;
-        F.sph(.17,x,y,3.28-1.16*t*t,0,7,{w:4,h:3,nh:1});
+        const t=k/6,x=1.74*Math.sin(t*1.39),y=31.92+1.5*t*t;
+        F.sph(.15,x,y,chest(x,y)+.06,0,7,{w:4,h:3,nh:1});
       }
-      F.sph(.31,0,31.21,3.17,0,3,{sy:1.61,sz:.46,w:5,h:3,nh:1});
+      F.sph(.29,0,31.45,chest(0,31.45)+.04,0,3,{sy:1.61,sz:.46,w:5,h:3,nh:1});
       F.box(1,2.32,2.24,-6.09,16.79,.34,8,12,{opt:3});
+      nfLimbs(F,f,{leg:0,legSlot:2,shoe:4,arm:29.4,over:[24.15,15],cuff:3});                                // (a sleeve to the elbow on some, 15; the hands gloved on others)
     }else{
-      F.lathe([[0,18.75],[3.9,18.36],[4.66,18.58],[4.84,19.5],[4.56,22.1],[4.25,24.6],[4.31,27.2],[4.88,31],[5.01,32.41],[2.91,33.49],[1.4,33.8]],0,1,{sx:1,sz:.71,seg:12,ln:10});                     // (his jacket's opening, lapels, tie and pockets are painted: e2_paint.js)
-      F.lim(1.42,1.79,34.14,33,0,0,0,7,{seg:8,closed:true});
-    }
-    for(const s of [-1,1]){
-      const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*(f?4.42:5.04),leg=s*(f?1.88:2.03);
+      nfTrunk(F,[[3.9,18.36],[4.66,18.58],[4.84,19.5],[4.56,22.1],[4.25,24.6],[4.31,27.2],[4.88,31],[5.01,32.41]],1,{f,sz:.71,ln:10});   // (his jacket's opening, lapels, tie and pockets are painted: e2_paint.js)
+      F.lim(1.5,1.86,34.14,33,0,0,0,7,{seg:12});
       // (a man's trousers are the wide ones of the middle and late twenties, Oxford bags: full from the knee to a wide hem over the
       //  shoe, so the leg below the knee is a straight fall of cloth, not a calf. research CLO-068)
-      F.lim(f?1.55:2.24,f?1.08:1.98,20.92,9.93,leg,0,th,2,{sz:1.19,ln:f?0:4});
-      const calf=f?[[.67,1.36],[.65,3.7],[1.18,7.61],[1,10.42],[1.12,11.44]]:
-        [[2.12,1.55],[2.16,1.97],[2.06,4.56],[1.99,10.63],[1.93,11.33]];
-      F.lathe(calf,sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6,ln:f?0:4});
-      if(F.fine)F.sph(f?1.1:1.83,leg,10.5,0,sh,2,{sx:1,sy:1,sz:1.19,w:6,h:4,ln:f?0:4});                    // (the knee itself, so a bent leg has no gap at the kneecap; near to only)
-      F.sections([[.08,1.02,2.84,1.28,leg],[.32,f?1.16:1.34,3.04,1.28,leg],
-        [.98,f?1.08:1.2,2.9,1.18,leg],[1.5,.94,1.98,.48,leg],[1.98,.7,1.12,-.2,leg]],
-        sh,4,{seg:8});
-      F.sph(1,leg,1.53,-.24,sh,4,{sx:1,sy:1.22,sz:1.24,w:5,h:3});
-      const r=f?1.04:1.37;
-      // Carry the sleeve over the deltoid without a separate ball joint.
-      F.sections((f?[[29.41,r*1.13,r*.99,0,x]]:[[24.4,r*.85,r*.99,0,x],[27.4,r*.97,r*1.07,0,x]]).concat(NEO_CAP(r,x,s)),ua,1,{seg:8});
-      if(f){
-        F.lathe(NEO_UPARM(r),ua,0,{sx:1,sz:1,x,seg:6});
-        F.lim(1.19,1.34,30.13,24.15,x,0,ua,1,{opt:15});                                                  // (the sleeve opens a little at its hem, clear of the arm)
-      }
-      F.sph(.88*r,x,24.8,0,fa,f?0:1,{w:5,h:3});
-      F.lathe([[f?.6:1,18.79],[f?.63:1.11,20.48],[r*.96,23.2],[r*.88,25.31]],fa,f?0:1,{x,sx:1,sz:1,seg:6});
-      F.lim(f?.8:.95,f?.8:.93,19.51,18.79,x,0,fa,f?3:7);
-      // Thenar mound, thumb and four tapered fingers follow the forearm.
-      F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
-      F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
-      neoFingers(F,x,s,fa);
+      nfLimbs(F,f,{leg:'long',bags:true,shoe:4,arm:'long',cuff:7});
     }
     periodHead(F,f);
   }
@@ -131261,67 +131384,24 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //   at the ankle; calf: the slot of a knee sock; sock: the slot of a short one;
   //   shoe: a slot, 'sandal', or nothing for bare feet;
   //   arm: 'long', a height for a sleeve's hem, 0 for bare; cuff: a slot.
-  const NEO_NECK=[[2.92,32],[1.66,33.37],[1.07,34.22],[1.17,36.14]];
   const NEO_F=[[3.97,20.6],[4.01,22.9],[3.06,26.21],[3.38,27.91],[3.88,30.26],[4.04,31.16],[4.29,32.69],[2.49,33.51],[1.35,33.71]];   // her bodice
   const NEO_M=[[0,18.5],[4.6,18.6],[4.3,24.4],[4.35,27.2],[4.85,31],[4.98,32.41],[2.91,33.49],[1.75,33.8]];                            // his shirt, worn out
   const NEO_M_BARE=[[0,18.2],[4.15,18.3],[3.95,22],[4.05,25],[4.5,29.4],[4.86,31.5],[4.98,32.41],[2.91,33.49],[1.5,33.75]];
   const NEO_SEAT_F=[[0,17.0],[3.8,17.1],[4.15,19.4],[4.06,21.3],[0,21.4]], NEO_SEAT_M=[[0,16.3],[4.2,16.4],[4.25,18.3],[3.9,19.3],[0,19.4]];
-  // the top of an arm, over the shoulder: it falls away from the neck, as shoulders do (no shelf at the neck's height)
-  const NEO_CAP=(r,x,s)=>[[30.3,r*1.12,r*1.16,0,x],[31.35,r*1.12,r*1.18,0,x-s*.12],[32.12,r*.94,r*.97,0,x-s*.42],[32.56,r*.52,r*.54,0,x-s*.86],[32.72,0,0,0,x-s*1.22]];
   // A top worn out, hanging as cloth hangs: smooth over the shoulders and chest, in a few soft folds below, the hem
   // rising and falling with them. pts as for a lathe ([radius, height], from the hem up); sz its depth to its width;
   // belly: how much deeper it hangs at the hem than at the chest (so the shorts under it never show through its front).
-  const neoTop=(F,pts,slot,o={})=>{ const sz=o.sz||.72, R=pts.filter(q=>q[0]>0).map(q=>[q[1],q[0],q[0]*sz*(1+(o.belly||0)*Math.max(0,Math.min(1,(25-q[1])/6)))]).reverse();
-    F.drape(R,0,slot,Object.assign({from:26.5,ln:7},o,F.fine?{n:28,amp:o.amp==null?.04:o.amp,dip:o.dip==null?.2:o.dip}:{n:12,amp:0,dip:0})); };   // (far off it is a plain turned form again: its folds are too small to see)
-  // a skirt, from under the bodice (no step where it begins) out to its hem
-  const NEO_SKIRT=(hem,w)=>[[24.2,3.67,2.8],[23.2,3.93,3.02],[22.2,4.05,3.14],[20.4,4.2,3.28]].concat([.36,.7,1].map(t=>{ const r=4.2+(w-4.2)*Math.pow(t,.9); return [20.4+(hem-20.4)*t, r, r*.78]; }));
-  // a bare limb is not a pipe: the thigh is fullest a hand below the hip and draws in to the knee; the upper arm swells
-  // a little over the muscle
-  const NEO_THIGH=t=>[[1.08*t,9.93],[1.16*t,11.4],[1.36*t,14.2],[1.54*t,17.2],[1.6*t,19.4],[1.5*t,20.92]], NEO_UPARM=r=>[[r*.85,24.4],[r*.9,26],[r*.99,27.9],[r*1.04,29.4],[r*1.0,30.2]];
-  function neoLimbs(F,f,c){
-    const ax=f?4.42:5.04, lx=f?1.88:2.03, t=f?1:1.18, loose=c.loose==null?.5:c.loose, ql=c.quilt?25:0, qr=c.quilt?1.16:1;   // (quilt: the sleeves of a padded coat)
-    const longA=c.arm==='long', r=(f?(longA?1.12:1.04):(longA?1.37:1.14))*qr;
-    for(const s of [-1,1]){
-      const th=s<0?1:2,sh=s<0?6:7,ua=s<0?3:4,fa=s<0?8:9,x=s*ax,leg=s*lx;
-      if(c.leg==='long'){
-        const a=1.55*t+.5*loose, b=1.08*t+.62*loose;
-        const ln=c.crease?(f?5:4):0;
-        F.lim(a,b,20.92,9.93,leg,0,th,2,{sz:1.19,ln});
-        F.lathe([[c.gather?.84*t:b*.95,1.55],[c.gather?b*.78:b*.98,c.gather?2.9:1.97],[b*.9,4.56],[b,10.63],[b*.96,11.33]],sh,2,{sx:1,sz:1.19,x:leg,z:-.11,seg:6,ln});
-      }else{
-        F.lathe(NEO_THIGH(t),th,0,{sx:1,sz:1.19,x:leg,seg:6});
-        if(c.leg){ const rt=1.55*t+.2+.5*loose, rb=(1.08+.47*(c.leg-9.93)/10.99)*t+.14+.5*loose, k=(18.4-c.leg)/(20.92-c.leg), rm=rb+(rt-rb)*k;   // shorts: a leg of cloth, drawn in at the top where it goes under the shirt
-          F.lathe([[rb,c.leg]].concat(c.leg<17.4?[[rm,18.4]]:[],[[rt*.93,19.6],[rt*.78,20.92]]),th,2,{sx:1,sz:1.19,x:leg,seg:6}); }
-        F.lathe([[.67*t,1.36],[.65*t,3.7],[1.18*t,7.61],[t,10.42],[1.12*t,11.44]],sh,c.calf||0,{sx:1,sz:1.19,x:leg,z:-.11,seg:6});
-      }
-      if(c.sock!=null) F.lim(.82*t,.76*t,4.5,1.4,leg,-.11,sh,c.sock,{sz:1.19});
-      const foot=(slot,k)=>{ F.sections([[.08,1.02*k,2.84*k,1.28,leg],[.32,(f?1.16:1.34)*k,3.04*k,1.28,leg],
-          [.98*k,(f?1.08:1.2)*k,2.9*k,1.18,leg],[1.5*k,.94*k,1.98*k,.48,leg],[1.98*k,.7*k,1.12*k,-.2,leg]],sh,slot,{seg:8});
-        F.sph(1,leg,1.53*k,-.24,sh,slot,{sx:k,sy:1.22,sz:1.24*k,w:5,h:3}); };
-      if(c.shoe==='sandal'){ foot(0,.84); F.box(2.1,.28,5.3,leg,.14,1.0,sh,12); F.box(2.3,.3,.55,leg,1.22,2.0,sh,12); }
-      else if(c.shoe==null) foot(0,.84); else foot(c.shoe,1);
-      // the sleeve carried over the shoulder (or the bare shoulder), the arm, the hand
-      F.sections([[longA?24.4:(c.arm||29.41),r*(longA?.85:c.arm?1.2:1.13),r*(c.arm&&!longA?1.2:.99),0,x]].concat(longA?[[27.4,r*.97,r*1.07,0,x]]:[],NEO_CAP(r,x,s)),ua,c.arm?1:0,{seg:8,ln:ql});
-      if(!longA) F.lathe(NEO_UPARM(r),ua,0,{sx:1,sz:1,x,seg:6});
-      F.sph(.88*r,x,24.8,0,fa,longA?1:0,{w:5,h:3});
-      F.lathe([[longA?(f?.78:1):(f?.6:.74),18.79],[longA?(f?.84:1.11):(f?.63:.8),20.48],[r*.96,23.2],[r*.88,25.31]],fa,longA?1:0,{x,sx:1,sz:1,seg:6,ln:ql});
-      if(longA && c.cuff!=null) F.lim(f?.88:1.02,f?.86:1.0,19.51,18.79,x,0,fa,c.cuff);
-      F.sph(.83,x,17.99,.15,fa,0,{sy:1.51,sx:.76,w:5,h:3});
-      F.lim(.37,.19,18.39,16.94,x-s*.38,1,fa,0,{seg:4,rx:-.39,rz:-s*.23,closed:true,nh:1});
-      neoFingers(F,x,s,fa);
-    }
-  }
-  // a woman's chest under her top: two soft forms in the cloth's colour, with no line of their own (k: how full). Not for
-  // 1927: a frock of that year is cut flat.
-  const neoBust=(F,slot,k=1,ln=0)=>{ for(const s of [-1,1]) F.sph(1,s*1.7,29.3,1.72,0,slot,{sx:1.5,sy:1.4,sz:1.0+.26*k,w:8,h:6,nh:1,ln}); };   // (ln: whatever is painted on the top goes on over them)
+  const neoTop=(F,pts,slot,o={})=>nfTrunk(F,pts,slot,Object.assign({ln:7,sz:.72},o,F.fine ? {amp:o.amp==null?.04:o.amp,dip:o.dip==null?.2:o.dip} : {amp:0,dip:0}));   // (far off it is a plain turned form: its folds are too small to see)
+  // a skirt, from under the bodice (no step where it begins; or, high, sewn to it at the waist) out to its hem
+  const NEO_SKIRT=(hem,w,high)=>(high ? [[25.95,3.2,2.46],[25.1,3.38,2.58]] : []).concat([[24.2,3.67,2.8],[23.2,3.93,3.02],[22.2,4.05,3.14],[20.4,4.2,3.28]],[.16,.34,.53,.7,.86,1].map(t=>{ const r=4.2+(w-4.2)*Math.pow(t,.9); return [20.4+(hem-20.4)*t, r, r*.78]; }));
   function person1927(kind, F){
     const woman=kind==='woman', bather=kind==='bather', kid=kind==='kid', guard=kind==='guard';
     if(woman||kind==='man')return periodBody(F,woman);
-    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});
+    nfNeck(F,false);
     F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
     if(bather || guard){
       neoTop(F,NEO_M,guard?1:6,{amp:.02,dip:.1,ln:19});                                                  // a wool suit (striped, or a lifeguard's red), bare at the shoulders
-      neoLimbs(F,false,{leg:16.4,loose:.1,arm:0});
+      nfLimbs(F,false,{leg:16.4,loose:.1,arm:0});
       neoFace(F,false);
       if(guard){ neoHair(F,'short'); neoCap(F); }                                                         // a lifeguard's cap and its peak
       else neoHair(F,'short',{slot:3});                                                                   // a rubber bathing cap
@@ -131330,7 +131410,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       neoTop(F,NEO_M,1,{sz:.76,ln:24});                                                                         // a sailor's blouse
       F.box(6.4,3.3,0.4, 0,31.1,-3.75, 0,13, {rx:0.12});                                                 // the square collar behind
                                                                                                         // (its front, the tapes and the knot are painted: e2_paint.js)
-      neoLimbs(F,false,{leg:15.8,loose:.4,calf:7,shoe:4,arm:'long',cuff:13});                             // short trousers, knee socks
+      nfLimbs(F,false,{leg:15.8,loose:.4,calf:7,shoe:4,arm:'long',cuff:13});                             // short trousers, knee socks
       F.grow(1.3,35.54);                                                                                  // (a child's head is big for the body)
       neoFace(F,false,{clean:true}); neoHair(F,'short');
       F.at(0,39.3,0,-.06); F.lim(2.98,2.56,1.0,.3,0,-.15,5,3,{seg:10,closed:true,sz:1.1}); F.lim(2.58,2.58,.46,.02,0,-.15,5,13,{seg:10,sz:1.1,nh:1}); F.at();   // a sailor's cap
@@ -131419,6 +131499,22 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // in a wave and not all at once.
     float pplGust(vec2 w){ float s=dot(w,uWind.xy), c=dot(w,vec2(-uWind.y,uWind.x));
       return uWind.z*(0.4+0.6*smoothstep(-0.3,1.0,sin(s*0.0045-uT*0.55)+0.5*sin(s*0.0105+c*0.006-uT*0.83))); }
+    // A SKIRT ON ONE WHO SITS. It leaves the hips, goes over the two thighs, dips between them, comes down on either side and lies on
+    // the seat or the sand in folds, its hem an uneven wave. Worked out as a height over the ground: at each place the thigh and the
+    // shin under it, or the floor. (fa: the way round, 0 in front; s: how much cloth lies between here and the hips; G: the thighs'
+    // angles and the knees'; fl: the floor's height; seat: 1 on a bench or a chair, where there is less room for it; sd: whose it is)
+    float pplLeg(float z, float a, float k){ float sa=max(-sin(a),0.3), zk=8.5*sa, yk=19.0-8.5*cos(a), R=1.8/max(sa,0.62);
+      if(z<zk){ float t=z/zk; return mix(19.0,yk,t)+mix(2.1,R,smoothstep(0.0,1.0,t)); }
+      float b=a+k; return yk+R+max(-2.0,-cos(b)/max(-sin(b),0.2))*(z-zk); }
+    vec3 pplLap(float fa, float s, vec4 G, float fl, float seat, float sd){ vec2 er=vec2(sin(fa),cos(fa)); float u=clamp(s/8.0,0.0,1.3), e2=er.y*er.y, sm=0.5*(max(-sin(G.x),0.3)+max(-sin(G.y),0.3));
+      // (how far the hem reaches: before her along the thighs, square enough at the corners to cover both; at the sides; and behind)
+      float sA=mix(0.66,0.24,seat), sB=er.y>0.0 ? 0.76*mix(0.5,1.0,sm) : mix(0.5,0.08,seat), ad=mix(sA,sB,e2), pw=er.y>0.0 ? 2.0+min(u,1.0)*mix(0.7,2.0,seat) : 2.0;
+      float fA=7.0*(fa+0.25*sin(2.0*fa+1.0))+sd*6.0, r=pow(pow(abs(er.x)/(4.2+s*sA),pw)+pow(max(abs(er.y),0.001)/(3.28+s*sB),pw),-1.0/pw)+s*ad*(1.0-0.6*seat)*(0.16*sin(fa+sd*6.28)+0.12*u*cos(fA)+0.05*u*sin(11.0*fa+sd*9.0)); vec2 q=er*r;
+      float ax=abs(q.x), z=max(q.y,0.0), hl=pplLeg(z,G.x,G.z), hr=pplLeg(z,G.y,G.w), md=q.x/1.9, top=q.x<-1.9 ? hl : q.x>1.9 ? hr : mix(hl,hr,smoothstep(-1.0,1.0,md))-0.75*(1.0-md*md)*u;
+      float f0=fl+0.2*seat-seat*3.6*smoothstep(5.6,7.6,q.y), dx=max(0.0,ax-2.7)/1.9, fall=exp(-dx*dx*dx)*smoothstep(-1.8,1.4,q.y), a=mix(f0,top,fall), k=s/2.3, b=f0+(20.4-f0)*exp(-k*k);
+      float h=clamp(0.5+0.5*(a-b)/0.9,0.0,1.0), y=mix(b,a,h)+0.225*h*(1.0-h)*4.0;
+      y+=u*((0.12+0.42*u)*(0.5+0.5*cos(fA))*(1.0-0.72*fall)+0.08*sin(13.0*fa+sd*5.0)*u);
+      return vec3(q.x,max(y,f0+0.12),q.y); }
   `;
   // (aPose: x, z, heading, ground y; aMove: walk length (0: stays put), speed, phase 0..1, pose; aSk: skin rgb, scale; aHr: hair rgb and one-based speaker ID)
   // Poses: 0 standing, 1 walking, 2 sitting on a seat, 3 waving, 4 swimming, 5 playing, 6 lying in the sun, 7 sitting on the sand
@@ -131444,12 +131540,16 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float lit=mix(smoothstep(-0.52,0.44,nl), smoothstep(-0.12,-0.02,nl), 0.2);
       lit*=0.84+0.16*smoothstep(0.02,0.5,dot(N,V));
       return mix(c*mix(vec3(0.54,0.49,0.70), vec3(0.3,0.3,0.58), uNight), c*mix(vec3(1.0), vec3(0.56,0.58,0.88), uNight), lit); }
+    // (near to, as a poster is coloured: one flat warm colour to a thing, and one shape of shade on it with a soft edge, of the
+    //  same colour a little deeper; no modelling round every form)
+    vec3 pplFlat(vec3 c, vec3 N, vec3 V){ float nl=dot(N,BW_L), lit=mix(smoothstep(-0.34,-0.10,nl),smoothstep(-0.8,0.5,nl),0.22);
+      return mix(c*mix(vec3(0.76,0.645,0.655), vec3(0.32,0.32,0.58), uNight), c*mix(vec3(1.0,0.985,0.965), vec3(0.56,0.58,0.88), uNight), lit); }
     // THE WRINKLES. Where cloth is gathered by a joint it buckles: inside a bent elbow, behind a knee, at the ankle where a
     // trouser breaks on the shoe, across a lap, across a shirt that is pulled. A height is worked out for the place (L, at
     // rest; b: how far the joint there is bent) and the light is turned by its slope (pplBump), so a wrinkle has a lit side
     // and a shaded one and costs no triangles. The same waves give the lines in the deepest of them (pplInk).
     float pplWave(vec4 L){ return L.w>7.5 && L.w<8.5 ? (L.y-24.8)*3.4+0.9*sin(L.z*1.4+L.x*0.8) : (L.y-10.5)*2.9+0.8*sin(L.z*1.2+L.x*0.9); }   // (a sleeve's rings about the elbow; a trouser's about the knee)
-    float pplKind(float k){ return k<9.5 ? k : (k>10.5 && k<11.5) || (k>13.5 && k<14.5) ? 6.0 : (k>11.5 && k<12.5) || (k>15.5 && k<17.5) || k>23.5 ? 7.0 : 0.0; }
+    float pplKind(float k){ return k<9.5 ? k : (k>10.5 && k<11.5) || (k>13.5 && k<14.5) ? 6.0 : (k>11.5 && k<12.5) || (k>15.5 && k<17.5) || (k>23.5 && k<25.5) ? 7.0 : 0.0; }
     float pplWrinkle(vec4 L, float b){ float k=pplKind(L.w), y=L.y;
       if(k>7.5 && k<8.5){ float e=y-24.8; return (0.32+0.68*min(b,1.6))*0.16*exp(-e*e*0.16)*sin(pplWave(L)); }
       if(k>3.5 && k<5.5 || k>8.5 && k<9.5){ float e=y-10.5, w=0.8*sin(L.z*1.2+L.x*0.9);
@@ -131468,7 +131568,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(k<2.5) return 0.0;                                                                                // (hair: pplHair, e2_paint.js)
       if(k<3.5){ float a=atan(L.x,L.z), r=length(L.xz), u=(7.0*(a+0.25*sin(2.0*a+1.0))+0.6*sin(L.y*0.22+0.4))/6.28318;   // a skirt: a line in each fold's hollow (the folds: PPL_VTX, "the cloth")
         if(abs(a)>3.08) return 0.0; float top=20.2+1.6*sin(2.0*a+0.7)+0.9*sin(5.0*a+1.9)-2.4*pplHash(floor(u)), g=(1.0-smoothstep(top-6.0,top,L.y))*(0.55+0.45*sin(3.0*a+2.1));
-        float fo=pplStroke((fract(u)-0.5)*6.28318*r/7.0, 0.085*g, fwidth(u)*6.28318*r/7.0)*smoothstep(0.0,0.2,g)*far*0.9*smoothstep(0.25,0.8,sl);
+        float fw=fwidth(u)*6.28318*r/7.0, fo=pplStroke((fract(u)-0.5)*6.28318*r/7.0, min(0.085,1.1*fw)*g, fw)*smoothstep(0.0,0.2,g)*far*0.9*smoothstep(0.25,0.8,sl);
+        if(sl>1.5 && L.y<20.6){ float un=u*2.0, ci=floor(un), h1=pplHash(ci+11.0), h2=pplHash(ci+29.0), y0=20.4-3.6*h1*h1, y1=12.2+4.6*h2*h2, t=(y0-L.y)/(y0-y1), wv=0.16*sin(L.y*0.55+h1*6.0);   // (sitting: long strokes fanning from the hip to the hem, no two of a length)
+          float gg=t>0.0 && t<1.0 ? pow(sin(3.14159*pow(t,0.7)),0.6) : 0.0, f2=fwidth(un)*3.14159*r/7.0; fo=max(fo*0.4, pplStroke((fract(un)-0.5+wv)*3.14159*r/7.0, min(0.075,1.2*f2)*gg, f2)*smoothstep(0.0,0.2,gg)*step(0.16,h2)*far*0.85); }
+        if(L.y>23.0){ float hi=25.95, t2=24.9-2.6*pplHash(floor(u*2.0)+5.0), g2=smoothstep(hi,hi-0.35,L.y)*smoothstep(t2-0.2,t2+1.2,L.y);   // (sewn on at the waist: the seam, and the gathers under it)
+          fo=max(fo, max(pplStroke((fract(u*2.0)-0.5)*3.14159*r/7.0, 0.05*g2, fwidth(u)*6.28318*r/7.0)*smoothstep(0.0,0.2,g2)*0.75, pplStroke(L.y-hi+0.06,0.035,fwidth(L.y))*0.8)*far); }
         return max(fo, pplStroke(L.x, 0.05, fwidth(L.x))*(1.0-smoothstep(0.42,0.7,sl))*(1.0-smoothstep(15.0,18.0,L.y))*far*0.7); }   // (and where it is pressed on the legs, the hollow between them)
       if(k<5.5){ float v=abs(L.x)-(k<4.5 ? 2.03 : 1.88);                                                   // a trouser: the crease, front and back
         return max(pplWrLine(L,sl)*far, pplStroke(v, 0.04, fwidth(v))*(1.0-smoothstep(16.5,20.4,L.y))*smoothstep(0.7,1.8,L.y)*far*0.6); }
@@ -131489,18 +131593,22 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // it shows only where nothing of the figure is behind the line), and a fine one for whatever lies in front of the rest of it, an
   // arm across a coat or a chin over a collar. Far off there is one line, between the two.
   const PPL_CONTOUR=outer=>`{ vec3 nn=normalize(n); float sd=smoothstep(-0.6,0.7,-dot(nn,BW_LV));
-      float sw=0.82+0.3*sin(vLn.y*0.42+vLn.x*0.55+ph*40.0)+0.1*sin(vLn.y*1.3+ph*17.0);
-      float tp=(part>7.5 && part<9.5 && vLn.y<19.2) ? 0.5 : (part>4.5 && part<5.5) ? (lnc>20.5 && bp.z>2.3 && bp.y<37.9 ? 0.34 : 0.7) : 1.0;
-      float wd=clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd)*sw*tp;
-      wd*=1.0+0.25*(1.0-smoothstep(30.0,240.0,cd))+0.3*smoothstep(240.0,700.0,cd)-0.4*smoothstep(900.0,1700.0,cd);
-      ${outer ? 'wd*=1.45; bp+=nn*wd*aSk.w; bp+=normalize(bp-cameraPosition)*5.5*aSk.w;' : 'wd*=mix(0.62,1.0,smoothstep(150.0,215.0,cd)); bp+=nn*wd*aSk.w;'} }`;
+      // (near to, a pen: one even, thin line round the whole figure, a little heavier than the lines within it and a little
+      //  fuller on the side away from the light. It was four times as heavy, and swelled and broke: the steward's pictures of
+      //  2026-12-22. Far off, where a figure is an inch high, the line carries it, and stays as it was)
+      float nr=1.0-smoothstep(130.0,330.0,cd), sw=mix(0.82+0.3*sin(vLn.y*0.42+vLn.x*0.55+ph*40.0),0.96+0.1*sin(vLn.y*0.31+vLn.x*0.4+ph*40.0),nr);
+      float tp=(part>7.5 && part<9.5 && vLn.y<19.2) ? mix(0.5,0.72,nr) : (part>4.5 && part<5.5) ? (lnc>20.5 && lnc<21.5 && bp.z>2.3 && bp.y<37.9 ? 0.34 : 0.7) : 1.0;
+      float wd=mix(clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd), cd*0.00125*mix(0.85,1.25,sd), nr)*sw*tp;
+      wd*=1.0+0.3*smoothstep(240.0,700.0,cd)-0.4*smoothstep(900.0,1700.0,cd);
+      ${outer ? 'wd*=1.5; bp+=nn*wd*aSk.w; bp+=normalize(bp-cameraPosition)*5.5*aSk.w;' : 'wd*=mix(0.7,1.0,smoothstep(150.0,300.0,cd)); bp+=nn*wd*aSk.w;'} }`;
   const PPL_VTX=(ink)=>`{
     float hd; vec2 pos=pplWhere(hd);
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=aPS.x;
     // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
     //  Nearly all of what a person costs is here, and it is paid at every point.)
     bool pSk=part>9.5, pLeg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5);
-    float lnc=floor(fract(aPS.y)*32.0+0.5); vLn=vec4(bp,lnc);                                             // (the place on the figure at rest, and what is drawn there: PPL_LINE)
+    float lnc=floor(fract(aPS.y)*32.0+0.5), lk=part>4.5 && part<5.5 && lnc>27.5 ? 1.0-smoothstep(31.0,35.4,bp.y) : 0.0; vLn=vec4(bp,lnc); if(part>4.5 && part<5.5 && lnc>27.5) vLn.x=(aPS.z-19.0)*2.5;   // (lk: how far a lock of long hair lies on the shoulders and not on the head; across it, in place of x)
+                                               // (the place on the figure at rest, and what is drawn there: PPL_LINE)
     // (nobody stops dead with a foot in the air: over the first third of a second of a stop the feet come together, and at the end
     //  of it they set off as gently. ez: how much of the step is left)
     float ez=1.0; if(acwId>0.5 && acwId<16.5) ez=acwTa>=0.0 && uT<aAct.z ? 1.0-smoothstep(0.0,0.32,acwTa) : smoothstep(0.0,0.3,uT-aAct.z);
@@ -131755,7 +131863,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // the line of the back: nobody stands like a post. From the side a figure is a long S: the hips a little back, the small
     // of the back hollow, the chest forward, the shoulders back again and the head carried over them (the arms hang from
     // the shoulders and the head sits on the neck, so each takes the trunk's place there; below the hips nothing is moved)
-    { float yy=(part>2.5 && part<4.5) || (part>7.5 && part<9.5) ? 31.6 : part>4.5 && part<5.5 ? 34.6 : clamp(p.y,19.5,34.6);
+    { float yy=(part>2.5 && part<4.5) || (part>7.5 && part<9.5) ? 31.6 : part>4.5 && part<5.5 ? mix(34.6,clamp(p.y,19.5,34.6),lk) : clamp(p.y,19.5,34.6);
       float up=smoothstep(31.0,34.6,yy); p.z+=(0.75+0.5*h2)*(0.3*sin((yy-22.6)*0.36)*(1.0-up)+0.1*up)*(1.0-lie);
       { float k=smoothstep(26.0,34.6,yy)*old*old; p.z+=1.15*k; p.y-=0.55*k; } }                              // (and in age the upper back rounds and the head goes forward)
     // and a back is not a slab: the shoulder blades with the hollow of the spine between them, the small of the back drawn
@@ -131765,9 +131873,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(part<0.5 && lnc>1.5 && lnc<2.5) bk=0.0; if(part>0.5 && part<2.5) fw*=0.35;
       p.z+=fw*gv-bk*(gt+gw+gb); n.y+=bk*(2.0*ty/2.3*gt+2.0*wy/2.1*gw+2.0*by/1.9*gb)*abs(n.z)*-1.0+fw*2.0*vy/3.4*gv*abs(n.z);
       if(part<0.5) n.x+=bk*0.3*exp(-by*by)*sign(bp.x)*(1.0-smoothstep(0.3,1.5,abs(bp.x))); }
-    if((part<0.5 && lnc>1.5 && lnc<2.5) || (part>4.5 && part<5.5 && lnc>0.5 && lnc<1.5 && bp.y<34.6)){     // hair that hangs, and a tail or a curl below the ear: the air carries it downwind and plays in it
+    if((part<0.5 && lnc>1.5 && lnc<2.5) || (part>4.5 && part<5.5 && (lnc>0.5 && lnc<1.5 || lnc>27.5) && bp.y<34.6)){     // hair that hangs, and a tail or a curl below the ear: the air carries it downwind and plays in it
       float hg=max(0.0,34.6-bp.y); vec2 hw=wdir*wm; hw.y=min(hw.y,0.25);                                   // (never forward through the face)
-      p.xz+=hw*0.075*hg*sqrt(hg)+vec2(sin(uT*3.1+ph*37.0+bp.y*0.55), cos(uT*2.6+ph*11.0+bp.y*0.4))*0.016*hg*(0.35+wm); }
+      p.xz+=hw*(0.075+0.03*lk)*hg*sqrt(hg)+vec2(1.0,0.6)*lk*wm*0.05*hg*sin(uT*2.6-hg*0.9+lnc*1.9+ph*20.0)+vec2(sin(uT*3.1+ph*37.0+bp.y*0.55), cos(uT*2.6+ph*11.0+bp.y*0.4))*0.016*hg*(0.35+wm); }
     if(part<0.5 && ((lnc>6.5 && lnc<7.5) || (lnc>11.5 && lnc<12.5) || (lnc>15.5 && lnc<17.5) || lnc>23.5)){ float hg=clamp((24.5-bp.y)/6.0,0.0,1.0); hg*=hg;                     // a shirt worn out: its tail goes with the air, and flutters on the side away from it
       float fa=atan(bp.x,bp.z), lee=smoothstep(-0.2,0.8,dot(vec2(sin(fa),cos(fa)),wdir));
       p.xz+=wdir*0.32*wm*hg*(0.4+0.6*lee)+vec2(sin(fa),cos(fa))*0.13*wm*lee*hg*sin(fa*7.0-uT*(9.0+3.0*h1)+ph*17.0+bp.y); }
@@ -131778,7 +131886,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(tb>0.0){ float zz=p.z-2.1; if(zz>0.0){ vec2 q=acwR(vec2(p.y-0.35,zz),-tb*smoothstep(0.0,0.9,zz)); p.y=q.x+0.35; p.z=q.y+2.1; } }
         p.x-=fx; p.xz=acwR(p.xz,(lf?1.0:-1.0)*tout*at); p.x+=fx;
         p.y-=1.7; p.yz=acwR(p.yz,ft*at); n.yz=acwR(n.yz,ft*at); p.y+=1.7; }
-      if(part>5.5){ p.y-=10.5; p.yz=acwR(p.yz,k); n.yz=acwR(n.yz,k); p.y+=10.5; }
+      { float w=1.0-smoothstep(9.2,11.8,bp.y); if(w>0.0){ p.y-=10.5; p.yz=acwR(p.yz,k*w); n.yz=acwR(n.yz,k*w); p.y+=10.5; } }
       bend=k;
       float ah=a*(1.0-smoothstep(19.2,20.9,p.y));                                                          // (the top of a thigh is in the pelvis and stays there)
       p.y-=19.0; p.yz=acwR(p.yz,ah); n.yz=acwR(n.yz,a); p.y+=19.0; }
@@ -131787,26 +131895,30 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0?5.04:4.42)*bw; sx-=sign(sx)*nar*bw;
       bend=-e;
       if(part>7.5 && bp.y<18.75 && opt<22.5 && opt>19.5){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
-        float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z;
-        if(bp.y<17.45 && fz<0.96){ g=(g<0.0 ? g : g*(1.0-0.92*(lf?0.0:ptF)*step(0.42,fz)))+0.26+0.1*(0.7-fz)*step(0.0,g);
+        float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z; bool thb=lnc>26.5 && lnc<27.5;                              // (a finger is told from the thumb by its number, not by its place: a man's first finger lies where a woman's thumb does)
+        if(bp.y<17.6 && !thb){ g=(g<0.0 ? g : g*(1.0-0.92*(lf?0.0:ptF)*step(opt==21.0 ? 0.58 : 0.5,fz)))+0.26+0.1*(0.7-fz)*step(0.0,g);
           vec2 k1=vec2(sx,17.35), k2=vec2(sx,16.2);
-          if(bp.y<16.15){ p.xy=acwR(p.xy-k2,sg*1.45*g)+k2; n.xy=acwR(n.xy,sg*1.45*g); }
-          p.xy=acwR(p.xy-k1,sg*1.2*g)+k1; n.xy=acwR(n.xy,sg*1.2*g); if(lf?gpL<0.0:gpR<0.0) p.z+=(fz-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR); }
-        else if(fz>0.96) p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y);
+          float q2=sg*1.45*g*(1.0-smoothstep(15.95,16.5,bp.y)), q1=sg*1.2*g*(1.0-smoothstep(16.95,17.6,bp.y));
+          p.xy=acwR(p.xy-k2,q2)+k2; n.xy=acwR(n.xy,q2); p.xy=acwR(p.xy-k1,q1)+k1; n.xy=acwR(n.xy,q1); if(lf?gpL<0.0:gpR<0.0) p.z+=(fz-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR); }
+        else if(thb) p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y);
         p.y-=18.7; p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); p.y+=18.7; }
-      if(part>7.5){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez); n.xy=acwR(n.xy,ez); p.yz=acwR(p.yz,e); n.yz=acwR(n.yz,e); p.x+=sx; p.y+=24.8; }
-      p.y-=31.5; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.x-=sx; p.xy=acwR(p.xy,z); n.xy=acwR(n.xy,z); p.x+=sx; p.y+=31.5; }
+      // (a joint is not a hinge between two pipes: the bend is spread over a few inches of the arm, so the flesh goes round the
+      //  elbow in one piece and the line along it does not break; and the cap of the shoulder goes only part of the way)
+      { float w=1.0-smoothstep(23.7,25.9,bp.y); if(w>0.0){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez*w); n.xy=acwR(n.xy,ez*w); p.yz=acwR(p.yz,e*w); n.yz=acwR(n.yz,e*w); p.x+=sx; p.y+=24.8; } }
+      { float w=1.0-0.5*smoothstep(31.5,32.7,bp.y); p.y-=31.5; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.x-=sx; p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w); p.x+=sx; p.y+=31.5; } }
     else if(part>4.5 && part<5.5){
       if(shape.x>0.0){
-        p.x*=1.0+(shape.x-1.0)*.52;
+        p.x*=mix(1.0+(shape.x-1.0)*.52,max(bw,0.97),lk);
         float base=(opt>=8.0||worn>0.5)?37.45:33.5;
-        p.y=base+(p.y-base)*(.5+.5*shape.y);
+        p.y=base+(p.y-base)*mix(.5+.5*shape.y,1.0,lk);
       }
       if(aHr.w==uSpeaker.x){
         headP+=uSpeaker.y;
       }
       float pivot=(opt>=8.0||worn>0.5)?35.54:33.5;
-      p.y-=pivot; p.yz=acwR(p.yz,headP); n.yz=acwR(n.yz,headP); p.xz=acwR(p.xz,-headY); n.xz=acwR(n.xz,-headY); p.xy=acwR(p.xy,hroll); n.xy=acwR(n.xy,hroll); p.y+=pivot; }
+      float hk=1.0-lk; vec3 ha=vec3(headP,-headY,hroll)*hk;                                                // (a lock turns with the head at its root, and lies on the shoulders below)
+      p.y-=pivot; p.yz=acwR(p.yz,ha.x); n.yz=acwR(n.yz,ha.x); p.xz=acwR(p.xz,ha.y); n.xz=acwR(n.xz,ha.y); p.xy=acwR(p.xy,ha.z); n.xy=acwR(n.xy,ha.z); p.y+=pivot;
+      if(lk>0.0){ float hb=-0.75*lean*lk*(lean<0.0 ? 1.0-smoothstep(-1.5,0.5,bp.z) : smoothstep(-0.5,1.5,bp.z)); p.y-=33.0; p.yz=acwR(p.yz,hb); n.yz=acwR(n.yz,hb); p.y+=33.0; } }   // (and hangs plumb where the trunk leans away from under it)
     else if(part>9.5){                                                                                     // a skirt: THE CLOTH
       // Nothing is kept from one frame to the next and nothing is simulated. What a simulated cloth does is written
       // out instead, each thing as a rule of its own: it hangs in folds that are not all alike; a thigh coming forward
@@ -131820,8 +131932,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float dzl=-hh*sin(mix(sL,sR,sx)), dzn=-hh*sin(mix(legL,legR,sx)), push=(1.0-lap)*0.9*mix(min(min(dzl,dzn),0.0),max(max(dzl,dzn),0.0),smoothstep(-1.2,1.2,p.z));
       float face=dot(er,wdir), lee=smoothstep(-0.2,0.8,face), wnd=1.0-smoothstep(-0.8,0.2,face), air=wm*(1.0-0.7*lap);
       // how slack the cloth is here: drawn tight over a pushing thigh and where the wind lays it on the legs, full on the side away
-      float kl=lap*smoothstep(-3.0,2.0,p.z)*clamp((19.6-p.y)/3.0,0.0,1.0);                                    // (how far this part of it lies in a lap)
-      float slack=(1.0-0.85*clamp(abs(push)/2.2,0.0,1.0))*(1.0-0.7*wnd*min(air,1.0))*(1.0+0.3*lee*air)*(1.0-0.7*kl), r0=length(p.xz);
+      float slack=(1.0-0.85*clamp(abs(push)/2.2,0.0,1.0))*(1.0-0.7*wnd*min(air,1.0))*(1.0+0.3*lee*air), r0=length(p.xz);
       if(lnc>2.5 && lnc<3.5){                                                                              // (its folds: the same numbers as PPL_LINE, k 3)
         float da=7.0*(1.0+0.5*cos(2.0*fa+1.0)), fA=7.0*(fa+0.25*sin(2.0*fa+1.0))+0.6*sin(bp.y*0.22+0.4);
         float onset=21.0+1.6*sin(2.0*fa+0.7)+0.9*sin(5.0*fa+1.9), ff=pow(clamp((onset-bp.y)/(onset-11.5),0.0,1.0),1.5);   // they begin higher on one side than the other
@@ -131829,8 +131940,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         float fc=cos(fA)+0.22*cos(3.0*fa+0.9), dfc=-sin(fA)*da-0.66*sin(3.0*fa+0.9);
         p.xz+=er*r0*am*fc; p.y-=0.3*ff*ff*(0.72+0.28*sin(3.0*fa+2.1))*fr*(0.4+0.6*slack)*fc; n.xz-=vec2(cos(fa),-sin(fa))*am*dfc; }   // (a hem keeps its uneven edge when the cloth above it is drawn flat)
       bend=slack;
-      float k=kl, a=0.5*(legL+legR)*k;
-      p.z=max(p.z*(1.0-0.5*k), min(p.z,2.6*k)); p.y-=19.0; p.yz=acwR(p.yz,a); n.yz=acwR(n.yz,a); p.y+=19.0;
       // (to windward the cloth cannot stand out: in a breeze it falls plumb from the hips, and in a wind it is laid on the
       //  thighs and the light finds the two of them under it)
       { float strong=smoothstep(0.45,1.0,air)*smoothstep(0.1,0.6,hang), tgt=mix(1.0/length(vec2(er.x/4.35,er.y/3.4)), 2.3+2.3*abs(er.x), strong), cl=wnd*smoothstep(0.0,0.45,air)*(1.0-lap);
@@ -131839,13 +131948,15 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       // (the wind: laid on the legs to windward, filled out to leeward, all of it carried a little downwind, and the
       //  free edge on the lee side flutters and lifts)
       { float h2w=hang*hang, rip=sin(fa*9.0-uT*(9.0+4.0*h1)+ph*31.0+bp.y*0.8);
-        p.xz*=1.0+hang*air*0.2*lee; p.xz+=wdir*air*1.5*h2w*(1.0-wnd)+er*0.3*air*(0.2+0.8*lee)*h2w*rip; p.y+=0.4*air*lee*h2w*(0.5+0.5*rip); } }
+        p.xz*=1.0+hang*air*0.2*lee; p.xz+=wdir*air*1.5*h2w*(1.0-wnd)+er*0.3*air*(0.2+0.8*lee)*h2w*rip; p.y+=0.4*air*lee*h2w*(0.5+0.5*rip); }
+      if(lap>0.0 && bp.y<20.4){ vec4 G=vec4(legL,legR,knL,knR); float s=20.4-bp.y, fl=-bodyY, q0=fr; vec3 a=pplLap(fa,s,G,fl,sit,h1), b=pplLap(fa+0.05,s,G,fl,sit,h1), c=pplLap(fa,s+0.35,G,fl,sit,h1);   // (sitting)
+        a=mix(vec3(0.0,fl-7.0,1.0),a,q0); a.x*=bw; p=mix(p,a,lap); n=normalize(mix(n,normalize(cross(c-a,b-a))*sign(n.y+0.5+q0),lap*q0)); bend=mix(bend,2.0,lap); } }
     // the trunk: how much of it a part follows (the pelvis hardly, the shoulders, arms and head wholly)
     { bool arm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5), head=part>4.5 && part<5.5; float act=1.0-lie;
-      float up=(arm||head) ? 1.0 : (part<0.5 || part>9.5) ? smoothstep(19.5,30.5,p.y) : 0.0;
+      float up=arm ? 1.0 : head ? mix(1.0,smoothstep(19.5,30.5,p.y),lk) : part<0.5 ? smoothstep(19.5,30.5,p.y) : part>9.5 ? smoothstep(19.5,30.5,bp.y) : 0.0;
       if(part<0.5) p.z*=1.0+swell*smoothstep(22.5,28.5,p.y)*(1.0-smoothstep(31.0,33.6,p.y));
-      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(arm ? 1.0 : head ? 0.25 : part<0.5 ? smoothstep(27.5,32.0,p.y)*smoothstep(0.6,4.6,abs(p.x)) : 0.0));
-      float tw=act*(head ? 0.35*twist : (part<0.5 || part>9.5) ? mix(hipTw,twist,up) : arm ? twist : hipTw*smoothstep(16.5,19.5,p.y));   // (the top of a thigh turns with the pelvis it is in)
+      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(arm ? 1.0 : head ? mix(0.25,0.7,lk) : part<0.5 ? smoothstep(27.5,32.0,p.y)*smoothstep(0.6,4.6,abs(p.x)) : 0.0));
+      float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5) ? mix(hipTw,twist,up) : arm ? twist : hipTw*smoothstep(16.5,19.5,p.y));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
       float ln=lean*up*act; p.y-=19.5; p.yz=acwR(p.yz,ln); n.yz=acwR(n.yz,ln); p.y+=19.5;
@@ -131854,8 +131965,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     p.y+=bodyY; vGd=vec2(lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0), bend);
     if(lie>0.5){ if(prone>0.5){ p.xz=-p.xz; n.xz=-n.xz; } p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=prone>0.5 ? 3.3 : 3.1; }
     // (and what rests on something gives where it bears on it: nobody goes through a seat, a towel or the sand)
-    if(sit>0.5 && p.z<4.4-8.2*up && (part<2.5 || part>9.5)) p.y=max(p.y,0.05);
-    if(pose>5.5){ p.y=max(p.y,0.05); p.y+=rgx*p.x+rgz*p.z; }
+    if(sit>0.5 && p.z<4.4-8.2*up && (part<2.5 || part>9.5 && length(vLn.xz)>0.1)) p.y=max(p.y,0.05);
+    if(pose>5.5){ if(part<9.5 || length(vLn.xz)>0.1) p.y=max(p.y,0.05); p.y+=rgx*p.x+rgz*p.z; }
     if(up>0.0 && sit>0.5) p.z+=8.2*up;
     p*=aSk.w;   // Lens avoidance moves people sideways. Never scale them with camera distance.
     p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
@@ -131901,6 +132012,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
+  // (hair is one mass: near to, the pen draws strands within it and one line round it, not the edge of every lock. So the inner
+  //  line's geometry is the hull's, without the triangles of the hair; everything else is shared with it, how many are drawn too)
+  const _noHair=new Map();
+  function pplNoHair(g){ const o=new T.InstancedBufferGeometry(), S=g.getAttribute('aPS'); for(const a in g.attributes) o.setAttribute(a, g.attributes[a]);
+    if(!_noHair.has(S)){ const I=g.index.array, out=[], hair=i=>{ const l=Math.floor((S.getY(i)%1)*32+.5); return S.getX(i)===5 && (l===1 || l>27); };
+      for(let i=0;i<I.length;i+=3) if(!hair(I[i])) out.push(I[i],I[i+1],I[i+2]); _noHair.set(S, new T.BufferAttribute(I.constructor.from(out),1)); }
+    o.index=_noHair.get(S); o.boundingSphere=g.boundingSphere; Object.defineProperty(o,'instanceCount',{get:()=>g.instanceCount}); return o; }
+
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
@@ -131909,13 +132028,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
         float ik=pplInk(vLn,cdist,vGd.y), ik2=0.0;
-        if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
+        if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
+        else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.4+vec3(0.035,0.03,0.04) : mix(c*0.34,BW_INK,0.45), ik); }
+        if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.3+(vLn.w>27.5 ? vec3(0.026,0.016,0.011) : vec3(0.035,0.03,0.04)) : mix(c*0.34,BW_INK,0.45), ik); }
         if(ik2>0.0) c=mix(c, mix(c*0.12,BW_INK,0.7), min(ik2,1.0)*(1.0-0.6*smoothstep(260.0,900.0,cdist)));
         c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd.x)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight);
         vec3 Nn=pplBump(normalize(vSN), vSW, pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
-        c=pplTone(c, Nn, normalize(cameraPosition-vSW)); diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+        { vec3 V=normalize(cameraPosition-vSW); float nr=1.0-smoothstep(110.0,260.0,cdist); c=nr<0.001 ? pplTone(c,Nn,V) : mix(pplTone(c,Nn,V),pplFlat(c,Nn,V),nr); } diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (the people draw their own contour: PPL_CONTOUR)
     PPL.mo=inkMat({key:'pplo', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(2), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
@@ -132081,7 +132201,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       crowdView.bind(list,g,hg,nr0,nr1,fr0,fr1);
       for(const [q,mt,nm] of [[fr0,PPL.mf,'-far'],[fr1,PPL.mi,'-far-ink']]){ const w=new T.Mesh(q,mt); w.name='acw-ppl-'+k+nm; add(w); PPL.meshes.push(w); }
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
-      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
+      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(pplNoHair(near[1]), PPL.mi); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
       { const no=new T.Mesh(near[1], PPL.mo); no.name=m.name+'-near-line'; add(no); PPL.meshes.push(no); }   // (the heavy line round them)
       if(!PPL_TOUCH){ const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }   // (a phone or tablet draws every shadow as the drawn-out patch)
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
@@ -132115,7 +132235,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // stays there until a little farther off, so no one flickers at the border).
   const crowdView=(()=>{
     const batches=[],frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(),p={};
-    const NEAR=190, FAR=225, WAY=560, WAY_IN=520;   // (WAY: from there on the thin figure, till they are back within WAY_IN)
+    let NEAR=190, FAR=225, MOST=48, WAY=560, WAY_IN=520;   // (WAY: from there on the thin figure, till they are back within WAY_IN)
+    function reach(near,most,way){ NEAR=near; FAR=near*1.18; MOST=most; WAY=way; WAY_IN=way*0.93; }   // (a phone or tablet: g_pace.js. most: of all the fine figures at once)
     function bind(list,fill,ink,nearFill,nearInk,farFill,farInk){
       const copies=[],source=new T.InstancedBufferGeometry();
       for(const [key,a] of Object.entries(fill.attributes)){
@@ -132153,7 +132274,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(!batches.length)return;
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-      const e=camera.matrixWorld.elements,cx=e[12],cy=e[13],cz=e[14];
+      const e=camera.matrixWorld.elements,cx=e[12],cy=e[13],cz=e[14]; let total=0;
       for(const {list,fill,ink,nearFill,nearInk,farFill,farInk,farIds,copies,ids,nearIds,fine} of batches){
         let n=0,nn=0,nf=0,changed=false,nearChanged=false,farChanged=false;
         for(let i=0;i<list.length;i++){
@@ -132166,9 +132287,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           if(!frustum.intersectsSphere(sphere)){ if(q.tw) townUnseen(q); continue; }
           if(nearFill){
             const d=Math.hypot(p.x-cx,p.y+21*q.sc-cy,p.z-cz);
-            fine[i]=d<(fine[i]===1?FAR:NEAR)&&nn<nearIds.length?1:farFill&&d>(fine[i]===2?WAY_IN:WAY)?2:0;
+            fine[i]=d<(fine[i]===1?FAR:NEAR)&&nn<nearIds.length&&total<MOST?1:farFill&&d>(fine[i]===2?WAY_IN:WAY)?2:0;
             if(fine[i]===2){ if(farIds[nf]!==i){farIds[nf]=i;farChanged=true} nf++; continue; }
-            if(fine[i]){ if(nearIds[nn]!==i){nearIds[nn]=i;nearChanged=true} nn++; continue; }
+            if(fine[i]){ if(nearIds[nn]!==i){nearIds[nn]=i;nearChanged=true} nn++; total++; continue; }
           }
           if(ids[n]!==i){ids[n]=i;changed=true}
           n++;
@@ -132182,7 +132303,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(farFill){ farFill.instanceCount=farInk.instanceCount=nf; upload(copies,'far',farIds,nf,farChanged); }
       }
     }
-    return {bind,tick,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
+    return {bind,tick,reach,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};
   })();
 
   // ---------- THE BIRDS: Tony and Vinny themselves (makeCell), flown on this world's own physics and drawn by their kit ----------
@@ -133735,15 +133856,15 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // what is worn that winter: a quilted coat and a knitted hat; a hood up over a coat; a woman's short quilted coat and a
   // bobble hat, or her long one with a scarf. (The same kinds as the summer's, so all that asks what kind someone is stands.)
   function personPartsWinter(kind, F){ const kid=kind==='nkid', fem=kind==='nleg'||kind==='ntank'||kind==='nsun', hood=kind==='nhood', long=kind==='nsun', ax=fem?4.42:5.04;
-    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});
+    nfNeck(F,fem);
     if(!fem){ F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
       neoTop(F,[[5.0,16.7],[5.34,18.1],[5.12,22.6],[5.16,27.2],[5.42,31],[5.4,32.5],[3.3,33.7],[2.3,34.2]],1,{sz:.8,amp:.02,dip:.08,ln:hood?17:25});
-      neoLimbs(F,false,{leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
+      nfLimbs(F,false,{leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
       if(!kid) F.sph(1,0,26.3,-4.9,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5}); }
     else { F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78});
-      F.lathe([[4.5,19.2],[4.78,20.5],[4.18,23.9],[4.05,26.2],[4.32,28.2],[4.62,31],[4.66,32.5],[2.8,33.6],[1.9,34.1]],0,1,{sx:1,sz:.82,seg:12,ln:long?17:25});
+      nfTrunk(F,[[4.5,19.2],[4.78,20.5],[4.18,23.9],[4.05,26.2],[4.32,28.2],[4.62,31]],1,{f:true,sz:.82,bust:.35,ln:long?17:25});
       if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3]),10,1);
-      neoLimbs(F,true,{leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
+      nfLimbs(F,true,{leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
       if(!long) F.sph(1,3.95,19.5,2.1,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
     if(!Y89()) phoneNow(F, ax);
     if(kid) F.grow(1.3,35.54);
@@ -133756,11 +133877,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function personPartsNow(kind, F){
     if(TODAY() && kind!=='ntrunks' && kind!=='nbikini'){ personPartsWinter(kind, F); return; }
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
-    const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04, T_M={sx:1,sz:.72,seg:10}, T_F={sx:1,sz:.76,seg:10};
-    F.lathe(NEO_NECK,0,0,{sx:1,sz:1.02,ln:20});                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
+    const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04;
+    nfNeck(F,fem);                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
       F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); neoTop(F,NEO_M,1,{belly:.08,ln:12});
-      neoLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
+      nfLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
       F.sph(1,0,26.3,-4.55,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5});                                    // a backpack, for some, and its straps
       for(const s of [-1,1]) F.sph(.42,s*2.75,32.35,.1,0,12,{sz:3.4,sy:.62,opt:6,w:6,h:4}); }
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
@@ -133770,29 +133891,29 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(hood){                                                                                             // the hood, down
         F.sph(2.35,0,33.35,-2.05,0,1,{sx:1.25,sy:.62,sz:.82,w:8,h:5}); }
       else { F.lim(1.72,2.3,34.35,32.95,0,0,0,1,{seg:8}); }                                                       // its collar
-      neoLimbs(F,false,hood?{leg:'long',loose:.85,gather:true,shoe:7,arm:'long',cuff:15}:{leg:'long',loose:.62,crease:true,shoe:7,arm:'long',cuff:15}); }
+      nfLimbs(F,false,hood?{leg:'long',loose:.85,gather:true,shoe:7,arm:'long',cuff:15}:{leg:'long',loose:.62,crease:true,shoe:7,arm:'long',cuff:15}); }
     else if(kind==='ntrunks'){                                                                               // board shorts, bare feet
-      F.lathe(NEO_M_BARE,0,0,{...T_M,ln:22}); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
-      neoLimbs(F,false,{leg:11.6,loose:.7,arm:0}); }
+      nfTrunk(F,NEO_M_BARE,0,{sz:.72,ln:22}); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
+      nfLimbs(F,false,{leg:11.6,loose:.7,arm:0}); }
     else if(kind==='ntank'){                                                                                 // a tank top, short shorts, sneakers
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{...T_F,ln:13}); neoBust(F,1,1,13);
-      neoLimbs(F,true,{leg:16.9,loose:.12,shoe:7,arm:0}); }
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:13});
+      nfLimbs(F,true,{leg:16.9,loose:.12,shoe:7,arm:0}); }
     else if(kind==='nsun'){                                                                                  // a sundress to the knee, sandals
-      F.lathe(NEO_F,0,1,{...T_F,ln:14}); neoBust(F,1,1,14);
-      F.drape(NEO_SKIRT(12.4,5.6),10,1);
-      neoLimbs(F,true,{leg:0,shoe:'sandal',arm:0}); }
+      nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:14});
+      F.drape(NEO_SKIRT(12.4,5.6,true),10,1);
+      nfLimbs(F,true,{leg:0,shoe:'sandal',arm:0}); }
     else if(kind==='nleg'){                                                                                  // a fitted top, leggings to the ankle, sneakers; a bag across the body
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{...T_F,ln:15}); neoBust(F,1,1,15);
-      neoLimbs(F,true,{leg:'long',loose:.04,shoe:7,arm:28.3});
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:15});
+      nfLimbs(F,true,{leg:'long',loose:.04,shoe:7,arm:28.3});
       F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
     else if(kind==='nsenw'){                                                                                 // slacks to the waist, a cardigan over a blouse; beads, for some
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); F.lathe(NEO_F,0,1,{sx:1,sz:.76,seg:12,grow:1.07,ln:18});
+      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:.7,grow:1.06,ln:18});
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
-      neoLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
+      nfLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
     else {                                                                                                   // a bikini, bare feet
-      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); F.lathe(NEO_F,0,0,{...T_F,ln:23});
-      F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); F.lathe(NEO_F,0,1,{y0:28.5,y1:30.9,open:true,sx:1,sz:.76,grow:1.04,seg:10}); neoBust(F,1,1.1);
-      neoLimbs(F,true,{leg:0,arm:0}); }
+      F.lathe(NEO_SEAT_F,0,0,{sx:1,sz:.78}); nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23});
+      F.lathe(NEO_SEAT_F,0,2,{y1:19.9,sx:1,sz:.78,grow:1.03}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
+      nfLimbs(F,true,{leg:0,arm:0}); }
     // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
     if(!bare && !sen && !Y89()) phoneNow(F, ax);
     if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
@@ -133804,7 +133925,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     else if(kind==='nteeh'||kind==='ntrunks') neoHair(F,'short',{lock:9});                              // (a lock at the brow for half of them)
     else if(kind==='nhood'){ neoHair(F,'short',{lock:9}); for(const s of [-1,1]) F.sph(.2,s*2.27,37.0,.5,5,7,{opt:19,nh:1}); }   // earbuds
     else if(kind==='nsen'){ neoHair(F,'thin'); neoCap(F,{opt:6}); }                                          // thin on top; a cap, for some
-    else if(kind==='nsun'){ neoHair(F,'long'); neoSunHat(F); }
+    else if(kind==='nsun'){ neoHair(F,'long'); nfSunHat(F); }
     else if(kind==='nleg') neoHair(F,'tail');                                                                // drawn back to a tail
     else if(kind==='nsenw') neoHair(F,'perm');                                                               // a set and a perm
     else neoHair(F,'long');                                                                                  // long, down her back
@@ -144478,6 +144599,21 @@ C|Does it say where to eat?
   function walkPropPut(P, i, M){ const seen=new Set(); for(const m of [P.B.m,P.B.h,...(P.B.all||[])]) if(m && m.isInstancedMesh && !seen.has(m.instanceMatrix)){ seen.add(m.instanceMatrix); m.setMatrixAt(i,M); m.instanceMatrix.needsUpdate=true; } }
   function buildWalks(){ buildDoors(); walkPropsBuild(); WK.rec=null; WK.on.length=0; }
   const acWalks={ get status(){ const n={}; for(const q of WK.on) n[q.wk.what]=(n[q.wk.what]||0)+1; return {on:WK.on.length, now:n, did:WK.did, doors:(W.doors||[]).length, seats:WK.seat.length, doing:W.stats.doing}; } };
+  // ---------- THE PICTURE'S PACE: how fine the picture is drawn on a phone or tablet, and what gives when it cannot keep up ----------
+  // On a tablet the picture went through a sheet with no smoothing of its own but a blur laid over the finished edges, and a pen
+  // line came out of it ragged (the steward's screenshot, 2026-12-22). Each point of the sheet now has four samples, as on a
+  // computer, on a sheet a little smaller. The engine's own governor belongs to its races and does not run here; this is the
+  // town's. It looks at the time between frames, as they really come; if they come slowly for three seconds together it takes
+  // one step down, and it never steps up again in the same sitting (a picture that keeps changing its mind is worse than either).
+  const PACE={ lv:0, ema:16, slow:0, seen:0, on:typeof isTouch!=='undefined' && isTouch };
+  // [the most points in the sheet; how near one must be to be drawn in the fine figure, and at most how many are; from where on
+  //  the thin one does]
+  const PACE_STEPS=[[2.0e6,140,10,460],[1.5e6,120,7,400],[1.15e6,95,5,330]];
+  function paceSet(){ if(!PACE.on) return; const s=PACE_STEPS[PACE.lv]; LUX.MAXPX=s[0]; crowdView.reach(s[1],s[2],s[3]); }
+  function paceInit(){ if(!PACE.on) return; if(LUX.ok===null && SAFE.level<1 && renderer.capabilities.isWebGL2) LUX.aa='msaa'; paceSet(); }
+  // (now: the clock of the frame, in seconds. A gap of a quarter of a second is a page that was put away, not a slow one)
+  function paceTick(now){ if(!PACE.on) return; const d=(now-PACE.seen)*1000; PACE.seen=now; if(!(d>4) || d>250 || W.t<6) return;
+    PACE.ema+=(d-PACE.ema)*0.05; if(PACE.ema>27){ PACE.slow+=d/1000; if(PACE.slow>3 && PACE.lv<PACE_STEPS.length-1){ PACE.lv++; PACE.slow=-3; paceSet(); } } else PACE.slow=Math.min(0,PACE.slow); }
   // ---------- THE PIGEONS OF THE BOARDS, AND THE TALK OF THE OTHER BIRDS ----------
   // Flocks of ordinary pigeons, by the benches, on the piers and at the feet of the avenues. They walk with their heads held
   // still and then thrown forward, peck at what is there, turn to look, give way to people's feet, and go up in a cloud with a
@@ -146588,7 +146724,7 @@ const acNoise=(()=>{
   function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.therm=W.riders=W.roofBoard=W.dunes=W.coaches=W.crane=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
-    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
+    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
     buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
@@ -146659,7 +146795,7 @@ const acNoise=(()=>{
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
-    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05);
+    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); paceTick(ts);
     { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;

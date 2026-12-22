@@ -99,7 +99,7 @@ assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after c
 const paint=read('e2_paint.js'); assert(read('../../atlantic-city.html').includes(paint.trim()),'Rebuild after changing the painted clothes');
 assert(people.includes('+PPL_LINE+PPL_PAINT') && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
 const bwM=read('../../atlantic-city.html').match(/const bwM=.*$/m)[0];
-const geo=vm.runInNewContext(bwM+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
+const geo=vm.runInNewContext(bwM+'\n'+read('e3_figure.js')+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
 for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){
   const g=geo(kind,hull),count=g.attributes.position.count;
   for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite));

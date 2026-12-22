@@ -209,9 +209,17 @@
     // (the umbrellas' stripes: eight gores round each one's own pole, worked out from the cone's own corner, so they turn with it)
     batch(new T.ConeGeometry(0.5,1,16,1).translate(0,0.5,0), um, {key:'umb', vdecl:'varying vec2 vUL;\n', fdecl:'varying vec2 vUL;\n', vtx:'vUL=bp.xz;',
       frag:`{ float a=atan(vUL.y, vUL.x); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5, fract(a/6.2832*8.0))); }`, dance:true, sq:0.05, danceH:1});
-    batch(bwGeo('cyl'), pole, {key:'pole'});
+    // (a pole's line is as fine as the people's beside it; round one in three a cord is wound, two ways, and crosses itself)
+    batch(new T.CylinderGeometry(0.5,0.5,1,18,1).translate(0,0.5,0), pole, {key:'pole', ink:0.0017, inkW:0.85, vdecl:'varying float vPh;\n', fdecl:'varying float vPh;\n',
+      vtx:'vPh=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);',
+      frag:`{ float nk=acwNear(90.0,260.0)*step(vPh,0.36); if(nk>0.01){ vec3 N=normalize(vSN); float a=atan(N.z,N.x)/6.28318, y=vSW.y*0.085, d=1.0;
+        for(int i=0;i<2;i++){ float s=i==0?1.0:-1.0, u=a*s+y+vPh*7.0; d=min(d, abs(fract(u)-0.5)*5.4); }
+        float w=fwidth(vSW.y)*0.6; diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0x6a4f2c)}, (1.0-smoothstep(0.21,0.21+w,d))*nk); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0xd9b870)}, (1.0-smoothstep(0.12,0.12+w,d))*nk); } }`});
     W.blankets=blankets; W.bchairs=chairs; W.dchairs=dch; W.btents=tents;   // (the blankets are laid out when it is known who sits on them: g_rest.js)
-    W.blanketMat={key:'blanket', ink:false, frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x-vSW.z)/9.0))*0.6); }`};
+    // (a drawn edge as fine as the people's; and close to, the cloth's ribs along its stripes)
+    W.blanketMat={key:'blanket', ink:0.0017, inkW:0.85, inkMax:0.6, frag:`{ float q=(vSW.x-vSW.z)/9.0, f=fract(q), w=fwidth(q); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, (smoothstep(0.5-w,0.5+w,f)-smoothstep(1.0-w,1.0,f))*0.68);
+      float nk=acwNear(80.0,240.0); if(nk>0.01){ float r=q*20.0, wr=fwidth(r); diffuseColor.rgb*=1.0-0.16*nk*(1.0-smoothstep(0.05,0.05+wr*1.4,abs(fract(r)-0.5)))*(1.0-smoothstep(0.25,0.6,wr));
+        vec3 N=normalize(vSN); if(N.y<0.4) diffuseColor.rgb*=mix(vec3(1.0),vec3(0.8,0.76,0.8),nk); } }`};
     batch(bwGeo('box'), tents, {key:'tent', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/9.0))); }`});
     batch(bwGeo('cone'), tentR, {key:'tentr'});
     // the lifeguards' stands: a tall white chair with a red flag; their boat on the sand; lifelines out into the surf

@@ -82,15 +82,19 @@
       vec2 nd=vec2(min(pl,1.0-pl)*L-0.95, (abs(pr-0.5)-0.27)*Wd);
       c=mix(c, vec3(0.05,0.045,0.05), (1.0-smoothstep(0.16,0.3,length(nd)))*0.75*nk); } }`;
 
-  // the sand close to: its grain, bits of shell, and footprints, going this way and that
+  // the sand close to, drawn as a pen draws it on toned paper: the wind's ripples as fine lines that wander, part and close
+  // round a hollow; a fine grain; a few flecks; and footprints, soft ovals going this way and that
   const NEAR_SAND=`{ float nk=acwNear(130.0,380.0);
     if(nk>0.01){
-      c*=1.0+nk*(0.07*(bwH(floor(p*3.0))-0.5));
-      c=mix(c, vec3(0.92,0.88,0.8), step(0.992,bwH(floor(p*1.6)+7.0))*0.5*nk);
+      float n1=bwN(p*0.021+4.0), n2=bwN(p*0.057+vec2(9.0,2.0)), fld=(p.y*0.34+p.x*0.05)*0.16+n1*2.6+n2*0.75, fq=fld*3.2, ff=fwidth(fq);
+      float ln=abs(fract(fq)-0.5), kl=(1.0-smoothstep(0.16,0.45,ff))*smoothstep(0.42,0.70,bwN(p*0.034+17.0))*smoothstep(0.18,0.5,bwN(p*vec2(0.16,0.3)+41.0));   // (they come and go: ripples, not the grain of a board)
+      c=mix(c, c*vec3(0.80,0.73,0.62), (1.0-smoothstep(0.02+ff*0.35,0.03+ff*1.25,ln))*0.62*kl*nk);
+      float gr=bwN(p*5.1)*0.6+bwN(p*2.3+5.0)*0.4; c*=1.0+nk*0.075*(gr-0.5);
+      c=mix(c, c*vec3(0.74,0.68,0.6), smoothstep(0.80,0.86,bwN(p*vec2(2.1,3.4)+31.0))*0.38*nk);
       vec2 cell=floor(p/vec2(11.0,17.0)), f=fract(p/vec2(11.0,17.0))-0.5; float h=bwH(cell+3.3);
       if(h<0.42){ float a=h*40.0, s=sin(a), co=cos(a); vec2 q2=vec2(f.x*11.0, f.y*17.0); q2=vec2(co*q2.x-s*q2.y, s*q2.x+co*q2.y);
         q2.x+=(fract(h*13.0)<0.5?1.6:-1.6);
-        float d=length(q2/vec2(1.3,2.9)); c*=1.0-0.14*nk*(1.0-smoothstep(0.75,1.0,d)); } } }`;
+        float d=length(q2/vec2(1.3,2.9))+0.16*(n2-0.5); c*=mix(vec3(1.0), vec3(0.885,0.855,0.82), nk*(1.0-smoothstep(0.8,0.97,d))); } } }`;
 
   // the sidewalk close to: each slab its own grey, a crack across some; the kerb's stone along the street
   const NEAR_WALK=`{ float nk=acwNear(150.0,450.0);
