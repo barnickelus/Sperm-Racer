@@ -77330,7 +77330,7 @@ function pnNumeral(B,h,x,y,z,s,hex,kind,ry){ const bars=[[[0]],[[-3],[3]],[[-6],
 // everything that stands: three steps of light, a hard glint on metal, a thin edge in its own dark colour when near; and with
 // distance it goes, whole, into the colour of the sky behind it
 function pnObjMat(P,o){ o=o||{};
-  return pnMat(P,{ transparent:!!o.alpha, depthWrite:!o.alpha, side:o.side||T.FrontSide, uniforms:Object.assign({uA:{value:o.alpha||1}}, o.clear?{uAir:{value:0}}:null),
+  return pnMat(P,{ transparent:!!o.alpha, depthWrite:!o.alpha, side:o.side||T.FrontSide, defines:o.near?{NEAR:1}:{}, uniforms:Object.assign({uA:{value:o.alpha||1}}, o.clear?{uAir:{value:0}}:null),
     vertexShader:`attribute vec3 color; attribute float aK; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
       void main(){ mat4 m=modelMatrix;
         #ifdef USE_INSTANCING
@@ -77343,6 +77343,9 @@ function pnObjMat(P,o){ o=o||{};
         gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`uniform float uA; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying float vK;
       void main(){ vec3 n=normalize(vN), q=vW-cameraPosition; float d=length(q); vec3 V=-q/d;
+        #ifdef NEAR
+          if(d<34.0 && (d<17.0 || mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<0.5)) discard;   // (a post or a lamp beside the lens melts, so it never stands between you and the lane)
+        #endif
         vec3 E=normalize(vec3(-vW.x,40.0,-vW.z)), L=normalize(E*0.7+V*0.8+vec3(0.0,0.75,0.0)); float l=dot(n,L);
         vec3 c=vC*mix(vec3(0.70,0.60,0.78),vec3(1.0),0.55*smoothstep(0.02,0.10,l)+0.45*smoothstep(0.50,0.58,l));
         if(vK>0.5 && vK<1.5){ float h=dot(n,normalize(E+V)); c+=vec3(1.0,0.92,0.72)*(0.42*smoothstep(0.86,0.90,h)+0.10*smoothstep(-0.25,-0.32,l)); }
@@ -77379,7 +77382,7 @@ function pnWallGeos(M){
   const c1=new T.Color(), c2=new T.Color(), c3=new T.Color(), RMID=C.R0+C.P*8.5, SR=PN_SEC.length;
   const lay=(st,ring,capA,capB)=>{ if(st.length<2) return;                                     // st: stations {x,z,tx,tz,h,u}
     const mid=st[st.length>>1], a=Math.atan2(mid.z,mid.x), rho=Math.hypot(mid.x,mid.z), k=pnWedge(M,a), H=pnHour(M,k), row=PN_HOURS.indexOf(H), dp=pnRingP(rho>C.R0+C.K*C.P-2?C.K:Math.max(1,ring||1)), B=buf[k+(rho>RMID?NS:0)];
-    pnMix(H.c,PN_IVORY,dp>0.9?0.34:0,c1); { const f=0.80+0.28*dp; c1.r=Math.min(1,c1.r*f); c1.g=Math.min(1,c1.g*f); c1.b=Math.min(1,c1.b*f); } pnDay(dp,'mt',c2); pnMix(H.d,H.c,0.25+0.3*dp,c3);
+    pnMix(H.c,PN_IVORY,dp>0.9?0.34:0,c1); { const f=0.80+0.28*dp; c1.r=Math.min(1,c1.r*f); c1.g=Math.min(1,c1.g*f); c1.b=Math.min(1,c1.b*f); } pnDay(dp,'mt',c2); pnMix(H.l,H.c,0.35,c3); c2.lerp(c3,0.48); pnMix(H.d,H.c,0.25+0.3*dp,c3);
     const rings=[]; const at=(q)=>rings.push(q);
     if(capA){ const q=st[0]; for(let s=5;s>=1;s--){ const b=s/5*Math.PI/2; at({q,ca:Math.cos(b),sa:-Math.sin(b)}); } }
     for(const q of st) at({q,ca:1,sa:0});
@@ -77390,7 +77393,7 @@ function pnWallGeos(M){
         B.p.push(q.x+nx*al*r.ca+q.tx*ab, y0+S[e*2+1]*C.H, q.z+nz*al*r.ca+q.tz*ab);
         B.n.push(nx*sg*r.ca+q.tx*Math.abs(sg)*r.sa, S[5], nz*sg*r.ca+q.tz*Math.abs(sg)*r.sa);
         const c=S[6]===1?c1:S[6]===0?c3:c2; B.c.push(c.r,c.g,c.b); B.w.push(q.u+al*r.sa*0.5,S[7+e],S[6],row); } }
-    const W=SR*2; for(let i=0;i<rings.length-1;i++) for(let j=0;j<SR;j++){ const a0=v0+i*W+j*2, b0=a0+W; B.i.push(a0,a0+1,b0, b0,a0+1,b0+1); } };
+    const W=SR*2; for(let i=0;i<rings.length-1;i++) for(let j=0;j<SR;j++){ const a0=v0+i*W+j*2, b0=a0+W; B.i.push(a0,b0,a0+1, b0,b0+1,a0+1); } };
   for(const w of M.walls){ if(w.t===2) continue; const full=w.t===0 && w.a1-w.a0>=MZ_TAU-1e-6;
     const L=w.t===0?(w.a1-w.a0)*w.R:Math.hypot(w.x1-w.x0,w.z1-w.z0), step=w.t===0?Math.max(3,Math.min(17,Math.sqrt(8*w.R*0.035))):17, ss=[];
     { const n=Math.max(w.t===0?2:1,Math.ceil(L/step)); for(let i=0;i<=n;i++) ss.push(L*i/n); }
@@ -77411,11 +77414,11 @@ function pnWallMat(P){ return pnMat(P,{ uniforms:{uPat:{value:pnPatTex()}},
       gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader:`uniform sampler2D uPat; varying vec3 vC; varying vec4 vP; varying vec4 vF; varying vec3 vL;
     void main(){ float d=vL.z, near=1.0-smoothstep(120.0,420.0,d), lit=smoothstep(-0.12,-0.02,vL.x)*0.20+smoothstep(0.42,0.52,vL.x)*0.20; vec3 c;
-      if(vP.z>2.5){ c=vC*(0.88+0.12*lit); float t=abs(fract(vP.x/5.2)-0.5)*5.2; c*=1.0-0.34*(1.0-smoothstep(0.30,0.55,t))*(1.0-smoothstep(70.0,210.0,d)); c+=vec3(1.0,0.86,0.60)*0.34*vL.y; }
-      else if(vP.z>1.5) c=vC*(0.52+lit);
-      else if(vP.z>0.5){ float m=texture2D(uPat,vec2(vP.x/20.8,1.0-(vP.w+0.90-vP.y*0.80)/8.0)).r*2.0-1.0; vec3 k=vC*(0.66+0.9*lit);
+      if(vP.z>2.5){ c=vC*(0.98+0.10*lit)*(1.0+0.20*(1.0-step(0.9,vP.y))); float t=abs(fract(vP.x/5.2)-0.5)*5.2; c*=1.0-0.22*(1.0-smoothstep(0.22,0.42,t))*(1.0-smoothstep(60.0,190.0,d)); c+=vec3(1.0,0.86,0.60)*0.22*vL.y; }
+      else if(vP.z>1.5) c=vC*(0.68+0.8*lit);
+      else if(vP.z>0.5){ float m=texture2D(uPat,vec2(vP.x/20.8,1.0-(vP.w+0.90-vP.y*0.80)/8.0)).r*2.0-1.0; vec3 k=vC*(0.90+0.62*lit);
         c=k+near*(max(m,0.0)*(k*0.35+vec3(0.13))+min(m,0.0)*k*0.62); c*=(0.60+0.40*smoothstep(0.0,0.30,vP.y))*(1.0-0.45*near*smoothstep(0.84,0.96,vP.y)); }
-      else c=vC*(0.62+0.7*lit)*(0.55+0.45*vP.y);
+      else c=vC*(0.80+0.7*lit)*(0.55+0.45*vP.y);
       gl_FragColor=vec4(mix(c,vF.xyz,vF.w),1.0); }` }); }
 /* — THE DIAL: one picture of the whole floor (the hours ring by ring, the shade of every wall, the light at the gates and on
      the plaza), and over it, sharp, the minute track, the sills and the hand — */
@@ -77525,12 +77528,12 @@ function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{v
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(v,3)); P.stars=new T.Points(g,new T.PointsMaterial({map:TEX_GLOW,color:0xc8d4ff,size:7,sizeAttenuation:false,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false})); P.stars.name='pnStars'; P.stars.frustumCulled=false; P.stars.renderOrder=6.2; skyDome.add(P.stars); }
   const floor=nm(new T.Mesh(mzFloorGeo(M),pnFloorMat(P,M)),'pnDial'); floor.renderOrder=5;
   const wm=pnWallMat(P); for(const g of pnWallGeos(M)) nm(new T.Mesh(g,wm),'pnWall');
-  const om=pnObjMat(P);
+  const om=pnObjMat(P), nr=pnObjMat(P,{near:true});
   // the case: a brass ring round the whole dial, each sixth in its own enamel, and the hour standing on it behind every gate
   { const B=pnBench(), R=M.ext+34; B.add(new T.LatheGeometry([[R-4,-4],[R,2],[R,17]].map(q=>new T.Vector2(q[0],q[1])),96),(x,y,z)=>pnHour(M,pnWedge(M,Math.atan2(z,x))).d,0); B.add(new T.LatheGeometry([[R,17],[R-3,19],[R-3,23],[R+4,25],[R+14,25]].map(q=>new T.Vector2(q[0],q[1])),96),PN_BRASS,1);
     for(let k=0;k<6;k++){ const A=M.antes[k], h=PN_HOURS.indexOf(pnHour(M,k)); pnNumeral(B,h,A.ux*(R+6),58,A.uz*(R+6),3.6,PN_HOURS[h].l,0,Math.atan2(-A.ux,-A.uz)); }
     const m=nm(new T.Mesh(B.geo(),pnObjMat(P,{side:T.DoubleSide})),'pnCase'); m.frustumCulled=false; }
-  { const B=pnBench(); for(let k=0;k<6;k++) pnArch(B,M,k); nm(new T.Mesh(B.geo(),om),'pnGates'); }
+  { const B=pnBench(); for(let k=0;k<6;k++) pnArch(B,M,k); nm(new T.Mesh(B.geo(),nr),'pnGates'); }
   // the six timekeepers, on their columns
   { const sp=pnSpot(M), da=sp.a-M.antes[0].th, y0=mzFloorY(sp.r), B=pnBench(); P.keep=[];
     for(let k=0;k<6;k++){ const H=pnHour(M,k), a=M.antes[k].th+da, x=Math.cos(a)*sp.r, z=Math.sin(a)*sp.r;
@@ -77541,12 +77544,12 @@ function pnBuild(M){ const C=M.C, t0=performance.now(), P={U:{uT:M.U.uT, uZen:{v
       if(o.glass){ o.sA=new T.Mesh(o.sand.geo(),om); o.sB=new T.Mesh(o.heap.geo(),om); o.sC=new T.Mesh(o.fall.geo(),om); o.sB.position.y=-34.6; o.move.add(o.sA,o.sB,o.sC); const gm=new T.Mesh(o.glass.geo(),pnObjMat(P,{alpha:0.42})); gm.renderOrder=7; o.move.add(gm); }
       at.add(o.move); if(o.glow){ const s=glowSprite(o.glow,70); s.material.opacity=0.30; s.material.fog=false; s.position.set(0,72,0); at.add(s); o.halo=s; }
       P.keep.push(o); }
-    nm(new T.Mesh(B.geo(),om),'pnColumns'); }
+    nm(new T.Mesh(B.geo(),nr),'pnColumns'); }
   // the lamps at the gates, where the kit's lanterns stand
   { const G=pnStoneGeos(), by=G.map(()=>[]); M.gates.forEach(q=>{ if(q.kind==='rim') return; const p=pnRingP(q.ring||1), s=q.kind==='egg'?3:p<0.25?0:p<0.5?1:p<0.78?2:3; q.shape=s; const y=mzFloorY(q.r+2);
       for(const sd of [-1,1]){ const a=q.th+sd*q.hg; let x=q.r*Math.cos(a), z=q.r*Math.sin(a), on=false; const tx=x+Math.sin(a)*sd*C.T/2, tz=z-Math.cos(a)*sd*C.T/2; for(const b of M.noses) if(Math.hypot(b.x+b.ux*b.r-tx,b.z+b.uz*b.r-tz)<1.5){ x=b.x; z=b.z; on=true; break; }
         if(!on && mzNear(M,x,z)>-C.T/2*0.8) continue; by[s].push({x,z,y:Math.max(y,mzFloorY(q.r-2))+C.H-0.1,r:a}); } });
-    by.forEach((L,s)=>{ if(!L.length) return; const im=mzInst(G[s],om,L,(q,d,c)=>{ d.position.set(q.x,q.y,q.z); d.rotation.set(0,-q.r,0); d.scale.setScalar(s===3?1.15:1); const h=PN_STONE[s][0]; c.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255); }); im.frustumCulled=false; nm(im,'pnLamps'); }); }
+    by.forEach((L,s)=>{ if(!L.length) return; const im=mzInst(G[s],nr,L,(q,d,c)=>{ d.position.set(q.x,q.y,q.z); d.rotation.set(0,-q.r,0); d.scale.setScalar(s===3?1.15:1); const h=PN_STONE[s][0]; c.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255); }); im.frustumCulled=false; nm(im,'pnLamps'); }); }
   // the small dials in the dead ends
   { const pg=new T.CircleGeometry(1,40); pg.rotateX(-Math.PI/2); P.sub=pnSubMat(P); const im=mzInst(pg,P.sub,M.loops,(L,d,c)=>{ d.position.set(L.x,mzFloorY(Math.hypot(L.x,L.z))+0.07,L.z); d.rotation.set(0,-Math.atan2(L.fz,L.fx),0); d.scale.set(C.P/2-3,1,C.P/2-3); const h=pnHour(M,pnWedge(M,Math.atan2(L.z,L.x))).d; c.setRGB((h>>16&255)/255,(h>>8&255)/255,(h&255)/255); }); im.frustumCulled=false; im.renderOrder=6.5; nm(im,'pnSubdials'); }
   // the turn pads' kerbs, the 3-2-1 bars and the boost pads: the kit's own, in its own places
