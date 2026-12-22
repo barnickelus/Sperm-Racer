@@ -510,6 +510,31 @@ thing looks is the game's own drawing, since no picture was copied. Every name a
 Left for later: the tram's warning sound and stop calls (TRN-033, TRN-061: what today's trams play is not confirmed).
 The traffic towers that stood on this list are built now: "The corners of the avenues", below.
 
+## Real days: the date, the weather and the surf (measured where it was measured)
+
+A day in the game is a day that was. The steward found the state archive's climate page
+(https://www.njarchive.org/collections/climate); the archive has nothing there to download and no record of the surf, so the
+numbers were fetched from the government's own files, which are free for anyone to use. `make_almanac.py` turns them into
+`g_almanacdata.js` and says how.
+
+| Year in the game | Days | High, low and rain | Sky and wind by the hour | The surf |
+| --- | --- | --- | --- | --- |
+| 1927 | July 1 to August 31 | measured at Atlantic City | **worked out** from the day's three numbers | **borrowed**, see below |
+| 1929 | October 29 to November 4 | measured at Atlantic City | **worked out** | **borrowed** |
+| 1989 | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Delaware Bay |
+| Today (2026) | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Barnegat |
+
+- **Sources.** NOAA's daily record for Atlantic City (station USW00013724, kept since 1873); the airport's hourly reports
+  (NOAA for 1989, Iowa State University's copy for 2026); NOAA's buoys 44009 and 44091; NOAA's list of hurricanes, HURDAT2.
+- **Nobody measured the waves in 1927 and 1929.** The sea of those years is that of the same days in 1989. For the great
+  hurricane that passed about 180 miles out on August 24, 1927 [STR-084] it is what the buoy measured when a like storm went
+  by in August 2025. The height at the beach is worked out from the height at the buoy by a standard formula.
+- **Days worth waiting for.** August 24, 1927, a heavy surf under a fair sky; August 26, 1927, 2.43 inches of rain; October
+  29 to 31, 1929, dry and cold on the day of the crash, then two days with rain, the second of them warm; August 11, 1989, rain from
+  morning to night; July 3 and 4, 2026, close to a hundred degrees [STR-070].
+- **Invented:** what people say of the weather and the surf; that anyone on the boards in August 1927 knew of the hurricane
+  (no report of it from Atlantic City itself was found); the swimmers' choice of days; the lifeguards' red flag.
+
 ## The town's own life: plans, news and memory (some history, mostly invented)
 
 The people now do three things whether or not a bird is near. The workings are in `g_town.js` and every word is written by
@@ -526,7 +551,7 @@ year, and the lifeguards' hours in the older years (nine to six).
 
 ### News that travels (the straight tellings from the records; the rest invented)
 
-Each year has one day of news. A piece breaks at its hour, in the way news reached people that year (newsboys and the
+Each day has its news. A piece breaks at its hour, in the way news reached people that year (newsboys and the
 morning paper, a wireless loud-speaker, a television in a bar, a telephone in every pocket, or simply something that
 happened at one spot on the boards), and then goes along the boards from person to person. Each telling loses a little
 sureness. Every piece is written in three tellings:
@@ -536,30 +561,47 @@ sureness. Every piece is written in three tellings:
 - **bent**, what it has become after too many mouths. **The bent tellings are the game's inventions and are never true.**
   So are the remarks people make about a piece of news, and the hour at which each piece breaks, unless noted.
 
-The news of each year, and where it came from:
+**On its own day.** The game's days are real ones (see "Real days"), so a piece of news that has a date is heard on that
+date, or for the few days it stayed news, and on no other. What has no date goes round, some of it each day.
+`g_town_lines.js` gives every piece its days and its record numbers. The news of each year, and where it came from:
 
-- **1927:** the mayor names censors for the Boardwalk amusements [FUN-007]; the pageant's dates, its parades and a film
-  test for the contestants [FUN-006, TOP-008, TOP-064]; the real-estate men on the building slump that did not come
-  [TOP-012, TOP-013]; the police close the electric "flash" games on the boards [FUN-001]; the pier's fish haul, at noon
-  and at four as the guide gives it [FUN-029]; a local lawyer's speedboat entered for a national race [TOP-015]; what a
-  night club charged for ginger ale [FUN-002, FUN-003].
-- **1929:** Monday's fall of thirty-eight points and Tuesday's sixteen million shares [TOP-019]; the ticker running hours
-  late [TOP-018]; the bankers' meeting (in the game since the 1929 round, see above); the women ruined at the brokers'
-  boards [TOP-016]; closing prices on the wireless at five [TOP-068]; and the show-business paper's headline, "Wall St.
-  Lays an Egg" [TOP-067].
-- **1989:** fewer beach closings than the year before [TOP-050, TOP-051]; the arrest of the mayor and thirteen others
-  [TOP-021, TOP-037, TOP-046]; the first casino refused a licence [TOP-020, FUN-046]; the cost of the great new casino
-  going up [TOP-035]; Pete Rose put out of baseball [TOP-057]; the song at number one [TOP-056]; and Mike Tyson's
-  heavyweight title fight, stopped in ninety-three seconds [TOP-048, FUN-060, FUN-065].
-- **Today:** the minimum wage [TOP-033]; online gambling out-earning the casino floors [TOP-024, TOP-025]; the bill on
-  smoking in casinos [TOP-070]; the pageant gone to Florida [TOP-062]; the airshow back over the beach [TOP-071,
-  FUN-079]; the beach's closing hour [TOP-028, FUN-076]; and, only on a day of rain, the city's flood warning to move
-  cars to high ground [TOP-032].
+- **1927, on their days:** the police close the electric "flash" games [FUN-001]; the flier's life told by his mother
+  [TOP-014]; a dance band of girls at the pier [FUN-005]; Isham Jones's orchestra [FUN-004]; Dempsey's knockout of Sharkey
+  on July 21 and the million at the gate [TOP-132]; a local lawyer's speedboat [TOP-015]; Sousa's band [TRN-071, TOP-129];
+  the building slump that did not come [TOP-012, TOP-013]; the mayor's censors, and their report that custard, dancing and
+  auctions might stay [FUN-007, FUN-008]; "Wings" at two dollars a seat [TOP-077]; the choosing of Miss Atlantic City
+  [FUN-009]; the pageant and the price of its seats [FUN-006, TOP-008, TOP-009, TOP-064]; a hotel with its own broadcasting
+  station [TOP-010]; the hurricane out at sea [STR-084].
+- **1927, any day:** the fish haul at noon and at four [FUN-029]; what a night club charged [FUN-002, FUN-003]; the city's
+  daylight time [STR-058]; the new hall's foundation [TOP-012]; the jitney's dime [CEN-010, TRN-011]; Ventnor's pier
+  [FUN-016]; the crowds and the hotels, after a sales booklet [CEN-002, CEN-012]; the flying field's new name [TRN-025]; the
+  hospital in a tent on the beach [STR-013].
+- **1929, on their days:** Monday's fall and Tuesday's sixteen million shares [TOP-019]; the ticker running late [TOP-018];
+  the bankers' meeting (in the game since the 1929 round, see above); the women ruined at the brokers' boards [TOP-016];
+  closing prices on the wireless at five [TOP-068]; "Wall St. Lays an Egg" [TOP-067]; the market up twelve per cent on
+  October 30 [TOP-149]; "plain gambling" [TOP-017]; the Exchange shut on November 1 and 2 and open again on the 4th
+  [TOP-150]; two new plays trying out [FUN-021]; a talking picture in colour [FUN-020, TOP-136]; the new electric fountain
+  [FUN-019, STR-006]; longer skirts [CLO-030, CLO-027]; the World Series told over again [TOP-130, TOP-131]; and a
+  restaurant for four thousand that somebody still meant to build [FUN-023].
+- **1989, on their days:** the number-one song of each week [TOP-056]; the first casino refused a licence [TOP-020,
+  FUN-046]; the governor's race [TOP-022]; the price of gas [CEN-058]; the trains running again [TRN-037, TRN-038]; Mike
+  Tyson's fight on July 21, the days before and the morning after [TOP-048, FUN-060, FUN-065]; the arrest of the mayor and
+  thirteen others on July 27, and what came out of it [TOP-021, TOP-037, TOP-038, TOP-046]; the concerts under the stars
+  [FUN-054]; Pete Rose put out of baseball on August 24 [TOP-057].
+- **1989, any day:** fewer beach closings [TOP-050, TOP-051]; the cost of the great new casino [TOP-035]; the bus that gives
+  the fare back in coins [FUN-047]; slot players' black fingers [FUN-051]; sharks in jars [FUN-048]; thirteen hundred buses
+  a day [FUN-056]; the casino gone dark since May [CEN-030]; the minimum wage and the casinos' jobs [CEN-057, CEN-026]; the
+  afternoon shows [FUN-063, FUN-064]; the great organ nobody played [TRN-052].
+- **Today, on their days:** the heat of the Fourth [STR-070]; the airshow [TOP-071, FUN-079]; the pageant gone to Florida
+  [TOP-062].
+- **Today, any day:** the minimum wage [TOP-033]; online gambling [TOP-024, TOP-025]; smoking in casinos [TOP-070]; the
+  beach's closing hour [TOP-028, FUN-076]; the boards being rebuilt [STR-050]; free organ concerts at noon [FUN-073]; the
+  Boardwalk's little fire engine [TRN-067]; the state and the city's money [TOP-026]; the wind farm that is not coming
+  [TOP-072]; and, only on a day of rain, the flood warning to move cars to high ground [TOP-032].
 
-**Squeezed into one day.** These things did not all happen on one day. The 1929 day is the Tuesday of the crash, with
-Monday's fall in the morning paper; the late ticker was the Thursday before, and the famous headline was printed the
-day after. The 1989 news ran from late July to late August of that year, and the 1927 news through that summer. The
-game puts each year's into one day so that there is something new to hear at every hour.
+**The day is sometimes a guess.** Where a record gives only a month or a season (the trains, the price of gas, Sousa's
+weeks, the governor's race), the days are the game's choice within it. The late ticker was really the Thursday before the
+Tuesday it is told on.
 
 **Not named.** The mayors, the developer, the racketeers and the casinos are not named in the game ("the mayor", "that New
 York developer", "the big new one"). The title fight was at Convention Hall, which the game does not draw in 1989; the
@@ -668,6 +710,43 @@ through a shop door. What comes from a record names it; the rest is the game's o
   hats on stands, dresses on forms, and about one bay in four is a door. Seashells were a souvenir trade (FUN-033, from a
   1939 guide, held at low); which shop shows what is invented.
 - **A bell buoy (all four years).** Off the inlet, rocking, with a bell. Invented: no record of one there was looked for.
+
+## The shore's own things (some history, the drawing invented)
+
+Seven things from the records that can be read from the air (`d5_shore.js`). Every name, picture and word on them is the
+game's own.
+
+- **The thermometer on the roof (1927 and 1929).** A tooth-powder firm put up an electric thermometer fifty feet high on a
+  Boardwalk roof in 1922 [BRD-002]; that it was still there in 1927 is likely, not certain. The game's is about that size, and
+  shows the heat of the real day, hour by hour (see "Real days"). **Invented:** the brand, the lettering, which roof.
+- **The painted board on the roof (1929).** A photograph of July 1929 shows a wide board for a headache powder in a lattice
+  frame, with a walk along its foot and a round price at each end [BRD-006]; boards were pasted up from standard sheets
+  [BRD-004]. **Invented:** the heron with the ice bag, the powder, the words.
+- **Riders and a pony cart (late October 1929).** Horses were barred from the beach from June to September [STR-074]; the hard
+  wet sand was where people rode out of season [STR-075], and pony carts were driven there [STR-076]. That anyone rode in that
+  week is a fair guess, not a record. The lifeguards' ropes are taken in by then (invented).
+- **The double-decked coach (1927).** A photograph of about 1925 shows a parlor coach with an upper deck and ATLANTIC CITY on its
+  roof, on the run from Washington [TRN-022]. That one stood in the town in 1927 is inferred. **Invented:** its colours and streets.
+- **The lamps along the rail (1989).** Tall plain grey steel with a long curved arm, as a picture of 1985 shows them; the older
+  globes stay by the doors, as they did there [STR-026].
+- **The crane (1989).** The largest casino was in its last year of building that summer [ARC-020]. **Invented:** the crane, and
+  the game's own building it stands behind.
+- **Dunes, fences, crossings and mats (today).** The government's plan for the island gives the beach a line of dunes with
+  grass, slatted fence and walkways over them [STR-083, MAP-066], and mats are laid at some entries for wheels [STR-082]. The
+  records do not say which stretches have them, nor the mats' colour: the game puts the dunes at the two quiet ends. The
+  game's beach is narrower than the real one, so its dunes are lower and thinner too.
+
+### The rolling chairs, by year (`d6_chairs.js`)
+
+- **1927 and 1929:** a boxy chair for two with a rounded front under a flat cloth roof on four slim posts, a man behind
+  [TRN-021, STR-020]. The colours of the wicker, cushion and cloth are the game's.
+- **1989:** white wicker, navy and white plaid cushions, a dark brown roof with a white fringe, a small dark red plaque, and a pusher
+  in a white shirt and dark trousers [TRN-047, BRD-050]; these come from a picture of 1985. The plaque's words are left off, and
+  so are his braces and red bow tie. **Invented:** a card of fares in front in that year.
+- **Today:** white wicker, a red seat, a red and white striped roof on black poles [TRN-069]; a card of fares in front, black and
+  red on white [STR-035, TRN-028]; the pusher in a red polo shirt and khaki, or a plain navy jacket [TRN-069, TRN-029].
+- The city's rule is 50 inches wide at the seat, 60 long and 78 high at most [TRN-026]. The game's is about that wide and long, and
+  some six inches higher, so that hats clear the roof. **Invented:** the wheels, their size and their spokes.
 
 ## Noises of the place (invented)
 

@@ -64,7 +64,7 @@
     const B=me(), first=!H.tr.bought; H.tr.bought=(H.tr.bought|0)+1;
     if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap today. In 1927 nobody has seen one. Take it down the pipe to the Don’s fence, on the Hotel Pelican’s terrace.');
     else toast(cap1(m.name)+', in the sack', m.what);
-    setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, B.gull ? anyOf(['Fifteen bucks here. In 1927? A fortune.','Vin, this thing would knock ’em dead in ’27.']) : anyOf(['Buy low in the future, sell high in the past.','Tony. I love a pawn shop.']), 2.6); }, 2400);
+    setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'buy'), 2.6); }, 2400);
     pawnDraw(); }
   function pawnStockHtml(key){ const H=W.haul||{}, L=stockToday(), full=(H.sack||[]).length>=sackCap(), c=H.centsNow|0;
     let h='<h4>Odds and ends, for sale</h4>';
@@ -73,23 +73,7 @@
     return h; }
 
   // ---------- 1927 and 1929: Augie Gazza, the Don's fence ----------
-  // A magpie (they collect shiny things) in a jeweller's loupe, on an open steamer trunk at the far end of the Don's terrace.
-  function makeMagpie(){
-    const root=new T.Group(), body=pivot(root,0,0,0), BK=0x16161c, WH=0xf2f0ea, SH=0x1c2a48;
-    body.add(mobSolid([ pt(SPH(14,10), bwM(0,11,0, 5.4,5.4,8.2), BK), pt(SPH(12,8), bwM(0,9.6,1.6, 4.6,4.4,6), WH),
-      pt(SPH(), bwM(-5,13,-1.5, 1.7,2.8,5), WH), pt(SPH(), bwM(5,13,-1.5, 1.7,2.8,5), WH),
-      pt(SPH(), bwM(-5.3,12.4,-3.5, 2,4,8.5), SH), pt(SPH(), bwM(5.3,12.4,-3.5, 2,4,8.5), SH),
-      pt(BOX(3.4,0.8,17), bwM(0,10,-16, 1,1,1, 0.32,0,0), 0x1f4a52), pt(BOX(2.6,0.9,5), bwM(0,7.6,-23.5, 1,1,1, 0.32,0,0), 0x2a6a62),
-      pt(CYL(0.55,0.55,4.4,6), bwM(-1.7,2.6,0.6,1), 0x141016), pt(CYL(0.55,0.55,4.4,6), bwM(1.7,2.6,0.6,1), 0x141016),
-      pt(BOX(2.4,0.5,3.4), bwM(-1.7,0.4,1.6,1), 0x141016), pt(BOX(2.4,0.5,3.4), bwM(1.7,0.4,1.6,1), 0x141016),
-      pt(BOX(5.6,0.5,0.5), bwM(0,10.4,7.2, 1,1,1, 0,0,0.3), 0xe8b93a), pt(SPH(8,6), bwM(2.6,9.6,7.1, 0.9,0.9,0.5), 0xe8b93a) ]));
-    const head=pivot(body, 0,17,4.2);
-    head.add(mobSolid([ pt(SPH(12,10), bwM(0,1.5,0.8, 3.2,3.2,3.6), BK), pt(new T.ConeGeometry(1.1,4.6,8), bwM(0,1.1,5.4, 1,1,1, Math.PI/2,0,0), 0x141016),
-      pt(SPH(8,6), bwM(-1.9,2.3,2.6, 0.75,0.75,0.75), 0x2a1c14), pt(SPH(6,4), bwM(-2.1,2.4,2.9, 0.4,0.4,0.4), 0xfaf6e8),
-      pt(CYL(1.25,1.25,1.8,12), bwM(2.0,2.3,3.2, 1,1,1, Math.PI/2,0,0.35), 0xc89030), pt(CYL(1.0,1.0,1.9,12), bwM(2.0,2.3,3.25, 1,1,1, Math.PI/2,0,0.35), 0xbfe0f0) ]));
-    root.scale.setScalar(0.62);
-    return {root, body, head};
-  }
+  // A magpie (they collect shiny things) in a jeweller's loupe, on an open steamer trunk at the far end of the Don's terrace (his shape: g3a_flock.js).
   function makeTrunk(){ return mobSolid([ pt(BOX(26,12,15), bwM(0,6,0,1), 0x7a4a26), pt(BOX(26.6,1.4,15.6), bwM(0,6,0,1), 0x3a2a1c), pt(BOX(26.6,1.2,15.6), bwM(0,11.6,0,1), 0xc89030),
     pt(BOX(1.4,12.4,1.4), bwM(-12.8,6,7.4,1), 0xc89030), pt(BOX(1.4,12.4,1.4), bwM(12.8,6,7.4,1), 0xc89030), pt(BOX(4,3,1), bwM(0,9,7.8,1), 0xc89030),
     pt(BOX(26,15,1.6), bwM(0,19,-8.4, 1,1,1, -0.28,0,0), 0x6a4022), pt(BOX(22,11,0.6), bwM(0,19,-7.5, 1,1,1, -0.28,0,0), 0x7a1a2a),
@@ -99,7 +83,7 @@
   function augieAt(){ const A=W.don && W.don.augie; return A ? [A.x, A.y+30, A.z] : [0,0,0]; }
   function buildAugie(){ const D=W.don; if(!D) return; const x=D.x-104, z=-100, y=groundAt(x,z);
     const tr=makeTrunk(); tr.position.set(x,y,z); tr.rotation.y=0.25; D.root.add(tr);
-    const M=makeMagpie(); M.root.position.set(x+4, y+12, z+3); M.root.rotation.y=0.35; D.root.add(M.root);
+    const M=makeMagpie(); M.root.position.set(x+4, y+12.2, z+3); M.root.rotation.y=0.35; D.root.add(M.root);
     D.augie={x, y, z, M, trunk:tr}; mobAt.augie=augieAt; }
   // what the fence offers for each thing in the sack, in cents, before the family's cut
   function fenceOffers(){ const H=W.haul, t=trS(), L=[], seen={}; const mood=AUG.mood||{f:1};
@@ -129,7 +113,7 @@
     if(raid){ t.lowUntil=t.clk+TRD.LOW; raidNow(); }
     else talk([['augie', anyOf(['Pleasure. Big bills, the way the Don likes ’em.','Count it. Go on, I don’t mind.','Nice doing business. Tell nobody.'])],
       ...(cut ? [['don', anyOf(['And the family’s piece. Grazie.','The family thanks you.','Nicky. The envelope.'])]] : []),
-      ['me', ()=>me().gull ? anyOf(['Fifteen bucks in, a fortune out.','Vin, we’re rich in two centuries.']) : anyOf(['The future’s junk is the past’s treasure.','Tony. I love this business.'])]]);
+      ['me', ()=>bl('pawn2')]]);
     toast(first ? '★ Sold, to the Don’s fence' : 'Sold, to Augie Gazza', money(net)+' in big old bills'+(cut ? ', after the family’s cut of '+money(cut) : '')+'.'+(raid ? ' Then the whistles: a raid! Half of it lost in the scramble.' : ''));
     if(!raid && t.heat>=TRD.SNOOP && t.heat-heat<TRD.SNOOP) setTimeout(()=>{ if(W.on && !NOW()) toast('Heat','People are talking. A revenue man is asking questions on the boards below the Pelican.'); }, 5200);
     if(first && t.riv===0){ t.riv=1; t.rivT=t.clk; }   // (and somebody at the Inlet hears about it: the rivals)
@@ -185,40 +169,7 @@
   // on their own (the skuas come after what they carry), under the family's protection (a bigger cut, no skuas), or with a
   // crew of their own (pigeons, hired by the day, who carry and fight; the Don takes that as he takes it, by his nature).
   const SKB={ name:'Captain Scuff', short:'the Captain', x:6420, z:236 };
-  function makeSkua(boss){
-    const root=new T.Group(), body=pivot(root,0,0,0), BR=0x5a4636, DK=0x3e3026;
-    body.add(mobSolid([ pt(SPH(14,10), bwM(0,12,0, 6,6,10), BR), pt(SPH(12,8), bwM(0,10.5,2, 5,5,6.5), 0x7a6250),
-      pt(BOX(6,1,8), bwM(0,10,-11, 1,1,1, 0.2,0,0), DK), pt(CYL(2.6,3,2.6,10), bwM(0,16.6,3.6, 1,1,1, 0.3,0,0), 0xb8302a), pt(BOX(1.6,4,0.6), bwM(1.6,14.4,6.4, 1,1,1, 0.3,0,0.3), 0xb8302a),
-      pt(CYL(0.7,0.7,4,6), bwM(-2,2.6,0.5,1), 0x2a2420), pt(CYL(0.7,0.7,4,6), bwM(2,2.6,0.5,1), 0x2a2420), pt(BOX(3,0.5,4), bwM(-2,0.5,1.5,1), 0x2a2420), pt(BOX(3,0.5,4), bwM(2,0.5,1.5,1), 0x2a2420) ]));
-    const head=pivot(body, 0,19,5);
-    const hp=[ pt(SPH(12,10), bwM(0,1.4,0.8, 3.4,3.3,3.8), DK), pt(CYL(0.9,1.3,4.4,8), bwM(0,0.6,5.2, 1,1,1, Math.PI/2,0,0), 0x2a2420), pt(SPH(8,6), bwM(0,-0.2,7.3, 0.9,1.1,0.9), 0x2a2420),
-      pt(SPH(8,6), bwM(-2.2,2.2,2.4, 0.8,0.8,0.8), 0xd8c070), pt(SPH(8,6), bwM(2.2,2.2,2.4, 0.8,0.8,0.8), 0xd8c070), pt(SPH(6,4), bwM(-2.5,2.2,2.8, 0.4,0.4,0.4), 0x141016), pt(SPH(6,4), bwM(2.5,2.2,2.8, 0.4,0.4,0.4), 0x141016),
-      pt(BOX(3,0.5,1), bwM(-1.6,3.4,2.8, 1,1,1, 0,0,-0.35), 0x141016), pt(BOX(3,0.5,1), bwM(1.6,3.4,2.8, 1,1,1, 0,0,0.35), 0x141016) ];
-    if(boss) hp.push(pt(CYL(3.6,3.6,2.6,14), bwM(0,5,0.4,1), 0x1c2240), pt(CYL(3.7,3.7,0.6,14), bwM(0,6.4,0.4,1), 0xf2f0ea), pt(BOX(5,0.5,3), bwM(0,3.9,3.8, 1,1,1, 0.2,0,0), 0x141016), pt(CYL(0.25,0.25,4,4), bwM(1.4,-0.4,6.8, 1,1,1, 1.3,0.4,0), 0xe8d8b0));
-    else hp.push(pt(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), bwM(0,3.6,0.6, 3.5,1.4,3.9), 0x3a3440), pt(BOX(4.4,0.45,2.6), bwM(0,3.8,4.2, 1,1,1, 0.12,0,0), 0x2a2834));
-    head.add(mobSolid(hp));
-    const fold=[-1,1].map(s=>{ const p=pivot(body, s*5.8,14,-1); p.add(mobSolid([ pt(SPH(10,8), bwM(0,-1.5,-3, 2.2,4.8,10), BR), pt(BOX(2.4,0.9,4), bwM(s*0.4,-2.6,-9, 1,1,1, 0,0,0), 0xf2f0ea) ])); return p; });
-    const spread=[-1,1].map(s=>{ const p=pivot(body, s*5,14.5,0); p.add(mobSolid([ pt(BOX(19,0.9,8.5), bwM(s*9.5,0,-1,1), BR), pt(BOX(5,1,6.5), bwM(s*16,0,-2.4,1), DK), pt(BOX(3,1.05,4.6), bwM(s*14.5,0,-1.6,1), 0xf2f0ea) ]));
-      p.visible=false; p.userData.s=s; return p; });
-    root.scale.setScalar(boss ? 0.64 : 0.56);
-    return {root, body, head, fold, spread};
-  }
-  // a pigeon of the birds' own crew: Sal's sort, in a flat cap
-  function makeCrewBird(i){
-    const C=[[0x9aa4b4,0x5f9a86],[0x8a8a94,0x8a6a9a],[0xb4b0a8,0x5f8a9a],[0x6a7080,0x6a9a6a]][i%4], CAP=[0x4a4652,0x6a3a2a,0x2f4a3a,0x5a5040][i%4];
-    const root=new T.Group(), body=pivot(root,0,0,0);
-    body.add(mobSolid([ pt(SPH(12,10), bwM(0,11,0, 6.5,6.5,9.5), C[0]), pt(SPH(10,8), bwM(0,16,3, 4.2,4.6,4.2), C[1]),
-      pt(BOX(5,1,7), bwM(0,9,-10, 1,1,1, 0.25,0,0), 0x7a8494), pt(CYL(0.6,0.6,4,6), bwM(-1.8,3,0.5,1), 0xd06a6a), pt(CYL(0.6,0.6,4,6), bwM(1.8,3,0.5,1), 0xd06a6a) ]));
-    const head=pivot(body, 0,19,4);
-    head.add(mobSolid([ pt(SPH(10,8), bwM(0,1.5,1, 3,3,3.4), C[0]), pt(SPH(8,6), bwM(-2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a), pt(SPH(8,6), bwM(2.2,2.2,2, 0.9,0.9,0.9), 0xe8762a),
-      pt(new T.ConeGeometry(0.75,3.4,6), bwM(0,0.9,5.4, 1,1,1, Math.PI/2,0,0), 0x3a3440),
-      pt(new T.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2), bwM(0,3.6,0.9, 3.4,1.5,3.8), CAP), pt(BOX(4.4,0.45,2.8), bwM(0,3.8,4.4, 1,1,1, 0.12,0,0), CAP) ]));
-    const fold=[-1,1].map(s=>{ const p=pivot(body, s*5.4,13.5,0); p.add(mobSolid([ pt(SPH(10,8), bwM(0,-1.5,-3, 2,4.5,9), C[0]) ])); return p; });
-    const spread=[-1,1].map(s=>{ const p=pivot(body, s*4.6,14,0); p.add(mobSolid([ pt(BOX(15,0.8,7.5), bwM(s*7.5,0,-1,1), C[0]), pt(BOX(5,0.9,6), bwM(s*13,0,-2.4,1), 0x6a7484) ])); p.visible=false; p.userData.s=s; return p; });
-    root.scale.setScalar(0.5);
-    return {root, body, head, fold, spread, x:0, y:0, z:0, hd:0};
-  }
-  function wingsTo(M, fly, t, k){ for(const w of M.fold) w.visible=!fly; for(const w of M.spread){ w.visible=fly; if(fly) w.rotation.z=w.userData.s*Math.sin(t*(k||14))*0.75; } M.body.rotation.x=fly ? 0.15 : 0; }
+  // (the skuas, and the pigeons of the birds' own crew, are made in g3a_flock.js)
   // the crates at the end of the boards, the Captain on top, a rum boat off the Inlet
   function makeCrates(){ const P=[]; for(const [x,y,z,r] of [[0,0,0,0],[15,0,3,0.3],[6,11,1,0.15],[-14,0,-4,-0.2]]) P.push(pt(BOX(14,11,11), bwM(x,y+5.5,z, 1,1,1, 0,r,0), 0x8a6238), pt(BOX(14.4,1,11.4), bwM(x,y+8,z, 1,1,1, 0,r,0), 0x5a3a22));
     P.push(pt(CYL(4,4,9,12), bwM(-26,4.5,6,1), 0x6a4a2a), pt(CYL(4.2,4.2,0.8,12), bwM(-26,7,6,1), 0x3a3440), pt(CYL(4.2,4.2,0.8,12), bwM(-26,2,6,1), 0x3a3440)); return mobSolid(P); }
@@ -242,16 +193,16 @@
     else if(r==='forgive_once'){ t.forgave=1; }
     t.news={what, r, q:r==='fine' && t.owe>TRD.FINE ? null : npcLine('don', r)}; haulSave(); }
   const DON_NEWS={
-    crew:{ respect:[['sal','The Don heard. Yous got your own boys now.'],['sal','He says: fine. A little something on every sale. Ten percent.'],['me',()=>me().gull?'That’s it?':'Fair enough.'],['sal','He likes yous. Don’t make him stop.']],
-      squeeze:[['sal','The Don heard about your pigeons.'],['sal','Twenty percent more on every sale. For the inconvenience.'],['me',()=>me().gull?'Twenty?!':'That’s steep, Sal.'],['sal','Take it up with him. I wouldn’t.']],
-      freeze:[['sal','The Don heard about your crew. He ain’t happy.'],['sal','No jobs, and Augie don’t buy. Two days. Let him cool off.'],['me',()=>me().gull?'Two days?':'He’ll come around.']],
-      war:[['sal','Yous hired a crew on the Don’s boardwalk?'],['sal','No jobs. No Augie. Nicky’s cracking his knuckles.'],['sal','Ten bucks on the Don’s table makes it right. Till then, stay off the roof.'],['me',()=>me().gull?'Ten bucks. For pigeons.':'That’s a declaration of war.']] },
+    crew:{ respect:[['sal','The Don heard. Yous got your own boys now.'],['sal','He says: fine. A little something on every sale. Ten percent.'],['me',()=>bl('sal1')],['sal','He likes yous. Don’t make him stop.']],
+      squeeze:[['sal','The Don heard about your pigeons.'],['sal','Twenty percent more on every sale. For the inconvenience.'],['me',()=>bl('sal2')],['sal','Take it up with him. I wouldn’t.']],
+      freeze:[['sal','The Don heard about your crew. He ain’t happy.'],['sal','No jobs, and Augie don’t buy. Two days. Let him cool off.'],['me',()=>bl('sal3')]],
+      war:[['sal','Yous hired a crew on the Don’s boardwalk?'],['sal','No jobs. No Augie. Nicky’s cracking his knuckles.'],['sal','Ten bucks on the Don’s table makes it right. Till then, stay off the roof.'],['me',()=>bl('sal4')]] },
     rival:{ forgive_once:[['sal','The Don heard you sold to the skuas.'],['sal','He says once is a mistake. Twice is a choice.']],
       fine:[['sal','The Don knows you sold to the Inlet.'],['sal',()=>money(trS().owe||TRD.FINE)+' on his table. Then it never happened.']],
       freeze:[['sal','Selling to the skuas? The Don ain’t talking to yous.'],['sal','Two days. No jobs, no Augie.']],
       war:[['sal','The skuas? Of all the birds on this shore?'],['sal','No jobs. No Augie. Ten bucks makes it right. Maybe.']] } };
   function tradeSalArrived(k){ const D=W.don, S=D.sal, t=trS();
-    if(k==='skua'){ talk([['sal','Psst. Yous two. You been selling to Augie, huh?'],['sal','Word gets around. The skuas at the Inlet heard.'],['me',()=>me().gull?'Skuas? Who are they?':'The skuas. Great.'],
+    if(k==='skua'){ talk([['sal','Psst. Yous two. You been selling to Augie, huh?'],['sal','Word gets around. The skuas at the Inlet heard.'],['me',()=>bl('sal5')],
         ['sal','They rob birds in the air. That’s their whole business.'],['sal','The Don wants a word. Roof of the Pelican.']], ()=>{ S.mode='home'; t.riv=2; haulSave(); hudJob(true);
         toast('The skuas from the Inlet','A gang of sea birds that rob other birds in the air. The Don wants a word: the roof of the Hotel Pelican.'); }); return; }
     const N=t.news; t.news=null; const L=N && DON_NEWS[N.what] && DON_NEWS[N.what][N.r], Q=L ? L.slice() : [['sal','The Don says hello.']];
@@ -308,7 +259,7 @@
       return false; }
     if(kind==='skua'){ const T0=W.trade; if(k===3 && T0 && T0.toll){ if(purse()<T0.toll) return true; H.cents-=T0.toll; oldFix(H); T0.toll=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(200);
         talk([['skua', anyOf(['Pleasure. Fly safe, sport.','See? Easy. The Inlet’s friendly to friends.'])]]); tpDraw(); return true; }
-      if(k===1) skuaSell(); else if(k===2) talk([['skua','The Don? He takes a piece of everything, and calls it protection.'],['skua','I take a piece of everything, and call it what it is.'],['me',()=>me().gull?'Honest. In a way.':'At least you’re upfront.']]); else return false; return true; }
+      if(k===1) skuaSell(); else if(k===2) talk([['skua','The Don? He takes a piece of everything, and calls it protection.'],['skua','I take a piece of everything, and call it what it is.'],['me',()=>bl('sk1')]]); else return false; return true; }
     return false; }
   function skuaMeet(){ const t=trS(), T0=W.trade, r=npcRespond('skuaboss','meet',{prot:t.path==='prot'}), line=npcLine('skuaboss', r);
     if(line) sayAt(mobAt.skua, line, 3.4, 'bird', 'mob:skua');
@@ -319,10 +270,10 @@
     if(r==='rob' && t.crew>=2 && Math.random()<0.5) r='lowball';
     if(r==='deal' && donCold()) r='lowball';   // (he knows when the Don has turned his back on a bird)
     if(r==='rob'){ H.sack=[]; t.robbed++; haulSave(); hudHaul(true);
-      talk([['skua', npcLine('skuaboss', r)||'Thanks for the delivery.'],['me',()=>me().gull?'Hey! You gotta pay for that!':'That’s robbery!'],['skua','That’s the Inlet, kid. Next time bring friends.']]); tpDraw(); return; }
+      talk([['skua', npcLine('skuaboss', r)||'Thanks for the delivery.'],['me',()=>bl('sk2')],['skua','That’s the Inlet, kid. Next time bring friends.']]); tpDraw(); return; }
     const f=r==='lowball' ? 0.8 : 1, c=Math.round(L.reduce((a,l)=>a+l.c,0)*f); let heat=0; for(const l of L){ glutAdd(l.id); heat+=MARVELS[l.id].heat; }
     H.sack=[]; oldPay(H, c); t.sold+=L.length; t.take+=c; t.skuaN++; t.heat=clamp(t.heat+heat,0,100); haulSave(); hudHaul(true); if(W.au) sfxCoin(c);
-    talk([['skua', npcLine('skuaboss', r) || (r==='lowball' ? 'Eighty cents on the dollar. Take it or swim home.' : 'No cut. No questions. Pleasure.')],['me',()=>me().gull?'Don’t tell the Don.':'This never happened.']]);
+    talk([['skua', npcLine('skuaboss', r) || (r==='lowball' ? 'Eighty cents on the dollar. Take it or swim home.' : 'No cut. No questions. Pleasure.')],['me',()=>bl('sk3')]]);
     if(Math.random()<0.5+t.heat/200) setTimeout(()=>{ if(W.on) donHears('rival', c); }, 3000);
     tpDraw(); }
 
@@ -342,7 +293,7 @@
     // the Captain, on rum crates at the end of the boards, and the boat they came off
     const y=groundAt(SKB.x, SKB.z), cr=makeCrates(); cr.position.set(SKB.x, y, SKB.z); cr.rotation.y=-0.4; D.root.add(cr);
     const bs=makeSkua(true); bs.root.position.set(SKB.x+4, y+16, SKB.z+1); bs.root.rotation.y=-1.9; D.root.add(bs.root); T0.boss={x:SKB.x, y, z:SKB.z, M:bs};
-    for(const [dx,dz,ry] of [[30,-16,-2.4],[-24,18,-1.2]]){ const m=makeSkua(false); m.root.position.set(SKB.x+dx, y+(dx>0?0:11), SKB.z+dz); m.root.rotation.y=ry; D.root.add(m.root); }
+    for(const [dx,dz,ry] of [[30,-16,-2.4],[-24,18,-1.2]]){ const m=makeSkua(false); m.root.position.set(SKB.x+dx, y+(dx>0?0:11), SKB.z+dz); m.root.rotation.y=ry; D.root.add(m.root); (T0.gang=T0.gang||[]).push(m); }
     const boat=makeRumBoat(); boat.position.set(MAP.INLET_X+60, -2, 520); boat.rotation.y=0.3; D.root.add(boat); T0.boat=boat;
     mobAt.skua=()=>[SKB.x, y+42, SKB.z];
     // the coop, and four pigeons on it: as many as are hired fly with the birds
@@ -351,9 +302,10 @@
     crewSync(true); }
   // where each pigeon is: with the birds if hired, on the coop if not
   function crewSync(snap){ const T0=W.trade; if(!T0 || !T0.crew.length) return; const n=trS().crew|0, C=T0.coop;
-    T0.crew.forEach((M,i)=>{ M.hired=i<n; if((!M.hired || snap) && C){ M.x=C.x-12+i*8; M.y=C.y+22.5; M.z=C.z-10; M.hd=0; M.root.position.set(M.x,M.y,M.z); M.root.rotation.y=0; wingsTo(M,false,0); } M.root.visible=M.hired || !!C; }); }
+    T0.crew.forEach((M,i)=>{ M.hired=i<n; if((!M.hired || snap) && C){ M.x=C.x-12+i*8; M.y=C.y+22.5; M.z=C.z-10; M.hd=0; M.root.position.set(M.x,M.y,M.z); M.root.rotation.y=0; } M.root.visible=M.hired || !!C; }); }
   function crewTick(dt){ const T0=W.trade, B=me(), r=B.r, t=W.t, air=B.mode==='air', sn=Math.sin(r.head), cs=Math.cos(r.head);
-    T0.crew.forEach((M,i)=>{ if(!M.hired){ M.root.visible=!!T0.coop && !IN.room; if(M.root.visible){ M.head.rotation.x=Math.max(0,Math.sin(t*2.1+i))*0.25; } return; }
+    T0.crew.forEach((M,i)=>{ const on=!M.hired && !!T0.coop && !IN.room; if(bdFar(W.don.root, 'crew'+i, [M.root], on ? camera.position.distanceTo(M.root.position) : 0, 800)) return;
+      if(!M.hired){ M.root.visible=on; if(on) bdTick(M, dt, {at:Math.hypot(r.x-M.x,r.z-M.z)<260 ? [r.x,r.y+6,r.z] : null}); return; }
       M.root.visible=!IN.room; if(IN.room) return;
       const side=i%2 ? 1 : -1, row=i<2 ? 1 : 2; let tx, ty, tz;
       if(air){ tx=r.x-sn*30*row+cs*side*24*row; tz=r.z-cs*30*row-sn*side*24*row; ty=r.y+5*row; }
@@ -362,17 +314,17 @@
       if(d3>1600){ M.x=tx; M.y=ty; M.z=tz; } else if(d3>0.3){ const sp=Math.min(d3/dt, 120+d3*3.2); M.x+=dx/d3*sp*dt; M.y+=dy/d3*sp*dt; M.z+=dz/d3*sp*dt; }
       const g=groundAt(M.x,M.z); if(d3>20 && M.y<g+10) M.y=g+10;
       const fly=air || d3>4; if(Math.hypot(dx,dz)>2) M.hd+=wrapA(Math.atan2(dx,dz)-M.hd)*Math.min(1,6*dt); else M.hd+=wrapA(r.head-M.hd)*Math.min(1,4*dt);
-      wingsTo(M, fly, t+i, 15); M.body.position.y=fly ? Math.sin(t*13+i)*0.8 : 0;
+      bdTick(M, dt, {at:fly ? null : [r.x,r.y+6,r.z], fly, flap:15+i*0.7});
       M.root.position.set(M.x, M.y, M.z); M.root.rotation.y=M.hd; }); }
 
   // ---------- a skua after what they carry ----------
   function skuaSpawn(){ const T0=W.trade, D=W.don, B=me(), r=B.r, M=makeSkua(false); D.root.add(M.root);
     const fromE=r.x<MAP.INLET_X-900 ? 1 : -1, x=r.x+fromE*700, y=r.y+90, z=r.z+R1(-220,220);
     T0.chase={M, x, y, z, vx:-fromE*120, vy:0, vz:0, t:0, near:0, mode:'chase', offT:0, cT:0};
-    wingsTo(M,true,0); if(W.au) sfxCoo();
+    if(W.au) sfxCoo();
     sayAt(()=>{ const C=W.trade && W.trade.chase; return C ? [C.x, C.y+20, C.z] : [r.x,r.y,r.z]; }, anyOf(['Nice sack, kid. Hand it over!','Toll bridge, pal! Pay up!','The Inlet says hello!','Whatcha carrying, sweetheart?']), 2.6, 'bird', 'skua');
     hint(isTouch ? 'A skua! Fly fast, dive, or get to the Don’s roof' : 'A skua! Hold Shift to fly fast, dive, or get to the Don’s roof');
-    setTimeout(()=>{ const O=mate(); if(W.on && O && W.trade && W.trade.chase) say(O, O.gull ? 'Skua! Six o’clock!' : 'Tony! Skua on our tail!', 2.2); }, 1200); }
+    setTimeout(()=>{ const O=mate(); if(W.on && O && W.trade && W.trade.chase) say(O, birdOne(O,'skua'), 2.2); }, 1200); }
   function skuaOff(why){ const C=W.trade.chase; if(!C || C.mode!=='chase') return; C.mode='off'; C.offT=0; W.trade.skuaNext=W.t+R1(90,160);
     const at=()=>{ const K=W.trade && W.trade.chase; return K ? [K.x, K.y+20, K.z] : [0,0,0]; };
     if(why==='crew'){ burst(C.x, C.y+10, C.z, 0x9aa4b4, 12, 30, 0.5, 3); coopSayAt(anyOf(['Beat it, featherbrain!','Not on our watch!','Go rob a seagull!']), C); sayAt(at, 'Ow! Okay! Okay!', 2.2, 'bird', 'skua'); }
@@ -383,7 +335,7 @@
   function skuaRob(){ const H=W.haul, t=trS(), B=me();
     if(H.sack.length){ let bi=0; H.sack.forEach((k,i)=>{ if(MARVELS[k].p27>MARVELS[H.sack[bi]].p27) bi=i; }); const id=H.sack.splice(bi,1)[0]; toast('Robbed!','The skua made off with '+mvName(id)+', the best thing in the sack.'); }
     else { const c=Math.min(500, Math.floor((H.cents|0)*0.25)); H.cents-=c; oldFix(H); toast('Robbed!','The skua made off with '+money(c)+' of old money.'); }
-    t.robbed++; haulSave(); hudHaul(true); if(W.au) sfxCoo(); say(B, B.gull ? anyOf(['Hey! Come back here!','That bum!']) : anyOf(['My stuff! You crook!','Tony! He took it!']), 2.4); skuaOff('rob'); }
+    t.robbed++; haulSave(); hudHaul(true); if(W.au) sfxCoo(); say(B, birdOne(B,'robbed'), 2.4); skuaOff('rob'); }
   function skuaChaseTick(dt){ const T0=W.trade, C=T0.chase; if(!C) return; const B=me(), r=B.r, M=C.M; C.t+=dt;
     if(C.mode==='chase'){
       const bv=B.mode==='air' ? B.v : 0, bx=Math.sin(r.head)*bv, bz=Math.cos(r.head)*bv, by=B.mode==='air' ? B.vy||0 : 0;
@@ -399,7 +351,7 @@
     } else { C.offT+=dt; const fx=MAP.INLET_X-C.x; C.vx+=((fx>0?1:-1)*240-C.vx)*Math.min(1,dt); C.vy+=(70-C.vy)*Math.min(1,dt); C.vz*=0.98;
       if(C.offT>7){ unparent(M.root); T0.chase=null; return; } }
     C.x+=C.vx*dt; C.y+=C.vy*dt; C.z+=C.vz*dt; const g=groundAt(C.x,C.z); if(C.y<g+12) C.y=g+12;
-    M.root.position.set(C.x, C.y, C.z); M.root.rotation.y=Math.atan2(C.vx, C.vz); wingsTo(M, true, W.t, 16); }
+    M.root.position.set(C.x, C.y, C.z); M.root.rotation.y=Math.atan2(C.vx, C.vz); bdTick(M, dt, {at:[r.x,r.y,r.z], bank:'skua', fly:1, flap:C.mode==='chase' ? 15 : 11, angry:1}); }
 
   // ---------- the revenue man, when things get warm ----------
   function snoopTick(dt){ const T0=W.trade, D=W.don, t=trS(), B=me(), r=B.r;
@@ -415,7 +367,7 @@
     A.root.position.set(A.x, A.y, A.z); A.root.rotation.y=A.hd;
     if(!A.hatless && B.mode==='air' && !W.cover){ const top=A.y+44, feet=r.y-HOVER_H;
       if(Math.hypot(r.x-A.x, r.z-A.z)<20 && feet-top>-8 && feet-top<32){ A.hatless=true; A.leaveT=0; unparent(A.hat); burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
-        if(t.hatD!==goldDay()){ t.hatD=goldDay(); heatAdd(-25); } sayAt(()=>[A.x, A.y+52, A.z], anyOf(['My hat! The department will hear of this!','Birds! Even the birds are in on it!']), 2.8, 'ppl', 'snoop'); say(B, B.gull ? 'Go home, flatfoot.' : 'Nothing to see here, mister.', 2.2);
+        if(t.hatD!==goldDay()){ t.hatD=goldDay(); heatAdd(-25); } sayAt(()=>[A.x, A.y+52, A.z], anyOf(['My hat! The department will hear of this!','Birds! Even the birds are in on it!']), 2.8, 'ppl', 'snoop'); say(B, birdOne(B,'fed'), 2.2);
         toast('The revenue man goes home','Hatless, and with nothing in his notebook. The heat’s off a little.'); }
       else if(Math.hypot(r.x-A.x, r.z-A.z)<380 && W.t-(T0.snoopHint||-99)>14){ T0.snoopHint=W.t; hint('The revenue man: fly low over his head to send him home'); } } }
 
@@ -464,8 +416,9 @@
     // the skuas, the revenue man, the crew
     if(!T0.chase && t.riv>=2 && (t.path!=='prot' || T0.dare) && B.mode==='air' && !IN.room && !GATE.ph && !W.cover && W.t>=T0.skuaNext && (T0.dare || ((H.sack.length || (H.cents|0)>=1000) && Math.random()<dt/90))){ T0.dare=0; skuaSpawn(); }
     skuaChaseTick(dt); snoopTick(dt); crewTick(dt);
-    if(K){ const M=K.M; M.head.rotation.y=dK<300 ? clamp(wrapA(Math.atan2(r.x-K.x, r.z-K.z)+1.9),-1,1) : Math.sin(W.t*0.3)*0.6; }
-    if(A){ A.M.head.rotation.y=dA<300 ? clamp(wrapA(Math.atan2(r.x-A.x, r.z-A.z)-0.35),-1.1,1.1) : Math.sin(W.t*0.4)*0.7; A.M.body.position.y=Math.abs(Math.sin(W.t*1.7))*0.3; } }
+    const eyeTo=M=>camera.position.distanceTo(M.root.position);   // (a bdFar: one drawing from a long way off)
+    if(K && !bdFar(D.root, 'skuas', [K.M.root, ...(T0.gang||[]).map(m=>m.root)], eyeTo(K.M), 1000) && dK<1500){ const at=dK<460 ? [r.x,r.y+6,r.z] : null, sp=W.don.speaking; bdTick(K.M, dt, {at, bank:'skuaboss', talking:sp==='skua', listening:!!W.don.talk && sp!=='skua'}); for(const m of T0.gang||[]) bdTick(m, dt, {at, angry:!!at}); }
+    if(A && !bdFar(D.root, 'augie', [A.M.root], eyeTo(A.M), 1000) && dA<1500){ const sp=D.speaking; bdTick(A.M, dt, {at:dA<340 ? [r.x,r.y+6,r.z] : null, bank:'augie', talking:sp==='augie', listening:!!D.talk && sp!=='augie'}); } }
   const AUG_WOW={ radio:'Music out of a box no bigger than a sandwich? No tubes? No wires?', calc:'It does sums. In the sunlight. Without a crank. I’ll go a little over for this.',
     watch:'It don’t tick. It hums. And no winding? Get outta here.', pens:'A pen with no nib and no ink bottle. Huh. I’ll take ’em.', nylon:'That ain’t silk. That’s better than silk. The dames’ll go crazy.',
     hooch:'The real stuff, sealed. Not bathtub gin. Nice.', torch:'A flashlight. I got flashlights, kid.' };

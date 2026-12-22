@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 export const T=createRequire(import.meta.url)('../../three.min.js');
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const peopleSrc=read('e_people.js');
+const peopleSrc=read('e2_paint.js')+'\n'+read('e_people.js'), talkSrc=read('g_fresh.js')+'\n'+read('g_birds_lines.js');
 // (the later years' clothes live with the later years' town: only the people are lifted out of that file)
 const nowAll=read('g4_now.js'), nowSrc=nowAll.slice(nowAll.indexOf('  function personPartsNow(kind, F){'),nowAll.indexOf('  const NC_TODAY={'));
 const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
@@ -18,8 +18,9 @@ export function boardwalk(){
   const env={T,W,Float32Array,camera,BW_U,acSpeech,IN,GATE:{},attention:{around:()=>people},
     bwG3:n=>{const c=new T.Color(n).convertSRGBToLinear();return 'vec3('+c.toArray().map(n=>n.toFixed(6))+')'},
     clamp,sm:(a,b,v)=>T.MathUtils.smoothstep(v,a,b),wrapA:v=>Math.atan2(Math.sin(v),Math.cos(v)),
-    BANTER:[],BANTER_29:[],Y29:()=>false,Y89:()=>false,TODAY:()=>false,NOW:()=>W.era==='now'};
-  const api=vm.runInNewContext([bwM,peopleSrc,nowSrc,...['g_mind','g_drives','g_casting','g_cameo','g_player','g_focus'].map(p=>read(p+'.js')),
+    SURF_GLSL:read('g_surf.js').match(/const SURF_GLSL=`([\s\S]*?)`;/)[1], SURFU:{uSf:{value:new T.Vector4(0,290,18,30)}}, surfY:()=>0,
+    BANTER:[],BANTER_29:[],BANTER_TRADE:[],Y29:()=>false,Y89:()=>false,TODAY:()=>false,NOW:()=>W.era==='now'};
+  const api=vm.runInNewContext([bwM,talkSrc,peopleSrc,nowSrc,...['g_mind','g_drives','g_casting','g_cameo','g_player','g_focus'].map(p=>read(p+'.js')),
     '({acFocus,acFigure,acCasting,acCameo,mindOf,drvFeel,PPL,crowdView,personGeo,PPL_COVERAGE,PPL_FACE_MASK,PPL_VDECL,PPL_VTX,mindPut,pplTalk,pplManner,pplBeat})'].join('\n'),env);
   api.PPL.u=u;
   function citizen(id,kind,x){

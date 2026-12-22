@@ -348,7 +348,7 @@
       R.carveT=on ? (R.carveT||0)+dt : 0;
       if(on && !R.met.carveH){ R.met.carveH=1; hint('Soft wood. Stand still a moment...'); }
       if(R.carveT>1.8){ R.carve.visible=true; burst(c[0]-8, c[1]+22, c[2], 0xc89060, 12, 30, 0.5, 3); timeDeed('carve', B, c[0], c[1], c[2]); toast('T & V 1927','Scratched into the woodwork inside Lucy, with a beak and two sets of feet.'); if(W.au) sfxChime();
-        setTimeout(()=>{ if(W.on && IN.room===R) say(mate()||B, B.gull?'Beautiful work, Tony.':'Art, Vin. Real art.', 2.4); }, 1400); } } };
+        setTimeout(()=>{ if(W.on && IN.room===R) { const O=mate()||B; say(O, birdOne(O,'art'), 3); }; }, 1400); } } };
   LUR.doorsMake=function(R){ const P=W.lucyP; R.doors=[]; if(!P || !P.lucy) return;
     const Bg=P.lucy.B, prof=[[8.3,1.3],[7.3,3.6],[6.3,8],[6.0,10.5]], v=new T.Vector3(), v2=new T.Vector3(), L=[];
     W.root.updateMatrixWorld(true);
@@ -470,9 +470,9 @@
         ['npc','Up through the arch is the Dome Bar. That was the hotel’s ballroom, back in the twenties.'],['npc','Those little round windows in the dome? Original. A hundred years old.'],
         ['vinny','Tony, every one of these machines eats quarters. I got a plan.'],['tony','In 1927 this was the lobby, Vin. There was a fella at a desk, right there.'] ] : [
         ['npc','Good afternoon, and welcome to the Sultana. Have you a reservation?'],['npc','...Oh. Birds.'],
-        ['me', me().gull ? 'Tell him we’re with the Pellicano party.' : 'We’re just lookin’, pal.'],
+        ['me', bl('elk1')],
         ['npc','The rotunda is through the arch. The orchestra plays every afternoon.'],['npc','Kindly do not perch on the chandelier.'],
-        ['mate','He said kindly.'] ] }];
+        ['mate', bm('elk2')] ] }];
     R.ents=[{x:R.ox, y:0, z:R.oz+44, hd:0}];
     R.exits=[{x:R.ox, y:0, z:R.oz+10, r:22, h:60, dir:Math.PI, to:()=>{ const d=R.doors[0]; return [d.x, d.z+34, 0]; }}];
     R.rotAt=rp(R,0,60,CZ); R.bandAt=rp(R,0,30,CZ+150);
@@ -551,7 +551,7 @@
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
       IN.room=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.who=null; pawnShow(false);
       const [x,z,hd]=X.to(); birdPlace(B, x, z, hd); if(O) birdPlace(O, x-Math.sin(hd)*18+Math.cos(hd)*16, z-Math.cos(hd)*18-Math.sin(hd)*16, hd);
-      IN.coolT=W.t+2.5; if(R && X.top) setTimeout(()=>{ if(W.on && !IN.room) say(me(), me().gull ? 'What a view!' : 'Up top, Tony! Look at it all.', 2.4); }, 700); }
+      IN.coolT=W.t+2.5; if(R && X.top) setTimeout(()=>{ if(W.on && !IN.room) say(me(), birdOne(me(),'view'), 3); }, 700); }
     W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; W.cam.lift=0; W.cam.fk=0; W.camFocus=null; }   // (and whatever the lens was watching in there, a counter or a face, it lets go of at once)
   // the companion, indoors: no formation flying in here. He keeps to the way the leader came, twenty-odd steps of it behind
   // him (so up the same stair, through the same door, and out of the lens's way); just in, he waits where he stood
@@ -572,14 +572,14 @@
       const [who, txt]=K.lines[K.i], life=clamp(1.9+txt.length*0.05, 2.6, 6);
       if(who==='npc'){ const n=K.npc; IN.who=n; sayAt(()=>[n.x, n.y+46, n.z], txt, life, 'ppl', 'in:'+n.id); }
       else { IN.who=null; const B=who==='me' ? me() : who==='mate' ? mate() : W.birds.find(b=>b.gull===(who==='tony')); if(B) say(B, txt, life); }
-      K.t=life+0.3; W.selfT=Math.max(W.selfT||0, 14); return; } }
+      K.t=life+0.3; BT.t=Math.max(BT.t, 6); return; } }
   function insideTick(dt){
     if(IN.ph==='dim'){ IN.t+=dt; if(IN.t>0.46){ try{ inSwap(); }catch(e){ console.error('acw inside', e); } IN.ph='show'; IN.t=0; const d=doorEl(); if(d) d.classList.remove('on'); } }
     else if(IN.ph==='show'){ IN.t+=dt; if(IN.t>0.5) IN.ph=null; }
     const B=me(); if(!B) return; const r=B.r;
     if(IN.room){ const R=IN.room;
       if(scene.fog){ scene.fog.color.setHex(R.fog[0]); scene.fog.near=R.fog[1]; scene.fog.far=R.fog[2]; } scene.background.setHex(R.bg);
-      W.selfT=Math.max(W.selfT||0, 4); inMateLens();
+      BT.t=Math.max(BT.t, 4); inMateLens();
       if(R.tick) R.tick(R, dt); keepTick(R, B); inTalkTick(dt);
       if(IN.talk && IN.talk.npc && B.mode!=='air'){ const n=IN.talk.npc; W.camFocus=[n.x, n.y+30, n.z]; }   // (a conversation: the lens steps back to take in both of them)
       for(const n of R.npcs){ const f=n.fig, d=Math.hypot(r.x-n.x, r.z-n.z), want=d<260 ? clamp(wrapA(Math.atan2(r.x-n.x, r.z-n.z)-n.hd),-1.1,1.1) : Math.sin(W.t*0.3)*0.3;

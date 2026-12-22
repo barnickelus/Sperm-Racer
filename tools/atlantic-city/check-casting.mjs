@@ -86,7 +86,9 @@ console.log('Verified 24 deliveries × 12 temperaments × 6 reactions, expressio
 }
 const v2=JSON.parse(read('../../ac-voices/cast-v2.json'));
 for(const [actor,clips] of Object.entries(JSON.parse(read('../../ac-voices/cast-v1.json'))))
-  assert.deepEqual(v2[actor],clips);
+  // (the birds of the Don's roof were recorded again in December 2026: each of their lines still has a take, a new one)
+  if(['don','nicky','sal','augie','skuaboss'].includes(actor)) for(const line in clips) assert(v2[actor][line],actor+' has lost the recording of: '+line);
+  else for(const line in clips) assert.deepEqual(v2[actor][line],clips[line],actor+' has another recording of: '+line);   // (more lines may be added; an old one keeps its take)
 for(const bank of banks)for(const [,,text] of scenarios)assert(v2[bank][text],bank+' '+text);
 console.log('All comparison lines available. Previous cast and local clip references preserved.');
 
@@ -94,6 +96,8 @@ const {createRequire}=await import('node:module');
 const T=createRequire(import.meta.url)('../../three.min.js');
 const people=read('e_people.js');
 assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after changing the crowd');
+const paint=read('e2_paint.js'); assert(read('../../atlantic-city.html').includes(paint.trim()),'Rebuild after changing the painted clothes');
+assert(people.includes('+PPL_LINE+PPL_PAINT') && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
 const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
 const geo=vm.runInNewContext(bwM+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
 for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){
@@ -102,14 +106,14 @@ for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woma
   assert(count<65536 && count>0 && g.index.array.every(i=>i<count));
   if(!hull && (kind==='man'||kind==='woman')){
     const opts=new Set(Array.from(g.attributes.aPS.array).filter((_,i)=>i%3===2));
-    for(const opt of [8,9,13,kind==='woman'?14:12])assert(opts.has(opt));
+    for(const opt of [8,9,13,...(kind==='woman'?[14]:[])])assert(opts.has(opt),kind+' lacks part '+opt);   // (a moustache is painted: e2_paint.js)
   }
   g.dispose();
 }
 console.log('Desktop and touch geometry, outfit parts and outline indices checked.');
 // The base material reserves position, normal, uv, aDance and aAtt. Chrome
 // rejects a 17th attribute even on the ink pass. Count slots before linking.
-const decl=people.split('const PPL_VDECL=`')[1].split('`')[0];
+const decl=people.split('const PPL_VDECL=SURF_GLSL+`')[1].split('`')[0];
 const slots=5+[...decl.matchAll(/attribute\s+(\w+)\s+\w+;/g)]
   .reduce((n,[,type])=>n+(type.startsWith('mat')?Number(type[3]):1),0);
 assert(slots<=16,'Crowd shader exceeds the 16-attribute budget');
