@@ -7,7 +7,7 @@ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const peopleSrc=read('e2_paint.js')+'\n'+read('e_people.js'), talkSrc=read('g_fresh.js')+'\n'+read('g_birds_lines.js');
 // (the later years' clothes live with the later years' town: only the people are lifted out of that file)
 const nowAll=read('g4_now.js'), nowSrc=nowAll.slice(nowAll.indexOf('  function personPartsNow(kind, F){'),nowAll.indexOf('  const NC_TODAY={'));
-const bwM=read('../../index.html').match(/const bwM=.*$/m)[0];
+const bwM=read('../../atlantic-city.html').match(/const bwM=.*$/m)[0];
 export function boardwalk(){
   const camera=new T.PerspectiveCamera(55,1.3,1,500);
   camera.position.set(0,29,115);camera.lookAt(0,24,0);camera.updateMatrixWorld();

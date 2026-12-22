@@ -1,29 +1,36 @@
 #!/usr/bin/env python3
 """Build Atlantic City as a game of its own: atlantic-city.html.
 
-The page is the race game's engine (index.html as it stands on main: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
+The page is the race game's engine (index.html as it stood at one commit, ENGINE below: three.js set-up, the Lucy kit, Tony's and Vinny's rigs)
 with the world spliced in and switched to its own start: a cover card, no races, no race menus.
 
     python3 tools/atlantic-city/build.py [path/to/index.html] [out.html]
 
-With no arguments it takes index.html as it stands on origin/main and writes atlantic-city.html at the top of the repo.
-The race game's own index.html never holds the world: the two are separate games that share an engine.
+With no arguments it takes that index.html and writes atlantic-city.html at the top of the repo.
+The two are separate games (the steward, 2026-12-22: "Dont combine sperm racer with Atlantic city game"). The race game's own
+index.html never holds the world, and what is changed in the race game does not come into this page: the engine stays as it was
+at ENGINE until somebody has a reason to move it, for this game's sake, and tests it.
 
 The world's source is the parts beside this script (a_head.js ... h_tail.js), joined in order. g6_mapdata.js is made by
 make_map.py, and g8_landdata.js by make_land.py, from OpenStreetMap data (see their headers); never edit them by hand.
 """
 import hashlib, json, pathlib, re, subprocess, sys
 
+ENGINE = '861c2273ab36a3eb4a6cb574108153554dd59a0b'   # (the commit whose index.html this game is drawn with)
+
 here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'e2_paint.js', 'e_people.js', 'f_birds.js', 'g_attention.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_mind.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_flock.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
+parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'e2_paint.js', 'e_people.js', 'f_birds.js', 'g_attention.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_mind.js', 'g_room.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_flock.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
-else:   # main's index.html (the engine as it is live)
-    s = subprocess.run(['git', 'show', 'origin/main:index.html'], cwd=repo, capture_output=True, text=True, check=True).stdout
+else:
+    show = ['git', 'show', ENGINE + ':index.html']
+    if subprocess.run(show, cwd=repo, capture_output=True).returncode:   # (a shallow copy of the repository may not hold it yet)
+        subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', ENGINE], cwd=repo, check=True)
+    s = subprocess.run(show, cwd=repo, capture_output=True, text=True, check=True).stdout
 if '/* ACW:BEGIN */' in s:
     sys.exit('the engine page already holds the world: build from the race game alone')
 
