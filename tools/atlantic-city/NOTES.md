@@ -32,6 +32,13 @@ Learned
 - Rust and missing letters on signs must be few: he has just complained of half signs.
 
 Next (his word, 23 December 2026): "for the next iteration, i think we should move the dates to time the peaks and busts. But the current day is what it is."
+Then: "Let's get the dates dialed in first. I want them to play the crash on the market but the atlantic city acquiring land
+monopoly theme is important also. So they meed to buy up properties at some point." **Proposed to him, not agreed, nothing
+built:** summer 1927 (find money, buy shares, 186) → 3 September to 13 November 1929 (sell at 381, bet on the fall to 199) →
+a new stop, July 1932 (shares 41, land on the floor: buy whole blocks) → home, moved from 1989 to 25 August 1987 (2,722;
+the crash of 19 October is the deadline; casinos pay most for a block they need). 2027 stays. What a lot cost in 1932 is not
+recorded: the $100 sheriff's-sale bids (ECO-013, 038) are the lender's formality, so any 1932 price is a guess and must be
+called one in HISTORY.md. New records for this: ECO-052 to 054.
 
 Open
 - **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.

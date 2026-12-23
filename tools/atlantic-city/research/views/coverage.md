@@ -9,7 +9,7 @@ Each cell counts the records that name that part of the game (the `systems` fiel
 | people.props | 16 | 12 | 18 | 22 |
 | people.mix | 31 | 29 | 36 | 21 |
 | people.work | 20 | 18 | 23 | 19 |
-| talk | 69 | 75 | 60 | 41 |
+| talk | 69 | 76 | 60 | 41 |
 | signs | 49 | 56 | 51 | 83 |
 | shops | 26 | 31 | 24 | 31 |
 | buildings | 52 | 75 | 63 | 58 |
@@ -20,8 +20,8 @@ Each cell counts the records that name that part of the game (the `systems` fiel
 | vehicles | 36 | 32 | 40 | 46 |
 | audio | 29 | 49 | 24 | 21 |
 | map | 56 | 49 | 47 | 41 |
-| story | 65 | 71 | 68 | 38 |
-| economy | 49 | 46 | 58 | 59 |
+| story | 65 | 73 | 69 | 38 |
+| economy | 49 | 47 | 59 | 59 |
 | weather | 8 | 14 | 6 | 8 |
 | lighting | 12 | 15 | 10 | 12 |
 
