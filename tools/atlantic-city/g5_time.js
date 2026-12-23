@@ -111,49 +111,17 @@
     setTimeout(()=>{ if(W.on) hint(w>=12 ? w+' people saw that. It will be in the papers.' : w>0 ? w+(w===1?' person':' people')+' saw that. It will be told for years.' : 'Nobody saw that. It may live on as a legend.'); }, 1600);
   }
 
-  // ---------- the people of the story: jointed figures, in the family's way of building (a merged solid per part, inked) ----------
-  function makeFolk(o){
-    const SK=o.skin||0xf2cca6, root=new T.Group(), body=pivot(root,0,0,0), P=[];
-    P.push(pt(CYL(4.4,3.5,12.4,12), bwM(0,25.6,0, 1,1,0.7), o.top), pt(CYL(3.5,3.9,3.6,12), bwM(0,18.4,0, 1,1,0.74), o.skirt!=null?o.top:o.bot), pt(CYL(1.35,1.6,2.4,8), bwM(0,32.6,0,1), SK));
-    if(o.skirt!=null) P.push(pt(CYL(3.9,6.6,12,14), bwM(0,11.6,0, 1,1,0.82), o.skirt));
-    for(const q of (o.body||[])) P.push(q);
-    body.add(mobSolid(P));
-    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(BOX(3,2,5.6), bwM(0,-17.9,0.9,1), o.shoe||0x141016) ])); return p; });
-    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.4,0, 1.4,1.5,1.4), SK) ];
-      for(const q of (o.arm?o.arm(s):[])) L.push(q); p.add(mobSolid(L)); return p; });
-    const head=pivot(body,0,33.6,0), H=[ pt(SPH(12,9), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(6,5), bwM(-1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(0,3.1,3.75, 0.5,0.6,0.5), SK) ];
-    for(const q of (o.head||[])) H.push(q); head.add(mobSolid(H));
-    const mouth=mobSolid([ pt(BOX(1.7,0.5,0.4), bwM(0,0,0,1), 0x7a2a2a) ]); mouth.position.set(0,1.9,3.62); head.add(mouth);
-    return {root, body, legs, arms, head, mouth};
-  }
-  const SPECS=()=>[ pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(-1.45,4.3,3.72,1), 0xc89030), pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(1.45,4.3,3.72,1), 0xc89030), pt(BOX(0.7,0.16,0.16), bwM(0,4.4,3.78,1), 0xc89030) ];   // (the round spectacles every Finch wears)
+  // ---------- the people of the story: on the crowd's own figure, each in clothes of their own (e4_cast.js: CAST_K) ----------
   // Mr. Leopold Finch, clerk: shirtsleeves and garters, a waistcoat, a bow tie, round spectacles and a green eyeshade
-  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016,
-    body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0x2f4a3a), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0x2f4a3a), pt(BOX(1.5,1.3,0.7), bwM(-0.9,31.3,2.9, 1,1,1, 0,0,0.35), 0xa3301f), pt(BOX(1.5,1.3,0.7), bwM(0.9,31.3,2.9, 1,1,1, 0,0,-0.35), 0xa3301f),
-      pt(SPH(5,4), bwM(0,28.6,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,25.8,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,23,3.15,0.42), 0xe6a83a) ],
-    arm:s=>[ pt(CYL(1.5,1.5,0.7,8), bwM(0,-4.4,0,1), 0x141016) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.72,0.32,6,16), bwM(0,5.5,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
-      pt(CYL(3.5,3.5,0.35,14), bwM(0,5.3,3.9, 1,1,0.6, 0.38,0,0), 0x2f7a4a) ]) }); }
+  const makeLeo=()=>makeFolk({as:{k:'leo', c1:0x2f4a3a, c2:0x3a3440, c3:0xa3301f, hr:0x4a3220, sk:0xf2cca6, age:1, vig:2, style:2, drive:'LR', who:'leo'}});
   // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
-  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020,
-    body:[ pt(BOX(6.4,15,0.7), bwM(0,17.5,3.3,1), 0xf6eee0), pt(BOX(5,4.6,0.7), bwM(0,27.6,2.9,1), 0xf6eee0), pt(BOX(8,1.4,0.8), bwM(0,19.6,3.1,1), 0xf6eee0), pt(BOX(3,1.2,0.7), bwM(0,31.6,2.6,1), 0xf6eee0) ],
-    head:[ pt(SPH(10,7), bwM(0,4.7,-0.6, 4.15,3.75,4.15), 0x9a4a2a), pt(BOX(6.6,1.6,1.2), bwM(0,6.5,3.2,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(-3.75,2.9,0.6,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(3.75,2.9,0.6,1), 0x9a4a2a),
-      pt(SPH(5,4), bwM(2.2,7.8,1.4, 1.3,0.9,0.7), 0xf0a0b8), pt(SPH(5,4), bwM(3.9,7.5,1.4, 1.1,0.8,0.6), 0xf0a0b8), pt(SPH(5,4), bwM(-1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0), pt(SPH(5,4), bwM(1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0) ] }); }
+  const makeWren=()=>makeFolk({as:{k:'wren', c1:0x2f8a8a, c2:0x2f8a8a, c3:0x2f8a8a, hr:0x9a4a2a, sk:0xf4d2b4, age:0, vig:3, fem:1, skt:1, drive:'R', who:'wren'}});
   // Robin Finch, today: her great-grandmother's hair up in a knot, her great-grandfather's spectacles, a denim jacket and a gold bird on it
-  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee,
-    body:[ pt(BOX(4.2,11,0.7), bwM(0,25.4,2.8,1), 0xf6f4ee), pt(SPH(5,4), bwM(2.7,28.6,3.05, 0.75,0.55,0.3), 0xf0c050), pt(BOX(1.1,0.5,0.3), bwM(3.5,28.75,3.1,1), 0xf0c050) ],
-    head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.9,-0.7, 3.95,3.5,3.95), 0x9a4a2a), pt(SPH(8,6), bwM(0,8.6,-1.6, 1.9,1.7,1.9), 0x9a4a2a), pt(BOX(6.2,1.3,1.1), bwM(0,6.7,3.1,1), 0x9a4a2a) ]) }); }
-  // Walter Finch, 1989: Leopold's boy, sixty, a grey suit with wide lapels, a maroon tie, his father's round spectacles, grey
-  // at the sides and not much on top
-  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14,
-    body:[ pt(BOX(3.6,10.4,0.7), bwM(0,25.6,2.8,1), 0xf6f2ea), pt(BOX(1.3,8.6,0.5), bwM(0,25.4,3.2,1), 0x7a2a3a), pt(BOX(1.9,1.3,0.5), bwM(0,30.4,3.25,1), 0x7a2a3a),
-      pt(BOX(2.2,10.6,0.8), bwM(-2.3,25.4,2.95, 1,1,1, 0,0,0.12), 0x4e5060), pt(BOX(2.2,10.6,0.8), bwM(2.3,25.4,2.95, 1,1,1, 0,0,-0.12), 0x4e5060), pt(BOX(2,1,0.4), bwM(-3.1,28.2,3.3,1), 0xf0c050) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,4.3,-1.3, 3.95,2.6,3.4), 0x9a968e), pt(SPH(6,5), bwM(-3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e), pt(SPH(6,5), bwM(3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e) ]) }); }
-  // the walking-tour man, today: a bright shirt, a cap, and a little flag on a stick so his party can find him
-  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880,
-    body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ],
-    arm:s=>s>0 ? [ pt(CYL(0.32,0.32,24,6), bwM(0,-22,1.4,1), 0x8a8a92), pt(BOX(0.5,5,8), bwM(0,-31,5.4,1), 0xd6452f) ] : [],
-    head:[ pt(SPH(10,6), bwM(0,5.9,-0.2, 3.95,2.7,3.95), 0x2c3a6b), pt(BOX(5.6,0.5,4), bwM(0,5.2,4.6,1), 0x2c3a6b), pt(BOX(2.6,0.6,0.5), bwM(0,2.75,3.6,1), 0x3a2a20) ] }); }
+  const makeRobin=()=>makeFolk({as:{k:'robin', c1:0x3a5a8a, c2:0x24242c, c3:0xa3301f, hr:0x9a4a2a, sk:0xf0c8a8, age:0, vig:3, fem:1, who:'robin'}});
+  // Walter Finch, 1989: Leopold's boy, sixty, a grey suit, a maroon tie, his father's round spectacles, grey and not much on top
+  const makeWalter=()=>makeFolk({as:{k:'walter', c1:0x5e6070, c2:0x5e6070, c3:0x7a2a3a, hr:0x9a968e, sk:0xf0c8a8, age:2, vig:1, size:104, drive:'LR', who:'walter'}});
+  // the walking-tour man, today: a bright coat, a cap, and a little flag on a stick so his party can find him
+  const makeGuide=()=>makeFolk({as:{k:'guide', c1:0xf08030, c2:0x4a4438, c3:0x2c3a6b, hr:0x3a2a20, sk:0xd8a880, age:1, vig:3, drive:'R', grip:[0,.95], who:'guide'}});
 
   // ---------- the window on the boards: a little savings booth; and the taffy cart ----------
   const FIN={ x:580, z:23, wx:1880, wz:28, gx:470, gz:74 };   // (the booth's front; her cart; where the walking tour stops today)

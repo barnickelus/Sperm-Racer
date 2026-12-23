@@ -56,16 +56,8 @@
     return L.length ? FRESH.pick(townOwn(q, L)) : null; }
 
   // ---------- Mac and Dee ----------
-  function makeMac(){ return makeFolk({ top:0x5c5a3c, bot:0x4a4636, leg:0x5c5a3c, shoe:0x3a2a1c, skin:0xd8a080,
-    body:[ pt(SPH(5,4), bwM(0,28.4,3.1,0.42), 0xc89030), pt(SPH(5,4), bwM(0,25.2,3.2,0.42), 0xc89030), pt(SPH(5,4), bwM(0,22,3.1,0.42), 0xc89030),
-      pt(BOX(0.5,2.2,2.2), bwM(4.75,29.6,0,1), 0x2c3a6b), pt(new T.TorusGeometry(2.1,0.85,6,12), bwM(0,32.1,0, 1,1,1, Math.PI/2,0,0), 0x8a3a2a) ],
-    arm:s=>[ pt(CYL(1.5,1.5,1.2,8), bwM(0,-10.2,0,1), 0x4a4832) ],
-    head:[ pt(SPH(10,7), bwM(0,2.0,0.9, 3.5,2.4,3.2), 0x8a8478), pt(SPH(10,6), bwM(0,5.9,-0.3, 3.95,2.3,3.95), 0x3e3c34), pt(BOX(5.6,0.6,2.2), bwM(0,5.2,3.6,1), 0x3e3c34),
-      pt(SPH(5,4), bwM(0,3.3,3.9, 0.55,0.5,0.45), 0xc87860) ] }); }
-  function makeDee(){ return makeFolk({ top:0x8a4a6a, bot:0x3a3a4a, leg:0x3a3a4a, shoe:0xe8e4dc, skin:0x9a6040,
-    body:[ pt(BOX(4.6,10.6,0.7), bwM(0,25.4,2.8,1), 0xe8c060), pt(new T.TorusGeometry(2.1,0.7,6,12), bwM(0,32.2,0, 1,1,1, Math.PI/2,0,0), 0x2f8a8a) ],
-    head:[ pt(SPH(10,7), bwM(0,4.6,-0.9, 3.95,3.5,3.9), 0x3a3a3a), pt(SPH(8,6), bwM(0,6.4,-3.4, 1.8,1.6,1.8), 0x3a3a3a), pt(CYL(6.6,6.6,0.5,16), bwM(0,6.4,0,1), 0xd8c070), pt(CYL(3.9,4.1,2.6,14), bwM(0,7.8,-0.2,1), 0xd8c070),
-      pt(new T.TorusGeometry(4.0,0.35,6,16), bwM(0,6.9,-0.2, 1,1,1, Math.PI/2,0,0), 0xa3301f) ] }); }
+  const makeMac=()=>makeFolk({as:{k:'mac', c1:0x5c5a3c, c2:0x4a4636, c3:0x8a3a2a, hr:0x8a8478, sk:0xd8a080, age:2, vig:1, sit:'sand', way:2, who:'mac'}});
+  const makeDee=()=>makeFolk({as:{k:'dee', c1:0x8a4a6a, c2:0x3a3a4a, c3:0x2f8a8a, hr:0x5a5856, sk:0x9a6040, age:2, vig:2, fem:1, sit:'sand', way:4, who:'dee'}});
   function glowTex(){ return tex('macglow', 64, 64, (g,w,h)=>{ const r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(255,230,160,1)'); r.addColorStop(0.35,'rgba(255,150,60,.7)'); r.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=r; g.fillRect(0,0,w,h); }, {clamp:true}); }
   function buildTales(){
     const now=NOW(), y=sandY(MACP.x, MACP.z);
@@ -73,8 +65,7 @@
     if(Y89()){ W.mac=null; return; }   // (1989: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
     const M=W.mac={ x:MACP.x, z:MACP.z, y, hd:-0.2, root:new T.Group(), fig:null, glow:null, speaking:false, hello:-99, called:false };
     M.root.name='acw-tales'; add(M.root);
-    const fig=M.fig=now ? makeDee() : makeMac(); fig.root.position.set(M.x, y, M.z); fig.root.rotation.y=M.hd; M.root.add(fig.root);
-    fig.body.position.y=-14.6; fig.legs.forEach((l,i)=>{ l.rotation.x=-1.42; l.rotation.z=(i?-1:1)*0.1; }); fig.arms.forEach(a=>{ a.rotation.x=-0.75; });
+    const fig=M.fig=now ? makeDee() : makeMac(); fig.root.position.set(M.x, y+(now ? 1.2 : 0), M.z); fig.root.rotation.y=M.hd; M.root.add(fig.root);
     const P=[], R=new T.Matrix4().makeRotationY(M.hd), at=(x,yy,z)=>new T.Vector3(x,yy,z).applyMatrix4(R).add(new T.Vector3(M.x, y, M.z)), M4=(x,yy,z,sx,sy,sz,rx,ry,rz)=>{ const v=at(x,yy,z); return bwM(v.x, v.y, v.z, sx, sy, sz, rx||0, (ry||0)+M.hd, rz||0); };
     if(now){   // Dee: a blanket, a shopping cart of bags, a little radio
       P.push(pt(BOX(30,1.2,22), M4(0,0.6,-1,1), 0x3a6a8a), pt(BOX(30.4,1.3,2), M4(0,0.7,4,1), 0xd6452f), pt(BOX(30.4,1.3,2), M4(0,0.7,-6,1), 0xd6452f));
@@ -82,7 +73,7 @@
       for(const [bx,bz,c] of [[-25,-4,0xf0f0ea],[-19,0,0x2a6a3a],[-23,2,0x2c3a6b],[-18,-5,0xe8b030]]) P.push(pt(SPH(8,6), M4(bx,19.5,bz, 3.6,4.2,3.2), c));
       P.push(pt(BOX(6,3.6,2.4), M4(10,1.9,8,1), 0x2a2a30), pt(CYL(0.9,0.9,0.4,10), M4(11.4,2.4,9.25,1, 1,1, Math.PI/2,0,0), 0xc8c8c8), pt(CYL(0.15,0.15,7,4), M4(8,6.5,8,1,1,1,0,0,0.3), 0x8a8a8a));
     } else {   // Mac: a bedroll, his duffel, his old helmet on the sand, a coffee can of embers
-      P.push(pt(CYL(3.4,3.4,26,10), M4(0,3.2,-2, 1,1,1, 0,0,Math.PI/2), 0x7a5a3a), pt(CYL(3.5,3.5,1.2,10), M4(-8,3.2,-2, 1,1,1, 0,0,Math.PI/2), 0x3a2a1c), pt(CYL(3.5,3.5,1.2,10), M4(8,3.2,-2, 1,1,1, 0,0,Math.PI/2), 0x3a2a1c));
+      P.push(pt(CYL(3.4,3.4,26,10), M4(0,3.2,-9, 1,1,1, 0,0,Math.PI/2), 0x7a5a3a), pt(CYL(3.5,3.5,1.2,10), M4(-8,3.2,-9, 1,1,1, 0,0,Math.PI/2), 0x3a2a1c), pt(CYL(3.5,3.5,1.2,10), M4(8,3.2,-9, 1,1,1, 0,0,Math.PI/2), 0x3a2a1c));
       P.push(pt(CYL(4.2,4.2,13,10), M4(-17,4.2,-4, 1,1,1, 0,0,Math.PI/2), 0x6a6448), pt(SPH(8,6), M4(-23.5,4.2,-4, 2,4.2,4.2), 0x6a6448), pt(SPH(8,6), M4(-10.5,4.2,-4, 2,4.2,4.2), 0x6a6448));
       P.push(pt(SPH(12,6), M4(13,0.6,7, 4.3,2.4,4.3), 0x5a5a3a), pt(CYL(6.2,6.2,0.5,16), M4(13,0.6,7,1), 0x55553a));
       P.push(pt(CYL(2.3,2.3,4.8,10), M4(4,2.4,15,1), 0x8a8a8a), pt(CYL(1.9,1.9,0.3,10), M4(4,4.7,15,1), 0x2a1a10), pt(CYL(1.1,0.9,2.4,8), M4(-6,1.2,13,1), 0xb8b8b8));

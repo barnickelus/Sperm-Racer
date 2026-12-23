@@ -20,21 +20,9 @@
 
   // (the Don, Nicky and Sal themselves are made in g3a_flock.js)
   // the man from the revenue office: a gray suit, a gray fedora, round spectacles, a moustache and a little notebook
-  function makeAgent(){
-    const SK=0xf2cca6, SU=0x70727c, SH=0x141016;
-    const root=new T.Group(), body=pivot(root,0,0,0);
-    body.add(mobSolid([ pt(BOX(9,12.5,5.4), bwM(0,26,0,1), SU), pt(BOX(8.6,4,5), bwM(0,20,0,1), SU),
-      pt(BOX(3.4,3.2,0.6), bwM(0,30.6,2.75,1), 0xf6eee0), pt(BOX(1.6,7,0.6), bwM(0,27.5,2.8,1), 0x7a2a2a), pt(CYL(1.4,1.6,2.4,6), bwM(0,32.8,0,1), SK) ]));
-    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.1,19,0); p.add(mobSolid([ pt(BOX(3.4,17,3.8), bwM(0,-8.5,0,1), SU), pt(BOX(3.6,2.2,6), bwM(0,-17.9,0.9,1), SH) ])); return p; });
-    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.6,31.5,0), parts=[ pt(BOX(2.5,11.5,2.7), bwM(0,-5.9,0,1), SU), pt(SPH(8,6), bwM(0,-12.3,0, 1.5,1.5,1.5), SK) ];
-      if(s>0) parts.push(pt(BOX(3.2,4.4,0.8), bwM(0,-12.6,2,1), 0xf6eee0));
-      p.add(mobSolid(parts)); return p; });
-    const head=pivot(body, 0,33.5,0);
-    head.add(mobSolid([ pt(SPH(10,8), bwM(0,3.5,0, 3.9,4.1,3.9), SK), pt(BOX(2.6,0.7,0.7), bwM(0,2.3,3.7,1), 0x3a2a20),
-      pt(new T.TorusGeometry(1.05,0.22,6,12), bwM(-1.5,4.4,3.8,1), 0x141016), pt(new T.TorusGeometry(1.05,0.22,6,12), bwM(1.5,4.4,3.8,1), 0x141016) ]));
-    const hat=makeFedora(); hat.position.set(0,6.6,0); head.add(hat);
-    return {root, body, legs, arms, head, hat};
-  }
+  function makeAgent(){ const f=makeFolk({as:{k:'agent', c1:0x70727c, c2:0x70727c, c3:0x7a2a2a, hr:0x3a2a20, sk:0xf2cca6, age:1, vig:1, style:1, walk:1, nod:1, drive:'LR', grip:[0,.75], who:'agent'}});
+    f.hat=makeFedora(); f.hat.position.set(0,6.6,0); f.hat.visible=false; f.head.add(f.hat);   // (the one that can be snatched: until then he wears the one drawn with him)
+    f.bare=()=>{ f.as.style=0; f.hat.visible=true; }; return f; }
   function makeFedora(){ return mobSolid([ pt(CYL(3.6,4.1,3.6,12), bwM(0,2.3,0,1), 0x5c5e66), pt(CYL(6.4,6.4,0.6,16), bwM(0,0.3,0, 1,1,1.12), 0x5c5e66), pt(CYL(4.15,4.15,1.1,12), bwM(0,0.95,0,1), 0x26262c) ]); }
   // the Don's office: a fruit crate to sit on, a café table, and a striped parasol over it all
   function makeOffice(){
@@ -200,7 +188,7 @@
       else if(near<420 && W.t-D.hintT>12){ D.hintT=W.t; hint('Fly low over his head to snatch the hat'); } }
   }
   function hatSnatch(A, B){ const D=W.don; A.hatless=true; A.leaveT=0; A.write=0;
-    const h=A.hat; unparent(h); D.root.add(h); D.carrying=h; h.scale.setScalar(1);
+    const h=A.hat; A.bare(); unparent(h); D.root.add(h); D.carrying=h; h.scale.setScalar(1);
     burst(A.x, A.y+46, A.z, 0xf3e3c0, 10, 34, 0.5, 4); if(W.au){ sfxCoin(100); sfxCoo(); }
     sayAt(mobAt.agent, 'Hey! My hat!', 2.4, 'ppl', 'mob:agent'); setTimeout(()=>{ if(D.agent===A) sayAt(mobAt.agent, PICK(['Come back here with that!','That was a three-dollar hat!','Of all the... a bird!']), 2.8, 'ppl', 'mob:agent'); }, 2600);
     say(B, birdOne(B,'hat'), 2.2);

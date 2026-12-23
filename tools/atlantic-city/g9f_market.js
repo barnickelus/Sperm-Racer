@@ -59,10 +59,8 @@
     g.fillStyle=ink; g.font=F+'27px '+fam; g.textAlign='left'; const P=LANDPX[q.e]; [['MEADOWS',P.m],['INLET',P.i],['BOARDWALK',P.b]].forEach(([n,v],i)=>{ const yy=302+i*31; g.textAlign='left'; g.fillText(n+' LOT', 34, yy); g.textAlign='right'; g.fillText(round$(v), w-34, yy); });
     if(TODAY()){ g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.6; g.beginPath(); for(const [a,b] of [[150,60],[60,10],[210,180],[330,250],[120,150],[20,210]]){ g.moveTo(150,60); g.lineTo(a+40,b+60); g.lineTo(a*1.4,b*1.5); } g.stroke(); }
     MKP.tex.needsUpdate=true; }
-  function makeCrumb(){ const y89=Y89(); return makeFolk(y89 ? { top:0xf4f4f8, bot:0x2a2e3a, shoe:0x141016, who:'crumb89', body:[ pt(BOX(0.9,11,0.5), bwM(-2.4,26,3.1,1), 0xd02a2a), pt(BOX(0.9,11,0.5), bwM(2.4,26,3.1,1), 0xd02a2a), pt(BOX(1.7,8.6,0.5), bwM(0,27,3.3,1), 0xf0c050) ],
-      arm:s=>s>0 ? [ pt(BOX(1.7,5,1.9), bwM(0,-14.4,0.8, 1,1,1, 0.3,0,0), 0x2a2a2e), pt(CYL(0.18,0.18,4,5), bwM(0.4,-18.4,1.8, 1,1,1, 0.3,0,0), 0x141016) ] : [], head:[ pt(SPH(10,7), bwM(0,5.4,-0.8, 3.9,3.3,3.9), 0x241a14) ] }
-    : { top:0x8a5a4a, bot:0x5a4a42, shoe:0x2a1c14, who:'crumb27', body:[ pt(BOX(3,8,0.6), bwM(0,27.6,3.1,1), 0xf6eee0), pt(BOX(1.3,6,0.5), bwM(0,27.4,3.5,1), 0x2f5a48), pt(BOX(8.6,1.2,0.7), bwM(0,21.6,3.2,1), 0x6a4236) ],
-      head:[ pt(CYL(3.9,3.9,2.4,14), bwM(0,7.6,-0.2, 1,1,1, 0,0,Y29()?0.22:0), 0xf0e0b0), pt(CYL(6,6,0.5,18), bwM(0,6.5,0, 1,1,1, 0,0,Y29()?0.22:0), 0xf0e0b0), pt(CYL(4,4,0.8,14), bwM(0,7,-0.1, 1,1,1, 0,0,Y29()?0.22:0), 0x2c3a6b), pt(BOX(3.4,0.8,0.7), bwM(0,2.5,3.7,1), 0x5a3a22), pt(SPH(9,6), bwM(0,4.6,-1.3, 3.85,3.3,3.3), 0x5a3a22) ] }); }
+  const makeCrumb=()=>makeFolk({as:Y89() ? {k:'crumb89', c1:0xf4f4f8, c2:0x2a2e3a, c3:0xf0c050, hr:0x241a14, sk:0xf0c8a8, age:0, vig:3, drive:'LR', grip:[0,.8], who:'broker'}
+    : {k:'crumb', c1:0x8a5a4a, c2:0x5a4a42, c3:0x2f5a48, hr:0x5a3a22, sk:0xf0c4a0, age:1, vig:Y29() ? 1 : 3, size:106, drive:'LR', who:'broker'}});
   function buildMarket(){ const y=MAP.DECK_Y, x=MKP.x, z=MKP.z, e=W.era, H=MK_HOUSE[e], G=new T.Group(); G.name='acw-market'; add(G); MKP.panel=false; MKP.drawn=null; MKP.said=0; MKP.near=false; MKP.idleT=9; MKP.p=null;
     if(TODAY()){   // (nobody left behind the counter: a machine, scuffed, with a crack across it, and it still works)
       G.add(mobSolid([ pt(BOX(30,58,11), bwM(x,y+29,z-8,1), 0x3a4048), pt(BOX(33,3,14), bwM(x,y+1.5,z-8,1), 0x24282e), pt(BOX(33,11,13), bwM(x,y+58,z-7.6,1), 0x24282e), pt(BOX(12,5,6), bwM(x+4,y+17,z-1.5, 1,1,1, -0.5,0,0), 0x5a626c), pt(BOX(5,4,0.8), bwM(x-9,y+15,z-2.1, 1,1,1, 0,0,0.2), 0xe8c040), pt(BOX(4,3,0.8), bwM(x-8,y+10,z-2.1, 1,1,1, 0,0,-0.12), 0xd84a4a) ]));
@@ -111,7 +109,7 @@
   // ---------- each frame ----------
   function marketTick(dt){ if(!W.birds.length || !W.haul) return; const B=me(), r=B.r, t=W.t, p=MKP.p; if((MKP.bt=(MKP.bt||0)-dt)<=0){ MKP.bt=1; mkBoardDraw(); }
     const d=Math.hypot(r.x-MKP.x-(p?10:0), r.z-MKP.z-20), near=B.mode==='ground' && Math.abs(B.g-MAP.DECK_Y)<3 && !W.cover && !GATE.ph && !IN.room && d<62 && r.z>MKP.z-2, busy=!!(W.don && W.don.talk) || !!(W.finch && (W.finch.talk || W.finch.panel)) || storyTalk();
-    if(p) { roadFig(p, dt, r); const f=p.fig; f.arms[0].rotation.x=-0.9+(p.speaking ? Math.sin(t*6)*0.3 : 0); f.arms[1].rotation.x=Y89() ? -2.3 : -0.95+(p.speaking ? Math.sin(t*5+1)*0.35 : 0); f.arms[1].rotation.z=Y89() ? -0.35 : 0; }
+    if(p) { roadFig(p, dt, r); const f=p.fig; f.arms[0].rotation.x=-0.9+(p.speaking ? Math.sin(t*6)*0.3 : 0); f.arms[1].rotation.x=Y89() ? 0 : -0.95+(p.speaking ? Math.sin(t*5+1)*0.35 : 0); f.arms[1].rotation.z=Y89() ? 6 : 0; }
     const want=near && !busy; if(want!==MKP.panel){ mkShow(want); if(want && t>(MKP.helloT||-99)+40){ MKP.helloT=t; ROAD.seen.mkt=1; roadSave(); mkSay('hello'); hudJob(true); } }
     if(MKP.panel){ if((MKP.dt=(MKP.dt||0)-dt)<=0){ MKP.dt=0.5; mkDraw(); } if(B.mode!=='air') W.camFocus=[MKP.x+(p?16:0), MAP.DECK_Y+34, MKP.z-6]; }
     else if(p && d<260 && d>70 && t>MKP.idleT && !birdsBusy() && !acSpeech.busy && !busy){ MKP.idleT=t+20+16*Math.random(); mkSay('idle'); } }

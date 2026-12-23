@@ -90,10 +90,7 @@
       {g:new T.BoxGeometry(10,0.4,5), m:bwM(7,0.4,2,1,1,1,0,0.3,0), c:0x7cae6a}, {g:new T.CylinderGeometry(1.8,1.8,0.6,10), m:bwM(-9,0.3,3,1), c:0xe8b93a}], 'pawntray');
     R.tray.position.set(0,32.4,CZ-2); R.tray.visible=false; G.add(R.tray);
     // the woman behind the counter: a cardigan, her glasses on a chain, grey hair in a bun, a jeweller's loupe in one eye
-    const pb=makeFolk({ top:0x6a2a4a, bot:0x2a2a32, shoe:0x141016, skin:0xe8b890, skirt:0x2a2a32, leg:0xe8b890,
-      body:[ pt(BOX(5.4,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0), pt(SPH(5,4), bwM(0,26,2.9,0.5), 0xe8b93a) ],
-      head:[ pt(SPH(10,7), bwM(0,5.2,-0.6, 4.0,3.4,4.0), 0xc8c8c8), pt(SPH(8,6), bwM(0,6.6,-3.6, 1.9,1.9,1.9), 0xc8c8c8),
-        pt(BOX(5.8,0.5,0.4), bwM(0,4.2,3.9,1), 0x141016), pt(CYL(1.1,1.1,0.4,10), bwM(-1.4,4.2,3.95,1,1,1,Math.PI/2,0,0), 0xbfe0f0), pt(CYL(1.0,1.2,1.8,8), bwM(1.4,4.2,4.7,1,1,1,Math.PI/2,0,0), 0x141016) ] });
+    const pb=makeFolk({as:{k:'pawn', c1:0x6a2a4a, c2:0x2a2a32, c3:0xf6eee0, hr:0xc8c8c8, sk:0xe8b890, age:3, vig:1, fem:1, skt:1, who:'pawn'}});
     pb.root.position.set(0,5,PW.NZ); pb.root.rotation.y=Math.PI; G.add(pb.root);   // (on a step behind the counter, as they are)
     F.length=0; F.push({g:new T.BoxGeometry(70,5,20), m:bwM(0,2.5,PW.NZ,1), c:0x3a2a1c}); G.add(things(F,'pawnstep'));
     R.npcs=[{ id:'pawn', fig:pb, x:R.ox, y:5, z:R.oz+PW.NZ, hd:Math.PI, r:84, lines:pawnLines }];

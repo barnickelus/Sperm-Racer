@@ -37,7 +37,7 @@
     // for some; 22 any other woman's; 21 a man's or a child's). Whatever is on the
     // head and has a rule of its own for being worn (under 8) carries 32 more, so
     // the shader tips and sizes it with the face.
-    const fem=kind==='woman'||(typeof FEM_KINDS!=='undefined' && FEM_KINDS.has(kind));
+    const fem=kind==='woman'||(typeof FEM_KINDS!=='undefined' && FEM_KINDS.has(kind))||kind.charAt(0)==='@' && CAST_FEM.has(kind.slice(1));
     const armTag=kind==='woman'?20:fem?22:21;
     // A surface of rows of points, each row closed on itself (no seam in its shading), wound to face outward whichever
     // way its rows run. end: a point that closes the last row (the underside of a skirt).
@@ -140,7 +140,7 @@
           const vx=ty*uz-tz*uy, vy=tz*ux-tx*uz, vz=tx*uy-ty*ux, u=j/(m-1), r=w*Math.pow(Math.sin(Math.PI*(.2+.8*u)),.7)*(j===m-1?0:1);
           const g=k/n*2*Math.PI, e=r*Math.cos(g), f=r*flat*Math.sin(g), eu=e*ct-f*st, ev=e*st+f*ct;
           return [c[0]+ux*eu+vx*ev, c[1]+uy*eu+vy*ev, c[2]+uz*eu+vz*ev]; }, m,n,part,slot,o); } };
-    if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
+    if(kind.charAt(0)==='@') CAST_K[kind.slice(1)](F); else if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
     // An umbrella (24), for the grown people in street clothes: a shaft from the right hand, held before the shoulder, and
     // eight gores over the head. Folded away to nothing until it rains (PPL_VTX, "the rain"). A man's is black; a woman's
     // of the old years takes her hat's colour, darkened; later ones take the colour of the wearer's top.
@@ -193,11 +193,13 @@
       cap:C([[0,1.14],[.8,1.2],[1.02,1.78],[1.6,1.92],[3.1416,2.06]]) };
     // (near to, short hair is cut in tips: the cap comes a little lower than the hair, and the tips are cut out of it: pplTips, e2_paint.js)
     const near=F.fine && sl===8 && (cut==='short' || cut==='thin'), TIPS=C([[0,1.17],[.6,1.11],[.785,1.32],[.9,1.9],[1,1.98],[1.178,1.98],[1.3,1.9],[1.4,1.76],[1.6,1.67],[1.8,1.96],[2,2.19],[3.1416,2.21]]), SHORT=near ? TIPS : LINE.short;
+   
+    LINE.tail0=LINE.tail;   // (drawn up, with no tail: a knot is put on it)
     const line=sl!==8 ? LINE.cap : cut==='thin' ? (d=>.95+(SHORT(d)-.95)*S(.72,1,d)) : cut==='short' ? SHORT : LINE[cut]||LINE.short;
     // how it stands off the head: close for a man; a bob is fullest at the ear and turns in at its ends; a perm is all curls
     const off=sl!==8 ? ()=>.035 : cut==='bob' ? (d,t)=>.05+.2*S(.6,1,d)*Math.sin(Math.PI*Math.min(1,t*1.08))+.012*Math.sin(d*9)*t :
       cut==='long' ? (d,t)=>.05+.1*S(.6,1.1,d)*t+.015*Math.sin(d*8)*t : cut==='perm' ? (d,t,a)=>.16+.05*Math.sin(a*7)*Math.sin(t*9+1)+.05*Math.sin(Math.PI*t) :
-      cut==='tail' ? (d,t)=>.04+.03*S(1.6,2.6,d)*t : (d,t)=>.035+.03*Math.sin(Math.PI*t)+.01*Math.sin(d*7)*t-.3*S(1.75,2.5,d)*t*t*t;   // (at the nape it lies on the neck)
+      cut==='tail' || cut==='tail0' ? (d,t)=>.04+.03*S(1.6,2.6,d)*t : (d,t)=>.035+.03*Math.sin(Math.PI*t)+.01*Math.sin(d*7)*t-.3*S(1.75,2.5,d)*t*t*t;   // (at the nape it lies on the neck)
     F.shell(line,off,5,sl,Object.assign({},hair,cut==='thin'&&sl===8?{from:()=>.95}:{},near?{ln:2,down:1}:{}));
     // loose curls, a few, that break the line of the head: at the nape, by the temple, and one at the crown of the hatless
     if(F.fine && !F.lite && sl===8){ const cu=(p,w)=>F.lock(p,w,5,8,{...hair,m:8,n:3,flat:.5});
@@ -319,6 +321,7 @@
     vec2 pplWhere(out float hd){
       float pose=aMove.w, L=aMove.x, ph=aMove.z; hd=aPose.z; vec2 dir=vec2(sin(hd),cos(hd)), pos=aPose.xy;
       acwId=aAct.x; acwTa=uT-aAct.y; acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0; acwLg=0.0;
+      if(acwId<-0.5){ acwTW=0.0; acwOn=0.0; return pos; }                                                 // (one of the story's own people, who is put where they stand each frame: e4_cast.js)
       acwTW=uT-aAct.w-(acwId>0.5 ? clamp(acwTa,0.0,aAct.z-aAct.y) : 0.0);
       acwOn=acwId>0.5 ? smoothstep(0.0,0.2,acwTa)*(1.0-smoothstep(aAct.z,aAct.z+0.6,uT)) : 0.0;
       float d=acwTW*aMove.y+ph*L*2.0;
@@ -515,7 +518,7 @@
       float wd=mix(clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd), cd*0.00125*mix(0.5,1.85,smoothstep(0.12,0.88,sd)), nr)*sw*tp;
       wd*=1.0+0.3*smoothstep(240.0,700.0,cd)-0.4*smoothstep(900.0,1700.0,cd);
       ${outer ? 'wd*=1.5; bp+=nn*wd*aSk.w; float gd=pose>5.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); vec3 vw=normalize(bp-cameraPosition); bp+=vw*min(5.5*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02));' : `wd*=mix(0.7,1.0,smoothstep(150.0,300.0,cd));
-      float jn=1.0; if(part>7.5 && part<9.5 && vLn.y<18.6) jn=lnc>25.5 && lnc<26.5 ? 1.0-smoothstep(16.15,16.95,vLn.y) : lnc>26.5 ? 1.0-smoothstep(17.25,18.05,vLn.y) : lnc<0.5 ? smoothstep(16.68,17.2,vLn.y) : 1.0;
+      float jn=1.0; if(part>7.5 && part<9.5 && vLn.y<18.6 && aPS.z<27.5) jn=lnc>25.5 && lnc<26.5 ? 1.0-smoothstep(16.15,16.95,vLn.y) : lnc>26.5 ? 1.0-smoothstep(17.25,18.05,vLn.y) : lnc<0.5 ? smoothstep(16.68,17.2,vLn.y) : 1.0;
       else if(part>5.5 && part<7.5 && aPS.y<1.0 && vLn.y<1.6) jn=lnc>25.5 ? smoothstep(3.05,3.75,vLn.z) : 1.0-smoothstep(2.7,3.3,vLn.z);
       else if(part<0.5 && lnc<27.5) jn=1.0-smoothstep(0.04,0.25,(aPS.x-part)*2.5);   // (and where the trunk runs into the arm it has none: it was left as a slit in the cloth beside the armpit)
       bp+=nn*(wd*jn-0.03*(1.0-jn))*aSk.w;`} }`;
@@ -532,6 +535,10 @@
     //  of it they set off as gently. ez: how much of the step is left)
     float ez=1.0; if(acwId>0.5 && acwId<16.5) ez=acwTa>=0.0 && uT<aAct.z ? 1.0-smoothstep(0.0,0.32,acwTa) : smoothstep(0.0,0.3,uT-aAct.z);
     float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*step(0.004,ez);
+    // (the story's own people, e4_cast.js: their walk comes as the way gone so far and the pace; aAct and aAim hold the arms the story
+    //  moves, how far into talk they are with the mouth in its fraction, and a nod)
+    bool own=acwId<-0.5; if(own){ d=L-1.0; ez=smoothstep(1.0,9.0,aMove.y); if(ez<0.005) walk=0.0; }
+    float spk=own ? step(1.0,aAim.y) : aHr.w==uSpeaker.x && uSpeaker.x>0.5 ? 1.0 : 0.0, spT=own ? floor(aAim.y)/31.0 : uTalk, spJ=own ? fract(aAim.y)*0.27 : uSpeaker.z;
     float vv=aMove.y; if(acwGo>0.5){ walk=1.0; ez=1.0; vv=aAim.z; d=acwFw*acwMv;
       if(acwId>16.5){ float k=floor(acwId+0.004)-17.0; d+=aAct.w; if(mod(k,2.0)>0.5) ez=smoothstep(0.0,5.0,acwLg-acwMv); if(k>1.5) ez=min(ez,smoothstep(0.0,0.35,acwTa)); } }
     // who is walking (packed over the figure's details by pplManner): how old, 0 to 1; a woman; how lively, 0 to 1 (the same
@@ -691,15 +698,15 @@
     // one who is speaking talks with the hands: they come up as the line begins (uTalk, eased by pplTalk), beat with the forearm
     // while it lasts, a little more on a loud syllable, and go down after the last word; the trunk a little forward
     // (some with both hands, a few hardly at all)
-    if(aHr.w==uSpeaker.x && uSpeaker.x>0.5 && phn<0.5 && pose<2.5 && lie<0.5){
-      float g=uTalk*uTalk*(3.0-2.0*uTalk)*(0.72+0.28*clamp(uSpeaker.z*5.0,0.0,1.0))*(h3<0.2 ? 0.25 : 1.0)*(1.0-0.65*walk);
+    if(spk>0.5 && phn<0.5 && (pose<2.5 || own) && lie<0.5){
+      float g=spT*spT*(3.0-2.0*spT)*(0.72+0.28*clamp(spJ*5.0,0.0,1.0))*(h3<0.2 ? 0.25 : 1.0)*(1.0-0.65*walk);
       float bt=sin(uT*(4.4+1.5*h1)+ph*17.0), b2=sin(uT*(3.7+1.2*h2)+ph*11.0);
       elR=mix(elR,-1.2-0.38*bt,0.85*g); armR=mix(armR,-0.3-0.1*bt,0.85*g); armZR=mix(armZR,0.34+0.2*bt,g);
       if(h2>0.5){ elL=mix(elL,-1.1-0.34*b2,0.8*g); armL=mix(armL,-0.26-0.1*b2,0.8*g); armZL=mix(armZL,-0.34-0.2*b2,g); }
       elZR=mix(elZR,0.0,g); elZL=mix(elZL,0.0,h2>0.5 ? g : 0.0); gpR=mix(gpR,-0.12+0.2*bt,g); gpL=mix(gpL,-0.1+0.2*b2,h2>0.5 ? g : 0.0); wrR=mix(wrR,-0.35*bt,g); wrL=mix(wrL,-0.3*b2,g);
       layR*=1.0-g; if(h2>0.5) layL*=1.0-g;
       lean+=0.045*g; twist+=0.05*b2*g; hroll+=0.04*bt*g; }
-    float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*max(step(0.45,fract(ph*7.0)),phn)*step(pose,2.5);   // (and one reading the telephone holds it up at the bird, filming)
+    float pt=look*(1.0-walk)*(1.0-smoothstep(70.0,150.0,length(tb)))*max(step(0.45,fract(ph*7.0)),phn)*step(pose,2.5)*(own ? 0.0 : 1.0);   // (and one reading the telephone holds it up at the bird, filming)
     if(pt>0.01 && phn<0.5){ armR=mix(armR,-2.5,pt); elR=mix(elR,-0.05,pt); armZR=mix(armZR,0.12,pt); elZR=mix(elZR,0.0,pt); gpR=mix(gpR,0.95,pt); ptF=pt; wrR=mix(wrR,0.0,pt); layR*=1.0-pt; }
     float flm=phn*max(pt,acwOn*step(7.5,acwId)*step(acwId,8.5));                                           // (filming: the telephone upright before the eyes, its back to the bird, and they turn to it)
     // what one does about the bird (g_mind): 1 shoo, 2 step back, 3 come closer, 4 toss a crumb, 5 hold the food close, 6 call a
@@ -777,7 +784,7 @@
     // at the watch, rub the back of the neck, or take hold of the chin: which, and when, is each one's own. (The angles put
     // the wrist and the finger tips where they belong: solved once, by a program, as the ways of standing were. Only within
     // about sixty feet of the eye: farther off nobody could tell, and it would be worked out for nothing.)
-    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && kd<0.5 && phn<0.5 && pusher<0.5 && !(aHr.w==uSpeaker.x && uSpeaker.x>0.5)){
+    if((pArm || (part>4.5 && part<5.5)) && cd<440.0 && pose<1.5 && aSk.w>0.75 && acwId<0.5 && kd<0.5 && phn<0.5 && pusher<0.5 && spk<0.5){
       float bag=fem*step(h1,0.34), nr=1.0-smoothstep(360.0,440.0,cd), gs=nr*hat*step(0.4,h2)*(1.0-bag)*smoothstep(0.9+0.14*h3,0.98+0.14*h3,pplGust(wp0.xz));
       float fr=0.045+0.02*h3, fc=uT*fr+ph*31.0, fk=fract(floor(fc)*0.618+h2), fu=fract(fc)/fr, ln=fk>0.48 && fk<0.62 ? 6.5 : 3.2;
       float fg=nr*still*(1.0-gs)*smoothstep(0.0,0.75,fu)*(1.0-smoothstep(ln,ln+0.8,fu));
@@ -793,9 +800,16 @@
     float uth=0.1+0.4*h1, umb=ucan*smoothstep(uth,uth+0.14,uWet)*step(pose,1.5)*(1.0-lie);
     if(umb>0.01){ armR=mix(armR,0.1,umb); elR=mix(elR,-1.72,umb); armZR=mix(armZR,0.02,umb); elZR=mix(elZR,0.0,umb); gpR=mix(gpR,1.0,umb); wrR=mix(wrR,0.0,umb); ptF*=1.0-umb; fxR*=1.0-umb; roR*=1.0-umb; layR*=1.0-umb; }
     if(layL>0.0){ roL-=1.35*layL; fxL+=fdL*layL; } if(layR>0.0){ roR-=1.35*layR; fxR+=fdR*layR; }
-    { float soak=(1.0-ucan)*smoothstep(0.2,0.55,uWet)*step(pose,1.5)*step(0.001,shape.x)*(acwId>0.5 && acwId<14.5 ? 1.0-acwOn : 1.0);
+    { float soak=(own ? 0.0 : 1.0)*(1.0-ucan)*smoothstep(0.2,0.55,uWet)*step(pose,1.5)*step(0.001,shape.x)*(acwId>0.5 && acwId<14.5 ? 1.0-acwOn : 1.0);
       shrug+=0.42*soak; lean+=0.07*soak; headP+=0.15*soak;
       if(h3>0.62){ armL=mix(armL,-2.75,soak); elL=mix(elL,-1.85,soak); armZL=mix(armZL,-0.25,soak); elZL=mix(elZL,0.0,soak); gpL=mix(gpL,-0.1,soak); } }
+    if(own){ headP+=aAim.z*(1.0-0.5*look);
+      // (an arm the story lifts: up to the level of the chest it is the forearm that comes up, past that the whole arm; one that holds a thing hangs at ease)
+      float aL=aAct.y, aR=aAct.w, wl=max(smoothstep(0.02,0.2,abs(aL)+abs(aAct.z)),step(0.01,aOff.x)), wr=max(smoothstep(0.02,0.2,abs(aR)+abs(aAim.x)),step(0.01,aOff.y));
+      #define ACW_LIFT(A,S,E) S=mix(S,A>0.0 ? A : mix(0.3*A,A,smoothstep(1.35,2.2,-A)),W); E=mix(E,A>0.0 ? -0.22 : mix(1.15*A-0.2,-0.2,smoothstep(1.35,2.2,-A)),W);
+      if(wl>0.0){ float W=wl; ACW_LIFT(aL,armL,elL) armZL=mix(armZL,aAct.z-0.09,W); elZL=mix(elZL,0.22*smoothstep(0.2,1.0,-aL),W); layL*=1.0-W; gpL=mix(gpL,max(aOff.x,0.12),W); wrL*=1.0-W; fxL*=1.0-W; roL*=1.0-W; }
+      if(aAim.x>5.0){ armR=-1.376; armZR=0.1; elR=-2.49; elZR=-0.02; gpR=0.8; layR=0.0; wrR=fxR=roR=0.0; }    // (a telephone at the ear: solved for once by a program)
+      else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
     vec3 p=bp, n=hn; float bend=0.0;
     // the air round this one, in its own frame: the breeze, and the air of its own walking (which comes from in front)
@@ -839,10 +853,10 @@
       p.y-=acwHY; p.yz=acwR(p.yz,ah); n.yz=acwR(n.yz,ah); p.y+=acwHY; }
     else if(pArm){                                                                                         // an arm: the elbow, then the shoulder (and as much of the chest and the back as goes with it)
       bool lf=part<0.5 ? bp.x<0.0 : part<3.5 || part<8.5 && part>7.5; float a=lf?armL:armR, z=lf?armZL:armZR, e=lf?elL:elR, ez=lf?elZL:elZR, sx=(lf?-5.6:5.6)*bw;
-      if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0||opt==27.0?${FB_PX_M.toFixed(2)}:${FB_PX_F.toFixed(2)})*bw; sx-=sign(sx)*nar*bw;
-      bend=-e;
+      if(opt>=20.0||opt==15.0||opt==3.0)sx=sign(sx)*(opt==21.0||opt==27.0||opt>27.5&&fem<0.5?${FB_PX_M.toFixed(2)}:${FB_PX_F.toFixed(2)})*bw; sx-=sign(sx)*nar*bw;
+      bend=-e; vec3 hung=vec3(0.0), hn0=n; if(opt>28.5 && opt<29.5){ hung=vec3(p.x-sx,p.y-17.0,p.z-0.3); p=vec3(sx,17.0,0.3); }   // (28: held fast in the hand; 29: hanging from it, plumb whatever the arm does)
       bool tel=opt>25.5 && opt<27.5; float hdR=phn*(1.0-step(0.01,umb));
-      if(part>7.5 && bp.y<18.75 && (tel || opt<22.5 && opt>19.5)){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
+      if(part>7.5 && bp.y<18.75 && (tel || opt<22.5 && opt>19.5 || opt>27.5)){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
         float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z; bool thb=lnc>26.5 && lnc<27.5;                              // (a finger is told from the thumb by its number, not by its place: a man's first finger lies where a woman's thumb does)
         // (which finger, 0 the first to 3 the little one; where its tip is and its two joints: NF_FGR, e3_figure.js. A joint is a corner)
         float hs=opt==21.0 ? 1.16 : 1.0, held=lf ? two : hdR, j=clamp(floor((0.71-fz/hs)/0.42+0.5),0.0,3.0), tip=j<0.5 ? 15.2 : j<1.5 ? 14.9 : j<2.5 ? 15.08 : 15.55, kb=j<0.5 ? 17.3 : j<1.5 ? 17.38 : j<2.5 ? 17.3 : 17.14; bool fgr=lnc>25.5 && lnc<26.5;
@@ -854,6 +868,7 @@
         else if(held>0.5){ if(fgr){                                                                       // (three of them go round the far edge, bent at two joints; the first lies along the back)
           if(j>0.5){ k2.y=15.5-0.46*((0.08+(1.5-j)*0.42)*hs*(1.0+(bw-1.0)*0.6)-0.3)-0.4*(hs-1.0); k3.y=k2.y-0.4; }
           ACW_BEND(k3,sg*(j<0.5 ? 0.12 : 0.75)*(1.0-smoothstep(k3.y-0.1,k3.y+0.1,bp.y))) ACW_BEND(k2,sg*(j<0.5 ? 0.22 : 0.9)*(1.0-smoothstep(k2.y-0.13,k2.y+0.13,bp.y))) } }
+        else if(opt>27.5){}
         else if(!thb && bp.y<17.6){ g=(g<0.0 ? g : g*(1.0-0.92*(lf?ptL:ptF)*step(j,0.5)))+0.26+(0.045*j+0.03*step(2.5,j))*step(0.0,g);
           vec2 k1=vec2(sx,17.35);
           if(fgr){ ACW_BEND(k3,sg*0.8*g*(1.0-smoothstep(k3.y-0.1,k3.y+0.1,bp.y))) ACW_BEND(k2,sg*1.4*g*(1.0-smoothstep(k2.y-0.14,k2.y+0.14,bp.y))) }
@@ -867,7 +882,7 @@
       { float w=part<0.5 ? 0.0 : 1.0-smoothstep(23.7,25.9,bp.y); if(w>0.0){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez*w); n.xy=acwR(n.xy,ez*w); p.yz=acwR(p.yz,e*w); n.yz=acwR(n.yz,e*w); p.x+=sx; p.y+=24.8; } }
       { float w=wA; p.y-=31.5; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.x-=sx; p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w); p.x+=sx; p.y+=31.5;
         // (an arm that goes up past the level takes its shoulder blade and collar bone with it: up and in, toward the ear)
-        float up2=smoothstep(0.5,1.7,1.0-cos(a)*cos(z))*w; p.y+=0.95*up2; p.x-=sign(sx)*0.55*up2; } }
+        float up2=smoothstep(0.5,1.7,1.0-cos(a)*cos(z))*w; p.y+=0.95*up2; p.x-=sign(sx)*0.55*up2; } if(opt>28.5 && opt<29.5){ p+=hung; n=hn0; } }
     else if(part>4.5 && part<5.5){
       if(shape.x>0.0){
         p.x*=mix(1.0+(shape.x-1.0)*.52,max(bw,0.97),lk);
@@ -938,7 +953,8 @@
     if(sl<0.5) c=sk; else if(sl<1.5) c=aC1; else if(sl<2.5) c=aC2; else if(sl<3.5) c=aC3; else if(sl<4.5) c=vec3(0.03,0.025,0.03);
     else if(sl<5.5) c=aC2*0.6+vec3(0.15,0.02,0.02); else if(sl<6.5) c=aC1; else if(sl<7.5) c=${bwG3(0xf4eee2)}; else if(sl<8.5) c=aHr.rgb;
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
-    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else c=aC1*.48+vec3(.008);
+    else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else if(sl<63.5) c=aC1*.48+vec3(.008);
+    else { float q=sl-64.0; c=pow(vec3(floor(q/1024.0),mod(floor(q/32.0),32.0),mod(q,32.0))/31.0,vec3(2.2)); }   // (a colour named on the spot: castHex, e4_cast.js)
     if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
     vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
     if(opt==18.0 && aHr.w==uFaceId)vPC.a=-1.;
@@ -950,7 +966,7 @@
       if(acwOn>0.001 && (acwId<14.5 || acwId>15.5 && acwId<16.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
         md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
-      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
+      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); vFd=vec4(0.0); }`}
   }`;
