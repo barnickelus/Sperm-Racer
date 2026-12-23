@@ -73,7 +73,7 @@
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
   function winMesh(parts, o){ o=o||{}; const g=mergeW(parts);
-    const m=new T.Mesh(g, mat(Object.assign({vc:true}, WIN))); m.name=o.name||'acw-bld';
+    const m=new T.Mesh(g, mat(Object.assign({vc:true}, winNow()))); m.name=o.name||'acw-bld';
     m.add(new T.Mesh(hanaHullGeo(g), inkMat({inkW:o.inkW||1.2, ink:0.0022, inkMax:6}))); add(m); return m; }
   // the parts: boxes, drums, domes, onions, mansards, pyramids (dimensions in world units, base at y)
   // (a post thinner than the shade map's squares, a lamp standard, a fence post, a veranda's column, goes into the ground as a
@@ -200,7 +200,7 @@
         g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
         const t=s.text, fam=o.font==='Monoton' ? '"Monoton", "Bodoni Moda", serif' : o.font==='Anton' ? '"Anton", Impact, sans-serif' : '"Bodoni Moda", Georgia, serif';
         let fs=40; g.font=(o.font?'':'700 ')+fs+'px '+fam; while(g.measureText(t).width>SW-40 && fs>12){ fs-=2; g.font=(o.font?'':'700 ')+fs+'px '+fam; }
-        g.fillText(t, SW/2, SH/2+2); g.restore(); });
+        g.fillText(t, SW/2, SH/2+2); if(TODAY()) wornLetter(g, t, SW/2, SH/2+2, fs, o, i); g.restore(); });
     }, {clamp:true});
     atlas.wrapS=atlas.wrapT=T.ClampToEdgeWrapping; atlas.generateMipmaps=true; atlas.minFilter=T.LinearMipmapLinearFilter;
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
@@ -210,12 +210,12 @@
     const L0=SIGN_ROWS.filter(s=>!inYd(s)).map(s=>({x:s.x, y:s.y, z:s.z, s:s.w, sy:s.h, sz:1, ry:s.ry, c:0xffffff, slot:s.slot, bulbs:s.bulbs||0, vert:s.vert}));
     // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
     for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
-    batch(g, L, {key:'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
+    batch(g, L, {key:TODAY() ? 'sign27' : 'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
       vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', fdecl:'varying float vSlot; varying float vBulb;\n',
       frag:`{ float sl=floor(vSlot+0.5), col=mod(sl,2.0), row=floor(sl/2.0);   // (rounded: a varying arrives as 35.99999 as often as 36)
         vec2 uv=vec2((col+vUv.x)*0.5, 1.0-(row+1.0-vUv.y)/${NR});
         uv.y=clamp(uv.y, 1.0-(row+0.96)/${NR}, 1.0-(row+0.04)/${NR}); vec3 c=mapTexelToLinear(texture2D(map, uv, -0.5)).rgb; float n=smoothstep(0.3,0.8,uNight);
-        c*=mix(1.0, 1.35, n);
+        c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
         // a border of bulbs that chase at night
         vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); float per=(q.y<0.08||q.y>0.92) ? q.x*40.0 : q.y*5.0+40.0;
         float bulb=vBulb*step(e,0.06)*(1.0-smoothstep(0.2,0.45,length(vec2(fract(per)-0.5, 0.0))));
@@ -251,11 +251,14 @@
           const ti=(P2 ? si2++ : si++)%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=pk(shopCols); if(front && !hall) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
           const shut=TODAY() && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
-          if(shut) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf]);
-          if(!shut) put(awn, aw); else gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
+          // (and one in five of the rest is shut until the spring, its gate down and its own name still over it; so are a good many in the town)
+          const rest=TODAY() && !own && !kit && !pawn && !shut && wornH(x*1.3+zf,front?41:42)<(front?0.2:0.3), down=shut || rest;
+          if(front && down) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf, face, top, rest?1:0]); else if(down && !gone) (W.shutTown=W.shutTown||[]).push([x+w/2, w, zf, face, top]);
+          if(!down) put(awn, aw); else if(shut || !gone) gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, f:face, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
           const bl=((P2 ? hx<0.5 : rnd()<0.5) && !now)?1:0;
-          if(!gone) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut ? signSlot('FOR LEASE',{bg:'#f6f2e8',fg:'#c0302a',font:'Anton'}) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl});
-          if(!gone && !shut) bladeSign(x, w, x0, x1, zf, face, top); }
+          // (where the brokers' price board stands, g9f_market, the board is the sign)
+          if(!gone && !(front && !own && !TODAY() && x<=MKP.x && MKP.x<x+w)) SIGN_ROWS.push({x:x+w/2, y:Y+100, z:zf+face*1.5, w:Math.min(w-20,190), h:28, ry:face>0?0:Math.PI, slot:shut || (rest && !front && wornH(x,44)<0.5) ? wornShut(x) : TODAY() && !front ? signSlot(PICK_H(WORN_TOWN,x*1.3+zf), PICK_H(shopCols,x+zf*0.7)) : signSlot(t, own?OWN_SIGN[1]:kit?KIT_SIGN[1]:pawn?PAWN_SIGN[1]:now?shopCols[ti]:sc), bulbs:bl});
+          if(!gone && !down) bladeSign(x, w, x0, x1, zf, face, top); }
         x+=w; } };
     // the shops along the boards, between the hotels (and the hotel zone behind them: rooming houses and small hotels)
     const H=HOTELS.slice().sort((a,b)=>a.x0-b.x0); let xa=A.BW_X0+60;
@@ -283,15 +286,16 @@
     for(const L of [bodies,flats,gables,awn,tanks,chims,hvac,empties,gates]) for(let i=L.length-1;i>=0;i--) if(inYd(L[i])) L.splice(i,1);
     lighthouseYard(); graniteChurch();
     // the hotel zone's back (Pacific's sea side)
-    const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.1}));
+    const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, winNow(), {attr:{aWin:v=>v.win}, inkW:1.1}));
     batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
     batch(bwGeo('cyl'), tanks, {key:'tank', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract(vSW.y/9.0+0.5)-0.5)*9.0,0.5)*0.5); }`});
     batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a})), {key:'tanktop'});
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
     batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
+    if(TODAY()) wornTown(gates, awn);
     if(empties.length || gates.length) emptyLots(empties, gates, Y);
     W.awns=awn.map(a=>({x0:a.x-a.s/2, x1:a.x+a.s/2, z:a.z, f:a.ry ? -1 : 1, y:a.y+a.sy/2, d:a.sz*Math.cos(a.rx), k:Math.tan(a.rx)}));   // (what a bird who has hit the wall comes down on: g_slap.js)
-    batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`});
+    batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:TODAY() ? 'awning27' : 'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`+(TODAY() ? WORN_AWN() : '')});
     W.stats.buildings=bodies.length;
   }
   // specials: churches with steeples, a picture theatre with a marquee

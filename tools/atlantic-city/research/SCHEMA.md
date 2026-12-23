@@ -21,7 +21,7 @@ real years in `period` and use `basis: "inferred"`.
 | Field | Meaning |
 |---|---|
 | `id` | Lane code and a number: `CLO-014`. The code is the lane. |
-| `lane` | `CLO` clothing · `BRD` brands, ads, signs · `ARC` architecture · `STR` street, boardwalk, beach details · `CEN` census, economy, prices · `TOP` topics, news, slang, customs · `MAP` maps, geography · `TRN` transport, sounds · `FUN` food, shops, amusements, entertainment |
+| `lane` | `CLO` clothing · `BRD` brands, ads, signs · `ARC` architecture · `STR` street, boardwalk, beach details · `CEN` census, economy, prices · `TOP` topics, news, slang, customs · `MAP` maps, geography · `TRN` transport, sounds · `FUN` food, shops, amusements, entertainment · `ECO` the economy by year and the price of land |
 | `topic` | A short path, such as `men/hats` or `boardwalk/railing`. Free text, but reuse the same words so records group. |
 | `eras` | A list from `1927`, `1929`, `1989`, `now`. Put a record in several only when the fact is the same in each. |
 | `period` | When the fact actually held: "1920s", "1923 to 1931", "as of December 2025". |

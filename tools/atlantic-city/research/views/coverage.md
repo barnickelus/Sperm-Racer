@@ -6,23 +6,23 @@ Each cell counts the records that name that part of the game (the `systems` fiel
 | --- | ---: | ---: | ---: | ---: |
 | people.clothes | 28 | 22 | 21 | 16 |
 | people.hair | 15 | 10 | 12 | 7 |
-| people.props | 14 | 12 | 18 | 22 |
+| people.props | 16 | 12 | 18 | 22 |
 | people.mix | 31 | 29 | 36 | 21 |
-| people.work | 20 | 18 | 23 | 18 |
-| talk | 56 | 68 | 57 | 39 |
-| signs | 45 | 55 | 50 | 78 |
-| shops | 25 | 29 | 23 | 27 |
-| buildings | 52 | 73 | 62 | 52 |
+| people.work | 20 | 18 | 23 | 19 |
+| talk | 69 | 75 | 60 | 41 |
+| signs | 49 | 56 | 51 | 83 |
+| shops | 26 | 31 | 24 | 31 |
+| buildings | 52 | 75 | 63 | 58 |
 | piers | 30 | 26 | 8 | 13 |
-| boardwalk | 47 | 44 | 43 | 43 |
-| street | 39 | 39 | 27 | 36 |
-| beach | 35 | 22 | 19 | 36 |
+| boardwalk | 48 | 44 | 43 | 48 |
+| street | 39 | 39 | 28 | 39 |
+| beach | 36 | 22 | 19 | 36 |
 | vehicles | 36 | 32 | 40 | 46 |
 | audio | 29 | 49 | 24 | 21 |
-| map | 48 | 46 | 41 | 32 |
-| story | 53 | 63 | 63 | 29 |
-| economy | 29 | 35 | 50 | 45 |
+| map | 56 | 49 | 47 | 41 |
+| story | 65 | 71 | 68 | 38 |
+| economy | 49 | 46 | 58 | 59 |
 | weather | 8 | 14 | 6 | 8 |
-| lighting | 12 | 15 | 10 | 11 |
+| lighting | 12 | 15 | 10 | 12 |
 
 Thin spots (fewer than 3 records): none

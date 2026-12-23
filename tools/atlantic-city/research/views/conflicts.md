@@ -65,3 +65,7 @@ Records whose notes say that sources conflict, or that a date or figure is unset
 - **FUN-038** (now; piers/the-wheel-dimensions): Gondola capacity differs between two pages of the same site (6 vs six to eight); the Wheel page's 6 × 40 = 240 is the figure given with the total.
 - **FUN-046** (1989; casinos/atlantis-closes-1989): Rutgers' entry for 1985 says Trump bought it in spring 1989 and shut the casino; the entry for May 1989 says Elsinore still owned it when it closed. The two entries are not reconciled on the page, so treat the order of sale and closing as unsettled within spring 1989.
 - **FUN-076** (now; beach/beach-hours-and-under-boardwalk-ban): Notice dated 2024; the tourism site (read Dec 2026) repeats the 6 a.m. to 10 p.m. hours. Whether 2025 or 2026 rules differ was not checked.
+
+## The economy by year and the price of land (ECO)
+
+- **ECO-014** (1927; land/house-lot-margate): The size of the lot is not given. The agent disputed part of her account. Margate is south of Ventnor on the same island.

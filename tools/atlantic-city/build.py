@@ -22,7 +22,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'e2_paint.js', 'e_people.js', 'f_birds.js', 'g_attention.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_junction.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_mind.js', 'g_room.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_flock.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
+parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_scheme_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'd7_stairs.js', 'd8_worn.js', 'e2_paint.js', 'e3_body.js', 'e3_figure.js', 'e_people.js', 'e4_cast.js', 'f_birds.js', 'g_attention.js', 'g_frame.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_ways.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_averages.js', 'g9f_market.js', 'g_mind.js', 'g_rest.js', 'g_room.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_walks.js', 'g_aside.js','g_pace.js', 'g_flock.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
@@ -133,7 +133,7 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
 '''
 once('<body>\n', '<body>\n' + cover, 'cover')
 # 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
-DAY = '22 December 2026'
+DAY = '23 December 2026'
 cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
 s = s.replace('@CAST@', cast).replace('@DAY@', DAY)
 edition = hashlib.sha256(s.encode()).hexdigest()[:8]

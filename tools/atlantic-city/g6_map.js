@@ -159,7 +159,7 @@
       B.push([x-sz-2, y-sz-2, x+sz+2, y+sz+2]); return {Bd, mine, x, y, sz, off, rot:off ? Math.atan2(p[1]-y, p[0]-x) : Math.atan2(p2[1]-p[1], p2[0]-p[0])}; });
     // the people they know, and the pipe, glowing
     const F=W.finch, st=F ? fold() : null, P=[];
-    { const p=at(PORT.x, PORT.z), pul=0.5+0.5*Math.sin(t*4); g.beginPath(); g.arc(p[0], p[1], 7+pul*5, 0, 6.2832); g.fillStyle='rgba(120,255,170,'+(0.35-pul*0.2)+')'; g.fill(); dot(p, '#7dffb0', 4.6); P.push([p, pipeOpen() ? 'The glowing pipe' : 'An old pipe', null]); if(W.road) for(const q of W.road.map()) P.push([at(q[0],q[1]), q[2], q[3]]); }
+    { const pul=0.5+0.5*Math.sin(t*4); for(const q of wayMap()){ const p=at(q[0], q[1]); g.beginPath(); g.arc(p[0], p[1], 7+pul*5, 0, 6.2832); g.fillStyle='rgba(120,255,170,'+(0.35-pul*0.2)+')'; g.fill(); dot(p, '#7dffb0', 4.6); P.push([p, q[2], null]); } if(W.road) for(const q of W.road.map()) P.push([at(q[0],q[1]), q[2], q[3]]); }
     if(F){ P.push([at(FIN.x, FIN.z), now ? (st.match ? 'Finch & Wren Trust' : 'The old savings window') : 'Penny Savings · Mr. Finch', '#2f5a48']); if(!now) P.push([at(FIN.wx, FIN.wz), 'Miss Wren’s taffy cart', '#2f8a8a']); }
     if(W.don) P.push([at(W.don.x, W.don.z), 'Don Pellicano', '#141016']); else if(now && W.statue) P.push([at(W.statue[0], W.statue[2]), 'The Don, in bronze', '#8a6a3a']);
     if(W.mac) P.push([at(W.mac.x, W.mac.z), now ? 'Dee' : 'Mac', '#8a5a32']);

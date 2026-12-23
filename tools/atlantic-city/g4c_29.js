@@ -1,4 +1,4 @@
-  // ---------- ATLANTIC CITY, 1929: the crash, through the pipe that was bricked up in the Junction ----------
+  // ---------- ATLANTIC CITY, 1929: the crash, through Augie's big trunk ----------
   // Late October 1929, the week of the crash: Black Thursday (the 24th), when the ticker ran hours behind, and Black Tuesday
   // (the 29th). It is the old town two years on, built as 1927 is (Y29: everything that is not asked about is 1927's), with
   // the summer gone out of it: a third of the crowd, in overcoats and felt hats; nobody in the water, no umbrellas, no
@@ -33,6 +33,7 @@
   // ---------- the sights of 1929: 1927's, less what is only summer's, and the new hall ----------
   const SIGHTS_29X=[
     {id:'hall29', name:'Convention Hall', at:()=>W.hall29, r:560, note:'Opened on the Boardwalk in May of 1929: one great hall under one arched roof, built to bring the whole country’s conventions to town. Then came October.'},
+    {id:'organ', name:'Thirty-Two Feet of Sugar Pine', test:()=>false, note:'A pipe for the great organ of the new hall, lying in the lane beside it. It has one note, and it wants wind. Give it some.'},
     {id:'news29', name:'The Newsboys’ Cry', at:()=>W.news29, r:260, note:'“Extra! Extra!” A boy on the boards with a bundle of papers, and every one of them bad news.'} ];
   const SUMMER_ONLY=new Set(['horse','guard','swim','sculpt','hallsite']);   // (and the hall's building site of 1927: it is built by now)
   const sights29=()=>SIGHTS_1927.filter(s=>!SUMMER_ONLY.has(s.id)).concat(SIGHTS_29X);

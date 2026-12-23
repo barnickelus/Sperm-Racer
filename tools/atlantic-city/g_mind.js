@@ -45,7 +45,7 @@
     let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()==='29'?'27':ERA()][fem?'f':'m']; /* 1929's names are 1927's */ name=N[Math.floor(mh(r,3)*N.length)]; }
     return r.mi={e, lt, kid, fem, name, id:++_mindId, mem:{G:0,V:0}, read:false, lastNear:-99, nearT:0, lingered:false, buzzT:-99, busy:-99, tossed:false, paid:false, caught:false}; }
   // who takes part: not the riders of the rolling chairs, the lifeguards or the grandstand (they have their own business)
-  const mindCan=q=>!!q.gA && !q.away && !q.pl && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
+  const mindCan=q=>!!q.gA && !q.away && !q.pl && !(q.wk && q.wk.lock) && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
   const mindFree=q=>!q.act || W.t>=q.act.free || q.act.sp===0;
 
   // ---------- WHAT THEY DO: the gestures, as the people's shader draws them (e_people.js) ----------
@@ -64,7 +64,7 @@
       A.array[i*4]=a.id; A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
       A.needsUpdate=true; M.needsUpdate=true; } }
   const _ma={};
-  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA) return false;
+  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA || q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
     // (the walk is held while they act: what earlier gestures held back is carried in dl, so the walk picks up where it stopped)
     const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0;
     q.act={id:A.id, t0:now, t1:now+A.d, dl, ax:0, az:0, sp:0, free:now+A.d+0.7};
@@ -104,7 +104,7 @@
           '27|That gull’s got the look of a picture star.'],
       film:['Hold that pose! Perfect!','nw|Hold still. This is going to do numbers.','nw|Don’t move. Okay, one more. Content!','nw|Bird in sunglasses. That’s a million views, easy.',
           '89|Honey, get the camcorder! No, I’ll get it.','89|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27,su|Picture of the summer, this.',
-          'G|Sunglasses on a gull. Now that’s a brand.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
+          'G|Sunglasses on a gull. Now that’s style.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
           'fm|Wait. Are you the famous birds? From the old stories?','s,o|Ha. Fine. That’s going in the picture anyway.','s,w,nw|Did anybody get that? Please tell me somebody got that.',
           's,w,27|If only I’d had the camera ready!'],
       closer:['Come on, come closer, get in the light.'], scold:['s,o|Excuse me. Do you know who I am?','That is not a good look for you, bird.'],
