@@ -171,7 +171,7 @@
     if(MKP.panel){ if((MKP.dt=(MKP.dt||0)-dt)<=0){ MKP.dt=0.5; mkDraw(); } if(B.mode!=='air') W.camFocus=post ? [post.x, MAP.DECK_Y+34, post.z] : [MKP.x+(p?16:0), MAP.DECK_Y+34, MKP.z-6]; }
     else if(p && d<260 && d>70 && t>MKP.idleT && !birdsBusy() && !acSpeech.busy && !busy){ MKP.idleT=t+20+16*Math.random(); mkSay('idle'); } }
   const MKT_CSS=`
-  #acw .mkt{position:absolute;left:12px;top:104px;width:min(372px,88vw);background:#fbf4e4;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:8px 12px 9px;pointer-events:auto;display:none;max-height:calc(100vh - 116px);overflow:auto;box-sizing:border-box;}
+  #acw .mkt{position:absolute;left:12px;top:104px;width:min(372px,88vw);background:rgba(251,244,228,.99);border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:8px 12px 9px;pointer-events:auto;display:none;max-height:calc(100vh - 116px);overflow:auto;box-sizing:border-box;}
   #acw .mkt.on{display:block;}
   #acw .mkt h3{margin:0;font:400 16px/1.2 Monoton,serif;color:#2c3a6b;}
   #acw .mkt i{display:block;font:italic 400 12.5px/1.3 "Bodoni Moda",serif;}

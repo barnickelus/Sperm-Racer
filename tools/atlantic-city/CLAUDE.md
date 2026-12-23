@@ -81,6 +81,7 @@ sounds to judge, not code.
 
 - What is drawn is what is stood on: a building pulled down takes its walls out of the birds' ground too, and a roof is felt where it is seen.
 - No colour goes below black or above white on the way through a shader: one bad dot of a thing far off is blown up by the glow into a block of light.
+- A panel that scrolls has paper of `rgba(251,244,228,.99)`, never solid: Chrome leaves out what is behind a solid one, and shows a black patch above it.
 - Nobody moves without a step. A push moves the body over its feet first, and then the feet follow.
 
 ## How people are drawn (the steward's rules, 2026-12-22 and 23)
