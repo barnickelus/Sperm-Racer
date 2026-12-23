@@ -104,7 +104,7 @@
     // the book of offers: open while one of them stands at the counter, with nothing being said
     const n=R.npcs[0], near=Math.hypot(r.x-R.ox, r.z-(R.oz+PW.CZ))<74 && r.y-HOVER_H<40 && B.mode==='ground';
     const want=!!(n && n.done && near && !IN.talk && !IN.ph);
-    if(want!==PAWN.panel) pawnShow(want);
+    if(want!==PAWN.panel) pawnShow(want); else if(want && (PAWN.dt=(PAWN.dt||0)-dt)<0){ PAWN.dt=.5; pawnDraw(); }   // (what they carry can change while she looks on)
     const L=W.haul ? oldLots(W.haul) : []; if(R.tray) R.tray.visible=want && L.length>0;
     if(want) W.camFocus=[R.ox, 34, R.oz+PW.CZ+6];
   };

@@ -34,7 +34,7 @@
       else if(S.match) L.push('Did you hear? Mr. Finch is walking out with Miss Wren!');
       if(ROAD.trunk && !roadFound('1929')) L.push('There’s a knocking up on the Pelican’s roof. My boy swears it’s a trunk.');
       else if(!ROAD.trunk) L.push('Talk to people, that’s my advice. This town opens up once it knows you.');
-      L.push('Lots on the boards for two dollars and no takers. Who wants sand?', 'My broker says buy on margin. Can’t lose!', 'Radio stock doubled again! Everybody’s getting rich.',
+      L.push('A hundred and fifty thousand for a lot on the boards. For sand! They can’t all be right.', 'My broker says buy on margin. Can’t lose!', 'Radio stock doubled again! Everybody’s getting rich.',
         'The Bronx club is unbeatable this year. Four straight, you watch.', 'Going to Chicago for the big fight in September?', 'The old champ will take it back. Mark my words.',
         'Dry? This town’s never been dry a day in its life.', 'The rum boats come in past the Inlet. Everybody knows.', 'Don’t look up at the Pelican’s roof. The birds up there run this town.');
       if(!S.macN) L.push('That old soldier on the sand gave everything in France, and nobody spares him a dime.');

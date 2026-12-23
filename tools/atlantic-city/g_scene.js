@@ -125,7 +125,8 @@
   function scThread(sp, c, pick){ if(sp.length<2) return null; const G=c.G, a=pick(sp), b=pick(sp.filter(r=>r!==a)), ok=[]; let sum=0; const mb=mindOf(b);
     for(const T of SC_TH){ if(G.said.includes(T.o.s)) continue; let w=scFit(T.o, c, a, b); if(!w) continue; const R=T.r.filter(L=>L.e.includes(mb.e) && (!L.sex || (L.sex==='f')===mb.fem)); if(!R.length) continue;
       w*=FRESH.weight(T.o.s); ok.push([T,R,w]); sum+=w; }
-    if(!ok.length) return null; let v=Math.random()*sum, k=ok[ok.length-1]; for(const x of ok){ v-=x[2]; if(v<=0){ k=x; break; } }
+    // (when every conversation that fits has been heard within the last five hundred lines or so, none of them: they talk of something else)
+    if(!ok.length || ok.every(x=>FRESH.weight(x[0].o.s)<0.02)) return null; let v=Math.random()*sum, k=ok[ok.length-1]; for(const x of ok){ v-=x[2]; if(v<=0){ k=x; break; } }
     const T=k[0], R=scLine(k[1], Object.assign({}, c), b, a); if(!R) return null; const out=[[a,T.o,b],[b,R,a]], fam=Object.keys(SC_FAM).find(f=>SC_FAM[f].includes(mb.e)), own=T.l.filter(L=>L.to===fam), ends=own.length && Math.random()<0.7 ? own : T.l.filter(L=>!L.to);
     const E=Math.random()<0.86 && scLine(ends, c, a, b); if(E) out.push([a,E,b]); return out; }
 
