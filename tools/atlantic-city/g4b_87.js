@@ -1,17 +1,17 @@
-  // ---------- ATLANTIC CITY, 1989: the casino boom, and home ----------
-  // Gambling came in by a vote in 1976 and the first casino opened in 1978; by 1989 casinos stand all along the boards, and
+  // ---------- ATLANTIC CITY, 1987: the casino boom, and home ----------
+  // Gambling came in by a vote in 1976 and the first casino opened in 1978; by 1987 casinos stand all along the boards, and
   // the biggest yet, all onion domes and minarets, is about to open (here it is the Sultana Palace, the game's own). Land on
   // the boards is worth a fortune: speculators sit on empty lots behind a fence and a billboard promising a casino, and the
   // casino men pay anything for a lot in their way (Walter Finch passes their offers on: g5_time). The people wear the
   // eighties, neon and big hair and acid-wash, with a camera on a strap and no telephone in anybody's hand. The world is the
-  // modern one (NOW), built with its own differences where Y89() asks. Every name on every sign is the game's own.
-  const SHOPS_89=(()=>{ const P=[{bg:'#ff3aa0',fg:'#ffffff'},{bg:'#141016',fg:'#30e8e0'},{bg:'#30c8d8',fg:'#141016'},{bg:'#f8e040',fg:'#7a2ad8'},{bg:'#ffffff',fg:'#ff3aa0'},{bg:'#7a2ad8',fg:'#f8e040'},{bg:'#141016',fg:'#ff70c0'},{bg:'#ff7a3a',fg:'#ffffff'}];
+  // modern one (NOW), built with its own differences where Y87() asks. Every name on every sign is the game's own.
+  const SHOPS_87=(()=>{ const P=[{bg:'#ff3aa0',fg:'#ffffff'},{bg:'#141016',fg:'#30e8e0'},{bg:'#30c8d8',fg:'#141016'},{bg:'#f8e040',fg:'#7a2ad8'},{bg:'#ffffff',fg:'#ff3aa0'},{bg:'#7a2ad8',fg:'#f8e040'},{bg:'#141016',fg:'#ff70c0'},{bg:'#ff7a3a',fg:'#ffffff'}];
     return ['AIRBRUSHED T-SHIRTS','PIZZA BY THE SLICE','SALT WATER TAFFY','FROZEN YOGURT','VIDEO ARCADE','SUNGLASSES','FUNNEL CAKES','CHEESESTEAKS','GIFT SHOP','PSYCHIC • TAROT','FUDGE','ICE CREAM',
       'HOT DOGS','LEMONADE','CASH FOR GOLD','ROLL-A-BALL','1-HOUR PHOTO','CASINO BUS TICKETS','POSTCARDS','SOUVENIRS','FRESH-CUT FRIES','RECORDS • TAPES','RADIOS • TAPE PLAYERS','SURF SHOP',
       'ROLLING CHAIRS','PINBALL','MINI GOLF','CHECK CASHING','NEON • POSTERS','DISCOUNT SHOES','SOFT PRETZELS','BINGO'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
 
-  // ---------- what they say in 1989 ----------
-  const LINES_89={
+  // ---------- what they say in 1987 ----------
+  const LINES_87={
     tony:['Look at the gull! He wants your fries!','Get the camera, hon, the seagull’s posing!','Is that gull wearing sunglasses? Totally rad.','Don’t feed it, Kevin!','That gull’s got more gold chains than my brother.','He’s eyeing your pizza, babe.','Somebody get the camcorder!','He took my funnel cake!'],
     vinny:['A crow in a scarf? This town, I swear.','He’s looking at my bucket of quarters!','Crows remember faces, you know.','Mind your earrings, he likes shiny stuff.','Hey, crow! Say cheese!','Most stylish crow I ever saw.','Is that crow giving me the eye?'],
     bw:['Where’d we park the bus?','I’m down to my last roll of quarters.','Meet you at the buffet at six.','The Sultana opens this summer! Domes and everything!','Did you set the VCR?','Free roll of quarters with the bus ticket!','I won forty dollars on the slots!','My feet are killing me.','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on suntan oil?','Fries! Get your fries!','Hold my wine cooler.','Who’s got the boom box?','They’re paying millions for a lot on the boards now. Millions!','My uncle could have bought on the boards for nothing.'],
@@ -28,8 +28,8 @@
     bench:['Taking a break.','My feet!','Nice day, huh, bird?'],
     night:['Look at the neon!','Let’s hit the casino!','The searchlights! Over at the Sultana!','Who’s in the showroom tonight?','Fireworks tonight!'] };
 
-  // ---------- the sights in 1989 ----------
-  const SIGHTS_89=[
+  // ---------- the sights in 1987 ----------
+  const SIGHTS_87=[
     {id:'yportal', name:'The Pipe Under the Boards', test:()=>false, note:'Under the boardwalk, a light in an old pipe. The bread lady says it hums. It hums.'},
     {id:'ybooth', name:'The Cash Storm', at:()=>W.booth, r:170, note:'A glass booth with a gale in it, outside the Marigold. Thirty seconds, grab what you can. It’s coupons.'},
     {id:'ysultana', name:'The Sultana Palace Opens', at:hotelAt('sultana',160), r:460, note:'Onion domes and minarets, the biggest casino on the boards. It opens this summer, and the whole town wants a ticket.'},
@@ -39,11 +39,11 @@
     {id:'ypelican', name:'The Old Pelican', at:hotelAt('pelican',60), r:320, note:'Still standing, strung with neon. The casino men keep making offers. She keeps saying no.'},
     {id:'ybus', name:'The Casino Buses', at:()=>[-5200, MAP.TOWN_Y+40, -300], r:380, note:'Bus after bus from Philadelphia and New York, a roll of quarters with every ticket. They park on the lot where the next casino is coming.'},
     {id:'yback', name:'Behind the Casinos', test:B=>!!W.emptyAt && B.r.y<MAP.TOWN_Y+400 && B.r.z<-150 && W.emptyAt.some(e=>Math.abs(e.x-B.r.x)<e.w/2+20 && Math.abs(e.z-B.r.z)<e.d/2+20), note:'Two blocks back from the glitter, empty lots and boarded houses. The money stays on the boards.'},
-    {id:'ylot', name:'An Empty Lot on the Boards', test:B=>!!W.lots89 && W.lots89.some(l=>Math.abs(l[0]-B.r.x)<l[1] && B.r.z<-30 && B.r.z>-540 && B.r.y<MAP.TOWN_Y+300), note:'Weeds, a fence and a billboard promising a casino. Somebody is sitting on this lot, waiting for the price to go up.'},
+    {id:'ylot', name:'An Empty Lot on the Boards', test:B=>!!W.lots87 && W.lots87.some(l=>Math.abs(l[0]-B.r.x)<l[1] && B.r.z<-30 && B.r.z>-540 && B.r.y<MAP.TOWN_Y+300), note:'Weeds, a fence and a billboard promising a casino. Somebody is sitting on this lot, waiting for the price to go up.'},
     {id:'yship', name:'The Ship on the Pier', at:()=>W.ballroom, r:560, note:'A shopping mall built like an ocean liner, on the pier where the ballroom was. It never sails.'},
     {id:'ywheel', name:'The Old Wheel', at:()=>W.wheelAt, r:460, note:'Still turning on the Ocean Pier, bulbs and all.'},
     {id:'ycarousel', name:'The Carousel', at:()=>W.carouselAt, r:300, note:'Still going round.'},
-    {id:'yhipp', name:'Hippodrome Hall', at:()=>W.hipp, r:560, note:'The green dome made it to 1989. Shows every night.'},
+    {id:'yhipp', name:'Hippodrome Hall', at:()=>W.hipp, r:560, note:'The green dome made it to 1987. Shows every night.'},
     {id:'ylucy', name:'Lucy, Saved', at:()=>W.lucy, r:700, note:'They moved her down the beach and fixed her up. A landmark now, and open for tours.'},
     {id:'ylighthouse', name:'The Dark Lighthouse', at:()=>W.lighthouse, r:520, note:'Dark since 1933 and locked up, the paint peeling. Somebody ought to fix it.'},
     {id:'yplane', name:'The Banner Plane', test:B=>W.planeAt && Math.hypot(W.planeAt[0]-B.r.x, W.planeAt[1]-B.r.y, W.planeAt[2]-B.r.z)<320, note:'ALL-YOU-CAN-EAT BUFFET, $7.95, it says. Tony has questions about the shrimp.'},
@@ -55,8 +55,8 @@
     {id:'yswim', name:'A Swim', test:B=>B.mode==='water' && B.r.z<shoreZ(B.r.x)+300, note:'Tony bobs among the boogie boards. Nobody is sure about this.'},
     {id:'yperch', name:'A Perch on the Rail', test:B=>B.mode==='ground' && (B.gk==='rail' || B.gk==='lamp'), note:'The classic spot. Still the best seat on the boards.'} ];
 
-  // ---------- the finds in 1989: quarters from the slots, by the roll and by the cup ----------
-  const FIND_89=[
+  // ---------- the finds in 1987: quarters from the slots, by the roll and by the cup ----------
+  const FIND_87=[
     {id:'dog',      food:1, w:5,   name:'a hot dog',            at:['deck','deck','pier','sand']},
     {id:'pizza',    food:1, w:6,   name:'a slice of pizza',     at:['deck','deck','pier']},
     {id:'fries',    food:1, w:6,   name:'boardwalk fries',      at:['deck','pier','sand']},
@@ -84,8 +84,8 @@
       {g:new T.CylinderGeometry(3.3,3.3,1.4,14), m:bwM(0,6.6,0,1), c:0xc8ccd2}, {g:new T.CylinderGeometry(1.2,1.2,0.5,10), m:bwM(1,7.6,0.6,1,1,1,0.4,0,0), c:0xd8dce0}, {g:new T.CylinderGeometry(1.2,1.2,0.5,10), m:bwM(-1.2,7.5,-0.5,1,1,1,-0.3,0,0.2), c:0xd8dce0}],
     chain:()=>[{g:new T.TorusGeometry(4,0.7,6,20), m:bwM(0,0.7,0,1,1,1,Math.PI/2,0,0), c:0xe8b93a}, {g:new T.TorusGeometry(3.2,0.6,6,18), m:bwM(1.2,1.3,0.6,1,1,1,Math.PI/2+0.3,0,0), c:0xf0c850}, {g:new T.SphereGeometry(1.2,8,6), m:bwM(0,1,4,1), c:0xf0c850}] });
 
-  // ---------- the crowd in 1989: the same clothes as today's, in the eighties' colours ----------
-  const NC89={ TEE:[0xff3aa0,0x30d0e0,0x7a3ad8,0xe8f040,0xf6f6f2,0x141418,0xff7060,0x2a48c8,0x30c890,0xff9a2a],
+  // ---------- the crowd in 1987: the same clothes as today's, in the eighties' colours ----------
+  const NC87={ TEE:[0xff3aa0,0x30d0e0,0x7a3ad8,0xe8f040,0xf6f6f2,0x141418,0xff7060,0x2a48c8,0x30c890,0xff9a2a],
     SHORTS:[0x8aa8c8,0x6a88b0,0xf0f0ea,0xc8b48a,0x141418,0x2a2a30],   // (acid-wash, stone-wash, white, khaki)
     CAPS:[0xff3aa0,0x30d0e0,0xf6f6f2,0x141418,0x7a3ad8,0xe8f040], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xd8b070,0xf0d898,0x141010,0xa8402a],
     TOPS:[0xff3aa0,0x30d0e0,0xe8f040,0x7a3ad8,0xf6f6f2,0xff7060,0x141418], SHORTSW:[0x8aa8c8,0xf6f6f2,0xff3aa0,0x141418,0x30d0e0],
@@ -94,13 +94,19 @@
     // (off the casino buses: windbreakers in teal, navy, red and tan; slacks; pastel cardigans and blouses)
     WIND:[0x2a9a9a,0x2c3a6b,0xc83a3a,0xc8b48a,0xd8ccb0,0x6a4a9a,0xf0f0ea,0x3a6a4a], SLACK:[0x8a8a80,0x5a5a60,0xc8b48a,0x2c3a6b,0x6a5a4a,0xe8e2d4], SCAP:[0xf6f6f2,0x2c3a6b,0xc83a3a,0x3a6a4a],
     CARD:[0xf0c8d8,0xb8d8f0,0xf6f0e0,0xd8c8f0,0xf8e0b0,0xe8b8a8,0xc8e8d0,0xc83a5a], SLACKW:[0xf6f2e8,0xc8b8a8,0x8a8a90,0x2c3a6b,0xd8c8e0,0xb8a8c8], BAG:[0xf6f2e8,0x8a5a3a,0x141418,0xc8302a,0x6a3a2a] };
-  const NOWB89={ BPM:124, PROG:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]], ROOT:[0,-3,-7,-5] };   // (C, A minor, F, G: a synthesizer on every radio)
+  // from the first of October: nobody in the water, a thin beach, and half of the rest in a windbreaker or a cardigan off the peg by the door
+  const KEEP_87F={ bw:0.8, rail:0.6, bench:0.8, chair:0.8, ride:0.7, beach:0.12, surf:0, shore:0.4, guard:0, pier:0.6, stand:0.4, angler:1, town:1 };
+  function people87(){ PPL.rec=PPL.rec.filter(r=>{ if(r.kind==='ntrunks' || r.kind==='nbikini' || r.kind==='guard') return false; const k=KEEP_87F[r.where]; return r.where==='chair' || h29(r,1)<(k==null ? 1 : k)*(r.kind==='nkid' ? 0.6 : 1); });
+    for(const r of PPL.rec){ const v=h29(r,6), pick=(a,k)=>lin29(a[Math.floor(h29(r,k)*a.length)]); if(r.where==='chair' && r.pose===1) continue;
+      if((r.kind==='ntee' || r.kind==='nteeh') && v<0.55){ r.kind='nsen'; r.c1=pick(NC87.WIND,2); r.c2=pick(NC87.SHORTS.slice(0,2).concat(NC87.SLACK),3); r.c3=pick(NC87.SCAP,4); }
+      else if((r.kind==='ntank' || r.kind==='nsun') && v<0.7){ r.kind='nsenw'; r.c1=pick(NC87.CARD,2); r.c2=pick(NC87.SLACKW,3); r.c3=pick(NC87.BAG,4); } } }
+  const NOWB87={ BPM:124, PROG:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]], ROOT:[0,-3,-7,-5] };   // (C, A minor, F, G: a synthesizer on every radio)
 
-  // ---------- THE BOARDS IN 1989: casinos of gold and bronze glass, two empty lots, and the Sultana's grand opening ----------
-  function buildHotels89(){
+  // ---------- THE BOARDS IN 1987: casinos of gold and bronze glass, two empty lots, and the Sultana's grand opening ----------
+  function buildHotels87(){
     const Y=MAP.TOWN_Y;
     towerNow(-6300, {id:'vic', name:'SANDPIPER MOTOR INN', w:380, pod:1, stone:0xe8d8b8, led:0xff5ab4, sign:{bg:'#ff3aa0'}, towers:[{w:320,d:200,n:5,glass:0xe8d8b8,win:1}]});
-    lot89(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1991 • ANOTHER FINE PROPERTY', 5);   // (rented out meanwhile, to park the casino buses)
+    lot87(-5200, 640, 'FUTURE HOME OF THE SEAGLASS CASINO HOTEL', 'OPENING 1990 • ANOTHER FINE PROPERTY', 5);   // (rented out meanwhile, to park the casino buses)
     towerNow(-3600, {id:'marigold', name:'MARIGOLD CASINO', w:780, pod:4, glass:0x9a6a3a, led:0xff9a2a, frame:0xd8c8a8, sign:{fg:'#ffb43a'}, topSign:true,
       towers:[{dx:230,w:280,d:230,n:24}],
       extra:(L,x,zc,pod)=>{ for(const dx of [-260,-60]){ P_.cyl(L,x+dx,pod,zc-60,62,26,0xf2ece0,0,20); P_.dome(L,x+dx,pod+26,zc-60,64,0.95,0x8ab8c0); } } });
@@ -118,7 +124,7 @@
           L.push({g:new T.ConeGeometry(5,14,3), m:bwM(px,py,-62,1,1,0.3,Math.PI,0,0), c}); } } });
     SIGN_ROWS.push({x:300, y:Y+176, z:-58, w:440, h:52, ry:0, slot:signSlot('GRAND OPENING',{bg:'#ff3aa0',fg:'#ffffff',font:'Monoton'}), bulbs:1});
     SIGN_ROWS.push({x:300, y:Y+132, z:-58, w:300, h:26, ry:0, slot:signSlot('THIS SUMMER • THE JEWEL OF THE BOARDS',{bg:'#141016',fg:'#f0c050',font:'Anton'}), bulbs:0});
-    searchlights89(300, su.zc+90, ST(4)+4);
+    searchlights87(300, su.zc+90, ST(4)+4);
     // the old Pelican: still standing, her setbacks strung with neon, a casino on her ground floor
     hotelPelican(2600);
     { const x=2600, L=[], z0=-500, z1=-60; let zz=0;
@@ -126,11 +132,11 @@
       W.noHF=true; winMesh(L,{name:'acw-pelican-lights'}); W.noHF=false;
       SIGN_ROWS.push({x, y:Y+150, z:-58, w:300, h:44, ry:0, slot:signSlot('PELICAN CASINO',{bg:'#141016',fg:'#ff5ab4',font:'Anton'}), bulbs:1}); }
     towerNow(4600, {id:'tide', name:'TIDEWATER', w:580, pod:3, glass:0x5a4a3a, led:0x40e0ff, sign:{fg:'#40e0ff'}, topSign:true, towers:[{w:250,d:220,n:22}]});
-    lot89(5600, 400, 'COMING SOON: OSPREY TOWERS', 'LUXURY CONDOMINIUMS FROM $189,900');
+    lot87(5600, 400, 'COMING SOON: OSPREY TOWERS', 'LUXURY CONDOMINIUMS FROM $189,900');
     towerNow(6250, {id:'vic', name:null, w:300, pod:1, stone:0xd8c0a8, led:0xf8d030, towers:[{w:260,d:200,n:4,glass:0xd8c0a8,win:1}]});
   }
   // an empty lot on the boards: bare fill and weeds behind a fence, and a billboard on legs promising what is coming
-  function lot89(x, w, a, b, buses){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
+  function lot87(x, w, a, b, buses){ const Y=MAP.TOWN_Y, L=[], z0=-520, z1=-40, hw=w/2;
     P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0xa89a78,0);
     for(let i=0;i<14;i++){ const wx=x+R1(-hw+20,hw-20), wz=R1(z0+30,z1-30); P_.box(L,wx-R1(6,16),wx+R1(6,16),Y+1,Y+R1(4,10),wz-R1(6,14),wz+R1(6,14),PICK([0x6a8a3a,0x7a9a48,0x5a7a32]),0); }   // (weeds)
     P_.box(L,x-hw*0.4,x+hw*0.1,Y,Y+18,z0+80,z0+170,0x9a8a6a,0);   // (a heap of fill)
@@ -146,13 +152,13 @@
         P_.box(L,bx-13,bx+13,Y+4,Y+38,bz-62,bz+62,0xf4f2ec,0); P_.box(L,bx-11,bx+11,Y,Y+4,bz-56,bz+56,0x2a2830,0);
         P_.box(L,bx-13.3,bx+13.3,Y+13,Y+19,bz-62.3,bz+62.3,st,0); P_.box(L,bx-13.2,bx+13.2,Y+23,Y+33,bz-58,bz+50,0x2a3442,0);
         P_.box(L,bx-12,bx+12,Y+18,Y+35,bz+61.6,bz+62.6,0x2a3442,0); } }
-    winMesh(L,{name:'acw-lot89'});
+    winMesh(L,{name:'acw-lot87'});
     SIGN_ROWS.push({x, y:Y+172, z:z1-57, w:bw, h:56, ry:0, slot:signSlot(a,{bg:'#f6f2e8',fg:'#7a2ad8',font:'Anton'}), bulbs:0});
     SIGN_ROWS.push({x, y:Y+136, z:z1-57, w:bw*0.8, h:22, ry:0, slot:signSlot(b,{bg:'#7a2ad8',fg:'#ffffff',font:'Anton'}), bulbs:0});
     HOTELS.push({x0:x-hw-40, x1:x+hw+40, id:'lot', name:null, top:Y+204, cx:x, cz:(z0+z1)/2});
-    (W.lots89=W.lots89||[]).push([x, hw]); }
+    (W.lots87=W.lots87||[]).push([x, hw]); }
   // two searchlights on the podium roof, sweeping the sky after dark
-  function searchlights89(x, z, y){ const S=[];
+  function searchlights87(x, z, y){ const S=[];
     for(const sx of [-1,1]){ const g=new T.CylinderGeometry(70,7,2600,18,1,true).translate(0,1300,0);
       const m=new T.MeshBasicMaterial({color:0xfff2d6, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide, fog:false});
       const b=new T.Mesh(g,m); b.position.set(x+sx*130, y, z); b.name='acw-searchlight'; add(b); S.push(b); }
@@ -160,15 +166,15 @@
     W.searchAt=[x, y, z];
     W.anim.push(()=>{ const n=sm(0.35,0.85,W.night); S.forEach((b,i)=>{ b.visible=n>0.01; b.material.opacity=0.075*n; b.rotation.z=Math.sin(W.t*0.33+i*2.1)*0.55; b.rotation.x=Math.cos(W.t*0.27+i*1.3)*0.38-0.12; }); }); }
 
-  // ---------- THE PIERS IN 1989: a ship that never sails, the hippodrome, the old wheel ----------
-  function buildPiers89(){
+  // ---------- THE PIERS IN 1987: a ship that never sails, the hippodrome, the old wheel ----------
+  function buildPiers87(){
     const Y=MAP.DECK_Y;
     // the Grand Pier: the ballroom gone; a shopping mall built like an ocean liner in its place, bow out to sea
     { const p=PIER('grand'); pierArchNow(p,'SHOPS • FOOD COURT • SHOWS');
       const L=[], hw=118, z0=560, zs=1640, r=hw/0.866, k=1.7, zc=zs+0.5*r*k;
       P_.box(L,p.x-hw,p.x+hw,Y,Y+42,z0,zs,0x1c2a5a,0); P_.box(L,p.x-hw,p.x+hw,Y+42,Y+124,z0,zs,0xf6f4ee,5);
       for(const [y0,h,c,w] of [[Y,42,0x1c2a5a,0],[Y+42,82,0xf6f4ee,5]]){ L.push({g:new T.CylinderGeometry(r,r,h,3,1), m:bwM(p.x,y0+h/2,zc,1,1,k), c, w}); }   // (the bow, coming to a point)
-      hfBox(p.x-hw*0.6,p.x+hw*0.6,zs,zs+r*k*0.8,Y+124,1);
+      hfBox(p.x-hw,p.x+hw,zs,zs+r*k*1.5,Y+124,1,true);
       P_.box(L,p.x-hw,p.x+hw,Y+124,Y+128,z0,zs,0xd8303c,0);
       P_.box(L,p.x-hw+22,p.x+hw-22,Y+128,Y+176,z0+60,zs-260,0xf6f4ee,5);
       P_.box(L,p.x-hw+44,p.x+hw-44,Y+176,Y+214,z0+160,zs-380,0xf6f4ee,5);
@@ -185,14 +191,14 @@
       const B=[], bc=[0xff3aa0,0x30d0e0,0xe8f040,0x2a48c8,0x7a3ad8,0xff7a2a];
       for(let z=420; z<820; z+=80) for(const sx of [-1,1]){ const c=PICK(bc); B.push({x:p.x+sx*90, y:Y, z, s:60, sy:50, sz:70, c}); hfBox(p.x+sx*90-30,p.x+sx*90+30,z-35,z+35,Y+50,1); }
       batch(bwGeo('box'), B, {key:'boothnow', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.z)/10.0))*step(vSW.y,${(Y+18).toFixed(1)})); }`});
-      batch(bwGeo('gable'), B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.WHITE})), {key:'roof'});
+      { const G=B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.WHITE})); batch(bwGeo('gable'), G, {key:'roof'}); hfDrawn([[bwGeo('gable'), G]], true); }
       buildCarousel(p.x, 960); buildWheel(p.x, 1580, false); W.anglers=[p.x, p.z1-40]; }
   }
 
-  // ---------- what the two of them say to each other in 1989 ----------
+  // ---------- what the two of them say to each other in 1987 ----------
   // ---------- and what people let slip ----------
-  function hints89(S){ const L=['They paid two million for a lot on the boards last week. Two million! For sand!', 'My uncle could have bought on the boards for nothing in the old days.',
-      'The Sultana opens this summer. They say it cost a fortune.', 'Every lot on the boards has a casino man after it.', 'Buy land, they say. They aren’t making any more of it.',
+  function hints87(S){ const L=['They paid two million for a lot on the boards last week. Two million! For sand!', 'My uncle could have bought on the boards for nothing in the old days.',
+      'They say the Sultana cost a fortune. Most of it somebody else’s.', 'Every lot on the boards has a casino man after it.', 'Buy land, they say. They aren’t making any more of it.',
       'The casino buses come in from all over. Fifty a day.', 'Gambling came in in ’78. Before that you couldn’t give this town away.'];
     if(!ROAD.told) L.push('The bread lady says there’s a tunnel under the boards. She says a lot of things.', 'See the one with the pigeons? Talks to every one of them. By name.', 'She paid six dollars for a loaf of bread, she says. Down a tunnel. Poor thing.');
     if(S.open) L.push(S.match ? 'Finch & Wren have sold land here since 1927. The old man bought from birds, they say!' : 'Finch Land & Title, by the boards since 1927. Old family. Knows every lot.');

@@ -31,7 +31,7 @@
     for(const p of PIERS) if(rn()<0.8) put(p.x+(rn()-0.5)*p.w*0.4, MAP.BW_Z1+80+260*rn(), 6+Math.floor(5*rn()), 34);
     for(let i=0;i<Math.round(9*Q);i++){ const k=Math.round((MAP.X0+1400+rn()*(MAP.INLET_X-MAP.X0-2200))/MAP.STREET); put(k*MAP.STREET+46*(rn()<0.5?-1:1), -60-240*rn(), 6+Math.floor(5*rn()), 26); }
     if(typeof DOTP!=='undefined'){ put(DOTP.x+6, DOTP.z-34, 13, 26); F[F.length-1].tame=true; }   // (Dottie's own, at her feet; they do not get up for a gull while there is bread: g7b_road)
-    const list=[]; for(const f of F){ for(let i=0;i<f.n;i++){ const a=rn()*6.28, d=Math.sqrt(rn())*f.R, x=f.x+Math.cos(a)*d, z=f.z+Math.sin(a)*d; f.L.push({x, z, y:groundAt(x,z), hd:rn()*6.28, m:'stand', t:rn()*2, tx:x, tz:z, ph:rn()*6, dn:0, hb:0, fy:0, yaw:0, ty:0, pf:0, sp:9+4*rn(), k:rn()}); list.push(0); } f.y=groundAt(f.x,f.z); }
+    const list=[]; for(const f of F){ for(let i=0;i<f.n;i++){ const a=rn()*6.28, d=Math.sqrt(rn())*f.R, x=f.x+Math.cos(a)*d, z=f.z+Math.sin(a)*d; f.L.push({x, z, y:groundFor(x,z,baseAt(x,z).y+4), hd:rn()*6.28, m:'stand', t:rn()*2, tx:x, tz:z, ph:rn()*6, dn:0, hb:0, fy:0, yaw:0, ty:0, pf:0, sp:9+4*rn(), k:rn()}); list.push(0); } f.y=groundFor(f.x,f.z,baseAt(f.x,f.z).y+4); }
     if(!list.length) return; PGN.max=Math.min(list.length, Math.round(90*Math.max(0.5,Q)));
     const g=pgnGeo(), o={key:'pgn', vdecl:PGN_VD, vtx:PGN_VX, noCull:true, noChunk:true, inkW:0.75, noShade:true};
     PGN.st=new T.InstancedBufferAttribute(new Float32Array(PGN.max*4),4); PGN.tn=new T.InstancedBufferAttribute(new Float32Array(PGN.max*2),2); g.setAttribute('aSt',PGN.st); g.setAttribute('aTn',PGN.tn);
@@ -39,12 +39,12 @@
     // (its ink: the kit's own does not know the shapes a bird goes through, so it has one that does)
     if(b.h){ const im=inkMat({key:'pgn', vdecl:PGN_VD, vtx:PGN_VX, inkW:0.7}); b.h.material=im; b.h.geometry.setAttribute('aSt',PGN.st); b.h.geometry.setAttribute('aTn',PGN.tn); }
     for(const m of [b.m,b.h]) if(m){ m.count=0; m.instanceMatrix.setUsage(T.DynamicDrawUsage); } PGN.st.setUsage(T.DynamicDrawUsage); PGN.tn.setUsage(T.DynamicDrawUsage); }
-  const ERA_SEED=()=>({'1927':19270701,'1929':19291029,'1989':19890701}[W.era]||20260701);
+  const ERA_SEED=()=>({'1927':19270701,'1929':19291029,'1932':19320708,'1987':19890701}[W.era]||20260701);
   // (blue bars mostly, some dark, a red one, a pied one: how much of the painted colour is kept)
   const PGN_COL=k=>k<0.55 ? [1,1,1] : k<0.78 ? [0.66,0.67,0.72] : k<0.9 ? [1.12,0.78,0.64] : [1.7,1.62,1.5];
   function pgnFlush(f, by){ if(f.up>0) return; f.up=0.01; f.quiet=W.t+5; birdEvent('flock',{delay:0.9}); const B=me(), ang=Math.random()*6.28; let nx=f.home[0], nz=f.home[1]; const away=Math.sign((f.x-(by ? by.x : B.r.x))||1);
-    if(Math.random()<0.7){ nx=clamp(f.x+away*(70+120*Math.random()), MAP.BW_X0+80, MAP.BW_X1-80); if(Math.abs(groundAt(nx,f.z)-f.y)>1) nx=f.home[0]; else nz=f.z; }
-    f.x=nx; f.z=nz; f.L.forEach((p,i)=>{ const a=Math.random()*6.28, d=Math.sqrt(Math.random())*f.R; let tx=nx+Math.cos(a)*d, tz=nz+Math.sin(a)*d; if(Math.abs(groundAt(tx,tz)-f.y)>1.5){ tx=nx; tz=nz; }
+    if(Math.random()<0.7){ nx=clamp(f.x+away*(70+120*Math.random()), MAP.BW_X0+80, MAP.BW_X1-80); if(Math.abs(groundFor(nx,f.z,f.y+4)-f.y)>1) nx=f.home[0]; else nz=f.z; }
+    f.x=nx; f.z=nz; f.L.forEach((p,i)=>{ const a=Math.random()*6.28, d=Math.sqrt(Math.random())*f.R; let tx=nx+Math.cos(a)*d, tz=nz+Math.sin(a)*d; if(Math.abs(groundFor(tx,tz,f.y+4)-f.y)>1.5){ tx=nx; tz=nz; }
       p.f={t:-0.25*Math.random()*(1+i*0.06), T:5.5+3.5*Math.random(), x0:p.x, z0:p.z, y0:p.y, tx, tz, h:44+60*Math.random(), R:34+50*Math.random(), a:ang+0.8*(Math.random()-0.5), w:(ang>3.14?1:-1)*(5.2+1.2*Math.random())}; p.m='fly'; });
     PGN.up=W.t; pgnClap(f); }
   // the clatter of a flock getting up: wings that meet over the back, a dozen quick claps running into one another
@@ -63,7 +63,7 @@
       for(const p of f.L){ if(n>=PGN.max) break; let hop=0;
         if(p.m==='fly'){ const F=p.f; F.t+=dt; if(F.t<0){ flying++; } else { const u=Math.min(1,F.t/F.T), s=u*u*(3-2*u), up=Math.sin(Math.PI*Math.pow(u,0.72)), wh=Math.sin(Math.PI*u), a=F.a+F.w*u*1.15, ox=p.x, oz=p.z, oy=p.y;
             p.x=F.x0+(F.tx-F.x0)*s+Math.cos(a)*F.R*wh; p.z=F.z0+(F.tz-F.z0)*s+Math.sin(a)*F.R*wh; const g=f.y; p.y=F.y0+(g-F.y0)*s+F.h*up; const vx=p.x-ox, vz=p.z-oz; if(vx*vx+vz*vz>1e-5) p.hd+=wrapA(Math.atan2(vx,vz)-p.hd)*Math.min(1,9*dt);
-            p.fy=1; p.ph+=dt*(u<0.18 ? 44 : u>0.86 ? 40 : 25+3*Math.sin(F.t*2+p.k*9)); p.pf=u>0.8 ? 0.75*(u-0.8)/0.2 : u<0.15 ? 0.6 : 0.06; p.dn=0; p.hb=0; p.yaw*=0.9; if(u>=1){ p.m='stand'; p.t=0.4+Math.random(); p.y=groundAt(p.x,p.z); p.fy=0; p.pf=0; } else flying++; } }
+            p.fy=1; p.ph+=dt*(u<0.18 ? 44 : u>0.86 ? 40 : 25+3*Math.sin(F.t*2+p.k*9)); p.pf=u>0.8 ? 0.75*(u-0.8)/0.2 : u<0.15 ? 0.6 : 0.06; p.dn=0; p.hb=0; p.yaw*=0.9; if(u>=1){ p.m='stand'; p.t=0.4+Math.random(); p.y=groundFor(p.x,p.z,f.y+4); p.fy=0; p.pf=0; } else flying++; } }
         else { p.t-=dt; let mv=0; p.pf*=1-Math.min(1,4*dt);
           // out of the way of feet, and of the bird you walk among them
           if(!hop){ let fx=0, fz=0; for(const q of f.feet||[]){ const dx=p.x-q[0], dz=p.z-q[1], e=dx*dx+dz*dz; if(e<460){ const l=Math.sqrt(e)||1; fx+=dx/l*(1-l/21.5); fz+=dz/l*(1-l/21.5); } } if(!air){ const dx=p.x-r.x, dz=p.z-r.z, e=dx*dx+dz*dz; if(e<520){ const l=Math.sqrt(e)||1; fx+=dx/l*(1-l/23); fz+=dz/l*(1-l/23); } }
@@ -82,7 +82,7 @@
   // ---------- overheard: a piece of talk among birds, a line at a time, each waiting for the voice before it ----------
   const CHAT={ play:null, t:14, famT:9, log:[] };
   const CHAT_KEY={a:'pgn:a', b:'pgn:b', don:'mob:don', nicky:'mob:nicky', sal:'mob:sal', augie:'mob:augie', skua:'mob:skua', crew:'pgn:crew'};
-  function chatPick(L){ const T_=birdSky(), y={'1927':'27','1929':'29','1989':'89'}[W.era]||'26'; if(W.night>0.55) T_.add('nt');
+  function chatPick(L){ const T_=birdSky(), y={'27':'27','29':'29',bm:'27','32':'29','87':'87'}[eraTag()]||'26'; if(W.night>0.55) T_.add('nt');
     let sum=0; const c=[]; for(const p of L){ if(p.y && !p.y.includes(y)) continue; if(p.w && !p.w.some(t=>T_.has(t))) continue; const v=FRESH.weight(p.l[0][1])*(p.w ? 2.2 : p.y ? 1.8 : 1); c.push([p,v]); sum+=v; }
     let v=Math.random()*sum; for(const [p,x] of c){ v-=x; if(v<=0) return p; } return c.length ? c[c.length-1][0] : null; }
   const chatFree=()=>!CHAT.play && !BT.play && !W.cover && !IN.room && !IN.ph && !GATE.ph && !storyTalk() && !mindTalking() && !acSpeech.busy;

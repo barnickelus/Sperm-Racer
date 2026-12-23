@@ -67,16 +67,16 @@
     29,C,cp|Let’s go dancing anyway. To blazes with it.
     29,A,wk|Let’s skip the afternoon session. Nobody’s listening anyway.
     29,B,n:hall|Shall we look in at the new hall? They say it’s the biggest anywhere.
-    89,C,+slots|Let’s hit the slots. I feel lucky.
-    89,C,+eat|The buffet opens at five. Let’s beat the line.
-    89,A,?won|Let’s cash out and go. Quit while we’re ahead.
-    89,e7,dark|Let’s see the late show. I can get us in.
-    89,B,boards|Let’s get out of the noise. Walk on the beach a while.
-    89,C,y:bus|The bus leaves at four. One more roll of quarters?
-    89,A,y:bus|Let’s go and wait by the bus. I like a window seat.
-    89,C,pl|Let’s get a slice. Then the arcade.
-    89,C,sw|Let’s get one of those photo booth strips.
-    89,e3,y:gamb|Let’s try the high limit room. Just to look.
+    87,C,+slots|Let’s hit the slots. I feel lucky.
+    87,C,+eat|The buffet opens at five. Let’s beat the line.
+    87,A,?won|Let’s cash out and go. Quit while we’re ahead.
+    87,e7,dark|Let’s see the late show. I can get us in.
+    87,B,boards|Let’s get out of the noise. Walk on the beach a while.
+    87,C,y:bus|The bus leaves at four. One more roll of quarters?
+    87,A,y:bus|Let’s go and wait by the bus. I like a window seat.
+    87,C,pl|Let’s get a slice. Then the arcade.
+    87,C,sw|Let’s get one of those photo booth strips.
+    87,e3,y:gamb|Let’s try the high limit room. Just to look.
     nw,C|Let’s get a picture with the ocean behind us.
     nw,C,+eat|I found a place with good reviews. Tacos?
     nw,A|Let’s head back before the parking runs out.
@@ -140,7 +140,7 @@
     su,A,fm,day|See the lifeguard? That is who you listen to.
     B,fm|Listen. Do you hear the sea breathing?
     B,fm,rn|Rain is only water, love. We won’t melt.
-    C,fm,27,89,nw,day,dry|Look at you! Brown as a berry already.
+    C,fm,27,87,nw,day,dry|Look at you! Brown as a berry already.
     27,C,boards|Look at the rolling chairs. Like a parade of prams.
     27,e1,sand,day|That bathing costume is above the knee. I counted.
     27,B,day,dry|Everyone in white. It’s like a regatta.
@@ -160,16 +160,16 @@
     29,e4|The sea doesn’t know a thing about it. Look.
     29,e8|See that one? Fur collar last year. Look at him now.
     29,C,wnd|Look at the spray come over the rail!
-    89,A|Look at that. Another tower going up.
-    89,e5|Count the cranes. Then count the boarded windows a block back.
-    89,B,dark|All that neon. You can’t see a single star.
-    89,C,dark|Look at it all lit up! Like a pinball machine.
-    89,e3|See that limousine? Somebody’s having a night.
-    89,e6|Look at them going in with their cups of quarters.
-    89,e8,y:local|See that lot? That was a hotel. A real one.
-    89,C,y:bus|Look, three more buses. It’s a convoy.
-    89,B,day|Nobody on the beach. They’re all indoors, under the lights.
-    89,e7|Look at her hair! How does it stay up?
+    87,A|Look at that. Another tower going up.
+    87,e5|Count the cranes. Then count the boarded windows a block back.
+    87,B,dark|All that neon. You can’t see a single star.
+    87,C,dark|Look at it all lit up! Like a pinball machine.
+    87,e3|See that limousine? Somebody’s having a night.
+    87,e6|Look at them going in with their cups of quarters.
+    87,e8,y:local|See that lot? That was a hotel. A real one.
+    87,C,y:bus|Look, three more buses. It’s a convoy.
+    87,B,day|Nobody on the beach. They’re all indoors, under the lights.
+    87,e7|Look at her hair! How does it stay up?
     nw,A|Look at that. Another empty lot behind a fence.
     nw,e5|That tower’s dark. Has been for years.
     nw,B|Look how the dunes have grown in.
@@ -240,19 +240,19 @@
     29,e5|The papers say stay calm. That’s how you know.
     29,A,y:job|Six places today. Not hiring. Not hiring. Not hiring.
     29,e7|Nobody laughs any more. Have you noticed?
-    89,A|Twelve dollars to park. Twelve.
-    89,e1|The buffet line was forty minutes. For rubber chicken.
-    89,e8,y:gamb|That machine was rigged. I’m telling you.
-    89,e6|This town a block back gives me the creeps.
-    89,A,y:local|They built palaces and left us the potholes.
-    89,e3|They wouldn’t comp the room. Me!
-    89,B|You can’t hear the ocean for the bells.
-    89,e5|The odds are printed on the wall and they still line up.
-    89,A,y:bus|That bus seat did something to my back.
-    89,C,f|My feet! These shoes were a mistake.
-    89,e5,?slots|Forty minutes. Thirty dollars. I timed it.
-    89,A,wk,y:job|Double shift again. My feet know every inch of that floor.
-    89,B,wk|Twenty minutes. Then back under the lights.
+    87,A|Twelve dollars to park. Twelve.
+    87,e1|The buffet line was forty minutes. For rubber chicken.
+    87,e8,y:gamb|That machine was rigged. I’m telling you.
+    87,e6|This town a block back gives me the creeps.
+    87,A,y:local|They built palaces and left us the potholes.
+    87,e3|They wouldn’t comp the room. Me!
+    87,B|You can’t hear the ocean for the bells.
+    87,e5|The odds are printed on the wall and they still line up.
+    87,A,y:bus|That bus seat did something to my back.
+    87,C,f|My feet! These shoes were a mistake.
+    87,e5,?slots|Forty minutes. Thirty dollars. I timed it.
+    87,A,wk,y:job|Double shift again. My feet know every inch of that floor.
+    87,B,wk|Twenty minutes. Then back under the lights.
     nw,A|Six dollars for a water. A water.
     nw,e1|Nobody says excuse me any more.
     nw,e8|The parking app took my money twice.
@@ -318,14 +318,14 @@
     29,e3|If this gets around, I’m finished at the firm.
     29,C,y:hol|Do you think the hotel knows we can’t pay?
     29,e6,wk|Do you think they’ll keep us on? Both of us?
-    89,e6|I think that guy has been following us since the casino.
-    89,e6|How much have we got left? Don’t round it.
-    89,e1,y:bus|If we miss that bus, it’s forty dollars for a cab.
-    89,e6,dark|I don’t want to walk past those empty lots at night.
-    89,e2|You’ve been at that machine all day. Have you eaten?
-    89,e4|Is this it? Is this the big weekend?
-    89,e5,+lost|We’re down more than you think. I kept count.
-    89,e3|Does this jacket say winner? Or does it say tourist?
+    87,e6|I think that guy has been following us since the casino.
+    87,e6|How much have we got left? Don’t round it.
+    87,e1,y:bus|If we miss that bus, it’s forty dollars for a cab.
+    87,e6,dark|I don’t want to walk past those empty lots at night.
+    87,e2|You’ve been at that machine all day. Have you eaten?
+    87,e4|Is this it? Is this the big weekend?
+    87,e5,+lost|We’re down more than you think. I kept count.
+    87,e3|Does this jacket say winner? Or does it say tourist?
     nw,e6|Did you lock the car? I didn’t hear it beep.
     nw,e6|My battery’s dying and the tickets are on my phone.
     nw,e1|We’re going to hit all the traffic going home.
@@ -370,16 +370,16 @@
     29,e3,y:job|The manager said I was the best they’d seen all week.
     29,e7|I’ve still got four dollars and a new idea.
     29,e5|I never trusted it. I kept mine in the mattress.
-    89,e3,+won|I’m up four hundred. Four hundred!
-    89,e8|The pit boss knows me. They sent over a steak.
-    89,e3|They comped the suite. The suite.
-    89,e7,+won|I hit three sevens on my last quarter!
-    89,e8,y:local|I sold my lot to them for ten times what I paid.
-    89,e3,y:show|I got us ringside for the fight. Don’t ask.
-    89,e5|I count cards. A little. Enough.
-    89,e3,y:job|I deal the high tables now. They asked for me.
-    89,C,?slots|It nearly paid! Two cherries and a bell!
-    89,C,wk,y:job|Table nine tipped me a black chip. A hundred!
+    87,e3,+won|I’m up four hundred. Four hundred!
+    87,e8|The pit boss knows me. They sent over a steak.
+    87,e3|They comped the suite. The suite.
+    87,e7,+won|I hit three sevens on my last quarter!
+    87,e8,y:local|I sold my lot to them for ten times what I paid.
+    87,e3,y:show|I got us ringside for the fight. Don’t ask.
+    87,e5|I count cards. A little. Enough.
+    87,e3,y:job|I deal the high tables now. They asked for me.
+    87,C,?slots|It nearly paid! Two cherries and a bell!
+    87,C,wk,y:job|Table nine tipped me a black chip. A hundred!
     nw,e3|That picture I posted? Two thousand likes.
     nw,e3|I got us upgraded. I just asked nicely.
     nw,e8|I got my money back and an apology. In writing.
@@ -437,9 +437,9 @@
     29,e2,cp|We’ve still got each other. That’s not nothing.
     29,B,wd|I’d marry you again. Broke and all.
     29,A,cp|You never once said I told you so. I won’t forget it.
-    89,C,cp|Forget the jackpot. I already won.
-    89,B,wd|Thirty years. And you still hold the door.
-    89,A,cp|You’re the only sure thing in this whole town.
+    87,C,cp|Forget the jackpot. I already won.
+    87,B,wd|Thirty years. And you still hold the door.
+    87,A,cp|You’re the only sure thing in this whole town.
     nw,C,cp|Put the phone down a second. I want to look at you.
     nw,e4,cp|No filter. You look perfect.
     nw,B,wd|Best decision I ever made. You. Not the car.
@@ -472,15 +472,15 @@
     29,e9|The fish are still running. A man told me. That’s something.
     29,e6,n:news|Another extra. That’s the third today.
     29,A,wk|Half the delegates went home. The rest are drinking.
-    89,e5|They say another casino opens in the spring. The biggest yet.
-    89,A|Thirty million visitors a year. And the town’s still broke.
-    89,e3|There’s a big fight at the hall on Saturday. Sold out.
-    89,e6|The paper says they caught a man with loaded dice.
-    89,e8|They want to knock down the whole block for parking.
-    89,B|They took the last of the old hotels down. Dynamite.
-    89,C|Somebody hit a million on the slots last night!
-    89,e1|The market dropped five hundred in a day, two years back. People forget.
-    89,e9|They say the dolphins came in close this morning.
+    87,e5|They say another casino opens in the spring. The biggest yet.
+    87,A|Thirty million visitors a year. And the town’s still broke.
+    87,e3|There’s a big fight at the hall on Saturday. Sold out.
+    87,e6|The paper says they caught a man with loaded dice.
+    87,e8|They want to knock down the whole block for parking.
+    87,B|They took the last of the old hotels down. Dynamite.
+    87,C|Somebody hit a million on the slots last night!
+    87,e1|The market dropped five hundred in a day, two years back. People forget.
+    87,e9|They say the dolphins came in close this morning.
     nw,e5|They say that tower’s been sold again. Pennies on the dollar.
     nw,A|They’re talking about closing another one.
     nw,e6|They say the water’s over the back streets every full moon now.
@@ -524,12 +524,12 @@
     29,e6|He told his wife they’re fine. They are not fine.
     29,e8|He was a big man in August. Look at him counting nickels.
     29,e7|They skipped on the hotel bill. Out the window, luggage and all.
-    89,e1|She’s been at that same machine since breakfast.
-    89,e2|He told her it was a business trip. I heard the whole call.
-    89,e7|That’s the guy from the lounge act! He looks shorter.
-    89,e8|That one? Card counter. They’ll walk him out by midnight.
-    89,e6|They say half these towers are built on borrowed money. Junk, they call it.
-    89,e3|Those two came on the bus and dress like they own the place.
+    87,e1|She’s been at that same machine since breakfast.
+    87,e2|He told her it was a business trip. I heard the whole call.
+    87,e7|That’s the guy from the lounge act! He looks shorter.
+    87,e8|That one? Card counter. They’ll walk him out by midnight.
+    87,e6|They say half these towers are built on borrowed money. Junk, they call it.
+    87,e3|Those two came on the bus and dress like they own the place.
     nw,e1|She’s filming her lunch. It’s getting cold.
     nw,e2,o:sw|They met on an app, those two. You can always tell.
     nw,e7|That guy’s famous online. For what, nobody knows.
@@ -577,12 +577,12 @@
     29,e2|You bought me that hat the day the stock doubled.
     29,e5|In nineteen seven it was the same. Panic. It passed.
     29,e1|My father never owned a share in his life. Died solvent.
-    89,B|There was a grand old hotel right there. They blew it up.
-    89,e4|It was all piers and big bands when my mother came.
-    89,e9|I saw the diving horse as a kid. Right off that pier.
-    89,e2,wd|We honeymooned here. Before any of the casinos.
-    89,e5|Before seventy-eight you couldn’t give this land away.
-    89,e1|You could leave your door open in this town once.
+    87,B|There was a grand old hotel right there. They blew it up.
+    87,e4|It was all piers and big bands when my mother came.
+    87,e9|I saw the diving horse as a kid. Right off that pier.
+    87,e2,wd|We honeymooned here. Before any of the casinos.
+    87,e5|Before seventy-eight you couldn’t give this land away.
+    87,e1|You could leave your door open in this town once.
     nw,B|My grandparents honeymooned here. I have the postcard.
     nw,e4|There was a casino there with a gold dome. I thought it was a palace.
     nw,e9|We came every summer in the station wagon. No air conditioning.
@@ -1090,7 +1090,7 @@
     nw,C,cold,boards|Who comes to the beach in the winter? Us! We do!
   `),
   kid_ask:scL(`
-    su,k,27,89,nw,day|Can I have an ice cream? Please?
+    su,k,27,87,nw,day|Can I have an ice cream? Please?
     k|Carry me. My legs are broken.
     su,k,day,dry|Are we going in the water? When?
     k,n:ride|The horses! Can I ride the horses?

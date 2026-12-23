@@ -1,8 +1,8 @@
   // ---------- WHERE THEY COME FROM, AND WHAT THEY POINT AT: the words ----------
-  // Three more things for Tony and Vinny to talk about at home in 1989 (g_birds.js says when):
+  // Three more things for Tony and Vinny to talk about at home in 1987 (g_birds.js says when):
   //   LIFE     their two lives and why they mean to own the town, in chapters. Each thread is told in order, a chapter at a
   //            time, and is kept from visit to visit; a chapter with a `w` waits for something to have happened first.
-  //   NEWS_89  what everybody was talking about that summer. `on` keeps one to the days it could have been said (month-day).
+  //   NEWS_87  what everybody was talking about that summer. `on` keeps one to the days it could have been said (month-day).
   //   PLACES   a street or a building, said when it is there in front of them: they turn to it, and the gold mark hangs over it.
   // What happened is from the records (HISTORY.md, "What the birds know"); the two of them, and their families, are the game's own.
   //
@@ -55,7 +55,7 @@
       {id:'plan6', L:[['v','Why the whole city, Tony? Why not just one nice lamp?'],['t','’Cause they TAKE the lamp, Vin. They always take the lamp. You gotta own what it’s BOLTED to.'],['v','Huh. I never thought of that.']]},
       {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ] };
 
-  const NEWS_89=[
+  const NEWS_87=[
     {id:'n_bat',    L:[['t','They made a whole movie about a BAT, Vin. A BAT!'],['v','He’s rich, and he’s sad.'],['t','So you got HALF of it.']]},
     {id:'n_bat2',   L:[['v','The bat’s got a car, a cave and a butler.'],['t','What do I gotta do to get a BUTLER?'],['v','Be an orphan, I think.'],['t','My ma’s in MARGATE! She’s FINE!']]},
     {id:'n_harry',  on:'07-21 08-31', L:[['t','There’s this movie, can a guy and a girl just be FRIENDS.'],['v','What’d they decide?'],['t','I dunno. A guy dropped his popcorn.']]},
@@ -92,31 +92,31 @@
   // here: said of the boards they are over, wherever that is. r: from how far off.
   const pHotel=id=>()=>{ const h=HOTELS.find(q=>q.id===id); return h && [h.cx, h.top+20, h.cz]; };
   const PLACES=[
-    {id:'kent',   y:'89', st:'Kentucky Avenue', L:[['v','That’s my street, down there. Kentucky Avenue.'],['t','It’s QUIET.'],['v','It never used to be. You couldn’t sleep till seven in the mornin’. It was beautiful.']]},
-    {id:'illin',  y:'89', st:'Illinois Avenue', L:[['v','That was Illinois Avenue. They named it over. It’s Martin Luther King now.'],['t','In Monopoly it’s still ILLINOIS.'],['v','Monopoly never had to grow up.']]},
-    {id:'parkpl', y:'89', st:'Park Place', L:[['t','PARK Place, Vin! In Monopoly that’s a FORTUNE!'],['v','It’s one block long.'],['t','It’s a classy BLOCK.']]},
-    {id:'james',  y:'89', st:'St. James Place', L:[['v','St. James. Tennessee. New York. In Monopoly, that’s where the money is.'],['t','Not the BOARDWALK?'],['v','Everybody wants the Boardwalk. Everybody lands on St. James.']]},
-    {id:'jersey', y:'89', st:'New Jersey Avenue', L:[['v','The streets to the beach are states. The ones along the beach are oceans.'],['t','So where’s New JERSEY?'],['v','Next to Connecticut.'],['t','That ain’t where New Jersey IS, Vin!']]},
-    {id:'charles',y:'89', at:()=>[3990, MAP.DECK_Y+110, -40], L:[['v','There was a St. Charles Place right around here. It’s on the Monopoly board.'],['t','So where’d it GO?'],['v','They put a casino on it. Two years ago.'],['t','You can’t put a casino on a STREET! That’s CHEATIN’!']]},
-    {id:'inlet',  y:'89', st:'New Hampshire Avenue', L:[['v','That’s the Inlet. They emptied it out, waitin’ on the casinos.'],['t','When are they COMIN’?'],['v','It’s been thirteen years.'],['t','So any DAY now!']]},
-    {id:'baltic', y:'89', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+120, MAP.ARCTIC-120], r:1000, w:()=>me().r.z<-500, L:[['v','Back there’s Baltic and Mediterranean. The cheap ones, in Monopoly.'],['t','Who LIVES there?'],['v','The people who make the beds.'],['t','How come that ain’t on the GAME?']]},
-    {id:'melrose',y:'89', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+120, MAP.ARCTIC-120], r:1000, w:()=>me().r.z<-500, L:[['v','The city tried to change Baltic and Mediterranean. They were gonna call it Melrose Avenue.'],['t','MELROSE? What is it, a PERFUME?'],['v','The whole country yelled at ’em. They left it alone.'],['t','See? People CARE about this town!'],['v','They care about Monopoly.']]},
-    {id:'milk',   y:'89', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+110, MAP.ATLANTIC], r:800, w:()=>me().r.z<-300, L:[['v','Atlantic Avenue. We got twelve casinos and one supermarket.'],['t','So where do people get MILK?'],['v','Nobody comes here for milk, Tony.']]},
-    {id:'ventnor',y:'89', at:()=>[-7420, MAP.DECK_Y+110, -60], r:900, L:[['t','VENTNOR, Vin! Like in Monopoly! It’s REAL!'],['v','They’re all real, Tony. That’s where they got ’em.'],['t','What’s next, there’s a real BOARDWALK?'],['v','You live on it.']]},
-    {id:'marven', y:'89', at:()=>[-8400, MAP.TOWN_Y+130, -520], r:1000, L:[['v','That’s Marven Gardens over there. With an E.'],['t','In Monopoly it’s got an I!'],['v','They spelled it wrong. Fifty years, and nobody fixed it.'],['t','That’s what I’m SAYIN’, Vin! This town needs an OWNER!']]},
-    {id:'domes',  y:'89', at:pHotel('marigold'), r:1100, L:[['t','See them two little domes? That’s where my house was. The REAL one.'],['v','They kept two. For old times’ sake.'],['t','They kept two LITTLE ones. Like a TIP.']]},
-    {id:'mirrors',y:'89', at:pHotel('gull'), r:1100, L:[['t','The Golden GULL, Vin! That’s my FAMILY! You think I see a nickel?'],['v','You see yourself. Thirty floors of it.'],['t','That’s true. I DO see that.']]},
-    {id:'says_no',y:'89', at:pHotel('pelican'), r:900, L:[['v','The casino guys keep makin’ offers on the old Pelican. She keeps sayin’ no.'],['t','Who says NO to them guys?'],['v','Somebody who likes her house.'],['t','I like HER.']]},
-    {id:'ship',   y:'89', at:()=>W.ballroom && [W.ballroom[0], W.ballroom[1]+160, W.ballroom[2]], r:1000, L:[['v','A ship that don’t go nowhere, full of stuff nobody needs.'],['t','It’s got a FOOD court, Vin!'],['v','I didn’t say I don’t relate.']]},
-    {id:'tower',  y:'89', at:()=>W.hipp, r:1000, L:[['t','That’s where they had the HORSE, Vin! Off a TOWER! Into a TANK!'],['v','Four times a day. They quit it in the seventies.'],['t','What’s the horse do NOW?'],['v','I hope he’s lyin’ down.']]},
-    {id:'gauge',  y:'89', at:()=>W.hipp, r:1000, L:[['v','They had a gizmo out on that pier to measure the ocean. It said the ocean was comin’ up.'],['t','WAS it?'],['v','No. So many people came to see the horse, the pier went down.'],['t','Now THAT’S an audience!']]},
-    {id:'steps',  y:'89', at:()=>W.lighthouse, r:1100, L:[['v','Two hundred twenty-eight steps in that lighthouse. A guy climbed it every night.'],['t','What FOR?'],['v','So nobody’d get hurt.'],['t','And what’d they GIVE him?'],['v','They shut it off.']]},
-    {id:'dumped', y:'89', at:()=>W.lighthouse, r:1100, L:[['t','What’s a lighthouse doin’ way back HERE? There’s no WATER!'],['v','There used to be. The ocean left.'],['t','It got DUMPED?'],['v','And it’s still standin’ there, all dressed up.']]},
-    {id:'garage', y:'89', at:()=>W.lucy, r:1200, L:[['t','There’s LUCY! And that’s my ma’s garage, right behind her! WAVE, Vin!'],['v','Which one’s your ma?'],['t','The one not WAVIN’.']]},
-    {id:'elephant',y:'89',at:()=>W.lucy, r:1200, L:[['v','You know why they built her? To sell lots. A guy took people up top and showed ’em the sand.'],['t','An ELEPHANT? To sell SAND?'],['v','Look around. Somebody bought it.'],['t','Vin. We need an ELEPHANT.']]},
-    {id:'mylot',  y:'89', at:()=>{ const x=me().r.x<200 ? -5200 : 5600; return [x, MAP.TOWN_Y+230, -200]; }, r:900, L:[['t','You see that empty lot, Vin? I got it all picked OUT.'],['v','What’re you gonna put on it?'],['t','ME. In LIGHTS.'],['v','That’s some electric bill.']]},
-    {id:'doormat',y:'89', here:1, L:[['v','You know why they built the boardwalk? Sand. People tracked it in the hotels.'],['t','So the greatest street in the WORLD is a DOORMAT?'],['v','Since 1870. Wipe your feet.']]},
-    {id:'taffy',  y:'89', here:1, L:[['v','Salt water taffy. The ocean flooded some guy’s store, and he sold it anyway.'],['t','Is that TRUE?'],['v','That’s the story.'],['t','It’s the most Atlantic City thing I ever HEARD.']]},
+    {id:'kent',   y:'87', st:'Kentucky Avenue', L:[['v','That’s my street, down there. Kentucky Avenue.'],['t','It’s QUIET.'],['v','It never used to be. You couldn’t sleep till seven in the mornin’. It was beautiful.']]},
+    {id:'illin',  y:'87', st:'Illinois Avenue', L:[['v','That was Illinois Avenue. They named it over. It’s Martin Luther King now.'],['t','In Monopoly it’s still ILLINOIS.'],['v','Monopoly never had to grow up.']]},
+    {id:'parkpl', y:'87', st:'Park Place', L:[['t','PARK Place, Vin! In Monopoly that’s a FORTUNE!'],['v','It’s one block long.'],['t','It’s a classy BLOCK.']]},
+    {id:'james',  y:'87', st:'St. James Place', L:[['v','St. James. Tennessee. New York. In Monopoly, that’s where the money is.'],['t','Not the BOARDWALK?'],['v','Everybody wants the Boardwalk. Everybody lands on St. James.']]},
+    {id:'jersey', y:'87', st:'New Jersey Avenue', L:[['v','The streets to the beach are states. The ones along the beach are oceans.'],['t','So where’s New JERSEY?'],['v','Next to Connecticut.'],['t','That ain’t where New Jersey IS, Vin!']]},
+    {id:'charles',y:'87', at:()=>[3990, MAP.DECK_Y+110, -40], L:[['v','There was a St. Charles Place right around here. It’s on the Monopoly board.'],['t','So where’d it GO?'],['v','They put a casino on it. In the spring.'],['t','You can’t put a casino on a STREET! That’s CHEATIN’!']]},
+    {id:'inlet',  y:'87', st:'New Hampshire Avenue', L:[['v','That’s the Inlet. They emptied it out, waitin’ on the casinos.'],['t','When are they COMIN’?'],['v','It’s been eleven years.'],['t','So any DAY now!']]},
+    {id:'baltic', y:'87', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+120, MAP.ARCTIC-120], r:1000, w:()=>me().r.z<-500, L:[['v','Back there’s Baltic and Mediterranean. The cheap ones, in Monopoly.'],['t','Who LIVES there?'],['v','The people who make the beds.'],['t','How come that ain’t on the GAME?']]},
+    {id:'melrose',y:'87', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+120, MAP.ARCTIC-120], r:1000, w:()=>me().r.z<-500, L:[['v','The city tried to change Baltic and Mediterranean. They were gonna call it Melrose Avenue.'],['t','MELROSE? What is it, a PERFUME?'],['v','The whole country yelled at ’em. They left it alone.'],['t','See? People CARE about this town!'],['v','They care about Monopoly.']]},
+    {id:'milk',   y:'87', at:()=>[clamp(me().r.x,-5000,5000), MAP.TOWN_Y+110, MAP.ATLANTIC], r:800, w:()=>me().r.z<-300, L:[['v','Atlantic Avenue. We got twelve casinos and one supermarket.'],['t','So where do people get MILK?'],['v','Nobody comes here for milk, Tony.']]},
+    {id:'ventnor',y:'87', at:()=>[-7420, MAP.DECK_Y+110, -60], r:900, L:[['t','VENTNOR, Vin! Like in Monopoly! It’s REAL!'],['v','They’re all real, Tony. That’s where they got ’em.'],['t','What’s next, there’s a real BOARDWALK?'],['v','You live on it.']]},
+    {id:'marven', y:'87', at:()=>[-8400, MAP.TOWN_Y+130, -520], r:1000, L:[['v','That’s Marven Gardens over there. With an E.'],['t','In Monopoly it’s got an I!'],['v','They spelled it wrong. Fifty years, and nobody fixed it.'],['t','That’s what I’m SAYIN’, Vin! This town needs an OWNER!']]},
+    {id:'domes',  y:'87', at:pHotel('marigold'), r:1100, L:[['t','See them two little domes? That’s where my house was. The REAL one.'],['v','They kept two. For old times’ sake.'],['t','They kept two LITTLE ones. Like a TIP.']]},
+    {id:'mirrors',y:'87', at:pHotel('gull'), r:1100, L:[['t','The Golden GULL, Vin! That’s my FAMILY! You think I see a nickel?'],['v','You see yourself. Thirty floors of it.'],['t','That’s true. I DO see that.']]},
+    {id:'says_no',y:'87', at:pHotel('pelican'), r:900, L:[['v','The casino guys keep makin’ offers on the old Pelican. She keeps sayin’ no.'],['t','Who says NO to them guys?'],['v','Somebody who likes her house.'],['t','I like HER.']]},
+    {id:'ship',   y:'87', at:()=>W.ballroom && [W.ballroom[0], W.ballroom[1]+160, W.ballroom[2]], r:1000, L:[['v','A ship that don’t go nowhere, full of stuff nobody needs.'],['t','It’s got a FOOD court, Vin!'],['v','I didn’t say I don’t relate.']]},
+    {id:'tower',  y:'87', at:()=>W.hipp, r:1000, L:[['t','That’s where they had the HORSE, Vin! Off a TOWER! Into a TANK!'],['v','Four times a day. They quit it in the seventies.'],['t','What’s the horse do NOW?'],['v','I hope he’s lyin’ down.']]},
+    {id:'gauge',  y:'87', at:()=>W.hipp, r:1000, L:[['v','They had a gizmo out on that pier to measure the ocean. It said the ocean was comin’ up.'],['t','WAS it?'],['v','No. So many people came to see the horse, the pier went down.'],['t','Now THAT’S an audience!']]},
+    {id:'steps',  y:'87', at:()=>W.lighthouse, r:1100, L:[['v','Two hundred twenty-eight steps in that lighthouse. A guy climbed it every night.'],['t','What FOR?'],['v','So nobody’d get hurt.'],['t','And what’d they GIVE him?'],['v','They shut it off.']]},
+    {id:'dumped', y:'87', at:()=>W.lighthouse, r:1100, L:[['t','What’s a lighthouse doin’ way back HERE? There’s no WATER!'],['v','There used to be. The ocean left.'],['t','It got DUMPED?'],['v','And it’s still standin’ there, all dressed up.']]},
+    {id:'garage', y:'87', at:()=>W.lucy, r:1200, L:[['t','There’s LUCY! And that’s my ma’s garage, right behind her! WAVE, Vin!'],['v','Which one’s your ma?'],['t','The one not WAVIN’.']]},
+    {id:'elephant',y:'87',at:()=>W.lucy, r:1200, L:[['v','You know why they built her? To sell lots. A guy took people up top and showed ’em the sand.'],['t','An ELEPHANT? To sell SAND?'],['v','Look around. Somebody bought it.'],['t','Vin. We need an ELEPHANT.']]},
+    {id:'mylot',  y:'87', at:()=>{ const x=me().r.x<200 ? -5200 : 5600; return [x, MAP.TOWN_Y+230, -200]; }, r:900, L:[['t','You see that empty lot, Vin? I got it all picked OUT.'],['v','What’re you gonna put on it?'],['t','ME. In LIGHTS.'],['v','That’s some electric bill.']]},
+    {id:'doormat',y:'87', here:1, L:[['v','You know why they built the boardwalk? Sand. People tracked it in the hotels.'],['t','So the greatest street in the WORLD is a DOORMAT?'],['v','Since 1870. Wipe your feet.']]},
+    {id:'taffy',  y:'87', here:1, L:[['v','Salt water taffy. The ocean flooded some guy’s store, and he sold it anyway.'],['t','Is that TRUE?'],['v','That’s the story.'],['t','It’s the most Atlantic City thing I ever HEARD.']]},
     // the old town: his house, and his street
     {id:'m27',    y:'27', at:pHotel('marigold'), r:1200, L:[['t','Vin. That’s my DOME. That’s my HOUSE, Vin. It ain’t even OLD yet.'],['v','So go sit on it.'],['t','Gimme a minute.']]},   // (as at the first sight of it: g_events_lines)
     {id:'k27',    y:'27', st:'Kentucky Avenue', L:[['v','Kentucky Avenue. You hear that? That’s a piano. That’s my street.'],['t','You okay, Vin?'],['v','My ma’s not even an egg yet. And it already sounds like her.']]},

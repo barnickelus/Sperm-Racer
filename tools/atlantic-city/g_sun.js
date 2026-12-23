@@ -97,7 +97,7 @@
     // (what is solid is solid: the glaze below reads the picture's alpha as shade, and a solid surface used to write its
     //  picture's own alpha there. Half of the sheet the signs are painted on is empty, so the lower half of every sign in town
     //  was taken for the deepest shade and glazed over. The steward's screenshots of 2026-12-22.)
-    if(!cast && !m.transparent) sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '$&\n  gl_FragColor.a=1.0;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '$&\n  gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(0.0));'+(!cast && !m.transparent ? ' gl_FragColor.a=1.0;' : ''));   // (and no colour is less than black: glow-test.mjs)
     if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
   }
   // (what goes about, or is lit, or is under a roof, has no snow lie on it)

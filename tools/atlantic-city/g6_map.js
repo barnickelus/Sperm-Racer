@@ -239,7 +239,7 @@
       const slot=names.length; names.push(nm); if(slot>=NS) break;
       list.push({x, y:Y+56, z:z+0.45, s:58, sy:7.25, sz:1, ry:0, c:0xffffff, slot}, {x, y:Y+56, z:z-0.45, s:58, sy:7.25, sz:1, ry:Math.PI, c:0xffffff, slot});
       for(const sx of [-30.5, 30.5]){ parts.push(pt(CYL(0.85,1.05,61,6), bwM(x+sx, Y+30.5, z, 1), now?0x2f6a48:0x2f5a48), pt(SPH(6,5), bwM(x+sx, Y+61.5, z, 1.7,1.7,1.7), now?0x9aa4a8:0xc89030)); }
-      hfBox(x-29, x+29, z-1.2, z+1.2, Y+59.7, 2); }   // (a perch: a bird can sit on the board's top edge)
+      hfHang(x-29, x+29, z-1.2, z+1.2, Y+59.7, Y+52.3, 2); }   // (a perch: a bird can sit on the board's top edge, and walk or fly under it)
     if(!list.length) return;
     const atlas=tex('streetsigns:'+W.era, SW*2, SH*NS/2, (g)=>{
       names.forEach((t, i)=>{ const ox=(i%2)*SW, oy=Math.floor(i/2)*SH; g.save(); g.translate(ox, oy);

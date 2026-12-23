@@ -92,9 +92,9 @@
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, cents89:h.cents89|0, centsNow:h.centsNow|0, best:h.best||null,
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, cents87:h.cents87|0, centsNow:h.centsNow|0, best:h.best||null,
       old:h.old && typeof h.old==='object' ? Object.assign({}, h.old) : {}, keep:Array.isArray(h.keep) ? h.keep.filter(k=>KEEPS[k]) : [], sack:Array.isArray(h.sack) ? h.sack.filter(k=>MARVELS[k]).slice(0,8) : [], tr:h.tr && typeof h.tr==='object' ? h.tr : {}, pawn:h.pawn && typeof h.pawn==='object' ? {n:h.pawn.n|0, sold:h.pawn.sold|0, met:h.pawn.met|0} : {}};
-      oldFix(H); return H; } }catch(_){} return {food:0, cents:0, cents89:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}, sack:[], tr:{}}; }
+      oldFix(H); return H; } }catch(_){} return {food:0, cents:0, cents87:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}, sack:[], tr:{}}; }
   function haulSave(){ if(W.haul) oldFix(W.haul); try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }
 
   // ---------- what the 1927 money is, piece by piece, and what it fetches a hundred years on ----------
@@ -139,24 +139,24 @@
     const loose=(H.cents|0)-oldFace(O); if(loose>0) L.push({k:'loose', n:1, name:'Old loose change, '+money(loose), c:loose*LOOSE_BUY});
     for(const id of H.keep||[]){ const q=KEEPS[id]; if(q) L.push({k:id, n:1, name:q.name.charAt(0).toUpperCase()+q.name.slice(1), c:q.buy, keep:1}); }
     return L; }
-  const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});   // (with commas: a lot sold in 1989 fills a purse with millions)
+  const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});   // (with commas: a lot sold in 1987 fills a purse with millions)
   // ---------- money belongs to its year: three pockets ----------
-  // Old money (1927's coins and big bills) spends in 1927 and 1929. 1989's money spends in 1989, and is still good money
-  // today: carried through, it goes in with today's. Today's money spends only today: in 1989 the bills look like play money
+  // Old money (1927's coins and big bills) spends in 1927 and 1929. 1987's money spends in 1987, and is still good money
+  // today: carried through, it goes in with today's. Today's money spends only today: in 1987 the bills look like play money
   // (big off-centre portraits, colours, a ribbon that moves), and in the twenties nobody has seen a small bill at all, let
   // alone one dated sixty years on. Money from later than the year they are in is carried, held, and good for nothing there.
-  const purse=()=>TODAY() ? (W.haul.centsNow|0) : Y89() ? (W.haul.cents89|0) : (W.haul.cents|0);
-  const heldLater=()=>{ const H=W.haul||{}; return TODAY() ? 0 : Y89() ? (H.centsNow|0) : (H.centsNow|0)+(H.cents89|0); };   // (later money, carried where it is no good)
+  const purse=()=>TODAY() ? (W.haul.centsNow|0) : Y87() ? (W.haul.cents87|0) : (W.haul.cents|0);
+  const heldLater=()=>{ const H=W.haul||{}; return TODAY() ? 0 : Y87() ? (H.centsNow|0) : (H.centsNow|0)+(H.cents87|0); };   // (later money, carried where it is no good)
   function haulArrive(){ const H=W.haul; if(!H) return; const B=me();
-    if(TODAY() && (H.cents89|0)>0){ const c=H.cents89|0; H.centsNow=(H.centsNow|0)+c; H.cents89=0; haulSave(); hudHaul(true);
-      setTimeout(()=>{ if(W.on && TODAY()) toast('1989 money still spends', money(c)+' from 1989 still spends here. A dollar’s a dollar, even an old one.'); }, 5600); return; }
+    if(TODAY() && (H.cents87|0)>0){ const c=H.cents87|0; H.centsNow=(H.centsNow|0)+c; H.cents87=0; haulSave(); hudHaul(true);
+      setTimeout(()=>{ if(W.on && TODAY()) toast('1987 money still spends', money(c)+' from 1987 still spends here. A dollar’s a dollar, even an old one.'); }, 5600); return; }
     const held=heldLater(); if(!held || !B) return;
-    setTimeout(()=>{ if(!W.on || !me()) return; const b=me(), O=mate(), y89=Y89();
-      say(b, birdTxt(BIRD_STORY[y89 ? 'fund1' : 'fund2'], b), 3.2);
+    setTimeout(()=>{ if(!W.on || !me()) return; const b=me(), O=mate(), y87=Y87();
+      say(b, birdTxt(BIRD_STORY[y87 ? 'fund1' : 'fund2'], b), 3.2);
       if(O) setTimeout(()=>{ if(W.on && O) say(O, birdTxt(BIRD_STORY.fund3, O), 2.6); }, 3400); }, 7800); }
   function findTake(it, B){
     const k=it.k, r=B.r, gift=it.gift; it.gift=null; it.gone=true; it.back=it.once ? Infinity : W.t+R1(24,48); it.m.visible=false; it.gl.visible=false;
-    const H=W.haul; if(k.food) H.food++; else { if(TODAY()) H.centsNow=(H.centsNow|0)+k.cents; else if(Y89()) H.cents89=(H.cents89|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
+    const H=W.haul; if(k.food) H.food++; else { if(TODAY()) H.centsNow=(H.centsNow|0)+k.cents; else if(Y87()) H.cents87=(H.cents87|0)+k.cents; else { H.cents+=k.cents; oldAdd(H, k.id, k.cents); } if(!H.best || k.cents>H.best.cents) H.best={name:k.name, cents:k.cents}; }
     haulSave(); hudHaul(true);
     if(k.food){ burst(it.x, it.y+4, it.z, 0xe8c890, 9, 30, 0.45, 3); if(W.au) sfxMunch(); }
     else { burst(it.x, it.y+4, it.z, 0xf0c040, 12, 46, 0.55, 4); if(W.au) sfxCoin(k.cents); }

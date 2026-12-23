@@ -11,7 +11,7 @@
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','ways','booth','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots89','lotsNow','shutAt','shutTown','burnt','emptyAt'];
+    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','ways','booth','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots87','lotsNow','shutAt','shutTown','burnt','emptyAt'];
 
   // ---------- what they say today ----------
   // (the winter of early 2027, since the steward's word of 2026-12-22: before that it was the summer)
@@ -43,7 +43,7 @@
     {id:'ngull', name:'Where the Golden Gull Stood', at:hotelAt('gullLot',110), r:420, note:'Tony’s hotel stood here for ninety-odd years, a casino for the last forty. They blew it up and paved the spot. Twenty dollars to park.'},
     {id:'nsultana', name:'The Backbeat', at:hotelAt('sultana',160), r:420, note:'The Sultana Palace, sold and named for music. Down came the onion domes and the minarets, and the palace was painted black. The 1927 lobby is still inside.'},
     {id:'nheron', name:'The Shut Casino', at:hotelAt('heron',220), r:400, note:'The Heron closed one summer and never opened again. Dull glass, plywood on the doors, two letters gone from the sign. For sale.'},
-    {id:'nosprey', name:'The Towers That Never Came', at:hotelAt('ospreyLot',120), r:380, note:'The billboard from 1989 is still up, peeling. Nothing was ever built. Forty years of weeds, and a few trees.'},
+    {id:'nosprey', name:'The Towers That Never Came', at:hotelAt('ospreyLot',120), r:380, note:'The billboard from 1987 is still up, peeling. Nothing was ever built. Forty years of weeds, and a few trees.'},
     {id:'nlease', name:'For Lease', test:B=>!!W.shutAt && B.r.y<MAP.TOWN_Y+240 && W.shutAt.some(s=>!s[5] && Math.abs(s[0]-B.r.x)<s[1]/2+30 && Math.abs(s[2]-B.r.z)<120), note:'About one shop in four on the boards stands empty behind a roll-down gate.'},
     {id:'nempty', name:'Empty Lots in Town', test:B=>!!W.emptyAt && B.r.y<MAP.TOWN_Y+400 && B.r.z<-150 && W.emptyAt.some(e=>Math.abs(e.x-B.r.x)<e.w/2+20 && Math.abs(e.z-B.r.z)<e.d/2+20), note:'Where houses and shops came down and nothing went up. About sixty-six thousand people lived here in 1930; now it is about thirty-eight thousand.'},
     {id:'npelican', name:'The Old Pelican', at:hotelAt('pelican',60), r:320, note:'Still standing after a hundred years, and lit up at night like a wedding cake.'},
@@ -99,15 +99,15 @@
   const FIND_SAY_NOW=Object.assign({}, FIND_SAY, {
     people:['Hey! That was my lunch!','That seagull stole my fries!','Somebody film this!','Shoo! Shoo!','Unbelievable.','My pizza!','The gulls here are criminals!','Did you get that on video?'],
     peopleMoney:['Hey, that’s my quarter!','Did that crow just take my chip?','Stop, thief! ...It’s a bird.','There goes my bus fare.'] });
-  function eraLists(){ const now=NOW(), y89=Y89();
-    SIGHTS.splice(0, SIGHTS.length, ...(y89?SIGHTS_89:now?SIGHTS_NOW:Y29()?sights29():SIGHTS_1927));   // (1929: 1927's, less what is only summer's, and its own: g4c_29)
-    FIND_KINDS.splice(0, FIND_KINDS.length, ...(y89?FIND_89:now?FIND_NOW:FIND_1927)); }
+  function eraLists(){ const now=NOW(), y87=Y87();
+    SIGHTS.splice(0, SIGHTS.length, ...(y87?SIGHTS_87:now?SIGHTS_NOW:Y29()?sights29():Y32()?sights32():SIGHTS_1927));   // (1929: 1927's, less what is only summer's, and its own: g4c_29)
+    FIND_KINDS.splice(0, FIND_KINDS.length, ...(y87?FIND_87:now?FIND_NOW:FIND_1927)); }
 
   // ---------- the people today: the same places, today's clothes, a telephone in the hand ----------
-  // (one draw each, as before, so everyone stands where they stood: in 1989 one in four is off a casino bus, grey and in a windbreaker
+  // (one draw each, as before, so everyone stands where they stood: in 1987 one in four is off a casino bus, grey and in a windbreaker
   //  or a cardigan with a cup of quarters; in the winter of 2027 it is padded coats, long coats, and hoods up)
-  const NOW_KIND={ man:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.36?'nhood':'ntee'); },
-    woman:()=>{ const q=rnd(); return Y89() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.56?'nleg':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
+  const NOW_KIND={ man:()=>{ const q=rnd(); return Y87() ? (q<0.25?'nsen':q<0.63?'ntee':'nteeh') : (q<0.36?'nhood':'ntee'); },
+    woman:()=>{ const q=rnd(); return Y87() ? (q<0.25?'nsenw':q<0.66?'ntank':'nsun') : (q<0.56?'nleg':'nsun'); }, kid:()=>'nkid', bather:()=>rnd()<0.5?'ntrunks':'nbikini' };
   const PHONE_KINDS=new Set(['ntee','nteeh','ntank','nsun','nkid','nhood','nleg']);
   // who is out on the boards in the winter: one in three or four of those who would be there in the summer, nobody on the
   // beach but a few walking by the water, no guards. Who stays is drawn from each one's own numbers, never the shuffle.
@@ -125,7 +125,7 @@
     else { chest=nfDress(F,true,{top:long?'fcoat':'fpuff',hem:19.4,bust:.45,web:1.8,ln:long?17:25,leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
       if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3]),10,1);
       }
-    if(!Y89()) phoneNow(F, ax);
+    if(!Y87()) phoneNow(F, ax);
     if(kid) F.grow(1.3,35.54);
     neoFace(F,fem,{clean:kid});
     if(hood){ neoHair(F,'short',{lock:9}); neoHoodUp(F,1); }
@@ -140,7 +140,7 @@
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
       const chest=nfDress(F,false,{top:'tee',hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,sock:7,shoe:7,arm:27.6});
       nfPack(F,chest); }                                                                                          // a backpack, for some, and its straps
-    else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
+    else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1987, off the bus)
       const hood=kind==='nhood';
       nfDress(F,false,Object.assign({top:hood?'hood':'wind',hem:18.6,ln:hood?16:17,shoe:7,arm:'long',cuff:15,leg:'long'},hood?{loose:.85,gather:true}:{loose:.62,crease:true}));
       if(hood){                                                                                             // the hood, down
@@ -163,8 +163,8 @@
  }
     else {                                                                                                   // a bikini, bare feet
       nfDress(F,true,{top:'bare',hem:20.2,slot:1,bust:.95,web:.7,ln:23,leg:0,skin:true,brief:19.1,waist:20.8,arm:0}); }     // (its top is painted: e2_paint.js, 23)
-    // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
-    if(!bare && !sen && !Y89()) phoneNow(F, ax);
+    // in the hand: the telephone (up it goes, at a bird; not in 1987), or a plastic cup of quarters from the slots and a handbag
+    if(!bare && !sen && !Y87()) phoneNow(F, ax);
     if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
     // the head, and what is on it
     if(kid) F.grow(1.3,35.54);
@@ -195,7 +195,7 @@
     LTOP:[0xf6f6f2,0x141418,0xff7ab0,0x6ac8f0,0x8a5ae0,0xe8303c,0xf8e040,0x9aa0a8,0xb8e8d8], LEGS:[0x141418,0x2a2a30,0x3a3a48,0x5a6a8a,0x8a5a7a,0x2a4a5a,0x141418] };
   const NC_WIN={ COAT:[0x18181e,0x18181e,0x24262e,0x1e2a48,0x2a3450,0x4a4e58,0x4a5236,0x6a2430,0x8a8e98,0xb8782a,0x1e5a5e,0xa8262e], TROU:[0x1c1c22,0x2a3a5a,0x34466a,0x2a2a30,0x4a4a52,0x5a5038],
     HAT:[0x18181e,0x7a7a84,0x9a2a30,0x24345a,0xe6e0d2,0x3a5a3e,0xc8702a,0x5a5a62], COATW:[0x18181e,0x18181e,0xb48a5a,0xe6dccb,0x7a7e88,0x6a2234,0x2e4a3a,0xc48a94,0x2a3450,0x8a6a9a], HATW:[0xe6e0d2,0xc8a0a8,0x9a2a30,0x18181e,0x8a8e98,0x4a7a86,0xd8a83a] };
-  function personColsNow(r, kind, o, C){ const NC=Y89() ? NC89 : NC_TODAY;   // (1989: the eighties' colours, g4b_89)
+  function personColsNow(r, kind, o, C){ const NC=Y87() ? NC87 : NC_TODAY;   // (1987: the eighties' colours, g4b_87)
     if(TODAY() && kind!=='ntrunks' && kind!=='nbikini'){ const f=kind==='nleg'||kind==='ntank'||kind==='nsun'; r.c1=C(o.c1||PICK(f?NC_WIN.COATW:NC_WIN.COAT)); r.c2=C(o.c2||PICK(NC_WIN.TROU)); r.c3=C(o.c3||PICK(f||kind==='nkid'?NC_WIN.HATW:NC_WIN.HAT)); return; }
     if(kind==='ntee'||kind==='nteeh'||kind==='nkid'){ r.c1=C(o.c1||PICK(NC.TEE)); r.c2=C(o.c2||PICK(NC.SHORTS)); r.c3=C(o.c3||(kind==='nteeh'?PICK(NC.HAIR):PICK(NC.CAPS))); }
     else if(kind==='ntank'){ r.c1=C(o.c1||PICK(NC.TOPS)); r.c2=C(PICK(NC.SHORTSW)); r.c3=C(PICK(NC.HAIR)); }
@@ -203,8 +203,8 @@
     else if(kind==='ntrunks'){ r.c1=C(0xffffff); r.c2=C(PICK(NC.BOARD)); r.c3=C(PICK(NC.HAIR)); }
     else if(kind==='nhood'){ r.c1=C(o.c1||PICK(NC_TODAY.HOOD)); r.c2=C(o.c2||PICK(NC_TODAY.JOG)); r.c3=C(PICK(NC_TODAY.HAIR)); }
     else if(kind==='nleg'){ r.c1=C(o.c1||PICK(NC_TODAY.LTOP)); r.c2=C(PICK(NC_TODAY.LEGS)); r.c3=C(PICK(NC_TODAY.HAIR)); }
-    else if(kind==='nsen'){ r.c1=C(o.c1||PICK(NC89.WIND)); r.c2=C(o.c2||PICK(NC89.SLACK)); r.c3=C(o.c3||PICK(NC89.SCAP)); }
-    else if(kind==='nsenw'){ r.c1=C(o.c1||PICK(NC89.CARD)); r.c2=C(PICK(NC89.SLACKW)); r.c3=C(PICK(NC89.BAG)); }
+    else if(kind==='nsen'){ r.c1=C(o.c1||PICK(NC87.WIND)); r.c2=C(o.c2||PICK(NC87.SLACK)); r.c3=C(o.c3||PICK(NC87.SCAP)); }
+    else if(kind==='nsenw'){ r.c1=C(o.c1||PICK(NC87.CARD)); r.c2=C(PICK(NC87.SLACKW)); r.c3=C(PICK(NC87.BAG)); }
     else { const b=PICK(NC.BIKINI); r.c1=C(b); r.c2=C(rnd()<0.7?b:PICK(NC.BIKINI)); r.c3=C(PICK(NC.HAIR)); }
   }
 
@@ -244,7 +244,7 @@
     const L=[], Y=MAP.TOWN_Y, z0=o.z0||-520, z1=o.z1||-60, zc=(z0+z1)/2, w=o.w, pod=ST(o.pod||3), stone=o.stone||0xe8e2d8, dead=!!o.dead, GL=dead?8:5, LT=dead?0:7;
     P_.box(L,x-w/2,x+w/2,Y,pod,z0,z1,stone,dead?0:3);
     P_.box(L,x-w/2-6,x+w/2+6,pod-16,pod-6,z0-6,z1+6,o.led,LT);
-    P_.box(L,x-w/2+12,x+w/2-12,Y+86,Y+92,z1,z1+36,o.frame||0xe8e8ec,0);   // (the canopy over the doors)
+    W.noHF=true; P_.box(L,x-w/2+12,x+w/2-12,Y+86,Y+92,z1,z1+36,o.frame||0xe8e8ec,0); W.noHF=false; hfHang(x-w/2+12,x+w/2-12,z1+HF.C,z1+36,Y+92,Y+86,1);   // (the canopy over the doors: they can go under it)
     let top=pod, front=null;
     for(const t of o.towers){ const tx=x+(t.dx||0), tz=zc+(t.dz||0), hw=t.w/2, hd=(t.d||t.w)/2, g=t.glass||o.glass, h=ST(t.n), led=t.led||o.led;
       P_.box(L,tx-hw,tx+hw,pod,h,tz-hd,tz+hd,g,dead?8:(t.win||5));
@@ -262,7 +262,7 @@
       top=Math.max(top,ct); if(!front || h>front.h) front={tx, tz, hd, hw, h}; }
     if(dead){ // plywood over the doors and the shop windows; a fence of chain-link along the boards, hung with green cloth
       for(let px=x-w/2+16; px<x+w/2-40; px+=58) P_.box(L,px,px+50,Y,Y+78,z1-1,z1+1.5,PICK_H([0xc8a070,0xb89060,0xd0aa78],px),0);
-      fenceNow(L, x-w/2-20, x+w/2+20, z1+44, Y); }
+      fenceNow(L, x-w/2-20, x+w/2+2, z1+44, Y); }   // (it stops at the corner: the street's end beside it is open)
     if(o.extra) o.extra(L, x, zc, pod);
     winMesh(L,{name:'acw-'+o.id});
     HOTELS.push({x0:x-w/2-40, x1:x+w/2+40, id:o.id, name:o.name, top, cx:x, cz:zc});
@@ -271,7 +271,7 @@
     if(o.name && o.topSign && front) SIGN_ROWS.push({x:front.tx, y:front.h-70, z:front.tz+front.hd+3, w:front.hw*1.7, h:64, ry:0, slot:signSlot(o.signText||o.name, sg), bulbs:0});
     return {pod, zc, top};
   }
-  // the empty lots in the town (1989 a few, today many more): where a house or a shop came down and nothing went up. Cleared, then
+  // the empty lots in the town (1987 a few, today many more): where a house or a shop came down and nothing went up. Cleared, then
   // weeds; a chain-link fence along the street on some, something dumped on a few. And the shut shops on the boards: a roll-down gate.
   function emptyLots(E, G, Y){
     const lr=bwRnd(0xAC1977), Rr=(a,b)=>a+(b-a)*lr(), Pk=a=>a[Math.floor(lr()*a.length)], B=[];
@@ -357,7 +357,7 @@
       W.noHF=true; winMesh(L,{name:'acw-pelican-lights'}); W.noHF=false;
       SIGN_ROWS.push({x, y:MAP.TOWN_Y+150, z:-58, w:300, h:44, ry:0, slot:signSlot('PELICAN CASINO',{bg:'#141016',fg:'#60e8c8',font:'Anton'}), bulbs:1}); }
     towerNow(4600, {id:'tide', name:'TIDEWATER', w:580, pod:3, glass:0x3a6aa8, led:0x40e0ff, sign:{fg:'#40e0ff'}, topSign:true, towers:[{w:250,d:220,n:30,crown:'fin'}]});
-    // the Osprey Towers were never built: the lot of 1989, its billboard still up, faded and peeling, and the weeds grown into trees
+    // the Osprey Towers were never built: the lot of 1987, its billboard still up, faded and peeling, and the weeds grown into trees
     lotNow(5600, 400, {id:'ospreyLot', seed:0xAC1989, board:['COMING SOON: OSPREY TOWERS','FOR SALE • OCEANFRONT • ALL OFFERS'], banner:['NO TRESPASSING']});
     // the north end: the tallest tower on the boards, its white ball on the roof behind (ARC-022, ARC-023: d2_details sphereNow)
     towerNow(6250, {id:'vic', name:'THE BEACON', w:300, pod:3, stone:0xe4e6ea, glass:0x8aa8c0, led:0xf6f6ff, frame:0xf0f2f6, sign:{fg:'#ffffff'}, topSign:true,
@@ -393,13 +393,13 @@
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+124, z:z-9, w:hw*1.5, h:22, ry:Math.PI, slot:signSlot(sub,{bg:'#ff4a8a',fg:'#ffffff',font:'Anton'}), bulbs:0});
   }
   function buildPiersNow(){
-    if(Y89()) return buildPiers89();
+    if(Y87()) return buildPiers87();
     const Y=MAP.DECK_Y;
     // the Grand Pier: shops and restaurants under glass where the ballroom was; a beach bar where the horse dove
     { const p=PIER('grand'); pierArchNow(p,'SHOPS • DINING • BEACH BAR');
       const L=[], hw=120;
       P_.box(L,p.x-hw,p.x+hw,Y,Y+120,560,1560,0x6ab4c0,5);
-      L.push({g:new T.CylinderGeometry(hw+6,hw+6,1000,24,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2), m:bwM(p.x,Y+120,1060,1,0.35,1), c:0xf2f2ee}); hfBox(p.x-hw,p.x+hw,560,1560,Y+164,1);
+      L.push({g:new T.CylinderGeometry(hw+6,hw+6,1000,24,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2), m:bwM(p.x,Y+120,1060,1,0.35,1), c:0xf2f2ee}); hfBox(p.x-hw,p.x+hw,560,1560,Y+164,1,true);
       P_.box(L,p.x-hw-6,p.x+hw+6,Y+112,Y+120,554,1566,0x40e0ff,7);
       P_.box(L,p.x-140,p.x+140,Y,Y+6,2480,2880,0xd8c8a8,0); P_.pyr(L,p.x,Y+74,2680,300,420,56,0xf6f4ee,0.12);
       for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) P_.box(L,p.x+a*136-3,p.x+a*136+3,Y,Y+74,2680+b*196-3,2680+b*196+3,0xc8c0b0,0);
@@ -413,7 +413,7 @@
       const B=[], bc=[0xff4a8a,0x2fc0a0,0xf8d030,0x2a8ad8,0x8a5ae0,0xff7a2a];
       for(let z=420; z<820; z+=80) for(const sx of [-1,1]){ const c=PICK(bc); B.push({x:p.x+sx*90, y:Y, z, s:60, sy:50, sz:70, c}); hfBox(p.x+sx*90-30,p.x+sx*90+30,z-35,z+35,Y+50,1); }
       batch(bwGeo('box'), B, {key:'boothnow', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.z)/10.0))*step(vSW.y,${(Y+18).toFixed(1)})); }`});
-      batch(bwGeo('gable'), B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.WHITE})), {key:'roof'});
+      { const G=B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.WHITE})); batch(bwGeo('gable'), G, {key:'roof'}); hfDrawn([[bwGeo('gable'), G]], true); }
       buildCarousel(p.x, 960); dropTower(p.x, 1250); buildWheel(p.x, 1580, true); W.anglers=[p.x, p.z1-40]; }
   }
   // the drop tower: a white mast with rings of light; the seats go up slow and come down fast
@@ -436,12 +436,12 @@
   // ---------- THINGS THAT GO TODAY: cars, the jitneys on Pacific, a banner plane, a cruise ship, sailboats, jet skis ----------
   function buildTrafficNow(){
     const A=MAP, Y=A.TOWN_Y;
-    // (the cars themselves, by year, are made in d3_street: 1989's long square sedans and wagons, today's sedans and SUVs)
+    // (the cars themselves, by year, are made in d3_street: 1987's long square sedans and wagons, today's sedans and SUVs)
     W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?18:48), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
-      c:PICK(Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1989: wood-brown, tan, maroon, two-tone)
-    W.cars.push(...sideCars(20,Y89() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a] : [0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0xc8202a,0x2a5ab8],44,64,19)); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,52); });
+      c:PICK(Y87() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1987: wood-brown, tan, maroon, two-tone)
+    W.cars.push(...sideCars(20,Y87() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a] : [0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0xc8202a,0x2a5ab8],44,64,19)); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,52); });
     const CG=carsNow(), KEYS=['carnow','carnow-b'];
-    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y89() ? (h<0.78?0:1) : (h<0.55?0:1); });
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y87() ? (h<0.78?0:1) : (h<0.55?0:1); });
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
     W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
@@ -456,7 +456,7 @@
         {g:new T.CylinderGeometry(0.8,0.8,9,6), m:bwM(-6,-6,3,1), c:0x3a3440}, {g:new T.CylinderGeometry(0.8,0.8,9,6), m:bwM(6,-6,3,1), c:0x3a3440}, {g:new T.SphereGeometry(3.6,10,8), m:bwM(0,0,18,1), c:0x3a3440}]), 0xffffff, {});
       g.add(pl);
       const prop=new T.Mesh(new T.CircleGeometry(10,18), new T.MeshBasicMaterial({color:0xd8d0c0, transparent:true, opacity:0.35, side:T.DoubleSide})); prop.position.set(0,0,22); g.add(prop);
-      const bt=tex('banner-'+W.era,1024,128,(c,w,h)=>{ c.fillStyle='#ffffff'; c.fillRect(0,0,w,h); c.strokeStyle='#141016'; c.lineWidth=6; c.strokeRect(3,3,w-6,h-6); c.fillStyle='#d8303c'; c.font='400 76px "Anton", Impact, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(Y89() ? 'ALL-YOU-CAN-EAT BUFFET • $7.95' : 'ALL-YOU-CAN-EAT CRAB LEGS • $29.99', w/2, h/2+4); }, {clamp:true});
+      const bt=tex('banner-'+W.era,1024,128,(c,w,h)=>{ c.fillStyle='#ffffff'; c.fillRect(0,0,w,h); c.strokeStyle='#141016'; c.lineWidth=6; c.strokeRect(3,3,w-6,h-6); c.fillStyle='#d8303c'; c.font='400 76px "Anton", Impact, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(Y87() ? 'ALL-YOU-CAN-EAT BUFFET • $7.95' : 'ALL-YOU-CAN-EAT CRAB LEGS • $29.99', w/2, h/2+4); }, {clamp:true});
       const bn=new T.Mesh(new T.PlaneGeometry(260,32,16,1), mat({key:'bannerw', map:bt, cel:false, side:T.DoubleSide, vdecl:'', vtx:'bp.x+=sin(uT*7.0+bp.z*0.05)*3.0*smoothstep(0.0,260.0,-bp.z);'}));
       bn.geometry.rotateY(Math.PI/2); bn.geometry.translate(0,-6,-190); g.add(bn);
       const rope=new T.Mesh(new T.BoxGeometry(0.6,0.6,60), mat({color:0x3a3440})); rope.position.set(0,-3,-50); g.add(rope);
@@ -466,7 +466,7 @@
       P_.box(L,-560,560,-30,70,-70,70,0xf6f6f2,4); P_.box(L,-562,562,-30,-4,-72,72,0x1c2448,0);
       P_.box(L,-480,500,70,130,-64,64,0xf6f6f2,1); P_.box(L,-420,440,130,190,-58,58,0xf6f6f2,1); P_.box(L,-340,360,190,240,-50,50,0xf6f6f2,1);
       P_.box(L,-200,260,240,262,-40,40,0x2a8ad8,0); P_.cyl(L,-260,240,0,24,70,0x1c2448,0,14); P_.cyl(L,-260,310,0,25,10,0xd8303c,0,14);
-      const ship=winMesh(L,{name:'acw-cruise'}); W.noHF=false; W.root.remove(ship); H.add(ship); H.position.set(9000,0,6600); W.cruise={g:H, x:9000}; if(Y89()) H.visible=false;   // (no cruise ships off the beach in 1989)
+      const ship=winMesh(L,{name:'acw-cruise'}); W.noHF=false; W.root.remove(ship); H.add(ship); H.position.set(9000,0,6600); W.cruise={g:H, x:9000}; if(Y87()) H.visible=false;   // (no cruise ships off the beach in 1987)
       const sb=[]; W.sails=[]; for(let i=0;i<12;i++){ const s={x:R1(MAP.X0,MAP.X1), z:R1(2200,4800), a:rnd()*6, r:R1(200,600), w:R1(0.02,0.05)*(rnd()<0.5?1:-1), c:PICK([BW.WHITE,0xf6f6f2,0xff7ab0,0x6ac8f0])}; W.sails.push(s); }
       const sg=bwMerge([{g:new T.BoxGeometry(14,8,46), m:bwM(0,2,0,1), c:0xf6f6f2}, {g:new T.CylinderGeometry(1,1,70,6), m:bwM(0,40,2,1), c:0xc8ccd2}, {g:new T.ConeGeometry(18,62,3), m:bwM(0,40,-6,0.15,1,1,0,Math.PI/2,0), c:0xffffff}]);
       W.sailB=batch(sg, W.sails.map(s=>({x:s.x,y:0,z:s.z,s:1,c:s.c})), {key:'sailnow', noCull:true, noChunk:true});
@@ -530,7 +530,7 @@
 
   // ---------- THE WAY THROUGH: an old drainpipe under the boardwalk's edge, and a light turning in it ----------
   // On the sand at the foot of the boards, a little way along from where the two of them start. Land beside it and walk in:
-  // a bird has to crouch to get through. Inside, the light; out the other end, the same pipe in another year. From 1989 to the
+  // a bird has to crouch to get through. Inside, the light; out the other end, the same pipe in another year. From 1987 to the
   // winter of 2027, and never back.
   const PORT={ x:760, z:326 };   // (the mouth; the pipe runs back in under the boards)
   function buildPortal(){ if(!NOW()) return;   // (in 1927 and 1929 it is not there: the ways of those years are elsewhere, g9c_ways)
@@ -609,9 +609,9 @@
   `;
   function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><b></b><small></small>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
   function gateReset(){ GATE.ph=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
-  // via: 'pipe' (on the sand, in 1989), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927) or 'organ' (1929: both g9c_ways).
+  // via: 'pipe' (on the sand, in 1987), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927), 'safe' (1929) or 'organ' (1932: all three g9c_ways).
   // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)
-  const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', organ:'Into the big pipe... it’s all wind in here' };
+  const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
   function gateStart(via){
     const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
     B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=roadFound(GATE.to), first=!ROAD.seen['go'+GATE.via];
@@ -649,7 +649,7 @@
       crawlSet(B, M, lz, u0[0]*(1-sm(-4,10,lz))-side(lz), M.hd+Math.PI*sm(2.1,2.7,G.t), 1-sm(0,12,lz), G.t<2.1); if(O) crawlSet(O, M, oz, u0[1]*(1-sm(-4,10,oz))+side(oz)*0.8, M.hd+Math.PI*sm(2.4,2.95,G.t), 1-sm(0,12,oz), G.t<2.65);
       if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; if(Q.o) Q.o.visible=true; birdPlace(Q, Q.r.x, Q.r.z, out); }
         const told=wayArrived(G.via); if(roadArrive()) return; toast(...eraToast());
-        const k=Y89() ? 'in89' : TODAY() ? 'inNow' : Y29() ? 'in29' : 'in27'; if(!told) setTimeout(()=>{ if(W.on && me() && !birdsBusy()) say(me(), birdOne(me(),k), 3.2); }, 2500);
+        const k=Y87() ? 'in87' : TODAY() ? 'inNow' : Y32() ? 'in32' : Y29() ? (CRASH() ? 'in29' : 'inbm') : 'in27'; if(!told) setTimeout(()=>{ if(W.on && me() && !birdsBusy()) say(me(), birdOne(me(),k), 3.2); }, 2500);
         timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
@@ -666,26 +666,27 @@
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);
   }
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
-  function eraBuild(to){
+  function eraBuild(to, fresh){
     const keep=W.me;
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
     for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
     W.d5tex=[];
     W.era=to || ROAD_HOME; ROAD.at=W.era; roadSave();
-    build(); scene.add(W.root);
+    W.fresh=!!fresh; build(); W.fresh=false; scene.add(W.root);
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
   function travel(to){
-    eraBuild(to);
+    mkLeave(to); eraBuild(to, CAL_FRESH.has(to));   // (1929, 1932 and 1987 begin again at their first day)
+    if(CAL_FRESH.has(to)) W.hour=CAL_COME[to]||W.hour;
     const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { GATE.H=holeOf(GATE.via, true); gateIn(GATE.H, B, O); if(GATE.via==='pipe' && W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
     if(W.portal) W.portal.hintT=W.t+9;
-    for(const id of {pipe:['yportal','nportal'], dump:['nray'], trunk:['trunk'], organ:['organ','ybooth']}[GATE.via]||[]) W.sights[id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
+    for(const id of {pipe:['yportal','nportal'], dump:['nray'], trunk:['trunk'], organ:['organ','ybooth'], safe:['safe']}[GATE.via]||[]) W.sights[id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
     hudSights();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
-  function hudEra(){ if(!W.hud) return; const now=NOW(), y89=Y89(), y29=Y29();
-    W.hud.classList.toggle('now', now); W.hud.classList.toggle('y89', y89); W.hud.classList.toggle('y29', y29);
+  function hudEra(){ if(!W.hud) return; const now=NOW(), y87=Y87();
+    W.hud.classList.toggle('now', now); W.hud.classList.toggle('y87', y87); W.hud.classList.toggle('y29', LATER());
     const pi=W.hud.querySelector('.plate i'); if(pi) pi.textContent=roadFound() ? 'on the wing, '+ERA_WHEN[W.era] : 'on the wing, somewhere';
     const h3=W.hud.querySelector('.journal h3'); if(h3) h3.textContent=roadFound() ? 'Sights in '+eraName(W.era) : 'Sights';
     const f=W.hud.querySelector('.journal .fam'); if(f) f.style.display=W.don?'':'none'; }
@@ -699,7 +700,7 @@
     const A=W.au; if(!A || !A.on) return;
     if(!A.beat){ A.beat=actx.createGain(); A.beat.gain.value=0; A.beat.connect(A.out); A.bnext=actx.currentTime+0.1; A.bstep=0; }
     A.beat.gain.setTargetAtTime(gain, actx.currentTime, 0.4);
-    const NOWB=Y89() ? NOWB89 : NOWB_TODAY, spb=60/NOWB.BPM; if(A.bnext<actx.currentTime-0.5) A.bnext=actx.currentTime+0.05;
+    const NOWB=Y87() ? NOWB87 : NOWB_TODAY, spb=60/NOWB.BPM; if(A.bnext<actx.currentTime-0.5) A.bnext=actx.currentTime+0.05;
     while(A.bnext<actx.currentTime+0.25){ const t=A.bnext, st=A.bstep, half=st%2, beat=Math.floor(st/2)%4, bar=Math.floor(st/8)%4, D=A.beat, ch=NOWB.PROG[bar];
       if(!half){ note(D,'sine',150,t,0.24,0.42,{slide:45}); if(beat%2===1) hit(D,t,0.16,0.12,1700,'bandpass');
         note(D,'triangle',hz(NOWB.ROOT[bar]-24),t,spb*0.42,0.2); }

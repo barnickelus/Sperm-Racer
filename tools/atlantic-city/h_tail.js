@@ -105,13 +105,13 @@
     hudWho(); hudSights(); hudEra(); if(W.solo){ el.querySelector('.help').style.display='none'; W.help=false; } else helpFor(14000);
   }
   function helpFor(ms){ if(!W.hud) return; W.help=true; W.hud.querySelector('.help').style.display=''; clearTimeout(W.helpTo); W.helpTo=setTimeout(()=>{ if(W.hud) W.hud.querySelector('.help').style.display='none'; W.help=false; }, ms); }
-  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y89=Y89();
+  function hudHaul(pop){ if(!W.hud || !W.haul) return; const H=W.haul, el=W.hud.querySelector('.haul'), K=(H.keep||[]).filter(k=>KEEPS[k]), c27=H.cents|0, now=NOW(), held=heldLater(), y87=Y87();
     // (the money that spends here first; then, small, what else they carry: old money and keepsakes over here, later money back there, held)
     const old=now ? (c27 || K.length ? ' · 1927: '+(c27 ? money(c27) : '')+(c27 && K.length ? ' + ' : '')+(K.length ? K.length+' old thing'+(K.length>1?'s':'') : '') : '') : (K.length ? ' · '+K.length+' keepsake'+(K.length>1?'s':'') : '');
-    const later=held ? ' · '+(y89 ? '2027’s ' : 'modern ')+money(held)+', no good here' : '';
+    const later=held ? ' · '+(y87 ? '2027’s ' : 'modern ')+money(held)+', no good here' : '';
     el.textContent='Snacks '+H.food+' · '+money(purse())+old+later+sackHud();
-    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y89?' in 1989 money':' in 2027 money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
-      +(held ? ', and '+money(held)+' of '+(y89 ? '2027’s' : 'later')+' money that is no good in '+(y89 ? '1989' : Y29() ? '1929' : '1927') : '')
+    W.hud.querySelector('.journal .jh').textContent='The haul: '+H.food+' snack'+(H.food===1?'':'s')+' and '+money(purse())+(now?(y87?' in 1987 money':' in 2027 money')+(c27?', and '+money(c27)+' of 1927 money':''):'')
+      +(held ? ', and '+money(held)+' of '+(y87 ? '2027’s' : 'later')+' money that is no good in '+(y87 ? '1987' : eraYear(W.era)) : '')
       +(K.length?'. Carrying '+K.map(k=>KEEPS[k].name).join(', '):'')+sackLine()+(H.best?'. Best find: '+H.best.name+'.':'.');
     if(pop){ el.classList.add('pop'); clearTimeout(W.haulTo); W.haulTo=setTimeout(()=>el.classList.remove('pop'), 220); } }
   function padLabel(){ if(!W.hud || !isTouch) return; const air=me().mode==='air'; if(W.padAir===air) return; W.padAir=air; const b=W.hud.querySelector('[data-p="land"]'); if(b) b.innerHTML=air?'Land':'Take<br>off'; }
@@ -178,16 +178,16 @@
   function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; castReset(); PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.therm=W.riders=W.roofBoard=W.dunes=W.coaches=W.crane=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
-    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
-    W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
+    const t0=performance.now(); reset(); recLoad(); calEnter(W.fresh); W.fall=calFall(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
+    W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(LATER()) hall29Slot();
     buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
-    if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
+    if(NOW()){ if(Y87()) buildHotels87(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket();
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); if(Y32()) toLet32(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(LATER()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket(); buildLots();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
-    if(Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
+    if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
     buildWalks();   // (shop doors, and what people hold: g_walks.js)
     roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
@@ -257,12 +257,12 @@
     if(GATE.ph){ if(gateDrive(dt, B, O)){ castTick(dt); return; } } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
-    if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
+    if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); camera.getWorldPosition(PPL.u.cameraPosition.value); }
     // (the town's own life; should any of it fail, the picture is still put together below, so whoever is drawn and the
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
@@ -276,28 +276,28 @@
   // ---------- THE GAME OF ITS OWN (window.ACW_SOLO, set by atlantic-city.html): a cover card instead of the races' home ----------
   // The page opens on the card over a dusk-blue ground; the world is built behind it as soon as the engine is up, and then shows
   // through. Fly as Tony / Fly as Vinny (or Space, Enter) puts the card away; Menu or Esc brings it back over the living world.
-  W.solo=!!window.ACW_SOLO; if(W.solo) W.era=ROAD.at;   // (where they left off; 1989, to begin with)
+  W.solo=!!window.ACW_SOLO; if(W.solo) W.era=ROAD.at;   // (where they left off; 1987, to begin with)
   const cover=()=>document.getElementById('acwcover');
   function coverReady(){ const c=cover(); if(!c) return; coverYears(); document.documentElement.classList.add('acw-live'); c.classList.add('ready'); if(W.hud) W.hud.classList.add('covered');
     const f=c.querySelector('[data-b="'+W.me+'"]'); if(f && !isTouch) try{ f.focus({preventScroll:true}); }catch(_){} }
   function findsWord(){ if(W.on && !W.cover) toast('Snacks and loose change','See a glint? Fly low over it to snatch it: coral for food, gold for money.'); }
   function coverShow(){ const c=cover(); if(!c) return; coverYears(); W.cover=true; acSpeech.stop(); W.keysDown.clear(); W.pressed.clear(); c.classList.add('on'); c.classList.add('back'); if(W.hud){ W.hud.classList.add('covered'); W.hud.querySelector('.journal').classList.remove('on'); } }
   // what the year says for itself as they set out
-  const eraToast=e=>{ e=e||W.era; return !roadFound(e) ? ['Atlantic City, ? ? ?', e==='1927' ? 'It’s warm, and everybody is smiling. Look around.' : 'It looks like home, and it isn’t. Look around.'] : e==='1989' ? ['Atlantic City, 1989','Home. The casino boom. Fly where you like. Land anywhere. Listen to these two size everybody up.'] : e==='now' ? ['Atlantic City, 2027','The dead of winter. Some casinos shut, some came down, and half the boards are boarded up.']
-    : e==='1929' ? ['Atlantic City, 1929','Late October, and the market has crashed. Fly where you like. Land anywhere.'] : ['Atlantic City, 1927','The good old days, and they know it. Fly where you like. Land anywhere. There’s money on the ground.']; };
+  const eraToast=e=>{ e=e||W.era; return !roadFound(e) ? ['Atlantic City, ? ? ?', e==='1927' ? 'It’s warm, and everybody is smiling. Look around.' : 'It looks like home, and it isn’t. Look around.'] : e==='1987' ? ['Atlantic City, 1987','Home. The casino boom. Fly where you like. Land anywhere. Listen to these two size everybody up.'] : e==='now' ? ['Atlantic City, 2027','The dead of winter. Some casinos shut, some came down, and half the boards are boarded up.']
+    : e==='1929' ? ['Atlantic City, 1929', CRASH() ? 'The market has broken. Fly where you like. Land anywhere.' : 'Everybody’s rich, on paper. The price board is by Mr. Finch’s window.'] : e==='1932' ? ['Atlantic City, 1932','The bottom. Shares for pennies, lots for a song, and nobody with a dime. Fly where you like. Land anywhere.'] : ['Atlantic City, 1927','The good old days, and they know it. Fly where you like. Land anywhere. There’s money on the ground.']; };
   // they can set out from any year they have worked out: the world behind the card is built again as that one
   function coverYears(){ const c=cover(); if(!c) return; const Y=[...c.querySelectorAll('[data-y]')]; c.classList.toggle('been', Y.some(b=>b.dataset.y!==ROAD_HOME && roadCan(b.dataset.y))); const s=c.querySelector('.s'); if(s) s.textContent=roadFound() ? 'on the wing, '+ERA_WHEN[W.era] : 'on the wing, somewhere';
     Y.forEach(b=>{ b.style.display=roadCan(b.dataset.y) ? '' : 'none'; }); Y.forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===W.era ? 'true' : 'false')); }
   function coverYear(y){ const c=cover(); if(!c || !W.built || y===W.era || c.classList.contains('busy')) return; c.classList.add('busy'); c.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===y ? 'true' : 'false'));
     roadFind(y, true);   // (picked by its name: they know which it is)
-    setTimeout(()=>{ try{ eraBuild(y); W.flown=false; }finally{ c.classList.remove('busy'); W.last=performance.now()/1000; if(W.hud) W.hud.classList.add('covered'); coverYears(); } }, 60); }
+    setTimeout(()=>{ try{ mkLeave(y); eraBuild(y); W.flown=false; }finally{ c.classList.remove('busy'); W.last=performance.now()/1000; if(W.hud) W.hud.classList.add('covered'); coverYears(); } }, 60); }
   function coverFly(b){
     initAudio();   // (inside the click: the sound may start)
     const c=cover(); if(!W.built || !c || c.classList.contains('busy')) return;
     if(b!=null && W.birds.length>1 && b!==W.me){ W.me=b; hudWho(); W.cam.dyaw=0; W.cam.init=false; }
     W.cover=false; audInit(); acSpeech.prime(); c.classList.remove('on'); if(W.hud) W.hud.classList.remove('covered');
     if(!W.flown && !roadFound()){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); return; }   // (left off in a year they had not worked out: they go on guessing)
-    if(!W.flown){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); setTimeout(()=>{ if(W.on && !W.cover && !birdsBusy() && me()) say(me(), birdOne(me(), Y89() ? (ROAD.seen.start ? 'in89' : (ROAD.seen.start=1, roadSave(), 'start')) : TODAY() ? 'inNow' : Y29() ? 'in29' : 'in27'), 3.4); }, 1800); setTimeout(findsWord, 9000); }
+    if(!W.flown){ W.flown=true; helpFor(14000); toast(...eraToast()); birdsReset(8); setTimeout(()=>{ if(W.on && !W.cover && !birdsBusy() && me()) say(me(), birdOne(me(), Y87() ? (ROAD.seen.start ? 'in87' : (ROAD.seen.start=1, roadSave(), 'start')) : TODAY() ? 'inNow' : Y32() ? 'in32' : Y29() ? (CRASH() ? 'in29' : 'inbm') : 'in27'), 3.4); }, 1800); setTimeout(findsWord, 9000); }
   }
   if(W.solo){
     W.cover=true;

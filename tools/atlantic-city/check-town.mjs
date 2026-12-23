@@ -26,11 +26,11 @@ const W={t:0, era:'1929', hour:6, night:0}, WX={rain:0, kind:'clear', gray:0};
 const hash=(r,k)=>{ let h=(r.ix*2654435761+k*40503)>>>0; h^=h>>>13; h=Math.imul(h,1274126177)>>>0; return (h>>>8)/16777216; };
 const PPL={rec:[]};
 const world={ W, WX, PPL, __rand:rand, MAP:{BW_X0:-8900, BW_X1:6500, BW_Z1:300}, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
-  ERA:()=>({'1927':'27','1929':'29','1989':'89',now:'nw'})[W.era], NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929',
+  ERA:()=>({'1927':'27','1929':'29','1987':'87',now:'nw'})[W.era], NOW:()=>W.era==='1987'||W.era==='now', Y87:()=>W.era==='1987', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929',
   mh:hash, mindOf:r=>r.mi, scKid:r=>r.kind==='kid', UMB_KINDS:new Set(), localStorage:{getItem:k=>store[k]??null, setItem:(k,v)=>{ store[k]=String(v); }},
   prep:a=>a.map(s=>{ const i=s.indexOf('|'); return {tg:i>=0 ? s.slice(0,i).split(' ') : [], s:i>=0 ? s.slice(i+1) : s}; }) };
 const S=vm.runInNewContext('Math.random=__rand;\n'+lines+'\n'+engine+'\n({TOWN_NEWS,TOWN_SRC,TOWN_L,TOWN_MEET,TOWN_TOPICS,NEWS,FOLK,FK,newsOf,newsTick,newsReset,newsTell,newsGive,newsFill,newsTier,newsBird,newsStatus,folkOf,folkMark,folkSave,townCtx,townBias,townTopics})',world);
-const ERAS=['27','29','89','nw'], YEAR={'27':'1927','29':'1929','89':'1989',nw:'now'};
+const ERAS=['27','29','87','nw'], YEAR={'27':'1927','29':'1929','87':'1987',nw:'now'};
 let ids=0;
 const person=(x,e)=>({ix:++ids, x, z:200, kind:ids&1 ? 'man' : 'woman', where:'bw', gA:true, mi:{e:e||1+ids%9, name:'Al'}});
 const town=(era,per)=>{ W.era=YEAR[era]; PPL.rec=[]; for(let x=-8800;x<6500;x+=220) for(let i=0;i<per;i++) PPL.rec.push(person(x+10+i)); S.newsReset(); return PPL.rec; };
@@ -62,7 +62,7 @@ const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|
     if(!q){ if(sung) bad.push('sung but not marked as quoted: '+l.trim().slice(0,50)); continue; }
     n++; const year=+(q[1].match(/\d{4}/)||[9999])[0], ids=l.match(/\b[A-Z]{3}-\d{3}\b/g)||[];
     if(year>1930) bad.push('too late to quote ('+q[1]+'): '+l.trim().slice(0,50));
-    if(era==='89' || era==='nw') bad.push('quoted in a modern year: '+l.trim().slice(0,50));
+    if(era==='87' || era==='nw') bad.push('quoted in a modern year: '+l.trim().slice(0,50));
     // the quoted words: what is sung between the notes, or what stands between quotation marks (else the whole first line)
     const strs=(l.split('//')[0].match(/'[^']*'/g)||[]).map(s=>s.slice(1,-1).replace(/^(wet|nt)\|/,''));
     const parts=sung ? strs.filter(s=>s.includes('♪')).map(s=>s.replace(/♪/g,'')) : (strs.join(' ').match(/“[^”]{8,}”/g)||[]);
@@ -87,11 +87,11 @@ const tl=topicSrc.split('\n').filter(l=>/^\s+(\[|')/.test(l) && !/^\s+(?:'\d\d'|
     for(const d of days){ const L=S.newsOf(e,d).filter(I=>!I.wet), n=L.length, now=L.map(I=>I.id).join(' '); least=Math.min(least,n); most=Math.max(most,n); if(n<5) few.push(e+' '+d+': '+n); if(now===was) same.push(e+' '+d); was=now; } }
   rule('News that has a date falls within the days the game has.', !bad.length, bad.join(' / '));
   rule('Every one of those days has at least five pieces of news, and no day has the same ones as the day before.', !few.length && !same.length, [...few,...same].slice(0,12).join(' / '));
-  rule('The fight, the arrests and the crash are news on their own days and no others.', S.newsOf('89','07-21').some(I=>I.id==='fight') && !S.newsOf('89','07-22').some(I=>I.id==='fight') && S.newsOf('89','07-27').some(I=>I.id==='mayor') && !S.newsOf('89','07-26').some(I=>I.id==='mayor') && S.newsOf('29','10-29').some(I=>I.id==='tape') && !S.newsOf('29','10-30').some(I=>I.id==='tape')); }
+  rule('The fight, the arrests and the crash are news on their own days and no others.', S.newsOf('87','07-21').some(I=>I.id==='fight') && !S.newsOf('87','07-22').some(I=>I.id==='fight') && S.newsOf('87','07-27').some(I=>I.id==='mayor') && !S.newsOf('87','07-26').some(I=>I.id==='mayor') && S.newsOf('29','10-29').some(I=>I.id==='tape') && !S.newsOf('29','10-30').some(I=>I.id==='tape')); }
 // ---- the voices: every line of the town's talk and of the story's people is recorded
 let takes=0;
 { const cast=JSON.parse(read('../../ac-voices/cast-v2.json')), want=[...townLines(),...storyLines()], missing=want.filter(w=>!(cast[w.bank]||{})[w.text]); takes=want.length;
-  rule('Every line of the town’s talk, of the passers-by of 1929, 1989 and today, and of the people of the story is recorded in the voices that say it (town-lines.mjs, story-lines.mjs).', !missing.length, missing.length+' of '+want.length+' takes missing, such as '+missing.slice(0,4).map(m=>m.bank+': '+m.text).join(' / ')); }
+  rule('Every line of the town’s talk, of the passers-by of 1929, 1987 and today, and of the people of the story is recorded in the voices that say it (town-lines.mjs, story-lines.mjs).', !missing.length, missing.length+' of '+want.length+' takes missing, such as '+missing.slice(0,4).map(m=>m.bank+': '+m.text).join(' / ')); }
 
 // ---- how news travels
 { town('29',14); tick(4,6); tick(2,10.35); tick(1,10.41);   // (the tape: one place on the boards, a little before half past ten)

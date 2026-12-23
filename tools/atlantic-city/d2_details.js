@@ -3,33 +3,33 @@
   //  stood; what varies goes by a number from the place itself, PICK_H)
 
   // --- Brighton Park: the open plot on the boards between Indiana Avenue and Park Place (MAP-030, ARC-059), in the old years. The
-  //     shops along the boards there are left undrawn, as Convention Hall's are in 1929; in 1929 the rooming houses behind it are
+  //     shops along the boards there are left undrawn, as Convention Hall's are later on; from 1929 the rooming houses behind it are
   //     gone too, for the steel of a new tower hotel going up behind the park (ARC-058)
   const BRIGHT={ x0:-1430, x1:-1130 };
   function brightHides(x, z, x0, x1, z0, z1){
     if(NOW() || x<=BRIGHT.x0 || x>=BRIGHT.x1 || z<-560) return false;
-    if(z<-160 && !Y29()) return false;
+    if(z<-160 && !LATER()) return false;
     (W.brightL=W.brightL||[]).push([x0, x1, z0, z1]); return true; }
   function buildBrighton(){
     if(NOW() || !W.brightL || !W.brightL.length) return;
     const Y=MAP.TOWN_Y, F=W.brightL.filter(b=>b[2]>-160), x0=Math.min(...F.map(b=>b[0])), x1=Math.max(...F.map(b=>b[1])), xc=(x0+x1)/2, z0=-150, z1=-14, zc=(z0+z1)/2;
-    const L=[], GR=Y29()?0x8a9a5a:0x6a9a4a;   // (the grass: late October's is tired)
+    const L=[], GR=FALL()?0x8a9a5a:0x6a9a4a;   // (the grass: late October's is tired)
     P_.box(L,x0,x1,Y,Y+1.2,z0,z1,GR,0);
     W.noHF=true;
     P_.box(L,x0+4,x1-4,Y+1.2,Y+1.8,zc-7,zc+7,0xe6d6b4,0); P_.box(L,xc-7,xc+7,Y+1.2,Y+1.8,z0+4,z1-4,0xe6d6b4,0);   // (gravel paths, crossing at the middle)
     for(const [a,b] of [[x0+2,xc-28],[xc+28,x1-2]]) P_.box(L,a,b,Y+1.2,Y+9,z1-5,z1-1,0x3d6a3a,0);                // (a clipped hedge along the boards, open at the path)
     for(const [a,b] of [[z0+2,zc-24],[zc+24,z1-6]]) for(const xe of [x0+1,x1-5]) P_.box(L,xe,xe+4,Y+1.2,Y+9,a,b,0x3d6a3a,0);
     W.noHF=false;
-    for(const [tx,tz] of [[x0+34,z0+30],[x1-34,z0+30],[x0+34,z1-34],[x1-34,z1-34]]){ P_.box(L,tx-1.8,tx+1.8,Y,Y+44,tz-1.8,tz+1.8,0x5a4038,0); P_.sph(L,tx,Y+52,tz,20,Y29()?0xb08a3a:0x4a7a3a); }   // (four trees; in October they have turned)
+    for(const [tx,tz] of [[x0+34,z0+30],[x1-34,z0+30],[x0+34,z1-34],[x1-34,z1-34]]){ P_.box(L,tx-1.8,tx+1.8,Y,Y+44,tz-1.8,tz+1.8,0x5a4038,0); P_.sph(L,tx,Y+52,tz,20,FALL()?0xb08a3a:0x4a7a3a); }   // (four trees; in October they have turned)
     for(const [bx,bz,ry] of [[xc-60,zc-16,0],[xc+60,zc-16,0],[xc-60,zc+16,Math.PI],[xc+60,zc+16,Math.PI]]){   // (park benches along the cross path)
       L.push({g:new T.BoxGeometry(30,2,7), m:bwM(bx,Y+8,bz,1,1,1,0,ry,0), c:0x3d5a3a}, {g:new T.BoxGeometry(30,8,1.6), m:bwM(bx,Y+13,bz-Math.cos(ry)*4,1,1,1,0,ry,0), c:0x3d5a3a}); }
     W.noHF=true; for(const lx of [x0+10,x1-10]){ P_.box(L,lx-1.2,lx+1.2,Y,Y+56,z1-10,z1-7.6,0x2a2830,0); P_.sph(L,lx,Y+58,z1-8.8,4,0xf6eee0); } W.noHF=false;   // (lamp standards at the corners)
-    if(Y29()) fountainOfLight(xc, zc, L);
+    if(Y32() || (Y29() && CAL.day[0]>='10-21')) fountainOfLight(xc, zc, L);
     winMesh(L,{name:'acw-brighton'});
     W.brighton={x0, x1, z0, z1, xc, zc};
-    if(Y29()) claridge29(); }
+    if(Y29()) tower29(); else if(Y32()) tower32(); }
 
-  // --- the Fountain of Light (1929 only): handed to the city on Monday 21 October 1929 for the electric lamp's fiftieth year, a
+  // --- the Fountain of Light (from 1929): handed to the city on Monday 21 October 1929 for the electric lamp's fiftieth year, a
   //     basin 18 feet wide and 10 feet high, jets of 15, 20 and 30 feet, and 30 lamps behind colour screens for 72 colour effects
   //     (STR-006, MAP-030; the game's own drawing of it: no picture of it was read). Here a foot is about six units.
   function fountainOfLight(x, z, L){
@@ -70,7 +70,7 @@
   // --- the new tower hotel rising behind Brighton Park in late October 1929 (ARC-058: 24 storeys, about 370 feet, opened 1930, so
   //     in October 1929 its steel is up and its brick is climbing; how far, no source says): brick to the tenth floor, bare steel to
   //     the twenty-second, a derrick on top. The game's own; it carries no name.
-  function claridge29(){
+  function tower29(){
     const Y=MAP.TOWN_Y, x=-1290, z=-400, hw=110, hd=90, L=[], S=[], BR=0xd8b890, STL=0x7a3a2e;
     P_.box(L,x-hw,x+hw,Y,ST(10),z-hd,z+hd,BR,1);
     W.noHF=true;
@@ -87,7 +87,7 @@
     hfBox(x-hw,x+hw,z-hd,z+hd,ST(10),1); hfBox(x+37,x+43,z-3,z+3,ST(22)+150,4);
     // a hoarding along the boards' side of the site, behind the park
     P_.box(L,x-hw-30,x+hw+30,Y,Y+30,z+hd+40,z+hd+44,0x8a7a62,0);
-    winMesh(L,{name:'acw-claridge29'});
+    winMesh(L,{name:'acw-tower29'});
     SIGN_ROWS.push({x, y:Y+20, z:z+hd+45, w:220, h:18, ry:0, slot:signSlot('OPENING 1930 • 24 STORIES BY THE SEA',{bg:'#f3e3c0',fg:'#2c3a6b',font:'Anton'}), bulbs:0});
     W.steel29=[x, ST(22), z]; }
 
@@ -104,8 +104,8 @@
     const list=[], rail=[], cush=[0xf3e3c0,0x2c3a6b,0xa3301f,0x1d5f63,0xf0c050,0xf6eee0];
     for(const [a,b,y,zf,open] of rows){
       for(let x=a+14, i=0; x<b-10; x+=26, i++){ const u=Math.abs(Math.sin(x*0.0713+y*0.31)*43758.5453)%1;
-        if(Y29() && u>0.22) continue;   // (off-season: most chairs stacked away)
-        if(!Y29() && u<0.12) continue;  // (a gap where one was moved)
+        if(FALL() && u>0.22) continue;   // (off-season: most chairs stacked away)
+        if(!FALL() && u<0.12) continue;  // (a gap where one was moved)
         list.push({x, y, z:zf-16, s:1, ry:(u-0.5)*0.3, c:PICK_H(cush, x+y)}); }
       if(open){ rail.push({x:(a+b)/2, y:y+8, z:zf-1, s:b-a+2, sy:1.6, sz:2.4, c:0xf6eee0}, {x:(a+b)/2, y:y+4, z:zf-1, s:b-a, sy:1, sz:1.2, c:0xf6eee0});   // (an open rail: the chairs show over it)
         for(let x=a; x<=b+0.5; x+=26) rail.push({x, y, z:zf-1, s:1.6, sy:8, sz:1.6, c:0xf6eee0}); } }
@@ -116,7 +116,7 @@
     if(rail.length) batch(bwGeo('box'), rail, {key:'deckrail'});
     W.steamers=list.length; }
 
-  // --- the electric 'spectacular' on the Ocean Pier (1927 and 1929): in 1926 a giant lit sign went up on a pier, read from the
+  // --- the electric 'spectacular' on the Ocean Pier (the old years): in 1926 a giant lit sign went up on a pier, read from the
   //     boards and miles of beach, 26,000 bulbs and then 1,000 more (BRD-001); toothpaste was among the things such signs sold
   //     (BRD-003). On a steel frame over the booths, facing the boards. Its words are the game's own; no real brand.
   function buildSpectacular(){
@@ -130,11 +130,11 @@
     SIGN_ROWS.push({x:p.x, y:Y+165, z:z+4, w:w*0.86, h:50, ry:Math.PI, slot:signSlot('FOR TEETH AS WHITE AS THE SURF',{bg:'#a3301f',fg:'#fff6d8',font:'Anton'}), bulbs:1});
     W.spectacular=[p.x, Y+220, z]; }
 
-  // --- trams on the boards (1989 and today). 1989: yellow-and-white motor trams of two coupled cars with canopy roofs and big
+  // --- trams on the boards (1987 and today). 1987: yellow-and-white motor trams of two coupled cars with canopy roofs and big
   //     windows, among the strollers (STR-028, BRD-047, TRN-048); a casino ran its own, and riders paid (BRD-034). Today: a power
   //     car that carries riders and one more coach, 16 riders each, held to 4 miles an hour, only between Connecticut and Albany
   //     Avenues, never passing each other, and none from 6 to 10 in the morning (TRN-031, STR-040). In 2015 they were neon green
-  //     (TRN-062); what they look like now no source says, so the green is kept. Their hours past that, and 1989's, are the game's.
+  //     (TRN-062); what they look like now no source says, so the green is kept. Their hours past that, and 1987's, are the game's.
   function buildTrams(){
     if(!NOW()) return;
     const now=TODAY(), Y=MAP.DECK_Y, BODY=now?0x5ae03a:0xf0c020, TRIM=now?0x1c2a24:0xf6f2e8, ROOF=now?0x1c2a24:0xf6f2e8;
@@ -147,7 +147,7 @@
       ...(power ? [{g:new T.BoxGeometry(28,16,14), m:bwM(0,12,dz+38,1), c:BODY}, {g:new T.BoxGeometry(24,12,1.4), m:bwM(0,30,dz+31,1), c:0x9ab8c8},
         {g:new T.BoxGeometry(5,3,1), m:bwM(-9,13,dz+45.2,1), c:0xfff2c0}, {g:new T.BoxGeometry(5,3,1), m:bwM(9,13,dz+45.2,1), c:0xfff2c0}] : [])];
     const g=bwMerge([...car(34,true), ...car(-38,false), {g:new T.BoxGeometry(3,3,12), m:bwM(0,8,-2,1), c:0x3a3440}]);
-    const XA=now?MAP.STREET*12:MAP.STREET*5, XB=now?-7980:-MAP.STREET*10, n=now?3:2, sp=24;   // (Connecticut is 5,040; Albany about -7,980; in 1989 the game's own stretch)
+    const XA=now?MAP.STREET*12:MAP.STREET*5, XB=now?-7980:-MAP.STREET*10, n=now?3:2, sp=24;   // (Connecticut is 5,040; Albany about -7,980; in 1987 the game's own stretch)
     W.trams=[...Array(n)].map((_,i)=>({ph:i/n, L:XA-XB, x0:XB, sp, x:0, z:0, on:true}));
     W.tramB=batch(g, W.trams.map(()=>({x:0, y:Y, z:150, s:1, c:0xffffff})), {key:'tram', noCull:true, noChunk:true});
     const d=new T.Object3D(), open=h=>now ? (h>=10 || h<2) : (h>=9 && h<24);

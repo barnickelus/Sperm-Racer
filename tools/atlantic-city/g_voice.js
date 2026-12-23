@@ -172,7 +172,7 @@
       if(reaction?.feelings) return reaction.feelings;
       const last=named && NPC.last[named];
       if(last && last.text===text) return last.feelings;
-      return drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]);
+      return drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]);
     }
     async function speak(b,text,key,q,tone,reaction){
       // The same bubble and position callback can be reused for a different line.

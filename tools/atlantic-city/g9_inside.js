@@ -185,7 +185,7 @@
       wins.forEach((w,i)=>{ const q=w.a+0.42, r=w.rw-0.8; pic(G, 26, 13, signTex('lhf'+i, facts[i], {w:400,h:200,bg:'#f6f0e2',fg:'#2c3a6b'}), Math.sin(q)*r, w.y+40, Math.cos(q)*r, q+Math.PI); }); }
     R.wins=wins;
     // who is up there: the keeper in 1927, a guide from the museum today
-    const fg=now ? makeFolk({as:{k:Y89() ? 'staff89' : 'jersey', c1:0x2a8a7a, c2:0xc8b080, c3:0xf6f4ee, hr:0x2e2018, sk:0xc89070, age:0, vig:3, who:'keeper'}})
+    const fg=now ? makeFolk({as:{k:Y87() ? 'staff87' : 'jersey', c1:0x2a8a7a, c2:0xc8b080, c3:0xf6f4ee, hr:0x2e2018, sk:0xc89070, age:0, vig:3, who:'keeper'}})
       : makeFolk({as:{k:'keeper', c1:0x1c2448, c2:0x1c2448, c3:0xe6a83a, hr:0x8a8a8a, sk:0xe8b890, age:3, vig:1, drive:'R', grip:[0,.8], who:'keeper'}});
     const kq=1.25, kx=Math.sin(kq)*50, kz=Math.cos(kq)*50; fg.root.position.set(kx,H,kz); fg.root.rotation.y=kq+Math.PI; G.add(fg.root);
     R.npcs=[{ id:'keeper', fig:fg, x:kx+R.ox, y:H, z:kz+R.oz, hd:kq+Math.PI, r:90, lines:()=>now ? [
@@ -216,7 +216,7 @@
     const Y=MAP.TOWN_Y, L=[{g:new T.CylinderGeometry(58.6,60.6,48,10,1,true,-0.24,0.48), m:bwM(LH.x,Y+24,LH.z,1), c:0x3a2a20}, {g:new T.CylinderGeometry(58.6,59.2,6,10,1,false,-0.3,0.6), m:bwM(LH.x,Y+50,LH.z,1), c:0xf3e3c0},
       {g:new T.CylinderGeometry(30.6,30.6,30,8,1,true,LH.ag-0.3,0.6), m:bwM(LH.x,Y+585,LH.z,1), c:0x3a2a20}];
     W.noHF=true; add(things(L,'lhdoor')); W.noHF=false;
-    if(Y89()){ R.mx=LH.x; R.mz=LH.z; return; }   // (in 1989 the lighthouse is dark and locked: it was put right and opened again later)
+    if(Y87()){ R.mx=LH.x; R.mz=LH.z; return; }   // (in 1987 the lighthouse is dark and locked: it was put right and opened again later)
     R.doors=[{x:LH.x, z:LH.z+66, y:Y, hd:0, r:20, h:48, ent:0, hint:()=>NOW() ? 'The lighthouse is open: a museum now. Walk in at the door.' : 'The keeper’s door stands open. Walk in.'},
       {x:LH.x+Math.sin(LH.ag)*34, z:LH.z+Math.cos(LH.ag)*34, y:Y+570, hd:LH.ag, r:16, h:44, ent:1, hint:()=>'A little door in the lantern. Walk in to the lens.'}];
     R.mx=LH.x; R.mz=LH.z; };
@@ -303,7 +303,7 @@
     R.npcs=[{ id:'guide', fig:gd, x:gx+R.ox, y:hy, z:gz+R.oz, hd:-1.9, r:85, lines:()=>{ const S=fold(), carved=S.deeds && S.deeds.carve && S.deeds.carve.length;
       if(now) return [['npc','Welcome inside Lucy! She’s a National Historic Landmark, you know.'],['npc','In 1970 they moved her down the beach. On rollers!'],['npc','Her first howdah blew off in a storm in 1928. The one up top is a copy.']]
         .concat(carved ? [['npc','And see this, by the stairs? Nobody knows who scratched it. “T and V, 1927.” With little bird feet.'],['tony','Nobody knows, huh.'],['vinny','Heh. Nobody.']] : [['npc','In 1902 a whole family lived in here. There’s a bathtub in her shoulder!']]);
-      if(Y29()) return [['npc','Tour of the elephant! Ten cents! ...Five for you. It’s been a slow week.'],['npc','Built in 1881, she was. Cost thirty-eight thousand dollars!'],
+      if(CRASH() || Y32()) return [['npc','Tour of the elephant! Ten cents! ...Five for you. It’s been a slow week.'],['npc','Built in 1881, she was. Cost thirty-eight thousand dollars!'],
         ['npc','A storm took her howdah clean off. What’s up there now is a patch job.'],['npc','And now the stock market. Nobody’s got a dime for an elephant.']]
         .concat(carved ? [['tony','Vin. By the stairs. “T and V, 1927.”'],['vinny','Still there. Two years. We’re history, Tony.']] : []);
       return [['npc','Tour of the elephant! Ten cents, ten cents!'],['npc','Built in 1881, she was. Cost thirty-eight thousand dollars!'],['npc','Up the stairs at the front, there’s the howdah. Finest view in Margate.'],['npc','The pavilion out back? A saloon, till Prohibition. Rooms to let now.'],
@@ -451,7 +451,7 @@
         ['npc', TODAY() ? 'Welcome to the Backbeat! Can I get you a players’ card?' : 'Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
         ...(TODAY() ? [['npc','This was the Sultana Palace, till the new owners. The domes outside came down. The one in here they kept.']] : []),
         ['npc','Up through the arch is the Dome Bar. That was the hotel’s ballroom, back in the twenties.'],['npc','Those little round windows in the dome? Original. A hundred years old.'],
-        ['vinny','Tony, every one of these machines eats quarters. I got a plan.'],['tony','In 1927 this was the lobby, Vin. There was a fella at a desk, right there.'] ] : [
+        ['vinny','Tony, every one of these machines eats quarters. I got a plan.'],...(roadFound('1927') ? [['tony','In 1927 this was the lobby, Vin. There was a fella at a desk, right there.']] : []) ] : [
         ['npc','Good afternoon, and welcome to the Sultana. Have you a reservation?'],['npc','...Oh. Birds.'],
         ['me', bl('elk1')],
         ['npc','The rotunda is through the arch. The orchestra plays every afternoon.'],['npc','Kindly do not perch on the chandelier.'],
@@ -486,7 +486,7 @@
   SIGHTS_NOW.push({id:'ninlh', inside:1, name:'Top of the Lighthouse', at:()=>LHR.lensAt, r:120, note:'Still 228 steps. The same Paris lens, lit every night, though ships stopped steering by it in 1933.'},
     {id:'ninlucy', inside:1, name:'Inside Lucy, in Winter', at:()=>LUR.hallAt, r:150, note:'Restored and still pink inside. A tour costs more than a dime now.'},
     {id:'ninsultana', inside:1, name:'The Casino Floor', at:()=>SUR.rotAt, r:200, note:'The old lobby is all slot machines. Up under the dome, the coloured windows are still there.'});
-  SIGHTS_89.push({id:'yinlucy', inside:1, name:'Inside Lucy, 1989', at:()=>LUR.hallAt, r:150, note:'Saved from the wreckers and pink inside again. The tours are back.'},
+  SIGHTS_87.push({id:'yinlucy', inside:1, name:'Inside Lucy, 1987', at:()=>LUR.hallAt, r:150, note:'Saved from the wreckers and pink inside again. The tours are back.'},
     {id:'yinsultana', inside:1, name:'The New Casino Floor', at:()=>SUR.rotAt, r:200, note:'Brand-new slot machines all through the old lobby, still in their plastic. The coloured windows are still up under the dome.'});
 
   // ---------- the doors in the town, made with the town ----------
@@ -539,8 +539,11 @@
   // him (so up the same stair, through the same door, and out of the lens's way); just in, he waits where he stood
   function inMate(O, L, dt){ const r=O.r, lr=L.r, T=IN.trail, last=T[T.length-1];
     if(!last || Math.hypot(lr.x-last.x, lr.y-last.y, lr.z-last.z)>3){ T.push({x:lr.x, y:lr.y, z:lr.z, g:L.g, air:L.mode==='air'}); if(T.length>60) T.shift(); }
-    let d=0, tg=null; for(let i=T.length-1;i>0;i--){ d+=Math.hypot(T[i].x-T[i-1].x, T[i].y-T[i-1].y, T[i].z-T[i-1].z); if(d>=22){ tg=T[i-1]; break; } }
+    let d=0, tg=null; for(let i=T.length-1;i>0;i--){ d+=Math.hypot(T[i].x-T[i-1].x, T[i].y-T[i-1].y, T[i].z-T[i-1].z); if(d>=34){ tg=T[i-1]; break; } }
     const k=Math.min(1,5*dt), px=r.x, pz=r.z;
+    // (the leader turns back on his own steps: he waits where he is, and gives way when they meet; the two are never in one place)
+    if(tg && Math.hypot(tg.x-lr.x,tg.z-lr.z)<27 && Math.abs(tg.y-lr.y)<12) tg=null;
+    { const dx=r.x-lr.x, dz=r.z-lr.z, dd=Math.hypot(dx,dz); if(dd<27 && Math.abs(r.y-lr.y)<20){ const a0=dd>1 ? Math.atan2(dx,dz) : lr.head+2.4; for(let i=0;i<9;i++){ const a=a0+(i%2?1:-1)*0.4*Math.ceil(i/2), s=Math.min(29,dd+70*dt), x=lr.x+Math.sin(a)*s, z=lr.z+Math.cos(a)*s; if(Math.abs(groundFor(x,z,O.g)-O.g)<5){ r.x+=clamp(x-r.x,-90*dt,90*dt); r.z+=clamp(z-r.z,-90*dt,90*dt); break; } } } }
     if(tg){ r.x+=(tg.x-r.x)*k; r.z+=(tg.z-r.z)*k; if(Math.hypot(r.x-tg.x, r.z-tg.z)>90 || Math.abs(r.y-tg.y)>90){ r.x=tg.x; r.z=tg.z; r.y=tg.y; } }
     const mv=Math.hypot(r.x-px, r.z-pz)/Math.max(dt,1e-3);
     if(mv>4) r.head=wrapA(r.head+clamp(wrapA(Math.atan2(r.x-px, r.z-pz)-r.head),-1,1)*6*dt); else r.head=wrapA(r.head+clamp(wrapA(Math.atan2(lr.x-r.x, lr.z-r.z)-r.head),-1,1)*2*dt);

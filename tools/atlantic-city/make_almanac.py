@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The almanac: real days of weather and surf for the game's four times.
+"""The almanac: real days of weather and surf for the game's five times.
 
 Writes g_almanacdata.js from records that anyone can fetch (all of them works of
 the United States government, or its reports as kept by a university):
@@ -8,32 +8,36 @@ the United States government, or its reports as kept by a university):
                https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00013724.dly
                (each day's high, low and rain, from 1873. This is the record behind
                https://www.njarchive.org/collections/climate, which the steward found)
-  isd1989.csv  NOAA hourly reports from Atlantic City's airport, July and August 1989:
-               https://www.ncei.noaa.gov/access/services/data/v1?dataset=global-hourly&stations=72407093730&startDate=1989-07-01&endDate=1989-08-31&format=csv
+  isd1987.csv  NOAA hourly reports from Atlantic City's airport, 20 August to 25 October 1987:
+               https://www.ncei.noaa.gov/access/services/data/v1?dataset=global-hourly&stations=72407093730&startDate=1987-08-20&endDate=1987-10-25&format=csv
   iemw.csv     the same airport's hourly reports for January to March 2026, kept by Iowa State
                University: https://mesonet.agron.iastate.edu/request/download.phtml?network=NJ_ASOS
   ghcn_acy.csv NOAA's daily record of the airport (USW00093730) for the same weeks: snow that fell, snow on the ground
                https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00093730
-  b1989.txt    NOAA buoy 44009 off Delaware Bay, waves hour by hour, 1989
+  b1987.txt, b1988.txt, b1989.txt   NOAA buoy 44009 off Delaware Bay, waves hour by hour, 1987 to 1989
   b2025.txt    the same buoy in 2025 (the hurricane that went by in August)
-               https://www.ndbc.noaa.gov/view_text_file.php?filename=44009h1989.txt.gz&dir=data/historical/stdmet/
+               https://www.ndbc.noaa.gov/view_text_file.php?filename=44009h1987.txt.gz&dir=data/historical/stdmet/
   b44091_1.txt, b44091_2.txt  NOAA buoy 44091 off Barnegat, January and February 2026
 
   python3 -I make_almanac.py DIR      (DIR holds the files under those names)
 
 WHAT IS MEASURED AND WHAT IS NOT
-  1989        the sky, wind, temperature and rain of every hour, and the waves, are as reported.
+  1987        the sky, wind, temperature and rain of every hour, and the waves, are as reported.
   now         the winter of early 2027 (the steward's decision of 2026-12-22). It had not happened when this was
               made, so its days are those of the winter before, late January and February 2026, hour by hour as
               reported, put on the calendar of 2027. The snow is that winter's too: six inches on 25 January, which
               lay three weeks, and the blizzard of 22 and 23 February, sixteen inches.
-  1927, 1929  the high, the low and the rain are measured. The hour at which it rained, the sky and
+  1927, 1929, 1932  the high, the low and the rain are measured. The hour at which it rained, the sky and
               the wind were not kept in this record: they are worked out here from those three
               numbers (rule() below), the same way every time.
-              Nobody measured waves then. The sea of 1927 and 1929 is borrowed: the same days of
-              1989 at buoy 44009, and for the great hurricane that passed about 295 km offshore on
-              24 August 1927 (NOAA's HURDAT2, storm AL011927), what the buoy measured when a like
-              storm went by in August 2025, set to the day it came nearest.
+              Nobody measured waves then. The sea of the old years is borrowed from the same days at
+              buoy 44009: 1927's from 1989, 1932's from 1988, and 1929's from 1988 up to 28 October and
+              from 1989 after it. Three storms are put in where they belong (NOAA's HURDAT2): for the
+              great hurricane that passed about 295 km offshore on 24 August 1927 (AL011927), what
+              the buoy measured when a like storm went by in August 2025, set to the day it came
+              nearest; for the end of the September hurricane of 1929, which went by inland, 173 km
+              to the west, in the night of 2 October (AL021929), and for the storm 540 km out on 26 and 27
+              September (AL031929), days of heavy surf from the autumn of 1988.
 
 The height given is the surf at the beach in feet, worked from the buoy's height and period by a
 standard breaker formula (Komar and Gaughan 1972) and cut by a quarter for the wide shallow shelf.
@@ -42,8 +46,9 @@ import collections, csv, datetime, hashlib, json, pathlib, sys
 
 ERAS = {  # first day, last day, and the day the birds first arrive on
     '1927': ('1927-07-01', '1927-08-31', '1927-08-20'),
-    '1929': ('1929-10-29', '1929-11-14', '1929-10-29'),
-    '1989': ('1989-07-01', '1989-08-31', '1989-08-04'),
+    '1929': ('1929-09-03', '1929-11-14', '1929-09-03'),   # the top, and the day after the bottom
+    '1932': ('1932-07-01', '1932-08-31', '1932-07-08'),   # the lowest close of all
+    '1987': ('1987-08-22', '1987-10-20', '1987-08-25'),   # the top, and the day after the crash
     'now': ('2026-01-20', '2026-02-28', '2026-01-27'),
 }
 SAID = {'now': 2027}   # the year the game gives these days
@@ -69,7 +74,7 @@ def daily(path):
     out = collections.defaultdict(dict)
     for l in open(path):
         e = l[17:21]
-        if e in ('TMAX', 'TMIN', 'PRCP') and l[11:15] in ('1927', '1929', '1989', '2026'):
+        if e in ('TMAX', 'TMIN', 'PRCP') and l[11:15] in ('1927', '1929', '1932', '1987', '2026'):
             for i in range(31):
                 v, q = int(l[21 + 8 * i:26 + 8 * i]), l[27 + 8 * i]
                 if v != -9999 and q == ' ':
@@ -103,10 +108,10 @@ def feet(h, per):
 
 
 def rule(d, w):
-    """The sky, wind and warmth of each hour from a day's high, low and rain (1927 and 1929)."""
+    """The sky, wind and warmth of each hour from a day's high, low and rain (1927, 1929 and 1932)."""
     hi, lo, wet = w['TMAX'], w['TMIN'], w.get('PRCP', 0)
     prev = w.get('before', 0)
-    summer = d.month in (7, 8)
+    summer = d.month in (7, 8) or (d.month, d.day) < (9, 18) and d.month == 9
     sky, wind = ['c'] * 24, [7] * 24
     swing = hi - lo
     # (by the sea the nights are mild, so a day's swing is small even under a clear sky: about 12 degrees on the average.
@@ -143,7 +148,7 @@ def rule(d, w):
     return sky, wind, temp
 
 
-def hourly89(path):
+def hourly80s(path):
     """the airport's codes: 05 haze, 17 and 95 thunder, 45 fog, 51 to 55 drizzle, 61 to 65 rain, 80 to 82 showers"""
     out = collections.defaultdict(lambda: [None] * 24)
     for r in csv.DictReader(open(path)):
@@ -193,26 +198,29 @@ def settle(sky):
 def main():
     src = pathlib.Path(sys.argv[1])
     day = daily(src / 'acm.dly')
-    h89, h26 = hourly89(src / 'isd1989.csv'), hourly26(src / 'iemw.csv')
+    h87, h26 = hourly80s(src / 'isd1987.csv'), hourly26(src / 'iemw.csv')
     lying = {r['DATE']: float(r['SNWD'] or 0) for r in csv.DictReader(open(src / 'ghcn_acy.csv')) if r['STATION'] == 'USW00093730'}
-    sea89, sea25 = waves([src / 'b1989.txt'], 2), waves([src / 'b2025.txt'], 4)
+    sea80s, sea25 = waves([src / 'b1987.txt', src / 'b1988.txt', src / 'b1989.txt'], 2), waves([src / 'b2025.txt'], 4)
     sea26 = waves([src / 'b44091_1.txt', src / 'b44091_2.txt', src / 'b44091_3.txt'], 4, 5)
     # the days of August 1927 round the hurricane, and the days of August 2025 their sea is borrowed from
-    gale = {'1927-08-22': '2025-08-19', '1927-08-23': '2025-08-20', '1927-08-24': '2025-08-21', '1927-08-25': '2025-08-24', '1927-08-26': '2025-08-25', '1927-08-27': '2025-08-26'}
+    gale = {'1927-08-22': '2025-08-19', '1927-08-23': '2025-08-20', '1927-08-24': '2025-08-21', '1927-08-25': '2025-08-24', '1927-08-26': '2025-08-25', '1927-08-27': '2025-08-26',
+            # and the two storms of the autumn of 1929
+            '1929-09-26': '1988-09-28', '1929-09-27': '1988-09-29', '1929-10-01': '1988-10-07', '1929-10-02': '1988-10-08', '1929-10-03': '1988-10-09'}
+    lent = lambda k: ('1989' if k[:4] == '1927' or k >= '1929-10-29' and k[:4] == '1929' else '1988') + k[4:]   # (whose sea an old day has)
     out = {}
     for era, (a, b, first) in ERAS.items():
         rows = []
         for d in days(a, b):
             k = d.isoformat()
-            if era in ('1927', '1929'):
+            if era in ('1927', '1929', '1932'):
                 w = dict(day[k], before=day[(d - DAY).isoformat()].get('PRCP', 0))
                 sky, wind, temp = rule(d, w)
-                sea = sea25[gale[k]] if k in gale else sea89['1989' + k[4:]]
+                sea = (sea25 if gale[k] > '2000' else sea80s)[gale[k]] if k in gale else sea80s[lent(k)]
                 hi, lo, wet = w['TMAX'], w['TMIN'], w.get('PRCP', 0)
             else:
-                sky, wind, temp = reported(h89[k] if era == '1989' else h26[k])
-                was, sea = sea if rows else None, (sea89 if era == '1989' else sea26).get(k) or []
-                if not any(q and q[0] is not None and q[1] is not None for q in sea):   # (the buoy sent nothing on 30 January 2026: the sea as it last was)
+                sky, wind, temp = reported(h87[k] if era == '1987' else h26[k])
+                was, sea = sea if rows else None, (sea80s if era == '1987' else sea26).get(k) or []
+                if not any(q and q[0] is not None and q[1] is not None for q in sea):   # (the buoy sent nothing on 27 September 1987 or on 30 January 2026: the sea as it last was)
                     sea = [next(q for q in reversed(was) if q and q[0] is not None and q[1] is not None)] * 8
                 g = day[k]; hi, lo, wet = g.get('TMAX', max(temp)), g.get('TMIN', min(temp)), g.get('PRCP', 0)
             sky = settle(sky)
