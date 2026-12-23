@@ -103751,8 +103751,8 @@ if(LEIF_NEW) NEO_KITS.vikingJr=dressLeif2;
 // ---- DARIUS, IN HIS GOOD CLOTHES: begin (the racer as he is now; everything above this line is Darius King Jr. as he was, kept whole: ?kingJr=0) ----
 /* ============== DARIUS KING JR., SECOND CUT ============== *
  * The same man, the same afro, crown, chain and cape; every one of them made of what it is made of.
- *   AFRO    tight curls, one by one: each a little coil that takes the light on its crown and drops it in the valley between; a fuzzy
- *           edge of single curls in place of one ink line, and a soft warm rim where the lamp behind him comes through it.
+ *   AFRO    a soft, matte cloud: quiet and dark inside, its edge all fuzz (hundreds of small coils breaking the outline, no ink line round
+ *           it), and a warm rim where the lamp behind him comes through it. It gives under the crown, and springs back.
  *   CROWN   heavy: a thick rolled band, five broad points leaning out under their balls, cut stones in collars, and the velvet
  *           puffed up between. It has weight: it slides over in a corner, it is knocked over one eye by a hit and his own hand pushes
  *           it straight on the next downbeat, and on the big downbeats of his record (KNG_TOSS) it goes up and LANDS on the beat.
@@ -103764,41 +103764,61 @@ if(LEIF_NEW) NEO_KITS.vikingJr=dressLeif2;
 const RYL_GLSL=`
 vec3 ryH3(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453); }
 vec4 ryCurl(vec3 q){ q=mat3(0.62,0.59,-0.52, -0.73,0.67,-0.11, 0.29,0.45,0.85)*q; vec3 b=floor(q); float m=9.0; vec3 r=vec3(0.0); for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) for(int k=-1;k<2;k++){ vec3 c=b+vec3(float(i),float(j),float(k)), e=q-(c+0.5+0.92*(ryH3(c)-0.5)); float d=dot(e,e); if(d<m){ m=d; r=e; } } return vec4(r,sqrt(m)); }   // the nearest curl: from its middle to here, and how far
-vec4 ryCoil(vec3 p, float h){ vec3 d=normalize(p); float el=asin(clamp(d.y,-1.0,1.0)), az=atan(d.x,d.z), r0=floor(el/h), m=9.0; vec4 o=vec4(0.0); for(int i=-1;i<2;i++){ float r=r0+float(i), ec=(r+0.5)*h, ce=max(cos(ec),0.05), n=max(3.0,floor(6.2832*ce/h)), w=6.2832/n, sh=0.5*mod(r,2.0), c0=floor(az/w-sh); for(int j=-1;j<2;j++){ float c=c0+float(j), k=mod(c,n); vec3 g=ryH3(vec3(r,k,7.0)); vec2 e=vec2((az-(c+sh+0.5+0.5*(g.x-0.5))*w)*ce, el-ec-0.5*h*(g.y-0.5))/h; float q=dot(e,e); if(q<m){ m=q; o=vec4(e,sqrt(q),g.z); } } } return o; }   // the nearest coil on a round head of hair: from its middle to here (in coils), how far, and a number of its own
 vec3 ryGold(vec3 n, vec3 v, float gl){ float y=reflect(-v,n).y, w=fwidth(y)*0.7+1e-4, hs=dot(n,normalize(DB_L+v)), hw=fwidth(hs)*0.7+1e-4; vec3 g=${tonyV3('#f2b632')}, c=mix(g*0.6,g*vec3(0.3,0.19,0.12),smoothstep(-0.46-w,-0.46+w,y)); c=mix(c,g*vec3(0.95,0.78,0.62),smoothstep(-0.04-w,-0.04+w,y)); c=mix(c,g*1.12,smoothstep(0.2-w,0.2+w,y)); c=mix(c,${tonyV3('#fff0b4')},smoothstep(0.64-w,0.64+w,y)); return mix(c,vec3(1.0,0.98,0.9)*(1.0+gl),smoothstep(0.966-hw,0.966+hw,hs)); }
 vec3 ryVelvet(vec3 c, float d, float rim){ float a=clamp(1.0-rim,0.0,1.0), s=smoothstep(0.2,0.62,a)*0.55+smoothstep(0.62,0.95,a)*0.75; return c*(0.3+0.34*smoothstep(-0.35,0.15,d)+0.2*smoothstep(0.35,0.7,d))+(c*1.15+vec3(0.1,0.03,0.05))*s*(0.45+0.55*smoothstep(-0.5,0.4,d)); }   // dark where it faces you, bright along the turn of a fold: the pile
 float ryLn(float d, float w){ float f=fwidth(d)*0.75+1e-4; return 1.0-smoothstep(w-f,w+f,abs(d)); }
 float ryCrown(vec2 p){ float b=max(abs(p.x)-0.92,abs(p.y+0.52)-0.16), a=9.0; for(int i=0;i<5;i++){ float k=float(i)-2.0, h=0.62+0.34*(1.0-abs(k)*0.5), x=k*0.4, t=clamp((p.y+0.38)/h,0.0,1.0), w=0.21*pow(1.0-t,1.4)+0.015; a=min(a,max(abs(p.x-x*(1.0+0.16*t))-w,max(-(p.y+0.4),p.y+0.38-h))); a=min(a,length(p-vec2(x*1.18,h-0.32))-0.095); } return min(a,b); }`;
-/* the afro's own two materials, on the kit's hair mesh and its ink (so the spring that bends it and everything else that asks for it is as it was) */
-const RYL_AFRO_VS=o=>`${TPL_GLSL_FLEX} varying vec3 vNv, vV, vO, vN0; varying float vLf; uniform vec3 uCtr;
+/* THE AFRO: a soft, matte cloud. (Neat coils of one size, evenly laid over a smooth ball, read as a carved nut from behind.) The mass is quiet: a round, slightly
+   uneven shape in its own dark brown, three broad soft steps of light and no highlight; the only curl in it is a fine irregular grain, of mixed sizes, where the light turns,
+   gone in the shade and gone far off. The OUTLINE does the work: a thousand and more short tufts (RYL_FUZZ, on the kit's ink mesh), each a small soft coil turned to the lens,
+   standing out where the hair turns away and nowhere else, so its edge is fuzz and not a line. uPr: where the crown sits and how hard it presses: the hair gives, and springs back */
+const RYL_AFRO_PR=`uniform vec4 uPr; vec3 ryPress(vec3 p, vec3 n){ vec3 d=p-uPr.xyz; return p-(n*0.55+vec3(0.0,0.45,0.0))*uPr.w*exp(-dot(d,d)*0.2); }`;
+const RYL_AFRO_VS=`${TPL_GLSL_FLEX}${RYL_AFRO_PR} varying vec3 vNv, vV, vO; uniform vec3 uCtr;
 #include <fog_pars_vertex>
-void main(){ vec3 p=position${o?`+normal*${o}`:''}, P, N; tplFlex(p,normal,P,N); vO=position-uCtr; vN0=normal; vLf=dot(normalize(vO),normal); vNv=normalize(normalMatrix*N); vec4 mvPosition=modelViewMatrix*vec4(P,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+void main(){ vec3 P, N; tplFlex(ryPress(position,normal),normal,P,N); vO=position-uCtr; vNv=normalize(normalMatrix*N); vec4 mvPosition=modelViewMatrix*vec4(P,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
-const RYL_AFRO_FS=DB_GLSL_L+RYL_GLSL+`
-uniform mat3 normalMatrix; uniform vec3 uInk; uniform float uSc; varying vec3 vNv, vV, vO, vN0; varying float vLf;
+const RYL_AFRO_COL=`vec3 ryHair(float d){ return mix(mix(${tonyV3('#160c06')},${tonyV3('#26160c')},smoothstep(-0.5,0.0,d)),${tonyV3('#382212')},smoothstep(0.18,0.82,d)); }
+vec3 ryRim(vec3 n, float nv){ float r=clamp(1.0-nv,0.0,1.0); return ${tonyV3('#b8642c')}*r*r*r*smoothstep(-0.05,0.85,dot(n,normalize(vec3(0.7,0.62,-0.1)))); }`;
+const RYL_AFRO_FS=DB_GLSL_L+RYL_AFRO_COL+`
+varying vec3 vNv, vV, vO;
 #include <fog_pars_fragment>
-void main(){ vec3 n=normalize(vNv), v=normalize(vV); vec4 w=ryCoil(vO,uSc); float px=length(fwidth(vO))/(4.2*uSc), fd=1.0-smoothstep(0.22,0.6,px), nv=dot(n,v), aw=px*1.1+0.02, d=dot(n,DB_L), dd=d+0.2*(w.w-0.5)*fd+0.16*dot(w.xy,vec2(-0.6,0.8))*fd;
-  vec3 c0=${tonyV3('#1c100a')}, c1=${tonyV3('#362013')}, c2=${tonyV3('#55351e')}, c3=${tonyV3('#93643c')}, c=mix(c0,c1,smoothstep(-0.22,0.0,dd)); c=mix(c,c2,0.8*smoothstep(0.46,0.62,dd)); c*=1.0-0.45*smoothstep(0.4,0.7,w.z)*fd;                                   // the mass of it: soft, dark, three tones, a shade between one curl and the next
-  float th=atan(w.y,w.x)/6.2832, tn=fract(w.z*2.55-th+w.w), ln=abs(tn-0.5)/2.55, on=(1.0-smoothstep(0.062-aw*0.4,0.062+aw,ln))*(1.0-smoothstep(0.47-aw,0.47+aw,w.z))*fd;                                                                            // and in each its coil, a turn and a half of it, lit from above
-  vec3 hi=mix(c1*1.35,c2*1.2,smoothstep(-0.3,0.12,dd)); hi=mix(hi,c3,smoothstep(0.34,0.72,dd+0.3*dot(w.xy,vec2(-0.5,0.85)))); c=mix(c,hi,on);
-  float r=pow(clamp(1.0-nv,0.0,1.0),2.0), rl=smoothstep(-0.25,0.75,dot(n,normalize(vec3(0.7,0.62,-0.1)))); c+=${tonyV3('#ff9a4a')}*r*rl*(0.6+0.4*on)*0.55;                                   // the lamp behind, through the edge of it
-  c=mix(uInk,c,smoothstep(0.1,0.2,nv));
+float h1(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); float nv=dot(n,v), big=vn(vO*0.8+3.0), mid=vn(vO*2.1+7.0), d=dot(n,DB_L)+0.5*(big-0.5)+0.24*(mid-0.5);
+  vec3 c=ryHair(d);
+  float px=length(fwidth(vO)), turn=exp(-pow((d-0.3)/0.34,2.0));                                                                            // the grain: short crooked threads, in patches fine and in patches less so
+  if(px<0.16){ float w=vn(vO*4.3+11.0), sc=mix(5.2,8.6,smoothstep(0.35,0.65,big)), g=abs(vn(vO*sc+vec3(w,-w,w)*2.6)-0.5), gw=px*sc*0.5; c*=1.0+(0.5*(1.0-smoothstep(0.035,0.075+gw,g))-0.13)*turn*(1.0-smoothstep(0.05,0.15,px))*smoothstep(0.3,0.6,mid); }
+  c+=ryRim(n,nv)*0.42;
   gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
-const RYL_FRIZZ_FS=RYL_GLSL.replace(/vec3 ryGold[\s\S]*$/,'')+`uniform vec3 uInk; uniform float uSc; varying vec3 vNv, vV, vO, vN0; varying float vLf;
+const RYL_FUZZ_VS=`${TPL_GLSL_FLEX}${RYL_AFRO_PR} attribute vec4 aR; varying vec3 vNv, vV; varying vec2 vQ; varying vec4 vR; varying float vA;
+#include <fog_pars_vertex>
+void main(){ vec3 P, N; tplFlex(ryPress(position,normal),normal,P,N); vec3 n=normalize(normalMatrix*N); vec4 c=modelViewMatrix*vec4(P,1.0); float nv=dot(n,normalize(-c.xyz)), on=smoothstep(-0.5,-0.2,nv)*(1.0-smoothstep(0.16+0.2*aR.x,0.34+0.24*aR.x,nv));
+  float k=length((modelViewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)*on*mix(0.15,0.54,aR.y*aR.y*(0.4+0.6*aR.x)); vec2 u=normalize(n.xy+vec2(1e-4)); float a=(aR.z-0.5)*2.3, ca=cos(a), sa=sin(a); u=vec2(ca*u.x-sa*u.y,sa*u.x+ca*u.y); vec2 q=uv*2.0-1.0;
+  c.xy+=(vec2(u.y,-u.x)*q.x+u*(q.y+mix(0.1,0.62,aR.w)))*k; vQ=q; vR=aR; vA=on; vNv=n; vV=-c.xyz; vec4 mvPosition=c; gl_Position=projectionMatrix*c;
+  #include <fog_vertex>
+}`;
+const RYL_FUZZ_FS=DB_GLSL_L+RYL_AFRO_COL+`
+varying vec3 vNv, vV; varying vec2 vQ; varying vec4 vR; varying float vA;
 #include <fog_pars_fragment>
-void main(){ vec4 w=ryCoil(vO,uSc); if(w.z>0.57) discard; gl_FragColor=vec4(uInk,1.0);   // the edge: single curls standing out of it, not a line round it
+void main(){ vec2 q=vQ; float w=max(length(fwidth(q)),0.02), root=length((q-vec2(0.0,-0.95))/vec2(0.8,0.75))-1.0; vec2 e=q-vec2(0.3*(vR.w-0.5),0.12); float r=length(e), th=atan(e.y,e.x*sign(vR.x-0.5)), rr=0.52-0.075*(th+3.1416)*0.5, coil=max(abs(r-rr)-0.13,abs(e.x)*0.0+(r<0.12?0.1:-1.0)), d=min(root*0.7,coil), a=1.0-smoothstep(-w,w*0.9,d);   // a soft root, and out of it one small coil, wound one way or the other
+  if(a<0.03 || vA<0.02) discard; vec3 n=normalize(vNv); float l=dot(n,DB_L); vec3 c=ryHair(l)*(0.8+0.25*smoothstep(-0.4,0.7,q.y))+ryRim(n,0.12)*(0.4+0.4*smoothstep(-0.2,0.6,q.y));
+  gl_FragColor=vec4(c,a);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
-function rylAfro(tuft, ink, HU, ctr, sc){ const U={ uFlex:HU.uFlex, uFlexRoot:HU.uFlexRoot, uCtr:{value:new T.Vector3(...ctr)}, uSc:{value:sc||0.15} };
-  tuft.material=dbShader(RYL_AFRO_VS(''), RYL_AFRO_FS, Object.assign({ uInk:{value:dbLin('#120906')} },U)); ink.material=dbShader(RYL_AFRO_VS('0.1'), RYL_FRIZZ_FS, Object.assign({ uInk:{value:dbLin('#160b06')} },U), { side:T.BackSide }); tuft.material.color=dbLin('#2a190d'); ink.material.color=dbLin('#160b06'); }
-function rylHair(){   // the first cut's cloud, its puffs run together a little; the curls are in the shader
-  const C=DKJ_AFRO_G.c, R=DKJ_AFRO_G.r, g=new T.SphereGeometry(1,60,38), p=g.attributes.position, c=[], n=44, ct=0.945; for(let i=0;i<n;i++){ const y=1-2*(i+0.5)/n, r=Math.sqrt(1-y*y), a=i*2.39996; c.push([Math.cos(a)*r,y,Math.sin(a)*r]); }
-  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); let b=0; for(const q of c){ const d=x*q[0]+y*q[1]+z*q[2]; if(d>ct){ const t=(d-ct)/(1-ct); b=Math.max(b,Math.sqrt(t*(2-t))); } }
-    b*=0.35+0.65*Math.min(1,Math.max(0,(y+0.8)/0.45)); const side=Math.max(0,1-Math.abs(y+0.15)/0.75)*Math.abs(x), k=1.13+0.145*b+0.05*side; p.setXYZ(i,C[0]+x*k*R[0],C[1]+y*k*R[1],C[2]+z*k*R[2]); }
-  g.computeVertexNormals(); { const N=g.attributes.normal, q=new T.Vector3(); for(let j=0;j<=38;j++){ const a=j*61, b=a+60; q.set(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize(); N.setXYZ(a,q.x,q.y,q.z); N.setXYZ(b,q.x,q.y,q.z); } }
+function rylFuzzGeo(src, key, N){ return tonyKeep(key, ()=>{ const P=src.attributes.position, F=src.attributes.aFlex, G=src.attributes.normal, I=src.index, V=T.Vector3, a=new V(), b=new V(), c=new V(), n=new V(), pos=[], nor=[], uv=[], fl=[], rd=[], ix=[], ar=[]; let s=9173, tot=0; const rn=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+  for(let j=0;j<I.count;j+=3){ a.fromBufferAttribute(P,I.getX(j)); b.fromBufferAttribute(P,I.getX(j+1)).sub(a); c.fromBufferAttribute(P,I.getX(j+2)).sub(a); tot+=b.cross(c).length(); ar.push(tot); }                  // (scattered evenly by area: no rows, no rings)
+  for(let k=0;k<N;k++){ const t=(k+rn())/N*tot; let lo=0, hi=ar.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(ar[m]<t) lo=m+1; else hi=m; } let u=rn(), v=rn(); if(u+v>1){ u=1-u; v=1-v; } const w=1-u-v, i=[I.getX(lo*3),I.getX(lo*3+1),I.getX(lo*3+2)], q=new V(), f=w*F.getX(i[0])+u*F.getX(i[1])+v*F.getX(i[2]); n.set(0,0,0);
+    [w,u,v].forEach((g,m)=>{ a.fromBufferAttribute(P,i[m]); q.addScaledVector(a,g); a.fromBufferAttribute(G,i[m]); n.addScaledVector(a,g); }); n.normalize(); const R=[rn(),rn(),rn(),rn()], v0=pos.length/3; for(const [x,y] of [[0,0],[1,0],[1,1],[0,1]]){ pos.push(q.x,q.y,q.z); nor.push(n.x,n.y,n.z); uv.push(x,y); fl.push(f); rd.push(...R); } ix.push(v0,v0+1,v0+2,v0,v0+2,v0+3); }
+  const g=new T.BufferGeometry(), at=(k,x,z)=>g.setAttribute(k,new T.Float32BufferAttribute(x,z)); at('position',pos,3); at('normal',nor,3); at('uv',uv,2); at('aFlex',fl,1); at('aR',rd,4); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius+=1.5; return g; }); }
+function rylAfro(tuft, ink, HU, ctr, key){ const PR={ value:new T.Vector4(0,99,0,0) }, U={ uFlex:HU.uFlex, uFlexRoot:HU.uFlexRoot, uCtr:{value:new T.Vector3(...ctr)}, uPr:PR };
+  tuft.material=dbShader(RYL_AFRO_VS, RYL_AFRO_FS, U); ink.geometry=rylFuzzGeo(tuft.geometry, key||'rylFuzz', 2200); ink.material=dbShader(RYL_FUZZ_VS, RYL_FUZZ_FS, U, { transparent:true, depthWrite:false, side:T.DoubleSide }); ink.renderOrder=1; tuft.material.color=dbLin('#2a190d'); ink.material.color=dbLin('#160b06'); return PR.value; }
+function rylHair(){   // the first cut's cloud: its size and its place, as one full round mass, a little uneven
+  const C=DKJ_AFRO_G.c, R=DKJ_AFRO_G.r, g=new T.SphereGeometry(1,48,32), p=g.attributes.position; let s=4021; const rn=()=>{ s=(s*16807)%2147483647; return s/2147483647; }, L=[]; for(let i=0;i<15;i++){ const y=1-2*(i+0.5)/15, r=Math.sqrt(1-y*y), a=i*2.39996+0.7*rn(); L.push([Math.cos(a)*r,y+0.12*(rn()-0.5),Math.sin(a)*r,0.03+0.075*rn(),4+4*rn()]); }
+  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); let b=0; for(const q of L) b+=q[3]*Math.exp(q[4]*(x*q[0]+y*q[1]+z*q[2]-1)); const side=Math.max(0,1-Math.abs(y+0.15)/0.75)*Math.abs(x), k=1.12+b+0.05*side; p.setXYZ(i,C[0]+x*k*R[0],C[1]+y*k*R[1],C[2]+z*k*R[2]); }
+  g.computeVertexNormals(); { const N=g.attributes.normal, q=new T.Vector3(); for(let j=0;j<=32;j++){ const a=j*49, b=a+48; q.set(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize(); N.setXYZ(a,q.x,q.y,q.z); N.setXYZ(b,q.x,q.y,q.z); } }
   const y0=C[1]-R[1], H=2*R[1]; return { parts:[[g, dbLin('#2a190d'), i=>0.35*Math.max(0,(p.getY(i)-y0)/H)]], tip:new T.Vector3(C[0],C[1]+R[1]*1.1,C[2]), root:new T.Vector3(0,HEAD_CY+0.6,-1.4) }; }
 /* everything else he wears, by what it is made of (aK.x): 0 plain, 1 gold, 2 a cut stone, 3 the ink shell, 4 velvet, 5 ermine, 6 thick glass, 7 the bottle's label,
    8 the cape (velvet, and the needlework on it, by its uv). RYL_CAPE: ripples as the first cut's did */
@@ -103884,14 +103904,14 @@ function rylBottleGeo(){ return tonyKeep('rylBottle', ()=>{ const M=vlbMaker(), 
 const KNG_TOSS={ hook:[0,16], hook2:[0,16], switch:[0,32], flip:[0,16], final:[0,16,32,48], outro:[0] }, KNG_BIG={ final:1, flip:1, hook2:1 };
 function kngDress(g, K, X){
   dkjDress(g, K, X); const ud=g.userData, rig=X.rig, S=X.S, D=S.dkj, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K }; vlbRoundInk(ud, 36);
-  const tuft=rig.getObjectByName('neo-tuft'), ink=rig.children.find(c=>c.isMesh && c!==tuft && c.geometry===tuft.geometry); rylAfro(tuft, ink, S.HU, DKJ_AFRO_G.c); S.BU.uInk.value=dbLin('#1c0f08');
+  const tuft=rig.getObjectByName('neo-tuft'), ink=rig.children.find(c=>c.isMesh && c!==tuft && c.geometry===tuft.geometry); const PR=rylAfro(tuft, ink, S.HU, DKJ_AFRO_G.c); S.BU.uInk.value=dbLin('#1c0f08');
   D.cm.geometry=rylCrownGeo(); D.cm.material=rylMat({ uGl:D.cm.material.uniforms.uGl }); D.cBase.set(0.4, DKJ_AFRO_G.c[1]+DKJ_AFRO_G.r[1]*1.02, DKJ_AFRO_G.c[2]+0.45);
   D.cape.geometry=rylCapeGeo(FK); D.cape.material=rylMat({ uT:D.capeU.uT, uFl:D.capeU.uFl, uBl:D.capeU.uBl }, {RYL_CAPE:''}); D.capeU=D.cape.material.uniforms;
   const cu=D.chain.material.uniforms, GL={ value:new T.Vector4(0.8,0.3,0,0) }; D.chain.geometry=rylChainGeo(FK, DKJ_CHAINS[0], 'rylChain'); D.chain.material=tnyMat(GL, {TONY_SQ:'',TONY_HANG:''}, { uNeoSq:cu.uNeoSq, uNeoRd:cu.uNeoRd, uSw:cu.uSw, uWind:cu.uWind, uGl:cu.uGl });
   const mm=D.medal.children[0]; mm.geometry=rylMedalGeo(); mm.material=rylMat(); const bm=D.bottle.children[0]; bm.geometry=rylBottleGeo(); bm.material=rylMat({ uGl:{value:0.4} });
   const st=new T.Object3D(); st.name='kng-state'; g.add(bodyPart(st));   // (a probe, for a tool to read: how far the crown has slid, how high it is off the hair, whether his hand is on it)
   ud.foot=4.9; ud.nose=5.4; ud.under=2.06;   // (what the race measures of him is the first cut's, to the tenth)
-  S.kng={ sc:{ on:false, bar:-1, barT:0, q:0.5, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, st, mm, sl:0, slV:0, yr:0, hdP:null, askew:false, fixB:null, pTake:-9, ae:0, aeV:0, sq:0, sqV:0, gl:0 };
+  S.kng={ PR, pr:0.3, prV:0, sc:{ on:false, bar:-1, barT:0, q:0.5, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, st, mm, sl:0, slV:0, yr:0, hdP:null, askew:false, fixB:null, pTake:-9, ae:0, aeV:0, sq:0, sqV:0, gl:0 };
   kngTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 const _knA=new T.Vector3(), _knB=new T.Vector3();
@@ -103908,7 +103928,8 @@ function kngTick(o, R, now, dt, S, C, q){
   if(G.askew && !q.spin && !D.flying && G.fixB==null && C.rate>0.2 && now-G.pTake>1.2) G.fixB=now+(Math.ceil((x+0.8*rate)/4)*4-x)/rate;   // (out of the spin: straight on the next downbeat he has time for, as a time on our own clock)
   const fx=G.fixB!=null ? now-G.fixB : -9, slT=G.askew && fx<0 ? 1.25 : racing ? ldClamp(-0.75*G.yr,-0.85,0.85) : 0; if(P){ G.sl=cur==='hit'||cur==='take'?1.25:cur==='lose'?0.8:0; G.slV=0; } else dbSpring(G,'sl','slV',slT,fx>=0&&fx<0.4?26:G.askew?9:6.5,fx>=0?0.6:0.42,dt); if(fx>0.5){ G.askew=false; G.fixB=null; }
   { const c=D.crown, a=ldClamp(G.sl,-1.5,1.5), sgn=a; c.position.x+=1.35*sgn; c.position.y+=up-0.42*a*a-0.1; c.position.z+=0.55*Math.abs(a); c.rotation.z-=0.34*sgn; c.rotation.x+=0.12*Math.abs(a); const s=0.13*th; c.scale.x*=1+s; c.scale.z*=1+s; c.scale.y*=1-s; }
-  if(!P){ dbSpring(G,'sq','sqV',th>0.6?1:0,30,0.35,dt); S.HU.uFlex.value.y+=0.1*G.sq; }                                        // (the afro gives under it)
+  if(!P){ dbSpring(G,'sq','sqV',th>0.6?1:0,30,0.35,dt); S.HU.uFlex.value.y+=0.1*G.sq; }
+  { const c=D.crown.position; if(P){ G.pr=0.32; G.prV=0; } else dbSpring(G,'pr','prV',up>0.05||D.flying ? 0 : 0.32+0.75*th,24,0.28,dt); G.PR.set(c.x-0.1,c.y-up+0.1,c.z,ldClamp(G.pr,-0.2,1.1)); }   // (the hair gives under it, comes up as it leaves, and springs)
   // ---- his hand, up to the crown: the arm is the champagne's, empty
   { const want=!P && fx>-0.75 && fx<0.35 && !D.cel; dbSpring(G,'ae','aeV',want?1:0,17,0.7,dt); if(!D.cel && G.ae>0.03){ const c=D.crown.position, k=ldClamp(G.ae,0,1.05), a=ldClamp(G.sl,-1.5,1.5); _knA.set(c.x-1.15-0.35*a,c.y+2.35-0.2*Math.abs(a),c.z+0.9); const a0=TONY_ARM.a0; kitArmPose(D.AU,k,[_knA.x-a0[0],_knA.y-a0[1],_knA.z-a0[2]],[-5.6,4.8,1.0]); D.arm.visible=true;   // (round the outside of the hair, and onto the crown's own points)
       D.bottle.visible=false; if(fx>=0 && D.tingS<now-1) D.tingS=now; } }
