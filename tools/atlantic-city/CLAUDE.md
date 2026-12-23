@@ -12,14 +12,21 @@ sounds to judge, not code.
 ## The game
 
 - Live: https://barnickelus.github.io/Sperm-Racer/atlantic-city.html
-- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, 29 October to 14 November
-  1929, summer 1989 and the winter of early 2027. The two are from 1989 and the page opens there
-  (the steward's decision, 2026-12-22; `g_road.js` holds the story's order). A lady who feeds the
-  birds tells them of a tunnel; it goes one way, to the winter of 2027, where the town has come
-  down in the world; a homeless man who talks about doors shows them a dumpster; that opens on
-  1927, where people are happy; when they know a few of them a trunk on a hotel roof takes them to 1929;
-  and a great organ pipe lying by the hall takes them home. **Every way goes one way only and starts in a
-  place of its own** (the steward, 2026-12-23); nobody tells them the last one (`g9c_ways.js`).
+- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in five times: **home, late August to October 1987**; the winter of early
+  2027; summer 1927; 3 September to 14 November 1929; July and August 1932. The dates sit on the tops and bottoms of the market (the steward's yes of
+  2026-12-23; `HISTORY.md`, "The five dates"). The page opens at home on 25 August 1987 (`g_road.js` holds the story's order). A lady who feeds the
+  birds tells them of a tunnel; it goes one way, to the winter of 2027, where the town has come down in the world; a homeless man who talks about
+  doors shows them a dumpster; that opens on 1927, where people are happy; a trunk on a hotel roof takes them to 1929; the broker's safe, to
+  1932; and a great organ pipe lying by the hall takes them home. **Every way goes one way only and starts in a place of its own** (the steward,
+  2026-12-23); nobody tells them the last one (`g9c_ways.js`).
+- **What they are after:** money, and the town. Shares in 1927; the crash of 1929 played both ways, and wiped out if they are wrong
+  (`g9f_market.js`); whole blocks for the taxes in 1932, sold to a casino at home for five times what odd lots fetch (`g9g_land.js`). 19 October 1987 is
+  the deadline.
+- **Nobody knows a thing too early** (the steward, 2026-12-23: "Make sure the charactars dont know things from time travel before there supposed
+  to. Event driven dialogue?"). A bird's line about a year, a crash or a person carries what he must have seen first (`KNOW` in `g_know.js`;
+  tags such as `f27`, `-tops`); a townsperson's line belongs to its day. `check-know.mjs` and `check-town.mjs` hold it. New talk should follow something that happened.
+- **A line a bird can say lives in a table, never in the code that says it** (`BIRD_ONE`, `BIRD_STORY`, `BANTER_*`). The lists that are
+  recorded are made from the tables: a line written into code is silent, and no check hears it.
 - **Prices are those of their day** (the steward, 2026-12-23: "make sure pricing is correct on a timeline basis"). Shares are the
   real closes (`g_averages.js`); land comes from the research (`LANDPX` in `g9f_market.js`; `HISTORY.md`, "Prices"). A new price needs a record, or
   is called a guess in `HISTORY.md`. Say what a sum of money is in plain words, with the year that takes it.
@@ -30,13 +37,14 @@ sounds to judge, not code.
   something that happened (`g_events.js`). Bad landings are cartoon crashes; they bounce off people.
 - In the code the present is still called `now`; `TODAY()` is true in it.
 - Build: `python3 tools/atlantic-city/build.py` (writes `atlantic-city.html` and `ac-edition.json`; commit both). Checks: `node tools/atlantic-city/check-all.mjs`.
-  Before a version goes anywhere, play it too: `node tools/atlantic-city/play-test.mjs` (all four
-  years in a browser, about two minutes). The checks read the code; they do not see the picture.
-  After moving people, benches, kiosks or buildings: `node tools/atlantic-city/overlap-test.mjs` (about a
-  minute; nobody may stand in or walk through anything).
-  After anything that changes the figure, how people sit or lie, towels, seats or the shape of the sand:
-  `node tools/atlantic-city/rest-test.mjs` (about a minute; it asks the graphics card where every point of
-  every resting person is; nobody may go through what is under them or through each other).
+  The checks read the code; they do not see the picture. Before a version goes anywhere, play it too, all five years, at most two browsers at a time
+  (each takes year names, about 40 s to 90 s for two years):
+  - `play-test.mjs`: every year opens, and what the game promises works. `money-test.mjs`: the crash, the land and the casino sale, through the panels.
+  - `overlap-test.mjs`: nobody stands in or walks through anything. After moving people, benches, kiosks or buildings.
+  - `rest-test.mjs`: nobody at rest goes through what is under them (it asks the graphics card where every point is). After changing the figure, seats, towels or sand.
+  - `foot-test.mjs`: nobody slides; a foot on the ground stays where it is, and whoever is bumped takes a step.
+  - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
+  - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
 
@@ -51,7 +59,7 @@ sounds to judge, not code.
     racketeers and people of business are not named, nor is any company or its goods. One exception, by the
     steward's word (2026-12-22): the birds may say Monopoly in their talk; no sign, title or picture may.
   - A line of a song, a picture or a show is quoted only from a work published in 1930 or earlier
-    (out of copyright in the United States), word for word as its research record has it. In 1989
+    (out of copyright in the United States), word for word as its research record has it. In 1987
     and today, works are named and talked about but never quoted.
   - `check-town.mjs` holds these rules; `HISTORY.md` lists what is quoted.
 - Music is the game's own, or an old record in the public domain. The steward allowed public-domain recordings on
@@ -68,6 +76,12 @@ sounds to judge, not code.
   checks or keep the game's notes in them (his decision, 2026-12-21).
 - Do not change the repository's `index.html` (the racing game, which the build borrows from).
   If a tool changes `mcp/package-lock.json`, put it back.
+
+## What the steward's pictures of 2026-12-23 taught
+
+- What is drawn is what is stood on: a building pulled down takes its walls out of the birds' ground too, and a roof is felt where it is seen.
+- No colour goes below black or above white on the way through a shader: one bad dot of a thing far off is blown up by the glow into a block of light.
+- Nobody moves without a step. A push moves the body over its feet first, and then the feet follow.
 
 ## How people are drawn (the steward's rules, 2026-12-22 and 23)
 
