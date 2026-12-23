@@ -114712,16 +114712,16 @@ vec3 ogLit(vec3 c, vec3 n, vec3 v, float k){ float h=dot(n,normalize(DB_L+v)); c
 vec3 ogGold(float m, vec2 q, vec3 n, vec3 v, float k, float gl){ vec2 g=vec2(dFdx(m),dFdy(m)); vec3 e=normalize(n-vec3(g,0.0)*0.9); float t=(q.x+q.y)*17.0, tf=1.0-smoothstep(0.25,0.7,fwidth(t));
   float h=dot(e,normalize(DB_L+v))+0.1*tf*sin(t*6.28318), w=fwidth(h)*0.6+0.012; vec3 c=mix(OG_GD, OG_G, smoothstep(0.4-w,0.5+w,h)); c=mix(c, OG_GH, smoothstep(0.86-w,0.9+w,h)); c=mix(c*vec3(0.74,0.62,0.5), c, k); return c+OG_G*gl*0.4*smoothstep(0.5,0.9,h); }
 `;
-/* THE AGBADA. The first cut's robe, cut wider and with cloth in it: f is how high a fold stands at a point (-1 .. 1). Posed and bent by the first cut's own code (ntjRobePose, through D.pt) */
+/* THE AGBADA. The first cut's robe, cut wider and with cloth in it: f is how high a fold stands at a point (-1 .. 1). Posed and bent by the first cut's own code (ntjRobePose, through D.pt). Its faces look outward: the first cut's look in, so from behind it was seen in its lining's shade */
 const OGX_ROBE={ NU:56, NV:22 };
-const ogxFold=(a,v)=>{ const ab=Math.abs(a); return Math.sin(ab*30-1.1*v+(a<0?0.7:0))*ntjSm(0.05,0.3,ab)*(0.22+0.78*v); };
-function ogxRobePt(FK, a, v, e, out){ const R=NTJ_ROBE, ab=Math.abs(a), sg=a<0?-1:1, f=ogxFold(a,v), zN=-3.95+0.95*ntjSm(0.2,1,ab), cr=ntjSm(0.8,1,ab), zH=-12.4+1.3*ntjSm(0,0.5,ab)+0.9*ntjSm(0.5,0.85,ab)+2.3*cr*cr, z=zN+(zH-zN)*v+0.3*f*v, r=flowR(zN+(zH-zN)*v,FK), off=0.2+0.32*v, rx=r[0]+off, ry=r[1]+off, s=ab;
+const ogxFold=(a,v)=>{ const ab=Math.abs(a); return Math.sin(ab*23-1.1*v+(a<0?0.6:0))*ntjSm(0.1,0.42,ab)*(0.25+0.75*v); };
+function ogxRobePt(FK, a, v, e, out){ const R=NTJ_ROBE, ab=Math.abs(a), sg=a<0?-1:1, f=ogxFold(a,v), zN=-3.95+0.95*ntjSm(0.2,1,ab), cr=ntjSm(0.5,1,ab), zH=-12.3+0.9*ntjSm(0,0.5,ab)+2.9*Math.pow(cr,1.6), z=zN+(zH-zN)*v+0.12*f*v, r=flowR(zN+(zH-zN)*v,FK), off=0.2+0.32*v, rx=r[0]+off, ry=r[1]+off, s=ab;
   const p1=R.PS1, X1=rx*Math.sin(p1), Y1=HEAD_CY+ry*Math.cos(p1), W=Math.max(rx,0)+2.75-0.75*v, Yw=HEAD_CY-0.4-0.25*v, Xh=W+1.2-0.25*v, Yh=-0.55+1.0*v+0.7*cr*v; let x, y;
   if(s<=R.s1){ const ps=p1*s/R.s1; x=(rx+0.14*f)*Math.sin(ps); y=HEAD_CY+(ry+0.14*f)*Math.cos(ps); }
   else { const lo=s<=R.s2, t=lo ? (s-R.s1)/(R.s2-R.s1) : (s-R.s2)/(1-R.s2), t2=t*t, t3=t2*t, h00=2*t3-3*t2+1, h10=t3-2*t2+t, h01=-2*t3+3*t2, h11=t3-t2;
     if(lo){ const L=2.7, q=Math.hypot(Math.cos(p1)*rx, Math.sin(p1)*ry), tx=Math.cos(p1)*rx/q, ty=-Math.sin(p1)*ry/q; x=h00*X1+h10*L*tx+h01*W+h11*L*0.25; y=h00*Y1+h10*L*ty+h01*Yw+h11*L*(-1.0); }
     else { const L=Yw-Yh; x=h00*W+h10*L*0.25+h01*Xh+h11*L*0.15; y=h00*Yw+h10*L*(-1.0)+h01*Yh+h11*L*(-1.0); }
-    const m=ntjSm(R.s1,R.s1+0.25,s); x+=f*(0.14+0.2*m); y+=0.1*f*(1-m); }
+    const m=ntjSm(R.s1,R.s1+0.25,s); x+=f*(0.12+0.13*m); y+=0.1*f*(1-m); }
   const w=ntjSm(R.s1, R.s1+0.2, s), ev=e*(0.55+0.45*ntjSm(0,0.6,v)), al=ev*1.7*w; let zz=z;                // the toss: as it was
   if(al){ const dx=x-X1, dy=y-Y1, c=Math.cos(al), sn=Math.sin(al), l=Math.hypot(dx,dy); x=X1+dx*c-dy*sn; y=Y1+dx*sn+dy*c; const k=Math.min(1,ev)*w*ntjSm(0,6,l); zz-=3.4*k; y-=0.9*k*k; x-=0.6*k; }
   out[0]=sg*x; out[1]=y; out[2]=zz; return out; }
@@ -114730,7 +114730,7 @@ function ogxRobeBuild(FK){ const NU=OGX_ROBE.NU, NV=OGX_ROBE.NV, n=(NU+1)*(NV+1)
   for(let j=0;j<=NV;j++){ const row=j*(NU+1), mid=NU/2, S=new Float32Array(NU+1); for(let i=mid+1;i<=NU;i++) S[i]=S[i-1]+D((row+i)*3,(row+i-1)*3); for(let i=mid-1;i>=0;i--) S[i]=S[i+1]-D((row+i)*3,(row+i+1)*3);
     for(let i=0;i<=NU;i++){ const k=row+i; aq[k*4]=S[i]; aq[k*4+1]=pos[k*3+2]; aq[k*4+2]=Math.min(S[i]-S[0], S[NU]-S[i]); } }
   for(let i=0;i<=NU;i++){ let L=0; for(let j=NV;j>=0;j--){ const k=j*(NU+1)+i; if(j<NV) L+=D(k*3,(k+NU+1)*3); aq[k*4+3]=L; } }
-  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+1, c=a+NU+1, d=c+1; idx.push(a,c,b, b,c,d); }
+  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+1, c=a+NU+1, d=c+1; idx.push(a,b,c, b,d,c); }
   const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('uv',new T.BufferAttribute(uv,2)); geo.setAttribute('aQ',new T.BufferAttribute(aq,4)); geo.setAttribute('aF',new T.BufferAttribute(af,1)); geo.setIndex(idx); geo.computeVertexNormals();
   return { geo, A, V:Vv, n }; }
 const OGX_ROBE_VS=`
@@ -114759,7 +114759,7 @@ void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if
   float bg=max(bm*(1.0-lz)*(1.0-0.7*ogIn(abs(e-0.1)-0.022))*(1.0-0.7*ogIn(abs(e-0.54)-0.022)), ogIn(length(vec2(fx,fy))-0.07)); c=mix(c, OG_IND2, bm*lz); gm=mix(gm, bg, bm);
   c*=0.72+0.28*smoothstep(-0.75,0.35,vF);                                                      // down in the folds
   if(fr){ c=ogLit(c, n, vv, k); vec3 g=ogGold(gm, Q, n, vv, k, uGl)*(0.84+0.16*smoothstep(-0.75,0.35,vF)); c=mix(c*(1.0-0.45*min(1.0,(abs(dFdx(gm))+abs(dFdy(gm))))*(1.0-gm)), g, gm); }
-  else c=mix(OG_IND2*1.25, c, 0.25)*mix(0.75,1.0,k)+OG_G*0.18*bm*(1.0-lz);                      // (the inside: the lining)
+  else { c=ogLit(mix(OG_IND2, c, 0.72), n, vv, k)*0.88; c=mix(c, ogGold(bg, Q, n, vv, k, 0.0)*0.92, bm*bg); }                      // (the inside: the lining)
   float ed=min(min(dS,dH), v*7.6); c=mix(uInk, c, smoothstep(0.035, 0.035+fwidth(ed)*1.6, ed)); float rim=abs(dot(n,vv)), rf=fwidth(rim)+1e-4; c=mix(uInk, c, smoothstep(0.13-rf,0.13+rf,rim));
   gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
@@ -114769,7 +114769,7 @@ void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if
 function ogxFilaGeo(){ return tonyKeep('ogxFila', ()=>{ const V=(x,y,z)=>new T.Vector3(x,y,z), FACE=Math.PI/2, fd=ph=>Math.abs(Math.atan2(Math.sin(ph-FACE),Math.cos(ph-FACE)));
   const tab=(t,x)=>{ for(let i=1;i<t.length;i++) if(x<=t[i][0]){ const [x0,y0]=t[i-1], [x1,y1]=t[i], q=(x-x0)/(x1-x0), e=q*q*(3-2*q); return y0+(y1-y0)*e; } return t[t.length-1][1]; };
   const O=V(...NTJ_FILA.O), A=V(...NTJ_FILA.A).normalize(), X=V(1,0,0).addScaledVector(A,-A.x).normalize(), Z=new T.Vector3().crossVectors(X,A).normalize(), rimTh=ph=>tab([[0,0.36],[1.0,0.56],[1.57,0.73],[2.4,0.8],[Math.PI,0.83]], fd(ph))-0.08*Math.cos(ph);
-  const cl=new T.CatmullRomCurve3([V(0,0.3,0),V(-0.02,1.2,0),V(0.08,2.05,0),V(0.62,2.72,0),V(1.5,2.82,0),V(2.42,2.36,0),V(2.98,1.55,0)]), sa=[[0,2.38],[0.22,2.2],[0.42,1.72],[0.58,1.12],[0.75,0.98],[1,0.86]], sb=[[0,3.38],[0.3,3.2],[0.6,3.0],[1,2.66]], V0=0.13, c=new T.Vector3(), tg=new T.Vector3(), p=new T.Vector3(), q=new T.Vector3();
+  const cl=new T.CatmullRomCurve3([V(0,0.3,0),V(-0.04,1.15,0),V(0.0,1.95,0),V(0.42,2.52,0),V(1.1,2.62,0),V(1.8,2.3,0),V(2.3,1.72,0)]), sa=[[0,2.38],[0.22,2.22],[0.4,1.66],[0.54,0.98],[0.7,0.84],[1,0.78]], sb=[[0,3.38],[0.3,3.2],[0.6,3.0],[1,2.66]], V0=0.13, c=new T.Vector3(), tg=new T.Vector3(), p=new T.Vector3(), q=new T.Vector3();
   const tube=(ph,v,out)=>{ cl.getPoint(v,c); cl.getTangent(v,tg); const e=v>0.84 ? Math.pow(Math.max(0,1-Math.pow((v-0.84)/0.16,2)),0.45) : 1, dr=0.07*Math.sin(ph*5+v*6)*ntjSm(0.3,0.6,v), a=(tab(sa,v)+dr)*e, b=tab(sb,v)*e, k=-Math.cos(ph)*a; return out.copy(O).addScaledVector(X,c.x+tg.y*k).addScaledVector(A,c.y-tg.x*k).addScaledVector(Z,Math.sin(ph)*b); };
   const NU=48, NV=25, pos=[], uvs=[], av=[], idx=[]; for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const u=i/NU, v=j/NV, ph=u*Math.PI*2; if(v<V0){ p.set(...headPt(rimTh(ph), ph, 1.05)); tube(ph,V0,q); p.lerp(q, ntjSm(0,1,v/V0)); } else tube(ph,v,p); pos.push(p.x,p.y,p.z); uvs.push(u,v); av.push(v); }
   for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+1, cc=a+NU+1, d=cc+1; idx.push(a,cc,b, b,cc,d); }
@@ -114785,26 +114785,28 @@ void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if
   c*=1.0-0.5*smoothstep(0.2,0.47,in1)*smoothstep(0.34,0.5,v)*(1.0-smoothstep(0.62,0.8,v)); c*=1.0-0.4*smoothstep(0.24,0.44,in1)*smoothstep(0.1,0.22,v)*(1.0-smoothstep(0.34,0.44,v));   // the shade inside the fold, and what lies under it
   if(v<0.17){ float y=v/0.15, fx=abs(fract(u*20.0)-0.5), dl=fx+abs(y-0.5)*0.55-0.3, m=ogIn(y-1.0), lz=ogIn(dl), b=max((1.0-lz)*(1.0-0.7*ogIn(abs(y-0.12)-0.03))*(1.0-0.7*ogIn(abs(y-0.88)-0.03)), ogIn(length(vec2(fx*1.6,(y-0.5)*0.5))-0.08)); c=mix(c, OG_IND2, m*lz); gm=mix(gm,b,m); q=vec2(u*18.0,y); }
   c=ogLit(c,n,vv,k); c=mix(c, ogGold(min(gm,1.0),q,n,vv,k,uGl), min(gm,1.0)); if(!fr) c*=0.5;
-  c=mix(uInk, c, smoothstep(0.012, 0.012+fwidth(v)*2.0, v)); float rim=abs(dot(n,vv)), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(0.24-rf,0.24+rf,rim)); gl_FragColor=vec4(c,1.0);
+  c=mix(uInk, c, smoothstep(0.012, 0.012+fwidth(v)*2.0, v)); float rim=abs(dot(n,vv)), rf=fwidth(rim)+1e-4, ri=v>0.3 ? 0.15 : 0.24; c=mix(uInk,c,smoothstep(ri-rf,ri+rf,rim)); gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
 }`;
 /* THE CORAL: the same two strings on the same paths, their beads barrels lying along them, end to end */
-function ogxBeadGeo(K){ return tonyKeep('ogxBeads', ()=>{ const cor=['#d8371c','#bf2814','#ea5230','#cf3018'].map(dbLin), gold=dbLin('#f4bd34'), items=[], alts=[], hang=[], hangA=[], V=T.Vector3, mx=new T.Matrix4();
+// (kingMerge keeps no texture coordinates: they are laid back on, in the order the pieces went in)
+const ogxUv=(g,L)=>{ const a=[]; for(const q of L){ const u=q[0].attributes.uv; for(let i=0;i<u.count;i++) a.push(q[1]==null?u.getX(i):q[1], q[1]==null?u.getY(i):q[1]); } if(a.length!==g.attributes.position.count*2) console.error('tunde: the coordinates do not match the pieces'); g.setAttribute('uv',new T.Float32BufferAttribute(a,2)); return g; };
+function ogxBeadGeo(K){ return tonyKeep('ogxBeads', ()=>{ const cor=['#ee4f2e','#dc3a1c','#f7714a','#e5452a'].map(dbLin), gold=dbLin('#f4bd34'), items=[], alts=[], hang=[], hangA=[], V=T.Vector3, mx=new T.Matrix4();
   const bar=new T.LatheGeometry([[0.24,-1],[0.72,-0.93],[0.98,-0.55],[1.03,0],[0.98,0.55],[0.72,0.93],[0.24,1]].map(p=>new T.Vector2(p[0],p[1])),9), nv=bar.attributes.position.count;
   for(const c of NTJ_BEADS){ const P=tonyChainPath(K, c).P, PA=tonyChainPath(K, Object.assign({}, c, c.alt)).P, M=P.length-1, len=Q=>{ const L=[0]; for(let i=1;i<=M;i++) L.push(L[i-1]+Q[i][0].distanceTo(Q[i-1][0])); return L; }, L=len(P), LA=len(PA);
     const at=(Q,L2,k)=>{ const dd=L2[M]*(k+0.5)/c.n; let i=0; while(i<M-1 && L2[i+1]<dd) i++; const t=Q[Math.min(M,i+3)][0].clone().sub(Q[Math.max(0,i-3)][0]).normalize(), n=Q[i][1], x=new V().crossVectors(t,n).normalize(), z=new V().crossVectors(x,t).normalize(), gb=k%6===3, h=((k*37)%11)/11, r=c.r*(gb?0.86:1.02+0.12*h); return [new T.Matrix4().compose(Q[i][0].clone().addScaledVector(n,0.06), new T.Quaternion().setFromRotationMatrix(mx.makeBasis(x,t,z)), new V(r, L2[M]/c.n*(gb?0.36:0.49), r)), Q[i][2]]; };
     for(let k=0;k<c.n;k++){ const col=k%6===3?gold:cor[(k*7)%4], a=at(P,L,k), b=at(PA,LA,k); items.push([bar,a[0],col]); alts.push([bar,b[0],col]); for(let v=0;v<nv;v++){ hang.push(a[1]); hangA.push(b[1]); } } }
-  const g=kingMerge(items); g.setAttribute('aAlt', kingMerge(alts).attributes.position); g.setAttribute('aH', new T.Float32BufferAttribute(hang,1)); g.setAttribute('aHA', new T.Float32BufferAttribute(hangA,1)); return g; }); }
+  const g=ogxUv(kingMerge(items), items.map(q=>[q[0]])); g.setAttribute('aAlt', kingMerge(alts).attributes.position); g.setAttribute('aH', new T.Float32BufferAttribute(hang,1)); g.setAttribute('aHA', new T.Float32BufferAttribute(hangA,1)); return g; }); }
 function ogxTagGeo(){ return tonyKeep('ogxTag', ()=>{ const M=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z), gold=dbLin('#f4bd34'), grn=dbLin('#008751'), wht=dbLin('#f6f4ec'), cap=new T.CylinderGeometry(0.2,0.26,0.16,10);
-  return kingMerge([[new T.SphereGeometry(0.48,16,12),M(0,0,0),dbLin('#cf3018')],[cap,M(0,0.44,0),gold],[cap,M(0,-0.44,0),gold],[new T.CylinderGeometry(0.07,0.07,0.32,8),M(0,-0.58,0),gold],[new T.BoxGeometry(1.2,0.92,0.14),M(0,-1.14,-0.02),gold],
-    [new T.BoxGeometry(0.34,0.7,0.12),M(-0.35,-1.14,0.04),grn],[new T.BoxGeometry(0.34,0.7,0.12),M(0,-1.14,0.04),wht],[new T.BoxGeometry(0.34,0.7,0.12),M(0.35,-1.14,0.04),grn]]); }); }
+  const L=[[new T.SphereGeometry(0.48,16,12),M(0,0,0),dbLin('#e5452a')],[cap,M(0,0.44,0),gold],[cap,M(0,-0.44,0),gold],[new T.CylinderGeometry(0.07,0.07,0.32,8),M(0,-0.58,0),gold],[new T.BoxGeometry(1.2,0.92,0.14),M(0,-1.14,-0.02),gold],
+    [new T.BoxGeometry(0.34,0.7,0.12),M(-0.35,-1.14,0.04),grn],[new T.BoxGeometry(0.34,0.7,0.12),M(0,-1.14,0.04),wht],[new T.BoxGeometry(0.34,0.7,0.12),M(0.35,-1.14,0.04),grn]]; return ogxUv(kingMerge(L), L.map((q,i)=>[q[0],i?0.5:null])); }); }
 const OGX_CORAL_FS=DB_GLSL_L+OGX_GLSL+`
 uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV, vC; varying vec2 vU;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.04, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, h=dot(n,normalize(DB_L+v)), hw=fwidth(h)*0.7+1e-4; vec3 c;
-  if(vC.r>0.3 && vC.g<0.13){ float e=abs(vU.y-0.5)*2.0;                                         // coral: deep in the shade, a glow through it where it is thin, dark at the drilled ends
-    c=mix(vC*vec3(0.42,0.2,0.34), vC, k); c+=vC*vec3(0.55,0.5,0.4)*smoothstep(0.62,0.3,rim)*(0.35+0.65*k); c*=1.0+0.1*sin(vU.y*23.0+vU.x*9.0); c*=1.0-0.62*smoothstep(0.78,1.0,e); c+=vec3(1.0,0.62,0.45)*0.3*smoothstep(0.86-hw,0.9+hw,h)*(1.0-smoothstep(0.7,0.9,e)); c+=vec3(0.75+0.5*uGl)*smoothstep(0.972-hw,0.972+hw,h); }
+  if(vC.r>0.3 && vC.g<0.22){ float e=abs(vU.y-0.5)*2.0;                                         // coral: deep in the shade, a glow through it where it is thin, dark at the drilled ends
+    c=mix(vC*vec3(0.6,0.3,0.36), vC, k); c+=vC*vec3(0.55,0.5,0.4)*smoothstep(0.62,0.3,rim)*(0.35+0.65*k); c*=1.0+0.1*sin(vU.y*23.0+vU.x*9.0); c*=1.0-0.62*smoothstep(0.78,1.0,e); c+=vec3(1.0,0.62,0.45)*0.3*smoothstep(0.86-hw,0.9+hw,h)*(1.0-smoothstep(0.7,0.9,e)); c+=vec3(0.75+0.5*uGl)*smoothstep(0.972-hw,0.972+hw,h); }
   else if(vC.r>0.7 && vC.b<0.2) c=ogGold(1.0,vec2(0.0),n,v,k,uGl);
   else { c=mix(vC*0.62,vC,k); c+=vec3(0.5)*smoothstep(0.95-hw,0.95+hw,h); }
   c=mix(uInk,c,smoothstep(0.24-rf,0.24+rf,rim)); gl_FragColor=vec4(c,1.0);
@@ -114817,7 +114819,7 @@ function ogxArmGeo(skin, sx){ return tonyKeep(sx<0?'ogxArmR':'ogxArmL', ()=>{ co
   { const r=new T.TorusGeometry(3.25,0.34,8,32); r.rotateX(Math.PI/2); add(r, gold, 0.9, 2); }
   { const fa=new T.CylinderGeometry(0.78,0.78,1,12,8,true), p=fa.attributes.position, ts=[]; for(let i=0;i<p.count;i++){ ts.push(0.42+0.57*(p.getY(i)+0.5)); p.setY(i,0); } add(fa, skin, i=>ts[i], 0); }
   for(const [g,part] of toonHand({ sx:-sx, wristR:0.78, pose:'wave', size:1.16 }).parts) add(g, part==='ink' ? dbLin(DB_INK) : skin, 1, part==='ink'?3:0, true);
-  const g=kingMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.setAttribute('aK', new T.Float32BufferAttribute(aK,1)); g.setAttribute('aP', new T.Float32BufferAttribute(aP,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),16); return g; }); }
+  const g=ogxUv(kingMerge(items), items.map(q=>[q[0]])); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.setAttribute('aK', new T.Float32BufferAttribute(aK,1)); g.setAttribute('aP', new T.Float32BufferAttribute(aP,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),16); return g; }); }
 const OGX_ARM_VS=`
 attribute float aT, aK, aP; uniform vec3 uA0, uA1, uA2, uAn, uHX, uHY, uHZ, uSl; uniform float uAr, uAq; varying vec3 vNv, vV, vC; varying vec2 vU; varying float vK, vP;
 #include <fog_pars_vertex>
@@ -114825,7 +114827,7 @@ void main(){ float cl=step(0.5,aK)*step(aK,2.5)*(1.0-step(0.99,aT)), up=clamp(no
   vec3 c=u*u*uA0+2.0*u*t*uA1+t*t*uA2, tg=normalize(2.0*u*(uA1-uA0)+2.0*t*(uA2-uA1)+vec3(0.0,1e-4,0.0)), n2=normalize(cross(uAn,tg)), n1=cross(tg,n2), r=n1*position.x+tg*position.y+n2*position.z, n=n1*normal.x+tg*normal.y+n2*normal.z, p;
   if(aT>0.99){ p=c+(uHX*position.x+uHY*position.y+uHZ*position.z)*uAr; n=uHX*normal.x+uHY*normal.y+uHZ*normal.z; }                                                   // the hand, on a frame of its own
   else { float rl=length(r.xz)+abs(r.y), hang=smoothstep(0.3,0.9,aT)*step(1.3,rl)*cl; vec3 rd=normalize(r+vec3(0.0,1e-4,0.0)); float below=clamp(-rd.y+0.25,0.0,1.25), above=clamp(rd.y,0.0,1.0);
-    p=c+r*uAr*(1.0-0.45*hang*above); p.y-=hang*uAr*(below*2.7+up*1.5)*(rl-1.0)/2.1; p+=tg*hang*below*uAr*0.6; p+=uSl*hang*(rl-1.0)*0.4; }
+    p=c+r*uAr*(1.0-0.45*hang*above)*(1.0-0.3*up*hang); p.y-=hang*uAr*(below*(2.4-1.3*up)+up*0.35)*(rl-1.0)/2.1; p+=tg*hang*below*uAr*0.6; p+=uSl*hang*(rl-1.0)*0.4; }
   vC=color; vU=uv; vK=aK; vP=aP; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
@@ -114834,7 +114836,7 @@ uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV, vC; varying vec2 vU;
 #include <fog_pars_fragment>
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, rk=0.34; vec3 c;
   if(vK<0.5){ c=mix(vC*1.12, ${tonyV3('#b97a52')}, smoothstep(0.3,0.62,vP)); c=mix(c*vec3(0.6,0.5,0.46), c, k); rk=0.46; }                                          // his skin, warm in the shade; the palm paler than the back
-  else if(vK<1.5){ c=ogWeave(vec2(vU.x*11.4, vU.y*6.0)); c=fr ? ogLit(c,n,v,k) : mix(OG_IND2*1.25,c,0.2); rk=0.16; }
+  else if(vK<1.5){ c=ogWeave(vec2(vU.x*11.4, vU.y*6.0)); c=fr ? ogLit(c,n,v,k) : mix(OG_IND2,c,0.4)*0.8; rk=0.16; }
   else if(vK<2.5) c=ogGold(1.0,vec2(vU.x*22.0,vU.y),n,v,k,uGl); else c=uInk;
   c=mix(uInk,c,smoothstep(rk-rf,rk+rf,rim)); gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
