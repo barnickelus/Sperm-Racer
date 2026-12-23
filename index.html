@@ -61570,7 +61570,7 @@ const IR_V=(x,y,z)=>new T.Vector3(x,y,z);
 const IR_U={ uT:{value:0}, uEye:{value:IR_V(0,60,0)}, uSun:{value:irDir(112,50)}, uSunC:{value:IR_V(1,1,1)}, uOpen:{value:IR_V(0.2,0.3,0.4)}, uUnder:{value:IR_V(0.2,0.1,0.1)}, uRim:{value:IR_V(0,0,0)},
   uAir:{value:IR_V(0,0.4,0.5)}, uFog:{value:IR_V(500,2300,0.6)}, uShade:{value:null}, uShadeR:{value:new T.Vector4(0,0,1,1)}, uWave:{value:0}, uPulse:{value:0}, uSeam:{value:0}, uFire:{value:0.4}, uBeats:{value:0}, uKick:{value:0},
   uDance:{value:1}, uSheen:{value:IR_V(0,0,0)}, uBand:{value:null}, uDisc:{value:irDir(241,-14)}, uMoon:{value:irDir(313,-14)}, uStar:{value:0}, uStorm:{value:0}, uFlash:{value:0}, uFarA:{value:IR_V(0,0,0)}, uFarB:{value:IR_V(0,0,0)},
-  uCl0:{value:IR_V(0,0,0)}, uCl1:{value:IR_V(0,0,0)}, uCl2:{value:IR_V(1,1,1)}, uCl3:{value:IR_V(1,0.6,0.4)}, uNz:{value:null}, uCalmA:{value:IR_V(0.4,0.1,0.05)}, uCalmB:{value:IR_V(0.5,0.2,0.06)}, uRoad:{value:IR_V(0.08,0.08,0.12)} };
+  uCl0:{value:IR_V(0,0,0)}, uCl1:{value:IR_V(0,0,0)}, uCl2:{value:IR_V(1,1,1)}, uCl3:{value:IR_V(1,0.6,0.4)}, uNz:{value:null}, uStarA:{value:new T.Vector4(0,-9999,0,1)}, uStarK:{value:0}, uCalmA:{value:IR_V(0.4,0.1,0.05)}, uCalmB:{value:IR_V(0.5,0.2,0.06)}, uRoad:{value:IR_V(0.08,0.08,0.12)} };
 const irPick=(...k)=>{ const o={}; for(const n of k) o[n]=IR_U[n]; return o; };
 
 /* — THE BAND SHEETS: irisStrataTex's own coils (the same order and widths off the same seeds, so the land's stripes are the ones she has), as data: the
@@ -61694,7 +61694,7 @@ function irKnead(P, K, near, still){ for(let i=0;i<P.length/3;i++){ if(still && 
     P[i*3]=x+a*(arcVN(x*f+y*0.31+7,z*f-y*0.17)-0.5)+b*(arcVN(x*g+y*0.47,z*g+5)-0.5); P[i*3+2]=z+a*(arcVN(z*f-y*0.27+31,x*f+y*0.19)-0.5)+b*(arcVN(z*g-y*0.43+11,x*g)-0.5); P[i*3+1]=y+a*0.75*(arcVN(x*f*1.3+3,z*f*1.3+y*0.05)-0.5)+b*0.6*(arcVN(x*g+z*g,17+y*0.1)-0.5); } }
 function irClayMat(tex, o){ o=o||{};
   const m=new T.ShaderMaterial({ side:o.side||T.FrontSide, fog:false, lights:false, defines:Object.assign({}, o.road?{ROAD:1}:null, o.land?{LAND:1}:null),
-    uniforms:Object.assign({ uSheet:{value:tex}, uMean:{value:tex.userData&&tex.userData.mean||IR_V(0.3,0.1,0.05)}, uRel:{value:o.rel==null?0.9:o.rel} }, irPick('uNz','uT','uEye','uSun','uSunC','uOpen','uUnder','uRim','uAir','uFog','uShade','uShadeR','uWave','uPulse','uSeam','uFire','uBeats','uKick','uDance','uSheen','uFlash','uCalmA','uCalmB','uRoad','uBand')),
+    uniforms:Object.assign({ uSheet:{value:tex}, uMean:{value:tex.userData&&tex.userData.mean||IR_V(0.3,0.1,0.05)}, uRel:{value:o.rel==null?0.9:o.rel} }, irPick('uNz','uT','uEye','uSun','uSunC','uOpen','uUnder','uRim','uAir','uFog','uShade','uShadeR','uWave','uPulse','uSeam','uFire','uBeats','uKick','uDance','uSheen','uFlash','uCalmA','uCalmB','uRoad','uBand','uStarA','uStarK')),
     vertexShader:`
       attribute vec3 aC; attribute vec4 aK; varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform float uBeats, uKick, uDance;
       void main(){ vec3 p=position; vU=uv; vK=aK; vN=normal; vO=position;
@@ -61707,7 +61707,7 @@ function irClayMat(tex, o){ o=o||{};
       #endif
         vec4 w4=modelMatrix*vec4(p,1.0); vW=w4.xyz; gl_Position=projectionMatrix*viewMatrix*w4; }`,
     fragmentShader:`
-      varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform vec3 uCalmA, uCalmB, uRoad; uniform vec3 uMean; uniform sampler2D uSheet, uShade, uNz, uBand; uniform vec4 uShadeR; uniform float uRel, uWave, uPulse, uSeam, uFire, uFlash, uT;
+      varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform vec3 uCalmA, uCalmB, uRoad; uniform vec4 uStarA; uniform float uStarK; uniform vec3 uMean; uniform sampler2D uSheet, uShade, uNz, uBand; uniform vec4 uShadeR; uniform float uRel, uWave, uPulse, uSeam, uFire, uFlash, uT;
       uniform vec3 uEye, uSun, uSunC, uOpen, uUnder, uRim, uAir, uFog, uSheen;
       // two values in three dimensions, for one look at the sheet
       vec2 n3(vec3 p){ vec3 i=mod(floor(p),256.0), f=fract(p); f=f*f*(3.0-2.0*f); vec4 t=texture2D(uNz,(i.xy+vec2(37.0,17.0)*i.z+f.xy+0.5)/256.0); return clamp((mix(t.xy,t.zw,f.z)-0.5)*1.45+0.5,0.0,1.0); }
@@ -61721,9 +61721,18 @@ function irClayMat(tex, o){ o=o||{};
       #else
         float ns=step(0.001,vK.z)*step(vK.z,1.5);      // (in the slot everything is near)
       #endif
-        float grit=1.0-smoothstep(90.0+60.0*ns,230.0+130.0*ns,D), rough=1.0-smoothstep(130.0,400.0,D), far=smoothstep(210.0,680.0,D);      // (far: her beds run together, her shade thins, and her edges go into the air behind them)
-        vec2 n1=vec2(0.5), n2=n1, n4=n1; if(D<620.0){ n1=mix(n3(vO*0.043+vec3(3.0,0.0,9.0)),n1,smoothstep(480.0,620.0,D)); if(rough>0.0) n2=mix(n1*0.0+0.5, n3(vO*vec3(0.19,0.25,0.19)), smoothstep(0.0,0.15,rough)); } if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
+        float grit=1.0-smoothstep(90.0+60.0*ns,230.0+130.0*ns,D), rough=1.0-smoothstep(130.0,400.0,D), star=0.0, far=smoothstep(210.0,680.0,D);
+        // the one thing to look at here (irStar): it keeps its beds, its shade and its grit at any distance, and the air lets it through; what is round it goes quiet the sooner
+      #ifndef ROAD
+        float crowd=step(0.001,vK.x);      // (the pillars: many and alike, so they go quiet sooner than anything)
+        far=max(far,crowd*0.94*smoothstep(110.0,380.0,D));
+        star=uStarK*(1.0-smoothstep(uStarA.w*0.72,uStarA.w*1.18,distance(vW,uStarA.xyz))); far=clamp(far*(1.0+0.45*uStarK)+0.10*uStarK*smoothstep(150.0,260.0,D),0.0,1.0)*(1.0-0.92*star); grit=max(grit,star*(1.0-smoothstep(420.0,760.0,D))); rough=max(rough,star*(1.0-smoothstep(560.0,980.0,D)));
+      #endif      // (far: her beds run together, her shade thins, and her edges go into the air behind them)
+        vec2 n1=vec2(0.5), n2=n1, n4=n1; if(D<620.0){ n1=mix(n3(vO*0.043+vec3(3.0,0.0,9.0)),n1,smoothstep(480.0,620.0,D)*(1.0-star)); if(rough>0.0) n2=mix(n1*0.0+0.5, n3(vO*vec3(0.19,0.25,0.19)), smoothstep(0.0,0.15,rough)); } if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
         float H=0.0, dark=1.0, dust=0.0, wet=0.0;
+      #ifdef ROAD
+        float crowd=0.0;
+      #endif
       #ifdef ROAD
         float X=(vU.x-0.5)*44.0+((n2.x-0.5)*0.34+(n4.x-0.5)*0.26*grit)*rough*(0.35+0.65*smoothstep(6.0,16.0,abs(vU.x-0.5)*44.0)), Y=vU.y*168.75, slot=vK.z, plain=0.0, U=0.5+X/44.0, S=X;
         vec4 tx=texture2D(uSheet,vec2(U,vU.y));
@@ -61752,19 +61761,23 @@ function irClayMat(tex, o){ o=o||{};
         a=mix(a*vC, vC, plain);
         // drag lines, along the coil, and the two clays in it
         vec2 n5=vec2(0.5); if(rough>0.0) n5=drag(mix(vec3(vO.x*0.13,(S+wob)*2.1,vO.z*0.13), vO*vec3(0.6,1.7,0.6), plain), D);
-        float groove=(1.0-smoothstep(0.10,0.32,n5.y))*rough*(1.0-plain); a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.42*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
+        float groove=(1.0-smoothstep(0.10,0.32,n5.y))*rough*(1.0-plain), dg=1.0;
+        #ifdef LAND
+        groove*=0.25; dg=0.45;      // (the ground is not drawn out of a nozzle's mouth: hardly a line on it)
+        #endif
+        if(plain>0.5 && vU.x>0.5) grit=0.0; a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*dg*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.42*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
         a=mix(a, a*vec3(1.22,1.10,1.30)+vec3(0.018,0.014,0.010), smoothstep(0.70,0.95,n5.x)*0.60*rough);
         { float g=smoothstep(0.78,0.90,n4.y)*grit; a=mix(a, dusty(a)*1.22, g*0.50); a*=1.0-0.34*(1.0-smoothstep(0.10,0.24,n4.y))*grit; }      // grog: pale crumbs and dark in the body of it
         // a thumb's dents, lumps, hair cracks across the coil
         float dent=smoothstep(0.72,0.98,n2.y), crack=0.0;
         if(D<240.0 && n1.y>0.30){ float al=(abs(N.x)>abs(N.z)?vO.z:vO.x)+(n5.x-0.5)*1.6+(n2.x-0.5)*3.0; vec2 q=vec2(al/9.0,(S+wob)/5.6), i=floor(q), g=fract(q); vec4 r=texture2D(uNz,(mod(i*vec2(7.0,13.0),256.0)+0.5)/256.0); float on=step(0.64,r.x), d=abs(g.x-0.2-0.6*r.y)*9.0, w=0.24*(1.0-smoothstep(0.15,0.55,abs(g.y-0.5)))*(0.5+r.z); crack=on*(1.0-smoothstep(w*0.4,w+0.06+D*0.0010,d))*smoothstep(0.0,0.05,w)*rough*(1.0-0.4*plain)*(1.0-smoothstep(150.0,240.0,D))*smoothstep(0.30,0.42,n1.y); }
-        float gs=max(1.0,D/62.0); H+=((n2.x-0.5)*0.75-dent*0.42)*rough+((n5.x-0.5)*0.24-groove*0.13)*gs*rough+(n4.x-0.5)*0.20*clamp(D/90.0,0.25,2.0)*grit-crack*0.35; dark*=(1.0-0.62*crack)*(1.0-0.14*dent*rough);
+        float gs=max(1.0,D/62.0); H+=((n2.x-0.5)*0.75-dent*0.42)*rough+((n5.x-0.5)*0.24*dg-groove*0.13)*gs*rough+(n4.x-0.5)*0.20*clamp(D/90.0,0.25,2.0)*grit-crack*0.35; dark*=(1.0-0.62*crack)*(1.0-0.14*dent*rough);
         float rel=uRel*(1.25+0.9*n1.y);
         #ifdef LAND
         // sand over it: ripples across the wind, thickest where the ground is near the road
-        float cover=smoothstep(0.30,0.62,n1.y*0.55+n2.y*0.20+0.42*clamp(-vK.w,0.0,1.0)), rp=vO.x*0.62+vO.z*1.18+(n1.x-0.5)*13.0+(n2.x-0.5)*3.2, rw=rp*1.55, fr=1.0-smoothstep(120.0,290.0,D);
-        float saw=fract(rw*0.15915), rip=smoothstep(0.0,0.72,saw)*(1.0-smoothstep(0.72,1.0,saw));      // (a long back, a short face)
-        H=mix(H, rip*0.62*fr+(n2.x-0.5)*0.5*rough+(n4.x-0.5)*0.13*clamp(D/90.0,0.25,2.0)*grit, cover); rel*=1.0-0.62*cover; dark=mix(dark,1.0,cover*0.9); a=mix(a, mix(a,dusty(a),0.12)*(0.94+0.26*rip*fr+0.13*(1.0-fr)), cover); dust=0.0;
+        float cover=smoothstep(0.30,0.62,n1.y*0.55+n2.y*0.20+0.42*clamp(-vK.w,0.0,1.0)), rp=vO.x*0.62+vO.z*1.18+(n1.x-0.5)*13.0+(n2.x-0.5)*3.2, rw=rp*1.22, fr=1.0-smoothstep(100.0,250.0,D);
+        float saw=fract(rw*0.15915), rip=smoothstep(0.0,0.66,saw)*(1.0-smoothstep(0.62,1.0,saw));      // (a long back, a short face)
+        H=mix(H, rip*0.46*clamp(uSun.y*2.6,0.35,1.0)*fr+(n2.x-0.5)*0.5*rough+(n4.x-0.5)*0.13*clamp(D/90.0,0.25,2.0)*grit, cover); rel*=1.0-0.62*cover; dark=mix(dark,1.0,cover*0.9); a=mix(a, mix(a,dusty(a),0.12)*(0.94+0.26*rip*fr+0.13*(1.0-fr)), cover); dust=0.0;
         float clod=exp(-abs(kd-2.0)*0.20)+0.10;
         #else
         dust=smoothstep(0.30,0.85,N.y*0.95+(n2.x-0.5)*0.55)*(1.0-plain*0.4); wet=(slot>0.0 ? (1.0-smoothstep(0.03,0.20,slot+(n2.x-0.5)*0.09)) : 0.0);
@@ -61796,7 +61809,7 @@ function irClayMat(tex, o){ o=o||{};
       #if defined(LAND) || defined(ROAD)
         { vec2 q=(vW.xz-uShadeR.xy)*uShadeR.zw; float s=texture2D(uShade,q+(n2-0.5)*0.0011).r; float e=0.24+0.26*far; s=smoothstep(0.5-e,0.5+e,s); dif*=mix(1.0,s,smoothstep(-30.0,-4.0,vW.y)*(1.0-0.50*far)); }
       #endif
-        dif=mix(dif, dif*0.58+0.24, far); dark=mix(dark,1.0,far);
+        dif=mix(dif, dif*0.58+0.24, far)*(1.0+0.20*star); dark=mix(dark,1.0,far);
         float up=smoothstep(0.25,0.95,B.y);
       #ifdef ROAD
         a=mix(a, dusty(a), 0.16*n2.x*rough*(1.0-worn));
@@ -61825,8 +61838,8 @@ function irClayMat(tex, o){ o=o||{};
         c+=a*uFlash*vec3(0.5,0.55,0.9);
         // the air: what stands far off goes to the colour of the sky it stands against, warmed by the dust, so its edge has nothing to be sharp against; and the dust itself lies low, lit toward the sun
         { float el=asin(clamp(-V.y,-1.0,1.0))*28.65, t=max(0.0,dot(-V.xz,normalize(uSun.xz))); vec3 sk=texture2D(uBand,vec2((clamp(el,0.0,11.0)+0.5)/16.0,0.5)).rgb; sk=sk*sk*(sk*0.31+0.69); vec3 wm=uSunC*vec3(0.44,0.31,0.17)+uOpen*0.28;
-          float k=1.0-exp(-pow(max(0.0,D-190.0)/760.0,1.2)), lo=exp(-max(0.0,vW.y-uEye.y+20.0)*0.040)*(1.0-exp(-max(0.0,D-90.0)*0.0022)), in_=smoothstep(0.0,0.02,slot);
-          c=mix(c, mix(sk,wm,0.30+0.22*t*t), k*0.86*(1.0-0.80*in_)); c=mix(c, wm*(0.75+0.85*t*t*t), lo*(0.07+0.26*t*t)*(1.0-in_)); }
+          float k=1.0-exp(-pow(max(0.0,D-190.0+crowd*110.0)/(760.0-crowd*240.0),1.2)), lo=exp(-max(0.0,vW.y-uEye.y+20.0)*0.040)*(1.0-exp(-max(0.0,D-90.0)*0.0022)), in_=smoothstep(0.0,0.02,slot);
+          c=mix(c, mix(sk,wm,0.30+0.22*t*t), k*0.86*(1.0-0.80*in_)*(1.0-0.68*star)); c=mix(c, wm*(0.75+0.85*t*t*t), lo*(0.07+0.26*t*t)*(1.0-in_)*(1.0-0.5*star)); }
         gl_FragColor=vec4(c,1.0);
         #include <encodings_fragment>
       }` });
@@ -62202,6 +62215,12 @@ function irDress(){
 const IR_SONG={haze:0.35, road:0.6, strata:0.75, sun:1.05, slot:0.3, tower:0.5, jump:1.15, bridge:0.55, sun2:1.2, sundown:0.75};
 function irSongLvl(B, P){ const sg=B.src==='station' && B.h && B.h.song; if(!sg || !sg.form || sg.title!=='Mesa Mirage') return 0.7; let n=Math.floor(((B.beats||0)+(B.k||0))/4); if(P.sn===n) return P.sv; P.sn=n; const t=sg.bars, l=sg.loopFrom||0; if(n>=t) n=l+(n-l)%(t-l);
   const s=sg.form.find(q=>n>=q.start && n<q.start+q.bars); return P.sv=!s ? 0.7 : (IR_SONG[s.id]||0.7)+(s.id==='tower' ? 0.7*(n-s.start)/s.bars : 0); }   // (the build climbs)
+/* — ONE THING TO LOOK AT, in the clay. Round the lap each stretch has a star, and the road leads to it: the Door, the Spire, the balanced rock, the Falls (this side of the road, then
+     that), the slot's own light (all of it: see ns), the rainbow, the Eye with the sun in it, the kilns' fire. [from, to round the lap, a point, how big]. It is handed on in the bends between. — */
+function irStars(){ const at=(i,o,h,r)=>{ const p=irAt(i,o); return [p.x,p.y+h,p.z,r]; }; return [[0.985,1.172,at(115,-8,38,125)],[0.172,0.205,[IR_SPIRE.x,330,IR_SPIRE.z,190]],[0.205,0.286,at(203,-(HW*2.2+52),70,78)],[0.286,0.352,[236,70,-872,165]],[0.352,0.402,[238,70,-1196,165]],[0.555,0.665,null],[0.700,0.838,at(583,-8,36,122)],[0.862,0.918,at(642,HW*1.28+36,24,86)],[0.918,0.953,at(676,-(HW*2.2+42),26,84)],[0.953,0.985,at(702,HW*1.28+38,28,92)]]; }
+function irStar(P, u, d){ const L=P.stars||(P.stars=irStars()), U=IR_U; let s=null; for(const q of L) if((u>=q[0]&&u<q[1])||(u+1>=q[0]&&u+1<q[1])){ s=q; break; }
+  const want=s && s[2] ? 1 : 0, k=SIM.warped||!(d>0) ? 1 : Math.min(1,d*1.8); if(P.star!==s && want && U.uStarK.value>0.06 && k<1){ U.uStarK.value+=(0-U.uStarK.value)*Math.min(1,d*4); return; }      // (one lets go before the next is taken up)
+  if(P.star!==s){ P.star=s; if(want){ const p=s[2]; U.uStarA.value.set(p[0],p[1],p[2],p[3]); } } U.uStarK.value+=(want-U.uStarK.value)*k; }
 const _irA=new T.Color(), _irB=new T.Color(), _irV=new T.Vector3();
 function irTick(P, t){
   const U=IR_U, B=beatOf(t), still=wlRM(); U.uT.value=t%3600; U.uEye.value.copy(camera.position);
@@ -62226,6 +62245,7 @@ function irTick(P, t){
     P.key=L(A.key[1],Z.key[1]); P.sky2=L(A.hemi[2],Z.hemi[2]); sun.color.setHex(A.key[0]).lerp(_irA.setHex(Z.key[0]),m); hemi.color.setHex(A.hemi[0]).lerp(_irA.setHex(Z.hemi[0]),m); hemi.groundColor.setHex(A.hemi[1]).lerp(_irA.setHex(Z.hemi[1]),m); rim.color.setHex(A.edge[0]).lerp(_irA.setHex(Z.edge[0]),m); rim.intensity=L(A.edge[1],Z.edge[1])*1.25; fill.intensity=0;
     sun.position.copy(U.uSun.value).multiplyScalar(300); if(sun.position.y<110) sun.position.y=110; rim.position.set(-U.uSun.value.x*200,60,-U.uSun.value.z*200);
     if(scene.fog){ scene.fog.color.setRGB(U.uAir.value.x,U.uAir.value.y,U.uAir.value.z); scene.fog.near=U.uFog.value.x+300; scene.fog.far=1340+(U.uFog.value.y-1340)*0; if(scene.fog.near>1200) scene.fog.near=1200; if(scene.background && scene.background.isColor) scene.background.copy(scene.fog.color); } }
+  if(IRIS_CLAY) irStar(P, u, d);
   // the record
   const lvl=irSongLvl(B,P), bar=B.bar||0, ph=B.phase||0, b=(B.beats||0)+(B.k||0);
   if(!same){ U.uBeats.value=((b%64)+64)%64; U.uKick.value=Math.exp(-ph*4.6)*(0.55+0.45*Math.min(1,lvl)); U.uDance.value=still?0:0.55+0.5*Math.min(1.1,lvl); U.uWave.value=(((b/4)%1)+1)%1*0.5+(Math.floor(b/4)%2)*0.5; U.uPulse.value=still?0:Math.min(1,lvl)*(0.10+0.62*P.seam)*Math.max(0,1-bar/4*0.75); U.uSeam.value=P.seam*(0.42+0.30*Math.exp(-ph*3.2)*lvl); U.uFire.value=still?P.burn*0.8:P.burn*(0.62+0.55*lvl*Math.exp(-ph*3.0)+0.06*Math.sin(t*9.0)+0.05*Math.sin(t*14.3+1)); }
@@ -62239,6 +62259,7 @@ function irTick(P, t){
 const IR_WARP={noon:0x38b4c0, gold:0xf08a30, cobalt:0x4a78f0, slot:0xf0586a, storm:0xf0a840, sundown:0xf85c40, dusk:0x9a68f4};
 function irAirNow(S,X){ const P=TRACK_PULSE.iris, k=P&&P.country?P.hour:'noon', o=1-S.tunnel, g=Math.pow(0.5+0.5*Math.sin(S.t*0.31),3); X.heat=(k==='noon'?0.42:k==='sundown'?0.32:k==='gold'?0.2:0)*(0.8+0.6*g)*o; X.mist=0; X.aer=0; X.bloom=0.66+0.10*S.down+(k==='dusk'?0.22:0); X.vig=0.16+(k==='dusk'?0.06:0);
   X.lit=0.14+0.30*S.tunnel+(k==='dusk'?0.30+0.14*S.beat:0)+0.30*S.boost; X.litCol=k==='dusk'?0xffa060:k==='storm'?0xffc870:k==='sundown'?0xff9468:S.tunnel>0.4?0xe8906a:0xffd8a0;
+  if(IRIS_CLAY){ const q=IR_U.uStarA.value, e=IR_U.uStarK.value*Math.hypot(q.x-camera.position.x,q.z-camera.position.z); X.lensA=Math.max(260,Math.min(720,e+q.w*0.8)); X.lensB=X.lensA+420; }      // (the lens reaches as far as the star)
   X.warp=0.72; X.warpCol=IR_WARP[k]||0xffb060; }      // (a boost's tunnel in the hour's own colour, never a white one)
 /* ============== MACRO KIT (Lily) ============== *
  * Toy-scale clay pond under tilt-shift blur. Two material rules carry the whole look:
