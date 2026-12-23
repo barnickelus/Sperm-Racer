@@ -2231,6 +2231,10 @@ await check('Salty Jr., the tugboat stern: Salty from the front (cap, pipe, tele
   // a boost: the water boils up (again, if somebody had just knocked him spinning)
   let b0 = null; for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 3 })); json(await call('race_fx', { boost: 'item' })); b0 = await watch(1); if (b0.water.travel > 50) break; }
   assert.ok(b0.water.travel > 50, 'a boost: the water: ' + JSON.stringify(b0.water));
+  // and when the boost is over it falls away inside a second (frame by frame: from the moment it starts to go, a second later it has stopped going, and nearly all of it went)
+  let gone = null; for (let k = 0; k < 5 && !gone; k++) { json(await call('race_fx', { boost: 'item' })); const s = json(await call('race_motion', { seconds: 5, series: true })).probes.find(q => q.probe === 'water').speedSeries;
+    for (let i = 20; i < s.length - 62; i++) if (s[i] > 200 && s.slice(i - 10, i).every(v => v < 60)) { gone = { went: s.slice(i, i + 60).reduce((x, y) => x + y / 60, 0), left: Math.max(...s.slice(i + 58, i + 61)) / s[i] }; if (gone.went > 95 || gone.left > 0.05) gone = null; else break; } }   // (a second boost on top of the first is not a fall: look again)
+  assert.ok(gone && gone.went > 60 && gone.left < 0.05, 'the water is gone within the second: ' + JSON.stringify(gone));
   // a hit: the bell swings, the lamp is knocked crooked and put right
   json(await call('race_fx', { hit: 1 })); const h = await watch(9); assert.ok(h.bell.travel > 8 && h.lamp.travel > 8, 'a hit: ' + JSON.stringify([h.bell, h.lamp]));
   assert.ok(Math.abs((await watch(0.1)).lamp.travel) < 1.5, 'and the lamp is still again');
