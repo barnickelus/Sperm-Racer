@@ -125,5 +125,6 @@
   #acw .mkt button{display:inline-block;border-radius:8px;font-size:12.5px;line-height:1.2;padding:5px 9px;min-height:0;margin:1px 0 0 5px;box-shadow:2px 2px 0 #141016;} #acw .mkt>button{display:block;width:100%;margin:4px 0 0;text-align:left;} #acw .mkt button[disabled]{opacity:.38;cursor:default;}
   #acw .mkt small{display:block;margin-top:5px;font:italic 400 12px/1.3 "Bodoni Moda",serif;opacity:.8;}
   #acw.touch .mkt{left:12px;top:92px;max-height:calc(100vh - 100px);}
+  @media (max-height:480px) and (orientation:landscape){ #acw.touch .mkt{left:162px;top:46px;width:min(372px,calc(100vw - 402px));max-height:calc(100vh - 54px);} }   /* (a phone held sideways: between the stick and the wings) */
   @media (max-width:560px) and (orientation:portrait){ #acw .mkt, #acw.touch .mkt{left:50%;transform:translateX(-50%);top:200px;max-height:calc(100vh - 330px);} }
   `;
