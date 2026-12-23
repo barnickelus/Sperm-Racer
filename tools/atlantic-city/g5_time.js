@@ -368,7 +368,7 @@
       fig.mouth.scale.y=sp ? 1+1.5*Math.abs(Math.sin(t*13)) : 1; fig.body.position.y=Math.sin(t*1.4+p.x)*0.2;
       const a0=fig.arms[0], a1=fig.arms[1], g=sp ? Math.sin(t*6)*0.25 : 0;
       if(q.pose==='desk'){ a0.rotation.x=-0.95+g*0.4; a1.rotation.x=sp?-1.2+g:-0.95; }
-      else if(q.pose==='flag'){ a1.rotation.x=-2.75+Math.sin(t*2)*0.08; a0.rotation.x=sp?-1.1+g:0; }
+      else if(q.pose==='flag'){ a1.rotation.x=-1.6+Math.sin(t*2)*0.05; a1.rotation.z=0.3;   /* (the elbow bent, the hand up beside the head: an arm held straight up tore the coat at the armpit) */ a0.rotation.x=sp?-1.1+g:0; }
       else { a0.rotation.x=sp?-1.2+g:0; a1.rotation.x=(q.id==='wren' && F.wrenReads)?-1.35:0; } } }
   function timeTick(dt){
     const F=W.finch; if(!F) return; const B=me(), r=B.r, t=W.t, S=fold(), now=TODAY(), y89=Y89(), old=!NOW();

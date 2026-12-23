@@ -12,12 +12,18 @@ sounds to judge, not code.
 ## The game
 
 - Live: https://barnickelus.github.io/Sperm-Racer/atlantic-city.html
-- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, late October
+- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, 29 October to 14 November
   1929, summer 1989 and the winter of early 2027. The two are from 1989 and the page opens there
   (the steward's decision, 2026-12-22; `g_road.js` holds the story's order). A lady who feeds the
   birds tells them of a tunnel; it goes one way, to the winter of 2027, where the town has come
   down in the world; a homeless man who talks about doors shows them a dumpster; that opens on
-  1927, where people are happy; when they know a few of them the other pipes open.
+  1927, where people are happy; when they know a few of them a trunk on a hotel roof takes them to 1929;
+  and a great organ pipe lying by the hall takes them home. **Every way goes one way only and starts in a
+  place of its own** (the steward, 2026-12-23); nobody tells them the last one (`g9c_ways.js`).
+- **Prices are those of their day** (the steward, 2026-12-23: "make sure pricing is correct on a timeline basis"). Shares are the
+  real closes (`g_averages.js`); land comes from the research (`LANDPX` in `g9f_market.js`; `HISTORY.md`, "Prices"). A new price needs a record, or
+  is called a guess in `HISTORY.md`. Say what a sum of money is in plain words, with the year that takes it.
+- **The winter of 2027 is worn, not ruined** (`d8_worn.js`): most things tired, a few ruined, some fine. Its people are never the joke.
 - Jersey shore talk, sarcastic, forever sizing people up. Tony is out to impress and prove himself;
   Vinny is the harder on himself. In a new year nobody tells them where they are: they work it out,
   and the screen does not name a year they have not found. Most of what they say follows from

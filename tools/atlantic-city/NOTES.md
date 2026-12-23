@@ -7,6 +7,35 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, ninth round: whole signs, right prices, one-way tunnels, the story's people redrawn, a worn 2027
+
+Not live: on the working branch with the eighth round, waiting for his word. It began with five pictures from his tablet.
+
+Done
+- "Some of the signs are missing half." The glaze that lays colour into shadows darkened the lower half of any sign it touched at an angle (`g_sun.js`). Signs are whole in all years.
+- "The older mid level importance characters haven't been updated." Dottie, Ray, Mac, Dee, Mr. Finch and his heirs, Miss Wren, the pawnbroker, the guides and the rest now have the
+  crowd's own bodies, each in clothes of their own (`e4_cast.js`). Nobody stands in a tent any more; the overlap test asks after them too.
+- "I don't know what the unclaimed means." It was money the pawn shop owed them. It now pays at once; old coins can always be sold there; every sum says what it is and which year takes it.
+- "I want you to make sure pricing is correct on a timeline basis … time the stock and real estate pricing at the tops and bottoms." A broker's board by the Finch window (`g9f_market.js`)
+  sells slices of the averages at the real close of the real day, and lots on the meadows, in the Inlet and on the Boardwalk, at prices from 51 new research records (`ECO`).
+  1929 now runs to 14 November, so the bottom (the 13th) can be waited for: they can sleep to the next day there. The $2 lot is gone.
+- "All the tunnels will be one way and in different locations." A ring (`g9c_ways.js`): 1989, the old pipe on the sand; 2027, the dumpster; 1927, Augie's trunk on the Pelican's roof; 1929, a
+  great wooden organ pipe by the hall, which leads home. Nobody tells them the last one. The Junction is gone.
+- "A little more surprised about the differences between times and especially the cell phones." They see what people are doing with their hands before they know what the thing is, and work it out
+  over ten steps (`PHONES`).
+- "The current day version should seem a little more ragged and collapsed economically." `d8_worn.js`, from the records: see `HISTORY.md`, "Worn down". Eleven new places the birds remark on, six
+  new conversations.
+- People repeat themselves less: when everything that fits has been heard lately, they talk of something else (`scThread`). Thirteen pieces of news for 5 to 14 November 1929.
+
+Learned
+- The first worn town was overdone: flaking paint read as camouflage and too many boards were new. Wear reads best when most things are only tired and a few are ruined, next to a shop that is fine.
+- Rust and missing letters on signs must be few: he has just complained of half signs.
+
+Open
+- **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.
+- Ears: the new voices of Emil (the pipe maker) and the broker. The questions of the eighth round are still open: the Don on the tablet, Tony's words, the transatlantic accent.
+- A person of 1927 says "Now that's a brand", which is a modern phrase.
+
 ## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
 
 Not live: on the working branch, waiting for his word.
