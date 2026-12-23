@@ -17,7 +17,9 @@ Done
 - **What changed** in `cadence.py`: "aw" ends in "uh", "town" and "out" start further forward, r's after a vowel go to "uh", stressed vowels are longer beside the small ones, and "twenny",
   "Atlannic", "gotta", "wanna", "hafta", "useta", "supposta". He was sent the live one, `mid` and `thick` (`HOW`) on the same eight lines
   and said: **"3 is the best. Slow it down 5 %"**. That is `how='thick'` and `slow=1.05` in `WAY`: everything, pauses too, 5% longer.
-- Tony's 1,460 lines are being recorded again this way (Vinny and every other voice are not touched).
+- Tony's 1,460 lines are recorded again this way and packed (80 packs; Vinny's and every other voice's files are the same, byte for byte). Set beside the old ones, none came out cut or doubled: the middle one is 5.4% longer, the
+  shortest the same length, the longest 19% longer (short lines that end in a drawn-out "-er" sound: "Who LIVES there?").
+  Checked with the new recordings in: `check-all` passes (15 checks) and all eight browser tests pass in the five years. A speech recogniser heard 60 lines, new and live, side by side: leaving out the 7 short lines where it lost its place and repeated one word (4 new, 5 live), it misheard 9.3% of the words in the new ones and 9.7% in the live ones. With those lines counted it is 16.3% and 19.0%. So he is no harder to follow than before.
 
 Learned
 - Last round's worry that his "go" and "goose" were wrong came from having one man to go by. Against eleven it went away. Compare groups.
