@@ -16,7 +16,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1
 
 function look(){ const {W,MAP:M,groundAt,groundKind,hfKind,baseAt,renderer:R}=window.__acTest, T=window.THREE, root=W.root; root.updateMatrixWorld(true);
   // left out: whatever moves or can be seen through, ink lines, and what is too thin to stand on (wires, bunting, strings of lamps)
-  const skip=/^acw-ppl|ink$|^sky|cloud|^sea|surf|foam|water|heat|rain|snow|shadow|^gull|pgn|pigeon|flock|windbag|slapmark|wire|bunt|string|bulb|glow|flag|kite|plane|blimp|^acw-land|sigpost|sframe|lamp|lattice|trunk|globe|pole|hydrant|crane|chair|sculpt|^rail|^(tram|car|carnow|jitney|trolley|wheel|gond)(-|$)/i, list=[];
+  const skip=/^acw-ppl|ink$|^sky|cloud|^sea|surf|foam|water|heat(?!re)|rain|snow|shadow|^gull|pgn|pigeon|flock|windbag|slapmark|wire|bunt|string|bulb|glow|flag|kite|plane|blimp|^acw-land|sigpost|sframe|lamp|lattice|trunk|globe|pole|hydrant|crane|chair|sculpt|^rail|^(tram|car|carnow|jitney|trolley|wheel|gond)(-|$)/i, list=[];
   const nameOf=o=>{ let k=o.name||o.material.name||''; if(!k) try{ k=String(o.material.customProgramCacheKey()).replace(/^acws(n)?-/,'').replace(/^acw-|^bw-/,''); }catch(e){} return k.slice(0,40); };
   root.traverseVisible(o=>{ if(!o.isMesh || o.geometry.isInstancedBufferGeometry || o.material.side===T.BackSide) return; const n=nameOf(o); if(skip.test(n) || o.material.transparent && !o.material.depthWrite) return;
     for(let k=o;k;k=k.parent) if(/^acw-finds|^acw-air/.test(k.name) || (W.birds||[]).some(b=>b.o===k)) return; list.push([o,n]); });

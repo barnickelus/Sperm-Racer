@@ -1,18 +1,18 @@
-// Plays the built page for a moment in each of the four years, as a visitor would, and looks at what is drawn.
-//   node tools/atlantic-city/play-test.mjs            (all four years, two at a time: about a minute and a half)
+// Plays the built page for a moment in each of the five years, as a visitor would, and looks at what is drawn.
+//   node tools/atlantic-city/play-test.mjs            (all five years, two at a time)
 //   node tools/atlantic-city/play-test.mjs now 1927   (only these)
-// The page opens on 1987, where the two of them are from, and shows no other year until they have found it; the other three are
+// The page opens on 1987, where the two of them are from, and shows no other year until they have found it; the other four are
 // played as somebody would who has been there (the road's own record, g_road.js, is put in place before the page opens).
 // It needs Playwright and its Chromium, which the other checks do not; it is run by hand before a version goes anywhere.
 import {createServer} from 'node:http'; import {readFile} from 'node:fs/promises'; import {fileURLToPath} from 'node:url'; import {createRequire} from 'node:module'; import {join, normalize, sep} from 'node:path';
 const {chromium}=createRequire(import.meta.url)('playwright'), root=fileURLToPath(new URL('../../',import.meta.url));
-const want=process.argv.slice(2).filter(a=>!a.startsWith('--')), YEARS=want.length ? want : ['1987','now','1927','1929'];
+const want=process.argv.slice(2).filter(a=>!a.startsWith('--')), YEARS=want.length ? want : ['1987','now','1927','1929','1932'];
 const server=createServer(async(q,a)=>{ const f=normalize(join(root,decodeURIComponent(new URL(q.url,'http://x').pathname))); if(!(f+sep).startsWith(root)){ a.writeHead(403).end(); return; }
   try{ let d=await readFile(f); const r=/^bytes=(\d+)-(\d+)$/.exec(q.headers.range||''); if(r){ const n=d.length; d=d.subarray(+r[1],+r[2]+1); a.writeHead(206,{'content-range':`bytes ${r[1]}-${+r[1]+d.length-1}/${n}`}); } else a.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); a.end(d); }catch(_){ a.writeHead(404).end(); } });
 await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1:'+server.address().port+'/atlantic-city.html';
 async function play(year){ const bad=[], ok=(s,h)=>{ if(!h) bad.push(s); };
   const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  try{ const c=await b.newContext({viewport:{width:400,height:260},hasTouch:true}), errs=[]; if(year!=='1987') await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,trunk:1,organ:1,at:'1987',found:{1987:1,now:1,1927:1,1929:1},seen:{}})); });
+  try{ const c=await b.newContext({viewport:{width:400,height:260},hasTouch:true}), errs=[]; if(year!=='1987') await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,trunk:1,safe:1,organ:1,at:'1987',found:{1987:1,now:1,1927:1,1929:1,1932:1},seen:{}})); });
     const p=await c.newPage(); p.setDefaultTimeout(60000);
     p.on('pageerror',e=>errs.push(e.message.slice(0,200))); p.on('console',m=>{ if(m.type()==='error' || /^acw /.test(m.text())) errs.push(m.text().slice(0,200)); });
     await p.goto(at,{waitUntil:'domcontentloaded'}); const ready=()=>p.waitForFunction(()=>window.srWorld && srWorld.built && document.getElementById('acwcover').classList.contains('ready') && !document.getElementById('acwcover').classList.contains('busy'),null,{polling:250});

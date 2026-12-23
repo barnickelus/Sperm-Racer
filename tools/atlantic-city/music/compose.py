@@ -566,8 +566,8 @@ def violin():
 
 
 def lounge():
-    """1989: the casino's lounge, an alto sax over electric piano, a fretless bass and a soft kit, in D-flat"""
-    s = Song('lounge89', 96, 4, 12, 'Db', MAJOR, seed=1989)
+    """1987: the casino's lounge, an alto sax over electric piano, a fretless bass and a soft kit, in D-flat"""
+    s = Song('lounge87', 96, 4, 12, 'Db', MAJOR, seed=1989)
     s.chords(['Dbmaj9', 'Bbm9', 'Ebm9', 'Ab13', 'Dbmaj9', 'Gbmaj7', 'Fm7', 'Bbm9', 'Ebm9', 'Ab13', 'Dbmaj9 Bbm7', 'Ebm7 Ab7sus4'])
     s.inst(0, 65, 96, 70, 60, jit=10, swing=0.06)    # alto sax
     s.inst(1, 4, 80, 54, 50, jit=6)                  # electric piano
@@ -596,7 +596,7 @@ def lounge():
 
 def chip():
     """the video arcade: a quick tune in A minor on square waves, an arpeggio, a bass, a little drum machine"""
-    s = Song('arcade89', 150, 4, 16, 'A', MINOR, seed=8901)
+    s = Song('arcade87', 150, 4, 16, 'A', MINOR, seed=8901)
     s.chords(['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E', 'F', 'G', 'Em', 'Am', 'Dm', 'G', 'E', 'E7'])
     s.inst(0, 80, 92, 64, 10, jit=0, vj=0)     # square lead
     s.inst(1, 80, 60, 40, 10, jit=0, vj=0)     # square arpeggio
@@ -622,8 +622,8 @@ def chip():
 
 
 def synthpop():
-    """1989: the record shop's door, a synth-pop number in E minor: octave bass, gated drums, brass stabs, a bright lead"""
-    s = Song('records89', 125, 4, 16, 'E', MINOR, seed=8925)
+    """1987: the record shop's door, a synth-pop number in E minor: octave bass, gated drums, brass stabs, a bright lead"""
+    s = Song('records87', 125, 4, 16, 'E', MINOR, seed=8925)
     s.chords(['Em', 'C', 'G', 'D', 'Em', 'C', 'G', 'D', 'Am', 'C', 'G', 'D', 'Am', 'C', 'Bm', 'D'])
     s.inst(0, 81, 86, 64, 50, jit=0, vj=3)     # saw lead
     s.inst(1, 62, 74, 50, 50, jit=0, vj=3)     # synth brass
@@ -711,7 +711,7 @@ def pop():
 
 
 PIECES = dict(ballroom27=foxtrot, carousel27=waltz, hipp27=march, arcade27=rag, radio29=ballad, violin29=violin,
-              lounge89=lounge, arcade89=chip, records89=synthpop, venue=rock, popnow=pop)
+              lounge87=lounge, arcade87=chip, records87=synthpop, venue=rock, popnow=pop)
 
 def install(out):
     import hashlib, shutil, json

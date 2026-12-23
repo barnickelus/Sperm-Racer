@@ -148,14 +148,25 @@
   // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
   function sunBirdTwins(B){
     if(!B || !B.o) return;
-    const u={acwBG:{value:MAP.DECK_Y}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', castGround:'acwBG', uniforms:u});
+    const u={acwBG:{value:MAP.DECK_Y}, acwTop:{value:0}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', fdecl:'uniform float acwTop;\n', castGround:'acwBG', uniforms:u, frag:SUN_CAST_FRAG.replace('b=acwBaseY(vSW.xz);','b=acwTop>0.5 ? acwTop : acwBaseY(vSW.xz);')});
     const tw={B, m, u, parts:[]};
     B.o.updateMatrixWorld(true);
     B.o.traverse(s=>{ if(!s.isMesh || !s.geometry || !s.material || Array.isArray(s.material)) return; if(s.material.side===T.BackSide || s.name==='ink' || s.material.transparent) return;
       const c=new T.Mesh(s.geometry, m); c.matrixAutoUpdate=false; c.updateMatrixWorld=function(){}; c.frustumCulled=false; c.name='acw-bird';
       c.matrixWorld.copy(s.matrixWorld); add(c); sunCastAdd(c); tw.parts.push([s,c]); });
-    SUN.twins.push(tw);
+    birdFoot(tw); SUN.twins.push(tw);
   }
+  // under every bird, near the ground, a soft shade where it stands: at any hour, on the boards, the sand or a roof
+  let _footG=null;
+  function birdFoot(tw){
+    if(!_footG) _footG=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+    tw.fk={value:0}; const m=mat({key:'bfoot', cel:false, transparent:true, depthWrite:false, uniforms:{acwFk:tw.fk}, vdecl:'varying vec2 vFt;\n', vtx:'vFt=position.xz;', fdecl:'varying vec2 vFt; uniform float acwFk;\n',
+      frag:`{ float r=length(vFt); diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.25,1.0,r))*0.4+(1.0-smoothstep(0.05,0.6,r))*0.24)*acwFk); }`});
+    m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2;
+    const f=new T.Mesh(_footG, m); f.name='acw-bd-foot'; f.frustumCulled=false; f.visible=false; add(f); tw.foot=f; }
+  function birdFeet(){ for(const tw of SUN.twins){ const B=tw.B, r=B.r, f=tw.foot; if(!f) continue; const g=groundFor(r.x,r.z,r.y), up=Math.max(0,r.y-g-2.4), sea=groundKind(r.x,r.z)==='sea';
+    const k=(1-sm(3,60,up))*(1-0.4*W.night)*(1-0.4*SUN.kc); f.visible=k>0.02 && !sea && B.mode!=='water' && sunVisible(B.o); if(!f.visible) continue;
+    const S=(r.scale||1)*(1+up/60); tw.fk.value=k; f.position.set(r.x-7*Math.sin(r.head)*S, g+0.5, r.z-7*Math.cos(r.head)*S); f.rotation.y=r.head; f.scale.set(9.5*S,1,14*S); } }
   function sunVisible(o){ for(let p=o; p; p=p.parent){ if(!p.visible) return false; if(p===W.root || p===scene) return true; } return true; }
 
   // ---------- SHADE: how high the buildings' shade reaches over each spot ----------
@@ -220,6 +231,7 @@
   function sunTick(dt){
     camera.getWorldPosition(SUNU.acwCam.value);
     if(!SUN.built) return;
+    birdFeet();
     const d=SKYU.uSun.value, el=Math.asin(clamp(d.y,-1,1))*180/Math.PI, out=M_OUT();
     SUN.el=el;
     // how strong: full in a clear day's sun; less under cloud and in rain, none in fog, at night or indoors
@@ -239,7 +251,9 @@
     if(castOn) for(const tw of SUN.twins){ const B=tw.B, r=B.r; B.o.updateMatrixWorld(true);
       const g0=baseAt(r.x,r.z).y, kx=d.x/Math.max(d.y,0.18), kz=d.z/Math.max(d.y,0.18), hh=Math.max(0,r.y-g0), b=baseAt(r.x-kx*hh, r.z-kz*hh);
       tw.u.acwBG.value=b.k==='sand' ? -1000+b.y : b.y;
-      const fade=1-sm(250,900,r.y-b.y), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
+      // (over a roof, on the roof, if that is where the sun lays it. acwTop: the roof it is on, which the ground's own heights do not know)
+      const top=groundFor(r.x,r.z,r.y), h2=Math.max(0,r.y-top), roof=top>g0+6 && Math.abs(groundFor(r.x-kx*h2, r.z-kz*h2, r.y)-top)<2; tw.u.acwTop.value=roof ? top : 0; if(roof) tw.u.acwBG.value=top;
+      const fade=1-sm(250,900,r.y-(roof ? top : b.y)), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
       for(const [s,c] of tw.parts){ c.visible=vis && sunVisible(s); c.matrixWorld.copy(s.matrixWorld); } }
     // the shade map: start a new one when the sun has moved on; go on with one begun
     if(SUN.bad || SUN.ks<0.002 && SUN.band<0) return;

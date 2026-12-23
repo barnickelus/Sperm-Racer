@@ -376,7 +376,7 @@
       //  Who gives way to a bird walks: g_aside.js. Only where the line runs at body height; whoever is right beside the bird stays whole)
       { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0), sat=pose>5.5 || pose>1.5 && pose<2.5 ? 1.0 : 0.0; vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
         float t=clamp(dot(q-cameraPosition,ab)/L2,0.0,1.0); vec3 cq=cameraPosition+ab*t; float dd=length(q.xz-cq.xz), hq=cq.y-aPose.w;
-        acwSee=uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(mix(40.0,20.0,sat),mix(52.0,30.0,sat),hq))*smoothstep(0.04,0.22,1.0-t)*(1.0-smoothstep(8.0,17.0,dd)); }
+        acwSee=0.8*uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(mix(40.0,20.0,sat),mix(52.0,30.0,sat),hq))*smoothstep(0.04,0.22,1.0-t)*(1.0-smoothstep(8.0,17.0,dd)); }
       return pos; }
   `;
   // THE WALK, worked out from the foot up. A foot comes down on its heel, lies flat while the body passes over it, and rolls off
