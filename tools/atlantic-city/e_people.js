@@ -1045,7 +1045,7 @@
     else if(K.lv>0){ K.lv=Math.max(0, K.lv-dt/0.35); if(K.lv>0) u.set(K.id,0,0); else K.id=0; }
     if(PPL.u && PPL.u.uTalk) PPL.u.uTalk.value=K.lv; }
   // where one walks beside the beat (their place in their company), handed to the picture when it changes
-  function pplOffPut(r){ const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0);
+  function pplOffPut(r){ const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0)+(r.sd||0);
     if(r.gA){ const A=r.gA.getAttribute('aOff'); A.array[r.gi*4]=o0; A.array[r.gi*4+1]=o1; A.needsUpdate=true; }
     if(r.sA){ const A=r.sA.getAttribute('aOff'); A.array[r.si*2]=o0; A.array[r.si*2+1]=o1; A.needsUpdate=true; } }
   // a walk out and back along a line of length L (d: how far one has walked): out on one side of it, back on the other, and
@@ -1062,7 +1062,7 @@
   function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
     const tw=a ? W.t-a.dl-clamp(W.t-a.t0,0,a.t1-a.t0) : W.t;
     if(r.L>0.5){ const q=pplBeat(tw*r.sp+r.ph*r.L*2, r.L, r.hd); x=r.x+q[0]; z=r.z+q[1]; hd=q[2]; }
-    { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene)
+    { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0)+(r.sd||0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene; sd: how far they have stepped aside for somebody: g_aside)
     if(r.pose===4){ x+=Math.sin(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; z+=Math.cos(r.hd)*Math.sin(W.t*0.15+r.ph*50)*24; }
     let dy=0;
     if(a && a.id>16.5){ const dx=a.ax-x, dz=a.az-z, dl=Math.hypot(dx,dz); if(a.sp>0 && dl>0.01){ const go=Math.min(dl, a.sp*Math.max(0,W.t-a.t0)), z0=z, x0=x; x+=dx/dl*go; z+=dz/dl*go; const f=a.id%1; dy=f>0.985 ? Math.max(-12,sandY(x,z))-Math.max(-12,sandY(x0,z0)) : (f*256-64)*go/dl; }
