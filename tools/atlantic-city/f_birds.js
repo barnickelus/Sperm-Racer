@@ -14,7 +14,7 @@
     return B;
   }
   function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; B.fall=0; B.fv=0; }
-  function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()) sfxWing(0.5); }
+  function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()){ sfxWing(0.5); wayFlap(B); } }
   // the stroke the kit is drawing (its clock is the frame's, in seconds: W.last). Each beat starts a stroke from wherever the
   // wing is; asked for again before that stroke is done, beat after beat, the wing never gets back up and only trembles. So
   // a run of beats (Flap held, the take-off, the glide's rhythm, the flare, the companion's) waits for the last stroke to

@@ -62,7 +62,7 @@
     H.centsNow-=m.buy; H.sack.push(id); haulSave(); hudHaul(true); if(W.au) sfxCoin(100);
     if(n) sayAt(()=>[n.x, n.y+46, n.z], PAWN_BUY[id], 3, 'ppl', 'in:pawn');
     const B=me(), first=!H.tr.bought; H.tr.bought=(H.tr.bought|0)+1;
-    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap here. In 1927 nobody has seen one. Take it down the pipe to the Don’s fence, on the Hotel Pelican’s terrace.');
+    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap here. In 1927 nobody has seen one. Take it back there, to the Don’s fence, on the Hotel Pelican’s terrace.');
     else toast(cap1(m.name)+', in the sack', m.what);
     setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'buy'), 2.6); }, 2400);
     pawnDraw(); }
@@ -373,7 +373,7 @@
 
   // ---------- the line on the screen, when nothing else is under way ----------
   function tradeJob(){ const t=trS(), H=W.haul; if(!t || !H) return null;
-    if(NOW()) return H.sack.length ? {key:'pipe', text:'A sack of marvels · down the pipe to 1927 or 1929, to the Don’s fence', pin:[PORT.x, MAP.DECK_Y+20, PORT.z]} : null;
+    if(NOW()) return H.sack.length ? {key:'pipe', text:Y89() ? 'A sack of marvels for the Don’s fence · the pipe, then Ray’s door' : 'A sack of marvels · through Ray’s door to 1927, to the Don’s fence', pin:TODAY() && !ROAD.ray ? null : wayPin()} : null;
     const D=W.don; if(!D) return null;
     if(t.riv===2 && D.stage==='square') return {key:'skua', text:'The Don wants a word about the skuas · the Hotel Pelican’s roof', pin:[D.x, D.y+46, D.z]};
     if((t.owe|0)>0 || t.don==='war') return {key:'cold', text:(t.owe ? 'A '+money(t.owe)+' fine' : money(TRD.WAR))+' on the Don’s table makes it right', pin:[D.x, D.y+46, D.z]};

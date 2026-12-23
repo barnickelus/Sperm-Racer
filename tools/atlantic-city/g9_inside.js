@@ -587,7 +587,7 @@
       if(IN.talk && IN.talk.npc && Math.hypot(r.x-IN.talk.npc.x, r.z-IN.talk.npc.z)>320){ IN.talk=null; IN.who=null; }
       if(!IN.ph && !GATE.ph && W.t>IN.coolT) for(const X of R.exits){ const dx=r.x-X.x, dz=r.z-X.z, dy=r.y-HOVER_H-X.y; if(dx*dx+dz*dz>X.r*X.r || dy<-8 || dy>(X.h||30)) continue;
         if(X.dir!=null){ const tw=Math.sin(r.head)*Math.sin(X.dir)+Math.cos(r.head)*Math.cos(X.dir); if(tw<0.2 || (B.mode==='ground' && Math.abs(B.v)<2)) continue; }
-        IN.exit=X; if(X.era && X.era!==W.era) junctionGo(X.era); else inGo(null); break; }   // (in the Junction, a pipe to another year: g9c_junction)
+        IN.exit=X; inGo(null); break; }
       return; }
     // in the town: a door near, a word about it; walk (or fly low) in through it
     if(IN.ph || GATE.ph || W.cover || W.t<IN.coolT) return;

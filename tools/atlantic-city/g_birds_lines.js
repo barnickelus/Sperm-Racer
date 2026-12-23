@@ -196,7 +196,7 @@
 
   // 2027 and 1927: two birds from 1989 in the winter of early 2027, and in the best summer the town ever had.
   // (c.told: the bread lady has told them; c.ray: Ray has walked them to the dumpster; c.fN, c.f27, c.f29: years they have found;
-  //  c.jn: the Junction found; c.pals: how many friends they have in 1927)
+  //  c.trunk: Augie’s trunk is knocking; c.pals: how many friends they have in 1927)
   const BANTER=[
     // 2027
     {id:'thethe',  w:c=>c.now ? 1.8 : 0, L:[['t','This used to be THE place.'],['v','Now it’s a place.'],['t','That’s what I’m sayin’! They lost the “the”!']]},
@@ -244,8 +244,8 @@
     {id:'easy',    w:c=>!c.now ? 2.5 : 0, L:[['t','I found a nickel! I found ANOTHER nickel!'],['v','They just leave it lyin’ there.'],['t','I love these people!']]},
     {id:'stay',    w:c=>!c.now ? 2 : 0, L:[['t','We could stay here, Vin. Be big shots. Get hats.'],['v','Do what?'],['t','Be LIKED!'],['v','I’d need lessons.']]},
     {id:'nocas',   w:c=>!c.now ? 2 : 0, L:[['v','No casinos. Not one.'],['t','So what do people DO?'],['v','They walk. They talk. They look fine.'],['t','It’s unnatural.']]},
-    {id:'friends', w:c=>!c.now && c.pals>=2 && !c.jn ? 3 : 0, L:[['t','We know PEOPLE, Vin! We got connections!'],['v','A bank teller and a guy on the sand.'],['t','That’s how every empire starts!']]},
-    {id:'hummin',  w:c=>!c.now && c.pals>=1 && !c.jn ? 3 : 0, L:[['v','Somethin’s hummin’ under them boards.'],['t','It’s a cat.'],['v','That’s no cat. That’s plumbin’ with plans.']]},
+    {id:'friends', w:c=>!c.now && !c.y29 && c.pals>=2 && !c.f29 ? 3 : 0, L:[['t','We know PEOPLE, Vin! We got connections!'],['v','A bank teller and a guy on the sand.'],['t','That’s how every empire starts!']]},
+    {id:'hummin',  w:c=>c.trunk && !c.now && !c.y29 && !c.f29 ? 3 : 0, L:[['v','Somethin’s knockin’ on that roof.'],['t','It’s a cat.'],['v','A cat don’t knock. A cat just looks at you.']]},
     {id:'nickel',  w:c=>!c.now ? 2 : 0, L:[['v','A nickel for a hot dog.'],['t','I’m never goin’ home.'],['v','We don’t have a nickel, Tony.'],['t','I’m goin’ home.']]},
     {id:'dressed', w:c=>!c.now ? 2 : 0, L:[['t','Everybody’s dressed for a weddin’.'],['v','At the beach.'],['t','And I showed up in feathers, like an animal.']]},
     {id:'goesup',  w:c=>!c.now ? 1.5 : 0, L:[['v','They think it’s gonna go up forever.'],['t','What, the balloon?'],['v','The economy, Tony.'],['t','Oh. That’s worse.']]},
@@ -385,8 +385,6 @@
     noWife:{g:['Finch needed a wife, Vin. We gotta go back and be romantic.'], v:['Finch never had kids. We gotta go back and fix that. Carefully.']},
     art:{g:['Beautiful work, Tony. You talkin’ to me? I’m talkin’ to me.'], v:['It’s art. Nobody asked for it. That’s how you know.']},
     view:{g:['What a view! And the ocean’s nice too!'], v:['You can see all my mistakes from up here.']},
-    pipes:{g:['Vin... there’s more than one pipe.'], v:['Read the plates. Every pipe’s a different year. I need to sit down.']},
-    pipes2:{g:['Nineteen eighty-nine! That’s HOME, Vin! That one’s HOME!'], v:['Eighty-nine. Home. Where nobody noticed we left.']},
     skua:{g:['Skua! Six o’clock! Which one’s six o’clock?'], v:['Skua on our tail. Of course there is.']},
     sack:{g:['They’re lookin’ at the sack. Be cool. BE COOL.','Easy. Don’t show ’em everythin’.'], v:['Cover it up, Tony.','Everybody’s starin’ at the sack. Subtle.']} };
 
@@ -426,6 +424,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     dot7:['I wasn’t even hungry. Vin, tell her I wasn’t hungry.','Give ’em mine too. I’d only waste it. I’m good at that.'],
     dot8:['Same hat! Same coat! Thirty-eight YEARS! That’s commitment!','She looks the same in every year. I look bad in all of ’em.'],
     dot9:['HER? How’d SHE get here?','Of course she’s here. Of course she is.'],
+    dot10:['Homesick? ME? I got somethin’ in my eye. It’s the whole boardwalk.','I was homesick at home. This is just extra.'],
+    aug1:['What KINDA ham?','So far, I’m on the ham’s side.'], aug2:['How’s a ham get two YEARS old in an HOUR?','I did that once. In one summer.'],
+    aug3:['Two YEARS? We just got IN!','Two years. It felt like a minute. Most of mine do.'],
+    emi1:['A-flat? I’m ALL NATURAL, pal!','A rusty hinge. He’s got me there.'], emi2:['So PLAY it! What’s it do?','One note. I know people like that.'],
+    emi3:['Varnish, coconuts, and shrimp. Vin. VIN! That’s HOME!','Hair spray, suntan oil, and a buffet. Tony. That’s 1989.'],
+    emi4:['WIND? Vin! What do we got two of?','Wind. If only somebody around here had wings.'], emi5:['I got a GIFT, Emil! I don’t even practice!','That was him. I just moved the air around. It’s all I ever do.'],
     ray1:['How’s he know that? Vin, how’s he KNOW that?','He got all that from your hair, Tony.'],
     ray2:['Okay. He’s nuts.','He’s nuts. The last nut was right, though.'],
     ray3:['Worked a door? What door?','What door?'],

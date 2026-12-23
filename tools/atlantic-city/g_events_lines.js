@@ -206,7 +206,8 @@
       perch:[['t','Best seat in the house. Everybody can see me from here.'],['v','That’s one way to look at it.']] } };
 
   // ---------- THE ROAD: WHAT HAPPENS TO THEM, IN ORDER (g_road.js) ----------
-  // 1989, a pipe that goes one way; the winter of early 2027; Ray and his dumpster; 1927, and some friends; the other pipes.
+  // 1989, a pipe that goes one way; the winter of early 2027; Ray and his dumpster; 1927, and some friends; a trunk; 1929, and an
+  // organ pipe; and home. (…In: said on the way in, the first time)
   const ROAD_SAY={
     pipeIn:[['t','It’s dark. I’m not scared. YOU’RE scared.'],['v','I’m always scared. I just don’t advertise.']],
     pipeShut:[['t','Where’s the pipe? The pipe’s SHUT!'],['v','It says “one way.”'],['t','It says that NOW!']],
@@ -216,8 +217,22 @@
     dumpIn:[['t','I’m in a DUMPSTER, Vin. With this HAIR.'],['v','I been here before. Emotionally.']],
     pal1:[['t','We know a GUY, Vin! We know a guy in this town!'],['v','Don’t get attached.'],['t','I’m attached!']],
     pal2:[['v','That’s two people who like us.'],['t','That’s a RECORD!']],
-    pipeOff:[['t','Look! There’s a pipe here, too! ...It’s off.'],['v','It’s not ready. I know the feelin’.']],
-    pipeLit:[['t','Vin! The pipe’s LIT! It just came ON!'],['v','It was waitin’ for us to meet somebody.'],['t','That’s BEAUTIFUL.'],['v','That’s plumbin’.']] };
+    trunk0:[['t','What’s Augie keep in the BIG trunk?'],['v','It’s locked. So, his feelin’s.']],
+    trunkLit:[['v','You hear knockin’?'],['t','It’s up on the Pelican’s ROOF!'],['v','Nobody ever knocks from the inside for a good reason.']],
+    trunkIn:[['t','We’re goin’ in a SUITCASE, Vin!'],['v','It’s the closest I’ll ever get to a vacation.']],
+    trunkShut:[['t','It locked! It LOCKED behind us!'],['v','They all do. I’m startin’ to take it personal.']],
+    home1:[['t','So how do we get HOME from here?'],['v','The trunk’s shut. There’s no pipe. There’s no Ray.'],['t','So there’s another one! There’s ALWAYS another one!']],
+    home2:[['t','Who knows about the holes? Who ALWAYS knows about the holes?'],['v','The lady with the bread.'],['t','She’s gotta be here! She’s ALWAYS here!']],
+    home3:[['v','Big. Square. One note.'],['t','That’s my UNCLE.'],['v','They’re buildin’ somethin’ at that new hall, Tony. Somethin’ with pipes.']],
+    organLit:[['t','It SANG! I made it SING! Did you SEE that?'],['v','It smells like your head in there.'],['t','That’s HOME, Vin! That’s HAIR SPRAY!']],
+    organIn:[['v','After you, A-flat.'],['t','If I come out a TROMBONE, I’m suin’ somebody.']],
+    booth:[['t','MONEY! Vin! We’re in a box of flyin’ MONEY!'],['v','Read one, Tony.'],['t','“Two for one. Prime rib.”'],['v','...We’re home.']],
+    loop:[['v','So it goes around. The pipe, the dumpster, the trunk, the big whistle, and home.'],['t','It’s a SUBWAY! It’s a subway for TIME!'],['v','And it only goes the one way. Like every train I ever missed.']] };
+
+  // What Augie Gazza has to say about his big trunk (g9c_ways.js): why he never opens it; and two years later
+  const AUG_TALK={
+    trunk:[['augie','That one? I don’t open that one. I put a ham sandwich in there Tuesday.'],['me','aug1'],['augie','An hour later, it comes out. Wrapped in a newspaper. October, 1929.'],['augie','And the ham was two years old.'],['mate','aug2'],['augie','It only goes the one way. Who am I gonna sell that to? It’s all yours, fellas.']],
+    back:[['augie','There yous are! Two YEARS! I put a sandwich in there every Sunday!'],['me','aug3'],['augie','Yous missed the good part. Nobody’s buyin’ nothin’. I got a trunk full of shiny, and nobody’s got a dime.']] };
 
   // the first time through a door: the lighthouse, Lucy, the Sultana's lobby (g9_inside.js); and a pawnbroker who wants old things
   const ROOM_SAY={
@@ -244,7 +259,15 @@
     dotNow:[['dot','Don’t stand there. Keep moving, or you’ll stick.'],['me','dot8'],['dot','Six dollars a loaf! You see? You SEE?'],['do','bread'],['dot','You want out? Ask the fellow who talks about doors. Nobody else does.']],
     // 1927 and 1929
     dot27:[['dot','Nine cents a loaf! Look at it! You could cry!'],['me','dot9'],['dot','They don’t slice it yet. Nobody’s perfect.'],['do','bread'],['dot','You think you found the only hole in town?'],['dot','There’s more pipes than the one. You have to know people first. It’s that kind of a town.']],
-    dot29:[['dot','Bread’s the same price. It’s the nine cents that’s gone.'],['do','bread'],['me','dot9']],
+    dot29:[['dot','Bread’s the same price. It’s the nine cents that’s gone.'],['do','bread'],['me','dot9'],['dot','You’ve got the look. Homesick. It’s in the feathers.'],['me','dot10'],['dot','The way home’s big, and it’s square, and it’s got one note in it. That’s all I know. I only go for the bread.'],['do','clue']],
+    dot29b:[['dot','Still here? Big, and square, and one note. Listen for it.']],
+    // the man who made the big pipe (1929): Mr. Vogel, who hears everything as a note
+    emilCall:[['emil','You there! With the wings! Come here once!']],
+    emilMeet:[['emil','Ah. A gull. That is an A-flat. And the crow, he is a rusty hinge.'],['me','emi1'],['emil','You like my pipe? Thirty-two feet. Sugar pine. One note, so low you hear it in the stomach.'],['emil','It is for the new organ, in the hall. The biggest there ever was. If they still have money Friday.'],['mate','emi2'],
+      ['emil','Now? Nothing. A pipe with no wind is a box.'],['emil','But at night, she hums. By herself! And out of her comes a smell. Like varnish. And coconuts. And shrimp.'],['me','emi3'],['emil','Wind. That is all she wants. A little wind, at the mouth. But where do I get wind?'],['mate','emi4'],['do','wind']],
+    emilIdle:['Somebody pushes on that pipe, I hear it in Philadelphia.','That wave was a B. The next one, also a B.','No wind, no music. No money, no wind.'],
+    emilStill:[[['emil','Wind, my friends. She only wants wind.']],[['emil','Flap, flap! You have two each. What are they for?']]],
+    emilSang:[['emil','Three years I wait to hear her. And who plays her? A gull.'],['me','emi5'],['emil','A little flat. But she sang.']],
     // Ray in 2027
     rayCall:[['ray','Shut the door behind you! You’re letting the eighties out!']],
     rayCall2:[['ray','You two. You came out of the pipe. I saw you.']],
