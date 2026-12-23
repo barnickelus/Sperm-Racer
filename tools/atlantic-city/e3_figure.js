@@ -118,7 +118,7 @@
     const T=c.top==='bare' ? bodyT : fbOver(F,bodyT,y=>U.e*(1-fbSm(32.6,34,y))+gr,U.c), A=sl ? fbArmOver(bodyA,U.s) : bodyA, hem=sl==='long' ? 12.5 : sl ? FB_PY-sl : 'palm';
     let low=null; if(c.leg && !c.skirt){ const L=nfLegOf(F,f,c), out=[0,0,0,0], loose=c.loose==null?.5:c.loose, e=c.leg==='long' ? (c.bags?.26:.08+.16*Math.min(1,loose)) : .13+.08*Math.min(1,loose), hm=c.leg==='long' ? (c.gather?1.8:1.42) : c.leg;
       low={f,T:fbOver(F,bodyT,e),L:y=>L(y,out),top:c.waist||21.9,hem:hm,slot:2,ln:c.crease||c.bags?(f?5:4):9}; low.form=fbLowForm(F,low); }
-    const chest=fbTop(F,{f,T,A,k:U.k,y0:c.hem,slot:c.slot==null?1:c.slot,ln:c.ln,bust:c.bust,web:c.web,pec:!f && c.top==='bare',amp:F.lo?0:c.amp||0,dip:F.lo?0:c.dip||0,from:c.from,noNeck:c.noNeck,clear:low && c.top!=='bare' ? low.form.sd : null,tuck:low && c.top==='bare' ? c.waist : c.brief ? c.waist-.3 : 0,
+    const chest=fbTop(F,{f,T,A,k:U.k,pad:/jacket|coat|blaz|suit/.test(c.top),y0:c.hem,slot:c.slot==null?1:c.slot,ln:c.ln,bust:c.bust,web:c.web,pec:!f && c.top==='bare',amp:F.lo?0:c.amp||0,dip:F.lo?0:c.dip||0,from:c.from,noNeck:c.noNeck,clear:low && c.top!=='bare' ? low.form.sd : null,tuck:low && c.top==='bare' ? c.waist : c.brief ? c.waist-.3 : 0,
       sl:sl ? {hem,slot:c.slot||1,ln:c.quilt?25:8,in:sl==='long'?.1:.16} : {hem,slot:0,ln:0}, over:c.over ? {hem:FB_PY-c.over[0],opt:c.over[1],e:.05} : null});
     if(low) fbLow(F,low);
     if(c.skin){ const L=nfLegOf(F,f,{skin:true}), out=[0,0,0,0]; fbLow(F,{f,T:bodyT,L:y=>L(y,out),top:c.top==='bare'?21.0:20.4,hem:1.5,slot:0,ln:0});

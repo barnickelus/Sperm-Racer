@@ -7,6 +7,46 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
+
+Not live: on the working branch, waiting for his word.
+
+Done
+- "Hands are hard to do without making them look like sausages", "too dark of a line rendering creases like this create the look of a severed or
+  detachable finger", "the npc template still seems a bit boxy and the joints seem artificial", and drawings of his own over the game's pictures.
+  The people near the lens are new: one skin over a bent body (`e3_body.js`, `e3_figure.js`), real hands with a telephone held in them, hair in
+  locks, and then the light (`e_people.js`). His rules are written down in `CLAUDE.md`, "How people are drawn".
+- "weighting linework to indicate shadow or lightening linework to indicate lighted side can help a lot": the line near to now runs from half to
+  nearly twice its width between sun and shade (it was 0.85 to 1.25), and from warm brown to near black. One clean-edged shade to a form, deep red on
+  skin and cool on cloth; the chin's shadow is one shape on the neck; a thin warm edge when the sun is behind. The windowpane check on the men's suits is
+  gone, because it rang their arms and legs. The hem of a sitting woman is one long curve and has a line where it lies on the towel.
+- "Work out overlapping issues like her legs going through the towel": `g_rest.js` lays out each umbrella's people and towels together; hands lie on
+  laps; a woman in a dress lies with her legs out. New test: `rest-test.mjs` (none through what is under them, no two through each other, all years).
+- "Make sure you initially draw them from a centered perspective, not too high up … or too low": the figure was looked at level, from all round. That
+  showed square shoulders, like a coat on a hanger, which pictures from a bird's height had hidden: the cap of the shoulder is now one round curve
+  with a row more of points (`e3_body.js`: `dH`, `run`). And the view with a bird on the ground, which looked down from over the hats through a wide
+  lens, is now level with people's middles, further back, through a longer lens; it rises a little on the run (`f_birds.js`: `camTick`).
+- People near the lens step aside for one another (`g_aside.js`): of the people within 330 units, 10 to 14% used to be in somebody at any moment, and now 2 to 6%.
+- People have errands (`g_walks.js`): a shop, the rail, a bench, the water; ten things to do while standing; doors that open; twelve flights of steps
+  to the beach with bins by them (`d7_stairs.js`).
+- "Tony's always coming up with get rich quick schemes" (`g_scheme_lines.js`): he pitches what is in front of him, Vinny takes it apart, and a good many come back
+  later or in another year. All recorded with the free voices.
+- What is said is written in drawn frames (`g_frame.js`), not web boxes.
+
+Learned
+- A hull (the ink) that is pushed outward goes under the ground where a body lies on it, so a hem on the sand had no line. For people on the sand it is now kept just
+  above it. The first try did this for everybody and drew black shoes at the knees of people on benches, whose place is their seat and not the floor.
+- A shade edge cut sharp at each triangle's own slope shows the triangles as teeth. Take the slope over a hand's breadth on big cloth, and let the edge be a little soft there.
+- A closed ring anywhere on a limb reads as a joint: a check, a wrinkle that goes right round, an even line.
+
+Open
+- Is this the manner he meant? The town behind the people still has its older, more even line; the story's own people (Mr. Finch, Ray, the mob) have bodies of their
+  own and not the new one.
+- A rolling chair now and then goes through somebody standing in its lane.
+- For his ear: Tony's schemes. For his word: whether everybody in 1927 and 1929 gets the transatlantic accent, or only the well-to-do.
+- He sent `humanoit` again. It makes one realistic character at a time, out of photographs and with paid services, and a first load of about 83 MB; it cannot draw a crowd,
+  and not on a phone. Its idea of hair in separate locks is built here in our own way.
+
 ## 2026-12-22, seventh round: Tony's accent again
 
 "The d sounds are off and it doesnt really sound like a New Jersey accent."

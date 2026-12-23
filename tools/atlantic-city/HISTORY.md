@@ -275,6 +275,18 @@ Looked up, and what each rests on:
   said only from about its date. The tanker ran aground in Alaska on 24 March 1989; that birds were washed there by hand is general
   knowledge, not looked up. The probe passed Neptune on 25 August 1989.
 
+### Tony's schemes (`g_scheme_lines.js`; the schemes invented, a few facts looked up)
+
+The pitches and what comes of them are the game's own. No company or brand is named. What they lean on:
+- **1989:** the roll of quarters handed out on the casino buses [BRD-041, CLO-067, CEN-031, FUN-063]. Grown men did pay good money for baseball cards that
+  summer, and the market later fell in (https://slate.com/culture/2010/03/the-great-baseball-card-bubble.html,
+  https://csmonitor.com/1991/0726/26141.html). A diving horse was shown on a pier here for decades ("What the birds know").
+- **1927 and 1929:** what he "knows is coming". The Yankees won the World Series of 1927 over Pittsburgh in four straight games, 5 to 8 October
+  (https://www.baseball-almanac.com/ws/yr1927ws.shtml, https://sabr.org/gamesproj/game/october-8-1927-new-york-yankees-win-world-series-on-a-wild-pitch/); The Jazz
+  Singer opened on 6 October 1927 (https://catalog.afi.com/Film/1535-THE-JAZZ-SINGER); sliced bread was first sold in 1928, and cheap sunglasses
+  first on the Boardwalk in 1929 (looked up earlier; see "What the birds know").
+- **The winter of 2027:** that much of what Vinny laughed at in 1989 is now sold everywhere is the joke, and general knowledge.
+
 ## The winter of early 2027 (the days measured, a year early; the town mostly invented)
 
 The steward's choice, made in December 2026, so it had not happened yet. Its days are the ones before: late January and February
@@ -805,6 +817,10 @@ game's own.
   grass, slatted fence and walkways over them [STR-083, MAP-066], and mats are laid at some entries for wheels [STR-082]. The
   records do not say which stretches have them, nor the mats' colour: the game puts the dunes at the two quiet ends. The
   game's beach is narrower than the real one, so its dunes are lower and thinner too.
+
+- **Steps down to the sand (every year).** The boards met "the beach stairs", with dark pipe rails and drums for rubbish, in 1985 [STR-027], and the
+  city's rules speak of "the steps down to the beach" in the 2020s [STR-042]. A picture of about 1925 shows the squat black bin by the sea rail [STR-023].
+  **Invented:** that there were such steps in 1927 and 1929, and where each flight stands in any year (`d7_stairs.js`).
 
 ### The rolling chairs, by year (`d6_chairs.js`)
 
