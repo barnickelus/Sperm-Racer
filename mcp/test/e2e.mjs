@@ -1293,7 +1293,7 @@ await check('Perla and Felicity are themselves: the beadwork studio and the wove
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /perla=1/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
 });
 
-await check('Perla in real beads: her checker, kerb, hoops, pictures and smashables are made of them, where hers stood, all of it off the lane; the studio lights them, none of it washed out; a struck block goes to pieces and another start mends it; ?perla=0 is Perla as she stood and ?perla=1 the jewel box, the lap the same on all three', async () => {
+await check('Perla in real beads: her checker, kerb, hoops, pictures and smashables are made of them, where hers stood, all of it off the lane; the studio lights them, none of it washed out; ?perla=0 is Perla as she stood and ?perla=1 the jewel box, the lap the same on all three', async () => {
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
   const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); };
   // (started twice on each page: the first time a page builds her a few more numbers are drawn, and the smashables fall elsewhere)
