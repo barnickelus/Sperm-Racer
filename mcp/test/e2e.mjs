@@ -2519,8 +2519,10 @@ await check('Nikandros, the armourer\'s work: the same racer in better materials
   // the forge keeps time (ten units for one of heat), and the horsehair is on its springs
   { const m = json(await call('race_motion', { seconds: 8 })); assert.ok(probe(m, 'heat').travel > 8, 'his bronze heats with the beat: ' + probe(m, 'heat').travel); assert.ok(probe(m, 'crest').travel > 6, 'the crest leans and comes back: ' + probe(m, 'crest').travel); }
   json(await call('race_fx', { hit: 1 })); { const m = json(await call('race_motion', { seconds: 6 })); assert.ok(probe(m, 'heat').travel > 4, 'cold, and lit again: ' + probe(m, 'heat').travel); assert.ok(probe(m, 'neck').snaps <= 3, 'his neck eases: ' + probe(m, 'neck').snaps); }
-  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
-  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); let held = false; for (let i = 0; i < 16 && !held; i++) { json(await call('race_drive', { seconds: 0.25 })); held = await seen('spa-spear') && await seen('spa-shield'); } assert.ok(held, 'the spear and the shield');
+  // (the spear goes up for half a second, on a beat of his record: a quarter second's look can miss it, so he may win up to three times)
+  let held = false; for (let n = 0; n < 3 && !held; n++) { await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+    const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); for (let i = 0; i < 20 && !held; i++) { json(await call('race_drive', { seconds: 0.2 })); held = await seen('spa-spear') && await seen('spa-shield'); } }
+  assert.ok(held, 'the spear and the shield');
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
   // ?spartan=0, on a page of its own: the first cut, and the same race to the step
