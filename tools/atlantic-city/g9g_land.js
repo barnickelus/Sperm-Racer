@@ -1,6 +1,6 @@
   // ---------- BUYING UP THE TOWN: lots by the street, and streets by the block ----------
-  // (The steward, 2026-12-23: "the atlantic city acquiring land monopoly theme is important also. So they need to buy up properties
-  // at some point." The point is July of 1932: the bottom, when the city was selling lots for the taxes nobody could pay.)
+  // (The steward, 2026-12-23: owning the town, street by street, matters too, "so they need to buy up properties at some point".
+  // The point is July of 1932: the bottom, when the city was selling lots for the taxes nobody could pay.)
   // Eleven blocks, each under the real name of its street or place, four lots to the block. One lot is worth what a lot is worth.
   // A whole block is worth five times that to a casino in 1987, for a casino needs room: one of them paid about half a million
   // dollars a lot for the lots it had to have, when odd lots a few streets off went for a fifth of that (research ECO-…, HISTORY.md).

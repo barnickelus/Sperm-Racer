@@ -1,6 +1,6 @@
   // ---------- ATLANTIC CITY, JULY 1932: the bottom, through a broker's safe ----------
   // The steward, 2026-12-23, on moving the dates to the peaks and the busts: "I want them to play the crash on the market but the
-  // atlantic city acquiring land monopoly theme is important also. So they need to buy up properties at some point." This is that
+  // atlantic city acquiring land … theme is important also. So they need to buy up properties at some point." This is that
   // point. On 8 July 1932 the averages closed at 41.22, a ninth of what they had been at the top. The banks of the town were still
   // open, just; the city could not collect its taxes, and sold the lots that owed them (what a lot fetched is a guess: HISTORY.md).
   // It is a summer: the beach is full on a hot Sunday, because sand is free. The clothes are three years old. One shop in six on the
