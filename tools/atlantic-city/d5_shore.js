@@ -158,4 +158,4 @@
     let py=97, pz=0; for(let k=1;k<=6;k++){ const a=k/6*2.5, y=97+17*Math.sin(a), z=-(17-17*Math.cos(a)), l=Math.hypot(y-py,z-pz); P.push({g:new T.CylinderGeometry(1.4,1.4,l+0.6,6), m:bwM(0,(y+py)/2,(z+pz)/2,1,1,1,Math.atan2(z-pz,y-py),0,0), c:G1}); py=y; pz=z; }
     P.push({g:new T.CylinderGeometry(3.2,6.4,6,10), m:bwM(0,py-1,pz,1,1,1,-0.35,0,0), c:0x6c7278}); return {g:bwMerge(P), y:py-4, z:pz}; };
 
-  function buildShore5(){ buildTherm(); buildRoofBoard(); buildDunes(); buildCoach(); buildCrane(); }
+  function buildShore5(){ buildStairs(); buildTherm(); buildRoofBoard(); buildDunes(); buildCoach(); buildCrane(); }

@@ -13,32 +13,11 @@
   FIND_KINDS.push(BREAD); FIND_LOOK.bread=()=>[{g:new T.BoxGeometry(6,4.4,2.2), m:bwM(0,1.4,0,1,1,1,-1.2,0,0), c:0xf0dcb0}, {g:new T.CylinderGeometry(3.2,3.2,2.3,12,1,false,-Math.PI/2,Math.PI), m:bwM(0,2.3,-1.9,1,1,0.62,0.37,0,0), c:0xb8743a}];
 
   // ---- the figures ----
-  function makeDot(){ const COAT=0xb0763a, HAT=0x6a3a78, HAIR=0xece6dc;   // (a mustard coat to the shins, a man's muffler, a violet hat with a whole garden on it, and a bird)
-    const f=makeFolk({ top:COAT, skirt:COAT, bot:COAT, leg:0x8a6a5a, shoe:0x3a2a2a, skin:0xf0c8a8, sleeve:COAT,
-      body:[ pt(CYL(5.2,7.4,14,14), bwM(0,13.2,0, 1,1,0.86), COAT), pt(SPH(12,8), bwM(0,22,0.2, 5.4,6.4,4.4), COAT), pt(new T.TorusGeometry(2.5,1.1,7,14), bwM(0,32,0.2, 1,1,1, Math.PI/2,0,0), 0x2f8a8a), pt(BOX(2.2,8,1), bwM(1.7,27.6,3.5, 1,1,1, 0.06,0,-0.1), 0x2f8a8a),
-        pt(SPH(5,4), bwM(-0.6,24.6,4.6,0.6), 0x3a2a1c), pt(SPH(5,4), bwM(-0.6,20.6,4.8,0.6), 0x3a2a1c), pt(SPH(5,4), bwM(-0.6,16.4,5.2,0.6), 0x3a2a1c) ],
-      arm:s=>s<0 ? [ pt(CYL(1.8,1.9,1.6,8), bwM(0,-10.6,0,1), 0xf0e4cc), pt(BOX(5.4,8.4,3.6), bwM(0,-17.6,0.4, 1,1,1, 0,0.2,0), 0xc89a62), pt(CYL(1.7,1.7,7.4,9), bwM(0.7,-13.2,0.4, 1,1,1, 0.1,0,0.35), 0xd8a35a), pt(CYL(1.6,1.6,6.4,9), bwM(-1.2,-13.4,0.8, 1,1,1, -0.1,0,-0.3), 0xb8743a) ] : [ pt(CYL(1.8,1.9,1.6,8), bwM(0,-10.6,0,1), 0xf0e4cc), pt(BOX(2.2,1.4,2.2), bwM(0,-14,0.8,1), 0xf0dcb0) ],
-      head:SPECS().concat([ pt(SPH(10,7), bwM(0,3.6,-1, 4.5,3.9,4.1), HAIR), pt(SPH(7,5), bwM(-3.9,2.6,0.8, 1.7,2.2,1.9), HAIR), pt(SPH(7,5), bwM(3.9,2.6,0.8, 1.7,2.2,1.9), HAIR),
-        pt(CYL(7.2,7.6,0.9,20), bwM(0,6.4,0.2, 1,1,0.94, -0.1,0,0.05), HAT), pt(CYL(4,4.6,3.6,16), bwM(0,8.3,-0.2, 1,1,1, -0.1,0,0.05), HAT), pt(CYL(4.7,4.75,1.2,16), bwM(0,7.3,-0.1, 1,1,1, -0.1,0,0.05), 0xe8b93a),
-        pt(SPH(7,5), bwM(-3.2,8.9,3, 1.7,1.5,1.5), 0xe85a7a), pt(SPH(7,5), bwM(-0.6,9.3,3.7, 1.5,1.3,1.3), 0xf6eee0), pt(SPH(7,5), bwM(-4.8,8.4,1, 1.4,1.3,1.3), 0xf0a030), pt(BOX(3,0.4,1.4), bwM(-1.9,8.3,4.6, 1,1,1, 0.3,0.4,0.2), 0x4a8a4a),
-        pt(SPH(8,6), bwM(2.7,10.6,1.2, 1.7,1.4,2.3), 0x7a8aa0), pt(SPH(7,5), bwM(2.7,11.9,3, 1.05), 0x7a8aa0), pt(CYL(0,0.42,1.2,6), bwM(2.7,11.8,4.3, 1,1,1, Math.PI/2,0,0), 0xe8b93a), pt(BOX(1.4,0.4,2.6), bwM(2.7,10.9,-1.6, 1,1,1, 0.35,0,0), 0x5a6a80),   // (the bird on the hat is stuffed. Probably)
-        pt(SPH(5,4), bwM(-1.7,2.5,3.35, 0.95,0.7,0.35), 0xe88a88), pt(SPH(5,4), bwM(1.7,2.5,3.35, 0.95,0.7,0.35), 0xe88a88) ]) });
-    f.root.scale.setScalar(0.94); return f; }
+  const makeDot=()=>makeFolk({as:{k:'dot', c1:0xb0763a, c2:0xb0763a, c3:0x2f8a8a, hr:0xece6dc, sk:0xf0c8a8, age:3, vig:3, fem:1, skt:1, size:108, sc:.94, drive:'LR', grip:[.9,.55], who:'dot'}});
   // Ray, sixty-six: the doorman's long coat, gone from wine to brown, two of its brass buttons left; a watch cap, a grey beard,
-  // a blanket for a shawl, one good shoe; and one white glove
-  function makeRay(young){ const COAT=young ? 0x9a2038 : 0x6e4a42, GOLD=young ? 0xf0c040 : 0xa88a48, SK=0x8a5a3c, B=[];
-    B.push(pt(CYL(4.9,6.4,15,14), bwM(0,14,0, 1,1,0.8), COAT), pt(BOX(0.7,24,0.6), bwM(0.2,19.6,4.1, 1,1,1, -0.05,0,0), young ? 0x7a1428 : 0x54362f));
-    for(const [i,y] of [[0,29],[1,25.6],[2,22.2],[3,18.8]]) for(const s of [-1,1]) if(young || (s>0 ? i<2 : i===2)) B.push(pt(SPH(6,5), bwM(s*1.7,y,3.35+i*0.32, 0.55,0.55,0.4), GOLD));
-    if(young){ for(const s of [-1,1]){ B.push(pt(BOX(4.2,0.8,3.4), bwM(s*4.5,31.8,0, 1,1,1, 0,0,-s*0.22), GOLD)); for(let i=0;i<4;i++) B.push(pt(CYL(0.22,0.22,1.8,5), bwM(s*(3.4+i*0.9),30.5-i*0.2,1.8,1), GOLD)); } B.push(pt(BOX(6.6,1.1,0.6), bwM(0,32,2.2,1), GOLD), pt(CYL(5.05,5.05,1.2,14), bwM(0,19.4,0, 1,1,0.8), 0x141016)); }
-    else { B.push(pt(CYL(4.9,6.6,9,12), bwM(0,28.6,-0.2, 1,1,0.86), 0x5a6a7a), pt(CYL(6.62,6.7,1.1,12), bwM(0,24.6,-0.2, 1,1,0.86), 0xc8b8a0), pt(new T.TorusGeometry(2.3,1.1,7,14), bwM(0,32,0.1, 1,1,1, Math.PI/2,0,0), 0x8a9a5a),
-      pt(new T.TorusGeometry(3.1,0.16,5,18), bwM(0,28.4,3.4, 1,1.25,1, -0.12,0,0), 0x3a2a1c), pt(BOX(1.1,3.4,0.7), bwM(0,24.4,4.7, 1,1,1, -0.12,0,0), 0xe8b93a), pt(SPH(6,5), bwM(0,22.4,5, 0.8), 0xe8b93a)); }   // (round his neck on a bootlace: the handle of the door)
-    const f=makeFolk({ top:COAT, bot:young ? 0x2a1a24 : 0x4a4a52, leg:young ? 0x2a1a24 : 0x4a4a52, shoe:young ? 0x141016 : 0x3a2a1c, skin:SK, sleeve:COAT, body:B,
-      arm:s=>[ pt(CYL(1.75,1.75,1.3,8), bwM(0,-10.4,0,1), young ? GOLD : 0x54362f) ].concat(young || s>0 ? [ pt(SPH(8,6), bwM(0,-12.6,0, 1.75,1.95,1.75), young ? 0xfaf8f2 : 0xdcd6c8) ] : []),
-      head:young ? [ pt(SPH(10,7), bwM(0,4.5,-0.6, 3.9,3.7,3.8), 0x1c1418), pt(CYL(4.5,4.1,2.6,16), bwM(0,7.1,-0.1,1), COAT), pt(CYL(4.9,4.6,1.1,16), bwM(0,8.8,-0.1,1), COAT), pt(CYL(4.25,4.25,0.8,16), bwM(0,6.1,-0.1,1), GOLD), pt(BOX(5.4,0.5,2.4), bwM(0,5.7,4.1, 1,1,1, 0.22,0,0), 0x141016), pt(BOX(2.6,0.55,0.5), bwM(0,2.75,3.6,1), 0x1c1418) ]
-        : [ pt(SPH(10,7), bwM(0,1.5,0.9, 3.75,2.9,3.5), 0xb8b2aa), pt(SPH(8,6), bwM(0,-0.6,2, 2.3,2.1,1.8), 0xc8c2ba), pt(BOX(3.2,0.8,0.7), bwM(0,2.75,3.7,1), 0xc8c2ba), pt(BOX(1.7,0.5,0.4), bwM(-1.5,5.5,3.5, 1,1,1, 0,0,0.14), 0xb8b2aa), pt(BOX(1.7,0.5,0.4), bwM(1.5,5.5,3.5, 1,1,1, 0,0,-0.14), 0xb8b2aa),
-          pt(SPH(10,6,0,Math.PI*2,0,Math.PI/2), bwM(0,5.2,-0.2, 4.3,4,4.3), 0x2c4a6a), pt(new T.TorusGeometry(4.05,0.95,7,18), bwM(0,5.5,-0.2, 1,1,1, Math.PI/2,0,0), 0x23394f) ] });
-    if(!young){ f.legs[1].add(mobSolid([ pt(BOX(3.5,2.5,6.2), bwM(0,-17.7,1,1), 0xc8a878), pt(BOX(3.6,0.7,6.3), bwM(0,-17.2,1,1), 0xe8e4dc) ])); f.root.scale.setScalar(1.03); } else f.root.scale.setScalar(1.05);
-    return f; }
+  // a blanket for a shawl, one good shoe; and one white glove; and round his neck on a bootlace the handle of the door
+  const makeRay=young=>makeFolk({as:young ? {k:'ry', c1:0x9a2038, c2:0x2a1a24, c3:0xf0c040, hr:0x1c1418, sk:0x8a5a3c, age:0, vig:3, skt:1, size:102, sc:1.05, who:'rayb'}
+    : {k:'ray', c1:0x6e4a42, c2:0x4a4a52, c3:0x2c4a6a, hr:0xb8b2aa, sk:0x8a5a3c, age:2, vig:2, skt:1, size:99, sc:1.03, walk:1, drive:'LR', who:'ray'}});
 
   // ---- the dumpster (2027), and the ash bin (1927) ----
   function buildDump(){ DUMP.at=null; const now=TODAY(); if(!now && W.era!=='1927') return null;
@@ -100,26 +79,28 @@
   function sfxBin(k){ if(!sfxOK()) return; const t=actx.currentTime, now=TODAY(); hit(W.au.out,t,0.3,0.16*k,now ? 420 : 300,'bandpass'); note(W.au.out,'triangle',now ? 148 : 96,t,now ? 0.9 : 0.25,0.1*k,{slide:now ? 139 : 70}); if(now) note(W.au.out,'sine',311,t,1.1,0.035*k); hit(W.au.out,t+0.09,0.12,0.07*k,900,'bandpass'); }
 
   // ---- all of it, for this year ----
-  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); return L; } };
+  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, emil:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); if(Q.emil && ROAD.met.emil) L.push([Q.emil.x,Q.emil.z,'Mr. Vogel','#7a4e2c']); return L; } };
     ROAD_Q.length=0; const root=Q.root=new T.Group(); root.name='acw-road'; add(root);
     const put=(fig, x, z, hd, key, bank)=>{ const y=groundAt(x,z); fig.root.position.set(x,y,z); fig.root.rotation.y=hd; root.add(fig.root); const P={fig, x, y, z, hd, key, bank, speaking:false, called:0, idleT:8, near:false, still:0, ph:0, v:0, pin:()=>[P.x, P.y+54, P.z]}; return P; };
     Q.dot=put(makeDot(), DOTP.x, DOTP.z, Math.PI, 'road:dot', 'dot');
     if(TODAY()){ const at=ROAD.ray ? [DUMP.x+34, DUMP.z+40, 2.2] : [RAYP.x, RAYP.z, 0.3]; Q.ray=put(makeRay(false), at[0], at[1], at[2], 'road:ray', 'ray'); Q.ray.st=ROAD.ray ? 'hold' : 'stand'; Q.ray.wp=0; }
     if(Y89()){ const h=HOTELS.find(q=>q.id==='sultana'); Q.ry=put(makeRay(true), (h ? h.cx : 300)-54, h ? Math.min(18, (h.z1||-10)+40) : 14, 0.15, 'road:ry', 'rayb'); }
+    if(Y29()) Q.emil=put(makeEmil(), EMP.x, EMP.z, 0.1, 'road:emil', 'emil');
     Q.dump=buildDump(); }
 
   // ---- talking ----
-  const roadAt=who=>{ const Q=W.road; return who==='dot' ? Q.dot : who==='ray' ? Q.ray : who==='ry' ? Q.ry : null; };
+  const ROAD_WHO=['dot','ray','ry','emil'], roadAt=who=>{ const Q=W.road; return ROAD_WHO.includes(who) ? Q[who] : null; };
   function roadBread(n){ const D=W.road.dot; for(let i=0;i<(n||1);i++) mindLater(i*0.35, ()=>foodDrop(BREAD, D.x, D.y, D.z, 27, null, 'bread')); D.throwT=W.t; }
   const ROAD_DO={ bread:()=>roadBread(2), told:()=>{ if(ROAD.told) return; ROAD.told=1; roadSave(); hudJob(true); mindLater(3.6, ()=>{ if(W.on && Y89()) toast('★ There’s a tunnel under the boards','Where it hums. She gets her bread there. Six dollars a loaf.'); }); },
+    clue:()=>{ if(ROAD.clue.dot) return; ROAD.clue.dot=1; roadSave(); hudJob(true); }, wind:()=>{ if(ROAD.clue.wind) return; ROAD.clue.wind=1; roadSave(); hudJob(true); mindLater(3.4, ()=>{ if(W.on && Y29() && !ROAD.organ) toast('★ It wants wind','Get down by the mouth of the big pipe and beat your wings.'); }); },
     walk:()=>{ const R=W.road.ray; ROAD.rayMet=1; roadSave(); R.st='walk'; R.wp=0; R.said=0; hudJob(true); }, lid:()=>{ DUMP.lidT=1; DUMP.shake=1; if(W.au) sfxBin(1); }, open:()=>{ ROAD.ray=1; W.road.ray.st='hold'; roadSave(); W.sights.nray=W.t; hudJob(true); hudSights(); toast('★ Ray’s door','Someplace everybody’s happy, he says. Over the side and in.'); } };
   // o: {walk: it goes on while they move about; open: nothing waits for the end of it}
   function roadTalk(lines, o){ const Q=W.road; Q.talk=Object.assign({lines, i:-1, t:0, b:null, over:0}, o||{}); if(!(o && o.open)) birdsReset(6); }
   function roadTalkTick(dt){ const Q=W.road, K=Q.talk; if(!K) return; K.t-=dt; if(K.t>0) return; if(K.b && acSpeech.owns(K.b) && K.over<4){ K.over+=dt; return; }
-    for(;;){ K.i++; if(K.i>=K.lines.length){ Q.talk=null; for(const w of ['dot','ray','ry']){ const P=roadAt(w); if(P) P.speaking=false; } if(K.done) K.done(); return; }
+    for(;;){ K.i++; if(K.i>=K.lines.length){ Q.talk=null; for(const w of ROAD_WHO){ const P=roadAt(w); if(P) P.speaking=false; } if(K.done) K.done(); return; }
       const [who, a]=K.lines[K.i]; if(who==='do'){ ROAD_DO[a](); continue; }
       const P=roadAt(who), txt=who==='me' ? bl(a) : who==='mate' ? bm(a) : a, life=clamp(1.9+txt.length*0.05, 2.6, 6.4); K.over=0;
-      for(const w of ['dot','ray','ry']){ const q=roadAt(w); if(q) q.speaking=q===P; }
+      for(const w of ROAD_WHO){ const q=roadAt(w); if(q) q.speaking=q===P; }
       if(P) K.b=roadSay(P, txt, life); else { const B=who==='me' ? me() : mate() || me(); K.b=say(B, txt, life); B.look=[me().r.x, me().r.z, 0]; }
       K.t=life+0.1; BT.t=Math.max(BT.t, 5); return; } }
   const roadSay=(P, txt, life)=>sayAt(()=>[P.x, P.y+42, P.z], txt, life||3, 'ppl', P.key);
@@ -131,23 +112,30 @@
   function roadFolkTick(dt){ const Q=W.road; if(!Q) return; const B=me(), r=B.r, t=W.t, D=Q.dot, R=Q.ray, Y=Q.ry;
     dumpTick(dt); if(GATE.ph || IN.room){ if(Q.talk) Q.talk=null; return; } roadTalkTick(dt);
     const busy=!!(W.don && W.don.talk) || !!(W.finch && (W.finch.talk || W.finch.panel)) || !!TL.talk || TL.panel || W.cover, ground=B.mode==='ground' && !W.cover;
-    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y]) if(w) w.speaking=false; }
+    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y,Q.emil]) if(w) w.speaking=false; }
       else if(P){ if(ground){ W.camFocus=[P.x, P.y+22, P.z]; if(Math.abs(B.v)<1) r.head=wrapA(r.head+clamp(wrapA(Math.atan2(P.x-r.x, P.z-r.z)-r.head),-1,1)*2.2*dt); } } }
     { // Dottie: a crumb for somebody every few seconds
       const d=roadFig(D, dt, r), f=D.fig, a=f.arms[1], th=D.throwT!=null ? t-D.throwT : 9, near=ground && d<88, e=ERA();
       if(th>3.4+1.4*Math.sin(D.x+t*0.11)) D.throwT=t; a.rotation.x=th<0.35 ? -1.7*sm(0,0.35,th) : th<0.6 ? lerp(-1.7,-0.5,(th-0.35)/0.25) : -0.5; f.arms[0].rotation.x=-0.62; f.arms[0].rotation.z=0.1; if(D.speaking) a.rotation.x=-1.1+Math.sin(t*5.5)*0.3;
       if(near && !D.near && !Q.talk && !busy && t>D.still){ const L=ROAD_TALK, m=ROAD.met, k='dot'+e; let l=null;
         if(Y89()){ if(!ROAD.told) l=L.dotMeet; else if(ROAD.found.now && !m.dotBack){ m.dotBack=1; l=L.dotBack; } }
-        else if(!m[k]){ m[k]=1; l=TODAY() ? L.dotNow : W.era==='1927' ? L.dot27 : L.dot29; }
+        else if(!m[k] || (Y29() && !ROAD.clue.dot)){ m[k]=1; l=TODAY() ? L.dotNow : W.era==='1927' ? L.dot27 : L.dot29; } else if(Y29() && !ROAD.organ && !m.dot29b){ m.dot29b=1; l=L.dot29b; }
         if(!l && (TODAY() || Y89())){ D.sti=(D.sti||0)+1; l=L.dotStill[(D.sti-1)%L.dotStill.length]; } else if(!l) l=[['dot',FRESH.pick(L.dotIdle)],['do','bread']];
         if(l){ roadSave(); roadTalk(l, {who:'dot'}); D.still=t+20; D.near=true; } }
       if(!near && d>150) D.near=false;
       if(!Q.talk && !busy && d<520 && r.y<D.y+320 && !birdsBusy() && !acSpeech.busy){ if(Y89() && !ROAD.told && !D.called && t>5){ D.called=1; roadSay(D, ROAD_TALK.dotCall[0][1], 4); D.idleT=t+14; }
         else if(t>D.idleT && d<300){ D.idleT=t+17+12*Math.random(); roadSay(D, FRESH.pick(Y89() ? ROAD_TALK.dotIdle.concat(ROAD_TALK.dotIdle89) : ROAD_TALK.dotIdle), 3); } } }
-    if(R) rayTick(dt, r, R, ground, busy);
+    if(R) rayTick(dt, r, R, ground, busy); if(Q.emil) emilTick(dt, r, Q.emil, ground, busy);
     if(Y){ const d=roadFig(Y, dt, r), f=Y.fig, near=ground && d<88; f.arms[1].rotation.x=Y.speaking ? -1.0+Math.sin(t*4)*0.2 : -0.15; f.arms[0].rotation.x=Y.speaking ? 0 : -0.15; f.arms[1].rotation.z=Y.speaking ? 0.4 : 0;
       if(near && !Y.near && !Q.talk && !busy && t>Y.still){ const m=ROAD.met, k=ROAD.rayMet && !m.ryKnow ? 'ryKnow' : !m.ryMeet && !ROAD.rayMet ? 'ryMeet' : null; Y.near=true; Y.still=t+20; if(k){ m[k]=1; roadSave(); roadTalk(ROAD_TALK[k], {who:'ry'}); } else roadTalk([['ry', FRESH.pick(ROAD_TALK.ryIdle)]], {who:'ry'}); }
       if(!near && d>150) Y.near=false; if(!Q.talk && !busy && d<260 && t>Y.idleT && !birdsBusy() && !acSpeech.busy){ Y.idleT=t+24+16*Math.random(); roadSay(Y, FRESH.pick(ROAD_TALK.ryIdle), 2.6); } } }
+  // Mr. Vogel, by the mouth of his pipe (1929): he taps it and listens; he calls to them; he tells them what it wants; and once it has sung, he takes his cap off to them
+  function emilTick(dt, r, E, ground, busy){ const Q=W.road, t=W.t, f=E.fig, L=ROAD_TALK, m=ROAD.met, d=roadFig(E, dt, r), near=ground && d<88, tap=(t*0.21)%1;
+    f.arms[1].rotation.x=E.speaking ? -1.0+Math.sin(t*4.6)*0.3 : tap<0.16 ? -1.1-0.35*Math.abs(Math.sin(tap*59)) : -0.35; f.arms[1].rotation.z=E.speaking ? 0.2 : 0; f.arms[0].rotation.x=E.speaking ? -0.5+Math.sin(t*3.1)*0.25 : -0.2;
+    if(near && !E.near && !Q.talk && !busy && t>E.still && !(Q.find && Q.find.hush)){ E.near=true; E.still=t+16; let l=null; if(!m.emil && !ROAD.organ){ m.emil=1; l=L.emilMeet; } else if(ROAD.organ && !m.emilSang){ m.emil=1; m.emilSang=1; l=L.emilSang; } else if(!ROAD.organ){ if(!ROAD.clue.wind) l=L.emilMeet; else { E.sti=(E.sti||0)+1; l=L.emilStill[E.sti%2]; } } else l=[['emil',FRESH.pick(L.emilIdle)]];
+      roadSave(); birdsReset(5); roadTalk(l, {who:'emil'}); }
+    if(!near && d>150) E.near=false;
+    if(!Q.talk && !busy && !birdsBusy() && !acSpeech.busy && !(Q.find && Q.find.hush)){ if(!m.emil && !E.called && d<900 && t>6){ E.called=1; E.idleT=t+16; roadSay(E, L.emilCall[0][1], 3.4); } else if(d<300 && t>E.idleT){ E.idleT=t+22+14*Math.random(); roadSay(E, FRESH.pick(L.emilIdle), 3); } } }
   // Ray: he waits by a shut shop; he calls to them; he walks, and waits for them when they fall behind; he holds the lid
   function rayTick(dt, r, R, ground, busy){ const Q=W.road, t=W.t, f=R.fig, B=me(), L=ROAD_TALK; let mv=0;
     const d=roadFig(R, dt, r);
@@ -186,5 +174,5 @@
     if(Q.st==='clues'){ if(Q.n>=4 || (Q.n>=3 && Q.t>62) || Q.t>100){ Q.st='read'; } else { const fit=Q.left.filter(c=>c.see!=='any' && ROAD_SEE[c.see](r)), c=fit.length ? fit[0] : Q.t>20+18*Q.n || Q.n===0 && Q.t>14 ? Q.left.find(c=>c.see==='any') : null; if(!c){ Q.next=0.6; return; } Q.left.splice(Q.left.indexOf(c),1); Q.n++; Q.next=6.5; birdsSay(c.L); return; } }
     if(Q.st==='read'){ Q.st='told'; Q.next=0.6; birdsSay(Q.F.read, {done:()=>{ roadFind(W.era); hudJob(true); timeArrive(); haulArrive(); }}); return; }
     if(Q.st==='told'){ if(!roadFound()) roadFind(W.era); Q.st='after'; Q.next=6; Q.hush=false; return; }
-    if(Q.st==='after'){ birdsSay(FRESH_OF(Q.F.after)); W.road.find=null; BT.t=Math.max(BT.t,14); if(W.era==='now' && !ROAD.jn && !ROAD.seen.shut){ ROAD.seen.shut=1; roadSave(); birdsWhen(ROAD_SAY.pipeShut,12); } } }
+    if(Q.st==='after'){ birdsSay(FRESH_OF(Q.F.after)); W.road.find=null; BT.t=Math.max(BT.t,14); if(W.era==='now' && !ROAD.seen.shut){ ROAD.seen.shut=1; roadSave(); birdsWhen(ROAD_SAY.pipeShut,12); } } }
   const FRESH_OF=L=>L[Math.floor(Math.random()*L.length)];

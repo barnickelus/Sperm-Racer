@@ -27,10 +27,16 @@
     if(EV.pull && t-EV.pull>0.7){ if(B.mode==='air' && !B.slap) birdEvent('dive',{delay:0.2}); EV.pull=0; }
     if(EV.t>0) return; EV.t=0.22; if(evHeld() || IN.room) return;
     const wet=WX.rain>0.3; if(EV.wet!=null && wet!==EV.wet && t-EV.wx>4) birdEvent(wet ? 'wetter' : 'dryer',{delay:1.2}); if(EV.wet!==wet){ EV.wet=wet; EV.wx=t; }
+    if(TODAY()) phoneTick(B, r, t);
     const dark=W.night>0.35; if(EV.dark!=null && dark && !EV.dark) birdEvent('dusk',{delay:1}); EV.dark=dark;
     if(r.y>940 && B.mode==='air') birdEvent('high',{delay:0.4}); if(EV.still>24+8*Math.sin(t)){ EV.still=0; birdEvent('still'); } if(EV.walked>420){ EV.walked=0; birdEvent('walk'); } }
+  // the phones: one stage after another, when somebody close by has one in the hand, and the two of them are near enough to look
+  function phoneTick(B, r, t){ const n=ROAD.seen.ph|0; if(n>=PHONES.length || t<(EV.phT||9) || birdsBusy() || r.y>MAP.DECK_Y+150 || EV.q.length) return; const Q=W.road; if(Q && (Q.talk || (Q.find && (Q.find.hush || Q.find.st==='first')))) return;
+    let near=0; for(const q of attention.around(r.x,r.z)){ if(!q.phone || q.away) continue; const p=pplPos(q,_php); if(Math.hypot(_php.x-r.x,_php.z-r.z)<170) near++; } if(!near) return;
+    ROAD.seen.ph=n+1; roadSave(); EV.phT=t+(n<3 ? 26 : 45)+20*Math.random(); if(Q && Q.find) Q.find.next=Math.max(Q.find.next, 9); BT.t=Math.max(BT.t,8); EV.log.push([+t.toFixed(1),'phone'+n]); birdsSay(PHONES[n]); }
+  const _php={};
   // a year begun anew: nothing has changed yet, there is only what is
-  function eventsReset(){ EV.q=[]; EV.wet=EV.dark=null; EV.still=EV.walked=EV.stoop=0; EV.pull=0; ROAD_Q.length=0; for(const B of W.birds||[]){ B.slap=null; B.dz=0; } SLAP.near=[]; }
+  function eventsReset(){ EV.q=[]; EV.wet=EV.dark=null; EV.still=EV.walked=EV.stoop=0; EV.pull=0; EV.phT=9; ROAD_Q.length=0; for(const B of W.birds||[]){ B.slap=null; B.dz=0; } SLAP.near=[]; }
   // set down softly on a hard mark (a rail, a lamp, a post) with the Land key: worth a word now and then
   function landEvent(B, k){ if((k==='rail' || k==='lamp') && B.vy>-90) birdEvent('clean',{who:B, delay:0.5}); }
   // the other one does not always get it right either

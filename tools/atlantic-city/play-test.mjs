@@ -12,7 +12,7 @@ const server=createServer(async(q,a)=>{ const f=normalize(join(root,decodeURICom
 await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1:'+server.address().port+'/atlantic-city.html';
 async function play(year){ const bad=[], ok=(s,h)=>{ if(!h) bad.push(s); };
   const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  try{ const c=await b.newContext({viewport:{width:400,height:260},hasTouch:true}), errs=[]; if(year!=='1989') await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,jn:1,pipe27:'lit',at:'1989',found:{1989:1,now:1,1927:1,1929:1},seen:{}})); });
+  try{ const c=await b.newContext({viewport:{width:400,height:260},hasTouch:true}), errs=[]; if(year!=='1989') await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,trunk:1,organ:1,at:'1989',found:{1989:1,now:1,1927:1,1929:1},seen:{}})); });
     const p=await c.newPage(); p.setDefaultTimeout(60000);
     p.on('pageerror',e=>errs.push(e.message.slice(0,200))); p.on('console',m=>{ if(m.type()==='error' || /^acw /.test(m.text())) errs.push(m.text().slice(0,200)); });
     await p.goto(at,{waitUntil:'domcontentloaded'}); const ready=()=>p.waitForFunction(()=>window.srWorld && srWorld.built && document.getElementById('acwcover').classList.contains('ready') && !document.getElementById('acwcover').classList.contains('busy'),null,{polling:250});
