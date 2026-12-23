@@ -90,10 +90,7 @@
       {g:new T.BoxGeometry(10,0.4,5), m:bwM(7,0.4,2,1,1,1,0,0.3,0), c:0x7cae6a}, {g:new T.CylinderGeometry(1.8,1.8,0.6,10), m:bwM(-9,0.3,3,1), c:0xe8b93a}], 'pawntray');
     R.tray.position.set(0,32.4,CZ-2); R.tray.visible=false; G.add(R.tray);
     // the woman behind the counter: a cardigan, her glasses on a chain, grey hair in a bun, a jeweller's loupe in one eye
-    const pb=makeFolk({ top:0x6a2a4a, bot:0x2a2a32, shoe:0x141016, skin:0xe8b890, skirt:0x2a2a32, leg:0xe8b890,
-      body:[ pt(BOX(5.4,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0), pt(SPH(5,4), bwM(0,26,2.9,0.5), 0xe8b93a) ],
-      head:[ pt(SPH(10,7), bwM(0,5.2,-0.6, 4.0,3.4,4.0), 0xc8c8c8), pt(SPH(8,6), bwM(0,6.6,-3.6, 1.9,1.9,1.9), 0xc8c8c8),
-        pt(BOX(5.8,0.5,0.4), bwM(0,4.2,3.9,1), 0x141016), pt(CYL(1.1,1.1,0.4,10), bwM(-1.4,4.2,3.95,1,1,1,Math.PI/2,0,0), 0xbfe0f0), pt(CYL(1.0,1.2,1.8,8), bwM(1.4,4.2,4.7,1,1,1,Math.PI/2,0,0), 0x141016) ] });
+    const pb=makeFolk({as:{k:'pawn', c1:0x6a2a4a, c2:0x2a2a32, c3:0xf6eee0, hr:0xc8c8c8, sk:0xe8b890, age:3, vig:1, fem:1, skt:1, who:'pawn'}});
     pb.root.position.set(0,5,PW.NZ); pb.root.rotation.y=Math.PI; G.add(pb.root);   // (on a step behind the counter, as they are)
     F.length=0; F.push({g:new T.BoxGeometry(70,5,20), m:bwM(0,2.5,PW.NZ,1), c:0x3a2a1c}); G.add(things(F,'pawnstep'));
     R.npcs=[{ id:'pawn', fig:pb, x:R.ox, y:5, z:R.oz+PW.NZ, hd:Math.PI, r:84, lines:pawnLines }];
@@ -107,7 +104,7 @@
     // the book of offers: open while one of them stands at the counter, with nothing being said
     const n=R.npcs[0], near=Math.hypot(r.x-R.ox, r.z-(R.oz+PW.CZ))<74 && r.y-HOVER_H<40 && B.mode==='ground';
     const want=!!(n && n.done && near && !IN.talk && !IN.ph);
-    if(want!==PAWN.panel) pawnShow(want);
+    if(want!==PAWN.panel) pawnShow(want); else if(want && (PAWN.dt=(PAWN.dt||0)-dt)<0){ PAWN.dt=.5; pawnDraw(); }   // (what they carry can change while she looks on)
     const L=W.haul ? oldLots(W.haul) : []; if(R.tray) R.tray.visible=want && L.length>0;
     if(want) W.camFocus=[R.ox, 34, R.oz+PW.CZ+6];
   };
@@ -180,13 +177,13 @@
     PAWN.panel=true; pawnDraw(); el.classList.add('on'); }
   function pawnDraw(){ const el=W.hud && W.hud.querySelector('.pawn'); if(!el || !W.haul) return; const H=W.haul, P=H.pawn||{}, L=oldLots(H), tot=L.reduce((a,l)=>a+l.c,0), key=k=>isTouch?'':'<kbd>'+k+'</kbd> ';
     let h='<h3>Low Tide Pawn &amp; Coin</h3><i>What she’ll give you for it, in this year’s money</i>';
-    h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">Nothing old on the tray.</p>';
-    h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell it all · '+cash(tot) : 'Nothing to sell: bring something from 1927')+'</button>';
+    h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">You’ve nothing old on you to sell.</p><small>'+(fold().bal27>0 ? 'Your old money is in the bank, back in 1927, and nobody can bring it here for you. Next time take some out at Mr. Finch’s window and carry it: a 1927 nickel fetches $1.50 here.' : 'She buys anything from 1927 or 1929: a nickel fetches $1.50, a silver dollar $50.')+'</small>';
+    h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell her all of it · '+cash(tot) : 'Nothing to sell yet')+'</button>';
     h+='<button data-k="2">'+key(2)+'“Why’s old money worth so much?”</button>';
     if(L.some(l=>l.low)) h+='<small>She’s bought a lot of this lately: big bills and gold fetch less this week.</small>';
     if(goldFace(H) && !L.some(l=>l.gold)) h+='<small>She’s bought all the gold she can this week. Keep it for another week.</small>';
     h+=pawnStockHtml(key);   // (the odds and ends: g9e_trade)
-    h+='<small>'+(P.sold ? 'Sold here so far: '+cash(P.sold)+'. ' : '')+'In 1927 a nickel is a nickel. Over here it’s a collector’s piece.</small>';
+    h+='<small>'+(P.sold ? 'Sold here so far: '+cash(P.sold)+'. ' : '')+'You carry '+money(H.centsNow|0)+' of today’s money.</small>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function pawnAct(k){ if(!PAWN.panel) return false; if(k===1) pawnSell(); else if(k===2) pawnWhy(); else if(k>=3 && k<=6){ const id=stockToday()[k-3]; if(id) pawnBuy(id); } else return false; return true; }
   const PAWN_CSS=`

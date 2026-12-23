@@ -7,7 +7,7 @@
   // (mindPath). Checked by overlap-test.mjs, which looks at the town from above and knows nothing of this file.
   const ROOM={ C:4, g:null, nx:0, nz:0, X0:0, Z0:0, ms:0, stat:null };
   // left out: people, birds, what moves along (cars, horses, the rolling chairs), ink lines, and what can be picked up
-  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|rowboat|kerb|beachmat|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
+  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|kerb|beachmat|shopdoor|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
   const roomMark=(i,j)=>{ if(i<0||j<0||i>=ROOM.nx||j>=ROOM.nz) return; const q=j*ROOM.nx+i; ROOM.g[q>>3]|=1<<(q&7); };
   function roomAt(x,z){ const R=ROOM; if(!R.g) return false; const i=Math.floor((x-R.X0)/R.C), j=Math.floor((z-R.Z0)/R.C); if(i<0||j<0||i>=R.nx||j>=R.nz) return false; const q=j*R.nx+i; return (R.g[q>>3]>>(q&7)&1)===1; }
   // is there room for somebody of this radius here?
@@ -35,6 +35,8 @@
         if(o.isInstancedMesh){ const inst=new T.Matrix4(); for(let i=0;i<o.count;i++){ inst.fromArray(o.instanceMatrix.array,i*16); model(o.geometry, m4.multiplyMatrices(o.matrixWorld,inst)); } } else model(o.geometry,o.matrixWorld); }
       for(const c of o.children) walk(c); };
     W.root.updateMatrixWorld(true); walk(W.root); R._v=null;
+    // the story's own people (e4_cast.js: drawn like the crowd, so the models above do not hold them): the ground each one stands or sits on
+    castStand().forEach(([x,y,z,r])=>{ if(Math.abs(y-roomY(x,z))<20) for(let a=-r;a<=r;a+=C) for(let b=-r;b<=r;b+=C) if(a*a+b*b<=r*r) roomMark(Math.floor((x+a-R.X0)/C),Math.floor((z+b-R.Z0)/C)); });
     // the inside of whatever is as high as a house, off the sand (its walls are marked already: only squares with a roof all round)
     const tall=(x,z)=>hfAt(x,z)>MAP.DECK_Y+30; for(let j=0;j<R.nz;j+=3) for(let i=0;i<R.nx;i+=3){ const x=R.X0+i*C+6, z=R.Z0+j*C+6; if(z>MAP.BW_Z1 && !onPier(x,z) || !tall(x,z) || !tall(x-12,z) || !tall(x+12,z) || !tall(x,z-12) || !tall(x,z+12)) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) roomMark(i+a,j+b); }
     // what goes round: under the lowest cars of the wheel, and the whole of the carousel
@@ -48,7 +50,7 @@
     for(let i=Math.max(0,Math.floor((a-A0)/C)), e=Math.min(n-1,Math.floor((b-A0)/C));i<=e+1;i++){ let hit=i>e || sand && alongX && !!onPier(A0+i*C+2,c); for(let k=k0;k<=k1&&!hit;k++){ const q=alongX ? k*R.nx+i : i*R.nx+k; if(R.g[q>>3]>>(q&7)&1) hit=true; }
       if(!hit){ if(s==null) s=Math.max(a,A0+i*C); } else if(s!=null){ out.push([s,Math.min(b,A0+i*C)]); s=null; } } return out; }
   // somebody's new place, for the page and for the picture
-  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,r.sp,r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
+  function roomPut(r){ for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]){ if(!g) continue; const P=g.getAttribute('aPose'), M=g.getAttribute('aMove'), f=M.array[i*4+3]%1; P.array.set([r.x,r.z,r.hd,r.y],i*4); M.array.set([r.L,paceOf(r),r.ph,r.pose+f],i*4); P.needsUpdate=M.needsUpdate=true; } }
   function roomFit(){ const t0=performance.now(), keep=rnd, S=ROOM.stat={tried:0, lane:0, short:0, moved:0, stood:0, nudged:0, left:0}; rnd=bwRnd(0x900F+(+W.era||2027)); const A=MAP, moved=new Set();
     const TR=W.trams && W.trams[0], LANES={bw:[A.BW_Z0+26,A.BW_Z1-24], chair:[NOW()?70:150,NOW()?236:236]}, REACH={town:26, shore:48, pier:150};
     // those who walk: one alone, a company, or a rolling chair with its two riders and the one who pushes
@@ -79,12 +81,16 @@
         const back=rnd()<0.5; set(U, ax&&back?x+L:x, !ax&&back?z+L:z, ax ? (back?-Math.PI/2:Math.PI/2) : (back?Math.PI:0), L); done=true; S.moved++; }
       if(done || U.chair){ if(!done) S.left++; continue; }
       for(let k=0;k<160 && !done;k++){ const x=pier ? pier.x+R1(-pier.w/2+14,pier.w/2-14) : r.x+R1(-60,60)*(1+k/20), z=pier ? R1(A.BW_Z1+14,pier.z1-20) : r.z+(B?R1(-60,60):R1(-14,14)), hd=pier||B ? R1(-0.6,0.6) : r.z<0 ? Math.PI*R1(-1,1) : r.hd; if(pier && Math.floor(x/2600)!==Math.floor(r.x/2600) || roomY(x,z)!==roomY(r.x,r.z)) continue;
-        if(U.m.every(q=>roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
+        if(U.m.every(q=>roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], k<120 ? 9 : 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
       if(!done) S.left++; }
     // those who stand: a step or two to where there is room
     for(const r of PPL.rec){ if(r.L>0.5 || !r.gA || moved.has(r) || r.pose===2 || r.pose===4 || r.pose===6 || r.where==='stand' || r.where==='chair' || r.where==='ride') continue; const R=r.pose===7 ? 4 : 5; if(roomFor(r.x,r.z,R)) continue; const y=roomY(r.x,r.z); let best=null;
       for(let d=4;d<=80 && !best;d+=4) for(let k=0;k<12 && !best;k++){ const a=r.where==='rail' ? (k%2 ? 0 : Math.PI) : r.ph*6.28+k*0.5236, x=r.x+Math.cos(a)*d, z=r.z+Math.sin(a)*d; if(r.where==='rail' && k>1) break; if(Math.abs(roomY(x,z)-y)<4 && roomFor(x,z,R)) best=[x,z]; }
       if(!best){ S.left++; continue; } r.h0=[r.x,r.z,r.off[1],r.y]; if(r.where==='beach' || r.where==='surf') r.y+=roomY(best[0],best[1])-y; r.x=best[0]; r.z=best[1]; roomPut(r); moved.add(r); S.nudged++; }
+    // and two who stand do not stand in one another: one of them goes a step or two along
+    { const C=40, H=new Map(), at=(x,z)=>H.get(Math.floor(x/C)+','+Math.floor(z/C)), o={}, put=(r,x,z)=>{ const k=Math.floor(x/C)+','+Math.floor(z/C); (H.get(k)||(H.set(k,[]),H.get(k))).push([r,x,z]); }, near=(r,x,z,d)=>{ for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const q of at(x+i*C,z+j*C)||[]) if(q[0]!==r && !(r.grp && q[0].grp===r.grp) && Math.hypot(q[1]-x,q[2]-z)<d*0.5*((r.sc||1)+(q[0].sc||1))) return true; return false; };
+      const up=PPL.rec.filter(r=>!(r.L>0.5) && r.gA && r.pose!==4 && r.pose!==6 && r.where!=='stand' && r.where!=='chair' && r.where!=='ride' && r.where!=='surf'), free=r=>(r.pose===0 || r.pose===3) && !(r.grp && r.grp.m) && !r.off[0] && !r.off[1]; for(const r of up) if(!free(r)){ pplPos(r,o); put(r,o.x,o.z); }
+      for(const r of up){ if(!free(r)) continue; if(near(r,r.x,r.z,14)){ const y=roomY(r.x,r.z); let b=null; for(let d=3;d<=90 && b==null;d+=3) for(const s of [1,-1]){ const x=r.x+s*d; if(Math.abs(roomY(x,r.z)-y)<2 && roomFor(x,r.z,5) && !near(r,x,r.z,14)){ b=x; break; } } if(b!=null){ if(!r.h0) r.h0=[r.x,r.z,r.off[1],r.y]; r.x=b; if(r.where==='beach') r.y+=roomY(b,r.z)-y; roomPut(r); moved.add(r); S.apart=(S.apart||0)+1; } } put(r,r.x,r.z); } }
     // whoever is drawn by the stretch of shore: its round of sight takes in where they have gone
     const far=new Map(); for(const r of moved){ const k=Math.floor(r.h0[0]/2600), d=Math.hypot(r.x-r.h0[0],r.z-r.h0[1]); far.set(k,Math.max(far.get(k)||0,d)); }
     for(const m of PPL.meshes){ const q=/(?:ppl-\w+:|pplsh-)(-?\d+)/.exec(m.name), b=m.geometry.boundingSphere; if(q && b && far.get(+q[1])) b.radius+=far.get(+q[1])+20; }

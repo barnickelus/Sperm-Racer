@@ -6,8 +6,8 @@ import {fileURLToPath} from 'node:url';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 export const PRON=vm.runInNewContext('('+/const PRON=(\{[\s\S]*?\n?\s*\});/.exec(read('g_mind.js'))[1]+')');
 export function tables(){
-  return vm.runInNewContext('const TL={done:{}}, FRESH={pick:a=>a[0]}, me=()=>({gull:true, r:{x:0,z:0}}), mate=me;\n'+read('g_birds_lines.js')+'\n'+read('g_tour_lines.js')+'\n'+read('g_events_lines.js')+
-    '\n;({READ,SPOT,RIPOSTE,LASTWORD,BIRD_SELF,BANTER_WX,BANTER_ANY,BANTER,BANTER_29,BANTER_89,LIFE,NEWS_89,PLACES,BANTER_TRADE,BIRD_LINES,BIRD_ONE,BIRD_STORY,EVT,FIND,PIPE_SAY,ROAD_SAY,ROOM_SAY})');
+  return vm.runInNewContext('const TL={done:{}}, FRESH={pick:a=>a[0]}, me=()=>({gull:true, r:{x:0,z:0}}), mate=me;\n'+read('g_birds_lines.js')+'\n'+read('g_tour_lines.js')+'\n'+read('g_scheme_lines.js')+'\n'+read('g_events_lines.js')+
+    '\n;({READ,SPOT,RIPOSTE,LASTWORD,BIRD_SELF,BANTER_WX,BANTER_ANY,BANTER,BANTER_29,BANTER_89,LIFE,NEWS_89,PLACES,SCHEMES,BANTER_TRADE,BIRD_LINES,BIRD_ONE,BIRD_STORY,EVT,FIND,PIPE_SAY,ROAD_SAY,ROOM_SAY,PHONES})');
 }
 // a line as it is said of a man, a woman or a child (null: it cannot be said of them)
 export const fill=(s,sx)=>{ let ok=true; const P=PRON[sx]||{}; const t=s.replace(/\{(\w+)\}/g,(w,k)=>P[k]!=null?P[k]:(ok=false,w)); return ok?t:null; };
@@ -21,7 +21,7 @@ export function birdLines(){
   for(const [k,b] of [['g',G],['v',V]]){ for(const t of T.RIPOSTE[k]) add(b,t,'back'); for(const t of T.LASTWORD[k]) add(b,t,'back'); for(const w in T.BIRD_SELF) for(const t of T.BIRD_SELF[w][k]) add(b,t,'self');
     for(const w in T.BIRD_ONE) for(const t of T.BIRD_ONE[w][k]) add(b,t,'one'); }
   const talk=L=>{ for(const [w,t] of L) add(w==='t'?G:V,t,'talk'); };
-  for(const L of [T.BANTER_WX,T.BANTER_ANY,T.BANTER,T.BANTER_29,T.BANTER_89,...Object.values(T.LIFE),T.NEWS_89,T.PLACES]) for(const b of L) talk(b.L);
+  for(const L of [T.BANTER_WX,T.BANTER_ANY,T.BANTER,T.BANTER_29,T.BANTER_89,...Object.values(T.LIFE),T.NEWS_89,T.PLACES,T.SCHEMES]) for(const b of L) talk(b.L);
   for(const L of T.BANTER_TRADE) talk(L);
   for(const k in T.BIRD_LINES) for(const t of T.BIRD_LINES[k]) add(k.endsWith('G')?G:V,t,'one');
   for(const k in T.BIRD_STORY) T.BIRD_STORY[k].forEach((t,i)=>{ for(const s of [].concat(t)) add(i?V:G,s,'talk'); });
@@ -29,6 +29,7 @@ export function birdLines(){
   for(const k in T.EVT) for(const w in T.EVT[k]) for(const e of k==='sight' ? [T.EVT.sight[w]] : T.EVT[k][w]) talk(e.L||e);
   for(const y in T.FIND){ const F=T.FIND[y]; for(const L of [F.first,F.read,...F.after,...F.clues.map(c=>c.L)]) talk(L); }
   for(const k in T.ROAD_SAY) talk(T.ROAD_SAY[k]);
+  for(const L of T.PHONES) talk(L);
   for(const k in T.ROOM_SAY) talk(Object.values(T.ROOM_SAY[k]));
   for(const y in T.PIPE_SAY) for(const [k,b] of [['g',G],['v',V]]) for(const t of T.PIPE_SAY[y][k]) add(b,t,'talk');
   return [...out.values()]; }

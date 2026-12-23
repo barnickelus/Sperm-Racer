@@ -1,4 +1,4 @@
-  // ---------- ATLANTIC CITY, 1989: the casino boom, through the middle pipe in the Junction ----------
+  // ---------- ATLANTIC CITY, 1989: the casino boom, and home ----------
   // Gambling came in by a vote in 1976 and the first casino opened in 1978; by 1989 casinos stand all along the boards, and
   // the biggest yet, all onion domes and minarets, is about to open (here it is the Sultana Palace, the game's own). Land on
   // the boards is worth a fortune: speculators sit on empty lots behind a fence and a billboard promising a casino, and the
@@ -31,7 +31,7 @@
   // ---------- the sights in 1989 ----------
   const SIGHTS_89=[
     {id:'yportal', name:'The Pipe Under the Boards', test:()=>false, note:'Under the boardwalk, a light in an old pipe. The bread lady says it hums. It hums.'},
-    SIGHT_JN,
+    {id:'ybooth', name:'The Cash Storm', at:()=>W.booth, r:170, note:'A glass booth with a gale in it, outside the Marigold. Thirty seconds, grab what you can. It’s coupons.'},
     {id:'ysultana', name:'The Sultana Palace Opens', at:hotelAt('sultana',160), r:460, note:'Onion domes and minarets, the biggest casino on the boards. It opens this summer, and the whole town wants a ticket.'},
     {id:'ysearch', name:'Searchlights over the Domes', test:B=>W.night>0.6 && W.searchAt && Math.hypot(W.searchAt[0]-B.r.x, W.searchAt[2]-B.r.z)<1100 && B.r.y>260, note:'Two great beams sweep the sky over the Sultana every night of the opening.'},
     {id:'ygull', name:'The Golden Gull Casino', at:hotelAt('gull',150), r:420, note:'Tony’s hotel is a casino now: twenty-odd floors of gold mirror glass.'},

@@ -1146,10 +1146,10 @@ await check('Tessa, the city of tesserae: a tiled city, a sky and a sea of tiles
   for (const n of ['tessaCity', 'teSky', 'teSea']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Pixie: ' + n);
 });
 
-await check('Eve as the only way in: the iron gate, the sky with the tree in its moon, the serpent\'s arches and coils and her head, the pool, the tree with the fruit in it, all clear of the road; eight parts, each its own light, none washed out; the garden has light of its own; the serpent waits at the end of her coils, rises, and comes up again in the pool; there is mist between things; ?eve=2 is the garden without it, ?eve=1 the garden before she moved, ?eve=0 builds her as she stands, and none of it is on another course', async () => {
+await check('Eve as the only way in: the iron gate, the sky with the tree in its moon, the serpent\'s arches and coils and her head, the pool, the tree with the fruit in it, all clear of the road; eight parts, each its own light, none washed out; the garden has light of its own; the serpent waits at the end of her coils, rises, and comes up again in the pool; there is mist between things; she climbs through her coils, up on the left, over, down on the right, and slows as her head rises; ?eve=3 is the garden before she climbed, ?eve=2 without the mist, ?eve=1 the garden before she moved, ?eve=0 builds her as she stands, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
-  for (const n of ['eveGarden', 'evSky', 'evGate', 'evName', 'evTail', 'evEdge', 'evArbour', 'evLog', 'evArch0', 'evArch8', 'evCoils', 'evCoils4', 'evNeck', 'evHeadWay', 'evPool', 'evBank', 'evRoots', 'evDoor', 'evGold', 'evTree', 'evHollow', 'evTreeFruit', 'evHeadTree', 'evHeadWaySkin', 'evHeadWayInk', 'evMedusas', 'evMist', 'evCoil', 'evStalk', 'evMoths', 'evFlies', 'evPetals']) assert.ok((await node(n)).type, n + ' is in the garden');
+  for (const n of ['eveGarden', 'evSky', 'evGate', 'evName', 'evTail', 'evEdge', 'evArbour', 'evLog', 'evArch0', 'evArch8', 'evCoils', 'evCoils4', 'evNeck', 'evHeadWay', 'evPool', 'evBank', 'evRoots', 'evDoor', 'evGold', 'evTree', 'evHollow', 'evTreeFruit', 'evHeadTree', 'evHeadWaySkin', 'evHeadWayInk', 'evMedusas', 'evMist', 'evHeaps', 'evClimb', 'evMark', 'evCoil', 'evStalk', 'evMoths', 'evFlies', 'evPetals']) assert.ok((await node(n)).type, n + ' is in the garden');
   for (const n of ['ev_bells', 'ev_frond', 'ev_trumpet', 'ev_toad', 'ev_lily', 'ev_rose', 'ev_lotus', 'ev_fruit', 'ev_creep', 'ev_seed']) assert.ok((await node(n)).instances > 1, n + ' grows there');
   const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000 })).root, tg = (g.children || []).find(c => (c.children || []).some(k => k.name === 'road'));
   const stock = tg.children.filter(c => /Tube|Torus/.test(c.geometry || '') || c.type === 'Points' || c.type === 'Line');
@@ -1168,12 +1168,28 @@ await check('Eve as the only way in: the iron gate, the sky with the tree in its
   const wait = await her(0.678), up = await her(0.6885), over = await her(0.6955), pool = await her(0.7055);
   assert.ok(up[1] - wait[1] > 15 && over[1] - up[1] > 15, `she waits, rises, and lifts over you (${wait} | ${up} | ${over})`);
   assert.ok(pool[1] > 25 && Math.hypot(pool[0] - over[0], pool[2] - over[2]) > 300, `she comes up again in the pool (${pool})`);
+  // she climbs: a bar of her record takes her about half a turn; a mark on her goes round from the left over the top to the right, as you see it; and she slows as her head rises
+  const at = async n => (await node(n)).position, bar = 240 / 176;
+  json(await call('race_warp', { to: 0.635, you: 'back' })); json(await call('race_drive', { seconds: 0.3 })); const c0 = await at('evClimb'); json(await call('race_drive', { seconds: bar })); const c1 = await at('evClimb');
+  assert.ok(c1[0] - c0[0] > 150 && c1[0] - c0[0] < 230, `she slides about 188 in a bar (${(c1[0] - c0[0]).toFixed(0)})`);
+  json(await call('race_warp', { to: 0.64, you: 'back' })); json(await call('race_drive', { seconds: 0.1 })); let turned = 0, m0 = await at('evMark');
+  for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 0.15 })); const m1 = await at('evMark'); if (m1[2] > m0[2]) { assert.ok(m0[0] * m1[1] - m0[1] * m1[0] < 0, `up on the left, over, down on the right (${m0} | ${m1})`); turned += m1[2] - m0[2]; } m0 = m1; }
+  assert.ok(turned > 0.7 && turned < 2.6, 'a mark on her goes round the right way: ' + turned.toFixed(2));
+  json(await call('race_warp', { to: 0.683, you: 'back' })); json(await call('race_drive', { seconds: 0.5 })); const d0 = await at('evClimb'); json(await call('race_drive', { seconds: 0.5 })); const d1 = await at('evClimb');
+  assert.ok(d1[1] > 0.95 && d1[0] - d0[0] < 45, `she has arrived: slid ${(d1[0] - d0[0]).toFixed(0)} in half a second`);
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the garden');
   // ?eve=2: the garden before the mist, ?eve=1: before she moved, and ?eve=0: Eve exactly as she stood, each on a page of its own
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
+    const p3 = await b.newPage({ viewport: { width: 640, height: 400 } }); await p3.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=3`, { waitUntil: 'load', timeout: 180000 });
+    let still = null; for (let k = 0; k < 120 && !still; k++){ still = json(await call('scene_pages')).pages.find(q => /eve=3/.test(q.url)); if (!still) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(still, 'the ?eve=3 page connects');
+    json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3, page: still.page })); json(await call('race_start', { page: still.page }));
+    for (const n of ['evMist', 'evHeadWaySkin', 'evCoils4']) assert.ok((await node(n, still.page)).type, '?eve=3 keeps ' + n);
+    for (const n of ['evHeaps', 'evClimb']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: still.page })).isError, '?eve=3 is before she climbed: ' + n);
+    await p3.close();
     const p2 = await b.newPage({ viewport: { width: 640, height: 400 } }); await p2.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=2`, { waitUntil: 'load', timeout: 180000 });
     let dry = null; for (let k = 0; k < 120 && !dry; k++){ dry = json(await call('scene_pages')).pages.find(q => /eve=2/.test(q.url)); if (!dry) await new Promise(r => setTimeout(r, 1000)); }
     assert.ok(dry, 'the ?eve=2 page connects');
@@ -1399,7 +1415,7 @@ await check('Lily, the quiet hour: a soft sky, a lane of clear water over the mi
   json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
   for (const n of ['lilyQuiet', 'lqSky', 'lilyWorks', 'lySky']) assert.ok(!(await has(n)), 'none of it is on Clara: ' + n);
 });
-await check('Iris, the clay country: rock up to the road, a piped sky and its clouds, the slot\'s shafts, all off the road; seven hours of light in a lap, none washed out; the smashables, pads and ramps stand where they stood; ?iris=0 builds her as she stands, and none of it is on another course', async () => {
+await check('Iris in real clay: rock up to the road, stones and cut coils at the kerbs, a piped sky, the slot\'s shafts, all off the road; seven hours of light in a lap, none washed out, and the lens on the race; the smashables, pads and ramps stand where they stood; ?iris=1 is the country in flat steps and ?iris=0 the original, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Iris', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
   for (const n of ['irisCountry', 'irSky', 'irClouds', 'irLand_00', 'irLand_33', 'irLand_out', 'irShafts']) assert.ok((await node(n)).type, n + ' is on the course');
@@ -1413,23 +1429,26 @@ await check('Iris, the clay country: rock up to the road, a piped sky and its cl
   for (const u of [0.06, 0.24, 0.37, 0.48, 0.61, 0.77, 0.93]) {
     json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.5 }));
     const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Iris is not washed out at ${u}: ` + JSON.stringify(li));
-    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.mist === 0 && l.aer === 0, 'no veil over the colour at ' + u); seen.add(String(l.litCol)); }
+    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.mist === 0 && l.aer === 0, 'no veil over the colour at ' + u); assert.ok(l.lens > 0.001 && l.lens < 0.01 && l.lensA >= 200, 'far things are a little out of focus, near ones are not: ' + JSON.stringify([l.lens, l.lensA])); seen.add(String(l.litCol)); }
   assert.ok(seen.size >= 4, 'the light on the racers changes round the lap: ' + [...seen]);
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the clay country');
-  // ?iris=0: Iris exactly as she stands, on a page of its own
+  assert.ok((await node('irClay')).type, 'she is in real clay');
+  // ?iris=1: the country in flat steps, as it was; ?iris=0: the original; each on a page of its own
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  try {
-    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&iris=0`, { waitUntil: 'load', timeout: 180000 });
-    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /iris=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
-    assert.ok(off, 'the ?iris=0 page connects');
+  try { for (const v of [1, 0]) {
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }), at = new RegExp('iris=' + v); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&iris=${v}`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => at.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, `the ?iris=${v} page connects`);
     json(await call('race_setup', { course: 'Iris', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
-    for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?iris=0 has none of it: ' + n);
-    assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
-    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.2 && l.aer === 0.75, '?iris=0 keeps her air as it stands: ' + JSON.stringify(l));
+    assert.ok((await callRaw('scene_graph', { root: 'irClay', depth: 0, page: off.page })).isError, `?iris=${v} is not in clay`);
+    assert.equal(await laid(off.page), mine, `the smashables, the pads, the ramps and the hazards stand in the same places with ?iris=${v}`);
+    const l = json(await call('race_fx', { page: off.page })).lux.light;
+    if (v) { assert.ok((await node('irisCountry', off.page)).type, '?iris=1 is the same country'); assert.ok(l.lens === 0 && l.mist === 0, '?iris=1 has no lens: ' + JSON.stringify(l)); }
+    else { for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?iris=0 has none of it: ' + n); assert.ok(l.mist > 0.2 && l.aer === 0.75, '?iris=0 keeps her air as it stands: ' + JSON.stringify(l)); }
+    await pp.close(); for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => at.test(q.url)); k++) await new Promise(r => setTimeout(r, 500)); }
   } finally { await b.close(); }
-  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /iris=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
   json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
   for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
@@ -2013,57 +2032,46 @@ await check('Winston Irie Jr., the sound system: the tam, the locs, the speaker 
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
-await check('Chad Brody Jr., the dawn patrol: the board on his back, the flower, the shells; on a boost the board is under him and a wave stands up beside him, and both go away again; a pass gets the shaka; a hit takes the board off him and it comes home; the winner rides, a loser does not; the dragon built on his first cut keeps it; ?chad=0 races that cut, step for step', async () => {
+await check('Chad Brody Jr., light: the hair, the flower, the shells, and nothing on his back; on a boost the hair streams, the flower spins and there is no water; a pass gets the shaka; a hit throws the hair and he tosses it back; ?chad=2 has the board and the wave as they were, ?chad=0 the first cut, and all three race the same, step for step', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'chadJr');
   assert.ok(me && me.name === 'Chad Brody Jr.', 'the same racer: ' + JSON.stringify(me));
   const rivals = ['kingJr', 'chadDragonJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
   const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'chadJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
   await grid();
-  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false, by = async () => (await node('cbd-board')).position || [0, 0, 0];
-  for (const k of ['neo-tuft', 'chj-hat', 'cbd-flower', 'chj-puka', 'chj-pineapple', 'cbd-board', 'cbd-wave', 'chj-arm']) assert.equal((await node(k)).name, k, 'he has his ' + k);
-  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false, none = async (k) => !!(await callRaw('scene_graph', { root: k, depth: 0 })).isError;
+  for (const k of ['neo-tuft', 'chj-hat', 'cbd-flower', 'chj-puka', 'chj-pineapple', 'chj-arm']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  assert.ok(await none('cbd-board') && await none('cbd-wave'), 'and no board, and no wave');
+  // the same two seconds on all three cuts, for the end of the check: nothing he wears may touch the race
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
-  const at = mark(run);
-  // cruising: the board on his back (its middle above his own), no wave (a pad on the road may have had him up already)
-  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 }));
-  let slung = false; for (let i = 0; i < 40 && !slung; i++) { json(await call('race_drive', { seconds: 0.3 })); slung = !(await seen('cbd-wave')) && (await by())[1] > 1; }
-  assert.ok(slung, 'cruising: the board on his back, no wave');
-  json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.8 }));
-  const dn = await by(); let wv = await seen('cbd-wave'); if (!wv) { json(await call('race_drive', { seconds: 0.25 })); wv = await seen('cbd-wave'); } assert.ok(dn[1] < -3.5 && wv, 'a boost: the board under him, the wave up: ' + JSON.stringify(dn));
-  slung = false; for (let i = 0; i < 40 && !slung; i++) { json(await call('race_drive', { seconds: 0.3 })); slung = !(await seen('cbd-wave')) && (await by())[1] > 1; }
-  assert.ok(slung, 'and after it, back on his back');
+  const at = mark(run), move = async (s) => { const o = {}; for (const q of json(await call('race_motion', { seconds: s })).probes) o[q.probe] = q.travel; return o; };
+  // a boost: the flower spins (against the little turn it makes on every beat), the hair is thrown and streams
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); let spin = 0, hair = 0; for (let k = 0; k < 4 && (spin < 40 || hair < 3); k++) { json(await call('race_drive', { seconds: 2.5 })); json(await call('race_fx', { boost: 'item' })); const m = await move(1.2); spin = Math.max(spin, m.spin); hair = Math.max(hair, m.hair); }
+  assert.ok(spin > 40 && hair > 3, 'a boost: the flower spins, the hair streams: ' + [spin, hair]);
   // a pass: the shaka
   let shaka = false; for (let k = 0; k < 4 && !shaka; k++) {   // (again, if he was in a spin just then)
     json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 1.5 })); json(await call('race_pose', { expression: 'pass', hold: 3 })); for (let i = 0; i < 12 && !shaka; i++) { json(await call('race_drive', { seconds: 0.15 })); shaka = await seen('chj-arm'); } }
   json(await call('race_pose', {})); assert.ok(shaka, 'a pass gets the shaka');
-  // a hit: the board is off him, up in the air, and home again
-  json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); let top = -9; for (let i = 0; i < 14; i++) { json(await call('race_drive', { seconds: 0.08 })); top = Math.max(top, (await by())[1]); }
-  json(await call('race_drive', { seconds: 2.5 })); assert.ok(top > 6 && (await by())[1] < 4, 'the board off him, and home: ' + top);
+  // a hit: the hair is tossed back after it, and still nothing flies off him
+  json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); const h = await move(5); assert.ok(h.hair > 6, 'a hit, and he tosses it back: ' + h.hair); assert.ok(await none('cbd-board'), 'and no board');
   const m = json(await call('race_motion', { seconds: 3 })), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(neck.snaps <= 2, 'his neck eases: ' + neck.snaps);
-  // the winner rides his wave; a loser has neither
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
-  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 3 }));
-  let up = false; for (let i = 0; i < 8 && !up; i++) { up = await seen('cbd-wave'); if (!up) json(await call('race_drive', { seconds: 0.2 })); }   // (it changes sides as the camera goes round him)
-  assert.ok((await by())[1] < -3.5 && up && await seen('chj-arm'), 'the winner rides, a shaka up');
-  await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
-  r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
-  assert.ok((await by())[1] > 1 && !(await seen('cbd-wave')), 'a loser carries it home');
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); let up = false; for (let i = 0; i < 10 && !up; i++) { json(await call('race_drive', { seconds: 0.3 })); up = await seen('chj-arm'); } assert.ok(up, 'the winner has a shaka up');
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
-  // ?chad=0, on a page of its own: the first cut, and the same race to the step
+  // ?chad=2 and ?chad=0, each on a page of its own: the cut that was live before, and the first; and the same race to the step
   const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
-  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  try {
-    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
-    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&chad=0`, { waitUntil: 'load', timeout: 180000 });
-    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
-    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?chad=0 page connected');
-    await grid(); assert.equal((await node('chj-hat')).name, 'chj-hat', 'the first cut has its hat');
-    assert.ok((await callRaw('scene_graph', { root: 'cbd-board', depth: 0 })).isError, 'and no board');
-    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
-    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?chad=0');
-  } finally { await b.close(); }
-  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+  for (const v of ['2', '0']) { const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    try {
+      const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+      await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&chad=${v}`, { waitUntil: 'load', timeout: 180000 });
+      for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+      assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?chad=' + v + ' page connected');
+      await grid(); assert.equal((await node('chj-hat')).name, 'chj-hat', 'he has his hat, or his flower'); assert.equal(await none('cbd-board'), v === '0', v === '0' ? 'the first cut has no board' : 'the second has it');
+      assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step, with ?chad=' + v);
+      if (v === '2') { json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); let wv = false; for (let k = 0; k < 5 && !wv; k++) { json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { boost: 'item' })); json(await call('race_drive', { seconds: 0.8 })); wv = await seen('cbd-wave') && (await node('cbd-board')).position[1] < -3.5; } assert.ok(wv, 'and with ?chad=2 a boost still puts the board under him and stands the wave up'); }
+      assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?chad=' + v);
+    } finally { await b.close(); }
+    for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500)); }
 });
 
 await check('Daryl Diamond Jr., 1987: the jacket and the tape across it, the tie, the phone; a yell goes up on the tape and never over the road ahead; a hit lets the air out of his shoulders; a pass takes the call; the winner closes at a high; ?daryl=0 races the first cut, step for step', async () => {
@@ -2242,6 +2250,86 @@ await check('Sheikh Tariq Jr., the falconer: the same man and the same bird (she
     assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?sheikhJr=0');
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
+await check('Salty Jr., the tugboat stern: Salty from the front (cap, pipe, telescope, squeeze-box, both arms), the back of his old boat from behind; the screw turns, a boost boils the water and it is gone within the second, a hit rings the bell and knocks the lamp, and he puts it right; ?sailorJr=0 races the first cut, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'sailorJr');
+  assert.ok(me && me.name === 'Salty Jr.', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'sailorJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  const watch = async (seconds) => { const P = json(await call('race_motion', { seconds })).probes, o = {}; for (const q of P) o[q.probe] = q; return o; };   // (every frame of it, in one go)
+  for (const k of ['sj-cap', 'sj-pipe', 'sj-scope', 'sj-squeezebox', 'sj-arm-right', 'sj-arm-left', 'stx-stern', 'stx-brass', 'stx-foam']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run);
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 4 }));
+  const m = await watch(2); assert.ok(m.screw.travel > 8, 'the screw turns: ' + JSON.stringify(m.screw)); assert.ok(m.neck.snaps <= 2, 'his neck eases: ' + m.neck.snaps);
+  // a boost: the water boils up (again, if somebody had just knocked him spinning)
+  let b0 = null; for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 3 })); json(await call('race_fx', { boost: 'item' })); b0 = await watch(1); if (b0.water.travel > 50) break; }
+  assert.ok(b0.water.travel > 50, 'a boost: the water: ' + JSON.stringify(b0.water));
+  // and when the boost is over it falls away inside a second (frame by frame: from the moment it starts to go, a second later it has stopped going, and nearly all of it went)
+  let gone = null; for (let k = 0; k < 5 && !gone; k++) { json(await call('race_fx', { boost: 'item' })); const s = json(await call('race_motion', { seconds: 5, series: true })).probes.find(q => q.probe === 'water').speedSeries;
+    for (let i = 20; i < s.length - 62; i++) if (s[i] > 200 && s.slice(i - 10, i).every(v => v < 60)) { gone = { went: s.slice(i, i + 60).reduce((x, y) => x + y / 60, 0), left: Math.max(...s.slice(i + 58, i + 61)) / s[i] }; if (gone.went > 95 || gone.left > 0.05) gone = null; else break; } }   // (a second boost on top of the first is not a fall: look again)
+  assert.ok(gone && gone.went > 60 && gone.left < 0.05, 'the water is gone within the second: ' + JSON.stringify(gone));
+  // a hit: the bell swings, the lamp is knocked crooked and put right
+  json(await call('race_fx', { hit: 1 })); const h = await watch(9); assert.ok(h.bell.travel > 8 && h.lamp.travel > 8, 'a hit: ' + JSON.stringify([h.bell, h.lamp]));
+  assert.ok(Math.abs((await watch(0.1)).lamp.travel) < 1.5, 'and the lamp is still again');
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); const w = await watch(3); assert.ok(w.screw.travel > 8, 'the winner\'s screw: ' + JSON.stringify(w.screw));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?sailorJr=0, on a page of its own: the first cut, and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&sailorJr=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?sailorJr=0 page connected');
+    await grid(); assert.equal((await node('sj-collar')).name, 'sj-collar', 'the first cut has its collar');
+    assert.ok((await callRaw('scene_graph', { root: 'stx-stern', depth: 0 })).isError, 'and no boat');
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?sailorJr=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
+await check('Director Park Jr., light: the suit, the glasses, the hair, and nothing on his back; he seats his glasses for whoever he passes, a hit has him comb his parting, the winner flicks his card; ?parkExecJr=2 has the checklist as it was and its list is this race, ?parkExecJr=0 is the first cut, and all three race the same, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'parkExecJr');
+  assert.ok(me && me.name === 'Director Park Jr.', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'parkExecJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false, none = async (k) => !!(await callRaw('scene_graph', { root: k, depth: 0 })).isError;
+  for (const k of ['pxj-hair', 'pxj-glasses', 'pxj-tie', 'pxj-badge', 'pxj-arm', 'pxj-card']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  for (const k of ['pkx-board', 'pkx-page', 'pkx-arm-left', 'pkx-clipboard']) assert.ok(await none(k), 'and no ' + k);
+  // the same two seconds on all three cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run);
+  // a hit: his hair is knocked about, and his hand comes out to put it right
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 3 })); json(await call('race_fx', { hit: 1 })); let comb = false; for (let i = 0; i < 30 && !comb; i++) { json(await call('race_drive', { seconds: 0.25 })); comb = await seen('pxj-arm'); } assert.ok(comb, 'after a hit he puts himself right');
+  const m = json(await call('race_motion', { seconds: 3 })), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(neck.snaps <= 4, 'his neck eases: ' + neck.snaps);
+  // a win: the card, flicked to the camera on the downbeat of every other bar
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); let card = false; for (let i = 0; i < 40 && !card; i++) { json(await call('race_drive', { seconds: 0.2 })); card = await seen('pxj-card'); } assert.ok(card, 'and flicks his card');
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?parkExecJr=2 and ?parkExecJr=0, each on a page of its own: the cut that was live before, and the first; and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  for (const v of ['2', '0']) { const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    try {
+      const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+      await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&parkExecJr=${v}`, { waitUntil: 'load', timeout: 180000 });
+      for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+      assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?parkExecJr=' + v + ' page connected');
+      await grid(); assert.equal((await node('pxj-glasses')).name, 'pxj-glasses', 'he has his glasses'); assert.equal(await none('pkx-board'), v === '0', v === '0' ? 'the first cut has no clipboard' : 'the second has it');
+      assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step, with ?parkExecJr=' + v);
+      if (v === '2') { const list = async () => json(await call('scene_graph', { root: 'pkx-ledger', depth: 1 })).root.children[0].name; assert.equal((await list()).split('|').length, 5, 'five names on it: ' + await list()); json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); let l = ''; for (let k = 0; k < 14 && !/=1/.test(l); k++) { json(await call('race_drive', { seconds: 1 })); l = await list(); } assert.match(l, /=1/, 'and with ?parkExecJr=2 he still ticks them off: ' + l); }
+      assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?parkExecJr=' + v);
+    } finally { await b.close(); }
+    for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500)); }
 });
 
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {

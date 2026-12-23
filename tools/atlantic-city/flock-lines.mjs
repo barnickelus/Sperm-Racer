@@ -18,6 +18,7 @@ export function flockLines(){ const T=flockTables(), out=new Map(), add=(bank,te
   for(const m of src.matchAll(/\['(don|nicky|sal|augie|skua)',\s*(?:'((?:[^'\\]|\\.)*)'|(?:PICK|anyOf)\(\[(.*?)\]\)|[^\]]*?\?\s*'((?:[^'\\]|\\.)*)'\s*:\s*'((?:[^'\\]|\\.)*)')/g)) for(const t of [m[2],...(m[3]?all(m[3]):[]),m[4],m[5]]) if(t) add(WHO[m[1]],t,'story');
   for(const m of src.matchAll(/sayAt\((?:mobAt\.(\w+)|at|\(\)=>[^;]*?),\s*(.*?),\s*[\d.]+,\s*'bird',\s*'([\w:]+)'\)/g)){ const w=({'mob:don':'don','mob:nicky':'nicky','mob:sal':'sal','mob:augie':'augie','mob:skua':'skuaboss',skua:'skuaboss',crew:'crew'})[m[3]]; if(w) for(const t of all(m[2])) if(t.length>3 && /[A-Z]/.test(t[0])) add(w,t,'call'); }
   for(const m of src.matchAll(/coopSayAt\(anyOf\(\[(.*?)\]\)/g)) for(const t of all(m[1])) add('crew',t,'call');
+  { const T=vm.runInNewContext(read('g_events_lines.js')+'\n;AUG_TALK'); for(const k in T) for(const [w,t] of T[k]) if(w==='augie') add('augie',t,'story'); }   // (his big trunk: g9c_ways)
   const cast=JSON.parse(readFileSync(new URL('../../ac-voices/cast-v2.json',import.meta.url))); for(const b of FAMILY) for(const t in cast[b]||{}) add(b,t,'story');
   return [...out.values()]; }
 if(process.argv[1]===fileURLToPath(import.meta.url)){ const L=flockLines(); console.log(JSON.stringify(L)); const n={}; for(const l of L) n[l.bank]=(n[l.bank]||0)+1; console.error(L.length+' takes', n); }

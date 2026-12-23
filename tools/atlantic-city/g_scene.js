@@ -125,7 +125,8 @@
   function scThread(sp, c, pick){ if(sp.length<2) return null; const G=c.G, a=pick(sp), b=pick(sp.filter(r=>r!==a)), ok=[]; let sum=0; const mb=mindOf(b);
     for(const T of SC_TH){ if(G.said.includes(T.o.s)) continue; let w=scFit(T.o, c, a, b); if(!w) continue; const R=T.r.filter(L=>L.e.includes(mb.e) && (!L.sex || (L.sex==='f')===mb.fem)); if(!R.length) continue;
       w*=FRESH.weight(T.o.s); ok.push([T,R,w]); sum+=w; }
-    if(!ok.length) return null; let v=Math.random()*sum, k=ok[ok.length-1]; for(const x of ok){ v-=x[2]; if(v<=0){ k=x; break; } }
+    // (when every conversation that fits has been heard within the last five hundred lines or so, none of them: they talk of something else)
+    if(!ok.length || ok.every(x=>FRESH.weight(x[0].o.s)<0.02)) return null; let v=Math.random()*sum, k=ok[ok.length-1]; for(const x of ok){ v-=x[2]; if(v<=0){ k=x; break; } }
     const T=k[0], R=scLine(k[1], Object.assign({}, c), b, a); if(!R) return null; const out=[[a,T.o,b],[b,R,a]], fam=Object.keys(SC_FAM).find(f=>SC_FAM[f].includes(mb.e)), own=T.l.filter(L=>L.to===fam), ends=own.length && Math.random()<0.7 ? own : T.l.filter(L=>!L.to);
     const E=Math.random()<0.86 && scLine(ends, c, a, b); if(E) out.push([a,E,b]); return out; }
 
@@ -272,7 +273,7 @@
   // (until: the moment a stop they are all making together ends; a gesture made within it ends with it, so nobody walks on alone.
   //  One who is sitting only half turns: a shrug or a look.)
   function scAct(q, name, dur, ax, az, toBird, until){ if(q.pose===2 || q.pose===7) name=name==='shrug' ? 'shrug' : 'stare';
-    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6) return false;
+    const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6 || q.wk && !walkHold(q)) return false;
     if(q.act && W.t<q.act.t1 && !q.act.scene) return false;
     const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0, t1=until!=null ? until : now+dur; if(t1<=now+0.05) return false;
     q.act={id:A.id, t0:now, t1, dl, ax, az, sp:toBird ? 0 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
@@ -291,7 +292,7 @@
   function scMove(dt){ const S=SCN;
     for(let i=S.move.length-1;i>=0;i--){ const G=S.move[i], d=G.want-G.wide, step=Math.sign(d)*Math.min(Math.abs(d), dt*0.28); G.wide+=step;
       for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || (G.still && G.where!=='rail')) continue;
-        r.dv=G.still ? [0, 9*(G.wide-1)] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
+        r.dv=G.still ? [0, r.pose===0 ? 9*(G.wide-1) : 0] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
       if(Math.abs(G.want-G.wide)<1e-3){ G.wide=G.want; G.moving=false; S.move.splice(i,1); } } }
 
   // ---- saying it ----

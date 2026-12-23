@@ -146,4 +146,4 @@
     const V=new T.Mesh(new T.PlaneGeometry(2,2), new T.ShaderMaterial({transparent:true, depthTest:false, depthWrite:false, fog:false, blending:T.MultiplyBlending, uniforms:{uMul:{value:new T.Vector3(1,1,1)}},
       vertexShader:`void main(){ gl_Position=vec4(position.xy, 0.0, 1.0); }`, fragmentShader:`uniform vec3 uMul; void main(){ gl_FragColor=vec4(uMul, 1.0); }`}));
     V.frustumCulled=false; V.visible=false; V.renderOrder=10; WX.veil=add(V); }
-  const M_OUT=()=>!IN.room && !IN.ph && GATE.ph!=='count' && GATE.ph!=='jin';   // (out of doors, and not between the years: while they crawl in or out the weather is there already)
+  const M_OUT=()=>!IN.room && !IN.ph && GATE.ph!=='count';   // (out of doors, and not between the years: while they crawl in or out the weather is there already)

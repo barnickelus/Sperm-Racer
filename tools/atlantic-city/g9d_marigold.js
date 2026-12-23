@@ -113,15 +113,14 @@
     if(!y29){ figs.push(folkAt(folk(31,false,{woman:true}), 180, 2, 90, -Math.PI/2, 'sit', 14), folkAt(folk(32,false,{woman:false}), 180, 2, 150, -Math.PI/2, 'sit', 14),
         folkAt(folk(33,false,{woman:true}), 40, 2, 60, Math.PI, 'sit', 14), folkAt(folk(34,false,{woman:false}), 200, 2, 188, -Math.PI/2, 'sit', 14), folkAt(folk(35,false,{woman:true}), 200, 2, 212, -Math.PI/2, 'sit', 14),
         folkAt(folk(36,false,{woman:true}), -40, LY, 502, Math.PI), folkAt(folk(37,false,{woman:false}), -24, LY, 502, Math.PI), folkAt(folk(38,false,{woman:false}), 60, 0, 120, 0.4));
-      figs.push(folkAt(makeFolk({ top:0xc8203a, bot:0x141016, shoe:0x141016, skin:0x8a5a3e, body:[ pt(SPH(5,4), bwM(-1.4,28,3.1,0.4), 0xe6a83a), pt(SPH(5,4), bwM(1.4,28,3.1,0.4), 0xe6a83a) ],
-        head:[ pt(CYL(2.6,2.6,2.6,12), bwM(0.8,7.8,0.4,1,1,1,0,0,-0.2), 0xc8203a), pt(CYL(2.7,2.7,0.5,12), bwM(0.9,9.1,0.4,1,1,1,0,0,-0.2), 0xe6a83a) ] }), -70, 0, 44, 0.6));
+      figs.push(folkAt(makeFolk({as:{k:'bell', c1:0xc8203a, c2:0x1a161e, c3:0xe6a83a, hr:0x141016, sk:0x8a5a3e, age:0, vig:3, size:94}}), -70, 0, 44, 0.6));
       F.push({g:new T.BoxGeometry(30,4,18), m:bwM(-46,10,52,1), c:0xc89030}, {g:new T.BoxGeometry(24,18,15), m:bwM(-46,21,52,1), c:0x6a4a2a}); rs(R, ibox(-46,52,15,9,0,30)); }
     else { figs.push(folkAt(folk(41,false,{woman:false, top:0x3a3440}), 180, 2, 150, -Math.PI/2, 'play', 14), folkAt(folk(42,false,{woman:true, top:0x4a3a4a}), 40, 2, 60, Math.PI, 'sit', 14));
       F.push({g:new T.BoxGeometry(20,14,0.6), m:bwM(166,36,150,1,1,1,0,Math.PI/2,0), c:0xf0ece0});
       F.push({g:new T.BoxGeometry(24,18,15), m:bwM(-150,9,40,1), c:0x6a4a2a}, {g:new T.BoxGeometry(22,14,13), m:bwM(-150,25,40,1), c:0x4a3a2a}); rs(R, ibox(-150,40,13,9,0,32)); }
-    G.add(things(F,'mgfurn')); if(figs.length) G.add(inBake(figs,'mgfolk'));
+    G.add(things(F,'mgfurn')); if(figs.length) castCrowd(G,figs);
     // the desk clerk: a dark coat, a wing collar, a centre parting
-    const cl=makeFolk({ top:0x2a2a34, bot:0x3a3440, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0), pt(BOX(1.8,1,0.7), bwM(0,31,2.9,1), 0x2c3a6b) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018) ] });
+    const cl=makeFolk({as:{k:'suit', c1:0x2a2a34, c2:0x3a3440, c3:0x2c3a6b, hr:0x2e2018, sk:0xf0c8a8, style:2, age:1, vig:1, who:'clerk'}});
     const cx=-207, cz=190, chd=Math.PI/2; cl.root.position.set(cx,0,cz); cl.root.rotation.y=chd; G.add(cl.root);
     R.npcs=[{ id:'clerk', fig:cl, x:cx+R.ox, y:0, z:cz+R.oz, hd:chd, r:110, lines:()=>y29 ? [
         ['npc','Welcome to the Marigold. ...Oh. Birds.'],['npc','Half the rooms are empty since Thursday. The gentlemen are checking out early.'],

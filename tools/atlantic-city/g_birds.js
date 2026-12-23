@@ -7,7 +7,7 @@
   // (g_tour_lines.js). A gold mark hangs over whoever, or whatever, is being talked about, and the bird who speaks
   // turns to look. All the words are written by hand (g_birds_lines.js) and recorded, one voice each; nothing is said twice
   // until everything that fits has been said (g_fresh.js).
-  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0}, mark:null, log:[], end:0, life:-99, place:-99, look:0, been:new Set() };
+  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, look:0, been:new Set() };
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   const birdBank=B=>B.gull ? 'tony' : 'vinny';
   const birdsBusy=()=>!!(BT.play || CHAT.play);
@@ -91,6 +91,17 @@
       else { at=placeAt(p); if(!at) continue; d=Math.hypot(at[0]-r.x, at[2]-r.z); if(d>(p.r||760) || d<60) continue; _bv.set(at[0],at[1],at[2]).project(camera); if(_bv.z>=1 || Math.abs(_bv.x)>0.8 || Math.abs(_bv.y)>0.86) continue; }
       const w=(p.here ? 0.5 : 1)*(FRESH.age(p.L[0][1])===Infinity ? 1 : 0.1); L.push([p,at,w]); sum+=w; }
     if(!L.length) return null; let v=Math.random()*sum; for(const x of L){ v-=x[2]; if(v<=0) return x; } return L[L.length-1]; }
+  // one of Tony's schemes (g_scheme_lines.js): for this year, this place and what somebody near is doing; how an old one went comes
+  // before a new one. Only in a year they have worked out: he cannot tell anybody he said it in 1989 before he knows it is not
+  const SCHEME_BY={}; for(const s of SCHEMES) SCHEME_BY[s.id]=s;
+  function schemePick(){ const e=ERA(), c=banterCtx(), r=me().r, L=[]; if(e==='nw' ? !c.fN : e==='27' ? !c.f27 : e==='29' ? !c.f29 : false) return null;
+    const on=r.z<-60 ? 'town' : r.z<MAP.BW_Z1 || onPier(r.x,r.z) ? 'boards' : r.z<shoreZ(r.x) ? 'sand' : 'sea', end=s=>FRESH.age(s.L[s.L.length-1][1]); let near=null, sum=0;
+    const sees=()=>near || (near=attention.around(r.x,r.z).filter(q=>!q.away && !q.pl && Math.abs(q.x-r.x)<(q.L||0)+320 && Math.abs(q.z-r.z)<320 && birdInView(q)).slice(0,30).map(q=>[q, birdSees(q, mindOf(q))]));
+    for(const s of SCHEMES){ if(s.y && !s.y.split(' ').includes(e) || s.on && !s.on.split(' ').includes(on) || s.w && !s.w(c)) continue; const a=end(s); if(a<500) continue;
+      if(s.after){ const b=end(SCHEME_BY[s.after]); if(!(b>(s.y.includes(SCHEME_BY[s.after].y) ? 60 : 4) && b<Infinity)) continue; }
+      let q=null; if(s.see){ const x=sees().find(x=>s.see.split(' ').every(t=>x[1].has(t))); if(!x) continue; q=x[0]; }
+      const w=(s.after ? 3 : s.see ? 2 : s.on ? 1.5 : 1)*(a===Infinity ? 1 : 0.06); L.push([s,q,w]); sum+=w; }
+    if(!L.length) return null; let v=Math.random()*sum; for(const x of L){ v-=x[2]; if(v<=0) return x; } return L[L.length-1]; }
   // (when each chapter has been told, it goes back among the rest)
   function banterPick(){ const c=banterCtx(), L=[...BANTER_ANY, ...(c.y89 ? [...BANTER_89, ...NEWS_89.filter(newsOn).map(b=>b.w ? b : Object.assign(b,{w:()=>2.2})), ...LIFE_ALL.filter(heardAll)] : Y29() ? BANTER_29 : BANTER)];
     return birdPick(L, b=>b.once && TL.done[b.id] ? 0 : b.w(c)*(BANTER_ANY.includes(b) ? 0.8 : 1)); }
@@ -109,6 +120,7 @@
     BT.t-=dt; if(BT.t>0) return;
     // (they let whoever is speaking finish, up to a point)
     if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();
+    if(W.t-BT.scheme>40 && !roadGuess() && Math.random()<0.6){ const x=schemePick(); if(x){ BT.scheme=W.t; BT.n.scheme++; birdsSay(x[0].L, x[1] ? {q:x[1]} : null); return; } }
     if(Y89() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
     const q=Math.random()<(Y89() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }

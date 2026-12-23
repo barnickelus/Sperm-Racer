@@ -120,7 +120,8 @@
     horseTop:['Here she goes!','Oh, I can’t look!','Hold on tight, girl!'], horseDive:['Ooooh!','Look out below!'], horseAfter:['Bravo! Bravo!','She did it!','What a show!'] };
   const BUB={ pool:[], N:7 };
   function bubInit(){
-    for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
+    for(let i=0;i<BUB.N;i++){ const cv=document.createElement('canvas'); cv.width=FRAME.W*FRAME.S; cv.height=FRAME.H*FRAME.S;   // (its frame: g_frame.js)
+      const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding;
       const sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); sp.visible=false; sp.renderOrder=20; add(sp);
       // its twin draws no colour: it only marks the bubble's shape as close to the lens, so the fog, the rain's haze and the
       // heat shimmer (which the kit lays over the picture by distance) leave the words clear to read
@@ -128,17 +129,6 @@
       dm.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_Position.z=-0.999*gl_Position.w;'); };
       const dp=new T.Sprite(dm); dp.renderOrder=19; sp.add(dp);
       BUB.pool.push({sp, dp, cv, t, life:0, who:null}); }
-  }
-  function bubDraw(b, text, tone){
-    const g=b.cv.getContext('2d'), W2=512, H=200; g.clearRect(0,0,W2,H);
-    const mut=tone==='mut', long=String(text).length>66, fs=(mut ? 31 : 34)-(long ? 6 : 0), row=long ? 33 : 40; g.font=(mut ? 'italic 400 ' : 'italic 600 ')+fs+'px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), lines=[]; let cur='';
-    for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>(long ? 446 : 420) && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur);
-    const lw=Math.min(500, Math.max(...lines.map(l=>g.measureText(l).width))+48), lh=lines.length*row+30, x0=(W2-lw)/2, y0=Math.max(4,150-lh);
-    g.fillStyle=tone==='bird' ? '#fff4d8' : mut ? '#e6e0d4' : '#fbf4e4'; g.strokeStyle=mut ? '#6a6468' : '#141016'; g.lineWidth=mut ? 3.5 : 5; g.lineJoin='round';
-    g.beginPath(); const r=26; g.moveTo(x0+r,y0); g.arcTo(x0+lw,y0,x0+lw,y0+lh,r); g.arcTo(x0+lw,y0+lh,x0,y0+lh,r); g.lineTo(W2/2+18,y0+lh); g.lineTo(W2/2-6,y0+lh+34); g.lineTo(W2/2-8,y0+lh);
-    g.arcTo(x0,y0+lh,x0,y0,r); g.arcTo(x0,y0,x0+lw,y0,r); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle=tone==='bird' ? '#a3301f' : mut ? '#4a4448' : '#141016'; g.textAlign='center'; g.textBaseline='middle';
-    lines.forEach((l,i)=>g.fillText(l, W2/2, y0+(long ? 32 : 35)+i*row)); b.t.needsUpdate=true;
   }
   function sayAt(pos, text, life, tone, key, person, reaction){
     if(!BUB.pool.length) return; FRESH.said(text); let b=BUB.pool.find(q=>q.key===key && q.life>0) || BUB.pool.find(q=>q.life<=0);
@@ -159,12 +149,18 @@
   function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
   const _pp={};
   function bubTick(dt){
+    // (on a small screen the frames are larger, so that the words can be read; and where two would lie over each other, the later
+    //  one stands above the earlier)
+    const small=clamp(700/Math.max(300,window.innerHeight),1,1.75), put=[];
     for(const b of BUB.pool){ if(b.life<=0){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
-      _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12,9,140), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
-      b.sp.position.set(p[0], p[1]+s*0.18, p[2]); b.sp.scale.set(s*2.56*pop, s*pop, 1);
+      _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12*small,9,150), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
+      b.sp.position.set(p[0], p[1]+s*0.21, p[2]); b.sp.scale.set(s*2.82*pop, s*1.11*pop, 1);
       // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
       _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
-      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top; }
+      b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top;
+      _cL.copy(b.sp.position).project(camera); if(_cL.z<1 && top>0){ const hh=s*0.36/(d*Math.tan(camera.fov*Math.PI/360)), hw=s*1.1/(d*Math.tan(camera.fov*Math.PI/360)*camera.aspect); let up=0;
+        for(let k=0;k<3;k++) for(const q of put) if(Math.abs(q[0]-_cL.x)<(q[2]+hw)*q[4] && Math.abs(q[1]-(_cL.y+up))<q[3]+hh) up=q[1]+q[3]+hh-_cL.y+.01;
+        b.up=(b.up||0)+(Math.min(up,.6)-(b.up||0))*Math.min(1,dt*9); b.sp.position.y+=b.up*d*Math.tan(camera.fov*Math.PI/360); put.push([_cL.x,_cL.y+Math.min(up,.6),hw,hh,.85]); } }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
     // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.

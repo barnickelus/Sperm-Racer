@@ -130,7 +130,7 @@
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
-      c*=0.94+0.06*step(0.86,bwH(floor(p*0.8)));                                                       // grain
+      c*=0.955+0.05*bwN(p*0.11);                                                                       // (the sheet's own tone: paper, not tiles)
       `+NEAR_SAND+`
       float sh=clamp(${P},0.0,1.0); c=mix(c, c*vec3(0.55,0.5,0.7), sh*0.85);                         // (under the piers)
       c=mix(c, c*vec3(0.62,0.58,0.74), (1.0-smoothstep(${(MAP.BW_Z1-2).toFixed(1)}, ${(MAP.BW_Z1+30).toFixed(1)}, p.y)));   // (under the boards' edge)
@@ -143,7 +143,7 @@
     const x0=MAP.X0+400, x1=MAP.INLET_X, z0=MAP.BAY_Z-120, z1=MAP.BW_Z0+2;
     const g=new T.BoxGeometry(x1-x0, 40, z1-z0, 1,1,1); g.translate((x0+x1)/2, MAP.TOWN_Y-20, (z0+z1)/2);
     const A=MAP, AV=[A.PACIFIC, A.ATLANTIC, A.ARCTIC].map(v=>v.toFixed(1));
-    const m=new T.Mesh(g, mat(NOW() ? {key:'town-now', frag:townNowFrag()} : {key:'town', frag:`{
+    const m=new T.Mesh(g, mat(NOW() ? {key:TODAY() ? 'town27' : 'town-now', frag:townNowFrag()} : {key:'town', frag:`{
       vec2 p=vSW.xz; vec3 N=normalize(vSN); vec3 c=${bwG3(0x9c8ca8)};
       if(N.y>0.5){
         float ink=0.0;
@@ -175,7 +175,7 @@
         c=mix(${bwG3(BW.WOOD)}, ${bwG3(BW.WOOD2)}, step(0.5,t)); c=mix(c, ${bwG3(0xd9a46a)}, step(0.84,t)); c*=0.95+0.05*sin(q*0.5+t*30.0);
         float ink=max(bwLine((fract(r/Wd+0.5)-0.5)*Wd, 0.12*${scale.toFixed(2)}), bwLine((fract((q+jo)/L+0.5)-0.5)*L, 0.12*${scale.toFixed(2)}))*bwRange(al+ac*0.6);
         c=mix(c, BW_INK, ink*0.7);
-        `+NEAR_DECK+`
+        `+NEAR_DECK+(TODAY() ? WORN_DECK() : '')+`
       } else { c=${bwG3(BW.WOODD)}; c=mix(c, BW_INK, bwLine((fract(vSW.y/5.0+0.5)-0.5)*5.0, 0.3)*0.6); }
       diffuseColor.rgb=c; }`; }
   function planks(){ return `{ vec3 N=normalize(vSN); vec3 c;
@@ -188,7 +188,7 @@
     const A=MAP, Y=A.DECK_Y;
     // the deck
     const dg=new T.BoxGeometry(A.BW_X1-A.BW_X0, 8, A.BW_Z1-A.BW_Z0); dg.translate((A.BW_X0+A.BW_X1)/2, Y-4, (A.BW_Z0+A.BW_Z1)/2);
-    const deck=solid(dg, 0xffffff, {key:'herring', frag:herring(2.2)}); add(deck);
+    const deck=solid(dg, 0xffffff, {key:TODAY() ? 'herring27' : 'herring', frag:herring(2.2)}); add(deck);
     // the piers' decks: planks across
     for(const p of PIERS){ const g=new T.BoxGeometry(p.w, 8, p.z1-A.BW_Z1); g.translate(p.x, Y-4, (A.BW_Z1+p.z1)/2); add(solid(g, 0xffffff, {key:'planks', frag:planks()})); }
     // pilings: under the boards' sea edge and under every pier, in rows, braced
@@ -205,7 +205,7 @@
       // (its top a perch)
       const c=Math.cos(a), s=Math.sin(a); for(let d=0; d<=L; d+=8){ const px=x0+s*d, pz=z0+c*d; hfBox(px-3,px+3,pz-3,pz+3, Y+24.4, 2); } };
     let xa=A.BW_X0+6;
-    const gaps=PIERS.map(p=>[p.x-p.w/2, p.x+p.w/2]).sort((a,b)=>a[0]-b[0]);
+    const gaps=[...PIERS.map(p=>[p.x-p.w/2, p.x+p.w/2]), ...STAIRS.filter(x=>!onPier(x, A.BW_Z1+5)).map(x=>[x-STAIR_W-1, x+STAIR_W+1])].sort((a,b)=>a[0]-b[0]);
     for(const [g0,g1] of gaps){ run(xa, A.BW_Z1-4, g0, A.BW_Z1-4); xa=g1; }
     run(xa, A.BW_Z1-4, A.BW_X1-6, A.BW_Z1-4);
     for(const p of PIERS){ run(p.x-p.w/2+4, A.BW_Z1, p.x-p.w/2+4, p.z1-4); run(p.x+p.w/2-4, A.BW_Z1, p.x+p.w/2-4, p.z1-4); run(p.x-p.w/2+4, p.z1-4, p.x+p.w/2-4, p.z1-4); }
@@ -214,8 +214,9 @@
     const lp=[], gl=[];
     const tall=Y89() ? swanLamp() : null, lt=[], gt=[];   // (1989: along the rail and out on the piers, tall grey poles; the globes stay by the doors: d5_shore.js)
     const lamp=(x,z,ry)=>{ if(tall && z>MAP.BW_Z0+60){ const P=ry ? onPier(x,z) : null, a=ry ? (P && x>P.x ? 1 : -1)*Math.PI/2 : 0, hx=x+Math.sin(a)*tall.z, hz=z+Math.cos(a)*tall.z; lt.push({x, y:Y, z, s:1, ry:a, c:0xffffff}); gt.push({x:hx, y:Y+tall.y, z:hz, s:10, sy:5, sz:10, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6,Y+102,3); W.lamps.push([hx,Y+tall.y-4,hz]); return; }
-      lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); for(const sd of [-1,1]) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:0xffffff});
-      gl.push({x, y:Y+82, z, s:7, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6, Y+96, 3); W.lamps.push([x,Y+76,z]); };
+      lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); const gd=k=>TODAY() ? wornH(x+z*0.31,k) : 1;   // (today a globe in five is out, and one in twelve is gone: d8_worn.js)
+      for(const sd of [-1,1]) if(gd(30+sd)>0.08) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:gd(30+sd)<0.3 ? 0x8a8678 : 0xffffff});
+      gl.push({x, y:Y+82, z, s:7, c:gd(33)<0.25 ? 0x8a8678 : 0xffffff}); hfBox(x-6,x+6,z-6,z+6, Y+96, 3); W.lamps.push([x,Y+76,z]); };
     W.lamps=[];
     for(let x=A.BW_X0+120; x<A.BW_X1; x+=260){ if(!onPier(x, A.BW_Z1+5)) lamp(x, A.BW_Z1-26, 0); lamp(x+130, A.BW_Z0+34, 0); }
     for(const p of PIERS) for(let z=A.BW_Z1+160; z<p.z1-60; z+=240){ lamp(p.x-p.w/2+22, z, Math.PI/2); if(z+120<p.z1-40) lamp(p.x+p.w/2-22, z+120, Math.PI/2); }
@@ -227,15 +228,15 @@
       {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(-15,75,0,1), c:LC}, {g:new T.CylinderGeometry(1.2,1.2,6,6), m:bwM(15,75,0,1), c:LC} ]);
     if(tall){ batch(tall.g, lt, {key:'lamptall'}); }
     batch(lgeo, lp, {key:'lamp', dance:true, sw:0.4, danceH:88});   // (danceH: its height, so the lean is a sway at the crook)
-    const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight); diffuseColor.rgb=mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n); }` };
+    const glMat={ key:'globe', cel:false, frag:`{ float n=smoothstep(0.25,0.7,uNight), ok=step(0.8,diffuseColor.r); diffuseColor.rgb=mix(mix(diffuseColor.rgb, diffuseColor.rgb*0.4, n), mix(${bwG3(0xf6f0dc)}, ${bwG3(0xffd890)}*3.2, n), ok); }` };
     batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7})); if(gt.length) batch(bwGeo('sph'), gt, Object.assign({}, glMat, {inkW:0.7}));
     // benches between the lamps. In the old years their backs are to the sea rail, so whoever sits looks along the boards at the
     // crowd going by, not out to sea: wooden slats on black cast-iron ends, as a photograph of the boards in 1925 shows them
     // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
     const old=!NOW(), SEAT=old?0xa88458:0x6a8a5a, END=old?0x1c1c20:0x2f3a40;
     const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:old?Math.PI:0, c:0xffffff}); }
-    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.4,12), m:bwM(0,10,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.4), m:bwM(0,17,-6.5,1,1,1,-0.18,0,0), c:SEAT},
-      {g:new T.BoxGeometry(2.4,10,12), m:bwM(-19,5,0,1), c:END}, {g:new T.BoxGeometry(2.4,10,12), m:bwM(19,5,0,1), c:END}]);
+    const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.0,12), m:bwM(0,BENCH_H-1,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.0), m:bwM(0,BENCH_H+6.4,-6.6,1,1,1,-0.18,0,0), c:SEAT},
+      {g:new T.BoxGeometry(2.4,BENCH_H-0.4,12), m:bwM(-20,BENCH_H/2-0.2,0,1), c:END}, {g:new T.BoxGeometry(2.4,BENCH_H-0.4,12), m:bwM(20,BENCH_H/2-0.2,0,1), c:END}]);
     // (the old slats: a dark gap every few inches across the seat and up the back)
     batch(bgeo, bn, old ? {key:'benchold', frag:`{ diffuseColor.rgb*=1.0-0.45*step(0.8,fract((vSW.y*0.97+vSW.z)/3.1)); }`} : {key:'bench'}); W.benches=bn.map(b=>[b.x,b.z]); W.benchBack=old;
     // flags on tall poles along the boards

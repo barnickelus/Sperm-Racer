@@ -70,6 +70,10 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'robin': ('af_heart', 'af_jessica', .58, 1.04), 'walter': ('am_michael', 'bm_george', .62, .95), 'guide': ('am_echo', 'am_puck', .52, 1.03),
     # Dottie, who feeds the birds; Ray, who talks about doors; and Ray at twenty-eight, on the door of the Sultana Palace
     'dot': ('af_alloy', 'bf_lily', .50, 1.0), 'ray': ('am_michael', 'am_santa', .5625, .92, ('am_onyx', .20)), 'rayb': ('am_eric', 'am_michael', .55, 1.02),
+    # Mr. Vogel, who made the big pipe (1929): an old craftsman from over the ocean
+    # the Crumbs at the price board: a quick, bright salesman
+    'broker': ('am_puck', 'am_adam', .55, 1.08, ('am_fenrir', .20)),
+    'emil': ('bm_fable', 'im_nicola', .62, .93, ('am_santa', .22)),
     'host': ('am_liam', 'am_eric', .60, 1.02), 'keeper': ('bm_lewis', 'am_santa', .52, .92), 'barker': ('am_fenrir', 'bm_fable', .60, 1.04),
     'clerk': ('bm_george', 'bm_daniel', .55, .94), 'agent': ('am_adam', 'am_fenrir', .62, 1.03), 'pawn': ('af_bella', None, 1, 1),
 }
