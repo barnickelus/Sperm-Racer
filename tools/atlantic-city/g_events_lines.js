@@ -239,6 +239,7 @@
     blocks:[ [['t','ANOTHER one! We’re gonna run outta TOWN!'],['v','That’s usually when they run us out of it.']],
       [['v','All four. The last one cried a little.'],['t','The LADY?'],['v','Me.']],
       [['t','Four lots, side by side by side by SIDE!'],['v','In Monopoly, this is where people stop talkin’ to you.']] ],
+    town:[['t','That’s ALL of ’em, Vin! Every STREET! It’s OURS! The whole TOWN!'],['v','I figured we’d get arrested first.'],['t','Two birds and eleven BUCKS!'],['v','Now it’s our problem when it floods.']],
     sold:[ [['t','Did you see that CHECK? It had a COMMA in it! It had TWO!'],['v','I never been in a room with a comma before.']],
       [['v','They’re gonna put a casino on it.'],['t','And we’re gonna put a POOL on it! On what we GOT!'],['v','We’re birds, Tony. It’s a bath.']] ],
     // the land office at home, before they have ever met his father

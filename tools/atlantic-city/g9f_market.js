@@ -99,7 +99,7 @@
     MKP.tex.needsUpdate=true; }
   const makeCrumb=()=>makeFolk({as:Y87() ? {k:'crumb87', c1:0xf4f4f8, c2:0x2a2e3a, c3:0xf0c050, hr:0x241a14, sk:0xf0c8a8, age:0, vig:3, drive:'LR', grip:[0,.8], who:'broker'}
     : {k:'crumb', c1:0x8a5a4a, c2:0x5a4a42, c3:0x2f5a48, hr:0x5a3a22, sk:0xf0c4a0, age:1, vig:Y29() ? 1 : 3, size:106, drive:'LR', who:'broker'}});
-  function buildMarket(){ const y=MAP.DECK_Y, x=MKP.x, z=MKP.z, e=W.era, H=MK_HOUSE[e], G=new T.Group(); G.name='acw-market'; add(G); MKP.panel=false; MKP.drawn=null; MKP.said=0; MKP.near=false; MKP.idleT=9; MKP.p=null;
+  function buildMarket(){ const y=MAP.DECK_Y, x=MKP.x, z=MKP.z, e=W.era, H=MK_HOUSE[e], G=new T.Group(); G.name='acw-market'; add(G); MKP.panel=false; MKP.seen=null; MKP.drawn=null; MKP.said=0; MKP.near=false; MKP.idleT=9; MKP.p=null;
     if(TODAY()){   // (nobody left behind the counter: a machine, scuffed, with a crack across it, and it still works)
       G.add(mobSolid([ pt(BOX(30,58,11), bwM(x,y+29,z-8,1), 0x3a4048), pt(BOX(33,3,14), bwM(x,y+1.5,z-8,1), 0x24282e), pt(BOX(33,11,13), bwM(x,y+58,z-7.6,1), 0x24282e), pt(BOX(12,5,6), bwM(x+4,y+17,z-1.5, 1,1,1, -0.5,0,0), 0x5a626c), pt(BOX(5,4,0.8), bwM(x-9,y+15,z-2.1, 1,1,1, 0,0,0.2), 0xe8c040), pt(BOX(4,3,0.8), bwM(x-8,y+10,z-2.1, 1,1,1, 0,0,-0.12), 0xd84a4a) ]));
       const m=new T.Mesh(new T.PlaneGeometry(26,19.5), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+40,z-2.2); G.add(m); hfBox(x-15,x+15,z-14,z-2,y+63,1);
