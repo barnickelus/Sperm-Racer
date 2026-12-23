@@ -109656,11 +109656,11 @@ const KJX_HAIR_FS=DB_GLSL_L+`
 uniform vec3 uInk, uKjRim; varying vec3 vNv, vV, vC, vP;
 #include <fog_pars_fragment>
 float kjH(vec3 p){ p=fract(p*vec3(0.1031,0.1030,0.0973)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
-// the nap: in each small cell a coil's worth of dark, off its middle, its own size; nearest wins. No rows, no rings
-float kjNap(vec3 p){ vec3 i=floor(p), f=p-i; float d=9.0; for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) for(int z=-1;z<=1;z++){ vec3 g=vec3(float(x),float(y),float(z)), q=i+g; float h=kjH(q), h2=kjH(q+17.3); vec3 o=g+vec3(h,h2,fract(h*57.3))-f; d=min(d, dot(o,o)*(0.7+0.9*fract(h2*31.7))); } return sqrt(d); }
+// the nap: in each small cell a coil's worth of dark, off its middle, its own size; nearest wins (of the eight cells round it: a phone draws this over a good part of the picture). No rows, no rings
+float kjNap(vec3 p){ vec3 i=floor(p-0.5), f=p-i; float d=9.0; for(int x=0;x<=1;x++) for(int y=0;y<=1;y++) for(int z=0;z<=1;z++){ vec3 g=vec3(float(x),float(y),float(z)), q=i+g; float h=kjH(q), h2=kjH(q+17.3); vec3 o=g+vec3(h,h2,fract(h*57.3))-f; d=min(d, dot(o,o)*(0.7+0.9*fract(h2*31.7))); } return sqrt(d); }
 void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float rim=dot(n,v), px=max(fwidth(vP.x),max(fwidth(vP.y),fwidth(vP.z)));
   const vec3 DK=${tonyV3('#120a07')}, MD=${tonyV3('#231610')}, LT=${tonyV3('#3a291e')};
-  float near=1.0-smoothstep(0.035,0.11,px), nap=0.0; if(near>0.001) nap=(kjNap(vP*7.5+0.35*sin(vP.yzx*5.0))-0.42)*0.6+(kjNap(vP*15.0+3.1)-0.42)*0.35*(1.0-smoothstep(0.02,0.06,px))+(kjNap(vP*3.1+7.7)-0.42)*(0.35+0.4*smoothstep(0.015,0.04,px)); nap*=near;       // (gone, not shimmering, by the time a coil is smaller than a pixel)
+  float near=1.0-smoothstep(0.035,0.11,px), nap=0.0; if(near>0.001) nap=(kjNap(vP*7.5+0.35*sin(vP.yzx*5.0))-0.42)*0.6+(px<0.06 ? (kjNap(vP*15.0+3.1)-0.42)*0.35*(1.0-smoothstep(0.02,0.06,px)) : 0.0)+(kjNap(vP*3.1+7.7)-0.42)*(0.35+0.4*smoothstep(0.015,0.04,px)); nap*=near;       // (gone, not shimmering, by the time a coil is smaller than a pixel)
   float d=dot(n,DB_L)+0.22*nap, lit=smoothstep(-0.12,0.3,d);
   float up=smoothstep(0.86,1.0,vC.b+0.05*nap)*(0.3+0.7*smoothstep(-2.6,1.9,vP.x*0.55+(vP.z+0.55)*0.5+0.7*nap)), turn=1.0-abs(2.0*lit-1.0);                                                    // up: the table; turn: where the light turns, and the nap shows most
   vec3 c=mix(DK, MD, lit); c=mix(c, LT, up*(0.55+0.45*lit)); c*=clamp(1.0-(1.2+1.1*turn+0.7*up)*nap,0.4,1.9); c*=0.75+0.25*smoothstep(0.1,0.8,vC.b);
