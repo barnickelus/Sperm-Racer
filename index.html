@@ -73591,7 +73591,7 @@ const ES_HIDE_N=EV_BUMP+`uniform sampler2D tN; vec3 esLumC(float G){ return mix(
 const ES_GL_C=`uniform vec4 uSn,uSr,uSw,uSc; uniform float uSa;
   float esPhase(float x){ return 6.2831853*(uSr.z*x+uSr.w*x*x)+uSa+(0.34*sin(uSn.x*0.31+x*5.0)+0.10*sin(uSn.x*0.73-x*11.0))*(1.0-x*x*x); }
   float esLift(float d){ return (1.0-smoothstep(5.0,19.0,d))*smoothstep(-14.0,-6.0,d); }
-  float esWv(float S){ float q=fract((S-uSw.x)/420.0)-0.5; return exp(-q*q*62.0); }
+  float esWv(float S){ float q=fract((S-uSw.x)/452.0)-0.5; return exp(-q*q*62.0); }
   float esRip(float d){ return 0.0; }
   float esS(float x){ return uSc.x+x*(uSc.y+x*(uSc.z+x*uSc.w)); }
   // the light she lets down on the road: the under half of each loop, drawn on it, and in it her marks going by from right to left. l: how far out to the left
@@ -74441,7 +74441,7 @@ const EV_KEEP={grass:0.74,frond:0.80,crook:0.60,leaf:0.80,seed:1,moss:-1,creep:0
 function esAlongHer(S,n){ ES.St=S; ES.Sn=n; // (and as a cubic in x, for the road's light: least squares over the part you can see)
   const A=[0,0,0,0].map(()=>[0,0,0,0,0]); for(let k=Math.round(n*0.03);k<=n;k++){ const x=k/n, b=[1,x,x*x,x*x*x]; for(let i=0;i<4;i++){ for(let j=0;j<4;j++) A[i][j]+=b[i]*b[j]; A[i][4]+=b[i]*S[k]; } }
   for(let i=0;i<4;i++){ let p=i; for(let r=i+1;r<4;r++) if(Math.abs(A[r][i])>Math.abs(A[p][i])) p=r; [A[i],A[p]]=[A[p],A[i]]; for(let r=0;r<4;r++) if(r!==i){ const m=A[r][i]/A[i][i]; for(let j=i;j<5;j++) A[r][j]-=m*A[i][j]; } } EV_U.uSc.value.set(A[0][4]/A[0][0],A[1][4]/A[1][1],A[2][4]/A[2][2],A[3][4]/A[3][3]); }
-const esSx=x=>{ const q=Math.max(0,Math.min(ES.Sn,x*ES.Sn)), i=Math.min(ES.Sn-1,Math.floor(q)); return ES.St[i]+(ES.St[i+1]-ES.St[i])*(q-i); }, esWave=S=>{ let q=(S-(ES.U||0))/420; q-=Math.floor(q)+0.5; return Math.exp(-q*q*62); };
+const esSx=x=>{ const q=Math.max(0,Math.min(ES.Sn,x*ES.Sn)), i=Math.min(ES.Sn-1,Math.floor(q)); return ES.St[i]+(ES.St[i+1]-ES.St[i])*(q-i); }, esWave=S=>{ let q=(S-(ES.U||0))/452; q-=Math.floor(q)+0.5; return Math.exp(-q*q*62); };
 // where the middle of her is at x (esAt, in the same words); at rest while she is being laid out (no ES.St yet). Returns her half-width there
 function esPtC(x,o){ const N=SAMP.length, f=ES.I0+(ES.I1-ES.I0)*x, j=Math.max(0,Math.min(N-2,Math.floor(f))), g=f-j, A=SAMP[j], B=SAMP[j+1], t=ES.t, d=f-ES.pu, sm=(a,b,v)=>{ v=Math.max(0,Math.min(1,(v-a)/(b-a))); return v*v*(3-2*v); }, x3=1-x*x*x, L=(1-sm(5,19,d))*sm(-14,-6,d), live=ES.St?1:0, S=live?esSx(x):0, M=S-ES.fl, w=live?esWave(S):0, ed=live*(1-sm(0.93,0.985,x));
   const a=6.2831853*(ES.N1*x+ES.N2*x*x)+ES.A0+(0.34*Math.sin(t*0.31+x*5)+0.10*Math.sin(t*0.73-x*11))*x3, r=esRad(x)*(1+ed*(0.17*w+0.075*Math.sin(M*0.043)+0.045*Math.sin(M*0.101+1.3))), fl=ed*(0.10+0.05*Math.sin(M*0.017)), R=ES.Q+1.6*(1+Math.sin(t*0.55-x*26))+(live?0:3.2)+ed*(4.6*(1-w*(0.5+0.5*Math.exp(-d*d*0.004)))+1.2*(1+Math.sin(M*0.029+2)))+10*L+r*(1+0.6*fl), al=6*Math.sin(t*0.41+x*9)*(1-x)+(15+4*Math.sin(t*0.27+x*4))*x3*Math.cos(a+0.8)+ed*3.2*Math.sin(M*0.046), ca=Math.cos(a), sa=Math.sin(a), nx=A.n.x+(B.n.x-A.n.x)*g, nz=A.n.z+(B.n.z-A.n.z)*g;
@@ -74449,7 +74449,7 @@ function esPtC(x,o){ const N=SAMP.length, f=ES.I0+(ES.I1-ES.I0)*x, j=Math.max(0,
 /* — HOW FAR SHE HAS SLID. On the race's clock, so every screen sees her at the same place: so much a second, and about that a pull and a glide, one to
      the bar (its phase drifts to the record's own bar, never fast enough to turn her back). As her head rises she arrives: from then on she goes only
      as far as her neck pays out, so nothing slides past her own head — */
-const ES_V=128, ES_BAR=240/176, esPull=p=>0.085*Math.sin(6.2831853*p-0.6)+0.028*Math.sin(12.5663706*p-1.2)+0.0741;   // (its slope: +0.89 in the pull, -0.45 in the glide)
+const ES_V=138, ES_BAR=240/176, esPull=p=>0.085*Math.sin(6.2831853*p-0.6)+0.028*Math.sin(12.5663706*p-1.2)+0.0741;   // (its slope: +0.89 in the pull, -0.45 in the glide)
 function esSlide(P,t,dt,still,u){ const Q=P.sn, W=EV_U.uSw.value; if(still){ ES.fl=ES.U=0; W.set(0,0,0,0); Q.fl=0; return; } const B=beatOf(t), bar=((B.beats||0)+(B.k||0))/4; let e=bar-(ES.t/ES_BAR+(Q.off||0)); e-=Math.floor(e+0.5); if(Q.off==null||SIM.warped&&dt===0) Q.off=e; else Q.off+=Math.max(-0.16*dt,Math.min(0.16*dt,e));
   const p=ES.t/ES_BAR+Q.off, ph=p-Math.floor(p), free=ES_V*(ES.t+ES_BAR*esPull(ph)), k=edenSm((u-1766)/13); let go=Q.free==null?0:free-Q.free; Q.free=free; if(Q.fl==null||go<-1||go>90||dt===0){ Q.fl=free; go=0; } else { const out=Math.max(0,Math.min(go*1.6+0.2,(ES.nl||0)-(Q.nl||0))); go=go*(1-k)+(u<1830?out:0)*k; Q.fl+=go; } Q.nl=ES.nl||0; Q.go=go; Q.ph=ph; Q.arr=k;
   ES.fl=Q.fl; ES.U=2.4*Q.fl; const rows=dt>0?go*0.30:0.6; Q.sm=(Q.sm==null?0.5:Q.sm)+(0.80*edenSm((rows-0.28)/0.66)-(Q.sm==null?0.5:Q.sm))*0.5; W.set(ES.U,edenSm(ph/0.12)*Math.exp(-ph*2.4)*(1-k),Q.sm,30*ES.t+10*Math.sin(ES.t*0.6)); if(Q.tell) Q.tell.position.set(Q.fl,k,ph); }
