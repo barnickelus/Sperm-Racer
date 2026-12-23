@@ -7,6 +7,79 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, ninth round: whole signs, right prices, one-way tunnels, the story's people redrawn, a worn 2027
+
+Not live: on the working branch with the eighth round, waiting for his word. It began with five pictures from his tablet.
+
+Done
+- "Some of the signs are missing half." The glaze that lays colour into shadows darkened the lower half of any sign it touched at an angle (`g_sun.js`). Signs are whole in all years.
+- "The older mid level importance characters haven't been updated." Dottie, Ray, Mac, Dee, Mr. Finch and his heirs, Miss Wren, the pawnbroker, the guides and the rest now have the
+  crowd's own bodies, each in clothes of their own (`e4_cast.js`). Nobody stands in a tent any more; the overlap test asks after them too.
+- "I don't know what the unclaimed means." It was money the pawn shop owed them. It now pays at once; old coins can always be sold there; every sum says what it is and which year takes it.
+- "I want you to make sure pricing is correct on a timeline basis … time the stock and real estate pricing at the tops and bottoms." A broker's board by the Finch window (`g9f_market.js`)
+  sells slices of the averages at the real close of the real day, and lots on the meadows, in the Inlet and on the Boardwalk, at prices from 51 new research records (`ECO`).
+  1929 now runs to 14 November, so the bottom (the 13th) can be waited for: they can sleep to the next day there. The $2 lot is gone.
+- "All the tunnels will be one way and in different locations." A ring (`g9c_ways.js`): 1989, the old pipe on the sand; 2027, the dumpster; 1927, Augie's trunk on the Pelican's roof; 1929, a
+  great wooden organ pipe by the hall, which leads home. Nobody tells them the last one. The Junction is gone.
+- "A little more surprised about the differences between times and especially the cell phones." They see what people are doing with their hands before they know what the thing is, and work it out
+  over ten steps (`PHONES`).
+- "The current day version should seem a little more ragged and collapsed economically." `d8_worn.js`, from the records: see `HISTORY.md`, "Worn down". Eleven new places the birds remark on, six
+  new conversations.
+- People repeat themselves less: when everything that fits has been heard lately, they talk of something else (`scThread`). Thirteen pieces of news for 5 to 14 November 1929.
+
+Learned
+- The first worn town was overdone: flaking paint read as camouflage and too many boards were new. Wear reads best when most things are only tired and a few are ruined, next to a shop that is fine.
+- Rust and missing letters on signs must be few: he has just complained of half signs.
+
+Open
+- **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.
+- Ears: the new voices of Emil (the pipe maker) and the broker. The questions of the eighth round are still open: the Don on the tablet, Tony's words, the transatlantic accent.
+
+## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
+
+Not live: on the working branch, waiting for his word.
+
+Done
+- "Hands are hard to do without making them look like sausages", "too dark of a line rendering creases like this create the look of a severed or
+  detachable finger", "the npc template still seems a bit boxy and the joints seem artificial", and drawings of his own over the game's pictures.
+  The people near the lens are new: one skin over a bent body (`e3_body.js`, `e3_figure.js`), real hands with a telephone held in them, hair in
+  locks, and then the light (`e_people.js`). His rules are written down in `CLAUDE.md`, "How people are drawn".
+- "weighting linework to indicate shadow or lightening linework to indicate lighted side can help a lot": the line near to now runs from half to
+  nearly twice its width between sun and shade (it was 0.85 to 1.25), and from warm brown to near black. One clean-edged shade to a form, deep red on
+  skin and cool on cloth; the chin's shadow is one shape on the neck; a thin warm edge when the sun is behind. The windowpane check on the men's suits is
+  gone, because it rang their arms and legs. The hem of a sitting woman is one long curve and has a line where it lies on the towel.
+- "Work out overlapping issues like her legs going through the towel": `g_rest.js` lays out each umbrella's people and towels together; hands lie on
+  laps; a woman in a dress lies with her legs out. New test: `rest-test.mjs` (none through what is under them, no two through each other, all years).
+- "Make sure you initially draw them from a centered perspective, not too high up … or too low": the figure was looked at level, from all round. That
+  showed square shoulders, like a coat on a hanger, which pictures from a bird's height had hidden: the cap of the shoulder is now one round curve
+  with a row more of points (`e3_body.js`: `dH`, `run`). And the view with a bird on the ground, which looked down from over the hats through a wide
+  lens, is now level with people's middles, further back, through a longer lens; it rises a little on the run (`f_birds.js`: `camTick`).
+- **Low sun and cut hair**, from his three film stills ("Look at this style"). In the evening, and in the long light of winter, the shade on
+  people goes deep, the light on them orange, their hair one dark mass, and those against the sun get a crisp orange edge (`pplFlat`). Men's
+  hair had ended in a hard triangle before the ear and stood off the neck: it is now cut in tips and lies close, with a few loose curls on a
+  computer. The dark slit beside the armpit is gone from the men's coats looked at; some women's dresses still have a short crease there. To look at it by picture: set `SUN.ks` and
+  `SUN.kc` by hand after changing the hour, since the light takes some seconds to settle, or the picture shows half of it.
+- People near the lens step aside for one another (`g_aside.js`): of the people within 330 units, 10 to 14% used to be in somebody at any moment, and now 2 to 6%.
+- People have errands (`g_walks.js`): a shop, the rail, a bench, the water; ten things to do while standing; doors that open; twelve flights of steps
+  to the beach with bins by them (`d7_stairs.js`).
+- "Tony's always coming up with get rich quick schemes" (`g_scheme_lines.js`): he pitches what is in front of him, Vinny takes it apart, and a good many come back
+  later or in another year. All recorded with the free voices.
+- What is said is written in drawn frames (`g_frame.js`), not web boxes.
+
+Learned
+- A hull (the ink) that is pushed outward goes under the ground where a body lies on it, so a hem on the sand had no line. For people on the sand it is now kept just
+  above it. The first try did this for everybody and drew black shoes at the knees of people on benches, whose place is their seat and not the floor.
+- A shade edge cut sharp at each triangle's own slope shows the triangles as teeth. Take the slope over a hand's breadth on big cloth, and let the edge be a little soft there.
+- A closed ring anywhere on a limb reads as a joint: a check, a wrinkle that goes right round, an even line.
+
+Open
+- Is this the manner he meant? The town behind the people still has its older, more even line; the story's own people (Mr. Finch, Ray, the mob) have bodies of their
+  own and not the new one.
+- A rolling chair now and then goes through somebody standing in its lane.
+- For his ear: Tony's schemes. For his word: whether everybody in 1927 and 1929 gets the transatlantic accent, or only the well-to-do.
+- He sent `humanoit` again. It makes one realistic character at a time, out of photographs and with paid services, and a first load of about 83 MB; it cannot draw a crowd,
+  and not on a phone. Its idea of hair in separate locks is built here in our own way.
+
 ## 2026-12-22, seventh round: Tony's accent again
 
 "The d sounds are off and it doesnt really sound like a New Jersey accent."
@@ -19,7 +92,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
   (`how` in `Speaker.say`, then `pack-scenes.py jobs --again tony`, about 17 minutes for the bank). Vinny was not touched.
 - All 1,138 of Tony's takes were recorded again (60 packs replaced; every other voice byte for byte as it was). Same note (166 Hz) and same length in all as
   before (2,077 seconds, 2,101 before). On 48 by lot the recogniser of words got 6.5% wrong (about 12% before), and of 41 th heard 3 were a hard d.
-- Edition 50cc275a.
+- Live on main since 2026-12-22, edition 50cc275a, at his word: page, list and all 60 packs compared byte for byte; the four years play with no errors, and Tony is heard.
 
 Open
 - Whether it is New Jersey enough is for his ear. If the free voice maker cannot get there, a ready-made New Jersey voice from his ElevenLabs account is the

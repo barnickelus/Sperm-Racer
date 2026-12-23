@@ -184,9 +184,10 @@
     for(let x=MAP.BW_X0+200; x<MAP.BW_X1-200; x+=R1(40,120)){
       if(onPier(x, 500) || Math.abs(x+7600)<260) continue; const sz=shoreZ(x);
       if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); if(!OFFS()) hfDisc(x,z,26,y+62,1);
-        if(rnd()<0.7) blankets.push({x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
+        if(rnd()<0.7) blankets.push({um:W.umbrellas[W.umbrellas.length-1], x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
+      if(W.era!=='1989' && Math.abs(x-MACP.x)<66) continue;   // (Mac's own bit of sand: a tent stood on his feet until 2026-12-23)
       tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!OFFS()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
     // (1927: rows of folding deck chairs, wooden frames and canvas seats, shoulder to shoulder on the sand just outside the rail, facing
     //  the sea, as a photograph of the beach in 1925 shows them: research STR-022. Placed by their own number, not the shuffle, so
@@ -194,7 +195,7 @@
     const dch=[]; if(W.era==='1927'){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
       for(let x=MAP.BW_X0+320, i=0; x<MAP.BW_X1-320; x+=300, i++){ if(hh(i)>0.55*Math.min(1,W.quality) || Math.abs(x+7600)<320) continue;
         const n=4+Math.floor(hh(i+0.37)*9), c=CANV[Math.floor(hh(i+0.71)*CANV.length)];
-        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*13.5, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110)) continue;
+        for(let k=0;k<n;k++){ const cx=x+(k-n/2)*15, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110) || Math.abs(cx-MACP.x)<48) continue;
           dch.push({x:cx, y:sandY(cx,z), z, s:1, ry:(hh(i*13+k)-0.5)*0.12, c}); } } }
     if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
@@ -209,13 +210,22 @@
     // (the umbrellas' stripes: eight gores round each one's own pole, worked out from the cone's own corner, so they turn with it)
     batch(new T.ConeGeometry(0.5,1,16,1).translate(0,0.5,0), um, {key:'umb', vdecl:'varying vec2 vUL;\n', fdecl:'varying vec2 vUL;\n', vtx:'vUL=bp.xz;',
       frag:`{ float a=atan(vUL.y, vUL.x); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5, fract(a/6.2832*8.0))); }`, dance:true, sq:0.05, danceH:1});
-    batch(bwGeo('cyl'), pole, {key:'pole'});
-    batch(bwGeo('box'), blankets, {key:'blanket', ink:false, frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x-vSW.z)/9.0))*0.6); }`});
+    // (a pole's line is as fine as the people's beside it; round one in three a cord is wound, two ways, and crosses itself)
+    batch(new T.CylinderGeometry(0.5,0.5,1,18,1).translate(0,0.5,0), pole, {key:'pole', ink:0.0017, inkW:0.85, vdecl:'varying float vPh;\n', fdecl:'varying float vPh;\n',
+      vtx:'vPh=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);',
+      frag:`{ float nk=acwNear(90.0,260.0)*step(vPh,0.36); if(nk>0.01){ vec3 N=normalize(vSN); float a=atan(N.z,N.x)/6.28318, y=vSW.y*0.085, d=1.0;
+        for(int i=0;i<2;i++){ float s=i==0?1.0:-1.0, u=a*s+y+vPh*7.0; d=min(d, abs(fract(u)-0.5)*5.4); }
+        float w=fwidth(vSW.y)*0.6; diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0x6a4f2c)}, (1.0-smoothstep(0.21,0.21+w,d))*nk); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0xd9b870)}, (1.0-smoothstep(0.12,0.12+w,d))*nk); } }`});
+    W.blankets=blankets; W.bchairs=chairs; W.dchairs=dch; W.btents=tents;   // (the blankets are laid out when it is known who sits on them: g_rest.js)
+    // (a drawn edge as fine as the people's; and close to, the cloth's ribs along its stripes)
+    W.blanketMat={key:'blanket', ink:0.0017, inkW:0.85, inkMax:0.6, frag:`{ float q=(vSW.x-vSW.z)/9.0, f=fract(q), w=fwidth(q); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, (smoothstep(0.5-w,0.5+w,f)-smoothstep(1.0-w,1.0,f))*0.68);
+      float nk=acwNear(80.0,240.0); if(nk>0.01){ float r=q*20.0, wr=fwidth(r); diffuseColor.rgb*=1.0-0.16*nk*(1.0-smoothstep(0.05,0.05+wr*1.4,abs(fract(r)-0.5)))*(1.0-smoothstep(0.25,0.6,wr));
+        vec3 N=normalize(vSN); if(N.y<0.4) diffuseColor.rgb*=mix(vec3(1.0),vec3(0.8,0.76,0.8),nk); } }`};
     batch(bwGeo('box'), tents, {key:'tent', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/9.0))); }`});
     batch(bwGeo('cone'), tentR, {key:'tentr'});
     // the lifeguards' stands: a tall white chair with a red flag; their boat on the sand; lifelines out into the surf
     const sp=[], sl=[]; for(const s of stands){ for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) sp.push(bwStick([s.x+a*14,s.y,s.z+b*14],[s.x+a*9,s.y+70,s.z+b*9],3.2,BW.WHITE));
-      sl.push({x:s.x, y:s.y+70, z:s.z, s:22, sy:4, sz:22, c:BW.WOOD}, {x:s.x, y:s.y+74, z:s.z-9, s:22, sy:24, sz:3, c:BW.WOOD}); hfBox(s.x-11,s.x+11,s.z-11,s.z+11,s.y+98,1);
+      sl.push({x:s.x, y:s.y+70, z:s.z, s:22, sy:4, sz:18, c:BW.WOOD}, {x:s.x, y:s.y+63, z:s.z+13, s:20, sy:1.6, sz:7, c:BW.WOOD}, {x:s.x, y:s.y+74, z:s.z-9, s:22, sy:24, sz:3, c:BW.WOOD}); hfBox(s.x-11,s.x+11,s.z-11,s.z+11,s.y+98,1);
       sp.push(bwStick([s.x+10,s.y+74,s.z-9],[s.x+10,s.y+130,s.z-9],1.6,BW.WHITE)); sl.push({x:s.x+18, y:s.y+116, z:s.z-9, s:16, sy:12, sz:1, c:BW.RED}); }
     for(const l of lines){ const y0=sandY(l.x,l.z0); sp.push(bwStick([l.x,y0,l.z0],[l.x,y0+30,l.z0],3,BW.WOODD), bwStick([l.x,-20,l.z1],[l.x,26,l.z1],3,BW.WOODD), bwStick([l.x,y0+26,l.z0],[l.x,14,l.z1],1.0,0xe8dcc0)); }
     if(sp.length) batch(bwGeo('boxc'), sp, {key:'lattice'}); if(sl.length) batch(bwGeo('box'), sl, {key:'stand'});

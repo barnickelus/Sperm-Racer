@@ -206,7 +206,8 @@
       perch:[['t','Best seat in the house. Everybody can see me from here.'],['v','That’s one way to look at it.']] } };
 
   // ---------- THE ROAD: WHAT HAPPENS TO THEM, IN ORDER (g_road.js) ----------
-  // 1989, a pipe that goes one way; the winter of early 2027; Ray and his dumpster; 1927, and some friends; the other pipes.
+  // 1989, a pipe that goes one way; the winter of early 2027; Ray and his dumpster; 1927, and some friends; a trunk; 1929, and an
+  // organ pipe; and home. (…In: said on the way in, the first time)
   const ROAD_SAY={
     pipeIn:[['t','It’s dark. I’m not scared. YOU’RE scared.'],['v','I’m always scared. I just don’t advertise.']],
     pipeShut:[['t','Where’s the pipe? The pipe’s SHUT!'],['v','It says “one way.”'],['t','It says that NOW!']],
@@ -216,8 +217,48 @@
     dumpIn:[['t','I’m in a DUMPSTER, Vin. With this HAIR.'],['v','I been here before. Emotionally.']],
     pal1:[['t','We know a GUY, Vin! We know a guy in this town!'],['v','Don’t get attached.'],['t','I’m attached!']],
     pal2:[['v','That’s two people who like us.'],['t','That’s a RECORD!']],
-    pipeOff:[['t','Look! There’s a pipe here, too! ...It’s off.'],['v','It’s not ready. I know the feelin’.']],
-    pipeLit:[['t','Vin! The pipe’s LIT! It just came ON!'],['v','It was waitin’ for us to meet somebody.'],['t','That’s BEAUTIFUL.'],['v','That’s plumbin’.']] };
+    trunk0:[['t','What’s Augie keep in the BIG trunk?'],['v','It’s locked. So, his feelin’s.']],
+    trunkLit:[['v','You hear knockin’?'],['t','It’s up on the Pelican’s ROOF!'],['v','Nobody ever knocks from the inside for a good reason.']],
+    trunkIn:[['t','We’re goin’ in a SUITCASE, Vin!'],['v','It’s the closest I’ll ever get to a vacation.']],
+    trunkShut:[['t','It locked! It LOCKED behind us!'],['v','They all do. I’m startin’ to take it personal.']],
+    home1:[['t','So how do we get HOME from here?'],['v','The trunk’s shut. There’s no pipe. There’s no Ray.'],['t','So there’s another one! There’s ALWAYS another one!']],
+    home2:[['t','Who knows about the holes? Who ALWAYS knows about the holes?'],['v','The lady with the bread.'],['t','She’s gotta be here! She’s ALWAYS here!']],
+    home3:[['v','Big. Square. One note.'],['t','That’s my UNCLE.'],['v','They’re buildin’ somethin’ at that new hall, Tony. Somethin’ with pipes.']],
+    organLit:[['t','It SANG! I made it SING! Did you SEE that?'],['v','It smells like your head in there.'],['t','That’s HOME, Vin! That’s HAIR SPRAY!']],
+    organIn:[['v','After you, A-flat.'],['t','If I come out a TROMBONE, I’m suin’ somebody.']],
+    booth:[['t','MONEY! Vin! We’re in a box of flyin’ MONEY!'],['v','Read one, Tony.'],['t','“Two for one. Prime rib.”'],['v','...We’re home.']],
+    loop:[['v','So it goes around. The pipe, the dumpster, the trunk, the big whistle, and home.'],['t','It’s a SUBWAY! It’s a subway for TIME!'],['v','And it only goes the one way. Like every train I ever missed.']] };
+
+  // What Augie Gazza has to say about his big trunk (g9c_ways.js): why he never opens it; and two years later
+  // ---------- THE PHONES ----------
+  // What two birds from 1989 make of everybody looking at their hand (the steward, 2026-12-23: they "should be a little more
+  // surprised about the differences between times and especially the cell phones"). In 2027, one after the other, each when there is
+  // somebody with a phone close by; the last one stays with them (phoneTick, g_events.js)
+  const PHONES=[
+    [['t','Vin. VIN! What’s everybody LOOKIN’ at?'],['v','Their hands.'],['t','What’s WRONG with their hands?'],['v','They’re glowin’, Tony. Everybody’s hand is glowin’.']],
+    [['t','I got it! It’s a CALCULATOR! They’re all doin’ their TAXES!'],['v','That one’s laughin’. It’s not taxes.']],
+    [['v','It’s a television. In his hand. There’s a ballgame on it.'],['t','Where’s the ANTENNA? Where’s the PLUG? Where’s the REST of it?']],
+    [['t','She’s talkin’ to it! And it’s talkin’ BACK!'],['v','It listened to her. The whole time.'],['t','Nobody’s EVER done that for me!']],
+    [['v','Tony. It’s a telephone.'],['t','Get OUTTA here! A phone’s the size of a SHOE!'],['v','So somebody shrunk the shoe.'],['t','It’s a phone, and a TV, and a CAMERA? What’s left? Does it make SOUP?']],
+    [['v','Three people on one bench. Nobody’s said a word.'],['t','Did they have a FIGHT?'],['v','I think that’s them hangin’ out.']],
+    [['t','He asked it where the bathroom is, and it TOLD him! It knows where the BATHROOM is!'],['v','I been here my whole life, and nobody asks me.']],
+    [['t','I seen us in it! We’re IN there, Vin! We’re on TELEVISION!'],['v','Somebody put a little hat on me.'],['t','It says four hundred people LIKE us! WHO? I wanna MEET ’em!']],
+    [['t','He walked right into a POLE! He was lookin’ at it, and he walked right into a POLE!'],['v','And he said sorry. To the pole.']],
+    [['v','Everybody in the whole world’s in that thing.'],['t','So who’s HERE?'],['v','...You and me, Tony.']] ];
+
+  // ---------- THE PRICE BOARD: what Crumb has to say, whichever Crumb it is ----------   (g9f_market.js)
+  const MKT_SAY={
+    '1927':{ hello:['Step up, step up! The averages, lots, the moon! Cash only.','A gull with a dollar. I’ve had worse clients.'], idle:['Up again! It’s up again!','Everybody’s in the market, friends. My barber’s in the market.','Land! They’re not making any more of it. Well, they are, but it’s marsh.'],
+      buy:['Sold! You’re a capitalist.','A fine slice. It only goes up.'], buyDown:['A dip! Dips are for smart birds.'], sellUp:['Selling? Now? It’s only going higher!'], sellDown:['Out already? Cold feet, eh?'], land:['Sign here. A footprint is fine.','A lot of your own! Some of it’s even dry.'] },
+    '1929':{ hello:['Cash? You’ve got actual cash? Come in, come in.','Don’t ask me where the bottom is. I’ve called it four times.'], idle:['The ticker’s behind again.','Margin call for a Mr. Crumb. Oh. That’s me.','I’d sell you the pencil, but I’ve sold the pencil.'],
+      buy:['A buyer! Somebody write this down!','You’re buying? On purpose?'], buyDown:['You’re buying? On purpose?','A buyer! Somebody write this down!'], sellUp:['You made money? This week? Don’t say it so loud.'], sellDown:['That’s what everybody said on Tuesday.'], land:['He’ll take it. He’d take a ham.'] },
+    '1989':{ hello:['Crumb Discount, can you hold? Hey. Birds. What have you got?','My grandfather started this place. He lost it, too.'], idle:['Buy! No, sell! No, buy! Who is this?','Land, baby. It’s all about the land.','I’ve got a guy who wants the whole block.'],
+      buy:['Done. You’re in. Love the beak.','Good for you. Very aggressive.'], buyDown:['Buying the dip. I love it.'], sellUp:['Beautiful. That’s a lobster dinner. That’s a boat.'], sellDown:['Ouch. We don’t talk about that one.'], land:['It’s yours. Put up a fence and wait for a casino.'] },
+    any:{ broke:['That won’t cover it, friend.','Come back with a little more of the green stuff.'], early:['This paper’s dated later than today. I’m not touching that.','Somebody’s pulling my leg. It isn’t that year yet.'], none:['You’ve nothing of that to sell, friend.'] } };
+
+  const AUG_TALK={
+    trunk:[['augie','That one? I don’t open that one. I put a ham sandwich in there Tuesday.'],['me','aug1'],['augie','An hour later, it comes out. Wrapped in a newspaper. October, 1929.'],['augie','And the ham was two years old.'],['mate','aug2'],['augie','It only goes the one way. Who am I gonna sell that to? It’s all yours, fellas.']],
+    back:[['augie','There yous are! Two YEARS! I put a sandwich in there every Sunday!'],['me','aug3'],['augie','Yous missed the good part. Nobody’s buyin’ nothin’. I got a trunk full of shiny, and nobody’s got a dime.']] };
 
   // the first time through a door: the lighthouse, Lucy, the Sultana's lobby (g9_inside.js); and a pawnbroker who wants old things
   const ROOM_SAY={
@@ -244,7 +285,15 @@
     dotNow:[['dot','Don’t stand there. Keep moving, or you’ll stick.'],['me','dot8'],['dot','Six dollars a loaf! You see? You SEE?'],['do','bread'],['dot','You want out? Ask the fellow who talks about doors. Nobody else does.']],
     // 1927 and 1929
     dot27:[['dot','Nine cents a loaf! Look at it! You could cry!'],['me','dot9'],['dot','They don’t slice it yet. Nobody’s perfect.'],['do','bread'],['dot','You think you found the only hole in town?'],['dot','There’s more pipes than the one. You have to know people first. It’s that kind of a town.']],
-    dot29:[['dot','Bread’s the same price. It’s the nine cents that’s gone.'],['do','bread'],['me','dot9']],
+    dot29:[['dot','Bread’s the same price. It’s the nine cents that’s gone.'],['do','bread'],['me','dot9'],['dot','You’ve got the look. Homesick. It’s in the feathers.'],['me','dot10'],['dot','The way home’s big, and it’s square, and it’s got one note in it. That’s all I know. I only go for the bread.'],['do','clue']],
+    dot29b:[['dot','Still here? Big, and square, and one note. Listen for it.']],
+    // the man who made the big pipe (1929): Mr. Vogel, who hears everything as a note
+    emilCall:[['emil','You there! With the wings! Come here once!']],
+    emilMeet:[['emil','Ah. A gull. That is an A-flat. And the crow, he is a rusty hinge.'],['me','emi1'],['emil','You like my pipe? Thirty-two feet. Sugar pine. One note, so low you hear it in the stomach.'],['emil','It is for the new organ, in the hall. The biggest there ever was. If they still have money Friday.'],['mate','emi2'],
+      ['emil','Now? Nothing. A pipe with no wind is a box.'],['emil','But at night, she hums. By herself! And out of her comes a smell. Like varnish. And coconuts. And shrimp.'],['me','emi3'],['emil','Wind. That is all she wants. A little wind, at the mouth. But where do I get wind?'],['mate','emi4'],['do','wind']],
+    emilIdle:['Somebody pushes on that pipe, I hear it in Philadelphia.','That wave was a B. The next one, also a B.','No wind, no music. No money, no wind.'],
+    emilStill:[[['emil','Wind, my friends. She only wants wind.']],[['emil','Flap, flap! You have two each. What are they for?']]],
+    emilSang:[['emil','Three years I wait to hear her. And who plays her? A gull.'],['me','emi5'],['emil','A little flat. But she sang.']],
     // Ray in 2027
     rayCall:[['ray','Shut the door behind you! You’re letting the eighties out!']],
     rayCall2:[['ray','You two. You came out of the pipe. I saw you.']],
@@ -268,20 +317,20 @@
   // wrong; three or four things in, one of them reads a date, and only then does the game say the year (g_events.js: finding).
   // see: what has to be in sight.
   const FIND={
-    now:{ first:[['t','Okay. We’re out. Same beach. Big deal.'],['v','Tony. I can see my breath.'],['t','It was AUGUST a minute ago!'],['v','Well, it’s not now.']],
+    now:{ first:[['t','Okay. We’re out. Same beach. Big... Vin? VIN! Where’d the SUMMER go?'],['v','Tony. I can see my breath.'],['t','It was AUGUST! A MINUTE ago! I was SWEATIN’!'],['v','What’s this white stuff?'],['t','It’s SAND! It’s cold, wet... it’s SNOW! Who put SNOW on my BEACH?']],
       clues:[
-        {see:'crowd', L:[['t','They’re all lookin’ at their hands, Vin.'],['v','They got little lit-up things in ’em.'],['t','So it’s a flashlight convention!']]},
-        {see:'deck', L:[['v','Every other store’s empty.'],['t','They’re REDECORATIN’!'],['v','ALL of ’em?']]},
+        {see:'crowd', L:[['t','They’re all lookin’ at their hands, Vin.'],['v','They got little lit-up things in ’em.'],['t','What’s WRONG with ’em? Is it CATCHIN’?']]},
+        {see:'deck', L:[['v','Every other store’s empty.'],['t','It was PACKED! I couldn’t get a FRY in there YESTERDAY!'],['v','They’re not redecoratin’, Tony.']]},
         {see:'high', L:[['t','Where’s the Gull? Vin! Where’s the GULL? It was right THERE!'],['v','That’s a parkin’ lot.'],['t','So where’d they PARK it?']]},
         {see:'beach', L:[['v','There’s nobody on the beach.'],['t','It’s a strike! The sunbathers are on STRIKE!']]},
         {see:'town', L:[['v','Somebody took the houses.'],['t','Nobody takes HOUSES, Vin!'],['v','Then where are they?']]},
-        {see:'car', L:[['t','Look at these cars! They all look like the same SNEAKER!'],['v','And nobody’s honkin’. Somethin’s wrong with this place.']]},
+        {see:'car', L:[['t','Look at these CARS! They all look like the same SNEAKER!'],['v','And nobody’s honkin’. Somethin’s wrong with this place.']]},
         {see:'any', L:[['t','Everybody’s in a hood. It’s a whole town of boxers.'],['v','They look like they lost.']]} ],
-      read:[['v','Tony. There’s a date on that poster.'],['t','Twenty... twenty-seven? That’s a room number.'],['v','It’s the year, Tony.'],['t','VIN! THE BREAD LADY WAS RIGHT!']],
+      read:[['v','Tony. There’s a date on that poster.'],['t','Twenty... twenty-seven? That’s a room number.'],['v','It’s the YEAR, Tony.'],['t','There’s a TWO in front of it! Years start with a NINETEEN!'],['v','I’m seventy. I just turned seventy, on a boardwalk.'],['t','VIN! THE BREAD LADY WAS RIGHT!']],
       after:[ [['t','Thirty-eight YEARS! It’s the FUTURE! Where’s the good part?'],['v','I think this is it.'],['t','Where’s the flyin’ CARS, Vin?'],['v','I’d settle for “open.”']],
         [['v','We leave for five minutes, and the whole town looks like me.'],['t','I was gonna be a big shot here!'],['v','There’s still time. There’s nothin’ BUT time.']],
         [['t','So it didn’t last. All that gold.'],['v','I said that. I said it yesterday.'],['t','That was thirty-eight years ago, Vin.'],['v','I’m always early.']] ] },
-    '1927':{ first:[['t','I smell like a DUMPSTER.'],['v','You always... Tony. It’s warm out.'],['t','It IS warm! Why’s everybody in a HAT?'],['v','Maybe it’s a wedding.']],
+    '1927':{ first:[['t','I smell like a DUMPSTER.'],['v','You always... Tony. It’s warm out.'],['t','The SUMMER’S back! Who put the summer BACK?'],['v','Why’s everybody in a hat?'],['t','Why’s everybody SMILIN’? Vin, I don’t LIKE it!']],
       clues:[
         {see:'car', L:[['t','Look at that car! It’s got WOODEN WHEELS!'],['v','It’s a car show.'],['t','That’s it! Car show! I KNEW it was a car show!']]},
         {see:'crowd', L:[['v','Look at their faces. They’re smilin’.'],['t','What’s wrong with ’em?'],['v','I think they’re happy.'],['t','In PUBLIC?']]},
@@ -290,11 +339,11 @@
         {see:'beach', L:[['v','That guy’s swimmin’ in a sweater.'],['t','He’s got a BELT on, Vin. In the OCEAN.']]},
         {see:'town', L:[['t','Vin! The DOMES! They put the domes BACK!'],['v','In one day?'],['t','They can’t fix a POTHOLE in one day!']]},
         {see:'any', L:[['t','There’s a dime! There’s ANOTHER dime! Who’s droppin’ these?'],['v','Don’t touch ’em. It’s a trap.'],['t','It’s a dime, Vin!'],['v','That’s how they start.']]} ],
-      read:[['v','Tony. Look at the date on that newspaper.'],['t','Nineteen twenty-seven. So it’s a typo.'],['v','It’s on all of ’em, Tony.'],['t','RAY WAS RIGHT! Everybody’s right but US!']],
+      read:[['v','Tony. Look at the date on that newspaper.'],['t','Nineteen twenty-seven. So it’s a typo.'],['v','It’s on all of ’em, Tony.'],['t','My MOTHER’S not born! Vin! My mother’s not BORN! Who’s gonna yell at me?'],['t','RAY WAS RIGHT! Everybody’s right but US!']],
       after:[ [['t','Nobody knows me here! I could be ANYBODY! I could be a big shot!'],['v','I don’t get born for thirty years. Best news I had all week.']],
         [['v','So this is what it was like. When it was good.'],['t','It’s beautiful, Vin. I’m gonna be sick.']],
         [['t','We should make FRIENDS here. Get connected.'],['v','I’ll wait in the car.'],['t','We don’t HAVE a car!']] ] },
-    '1929':{ first:[['t','Why’s it FREEZIN’? It was summer in the other one!'],['v','I don’t know. Everybody looks how I feel.']],
+    '1929':{ first:[['t','Why’s it FREEZIN’? It was summer when I got in the SUITCASE!'],['v','I don’t know. Everybody looks how I feel.']],
       clues:[
         {see:'crowd', L:[['t','Nobody’s smilin’. Who died?'],['v','It’s nice. It’s like the whole town’s me.']]},
         {see:'deck', L:[['v','That guy in the good coat’s just starin’ at the water.'],['t','Maybe he dropped somethin’.'],['v','Yeah. I know that look. That’s money.']]},

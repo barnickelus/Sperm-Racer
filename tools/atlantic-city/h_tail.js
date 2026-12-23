@@ -76,7 +76,7 @@
     #acw .toast{top:172px;transform:translate(-50%,0);opacity:0;transition:opacity .35s;} #acw .toast.on{opacity:1;} #acw.touch .help{top:auto;bottom:178px;} #acw.toasting .job{visibility:hidden;} }
   `;
   function hudBuild(){
-    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
+    if(!$('acw-css')){ const s=document.createElement('style'); s.id='acw-css'; s.textContent=CSS+GATE_CSS+TIME_CSS+MKT_CSS+MAP_CSS+TALES_CSS+INSIDE_CSS+PAWN_CSS+TRADE_CSS; document.head.appendChild(s); }
     const el=document.createElement('div'); el.id='acw'; if(isTouch) el.classList.add('touch');
     el.innerHTML=`<div class="top"><div class="plate"><b>Atlantic City</b><i>on the wing, these days</i></div><div class="who"></div>
       <div class="btns"><button data-a="swap">Swap bird</button><button data-a="time">Time of day</button><button data-a="journal">Sights 0</button><button data-a="map">Map</button><button data-a="voices" title="Cycle all voices, cast only or voices off">${acSpeech.label}</button><button data-a="sound">Sound on</button><button data-a="help">?</button><button data-a="exit" class="red">${W.solo?'Menu':'Home'}</button></div>
@@ -149,7 +149,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
-      else if(k>='1' && k<='6'){ if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
+      else if(k>='1' && k<='6'){ if(MKP.panel && k<='3') mkDeal(['s1','sm','sa'][k-1]); else if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
     else W.keysDown.delete(k);
@@ -175,19 +175,20 @@
   }
 
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
-  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
+  function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; castReset(); PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.therm=W.riders=W.roofBoard=W.dunes=W.coaches=W.crane=W.spectacular=W.trams=W.tramB=W.ledBall=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
   function build(){
-    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1;
+    const t0=performance.now(); reset(); recLoad(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(Y29()) hall29Slot();
     buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
     if(NOW()){ if(Y89()) buildHotels89(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
     buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(Y29()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildGroins(); buildPeople(); attention.build(); buildChairs();
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad();
+    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket();
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
-    if(Y29()) build29(); else if(TODAY()) buildWinter();
+    if(Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
+    buildWalks();   // (shop doors, and what people hold: g_walks.js)
     roomBuild(); roomFit(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
@@ -248,12 +249,12 @@
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
-    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05);
+    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); paceTick(ts);
     { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
-    if(GATE.ph){ if(gateDrive(dt, B, O)) return; } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
+    if(GATE.ph){ if(gateDrive(dt, B, O)){ castTick(dt); return; } } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
     horseTick(dt); planeTick(dt); for(const f of W.anim) f(dt);
     wxTick(dt); surfTick(dt); airFx(dt); dayTick(dt); insideTick(dt); birdsTick(dt, ts); camTick(dt); gateCam(dt); earTick(dt);
     if(PPL.u){ PPL.u.uTr.value.forEach((v,i)=>{ const c=tramOn(i); if(c) v.set(c.x,c.z,1); else v.set(0,0,0); }); acSpeech.crowdPose(PPL.u.uSpeaker.value); pplTalk(PPL.u.uSpeaker.value, dt); PPL.u.uBird.value.set(B.r.x, B.r.y, B.r.z, 1); { const w=B.mode==='air' || B.slap ? 0.06 : Math.abs(B.v)>12 ? 0.34 : 1, u=PPL.u.uShy; u.value+=(w-u.value)*Math.min(1,(w<u.value?9:3)*dt); } camera.getWorldPosition(PPL.u.cameraPosition.value); }
@@ -261,12 +262,12 @@
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); portalTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {
       LUX.t+=dt; LUX.dtLast=dt;
-      crowdView.tick();
+      castTick(dt); crowdView.tick();
       sunTick(dt);
       airDraw();
     }

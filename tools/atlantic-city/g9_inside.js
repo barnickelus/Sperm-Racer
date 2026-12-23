@@ -91,33 +91,22 @@
   function doorTex(key, light){ return tex('indoor:'+key, 128, 256, (g,w,h)=>{ g.fillStyle=light||'#f3e8cc'; g.fillRect(0,0,w,h);
       const s=g.createLinearGradient(0,0,0,h); s.addColorStop(0,'rgba(143,200,224,.9)'); s.addColorStop(0.7,'rgba(243,232,204,.6)'); s.addColorStop(1,'rgba(200,180,140,.9)'); g.fillStyle=s; g.fillRect(10,10,w-20,h-10);
       g.strokeStyle='#141016'; g.lineWidth=10; g.strokeRect(5,5,w-10,h); }, {clamp:true}); }
-  // figures who stand still: posed, then merged into one solid with one ink line (they cost one draw, not fourteen)
-  function inBake(figs, key){
-    const P=[], N=[], C=[], v=new T.Vector3(), nm=new T.Matrix3();
-    for(const f0 of figs){ const f=f0.root||f0; f.updateMatrixWorld(true); f.traverse(o=>{ if(!o.isMesh || o.name==='ink' || !o.geometry.attributes.color) return; const g=o.geometry, p=g.attributes.position, n=g.attributes.normal, c=g.attributes.color; nm.getNormalMatrix(o.matrixWorld);
-      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld); P.push(v.x,v.y,v.z); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); N.push(v.x,v.y,v.z); C.push(c.getX(i),c.getY(i),c.getZ(i)); } });
-      disposeObject(f); }
-    const g=new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P,3)); g.setAttribute('normal', new T.Float32BufferAttribute(N,3)); g.setAttribute('color', new T.Float32BufferAttribute(C,3));
-    g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));
-    return solid(g, 0xffffff, {key:'in-'+(key||'folk'), inkW:0.9}); }
   // a figure placed and posed: standing, sitting (on a seat this high), or with its arms up (dancing, playing)
   function folkAt(f, x, y, z, hd, pose, seat){ f.root.position.set(x,y,z); f.root.rotation.y=hd||0;
-    if(pose==='sit'){ f.body.position.y=(seat||16)-17; f.legs.forEach((l,i)=>{ l.rotation.x=-1.45; l.rotation.z=(i?-1:1)*0.06; }); f.arms.forEach(a=>{ a.rotation.x=-0.7; }); }
-    else if(pose==='dance'){ f.arms[0].rotation.x=-1.25; f.arms[0].rotation.z=0.3; f.arms[1].rotation.x=-0.9; f.arms[1].rotation.z=-0.5; }
-    else if(pose==='play'){ f.arms.forEach((a,i)=>{ a.rotation.x=-1.15; a.rotation.z=(i?-1:1)*0.35; }); }
+    if(pose==='sit'){ f.as.sit='seat'; f.as.seat=seat||16; }
+    else if(pose==='dance'){ f.as.drive='LR'; f.arms[0].rotation.x=-1.25; f.arms[0].rotation.z=0.3; f.arms[1].rotation.x=-0.9; f.arms[1].rotation.z=-0.5; }
+    else if(pose==='play'){ f.as.drive='LR'; if(seat){ f.as.sit='seat'; f.as.seat=seat; } f.arms.forEach((a,i)=>{ a.rotation.x=-1.15; a.rotation.z=(i?-1:1)*0.35; }); }
     return f; }
   const hsh=(i,k)=>{ const s=Math.sin(i*127.1+k*311.7)*43758.5453; return s-Math.floor(s); };   // (a figure's own number: no draw from the town's dice)
   function folk(i, now, o){ o=o||{}; const h=k=>hsh(i,k), pick=(a,k)=>a[Math.floor(h(k)*a.length)], skin=pick([0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e],1), hair=pick([0x1c1410,0x4a3020,0x9a6a3a,0xc8a060,0x8a3a1e],2);
     const woman=o.woman!=null ? o.woman : h(3)<0.5;
-    if(now) return makeFolk({ top:o.top||pick([0xf6f4ee,0x2a2a32,0xd6452f,0x3a6a9a,0xf0c050,0x8a4a8a,0x2fa08a],4), bot:o.bot||pick([0x2a2a32,0x3a5a8a,0xc8b080,0x6a6a72],5), shoe:pick([0xf6f4ee,0x2a2a32,0xd6452f],6), skin,
-      skirt:woman && h(7)<0.4 ? pick([0x2a2a32,0xd6452f,0x3a5a8a],8) : null, leg:woman ? skin : null,
-      head:[ pt(SPH(10,7), bwM(0,4.9,-0.6, 3.95,3.4,3.95), hair) ].concat(woman ? [ pt(SPH(8,6), bwM(0,2.6,-2.8, 3.2,4.4,1.6), hair) ] : []) });
-    if(woman) return makeFolk({ top:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4), skirt:o.top||pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8],4), bot:0xe8c8a8, leg:0xe8c8a8, shoe:0x3a2a1c, skin,
-      body:[ pt(BOX(5.6,0.5,0.6), bwM(0,31.4,2.4,1), 0xf6eee0) ],
-      head:[ pt(SPH(10,7), bwM(0,5.2,-0.4, 4.1,3.6,4.1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)), pt(CYL(4.6,4.6,0.5,14), bwM(0,3.9,0.5,1), o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xf3e3c0,0x7a5a8a,0x1d5f63],9)) ] });
-    return makeFolk({ top:o.top||pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4), bot:o.bot||pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5), shoe:0x141016, skin,
-      body:[ pt(BOX(3,5,0.6), bwM(0,28.6,2.5,1), 0xf6eee0), pt(BOX(1.2,4.4,0.7), bwM(0,28.2,2.8,1), o.tie||pick([0xa3301f,0x2c3a6b,0x1d5f63,0xe6a83a],6)) ],
-      head:o.bare ? [ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), hair) ] : [ pt(CYL(3.5,3.7,3.4,12), bwM(0,7.6,0,1), o.hat||0xe8c878), pt(CYL(5.6,5.6,0.5,14), bwM(0,6.1,0,1), o.hat||0xe8c878), pt(CYL(3.75,3.75,0.9,12), bwM(0,6.9,0,1), 0x2c3a6b) ] }); }
+    const age=Math.floor(h(10)*3.4), sz=92+h(11)*20, as={sk:skin, hr:age>2 ? 0xb8b2aa : hair, age, vig:Math.floor(h(12)*4), size:sz, face:94+h(13)*12, fem:woman?1:0};
+    if(now && !TODAY()) return makeFolk({as:Object.assign(as, woman ? {k:'nsenw', c1:o.top||pick([0xf0b8c8,0xf6f4ee,0x6ac8c0,0xd6452f,0x8a5ad0],4), c2:pick([0xf6f4ee,0xc8b8a0,0x4a5a7a],5), c3:pick([0xa3301f,0x2a2a32,0x8a6a4a],6)}
+      : {k:'nsen', c1:o.top||pick([0x2fa08a,0x3a6a9a,0xd6452f,0xe8dcc0,0x6a5a8a],4), c2:pick([0x6a6a72,0xc8b080,0x4a5a7a],5), c3:pick([0xd6452f,0x2c3a6b,0xf6f4ee],6)})});
+    if(now) return makeFolk({as:Object.assign(as, {k:woman ? 'jeans' : 'jersey', c1:o.top||pick([0x8a8a92,0x2a2a32,0x8a2f2a,0x3a5a7a,0xb89040,0x6a3a6a,0x2f6a5a],4), c2:o.bot||pick([0x2a2a32,0x3a5a8a,0x6a6050,0x4a4a52],5), c3:pick([0xf6f4ee,0x2a2a32,0xd6452f],6)})});
+    const col=o.top||(woman ? pick([0xf0b8a8,0xb8dcc4,0xc8b8e0,0xf6eee0,0xa8c8e8,0xf2d88a,0xe89898],4) : pick([0xf3e3c0,0xe8dcc8,0x2c3a6b,0x6a6a7a,0x8a6a4a,0x4a5a7a],4));
+    if(woman) return makeFolk({as:Object.assign(as, {k:'woman', c1:col, c2:col, c3:o.hat||pick([0x2c3a6b,0xd6452f,0x141016,0xcdb48a,0x7a5a8a,0x1d5f63],9), style:h(14)<0.7 ? 1 : 0, skt:1})});
+    return makeFolk({as:Object.assign(as, {k:'suit', c1:col, c2:o.bot||(h(5)<0.5 ? col : pick([0xf6eee0,0x6a6a7a,0x2c3a6b,0x8a7a6a],5)), c3:o.tie||pick([0xa3301f,0x2c3a6b,0x1d5f63,0xe6a83a],6), style:h(14)<0.3 ? 2 : 0})}); }
 
   // ---------- the rooms ----------
   // A room: where it stands (ox, oz, out past the mainland), what it is called, its doors in the town (made at each build),
@@ -196,11 +185,8 @@
       wins.forEach((w,i)=>{ const q=w.a+0.42, r=w.rw-0.8; pic(G, 26, 13, signTex('lhf'+i, facts[i], {w:400,h:200,bg:'#f6f0e2',fg:'#2c3a6b'}), Math.sin(q)*r, w.y+40, Math.cos(q)*r, q+Math.PI); }); }
     R.wins=wins;
     // who is up there: the keeper in 1927, a guide from the museum today
-    const fg=now ? makeFolk({ top:0x2a8a7a, bot:0xc8b080, shoe:0x6a4a2a, skin:0xc89070, body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018) ] })
-      : makeFolk({ top:0x1c2448, bot:0x1c2448, shoe:0x141016, skin:0xe8b890,
-        body:[ pt(SPH(5,4), bwM(0,28.6,3.1,0.45), 0xe6a83a), pt(SPH(5,4), bwM(0,25.6,3.1,0.45), 0xe6a83a), pt(SPH(5,4), bwM(0,22.6,3.1,0.45), 0xe6a83a) ],
-        arm:s=>s>0 ? [ pt(BOX(3,1,4), bwM(0,-13.6,1.6,1), 0xf6eee0) ] : [],
-        head:[ pt(CYL(3.9,3.9,3,14), bwM(0,7.3,0,1), 0x1c2448), pt(CYL(4.2,4.2,0.6,14), bwM(0,8.9,0,1), 0x1c2448), pt(BOX(5,0.5,3), bwM(0,6.2,4.2,1), 0x141016), pt(SPH(5,4), bwM(0,7.4,3.9,0.5), 0xe6a83a), pt(BOX(4,0.9,0.8), bwM(0,2.1,3.75,1), 0x8a8a8a) ] });
+    const fg=now ? makeFolk({as:{k:Y89() ? 'staff89' : 'jersey', c1:0x2a8a7a, c2:0xc8b080, c3:0xf6f4ee, hr:0x2e2018, sk:0xc89070, age:0, vig:3, who:'keeper'}})
+      : makeFolk({as:{k:'keeper', c1:0x1c2448, c2:0x1c2448, c3:0xe6a83a, hr:0x8a8a8a, sk:0xe8b890, age:3, vig:1, drive:'R', grip:[0,.8], who:'keeper'}});
     const kq=1.25, kx=Math.sin(kq)*50, kz=Math.cos(kq)*50; fg.root.position.set(kx,H,kz); fg.root.rotation.y=kq+Math.PI; G.add(fg.root);
     R.npcs=[{ id:'keeper', fig:fg, x:kx+R.ox, y:H, z:kz+R.oz, hd:kq+Math.PI, r:90, lines:()=>now ? [
         ['npc','Welcome to the top! Did you climb all two hundred and twenty-eight steps?'],['npc','...Or fly. Fair enough.'],
@@ -311,10 +297,8 @@
     else { F.push({g:new T.BoxGeometry(26,24,14), m:bwM(46,hy+12,96,1), c:0x6a4a30}, {g:new T.BoxGeometry(8,5,6), m:bwM(46,hy+26.5,96,1), c:0x2c3a6b});
       rs(R, ibox(46,96,13,7,hy,hy+24));
       const sg=new T.Mesh(new T.PlaneGeometry(22,11), mat({key:'tsign', map:signTex('lucytour','TOURS 10¢',{w:400,h:200,bg:'#f3e3c0',fg:'#a3301f'}), cel:false})); sg.position.set(46,hy+20,103.1); G.add(sg); }
-    if(F.length) G.add(things(F,'lfurn')); if(figs.length) G.add(inBake(figs,'lfolk'));
-    const gd=now ? makeGuide() : makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016, skin:0xe8b890,
-      body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0xa3301f), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0xa3301f), pt(BOX(1.4,4.4,0.7), bwM(0,28.2,3,1), 0x2c3a6b) ],
-      head:[ pt(CYL(3.6,3.8,2.6,12), bwM(0,7.4,0,1), 0xe8c878), pt(CYL(6,6,0.5,16), bwM(0,6.2,0,1), 0xe8c878), pt(CYL(3.85,3.85,0.8,12), bwM(0,7,0,1), 0xa3301f), pt(BOX(3.6,0.8,0.6), bwM(0,2.2,3.7,1), 0x4a3020) ] });
+    if(F.length) G.add(things(F,'lfurn')); if(figs.length) castCrowd(G,figs);
+    const gd=now ? makeGuide() : makeFolk({as:{k:'barker', c1:0xa3301f, c2:0x3a3440, c3:0x2c3a6b, hr:0x4a3020, sk:0xe8b890, age:1, vig:3, drive:'R'}});
     const gx=34, gz=110; gd.root.position.set(gx,hy,gz); gd.root.rotation.y=-1.9; G.add(gd.root);   // (out in the hall, clear of the case and the howdah stair)
     R.npcs=[{ id:'guide', fig:gd, x:gx+R.ox, y:hy, z:gz+R.oz, hd:-1.9, r:85, lines:()=>{ const S=fold(), carved=S.deeds && S.deeds.carve && S.deeds.carve.length;
       if(now) return [['npc','Welcome inside Lucy! She’s a National Historic Landmark, you know.'],['npc','In 1970 they moved her down the beach. On rollers!'],['npc','Her first howdah blew off in a storm in 1928. The one up top is a copy.']]
@@ -420,18 +404,17 @@
       rs(R, ibox(70,46,15,9,0,38));
       // the bandstand, the orchestra, the dancers
       rs(R, iring(0,CZ,120,RR+4,-0.75,1.5,0,14)); F.push({g:sectorGeo(120,RR,-0.75,1.5,0,14,12), m:bwM(0,0,CZ,1), c:0x6a4022});
-      figs.push(folkAt(makeFolk({ top:0x141016, bot:0x141016, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0), pt(BOX(1.8,1,0.7), bwM(0,31,2.8,1), 0x141016) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x1c1410) ] }), -50, 14, CZ+150, Math.PI, 'sit', 18));
+      figs.push(folkAt(makeFolk({as:{k:'suit', c1:0x1a161e, c2:0x141016, c3:0x141016, style:2, hr:0x1c1410, sk:0xe8b890, vig:2, drive:'LR'}}), -50, 14, CZ+150, Math.PI, 'play', 18));
       F.push({g:new T.BoxGeometry(40,30,18), m:bwM(-50,29,CZ+136,1), c:0x141016}, {g:new T.BoxGeometry(40,2,6), m:bwM(-50,38,CZ+129,1), c:0xf6eee0});
-      for(const [mx,mz,k] of [[0,CZ+160,1],[50,CZ+150,2],[90,CZ+130,3]]){ const f=makeFolk({ top:0x141016, bot:0x141016, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), [0x1c1410,0x4a3020,0x9a6a3a][k-1]) ],
-          arm:s=>s<0 ? [ k===1 ? pt(CYL(1.6,3.6,16,8), bwM(0,-14,4,1,1,1,0.5,0,0), 0xe6a83a) : k===2 ? pt(BOX(3,2,12), bwM(0,-13,5,1), 0x8a4a20) : pt(CYL(0.4,0.4,10,4), bwM(0,-13,4,1), 0x6a4a30) ] : [] });
+      for(const [mx,mz,k] of [[0,CZ+160,1],[50,CZ+150,2],[90,CZ+130,3]]){ const f=makeFolk({as:{k:'suit', c1:0x1a161e, c2:0x141016, c3:0x141016, style:2, hr:[0x1c1410,0x4a3020,0x9a6a3a][k-1], sk:[0xe8b890,0x8a5a3e,0xf2cca6][k-1], vig:3, grip:[.7,.7]}});
+        f.root.add(things([ k===1 ? {g:new T.CylinderGeometry(1.0,3.4,13,10), m:bwM(-2.4,22,9.4,1,1,1,-0.95,0,0), c:0xe6a83a} : k===2 ? {g:new T.BoxGeometry(3.4,1.6,11), m:bwM(-2.6,28.6,6.6,1,1,1,0.12,-0.35,0), c:0x8a4a20} : {g:new T.CylinderGeometry(0.3,0.3,10,5), m:bwM(-3.6,23,10,1,1,1,1.1,0,0), c:0x6a4a30} ],'suband'+k));   // (a horn, a fiddle, a stick)
         figs.push(folkAt(f, mx, 14, mz, Math.atan2(-mx, CZ-mz), 'play')); }
       F.push({g:new T.CylinderGeometry(8,8,12,14), m:bwM(90,20,CZ+118,1), c:0xf6eee0});
-      R.dance=[]; for(let k=0;k<5;k++){ const pair=[folkAt(folk(100+k,false,{woman:false}), 0, 0, 7, Math.PI, 'dance'), folkAt(folk(200+k,false,{woman:true}), 0, 0, -7, 0, 'dance')]; const m=inBake(pair,'sudance'); m.position.set(0,0,CZ); G.add(m); R.dance.push({m, a:k*1.257, r:70+(k%2)*30}); }
+      R.dance=[]; for(let k=0;k<5;k++){ const pair=[folkAt(folk(100+k,false,{woman:false}), 0, 0, 7, Math.PI, 'dance'), folkAt(folk(200+k,false,{woman:true}), 0, 0, -7, 0, 'dance')]; const m=new T.Group(); m.position.set(0,0,CZ); for(const f of pair){ m.add(f.root); f.as.ph=(k*0.37+(f===pair[1]?0.5:0))%1; figs.push(f); } G.add(m); R.dance.push({m, a:k*1.257, r:70+(k%2)*30}); }
       // guests in the armchairs
       figs.push(folkAt(folk(7,false,{woman:true}), 180, 2, 115, -2.1, 'sit', 14), folkAt(folk(8,false,{woman:false}), 180, 2, 185, -1.1, 'sit', 14), folkAt(folk(9,false,{woman:true}), -40, 2, 40, 0.5, 'sit', 14));
       // the bellhop: a red jacket with brass buttons, a pillbox hat
-      figs.push(folkAt(makeFolk({ top:0xc8203a, bot:0x141016, shoe:0x141016, skin:0xd8a27c, body:[ pt(SPH(5,4), bwM(-1.4,28,3.1,0.4), 0xe6a83a), pt(SPH(5,4), bwM(1.4,28,3.1,0.4), 0xe6a83a), pt(SPH(5,4), bwM(-1.4,24,3.1,0.4), 0xe6a83a), pt(SPH(5,4), bwM(1.4,24,3.1,0.4), 0xe6a83a) ],
-        head:[ pt(CYL(2.6,2.6,2.6,12), bwM(0.8,7.8,0.4,1,1,1,0,0,-0.2), 0xc8203a), pt(CYL(2.7,2.7,0.5,12), bwM(0.9,9.1,0.4,1,1,1,0,0,-0.2), 0xe6a83a) ] }), 92, 0, 52, -1.4));
+      figs.push(folkAt(makeFolk({as:{k:'bell', c1:0xc8203a, c2:0x1a161e, c3:0xe6a83a, hr:0x2e2018, sk:0xd8a27c, age:0, vig:3, size:92}}), 92, 0, 52, -1.4));
     } else {
       // the slot machines: rows of them, back to back, their screens running; stools; the cashier's cage; two card tables
       const SL=[], ST2=[], players=[]; let n=0;
@@ -446,23 +429,23 @@
       rs(R, ibox(-190,200,14,42,0,43));
       pic(G, 60, 14, signTex('cashier','CASHIER',{w:512,h:120,bg:'#141016',fg:'#f0c050',font:'Monoton'}), -238, 96, 200, Math.PI/2);
       for(const [tx,tz] of [[-180,70],[180,70]]){ F.push({g:sectorGeo(0,34,-Math.PI/2,Math.PI,0,30,12), m:bwM(tx,0,tz,1), c:0x2f8a5a}); rs(R, ibox(tx,tz+10,34,18,0,30));
-        figs.push(folkAt(makeFolk({ top:0xf6f4ee, bot:0x141016, shoe:0x141016, body:[ pt(BOX(7.4,10.6,0.7), bwM(0,25.2,2.75,1), 0x141016), pt(BOX(1.8,1,0.7), bwM(0,31,2.9,1), 0xc8203a) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018) ] }), tx, 0, tz-8, 0));
+        figs.push(folkAt(makeFolk({as:{k:'vest', c1:0x1a161e, c2:0x141016, c3:0xc8203a, hr:0x2e2018, sk:tx<0 ? 0xe0ba90 : 0x8a5a3e, style:2, vig:2, drive:'LR'}}), tx, 0, tz-8, 0, 'play'));
+        for(const q of [-1.1,0,1.1]) F.push({g:new T.CylinderGeometry(5,4.4,16,9), m:bwM(tx+Math.sin(q)*45,8,tz+Math.cos(q)*45,1), c:0xc89030});
         for(const q of [-1.1,0,1.1]) figs.push(folkAt(folk(400+tx+q*10|0,true), tx+Math.sin(q)*44, 0, tz+Math.cos(q)*44, q+Math.PI, 'sit', 16)); }
       // the dome bar: a round bar under the old windows, stools round it, a piano on the old bandstand
       rs(R, iring(0,CZ,48,68,0,7,0,40)); F.push({g:sectorGeo(48,68,0,6.2832,0,40,28), m:bwM(0,0,CZ,1), c:0x5a3218}, {g:sectorGeo(46,70,0,6.2832,40,43,28), m:bwM(0,0,CZ,1), c:0xd8b060});
       for(let k=0;k<12;k++){ const q=k*Math.PI/6; F.push({g:new T.CylinderGeometry(5,5,22,8), m:bwM(Math.sin(q)*82,11,CZ+Math.cos(q)*82,1), c:0xd8b060}); if(k%3===1) figs.push(folkAt(folk(500+k,true), Math.sin(q)*84, 0, CZ+Math.cos(q)*84, q+Math.PI, 'sit', 22)); }
       F.push({g:new T.BoxGeometry(40,30,18), m:bwM(-50,29,CZ+136,1), c:0x141016}); rs(R, iring(0,CZ,120,RR+4,-0.75,1.5,0,14)); F.push({g:sectorGeo(120,RR,-0.75,1.5,0,14,12), m:bwM(0,0,CZ,1), c:0x2a2034});
-      figs.push(folkAt(folk(600,true,{top:0x141016}), -50, 14, CZ+150, Math.PI, 'sit', 18));
+      figs.push(folkAt(folk(600,true,{top:0x141016}), -50, 14, CZ+150, Math.PI, 'play', 18));
       // the ceiling's little lights
       const LI=[]; for(let x=-220;x<=220;x+=40) for(let z=30;z<=290;z+=40) LI.push({x, y:129, z, s:6, sy:0.6, sz:6, c:0xfff0c0}); batch(bwGeo('boxc'), LI, {key:'in-clight', parent:G, noChunk:true, ink:false, cel:false});
     }
-    if(F.length) G.add(things(F,'sufurn')); if(figs.length) G.add(inBake(figs,'sufolk'));
+    if(F.length) G.add(things(F,'sufurn')); if(figs.length) castCrowd(G,figs);
     // the lobby ceiling's centrepiece of little electric bulbs (1927): rings of them round a rosette
     if(!now){ const BU=[]; for(const [r,n2] of [[14,10],[28,20],[42,28],[56,36]]) for(let k=0;k<n2;k++){ const q=k*6.2832/n2; BU.push({x:Math.sin(q)*r, y:128, z:150+Math.cos(q)*r, s:2.2, c:0xfff0b0}); }
       batch(bwGeo('sphlo'), BU, {key:'in-bulb', parent:G, noChunk:true, ink:false, cel:false}); R.bulbs=glow(G, 0, 120, 150, 150, 0.35); }
     // who greets them: the desk clerk in 1927, the casino's host today
-    const cl=now ? makeFolk({ top:0x141016, bot:0x141016, shoe:0x141016, skin:0x8a5a3e, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6f4ee), pt(BOX(1.4,4.4,0.7), bwM(0,28.2,2.9,1), 0xb070ff), pt(BOX(2.6,1.2,0.4), bwM(-3,28.5,2.9,1), 0xf0c050) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x141016) ] })
-      : makeFolk({ top:0x2c3a6b, bot:0x3a3440, shoe:0x141016, body:[ pt(BOX(3,6,0.6), bwM(0,28.4,2.5,1), 0xf6eee0), pt(BOX(1.8,1,0.7), bwM(0,31,2.9,1), 0x141016) ], head:[ pt(SPH(10,6), bwM(0,5.6,-0.4, 3.85,2.7,3.9), 0x2e2018), pt(BOX(3.6,0.7,0.6), bwM(0,2.2,3.7,1), 0x2e2018) ] });
+    const cl=makeFolk({as:now ? {k:'suit', c1:0x1c1a22, c2:0x141016, c3:0xb070ff, hr:0x141016, sk:0x8a5a3e, age:0, vig:3, who:'clerk'} : {k:'suitm', c1:0x2c3a6b, c2:0x3a3440, c3:0x141016, hr:0x2e2018, sk:0xf0c8a8, style:2, age:1, vig:2, who:'clerk'}});
     const cx=now?40:-214, cz=now?40:200, chd=now?-0.6:Math.PI/2; cl.root.position.set(cx,0,cz); cl.root.rotation.y=chd; G.add(cl.root);
     R.npcs=[{ id:'clerk', fig:cl, x:cx+R.ox, y:0, z:cz+R.oz, hd:chd, r:now?80:110, lines:()=>now ? [
         ['npc', TODAY() ? 'Welcome to the Backbeat! Can I get you a players’ card?' : 'Welcome to the Sultana Palace! Can I get you a players’ card?'],['npc','...No pockets. Right. Birds.'],
@@ -587,7 +570,7 @@
       if(IN.talk && IN.talk.npc && Math.hypot(r.x-IN.talk.npc.x, r.z-IN.talk.npc.z)>320){ IN.talk=null; IN.who=null; }
       if(!IN.ph && !GATE.ph && W.t>IN.coolT) for(const X of R.exits){ const dx=r.x-X.x, dz=r.z-X.z, dy=r.y-HOVER_H-X.y; if(dx*dx+dz*dz>X.r*X.r || dy<-8 || dy>(X.h||30)) continue;
         if(X.dir!=null){ const tw=Math.sin(r.head)*Math.sin(X.dir)+Math.cos(r.head)*Math.cos(X.dir); if(tw<0.2 || (B.mode==='ground' && Math.abs(B.v)<2)) continue; }
-        IN.exit=X; if(X.era && X.era!==W.era) junctionGo(X.era); else inGo(null); break; }   // (in the Junction, a pipe to another year: g9c_junction)
+        IN.exit=X; inGo(null); break; }
       return; }
     // in the town: a door near, a word about it; walk (or fly low) in through it
     if(IN.ph || GATE.ph || W.cover || W.t<IN.coolT) return;
