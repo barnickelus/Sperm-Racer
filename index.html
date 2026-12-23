@@ -114611,7 +114611,7 @@ function pkxDress(g, K, X){
   const pr=[0,1,2].map(()=>{ const o=new T.Object3D(); g.add(bodyPart(o)); return o; }), hand=new T.Object3D(); ride.add(hand); ud.motionProbes.push(['pen',hand,'pos'],['clip',pr[0],'pos'],['sheet',pr[1],'pos'],['ticks',pr[2],'pos']);
   ud.foot=3.7; ud.nose=5.4; ud.under=0.3;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.pkx={ U, FU, ride, hold, board, page, arm, AU, led, pr, hand, rows:[], sig:null, job:null, nextB:-99, raceT:0, stT:0, st:0, sgT:0, sg:0, signed:false, pTake:-9, pBoost:false, boT:-9, clip:0, clipV:0, clipT:0, fl:0, flV:0, fT:0, hd:0, hdV:0, kx:0, kxV:0, pgT:-9, pgS:1, pgP:new T.Vector3(), pgQ:new T.Quaternion(),
-    e:0, eV:0, on:false, p:new T.Vector3(), pV:new T.Vector3(), el:new T.Vector3(), elV:new T.Vector3(), ay:new T.Vector3(0,1,0), ayV:new T.Vector3(), az:new T.Vector3(0,0,1), azV:new T.Vector3() };
+    pB:null, e:0, eV:0, on:false, p:new T.Vector3(), pV:new T.Vector3(), el:new T.Vector3(), elV:new T.Vector3(), ay:new T.Vector3(0,1,0), ayV:new T.Vector3(), az:new T.Vector3(0,0,1), azV:new T.Vector3() };
   pkxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 // who is on the list: everybody else in this race (the first five, in the order they stood on the grid), and nobody anywhere else
@@ -114628,7 +114628,8 @@ function pkxTick(o, R, now, dt, S, C, q){
     else for(let i=0;i<F.length;i++) X.rows[i].q=F[i]; }
   if(P){ const n=cur==='win' ? 5 : cur==='rest' ? 2 : 3; X.rows.forEach((r,i)=>{ r.on=i<n; r.was=cur==='passed' && i===2; r.tk=i<n?1:0; r.st=r.was?1:0; r.nt=r.st; }); X.st=X.stT=cur==='win'?0.95:0; X.sg=0; }
   // ---- who is behind him, and what that asks for: a tick, or a line through one. A place has to hold for half a second, and the first three seconds are nobody's
-  let job=X.job; X.raceT=racing ? X.raceT+dt : 0; const go=racing && X.raceT>3 && R.place>0;
+  let job=X.job; { const J=B-X.pB-(C.rate||0)*dt; if(X.pB!=null && Math.abs(J)>0.6){ const k=Math.round(J); if(job) job.b0+=k; X.nextB+=k; X.stB=(X.stB||0)+k; } X.pB=B; }   // (the beat's count jumps when the music changes, at the line or on another station: what he has planned goes with it)
+  X.raceT=racing ? X.raceT+dt : 0; const go=racing && X.raceT>3 && R.place>0;
   if(go) for(const r of X.rows){ const b=r.q.place>R.place; if(b!==r.want){ r.want=b; r.wT=now; } }
   if((E.takeT||-9)!==X.pTake){ X.pTake=E.takeT||-9; if(!P && now-X.pTake<0.2){ X.clipT=1; X.clipV+=22; X.kxV+=3; X.job=job=null; X.pgT=now; X.pgS=dbRnd(S)<0.5?-1:1; X.board.updateWorldMatrix(true,false); o.updateWorldMatrix(true,false); X.pgP.set(0,PKX.YT-PKX.HS/2,0.3); X.board.localToWorld(X.pgP); o.worldToLocal(X.pgP); X.board.getWorldQuaternion(X.pgQ); o.getWorldQuaternion(_pkQ).invert(); X.pgQ.premultiply(_pkQ); } }
   if(X.clipT && now-X.pgT>0.55){ X.clipT=0; X.clipV-=6; }
