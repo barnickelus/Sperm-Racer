@@ -25,11 +25,15 @@ Done
 - **"Roof top grounding overlapping"**: roofs have a surface the birds stand on, and a shade under them; the two are never in one place on the ground.
 - **"The beach towels glow and look kinda weird from far away"**: a colour below black in the far towels, blown up by the glow. Fixed for everything drawn that way.
 - **"When they bump into each other they kinda slide"**: a push moves the body over its feet, then a step follows. Everybody's feet stay where they are put.
-- Seven tests in a browser now (`CLAUDE.md`, "The game"), among them one that plays the money through its panels.
+- Eight tests in a browser now (`CLAUDE.md`, "The game"), among them one that plays the money through its panels.
+- **All of it is recorded:** 2,845 new takes; 755 takes of 1989's talk that nobody says any more are gone, the first recordings all kept. Fifteen checks and all eight browser tests pass in
+  all five years. Against the live game the page and its list of voices are 116 KB more to fetch and the voices 48 MB more to store (a voice is only fetched when somebody is about to speak).
 
 Learned
 - **Lines written straight into code are silent**, and no check noticed for weeks: the birds' answers at Mr. Finch's window and at the Don's feast were never recorded. They live in
   the tables now.
+- `pack-scenes.py drop` keeps only what the six line lists ask for, and other lists have voices too (`cast-v1.json`): to clear old takes out, give it everything except what the old lists had
+  and the new ones do not.
 - Check a sentence of history against its record before writing it, not after: six of the notes drafted for 1932 said more than their records did.
 - A test that turns the clock back between runs breaks the birds' strokes (`W.last` must never go backward). It is the test's fault, not the game's.
 - `foot-test.mjs` lets a foot slip by up to 15 per cent of the body's own movement (it was written with 10), and `glow-test.mjs` lets one dot in 200,000 by: both were loosened when the
