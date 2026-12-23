@@ -133,7 +133,7 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
 '''
 once('<body>\n', '<body>\n' + cover, 'cover')
 # 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
-DAY = '22 December 2026'
+DAY = '23 December 2026'
 cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
 s = s.replace('@CAST@', cast).replace('@DAY@', DAY)
 edition = hashlib.sha256(s.encode()).hexdigest()[:8]

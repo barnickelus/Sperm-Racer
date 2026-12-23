@@ -69,7 +69,11 @@
     const sd=(x,y,z)=>{ x=Math.abs(x); return fbMin(dT(x,y,z),dA(x,y,z),k0); };
     // (the same body with its arms hanging. Folding alone would crumple the top of the shoulder, so what lies above the armpit is
     //  then laid on this form, where the slope of the neck runs out over the cap and down the arm in one line)
-    const dH=(x,y,z)=>{ const ax=Math.abs(x)-px, s=FB_PY-y; let v; if(s<0){ const zz=z*A0[0]/A0[1], q=s*(A0[0]/(.5+A0[0]-(f?.92:1.12))); v=Math.sqrt(ax*ax+zz*zz+q*q)-A0[0]; } else { A(s,ar); v=fbEll(ax-ar[2],z-ar[3],ar[0],ar[1]); } return fbMin(dT(Math.abs(x),y,z),v,1.5); };
+    // (seen level, from the front, a shoulder is a round thing: the muscle comes off the point of the collar bone in one curve and is
+    //  widest a hand's breadth down the arm. It was drawn as wide at the top as there, and that made a corner of it, like a coat on
+    //  its hanger, which pictures taken from a bird's height had not shown: the steward, 2026-12-23. A jacket keeps a little of the corner)
+    const CS=o.pad ? 1.3 : 1.9, C0=A(CS,[0,0,0,0]).slice(), cc=[C0[2],CS,C0[3]], cr=[C0[0],CS+.5+A0[0]-(f?.92:1.12),C0[1]];
+    const dH=(x,y,z)=>{ const ax=Math.abs(x)-px, s=FB_PY-y; let v; if(s<CS){ v=fbBall(ax,s,z,cc,cr); } else { A(s,ar); v=fbEll(ax-ar[2],z-ar[3],ar[0],ar[1]); } return fbMin(dT(Math.abs(x),y,z),v,1.5); };
     const settle=(p,e)=>{ const g=fbSm(28.6,30.4,p[1]); if(g<=0) return p; let [x,y,z]=p; for(let i=0;i<4;i++){ const h=.04, d=dH(x,y,z), gx=dH(x+h,y,z)-dH(x-h,y,z), gy=dH(x,y+h,z)-dH(x,y-h,z), gz=dH(x,y,z+h)-dH(x,y,z-h), l=Math.hypot(gx,gy,gz)||1, t=Math.max(-.5,Math.min(.5,(d-(e||0))*g*.8)); x-=gx/l*t; y-=gy/l*t; z-=gz/l*t; } return [x,y,z]; };
     const m=F.lite?7:F.fine?9:F.lo?3:4, n=4*m, c=F.fine?2:1, R=F.fine?5:F.lo?2:3, L=4*c+2*R, ja=F.fine?12:F.lo?4:7, jb=ja+R, J=jb+(F.fine?6:F.lo?2:4), YN=34, y0=o.y0;
     // the ring round the root of the arm, where a sleeve is set in: from the armpit up over the cap of the shoulder
@@ -99,8 +103,8 @@
     for(let j=0;j<J;j++) for(let k=0;k<n;k++){ const h=k<2*m ? k : n-1-k; if(j>=ja && j<jb && h>=m-c && h<m+c) continue; const k1=(k+1)%n, a=ids[j][k], b=ids[j][k1], d=ids[j+1][k1], e=ids[j+1][k]; if(a<0||b<0||d<0||e<0) continue; const y=N.v[a][1]; N.face(0,a,b,d,e,j>jb-1 ? [N.v[a][0]*.4,y-2.2,0] : [N.v[a][0]*.3,y,0]); }
     // the arm, from the ring on: near the shoulder still on the melted form, below it the arm's own (or its sleeve's)
     const hem=o.sl.hem, palm=hem==='palm', PT=palm ? nfPalmTab(F,f) : null, end=palm ? 13 : hem;
-    const run=(S0,cut)=>{ const r=(F.fine ? [1.95,2.6,3.4,4.3,5.1,5.7,6.2,6.6,7.0,7.4,7.9,8.6,9.4,10.4,11.3,12,12.6] : F.lo ? [2.3,4.4,6.2,7.4,9.6,12] : [2.2,3.6,5.2,6.2,7.1,8.4,10.4,12]).filter(s=>s<cut-.3); r.push(cut); return r; };
-    const sleeve=(piece,ringIds,sg,rows,pt,first)=>{ let prev=ringIds; rows.forEach((s,j)=>{ const cur=[], tl=Math.max(0,1-(j+1)/3); for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, q=pt(s+((s0(p)-sm)*.8+sm-.6)*tl,p,s); cur.push(N.add([q[0]*sg,q[1],q[2]],s>2.8 ? 1 : Math.max(.55,wt(q[0],q[1],q[2])+(1-wt(q[0],q[1],q[2]))*fbSm(.6,2.6,s)))); }
+    const run=(S0,cut)=>{ const r=(F.fine ? [1.1,1.95,2.6,3.4,4.3,5.1,5.7,6.2,6.6,7.0,7.4,7.9,8.6,9.4,10.4,11.3,12,12.6] : F.lo ? [2.3,4.4,6.2,7.4,9.6,12] : [2.2,3.6,5.2,6.2,7.1,8.4,10.4,12]).filter(s=>s<cut-.3); r.push(cut); return r; };
+    const sleeve=(piece,ringIds,sg,rows,pt,first)=>{ let prev=ringIds; rows.forEach((s,j)=>{ const cur=[], tl=F.fine ? (j ? Math.max(0,1-j/3) : .92) : Math.max(0,1-(j+1)/3); for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, q=pt(s+((s0(p)-sm)*.8+sm-.6)*tl,p,s); cur.push(N.add([q[0]*sg,q[1],q[2]],s>2.8 ? 1 : Math.max(.55,wt(q[0],q[1],q[2])+(1-wt(q[0],q[1],q[2]))*fbSm(.6,2.6,s)))); }
         for(let i=0;i<L;i++){ const i1=(i+1)%L, x=axis(s); N.face(piece,prev[i],prev[i1],cur[i1],cur[i],[x[0]*sg,x[1],0]); } prev=cur; }); return prev; };
     const rowsA=run(0,end), arms=[];
     for(const sg of [1,-1]){ const id0=rid[sg]; let last=sleeve(1,id0,sg,rowsA,(s,p,s1)=>armAt(s,p,s1>2.7),true);
@@ -128,8 +132,8 @@
   const nfNeckAt=(F,f)=>{ const k=f?'nkF':'nkM'; return F[k]||(F[k]=fbTab(F,f?FB_T_F:FB_T_M)); };
   const nfPalmTab=(F,f)=>{ const hs=f?1:1.16; return fbTab(F,NF_PALM.map(r=>[r[0],r[1]*hs,r[2]*hs,r[3]])); };
   // a second sleeve over the first, that some wear and some do not (o.over.opt): from just inside the shoulder to its own hem
-  function fbOverSleeve(F,o,q){ const {A,axis,L,s0,sm,armAt,wt,fold1,settle}=q, e=o.over.e, N=fbNet(), hem=o.over.hem, rows=(F.fine?[0,1.95,2.6,3.4,4.3,5.1,5.9,6.6]:F.lo?[0,2.3,4.6]:[0,2.2,3.6,5.2,6.4]).filter(s=>s<hem-.3).concat([hem,hem-.14]);
-    for(const sg of [1,-1]){ let prev=null; rows.forEach((s,j)=>{ const cur=[], last=j===rows.length-1, tl=Math.max(0,1-j/3); for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, ss=j===0 ? s0(p) : s+((s0(p)-sm)*.8+sm-.6)*tl, b=armAt(ss,p,s>2.7), x=axis(ss), dx=b[0]-x[0], dy=b[1]-x[1], dz=b[2], l=Math.hypot(dx,dy,dz)||1, g=last ? -.06 : j===0 ? .0 : e+.16*Math.min(1,s/hem); const w=j===0 ? wt(...b) : s>2.8 ? 1 : Math.max(.55,wt(...b)+(1-wt(...b))*fbSm(.6,2.6,s)); cur.push(N.add([(b[0]+dx/l*g)*sg,b[1]+dy/l*g,b[2]+dz/l*g],w)); }
+  function fbOverSleeve(F,o,q){ const {A,axis,L,s0,sm,armAt,wt,fold1,settle}=q, e=o.over.e, N=fbNet(), hem=o.over.hem, rows=(F.fine?[0,1.1,1.95,2.6,3.4,4.3,5.1,5.9,6.6]:F.lo?[0,2.3,4.6]:[0,2.2,3.6,5.2,6.4]).filter(s=>s<hem-.3).concat([hem,hem-.14]);
+    for(const sg of [1,-1]){ let prev=null; rows.forEach((s,j)=>{ const cur=[], last=j===rows.length-1, tl=F.fine ? (j>1 ? Math.max(0,1-(j-1)/3) : .92) : Math.max(0,1-j/3); for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, ss=j===0 ? s0(p) : s+((s0(p)-sm)*.8+sm-.6)*tl, b=armAt(ss,p,s>2.7), x=axis(ss), dx=b[0]-x[0], dy=b[1]-x[1], dz=b[2], l=Math.hypot(dx,dy,dz)||1, g=last ? -.06 : j===0 ? .0 : e+.16*Math.min(1,s/hem); const w=j===0 ? wt(...b) : s>2.8 ? 1 : Math.max(.55,wt(...b)+(1-wt(...b))*fbSm(.6,2.6,s)); cur.push(N.add([(b[0]+dx/l*g)*sg,b[1]+dy/l*g,b[2]+dz/l*g],w)); }
         if(prev) for(let i=0;i<L;i++){ const i1=(i+1)%L, x=axis(s); N.face(0,prev[i],prev[i1],cur[i1],cur[i],[x[0]*sg,x[1],0]); } prev=cur; }); }
     fbLight(N); N.v=N.v.map((p,i)=>settle(fold1(p,p[0]<0?-1:1,N.w[i]),e+.03)); fbRelight(N);
     fbPiece(F,N,0,i=>N.w[i]>.985 ? (N.v[i][1]>24.8 ? (N.v[i][0]<0?3:4) : (N.v[i][0]<0?8:9)) : .4*N.w[i],o.over.slot||1,{ln:8,opt:o.over.opt}); }

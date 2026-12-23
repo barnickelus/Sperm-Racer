@@ -216,7 +216,11 @@
   function camTick(dt, snap){
     const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2; IN.y=r.y;
     const tall=Math.max(0, 1-camera.aspect);   // (a phone held upright: the lens stands further back and a little higher, and sees wider)
-    const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : 0.56+0.1*tall;   // (standing: over the hats, looking down at the two of them)
+    // (ON THE GROUND the lens is level with the middle of the people, and further back with a longer lens, so that they are seen from
+    //  the front as they are built. It used to look down from over their hats through a wide lens: all shoulders and no legs; from the
+    //  boards it would be all legs. The steward, 2026-12-23. On the run it rises a little, to show the way; dragging still goes anywhere)
+    const low=!air && !IN.room && !C.mode, run=low ? clamp((Math.abs(B.v)-8)/40,0,1) : 0;
+    const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
     const BD=lerp(baseD, 150*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, 0.12, fk);   // (in a narrow stair, the lens looks down the well)
@@ -238,5 +242,5 @@
     if(!IN.room){ const gy=groundAt(_cP.x,_cP.z)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3; }
     if(C.jolt>0){ C.jolt=Math.max(0,C.jolt-dt*3.2); const j=C.jolt*C.jolt*4.5; _cP.y+=Math.sin(W.t*61)*j; _cP.x+=Math.sin(W.t*47)*j*0.7; }   // (a crash is felt)
     camera.position.copy(_cP); camera.lookAt(_cT);
-    const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
+    const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : low ? 45 : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
   }
