@@ -61694,7 +61694,7 @@ function irNoiseTex(){ const N=256, R=harbRnd(0x6E01), a=new Uint8Array(N*N), b=
   for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const i=(y*N+x)*4, j=((y+17)&255)*N+((x+37)&255); D[i]=a[y*N+x]; D[i+1]=b[y*N+x]; D[i+2]=a[j]; D[i+3]=b[j]; }
   const t=new T.DataTexture(D,N,N,T.RGBAFormat); t.wrapS=t.wrapT=T.RepeatWrapping; t.minFilter=t.magFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
 function irClaySheet(PAL, seed, w0, wr, pipeP, fine){
-  const W=1024, H=4, R=harbRnd(seed), Q=harbRnd(seed+77), tot=PAL.reduce((a,b)=>a+b[1],0), D=new Uint8Array(W*H*4);
+  const W=1024, H=64, R=harbRnd(seed), Q=harbRnd(seed+77), tot=PAL.reduce((a,b)=>a+b[1],0), D=new Uint8Array(W*H*4);
   const pick=prev=>{ for(let n=0;n<40;n++){ let r=R()*tot, k=0; for(;k<PAL.length-1;k++){ r-=PAL[k][1]; if(r<0) break; } if(k!==prev) return k; } return (prev+3)%PAL.length; };
   const bands=[]; let x=0, prev=-1;
   while(x<W){ let w=Math.round(w0+R()*wr); if(W-x<w+w0) w=W-x; const k=pick(prev); prev=k; bands.push({x0:x, x1:x+w, k, pipe:R()<pipeP}); x+=w; }
@@ -61704,7 +61704,10 @@ function irClaySheet(PAL, seed, w0, wr, pipeP, fine){
     for(let i=0;i<w;i++){ const q=(i+0.5)/w; let r=0; while(r<nr-1 && q>=cut[r+1]) r++; const f=(q-cut[r])/(cut[r+1]-cut[r]); let t=f*2-1; t=t+sag[r]*(1-t*t);      // (it sags: its fullest part lies low)
       const P=b.pipe && i>=w-3, sl=Math.max(-1,Math.min(1,-t/Math.sqrt(Math.max(0.10,1-t*t))*0.62)), px=Math.min(f,1-f)*(cut[r+1]-cut[r])*w, edge=(r===0&&f<0.5)||(r===nr-1&&f>=0.5), k=(P?0.96:1)*tone[r]*(1-(edge?0.58:0.40)*Math.exp(-px*px/3.2));
       for(let y=0;y<H;y++){ const o=(y*W+b.x0+i)*4, s=P ? cream : c; for(let m=0;m<3;m++) D[o+m]=Math.min(255,s[m]*255*k); D[o+3]=P ? (i===w-3?190:i===w-1?66:128) : 127.5+127.5*sl; } } }
-  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=t.wrapT=T.RepeatWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate=true;
+  // the rows: at the foot of the sheet the beds as they are, and up it the same beds running into one another; how far off a thing stands says which row it is read from
+  { const X=new Float64Array(W*3+1), row=D.slice(0,W*4); for(let m=0;m<4;m++){ X[0]=0; for(let i=0;i<W*3;i++) X[i+1]=X[i]+row[(i%W)*4+m]; const at=x=>{ const i=Math.floor(x); return X[i]+(X[i+1]-X[i])*(x-i); };
+      for(let y=0;y<H;y++){ const h=Math.pow(2,5.6*Math.max(0,Math.min(1,((y+0.5)/H-0.1)/0.8)))/2; if(h<0.51) continue; for(let i=0;i<W;i++) D[(y*W+i)*4+m]=Math.round((at(W+i+0.5+h)-at(W+i+0.5-h))/(2*h)); } } }
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=1; t.needsUpdate=true;      // (it is read along one line, so there is nothing for a slanted filter to do but cost)
   const mean=IR_V(0,0,0); for(let i=0;i<W;i++) for(let m=0;m<3;m++){ const v=D[i*4+m]/255; mean.setComponent(m,mean.getComponent(m)+v*v*(v*0.31+0.69)/W); }
   t.userData={bands:bands.map(b=>({u0:b.x0/W, u1:b.x1/W})), mean}; return t; }
 // hand-made: every point of the rock pushed a little off its true place, by where it stands (so points that share a place stay together)
@@ -61742,7 +61745,7 @@ function irClayMat(tex, o){ o=o||{};
         float grit=1.0-smoothstep(90.0+60.0*ns,230.0+130.0*ns,D), rough=1.0-smoothstep(130.0,400.0,D), star=0.0, far=smoothstep(210.0,680.0,D);
         // the one thing to look at here (irStar): it keeps its beds, its shade and its grit at any distance, and the air lets it through; what is round it goes quiet the sooner
       #ifndef ROAD
-        float crowd=step(0.001,vK.x);      // (the pillars: many and alike, so they go quiet sooner than anything)
+        float crowd=smoothstep(0.0,0.12,vK.x);      // (the pillars: many and alike, so they go quiet sooner than anything)
         far=max(far,crowd*0.90*smoothstep(120.0,400.0,D));
         star=uStarK*(1.0-smoothstep(uStarA.w*0.72,uStarA.w*1.18,distance(vW,uStarA.xyz))); far=clamp(far*(1.0+0.45*uStarK)+0.10*uStarK*smoothstep(150.0,260.0,D),0.0,1.0)*(1.0-0.92*star); grit=max(grit,star*(1.0-smoothstep(420.0,760.0,D))); rough=max(rough,star*(1.0-smoothstep(560.0,980.0,D)));
       #endif      // (far: her beds run together, her shade thins, and her edges go into the air behind them)
@@ -61774,7 +61777,7 @@ function irClayMat(tex, o){ o=o||{};
         #endif
         far*=1.0-0.80*smoothstep(0.0,0.02,slot);      // (not in the slot: its far wall is the picture)
         float k1=us/216.0, U=vU.x+wob*k1*(1.0-plain);
-        vec4 tx=texture2D(uSheet,vec2(U,0.5),far*4.4); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69); a=mix(a, uMean*(0.45+0.55*dot(a,vec3(0.34,0.56,0.10))/dot(uMean,vec3(0.34,0.56,0.10))), far*0.27);
+        vec4 tx=texture2D(uSheet,vec2(U,0.1+0.8*far)); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69); a=mix(a, uMean*(0.45+0.55*dot(a,vec3(0.34,0.56,0.10))/dot(uMean,vec3(0.34,0.56,0.10))), far*0.27);
         { float L=dot(a,vec3(0.30,0.59,0.11)), w=fwidth(L)+0.02; a=mix(a, mix(uCalmA*mix(0.74,1.0,smoothstep(0.050-w*0.5,0.050+w*0.5,L)),uCalmB,smoothstep(0.15-w,0.15+w,L))*(0.62+0.42*smoothstep(0.0,0.20,L/max(0.02,0.5*(tx.r+tx.g)))), clamp(-vK.w,0.0,1.0)*(1.0-plain)); }
         a=mix(a*vC, vC, plain);
         // drag lines, along the coil, and the two clays in it
@@ -61889,7 +61892,7 @@ function irFlush(B, mat, name, near){ let n=0; for(const [k,b] of B.m){ if(!b.I.
     if(IRIS_CLAY) irKnead(b.P, b.K, near, b.still);
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(b.P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(b.U,2)); g.setAttribute('aC',new T.Float32BufferAttribute(b.C,3)); g.setAttribute('aK',new T.Float32BufferAttribute(b.K,4));
-    g.setIndex(b.I); g.computeVertexNormals(); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mat); m.name=name+'_'+k; m.userData.iris='rock'; trackGroup.add(m); n+=b.I.length/3; } return n; }
+    g.setIndex(b.I); g.computeVertexNormals(); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mat); m.name=name+'_'+k; m.userData.iris='rock'; if(IRIS_CLAY) m.renderOrder=1; trackGroup.add(m); n+=b.I.length/3; } return n; }
 // the PAINTED-DESERT KIT's own arch and its pedestals, taken into this bag
 function irOld(B, fn){ const T2=irisRockB(); fn(T2); for(const b of T2.buckets.values()){ const d=irBk(B, b.P[0], b.P[2]), o=d.P.length/3, n=b.P.length/3;
     for(const v of b.P) d.P.push(v); if(IRIS_CLAY) for(let i=0;i<n;i++) d.U.push(b.U[i*2],0.6); else for(const v of b.U) d.U.push(v); for(const v of b.C) d.C.push(v); for(let i=0;i<n;i++) d.K.push(0,0,0,0); for(const v of b.I) d.I.push(v+o); } }
@@ -62079,12 +62082,12 @@ function irLand(F, mat, G, near){ const {NX,NZ,CS,x0,z0,H,HS}=F, n=NX*NZ, P=new 
       const w=isF(bx-1,bz), e=isF(bx+1,bz), n=isF(bx,bz-1), s=isF(bx,bz+1), A=a, B=a+2, C=a+2*NX, D=C+2; if(!w&&!e&&!n&&!s){ J.push(A,C,B, B,C,D); continue; }
       const L=[A]; if(w) L.push(A+NX); L.push(C); if(s) L.push(C+1); L.push(D); if(e) L.push(B+NX); L.push(B); if(n) L.push(A+1); const m=a+NX+1; for(let q=0;q<L.length;q++) J.push(m,L[q],L[(q+1)%L.length]); }
     const t=new T.BufferGeometry(); for(const k of ['position','normal','uv','aC','aK']) t.setAttribute(k,g.attributes[k]); t.setIndex(J); const hx=(a1-a0)/2*CS, hz=(c1-c0)/2*CS; t.boundingSphere=new T.Sphere(IR_V(x0+(a0+a1)/2*CS,(lo+hi)/2,z0+(c0+c1)/2*CS), Math.hypot(hx,hz,(hi-lo)/2)+4);
-    const m=new T.Mesh(t,mat); m.name='irLand_'+tz+tx; m.userData.iris='land'; G.add(m); }
+    const m=new T.Mesh(t,mat); m.name='irLand_'+tz+tx; m.userData.iris='land'; if(IRIS_CLAY) m.renderOrder=2; G.add(m); }      // (clay is dear to light: the racers and the road first, then the rock, then the ground, so that nothing is lit that something hides)
   const ring=[]; for(let ix=0;ix<NX-1;ix++) ring.push(ix); for(let iz=0;iz<NZ-1;iz++) ring.push(iz*NX+NX-1); for(let ix=NX-1;ix>0;ix--) ring.push((NZ-1)*NX+ix); for(let iz=NZ-1;iz>0;iz--) ring.push(iz*NX);
   const cx=x0+(NX-1)*CS/2, cz=z0+(NZ-1)*CS/2, op=[], ou=[], oi=[]; ring.forEach(k=>{ const x=P[k*3], z=P[k*3+2], dx=x-cx, dz=z-cz, L=Math.hypot(dx,dz)||1, X=cx+dx/L*(L+2600), Z=cz+dz/L*(L+2600); op.push(x,IRIS_PLAIN,z, X,IRIS_PLAIN,Z); ou.push(irisU(x,IRIS_PLAIN,z),z/90, irisU(X,IRIS_PLAIN,Z),Z/90); });
   const r=ring.length; for(let j=0;j<r;j++){ const a=j*2, b=((j+1)%r)*2; oi.push(a,b,a+1, b,b+1,a+1); }
   const o=new T.BufferGeometry(); o.setAttribute('position',new T.Float32BufferAttribute(op,3)); o.setAttribute('uv',new T.Float32BufferAttribute(ou,2)); o.setAttribute('aC',new T.BufferAttribute(new Float32Array(op.length).fill(1),3)); o.setAttribute('aK',new T.BufferAttribute(new Float32Array(op.length/3*4),4)); o.setAttribute('normal',new T.BufferAttribute(new Float32Array(op.map((v,i)=>i%3===1?1:0)),3)); o.setIndex(oi);
-  const m=new T.Mesh(o,mat); m.name='irLand_out'; m.userData.iris='land'; m.frustumCulled=false; G.add(m); g.dispose(); }
+  const m=new T.Mesh(o,mat); m.name='irLand_out'; m.userData.iris='land'; if(IRIS_CLAY) m.renderOrder=2; m.frustumCulled=false; G.add(m); g.dispose(); }
 
 /* — THE ROAD: a ribbon of dark clay extruded in ropes, the whole length of it: cream at each edge, a line of brick inside the cream, a marigold dash down the middle. — */
 function irRoadTex(){ const W=256, H=256, D=new Uint8Array(W*H*4), dk=[0.092,0.122,0.080,0.108].map(v=>[v,v,v]), cream=irHex(0xDDBB84), brick=irHex(0xC2401F), mari=irHex(0xF2A81C);
