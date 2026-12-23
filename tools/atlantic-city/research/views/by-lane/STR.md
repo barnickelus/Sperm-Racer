@@ -479,7 +479,7 @@ Butler's weather notes say thunderstorms that follow a day of excessive heat com
 - Note: A 1952 rule of thumb applied to 1927 and 1929 by inference; no storm frequencies found. Atlantic City faces the ocean to the southeast, so a northwest storm arrives over the back bays and meadows and moves out to sea.
 
 
-## 1929, late October (30)
+## 1929, September to November (30)
 
 
 **STR-013** · beach/beach-hospital-tents · object · low confidence · quote confirmed

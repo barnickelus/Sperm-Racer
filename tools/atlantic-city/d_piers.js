@@ -17,7 +17,7 @@
     { const p=PIER('grand'); pierArch(p,'DIVING HORSE TWICE DAILY');
       const L=[], hw=120;
       P_.box(L,p.x-hw,p.x+hw,Y,Y+110,560,1240,BW.WHITE,2);
-      L.push({g:new T.CylinderGeometry(hw,hw,680,24,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2), m:bwM(p.x,Y+110,900,1,0.55,1), c:BW.RED}); hfBox(p.x-hw,p.x+hw,560,1240,Y+176,1);
+      L.push({g:new T.CylinderGeometry(hw,hw,680,24,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2), m:bwM(p.x,Y+110,900,1,0.55,1), c:BW.RED}); hfBox(p.x-hw,p.x+hw,560,1240,Y+176,1,true);
       P_.box(L,p.x-hw-10,p.x+hw+10,Y+104,Y+112,550,1250,BW.CREAM,0);
       P_.box(L,p.x-110,p.x+110,Y,Y+100,1420,1920,0xf0dcc0,2); P_.gable(L,p.x,Y+100,1670,230,510,70,0x2c3a6b,0);
       winMesh(L,{name:'acw-ballroom'});
@@ -45,7 +45,7 @@
       const B=[], bc=[BW.RED,BW.TEAL,BW.MUST,0x2c3a6b,BW.PINK];
       for(let z=420; z<820; z+=80) for(const sx of [-1,1]){ const c=PICK(bc), L=[]; B.push({x:p.x+sx*90, y:Y, z, s:60, sy:50, sz:70, c}); hfBox(p.x+sx*90-30,p.x+sx*90+30,z-35,z+35,Y+50,1); }
       batch(bwGeo('box'), B, {key:'booth', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/10.0))*step(vSW.y,${(Y+18).toFixed(1)})); }`});
-      batch(bwGeo('gable'), B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.CREAM})), {key:'roof'});
+      { const G=B.map(b=>({x:b.x, y:b.y+50, z:b.z, s:b.s+6, sy:22, sz:b.sz+6, c:BW.CREAM})); batch(bwGeo('gable'), G, {key:'roof'}); hfDrawn([[bwGeo('gable'), G]], true); }
       buildCarousel(p.x, 960); buildWheel(p.x, 1480); W.anglers=[p.x, p.z1-40]; }
   }
   // the Hippodrome Pier: a great domed hall (today a concert hall, the same dome)
@@ -160,8 +160,8 @@
       g.setAttribute('color', new T.BufferAttribute(C,3)); return g.rotateZ(sd*Math.PI/2); };
     for(const s of [1,-1]){ const c=new T.Mesh(beamGeo(s), bm); beam.add(c); }
     W.beam={g:beam, m:bm}; W.lighthouse=[x,Y+H+30,z];
-    W.lhHF=()=>{ hfDisc(x,z,56,Y+H+10,1); hfBox(x-150,x-40,z-60,z+60,Y+90,1); hfBox(x-155,x-35,z-65,z+65,Y+90+36,1); };   // (its own footprint, again, once its yard is cleared)
-    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3 && !Y89(); });   // (dark from 1933 till it was lit again: dark in 1989)
+    W.lhHF=()=>{ hfDisc(x,z,56,Y+H+10,1); hfBox(x-150,x-40,z-60,z+60,Y+90,1); hfBox(x-155,x-35,z-65,z+65,Y+90+36,1,true); hfDrawn(m.geometry); };   // (its own footprint, again, once its yard is cleared)
+    W.anim.push(dt=>{ W.beam.g.rotation.y+=dt*0.6; W.beam.m.opacity=0.16*sm(0.35,0.9,W.night); W.beam.g.visible=W.night>0.3 && !Y87(); });   // (dark from 1933 till it was lit again: dark in 1987)
   }
   function buildLucy(){
     const x=-7600, z=640, y=sandY(x,z)-13;
@@ -183,16 +183,16 @@
       : [[BW.RED,BW.CREAM],[0x2c3a6b,BW.CREAM],[BW.MUST,BW.CREAM],[BW.TEAL,BW.CREAM],[BW.PINK,BW.WHITE],[0x3d6a5a,BW.MUST]];
     for(let x=MAP.BW_X0+200; x<MAP.BW_X1-200; x+=R1(40,120)){
       if(onPier(x, 500) || Math.abs(x+7600)<260) continue; const sz=shoreZ(x);
-      if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); if(!OFFS()) hfDisc(x,z,26,y+62,1);
+      if(rnd()<0.62){ const z=R1(MAP.BW_Z1+110, sz-170), y=sandY(x,z), c=PICK(cols); um.push({x, y:y+46, z, s:64, sy:20, c:c[0], c2:c[1], rz:R1(-0.15,0.15)}); pole.push({x, y, z, s:2, sy:50, c:BW.WHITE}); W.umbrellas.push([x,y,z]); if(!OFFS()) hfUmbrella(x,z,33,y+46,20);
         if(rnd()<0.7) blankets.push({um:W.umbrellas[W.umbrellas.length-1], x:x+R1(-20,20), y:y+0.6, z:z+R1(10,40), s:R1(30,44), sy:1, sz:R1(22,30), ry:R1(-0.5,0.5), c:PICK([BW.RED,0x2c3a6b,BW.MUST,BW.WHITE,BW.TEAL,0xc0b0d8])}); } }
     for(let x=MAP.BW_X0+260; x<MAP.BW_X1-200; x+=R1(70,160)){ if(onPier(x, 400) || rnd()<0.4 || Math.abs(x+7600)<300) continue; const z=MAP.BW_Z1+R1(40,90), y=sandY(x,z), c=PICK(cols);
       if(now){ for(const dx of [-9,9]) chairs.push({x:x+dx, y, z:z+30, s:1, ry:R1(-0.3,0.3), c:c[0]}); continue; }
-      if(W.era!=='1989' && Math.abs(x-MACP.x)<66) continue;   // (Mac's own bit of sand: a tent stood on his feet until 2026-12-23)
+      if(W.era!=='1987' && Math.abs(x-MACP.x)<66) continue;   // (Mac's own bit of sand: a tent stood on his feet until 2026-12-23)
       tents.push({x, y, z, s:40, sy:44, sz:40, c:c[0]}); tentR.push({x, y:y+44, z, s:44, sy:26, sz:44, c:c[1]}); if(!OFFS()) hfBox(x-20,x+20,z-20,z+20,y+60,1); }
     // (1927: rows of folding deck chairs, wooden frames and canvas seats, shoulder to shoulder on the sand just outside the rail, facing
     //  the sea, as a photograph of the beach in 1925 shows them: research STR-022. Placed by their own number, not the shuffle, so
     //  nothing else on the beach moves)
-    const dch=[]; if(W.era==='1927'){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
+    const dch=[]; if(!NOW()){ const hh=k=>Math.abs(Math.sin(k*12.9898+4.1)*43758.5453)%1, CANV=[0xe8dec4,0xe2d6b8,0xd6cba8,0xece4cc];
       for(let x=MAP.BW_X0+320, i=0; x<MAP.BW_X1-320; x+=300, i++){ if(hh(i)>0.55*Math.min(1,W.quality) || Math.abs(x+7600)<320) continue;
         const n=4+Math.floor(hh(i+0.37)*9), c=CANV[Math.floor(hh(i+0.71)*CANV.length)];
         for(let k=0;k<n;k++){ const cx=x+(k-n/2)*15, z=MAP.BW_Z1+15+hh(i*7+k)*2; if(onPier(cx, z+60) || (Math.abs(cx-PORT.x)<60 && z<PORT.z+110) || Math.abs(cx-MACP.x)<48) continue;
@@ -200,7 +200,7 @@
     if(dch.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(-5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,6,1.3), m:bwM(5.8,2.5,5,1), c:0x7a5838}, {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(-5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838},
       {g:new T.BoxGeometry(1.3,15,1.3), m:bwM(5.8,7,-6.5,1,1,1,-0.45,0,0), c:0x7a5838}]), dch, {key:'dchair'});
-    if(OFFS()){ um.length=pole.length=blankets.length=tents.length=tentR.length=chairs.length=0; }   // (late October 1929, and the winter of 2027: the summer's things put away; g4c_29, g4_now)
+    if(OFFS()){ um.length=pole.length=blankets.length=tents.length=tentR.length=chairs.length=0; }   // (out of season: the summer's things put away; g4c_29, g4_now)
     if(chairs.length) batch(bwMerge([{g:new T.BoxGeometry(12,1.2,14), m:bwM(0,5,0,1), c:0xffffff}, {g:new T.BoxGeometry(12,13,1.2), m:bwM(0,10,-7.5,1,1,1,-0.45,0,0), c:0xffffff},
       {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(-5.5,2.5,-5,1), c:0xc8ccd4}, {g:new T.BoxGeometry(1,5,1), m:bwM(5.5,2.5,-5,1), c:0xc8ccd4}]),
       chairs.filter(q=>(Math.abs(q.x-PORT.x)>46 || q.z>PORT.z+110) && !(TODAY() && q.z<392 && DUNES.some(d=>q.x>d[0]-10 && q.x<d[1]+10))), {key:'bchair', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, step(0.5,fract((vSW.x+vSW.y)/3.0))*0.5); }`});
@@ -217,8 +217,10 @@
         for(int i=0;i<2;i++){ float s=i==0?1.0:-1.0, u=a*s+y+vPh*7.0; d=min(d, abs(fract(u)-0.5)*5.4); }
         float w=fwidth(vSW.y)*0.6; diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0x6a4f2c)}, (1.0-smoothstep(0.21,0.21+w,d))*nk); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(0xd9b870)}, (1.0-smoothstep(0.12,0.12+w,d))*nk); } }`});
     W.blankets=blankets; W.bchairs=chairs; W.dchairs=dch; W.btents=tents;   // (the blankets are laid out when it is known who sits on them: g_rest.js)
-    // (a drawn edge as fine as the people's; and close to, the cloth's ribs along its stripes)
-    W.blanketMat={key:'blanket', ink:0.0017, inkW:0.85, inkMax:0.6, frag:`{ float q=(vSW.x-vSW.z)/9.0, f=fract(q), w=fwidth(q); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, (smoothstep(0.5-w,0.5+w,f)-smoothstep(1.0-w,1.0,f))*0.68);
+    // (a drawn edge as fine as the people's; and close to, the cloth's ribs along its stripes. Far off, where a stripe is less than
+    //  a dot wide, the cloth is the one colour its stripes come to: the sum used to go below nothing there, a colour less than black,
+    //  and the glow took it up and spread it: the towels shone in blocks from the air, the steward's picture of 2026-12-23)
+    W.blanketMat={key:'blanket', ink:0.0017, inkW:0.85, inkMax:0.6, frag:`{ float q=(vSW.x-vSW.z)/9.0, f=fract(q), w=fwidth(q), st=clamp(smoothstep(0.5-w,0.5+w,f)-smoothstep(1.0-w,1.0,f),0.0,1.0); diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.WHITE)}, mix(st,0.5,smoothstep(0.2,0.55,w))*0.68);
       float nk=acwNear(80.0,240.0); if(nk>0.01){ float r=q*20.0, wr=fwidth(r); diffuseColor.rgb*=1.0-0.16*nk*(1.0-smoothstep(0.05,0.05+wr*1.4,abs(fract(r)-0.5)))*(1.0-smoothstep(0.25,0.6,wr));
         vec3 N=normalize(vSN); if(N.y<0.4) diffuseColor.rgb*=mix(vec3(1.0),vec3(0.8,0.76,0.8),nk); } }`};
     batch(bwGeo('box'), tents, {key:'tent', frag:`{ vec3 N=normalize(vSN); if(N.y<0.5) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/9.0))); }`});

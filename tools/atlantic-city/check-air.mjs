@@ -147,7 +147,7 @@ rule('Both motors loop without a click and neither clips.',
 const v8=air.airMotorOf(sr,'v8',3), ev=air.airMotorOf(sr,'ev',3);
 const centroid=x=>{ let lo=0,hi=0,p1=0,p2=0; for(let i=1;i<x.length;i++){ const d=x[i]-x[i-1]; hi+=d*d; lo+=x[i]*x[i]; } return Math.sqrt(hi/Math.max(1e-12,lo))*sr/(2*Math.PI); };
 const [v8Rate,v8Depth]=pulse(v8);
-rule('The 1989 motor is an eight burbling: its 38 firings a second come in uneven groups, so it lopes eight to thirteen times a second, and it is lower in tone than the plain later hum.',
+rule('The 1987 motor is an eight burbling: its 38 firings a second come in uneven groups, so it lopes eight to thirteen times a second, and it is lower in tone than the plain later hum.',
   v8Rate>=8 && v8Rate<=13 && v8Depth>.3 && centroid(v8)<.5*centroid(late));
 rule('Today\'s car is hardly a motor: tyres and a whine, smooth, and quieter than the later hum.',
   pulse(ev)[1]<.3 && rms(ev)<.8*rms(late));

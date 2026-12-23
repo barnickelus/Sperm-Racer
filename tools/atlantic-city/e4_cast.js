@@ -60,16 +60,16 @@
   // Robin Finch, today: auburn hair up in a knot, the family's spectacles, a denim jacket with a gold bird on it, a scarf
   CAST_K.robin=F=>{ const GD=castHex(0xf0c050), c=nfDress(F,true,{top:'cardi',hem:20.2,bust:.75,web:1.8,ln:18,leg:'long',loose:.12,shoe:7,arm:'long',cuff:15}); F.sph(.42,1.75,29.7,c(1.75,29.7)+.14,0,GD,{sx:1.5,sy:.8,sz:.4,rz:.4,w:6,h:4,nh:1}); F.sph(.22,2.3,30.02,c(2.3,30)+.14,0,GD,{sz:.5,w:5,h:3,nh:1});
     neoFace(F,true); neoEarrings(F); neoHair(F,'tail0',{lock:19}); castKnot(F,40.35,-1.35,1.3); castSpecs(F,castHex(0xc89030)); neoScarf(F,-1,c); };
-  // Walter Finch, 1989: sixty, a grey suit, a maroon tie, his father's round spectacles, not much on top
+  // Walter Finch, 1987: sixty, a grey suit, a maroon tie, his father's round spectacles, not much on top
   CAST_K.walter=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'thin'); castSpecs(F,castHex(0xc89030)); };
   const castFlag=F=>{ F.lim(.15,.15,24.04,0.44,FB_PX_M+5.62,5.65,9,castHex(0x8a8a92),{seg:6,opt:28,rx:-.77,rz:0.68}); F.box(6.2,4.2,.16,FB_PX_M+14.27,8.21,9.55,9,castHex(0xd6452f),{opt:28,rx:-.77,rz:0.68}); };
   // the walking-tour man of today: a bright quilted coat, a cap, a scarf, and a little flag on a stick so his party can find him
   CAST_K.guide=F=>{ const c=nfDress(F,false,{top:'puff',hem:17.2,ln:25,leg:'long',loose:.7,shoe:7,arm:'long',cuff:15,quilt:true}); neoFace(F,false); neoHair(F,'short'); neoCap(F); castTache(F); neoScarf(F,1,c);
     // (the stick stands up, clear of the head, when the elbow is bent and the hand is by the shoulder: here, with the arm hanging, it slants forward and out)
     castFlag(F); };
-  // the elephant's guide and the lighthouse's in the summer of 1989: a staff shirt with short sleeves, slacks, a cap (and the flag, for the one with a party to lead)
-  CAST_K.staff89=F=>{ nfDress(F,false,{top:'tee',hem:18.9,amp:.02,dip:.05,ln:0,leg:'long',loose:.55,crease:true,shoe:7,arm:27.2}); neoFace(F,false); neoHair(F,'short'); };
-  CAST_K.guide89=F=>{ CAST_K.staff89(F); neoCap(F); castTache(F); castFlag(F); };
+  // the elephant's guide and the lighthouse's in the summer of 1987: a staff shirt with short sleeves, slacks, a cap (and the flag, for the one with a party to lead)
+  CAST_K.staff87=F=>{ nfDress(F,false,{top:'tee',hem:18.9,amp:.02,dip:.05,ln:0,leg:'long',loose:.55,crease:true,shoe:7,arm:27.2}); neoFace(F,false); neoHair(F,'short'); };
+  CAST_K.guide87=F=>{ CAST_K.staff87(F); neoCap(F); castTache(F); castFlag(F); };
   // Mac: an army coat gone soft, a muffler, a flat cap, a grey beard
   CAST_K.mac=F=>{ const BR=castHex(0xc89030), c=castCoat(F,false,{hem:17.9,loose:.75}); castButtons(F,c,[[-.55,28.9],[-.55,26],[-.55,23.1]],BR,.32); castPanel(F,c,27.6,29.2,()=>.95,.06,15,{c:()=>-2.4,nx:3,ny:3}); castPanel(F,c,24.4,26.0,()=>.8,.07,castHex(0x2c3a6b),{c:()=>2.5,nx:3,ny:3});
     neoFace(F,false); neoHair(F,'short'); castBeard(F); castTache(F,1.15); castFlatCap(F,castHex(0x3e3c34)); neoScarf(F,1,c); };
@@ -102,9 +102,9 @@
     neoFace(F,false); neoHair(F,'thin'); castTache(F,1.1); castSpecs(F,H(0xc89030)); castFlatCap(F,H(0x4a4a52)); F.at(2.3,37.9,.4,1.35); F.lim(.1,.1,1.5,-1.5,0,0,5,H(0xe8b93a),{seg:5,nh:1}); F.at();
     F.lim(.26,.26,20.4,11.4,FB_PX_M-.5,2.4,9,H(0xc8a060),{seg:7,opt:28,closed:true,rx:Math.PI/2}); };
   // Mr. Twilley Crumb, land and shares, 1927 and 1929: a brown suit, a green tie, a straw hat (pushed over one ear by the Crash)
-  CAST_K.crumb=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'short'); castTache(F); castBoater(F,castHex(0xf0e0b0),castHex(0x2c3a6b),Y29()); };
-  // his grandson, 1989: a striped shirt, red braces, a yellow tie, hair combed back wet, and a telephone the size of a shoe
-  CAST_K.crumb89=F=>{ const H=castHex, RD=H(0xd02a2a), YL=H(0xf0c050), c=nfDress(F,false,{top:'blouse',hem:19.6,ln:0,leg:'long',loose:.75,crease:true,shoe:4,arm:'long',cuff:7,waist:22.6}); nfCollar(F,false,7,[[33.0,.1],[33.35,.2],[34.0,.2],[34.2,.12],[34.1,.02]]);
+  CAST_K.crumb=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'short'); castTache(F); castBoater(F,castHex(0xf0e0b0),castHex(0x2c3a6b),CRASH() || Y32()); };
+  // his grandson, 1987: a striped shirt, red braces, a yellow tie, hair combed back wet, and a telephone the size of a shoe
+  CAST_K.crumb87=F=>{ const H=castHex, RD=H(0xd02a2a), YL=H(0xf0c050), c=nfDress(F,false,{top:'blouse',hem:19.6,ln:0,leg:'long',loose:.75,crease:true,shoe:4,arm:'long',cuff:7,waist:22.6}); nfCollar(F,false,7,[[33.0,.1],[33.35,.2],[34.0,.2],[34.2,.12],[34.1,.02]]);
     for(const s of [-1,1]) castPanel(F,c,21.6,32.9,()=>.32,.09,RD,{c:y=>s*(2.15-.05*Math.max(0,y-28)),nx:3}); castPanel(F,c,23.2,31.9,y=>y>31?.36:.3+.052*(31-y),.13,YL,{nx:3}); F.sph(.42,0,32.25,c(0,32.2)+.12,0,YL,{sy:.9,sz:.5,w:6,h:4,nh:1});
     neoFace(F,false); neoHair(F,'short',{lock:19}); F.box(1.15,3.5,1.2,FB_PX_M-.75,16.0,.55,9,H(0x2a2a2e),{opt:28}); F.lim(.1,.13,20.6,17.6,FB_PX_M-.75,.95,9,4,{opt:28,seg:4}); };
   // the woman behind the pawnshop's counter: a plum cardigan, grey hair in a knot, and a jeweller's glass on a chain round her neck

@@ -1,13 +1,13 @@
   // ---------- music from places ----------
   // 1927: the dance band in the Grand Pier's ballroom, the carousel's band organ, the circus band in the Hippodrome, a coin piano in
   // every penny arcade. 1929: the ballroom at night, a radio on the lunch counter, someone practising the violin upstairs.
-  // 1989: the casino lounges, the video arcades, the record shops. Today: a band in the club on the boards, the casinos' pop,
+  // 1987: the casino lounges, the video arcades, the record shops. Today: a band in the club on the boards, the casinos' pop,
   // the karaoke bars, the arcades. Each piece is the game's own, written by rules and a seed (tools/atlantic-city/music), a loop
   // with half a second to spare at each end; it is fetched only when the birds come near, and heard from where it is: fainter
   // and duller with distance, duller still through a hall's walls, left or right as it lies. Indoors the rooms keep their own band.
   const acMusic=(()=>{
     const root='ac-music/', M0=0.5, XF=0.06;
-    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge89":{"f":"lounge89-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade89":{"f":"arcade89-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records89":{"f":"records89-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48}};
+    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge87":{"f":"lounge87-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade87":{"f":"arcade87-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records87":{"f":"records87-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48}};
     const raw=new Map(), bufs=new Map(), wantT=new Map(), busy=new Set(), bad=new Set();
     let srcs=null, bus=null, got=0, tried=0;
     const stat={live:0, fetched:0, decoded:0, failed:0};
@@ -21,24 +21,29 @@
     function places(){
       const P=[], at=(piece,p,o)=>{ if(p) P.push(Object.assign({piece, x:p[0], y:p[1], z:p[2], lvl:1, R:600, hall:0, h:[0,24], night:1, sync:false}, o)); };
       const shopY=TY()+30, shopZ=-34;
-      if(W.era==='1927'){
+      if(W.era==='1927' || (Y29() && !FALL())){
         if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:1, R:1500, hall:1700, h:[10,24.75], night:1.3, sync:true});
         at('carousel27', W.carouselAt, {lvl:0.85, R:1000, h:[9,23.5]});
         if(W.hipp) at('hipp27', [W.hipp[0], DY()+50, W.hipp[2]], {lvl:0.9, R:1300, hall:1500, h:[13,23.5], night:1.2});
         for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.6, R:440, h:[9,23.75]});
-      } else if(W.era==='1929'){   // (late October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
+      } else if(W.era==='1929'){   // (from October, out of season: the arcades are shut, the carousel is still, the Hippodrome dark)
         if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.6, R:1300, hall:1500, h:[19,24.5], night:1.2, sync:true});
         // (the radio on the lunch counter is the radios' own now: g_radio.js)
         for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});   // upstairs, the window open
-      } else if(W.era==='1989'){
-        for(const x of [300, -900, -3600, 4600]) at('lounge89', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
-        for(const p of shops('VIDEO ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.5, R:420, h:[10,26]});
-        for(const p of shops('RECORDS • TAPES', shopY, shopZ)) at('records89', p, {lvl:0.55, R:460, h:[10,22]});
+      } else if(W.era==='1932'){   // (July 1932: the ballroom of an evening, the carousel with nobody much on it, one arcade; and the fiddle still upstairs)
+        if(W.ballroom) at('ballroom27', [W.ballroom[0], DY()+50, W.ballroom[2]], {lvl:0.75, R:1300, hall:1600, h:[19,24.5], night:1.2, sync:true});
+        at('carousel27', W.carouselAt, {lvl:0.7, R:900, h:[11,22]});
+        for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.45, R:400, h:[10,22.5]});
+        for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});
+      } else if(W.era==='1987'){
+        for(const x of [300, -900, -3600, 4600]) at('lounge87', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
+        for(const p of shops('VIDEO ARCADE', shopY, shopZ)) at('arcade87', p, {lvl:0.5, R:420, h:[10,26]});
+        for(const p of shops('RECORDS • TAPES', shopY, shopZ)) at('records87', p, {lvl:0.55, R:460, h:[10,22]});
       } else if(W.era==='now'){
         at('venue', [300, TY()+40, -70], {lvl:0.9, R:850, hall:1500, h:[12,26.5], night:1.35});                         // the club on the boards
         for(const x of [-5200, -3600, 4600]) at('popnow', [x, TY()+40, -70], {lvl:0.45, R:520, hall:3000});           // the casinos still open play the hits
         for(const p of shops('KARAOKE BAR', shopY, shopZ)) at('popnow', p, {lvl:0.55, R:440, h:[15,26]});
-        for(const p of shops('ARCADE', shopY, shopZ)) at('arcade89', p, {lvl:0.45, R:400, h:[10,26]});
+        for(const p of shops('ARCADE', shopY, shopZ)) at('arcade87', p, {lvl:0.45, R:400, h:[10,26]});
       }
       // two tunes must not play over each other: of two places closer than this, the one named first keeps its music
       return P.filter((q,i)=>!P.slice(0,i).some(o=>Math.hypot(o.x-q.x, o.z-q.z)<320));

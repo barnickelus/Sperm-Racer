@@ -274,7 +274,7 @@ Atlantic City souvenir stores sold, above all, items in suede-like yellow leathe
 - Note: 1939 guide, used as a stand-in for 1929 (about ten years earlier); not a 1929 document. Used for 1927 and 1929 only as a plausible carry-back (about 10 to 12 years); no 1920s item list found. Confidence low for that reason.
 
 
-## 1929, late October (28)
+## 1929, September to November (28)
 
 
 **FUN-034** · amusements/wax-museum-fortune-tellers · fact · low confidence · quote confirmed · sensitive

@@ -89,10 +89,10 @@
       for(const g of W.groinX||[]) hit(g,150,24); }
     surfersTick(dt); }
 
-  // ---------- THE SURFERS (1989): they sit out past the break, go for a good one, ride along it, and paddle back ----------
+  // ---------- THE SURFERS (1987): they sit out past the break, go for a good one, ride along it, and paddle back ----------
   // (the city keeps beaches for them; none when it is flat, and none in a storm sea or in the dark)
-  function surfersBuild(){ SURF.riders=[]; if(!Y89()) return;   // (nor in the winter of 2027)
-    const COL=Y89() ? [[0xff4f8a,0x2ad0c0],[0xf2e23a,0x7a3ad0],[0x38c8f0,0xff6a3a],[0xf6f0e0,0xe23a4a],[0x9af04a,0x2a3a8a]] : [[0xf6f0e0,0x2a6a8a],[0xe8c878,0x3a2a24],[0x8ac8c0,0xf6f0e0],[0xf0a088,0x2a3a5a],[0xdfe8e4,0x9a3a2a]];
+  function surfersBuild(){ SURF.riders=[]; if(!Y87()) return;   // (nor in the winter of 2027)
+    const COL=Y87() ? [[0xff4f8a,0x2ad0c0],[0xf2e23a,0x7a3ad0],[0x38c8f0,0xff6a3a],[0xf6f0e0,0xe23a4a],[0x9af04a,0x2a3a8a]] : [[0xf6f0e0,0x2a6a8a],[0xe8c878,0x3a2a24],[0x8ac8c0,0xf6f0e0],[0xf0a088,0x2a3a5a],[0xdfe8e4,0x9a3a2a]];
     const SK=[0xe8b890,0xc88a5e,0x8a5a3c,0xf0c8a4], cap=(r,l)=>new T.CylinderGeometry(r*0.8,r,l,8,1).translate(0,-l/2,0);
     const limb=(g,a,b,r,c)=>{ const A=new T.Vector3(...a), B=new T.Vector3(...b), d=B.clone().sub(A), q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0), d.clone().normalize()); g.push({g:cap(r,d.length()), m:new T.Matrix4().compose(A,q,new T.Vector3(1,1,1)), c}, {g:new T.SphereGeometry(r*0.84,8,6), m:bwM(b[0],b[1],b[2],1), c}); };
     const fig=(pose,sk,tr)=>{ const g=[], hip=pose===0?[0,9,0]:pose===1?[0,3.4,0]:[0,2.6,-6], ch=pose===0?[1.5,17,2.5]:pose===1?[0,12,0.6]:[0,4.4,4], hd=pose===0?[2.6,22.4,4.6]:pose===1?[0,17.4,1.2]:[0,7.6,9.5];

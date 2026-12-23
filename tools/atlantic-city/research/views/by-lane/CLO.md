@@ -448,7 +448,7 @@ The 1927 Montgomery Ward catalogue sells a rayon-mesh Wave Protecting Cap, worn 
 - Note: The 20-cent price is on the line below the description (20F753.......20¢) and is not part of the quote.
 
 
-## 1929, late October (26)
+## 1929, September to November (26)
 
 
 **CLO-064** · beach/propriety-court-censors · fact · low confidence · quote confirmed

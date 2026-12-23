@@ -414,7 +414,7 @@ The Old Turnpike, the first highway into the city (opened about 1870), crossed t
 - Data: `{"start": "north end of Florida Ave", "end": "Shore Road, Pleasantville", "drawbridge_closed": "1939-03-17"}`
 
 
-## 1929, late October (32)
+## 1929, September to November (32)
 
 
 **MAP-033** · airfield/atlantic-city-airport-1920s · place · medium confidence · quote confirmed

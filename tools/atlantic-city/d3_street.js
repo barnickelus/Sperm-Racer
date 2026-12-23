@@ -1,6 +1,6 @@
   // ---------- THE STREET, CLOSE TO: cars by year at the people's scale, the trolley, kerbs and hydrants, the jetties ----------
   // (the people are about 7 units to the foot, so the cars are made to that: a 1927 sedan some 11 feet long and nearly 7 high,
-  //  a 1989 sedan 15 feet long and under 5 high, a car of today 14 to 15 feet and an SUV near 6 high. The streets are drawn
+  //  a 1987 sedan 15 feet long and under 5 high, a car of today 14 to 15 feet and an SUV near 6 high. The streets are drawn
   //  narrower than the real ones, so the cars are a little slim for their length, to keep two lanes on a side. Nothing here
   //  draws from the shuffle (rnd): what varies goes by a number from the thing itself)
 
@@ -37,11 +37,11 @@
       cBox(30,36,44,0,37,-22,0xffffff), cBox(30.6,3,45,0,56,-22,0xe8dcc0,1), cBox(30.6,3,45,0,20,-22,0xe8dcc0,1)]);
     return [sedan, tour, truck]; }
 
-  // 1989: long, low, square sedans with chrome bumpers; today: smaller rounded sedans and tall SUVs
+  // 1987: long, low, square sedans with chrome bumpers; today: smaller rounded sedans and tall SUVs
   function carsNow(){
     const GL=0x384858, CH=0xb8b8c0, DK=0x2a2a30, L=(x,z,c)=>cBox(6,3,1,x,13,z,c,1);
     const wh=(z,r)=>[...cWheel(-15,z,r,0xb0b0b4), ...cWheel(15,z,r,0xb0b0b4)];
-    if(Y89()){
+    if(Y87()){
       const sedan=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,10,46,0,22,-8,GL,1), cBox(28.6,1.6,44,0,27.8,-8,0xffffff),
         cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), cBox(18,5,1,0,13,52.2,DK,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), L(-11,-52.4,0xc8202a), L(11,-52.4,0xc8202a),
         cBox(32.4,1.4,96,0,14,0,CH,1), ...wh(32,7), ...wh(-32,7)]);
@@ -55,7 +55,7 @@
       ...wh(32,9), ...wh(-32,9)]);
     return [sedan, suv]; }
 
-  // the jitney today and in 1989: a little bus, its windows in a band, a white roof
+  // the jitney today and in 1987: a little bus, its windows in a band, a white roof
   function jitneyGeo(){ const GL=0x384858;
     return carGeo([cBox(36,34,120,0,25,0,0xffffff), cBox(36.6,11,104,0,35,-4,GL,1), cBox(34,14,1,0,33,60.2,GL,1), cBox(37,3,121,0,43.5,0,0xf8f8f8,1),
       cBox(36.8,4,121,0,10,0,0x2a2a30,1), cBox(6,3,1,-12,16,60.4,0xfff6dc,1), cBox(6,3,1,12,16,60.4,0xfff6dc,1),
@@ -98,7 +98,7 @@
     W.stats.kerbs=k0.length; W.stats.hydrants=hy.length;
   }
 
-  // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1989 and today (STR-030, STR-032,
+  // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1987 and today (STR-030, STR-032,
   // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
   function buildGroins(){ W.groinX=[];
     if(!NOW()) return;

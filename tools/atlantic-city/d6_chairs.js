@@ -1,6 +1,6 @@
   // ---------- THE ROLLING CHAIRS ----------
   // The boards' own carriage, since 1884. In 1927 and 1929 a boxy chair with a rounded front under a flat cloth roof on four slim
-  // posts (research TRN-021, STR-020); in 1989 white wicker, navy plaid cushions, a dark brown roof with a fringe and a small dark
+  // posts (research TRN-021, STR-020); in 1987 white wicker, navy plaid cushions, a dark brown roof with a fringe and a small dark
   // red plaque (TRN-047, BRD-050); today white wicker still, a red seat, a red and white striped roof on black poles, a number and
   // the card of fares in front (TRN-069, STR-035). The city's own size for one is 50 inches by 60 by 78 (TRN-026):
   // this one is about that, and some six inches higher for the hats.
@@ -8,16 +8,16 @@
   const CHAIR_R=8.6;
   function chairLook(){ const e=W.era;
     return e==='now' ? {wa:0xf4f1e8, wb:0xe2dccd, rim:0xffffff, seat:0xc22a32, seat2:null, roofA:0xd23a3a, roofB:0xfaf5ea, hang:null, crown:2.4, post:0x26242c, iron:0x2c2a33, spoke:0xb9bac4, plaque:0xffffff, card:1}
-      : e==='1989' ? {wa:0xf1ede2, wb:0xdfd8c8, rim:0xfbf8ef, seat:0x27346a, seat2:0xe8e6ee, roofA:0x4a3228, roofB:0x4a3228, hang:0xf3ead8, crown:2.0, post:0x4a3a30, iron:0x35323b, spoke:0x77737f, plaque:0x7a1f28, card:1}
+      : e==='1987' ? {wa:0xf1ede2, wb:0xdfd8c8, rim:0xfbf8ef, seat:0x27346a, seat2:0xe8e6ee, roofA:0x4a3228, roofB:0x4a3228, hang:0xf3ead8, crown:2.0, post:0x4a3a30, iron:0x35323b, spoke:0x77737f, plaque:0x7a1f28, card:1}
       : {wa:0xd9b274, wb:0xc79e60, rim:0x8a5e34, seat:0x3f5a48, seat2:null, roofA:0xf0e6cc, roofB:0xf0e6cc, hang:0x2c3a6b, crown:0.7, post:0x3a3440, iron:0x3a3440, spoke:0x9a6b3c, plaque:null, card:0}; }
   // (a skin wound the other way round is inside out: its room comes to less than nothing, and it is turned)
   function chairMerge(parts){ return bdMerge(parts.map(q=>{ let g=q[0]; if(g.index) g=g.toNonIndexed(); const p=g.attributes.position.array, N=g.attributes.normal.array; let v=0;
       for(let i=0;i<p.length;i+=9) v+=p[i]*(p[i+4]*p[i+8]-p[i+5]*p[i+7])-p[i+1]*(p[i+3]*p[i+8]-p[i+5]*p[i+6])+p[i+2]*(p[i+3]*p[i+7]-p[i+4]*p[i+6]);
       if(v<0){ for(let i=0;i<p.length;i+=9) for(const A of [p,N]) for(let k=0;k<3;k++){ const t=A[i+3+k]; A[i+3+k]=A[i+6+k]; A[i+6+k]=t; } for(let i=0;i<N.length;i++) N[i]=-N[i]; }
       return [g,q[1],q[2],q[3]]; })); }
-  // who pushes it: navy in the old years; a white shirt and dark trousers in 1989 (TRN-047); today the city's rule, a collared shirt
+  // who pushes it: navy in the old years; a white shirt and dark trousers in 1987 (TRN-047); today the city's rule, a collared shirt
   // and khaki, and a plain navy jacket over it when there is one (TRN-029, TRN-069)
-  function chairMan(r){ if(!NOW()) return; const C=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; }, e=Y89(), over=r.kind==='nhood'||r.kind==='nsen';
+  function chairMan(r){ if(!NOW()) return; const C=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; }, e=Y87(), over=r.kind==='nhood'||r.kind==='nsen';
     r.c1=C(over ? 0x22305c : e ? 0xf6f2e8 : 0xc22a32); r.c2=C(e ? 0x2b2a35 : 0xc8ae82); if(r.kind==='ntee') r.c3=C(e ? 0x2b2a35 : 0xc22a32); }
   // a cushion: a slab whose edges fall away
   function chairPad(w, h, d, nx, nz, paint){ const g0=new T.BoxGeometry(w,h,d,nx,1,nz), p=g0.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i)/(w/2), z=p.getZ(i)/(d/2), e=Math.max(0,1-0.55*(x**6+z**6)); if(p.getY(i)>0) p.setY(i,-h/2+h*(0.45+0.55*e)); }
@@ -26,7 +26,7 @@
   function chairWall(path, n, rows, y0, top, th, L){ const c=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(p[0],0,p[1]))), R=[];
     for(let i=0;i<=n;i++){ const p=c.getPointAt(i/n), t=c.getTangentAt(i/n), nx=-t.z*th, nz=t.x*th, y1=top(p.x,p.z), r=[]; for(let k=0;k<=rows;k++){ const y=y0+(y1-y0)*k/rows; r.push([p.x-nx,y,p.z-nz]); } for(let k=rows;k>=0;k-=rows){ const y=y0+(y1-y0)*k/rows; r.push([p.x+nx,y,p.z+nz]); } R.push(r); }
     const m=R[0].length; return bdLoft(R, (f,a)=>(Math.floor(f*n)+Math.floor(a*m))%2 ? L.wa : L.wb); }
-  function chairBody(L){ const old=W.era==='1927'||W.era==='1929', P=[], M=bwM, top=(x,z)=>24+13*Math.pow(clamp((5-z)/16,0,1),1.25)*(old ? 0.86 : 1);
+  function chairBody(L){ const old=!NOW(), P=[], M=bwM, top=(x,z)=>24+13*Math.pow(clamp((5-z)/16,0,1),1.25)*(old ? 0.86 : 1);
     const U=[[-13.4,12],[-14.4,6],[-14.4,-3],[-11.4,-9.6],[0,-11.6],[11.4,-9.6],[14.4,-3],[14.4,6],[13.4,12]], c=new T.CatmullRomCurve3(U.map(p=>new T.Vector3(p[0],0,p[1])));
     P.push([chairWall(U, 28, 7, 9, top, 0.6, L)]);
     { const E=[]; for(let i=0;i<=10;i++){ const p=c.getPointAt(i/10); E.push([p.x, top(p.x,p.z)+0.4, p.z]); } P.push([bdTube(E, 1.05, L.rim, {seg:18,n:5})]); }   // (the rolled edge)

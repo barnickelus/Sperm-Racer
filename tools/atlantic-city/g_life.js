@@ -68,9 +68,11 @@
   // (the sky's colours are a summer day's. In the winter of 2027 the sun is up after seven and gone soon after five, so each
   //  hour of that day takes the colours of the summer hour that has its light)
   const SKY_WIN=[[0,0],[6.2,4.6],[7.2,5.9],[9,8.4],[12,12],[14.6,16.2],[16.6,18.4],[17.3,19.2],[18.1,20.1],[19.1,21.3],[24,24]];
-  function skyHour(h){ if(!TODAY()) return h; const S=SKY_WIN; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
+  // (in 1929 and 1987 the days draw in from September to November: the sky's sunrise and sunset keep to the sun's)
+  function skyHour(h){ if(Y29() || Y87()){ const H=sunHalf(), k=clamp((7.22-H)/2.22,0,1.2), n=sunNoon(), a=n-H, b=n+H, S=[[0,0],[a-1,4.3+0.6*k],[a,5.28+0.62*k],[n,12.5],[b,19.72-0.52*k],[b+1.2,20.95-0.4*k],[24,24]]; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
+    if(!TODAY()) return h; const S=SKY_WIN; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
   function dayTick(dt){
-    const eve=TODAY() ? 19.2 : 21.2, rate=(W.hour>=eve || W.hour<5.0) ? 1/11 : (W.hour>=(TODAY() ? 16.4 : 18) && W.hour<eve) ? 1/26 : 1/38;
+    const eve=TODAY() ? 19.2 : Y29() || Y87() ? sunNoon()+sunHalf()+1.5 : 21.2, rate=(W.hour>=eve || W.hour<5.0) ? 1/11 : (W.hour>=(TODAY() ? 16.4 : eve-3.2) && W.hour<eve) ? 1/26 : 1/38;
     W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
     skyAt(skyHour(W.hour), _sky); if(OFFS()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
@@ -171,7 +173,7 @@
     if(!near.length) return;
     near.sort((a,b)=>a[1]-b[1]);
     const [q,d]=attention.pick(near,Bm,rnd());
-    let L=null; const LS=NOW()?(Y89()?LINES_89:LINES_NOW):Y29()?LINES_29:LINES;
+    let L=null; const LS=NOW()?(Y87()?LINES_87:LINES_NOW):Y32()?LINES_32:CRASH()?LINES_29:FALL()?LINES_29F:Y29()?LINES_BM:LINES;
     if(d<150 && !away && rnd()<0.6) L=mindRemark(q, Bm) || LS[Bm.gull?'tony':'vinny'];   // (g_mind.js)
     else if(q.say==='horse' && W.horse){ const ph=W.horse.ph; L=ph==='top'||ph==='climb' ? LINES.horseTop : ph==='dive' ? LINES.horseDive : (W.t-(W.horseSplashT||-99)<8) ? LINES.horseAfter : LINES.stand; }
     else if(W.night>0.6 && rnd()<0.5 && q.where!=='surf' && q.where!=='site') L=LS.night;
