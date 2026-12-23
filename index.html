@@ -109963,11 +109963,13 @@ function stlDress(g, K, X){ cljDress(g, K, X); const ud=g.userData, rig=X.rig, S
   ud.foot=5.6; ud.nose=7.8; ud.under=1.24;   // (what the race measures of him is the first cut's)
   S.stl={ U, still, inn, pot, lid, hook, st, sc:{ on:false, bar:-1, barT:0, q:0.5, n:0, t:new Float64Array(12), k:new Uint8Array(12) }, p:0.3, pV:0, ly:0, lv:0, rx:0, rxV:0, rz:0, rzV:0, sq:0, sqV:0, wx:0, wxV:0, wz:0, wzV:0, jet:0, jetV:0, fire:0.8, lk:0, lkV:0, beat:null, tt:-9, bT:-9, pB:false, pTake:-9, shT:-9, leak:false, wasDown:false, clB:null, cl:0, slap:false, em:0, hs:0, spd:0, acc:0, clapH:[0,0,0] };
   stlTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 }); }
-const _cleA=new T.Vector3(), _cleB=new T.Vector3(), _cleC=new T.Vector3();
+const _cleM=new T.Matrix4(), _cleN=new T.Matrix4(), _cleQ=new T.Quaternion(), _cleA=new T.Vector3(), _cleB=new T.Vector3(), _cleC=new T.Vector3();
 function stlTick(o, R, now, dt, S, C, q){ const D=S.clj, G=S.stl; if(!D) return; if(!G){ cljTick(o, R, now, dt, S, C, q); return; }
   const P=!!q.portrait, cur=S.cur, E=S.ev||{}, x=C.beats+(C.k||0), ph=C.phase||0, beat=Math.floor(x), b4=((x%4)+4)%4, spd=q.spd||0, real=!P && R!==DB_NOR && typeof emit==='function', boost=!P && (R.boostT||0)>0, lost=cur==='lose' && !P, win=!P && !lost && !!(q.fin||q.celeb), rate=Math.max(0.3,C.rate||1), live=!P && G.hook.matrixWorld.elements[15]===1 && S.t>0;
   // where the jug hangs, and the lid, in the frames that ask for them (as they were drawn last)
   if(live && G.drawn){ D.rig.updateWorldMatrix(true,false); D.rigB.updateWorldMatrix(true,false); D.rig.worldToLocal(G.hook.getWorldPosition(D.pivO)); }   // (all of them brought up to the same moment first: at speed a frame is two units)
+  // (the jug swings in the face's frame, and hangs on his back now: a look round may not throw it. What the face has turned since the last frame is taken back out of it)
+  if(live && G.drawn){ _cleM.copy(o.matrixWorld).invert().multiply(D.rig.matrixWorld); if(G.rel){ _cleN.copy(_cleM).invert().multiply(G.rel); D.jp.applyMatrix4(_cleN); _cleQ.setFromRotationMatrix(_cleN); D.jv.applyQuaternion(_cleQ); } (G.rel||(G.rel=new T.Matrix4())).copy(_cleM); } else G.rel=null;
   // ---- a hit: it shakes, a seam springs a leak; on the first beat after his hat has come back up he claps the lid down
   if((E.takeT||-9)!==G.pTake){ G.pTake=E.takeT||-9; if(!P && now-G.pTake<0.2){ G.shT=now; G.leak=true; G.clB=null; G.lv+=7; } }
   { const due=()=>now+(Math.ceil(x+0.55*rate)-x)/rate; if(G.wasDown && !D.hatDown && G.leak) G.clB=due(); G.wasDown=D.hatDown; if(G.leak && now-G.shT>8 && G.clB==null) G.clB=due(); }   // (on a beat, as a time on our own clock)
@@ -109991,7 +109993,8 @@ function stlTick(o, R, now, dt, S, C, q){ const D=S.clj, G=S.stl; if(!D) return;
   // ---- the fire, the blast, the steam
   if(P){ G.jet=cur==='boost'?0.85:0; G.fire=cur==='lose'?0.12:0.8; } else { dbSpring(G,'jet','jetV',boost?0.85+0.12*Math.sin(now*37):0,boost?16:9,0.6,dt); G.fire+=((lost?0.1:boost?1.25:0.62+0.4*hot+0.22*Math.exp(-5*ph))-G.fire)*Math.min(1,dt*9); }
   const U=G.U; U.uT.value=P ? 1.3 : now%600; U.uB.value=P ? 0.35 : lost ? 0.96 : x%512; U.uPr.value=pr; U.uFire.value=G.fire; U.uJet.value=ldClamp(G.jet,0,1.1); G.lk+=((G.leak && !P ? 0.85+0.15*Math.sin(now*43) : 0)-G.lk)*Math.min(1,dt*(G.leak?12:20)); U.uLeak.value=P ? 0 : G.lk; U.uStm.value=ldClamp((G.ly-0.12)*1.1,0,1);
-  if(real && G.drawn){ const hd=R.head||0, bk=-(0.62*spd), sx=Math.sin(hd), sz=Math.cos(hd), puff=(lx,ly,lz,n,up,s0,s1,sp,op)=>{ _cleA.set(lx,ly,lz); G.inn.localToWorld(_cleA); for(let i=0;i<n;i++) emit(_cleA.x,_cleA.y,_cleA.z,{ color:i%3?0xd9d0c2:0xbfb6ab, life:0.4+0.25*dbRnd(S), vx:sx*bk+(dbRnd(S)-0.5)*sp, vy:up*(0.7+0.6*dbRnd(S)), vz:sz*bk+(dbRnd(S)-0.5)*sp, s0, s1, grav:-6, op }); };
+  if(real && G.drawn){   // (the steam goes along with him and falls behind: left to stand still it would come through the camera)
+    const hd=R.head||0, bk=0.8*spd, sx=Math.sin(hd), sz=Math.cos(hd), puff=(lx,ly,lz,n,up,s0,s1,sp,op)=>{ _cleA.set(lx,ly,lz); G.inn.localToWorld(_cleA); for(let i=0;i<n;i++) emit(_cleA.x,_cleA.y,_cleA.z,{ color:i%3?0xd9d0c2:0xbfb6ab, life:0.26+0.14*dbRnd(S), vx:sx*bk+(dbRnd(S)-0.5)*sp, vy:up*(0.7+0.6*dbRnd(S)), vz:sz*bk+(dbRnd(S)-0.5)*sp, s0, s1, grav:-6, op }); };
     if(toot || now-G.bT<0.14) puff(STL.px,STL.lid+0.6,-0.4,1,8,1.0,2.6,9,0.22);
     if(G.leak && R.you && now-G.hs>0.42 && typeof noiseBurst==='function' && typeof actx!=='undefined' && actx){ G.hs=now; noiseBurst(0.45,0.035,6500); } }
   G.drawn=!P; G.st.position.set(G.p, G.ly, G.leak?1:0); G.st.rotation.x=D.clapH ? 1 : 0; }
