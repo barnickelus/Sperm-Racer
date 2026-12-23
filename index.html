@@ -48927,6 +48927,7 @@ const EVE_DEEP=EVE_ON && !/[?&]eve=1\b/.test(location.search);   // ...and the g
 const EVE_AIR=EVE_DEEP && !/[?&]eve=2\b/.test(location.search);   // ...and mist between things, in each part's own colour, and real skins on them (see THE AIR BETWEEN THINGS); ?eve=2 is the garden without
 const IRIS_ON=!/[?&]iris=0\b/.test(location.search);   // Iris as a whole clay country, noon to dusk in a lap (see IRIS — THE CLAY COUNTRY); ?iris=0 is Iris exactly as she stands
 const AURORA_ON=!/[?&]aurora=0\b/.test(location.search);   // Aurora as a sewn dawn, night to morning in a lap and a last lap in full day (see AURORA — THE DAWN, SEWN); ?aurora=0 is Aurora exactly as she stands
+const PERLA_BEADS=!/[?&]perla=[01]\b/.test(location.search);   // Perla, better made: the same studio, colours and places, her beads real beads (see THE BEAD BOARD, fourth pass: REAL BEADS); ?perla=0 is Perla exactly as she stood
 const PERLA_ON=/[?&]perla=1\b/.test(location.search);   // Perla is Perla: the beadwork studio, her checker and her softboxes. ?perla=1 is another idea for her, a jewel box on a dressing table (see PERLA — THE JEWEL BOX): the owner wanted her enhanced, not replaced, so it is not what plays
 const PEN_ON=!/[?&]penelope=0\b/.test(location.search);   // Penelope as a colossal clock: six ways of telling the time, midnight at the rim to noon at the egg (see PENELOPE — THE LONG CLOCK); ?penelope=0 is Penelope exactly as she stands
 const FELICITY_ON=/[?&]felicity=1\b/.test(location.search);   // Felicity is Felicity: the woven road through the weavers' valley. ?felicity=1 is another idea for her, one great rug in a cloth bazaar (see FELICITY — THE GREAT RUG): the owner wants the courses enhanced, not replaced, so it is not what plays
@@ -49253,7 +49254,7 @@ const TRACKS=[
    // The threshold stays high: the checker deck is near white, and only what is brighter than it should glow
    // (PERLA_ON, the jewel box: a breath of face powder low on the velvet, and only a lamp or a stone glows: pzAirNow. Without it, as she stands.)
    lux:PERLA_ON ? {bloom:0.6, thr:1.02, knee:0.16, vig:0.18, mist:0.34, mistH:4, mistDen:0.0012, mistAir:0.0001, mistCol:0x7a3a68, mistWisp:0.6, mistScale:0.018, mistRise:0.3, mistGlow:0.3, lit:0.2, litCol:0xffc8d8, warpCol:0xff9ac8}
-     : {bloom:1.25, thr:1.0, knee:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
+     : {lens:PERLA_BEADS?0.0034:0, lensA:300, lensB:820, bloom:PERLA_BEADS?0.8:1.25, thr:1.0, knee:PERLA_BEADS?0.2:0.35, mist:0.65, mistH:10, mistDen:0.0018, mistAir:0.0004, mistCol:0x3a1850,
         mistWisp:0.75, mistScale:0.02, mistRise:0.5, mistGlow:1.6},
    air:PERLA_ON ? (S,X)=>pzAirNow(S,X) : undefined,
    tunnels:[[0.34,0.44]], critters:[0.6], pills:[0.2],
@@ -67431,7 +67432,7 @@ function perlaSky(){
     fragmentShader:`
       uniform vec3 uHor, uTop; uniform vec2 uTd[${PERLA_NT}]; uniform vec3 uTc[${PERLA_NT}]; varying vec3 vDir;
       void main(){
-        vec3 d=normalize(vDir); float el=d.y;
+        vec3 d=normalize(vDir); float el=${PERLA_BEADS?'max(0.0,d.y)':'d.y'};
         vec3 c=mix(uHor, uTop, smoothstep(0.0,0.62,el));
         vec2 h=normalize(d.xz+vec2(1e-5));
         float lo=exp(-pow((el-0.10)/0.21,2.0));
@@ -67439,7 +67440,7 @@ function perlaSky(){
         for(int k=0;k<${PERLA_NT};k++){ float a=max(0.0,dot(h,uTd[k])); a*=a; a*=a; a*=a; g+=uTc[k]*a; }
         c+=g*lo;
         c+=vec3(0.06,0.03,0.07)*exp(-pow(el/0.05,2.0));                 // the sweep's own soft lip
-        if(el<0.0) c=uHor;
+        ${PERLA_BEADS?'':'if(el<0.0) c=uHor;'}
         gl_FragColor=vec4(c,1.0);
       }` }));
   m.renderOrder=-3; const G=new T.Group(); G.add(m); G.userData.sky=m.material; return G; }
@@ -67477,6 +67478,7 @@ function perlaBoxTex(){
 // THE PLINTH: shoulders out to 35 and 54, gloss black fascia, square pegs on the shoulder at
 // the corridor limits (29.3-32.3 outside, 49.3-52.3 inside, horizontal), not in the tunnel
 function perlaDeck(inS, tunIdx){
+  if(PERLA_BEADS) return bdDeck(inS, tunIdx);      // (the same shoulders, fascia and rows of pegs, made of the real thing)
   const LAST=STEPS, inT=i=>tunIdx.some(([a,b])=>i>=a-2&&i<=b+2);
   const D={p:[],u:[],i:[]}, F={p:[],i:[]};
   for(const side of [1,-1]){ const OUT=side===inS?54:35, b0=D.p.length/3;
@@ -67523,7 +67525,8 @@ function perlaTunnel(tunIdx){
       const s=SAMP[i%STEPS], mouth=i<i0+3||i>i1-4, ry=Math.atan2(s.t.x,s.t.z), tb=Math.tan(s.bank||0);
       const yA=s.p.y+tb*LAT, yB=s.p.y-tb*LAT, top=Math.max(yA,yB)+LEG, cw=mouth?[0xf2c230,0xf4e8f0]:CW[n%CW.length];
       for(const [side,y0] of [[1,yA],[-1,yB]]){ const x=s.p.x+s.n.x*side*LAT, z=s.p.z+s.n.z*side*LAT;
-        pegs.push({x, y:(y0+top)/2, z, s:3.4, sy:top-y0, sz:3.4, ry, c:0x1e1426}); }
+        if(PERLA_BEADS){ bdLeg(B,x,y0,top,z,i*2+(side>0?1:0)); continue; } pegs.push({x, y:(y0+top)/2, z, s:3.4, sy:top-y0, sz:3.4, ry, c:0x1e1426}); }
+      if(PERLA_BEADS){ bdHoop(B, s, LAT, top, CR, mouth, cw, n); continue; }
       const pts=[]; for(let a=0;a<=20;a++){ const th=Math.PI*(a/20); pts.push([Math.cos(th)*LAT, top+Math.sin(th)*CR]); }
       pts.forEach(([off,y],k)=>B.push({x:s.p.x+s.n.x*off, y, z:s.p.z+s.n.z*off, s:mouth?5.6:4.6, c:cw[k%2]})); } }
   perlaQueue('b', B); perlaQueue('c', pegs);
@@ -67543,6 +67546,7 @@ function perlaGate(inS){
   for(let w=0;w<word.length;w++){ const G=PIX_FONT[word[w]];
     for(let r=0;r<7;r++) for(let cc=0;cc<5;cc++){ if(G[r][cc]!=='#') continue;
       const p=at(-((w*6+cc)-(W-1)/2)*px, bot+BH/2+(3-r)*px); B.push({x:p.x-s.t.x*2.4, y:p.y, z:p.z-s.t.z*2.4, s:px*1.15, c:0xf4e8f0}); } }
+  if(PERLA_BEADS) for(const v of B){ v.k='fuse'; v.peg=1; v.a=[-s.t.x,0.10,-s.t.z]; v.r=v.s*0.5; }      // (on their pegs, so you look in at the holes)
   perlaQueue('c', pegs); perlaQueue('b', B);
 }
 // where the chase camera sees a spot longest: dead ahead within 24 degrees at 300-950 units
@@ -67576,7 +67580,8 @@ function perlaHero(x0, z0){
   // the tail: shrinking rings along a curve that coils round behind him on the platter
   for(let k=0;k<16;k++){ const t=k/15, a=Math.PI*0.5+t*Math.PI*1.35, r=40+t*22, rr=11*(1-t)+2.6;
     beadEllipsoid(B, Math.cos(a)*r, 6+rr*0.8, -Math.sin(a)*r-6, rr,rr*0.8,rr, 3.4, ()=>(k&1)?NV:WH, {yMin:6}); }
-  const ms=pixBatch(B, perlaGloss(), 0, PERLA_BEAD, 0); trackGroup.remove(ms[0]); G.add(ms[0]);
+  if(PERLA_BEADS) bdHero(G, B);      // (the same beads in the same rows, threaded)
+  else { const ms=pixBatch(B, perlaGloss(), 0, PERLA_BEAD, 0); trackGroup.remove(ms[0]); G.add(ms[0]); }
   G.position.set(x0, PERLA_FLOOR_Y, z0); trackGroup.add(G);
   return G; }
 /* ============== THE BEAD BOARD, third pass: THE GELS (Perla) ============== *
@@ -67758,7 +67763,7 @@ function perlaEasels(P, inS, ccx, ccz){
   if(pos.length){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
     g.setIndex(idx); g.computeVertexNormals();
     const tx=perlaArtTex();
-    trackGroup.add(new T.Mesh(g, new T.MeshLambertMaterial({map:tx, alphaTest:0.5, side:T.DoubleSide, emissive:0x2a2430, emissiveMap:tx}))); }
+    if(PERLA_BEADS) bdPictures(g); else trackGroup.add(new T.Mesh(g, new T.MeshLambertMaterial({map:tx, alphaTest:0.5, side:T.DoubleSide, emissive:0x2a2430, emissiveMap:tx}))); }
   perlaQueue('c', cub);
 }
 // THE TUBS: open tubs of loose beads, brim-full, lids off - leaning on the tub or lying beside it
@@ -67791,15 +67796,15 @@ function perlaTubs(P, inS){
     for(let j=0;j<10;j++){ const a=yaw+(R()-0.5)*1.6, d=r+8+R()*30, bx=x+Math.sin(a)*d, bz=z+Math.cos(a)*d;   // a few spilled
       if(Math.hypot(bx-lid.x,bz-lid.z)<rl+3 && lid.rx===0) continue; B.push({x:bx, y:F+1.7, z:bz, s:3.6, c:LID[(j+n)%LID.length]}); }
     P.taken.push([x,z,r+rl*1.2]); n++; }
-  if(!tubs.length) return;
+  P.tubs=tubs; if(!tubs.length) return;
   const d=new T.Object3D(), col=new T.Color(), M=(geo,mat)=>{ const m=new T.InstancedMesh(geo, mat, tubs.length); m.frustumCulled=false; trackGroup.add(m); return m; };
   const tt=perlaTubTex(), bt=tt.clone(); bt.needsUpdate=true; bt.repeat.set(9,2);
   const body=M(new T.CylinderGeometry(1,1,1,24,1,true), new T.MeshPhongMaterial({map:bt, color:0xffffff, shininess:110, specular:0x9a9aa8}));
   const topT=tt.clone(); topT.needsUpdate=true; topT.repeat.set(5,5);
   const topG=new T.CircleGeometry(1,24); topG.rotateX(-Math.PI/2);
   const top=M(topG, new T.MeshLambertMaterial({map:topT, color:0xffffff}));
-  const band=M(new T.CylinderGeometry(1,1,1,24,1,true), perlaGloss());
-  const lid=M(new T.CylinderGeometry(1,1,1,24), perlaGloss());
+  const band=M(new T.CylinderGeometry(1,1,1,PERLA_BEADS?48:24,1,true), PERLA_BEADS?bdLidMat():perlaGloss());
+  const lid=M(new T.CylinderGeometry(1,1,1,PERLA_BEADS?48:24), PERLA_BEADS?bdLidMat():perlaGloss());
   tubs.forEach((t,k)=>{
     d.rotation.set(0,0,0); d.position.set(t.x, F+t.h/2, t.z); d.scale.set(t.r, t.h, t.r); d.updateMatrix(); body.setMatrixAt(k,d.matrix);
     d.position.set(t.x, F+t.h-1.5, t.z); d.scale.set(t.r*0.99, 1, t.r*0.99); d.updateMatrix(); top.setMatrixAt(k,d.matrix);
@@ -67865,7 +67870,7 @@ function perlaScenery(inS, ccx, ccz){
     const tx=perlaFloorTex(); tx.repeat.set(9000/48, 9000/48);
     // Lambert: per-pixel gloss over a plane this size bought a faint sheen and cost a fifth of
     // the frame on a software renderer; the pools of gel light are what make the board shine
-    const fl=new T.Mesh(g, new T.MeshLambertMaterial({map:tx, color:0xffffff}));
+    const fl=new T.Mesh(g, PERLA_BEADS?bdFloorMat():new T.MeshLambertMaterial({map:tx, color:0xffffff})); if(PERLA_BEADS){ fl.name='bdFloor'; fl.renderOrder=2; }
     fl.position.set(ccx, PERLA_FLOOR_Y, ccz); trackGroup.add(fl); }
   const place=(r, minOut, maxOut, side)=>{
     for(let t=0;t<40;t++){ const s=SAMP[(R()*STEPS)|0], sd=side||(R()<0.5?-1:1);
@@ -67908,11 +67913,11 @@ function perlaScenery(inS, ccx, ccz){
       pool.push({x:x+fx*60, z:z+fz*60, yaw, w:strip?70:150, d:strip?150:120, c:gel.clone().multiplyScalar(strip?0.55:0.75)}); }
     perlaQueue('c', house);
     pixBatch(stand, new T.MeshLambertMaterial({color:0xffffff}), 1400, VOX_GEO, 0);
-    const fm=new T.MeshBasicMaterial({map:perlaBoxTex(), color:0xffffff}); fm.color.setScalar(1.45);   // (past white: a source blooms into the haze, the deck below it does not)
+    const fm=new T.MeshBasicMaterial({map:perlaBoxTex(), color:0xffffff}); fm.color.setScalar(1.45); if(PERLA_BEADS){ fm.map=bdBoxTex(); P.boxMat=fm; P.softs=[]; }   // (past white: a source blooms into the haze, the deck below it does not)
     for(const v of P.lamps) face.push(v);           // the towers' lamp faces: the same diffusers, one batch
     pixBatch(face, fm, 1400, VOX_GEO, 0);
     // each box blooms a little into the air round it, so it reads as a source and not a sign
-    for(const v of halo){ const h=glowSprite(v.c, v.s); h.material.opacity=0.6; h.position.set(v.x,v.y,v.z); trackGroup.add(h); }
+    for(const v of halo){ const h=glowSprite(v.c, v.s); h.material.opacity=0.6; h.position.set(v.x,v.y,v.z); trackGroup.add(h); if(P.softs) P.softs.push(h.material); }
     for(const v of P.halos){ const h=glowSprite(v.c, v.s); h.material.opacity=v.o; h.position.set(v.x,v.y,v.z); trackGroup.add(h); v.sp=h; }
     if(pool.length){ const g=new T.PlaneGeometry(1,1); g.rotateX(-Math.PI/2);
       const m=new T.InstancedMesh(g, new T.MeshBasicMaterial({map:TEX_GLOW, transparent:true, opacity:0.55, blending:T.AdditiveBlending, depthWrite:false}), pool.length), d=new T.Object3D();
@@ -67935,7 +67940,8 @@ function perlaScenery(inS, ccx, ccz){
       if(ok) n++; }
     perlaQueue('b', B); }
   // every static gloss peg and every static bead on the course, flushed once (see perlaQueue)
-  pixBatch(PERLA_Q.c, perlaGloss(), 2400, VOX_GEO, 0); pixBatch(PERLA_Q.b, perlaGloss(), 2400, PERLA_BEAD, 0); PERLA_Q=null;
+  if(PERLA_BEADS) bdBench(P, inS);      // (more of what is on her bench, and the lamps' light on it)
+  pixBatch(PERLA_Q.c, PERLA_BEADS?bdBlackMat():perlaGloss(), 2400, VOX_GEO, 0); if(PERLA_BEADS) bdFlush(PERLA_Q.b); else pixBatch(PERLA_Q.b, perlaGloss(), 2400, PERLA_BEAD, 0); PERLA_Q=null;
   perlaRigInit(P);
   return P; }
 /* THE HAZE (Perla's air). A shoot runs a hazer: a thin smoke hangs in the studio, so the lights are seen in the air and not
@@ -67987,7 +67993,7 @@ function perlaMergeGeos(geos){   // (position, normal and the beam's own attribu
   out.setIndex(idx); return out;
 }
 function perlaTick(P, tsec){ if(P.turn) P.turn.rotation.y=P.ry0+tsec*0.045;   // a turn every two and a half minutes
-  perlaRig(P);
+  perlaRig(P); if(PERLA_BEADS) bdTick(P, tsec);
   // the strobe: on the bar's downbeat, the section's tower fires
   { const B=beatOf(tsec), still=wlRM(), ph=(B.bar||0), pop=still?0:Math.exp(-ph*3.2)*1.1, zi=P.rig?perlaZoneAt(P.rig.i):-1, F=PERLA_BEAM.uFire.value;
     PERLA_BEAM.uT.value=tsec;
@@ -67995,6 +68001,263 @@ function perlaTick(P, tsec){ if(P.turn) P.turn.rotation.y=P.ry0+tsec*0.045;   //
     if(P.halos) for(const v of P.halos) if(v.sp) v.sp.material.opacity=v.o*(1+(v.zi===zi?pop*0.6:0)); }
 }
 function perlaZoneAt(i){ const u=i/STEPS, Z=PERLA_ZONES; let k=Z.length-1; for(let j=0;j<Z.length;j++) if(u>=Z[j].u) k=j; return k; }
+
+/* ============== THE BEAD BOARD, fourth pass: REAL BEADS (Perla) ============== *
+ * The same studio, the same gels, the same board, checker, hoops, turntable and pictures, each where it stood and in the colours it had. What was wrong was what it was all made of: her beads were smooth
+ * balls, her checker was paint, and the brightest thing in the picture was the floor. (PERLA_BEADS; ?perla=0 is Perla exactly as she stood.)
+ *   A FUSE BEAD (what a pegboard is for) is a short tube of waxy plastic, as long as it is wide, with a hole nearly half its width. It is cut from a long pipe, so its ends are square and a little rough; no two are the
+ *     same colour; light goes a little way in, so its shaded side is a deep colour and not a dark one. Under the iron it slumps: the rim spreads until it meets its neighbours and the hole draws in.
+ *   A GLASS SEED BEAD is a fat ring, tumbled till its edges are round. Light goes through it and lies on the far side; the hole and the thread show dark in the middle of it.
+ *   THE CHECKER is laid in fuse beads, one to a peg, six by six to each of its squares: every bead takes the colour her old paint had at its middle (bdPaint), so each square, the yellow and the magenta edge lie where they lay.
+ *     The shoulders are the pegboard it is laid on, its pegs standing empty but for what has been left on them.
+ *   THE LIGHT on all of it is the studio's own (bdLights): the key, the rim from the section's tower, and the four nearest softboxes from where they stand.
+ *   HOW: a bead off the board is one square turned to the lens; the pixel shader sends a ray through it and works out where it meets the tube or the ring (bdBeadMat). On the board, beads stand in cells, looked at the same way (BD_CELL).
+ *   What comes after her in the build stands where it stood: each step of hers runs on a stream of its own (bdStep) and takes from the shared one what the old step took.
+ * ---------------------------------------------------------------------------------- */
+const BD_BURN={ land:16, deck:28, scenery:560, smash:0 }, BD_BURN1={ deck:4, scenery:16 }; let BD_FIRST={};      // (counted; the first time on a page the old steps also made their pictures)
+function bdStep(k, fn){ if(!PERLA_BEADS) return fn(); const R=Math.random; let n=BD_BURN[k]; if(BD_BURN1[k] && !BD_FIRST[k]){ BD_FIRST[k]=1; n+=BD_BURN1[k]; } for(;n>0;n--) R(); Math.random=seededRandom(0xBEAD+k.length*7919); try{ return fn(); } finally{ Math.random=R; } }
+const BD_V=(x,y,z)=>new T.Vector3(x,y,z), BD_U={ uT:{value:0}, uBeat:{value:0}, uKick:{value:0}, uStill:{value:0}, uKeyD:{value:BD_V(0,1,0)}, uKeyC:{value:BD_V(0.5,0.5,0.5)}, uRimD:{value:BD_V(1,0,0)}, uRimC:{value:BD_V(0.5,0.2,0.4)}, uUp:{value:BD_V(0.2,0.15,0.2)}, uDn:{value:BD_V(0.1,0.05,0.1)},
+  uBoxP:{value:[0,1,2,3].map(()=>new T.Vector4(0,-900,0,0))}, uBoxC:{value:[0,1,2,3].map(()=>BD_V(0,0,0))}, uFogC:{value:BD_V(0.1,0.07,0.15)}, uFogR:{value:new T.Vector2(170,1080)}, uArt:{value:null}, uHit:{value:new Float32Array(32).fill(-1)}, uTd:{value:Array.from({length:PERLA_NT},()=>new T.Vector2(1,0))}, uTc:{value:Array.from({length:PERLA_NT},()=>BD_V(0,0,0))}, uHor:{value:BD_V(0.1,0.07,0.15)} };
+const bdPick=(...k)=>{ const o={}; for(const n of k) o[n]=BD_U[n]; return o; }, BD_LU=['uKeyD','uKeyC','uRimD','uRimC','uUp','uDn','uBoxP','uBoxC','uFogC','uFogR'];
+/* the studio's light, worked out at the corners of things: E, what falls on a face looking along n from everything but the key */
+const BD_LIGHT=`uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uUp, uDn, uFogC; uniform vec2 uFogR; uniform vec4 uBoxP[4]; uniform vec3 uBoxC[4];
+  vec3 bdBoxes(vec3 p, vec3 n){ vec3 e=vec3(0.0); for(int i=0;i<4;i++){ vec3 L=uBoxP[i].xyz-p; float d=length(L), q=max(0.0,1.0-d/240.0); e+=uBoxC[i]*uBoxP[i].w*q*q*(0.35+0.65*max(0.0,dot(n,L)/d)); } return e; }
+  vec3 bdLight(vec3 p, vec3 n){ return mix(uDn,uUp,n.y*0.5+0.5)+uRimC*(0.22+0.78*max(0.0,dot(n,uRimD)))+bdBoxes(p,n); }`;
+const BD_LIB=`
+  vec3 dec(vec3 c){ return c*c*(c*0.31+0.69); }
+  float h11(float p){ p=fract(p*0.1031); p*=p+33.33; p*=p+p; return fract(p); }
+  float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  vec2 h22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
+  float n21(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+  // no lamp here is bright enough to burn plastic white: the top of the scale bends over
+  vec3 bdExpose(vec3 c){ return c/(1.0+0.42*max(c.r,max(c.g,c.b))); }
+  // one batch and another: a bead's own colour
+  vec3 bdBatch(vec3 a, vec2 h){ float l=dot(a,vec3(0.3,0.59,0.11)); a=mix(vec3(l),a,0.94+0.20*h.x)*(0.90+0.18*h.y); return a; }`;
+/* — BEADS ON A BOARD, from above. p: the place, in pegs; V: the way to the eye, S to the key, R to the rim lamp, along the board's own axes (across, along, up); E: the light on its face; w: how much of a bead a pixel covers.
+     bdLay (each board has its own) says what is on a peg: its colour, and 1, or 0 for an empty peg. — */
+const BD_CELL=`
+  const float BH=0.92;      // (how tall a bead is, in pegs)
+  // the board, and the peg in the middle of the cell: a round post with a rolled top, its side toward you, its shadow away from the key
+  vec3 bdGround(vec2 f, float w, vec3 V, vec3 S, vec3 E, vec3 board){ float RP=0.20, PH=0.62, r=length(f); vec2 t=-V.xy/max(0.22,V.z)*PH, sh=-S.xy/max(0.35,S.z)*PH; float u=clamp(dot(f,sh)/max(1e-3,dot(sh,sh)),0.0,1.0), sd=smoothstep(RP+0.05,RP-0.03,length(f-sh*u));
+    vec3 c=board*(E+uKeyC*max(0.0,S.z)*(1.0-0.72*sd))*(0.86+0.14*smoothstep(0.5,0.44,max(abs(f.x),abs(f.y)))); float v=clamp(dot(f,t)/max(1e-3,dot(t,t)),0.0,1.0); vec2 e=f-t*v; float a=smoothstep(RP+w,RP-w,length(e)), a2=smoothstep(RP+w,RP-w,length(f-t)); vec3 pg=board*3.6+vec3(0.055,0.024,0.064);      // (t: where its top stands, seen from here)
+    vec2 q=f-t*v; vec3 n=normalize(vec3(q/RP+normalize(-t+1e-4)*0.6,0.15)); c=mix(c,pg*(E*(0.45+0.35*v)+uKeyC*0.8*max(0.0,dot(n,S))),a); vec2 g=(f-t)/RP; vec3 N=normalize(vec3(g*0.75,1.0)); return mix(c,pg*(E*1.15+uKeyC*(0.2+0.8*max(0.0,dot(N,S))))+uKeyC*pow(max(0.0,dot(N,normalize(S+V))),30.0)*0.30+uRimC*0.10*smoothstep(0.6,1.0,length(g)),a2); }
+  vec3 bdBoard(vec2 p, vec3 V, vec3 S, vec3 R, vec3 E, vec3 board, float iron){
+    vec2 id=floor(p), f=p-id-0.5, w2=fwidth(p); float w=max(w2.x,w2.y); vec4 L=bdLay(id); vec2 h=h22(id+17.0), ho=h22(id*1.7+5.0);
+    float m=iron*smoothstep(0.42,0.78,n21(id*0.085+3.0)), RO=mix(0.462,0.515,m)+0.018*(h.x-0.5), HO=mix(0.205,0.115,m)*(0.92+0.16*h.y); vec2 j=(ho-0.5)*mix(0.075,0.02,m), q=f-j; float r=length(q);
+    vec2 t=-V.xy/max(0.16,V.z)*BH, dn=normalize(t+1e-4); vec3 c=vec3(0.0); float top=L.w*smoothstep(RO+w*0.6,RO-w*0.6,r);
+    if(top<0.995){ // between two beads: the side of the next one along, lower and darker the further in; then the board
+      float lt=max(0.35,length(t)), hit=0.0; c=bdGround(f,w,V,S,E,board)*mix(1.0,0.30,L.w); for(int k=1;k<=3;k++){ if(hit>0.5) break; float s=float(k)*0.17; vec2 u=p+dn*s, i2=floor(u); vec4 L2=bdLay(i2); if(L2.w<0.5) continue; vec2 g=u-i2-0.5-(h22(i2*1.7+5.0)-0.5)*0.07; float d=s/lt; if(d<1.0 && length(g)<0.475){ hit=1.0; vec3 a=bdBatch(L2.rgb,h22(i2+17.0)), n=vec3(normalize(g+1e-4),0.0);
+            c=a*(E*(0.62-0.34*d)+uKeyC*(0.10+0.42*max(0.0,dot(n,S)))*(1.0-0.6*d))+a*a*uKeyC*0.10; } } }
+    if(top>0.0){ vec3 a=bdBatch(L.rgb,h); float thin=step(0.90,ho.x)*(1.0-m); a=mix(a,mix(a*a,board,0.25),thin*0.5);      // (one in ten is of the clear sort)
+      float mid=(RO+HO)*0.5, x=clamp((r-mid)/((RO-HO)*0.5),-1.0,1.0), b=x*abs(x)*mix(0.85,0.45,m); vec3 N=normalize(vec3(q/max(r,1e-3)*b+(ho-0.5)*mix(0.20,0.05,m),1.0));      // (the rim rolls over; the bead stands a little askew on its peg)
+      float nl=dot(N,S), rl=max(0.0,dot(N,R)), scuff=0.94+0.12*h21(floor(p*vec2(9.0,11.0))); vec3 k=a*scuff*(E*(0.72+0.28*N.z)+uKeyC*(0.16+0.84*smoothstep(-0.25,1.0,nl))+uRimC*rl*0.5); k+=a*a*(uKeyC+E)*0.16*(1.0-x*x);      // (waxy: light goes in and comes out a deeper colour)
+      vec3 H=normalize(S+V); k+=uKeyC*pow(max(0.0,dot(N,H)),34.0)*0.20*scuff+uRimC*pow(max(0.0,dot(N,normalize(R+V))),26.0)*0.22;
+      // down the hole: the far wall lit, the near wall not, and the peg standing in it
+      float ha=smoothstep(HO+w*0.5,HO-w*0.5,r); if(ha>0.0){ vec3 wl=a*(E*0.34+uKeyC*0.10)*(0.40+0.85*smoothstep(-HO,HO,dot(q,dn)))+a*a*E*0.12; vec2 pg=f+t*0.10*-1.0; float pr=length(pg), pa=smoothstep(0.150+w,0.150-w,pr); vec3 pc=(board*2.4+vec3(0.02,0.012,0.026))*(E+uKeyC*(0.55+0.45*dot(normalize(vec3(pg*4.0,1.0)),S))); wl=mix(wl,pc,pa*(1.0-m)); k=mix(k,wl,ha); }
+      c=mix(c,k,top); }
+    return c; }`;
+/* — THE CHECKER AND ITS BOARD. aG: the place on the board, in pegs (0 to 24 across the road); aX, aT, aN: the board's own axes there; aK: 0 on the road, 1 on the shoulder. — */
+const BD_NX=24, BD_NY=3840;      // (six beads to a square each way, 640 squares to a lap, as her paint had)
+function bdRoadMat(){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU),
+    vertexShader:`attribute vec2 aG; attribute vec3 aX, aT, aN; attribute float aK; varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; ${BD_LIGHT}
+      void main(){ vG=aG; vec3 D=cameraPosition-position; vV=vec3(dot(D,aX),dot(D,aT),dot(D,aN)); vS=vec3(dot(uKeyD,aX),dot(uKeyD,aT),dot(uKeyD,aN)); vR=vec3(dot(uRimD,aX),dot(uRimD,aT),dot(uRimD,aN)); vE=bdLight(position,aN)-(aK<0.5?0.58:0.0)*bdBoxes(position,aN); vec4 e=viewMatrix*vec4(position,1.0); vF=vec2(smoothstep(uFogR.x,uFogR.y,-e.z),aK); gl_Position=projectionMatrix*e; }`,
+    fragmentShader:`varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; uniform vec3 uKeyC, uRimC, uFogC;
+      ${BD_LIB}
+      const vec3 P0=vec3(0.957,0.886,0.918), P1=vec3(0.910,0.659,0.784), PE=vec3(0.878,0.129,0.498), PY=vec3(0.949,0.761,0.188);
+      // what her paint had at this place on the road
+      vec3 bdPaint(vec2 c){ float X=c.x*2.6666667, Y=256.0-mod(c.y*2.6666667,256.0); vec3 a=mod(floor(X/16.0)+floor(Y/16.0),2.0)>0.5?P1:P0; if(X<6.0||X>58.0) a=PE; if(abs(X-32.0)<5.0 && mod(Y,36.0)<20.0) a=PY; return a; }
+      vec4 bdLay(vec2 id){ if(id.x>=0.0 && id.x<${BD_NX}.0) return vec4(dec(bdPaint(id+0.5)),step(0.0035,h21(id+91.0)));
+        float o=max(-id.x,id.x-23.0), q=n21(id*vec2(0.20,0.12)+40.0)-0.014*o; if(q<0.76 || h21(id+3.0)<0.18) return vec4(0.0);      // (left on the board beside it, a few together)
+        float k=floor(h21(floor(id*0.07)+7.0)*5.0+0.35*h21(id)); return vec4(dec(k<1.0?vec3(0.878,0.129,0.498):k<2.0?vec3(0.949,0.353,0.659):k<3.0?vec3(0.957,0.910,0.941):k<4.0?vec3(0.122,0.227,0.620):vec3(0.949,0.761,0.188)),1.0); }
+      vec3 bdPlum(vec2 id){ return dec(mod(floor(id.x*0.5)+floor(id.y*0.5),2.0)<0.5?vec3(0.227,0.094,0.220):vec3(0.282,0.118,0.267)); }
+      ${BD_CELL}
+      void main(){ vec3 V=normalize(vV); vec2 p=vG, fw=fwidth(p), id=floor(p), f=p-id-0.5; float gx=1.0-smoothstep(0.30,0.72,fw.x), gy=1.0-smoothstep(0.30,0.72,fw.y), L=gx*gy; bool rd=id.x>=0.0 && id.x<${BD_NX}.0; vec3 pl=bdPlum(id), c=vec3(0.0);
+        if(L<1.0){ vec3 a=rd?bdPaint(id+0.5):vec3(0.0); if(rd){ float y=smoothstep(2.0,5.0,fw.y); a=dec(mix(a,id.x<2.0||id.x>21.0?PE:vec3(0.93,0.77,0.83),y)); vec2 h=h22(id+17.0); a=mix(a,bdBatch(a,h),max(gx,gy)*(1.0-y)); c=a*(vE*0.80+uKeyC*(0.12+0.68*max(0.0,vS.z)))*(1.0-0.30*gx*smoothstep(0.30,0.5,abs(f.x)))*(1.0-0.30*gy*smoothstep(0.30,0.5,abs(f.y)))*0.86; }
+          else { vec4 q=bdLay(id); a=mix(pl*1.35,q.rgb,q.w*0.8*(1.0-smoothstep(1.0,2.5,fw.y))); c=a*(vE+uKeyC*0.8*max(0.0,vS.z)); } }
+        if(L>0.0) c=mix(c,bdBoard(p,V,vS,vR,vE,pl,rd?1.0:0.0),L);
+        if(rd){ float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(vec3(l),c,1.22)*1.02/(1.0+0.62*l); } else c*=1.35;      // (the brightest thing here is a lamp, never the floor)
+        gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF.x),1.0);
+        #include <encodings_fragment>
+      }` });
+  m.extensions={derivatives:true}; return m; }
+function bdBoardGeo(rows){ // rows: [[p, grid, X, T, N, k], ...] pairs along
+  const g=new T.BufferGeometry(); for(const [n,sz,k] of [['position',3,0],['aG',2,1],['aX',3,2],['aT',3,3],['aN',3,4],['aK',1,5]]){ const A=[]; for(const r of rows) A.push(...(sz===1?[r[k]]:r[k])); g.setAttribute(n,new T.Float32BufferAttribute(A,sz)); } return g; }
+function bdAxes(i){ const s=SAMP[((i%STEPS)+STEPS)%STEPS], x=s.bn.clone().normalize(), t=s.t.clone().addScaledVector(x,-s.t.dot(x)).normalize(), n=new T.Vector3().crossVectors(t,x).normalize(); if(n.y<0) n.negate(); return {s,x,t,n}; }
+/* her shoulders, fascia and rows of pegs */
+function bdDeck(inS, tunIdx){
+  const N=STEPS, inT=i=>tunIdx.some(([a,b])=>i>=a-2&&i<=b+2), G=trackGroup, mat=bdRoadMat(), road=G.getObjectByName('road'), sx=(()=>{ const P=road.geometry.attributes.position, s=SAMP[0]; return ((P.getX(1)-P.getX(0))*s.bn.x+(P.getZ(1)-P.getZ(0))*s.bn.z)>0?1:-1; })(), gx=l=>(sx*l/HW*0.5+0.5)*BD_NX, V3=v=>[v.x,v.y,v.z];
+  { const g=road.geometry, P=g.attributes.position, uv=g.attributes.uv, n=P.count, A={aG:[],aX:[],aT:[],aN:[],aK:[]}; for(let v=0;v<n;v++){ const q=bdAxes(v>>1); A.aG.push(uv.getX(v)*BD_NX,uv.getY(v)*BD_NY/40); A.aX.push(q.x.x*sx,q.x.y*sx,q.x.z*sx); A.aT.push(...V3(q.t)); A.aN.push(...V3(q.n)); A.aK.push(0); }
+    for(const k in A) g.setAttribute(k,new T.Float32BufferAttribute(A[k],A[k].length/n)); const old=road.material; road.material=mat; if(old.map) old.map.dispose(); old.dispose(); }
+  const F={p:[],i:[]};
+  for(const side of [1,-1]){ const OUT=side===inS?54:35; for(let a=0;a<N;a+=70){ const R=[], I=[]; for(let i=a;i<=a+70;i++){ const q=bdAxes(i), X=[q.x.x*sx,q.x.y*sx,q.x.z*sx], T3=V3(q.t), N3=V3(q.n), Y=i/N*BD_NY; for(const l of [HW,OUT]){ const p=q.s.p.clone().addScaledVector(q.s.bn,side*l); R.push([[p.x,p.y+0.04,p.z],[gx(side*l),Y],X,T3,N3,1]); } const w=R.length; if(i>a) I.push(w-4,w-3,w-2,w-3,w-1,w-2); }
+      const g=bdBoardGeo(R); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name='bdShoulder'; G.add(m); }
+    const f0=F.p.length/3; for(let i=0;i<=N;i++){ const s=SAMP[i%N], o=s.p.clone().addScaledVector(s.bn,side*OUT); F.p.push(o.x,o.y+0.04,o.z,o.x,o.y-6.5,o.z); } for(let i=0;i<N;i++){ const f=f0+i*2; F.i.push(f,f+2,f+1,f+1,f+2,f+3); } }
+  const fg=new T.BufferGeometry(); fg.setAttribute('position',new T.Float32BufferAttribute(F.p,3)); fg.setIndex(F.i); fg.computeVertexNormals(); G.add(new T.Mesh(fg,new T.MeshPhongMaterial({color:0x120c16, shininess:90, specular:0x606060, side:T.DoubleSide})));
+  // the rows of pegs at the corridor's limits: the same places, the same three colours, each a fuse bead on its peg
+  const L=[], pt=(s,l)=>s.p.clone().addScaledVector(s.bn,l/Math.cos(s.bank||0)), rnd=pixRnd(0x3E6);
+  for(const [side,l] of [[-inS,30.8],[inS,50.8]]){ let d0=0, n=0; for(let i=0;i<N;i++){ const A=SAMP[i], Z=SAMP[(i+1)%N], qa=pt(A,side*l), qb=pt(Z,side*l), dl=qa.distanceTo(qb), up=bdAxes(i).n; for(;d0<dl;d0+=3.4,n++){ const f=d0/dl, k=n%6, e=[rnd()-0.5,rnd()-0.5,rnd()]; if(inT(i)) continue; const r=1.62;
+        L.push({x:qa.x+(qb.x-qa.x)*f+e[0]*0.22, y:qa.y+(qb.y-qa.y)*f+1.18, z:qa.z+(qb.z-qa.z)*f+e[1]*0.22, r, hl:0.70+e[2]*0.05, k:'fuse', c:k<3?0xe0217f:k<5?0xf4e8f0:0xf2c230, a:[up.x+e[0]*0.16,up.y,up.z+e[1]*0.16], peg:1}); } d0-=dl; } }
+  bdFlush(L,'bdKerb'); }
+
+/* — A BEAD OFF THE BOARD. aQ: which corner of its square; aA: the way its hole runs; aR: radius, half its length (in radii), its kind, its own number; aM: how it moves (0 not, 1 sways, 2 hops) and which way; aC: colour, and how clear it is. — */
+const BD_KIND={fuse:0, seed:1};
+function bdBeadMat(){
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU,'uT','uBeat','uStill','uHit'),
+    vertexShader:`attribute vec2 aQ; attribute vec3 aA; attribute vec4 aR, aM, aC; varying vec3 vO, vD, vS, vR, vG, vE; varying vec4 vC, vP; varying float vF; uniform float uT, uBeat, uStill, uHit[32]; ${BD_LIGHT}
+      void main(){ vec3 p=position; float M=floor(aM.x+0.5), n=aR.w, gone=1.0; vec3 spin=vec3(0.0); if(M==3.0){ float t=uHit[int(aC.a*255.0/4.0-0.5)]; if(t>=0.0){ p+=aM.yzw*t*(1.0-0.22*t); p.y-=46.0*t*t; gone=1.0-smoothstep(0.75,1.35,t); spin=vec3(sin(n*40.0),cos(n*23.0),sin(n*17.0+2.0))*min(1.0,t*3.0)*(1.0+t*4.0); } }      // (struck: every bead its own way, tumbling, and gone)
+         if(M==1.0) p+=aM.yzw*(sin(uT*1.5+n*6.283)+0.25*sin(uT*3.1+n*15.0))*(1.0-uStill); else if(M==2.0){ float b=fract(uBeat*0.5+floor(n*4.0)*0.25); b=b<0.42?b/0.42:0.0; p.y+=aM.z*4.0*b*(1.0-b)*(1.0-uStill); }
+        vec4 w=modelMatrix*vec4(p,1.0); float k=length(modelMatrix[0].xyz), r=max(1e-3,aR.x*k*gone); vec3 A=normalize(mat3(modelMatrix)*aA+spin), X=normalize(cross(A,abs(A.y)<0.9?vec3(0.0,1.0,0.0):vec3(1.0,0.0,0.0))), Y=cross(A,X), D=cameraPosition-w.xyz; float far=length(D), hl=aR.y*(aR.z>0.5?1.32:1.0), S=r*sqrt(1.0+hl*hl)*1.03;
+        vec3 W=D/far, Q=normalize(vec3(W.z,0.0,-W.x)+vec3(1e-5,0.0,0.0)), U=cross(W,Q), e=(Q*aQ.x+U*aQ.y)*S*far/sqrt(max(far*far-S*S,far*far*0.2)); vec3 g=w.xyz+e;
+        vO=vec3(dot(D,X),dot(D,Y),dot(D,A))/r; vec3 d=g-cameraPosition; vD=vec3(dot(d,X),dot(d,Y),dot(d,A))/r; vS=vec3(dot(uKeyD,X),dot(uKeyD,Y),dot(uKeyD,A)); vR=vec3(dot(uRimD,X),dot(uRimD,Y),dot(uRimD,A)); vG=vec3(X.y,Y.y,A.y); vE=mix(uDn,uUp,0.5)+uRimC*0.22+bdBoxes(w.xyz,W);
+        vC=vec4(aC.rgb*aC.rgb*(aC.rgb*0.31+0.69),M==3.0?2.0:aC.a); vP=aR; vec4 v=viewMatrix*vec4(mix(g,cameraPosition,min(0.5,0.92*S/far)),1.0); /* (drawn at its near side, so the board does not cut its foot off) */ vF=smoothstep(uFogR.x,uFogR.y,far); gl_Position=projectionMatrix*v; }`,
+    fragmentShader:`varying vec3 vO, vD, vS, vR, vG, vE; varying vec4 vC, vP; varying float vF; uniform vec3 uKeyC, uRimC, uUp, uDn, uFogC;
+      ${BD_LIB}
+      void main(){ vec3 d=normalize(vD), q=vO-d*dot(vO,d); float hl=vP.y, sd=vP.w; vec2 h=vec2(h11(sd*91.7+1.0),h11(sd*57.3+9.0)); float a=max(1e-4,dot(d.xy,d.xy)), b=dot(q.xy,d.xy), w=length(fwidth(q))*0.75, ax=abs(q.x*d.y-q.y*d.x)/sqrt(a), al=1.0, part=-1.0; vec3 P=vec3(0.0), N=vec3(0.0,0.0,1.0); float fine=1.0-smoothstep(0.30,0.75,w), capz=vO.z<0.0?-1.0:1.0, HO=vP.z<0.5?0.46:0.36;
+        float tz=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); vec2 cp=q.xy+d.xy*tz; float cr=length(cp), cw=fwidth(cr);
+        if(vP.z<0.5){ // a fuse bead
+          float D2=b*b-a*(dot(q.xy,q.xy)-1.0); if(D2>0.0){ float t=(-b-sqrt(D2))/a; P=q+d*t; if(abs(P.z)<hl){ part=0.0; N=vec3(P.xy,0.0); al=smoothstep(1.0,1.0-w*1.2,ax); } }
+          if(part<0.0){ if(cr>1.0) discard; P=vec3(cp,capz*hl); N=vec3(0.0,0.0,capz); part=1.0; al=dot(cp,d.xy)<0.0?1.0:smoothstep(1.0,1.0-cw,cr); } }
+        else { // a seed bead
+          // (x2+y2)^2+(z/hl)^4=1, met by a few steps in from its box
+          float D2=b*b-a*(dot(q.xy,q.xy)-1.0), z1=(capz*hl-q.z)/(abs(d.z)<1e-3?1e-3*sign(d.z+1e-6):d.z); if(D2<=0.0) part=-1.0; else { float t=max((-b-sqrt(D2))/a,z1), F=1.0, G=-1.0; vec3 g=vec3(0.0); for(int i=0;i<5;i++){ P=q+d*t; float r2=dot(P.xy,P.xy), z=P.z/hl; F=r2*r2+z*z*z*z-1.0; g=vec3(4.0*r2*P.xy,4.0*z*z*z/hl); G=dot(g,d); if(G>-0.02) break; t-=F/G; } if(G<=-0.02 && abs(F)<0.25){ part=length(P.xy)<HO && abs(P.z)>hl*0.7?1.0:0.0; N=normalize(g); al=smoothstep(0.0,1.0,-G/length(g)/max(0.05,sqrt(w)*0.85)); } } }
+        vec3 col=bdBatch(vC.rgb,h), c=vec3(0.0); float r=length(P.xy);
+        if(part==1.0 && r<HO && fine>0.02){ // in at the hole
+          float D3=b*b-a*(dot(q.xy,q.xy)-HO*HO), t=(-b+sqrt(max(0.0,D3)))/a; vec3 I=q+d*t; float he=vP.z<0.5?hl:hl*0.94; part=abs(I.z)<he?2.0:3.0; if(part==2.0){ P=I; N=vec3(-I.xy/HO,0.0); } }
+        // the thread through a seed bead (seen in the hole, and to the next one along); the peg a fuse bead stands on
+        { float tr=vP.z<0.5?0.27:0.085, D4=b*b-a*(dot(q.xy,q.xy)-tr*tr); if((part<0.0 || part>1.5) && D4>0.0 && vC.a<1.5){ float t=(-b-sqrt(D4))/a; vec3 I=q+d*t; float z1=vP.z<0.5?-0.15:hl*1.32; if(abs(I.z)<z1 || (vP.z<0.5 && I.z<hl*0.50)){ P=I; N=vec3(I.xy/tr,0.0); part=4.0; al=1.0; } else if(vP.z<0.5){ float t5=(hl*0.50-q.z)/d.z; vec2 pp=q.xy+d.xy*t5; if(vO.z>0.0 && dot(pp,pp)<tr*tr){ N=vec3(pp*2.0,1.0); part=4.0; al=1.0; } } } }
+        if(part<0.0) discard; if(part>2.5 && part<3.5){ if(fine>0.5) discard; part=2.0; }
+        N=normalize(N); vec3 V=-d; if(dot(N,V)<0.0 && part<1.5) N=-N; float nl=dot(N,vS), nv=max(0.0,dot(N,V)), up=dot(N,vG)*0.5+0.5; vec3 E=vE+(uUp-uDn)*(up-0.5); float rl=max(0.0,dot(N,vR));
+        if(part>3.5){ c=(vP.z<0.5?vec3(0.05,0.022,0.060):vec3(0.42,0.30,0.36))*(E+uKeyC*(0.3+0.7*max(0.0,nl))); }
+        else if(vP.z<0.5){ float sc=0.95+0.10*h21(floor(vec2(atan(P.y,P.x)*7.0,P.z*9.0)+sd*50.0)), cut=part==1.0?0.92+0.16*h21(floor(P.xy*11.0)+sd*31.0):1.0; float ed=part==1.0?smoothstep(0.80,1.0,r)+smoothstep(HO+0.14,HO,r):smoothstep(hl*0.80,hl,abs(P.z));
+          c=col*sc*cut*(E*(0.55+0.45*nv)+uKeyC*(0.08+0.98*smoothstep(-0.20,1.0,nl))+uRimC*rl*0.85)*(part<0.5?0.58+0.52*nv:1.12)+col*col*(uKeyC+E)*(0.12+0.16*pow(1.0-nv,2.0)); c*=1.0+0.22*ed*(part<1.5?1.0:0.0); if(part==2.0){ float dp=smoothstep(-hl,hl,P.z*(vO.z<0.0?-1.0:1.0)); c=(col*(E*0.62+uKeyC*(0.10+0.55*max(0.0,nl)))+col*col*(E+uKeyC)*0.22)*mix(0.16,0.95,dp*dp); } else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),16.0)*0.16+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),14.0)*0.20)*sc; }
+        else { float clr=clamp(vC.a,0.0,1.0)*step(0.32,h.x), core=1.0-smoothstep(HO*0.72,HO*1.12,ax); vec3 op=col*(E*0.95+uKeyC*(0.12+0.88*smoothstep(-0.15,1.0,nl))+uRimC*rl*0.8);
+          // clear glass. What is behind it comes through turned over and coloured, deepest through the thick of it; it goes dark where it turns away from you, with a thread of light just inside that edge on the side away from the lamp;
+          // the hole is a second, paler tube seen through the first, and the thread is in it
+          vec3 bent=normalize(d-N*0.62); float by=dot(bent,vG), thick=nv*(1.0-0.55*fine*core); vec3 room=mix(uUp*1.25,uDn*0.35,smoothstep(-0.55,0.55,by))+uFogC*0.6+uRimC*(0.25*max(0.0,dot(bent,vR))+3.0*pow(max(0.0,dot(bent,vR)),8.0))+uKeyC*2.4*pow(max(0.0,dot(bent,vS)),4.0); vec3 tint=mix(vec3(1.0),col,0.55+0.45*thick); tint*=mix(vec3(1.0),col,0.35+0.5*thick);
+          vec3 gl=tint*(room+E*0.55+uKeyC*0.10); float edge=pow(1.0-nv,1.35); gl*=1.0-0.80*smoothstep(0.35,0.95,edge); float cres=smoothstep(0.30,0.55,edge)*(1.0-smoothstep(0.62,0.86,edge)); gl+=(col*0.8+0.2)*(uKeyC*1.5*smoothstep(0.1,-0.7,nl)+uRimC*1.1*smoothstep(0.1,-0.7,dot(N,vR)))*cres;
+          gl+=fine*core*(col*0.5+0.18)*(E*0.7+uKeyC*0.35)*smoothstep(0.25,0.7,nv); gl*=1.0-fine*0.55*smoothstep(0.75,1.0,ax/HO)*(1.0-smoothstep(1.0,1.25,ax/HO))*smoothstep(0.2,0.6,nv); gl=mix(gl,vec3(0.46,0.33,0.40)*(E+uKeyC*0.5),fine*0.75*(1.0-smoothstep(0.06,0.12,ax)));
+          // the softbox on it: a small square of light, bent round the glass; and the section's lamp, smaller
+          { vec3 rf=reflect(d,N), hx=normalize(cross(vS,vG)+vec3(1e-3)), hy=cross(hx,vS); float pn=step(0.0,dot(rf,vS))*smoothstep(0.30,0.24,abs(dot(rf,hx)))*smoothstep(0.22,0.16,abs(dot(rf,hy)-0.05)); gl+=uKeyC*pn*1.5+uRimC*2.2*smoothstep(0.965,0.985,dot(rf,vR)); }
+          c=mix(op,gl,clr); if(part==2.0) c=mix(col*col*E*0.5,gl*0.85,clr); else c+=(uKeyC*pow(max(0.0,dot(N,normalize(vS+V))),40.0)*0.35+uRimC*pow(max(0.0,dot(N,normalize(vR+V))),50.0)*0.5+E*0.12*pow(1.0-nv,4.0))*(1.0-clr); }
+        gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF),al);
+        #include <encodings_fragment>
+      }` });
+  m.extensions={derivatives:true}; m.alphaToCoverage=true; return m; }
+let BD_MAT=null; const bdMat=()=>BD_MAT||(BD_MAT=bdBeadMat());
+/* beads to draw: {x,y,z, r or s (its width), c, k: 'fuse' or 'seed', a: the way its hole runs, hl, m: [how it moves, x, y, z], clr: clear or not, peg}; in buckets by where they lie, each one draw */
+function bdMesh(L, name){ const n=L.length, P=new Float32Array(n*12), Q=new Int8Array(n*8), A=new Float32Array(n*12), R=new Float32Array(n*16), M=new Float32Array(n*16), C=new Float32Array(n*16), I=new Uint32Array(n*6), q4=[[-1,-1],[1,-1],[1,1],[-1,1]]; let k=0;
+  for(const v of L){ const h=voxHash(Math.round(v.x*7),Math.round(v.y*7),Math.round(v.z*7)), h2=voxHash(Math.round(v.z*11),Math.round(v.x*5),Math.round(v.y*3)), kd=v.k||'fuse', r=v.r||v.s*0.5, a=v.a||[Math.cos(h*6.283),(h2-0.5)*0.7,Math.sin(h*6.283)], m=v.m||[0,0,0,0]; for(let j=0;j<4;j++){ const o=k*4+j; P.set([v.x,v.y,v.z],o*3); Q.set(q4[j],o*2); A.set(a,o*3); R.set([r,v.hl||(kd==='fuse'?0.98:0.72),BD_KIND[kd],h],o*4); M.set(m,o*4); C.set([(v.c>>16&255)/255,(v.c>>8&255)/255,(v.c&255)/255,m[0]===3?(v.hit+1)*4/255:kd==='fuse'?(v.peg?0:2):(v.clr==null?1:v.clr)],o*4); } I.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6); k++; }
+  const g=new T.BufferGeometry(); for(const [nm,arr,sz] of [['position',P,3],['aQ',Q,2],['aA',A,3],['aR',R,4],['aM',M,4],['aC',C,4]]) g.setAttribute(nm,new T.BufferAttribute(arr,sz)); g.setIndex(new T.BufferAttribute(I,1)); g.computeBoundingSphere(); g.boundingSphere.radius+=14; const m=new T.Mesh(g,bdMat()); m.name=name||'bdBeads'; return m; }
+function bdFlush(L, name){ const G=new Map(); for(const v of L){ const k=Math.floor((v.x+3000)/700)*100+Math.floor((v.z+3000)/700); let g=G.get(k); if(!g) G.set(k,g=[]); g.push(v); } for(const g of G.values()) trackGroup.add(bdMesh(g,name)); }
+/* — HER BLACK PIECES (the piers, the gate, the stands, the light housings, the easels): the same blocks, with an edge to them. Black acrylic: it shows you the gels, not itself; its corners are eased and catch a line of light; it has been handled — */
+function bdBlackMat(){ const m=new T.ShaderMaterial({ fog:false, uniforms:bdPick(...BD_LU),
+    vertexShader:`varying vec3 vW, vN, vL, vH, vA, vE; varying mat3 vM; varying float vF; ${BD_LIGHT}
+      void main(){ mat4 I=instanceMatrix; vec3 s=vec3(length(I[0].xyz),length(I[1].xyz),length(I[2].xyz)); vM=mat3(I[0].xyz/s.x,I[1].xyz/s.y,I[2].xyz/s.z); vL=position*s; vH=s*0.5; vA=instanceColor; vN=normal; vec4 w=modelMatrix*I*vec4(position,1.0); vW=w.xyz; vE=bdLight(w.xyz,vM*normal); vec4 e=viewMatrix*w; vF=smoothstep(uFogR.x,uFogR.y,-e.z); gl_Position=projectionMatrix*e; }`,
+    fragmentShader:`varying vec3 vW, vN, vL, vH, vA, vE; varying mat3 vM; varying float vF; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uUp, uDn, uFogC;
+      ${BD_LIB}
+      void main(){ vec3 V=normalize(cameraPosition-vW), D=vH-abs(vL)+abs(vN)*1e3, R0=min(vH*0.5,vec3(0.55)), w3=fwidth(vL)+1e-3; vec3 b=(1.0-smoothstep(vec3(0.0),R0+w3,D))*sign(vL)*(1.0-abs(vN)); vec3 N=normalize(vM*normalize(vN+b*0.95)); float ed=max(abs(b.x),max(abs(b.y),abs(b.z))), nv=max(0.0,dot(N,V)), fr=0.05+0.95*pow(1.0-nv,5.0);
+        vec2 u=abs(vN.y)>0.5?vL.xz:abs(vN.x)>0.5?vL.zy:vL.xy; float near=1.0-smoothstep(60.0,240.0,length(cameraPosition-vW)), hand=0.72+0.56*n21(u*vec2(0.22,0.09)+vA.xy*40.0), scr=near*0.10*step(0.86,n21(vec2(u.x*0.7+u.y*0.35,u.y*6.0)));
+        vec3 r=reflect(-V,N); float up=r.y*0.5+0.5; vec3 env=mix(uDn*0.7,uUp*1.1,smoothstep(0.25,0.75,up))+uRimC*(0.35*max(0.0,dot(r,uRimD))+1.6*pow(max(0.0,dot(r,uRimD)),7.0))+uKeyC*1.6*pow(max(0.0,dot(r,uKeyD)),18.0);
+        vec3 c=vA*(vE*0.85+uKeyC*max(0.0,dot(N,uKeyD))*0.8)*(0.90+0.10*hand)+env*(0.055+fr*0.75)*hand+env*ed*0.16+scr*vE*0.35; gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF),1.0);
+        #include <encodings_fragment>
+      }` }); m.extensions={derivatives:true}; return m; }
+/* — THE SMOKED BOARD everything stands on: her peg every six units, smoked acrylic with the gels lying in it; a few big beads left on it; and it goes up into the backdrop with no line where the one ends and the other begins, as a sweep does — */
+function bdFloorMat(){ const m=new T.ShaderMaterial({ fog:false, uniforms:bdPick(...BD_LU,'uTd','uTc','uHor'),
+    vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader:`varying vec3 vW; uniform vec3 uHor; uniform vec2 uTd[${PERLA_NT}]; uniform vec3 uTc[${PERLA_NT}]; ${BD_LIGHT.replace(/uniform vec3 uKeyD/,'uniform vec3 uKeyD')}
+      ${BD_LIB}
+      vec4 bdLay(vec2 id){ float q=n21(id*0.085+11.0); if(q<0.80 || h21(id+3.0)<0.30) return vec4(0.0); float k=floor(h21(floor(id*0.05)+5.0)*4.9+0.3*h21(id)); return vec4(dec(k<1.0?vec3(0.878,0.129,0.498):k<2.0?vec3(0.949,0.353,0.659):k<3.0?vec3(0.957,0.910,0.941):k<4.0?vec3(0.122,0.227,0.620):vec3(0.949,0.761,0.188)),1.0); }
+      ${BD_CELL}
+      void main(){ vec3 D=cameraPosition-vW; float far=length(D); vec3 V=D/far; vec2 h=normalize(-D.xz+1e-4); float f=smoothstep(240.0,960.0,far); vec3 g=vec3(0.0); for(int k=0;k<${PERLA_NT};k++){ float a=max(0.0,dot(h,uTd[k])); a*=a; a*=a; a*=a; g+=uTc[k]*a; }
+        vec3 sweep=uHor+g*0.80+vec3(0.06,0.03,0.07), c=sweep; if(f<0.995){ vec2 p=vW.xz/6.0, fw=fwidth(p), id=floor(p); vec3 bd=dec(vec3(0.150,0.092,0.205)), E=bdLight(vW,vec3(0.0,1.0,0.0)); vec3 Vt=V.xzy, S=uKeyD.xzy; float L=1.0-smoothstep(0.30,0.72,max(fw.x,fw.y)); vec4 q=bdLay(id); c=mix(bd*1.25,q.rgb*0.8,q.w*0.8*(1.0-smoothstep(1.0,2.5,fw.y)))*(E+uKeyC*0.7); if(L>0.0) c=mix(c,bdBoard(p,Vt,S,uRimD.xzy,E,bd,0.0),L);
+          float fr=pow(1.0-max(0.0,V.y),4.0); c=bdExpose(c)+g*(0.06+0.62*fr)*(0.85+0.15*n21(vW.xz*0.06)); c=mix(c,sweep,f); }      // (smoked acrylic: the gels on the backdrop lie in it, longer the lower you look)
+        gl_FragColor=vec4(c,1.0);
+        #include <encodings_fragment>
+      }` }); m.extensions={derivatives:true}; return m; }
+
+/* — THE HOOPS over the tunnel: the same run of strung hoops on the same legs, in glass seed beads on a thread: not one is quite round to the next, and here and there the thread shows — */
+function bdLeg(B, x, y0, y1, z, n){ const r=2.15, hl=0.74, rnd=pixRnd(0x1E6+n), st=2*r*hl; for(let y=y0+st/2,k=0;y<y1;y+=st*(1.01+rnd()*0.03),k++) B.push({x:x+(rnd()-0.5)*0.35,y,z:z+(rnd()-0.5)*0.35,r:r*(0.97+rnd()*0.06),hl,k:'fuse',peg:1,c:k%4===3?0x3a2a4a:0x241830,a:[(rnd()-0.5)*0.10,1,(rnd()-0.5)*0.10]}); }
+function bdHoop(B, s, LAT, top, CR, mouth, cw, n){ const r=mouth?3.15:2.75, P=th=>[Math.cos(th)*LAT,top+Math.sin(th)*CR], rnd=pixRnd(0x400+n*17); let th=0.02, k=0; while(th<Math.PI-0.02){ const hl=0.66+rnd()*0.10, R=r*(0.94+rnd()*0.12), a=P(th), b=P(th+0.01), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy), st=(2*R*hl+0.10+(rnd()<0.10?1.1:0.12*rnd()))/l*0.01, m=P(th+st*0.5);
+    B.push({x:s.p.x+s.n.x*m[0], y:m[1], z:s.p.z+s.n.z*m[0], r:R, hl, k:'seed', c:cw[k%2], a:[s.n.x*dx/l+s.t.x*(rnd()-0.5)*0.75,dy/l+(rnd()-0.5)*0.16,s.n.z*dx/l+s.t.z*(rnd()-0.5)*0.75], m:[1,s.t.x*0.5*Math.sin(th),0,s.t.z*0.5*Math.sin(th)]}); th+=st; k++; } }
+/* beads laid one after another in a row are on one thread: its way is from each to the next. What lies by itself is a loose fuse bead */
+function bdThread(L){ const d=(a,b)=>[b.x-a.x,b.y-a.y,b.z-a.z]; for(let i=0;i<L.length;i++){ const v=L[i]; if(v.k) continue; let t=null; for(const [p,q] of [[v,L[i+1]],[L[i-1],v]]){ if(!p||!q||p.k||q.k) continue; const e=d(p,q), l=Math.hypot(...e); if(l>0.01 && l<v.s*1.45){ t=e.map(w=>w/l); v._l=l; break; } } if(t){ v._t=t; } } for(const v of L) if(!v.k){ if(v._t){ v.k='seed'; v.a=v._t; v.r=v.s*0.485; v.hl=Math.min(0.94,v._l/(2*v.r)*0.97); v.clr=0; } else { v.k='fuse'; v.r=v.s*0.5; } } return L; }
+function bdHero(G, B){ const m=bdMesh(bdThread(B),'bdHero'); m.frustumCulled=false; G.add(m); const core=(y,x,h,z,c,o)=>{ const k=new T.Mesh(new T.SphereGeometry(1,24,16,0,Math.PI*2,0,o||Math.PI),new T.MeshLambertMaterial({color:c})); k.scale.set(x,h,z); k.position.y=y; G.add(k); }; core(36,28.6,24.6,32.4,0xc9939f); core(54,27.4,13.6,27.4,0xd8ccd4,Math.PI/2); }      // (what the rows are sewn round)
+/* — THE PICTURES on their easels: the same eight, in the same places, bead for bead; some lifted off, fused; some still on the board, not done — */
+function bdArt(){ if(BD_U.uArt.value) return BD_U.uArt.value; const c=perlaArtTex().image, g=c.getContext('2d'), I=g.getImageData(0,0,c.width,c.height), W=144, H=72, D=new Uint8Array(W*H*4), cell=256/36; for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x=Math.floor((i%36+0.80)*cell)+Math.floor(i/36)*256, y=Math.floor((j%36+0.80)*cell)+Math.floor(j/36)*256, o=(y*c.width+x)*4, q=((H-1-j)*W+i)*4, on=I.data[o+3]>128; D.set(on?[I.data[o],I.data[o+1],I.data[o+2],255]:[0,0,0,0],q); }
+  const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.magFilter=t.minFilter=T.NearestFilter; t.generateMipmaps=false; t.needsUpdate=true; return (BD_U.uArt.value=t); }
+let BD_PICS=[];
+function bdPictures(g){ BD_PICS=[]; { const P=g.attributes.position; for(let q=0;q<P.count;q+=4) BD_PICS.push([(P.getX(q)+P.getX(q+2))/2,(P.getZ(q)+P.getZ(q+2))/2]); } trackGroup.add(bdPicMesh(g,art=>art===6||art===0?0:1,'bdPictures')); }
+function bdPicMesh(g, onBoard, name){ bdArt(); const P=g.attributes.position, uv=g.attributes.uv, n=P.count, A={aG:[],aX:[],aT:[],aN:[],aK:[]}, V=i=>new T.Vector3().fromBufferAttribute(P,i); for(let q=0;q<n;q+=4){ const o=V(q), x=V(q+2).sub(o).normalize(), t=V(q+1).sub(o).normalize(), N=new T.Vector3().crossVectors(x,t).normalize(), art=Math.round(uv.getX(q)*4)+(uv.getY(q)<0.25?4:0); for(let v=q;v<q+4;v++){ A.aG.push(uv.getX(v)*144,uv.getY(v)*72); A.aX.push(x.x,x.y,x.z); A.aT.push(t.x,t.y,t.z); A.aN.push(N.x,N.y,N.z); A.aK.push(onBoard(art,q/4)); } }
+  for(const k in A) g.setAttribute(k,new T.Float32BufferAttribute(A[k],A[k].length/n));
+  const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU,'uArt'),
+    vertexShader:`attribute vec2 aG; attribute vec3 aX, aT, aN; attribute float aK; varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; ${BD_LIGHT}
+      void main(){ vG=aG; vec3 D=cameraPosition-position; vV=vec3(dot(D,aX),dot(D,aT),dot(D,aN)); vS=vec3(dot(uKeyD,aX),dot(uKeyD,aT),dot(uKeyD,aN)); vR=vec3(dot(uRimD,aX),dot(uRimD,aT),dot(uRimD,aN)); vE=bdLight(position,aN)+uKeyC*0.16; vec4 e=viewMatrix*vec4(position,1.0); vF=vec2(smoothstep(uFogR.x,uFogR.y,-e.z),aK); gl_Position=projectionMatrix*e; }`,
+    fragmentShader:`varying vec2 vG; varying vec3 vV, vS, vR, vE; varying vec2 vF; uniform vec3 uKeyC, uRimC, uFogC; uniform sampler2D uArt;
+      ${BD_LIB}
+      vec4 bdLay(vec2 id){ vec4 t=texture2D(uArt,(id+0.5)/vec2(144.0,72.0)); vec2 c=mod(id,36.0); float todo=step(0.5,vF.y)*step(c.y+6.0*n21(id*0.3),13.0*vF.y); return vec4(dec(t.rgb),step(0.5,t.a)*(1.0-todo*step(0.12,h21(id+2.0)))); }      // (one still on its board has its last rows to do)
+      ${BD_CELL}
+      void main(){ vec2 p=vG, fw=fwidth(p), id=floor(p); vec4 q=bdLay(id); if(q.w<0.5 && vF.y<0.5) discard; vec3 V=normalize(vV); if(V.z<0.0) V.z=-V.z; V=normalize(vec3(V.xy,max(V.z,0.2))); float L=1.0-smoothstep(0.30,0.72,max(fw.x,fw.y)); vec3 bd=dec(vec3(0.16,0.10,0.20)), S=vec3(vS.xy,abs(vS.z)), c=mix(bd*1.3,bdBatch(q.rgb,h22(id+17.0))*0.84,q.w)*(vE+uKeyC*(0.25+0.6*abs(vS.z)));
+        if(L>0.0) c=mix(c,bdBoard(p,V,S,vR,vE,bd,1.0),L); c*=1.30; { float l=dot(c,vec3(0.3,0.59,0.11)); c=mix(c,mix(vec3(l),c,0.75)*0.8+uFogC*0.5,smoothstep(0.15,0.7,vF.x)); } gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF.x),1.0);
+        #include <encodings_fragment>
+      }` }); m.extensions={derivatives:true}; const M=new T.Mesh(g,m); M.name=name; return M; }
+
+/* — MORE OF HER BENCH, where the lap was bare: strands hung over the studio's stands, sorting trays with the tweezers left in them. All of it off the road, black as her stands are, the beads in her five colours — */
+const BD_PAL=[0xe0217f,0xf25aa8,0xf4e8f0,0x1f3a9e,0xf2c230];
+function bdBench(P, inS){ const F=PERLA_FLOOR_Y, C=[], L=[], rnd=pixRnd(0xB37C4), N=STEPS, clear=(x,z,r)=>pixClear(x,z,r) && perlaFree(P,x,z,r);
+  const at=(i,sd,out)=>{ const s=SAMP[((i%N)+N)%N], lim=sd*inS>0?HW*2.2:HW*1.28, l=lim+out; return {s, x:s.p.x+s.n.x*sd*l, z:s.p.z+s.n.z*sd*l, y:s.p.y+s.bn.y*sd*(lim+3)}; };      // (y: the height of the shoulder's edge there, with its bank)
+  // (never between the road and one of the pictures)
+  const shut=(q,i)=>[14,24,36,50].some(b=>{ const e=SAMP[((i-b)%N+N)%N].p, a=Math.atan2(q.x-e.x,q.z-e.z); return BD_PICS.some(p=>{ let d=Math.atan2(p[0]-e.x,p[1]-e.z)-a; d=Math.atan2(Math.sin(d),Math.cos(d)); return Math.abs(d)<0.20 && Math.hypot(p[0]-e.x,p[1]-e.z)<900; }); });
+  // (nor between the lens and the road ahead: from behind each place on the way up to it, the lane forty to a hundred and sixty on is seen past it)
+  const hides=(q,i,r,lo,hi)=>{ for(let j=i-44;j<=i+2;j+=2){ const c=SAMP[((j-5)%N+N)%N]; for(let a=4;a<=18;a+=2){ const e=SAMP[((j+a)%N+N)%N]; for(const l of [-20,20]){ const ex=e.p.x+e.n.x*l, ez=e.p.z+e.n.z*l, dx=ex-c.p.x, dz=ez-c.p.z, t=Math.max(0,Math.min(1,((q.x-c.p.x)*dx+(q.z-c.p.z)*dz)/(dx*dx+dz*dz))); const h=(c.p.y+21)*(1-t)+e.p.y*t-q.y; if(h>lo-2 && h<hi+2 && Math.hypot(c.p.x+dx*t-q.x,c.p.z+dz*t-q.z)<r) return true; } } } return false; };
+  // a stand with an arm, and strands over the arm
+  const strand=(p0,p1,sag,r,cw,ph,sw)=>{ const G=t=>[p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t-sag*4*t*(1-t),p0[2]+(p1[2]-p0[2])*t]; let t=0, k=0; while(t<1){ const hl=0.68+rnd()*0.12, R=r*(0.92+rnd()*0.16), a=G(t), b=G(t+0.004), l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1e-3, st=(2*R*hl+0.12+(rnd()<0.08?0.9:0))/l*0.004, m=G(Math.min(1,t+st/2)), w=4*t*(1-t); L.push({x:m[0],y:m[1],z:m[2],r:R,hl,k:'seed',c:cw[k%7===6?2:k%2],a:[(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l],m:[1,sw[0]*w,0,sw[1]*w]}); t+=st; k++; } };
+  let made=0; for(let i=14;i<N;i+=23){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; const sd=(made%3===1)?inS:-inS, q=at(i,sd,13+rnd()*7); if(!clear(q.x,q.z,11) || shut(q,i) || hides(q,i,5,-99,99) || hides(q,i,22,16,99)) continue; const s=q.s, top=Math.max(q.y,s.p.y)+56+rnd()*14, fx=s.t.x, fz=s.t.z, w=17+rnd()*5, k=made++;
+    C.push({x:q.x,y:(F+top)/2,z:q.z,s:1.9,sy:top-F,sz:1.9,c:0x2a2830}); for(let l=0;l<3;l++){ const a=l*2.094+0.4; C.push({x:q.x+Math.sin(a)*6,y:F+1.2,z:q.z+Math.cos(a)*6,s:1.6,sy:1.6,sz:14,ry:a,c:0x1c1820}); } C.push({x:q.x,y:top,z:q.z,s:1.7,sy:1.7,sz:w*2+3,ry:Math.atan2(fx,fz),c:0x2a2830}); C.push({x:q.x,y:top,z:q.z,s:3.6,sy:4.2,sz:3.6,ry:Math.atan2(fx,fz),c:0x141018});
+    const E=[q.x-fx*w,top-1.6,q.z-fz*w], Z=[q.x+fx*w,top-1.6,q.z+fz*w], sw=[s.n.x*1.3,s.n.z*1.3], c0=BD_PAL[k%5], c1=BD_PAL[(k+1)%5], c2=BD_PAL[(k+3)%5]; strand(E,Z,30+rnd()*8,2.1,[c0,c1,c2],k,sw); strand([E[0]+fx*6,E[1],E[2]+fz*6],[Z[0]-fx*4,Z[1],Z[2]-fz*4],19,1.75,[c2,c2,c0],k,sw); P.taken.push([q.x,q.z,w]); }
+  // the trays: six wells, a colour in each, on a bench stand at the height of the road
+  made=0; for(let i=30;i<N;i+=31){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-12&&i<b*N+8)) continue; let q=null; for(const sd of (made%2)?[inS,-inS]:[-inS,inS]){ const e=at(i,sd,25); if(clear(e.x,e.z,20) && !shut(e,i) && !hides(e,i,24,-99,9)){ q=e; break; } } if(!q) continue; const s=q.s, k=made++; (P.traysAt=P.traysAt||[]).push([i,q.x,q.y+4.5,q.z]); const yaw=Math.atan2(s.p.x-q.x,s.p.z-q.z), X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], lean=0.50, y=q.y+4.5, U=[Z[0]*-Math.cos(lean),Math.sin(lean),Z[1]*-Math.cos(lean)], Q=[Z[0]*Math.sin(lean),Math.cos(lean),Z[1]*Math.sin(lean)], T3=(a,b,h)=>[q.x+X[0]*a+U[0]*b+Q[0]*h,y+U[1]*b+Q[1]*h,q.z+X[1]*a+U[2]*b+Q[2]*h], box=(a,b,h,sx,sy,sz,c)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:lean,ry:yaw,o:'YXZ',c}); };
+    C.push({x:q.x,y:(F+y)/2-1,z:q.z,s:3.4,sy:y-F-2,sz:3.4,c:0x2a2830}); C.push({x:q.x,y:F+1.5,z:q.z,s:20,sy:3,sz:20,ry:yaw,c:0x141018}); box(0,0,-0.6,44,1.4,30,0x1c1822); for(const a of [-22,-7.3,7.3,22]) box(a,0,1.4,1.2,4,30,0x2c2634); for(const b of [-15,0,15]) box(0,b,1.4,45,4,1.2,0x2c2634);
+    for(let u=0;u<3;u++) for(let v=0;v<2;v++){ const c=BD_PAL[(u+v*3+k)%5]; for(let n=0;n<34;n++){ const a=(u-1)*14.6+(rnd()-0.5)*12, b=(v-0.5)*15+(rnd()-0.5)*12, h=1.5+rnd()*3.0*(1-Math.abs((n%7)/7-0.5)), p=T3(a,b,h); L.push({x:p[0],y:p[1],z:p[2],r:1.45,k:'fuse',c,m:n%9===0?[2,0,1.6,0]:null}); } }
+    { const p0=T3(16,-13,3), p1=T3(-10,10,16), d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]], l=Math.hypot(...d), qn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...d).normalize()); for(const e of [-1,1]) C.push({x:(p0[0]+p1[0])/2+X[0]*e*0.9,y:(p0[1]+p1[1])/2,z:(p0[2]+p1[2])/2+X[1]*e*0.9,s:0.7,sy:l,sz:2.2,q:qn.clone(),c:0xb9bcc8}); }
+    P.taken.push([q.x,q.z,24]); }
+  // boards not done yet, stood by the road where the lap was bare: the same eight pictures, on small boards, a few beads waiting on the ledge
+  { const pos=[], uv=[], idx=[], W=50; made=0; for(let i=8;i<N;i+=19){ if((TRACKS[selTrack].tunnels||[]).some(([a,b])=>i>a*N-10&&i<b*N+8)) continue; let q=null; for(const sd of (made%2)?[-inS,inS]:[inS,-inS]){ const e=at(i,sd,36); if(clear(e.x,e.z,29) && !shut(e,i) && !hides(e,i,30,0,99)){ q=e; break; } } if(!q) continue; (P.boardsAt=P.boardsAt||[]).push([i,q.x,q.y+30,q.z]); const s=q.s, k=made++, e=SAMP[((i-26)%N+N)%N].p, yaw=Math.atan2(e.x-q.x,e.z-q.z), art=[3,4,7,2,5,1,0][k%7], ca=Math.cos(0.17), sa=Math.sin(0.17), y=q.y+5, X=[Math.cos(yaw),-Math.sin(yaw)], Z=[Math.sin(yaw),Math.cos(yaw)], T3=(a,b,h)=>[q.x+X[0]*a+Z[0]*(h*ca-b*sa),y+b*ca+h*sa,q.z+X[1]*a+Z[1]*(h*ca-b*sa)], bar=(a,b,h,sx,sy,sz)=>{ const p=T3(a,b,h); C.push({x:p[0],y:p[1],z:p[2],s:sx,sy,sz,rx:-0.17,ry:yaw,o:'YXZ',c:0x1e1426}); };
+      const b0=pos.length/3, u0=(art%4)/4, v0=1-(((art/4)|0)+1)/2; for(const [sx,su] of [[-W/2,0],[W/2,1]]) for(const [t,sv] of [[0,0],[W,1]]){ pos.push(...T3(sx,t,0.4)); uv.push(u0+su*0.25,v0+sv*0.5); } idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3);
+      bar(0,W/2,-0.8,W+1,W+1,1.6); for(const a of [-W/2-1,W/2+1]) bar(a,W/2,0.2,2,W+4,3.4); bar(0,W+1,0.2,W+4,2,3.4); bar(0,-1.6,2.6,W+6,2.4,8); for(const a of [-W*0.36,W*0.36]) C.push({x:q.x+X[0]*a-Z[0]*3,y:(F+y+8)/2,z:q.z+X[1]*a-Z[1]*3,s:2.2,sy:y+8-F,sz:2.2,ry:yaw,c:0x2a2830});
+      for(let n=0;n<13;n++){ const p=T3((rnd()-0.5)*W*0.9,0.55+0.4*rnd(),1.2+rnd()*4.2); L.push({x:p[0],y:p[1]+0.7,z:p[2],r:1.05+0.25*rnd(),hl:0.75,k:'fuse',c:BD_PAL[Math.floor(rnd()*4.99)],m:n%4===0?[2,0,1.5,0]:null}); } P.taken.push([q.x,q.z,32]); }
+    if(pos.length){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); trackGroup.add(bdPicMesh(g,(art,k)=>1+0.45*(k%3),'bdBoards')); } P.boards=made; }
+  // the tubs, brim full of them
+  for(const t of P.tubs||[]) for(let n=0;n<70;n++){ const a=rnd()*6.283, d=Math.sqrt(rnd())*t.r*0.90; L.push({x:t.x+Math.cos(a)*d,y:F+t.h-0.4+(1-d/t.r)*t.r*0.20+rnd()*1.2,z:t.z+Math.sin(a)*d,r:2.1,hl:0.72,k:'fuse',c:BD_PAL[Math.floor(rnd()*4.99)],m:n%12===0?[2,0,2.4,0]:null}); }
+  perlaQueue('c', C); bdThread(PERLA_Q.b); PERLA_Q.b.push(...L); }
+/* — THE SMASHABLES: where they stood, the same three blocks to a heap and the same pinks, but each block is built of fuse beads, and it goes to pieces when it is struck — */
+function bdSmash(P){ if(!P || !breakables.length) return; const L=[], col=new T.Color(); trackGroup.updateMatrixWorld(true); breakables.forEach((b,i)=>{ const rnd=pixRnd(0x5A5+i*31); for(const q of [...b.mesh.children]){ if(!q.isMesh) continue; const w=(q.geometry.parameters&&q.geometry.parameters.width)||4.5, o=q.getWorldPosition(new T.Vector3()), yaw=q.rotation.y+b.mesh.rotation.y, n=3, r=w/(2*n), hl=0.98, c0=q.material&&q.material.color?q.material.color:col.setHex(0xe87ac8), ca=Math.cos(yaw), sa=Math.sin(yaw);
+      for(let x=0;x<n;x++) for(let y=0;y<n;y++) for(let z=0;z<n;z++){ if(x===1&&y===1&&z===1) continue; const lx=(x-1)*2*r, ly=(y-1)*2*r*hl, lz=(z-1)*2*r, k=(x+y+z)%2, c=c0.clone(); if(k) c.lerp(new T.Color(0xf4e8f0),0.55); const a=rnd()*6.283, v=20+rnd()*34; L.push({x:o.x+lx*ca+lz*sa,y:o.y+ly,z:o.z-lx*sa+lz*ca,r:r*0.985,hl,k:'fuse',c:c.getHex(),a:[(rnd()-0.5)*0.10,1,(rnd()-0.5)*0.10],hit:i,m:[3,Math.cos(a)*v+lx*5,14+rnd()*38+ly*5,Math.sin(a)*v+lz*5]}); }
+      b.mesh.remove(q); if(q.geometry&&q.geometry.dispose) q.geometry.dispose(); if(q.material&&q.material.dispose) q.material.dispose(); } });
+  const m=bdMesh(L,'bdSmash'); m.frustumCulled=false; trackGroup.add(m); P.smash={list:breakables.slice(), at:breakables.map(()=>null)}; BD_U.uHit.value.fill(-1); }
+/* a softbox's front: the cloth is brightest where the lamp is behind it, falls off to its seams, and hangs in one soft fold */
+let BD_BOXT=null; function bdBoxTex(){ if(BD_BOXT) return BD_BOXT; const S=128, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'), I=g.createImageData(S,S); for(let y=0;y<S;y++) for(let x=0;x<S;x++){ const u=(x+0.5)/S*2-1, v=(y+0.5)/S*2-1, e=Math.max(Math.abs(u),Math.abs(v)); let k=0.50+0.50*Math.exp(-(u*u+v*v*0.8)*1.1); k*=1-0.10*Math.exp(-Math.pow((u*0.5+v-0.35)/0.05,2))-0.06*Math.exp(-Math.pow((u-v*0.3+0.45)/0.04,2)); k*=0.975+0.05*(((x>>1)+(y>>1))&1); if(e>0.90) k*=0.42; if(e>0.955) k*=0.35; const o=(y*S+x)*4; I.data[o]=I.data[o+1]=I.data[o+2]=Math.round(255*Math.min(1,k)); I.data[o+3]=255; } g.putImageData(I,0,0); return (BD_BOXT=new T.CanvasTexture(c)); }
+/* the tubs' lids and rims: moulded, with rings to them where the mould was turned, a stub in the middle, a rolled lip, and the marks of being put down and picked up */
+function bdLidMat(){ const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:false, uniforms:bdPick(...BD_LU),
+    vertexShader:`varying vec3 vL, vN, vW, vA, vE; varying mat3 vM; varying float vF; ${BD_LIGHT}
+      void main(){ mat4 I=instanceMatrix; vM=mat3(normalize(I[0].xyz),normalize(I[1].xyz),normalize(I[2].xyz)); vL=position; vN=normal; vec4 w=modelMatrix*I*vec4(position,1.0); vW=w.xyz; vA=instanceColor*0.62; vE=bdLight(w.xyz,vM*normal); vec4 e=viewMatrix*w; vF=smoothstep(uFogR.x,uFogR.y,-e.z); gl_Position=projectionMatrix*e; }`,
+    fragmentShader:`varying vec3 vL, vN, vW, vA, vE; varying mat3 vM; varying float vF; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uFogC; ${BD_LIB}
+      void main(){ vec3 V=normalize(cameraPosition-vW), n=vN; float r=length(vL.xz), w=fwidth(r)+0.004, cap=step(0.5,abs(vN.y)); vec2 o=vL.xz/max(r,1e-3); float g=0.0; for(int i=0;i<4;i++){ float q=i==0?0.17:i==1?0.52:i==2?0.80:0.955, d=(r-q)/0.022; g+=d*exp(-d*d); } n.xz+=o*g*1.5*cap*(1.0-smoothstep(0.02,0.06,w));
+        float a=atan(vL.z,vL.x), rib=sin(a*64.0); n.xz+=vec2(-o.y,o.x)*cos(a*64.0)*0.35*(1.0-cap)*(1.0-smoothstep(0.02,0.05,fwidth(a))); vec3 N=normalize(vM*n); if(dot(N,V)<0.0) N=-N; float hand=0.86+0.28*n21(vL.xz*7.0+vA.xy*30.0), scr=step(0.90,n21(vec2(a*3.0+r*9.0,r*70.0)))*0.10*cap; vec3 r3=reflect(-V,N);
+        vec3 c=vA*hand*(vE*0.9+uKeyC*(0.12+0.88*smoothstep(-0.2,1.0,dot(N,uKeyD)))+uRimC*0.5*max(0.0,dot(N,uRimD)))+vA*vA*(vE+uKeyC)*0.18+scr*(vE+uKeyC*0.3); c+=(uKeyC*pow(max(0.0,dot(r3,uKeyD)),18.0)*0.30+uRimC*pow(max(0.0,dot(r3,uRimD)),10.0)*0.28)*hand; gl_FragColor=vec4(mix(bdExpose(c),uFogC,vF),1.0);
+        #include <encodings_fragment>
+      }` }); m.extensions={derivatives:true}; return m; }
+/* — each frame: the lamps as they stand, to everything made of beads — */
+const _bdV=new T.Vector3();
+function bdTick(P, t){ const U=BD_U, S=(v,c,k)=>v.set(c.r*k,c.g*k,c.b*k), B=beatOf(t), still=wlRM(); U.uT.value=t%3600; U.uStill.value=still?1:0; U.uBeat.value=(((B.beats||0)+(B.k||0))%1024+1024)%1024; U.uKick.value=still?0:Math.exp(-(B.phase||0)*4);
+  U.uKeyD.value.copy(sun.position).normalize(); S(U.uKeyC.value,sun.color,sun.intensity); U.uRimD.value.copy(rim.position).normalize(); S(U.uRimC.value,rim.color,rim.intensity); S(U.uUp.value,hemi.color,hemi.intensity); S(U.uDn.value,hemi.groundColor,hemi.intensity); if(scene.fog){ S(U.uFogC.value,scene.fog.color,1); U.uFogR.value.set(scene.fog.near,scene.fog.far); }
+  // the softboxes breathe: up on the bar, and easing down through it
+  const br=still?0:0.5+0.5*Math.cos(Math.min(1,(B.bar||0)/4)*Math.PI), bq=still?0:br*0.7+0.3*U.uKick.value; if(P.boxMat) P.boxMat.color.setScalar(1.30+0.34*bq); if(P.softs) for(const m of P.softs) m.opacity=0.46+0.26*bq;
+  if(P.rig && P.rig.sky){ const Q=P.rig.sky.uniforms; U.uTd.value=Q.uTd.value; U.uTc.value=Q.uTc.value; U.uHor.value=Q.uHor.value; }
+  if(P.smash) P.smash.list.forEach((b,i)=>{ const S0=P.smash; if(b.mesh.visible){ S0.at[i]=null; U.uHit.value[i]=-1; } else { if(S0.at[i]==null) S0.at[i]=t; U.uHit.value[i]=Math.max(0,t-S0.at[i]); } });
+  if(P.boxes){ camera.getWorldDirection(_bdV).setY(0).normalize().multiplyScalar(130).add(camera.position); const L=P.boxes.map(b=>[(b.x-_bdV.x)*(b.x-_bdV.x)+(b.z-_bdV.z)*(b.z-_bdV.z),b]).sort((a,b)=>a[0]-b[0]); for(let k=0;k<4;k++){ const b=L[k]&&L[k][1]; if(!b){ U.uBoxP.value[k].w=0; continue; } U.uBoxP.value[k].set(b.x,b.y,b.z,b.k*(2.8+0.8*bq)); S(U.uBoxC.value[k],b.c,1); } } }
+
+/* ============== THE BEAD BOARD, fourth pass: REAL BEADS, ends ============== */
 // Studio vs. the game's normal biological lighting. Set EXPLICITLY on every buildTrack,
 // including the default branch — these lights are shared module state, so leaving them
 // unset would strand the studio rig on whatever course you switched to next.
@@ -80044,7 +80307,7 @@ function buildTrack(idx){
   } else if(bead){
     // Perla: the studio backdrop, the floor level, the plinth's piers (THE BEAD BOARD)
     PERLA_FLOOR_Y=perlaFloorLevel(innerSign); PERLA_Q={c:[], b:[]};
-    skyDome=perlaSky(); trackGroup.add(skyDome);
+    bdStep('land', ()=>{ skyDome=perlaSky(); trackGroup.add(skyDome); });
     TRACK_PULSE.perla={};
     perlaPiers();
   } else if(vox){
@@ -81063,7 +81326,7 @@ function buildTrack(idx){
     pzBurn('deck');
   } else if(bead){
     // shoulders, a gloss fascia and square pegs standing ON the shoulder at the corridor limits
-    perlaDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)]));
+    bdStep('deck', ()=>perlaDeck(innerSign, (TRACKS[idx].tunnels||[]).map(([a,b])=>[Math.floor(a*STEPS),Math.floor(b*STEPS)])));
   } else if(vox){
     // classic kerb colours, stair-stepped up and outward so corners get a readable wall
     const curbs=[];
@@ -82377,7 +82640,7 @@ function buildTrack(idx){
   } else if(bead){
     // the studio: the board, the softboxes and their pools, the work on its turntable, orbs and
     // strands resting on the board (see THE BEAD BOARD). The old orbs hung at road height.
-    Object.assign(TRACK_PULSE.perla, perlaScenery(innerSign, ccx, ccz));
+    Object.assign(TRACK_PULSE.perla, bdStep('scenery', ()=>perlaScenery(innerSign, ccx, ccz)));
   } else if(wire){
     Object.assign(TRACK_PULSE.vera, veraScenery(innerSign, ccx, ccz)); veraPhosphor(TRACK_PULSE.vera, ccx, ccz);   // phage, helices, cells, solids, obstacles
   } else if(tc && STACEY_ON){
@@ -82590,6 +82853,7 @@ function buildTrack(idx){
 
   if(TRACKS[idx].nova) TRACK_PULSE.nova=NOVA_ON ? nvBuild() : novaDress();   // Nova: the flight over the shared road (NOVA — THE FLIGHT); ?nova=0, the launch-day dressing as it stood (NOVA KIT)
   if(eden && EVE_ON) TRACK_PULSE.eve=mcpIsolate(()=>evDress(EK), 83);   // Eve: the only way is in, over her own garden (EVE — THE ONLY WAY IS IN), on a stream of its own
+  if(bead && PERLA_BEADS) bdStep('smash', ()=>bdSmash(TRACK_PULSE.perla));   // Perla: her smashables, cubes of beads (REAL BEADS)
   if(TRACKS[idx].jersey) TRACK_PULSE.jersey=bwDress();   // Lucy: the boardwalk, the pier and the beach over the shared road (LUCY KIT)
   if(paint && SIENNA_ON) TRACK_PULSE.sienna=mcpIsolate(snDress, 61);   // Sienna at sundown over her own harbour (SIENNA — SLACK WATER AT SUNDOWN), on a stream of its own
   if(oph && OPHELIA_ON) TRACK_PULSE.river=mcpIsolate(rvDress, 64);   // Ophelia: the river in the flood of summer over the shared road (OPHELIA — HIGH SUMMER, FROM THE WATER), its numbers its own

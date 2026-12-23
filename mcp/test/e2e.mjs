@@ -1300,6 +1300,39 @@ await check('Perla and Felicity are themselves: the beadwork studio and the wove
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /perla=1/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
 });
 
+await check('Perla in real beads: her checker, kerb, hoops, pictures and smashables are made of them, where hers stood, all of it off the lane; the studio lights them, none of it washed out; ?perla=0 is Perla as she stood and ?perla=1 the jewel box, the lap the same on all three', async () => {
+  const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
+  const laid = async page => { const f = json(await call('race_features', { page })); return JSON.stringify([f.breakables, f.boostPads || f.pads, f.jumps || f.jumpPads || f.ramps, f.hazards]); };
+  // (started twice on each page: the first time a page builds her a few more numbers are drawn, and the smashables fall elsewhere)
+  const start = async page => { for (let k = 0; k < 2; k++) { json(await call('race_setup', { course: 'Perla', character: 'king', seed: 3, page })); json(await call('race_start', { page })); } };
+  const mine = ['bdFloor', 'bdShoulder', 'bdKerb', 'bdBeads', 'bdPictures', 'bdBoards', 'bdHero', 'bdSmash'];
+  await start(); for (const n of mine) assert.ok((await node(n)).type, n + ' is in the studio');
+  assert.ok(!(await has('perlaJewel')), 'and nothing of the jewel box'); const stood = await laid();
+  const au = json(await call('race_audit', { top: 200 })); assert.equal(au.onRoadCount, 0, 'nothing of it stands in the lane: ' + JSON.stringify(au.onRoad.slice(0, 3)));
+  const seen = new Set();
+  for (const u of [0.03, 0.16, 0.29, 0.39, 0.52, 0.65, 0.79, 0.93]) {
+    json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.5 }));
+    const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.06 && li.overBright < 0.3, `her road is not the brightest thing in the picture at ${u}: ` + JSON.stringify(li)); seen.add(JSON.stringify(li.sky || li.pictureLuma)); }
+  assert.ok(seen.size >= 6, 'the gels change round the lap');
+  const l = json(await call('race_fx', {})).lux.light; assert.ok(l.thr >= 1 && l.mist > 0.6 && l.mistAir > 0 && l.lens > 0 && l.lens < 0.006, 'her haze, and a light lens on the far things: ' + JSON.stringify(l));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the studio');
+  // the other two, each on a page of its own
+  const { chromium } = await import('playwright');
+  const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  for (const [q, there, not] of [['perla=0', [], [...mine, 'perlaJewel']], ['perla=1', ['perlaJewel', 'pzDancer'], mine]]) {
+    const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
+    try {
+      const pp = await b.newPage({ viewport: { width: 640, height: 400 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&${q}`, { waitUntil: 'load', timeout: 180000 });
+      let on = null; for (let k = 0; k < 120 && !on; k++){ on = json(await call('scene_pages')).pages.find(r => r.url.includes(q)); if (!on) await new Promise(r => setTimeout(r, 1000)); }
+      assert.ok(on, `the ?${q} page connects`); await start(on.page);
+      for (const n of there) assert.ok(await has(n, on.page), `?${q} has ${n}`); for (const n of not) assert.ok(!(await has(n, on.page)), `?${q} has nothing of ${n}`);
+      assert.equal(await laid(on.page), stood, `?${q}: the smashables, the pads, the ramps and the hazards stand in the same places`);
+      assert.equal(json(await call('page_logs', { level: 'error', page: on.page })).entries.length, 0, `no page errors at ?${q}`);
+    } finally { await b.close(); }
+    for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(r => r.url.includes(q)); k++) await new Promise(r => setTimeout(r, 500));
+  }
+});
+
 await check('Lily, the quiet hour: a soft sky, a lane of clear water over the mirror, the bridge, the heron, the walk, the willows and the lamps\' long light, all off the road; one evening that never holds still round the lap, none of it washed out; the smashables, pads and ramps stand where they stood; ?lily=1 is the glazed garden as it was published, ?lily=0 Lily as she first stood, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Lily', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root, has = async (n, page) => !(await callRaw('scene_graph', { root: n, depth: 0, page })).isError;
