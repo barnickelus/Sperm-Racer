@@ -9,7 +9,7 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-23, ninth round: whole signs, right prices, one-way tunnels, the story's people redrawn, a worn 2027
 
-Not live: on the working branch with the eighth round, waiting for his word. It began with five pictures from his tablet.
+**Live since 23 December 2026, edition 08e10ed6, together with the eighth round** (his word: "Put live"). It began with five pictures from his tablet.
 
 Done
 - "Some of the signs are missing half." The glaze that lays colour into shadows darkened the lower half of any sign it touched at an angle (`g_sun.js`). Signs are whole in all years.
@@ -31,13 +31,15 @@ Learned
 - The first worn town was overdone: flaking paint read as camouflage and too many boards were new. Wear reads best when most things are only tired and a few are ruined, next to a shop that is fine.
 - Rust and missing letters on signs must be few: he has just complained of half signs.
 
+Next (his word, 23 December 2026): "for the next iteration, i think we should move the dates to time the peaks and busts. But the current day is what it is."
+
 Open
 - **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.
 - Ears: the new voices of Emil (the pipe maker) and the broker. The questions of the eighth round are still open: the Don on the tablet, Tony's words, the transatlantic accent.
 
 ## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
 
-Not live: on the working branch, waiting for his word.
+Live with the ninth round (edition 08e10ed6).
 
 Done
 - "Hands are hard to do without making them look like sausages", "too dark of a line rendering creases like this create the look of a severed or
