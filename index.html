@@ -103979,8 +103979,8 @@ vec3 sfSeq(vec2 p, float N, vec3 n, vec3 v, float px, vec4 b, float ph){
   vec3 h=sfH(vec2(c,row+L*31.0)); float r=length(f), w=px*0.7+1e-3, disc=1.0-smoothstep(0.47-w,0.47+w,r), t=dot(normalize(n+1.35*(h-0.5)),normalize(SF_L+0.9*v));
   vec3 s=mix(${tonyV3('#6c0c74')},${tonyV3('#b01aa4')},smoothstep(0.38,0.44,t)); s=mix(s,${tonyV3('#e23acb')},smoothstep(0.68,0.73,t)); s=mix(s,${tonyV3('#ffc4f6')},smoothstep(0.925,0.95,t));
   s*=1.0-0.55*(1.0-smoothstep(0.06,0.1+w,r))*(1.0-smoothstep(0.03,0.09,px));                                                                  // (the hole it is sewn through)
-  float tt=fract(h.y*31.7+b.x*0.27); tt=0.02+tt*tt*0.75; float e=ph-tt, g=step(1.0-b.z,fract(h.x*7.13+b.x*0.618034))*max(step(0.0,e)*exp(-13.0*max(e,0.0)),step(0.9,b.z)*b.y);
-  return (mix(${tonyV3('#76127a')},s,disc)+vec3(3.0,2.5,2.9)*g*disc)*mix(0.42,1.0,b.w); }
+  float tt=fract(h.y*31.7+b.x*0.27); tt=0.02+tt*tt*0.75; float e=ph-tt, g=step(0.92-b.z,fract(h.x*7.13+b.x*0.618034))*max(step(0.0,e)*exp(-13.0*max(e,0.0)),step(0.9,b.z)*b.y);
+  return (mix(${tonyV3('#76127a')},s,disc)+vec3(4.6,3.9,4.5)*g*disc)*mix(0.42,1.0,b.w); }
 vec3 sfSatin(vec3 n, vec3 v, float lit, vec3 cl, vec3 hi){ float y=dot(n,normalize(vec3(0.15,0.75,0.6))); return cl*mix(vec3(0.4,0.34,0.4),vec3(1.0),0.2+0.5*lit+0.3*smoothstep(-0.2,0.6,y))+hi*(0.5*smoothstep(0.5,0.78,y)*(1.0-smoothstep(0.84,1.0,y))); }
 `;
 const sfRing=`float sfRR(float z){ float t=clamp((-2.0-z)/21.0,0.0,1.0); return mix(2.75,1.3*(1.0-t)*(1.0-t)+0.12,smoothstep(3.0,7.0,-z)); }`;   // (about how thick he is at z)
@@ -104014,7 +104014,7 @@ function sfLocks(){ if(_sfL) return _sfL; const V=T.Vector3, L=[]; let s=5077; c
 function sfBraidGeo(cap){ const pos=[], nor=[], aS=[], aR=[], fl=[], ix=[], p=new T.Vector3(), t=new T.Vector3(), CP=cap.attributes.position, CN=cap.attributes.normal;
   for(let i=0;i<CP.count;i++){ pos.push(CP.getX(i),CP.getY(i),CP.getZ(i)); nor.push(CN.getX(i),CN.getY(i),CN.getZ(i)); aS.push(0,0,0,1); aR.push(0.5); fl.push(0); } for(let i=0;i<cap.index.count;i++) ix.push(cap.index.getX(i));
   for(const b of sfLocks()){ const n=b.fr?5:12, len=b.c.getLength(), v0=pos.length/3; for(let i=0;i<=n;i++){ const u=i/n; b.c.getPointAt(u,p); b.c.getTangentAt(u,t); const w=b.w*(1-0.28*u*u), f=Math.max(0,(u-b.hang)/(1-b.hang));
-      for(const sd of [-1,1]){ pos.push(p.x,p.y,p.z); nor.push(t.x,t.y,t.z); aS.push(sd,u*len/(b.w*3.1)+b.r2*7,w,0); aR.push(b.r); fl.push(f); } if(i<n){ const a=v0+i*2; ix.push(a,a+1,a+3,a,a+3,a+2); } } }
+      for(const sd of [-1,1]){ pos.push(p.x,p.y,p.z); nor.push(t.x,t.y,t.z); aS.push(sd,u*len/(b.w*3.1)+b.r2*7,w,-(1-u)*len/w); aR.push(b.r); fl.push(b.fr?f*0.28:f); } if(i<n){ const a=v0+i*2; ix.push(a,a+1,a+3,a,a+3,a+2); } } }
   const g=new T.BufferGeometry(), at=(k,x,z)=>g.setAttribute(k,new T.Float32BufferAttribute(x,z)); at('position',pos,3); at('normal',nor,3); at('aS',aS,4); at('aR',aR,1); at('aFlex',fl,1); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius+=4; return g; }
 function sfBeadGeo(){ return tonyKeep('sfBeads', ()=>{ const pos=[], nor=[], aS=[], aR=[], fl=[], ix=[], p=new T.Vector3(), t=new T.Vector3(); let s=733; const rn=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
   const put=(b,u,ln,rd,kd)=>{ b.c.getPointAt(u,p); b.c.getTangentAt(u,t); const v0=pos.length/3, r=rn(), f=Math.max(0,(u-b.hang)/(1-b.hang)); for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ pos.push(p.x,p.y,p.z); nor.push(t.x,t.y,t.z); aS.push(x,y,ln,rd); aR.push(r,kd); fl.push(f); } ix.push(v0,v0+1,v0+2,v0,v0+2,v0+3); };
@@ -104036,7 +104036,8 @@ varying vec3 vAc, vFc, vV; varying vec4 vS; varying float vR;
 vec3 hair(float d){ return mix(mix(${tonyV3('#06070f')},${tonyV3('#0f1328')},smoothstep(-0.38,-0.1,d)),${tonyV3('#1d264e')},smoothstep(0.26,0.6,d)); }   // (matte: three soft steps and no shine)
 void main(){ vec3 c;
   if(vS.z>0.5){ c=hair(dot(normalize(vFc),DB_L)-0.5)*0.6; }                                                                                   // the scalp between them
-  else { float s=vS.x, a=abs(s), sd=step(0.0,s), pw=fwidth(vS.y), sw=fwidth(s), ph=vS.y+0.5*sd-0.62*a, f=fract(ph), fe=fract(vS.y+0.5*sd-0.62), w=0.86+0.14*sqrt(max(0.0,sin(3.1416*fe)));
+  else { float s=vS.x, a=abs(s), sd=step(0.0,s), pw=fwidth(vS.y), sw=fwidth(s), ph=vS.y+0.5*sd-0.62*a, f=fract(ph), fe=fract(vS.y+0.5*sd-0.62), tp=clamp(1.0+vS.z,0.0,1.0), w=(0.86+0.14*sqrt(max(0.0,sin(3.1416*fe))))*sqrt(1.0-tp*tp*0.97);   // (its end is round)
+   
     if(a>w) discard; float q=a/w; vec3 n=normalize(vAc*s/w+vFc*sqrt(max(0.0,1.0-q*q))); float fd=1.0-smoothstep(0.08,0.26,pw), lb=sin(3.1416*f), d=dot(n,DB_L);
     c=hair(d+(0.34*(lb-0.6)+0.1*sin((f*3.0+a*2.0+vR)*12.566)*(1.0-smoothstep(0.03,0.1,pw)))*fd)*(0.82+0.36*vR);                                 // each lobe rounds over, with a few hairs drawn along it
     c*=1.0-0.5*(1.0-smoothstep(0.02,0.13+pw,min(f,1.0-f)))*fd; c=mix(c,${tonyV3('#05060f')},smoothstep(0.8-sw,0.8+sw,q)*0.92); }              // the seams, and the ink at its edge
