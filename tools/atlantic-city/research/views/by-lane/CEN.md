@@ -214,7 +214,7 @@ Rolling-chair pushers had private words for tips: a small tip was 'a thin one' a
 - Note: Recorded in 1939; the slang may be older or newer than 1927.
 
 
-## 1929, late October (18)
+## 1929, September to November (18)
 
 
 **CEN-018** · construction/convention-hall · number · medium confidence · quote confirmed

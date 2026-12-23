@@ -17,9 +17,9 @@ file's bytes, so a changed piece is a new name and browsers never keep an old on
 | arcade27 | the coin piano in a penny arcade (a rag) | 1927 |
 | radio29 | a radio on a lunch counter (a slow ballad) | 1929 |
 | violin29 | someone practising the violin upstairs | 1929 |
-| lounge89 | the casino lounges (sax and electric piano) | 1989 |
-| arcade89 | the video arcades | 1989 and today |
-| records89 | the record shop's door (synth pop) | 1989 |
+| lounge87 | the casino lounges (sax and electric piano) | 1987 |
+| arcade87 | the video arcades | 1987 and today |
+| records87 | the record shop's door (synth pop) | 1987 |
 | venue | the club on the boards (a rock band) | today |
 | popnow | the karaoke bar, and the casinos still open | today |
 

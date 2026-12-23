@@ -345,7 +345,7 @@ The first Atlantic City traffic lights were street semaphores with lamps, turned
 - Note: The part about the two towers comes from the OCR-damaged next lines ('a tower was erected at Tennessee Ave. to operate all simultaneously'; 'a tower in the center of the street at South Carolina Ave.') and is not in the quote.
 
 
-## 1929, late October (26)
+## 1929, September to November (26)
 
 
 **TRN-009** · jitney/fare · number · high confidence · quote confirmed

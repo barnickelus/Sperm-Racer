@@ -45,6 +45,11 @@ const page=readFileSync(here('../../atlantic-city.html'),'utf8');
 for(const w of ['Whiteman','King Oliver','Wolverine','Edison','Victor','Gennett','Silvertone','Ferera','Franchini',"Prince's Band",'Rodemich','Memphis Five','Golden Gate','Friars Society','California Ramblers','Library of Congress','archive.org','Specht','Selvin','Troubadours','Benson Orchestra','Goldkette','Waring','Novelty Orchestra','Dance Orchestra','Cavaliers'])
   rule(!new RegExp('\\b'+w.replace(/[.']/g,'\\$&')+'\\b').test(page), 'the page names '+w);
 rule(page.includes(Object.values(T)[0]?.f||'?'), 'the page does not carry the records table');
+// and the game's own music: every piece the page names is a file that is there, and every one that is played has a name
+// (when home moved from 1989 to 1987 the pieces were renamed and their files were not: the lounges, the arcade and the record shop fell silent)
+{ const own=page.match(/const PIECES=(\{.*?\}\});/), here2=new Set(readdirSync(here('../../ac-music/')).filter(f=>f.endsWith('.mp3'))); rule(own,'the page has no table of its music');
+  if(own){ const P=JSON.parse(own[1]); for(const [k,v] of Object.entries(P)){ rule(here2.has(v.f), 'music '+k+': no file '+v.f); here2.delete(v.f); } for(const f of here2) rule(false,'music: nothing plays '+f);
+    const src=readFileSync(here('./g_music.js'),'utf8'); for(const m of src.matchAll(/\bat\('([a-z0-9]+)'/g)) rule(P[m[1]], 'g_music.js plays '+m[1]+', which is not in the table'); } }
 if(bad.length){ for(const b of bad) console.log('Broken rule: '+b); process.exit(1); }
 const yrs=man.map(r=>r.published);
 console.log('records: '+man.length+' records, published '+Math.min(...yrs)+' to '+Math.max(...yrs)+', '+(files.reduce((s,f)=>s+readFileSync(dir+f).length,0)/1e6).toFixed(1)+' MB; old years only; no maker named in the page');

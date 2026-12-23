@@ -1,4 +1,4 @@
-  // ---------- THE SHORE'S OWN THINGS: a roof thermometer, a painted roof board, riders on the wet sand, dunes, the lamps of 1989, a coach, a crane ----------
+  // ---------- THE SHORE'S OWN THINGS: a roof thermometer, a painted roof board, riders on the wet sand, dunes, the lamps of 1987, a coach, a crane ----------
   // (from the research records BRD-002, BRD-004, BRD-006, STR-026, STR-074 to STR-076, STR-082, STR-083, MAP-066, TRN-022 and ARC-020;
   //  HISTORY.md says what is theirs and what is ours. Nothing here draws from the shuffle: what varies goes by a number from the thing
   //  itself, or by a generator of its own)
@@ -37,10 +37,10 @@
     W.therm={x, y:y0+h/2, z, F:null};
     W.anim.push(()=>{ const F=CAL.now.F; W.therm.F=W.therm.F==null || Math.abs(F-W.therm.F)>6 ? F : W.therm.F+(F-W.therm.F)*0.02; u.value=f(W.therm.F); }); }
 
-  // --- the painted roof board of 1929: a wide board of pasted sheets in a lattice frame, with a walk along its foot for the bill-posters
+  // --- the painted roof board of 1929, still up in 1932: a wide board of pasted sheets in a lattice frame, with a walk along its foot for the bill-posters
   //     and a price in a disc at each end (BRD-004, BRD-006: the real one sold a headache powder that July). The picture is the game's own.
   function buildRoofBoard(){
-    if(!Y29()) return; const x=-3010, z=-92, w=330, h=118; let y=0; for(let dx=-w/2+10;dx<=w/2-10;dx+=24) y=Math.max(y, groundAt(x+dx,z)); const y0=y+26, IR=0x3a3440, S=[];
+    if(!LATER()) return; const x=-3010, z=-92, w=330, h=118; let y=0; for(let dx=-w/2+10;dx<=w/2-10;dx+=24) y=Math.max(y, groundAt(x+dx,z)); const y0=y+26, IR=0x3a3440, S=[];
     for(let k=0;k<=6;k++){ const px=x-w/2+w*k/6; S.push(bwStick([px,y-6,z-4],[px,y0+h+6,z-4],3,IR), bwStick([px,y-6,z-46],[px,y0+h*0.8,z-4],2.2,IR)); if(k<6){ S.push(bwStick([px,y0-22,z-4],[px+w/6,y0,z-4],1.8,IR), bwStick([px,y0,z-4],[px+w/6,y0-22,z-4],1.8,IR)); } }
     S.push(bwStick([x-w/2-6,y0-4,z+7],[x+w/2+6,y0-4,z+7],2.4,0x8a6a4a), bwStick([x-w/2-6,y0-4,z+3],[x+w/2+6,y0-4,z+3],2.4,0x8a6a4a), bwStick([x-w/2-6,y0+10,z+9],[x+w/2+6,y0+10,z+9],1,IR));
     batch(bwGeo('boxc'), S, {key:'thermframe'});
@@ -67,7 +67,7 @@
   const RIDES=[{x:-4760,in:12,L:700,sp:64,s:1,c:0},{x:-4850,in:26,L:700,sp:64,s:0.98,c:2},{x:2280,in:16,L:450,sp:31,s:1,c:1},{x:-1080,in:18,L:600,sp:27,s:0.74,c:3,cart:1}];
   const rideZ=r=>{ let z=1e9; for(let x=r.x-r.L;x<=r.x+r.L;x+=20) z=Math.min(z,shoreZ(x)); return z-r.in; };
   function buildRiders(){
-    W.riders=null; if(!Y29()) return;
+    W.riders=null; if(!(Y29() && FALL())) return;
     const COAT=[0x6a4128,0x3a2a24,0x9a6a40,0x8a8078], MANE=[0x1c1418,0x14101a,0xe0cfa8,0x4a4448];
     const leg=(up)=>{ const g=up ? bwMerge([{g:new T.CylinderGeometry(3.7,1.9,14,7), m:bwM(0,-5.6,0,1,1,1.15), c:0xffffff}, {g:new T.SphereGeometry(2.05,7,5), m:bwM(0,-12.4,0.2,1), c:0xffffff}]) : bwMerge([{g:new T.CylinderGeometry(1.75,1.25,11,6), m:bwM(0,-5,0,1), c:0xffffff}, {g:new T.SphereGeometry(1.75,7,5), m:bwM(0,-10.2,0.2,1), c:0xffffff}, {g:new T.CylinderGeometry(1.6,2.5,2.6,7), m:bwM(0,-12,0.8,1), c:0x201820}]); return g; };
     const parts=[], put=(c,g,m)=>parts.push({g,m,c}), WHT=0xffffff, B=0x2a2230;
@@ -139,10 +139,10 @@
     batch(g, at, {key:'coach', chunk:9000}); for(const q of at){ hfBox(q.x-19,q.x+19,q.z-76,q.z+76,Y+76,1); const s=q.ry?-1:1;
       SIGN_ROWS.push({x:q.x, y:Y+82, z:q.z+s*38, w:46, h:12, ry:q.ry, slot:signSlot('ATLANTIC CITY',{bg:'#f6eee0',fg:'#141016',font:'Anton'}), bulbs:0}); } W.coaches=at; }
 
-  // --- 1989: the last summer of building at the Sultana (ARC-020: the real one's builder spent four hundred million dollars in fifteen
+  // --- 1987: the last summer of building at the Sultana (ARC-020: the real one's builder spent four hundred million dollars in fifteen
   //     months): a tower crane behind the domes, its arm going round with a load, and red lights on it at night
   function buildCrane(){
-    W.crane=null; if(!Y89()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1540, C=0xe8b820, S=[], w=11;
+    W.crane=null; if(!Y87()) return; const x=590, z=-560, Y=MAP.TOWN_Y, H=1540, C=0xe8b820, S=[], w=11;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) S.push(bwStick([x+a*w,Y,z+b*w],[x+a*w,Y+H,z+b*w],3.2,C));
     for(let k=0;k<30;k++){ const y0=Y+H*k/30, y1=Y+H*(k+1)/30, f=k%2?1:-1; for(const s of [-1,1]) S.push(bwStick([x-f*w,y0,z+s*w],[x+f*w,y1,z+s*w],1.8,C), bwStick([x+s*w,y0,z-f*w],[x+s*w,y1,z+f*w],1.8,C)); }
     batch(bwGeo('boxc'), S, {key:'crane'}); hfBox(x-w,x+w,z-w,z+w,Y+H,2);
@@ -153,7 +153,7 @@
     const lamp=new T.Mesh(new T.SphereGeometry(7,10,8), mat({key:'cranelamp', cel:false, frag:'{ diffuseColor.rgb=vec3(1.0,0.08,0.05)*(0.4+3.0*smoothstep(0.3,0.7,uNight)*step(0.5,fract(uT*0.5))); }'})); lamp.position.set(0,92,0); G.add(lamp);
     W.crane={x,z,y:Y+H,G}; W.anim.push(()=>{ const t=W.t*0.016; G.rotation.y=0.1+0.75*Math.sin(t)+0.2*Math.sin(t*2.3); hook.position.x=300+130*Math.sin(t*1.7+1); hook.rotation.z=0.03*Math.sin(W.t*0.9); }); }
 
-  // --- the lamps along the rail in 1989: tall plain grey steel, a long curved arm out over the walk (STR-026). The globes by the doors stay.
+  // --- the lamps along the rail in 1987: tall plain grey steel, a long curved arm out over the walk (STR-026). The globes by the doors stay.
   const swanLamp=()=>{ const G1=0x8c9298, P=[]; P.push({g:new T.CylinderGeometry(4,5,5,8), m:bwM(0,2.5,0,1), c:G1}, {g:new T.CylinderGeometry(1.7,2.6,98,8), m:bwM(0,49,0,1), c:G1});
     let py=97, pz=0; for(let k=1;k<=6;k++){ const a=k/6*2.5, y=97+17*Math.sin(a), z=-(17-17*Math.cos(a)), l=Math.hypot(y-py,z-pz); P.push({g:new T.CylinderGeometry(1.4,1.4,l+0.6,6), m:bwM(0,(y+py)/2,(z+pz)/2,1,1,1,Math.atan2(z-pz,y-py),0,0), c:G1}); py=y; pz=z; }
     P.push({g:new T.CylinderGeometry(3.2,6.4,6,10), m:bwM(0,py-1,pz,1,1,1,-0.35,0,0), c:0x6c7278}); return {g:bwMerge(P), y:py-4, z:pz}; };

@@ -6,8 +6,8 @@ until 1 October 1928), as given by MeasuringWorth, "Daily Closing Value of the D
 1885 to Present" (https://www.measuringworth.com/datasets/DJA/). The form there is asked for each
 stretch of days (POST to result.php) and the answers are kept as HTML files:
 
-  1927: 28 June to 6 September        1929: 28 August to 20 November
-  1989: 28 June to 5 September        2027: 16 January to 3 March 2026
+  1927: 28 June to 6 September        1929: 28 August to 20 November       1932: 27 June to 6 September
+  1987: 18 August to 28 October       2027: 16 January to 3 March 2026
 
 The winter of early 2027 had not happened when this was made: its closes are those of the winter
 before, as its weather is (make_almanac.py).
@@ -20,8 +20,8 @@ left out.
 """
 import pathlib, re, sys
 
-SPAN = {'1927': ('1927', '06-28', '08-31'), '1929': ('1929', '10-24', '11-14'),
-        '1989': ('1989', '06-28', '08-31'), 'now': ('2026', '01-16', '02-28')}
+SPAN = {'1927': ('1927', '06-28', '08-31'), '1929': ('1929', '08-28', '11-14'),
+        '1932': ('1932', '06-27', '08-31'), '1987': ('1987', '08-18', '10-20'), 'now': ('2026', '01-16', '02-28')}
 
 
 def main():

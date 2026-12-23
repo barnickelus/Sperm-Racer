@@ -6,7 +6,7 @@
   //   A+|an answer         (+ kindly, - coldly, nothing: in between; m or f if only a man or a woman would say it: A-.f)
   //   >|a last word        (>A only after the answer A)
   // A company says one of these more often than anything else; what has been heard before waits its turn (g_fresh.js).
-  //   su: only in a summer (1927, 1989)
+  //   su: only in a summer (1927, 1987)
   // Nobody and nothing real is named here, bar two or three stars of the day, and nothing is quoted.
   const SC_THREADS=`
 nw,A,boards|There used to be a line out that door. Every summer, around the corner.
@@ -908,7 +908,7 @@ C+|Two forks! I already got two forks.
 
 md,A|Forty dollars to park. FORTY. To park a car.
 A-|For forty dollars, I want it washed.
-B|I took the train. I read a whole book.
+B|I took the bus. I read a whole book.
 C|Forget it! It’s gone! You’re at the beach!
 >|I’m going to sit in the car for an hour. I paid for it.
 
@@ -942,73 +942,73 @@ B+|I think that’s the real reason they go.
 C|One of them’s asleep! Look! That one’s asleep.
 >|It’s the best meeting in town. Nobody says anything.
 
-89,C|I’ve got the machine at home answering my phone. It’s got my voice on it.
+87,C|I’ve got the machine at home answering my phone. It’s got my voice on it.
 A-|I don’t talk to machines. I hang up.
 B|I call mine just to hear if I sound all right.
 C+|What did you say? Did you put music on it?
 >|My mother argued with it. It lost.
 
-89,A|He’s got a beeper. He’s nineteen. Who’s beeping him?
+87,A|He’s got a beeper. He’s nineteen. Who’s beeping him?
 A-|Doctors have beepers. He sells sneakers.
 B|He just likes to be wanted. It’s a very small box of that.
 C+|I want one! What do they cost?
 >|It went off at dinner. It was his mother. She was at the table.
 
-89,C|My hair took an hour. If it rains, I’m suing.
+87,C|My hair took an hour. If it rains, I’m suing.
 A-|I can smell the spray from here. Nobody light a match.
 B|It’s very tall. It’s very well built.
 C+|It’s gorgeous! Don’t anybody touch it!
 >|It doesn’t move. I went on the coaster, and it didn’t move.
 
-89,B|I rented three movies and I watched the first ten minutes of each.
+87,B|I rented three movies and I watched the first ten minutes of each.
 A-|And they’ll charge you if you don’t rewind.
 B+|That’s the best part of most of them.
 C|Which three? Tell me there was a car chase.
 >|They’re due back at noon. They’re under the bed.
 
-89,A,+slots,y:bus,y:gamb|The bus gives you ten dollars in quarters, and the casino wants twenty back.
+87,A,+slots,y:bus,y:gamb|The bus gives you ten dollars in quarters, and the casino wants twenty back.
 A-|I keep the roll in my purse and I sit in the lobby.
 B|It’s a long way to come to break even.
 C+|Ten free dollars! I’m already up!
 >|I had soup. The quarters are for the laundry.
 
-89,C,+slots|The lady beside me won, and she didn’t even look up.
+87,C,+slots|The lady beside me won, and she didn’t even look up.
 A|They don’t. They feed it right back in.
 B|I saw that. It scared me a little.
 C|I’d have kissed the machine! I’d have kissed the guard!
 >|Bells, lights, the whole thing. And she just reached for the cup.
 
-89,B,n:casino|All those mirrors. I said excuse me to myself.
+87,B,n:casino|All those mirrors. I said excuse me to myself.
 A|It’s so you don’t notice who’s leaving.
 B+|Did you let yourself go first?
 C|I fixed my hair in one, and there was a guy behind it, I swear.
 >|I looked like somebody having a better time than me.
 
-89,A,town|Another lot. There was a church there. There was a whole family of houses.
+87,A,town|Another lot. There was a church there. There was a whole family of houses.
 A|They said it was for parking. I don’t see a car.
 B|The steps are still there. Steps to nothing.
 C|Something’ll go up. Something’s got to go up. Right?
 >|I could tell you every name on this block.
 
-89,C,pl|I did the aerobics tape. I made it to the part where she says “and breathe.”
+87,C,pl|I did the aerobics tape. I made it to the part where she says “and breathe.”
 A-|I tried it. The people downstairs called the landlord.
 B|I just watch it. It’s relaxing.
 C+|Feel this! Feel my leg! Go on!
 >|I’m sore in places that aren’t even on the tape.
 
-89,A|My kid’s been in the arcade since ten this morning. He’s got the whole thing memorized.
+87,A|My kid’s been in the arcade since ten this morning. He’s got the whole thing memorized.
 A-|Mine too. He can’t remember to take out the trash.
 B|I watched him. He’s so calm in there.
 C+|What’s his score? I’ll go hold his quarters!
 >|Forty dollars in quarters. I could’ve sent him to camp.
 
-89,B|He wore the headphones the whole way down. Two hours. Nodding.
+87,B|He wore the headphones the whole way down. Two hours. Nodding.
 A-|I’d take the batteries out.
 B+|I tried them once. It’s like having your own weather.
 C|What’s he got on? Is it loud? Let me hear!
 >|I said, “Look, the ocean.” He said, “What?”
 
-89,C,wk|They gave us all name tags. Mine says “Hello.” Just “Hello.”
+87,C,wk|They gave us all name tags. Mine says “Hello.” Just “Hello.”
 A|Fill it in. There’s a reason for the line.
 B+|Leave it. I think that’s perfect.
 C+|I wrote “Duchess” on mine!

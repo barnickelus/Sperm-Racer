@@ -9,7 +9,7 @@
     fed:{rest:40,p:0.85}, filmed:{rest:70,p:0.8}, chased:{rest:35}, shooed:{rest:50,p:0.75}, high:{rest:220}, wetter:{rest:120}, dryer:{rest:120}, dusk:{rest:200}, still:{rest:110}, walk:{rest:160}, flock:{rest:70,p:0.8}, spray:{rest:60} };
   const EV={ q:[], last:{}, any:-99, t:0, wet:null, dark:null, still:0, walked:0, wx:0, stoop:0, log:[] };
   // which year an entry belongs to
-  const evFits=e=>Array.isArray(e) || !e.at || e.at.split(' ').some(t=>t==='27' ? W.era==='1927' : t==='29' ? Y29() : t==='89' ? Y89() : t==='nw' ? TODAY() : t==='md' ? NOW() : !NOW());
+  const evFits=e=>Array.isArray(e) || knows(e.k) && (!e.at || roadFound() && e.at.split(' ').some(t=>t==='27' ? W.era==='1927' : t==='29' ? CRASH() : t==='bm' ? Y29() && !CRASH() : t==='32' ? Y32() : t==='87' ? Y87() : t==='nw' ? TODAY() : t==='md' ? NOW() : !NOW()));
   function birdEvent(id, o){ o=o||{}; const R=EV_RULE[id]; if(!R || !W.on || W.cover) return; if(W.t-(EV.last[id]||-999)<R.rest && !o.force) return; if(R.p && Math.random()>R.p) return;
     const S=EVT[id], who=o.who || me(), L=S.a || S[who.gull ? 't' : 'v']; if(!L) return; const fit=L.filter(evFits); if(!fit.length) return;
     let e=null, sum=0; const c=fit.map(x=>{ const l=x.L||x, w=FRESH.weight(l[0][1]); sum+=w; return [l,w]; }); let v=Math.random()*sum; for(const [l,w] of c){ v-=w; if(v<=0){ e=l; break; } } e=e||c[0][0];

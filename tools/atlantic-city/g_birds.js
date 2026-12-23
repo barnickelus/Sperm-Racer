@@ -2,7 +2,7 @@
   // Most of it is set off by what happens to them (g_events.js). When nothing has for a while and they are together, one of
   // three things: somebody in sight is sized up, by their nature or by what they are doing or have on, and the other bird has
   // an answer to it (more than half the time); or a short exchange, picked by the year, the place and how the story stands; or a
-  // word on the weather, the surf, or himself. At home in 1989 they also tell their own story, a chapter at a time, and talk of
+  // word on the weather, the surf, or himself. At home in 1987 they also tell their own story, a chapter at a time, and talk of
   // the news; and wherever they are, a street or a building that means something to them is pointed out as it comes up ahead
   // (g_tour_lines.js). A gold mark hangs over whoever, or whatever, is being talked about, and the bird who speaks
   // turns to look. All the words are written by hand (g_birds_lines.js) and recorded, one voice each; nothing is said twice
@@ -22,7 +22,7 @@
     if(q.where==='beach' && p!==4) T.add('beach');
     if(m.kid) T.add('k'); else T.add(m.fem ? 'f' : 'm');
     if(G && G.ad){ if(G.kid) T.add('kin'); else if(G.ad.length===2 && (G.bond==='sweet' || G.bond==='wed')) T.add('two'); else if(G.bond==='pals') T.add('pals'); }
-    const e=ERA(); T.add(e); T.add(e==='27' || e==='29' ? 'od' : 'md'); if(e==='27' || e==='89') T.add('su'); return T; }
+    const e=ERA(); if(roadFound()) T.add(e); T.add(NOW() ? 'md' : 'od'); if(!OFFS()) T.add('su'); if(e==='bm') T.add('27'); return T; }
   const birdFill=(s, sx)=>{ const P=PRON[sx]||{}; let ok=true; const t=s.replace(/\{(\w+)\}/g, (w,k)=>P[k]!=null ? P[k] : (ok=false, w)); return ok ? t : null; };
   // one thing for this bird to say of this person: never one that does not fit, and the least heard first
   function birdSizes(q, B, own){ const m=mindOf(q), sx=m.kid ? 'k' : q.kind==='bather' ? '' : m.fem ? 'f' : 'm', T=birdSees(q, m), c=[]; let sum=0;
@@ -77,35 +77,36 @@
     if(me().r.z<150) for(const t of ['calm','roll','big','wild','swell','gale','srf']) T.delete(t);   // (the sea is talked of where it can be seen)
     return T; }
   const birdPick=(L, w)=>{ let sum=0; const c=[]; for(const b of L){ const v=w(b)*FRESH.weight(b.L[0][1]); if(v>0){ c.push([b,v]); sum+=v; } } if(!c.length) return null; let v=Math.random()*sum; for(const [b,x] of c){ v-=x; if(v<=0) return b; } return c[c.length-1][0]; };
-  const LIFE_ALL=Object.values(LIFE).flat().map(h=>({id:h.id, L:h.L, w:c=>!h.w || h.w(c) ? 0.6 : 0}));
+  const LIFE_ALL=Object.values(LIFE).flat().map(h=>({id:h.id, L:h.L, k:h.k, w:c=>!h.w || h.w(c) ? 0.6 : 0}));
   const heardAll=h=>FRESH.age(h.L[h.L.length-1][1])<Infinity;   // (a chapter broken off before its last word is told again)
   const newsOn=b=>{ const d=CAL.day && CAL.day[0]; return !b.on || !d || (d>=b.on.slice(0,5) && d<=b.on.slice(6)); };
   // the next chapter of one of the threads of their lives, whichever it is; null when it has all been told, or has to wait
-  function lifeNext(c){ const L=[]; for(const k in LIFE){ const h=LIFE[k].find(h=>!heardAll(h) && (!h.w || h.w(c))); if(h) L.push(h); } return L.length ? L[Math.floor(Math.random()*L.length)] : null; }
+  function lifeNext(c){ const L=[]; for(const k in LIFE){ const h=LIFE[k].find(h=>!heardAll(h) && (!h.w || h.w(c)) && knows(h.k)); if(h) L.push(h); } return L.length ? L[Math.floor(Math.random()*L.length)] : null; }
   // where a place is (its signpost, for a street: on the boards, or at the corner of an avenue, whichever is ahead)
   function placeAt(p){ if(p.at) return p.at()||null; const a=ACMAP.ank.find(a=>a[9]===p.st); if(!a) return null; const z=me().r.z; return z>-420 ? [a[0], MAP.DECK_Y+76, 22] : [a[0], MAP.TOWN_Y+120, z>-1000 ? MAP.PACIFIC : MAP.ATLANTIC]; }
   // the best thing to point at just now: of this year, not pointed at since they came, near enough, and in the picture
-  function placePick(){ const e=ERA(), r=me().r, c=banterCtx(), L=[]; let sum=0;
-    for(const p of PLACES){ if(!p.y.includes(e) || BT.been.has(p.id) || (p.w && !p.w(c)) || (FRESH.age(p.L[p.L.length-1][1])<700)) continue; let at=null, d=600;
+  function placePick(){ const e=ERA(), r=me().r, c=banterCtx(), L=[]; let sum=0; if(!roadFound()) return null;
+    for(const p of PLACES){ if(!p.y.includes(e) || BT.been.has(p.id) || (p.w && !p.w(c)) || !knows(p.k) || (FRESH.age(p.L[p.L.length-1][1])<700)) continue; let at=null, d=600;
       if(p.here){ if(!(r.z>-60 && r.z<330 && r.y<MAP.DECK_Y+260)) continue; }
       else { at=placeAt(p); if(!at) continue; d=Math.hypot(at[0]-r.x, at[2]-r.z); if(d>(p.r||760) || d<60) continue; _bv.set(at[0],at[1],at[2]).project(camera); if(_bv.z>=1 || Math.abs(_bv.x)>0.8 || Math.abs(_bv.y)>0.86) continue; }
       const w=(p.here ? 0.5 : 1)*(FRESH.age(p.L[0][1])===Infinity ? 1 : 0.1); L.push([p,at,w]); sum+=w; }
     if(!L.length) return null; let v=Math.random()*sum; for(const x of L){ v-=x[2]; if(v<=0) return x; } return L[L.length-1]; }
   // one of Tony's schemes (g_scheme_lines.js): for this year, this place and what somebody near is doing; how an old one went comes
-  // before a new one. Only in a year they have worked out: he cannot tell anybody he said it in 1989 before he knows it is not
+  // before a new one. Only in a year they have worked out: he cannot tell anybody he said it in 1987 before he knows it is not
   const SCHEME_BY={}; for(const s of SCHEMES) SCHEME_BY[s.id]=s;
-  function schemePick(){ const e=ERA(), c=banterCtx(), r=me().r, L=[]; if(e==='nw' ? !c.fN : e==='27' ? !c.f27 : e==='29' ? !c.f29 : false) return null;
+  function schemePick(){ const e=ERA(), c=banterCtx(), r=me().r, L=[]; if(!roadFound()) return null;
     const on=r.z<-60 ? 'town' : r.z<MAP.BW_Z1 || onPier(r.x,r.z) ? 'boards' : r.z<shoreZ(r.x) ? 'sand' : 'sea', end=s=>FRESH.age(s.L[s.L.length-1][1]); let near=null, sum=0;
     const sees=()=>near || (near=attention.around(r.x,r.z).filter(q=>!q.away && !q.pl && Math.abs(q.x-r.x)<(q.L||0)+320 && Math.abs(q.z-r.z)<320 && birdInView(q)).slice(0,30).map(q=>[q, birdSees(q, mindOf(q))]));
-    for(const s of SCHEMES){ if(s.y && !s.y.split(' ').includes(e) || s.on && !s.on.split(' ').includes(on) || s.w && !s.w(c)) continue; const a=end(s); if(a<500) continue;
+    for(const s of SCHEMES){ if(s.y && !s.y.split(' ').includes(e) || s.on && !s.on.split(' ').includes(on) || s.w && !s.w(c) || !knows(s.k)) continue; const a=end(s); if(a<500) continue;
       if(s.after){ const b=end(SCHEME_BY[s.after]); if(!(b>(s.y.includes(SCHEME_BY[s.after].y) ? 60 : 4) && b<Infinity)) continue; }
       let q=null; if(s.see){ const x=sees().find(x=>s.see.split(' ').every(t=>x[1].has(t))); if(!x) continue; q=x[0]; }
       const w=(s.after ? 3 : s.see ? 2 : s.on ? 1.5 : 1)*(a===Infinity ? 1 : 0.06); L.push([s,q,w]); sum+=w; }
     if(!L.length) return null; let v=Math.random()*sum; for(const x of L){ v-=x[2]; if(v<=0) return x; } return L[L.length-1]; }
   // (when each chapter has been told, it goes back among the rest)
-  function banterPick(){ const c=banterCtx(), L=[...BANTER_ANY, ...(c.y89 ? [...BANTER_89, ...NEWS_89.filter(newsOn).map(b=>b.w ? b : Object.assign(b,{w:()=>2.2})), ...LIFE_ALL.filter(heardAll)] : Y29() ? BANTER_29 : BANTER)];
-    return birdPick(L, b=>b.once && TL.done[b.id] ? 0 : b.w(c)*(BANTER_ANY.includes(b) ? 0.8 : 1)); }
-  function birdSelf(B){ const k=B.gull ? 'g' : 'v', e=ERA(), S=BIRD_SELF[e==='nw' ? 'now' : 'y'+e]; return FRESH.pick([...BIRD_SELF.any[k], ...((S && S[k])||[])]); }
+  // (in a year they have not worked out there is only the talk they have anywhere; and what they have just learned of is talked of first: g_know.js)
+  function banterPick(){ const c=banterCtx(), L=[...BANTER_ANY, ...(!roadFound() ? [] : c.y87 ? [...BANTER_87, ...NEWS_87.filter(newsOn).map(b=>b.w ? b : Object.assign(b,{w:()=>2.2})), ...LIFE_ALL.filter(heardAll)] : Y32() ? BANTER_32 : Y29() ? (CRASH() ? BANTER_29 : BANTER_BM) : BANTER)];
+    return birdPick(L, b=>b.once && TL.done[b.id] || !knows(b.k) ? 0 : b.w(c)*(BANTER_ANY.includes(b) ? 0.8 : 1)*knowNew(b.k)); }
+  function birdSelf(B){ const k=B.gull ? 'g' : 'v', e=ERA(), S=BIRD_SELF[e==='nw' ? 'now' : 'y'+e]; return FRESH.pick([...BIRD_SELF.any[k], ...((roadFound() && S && S[k])||[])].filter(s=>!s.k || knows(s.k)).map(s=>s.s||s)); }
   const birdK=B=>B.gull ? 't' : 'v';
   function birdSizeUp(q, B, own){ const line=birdSizes(q, B, own); if(!line) return null; const O=W.birds.find(b=>b!==B), L=[[birdK(B), line]];
     if(O && Math.random()<0.72){ L.push([birdK(O), FRESH.said(FRESH.pick(RIPOSTE[O.gull ? 'g' : 'v']))]); if(Math.random()<0.26) L.push([birdK(B), FRESH.said(FRESH.pick(LASTWORD[B.gull ? 'g' : 'v']))]); }
@@ -121,8 +122,8 @@
     // (they let whoever is speaking finish, up to a point)
     if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();
     if(W.t-BT.scheme>40 && !roadGuess() && Math.random()<0.6){ const x=schemePick(); if(x){ BT.scheme=W.t; BT.n.scheme++; birdsSay(x[0].L, x[1] ? {q:x[1]} : null); return; } }
-    if(Y89() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
-    const q=Math.random()<(Y89() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
+    if(Y87() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
+    const q=Math.random()<(Y87() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }
     if(x<0.2){ const T=birdSky(), b=birdPick(BANTER_WX, b=>b.at.some(t=>T.has(t)) ? 1 : 0); if(b){ BT.n.sky++; birdsSay(b.L); return; } }
     if(x<0.36){ const A=Math.random()<0.5 ? B : O, s=birdSelf(A); BT.n.self++; birdsSay([[birdK(A), s]]); return; }

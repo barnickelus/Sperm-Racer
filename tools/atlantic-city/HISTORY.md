@@ -1,4 +1,9 @@
-# Atlantic City, 1927, 1929, 1989 and today: what the game draws on
+# Atlantic City, 1927, 1929, 1932, 1987 and today: what the game draws on
+
+Since 2026-12-23 the game's dates sit on the tops and the bottoms of the market (the steward's word, "The five dates", below). Home is late
+August to October **1987**; it was the summer of 1989. The town of home was drawn from records of the whole decade, and most of what these
+notes say of 1989 is now shown two years early. Where the date itself matters it has been put right, and what is still too early is listed
+under "1987".
 
 Since 2026-12-22 the game's "today" is the winter of early 2027 ("The winter of early 2027", below). Where these notes say
 "today" of a building or a price, that still holds; what they say of a summer's day today is no longer shown.
@@ -220,25 +225,43 @@ trade" below.
 The shop buys things from 1927 and 1929, the game's past. The crash of October 1929 is now in the game (see "1929"
 below).
 
+## The five dates (the days and the closes measured; the plan the steward's)
+
+The steward, 2026-12-23: "i think we should move the dates to time the peaks and busts"; "I want them to play the crash on the market but the
+atlantic city acquiring land monopoly theme is important also." He said yes to these the same day:
+
+| Stop | Days in the game | Why then |
+|---|---|---|
+| Home, 1987 | 22 August to 20 October; the story opens on 25 August | the averages' top, 2,722.42, on 25 August [TOP-172]; down 508 on 19 October [TOP-158]; casino land near its own top [ECO-023, ECO-053] |
+| The winter of early 2027 | 20 January to 28 February | what became of the town |
+| 1927 | 1 July to 31 August | shares at 186 and rising; the boom in lots already over [ECO-007, ECO-009] |
+| 1929 | 3 September to 14 November | the top, 381.17, on 3 September; the autumn's bottom, 198.69, on 13 November |
+| 1932 | 1 July to 31 August; the birds arrive on 8 July | the bottom of it all, 41.22, on 8 July [TOP-170]; nobody bidding on land |
+
 ## The road: how the story goes (invented)
 
 The order is the steward's (2026-12-22); the people and their words are the game's.
 
-- **1989.** Tony and Vinny are from here. Dottie feeds the pigeons by the ocean rail and tells them of a tunnel under the
+- **August 1987.** Tony and Vinny are from here, and broke. Dottie feeds the pigeons by the ocean rail and tells them of a tunnel under the
   boards, where she gets her bread. She stands there in every year, in the same hat, and nobody explains it.
 - **The winter of early 2027.** The tunnel goes one way and a steel plate shuts it behind them. Ray sleeps rough on the
-  boards and talks about doors. In 1989 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
+  boards and talks about doors. In 1987 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
   to a dumpster beside the dark Heron casino and holds the lid. Both of them are taken for crazy, and both are right. Ray is given no
   illness by name, and nobody in the game makes a joke of him.
 - **1927.** They come out of a hotel's ash bin. When they know a few people, Augie's wardrobe trunk on the roof of the
   Hotel Pelican begins to knock.
-- **1929.** They climb out of another trunk, in the week of the crash. Nobody tells them the way home. Dottie knows that it is big
-  and square and has one note in it; Emil, who makes organ pipes, knows what it smells of. It is a thirty-two-foot wooden pipe lying
-  by the new hall, and three beats of the wings at its mouth make it speak, and light. It comes out in 1989.
-- **One way each, in a ring** (the steward, 2026-12-23): 1989 to 2027 to 1927 to 1929 to 1989. The round brick chamber with a pipe for
-  every year, the Junction, is gone from the game.
+- **1929.** They climb out of another trunk, at the top of the market. The next door is the broker's own safe on the boards, which wants
+  three dates that they can only know by having lived through them; it opens in July 1932 (invented).
+- **July 1932.** The savings window is boarded up, and Mr. Finch pays his people back off a card table. Nobody tells the birds the way
+  home. Dottie knows that it is big and square and has one note in it; Emil, who makes organ pipes, knows what it smells of. It is a
+  thirty-two-foot wooden pipe lying by the hall, and three beats of the wings at its mouth make it speak, and light. It comes out in 1987.
+- **One way each, in a ring** (the steward, 2026-12-23): 1987 to 2027 to 1927 to 1929 to 1932 to 1987. The round brick chamber with a pipe
+  for every year, the Junction, is gone from the game.
+- **Nobody knows a thing too early** (the steward, 2026-12-23: "Make sure the charactars dont know things from time travel before there
+  supposed to"). A bird speaks of a year only when he has been there, of a crash only when he has seen it or read of it, and of a person
+  only when they have met. Townspeople know their own day and what led to it: nobody speaks of the crash before 24 October 1929.
 - **The organ pipe.** The hall's great organ was being built in those years, and its largest pipes are of wood. That one of them
-  lay outside in the autumn of 1929, and Emil himself, are invented.
+  lay outside, and Emil himself, are invented.
 - **The price of bread.** Dottie pays six dollars a loaf in 2027 (invented) and nine cents in 1927. White bread averaged
   5.6 cents a pound across the country in 1913 and stood at 166.1 per cent of that in 1927, which makes 9.3 cents (Bureau of
   Labor Statistics, Bulletin 495, 1929: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0495_1929.pdf).
@@ -246,7 +269,7 @@ The order is the steward's (2026-12-22); the people and their words are the game
 
 ## What the birds know, and where they come from (the families invented, the facts looked up)
 
-The steward asked on 2026-12-22 for their backstories, why they want to own the city, the talk of 1989, and facts about the town with its
+The steward asked on 2026-12-22 for their backstories, why they want to own the city, the talk of their own year (1989 then, 1987 since), and facts about the town with its
 places and streets pointed out. The words are in `g_tour_lines.js`.
 
 Invented: everything about Tony and Vinny. Tony was hatched on a dome of the old Marigold and saw it blown up; Vinny grew up on a fire escape
@@ -277,22 +300,22 @@ Looked up, and what each rests on:
   (https://www.inquirer.com/philly/entertainment/20080523_30_facts_about_gambling_s_start_in_Atlantic_City.html). Casinos here may not bar a player
   for counting cards (Uston v. Resorts, 1982).
 - **The hall's organ** is the largest there is, 33,112 pipes; the Beatles played the hall in August 1964.
-- **The news of summer 1989** (pictures, the 93-second fight, the bicycle race won by eight seconds, the mayor's arrest, the clean water, the
-  wage) is from the research records, chiefly FUN-045, 056, 060, 061, TOP-021, 050, 051, 112 to 123, 141, 144, CEN-034, 057 and MAP-043. Dated news is
-  said only from about its date. The tanker ran aground in Alaska on 24 March 1989; that birds were washed there by hand is general
-  knowledge, not looked up. The probe passed Neptune on 25 August 1989.
+- **The news of home, August to October 1987:** the top of the market and the slide [TOP-172, TOP-158], the number-one songs [TOP-151], a
+  dancing picture [TOP-152], the crown given away in the hall on 19 September [TOP-153], the title fight there on 16 October [TOP-154], the
+  football players' strike [TOP-155], the World Series under a roof [TOP-156], and what washed up on the beaches [TOP-157]. Dated news is said
+  only from about its date.
 
 ### Tony's schemes (`g_scheme_lines.js`; the schemes invented, a few facts looked up)
 
 The pitches and what comes of them are the game's own. No company or brand is named. What they lean on:
-- **1989:** the roll of quarters handed out on the casino buses [BRD-041, CLO-067, CEN-031, FUN-063]. Grown men did pay good money for baseball cards that
-  summer, and the market later fell in (https://slate.com/culture/2010/03/the-great-baseball-card-bubble.html,
+- **1987:** the roll of quarters handed out on the casino buses [BRD-041, CLO-067, CEN-031, FUN-063]. Grown men did pay good money for baseball cards that
+  in the late 1980s, and the market later fell in (https://slate.com/culture/2010/03/the-great-baseball-card-bubble.html,
   https://csmonitor.com/1991/0726/26141.html). A diving horse was shown on a pier here for decades ("What the birds know").
 - **1927 and 1929:** what he "knows is coming". The Yankees won the World Series of 1927 over Pittsburgh in four straight games, 5 to 8 October
   (https://www.baseball-almanac.com/ws/yr1927ws.shtml, https://sabr.org/gamesproj/game/october-8-1927-new-york-yankees-win-world-series-on-a-wild-pitch/); The Jazz
   Singer opened on 6 October 1927 (https://catalog.afi.com/Film/1535-THE-JAZZ-SINGER); sliced bread was first sold in 1928, and cheap sunglasses
   first on the Boardwalk in 1929 (looked up earlier; see "What the birds know").
-- **The winter of 2027:** that much of what Vinny laughed at in 1989 is now sold everywhere is the joke, and general knowledge.
+- **The winter of 2027:** that much of what Vinny laughed at in 1987 is now sold everywhere is the joke, and general knowledge.
 
 ## The winter of early 2027 (the days measured, a year early; the town mostly invented)
 
@@ -318,9 +341,14 @@ years, and a fire in December damaged three buildings on the boards [ECO-050]; t
   fire starts.
 - **Not shown:** the fires under the boards of recent years, and the people who sleep there [ECO-042]. Ray is one man with a name, and no part of the wear.
 
-## 1989 (mostly invented)
+## 1987 (mostly invented)
 
-What 1989 draws on:
+**Shown too early, and known to be:** the Sultana Palace, open three years before its model; the numbers of visitors and buses people quote,
+which were counted in 1989 [FUN-056]; the casino's own tram, photographed in 1989 [BRD-034] (yellow trams ran by 1985 [STR-028, TRN-048]); and
+a few goods and details noted elsewhere as of 1989. A tower of pink glass that went up in 1989 [ARC-044] was
+taken out again on 2026-12-23.
+
+What the town of home draws on:
 
 - New Jersey voted for casino gambling in Atlantic City on November 2, 1976, and the first casino opened on May 26,
   1978 [NJG, RUT]. Land prices went wild after the vote, and speculators held empty lots on and near the Boardwalk
@@ -328,19 +356,19 @@ What 1989 draws on:
 - In 1983 a $40 million shopping mall built like an ocean liner opened on an old amusement pier [UPI]. It was replaced
   in 2006 [SJ]. The game's S.S. Sea Queen, on the Grand Pier, is its own.
 - The biggest domed casino on the boards opened on April 2, 1990, at a cost of more than a billion dollars, with onion
-  domes and minarets [INQ, CAS]. The game's Sultana Palace stands in for it, and has its grand opening a summer early.
+  domes and minarets [INQ, CAS]. The game's Sultana Palace stands in for it, and has its grand opening early.
   It takes nothing from the real casino but domes and the size of the occasion: no name, no owner, no sign.
 - The lots are named by the real cross streets of the Boardwalk ("on the Boardwalk at Kentucky Avenue"). A well-known
   property board game took its street names from Atlantic City, misspelling one (Marven Gardens, which is in Margate)
   [MAR]. The game uses only the real streets and the idea of buying cheap and selling dear. Nothing of the board game
   itself is used: not its name, its board, its cards or its look. Since 2026-12-22 the birds talk about it, at the steward's word
   ("What the birds know", below), and since the same day by its name ("Monopoly game by name if legally allowed"): in their talk and nowhere else.
-- Absecon Lighthouse was dark from 1933. In the game's 1989 it is dark and locked, and its door does not open [LHF].
-- Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
+- Absecon Lighthouse was dark from 1933. In the game's 1987 it is dark and locked, and its door does not open [LHF].
+- Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1987 she is open.
 
 Invented: Walter Finch and the Finch Land & Title office (Finch & Wren Land, if Mr. Finch married Miss Wren in 1927);
-every casino, motel, shop and billboard name; the 1989 crowd, its talk and its finds; the music. What a lot goes for in each
-year is under "Prices", below; sold lots belong to the casinos. Nothing in 1989 names a real business or a real person.
+every casino, motel, shop and billboard name; the 1987 crowd, its talk and its finds; the music. What a lot goes for in each
+year is under "Prices", below; sold lots belong to the casinos. Nothing in 1987 names a real business or a real person.
 
 ## The rise and the fall: the town in each year
 
@@ -427,9 +455,10 @@ What the game makes of them is invented:
 
 ## 1929: the crash (some history, mostly invented)
 
-The pipe that was bricked up and chalked "1929?" now opens on Atlantic City in late October 1929, the week of the crash.
-It is the 1927 town two years on: the same streets, hotels and shops, built from the same dice, with the summer gone out
-of it.
+The game's 1929 runs from Tuesday 3 September, the day of the top, to Thursday 14 November, the day after the bottom. (Until 2026-12-23 it
+began on 29 October.) It is the 1927 town two years on: the same streets, hotels and shops, built from the same dice. In September the season
+is still on: the crowd is large, the beach is open and the lifeguards are out until the middle of October [STR-012]; then the coats
+come out. Until 24 October nobody in it knows of a crash.
 
 What 1929 draws on:
 
@@ -460,12 +489,30 @@ What 1929 draws on:
 - Some of the grand hotels failed in the Depression (the Shelburne went bankrupt in 1931), while the Claridge was still
   being finished and opened in 1930 [HOT]. The game's hotels are its own and none of this is shown.
 
-**Invented:** the crowd of 1929 (a third of the summer's, in overcoats and felt hats, fewer children, nobody in the water,
+**Invented:** the crowd of late 1929 (a third of the summer's, in overcoats and felt hats, fewer children, nobody in the water,
 no umbrellas or bathing tents, no lifeguards, no diving horse, newsboys on the boards); the grey sky; everything anybody
 says; the newsboys' headlines (no paper is named); Mr. Finch's news and his book with two years of interest at 4½%;
 Mrs. Finch, if the note was carried in 1927. A lot bought in 1929 fetches the same from the casino
-men in 1989 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
+men in 1987 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
 people tell of today happened in 1927.
+
+## July 1932 (some history, mostly invented)
+
+What 1932 draws on:
+
+- The averages closed at 41.22 on Friday 8 July 1932, the lowest of the slump: nine tenths gone since September 1929 [TOP-170].
+- By late 1933 some ten million dollars of the city's taxes stood unpaid and its bonds were in default; the railroads' income from its visitors
+  fell by about two thirds between 1927 and 1932 [ECO-019]. A house mortgaged for $13,500 in 1926 went for $100 at the sheriff's sale of February
+  1932, the highest bid anyone would make [ECO-013]; others went the same way [ECO-038].
+- Beach cabanas were a year old [STR-077]. The talk is of the bonus marchers in Washington, driven out on 28 July [TOP-162];
+  the Games in California [TOP-160]; the first woman to fly the Atlantic alone [TOP-161]; a ballplayer chasing sixty [TOP-165]; a stamp that went
+  from two cents to three [TOP-168]; and the eclipse of 31 August, large but not total here [TOP-167].
+- The homemade property game with the town's streets on it had been played here since 1929 [ECO-054]. Townspeople speak of it without a name,
+  and it is never shown.
+
+**Invented:** Mr. Finch at a card table on the boards, paying everybody back to the cent out of a tin box (real banks that failed did not);
+the broker reduced to a chalk board; the crowd, as many as in 1927 and in the clothes they already had, and what it says; which shops are shut; the people who
+will not sell. Work and hunger are spoken of plainly, and nobody in trouble is a joke.
 
 ## Prices: land and shares at their tops and bottoms (from the records; one column is a guess)
 
@@ -481,17 +528,23 @@ real days of the thirty-share industrial average (twenty shares until October 19
 | Day | Close | A slice in the game |
 |---|---|---|
 | 20 August 1927 | 185.80 | $1.86 |
-| 3 September 1929 (the top; not a day in the game) | 381.17 | |
+| 3 September 1929 (the top) | 381.17 | $3.81 |
 | 29 October 1929 | 230.07 | $2.30 |
 | 13 November 1929 (that autumn's bottom) | 198.69 | $1.99 |
-| 14 November 1929 | 217.28 | $2.17 |
-| 4 August 1989 | 2,653.45 | $26.53 |
+| 8 July 1932 (the bottom of it all) | 41.22 | $0.41 |
+| 25 August 1987 (the top) | 2,722.42 | $27.22 |
+| 19 October 1987 | 1,738.74 | $17.39 |
 | the winter of early 2027 | about 49,000 to 50,200 | about $490 to $502 |
 
-The winter of 2027 had not come when this was made, so its closes are those of the winter of 2026, as its weather is. The true bottom of
-the slump was in July 1932 (41.22), and the game does not go there. A slice is not how shares were sold: it stands in for a basket of them,
-with no dividends, fees or taxes, and the averages changed their members over the years. **Buying on margin** (a tenth down
-[ECO-044]) is talked about and cannot be done.
+The winter of 2027 had not come when this was made, so its closes are those of the winter of 2026, as its weather is. A slice is not how
+shares were sold: it stands in for a basket of them, with no dividends, fees or taxes, and the averages changed their members over the years.
+
+**Playing the crash.** The broker lends, and takes bets on a fall. In 1927 and 1929 he lends two dollars for each of theirs, so that they
+hold three; in 1987, one for one; in 1932 and 2027 he does neither. Many a buyer of the late 1920s put down only a tenth [ECO-044], and a fall of
+a tenth finished him. Three to one is **the game's own, and gentler**: a fall of about a quarter finishes the birds. A borrowed position is closed when what is
+left of their money is under a tenth of it; interest is six per cent a year; both numbers are the game's. So is the
+**house limit**: in the old years the broker will have at most $5,000 of their own money out on borrowed shares and bets at one time. Without it a
+rich bird could turn one crash into the whole town. A bet on a fall stands in for selling short, which was done in those years, and pays the difference.
 
 **Land.** Prices are for a lot 25 by 100 feet, the size the records speak of most:
 
@@ -499,10 +552,15 @@ with no dividends, fees or taxes, and the averages changed their members over th
 |---|---|---|---|
 | 1927, in the records | $170 to $7,500 | $3,800 to $24,000 | $100,000 to $225,000 |
 | **1927 in the game** | **$1,100** | **$9,500** | **$150,000** |
+| September 1929, **a guess** | between 1927 and that November | | |
+| **September 1929 in the game** | **$400** | **$5,800** | **$100,000** |
 | autumn 1929, **a guess** | $50 to $500 | $2,000 to $6,000 | $50,000 to $100,000 |
-| **1929 in the game** | **$150** | **$3,500** | **$70,000** |
-| 1989 (the meadows a guess) | $10,000 to $26,000 | $26,000 to $104,000 | $104,000 to $270,000 |
-| **1989 in the game** | **$16,000** | **$52,000** | **$170,000** |
+| **from 24 October 1929 in the game** | **$150** | **$3,500** | **$70,000** |
+| July 1932, **a guess** | no sale found | no sale found | no sale found |
+| **1932 in the game** | **$5** | **$105** | **$1,700** |
+| the late 1980s (the meadows a guess) | $10,000 to $26,000 | $26,000 to $104,000 | $104,000 to $270,000 |
+| **1987 in the game, an odd lot** | **$16,000** | **$52,000** | **$170,000** |
+| **1987 in the game, a lot of a whole block** | **$80,000** | **$260,000** | **$850,000** |
 | today (asking prices for the first two) | $24,000 to $38,000 | $20,000 to $45,000 | $38,000 to $248,000 |
 | **today in the game** | **$30,000** | **$24,000** | **$95,000** |
 
@@ -511,16 +569,24 @@ with no dividends, fees or taxes, and the averages changed their members over th
 - **The autumn of 1929 is a guess, and nothing better was found.** It is reasoned from both sides: the boom in lots had burst by the
   beginning of 1927 [ECO-007, ECO-009, ECO-016]; a property mortgaged for $13,500 in 1926 found no bid above $100 at the sheriff's sale in 1932
   [ECO-013]; and in 1936 the best Boardwalk frontage was still valued at about $2,000 to $4,000 a foot [ECO-011, ECO-012].
-- **1989** was past its top. An appraiser put the peak of casino land in 1986 and the bottom in 1991 [ECO-023]. A casino's two acres of
-  Inlet sold for $41.47 a square foot in August 1989 [ECO-025], and other parcels went for $10.52 to $66.67 over the next years [ECO-036].
-  So the casino men's old offers in the game, $800,000 to $2.9 million a lot, were too high, and are gone.
+- **July 1932 is a guess, and must be read as one.** What a lot fetched that summer is written down nowhere that was looked. The hundred-dollar
+  bids at sheriff's sales [ECO-013, ECO-038] were a lender buying in his own debt, not a price. The game takes about a year's back taxes on the lot as
+  what the city wants for it. Three lots of each block can be had so; the fourth belongs to somebody who paid their taxes and asks four
+  times as much. The owners are invented.
+- **1987** was the top or close to it: an appraiser put the peak of casino land in 1986 and the bottom in 1991 [ECO-023], and marked the prices of 1987 to 1990 down only a tenth
+  to reach those of 1993 [ECO-053]. The figures come from sales of 1989 and after: two acres of Inlet at $41.47 a square foot [ECO-025], other parcels at
+  $10.52 to $66.67 [ECO-036].
+- **A whole block** fetches five times the price of odd lots. A casino needs room: one paid about $199 a square foot, near half a million
+  dollars for a lot of this size, for three lots it had to have [ECO-053]. Five times is the game's reading of that. The eleven blocks are named
+  for the town's real streets and places, and four lots to a block is the game's own. No colours, no cards, no board: only the idea that a whole street is worth more
+  than its parts.
 - **Today:** small lots asked for in December 2026 [ECO-032, ECO-033]; a sale of 92 city lots in 2018 at about $6,200 each [ECO-030]; the
   ten empty acres in the middle of the Boardwalk, sold in September 2026 [ECO-031]; the city's tax base, $20.5 billion in 2008 and $11.8
   billion in 2014 [ECO-027].
 
-**When to buy and when to sell** follows from the tables, and the birds are left to work it out. Shares: cheap in 1927, no dearer at the very
-bottom in November 1929, and up ever since. Land: dear in 1927, no buyers in 1929, dear again in 1989, and in the Inlet and on the Boardwalk
-cheaper today than then. Dollars are the dollars of their own year; nothing is corrected for the worth of money. A paper is good in later years only. Games saved before
+**When to buy and when to sell** follows from the tables, and the birds are left to work it out. Shares: cheap in 1927, at a top in September
+1929, far cheaper in July 1932, at a top in August 1987. Land: dear in 1927, no buyers after the crash, next to nothing in 1932, dearest at home in 1987, and in
+the Inlet and on the Boardwalk cheaper today than then. Dollars are the dollars of their own year; nothing is corrected for the worth of money. A paper is good in later years only. Games saved before
 23 December 2026 keep the lots they bought at the old prices.
 
 **Money by its name.** The pawn shop's screens had said "unclaimed", which meant money the shop owed them and they had not picked up. It
@@ -529,9 +595,9 @@ now pays at once, and each sum on the screen says what it is and which year take
 ## The trade: things across time, the fence and the rivals (some history, mostly invented)
 
 Money belongs to its year in the game. Money made today is no good in 1927 or 1929, and only today's one-dollar bill would
-pass in 1989; the notes changed size in July 1929 [FRX] and were redrawn from 1996 on, with colour from 2003 [USC], so a
-modern twenty would look like play money to anyone before. The game keeps three pockets: old money (1927 and 1929),
-1989 money, and today's. Later money carried back is shown as held, and spends nothing. 1989 money still spends today:
+pass in 1987; the notes changed size in July 1929 [FRX] and were redrawn from 1996 on, with colour from 2003 [USC], so a
+modern twenty would look like play money to anyone before. The game keeps three pockets: old money (1927, 1929 and 1932),
+1987 money, and today's. Later money carried back is shown as held, and spends nothing. 1987 money still spends today:
 all American notes since 1861 are still legal tender [USC].
 
 What does travel is things. Low Tide Pawn sells a few odds and ends for today's dollars; carried down the pipe, most of
@@ -654,11 +720,10 @@ thing looks is the game's own drawing, since no picture was copied. Every name a
   Today's code: a power car that carries riders and one more coach, 16 riders each, held to 4 miles an hour, only
   between Connecticut and Albany Avenues, never passing each other, and none from 6 to 10 in the morning (TRN-031,
   STR-040). The 2015 trams were neon green (TRN-062); what today's look like no source says, so the green is kept.
-  The game runs two yellow trams in 1989 (9 in the morning to midnight, invented) and three green ones today (10 in
+  The game runs two yellow trams in 1987 (9 in the morning to midnight, invented) and three green ones today (10 in
   the morning to 2 at night, as in 2015), eastbound on the town side, westbound on the sea side.
-- **A pink glass tower (1989).** In 1989 a casino at Park Place built a 750-room tower of light pink glass, about 375
-  feet, the tallest building in town for a year (ARC-044). The Golden Gull now has a second, taller tower in pale pink
-  glass beside its gold one.
+- **No pink glass tower.** One of 750 rooms was built at Park Place in 1989 (ARC-044). The game showed it while home was 1989, and took it
+  out when home moved to 1987.
 - **The tallest tower and its lit ball (today).** The tallest structure in the city, a 710-foot hotel tower, stands at
   the north end of the boards, with a white sphere on the roof behind it whose lights show colours and designs
   (ARC-022, ARC-023, BRD-024). The game's north-end hotel, "THE BEACON", is now the tallest tower on the boards, with
@@ -678,18 +743,20 @@ numbers were fetched from the government's own files, which are free for anyone 
 | Year in the game | Days | High, low and rain | Sky and wind by the hour | The surf |
 | --- | --- | --- | --- | --- |
 | 1927 | July 1 to August 31 | measured at Atlantic City | **worked out** from the day's three numbers | **borrowed**, see below |
-| 1929 | October 29 to November 4 | measured at Atlantic City | **worked out** | **borrowed** |
-| 1989 | July 1 to August 31 | measured at Atlantic City | reported at the airport | measured at a buoy off Delaware Bay |
+| 1929 | September 3 to November 14 | measured at Atlantic City | **worked out** | **borrowed** |
+| 1932 | July 1 to August 31 | measured at Atlantic City | **worked out** | **borrowed** |
+| 1987 | August 22 to October 20 | measured at Atlantic City | reported at the airport | measured at a buoy off Delaware Bay |
 | Winter 2027 | January 20 to February 28 | measured at the airport **in 2026** | reported at the airport **in 2026** | measured at a buoy off Barnegat **in 2026** |
 
 - **Sources.** NOAA's daily record for Atlantic City (station USW00013724, kept since 1873); the airport's hourly reports
-  (NOAA for 1989, Iowa State University's copy for 2026); NOAA's buoys 44009 and 44091; NOAA's list of hurricanes, HURDAT2.
-- **Nobody measured the waves in 1927 and 1929.** The sea of those years is that of the same days in 1989. For the great
+  (NOAA for 1987, Iowa State University's copy for 2026); NOAA's buoys 44009 and 44091; NOAA's list of hurricanes, HURDAT2.
+- **Nobody measured the waves in 1927, 1929 and 1932.** The sea of those years is that of the same days in the late 1980s: 1927's from
+  1989, 1932's from 1988, 1929's from 1988 up to 28 October and from 1989 after it. Two storms of the autumn of 1929 (26 and 27 September,
+  and the night of 2 October) are given days of heavy surf from 1988. For the great
   hurricane that passed about 180 miles out on August 24, 1927 [STR-084] it is what the buoy measured when a like storm went
   by in August 2025. The height at the beach is worked out from the height at the buoy by a standard formula.
 - **Days worth waiting for.** August 24, 1927, a heavy surf under a fair sky; August 26, 1927, 2.43 inches of rain; October
-  29 to 31, 1929, dry and cold on the day of the crash, then two days with rain, the second of them warm; August 11, 1989, rain from
-  morning to night; February 22 and 23 in the winter of 2027, sixteen inches of snow and a gale.
+  29 to 31, 1929, dry and cold on the day of the crash, then two days with rain, the second of them warm; February 22 and 23 in the winter of 2027, sixteen inches of snow and a gale.
 - **Invented:** what people say of the weather and the surf; that anyone on the boards in August 1927 knew of the hurricane
   (no report of it from Atlantic City itself was found); the swimmers' choice of days; the lifeguards' red flag.
 
@@ -703,8 +770,8 @@ hand in `g_town_lines.js`; nothing is made up while you play. Record numbers lea
 Bathers come up off the sand as the sun goes down and when it rains, each at their own moment, and go back when it is
 over; people on the boards put up an umbrella if they brought one and stay out under it, and the rest hunch, hurry and
 go in; the boards thin out late at night and in the wet. **From the records:** today the beach patrol guards the water from ten to six and the beach
-closes at ten [TOP-028]; in 1989 the day visitors who came by bus mostly went home the same day [CLO-035, CEN-032], so the
-1989 boards thin by about a fifth at sundown. **Invented:** every hour and share else, how many carry an umbrella in each
+closes at ten [TOP-028]; in 1987 the day visitors who came by bus mostly went home the same day [CLO-035, CEN-032], so the
+1987 boards thin by about a fifth at sundown. **Invented:** every hour and share else, how many carry an umbrella in each
 year, and the lifeguards' hours in the older years (nine to six).
 
 ### News that travels (the straight tellings from the records; the rest invented)
@@ -734,6 +801,10 @@ date, or for the few days it stayed news, and on no other. What has no date goes
   daylight time [STR-058]; the new hall's foundation [TOP-012]; the jitney's dime [CEN-010, TRN-011]; Ventnor's pier
   [FUN-016]; the crowds and the hotels, after a sales booklet [CEN-002, CEN-012]; the flying field's new name [TRN-025]; the
   hospital in a tent on the beach [STR-013].
+- **1929, before the crash:** the top itself [CEN-061]; Labor Day, close to a million people [CEN-020]; the airship round the world
+  [TOP-135]; no crown that year [TOP-063]; buying with a tenth down [ECO-044]; the homemade property game [ECO-054]; the World Series, a ten-run inning and
+  all [TOP-131, TOP-130]; the lifeguards going in [STR-012]; the new electric fountain [FUN-019]. **From 24 October:** the ticker hours late,
+  the crowd in the street and thirteen million shares [TOP-018]; the clocks and the football of that weekend [TOP-145].
 - **1929, on their days:** Monday's fall and Tuesday's sixteen million shares [TOP-019]; the ticker running late [TOP-018];
   the bankers' meeting (in the game since the 1929 round, see above); the women ruined at the brokers' boards [TOP-016];
   closing prices on the wireless at five [TOP-068]; "Wall St. Lays an Egg" [TOP-067]; the market up twelve per cent on
@@ -744,15 +815,14 @@ date, or for the few days it stayed news, and on no other. What has no date goes
   margin calls, the slide of the 12th, the bottom on the 13th and the turn on the 14th (the closes above, and [ECO-044]);
   winter coats [CLO-028, CLO-029]; the steel tower going up behind the park [ARC-058]; a dance band [FUN-022]; the book everybody reads
   [TOP-089]; the hall's organ [TRN-074]; Saturday's football [TOP-145]; the horses on the beach [STR-075]; and the song of the season [TOP-137].
-- **1989, on their days:** the number-one song of each week [TOP-056]; the first casino refused a licence [TOP-020,
-  FUN-046]; the governor's race [TOP-022]; the price of gas [CEN-058]; the trains running again [TRN-037, TRN-038]; Mike
-  Tyson's fight on July 21, the days before and the morning after [TOP-048, FUN-060, FUN-065]; the arrest of the mayor and
-  thirteen others on July 27, and what came out of it [TOP-021, TOP-037, TOP-038, TOP-046]; the concerts under the stars
-  [FUN-054]; Pete Rose put out of baseball on August 24 [TOP-057].
-- **1989, any day:** fewer beach closings [TOP-050, TOP-051]; the cost of the great new casino [TOP-035]; the bus that gives
-  the fare back in coins [FUN-047]; slot players' black fingers [FUN-051]; sharks in jars [FUN-048]; thirteen hundred buses
-  a day [FUN-056]; the casino gone dark since May [CEN-030]; the minimum wage and the casinos' jobs [CEN-057, CEN-026]; the
-  afternoon shows [FUN-063, FUN-064]; the great organ nobody played [TRN-052].
+- **1932:** see "July 1932", above; and, any day, the women's two-piece bathing suit, allowed that May for the first time [CLO-065]; the men who clean the beach, made to wear
+  sailor suits [CLO-066]; the diving horse [FUN-028]; the jitney's dime [CEN-010]; a comedian on the wireless on Tuesdays [TOP-169]; the hall's organ [TRN-074].
+- **1987, on their days:** see "The news of home", above.
+- **1987, any day:** the bus that gives the fare back in coins [FUN-047]; slot players' black fingers [FUN-051]; sharks in jars [FUN-048]; the
+  afternoon shows [FUN-063, FUN-064]; the great organ nobody played [TRN-052]; what a casino pays for a lot [ECO-053]; no train yet [TRN-038]; the
+  hourly wage [CEN-057, CEN-026].
+- **How it bends.** News is told three ways, each further from the record: as it was, as they say, and all wrong. The third is invented, and
+  is meant to be.
 - **Today, on their days:** the heat of the Fourth [STR-070]; the airshow [TOP-071, FUN-079]; the pageant gone to Florida
   [TOP-062].
 - **Today, any day:** the minimum wage [TOP-033]; online gambling [TOP-024, TOP-025]; smoking in casinos [TOP-070]; the
@@ -765,7 +835,7 @@ weeks, the governor's race), the days are the game's choice within it. The late 
 Tuesday it is told on.
 
 **Not named.** The mayors, the developer, the racketeers and the casinos are not named in the game ("the mayor", "that New
-York developer", "the big new one"). The title fight was at Convention Hall, which the game does not draw in 1989; the
+York developer", "the big new one"). The title fight was at Convention Hall, which the game does not draw in 1987; the
 word of it starts on that block.
 
 **What the birds do is news as well** (invented): a robbery or a kindness is seen by the person it was done to, their
@@ -786,10 +856,10 @@ from the pictures and shows of each time:
   "Makin' Whoopee" [TOP-104]; the first words of the first talking picture [TOP-079]; and three catchphrases, a night-club
   hostess's "Hello, sucker!" [TOP-133], a crooner's "Heigh-ho, everybody!" [TOP-134] and a radio serial's "Check and
   double check" [TOP-088]. A sung line shows between two notes (♪).
-- **In 1989 and today nothing is quoted.** Pictures, songs and programmes are named and talked about, no more.
+- **In 1987 and today nothing is quoted,** nor in 1932 anything later than 1930. Pictures, songs and programmes are named and talked about, no more.
 
 **Who is named.** Stars of the pictures, of sport, of music and of flying are named as the talk of their day (a film
-actress, the ballplayers, the prize-fighters, a bandmaster, the singers and bands of 1989). Office-holders, racketeers
+actress, the ballplayers, the prize-fighters, a bandmaster, the singers and bands of 1987). Office-holders, racketeers
 and people of business are not; nor is any company or its goods ("that new hand-held game", "Tin Lizzies" for the car
 everybody called by that name).
 
@@ -808,7 +878,7 @@ The steward asked for the little things that make a place believable: store sign
 size, sidewalks and kerbs, jetties on the beach, and the hum of the town: motors, machines, radios, a ballgame heard
 through a shop door. What comes from a record names it; the rest is the game's own.
 
-- **Radios (all four years).** Radio came to the town early: a station broadcast from a hotel on the boards in the
+- **Radios (every year).** Radio came to the town early: a station broadcast from a hotel on the boards in the
   1920s (TOP-010) and another began in 1925 (BRD-057, TRN-070); ballgames, football and market reports were on the air
   by 1927 to 1929 (TOP-068, TOP-080, TOP-139, TOP-145). In 1927 a cigar store, a tea room and an oyster bar have a set
   playing through the open door; in October 1929 a luncheonette and a cigar store. The sound is made in the game: a
@@ -847,7 +917,7 @@ through a shop door. What comes from a record names it; the rest is the game's o
 
 ## The corners of the avenues (some history, the drawing invented)
 
-- **Traffic lights (all four years).** The first went up on Pacific Avenue in August 1923 and on Atlantic Avenue in July
+- **Traffic lights (every year).** The first went up on Pacific Avenue in August 1923 and on Atlantic Avenue in July
   1924, worked by hand; they went automatic in May 1925 and reached Arctic Avenue that year (TRN-017). So in 1927 and 1929
   every crossing of the three avenues has a light on a green post at the kerb, red over green. In 1989 and today they are
   yellow heads of three lamps on arms over the road. How the lights looked is the game's own drawing, and so is the timing
@@ -860,17 +930,17 @@ through a shop door. What comes from a record names it; the rest is the game's o
   apparatus was coming, and every vehicle had to pull to the curb and wait (TRN-019; the source writes of its rule in
   1953, so its use for the 1920s is an inference). Now and then a red engine runs down Pacific Avenue with its siren
   going, the lamps on the towers flash, and the cars pull over until it has passed. How often, and the engine, are invented.
-- **Cars that mind the lights (all four years).** Cars and trolleys stop at a red light, queue behind one another and turn
+- **Cars that mind the lights (every year).** Cars and trolleys stop at a red light, queue behind one another and turn
   the corner no more through each other. A few cars also run on the side streets.
-- **The granite church (all four years).** A Romanesque church of rough light granite stands on Pacific Avenue at
+- **The granite church (every year).** A Romanesque church of rough light granite stands on Pacific Avenue at
   Tennessee: twin towers either side of a gabled front with three round-arched doors, under a red tile roof (ARC-030,
   ARC-031). It is still there, so the game shows it in every year. The game's blocks are much smaller than the real ones, so
   it is narrower, shallower and lower than the 76 feet by 150 and the 120-foot towers of the record. Its baptistery came in
   1935 and is not shown in any year. The round window's colours are invented. It is not named in the game.
-- **Goods in the shop windows (all four years).** Near to, a shop window now shows shelves of boxes, bottles and shells,
+- **Goods in the shop windows (every year).** Near to, a shop window now shows shelves of boxes, bottles and shells,
   hats on stands, dresses on forms, and about one bay in four is a door. Seashells were a souvenir trade (FUN-033, from a
   1939 guide, held at low); which shop shows what is invented.
-- **A bell buoy (all four years).** Off the inlet, rocking, with a bell. Invented: no record of one there was looked for.
+- **A bell buoy (every year).** Off the inlet, rocking, with a bell. Invented: no record of one there was looked for.
 
 ## The shore's own things (some history, the drawing invented)
 
@@ -890,7 +960,7 @@ game's own.
   roof, on the run from Washington [TRN-022]. That one stood in the town in 1927 is inferred. **Invented:** its colours and streets.
 - **The lamps along the rail (1989).** Tall plain grey steel with a long curved arm, as a picture of 1985 shows them; the older
   globes stay by the doors, as they did there [STR-026].
-- **The crane (1989).** The largest casino was in its last year of building that summer [ARC-020]. **Invented:** the crane, and
+- **The crane (1987).** The largest casino stood half built then; it changed hands in August 1988 and was finished in 1990 [ARC-020]. **Invented:** the crane, and
   the game's own building it stands behind.
 - **Dunes, fences, crossings and mats (today).** The government's plan for the island gives the beach a line of dunes with
   grass, slatted fence and walkways over them [STR-083, MAP-066], and mats are laid at some entries for wheels [STR-082]. The

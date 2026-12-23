@@ -140,7 +140,7 @@
   }
 
   // ---------- what moves on it: the two birds, the next errand, the people they know ----------
-  function amJob(){ const F=timeJob(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
+  function amJob(){ const F=jobNow(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
   function amOver(){
     const g=AM.mo.getContext('2d'), d=AM.dpr, w=AM.w, h=AM.h, now=NOW(), S=now?AM_ST.now:AM_ST.old, o=[0,0], q=[0,0], t=W.t, B=[], NB=AM.boxes;
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
@@ -160,10 +160,13 @@
     // the people they know, and the pipe, glowing
     const F=W.finch, st=F ? fold() : null, P=[];
     { const pul=0.5+0.5*Math.sin(t*4); for(const q of wayMap()){ const p=at(q[0], q[1]); g.beginPath(); g.arc(p[0], p[1], 7+pul*5, 0, 6.2832); g.fillStyle='rgba(120,255,170,'+(0.35-pul*0.2)+')'; g.fill(); dot(p, '#7dffb0', 4.6); P.push([p, q[2], null]); } if(W.road) for(const q of W.road.map()) P.push([at(q[0],q[1]), q[2], q[3]]); }
-    if(F){ P.push([at(FIN.x, FIN.z), now ? (st.match ? 'Finch & Wren Trust' : 'The old savings window') : 'Penny Savings · Mr. Finch', '#2f5a48']); if(!now) P.push([at(FIN.wx, FIN.wz), 'Miss Wren’s taffy cart', '#2f8a8a']); }
+    if(F){ P.push([at(FIN.x, FIN.z), Y87() ? (st.match ? 'Finch & Wren Land' : 'Finch Land & Title') : now ? (st.match ? 'Finch & Wren Trust' : 'The old savings window') : Y32() ? 'Mr. Finch’s card table' : 'Penny Savings · Mr. Finch', '#2f5a48']); if(!now) P.push([at(FIN.wx, FIN.wz), 'Miss Wren’s taffy cart', '#2f8a8a']); }
     if(W.don) P.push([at(W.don.x, W.don.z), 'Don Pellicano', '#141016']); else if(now && W.statue) P.push([at(W.statue[0], W.statue[2]), 'The Don, in bronze', '#8a6a3a']);
     if(W.mac) P.push([at(W.mac.x, W.mac.z), now ? 'Dee' : 'Mac', '#8a5a32']);
     for(const [p, , c] of P) if(c) dot(p, c);
+    // the land: a block is four little squares at its street, gold where the lot is theirs (g9g_land); in 1932 every block that is for sale, in the other years the ones they have a hand in
+    const LD=[]; if(F){ const at0=mkNow().at; for(const b of BLOCKS){ const n=blkLots(st, b).filter(l=>lotStamp(l)<=at0).length; if(!n && !Y32()) continue; const p=b.x==null ? at(-900,-7400) : at(b.x, b.a==='b' ? -150 : -210), s=clamp(AM.k*24, 3, 4.6);
+      for(let j=0;j<BLK_N;j++){ g.beginPath(); g.rect(p[0]+(j-BLK_N/2)*(s+1.2)+0.6, p[1]-s/2, s, s); g.fillStyle=j<n ? '#f0b820' : S.halo; g.fill(); g.lineWidth=1.1; g.strokeStyle='#141016'; g.stroke(); } B.push([p[0]-2*s-4, p[1]-s/2-2, p[0]+2*s+4, p[1]+s/2+2]); LD.push([p, b.st+(n===BLK_N ? ' · all theirs' : ''), n]); } }
     // sights found (Lucy and the lighthouse are starred where they really stand)
     const SG=[]; for(const s of SIGHTS){ if(W.sights[s.id]==null || !s.at || s.inside || /lucy|lighthouse/.test(s.id)) continue; const a=s.at(); if(!a) continue; const p=at(a[0], a[2]);
       g.font=amFont(S, 13, 700); g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=3; g.strokeStyle=S.halo; g.strokeText('★', p[0], p[1]); g.fillStyle='#d09a20'; g.fillText('★', p[0], p[1]); B.push([p[0]-6, p[1]-6, p[0]+6, p[1]+6]); SG.push([p, s.name]); }
@@ -178,6 +181,7 @@
     if(JP) tag([JP[0], JP[1]], JP[2], {sz:10.5, wt:700, it:true, col:'#a3301f'}, true);
     for(let i=1;i<P.length;i++) tag(P[i][0], P[i][1]);
     for(const b of BD) if(!b.mine) birdName(b);
+    for(const [p, nm, n] of LD.sort((a,b)=>b[2]-a[2])) if(n===BLK_N || AM.k>1/14) tag(p, nm, {sz:10, wt:n ? 700 : 400, col:n ? '#8a5a10' : S.text});
     if(AM.k>1/9) for(const [p, nm] of SG) tag(p, nm, {sz:10, wt:400, it:true});
     // and the arrows on top, pointing the way they face
     for(const b of BD.slice().sort((a, c)=>a.mine-c.mine)){ const {Bd, mine, x, y, sz, off, rot}=b;
@@ -239,7 +243,7 @@
       const slot=names.length; names.push(nm); if(slot>=NS) break;
       list.push({x, y:Y+56, z:z+0.45, s:58, sy:7.25, sz:1, ry:0, c:0xffffff, slot}, {x, y:Y+56, z:z-0.45, s:58, sy:7.25, sz:1, ry:Math.PI, c:0xffffff, slot});
       for(const sx of [-30.5, 30.5]){ parts.push(pt(CYL(0.85,1.05,61,6), bwM(x+sx, Y+30.5, z, 1), now?0x2f6a48:0x2f5a48), pt(SPH(6,5), bwM(x+sx, Y+61.5, z, 1.7,1.7,1.7), now?0x9aa4a8:0xc89030)); }
-      hfBox(x-29, x+29, z-1.2, z+1.2, Y+59.7, 2); }   // (a perch: a bird can sit on the board's top edge)
+      hfHang(x-29, x+29, z-1.2, z+1.2, Y+59.7, Y+52.3, 2); }   // (a perch: a bird can sit on the board's top edge, and walk or fly under it)
     if(!list.length) return;
     const atlas=tex('streetsigns:'+W.era, SW*2, SH*NS/2, (g)=>{
       names.forEach((t, i)=>{ const ox=(i%2)*SW, oy=Math.floor(i/2)*SH; g.save(); g.translate(ox, oy);

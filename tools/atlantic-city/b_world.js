@@ -22,11 +22,15 @@
   }
   // the sun by the hour, as it goes over Atlantic City (39.4 degrees north): in summer up out of the sea in the north-east
   // before half past five, 72 degrees high in the south at half past twelve, down over the town in the west-north-west
-  // toward eight; in late October (1929) up in the east-south-east after seven, 38 degrees at noon, down before six;
+  // toward eight; in late October (1929, 1987) up in the east-south-east after seven, 38 degrees at noon, down before six;
   // at the end of January (2027) up after seven, 33 degrees at noon, down soon after five.
   // (The game's clock keeps the sky's own colours: summer's noon is put at 12.5 so the sun is down as the sky's sunset
   // comes.) East is (0.707, 0.707) in x and z, north (0.707, -0.707); the sea is to the south-east.
-  function sunDir(h, out){ const lat=39.36*Math.PI/180, fall=Y29(), win=TODAY(), dec=(win?-17.5:fall?-12.5:21)*Math.PI/180, H=(h-(win?12.2:fall?12.4:12.5))*Math.PI/12;
+  // (how far north the sun stands goes by the day of the year; the two summers, 1927 and 1932, keep one midsummer sun, and 2027 one winter's)
+  function sunDec(){ if(TODAY()) return -17.5; if(!(Y29() || Y87()) || !CAL.day) return 21; const [m,d]=CAL.day[0].split('-').map(Number); return 23.44*Math.sin((284+(m-1)*30.4+d)/365*6.2832); }
+  const sunNoon=()=>TODAY() ? 12.2 : FALL() ? 12.4 : 12.5;
+  const sunHalf=()=>Math.acos(clamp(-Math.tan(39.36*Math.PI/180)*Math.tan(sunDec()*Math.PI/180),-1,1))*12/Math.PI;   // (half the day's length, in hours)
+  function sunDir(h, out){ const lat=39.36*Math.PI/180, dec=sunDec()*Math.PI/180, H=(h-sunNoon())*Math.PI/12;
     const e=-Math.cos(dec)*Math.sin(H), n=Math.sin(dec)*Math.cos(lat)-Math.cos(dec)*Math.cos(H)*Math.sin(lat), u=Math.sin(dec)*Math.sin(lat)+Math.cos(dec)*Math.cos(H)*Math.cos(lat);
     return out.set(0.7071*(e+n), u, 0.7071*(e-n)); }
   const SKYU={ uSun:{value:new T.Vector3(0,1,0)}, uMoon:{value:new T.Vector3(0.3,0.4,0.8).normalize()}, uZen:{value:new T.Color()}, uMid:{value:new T.Color()}, uHor:{value:new T.Color()}, uGlow:{value:new T.Color()}, uFogC:{value:new T.Color()} };
@@ -212,7 +216,7 @@
     batch(bwGeo('box'), posts, {key:'rail'}); batch(bwGeo('boxc'), rails, {key:'rail', noCull:false});
     // the lamps: fluted green posts, a crook and a white globe each side, lit at night
     const lp=[], gl=[];
-    const tall=Y89() ? swanLamp() : null, lt=[], gt=[];   // (1989: along the rail and out on the piers, tall grey poles; the globes stay by the doors: d5_shore.js)
+    const tall=Y87() ? swanLamp() : null, lt=[], gt=[];   // (1987: along the rail and out on the piers, tall grey poles; the globes stay by the doors: d5_shore.js)
     const lamp=(x,z,ry)=>{ if(tall && z>MAP.BW_Z0+60){ const P=ry ? onPier(x,z) : null, a=ry ? (P && x>P.x ? 1 : -1)*Math.PI/2 : 0, hx=x+Math.sin(a)*tall.z, hz=z+Math.cos(a)*tall.z; lt.push({x, y:Y, z, s:1, ry:a, c:0xffffff}); gt.push({x:hx, y:Y+tall.y, z:hz, s:10, sy:5, sz:10, c:0xffffff}); hfBox(x-6,x+6,z-6,z+6,Y+102,3); W.lamps.push([hx,Y+tall.y-4,hz]); return; }
       lp.push({x, y:Y, z, s:1, ry, c:0xffffff}); const gd=k=>TODAY() ? wornH(x+z*0.31,k) : 1;   // (today a globe in five is out, and one in twelve is gone: d8_worn.js)
       for(const sd of [-1,1]) if(gd(30+sd)>0.08) gl.push({x:x+Math.cos(ry)*sd*15, y:Y+62, z:z-Math.sin(ry)*sd*15, s:10, c:gd(30+sd)<0.3 ? 0x8a8678 : 0xffffff});
@@ -232,7 +236,7 @@
     batch(bwGeo('sph'), gl, Object.assign({}, glMat, {inkW:0.7})); if(gt.length) batch(bwGeo('sph'), gt, Object.assign({}, glMat, {inkW:0.7}));
     // benches between the lamps. In the old years their backs are to the sea rail, so whoever sits looks along the boards at the
     // crowd going by, not out to sea: wooden slats on black cast-iron ends, as a photograph of the boards in 1925 shows them
-    // (research STR-017). In 1989 and today they stay as they were: green, facing the sea.
+    // (research STR-017). In 1987 and today they stay as they were: green, facing the sea.
     const old=!NOW(), SEAT=old?0xa88458:0x6a8a5a, END=old?0x1c1c20:0x2f3a40;
     const bn=[]; for(let x=A.BW_X0+190; x<A.BW_X1; x+=260){ if(onPier(x, A.BW_Z1+5)) continue; bn.push({x, y:Y, z:A.BW_Z1-48, s:1, ry:old?Math.PI:0, c:0xffffff}); }
     const bgeo=bwMerge([{g:new T.BoxGeometry(44,2.0,12), m:bwM(0,BENCH_H-1,0,1), c:SEAT}, {g:new T.BoxGeometry(44,10,2.0), m:bwM(0,BENCH_H+6.4,-6.6,1,1,1,-0.18,0,0), c:SEAT},
