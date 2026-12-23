@@ -5,10 +5,10 @@
   // field is Venoso, "a sharply veined marble", its tiles "laid with the veining at right angles"; plants and shrubbery. From
   // the photographs: pale round columns with flared tops on dark bases, square piers with dark panelled bases, bands of dark
   // and light squares in the floor, a fountain with a globe, globe lamps hanging, iron railings above, an arched way under
-  // the stair, figs in wicker baskets. The room's size and plan, the desk, the clerk and the people are invented. In 1989
+  // the stair, figs in wicker baskets. The room's size and plan, the desk, the clerk and the people are invented. In 1987
   // and today the Marigold is a casino, and there is no way in here.
   const MG={ x:-3558 };
-  const MGR=inRoom('marigold', -12000, -40000, { title:()=>'The Marigold', line:()=>Y29() ? 'The marble lobby, and half the rooms empty' : 'The marble lobby, and the great stair', fog:[0xeee4cc,420,2600], bg:0xeee4cc, cam:0.66, vk:0.55 });
+  const MGR=inRoom('marigold', -12000, -40000, { title:()=>'The Marigold', line:()=>FALL() || Y32() ? 'The marble lobby, and half the rooms empty' : 'The marble lobby, and the great stair', fog:[0xeee4cc,420,2600], bg:0xeee4cc, cam:0.66, vk:0.55 });
   // the marbles, drawn on the surfaces: Verde Antique (dark green, pale veins, dark clouds), Sylvestre (pale and warm, soft grey-green
   // veins), and the Venoso floor (pale, veined; on every other tile the grain runs the other way)
   const MG_GLSL=`
@@ -37,7 +37,7 @@
       return mix(c, vec3(0.04,0.1,0.07), bwLine(e,1.4)*0.9); }`;
   const mgMarble=(parts, key, fn, frag)=>solid(bwMerge(parts), 0xffffff, {key:'in-mg'+key, inkW:0.9, fdecl:MG_GLSL, frag:frag||'{ diffuseColor.rgb='+fn+'(vSW); }'});
   MGR.make=function(R){
-    const G=R.grp, y29=Y29(), LZ=334, SZ0=330, SZ1=520, SW=210, LW=220, LH=150, SH=262;
+    const G=R.grp, y29=FALL() || Y32(), LZ=334, SZ0=330, SZ1=520, SW=210, LW=220, LH=150, SH=262;
     // open spaces: the lobby, and the stair hall behind it, taller
     rv(R, ibox(0,LZ/2,LW,LZ/2,-2,LH)); rv(R, ibox(0,(SZ0+SZ1)/2,SW,(SZ1-SZ0)/2,-2,SH));
     rs(R, ibox(0,LZ/2,LW+4,LZ/2+4,-10,0)); rs(R, ibox(0,(SZ0+SZ1)/2,SW+4,(SZ1-SZ0)/2+4,-10,0));

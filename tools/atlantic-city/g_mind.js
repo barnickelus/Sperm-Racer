@@ -28,12 +28,12 @@
   const NAMES={
     '27':{m:['Harold','Walter','Frank','Earl','Clarence','Herbert','Albert','Leo','Ralph','Howard','Chester','Arthur'],
           f:['Mabel','Edna','Ruth','Hazel','Mildred','Gladys','Irene','Florence','Bernice','Dot','Vera','Ethel']},
-    '89':{m:['Gary','Steve','Mike','Rick','Dennis','Larry','Jeff','Kevin','Greg','Mark','Rob','Phil'],
+    '87':{m:['Gary','Steve','Mike','Rick','Dennis','Larry','Jeff','Kevin','Greg','Mark','Rob','Phil'],
           f:['Linda','Debbie','Karen','Donna','Cheryl','Lisa','Tammy','Patti','Denise','Gina','Robin','Joanne']},
     old:{m:['Irving','Morty','Sid','Herb','Sol','Murray'], f:['Rose','Sylvia','Bea','Estelle','Fran','Ida']},
     nw:{m:['Jay','Tyler','Marcus','Dev','Luis','Kyle','Ethan','Omar','Jordan','Nate','Andre','Ryan'],
         f:['Jess','Ashley','Maya','Brianna','Sofia','Kayla','Priya','Megan','Tasha','Emma','Lauren','Nina']} };
-  const ERA=()=>Y89()?'89':TODAY()?'nw':Y29()?'29':'27';   // (1929 says 1927's lines too, all but the summer's: 'su')
+  const ERA=eraTag;   // (1929 says 1927's lines too, all but the summer's: 'su')
 
   // a number of the person's own, 0..1, for the k-th thing drawn about them
   function mh(r, k){ const h=r.h0, v=Math.sin(r.ph*(127.1+k*31.7)+(h?h[0]:r.x)*0.01731+(h?h[1]:r.z)*0.02719+(h?h[3]:r.y)*0.0131+(h?h[2]:r.off?r.off[1]:0)*0.37+k*7.13)*43758.5453; return v-Math.floor(v); }
@@ -42,43 +42,48 @@
   let _mindId=0;
   function mindOf(r){ if(r.mi) return r.mi;
     const e=1+byShare(ENN_PCT, mh(r,1)), lt=MBTI_PCT[byShare(MBTI_SH, mh(r,2))][0], kid=r.kind==='kid'||r.kind==='nkid', fem=FEM_KINDS.has(r.kind);
-    let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':ERA()==='29'?'27':ERA()][fem?'f':'m']; /* 1929's names are 1927's */ name=N[Math.floor(mh(r,3)*N.length)]; }
+    let name=null; if(NAMED_KINDS.has(r.kind)){ const N=NAMES[(r.kind==='nsen'||r.kind==='nsenw')?'old':/^(29|bm|32)$/.test(ERA())?'27':ERA()][fem?'f':'m']; /* (1929 and 1932 have 1927's names) */ name=N[Math.floor(mh(r,3)*N.length)]; }
     return r.mi={e, lt, kid, fem, name, id:++_mindId, mem:{G:0,V:0}, read:false, lastNear:-99, nearT:0, lingered:false, buzzT:-99, busy:-99, tossed:false, paid:false, caught:false}; }
   // who takes part: not the riders of the rolling chairs, the lifeguards or the grandstand (they have their own business)
   const mindCan=q=>!!q.gA && !q.away && !q.pl && !(q.wk && q.wk.lock) && q.where!=='chair' && q.where!=='guard' && q.where!=='stand';   // (nor anyone who has gone home, or is on the way: g_town)
-  const mindFree=q=>!q.act || W.t>=q.act.free || q.act.sp===0;
+  const mindFree=q=>!q.act || W.t>=q.act.free || q.act.sp===0 || q.act.sp===-0.75;
 
   // ---------- WHAT THEY DO: the gestures, as the people's shader draws them (e_people.js) ----------
   // id, how long it lasts; and for those who move: away from the bird or towards it, how far, and how fast
   const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
     toss:{id:4, d:2.6}, guard:{id:5, d:3.2}, call:{id:6, d:2.6}, flee:{id:7, d:3.0, mv:'away', lo:36, hi:56, sp:26}, film:{id:8, d:5.5},
     chase:{id:9, d:3.2, mv:'to', stop:6, max:140, sp:52}, clap:{id:10, d:2.6}, jump:{id:11, d:1.8, mv:'away', lo:6, hi:9, sp:40},
-    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35} };   // (16: knocked by a bird: g_slap)
+    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
   const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
-  function mindPath(x, z, tx, tz){ const k0=groundKind(x,z), g0=groundAt(x,z), l=Math.hypot(tx-x,tz-z);
+  function mindPath(x, z, tx, tz){ const y=baseAt(x,z).y+4, kindAt=(a,b)=>kindFor(a,b,y), floorAt=(a,b)=>groundFor(a,b,y), k0=kindAt(x,z), g0=floorAt(x,z), l=Math.hypot(tx-x,tz-z);
     if(roomFor(x,z,3)) for(let d=4;d<=l+3;d+=4) if(!roomFor(x+(tx-x)*d/l, z+(tz-z)*d/l, 3)) return false;   // (nor through a bench: g_room.js)
-    for(const f of [0.35, 0.7, 1]){ const px=x+(tx-x)*f, pz=z+(tz-z)*f; if(groundKind(px,pz)!==k0 || Math.abs(groundAt(px,pz)-g0)>=6) return false; } return true; }
+    for(const f of [0.35, 0.7, 1]){ const px=x+(tx-x)*f, pz=z+(tz-z)*f; if(kindAt(px,pz)!==k0 || Math.abs(floorAt(px,pz)-g0)>=6) return false; } return true; }
   function mindPut(q){ const a=q.act;
     for(const [g,i] of [[q.gA,q.gi],[q.sA,q.si]]){ if(!g) continue; const A=g.getAttribute('aAct'), M=g.getAttribute('aAim');
-      A.array[i*4]=a.id; A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
+      A.array[i*4]=actCode(a); A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
       A.needsUpdate=true; M.needsUpdate=true; } }
   const _ma={};
   function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA || q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
     // (the walk is held while they act: what earlier gestures held back is carried in dl, so the walk picks up where it stopped)
-    const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0;
-    q.act={id:A.id, t0:now, t1:now+A.d, dl, ax:0, az:0, sp:0, free:now+A.d+0.7};
-    pplPos(q,_ma); const x=_ma.x, z=_ma.z;
+    const o=q.act, now=W.t, {dl,st}=actBegin(q), end=now+(A.mv ? st : st*0.5)+A.d;
+    q.act={id:A.id, t0:now, t1:end, dl, st, tr:0, ax:0, az:0, sp:0, free:end+0.7};
+    // (they may be some steps from where they belong, for something they were just doing: they stay there for this, and go home after it.
+    //  A held place is a way already gone: a pace no one has, 1e4. Going farther off on the same line, they go on from where they are)
+    if(o && o.sp>0 && o.id<16.5){ q.act=o; pplPos(q,_ma); const x1=_ma.x, z1=_ma.z, sp=o.sp; o.sp=0; pplPos(q,_ma); o.sp=sp; const bx0=_ma.x, bz0=_ma.z, ox=x1-bx0, oz=z1-bz0, l=Math.hypot(ox,oz); q.act={id:A.id, t0:now, t1:end, dl, st, tr:0, ax:0, az:0, sp:0, free:end+0.7};
+      if(l>0.6){ const a=q.act, ux=ox/l, uz=oz/l, s=(A.lo+A.hi)/2; if(A.mv==='away' && l<34 && ux*(x1-bx)+uz*(z1-bz)>0.5*Math.hypot(x1-bx,z1-bz) && mindPath(x1,z1,x1+ux*s,z1+uz*s)){ a.t0=now-l/A.sp-actWait(A); a.ax=x1+ux*s; a.az=z1+uz*s; a.sp=A.sp; a.t1=now+s/A.sp+A.d; a.tr=actBack(l+s); }
+          else { a.t0=now-0.01; a.ax=x1; a.az=z1; a.sp=o.sp>5e3 ? o.sp : o.id===15 ? 3e4 : o.id===3 || o.id===9 ? 2e4 : 1e4; a.tr=actBack(l); } a.st=0; a.dl=dl-actHold(now-a.t0,a.t1-a.t0+a.tr,0); a.free=a.t1+a.tr+0.6; mindPut(q); if(q.grp) sceneHeld(q); return true; } }
+    pplPos(q,_ma); const x=_ma.x, z=_ma.z; if(isFinite(bx) && isFinite(bz)){ q.act.ax=bx; q.act.az=bz; q.act.sp=-0.75; }   // (-0.75: the feet are turned to where the bird was, and the head follows it: they do not spin on the spot after it)
     if(A.mv){ let dx=A.mv==='away' ? x-bx : bx-x, dz=A.mv==='away' ? z-bz : bz-z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
       let s=A.mv==='away' ? A.lo+(A.hi-A.lo)*Math.random() : Math.max(0, Math.min(A.max, l-A.stop));
       for(let k=0;k<3 && s>2;k++){ if(mindPath(x, z, x+dx*s, z+dz*s)) break; s=k<2 ? s/2 : 0; }
-      if(s>2){ q.act.ax=x+dx*s; q.act.az=z+dz*s; q.act.sp=A.sp; q.act.free=q.act.t1+Math.max(1.6, s/28)+0.7; } }
+      if(s>2){ q.act.ax=x+dx*s; q.act.az=z+dz*s; q.act.sp=A.sp; q.act.tr=actBack(s); q.act.free=q.act.t1+q.act.tr+0.6; } }
     mindPut(q); if(q.grp) sceneHeld(q);   // (whoever they are walking with will wait for them: g_scene)
     return true; }
 
   // ---------- THE WORDS: written by hand for each nature, picked to fit the moment ----------
   // Each line may carry tags before a bar. What happened: n (the bird came near), b (it buzzed past), l (it hung about),
-  // s (it snatched something). o / w: it was theirs / they saw it. The year: 27, 89, nw (today), md (1989 or today). The
+  // s (it snatched something). o / w: it was theirs / they saw it. The year: 27, 87, nw (today), md (1987 or today). The
   // person's letters: E I S N T F J P. The bird: G (Tony, the gull), V (Vinny, the crow). C: a friend is beside them.
   // ag: they have met this bird before. fd / mo: it was food / money. fm: today, once the birds are in the history books.
   // e1..e9: for that nature only; k: for a child. Slots: {bird} {Bird} {acc} {food} {thing} {pal}.
@@ -88,7 +93,7 @@
       scold:['n|Off the boards! This is for people!','n|You’re not supposed to be here!','s,o,fd|That was MY {thing}. That is theft!','s,o,mo|My {thing}! That is theft, plain and simple!',
           's,o,nw|I am filing a complaint with somebody.','s,w|Did you see that? Pure theft!','s,w,T|Somebody should do something about these birds.','b|Watch where you’re flying!',
           'b,27|Mind your manners, bird!','l|You’re still here? Go on.','ag|You again! I told you once already.','T|Rules are rules, bird.','C|{pal}, don’t encourage it.',
-          '27|Where is a policeman when you need one?','nw|There’s a sign. No feeding the gulls. It’s right there.','89|They ought to fine these birds like they fine everybody else.'],
+          '27|Where is a policeman when you need one?','nw|There’s a sign. No feeding the gulls. It’s right there.','87|They ought to fine these birds like they fine everybody else.'],
       shoo:['Go on! Get!','Shoo! Shoo, I said!','Not here. Not now. Shoo.','G|Take your sunglasses somewhere else.','V|Take your scarf and go.'],
       stare:['Hmph.','Look at the state of that bird.','I’m watching you.'], shrug:['s|Well. Some manners.','Typical.'], none:['Hmph.'],
       chase:['Get away from that!','Out! Out!'], back:['Keep your distance, please.'], jump:['b|Good heavens!','b|How dare you!'] },
@@ -96,14 +101,14 @@
           'C|{pal}, look, he’s adorable.'],
       toss:['Here you go, sweetheart!','You look starved. Here, have some {food}.','Here, here! Take it, it’s for you.','Share and share alike!',
           'F|I can’t eat with him looking at me like that. Here.','ag|You came back! I saved you some.','G|Here, Mister Sunglasses. Just for you.','V|Here, little crow. Don’t be shy.',
-          'nw|Don’t tell anyone I fed you.','s,o|Oh, you poor thing, were you that hungry? Have the rest.','89|Here, honey. Eat something.'],
+          'nw|Don’t tell anyone I fed you.','s,o|Oh, you poor thing, were you that hungry? Have the rest.','87|Here, honey. Eat something.'],
       closer:['Come here, sweetie. I won’t hurt you.','Aww. Come here, come here.','C|{pal}, look, he likes me!','ag|There’s my little friend!'],
       clap:['Oh, look at him go!','Isn’t he clever!'], jump:['b|Oh! You startled me, sweetheart.'], stare:['Oh, he’s all alone. Where’s his friend?'],
       shrug:['s|Well, he needed it more than me.','s,w|Let him have it. He’s hungry.'], none:['Oh, bless him.'] },
-    3:{ see:['That bird has presence. Real presence.','G|Now there’s a gull who knows his angles.','89|That gull dresses better than my boss.','nw|That bird has better branding than I do.',
+    3:{ see:['That bird has presence. Real presence.','G|Now there’s a gull who knows his angles.','87|That gull dresses better than my boss.','nw|That bird has better branding than I do.',
           '27|That gull’s got the look of a picture star.'],
       film:['Hold that pose! Perfect!','nw|Hold still. This is going to do numbers.','nw|Don’t move. Okay, one more. Content!','nw|Bird in sunglasses. That’s a million views, easy.',
-          '89|Honey, get the camcorder! No, I’ll get it.','89|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27,su|Picture of the summer, this.',
+          '87|Honey, get the camcorder! No, I’ll get it.','87|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27,su|Picture of the summer, this.',
           'G|Sunglasses on a gull. Now that’s style.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
           'fm|Wait. Are you the famous birds? From the old stories?','s,o|Ha. Fine. That’s going in the picture anyway.','s,w,nw|Did anybody get that? Please tell me somebody got that.',
           's,w,27|If only I’d had the camera ready!'],
@@ -113,7 +118,7 @@
           'Nobody understands birds.','27,su|What a strange, sad, lovely summer.'],
       stare:['Look at his eyes. He’s been through things.','He’s different. Like me.','Even the birds are lonely here.','n|Do you see me? Really see me?','C|{pal}, don’t you think he looks a bit sad?',
           'ag|You came back. Nobody ever comes back.','nw|This would make a beautiful poem. Nobody would read it.','s,o|Of course. Even the birds take from me.','s,w|He only did it because he was hungry. I understand.',
-          '89|All these lights, and everyone so lonely.'],
+          '87|All these lights, and everyone so lonely.'],
       closer:['Come here. You’re just misunderstood.','You and me, bird. Outsiders.'], toss:['Here. Something lovely should happen today.'],
       back:['b|Oh! You frightened me.','Please. I need a little space.'], jump:['b|Oh! My heart.'], shrug:['s|It’s fine. Nothing lasts anyway.'], none:['Sigh.'] },
     5:{ see:['G|Herring gull. Adult. Unusual eyewear.','V|A crow. They can tell faces apart, you know.','Interesting.','Hm. Noted.'],
@@ -128,16 +133,16 @@
       back:['Easy… easy…','Nope. Nope. Nope.','n|Stay right there, bird.','s|They’re getting bolder. I said so.'], jump:['b|Aah! It came right at me!','b|It’s attacking! It’s attacking!','b|Help!','s,o|Aah! It took it right out from under me!','s,w|Did it bite you? Did it bite you?'],
       shoo:['Get away! Go!','Shoo! Shoo! Somebody help!','s|Thief! There’s a thief!','s,o|He took it! Did you see? He took it!','Watch your food, everybody!'],
       flee:['I’m leaving. I’m leaving!','That’s it, I’m going inside.'], scold:['s,o|That was mine! I knew it!'], stare:['Don’t move. Maybe he won’t see us.'], none:['…'] },
-    7:{ see:['Ha! Look at that bird!','G|A gull with shades! Best day ever!','V|A crow in a scarf! I love it!','27|Now that’s a sight worth the train fare!','89|Totally radical bird!',
+    7:{ see:['Ha! Look at that bird!','G|A gull with shades! Best day ever!','V|A crow in a scarf! I love it!','27|Now that’s a sight worth the train fare!','87|Totally radical bird!',
           'nw|Okay, this town is weird. I love it.'],
       call:['C|{pal}! {pal}! Come look at this!','Everybody, come see!','Hey! Over here! You have to see this bird!','G|Over here! A gull in sunglasses!','V|Over here! The crow’s got a scarf!',
-          '27|Fellas! Come see this!','89|Dude, get over here!','nw|Guys guys guys, come here!'],
+          '27|Fellas! Come see this!','87|Dude, get over here!','nw|Guys guys guys, come here!'],
       clap:['Ha! Do it again!','b|Whoa! Again! Again!','s|Ha! Respect!','s,o|Ha! He got me! Fair enough!','s,w|Ha! Did you see that? Legend!','ag|You’re back! My favorite bird!'],
-      closer:['Can I pet him? I’m going to pet him.','Hi, buddy! Hi!'], toss:['Here, catch!','Let’s see if he catches it!'], film:['nw|I have to get this.','89|Get the camera!','27|Somebody get a picture!'],
+      closer:['Can I pet him? I’m going to pet him.','Hi, buddy! Hi!'], toss:['Here, catch!','Let’s see if he catches it!'], film:['nw|I have to get this.','87|Get the camera!','27|Somebody get a picture!'],
       jump:['b|Woo!'], shrug:['s|Ha! Easy come, easy go.'], none:['Ha!'] },
     8:{ see:['That bird’s got a lot of nerve.','G|Nice shades, tough guy.','V|Something about that crow. I don’t like it.','27|Look at that bird strut. Like he owns the place.'],
       chase:['Get outta here!','Hey! Beat it!','Not on my watch.','You want some? Come on!','s,o|Give that back!','s,o|Nobody takes from me. Nobody!','l|Still here? That’s it.',
-          'ag|You again? You never learn.','G|Come here, sunglasses!','V|Come here, scarf!','27|Scram, you mug!','89|Take a hike, bird!'],
+          'ag|You again? You never learn.','G|Come here, sunglasses!','V|Come here, scarf!','27|Scram, you mug!','87|Take a hike, bird!'],
       shoo:['Beat it.','Move it.'], scold:['s,w|Somebody ought to teach that bird a lesson.','Don’t look at me like that.'], stare:['Go ahead. Try it.','n|Don’t even think about it, pal.'],
       jump:['b|Hey!'], none:['Hmph.'] },
     9:{ see:['Mm. Nice day.','Huh. A bird.','Whatever makes him happy.'],
@@ -175,7 +180,7 @@
   // the giver, as the bird takes what they tossed; and the payer, when a Three has had the picture
   const GIFT=['Enjoy, little guy!','There you go!','e1|Just this once.','e2|There you go, sweetheart!','e2|Good boy!','e3|Pleasure doing business.','e4|At least someone’s happy.','e5|As expected.',
     'e6|Okay. Now go away.','e7|He caught it! Ha!','e8|Don’t get used to it.','e9|Enjoy.','k|He ate it! He ate it!'];
-  const PAY=['Perfect. You earned it. Here.','A professional! Here, take this.','27|Here’s something for your trouble, bird.','nw|That’s the shot. Here’s your fee.','89|Beautiful! Here, buy yourself something.'];
+  const PAY=['Perfect. You earned it. Here.','A professional! Here, take this.','27|Here’s something for your trouble, bird.','nw|That’s the shot. Here’s your fee.','87|Beautiful! Here, buy yourself something.'];
   // the chaser, when the bird stayed on the ground too long
   const CAUGHT=['Ha! Gotcha!','That’s mine now.','e8|Who’s the boss? Huh?','e8|And stay out!','e1|That will teach you.','e6|I did it! I actually did it!'];
   const CAUGHT_NONE=['Nothing on you? Get lost.','Empty-handed. Figures.'];
@@ -183,25 +188,25 @@
   // their nature as if they had caught every word (r, for 'read', in what each nature tends to do, below)
   const BACK={
     1:{ scold:['Are those birds squawking at me? The nerve.','Excuse me. I heard that. Well, I heard something.','Don’t you take that tone with me, bird.',
-          '27|I will not be squawked at on a public boardwalk.','nw|Is that bird judging me? Unbelievable.','89|Somebody ought to fine those birds for noise.'],
+          '27|I will not be squawked at on a public boardwalk.','nw|Is that bird judging me? Unbelievable.','87|Somebody ought to fine those birds for noise.'],
         shoo:['Go on. Gossip somewhere else.','Shoo! Go talk about somebody else.'], stare:['I know what you’re saying. I don’t care for it.'] },
     2:{ toss:['Aww, were you calling me? Here you go, honey.','You were talking about me, weren’t you? Here, have some {food}.','Is that a hello? Here, sweetheart.',
-          '89|Aw, he’s talking to me! Here, babe.','nw|Okay, okay, I hear you. Here.'],
+          '87|Aw, he’s talking to me! Here, babe.','nw|Okay, okay, I hear you. Here.'],
         closer:['Are you talking to me? Aren’t you sweet!','Hi! Yes, you! I hear you!','You two have a lot to say, don’t you?'], clap:['Oh, they’re chatty today!'] },
     3:{ film:['Even the birds know who I am.','Talking about me? Good. Hold still, I’ll get you in the shot.','nw|They noticed me. Okay, film this.',
-          '89|See? Even the birds know a winner.','27|Ha! Fame at last. Hold still for the picture.'],
+          '87|See? Even the birds know a winner.','27|Ha! Fame at last. Hold still for the picture.'],
         clap:['That’s right. Talk me up.'], closer:['Go on, tell me more.'], stare:['Was that about me? It was about me.'] },
     4:{ stare:['Even the birds are talking about me.','They see it too. I knew it.','Go on. Say it. Everybody else does.','Nobody understands me. Not even the gulls.',
-          '89|Even the birds can tell.'], back:['Please. Not today.'], closer:['You understand, don’t you? You two understand.'] },
+          '87|Even the birds can tell.'], back:['Please. Not today.'], closer:['You understand, don’t you? You two understand.'] },
     5:{ stare:['Interesting. They call out at particular people.','That was aimed at me. Curious.','Fascinating. I’m being discussed.','Hm. Noted.',
           'nw|There’s a study on this, you know. Birds that know faces.'], back:['I’d rather not be discussed.'], none:['…'] },
     6:{ back:['Why are they squawking at me? What do they know?','Is something on me? Is there something on me?','They’re talking about me. I knew it.'],
         jump:['Aah! They’re plotting something!','What? What did I do?'], guard:['Not my lunch! I heard you!','They’re planning it. They’re planning it right now.'],
         shoo:['Go away! Go gossip somewhere else!'] },
     7:{ clap:['Ha! Are they talking about me? Say it again!','Ha! I love these birds!','Hey! What are you two saying?'],
-        call:['Guys! The birds are talking about me!','C|{pal}! The birds are talking about me!','nw|Guys, the birds are roasting me!','89|Dude! The birds are talking to me!',
+        call:['Guys! The birds are talking about me!','C|{pal}! The birds are talking about me!','nw|Guys, the birds are roasting me!','87|Dude! The birds are talking to me!',
           '27|Fellas! The birds have taken a shine to me!'], closer:['Hey, buddy! Was that for me?'] },
-    8:{ chase:['You squawking at me? Huh?','What’d you say? Say it again!','Talking about me? Come here!','27|Say that to my face, bird!','89|You got a problem, bird?',
+    8:{ chase:['You squawking at me? Huh?','What’d you say? Say it again!','Talking about me? Come here!','27|Say that to my face, bird!','87|You got a problem, bird?',
           'nw|Oh, you want to talk? Let’s talk.'], scold:['Watch your mouth, bird.','I heard that.'], stare:['Keep talking. See what happens.'] },
     9:{ none:['Mm?','Huh. Chatty birds.','…'], shrug:['Talk all you like.','Whatever you say, birds.','They’re probably right.'], stare:['Hi, birds.'] } };
   // how likely each nature is to answer at all (the outgoing more, the inward less)
@@ -212,7 +217,7 @@
   const mindPrep=prep, prepAll=o=>{ for(const k in o) o[k]=prep(o[k]); return o; };
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
   for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); for(const e in BACK) prepAll(BACK[e]);
-  const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','89|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
+  const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','87|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
   const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE);
 
   // ---------- CHOOSING: what fits the moment, the person and the year ----------
@@ -261,8 +266,8 @@
   function lineOk(tg, c){ let st=0, stOk=false, er=0, erOk=false, en=0;
     for(const t of tg){
       if(t==='n'||t==='b'||t==='l'||t==='s'){ st=1; if(t===c.stim) stOk=true; }
-      else if(t==='27'||t==='29'||t==='89'||t==='nw'||t==='md'){ er=1; if(t===c.era || (t==='27' && c.era==='29') || (t==='md' && (c.era==='89' || c.era==='nw'))) erOk=true; }
-      else if(t==='su'){ if(c.era==='29' || c.era==='nw') return 0; }
+      else if(t==='27'||t==='29'||t==='bm'||t==='32'||t==='87'||t==='nw'||t==='md'){ er=1; if(t===c.era || (t==='27' && (c.era==='29' || c.era==='bm' || c.era==='32')) || (t==='md' && (c.era==='87' || c.era==='nw'))) erOk=true; }
+      else if(t==='su'){ if(OFFS()) return 0; }
       else if(t.length===1 && 'EISNTFJP'.indexOf(t)>=0){ if(c.lt.indexOf(t)<0) return 0; }
       else if(t==='G'){ if(!c.gull) return 0; } else if(t==='V'){ if(c.gull) return 0; }
       else if(t==='C'){ if(!c.pal) return 0; } else if(t==='ag'){ if(!c.ag) return 0; }
@@ -349,9 +354,9 @@
   // a snack tossed: it flies from the hand and lands between them and the bird, for the bird to take
   function mindDrop(q, k, why){ pplPos(q,_ms); return foodDrop(k, _ms.x, _ms.y, _ms.z, 40*q.sc, q, why); }
   function foodDrop(k, hx, hy, hz, up, q, why){ const F=W.finds, B=me(); if(!F || !k || !F.proto[k.id]) return false; let dx=hx-B.r.x, dz=hz-B.r.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
-    const k0=groundKind(hx,hz); let p=null;
-    for(const s of [30, 26, l*0.55, l-8]){ if(s<4 || s>l-4) continue; const x=B.r.x+dx*s, z=B.r.z+dz*s, g=groundAt(x,z); if(groundKind(x,z)===k0 && Math.abs(g-hy)<8){ p=[x,g,z]; break; } }
-    if(!p){ const x=hx-dx*8, z=hz-dz*8, g=groundAt(x,z); if(groundKind(x,z)!==k0 || Math.abs(g-hy)>=8) return false; p=[x,g,z]; }
+    const kindAt=(a,b)=>kindFor(a,b,hy), k0=kindAt(hx,hz); let p=null;
+    for(const s of [30, 26, l*0.55, l-8]){ if(s<4 || s>l-4) continue; const x=B.r.x+dx*s, z=B.r.z+dz*s, g=groundFor(x,z,hy); if(kindAt(x,z)===k0 && Math.abs(g-hy)<8){ p=[x,g,z]; break; } }
+    if(!p){ const x=hx-dx*8, z=hz-dz*8, g=groundFor(x,z,hy); if(kindAt(x,z)!==k0 || Math.abs(g-hy)>=8) return false; p=[x,g,z]; }
     // (one of the finds lying about is used: one already taken, or else the farthest from the bird)
     let it=null, far=-1; for(const o of F.list){ if(o.once || o.onTake || o.quiet || o.fly) continue; if(o.gone){ it=o; break; } const d=Math.hypot(o.x-B.r.x,o.z-B.r.z); if(d>far){ far=d; it=o; } }
     if(!it) return false;

@@ -12,7 +12,7 @@
   // Nothing new is drawn but the umbrella. Nobody is moved while you are looking unless they walk there: on the boards
   // people come and go only out of sight. The words are written by hand (g_town_lines.js); nothing is generated in play.
   const TOWN={ era:null, rec:null, sand:[], boards:[], t:0, t2:0, wetT:0, dryT:999, hour:null, snap:true, sayT:0, umbT:0, stat:{left:0, back:0, hid:0, shown:0, umb:0} };
-  const UMB_SHARE={'1927':0.34, '1929':0.6, '1989':0.36, 'now':0.3};
+  const UMB_SHARE={'1927':0.34, '1929':0.45, '1932':0.3, '1987':0.36, 'now':0.3};
   const _tp={};
   // one number for a whole company, so those who are together come and go together
   const townU=(r,k)=>mh(r.grp && r.grp.m ? r.grp.m[0] : r, k);
@@ -28,9 +28,9 @@
     if(r.sA){ const A=r.sA.getAttribute('aMove'); A.array[r.si*4+3]=p; A.needsUpdate=true; } }
   function townShade(r, on){ if(r.sA){ const A=r.sA.getAttribute('aSk'); A.array[r.si*4+3]=on ? r.sc : 0; A.needsUpdate=true; } }
   // ---- off the sand, and back ----
-  function townLeave(r, run, snap){ const o=r.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0;
+  function townLeave(r, run, snap){ const now=W.t, {dl,st}=actBegin(r);
     r.pose0=r.pose; if(r.pose!==1) townPose(r, 1);
-    r.act={id:15, t0:now, t1:now, dl, ax:0, az:0, sp:0, free:1e9, town:true}; pplPos(r,_tp);   // (where they stand, before they set off)
+    r.act={id:15, t0:now, t1:now, dl, st, tr:0, ax:0, az:0, sp:0, free:1e9, town:true}; pplPos(r,_tp);   // (where they stand, before they set off)
     const u=mh(r,43), ax=_tp.x+(u-0.5)*60, az=MAP.BW_Z1+14+14*mh(r,44), d=Math.hypot(ax-_tp.x, az-_tp.z), sp=run ? 29+9*u : 16+7*u;
     r.act.ax=ax; r.act.az=az; r.act.sp=sp; r.act.t1=1e9; if(snap) r.act.t0=now-d/sp-5;
     mindPut(r); if(r.grp) sceneHeld(r);
@@ -50,16 +50,16 @@
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
       const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
       const out=night || rough || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
-      if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; if(!snap && !wet && !storm && walkBeach(r,true)){ if(Math.random()<0.4) townWord(r, scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); continue; } townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
+      if(r.pl===0 && out){ if(r.act && now<actHome(r.act)+0.4 && !snap) continue; if(!snap && !wet && !storm && walkBeach(r,true)){ if(Math.random()<0.4) townWord(r, scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); continue; } townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
       else if(r.pl===2 && !out){ if(!snap && walkBeach(r,false)) continue; townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
   const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
-  function townShare(where, dry){ const h=W.hour, late=TODAY() ? 0.2 : Y89() ? 0.42 : Y29() ? 0.16 : 0.26;
+  function townShare(where, dry){ const h=W.hour, late=TODAY() ? 0.2 : Y87() ? 0.42 : Y29() && FALL() ? 0.16 : 0.26;
     let p=h>=7.5 && h<22 ? 1 : h>=22 ? lerp(1, 0.5, (h-22)/2) : h<1 ? lerp(0.5, late, h) : h<5 ? late : lerp(late, 1, (h-5)/2.5);
     if(where==='guard') return h>=(TODAY() ? 10 : 9) && h<18 && WX.rain<0.22 && WX.kind!=='storm' ? 1 : 0;   // (today the patrol guards from ten to six: the city's own notice)
     if(where==='bench' && (h>=23 || h<6)) p*=0.5;
-    if(Y89() && (h>=19.6 || h<7.5)) p*=0.78;   // (1989: the bus people came for the day and most went home at sundown)
+    if(Y87() && (h>=19.6 || h<7.5)) p*=0.78;   // (1987: the bus people came for the day and most went home at sundown)
     const r=sm(0.15, 0.4, WX.rain); if(r>0 && dry!==true) p*=lerp(1, TOWN_WET[where]!=null ? TOWN_WET[where] : 0.5, r)*(WX.kind==='storm' ? 0.7 : 1)*(dry===false ? lerp(1, 0.75, r) : 1);
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
@@ -68,7 +68,7 @@
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)
-  function townUnseen(q){ if(q.act && W.t<q.act.t1+1){ return; } const e=camera.matrixWorld.elements; if(Math.hypot(q.x-e[12], q.z-e[14])<(q.L||0)+420) return;
+  function townUnseen(q){ if(q.act && W.t<actHome(q.act)+0.4){ return; } const e=camera.matrixWorld.elements; if(Math.hypot(q.x-e[12], q.z-e[14])<(q.L||0)+420) return;
     q.tw=false; q.away=!q.away; townShade(q, !q.away); TOWN.stat[q.away ? 'hid' : 'shown']++; }
   // ---- each frame ----
   function townTick(dt){ const T=TOWN;
@@ -102,7 +102,7 @@
   // runs along the boards at its own pace (a bird can fly ahead of it), comes out straight near where it began and
   // bent far from it, and is set right from behind. Today it is in every pocket at once, and no two tellings agree.
   const NEWS={ era:null, folk:[], cells:[], boys:[], live:[], by:{}, due:[], d:null, t:0, x0:0, wet:false, said:[], stat:{told:0, fixed:0, said:0, bent:0, scenes:0} };
-  const NEWS_CELL=220, NEWS_T={'27':3.4, '29':2.2, '89':3.0, nw:4.6};   // (seconds between one person's tellings: fastest in the panic of 1929)
+  const NEWS_CELL=220, NEWS_T={'27':3.4, '29':2.2, bm:3.0, '32':3.6, '87':3.0, nw:4.6};   // (seconds between one person's tellings: fastest in the panic of 1929)
   const newsD=h=>(h+19)%24;   // (the hour counted from five in the morning, when a day's news begins again)
   const newsAble=r=>!r.away && !r.pl, newsTier=s=>s>=0.7 ? 0 : s>=0.42 ? 1 : 2;
   const newsRnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -138,7 +138,7 @@
     for(const I of N.due){ if(I.out || I.d>d || (I.wet && !N.wet)) continue;
       I.out=true; const age=catchUp ? Math.min(600, (d-I.d)*38) : 0; I.t0=W.t-age; N.live.push(I); N.by[I.id]=I; newsSeed(I);
       for(let k=0, n=Math.min(200, age/1.5); k<n; k++) newsStep(I, 1.5); } }   // (in long strides, so that moving the clock costs little)
-  // The days of the game were real days (g_almanac.js), and so the news has its dates: the arrests of the 27th of July 1989 are
+  // The days of the game were real days (g_almanac.js), and so the news has its dates: the arrests of the 27th of July 1987 are
   // news on that day and no other, and the song at the top of the lists changes when it changed. What has no date goes round:
   // some of it each day, never all of it, so that no two days have the same talk. (Before five it is still yesterday's news.)
   const newsDate=()=>{ if(typeof CAL==='undefined' || !CAL.day) return null; const A=ALMANAC[CAL.era]; return W.hour<5 && CAL.i>0 ? A.days[CAL.i-1][0] : CAL.day[0]; };

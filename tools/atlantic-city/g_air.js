@@ -196,7 +196,7 @@ function airSlots(ctx,dest,t,level,pan){
 }
 
 // ---- the later motors, by year (looped like airMotor) ----
-// 1989: an eight-cylinder rolling at a walking pace, about 38 firings a second
+// 1987: an eight-cylinder rolling at a walking pace, about 38 firings a second
 // grouped unevenly in pairs, so it burbles and lopes, low and round. Today: hardly
 // a motor at all: tyres hissing on the road, a faint electric whine over them.
 function airMotorOf(sr,kind,seed){
@@ -286,7 +286,7 @@ function airThump(ctx,dest,t,level,pan){
 function airTramChime(ctx,dest,t,level,pan,now){
  const g=ctx.createGain(); g.gain.value=level;
  if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan||0; g.connect(p); p.connect(dest); } else g.connect(dest);
- const notes=now ? [[0,880],[.22,1175]] : [[0,660],[.3,660]];   // (today a chime; in 1989 the motor tram's horn-like beep, twice)
+ const notes=now ? [[0,880],[.22,1175]] : [[0,660],[.3,660]];   // (today a chime; in 1987 the motor tram's horn-like beep, twice)
  for(const [at,hz] of notes){ const o=ctx.createOscillator(), e=ctx.createGain(); o.type=now?'sine':'square'; o.frequency.value=hz;
   e.gain.setValueAtTime(0,t+at); e.gain.linearRampToValueAtTime(now?1:.35,t+at+.01); e.gain.setTargetAtTime(0,t+at+(now?.06:.16),now?.12:.03); o.connect(e); e.connect(g); o.start(t+at); o.stop(t+at+.7); }
 }
@@ -316,7 +316,7 @@ const acAir=(()=>{
       const hiss=(kind,hz,q)=>{ const s=actx.createBufferSource(); s.buffer=A.noise; s.loop=true; const f=actx.createBiquadFilter(); f.type=kind; f.frequency.value=hz; f.Q.value=q; const g=gain(0); chain(s,f,g,A.bus); s.start(0,Math.random()*1.5); return {s,f,g}; };
       A.wind=hiss('bandpass',380,.8); A.rain=hiss('highpass',3200,.5); A.pat=hiss('bandpass',900,.4);
       A.motor={};
-      // (the motors of each year: a 1920s four putting along, the 1989 eight's burble, today's tyres and whine; the 1989 motor tram the later hum)
+      // (the motors of each year: a 1920s four putting along, the 1987 eight's burble, today's tyres and whine; the 1987 motor tram the later hum)
       for(const [k,sd] of [['old',11],['new',12],['v8',13],['ev',14]]){ const x=airMotorOf(24000,k,sd), b=actx.createBuffer(1,x.length,24000); b.copyToChannel(x,0); A.motor[k]=b; }
       SURF.brk=0; A.gullT=2; A.stepT=0; A.chairT=0; A.hornT=R1(6,16); A.slotT=3; A.roadT=0;
     }catch(e){ console.warn('acw air',e); A=null; }
@@ -342,7 +342,7 @@ const acAir=(()=>{
   let words=null;
   function yearWords(){
     const set=new Set(), walk=o=>{ if(typeof o==='string') set.add(o); else if(o && typeof o==='object') for(const v of Object.values(o)) walk(v); };
-    walk(W.era==='now'?LINES_NOW:W.era==='1989'?LINES_89:W.era==='1929'?[LINES_29,LINES]:LINES);
+    walk(W.era==='now'?LINES_NOW:W.era==='1987'?LINES_87:W.era==='1929'?[LINES_29,LINES_29F,LINES_BM]:W.era==='1932'?[LINES_32,LINES]:LINES);
     return set;
   }
   // Who is around: a few dozen people a frame, a full round every half second or so.
@@ -424,7 +424,7 @@ const acAir=(()=>{
     const actor=acCasting.actor(q,mi), bank=acCasting.voices[actor.preset][0], have=pool.get(bank);
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
-    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),null);
+    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),null);
     const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
@@ -442,7 +442,7 @@ const acAir=(()=>{
     const actor=acCasting.actor(q,mi), bank=acCasting.voices[actor.preset][0];
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
-    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,Y29()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
+    const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
     const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -454,7 +454,7 @@ const acAir=(()=>{
   }
   // what is heard on the roads and the boards: [distance, the thing, its kind, x, height, z]
   function vehicles(r){
-    const list=[], car=old ? 'old' : Y89() ? 'v8' : 'ev';
+    const list=[], car=old ? 'old' : Y87() ? 'v8' : 'ev';
     for(const set of [W.cars,W.jitneys,W.trolleys]) if(set) for(const c of set){
       if(c.px==null) continue;
       const d=Math.hypot(c.px-r.x,MAP.TOWN_Y+10-r.y,c.pz-r.z); if(d<900) list.push([d,c,set===W.trolleys?'trolley':car,c.px,MAP.TOWN_Y+10,c.pz]);
@@ -530,7 +530,7 @@ const acAir=(()=>{
         let en=A.engines[i];
         if(!en){ en=A.engines[i]={lp:low(600),g:gain(0),pan:panner(),kind:null,c:null}; chain(en.lp,en.g,en.pan,A.bus); }
         const hit=near[i], kind=hit ? hit[2] : en.kind;
-        // (the trolley in the old years is the motor of a car slowed down; the tram on the boards in 1989 a later motor, today the tyres and whine)
+        // (the trolley in the old years is the motor of a car slowed down; the tram on the boards in 1987 a later motor, today the tyres and whine)
         const buf=kind==='trolley' ? 'new' : kind==='tram' ? (TODAY() ? 'ev' : 'new') : kind;
         if(hit && kind!==en.kind){ try{ en.src?.stop(); }catch(_){} en.src=actx.createBufferSource(); en.src.buffer=A.motor[buf]; en.src.loop=true; en.src.connect(en.lp); en.src.start(); en.kind=kind; }
         if(!hit || !en.src){ en.g.gain.setTargetAtTime(0,t,.15); en.c=null; continue; }

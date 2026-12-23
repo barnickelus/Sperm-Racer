@@ -120,7 +120,7 @@
     q.x=r.x+vx/l*700; q.y=r.y+B.vy/l*700-5; q.z=r.z+vz/l*700-260; }
   function airFx(dt){ heatTick(dt); diveTick(dt); }
   // the frame drawn through the kit, which finds the warp's throat from the racer "you drive"
-  function airDraw(){ const rc0=racers; if(LUX.wp>0.001) racers=DIVE.r; try{ luxRender(); } finally{ racers=rc0; } }
+  function airDraw(){ luxGuard(); const rc0=racers; if(LUX.wp>0.001) racers=DIVE.r; try{ luxRender(); } finally{ racers=rc0; } }
   // the rain: streaks in a box that is always round the camera (those that leave one side come in at the other). Each is a
   // sliver two triangles wide, widened on the screen so that it is as thin on a phone as on a desk.
   const WX_BOX=[1300, 800, 1300];

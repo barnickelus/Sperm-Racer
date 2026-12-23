@@ -72,7 +72,7 @@
       `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
-  function winMesh(parts, o){ o=o||{}; const g=mergeW(parts);
+  function winMesh(parts, o){ o=o||{}; const g=mergeW(parts); hfDrawn(g);
     const m=new T.Mesh(g, mat(Object.assign({vc:true}, winNow()))); m.name=o.name||'acw-bld';
     m.add(new T.Mesh(hanaHullGeo(g), inkMat({inkW:o.inkW||1.2, ink:0.0022, inkMax:6}))); add(m); return m; }
   // the parts: boxes, drums, domes, onions, mansards, pyramids (dimensions in world units, base at y)
@@ -80,13 +80,13 @@
   //  pole: a bird can still stand on it, but the buildings' shade leaves it out. The map's squares are 10 units, so a post 3 wide
   //  was shading as a block 10 wide, a broad stepped band across the ground and up the wall next to it: g_sun.js)
   const P_={
-    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1); },
-    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1); },
-    dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1); },
+    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1, Math.abs(x1-x0)>=8 && Math.abs(z1-z0)>=8); },
+    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1,r>=6); },
+    dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1,true); },
     onion:(L,x,y,z,r,h,c)=>{ const p=[]; for(let i=0;i<=18;i++){ const t=i/18, rr=Math.sin(Math.PI*Math.min(1,t*1.16))*(1-0.5*t)+0.03*(1-t); p.push(new T.Vector2(Math.max(0.002,rr)*r*1.25, t*h)); }
-      L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1); },
-    pyr:(L,x,y,z,w,d,h,c,top)=>{ const g=new T.CylinderGeometry((top||0)*0.7071,0.7071,1,4,1); g.rotateY(Math.PI/4); L.push({g, m:bwM(x,y+h/2,z,w,h,d), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.5,1); },
-    gable:(L,x,y,z,w,d,h,c,ry)=>{ L.push({g:bwGeo('gable'), m:bwM(x,y,z,w,h,d,0,ry||0,0), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.6,1); },
+      L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1,true); },
+    pyr:(L,x,y,z,w,d,h,c,top)=>{ const g=new T.CylinderGeometry((top||0)*0.7071,0.7071,1,4,1); g.rotateY(Math.PI/4); L.push({g, m:bwM(x,y+h/2,z,w,h,d), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.5,1,true); },
+    gable:(L,x,y,z,w,d,h,c,ry)=>{ L.push({g:bwGeo('gable'), m:bwM(x,y,z,w,h,d,0,ry||0,0), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.6,1,true); },
     sph:(L,x,y,z,r,c)=>L.push({g:new T.SphereGeometry(r,10,8), m:bwM(x,y,z,1), c}),
     spire:(L,x,y,z,r,h,c)=>L.push({g:new T.ConeGeometry(r,h,10), m:bwM(x,y+h/2,z,1), c}) };
   // a storey count to a height over the town's ground
@@ -168,13 +168,13 @@
   // a blade sign: a board standing out from a corner building over the sidewalk, its word reading down (BRD-014: blade signs on
   // the corner towers of the 1926 Boardwalk fronts; the town's corners had them as well). Its words are its trade, by year
   const BLADE_WORDS={ old:['HOTEL','ROOMS','DRUGS','LUNCH','BILLIARDS','CAFE','DANCING','BARBER','TAILOR','BAKERY','GARAGE','SHOES','JEWELER','FURS'],
-    y89:['LIQUORS','HOTEL','MOTEL','DELI','PIZZA','BAR','CHECKS CASHED','DINER','SHOES','BAKERY'],
+    y87:['LIQUORS','HOTEL','MOTEL','DELI','PIZZA','BAR','CHECKS CASHED','DINER','SHOES','BAKERY'],
     now:['PIZZA','NAILS','LIQUORS','HOTEL','TATTOO','PHONES','DELI','BAR','LAUNDROMAT','CHECKS CASHED'] };
   const BLADE_COLS=[{bg:'#141016',fg:'#f0c050',font:'Anton'},{bg:'#a3301f',fg:'#f6eee0',font:'Anton'},{bg:'#f3e3c0',fg:'#2c3a6b',font:'Anton'},{bg:'#1d5f63',fg:'#f6eee0',font:'Anton'}];
   function bladeSign(x, w, x0, x1, zf, face, top){
     const Y=MAP.TOWN_Y, h=Math.abs(Math.sin(x*0.0371+zf*0.0213+5.1)*43758.5453)%1, corner=x<=x0+1 || x+w>=x1-1, len=Math.min(110, top-Y-120);
     if(len<60 || h>(corner?0.7:0.12)) return;
-    const L=NOW() ? (Y89()?BLADE_WORDS.y89:BLADE_WORDS.now) : BLADE_WORDS.old, wi=Math.floor((Math.abs(Math.sin(x*0.0517+zf*0.031)*43758.5453)%1)*L.length), word=L[wi];
+    const L=NOW() ? (Y87()?BLADE_WORDS.y87:BLADE_WORDS.now) : BLADE_WORDS.old, wi=Math.floor((Math.abs(Math.sin(x*0.0517+zf*0.031)*43758.5453)%1)*L.length), word=L[wi];
     const bx=(x+w>=x1-1 && !(x<=x0+1)) ? x+w-12 : x+12, bz=zf+face*14, yc=Y+122+len/2, slot=signSlot(word, BLADE_COLS[wi%BLADE_COLS.length]);
     for(const s of [-1,1]) SIGN_ROWS.push({x:bx+s*0.7, y:yc, z:bz, w:18, h:len, ry:s*Math.PI/2, slot, bulbs:NOW()?0:1, vert:1});
     W.signFrames.push({x:bx, y:yc+len/2+1, z:zf+face*15, s:2, sy:2, sz:30, c:0x3a3440}, {x:bx, y:yc-len/2-3, z:zf+face*15, s:2, sy:2, sz:30, c:0x3a3440});
@@ -232,15 +232,17 @@
     // (today: the old brick between concrete and stucco, flat roofs with their machinery, garages, signs in the bright colours)
     const BR=now?[0xb5634a,0x9a5a4a,0xd8d4cc,0xc8c4bc,0xe8e4dc,0xa8b0b8]:[0xb5634a,0xa85a48,0xc07a5a,0x9a5a4a], ST_=now?[0xe8e0d0,0xf0ece4,0xd8d0c0,0xc0c4c8]:[0xe6c79a,0xf0dcc0,0xe8d0a8,0xd8c0a0],
       PA=now?[0xf0c8b8,0xb8e0d0,0xd0c8e8,0xa8c8e0,0xf8e0a0,0xf6f4ee,0xe8a8b8]:[0xf0b8a8,0xb8dcc4,0xc0b0d8,0x9eb0c8,0xf2d88a,0xe8a890];
-    const SHOPS_M=Y89() ? SHOPS_89 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
+    const SHOPS_M=Y87() ? SHOPS_87 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
     const shopCols=now?SHOPS_M.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
     let si=0, si2=0;
     // (lots: the row may have empty lots in it, later on. A building that is gone is still laid out, dice and all, and only left
     //  undrawn, so every other one stands where it stood; on the boards a shop stands empty instead, FOR LEASE behind a gate)
-    const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y89()?0.09:0); };
+    // (2027: at the end of Ohio Avenue, beside the shut hotel, the shop on the corner has been pulled down: that is the way Ray takes them to his door)
+    const RAY_LANE=[-1700,-1612];
+    const empties=[], gates=[], vacant=(x,z)=>{ const h=Math.abs(Math.sin(x*0.01731+z*0.02417+0.5)*43758.5453)%1; return h<(TODAY()?0.24:Y87()?0.09:0); };
     const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops,lots)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
-        const c=PICK(pal), win=shops ? 3 : 1, hall=hallHides(x+w/2, zc) || brightHides(x+w/2, zc, x, x+w, zc-d/2, zc+d/2), gone=(!!lots && vacant(x+w/2, zc)) || hall, put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1); };
+        const c=PICK(pal), win=shops ? 3 : 1, way=TODAY() && x<RAY_LANE[1] && x+w>RAY_LANE[0] && zc>-160, hall=way || hallHides(x+w/2, zc) || brightHides(x+w/2, zc, x, x+w, zc-d/2, zc+d/2), gone=(!!lots && vacant(x+w/2, zc)) || hall, put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1,true); };
         put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
         if(roofs && rnd()<(now?0.2:0.55)){ put(gables, {x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top+30); }
         else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
@@ -250,9 +252,9 @@
           const aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:pk([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
           const ti=(P2 ? si2++ : si++)%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=pk(shopCols); if(front && !hall) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
-          const shut=TODAY() && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
+          const shut=TODAY() && !way && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
           // (and one in five of the rest is shut until the spring, its gate down and its own name still over it; so are a good many in the town)
-          const rest=TODAY() && !own && !kit && !pawn && !shut && wornH(x*1.3+zf,front?41:42)<(front?0.2:0.3), down=shut || rest;
+          const rest=TODAY() && !way && !own && !kit && !pawn && !shut && wornH(x*1.3+zf,front?41:42)<(front?0.2:0.3), down=shut || rest;
           if(front && down) (W.shutAt=W.shutAt||[]).push([x+w/2, w, zf, face, top, rest?1:0]); else if(down && !gone) (W.shutTown=W.shutTown||[]).push([x+w/2, w, zf, face, top]);
           if(!down) put(awn, aw); else if(shut || !gone) gates.push({x:x+w/2, y:Y, z:zf+face*1.2, s:w-26, sy:64, sz:2, f:face, c:PICK_H([0xa8acb0,0x9a9ea4,0xb8bcc0,0xc89a68],x)});
           const bl=((P2 ? hx<0.5 : rnd()<0.5) && !now)?1:0;
@@ -288,13 +290,16 @@
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, winNow(), {attr:{aWin:v=>v.win}, inkW:1.1}));
     batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
+    // (the slabs, the slopes, and what stands on the roofs are what a bird stands on)
     batch(bwGeo('cyl'), tanks, {key:'tank', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract(vSW.y/9.0+0.5)-0.5)*9.0,0.5)*0.5); }`});
-    batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a})), {key:'tanktop'});
+    const tanktops=tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a}));
+    batch(new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0), tanktops, {key:'tanktop'});
+    hfDrawn([[bwGeo('box'),flats],[bwGeo('gable'),gables],[bwGeo('cyl'),tanks],[new T.ConeGeometry(0.62,0.4,10).translate(0,0.2,0),tanktops],[bwGeo('boxc'),chims],[bwGeo('box'),hvac]], true);
     batch(bwGeo('box'), tanks.flatMap(t=>[-1,1].flatMap(a=>[-1,1].map(b=>({x:t.x+a*t.s*0.32, y:t.y-22, z:t.z+b*t.s*0.32, s:2.4, sy:22, c:0x3a3440})))), {key:'pile'});
     batch(bwGeo('boxc'), chims, {key:'chim'}); batch(bwGeo('box'), hvac, {key:'hvac'});
     if(TODAY()) wornTown(gates, awn);
     if(empties.length || gates.length) emptyLots(empties, gates, Y);
-    W.awns=awn.map(a=>({x0:a.x-a.s/2, x1:a.x+a.s/2, z:a.z, f:a.ry ? -1 : 1, y:a.y+a.sy/2, d:a.sz*Math.cos(a.rx), k:Math.tan(a.rx)}));   // (what a bird who has hit the wall comes down on: g_slap.js)
+    W.awns=awn.map(a=>({x0:a.x-a.s/2, x1:a.x+a.s/2, z:a.z, f:a.ry ? -1 : 1, y:a.y+a.sy/2, d:a.sz*Math.cos(a.rx), k:Math.tan(a.rx)})); W.awns.forEach(hfAwning);   // (what a bird who has hit the wall comes down on: g_slap.js)
     batch(new T.BoxGeometry(1,1,1).translate(0,0,0.5), awn, {key:TODAY() ? 'awning27' : 'awning', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(0.5,fract((vSW.x+vSW.z)/16.0))); }`+(TODAY() ? WORN_AWN() : '')});
     W.stats.buildings=bodies.length;
   }

@@ -2,7 +2,7 @@
 // A telling, a reply, a word at the water's edge: each is recorded by a man and a woman of one of the three banks of voices, the
 // banks in turn, so that of any three lines each person has one in their own voice. The answer in a talk of two, and what is
 // said to a bird that is known again, may fall to anyone and is recorded in every bank. With them go the passing remarks of 1929,
-// 1989 and today (LINES_29, LINES_89 and LINES_NOW) and the words that point somewhere (peopleHint). Sung lines are only read (nobody here
+// 1987 and today (LINES_29, LINES_87 and LINES_NOW) and the words that point somewhere (peopleHint). Sung lines are only read (nobody here
 // can sing), and so is what a child says; the boy who sells the papers has a voice of his own.
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -14,7 +14,7 @@ const src=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 export function pools(file,name){ const s=src(file), a=s.indexOf('const '+name+'={'), b=s.indexOf(' };\n',a); if(a<0||b<0) throw Error(name+' was not found in '+file); return vm.runInNewContext('('+s.slice(a+7+name.length,b+2)+')'); }
 export function inside(file,name){ const s=src(file), a=s.indexOf('function '+name+'('), b=s.indexOf('return L',a); if(a<0||b<0) throw Error(name+' was not found in '+file);
   return [...s.slice(a,b).matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m=>m[1]).filter(t=>/ .* /.test(t)); }
-export const LINES=[['g4c_29.js','LINES_29'],['g4b_89.js','LINES_89'],['g4_now.js','LINES_NOW']], HINTS=[['g4c_29.js','hints29'],['g4b_89.js','hints89'],['g7_tales.js','peopleHint']];
+export const LINES=[['g4c_29.js','LINES_29'],['g4b_87.js','LINES_87'],['g4_now.js','LINES_NOW']], HINTS=[['g4c_29.js','hints29'],['g4b_87.js','hints87'],['g7_tales.js','peopleHint']];
 export const fill=(s,src,gull)=>s.replace(/^\*/,'').replace('{src}',src||'').replace(/\{bird\}/g,gull?'gull':'crow').replace('{acc}',gull?'sunglasses':'a scarf').replace('{big}',gull?'great white':'great black');
 export function townLines(){
   const T=tables(), out=new Map(), add=(banks,text,how)=>{ if(text.charAt(0)==='♪') return; for(const bank of banks) out.set(bank+'|'+text,{bank,text,how}); };

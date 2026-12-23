@@ -6,7 +6,7 @@
   // own inventions and are never true; HISTORY.md lists which is which. {src} is who the teller had it from.
   //   at: the hour it breaks.   src: how it enters the town.
   //     boys: the newsboys' papers (1929)      paper: the morning paper, a few readers everywhere
-  //     radio: a loud-speaker here and there    tv: a set in every bar and lobby (1989)
+  //     radio: a loud-speaker here and there    tv: a set in every bar and lobby (1987)
   //     phone: every telephone at once (today)  word: one place on the boards, by mouth from there (x: where)
   //   on: the day it was news, or the first and the last such day ('07-18 07-31'); without it, any day.
   //   wet: only on a day of rain or storm.   A telling that begins with * is said only by one who saw it.
@@ -320,7 +320,7 @@
         ['They say it went up today.', 'Somebody’s buying again, I’m told.', 'Somebody said yesterday was the bottom. Now he says it.'],
         ['I heard one bird bought the whole lot yesterday.', 'They say it’ll be back at three eighty by Sunday.', 'A man told me he knew it all along. He’s borrowing a dollar.'] ],
         re:['I sold at the bottom. I have a gift.', 'One good day. I’ve met one of those before.', 'I’m not cheering. I’m only standing up.'] } ],
-    '89':[
+    '87':[
       { id:'buses', at:9.2, src:'word', x:1400, rec:'FUN-056', say:[
         ['Thirteen hundred buses a day. A day! I counted about nine hundred on my corner.', 'Thirty-three million people a year come here. The buses never stop.', 'There’s maybe thirty-five thousand of us live here. And thirteen hundred buses.'],
         ['They say there’s more buses than parking spaces.', 'It’s the most visited place in the country, I heard.', 'Somebody said they’re moving the buses off Pacific.'],
@@ -518,9 +518,9 @@
         ['I heard it’s a hot tub.', 'They say the casino left it running.', 'Someone posted that it’s aliens. In a dumpster. Here.'] ],
         re:['He held a door for me once, that man. Years ago. White gloves.', 'I’ve seen worse things in better dumpsters.', 'He says good morning to me every day. I should say it back.'] } ] };
   // who it came from, as the teller would name them
-  const TOWN_SRC={ boys:{'29':'the extra'}, paper:{'27':'the paper', '29':'the paper', '89':'the paper', nw:'the paper'},
-    radio:{'27':'the wireless', '29':'the wireless', '89':'the radio', nw:'the radio'}, tv:{'89':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
-    eye:{'27':'my own eyes', '29':'my own eyes', '89':'my own eyes', nw:'my own eyes'} };
+  const TOWN_SRC={ boys:{'29':'the extra'}, paper:{'27':'the paper', '29':'the paper', '87':'the paper', nw:'the paper'},
+    radio:{'27':'the wireless', '29':'the wireless', '87':'the radio', nw:'the radio'}, tv:{'87':'the TV', nw:'the TV'}, phone:{nw:'my phone'},
+    eye:{'27':'my own eyes', '29':'my own eyes', '87':'my own eyes', nw:'my own eyes'} };
   const TOWN_L={
     // the surf has got up: out of the water
     rough:{ old:['That is enough. Out you come.', 'The rope went right out of my hands.', 'It knocked me clean over. I am finished with it for today.', 'The guard is blowing everybody in. Come along.', 'I swallowed half the ocean. No more.', 'They say there is a storm out at sea.', 'It has gone over my head twice. That is plenty.', 'My cap is halfway to Brigantine.'],
@@ -530,7 +530,7 @@
     // one who has heard nothing asks one who has
     ask:{ '27':['What is all the talk down the boards?', 'Any news? Everybody looks as if there were news.', 'Did something happen? People are running to tell each other.'],
       '29':['What are the boys shouting about now?', 'What is the news? I am afraid to buy a paper.', 'Has something happened? Everyone has stopped walking.'],
-      '89':['What’s going on? Everybody’s talking.', 'Did I miss something? What happened?', 'What’s the big news?'],
+      '87':['What’s going on? Everybody’s talking.', 'Did I miss something? What happened?', 'What’s the big news?'],
       nw:['What’s everybody looking at their phones for?', 'Did something happen? My battery’s dead.', 'What’s the news? I’ve been off my phone all day.'] },
     // autumn 1929: those who are in the market themselves, as it reaches them
     hit29:['I bought on margin in the spring. Dear God.', 'Every cent we had was in it.', 'My broker has not answered the telephone all day.', 'I must get to a telephone.', 'Don’t tell them at home. Not yet.', 'It was a sure thing. Everybody said it was a sure thing.', 'I put Mother’s money in. All of it.'],
@@ -572,7 +572,7 @@
   // From the research records TOP-073 onward (and a few earlier ones), named after each. THE RULE FOR OTHER PEOPLE'S WORDS:
   // a line of a song, a picture or a catchphrase is quoted only from a work published in 1930 or earlier (out of copyright
   // in the United States), word for word as the record's checked quote has it, and marked here with its record. Sung lines
-  // carry the ♪ sign. For 1989 and today the works are still in copyright: people name them and talk about them, and
+  // carry the ♪ sign. For 1987 and today the works are still in copyright: people name them and talk about them, and
   // nothing is quoted. Stars of the pictures, of sport and of flying are named; companies and their goods are not.
   const TOWN_TOPICS={
     '27':[
@@ -619,7 +619,7 @@
       ['Seventy thousand at the football game on Saturday.', 'With a flask in every pocket.'],                              // TOP-145
       'Do you know the Lindy Hop? They brought it down from Harlem.',                                                       // TOP-140
       'Day by day, in every way… no. Not this week.' ],                                                                     // TOP-084
-    '89':[
+    '87':[
       ['Did you see “Batman” yet?', 'Twice. My kid has the bat on everything he owns.'],                                   // TOP-112
       'That bat sign is on every T-shirt on this boardwalk.',                                                               // TOP-112
       ['“Batman” or “Ghostbusters II” tonight?', '“Honey, I Shrunk the Kids”. The kids pick.'],                             // TOP-113

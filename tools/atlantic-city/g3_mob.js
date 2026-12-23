@@ -248,13 +248,13 @@
       let tx, ty, tz; const side=Math.cos(r.head), sid=-Math.sin(r.head);
       if(S.mode==='home'){ const P=D.salPerch; tx=P[0]; ty=P[1]; tz=P[2]; }
       else if(B.mode==='air'){ tx=r.x+side*26-Math.sin(r.head)*6; tz=r.z+sid*26-Math.cos(r.head)*6; ty=r.y+4; }
-      else { tx=r.x+side*20; tz=r.z+sid*20; ty=groundAt(tx,tz)+0.2; }
+      else { tx=r.x+side*20; tz=r.z+sid*20; ty=groundFor(tx,tz,B.g+1)+0.2; }
       const dx=tx-S.x, dy=ty-S.y, dz=tz-S.z, dd=Math.hypot(dx,dz), d3=Math.hypot(dx,dy,dz);
       const sp=Math.min(d3/dt, S.mode==='home' ? 300 : 340*(d3>300?1:0.5+d3/600)+(B.mode==='air'?B.v:0)*0.6);
       if(d3>0.5){ S.x+=dx/d3*sp*dt; S.y+=dy/d3*sp*dt; S.z+=dz/d3*sp*dt; }
       if(dd>2) S.hd+=wrapA(Math.atan2(dx,dz)-S.hd)*Math.min(1,6*dt); else if(B.mode!=='air') S.hd+=wrapA(Math.atan2(r.x-S.x,r.z-S.z)-S.hd)*Math.min(1,4*dt); else S.hd+=wrapA(r.head-S.hd)*Math.min(1,4*dt);
       // (over the roofs, not through them)
-      const g=groundAt(S.x,S.z); if(d3>30 && S.y<g+14) S.y=g+14;
+      const g=groundFor(S.x,S.z,S.y); if(d3>30 && S.y<g+14) S.y=g+14;
       const settled=d3<3 && (S.mode==='home' || B.mode!=='air');
       fly=!settled;
       if(S.mode==='out' && d3<60){ S.mode='with'; salArrived(); }

@@ -17,10 +17,11 @@ const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry'], sea:['roll'
 const world={ W, WX, SURF, CAL, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
   townScene:()=>null,   // (news and the talk of the year are g_town.js: check-town.mjs)
   mindOf:r=>r.mi, acCasting:{look:r=>({age:r.age})}, pplPos:(r,o)=>{ o.x=r.x; o.y=0; o.z=r.z; return o; }, wlRM:()=>false,
-  NOW:()=>W.era==='1989'||W.era==='now', Y89:()=>W.era==='1989', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929' };
+  NOW:()=>W.era==='1987'||W.era==='now', Y87:()=>W.era==='1987', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929', Y32:()=>W.era==='1932', CRASH:()=>W.era==='1929' && CAL.day[0]>='10-24', FALL:()=>W.era==='1929' && CAL.day[0]>='10-01', OFFS:()=>W.era==='now' || (W.era==='1929' && CAL.day[0]>='10-01'),
+  eraTag:()=>({'1927':'27','1932':'32','1987':'87',now:'nw'})[W.era]||(CAL.day[0]>='10-24' ? '29' : 'bm') };
 const S=vm.runInNewContext('Math.random=__rand;\n'+fresh+'\n'+lines+'\n'+threads+'\n'+engine+'\n({SC_L,SC_FAM,SC_STANCE,SC_LAST,SC_KIND,SC_CHEM,SC_VAL,SC_CUE,SC_TH,FRESH,scFit,scCtx,scCompose,scPickW,SCN})',world);
-const ERAS=['1927','1929','1989','now'], BONDS=['sweet','wed','pals','kin','work'];
-const WHY={'1927':['moon','trip','hol','local','conv'], '1929':['local','bust','job','conv','hol'], '1989':['gamb','hol','local','job','show','bus'], now:['local','trip','hol','gamb','show','job']};
+const ERAS=['1927','1929','1932','1987','now'], BONDS=['sweet','wed','pals','kin','work'];
+const WHY={'1927':['moon','trip','hol','local','conv'], '1929':['local','bust','job','conv','hol'], '1932':['local','bust','job','conv','hol'], '1987':['gamb','hol','local','job','show','bus'], now:['local','trip','hol','gamb','show','job']};
 const HOURS=[8,12.5,15.5,19,22.5], SKIES=[['clr','dry'],['rn'],['fog','dry'],['gry','dry','wnd'],['clr','dry','hot']];
 const LT=['ESTJ','INFP','ENTP','ISFJ'];
 let ids=0;
