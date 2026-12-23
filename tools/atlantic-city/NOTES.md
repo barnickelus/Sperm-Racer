@@ -9,7 +9,8 @@ were moved here on that day, lightly edited to leave out that project's own chec
 
 ## 2026-12-23, tenth round: five dates on the tops and bottoms, buying up the town, people with weight
 
-**Not live.** On the working branch only; the live game is still the ninth round (edition 08e10ed6). It needs his word for main.
+**Live since 23 December 2026, edition 469b5d8c** (main `9651754`; his word: "Yes put it live"). All five years were opened on the public page, an old save made in 1989 comes home to 1987, and every
+live file matches the build. The branch is live up to and including `e5f30c1`.
 
 Done
 - **The five dates** (his "Yes"): home 25 August 1987, the winter of 2027, 1927, 3 September to 14 November 1929, and a new stop, July 1932. Real weather and
@@ -40,7 +41,6 @@ Learned
   rule proved stricter than the eye. If he sees sliding or glowing again, look there first.
 
 Open
-- His word on going live. The fixes to his pictures cannot go alone: they are in the same commits as the dates.
 - **What a lot cost in 1932 is a guess**, as is the autumn of 1929. `HISTORY.md` says so; the birds' screens do not.
 - The Sultana Palace stands open in 1987, three years early, as the game's licence.
 - Ears: the Don on the tablet, Tony's words, the transatlantic accent (for everybody in the old years, or only the well-to-do?).
