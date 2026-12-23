@@ -99,9 +99,9 @@ assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after c
 const paint=read('e2_paint.js'); assert(read('../../atlantic-city.html').includes(paint.trim()),'Rebuild after changing the painted clothes');
 assert(people.includes('+PPL_LINE+PPL_PAINT') && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
 const bwM=read('../../atlantic-city.html').match(/const bwM=.*$/m)[0];
-const geo=vm.runInNewContext(bwM+'\n'+read('e3_figure.js')+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
-for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){
-  const g=geo(kind,hull),count=g.attributes.position.count;
+const geo=vm.runInNewContext(bwM+'\n'+read('e3_body.js')+'\n'+read('e3_figure.js')+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
+for(W.quality of [1,.55])for(const fine of [undefined,0,1])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){   // (at a middle distance, far off, and near the lens)
+  const g=geo(kind,hull,fine),count=g.attributes.position.count;
   for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite));
   assert(count<65536 && count>0 && g.index.array.every(i=>i<count));
   if(!hull && (kind==='man'||kind==='woman')){
@@ -110,7 +110,13 @@ for(W.quality of [1,.55])for(const hull of [false,true])for(const kind of ['woma
   }
   g.dispose();
 }
-console.log('Desktop and touch geometry, outfit parts and outline indices checked.');
+// Where the fingers end and where their knuckles are is said three times: in the form, in the shader that bends them, and in the
+// painting of the nails. They must say the same, or a finger bends off its joint and a nail sits beside its finger.
+{
+  const F=eval(read('e3_figure.js').match(/const NF_FGR=(\[\[.*\]\]);/)[1]), four=(src,name)=>{ const m=src.match(new RegExp(name+'=j<0\\.5 \\? ([\\d.]+) : j<1\\.5 \\? ([\\d.]+) : j<2\\.5 \\? ([\\d.]+) : ([\\d.]+)')); assert(m,'no '+name); return m.slice(1).map(Number); };
+  assert.deepEqual(four(people,'tip'),F.map(f=>f[1]),'the shader ends the fingers elsewhere'); assert.deepEqual(four(people,'kb'),F.map(f=>f[0]),'the shader has the knuckles elsewhere'); assert.deepEqual(four(paint,'tip'),F.map(f=>f[1]),'the nails are painted elsewhere');
+}
+console.log('Desktop and touch geometry, near, middle and far, outfit parts, outline indices and finger joints checked.');
 // The base material reserves position, normal, uv, aDance and aAtt. Chrome
 // rejects a 17th attribute even on the ink pass. Count slots before linking.
 const decl=people.split('const PPL_VDECL=SURF_GLSL+`')[1].split('`')[0];

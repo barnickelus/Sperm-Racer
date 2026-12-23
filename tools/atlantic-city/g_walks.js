@@ -170,7 +170,7 @@
   function walkProps(dt){ const K=WK; if(!K.prop) return; const e=camera.matrixWorld.elements, cx=e[12], cz=e[14];
     if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.pose===0 && !(q.L>0.5) && !q.wk ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
     const used={}; for(const [q,k] of K.near){ if(q.away || q.act && q.act.id && W.t<q.act.t1+0.6 || q.wk) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
-      if(k==='paper'){ g=0.74; if(q.pose===2){ y=q.sc*0+11.6; z=9.4; rx=-0.16; y+=2.05; } else { y=29.6; z=9.6; rx=-0.3; } }
+      if(k==='paper'){ g=0.74; if(q.pose===2){ y=12.25; z=9.4; rx=-0.16; } else { y=29.6; z=9.6; rx=-0.3; } }
       else if(k==='cam'){ g=0.74; y=35.4; z=7.9; }
       else if(k==='broom'){ const a=Math.sin(t*2.7+h*20); y=21.2; z=8.6+1.4*a; rx=-0.16-0.12*a; rz=0.06; }
       else { const b=sm(0.55,0.8,Math.sin(t*0.9+h*30)); x=WK_RIGHT*lerp(3.6,1.4,b); y=lerp(27.4,33.0,b); z=lerp(8.6,6.3,b); rx=lerp(0.1,-0.5,b); }

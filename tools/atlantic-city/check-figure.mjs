@@ -114,7 +114,7 @@ for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[fa
     }
     if(part===5)assert.ok(tag>=8,kind+': something on the head would not turn with the face');
     else assert.ok(tag<32,kind);
-    if(part===3||part===4||part===8||part===9)assert.ok([3,15,20,21,22].includes(tag),kind+': an arm with no shoulder');
+    if(part===3||part===4||part===8||part===9)assert.ok([3,15,20,21,22,26,27].includes(tag),kind+': an arm with no shoulder');
   }
   assert.ok(count>0,kind+' has no face');g.dispose();
 }
@@ -196,14 +196,14 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
 // is by more than a hair, steps go with pace and size, and nobody spins on the spot.
 {
   const src=readFileSync(new URL('./e_people.js',import.meta.url),'utf8');
-  const js=t=>t.replace(/\/\/.*$/gm,'').replace(/\b(?:float|vec2|vec4) (acw\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/\b(float|vec2|vec4) /g,'')}){`)
+  const js=t=>t.replace(/\/\/.*$/gm,'').replace(/\b(?:float|vec2|vec4|void) (acw\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/\b(float|vec2|vec4) /g,'')}){`)
     .replace(/\bvec[24]\(/g,'V(').replace(/\bvec[24] /g,'let ').replace(/\bfloat /g,'let ').replace(/\b([A-Z])\.x\b/g,'$1[0]').replace(/\b([A-Z])\.y\b/g,'$1[1]');
   const lib=`const V=(...a)=>a.flat(), {cos,sin,sqrt,pow,exp,acos,abs}=Math, max=Math.max, min=Math.min, atan=Math.atan2, clamp=(x,a,b)=>max(a,min(x,b)), mix=(a,b,t)=>a+(b-a)*t, mod=(a,b)=>a-b*Math.floor(a/b), smoothstep=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };`;
-  const g=src.slice(src.indexOf('const PPL_GAIT=`')+16); const G=new Function(lib+js(g.slice(0,g.indexOf('`;')))+'return {acwStride,acwFoot,acwHip,acwLeg}')();
+  const g=src.slice(src.indexOf('const PPL_GAIT=`')+16); const G=new Function(lib+js(g.slice(0,g.indexOf('`;')))+'return {acwStride,acwFoot,acwHip,acwLeg,acwBody,legs:()=>[acwTh,acwSh]}')();
   let slide=0, reach=0, knee=9, steps=[];
-  for(const [v,size] of [[10,1],[13,.6],[17,1],[22,.93],[30,1.05],[62,1]]){ const run=T.MathUtils.smoothstep(v,40,62), C=G.acwStride(v,size,0)/size, b=.62+(.38-.62)*run; steps.push([v,size,+(C*size).toFixed(1)]);
+  for(const [v,size] of [[10,1],[13,.6],[17,1],[22,.93],[30,1.05],[62,1]]){ G.acwBody(size); const [th,sh]=G.legs(), run=T.MathUtils.smoothstep(v,40,62), C=G.acwStride(v,size,0)/size, b=.62+(.38-.62)*run; steps.push([v,size,+(C*size).toFixed(1)]);
     const N=600; let at0=null; for(let i=0;i<=N;i++){ const f=i/N; const F=G.acwFoot(Math.min(f,.99999),C,b,run), H=G.acwHip(f,C,b,run), [a,k]=G.acwLeg(F[0],F[1]-H);
-      const z=-8.5*Math.sin(a)-8.8*Math.sin(a+k), y=H-8.5*Math.cos(a)-8.8*Math.cos(a+k); knee=Math.min(knee,k); reach=Math.max(reach,Math.hypot(z-F[0],y-F[1]));
+      const z=-th*Math.sin(a)-sh*Math.sin(a+k), y=H-th*Math.cos(a)-sh*Math.cos(a+k); knee=Math.min(knee,k); reach=Math.max(reach,Math.hypot(z-F[0],y-F[1]));
       // (flat on the ground: from when the toes are down to when the heel lifts, the foot goes back exactly as fast as the body goes on)
       if(f>.2*b && f<.5*b){ const w=F[0]+C*f; at0??=w; slide=Math.max(slide,Math.abs(w-at0)); } } }
   assert(slide<.12,'a foot slides on the ground: '+slide); assert(knee>=0,'a knee bends backwards'); assert(reach<.6,'a leg is pulled longer than it is: '+reach);

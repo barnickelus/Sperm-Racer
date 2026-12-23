@@ -121,64 +121,50 @@
     W.chairs=W.chairs.filter(c=>!cut.has(Math.round(c.ph*1e6))); }
   // what is worn that winter: a quilted coat and a knitted hat; a hood up over a coat; a woman's short quilted coat and a
   // bobble hat, or her long one with a scarf. (The same kinds as the summer's, so all that asks what kind someone is stands.)
-  function personPartsWinter(kind, F){ const kid=kind==='nkid', fem=kind==='nleg'||kind==='ntank'||kind==='nsun', hood=kind==='nhood', long=kind==='nsun', ax=fem?4.42:5.04;
-    nfNeck(F,fem);
-    if(!fem){ F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
-      neoTop(F,[[5.0,16.7],[5.34,18.1],[5.12,22.6],[5.16,27.2],[5.42,31],[5.4,32.5],[3.3,33.7],[2.3,34.2]],1,{sz:.8,amp:.02,dip:.08,ln:hood?17:25});
-      nfLimbs(F,false,{leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
-      if(!kid) F.sph(1,0,26.3,-4.9,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5}); }
-    else { F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78});
-      nfTrunk(F,[[4.5,19.2],[4.78,20.5],[4.18,23.9],[4.05,26.2],[4.32,28.2],[4.62,31]],1,{f:true,sz:.82,bust:.35,ln:long?17:25});
+  function personPartsWinter(kind, F){ let chest; const kid=kind==='nkid', fem=kind==='nleg'||kind==='ntank'||kind==='nsun', hood=kind==='nhood', long=kind==='nsun', ax=fem?FB_PX_F:FB_PX_M;
+    if(!fem){ chest=nfDress(F,false,{top:'puff',hem:17.2,ln:hood?17:25,leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
+      if(!kid) nfPack(F,chest,.6); }
+    else { chest=nfDress(F,true,{top:long?'fcoat':'fpuff',hem:19.4,bust:.45,web:1.8,ln:long?17:25,leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
       if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3]),10,1);
-      nfLimbs(F,true,{leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
-      if(!long) F.sph(1,3.95,19.5,2.1,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
+      }
     if(!Y89()) phoneNow(F, ax);
     if(kid) F.grow(1.3,35.54);
     neoFace(F,fem,{clean:kid});
     if(hood){ neoHair(F,'short',{lock:9}); neoHoodUp(F,1); }
-    else if(long){ neoHair(F,'long'); neoScarf(F,-1); }
-    else { neoHair(F,kid?'short':fem?'long':'short'); neoKnit(F,kid||fem?1:0); if(!fem) neoScarf(F,1); }
+    else if(long){ neoHair(F,'long'); neoScarf(F,-1,chest); }
+    else { neoHair(F,kid?'short':fem?'long':'short'); neoKnit(F,kid||fem?1:0); if(!fem) neoScarf(F,1,chest); }
     if(kid) F.grow(); }
   // (everyone is on the one figure of the 1927 pair: the same head and face, hands and feet, in the clothes of the year)
   function personPartsNow(kind, F){
     if(TODAY() && kind!=='ntrunks' && kind!=='nbikini'){ personPartsWinter(kind, F); return; }
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
-    const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?4.42:5.04;
-    nfNeck(F,fem);                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
+    const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?FB_PX_F:FB_PX_M;                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
-      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); neoTop(F,NEO_M,1,{belly:.08,ln:12});
-      nfLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
-      nfPack(F); }                                                                                          // a backpack, for some, and its straps
+      const chest=nfDress(F,false,{top:'tee',hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,sock:7,shoe:7,arm:27.6});
+      nfPack(F,chest); }                                                                                          // a backpack, for some, and its straps
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
       const hood=kind==='nhood';
-      F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
-      neoTop(F,[[4.7,17.6],[4.92,19.0],[4.62,24.4],[4.62,27.2],[5.0,31],[5.06,32.41],[2.98,33.49],[hood?2.05:1.8,33.9]],1,{sz:.75,amp:.03,dip:.12,ln:hood?16:17});
+      nfDress(F,false,Object.assign({top:hood?'hood':'wind',hem:18.6,ln:hood?16:17,shoe:7,arm:'long',cuff:15,leg:'long'},hood?{loose:.85,gather:true}:{loose:.62,crease:true}));
       if(hood){                                                                                             // the hood, down
         F.sph(2.35,0,33.35,-2.05,0,1,{sx:1.25,sy:.62,sz:.82,w:8,h:5}); }
-      else { F.lim(1.72,2.3,34.35,32.95,0,0,0,1,{seg:8}); }                                                       // its collar
-      nfLimbs(F,false,hood?{leg:'long',loose:.85,gather:true,shoe:7,arm:'long',cuff:15}:{leg:'long',loose:.62,crease:true,shoe:7,arm:'long',cuff:15}); }
+      else nfCollar(F,false,1,[[32.7,.12],[33.2,.34],[33.9,.42],[34.4,.36],[34.3,.16]]); }                       // its collar
     else if(kind==='ntrunks'){                                                                               // board shorts, bare feet
-      nfTrunk(F,NEO_M_BARE,0,{sz:.72,ln:22}); F.lathe([[0,16.1],[4.45,16.2],[4.5,19.6],[4.25,20.7],[0,20.8]],0,2,{sx:1,sz:.72});
-      nfLimbs(F,false,{leg:11.6,loose:.7,arm:0}); }
+      nfDress(F,false,{top:'bare',hem:20.4,slot:0,ln:22,leg:12.2,loose:.5,waist:21.7,arm:0}); }
     else if(kind==='ntank'){                                                                                 // a tank top, short shorts, sneakers
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:13});
-      nfLimbs(F,true,{leg:16.9,loose:.12,shoe:7,arm:0}); }
+      nfDress(F,true,{top:'tank',hem:20.2,bust:.9,web:1.3,amp:.012,ln:13,leg:16.2,loose:.2,shoe:7,arm:0}); }
     else if(kind==='nsun'){                                                                                  // a sundress to the knee, sandals
-      nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:14});
+      nfDress(F,true,{top:'bodice',hem:23.0,bust:.95,web:1.1,ln:14,leg:0,shoe:'sandal',arm:0});
       F.drape(NEO_SKIRT(12.4,5.6,true),10,1);
-      nfLimbs(F,true,{leg:0,shoe:'sandal',arm:0}); }
+ }
     else if(kind==='nleg'){                                                                                  // a fitted top, leggings to the ankle, sneakers; a bag across the body
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1,ln:15});
-      nfLimbs(F,true,{leg:'long',loose:.04,shoe:7,arm:28.3});
+      nfDress(F,true,{top:'fit',hem:20.4,bust:.95,web:1.4,ln:15,leg:'long',loose:.04,shoe:7,arm:28.3});
       F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
     else if(kind==='nsenw'){                                                                                 // slacks to the waist, a cardigan over a blouse; beads, for some
-      F.lathe(NEO_SEAT_F,0,2,{sx:1,sz:.78}); nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:.7,grow:1.06,ln:18});
+      nfDress(F,true,{top:'cardi',hem:19.5,bust:.7,web:1.8,ln:18,leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15});
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
-      nfLimbs(F,true,{leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15}); }
+ }
     else {                                                                                                   // a bikini, bare feet
-      nfTrunk(F,NEO_F,0,{f:true,sz:.76,bust:1,ln:23}); F.lathe([[0,18.0],[4.02,18.1],[4.28,19.5],[4.24,21.0],[4.17,22.3],[0,22.4]],0,2,{sx:1,sz:.78});   // (cut to the waist, as they were; its lower half goes with the thighs)
-      nfTrunk(F,NEO_F,1,{f:true,sz:.76,bust:1.06,y0:27.9,y1:30.9,out:.09});
-      nfLimbs(F,true,{leg:17.4,loose:.02,arm:0}); }
+      nfDress(F,true,{top:'bare',hem:20.2,slot:1,bust:.95,web:.7,ln:23,leg:0,skin:true,brief:19.1,waist:20.8,arm:0}); }     // (its top is painted: e2_paint.js, 23)
     // in the hand: the telephone (up it goes, at a bird; not in 1989), or a plastic cup of quarters from the slots and a handbag
     if(!bare && !sen && !Y89()) phoneNow(F, ax);
     if(sen){ F.lim(1.2,.92,19.0,15.9, fem?ax:-ax,1.25, fem?9:8,7, {seg:8, closed:true}); if(fem) F.sph(1,-ax-.9,18.3,.3,8,12,{sx:.62,sy:1.5,sz:1.5,w:6,h:4}); }
@@ -196,8 +182,12 @@
     else neoHair(F,'long');                                                                                  // long, down her back
     if(kid) F.grow();
   }
-  // the telephone: a slab in the hand, its screen lit (it faces the one holding it when the arm comes up)
-  function phoneNow(F, x){ F.box(1.8,3.5,0.42, x,17.1,1.4, 9,4); F.pl(1.5,3.1, x,17.1,1.62, 9,14); }
+  // THE TELEPHONE. Five inches and three quarters by two and three quarters and a third of an inch thick, as they are, its corners round
+  // and its edge rolled; it lies along the fingers of the right hand, the glass to the palm's side, so that when the hand turns
+  // to the face the glass does (PPL_VTX). What is on the glass, and the lenses on its back, are painted (pplTel, e2_paint.js).
+  function phoneNow(F, x){ const n=F.fine?32:F.lo?8:12, cx=x-.42, W=.83, H=1.72, C=.3, out=i=>{ const a=(i+.5)/n*2*Math.PI, q=(i/n*4)|0, sx=[1,1,-1,-1][q], sz=[1,-1,-1,1][q], t=((i/n*4)%1+(F.fine?.0625:0))*Math.PI/2, u=q%2?Math.cos(t):Math.sin(t), v=q%2?Math.sin(t):Math.cos(t); return [sx*(W-C+C*u),sz*(H-C+C*v)]; };
+    const R=[[.1,.01],[.1,.9],[.055,.985],[-.045,1],[-.095,.955]];
+    F.rings((j,i)=>{ const [d,g]=R[j], [y,z]=out(i), e=g>.5?(1-g)*.8:0; return g<.5 ? [cx+d,16.55+y*g,.55+z*g] : [cx+d,16.55+y-Math.sign(y)*e,.55+z-Math.sign(z)*e]; }, R.length,n,9,4,{opt:F.armTag===21?27:26,ln:6,end:[cx-.095,16.55,.55]}); }
   const NC_TODAY={ TEE:[0xf6f6f2,0xe8303c,0x2a3a6a,0x9aa0a8,0xf8e040,0xff7ab0,0x2fc0a0,0x141418,0x6a9ae8,0xff8a3a,0x8ad060], SHORTS:[0xc8b48a,0x4a6a98,0x2a2a30,0x2c3a6b,0x7a7a80,0xe8e0d0,0x5a7a4a],
     CAPS:[0xe8303c,0x2c3a6b,0x141418,0xf6f6f2,0x2a8ad8,0x3d6a5a,0xf8d030], HAIR:[0x2a1e18,0x3a2a1e,0x5a3a22,0x8a5a32,0xc89a5a,0xe8c888,0x141010,0x7a7a7a,0xa8402a],
     TOPS:[0xff7ab0,0xf6f6f2,0x2fc0a0,0xf8e040,0x8a5ae0,0xe8303c,0x6ac8f0,0x141418,0xffb070], SHORTSW:[0x6a8ac0,0x4a6a98,0xf6f6f2,0x141418,0xe8b0c0],
