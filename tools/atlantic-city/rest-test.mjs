@@ -15,9 +15,10 @@ const server=createServer(async(q,a)=>{ const f=normalize(join(root,decodeURICom
     a.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); a.end(d); }catch(_){ a.writeHead(404).end(); } });
 await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1:'+server.address().port+'/atlantic-city.html';
 
-// in the page: every point of these people, in the world (x, y, z, which part of the body)
+// in the page: every point of these people, in the world (x, y, z, which part of the body; 99: the one point in the middle of a skirt's
+// underside, which is put deep in the ground on purpose, so that nothing of the underside shows: e_people.js, the cloth)
 function points(list){ const {PPL,renderer:R}=window.__acTest, gl=R.getContext(), pr=R.properties.get(PPL.mf), prog=pr.program||pr.currentProgram;
-  let vs=gl.getShaderSource(prog.vertexShader); const end=vs.lastIndexOf('}'), top=vs.indexOf('\n',vs.indexOf('#define varying'))+1; vs=vs.slice(0,top)+'out vec4 tfO;\n'+vs.slice(top,end)+'\n tfO=vec4(bp,aPS.x);\n}';
+  let vs=gl.getShaderSource(prog.vertexShader); const end=vs.lastIndexOf('}'), top=vs.indexOf('\n',vs.indexOf('#define varying'))+1; vs=vs.slice(0,top)+'out vec4 tfO;\n'+vs.slice(top,end)+'\n tfO=vec4(bp,aPS.x>9.5 && length(vLn.xz)<0.1 ? 99.0 : aPS.x);\n}';
   const mk=(t,s)=>{ const q=gl.createShader(t); gl.shaderSource(q,s); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(q).slice(0,300)); return q; };
   const P=gl.createProgram(); gl.attachShader(P,mk(gl.VERTEX_SHADER,vs)); gl.attachShader(P,mk(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float; out vec4 c; void main(){ c=vec4(1.0); }')); gl.transformFeedbackVaryings(P,['tfO'],gl.INTERLEAVED_ATTRIBS); gl.linkProgram(P); if(!gl.getProgramParameter(P,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(P));
   gl.useProgram(P); for(let k=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);k<n;k++){ const a=gl.getActiveUniform(P,k), nm=a.name.replace(/\[0\]$/,''), loc=gl.getUniformLocation(P,a.name), v=pr.uniforms[nm]&&pr.uniforms[nm].value; if(v==null) continue;
