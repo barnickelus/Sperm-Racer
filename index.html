@@ -48103,6 +48103,7 @@ OP_ART.rayBegay=`<defs>
 <path d="M140,94 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2 Z" fill="#fffdf2" stroke="#ffe79a" stroke-width="1"/>
 </g>`;
 // ---- NEO SLOT naijaJr ----
+const TUNDE_NEW=!/[?&]naijaJr=0\b/.test(location.search);   // Oga Tunde Jr. as he is now (see TUNDE, THE GREAT ROBE, at the end of his kit's slot); ?naijaJr=0 is the first cut exactly: his card, his kit
 // OGA TUNDE JR.'s card: the Neo head in a warm dark brown under the indigo aso-oke fila (tall, tipped over to his left, a
 // gold-stitched band), star-cut eyes, thick brows with his left one cocked, a huge grin full of teeth; the coral choker and the
 // long string with its green-white-green tag; the agbada spread wide with its gold neck and hem; his right sleeve flung up, the
@@ -114523,7 +114524,7 @@ function ntjRobePose(D, ud, FK){
   if(!D.B && ud.flow && ud.flow.bound){ D.B=ud.flow.bound.find(b=>b.o===D.robe)||null; if(D.B){ D.dz0=new Float32Array(RB.n); for(let i=0;i<RB.n;i++) D.dz0[i]=D.B.d[i*7+2]; } }
   if(!D.tmp){ D.tmp=new T.BufferGeometry(); D.tmp.setAttribute('position', new T.BufferAttribute(new Float32Array(RB.n*3),3)); D.tmp.setIndex(RB.geo.index); }
   const tp=D.tmp.attributes.position.array, zR=RB.geo.attributes.aQ.array;
-  for(let k=0;k<RB.n;k++){ const a=RB.A[k], e=a<0 ? D.e[0] : D.e[1]; ntjRobePt(FK, a, RB.V[k], e, p); tp[k*3]=p[0]; tp[k*3+1]=p[1]; tp[k*3+2]=p[2]; }
+  for(let k=0;k<RB.n;k++){ const a=RB.A[k], e=a<0 ? D.e[0] : D.e[1]; (D.pt||ntjRobePt)(FK, a, RB.V[k], e, p); tp[k*3]=p[0]; tp[k*3+1]=p[1]; tp[k*3+2]=p[2]; }
   D.tmp.computeVertexNormals(); const tn=D.tmp.attributes.normal.array;
   if(D.B){ const d=D.B.d; for(let k=0;k<RB.n;k++){ const q=k*7; d[q]=tp[k*3]; d[q+1]=tp[k*3+1]-HEAD_CY; d[q+2]=D.dz0[k]+(tp[k*3+2]-zR[k*4+1]); d[q+3]=tn[k*3]; d[q+4]=tn[k*3+1]; d[q+5]=tn[k*3+2]; } }
   if(!D.B || D.P){ const P=D.robe.geometry.attributes.position, Nn=D.robe.geometry.attributes.normal; P.array.set(tp); Nn.array.set(tn); P.needsUpdate=true; Nn.needsUpdate=true; }
@@ -114685,6 +114686,201 @@ FLOW_IDS.naijaJr={};
 NEO_BASE.naijaJr='naija';
 NEO_LOOK.naijaJr={react:9, zeta:0.85, turn:1.05, chin:0.24, lid:0.95, smug:1.5, smirk:0.1, wink:0.75, tilt:0.18, grump:0.45, det:0.6, wary:0.5, cur:1.2, blink:3.8, nod:0, ov:2.7, ovH:1.0, idle:5};   // OGA TUNDE JR.: the big man arriving, chin up and beaming, a wink for whoever he passes, a pleased look back over the shoulder every few seconds
 NEO_HEAVY.naijaJr=2;
+// ---- TUNDE, THE GREAT ROBE: begin (the racer as he is now; everything above this line is Oga Tunde Jr. as he was, kept whole: ?naijaJr=0) ----
+/* ============== OGA TUNDE JR., THE SAME MAN IN BETTER CLOTH ============== *
+ * Everything he does is the first cut's own (ntjTick: the sleeve toss, the lead, the spray, the cap knocked down and pushed back). What changes is what it is made of:
+ *   AGBADA    cut wider, with folds that fan out from the neck and deepen into the sleeves, and rounded at the corners; the sleeves hang on springs, so they
+ *             swing with every turn and with his step. Aso-oke woven as it is, in narrow strips sewn edge to edge, the threads seen close to. The embroidery is
+ *             gold thread, raised: it catches the light along one side and goes to bronze on the other.
+ *   FILA      folded: it stands up off the crown, creases, and lies over to his left.
+ *   CORAL     barrel beads, drilled, end to end, deep in the shade and lit through at the edges.
+ *   HANDS     open palms, turned to be seen, the palm paler than the back; when an arm goes up the sleeve slides down it.
+ *   RECORD    his own (No Carry Last): both sleeves thrown wide ON the first beat of every theme and chorus.
+ * Names other code asks for by name are unchanged (ntj-fila, ntj-coral, ntj-tag, ntj-agbada, ntj-arm-r, ntj-arm-l, ntj-notes). */
+const OGX_GLSL=`
+float ogIn(float d){ float aw=fwidth(d)*0.75+1e-4; return 1.0-smoothstep(-aw,aw,d); }
+const vec3 OG_IND=${tonyV3('#4028c8')}, OG_INS=${tonyV3('#1c0f62')}, OG_IND2=${tonyV3('#1d0f66')}, OG_SKY=${tonyV3('#a6c0ff')}, OG_G=${tonyV3('#f4bd34')}, OG_GD=${tonyV3('#8c5510')}, OG_GH=${tonyV3('#fff4c0')};
+// aso-oke: strips sewn edge to edge (q.x across them, q.y along), a gold thread between two of sky blue down the middle of each; over and under, close to
+vec3 ogWeave(vec2 q){ float st=q.x/0.95+0.5, id=floor(st), f=abs(fract(st)-0.5), w=fwidth(st)*0.8+1e-4, fade=1.0-smoothstep(0.07,0.2,w);
+  vec3 c=OG_IND*(0.9+0.2*fract(sin(id*12.9898+4.1)*43758.5453)); vec2 t=q*vec2(13.0,10.0); float tf=1.0-smoothstep(0.3,0.75,max(fwidth(t.x),fwidth(t.y)));
+  if(tf>0.0){ vec2 i=floor(t), r=abs(fract(t)-0.5)*2.0; float ov=mod(i.x+i.y,2.0), b=ov>0.5 ? r.x : r.y; c*=1.0+tf*(0.2*(ov-0.5)-0.34*b*b+0.1); }
+  c=mix(c, OG_SKY, 0.8*fade*(1.0-smoothstep(0.022-w,0.022+w,abs(f-0.12)))); c=mix(c, OG_G, 0.92*fade*(1.0-smoothstep(0.034-w,0.034+w,f)));
+  return c*(1.0-0.42*fade*smoothstep(0.455-w,0.485+w,f)); }
+// the cloth in the light: one flat step, and over it silk's long soft band
+vec3 ogLit(vec3 c, vec3 n, vec3 v, float k){ float h=dot(n,normalize(DB_L+v)); c=mix(mix(c,OG_INS,0.42)*0.78, c, k); return c*(1.0+0.34*smoothstep(0.7,0.98,h)*k)+OG_SKY*0.05*smoothstep(0.86,1.0,h); }
+// gold thread, raised: m is where it is (its slope on the screen tips the surface), q runs with the stitches
+vec3 ogGold(float m, vec2 q, vec3 n, vec3 v, float k, float gl){ vec2 g=vec2(dFdx(m),dFdy(m)); vec3 e=normalize(n-vec3(g,0.0)*0.9); float t=(q.x+q.y)*17.0, tf=1.0-smoothstep(0.25,0.7,fwidth(t));
+  float h=dot(e,normalize(DB_L+v))+0.1*tf*sin(t*6.28318), w=fwidth(h)*0.6+0.012; vec3 c=mix(OG_GD, OG_G, smoothstep(0.4-w,0.5+w,h)); c=mix(c, OG_GH, smoothstep(0.86-w,0.9+w,h)); c=mix(c*vec3(0.74,0.62,0.5), c, k); return c+OG_G*gl*0.4*smoothstep(0.5,0.9,h); }
+`;
+/* THE AGBADA. The first cut's robe, cut wider and with cloth in it: f is how high a fold stands at a point (-1 .. 1). Posed and bent by the first cut's own code (ntjRobePose, through D.pt) */
+const OGX_ROBE={ NU:56, NV:22 };
+const ogxFold=(a,v)=>{ const ab=Math.abs(a); return Math.sin(ab*30-1.1*v+(a<0?0.7:0))*ntjSm(0.05,0.3,ab)*(0.22+0.78*v); };
+function ogxRobePt(FK, a, v, e, out){ const R=NTJ_ROBE, ab=Math.abs(a), sg=a<0?-1:1, f=ogxFold(a,v), zN=-3.95+0.95*ntjSm(0.2,1,ab), cr=ntjSm(0.8,1,ab), zH=-12.4+1.3*ntjSm(0,0.5,ab)+0.9*ntjSm(0.5,0.85,ab)+2.3*cr*cr, z=zN+(zH-zN)*v+0.3*f*v, r=flowR(zN+(zH-zN)*v,FK), off=0.2+0.32*v, rx=r[0]+off, ry=r[1]+off, s=ab;
+  const p1=R.PS1, X1=rx*Math.sin(p1), Y1=HEAD_CY+ry*Math.cos(p1), W=Math.max(rx,0)+2.75-0.75*v, Yw=HEAD_CY-0.4-0.25*v, Xh=W+1.2-0.25*v, Yh=-0.55+1.0*v+0.7*cr*v; let x, y;
+  if(s<=R.s1){ const ps=p1*s/R.s1; x=(rx+0.14*f)*Math.sin(ps); y=HEAD_CY+(ry+0.14*f)*Math.cos(ps); }
+  else { const lo=s<=R.s2, t=lo ? (s-R.s1)/(R.s2-R.s1) : (s-R.s2)/(1-R.s2), t2=t*t, t3=t2*t, h00=2*t3-3*t2+1, h10=t3-2*t2+t, h01=-2*t3+3*t2, h11=t3-t2;
+    if(lo){ const L=2.7, q=Math.hypot(Math.cos(p1)*rx, Math.sin(p1)*ry), tx=Math.cos(p1)*rx/q, ty=-Math.sin(p1)*ry/q; x=h00*X1+h10*L*tx+h01*W+h11*L*0.25; y=h00*Y1+h10*L*ty+h01*Yw+h11*L*(-1.0); }
+    else { const L=Yw-Yh; x=h00*W+h10*L*0.25+h01*Xh+h11*L*0.15; y=h00*Yw+h10*L*(-1.0)+h01*Yh+h11*L*(-1.0); }
+    const m=ntjSm(R.s1,R.s1+0.25,s); x+=f*(0.14+0.2*m); y+=0.1*f*(1-m); }
+  const w=ntjSm(R.s1, R.s1+0.2, s), ev=e*(0.55+0.45*ntjSm(0,0.6,v)), al=ev*1.7*w; let zz=z;                // the toss: as it was
+  if(al){ const dx=x-X1, dy=y-Y1, c=Math.cos(al), sn=Math.sin(al), l=Math.hypot(dx,dy); x=X1+dx*c-dy*sn; y=Y1+dx*sn+dy*c; const k=Math.min(1,ev)*w*ntjSm(0,6,l); zz-=3.4*k; y-=0.9*k*k; x-=0.6*k; }
+  out[0]=sg*x; out[1]=y; out[2]=zz; return out; }
+function ogxRobeBuild(FK){ const NU=OGX_ROBE.NU, NV=OGX_ROBE.NV, n=(NU+1)*(NV+1), pos=new Float32Array(n*3), uv=new Float32Array(n*2), aq=new Float32Array(n*4), af=new Float32Array(n), A=new Float32Array(n), Vv=new Float32Array(n), idx=[], p=[0,0,0], D=(a,b)=>Math.hypot(pos[a]-pos[b],pos[a+1]-pos[b+1],pos[a+2]-pos[b+2]);
+  for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const k=j*(NU+1)+i, a=i/NU*2-1, v=j/NV; ogxRobePt(FK, a, v, 0, p); pos.set(p, k*3); uv[k*2]=i/NU; uv[k*2+1]=v; A[k]=a; Vv[k]=v; af[k]=ogxFold(a,v); }
+  for(let j=0;j<=NV;j++){ const row=j*(NU+1), mid=NU/2, S=new Float32Array(NU+1); for(let i=mid+1;i<=NU;i++) S[i]=S[i-1]+D((row+i)*3,(row+i-1)*3); for(let i=mid-1;i>=0;i--) S[i]=S[i+1]-D((row+i)*3,(row+i+1)*3);
+    for(let i=0;i<=NU;i++){ const k=row+i; aq[k*4]=S[i]; aq[k*4+1]=pos[k*3+2]; aq[k*4+2]=Math.min(S[i]-S[0], S[NU]-S[i]); } }
+  for(let i=0;i<=NU;i++){ let L=0; for(let j=NV;j>=0;j--){ const k=j*(NU+1)+i; if(j<NV) L+=D(k*3,(k+NU+1)*3); aq[k*4+3]=L; } }
+  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+1, c=a+NU+1, d=c+1; idx.push(a,c,b, b,c,d); }
+  const geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(pos,3)); geo.setAttribute('uv',new T.BufferAttribute(uv,2)); geo.setAttribute('aQ',new T.BufferAttribute(aq,4)); geo.setAttribute('aF',new T.BufferAttribute(af,1)); geo.setIndex(idx); geo.computeVertexNormals();
+  return { geo, A, V:Vv, n }; }
+const OGX_ROBE_VS=`
+attribute vec4 aQ; attribute float aF; uniform float uT, uFl, uBl; uniform vec3 uSwR, uSwL; varying vec3 vNv, vV; varying vec2 vU; varying vec4 vQ; varying float vF;
+#include <fog_pars_vertex>
+void main(){ vU=uv; vQ=aQ; vF=aF; vec3 n=normalize(normal); float v=uv.y, f=v*v, a=uv.x*2.0-1.0, side=smoothstep(0.25,0.75,abs(a)), w=smoothstep(0.34,0.95,abs(a))*(0.4+0.6*v);
+  vec3 p=position+n*(uFl*f*(0.4+0.6*side)*sin(uT*8.0-v*7.0+uv.x*9.0)+uBl*(0.3+0.7*f)*(0.35+0.65*side));
+  p+=(a<0.0?uSwR:uSwL)*w;                                                                    // the sleeves swing: his right, his left, each on its own springs
+  vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const OGX_ROBE_FS=DB_GLSL_L+OGX_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV; varying vec2 vU; varying vec4 vQ; varying float vF;
+#include <fog_pars_fragment>
+// a stitched roundel at c, radius r: a rope ring and a fine one, eight leaves round a knot
+float ogRoundel(vec2 q, vec2 c, float r){ vec2 p=(q-c)/r; float l=length(p); if(l>1.05) return 0.0; float a=atan(p.y,p.x), m=ogIn(abs(l-0.88)-0.1+0.022*cos(a*28.0)); m=max(m, ogIn(abs(l-0.69)-0.028));
+  float s=mod(a+0.3927,0.7854)-0.3927; vec2 lp=vec2(cos(s),sin(s))*l-vec2(0.42,0.0); float e=(length(lp/vec2(0.21,0.115))-1.0)*0.12; m=max(m, ogIn(e)*(1.0-ogIn(max(abs(lp.y)-0.014,abs(lp.x)-0.13)))); return max(m, ogIn(abs(l-0.13)-0.055)); }
+void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), v=vU.y, s=vQ.x, z=vQ.y, dS=vQ.z, dH=vQ.w; vec2 Q=vec2(s,z), S=vec2(abs(s),z);
+  vec3 c=ogWeave(Q); float gm=0.0;
+  { float y=v*7.6, fx=(fract(s/0.66)-0.5)*0.66; gm=ogIn(y-0.56); gm=max(gm, ogIn(length(vec2(fx,y-0.56))-0.27)*step(0.56,y)); gm=max(gm, ogIn(abs(length(vec2(fx,y-0.56))-0.41)-0.03)*step(0.56,y)); gm=max(gm, ogIn(length(vec2(fx,y-1.18))-0.08)); gm*=1.0-0.75*ogIn(abs(y-0.3)-0.035); }   // the neck: a stitched band, scallops and a line round them, a knot under each
+  gm=max(gm, ogRoundel(Q, vec2(0.0,-6.75), 1.7)); gm=max(gm, ogRoundel(S, vec2(2.75,-7.35), 1.0));                                                                    // the back: the great roundel, and one either side
+  { vec2 p=S-vec2(1.72,-8.35); float l=length(p); gm=max(gm, ogIn(abs(l-0.42)-0.05)*step(p.y,0.12)); gm=max(gm, ogIn(length(S-vec2(1.3,-8.3))-0.11)); }                 // (a scroll between them)
+  for(int i=0;i<4;i++){ vec2 kp=vec2(i==1?-0.42:i==2?0.42:0.0, -8.85-0.44*float(i==3?2:i==0?0:1)); vec2 p=Q-kp; gm=max(gm, ogIn(abs(p.x)*0.9+abs(p.y)-0.17)); }      // knots down the train
+  { vec2 p=(S-vec2(5.45,-5.0))/1.05; float l=length(p), a=atan(p.y,p.x), sp=fract(l*3.2-a/6.28318); gm=max(gm, ogIn(abs(sp-0.5)/3.2-0.05)*(1.0-smoothstep(0.92,0.97,l))); }   // a stitched spiral on each sleeve
+  float e=min(dS,dH), along=dS<dH ? z : s, fx=abs(fract(along/0.62)-0.5)*0.62, fy=abs(e-0.32), dl=fx+fy*0.95-0.2, bm=ogIn(e-0.64), lz=ogIn(dl);                      // the border: lozenges in a gold band, a knot in each
+  float bg=max(bm*(1.0-lz)*(1.0-0.7*ogIn(abs(e-0.1)-0.022))*(1.0-0.7*ogIn(abs(e-0.54)-0.022)), ogIn(length(vec2(fx,fy))-0.07)); c=mix(c, OG_IND2, bm*lz); gm=mix(gm, bg, bm);
+  c*=0.72+0.28*smoothstep(-0.75,0.35,vF);                                                      // down in the folds
+  if(fr){ c=ogLit(c, n, vv, k); vec3 g=ogGold(gm, Q, n, vv, k, uGl)*(0.84+0.16*smoothstep(-0.75,0.35,vF)); c=mix(c*(1.0-0.45*min(1.0,(abs(dFdx(gm))+abs(dFdy(gm))))*(1.0-gm)), g, gm); }
+  else c=mix(OG_IND2*1.25, c, 0.25)*mix(0.75,1.0,k)+OG_G*0.18*bm*(1.0-lz);                      // (the inside: the lining)
+  float ed=min(min(dS,dH), v*7.6); c=mix(uInk, c, smoothstep(0.035, 0.035+fwidth(ed)*1.6, ed)); float rim=abs(dot(n,vv)), rf=fwidth(rim)+1e-4; c=mix(uInk, c, smoothstep(0.13-rf,0.13+rf,rim));
+  gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+/* THE FILA: the same oval rim on his head, band and all; the cloth goes up, creases across the top and lies over to his left */
+function ogxFilaGeo(){ return tonyKeep('ogxFila', ()=>{ const V=(x,y,z)=>new T.Vector3(x,y,z), FACE=Math.PI/2, fd=ph=>Math.abs(Math.atan2(Math.sin(ph-FACE),Math.cos(ph-FACE)));
+  const tab=(t,x)=>{ for(let i=1;i<t.length;i++) if(x<=t[i][0]){ const [x0,y0]=t[i-1], [x1,y1]=t[i], q=(x-x0)/(x1-x0), e=q*q*(3-2*q); return y0+(y1-y0)*e; } return t[t.length-1][1]; };
+  const O=V(...NTJ_FILA.O), A=V(...NTJ_FILA.A).normalize(), X=V(1,0,0).addScaledVector(A,-A.x).normalize(), Z=new T.Vector3().crossVectors(X,A).normalize(), rimTh=ph=>tab([[0,0.36],[1.0,0.56],[1.57,0.73],[2.4,0.8],[Math.PI,0.83]], fd(ph))-0.08*Math.cos(ph);
+  const cl=new T.CatmullRomCurve3([V(0,0.3,0),V(-0.02,1.2,0),V(0.08,2.05,0),V(0.62,2.72,0),V(1.5,2.82,0),V(2.42,2.36,0),V(2.98,1.55,0)]), sa=[[0,2.38],[0.22,2.2],[0.42,1.72],[0.58,1.12],[0.75,0.98],[1,0.86]], sb=[[0,3.38],[0.3,3.2],[0.6,3.0],[1,2.66]], V0=0.13, c=new T.Vector3(), tg=new T.Vector3(), p=new T.Vector3(), q=new T.Vector3();
+  const tube=(ph,v,out)=>{ cl.getPoint(v,c); cl.getTangent(v,tg); const e=v>0.84 ? Math.pow(Math.max(0,1-Math.pow((v-0.84)/0.16,2)),0.45) : 1, dr=0.07*Math.sin(ph*5+v*6)*ntjSm(0.3,0.6,v), a=(tab(sa,v)+dr)*e, b=tab(sb,v)*e, k=-Math.cos(ph)*a; return out.copy(O).addScaledVector(X,c.x+tg.y*k).addScaledVector(A,c.y-tg.x*k).addScaledVector(Z,Math.sin(ph)*b); };
+  const NU=48, NV=25, pos=[], uvs=[], av=[], idx=[]; for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const u=i/NU, v=j/NV, ph=u*Math.PI*2; if(v<V0){ p.set(...headPt(rimTh(ph), ph, 1.05)); tube(ph,V0,q); p.lerp(q, ntjSm(0,1,v/V0)); } else tube(ph,v,p); pos.push(p.x,p.y,p.z); uvs.push(u,v); av.push(v); }
+  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+1, cc=a+NU+1, d=cc+1; idx.push(a,cc,b, b,cc,d); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2)); g.setAttribute('aV',new T.Float32BufferAttribute(av,1)); g.setIndex(idx); g.computeVertexNormals();
+  { const n=g.attributes.normal, P=g.attributes.position; let s=0; for(let i=0;i<=NU;i++){ const k=5*(NU+1)+i; s+=n.getX(k)*(P.getX(k)-O.x)+n.getZ(k)*(P.getZ(k)-O.z); } if(s<0){ for(let i=0;i<idx.length;i+=3){ const t=idx[i+1]; idx[i+1]=idx[i+2]; idx[i+2]=t; } g.setIndex(idx); g.computeVertexNormals(); }
+    for(let j=0;j<=NV;j++){ const a=j*(NU+1), b=a+NU, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } }
+  return g; }); }
+const OGX_FILA_FS=DB_GLSL_L+OGX_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV; varying vec2 vU;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), u=vU.x, v=vU.y, in1=0.5-abs(u-0.5); vec2 q=vec2(u*15.2,v*8.0); vec3 c=ogWeave(q); float gm=0.0;
+  gm=ogIn(abs(v-0.44+0.012*sin(u*37.7))-0.0055)+ogIn(abs(v-0.465+0.012*sin(u*37.7))-0.0028);                                     // the crease, stitched
+  c*=1.0-0.5*smoothstep(0.2,0.47,in1)*smoothstep(0.34,0.5,v)*(1.0-smoothstep(0.62,0.8,v)); c*=1.0-0.4*smoothstep(0.24,0.44,in1)*smoothstep(0.1,0.22,v)*(1.0-smoothstep(0.34,0.44,v));   // the shade inside the fold, and what lies under it
+  if(v<0.17){ float y=v/0.15, fx=abs(fract(u*20.0)-0.5), dl=fx+abs(y-0.5)*0.55-0.3, m=ogIn(y-1.0), lz=ogIn(dl), b=max((1.0-lz)*(1.0-0.7*ogIn(abs(y-0.12)-0.03))*(1.0-0.7*ogIn(abs(y-0.88)-0.03)), ogIn(length(vec2(fx*1.6,(y-0.5)*0.5))-0.08)); c=mix(c, OG_IND2, m*lz); gm=mix(gm,b,m); q=vec2(u*18.0,y); }
+  c=ogLit(c,n,vv,k); c=mix(c, ogGold(min(gm,1.0),q,n,vv,k,uGl), min(gm,1.0)); if(!fr) c*=0.5;
+  c=mix(uInk, c, smoothstep(0.012, 0.012+fwidth(v)*2.0, v)); float rim=abs(dot(n,vv)), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(0.24-rf,0.24+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+/* THE CORAL: the same two strings on the same paths, their beads barrels lying along them, end to end */
+function ogxBeadGeo(K){ return tonyKeep('ogxBeads', ()=>{ const cor=['#d8371c','#bf2814','#ea5230','#cf3018'].map(dbLin), gold=dbLin('#f4bd34'), items=[], alts=[], hang=[], hangA=[], V=T.Vector3, mx=new T.Matrix4();
+  const bar=new T.LatheGeometry([[0.24,-1],[0.72,-0.93],[0.98,-0.55],[1.03,0],[0.98,0.55],[0.72,0.93],[0.24,1]].map(p=>new T.Vector2(p[0],p[1])),9), nv=bar.attributes.position.count;
+  for(const c of NTJ_BEADS){ const P=tonyChainPath(K, c).P, PA=tonyChainPath(K, Object.assign({}, c, c.alt)).P, M=P.length-1, len=Q=>{ const L=[0]; for(let i=1;i<=M;i++) L.push(L[i-1]+Q[i][0].distanceTo(Q[i-1][0])); return L; }, L=len(P), LA=len(PA);
+    const at=(Q,L2,k)=>{ const dd=L2[M]*(k+0.5)/c.n; let i=0; while(i<M-1 && L2[i+1]<dd) i++; const t=Q[Math.min(M,i+3)][0].clone().sub(Q[Math.max(0,i-3)][0]).normalize(), n=Q[i][1], x=new V().crossVectors(t,n).normalize(), z=new V().crossVectors(x,t).normalize(), gb=k%6===3, h=((k*37)%11)/11, r=c.r*(gb?0.86:1.02+0.12*h); return [new T.Matrix4().compose(Q[i][0].clone().addScaledVector(n,0.06), new T.Quaternion().setFromRotationMatrix(mx.makeBasis(x,t,z)), new V(r, L2[M]/c.n*(gb?0.36:0.49), r)), Q[i][2]]; };
+    for(let k=0;k<c.n;k++){ const col=k%6===3?gold:cor[(k*7)%4], a=at(P,L,k), b=at(PA,LA,k); items.push([bar,a[0],col]); alts.push([bar,b[0],col]); for(let v=0;v<nv;v++){ hang.push(a[1]); hangA.push(b[1]); } } }
+  const g=kingMerge(items); g.setAttribute('aAlt', kingMerge(alts).attributes.position); g.setAttribute('aH', new T.Float32BufferAttribute(hang,1)); g.setAttribute('aHA', new T.Float32BufferAttribute(hangA,1)); return g; }); }
+function ogxTagGeo(){ return tonyKeep('ogxTag', ()=>{ const M=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z), gold=dbLin('#f4bd34'), grn=dbLin('#008751'), wht=dbLin('#f6f4ec'), cap=new T.CylinderGeometry(0.2,0.26,0.16,10);
+  return kingMerge([[new T.SphereGeometry(0.48,16,12),M(0,0,0),dbLin('#cf3018')],[cap,M(0,0.44,0),gold],[cap,M(0,-0.44,0),gold],[new T.CylinderGeometry(0.07,0.07,0.32,8),M(0,-0.58,0),gold],[new T.BoxGeometry(1.2,0.92,0.14),M(0,-1.14,-0.02),gold],
+    [new T.BoxGeometry(0.34,0.7,0.12),M(-0.35,-1.14,0.04),grn],[new T.BoxGeometry(0.34,0.7,0.12),M(0,-1.14,0.04),wht],[new T.BoxGeometry(0.34,0.7,0.12),M(0.35,-1.14,0.04),grn]]); }); }
+const OGX_CORAL_FS=DB_GLSL_L+OGX_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV, vC; varying vec2 vU;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(!gl_FrontFacing) n=-n; float d=dot(n,DB_L)-0.04, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, h=dot(n,normalize(DB_L+v)), hw=fwidth(h)*0.7+1e-4; vec3 c;
+  if(vC.r>0.3 && vC.g<0.13){ float e=abs(vU.y-0.5)*2.0;                                         // coral: deep in the shade, a glow through it where it is thin, dark at the drilled ends
+    c=mix(vC*vec3(0.42,0.2,0.34), vC, k); c+=vC*vec3(0.55,0.5,0.4)*smoothstep(0.62,0.3,rim)*(0.35+0.65*k); c*=1.0+0.1*sin(vU.y*23.0+vU.x*9.0); c*=1.0-0.62*smoothstep(0.78,1.0,e); c+=vec3(1.0,0.62,0.45)*0.3*smoothstep(0.86-hw,0.9+hw,h)*(1.0-smoothstep(0.7,0.9,e)); c+=vec3(0.75+0.5*uGl)*smoothstep(0.972-hw,0.972+hw,h); }
+  else if(vC.r>0.7 && vC.b<0.2) c=ogGold(1.0,vec2(0.0),n,v,k,uGl);
+  else { c=mix(vC*0.62,vC,k); c+=vec3(0.5)*smoothstep(0.95-hw,0.95+hw,h); }
+  c=mix(uInk,c,smoothstep(0.24-rf,0.24+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+/* THE ARMS: the same hose in the same sleeve, the sleeve wider and in the robe's cloth. aK: 0 skin, 1 cloth, 2 gold, 3 ink; aP how far a point of the hand faces out of the palm */
+function ogxArmGeo(skin, sx){ return tonyKeep(sx<0?'ogxArmR':'ogxArmL', ()=>{ const items=[], aT=[], aK=[], aP=[], I=new T.Matrix4(), add=(geo,c,t,k,pz)=>{ items.push([geo,I,c]); const n=geo.attributes.position.count, N=geo.attributes.normal; for(let i=0;i<n;i++){ aT.push(typeof t==='function'?t(i):t); aK.push(k); aP.push(pz?Math.max(0,N.getZ(i)):0); } }, ind=dbLin('#4028c8'), gold=dbLin('#f4bd34');
+  { const tube=new T.CylinderGeometry(1,1,1,24,20,true), p=tube.attributes.position, n=tube.attributes.normal, ts=[]; for(let i=0;i<p.count;i++){ const t=(p.getY(i)+0.5)*0.9, a=Math.atan2(p.getZ(i),p.getX(i)), b=1+2.25*Math.pow(ntjSm(0.3,0.9,t),1.25), f=1+0.07*Math.sin(a*7)*ntjSm(0.4,0.9,t); ts.push(t); p.setXYZ(i, p.getX(i)*b*f, 0, p.getZ(i)*b*f); } add(tube, ind, i=>ts[i], 1); }
+  { const r=new T.TorusGeometry(3.25,0.34,8,32); r.rotateX(Math.PI/2); add(r, gold, 0.9, 2); }
+  { const fa=new T.CylinderGeometry(0.78,0.78,1,12,8,true), p=fa.attributes.position, ts=[]; for(let i=0;i<p.count;i++){ ts.push(0.42+0.57*(p.getY(i)+0.5)); p.setY(i,0); } add(fa, skin, i=>ts[i], 0); }
+  for(const [g,part] of toonHand({ sx:-sx, wristR:0.78, pose:'wave', size:1.16 }).parts) add(g, part==='ink' ? dbLin(DB_INK) : skin, 1, part==='ink'?3:0, true);
+  const g=kingMerge(items); g.setAttribute('aT', new T.Float32BufferAttribute(aT,1)); g.setAttribute('aK', new T.Float32BufferAttribute(aK,1)); g.setAttribute('aP', new T.Float32BufferAttribute(aP,1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,0),16); return g; }); }
+const OGX_ARM_VS=`
+attribute float aT, aK, aP; uniform vec3 uA0, uA1, uA2, uAn, uHX, uHY, uHZ, uSl; uniform float uAr, uAq; varying vec3 vNv, vV, vC; varying vec2 vU; varying float vK, vP;
+#include <fog_pars_vertex>
+void main(){ float cl=step(0.5,aK)*step(aK,2.5)*(1.0-step(0.99,aT)), up=clamp(normalize(uA2-uA1+vec3(0.0,1e-4,0.0)).y,0.0,1.0), t=aT*(1.0-0.34*up*cl), u=1.0-t;      // an arm that goes up comes out of its sleeve
+  vec3 c=u*u*uA0+2.0*u*t*uA1+t*t*uA2, tg=normalize(2.0*u*(uA1-uA0)+2.0*t*(uA2-uA1)+vec3(0.0,1e-4,0.0)), n2=normalize(cross(uAn,tg)), n1=cross(tg,n2), r=n1*position.x+tg*position.y+n2*position.z, n=n1*normal.x+tg*normal.y+n2*normal.z, p;
+  if(aT>0.99){ p=c+(uHX*position.x+uHY*position.y+uHZ*position.z)*uAr; n=uHX*normal.x+uHY*normal.y+uHZ*normal.z; }                                                   // the hand, on a frame of its own
+  else { float rl=length(r.xz)+abs(r.y), hang=smoothstep(0.3,0.9,aT)*step(1.3,rl)*cl; vec3 rd=normalize(r+vec3(0.0,1e-4,0.0)); float below=clamp(-rd.y+0.25,0.0,1.25), above=clamp(rd.y,0.0,1.0);
+    p=c+r*uAr*(1.0-0.45*hang*above); p.y-=hang*uAr*(below*2.7+up*1.5)*(rl-1.0)/2.1; p+=tg*hang*below*uAr*0.6; p+=uSl*hang*(rl-1.0)*0.4; }
+  vC=color; vU=uv; vK=aK; vP=aP; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const OGX_ARM_FS=DB_GLSL_L+OGX_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV, vC; varying vec2 vU; varying float vK, vP;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), rim=dot(n,v), rf=fwidth(rim)+1e-4, rk=0.34; vec3 c;
+  if(vK<0.5){ c=mix(vC*1.12, ${tonyV3('#b97a52')}, smoothstep(0.3,0.62,vP)); c=mix(c*vec3(0.6,0.5,0.46), c, k); rk=0.46; }                                          // his skin, warm in the shade; the palm paler than the back
+  else if(vK<1.5){ c=ogWeave(vec2(vU.x*11.4, vU.y*6.0)); c=fr ? ogLit(c,n,v,k) : mix(OG_IND2*1.25,c,0.2); rk=0.16; }
+  else if(vK<2.5) c=ogGold(1.0,vec2(vU.x*22.0,vU.y),n,v,k,uGl); else c=uInk;
+  c=mix(uInk,c,smoothstep(rk-rf,rk+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`;
+// the paint on the body under the robe, and the tail: the same cloth, in strips, its threads as they were
+const OGX_SKIN_FX=(()=>{ const a='return mix(mix(c, SKY, 0.85*s*fade), GOLD, 0.95*g*fade); }', f=NTJ_SKIN_FX.fpars; if(!f.includes(a)) console.error('tunde: the paint has moved');
+  return Object.assign({}, NTJ_SKIN_FX, { key:'ogx-1', fpars:f.replace(a,'c*=0.92+0.16*fract(sin(floor(q)*12.9898+4.1)*43758.5453); c*=1.0-0.42*fade*smoothstep(0.455-w,0.485+w,f); return mix(mix(c, SKY, 0.85*s*fade), GOLD, 0.95*g*fade); }') }); })();
+// his record (No Carry Last, 128 bpm; its form in SONG_ENGINE.songs.noCarryLast): where both sleeves go up. The final lap comes in two bars before the last chorus
+const OGX_FORM={ theme:[[0,'W']], theme2:[[0,'W']], final:[[0,'W'],[32,'W']], shout:[[0,'W']] };
+function ogxDress(g, K, X){
+  ntjDress(g, K, X);
+  const ud=g.userData, S=X.S, D=S.ntj, INK={ value:dbLin(DB_INK) }, GL={ value:0 }, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K }, skin=X.skin.clone().convertSRGBToLinear();
+  if(ud.glow) glowBehind(ud.glow); wibInk(ud);
+  D.fm.geometry=ogxFilaGeo(); D.fm.material=dbShader(NTJ_FILA_VS, OGX_FILA_FS, Object.assign({}, D.fm.material.uniforms, { uInk:INK, uGl:GL }), { side:T.DoubleSide });
+  const RB=ogxRobeBuild(FK), ru=D.robe.material.uniforms, SW=[{ value:new T.Vector3() },{ value:new T.Vector3() }]; D.robe.geometry=RB.geo; D.RB=RB; D.pt=ogxRobePt; D.tmp=null; D.B=null; D.dz0=null; D.posed=-1;
+  D.robe.material=dbShader(OGX_ROBE_VS, OGX_ROBE_FS, { uT:ru.uT, uFl:ru.uFl, uBl:ru.uBl, uGl:ru.uGl, uInk:INK, uSwR:SW[0], uSwL:SW[1] }, { side:T.DoubleSide });
+  { const u=D.beads.material.uniforms; D.beads.geometry=ogxBeadGeo(FK); D.beads.material=dbShader(TONY_PROP_VS, OGX_CORAL_FS, { uInk:INK, uGl:u.uGl, uNeoSq:u.uNeoSq, uNeoRd:u.uNeoRd, uSw:u.uSw, uWind:u.uWind }, { vertexColors:true, defines:{TONY_SQ:'',TONY_HANG:''} }); }
+  D.tag.children[0].geometry=ogxTagGeo(); D.tag.children[0].material=dbShader(TONY_PROP_VS, OGX_CORAL_FS, { uInk:INK, uGl:GL }, { vertexColors:true });
+  const H=[]; D.arms.forEach((A,i)=>{ A.m.geometry=ogxArmGeo(skin, A.sx); const h={ x:new T.Vector3(1,0,0), y:new T.Vector3(0,1,0), z:new T.Vector3(0,0,1), on:false }; H.push(h); A.m.material=dbShader(OGX_ARM_VS, OGX_ARM_FS, Object.assign({ uInk:INK, uGl:GL, uHX:{value:h.x}, uHY:{value:h.y}, uHZ:{value:h.z}, uSl:SW[i] }, A.AU), { vertexColors:true, side:T.DoubleSide }); });
+  const pr=new T.Object3D(); g.add(bodyPart(pr)); ud.motionProbes.push(['sleeves',pr,'pos']);     // (how far the two sleeves swing, all told)
+  ud.foot=6.2; ud.nose=5.4; ud.under=2.35;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
+  S.ogx={ GL, SW, H, pr, ru, sc:castSched(0.469), sx:0, sxV:0, sz:0, szV:0, l0:0, l0V:0, l1:0, l1V:0, done:-99 };
+  ogxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
+}
+const _ogV=new T.Vector3(), _ogY=new T.Vector3(), _ogZ=new T.Vector3();
+function ogxTick(o, R, now, dt, S, C, q){
+  const D=S.ntj, X=S.ogx, P=!!q.portrait, x=C.beats+(C.k||0), rate=Math.max(0.3,C.rate||2), celeb=!!(q.fin||q.celeb) && S.cur!=='lose', looking=!P && ((S.rd||0)>0.2 || !!(q.lk && q.lk.g && q.lk.g.ov));
+  // ---- his record: the sleeves thrown wide as a chorus lands (the lead's own gag, set to land on it)
+  if(X && !P){ const s=castSchedule(X.sc, now, 'noCarryLast', OGX_FORM), nw=now+CAST_LEAD; for(let i=0;i<s.n;i++){ const to=s.t[i]-nw; if(to>0.05 && to<0.7 && Math.abs(s.t[i]-X.done)>1 && q.racing && !q.spin && !looking && !D.hc && !celeb && (!D.G || D.G.idle)){ X.done=s.t[i]; D.G={ kind:'lead', b:x+to*rate, t0:now }; D.lastLead=now; } } }
+  ntjTick(o, R, now, dt, S, C, q); if(!X) return;
+  const bf=x-Math.floor(x), odd=((Math.floor(x)%2)+2)%2, live=C.rate>0.2 && !P, spd=q.spd||0, pulse=live ? Math.exp(-bf*5)*Math.sin(Math.PI*Math.min(1,bf*2.5)) : 0;
+  // ---- the sleeves: out of the turn, back with speed, and from side to side with his step; a drape that is flung drags the rest after it
+  if(P){ X.sx=X.sz=X.l0=X.l1=0; X.sxV=X.szV=X.l0V=X.l1V=0; } else { const st=live ? Math.sin(Math.PI*x/2) : 0;
+    dbSpring(X,'sx','sxV', ldClamp(-2.6*(S.ty||0),-1.1,1.1)+0.42*st, 6.5, 0.32, dt); dbSpring(X,'sz','szV', -0.9*Math.min(1,spd/150)+0.2*pulse, 6, 0.4, dt); dbSpring(X,'l0','l0V', (odd?0.5:-0.2)*pulse*2, 9, 0.3, dt); dbSpring(X,'l1','l1V', (odd?-0.2:0.5)*pulse*2, 9, 0.3, dt); }
+  const sx=ldClamp(X.sx,-1.3,1.3), sz=ldClamp(X.sz,-1.4,0.6); X.SW[0].value.set(sx-0.35*X.l0, 0.45*Math.max(0,-sx)+X.l0*0.6, sz); X.SW[1].value.set(sx+0.35*X.l1, 0.45*Math.max(0,sx)+X.l1*0.6, sz);
+  X.pr.position.set(10*sx,0,0); X.GL.value=P ? 0 : X.ru.uGl.value;
+  // ---- the hands: open, palm to the front (to the cap when he pushes it back), the fingers up and a little out, a turn of the wrist on the beat
+  D.arms.forEach((A,i)=>{ const h=X.H[i], U=A.AU, fix=(P && S.cur==='chai') || (!P && D.fixB!=null && !D.G && !celeb && A.sx<0);
+    _ogV.copy(U.uA2.value).sub(U.uA1.value).normalize(); _ogY.set(A.sx*0.22+(P||!live?0:0.2*Math.sin(Math.PI*x)),0.75,fix?-0.1:0.05).addScaledVector(_ogV,0.75).normalize(); _ogZ.set(fix?0:-A.sx*0.12,fix?-0.15:0.05,fix?-1:1); _ogZ.addScaledVector(_ogY,-_ogZ.dot(_ogY)).normalize();
+    if(P || !h.on || dt===0){ h.y.copy(_ogY); h.z.copy(_ogZ); } else { const k=1-Math.exp(-dt*18); h.y.lerp(_ogY,k).normalize(); h.z.lerp(_ogZ,k); if(h.z.lengthSq()<0.05) h.z.copy(_ogZ); h.z.addScaledVector(h.y,-h.z.dot(h.y)).normalize(); } h.on=A.e>0.02; h.x.crossVectors(h.y,h.z).normalize(); });
+}
+const OGX=Object.assign({}, NTJ, { skinFx:OGX_SKIN_FX, dress:ogxDress, tick:ogxTick, _na:null });
+function dressTunde2(g, K){ OGX.skinU={ uGloss:{ value:new T.Vector4(0.16, 0.05, 0, 0) }, uNtTurn:{ value:0 } }; return dressNeo(g, K, OGX); }
+if(TUNDE_NEW) NEO_KITS.naijaJr=dressTunde2;
+// ---- TUNDE, THE GREAT ROBE: end ----
 
 // ---- NEO SLOT migizi ----
 /* ============== MIGIZI (id migizi): a new racer on the Neo Proto template ============== *
