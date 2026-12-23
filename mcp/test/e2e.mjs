@@ -2468,6 +2468,42 @@ await check('Kenji Tachibana Jr., the lacquer: his armour, his face guard, his c
     for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500)); }
 });
 
+await check('Ankhamun, the goldsmith\'s work: the same racer in better materials, his nemes, his collar and his cobra where they were; his light still follows the music, goes out when he is hit and comes back; the cobra tastes the air; he wins with the crook and the flail; ?pharaoh=0 is the first cut, and both race the same race, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'pharaoh');
+  assert.ok(me && me.name === 'Ankhamun', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'pharaoh', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false;
+  const own = ['pha-nemes', 'pha-uraeus', 'pha-collar', 'pha-arm-r', 'pha-arm-l', 'pha-ankh', 'pha-crook', 'pha-flail'];
+  for (const k of own) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // the same two seconds on both cuts, for the end of the check: nothing he is made of may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run), probe = (m, n) => m.probes.find(q => q.probe === n);
+  // his light moves with the beat (ten units for one of light), and the cobra puts its tongue out now and then
+  { const m = json(await call('race_motion', { seconds: 10 })); assert.ok(probe(m, 'light').travel > 8, 'his light follows the beat: ' + probe(m, 'light').travel); assert.ok(probe(m, 'tongue').travel > 10, 'the cobra tastes the air: ' + probe(m, 'tongue').travel); }
+  // hit: the torches go out and are lit again (all the way down and up), and his neck eases
+  json(await call('race_fx', { hit: 1 })); { const m = json(await call('race_motion', { seconds: 6, series: true })), v = probe(m, 'light'); assert.ok(v.travel > 6, 'out, and lit again: ' + v.travel); assert.ok(probe(m, 'uraeus').travel > 2, 'the headcloth is knocked askew and set straight: ' + probe(m, 'uraeus').travel); assert.ok(probe(m, 'neck').snaps <= 3, 'his neck eases: ' + probe(m, 'neck').snaps); }
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); let held = false; for (let i = 0; i < 16 && !held; i++) { json(await call('race_drive', { seconds: 0.25 })); held = await seen('pha-crook') && await seen('pha-flail'); } assert.ok(held, 'the crook and the flail');
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?pharaoh=0, on a page of its own: the first cut, and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&pharaoh=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?pharaoh=0 page connected');
+    await grid(); for (const k of own) assert.equal((await node(k)).name, k, 'the first cut has his ' + k);
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
+    assert.ok(!probe(json(await call('race_motion', { seconds: 1 })), 'light'), 'it is the first cut: no probe of the new');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?pharaoh=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
   assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
