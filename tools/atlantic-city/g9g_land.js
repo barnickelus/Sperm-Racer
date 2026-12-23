@@ -41,13 +41,22 @@
     if(d.w){ (S.blkSold=S.blkSold||{})[b.id]=e.y; if(era==='1987') S.blk87=(S.blk87|0)+1; } return true; }
   const blkSum=S=>{ S.blocks=BLOCKS.filter(b=>blkFull(S,b)).length; };
 
+  // the errand (hudJob, g3_mob): what their land and their paper are waiting for. In 1932 the board, then the block they have begun; at home, the
+  // casino that needs the block, or whoever pays for the rest. Each is shown until they have stood at the board with it.
+  function landJob(){ if(!(Y32() || Y87()) || !roadFound() || !CAL.day || !W.haul) return null; const S=fold(), at=mkNow().at, pin=[MKP.x, MAP.DECK_Y+120, MKP.z]; let J=null;
+    if(Y32()){ if(S.blocks) return null; const b=BLOCKS.filter(b=>blkLots(S,b).length).sort((a,c)=>blkLots(S,c).length-blkLots(S,a).length)[0];
+      if(b) J={key:'half'+b.id+blkLots(S,b).length, text:blkOn(b).replace(/^t/,'T')+' · '+blkLots(S,b).length+' of 4 lots are yours · the price board'}; else if(W.haul.cents>=500) J={key:'cheap', text:'The broker’s still got a board up · see what a lot goes for'}; }
+    else { const b=BLOCKS.find(b=>blkFull(S,b,at)), old=S.lots.concat(S.plots).some(l=>!l.sold && lotStamp(l)<=at) || S.sh.some(q=>q.left && q.at<=at && q.y!==1987);
+      if(b) J={key:'whole'+b.id, text:'You own all of '+blkOn(b)+', and a casino needs it · the price board'}; else if(old) J={key:'paper', text:'What you bought back then is worth money now · the price board'}; }
+    if(!J) return null; if(MKP.panel) MKP.seen=J.key; return MKP.seen===J.key ? null : Object.assign(J,{pin}); }
+
   // ---------- their dealings in land (the panel's buttons: lb<block>.<lot>, bl<block> the rest of it, ls<lot's line>, bs<block> the whole block) ----------
   function blkDeal(k, S, q, have, B){ const O=mate();
     if(k.startsWith('blk-')){ MKU.blk=k.slice(4)||null; return; }
     if(k.startsWith('lb')||k.startsWith('bl.')){ const all=k.startsWith('bl.'), [id,js]=(all ? k.slice(3) : k.slice(2)).split('.'), b=BLK[id]; if(!b || !blkBuys(q.e)) return; const F=blkFronts(b), mine=blkLots(S,b), T=[]; for(let j=0;j<BLK_N;j++) if((all || j===+js) && !mine.some(l=>l.j===j) && !(F && blkTaken(S,F[j]))) T.push(j); const sum=T.reduce((a,j)=>a+blkPx(q.land,b,j),0);
       if(!T.length) return; if(have<sum) return mkSay('broke'); mkPay(sum); for(const j of T){ const d={a:b.a, k:b.id, j, c:blkPx(q.land,b,j), d:q.md}; if(F && F[j]){ d.x0=Math.round(F[j].x0); d.x1=Math.round(F[j].x1); d.t=F[j].t; } recAdd('lb',d,B); if(F && F[j]) soldPost(F[j], true); }
       if(W.au){ sfxCoin(5000); sfxChime(); } const S2=fold(), full=blkFull(S2,b); blkPostsDraw(); mkSay(full ? 'block' : 'land');
-      if(full){ toast('★ The whole block', b.st+', all four lots, for '+round$(blkLots(S2,b).reduce((a,l)=>a+l.c,0))+' together. One lot’s a fence. Four’s a casino.'); burst(me().r.x, me().r.y+20, me().r.z, 0xf0c040, 26, 70, 1.2, 5); const first=!ROAD.seen.block; ROAD.seen.block=1; roadSave(); mindLater(3, ()=>{ if(W.on) birdsWhen(first ? ROAD_SAY.block : FRESH_OF(ROAD_SAY.blocks), 12); }); }
+      if(full){ toast('★ The whole block', b.st+', all four lots, for '+round$(blkLots(S2,b).reduce((a,l)=>a+l.c,0))+' together. One lot’s a fence. Four’s a casino.'); burst(me().r.x, me().r.y+20, me().r.z, 0xf0c040, 26, 70, 1.2, 5); const first=!ROAD.seen.block; ROAD.seen.block=1; roadSave(); mindLater(3, ()=>{ if(W.on) birdsWhen(S2.blocks===BLOCKS.length ? ROAD_SAY.town : first ? ROAD_SAY.block : FRESH_OF(ROAD_SAY.blocks), 12); }); }
       else { toast('★ '+(T.length===1 ? 'A lot' : T.length+' lots')+' on '+blkOn(b), 'Bought for '+round$(sum)+'. '+blkLots(S2,b).length+' of 4. '+(q.e==='1932' && T.includes(BLK_N-1) ? b.on+' took the money, and is moving to the mainland.' : 'The deed is good in any later year.')); if(O && !birdsBusy()) mindLater(2.6, ()=>{ if(W.on && !birdsBusy()) say(O, birdOne(O,'lotbuy'), 2.8); }); } return; }
     if(k.startsWith('ls')||k.startsWith('bs.')){ if(!blkSells(q.e)) return mkSay('none'); const whole=k.startsWith('bs.'); let l=null, b=null, c=0, paid=0;
       if(whole){ b=BLK[k.slice(3)]; if(!b || !blkFull(S,b,q.at)) return; paid=blkLots(S,b).reduce((a,x)=>a+x.c,0); c=blkPx(q.land,b,0,true)*BLK_N; mkGet(c); recAdd('ls',{k:b.id, w:1, c, d:q.md},B); }

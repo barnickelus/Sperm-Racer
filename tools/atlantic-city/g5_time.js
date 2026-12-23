@@ -409,7 +409,7 @@
     if(NOW()){ if(S.match && !S.heir) return F.called ? {key:'heir', text:'Somebody at the Finch & Wren window knows your names', pin:win} : null;
       if(!S.match && F.shutSeen && (S.open || roadFound('1927'))) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:ROAD.ray ? wayPin() : null};
       return null; }
-    if(Y32()) return null;
+    if(Y32()) return S.open && S.bal27>0 && roadFound() ? {key:'tin', text:ROAD.seen.leo32 ? 'Your money is in Mr. Finch’s tin box · his card table' : 'You had money at the Penny Savings · look for Mr. Finch', pin:[win[0], win[1], win[2]+(F.tz||0)]} : null;
     if(!S.open) return F.called ? {key:'call', text:'The man at the Penny Savings window speaks bird · land by him', pin:win} : null;
     if(Y29()) return F.news===CRASH() ? null : !CRASH() ? {key:'top', text:'Two years on · look in on Mr. Finch, at his window', pin:win} : {key:'crash', text:'What’s everybody shouting about? · ask Mr. Finch, at his window', pin:win};
     if(F.carry==='note') return {key:'note', text:'Carry Mr. Finch’s note to Miss Wren · the taffy cart, up the boards', pin:wr};
@@ -475,7 +475,7 @@
     if(!W.don) W.camFocus=null;
     if((F.talk || F.panel) && B.mode!=='air') W.camFocus = F.talkAt==='wren' && F.talk ? [FIN.wx+16, F.y+26, FIN.wz-9] : [F.x, F.y+28, F.z-9];
     // the pin over the next place to go, the same size on the screen near or far
-    const J=timeJob(), p=J&&J.pin, pin=F.pin;
+    const J=timeJob() || (roadJob() && !Y32() ? null : landJob()), p=J&&J.pin, pin=F.pin;
     if(!p || W.cover) pin.visible=false;
     else { const c=camera.position, d=Math.hypot(p[0]-c.x, p[1]-c.y, p[2]-c.z), s=clamp(d*0.06, 12, 900), bob=Math.sin(t*3)*s*0.08; pin.visible=d>60; pin.scale.set(s*0.75, s, 1); pin.position.set(p[0], p[1]+s*0.5+bob, p[2]); }
     if(!W.don) hudJob();

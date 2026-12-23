@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='eb00a85d';window.ACW_CAST='162dc4d7';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='2b43b138';window.ACW_CAST='162dc4d7';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; eb00a85d</small>
+    <small class="ed">Version of 23 December 2026 &middot; 2b43b138</small>
   </div>
 </div>
 <script>
@@ -129259,6 +129259,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     blocks:[ [['t','ANOTHER one! We’re gonna run outta TOWN!'],['v','That’s usually when they run us out of it.']],
       [['v','All four. The last one cried a little.'],['t','The LADY?'],['v','Me.']],
       [['t','Four lots, side by side by side by SIDE!'],['v','In Monopoly, this is where people stop talkin’ to you.']] ],
+    town:[['t','That’s ALL of ’em, Vin! Every STREET! It’s OURS! The whole TOWN!'],['v','I figured we’d get arrested first.'],['t','Two birds and eleven BUCKS!'],['v','Now it’s our problem when it floods.']],
     sold:[ [['t','Did you see that CHECK? It had a COMMA in it! It had TWO!'],['v','I never been in a room with a comma before.']],
       [['v','They’re gonna put a casino on it.'],['t','And we’re gonna put a POOL on it! On what we GOT!'],['v','We’re birds, Tony. It’s a bath.']] ],
     // the land office at home, before they have ever met his father
@@ -134771,9 +134772,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
 
   // the line on the screen: what comes next, and an arrow that points the way to it
   const _jf=new T.Vector3(), JOB_WAY=['straight ahead','ahead, to the right','to your right','behind you, to the right','behind you','behind you, to the left','to your left','ahead, to the left'], JW={a:0, k:0, t:0};
+  // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then what their land is waiting for: g9g_land; then the Don's; then the trade's: g9e_trade)
+  // (in 1932 the money and the land come before the way home: it is what they are there for, and the lit pipe will wait)
+  const jobMoney=()=>timeJob() || landJob(), jobNow=()=>(Y32() ? jobMoney() || roadJob() : roadJob() || jobMoney()) || (W.don && DON_JOB[W.don.stage] ? null : tradeJob() || roadJob(true));
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=roadJob() || timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob() || roadJob(true));   // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
+    const F=jobNow();
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;
@@ -136518,7 +136522,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(NOW()){ if(S.match && !S.heir) return F.called ? {key:'heir', text:'Somebody at the Finch & Wren window knows your names', pin:win} : null;
       if(!S.match && F.shutSeen && (S.open || roadFound('1927'))) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:ROAD.ray ? wayPin() : null};
       return null; }
-    if(Y32()) return null;
+    if(Y32()) return S.open && S.bal27>0 && roadFound() ? {key:'tin', text:ROAD.seen.leo32 ? 'Your money is in Mr. Finch’s tin box · his card table' : 'You had money at the Penny Savings · look for Mr. Finch', pin:[win[0], win[1], win[2]+(F.tz||0)]} : null;
     if(!S.open) return F.called ? {key:'call', text:'The man at the Penny Savings window speaks bird · land by him', pin:win} : null;
     if(Y29()) return F.news===CRASH() ? null : !CRASH() ? {key:'top', text:'Two years on · look in on Mr. Finch, at his window', pin:win} : {key:'crash', text:'What’s everybody shouting about? · ask Mr. Finch, at his window', pin:win};
     if(F.carry==='note') return {key:'note', text:'Carry Mr. Finch’s note to Miss Wren · the taffy cart, up the boards', pin:wr};
@@ -136584,7 +136588,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(!W.don) W.camFocus=null;
     if((F.talk || F.panel) && B.mode!=='air') W.camFocus = F.talkAt==='wren' && F.talk ? [FIN.wx+16, F.y+26, FIN.wz-9] : [F.x, F.y+28, F.z-9];
     // the pin over the next place to go, the same size on the screen near or far
-    const J=timeJob(), p=J&&J.pin, pin=F.pin;
+    const J=timeJob() || (roadJob() && !Y32() ? null : landJob()), p=J&&J.pin, pin=F.pin;
     if(!p || W.cover) pin.visible=false;
     else { const c=camera.position, d=Math.hypot(p[0]-c.x, p[1]-c.y, p[2]-c.z), s=clamp(d*0.06, 12, 900), bob=Math.sin(t*3)*s*0.08; pin.visible=d>60; pin.scale.set(s*0.75, s, 1); pin.position.set(p[0], p[1]+s*0.5+bob, p[2]); }
     if(!W.don) hudJob();
@@ -136804,7 +136808,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   }
 
   // ---------- what moves on it: the two birds, the next errand, the people they know ----------
-  function amJob(){ const F=timeJob(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
+  function amJob(){ const F=jobNow(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
   function amOver(){
     const g=AM.mo.getContext('2d'), d=AM.dpr, w=AM.w, h=AM.h, now=NOW(), S=now?AM_ST.now:AM_ST.old, o=[0,0], q=[0,0], t=W.t, B=[], NB=AM.boxes;
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
@@ -139319,7 +139323,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     MKP.tex.needsUpdate=true; }
   const makeCrumb=()=>makeFolk({as:Y87() ? {k:'crumb87', c1:0xf4f4f8, c2:0x2a2e3a, c3:0xf0c050, hr:0x241a14, sk:0xf0c8a8, age:0, vig:3, drive:'LR', grip:[0,.8], who:'broker'}
     : {k:'crumb', c1:0x8a5a4a, c2:0x5a4a42, c3:0x2f5a48, hr:0x5a3a22, sk:0xf0c4a0, age:1, vig:Y29() ? 1 : 3, size:106, drive:'LR', who:'broker'}});
-  function buildMarket(){ const y=MAP.DECK_Y, x=MKP.x, z=MKP.z, e=W.era, H=MK_HOUSE[e], G=new T.Group(); G.name='acw-market'; add(G); MKP.panel=false; MKP.drawn=null; MKP.said=0; MKP.near=false; MKP.idleT=9; MKP.p=null;
+  function buildMarket(){ const y=MAP.DECK_Y, x=MKP.x, z=MKP.z, e=W.era, H=MK_HOUSE[e], G=new T.Group(); G.name='acw-market'; add(G); MKP.panel=false; MKP.seen=null; MKP.drawn=null; MKP.said=0; MKP.near=false; MKP.idleT=9; MKP.p=null;
     if(TODAY()){   // (nobody left behind the counter: a machine, scuffed, with a crack across it, and it still works)
       G.add(mobSolid([ pt(BOX(30,58,11), bwM(x,y+29,z-8,1), 0x3a4048), pt(BOX(33,3,14), bwM(x,y+1.5,z-8,1), 0x24282e), pt(BOX(33,11,13), bwM(x,y+58,z-7.6,1), 0x24282e), pt(BOX(12,5,6), bwM(x+4,y+17,z-1.5, 1,1,1, -0.5,0,0), 0x5a626c), pt(BOX(5,4,0.8), bwM(x-9,y+15,z-2.1, 1,1,1, 0,0,0.2), 0xe8c040), pt(BOX(4,3,0.8), bwM(x-8,y+10,z-2.1, 1,1,1, 0,0,-0.12), 0xd84a4a) ]));
       const m=new T.Mesh(new T.PlaneGeometry(26,19.5), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+40,z-2.2); G.add(m); hfBox(x-15,x+15,z-14,z-2,y+63,1);
@@ -139451,13 +139455,22 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(d.w){ (S.blkSold=S.blkSold||{})[b.id]=e.y; if(era==='1987') S.blk87=(S.blk87|0)+1; } return true; }
   const blkSum=S=>{ S.blocks=BLOCKS.filter(b=>blkFull(S,b)).length; };
 
+  // the errand (hudJob, g3_mob): what their land and their paper are waiting for. In 1932 the board, then the block they have begun; at home, the
+  // casino that needs the block, or whoever pays for the rest. Each is shown until they have stood at the board with it.
+  function landJob(){ if(!(Y32() || Y87()) || !roadFound() || !CAL.day || !W.haul) return null; const S=fold(), at=mkNow().at, pin=[MKP.x, MAP.DECK_Y+120, MKP.z]; let J=null;
+    if(Y32()){ if(S.blocks) return null; const b=BLOCKS.filter(b=>blkLots(S,b).length).sort((a,c)=>blkLots(S,c).length-blkLots(S,a).length)[0];
+      if(b) J={key:'half'+b.id+blkLots(S,b).length, text:blkOn(b).replace(/^t/,'T')+' · '+blkLots(S,b).length+' of 4 lots are yours · the price board'}; else if(W.haul.cents>=500) J={key:'cheap', text:'The broker’s still got a board up · see what a lot goes for'}; }
+    else { const b=BLOCKS.find(b=>blkFull(S,b,at)), old=S.lots.concat(S.plots).some(l=>!l.sold && lotStamp(l)<=at) || S.sh.some(q=>q.left && q.at<=at && q.y!==1987);
+      if(b) J={key:'whole'+b.id, text:'You own all of '+blkOn(b)+', and a casino needs it · the price board'}; else if(old) J={key:'paper', text:'What you bought back then is worth money now · the price board'}; }
+    if(!J) return null; if(MKP.panel) MKP.seen=J.key; return MKP.seen===J.key ? null : Object.assign(J,{pin}); }
+
   // ---------- their dealings in land (the panel's buttons: lb<block>.<lot>, bl<block> the rest of it, ls<lot's line>, bs<block> the whole block) ----------
   function blkDeal(k, S, q, have, B){ const O=mate();
     if(k.startsWith('blk-')){ MKU.blk=k.slice(4)||null; return; }
     if(k.startsWith('lb')||k.startsWith('bl.')){ const all=k.startsWith('bl.'), [id,js]=(all ? k.slice(3) : k.slice(2)).split('.'), b=BLK[id]; if(!b || !blkBuys(q.e)) return; const F=blkFronts(b), mine=blkLots(S,b), T=[]; for(let j=0;j<BLK_N;j++) if((all || j===+js) && !mine.some(l=>l.j===j) && !(F && blkTaken(S,F[j]))) T.push(j); const sum=T.reduce((a,j)=>a+blkPx(q.land,b,j),0);
       if(!T.length) return; if(have<sum) return mkSay('broke'); mkPay(sum); for(const j of T){ const d={a:b.a, k:b.id, j, c:blkPx(q.land,b,j), d:q.md}; if(F && F[j]){ d.x0=Math.round(F[j].x0); d.x1=Math.round(F[j].x1); d.t=F[j].t; } recAdd('lb',d,B); if(F && F[j]) soldPost(F[j], true); }
       if(W.au){ sfxCoin(5000); sfxChime(); } const S2=fold(), full=blkFull(S2,b); blkPostsDraw(); mkSay(full ? 'block' : 'land');
-      if(full){ toast('★ The whole block', b.st+', all four lots, for '+round$(blkLots(S2,b).reduce((a,l)=>a+l.c,0))+' together. One lot’s a fence. Four’s a casino.'); burst(me().r.x, me().r.y+20, me().r.z, 0xf0c040, 26, 70, 1.2, 5); const first=!ROAD.seen.block; ROAD.seen.block=1; roadSave(); mindLater(3, ()=>{ if(W.on) birdsWhen(first ? ROAD_SAY.block : FRESH_OF(ROAD_SAY.blocks), 12); }); }
+      if(full){ toast('★ The whole block', b.st+', all four lots, for '+round$(blkLots(S2,b).reduce((a,l)=>a+l.c,0))+' together. One lot’s a fence. Four’s a casino.'); burst(me().r.x, me().r.y+20, me().r.z, 0xf0c040, 26, 70, 1.2, 5); const first=!ROAD.seen.block; ROAD.seen.block=1; roadSave(); mindLater(3, ()=>{ if(W.on) birdsWhen(S2.blocks===BLOCKS.length ? ROAD_SAY.town : first ? ROAD_SAY.block : FRESH_OF(ROAD_SAY.blocks), 12); }); }
       else { toast('★ '+(T.length===1 ? 'A lot' : T.length+' lots')+' on '+blkOn(b), 'Bought for '+round$(sum)+'. '+blkLots(S2,b).length+' of 4. '+(q.e==='1932' && T.includes(BLK_N-1) ? b.on+' took the money, and is moving to the mainland.' : 'The deed is good in any later year.')); if(O && !birdsBusy()) mindLater(2.6, ()=>{ if(W.on && !birdsBusy()) say(O, birdOne(O,'lotbuy'), 2.8); }); } return; }
     if(k.startsWith('ls')||k.startsWith('bs.')){ if(!blkSells(q.e)) return mkSay('none'); const whole=k.startsWith('bs.'); let l=null, b=null, c=0, paid=0;
       if(whole){ b=BLK[k.slice(3)]; if(!b || !blkFull(S,b,q.at)) return; paid=blkLots(S,b).reduce((a,x)=>a+x.c,0); c=blkPx(q.land,b,0,true)*BLK_N; mkGet(c); recAdd('ls',{k:b.id, w:1, c, d:q.md},B); }

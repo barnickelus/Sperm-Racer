@@ -140,7 +140,7 @@
   }
 
   // ---------- what moves on it: the two birds, the next errand, the people they know ----------
-  function amJob(){ const F=timeJob(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
+  function amJob(){ const F=jobNow(); if(F) return F; const D=W.don; if(D){ const p=pinTarget(); if(p) return {text:DON_JOB[D.stage]||'', pin:p}; } return null; }
   function amOver(){
     const g=AM.mo.getContext('2d'), d=AM.dpr, w=AM.w, h=AM.h, now=NOW(), S=now?AM_ST.now:AM_ST.old, o=[0,0], q=[0,0], t=W.t, B=[], NB=AM.boxes;
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
