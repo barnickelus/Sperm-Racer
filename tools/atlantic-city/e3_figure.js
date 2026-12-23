@@ -99,7 +99,21 @@
         F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[2.35,2.4,2.68,2.74][j], q=L(y), e=j===1||j===2?.13:.04; return [lx+(q[0]+e)*Math.sin(a), y+up*.6, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{}); } }
     else { // a shoe: the foot's own form, rounder at the toe, with a sole under it
       const zs=F.fine?[-1.66,-1.55,-1.25,-.7,-.1,.5,1.1,1.8,2.6,3.3,3.9,4.25,4.4]:[-1.6,-1,.2,1.6,3,4.3], C=nfCurve(F, [[-1.66,.1,1.2,.5],[-1.5,.62,1.75,.08],[-1.0,.86,2.2,.05],[-.3,.94,2.42,.05],[.5,.94,2.2,.05],[1.3,1.02,1.72,.05],[2.2,1.13,1.36,.05],[3.1,1.13,1.16,.05],[3.8,.94,.94,.06],[4.25,.5,.66,.12],[4.4,.08,.42,.3]]), n2=F.fine?16:7;
-      F.rings((j,i)=>{ const z=zs[j], [w,tp,b]=C(z), a=i/n2*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*k*Math.sign(si)*Math.pow(Math.abs(si),.72), c1>0 ? b+(tp-b)*(.34+.66*c1) : b+(tp-b)*.34*(1-Math.pow(-c1,.4)), z*k*(f?.94:1)]; }, zs.length,n2,sh,shoe,{}); } }
+      F.rings((j,i)=>{ const z=zs[j], [w,tp,b]=C(z), a=i/n2*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*k*Math.sign(si)*Math.pow(Math.abs(si),.72), c1>0 ? b+(tp-b)*(.34+.66*c1) : b+(tp-b)*.34*(1-Math.pow(-c1,.4)), z*k*(f?.94:1)]; }, zs.length,n2,sh,shoe,{});
+      // (white sneakers, near to: a coloured sole and collar, a stripe down the side and laces, so they part from the white sock)
+      if(shoe===7 && !F.lo){ const zk=k*(f?.94:1), S=(z,e)=>{ const [w]=C(z); return w*k+e; }, zz=F.fine?[-1.74,-1.5,-1.0,-.3,.5,1.3,2.2,3.1,3.8,4.25,4.48]:[-1.7,-.6,1.2,3.2,4.4];
+        F.rings((j,i)=>{ const z=zz[j], a=i/n2*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+S(Math.max(-1.62,Math.min(4.36,z)),.09)*Math.sign(si)*Math.pow(Math.abs(si),.4), .27+.27*Math.sign(c1)*Math.pow(Math.abs(c1),.4), z*zk]; }, zz.length,n2,sh,12,{});
+        const nn=F.fine?16:7; F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[2.02,2.1,2.5,2.58][j]-.16*Math.cos(a), q=L(y), e=j===1||j===2?.27:.1; return [lx+(q[0]+e)*Math.sin(a), y, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{});
+        if(F.fine) for(let b=0;b<3;b++) F.rings((j,i)=>{ const u=-1+2*j/4, a=i/4*2*Math.PI, z=1.0+b*.5, [w,tp]=C(z); return [lx+s*.04*z+u*w*k*.62, tp-.02+.09*Math.sin(a)-.32*u*u*(tp-.1)*.5+.05, z*zk+.13*Math.cos(a)]; },5,4,sh,12,{}); } } }
+  // A pack on the back: square at the base, round at the top, with a pocket on it, a flap, a loop to hang it by, and two straps
+  // over the shoulders and under the arms
+  function nfPack(F){ const n=F.fine?20:F.lo?6:9, box=(w,h,y0,z0,d,rows,slot)=>F.rings((j,i)=>{ const [u,g,e]=rows[j], a=i/n*2*Math.PI, si=Math.sin(a), co=Math.cos(a), p=v=>Math.sign(v)*Math.pow(Math.abs(v),.5), y=co*0; return [w*g*p(si)+y, y0+h*u, z0-d*e*(p(co)*.5+.5)]; }, rows.length,n,0,slot,{opt:6});
+    box(2.75,7.4,21.6,-3.05,2.6, F.fine ? [[0,.05,.3],[.01,.9,.94],[.06,1,1],[.4,1,1.04],[.72,.99,.98],[.86,.93,.86],[.95,.76,.66],[.99,.5,.42],[1,.05,.2]] : [[0,.1,.4],[.05,1,1],[.75,.98,.98],[1,.4,.4]],12);
+    if(F.lo) return;
+    box(2.05,3.1,22.3,-5.45,.95, F.fine ? [[0,.05,.3],[.03,.92,.9],[.12,1,1],[.8,1,.95],[.95,.92,.7],[1,.05,.3]] : [[0,.6,.5],[.2,1,1],[1,.7,.5]],15);
+    if(F.fine) F.rings((j,i)=>{ const t=j/8*Math.PI, a=i/5*2*Math.PI, r=.55+.1*Math.cos(a); return [r*Math.cos(t), 28.9+r*1.3*Math.sin(t), -3.5+.1*Math.sin(a)]; },9,5,0,12,{opt:6});
+    const P=[[2.0,28.0,-3.5],[2.35,30.6,-3.05],[2.65,32.6,-1.7],[2.85,33.1,-.2],[2.95,32.1,1.75],[3.1,29.6,3.15],[3.5,27.0,3.1],[4.45,24.9,1.6],[4.6,23.6,-.9],[3.0,22.8,-3.3]], C=[0,1,2].map(k=>F.curve(P.map((q,i)=>[i,q[k]]))), m=F.fine?26:10;
+    for(const s of [-1,1]) F.rings((j,i)=>{ const u=j/(m-1)*(P.length-1), a=i/4*2*Math.PI, q=C.map(c=>c(u)); return [s*(q[0]+.52*Math.cos(a)), q[1]+.12*Math.sin(a)*(u>1.5&&u<4?1:.2), q[2]+.16*Math.sin(a)]; },m,4,0,15,{opt:6}); }
   // The limbs of anybody, by a few choices, so every year's people are drawn alike.
   function nfLimbs(F, f, c){ for(const s of [-1,1]){ nfArm(F,f,s,c,F.armTag); nfLeg(F,f,s,c); } }
 

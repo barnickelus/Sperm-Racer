@@ -205,7 +205,7 @@
       // (its top a perch)
       const c=Math.cos(a), s=Math.sin(a); for(let d=0; d<=L; d+=8){ const px=x0+s*d, pz=z0+c*d; hfBox(px-3,px+3,pz-3,pz+3, Y+24.4, 2); } };
     let xa=A.BW_X0+6;
-    const gaps=PIERS.map(p=>[p.x-p.w/2, p.x+p.w/2]).sort((a,b)=>a[0]-b[0]);
+    const gaps=[...PIERS.map(p=>[p.x-p.w/2, p.x+p.w/2]), ...STAIRS.filter(x=>!onPier(x, A.BW_Z1+5)).map(x=>[x-STAIR_W-1, x+STAIR_W+1])].sort((a,b)=>a[0]-b[0]);
     for(const [g0,g1] of gaps){ run(xa, A.BW_Z1-4, g0, A.BW_Z1-4); xa=g1; }
     run(xa, A.BW_Z1-4, A.BW_X1-6, A.BW_Z1-4);
     for(const p of PIERS){ run(p.x-p.w/2+4, A.BW_Z1, p.x-p.w/2+4, p.z1-4); run(p.x+p.w/2-4, A.BW_Z1, p.x+p.w/2-4, p.z1-4); run(p.x-p.w/2+4, p.z1-4, p.x+p.w/2-4, p.z1-4); }
