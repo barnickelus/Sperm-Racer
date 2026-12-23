@@ -47776,6 +47776,7 @@ ${[[-3,-0.98],[3,0.98],[-2,-0.64],[2,0.64],[-1,-0.31],[1,0.31],[0,0]].map(([i,a]
 </g>`;
 
 // ---- NEO SLOT sheikhJr ----
+const SHEIKH_NEW=!/[?&]sheikhJr=0\b/.test(location.search);   // Sheikh Tariq Jr. as he is now (see TARIQ, THE FALCONER, at the end of his kit's slot); ?sheikhJr=0 is the first cut exactly: his card, his kit
 // SHEIKH TARIQ JR.'s card: the Neo head in a warm tan under a red-and-white checked shemagh and a black double agal, kohl-lined star eyes half shut in serene amusement, a groomed black beard and moustache round a calm smile, a gold-trimmed black bisht, one tail of the shemagh streaming; and on his right shoulder the falcon, its hood pushed back, giving you the look he never would
 OP_ART.sheikhJr=`<defs><pattern id="skjChk" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#f8f4ec"/><path d="M0,1.4 h11 M1.4,0 v11" stroke="#c8141e" stroke-width="2.4"/><path d="M0,4.6 h11 M4.6,0 v11" stroke="#c8141e" stroke-width=".8"/><rect width="2.8" height="2.8" fill="#c8141e"/><path d="M7.6,5.6 l1.7,1.7 -1.7,1.7 -1.7,-1.7 Z" fill="#c8141e"/></pattern>
 <pattern id="skjFl" width="9" height="8" patternUnits="userSpaceOnUse"><rect width="9" height="8" fill="#f6f4ee"/><path d="M2.5,5 l2,-2.6 2,2.6" fill="none" stroke="#3a322c" stroke-width="1.1" stroke-linecap="round"/></pattern></defs>
@@ -111747,6 +111748,177 @@ FLOW_IDS.sheikhJr={};
 NEO_BASE.sheikhJr='sheikh';
 NEO_LOOK.sheikhJr={react:4, zeta:1.1, turn:0.85, lid:0.86, smug:1.0, smirk:0.08, tilt:0.06, chin:0.2, grump:0.3, cur:0.55, wary:0.3, det:1.2, lead:0.9, blink:5.5, blinkLen:0.24, nod:0.02, nodF:1.1, back:0.6, ov:2.7, ovH:1.0, idle:5.5};   // SHEIKH TARIQ JR.: the Sheikh's calm, regal glances on Neo's look, a serene look back every few seconds
 NEO_HEAVY.sheikhJr=2;
+// ---- TARIQ, THE FALCONER: begin (the racer as he is now; everything above this line is Sheikh Tariq Jr. as he was, kept whole: ?sheikhJr=0) ----
+/* ============== SHEIKH TARIQ JR., THE SAME MAN AND THE SAME BIRD, BETTER MADE ============== *
+ * What they do is the first cut's own (skjTick: his calm, and the falcon that does all the reacting). What changes is what they are made of:
+ *   FALCON    a white gyrfalcon with its feathers on: breast and back in scales, thighs, coverts over secondaries over primaries, a barred tail. The wings
+ *             fold along it and open feather by feather. A hooked beak in a yellow cere, a ringed eye, scaled feet with talons. When it flies the hood comes
+ *             off and waits for it on his shoulder. At speed it leans into the wind.
+ *   SHEMAGH   cloth with folds in it: a crease over the brow, folds falling from the agal, and two longer tails that stream.
+ *   BISHT     fine black wool, cut to fall from the shoulders in one line, with the woven gold down both its edges where you can see it from behind; thin
+ *             enough toward the hem for the light, and the white of his thobe, to come through.
+ *   FACE      his own calm, with a lighter hand on the kohl.
+ *   RECORD    his own (Saqr al-Dhahab, the golden falcon): it stoops, and strikes the glove ON the first beat of every Theme B; it goes up to circle on the Bayati.
+ * Names other code asks for by name are unchanged (skj-shemagh, skj-bird, skj-perch, skj-falcon, skj-bisht, skj-arm). */
+const SQX_GLSL=`
+float sqIn(float d){ float aw=fwidth(d)*0.75+1e-4; return 1.0-smoothstep(-aw,aw,d); }
+const vec3 SQ_G=${tonyV3('#f2bf3c')}, SQ_GD=${tonyV3('#8a5a14')}, SQ_GH=${tonyV3('#fff3c4')};
+// woven gold: m is where the raised thread is (its slope on the screen tips the surface), q runs with the weave
+vec3 sqGold(float m, vec2 q, vec3 n, vec3 v, float k, float gl){ vec2 g=vec2(dFdx(m),dFdy(m)); vec3 e=normalize(n-vec3(g,0.0)*0.8); float t=q.x*26.0+q.y*3.0, tf=1.0-smoothstep(0.25,0.7,fwidth(t));
+  float h=dot(e,normalize(DB_L+v))+0.1*tf*sin(t*6.28318), w=fwidth(h)*0.6+0.012; vec3 c=mix(SQ_GD, SQ_G, smoothstep(0.38-w,0.48+w,h)); c=mix(c, SQ_GH, smoothstep(0.86-w,0.9+w,h)); c=mix(c*vec3(0.78,0.66,0.52), c, k); return c+SQ_G*gl*0.22*smoothstep(0.5,0.9,h); }
+`;
+/* THE SHEMAGH: the first cut's cloth, with folds. fo: how high a fold stands at a point (-1 .. 1) */
+function sqxFold(az, v){ const a=Math.abs(skjW(az)), w=skjSm((v-0.3)/0.35), pk=Math.exp(-((a/0.13)**2)), side=skjSm((a-0.8)/0.4); return Math.max(-1,Math.min(1, side*w*Math.sin(a*13.5+1.2*v+(az<0?0.7:0))+(1-side)*skjSm((v-0.2)/0.6)*(1.0*pk-0.7*Math.exp(-(((a-0.3)/0.14)**2))+0.45*Math.exp(-(((a-0.62)/0.13)**2))))); }
+function sqxShellPt(az, v){ const p=skjShellPt(az,v), a=Math.abs(skjW(az)), f=sqxFold(az,v), hang=skjHangW(a)*skjSm((v-0.6)/0.4), l=Math.hypot(...p)||1, k=(0.1+0.09*hang)*f+0.06*(1-skjSm((v-0.12)/0.2)); return [p[0]+p[0]/l*k, p[1]+p[1]/l*k*(1-hang), p[2]+p[2]/l*k]; }
+function sqxClothGeo(){ return tonyKeep('sqxCloth', ()=>{ const P=[], N=[], U=[], AD=[], AO=[], AH=[], AK=[], AF=[], IX=[]; let nv=0;
+  const put=(geo, kind, hang, fold)=>{ const pp=geo.attributes.position, nn=geo.attributes.normal, uu=geo.attributes.uv, ix=geo.index; for(let i=0;i<pp.count;i++){ const p=[pp.getX(i), pp.getY(i), pp.getZ(i)]; let d, o, h=[0,0,0]; if(hang){ const r=hang[i]; [d,o]=skjDO(r); h=[p[0]-r[0], p[1]-r[1], p[2]-r[2]]; } else [d,o]=skjDO(p);
+      P.push(p[0], p[1]+HEAD_CY, p[2]); N.push(nn.getX(i), nn.getY(i), nn.getZ(i)); U.push(uu?uu.getX(i):0, uu?uu.getY(i):0); AD.push(...d); AO.push(o); AH.push(...h); AK.push(kind); AF.push(fold?fold(i):0.4); } for(let i=0;i<ix.count;i++) IX.push(ix.getX(i)+nv); nv+=pp.count; };
+  const grid=(NU, NV, f)=>{ const pos=[], uv=[], idx=[]; for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ pos.push(...f(j/NU, i/NV)); uv.push(j/NU, i/NV); } for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*(NU+1)+j, b=a+1, c=a+NU+1, d=c+1; idx.push(a,c,b, b,c,d); }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const AZ=u=>Math.PI+u*Math.PI*2, shell=grid(132, 28, (u,v)=>sqxShellPt(AZ(u), v)), su=shell.attributes.uv; { const n=shell.attributes.normal, W=133; for(let i=0;i<=28;i++){ const a=i*W, b=a+132, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } }
+  put(shell, 0, null, i=>sqxFold(AZ(su.getX(i)), su.getY(i))); { const fr=grid(132, 2, (u,v)=>{ const p=sqxShellPt(AZ(u), 1), q=skjShellPt(AZ(u), 1+0.08*v), r=skjShellPt(AZ(u),1); return [0,1,2].map(c=>p[c]+q[c]-r[c]); }); put(fr, 4); }
+  { const pts=[]; for(let i=0;i<=60;i++){ const az=-1.25+2.5*i/60, p=sqxShellPt(az, 0.995), a=Math.abs(az), l=Math.hypot(p[0],p[2])||1; pts.push(new T.Vector3(p[0]+p[0]/l*0.05, p[1]+0.03*(1-skjHangW(a)), p[2]+p[2]/l*0.05)); } put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,0.19,8,false), 1); }   // the roll round the face
+  for(const [de,oo] of [[0.066,0.43],[-0.066,0.42]]){ const pts=[]; for(let i=0;i<60;i++){ const az=i/60*Math.PI*2, el=SKJ_AGAL(az)+de; pts.push(new T.Vector3(...skjOn(skjDir(az,el), skjOff(az,el)+oo-0.14))); } put(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),108,0.21,8,true), 2); }   // the agal
+  for(const sd of [-1,1]){ const NW=8, NS=24, L=6.9, az0=Math.PI-sd*0.44, el0=0.62, roots=[], pos=[], uv=[], hang=[], fl=[]; for(let c=0;c<=NW;c++){ const s=c/NW*2-1, az=az0+s*0.27; roots.push(skjOn(skjDir(az,el0), skjOff(az,el0)+0.05)); }   // the tails: wider, longer, in folds from where they are gathered
+    const rc=roots[NW>>1], D=new T.Vector3(sd*0.2,-0.42,-0.86).normalize(); for(let r=0;r<=NS;r++){ const t=r/NS*1.09; for(let c=0;c<=NW;c++){ const s=c/NW*2-1, R0=roots[c], f=Math.sin(s*6.2+sd*0.9+t*1.4)*(0.35+0.65*Math.min(1,t*2)), k=0.17*f, g=0.12+0.3*t, h=[D.x*L*t+sd*0.35*t*t+s*g*0.9, D.y*L*t-0.6*t*t+k, D.z*L*t+0.35*t*t+(rc[2]-R0[2])*0.3*t]; pos.push(R0[0]+h[0], R0[1]+h[1], R0[2]+h[2]); uv.push(c/NW, t); hang.push(R0); fl.push(f); } }
+    const idx=[]; for(let r=0;r<NS;r++) for(let c=0;c<NW;c++){ const a=r*(NW+1)+c, b=a+1, cc=a+NW+1, d=cc+1; idx.push(a,cc,b, b,cc,d); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); put(g, 3, hang, i=>fl[i]); }
+  const G=new T.BufferGeometry(); G.setAttribute('position',new T.Float32BufferAttribute(P,3)); G.setAttribute('normal',new T.Float32BufferAttribute(N,3)); G.setAttribute('uv',new T.Float32BufferAttribute(U,2)); G.setAttribute('aD',new T.Float32BufferAttribute(AD,3)); G.setAttribute('aO',new T.Float32BufferAttribute(AO,1)); G.setAttribute('aH',new T.Float32BufferAttribute(AH,3)); G.setAttribute('aK',new T.Float32BufferAttribute(AK,1)); G.setAttribute('aF',new T.Float32BufferAttribute(AF,1));
+  G.setIndex(IX); G.boundingSphere=new T.Sphere(new T.Vector3(0,HEAD_CY,-2), 16); return G; }); }
+const sqxSwap=(s,L,what)=>{ for(const [a,b] of L){ if(!s.includes(a)) console.error('tariq: '+what+' has moved: '+a.slice(0,70)); s=s.replace(a,b); } return s; };
+// the cloth's shaders are the first cut's: the folds shaded, the tails in two waves, and the bisht they lie on the one below
+const SQX_CLOTH_VS=sqxSwap(SKJ_CLOTH_VS, [['attribute float aO, aK;','attribute float aO, aK, aF; varying float vF;'], ['void main(){','void main(){ vF=aF;'],
+  ['h+=nr*uTl.y*t*sin(uTl.z-t*6.5+uv.x*1.3);','h+=nr*uTl.y*t*(sin(uTl.z-t*6.5+uv.x*1.3)+0.45*sin(uTl.z*1.7-t*12.0-uv.x*2.6)); h.x+=uTl.y*0.8*t*t*sin(uTl.z*0.6-t*3.0);'],
+  ['float off=0.3+1.15*v, sh=exp(-(v-0.07)*(v-0.07)/0.0144), W=R1*1.12+off+2.8*sh, H=R1+0.62*off+0.3*sh+0.22+0.5*uSw.y*v*v,','float off=0.3+0.95*v, sh=exp(-(v-0.04)*(v-0.04)/0.1), W=R1*1.1+off+1.75*sh, H=R1+0.62*off+0.3*sh+0.36+0.5*uSw.y*v*v,']], 'the shemagh');
+const SQX_CLOTH_FS=sqxSwap(SKJ_CLOTH_FS, [['varying float vK;','varying float vK, vF;'], ['c=mix(c*0.64+vec3(0.0,0.01,0.03),c,k); if(!fr) c*=0.66;','{ float ao=K>1.5 && K<2.5 ? 1.0 : 0.74+0.26*smoothstep(-0.8,0.3,vF); c*=ao; } c=mix(c*vec3(0.66,0.64,0.7),c,k); if(!fr) c*=0.7;'],
+  ['vec3 q=vP/0.3,','vec3 q=vP/0.36,'], ['vec2 q=vec2(vU.x*6.0, vU.y*18.0);','vec2 q=vec2(vU.x*7.0, vU.y*20.0);'], ['c+=vec3(0.36,0.36,0.42)*(0.25+uGl)*smoothstep(0.965-hw,0.965+hw,hs);','c+=vec3(0.16,0.16,0.2)*smoothstep(0.8-hw,0.86+hw,hs)+vec3(0.36,0.36,0.42)*(0.25+uGl)*smoothstep(0.965-hw,0.965+hw,hs);']], 'the shemagh\'s weave');
+/* THE BISHT: from the shoulders in one line to the train. Its two edges stand a little proud and turn up, so the gold on them is seen from behind */
+const SQX_BISHT={ NU:46, NV:30 };
+function sqxBishtPt(K, u, v, thA){ const B=SKJ_BISHT, z=B.z0+(B.z1-B.z0)*v, R=flowR(z,K), t0=-0.14-0.3*v, sh=Math.exp(-(((v-0.04)/0.316)**2)), th=thA!=null ? thA : t0+(Math.PI-2*t0)*u, c=Math.cos(th), s=Math.sin(th), e=Math.abs(u-0.5)*2, ed=thA!=null?0:Math.pow(e,9), f=thA!=null?0:Math.sin(th*12+2.2*v)*skjSm((v-0.02)/0.35)*(0.07+0.15*v)*(1-0.6*ed), off=0.3+0.95*v+1.75*sh*Math.pow(Math.abs(c),1.15)+f+0.42*ed*(0.5+0.5*v);
+  const hem=v>0.8?0.3*Math.sin(u*Math.PI*8)*(v-0.8)/0.2:0; return [(R[0]+off)*c, HEAD_CY+(R[1]+off*0.62)*s-(0.35+0.6*v)*(1-s)+0.3*sh*s+0.34*ed, z+hem, f]; }
+function sqxBishtGeo(K){ return tonyKeep('sqxBisht', ()=>{ const {NU,NV}=SQX_BISHT, pos=[], uv=[], af=[], idx=[]; for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ const u=j/NU, v=i/NV, p=sqxBishtPt(K,u,v); pos.push(p[0],p[1],p[2]); uv.push(u,v); af.push(p[3]*6); }
+  for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*(NU+1)+j, b=a+1, c=a+NU+1, d=c+1; idx.push(a,c,b, b,c,d); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aF',new T.Float32BufferAttribute(af,1)); g.setIndex(idx); g.computeVertexNormals(); return g; }); }
+const SQX_BISHT_VS=sqxSwap(SKJ_BISHT_VS, [['varying vec2 vU;','attribute float aF; varying vec2 vU; varying float vF;'], ['void main(){ vU=uv;','void main(){ vU=uv; vF=aF;']], 'the bisht');
+const SQX_BISHT_FS=DB_GLSL_L+SQX_GLSL+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV; varying vec2 vU; varying float vF;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), vv=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float d=dot(n,DB_L)-0.06, fw=fwidth(d)*0.7+1e-4, k=smoothstep(-fw,fw,d), u=vU.x, v=vU.y, rim=abs(dot(n,vv));
+  vec3 c=mix(${tonyV3('#0e0a09')}, ${tonyV3('#241b17')}, k); c+=${tonyV3('#4a3c36')}*0.5*smoothstep(0.72,0.97,dot(n,normalize(DB_L+vv)))*k; c*=0.68+0.42*smoothstep(-0.7,0.6,vF);                      // fine wool: near black, one soft low sheen, the folds
+  { vec2 t=vec2(u*300.0,v*260.0); float w=max(fwidth(t.x),fwidth(t.y)), f=1.0-smoothstep(0.3,0.8,w); if(f>0.0) c*=1.0+0.22*f*sin(6.28318*(t.x+t.y)); }                                     // its twill, close to
+  float wF=0.052, bF=min(u,1.0-u), bH=1.0-v, inF=sqIn(bF-wF), inH=sqIn(bH-0.075), inC=sqIn(v-0.045), g=max(max(inF,inH),inC), gm=0.0; vec2 b=inF>0.5 ? vec2(v*9.0,bF/wF) : inH>0.5 ? vec2(u*11.0,bH/0.075) : vec2(u*11.0,v/0.045);   // the gold: down both edges, round the hem and at the neck
+  { float x=abs(fract(b.x*2.6)-0.5), y=abs(b.y-0.5); gm=max(ogx0(b.y), max(sqIn(abs(x*1.1+y*1.15-0.3)-0.05), sqIn(length(vec2(x*1.3,y*1.2))-0.09))); gm=max(gm, sqIn(length(vec2((0.5-x)*1.3,(y-0.3)*1.2))-0.06)); }
+  float co=sqIn(abs(abs(u-0.5)-0.27)-0.004)*smoothstep(0.03,0.06,v)*(1.0-smoothstep(0.55,0.6,v));                                                                                            // a fine gold cord along each shoulder
+  vec3 gd=sqGold(gm, b, n, vv, k, uGl); gd=mix(gd*vec3(0.5,0.42,0.34), gd, 0.35+0.65*gm); float al=1.0;
+  if(!fr) c*=0.7; al=1.0-(0.46*smoothstep(0.3,0.9,v)+0.1*(1.0-abs(u-0.5)*2.0))*smoothstep(0.25,0.8,rim)*smoothstep(-0.9,0.3,vF)*(1.0-g)*(1.0-co);                                             // thin toward the hem: what is behind it shows
+  c=mix(c, gd, g); c=mix(c, sqGold(1.0,vec2(v*20.0,0.0),n,vv,k,uGl), co); float dE=min(bF*4.0,1.0-v), uw=max(fwidth(u),fwidth(v)); float ik=max(1.0-smoothstep(0.008,0.008+uw*2.0,dE), 1.0-smoothstep(0.12-0.03,0.12+0.03,rim)); c=mix(c,uInk,ik); al=max(al,ik);
+  gl_FragColor=vec4(c,al);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`.replace('ogx0(b.y)','sqIn(min(abs(b.y-0.1),abs(b.y-0.9))-0.045)');
+/* THE FALCON: the same seven parts on the same pivots (SKJ_FC), so every pose of the first cut's holds. A flight feather is a blade that carries where it sits and
+   how it lies folded and open (aR: its root, folded and open, as y and z; aG: its angle folded and open, how far out it lies, how much of its length shows folded):
+   the shader opens the wing by them. Kinds (aK): 0 body plumage, 1 coverts and secondaries, 2 yellow, 3 horn, 4 leather, 5 gold, 6 the plume, 7 the head, 8 primaries, 9 the tail */
+function sqxFalconGeo(){ return tonyKeep('sqxFalcon', ()=>{ const F=SKJ_FC, it=[], aR=[], aG=[], V=(x,y,z)=>new T.Vector3(x,y,z), Q=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z)), M=(p,q,s)=>new T.Matrix4().compose(p, q||new T.Quaternion(), s||V(1,1,1)), W=dbLin('#f7f4ec'), Y=dbLin('#f4c02c'), SL=dbLin('#2c2f38'), LE=dbLin('#8a451f'), GO=dbLin('#f0c040'), RD=dbLin('#c42020'), sph=(r,a,b)=>new T.SphereGeometry(r||1,a||14,b||10);
+  const add=(g,m,c,k,p,R,G)=>{ it.push([g,m||new T.Matrix4(),c,k,p]); const n=g.attributes.position.count; for(let i=0;i<n;i++){ aR.push(...(R||[0,0,0,0])); aG.push(...(G||[0,0,0,0])); } };
+  const surf=(NU,NV,f,wrap)=>{ const pos=[], uv=[], idx=[]; for(let i=0;i<=NV;i++) for(let j=0;j<=NU;j++){ pos.push(...f(j/NU,i/NV)); uv.push(j/NU,i/NV); } for(let i=0;i<NV;i++) for(let j=0;j<NU;j++){ const a=i*(NU+1)+j, b=a+1, c=a+NU+1, d=c+1; idx.push(a,b,c, b,d,c); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+    if(wrap){ const n=g.attributes.normal; for(let i=0;i<=NV;i++){ const a=i*(NU+1), b=a+NU, x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } } return g; };
+  const lin=(t,x)=>{ for(let i=1;i<t.length;i++) if(x<=t[i][0]){ const [x0,...a]=t[i-1], [x1,...b]=t[i], q=(x-x0)/(x1-x0), e=q*q*(3-2*q); return a.map((w,k)=>w+(b[k]-w)*e); } return t[t.length-1].slice(1); };
+  // the body: deep in the chest, drawn in to the rump
+  { const T0=[[0.4,0.2,0.2,-0.5],[0.7,0.52,0.5,-0.32],[1.05,0.75,0.72,-0.14],[1.5,0.9,0.84,0.02],[1.95,0.95,0.86,0.1],[2.35,0.86,0.76,0.12],[2.65,0.7,0.64,0.14],[3.0,0.56,0.54,0.2]]; add(surf(26,16,(u,v)=>{ const y=0.4+2.6*v, [rx,rz,zc]=lin(T0,y), a=u*Math.PI*2; return [rx*Math.sin(a), y, zc+rz*Math.cos(a)*(Math.cos(a)>0?1.06:0.94)]; },true), null, W, 0, 0); }
+  for(const sx of [-1,1]){ add(sph(1,12,9), M(V(sx*0.38,0.78,0.1), Q(-0.1,0,sx*0.08), V(0.33,0.5,0.38)), W, 0, 0);                                                                    // thighs in their feathers, scaled feet, talons
+    add(new T.CylinderGeometry(0.095,0.11,0.42,8,1), M(V(sx*0.37,0.27,0.16)), Y, 2, 0); add(new T.TorusGeometry(0.14,0.045,5,10), M(V(sx*0.37,0.37,0.16), Q(Math.PI/2,0,0)), LE, 4, 0); add(new T.BoxGeometry(0.1,0.42,0.035), M(V(sx*0.42,0.17,0.3), Q(0.35,0,sx*0.14)), LE, 4, 0);
+    for(const [a,l] of [[-0.55,0.9],[0,1.05],[0.55,0.9],[Math.PI,0.7]]){ const dx=Math.sin(a), dz=Math.cos(a), at=(r,y)=>V(sx*0.37+dx*r*l, y, 0.16+dz*r*l); add(taperTube(new T.CatmullRomCurve3([at(0,0.13),at(0.2,0.17),at(0.38,0.06)]),4,6,u=>0.082-0.02*u), null, Y, 2, 0); add(taperTube(new T.CatmullRomCurve3([at(0.36,0.08),at(0.5,0.07),at(0.58,-0.07)]),4,5,u=>0.058*(1-u)+0.004), null, SL, 3, 0); } }
+  // the head: round, the eyes painted in it; a cere and a beak that hooks
+  const hc=V(...F.hc); add(sph(F.hr,24,16), M(hc), W, 7, 1); add(sph(1,12,8), M(hc.clone().add(V(0,-0.1,0.76)), Q(0.25,0,0), V(0.25,0.21,0.2)), Y, 2, 1);
+  add(taperTube(new T.CatmullRomCurve3([V(0,-0.1,0.82),V(0,-0.09,1.02),V(0,-0.22,1.2),V(0,-0.52,1.2)].map(p=>p.add(hc))),9,9,u=>0.215*(1-Math.pow(u,1.7))+0.008), null, SL, 3, 1); add(sph(1,8,6), M(hc.clone().add(V(0,-0.32,0.92)), Q(0.3,0,0), V(0.13,0.07,0.17)), SL, 3, 1);
+  for(const sx of [-1,1]){ add(sph(1,6,4), M(hc.clone().add(V(sx*0.13,-0.04,0.93)), null, V(0.035,0.04,0.03)), SL, 3, 1); add(sph(0.34,12,8), M(hc.clone().add(V(sx*0.48,-0.36,0.32)), null, V(0.8,0.75,0.8)), W, 0, 1); }
+  // the hood: leather in panels, a swell over each eye, a gold band, two braces behind, its plume
+  { const HR=F.hr+0.07, cap=new T.SphereGeometry(HR,24,14,0,Math.PI*2,0,1.845); cap.rotateX(-0.155); add(cap, M(hc), LE, 4, 2); for(const sx of [-1,1]){ add(sph(1,12,8), M(hc.clone().add(V(sx*0.42,0.1,0.62)), Q(0,sx*0.6,0), V(0.3,0.32,0.2)), LE, 4, 2); add(new T.BoxGeometry(0.1,0.5,0.05), M(hc.clone().add(V(sx*0.16,-0.42,-0.86)), Q(-0.2,0,sx*0.25)), LE, 4, 2); }
+    const rim=new T.TorusGeometry(HR*Math.sin(1.845)+0.015,0.05,6,30); rim.rotateX(Math.PI/2); rim.translate(0,HR*Math.cos(1.845),0); rim.rotateX(-0.155); add(rim, M(hc), GO, 5, 2); add(sph(0.13,10,7), M(V(...F.plume).add(V(0,-0.04,0))), GO, 5, 2); }
+  for(const [x,rz,h,c] of [[0,0,0.72,GO],[-0.1,0.4,0.58,RD],[0.1,-0.4,0.58,RD]]) add(taperTube(new T.CatmullRomCurve3([V(0,0,0),V(0,h*0.5,-0.03),V(0,h,-0.16)]),5,6,u=>0.08*Math.sin(Math.PI*(0.25+0.75*u))+0.012), M(V(...F.plume).add(V(x,0,0)), Q(-0.2,0,rz)), c, 6, 6);
+  // the wings. A blade: down -y from its root, across z, a little hollow
+  const pf=t=>lin([[0,0.4],[0.15,0.86],[0.5,1],[0.8,0.92],[0.93,0.6],[1,0.1]],t)[0], blade=(L,w,sx)=>{ const pos=[], nor=[], uv=[], idx=[]; for(let i=0;i<=5;i++) for(let j=0;j<=2;j++){ const t=[0,0.18,0.5,0.8,0.93,1][i], s=j-1; pos.push(sx*(0.035*(1-s*s)+0.05*t*t), -L*t, s*w*pf(t)); nor.push(sx,0,0.3*s); uv.push(j/2,t); } for(let i=0;i<5;i++) for(let j=0;j<2;j++){ const a=i*3+j, b=a+1, c=a+3, d=c+1; idx.push(a,b,c, b,d,c); }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); return g; };
+  for(const sx of [-1,1]){ const p=sx<0?3:4, X=F.wing[0], y0=F.wing[1], f=(L,w,k,rf,ro,tf,to,out,sc)=>add(blade(L,w,sx), null, W, k, p, [y0+rf[0],rf[1],y0+ro[0],ro[1]], [tf,to,sx*(X+out),sc]);
+    for(let i=0;i<9;i++) f(1.2+0.075*i-(i>7?0.16:0), 0.17, 8, [-0.36-0.035*i,0.18-0.03*i], [-1.0-0.055*i,0.3-0.012*i], 0.36-0.022*i, 1.22-0.135*i, 0.02+0.008*(8-i), 1);
+    for(let i=0;i<8;i++) f(1.02+0.02*i, 0.17, 1, [-0.3-0.035*i,0.04-0.035*(i%4)], [-0.06-0.125*i,0.08+0.024*i], 0.42-0.03*(i%4), 1.5-0.035*i, 0.1+0.008*i, 1);
+    for(let i=0;i<9;i++) f(0.56, 0.14, 1, [-0.12-0.055*i,0.3-0.06*(i%5)], [-0.02-0.145*i,0.17+0.02*i], 0.3-0.02*i, 1.46-0.09*i, 0.17+0.006*i, 1);
+    for(let i=0;i<7;i++) f(0.36, 0.13, 1, [0.02-0.06*i,0.32-0.075*(i%4)], [0.0-0.17*i,0.25+0.018*i], 0.25, 1.4-0.08*i, 0.215+0.005*i, 1);
+    add(sph(1,10,7), M(V(sx*0.02,-0.5,0), null, V(0.15,0.55,0.2)), W, 0, p, [y0+0.12,0.12,y0+0.05,0.2], [-0.35,-0.13,sx*(X+0.08),0.75]); add(sph(1,8,6), M(V(0,-0.42,0), null, V(0.1,0.46,0.13)), W, 0, p, [y0-0.3,0.3,y0-0.98,0.34], [0.3,0.06,sx*(X+0.1),0.7]); }   // the arm of the wing, and the hand
+  for(const i of [-3,3,-2,2,-1,1,0]){ const g=blade(1.28-0.05*Math.abs(i),0.17,1); add(g, new T.Matrix4().makeTranslation(i*0.045,0.74,-0.66+0.02*Math.abs(i)).multiply(new T.Matrix4().makeRotationX(0.6)).multiply(new T.Matrix4().makeRotationZ(i*0.115)).multiply(new T.Matrix4().makeRotationY(Math.PI/2)), W, 9, 5); }   // the tail
+  const g=skjMerge(it); g.setAttribute('aR', new T.Float32BufferAttribute(aR,4)); g.setAttribute('aG', new T.Float32BufferAttribute(aG,4)); g.boundingSphere=new T.Sphere(new T.Vector3(0,2,0), 60); return g; }); }
+const SQX_FALCON_VS=`
+attribute float aK, aP; attribute vec4 aR, aG; uniform mat4 uFM[7]; uniform float uRuf, uT; uniform vec2 uWg; varying vec3 vNv, vV, vC, vL; varying vec2 vU; varying float vK, vI;
+#include <fog_pars_vertex>
+void main(){ int i=int(aP+0.5); mat4 M=uFM[0]; if(i==1) M=uFM[1]; else if(i==2) M=uFM[2]; else if(i==3) M=uFM[3]; else if(i==4) M=uFM[4]; else if(i==5) M=uFM[5]; else if(i==6) M=uFM[6];
+  vec3 p=position, n=normal; vI=fract(aR.x*7.31+aG.x*3.7+aG.z*5.1+aP*0.37);
+  if(aG.w>0.001){ float o=i==3 ? uWg.x : uWg.y, th=mix(aG.x,aG.y,o), c=cos(th), s=sin(th); p.y*=mix(aG.w,1.0,o); if(aK>0.5) p.x+=sign(aG.z)*o*0.1*sin(uv.y*3.0)*uv.y; p=vec3(p.x+aG.z, mix(aR.x,aR.z,o)+p.y*c-p.z*s, mix(aR.y,aR.w,o)+p.y*s+p.z*c); n=vec3(n.x, n.y*c-n.z*s, n.y*s+n.z*c); }   // the wing opens: each feather goes round its own root
+  if(aK<1.5 || aK>6.5){ float h=sin(dot(position,vec3(31.0,17.0,23.0)))*sin(dot(position,vec3(13.0,29.0,7.0))+uT*30.0); p+=n*uRuf*(0.06+0.1*max(h,0.0)); }
+  vec3 q=(M*vec4(p,1.0)).xyz; n=normalize(mat3(M)*n); vL=position; vC=color; vK=aK; vU=uv; vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(q,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const SQX_FALCON_FS=(()=>{ const a=SKJ_FALCON_FS.indexOf('  if(K>6.5){   // the head'), b=SKJ_FALCON_FS.indexOf('  float rim=abs(dot(n,normalize(vV)))'), h0=SKJ_FALCON_FS.indexOf('float sdE('), h1=SKJ_FALCON_FS.indexOf('void main(){'); if(a<0||b<0) console.error('tariq: the falcon has moved');
+  const head=sqxSwap(SKJ_FALCON_FS.slice(a,b), [['if(K>6.5){','if(K>6.5 && K<7.5){'], ['vec2(0.02,-r.y*0.85), vec2(0.06,-r.y*1.75))-0.045);','vec2(0.03,-r.y*0.8), vec2(0.1,-r.y*2.0))-0.075+0.02*e.y);'], [`if(dE<0.25){ lay(${tonyV3('#fdfbf2')}, dE);`, `if(dE<0.25){ lay(${tonyV3('#f0b41e')}, dE-0.055); lay(${tonyV3('#fdfbf2')}, dE);`],
+    ['float pr=0.14*uEye2.y; lay(','float pr=0.15*uEye2.y; lay('+tonyV3('#6b3a14')+', max(length(e-pc)-pr*1.42, dE)); lay('], ['length(e-pc-vec2(-0.04,0.05))-0.035);','length(e-pc-vec2(-0.05,0.06))-0.045); lay('+tonyV3('#fdfbf2')+', length(e-pc-vec2(0.05,-0.06))-0.018);']], 'the falcon\'s eye');
+  return DB_GLSL_L+SQX_GLSL+`
+uniform vec3 uInk; uniform float uGl; uniform vec4 uEye, uEye2; varying vec3 vNv, vV, vC, vL; varying vec2 vU; varying float vK, vI;
+#include <fog_pars_fragment>
+`+SKJ_FALCON_FS.slice(h0,h1)+`void main(){ vec3 n=normalize(vNv), vv=normalize(vV); if(dot(n,vv)<0.0) n=-n; float d=dot(n,DB_L)-0.06, dw=fwidth(d)*0.7+1e-4, k=smoothstep(-dw,dw,d), K=vK, rk=0.24; vec3 c=vC; const vec3 BAR=${tonyV3('#4a4340')}, PALE=${tonyV3('#fffdf6')}, GREY=${tonyV3('#b8b2ac')}; bool bl=(K>0.5 && K<1.5)||K>7.5;
+  if(K<0.5 || (K>6.5 && K<7.5)){ float back=smoothstep(0.15,-0.35,vL.z), y=vL.y*4.6, id=floor(y); vec2 q=vec2(atan(vL.x,vL.z)*(K<0.5?3.4:4.6)+0.5*mod(id,2.0), y), f=fract(q)-vec2(0.5,0.5); float w=length(fwidth(q)), fd=1.0-smoothstep(0.3,0.75,w), h=fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);   // plumage: scale on scale, each with its pale edge; a dark drop down the breast, bars across the back
+    float r=length(vec2(f.x,(f.y-0.32)*0.72)); c*=1.0-fd*0.2*smoothstep(0.42,0.56,r); if(K<0.5){ float drop=sqIn(max(abs(f.x)*1.5+0.5*abs(f.y+0.05)-0.17,abs(f.y+0.05)-0.3))*step(0.42,h)*smoothstep(0.7,1.6,vL.y)*(1.0-smoothstep(2.5,2.9,vL.y)), br=sqIn(abs(f.y+0.12)-0.13+0.25*f.x*f.x)*back; c=mix(c,BAR,fd*max(0.85*drop*(1.0-back),0.72*br)); } else c=mix(c,BAR,fd*0.5*step(0.62,h)*sqIn(abs(f.x)-0.07)*smoothstep(3.2,3.5,vL.y)); c=mix(c, GREY, (1.0-fd)*0.35*back); }
+  else if(bl){ float u=vU.x, t=vU.y, e=abs(u-0.5)*2.0, fu=fwidth(u), fd=1.0-smoothstep(0.12,0.4,fu), n1=K>8.5 ? 6.0 : K>7.5 ? 5.0 : 3.0, b=fract(t*n1+0.12*e+vI*0.35), br=sqIn(abs(b-0.5)-(K>7.5?0.2:0.17))*smoothstep(0.1,0.22,t);                        // a feather: a shaft, bars broken at it, a pale edge, a line round it
+    c=mix(c, BAR, 0.8*br*(1.0-0.75*smoothstep(0.72,0.86,e))); if(K>7.5 && K<8.5) c=mix(c, BAR*0.8, 0.9*smoothstep(0.55,0.95,t)); c=mix(c, PALE, 0.55*smoothstep(0.74,0.86,e)*(1.0-smoothstep(0.86,0.94,t))); c*=1.0-0.22*smoothstep(0.35,0.0,t);
+    float sh=sqIn(abs(u-0.5)-0.03)*fd, ln=max(1.0-smoothstep(0.0,0.05+fu,min(u,1.0-u)), smoothstep(0.93,0.985,t)); c=mix(c, BAR*0.55, 0.7*sh); c=mix(c, uInk, 0.75*ln*(0.35+0.65*fd)); rk=0.03; }
+  else if(K>1.5 && K<2.5){ float s=fract(vL.y*13.0+vU.x*0.0+vL.z*9.0), fd=1.0-smoothstep(0.2,0.6,fwidth(vL.y*13.0)); c*=1.0-0.22*fd*smoothstep(0.7,0.95,s); }
+  else if(K>2.5 && K<3.5){ float hs=dot(n,normalize(DB_L+vv)), hw=fwidth(hs)*0.7+1e-4; c+=vec3(0.5)*smoothstep(0.9-hw,0.9+hw,hs); }
+  else if(K>3.5 && K<4.5){ float s=abs(vL.x), dd=fract(vL.y*10.0+vL.z*10.0), fd=1.0-smoothstep(0.2,0.5,fwidth(vL.y*10.0)), up=step(2.5,vL.y), hs=dot(n,normalize(DB_L+vv)); c*=1.0+0.35*smoothstep(0.7,0.95,hs)*k; c*=1.0-0.4*up*sqIn(abs(s-0.05)-0.012); c=mix(c, ${tonyV3('#f0c454')}, up*step(0.45,dd)*fd*max(sqIn(s-0.022), sqIn(abs(s-0.5-0.12*(vL.y-3.1))-0.02))); }                   // the hood: its panels, stitched in gold
+  else if(K<5.5) c=sqGold(1.0,vec2(0.0),n,vv,k,uGl);
+  c=mix(c*${tonyV3('#a9a6b8')}, c, k);
+`+head+`  float rim=dot(n,vv), rf=fwidth(rim)+1e-4; c=mix(uInk,c,smoothstep(rk-rf,rk+rf,rim)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor);
+}`; })();
+// his face: the same, the kohl laid on with a lighter hand, and lids the colour of his skin
+const SQX_FACE_FS=sqxSwap(SKJ_FACE_FS, [['lay(uInk,max(abs(q.y-yu)-iw*1.9,dE-iw*1.6));','lay(uInk,max(abs(q.y-yu)-iw*1.15,dE-iw));'], ['lay(mix(skin*0.62, uInk, op), abs(dE)-iw*mix(0.9,1.12,op));','lay(mix(skin*0.8, uInk, op), abs(dE)-iw*mix(0.55,0.86,op));'], ['a1=vec2(sd*(A.z+0.42), 0.5*A.w);','a1=vec2(sd*(A.z+0.26), 0.36*A.w);'], ['-mix(0.12,0.02,t)); }','-mix(0.07,0.012,t)); }']], 'the face');
+// his record (Saqr al-Dhahab, 104 bpm; its form in SONG_ENGINE.songs.saqr): S, the falcon strikes the glove on this beat; F, it goes up on it. The final lap comes in on The Stoop, two bars before the last strike
+const SQX_FORM={ b1:[[0,'S']], b2:[[0,'S']], b3:[[0,'S']], bay:[[0,'F']] };
+function sqxDress(g, K, X){
+  skjDress(g, K, X);
+  const ud=g.userData, S=X.S, D=S.skj, INK={ value:dbLin(DB_INK) }, FK=ud.flow ? ud.flow.K : { neck:FLOW.NECK, k:FLOW.K };
+  if(ud.glow) glowBehind(ud.glow); wibInk(ud);
+  D.cloth.geometry=sqxClothGeo(); D.cloth.material=dbShader(SQX_CLOTH_VS, SQX_CLOTH_FS, D.CU, { side:T.DoubleSide });
+  D.bisht.geometry=sqxBishtGeo(FK); D.bisht.material=dbShader(SQX_BISHT_VS, SQX_BISHT_FS, { uT:D.BU.uT, uFl:D.BU.uFl, uBl:D.BU.uBl, uGl:D.BU.uGl, uInk:INK }, { side:T.DoubleSide, transparent:true });
+  { const p=sqxBishtPt(FK, 0, 0.07, Math.PI-0.5); D.perch.position.set(p[0]*0.96, p[1]-0.12, p[2]); }
+  const WG={ value:new T.Vector2() }; D.falcon.geometry=sqxFalconGeo(); D.falcon.material=dbShader(SQX_FALCON_VS, SQX_FALCON_FS, Object.assign({}, D.FUc, { uWg:WG }), { vertexColors:true, side:T.DoubleSide });
+  D.arm.material=dbShader(SKJ_ARM_VS, TONY_PROP_FS.replace(tonyV3('#b9adc4'), tonyV3('#5a2f18')), Object.assign({ uInk:INK, uGl:{value:0} }, D.AU), { vertexColors:true, defines:{TONY_BEND:''} });
+  const hp=new T.Object3D(), ho=new T.Object3D(); g.add(bodyPart(hp)); D.perch.add(ho); ud.motionProbes.push(['wings',hp,'pos'],['hood',ho,'pos']);   // (how far the wings are open; where the hood is: on its head, or waiting on his shoulder)
+  ud.foot=4.7; ud.nose=5.4; ud.under=0;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
+  S.sqx={ WG, hp, ho, h:0, hV:0, ln:0, lnV:0, sc:castSched(0.577), done:-99, a:new T.Matrix4(), b:new T.Matrix4(), c:new T.Matrix4(), rel:new T.Matrix4(), p0:new T.Vector3(), p1:new T.Vector3(), q0:new T.Quaternion(), q1:new T.Quaternion(), s0:new T.Vector3(), s1:new T.Vector3() };
+  sqxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
+}
+const SQX_S=1.32;
+function sqxTick(o, R, now, dt, S, C, q){
+  const D=S.skj, X=S.sqx, P=!!q.portrait, x=C.beats+(C.k||0), rate=Math.max(0.3,C.rate||2), cur=S.cur, celeb=!!(q.fin||q.celeb) && cur!=='lose';
+  // ---- his record: the falcon's own flight, set to land (or to go) on it
+  if(X && !P){ const s=castSchedule(X.sc, now, 'saqr', SQX_FORM), nw=now+CAST_LEAD; for(let i=0;i<s.n;i++){ const to=(s.t[i]-nw)*rate, on=s.k[i]==='S' ? 3 : 0; if(to>on+0.4 && to<on+1.25 && Math.abs(s.t[i]-X.done)>1 && q.racing && !q.spin && !celeb && D.mode==='perch' && D.passB==null && D.pdB==null && now-D.jT>2.5){ X.done=s.t[i]; D.passB=x+to-on; D.passT=now; D.passQ=null; D.mode='pass'; } } }
+  skjTick(o, R, now, dt, S, C, q); if(!X) return;
+  const u=D.mode==='pass' && D.passB!=null ? x-D.passB : -99, air=P ? (cur==='launch'||cur==='soar'||cur==='win'||cur==='glove') : celeb || (u>-0.05 && u<4.9), U=D.FUc.uFM.value, B=D.bird, spd=q.spd||0;
+  if(!P && u>0 && u<3){ const w=Math.sin(Math.PI*u/3); B.position.z*=1-0.52*w*w; B.position.x-=2.2*w*w; }                                                               // (round him on the side, not back into the lens)
+  B.scale.setScalar(SQX_S);
+  // ---- the wings open with how far they are lifted
+  X.WG.value.set(ldClamp((D.wo-0.12)/0.62,0,1), ldClamp((D.wL-0.12)/0.62,0,1)); X.WG.value.x=wibE(X.WG.value.x); X.WG.value.y=wibE(X.WG.value.y); X.hp.position.set(0,0,10*(X.WG.value.x+X.WG.value.y));
+  // ---- into the wind: at speed it leans, from the feet
+  { const want=P || air || (D.jT>0 && now-D.jT<0.9) || (S.rd||0)>0.15 ? 0 : 0.34*Math.min(1,spd/130); if(P){ X.ln=0; X.lnV=0; } else dbSpring(X,'ln','lnV',want,9,0.6,dt); if(Math.abs(X.ln)>1e-3){ X.a.makeRotationX(X.ln); for(let i=0;i<7;i++) U[i].premultiply(X.a); } }
+  // ---- the hood: off as it goes, waiting on his shoulder, and on again when it is back
+  if(P){ X.h=air?1:0; X.hV=0; } else dbSpring(X,'h','hV',air?1:0,13,0.8,dt); const h=ldClamp(X.h,0,1); X.ho.position.set(0,10*h,0);
+  if(h>0.002){ B.updateMatrix(); X.b.copy(B.matrix).invert(); X.rel.copy(U[2]).invert().multiply(U[6]); X.a.multiplyMatrices(B.matrix, U[2]).decompose(X.p0,X.q0,X.s0); X.p1.set(0, 0.14-(SKJ_FC.hc[1]-0.25)*SQX_S, -SKJ_FC.hc[2]*SQX_S); X.q1.set(0,0,0,1); X.s1.setScalar(SQX_S);
+    X.p0.lerp(X.p1,h); X.p0.y+=0.8*Math.sin(Math.PI*h); X.q0.slerp(X.q1,h); X.s0.lerp(X.s1,h); X.c.compose(X.p0,X.q0,X.s0); U[2].multiplyMatrices(X.b,X.c); U[6].multiplyMatrices(U[2],X.rel); }
+  // ---- the tails stream
+  if(!P){ const t=D.CU.uTl.value, sk=Math.min(1,spd/130); t.x+=0.1*sk*(1-(S.rd||0)); t.y*=1.25; }
+}
+const SQX=Object.assign({}, SKJ, { faceFS:SQX_FACE_FS, face:Object.assign({}, SKJ.face, { skn:'#c98957', sknS:'#a9693d' }), dress:sqxDress, tick:sqxTick, _na:null });
+function dressTariq2(g, K){ SQX.skinU={ uKitHair:{ value:dbLin('#161212') }, uKitTurn:{ value:0 } }; return dressNeo(g, K, SQX); }
+if(SHEIKH_NEW) NEO_KITS.sheikhJr=dressTariq2;
+// ---- TARIQ, THE FALCONER: end ----
 
 // ---- NEO SLOT sailorJr ----
 /* ============== SALTY JR. (id sailorJr): Salty, the old sea dog, redrawn on the Neo Proto template ============== *
