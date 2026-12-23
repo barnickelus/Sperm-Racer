@@ -67108,7 +67108,7 @@ function fwTerrainMat(pal){ const m=fwPatch(new T.MeshLambertMaterial({color:0xf
       // the cut edges take the low sun, and the fuzz along them
       outgoingLight+=uLSheen*fwCut*(0.050+0.17*sd+0.14*bk)*(1.0-0.55*uNight); outgoingLight=fwAir(outgoingLight,fFar*0.86); }` }); return m; }
 // the banks under the road: feltStrataTex's sheets, stacked, their edges out
-const fwBankMat=()=>fwPatch(new T.MeshLambertMaterial({color:0x8a6c88}),'bank',{ VA:'varying vec2 vB;', VB:'vB=uv;', FA:'varying vec2 vB; uniform sampler2D uLPal; '+FW_FELT, U:{uLPal:{value:loomPalTex()}},
+const fwBankMat=pal=>fwPatch(new T.MeshLambertMaterial({color:0x8a6c88}),'bank',{ VA:'varying vec2 vB;', VB:'vB=uv;', FA:'varying vec2 vB; uniform sampler2D uLPal; '+FW_FELT, U:{uLPal:{value:pal}},
     C:`{ vec2 h=fwHair(fW,vec3(0.0,1.0,0.0)); float y=(1.0-vB.y)*512.0, w=y/22.0+(sin(y*0.012272*3.0)*9.0+sin(y*0.012272+2.1)*16.0+sin(y*0.012272*7.0+0.7)*4.0)/22.0+h.y*0.55+h.x*0.12, b=floor(w), fr=1.0-(w-b), px=fwidth(vB.y)*23.3*1.2; vec3 c=fDec(texture2D(uLPal, vec2((mod(b,14.0)+0.5)/14.0,0.5)).rgb); vec2 E=fwEdge(fr,px,0.20,h*0.7); float lod=smoothstep(0.35,1.1,px);
       c*=mix(E.x,0.90,lod); c=mix(c, vec3(0.80,0.77,0.69)*(0.8+h.x), E.y*0.34*(1.0-lod)); c*=1.0+1.3*h.x+0.8*h.y; diffuseColor.rgb*=c; }`, O:'outgoingLight=fwAir(outgoingLight,fFar);' });
 
@@ -67253,6 +67253,8 @@ function fwLight(roofs, lamps){ const W=2048, H=32, D=new Uint8Array(W*H*4), N=S
   for(let x=0;x<W;x++){ const i=(x+0.5)/W*N; let sh=1; for(const [a,b] of roofs) sh=Math.min(sh,1-0.44*fSm(a-1.0,a+1.2,i)*fSm(b+1.4,b-0.8,i)); for(let y=0;y<H;y++){ const X=((y+0.5)/H-0.5)*44*FW_U.sx; let g=0; for(const [li,lo] of L){ const du=(i-li)*9.58, dv=X-lo, d=du*du+dv*dv; if(d<2600) g+=Math.exp(-d/330); } const k=(y*W+x)*4; D[k]=Math.round(128*sh); D[k+1]=Math.round(255*Math.min(1,g*0.62)); D[k+3]=255; } }
   const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.magFilter=t.minFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
 /* — PUT ON. The course as her own build left it; every piece found by the name it was given there (fwN). — */
+// (the light on her road and her dyes, let go when she is built again or left: see artLeave)
+let FW_HELD=[]; function fwFree(){ for(const t of FW_HELD) t.dispose(); FW_HELD=[]; }
 const fwN=(o,n)=>{ o.name=n; return o; };
 function fwDress(){ const G=trackGroup, X=fwTex(), P={wool:true, gust:1, lt:null}, by={}, old=[]; FW_U.uFelt.value=X.felt; FW_U.uPom.value=X.pom; FW_U.uBall.value=X.ball; FW_U.uPal.value=X.pal; G.traverse(o=>{ if(o.name) (by[o.name]=by[o.name]||[]).push(o); }); const each=(n,f)=>(by[n]||[]).forEach(f), put=(o,m)=>{ const go=q=>{ if(q.isMesh){ if(q.material!==m){ old.push(q.material); q.material=m; } } }; if(o.isMesh) go(o); else o.children.forEach(go); };
   // the road
@@ -67260,7 +67262,7 @@ function fwDress(){ const G=trackGroup, X=fwTex(), P={wool:true, gust:1, lt:null
   // the land, the banks; and the air: hers was a pale rose laid over everything far, and it goes into the red
   let land=null; if(scene.fog){ scene.fog.color.copy(FW_U.uAir.value); scene.fog.near=330; scene.fog.far=1380; }
   for(const o of [...G.children]){ if(!o.isMesh || !o.material || !o.geometry) continue; if(o.geometry.type==='TubeGeometry' && (o.geometry.parameters.radius===11 || o.geometry.parameters.radius===1.3)){ o.visible=false; continue; }      // (the core under the road, never seen; and the loose end of her great balls: they had been set where there was no land, and hung in the sky. They lie by the road now: fwBalls)
-    if(o.geometry.attributes.aLT){ old.push(o.material); land=o.material=fwTerrainMat(loomPalTex()); } else if(o.material.isMeshLambertMaterial && o.material.map && o.material.color.getHex()===0x8a6c88){ old.push(o.material); o.material=P.bank||(P.bank=fwBankMat()); } }
+    if(o.geometry.attributes.aLT){ old.push(o.material); land=o.material=fwTerrainMat(P.pal||(P.pal=loomPalTex())); } else if(o.material.isMeshLambertMaterial && o.material.map && o.material.color.getHex()===0x8a6c88){ old.push(o.material); o.material=P.bank||(P.bank=fwBankMat(P.pal||(P.pal=loomPalTex()))); } }
   if(land) fwOuter(land,G);
   // (here and there her land came up through the bank it should lie under)
   for(const o of G.children) if(o.geometry && o.geometry.attributes.aLT && o.name!=='fwLand'){ const p=o.geometry.attributes.position, cell=new Map(), C=60, key=(x,z)=>Math.floor(x/C)*4096+Math.floor(z/C); for(let i=0;i<STEPS;i++){ const q=SAMP[i].p; for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const k=key(q.x+a*C,q.z+b*C); let l=cell.get(k); if(!l) cell.set(k,l=[]); l.push(i); } }
@@ -67292,7 +67294,7 @@ function fwDress(){ const G=trackGroup, X=fwTex(), P={wool:true, gust:1, lt:null
     f('uniform vec3 uSun;','uniform vec3 uSun; uniform float uNight;'); f('c=floor(c*13.0+0.5)/13.0;','c=mix(c,floor(c*13.0+0.5)/13.0,0.16)+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/120.0; c*=mix(vec3(1.0),vec3(0.62,0.46,0.66),uNight*(0.55+0.45*smoothstep(0.0,0.5,el)));');
     f('vec3(0.230,0.090,0.220)','vec3(0.520,0.105,0.175)'); f('if(sd>0.9945){','if(sd>0.9925){'); f('smoothstep(0.0890,0.0905,a2)','smoothstep(0.0800,0.0985,a2)'); f('smoothstep(0.0650,0.0665,a2)','smoothstep(0.0585,0.0725,a2)'); f('smoothstep(0.0440,0.0455,a2)','smoothstep(0.0385,0.0510,a2)'); f('ring*dash*0.95','ring*dash*0.16'); f('smoothstep(0.47,0.70,n)','smoothstep(0.44,0.80,n)*0.72'); m.needsUpdate=true; skyDome.scale.setScalar(1.19); skyDome.renderOrder=10; }
   P.sun=sun.intensity; P.hemi=hemi.intensity; P.rim=rim.intensity; P.day=null;
-  old.forEach(m=>{ if(m && m.dispose) m.dispose(); }); { const g=new T.Group(); g.name='felicityWool'; G.add(g); } fwTick(P,0); return P; }
+  old.forEach(m=>{ if(m && m.dispose) m.dispose(); }); fwFree(); FW_HELD=[FW_U.uLit.value,P.pal]; { const g=new T.Group(); g.name='felicityWool'; G.add(g); } fwTick(P,0); return P; }
 /* the wind in it, and the lamps on the last lap */
 function fwTick(P,t){ const still=wlRM(); { let n=0, me=null; if(SIM.cam && SIM.cam.free && SIM.cam.lap!=null) n=SIM.cam.lap>=lapsOf()-1?1:0; else { if(state==='race'||state==='done') for(const r of racers) if(r.you){ me=r; break; } const L=lapsOf(); if(me && L>1 && (me.lap|0)>=L-1){ const u=(me.lap|0)>L-1?1:(me.prog||0); n=Math.min(1,u/0.06); n=n*n*(3-2*n); } }
     if(n!==P.day){ P.day=n; FW_U.uNight.value=n; sun.intensity=P.sun*(1-0.30*n); hemi.intensity=P.hemi*(1-0.16*n); rim.intensity=P.rim*(1+0.5*n); } const L=TRACK_PULSE.loom; if(P.glow) P.glow.opacity=(0.50+0.05*Math.sin(t*0.8)+0.03*Math.sin(t*2.3+1.1))*(1+0.45*n); if(L && L.lamps) L.lamps.opacity*=1+0.45*n; if(L && L.windows){ L.windows.opacity*=1.0+0.7*n; L.windows.size=14; L.windows.color.setHex(0xff8a2a); } } FW_U.uT.value=still?0:t%3600; const d=Math.max(0,Math.min(0.25,t-(P.lt==null?t:P.lt))); P.lt=t; const B=beatOf(t), w=still?0.4:0.85+0.45*Math.exp(-(B.bar||0)*0.9); P.gust+=(w-P.gust)*Math.min(1,d*3); FW_U.uGust.value=P.gust;
@@ -79934,6 +79936,7 @@ function artLeave(idx){
   if(!tk.eden) evFreeArt();    // (Eve's garden: the far rows of it, the tree in the moon, her name)
   if(!tk.coil) irFreeArt();    // (Iris's clay country: the shade on her ground, her sky's bands)
   if(!tk.bead) pzFreeArt();    // (Perla's jewel box: her velvets, the light on her road, her name)
+  if(!tk.loom) fwFree();       // (Felicity in wool: the light on her road)
   if(!tk.loom) fyFreeArt();    // (Felicity's rug: its dyes, the light on it)
   if(!tk.dawn) auFreeArt();    // (Aurora's dawn: the map of her patches, the light on her road)
   if(!tk.macro){ lyFreeArt(); LQ_U.tDrip.value=null; PARTS.mesh.material.uniforms.uGain.value=1; }   // (Lily's glazed garden: the glaze that ran down her sky, her name)
