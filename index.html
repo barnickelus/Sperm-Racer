@@ -103798,16 +103798,16 @@ void main(){ vec3 n=normalize(vNv), v=normalize(vV); float nv=dot(n,v), big=vn(v
 const RYL_FUZZ_VS=`${TPL_GLSL_FLEX}${RYL_AFRO_PR} attribute vec4 aR; varying vec3 vNv, vV; varying vec2 vQ; varying vec4 vR; varying float vA;
 #include <fog_pars_vertex>
 void main(){ vec3 P, N; tplFlex(ryPress(position,normal),normal,P,N); vec3 n=normalize(normalMatrix*N); vec4 c=modelViewMatrix*vec4(P,1.0); float nv=dot(n,normalize(-c.xyz)), on=smoothstep(-0.5,-0.2,nv)*(1.0-smoothstep(0.16+0.2*aR.x,0.34+0.24*aR.x,nv));
-  float k=length((modelViewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)*on*mix(0.15,0.54,aR.y*aR.y*(0.4+0.6*aR.x)); vec2 u=normalize(n.xy+vec2(1e-4)); float a=(aR.z-0.5)*2.3, ca=cos(a), sa=sin(a); u=vec2(ca*u.x-sa*u.y,sa*u.x+ca*u.y); vec2 q=uv*2.0-1.0;
+  float k=length((modelViewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz)*on*mix(0.15,0.6,aR.y*aR.y*(0.4+0.6*aR.x)); vec2 u=normalize(n.xy+vec2(1e-4)); float a=(aR.z-0.5)*2.3, ca=cos(a), sa=sin(a); u=vec2(ca*u.x-sa*u.y,sa*u.x+ca*u.y); vec2 q=uv*2.0-1.0;
   c.xy+=(vec2(u.y,-u.x)*q.x+u*(q.y+mix(0.1,0.62,aR.w)))*k; vQ=q; vR=aR; vA=on; vNv=n; vV=-c.xyz; vec4 mvPosition=c; gl_Position=projectionMatrix*c;
   #include <fog_vertex>
 }`;
 const RYL_FUZZ_FS=DB_GLSL_L+RYL_AFRO_COL+`
 varying vec3 vNv, vV; varying vec2 vQ; varying vec4 vR; varying float vA;
 #include <fog_pars_fragment>
-void main(){ vec2 q=vQ; float w=max(length(fwidth(q)),0.02), root=length((q-vec2(0.16*(vR.w-0.5),-0.62))/vec2(0.92,0.62+0.22*vR.z))-1.0; vec2 e=q-vec2(0.3*(vR.w-0.5),0.12); float r=length(e), th=atan(e.y,e.x*sign(vR.x-0.5)), rr=0.52-0.075*(th+3.1416)*0.5, coil=abs(r-rr)-0.14-0.45*smoothstep(0.12,0.34,w), d=min(root*0.7,coil), a=1.0-smoothstep(-w,w*0.9,d);   // a soft root that hides the mass's own edge, and out of it one small coil, wound one way or the other (far off it closes to a tuft)
-  if(a<0.03 || vA<0.02) discard; vec3 n=normalize(vNv); float l=dot(n,DB_L); vec3 c=ryHair(l)*(0.8+0.25*smoothstep(-0.4,0.7,q.y))+ryRim(n,0.12)*(0.4+0.4*smoothstep(-0.2,0.6,q.y));
-  gl_FragColor=vec4(c,a);
+void main(){ vec2 q=vQ; float w=max(length(fwidth(q)),0.02), root=length((q-vec2(0.16*(vR.w-0.5),-0.62))/vec2(0.72,0.62+0.22*vR.z))-1.0; vec2 e=q-vec2(0.3*(vR.w-0.5),0.12); float r=length(e), th=atan(e.y,e.x*sign(vR.x-0.5)), rr=0.52-0.075*(th+3.1416)*0.5, coil=abs(r-rr)-0.14-0.2*smoothstep(0.16,0.42,w), d=min(root*0.7,coil), a=1.0-smoothstep(-w,w*0.9,d);   // a soft root that hides the mass's own edge, and out of it one small coil, wound one way or the other (far off it closes to a tuft)
+  if(a<0.5 || vA<0.02) discard; vec3 n=normalize(vNv); float l=dot(n,DB_L); vec3 c=ryHair(l)*(0.8+0.25*smoothstep(-0.4,0.7,q.y))+ryRim(n,0.12)*(0.4+0.4*smoothstep(-0.2,0.6,q.y));
+  gl_FragColor=vec4(c,1.0);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
 function rylFuzzGeo(src, key, N){ return tonyKeep(key, ()=>{ const P=src.attributes.position, F=src.attributes.aFlex, G=src.attributes.normal, I=src.index, V=T.Vector3, a=new V(), b=new V(), c=new V(), n=new V(), pos=[], nor=[], uv=[], fl=[], rd=[], ix=[], ar=[]; let s=9173, tot=0; const rn=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
@@ -103816,7 +103816,8 @@ function rylFuzzGeo(src, key, N){ return tonyKeep(key, ()=>{ const P=src.attribu
     [w,u,v].forEach((g,m)=>{ a.fromBufferAttribute(P,i[m]); q.addScaledVector(a,g); a.fromBufferAttribute(G,i[m]); n.addScaledVector(a,g); }); n.normalize(); const R=[rn(),rn(),rn(),rn()], v0=pos.length/3; for(const [x,y] of [[0,0],[1,0],[1,1],[0,1]]){ pos.push(q.x,q.y,q.z); nor.push(n.x,n.y,n.z); uv.push(x,y); fl.push(f); rd.push(...R); } ix.push(v0,v0+1,v0+2,v0,v0+2,v0+3); }
   const g=new T.BufferGeometry(), at=(k,x,z)=>g.setAttribute(k,new T.Float32BufferAttribute(x,z)); at('position',pos,3); at('normal',nor,3); at('uv',uv,2); at('aFlex',fl,1); at('aR',rd,4); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius+=1.5; return g; }); }
 function rylAfro(tuft, ink, HU, ctr, key){ const PR={ value:new T.Vector4(0,99,0,0) }, U={ uFlex:HU.uFlex, uFlexRoot:HU.uFlexRoot, uCtr:{value:new T.Vector3(...ctr)}, uPr:PR };
-  tuft.material=dbShader(RYL_AFRO_VS, RYL_AFRO_FS, U); ink.geometry=rylFuzzGeo(tuft.geometry, key||'rylFuzz', 2200); ink.material=dbShader(RYL_FUZZ_VS, RYL_FUZZ_FS, U, { transparent:true, depthWrite:false, side:T.DoubleSide }); tuft.material.color=dbLin('#2a190d'); ink.material.color=dbLin('#160b06'); return PR.value; }
+  tuft.material=dbShader(RYL_AFRO_VS, RYL_AFRO_FS, U); ink.geometry=rylFuzzGeo(tuft.geometry, key||'rylFuzz', 2200); ink.material=dbShader(RYL_FUZZ_VS, RYL_FUZZ_FS, U, { side:T.DoubleSide });   // (cut out, not blended: they write their depth, which the haze over the road goes by)
+  tuft.material.color=dbLin('#2a190d'); ink.material.color=dbLin('#160b06'); return PR.value; }
 function rylHair(){   // the first cut's cloud: its size and its place, as one full round mass, a little uneven
   const C=DKJ_AFRO_G.c, R=DKJ_AFRO_G.r, g=new T.SphereGeometry(1,48,32), p=g.attributes.position; let s=4021; const rn=()=>{ s=(s*16807)%2147483647; return s/2147483647; }, L=[]; for(let i=0;i<15;i++){ const y=1-2*(i+0.5)/15, r=Math.sqrt(1-y*y), a=i*2.39996+0.7*rn(); L.push([Math.cos(a)*r,y+0.12*(rn()-0.5),Math.sin(a)*r,0.03+0.075*rn(),4+4*rn()]); }
   for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); let b=0; for(const q of L) b+=q[3]*Math.exp(q[4]*(x*q[0]+y*q[1]+z*q[2]-1)); const side=Math.max(0,1-Math.abs(y+0.15)/0.75)*Math.abs(x), k=1.12+b+0.05*side; p.setXYZ(i,C[0]+x*k*R[0],C[1]+y*k*R[1],C[2]+z*k*R[2]); }
