@@ -73411,7 +73411,8 @@ function evPut(G,kind,i,side,lat,y,s,c,o){ o=o||{}; const q=SAMP[Math.max(0,Math
 // a flower's head set on its stem: where it is in the stem's own space, and which way it faces (dir: +x toward the road, z on)
 function evFace(dx,dy,dz){ const m=new T.Matrix4(); _evQ.setFromUnitVectors(_evV.set(0,1,0), new T.Vector3(dx,dy,dz).normalize()); return m.makeRotationFromQuaternion(_evQ); }
 function evHead(G,kind,i,side,lat,y0,s,hx,hy,hz,size,face,c,o){ evPut(G,kind,i,side,lat-hx*s,y0+hy*s,size,c,Object.assign({al:hz*s,m:face},o||{})); }
-function evFlushPlants(G,P,mat){ const geos={}; for(const [k,L] of G){ const kind=k.split('|')[0], base=geos[kind]||(geos[kind]=EV_K[kind](harbRnd(0x1E0+kind.length*77+kind.charCodeAt(0)*13)));
+function evFlushPlants(G,P,mat){ const geos={}; for(const [k,L] of G){ if(EVE_AIR&&L.length<4&&/^(leaf|crook|seed|frond|grass)\|/.test(k)) continue;   // (one or two of a kind in a stretch cost as much to call for as fifty)
+    const kind=k.split('|')[0], base=geos[kind]||(geos[kind]=EV_K[kind](harbRnd(0x1E0+kind.length*77+kind.charCodeAt(0)*13)));
     const g=new T.BufferGeometry(); for(const a in base.attributes) g.setAttribute(a,base.attributes[a]); g.setIndex(base.index); const n=L.length, C=new Float32Array(n*3), D=new Float32Array(n*4), m=new T.InstancedMesh(g,mat,n); let cx=0,cy=0,cz=0; const E=[];
     L.forEach((v,i)=>{ m.setMatrixAt(i,v.m); C.set(v.c,i*3); D.set(v.d,i*4); const e=v.m.elements; E.push([e[12],e[13],e[14],Math.hypot(e[4],e[5],e[6])]); cx+=e[12]; cy+=e[13]; cz+=e[14]; }); cx/=n; cy/=n; cz/=n;
     if(!base.boundingSphere) base.computeBoundingSphere(); const br=/^(lily|trumpet|rose|lotus)$/.test(kind) ? 1.2 : base.boundingSphere.radius+base.boundingSphere.center.length(); let r=0; for(const e of E) r=Math.max(r,Math.hypot(e[0]-cx,e[1]-cy,e[2]-cz)+br*e[3]); g.boundingSphere=new T.Sphere(new T.Vector3(cx,cy,cz),r+3);
@@ -73947,7 +73948,7 @@ function evLiving(P,G,F,h){ const R=harbRnd(0x11fe), N=SAMP.length, {at,foot,cle
     for(let i=10+(R()*6|0);i<N-10;i+=7+(R()*8|0)){ if(log(i)||pool(i)||coil(i)&&R()<0.4) continue; const l=33+R()*9; if(stage(i,sd,l)) continue; evPut(G,'moss',i,sd,l,at(i).p.y-1.0,coil(i)?0.55:0.8+R()*0.7,rim(i),{yaw:R()*6.28}); }
     for(let i=16+(R()*8|0);i<N-14;i+=8+(R()*9|0)){ if(log(i)||pool(i)||coil(i)||inGate(i)) continue; const n=1+(R()*2.6|0); for(let k=0;k<n;k++){ const l=37+R()*20, s=0.62+R()*0.72; if(stage(i,sd,l)||!clear(i,sd,l)||i>1764&&i<1826) continue; evPut(G,'seed',i,sd,l,foot(i,sd,l),s,rim(i),{al:R()*20-10,yaw:R()*6.28}); } } }
   // (broad leaves low by the road, near enough to see the dew on them)
-  if(EVE_AIR) for(const sd of [-1,1]) for(let i=12+(R()*9|0);i<N-12;i+=10+(R()*10|0)){ if(log(i)||pool(i)||coil(i)||inGate(i)||i>1756&&i<1862) continue; const l=37+R()*6; if(stage(i,sd,l)||!clear(i,sd,l)) continue; evPut(G,'leaf',i,sd,l,at(i).p.y-1.6,0.40+R()*0.22,rim(i),{al:R()*16-8,yaw:(R()-0.5)*1.6}); }
+  if(EVE_AIR) for(const sd of [-1,1]) for(let i=12+(R()*9|0);i<N-12;i+=10+(R()*10|0)){ if(log(i)||pool(i)||coil(i)||inGate(i)||i>1756&&i<1862||![0,1,2].includes(evPart(i/(N-1)))) continue; const l=37+R()*6; if(stage(i,sd,l)||!clear(i,sd,l)) continue; evPut(G,'leaf',i,sd,l,at(i).p.y-1.6,0.40+R()*0.22,rim(i),{al:R()*16-8,yaw:(R()-0.5)*1.6}); }
   // the medusas, over the verges and higher over the road
   const J=[]; const many=[[0.02,0.092,15],[0.092,0.207,24],[0.207,0.335,22],[0.335,0.44,14],[0.472,0.588,22],[0.59,0.615,5],[0.712,0.79,30],[0.795,0.955,16]]; for(const [a,b,n] of many) for(let k=0;k<n;k++){ const i=Math.round((a+(b-a)*(k+R())/n)*(N-1)); if(log(i)||coil(i)||inGate(i)) continue; const over=R()<0.36, sd=R()<0.5?-1:1, l=over?R()*24:44+R()*70, s=over?4.4+R()*3.6:6.0+R()*7.5, q=at(i), y=over?66+R()*22:30+R()*34; if(!over&&(stage(i,sd,l)||!clear(i,sd,Math.min(l,60)))) continue; J.push({x:q.p.x+q.n.x*sd*l,y:(pool(i)?EV.WL:q.p.y)+y,z:q.p.z+q.n.z*sd*l,s,ph:R(),r:over?5:6+R()*7,h:over?3:4+R()*5,i,c:evLum(i/(N-1))}); }
   const m=evJellyMat(); for(let p=0;p<8;p++){ const L=J.filter(j=>evPart(j.i/(N-1))===p); if(!L.length) continue; const q=new T.Mesh(evJellyGeo(L),m); q.name='evMedusas'; q.frustumCulled=false; q.userData.u=[Math.min(...L.map(j=>j.i)),Math.max(...L.map(j=>j.i))]; P.g.add(q); (P.jelly=P.jelly||[]).push(q); } }
@@ -74026,7 +74027,7 @@ function evMistBanks(P){ const N=SAMP.length, R=harbRnd(0x3d15), L=[], hx=c=>(Ma
     if(gl){ const l=(coil?46:36)+R()*(coil?22:46), c=coil?(X<0.5?[0.08,0.85,0.72]:[0.45,0.90,0.14]):evLum(u); L.push({x:s.p.x+s.n.x*sd*l,y:s.p.y+(coil?5+R()*40:4+R()*8),z:s.p.z+s.n.z*sd*l,s:46+R()*44,c:hx(c),k:0.040+R()*0.035,ph:R()*40}); }
     else { const l=R()*(coil?30:120)*sd, c=[0,1,2].map(j=>k9[j]*0.75+k9[3+j]*0.35); L.push({x:s.p.x+s.n.x*l,y:s.p.y+3+R()*7,z:s.p.z+s.n.z*l,s:80+R()*90,c:hx(c),k:0.045+R()*0.045,ph:R()*40}); } }
   const m=edenPoints(L,4); m.material.uniforms.uMap.value=edenSoftTex('mist'); m.name='evMist'; P.g.add(m); }
-const EV_KEEP={grass:0.74,frond:0.80,crook:0.60,leaf:0.80,seed:1,moss:0.75,creep:0.85,stem:0.85,briar:0.9};   // (the mist does the work of the back rows: fewer of them)
+const EV_KEEP={grass:0.74,frond:0.80,crook:0.60,leaf:0.80,seed:1,moss:-1,creep:0.85,stem:0.85,briar:0.9};   // (the mist does the work of the back rows: fewer of them)
 
 /* ============== THE LABYRINTH KIT (Ariadne) ==============================================
    Ariadne gave Theseus the thread through the labyrinth; here the labyrinth is the egg's own
