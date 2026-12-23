@@ -245,7 +245,7 @@
         ['They say it’s open again.', 'The Exchange is trading, I’m told. I didn’t ask how it’s doing.', 'Somebody said it opened lower.'],
         ['I heard they opened the doors and nobody came.', 'They say it’s all going to be on the level from now on.', 'A man told me he’s selling umbrellas instead.'] ],
         re:['I was better off when it was shut.', 'Don’t tell me. No, tell me. No, don’t.', 'I said I wouldn’t look. I’ve looked twice.'] },
-      { id:'eat', on:'11-04', at:12.4, src:'word', x:2600, rec:'FUN-023', say:[
+      { id:'eat', on:'11-04 11-07', at:12.4, src:'word', x:2600, rec:'FUN-023', say:[
         ['They want to build a restaurant on the beachfront for four thousand people.', 'Four thousand seats, on the front, and ready by April. Now!', 'There’s a bandleader behind it. Four thousand people at dinner, all at once.'],
         ['They say there’s to be a giant restaurant.', 'Somebody still has money to build with, I’m told.', 'Somebody said it’ll be ready in the spring.'],
         ['I heard it’s to go out over the water, on wheels.', 'They say it’s for feeding the brokers.', 'A man told me it’s one long table.'] ],
@@ -254,7 +254,72 @@
         ['A new play opens tonight. “Cross Roads.” New York hasn’t seen it.', 'Last week’s play is gone and there’s another tonight. “Cross Roads.”', '“Cross Roads” opens tonight at the playhouse. They try it on us first.'],
         ['They say there’s an opening tonight.', 'A new piece at the playhouse, I’m told.', 'Somebody said the girl in it is very good.'],
         ['I heard the author’s hiding in the balcony.', 'They say it closes tomorrow.', 'A man told me it’s about traffic.'] ],
-        re:['I’ll go. It’s cheaper than thinking.', 'They open them and they close them. Like banks.', 'New York will only spoil it.'] } ],
+        re:['I’ll go. It’s cheaper than thinking.', 'They open them and they close them. Like banks.', 'New York will only spoil it.'] },
+      { id:'drift', on:'11-05 11-06', at:8.1, src:'paper', crash:1, rec:'ECO-044', say:[
+        ['Down sixteen points on Monday, {src} says. And they had it going so nicely.', 'Half of what it won back last week went again on Monday. It’s in {src}.', 'A few points a day now. It doesn’t crash any more. It leaks.'],
+        ['They say it’s slipping again.', 'It went down some more, I’m told. Quietly.', 'Somebody said the good day was only a day.'],
+        ['I heard it can’t go below a hundred. They’ve nailed a board there.', 'They say it’s only down on paper. That’s what a stock is, paper.', 'A man told me it goes up on Fridays. He couldn’t say why.'] ],
+        re:['I stopped looking. My feet still walk me to the window.', 'First it falls on you, and then it drips on you.', 'Last week I was frightened. This week I’m tired.'] },
+      { id:'coats', on:'11-05 11-08', at:10.2, src:'paper', rec:'CLO-028 CLO-029', say:[
+        ['All-wool overcoats, eleven dollars and eighty-five cents, {src} says. Blue or gray.', 'Coats have fur on everything this fall. Collar, cuffs, and down the front.', 'Broadcloth and velour, {src} says, with a great big shawl of fur on top.'],
+        ['They say you can get a good overcoat for under twelve dollars.', 'It’s all fur collars this year, I’m told.', 'Somebody said the stores are cutting prices.'],
+        ['I heard they’re selling the fur without the coat.', 'They say brokers’ coats are going two for one.', 'A man told me his has a fox on it. He said it was a gift, from the fox.'] ],
+        re:['Twelve dollars! I’ll turn the collar on the old one.', 'Fur to the chin, and nothing in the pocket.', 'Buy it now. By January they’ll want it back up to thirty.'] },
+      { id:'tower', on:'11-05 11-10', at:11.4, src:'word', x:3900, rec:'ARC-058', say:[
+        ['They’re still putting up that new hotel. Twenty-four floors, right by the boardwalk.', 'The steel’s going up on the new tower. Near four hundred feet, when it’s done.', 'Twenty-four stories, and it opens next year. They’re not stopping for anything.'],
+        ['They say the new hotel will be the tallest thing in town.', 'It’s to open next year, I’m told. Crash or no crash.', 'Somebody said you’ll see it from Philadelphia.'],
+        ['I heard they’ve run out of money at the ninth floor.', 'They say it leans, but only in the evening.', 'A man told me the top is for the guests who still owe.'] ],
+        re:['Who’s going to sleep in it?', 'That’s what I call nerve.', 'At least somebody’s working up there.'] },
+      { id:'band', on:'11-05 11-09', at:19.2, src:'word', x:1400, rec:'FUN-022', say:[
+        ['There’s a band on the stage before the picture now, and a fellow to run the show.', 'He’s been a whole year at it, that master of ceremonies. They gave him a cake.', 'A picture, a band and a comedian, all on the one ticket. I’d call that a bargain.'],
+        ['They say you get a band with your picture.', 'The fellow who tells the jokes has been there a year, I’m told.', 'Somebody said to go for the band and sleep through the picture.'],
+        ['I heard the band plays right over the talking.', 'They say he’s told the same joke for a year.', 'A man told me the drummer used to be a banker. Last week.'] ],
+        re:['A year of steady work. I’d like to meet him.', 'I went twice. It’s warm, and nobody mentions the market.', 'He got a laugh out of my husband. It’s the first since October.'] },
+      { id:'book', on:'11-06 11-11', at:14.2, src:'paper', rec:'TOP-089', say:[
+        ['Everybody’s reading that German soldier’s book. “All Quiet on the Western Front.”', 'You can’t get that war book for love or money. The library has a list.', 'It’s written by one of theirs, and it might have been one of ours.'],
+        ['They say there’s a war book everyone’s crying over.', 'It’s by a German, I’m told. It’s very good, and very sad.', 'Somebody said not to read it before bed.'],
+        ['I heard it’s about the stock market.', 'They say he wrote it in a shell hole, in pencil.', 'A man told me nothing happens in it. It says so on the cover.'] ],
+        re:['I was there. I don’t need the book.', 'I finished it, and I sat there. I just sat there.', 'A quiet front. I wish we had one.'] },
+      { id:'organ', on:'11-07 11-14', at:13.1, src:'word', x:-1000, rec:'TRN-074', say:[
+        ['They’re building the biggest pipe organ in the world in the new Hall.', 'They’ve been at that organ since May. It’ll be years, they say. Thousands of pipes.', 'You can hear them trying one pipe at a time. One was so low I felt it in my hat.'],
+        ['They say the Hall is getting an organ.', 'It’s to be the biggest there is, I’m told.', 'Somebody said one of the pipes is as tall as a house.'],
+        ['I heard a man climbed in to tune it, and he’s still in there.', 'They say it’ll blow the windows out in Philadelphia.', 'A man told me it runs on sea water.'] ],
+        re:['It’s one way to drown out the news.', 'Thousands of pipes! My landlord can’t fix one.', 'I’d like to hear it say one cheerful thing.'] },
+      { id:'ball', on:'11-08 11-10', at:15.2, src:'radio', rec:'TOP-145', say:[
+        ['Seventy thousand at the big game, and the rest of us round the wireless.', 'They call every play over the radio. You can hear the crowd breathe.', 'My boy knows the name of every halfback in the country. He can’t spell it.'],
+        ['They say the stadium was full to the last seat.', 'It was a close one, I’m told.', 'Somebody said it rained on them and nobody left.'],
+        ['I heard they played till midnight by lantern.', 'They say the ball went into the river, and so did the fullback.', 'A man told me the coach makes more than the President.'] ],
+        re:['Seventy thousand people with money for a ticket!', 'I like the band. I don’t follow the falling down.', 'It’s the one line that’s holding.'] },
+      { id:'horses', on:'11-09 11-14', at:8.4, src:'word', x:600, rec:'STR-075', say:[
+        ['They’re riding horses on the beach again. They only let them in the cold months.', 'Miles of hard sand at low water, and four people on horses. It was like a painting.', 'You can hire a horse by the pier and ride clear down to the next town.'],
+        ['They say there are horses on the beach in the mornings.', 'You have to wait for the tide to go out, I’m told.', 'Somebody said the horses like it better than the riders do.'],
+        ['I heard one of them ran away to Cape May.', 'They say it’s the old diving horse, on his holidays.', 'A man told me they’re for sale. By the brokers.'] ],
+        re:['Now that’s the way to see the ocean.', 'I’d get on. It’s the getting off.', 'It costs nothing to watch. That’s my sport this year.'] },
+      { id:'song', on:'11-10 11-14', at:20.1, src:'word', x:2600, rec:'TOP-137', say:[
+        ['The band had a brand-new song last night. “Happy Days Are Here Again.” This week!', 'There’s a new tune called “Happy Days Are Here Again.” Half the room laughed.', 'They’re only just putting it on a record. You mark me, you’ll hear it again.'],
+        ['They say there’s a cheerful new song going round.', 'It’s about happy days, I’m told. Whose?', 'Somebody said they played it twice, and people danced.'],
+        ['I heard the brokers wrote it.', 'They say you get a nickel back if you sing it.', 'A man told me it’s an old hymn, sped up.'] ],
+        re:['Happy days! Well, somebody has to say it.', 'I laughed. Then I hummed it all the way home.', 'They’ve a nerve. It’s a good tune, though.'] },
+      { id:'margin', on:'11-11 11-14', at:9.1, src:'paper', crash:1, rec:'ECO-044', say:[
+        ['Ten dollars down, ninety on loan. So it only had to drop a tenth, {src} says.', 'That’s how it was done. You put down a tenth, and the broker lent you the rest.', 'My broker telephones every morning. He wants more margin. I want breakfast.'],
+        ['They say most of it was bought with borrowed money.', 'You only ever owned a tenth of it, I’m told.', 'Somebody said the calls go out before eight.'],
+        ['I heard they come to the door for it now.', 'They say one man paid his margin in canaries.', 'A man told me he’s disconnected his telephone, and his address.'] ],
+        re:['So it was never mine. That’s almost a comfort.', 'A tenth down! I wouldn’t buy a hat that way.', 'I did buy a hat that way.'] },
+      { id:'slide', on:'11-12', at:15.7, src:'boys', crash:1, cry:['Stocks slide again! Paper!', 'Market at a new low! Read it here!'], rec:'ECO-044', say:[
+        ['Down again. Two hundred and nine at the close. It was three eighty-one in September.', 'Another ten points gone today. And sixteen yesterday.', 'It’s lower than it was on the worst day. Nobody even shouted.'],
+        ['They say it was down again today.', 'It’s lower than October now, I’m told.', 'Somebody said there’s no floor in it.'],
+        ['I heard they’ve stopped printing the numbers. Bad for the ink.', 'They say it falls whether they open or not.', 'A man told me it’ll stop when it gets to him.'] ],
+        re:['I’ve nothing left in it, and it still hurts to hear.', 'You get used to it. That’s the awful part.', 'How far down is down?'] },
+      { id:'low', on:'11-13', at:15.7, src:'boys', crash:1, cry:['Extra! Stocks under two hundred! Extra!', 'Lowest yet! Half gone since September! Paper!'], rec:'ECO-044', say:[
+        ['It closed under two hundred. Almost half of everything, gone since Labor Day.', 'A hundred and ninety-eight. In September it was three hundred and eighty-one.', 'Under two hundred, {src} says. There isn’t a soul left who wants to buy.'],
+        ['They say it’s gone under two hundred.', 'Half of it is gone, I’m told. Half!', 'Somebody said it can’t get worse. He said that in October.'],
+        ['I heard you can have a railroad for a dollar.', 'They say they’re giving it away with the evening paper.', 'A man told me he’s papering his hall with it.'] ],
+        re:['And yet the ocean came in this morning, same as ever.', 'If a fellow had any cash. If.', 'Who would buy now? You’d have to be out of your mind. Or a bird.'] },
+      { id:'turn', on:'11-14', at:15.7, src:'boys', crash:1, cry:['Extra! Stocks turn up! Eighteen points! Extra!', 'Market bounces back! Paper!'], rec:'ECO-044', say:[
+        ['Up eighteen points today! I’d forgotten it could do that.', 'It turned around, {src} says. Nine per cent, in one day.', 'Up! Two hundred and seventeen at the close. And I sold on Tuesday.'],
+        ['They say it went up today.', 'Somebody’s buying again, I’m told.', 'Somebody said yesterday was the bottom. Now he says it.'],
+        ['I heard one bird bought the whole lot yesterday.', 'They say it’ll be back at three eighty by Sunday.', 'A man told me he knew it all along. He’s borrowing a dollar.'] ],
+        re:['I sold at the bottom. I have a gift.', 'One good day. I’ve met one of those before.', 'I’m not cheering. I’m only standing up.'] } ],
     '89':[
       { id:'buses', at:9.2, src:'word', x:1400, rec:'FUN-056', say:[
         ['Thirteen hundred buses a day. A day! I counted about nine hundred on my corner.', 'Thirty-three million people a year come here. The buses never stop.', 'There’s maybe thirty-five thousand of us live here. And thirteen hundred buses.'],

@@ -430,6 +430,7 @@
       pic(G, 60, 14, signTex('cashier','CASHIER',{w:512,h:120,bg:'#141016',fg:'#f0c050',font:'Monoton'}), -238, 96, 200, Math.PI/2);
       for(const [tx,tz] of [[-180,70],[180,70]]){ F.push({g:sectorGeo(0,34,-Math.PI/2,Math.PI,0,30,12), m:bwM(tx,0,tz,1), c:0x2f8a5a}); rs(R, ibox(tx,tz+10,34,18,0,30));
         figs.push(folkAt(makeFolk({as:{k:'vest', c1:0x1a161e, c2:0x141016, c3:0xc8203a, hr:0x2e2018, sk:tx<0 ? 0xe0ba90 : 0x8a5a3e, style:2, vig:2, drive:'LR'}}), tx, 0, tz-8, 0, 'play'));
+        for(const q of [-1.1,0,1.1]) F.push({g:new T.CylinderGeometry(5,4.4,16,9), m:bwM(tx+Math.sin(q)*45,8,tz+Math.cos(q)*45,1), c:0xc89030});
         for(const q of [-1.1,0,1.1]) figs.push(folkAt(folk(400+tx+q*10|0,true), tx+Math.sin(q)*44, 0, tz+Math.cos(q)*44, q+Math.PI, 'sit', 16)); }
       // the dome bar: a round bar under the old windows, stools round it, a piano on the old bandstand
       rs(R, iring(0,CZ,48,68,0,7,0,40)); F.push({g:sectorGeo(48,68,0,6.2832,0,40,28), m:bwM(0,0,CZ,1), c:0x5a3218}, {g:sectorGeo(46,70,0,6.2832,40,43,28), m:bwM(0,0,CZ,1), c:0xd8b060});

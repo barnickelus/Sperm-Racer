@@ -67,8 +67,9 @@
       const m=new T.Mesh(new T.PlaneGeometry(26,19.5), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+40,z-2.2); G.add(m); hfBox(x-15,x+15,z-14,z-2,y+63,1);
       const s=new T.Mesh(new T.PlaneGeometry(31,8), mat({key:'tsign', cel:false, map:signTex('mk'+e, H[0], {w:512,h:132,bg:H[1],fg:H[2],font:'Anton'})})); s.position.set(x,y+58,z-1); G.add(s); }
     else { const a=makeBooth(e==='1989' ? {wall:0xf4ece0, trim:0xd02a6a, roof:0x2a1c3a, awn:0xd02a6a} : {wall:0x5a4636, trim:0x2c3a6b, roof:0x2c3a6b, awn:0xd8c8a0}, false, H.slice(0,3), [H[3], e==='1989'?'#f4ece0':'#f3e3c0', H[1]]); a.position.set(x,y,z); G.add(a); hfBox(x-26,x+26,z-22,z+2,y+60.2,1);
-      const f=mobSolid([ pt(BOX(41,31.4,1.6), bwM(x+47,y+35,z-3, 1,1,1, 0,-0.18,0), e==='1989' ? 0x2a2a34 : 0x5a3a22), pt(BOX(2,40,2), bwM(x+33,y+19,z-7,1), 0x4a3020), pt(BOX(2,40,2), bwM(x+61,y+19,z-2,1), 0x4a3020) ]); G.add(f);
-      const m=new T.Mesh(new T.PlaneGeometry(38,28.5), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x+47-0.18,y+35,z-2.1); m.rotation.y=-0.18; G.add(m); hfBox(x+30,x+64,z-9,z,y+51,2);
+      // the board is up on the roof, where a bird can read it from the air (on the ground a street sign stood before it)
+      const f=mobSolid([ pt(BOX(59,45,1.8), bwM(x,y+87,z-6, 1,1,1, 0.1,0,0), e==='1989' ? 0x2a2a34 : 0x5a3a22), pt(BOX(2,44,2), bwM(x-23,y+80,z-11, 1,1,1, 0.1,0,0), 0x4a3020), pt(BOX(2,44,2), bwM(x+23,y+80,z-11, 1,1,1, 0.1,0,0), 0x4a3020) ]); G.add(f);
+      const m=new T.Mesh(new T.PlaneGeometry(56,42), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+87-0.1,z-4.95); m.rotation.x=0.1; G.add(m); hfBox(x-30,x+30,z-14,z-1,y+109,1);
       const fig=makeCrumb(); fig.root.position.set(x,y,z-9); G.add(fig.root); MKP.p={fig, x, y, z:z-9, hd:0, key:'road:brok', bank:'broker', speaking:false, ph:0, v:0}; }
     mkBoardDraw(); }
 
