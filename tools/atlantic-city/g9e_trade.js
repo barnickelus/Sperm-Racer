@@ -151,7 +151,7 @@
       else h+='<p class="bal">Nothing in the sack. He wants things nobody here has ever seen.</p>';
       h+='<button data-k="1"'+(L.length && !shut ? '' : ' disabled')+'>'+key(1)+(shut ? (donCold() ? 'The Don says no business' : trS().clk<trS().lowUntil ? 'Augie’s lying low after the raid' : t.heat>=TRD.SHUT ? 'Too hot to sell: let it cool' : 'Augie won’t touch it today: too warm for him') : L.length ? 'Sell the sack · '+money(gross-cut)+(cut ? ' (the family’s cut: '+money(cut)+')' : '') : 'Nothing to sell: bring something from today')+'</button>';
       h+='<button data-k="2">'+key(2)+'“What sells, Augie?”</button>';
-      h+='<small>'+(CRASH() || Y32() ? 'Since the crash nobody’s buying: half price, near enough. ' : '')+'Heat '+Math.round(t.heat)+' of 100'+(t.heat>=TRD.SNOOP ? ': the revenue men are asking around' : '')+'. Sold here so far: '+t.sold+' thing'+(t.sold===1?'':'s')+' for '+money(t.take)+'.</small>'; }
+      h+='<small>'+(CRASH() ? 'Since the crash nobody’s buying: half price, near enough. ' : Y32() ? 'Nobody’s had money since ’29: half price, near enough. ' : '')+'Heat '+Math.round(t.heat)+' of 100'+(t.heat>=TRD.SNOOP ? ': the revenue men are asking around' : '')+'. Sold here so far: '+t.sold+' thing'+(t.sold===1?'':'s')+' for '+money(t.take)+'.</small>'; }
     else if(typeof tpDrawMore==='function') h=tpDrawMore(TP.kind, key);
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function tpAct(k){ if(!TP.kind) return false; if(TP.kind==='fence'){ if(k===1) fenceSell(); else if(k===2) augieTips(); else return false; return true; }

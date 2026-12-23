@@ -92,7 +92,7 @@
     const start=[196,232];
     F.list.forEach((it,i)=>findPlace(it, i<3 ? FIND_KINDS[i===1?9:i] : null, i<6 ? [start[0], start[1], 700] : null));
   }
-  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, cents87:h.cents87|0, centsNow:h.centsNow|0, best:h.best||null,
+  function haulLoad(){ try{ const h=JSON.parse(localStorage.getItem('acw_haul')||'null'); if(h && isFinite(h.food) && isFinite(h.cents)){ const H={food:h.food|0, cents:h.cents|0, cents87:(h.cents87|0)+(h.cents89|0), centsNow:h.centsNow|0, best:h.best||null,
       old:h.old && typeof h.old==='object' ? Object.assign({}, h.old) : {}, keep:Array.isArray(h.keep) ? h.keep.filter(k=>KEEPS[k]) : [], sack:Array.isArray(h.sack) ? h.sack.filter(k=>MARVELS[k]).slice(0,8) : [], tr:h.tr && typeof h.tr==='object' ? h.tr : {}, pawn:h.pawn && typeof h.pawn==='object' ? {n:h.pawn.n|0, sold:h.pawn.sold|0, met:h.pawn.met|0} : {}};
       oldFix(H); return H; } }catch(_){} return {food:0, cents:0, cents87:0, centsNow:0, best:null, old:{}, keep:[], pawn:{}, sack:[], tr:{}}; }
   function haulSave(){ if(W.haul) oldFix(W.haul); try{ localStorage.setItem('acw_haul', JSON.stringify(W.haul)); }catch(_){} }

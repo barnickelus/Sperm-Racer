@@ -79,7 +79,7 @@
   // ---------- what people tell each other in 1932 (g7_tales: peopleHint) ----------
   function hints32(S){ const L=['The city’s selling lots for the back taxes. Look for the yellow posts, at the corners in the Inlet.','You could own a street, they say, for what a car costs. If you had what a car costs.','Nobody’s bid on a lot since spring.',
       'One lot’s no good to anybody. My father always said: get the whole block, or get nothing.','He bought at the top and sold at the bottom. He says he’s learned a lot.','That new tower by the park? Beautiful. You can have any room you like.',
-      'They’re still building the organ for the hall. The man sleeps next to it.','Mr. Finch sells lots off a card table now. Same bow tie.','The broker’s selling apples. Nicer man than he used to be.','Don’t look up at the Pelican’s roof. The birds up there are eating fine.'];
+      'They’re still building the organ for the hall. The man sleeps next to it.','Mr. Finch pays people back off a card table now. Same bow tie.','The broker’s selling apples. Nicer man than he used to be.','Don’t look up at the Pelican’s roof. The birds up there are eating fine.'];
     if(S.bk && S.bk.lots) L.push('Somebody’s buying up the Inlet. You won’t believe who.','I saw a crow sign for a lot. He dotted the i.'); if(S.macUp) L.push('The old soldier’s got a line out the door, and he feeds every one of them.'); else L.push('The old soldier on the sand looks after the new fellows. Shows them where it’s dry.');
     return L; }
   // ---------- and in September of 1929 ----------
