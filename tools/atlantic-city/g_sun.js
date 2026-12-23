@@ -94,6 +94,10 @@
     sh.fragmentShader=sh.fragmentShader.replace(rf, SUN_FDECL+(cast?SUN_FCAST():'')+(m._acwSnow && !cast ? SUN_SNOW() : ''))
       .replace('lit=smoothstep(-0.07-aa,-0.07+aa,nl);', 'lit=smoothstep(-0.105-aa,-0.035+aa,nl)*(1.0-acwShade(vSW,N));')
       .replace('float lit=mix(smoothstep(-0.52,0.44,nl), smoothstep(-0.12,-0.02,nl), 0.2);', '$& lit*=1.0-0.9*acwShade(vSW,N);');
+    // (what is solid is solid: the glaze below reads the picture's alpha as shade, and a solid surface used to write its
+    //  picture's own alpha there. Half of the sheet the signs are painted on is empty, so the lower half of every sign in town
+    //  was taken for the deepest shade and glazed over. The steward's screenshots of 2026-12-22.)
+    if(!cast && !m.transparent) sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '$&\n  gl_FragColor.a=1.0;');
     if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
   }
   // (what goes about, or is lit, or is under a roof, has no snow lie on it)
