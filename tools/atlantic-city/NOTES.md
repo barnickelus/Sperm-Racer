@@ -7,6 +7,27 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, eleventh round: Tony's accent, dialled in
+
+"Try dialing in tony's accent some more." On the branch only; not live.
+
+Done
+- **Measured against eleven men, not one.** Six from Newark, Cranford, Brooklyn and Long Island and five from the Midwest and the West read the same passage (International Dialects of
+  English Archive; study only). What the six share and the five do not is the accent; what one man does may be only his own. The table is in `VOICES.md`, "Dialled in further".
+- **What changed** in `cadence.py`: "aw" ends in "uh", "town" and "out" start further forward, r's after a vowel go to "uh", stressed vowels are longer beside the small ones, and "twenny",
+  "Atlannic", "gotta", "wanna", "hafta", "useta", "supposta". He was sent the live one, `mid` and `thick` (`HOW`) on the same eight lines
+  and said: **"3 is the best. Slow it down 5 %"**. That is `how='thick'` and `slow=1.05` in `WAY`: everything, pauses too, 5% longer.
+- Tony's 1,460 lines are being recorded again this way (Vinny and every other voice are not touched).
+
+Learned
+- Last round's worry that his "go" and "goose" were wrong came from having one man to go by. Against eleven it went away. Compare groups.
+- A spelling is only a wish. `ɔə` was written to give "aw" its "uh" and the voice maker swallowed it; `oə` says it. Try spellings on the voice and measure, then choose.
+- The voice maker never makes the same take twice to the last bit (spectra about 1.3 dB apart), so compare lengths and spectra, not samples.
+- Rules on the speller's output need a look at every line they touch: "I got two" nearly became "I gotta", and "nineteen" lost its t.
+
+Open
+- The free voice maker still has no New Jersey voice in it; a ready-made one from his ElevenLabs account costs his credits (samples and a price first, and his yes).
+
 ## 2026-12-23, tenth round: five dates on the tops and bottoms, buying up the town, people with weight
 
 **Live since 23 December 2026, edition 469b5d8c** (main `9651754`; his word: "Yes put it live"). All five years were opened on the public page, an old save made in 1989 comes home to 1987, and every
