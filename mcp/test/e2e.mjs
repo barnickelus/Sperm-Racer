@@ -2426,6 +2426,48 @@ await check('Sid Spitfire Jr., the leather jacket: the jacket and the mohawk all
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+await check('Kenji Tachibana Jr., the lacquer: his armour, his face guard, his crescent and his sword, and no banner; the plates hang on their silk and settle; a pass is one draw and the blade is home again; hit, the crescent spins and he sets it level; the winner bows; ?samuraiJr=2 has the narrow banner and ?samuraiJr=0 is the first cut, and all three race the same race, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'samuraiJr');
+  assert.ok(me && me.name === 'Kenji Tachibana Jr.', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'samuraiJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false, gone = async (k) => !!(await callRaw('scene_graph', { root: k, depth: 0 })).isError;
+  const own = ['ktj-kabuto', 'ktj-kabuto-mesh', 'ktj-crescent', 'ktj-saya', 'ktj-hilt', 'ktj-blade'];
+  for (const k of [...own, 'kzn-armour', 'kzn-guard']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  assert.ok(await gone('kzn-banner'), 'and no banner'); assert.ok(await seen('kzn-armour') && !(await seen('ktj-blade')), 'the armour is on, the blade is in');
+  // the same two seconds on all three cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run);
+  // the plates and the tassels move, and stay by him
+  { const m = json(await call('race_motion', { seconds: 6, series: true })); for (const k of ['plates', 'tassels']) { const q = m.probes.find(q => q.probe === k); assert.ok(q.travel > 1 && Math.max(...q.speedSeries) < 60, k + ' hang and settle: ' + [q.travel, Math.max(...q.speedSeries)]); } }
+  // a pass: one draw. The blade is out for an instant and home again
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); let out = 0, back = false;
+  for (let k = 0; k < 5 && !out; k++) { json(await call('race_pose', { expression: 'rest', hold: 1 })); json(await call('race_drive', { seconds: 2.4 })); json(await call('race_pose', { expression: 'pass', hold: 3 })); for (let i = 0; i < 80; i++) { json(await call('race_drive', { seconds: 0.034 })); const b = await seen('ktj-blade'); if (b) out++; else if (out) { back = true; if (i > 70) break; } } }
+  json(await call('race_pose', {})); assert.ok(out > 0 && out <= 6 && back, 'one draw, and the blade is home: ' + [out, back]);
+  // hit: the crescent goes round on its pin, and he puts it right
+  json(await call('race_drive', { seconds: 2 })); json(await call('race_fx', { hit: 1 })); const m = json(await call('race_motion', { seconds: 7 })), cr = m.probes.find(q => q.probe === 'crescent'), neck = m.probes.find(q => q.probe === 'neck'); assert.ok(cr.travel > 15, 'the crescent spins: ' + cr.travel); assert.ok(neck.snaps <= 3, 'his neck eases: ' + neck.snaps);
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); let bow = 0; { const w = json(await call('race_motion', { seconds: 4 })).probes.find(q => q.probe === 'neck'); bow = w.travel; } assert.ok(bow > 0.6, 'the winner bows: ' + bow);
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // the other two, each on a page of its own
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  for (const q of [2, 0]) {
+    const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    try {
+      const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+      await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&samuraiJr=${q}`, { waitUntil: 'load', timeout: 180000 });
+      for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+      assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?samuraiJr=' + q + ' page connected');
+      await grid(); for (const k of own) assert.equal((await node(k)).name, k, 'it has his ' + k);
+      if (q === 2) assert.equal((await node('kzn-banner')).name, 'kzn-banner', 'the banner, when it is asked for'); else for (const k of ['kzn-armour', 'kzn-guard', 'kzn-banner']) assert.ok(await gone(k), 'the first cut has no ' + k);
+      assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step, with ?samuraiJr=' + q);
+      assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?samuraiJr=' + q);
+    } finally { await b.close(); }
+    for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500)); }
+});
+
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
   assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
