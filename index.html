@@ -48581,6 +48581,7 @@ OP_ART.junseo=`<defs>
 `;   // (Kwon Jun-seo's card)
 
 // ---- NEO SLOT latinJr ----
+const MANE_NEW=!/[?&]latinJr=0\b/.test(location.search);   // Antonio Stallion Jr. as he is now (see ANTONIO, THE FULL MANE, after his first cut's kit); ?latinJr=0 is the first cut exactly: his card, his kit, his words
 // ANTONIO STALLION JR.'s card: the Neo head in warm bronze under his hair combed back to a widow's peak, a swept-back quiff
 // with the spit-curl off its front, and the mane flaring out behind him on both sides in flame tongues (near-black at the
 // roots to burnt orange and gold); heavy smouldering lids over the star eyes, one brow up, the grin with a *ting* on it,
@@ -121253,6 +121254,160 @@ FLOW_IDS.latinJr={};
 NEO_BASE.latinJr='latin';
 NEO_LOOK.latinJr={react:8.5, zeta:0.85, turn:1.0, chin:0.22, lid:0.85, smug:1.4, smirk:0.3, wink:1.0, tilt:0.2, grump:0.3, det:0.8, wary:0.3, cur:1.2, blink:4.0, nod:0, ov:2.2, ovH:0.8, idle:5.5};   // ANTONIO STALLION JR.: Antonio's smouldering chin-up cool on Neo's look: a wink (and the kiss and the hair flip) for whoever he passes, a glance back over the shoulder every few seconds
 NEO_HEAVY.latinJr=2;
+
+// ---- ANTONIO, THE FULL MANE: begin (the racer as he is now; Antonio Stallion Jr. as he was is kept whole in his own slot: ?latinJr=0) ----
+/* ============== ANTONIO STALLION JR., SECOND CUT ============== *
+ * The same man, his kiss and his salsa and his luck, with a stallion's mane: from his brow over the crown and down the nape, the whole length of his back, to a horse's tail.
+ *   HAIR     every lock is a ribbon laid along a path (anLock), rooted on his midline, standing up in a crest and falling to his right; its shader (AN_FS) splits it into three and
+ *            those into finer ones toward its end, so the edge is strands. Dark chestnut at the root through copper to orange-gold, long soft lights down it, its ends lit from inside.
+ *   MOTION   waves run back from the brow on the beat (uG.x); it streams with his speed; a corner or a toss of the head goes down it like a whip (uLag: six springs, each after the
+ *            one before it). On his body it lies along the flowing spine in the vertex shader (uSC, uSR, uSU: the spine's own frames, taken as it is drawn).
+ *   FLARE    a boost lights it from the root to the tail's end (uFl): flame colours, a few sparks; then it cools to embers. A hit drops the front of it over his eyes (aP2); his hand,
+ *            and a throw of the head, put it back.
+ *   SILK, GOLD: a laid-open collar with folds and a gold edge; the chain, the horseshoe and the hoop in real gold.
+ * What else he does is the first cut's (lsjTick), and so are the names other code asks for. */
+const AN_N=16, AN_Z0=-3.4, AN_Z1=-23.3, AN_FALL=-1;   // (the spine's samples; the side it falls to: his right)
+const anSm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+function anMaker(){ const P=[], N=[], U=[], K=[], Tn=[], P2=[], I=[], a=new T.Vector3(), b=new T.Vector3(), t=new T.Vector3(), n=new T.Vector3(), s=new T.Vector3();
+  const lay=(pts, ax, NS)=>{ const cv=new T.CatmullRomCurve3(pts, false, 'centripetal'), R=[]; for(let i=0;i<=NS;i++){ const u=i/NS, p=cv.getPointAt(u), g=cv.getTangentAt(u), o=ax(p,u).clone(); o.addScaledVector(g,-o.dot(g)).normalize(); R.push([p,g,o]); } return R; };
+  return { lock(o){ const NS=o.ns||10, A=lay(o.p, o.ax, NS), B=o.p2 ? lay(o.p2, o.ax2, NS) : null, v0=P.length/3;   // a lock: its path, which way its face looks along it, its width; and where it lies when it has fallen over his eyes
+      for(let i=0;i<=NS;i++){ const u=i/NS, w=o.w*(0.5+0.5*anSm(0,0.28,u))*(1-0.5*anSm(0.55,1,u)), Q=(R,q)=>{ const [p,g,f]=R[i]; s.crossVectors(f,g).normalize(); return a.copy(p).addScaledVector(s,q*w).addScaledVector(f,(1-q*q)*w*0.34); };
+        for(let j=0;j<4;j++){ const q=j/1.5-1; Q(A,q); P.push(a.x,a.y,a.z); n.copy(A[i][2]).addScaledVector(s,q*0.85).normalize(); N.push(n.x,n.y,n.z); if(B) Q(B,q); P2.push(a.x,a.y,a.z); U.push(q,u); K.push(o.s+(o.ds||0)*u, o.sd, o.fx, o.k||0); const g=A[i][1]; Tn.push(g.x,g.y,g.z,w); } }
+      for(let i=0;i<NS;i++) for(let j=0;j<3;j++){ const q=v0+i*4+j; I.push(q,q+4,q+1, q+1,q+4,q+5); } },
+    spark(p,sd,s0){ const v0=P.length/3; for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ P.push(p.x,p.y,p.z); P2.push(p.x,p.y,p.z); N.push(0,1,0); U.push(x,y); K.push(s0,sd,0,9); Tn.push(0,0,1,1); } I.push(v0,v0+1,v0+2,v0,v0+2,v0+3); },
+    done(head){ const g=new T.BufferGeometry(), F=(n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k)); F('position',P,3); F('normal',N,3); F('uv',U,2); F('aK',K,4); F('aT',Tn,4); if(head) F('aP2',P2,3); g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere.radius+=6; return g; } }; }
+const anRnd=(s)=>()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+// a point over his head: at z along it, turned `al` from the top toward the side it falls to, `out` off the skin
+const anHd=(z,al,out)=>{ const e=Math.sqrt(Math.max(0.02,1-(z/HEAD_RZ)*(z/HEAD_RZ))); return new T.Vector3(AN_FALL*Math.sin(al)*(HEAD_RX*e+out), HEAD_CY+Math.cos(al)*(HEAD_RY*e+out), z); };
+function anHeadGeo(){ return tonyKeep('anHead', ()=>{ const M=anMaker(), r=anRnd(7741), C=new T.Vector3(), ax=p=>C.set(p.x*0.9,p.y-HEAD_CY+0.8,p.z>1?p.z*0.25:p.z*0.12), axF=p=>C.set(p.x*0.35,(p.y-HEAD_CY)*0.35,1.4);
+  // the fall: rooted from the brow to the nape, up in a crest, over, and down his right side; an under-layer, darker and longer, then the locks on top
+  for(let L=0;L<2;L++) for(let i=0;i<17;i++){ const f=(i+0.5*L)/16.5, z=2.75-7.25*f, j=r()-0.5, len=(L?1:1.12)*(0.82+0.3*r())*(1-0.18*Math.pow(Math.abs(f-0.55)*2,2)), cr=(L?0.72:0.4)*(1-0.45*anSm(0.75,1,f))*(0.85+0.3*r()), sw=1.5+1.5*f+0.7*r(), am=1.62*len, p=[];
+    for(const k of [0,0.14,0.32,0.55,0.78,1]){ const al=-0.05+am*Math.pow(k,1.12)+0.05*j, o=0.02+cr*Math.sin(Math.PI*Math.min(1,k*1.9+0.08))*(k<0.55?1:0.8)+0.3*k+0.55*k*k, q=anHd(Math.max(-4.75,z-sw*Math.pow(k,1.25)*0.75),Math.min(al,1.7),o); q.z=z-sw*Math.pow(k,1.25); if(al>1.7) q.y-=(al-1.7)*2.6; q.x+=AN_FALL*0.12*Math.sin(k*5+i)*k; p.push(q); }
+    let p2=null; if(L && i<9){ const x=[-1.9,1.7,-0.9,0.6,-2.6,2.5,-0.1,-1.5,1.2][i]+0.2*j, yb=1.9+0.9*r(); p2=[anHd(z,0,0.02), anHd(Math.min(z+0.9,3.4),0,0.75)]; for(const [k,y] of [[0.55,5.3],[0.8,4.1],[1,yb]]){ const X=x*k; p2.push(new T.Vector3(X, y, headSurfZ(X,y)+0.42+0.18*k+0.05*i*0.5)); } }
+    M.lock({ p, ax, p2, ax2:axF, w:(L?0.66:0.8)*(0.85+0.3*r()), s:0.16*f, ds:0.05, sd:r(), fx:0.55+0.35*r(), k:L?0:1, ns:L?11:9 }); }
+  // the near side: shorter, combed back along his left
+  for(let i=0;i<11;i++){ const f=i/10, z=2.3-5.9*f, p=[]; for(const k of [0,0.2,0.5,0.8,1]) p.push(anHd(Math.max(-4.8,z-(2.4+1.1*r()*0.4)*k),-0.04-(0.62+0.16*((i*3)%4)/3)*Math.pow(k,0.8),0.05+0.42*Math.sin(Math.PI*Math.min(1,k*1.5))+0.2*k)); M.lock({ p, ax, w:0.52, s:0.16*f, ds:0.04, sd:r(), fx:0.35, k:0, ns:8 }); }
+  // the forelock: three, swept off the brow to the side, clear of his eyes
+  for(let i=0;i<4;i++){ const p=[anHd(2.5-0.25*i,0.02,0.1)]; for(const [k,al,o] of [[0.3,0.2,0.75],[0.6,0.5,0.8],[1,0.92+0.1*i,0.45]]){ const q=anHd(3.05-0.5*i+0.35*Math.sin(Math.PI*k)-0.7*k,al,o); p.push(q); } M.lock({ p, ax:q=>C.set(q.x*0.5,q.y-HEAD_CY,1.8), w:0.5-0.05*i, s:0, ds:0.03, sd:r(), fx:0.4, k:2, ns:9 }); }
+  return M.done(true); }); }
+function anBackGeo(){ return tonyKeep('anBack', ()=>{ const M=anMaker(), r=anRnd(9173), C=new T.Vector3(), rad=z=>flowR(Math.max(-23.5,z),FLOW_P_OF())[0], ax=p=>C.set(p.x*0.8,p.y-HEAD_CY+0.7,-0.25), S=z=>0.18+0.82*(z+4.4)/(-19.1);
+  const at=(z,al,o)=>{ const R=rad(z)+o; return new T.Vector3(AN_FALL*Math.sin(al)*R, HEAD_CY+Math.cos(al)*R, z); };
+  // down his neck and his back: a crest, falling to the same side, swept back along him
+  for(let L=0;L<2;L++) for(let i=0;i<30;i++){ const f=(i+0.5*L)/29.5, z=-4.35-15.2*f, g=1-anSm(0,0.9,f)*0.42, len=(L?1:1.15)*g*(0.8+0.4*r()), cr=(L?0.85:0.45)*(0.6+0.4*g)*(0.85+0.3*r()), sw=(1.7+1.2*r())*(1+0.35*f), p=[], j=r()-0.5;
+    for(const k of [0,0.15,0.35,0.6,0.82,1]){ const al=-0.1+1.35*Math.pow(k,0.9)+0.12*j, o=-0.05+cr*Math.sin(Math.PI*Math.min(1,k*1.7+0.1))*0.9+1.15*len*k*(1-0.25*k), zz=z-sw*Math.pow(k,1.15), q=at(zz,Math.min(al,1.45),o); q.y-=1.5*len*Math.pow(k,2.2); p.push(q); }
+    M.lock({ p, ax, w:(L?0.56:0.7)*(0.75+0.25*g)*(0.85+0.3*r()), s:S(z), ds:S(z-sw)-S(z), sd:r(), fx:(0.55+0.4*r())*(0.7+0.3*g), k:L?0:1, ns:L?9:7 }); }
+  for(let i=0;i<17;i++){ const f=i/16, z=-4.5-14.6*f, p=[], g=1-0.4*f; for(const k of [0,0.3,0.65,1]) p.push(at(z-(1.9+0.5*r())*k,0.05-0.95*Math.pow(k,0.8),0.55*Math.sin(Math.PI*Math.min(1,k*1.4+0.1))*g+0.12+0.25*k)); M.lock({ p, ax, w:0.42*g, s:S(z), ds:0.07, sd:r(), fx:0.4, k:0, ns:6 }); }   // (the near side)
+  // the tail of a horse: all round the end of him, bound at the root, full, then drawn to a point behind
+  for(let i=0;i<26;i++){ const a0=i*2.39996, rg=i%3, z=-19.4-1.45*rg-0.5*r(), len=6.4-0.95*rg+1.2*r(), full=(0.42+0.34*r())*(rg===0?1.15:1), p=[]; for(const k of [0,0.18,0.42,0.7,1]){ const zz=z-len*k, o=0.02+full*Math.sin(Math.PI*Math.pow(k,0.7))*1.0+0.1*k, R=(zz>-23.5?rad(zz):0.1*(1-k))+o; p.push(new T.Vector3(Math.sin(a0+0.5*k)*R, HEAD_CY+Math.cos(a0+0.5*k)*R-0.9*k*k*k, zz)); }
+    M.lock({ p, ax:q=>C.set(q.x,q.y-HEAD_CY+0.25,-0.1), w:0.42+0.14*r(), s:S(z), ds:Math.max(0.05,1.02-S(z)), sd:r(), fx:0.5+0.3*r(), k:rg===2?1:0, ns:10 }); }
+  for(let i=0;i<11;i++){ const z=-3.5-1.8*i-r(); M.spark(at(z,0.7*(r()-0.3),0.9+0.5*r()),(i*0.618)%1,S(z)); }
+  return M.done(false); }); }
+let _anK=null; const FLOW_P_OF=()=>_anK||{ neck:FLOW.NECK, k:FLOW.K };
+const AN_VS=`
+attribute vec4 aK, aT; uniform vec4 uWv, uG; uniform vec3 uWnd; uniform vec2 uLag[6]; uniform float uT; varying vec3 vNv, vV, vT; varying vec2 vU; varying vec4 vKt; varying float vW;
+#ifdef AN_SPINE
+uniform vec3 uSC[${AN_N}], uSR[${AN_N}], uSU[${AN_N}]; uniform vec4 uFl;
+#else
+attribute vec3 aP2;
+#endif
+#include <fog_pars_vertex>
+void main(){ vec3 p=position, n=normal, t=aT.xyz; float u=clamp(uv.y,0.0,1.0), sd=aK.y*6.2832, bb=0.0; vKt=aK;
+#ifndef AN_SPINE
+  { float k=clamp(uG.z,-0.12,1.15); vec3 d=aP2-p; float w=step(1e-4,dot(d,d)); p+=d*k+w*vec3(0.0,0.55,0.75)*sin(3.1416*clamp(k,0.0,1.0))*u*1.6; n=normalize(n+w*k*vec3(0.0,-0.3,1.2)); }
+#endif
+  if(aK.w<8.5){ float f=u*u*aK.z*2.6, i=clamp(aK.x,0.0,0.999)*5.0, i0=floor(i), ph=uG.x-aK.x*8.0-u*1.5+0.5*sin(sd), up=0.5+0.5*sin(ph); vec2 lg=vec2(0.0); for(int q=0;q<5;q++) if(abs(i0-float(q))<0.5) lg=mix(uLag[q],uLag[q+1],i-i0);   // (what the whip is doing where this lock is rooted)
+    float A=uWv.x; p+=f*(vec3(A*0.13*cos(ph*0.5+sd)+lg.x, A*(0.52*up*up-0.1)+lg.y-0.3*uWv.z, 0.0)+uWnd*0.3+0.03*vec3(sin(uT*7.0+sd),cos(uT*8.3+sd),0.0)*uWv.y);
+    n=normalize(n+vec3(0.35*lg.x,0.0,0.55*cos(ph)*A*u)); }
+#ifdef AN_SPINE
+  else { float a=fract(uT*(0.9+0.5*aK.y)+aK.y*7.3); p+=vec3(1.5*sin(sd*3.0+a*3.0)*a,2.4*a,-3.5*a); bb=0.15*uFl.y*step(aK.x,uFl.x)*(1.0-a)*smoothstep(0.0,0.12,a); }   // a spark: up off the hair and left behind
+  { float z=clamp(p.z,${AN_Z1.toFixed(2)},${AN_Z0.toFixed(2)}), g=(${AN_Z0.toFixed(2)}-z)/${((AN_Z0-AN_Z1)/(AN_N-1)).toFixed(5)}, i0=min(floor(g),${(AN_N-2).toFixed(1)}), f=g-i0; int i=int(i0+0.5); vec3 C=mix(uSC[i],uSC[i+1],f), X=normalize(mix(uSR[i],uSR[i+1],f)), Y=normalize(mix(uSU[i],uSU[i+1],f)), Z=cross(X,Y); vec2 q=vec2(p.x,p.y-${HEAD_CY.toFixed(3)}); p=C+X*q.x+Y*q.y+Z*(p.z-z); n=X*n.x+Y*n.y+Z*n.z; t=X*t.x+Y*t.y+Z*t.z; }
+#endif
+  vU=uv; vW=aT.w; vNv=normalize(normalMatrix*n); vT=normalize(normalMatrix*t); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); mvPosition.xy+=uv*bb; vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition; if(aK.w>8.5 && bb<0.001) gl_Position=vec4(2.0,2.0,2.0,1.0);
+  #include <fog_vertex>
+}`;
+const AN_FS=DB_GLSL_L+CWT_NOISE+`
+uniform vec3 uInk; uniform vec4 uFl; uniform float uT; varying vec3 vNv, vV, vT; varying vec2 vU; varying vec4 vKt; varying float vW;
+#include <fog_pars_fragment>
+float anH(float x){ return fract(sin(x*127.1+vKt.y*311.7)*43758.5453); }
+void main(){
+  if(vKt.w>8.5){ float l=abs(vU.x)+abs(vU.y); if(l>1.0) discard; gl_FragColor=linearToOutputTexel(vec4(mix(${tonyV3('#ff7a1a')},${tonyV3('#ffe9a0')},smoothstep(0.75,0.2,l))*1.5,1.0)); return; }
+  float u=vU.y, sd=vKt.y*37.0, v=vU.x+0.16*sin(u*5.0+sd)*u, x=v*0.5+0.5, px=length(vec2(dFdx(vU.x),dFdy(vU.x)))*vW+1e-5;                                    // px: how much of him a pixel covers
+  // the lock: three, and each of those three again, every one ending where it likes
+  float c1=x*3.0, i1=clamp(floor(c1),0.0,2.0), f1=c1-i1-0.5, e1=0.74+0.3*anH(i1+1.0), h1=0.64*(1.0-pow(smoothstep(0.3,e1,u),1.5)), c2=x*9.0, i2=clamp(floor(c2),0.0,8.0), f2=c2-i2-0.5, e2=0.66+0.4*anH(i2+11.0), h2=0.66*(1.0-pow(smoothstep(0.42,e2,u),1.7));
+  float fd=1.0-smoothstep(0.16,0.42,px/(vW*0.222)), d=min((h1-abs(f1))*0.667*vW, mix(1.0,(h2-abs(f2))*0.222*vW,fd)); d=min(d,(1.0-abs(vU.x))*vW+0.02); if(d<0.0) discard;
+  vec3 n=normalize(vNv), V=normalize(vV), Tn=normalize(vT); bool fr=gl_FrontFacing; if(!fr) n=-n; vec3 B=normalize(cross(n,Tn)); n=normalize(n+B*(f1*0.9+f2*0.7*fd));
+  float st=bsN(vec3(c2*0.8+sd,u*1.6,sd)), st2=bsN(vec3(c2*2.3+sd,u*2.2,sd+5.0)), tt=clamp(u*0.98+0.05+0.2*(st-0.5),0.0,1.0), dl=dot(n,DB_L), k=smoothstep(-0.16,-0.02,dl)*0.6+smoothstep(0.3,0.44,dl)*0.4;
+  vec3 c=mix(${tonyV3('#260f08')},${tonyV3('#6b2a10')},smoothstep(0.02,0.34,tt)); c=mix(c,${tonyV3('#c2561a')},smoothstep(0.3,0.62,tt)); c=mix(c,${tonyV3('#f6922c')},smoothstep(0.58,0.86,tt)); c=mix(c,${tonyV3('#ffc45c')},smoothstep(0.84,1.0,tt));   // chestnut, copper, orange, gold
+  c*=mix(vec3(0.46,0.38,0.42),vec3(1.06),k); if(vKt.w>0.5 && vKt.w<1.5) c*=0.62; if(!fr) c*=0.6;
+  vec3 H=normalize(DB_L+V); float th=dot(Tn,H), a1=th+0.16*(st-0.5), a2=th+0.2+0.24*(st-0.5), b1=smoothstep(0.955,0.992,sqrt(max(0.0,1.0-a1*a1))), b2=smoothstep(0.86,0.99,sqrt(max(0.0,1.0-a2*a2))), ln=smoothstep(0.42,0.7,st)*0.75+0.35*smoothstep(0.5,0.72,st2)*fd;
+  c+=(${tonyV3('#c9682c')}*0.42*b2*ln+${tonyV3('#ffd9a0')}*0.5*b1*ln)*smoothstep(-0.25,0.2,dl)*(fr?1.0:0.0);                                                                                                       // silk: long lights, down the strands
+  float em=smoothstep(0.5,1.0,tt), br=0.8+0.3*sin(uT*2.3-vKt.x*9.0+sd*0.2); c+=vec3(1.0,0.3,0.04)*em*em*(0.42+0.5*uFl.z)*br*(vKt.w>0.5&&vKt.w<1.5?0.7:1.0);                                                              // the ends, lit from inside
+  float iw=max(0.028,px*0.75), li=1.0-smoothstep(iw-px*0.6,iw+px*0.6,d); 
+  // the flare
+  float fl=uFl.y*smoothstep(0.0,0.16,uFl.x-vKt.x-0.05*u); if(fl>0.004){ float nz=bsN(vec3(c2*0.55+sd,u*3.4-uT*6.5,sd)), ht=clamp(0.12+0.86*u+0.55*(nz-0.45),0.0,1.15); vec3 q=mix(${tonyV3('#4a1006')},${tonyV3('#cf2c0a')},smoothstep(0.05,0.32,ht)); q=mix(q,${tonyV3('#ff7414')},smoothstep(0.3,0.58,ht)); q=mix(q,${tonyV3('#ffc23a')},smoothstep(0.58,0.86,ht)); q=mix(q,${tonyV3('#fff0b8')},smoothstep(0.9,1.1,ht)); c=mix(c,q*(1.0+0.35*ht)*(0.78+0.28*k),0.92*fl); }
+  c=mix(c,mix(uInk,${tonyV3('#5c1405')},max(em*0.8,fl*0.9)),li*(0.92-0.25*fl)); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
+// ---- the collar: cream silk, laid open wide, in folds, edged in gold; it lies round his neck behind the head and bends with him
+function anCollarGeo(){ return tonyKeep('anCollar', ()=>{ const M=vlbMaker(), w=dbLin('#f8efdd'), R=z=>flowR(z,FLOW_P_OF())[0], o=new T.Vector3(), wing=a=>Math.exp(-Math.pow((Math.abs(a)-2.05)/0.42,2));
+  const pt=(a,v,o)=>{ const z=-4.62-(1.05+1.25*wing(a))*v+0.12*Math.sin(a*7)*v, fo=0.1*Math.sin(a*11+1.5*v)*v+0.06*Math.sin(a*23)*v, r=R(-4.62-1.1*v)+0.16+0.34*Math.sin(Math.PI*Math.min(1,v*1.25+0.12))+0.3*wing(a)*v+fo; return o.set(Math.sin(a)*r, HEAD_CY+Math.cos(a)*r, z); };
+  M.add(vlbGrid(54,5,(u,v,o)=>pt((u*2-1)*2.62,v,o),[0,HEAD_CY,-5.2],false),null,w,0);
+  M.add(vlbGrid(40,1,(u,v,o)=>{ const a=(u*2-1)*2.5; pt(a,0,o); const r=1-0.04*v; return o.set(o.x*r,HEAD_CY+(o.y-HEAD_CY)*r,o.z+0.42*v); },[0,HEAD_CY,-4.5],false),null,w,1);
+  return M.done(2); }); }
+const AN_CLOTH_VS=`
+attribute vec3 aK; varying vec3 vNv, vV; varying vec2 vU; varying float vK;
+#include <fog_pars_vertex>
+void main(){ vU=uv; vK=aK.x; vNv=normalize(normalMatrix*normal); vec4 mvPosition=modelViewMatrix*vec4(position,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+}`;
+const AN_CLOTH_FS=DB_GLSL_L+CWT_NOISE+RYL_GLSL.slice(RYL_GLSL.indexOf('vec3 ryGold('), RYL_GLSL.indexOf('vec3 ryVelvet('))+`
+uniform vec3 uInk; uniform float uGl; varying vec3 vNv, vV; varying vec2 vU; varying float vK;
+#include <fog_pars_fragment>
+void main(){ vec3 n=normalize(vNv), v=normalize(vV); bool fr=gl_FrontFacing; if(!fr) n=-n; float a=vU.x*54.0, fo=bsN(vec3(a*0.55,vU.y*1.2,3.0)), px=fwidth(vU.x)*54.0; n=normalize(n+vec3(cos(a*1.15+2.0*fo),0.0,0.0)*0.42*vU.y*(1.0-smoothstep(0.4,1.2,px)));
+  float d=dot(n,DB_L), w=fwidth(d)*0.7+1e-4, k=smoothstep(-0.02-w,-0.02+w,d), hs=dot(n,normalize(DB_L+v)); vec3 c=mix(${tonyV3('#b9a48c')},${tonyV3('#f6ecd8')},k); c=mix(c,${tonyV3('#d9c4a2')},0.55*k*(1.0-smoothstep(0.22,0.4,d))); c+=${tonyV3('#fff6e2')}*0.4*smoothstep(0.82,0.97,hs)*(0.5+fo);     // silk: a soft wide light, the folds' own shade
+  float y=vK<0.5?1.0-vU.y:1.0, eu=min(vU.x,1.0-vU.x)*9.0, e=min(y,eu), ew=fwidth(e)*0.75+1e-3; if(vK<0.5) c=mix(ryGold(n,v,uGl),c,smoothstep(0.17-ew,0.17+ew,e)); c=mix(c,uInk,0.7*(1.0-smoothstep(0.02+ew,0.03+2.0*ew,abs(e-0.18)))*step(vK,0.5)); if(!fr) c*=0.62;
+  float rim=abs(dot(n,v)), rf=fwidth(rim)+1e-4; c=mix(uInk,c,min(smoothstep(0.02,0.03+ew,e),smoothstep(0.16-rf,0.16+rf,rim))); gl_FragColor=vec4(c,1.0);
+  #include <fog_fragment>
+  gl_FragColor=linearToOutputTexel(gl_FragColor); }`;
+const AN_GOLD_FS=TONY_PROP_FS.replace('void main(){', RYL_GLSL.slice(RYL_GLSL.indexOf('vec3 ryGold('), RYL_GLSL.indexOf('vec3 ryVelvet('))+'\nvoid main(){').replace(/#ifdef TONY_GLINT\n[^\n]*\n#endif/, 'c=ryGold(n,normalize(vV),uGl)*clamp(vC.g*2.1,0.4,1.0);');
+function anGold(m){ return dbShader(TONY_PROP_VS, AN_GOLD_FS, m.uniforms, { vertexColors:true, defines:m.defines||{} }); }
+function anDress(g, K, X){ lsjDress(g, K, X); const ud=g.userData, rig=X.rig, S=X.S, D=S.lsj, F=ud.flow; _anK=F ? F.K : null;
+  const ik={ value:dbLin('#1c0b07') }, V4=(a,b,c,d)=>({ value:new T.Vector4(a,b,c,d) }), U={ uInk:ik, uT:{ value:0 }, uWv:V4(0.2,0,0,0), uG:V4(0,0,0,0), uFl:V4(0,0,0,0), uLag:{ value:[...Array(6)].map(()=>new T.Vector2()) }, uWnd:{ value:new T.Vector3() } }, UB=Object.assign({}, U, { uWnd:{ value:new T.Vector3() } }), arr=()=>({ value:[...Array(AN_N)].map(()=>new T.Vector3()) }), op={ side:T.DoubleSide };
+  UB.uSC=arr(); UB.uSR=arr(); UB.uSU=arr();
+  const tuft=rig.getObjectByName('neo-tuft'), ink=rig.children.find(c=>c.isMesh && c!==tuft && c.geometry===tuft.geometry); if(ink) rig.remove(ink); tuft.geometry=anHeadGeo(); tuft.material=dbShader(AN_VS, AN_FS, U, op); tuft.material.color=dbLin('#b8501c'); tuft.frustumCulled=false;
+  const back=new T.Mesh(anBackGeo(), dbShader(AN_VS, AN_FS, UB, Object.assign({ defines:{ AN_SPINE:'' } }, op))); back.name='lsj-mane'; back.material.color=dbLin('#b8501c'); back.frustumCulled=false; g.add(back);
+  // the spine's own frames, as it stands when it is drawn (it is laid after his tick)
+  const Z=[...Array(AN_N)].map((_,k)=>AN_Z0+(AN_Z1-AN_Z0)*k/(AN_N-1)), ix=F ? Z.map(z=>{ let i=F.i0; while(i<F.n-2 && F.z[i+1]>z) i++; return [i, Math.max(0,Math.min(1,(F.z[i]-z)/(F.z[i]-F.z[i+1])))]; }) : null; if(F && !F.fr){ F.fr=new Float32Array(F.n*9); F.riders=F.riders||[]; }
+  const spine=()=>{ for(let k=0;k<AN_N;k++){ const C=UB.uSC.value[k], R=UB.uSR.value[k], Q=UB.uSU.value[k]; let ok=false; if(ix){ const [i,f]=ix[k], a=i*9, b=a+9, FR=F.fr, h=1-f; if(FR[a+4] || FR[a+3] || FR[a+5]){ ok=true; C.set(F.cx[i]*h+F.cx[i+1]*f, F.cy[i]*h+F.cy[i+1]*f, F.cz[i]*h+F.cz[i+1]*f); R.set(FR[a]*h+FR[b]*f, FR[a+1]*h+FR[b+1]*f, FR[a+2]*h+FR[b+2]*f); Q.set(FR[a+3]*h+FR[b+3]*f, FR[a+4]*h+FR[b+4]*f, FR[a+5]*h+FR[b+5]*f); } } if(!ok){ C.set(0,HEAD_CY,Z[k]); R.set(1,0,0); Q.set(0,1,0); } } back.material.uniformsNeedUpdate=true; };
+  back.onBeforeRender=spine; spine();
+  const col=new T.Mesh(anCollarGeo(), dbShader(AN_CLOTH_VS, AN_CLOTH_FS, { uInk:ik, uGl:{ value:0 } }, op)); col.name='lsj-collar'; g.add(bodyPart(col));
+  D.hm.material=anGold(D.hm.material); D.chain.material=anGold(D.chain.material); D.sm.material=anGold(D.sm.material); { const cg=D.cm.geometry; D.cm.material.uniforms.uInk=ik; }
+  const st=new T.Object3D(); st.name='lsj-mane-state'; g.add(bodyPart(st));   // (a probe, for a tool to read: how far down him the flare has run, how hot it is, how much of it is over his eyes; its turn about x: the whip at the tail's end)
+  (ud.flame||[]).forEach(f=>{ f.position.y-=1.5; f.position.z-=5.5; });   // (the game's own flame, down behind him: over the mane there would be no mane)
+  ud.foot=3.9; ud.nose=5.4; ud.under=2.56;   // (what the race measures of him is the first cut's)
+  S.an={ U, UB, back, col, pb:st, lag:[...Array(6)].map(()=>({ x:0, xV:0, y:0, yV:0 })), hd:null, yw:0, fx:0, fy:0, fz:0, pB:false, fc:0, fcV:0, st:0.2, dr:0, am:0.2, thr:false };
+  anTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 }); }
+function anTick(o, R, now, dt, S, C, q){ const D=S.lsj, G=S.an; if(!D) return; if(G) D.emT=-1e9; lsjTick(o, R, now, dt, S, C, q); if(!G) return;
+  const P=!!q.portrait, cur=S.cur, x=C.beats+(C.k||0), spd=q.spd||0, boost=!P && (R.boostT||0)>0, lost=!P && !!q.lost, U=G.U, sp=P ? 0 : Math.min(1,spd/130), rd=P ? 0 : S.rd||0, phi=P ? (cur==='back'||cur==='check'?2.2:0) : S.phi||0;
+  // ---- the whip: a corner, or the head thrown, goes down it from the crown to the tail's end, each length a moment after the last
+  if(P){ const f=cur==='flip' ? 0.55 : cur==='lose'||cur==='tired' ? -0.15 : 0; G.lag.forEach((l,i)=>{ l.x=0; l.y=f*(1-i*0.12); }); }
+  else { const hd=R.head||0; let w=0; if(G.hd!=null && dt>0){ w=(hd-G.hd)%6.283185; if(w>Math.PI) w-=6.283185; else if(w<-Math.PI) w+=6.283185; w=ldClamp(w/dt,-4,4); } G.hd=hd; G.yw+=(w-G.yw)*Math.min(1,dt*10);
+    const tx=ldClamp(-0.3*G.yw-0.5*S.ty,-0.75,0.75), ty=ldClamp(0.5*D.lf+0.35*S.tp,-0.5,0.75); G.lag.forEach((l,i)=>{ const p=i ? G.lag[i-1] : null; dbSpring(l,'x','xV',p?p.x*1.02:tx,i?13:11,0.42,dt); dbSpring(l,'y','yV',p?p.y*0.96:ty,i?14:16,0.4,dt); }); }
+  for(let i=0;i<6;i++) U.uLag.value[i].set(ldClamp(G.lag[i].x,-1,1), ldClamp(G.lag[i].y,-0.7,0.9));
+  // ---- the gallop: how big the waves are, how hard the wind is
+  const am=P ? 0.25 : 0.25+0.6*sp+(boost ? 0.2 : 0), str=P ? 0 : sp*0.85+(boost ? 0.5 : 0), dr=P ? (cur==='lose'||cur==='tired' ? 1 : 0) : lost ? 1 : cur==='tired' ? 0.4 : 0; if(P){ G.am=am; G.st=str; G.dr=dr; } else { G.am+=(am-G.am)*Math.min(1,dt*4); G.st+=(str-G.st)*Math.min(1,dt*4); G.dr+=(dr-G.dr)*Math.min(1,dt*3); }
+  U.uT.value=P ? 1.3 : now%900; U.uWv.value.set(G.am*(1-0.7*G.dr), G.st, G.dr, 0); const s=G.st; U.uWnd.value.set(Math.sin(phi)*s, 0.35*s, -Math.cos(phi)*s); G.UB.uWnd.value.set(0, 0.42*s, -s);
+  // ---- a hit: the front of it over his eyes, until his hand and a throw of the head put it back
+  const su=D.smB!=null ? x-D.smB : -9, over=P ? cur==='hit'||cur==='luck' : !lost && (!!q.spin || (D.over && now-D.overT<6 && su<0.55)); if(P){ G.fc=over?1:0; } else { if(G.thr && !over){ G.lag[0].yV+=9; G.fcV-=4; } G.thr=over; dbSpring(G,'fc','fcV',over?1:0,over?15:11,over?0.5:0.45,dt); }
+  U.uG.value.set(P ? 2.2 : Math.PI*x*(sp>0.3?1:0.5)*2, 0, G.fc, 0);
+  // ---- THE FLARE: lit at the root, down to the tail's end; it cools to embers, the ends last
+  if(P){ G.fx=cur==='boost'?2:0; G.fy=cur==='boost'?1:0; G.fz=G.fy; } else { if(boost && !G.pB && G.fy<0.35) G.fx=0; G.pB=boost; if(boost){ G.fx=Math.min(2,G.fx+dt*2.6); G.fy+=(1-G.fy)*Math.min(1,dt*12); } else { G.fy*=Math.exp(-dt*1.9); if(G.fy<0.01){ G.fy=0; G.fx=0; } else G.fx=Math.min(2,G.fx+dt*2.6); } G.fz=Math.max(G.fy, G.fz*Math.exp(-dt*0.55)); }
+  U.uFl.value.set(G.fx, G.fy, G.fz, 0); G.col.material.uniforms.uGl.value=P ? 0 : 0.3+1.2*Math.exp(-5*(((x%4)+4)%4));
+  G.pb.position.set(G.fx, G.fy, G.fc); G.pb.rotation.x=G.lag[5].x; }
+const ANT=Object.assign({}, LSJ, { dress:anDress, tick:anTick, _na:null });
+function dressAntonio2(g, K){ ANT.act=LSJ.act; ANT.skinU={ uGloss:{ value:new T.Vector4(0.16, 0.12, 0, 0) }, uLjTurn:{ value:0 }, uLjFx:{ value:new T.Vector4() } }; ANT.faceU=()=>({ uLjTg:{ value:0 } }); return dressNeo(g, K, ANT); }
+if(MANE_NEW) NEO_KITS.latinJr=dressAntonio2;
+// ---- ANTONIO, THE FULL MANE: end ----
 
 // ---- NEO SLOT sledge ----
 /* ============== SLEDGE RUCKUS (id sledge): a new racer on the Neo Proto template ============== *
