@@ -2184,8 +2184,8 @@ await check('Sheikh Tariq Jr., the falconer: the same man and the same bird (she
   json(await call('race_fx', { hit: 1 })); const h = await watch(4); assert.ok(h.wings.travel > 10 && h.falcon.travel > 5, 'a hit: ' + JSON.stringify([h.wings, h.falcon]));
   // a win: it soars over him, wings open, and its hood waits on his shoulder; a loss: it stays where it is
   await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
-  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins');
-  const w = await watch(4.5); assert.ok(w.falcon.travel > 15 && w.wings.travel > 10, 'the winner: the falcon soars: ' + JSON.stringify([w.falcon, w.wings])); assert.ok(w.hood.travel >= 9, 'its hood comes off: ' + JSON.stringify(w.hood));
+  json(await call('race_drive', { seconds: 2.5 })); const w = await watch(5);   // (watched across the line, a little over a second on: the wings open and the hood comes off as he crosses it)
+  let r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); assert.ok(w.falcon.travel > 15 && w.wings.travel > 10, 'the winner: the falcon soars: ' + JSON.stringify([w.falcon, w.wings])); assert.ok(w.hood.travel >= 9, 'its hood comes off: ' + JSON.stringify(w.hood));
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
   r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.ok(r.you.place > 1, 'he loses: ' + r.you.place); json(await call('race_drive', { seconds: 3 }));
   const l = await watch(2); assert.ok(l.falcon.travel < w.falcon.travel / 3, 'a loser\'s falcon keeps him company: ' + JSON.stringify(l.falcon));
