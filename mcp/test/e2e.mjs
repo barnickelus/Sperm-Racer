@@ -2260,6 +2260,51 @@ await check('Salty Jr., the tugboat stern: Salty from the front (cap, pipe, tele
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+await check('Director Park Jr., the checklist: the rivals of this race by their own names; a tick for each one behind him and for nobody else, a line through it when they get back past him, APPROVED when it is all of them, signed when he wins; a hit pops the clip and the list is still right; ?parkExecJr=0 races the first cut, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'parkExecJr');
+  assert.ok(me && me.name === 'Director Park Jr.', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'parkExecJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  const list = async () => json(await call('scene_graph', { root: 'pkx-ledger', depth: 1 })).root.children[0].name;   // name=0 open, 1 ticked, 2 struck through
+  for (const k of ['pxj-hair', 'pxj-glasses', 'pxj-tie', 'pxj-badge', 'pxj-arm', 'pxj-card', 'pkx-board', 'pkx-page', 'pkx-arm-left']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run);
+  // the names on the paper are this race's: every one of them out of the standings, and nobody else's
+  const names = run.standings.filter(q => q.character !== 'parkExecJr').map(q => q.name), on = (await list()).split('|').map(s => s.split('=')[0]);
+  assert.equal(on.length, 5, 'five of them: ' + on); for (const n of on) assert.equal(names.filter(q => q.split(/\s+/).includes(n) || q.replace(/\s+Jr\.?$/, '') === n).length, 1, n + ' is one of ' + names);
+  // he is given the lead: each is ticked, and it is approved; and whatever happens, the list comes to agree with who is really behind him
+  const agrees = async (tries) => { let l = '', want = ''; for (let k = 0; k < tries; k++) { const r = json(await call('race_drive', { seconds: 1 })); l = await list(); const p = r.standings.find(q => q.character === 'parkExecJr').place;
+    want = on.map(n => r.standings.find(q => q.character !== 'parkExecJr' && (q.name.split(/\s+/).includes(n) || q.name.replace(/\s+Jr\.?$/, '') === n)).place > p ? 1 : 0).join(''); if (l.split('|').slice(0, 5).map(s => s.split('=')[1] === '1' ? 1 : 0).join('') === want) return { l, want }; } throw new Error('the list never agreed with the race: ' + l + ' against ' + want); };
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 6 })); const a = await agrees(14); assert.ok(a.want.includes('1'), 'some are behind him: ' + a.l);
+  let ok = a.l; for (let k = 0; k < 12 && !/APPROVED/.test(ok); k++) { if (k % 4 === 3) json(await call('race_warp', { to: 0.3 + 0.1 * k, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 2 })); ok = await list(); } assert.match(ok, /APPROVED/, 'all five, and the stamp: ' + ok);
+  // put to the back, they are struck through, and it is approved no longer
+  json(await call('race_warp', { to: 0.45, you: 'back', spread: 70 })); let st = ''; for (let k = 0; k < 10 && !/=2/.test(st); k++) { json(await call('race_drive', { seconds: 1 })); st = await list(); } assert.match(st, /=2/, 'struck through: ' + st); assert.doesNotMatch(st, /APPROVED/, 'and withdrawn: ' + st);
+  // a hit: the clip pops; the list is still the list
+  json(await call('race_fx', { hit: 1 })); const P = json(await call('race_motion', { seconds: 3 })).probes, clip = P.find(q => q.probe === 'clip'), neck = P.find(q => q.probe === 'neck'); assert.ok(clip.travel > 8, 'a hit pops the clip: ' + JSON.stringify(clip)); assert.ok(neck.snaps <= 4, 'his neck: ' + neck.snaps);
+  await agrees(16);
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); json(await call('race_drive', { seconds: 3.5 })); assert.match(await list(), /SIGNED/, 'and signs it off');
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?parkExecJr=0, on a page of its own: the first cut, and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&parkExecJr=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?parkExecJr=0 page connected');
+    await grid(); assert.equal((await node('pxj-glasses')).name, 'pxj-glasses', 'the first cut has his glasses');
+    assert.ok((await callRaw('scene_graph', { root: 'pkx-board', depth: 0 })).isError, 'and no clipboard');
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?parkExecJr=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
   assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
