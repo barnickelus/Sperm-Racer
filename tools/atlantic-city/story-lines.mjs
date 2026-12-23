@@ -18,7 +18,7 @@ const PLACES=[
   ['g7_tales.js',"anyOf(['A whole dollar",']) :','','dee'], ['g7_tales.js',"anyOf(['Two bits!",'])','','mac'], ['g7_tales.js','function macAfter(','each frame','mac','mac'],
   ['g4c_29.js','function macWords29(','\n\n','mac','mac'],
   ['g5_time.js','function leoTalk(','function wrenTalk(','leo','finch'], ['g5_time.js','function wrenTalk(','function robinTalk(','wren','wren'], ['g5_time.js','function robinTalk(','function walterTalk(','robin','robin'],
-  ['g5_time.js','function walterTalk(','const lotNextSell','walter','walter'], ['g5_time.js','function guideTick(','const line=L[F.gi','','guide'],
+  ['g5_time.js','function walterTalk(','function mkSum(','walter','walter'], ['g5_time.js','function guideTick(','const line=L[F.gi','','guide'],
   ['g9_inside.js',"R.npcs=[{ id:'keeper'",'] : [','npc','host'], ['g9_inside.js',"['npc', me().gull ? 'Well, I",'R.ents','npc','keeper'],
   ['g9_inside.js','if(now) return [[','if(Y29())','npc','guide'], ['g9_inside.js',"if(Y29()) return [['npc','Tour",'// the initials','npc','barker'],
   ['g9_inside.js',"['npc', TODAY() ?",'] : [\n','npc','host'], ['g9_inside.js',"['npc','Good afternoon, and welcome to the Sultana",'R.ents','npc','clerk'], ['g9d_marigold.js',"R.npcs=[{ id:'clerk'",'R.ents','npc','clerk'],
@@ -37,6 +37,8 @@ export function storyLines(){ const out=new Map(), add=(bank,text)=>{ out.set(ba
   { const T=vm.runInNewContext(src('g_events_lines.js')+'\n;ROAD_TALK'), VO={dot:'dot',ray:'ray',ry:'rayb',emil:'emil'};
     const walk=(k,a)=>{ if(typeof a==='string') add(VO[Object.keys(VO).find(w=>k.startsWith(w) && !(w==='ray' && k.startsWith('ry')))],a); else if(Array.isArray(a[0])) for(const b of a) walk(k,b); else if(VO[a[0]]) add(VO[a[0]],a[1]); else if(!['me','mate','do'].includes(a[0])) for(const b of a) walk(k,b); };
     for(const k in T) walk(k,T[k]); }
+  // the Crumbs at the price board (g9f_market.js)
+  { const T=vm.runInNewContext(src('g_events_lines.js')+'\n;MKT_SAY'); for(const y in T) for(const k in T[y]) for(const t of T[y][k]) add('broker',t); }
   for(const [b,t] of EXTRA) add(b,t);
   for(const t of ['Mother sold taffy up the boards.','He sold you land, once.']) out.delete('walter|'+t);   // (the ends of a line that is recorded whole)
   return [...out.values()]; }

@@ -45,7 +45,7 @@
     } else {
       if(!ROAD.ray) L.push('That fellow down by the Heron? Talks about doors all day. Harmless.', 'He was a doorman, back when there was a door. White gloves and everything.', 'Give him a coffee and he’ll tell you about a dumpster. Every time.');
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
-      if(!S.lots.length) L.push('Imagine buying on the boardwalk in 1927. Two bucks a lot! In the eighties they went for millions.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
+      if(!S.lots.length) L.push('Imagine buying on the boardwalk after the crash. In the eighties they couldn’t get enough of it.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
       else L.push('Some bird trust owns those shops. I’m serious. Look at the sign!');
       L.push('Sell at the top, my father always said. The top was 1989.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
