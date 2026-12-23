@@ -61743,7 +61743,7 @@ function irClayMat(tex, o){ o=o||{};
         // the one thing to look at here (irStar): it keeps its beds, its shade and its grit at any distance, and the air lets it through; what is round it goes quiet the sooner
       #ifndef ROAD
         float crowd=step(0.001,vK.x);      // (the pillars: many and alike, so they go quiet sooner than anything)
-        far=max(far,crowd*0.94*smoothstep(110.0,380.0,D));
+        far=max(far,crowd*0.90*smoothstep(120.0,400.0,D));
         star=uStarK*(1.0-smoothstep(uStarA.w*0.72,uStarA.w*1.18,distance(vW,uStarA.xyz))); far=clamp(far*(1.0+0.45*uStarK)+0.10*uStarK*smoothstep(150.0,260.0,D),0.0,1.0)*(1.0-0.92*star); grit=max(grit,star*(1.0-smoothstep(420.0,760.0,D))); rough=max(rough,star*(1.0-smoothstep(560.0,980.0,D)));
       #endif      // (far: her beds run together, her shade thins, and her edges go into the air behind them)
         vec2 n1=vec2(0.5), n2=n1, n4=n1; if(D<620.0){ n1=mix(n3(vO*0.043+vec3(3.0,0.0,9.0)),n1,smoothstep(480.0,620.0,D)*(1.0-star)); if(rough>0.0) n2=mix(n1*0.0+0.5, n3(vO*vec3(0.19,0.25,0.19)), smoothstep(0.0,0.15,rough)); } if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
@@ -61774,7 +61774,7 @@ function irClayMat(tex, o){ o=o||{};
         #endif
         far*=1.0-0.80*smoothstep(0.0,0.02,slot);      // (not in the slot: its far wall is the picture)
         float k1=us/216.0, U=vU.x+wob*k1*(1.0-plain);
-        vec4 tx=texture2D(uSheet,vec2(U,0.5),far*4.4); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69); a=mix(a, uMean*(0.45+0.55*dot(a,vec3(0.34,0.56,0.10))/dot(uMean,vec3(0.34,0.56,0.10))), far*0.45);
+        vec4 tx=texture2D(uSheet,vec2(U,0.5),far*4.4); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69); a=mix(a, uMean*(0.45+0.55*dot(a,vec3(0.34,0.56,0.10))/dot(uMean,vec3(0.34,0.56,0.10))), far*0.27);
         { float L=dot(a,vec3(0.30,0.59,0.11)), w=fwidth(L)+0.02; a=mix(a, mix(uCalmA*mix(0.74,1.0,smoothstep(0.050-w*0.5,0.050+w*0.5,L)),uCalmB,smoothstep(0.15-w,0.15+w,L))*(0.62+0.42*smoothstep(0.0,0.20,L/max(0.02,0.5*(tx.r+tx.g)))), clamp(-vK.w,0.0,1.0)*(1.0-plain)); }
         a=mix(a*vC, vC, plain);
         // drag lines, along the coil, and the two clays in it
@@ -61845,7 +61845,7 @@ function irClayMat(tex, o){ o=o||{};
       #else
         #ifndef LAND
         c+=uRim*f*0.55*(0.35+0.65*smoothstep(-0.3,0.6,dot(N,uSun)))*(1.0-slot)*(1.0-smoothstep(0.3,0.8,abs(N.y)));
-        if(wet>0.0){ vec3 h=normalize(V+uSun); c+=wet*(uOpen*0.55*pow(1.0-clamp(dot(B,V),0.0,1.0),3.0)+(slot>0.0?vec3(0.46,0.20,0.26):uSunC)*0.26*pow(max(dot(B,slot>0.0?normalize(V+vec3(0.0,1.0,0.0)):h),0.0),26.0)); }
+        if(wet>0.0){ vec3 h=normalize(V+uSun), W=normalize(mix(N,B,plain>0.5?1.0:0.22)); float dry=slot>0.0?0.30:1.0; c+=wet*(uOpen*0.55*dry*pow(1.0-clamp(dot(W,V),0.0,1.0),3.0)+(slot>0.0?vec3(0.46,0.20,0.26):uSunC)*0.26*pow(max(dot(W,slot>0.0?normalize(V+vec3(0.0,1.0,0.0)):h),0.0),26.0)); }      // (damp shines on the form, not on every grain)
         #endif
         float w=abs(fract(vU.x-uWave)-0.5); c+=a*uPulse*(1.0-smoothstep(0.02,0.075,w))*(1.0-plain);
         float pipe=smoothstep(0.46,0.62,tx.b)*(1.0-plain)*(1.0-0.8*clamp(-vK.w,0.0,1.0)); c=mix(c, vec3(1.35,0.62,0.17)*(0.70+0.45*uFire)*(0.75+0.5*n5.x), pipe*uSeam*0.86);
@@ -61855,9 +61855,9 @@ function irClayMat(tex, o){ o=o||{};
       #endif
         c+=a*uFlash*vec3(0.5,0.55,0.9);
         // the air: what stands far off goes to the colour of the sky it stands against, warmed by the dust, so its edge has nothing to be sharp against; and the dust itself lies low, lit toward the sun
-        { float el=asin(clamp(-V.y,-1.0,1.0))*28.65, t=max(0.0,dot(-V.xz,normalize(uSun.xz))); vec3 sk=texture2D(uBand,vec2((clamp(el,0.0,11.0)+0.5)/16.0,0.5)).rgb; sk=sk*sk*(sk*0.31+0.69); vec3 wm=uSunC*vec3(0.44,0.31,0.17)+uOpen*0.28;
-          float k=1.0-exp(-pow(max(0.0,D-190.0+crowd*110.0)/(760.0-crowd*240.0),1.2)), lo=exp(-max(0.0,vW.y-uEye.y+20.0)*0.040)*(1.0-exp(-max(0.0,D-90.0)*0.0022)), in_=smoothstep(0.0,0.02,slot);
-          c=mix(c, mix(sk,wm,0.30+0.22*t*t), k*0.86*(1.0-0.80*in_)*(1.0-0.68*star)); c=mix(c, wm*(0.75+0.85*t*t*t), lo*(0.07+0.26*t*t)*(1.0-in_)*(1.0-0.5*star)); }
+        { float el=asin(clamp(-V.y,-1.0,1.0))*28.65, t=max(0.0,dot(-V.xz,normalize(uSun.xz))); vec3 sk=texture2D(uBand,vec2((clamp(el,0.0,11.0)+0.5)/16.0,0.5)).rgb; sk=sk*sk*(sk*0.31+0.69); vec3 wm=uSunC*vec3(0.50,0.31,0.13)+uOpen*0.20;
+          float k=1.0-exp(-pow(max(0.0,D-190.0+crowd*70.0)/(760.0-crowd*200.0),1.2)), lo=exp(-max(0.0,vW.y-uEye.y+20.0)*0.040)*(1.0-exp(-max(0.0,D-90.0)*0.0022)), in_=smoothstep(0.0,0.02,slot);
+          c=mix(c, mix(sk,wm,0.30+0.22*t*t), k*0.86*(1.0-0.80*in_)*(1.0-0.68*star)); c=mix(c, wm*(0.75+0.85*t*t*t), lo*(0.045+0.26*t*t)*(1.0-in_)*(1.0-0.5*star)); }
         gl_FragColor=vec4(c,1.0);
         #include <encodings_fragment>
       }` });
