@@ -265,7 +265,7 @@
         ['They say you can get a good overcoat for under twelve dollars.', 'It’s all fur collars this year, I’m told.', 'Somebody said the stores are cutting prices.'],
         ['I heard they’re selling the fur without the coat.', 'They say brokers’ coats are going two for one.', 'A man told me his has a fox on it. He said it was a gift, from the fox.'] ],
         re:['Twelve dollars! I’ll turn the collar on the old one.', 'Fur to the chin, and nothing in the pocket.', 'Buy it now. By January they’ll want it back up to thirty.'] },
-      { id:'tower', on:'11-05 11-10', at:11.4, src:'word', x:3900, rec:'ARC-058', say:[
+      { id:'tower', on:'11-05 11-10', at:11.4, src:'word', x:-1290, rec:'ARC-058', say:[
         ['They’re still putting up that new hotel. Twenty-four floors, right by the boardwalk.', 'The steel’s going up on the new tower. Near four hundred feet, when it’s done.', 'Twenty-four stories, and it opens next year. They’re not stopping for anything.'],
         ['They say the new hotel will be the tallest thing in town.', 'It’s to open next year, I’m told. Crash or no crash.', 'Somebody said you’ll see it from Philadelphia.'],
         ['I heard they’ve run out of money at the ninth floor.', 'They say it leans, but only in the evening.', 'A man told me the top is for the guests who still owe.'] ],

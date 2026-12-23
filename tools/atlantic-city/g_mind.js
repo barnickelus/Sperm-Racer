@@ -104,7 +104,7 @@
           '27|That gull’s got the look of a picture star.'],
       film:['Hold that pose! Perfect!','nw|Hold still. This is going to do numbers.','nw|Don’t move. Okay, one more. Content!','nw|Bird in sunglasses. That’s a million views, easy.',
           '89|Honey, get the camcorder! No, I’ll get it.','89|This is going in the vacation tape.','27|Hold still for the Kodak, bird!','27,su|Picture of the summer, this.',
-          'G|Sunglasses on a gull. Now that’s a brand.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
+          'G|Sunglasses on a gull. Now that’s style.','V|Look this way. Show me the scarf. Yes!','C|{pal}, stand next to it. Closer. For the picture.','ag|You again! You’re a natural.',
           'fm|Wait. Are you the famous birds? From the old stories?','s,o|Ha. Fine. That’s going in the picture anyway.','s,w,nw|Did anybody get that? Please tell me somebody got that.',
           's,w,27|If only I’d had the camera ready!'],
       closer:['Come on, come closer, get in the light.'], scold:['s,o|Excuse me. Do you know who I am?','That is not a good look for you, bird.'],

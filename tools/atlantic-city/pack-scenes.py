@@ -12,6 +12,10 @@ take and a woman's unless the line is marked for one of them.
       packs the recorded takes (each DIR holds jobs.json and the MP3s) into
       ac-voices/<bank>-<first eight of its sha256>.bin and adds them to the table
 
+  pack-scenes.py drop --want FILE --banks tony vinny
+      takes out the lines those voices no longer say: whatever is neither in FILE nor
+      written anywhere in the game's source; every other take is kept, byte for byte
+
   --want FILE   the lines are not those of g_scene_lines.js but a list of
       {"bank","text","how"}, such as bird-lines.mjs writes for Tony and Vinny
 
@@ -87,13 +91,39 @@ def rate(text):
     return round((.955 + .09 * k) * (1.045 if '!' in text else 1) * (.94 if len(text) < 22 and '!' not in text else 1), 3)
 
 
+def drop(table, table_path, said_now, banks):
+    """Lines the voices no longer say go; the takes that shared a pack with them move to a new one, unchanged."""
+    # (bird-lines.mjs lists every line of Tony's and Vinny's; the lists of the others leave some out)
+    source = '\n'.join(p.read_text(encoding='utf-8') for p in sorted(HERE.glob('*.js')))
+    dead = {b: [t for t in table[b] if (b, t) not in said_now and (b in PACE or t not in source)] for b in banks}
+    for b in banks:
+        for name in {table[b][t][0] for t in dead[b]}:
+            old = (VOICES / (name + '.bin')).read_bytes()
+            keep = [(bb, t, c) for bb in table for t, c in table[bb].items() if c[0] == name and not (bb == b and t in dead[b])]
+            buf = b''.join(old[c[1]:c[1] + c[2]] for _, _, c in keep)
+            new = '%s-%s' % (b, hashlib.sha256(buf).hexdigest()[:8])
+            at = 0
+            for bb, t, c in keep:
+                assert buf[at:at + c[2]] == old[c[1]:c[1] + c[2]]
+                table[bb][t] = [new, at, c[2]]
+                at += c[2]
+            if keep:
+                (VOICES / (new + '.bin')).write_bytes(buf)
+            (VOICES / (name + '.bin')).unlink()
+        for t in dead[b]:
+            del table[b][t]
+        print(b, len(dead[b]), 'lines dropped,', len(table[b]), 'kept')
+    table_path.write_text(json.dumps(table, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['jobs', 'pack'])
+    ap.add_argument('what', choices=['jobs', 'pack', 'drop'])
     ap.add_argument('--out', default='jobs.json')
     ap.add_argument('--parts', type=int, default=1)
     ap.add_argument('--takes', nargs='*', default=[])
     ap.add_argument('--want')
+    ap.add_argument('--banks', nargs='*', default=[])
     ap.add_argument('--again')
     ap.add_argument('--only', action='store_true')
     a = ap.parse_args()
@@ -101,6 +131,11 @@ def main():
     table = json.loads(table_path.read_text(encoding='utf-8'))
     asked = [(w['bank'], w['text']) for w in json.load(open(a.want, encoding='utf-8'))] if a.want else takes()
     how = {(w['bank'], w['text']): w.get('how') for w in json.load(open(a.want, encoding='utf-8'))} if a.want else {}
+    if a.what == 'drop':
+        if not (a.want and a.banks):
+            sys.exit('drop needs --want and --banks')
+        drop(table, table_path, set(asked), a.banks)
+        return
     old = set()
     if a.again:
         asked += [] if a.only else [(a.again, text) for text in table[a.again] if (a.again, text) not in how]

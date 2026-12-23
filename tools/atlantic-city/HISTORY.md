@@ -230,8 +230,15 @@ The order is the steward's (2026-12-22); the people and their words are the game
   boards and talks about doors. In 1989 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
   to a dumpster beside the dark Heron casino and holds the lid. Both of them are taken for crazy, and both are right. Ray is given no
   illness by name, and nobody in the game makes a joke of him.
-- **1927.** They come out of a hotel's ash bin. When they know three people (fewer, if they take their time) the pipe on
-  the sand lights up and leads to the Junction, and from then on they go where they like.
+- **1927.** They come out of a hotel's ash bin. When they know a few people, Augie's wardrobe trunk on the roof of the
+  Hotel Pelican begins to knock.
+- **1929.** They climb out of another trunk, in the week of the crash. Nobody tells them the way home. Dottie knows that it is big
+  and square and has one note in it; Emil, who makes organ pipes, knows what it smells of. It is a thirty-two-foot wooden pipe lying
+  by the new hall, and three beats of the wings at its mouth make it speak, and light. It comes out in 1989.
+- **One way each, in a ring** (the steward, 2026-12-23): 1989 to 2027 to 1927 to 1929 to 1989. The round brick chamber with a pipe for
+  every year, the Junction, is gone from the game.
+- **The organ pipe.** The hall's great organ was being built in those years, and its largest pipes are of wood. That one of them
+  lay outside in the autumn of 1929, and Emil himself, are invented.
 - **The price of bread.** Dottie pays six dollars a loaf in 2027 (invented) and nine cents in 1927. White bread averaged
   5.6 cents a pound across the country in 1913 and stood at 166.1 per cent of that in 1927, which makes 9.3 cents (Bureau of
   Labor Statistics, Bulletin 495, 1929: https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0495_1929.pdf).
@@ -298,10 +305,20 @@ The steward's choice, made in December 2026, so it had not happened yet. Its day
   shops are shut; the snowman; the Heron, a closed casino that is always about to be bought. No sign names a real place, open or shut.
 - **Left out for the winter:** bathers, lifeguards and their chairs, surfers, jet skis, umbrellas and sand sculptures.
 
-## The Junction and 1989 (mostly invented)
+**Worn down** (the steward, 2026-12-23: "The current day version should seem a little more ragged and collapsed economically"). What the
+records say: four casinos shut in one year, 2014 [ECO-051], and one tower on the boards has stood dark since [ECO-040]; the taxable property fell from $20.5 to
+$11.8 billion in six years [ECO-027]; about a third of the people are poor and there is no full supermarket [ECO-041]; Atlantic Avenue has new paving beside crumbling
+sidewalks, cracked windows and faded signs that were meant to be temporary, and neat blocks stand next to worn ones [ECO-039]; a taffy shop closed after 103
+years, and a fire in December damaged three buildings on the boards [ECO-050]; the casinos still give 21,172 people work, and now take in more from people
+  playing on their telephones and computers than on their own floors [ECO-049].
+- **Shown:** boarded and cracked windows, stained and flaking walls, gray and patched boards, dead lamps, awnings down to their bars, letters missing from
+  signs, painted gates, weeds in the cracks, one burnt shop, one hole in the boards with barrels round it, new asphalt on one avenue only,
+  and a fifth of the shops shut until spring. Good shops stay good among them: that is in the records too.
+- **Invented:** which shops, every word on a sign or a gate, and where the hole and the fire are. The burnt shop is not the real one and says nothing of how such a
+  fire starts.
+- **Not shown:** the fires under the boards of recent years, and the people who sleep there [ECO-042]. Ray is one man with a name, and no part of the wear.
 
-The drainpipe under the boards comes out, once it has opened, in the Junction, a round brick chamber with a pipe for each year: 1927,
-1929, 1989 and today. One more is bricked up, chalked "?". The Junction, its pipes and its plates are invented.
+## 1989 (mostly invented)
 
 What 1989 draws on:
 
@@ -322,9 +339,8 @@ What 1989 draws on:
 - Lucy the Elephant was moved in 1970 and became a National Historic Landmark in 1976 [LNR]; in 1989 she is open.
 
 Invented: Walter Finch and the Finch Land & Title office (Finch & Wren Land, if Mr. Finch married Miss Wren in 1927);
-the casino men's offers, from about $800,000 to $2.9 million a lot by its width, highest near the Sultana; every casino, motel, shop
-and billboard name; the 1989 crowd, its talk and its finds; the music. Held lots are worth $350,000 each today; sold
-lots belong to the casinos. Nothing in 1989 names a real business or a real person.
+every casino, motel, shop and billboard name; the 1989 crowd, its talk and its finds; the music. What a lot goes for in each
+year is under "Prices", below; sold lots belong to the casinos. Nothing in 1989 names a real business or a real person.
 
 ## The rise and the fall: the town in each year
 
@@ -368,6 +384,7 @@ How the game shows it (every name and number the game's own):
   bag across the body, earbuds.
 - In 1989 about one in four of the crowd came on a casino bus: grey or white hair, windbreakers, cardigans, slacks, white
   sneakers and a plastic cup of quarters. Five buses are parked on the lot where the Seaglass is coming.
+- (Since 2026-12-23 the winter town is more worn than this: "Worn down", above.)
 - The talk notices all of it. One joke of Tony's is about a man who goes back in time, buys up the town and builds a gold
   casino with his name on it. It nods at a story everybody knows; nothing of any film is used.
 
@@ -435,8 +452,8 @@ What 1929 draws on:
 - Banks failed across the country in 1930 and 1931 [FRH], and in Atlantic City at least two closed in one week in
   January 1933 [FIN]. The Penny Savings, "closed 1931" in today's town unless Mr. Finch married, is invented; so is his
   "safe as houses."
-- House prices across the country fell by about a third between 1929 and 1933 [ENC]. Nothing was found on land prices
-  on the Boardwalk in October 1929. **Invented:** a lot at Mr. Finch's window goes for half what it cost in 1927.
+- House prices across the country fell by about a third between 1929 and 1933 [ENC]. No sale of Boardwalk land in the autumn of
+  1929 was found; what the game asks for it then is a guess, reasoned out under "Prices", below.
 - Prohibition lasted until the end of 1933, four more years.
 - Lucy the Elephant's howdah blew off in a storm in 1928 [LNR] or 1929 [LUCY5]. The game keeps it on her back in 1929;
   the guide inside calls it a patch job.
@@ -446,9 +463,68 @@ What 1929 draws on:
 **Invented:** the crowd of 1929 (a third of the summer's, in overcoats and felt hats, fewer children, nobody in the water,
 no umbrellas or bathing tents, no lifeguards, no diving horse, newsboys on the boards); the grey sky; everything anybody
 says; the newsboys' headlines (no paper is named); Mr. Finch's news and his book with two years of interest at 4½%;
-Mrs. Finch, if the note was carried in 1927; land at half price. A lot bought in 1929 fetches the same from the casino
+Mrs. Finch, if the note was carried in 1927. A lot bought in 1929 fetches the same from the casino
 men in 1989 and is worth the same today as one bought in 1927. Nothing done in 1929 is told of a hundred years on: what
 people tell of today happened in 1927.
+
+## Prices: land and shares at their tops and bottoms (from the records; one column is a guess)
+
+The steward, 2026-12-23: "I want you to make sure pricing is correct on a timeline basis. I want the 1927 price vs 1929 post collapse
+price we're trying to time the stock and real estate pricing at the tops and bottoms." A lot at $2 had no support in any record: the
+cheapest real one found, on filled marsh at the back of the next town, came to about $167 [ECO-015]. All prices were looked up again
+(`research/records/ECO.jsonl`, `research/gaps/ECO.md`), and a broker's board next to the Finch window now shows the prices of its day.
+
+**Shares.** The board sells slices of "the averages", a slice being a hundredth of the level. The levels are the real closes of the
+real days of the thirty-share industrial average (twenty shares until October 1928), from MeasuringWorth
+(https://www.measuringworth.com/datasets/DJA/; `make_averages.py`, `g_averages.js`):
+
+| Day | Close | A slice in the game |
+|---|---|---|
+| 20 August 1927 | 185.80 | $1.86 |
+| 3 September 1929 (the top; not a day in the game) | 381.17 | |
+| 29 October 1929 | 230.07 | $2.30 |
+| 13 November 1929 (that autumn's bottom) | 198.69 | $1.99 |
+| 14 November 1929 | 217.28 | $2.17 |
+| 4 August 1989 | 2,653.45 | $26.53 |
+| the winter of early 2027 | about 49,000 to 50,200 | about $490 to $502 |
+
+The winter of 2027 had not come when this was made, so its closes are those of the winter of 2026, as its weather is. The true bottom of
+the slump was in July 1932 (41.22), and the game does not go there. A slice is not how shares were sold: it stands in for a basket of them,
+with no dividends, fees or taxes, and the averages changed their members over the years. **Buying on margin** (a tenth down
+[ECO-044]) is talked about and cannot be done.
+
+**Land.** Prices are for a lot 25 by 100 feet, the size the records speak of most:
+
+| | On the meadows | In the Inlet | On the Boardwalk |
+|---|---|---|---|
+| 1927, in the records | $170 to $7,500 | $3,800 to $24,000 | $100,000 to $225,000 |
+| **1927 in the game** | **$1,100** | **$9,500** | **$150,000** |
+| autumn 1929, **a guess** | $50 to $500 | $2,000 to $6,000 | $50,000 to $100,000 |
+| **1929 in the game** | **$150** | **$3,500** | **$70,000** |
+| 1989 (the meadows a guess) | $10,000 to $26,000 | $26,000 to $104,000 | $104,000 to $270,000 |
+| **1989 in the game** | **$16,000** | **$52,000** | **$170,000** |
+| today (asking prices for the first two) | $24,000 to $38,000 | $20,000 to $45,000 | $38,000 to $248,000 |
+| **today in the game** | **$30,000** | **$24,000** | **$95,000** |
+
+- **1927** comes from developers' advertisements, court cases and a newspaper's list of deals, by the foot of frontage, worked out for 25
+  feet [ECO-001 to ECO-004, ECO-010, ECO-014, ECO-015, ECO-037]. Advertisers praise their own ground, so the top of each range is generous.
+- **The autumn of 1929 is a guess, and nothing better was found.** It is reasoned from both sides: the boom in lots had burst by the
+  beginning of 1927 [ECO-007, ECO-009, ECO-016]; a property mortgaged for $13,500 in 1926 found no bid above $100 at the sheriff's sale in 1932
+  [ECO-013]; and in 1936 the best Boardwalk frontage was still valued at about $2,000 to $4,000 a foot [ECO-011, ECO-012].
+- **1989** was past its top. An appraiser put the peak of casino land in 1986 and the bottom in 1991 [ECO-023]. A casino's two acres of
+  Inlet sold for $41.47 a square foot in August 1989 [ECO-025], and other parcels went for $10.52 to $66.67 over the next years [ECO-036].
+  So the casino men's old offers in the game, $800,000 to $2.9 million a lot, were too high, and are gone.
+- **Today:** small lots asked for in December 2026 [ECO-032, ECO-033]; a sale of 92 city lots in 2018 at about $6,200 each [ECO-030]; the
+  ten empty acres in the middle of the Boardwalk, sold in September 2026 [ECO-031]; the city's tax base, $20.5 billion in 2008 and $11.8
+  billion in 2014 [ECO-027].
+
+**When to buy and when to sell** follows from the tables, and the birds are left to work it out. Shares: cheap in 1927, no dearer at the very
+bottom in November 1929, and up ever since. Land: dear in 1927, no buyers in 1929, dear again in 1989, and in the Inlet and on the Boardwalk
+cheaper today than then. Dollars are the dollars of their own year; nothing is corrected for the worth of money. A paper is good in later years only. Games saved before
+23 December 2026 keep the lots they bought at the old prices.
+
+**Money by its name.** The pawn shop's screens had said "unclaimed", which meant money the shop owed them and they had not picked up. It
+now pays at once, and each sum on the screen says what it is and which year takes it.
 
 ## The trade: things across time, the fence and the rivals (some history, mostly invented)
 
@@ -664,7 +740,10 @@ date, or for the few days it stayed news, and on no other. What has no date goes
   October 30 [TOP-149]; "plain gambling" [TOP-017]; the Exchange shut on November 1 and 2 and open again on the 4th
   [TOP-150]; two new plays trying out [FUN-021]; a talking picture in colour [FUN-020, TOP-136]; the new electric fountain
   [FUN-019, STR-006]; longer skirts [CLO-030, CLO-027]; the World Series told over again [TOP-130, TOP-131]; and a
-  restaurant for four thousand that somebody still meant to build [FUN-023].
+  restaurant for four thousand that somebody still meant to build [FUN-023]. **From November 5 to 14:** the drift down, the
+  margin calls, the slide of the 12th, the bottom on the 13th and the turn on the 14th (the closes above, and [ECO-044]);
+  winter coats [CLO-028, CLO-029]; the steel tower going up behind the park [ARC-058]; a dance band [FUN-022]; the book everybody reads
+  [TOP-089]; the hall's organ [TRN-074]; Saturday's football [TOP-145]; the horses on the beach [STR-075]; and the song of the season [TOP-137].
 - **1989, on their days:** the number-one song of each week [TOP-056]; the first casino refused a licence [TOP-020,
   FUN-046]; the governor's race [TOP-022]; the price of gas [CEN-058]; the trains running again [TRN-037, TRN-038]; Mike
   Tyson's fight on July 21, the days before and the morning after [TOP-048, FUN-060, FUN-065]; the arrest of the mayor and

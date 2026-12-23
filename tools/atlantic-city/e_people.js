@@ -824,6 +824,8 @@
     { float yy=part>4.5 && part<5.5 ? mix(34.6,clamp(p.y,19.5,34.6),lk) : mix(clamp(p.y,19.5,34.6),31.6,wA);
       float up=smoothstep(31.0,34.6,yy); p.z+=(0.75+0.5*h2)*(0.3*sin((yy-22.6)*0.36)*(1.0-up)+0.1*up)*(1.0-lie);
       { float k=smoothstep(26.0,34.6,yy)*old*old; p.z+=1.15*k; p.y-=0.55*k; } }                              // (and in age the upper back rounds and the head goes forward)
+    // (a neck is short: from the chin to the point of the shoulder is a twentieth of a person. The head goes down by this below, where it turns)
+    if(part<4.5 || part>5.5) p.y-=0.65*smoothstep(32.4,34.7,bp.y)*(1.0-wA);
     // and a back is not a slab: the shoulder blades with the hollow of the spine between them, the small of the back drawn
     // in, the seat; and in front a belly on the stout. (The coat's own panels lie on the front and go with it.)
     if(part<2.5 || part>9.5){ float ty=(bp.y-20.4)/2.3, wy=(bp.y-25.2)/2.1, by=(bp.y-30.1)/1.9, gt=exp(-ty*ty)*(0.12+0.26*fem)*(1.0-0.75*lap), gw=-0.2*exp(-wy*wy), gb=0.26*exp(-by*by)*smoothstep(0.25,1.7,abs(bp.x)), sf2=part>9.5 ? 0.5 : 1.0-wA;
@@ -894,7 +896,7 @@
       }
       float pivot=(opt>=8.0||worn>0.5)?35.54:33.5;
       float hk=1.0-lk; vec3 ha=vec3(headP,-headY,hroll)*hk;                                                // (a lock turns with the head at its root, and lies on the shoulders below)
-      p.y-=pivot; p.yz=acwR(p.yz,ha.x); n.yz=acwR(n.yz,ha.x); p.xz=acwR(p.xz,ha.y); n.xz=acwR(n.xz,ha.y); p.xy=acwR(p.xy,ha.z); n.xy=acwR(n.xy,ha.z); p.y+=pivot;
+      p.y-=pivot; p.yz=acwR(p.yz,ha.x); n.yz=acwR(n.yz,ha.x); p.xz=acwR(p.xz,ha.y); n.xz=acwR(n.xz,ha.y); p.xy=acwR(p.xy,ha.z); n.xy=acwR(n.xy,ha.z); p.y+=pivot-0.65*(1.0-lk);
       if(lk>0.0){ float hb=-0.75*lean*lk*(lean<0.0 ? 1.0-smoothstep(-1.5,0.5,bp.z) : smoothstep(-0.5,1.5,bp.z)); p.y-=33.0; p.yz=acwR(p.yz,hb); n.yz=acwR(n.yz,hb); p.y+=33.0; } }   // (and hangs plumb where the trunk leans away from under it)
     else if(part>9.5){                                                                                     // a skirt: THE CLOTH
       // Nothing is kept from one frame to the next and nothing is simulated. What a simulated cloth does is written

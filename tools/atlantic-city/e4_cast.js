@@ -22,7 +22,7 @@
   // the skirts of a long coat, to a hem (men's as well as women's)
   const castSkirts=(F,hem,w,slot)=>F.drape([[23.2,4.5,3.15],[22,4.62,3.3],[20.4,4.8,3.6]].concat([.2,.45,.72,1].map(t=>{ const r=4.8+(w-4.8)*Math.pow(t,.9); return [20.4+(hem-20.4)*t,r,r*.82]; })),10,slot==null?1:slot);
   // an apron over the lap: a front piece of the skirt's own form, a little outside it
-  const castApron=(F,rows,y0,arc,slot)=>F.sections(rows.filter(r=>r[0]>=y0).map((r,i,a)=>{ const t=(a[0][0]-r[0])/20; return [r[0],r[1]+.16+.5*t,r[2]+.2+.7*t]; }).reverse(),10,slot,{arc,seg:F.lo?6:F.fine?16:9,nh:1});
+  const castApron=(F,rows,y0,arc,slot)=>F.sections(rows.filter(r=>r[0]>=y0).map((r,i,a)=>{ const t=(a[0][0]-r[0])/20; return [r[0],r[1]+.26+.6*t,r[2]+.4+1.1*t]; }).reverse(),10,slot,{arc,seg:F.lo?6:F.fine?16:9,nh:1});
   // round spectacles
   function castSpecs(F, slot){ for(const s of [-1,1]){ F.tor(.67,.062,s*.86,37.45,2.8,5,slot,{nh:1,ts:12}); F.box(.07,.09,2.5,s*1.86,37.55,1.5,5,slot,{nh:1,ry:s*-.18}); } F.box(.42,.08,.08,0,37.6,2.86,5,slot,{nh:1}); }
   // hair on the face: a moustache; whiskers and a beard, the mouth left free
@@ -53,7 +53,7 @@
     neoFace(F,false); neoHair(F,'short'); castSpecs(F,castHex(0xc89030)); F.at(0,38.6,0,-.06); F.lim(2.5,2.52,.42,-.12,0,-.08,5,GR,{seg:14,sz:1.15}); F.sph(1,0,-.08,2.7,5,GR,{sx:2.5,sy:.12,sz:1.75,rx:.24,w:10,h:3}); F.at(); };
   // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
   CAST_K.wren=F=>{ const PK=castHex(0xf0a0b8), SK=NEO_SKIRT(11.2,5.8), c=nfDress(F,true,{top:'frock',hem:20.8,ln:11,bust:.5,web:1.6,leg:0,shoe:4,arm:29.2,cuff:null}); F.drape(SK,10,1);
-    castApron(F,SK,16.3,2.6,7); castPanel(F,c,23.0,29.6,y=>1.55+.09*(29.6-y),.12,7); for(const s of [-1,1]) castPanel(F,c,29.4,32.6,()=>.26,.12,7,{c:y=>s*(1.36+.14*(y-29.4)),nx:3});
+    castApron(F,SK,16.3,2.6,7); castPanel(F,c,22.3,29.6,y=>1.55+.09*(29.6-y),.12,7); for(const s of [-1,1]) castPanel(F,c,29.4,32.6,()=>.26,.12,7,{c:y=>s*(1.36+.14*(y-29.4)),nx:3});
     F.rings((j,k)=>{ const a=k/24*2*Math.PI, e=[.04,.16,.18,.06][j]; return [(4.05+e)*Math.sin(a),[23.3,23.1,22.3,22.1][j],(3.06+e)*Math.cos(a)]; },4,24,0,7,{});
     neoFace(F,true); neoEarrings(F); neoHair(F,'bob',{lock:19});
     for(const s of [-1,1]) F.sph(.95,1.5+s*.85,40.1-s*.15,.9,5,PK,{sy:.62,sz:.42,rz:s*.5,w:8,h:5}); F.sph(.34,1.5,40.1,1.0,5,PK,{w:6,h:4}); };
@@ -64,7 +64,8 @@
   CAST_K.walter=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'thin'); castSpecs(F,castHex(0xc89030)); };
   // the walking-tour man of today: a bright quilted coat, a cap, a scarf, and a little flag on a stick so his party can find him
   CAST_K.guide=F=>{ const c=nfDress(F,false,{top:'puff',hem:17.2,ln:25,leg:'long',loose:.7,shoe:7,arm:'long',cuff:15,quilt:true}); neoFace(F,false); neoHair(F,'short'); neoCap(F); castTache(F); neoScarf(F,1,c);
-    F.lim(.15,.15,18.2,-9,FB_PX_M-.42,.45,9,castHex(0x8a8a92),{seg:6,opt:28}); F.box(.16,4.4,6.4,FB_PX_M-.42,-6.4,3.75,9,castHex(0xd6452f),{opt:28}); };
+    // (the stick stands up, clear of the head, when the elbow is bent and the hand is by the shoulder: here, with the arm hanging, it slants forward and out)
+    F.lim(.15,.15,24.04,0.44,FB_PX_M+5.62,5.65,9,castHex(0x8a8a92),{seg:6,opt:28,rx:-.77,rz:0.68}); F.box(6.2,4.2,.16,FB_PX_M+14.27,8.21,9.55,9,castHex(0xd6452f),{opt:28,rx:-.77,rz:0.68}); };
   // Mac: an army coat gone soft, a muffler, a flat cap, a grey beard
   CAST_K.mac=F=>{ const BR=castHex(0xc89030), c=castCoat(F,false,{hem:17.9,loose:.75}); castButtons(F,c,[[-.55,28.9],[-.55,26],[-.55,23.1]],BR,.32); castPanel(F,c,27.6,29.2,()=>.95,.06,15,{c:()=>-2.4,nx:3,ny:3}); castPanel(F,c,24.4,26.0,()=>.8,.07,castHex(0x2c3a6b),{c:()=>2.5,nx:3,ny:3});
     neoFace(F,false); neoHair(F,'short'); castBeard(F); castTache(F,1.15); castFlatCap(F,castHex(0x3e3c34)); neoScarf(F,1,c); };
