@@ -406,7 +406,7 @@
   function timeJob(){ const F=W.finch; if(!F) return null; const S=fold(), win=[F.x, F.y+64, F.z], wr=[FIN.wx+10, F.y+66, FIN.wz-9];
     if(Y89()) return !S.w89 && F.called ? {key:'w89', text:'Finch Land & Title, on the boards · somebody there knows your names', pin:win} : null;
     if(NOW()){ if(S.match && !S.heir) return F.called ? {key:'heir', text:'Somebody at the Finch & Wren window knows your names', pin:win} : null;
-      if(!S.match && F.shutSeen) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:[PORT.x, (W.portal?W.portal.y:16)+20, PORT.z]};
+      if(!S.match && F.shutSeen) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:ROAD.ray ? wayPin() : null};
       return null; }
     if(!S.open) return F.called ? {key:'call', text:'The man at the Penny Savings window speaks bird · land by him', pin:win} : null;
     if(Y29()) return F.news ? null : {key:'crash', text:'Land on the boards at half price, they say · Mr. Finch’s window', pin:win};

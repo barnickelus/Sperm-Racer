@@ -75,7 +75,7 @@ function noiSiren(sr){ const len=6, n=sr*len, x=new Float32Array(n); let ph=0; f
 // The nearest piles to a place: a pier's flank, or the boards' seaward edge. [x, y, z of the spot, how far, over the water or not]
 function noiPiles(x,z){ let b=null; for(const p of PIERS){ if(z<MAP.BW_Z1+60 || z>p.z1+150) continue; const dx=Math.max(0,Math.abs(x-p.x)-p.w/2), dz=Math.max(0,z-p.z1), d=Math.hypot(dx,dz); if(d<240 && (!b || d<b[3])) b=[clamp(x,p.x-p.w/2,p.x+p.w/2),4,Math.min(z,p.z1),d,z>shoreZ(x)-70]; }
   if(!b && x>MAP.BW_X0 && x<MAP.BW_X1 && z>MAP.BW_Z1-30 && z<MAP.BW_Z1+150) b=[x,20,MAP.BW_Z1-12,Math.max(0,z-MAP.BW_Z1),false]; return b; }
-const NOI_ROOM={lh:.75,lucy:.35,sultana:.8,lobby:.8,pawn:.18,junction:1};
+const NOI_ROOM={lh:.75,lucy:.35,sultana:.8,lobby:.8,pawn:.18};
 const acPlace=(()=>{
   let E=null, due=0, street=0, near=0, loud=0;
   function net(taps,back,hz){ const ctx=actx, i=ctx.createGain(), f=ctx.createBiquadFilter(), o=ctx.createGain(); f.type='lowpass'; f.frequency.value=hz; f.Q.value=.4; i.gain.value=0; o.gain.value=1; i.connect(f);

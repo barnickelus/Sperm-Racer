@@ -11,7 +11,7 @@
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots89','lotsNow','shutAt','emptyAt'];
+    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','ways','booth','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots89','lotsNow','shutAt','emptyAt'];
 
   // ---------- what they say today ----------
   // (the winter of early 2027, since the steward's word of 2026-12-22: before that it was the summer)
@@ -34,14 +34,12 @@
 
 
   // ---------- the sights: 1927’s, and those of the winter of 2027 ----------
-  // (and the Junction, the chamber under the boards the pipe comes out in: in the journal of every year, g9c_junction)
-  const SIGHT_JN={id:'junction', name:'The Junction', test:()=>false, note:'A round brick chamber under the boards where the old pipes meet, with a year over each one.'};
-  SIGHTS.push({id:'portal', name:'The Glowing Drainpipe', test:()=>false, note:'Under the boardwalk, a light in an old pipe. Crawl in, and you come out somewhere else entirely.'}, SIGHT_JN);
+  // (each year has one way out of it, in the journal of that year: g9c_ways)
+  SIGHTS.push({id:'trunk', name:'Augie’s Big Trunk', test:B=>!!(W.ways && W.ways.trunk && ROAD.trunk) && Math.hypot(W.ways.trunk.x-B.r.x, W.ways.trunk.z-B.r.z)<120 && Math.abs(W.ways.trunk.y-B.r.y)<110, note:'A wardrobe trunk on the Pelican’s roof. It knocks. Augie put a sandwich in it once, and it came out two years old.'});
   const SIGHTS_1927=SIGHTS.slice();
   const hotelAt=(id,dy)=>()=>{ const h=HOTELS.find(q=>q.id===id); return h&&[h.cx,h.top-(dy||0),h.cz]; };
   const SIGHTS_NOW=[
     {id:'nportal', name:'The Shut Pipe', test:()=>false, note:'The pipe the two of them came out of. A round steel plate has been over this end since who knows when. It hums anyway.'},
-    SIGHT_JN,
     {id:'ngull', name:'Where the Golden Gull Stood', at:hotelAt('gullLot',110), r:420, note:'Tony’s hotel stood here for ninety-odd years, a casino for the last forty. They blew it up and paved the spot. Twenty dollars to park.'},
     {id:'nsultana', name:'The Backbeat', at:hotelAt('sultana',160), r:420, note:'The Sultana Palace, sold and named for music. Down came the onion domes and the minarets, and the palace was painted black. The 1927 lobby is still inside.'},
     {id:'nheron', name:'The Shut Casino', at:hotelAt('heron',220), r:400, note:'The Heron closed one summer and never opened again. Dull glass, plywood on the doors, two letters gone from the sign. For sale.'},
@@ -532,9 +530,10 @@
 
   // ---------- THE WAY THROUGH: an old drainpipe under the boardwalk's edge, and a light turning in it ----------
   // On the sand at the foot of the boards, a little way along from where the two of them start. Land beside it and walk in:
-  // a bird has to crouch to get through. Inside, the light; out the other end, the other year, the same pipe.
+  // a bird has to crouch to get through. Inside, the light; out the other end, the same pipe in another year. From 1989 to the
+  // winter of 2027, and never back.
   const PORT={ x:760, z:326 };   // (the mouth; the pipe runs back in under the boards)
-  function buildPortal(){
+  function buildPortal(){ if(!NOW()) return;   // (in 1927 and 1929 it is not there: the ways of those years are elsewhere, g9c_ways)
     const x=PORT.x, mz=PORT.z, sy=sandY(x, mz), cy=sy+4, R=9;
     const G=new T.Group(); G.name='acw-portal'; add(G);
     const pipe=new T.Mesh(new T.CylinderGeometry(R,R,34,22,1,true).rotateX(Math.PI/2).translate(x,cy,mz-17), mat({key:'pipe', side:T.DoubleSide, frag:`{
@@ -584,14 +583,13 @@
     if(!open){ pipeOffTick(d); return; }
     if(B.mode==='air'){
       if(d<170 && r.y<P.y+240 && t-P.hintT>9){ P.hintT=t; hint(isTouch?'A light in the old pipe! Land on the sand beside it: Land':'A light in the old pipe! Land on the sand beside it: E'); }
-      else if(!ROAD.jn && d<900 && t-P.hintT>30){ P.hintT=t; hint('What’s that glowing under the boardwalk?'); } }
+      else if(!roadFound('now') && d<900 && t-P.hintT>30){ P.hintT=t; hint('What’s that glowing under the boardwalk?'); } }
     else if(d<120 && t-P.hintT>8){ P.hintT=t; hint(isTouch?'Walk into the pipe to crawl through: push the stick up':'Walk into the pipe to crawl through: W'); }
   }
 
-  // a pipe that goes nowhere yet, or no longer: they come up to it, and it is off
-  function pipeOffTick(d){ const Q=ROAD.seen, st=pipeState(); if(d>110 || birdsBusy() || me().mode!=='ground') return;
-    if(st==='shut' && !Q.kick && Q.shut && roadFound()){ Q.kick=1; roadSave(); birdsSay(ROAD_SAY.pipeKick); }
-    else if(st==='dark' && W.era==='1927' && !Q.off){ Q.off=1; roadSave(); birdsSay(ROAD_SAY.pipeOff); } }
+  // the pipe in the winter: a plate over it, and it does not open from this side
+  function pipeOffTick(d){ const Q=ROAD.seen; if(d>110 || birdsBusy() || me().mode!=='ground') return;
+    if(pipeState()==='shut' && !Q.kick && Q.shut && roadFound()){ Q.kick=1; roadSave(); birdsSay(ROAD_SAY.pipeKick); } }
 
   // ---------- THE CRAWL: in he goes; the tunnel of light; the years go by; out the other end ----------
   const GATE={ ph:null, t:0, camK:0 };
@@ -610,66 +608,61 @@
   #acw.now .plate{background:#fdf7ee;} #acw.now .plate i{color:#c8306a;}
   `;
   function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><b></b><small></small>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
-  function gateReset(){ GATE.ph=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
-  // via: 'pipe' (on his own feet, into the mouth on the sand: it comes out in the Junction, g9c_junction; or, while it is the
-  // one way there is, straight in the winter), or 'dump' (a hop over the side: g7b_road)
+  function gateReset(){ GATE.ph=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
+  // via: 'pipe' (on the sand, in 1989), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927) or 'organ' (1929: both g9c_ways).
+  // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)
+  const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', organ:'Into the big pipe... it’s all wind in here' };
   function gateStart(via){
-    const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=via==='dump' ? '1927' : pipeState()==='way' ? 'now' : null; birdsReset(3); acSpeech.stop();
-    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=GATE.to ? roadFound(GATE.to) : true, first=GATE.to && !ROAD.seen['go'+GATE.via];
-    g.querySelector('b').textContent=eraKnown(GATE.from);
-    g.querySelector('small').textContent=via==='dump' ? 'Over the side... it smells, but it opens' : GATE.to ? 'Crawling in... it goes the one way' : 'Crawling in... somewhere under the boards';
-    if(W.au) sfxGate(); if(via==='dump') ROAD.dump=1;
-    if(first){ ROAD.seen['go'+GATE.via]=1; roadSave(); birdsSay(via==='dump' ? ROAD_SAY.dumpIn : ROAD_SAY.pipeIn); return; }
-    if(GATE.to){ say(B, FRESH.pick(PIPE_SAY[known ? GATE.to : 'dark'][B.gull?'g':'v']), 2); return; }
-    say(B, birdOne(B,'crawl'), 1.8);
+    const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
+    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=roadFound(GATE.to), first=!ROAD.seen['go'+GATE.via];
+    g.querySelector('b').textContent=eraKnown(GATE.from); g.querySelector('small').textContent=GATE_SAY[GATE.via];
+    if(W.au) sfxGate(); if(GATE.via==='dump') ROAD.dump=1; if(GATE.via==='organ') sfxOrgan(1);
+    if(first){ ROAD.seen['go'+GATE.via]=1; roadSave(); birdsSay(ROAD_SAY[GATE.via+'In']); return; }
+    say(B, FRESH.pick(PIPE_SAY[known ? GATE.to : 'dark'][B.gull?'g':'v']), 2);
   }
-  // a bird, set down by the pipe (or in it): on the sand, crouched by k, walking or not
-  function crawlSet(B, x, z, hd, k, moving){ const r=B.r, sy=W.portal ? W.portal.y : sandY(x,z);
-    r.x=x; r.z=z; r.head=hd; B.crawl=k; r.y=sy+HOVER_H-1.6*k; r.surfY=sy; B.g=sy; B.gk='sand'; B.mode='ground'; B.v=moving?22:0; B.vy=0;
-    r.air=false; r._flyOwn=false; r.glide=0; r.stoop=0; r.spd=moving?22:0; r.vy=0; r._bank=0; }
+  // a bird, set down s out of the mouth M and u to its side: on its floor, crouched by k, walking or not
+  function crawlSet(B, M, s, u, hd, k, moving){ const r=B.r, sn=Math.sin(M.hd), c=Math.cos(M.hd);
+    r.x=M.x+s*sn+u*c; r.z=M.z+s*c-u*sn; r.head=hd; B.crawl=M.up ? 0 : k; r.y=M.y+HOVER_H-(M.up ? 0 : 1.6*k); r.surfY=M.y; B.g=M.y; B.gk=M.gk; B.mode='ground'; B.v=moving?22:0; B.vy=0;
+    r.air=false; r._flyOwn=false; r.glide=0; r.stoop=0; r.spd=moving?22:0; r.vy=0; r._bank=0; if(B.o) B.o.visible=!(M.hide && s<-M.hide); }
   function gateDrive(dt, B, O){
-    const G=GATE, mz=PORT.z, px=PORT.x, g=gateEl(); G.t+=dt;
+    const G=GATE, g=gateEl(); G.t+=dt;
     if(G.via==='dump' && (G.ph==='in' || G.ph==='settle' || G.ph==='out')) return dumpDrive(dt, B, O, g);
+    const M=G.H;
     if(G.ph==='in'){
-      const r=B.r, hd=wrapA(r.head+clamp(wrapA(Math.PI-r.head),-1,1)*6*dt);
-      crawlSet(B, r.x+(px-r.x)*Math.min(1,5*dt), r.z-24*dt, hd, Math.min(1,(B.crawl||0)+dt*3), true);
-      if(O){ const o0=G.o0, e=Math.min(1,G.t/0.8), ee=e*e*(3-2*e), tz=B.r.z+22, ox=lerp(o0[0],px,ee), oz=lerp(o0[2],tz,ee), sy=W.portal?W.portal.y:16;
-        if(e<1){ crawlSet(O, ox, oz, Math.atan2(px-o0[0], tz-o0[2]), 0, true); O.r.y=lerp(o0[1], sy+HOVER_H, ee)+Math.sin(ee*Math.PI)*18; O.r.air=true; O.r._flyOwn=true; O.r.flyLaunch='flap'; if(!(O.flapT>0)){ flap(O,0.8); O.flapT=0.22; } O.flapT-=dt; }
-        else crawlSet(O, px, Math.min(O.r.z, tz), Math.PI, Math.min(1,(O.crawl||0)+dt*3), true); }
+      const r=B.r, inn=M.hd+Math.PI, hd=wrapA(r.head+clamp(wrapA(inn-r.head),-1,1)*6*dt), l=holeLocal(M, r.x, r.z), s=l[0]-24*dt, u=l[1]*(1-Math.min(1,5*dt));
+      crawlSet(B, M, s, u, hd, Math.min(1,(B.crawl||0)+dt*3), true);
+      if(O){ const o0=G.o0, e=Math.min(1,G.t/0.8), ee=e*e*(3-2*e), q=holeLocal(M, o0[0], o0[2]), qs=q[0], qu=q[1], ts=s+22;
+        if(e<1){ crawlSet(O, M, lerp(qs,ts,ee), lerp(qu,0,ee), Math.atan2(M.x-o0[0], M.z-o0[2]), 0, true); O.r.y=lerp(o0[1], M.y+HOVER_H, ee)+Math.sin(ee*Math.PI)*18; O.r.air=true; O.r._flyOwn=true; O.r.flyLaunch='flap'; if(!(O.flapT>0)){ flap(O,0.8); O.flapT=0.22; } O.flapT-=dt; }
+        else crawlSet(O, M, Math.min(holeLocal(M, O.r.x, O.r.z)[0], ts), 0, inn, Math.min(1,(O.crawl||0)+dt*3), true); }
       if(G.t>0.75 && !G.dim){ G.dim=true; g.classList.add('on'); }
-      if(G.t>1.5){ if(G.to){ G.ph='count'; G.t=0; return; } G.ph=null; G.t=0; for(const Q of W.birds) Q.crawl=0; junctionEnter(); g.classList.remove('on'); return true; }
+      if(G.t>1.5){ G.ph='count'; G.t=0; }
     }
-    else if(G.ph==='jin'){ junctionCrawl(dt, B, O); }
     else if(G.ph==='count'){
       const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to), known=roadFound(G.to), say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (a year they have not been to is not told: the numbers run, and are lost)
       g.querySelector('b').textContent=!known && k>0.45 ? '? ? ?' : String(Math.round(lerp(y0,y1,k)));
       if(say_) g.querySelector('small').textContent=say_[1];
-      if(G.t>1.75 && !(BT.play && G.t<7)){ if(IN.room) junctionLeave(); travel(G.to); G.ph='settle'; G.n=0; return true; }
+      if(G.t>1.75 && !(BT.play && G.t<7)){ travel(G.to); G.ph='settle'; G.n=0; return true; }
     }
-    else if(G.ph==='settle'){ G.n++; crawlSet(B, px, mz-24, 0, 1, false); if(O) crawlSet(O, px, mz-46, 0, 1, false);
-      if(G.n>=3){ G.ph='out'; G.t=0; g.classList.remove('on'); } }
+    else if(G.ph==='settle'){ G.n++; gateIn(M, B, O); if(G.n>=3){ G.ph='out'; G.t=0; g.classList.remove('on'); if(G.via!=='pipe' && W.au) (G.via==='organ' ? sfxOrgan(0.8) : sfxBin(0.6)); } }
     else if(G.ph==='out'){
-      const lz=mz-24+Math.min(G.t,2.1)*28, oz=mz-46+Math.min(Math.max(0,G.t-0.25)*30,72), side=z=>sm(mz+8,mz+28,z)*24;
-      crawlSet(B, px-side(lz), lz, Math.PI*sm(2.1,2.7,G.t), 1-sm(mz,mz+12,lz), G.t<2.1); if(O) crawlSet(O, px+side(oz)*0.8, oz, Math.PI*sm(2.4,2.95,G.t), 1-sm(mz,mz+12,oz), G.t<2.65);
-      if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; birdPlace(Q, Q.r.x, Q.r.z, Math.PI); }
-        if(roadArrive()) return;
-        if(Y89()){ toast('Atlantic City, 1989','Home. The casino boom. The Sultana Palace opens this summer, and everybody wants a piece of the Boardwalk.'); setTimeout(()=>{ if(W.on && Y89() && me()) say(me(), birdOne(me(),'in89'), 3); }, 2400); }
-        else if(NOW()){ toast(...eraToast('now')); setTimeout(()=>{ if(W.on && TODAY() && me()) say(me(), birdOne(me(),'inNow'), 3.4); }, 2400); }
-        else if(Y29()){ toast('Atlantic City, 1929','Late October. The stock market has crashed, and the summer crowds are long gone. Coats on the boards, and a newsboy on every corner.');
-          setTimeout(()=>{ if(W.on && Y29() && me()) say(me(), birdOne(me(),'in29'), 3); }, 2600); }
-        else { toast('Atlantic City, 1927','Everybody is dressed for church, a hot dog is a nickel, and people are happy.'); setTimeout(()=>{ if(W.on && !NOW() && !Y29() && me()) say(me(), birdOne(me(),'in27'), 3.4); }, 2600); }
+      const lz=M.s0[0]+Math.min(G.t,2.1)*28, oz=M.s0[1]+Math.min(Math.max(0,G.t-0.25)*30,72), side=s=>sm(8,28,s)*24, u0=M.u0||[0,0], out=Math.PI+M.hd;
+      crawlSet(B, M, lz, u0[0]*(1-sm(-4,10,lz))-side(lz), M.hd+Math.PI*sm(2.1,2.7,G.t), 1-sm(0,12,lz), G.t<2.1); if(O) crawlSet(O, M, oz, u0[1]*(1-sm(-4,10,oz))+side(oz)*0.8, M.hd+Math.PI*sm(2.4,2.95,G.t), 1-sm(0,12,oz), G.t<2.65);
+      if(G.t>3.0){ G.ph=null; GATE.coolT=W.t+5; for(const Q of W.birds){ Q.crawl=0; if(Q.o) Q.o.visible=true; birdPlace(Q, Q.r.x, Q.r.z, out); }
+        const told=wayArrived(G.via); if(roadArrive()) return; toast(...eraToast());
+        const k=Y89() ? 'in89' : TODAY() ? 'inNow' : Y29() ? 'in29' : 'in27'; if(!told) setTimeout(()=>{ if(W.on && me() && !birdsBusy()) say(me(), birdOne(me(),k), 3.2); }, 2500);
         timeArrive(); haulArrive(); if(W.au) sfxChime(); }
     }
     return false;
   }
+  function gateIn(M, B, O){ crawlSet(B, M, M.s0[0], M.u0 ? M.u0[0] : 0, M.hd, 1, false); if(O) crawlSet(O, M, M.s0[1], M.u0 ? M.u0[1] : 0, M.hd, 1, false); }
   // the camera, while he crawls: down on the sand, looking at the mouth of the pipe
   const _gp=new T.Vector3(), _gl=new T.Vector3(), _gs=new T.Vector3(), _gt=new T.Vector3();
   function gateCam(dt){
     const G=GATE; const want=(G.ph==='in' || G.ph==='count' || G.ph==='settle' || (G.ph==='out' && G.t<2.2)) ? 1 : 0;
     G.camK+=(want-G.camK)*Math.min(1,(want>G.camK?3.2:1.4)*dt); if(G.ph==='settle' || (G.ph==='out' && G.t<0.1)) G.camK=1;
-    const k=G.camK; if(k<0.002){ if(!G.ph) G.via=null; return; } const kk=k*k*(3-2*k), y=W.portal?W.portal.y:16;
+    const k=G.camK; if(k<0.002){ if(!G.ph) G.via=null; return; } const kk=k*k*(3-2*k);
     if(G.via==='dump' && DUMP.at){ const D=DUMP.at; _gs.set(D[0]+DUMP.cam[0], D[1]+DUMP.cam[1], D[2]+DUMP.cam[2]); _gt.set(D[0], D[1]+14, D[2]); }
-    else { _gs.set(PORT.x+62, y+50, PORT.z+128); _gt.set(PORT.x, y+10, PORT.z-6); }
+    else if(G.H){ const M=G.H, sn=Math.sin(M.hd), c=Math.cos(M.hd), [cu,cy,cs]=M.cam; _gs.set(M.x+cs*sn+cu*c, M.y+cy, M.z+cs*c-cu*sn); _gt.set(M.x-6*sn, M.y+10, M.z-6*c); }
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);
   }
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
@@ -685,9 +678,9 @@
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
   function travel(to){
     eraBuild(to);
-    const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { crawlSet(B, PORT.x, PORT.z-24, 0, 1, false); if(O) crawlSet(O, PORT.x, PORT.z-46, 0, 1, false); if(W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
+    const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { GATE.H=holeOf(GATE.via, true); gateIn(GATE.H, B, O); if(GATE.via==='pipe' && W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
     if(W.portal) W.portal.hintT=W.t+9;
-    W.sights.portal=W.sights.nportal=W.sights.yportal=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
+    for(const id of {pipe:['yportal','nportal'], dump:['nray'], trunk:['trunk'], organ:['organ','ybooth']}[GATE.via]||[]) W.sights[id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
     hudSights();
   }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time

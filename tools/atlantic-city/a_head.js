@@ -36,7 +36,7 @@ const ACW=(function(){
     hour:16.5, night:0, dayK:1, cam:{ yaw:0, pitch:0.18, dist:120, dyaw:0, dpitch:0, drag:null, dragT:-9, mode:0, zoom:1, lx:0, ly:0, lz:0, init:false },
     sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1989' };   // (they are from 1989: the other years are down the road, g_road)
   // which Atlantic City: '1927', '1929' (the crash: g4c_29), '1989' (the casino boom: g4b_89) or 'now' (a hundred years
-  // on); the drainpipe under the boards leads to the Junction, a chamber with a tunnel to each (g9c_junction). NOW() is any
+  // on). One way leads out of each, from a place of its own, and they go round in a ring (g9c_ways). NOW() is any
   // modern year: 1989 is built as today is, with its own differences (Y89); what is only today's asks TODAY(). 1929 is the
   // old town two years on, built as 1927 is, with its own differences where Y29() asks
   const NOW=()=>W.era==='1989' || W.era==='now', Y89=()=>W.era==='1989', TODAY=()=>W.era==='now', Y29=()=>W.era==='1929';

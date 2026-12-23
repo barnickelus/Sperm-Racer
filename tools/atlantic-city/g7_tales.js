@@ -21,7 +21,7 @@
 
   // what the two of them could know or be thinking of just now (g_birds.js picks what they say from it)
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
-    return { now, y89:Y89(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t, told:!!ROAD.told, ray:!!ROAD.ray, jn:!!ROAD.jn, fN:!!ROAD.found.now, f27:!!ROAD.found['1927'], f29:!!ROAD.found['1929'], pals:Math.max(ROAD.seen.n|0, W.era==='1927' ? roadPals().length : 0), warm:!OFFS(),
+    return { now, y89:Y89(), y29:Y29(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t, told:!!ROAD.told, ray:!!ROAD.ray, trunk:!!ROAD.trunk, organ:!!ROAD.organ, fN:!!ROAD.found.now, f27:!!ROAD.found['1927'], f29:!!ROAD.found['1929'], pals:Math.max(ROAD.seen.n|0, W.era==='1927' ? roadPals().length : 0), warm:!OFFS(),
       purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
@@ -32,8 +32,8 @@
       if(!S.open) L.push('They say the clerk at the Penny Savings talks to the gulls like they’re customers.', 'Old Finch at the savings window? Chats with pigeons. Harmless.');
       else if(!S.note) L.push('Poor Mr. Finch. Sweet on the taffy girl and too shy to say boo.');
       else if(S.match) L.push('Did you hear? Mr. Finch is walking out with Miss Wren!');
-      if(ROAD.pipe27==='lit' && !ROAD.jn) L.push('There’s a light under the boards by the Penny Savings. My boy swears it hums.');
-      else if(!ROAD.jn) L.push('Talk to people, that’s my advice. This town opens up once it knows you.');
+      if(ROAD.trunk && !roadFound('1929')) L.push('There’s a knocking up on the Pelican’s roof. My boy swears it’s a trunk.');
+      else if(!ROAD.trunk) L.push('Talk to people, that’s my advice. This town opens up once it knows you.');
       L.push('Lots on the boards for two dollars and no takers. Who wants sand?', 'My broker says buy on margin. Can’t lose!', 'Radio stock doubled again! Everybody’s getting rich.',
         'The Bronx club is unbeatable this year. Four straight, you watch.', 'Going to Chicago for the big fight in September?', 'The old champ will take it back. Mark my words.',
         'Dry? This town’s never been dry a day in its life.', 'The rum boats come in past the Inlet. Everybody knows.', 'Don’t look up at the Pelican’s roof. The birds up there run this town.');
@@ -118,7 +118,7 @@
     if(S.macUp) L.push([['mac','I’m going to do it, birds. A kitchen. Soup for anybody who’s hungry.'],['mac','McNulty’s Kitchen. Got a stove promised and everything.']]);
     if(!S.open) L.push([['mac','The clerk at the Penny Savings, Finch. He talks to you birds. I’ve seen it.'],['mac','Never laughed at him, me. A man talks to who listens.']]);
     else if(!S.note) L.push([['mac','Finch is soft on the taffy girl. Any fool can see it but the taffy girl.']]);
-    if(ROAD.pipe27==='lit' && !ROAD.jn) L.push([['mac','There’s a light under the boards, near the pipe there. Hums at night.'],['mac','I don’t go near it. I’ve seen enough lights.']]);
+    if(ROAD.trunk && !roadFound('1929')) L.push([['mac','There’s a knocking up on the Pelican’s roof. All night long.'],['mac','I don’t go near it. I’ve been knocked enough.']]);
     if(Y29()){ L.push(...macWords29(S)); return L; }
     L.push([['mac','You know what a man with sense would do? Buy a lot on these boards. Two dollars!'],['mac','Sand is sand, they say. Not forever, it ain’t.']],
       [['mac','Everybody’s buying stock on margin. Like the trenches: everybody’s sure, right up till the whistle.']],
