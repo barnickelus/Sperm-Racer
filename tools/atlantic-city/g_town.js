@@ -188,7 +188,7 @@
     const pa=newsPick(a, b), pb=!pa && newsPick(b, a);
     if(pa){ const I=pa.I, ka=pa.k, kb=b.kn && b.kn[I.id], fresh=W.t-I.t0<260;
       if(!kb){ if(Math.random()<(fresh ? 0.6 : 0.2)){ const s1=newsText(a, I, ka, G.said); if(!s1) return null; beat(a, s1, b);
-          let st=null; if(I.crash && mh(b,47)<0.24 && Math.random()<0.6){ const s2=townPickLine(b, TOWN_L.hit29, G.said); if(s2) beat(b, s2, a, 'fret'); } else st=answer(b, a);
+          let st=null; if(I.crash && mh(b,47)<0.24 && Math.random()<0.6){ const s2=townPickLine(b, N.era==='87' ? TOWN_L.hit87 : TOWN_L.hit29, G.said); if(s2) beat(b, s2, a, 'fret'); } else st=answer(b, a);
           newsGive(b, I, Math.max(0.12, ka.s-0.02-(st==='skeptic' ? 0.2 : 0)), a, ka.hop+1); } }
       else if(kb.s>ka.s+0.22 && newsTier(kb.s)<newsTier(ka.s)){ if(Math.random()<0.55){ const s1=newsText(a, I, ka, G.said); if(!s1) return null; beat(a, s1, b);
           const src=newsSrc(I, kb), s2=townPickLine(b, TOWN_L.fix, G.said, I, src), s3=newsText(b, I, kb, G.said, 0); if(s2) beat(b, s2, a, 'scold'); if(s3) beat(b, s3, a);

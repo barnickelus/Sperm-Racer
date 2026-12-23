@@ -14,7 +14,7 @@
   const LINES_87={
     tony:['Look at the gull! He wants your fries!','Get the camera, hon, the seagull’s posing!','Is that gull wearing sunglasses? Totally rad.','Don’t feed it, Kevin!','That gull’s got more gold chains than my brother.','He’s eyeing your pizza, babe.','Somebody get the camcorder!','He took my funnel cake!'],
     vinny:['A crow in a scarf? This town, I swear.','He’s looking at my bucket of quarters!','Crows remember faces, you know.','Mind your earrings, he likes shiny stuff.','Hey, crow! Say cheese!','Most stylish crow I ever saw.','Is that crow giving me the eye?'],
-    bw:['Where’d we park the bus?','I’m down to my last roll of quarters.','Meet you at the buffet at six.','The Sultana opens this summer! Domes and everything!','Did you set the VCR?','Free roll of quarters with the bus ticket!','I won forty dollars on the slots!','My feet are killing me.','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on suntan oil?','Fries! Get your fries!','Hold my wine cooler.','Who’s got the boom box?','They’re paying millions for a lot on the boards now. Millions!','My uncle could have bought on the boards for nothing.'],
+    bw:['Where’d we park the bus?','I’m down to my last roll of quarters.','Meet you at the buffet at six.','The Sultana’s open! Domes and everything!','Did you set the VCR?','Free roll of quarters with the bus ticket!','I won forty dollars on the slots!','My feet are killing me.','Taffy for Grandma, don’t forget.','Two-for-one T-shirts!','Did you put on suntan oil?','Fries! Get your fries!','Hold my wine cooler.','Who’s got the boom box?','They’re paying millions for a lot on the boards now. Millions!','My uncle could have bought on the boards for nothing.'],
     rail:['Look, dolphins!','Smell that sea air!','See the ship on the pier? It’s a mall!','The ocean’s so loud.'],
     beach:['Who has the suntan oil?','Keep the gulls off the cooler!','Turn up the radio!','I buried the car keys. Again.','Is the water cold?','Frisbee! Heads up!'],
     surf:['It’s freezing!','Wave!','Boogie board race!','Whoa!','Here comes a big one!'],
@@ -32,7 +32,7 @@
   const SIGHTS_87=[
     {id:'yportal', name:'The Pipe Under the Boards', test:()=>false, note:'Under the boardwalk, a light in an old pipe. The bread lady says it hums. It hums.'},
     {id:'ybooth', name:'The Cash Storm', at:()=>W.booth, r:170, note:'A glass booth with a gale in it, outside the Marigold. Thirty seconds, grab what you can. It’s coupons.'},
-    {id:'ysultana', name:'The Sultana Palace Opens', at:hotelAt('sultana',160), r:460, note:'Onion domes and minarets, the biggest casino on the boards. It opens this summer, and the whole town wants a ticket.'},
+    {id:'ysultana', name:'The Sultana Palace Opens', at:hotelAt('sultana',160), r:460, note:'Onion domes and minarets, the biggest casino on the boards. It has only just opened, and the whole town wants a ticket.'},
     {id:'ysearch', name:'Searchlights over the Domes', test:B=>W.night>0.6 && W.searchAt && Math.hypot(W.searchAt[0]-B.r.x, W.searchAt[2]-B.r.z)<1100 && B.r.y>260, note:'Two great beams sweep the sky over the Sultana every night of the opening.'},
     {id:'ygull', name:'The Golden Gull Casino', at:hotelAt('gull',150), r:420, note:'Tony’s hotel is a casino now: twenty-odd floors of gold mirror glass.'},
     {id:'ymarigold', name:'The Marigold Casino', at:hotelAt('marigold',100), r:440, note:'Bronze glass and a marquee of bulbs where the twin domes stood. Two little domes kept, for old times’ sake.'},
@@ -114,7 +114,7 @@
     towerNow(-1900, {id:'vic', name:'HERON MOTEL', w:320, pod:1, stone:0xf0e0c8, led:0x30e8e0, sign:{fg:'#30e8e0'}, towers:[{w:240,d:200,n:3,glass:0xf0e0c8,win:1}]});
     towerNow(-900, {id:'gull', name:'GOLDEN GULL', w:460, pod:3, glass:0xc89a40, led:0xffd040, frame:0xf0e0b0, sign:{bg:'#203a6b', fg:'#f0c050', font:'Monoton'}, topSign:true,
       towers:[{dx:-90,w:260,d:240,n:24},{dx:140,w:170,d:200,n:30,glass:0xf2c6c8,led:0xffb8d0,crown:'box'}]});   // (and its new tower of this year in pale pink glass, the tallest on the boards for a year: ARC-044)
-    // the Sultana Palace, opening this summer: domes on its two towers, the great dome between, minarets at the corners
+    // the Sultana Palace, newly opened: domes on its two towers, the great dome between, minarets at the corners
     const su=towerNow(300, {id:'sultana', name:'SULTANA PALACE', w:660, pod:4, stone:0xf2ece0, glass:0x6a5aa8, led:0xff5ab4, frame:0xf2ece0, sign:{fg:'#f0c050', font:'Monoton'},
       towers:[{dx:-190,w:180,d:180,n:28,crown:'onion'},{dx:190,w:180,d:180,n:28,crown:'onion'}],
       extra:(L,x,zc,pod)=>{ P_.cyl(L,x,pod,zc,104,56,0xf2ece0,0,24); P_.onion(L,x,pod+56,zc,104,260,0xe6a83a); P_.spire(L,x,pod+312,zc,8,60,0x2f9a92);

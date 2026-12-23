@@ -44,7 +44,7 @@
     {id:'f_tour',  after:'s_tour',  y:'87 nw', L:[['v','How’d the tour go?'],['t','I showed ’em a parkin’ lot and I started CRYIN’.'],['v','They tip?'],['t','They cried TOO.']]},
     {id:'f_worst', after:'s_jar',   y:'87 nw', L:[['t','Name ONE idea of mine that didn’t work!'],['v','You want ’em by the alphabet, or by the damage?']]},
     // 2027: what came true without him, and what is left
-    {id:'t_water', after:'s_water', y:'nw', L:[['t','Vin! That guy’s drinkin’ water! Out of a BOTTLE!'],['v','Don’t.'],['t','I SAID water! I said it in EIGHTY-NINE!'],['v','Three dollars. He gave ’em three dollars for it.']]},
+    {id:'t_water', after:'s_water', y:'nw', L:[['t','Vin! That guy’s drinkin’ water! Out of a BOTTLE!'],['v','Don’t.'],['t','I SAID water! I said it in EIGHTY-SEVEN!'],['v','Three dollars. He gave ’em three dollars for it.']]},
     {id:'t_phone', after:'s_phone', y:'nw', see:'ph', L:[['t','Look at ’em ALL! That’s my PHONE! I SAID no wire!'],['v','You did say it.'],['t','What’d YOU say?'],['v','I said leave a message. That one came true too.']]},
     {id:'t_self',  after:'s_self',  y:'nw', L:[['t','They’re all takin’ pictures of THEMSELVES, Vin!'],['v','I said one customer. I was off by a few billion.']]},
     {id:'t_couch', after:'s_couch', y:'nw', L:[['v','People rent their couch to strangers now. It’s a whole business.'],['t','They say who THOUGHT of it?'],['v','They did not.'],['t','Get me a LAWYER!']]},

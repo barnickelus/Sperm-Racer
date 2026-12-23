@@ -2,7 +2,7 @@
 
 > **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
 
-150 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
+172 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 
 ## 1927, summer (42)
@@ -546,7 +546,7 @@ Pageant officials were still defending the tournament against critics who saw it
 - Note: OCR of the full sentence is garbled ('beau ty* Bhow'); the quoted fragment is clean. The sentence goes on to separate the 'ordinary beauty show' from 'the great American Beauty Tournament'.
 
 
-## 1929, late October (56)
+## 1929, September to November (56)
 
 
 **TOP-068** · audio/radio-log-28-oct-1929 · fact · medium confidence · quote confirmed
@@ -1271,6 +1271,278 @@ Variety's front-page headline of 30 October 1929 over its story on Black Tuesday
 - Years: 1929 · Period: 30 October 1929 · Place: us · Basis: stated
 - To build with: Crash-week newsstand and barroom wording for 30 October 1929: show-business slang for a flop ('lay an egg') applied to Wall Street; fits a Boardwalk theatre and amusement crowd. (talk, story, signs)
 - Data: `{"word": "lay an egg", "meaning": "to fail badly (show-business idiom)", "first_recorded": "headline use 1929-10-30 (Variety); idiom older, no first date on the page"}`
+
+
+## 1932, summer (12)
+
+
+**TOP-170** · economy/1932/the-bottom · event · medium confidence · quote confirmed
+
+The industrial average closed at its lowest of the Depression on 8 July 1932, at 41.22.
+
+> "bottoming out at 41.22"
+> 1932, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/1932>
+
+- Years: 1932 · Period: 8 July 1932 · Place: us · Basis: stated
+- To build with: The bottom of the market in 1932. Nobody then could know that it was the bottom. (talk)
+- Data: `{"close": 41.22, "date": "1932-07-08"}`
+
+
+**TOP-163** · film/1932/grand-hotel · fact · medium confidence · quote confirmed
+
+'Grand Hotel', with Greta Garbo, was one of the talked-of pictures of 1932.
+
+> "Grand Hotel is a 1932 American drama film directed by Edmund Goulding"
+> Grand Hotel (1932 film), Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Grand_Hotel_(1932_film)>
+
+- Years: 1932 · Period: released 1932 · Place: us · Basis: stated
+- To build with: Named only: it is later than 1930, so nothing of it is quoted. (talk)
+- Data: `{"work": "Grand Hotel"}`
+
+
+**TOP-164** · film/1932/tarzan · fact · medium confidence · quote confirmed
+
+'Tarzan the Ape Man', with the Olympic swimmer Johnny Weissmuller, was released in the spring of 1932.
+
+> "Tarzan the Ape Man is a 1932 pre-Code American action adventure film"
+> Tarzan the Ape Man (1932 film), Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Tarzan_the_Ape_Man_(1932_film)>
+
+- Years: 1932 · Period: released spring 1932 · Place: us · Basis: stated
+- To build with: Boys yelling on the beach in 1932. Named only. (talk)
+- Data: `{"work": "Tarzan the Ape Man"}`
+
+
+**TOP-161** · flying/1932/earhart-atlantic · event · medium confidence · quote confirmed
+
+Amelia Earhart left Harbour Grace, Newfoundland, on 20 May 1932 and became the first woman to fly alone and without a stop across the Atlantic.
+
+> "On May 20, 1932, 34-year-old Earhart set off from Harbour Grace, Newfoundland"
+> Amelia Earhart, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Amelia_Earhart>
+
+- Years: 1932 · Period: 20 to 21 May 1932 · Place: us · Basis: stated
+- To build with: Still talked of in July 1932. (talk)
+- Data: `{"date": "1932-05-20"}`
+
+
+**TOP-171** · music/1932/sousa-gone · event · medium confidence · quote confirmed
+
+The bandmaster John Philip Sousa, whose band had played on the pier for years, died on 6 March 1932.
+
+> "On March 6, 1932, he died of heart failure at age 77"
+> John Philip Sousa, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/John_Philip_Sousa>
+
+- Years: 1932 · Period: died 6 March 1932 · Place: us · Basis: stated
+- To build with: The first summer without him on the pier. (talk)
+- Data: `{"died": "1932-03-06"}`
+- See also: TOP-129, TRN-080
+
+
+**TOP-162** · people/1932/bonus-marchers · event · medium confidence · quote confirmed
+
+In the summer of 1932 some 43,000 people, 17,000 of them veterans of the World War, camped in Washington to ask for their war bonus early; on 28 July they were driven out.
+
+> "was a group of 43,000 demonstrators (17,000 veterans of U.S. involvement in World War I, their families, and affiliated groups) that gathered in Washington, D.C. in mid-1932"
+> Bonus Army, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Bonus_Army>
+
+- Years: 1932 · Period: summer 1932; cleared 28 July · Place: us · Basis: stated
+- To build with: Told with respect: men on the boards who are on their way there or back. (talk)
+- Data: `{"people": 43000, "veterans": 17000, "cleared": "1932-07-28"}`
+
+
+**TOP-168** · prices/1932/three-cent-stamp · number · medium confidence · quote confirmed
+
+Letter postage went up from two cents to three on 6 July 1932.
+
+> "from $0.02 to $0.03 on July 6, 1932"
+> History of United States postage rates, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/History_of_United_States_postage_rates>
+
+- Years: 1932 · Period: from 6 July 1932 · Place: us · Basis: stated
+- To build with: The one price that went up in 1932. (talk)
+- Data: `{"from_cents": 2, "to_cents": 3, "date": "1932-07-06"}`
+
+
+**TOP-169** · radio/1932/comedy-tuesday · fact · medium confidence · quote confirmed
+
+Ed Wynn was the comedian the country listened to on Tuesday nights in the early 1930s.
+
+> "heard in North America on Tuesday nights"
+> Ed Wynn, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Ed_Wynn>
+
+- Years: 1932 · Period: early 1930s · Place: us · Basis: stated
+- To build with: Radio talk for 1932: the comedian is named, his sponsor is not. (talk)
+
+
+**TOP-167** · sky/1932/eclipse · event · medium confidence · quote confirmed
+
+A total eclipse of the sun crossed Quebec and northern New England on 31 August 1932; at Atlantic City it was a large partial eclipse.
+
+> "A total solar eclipse occurred at the Moon"
+> Solar eclipse of August 31, 1932, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Solar_eclipse_of_August_31,_1932>
+
+- Years: 1932 · Period: 31 August 1932 · Place: us · Basis: stated
+- To build with: The last day of the visit in 1932: smoked glass on the boards. (talk)
+- Data: `{"date": "1932-08-31"}`
+- Note: That it was large but partial at Atlantic City is inferred from the path; the exact share was not looked up.
+
+
+**TOP-165** · sport/1932/foxx-home-runs · event · medium confidence · quote confirmed
+
+Jimmie Foxx of the Philadelphia Athletics hit 58 home runs in 1932, close to the record of 60 set in 1927.
+
+> "His 58 home runs hit in 1932"
+> Jimmie Foxx, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Jimmie_Foxx>
+
+- Years: 1932 · Period: season of 1932 · Place: us · Basis: stated
+- To build with: Shore talk all summer: will he catch the Babe. In July and August the end is not known. (talk)
+- Data: `{"home_runs": 58}`
+
+
+**TOP-166** · sport/1932/gehrig-four · event · medium confidence · quote confirmed
+
+Lou Gehrig hit four home runs in one game on 3 June 1932, against the Athletics in Philadelphia.
+
+> "Hit four home runs in one game on June 3, 1932"
+> Lou Gehrig, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Lou_Gehrig>
+
+- Years: 1932 · Period: 3 June 1932 · Place: us · Basis: stated
+- To build with: Still sore in Philadelphia. (talk)
+- Data: `{"date": "1932-06-03", "home_runs": 4}`
+
+
+**TOP-160** · sport/1932/olympics · event · medium confidence · quote confirmed
+
+The Summer Olympics were held in Los Angeles from 30 July to 14 August 1932, in the Depression, with fewer nations than in 1928; Babe Didrikson won two gold medals.
+
+> "were an international multi-sport event held from July 30 to August 14, 1932, in Los Angeles, California, United States"
+> 1932 Summer Olympics, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/1932_Summer_Olympics>
+
+- Years: 1932 · Period: 30 July to 14 August 1932 · Place: us · Basis: stated
+- To build with: Talk of the first half of August 1932. (talk)
+- Data: `{"from": "1932-07-30", "to": "1932-08-14"}`
+
+
+## 1987, late August to October (10)
+
+
+**TOP-157** · beach/1987/syringe-tide · event · medium confidence · quote confirmed
+
+In 1987 and 1988 medical waste, including syringes, and raw garbage washed up on the beaches of the Jersey Shore and beaches were closed.
+
+> "significant amounts of medical waste, including hypodermic syringes, and raw garbage washed up onto beaches on the Jersey Shore"
+> Syringe tide, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Syringe_tide>
+
+- Years: 1987 · Period: summers of 1987 and 1988 · Place: south-jersey · Basis: stated
+- To build with: In late August 1987 people look before they go in. Keep it to talk; no needles are drawn on the beach. (talk)
+- See also: TOP-050, TOP-051
+
+
+**TOP-172** · economy/1987/the-top · event · medium confidence · quote confirmed
+
+The industrial average rose from 776 in August 1982 to its peak of 2,722 on 25 August 1987, the all-time high until after the October crash.
+
+> "The Dow Jones Industrial Average (DJIA) rose from 776 in August 1982 to a peak of 2,722 in August 1987."
+> Black Monday (1987), Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Black_Monday_(1987)>
+
+- Years: 1987 · Period: 25 August 1987 · Place: us · Basis: stated
+- To build with: The day the game opens at home: the top of the market, five years up. (talk)
+- Data: `{"close": {"1987-08-25": 2722.42}, "from": {"1982-08": 776}}`
+
+
+**TOP-158** · economy/1987/the-week-before · event · medium confidence · quote confirmed
+
+In 1987 the industrial average fell 95.46 points on Wednesday 14 October, 57.61 on Thursday, 108.35 on Friday 16 October and 508 points (22.6 per cent) on Monday 19 October, the largest one-day percentage fall in its history.
+
+> "On that Monday, the DJIA fell 508 points (22.6 percent)"
+> Black Monday (1987), Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Black_Monday_(1987)>
+
+- Years: 1987 · Period: 14 to 19 October 1987 · Place: us · Basis: stated
+- To build with: The news of the last week at home: three bad days, a weekend, and the Monday. (talk)
+- Data: `{"falls": {"1987-10-14": 95.46, "1987-10-15": 57.61, "1987-10-16": 108.35, "1987-10-19": 508}}`
+
+
+**TOP-152** · film/1987/dirty-dancing · event · medium confidence · quote confirmed
+
+The film 'Dirty Dancing' was released in the United States on 21 August 1987 and took $64 million in the US and Canada.
+
+> "was released on August 21 in the United States"
+> Dirty Dancing, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Dirty_Dancing>
+
+- Years: 1987 · Period: released 21 August 1987 · Place: us · Basis: stated
+- To build with: People in late August and September 1987 have just seen it, or mean to: the title only. (talk)
+- Data: `{"released": "1987-08-21"}`
+
+
+**TOP-159** · music/1987/bad-album · event · medium confidence · quote confirmed
+
+Michael Jackson's album 'Bad' came out on 31 August 1987, two years in the making.
+
+> "It was released on August 31, 1987"
+> Bad (album), Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Bad_(album)>
+
+- Years: 1987 · Period: 31 August 1987 · Place: us · Basis: stated
+- To build with: The record every boom box has from September 1987: named, never quoted. (talk)
+- Data: `{"released": "1987-08-31"}`
+
+
+**TOP-151** · music/billboard-number-ones-autumn-1987 · fact · medium confidence · quote confirmed
+
+The Billboard Hot 100 number ones from late August 1987 were Los Lobos' 'La Bamba' (29 August to 12 September), 'I Just Can't Stop Loving You' (19 September), Whitney Houston's 'Didn't We Almost Have It All' (26 September and 3 October), Whitesnake's 'Here I Go Again' (10 October), Lisa Lisa and Cult Jam's 'Lost in Emotion' (17 October) and 'Bad' (24 October).
+
+> "636 August 29 "La Bamba" Los Lobos"
+> List of Billboard Hot 100 number ones of 1987, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_1987>
+
+- Years: 1987 · Period: 29 August to 24 October 1987 · Place: us · Basis: stated
+- To build with: What the radios play and people name in autumn 1987: titles only, nothing quoted. (talk)
+- Data: `{"number_ones": [["1987-08-29", "La Bamba"], ["1987-09-19", "I Just Can't Stop Loving You"], ["1987-09-26", "Didn't We Almost Have It All"], ["1987-10-10", "Here I Go Again"], ["1987-10-17", "Lost in Emotion"], ["1987-10-24", "Bad"]]}`
+
+
+**TOP-155** · sport/1987/football-strike · event · medium confidence · quote confirmed
+
+Pro football's players went on strike after the second week of the 1987 season, for 24 days: one week of games was cancelled and three weeks were played with replacement players.
+
+> "A 24-day players' strike was called after week 2."
+> 1987 NFL season, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/1987_NFL_season>
+
+- Years: 1987 · Period: 22 September to mid-October 1987 · Place: us · Basis: stated
+- To build with: Autumn 1987 talk: substitutes in the helmets, and betting on them. (talk)
+- Data: `{"days": 24}`
+
+
+**TOP-154** · sport/1987/tyson-biggs · event · medium confidence · quote confirmed
+
+Mike Tyson defended his title against Tyrell Biggs in Convention Hall, Atlantic City, on 16 October 1987 and stopped him in the seventh round.
+
+> "TKO 7 (15), 2:59 Oct 16, 1987 Convention Hall, Atlantic City, New Jersey, U.S."
+> Tyrell Biggs, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Tyrell_Biggs>
+
+- Years: 1987 · Period: 16 October 1987 · Place: atlantic-city · Basis: stated
+- To build with: The town full for the fight three days before the market crash. (talk)
+- Data: `{"date": "1987-10-16", "round": 7}`
+
+
+**TOP-156** · sport/1987/world-series-indoors · event · medium confidence · quote confirmed
+
+The 1987 World Series, Minnesota against St. Louis, opened on 17 October under the roof of the Metrodome: the first World Series games played indoors.
+
+> "It was the first World Series to feature games played indoors"
+> 1987 World Series, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/1987_World_Series>
+
+- Years: 1987 · Period: 17 to 25 October 1987 · Place: us · Basis: stated
+- To build with: Weekend talk before the crash: baseball under a roof. (talk)
+- Data: `{"opened": "1987-10-17"}`
+
+
+**TOP-153** · town/1987/pageant · event · medium confidence · quote confirmed
+
+The Miss America 1988 pageant was held in Convention Hall, Atlantic City, on Saturday 19 September 1987, and Miss Michigan won it.
+
+> "Miss America 1988, the 61st Miss America pageant, was held at the Boardwalk Hall in Atlantic"
+> Miss America 1988, Wikipedia, accessed 2026-12-23 (reference) <https://en.wikipedia.org/wiki/Miss_America_1988>
+
+- Years: 1987 · Period: 19 September 1987 · Place: atlantic-city · Basis: stated
+- To build with: The week of the pageant in 1987: sashes, hairspray, families of contestants in the hotels. (talk)
+- Data: `{"date": "1987-09-19"}`
+- See also: FUN-010
 
 
 ## 1989, summer (46)
