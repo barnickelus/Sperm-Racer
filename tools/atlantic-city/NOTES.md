@@ -26,6 +26,11 @@ Done
   showed square shoulders, like a coat on a hanger, which pictures from a bird's height had hidden: the cap of the shoulder is now one round curve
   with a row more of points (`e3_body.js`: `dH`, `run`). And the view with a bird on the ground, which looked down from over the hats through a wide
   lens, is now level with people's middles, further back, through a longer lens; it rises a little on the run (`f_birds.js`: `camTick`).
+- **Low sun and cut hair**, from his three film stills ("Look at this style"). In the evening, and in the long light of winter, the shade on
+  people goes deep, the light on them orange, their hair one dark mass, and those against the sun get a crisp orange edge (`pplFlat`). Men's
+  hair had ended in a hard triangle before the ear and stood off the neck: it is now cut in tips and lies close, with a few loose curls on a
+  computer. The dark slit beside the armpit is gone from the men's coats looked at; some women's dresses still have a short crease there. To look at it by picture: set `SUN.ks` and
+  `SUN.kc` by hand after changing the hour, since the light takes some seconds to settle, or the picture shows half of it.
 - People near the lens step aside for one another (`g_aside.js`): of the people within 330 units, 10 to 14% used to be in somebody at any moment, and now 2 to 6%.
 - People have errands (`g_walks.js`): a shop, the rail, a bench, the water; ten things to do while standing; doors that open; twelve flights of steps
   to the beach with bins by them (`d7_stairs.js`).
