@@ -2356,7 +2356,7 @@ await check('Sid Spitfire Jr., the leather jacket: the jacket and the mohawk all
   const at = mark(run);
   assert.ok(await seen('spk-jacket') && await seen('spj-mohawk'), 'the jacket and the crest are on'); assert.ok(!(await seen('spk-guitar')), 'and no guitar in the race');
   // he takes the lead: out it comes, for three seconds at the very most, and then it stays away
-  let lick = null; for (let k = 0; k < 4 && !lick; k++) { json(await call('race_warp', { to: 0.2, you: 'back', spread: 160 })); json(await call('race_drive', { seconds: 9 })); json(await call('race_drive', { seconds: 7 })); json(await call('race_warp', { to: 0.3, you: 'front', spread: 160 })); let first = -1, last = -1; for (let n = 0; n < 40; n++) { json(await call('race_drive', { seconds: 0.2 })); if (await seen('spk-guitar')) { if (first < 0) first = n; last = n; } } if (first >= 0) lick = { first, last }; }
+  let lick = null; for (let k = 0; k < 4 && !lick; k++) { json(await call('race_warp', { to: 0.2, you: 'back', spread: 80 })); json(await call('race_drive', { seconds: 9 })); json(await call('race_drive', { seconds: 7 })); json(await call('race_warp', { to: 0.3, you: 'front', spread: 80 })); let first = -1, last = -1; for (let n = 0; n < 40; n++) { json(await call('race_drive', { seconds: 0.2 })); if (await seen('spk-guitar')) { if (first < 0) first = n; last = n; } } if (first >= 0) lick = { first, last }; }
   assert.ok(lick && lick.last - lick.first <= 15, 'a lick for the lead, three seconds at most: ' + JSON.stringify(lick));
   // he loses: two swings and no more (the probe steps ten units for each), and neither hand leaves the end of its arm
   await grid(); json(await call('race_warp', { to: 1.94, you: 'back', spread: 45 }));
