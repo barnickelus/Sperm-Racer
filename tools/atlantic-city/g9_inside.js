@@ -185,7 +185,7 @@
       wins.forEach((w,i)=>{ const q=w.a+0.42, r=w.rw-0.8; pic(G, 26, 13, signTex('lhf'+i, facts[i], {w:400,h:200,bg:'#f6f0e2',fg:'#2c3a6b'}), Math.sin(q)*r, w.y+40, Math.cos(q)*r, q+Math.PI); }); }
     R.wins=wins;
     // who is up there: the keeper in 1927, a guide from the museum today
-    const fg=now ? makeFolk({as:{k:'jersey', c1:0x2a8a7a, c2:0xc8b080, c3:0xf6f4ee, hr:0x2e2018, sk:0xc89070, age:0, vig:3, who:'keeper'}})
+    const fg=now ? makeFolk({as:{k:Y89() ? 'staff89' : 'jersey', c1:0x2a8a7a, c2:0xc8b080, c3:0xf6f4ee, hr:0x2e2018, sk:0xc89070, age:0, vig:3, who:'keeper'}})
       : makeFolk({as:{k:'keeper', c1:0x1c2448, c2:0x1c2448, c3:0xe6a83a, hr:0x8a8a8a, sk:0xe8b890, age:3, vig:1, drive:'R', grip:[0,.8], who:'keeper'}});
     const kq=1.25, kx=Math.sin(kq)*50, kz=Math.cos(kq)*50; fg.root.position.set(kx,H,kz); fg.root.rotation.y=kq+Math.PI; G.add(fg.root);
     R.npcs=[{ id:'keeper', fig:fg, x:kx+R.ox, y:H, z:kz+R.oz, hd:kq+Math.PI, r:90, lines:()=>now ? [

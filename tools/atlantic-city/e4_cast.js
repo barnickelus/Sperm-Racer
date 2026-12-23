@@ -62,10 +62,14 @@
     neoFace(F,true); neoEarrings(F); neoHair(F,'tail0',{lock:19}); castKnot(F,40.35,-1.35,1.3); castSpecs(F,castHex(0xc89030)); neoScarf(F,-1,c); };
   // Walter Finch, 1989: sixty, a grey suit, a maroon tie, his father's round spectacles, not much on top
   CAST_K.walter=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'thin'); castSpecs(F,castHex(0xc89030)); };
+  const castFlag=F=>{ F.lim(.15,.15,24.04,0.44,FB_PX_M+5.62,5.65,9,castHex(0x8a8a92),{seg:6,opt:28,rx:-.77,rz:0.68}); F.box(6.2,4.2,.16,FB_PX_M+14.27,8.21,9.55,9,castHex(0xd6452f),{opt:28,rx:-.77,rz:0.68}); };
   // the walking-tour man of today: a bright quilted coat, a cap, a scarf, and a little flag on a stick so his party can find him
   CAST_K.guide=F=>{ const c=nfDress(F,false,{top:'puff',hem:17.2,ln:25,leg:'long',loose:.7,shoe:7,arm:'long',cuff:15,quilt:true}); neoFace(F,false); neoHair(F,'short'); neoCap(F); castTache(F); neoScarf(F,1,c);
     // (the stick stands up, clear of the head, when the elbow is bent and the hand is by the shoulder: here, with the arm hanging, it slants forward and out)
-    F.lim(.15,.15,24.04,0.44,FB_PX_M+5.62,5.65,9,castHex(0x8a8a92),{seg:6,opt:28,rx:-.77,rz:0.68}); F.box(6.2,4.2,.16,FB_PX_M+14.27,8.21,9.55,9,castHex(0xd6452f),{opt:28,rx:-.77,rz:0.68}); };
+    castFlag(F); };
+  // the elephant's guide and the lighthouse's in the summer of 1989: a staff shirt with short sleeves, slacks, a cap (and the flag, for the one with a party to lead)
+  CAST_K.staff89=F=>{ nfDress(F,false,{top:'tee',hem:18.9,amp:.02,dip:.05,ln:0,leg:'long',loose:.55,crease:true,shoe:7,arm:27.2}); neoFace(F,false); neoHair(F,'short'); };
+  CAST_K.guide89=F=>{ CAST_K.staff89(F); neoCap(F); castTache(F); castFlag(F); };
   // Mac: an army coat gone soft, a muffler, a flat cap, a grey beard
   CAST_K.mac=F=>{ const BR=castHex(0xc89030), c=castCoat(F,false,{hem:17.9,loose:.75}); castButtons(F,c,[[-.55,28.9],[-.55,26],[-.55,23.1]],BR,.32); castPanel(F,c,27.6,29.2,()=>.95,.06,15,{c:()=>-2.4,nx:3,ny:3}); castPanel(F,c,24.4,26.0,()=>.8,.07,castHex(0x2c3a6b),{c:()=>2.5,nx:3,ny:3});
     neoFace(F,false); neoHair(F,'short'); castBeard(F); castTache(F,1.15); castFlatCap(F,castHex(0x3e3c34)); neoScarf(F,1,c); };
