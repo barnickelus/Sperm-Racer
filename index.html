@@ -49224,7 +49224,8 @@ const TRACKS=[
    // DESERT AIR: the long straight swims in the heat, dust hangs in the low sun and lights up toward it, and a hot wind
    // comes through in gusts (more shimmer, more dust). In the slot at the summit the rock's shade is still and cool.
    // (IRIS_ON, the clay country: hardly any air at all, so the colour and the shade reach the eye: irAirNow, IRIS — THE CLAY COUNTRY. Without it, as she stands.)
-   lux:IRIS_ON ? {bloom:0.7, thr:1.0, vig:0.16, heat:0.5, heatNear:120, heatFar:620, heatEl:0.06, lit:0.2, litCol:0xffd8a0, warpCol:0xffe0a8}
+   // (IRIS_CLAY: and the lens is on the race, so what stands far off is a little soft)
+   lux:IRIS_ON ? Object.assign({bloom:0.7, thr:1.0, vig:0.16, heat:0.5, heatNear:120, heatFar:620, heatEl:0.06, lit:0.2, litCol:0xffd8a0, warpCol:0xffe0a8}, IRIS_CLAY ? {lens:0.0042, lensA:260, lensB:680} : null)
      : {heat:0.95, heatNear:60, heatFar:400, heatEl:0.13, aer:0.75, aerH:150, aerDen:0.0016, aerCol:0xf2cdb8, aerZen:0xd8c8d8, aerSun:0.8, aerSunP:6,
         mist:0.25, mistH:5, mistDen:0.003, mistCol:0xf0c8a8, mistWisp:0.6, mistScale:0.015, mistRise:0.7, mistGlow:0.3, lit:0.45, litCol:0xffc890},
    air:IRIS_ON ? irAirNow : (S,X)=>{ const g=Math.pow(0.5+0.5*Math.sin(S.t*0.31),3), sh=S.tunnel;
@@ -61600,12 +61601,14 @@ function irClaySheet(PAL, seed, w0, wr, pipeP, fine){
       const P=b.pipe && i>=w-3, sl=Math.max(-1,Math.min(1,-t/Math.sqrt(Math.max(0.10,1-t*t))*0.62)), px=Math.min(f,1-f)*(cut[r+1]-cut[r])*w, edge=(r===0&&f<0.5)||(r===nr-1&&f>=0.5), k=(P?0.96:1)*tone[r]*(1-(edge?0.58:0.40)*Math.exp(-px*px/3.2));
       for(let y=0;y<H;y++){ const o=(y*W+b.x0+i)*4, s=P ? cream : c; for(let m=0;m<3;m++) D[o+m]=Math.min(255,s[m]*255*k); D[o+3]=P ? (i===w-3?190:i===w-1?66:128) : 127.5+127.5*sl; } } }
   const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=t.wrapT=T.RepeatWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate=true;
-  t.userData={bands:bands.map(b=>({u0:b.x0/W, u1:b.x1/W}))}; return t; }
+  const mean=IR_V(0,0,0); for(let i=0;i<W;i++) for(let m=0;m<3;m++){ const v=D[i*4+m]/255; mean.setComponent(m,mean.getComponent(m)+v*v*(v*0.31+0.69)/W); }
+  t.userData={bands:bands.map(b=>({u0:b.x0/W, u1:b.x1/W})), mean}; return t; }
 // hand-made: every point of the rock pushed a little off its true place, by where it stands (so points that share a place stay together)
-function irKnead(P, K){ for(let i=0;i<P.length/3;i++){ const x=P[i*3], y=P[i*3+1], z=P[i*3+2], pl=K[i*4+2]>=1.5, a=pl?0.6:3.3, f=pl?0.21:0.12; P[i*3]=x+a*(arcVN(x*f+y*0.31+7,z*f-y*0.17)-0.5); P[i*3+2]=z+a*(arcVN(z*f-y*0.27+31,x*f+y*0.19)-0.5); P[i*3+1]=y+a*0.75*(arcVN(x*f*1.3+3,z*f*1.3+y*0.05)-0.5); } }
+function irKnead(P, K, near, still){ for(let i=0;i<P.length/3;i++){ if(still && i>=still[0] && i<still[1]) continue; const x=P[i*3], y=P[i*3+1], z=P[i*3+2], pl=K[i*4+2]>=1.5, w=pl?0:near(x,z).f, a=pl?0.6:3.3, f=pl?0.21:0.12, b=1.3*w, g=0.39;      // (and by the road a second, finer push: that outline is seen close)
+    P[i*3]=x+a*(arcVN(x*f+y*0.31+7,z*f-y*0.17)-0.5)+b*(arcVN(x*g+y*0.47,z*g+5)-0.5); P[i*3+2]=z+a*(arcVN(z*f-y*0.27+31,x*f+y*0.19)-0.5)+b*(arcVN(z*g-y*0.43+11,x*g)-0.5); P[i*3+1]=y+a*0.75*(arcVN(x*f*1.3+3,z*f*1.3+y*0.05)-0.5)+b*0.6*(arcVN(x*g+z*g,17+y*0.1)-0.5); } }
 function irClayMat(tex, o){ o=o||{};
   const m=new T.ShaderMaterial({ side:o.side||T.FrontSide, fog:false, lights:false, defines:Object.assign({}, o.road?{ROAD:1}:null, o.land?{LAND:1}:null),
-    uniforms:Object.assign({ uSheet:{value:tex}, uRel:{value:o.rel==null?0.9:o.rel} }, irPick('uNz','uT','uEye','uSun','uSunC','uOpen','uUnder','uRim','uAir','uFog','uShade','uShadeR','uWave','uPulse','uSeam','uFire','uBeats','uKick','uDance','uSheen','uFlash','uCalmA','uCalmB','uRoad')),
+    uniforms:Object.assign({ uSheet:{value:tex}, uMean:{value:tex.userData&&tex.userData.mean||IR_V(0.3,0.1,0.05)}, uRel:{value:o.rel==null?0.9:o.rel} }, irPick('uNz','uT','uEye','uSun','uSunC','uOpen','uUnder','uRim','uAir','uFog','uShade','uShadeR','uWave','uPulse','uSeam','uFire','uBeats','uKick','uDance','uSheen','uFlash','uCalmA','uCalmB','uRoad','uBand')),
     vertexShader:`
       attribute vec3 aC; attribute vec4 aK; varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform float uBeats, uKick, uDance;
       void main(){ vec3 p=position; vU=uv; vK=aK; vN=normal; vO=position;
@@ -61618,7 +61621,7 @@ function irClayMat(tex, o){ o=o||{};
       #endif
         vec4 w4=modelMatrix*vec4(p,1.0); vW=w4.xyz; gl_Position=projectionMatrix*viewMatrix*w4; }`,
     fragmentShader:`
-      varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform vec3 uCalmA, uCalmB, uRoad; uniform sampler2D uSheet, uShade, uNz; uniform vec4 uShadeR; uniform float uRel, uWave, uPulse, uSeam, uFire, uFlash, uT;
+      varying vec3 vW, vN, vC, vO; varying vec2 vU; varying vec4 vK; uniform vec3 uCalmA, uCalmB, uRoad; uniform vec3 uMean; uniform sampler2D uSheet, uShade, uNz, uBand; uniform vec4 uShadeR; uniform float uRel, uWave, uPulse, uSeam, uFire, uFlash, uT;
       uniform vec3 uEye, uSun, uSunC, uOpen, uUnder, uRim, uAir, uFog, uSheen;
       // two values in three dimensions, for one look at the sheet
       vec2 n3(vec3 p){ vec3 i=mod(floor(p),256.0), f=fract(p); f=f*f*(3.0-2.0*f); vec4 t=texture2D(uNz,(i.xy+vec2(37.0,17.0)*i.z+f.xy+0.5)/256.0); return clamp((mix(t.xy,t.zw,f.z)-0.5)*1.45+0.5,0.0,1.0); }
@@ -61627,8 +61630,13 @@ function irClayMat(tex, o){ o=o||{};
       vec3 dusty(vec3 a){ return mix(a, vec3(dot(a,vec3(0.34,0.56,0.10)))*vec3(1.30,1.02,0.72)+vec3(0.075,0.052,0.032), 0.62); }
       void main(){
         vec3 V=uEye-vW; float D=length(V); V/=D; vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
-        float grit=1.0-smoothstep(150.0,360.0,D), rough=1.0-smoothstep(170.0,460.0,D);
-        vec2 n1=n3(vO*0.043+vec3(3.0,0.0,9.0)), n2=n3(vO*vec3(0.19,0.25,0.19)), n4=vec2(0.5); if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
+      #ifdef LAND
+        float ns=0.0;
+      #else
+        float ns=step(0.001,vK.z)*step(vK.z,1.5);      // (in the slot everything is near)
+      #endif
+        float grit=1.0-smoothstep(90.0+60.0*ns,230.0+130.0*ns,D), rough=1.0-smoothstep(130.0,400.0,D), far=smoothstep(210.0,680.0,D);      // (far: her beds run together, her shade thins, and her edges go into the air behind them)
+        vec2 n1=vec2(0.5), n2=n1, n4=n1; if(D<620.0){ n1=mix(n3(vO*0.043+vec3(3.0,0.0,9.0)),n1,smoothstep(480.0,620.0,D)); if(rough>0.0) n2=mix(n1*0.0+0.5, n3(vO*vec3(0.19,0.25,0.19)), smoothstep(0.0,0.15,rough)); } if(grit>0.0){ float l=max(-2.0,log2(D/90.0)), k=floor(l), s=exp2(-k)*3.1; vec3 r=vec3(dot(vO,vec3(0.64,0.60,0.48)),dot(vO,vec3(-0.48,0.80,-0.36)),dot(vO,vec3(-0.60,0.0,0.80)))*s; vec2 fi=n3(r+k*7.0); n4=(mix(fi, n3(r*0.5+k*7.0+7.0), l-k)-0.5)*0.90+0.5; }      // (grit: one size on the screen, from the wheel to the wall)
         float H=0.0, dark=1.0, dust=0.0, wet=0.0;
       #ifdef ROAD
         float X=(vU.x-0.5)*44.0+((n2.x-0.5)*0.34+(n4.x-0.5)*0.26*grit)*rough*(0.35+0.65*smoothstep(6.0,16.0,abs(vU.x-0.5)*44.0)), Y=vU.y*168.75, slot=vK.z, plain=0.0, U=0.5+X/44.0, S=X;
@@ -61642,7 +61650,7 @@ function irClayMat(tex, o){ o=o||{};
         float sand=smoothstep(0.52,0.78, n1.y*0.46+n2.x*0.34+(aX-17.4)*0.085+(n4.y-0.5)*0.18*grit)*(1.0-0.6*slot); vec3 sd=mix(uCalmA,uCalmB,0.35+0.65*n2.x)*(0.90+0.24*(n4.x-0.5)*grit);
         a=mix(a, sd, sand*0.88); ink=max(ink*(1.0-sand),0.0); H+=(n5.y-0.5)*0.10*rough+(n4.x-0.5)*0.055*min(1.0,D/50.0)*grit-crack*0.25+sand*0.35;
         float clod=smoothstep(14.5,22.0,aX)*0.9, rel=uRel*(1.0-sand)*(1.0-0.7*worn); wet=0.0;
-        vec2 pc=vO.xz*0.78;
+       
       #else
         #ifdef LAND
         float S=vU.x*216.0, plain=0.0, slot=0.0, us=1.0, kd=vK.z;
@@ -61651,18 +61659,19 @@ function irClayMat(tex, o){ o=o||{};
         float us=max(vU.y,0.3), S=vU.x*216.0/us, plain=step(1.5,vK.z), slot=plain>0.5 ? 0.0 : vK.z;
         float wob=((n1.x-0.5)*3.6+(n2.x-0.5)*1.7)*(0.35+0.65*rough);
         #endif
+        far*=1.0-0.80*smoothstep(0.0,0.02,slot);      // (not in the slot: its far wall is the picture)
         float k1=us/216.0, U=vU.x+wob*k1*(1.0-plain);
-        vec4 tx=texture2D(uSheet,vec2(U,0.5)); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69);
+        vec4 tx=texture2D(uSheet,vec2(U,0.5),far*4.4); vec3 a=tx.rgb*tx.rgb*(tx.rgb*0.31+0.69); a=mix(a, uMean*(0.45+0.55*dot(a,vec3(0.34,0.56,0.10))/dot(uMean,vec3(0.34,0.56,0.10))), far*0.45);
         { float L=dot(a,vec3(0.30,0.59,0.11)), w=fwidth(L)+0.02; a=mix(a, mix(uCalmA*mix(0.74,1.0,smoothstep(0.050-w*0.5,0.050+w*0.5,L)),uCalmB,smoothstep(0.15-w,0.15+w,L))*(0.62+0.42*smoothstep(0.0,0.20,L/max(0.02,0.5*(tx.r+tx.g)))), clamp(-vK.w,0.0,1.0)*(1.0-plain)); }
         a=mix(a*vC, vC, plain);
         // drag lines, along the coil, and the two clays in it
         vec2 n5=vec2(0.5); if(rough>0.0) n5=drag(mix(vec3(vO.x*0.13,(S+wob)*2.1,vO.z*0.13), vO*vec3(0.6,1.7,0.6), plain), D);
-        float groove=(1.0-smoothstep(0.02,0.20,abs(n5.y-0.5)))*rough*(1.0-plain); a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.42*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
+        float groove=(1.0-smoothstep(0.10,0.32,n5.y))*rough*(1.0-plain); a*=1.0+(n1.y-0.5)*0.26+(n5.x-0.5)*0.54*rough*(1.0-0.35*slot)+(n4.x-0.5)*0.42*grit; dark*=1.0-0.24*groove*(1.0-0.4*slot);
         a=mix(a, a*vec3(1.22,1.10,1.30)+vec3(0.018,0.014,0.010), smoothstep(0.70,0.95,n5.x)*0.60*rough);
         { float g=smoothstep(0.78,0.90,n4.y)*grit; a=mix(a, dusty(a)*1.22, g*0.50); a*=1.0-0.34*(1.0-smoothstep(0.10,0.24,n4.y))*grit; }      // grog: pale crumbs and dark in the body of it
         // a thumb's dents, lumps, hair cracks across the coil
         float dent=smoothstep(0.72,0.98,n2.y), crack=0.0;
-        if(rough>0.0 && D<300.0 && n1.y>0.30){ float al=(abs(N.x)>abs(N.z)?vO.z:vO.x)+(n5.x-0.5)*1.6+(n2.x-0.5)*3.0; vec2 q=vec2(al/9.0,(S+wob)/5.6), i=floor(q), g=fract(q); vec4 r=texture2D(uNz,(mod(i*vec2(7.0,13.0),256.0)+0.5)/256.0); float on=step(0.64,r.x), d=abs(g.x-0.2-0.6*r.y)*9.0, w=0.24*(1.0-smoothstep(0.15,0.55,abs(g.y-0.5)))*(0.5+r.z); crack=on*(1.0-smoothstep(w*0.4,w+0.06+D*0.0010,d))*smoothstep(0.0,0.05,w)*rough*(1.0-0.4*plain)*(1.0-smoothstep(200.0,300.0,D))*smoothstep(0.30,0.42,n1.y); }
+        if(D<240.0 && n1.y>0.30){ float al=(abs(N.x)>abs(N.z)?vO.z:vO.x)+(n5.x-0.5)*1.6+(n2.x-0.5)*3.0; vec2 q=vec2(al/9.0,(S+wob)/5.6), i=floor(q), g=fract(q); vec4 r=texture2D(uNz,(mod(i*vec2(7.0,13.0),256.0)+0.5)/256.0); float on=step(0.64,r.x), d=abs(g.x-0.2-0.6*r.y)*9.0, w=0.24*(1.0-smoothstep(0.15,0.55,abs(g.y-0.5)))*(0.5+r.z); crack=on*(1.0-smoothstep(w*0.4,w+0.06+D*0.0010,d))*smoothstep(0.0,0.05,w)*rough*(1.0-0.4*plain)*(1.0-smoothstep(150.0,240.0,D))*smoothstep(0.30,0.42,n1.y); }
         float gs=max(1.0,D/62.0); H+=((n2.x-0.5)*0.75-dent*0.42)*rough+((n5.x-0.5)*0.24-groove*0.13)*gs*rough+(n4.x-0.5)*0.20*clamp(D/90.0,0.25,2.0)*grit-crack*0.35; dark*=(1.0-0.62*crack)*(1.0-0.14*dent*rough);
         float rel=uRel*(1.25+0.9*n1.y);
         #ifdef LAND
@@ -61670,20 +61679,11 @@ function irClayMat(tex, o){ o=o||{};
         float cover=smoothstep(0.30,0.62,n1.y*0.55+n2.y*0.20+0.42*clamp(-vK.w,0.0,1.0)), rp=vO.x*0.62+vO.z*1.18+(n1.x-0.5)*13.0+(n2.x-0.5)*3.2, rw=rp*1.55, fr=1.0-smoothstep(120.0,290.0,D);
         float saw=fract(rw*0.15915), rip=smoothstep(0.0,0.72,saw)*(1.0-smoothstep(0.72,1.0,saw));      // (a long back, a short face)
         H=mix(H, rip*0.62*fr+(n2.x-0.5)*0.5*rough+(n4.x-0.5)*0.13*clamp(D/90.0,0.25,2.0)*grit, cover); rel*=1.0-0.62*cover; dark=mix(dark,1.0,cover*0.9); a=mix(a, mix(a,dusty(a),0.12)*(0.94+0.26*rip*fr+0.13*(1.0-fr)), cover); dust=0.0;
-        float clod=exp(-abs(kd-2.0)*0.20)+0.10; vec2 pc=vO.xz*0.78;
+        float clod=exp(-abs(kd-2.0)*0.20)+0.10;
         #else
         dust=smoothstep(0.30,0.85,N.y*0.95+(n2.x-0.5)*0.55)*(1.0-plain*0.4); wet=(slot>0.0 ? (1.0-smoothstep(0.03,0.20,slot+(n2.x-0.5)*0.09)) : 0.0);
         if(plain>0.5 && vU.x>0.5){ wet=1.0; H=(n2.x-0.5)*0.9*rough; dark=1.0; }
         #endif
-      #endif
-      #if defined(LAND) || defined(ROAD)
-        // crumbs of clay and pebbles, swept against the kerbs
-        if(D<190.0 && clod>0.05){ vec2 ic=floor(pc), fc=fract(pc)-0.5; vec4 r=texture2D(uNz,(mod(ic,256.0)+0.5)/256.0); vec2 o=fc-(r.xy-0.5)*0.55; o.x*=0.75+0.5*r.z; float z=0.10+0.24*r.z*r.z, q=length(o)/z, on=step(1.0-0.78*clod,r.w)*(1.0-smoothstep(120.0,190.0,D)), pb=on*(1.0-smoothstep(0.82,1.05,q));
-          a=mix(a, mix(uCalmB*0.92,dusty(uCalmB)*1.55,smoothstep(0.15,0.75,r.x))*(0.80+0.4*n4.x), pb); H=mix(H, H+sqrt(max(0.0,1.0-q*q))*z*1.5, pb); vec2 so=o+normalize(uSun.xz)*z*1.15; dark*=1.0-0.50*on*smoothstep(1.15,0.75,length(so)/z)*(1.0-pb);      // (each with its own small shadow)
-      #ifdef ROAD
-          ink*=1.0-pb;
-      #endif
-        }
       #endif
         // the lie of the surface: the coil's own round, and all that has happened to it
         vec3 px=dFdx(vW), py=dFdy(vW), r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1), sl=(tx.a*2.0-1.0)*rel*(1.0-plain);
@@ -61694,11 +61694,23 @@ function irClayMat(tex, o){ o=o||{};
       #endif
         dh+=clamp(vec2(dFdx(H),dFdy(H)),-0.85,0.85);
         vec3 B=normalize(abs(det)*N-sign(det)*(dh.x*r1+dh.y*r2)+N*1e-9);
+      #if defined(LAND) || defined(ROAD)
+        // crumbs of clay and pebbles, swept against the kerbs: each a ball the eye's own ray meets, so it stands up from the ground, with its shadow beside it
+        if(D<150.0 && clod>0.05){ float hm=0.24, cs=2.5; vec2 g0=vO.xz+V.xz/max(V.y,0.14)*hm, ic=floor(g0/cs); vec4 r=texture2D(uNz,(mod(ic,256.0)+0.5)/256.0); vec2 ce=(ic+0.5+(r.xy-0.5)*0.42)*cs; float z=0.15+0.36*r.z*r.z, on=step(1.0-0.80*clod,r.w)*(1.0-smoothstep(95.0,150.0,D));
+          vec3 w=vec3(g0.x-ce.x,hm-z*0.62,g0.y-ce.y); vec3 pr=w-V*dot(w,V); pr.y*=1.12; float q=length(pr)/z, pb=on*(1.0-smoothstep(0.84,1.02,q)); vec2 sh=vO.xz-ce+normalize(uSun.xz)*z*1.25;
+          dark*=mix(1.0-0.55*on*(1.0-smoothstep(0.55,1.25,length(sh)/z)), 1.0, pb); B=normalize(mix(B, pr/z+V*sqrt(max(0.05,1.0-q*q)), pb)); N=normalize(mix(N,B,pb));
+          a=mix(a, mix(uCalmA*0.85,dusty(uCalmB)*1.25,r.x)*(0.80+0.4*n4.x), pb);
+        #ifdef ROAD
+          ink*=1.0-pb;
+        #endif
+        }
+      #endif
         // the light, on dust: it falls off slowly, then goes; the seams keep the open shade
         float nl=dot(B,uSun), dif=pow(clamp((nl+0.14)*0.90,0.0,1.0),0.78)*smoothstep(-0.16,0.10,dot(N,uSun));
       #if defined(LAND) || defined(ROAD)
-        { vec2 q=(vW.xz-uShadeR.xy)*uShadeR.zw; float s=texture2D(uShade,q+(n2-0.5)*0.0011).r; s=smoothstep(0.22,0.78,s); dif*=mix(1.0,s,smoothstep(-30.0,-4.0,vW.y)); }
+        { vec2 q=(vW.xz-uShadeR.xy)*uShadeR.zw; float s=texture2D(uShade,q+(n2-0.5)*0.0011).r; float e=0.24+0.26*far; s=smoothstep(0.5-e,0.5+e,s); dif*=mix(1.0,s,smoothstep(-30.0,-4.0,vW.y)*(1.0-0.50*far)); }
       #endif
+        dif=mix(dif, dif*0.58+0.24, far); dark=mix(dark,1.0,far);
         float up=smoothstep(0.25,0.95,B.y);
       #ifdef ROAD
         a=mix(a, dusty(a), 0.16*n2.x*rough*(1.0-worn));
@@ -61725,13 +61737,29 @@ function irClayMat(tex, o){ o=o||{};
         if(plain>0.5 && vU.x>0.5) c*=0.74+0.52*smoothstep(0.25,0.75,abs(fract(vU.x+uT*0.55)*2.0-1.0));
       #endif
         c+=a*uFlash*vec3(0.5,0.55,0.9);
-        // the air: the country's own far haze, and before it a thin warm dust, lit toward the sun
-        c=mix(c, uAir, uFog.z*smoothstep(uFog.x,uFog.y,D));
-        { float t=max(0.0,dot(-V.xz,normalize(uSun.xz))); vec3 q=uSunC*vec3(0.42,0.29,0.14)+uOpen*0.18; c=mix(c, q*(0.55+0.75*t*t*t), (1.0-exp(-max(0.0,D-110.0)*0.00032))*(0.55+0.45*t)*(1.0-slot)); }
+        // the air: what stands far off goes to the colour of the sky it stands against, warmed by the dust, so its edge has nothing to be sharp against; and the dust itself lies low, lit toward the sun
+        { float el=asin(clamp(-V.y,-1.0,1.0))*28.65, t=max(0.0,dot(-V.xz,normalize(uSun.xz))); vec3 sk=texture2D(uBand,vec2((clamp(el,0.0,11.0)+0.5)/16.0,0.5)).rgb; sk=sk*sk*(sk*0.31+0.69); vec3 wm=uSunC*vec3(0.44,0.31,0.17)+uOpen*0.28;
+          float k=1.0-exp(-pow(max(0.0,D-190.0)/760.0,1.2)), lo=exp(-max(0.0,vW.y-uEye.y+20.0)*0.040)*(1.0-exp(-max(0.0,D-90.0)*0.0022)), in_=smoothstep(0.0,0.02,slot);
+          c=mix(c, mix(sk,wm,0.30+0.22*t*t), k*0.86*(1.0-0.80*in_)); c=mix(c, wm*(0.75+0.85*t*t*t), lo*(0.07+0.26*t*t)*(1.0-in_)); }
         gl_FragColor=vec4(c,1.0);
         #include <encodings_fragment>
       }` });
   m.extensions={derivatives:true}; return m; }
+/* — WHAT LIES ABOUT, in the clay: stones and broken bits against the kerbs, offcuts of coil dropped on the sand, and the ends of coils, sliced through, standing out of the walls by the road. Its numbers are its own: nothing of the country moves for it. — */
+function irBits(B, F, near){ const R=harbRnd(0xB175), OUT=HW*1.28, INN=HW*2.2, IC=new T.IcosahedronGeometry(1,0), P=IC.attributes.position.array, nP=P.length/3, tone=(i,k)=>{ const h=IR_HOURS[irHourAt(((i%STEPS)+STEPS)%STEPS/STEPS)[0]], a=irLinC(h.calm[0]), b=irLinC(h.calm[1]), m=[0.9,0.72,0.5][k%3]; return a.map((v,q)=>(v+(b[q]-v)*((k*0.37)%1))*m+0.02); }, gap=i=>i>IR_G.a-9 && i<IR_G.b+9;
+  // stones: a few together, half sunk
+  const stone=(x,y,z,r,c)=>{ const bk=irBk(B,x,z), o=bk.P.length/3, a=R()*6.28, ca=Math.cos(a), sa=Math.sin(a), sx=0.8+0.5*R(), sy=0.55+0.25*R(), sz=0.8+0.4*R(); for(let i=0;i<nP;i++){ const px=P[i*3]*sx*r, py=P[i*3+1]*sy*r, pz=P[i*3+2]*sz*r; irPt(bk,x+px*ca-pz*sa,y+py+r*0.22,z+px*sa+pz*ca,0,0,c,0,0,2,0); } for(let i=0;i<nP;i++) bk.I.push(o+i); };
+  for(let i=3;i<STEPS;i+=4) for(const side of [1,-1]){ if(gap(i) || R()<0.42) continue; const inT=IR_TUN.some(([a,b])=>i>=a-3&&i<=b+3), lim=side>0||inT?OUT:INN, n=1+(R()*3.4|0), o0=lim+5.4+R()*(inT?1:9); for(let k=0;k<n;k++){ const r=(k?0.45:0.9)+R()*R()*1.5, p=irAt(i+R()*0.6,side*(o0+k*1.9*R())); stone(p.x,F.groundAt(p.x,p.z),p.z,r,tone(i,(R()*9)|0)); } }
+  // a length of coil: round, uneven, cut square at both ends (its rings show); u0,u1: the bed it was cut from
+  const coil=(pts,r,b,o)=>{ const q=irBed(b,0.6), du=q.u1-q.u0, K=8, bk=irBk(B,pts[0].x,pts[0].z), n=pts.length, t=IR_V(0,0,0), a=IR_V(0,0,0), c=IR_V(0,0,0), up=IR_V(0,1,0), rows=[], keep=IR_US; IR_US=0.6; o=o||{};
+    const ring=(k,rr,f)=>{ const A=pts[Math.max(0,k-1)], Z=pts[Math.min(n-1,k+1)]; t.subVectors(Z,A).normalize(); a.crossVectors(t,up).normalize(); c.crossVectors(a,t); const L=[]; for(let j=0;j<K;j++){ const h=j/K*6.2832, w=rr*(1+0.16*Math.sin(h*2+k*1.3+b)+0.10*Math.sin(h*3+k*2.1)); L.push(irPt(bk,pts[k].x+a.x*Math.cos(h)*w+c.x*Math.sin(h)*w,pts[k].y+a.y*Math.cos(h)*w+c.y*Math.sin(h)*w,pts[k].z+a.z*Math.cos(h)*w+c.z*Math.sin(h)*w,q.u0+du*f(j),0,o.slot?0.9:0.92,0,0,o.slot||0,0)); } return L; };
+    for(let k=0;k<n;k++) rows.push(ring(k,r*(1+0.10*Math.sin(k*2.3+b)),j=>0.30+0.40*Math.abs(j/K*2-1))); for(let k=0;k<n-1;k++) for(let j=0;j<K;j++){ const j1=(j+1)%K; bk.I.push(rows[k][j],rows[k][j1],rows[k+1][j], rows[k][j1],rows[k+1][j1],rows[k+1][j]); }
+    for(const k of o.one?[n-1]:[0,n-1]){ const E=ring(k,r,()=>0.06), p=pts[k], m=irPt(bk,p.x,p.y,p.z,q.u0+du*0.52,0,1.05,0,0,o.slot||0,0); for(let j=0;j<K;j++){ const j1=(j+1)%K; if(k) bk.I.push(m,E[j],E[j1]); else bk.I.push(m,E[j1],E[j]); } } IR_US=keep; };
+  for(let k=0;k<46;k++){ const i=(9+k*15.1+R()*9)%STEPS, side=R()<0.55?1:-1; if(gap(i) || IR_TUN.some(([a,b])=>i>=a-4&&i<=b+4)) continue; const lim=side>0?OUT:INN, r=1.5+1.5*R(), p=irAt(i,side*(lim+9+r+R()*13)), a=R()*6.28, L=7+R()*13, bend=(R()-0.5)*0.9, pts=[]; if(!irisClear(F,p.x,p.z,L*0.5+2,3)) continue; for(let q=0;q<4;q++){ const s=(q/3-0.5)*L, w=a+bend*(q/3), x=p.x+Math.cos(w)*s, z=p.z+Math.sin(w)*s; pts.push(IR_V(x,F.groundAt(x,z)+r*0.72,z)); } coil(pts,r,(R()*400)|0); }
+  // the ends that stand out of the walls: kept by irRoadWall and the slot (IR_ENDS)
+  for(const e of IR_ENDS){ const l=2.2+2.4*R(), r=e.r*(0.75+0.35*R()), d=(R()-0.5)*0.9, nx=e.nx-e.nz*d, nz=e.nz+e.nx*d; coil([IR_V(e.x-nx*3,e.y,e.z-nz*3),IR_V(e.x+nx*l*0.5,e.y-0.2,e.z+nz*l*0.5),IR_V(e.x+nx*l,e.y-0.5,e.z+nz*l)],r,e.b,{one:true,slot:e.slot}); }
+  IC.dispose(); }
+let IR_ENDS=[];
 
 /* — THE ROCK'S BUILDER: buckets by where they stand, each one draw. A point: where, the sheet's u and v, a tint, and aK. — */
 const irBag=()=>({m:new Map()});
@@ -61741,7 +61769,7 @@ function irPt(b,x,y,z,u,v,c,k0,k1,k2,k3){ b.P.push(x,y,z); b.U.push(u,IR_US||v);
 function irNearRoad(){ const C=new Map(), q=24; return (x,z)=>{ const k=Math.floor(x/q)*8192+Math.floor(z/q); let v=C.get(k); if(v) return v; let bd=1e18, bi=0; for(let i=0;i<STEPS;i+=3){ const p=SAMP[i].p, d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z); if(d<bd){ bd=d; bi=i; } } v={i:bi, n:1-fSm(70,126,Math.sqrt(bd)), f:1-fSm(190,330,Math.sqrt(bd)), y:SAMP[bi].p.y}; C.set(k,v); return v; }; }
 function irFlush(B, mat, name, near){ let n=0; for(const [k,b] of B.m){ if(!b.I.length) continue;
     for(let i=0;i<b.P.length/3;i++) if(b.K[i*4+3]===0 && b.K[i*4+2]<1.5){ const r=near(b.P[i*3],b.P[i*3+2]), h=b.P[i*3+1]-r.y; b.K[i*4+3]=-0.90*(b.K[i*4+1]>=1 && !(b.K[i*4]>0) ? r.n*(1-fSm(2,8,Math.abs(h))) : r.f*(1-fSm(9,30,h))); }
-    if(IRIS_CLAY) irKnead(b.P, b.K);
+    if(IRIS_CLAY) irKnead(b.P, b.K, near, b.still);
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(b.P,3)); g.setAttribute('uv',new T.Float32BufferAttribute(b.U,2)); g.setAttribute('aC',new T.Float32BufferAttribute(b.C,3)); g.setAttribute('aK',new T.Float32BufferAttribute(b.K,4));
     g.setIndex(b.I); g.computeVertexNormals(); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mat); m.name=name+'_'+k; m.userData.iris='rock'; trackGroup.add(m); n+=b.I.length/3; } return n; }
@@ -61754,7 +61782,10 @@ function irBed(b, us){ const BD=IRIS_BANDS, n=Math.floor(b/BD.length), j=b-n*BD.
 function irBedAt(s, us){ const u=s*us/IRIS_PERIOD, n=Math.floor(u), f=u-n, B=IRIS_BANDS; let lo=0, hi=B.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(B[m].u0<=f) lo=m; else hi=m-1; } return n*B.length+lo; }
 /* A WALL of beds along a path: pts [{x,z,nx,nz,y0,y1}] (n: out of the wall, toward whoever is looking), o: us the pitch, hard how far a hard bed stands out, off(k,h) how far the face stands
    out at column k and height h, cap how deep its top is, slot, v. Only the part of each bed between a column's y0 and y1 is laid. */
-function irWall(B, pts, o){ if(pts.length<2) return; if(IRIS_CLAY) IR_US=o.us||0.6; const us=o.us||0.6, hard=o.hard==null?5:o.hard, off=o.off||(()=>0), mid=pts[pts.length>>1], bk=irBk(B,mid.x,mid.z), DC=IRIS_DC, n=pts.length;
+function irWall(B, pts, o){ if(pts.length<2) return; if(IRIS_CLAY) IR_US=o.us||0.6;
+  // (in clay a wall by the road has twice the columns, its rim and its coils a little uneven at every one)
+  if(IRIS_CLAY && o.near){ const p0=pts, f0=o.off||(()=>0), sd=(o.seed||0)*3.7, P=[], jag=k=>arcVN(k*0.83+sd,sd*1.3)-0.5; p0.forEach((a,k)=>{ P.push(Object.assign({},a,{y1:a.y1+3.4*jag(k*2)})); const b=p0[k+1]; if(b){ const nx=a.nx+b.nx, nz=a.nz+b.nz, l=Math.hypot(nx,nz)||1; P.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,nx:nx/l,nz:nz/l,y0:(a.y0+b.y0)/2,y1:(jag(k+40)>0?a.y1:b.y1)+3.4*jag(k*2+1),i:(a.i+b.i)/2}); } });
+    o=Object.assign({},o,{v:null, off:(k,h)=>{ const i=k>>1, u=f0(i,h,p0[i]); return (k&1 ? (u+f0(i+1,h,p0[i+1]))/2 : u)+1.5*jag(k*1.7+h*5); }}); pts=P; } const us=o.us||0.6, hard=o.hard==null?5:o.hard, off=o.off||(()=>0), mid=pts[pts.length>>1], bk=irBk(B,mid.x,mid.z), DC=IRIS_DC, n=pts.length;
   const S=pts.map(p=>irisU(p.x,0,p.z)*IRIS_PERIOD); let b0=1e9, b1=-1e9; pts.forEach((p,k)=>{ b0=Math.min(b0,irBedAt(p.y0*DC+S[k],us)); b1=Math.max(b1,irBedAt(p.y1*DC+S[k],us)); });
   const V=pts.map((p,k)=>o.v ? o.v[k] : k*0.22);
   { const a=pts[n>>1], c=pts[(n>>1)-1]; o.flip=-(a.z-c.z)*a.nx+(a.x-c.x)*a.nz<0; }   // (which way round its triangles face)
@@ -61765,6 +61796,10 @@ function irWall(B, pts, o){ if(pts.length<2) return; if(IRIS_CLAY) IR_US=o.us||0
   const live=(a,k)=>a.hs[k]>pts[k].y0+1e-3 && a.hs[k]<pts[k].y1-1e-3;
   let prev=null;
   for(let b=b0;b<=b1;b++){ const q=irBed(b,us), du=q.u1-q.u0, A=row(b,q,0,q.u0+du*0.04,-0.8), M=row(b,q,0.5,q.u0+du*0.5,1.1), Z=row(b,q,1,q.u1-du*0.04,-0.8);
+    if(IRIS_CLAY){ // (coils, not steps: each bed drawn in at the seams it shares with its neighbours and fullest low down, and no flat strip between one and the next)
+      const lo=irBed(b-1,us), hi=irBed(b+1,us), th=Math.min(2.6,(q.s1-q.s0)*0.11), h0=(q.hd+lo.hd)/2, h1=(q.hd+hi.hd)/2; bk.P.length-=n*9; bk.U.length-=n*6; bk.C.length-=n*9; bk.K.length-=n*12; const a=row(b,{s0:q.s0,s1:q.s1,hd:h0},0,q.u0+du*0.03,-th*0.8), m=row(b,q,0.42,q.u0+du*0.42,th), z=row(b,{s0:q.s0,s1:q.s1,hd:h1},1,q.u1-du*0.03,-th*0.8); strip(a,m); strip(m,z);
+      if(o.near) for(let k=2;k<n-2;k++){ const h=Math.sin(b*78.233+k*12.9898+(o.seed||0)*3.1)*43758.5453, f=h-Math.floor(h), y=m.hs[k], p=pts[k]; if(f>0.965 && y>p.y0+12 && y<p.y1-8 && y<p.y0+80){ const e=off(k,(y-p.y0)/(p.y1-p.y0),p)+q.hd*hard+th; IR_ENDS.push({x:p.x+p.nx*e,y,z:p.z+p.nz*e,nx:p.nx,nz:p.nz,r:Math.min(4.2,(q.s1-q.s0)*0.26),b,slot:o.slot?Math.max(0.012,(y-p.y0)/(p.y1-p.y0)):0}); } }
+      continue; }
     strip(A,M); strip(M,Z);
     if(prev){ const p=prev.q, uu=p.u0+(p.u1-p.u0)*0.5, a=row(b-1,p,1,uu,-0.8), c=row(b,q,0,uu,-0.8); for(let k=0;k<n-1;k++) if(live(a,k)||live(a,k+1)){ const w=a.r[k], x=a.r[k+1], s=c.r[k], t=c.r[k+1]; if(o.flip) bk.I.push(w,s,x, x,s,t); else bk.I.push(w,x,s, x,t,s); } }
     prev={q}; }
@@ -61773,7 +61808,7 @@ function irWall(B, pts, o){ if(pts.length<2) return; if(IRIS_CLAY) IR_US=o.us||0
     for(const [a,c] of [[A,C],[C,D]]) for(let k=0;k<n-1;k++){ if(o.flip) bk.I.push(a[k],c[k],a[k+1], a[k+1],c[k],c[k+1]); else bk.I.push(a[k],a[k+1],c[k], a[k+1],c[k+1],c[k]); } } }
 /* A STACK of beds round an outline: a butte, a mesa, a fin, a hoodoo. s: x,z, ex,ez (its half axes), rot, y0, H, M sides, r(h) its width up its height, us, hard (as a share of the width),
    rough, seed, dance (its step in the crowd; none: it stands still), lean [x,z] of its top. */
-function irStack(B, s){ if(IRIS_CLAY) IR_US=s.us||0.6; const M=s.M||9, us=s.us||0.6, sd=s.seed||0, cr=Math.cos(s.rot||0), sr=Math.sin(s.rot||0), hard=s.hard==null?0.12:s.hard, rf=s.r||(()=>1), DC=IRIS_DC, y0=s.y0, H=s.H, y1=y0+H, bk=irBk(B,s.x,s.z), O=[], LX=(s.lean||[0,0])[0], LZ=(s.lean||[0,0])[1], rough=s.rough==null?0.3:s.rough, tilt=s.tilt==null?1:s.tilt;
+function irStack(B, s){ if(IRIS_CLAY) IR_US=s.us||0.6; const M=s.near?12:s.M||9, us=s.us||0.6, sd=s.seed||0, cr=Math.cos(s.rot||0), sr=Math.sin(s.rot||0), hard=s.hard==null?0.12:s.hard, rf=s.r||(()=>1), DC=IRIS_DC, y0=s.y0, H=s.H, y1=y0+H, bk=irBk(B,s.x,s.z), O=[], LX=(s.lean||[0,0])[0], LZ=(s.lean||[0,0])[1], rough=s.rough==null?0.3:s.rough, tilt=s.tilt==null?1:s.tilt;
   const S0=irisU(s.x,0,s.z)*IRIS_PERIOD; for(let j=0;j<M;j++){ const a=j/M*Math.PI*2, c=Math.cos(a), n=Math.sin(a), p=s.pow||1, cp=Math.sign(c)*Math.pow(Math.abs(c),p), np=Math.sign(n)*Math.pow(Math.abs(n),p), R=1+rough*(arcVN(c*1.6+sd*2.3+9,n*1.6+sd+9)-0.5), x=cp*s.ex*R, z=np*s.ez*R; O.push([x*cr-z*sr, x*sr+z*cr]); }
   const dn=s.dance!=null, dw=s.dw||[0,Math.min(1.5,s.H/60)], wt=h=>dn?dw[0]+(dw[1]-dw[0])*h:0, ring=(q,f,u,lift,fl)=>{ const r=[], hs=[]; for(let j=0;j<M;j++){ const ox=O[j][0], oz=O[j][1]; let y=(q.s0+(q.s1-q.s0)*f-S0-(ox*IRIS_DS)*tilt)/DC; y=Math.max(y0,Math.min(y1,y)); const h=(y-y0)/H, k=rf(h)*(1+hard*q.hd)+lift/Math.max(6,Math.min(s.ex,s.ez));
         r.push(irPt(bk, s.x+ox*k+LX*h*h, y, s.z+oz*k+LZ*h*h, u, j/M*3, 0.6+0.4*Math.min(1,h*5), wt(h), dn?s.dance:(s.deep||0),0,0)); hs.push(y); } return {r,hs}; };
@@ -61781,7 +61816,10 @@ function irStack(B, s){ if(IRIS_CLAY) IR_US=s.us||0.6; const M=s.M||9, us=s.us||
   const e=Math.max(s.ex,s.ez)*IRIS_DS*tilt*1.3, b0=irBedAt(y0*DC+S0-e,us), b1=irBedAt(y1*DC+S0+e,us); let prev=null; const live=(a,j)=>a.hs[j]>y0+1e-3 && a.hs[j]<y1-1e-3;
   for(let b=b0;b<=b1;b++){ const q=irBed(b,us), du=q.u1-q.u0;
     // (in clay a bed is a coil, not a step: drawn in at the seams it shares with its neighbours, fullest a little under its middle; as many triangles as the step and its tread had)
-    if(IRIS_CLAY && !s.fine){ const lo=irBed(b-1,us), hi=irBed(b+1,us), e=Math.min(2.2,(q.s1-q.s0)*0.085), A=ring({s0:q.s0,s1:q.s1,hd:(q.hd+lo.hd)/2},0,q.u0+du*0.03,-e), Mm=ring(q,0.42,q.u0+du*0.42,e*0.9), C=ring({s0:q.s0,s1:q.s1,hd:(q.hd+hi.hd)/2},1,q.u1-du*0.03,-e); strip(A,Mm); strip(Mm,C); continue; }
+    if(IRIS_CLAY && !s.fine){ const lo=irBed(b-1,us), hi=irBed(b+1,us), e=Math.min(2.2,(q.s1-q.s0)*0.085);
+      if(s.near && q.s1-q.s0>11){ // (close to the lens a thick bed is two coils)
+        const mid=0.40+0.2*(q.hd*0.5+0.5), X=(f,hd,l)=>ring({s0:q.s0,s1:q.s1,hd},f,q.u0+du*(0.03+0.94*f),l), r0=X(0,(q.hd+lo.hd)/2,-e), r1=X(mid*0.45,q.hd,e), r2=X(mid,q.hd,-e*0.7), r3=X(mid+(1-mid)*0.42,q.hd*0.8,e*0.9), r4=X(1,(q.hd+hi.hd)/2,-e); strip(r0,r1); strip(r1,r2); strip(r2,r3); strip(r3,r4); continue; }
+      const A=ring({s0:q.s0,s1:q.s1,hd:(q.hd+lo.hd)/2},0,q.u0+du*0.03,-e), Mm=ring(q,0.42,q.u0+du*0.42,e*0.9), C=ring({s0:q.s0,s1:q.s1,hd:(q.hd+hi.hd)/2},1,q.u1-du*0.03,-e); strip(A,Mm); strip(Mm,C); continue; }
     const A=ring(q,0,q.u0+du*0.04,-0.5), C=ring(q,1,q.u1-du*0.04,-0.5); if(s.fine){ const Mm=ring(q,0.5,q.u0+du*0.5,0.7); strip(A,Mm); strip(Mm,C); } else strip(A,C);
     if(prev){ const uu=(prev.u0+prev.u1)/2; strip(ring(prev,1,uu,-0.5), ring(q,0,uu,-0.5), live); } prev=q; }
   { const q=irBed(irBedAt(y1*DC+S0,us),us), u=(q.u0+q.u1)/2, T_=[], hh=wt(1), k=rf(1)*(1+hard*q.hd)*0.985; for(let j=0;j<M;j++) T_.push(irPt(bk,s.x+O[j][0]*k+LX,y1,s.z+O[j][1]*k+LZ,u,j/M*3,1,hh,dn?s.dance:0,0,0)); const c0=irPt(bk,s.x+LX,y1+(s.dome||0),s.z+LZ,u,0,1,hh,dn?s.dance:0,0,0); for(let j=0;j<M;j++) bk.I.push(c0,T_[(j+1)%M],T_[j]); }
@@ -61795,7 +61833,7 @@ function irRope(B, pts, r, col, o){ o=o||{}; const K=o.K||6, n=pts.length, bk=ir
 /* — THE SKY, piped: a coil every two degrees, wavering, its colour off the hour's row (uBand); the sun a face of coils, the moon another; pips of clay for stars; the
      rainbow, seven of the country's own bands; and round the horizon two ranges of table-lands. All in display colours. — */
 function irSky(){
-  const band=new T.DataTexture(new Uint8Array(16*4),16,1,T.RGBAFormat); band.minFilter=band.magFilter=T.NearestFilter; band.generateMipmaps=false; IR_U.uBand.value=band;
+  const band=new T.DataTexture(new Uint8Array(16*4),16,1,T.RGBAFormat); band.minFilter=band.magFilter=IRIS_CLAY?T.LinearFilter:T.NearestFilter; band.generateMipmaps=false; IR_U.uBand.value=band;
   const S=v=>{ const c=irHex(v); return `vec3(${c.map(q=>q.toFixed(3)).join(',')})`; };
   const m=new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, depthTest:false, fog:false, uniforms:Object.assign({uBowC:{value:irDir(IR_STORM_AZ,-3)}}, irPick('uT','uBand','uDisc','uMoon','uStar','uStorm','uFarA','uFarB','uFlash')),
     vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
@@ -61812,7 +61850,7 @@ function irSky(){
         float wv=0.42*sin(az*3.0+0.6)+0.24*sin(az*7.0+2.1+uT*0.010)+0.13*sin(az*17.0+el*0.4);
         float q=max(0.0,(el+wv*smoothstep(0.5,4.0,el))*0.5), aa=clamp(fwidth(q)*1.4,0.0,1.0), n=floor(q), t=q-n; n=min(n,11.0);
         vec3 c=texture2D(uBand,vec2((n+0.5)/16.0,0.5)).rgb, up=texture2D(uBand,vec2((min(n+1.0,11.0)+0.5)/16.0,0.5)).rgb; c=mix(c,up,smoothstep(1.0-aa,1.0,t));
-        float rl=mix(0.90+0.13*rope(t)+0.05*(0.5-t), 1.0, aa); c*=rl*(0.985+0.03*n1(az*60.0+n*17.0));
+        float rl=mix(0.90+0.13*rope(t)+0.05*(0.5-t), 1.0, aa);${IRIS_CLAY?' c=mix(c,mix(c,up,smoothstep(0.55,1.0,t)*0.5+0.0),0.8); rl=mix(1.0,rl,0.42);':''} c*=rl*(0.985+0.03*n1(az*60.0+n*17.0));
         // stars: pips of clay
         if(uStar>0.01 && el>4.0){ vec2 s=vec2(az*17.2,el*0.30), i=floor(s), f=fract(s)-0.5; float r=h21(i); if(r>0.72){ vec2 o=vec2(h21(i+3.1),h21(i+7.7))*0.6-0.3; float z=0.035+0.07*h21(i+1.7), k=length(f-o), w=fwidth(k)+0.004; c=mix(c, mix(vec3(1.0,0.86,0.62),vec3(1.0,0.97,0.90),h21(i+5.0))*(0.82+0.18*sin(uT*(0.7+r)+r*40.0)), (1.0-smoothstep(z-w,z+w,k))*uStar*smoothstep(4.0,9.0,el)); } }
         // the sun: a face of coils, and the light it lies in, laid in three flat steps
@@ -61833,7 +61871,7 @@ function irSky(){
         if(el<5.2){ float a1=n1(hd.x*5.0+hd.y*3.7+9.0)*0.0; vec2 p=hd*4.2; float s1=n1(p.x*1.7+11.0)+n1(p.y*1.9+3.0), s2=n1(p.x*5.1+1.0)+n1(p.y*4.7+8.0), s3=n1(hd.x*31.0+4.0)+n1(hd.y*29.0+2.0);
           float A=0.9+1.7*smoothstep(0.92,1.02,s1)+1.0*smoothstep(1.05,1.12,s2)+1.3*smoothstep(1.52,1.56,s3), w=fwidth(el)*1.2;
           vec2 p2=hd*5.3+3.0; float r1=n1(p2.x*2.1+5.0)+n1(p2.y*1.7+1.0), r2=n1(p2.x*6.3+2.0)+n1(p2.y*5.9+6.0), r3=n1(hd.x*43.0+9.0)+n1(hd.y*41.0+7.0); float Bh=0.25+1.05*smoothstep(1.00,1.08,r1)+0.7*smoothstep(1.12,1.18,r2)+1.1*smoothstep(1.62,1.66,r3);
-          float b=fract(el*1.6+az*1.3), bs=0.90+0.16*step(0.5,b); c=mix(c,uFarA*bs,1.0-smoothstep(A-w,A+w,el)); b=fract(el*1.9+az*1.7+0.3); c=mix(c,uFarB*(0.86+0.24*step(0.5,b)),1.0-smoothstep(Bh-w,Bh+w,el)); }
+          ${IRIS_CLAY ? 'w+=0.07; c=mix(c,mix(c,uFarA,0.26),1.0-smoothstep(A-w,A+w,el)); c=mix(c,mix(c,uFarB,0.34),1.0-smoothstep(Bh-w,Bh+w,el)); }      // (the furthest things of all: a breath darker than the sky, no more)' : 'float b=fract(el*1.6+az*1.3), bs=0.90+0.16*step(0.5,b); c=mix(c,uFarA*bs,1.0-smoothstep(A-w,A+w,el)); b=fract(el*1.9+az*1.7+0.3); c=mix(c,uFarB*(0.86+0.24*step(0.5,b)),1.0-smoothstep(Bh-w,Bh+w,el)); }'}
         gl_FragColor=vec4(c,1.0);
       }` });
   m.extensions={derivatives:true}; const s=new T.Mesh(new T.SphereGeometry(1150,28,14), m); s.name='irSky'; s.frustumCulled=false; s.renderOrder=-3; return s;
@@ -61873,10 +61911,11 @@ function irClouds(){
         vOn=iK.x<0.5 ? (1.0-uStorm)*(iK.y<0.0 ? 1.0-uStar : 1.0) : uStorm; float on=smoothstep(iK.x>1.5?0.5:0.0,1.0,vOn), az=iA.x+walk, e=(iA.y+(iK.x>0.5&&iK.x<1.5 ? position.y*iA.w+13.0*(1.0-on) : iK.x>1.5 ? 1.0-(1.0-position.y)*on : position.y*on)*(iK.x>0.5&&iK.x<1.5 ? 1.0 : iA.w))*0.0174533, x=position.x*iA.z*(iK.x<0.5?on:1.0)*0.0174533/max(0.5,cos(e));      // (a cloud grows out of its own foot and goes back into it; the storm comes down from above, and lets its rain down) if(iK.x>1.5) x+=(1.0-position.y)*0.035*sin(uT*0.5+iK.y+position.x*2.0)+(1.0-position.y)*0.03;
         vec3 p=vec3(sin(az+x)*cos(e),sin(e),-cos(az+x)*cos(e))*1000.0; if(vOn<0.004) p*=0.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
     fragmentShader:`varying vec2 vU, vL; varying float vK, vOn; uniform sampler2D tC; uniform float uFlash; uniform vec3 uCl0,uCl1,uCl2,uCl3;
-      void main(){ vec4 t=texture2D(tC,vU); if(t.a<0.02) discard; float s=t.r/max(t.a,0.02); vec3 c=s<0.5 ? mix(uCl0,uCl1,s*2.0) : mix(uCl1,uCl2,s*2.0-1.0); float a=t.a, g=t.g/max(t.a,0.02);
+      void main(){ vec4 t=texture2D(tC,vU${IRIS_CLAY?',1.6':''}); if(t.a<0.02) discard; float s=t.r/max(t.a,0.02); vec3 c=s<0.5 ? mix(uCl0,uCl1,s*2.0) : mix(uCl1,uCl2,s*2.0-1.0); float a=t.a, g=t.g/max(t.a,0.02);
         c=mix(c, uCl3*(0.55+0.55*s), (vK<0.5 ? 0.62*step(0.5,g)+0.30*(1.0-vL.y)*(1.0-step(0.5,g)) : vK<1.5 ? 0.0 : 0.0));
         if(vK>0.5 && vK<1.5){ vec3 k=mix(vec3(0.055,0.06,0.17), vec3(0.20,0.22,0.46), s); vec3 l=mix(vec3(0.34,0.30,0.58), vec3(1.0,0.84,0.62), s); c=mix(k, l, smoothstep(0.42,0.95,vL.y)*(0.55+0.45*step(0.5,g))); c+=uFlash*vec3(0.55,0.55,0.95)*(0.4+0.6*s); }
         if(vK>1.5){ c=mix(vec3(0.11,0.13,0.34), vec3(0.42,0.52,0.86), s*(0.45+0.55*step(0.5,g))); a*=0.86*smoothstep(0.0,0.10,vL.y+0.02); c+=uFlash*vec3(0.3,0.3,0.6); }
+        ${IRIS_CLAY?'if(vK<1.5){ vec3 md=vK<0.5 ? mix(uCl1,uCl2,0.45) : vec3(0.24,0.24,0.46); c=mix(c,md,vK<0.5?0.46:0.26); a*=0.90; }      // (their coils are as far off as anything is: quiet, and soft at the edge)':''}
         gl_FragColor=vec4(c,a); }` });
   const o=new T.Mesh(g,m); o.name='irClouds'; o.frustumCulled=false; o.renderOrder=-2; return o;
 }
@@ -61944,10 +61983,10 @@ const irLinC=h=>{ const c=irisLin(h); return [c.r,c.g,c.b]; };
 // a height in steps along a wall: a level held, then the next (n of them between lo and hi)
 const irSteps=(i,sd,lo,hi,n)=>lo+(hi-lo)*Math.round(Math.max(0,Math.min(1,arcVN(i*0.055+sd*3.7,sd*1.9)*1.5-0.25))*n)/n;
 function irRoadWall(B, F, i0, i1, side, lat, H, o){ o=o||{}; const st=o.step||2, pts=[], v=[], sd=o.seed||0, e=o.end==null?6:o.end; for(let i=i0;i<=i1;i+=st){ const p=irAt(i,side*lat(i)), k=Math.min(1,(i-i0)/e,(i1-i)/e), hh=H(i)*(0.12+0.88*(e?Math.round(k*3)/3:1)); pts.push({x:p.x,z:p.z,nx:p.nx,nz:p.nz,y0:F.groundAt(p.x,p.z)-7,y1:p.y+hh,i}); v.push(i*0.11); }
-  irWall(B, pts, Object.assign({ v, off:(k,h)=>-h*(o.batter==null?7:o.batter)+(o.rough==null?11:o.rough)*(arcVN(k*0.37*st/2+sd*7.1,sd+h*1.3)-0.5)+3*Math.sin(k*1.1*st/2+sd) }, o)); return pts; }
-function irHoodoo(B, F, x, z, H, w, R, k){ const y0=F.footAt(x,z,w)-3, cap=6+0.09*H, lean=[(R()-0.5)*H*0.10,(R()-0.5)*H*0.10], ph=R()*6.28, sd=R()*50, top=(H-cap)/60*0.92; irStack(B,{x,z,ex:w,ez:w*(0.8+0.3*R()),rot:R()*3,M:IRIS_CLAY?10:8,y0,H:H-cap+3,us:0.80,hard:0.15,seed:sd,rough:0.35,lean,dance:k,dw:[0,top], r:h=>1+0.95*Math.exp(-h*9)-0.42*fSm(0.35,0.95,h)+0.10*Math.sin(h*9+ph)});
-  irStack(B,{x:x+lean[0],z:z+lean[1],ex:w*(1.25+0.35*R()),ez:w*(1.15+0.3*R()),rot:R()*3,M:IRIS_CLAY?10:8,y0:y0+H-cap,H:cap,us:0.7,hard:0.03,seed:sd+3,rough:0.4,dance:k,dw:[top,top*1.05],r:h=>h<0.5?0.86+0.3*h:1.02-0.25*(h-0.5),dome:2}); }
-function irMesa(B, F, x, z, ex, ez, rot, H, sd, o){ const y0=F.footAt(x,z,Math.max(ex,ez))-8; irStack(B, Object.assign({x,z,ex,ez,rot,M:14,y0,H:H+8,us:0.36,hard:0.055,seed:sd,rough:0.42,pow:0.82, r:h=>1+0.62*Math.exp(-h*7.5)-0.10*h-(h>0.72?0.10:0)}, o||{})); }
+  irWall(B, pts, Object.assign({ near:true, v, off:(k,h)=>-h*(o.batter==null?7:o.batter)+(o.rough==null?11:o.rough)*(arcVN(k*0.37*st/2+sd*7.1,sd+h*1.3)-0.5)+3*Math.sin(k*1.1*st/2+sd) }, o)); return pts; }
+function irHoodoo(B, F, x, z, H, w, R, k, near){ const y0=F.footAt(x,z,w)-3, cap=6+0.09*H, lean=[(R()-0.5)*H*0.10,(R()-0.5)*H*0.10], ph=R()*6.28, sd=R()*50, top=(H-cap)/60*0.92; irStack(B,{x,z,ex:w,ez:w*(0.8+0.3*R()),rot:R()*3,M:IRIS_CLAY?7:8,near:IRIS_CLAY&&near,y0,H:H-cap+3,us:0.80,hard:0.15,seed:sd,rough:0.35,lean,dance:k,dw:[0,top], r:h=>1+0.95*Math.exp(-h*9)-0.42*fSm(0.35,0.95,h)+0.10*Math.sin(h*9+ph)});
+  irStack(B,{x:x+lean[0],z:z+lean[1],ex:w*(1.25+0.35*R()),ez:w*(1.15+0.3*R()),rot:R()*3,M:IRIS_CLAY?7:8,near:IRIS_CLAY&&near,y0:y0+H-cap,H:cap,us:0.7,hard:0.03,seed:sd+3,rough:0.4,dance:k,dw:[top,top*1.05],r:h=>h<0.5?0.86+0.3*h:1.02-0.25*(h-0.5),dome:2}); }
+function irMesa(B, F, x, z, ex, ez, rot, H, sd, o){ const y0=F.footAt(x,z,Math.max(ex,ez))-8; irStack(B, Object.assign({x,z,ex,ez,rot,M:IRIS_CLAY?11:14,y0,H:H+8,us:0.36,hard:0.055,seed:sd,rough:0.42,pow:0.82, r:h=>1+0.62*Math.exp(-h*7.5)-0.10*h-(h>0.72?0.10:0)}, o||{})); }
 function irCactus(B, F, x, z, H, R, k){ const y=F.groundAt(x,z)-1.5, G=[irLinC(0x2C9C74),irLinC(0x1F7F6A),irLinC(0x55A83C)][(R()*3)|0], w=H*0.075, a=R()*6.28, c=Math.cos(a), s=Math.sin(a), st=[]; for(let q=0;q<=5;q++) st.push(IR_V(x,y+H*q/5,z)); irRope(B,st,t=>w*(0.86+0.22*Math.sin(t*3.1)),G,{K:7,up:IR_V(1,0,0),dance:[k,y]});
   for(const [sg,h0,h1,l] of [[1,0.36,0.80,0.21],[-1,0.50,0.92,0.18]]){ if(sg<0 && R()<0.2) continue; const P=[]; for(const [q,v] of [[0,0],[0.7,0.02],[1,0.10],[1.02,0.5],[1,1]]) P.push(IR_V(x+c*sg*H*l*q,y+H*(h0+(h1-h0)*v),z+s*sg*H*l*q)); irRope(B,P,w*0.62,G,{K:6,up:IR_V(-s,0.01,c),dance:[k,y]}); } }
 /* the Spire: one rope wound up from the ground, thinner as it climbs, taking its colour from whatever bed it is passing through */
@@ -61976,8 +62015,9 @@ function irKiln(B, F, i, o, S){ if(IRIS_CLAY) IR_US=0.6; const p=irAt(i,o), y=F.
   irRope(B,[[mw,0]].concat(D,[[-mw,0]]).map(([a,b])=>{ const v=out(a*1.12,b*1.05); v.x+=p.nx*1.2; v.z+=p.nz*1.2; return v; }),S*0.085,irLinC(0xB8431E),{K:6,up:IR_V(p.nx,0,p.nz),glow:0.16}); }
 /* the Bridge: the road's own ground carried over the gorge on a slab of rock with two openings worn through under it */
 function irBridge(B, F){ if(IRIS_CLAY) IR_US=0.6; const a=IR_G.a-6, b=IR_G.b+6, LO=[HW*1.28+5.5, HW*2.2+5.5], piers=[[IR_G.a+4,IR_G.a+24],[IR_G.a+29,IR_G.b-4]], bot=(i,top)=>{ for(const [p,q] of piers) if(i>p&&i<q){ const t=Math.abs((i-p)/(q-p)*2-1); return top-15-(top-IR_G.FLOOR-15)*Math.pow(t,3.4); } return IR_G.FLOOR-6; };
-  const edge=[[],[]], bk=irBk(B,SAMP[260].p.x,SAMP[260].p.z), plane=(s,o)=>s.p.y+Math.sin(s.bank||0)*-innerSign*o-0.8; let prev=null;
+  const still0=irBk(B,SAMP[260].p.x,SAMP[260].p.z).P.length/3, edge=[[],[]], bk=irBk(B,SAMP[260].p.x,SAMP[260].p.z), plane=(s,o)=>s.p.y+Math.sin(s.bank||0)*-innerSign*o-0.8; let prev=null;
   for(let i=a;i<=b;i++){ const s=SAMP[i], row=[]; for(const o of [LO[0],HW*0.6,-HW*0.6,-HW*1.5,-LO[1]]){ const p=irAt(i,o), y=plane(s,o); row.push(irPt(bk,p.x,y,p.z,irisU(p.x,F.before(p.x,p.z)*0.62,p.z)*0.6,p.z/60,1)); } if(prev) for(let q=0;q<4;q++) bk.I.push(prev[q],row[q],prev[q+1], prev[q+1],row[q],row[q+1]); prev=row; }
+  bk.still=[still0,bk.P.length/3];      // (what the road lies on is not kneaded: it must not come up through it)
   let soff=null; for(let i=a;i<=b;i+=2){ const s=SAMP[i], S=[]; [LO[0],-LO[1]].forEach((o,n)=>{ const p=irAt(i,o), y1=plane(s,o)-0.3, y0=Math.min(y1-4,bot(i,y1)); edge[n].push({x:p.x,z:p.z,nx:-p.nx,nz:-p.nz,y0,y1}); });
     for(const o of [LO[0]-1,HW*0.7,-HW*0.7,-LO[1]+1]){ const p=irAt(i,o), y=bot(i,plane(s,o))+(Math.abs(o)<30?5:0); S.push(irPt(bk,p.x,y,p.z,irisU(p.x,y,p.z)*0.6,o/40,0.55)); } if(soff) for(let q=0;q<3;q++) bk.I.push(soff[q],S[q],soff[q+1], soff[q+1],S[q],S[q+1]); soff=S; }
   for(const e of edge) irWall(B,e,{us:0.6,deep:1,hard:1.6,cap:0,off:(k,h)=>h>0.92?0.6:-1.5+4*(arcVN(k*0.5,h*4)-0.5)});
@@ -62001,14 +62041,14 @@ function irCountry(B, F){ const R=harbRnd(0x1A15C), OUT=HW*1.28, INN=HW*2.2, fit
   irMesa(B,F,-585,-420,66,48,0.5,265,2.2); irMesa(B,F,-500,-300,15,13,0.2,190,5.1,{M:9,us:0.5}); irMesa(B,F,-690,90,44,34,1.1,120,4.4); irMesa(B,F,-560,330,74,48,0.3,92,7.7);
   irSpire(B,F);
   // — GOLD: the Crowd. Shoulder to shoulder either side, tallest at the back, and the balanced rock —
-  { let k=0; for(let i=125;i<=214;i+=3.1){ for(const [o0,side,n] of [[OUT+9,1,2],[INN+10,-1,2]]) for(let q=0;q<n;q++){ if(side<0 && i>150 && i<206 && q===0 && R()<0.55) continue; const w=4.6+3.4*R()+q*1.6, o=o0+w*1.3+q*(24+12*R())+(q?0:R()*7), p=irAt(i+(R()-0.5)*2,side*o), H=(q?58:34)+R()*(q?46:30); if(!fit(p.x,p.z,w*1.75,4)) continue; if(Math.hypot(p.x-IR_SPIRE.x,p.z-IR_SPIRE.z)<104) continue; irHoodoo(B,F,p.x,p.z,H,w,R,k++); } } }
+  { let k=0; for(let i=125;i<=214;i+=3.1){ for(const [o0,side,n] of [[OUT+9,1,2],[INN+10,-1,2]]) for(let q=0;q<n;q++){ if(side<0 && i>150 && i<206 && q===0 && R()<0.55) continue; const w=4.6+3.4*R()+q*1.6, o=o0+w*1.3+q*(24+12*R())+(q?0:R()*7), p=irAt(i+(R()-0.5)*2,side*o), H=(q?58:34)+R()*(q?46:30); if(!fit(p.x,p.z,w*1.75,4)) continue; if(Math.hypot(p.x-IR_SPIRE.x,p.z-IR_SPIRE.z)<104) continue; irHoodoo(B,F,p.x,p.z,H,w,R,k++,q===0); } } }
   { const p=irAt(203,-(INN+52)), y0=F.footAt(p.x,p.z,22)-3; irStack(B,{x:p.x,z:p.z,ex:15,ez:13,rot:0.4,M:10,y0,H:66,us:0.8,hard:0.12,rough:0.3,seed:3,r:h=>1+0.8*Math.exp(-h*6)-0.62*h}); irStack(B,{x:p.x+3,z:p.z,ex:35,ez:29,rot:0.9,M:14,y0:y0+62,H:50,us:0.75,hard:0.04,rough:0.22,seed:6,dance:1,dw:[0,1.3],fine:true,r:h=>Math.pow(Math.max(0.03,1-Math.pow(Math.abs(2*h-0.92),2.4)),0.55)}); }
   irMesa(B,F,-420,-1420,96,62,0.2,190,1.2); irMesa(B,F,-690,-1290,30,24,1.0,230,8.1,{M:11,us:0.5}); irMesa(B,F,-1180,-1100,80,60,0.8,150,3.8);
   // — COBALT: the Bridge —
   irBridge(B,F); irMesa(B,F,70,-1500,120,70,0.1,230,6.4); irMesa(B,F,330,-640,110,64,0.5,150,1.9);
   // — THE SLOT: two walls that lean together over the road, a stone jammed between them —
   for(const side of [1,-1]){ const pts=[], v=[], L=i=>{ const m=side>0?0:Math.max(0,310-i,i-376); return 37.5+4*arcVN(i*0.16+side*5,2)+m*5.2+Math.max(0,304-i,i-382)*4; }, Y=[]; for(let i=296;i<=390;i+=2){ const p=irAt(i,side*L(i)), k=Math.min(1,(i-296)/8,(390-i)/8); pts.push({x:p.x,z:p.z,nx:p.nx,nz:p.nz,y0:p.y-9,y1:p.y+(104+24*Math.round(arcVN(i*0.11+side*3,4)*2.4)/2)*(0.30+0.70*k),i}); v.push(i*0.11); Y.push(p.y); }
-    irWall(B,pts,{us:0.62,hard:3.6,cap:40,slot:true,v,off:(k,h,p)=>{ const y=p.y0+(p.y1-p.y0)*h-Y[k]; return -5*arcVN(k*0.3+side*4,y*0.05)-6*fSm(8,36,y)*(1-fSm(50,84,y))*arcVN(k*0.21,side+7)+(19*fSm(84,112,y)+2)*(p.i>302&&p.i<384?1:0)-2; }}); }
+    irWall(B,pts,{us:0.62,hard:3.6,cap:40,slot:true,near:true,seed:side+5,v,off:(k,h,p)=>{ const y=p.y0+(p.y1-p.y0)*h-Y[k]; return -5*arcVN(k*0.3+side*4,y*0.05)-6*fSm(8,36,y)*(1-fSm(50,84,y))*arcVN(k*0.21,side+7)+(19*fSm(84,112,y)+2)*(p.i>302&&p.i<384?1:0)-2; }}); }
   { const s=SAMP[346]; irStack(B,{x:s.p.x,z:s.p.z,ex:30,ez:23,rot:0.6,M:12,y0:s.p.y+103,H:36,us:0.8,hard:0.05,rough:0.25,seed:4,fine:true,r:h=>Math.pow(Math.max(0.04,1-Math.pow(Math.abs(2*h-1),2.2)),0.5)}); }
   irMesa(B,F,600,-1210,90,70,0.6,175,5.5); irMesa(B,F,960,-900,110,80,0.9,160,7.1);
   // — THE STORM: fins, broadside to you, one after another in the last of the sun; the hub of the carousel —
@@ -62049,8 +62089,8 @@ function irDress(){
   const F=irisField(innerSign, IR_TUN); irCarve(F); P.F=F;
   // the flesh the shared builder leaves on every course: the pink lines at the road's edges, the membrane, the motes
   for(const o of [...G.children]){ const m=o.material; if(!m || Array.isArray(m)) continue; if((o.isLine && m.blending===T.AdditiveBlending) || (o.isMesh && m.transparent && m.opacity<0.2 && m.depthWrite===false && m.color && m.color.getHex()===0xff6f96)) o.visible=false; }
-  if(TRACK_PULSE.motes) TRACK_PULSE.motes.visible=IRIS_CLAY;   // (in the clay, her first dressing's dust hangs in the sun again)
-  const B=irBag(); irCountry(B, F); irShade(B, F);
+  if(TRACK_PULSE.motes) { TRACK_PULSE.motes.visible=IRIS_CLAY; if(IRIS_CLAY) TRACK_PULSE.motesDim=0.85; }   // (in the clay, her first dressing's dust hangs in the sun again)
+  IR_ENDS=[]; const B=irBag(); irCountry(B, F); if(IRIS_CLAY) irBits(B, F); irShade(B, F);
   const near=irNearRoad(); irLand(F, mat(landS,{per:IRIS_PERIOD, land:true, rel:0.55}), G, near); P.tris=irFlush(B, mat(rockS,{per:360, side:T.DoubleSide, rel:0.8}), 'irRock', near); IR_US=0;
   // the road's clay, and the jump ramps' (brick, their arrow cream)
   { const r=G.getObjectByName('road'); if(r){ const g=r.geometry, uv=g.attributes.uv, k=new Float32Array(uv.count*4); for(let i=0;i<uv.count;i++){ const s=(i>>1)%N, t=IR_TUN.reduce((q,[a,b])=>Math.max(q,Math.min(fSm(a-10,a+3,s),1-fSm(b-3,b+10,s))),0); k[i*4+2]=0.30*t; } g.setAttribute('aK',new T.BufferAttribute(k,4)); const old=r.material; r.material=mat(irRoadTex(),{road:true, side:T.DoubleSide, per:44, rel:0.75}); if(old.map) old.map.dispose(); old.dispose(); } }
@@ -62067,7 +62107,7 @@ function irDress(){
   { const pos=[], al=[], ix=[], L=irDir(IR_HOURS[3].sun[0],62); for(const [i,o,r] of IR_SHAFTS){ const p=irAt(i,o), y=SAMP[i].p.y+Math.sin(SAMP[i].bank||0)*-innerSign*o; for(const a of [0,1.05,2.1]){ const cx=Math.cos(a)*r*0.62, cz=Math.sin(a)*r*0.62, n=pos.length/3; for(const [s,h] of [[-1,0],[1,0],[-1,1],[1,1]]){ const k=1-0.35*h; pos.push(p.x+s*cx*k+L.x/L.y*118*h, y+0.5+118*h, p.z+s*cz*k+L.z/L.y*118*h); al.push(s,h); } ix.push(n,n+1,n+2, n+1,n+3,n+2); } }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(al,2)); g.setIndex(ix); const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.AdditiveBlending, uniforms:irPick('uT'), vertexShader:'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'varying vec2 vU; uniform float uT; void main(){ float s=1.0-abs(vU.x); gl_FragColor=vec4(vec3(1.0,0.66,0.30)*0.17*s*s*(3.0-2.0*s)*(0.25+0.75*vU.y)*(0.9+0.1*sin(uT*0.7+vU.x*3.0)),1.0); }'})); m.name='irShafts'; m.renderOrder=4; G.add(m); P.shafts=m; }
   skyDome=irSky(); skyDome.add(irClouds()); G.add(skyDome); P.sky=skyDome;
-  { const g=new T.Group(); g.name='irisCountry'; G.add(g); }
+  { const g=new T.Group(); g.name='irisCountry'; G.add(g); if(IRIS_CLAY){ const c=new T.Group(); c.name='irClay'; g.add(c); } }
   groundPlane.visible=false; camera.far=2700; camera.updateProjectionMatrix(); flesh.intensity=0;
   irTick(P, 0); return P; }
 

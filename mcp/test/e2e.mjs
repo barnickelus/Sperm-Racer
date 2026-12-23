@@ -1329,7 +1329,7 @@ await check('Lily, the quiet hour: a soft sky, a lane of clear water over the mi
   json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
   for (const n of ['lilyQuiet', 'lqSky', 'lilyWorks', 'lySky']) assert.ok(!(await has(n)), 'none of it is on Clara: ' + n);
 });
-await check('Iris, the clay country: rock up to the road, a piped sky and its clouds, the slot\'s shafts, all off the road; seven hours of light in a lap, none washed out; the smashables, pads and ramps stand where they stood; ?iris=0 builds her as she stands, and none of it is on another course', async () => {
+await check('Iris in real clay: rock up to the road, stones and cut coils at the kerbs, a piped sky, the slot\'s shafts, all off the road; seven hours of light in a lap, none washed out, and the lens on the race; the smashables, pads and ramps stand where they stood; ?iris=1 is the country in flat steps and ?iris=0 the original, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Iris', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
   for (const n of ['irisCountry', 'irSky', 'irClouds', 'irLand_00', 'irLand_33', 'irLand_out', 'irShafts']) assert.ok((await node(n)).type, n + ' is on the course');
@@ -1343,23 +1343,26 @@ await check('Iris, the clay country: rock up to the road, a piped sky and its cl
   for (const u of [0.06, 0.24, 0.37, 0.48, 0.61, 0.77, 0.93]) {
     json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.5 }));
     const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Iris is not washed out at ${u}: ` + JSON.stringify(li));
-    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.mist === 0 && l.aer === 0, 'no veil over the colour at ' + u); seen.add(String(l.litCol)); }
+    const l = json(await call('race_fx', {})).lux.light; assert.ok(l.mist === 0 && l.aer === 0, 'no veil over the colour at ' + u); assert.ok(l.lens > 0.001 && l.lens < 0.01 && l.lensA >= 200, 'far things are a little out of focus, near ones are not: ' + JSON.stringify([l.lens, l.lensA])); seen.add(String(l.litCol)); }
   assert.ok(seen.size >= 4, 'the light on the racers changes round the lap: ' + [...seen]);
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors in the clay country');
-  // ?iris=0: Iris exactly as she stands, on a page of its own
+  assert.ok((await node('irClay')).type, 'she is in real clay');
+  // ?iris=1: the country in flat steps, as it was; ?iris=0: the original; each on a page of its own
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
-  try {
-    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&iris=0`, { waitUntil: 'load', timeout: 180000 });
-    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /iris=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
-    assert.ok(off, 'the ?iris=0 page connects');
+  try { for (const v of [1, 0]) {
+    const pp = await b.newPage({ viewport: { width: 960, height: 600 } }), at = new RegExp('iris=' + v); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&iris=${v}`, { waitUntil: 'load', timeout: 180000 });
+    let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => at.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
+    assert.ok(off, `the ?iris=${v} page connects`);
     json(await call('race_setup', { course: 'Iris', character: 'king', seed: 3, page: off.page })); json(await call('race_start', { page: off.page }));
-    for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?iris=0 has none of it: ' + n);
-    assert.equal(await laid(off.page), mine, 'the smashables, the pads, the ramps and the hazards stand in the same places either way');
-    const l = json(await call('race_fx', { page: off.page })).lux.light; assert.ok(l.mist > 0.2 && l.aer === 0.75, '?iris=0 keeps her air as it stands: ' + JSON.stringify(l));
+    assert.ok((await callRaw('scene_graph', { root: 'irClay', depth: 0, page: off.page })).isError, `?iris=${v} is not in clay`);
+    assert.equal(await laid(off.page), mine, `the smashables, the pads, the ramps and the hazards stand in the same places with ?iris=${v}`);
+    const l = json(await call('race_fx', { page: off.page })).lux.light;
+    if (v) { assert.ok((await node('irisCountry', off.page)).type, '?iris=1 is the same country'); assert.ok(l.lens === 0 && l.mist === 0, '?iris=1 has no lens: ' + JSON.stringify(l)); }
+    else { for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0, page: off.page })).isError, '?iris=0 has none of it: ' + n); assert.ok(l.mist > 0.2 && l.aer === 0.75, '?iris=0 keeps her air as it stands: ' + JSON.stringify(l)); }
+    await pp.close(); for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => at.test(q.url)); k++) await new Promise(r => setTimeout(r, 500)); }
   } finally { await b.close(); }
-  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.some(q => /iris=0/.test(q.url)); k++) await new Promise(r => setTimeout(r, 500));
   json(await call('race_setup', { course: 'Clara', character: 'king', seed: 3 })); json(await call('race_start'));
   for (const n of ['irisCountry', 'irSky']) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Clara: ' + n);
 });
