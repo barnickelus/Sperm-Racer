@@ -20,5 +20,5 @@
     batch(bwGeo('boxc'), tread, {key:'stairtread', inkW:0.6}); batch(bwGeo('boxc'), side, {key:'stairside', inkW:0.8}); batch(bwGeo('boxc'), post, {key:'rail', inkW:0.7}); batch(bwGeo('boxc'), rail, {key:'rail', inkW:0.7});
     const cy=(y,a,b,l,c,open)=>({g:new T.CylinderGeometry(a,b,l,14,1,!!open), m:bwM(0,y,0,1), c}), ex=[]; for(let i=0;i<5;i++){ const v=i*1.31; ex.push({g:new T.BoxGeometry(2.6,1.6,2.2), m:bwM(Math.cos(v)*2.4,(old?13.2:17.4)+0.5*Math.sin(i*2.2),Math.sin(v)*2.4,1,1,1,0.3*i,v,0.4), c:[0xf0e6d0,0xd8b060,0xe8e8e8,0xb8402c,0xc8b890][i]}); }
     batch(bwMerge(old ? [cy(7,4.9,4.7,14,0x26262c), cy(14.4,5.3,5.3,1.2,0x3a3a42), cy(1,5.1,5.1,1.6,0x3a3a42), cy(14.9,4.3,4.3,0.4,0x121216), ...ex]
-      : Y89() ? [cy(9,5.2,5.2,18,0x3f6a58), cy(6,5.45,5.45,1,0x54806c), cy(12.4,5.45,5.45,1,0x54806c), cy(18.2,5.5,5.5,1,0xe8e4d8), cy(18.6,4.7,4.7,0.4,0x18181c), ...ex]
+      : Y87() ? [cy(9,5.2,5.2,18,0x3f6a58), cy(6,5.45,5.45,1,0x54806c), cy(12.4,5.45,5.45,1,0x54806c), cy(18.2,5.5,5.5,1,0xe8e4d8), cy(18.6,4.7,4.7,0.4,0x18181c), ...ex]
       : [cy(9,5.2,5.0,18,0x5c6a78), cy(18.2,5.6,5.6,1.4,0x2a2c32), cy(18.8,4.7,4.7,0.4,0x18181c), cy(16,5.35,5.35,3.4,0x22242a), ...ex.slice(0,3)]), bin, {key:'stairbin'}); W.stairs=STAIRS.filter(x=>!onPier(x,Z+5)); }

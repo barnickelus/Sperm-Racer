@@ -2,7 +2,7 @@
   // RADIOS. In 1927 radio was new: a set in the doorway of a cigar store or a tea room, the dance music and, of an afternoon, a
   // ballgame, the crowd rising under the announcer when the ball is hit (research TOP-139: network radio brand new that summer;
   // TOP-080: the home-run race everyone talked of). In late October 1929 the set on the lunch counter has the college game of an
-  // afternoon and the closing markets at five (TOP-145, TOP-068). In 1989 a transistor radio or a box on a beach blanket, the
+  // afternoon and the closing markets at five (TOP-145, TOP-068). In 1987 a transistor radio or a box on a beach blanket, the
   // ballgame or the hits; today a telephone's speaker on the sand. The announcer is never words, only a voice's patter
   // (airPatter). In 1927 and 1929 the music is the station's records: American 78s of 1920 to 1925, out of copyright (the steward's
   // leave, 2026-12-21; ac-music/pd/records.json), one after another with the announcer between, and every set in town is on the
@@ -10,7 +10,7 @@
   // instead, its own pile of records (waltzes, Hawaiian guitars and sweet bands; or the hot dance bands), a needle set down on each. Later years play the game's own
   // pieces (g_music.js) through the set's small speaker; so do the old ones if the records cannot be fetched. Heard only near the set.
   // THE MACHINES. In 1927 the hall's site takes delivery of steel: a beam set down rings, and hammers knock (g4d_site27.js); in
-  // 1929 riveters rattle on the new tower's frame (d2_details.js). The great wheel's motor hums on its pier in summer. In 1989
+  // 1929 riveters rattle on the new tower's frame (d2_details.js). The great wheel's motor hums on its pier in summer. In 1987
   // and today the casinos' air-conditioning drones along their walls on the land side of the boards. Worksites by day only.
   const acRadio=(()=>{
     let A=null, era='', spots=null, hums=null, M=null;
@@ -39,7 +39,7 @@
     function place(){
       const out=[], E=W.era, sh=(t,y,z)=>acMusic.shops(t,y,z), TY=MAP.TOWN_Y, DY=MAP.DECK_Y;
       const spot=(p,set,prog,o)=>{ if(p) out.push(Object.assign({x:p[0], y:p[1], z:p[2], set, prog, R:340, lvl:1, k:0, live:false}, o)); };
-      if(E==='1927'){
+      if(E==='1927' || E==='1932' || (E==='1929' && !FALL())){   // (1932: the same records, five years old by then)
         for(const p of sh('CIGARS', TY+28, -30)) spot(p, 'am', h=>h>=13.5 && h<17 ? 'ball' : h>=9 && h<23 ? 'station' : null);
         for(const p of sh('TEA ROOM', TY+28, -30)) spot(p, 'horn', h=>h>=10 && h<18.5 ? 'disc' : null, {lvl:0.75, R:300, pk:'tea'});
         for(const p of sh('ICE CREAM SODAS', TY+28, -30)) spot(p, 'horn', h=>h>=11 && h<22 ? 'disc' : null, {lvl:0.7, R:280, pk:'soda'});
@@ -51,9 +51,9 @@
       } else {
         // on the sand, by the umbrellas, by day and dry: a radio among every few dozen
         const hs=(x,z,k)=>{ const v=Math.sin(x*0.01731+z*0.02719+k*7.13)*43758.5453; return v-Math.floor(v); };
-        const U=(W.umbrellas||[]).filter(u=>hs(u[0],u[2],61)<(Y89() ? 0.07 : 0.05));
+        const U=(W.umbrellas||[]).filter(u=>hs(u[0],u[2],61)<(Y87() ? 0.07 : 0.05));
         for(const u of U.slice(0,14)){ const x=u[0], z=u[2], ball=hs(x,z,62)<0.35;
-          spot([x+8, sandY(x+8,z+6)+4, z+6], Y89() ? 'tiny' : 'phone', h=>h>=9.5 && h<18.5 ? (ball && h>=13 && h<16.5 ? 'ball' : Y89() ? 'records89' : 'popnow') : null, {R:300, lvl:Y89() ? 1 : 0.75, beach:true}); }
+          spot([x+8, sandY(x+8,z+6)+4, z+6], Y87() ? 'tiny' : 'phone', h=>h>=9.5 && h<18.5 ? (ball && h>=13 && h<16.5 ? 'ball' : Y87() ? 'records87' : 'popnow') : null, {R:300, lvl:Y87() ? 1 : 0.75, beach:true}); }
       }
       // (a set too near a place with its own music is left quiet, so two tunes are not heard over each other)
       const mus=acMusic.places||[];
@@ -94,7 +94,7 @@
     // what the station (or this phonograph) has on now, by the clock: put that record on at the right place in it, or between
     // records let the announcer talk (a phonograph is quiet while the record is changed, then the needle goes down)
     function spin(s, t){
-      const REC=acMusic.rec, disc=s.now==='disc', list=disc ? s.pile : (s.stn||(s.stn=REC.order(STATION, W.era==='1929' ? 29 : 27)));
+      const REC=acMusic.rec, disc=s.now==='disc', list=disc ? s.pile : (s.stn||(s.stn=REC.order(STATION, Y29() || Y32() ? 29 : 27)));
       const a=REC.at(list, disc ? PILE_GAP : ON_AIR_GAP, W.t+(disc ? s.toff : 0));
       const ahead=a.id ? (a.left<20 ? list[(list.indexOf(a.id)+1)%list.length] : null) : a.next;
       if(ahead) REC.need(ahead);   // (fetch the next a little before it is due)
@@ -130,9 +130,9 @@
     function machines(){
       const out=[], E=W.era;
       if(E==='1927' && W.site27) out.push({kind:'site', x:W.site27[0], y:MAP.TOWN_Y+20, z:W.site27[2], R:900, h:[7,18], t:0});
-      if(E==='1929' && W.steel29) out.push({kind:'rivet', x:W.steel29[0], y:MAP.TOWN_Y+400, z:W.steel29[2], R:1400, h:[7,17.5], t:0});
-      if(E==='1927' && W.wheelAt) out.push({kind:'wheel', x:W.wheelAt[0], y:MAP.DECK_Y+40, z:W.wheelAt[2], R:520, h:[9,23.5], t:0, hum:true});
-      if(E==='1989' || E==='now') for(const x of (E==='1989' ? [300,-900,-3600,4600,2600] : [-5200,-3600,4600,6250,300])) out.push({kind:'cool', x, y:MAP.TOWN_Y+60, z:-80, R:420, h:[0,24], t:0, hum:true});
+      if(E==='1929' && FALL() && W.steel29) out.push({kind:'rivet', x:W.steel29[0], y:MAP.TOWN_Y+400, z:W.steel29[2], R:1400, h:[7,17.5], t:0});
+      if((E==='1927' || E==='1932' || (E==='1929' && !FALL())) && W.wheelAt) out.push({kind:'wheel', x:W.wheelAt[0], y:MAP.DECK_Y+40, z:W.wheelAt[2], R:520, h:[9,23.5], t:0, hum:true});
+      if(E==='1987' || E==='now') for(const x of (E==='1987' ? [300,-900,-3600,4600,2600] : [-5200,-3600,4600,6250,300])) out.push({kind:'cool', x, y:MAP.TOWN_Y+60, z:-80, R:420, h:[0,24], t:0, hum:true});
       return out;
     }
     function humOpen(m){

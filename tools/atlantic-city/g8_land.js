@@ -192,9 +192,9 @@
     // (as many as a phone can carry: a sample, evenly, if there are too many)
     const cap=Math.round((now?15000:11000)*W.quality); let keep=cand;
     if(cand.length>cap){ const p=cap/cand.length; keep=cand.filter(h=>h.r<p); }
-    // (the rows of the city's own streets thin out with the years: a few gone by 1989, about one in five today, each one by its
-    //  own place, so a house gone in 1989 is gone today as well; where it stood, a lot of weeds. HISTORY.md)
-    const vac=h=>{ const q=Math.abs(Math.sin(h.x*0.0123+h.z*0.0191+0.7)*43758.5453)%1; return h.part==='city' && h.row && q<(TODAY()?0.2:Y89()?0.08:0); }, lotsL=[];
+    // (the rows of the city's own streets thin out with the years: a few gone by 1987, about one in five today, each one by its
+    //  own place, so a house gone in 1987 is gone today as well; where it stood, a lot of weeds. HISTORY.md)
+    const vac=h=>{ const q=Math.abs(Math.sin(h.x*0.0123+h.z*0.0191+0.7)*43758.5453)%1; return h.part==='city' && h.row && q<(TODAY()?0.2:Y87()?0.08:0); }, lotsL=[];
     for(const h of keep){ if(now && vac(h)){ lotsL.push({x:h.x, y:LY_DRY, z:h.z, s:h.hd-4, sy:1.2, sz:h.hw-4, ry:h.ry, c:Pk([0x9a9a68,0xa49a72,0x8a9458])}, {x:h.x+Rr(-8,8), y:LY_DRY+1, z:h.z+Rr(-8,8), s:Rr(10,20), sy:Rr(4,10), sz:Rr(10,18), ry:h.ry, c:Pk([0x6a8a3a,0x7a9a48])}); continue; }
       const Y=LY_DRY, n=h.row ? (lr()<0.18?3:2) : (lr()<(now?0.55:0.4)?2:1), top=Y+n*70-2+(h.row?0:2);
       const pal=h.row ? (now?BR.concat(CLN):BR) : (now?CLN:CL27);
@@ -205,7 +205,7 @@
       if(!now && lr()<0.35) chims.push({x:h.x+Rr(-h.hw/4,h.hw/4), y:top, z:h.z, s:10, sy:Rr(24,40), sz:10, ry:h.ry, c:0x8a4a3a}); }
     if(bodies.length) batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.0, chunk:6000}));
     if(lotsL.length) batch(bwGeo('box'), lotsL, {key:'lotpatch', chunk:6000, ink:false});
-    if(flats.length) batch(bwGeo('box'), flats, {key:'cornice', chunk:6000});
+    if(flats.length) batch(bwGeo('box'), flats, Object.assign({key:'flatroof', chunk:6000}, ROOFTOP));
     if(gables.length) batch(bwGeo('gable'), gables, {key:'roof', chunk:6000});
     if(chims.length) batch(bwGeo('boxc'), chims.map(c=>Object.assign(c,{y:c.y+c.sy/2})), {key:'chim', chunk:6000, ink:false});
     W.stats.landHouses=bodies.length; W.stats.landCand=cand.length;

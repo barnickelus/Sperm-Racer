@@ -21,13 +21,14 @@
 
   // what the two of them could know or be thinking of just now (g_birds.js picks what they say from it)
   function banterCtx(){ const B=me(), r=B.r, S=fold(), H=W.haul||{}, now=NOW(), D=W.don;
-    return { now, y89:Y89(), y29:Y29(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t, told:!!ROAD.told, ray:!!ROAD.ray, trunk:!!ROAD.trunk, organ:!!ROAD.organ, fN:!!ROAD.found.now, f27:!!ROAD.found['1927'], f29:!!ROAD.found['1929'], pals:Math.max(ROAD.seen.n|0, W.era==='1927' ? roadPals().length : 0), warm:!OFFS(),
+    return { now, y87:Y87(), y29:Y29(), S, lots:S.lots.length, held:S.held.length, sold:S.soldN, w89:S.w89, open:S.open, note:S.note, match:S.match, claims:S.claims.length, gate:gateCount(), night:W.night>0.6, t:W.t, told:!!ROAD.told, ray:!!ROAD.ray, trunk:!!ROAD.trunk, organ:!!ROAD.organ, safe:!!ROAD.safe, tops:!!ROAD.seen.tops, blk:S.plots.length+S.lots.length, fN:!!ROAD.found.now, f27:!!ROAD.found['1927'], f29:!!ROAD.found['1929'], pals:Math.max(ROAD.seen.n|0, W.era==='1927' ? roadPals().length : 0), warm:!OFFS(),
       purse:purse(), sack:(H.sack||[]).length, calc:(H.sack||[]).includes('calc'), tr:H.tr||{}, old:(H.cents|0)+(H.keep||[]).length, keepN:(H.keep||[]).length, pawnMet:H.pawn ? H.pawn.met|0 : 0, pawnSold:H.pawn ? H.pawn.n|0 : 0, don:D?D.stage:null, jobs:D?D.jobs:0, macN:S.macN, macUp:S.macUp, deeN:S.deeN,
       sea:r.z>1250 && r.y<260, bay:r.z<-2150, lucy:Math.hypot(r.x+7600, r.z-640)<900, inlet:r.x>5600, high:r.y>900 }; }
   // ---------- what people let slip (from g_life's chatter: now and then, instead of a stock remark) ----------
   function peopleHint(q){ const S=fold(), now=NOW(), L=[];
-    if(Y89()) return FRESH.pick(townOwn(q, hints89(S)));
-    if(Y29()) return FRESH.pick(townOwn(q, hints29(S)));
+    if(Y87()) return FRESH.pick(townOwn(q, hints87(S)));
+    if(Y29() && FALL()) return FRESH.pick(townOwn(q, hints29(S)));
+    if(Y29()) return FRESH.pick(townOwn(q, hintsBm(S))); if(Y32()) return FRESH.pick(townOwn(q, hints32(S)));
     if(!now){
       if(!S.open) L.push('They say the clerk at the Penny Savings talks to the gulls like they’re customers.', 'Old Finch at the savings window? Chats with pigeons. Harmless.');
       else if(!S.note) L.push('Poor Mr. Finch. Sweet on the taffy girl and too shy to say boo.');
@@ -40,14 +41,14 @@
       if(!S.macN) L.push('That old soldier on the sand gave everything in France, and nobody spares him a dime.');
       else if(!S.macUp) L.push('Somebody’s been bringing the old soldier his supper. Birds, he says!');
       else L.push('The old soldier says he’s opening a soup kitchen. With what, I’d like to know!');
-      if(S.lots.length) L.push('Somebody bought a lot on the boards for a gull and a crow. The town’s gone mad.');
+      if(S.lots.some(l=>l.y===1927)) L.push('Somebody bought a lot on the boards for a gull and a crow. The town’s gone mad.');
       L.push('Some swell left his spyglass up the lighthouse stairs. Two hundred steps, and he forgets it at the top!', 'The bandleader at the Sultana keeps losing his records. Dropped one right off the bandstand.');
     } else {
       if(!ROAD.ray) L.push('That fellow down by the Heron? Talks about doors all day. Harmless.', 'He was a doorman, back when there was a door. White gloves and everything.', 'Give him a coffee and he’ll tell you about a dumpster. Every time.');
       if(S.open && !S.match) L.push('That old savings window? Shut since ’31. There’s money in there nobody ever claimed.');
       if(!S.lots.length) L.push('Imagine buying on the boardwalk after the crash. In the eighties they couldn’t get enough of it.', 'My great-grandpa could have bought on the boards for nothing. We never let him forget it.');
       else L.push('Some bird trust owns those shops. I’m serious. Look at the sign!');
-      L.push('Sell at the top, my father always said. The top was 1989.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
+      L.push('Sell at the top, my father always said. The top was 1987.', 'They blew up the Golden Gull a few years back. The whole town came out to watch.', 'Four casinos shut in one summer. Thousands out of work, just like that.');
       L.push('If I had a time machine I’d bet on the ’27 Series. Four straight!', 'In ’29 the whole market fell. Buy the day after and you’d be a king.', 'Casinos only came in ’78. Before that, you could buy this town for a song.');
       if(!S.deeN) L.push('Be nice to Dee by the boards. She looks out for everybody.');
       if(S.macUp) L.push('McNulty’s Kitchen feeds anybody who’s hungry. Since the ’30s, they say.');
@@ -62,7 +63,7 @@
   function buildTales(){
     const now=NOW(), y=sandY(MACP.x, MACP.z);
     TL.talk=null; TL.panel=false; birdsReset(12); macShow(false);
-    if(Y89()){ W.mac=null; return; }   // (1989: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
+    if(Y87()){ W.mac=null; return; }   // (1987: nobody on that spot of sand; Mac is long gone, and Dee not yet come)
     const M=W.mac={ x:MACP.x, z:MACP.z, y, hd:-0.2, root:new T.Group(), fig:null, glow:null, speaking:false, hello:-99, called:false };
     M.root.name='acw-tales'; add(M.root);
     const fig=M.fig=now ? makeDee() : makeMac(); fig.root.position.set(M.x, y+(now ? 1.2 : 0), M.z); fig.root.rotation.y=M.hd; M.root.add(fig.root);
@@ -100,7 +101,7 @@
   function macWord(){ const S=fold(), now=NOW(), L=[];
     if(now){
       if(S.macUp) L.push([['mac','I eat at McNulty’s Kitchen most days. Up the boards.'],['mac','The soldier who started it slept right here, they say. This very spot.'],['mac','There’s an old picture of him on the wall. Feeding a gull and a crow!']]);
-      else L.push([['mac','An old soldier slept on this spot, way back. The old-timers told me.'],['mac','Died with nothing. Nobody remembers his name.'],['me', bl('mac3')],['mate', bm('mac4')]]);
+      else L.push([['mac','An old soldier slept on this spot, way back. The old-timers told me.'],['mac','Died with nothing. Nobody remembers his name.'],['me', bl(knows('mac') ? 'mac3' : 'mac5')],['mate', bm(knows('mac') ? 'mac4' : 'mac6')]]);
       if(S.open && !S.match) L.push([['mac','That shut-up savings window up the boards? Money in there nobody ever claimed.'],['mac','Bird money, the old-timers say. Ha!']]);
       if(S.lots.length) L.push([['mac','Some bird trust owns half these shops. Tony and Vinny’s! Like a joke.'],['mac','Their rent pays for the kitchen’s soup, I heard.']]);
       L.push([['mac','Rich folks never look down. You birds and me, we see everything.']], [['mac','Don’t trust the slot machines. House always wins.'],['mac','Unless you know how it all comes out. Nobody does.']]);
@@ -110,7 +111,7 @@
     if(!S.open) L.push([['mac','The clerk at the Penny Savings, Finch. He talks to you birds. I’ve seen it.'],['mac','Never laughed at him, me. A man talks to who listens.']]);
     else if(!S.note) L.push([['mac','Finch is soft on the taffy girl. Any fool can see it but the taffy girl.']]);
     if(ROAD.trunk && !roadFound('1929')) L.push([['mac','There’s a knocking up on the Pelican’s roof. All night long.'],['mac','I don’t go near it. I’ve been knocked enough.']]);
-    if(Y29()){ L.push(...macWords29(S)); return L; }
+    if(Y32()){ L.push(...macWords32(S)); return L; } if(Y29() && CRASH()){ L.push(...macWords29(S)); return L; } if(Y29()){ L.push(...macWordsBm(S)); return L; }
     L.push([['mac','You know what a man with sense would do? Buy a lot on these boards. Two dollars!'],['mac','Sand is sand, they say. Not forever, it ain’t.']],
       [['mac','Everybody’s buying stock on margin. Like the trenches: everybody’s sure, right up till the whistle.']],
       [['mac','The fellas up on the Pelican’s roof. The big birds. Stay clear, little ones.']],

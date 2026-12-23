@@ -209,7 +209,7 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   assert(slide<.12,'a foot slides on the ground: '+slide); assert(knee>=0,'a knee bends backwards'); assert(reach<.6,'a leg is pulled longer than it is: '+reach);
   assert(steps[0][2]<steps[2][2]&&steps[2][2]<steps[4][2]&&steps[1][2]<steps[0][2],'steps do not go with pace and size');
   // the turn: the shader's lines against pplBeat, and both without a jump
-  const w=src.slice(src.indexOf('      if(L>0.5){ float u=mod(d, 2.0*L)')), body=w.slice(0,w.indexOf('pos=aPose.xy')), end=new Function(lib+'return (L,d,hd)=>{'+js(body)+' return [s,la,hd]; }}')();
+  const w=src.slice(src.indexOf('      if(L>0.5){ float u=mod(d, 2.0*L)')), body=w.slice(0,w.indexOf('at+=dir*s')).replace(/\bh\+=/g,'hd+='), end=new Function(lib+'return (L,d,hd)=>{'+js(body)+' return [s,la,hd]; }}')();
   let gap=0, jump=0, spin=0; for(const L of [12,40,300]){ let was=null; for(let d=-3*L;d<3*L;d+=.05){ const [s,la,h]=end(L,d,.7), q=pplBeat(d,L,.7), x=Math.sin(.7)*s+Math.cos(.7)*la, z=Math.cos(.7)*s-Math.sin(.7)*la;
       gap=Math.max(gap,Math.hypot(x-q[0],z-q[1]),Math.abs(Math.sin((h-q[2])/2))); if(was){ jump=Math.max(jump,Math.hypot(x-was[0],z-was[1])); spin=Math.max(spin,Math.abs(Math.sin((h-was[2])/2))*2); } was=[x,z,h]; } }
   assert(gap<.001,'the page and the shader disagree on where a walker is: '+gap); assert(jump<.06,'a walker jumps at the end of a beat: '+jump); assert(spin<.05,'a walker flips at the end of a beat: '+spin);

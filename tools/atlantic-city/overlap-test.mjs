@@ -1,5 +1,5 @@
 // Does anybody stand in, or walk through, a bench, a lamp, a wall?
-//   node tools/atlantic-city/overlap-test.mjs            (all four years, two at a time: about a minute)
+//   node tools/atlantic-city/overlap-test.mjs            (all five years, two at a time)
 //   node tools/atlantic-city/overlap-test.mjs now 1927   (only these)
 // It knows nothing of how the people are given room (g_room.js). It looks straight down on the town from chest height, writes down
 // what is solid there in squares of one unit, and tries every person's whole walk against that, ten units at a time.
@@ -7,7 +7,7 @@
 // (The built page carries no test hooks. This server adds one to its own copy as it hands the page out.)
 import {createServer} from 'node:http'; import {readFile} from 'node:fs/promises'; import {fileURLToPath} from 'node:url'; import {createRequire} from 'node:module'; import {join, normalize, sep} from 'node:path';
 const {chromium}=createRequire(import.meta.url)('playwright'), root=fileURLToPath(new URL('../../',import.meta.url));
-const want=process.argv.slice(2).filter(a=>!a.startsWith('--')), YEARS=want.length ? want : ['1989','now','1927','1929'];
+const want=process.argv.slice(2).filter(a=>!a.startsWith('--')), YEARS=want.length ? want : ['1987','now','1927','1929','1932'];
 const AT='  // ---------- read-only, for tests and the curious ----------\n', HOOK='  window.__acTest={W, MAP, PPL, CASTS, pplBeat, pplPos, renderer};\n';
 const server=createServer(async(q,a)=>{ const f=normalize(join(root,decodeURIComponent(new URL(q.url,'http://x').pathname))); if(!(f+sep).startsWith(root)){ a.writeHead(403).end(); return; }
   try{ let d=await readFile(f); if(f.endsWith('atlantic-city.html')){ const s=d.toString('utf8'); if(s.split(AT).length!==2) throw Error('no place for the hook'); d=Buffer.from(s.replace(AT,AT+HOOK)); }
@@ -37,14 +37,14 @@ function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,renderer:R}=window.__ac
     if(r.L>0.5) for(let i=0,m=Math.ceil(r.L/5);i<m;i++){ const q=pplBeat(i*10,r.L,r.hd), s=Math.sin(q[2]), c=Math.cos(q[2]), u=r.off[0]+(r.dv?r.dv[0]:0), v=r.off[1]+(r.dv?r.dv[1]:0); see(r.x+q[0]+s*u+c*v, r.z+q[1]+c*u-s*v); } else { pplPos(r,o); see(o.x,o.z); }
     if(!b) continue; if(r.L<=0.5 && (r.pose===2 || r.pose===7 || w==='bench' || w==='stand')){ out.sat++; continue; }   // (sitting on a bench, on a grandstand, in the saddle: as it should be)
     out.touch.push([w, +(b/n).toFixed(3), Object.keys(by).join('+'), Math.round(r.x), Math.round(r.z)]); }
-  // the little trams of 1989 and today go through the crowd, and it steps out of their way (tramPart): nobody is in one just now
+  // the little trams of 1987 and today go through the crowd, and it steps out of their way (tramPart): nobody is in one just now
   out.trams=0; out.run=0; if(W.trams && W.tramB && W.tramB.m.visible) for(const c of W.trams){ out.trams++; for(const r of PPL.rec){ if(r.away || r.where==='ride') continue; pplPos(r,o); if(o.z>90 && o.z<215 && Math.abs(o.x-c.x)<80 && Math.abs(o.z-c.z)<19) out.run++; } }
   out.touch.sort((a,b)=>b[1]-a[1]); out.room=W.stats.room; return out; }
 
 async function year(y){ const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  try{ const c=await b.newContext({viewport:{width:320,height:200},hasTouch:true}); await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,trunk:1,organ:1,at:'1989',found:{1989:1,now:1,1927:1,1929:1},seen:{}})); });
+  try{ const c=await b.newContext({viewport:{width:320,height:200},hasTouch:true}); await c.addInitScript(()=>{ if(!localStorage.getItem('acw_road')) localStorage.setItem('acw_road', JSON.stringify({told:1,ray:1,rayMet:1,dump:1,trunk:1,safe:1,organ:1,at:'1987',found:{1987:1,now:1,1927:1,1929:1,1932:1},seen:{}})); });
     const p=await c.newPage(); p.setDefaultTimeout(90000); await p.goto(at,{waitUntil:'domcontentloaded'}); const ready=()=>p.waitForFunction(()=>window.srWorld && srWorld.built && document.getElementById('acwcover').classList.contains('ready') && !document.getElementById('acwcover').classList.contains('busy'),null,{polling:250}); await ready();
-    if(y!=='1989'){ await p.evaluate(y=>document.querySelector('#acwcover [data-y="'+y+'"]').click(),y); await p.waitForFunction(y=>srWorld.year===y,y,{polling:250}); await ready(); }
+    if(y!=='1987'){ await p.evaluate(y=>document.querySelector('#acwcover [data-y="'+y+'"]').click(),y); await p.waitForFunction(y=>srWorld.year===y,y,{polling:250}); await ready(); }
     await p.evaluate(()=>document.querySelector('#acwcover [data-b="0"]').click()); await p.waitForTimeout(600); return await p.evaluate(look); } finally{ await b.close(); } }
 
 // what is let pass: a few who brush something at one point of a long walk

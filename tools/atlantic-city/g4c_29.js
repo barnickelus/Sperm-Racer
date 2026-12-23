@@ -1,7 +1,8 @@
-  // ---------- ATLANTIC CITY, 1929: the crash, through Augie's big trunk ----------
-  // Late October 1929, the week of the crash: Black Thursday (the 24th), when the ticker ran hours behind, and Black Tuesday
-  // (the 29th). It is the old town two years on, built as 1927 is (Y29: everything that is not asked about is 1927's), with
-  // the summer gone out of it: a third of the crowd, in overcoats and felt hats; nobody in the water, no umbrellas, no
+  // ---------- ATLANTIC CITY, 1929: the top, and the crash, through Augie's big trunk ----------
+  // From Tuesday the 3rd of September, the day the averages stood higher than they would for twenty-five years, to the middle of
+  // November, by way of Black Thursday (24 October), when the ticker ran hours behind, and Black Tuesday (the 29th). It is the old
+  // town two years on, built as 1927 is (Y29: everything that is not asked about is 1927's). In September it is still summer, and
+  // everybody is rich on paper. From the first of October (FALL, g_almanac.js) the summer is gone out of it: a third of the crowd, in overcoats and felt hats; nobody in the water, no umbrellas, no
   // lifeguards, no diving horse; a grey sky. Convention Hall, opened that May, stands on the boards (a block off its real
   // spot, beside the game's own Marigold, which stands where the hall stood). Newsboys cry the headlines. At the Penny
   // Savings Mr. Finch has the news, and land on the boards at half price (g5_time). What is known and what is the game's
@@ -33,10 +34,10 @@
   // ---------- the sights of 1929: 1927's, less what is only summer's, and the new hall ----------
   const SIGHTS_29X=[
     {id:'hall29', name:'Convention Hall', at:()=>W.hall29, r:560, note:'Opened on the Boardwalk in May of 1929: one great hall under one arched roof, built to bring the whole country’s conventions to town. Then came October.'},
-    {id:'organ', name:'Thirty-Two Feet of Sugar Pine', test:()=>false, note:'A pipe for the great organ of the new hall, lying in the lane beside it. It has one note, and it wants wind. Give it some.'},
+    {id:'safe', name:'The Broker’s Safe', test:()=>false, note:'The best day, the worst day, and the day it was over. It opened on that one, and there was nothing in it but the way out.'},
     {id:'news29', name:'The Newsboys’ Cry', at:()=>W.news29, r:260, note:'“Extra! Extra!” A boy on the boards with a bundle of papers, and every one of them bad news.'} ];
   const SUMMER_ONLY=new Set(['horse','guard','swim','sculpt','hallsite']);   // (and the hall's building site of 1927: it is built by now)
-  const sights29=()=>SIGHTS_1927.filter(s=>!SUMMER_ONLY.has(s.id)).concat(SIGHTS_29X);
+  const sights29=()=>SIGHTS_1927.filter(s=>FALL() ? !SUMMER_ONLY.has(s.id) : s.id!=='hallsite').concat(SIGHTS_29X);
 
   // ---------- what people tell each other in 1929 (g7_tales: peopleHint) ----------
   function hints29(S){ const L=[];
@@ -46,9 +47,9 @@
     else L.push('Poor Mr. Finch. Two years sweet on the taffy girl, and she’s shut up for the winter.');
     L.push('Lots on the boards going for half what they fetched two years ago. Nobody’s buying.', 'My brother-in-law bought on margin. Now the broker wants the rest. Today.',
       'Radio stock’s down by half. Half!', 'The ticker ran hours behind on Thursday. Men didn’t know they were broke till supper.', 'They say it’ll all come back by spring.',
-      'The big hall opened in May. Built for conventions. Let’s hope somebody can still afford one.', 'Four more years of Prohibition, and now this.',
+      'The big hall opened in May. Built for conventions. Let’s hope somebody can still afford one.', 'Ten years dry, and now this.',
       'Don’t look up at the Pelican’s roof. The birds up there run this town. Crash or no crash.');
-    if(S.lots.length) L.push('Somebody holds a lot on the boards for a gull and a crow. Bought it in a boom, held it in a bust. Smart birds.');
+    if(S.lots.some(l=>l.y===1927)) L.push('Somebody holds a lot on the boards for a gull and a crow. Bought it in a boom, held it in a bust. Smart birds.');
     if(!S.macN) L.push('That old soldier on the sand. Hard winter coming for him.');
     else L.push('Somebody’s been feeding the old soldier on the sand. Birds, he says!');
     return L; }
@@ -79,10 +80,11 @@
       const pick=(a,k)=>a[Math.floor(h29(r,k)*a.length)];
       if(r.kind==='man'){ r.c1=lin29(pick(COAT_M,2)); r.c3=lin29(pick(FELT,3)); if(h29(r,4)<0.5) r.c2=lin29(pick([0x34343c,0x3a3a44,0x4a4036],5)); }
       else if(r.kind==='woman'){ r.c1=lin29(pick(COAT_W,2)); r.c3=lin29(pick(CLOCHE29,3)); }
-      else if(r.kind==='kid'){ r.c1=lin29(pick(KNIT,2)); r.c2=lin29(pick([0x2a3246,0x46464a,0x4e4032],3)); r.c3=r.c1; } }
-    // the newsboys: a boy with a bundle of papers every few blocks along the boards, crying the headlines
-    W.news29=null; const Y=MAP.DECK_Y;
-    for(const x of [PORT.x+160, PORT.x-1300, PORT.x+1500, -3400, -900, 2400, 4300]){ if(x<MAP.BW_X0+200 || x>MAP.BW_X1-200 || onPier(x, MAP.BW_Z1+5)) continue;
+      else if(r.kind==='kid'){ r.c1=lin29(pick(KNIT,2)); r.c2=lin29(pick([0x2a3246,0x46464a,0x4e4032],3)); r.c3=r.c1; } } }
+  // the newsboys: a boy with a bundle of papers every few blocks along the boards, crying the headlines (1929, from the top to the bottom; and fewer in 1932)
+  const newsboys29=()=>newsBoys([PORT.x+160, PORT.x-1300, PORT.x+1500, -3400, -900, 2400, 4300]);
+  function newsBoys(at){ W.news29=null; const Y=MAP.DECK_Y;
+    for(const x of at){ if(x<MAP.BW_X0+200 || x>MAP.BW_X1-200 || onPier(x, MAP.BW_Z1+5)) continue;
       const r=person('kid', x, 22, Math.PI*0.08, Y, 0, 0, 0); r.where='bw'; r.say='news'; r.sc=0.74; r.c1=lin29(0x5a4a3a); r.c2=lin29(0x3a3a44); r.c3=lin29(0x46464e);
       if(!W.news29) W.news29=[x, Y+40, 22]; } }
 
@@ -92,7 +94,7 @@
   // (its name has a place kept for it on the sheet of signs before the shops fill it: h_tail, at the start of the build)
   const hall29Slot=()=>{ W.hallSlot=signSlot('CONVENTION HALL', {bg:'#efe2c4', fg:'#5a3422', inner:'#a8845a'}); };
   // (only the two rows between the boards and Pacific Avenue: the blocks along the avenues behind stand as they stood)
-  const hallHides=(x,z)=>(Y29() || W.era==='1927') && z>-560 && x>HALL29.x0-10 && x<HALL29.x1+10;
+  const hallHides=(x,z)=>!NOW() && z>-560 && x>HALL29.x0-10 && x<HALL29.x1+10;
   function buildHall29(){
     const L=[], H=HALL29, Y=MAP.TOWN_Y, cx=(H.x0+H.x1)/2, w=H.x1-H.x0, BU=0xe6d6b4, CR=0xf3ead6, GL=0x2a3442, RF=0x7a8a84, zf=H.z1, zb=H.z0;
     // the front block along the boards: lobbies, with a pavilion at each end and a cornice over all
@@ -109,7 +111,7 @@
     P_.box(L, H.x0+18, H.x1-18, Y, ST(4)+4, zb, zf-96, 0xc8a07a, 1);
     const r=(w-36)/2, len=(zf-96)-zb;
     L.push({g:new T.CylinderGeometry(r, r, len, 28, 1, false, 0, Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2), m:bwM(cx, ST(4)+4, (zb+zf-96)/2, 1, 0.62, 1), c:RF});
-    hfBox(H.x0+18, H.x1-18, zb, zf-96, ST(4)+4+r*0.62*0.85, 1);
+    hfBox(H.x0+18, H.x1-18, zb, zf-96, ST(4)+4+r*0.62*0.85, 1, true);
     for(const k of [0.04,0.3,0.55,0.8]) L.push({g:new T.TorusGeometry(r+1.5, 3, 6, 28, Math.PI), m:bwM(cx, ST(4)+4, zb+len*k, 1, 0.62, 1), c:0x66766f});   // (ribs over the roof)
     winMesh(L, {name:'acw-hall29'});
     SIGN_ROWS.push({x:cx, y:ST(4)-22, z:zf+5.5, w:400, h:40, ry:0, slot:W.hallSlot, bulbs:0});

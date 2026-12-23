@@ -2,7 +2,7 @@
 
 > **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
 
-51 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
+54 records. Each shows the exact words it rests on. See ../../SCHEMA.md for the fields.
 
 
 ## 1927, summer (20)
@@ -273,7 +273,7 @@ A buyer of shares in the late 1920s usually put down about a tenth of the price 
 - See also: TOP-018
 
 
-## 1929, late October (11)
+## 1929, September to November (13)
 
 
 **ECO-018** · banks/atlantic-city-failures · event · high confidence · quote confirmed
@@ -301,6 +301,19 @@ By late 1933 a hostile account of the city's finances put unpaid taxes at $10,00
 - To build with: How far the resort fell: two-thirds of the train income gone in five years and the city unable to pay its bonds. Use the scale, not the exact dollars. (economy, story)
 - Data: `{"delinquent_taxes_usd": 10000000, "bonds_in_default_usd": 36143635, "rail_revenue_usd": {"1927": 8430000, "1932": 2922000}}`
 - Note: The paper that printed this was a radical political weekly far away in Iowa and accuses local officials of looting; only its figures are used and none was checked against city accounts.
+
+
+**ECO-054** · games/homemade-street-game · fact · medium confidence · quote not yet checked
+
+A homemade property-trading board game reached Atlantic City in 1929 with a teacher at the local Friends School. Quaker friends of hers played it weekly and renamed the squares after Atlantic City streets that meant something to them; a local real estate agent helped set the values and grouped them by colour. It was sold in shops only from 1935.
+
+> "Monopoly came to Atlantic City in 1929 via Ruth Hoskins, a teacher at the local Friends School."
+> Monopoly, Encyclopedia of Greater Philadelphia,  (reference) <https://philadelphiaencyclopedia.org/essays/monopoly/>
+
+- Years: 1929 · Period: 1929 to 1935 · Place: atlantic-city · Basis: stated
+- To build with: In 1932 people here are playing it at the kitchen table on oilcloth, while the real streets go for a hundred dollars. Never show the board or its design; the birds may name it in talk only. (talk, story)
+- Data: `{"arrived": 1929, "shops": 1935}`
+- Note: Other accounts credit other people or give 1930 to 1932 for the street names. No real person is to be named in the game.
 
 
 **ECO-012** · land/assessed-boardwalk-lot · number · high confidence · quote confirmed
@@ -384,6 +397,19 @@ A company sold many lots across the thoroughfare in Ventnor on the installment p
 - Note: The judge also described money taken from the company for its promoters' other debts; no names are needed to tell the story.
 
 
+**ECO-052** · land/still-down-in-1940 · fact · high confidence · quote not yet checked · sensitive
+
+Ten years after the crash property by Atlantic City had not come back. A federal appraiser wrote of the St. Leonard's Tract in Ventnor, one of the best districts, that costly houses would bring at most 25 to 35 percent of their former values and cheaper ones no more than about 50 percent of 1929 prices.
+
+> "today more than approximately 50% of 1929 prices."
+> Area descriptions, Security Map of Metropolitan Atlantic City, N.J., Home Owners' Loan Corporation, reproduced by the Federal Reserve Bank of St. Louis (FRASER), 1940 (official) <https://fraser.stlouisfed.org/files/docs/historical/maps/redline_nara/ad_AtlanticCityNJ.pdf>
+
+- Years: 1929 · Period: 1929 to 1940 · Place: south-jersey · Basis: stated
+- To build with: Land was no bargain-of-a-fortnight in November 1929. It sank for years and lay at the bottom through the 1930s: a stop in 1932 or 1933 is the time to buy. (economy, story)
+- Data: `{"share_of_1929_percent_max": {"costly houses": 35, "cheaper houses": 50}, "place": "St. Leonard's Tract, Ventnor", "written": "about 1940"}`
+- Note: Houses, not bare lots. The figures 25 to 35 percent were read from the page image; the scanned text is garbled there. The same papers grade districts by race and nationality, which is what these maps are infamous for: use the prices, never the grading.
+
+
 **ECO-045** · money/savings-rate-1927 · number · high confidence · quote confirmed
 
 A bank across the meadows from Atlantic City, the Pleasantville National Bank, advertised 4 percent interest on savings accounts in July 1927.
@@ -426,7 +452,7 @@ A buyer of shares in the late 1920s usually put down about a tenth of the price 
 - See also: TOP-018
 
 
-## 1989, summer (9)
+## 1989, summer (10)
 
 
 **ECO-036** · land/back-parcels-1989 · number · high confidence · quote confirmed
@@ -466,6 +492,20 @@ On 1 August 1989 a casino company close to bankruptcy sold more than two acres o
 - To build with: A real sale in the very summer of the 1989 chapter: at this rate a 25 by 100 foot Inlet lot is about $104,000. In April of that year a downtown block brought $107.89 a foot. (economy, map, story)
 - Data: `{"sq_ft": 93728, "usd_per_sq_ft": 41.47, "derived_total_usd": 3886900, "date": "1989-08-01", "place": "Connecticut Avenue, Boardwalk, Massachusetts Avenue"}`
 - Note: A distress sale by the seller's own circumstances. April 1989: 38,766 square feet on Atlantic Avenue between Mississippi and Missouri at $107.89 (same case).
+
+
+**ECO-053** · land/casino-assemblage-1985 · number · high confidence · quote not yet checked
+
+At the top of the casino land market one casino bought three lots next to it, between July 1985 and May 1986, for its garage. They averaged $199 a square foot, so a 25 by 100 foot lot in a casino's way brought about $500,000. The same appraiser marked 1987 to 1990 prices down only ten percent to reach 1993.
+
+> "They averaged $199 per square foot."
+> City of Atlantic City v. Boardwalk Regency Corp., 19 N.J. Tax 164 (Appellate Division, 2000), New Jersey Superior Court, Appellate Division, reproduced by HallApproved, 2000 (official) <https://hallapproved.com/nj/cases/appeals/2000/9313916/>
+> also: "to a negative adjustment of ten percent for the years 1987 to 1990" <https://hallapproved.com/nj/cases/appeals/2000/9313916/>
+
+- Years: 1989 · Period: July 1985 to May 1986 · Place: atlantic-city · Basis: stated
+- To build with: What a casino pays when your lot is the one it needs: several times an odd lot. The records of high prices run from 1983 to 1986. (economy, story)
+- Data: `{"usd_per_sq_ft": 199, "derived_25x100_lot_usd": 497500, "from": "1985-07-19", "to": "1986-05-01"}`
+- Note: The lot price is worked out from the average. These were purchases by a neighbour who needed the ground, not the general price of land.
 
 
 **ECO-023** · land/casino-cycle · fact · high confidence · quote confirmed

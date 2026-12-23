@@ -156,7 +156,7 @@
       ['npc','And the paper money was bigger. In July of 1929 they switched to the little bills we use now.'],
       ['npc','So a big old bill from before ’29? Collectors love ’em.'],
       ['npc','Gold is gold. And a watch like that, somebody made it by hand.'],
-      ['vinny','Tony. Everything in 1927 is from before ’29.'], ['tony','Vin, I think we just found our business plan.'] ] }; }
+      ...(roadFound('1927') ? [['vinny','Tony. Everything in 1927 is from before ’29.'], ['tony','Vin, I think we just found our business plan.']] : []) ] }; }
   function pawnSell(){ const H=W.haul, n=PWR.npcs[0]; if(!H || IN.talk) return; const L=oldLots(H), c=L.reduce((a,l)=>a+l.c,0); if(!c) return;
     const pw0=paperWeek(), pf=L.reduce((a,l)=>a+(l.paper ? l.face : 0),0), low=L.some(l=>l.low); paperSold(pf); goldSold(L.reduce((a,l)=>a+(l.gold|0),0));   // (her appetite this week: g9e_trade)
     const pr=pf>0 && pw0>0 ? npcRespond('pawn', 'bills', {full:!low}) : null, pl=pr ? npcLine('pawn', pr) : null;   // (bills again this week: her nature picks the words, the rule the price)
@@ -177,7 +177,7 @@
     PAWN.panel=true; pawnDraw(); el.classList.add('on'); }
   function pawnDraw(){ const el=W.hud && W.hud.querySelector('.pawn'); if(!el || !W.haul) return; const H=W.haul, P=H.pawn||{}, L=oldLots(H), tot=L.reduce((a,l)=>a+l.c,0), key=k=>isTouch?'':'<kbd>'+k+'</kbd> ';
     let h='<h3>Low Tide Pawn &amp; Coin</h3><i>What she’ll give you for it, in this year’s money</i>';
-    h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">You’ve nothing old on you to sell.</p><small>'+(fold().bal27>0 ? 'Your old money is in the bank, back in 1927, and nobody can bring it here for you. Next time take some out at Mr. Finch’s window and carry it: a 1927 nickel fetches $1.50 here.' : 'She buys anything from 1927 or 1929: a nickel fetches $1.50, a silver dollar $50.')+'</small>';
+    h+=L.length ? '<ul>'+L.map(l=>'<li><span>'+esc(l.name)+'</span><b>'+cash(l.c)+'</b></li>').join('')+'</ul>' : '<p class="bal">You’ve nothing old on you to sell.</p><small>'+(fold().bal27>0 ? 'Your old money is in the bank, back in 1927, and nobody can bring it here for you. Next time take some out at Mr. Finch’s window and carry it: a 1927 nickel fetches $1.50 here.' : !roadFound('1927') ? 'She buys old money and old things. The older, the better.' : 'She buys anything from 1927 or 1929: a nickel fetches $1.50, a silver dollar $50.')+'</small>';
     h+='<button data-k="1"'+(tot?'':' disabled')+'>'+key(1)+(tot ? 'Sell her all of it · '+cash(tot) : 'Nothing to sell yet')+'</button>';
     h+='<button data-k="2">'+key(2)+'“Why’s old money worth so much?”</button>';
     if(L.some(l=>l.low)) h+='<small>She’s bought a lot of this lately: big bills and gold fetch less this week.</small>';
@@ -230,4 +230,4 @@
         toast('★ '+q.name.charAt(0).toUpperCase()+q.name.slice(1), q.note); say(B, KEEP_SAY[k.id](B), 2.6); } } }
 
   // ---------- the journal ----------
-  SIGHTS_NOW.push({id:'npawn', inside:1, name:'Low Tide Pawn & Coin', at:()=>PWR.counterAt, r:150, note:'Three gold balls over the door, by the pipe. She pays collector money for anything from 1927.'});
+  SIGHTS_NOW.push({id:'npawn', inside:1, name:'Low Tide Pawn & Coin', at:()=>PWR.counterAt, r:150, note:'Three gold balls over the door, by the pipe. She pays collector money for anything old.'});

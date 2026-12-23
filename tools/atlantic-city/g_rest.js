@@ -2,7 +2,7 @@
   // The crowd is put down by numbers (e_people.js) and the blankets by others (d_piers.js), and neither knew of the other: a lady
   // could sit half on the edge of a towel with her feet through it. When a year is built, each umbrella's own people and its
   // blanket are laid out together here: the blanket flat on the slope of the sand and clear of the pole; whoever can share it,
-  // on it and square to it; the others beside it, each on their own piece of beach (a towel, in 1989), and nobody's legs in
+  // on it and square to it; the others beside it, each on their own piece of beach (a towel, in 1987), and nobody's legs in
   // anybody's lap. How each one sits (r.do: PPL_VTX has the ways, by number) is theirs, by their own number. Some of the canvas
   // chairs that stood empty get somebody to sit in them. No draw is taken from the world's shuffle: everything else stays put.
   // Checked by rest-test.mjs, which asks the graphics card where every point of every sitter is.
@@ -29,7 +29,7 @@
       for(const r of PPL.rec) if(r.where==='beach' && r.um){ const v=h1(r); if(r.pose===7) r.do=kid(r) ? 5 : frock(r) ? (v<0.7 ? 4 : 1) : v<0.38 ? 1 : v<0.58 ? 2 : v<0.8 ? 3 : 4; else if(r.pose===6) r.do=v<0.36 && !frock(r) ? 2 : 0; else if(r.pose===5 && kid(r) && v<0.55){ r.pose=7; r.do=5; } }   // (and some of the children dig)
       const fixed=[]; for(const q of W.bchairs||[]) fixed.push(restBox(q.x,q.z+2,q.ry,8,13)); for(const q of W.btents||[]) fixed.push(restBox(q.x,q.z,0,22,22)); for(const g of W.guards||[]) fixed.push(restBox(g[0],g[2],0,18,18), restBox(g[0]+60,g[2]+40,0.2,18,40)); for(const q of W.sculpts||[]) fixed.push(restBox(q[0],q[2]+4,0,40,24));
       for(const x of W.groinX||[]) for(let z=MAP.BW_Z1+60;z<shoreZ(x)+170;z+=60) fixed.push(restBox(x,z,0,19,31));   // (the jetties' rocks)
-      if(!Y89()) fixed.push(restBox(MACP.x-3,MACP.z+4,-0.2,32,22));   // (Mac, or Dee, and what is theirs)
+      if(!Y87()) fixed.push(restBox(MACP.x-3,MACP.z+4,-0.2,32,22));   // (Mac, or Dee, and what is theirs)
       for(const x of W.stairs||[]) fixed.push(restBox(x,MAP.BW_Z1+22,0,STAIR_W+4,30));
       for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5));
       const cells=new Map(), key=x=>Math.floor(x/160), putBox=b=>{ for(let i=key(b.x-64);i<=key(b.x+64);i++){ if(!cells.has(i)) cells.set(i,[]); cells.get(i).push(b); } }, free=b=>!(cells.get(key(b.x))||[]).some(q=>restHit(b,q)); fixed.forEach(putBox);
@@ -44,14 +44,14 @@
             if(lie){ const r=lies[0], d=h2(r)<0.5?1:-1; on(r, d*19.5*(r.sc||1), 0, b.ry+d*Math.PI/2); }
             else { const n=Math.min(sits.length, b.s>=30 ? 2 : 1); for(let k=0;k<n;k++) on(sits[k], n>1 ? (k?1:-1)*b.s*0.24 : R1(-0.12,0.12)*b.s, -b.sz/2+(sits[k].do===1 ? 9.5 : 6.5), b.ry); }
             putBox(restBox(b.x,b.z+(lie?0:1.5),b.ry,b.s/2+0.6,b.sz/2+(lie?0.6:3))); } }
-        for(const r of M){ let ok=false; const wide=W.era!=='1927' && (r.pose===6 || h2(r)<0.75);   // (later on nearly everybody brings a towel of their own)
+        for(const r of M){ let ok=false; const wide=NOW() && (r.pose===6 || h2(r)<0.75);   // (later on nearly everybody brings a towel of their own)
           for(let k=0;k<90 && !ok;k++){ const d=k?R1(12,34+k*0.5):0, e=R1(0,6.28), x=k?u[0]+Math.cos(e)*d:r.x, z=k?u[2]+Math.sin(e)*d:r.z, a=k?(r.pose===6?R1(-0.9,0.9)+(k%3?0:Math.PI):R1(-0.55,0.55)):r.hd, q=restOf(r,x,z,a); if(z<MAP.BW_Z1+60) continue; if(wide){ const s=r.sc||1, off=r.pose===6 ? -19.5*s : 5.2*s; q.x=x+Math.sin(a)*off; q.z=z+Math.cos(a)*off; q.hx=Math.max(q.hx,9.4); q.hz=Math.max(q.hz, (r.pose===6 ? 22.5*s : 17)+0.6); } if(!free(q)) continue; ok=true; putBox(q);
             put(r,x,z,a,wide?REST_TOP:0); if(wide){ const s=r.sc||1, off=r.pose===6 ? -19.5*s : 5.2*s, b=restLay({x:x+Math.sin(a)*off, z:z+Math.cos(a)*off, s:17.5, sy:1, sz:r.pose===6?45*s:34, ry:a, c:PICK(TOWEL_C)},REST_TOP); laid.push(b); S.towels++; } else S.sand++; }
           if(!ok) S.left++; }
         for(const r of up){ let ok=false; for(let k=0;k<60 && !ok;k++){ const d=k?R1(16,40+k*0.6):0, e=R1(0,6.28), x=k?u[0]+Math.cos(e)*d:r.x, z=k?u[2]+Math.sin(e)*d:r.z, q=restOf(r,x,z,0); if(z<MAP.BW_Z1+60 || !free(q)) continue; ok=true; putBox(q); put(r,x,z,r.hd,0); } if(!ok) S.left++; } }
       // the canvas chairs: about two in five have somebody in them (their own draw; nobody else is moved)
-      const C=C_=>{ const q=bwLin(C_); return [q.r,q.g,q.b]; }, seats=(W.era==='1927' ? W.dchairs : W.bchairs)||[], most=Math.round((W.era==='1927'?46:54)*Math.min(1,W.quality)); let n=0;
-      for(const q of seats){ if(n>=most || rnd()>0.42) continue; const x=q.x-Math.sin(q.ry)*0.8, z=q.z-Math.cos(q.ry)*0.8, k=rnd(), kind=W.era==='1927' ? (k<0.5?'woman':'man') : k<0.6 ? 'bather' : k<0.85 ? 'woman' : 'man';
+      const C=C_=>{ const q=bwLin(C_); return [q.r,q.g,q.b]; }, seats=(!NOW() ? W.dchairs : W.bchairs)||[], most=Math.round((!NOW()?46:54)*Math.min(1,W.quality)); let n=0;
+      for(const q of seats){ if(n>=most || rnd()>0.42) continue; const x=q.x-Math.sin(q.ry)*0.8, z=q.z-Math.cos(q.ry)*0.8, k=rnd(), kind=!NOW() ? (k<0.5?'woman':'man') : k<0.6 ? 'bather' : k<0.85 ? 'woman' : 'man';
         const r=person(kind, x, z, q.ry, sandY(q.x,q.z)+5.6, 0, 0, 2); r.do=16*Math.round(2*(r.y-sandY(x+Math.sin(q.ry)*14, z+Math.cos(q.ry)*14)))+1; r.where='beach'; r.deck=1; n++; S.chairs++; }
       if(laid.length) batch(bwGeo('box'), laid, W.blanketMat);
     } finally { rnd=keep; } }

@@ -17,8 +17,9 @@
   // why they are in town, by the year and by who they are to each other ('*': anyone else)
   const SC_WHY={
     '1927':{sweet:{moon:3,trip:4,hol:4,local:1}, wed:{hol:5,trip:3,local:2,conv:1}, pals:{trip:4,hol:3,local:3}, kin:{hol:4,trip:3,local:2}, work:{conv:6,local:3}, par:{hol:5,trip:4,local:1}},
-    '1929':{'*':{local:4,bust:2,job:2,conv:2,hol:1}, work:{conv:4,job:3,local:2}},
-    '1989':{'*':{gamb:4,hol:2,local:2,job:1,show:1}, old:{bus:7,gamb:2,local:1}, par:{hol:5,trip:3,local:2}},
+    '1929':{'*':{local:4,bust:2,job:2,conv:2,hol:1}, work:{conv:4,job:3,local:2}},   // (once it has broken; before that they are 1927's: scYear)
+    '1932':{'*':{trip:5,local:4,hol:2,bust:2,job:3,moon:1}, work:{job:4,conv:2,local:3}, par:{trip:6,hol:2,local:3}},
+    '1987':{'*':{gamb:4,hol:2,local:2,job:1,show:1}, old:{bus:7,gamb:2,local:1}, par:{hol:5,trip:3,local:2}},
     'now':{'*':{local:3,trip:3,hol:2,gamb:1,show:1,job:1}, par:{trip:4,hol:3,local:3}} };
   // how two natures get on before a word is said (1 the fussbudget ... 9 the cool cucumber): above nothing, they rub along; below, they rub
   const SC_CHEM=[null,
@@ -30,16 +31,16 @@
   // ---- who is with whom (once, as the crowd is placed: e_people.js) ----
   function sceneCompany(){
     SCN.groups.length=0; SCN.live.length=0; SCN.sync.length=0; SCN.move.length=0; SCN.arcs.length=0; SCN.log.length=0;
-    const rec=PPL.rec, seed=W.era==='1927'?1:W.era==='1929'?2:W.era==='1989'?3:4;
+    const rec=PPL.rec, seed=W.era==='1927'?1:W.era==='1929'?2:W.era==='1987'?3:W.era==='1932'?5:4;
     // (a number of their own for each, never the world's shuffle: everything else stands where it stood)
     const H=(i,k)=>{ const v=Math.sin(i*12.9898+k*78.233+seed*3.7)*43758.5453; return v-Math.floor(v); };
-    const share=Y29() ? 0.36 : Y89() ? 0.5 : TODAY() ? 0.44 : 0.56;
+    const share=Y29() && FALL() ? 0.36 : Y87() ? 0.5 : TODAY() ? 0.44 : 0.56;
     const make=(m, where, h)=>{ const ad=m.filter(r=>!scKid(r)), kid=m.find(scKid)||null;
       let bond='pals';
       if(ad.length<2) bond='par';
       else if(ad.length>2) bond=h<0.7 ? 'pals' : 'work';
       else if(scFem(ad[0])!==scFem(ad[1])) bond=kid || scOld(ad[0]) || scOld(ad[1]) ? 'wed' : h<0.42 ? 'sweet' : h<0.88 ? 'wed' : 'pals';
-      else bond=h<0.6 ? 'pals' : h<0.8 && !scOld(ad[0]) ? 'kin' : W.era==='1989' && scOld(ad[0]) ? 'pals' : 'work';
+      else bond=h<0.6 ? 'pals' : h<0.8 && !scOld(ad[0]) ? 'kin' : W.era==='1987' && scOld(ad[0]) ? 'pals' : 'work';
       const T=SC_WHY[W.era]||SC_WHY['1927'], why=scPickW((scOld(ad[0]) && T.old) || T[kid?'par':bond] || T['*'] || T.pals, H(m[0].ix,7));
       const G={id:SCN.groups.length+1, m, ad, kid, where, bond, why, mood:0, base:0, arc:'easy', arcT:0, flags:{}, said:[], next:0, n:0, wide:1, stopT:-99, live:null, still:!(m[0].L>0.5)};
       for(const r of m){ r.grp=G; r.dv=[0,0]; } SCN.groups.push(G); return G; };
@@ -82,7 +83,7 @@
   }
 
   // ---- what there is to say (g_scene_lines.js), read once ----
-  // Tags before the bar say when a line fits: the year (27 29 89 nw; old: the two old years; md: the two late ones), the place
+  // Tags before the bar say when a line fits: the year (27 29 87 nw; old: the two old years; md: the two late ones), the place
   // (bw rail bench beach shore pier town), the hour (am noon pm eve nt; day: before sunset; dark: after), the weather (g_weather.js:
   // clr wnd gry fog rn hot cold), who they are to each other (sw wd pl kn wk; cp: a couple; fm: said to their child), why they are
   // here (y:trip and so on), whose nature would say it (e1 to e9; A the three of the first bank, B the second, C the third),
@@ -90,7 +91,7 @@
   // near, o:… what the company beside them is like, kd if they have a child with them (nk: if not), +x: saying it makes x so for
   // them for the next five minutes (a plan only if the answer is yes; if it is no, x_no), ?x: only if x is so, !x: only if it is not.
   // A last word may be tagged a:… with the answers it can follow (a:yes, a:joke …), or a:pos, a:mid, a:neg for kind, middling and cold ones.
-  const SC_T={era:{'27':1,'29':1,'89':1,nw:1,old:1,md:1}, place:{bw:1,rail:1,bench:1,beach:1,shore:1,pier:1,town:1,sand:1,boards:1}, hour:{am:1,noon:1,pm:1,eve:1,nt:1,day:1,dark:1},
+  const SC_T={era:{'27':1,'29':1,bm:1,'32':1,'87':1,nw:1,old:1,md:1}, place:{bw:1,rail:1,bench:1,beach:1,shore:1,pier:1,town:1,sand:1,boards:1}, hour:{am:1,noon:1,pm:1,eve:1,nt:1,day:1,dark:1},
     wx:{clr:1,wnd:1,gry:1,fog:1,rn:1,hot:1,cold:1,dry:1}, bond:{sw:1,wd:1,pl:1,kn:1,wk:1,cp:1,fm:1,par:1}, sea:{calm:1,roll:1,big:1,wild:1,swell:1,gale:1,srf:1}, mood:{up:1,dn:1}, has:{kd:1,nk:1}};
   const SC_FAM={A:[1,6,8], B:[4,5,9], C:[2,3,7]};
   function scPrep(list, kind){ return list.map(raw=>{ const i=raw.indexOf('|'), tags=i<0 ? [] : raw.slice(0,i).split(','), L={s:i<0 ? raw : raw.slice(i+1), kind, e:[], c:{}, n:0, sets:[], needs:[], nots:[]};
@@ -99,7 +100,7 @@
       else if(/^e[1-9]$/.test(t)){ L.e.push(+t[1]); L.own=true; }
       else if(t==='m' || t==='f') L.sex=t;
       else if(t==='k') L.kid=true;
-      else if(t==='su') L.su=true;   // (only in a summer: 1927 and 1989)
+      else if(t==='su') L.su=true;   // (only in a summer: 1927 and 1987)
       else if(t==='el' || t==='yg') L.age=t;
       else if(t[0]==='+') L.sets.push(t.slice(1));
       else if(t[0]==='?') L.needs.push(t.slice(1));
@@ -133,27 +134,27 @@
   // ---- the moment: what is true just now for one company ----
   const _sp={}, _sq={};
   const scHour=()=>{ const h=W.hour; return h>=20.5 || h<5 ? 'nt' : h<11 ? 'am' : h<14 ? 'noon' : h<17.5 ? 'pm' : 'eve'; };
-  const scEra=()=>Y89() ? '89' : TODAY() ? 'nw' : Y29() ? '29' : '27';
+  const scEra=eraTag;
   function scNear(x, z){ const out=[], at=(p,r,tag)=>{ if(p && Math.hypot(p[0]-x,(p.length>2 ? p[2] : p[1])-z)<r) out.push(tag); };
     at(W.wheelAt,900,'wheel'); at(W.carouselAt,500,'ride'); at(W.ballroom,700,'ball'); at(W.hipp,700,'show'); at(W.lighthouse,900,'light');
     if(W.horseRig && !NOW()) at([W.horseRig.tx,0,W.horseRig.tz],900,'horse');
     if(W.planeAt && Math.hypot(W.planeAt[0]-x,W.planeAt[2]-z)<1500) out.push('plane');
     if(W.liner && Math.abs(W.liner.x-x)<2600) out.push('liner');
     if(W.night>0.7 && !wlRM() && W.fwT!=null && WX.rain<0.2 && WX.fog<0.5) out.push('fire');
-    if(W.news29 && Y29()) out.push('news');
+    if(W.news29 && CRASH()) out.push('news');
     if(W.hall29) at(W.hall29,1100,'hall'); if(W.site27) at(W.site27,900,'site');
     if(NOW() && z<300 && z>-80) out.push('casino');
     return out; }
   function scCtx(G, other){ pplPos(G.m[0],_sp); const hr=scHour(), wx=WX.tags, f=G.flags;
     return {era:scEra(), place:G.where, hour:hr, wx, sea:G.where==='town' ? [] : (SURF.riders.some(r=>r.out && Math.abs(r.x-_sp.x)<1300) ? [...WX.sea,'srf'] : WX.sea), date:CAL.day ? CAL.day[0] : '', bond:G.bond, why:G.why, kid:!!G.kid, mood:G.mood, near:scNear(_sp.x,_sp.z), flags:f, G,
       other:other ? [other.arc==='tiff'||other.arc==='cold' ? 'tiff' : null, other.bond==='sweet' ? 'sw' : null, other.kid ? 'fm' : null, other.ad.some(scOld) ? 'old' : null, other.arc==='close' ? 'close' : null].filter(Boolean) : null}; }
-  const SC_ALIAS={old:['27','29'], md:['89','nw'], sand:['beach','shore'], boards:['bw','rail','bench','pier'], day:['am','noon','pm'], dark:['eve','nt'], cp:['sw','wd']};
+  const SC_ALIAS={old:['27','29','bm','32'], md:['87','nw'], sand:['beach','shore'], boards:['bw','rail','bench','pier'], day:['am','noon','pm'], dark:['eve','nt'], cp:['sw','wd']};
   const SC_BOND={sweet:'sw', wed:'wd', pals:'pl', kin:'kn', work:'wk', par:'par'};
   const scIn=(want, have)=>want.some(t=>{ const a=SC_ALIAS[t]; return Array.isArray(have) ? (a ? a.some(v=>have.includes(v)) : have.includes(t)) : (a ? a.includes(have) : t===have); });
   const scFlag=(flags,f)=>flags[f]!=null && W.t-flags[f]<300;
   // does the line fit the moment and the one who would say it? (0: no; otherwise the more it has to do with the moment the likelier)
   function scFit(L, c, who, to){
-    if(L.su && (TODAY() || Y29())) return 0;
+    if(L.su && OFFS()) return 0;
     if(L.kid ? !scKid(who) : scKid(who)) return 0;
     if(!L.kid){ const mi=mindOf(who); if(!L.e.includes(mi.e)) return 0; if(L.sex && (L.sex==='f')!==mi.fem) return 0;
       if(L.age && to && !scKid(to)){ const d=scAge(who)-scAge(to); if(L.age==='el' ? d<=0 : d>=0) return 0; } }
@@ -274,25 +275,27 @@
   //  One who is sitting only half turns: a shrug or a look.)
   function scAct(q, name, dur, ax, az, toBird, until){ if(q.pose===2 || q.pose===7) name=name==='shrug' ? 'shrug' : 'stare';
     const A=ACTS[name]; if(!A || !A.id || !q.gA || q.pose===4 || q.pose===6 || q.wk && !walkHold(q)) return false;
-    if(q.act && W.t<q.act.t1 && !q.act.scene) return false;
-    const o=q.act, now=W.t, dl=o ? o.dl+clamp(Math.min(now,o.t1)-o.t0, 0, o.t1-o.t0) : 0, t1=until!=null ? until : now+dur; if(t1<=now+0.05) return false;
-    q.act={id:A.id, t0:now, t1, dl, ax, az, sp:toBird ? 0 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
-  const scHeld=r=>{ const a=r.act; return a ? a.dl+clamp(Math.min(W.t,a.t1)-a.t0, 0, a.t1-a.t0) : 0; };
-  const scBusy=r=>!!(r.act && W.t<r.act.t1+0.25);
+    const o=q.act, now=W.t; if(o && (now<o.t1 && !o.scene || o.sp>0 && o.id<16.5 && now<actHome(o))) return false;   // (not while they are away from their place)
+    if((until!=null ? until : now+dur)<=now+0.05) return false; const {dl,st}=actBegin(q), t1=Math.max(until!=null ? until : now+dur, now+st+0.15);
+    q.act={id:A.id, t0:now, t1, dl, st, tr:0, ax, az, sp:toBird ? -0.75 : -1, free:t1+0.3, scene:true}; mindPut(q); return true; }
+  const scHeld=r=>actHeld(r.act);
+  const scBusy=r=>!!(r.act && W.t<actHome(r.act));
   // (g_mind.js calls this when one of a company does something about the bird: the others will have to wait for them)
   function sceneHeld(q){ const G=q.grp; if(!G || G.still) return; if(!SCN.sync.includes(G)) SCN.sync.push(G); if(G.live) G.live.stop=true; }
-  function scSync(){ const S=SCN;
+  // (each stops on their own foot, so one waits a little longer than the other: whoever is ahead for it walks a shade slower till they
+  //  are abreast again. Only one who is far ahead stops and looks round)
+  function scSync(dt){ const S=SCN;
     for(let i=S.sync.length-1;i>=0;i--){ const G=S.sync[i]; if(G.m.some(scBusy)) continue;
       let most=0; for(const r of G.m) most=Math.max(most, scHeld(r));
       let even=true;
-      for(const r of G.m){ const lag=most-scHeld(r); if(lag>0.06){ even=false; const o=G.m.find(x=>x!==r && most-scHeld(x)<=0.06)||G.m[0]; pplPos(o,_sq); scAct(r, 'stare', lag, _sq.x, _sq.z); } }
+      for(const r of G.m){ const lag=most-scHeld(r); if(lag>0.01 && lag<1.3){ even=false; if(!r.act) r.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; r.act.dl+=Math.min(lag,0.3*Math.min(dt||0,0.05)); mindPut(r); } else if(lag>=1.3){ even=false; const o=G.m.find(x=>x!==r && most-scHeld(x)<=0.06)||G.m[0]; pplPos(o,_sq); scAct(r, 'stare', lag, _sq.x, _sq.z); } }
       if(even) S.sync.splice(i,1); } }
   // how near they keep: eased to where it should be, and handed to the picture only while it moves
   function scSpace(G){ const want=G.arc==='cold'||G.arc==='tiff' ? 1.75 : G.arc==='close' ? 0.88 : 1; if(G.wide===want && !G.moving) return; G.want=want; if(!G.moving){ G.moving=true; SCN.move.push(G); } }
   function scMove(dt){ const S=SCN;
     for(let i=S.move.length-1;i>=0;i--){ const G=S.move[i], d=G.want-G.wide, step=Math.sign(d)*Math.min(Math.abs(d), dt*0.28); G.wide+=step;
-      for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || (G.still && G.where!=='rail')) continue;
-        r.dv=G.still ? [0, r.pose===0 ? 9*(G.wide-1) : 0] : [-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
+      for(let k=1;k<G.m.length;k++){ const r=G.m[k]; if((scKid(r) && G.ad.length>1) || G.still) continue;   // (those who stand do not slide nearer or farther)
+        r.dv=[-9*(G.wide-1), r.off[1]*(G.wide-1)]; pplOffPut(r); }
       if(Math.abs(G.want-G.wide)<1e-3){ G.wide=G.want; G.moving=false; S.move.splice(i,1); } } }
 
   // ---- saying it ----
@@ -365,8 +368,8 @@
   function sceneTick(dt){ const S=SCN;
     for(const sc of [...S.live]) scRun(sc, dt);
     if(S.move.length) scMove(dt);
+    if(S.sync.length) scSync(dt);
     S.t-=dt; if(S.t>0) return; S.t=0.3;
-    if(S.sync.length) scSync();
     if(S.arcs.length) scArcs();
     if(!W.on || W.cover || IN.room || IN.ph || GATE.ph || storyTalk() || !S.groups.length || !acEar.ok) return;
     const E=acEar, cand=[]; _sg.clear();

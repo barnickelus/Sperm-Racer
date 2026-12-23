@@ -82,12 +82,12 @@
     else if(who==='pawn'){ sit='bills_glut'; stack=[['bills_glut',1]]; allow=ctx.full ? k=>k!=='glut' : k=>k==='glut'; }   // (her price is the rule's; her nature picks the words)
     else if(who==='finch'){ sit='big_deposit'; stack=[['big_deposit',1]]; }
     if(!sit || !A[sit]) return null;
-    if(Y29()) stack.push(['crash_news',1]);
+    if(CRASH()) stack.push(['crash_news',1]);
     const feelings=drvFeel(C.e, C.lt, C.own, stack), r=drvPick(A[sit], feelings, allow);
     NPC.last[who]={sit, r, feelings}; return r; }
   // their words for it: the line set for the situation and response last chosen ('29|' lines in 1929 only)
   function npcLine(who, r){ const L=NPC.last[who], P=L && NPC_LINES[who] && NPC_LINES[who][L.sit], pool=P && P[r||L.r]; if(!pool || !pool.length) return null;
-    const ok=pool.filter(s=>!/^29\|/.test(s) || Y29()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); L.text=ok.length ? anyOf(ok) : null; return L.text; }
+    const ok=pool.filter(s=>!/^29\|/.test(s) || CRASH()).map(s=>s.replace(/^[^|]{1,12}\|/,'')); L.text=ok.length ? anyOf(ok) : null; return L.text; }
   // and what the birds make of them, the first time they deal with each (the same slang as the sizing-up of people)
   const NPC_SIZED={};
   function npcSize(who){ if(NPC_SIZED[who] || !NPC_SIZE[who]) return; NPC_SIZED[who]=1; const O=mate(), B=me(), S=O && Math.hypot(O.r.x-B.r.x, O.r.z-B.r.z)<260 ? O : B;
@@ -105,12 +105,12 @@
     grab:['Give me that!','That’s mine now, bird!'], shrug:['Huh. Birds.','Whatever it is, it isn’t mine.'] };
   const TOWN_P={}, TOWN_GEN_P=(()=>{ const o={}; for(const k in TOWN_GEN) o[k]=prep(TOWN_GEN[k]); return o; })();
   const townPool=(e, sit, r)=>{ const key=e+sit+r; if(!(key in TOWN_P)){ const T=TOWN_MV[e], a=T && T[sit] && T[sit][r]; TOWN_P[key]=a ? prep(a) : null; } return TOWN_P[key]; };
-  const marvelOut=()=>{ const H=W.haul; return !!(H && H.sack && H.sack.length && !NOW() && !Y89()); };
+  const marvelOut=()=>{ const H=W.haul; return !!(H && H.sack && H.sack.length && !NOW() && !Y87()); };
   const MVS={ repT:-99, told:false };
   function marvelSeen(q, mi, stim){ if(mi.kid || !marvelOut() || !(stim==='n' || stim==='l' || stim==='b')) return null;
     if(Math.random()>(stim==='b' ? 0.35 : 0.75)) return null;
     const H=W.haul, id=H.sack[Math.floor(Math.random()*H.sack.length)], snoop=!!(W.trade && W.trade.snoop && !W.trade.snoop.hatless);
-    const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(Y29()) stack.push(['crash_news',1]);
+    const stack=[['marvel_seen',1]]; if(snoop) stack.push(['cop_near',1]); if(CRASH()) stack.push(['crash_news',1]);
     const feelings=drvFeel(mi.e, mi.lt, null, stack);
     const free=mindFree(q), r=drvPick(TOWN_AFF, feelings, k=>free ? mindFits(q, TOWN_ACT[k]) : k==='gawk' || k==='shrug');
     if(!r) return null;
@@ -135,5 +135,5 @@
   [[0, c=>c.tr.sold || c.sack ? 2 : 0, 1, 0], [1, c=>c.sack ? 3 : 0, 1, 1], [2, c=>glutHi() ? 3 : 0, 1, 1], [3, c=>c.tr.riv>=2 ? 2 : 0, 1, 1],
    [4, c=>c.tr.riv>=3 && c.tr.path==='alone' ? 2 : 0, 1, 1], [5, c=>c.tr.heat>=TRD.SNOOP ? 4 : 0, 1, 1], [6, c=>c.tr.riv>=2 && !c.tr.skuaN ? 1.5 : 0, 1, 1],
    [7, c=>c.calc ? 3 : c.tr.sold ? 1 : 0, 1, 1], [8, c=>c.tr.sold || c.sack ? 3 : 0, 0, 1], [9, c=>c.tr.riv>=3 ? 1.5 : 0, 1, 1]].forEach(([i, w, y27, y29])=>{
-    const L=BANTER_TRADE[i]; if(!L) return; const b={id:'trade'+i, w, L};
+    const T=BANTER_TRADE[i]; if(!T) return; const b={id:'trade'+i, w, k:T.k, L:T.L};
     if(y27) BANTER.push(b); if(y29) BANTER_29.push(b); });

@@ -22,7 +22,7 @@ here = pathlib.Path(__file__).resolve().parent
 repo = here.parent.parent
 src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 out = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else repo / 'atlantic-city.html'
-parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_scheme_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'd7_stairs.js', 'd8_worn.js', 'e2_paint.js', 'e3_body.js', 'e3_figure.js', 'e_people.js', 'e4_cast.js', 'f_birds.js', 'g_attention.js', 'g_frame.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_89.js', 'g4c_29.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_ways.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_averages.js', 'g9f_market.js', 'g_mind.js', 'g_rest.js', 'g_room.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_walks.js', 'g_aside.js','g_pace.js', 'g_flock.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
+parts = ['a_head.js', 'g_fresh.js', 'g_birds_lines.js', 'g_tour_lines.js', 'g_scheme_lines.js', 'g_events_lines.js', 'g_near.js', 'b_world.js', 'g_surf.js', 'c_build.js', 'd_piers.js', 'd2_details.js', 'd3_street.js', 'd4_corners.js', 'd5_shore.js', 'd6_chairs.js', 'd7_stairs.js', 'd8_worn.js', 'e2_paint.js', 'e3_body.js', 'e3_figure.js', 'e_people.js', 'e4_cast.js', 'f_birds.js', 'g_attention.js', 'g_frame.js', 'g_life.js', 'g2_finds.js', 'g3a_flock.js', 'g3_mob.js', 'g4_now.js', 'g4b_87.js', 'g4c_29.js', 'g4e_32.js', 'g4d_site27.js', 'g_road.js', 'g5_time.js', 'g6_mapdata.js', 'g6_map.js', 'g7_tales.js', 'g7b_road.js', 'g8_landdata.js', 'g8_land.js', 'g9_inside.js', 'g9b_pawn.js', 'g9c_ways.js', 'g9d_marigold.js', 'g9e_trade.js', 'g_averages.js', 'g9f_market.js', 'g9g_land.js', 'g_mind.js', 'g_rest.js', 'g_room.js', 'g_drives.js', 'g_voice_tone.js', 'g_casting.js', 'g_cameo.js', 'g_voice.js', 'g_air.js', 'g_almanacdata.js', 'g_almanac.js', 'g_weather.js', 'g_scene_lines.js', 'g_threads_lines.js', 'g_flock_lines.js', 'g_scene.js', 'g_town_lines.js', 'g_town.js', 'g_walks.js', 'g_aside.js','g_pace.js', 'g_flock.js', 'g_know.js', 'g_birds.js', 'g_slap.js', 'g_events.js', 'g_player.js', 'g_focus.js', 'g_sun.js', 'g_music.js', 'g_radio.js', 'g_noise.js', 'h_tail.js']
 mod = ''.join((here / p).read_text() for p in parts)
 if src:
     s = src.read_text()
@@ -61,7 +61,7 @@ m = re.search(r'<meta name="apple-mobile-web-app-capable".*?<meta name="twitter:
 if not m:
     sys.exit('head block')
 head = '''<meta name="theme-color" content="#2c3a6b">
-<meta name="description" content="Atlantic City, 1989: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
+<meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
 <script>window.ACW_SOLO=1;window.ACW_EDITION='@EDITION@';window.ACW_CAST='@CAST@';</script>
@@ -107,12 +107,12 @@ once('<html lang="en">', '<html lang="en" class="acw-solo">', 'html class')
 cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City">
   <div class="card">
     <b class="t">Atlantic City</b>
-    <i class="s">on the wing, 1989</i>
-    <p class="first">Summer, 1989. Tony Gabbiano is a gull. Vinny Corvo is a crow. They live on the boardwalk, they eat what you drop, and they have an opinion about everybody, starting with each other. Fly where you like, land anywhere (softly, if you can), and listen. And there is a lady by the rail with a bag of bread who talks to birds. Hear her out.</p>
+    <i class="s">on the wing, 1987</i>
+    <p class="first">Summer, 1987. Tony Gabbiano is a gull. Vinny Corvo is a crow. They live on the boardwalk, they eat what you drop, and they have an opinion about everybody, starting with each other. Fly where you like, land anywhere (softly, if you can), and listen. And there is a lady by the rail with a bag of bread who talks to birds. Hear her out.</p>
     <p class="again">The boardwalk carries on without you.</p>
     <p class="wait">Setting out the boardwalk&hellip;</p>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
-    <div class="yrs"><span>Set out from</span><button type="button" data-y="1989">1989</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button></div>
+    <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
     <small class="ed">Version of @DAY@ &middot; @EDITION@</small>

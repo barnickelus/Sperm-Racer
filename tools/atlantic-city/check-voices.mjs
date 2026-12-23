@@ -326,7 +326,7 @@ let staleReads=0;
 const W={on:true,au:{},don:{},era:'27'},IN={},actx={state:'running',currentTime:1,
   decodeAudioData:bytes=>new Promise(resolve=>pendingReads.push({n:bytes.byteLength,resolve}))};
 const env={window:{},W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
-  me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,acEar:{ok:false,x:0,y:0,z:0},
+  me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,TODAY:()=>false,Y87:()=>false,Y32:()=>false,CRASH:()=>false,eraTag:()=>'27',acEar:{ok:false,x:0,y:0,z:0},
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async(url,init)=>{
     // Three kinds of server: one that sends the bytes asked for (as the live
     // site does), one that ignores the range, and one that sends the wrong part.
