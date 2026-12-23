@@ -66108,7 +66108,7 @@ function loomClouds(ccx, ccz){
                c:((i+j)%3) ? 0xf8cfc4 : 0xd9a6c4});
     }
   }
-  const cm=loomBatch(LOOM_PUFF2, cl, {nap:0.6, sheen:1.1, shell:0.85, shellR:1.16, shellB:0.80, fog:false});
+  const cm=fwN(loomBatch(LOOM_PUFF2, cl, {nap:0.6, sheen:1.1, shell:0.85, shellR:1.16, shellB:0.80, fog:false}),'lmCloud');
   cm.material.fog=false;
   cm.material.emissive.setHex(0x3a1630);
   const cg=new T.Group(); cg.position.set(ccx,0,ccz);
@@ -66726,7 +66726,7 @@ function loomYarnHill(inner){
     balls.push({x, y:gy+R[k]*0.55, z, s:R[k], rx:k*0.7, ry:k*1.9, rz:k*0.4, c:CO[k]});
   }
   if(!balls.length) return;
-  trackGroup.add(loomBatch(new T.SphereGeometry(1,24,16), balls, {mat:loomPatch(new T.MeshLambertMaterial({map:tex}),0.4,1.0)}));
+  trackGroup.add(fwN(loomBatch(new T.SphereGeometry(1,24,16), balls, {mat:loomPatch(new T.MeshLambertMaterial({map:tex}),0.4,1.0)}),'lmBall'));
   // the loose strand, from the big ball down the slope toward the road
   const b0=balls[0], pts=[];
   for(let k=0;k<=14;k++){
@@ -66772,7 +66772,7 @@ function loomTrees(inner, ccx, ccz, avoid){
     }
   }
   trackGroup.add(loomBatch(new T.CylinderGeometry(0.7,1,1,6), trunk, {nap:0.5, sheen:0.7}));
-  trackGroup.add(loomBatch(LOOM_PUFF, crown, {shell:0.75, shellR:1.14, shellB:0.55}));
+  trackGroup.add(fwN(loomBatch(LOOM_PUFF, crown, {shell:0.75, shellR:1.14, shellB:0.55}),'lmCrown'));
   if(fir.length) trackGroup.add(loomBatch(new T.ConeGeometry(1,1,9), fir, {nap:0.8, sheen:1.0}));
 }
 
@@ -66795,7 +66795,7 @@ function loomSheep(inner, W){
     for(const [lx,lz] of [[1.3,2.2],[-1.3,2.2],[1.3,-2.2],[-1.3,-2.2]]){
       const p=at(lx,1.4,lz); dark.push({x:p[0],y:p[1],z:p[2], s:0.55*S, sy:2.8*S, sz:0.55*S, c:0x2a1c18}); }
   }
-  if(body.length) trackGroup.add(loomBatch(LOOM_PUFF, body, {sheen:1.4}));
+  if(body.length) trackGroup.add(fwN(loomBatch(LOOM_PUFF, body, {sheen:1.4}),'lmFleece'));
   if(dark.length) trackGroup.add(loomBatch(LOOM_PUFF, dark, {nap:0.4, sheen:0.8}));
 }
 
@@ -66928,7 +66928,7 @@ function loomScenery(inner, ccx, ccz){
     trackGroup.add(fwN(new T.Mesh(g, loomPatch(new T.MeshLambertMaterial({map:loomKilimTex(), side:T.DoubleSide}),0.5,0.7)),'lmLoomCloth')); }
   trackGroup.add(fwN(loomBatch(LOOM_PUFF, clumps, {sheen:1.3}),'lmFleece'));
   trackGroup.add(fwN(loomBatch(BOX, box, {nap:0.8, sheen:0.8}),'lmBox'));
-  trackGroup.add(loomBatch(new T.CylinderGeometry(1,1,1,10), spools, {nap:0.5}));
+  trackGroup.add(fwN(loomBatch(new T.CylinderGeometry(1,1,1,10), spools, {nap:0.5}),'lmSpool'));
   if(sph.length)  trackGroup.add(loomBatch(LOOM_PUFF, sph));
   if(cyl.length)  trackGroup.add(loomBatch(new T.CylinderGeometry(0.8,1,1,8), cyl));
   if(cone.length) trackGroup.add(loomBatch(new T.ConeGeometry(1,2,7), cone));
@@ -67020,7 +67020,7 @@ function loomTick(L, t){
  * All of it by patches on the materials she has, so the light, the fog and the tunnels fall on it as they did. It fades to the plain colour with distance, so nothing crawls. Built in mcpIsolate, over the finished course: the shared
  * stream is left as her own build leaves it.
  * ---------------------------------------------------------------------------------- */
-const FW_U={uT:{value:0}, uFelt:{value:null}, uPom:{value:null}, uPal:{value:null}, uLit:{value:null}, uGust:{value:1}, uNight:{value:0}};
+const FW_U={uT:{value:0}, uFelt:{value:null}, uPom:{value:null}, uPal:{value:null}, uLit:{value:null}, uGust:{value:1}, uNight:{value:0}, uAir:{value:new T.Color(0.214,0.0143,0.0414)}, uBall:{value:null}};
 let FW_TEX=null;
 /* Pictures made once a page. MATTED FIBRE: a tile of some thousands of bent hairs, light over dark. A POMPOM: four of them, each some thousands of strands from the middle out, the far ones first; red the light on a strand, green its
    own shade of the dye, alpha whether there is any wool there. */
@@ -67031,17 +67031,21 @@ function fwTex(){ if(FW_TEX) return FW_TEX; const R=seededRandom(4711), mk=(w,h)
   const [pc,p]=mk(1024,1024); p.lineCap='round'; for(let q=0;q<4;q++){ const X=256+(q&1)*512, Y=256+(q>>1)*512, S=205, L=[]; for(let k=0;k<3400;k++){ const z=-0.35+1.35*R(), a=R()*6.283, r=Math.sqrt(Math.max(0,1-z*z)), long=k%97===0?1.13+0.09*R():0, t=long||0.90+0.11*R()-(k%7===0?0.07:0); L.push([z,a,r,t,R(),R()]); } L.sort((m,n)=>m[0]-n[0]);
     for(const [z,a,r,t,h,g] of L){ const wob=(g-0.5)*0.16, x0=X+Math.cos(a)*r*S*t*0.62, y0=Y+Math.sin(a)*r*S*t*0.62, x1=X+Math.cos(a+wob)*r*S*t, y1=Y+Math.sin(a+wob)*r*S*t, lum=0.40+0.42*Math.max(0,z)+0.26*(h-0.5), sh=Math.round(90+110*g); const G=p.createLinearGradient(x0,y0,x1+0.01,y1+0.01), c=(l)=>`rgb(${Math.round(255*Math.max(0,Math.min(1,l)))},${sh},0)`; G.addColorStop(0,c(lum*0.42)); G.addColorStop(0.7,c(lum)); G.addColorStop(1,c(lum*1.16)); p.strokeStyle=G; p.lineWidth=t>1.1?3.2:6.5+h*4.5; p.beginPath(); p.moveTo(x0,y0); p.lineTo(x1,y1); p.stroke();
       if(z>0.25 && t<1.1){ p.fillStyle=c(lum*1.24); p.beginPath(); p.arc(x1,y1,2.3+h*2.4,0,6.283); p.fill(); p.fillStyle=c(lum*0.8); p.beginPath(); p.arc(x1+1.2,y1+1.6,1.1,0,6.283); p.fill(); } } }
+  // A BALL OF YARN, two of them: course over course, each laid round the ball at its own slant, the last on top
+  const [bc,q]=mk(1024,512); q.lineCap='round'; for(let v=0;v<2;v++){ const X=256+v*512, Y=256, S=214; q.save(); q.beginPath(); q.arc(X,Y,S,0,6.283); q.clip(); q.fillStyle='rgb(60,128,0)'; q.fillRect(X-256,0,512,512); for(let k=0;k<11;k++){ const ax=R()*6.283, tilt=0.25+0.75*R(), ux=Math.cos(ax), uy=Math.sin(ax), n=k<5?30:9+Math.floor(R()*6), off=k<5?0:(R()-0.5)*1.1; for(let m=0;m<n;m++){ const d=off+(k<5?(m/(n-1)*2-1)*0.98:(m-n/2)*0.062); if(Math.abs(d)>0.985) continue; const h=Math.sqrt(1-d*d), g=90+R()*110; for(const [lw,lu] of [[16,0.16],[11.5,0.55],[4.5,0.80]]){ q.lineWidth=lw; q.strokeStyle=`rgb(${Math.round(255*lu*(0.86+0.28*R()))},${g|0},0)`; q.beginPath(); for(let z=0;z<=20;z++){ const a=-Math.PI/2+z/20*Math.PI, px=Math.sin(a)*h, pz=Math.cos(a)*h*tilt, x=X+S*(ux*px-uy*(d+pz*0.45*(1-Math.abs(d)))), y=Y+S*(uy*px+ux*(d+pz*0.45*(1-Math.abs(d)))); z?q.lineTo(x,y):q.moveTo(x,y); } q.stroke(); } } } q.restore(); }
   // the sheet's dyes, a band to a texel as loomRoadPaint works them out (its colour times its dye-lot), and how strong the undyed line above it is
   const D=new Uint8Array(64*4), RP=[0x170a24,0x3a1440,0x1b2350,0xc11b2e,0x2438a8,0x170a24,0xc4207e,0x3a1440,0x5a6b84,0x1f6b70,0x1b2350]; for(let i=0;i<64;i++){ const b=i-12, c=RP[((b%11)+11)%11], k=0.80+(((b*2654435761)>>>13)%64)/180, lip=0.34+(((b*40503)>>>11)%48)/100; D.set([Math.min(255,((c>>16)&255)*k),Math.min(255,((c>>8)&255)*k),Math.min(255,(c&255)*k),lip*255],i*4); }
-  const pal=new T.DataTexture(D,64,1,T.RGBAFormat); pal.magFilter=pal.minFilter=T.NearestFilter; pal.generateMipmaps=false; pal.needsUpdate=true; FW_TEX={felt:tex(fc), pom:tex(pc,{clamp:true}), pal}; return FW_TEX; }
+  const pal=new T.DataTexture(D,64,1,T.RGBAFormat); pal.magFilter=pal.minFilter=T.NearestFilter; pal.generateMipmaps=false; pal.needsUpdate=true; FW_TEX={felt:tex(fc), pom:tex(pc,{clamp:true}), ball:tex(bc,{clamp:true}), pal}; return FW_TEX; }
 const FW_GLSL=`
-  uniform float uT, uGust, uNight; uniform sampler2D uFelt; uniform vec3 uLSun;
+  uniform float uT, uGust, uNight; uniform sampler2D uFelt; uniform vec3 uLSun, uAir;
+  // far off everything goes into the red of the evening, and its edges and its patterns with it
+  vec3 fwAir(vec3 c, float d){ return mix(c, uAir*(1.0-0.45*uNight), 0.82*smoothstep(210.0,980.0,d)); }
   float fh(float n){ return fract(sin(n*12.9898+4.137)*43758.5453); }
   float fh2(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-  // THE WEAVE: x along a pick, one float to a unit, y across the picks. Each goes over one end and under the next, broad and high where it is over, narrow and sunk where it goes under, and its neighbour's swell lies in its dip.
-  // The pick on top there: e its float, r its row, q where in it (x along the float, y across, 1 its edge), h how high it stands
+  // THE WEAVE, of handspun: x along a pick, one float to a unit, y across the picks. No two picks are alike: thick or thin, long floats or short, begun anywhere, so nothing lines up into scales; each dips a little where it goes
+  // under an end, and lies half over its neighbour. The pick on top there: e its float, r its row, q where in it (x along the float, y across, 1 its edge), h how high it stands
   void fwWeave(vec2 p, out float e, out float r, out vec2 q, out float h){ float r0=floor(p.y), y0=p.y-r0-0.5; h=-1.0; e=0.0; r=r0; q=vec2(0.0);
-    for(int k=0;k<2;k++){ float R=r0+(k==0?0.0:(y0<0.0?-1.0:1.0)), j=fh(mod(R,509.0)+0.31), y=p.y-R-0.5+(j-0.5)*0.16, x=p.x+0.5*mod(R,2.0)+(fract(j*7.3)-0.5)*0.20, E=floor(x+0.5), qx=x-E, o=0.5+0.5*cos(6.2832*qx), w=(0.36+0.36*o)*(0.84+0.30*fract(j*3.7)+0.16*fh(mod(E,61.0)+j*11.0)), t=y/w, H=1.0-t*t; if(H>0.0){ H=sqrt(H)*(0.26+0.74*o); if(H>h){ h=H; e=E; r=R; q=vec2(qx,t); } } } h=max(h,0.0); }
+    for(int k=0;k<2;k++){ float R=r0+(k==0?0.0:(y0<0.0?-1.0:1.0)), j=fh(mod(R,509.0)+0.31), j2=fract(j*7.3), th=0.74+0.52*j*j, L=1.05+1.25*j2, x=p.x/L+fract(j*3.7)*3.0+0.5*mod(R,2.0), wv=(fract(j*5.1)-0.5)*0.20+0.09*sin(p.x*0.9+j*40.0), y=p.y-R-0.5+wv, E=floor(x+0.5), qx=x-E, c=cos(6.2832*qx), o=0.5+0.5*c, w=(0.53+0.10*o)*th*(0.94+0.14*fh(mod(E,61.0)+j*11.0)), t=y/w, H=1.0-t*t; if(H>0.0){ H=sqrt(H)*(0.62+0.38*o)*(0.80+0.26*th); if(H>h){ h=H; e=E; r=R; q=vec2(qx*L,t); } } } h=max(h,0.0); }
   vec3 fDec(vec3 c){ return c*(c*(c*0.305306011+0.682171111)+0.012522878); }`;
 /* a patch on one of her Lambert materials: V, in the vertex shader (the world's place is fW, its normal fN); C, instead of the map: it multiplies diffuseColor; O, on the light that comes out; A, attributes and varyings (both) */
 function fwPatch(m, key, o){ m.onBeforeCompile=sh=>{ for(const k in FW_U) sh.uniforms[k]=FW_U[k]; sh.uniforms.uLSun=LOOM_U.uSun; Object.assign(sh.uniforms,o.U||{});
@@ -67050,8 +67054,10 @@ function fwPatch(m, key, o){ m.onBeforeCompile=sh=>{ for(const k in FW_U) sh.uni
         #ifdef USE_INSTANCING
           fw_=instanceMatrix*fw_; fn_=mat3(instanceMatrix)*fn_; fL*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         #endif
-        fw_=modelMatrix*fw_; fW=fw_.xyz; fN=normalize(mat3(modelMatrix)*fn_); fFar=distance(fW,cameraPosition);
-        #include <project_vertex>`+(o.V||''));
+        fw_=modelMatrix*fw_; fW=fw_.xyz; fN=normalize(mat3(modelMatrix)*fn_);
+        #include <project_vertex>
+        fFar=length(mvPosition.xyz);      // (a Lambert material is not told where the lens is)
+`+(o.V||''));
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 fW, fN, fL; varying float fFar;\n'+FW_GLSL+'\n'+(o.FA||'')).replace('#include <map_fragment>',o.C||'').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',(o.O||'')+'\n gl_FragColor = vec4( outgoingLight, diffuseColor.a );'); };
   m.customProgramCacheKey=()=>'fw_'+key; return m; }
 
@@ -67063,9 +67069,9 @@ function fwRoadMat(rt, sx){ return fwPatch(new T.MeshLambertMaterial({map:rt, co
       float ry=-vUv.y*448.0+0.9*sin(vUv.x*5.0+vUv.y*88.0)*sin(vUv.y*31.0), rx=vUv.x*42.0, lod=max(fwidth(vUv.y*448.0),fwidth(rx)), near=1.0-smoothstep(0.34,1.0,lod); vec3 c=cFar;
       if(near>0.0){ float e, r, H; vec2 q; fwWeave(vec2(rx,ry),e,r,q,H); float od=mod(r,2.0), rk=mod(r,448.0), hr=fh(rk), hc=fh2(vec2(e,rk));
         // whose stripe: asked once a thread, so an edge goes by whole threads, and wanders one or two
-        float yc=fract((r+0.5+(hc-0.5)*0.8)/448.0)*1024.0, b=fwBand(yc,(e-0.5*od)*3.0476), i=floor(b), f=b-i; vec4 P=texture2D(uPal,vec2((i+12.5)/64.0,0.5)); vec3 d=P.rgb*0.90+0.012;
+        float yc=fract((r+0.5+(hc-0.5)*0.8)/448.0)*1024.0, b=fwBand(yc,(floor(rx*0.8+0.4*od)+0.5-0.4*od)*3.8095), i=floor(b), f=b-i; vec4 P=texture2D(uPal,vec2((i+12.5)/64.0,0.5)); vec3 d=P.rgb*0.90+0.012;
         // the yarn: a slub here and there, two plies laid round each other, its own dye-lot, its hairs
-        float slub=step(0.965,hc)+step(0.94,hr)*0.5, pn=1.0-smoothstep(0.07,0.24,lod), ply=sin((q.x*3.6+q.y*0.55)*6.2832), fz=texture2D(uFelt,vec2(rx*0.13+hr*7.0,ry*0.11)).r-0.5, hz=texture2D(uFelt,fW.xz*0.085).r; H=min(1.15,H*(1.0+0.22*slub)); d*=(0.88+0.20*hc+0.16*(hr-0.5)+0.10*slub)+1.35*fz*(0.35+0.65*pn);
+        float slub=step(0.965,hc)+step(0.94,hr)*0.5, pn=1.0-smoothstep(0.07,0.24,lod), ply=sin((q.x*2.7+q.y*0.62+hr*3.0)*6.2832), fz=texture2D(uFelt,vec2(rx*0.13+hr*7.0,ry*0.11)).r-0.5, hz=texture2D(uFelt,fW.xz*0.085).r; H=min(1.15,H*(1.0+0.22*slub)); d*=(0.88+0.20*hc+0.16*(hr-0.5)+0.10*slub)+1.35*fz*(0.35+0.65*pn);
         // the undyed picks between two stripes, the shaded one under them
         d=mix(d, vec3(0.86,0.82,0.74)*(0.86+0.2*hc), clamp(P.a*1.2,0.0,1.0)*(1.0-smoothstep(0.050,0.085,f))*0.86); d*=1.0-0.42*P.a*smoothstep(0.90,0.96,f);
         // worn: down the middle and in patches the dye is rubbed pale, the pile is flat and the grey warp shows between the threads
@@ -67073,12 +67079,12 @@ function fwRoadMat(rt, sx){ return fwPatch(new T.MeshLambertMaterial({map:rt, co
         // the selvedge: the picks turn back round two stout cords
         float sel=smoothstep(19.6,19.9,ax), co=(fract((ax-19.9)/1.05)-0.5)*2.0; H=mix(H,(1.0-co*co)*(0.70+0.30*H),sel); q.x=mix(q.x,co*0.6*sign(X),sel);
         // light: low, along the cloth. Which way it comes over the threads
-        vec3 tg=vec3(vFT.x,0.0,vFT.z); vec2 L2=vec2(dot(uLSun,cross(vec3(0.0,1.0,0.0),tg))*uSx,-dot(uLSun,tg)); float rl=dot(vec2(q.x*1.5,q.y*0.8),L2); float k=(0.56+0.50*smoothstep(0.0,0.72,H)*(1.0-0.22*wear))+0.30*rl*(1.0-0.45*wear)+0.15*ply*pn*H; k=max(0.22,k);
-        vec3 w=fDec(clamp(d,0.0,1.0))*mix(1.0,k*k*1.16,0.94); w=mix(w,(w+vec3(0.030,0.022,0.026))*1.55,smoothstep(0.56,0.74,hz)*(0.25+0.55*pn)); c=mix(cFar,w,near); }      // (and loose hairs over it all)
+        vec3 tg=vec3(vFT.x,0.0,vFT.z); vec2 L2=vec2(dot(uLSun,cross(vec3(0.0,1.0,0.0),tg))*uSx,-dot(uLSun,tg)); float rl=dot(vec2(q.x*1.5,q.y*0.8),L2); float k=(0.56+0.47*smoothstep(0.05,0.80,H)*(1.0-0.22*wear))+0.24*rl*(1.0-0.45*wear)+0.17*ply*pn*H; k=mix(1.0,max(0.24,k),1.0-0.45*smoothstep(60.0,190.0,fFar));      // (and it calms as it goes off)
+        vec3 w=fDec(clamp(d,0.0,1.0))*mix(1.0,k*k*1.16,0.94); w=mix(w,(w+vec3(0.030,0.022,0.026))*1.55,smoothstep(0.55,0.74,hz)*(0.30+0.60*pn)); c=mix(cFar,w,near); }      // (and loose hairs over it all)
       // (behind the pack the stripes draw together a very little)
       c=mix(c, vec3(0.060,0.028,0.090), 0.13*smoothstep(46.0,90.0,fFar)*(1.0-smoothstep(320.0,520.0,fFar)));
-      vec4 lt=texture2D(uLit,vec2(vFT.y,vUv.x)); c*=lt.r*2.0; c+=c*vec3(1.0,0.56,0.26)*lt.g*(3.4+2.0*uNight)+vec3(0.030,0.014,0.005)*lt.g;
-      diffuseColor.rgb*=c; }` }); }
+      vec4 lt=texture2D(uLit,vec2(vFT.y,vUv.x)); c*=lt.r*2.0*(1.0-0.34*uNight); c+=c*vec3(1.0,0.56,0.26)*lt.g*(3.0+4.2*uNight)+vec3(0.030,0.014,0.005)*lt.g*(1.0+1.6*uNight);
+      diffuseColor.rgb*=c; }`, O:'outgoingLight=fwAir(outgoingLight,fFar*0.72);' }); }
 /* — FELT. A sheet laid on a sheet. fwEdge: fr, how far up its own sheet a point is (1: the cut edge on top), px how much of a sheet a pixel is, th how much of it the thickness takes. Gives the light on it; x says where the cut shows. — */
 const FW_FELT=`
   vec2 fwHair(vec3 w, vec3 n){ vec3 a=abs(n); vec2 u=a.y>0.72 ? w.xz : a.x>a.z ? w.zy : w.xy; float A=texture2D(uFelt,u*0.030).r, B=texture2D(uFelt,u.yx*0.0105+0.37).r; return vec2(A-0.5,B-0.5); }
@@ -67086,38 +67092,44 @@ const FW_FELT=`
 // the mesas: loomTerrain's own colours, sheet for sheet, field for field; the sheet hangs a little between its stitches
 function fwTerrainMat(pal){ const m=fwPatch(new T.MeshLambertMaterial({color:0xffffff}),'terrain',{ U:{uLPal:{value:pal}, uLNoise:LOOM_U.uLNoise, uLSheen:LOOM_U.uSheen}, VA:'attribute float aLT, aLS, aLH; attribute vec2 aLP; varying float vLT, vLS, vLH; varying vec2 vLP; varying vec3 vVN, vVV;', V:'vLT=aLT; vLS=aLS; vLH=aLH; vLP=aLP; vVN=transformedNormal; vVV=-mvPosition.xyz;',
     FA:'varying float vLT, vLS, vLH; varying vec2 vLP; varying vec3 vVN, vVV; uniform sampler2D uLPal, uLNoise; uniform vec3 uLSheen; '+FW_FELT,
-    C:`{ vec3 gN=normalize(cross(dFdx(fW),dFdy(fW))); vec2 h=fwHair(fW,gN); float fd=1.0-smoothstep(240.0,900.0,fFar); h*=0.35+0.65*fd; float al=abs(gN.x)>abs(gN.z)?fW.z:fW.x;
-      float lT=vLT+(texture2D(uLNoise, fW.xz*0.0105+fW.y*0.006).r-0.5)*0.42; float b0=floor(lT), sg=step(2.5,mod(b0,3.0)); lT-=0.075*sin(al*0.17+b0*2.1)*sin(al*0.17+b0*2.1); float b=floor(lT), fr=lT-b, px=fwidth(vLT)*1.2;
-      vec3 c=texture2D(uLPal, vec2((mod(b,14.0)+0.5)/14.0,0.5)).rgb; float near=1.0-0.65*vLH; vec2 E=fwEdge(fr,px,0.150,h*1.2);
-      c*=E.x; c=mix(c, vec3(0.910,0.894,0.851)*(0.8+h.x), E.y*0.40*near); c*=1.0+1.5*h.x+0.8*h.y;
-      // every third join is sewn: blanket stitch, a leg down into the sheet and the thread along its edge
-      { float sq=al/7.4+fh(b)*3.0, k=abs(fract(sq)-0.5)*7.4, wd=0.42+0.5*fwidth(al), leg=(1.0-smoothstep(wd*0.7,wd*1.3,k))*step(0.60+0.08*fh(floor(sq)+b),fr)*step(fr,0.90), run=(1.0-smoothstep(0.022+px*0.5,0.034+px,abs(fr-0.885))), st=max(leg,run)*sg*near*fd; c=mix(c,vec3(0.930,0.880,0.780)*(0.72+0.5*smoothstep(1.0,0.2,k)),st*0.9); }
+    C:`float fwCut=0.0; { vec3 gN=normalize(cross(dFdx(fW),dFdy(fW))); vec2 h=fwHair(fW,gN); float fd=1.0-smoothstep(200.0,760.0,fFar), nr=1.0-smoothstep(120.0,420.0,fFar); h*=0.25+0.75*fd; float al=abs(gN.x)>abs(gN.z)?fW.z:fW.x;
+      float lT=vLT+(texture2D(uLNoise, fW.xz*0.0105+fW.y*0.006).r-0.5)*0.42; float b0=floor(lT), sg=step(2.5,mod(b0,3.0)); { float z=sin(al*0.105+b0*2.1); lT-=(0.13*z*z+0.05*sin(al*0.31+b0))*(0.4+0.6*fd); } float b=floor(lT), fr=lT-b, px=max(fwidth(vLT)*1.2,0.05*(1.0-fd)+0.012);
+      vec3 c=texture2D(uLPal, vec2((mod(b,14.0)+0.5)/14.0,0.5)).rgb; float hz=vLH*mix(0.42,0.95,smoothstep(150.0,620.0,fFar)); vec2 E=fwEdge(fr,px,0.17,h*1.3); float eb=0.42+0.58*fd;
+      c*=mix(0.88,E.x,eb); fwCut=E.y*eb; c=mix(c, c*1.5+vec3(0.10,0.08,0.075), E.y*0.62*eb); c*=1.0+1.7*h.x+0.9*h.y;
+      // every third join is sewn, where you are near enough to see it: a leg down into the sheet, the thread along its edge
+      if(nr>0.0){ float sq=al/8.6+fh(b)*3.0, k=abs(fract(sq)-0.5)*8.6, wd=0.40+0.5*fwidth(al), leg=(1.0-smoothstep(wd*0.7,wd*1.3,k))*step(0.60+0.10*fh(floor(sq)+b),fr)*step(fr,0.86); c=mix(c,vec3(0.930,0.880,0.780)*(0.62+0.4*smoothstep(1.0,0.2,k)),leg*sg*nr*0.75*(1.0-vLS)); }
       vec2 p=vLP, cell=floor(p/vec2(74.0,52.0)), cf=fract(p/vec2(74.0,52.0)); float hc=fh2(cell+3.7);
       vec3 dye=hc<0.17?vec3(0.200,0.045,0.230):hc<0.34?vec3(0.035,0.170,0.185):hc<0.51?vec3(0.070,0.090,0.290):hc<0.68?vec3(0.290,0.040,0.080):hc<0.84?vec3(0.120,0.160,0.060):vec3(0.300,0.100,0.050);
-      dye*=(0.55+0.25*fh2(cell+9.1))*(1.0+1.3*h.x+0.8*h.y); float edge=min(min(cf.x,1.0-cf.x)*74.0, min(cf.y,1.0-cf.y)*52.0), seam=1.0-smoothstep(0.6,2.6,edge), dsh=step(0.45,fract((cf.x*74.0+cf.y*52.0)*0.19)); dye*=0.72+0.40*smoothstep(1.0,13.0,edge);
-      vec3 lowland=dye*(1.0-0.55*seam)+vec3(0.50,0.38,0.32)*(1.0-smoothstep(0.4,1.1,abs(edge-2.6)))*dsh*0.42;
-      c=mix(c, vec3(0.082,0.024,0.094)*mix(1.0,E.x,0.6)*(1.0+1.2*h.x), vLS*0.90); c=mix(c, lowland, vLS*vLS*0.80*(1.0-vLH)); float lum=dot(c,vec3(0.30,0.52,0.18)); c=mix(c, mix(vec3(lum)*0.75, vec3(0.300,0.085,0.170), 0.62), vLH*0.80);
-      diffuseColor.rgb*=c*0.68; }`,
-    O:`{ vec3 n=normalize(vVN), v=normalize(vVV); float r=1.0-abs(dot(n,v)); r*=r*r; vec3 s=(viewMatrix*vec4(uLSun,0.0)).xyz; float bk=max(0.0,dot(-v,s)); outgoingLight+=r*(diffuseColor.rgb*0.45+uLSheen*0.10*bk*bk)*(1.0-0.7*vLH); }` }); return m; }
+      dye*=(0.55+0.25*fh2(cell+9.1))*(1.0+1.5*h.x+0.9*h.y); float edge=min(min(cf.x,1.0-cf.x)*74.0, min(cf.y,1.0-cf.y)*52.0), seam=1.0-smoothstep(0.6,2.6,edge), dsh=step(0.45,fract((cf.x*74.0+cf.y*52.0)*0.19)); dye*=0.70+0.44*smoothstep(1.0,15.0,edge);
+      vec3 lowland=dye*(1.0-0.55*seam*fd)+vec3(0.50,0.38,0.32)*(1.0-smoothstep(0.4,1.1,abs(edge-2.6)))*dsh*0.36*nr;
+      c=mix(c, vec3(0.082,0.024,0.094)*mix(1.0,E.x*1.15,0.75)*(1.0+1.4*h.x), vLS*0.86); c=mix(c, lowland, vLS*vLS*0.80*(1.0-vLH)); float lum=dot(c,vec3(0.30,0.52,0.18)); c=mix(c, mix(vec3(lum)*0.80, vec3(0.300,0.085,0.170), 0.55)*mix(1.0,0.72+0.42*E.x,eb), hz*0.80); fwCut*=1.0-vLS*0.7;
+      diffuseColor.rgb*=c*0.70; }`,
+    O:`{ vec3 n=normalize(vVN), v=normalize(vVV); float r=1.0-abs(dot(n,v)), r3=r*r*r; vec3 s=(viewMatrix*vec4(uLSun,0.0)).xyz; float bk=max(0.0,dot(-v,s)), sd=smoothstep(-0.55,0.75,dot(n,s)); outgoingLight+=r3*(diffuseColor.rgb*0.55+uLSheen*0.16*bk*bk)*(1.0-0.6*vLH);
+      // the cut edges take the low sun, and the fuzz along them
+      outgoingLight+=uLSheen*fwCut*(0.050+0.17*sd+0.14*bk)*(1.0-0.55*uNight); outgoingLight=fwAir(outgoingLight,fFar*0.86); }` }); return m; }
 // the banks under the road: feltStrataTex's sheets, stacked, their edges out
 const fwBankMat=()=>fwPatch(new T.MeshLambertMaterial({color:0x8a6c88}),'bank',{ VA:'varying vec2 vB;', VB:'vB=uv;', FA:'varying vec2 vB; uniform sampler2D uLPal; '+FW_FELT, U:{uLPal:{value:loomPalTex()}},
     C:`{ vec2 h=fwHair(fW,vec3(0.0,1.0,0.0)); float y=(1.0-vB.y)*512.0, w=y/22.0+(sin(y*0.012272*3.0)*9.0+sin(y*0.012272+2.1)*16.0+sin(y*0.012272*7.0+0.7)*4.0)/22.0+h.y*0.55+h.x*0.12, b=floor(w), fr=1.0-(w-b), px=fwidth(vB.y)*23.3*1.2; vec3 c=fDec(texture2D(uLPal, vec2((mod(b,14.0)+0.5)/14.0,0.5)).rgb); vec2 E=fwEdge(fr,px,0.20,h*0.7); float lod=smoothstep(0.35,1.1,px);
-      c*=mix(E.x,0.90,lod); c=mix(c, vec3(0.80,0.77,0.69)*(0.8+h.x), E.y*0.34*(1.0-lod)); c*=1.0+1.3*h.x+0.8*h.y; diffuseColor.rgb*=c; }` });
+      c*=mix(E.x,0.90,lod); c=mix(c, vec3(0.80,0.77,0.69)*(0.8+h.x), E.y*0.34*(1.0-lod)); c*=1.0+1.3*h.x+0.8*h.y; diffuseColor.rgb*=c; }`, O:'outgoingLight=fwAir(outgoingLight,fFar);' });
 
 /* — THE KILIMS: loomKilimTex's bands and stepped diamonds, asked for thread by thread (its texel is a quarter of a unit: a pick is two of them, a float four). aFC: how the light gets through (x from behind, y the lamps' warmth), z how loose it hangs there. — */
 const fwKilimMat=(rep,off,key)=>fwPatch(new T.MeshLambertMaterial({map:loomKilimTex(), color:0xffffff, side:T.DoubleSide}),'kilim',{ U:{uRep:{value:new T.Vector4(rep[0],rep[1],off?off[0]:0,off?off[1]:0)}, uLSheen:LOOM_U.uSheen}, VA:'attribute vec3 aFC; varying vec3 vFC; varying vec2 vK;',
     VB:'vFC=aFC; vK=uv; { float g=uGust*(0.75+0.45*sin(uT*0.7+position.x*0.013+position.z*0.017)); vec3 q=normal; transformed+=q*aFC.z*g*(0.62*sin(uv.x*7.0+uv.y*5.0-uT*1.9)+0.45*sin(uv.x*3.1-uv.y*8.3-uT*1.25)); }', FA:`varying vec3 vFC; varying vec2 vK; uniform vec4 uRep; uniform vec3 uLSheen;
       vec3 fwDye(float i){ i=mod(i,8.0); return i<0.5?vec3(0.757,0.106,0.180):i<1.5?vec3(0.090,0.039,0.141):i<2.5?vec3(0.910,0.698,0.165):i<3.5?vec3(0.227,0.078,0.251):i<4.5?vec3(0.910,0.251,0.549):i<5.5?vec3(0.106,0.137,0.314):i<6.5?vec3(0.910,0.416,0.133):vec3(0.122,0.420,0.439); }`,
     C:`vec3 fwThru=vec3(0.0); { vec2 uv2=vK*uRep.xy+uRep.zw, P=vec2(uv2.x*128.0,-uv2.y*256.0); float lod=max(fwidth(P.x)*0.25,fwidth(P.y)*0.5), near=1.0-smoothstep(0.30,1.0,lod); vec3 c=mapTexelToLinear(texture2D(map,uv2)).rgb; float gap=0.18, k=1.0;
-      if(near>0.0){ float e, r, H; vec2 q; fwWeave(vec2(P.x*0.25,P.y*0.5),e,r,q,H); float od=mod(r,2.0), hr=fh(mod(r,256.0)+0.5), hc=fh2(vec2(mod(e,64.0),mod(r,256.0))), x=mod((e-0.5*od)*4.0+0.01,128.0), y=mod(r*2.0+1.0,256.0), bd=floor(y/32.0), fy=mod(y,32.0)/32.0, cx=mod(x,32.0)-16.0, half_=floor((0.5-abs(fy-0.5))*7.5+0.5)*4.0; vec3 d=fwDye(bd); if(abs(cx)<half_*0.5+0.5) d=fwDye(bd+3.0); if(half_>8.5 && abs(cx)<2.6) d=vec3(0.91,0.894,0.851); if(mod(y,32.0)<2.0) d=vec3(0.91,0.894,0.851);
-        float pn=1.0-smoothstep(0.07,0.24,lod), ply=sin((q.x*3.0+q.y*0.42)*6.2832); d*=0.86+0.20*hc+0.16*(hr-0.5)+1.2*(texture2D(uFelt,vec2(P.x*0.033+hr*5.0,P.y*0.055)).r-0.5); k=0.56+0.50*smoothstep(0.0,0.72,H)+0.15*ply*pn*H+0.10*q.y; vec3 w=fDec(clamp(d,0.0,1.0))*k*k*1.10; c=mix(c,w,near); gap=mix(gap,pow(1.0-min(1.0,H),4.0),near); }
+      if(near>0.0){ float e, r, H; vec2 q; fwWeave(vec2(P.x*0.25,P.y*0.5),e,r,q,H); float hr=fh(mod(r,256.0)+0.5), hc=fh2(vec2(mod(e,64.0),mod(r,256.0))), x=mod((floor(P.x*0.25)+0.5)*4.0,128.0), y=mod(r*2.0+1.0,256.0), bd=floor(y/32.0), fy=mod(y,32.0)/32.0, cx=mod(x,32.0)-16.0, half_=floor((0.5-abs(fy-0.5))*7.5+0.5)*4.0; vec3 d=fwDye(bd); if(abs(cx)<half_*0.5) d=fwDye(bd+3.0); if(half_>8.5 && abs(cx)<4.1) d=vec3(0.91,0.894,0.851); if(mod(y,32.0)<2.0) d=vec3(0.91,0.894,0.851);
+        float pn=1.0-smoothstep(0.07,0.24,lod), ply=sin((q.x*2.6+q.y*0.60+hr*3.0)*6.2832); d*=0.86+0.20*hc+0.16*(hr-0.5)+1.2*(texture2D(uFelt,vec2(P.x*0.033+hr*5.0,P.y*0.055)).r-0.5); k=0.56+0.50*smoothstep(0.0,0.72,H)+0.15*ply*pn*H+0.10*q.y; vec3 w=fDec(clamp(d,0.0,1.0))*k*k*1.10; c=mix(c,w,near); gap=mix(gap,pow(1.0-min(1.0,H),4.0),near); }
       // what comes through from behind: the dye, lit; and the evening itself between the threads
       fwThru=vFC.x*(c*vec3(1.0,0.46,0.34)*1.15+vec3(1.0,0.30,0.14)*gap*0.30*near)+vFC.y*c*vec3(1.0,0.62,0.32)*(1.9+1.0*uNight); diffuseColor.rgb*=c; }`,
-    O:'outgoingLight+=fwThru;' });
+    O:'outgoingLight=fwAir((outgoingLight*0.86+fwThru)*(1.0-0.30*uNight*(1.0-min(1.0,vFC.y))),fFar);' });
 
 /* — YARN: cord, stitches, warp, tassels. Two or three plies laid round each other along its longest way (fL: its own place in it, in units). — */
 const fwYarnMat=(o)=>fwPatch(new T.MeshLambertMaterial({color:(o&&o.c)||0xffffff}),'yarn'+(o&&o.tube?'T':'')+(o&&o.up?'U':''),{ U:{uPly:{value:(o&&o.p)||1.0}}, VA:'varying vec2 vY;', VB:'vY=uv;', FA:'varying vec2 vY; uniform float uPly;',
-    C:`{ ${o&&o.tube?'float a=vY.y*3.0, l=vY.x*uPly;':o&&o.up?'float a=(fL.x+fL.z)*0.9, l=fL.y*uPly;':'float a=(fL.x*0.9+fL.y*0.6), l=fL.z*uPly;'} float x=l+a, w=fwidth(x), f=abs(fract(x)-0.5)*2.0, n=1.0-smoothstep(0.4,1.1,w), h=texture2D(uFelt,vec2(l*0.35+a*0.2,a*0.6-l*0.1)).r-0.5; float k=mix(0.88,(0.34+0.86*(1.0-pow(f,3.5)))*(1.0+1.5*h),n), st=abs(fract((l*0.35-a*0.8)*5.0)-0.5)*2.0; k*=1.0-0.16*st*n*(1.0-smoothstep(0.1,0.4,w)); diffuseColor.rgb*=k; }` });
+    C:`{ ${o&&o.tube?'float a=vY.y*3.0, l=vY.x*uPly;':o&&o.up?'float a=(fL.x+fL.z)*0.9, l=fL.y*uPly;':'float a=(fL.x*0.9+fL.y*0.6), l=fL.z*uPly;'} float x=l+a, w=fwidth(x), f=abs(fract(x)-0.5)*2.0, n=1.0-smoothstep(0.4,1.1,w), h=texture2D(uFelt,vec2(l*0.35+a*0.2,a*0.6-l*0.1)).r-0.5; float k=mix(0.88,(0.34+0.86*(1.0-pow(f,3.5)))*(1.0+1.5*h),n), st=abs(fract((l*0.35-a*0.8)*5.0)-0.5)*2.0; k*=1.0-0.16*st*n*(1.0-smoothstep(0.1,0.4,w)); diffuseColor.rgb*=k; }`, O:'outgoingLight=fwAir(outgoingLight,fFar);' });
+/* yarn wound on a stick: turn beside turn */
+const fwWoundMat=()=>fwPatch(new T.MeshLambertMaterial({color:0xffffff}),'wound',{ C:`{ float x=fL.y*2.1+0.35*sin(atan(fL.z,fL.x)*1.0)+0.2*sin(fL.y*3.0), w=fwidth(x), f=abs(fract(x)-0.5)*2.0, n=1.0-smoothstep(0.4,1.1,w), h=texture2D(uFelt,vec2(atan(fL.z,fL.x)*0.22,x*0.11)).r-0.5; diffuseColor.rgb*=mix(0.90,(0.46+0.72*(1.0-f*f*f))*(1.0+1.2*h),n); }`, O:'outgoingLight=fwAir(outgoingLight,fFar);' });
+/* a thing cut out of felt (roofs, walls, firs, stones, the herd): matted, a little paler where it is rubbed */
+const fwFeltMat=()=>fwPatch(new T.MeshLambertMaterial({color:0xffffff}),'cut',{ FA:FW_FELT, C:`{ vec3 u=fL*1.9; vec3 a=abs(normalize(fN)); vec2 q=a.y>0.7?u.xz:a.x>a.z?u.zy:u.xy; float A=texture2D(uFelt,q*0.030).r-0.5, B=texture2D(uFelt,q.yx*0.011+0.3).r-0.5; diffuseColor.rgb*=0.92+(1.7*A+1.0*B)*(1.0-0.75*smoothstep(150.0,600.0,fFar)); }`, O:'outgoingLight=fwAir(outgoingLight,fFar);' });
 /* — TIMBER: hewn and handled. The grain runs the long way of the piece; the corners are rubbed pale; whatever is pale in the same batch is a tassel or a beater, and is spun. — */
 const fwTimberMat=()=>fwPatch(new T.MeshLambertMaterial({color:0xffffff}),'timber',{ VA:'varying vec3 vS, vO;', V:`vO=position; vS=vec3(1.0);
         #ifdef USE_INSTANCING
@@ -67125,83 +67137,149 @@ const fwTimberMat=()=>fwPatch(new T.MeshLambertMaterial({color:0xffffff}),'timbe
         #endif`, FA:'varying vec3 vS, vO;',
     C:`{ vec3 s=vS; float al, c1, c2; if(s.y>=s.x&&s.y>=s.z){ al=fL.y; c1=fL.x; c2=fL.z; } else if(s.x>=s.z){ al=fL.x; c1=fL.y; c2=fL.z; } else { al=fL.z; c1=fL.x; c2=fL.y; }
       float fd=1.0-smoothstep(160.0,520.0,fFar), g1=texture2D(uFelt,vec2(al*0.010,(c1+c2*0.83)*0.085)).r-0.5, g2=texture2D(uFelt,vec2(al*0.034+0.3,(c1*0.7-c2)*0.30)).r-0.5; vec3 e=(0.5-abs(vO))*s; float md=e.x+e.y+e.z-max(e.x,max(e.y,e.z))-min(e.x,min(e.y,e.z)), rub=1.0-smoothstep(0.08,0.55+1.4*g1+0.03*fFar*0.1,md), crack=smoothstep(0.30,0.36,-g2)*fd;
-      float w=(1.0+(3.2*g1+2.0*g2)*fd)*(1.0+0.60*rub*(0.5+g2))*(1.0-0.55*crack)*(0.93+0.10*sin(al*0.55+3.0*g1));
+      float w=(1.0+(4.2*g1+2.6*g2)*fd)*(1.0+0.60*rub*(0.5+g2))*(1.0-0.55*crack)*(0.93+0.10*sin(al*0.55+3.0*g1));
       #ifdef USE_COLOR
         { float pale=smoothstep(0.42,0.60,dot(vColor,vec3(0.3333)))*step(min(s.x,min(s.y,s.z)),0.9), x=(c1+c2)*2.6+al*0.5, f=abs(fract(x)-0.5)*2.0, n=1.0-smoothstep(0.4,1.0,fwidth(x)); w=mix(w,mix(0.92,0.50+0.70*(1.0-f*f),n),pale); }
       #endif
-      diffuseColor.rgb*=max(0.15,w); }` });
+      diffuseColor.rgb*=max(0.15,w); }`, O:'outgoingLight=fwAir(outgoingLight*(1.0-0.25*uNight),fFar);' });
 /* — A POMPOM. Two triangles turned to the lens, one of the four pictures on them, lit as the ball it is: the dusk from above, the low sun from its side, and a rim of it through the loose ends. It replaces a lump of eighty faces, and the
      ragged edge is a real one. Takes over a batch she has (its places, its sizes, its colours). r: how much bigger than the lump. — */
-function fwPomMat(){ const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:true, uniforms:Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog),{uPom:FW_U.uPom, uLSun:LOOM_U.uSun, uT:FW_U.uT, uGust:FW_U.uGust, uNight:FW_U.uNight}),
+// kind: a pompom, or BALL (a ball of yarn: its own picture, a smooth edge), or TREE (a crown of felt: matted, calmer)
+function fwPomMat(kind){ const m=new T.ShaderMaterial({ side:T.DoubleSide, fog:true, defines:kind?{[kind]:1}:{}, uniforms:Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog),{uPom:kind==='BALL'?FW_U.uBall:FW_U.uPom, uAir:FW_U.uAir, uLSun:LOOM_U.uSun, uT:FW_U.uT, uGust:FW_U.uGust, uNight:FW_U.uNight}),
     vertexShader:`varying vec2 vQ, vA; varying vec3 vC, vR, vUp, vB; varying float vFar; uniform float uT, uGust;
       #include <fog_pars_vertex>
       float h(float n){ return fract(sin(n*12.9898+4.137)*43758.5453); }
       void main(){ vec3 c=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz; float sx=length(instanceMatrix[0].xyz), sy=length(instanceMatrix[1].xyz), id=h(floor(c.x*3.0)+floor(c.z*5.0)*0.37), a=(h(id*91.0)-0.5)*5.0;
         vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); vUp=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vB=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
-        vec2 q=position.xy*2.0; vQ=q; float ca=cos(a), sa=sin(a); vA=(vec2(q.x*ca-q.y*sa,q.x*sa+q.y*ca)*0.96*0.5+0.5)*0.5+vec2(step(0.5,h(id*17.0)),step(0.5,h(id*41.0)))*0.5;
+        vec2 q=position.xy*2.0; vQ=q; float ca=cos(a), sa=sin(a); vA=vec2(q.x*ca-q.y*sa,q.x*sa+q.y*ca)*0.96*0.5+0.5;
+      #ifdef BALL
+        vA=vec2((vA.x+step(0.5,h(id*17.0)))*0.5,vA.y);
+      #else
+        vA=vA*0.5+vec2(step(0.5,h(id*17.0)),step(0.5,h(id*41.0)))*0.5;
+      #endif
         float s=max(sx,length(instanceMatrix[2].xyz)*0.5+sx*0.5)*1.30, st=0.05*uGust*sin(uT*1.4+id*40.0+c.x*0.02); vec3 w=c+(vR*(q.x+st*(q.y+1.0))*s+vUp*q.y*mix(s,sy*1.36,0.75))+vB*s*0.45; vC=instanceColor;
         vec4 mvPosition=viewMatrix*vec4(w,1.0); vFar=-mvPosition.z; gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:`varying vec2 vQ, vA; varying vec3 vC, vR, vUp, vB; varying float vFar; uniform sampler2D uPom; uniform vec3 uLSun; uniform float uNight;
+    fragmentShader:`varying vec2 vQ, vA; varying vec3 vC, vR, vUp, vB; varying float vFar; uniform sampler2D uPom; uniform vec3 uLSun, uAir; uniform float uNight;
       #include <common>
       #include <fog_pars_fragment>
       void main(){ vec4 t=texture2D(uPom,vA); if(t.a<0.42) discard; float r2=dot(vQ,vQ)*1.55, z=sqrt(max(0.0,1.0-r2)); vec3 n=normalize(vR*vQ.x*1.25+vUp*vQ.y*1.25+vB*(z+0.12)); float s=t.r/max(0.3,t.a), nl=dot(n,uLSun), g=(t.g/max(0.3,t.a)-0.57);
         vec3 c=vC*(1.0+1.1*g); float wrap=max(0.0,(nl+0.35)/1.35); vec3 L=mix(vec3(0.133,0.035,0.118),vec3(1.0,0.667,0.769),n.y*0.5+0.5)*0.50+vec3(1.0,0.69,0.478)*1.02*wrap*wrap+vec3(0.878,0.251,0.549)*0.30*max(0.0,dot(n,normalize(vec3(-uLSun.x*170.0,120.0,-uLSun.z*170.0))));
-        vec3 o=c*L*(0.30+1.35*s*s+0.15*s); float rim=smoothstep(0.55,1.05,r2), bk=max(0.0,dot(-vB,uLSun)); o+=mix(c,vec3(1.0,0.60,0.36),0.35)*rim*(0.10+0.55*bk)*smoothstep(-0.2,0.7,nl+0.4*n.y);      // (the loose ends, with the sun behind them)
-        gl_FragColor=vec4(o,1.0);
+        float calm=smoothstep(140.0,520.0,vFar); s=mix(s,0.72,calm*0.8);
+      #ifdef TREE
+        s=mix(s,0.74,0.45);
+      #endif
+        vec3 o=c*L*(0.30+1.35*s*s+0.15*s)*(1.0-0.24*uNight); float rim=smoothstep(0.55,1.05,r2), bk=max(0.0,dot(-vB,uLSun)); o+=mix(c,vec3(1.0,0.60,0.36),0.35)*rim*(0.10+0.55*bk)*smoothstep(-0.2,0.7,nl+0.4*n.y);      // (the loose ends, with the sun behind them)
+        o=mix(o,uAir*(1.0-0.45*uNight),0.82*smoothstep(210.0,980.0,vFar)); gl_FragColor=vec4(o,1.0);
         #include <encodings_fragment>
         #include <fog_fragment>
       }` }); return m; }
 function fwPoms(o, mat){ const Q=fwPoms.q||(fwPoms.q=new T.PlaneGeometry(1,1)); const one=m=>{ if(!m.isInstancedMesh) return; const g=new T.BufferGeometry(); g.index=Q.index; for(const k in Q.attributes) g.attributes[k]=Q.attributes[k]; if(m.geometry.boundingSphere) g.boundingSphere=m.geometry.boundingSphere.clone(); else m.frustumCulled=false; m.geometry=g; m.material=mat; }; if(o.isInstancedMesh) one(o); else o.children.forEach(one); }
+/* — THE CLOUDS: her hanks of roving, combed so thin there is no edge to them: the furthest things there are after the sky. — */
+function fwCloudMat(){ return new T.ShaderMaterial({ side:T.DoubleSide, transparent:true, depthWrite:false, fog:false, uniforms:{uFelt:FW_U.uFelt, uLSun:LOOM_U.uSun, uNight:FW_U.uNight}, vertexShader:`varying vec2 vQ; varying vec3 vC, vD; varying float vI; void main(){ vec4 c=modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0); vec3 X=(modelMatrix*vec4(instanceMatrix[0].xyz,0.0)).xyz, R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); float sx=max(abs(dot(X,R)),length(instanceMatrix[2].xyz))*1.9, sy=length(instanceMatrix[1].xyz)*2.3; vQ=position.xy*2.0; vI=fract(c.x*0.013+c.z*0.007); vC=instanceColor; vec3 w=c.xyz+R*vQ.x*sx+vec3(0.0,1.0,0.0)*vQ.y*sy; vD=normalize(w-cameraPosition); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
+    fragmentShader:`varying vec2 vQ; varying vec3 vC, vD; varying float vI; uniform sampler2D uFelt; uniform vec3 uLSun; uniform float uNight; void main(){ float r=dot(vQ,vQ), h=texture2D(uFelt,vec2(vQ.x*0.22+vI*3.0,vQ.y*0.16+vI)).r-0.5, a=smoothstep(1.0,0.0,r+h*0.9); a*=a*0.34; if(a<0.004) discard; float s=max(0.0,dot(vD,uLSun)); vec3 c=mix(vec3(0.52,0.21,0.27),vec3(0.98,0.60,0.44),0.25+0.45*(vQ.y*0.5+0.5)+0.35*s*s*s)*(1.0-0.35*uNight); gl_FragColor=vec4(c,a); }` }); }
 /* — A LANTERN: felt on hoops, lit from inside; hottest at the middle, amber where it turns away. — */
 function fwLampMat(){ return new T.ShaderMaterial({ fog:false, uniforms:{uT:FW_U.uT, uNight:FW_U.uNight}, vertexShader:`varying vec3 vP, vN, vE; void main(){ vP=position; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.0); vN=normalize(mat3(instanceMatrix)*normal); vE=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`varying vec3 vP, vN, vE; uniform float uT; void main(){ float f=abs(dot(normalize(vN),normalize(vE))), h=vP.y, rib=1.0-0.42*(1.0-smoothstep(0.02,0.06,abs(fract(h*5.0+0.5)-0.5))), core=exp(-h*h*7.0)*(0.35+0.65*f*f), cap=smoothstep(0.44,0.47,abs(h)); vec3 c=mix(vec3(0.92,0.30,0.07),vec3(1.0,0.80,0.42),core)*rib*(0.80+0.35*f)*(0.97+0.03*sin(uT*7.0+vP.x*9.0)); c=mix(c,vec3(0.16,0.06,0.05),cap); gl_FragColor=vec4(c,1.0);
       #include <encodings_fragment>
     }` }); }
 /* a stitch: yarn that comes up out of the cloth, lies on it and goes down again; the box it replaces was one unit each way */
-function fwStitchGeo(){ const P=[], N=[], I=[], n=6, A=[[-0.5,-0.35],[-0.30,0.32],[0.30,0.32],[0.5,-0.35]]; for(let k=0;k<=n;k++){ const t=k/n-0.5, e=Math.pow(Math.abs(t)*2,5), y=0.42-1.25*e, w=1-0.18*e; for(const [x,h] of A){ P.push(x*w,y+h,t*1.12); const l=Math.hypot(x*1.2,h+0.25); N.push(x*1.2/l,(h+0.25)/l,t*e*1.6); } } for(let k=0;k<n;k++) for(let q=0;q<3;q++){ const a=k*4+q, b=a+1, c=a+4, d=c+1; I.push(a,c,b, b,c,d); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.setIndex(I); g.computeBoundingSphere(); return g; }
+function fwStitchGeo(){ const P=[], N=[], I=[], n=8, A=[[-0.5,-0.30],[-0.33,0.26],[0.33,0.26],[0.5,-0.30]]; for(let k=0;k<=n;k++){ const t=k/n-0.5, e=Math.pow(Math.abs(t)*2,9), y=0.30-1.3*e+0.10*Math.cos(t*6.2832), w=(1-0.10*e)*0.86; for(const [x,h] of A){ P.push(x*w,y+h,t*1.06); const l=Math.hypot(x*1.2,h+0.25); N.push(x*1.2/l,(h+0.25)/l,t*e*1.2); } } for(let k=0;k<n;k++) for(let q=0;q<3;q++){ const a=k*4+q, b=a+1, c=a+4, d=c+1; I.push(a,c,b, b,c,d); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.setIndex(I); g.computeBoundingSphere(); return g; }
 // a batch of hers given another shape for each piece: its places, colours and its own sphere kept
 function fwReshape(m, geo){ const g=new T.BufferGeometry(); g.index=geo.index; for(const k in geo.attributes) g.attributes[k]=geo.attributes[k]; g.boundingSphere=m.geometry.boundingSphere||null; if(!g.boundingSphere) m.frustumCulled=false; m.geometry=g; }
 /* — THE FRINGE: the ends of the warp, knotted by the handful, all the way along both edges; where hers lay one to a sample. Her colours, a bundle at a time. — */
-function fwFringe(G){ const FR=[0xd8ccb4,0xc9a24a,0xd8ccb4,0x8a2a4a,0xd8ccb4,0xc9a24a,0x5a6b84], N=STEPS, c=new T.Color(); const mat=fwPatch(new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, side:T.DoubleSide}),'fringe',{ VA:'varying vec2 vY;', VB:'vY=uv;', FA:'varying vec2 vY;', C:`{ float s=vY.x/1.9, k=floor(s), q=s-k-0.5, t=vY.y, px=fwidth(s), n=1.0-smoothstep(0.12,0.30,px), hh=fh(mod(k,997.0)), tip=0.80+0.20*hh; q+=0.10*(hh-0.5)*t*2.0; float w=t<0.24?mix(0.46,0.15,smoothstep(0.0,0.22,t)):mix(0.15,0.44,smoothstep(0.26,1.0,t)), kn=1.0-smoothstep(0.17,0.21,length(vec2(q,(t-0.25)*1.7)));
-        float st=q/w*2.5, f=abs(fract(st)-0.5)*2.0; float hd=1.0-step(0.13,t), in_=max(max(kn,hd),step(abs(q),w)*step(t,tip-0.10*fract(st*0.5+hh))*step(f,0.80+0.4*step(t,0.30))); if(n>0.5 && in_<0.5) discard; float sh=mix(0.62+0.45*(1.0-f*f),1.05-1.5*abs(q),kn)*(0.80+0.25*sin((t*9.0+q*7.0)*3.0)*0.35+0.1); { float z=t*15.4, b=abs(fract(z)-0.5)*2.0, tw=abs(fract(vY.x*0.9+(mod(floor(z),2.0)<0.5?1.0:-1.0)*fract(z)*0.6)-0.5)*2.0; sh=mix(sh,(0.45+0.65*(1.0-b*b))*(0.72+0.36*(1.0-tw*tw)),hd); }      // (the heading: two rows twined, that hold the ends)
-        diffuseColor.rgb*=mix((0.24+0.20*smoothstep(0.25,0.6,abs(fract(vY.x/7.6)-0.5)*2.0))*(1.15-0.4*t),sh,n); }` });
+function fwFringe(G){ const FR=[0xd8ccb4,0xc9a24a,0xd8ccb4,0x8a2a4a,0xd8ccb4,0xc9a24a,0x5a6b84], N=STEPS, c=new T.Color(); const mat=fwPatch(new T.MeshLambertMaterial({color:0xffffff, vertexColors:true, side:T.DoubleSide}),'fringe',{ VA:'varying vec2 vY;', VB:'vY=uv;', FA:'varying vec2 vY;', C:`{ float s=vY.x/1.35, k=floor(s), t=vY.y, px=fwidth(s), n=1.0-smoothstep(0.05,0.17,px), hh=fh(mod(k,997.0)), h2=fh(mod(k,997.0)+0.5), q=s-k-0.5+0.55*(hh-0.5)*t*t, tip=0.66+0.34*h2; if(px>0.60 && t>0.72) discard; float kt=0.26+0.05*(hh-0.5), w=t<kt?mix(0.47,0.17,smoothstep(0.10,kt,t)):mix(0.17,0.40,smoothstep(kt,1.0,t)), kn=1.0-smoothstep(0.18,0.23,length(vec2(q,(t-kt)*1.9))), st=q/w*2.0+hh, f=abs(fract(st)-0.5)*2.0, hd=1.0-step(0.12,t);
+        float in_=max(max(kn,hd),step(abs(q),w)*step(t,tip-0.16*fract(st*0.5+hh))*step(f,0.84+0.4*step(t,0.32))); if(px<0.42 && in_<0.5) discard; float sh=mix(0.60+0.42*(1.0-f*f),1.02-1.4*abs(q),kn)*(0.84+0.10*sin((t*9.0+q*7.0)*3.0))*(1.06-0.42*t); { float z=t*15.4, b=abs(fract(z)-0.5)*2.0; sh=mix(sh,(0.50+0.50*(1.0-b*b)),hd); }      // (the heading: two rows twined, that hold the ends)
+        diffuseColor.rgb*=mix(0.44-0.20*t,sh*0.86,n)*(0.86+0.20*fh(floor(vY.x/9.0)*0.37+2.0)); }`, O:'outgoingLight=fwAir(outgoingLight,fFar*1.1);' });
   const own={}; for(const side of [-1,1]){ const L=own[side]=new Array(N+1); let i=0, k=0; while(i<N){ const n=3+((k*7+(side>0?2:0))%4)+1+((k*5)%3), q=FR[(k*3+(side>0?1:0))%FR.length]; for(let z=0;z<n&&i<N;z++) L[i++]=q; k++; } L[N]=L[N-1]; }      // (loomVerge's bundles)
-  for(const side of [-1,1]) for(let a0=0;a0<N;a0+=70){ const P=[], U=[], C=[], I=[], Nn=[]; let s=0; for(let i=a0;i<=a0+70;i++){ const S=SAMP[i%N]; if(i>a0) s+=S.p.distanceTo(SAMP[(i-1)%N].p); c.setHex(own[side][i]); for(const [o,t,up] of [[HW-0.5,0,0.24],[HW+1.6,0.42,0.42],[HW+4.5,1,0.16]]){ P.push(S.p.x+S.n.x*side*o,loomBermY(S,side,o,innerSign)+up,S.p.z+S.n.z*side*o); U.push(s,t); C.push(c.r,c.g,c.b); Nn.push(0,1,0); } if(i>a0) for(const q of [0,1]){ const v=(i-a0)*3+q; I.push(v-3,v,v-2,v-2,v,v+1); } }
+  for(const side of [-1,1]) for(let a0=0;a0<N;a0+=70){ const P=[], U=[], C=[], I=[], Nn=[]; let s=0; for(let i=a0;i<=a0+70;i++){ const S=SAMP[i%N]; if(i>a0) s+=S.p.distanceTo(SAMP[(i-1)%N].p); c.setHex(own[side][i]); for(const [o,t,up] of [[HW-0.5,0,0.24],[HW+1.3,0.42,0.40],[HW+3.7,1,0.16]]){ P.push(S.p.x+S.n.x*side*o,loomBermY(S,side,o,innerSign)+up,S.p.z+S.n.z*side*o); U.push(s,t); C.push(c.r,c.g,c.b); Nn.push(0,1,0); } if(i>a0) for(const q of [0,1]){ const v=(i-a0)*3+q; I.push(v-3,v,v-2,v-2,v,v+1); } }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setIndex(I); g.computeBoundingSphere(); const m=new T.Mesh(g,mat); m.name='fwFringe'; G.add(m); } }
 /* — A SHEET OF CLOTH in place of a flat one: P(u,v) where it is, uv(u,v) its picture's, F(u,v) [through, warm, loose]. — */
 function fwSheet(n, m, P, UV, F, mat){ const p=[], u=[], a=[], I=[]; for(let j=0;j<=m;j++) for(let i=0;i<=n;i++){ p.push(...P(i/n,j/m)); u.push(...UV(i/n,j/m)); a.push(...F(i/n,j/m)); } for(let j=0;j<m;j++) for(let i=0;i<n;i++){ const k=j*(n+1)+i; I.push(k,k+n+1,k+1, k+1,k+n+1,k+n+2); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('uv',new T.Float32BufferAttribute(u,2)); g.setAttribute('aFC',new T.Float32BufferAttribute(a,3)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); g.boundingSphere.radius+=4; return new T.Mesh(g,mat); }
 const fwAlong=k=>{ const N=STEPS, i=Math.floor(k), t=k-i, a=SAMP[((i%N)+N)%N], b=SAMP[(((i+1)%N)+N)%N], L=(p,q)=>p+(q-p)*t; return {x:L(a.p.x,b.p.x), y:L(a.p.y,b.p.y), z:L(a.p.z,b.p.z), nx:L(a.n.x,b.n.x), nz:L(a.n.z,b.n.z)}; };
-/* the roofs of the two looms: from the fell to the far mouth, over the lintels she has; down between them, down at the middle, warm by a lamp */
-function fwRoofs(G, lamps){ const mat=fwKilimMat([1,1]), out=[]; for(const sg of TRACKS[selTrack].tunnels){ const i0=Math.floor(sg[0]*STEPS), i1=Math.floor(sg[1]*STEPS), fell=i0+Math.round((i1-i0)*0.42), LT=[fell]; let i=i0, n=0; while(i<=i1+2){ if(i>fell) LT.push(i); i+=6+((n*5)%4); n++; } LT.push(i1+3); const T0=40, end=i1+3, V=[0]; for(let k=fell+1;k<=end;k++) V.push(V[k-1-fell]+SAMP[k%STEPS].p.distanceTo(SAMP[(k-1)%STEPS].p)/64);
-    const at=(u,v)=>{ const k=fell+(end-fell)*v, q=fwAlong(k); let a=LT[0], b=LT[1]; for(let z=0;z<LT.length-1;z++) if(k>=LT[z]){ a=LT[z]; b=LT[z+1]; } const e=Math.sin(Math.PI*Math.max(0,Math.min(1,(k-a)/Math.max(1,b-a)))), lat=(u-0.5)*63, ac=Math.sin(u*Math.PI), sag=1.4*ac+e*(1.3+3.4*ac)*Math.min(1,(b-a)/7); return {p:[q.x+q.nx*lat, q.y+T0-0.9-sag, q.z+q.nz*lat], k, e, ac}; };
-    const m=fwSheet(12,(end-fell)*2,(u,v)=>at(u,v).p,(u,v)=>{ const k=(end-fell)*v, i=Math.min(end-fell-1,Math.floor(k)); return [u*2,V[i]+(V[i+1]-V[i])*(k-i)]; },(u,v)=>{ const a=at(u,v); let w=0; for(let q=0;q<lamps.length;q+=3){ const dx=lamps[q]-a.p[0], dy=lamps[q+1]-a.p[1], dz=lamps[q+2]-a.p[2]; w+=Math.exp(-(dx*dx+dy*dy*0.6+dz*dz)/95); } return [0.14+0.20*a.e*a.ac,Math.min(1.0,w*0.90),0.15+1.1*a.e]; },mat); m.name='fwRoof'; G.add(m); out.push([fell,end]); } return out; }
+/* a roof: LT, the lintels it goes over (samples); top(i) how high they are; lat its middle, w its width; u how often its picture comes across. Down between the lintels, down at the middle, warm by a lamp. */
+const fwWarm=(lamps,p,k)=>{ let w=0; for(let q=0;q<lamps.length;q+=3){ const dx=lamps[q]-p[0], dz=lamps[q+2]-p[2], d=dx*dx+dz*dz; if(d>900) continue; const dy=lamps[q+1]-p[1]; w+=Math.exp(-(d+dy*dy*0.6)/k); } return w; };
+function fwRoof(G, mat, LT, top, lat, w, u, lamps, v0){ const A=LT[0], Z=LT[LT.length-1], V=[0], st=0.5, n=Math.round((Z-A)/st); let pv=fwAlong(A); for(let k=1;k<=n;k++){ const q=fwAlong(A+(Z-A)*k/n); V.push(V[k-1]+Math.hypot(q.x-pv.x,q.y-pv.y,q.z-pv.z)/64); pv=q; }
+  const at=(x,v)=>{ const k=A+(Z-A)*v, q=fwAlong(k); let a=LT[0], b=LT[1], ia=0; for(let z=0;z<LT.length-1;z++) if(k>=LT[z]){ a=LT[z]; b=LT[z+1]; ia=z; } const t=Math.max(0,Math.min(1,(k-a)/Math.max(0.5,b-a))), e=Math.sin(Math.PI*t)*Math.min(1,(b-a)/5), l=lat+(x-0.5)*w, ac=Math.sin(x*Math.PI), H=top(a)+(top(b)-top(a))*t, sag=1.4*ac+e*(1.3+3.4*ac)*Math.min(1,(b-a)/7); return {p:[q.x+q.nx*l, H-0.9-sag, q.z+q.nz*l], e, ac}; };
+  const m=fwSheet(12,n,(x,v)=>at(x,v).p,(x,v)=>[x*u,(v0||0)+V[Math.round(v*n)]],(x,v)=>{ const a=at(x,v); return [0.13+0.20*a.e*a.ac,Math.min(1.1,fwWarm(lamps,a.p,95)*0.95),0.15+1.1*a.e]; },mat); m.name='fwRoof'; G.add(m); return [A,Z]; }
+/* hers, over her two looms: from the fell to the far mouth */
+function fwRoofs(G, lamps, mat){ const out=[]; for(const sg of TRACKS[selTrack].tunnels){ const i0=Math.floor(sg[0]*STEPS), i1=Math.floor(sg[1]*STEPS), fell=i0+Math.round((i1-i0)*0.42), LT=[fell]; let i=i0, n=0; while(i<=i1+2){ if(i>fell) LT.push(i); i+=6+((n*5)%4); n++; } if(LT[LT.length-1]<i1+3) LT.push(i1+3); out.push(fwRoof(G,mat,LT,k=>fwAlong(k).y+40,0,63,2,lamps)); } return out; }
+/* — MORE OF HER OWN THINGS, where the road had nothing by it: every one a thing she already has. In each stretch one of them is the thing to look at, it has the light, and the road goes to it.
+     AWNINGS (fwAwning): a bay of her loom's roof over the road, on its posts, lamps under it. RACKS: a beam, and skeins hung up to dry in the evening. LOOMS with the cloth half done. BALLS of yarn, an end run out toward the road.
+     LAMPS on posts, down the last of the lap to the line. All of it outside what may be driven; what is over the road is higher than her lintels. — */
+const FW_DYE=[0xc11b2e,0xe8b22a,0x1f6b70,0xc4207e,0x2438a8,0xe86a22,0xe8e4d9,0x3a1440];
+function fwKit(){ return {box:[], warp:[], warpUp:[], pom:[], skein:[], ball:[], lant:[], lamp:[], wound:[], roofs:[], cloth:[], strand:[]}; }
+const fwAt=(i,lat,al)=>{ const s=SAMP[((i%STEPS)+STEPS)%STEPS]; return [s.p.x+s.n.x*lat+s.t.x*(al||0), s.p.z+s.n.z*lat+s.t.z*(al||0)]; }, fwYaw=i=>{ const s=SAMP[((i%STEPS)+STEPS)%STEPS]; return Math.atan2(s.t.x,s.t.z); };
+const fwFlat=(a,b)=>{ let q=a, d=9; for(let i=a;i<=b;i++){ const k=Math.abs(SAMP[i%STEPS].bank||0); if(k<d-1e-6){ d=k; q=i; } } return q; };
+function fwLantern(K, x, y, z, ry, s){ K.lant.push({x, y, z, s:2.2*(s||1), sy:3.4*(s||1), sz:2.2*(s||1), ry, c:0xffc070}); K.lamp.push(x,y,z); K.box.push({x, y:y+2.9*(s||1), z, s:0.35, sy:2.6*(s||1), sz:0.35, ry, c:0x2a1c18}); }
+function fwAwning(K, i0, n){ const IN=innerSign, LO=-IN*35, LI=IN*55.5, LM=(LO+LI)/2, SP=Math.abs(LI-LO), F=[]; for(let q=0;q<=n;q++) F.push(i0+q*6); const T=i=>fwAlong(i).y+42+Math.abs(Math.sin(SAMP[Math.round(i)%STEPS].bank||0))*HW*2.2; F.forEach((i,q)=>{ const ry=fwYaw(i), top=T(i), B=(lat,y,sx,sy,sz,c,rz,al)=>{ const [x,z]=fwAt(i,lat,al); K.box.push({x,y,z,s:sx,sy,sz,ry,rz:rz||0,c}); };
+      for(const lat of [LO,LI]){ const [x,z]=fwAt(i,lat), gy=Math.min(loomGround(x,z,5,IN),loomBermY(SAMP[i%STEPS],Math.sign(lat),Math.abs(lat),IN))-2; B(lat,(gy+top+2)/2,4.8,top+2-gy,4.8,0x3a2a24); B(lat,gy+2.6,8.6,5.0,8.6,0x2a1c18); B(lat-Math.sign(lat)*6.0,top-3.8,13,1.9,2.2,0x33231c,Math.sign(lat)>0?-Math.PI/4:Math.PI/4); if(q===0||q===n) for(let k=0;k<3;k++) K.pom.push({x, y:top+5.4+k*3.0, z, s:3.0-k*0.55, sy:(3.0-k*0.55)*0.9, ry:k*2.1, c:[0xe8408c,0xe8e4d9,0xc4207e][k]}); }
+      B(LM,top+2,SP+12,4.0,4.6,0x4a3a2e); for(const lat of [LM-SP*0.29,LM,LM+SP*0.29]){ const [x,z]=fwAt(i,lat); fwLantern(K,x,top-6.6,z,ry,1.05); }
+      if(q===0||q===n) for(let k=0;k<22;k++){ const lat=LM+(k/21-0.5)*(SP-8), L=2.4+((k*7)%3)*0.6; B(lat,top-0.2-L/2,0.6,L,0.6,k%3===1?0xe8b22a:0xe8e4d9); } });
+  K.roofs.push({LT:[i0-1.2,...F,i0+n*6+1.2], top:T, lat:LM, w:SP-3, u:3}); }
+function fwRack(K, i, side, out, n, seed){ const s=SAMP[i], ry=fwYaw(i), L=n*4.8+6, H=36, [x,z]=fwAt(i,side*out), gy=loomGround(x,z,L*0.4,innerSign)-2, top=Math.max(gy+30,s.p.y+30+(seed%3)*2), P=(al,y,sx,sy,sz,c)=>{ const [a,b]=fwAt(i,side*out,al); K.box.push({x:a,y,z:b,s:sx,sy,sz,ry,c}); };
+  for(const e of [-1,1]){ P(e*L/2,(gy+top)/2,3.0,top-gy,3.0,0x3a2a24); P(e*L/2,gy+1.8,6,4,6,0x2a1c18); const [a,b]=fwAt(i,side*out,e*L/2); K.pom.push({x:a,y:top+3.2,z:b,s:2.6,sy:2.4,ry:e,c:e>0?0xe8408c:0xe8e4d9}); } P(0,top,2.4,2.4,L+7,0x4a3a2e);
+  for(let k=0;k<n;k++){ const al=(k-(n-1)/2)*4.8, [a,b]=fwAt(i,side*out,al), h=15+((k*7+seed*5)%5)*1.7; K.skein.push({x:a,y:top+1.2,z:b,s:2.7+((k*3+seed)%3)*0.35,sy:h,sz:3.0,ry:ry+Math.PI/2+((k*5)%7-3)*0.05,c:FW_DYE[(k*3+seed)%FW_DYE.length]}); } }
+function fwLoom(K, i, side, out, seed){ const s=SAMP[i], ry=fwYaw(i), W=36, H=48, [x,z]=fwAt(i,side*out), gy=loomGround(x,z,W*0.45,innerSign)-2.5, P=(al,dv,y,sx,sy,sz,c)=>{ const [a,b]=fwAt(i,side*(out+dv),al); K.box.push({x:a,y,z:b,s:sx,sy,sz,ry,c}); };
+  for(const e of [-1,1]){ P(e*W/2,0,gy+H/2,4.6,H,3.6,0x3a2a24); P(e*W/2,0,gy+2.2,8.4,4.6,6.8,0x2a1c18); } P(0,0,gy+H,5.6,4.2,W+11,0x4a3a2e); P(0,0,gy+7,5.2,3.6,W+8,0x4a3a2e); const fell=gy+H*(0.42+0.05*(seed%4)); P(0,-1.2,fell,2.6,1.8,W+3,0xe8d8b8);
+  for(let k=0;k<16;k++){ const [a,b]=fwAt(i,side*out,((k+0.5)/16-0.5)*W*0.92); K.warpUp.push({x:a,y:(fell+gy+H-2)/2,z:b,s:0.7,sy:gy+H-2-fell,sz:0.7,ry,c:k%4===1?0xe8b22a:0xe8e4d9}); } K.cloth.push({i,side,out:out-0.8,W:W*0.94,y0:fell,y1:gy+9,v:seed*0.25});
+  for(let k=0;k<4;k++){ const [a,b]=fwAt(i,side*(out-5-(k%2)*3),(k-1.5)*8); K.wound.push({x:a,y:gy+4.4,z:b,s:2.6+(k%2)*0.5,sy:5.6,sz:2.6+(k%2)*0.5,rx:0,ry:k,c:FW_DYE[(k*3+seed)%8]}); } }
+function fwBalls(K, i, side, out, seed){ const R=[12.5,8.5,6], C=[0xc11b2e,0xe8b22a,0x1f6b70,0xc4207e,0x2438a8]; for(let k=0;k<3;k++){ const al=[0,17,-13][k], o=out+[0,-3,2][k]+(k?4:0), [x,z]=fwAt(i,side*o,al), gy=loomGround(x,z,R[k]*0.5,innerSign); K.ball.push({x,y:gy+R[k]*0.78,z,s:R[k],sy:R[k]*0.96,ry:k*1.7+seed,c:C[(k*2+seed)%5]}); if(!k){ const pts=[]; for(let q=0;q<=12;q++){ const t=q/12, [a,b]=fwAt(i,side*(o-R[0]*0.7-t*(o-R[0]*0.7-(side*innerSign>0?52:32))),-t*46+Math.sin(t*7+seed)*7); pts.push(new T.Vector3(a,loomGround(a,b,1,innerSign)+1.0+(q===0?4:0),b)); } K.strand.push([pts,C[seed%5]]); } } }
+function fwPost(K, i, side, h){ const out=side*innerSign>0?53:33, s=SAMP[i], ry=fwYaw(i), [x,z]=fwAt(i,side*out), gy=loomBermY(s,side,out,innerSign)-2, top=s.p.y+h; K.box.push({x,y:(gy+top)/2,z,s:1.9,sy:top-gy,sz:1.9,ry,c:0x3a2a24}); { const [a,b]=fwAt(i,side*(out-2.6)); K.box.push({x:a,y:top-0.8,z:b,s:7.4,sy:1.2,sz:1.3,ry,c:0x4a3a2e}); } const [a,b]=fwAt(i,side*(out-5)); fwLantern(K,a,top-5.4,b,ry,0.9); K.pom.push({x,y:top+1.8,z,s:1.9,sy:1.8,ry:i,c:[0xe8408c,0xe8b22a,0xe8e4d9][i%3]}); }
+function fwSkeinGeo(){ const P=[], N=[], I=[], M=22, S=6; for(let k=0;k<M;k++){ const t=k/M*Math.PI*2, c=Math.cos(t), s=Math.sin(t), x=0.42*Math.sign(c)*Math.pow(Math.abs(c),0.6)*(s<0?1.0:0.55), y=s>0?s*0.05:-1+(-1+0)*0+(1+s)*1.0; for(let q=0;q<S;q++){ const a=q/S*Math.PI*2, w=0.30*Math.cos(a), d=0.44*Math.sin(a); const nx=c, ny=s*0.3; P.push(x+nx*w,y+ny*w*0.10,d); const l=Math.hypot(nx*Math.cos(a),ny*Math.cos(a),Math.sin(a))||1; N.push(nx*Math.cos(a)/l,ny*Math.cos(a)/l,Math.sin(a)/l); } } for(let k=0;k<M;k++) for(let q=0;q<S;q++){ const a=k*S+q, b=k*S+(q+1)%S, c=((k+1)%M)*S+q, d=((k+1)%M)*S+(q+1)%S; I.push(a,c,b, b,c,d); } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('normal',new T.Float32BufferAttribute(N,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.setIndex(I); g.computeBoundingSphere(); return g; }
+function fwProps(){ const K=fwKit(), O=-innerSign, N=innerSign;
+  // the road home from the hill: skeins, a loom, and a lamp lit awning at the foot of it
+  fwRack(K,264,O,47,6,1); fwRack(K,286,O,46,5,4); fwLoom(K,300,O,60,2); fwAwning(K,fwFlat(322,334),1);
+  // the long bend: a cloth in hand on the outside, then balls of yarn as big as carts
+  fwRack(K,352,O,46,6,3); fwLoom(K,374,O,58,5); fwBalls(K,398,O,58,0); fwBalls(K,424,O,56,3); fwRack(K,440,O,46,5,6);
+  // out of the second roof: skeins, an awning, and the lamps down to the line with the village lit below
+  fwRack(K,516,O,46,6,2); fwLoom(K,534,O,58,7); fwAwning(K,fwFlat(556,566),1); fwRack(K,586,O,47,5,5);
+  for(let i=598,k=0;i<=694;i+=12,k++) fwPost(K,i,k%2?N:O,27); fwRack(K,664,O,48,5,0);
+  // and the way out of the gate, up to the great loom
+  fwRack(K,46,O,46,6,7); fwBalls(K,66,O,57,2); fwLoom(K,150,O,58,1); fwRack(K,168,O,46,5,2); return K; }
 /* what lies on the road from above: half dark under a roof, bars under bare warp, a warm round under a lamp */
 function fwLight(roofs, lamps){ const W=2048, H=32, D=new Uint8Array(W*H*4), N=STEPS, L=[]; for(let q=0;q<lamps.length;q+=3){ let bi=0, bd=1e18; for(let i=0;i<N;i++){ const s=SAMP[i].p, d=(s.x-lamps[q])**2+(s.z-lamps[q+2])**2; if(d<bd){ bd=d; bi=i; } } const s=SAMP[bi]; L.push([bi+((lamps[q]-s.p.x)*s.t.x+(lamps[q+2]-s.p.z)*s.t.z)/9.58,(lamps[q]-s.p.x)*s.n.x+(lamps[q+2]-s.p.z)*s.n.z]); }
-  for(let x=0;x<W;x++){ const i=(x+0.5)/W*N; let sh=1; for(const [a,b] of roofs) sh=Math.min(sh,1-0.42*fSm(a-1.0,a+1.2,i)*fSm(b+1.4,b-0.8,i)); for(let y=0;y<H;y++){ const X=((y+0.5)/H-0.5)*44*FW_U.sx; let g=0; for(const [li,lo] of L){ const du=(i-li)*9.58, dv=X-lo, d=du*du+dv*dv; if(d<2600) g+=Math.exp(-d/330); } const k=(y*W+x)*4; D[k]=Math.round(128*sh); D[k+1]=Math.round(255*Math.min(1,g*0.62)); D[k+3]=255; } }
+  for(let x=0;x<W;x++){ const i=(x+0.5)/W*N; let sh=1; for(const [a,b] of roofs) sh=Math.min(sh,1-0.44*fSm(a-1.0,a+1.2,i)*fSm(b+1.4,b-0.8,i)); for(let y=0;y<H;y++){ const X=((y+0.5)/H-0.5)*44*FW_U.sx; let g=0; for(const [li,lo] of L){ const du=(i-li)*9.58, dv=X-lo, d=du*du+dv*dv; if(d<2600) g+=Math.exp(-d/330); } const k=(y*W+x)*4; D[k]=Math.round(128*sh); D[k+1]=Math.round(255*Math.min(1,g*0.62)); D[k+3]=255; } }
   const t=new T.DataTexture(D,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.magFilter=t.minFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
 /* — PUT ON. The course as her own build left it; every piece found by the name it was given there (fwN). — */
 const fwN=(o,n)=>{ o.name=n; return o; };
-function fwDress(){ const G=trackGroup, X=fwTex(), P={wool:true, gust:1, lt:null}, by={}, old=[]; FW_U.uFelt.value=X.felt; FW_U.uPom.value=X.pom; FW_U.uPal.value=X.pal; G.traverse(o=>{ if(o.name) (by[o.name]=by[o.name]||[]).push(o); }); const each=(n,f)=>(by[n]||[]).forEach(f), put=(o,m)=>{ const go=q=>{ if(q.isMesh){ if(q.material!==m){ old.push(q.material); q.material=m; } } }; if(o.isMesh) go(o); else o.children.forEach(go); };
+function fwDress(){ const G=trackGroup, X=fwTex(), P={wool:true, gust:1, lt:null}, by={}, old=[]; FW_U.uFelt.value=X.felt; FW_U.uPom.value=X.pom; FW_U.uBall.value=X.ball; FW_U.uPal.value=X.pal; G.traverse(o=>{ if(o.name) (by[o.name]=by[o.name]||[]).push(o); }); const each=(n,f)=>(by[n]||[]).forEach(f), put=(o,m)=>{ const go=q=>{ if(q.isMesh){ if(q.material!==m){ old.push(q.material); q.material=m; } } }; if(o.isMesh) go(o); else o.children.forEach(go); };
   // the road
   { const r=G.getObjectByName('road'), g=r.geometry, pos=g.attributes.position, n=pos.count, A=new Float32Array(n*3), s=SAMP[0]; for(let v=0;v<n;v++){ const q=SAMP[(v>>1)%STEPS], l=Math.hypot(q.t.x,q.t.z)||1; A.set([q.t.x/l,(v>>1)/STEPS,q.t.z/l],v*3); } g.setAttribute('aFT',new T.BufferAttribute(A,3)); const dx=pos.getX(1)-pos.getX(0), dz=pos.getZ(1)-pos.getZ(0); FW_U.sx=Math.sign(dx*s.n.x+dz*s.n.z)||1; const sx=Math.sign(dx*s.t.z-dz*s.t.x)||1; const o=r.material; r.material=fwRoadMat(o.map,sx); o.dispose(); }
   // the land, the banks
   for(const o of G.children){ if(!o.isMesh || !o.material || !o.geometry) continue; if(o.geometry.attributes.aLT){ old.push(o.material); o.material=fwTerrainMat(loomPalTex()); } else if(o.material.isMeshLambertMaterial && o.material.map && o.material.color.getHex()===0x8a6c88){ old.push(o.material); o.material=P.bank||(P.bank=fwBankMat()); } }
+  // her own lamps, and the new things' (the light on the road and in the cloth is worked out from both)
+  let lamps=[]; each('lmGlow',o=>{ lamps=lamps.concat(Array.from(o.geometry.attributes.position.array)); }); const K=fwProps(), all=lamps.concat(K.lamp);
   // wool
-  const pom=fwPomMat(); for(const n of ['lmTufts','lmPoms','lmFleece']) each(n,o=>fwPoms(o,pom)); each('lmFringe',o=>{ o.visible=false; }); fwFringe(G);
-  each('lmCord',o=>{ old.push(o.material); o.material=fwYarnMat({tube:1,p:3600,c:0x2a3478}); }); { const y=fwYarnMat({p:1.15}), g=fwStitchGeo(); each('lmStitch',o=>{ put(o,y); o.children.forEach(m=>fwReshape(m,g)); }); const w=fwYarnMat({p:0.9}), v=fwYarnMat({up:1,p:0.7}); each('lmWarp',o=>put(o,w)); each('lmWarpUp',o=>put(o,v)); }
-  const tim=fwTimberMat(); each('lmBox',o=>put(o,tim));
+  const pom=fwPomMat(), tree=fwPomMat('TREE'), ball=fwPomMat('BALL'), felt=fwFeltMat(), tim=fwTimberMat(), yarn=fwYarnMat({p:0.9}), yarnUp=fwYarnMat({up:1,p:0.7}), wound=fwWoundMat(), BX=new T.BoxGeometry(1,1,1), add=(g,l,m,n,o)=>{ if(!l.length) return null; const q=loomBatch(g,l,Object.assign({mat:m},o||{})); q.name=n; G.add(q); return q; };
+  for(const n of ['lmTufts','lmPoms','lmFleece']) each(n,o=>fwPoms(o,pom)); each('lmCrown',o=>{ if(o.userData.shell) o.userData.shell.visible=false; fwPoms(o,tree); }); each('lmBall',o=>fwPoms(o,ball)); each('lmSpool',o=>put(o,wound)); each('lmFringe',o=>{ o.visible=false; }); fwFringe(G);
+  each('lmCloud',o=>{ if(o.userData.shell) o.userData.shell.visible=false; fwPoms(o,fwCloudMat()); o.renderOrder=11; });
+  each('lmCord',o=>{ old.push(o.material); o.material=fwYarnMat({tube:1,p:3600,c:0x2a3478}); }); { const y=fwYarnMat({p:1.6}), g=fwStitchGeo(); each('lmStitch',o=>{ put(o,y); o.children.forEach(m=>fwReshape(m,g)); }); each('lmWarp',o=>put(o,yarn)); each('lmWarpUp',o=>put(o,yarnUp)); }
+  each('lmBox',o=>put(o,tim)); const lampM=fwLampMat(), lampG=new T.LatheGeometry([[0.01,-0.5],[0.30,-0.5],[0.30,-0.45],[0.47,-0.30],[0.56,0],[0.47,0.30],[0.30,0.45],[0.30,0.5],[0.01,0.5]].map(([x,y])=>new T.Vector2(x,y)),12); each('lmLant',o=>{ fwReshape(o,lampG); old.push(o.material); o.material=lampM; });
+  add(BX,K.box,tim,'fwBox'); add(BX,K.warpUp,yarnUp,'fwWarp'); add(new T.CylinderGeometry(1,1,1,12),K.wound,wound,'fwWound'); add(fwSkeinGeo(),K.skein,yarnUp,'fwSkein'); add(lampG,K.lant,lampM,'fwLant'); for(const [n,l,m] of [['fwPom',K.pom,pom],['fwBall',K.ball,ball]]){ const q=add(LOOM_PUFF,l,m,n); if(q) fwPoms(q,m); }
+  for(const [pts,c] of K.strand){ const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),pts.length*5,1.0,6,false),fwYarnMat({tube:1,p:34,c})); m.name='fwStrand'; G.add(m); }
+  { const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(K.lamp,3)); const pm=new T.PointsMaterial({map:TEX_SPARK, color:0xffa850, size:15, sizeAttenuation:true, transparent:true, opacity:0.6, blending:T.AdditiveBlending, depthWrite:false}), o=new T.Points(g,pm); o.name='fwGlow'; G.add(o); P.glow=pm; }
   // cloth
-  let lamps=[]; each('lmGlow',o=>{ lamps=Array.from(o.geometry.attributes.position.array); }); each('lmRoof',o=>{ o.visible=false; }); const roofs=fwRoofs(G,lamps); FW_U.uLit.value=fwLight(roofs,lamps);
-  each('lmBanner',o=>{ const W=o.geometry.parameters.width, H=o.geometry.parameters.height, r=o.material.map.repeat, m=fwSheet(Math.ceil(W/3),8,(u,v)=>{ const p=new T.Vector3((u-0.5)*W,(0.5-v)*H-0.35*Math.sin(Math.PI*u*3)**2*(1-v),0).applyQuaternion(o.quaternion).add(o.position); return [p.x,p.y,p.z]; },(u,v)=>[u,1-v],(u,v)=>[0.50,0,Math.min(1,H/14)*1.5*Math.sin(Math.PI*v)],fwKilimMat([r.x,r.y])); m.name='fwBanner'; G.add(m); o.visible=false; });
-  each('lmLoomCloth',o=>{ const n=o.geometry.attributes.position.count, a=new Float32Array(n*3); for(let i=0;i<n;i++) a[i*3]=0.6; o.geometry.setAttribute('aFC',new T.BufferAttribute(a,3)); old.push(o.material); o.material=fwKilimMat([1,1]); });
-  each('lmLant',o=>{ const g=new T.LatheGeometry([[0.01,-0.5],[0.30,-0.5],[0.30,-0.45],[0.47,-0.30],[0.56,0],[0.47,0.30],[0.30,0.45],[0.30,0.5],[0.01,0.5]].map(([x,y])=>new T.Vector2(x,y)),12); fwReshape(o,g); old.push(o.material); o.material=fwLampMat(); });
+  each('lmRoof',o=>{ o.visible=false; }); const kil=fwKilimMat([1,1]), roofs=fwRoofs(G,all,kil); K.roofs.forEach((q,k)=>roofs.push(fwRoof(G,kil,q.LT,q.top,q.lat,q.w,q.u,all,0.13+k*0.375))); FW_U.uLit.value=fwLight(roofs,all);
+  each('lmBanner',o=>{ const W=o.geometry.parameters.width, H=o.geometry.parameters.height, r=o.material.map.repeat, m=fwSheet(Math.ceil(W/3),8,(u,v)=>{ const p=new T.Vector3((u-0.5)*W,(0.5-v)*H-0.35*Math.sin(Math.PI*u*3)**2*(1-v),0).applyQuaternion(o.quaternion).add(o.position); return [p.x,p.y,p.z]; },(u,v)=>[u,1-v],(u,v)=>[0.42,0,Math.min(1,H/14)*1.5*Math.sin(Math.PI*v)],fwKilimMat([r.x,r.y])); m.name='fwBanner'; G.add(m); o.visible=false; });
+  each('lmLoomCloth',o=>{ const n=o.geometry.attributes.position.count, a=new Float32Array(n*3); for(let i=0;i<n;i++) a[i*3]=0.5; o.geometry.setAttribute('aFC',new T.BufferAttribute(a,3)); old.push(o.material); o.material=kil; });
+  for(const c of K.cloth){ const m=fwSheet(6,6,(u,v)=>{ const [x,z]=fwAt(c.i,c.side*c.out,(u-0.5)*c.W); return [x,c.y0+(c.y1-c.y0)*v,z]; },(u,v)=>[u*c.W/34,c.v+(1-v)*(c.y0-c.y1)/40],(u,v)=>[0.45,Math.min(1,fwWarm(all,[...fwAt(c.i,c.side*c.out,(u-0.5)*c.W)].reduce((a,q,k)=>(k?a.push(c.y0,q):a.push(q),a),[]),160)),0.5*Math.sin(Math.PI*v)],kil); m.name='fwCloth'; G.add(m); }
+  // whatever else of hers is wool or felt
+  G.traverse(o=>{ const m=o.material; if(!o.isMesh || !m || !m.customProgramCacheKey || !m.userData.loomU || !m.isMeshLambertMaterial || m.customProgramCacheKey()!=='loomFelt' || m.map) return; if(o.userData.shell) o.userData.shell.visible=false; old.push(m); if(o.isInstancedMesh) o.material=felt; else { o.material=fwFeltMat(); o.material.color.copy(m.color); } });
   // the smashables: her three tufts apiece, of the same wool; gone when she says they are
   if(breakables.length){ const L=[]; breakables.forEach(b=>{ b.mesh.updateMatrixWorld(true); for(const q of b.mesh.children){ if(!q.isMesh) continue; const M=q.matrixWorld.clone(); L.push({b, M, c:q.material.color.clone()}); q.visible=false; } }); if(L.length){ const m=new T.InstancedMesh(new T.PlaneGeometry(1,1),pom,L.length); L.forEach((v,i)=>{ m.setMatrixAt(i,v.M); m.setColorAt(i,v.c); }); m.name='fwSmash'; m.frustumCulled=false; G.add(m); P.smash={m, L, gone:-1, z:new T.Matrix4().makeScale(1e-4,1e-4,1e-4)}; } }
+  // near things first: the road, the banks, the land, and the sky last of all, where nothing is before it
+  for(const o of G.children){ if(o.name==='road') o.renderOrder=2; else if(o.name==='fwFringe') o.renderOrder=3; else if(o.material===P.bank) o.renderOrder=4; else if(o.geometry && o.geometry.attributes.aLT) o.renderOrder=5; }
+  // the sky: her evening, without the poster's steps in it; the sun a round of felt seen through all that air
+  if(skyDome && skyDome.material && skyDome.material.fragmentShader){ const m=skyDome.material, f=(a,b)=>{ if(!m.fragmentShader.includes(a)){ P.miss=(P.miss||[]).concat(a.slice(0,30)); return; } m.fragmentShader=m.fragmentShader.split(a).join(b); }; m.uniforms.uNight=FW_U.uNight;
+    f('uniform vec3 uSun;','uniform vec3 uSun; uniform float uNight;'); f('c=floor(c*13.0+0.5)/13.0;','c=mix(c,floor(c*13.0+0.5)/13.0,0.16)+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/120.0; c*=mix(vec3(1.0),vec3(0.62,0.46,0.66),uNight*(0.55+0.45*smoothstep(0.0,0.5,el)));');
+    f('if(sd>0.9945){','if(sd>0.9925){'); f('smoothstep(0.0890,0.0905,a2)','smoothstep(0.0800,0.0985,a2)'); f('smoothstep(0.0650,0.0665,a2)','smoothstep(0.0585,0.0725,a2)'); f('smoothstep(0.0440,0.0455,a2)','smoothstep(0.0385,0.0510,a2)'); f('ring*dash*0.95','ring*dash*0.16'); f('smoothstep(0.47,0.70,n)','smoothstep(0.44,0.80,n)*0.72'); m.needsUpdate=true; skyDome.scale.setScalar(1.19); skyDome.renderOrder=10; }
+  P.sun=sun.intensity; P.hemi=hemi.intensity; P.rim=rim.intensity; P.day=null;
   old.forEach(m=>{ if(m && m.dispose) m.dispose(); }); fwTick(P,0); return P; }
 /* the wind in it, and the lamps on the last lap */
-function fwTick(P,t){ const still=wlRM(); FW_U.uT.value=still?0:t%3600; const d=Math.max(0,Math.min(0.25,t-(P.lt==null?t:P.lt))); P.lt=t; const B=beatOf(t), w=still?0.4:0.85+0.45*Math.exp(-(B.bar||0)*0.9); P.gust+=(w-P.gust)*Math.min(1,d*3); FW_U.uGust.value=P.gust;
+function fwTick(P,t){ const still=wlRM(); { let n=0, me=null; if(SIM.cam && SIM.cam.free && SIM.cam.lap!=null) n=SIM.cam.lap>=lapsOf()-1?1:0; else { if(state==='race'||state==='done') for(const r of racers) if(r.you){ me=r; break; } const L=lapsOf(); if(me && L>1 && (me.lap|0)>=L-1){ const u=(me.lap|0)>L-1?1:(me.prog||0); n=Math.min(1,u/0.06); n=n*n*(3-2*n); } }
+    if(n!==P.day){ P.day=n; FW_U.uNight.value=n; sun.intensity=P.sun*(1-0.30*n); hemi.intensity=P.hemi*(1-0.16*n); rim.intensity=P.rim*(1+0.5*n); } const L=TRACK_PULSE.loom; if(P.glow) P.glow.opacity=(0.50+0.05*Math.sin(t*0.8)+0.03*Math.sin(t*2.3+1.1))*(1+0.45*n); if(L && L.lamps) L.lamps.opacity*=1+0.45*n; if(L && L.windows) L.windows.opacity*=1+0.5*n; } FW_U.uT.value=still?0:t%3600; const d=Math.max(0,Math.min(0.25,t-(P.lt==null?t:P.lt))); P.lt=t; const B=beatOf(t), w=still?0.4:0.85+0.45*Math.exp(-(B.bar||0)*0.9); P.gust+=(w-P.gust)*Math.min(1,d*3); FW_U.uGust.value=P.gust;
   if(P.smash){ const S=P.smash; let n=0; for(const v of S.L) if(!v.b.mesh.visible) n++; if(n!==S.gone){ S.gone=n; S.L.forEach((v,i)=>S.m.setMatrixAt(i,v.b.mesh.visible?v.M:S.z)); S.m.instanceMatrix.needsUpdate=true; } } }
 
 /* ============== FELICITY — THE CLOTH ITSELF ENDS ============== */
