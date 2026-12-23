@@ -89,7 +89,7 @@ The recordings are read by clear, even voices, and two people of one age and bui
 | Husk | breath in the tone | some of the old; a few others, more often women; the frightened and the cool |
 | Creak | the voice drops into a low crackle as a line runs down | some calm speakers, never in a question or a raised voice |
 | Rest | pauses longer or shorter than recorded | longer in age, shorter in the lively |
-| Tune | the line ends up, down, or in a small sing-song; the rest keep the recorded ending | the person's habit; in 1989 and today more of the under-34s lift a plain statement |
+| Tune | the line ends up, down, or in a small sing-song; the rest keep the recorded ending | the person's habit; in 1987 and today more of the under-34s lift a plain statement |
 | Breath | a breath drawn before the words | before a long line, in age, in a big body, in anger or fear |
 
 The story's birds have ways of their own (`ways` in `g_voice.js`). Where it is loud, everyone speaks up (`voiceOver`).
@@ -118,7 +118,7 @@ To hear a line as a player does, use `voicePrepare` and read `voicePrepare.where
 | Rolling chairs | In 1927 and 1929, small wheels clicking over the board joints. |
 | Motors | On the avenues. The 1920s cars fire about 21 times a second, slow enough to hear each one; later cars hum. |
 | Horns | A klaxon in the old years, a two-note horn later. |
-| Slot machines | From the casino fronts in 1989 and today. |
+| Slot machines | From the casino fronts in 1987 and today. |
 
 Measured in a browser for 60 to 96 seconds a year with drawing switched off: 1927 gave 43 overheard voices, 9 waves, 10 gulls, 387 footsteps and 2 horns, with 730 KB downloaded and the frame time unchanged (17 ms median); 1989 and today each gave 50 to 60 overheard voices and a dozen slot machines. No errors.
 
@@ -155,7 +155,7 @@ On 2026-12-22 the steward could not hear Tony, Vinny, the Don or his crew on his
 
 ## Tony, Vinny and the other birds
 
-The two of them are locals of the Jersey shore, about 34 years old, from 1989 (the steward's decision, 2026-12-22; for a day before that they were from today). They are sarcastic and always sizing people up. Tony is out to impress and to prove himself; Vinny is the harder on himself. `g_birds.js` runs their talk and `g_birds_lines.js` holds the words, all written by hand.
+The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1989 until 2026-12-23) (the steward's decision, 2026-12-22; for a day before that they were from today). They are sarcastic and always sizing people up. Tony is out to impress and to prove himself; Vinny is the harder on himself. `g_birds.js` runs their talk and `g_birds_lines.js` holds the words, all written by hand.
 
 - **When they speak.** Every ten to fifteen seconds, when they are together and nothing else is going on. More than half the time somebody in sight is sized up, by nature (nine sorts, never said by number) or by what they wear, carry or do, and the other bird has an answer. Otherwise it is a short exchange chosen by the year, the place and how the story stands, or a word on the weather, the surf, or himself. A gold mark hangs over whoever is being talked about.
 - **Something happened** (`g_events.js`, words in `g_events_lines.js`). Most of their talk now follows an event: a wall, a bad landing, somebody's stomach, a thrown crust, a shoo, the rain, a sight seen for the first time, a new year. Tony has an excuse, or it was a trick, or it did not happen; Vinny had it coming. A crash breaks into whatever was being said; the weather waits its turn. Idle remarks fill the gaps.
@@ -174,7 +174,7 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1989 (t
 | vinny | Vinny, the crow | am_michael 67%, am_liam; im_nicola 10% (until 2026-12-22 am_onyx in place of am_liam: older) |
 | dot | Dottie, who feeds the birds | af_alloy 50%, bf_lily |
 | ray | Ray in 2027, sixty-six | am_michael and am_santa, am_onyx 20%; slow (0.92) |
-| rayb | Ray in 1989, twenty-eight | am_eric 55%, am_michael |
+| rayb | Ray at home in 1987, twenty-eight | am_eric 55%, am_michael |
 | don | Don Pelicano | am_onyx 60%, bm_george; im_nicola 24%; slow |
 | nicky, sal | his two | am_fenrir and am_adam; am_puck and am_liam, quick |
 | augie | the magpie who buys and sells | bm_lewis 45%, am_eric; im_nicola 22% |
@@ -214,13 +214,13 @@ How it is heard: the talk nearest the ear, within 255 units, is spoken through t
 | --- | --- | --- | --- |
 | finch | Leopold Finch, the savings window | am_echo | a little husk, long pauses |
 | wren | Miss Wren, the taffy cart | bf_isabella 46%, af_heart | bright, a tune that rises |
-| walter | Walter Finch, 1989 | am_michael 62%, bm_george | a creak, unhurried |
+| walter | Walter Finch, 1987 | am_michael 62%, bm_george | a creak, unhurried |
 | robin | Robin Finch, today | af_heart 58%, af_jessica | quick and plain |
 | mac | Mac, the old soldier, 1927 and 1929 | am_santa 50%, am_onyx | grain and creak, long rests |
 | dee | Dee, today | af_kore 58%, af_nova | lower, a little grain |
 | pawn | the pawnbroker | af_bella | grain |
-| guide | the walking tour, Lucy's guide in 1989 and today | am_echo 52%, am_puck | easy |
-| host | the casino host and the lighthouse guide, 1989 and today | am_liam 60%, am_eric | smooth |
+| guide | the walking tour, Lucy's guide in 1987 and today | am_echo 52%, am_puck | easy |
+| host | the casino host and the lighthouse guide, 1987 and today | am_liam 60%, am_eric | smooth |
 | keeper | the lighthouse keeper, 1927 and 1929 | bm_lewis 52%, am_santa | old, slow |
 | barker | the elephant's ticket man, 1927 and 1929 | am_fenrir 60%, bm_fable | quick and loud |
 | clerk | the desk clerks, 1927 and 1929 | bm_george 55%, bm_daniel | dry, held back |
@@ -275,7 +275,7 @@ Music now comes from where it is played (`g_music.js`), and each year has its ow
 
 - **1927:** the dance band in the Grand Pier's ballroom (a foxtrot, from ten in the morning to past midnight, louder at night), the carousel's band organ (a waltz), the circus band in the Hippodrome (a march, afternoon and evening) and the coin piano in the penny arcade (a rag).
 - **1929, late October:** the ballroom only at night, a radio on the lunch counter (old records, with the hiss and crackle of a set of the time), and someone practising a sad air on the violin at an open window upstairs, by day. The arcades are shut for the season and the carousel is still.
-- **1989:** the casino lounges (alto sax and electric piano, all hours), the video arcades, and the record shop's open door (synth pop).
+- **1987:** the casino lounges (alto sax and electric piano, all hours), the video arcades, and the record shop's open door (synth pop).
 - **Today:** a rock band in the club on the boards (from noon, loudest at night), the casinos still open playing the hits, the karaoke bar from the afternoon, the arcades. The closed casino is silent.
 
 It is heard as the rest of the game's sound is, from the ear at the picture's centre: fainter and duller with distance, duller still through a hall's walls unless you are by its doors, left or right as it lies, and quieter while someone nearby is speaking. Two places closer than about 300 units never both play. The ballroom's band keeps time with the beat everything dances to, which is now 120 to the minute (it was 112). The old band made of the computer's own tones no longer plays out of doors; it stays in the rooms you can enter, and comes back outside only if the music files cannot be had (a copy of the page opened from disk, or offline).
