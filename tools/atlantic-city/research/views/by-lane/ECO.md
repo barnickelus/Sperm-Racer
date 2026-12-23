@@ -273,7 +273,7 @@ A buyer of shares in the late 1920s usually put down about a tenth of the price 
 - See also: TOP-018
 
 
-## 1929, late October (13)
+## 1929, September to November (13)
 
 
 **ECO-018** · banks/atlantic-city-failures · event · high confidence · quote confirmed

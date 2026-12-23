@@ -38,7 +38,7 @@
   // tin box, four years of interest and all. He gives it back if they ask; he can take no more in, for there is no bank to put it in
   const G32=Math.pow(1.045, 4), book32=S=>Math.floor(S.bal27*G32+1e-6), MK_KINDS=new Set(['sh','ss','lb','ls','mb','fb','pc']);
   // what the casino men offer for a lot in 1987, at the height of the boom: by its frontage on the boards, and more the nearer
-  // the Sultana Palace (opening that summer); rounded to $50,000. The game's own prices, as every price here is (HISTORY.md)
+  // the Sultana Palace (newly opened); rounded to $50,000. The game's own prices, as every price here is (HISTORY.md)
   const LOT_BOOM=l=>{ const w=Math.max(60, (l.x1-l.x0)|0), xc=(l.x0+l.x1)/2; return Math.round(w*9000*(1+0.6*Math.exp(-Math.abs(xc-300)/2500))/50000)*5000000; };
   // the street a lot stands at: the cross street that meets the boards nearest it, by its 1927 name (the names the board game
   // took from this town), or none if the nearest is far off
@@ -285,7 +285,7 @@
         ['walter','Walter Finch. Leopold was my father. '+(S.match ? 'Mother sold taffy up the boards.' : 'He sold you land, once.')],
         ['act',()=>{ recAdd('w89',{},me()); timeHud(); if(W.au) sfxChime(); }],
         ['walter', S.lots.length ? 'He kept your deeds in the safe '+(S.lots.some(l=>l.y===1927) ? 'sixty' : S.lots.some(l=>l.y===1929) ? 'fifty-eight' : 'fifty-five')+' years. '+(S.lots.length===1?'One lot':S.lots.length+' lots')+' on the Boardwalk, in your names.' : 'He always said you never bought a foot of it.'],
-        ['walter', S.lots.length ? 'And this summer, boys, the casino men will pay anything for Boardwalk land.' : 'Shame. The casino men pay a hundred and seventy thousand a lot now.'],
+        ['walter', S.lots.length ? 'And right now, boys, the casino men will pay anything for Boardwalk land.' : 'Shame. The casino men pay a hundred and seventy thousand a lot now.'],
         ['me',()=>bl(S.lots.length ? 'wal2' : 'wal3')] ];
       done=()=>toast('★ Finch Land & Title', S.lots.length ? 'Walter Finch kept the deeds to your land. The casino men want it: the price board next door has what they pay.' : 'Land in this town never was dearer. '+(roadFound('1932') ? 'Buy it when it’s cheap, in 1932, and sell it here, at the price board next door.' : 'Buy it when nobody wants it, and sell it here, at the price board next door.')); }
     else { L=[ ['walter','Gambling was voted in, November of ’76. The first casino opened in ’78.'], ['walter','Since then everybody wants a piece of the Boardwalk. Speculators buy it and sit on it, waiting for a casino.'],

@@ -2,7 +2,7 @@
   // Three more things for Tony and Vinny to talk about at home in 1987 (g_birds.js says when):
   //   LIFE     their two lives and why they mean to own the town, in chapters. Each thread is told in order, a chapter at a
   //            time, and is kept from visit to visit; a chapter with a `w` waits for something to have happened first.
-  //   NEWS_87  what everybody was talking about that summer. `on` keeps one to the days it could have been said (month-day).
+  //   NEWS_87  what everybody was talking about, late August to October 1987. `on` keeps one to the days it could have been said (month-day).
   //   PLACES   a street or a building, said when it is there in front of them: they turn to it, and the gold mark hangs over it.
   // What happened is from the records (HISTORY.md, "What the birds know"); the two of them, and their families, are the game's own.
   //
@@ -26,7 +26,7 @@
       {id:'porch2', L:[['v','They had a show back there at six in the mornin’. The breakfast show.'],['t','Who goes to a show at SIX?'],['v','Everybody who got there at midnight.']]},
       {id:'porch3', L:[['v','My old man used to lean out to see the dancers. That’s how he fell out of the nest.'],['t','Every NIGHT?'],['v','Twice on Saturdays.']]},
       {id:'porch4', L:[['v','The drummer taught me how to count. He didn’t know it.'],['t','How high can you GO?'],['v','Four. Then it starts over. It’s all I ever needed.']]},
-      {id:'porch5', L:[['v','The last club closed three years ago. My ma still looks over there at night.'],['t','At WHAT?'],['v','At where the sign was.']]},
+      {id:'porch5', L:[['v','The last club closed last year. My ma still looks over there at night.'],['t','At WHAT?'],['v','At where the sign was.']]},
       {id:'porch6', L:[['t','Say you owned the whole town, Vin. What do you do FIRST?'],['v','I’d put the lights back on Kentucky Avenue.'],['t','That’s IT?'],['v','And a bench. My ma’s got bad feet.']]},
       {id:'porch7', w:c=>c.f27, L:[['v','I heard it, Tony. Back in ’27. A piano, on my street.'],['t','Was it GOOD?'],['v','I couldn’t tell. I had somethin’ in my eye. Both eyes.']]} ],
     us:[
@@ -56,30 +56,31 @@
       {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ] };
 
   const NEWS_87=[
-    {id:'n_bat',    L:[['t','They made a whole movie about a BAT, Vin. A BAT!'],['v','He’s rich, and he’s sad.'],['t','So you got HALF of it.']]},
-    {id:'n_bat2',   L:[['v','The bat’s got a car, a cave and a butler.'],['t','What do I gotta do to get a BUTLER?'],['v','Be an orphan, I think.'],['t','My ma’s in MARGATE! She’s FINE!']]},
-    {id:'n_harry',  on:'07-21 08-31', L:[['t','There’s this movie, can a guy and a girl just be FRIENDS.'],['v','What’d they decide?'],['t','I dunno. A guy dropped his popcorn.']]},
-    {id:'n_indy',   L:[['t','That movie with the guy with the WHIP. His old man shows up. They work it out.'],['v','You okay?'],['t','There was a lotta SALT on that popcorn, Vin.']]},
-    {id:'n_shrunk', L:[['t','They got a movie where the kids get SHRUNK.'],['v','And everything’s huge, and it wants to step on ’em.'],['t','That ain’t a movie, Vin. That’s TUESDAY.']]},
-    {id:'n_poets',  L:[['v','There’s a movie, a whole class stands up on the desks. Everybody cries.'],['t','I stand on tables every DAY! They call the COPS!']]},
+    {id:'n_dirty', L:[['t','That dance movie, Vin! The guy lifts the girl right over his HEAD!'],['v','You tried that at the pool.'],['t','She was HEAVIER than she looked.'],['v','She was a pelican, Tony.']]},
+    {id:'n_boards', L:[['t','There’s a movie with a BOARDWALK, Vin, and it’s full of VAMPIRES!'],['v','What do they do?'],['t','They come out at night, they get you inside, and they suck you DRY!'],['v','Tony. That’s a casino.']]},
+    {id:'n_robo', L:[['t','They got a movie, a cop gets killed, and they turn him into a ROBOT!'],['v','Does he still get the free coffee?'],['t','He don’t DRINK coffee, Vin. He’s a ROBOT.'],['v','Then what’s he do it for?']]},
+    {id:'n_date', on:'09-18 10-20', L:[['v','There’s a movie where a guy has one date, and it wrecks his whole life.'],['t','What’d she COOK?'],['v','You don’t wanna know.']]},
+    {id:'n_bride', on:'10-09 10-20', L:[['t','This movie’s got a GIANT, it’s got a pirate, it’s got sword FIGHTS!'],['v','How’s it end?'],['t','Kissin’.'],['v','You cried.'],['t','A guy in front of me had an ONION!']]},
+    {id:'n_trek', on:'09-28 10-20', L:[['v','That spaceship show’s back. All new guys. The captain’s bald.'],['t','A BALD captain? Who’s gonna LISTEN to him?'],['v','What about the eagle?'],['t','Everybody’s gotta bring up the EAGLE!']]},
+    {id:'n_bamba', on:'08-29 09-18', L:[['t','I know ALL the words to “La Bamba”, Vin!'],['v','What’s it mean?'],['t','It means, “The BAMBA”!']]},
+    {id:'n_bad', on:'08-31 09-25', L:[['t','Michael’s got a new record. He’s BAD now. It says so on the FRONT.'],['v','He’s got buckles all over him.'],['t','What’s he think’s gonna fall OFF?']]},
+    {id:'n_crown', on:'09-13 09-19', L:[['t','Fifty-one girls, Vin, and ONE crown!'],['v','What do the other fifty get?'],['t','A bus ride. Same as EVERYBODY.']]},
+    {id:'n_queen', on:'09-20 10-04', L:[['v','Michigan won the crown. She’s gonna be a nurse.'],['t','I could USE a nurse!'],['v','You could use a doctor.']]},
+    {id:'n_strike', on:'09-22 10-03', L:[['t','The football guys QUIT, Vin! The whole league! They walked OUT!'],['v','Can we do that?'],['t','From WHAT?']]},
+    {id:'n_subs', on:'10-04 10-15', L:[['t','They’re lettin’ ANYBODY play football now! I’m gonna try OUT!'],['v','You’d have to grab a ball outta the air.'],['t','See? There’s always a CATCH.']]},
+    {id:'n_tyson', on:'10-12 10-16', L:[['t','Tyson’s at the Hall, FRIDAY! I’m watchin’ from the RAFTERS!'],['v','You got a ticket?'],['t','I got WINGS, Vin. It’s the same THING.']]},
+    {id:'n_seven', on:'10-17 10-20', L:[['v','Seven rounds with Tyson. And the guy won a gold medal once.'],['t','So he had somethin’ to hold ON to!'],['v','He was holdin’ on to Tyson.']]},
+    {id:'n_dome', on:'10-17 10-20', L:[['t','They’re playin’ the World Series INDOORS! Under a ROOF!'],['v','So there’s no gulls.'],['t','Who do you think it’s AIMED at?']]},
+    {id:'n_top', on:'08-25 09-12', L:[['v','It says here stocks never been so high. Everybody’s rich.'],['t','I ain’t RICH!'],['v','Everybody that’s people.']]},
+    {id:'n_braces', on:'08-22 10-13', L:[['t','Them guys in the SUSPENDERS, Vin. They buy a company at breakfast and sell it at lunch!'],['v','What do they make?'],['t','They make LUNCH, Vin!']]},
+    {id:'n_slip', on:'10-14 10-18', L:[['v','The market fell a hundred points.'],['t','Is that BAD?'],['v','You ever fall a hundred of anything?'],['t','I fell off the HALL once. The first ninety-nine are FINE.']]},
+    {id:'n_black', on:'10-19 10-20', L:[['t','Five hundred points! In one DAY! There’s guys in SUITS cryin’ on the boards!'],['v','Are they finishin’ their sandwiches?'],['t','VIN!'],['v','I’m only askin’.']]},
+    {id:'n_shoes', L:[['v','There’s needles washin’ up on the beach. It’s in the paper.'],['t','So put SHOES on!'],['v','We don’t got shoes, Tony.'],['t','So don’t LAND!']]},
+    {id:'n_lot', L:[['v','A casino gave a lady half a million bucks for one little lot.'],['t','What’d they PUT on it?'],['v','Cars.'],['t','I been SLEEPIN’ on a lot! For FREE! Like a JERK!']]},
+    {id:'n_norail', L:[['t','There’s no TRAIN, Vin! How’s a big shot supposed to ARRIVE in this town?'],['v','On the bus. They give you fifteen bucks in quarters.'],['t','What TIME’S the bus?']]},
+    {id:'n_wage', L:[['t','Three thirty-five an hour, Vin! It ain’t gone up in SIX YEARS!'],['v','What do we get?'],['t','Are we gettin’ PAID?']]},
     {id:'n_drivein',L:[['v','Twelve casinos, and there’s no picture house left in this town.'],['t','So go to a drive-in. Sit on a station wagon. You got a ROOF, you got a SHOW, you got a guy with nachos.']]},
-    {id:'n_box',    on:'07-31 08-31', L:[['t','Some kid’s got a little gray box. Blocks fall down, and he puts ’em in a ROW.'],['v','What happens when they’re all neat?'],['t','They DISAPPEAR!'],['v','That’s the most honest game I ever heard of.']]},
-    {id:'n_turtle', L:[['v','It’s four turtles. They’re named after painters.'],['t','What do they do, PAINT?'],['v','They live in a sewer, and they eat pizza.'],['t','That’s US! That’s our LIFE, Vin! Where’s our LUNCHBOX?']]},
-    {id:'n_fight',  on:'07-21 08-20', L:[['v','That big fight at the Hall. Ninety-three seconds.'],['t','I went for a PRETZEL! I come back, the guy’s in the SHOWER!']]},
-    {id:'n_wrestle',L:[['t','You see the wrestlin’ at the Hall? Close to nineteen thousand people!'],['v','You know it’s not real, right?'],['t','Neither’s my TAN, Vin. People like a SHOW.']]},
-    {id:'n_schmidt',L:[['v','Schmidt quit. Five hundred forty-eight home runs, and he cried like a baby.'],['t','My cousin Carmine caught one of them. In the BLEACHERS.'],['v','With his head.'],['t','He still talks ABOUT it. Kinda.']]},
-    {id:'n_lemond', on:'07-23 08-20', L:[['v','A guy won a bike race around the whole of France. By eight seconds.'],['t','EIGHT? It takes me longer than that to LAND!'],['v','I know. I been behind you.']]},
-    {id:'n_kids',   L:[['t','Five kids from Boston, Vin. They sing, they dance, and the girls SCREAM.'],['v','Girls scream at you.'],['t','That’s what I’m SAYIN’!']]},
-    {id:'n_who',    L:[['t','You hear who’s back on tour? The Who!'],['v','The who?'],['t','The WHO!'],['v','Don’t yell at me. I don’t know either.']]},
     {id:'n_frank',  L:[['t','Sinatra’s still singin’ on the boards, Vin! SINATRA!'],['v','He used to come by Kentucky Avenue after his own show. Four in the mornin’. He’d get up and sing.'],['t','And you HEARD him?'],['v','Heard him? I was tryin’ to sleep.']]},
-    {id:'n_train',  L:[['t','They brought the TRAIN back, Vin! Right into town! That’s the FUTURE!'],['v','They had a train here in 1854.'],['t','So it’s a CLASSIC!']]},
-    {id:'n_space',  on:'08-01 08-31', L:[['v','There’s a machine way up there. Twelve years it’s been goin’. It’s almost to Neptune.'],['t','What’s it want in NEPTUNE?'],['v','Nothin’. It takes a picture, and it keeps goin’.'],['t','That’s the saddest thing I ever HEARD.'],['v','I kinda like it.']]},
-    {id:'n_moon',   on:'07-15 07-31', L:[['v','Twenty years since they walked on the moon.'],['t','And did they put a boardwalk UP there? No!'],['v','Did they need one?'],['t','It’s all SAND, Vin!']]},
-    {id:'n_oil',    L:[['t','That tanker up in Alaska. All that oil. All them BIRDS, Vin.'],['v','There’s people up there washin’ ’em. By hand. One at a time.'],['t','What PEOPLE?'],['v','Just people, Tony.'],['t','Huh.']]},
-    {id:'n_beach',  L:[['t','The water’s CLEAN this year, Vin!'],['v','Last summer there was needles on the beach.'],['t','Last summer I wore SHOES!']]},
-    {id:'n_mayor',  on:'07-27 08-20', L:[['v','They arrested the mayor. Him and thirteen other guys.'],['t','So who’s runnin’ the TOWN?'],['v','Nobody.'],['t','You hear that, Vin? There’s an OPENIN’!']]},
-    {id:'n_wage',   L:[['t','Three thirty-five an hour, Vin! It ain’t gone up in EIGHT YEARS!'],['v','What do we get?'],['t','Are we gettin’ PAID?']]},
-    {id:'n_quotes', L:[['v','That guy’s doin’ a thing with his fingers when he talks. It means he don’t mean it.'],['t','I ain’t GOT fingers, Vin! Everybody’s gonna think I MEAN it!']]},
     {id:'n_tapes',  L:[['v','They can tape a show now and watch it later.'],['t','My cousin Carmine’s got two hundred TAPES.'],['v','He watch any?'],['t','He’s waitin’ for LATER.']]},
     {id:'n_heads',  L:[['t','They all got headphones on! How’s anybody supposed to HEAR me?'],['v','Now you know why they invented ’em.']]},
     {id:'n_arm',    L:[['v','One slot machine makes two hundred thirty-seven bucks a day.'],['t','It don’t even MOVE!'],['v','It’s only got the one arm.'],['t','I got TWO! What am I doin’ WRONG?']]},

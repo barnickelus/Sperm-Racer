@@ -330,7 +330,7 @@ A 1928 pen-and-ink elevation shows the Savoy Theatre and Hotel Dunlop at the Boa
 - Note: A visitor's travel sketch, so proportions are approximate.
 
 
-## 1929, late October (36)
+## 1929, September to November (36)
 
 
 **ARC-051** · beach/segregated-bathing/claridge-displaced-black-beach · event · medium confidence · quote confirmed · sensitive

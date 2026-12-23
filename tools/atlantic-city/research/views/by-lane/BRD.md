@@ -266,7 +266,7 @@ In 1927 the weekly West Atlantic City News, printed at Pleasantville, carried th
 - Note: Source is a neighbouring-town paper; it speaks of West Atlantic City as the "gateway" to the resort. Wikipedia says the city dubbed itself "The World's Playground" during Prohibition.
 
 
-## 1929, late October (19)
+## 1929, September to November (19)
 
 
 **BRD-055** · advertising/convention-hall-superlatives · fact · high confidence · quote confirmed

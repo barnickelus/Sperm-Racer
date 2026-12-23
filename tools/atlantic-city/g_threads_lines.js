@@ -908,7 +908,7 @@ C+|Two forks! I already got two forks.
 
 md,A|Forty dollars to park. FORTY. To park a car.
 A-|For forty dollars, I want it washed.
-B|I took the train. I read a whole book.
+B|I took the bus. I read a whole book.
 C|Forget it! It’s gone! You’re at the beach!
 >|I’m going to sit in the car for an hour. I paid for it.
 
