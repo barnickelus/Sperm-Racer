@@ -199,7 +199,7 @@
     const D=W.don; if(!D) return;
     const B=me(), r=B.r, t=W.t, dx=D.x-r.x, dz=D.z-r.z, d=Math.hypot(dx,dz), onRoof=B.mode!=='air' && Math.abs(B.g-D.y)<14 && d<130;
     mobAnim(dt, B, d); talkTick(dt); salTick(dt); agentTick(dt);
-    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
+    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, birdOne(F2,'feast'), 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
     // the hat, carried: under the beak of whichever bird you fly
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
