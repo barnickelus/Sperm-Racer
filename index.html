@@ -115424,9 +115424,9 @@ NEO_HEAVY.weiLongJr=2;
  * A master. He is in his stillness, his silk, his hair and his bow; the brush is only the end of his own braid. His face, his palm and his manner are the first cut's (wljTick).
  *   BRAID     real plaited hair: three strands that go over and under one another, on a heavy curve that lies along his tail and lags the beat, bound at the end in red cord
  *             into a small bamboo ferrule, and out of that the point of a writing brush, pale at the root and wet black at the tip. It is never thicker than the braid.
- *   INK       A BOOST: he sets the point down once and lifts it: one thin stroke, shorter than he is, gone within the second, however long the boost runs. A PASS: one dot, on the
- *             beat. Nothing else: a hit gets one raised brow, a win his bow. A stroke and a dot; there is no writing in it. It lies on the road behind him.
- *             On a dark road it is its wet edge and a breath of grey wash that are seen; on a pale one, the black.
+ *   INK       A BOOST: the braid draws out behind him, he sets the point down once, to one side of his tail, and lifts it: one thin stroke, shorter than he is, blunt where it was
+ *             pressed and dry where it was lifted, left behind on the road and gone within the second, however long the boost runs. A PASS: one dot, on the beat. Nothing else:
+ *             a hit gets one raised brow, a win his bow. A stroke and a dot; there is no writing in it. On a dark road it is the grey wash round it that is seen.
  *   CLOTH     red silk woven with a water pattern in its own colour, the gold piping a twisted cord; a black silk skullcap whose six panels each take the light their own
  *             way, its knob wound in red cord; brows and moustache in fine white hairs, that drift.
  * Names other code asks for by name are unchanged (wlj-cap, wlj-arm, wlj-braid, neo-tuft: the old braid, put away). */
@@ -115477,7 +115477,7 @@ const WBX_INK_VS=`
 attribute float aK; uniform vec4 uS; uniform vec3 uTip, uM; uniform float uD; varying vec2 vU; varying vec3 vQ; varying float vK;
 #include <fog_pars_vertex>
 void main(){ vK=aK; vU=uv; vQ=vec3(0.0); vec3 p;
-  if(aK<0.5){ float v=uv.y, l=v*uS.y, s=uS.x+l, w=uS.z*(0.55+0.45*sin(3.1416*pow(v,0.7)))*mix(1.0,0.5+0.5*smoothstep(0.0,0.45,v),uS.w); p=vec3(uTip.x+uv.x*w+0.16*sin(l*0.55),0.1,uTip.z-s); vQ=vec3(l,uD-s,w); }
+  if(aK<0.5){ float v=uv.y, l=v*uS.y, s=uS.x+l, w=uS.z*(0.74+0.26*smoothstep(0.35,1.0,v))*mix(1.0,0.45+0.55*smoothstep(0.0,0.5,v),uS.w); p=vec3(uTip.x+uv.x*w+0.1*sin(l*0.5),0.1,uTip.z-s); vQ=vec3(l,uD-s,w); }
   else { vU=vec2(uv.x,uv.y*2.0-1.0); p=vec3(uM.x+vU.x*uM.z,0.1,uM.y-vU.y*uM.z*1.25); }
   vec4 mvPosition=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
@@ -115490,10 +115490,10 @@ float wiN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mi
 const vec3 INK=vec3(0.009,0.008,0.014), WASH=${tonyV3('#8b96a8')}, WET=${tonyV3('#dfe8f2')};
 vec4 over(vec4 a, vec3 c, float k){ return vec4(mix(a.rgb,c,k/max(k+a.a*(1.0-k),1e-4)), k+a.a*(1.0-k)); }
 void main(){ vec4 o=vec4(WASH,0.0);
-  if(vK<0.5){ float left=uL.x, v=vU.y, ro=vQ.y, sg=vU.x<0.0?-1.0:1.0; if(left<0.01 || uS.y<0.05) discard; float e=abs(vU.x)+0.1*(wiN(vec2(ro*0.6,sg*3.0))-0.5), hs=vU.x*7.0+0.4*sin(ro*0.3), st=0.62*wiN(vec2(hs,ro*0.22))+0.38*wiN(vec2(hs*2.3+9.0,ro*0.4));   // (the hairs of the brush drew it: the streaks lie still on the road)
-    float dry=0.02+0.5*smoothstep(0.35,1.0,v)+uS.w*0.45*smoothstep(0.5,0.0,v)+0.3*smoothstep(0.4,0.74,e)+0.75*(1.0-left), fw=fwidth(e)+1e-3, hr=min(fwidth(hs),1.0), ink=(1.0-smoothstep(0.7-fw,0.7+fw,e))*smoothstep(dry-0.1-0.2*hr,dry+0.07+0.2*hr,st+0.3);
-    o=over(o,WASH,(1.0-smoothstep(0.66,1.0,e))*(0.5-0.25*min(dry,1.0))); o=over(o,INK,ink); o=over(o,WET,0.7*(1.0-smoothstep(0.03,0.08+fw,abs(e-0.7)))*(1.0-min(dry,0.9))); o.a*=(1.0-smoothstep(0.82,1.0,v))*smoothstep(0.0,0.35,left)*smoothstep(0.0,0.05,v); }
-  else { if(uL.y<0.01) discard; float a=atan(vU.y,vU.x), r=length(vU), fw=fwidth(r)+1e-3, d2=r-0.62-0.03*sin(a*2.0+0.7)-0.02*sin(a*5.0); o=over(o,WASH,0.5*(1.0-smoothstep(0.0,0.3,d2))); o=over(o,INK,1.0-smoothstep(-fw,fw,d2)); o=over(o,WET,0.7*(1.0-smoothstep(0.02,0.05+fw,abs(d2)))); o=over(o,vec3(1.0),0.7*(1.0-smoothstep(0.07,0.1+fw,length((vU-vec2(-0.2,0.24))*vec2(1.0,1.5))))); o.a*=smoothstep(0.0,0.5,uL.y); }
+  if(vK<0.5){ float left=uL.x, v=vU.y, ro=vQ.y, sg=vU.x<0.0?-1.0:1.0; if(left<0.01 || uS.y<0.05) discard; float cp=max(0.0,(vQ.x-uS.y+0.75)/0.75), e=length(vec2(abs(vU.x)+0.09*(wiN(vec2(ro*0.6,sg*3.0))-0.5),cp*0.9)), hs=vU.x*7.0+0.4*sin(ro*0.3), st=0.62*wiN(vec2(hs,ro*0.22))+0.38*wiN(vec2(hs*2.3+9.0,ro*0.4));   // (the hairs of the brush drew it: the streaks lie still on the road)
+    float dry=0.02+0.16*smoothstep(0.75,0.2,v)+uS.w*0.6*smoothstep(0.65,0.0,v)+0.25*smoothstep(0.3,0.54,e)+0.75*(1.0-left), fw=fwidth(e)+1e-3, hr=min(fwidth(hs),1.0), ink=(1.0-smoothstep(0.54-fw,0.54+fw,e))*smoothstep(dry-0.1-0.2*hr,dry+0.07+0.2*hr,st+0.3);
+    o=over(o,WASH,0.62*(1.0-smoothstep(0.5,0.98,e))); o=over(o,INK,ink); o=over(o,WET,0.5*(1.0-smoothstep(0.03,0.07+fw,abs(vU.x+0.2)))*ink*smoothstep(0.3,0.6,wiN(vec2(ro*0.8,2.0)))*(1.0-uS.w)); o.a*=smoothstep(0.0,0.35,left); }
+  else { if(uL.y<0.01) discard; float a=atan(vU.y,vU.x), r=length(vU), fw=fwidth(r)+1e-3, d2=r-0.56-0.03*sin(a*2.0+0.7)-0.02*sin(a*5.0); o=over(o,WASH,0.62*(1.0-smoothstep(0.0,0.42,d2))); o=over(o,INK,1.0-smoothstep(-fw,fw,d2)); o=over(o,WET,0.6*(1.0-smoothstep(0.08,0.13+fw,length((vU-vec2(-0.16,0.2))*vec2(1.0,1.6))))); o.a*=smoothstep(0.0,0.5,uL.y); }
   if(o.a<0.01) discard; gl_FragColor=o;
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
@@ -115552,11 +115552,11 @@ function wbxDress(g, K, X){
   const rd=[WBX.z1,WBX.z2].map(z=>{ const o=new T.Object3D(); o.position.set(0,HEAD_CY,z); g.add(bodyPart(o)); flowRide(g,o,z); return o; }), FK=ud.flow.K, pr=[0,1].map(()=>{ const o=new T.Object3D(); g.add(bodyPart(o)); return o; }); ud.motionProbes.push(['brush',pr[0],'pos'],['ink',pr[1],'pos']);
   ud.foot=3.7; ud.nose=5.4; ud.under=0;   // (what the race measures of him is the first cut's: how he looks may not change how he races)
   S.wbx={ U, IU, bg, br, ink, rd, pr, WL, h1:flowR(WBX.z1,FK)[1]+0.5, h2:flowR(WBX.z2,FK)[1]+0.55, p:new T.Vector3(0,4.9,-12), pV:new T.Vector3(), d:wbxDir(0,-0.02,-1), dV:new T.Vector3(), tip:new T.Vector3(), M:new T.Matrix4(), bd:new T.Vector3(), bdV:new T.Vector3(), pr0:0, prV:0,
-    t0:-9, side:1, hs:1, on:false, relT:-9, S0:0, L:0, D:0, hx:0, hz:0, dotB:null, dotT:-9, mT:-9, mX:0, mZ:0, pBoost:false, pCur:'rest', pTake:-9, spun:false, won:false, wx:0, wxV:0, wy:0, wyV:0 };
+    t0:-9, side:1, hs:1, dr:0, on:false, relT:-9, S0:0, L:0, D:0, hx:0, hz:0, dotB:null, dotT:-9, mT:-9, mX:0, mZ:0, pBoost:false, pCur:'rest', pTake:-9, spun:false, won:false, wx:0, wxV:0, wy:0, wyV:0 };
   wbxTick(g, DB_NOR, 0, 0, S, DB_PORTRAIT, { portrait:true, accent:0, spd:0 });
 }
 const _wbA=new T.Vector3(), _wbB=new T.Vector3(), _wbC=new T.Vector3();
-const WBX_T={ up:0.1, off:0.5, gone:0.95 };   // a boost, in seconds: the point is raised, set down and lifted again, and the stroke is gone
+const WBX_T={ up:0.1, off:0.5, gone:0.92 };   // a boost, in seconds: the point is raised, set down and lifted again, and the stroke is gone
 function wbxTick(o, R, now, dt, S, C, q){
   wljTick(o, R, now, dt, S, C, q); const X=S.wbx; if(!X) return;
   const ud=o.userData, W=S.wlj, P=!!q.portrait, B=C.beats+(C.k||0), rate=Math.max(0.3,C.rate||2), spd=q.spd||0, boost=(R.boostT||0)>0 && !P, spin=!!q.spin, cur=S.cur, E=S.ev||{}, you=!P && R!==DB_NOR && R.you, win=!!(q.fin||q.celeb) && cur!=='lose' && !P, I=X.IU, air=!!R.air;
@@ -115566,26 +115566,27 @@ function wbxTick(o, R, now, dt, S, C, q){
   if((E.takeT||-9)!==X.pTake){ X.pTake=E.takeT||-9; if(!P && now-X.pTake<0.2){ X.spun=true; X.dotB=null; X.t0=-9; } }
   if(X.spun && !spin && !P && now-X.pTake>0.5){ X.spun=false; ud.expr.set('brow',1.5); }
   const tt=now-X.t0, painting=!P && tt>=0 && tt<WBX_T.off && !air && !spin;
-  if(cur!==X.pCur){ if(cur==='pass' && !P && q.racing && !painting && !spin){ X.dotB=Math.ceil(B+0.62); X.dotT=now; } X.pCur=cur; } if(X.dotB!=null && (now-X.dotT>3 || spin || painting)) X.dotB=null;
+  if(cur!==X.pCur){ if(cur==='pass' && !P && q.racing && !painting && !spin && !air){ X.dotB=Math.ceil(B+0.62); X.dotT=now; } X.pCur=cur; } if(X.dotB!=null && (now-X.dotT>3 || spin || painting || air)) X.dotB=null; if(air){ X.relT=-9; X.mT=-9; X.on=false; }                                             // (nothing is left hanging in the air)
   if(win && !X.won && R.place===1){ X.won=true; if(ud.act && ud.act.play) ud.act.play('wlBow'); }
   // ---- the braid. At rest it lies along his tail, heavy, to one side of it, the point low: the spine carries it and it comes after, and it lifts a little behind the beat
   let down=false, k=9.5, z=0.42, kd=10; const tgt=_wbA, dir=_wbB, a=X.rd[0].position, c=X.rd[1].position, bob=1.2*Math.max(0,W.bp-0.05); X.hs+=(X.side-X.hs)*(1-Math.exp(-dt*2.2)); if(P) X.hs=1;
   tgt.set(c.x+1.0*X.hs,c.y+X.h2+bob,c.z+0.5); dir.set((c.x-a.x)*0.6+0.35*X.hs,-1.35-0.3*bob,(c.z-a.z)).normalize();
+  if(!P){ X.dr+=((boost?1:0.35*Math.min(1,spd/130))-X.dr)*(1-Math.exp(-dt*(boost?7:2.5))); tgt.z-=0.9*X.dr; tgt.y+=0.35*X.dr; dir.y+=0.22*X.dr; dir.normalize(); k+=3*X.dr; z+=0.2*X.dr; }                              // speed draws it out, and a boost draws it straight
   const sd=X.side, set=(x,y,zz,dx,dy,dz,w)=>{ tgt.set(x,y,zz); dir.set(dx,dy,dz).normalize(); k=w; kd=w; z=0.74; };
-  if(painting){ if(tt<WBX_T.up) set(sd*1.5,4.6,-11.2, 0,-0.7,-0.7, 24); else { set(sd*(1.7-0.4*wibE((tt-WBX_T.up)/0.4)),1.92,-11.3, -sd*0.05,-0.87,-0.48, 32); down=true; } }
+  if(painting){ if(tt<WBX_T.up) set(sd*2.1,4.4,-11.0, 0,-0.7,-0.7, 26); else { set(sd*(2.55-0.25*wibE((tt-WBX_T.up)/0.4)),1.92,-11.1, -sd*0.03,-0.87,-0.48, 34); down=true; } }
   else if(X.dotB!=null){ const e=B-X.dotB+0.055*rate; if(e>-0.75 && e<-0.22) set(1.4,4.4,-11.2, 0,-0.7,-0.7, 17); else if(e>=-0.22 && e<0.2) set(1.5,1.98,-11.3, 0,-0.87,-0.48, 36); else if(e>=0.6) X.dotB=null;
     if(B-(X.dotB==null?1e9:X.dotB)>=-0.01 && X.mT<X.dotT){ X.mT=now; X.mX=X.tip.x; X.mZ=X.tip.z; if(you && typeof SFX!=='undefined' && SFX.punch) SFX.punch(0.1,0); } }
-  if(P){ X.pV.set(0,0,0); X.dV.set(0,0,0); if(cur==='boost') set(1.6,1.92,-11.3, -0.05,-0.87,-0.48, 9); X.p.copy(tgt); X.d.copy(dir); } else { kjSpringV(X,'p','pV',tgt,k,z,dt); kjSpringV(X,'d','dV',dir,kd*1.05,z,dt); }
-  _wbC.copy(X.d).normalize(); X.tip.copy(X.p).addScaledVector(_wbC,WBX.L); const low=X.tip.y, prs=P ? (cur==='boost'?0.7:0) : down||X.dotB!=null ? ldClamp((0.8-low)/0.6,0,1)*(down?0.85:0.6) : 0;
+  if(P){ X.pV.set(0,0,0); X.dV.set(0,0,0); if(cur==='boost') set(2.4,1.92,-11.1, -0.03,-0.87,-0.48, 9); else if(cur==='pass') set(1.6,1.95,-11.3, 0,-0.87,-0.48, 9); X.p.copy(tgt); X.d.copy(dir); } else { kjSpringV(X,'p','pV',tgt,k,z,dt); kjSpringV(X,'d','dV',dir,kd*1.05,z,dt); }
+  _wbC.copy(X.d).normalize(); X.tip.copy(X.p).addScaledVector(_wbC,WBX.L); const low=X.tip.y, prs=P ? (cur==='boost'||cur==='pass'?0.6:0) : down||X.dotB!=null ? ldClamp((0.8-low)/0.6,0,1)*(down?0.85:0.6) : 0;
   if(P){ X.pr0=prs; X.prV=0; } else dbSpring(X,'pr0','prV',prs,prs>X.pr0?34:20,0.45,dt); const pr=ldClamp(X.pr0,0,1);
   _wbA.set(-0.03*X.pV.x, -0.012*X.pV.y+Math.max(0,0.12-low)*(pr>0.05?1:0), -0.6*pr-0.012*Math.abs(X.pV.x)); if(P){ X.bd.copy(_wbA); X.bdV.set(0,0,0); } else kjSpringV(X,'bd','bdV',_wbA,24,0.36,dt);
   // ---- into the space of the mount at the back of his head
   { X.bg.updateMatrix(); const M=X.M.copy(X.bg.matrix).invert(), p=X.U.uP.value; p[0].set(...WBX.P0); p[3].copy(X.p).applyMatrix4(M); p[2].copy(X.p).addScaledVector(_wbC,-2.6).applyMatrix4(M); p[1].set(WBX.P1[0],WBX.P1[1]+0.3*bob,WBX.P1[2]).lerp(_wbB.copy(p[0]).lerp(p[2],0.45),0.25); X.U.uBd.value.copy(X.bd).transformDirection(M).multiplyScalar(X.bd.length()); X.U.uPr.value=pr; }
   // ---- the ink: it runs back from the point while it is down; lifted, it falls behind, breaks into dry streaks and is gone
   { if(down && low<0.6 && !X.on){ X.on=true; X.S0=0; X.L=0; } else if(X.on && !down){ X.on=false; X.relT=now; X.hx=X.tip.x; X.hz=X.tip.z; }
-    if(X.on) X.L=Math.min(5.6,X.L+(10+0.12*spd)*dt); else X.S0+=7*dt; const rt=now-X.relT, left=X.on ? 1 : X.relT<0 ? 0 : 1-ldClamp(rt/(WBX_T.gone-WBX_T.off),0,1), mt=now-X.mT, ml=mt>=0 && mt<0.85 ? 1-ldClamp((mt-0.3)/0.55,0,1) : 0;
-    if(P){ const b=cur==='boost'; I.uS.value.set(0,b?5.6:0,0.44,0); I.uL.value.set(b?1:0,cur==='pass'?1:0); I.uM.value.set(1.6,-13.2,0.62); }
-    else { I.uS.value.set(X.on?0:X.S0,X.L,0.44,X.on?0:wibE(rt/0.12)); I.uL.value.set(left,ml); I.uM.value.set(X.mX,X.mZ-8*Math.max(0,mt),0.62*(0.7+0.3*wibE(mt/0.08))); }
+    if(X.on) X.L=Math.min(5.6,X.L+(10+0.12*spd)*dt); const rt=now-X.relT; if(!X.on) X.S0+=Math.min(34,6+90*Math.max(0,rt))*dt; const left=X.on ? 1 : X.relT<0 ? 0 : 1-ldClamp(rt/(WBX_T.gone-WBX_T.off),0,1), mt=now-X.mT, ml=mt>=0 && mt<0.85 ? 1-ldClamp((mt-0.3)/0.55,0,1) : 0;
+    if(P){ const b=cur==='boost'; I.uS.value.set(0,b?5.6:0,0.66,0); I.uL.value.set(b?1:0,cur==='pass'?1:0); I.uM.value.set(1.6,-13.2,0.8); }
+    else { I.uS.value.set(X.on?0:X.S0,X.L,0.66,X.on?0:wibE(rt/0.1)); I.uL.value.set(left,ml); I.uM.value.set(X.mX,X.mZ-8*Math.max(0,mt),0.8*(0.7+0.3*wibE(mt/0.08))); }
     I.uD.value=X.D; I.uTip.value.set(X.on||P?X.tip.x:X.hx,0.1,(X.on||P?X.tip.z:X.hz)+0.2); X.ink.visible=I.uL.value.x>0.01 && I.uS.value.y>0.05 || I.uL.value.y>0.01; X.pr[1].position.z=P?0:100*Math.max(left,ml); }
   X.pr[0].position.copy(X.tip);
   // ---- the drift of his moustache and his brows
