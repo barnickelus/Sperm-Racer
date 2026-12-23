@@ -50112,7 +50112,7 @@ function novaListen(P, me, t){
  * Her lanes run side by side (z -400, -250, -55; 250, 400), so at any place they are at different heights: the road you were on
  * and the road you will be on hang over you and under you.
  * NV_ROAD: how far along (in plan), how high. A natural cubic through them, so the curvature has no step in it. Grades to a
- * quarter; no crest tighter than the lens can see over (nvLens). The control points are the old road's, taken again every 85. */
+ * quarter; no crest tighter than the lens can see over (nvLens). The control points are the old road's, taken again every 43. */
 const NV_ROAD=[[0,14],[280,14],[470,15],[640,28],[820,64],[1000,108],[1160,140],[1310,152],[1480,142],[1680,104],[1880,62],[2090,33],[2340,23],[2650,22],[3000,21],[3300,25],[3560,42],[3780,82],[3960,120],[4120,142],[4260,147],[4464,136],[4640,104],[4800,64],[4960,36],[5120,32],[5320,48],[5560,80],[5780,108],[5950,119],[6090,115],[6260,84],[6430,40],[6590,4],[6760,-16],[6950,-22],[7250,-22],[7600,-21],[7860,-12],[8030,6],[8170,14],[8310,4],[8470,-14],[8620,-10],[8760,2],[8900,-10],[9060,-38],[9220,-60],[9380,-66],[9540,-54],[9700,-22],[9860,18],[10020,56],[10170,84],[10290,97],[10392,103]], NV_PLAN=10392;
 // which Nova this is: the page's own choice when you race alone; in a room, always the road everybody else is on
 function novaRoad(){ const t=TRACKS.find(q=>q.nova), R=t._r; let room=false; try{ room=!!(NET.on || NET.lobby || NET.host); }catch(_){}   /* (NET is not there yet on the first call) */ const ask=room || NOVA_ASK==null ? null : NOVA_ASK;
@@ -50123,7 +50123,7 @@ function novaRoad(){ const t=TRACKS.find(q=>q.nova), R=t._r; let room=false; try
 function nvHeight(){ const K=NV_ROAD, n=K.length, h=[], M=new Float64Array(n), c=new Float64Array(n), d=new Float64Array(n); for(let i=0;i<n-1;i++) h.push(K[i+1][0]-K[i][0]); const g=i=>(K[i+1][1]-K[i][1])/h[i];
   c[0]=0.5; d[0]=3*g(0)/h[0]; for(let i=1;i<n-1;i++){ const m=2*(h[i-1]+h[i])-h[i-1]*c[i-1]; c[i]=h[i]/m; d[i]=(6*(g(i)-g(i-1))-h[i-1]*d[i-1])/m; } for(let i=n-2;i>=0;i--) M[i]=d[i]-c[i]*M[i+1];
   return s=>{ let k=0; while(k<n-2 && s>K[k+1][0]) k++; const a=(K[k+1][0]-s)/h[k], b=1-a; return a*K[k][1]+b*K[k+1][1]+((a*a*a-a)*M[k]+(b*b*b-b)*M[k+1])*h[k]*h[k]/6; }; }
-function nvLift(C){ const cv=new T.CatmullRomCurve3(C.map(p=>new T.Vector3(p[0],0,p[2])),false,'catmullrom',0.5), H=nvHeight(), n=122, out=[], v=new T.Vector3(); cv.arcLengthDivisions=6000;
+function nvLift(C){ const cv=new T.CatmullRomCurve3(C.map(p=>new T.Vector3(p[0],0,p[2])),false,'catmullrom',0.5), H=nvHeight(), n=244, out=[], v=new T.Vector3(); cv.arcLengthDivisions=6000;
   for(let i=0;i<=n;i++){ cv.getPointAt(i/n,v); out.push([+v.x.toFixed(3),+H(i/n*NV_PLAN).toFixed(3),+v.z.toFixed(3)]); } return out; }
 /* THE LEAN. How hard the road turns over the hundred units about each sample, let into the lean by a soft limit (it comes up to
    it, never against it), eased twice so a bend is leant into before it begins and stood up out of after it ends. The limit is each
