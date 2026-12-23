@@ -1178,9 +1178,9 @@ await check('Eve as the only way in: the iron gate, the sky with the tree in its
   json(await call('race_warp', { to: 0.683, you: 'back' })); json(await call('race_drive', { seconds: 0.5 })); const d0 = await at('evClimb'); json(await call('race_drive', { seconds: 0.5 })); const d1 = await at('evClimb');
   assert.ok(d1[1] > 0.95 && d1[0] - d0[0] < 45, `she has arrived: slid ${(d1[0] - d0[0]).toFixed(0)} in half a second`);
   // her head: she gathers her neck with her mouth shut, and only then strikes; and her tongue comes and goes, never out for long
-  json(await call('race_warp', { to: 0.6785, you: 'front' })); json(await call('race_drive', { seconds: 1.0 })); let gathered = -1, struck = -1;
-  for (let k = 0; k < 30 && struck < 0; k++) { json(await call('race_drive', { seconds: 0.05 })); const [g, o] = await at('evViper'); if (g > 0.85 && o < 0.1) gathered = k; if (o > 0.9) struck = k; assert.ok(!(g > 0.85 && o > 0.5), `gathered and open at once (${g} ${o})`); }
-  assert.ok(gathered >= 0 && struck > gathered && struck - gathered < 8, `drawn back at ${gathered}, struck at ${struck}, twentieths of a second`);
+  json(await call('race_warp', { to: 0.6785, you: 'front' })); json(await call('race_drive', { seconds: 1.0 })); let gathered = -1, struck = -1, tasted = 0;
+  for (let k = 0; k < 30 && struck < 0; k++) { json(await call('race_drive', { seconds: 0.05 })); const [g, o, t] = await at('evViper'); tasted = Math.max(tasted, t); assert.ok(!(o > 0.9 && t > 0.05), `her tongue is in when she strikes (${t})`); if (g > 0.85 && o < 0.1) gathered = k; if (o > 0.9) struck = k; assert.ok(!(g > 0.85 && o > 0.5), `gathered and open at once (${g} ${o})`); }
+  assert.ok(gathered >= 0 && struck > gathered && struck - gathered < 8, `drawn back at ${gathered}, struck at ${struck}, twentieths of a second`); assert.ok(tasted > 0.5, `her tongue is out once as she turns on you (${tasted})`);
   json(await call('race_warp', { to: 0.7005, you: 'front' })); json(await call('race_drive', { seconds: 0.8 })); let out = 0, most = 0, any = false;
   for (let k = 0; k < 44; k++) { json(await call('race_drive', { seconds: 0.05 })); const t = (await at('evViper'))[2]; out = t > 0.02 ? out + 1 : 0; most = Math.max(most, out); any = any || t > 0.5; }
   assert.ok(any && most <= 9, `her tongue flicks (longest out: ${most} twentieths of a second)`);
