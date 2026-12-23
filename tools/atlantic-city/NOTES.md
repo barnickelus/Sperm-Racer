@@ -7,6 +7,29 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, twelfth round: a study of the figure from the bones out
+
+His idea: "if you built the template from a skeletal system then overlay muscle fat and skin, then simplify while keeping important parts and points". He said yes to a study before the
+game is touched. It is a study only: nothing in the game has changed.
+
+Done
+- `anatomy/` holds the study. `anatomy.mjs` is a man of 175 cm and a woman of 163: the bones; the muscles, each fixed from bone to bone; fat, thick where it gathers and thin over the bony
+  points; the skin over all. `skin.mjs` simplifies it, keeping the net closer round 32 named places, nearly all of them where bone lies near the skin, and grows the hair on the skull. `cell.mjs` draws one figure and `sheet.py` lays out
+  five sheets (the man, the woman, what is kept, four builds of each, the heads). `all.sh` makes the lot; run it from an empty folder.
+- **"Necks look compressed"**: the shoulders sat about 3 cm too high and the muscle from neck to shoulder was too thick. Both put right.
+- **"Maybe a more realistic skull shape might help"**: the skull was a ball with a jaw. It is now drawn from its real parts (long back of the head, brow, sockets, cheekbone and its arch, jaw
+  hung before the ear, two rows of teeth), and the face is that skull with its flesh on, not the game's old head put on top. It made the biggest difference of anything in the study.
+- Points, counted as separate places: body 2,770 against 4,590 (man) and 4,780 (woman) in the game today; heads about 300 and the hair 330 to 430 more.
+
+Learned
+- The same bones with more or less fat and muscle give believable different people, and their joints stay put. That would serve the crowd better than scaling widths.
+- A drawn face wants one clean edge of shade: the light on it is taken mostly from a plain egg, not from every hollow.
+
+Open
+- He judges the sheets first. If he likes it, the way in is `e3_body.js`: its tables of width and depth at each height, and its joint places, measured from this figure; or this net itself, with
+  the part numbers the shader bends by. Not tried yet: how the new net bends at shoulder, hip and knee, clothes over it, and the cost on a phone. Toes and separate fingers are lost at this
+  number of points and would be drawn or given more.
+
 ## 2026-12-23, eleventh round: Tony's accent, dialled in
 
 "Try dialing in tony's accent some more." On the branch only; not live.
