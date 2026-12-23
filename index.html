@@ -59260,15 +59260,18 @@ function stInksSet(U, c, night){ stInks(c,night).forEach((h,i)=>{ U.value[i].cop
 const _stE=new T.Vector3(), _stF=new T.Vector3();
 function stLook(P, k, u, dt, snap, free){ const E=P.eye||(P.eye={s:null,k:0,held:0}), C=camera.position, U=ST_U, n=P.cut.length, G=ST.CH[ST.CUT[k].to].G; camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert(); camera.getWorldDirection(_stF);
   const i0=u<0 ? STEPS+Math.floor(u*STEPS) : Math.floor(u*STEPS), Q=E.Q||(E.Q=new T.Vector3()); if(free) Q.copy(C).addScaledVector(_stF,240); else Q.copy(SAMP[((i0+Math.round(STEPS*0.036))%STEPS+STEPS)%STEPS].p); let rx=Q.x-C.x, rz=Q.z-C.z; { const l=Math.hypot(rx,rz)||1; rx/=l; rz/=l; }
+  const nx=(k+1)%n, c0=ST.CUT[k].to, c1=ST.CUT[nx].to, N=P.cut[nx], ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), NN=N && !ST.CUT[nx].kind && (N.P.x-C.x)*_stF.x+(N.P.z-C.z)*_stF.z>0 ? Math.hypot(N.P.x-C.x,N.P.z-C.z) : 1e9; let gx=9, gy=9, gr=0;
+  if(NN<240){ _stE.copy(N.P).project(camera); gx=_stE.x; gy=_stE.y; gr=50/(NN*ty); }   // (the opening ahead, on the screen: a half picture high is 1)
   const worth=q=>{ if(!q) return 0; const far=q.sky, x=far ? C.x+Math.cos(q.a)*1000 : q.x, y=far ? C.y+Math.tan(q.e)*1000 : q.y, z=far ? C.z+Math.sin(q.a)*1000 : q.z, dx=x-C.x, dz=z-C.z, d=Math.hypot(dx,dz); if(d<q.r+26 || d>(q.set!==undefined ? 960 : far ? 1e9 : 560)) return 0;
-    _stE.set(x,y,z).project(camera); const X=Math.abs(_stE.x); if(_stE.z>=1 || (dx*_stF.x+dz*_stF.z)<=0 || X>0.98 || _stE.y>1.15 || _stE.y<-0.6) return 0;
-    return q.w*Math.min(1,(far ? 0.34 : q.r/d)*2.6+0.12)*(0.30+0.70*Math.max(0,(dx*rx+dz*rz)/d))*(1-0.75*Math.max(0,(X-0.55)/0.43)); };
+    _stE.set(x,y,z).project(camera); const X=Math.max(0,Math.abs(_stE.x)-(q.set!==undefined ? 0.55*q.r/(d*ty*camera.aspect) : 0)), Y=_stE.y; if(_stE.z>=1 || (dx*_stF.x+dz*_stF.z)<=0 || X>0.92 || Y>1.10 || Y<-0.6) return 0; const thru=q.set===undefined && q.ch!==c0;
+    if(thru && (NN>240 || Math.hypot((_stE.x-gx)*camera.aspect,Y-gy)>gr*0.8 || d<NN)) return 0;
+    return q.w*(thru ? 1.9 : 1)*Math.min(1,(far ? 0.34 : q.r/d)*2.6+0.12)*(0.30+0.70*Math.max(0,(dx*rx+dz*rz)/d))*(1-Math.max(0,(X-0.50)/0.46)); };
   const L=E.list||(E.list=P.cut.map((c,i)=>c && {set:i,ch:-1,x:c.P.x,y:c.P.y+(ST.CUT[i].kind ? 0 : 4),z:c.P.z,r:ST.CUT[i].kind ? 58 : 70,w:1.5}).concat(P.stars||[], ST.CH.map((c,i)=>c.G[2] ? {sky:true,ch:i,a:c.G[0],e:c.G[1],r:c.G[2],w:0.95} : null)).filter(Boolean));
-  let best=null, bw=0.16; const nx=(k+1)%n, c0=ST.CUT[k].to, c1=ST.CUT[nx].to, N=P.cut[nx], near=N && !ST.CUT[nx].kind && Math.hypot(N.P.x-C.x,N.P.z-C.z)<230 && (N.P.x-C.x)*_stF.x+(N.P.z-C.z)*_stF.z>0; for(const q of L){ if(q.set!==undefined ? q.set!==nx : q.ch!==c0 && !(near && q.ch===c1)) continue; const w=worth(q)*(near ? (q.set!==undefined ? 0.45 : q.ch===c1 ? 1.5 : 1) : 1)*(q===E.s ? 1.6 : 1); if(w>bw){ bw=w; best=q; } }
-  E.age=(E.age||0)+dt; if(snap){ E.s=best; E.k=best ? 1 : 0; E.age=9; } else if(best!==E.s && (E.age>0.8 || !E.s || worth(E.s)<=0)){ E.k-=dt*5; if(E.k<=0 || !E.s){ E.s=best; E.k=0; E.age=0; } } else if(E.s) E.k=Math.min(1,E.k+dt*3);
+  let best=null, bw=0.12; const cw=worth(E.s); for(const q of L){ if(q.set!==undefined ? q.set!==nx : q.ch!==c0 && q.ch!==c1) continue; const w=worth(q)*(q===E.s ? 1.7 : 1); if(w>bw){ bw=w; best=q; } }
+  E.age=(E.age||0)+dt; if(snap){ E.s=best; E.k=best ? 1 : 0; E.age=9; } else if(best!==E.s && (E.age>1.5 || !E.s || cw<0.04)){ E.k-=dt*5; if(E.k<=0 || !E.s){ E.s=best; E.k=0; E.age=0; } } else if(E.s) E.k=Math.min(1,E.k+dt*3);
   const h=E.held=Math.max(0,E.k)*Math.max(0,E.k)*(3-2*Math.max(0,E.k)), q=E.s;
   U.uEyT.value.set(q && !q.sky ? q.x : 0, q && !q.sky ? q.z : 0, q && !q.sky ? Math.max(40,q.r*0.6) : 1, q && !q.sky ? h : 0); U.uEyR.value.set(rx,rz,free ? 0.6 : 1,q && q.sky ? 0.72+0.28*h : 0.72);
-  const O=LUX.eye||(LUX.eye={P:new T.Vector3(),Q:new T.Vector3()}); O.Q.copy(Q); O.k=h; O.sky=!!(q && q.sky); O.on=1; if(q){ if(q.sky) O.P.set(C.x+Math.cos(q.a)*1000,C.y+Math.tan(q.e)*1000,C.z+Math.sin(q.a)*1000); else O.P.set(q.x,q.y,q.z); O.r=q.sky ? q.r*1000*1.15 : q.r*1.1; } }
+  const O=LUX.eye||(LUX.eye={P:new T.Vector3(),Q:new T.Vector3()}); O.Q.copy(Q); { const c=O.c||(O.c=new T.Vector3()), a=U.uKh.value[0], m=Math.max(a.x,a.y,a.z,0.2); c.set(0.22+0.78*a.x/m,0.22+0.78*a.y/m,0.22+0.78*a.z/m); if(!O.cc || snap) O.cc=c.clone(); O.cc.lerp(c,Math.min(1,dt*6)); O.c=O.cc; } O.k=h; O.sky=!!(q && q.sky); O.on=1; if(q){ if(q.sky) O.P.set(C.x+Math.cos(q.a)*1000,C.y+Math.tan(q.e)*1000,C.z+Math.sin(q.a)*1000); else O.P.set(q.x,q.y,q.z); O.r=q.sky ? q.r*1000*1.15 : q.r*1.1; } }
 /* — EVERY FRAME: where the lens is says what is on, and what is behind the glass before and after it; the record says when the
      lamps burn, when the towers' neighbours step and when a ring leaves the sun. — */
 function stTick(P, t){
@@ -126185,7 +126188,7 @@ const LUX={ on:!/[?&]lux=0\b/.test(location.search) && SAFE.level<2, ok:null, wh
     // wisps in square cells that size (0: smooth), as blocks or tiles would.
     // lit: the air's light on the racers (a light at the player's side, in the air's own colour, or litCol), reaching litR.
     // eye: how far the picture is given to one thing at a time (LUX.eye, set by the course each frame: the star P, its size r, how
-    // far it is held k, and Q, the road ahead): the star is sharp at any distance; what stands out of the line from the road to it
+    // far it is held k, Q, the road ahead, and c, the light on the rest): the star is sharp at any distance; what stands out of the line from the road to it
     // goes softly out of focus and gives up a little light; the racers and the ground are never touched
     lens:0, lensA:150, lensB:450, eye:0, aer:0, aerH:140, aerDen:0.0012, aerCol:0xdfe8ee, aerZen:-1, aerY:-1e9, aerSky:0.5, aerSun:0, aerSunP:8, aerSunCol:-1, amb:0,
     mistY:-1e9, mistSteps:0, mistCell:0, lit:0, litCol:-1, litR:70,
@@ -126251,7 +126254,7 @@ function luxInit(){
         gl_FragColor=vec4(c/16.0,1.0); }`, {tSrc:{value:null}, uPx:{value:new T.Vector2()}}, {blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneFactor, blendDst:T.OneFactor, transparent:true});
     // the picture: shockwaves bend where it is read from, the lens fringes it, the bloom is added, then the vignette and the flash
     LUX.mOut=sm(`uniform sampler2D tScene, tBloom, tDepth; uniform float uBloom, uVig, uCA, uFlash, uAspect, uT, uFxaa, uDepth; uniform vec4 uRip[4]; uniform vec2 uPx;
-      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB; uniform vec3 uLens; uniform vec4 uEye, uEyeZ, uEyeQ, uPk[8];
+      uniform vec4 uProj, uHeat, uMist, uMist2, uAir, uAer, uAerK, uWarp; uniform vec3 uCamP, uCamF, uCamR, uCamU, uMistC, uAerC, uAerZ, uSunD, uSunC, uWarpC; uniform float uWarpB; uniform vec3 uLens; uniform vec4 uEye, uEyeZ, uEyeQ, uPk[12]; uniform vec3 uEyeC;
       float eyeHeld(vec2 uv, float z){ return uEyeZ.w*(1.0-smoothstep(uEye.z*0.92,uEye.z*1.30,length((uv-uEye.xy)*vec2(uAspect,1.0))))*step(uEyeZ.x,z)*step(z,uEyeZ.y); }
       // (the air in flat steps: n levels, each edge a little soft)
       float stepped(float a, float n){ if(n<0.5) return a; float x=a*n, f=fract(x); return (floor(x)+smoothstep(0.42,0.58,f))/n; }
@@ -126289,12 +126292,12 @@ function luxInit(){
         // ten looks round the pixel, and only at what is far itself, so a racer's edge never bleeds into what is behind it
         if(uEye.w>0.001 && uDepth>0.5){ float z=viewZ(uv,vec3(0.0)), held=eyeHeld(uv,z), pk=0.0; vec2 A=vec2(uAspect,1.0), p=uv*A, a=uEyeQ.xy*A, b=mix(a,uEye.xy*A,uEyeZ.w)-a;
           float of=length(p-a-b*clamp(dot(p-a,b)/max(dot(b,b),1e-5),0.0,1.0))/(0.5*min(1.0,uAspect)), side=smoothstep(0.42,1.10,of)*smoothstep(uEyeQ.z-0.05,uEyeQ.z+0.03,uv.y)*smoothstep(26.0,60.0,z)*uEye.w;
-          for(int i=0;i<8;i++){ vec4 r=uPk[i]; if(r.w>0.0) pk=max(pk,(1.0-smoothstep(r.z*0.85,r.z*1.2,length((uv-r.xy)*A)))*step(abs(z-r.w),18.0)); }
+          for(int i=0;i<12;i++){ vec4 r=uPk[i]; if(r.w!=0.0) pk=max(pk,(1.0-smoothstep(r.z*0.85,r.z*1.2,length((uv-r.xy)*A)))*(r.w<0.0 ? 1.0 : step(abs(z-r.w),18.0))); }   // (less than nothing: a shout, drawn over whatever is behind it)
           float lk=max(smoothstep(uLens.y,uLens.z,z),1.45*side)*(1.0-held)*(1.0-pk);
           if(lk>0.02){ vec3 acc=c; float ws=1.0, z0=min(z,uLens.y)*0.75; vec2 lr=vec2(uLens.x/uAspect,uLens.x)*lk;
             for(int i=0;i<10;i++){ float g=float(i)*2.39996+0.7; vec2 u2=uv+vec2(cos(g),sin(g))*sqrt((float(i)+0.6)/10.0)*lr; float z2=viewZ(u2,vec3(0.0)), w=smoothstep(z0,z0*1.3,z2)*(1.0-0.9*eyeHeld(u2,z2)); acc+=texture2D(tScene,u2).rgb*w; ws+=w; }
             c=acc/ws; }
-          c*=1.0-0.24*side*(1.0-held)*(1.0-pk)*(1.0-0.85*step(0.97*uProj.y,z)); }
+          float qt=side*(1.0-held)*(1.0-pk)*(1.0-step(0.97*uProj.y,z)); float mx=max(c.r,max(c.g,c.b)), st=mx>0.001 ? 1.0-min(c.r,min(c.g,c.b))/mx : 1.0; c=mix(c,c*uEyeC*0.94+uEyeC*0.03,0.66*qt*(1.0-smoothstep(0.25,0.75,st))); c*=1.0-0.10*qt; c=mix(vec3(lum(c)),c,1.0+0.12*held); }
         else if(uLens.x>0.0001 && uDepth>0.5){ float lk=smoothstep(uLens.y,uLens.z,viewZ(uv,vec3(0.0)));
           if(lk>0.02){ vec3 acc=c; float ws=1.0; vec2 lr=vec2(uLens.x/uAspect,uLens.x)*lk;
             for(int i=0;i<10;i++){ float a=float(i)*2.39996+0.7; vec2 u2=uv+vec2(cos(a),sin(a))*sqrt((float(i)+0.6)/10.0)*lr; float w=smoothstep(uLens.y*0.7,uLens.y*1.2,viewZ(u2,vec3(0.0))); acc+=texture2D(tScene,u2).rgb*w; ws+=w; }
@@ -126347,7 +126350,7 @@ function luxInit(){
         c+=uFlash;
         c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;   // (a grain of dither: no banding in the glow)
         gl_FragColor=vec4(c,1.0); }`, {tScene:{value:null}, tBloom:{value:null}, uBloom:{value:0}, uVig:{value:0}, uCA:{value:0}, uFlash:{value:0}, uAspect:{value:1}, uT:{value:0}, uFxaa:{value:0}, uPx:{value:new T.Vector2()},
-        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1}, uLens:{value:new T.Vector3(0,150,450)}, uEye:{value:new T.Vector4()}, uEyeZ:{value:new T.Vector4()}, uEyeQ:{value:new T.Vector4()}, uPk:{value:Array.from({length:8},()=>new T.Vector4())},
+        tDepth:{value:null}, uDepth:{value:0}, uProj:{value:new T.Vector4(0.5,1400,1,1)}, uHeat:{value:new T.Vector4()}, uMist:{value:new T.Vector4(0,9,0,0)}, uMist2:{value:new T.Vector4()}, uAir:{value:new T.Vector4()}, uAer:{value:new T.Vector4()}, uAerK:{value:new T.Vector4(8,0,0,1e9)}, uWarp:{value:new T.Vector4(0,0.5,0.5,0)}, uWarpC:{value:new T.Vector3(1,1,1)}, uWarpB:{value:1}, uLens:{value:new T.Vector3(0,150,450)}, uEye:{value:new T.Vector4()}, uEyeZ:{value:new T.Vector4()}, uEyeQ:{value:new T.Vector4()}, uEyeC:{value:new T.Vector3(1,1,1)}, uPk:{value:Array.from({length:12},()=>new T.Vector4())},
         uAerC:{value:new T.Vector3()}, uAerZ:{value:new T.Vector3()}, uSunD:{value:new T.Vector3(0,1,0)}, uSunC:{value:new T.Vector3()},
         uCamP:{value:new T.Vector3()}, uCamF:{value:new T.Vector3(0,0,-1)}, uCamR:{value:new T.Vector3(1,0,0)}, uCamU:{value:new T.Vector3(0,1,0)}, uMistC:{value:new T.Vector3(1,1,1)},
         uRip:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()]}});
@@ -126487,11 +126490,12 @@ function luxWarpCol(lx, c){
   C.r=0.3+0.7*C.r; C.g=0.3+0.7*C.g; C.b=0.3+0.7*C.b; return c.copy(C); }
 // where the star, the road ahead and the racers are on the screen now, for the last picture step (see eye, in LUX.air)
 const _luxE=new T.Vector3();
-function luxEye(k, o, asp){ const E=LUX.eye, e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), dep=p=>-((p.x-e[12])*e[8]+(p.y-e[13])*e[9]+(p.z-e[14])*e[10]);
+function luxEye(k, o, asp){ const E=LUX.eye; if(E.c) o.uEyeC.value.copy(E.c); const e=camera.matrixWorld.elements, ty=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1), dep=p=>-((p.x-e[12])*e[8]+(p.y-e[13])*e[9]+(p.z-e[14])*e[10]);
   const zq=dep(E.Q); _luxE.copy(E.Q).project(camera); const qx=zq>1 ? Math.max(0.12,Math.min(0.88,_luxE.x*0.5+0.5)) : 0.5, qy=zq>1 ? Math.max(0.40,Math.min(0.75,_luxE.y*0.5+0.5)) : 0.58; o.uEyeQ.value.set(qx,qy,qy,0);
   let h=0, r=0.1, z=1, x=qx, y=qy; if(E.k>0.001){ z=dep(E.P); if(z>1){ _luxE.copy(E.P).project(camera); x=_luxE.x*0.5+0.5; y=_luxE.y*0.5+0.5; r=E.r/(z*ty)*0.5; h=E.k*(1-Math.max(0,Math.min(1,(Math.abs(_luxE.x)-0.95)/0.35))); } }
   o.uEye.value.set(x,y,r,k); o.uEyeZ.value.set(E.sky ? camera.far*0.6 : z-E.r*1.6, E.sky ? 1e9 : z+E.r*1.6, 0, h);
-  for(let i=0;i<8;i++){ const v=o.uPk.value[i], c=racers[i]; v.w=0; if(!c || !isFinite(c.x)) continue; _luxE.set(c.x,(isFinite(c.y) ? c.y : 0)+6,c.z); const d=dep(_luxE); if(d<4) continue; _luxE.project(camera); v.set(_luxE.x*0.5+0.5,_luxE.y*0.5+0.5,13/(d*ty)*0.5,d); } }
+  for(let i=0;i<8;i++){ const v=o.uPk.value[i], c=racers[i]; v.w=0; if(!c || !isFinite(c.x)) continue; _luxE.set(c.x,(isFinite(c.y) ? c.y : 0)+6,c.z); const d=dep(_luxE); if(d<4) continue; _luxE.project(camera); v.set(_luxE.x*0.5+0.5,_luxE.y*0.5+0.5,13/(d*ty)*0.5,d); }
+  let j=8; for(const v of o.uPk.value.slice(8)) v.w=0; for(const sp of _em.spr||[]){ if(j>11) break; if(!sp.visible) continue; const d=dep(sp.position); if(d<4) continue; _luxE.copy(sp.position).project(camera); o.uPk.value[j++].set(_luxE.x*0.5+0.5,_luxE.y*0.5+0.5,sp.scale.y*0.58/(d*ty)*0.5,-1); } }
 function luxHex(v, h){ return v.set((h>>16&255)/255, (h>>8&255)/255, (h&255)/255); }
 function luxMix(a, b, t){ t=t<0?0:t>1?1:t; const m=(sh)=>Math.round((a>>sh&255)+((b>>sh&255)-(a>>sh&255))*t); return (m(16)<<16)|(m(8)<<8)|m(0); }   // (two colours, as hex, blended)
 function luxCourse(){ LUX.live=null; LUX.eye=null; LUX.liveX=null; LUX.litOn=null; flesh.distance=500; LUX.st=null; LUX.wp=0; LUX.wpPk=0; LUX.wpAt=null; LUX.wpX=null; LUX.persClear=true; if(LUX.offBy==='auto'){ LUX.on=true; LUX.why=''; } LUX.offBy=null; LUX.lite=SAFE.level>=1; LUX.base=null; LUX.trial=null; LUX.slow=0; LUX.fast=0; LUX.skip=0; LUX.ema=16.7; }
