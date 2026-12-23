@@ -49860,7 +49860,7 @@ const TRACKS=[
          [-610,3,200],[-760,3,200],[-814,3,200],[-850,3,200],[-888.3,3.39,192.4],[-920.7,4.41,170.7],[-942.4,5.85,138.3],[-950,7.5,100],
          [-942.4,9.15,61.7],[-920.7,10.59,29.3],[-888.3,11.61,7.6],[-850,12,0],[-814,12,0],[-736,12,0]]},
 ];
-{ const n=TRACKS.find(t=>t.nova), q=n.lux; n._r={ ctrl:n.ctrl, lux:q, air:n.air }; }
+{ const n=TRACKS.find(t=>t.nova), q=n.lux; n._r={ ctrl:n.ctrl, lux:q, air:n.air, jumps:n.jumps }; }
 { const s=TRACKS.find(t=>t.name==='Seraphina'); if(s && !/[?&]seraphina=0\b/.test(location.search)) s.courseStyle='courseSeraphina'; }
 // Samples per course. 700 everywhere except where a course asks for more (Eve's run is ~26k
 // units long and carries 2,600 to keep the same ~10-unit spacing). Set on EVERY buildTrack.
@@ -50116,7 +50116,8 @@ function novaListen(P, me, t){
 const NV_ROAD=[[0,14],[280,14],[470,15],[640,28],[820,64],[1000,108],[1160,140],[1310,152],[1480,142],[1680,104],[1880,62],[2090,33],[2340,23],[2650,22],[3000,21],[3300,25],[3560,42],[3780,82],[3960,120],[4120,142],[4260,147],[4464,136],[4640,104],[4800,64],[4960,36],[5120,32],[5320,48],[5560,80],[5780,108],[5950,119],[6090,115],[6260,84],[6430,40],[6590,4],[6760,-16],[6950,-22],[7250,-22],[7600,-21],[7860,-12],[8030,6],[8170,14],[8310,4],[8470,-14],[8620,-10],[8760,2],[8900,-10],[9060,-38],[9220,-60],[9380,-66],[9540,-54],[9700,-22],[9860,18],[10020,56],[10170,84],[10290,97],[10392,103]], NV_PLAN=10392;
 // which Nova this is: the page's own choice when you race alone; in a room, always the road everybody else is on
 function novaRoad(){ const t=TRACKS.find(q=>q.nova), R=t._r; let room=false; try{ room=!!(NET.on || NET.lobby || NET.host); }catch(_){}   /* (NET is not there yet on the first call) */ const ask=room || NOVA_ASK==null ? null : NOVA_ASK;
-  NOVA_ON=ask!=='0'; NOVA_DEEP=ask==null; t.ctrl=NOVA_DEEP ? (R.deep||(R.deep=nvLift(R.ctrl))) : R.ctrl; t.rev=NOVA_DEEP ? 1 : 0;
+  NOVA_ON=ask!=='0'; NOVA_DEEP=ask==null; t.ctrl=NOVA_DEEP ? (R.deep||(R.deep=nvLift(R.ctrl))) : R.ctrl; t.rev=NOVA_DEEP ? 1 : 0; t.jumps=NOVA_DEEP ? [0.3878] : R.jumps;   // (the ramp two hundred short of the summit: the flight goes over it)
+ 
   const F=NOVA_ON===(NOVA_ASK!=='0'); if(!F && !R.lux1){ R.lux1={bloom:1.0, thr:1.0, vig:0.2, aer:0.55, aerH:5000, aerDen:0.00034, aerCol:0x05030c, aerSky:0, lit:0.3, warpCol:0xffc070}; } t.lux=F ? R.lux : R.lux1; t.air=F ? R.air : nvAir; }
 // how high the road is, that far along
 function nvHeight(){ const K=NV_ROAD, n=K.length, h=[], M=new Float64Array(n), c=new Float64Array(n), d=new Float64Array(n); for(let i=0;i<n-1;i++) h.push(K[i+1][0]-K[i][0]); const g=i=>(K[i+1][1]-K[i][1])/h[i];
@@ -82833,7 +82834,7 @@ function buildTrack(idx){
     const seen=[];
     for(const u0 of us){
       let best=wrap(Math.round(u0*STEPS)), bc=curv(best);
-      for(let d=-22;d<=22;d++){ const j=wrap(best+d), c=curv(j); if(c<bc){ bc=c; best=j; } }
+      if(!(TK.nova && NOVA_DEEP)) for(let d=-22;d<=22;d++){ const j=wrap(best+d), c=curv(j); if(c<bc){ bc=c; best=j; } }   // (Nova's is put where the summit asks for it)
       // never two ramps on top of each other
       if(seen.some(k=>Math.min(Math.abs(k-best), STEPS-Math.abs(k-best))<45)) continue;
       seen.push(best);
