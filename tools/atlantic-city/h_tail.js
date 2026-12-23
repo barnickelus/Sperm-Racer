@@ -50,7 +50,7 @@
   #acw .help b{font-weight:700;} #acw .help kbd{font:700 12px/1 "Space Mono",monospace;background:#141016;color:#f3e3c0;border-radius:4px;padding:2px 5px;margin:0 1px;}
   #acw .hint{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);font:italic 700 15px/1.2 "Bodoni Moda",serif;background:rgba(20,16,22,.78);color:#f3e3c0;border-radius:8px;padding:5px 12px;opacity:0;transition:opacity .4s;}
   #acw .hint.on{opacity:1;}
-  #acw .journal{position:absolute;right:12px;top:104px;width:min(330px,86vw);max-height:68vh;overflow:auto;background:#fbf4e4;border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:10px 14px;pointer-events:auto;display:none;}
+  #acw .journal{position:absolute;right:12px;top:104px;width:min(330px,86vw);max-height:68vh;overflow:auto;background:rgba(251,244,228,.99);border:3px solid #141016;border-radius:12px;box-shadow:4px 4px 0 #141016;padding:10px 14px;pointer-events:auto;display:none;}
   #acw .journal.on{display:block;}
   #acw .journal h3{margin:0 0 6px;font:400 17px/1.2 Monoton,serif;color:#a3301f;}
   #acw .journal li{list-style:none;font:400 14px/1.35 "Bodoni Moda",serif;padding:4px 0;border-bottom:1px dashed rgba(20,16,22,.3);}
