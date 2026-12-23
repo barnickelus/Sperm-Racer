@@ -103,9 +103,9 @@
   function buildGroins(){ W.groinX=[];
     if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
-    // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella or a sand sculpture)
-    const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50])];
-    const clear=x=>{ for(let k=0;k<24;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*25; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
+    // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella, a pair of chairs, a sand sculpture, a pier or the pipe)
+    const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50]), ...(W.bchairs||[]).map(c=>[c.x,27]), ...PIERS.map(p=>[p.x,p.w/2+50]), ...STAIRS.map(x=>[x,60]), [PORT.x,110]];
+    const clear=x=>{ for(let k=0;k<140;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*10; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
     const XS=[-8200,-6900,-5400,-3900,-600,600,2700,5100,6200].map(clear).filter(x=>x>A.BW_X0+200 && x<A.BW_X1-150);
     let n=0;
     for(const gx of XS){ const z1=shoreZ(gx)+170; W.groinX.push(gx);

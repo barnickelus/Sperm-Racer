@@ -22,7 +22,8 @@
       if(UMB_KINDS.has(r.kind) && !r.say && (r.where==='bw'||r.where==='rail'||r.where==='pier'||r.where==='town') && r.pose<=1 && mh(r,42)<sh){ r.umb=1; n++; } }
     TOWN.stat.umb=n; }
   // ---- the pictures' own numbers for one person: the pose, the shadow's size ----
-  function townPose(r, p){ r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
+  const roomLift=(r, dy)=>{ r.y+=dy; for(const [g,i] of [[r.gA,r.gi],[r.sA,r.si]]) if(g){ const A=g.getAttribute('aPose'); A.array[i*4+3]=r.y; A.needsUpdate=true; } };   // (up out of a canvas chair, and down into it again)
+  function townPose(r, p){ if(r.deck && (p===2)!==(r.pose===2)) roomLift(r, p===2 ? 5.6 : -5.6); r.pose=p; const f=(r.phone?0.25:0)+(r.umb?0.0625:0);
     if(r.gA){ const A=r.gA.getAttribute('aMove'); A.array[r.gi*4+3]=p+f; A.needsUpdate=true; }
     if(r.sA){ const A=r.sA.getAttribute('aMove'); A.array[r.si*4+3]=p; A.needsUpdate=true; } }
   function townShade(r, on){ if(r.sA){ const A=r.sA.getAttribute('aSk'); A.array[r.si*4+3]=on ? r.sc : 0; A.needsUpdate=true; } }
@@ -43,13 +44,14 @@
     else r.plT=now;
     r.pl=3; TOWN.stat.back++; if(!snap && Math.random()<0.5) townWord(r, TOWN_L.back, 300); }
   function townSand(dt, snap){ const T=TOWN, h=W.hour, wet=WX.rain>0.22, storm=WX.kind==='storm' && WX.gray>0.5, now=W.t;
-    for(const r of T.sand){ const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
+    if(snap) for(const q of WK.on.slice()) walkDrop(q);   // (whoever was out on something is back where they belong: g_walks)
+    for(const r of T.sand){ if(r.wk) continue; const u=r.tu, night=h>=18.2+2.0*u || h<6.4+2.6*u;
       if(r.pl===1){ if(now>=r.plT){ r.pl=2; r.away=true; townShade(r, false); } continue; }
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
       const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
       const out=night || rough || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
-      if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
-      else if(r.pl===2 && !out){ townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
+      if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; if(!snap && !wet && !storm && walkBeach(r,true)){ if(Math.random()<0.4) townWord(r, scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); continue; } townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
+      else if(r.pl===2 && !out){ if(!snap && walkBeach(r,false)) continue; townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
   const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
@@ -62,7 +64,7 @@
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
   function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
-    for(const r of T.boards){ const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)

@@ -22,6 +22,7 @@ const ACW=(function(){
   // the beach: the sand's height by z, from the boardwalk's edge down into the surf
   function sandY(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
     const t=(z-MAP.BW_Z1)/(s-MAP.BW_Z1); return z<=s ? 16-14*Math.pow(t,1.4)+1.2*Math.sin(x*0.013+z*0.02)*(1-t) : 2-16*Math.min(1,(z-s)/120); }
+  const BENCH_H=9.2;   // (the seat of a bench over the boards: the height of a knee)
   const PIERS=[
     { id:'grand', x:1400, z1:2950, w:300, name:'GRAND PIER' },
     { id:'hipp',  x:-2000, z1:2150, w:260, name:'HIPPODROME PIER' },
@@ -35,7 +36,7 @@ const ACW=(function(){
     hour:16.5, night:0, dayK:1, cam:{ yaw:0, pitch:0.18, dist:120, dyaw:0, dpitch:0, drag:null, dragT:-9, mode:0, zoom:1, lx:0, ly:0, lz:0, init:false },
     sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1989' };   // (they are from 1989: the other years are down the road, g_road)
   // which Atlantic City: '1927', '1929' (the crash: g4c_29), '1989' (the casino boom: g4b_89) or 'now' (a hundred years
-  // on); the drainpipe under the boards leads to the Junction, a chamber with a tunnel to each (g9c_junction). NOW() is any
+  // on). One way leads out of each, from a place of its own, and they go round in a ring (g9c_ways). NOW() is any
   // modern year: 1989 is built as today is, with its own differences (Y89); what is only today's asks TODAY(). 1929 is the
   // old town two years on, built as 1927 is, with its own differences where Y29() asks
   const NOW=()=>W.era==='1989' || W.era==='now', Y89=()=>W.era==='1989', TODAY=()=>W.era==='now', Y29=()=>W.era==='1929';
@@ -58,8 +59,9 @@ const ACW=(function(){
       g.strokeStyle='#141016'; g.lineWidth=Math.max(4,H*0.06); g.strokeRect(g.lineWidth/2,g.lineWidth/2,W2-g.lineWidth,H-g.lineWidth);
       if(o.inner){ g.strokeStyle=o.inner; g.lineWidth=Math.max(2,H*0.025); g.strokeRect(H*0.11,H*0.11,W2-H*0.22,H-H*0.22); }
       g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
-      const lines=String(text).split('\n'), n=lines.length, fs=Math.min(H*0.62/n, W2*1.5/Math.max(...lines.map(l=>l.length))/ (o.font==='Monoton'?1.05:0.82));
-      g.font=(o.weight||'')+' '+Math.floor(fs)+'px '+(o.font?('"'+o.font+'",'):'')+'"Bodoni Moda", Georgia, serif';
+      const lines=String(text).split('\n'), n=lines.length; let fs=Math.min(H*0.62/n, W2*1.5/Math.max(...lines.map(l=>l.length))/ (o.font==='Monoton'?1.05:0.82));
+      const font=()=>{ g.font=(o.weight||'')+' '+Math.floor(fs)+'px '+(o.font?('"'+o.font+'",'):'')+'"Bodoni Moda", Georgia, serif'; }; font();
+      { const wide=Math.max(...lines.map(l=>g.measureText(l).width)), room=W2-H*0.26; if(wide>room){ fs*=room/wide; font(); } }   // (whatever is written is written whole)
       lines.forEach((l,i)=>{ const y=H/2+(i-(n-1)/2)*fs*1.08; if(o.shadow){ g.fillStyle=o.shadow; g.fillText(l,W2/2+fs*0.05,y+fs*0.05); g.fillStyle=o.fg||'#141016'; } g.fillText(l,W2/2,y); });
     }, {clamp:true});
   }

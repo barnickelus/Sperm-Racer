@@ -9,6 +9,43 @@
   //   su: only in a summer (1927, 1989)
   // Nobody and nothing real is named here, bar two or three stars of the day, and nothing is quoted.
   const SC_THREADS=`
+nw,A,boards|There used to be a line out that door. Every summer, around the corner.
+A|My brother worked that counter for six summers.
+B|It still smells like sugar if you stand close.
+C+|So open it back up! You and me! Taffy!
+>|It would cost more than both our houses.
+>B|...It does. Oh, that’s not fair.
+
+nw,B|They finally paved Atlantic Avenue. It’s beautiful.
+A-|The street is. Did you see the sidewalk?
+B|One thing at a time, I guess.
+C+|See? It’s coming back!
+>|It’s been coming back since I was born.
+
+nw,C|You can play the same slots on your phone now. The same ones!
+A-|Then why did we drive two hours?
+B-|That’s the saddest thing I’ve heard all day.
+C+|I’m up eleven dollars since the parking lot.
+>|I’m down forty. Don’t tell anyone.
+
+nw,A,boards|Every one of those gates is somebody’s whole life, you know.
+A|Rent, heat, insurance. Do the math. I did.
+B|My cousin locked hers in October. She left a light on.
+C+|Some of them open again in May. You’ll see.
+>|I hope so. I liked the lady with the fudge.
+
+nw,B|There used to be twenty families in my building. Now it’s four.
+A|And the taxes went up, I bet.
+B+|At least you know everybody.
+C|So you get the good parking spot!
+>|I’d trade the spot for the neighbors.
+
+nw,C|My block’s doing fine, by the way. We sweep. We wave.
+A+|That’s how you do it. One block at a time.
+B|I didn’t know there were blocks like that left.
+C+|Invite me! I can wave!
+>|People come for the casinos. Nobody ever looks behind them.
+
 C,boards,day|That gull took a whole roll out of that man’s hand. The whole roll!
 A-|Somebody ought to write to the city about those birds.
 B|Did you see its face, though? Not a trace of guilt.

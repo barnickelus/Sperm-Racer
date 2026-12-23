@@ -6,8 +6,8 @@
   // added. Each carries a short check number worked from its own words and the line before it, so a line that was damaged or
   // cut out shows (a check against accidents; it is no lock against a determined cheat). Everything else is worked out from
   // the record on the spot (fold), and so the two years can never disagree:
-  //   * the bank's book: what is put by in 1927 grows at 4½% a year until today; a lot bought in 1927 is a shop with their
-  //     names over the door today
+  //   * the bank's book: what is put by in 1927 grows at 4½% a year until today; a lot bought on the boards is a shop with their
+  //     names over the door today; a share is worth what the averages stand at
   //   * the family: Mr. Finch at the Penny Savings window speaks bird, and so does his great-granddaughter, but only if the
   //     two of them carried his note to Miss Wren. Without that there is nobody today who can hear them, and the money waits
   //   * history: a deed somebody saw is told today as a claim, with what backs it (the record's lines, the witnesses) and how
@@ -30,7 +30,7 @@
     e.h=recHash(recBody(e)); L.push(e); REC.set=0; REC.fold=null; recSave(); return e; }
 
   // ---------- the rules, and everything that follows from the record ----------
-  const GROW=()=>Math.pow(1.045, NOW_YEAR-1927), LOT_PRICE=n=>200+100*n, LOT_WORTH=35000000;   // (cents: $2 for the first lot, a dollar more each time; $350,000 a shop today)
+  const GROW=()=>Math.pow(1.045, NOW_YEAR-1927), LOT_PRICE=n=>200+100*n;   // (LOT_PRICE, LOT_CRASH, LOT_BOOM: what a lot went for in games saved before 23 December 2026, in cents; kept only so that those records still add up. What it goes for now: LANDPX, g9f_market)
   // 1929: the book carries two years of interest on what was put by in 1927 (it is kept in 1927's money, so a nickel put by
   // in 1929 goes in as a little less); and in the crash a lot on the boards goes for half what it fetched in 1927
   const G29=Math.pow(1.045, 2), LOT_CRASH=n=>LOT_PRICE(n)/2, book29=S=>Math.floor(S.bal27*G29+1e-6);
@@ -55,7 +55,7 @@
     prize: { name:'The vanished jewels',    max:6, t:(w,n,e)=>w+' made off with '+esc(e.d.name||'something shiny') },
     swim:  { name:'The swimming bird',      t:w=>w+' went swimming with the bathers, bold as brass' },
     rum:   { name:'The rum boats',          t:w=>w+' watched the rum boats land, and never told' } };
-  const BOOK={open:1, dep:1, lot:1, note:1, match:1, heir:1, w89:1, sell:1};   // (the lines the bank's own book shows)
+  const BOOK={open:1, dep:1, wd:1, sh:1, ss:1, lb:1, ls:1, lot:1, note:1, match:1, heir:1, w89:1, sell:1};   // (the lines the bank's own book shows)
   const whoOf=L=>{ const g=L.some(e=>e.who==='tony'), c=L.some(e=>e.who==='vinny'); return g&&c ? 'a gull and a crow' : c ? 'a crow' : 'a gull'; };
   // how far a claim can be trusted, from what backs it: never nothing, never everything
   const confOf=(wit,n,doc)=>Math.min(0.97, 1-0.7*Math.pow(0.9,wit)*Math.pow(0.8,n-1)*(doc?0.07:1));
@@ -63,15 +63,17 @@
   const confLead=c=>c>=0.9?'It’s on record:':c>=0.6?'The old papers say':'Legend has it';
   function fold(){
     if(REC.fold) return REC.fold;
-    const S={ open:false, note:false, match:false, heir:false, bal27:0, put27:0, put29:0, putNow:0, lots:[], bad:[], deeds:{}, book:[], src:{}, macPts:0, macN:0, macUp:false, deeN:0, w89:false, sold89:0, soldN:0 };
+    const S={ open:false, note:false, match:false, heir:false, bal27:0, put27:0, put29:0, putNow:0, lots:[], bad:[], deeds:{}, book:[], src:{}, macPts:0, macN:0, macUp:false, deeN:0, w89:false, sold89:0, soldN:0, sh:[], shGot:0, plots:[], outNow:0 };
     for(const e of REC.lines){ const past=e.y===1927, y29=e.y===1929, y89=e.y===1989, today=!past && !y29 && !y89, old=past || y29, d=e.d||{}; let ok=false;   // (a line is of the year it was done in: 1927, 1929, 1989 or today)
       if(e.k==='open'){ ok=old && !S.open; if(ok) S.open=true; }
       else if(e.k==='dep'){ const c=d.c|0; ok=c>0 && S.open && (old || (today && S.heir)); if(ok){ if(past){ S.bal27+=c; S.put27+=c; } else if(y29){ S.bal27+=Math.round(c/G29); S.put29+=c; } else S.putNow+=c; } }
+      else if(e.k==='wd'){ const c=d.c|0; ok=c>0 && S.open && (past ? c<=S.bal27 : y29 ? c<=book29(S) : today && S.heir && c<=Math.round(S.bal27*GROW())+S.putNow-S.outNow); if(ok){ if(past) S.bal27-=c; else if(y29) S.bal27=Math.max(0, S.bal27-Math.ceil(c/G29)); else S.outNow+=c; } }   // (taken out again, to carry)
+      else if(e.k==='sh' || e.k==='ss' || e.k==='lb' || e.k==='ls') ok=mkFold(S, e);   // (shares and land at the day's prices: g9f_market)
       else if(e.k==='w89'){ ok=y89 && !S.w89; if(ok) S.w89=true; }   // (1989: Walter Finch, at the land office on the boards, finds their deeds)
       else if(e.k==='sell'){ const L=S.lots.find(l=>l.n===(d.n|0)); ok=y89 && S.w89 && !!L && !L.sold && (d.c|0)===LOT_BOOM(L);   // (1989: a lot of theirs, sold to the casino men at the boom's price)
         if(ok){ L.sold={c:d.c|0, n:e.n}; S.sold89+=d.c|0; S.soldN++; } }
       else if(e.k==='lot'){ const c=y29 ? LOT_CRASH(S.lots.length) : LOT_PRICE(S.lots.length); ok=old && S.open && (d.c|0)===c && (y29 ? book29(S) : S.bal27)>=c && isFinite(d.x0) && d.x1>d.x0 && !S.lots.some(l=>l.x0<d.x1 && d.x0<l.x1);
-        if(ok){ S.bal27-=y29 ? Math.ceil(c/G29) : c; S.lots.push({x0:+d.x0, x1:+d.x1, t:String(d.t||''), n:e.n, y:e.y, c}); } }
+        if(ok){ S.bal27-=y29 ? Math.ceil(c/G29) : c; S.lots.push({a:'b', x0:+d.x0, x1:+d.x1, t:String(d.t||''), n:e.n, y:e.y, c}); } }
       else if(e.k==='note'){ ok=past && S.open && !S.note; if(ok) S.note=true; }
       else if(e.k==='match'){ ok=past && S.note && !S.match; if(ok) S.match=true; }
       else if(e.k==='heir'){ ok=today && S.match && !S.heir; if(ok) S.heir=true; }
@@ -80,7 +82,7 @@
       else if(DEEDS[e.k]){ const L=S.deeds[e.k]=S.deeds[e.k]||[]; ok=past && L.length<(DEEDS[e.k].max||1); if(ok) L.push(e); }
       if(!ok){ S.bad.push(e.n); continue; }
       if(BOOK[e.k]) S.book.push(e); (S.src[e.k]=S.src[e.k]||[]).push(e); }
-    S.held=S.lots.filter(l=>!l.sold); S.cash=Math.round(S.bal27*GROW())+S.putNow; S.land=S.held.length*LOT_WORTH;
+    S.held=S.lots.filter(l=>!l.sold); S.cash=Math.max(0, Math.round(S.bal27*GROW())+S.putNow-S.outNow); S.land=S.held.length*LANDPX.now.b+S.plots.reduce((a,l)=>a+(l.sold ? 0 : LANDPX.now[l.a]),0);
     // history's claims: each with its words, what backs it, and how far to trust it
     const C=S.claims=[];
     for(const k of Object.keys(DEEDS)){ const L=S.deeds[k]; if(!L || !L.length) continue; const wit=L.reduce((a,e)=>a+((e.d&&e.d.w)|0),0), w=whoOf(L);
@@ -88,8 +90,8 @@
     if(S.note){ const L=S.src.note.concat(S.src.match||[]), wit=(L[0].d&&L[0].d.w)|0;
       C.push({ id:'letter', name:'The love letter', text:whoOf(S.src.note)+' carried a shy clerk’s love letter up the boards', wit, n:L.length, doc:S.match, by:'the letter itself, kept in the family', conf:confOf(wit, L.length, S.match), src:L.map(e=>e.n) }); }
     if(S.open){ const L=S.src.open.concat(S.src.dep||[]); C.push({ id:'open', name:'The birds’ bank account', text:'a gull and a crow opened a savings account, with real money', wit:0, n:L.length, doc:true, by:'the bank’s own book', conf:confOf(0, L.length, true), src:L.map(e=>e.n) }); }
-    if(S.lots.length){ const n=S.lots.length; C.push({ id:'lots', name:'The birds’ land', text:'a gull and a crow bought '+n+' lot'+(n===1?'':'s')+' on these boards, for pocket change', wit:0, n, doc:true, by:'the deeds, signed L. Finch, agent', conf:confOf(0, n, true), src:S.src.lot.map(e=>e.n) }); }
-    if(S.soldN){ const n=S.soldN; C.push({ id:'boom', name:'The birds sell up', text:'a gull and a crow sold '+(n===1?'a lot':n+' lots')+' on the Boardwalk to the casino men in 1989, for '+cash(S.sold89), wit:0, n, doc:true, by:'the deeds of sale, witnessed by W. Finch', conf:confOf(0, n, true), src:S.src.sell.map(e=>e.n) }); }
+    if(S.lots.length){ const n=S.lots.length; C.push({ id:'lots', name:'The birds’ land', text:'a gull and a crow bought '+n+' lot'+(n===1?'':'s')+' on these boards, and paid cash', wit:0, n, doc:true, by:'the deeds', conf:confOf(0, n, true), src:S.lots.map(l=>l.n) }); }
+    if(S.soldN){ const n=S.soldN; C.push({ id:'boom', name:'The birds sell up', text:'a gull and a crow sold '+(n===1?'a lot':n+' lots')+' on the Boardwalk to the casino men in 1989, for '+cash(S.sold89), wit:0, n, doc:true, by:'the deeds of sale, witnessed by W. Finch', conf:confOf(0, n, true), src:S.lots.filter(l=>l.sold).map(l=>l.sold.n) }); }
     if(S.macUp){ const M=S.src.mac, L=M.concat(S.src.macup), wit=M.reduce((a,e)=>a+((e.d&&e.d.w)|0),0), w=whoOf(M);
       C.push({ id:'kitchen', name:'The soldier’s kitchen', text:'an old soldier who slept on the beach opened a kitchen for the hungry, and swore '+w+' gave him the idea', wit, n:L.length, doc:false, conf:confOf(wit, L.length, false), src:L.map(e=>e.n), both:w.length>8 }); }
     S.tell=C.filter(c=>!c.doc).concat(C.filter(c=>c.doc));   // (told in this order: what people saw first, then what is in the books)
@@ -109,49 +111,17 @@
     setTimeout(()=>{ if(W.on) hint(w>=12 ? w+' people saw that. It will be in the papers.' : w>0 ? w+(w===1?' person':' people')+' saw that. It will be told for years.' : 'Nobody saw that. It may live on as a legend.'); }, 1600);
   }
 
-  // ---------- the people of the story: jointed figures, in the family's way of building (a merged solid per part, inked) ----------
-  function makeFolk(o){
-    const SK=o.skin||0xf2cca6, root=new T.Group(), body=pivot(root,0,0,0), P=[];
-    P.push(pt(CYL(4.4,3.5,12.4,12), bwM(0,25.6,0, 1,1,0.7), o.top), pt(CYL(3.5,3.9,3.6,12), bwM(0,18.4,0, 1,1,0.74), o.skirt!=null?o.top:o.bot), pt(CYL(1.35,1.6,2.4,8), bwM(0,32.6,0,1), SK));
-    if(o.skirt!=null) P.push(pt(CYL(3.9,6.6,12,14), bwM(0,11.6,0, 1,1,0.82), o.skirt));
-    for(const q of (o.body||[])) P.push(q);
-    body.add(mobSolid(P));
-    const legs=[-1,1].map(s=>{ const p=pivot(body, s*2.05,19,0); p.add(mobSolid([ pt(CYL(1.75,1.3,17,8), bwM(0,-8.5,0,1), o.leg!=null?o.leg:o.bot), pt(BOX(3,2,5.6), bwM(0,-17.9,0.9,1), o.shoe||0x141016) ])); return p; });
-    const arms=[-1,1].map(s=>{ const p=pivot(body, s*5.3,31.2,0), L=[ pt(CYL(1.35,1.1,11.6,8), bwM(0,-5.8,0,1), o.sleeve!=null?o.sleeve:o.top), pt(SPH(8,6), bwM(0,-12.4,0, 1.4,1.5,1.4), SK) ];
-      for(const q of (o.arm?o.arm(s):[])) L.push(q); p.add(mobSolid(L)); return p; });
-    const head=pivot(body,0,33.6,0), H=[ pt(SPH(12,9), bwM(0,3.7,0, 3.7,4.05,3.75), SK), pt(SPH(6,5), bwM(-1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(1.4,4.3,3.4, 0.5,0.62,0.3), 0x141016), pt(SPH(6,5), bwM(0,3.1,3.75, 0.5,0.6,0.5), SK) ];
-    for(const q of (o.head||[])) H.push(q); head.add(mobSolid(H));
-    const mouth=mobSolid([ pt(BOX(1.7,0.5,0.4), bwM(0,0,0,1), 0x7a2a2a) ]); mouth.position.set(0,1.9,3.62); head.add(mouth);
-    return {root, body, legs, arms, head, mouth};
-  }
-  const SPECS=()=>[ pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(-1.45,4.3,3.72,1), 0xc89030), pt(new T.TorusGeometry(1.12,0.11,5,14), bwM(1.45,4.3,3.72,1), 0xc89030), pt(BOX(0.7,0.16,0.16), bwM(0,4.4,3.78,1), 0xc89030) ];   // (the round spectacles every Finch wears)
+  // ---------- the people of the story: on the crowd's own figure, each in clothes of their own (e4_cast.js: CAST_K) ----------
   // Mr. Leopold Finch, clerk: shirtsleeves and garters, a waistcoat, a bow tie, round spectacles and a green eyeshade
-  function makeLeo(){ return makeFolk({ top:0xf6eee0, bot:0x3a3440, shoe:0x141016,
-    body:[ pt(BOX(7.2,10.6,0.7), bwM(0,25.2,2.75,1), 0x2f4a3a), pt(BOX(7.4,10.6,0.7), bwM(0,25.2,-2.75,1), 0x2f4a3a), pt(BOX(1.5,1.3,0.7), bwM(-0.9,31.3,2.9, 1,1,1, 0,0,0.35), 0xa3301f), pt(BOX(1.5,1.3,0.7), bwM(0.9,31.3,2.9, 1,1,1, 0,0,-0.35), 0xa3301f),
-      pt(SPH(5,4), bwM(0,28.6,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,25.8,3.15,0.42), 0xe6a83a), pt(SPH(5,4), bwM(0,23,3.15,0.42), 0xe6a83a) ],
-    arm:s=>[ pt(CYL(1.5,1.5,0.7,8), bwM(0,-4.4,0,1), 0x141016) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,5.6,-0.5, 3.85,2.8,3.9), 0x4a3220), pt(new T.TorusGeometry(3.72,0.32,6,16), bwM(0,5.5,0, 1,1,1, Math.PI/2,0,0), 0x2f7a4a),
-      pt(CYL(3.5,3.5,0.35,14), bwM(0,5.3,3.9, 1,1,0.6, 0.38,0,0), 0x2f7a4a) ]) }); }
+  const makeLeo=()=>makeFolk({as:{k:'leo', c1:0x2f4a3a, c2:0x3a3440, c3:0xa3301f, hr:0x4a3220, sk:0xf2cca6, age:1, vig:2, style:2, drive:'LR', who:'leo'}});
   // Miss Adelaide Wren, of the taffy cart: a teal frock and a white apron, bobbed auburn hair with a bow in it
-  function makeWren(){ return makeFolk({ top:0x2f8a8a, skirt:0x2f8a8a, bot:0x2f8a8a, leg:0xf0dcc8, shoe:0x5a3020,
-    body:[ pt(BOX(6.4,15,0.7), bwM(0,17.5,3.3,1), 0xf6eee0), pt(BOX(5,4.6,0.7), bwM(0,27.6,2.9,1), 0xf6eee0), pt(BOX(8,1.4,0.8), bwM(0,19.6,3.1,1), 0xf6eee0), pt(BOX(3,1.2,0.7), bwM(0,31.6,2.6,1), 0xf6eee0) ],
-    head:[ pt(SPH(10,7), bwM(0,4.7,-0.6, 4.15,3.75,4.15), 0x9a4a2a), pt(BOX(6.6,1.6,1.2), bwM(0,6.5,3.2,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(-3.75,2.9,0.6,1), 0x9a4a2a), pt(BOX(1.4,5.2,2.4), bwM(3.75,2.9,0.6,1), 0x9a4a2a),
-      pt(SPH(5,4), bwM(2.2,7.8,1.4, 1.3,0.9,0.7), 0xf0a0b8), pt(SPH(5,4), bwM(3.9,7.5,1.4, 1.1,0.8,0.6), 0xf0a0b8), pt(SPH(5,4), bwM(-1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0), pt(SPH(5,4), bwM(1.5,2.55,3.45, 0.75,0.5,0.2), 0xf0a8a0) ] }); }
+  const makeWren=()=>makeFolk({as:{k:'wren', c1:0x2f8a8a, c2:0x2f8a8a, c3:0x2f8a8a, hr:0x9a4a2a, sk:0xf4d2b4, age:0, vig:3, fem:1, skt:1, drive:'R', who:'wren'}});
   // Robin Finch, today: her great-grandmother's hair up in a knot, her great-grandfather's spectacles, a denim jacket and a gold bird on it
-  function makeRobin(){ return makeFolk({ top:0x3a5a8a, bot:0x2a2a32, shoe:0xf6f4ee,
-    body:[ pt(BOX(4.2,11,0.7), bwM(0,25.4,2.8,1), 0xf6f4ee), pt(SPH(5,4), bwM(2.7,28.6,3.05, 0.75,0.55,0.3), 0xf0c050), pt(BOX(1.1,0.5,0.3), bwM(3.5,28.75,3.1,1), 0xf0c050) ],
-    head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.9,-0.7, 3.95,3.5,3.95), 0x9a4a2a), pt(SPH(8,6), bwM(0,8.6,-1.6, 1.9,1.7,1.9), 0x9a4a2a), pt(BOX(6.2,1.3,1.1), bwM(0,6.7,3.1,1), 0x9a4a2a) ]) }); }
-  // Walter Finch, 1989: Leopold's boy, sixty, a grey suit with wide lapels, a maroon tie, his father's round spectacles, grey
-  // at the sides and not much on top
-  function makeWalter(){ return makeFolk({ top:0x5e6070, bot:0x5e6070, shoe:0x2a1a14,
-    body:[ pt(BOX(3.6,10.4,0.7), bwM(0,25.6,2.8,1), 0xf6f2ea), pt(BOX(1.3,8.6,0.5), bwM(0,25.4,3.2,1), 0x7a2a3a), pt(BOX(1.9,1.3,0.5), bwM(0,30.4,3.25,1), 0x7a2a3a),
-      pt(BOX(2.2,10.6,0.8), bwM(-2.3,25.4,2.95, 1,1,1, 0,0,0.12), 0x4e5060), pt(BOX(2.2,10.6,0.8), bwM(2.3,25.4,2.95, 1,1,1, 0,0,-0.12), 0x4e5060), pt(BOX(2,1,0.4), bwM(-3.1,28.2,3.3,1), 0xf0c050) ],
-    head:SPECS().concat([ pt(SPH(10,6), bwM(0,4.3,-1.3, 3.95,2.6,3.4), 0x9a968e), pt(SPH(6,5), bwM(-3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e), pt(SPH(6,5), bwM(3.6,4.4,0.2, 0.6,1.4,1.4), 0x9a968e) ]) }); }
-  // the walking-tour man, today: a bright shirt, a cap, and a little flag on a stick so his party can find him
-  function makeGuide(){ return makeFolk({ top:0xf08030, bot:0xc8b080, shoe:0x6a4a2a, skin:0xd8a880,
-    body:[ pt(BOX(3,3.6,0.6), bwM(-1.9,27.5,2.9,1), 0xf6f4ee) ],
-    arm:s=>s>0 ? [ pt(CYL(0.32,0.32,24,6), bwM(0,-22,1.4,1), 0x8a8a92), pt(BOX(0.5,5,8), bwM(0,-31,5.4,1), 0xd6452f) ] : [],
-    head:[ pt(SPH(10,6), bwM(0,5.9,-0.2, 3.95,2.7,3.95), 0x2c3a6b), pt(BOX(5.6,0.5,4), bwM(0,5.2,4.6,1), 0x2c3a6b), pt(BOX(2.6,0.6,0.5), bwM(0,2.75,3.6,1), 0x3a2a20) ] }); }
+  const makeRobin=()=>makeFolk({as:{k:'robin', c1:0x3a5a8a, c2:0x24242c, c3:0xa3301f, hr:0x9a4a2a, sk:0xf0c8a8, age:0, vig:3, fem:1, who:'robin'}});
+  // Walter Finch, 1989: Leopold's boy, sixty, a grey suit, a maroon tie, his father's round spectacles, grey and not much on top
+  const makeWalter=()=>makeFolk({as:{k:'walter', c1:0x5e6070, c2:0x5e6070, c3:0x7a2a3a, hr:0x9a968e, sk:0xf0c8a8, age:2, vig:1, size:104, drive:'LR', who:'walter'}});
+  // the walking-tour man, today: a bright coat, a cap, and a little flag on a stick so his party can find him
+  const makeGuide=()=>makeFolk({as:{k:Y89() ? 'guide89' : 'guide', c1:0xf08030, c2:0x4a4438, c3:0x2c3a6b, hr:0x3a2a20, sk:0xd8a880, age:1, vig:3, drive:'R', grip:[0,.95], who:'guide'}});
 
   // ---------- the window on the boards: a little savings booth; and the taffy cart ----------
   const FIN={ x:580, z:23, wx:1880, wz:28, gx:470, gz:74 };   // (the booth's front; her cart; where the walking tour stops today)
@@ -188,7 +158,7 @@
     g.lineJoin='round'; shape(38,122); g.fillStyle='#141016'; g.fill(); shape(31,110); g.fillStyle='#2f8a5a'; g.fill();
     g.beginPath(); g.arc(c,44,13,0,Math.PI*2); g.fillStyle='#f3e3c0'; g.fill(); }, {clamp:true}); }
   // a lot that is theirs, in 1927: a little board on a post in front of the shop
-  function soldPost(L){ const F=W.finch; if(!F || NOW()) return; const g=new T.Group(), x=(L.x0+L.x1)/2;
+  function soldPost(L, any){ const F=W.finch; if(!F || (NOW() && !any)) return; const g=new T.Group(), x=(L.x0+L.x1)/2;
     g.add(mobSolid([ pt(BOX(1.4,21,1.4), bwM(0,10.5,0,1), 0x5a3a22), pt(BOX(24,10.4,0.9), bwM(0,21,0.6,1), 0x5a3a22) ]));
     const m=new T.Mesh(new T.PlaneGeometry(22.4,8.8), mat({key:'tsign', map:signTex('sold','SOLD\nTONY & VINNY',{w:512,h:200,bg:'#f3e3c0',fg:'#a3301f'}), cel:false})); m.position.set(0,21,1.1); g.add(m);
     g.position.set(x, F.y, 13); F.root.add(g); F.posts.push(g); }
@@ -217,7 +187,7 @@
       if(!y29){ const c=makeCart(); c.position.set(FIN.wx, y, FIN.wz-10); F.root.add(c); hfDisc(FIN.wx-2, FIN.wz-10, 17, y+58, 2);
         put('wren', makeWren(), FIN.wx+23, FIN.wz-9, 0, 'side'); }
       else if(S.match) put('wren', makeWren(), F.x+40, F.z+10, -0.35, 'side');   // (1929: married, and keeping her husband company by the window; the cart is shut for the winter)
-      for(const L of S.lots) soldPost(L);
+      for(const L of S.lots) if(!L.sold && lotStamp(L)<=mkStamp(eraYear(W.era),'12-31')) soldPost(L);
     }
     const pin=new T.Sprite(new T.SpriteMaterial({map:pin2Tex(), transparent:true, depthWrite:false, depthTest:false, fog:false})); pin.renderOrder=14; pin.visible=false; F.root.add(pin); F.pin=pin;
     bankShow(false);   // (a world built again starts with the book shut)
@@ -244,10 +214,10 @@
       L=[ ['leo','Good afternoon! Please, don’t fly off.'], ['leo','I speak bird. All the Finches do.'], ['me',()=>bl('fin1')],
         ['leo','Leopold Finch. Penny Savings. Small accounts a specialty.'], ['leo','I’ve watched you two pick the boards clean of nickels.'], ['leo','A nest is no place for money. Let me open you a book.'],
         ['me',()=>bl('fin2')], ['leo','Four and a half per cent a year. And somebody to talk to.'],
-        ['act',()=>{ const B=me(), H=W.haul, c=H.cents|0; recAdd('open',{x:F.x, z:F.z},B); if(c){ recAdd('dep',{c},B); H.cents=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); } F.dep0=c; timeHud(); burst(F.x, F.y+24, F.z+2, 0xf0c040, 10, 30, 0.5, 4); }],
-        ['leo',()=>F.dep0 ? 'There. '+money(F.dep0)+' in the book of Tony and Vinny.' : 'There. The book of Tony and Vinny. Bring me your nickels.'],
+        ['act',()=>{ const B=me(), H=W.haul, c=Math.floor(Math.max(0,(H.cents|0)-goldFace(H))/10)*5; recAdd('open',{x:F.x, z:F.z},B); if(c){ recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true); if(W.au) sfxCoin(c); } F.dep0=c; timeHud(); burst(F.x, F.y+24, F.z+2, 0xf0c040, 10, 30, 0.5, 4); }],
+        ['leo',()=>F.dep0 ? 'There. '+money(F.dep0)+' in the book of Tony and Vinny. Half. Keep the other half to spend.' : 'There. The book of Tony and Vinny. Bring me your nickels.'],
         ['mate',()=>bm('fin3')] ];
-      done=()=>toast('★ An account at the Penny Savings','Land at Mr. Finch’s window to put money by. What you save in '+eraYear(W.era)+' has close on a hundred years to grow.'); }
+      done=()=>toast('★ An account at the Penny Savings','Put money by here, or take it out again. For land and shares, see the price board next door.'); }
     else if(kind==='crash'){   // 1929, the first time: what happened on Thursday, and what it does to land
       L=[ ['leo','Tony! Vinny! Have you heard?'], ['leo','Thursday the stock market fell down the stairs. On Tuesday it fell down the rest of them.'],
         ['leo','The ticker ran hours behind. Men didn’t know they were ruined till suppertime.'], ['me',()=>bl('fin4')],
@@ -256,7 +226,7 @@
         ['leo',()=>S.match ? 'Mrs. Finch sends her love. She’s shut the taffy cart till spring.' : 'Miss Wren has shut the taffy cart for the winter. I never did say good morning.'],
         ['mate',()=>bm(S.match ? 'fin8' : 'fin9')] ];
       done=()=>{ try{ localStorage.setItem('acw_crash', String((+localStorage.getItem('acw_crash')||0)+1)); }catch(_){}
-        toast('★ The crash of ’29','A lot on the boards goes for half price at Mr. Finch’s window. What the casino men pay in 1989 is the same, whenever you bought.'); }; }
+        toast('★ The crash of ’29','The averages are falling, and land goes for half. The price board next door has it by the day: how low will it go?'); }; }
     else if(kind==='news'){   // 1929, again: a word or two of the news
       L=[ anyOf([ [['leo','They call it Black Thursday now. And the Tuesday after was worse.']],
           [['leo','Men bought shares on credit, a dime down on the dollar.'], ['leo','Now the brokers want the other ninety cents. Today.']],
@@ -294,7 +264,7 @@
         ['robin','He said you’d come out of a drainpipe. Nobody believed him.'], ['robin','He never closed your account. '+(NOW_YEAR-1927)+' years of interest.'],
         ['act',()=>{ recAdd('heir',{},me()); timeHud(); if(W.au) sfxChime(); }],
         ['robin', S.put27+S.put29>0 ? 'What you left in the book is '+cash(S.cash)+' today.' : 'Not a nickel in it, mind. You never put anything by.'],
-        ['robin', n ? 'And '+n+' shop'+(n===1?'':'s')+' on these boards '+(n===1?'is':'are')+' yours. Look at the signs.' : S.soldN ? 'Grandpa Walter sold your land to the casino men in ’89. At the very top, he said.' : 'A pity you never bought land. Two dollars a lot, it went for.'],
+        ['robin', n ? 'And '+n+' shop'+(n===1?'':'s')+' on these boards '+(n===1?'is':'are')+' yours. Look at the signs.' : S.soldN ? 'Grandpa Walter sold your land to the casino men in ’89. At the very top, he said.' : 'A pity you never bought land. The casino men paid anything for it, once.'],
         ['me',()=>bl('rob2')], ['robin','Bring me anything you find. It goes in the trust.'] ];
       done=()=>toast('★ The Finch & Wren Trust','Robin Finch keeps your account today. What you do in 1927 changes what she holds for you here.'); }
     else { const C=S.tell.slice(0,3);
@@ -310,24 +280,25 @@
       L=[ ['walter','Well, I’ll be. A gull and a crow. Dad said you’d come.'], ['me',()=>bl('wal1')],
         ['walter','Walter Finch. Leopold was my father. '+(S.match ? 'Mother sold taffy up the boards.' : 'He sold you land, once.')],
         ['act',()=>{ recAdd('w89',{},me()); timeHud(); if(W.au) sfxChime(); }],
-        ['walter', S.lots.length ? 'He kept your deeds in the safe '+(S.lots.some(l=>l.y===1927) ? 'sixty-two' : 'sixty')+' years. '+(S.lots.length===1?'One lot':S.lots.length+' lots')+' on the Boardwalk, in your names.' : 'He always said you never bought a thing. Two dollars a lot, and you passed.'],
-        ['walter', S.lots.length ? 'And this summer, boys, the casino men will pay anything for Boardwalk land.' : 'Shame. The casino men are paying millions for it now.'],
+        ['walter', S.lots.length ? 'He kept your deeds in the safe '+(S.lots.some(l=>l.y===1927) ? 'sixty-two' : 'sixty')+' years. '+(S.lots.length===1?'One lot':S.lots.length+' lots')+' on the Boardwalk, in your names.' : 'He always said you never bought a foot of it.'],
+        ['walter', S.lots.length ? 'And this summer, boys, the casino men will pay anything for Boardwalk land.' : 'Shame. The casino men pay a hundred and seventy thousand a lot now.'],
         ['me',()=>bl(S.lots.length ? 'wal2' : 'wal3')] ];
-      done=()=>toast('★ Finch Land & Title', S.lots.length ? 'Walter Finch holds the deeds to the land you bought in 1927. The casino men want it: sell at the top, or hold on.' : 'Lots on the Boardwalk went for two dollars in 1927. Buy them there, and sell them here.'); }
+      done=()=>toast('★ Finch Land & Title', S.lots.length ? 'Walter Finch kept the deeds to your land. The casino men want it: the price board next door has what they pay.' : 'Land in this town never was dearer. Buy it when it’s cheap, in 1929, and sell it here, at the price board next door.'); }
     else { L=[ ['walter','Gambling was voted in, November of ’76. The first casino opened in ’78.'], ['walter','Since then everybody wants a piece of the Boardwalk. Speculators buy it and sit on it, waiting for a casino.'],
         ['walter','The Sultana Palace opens this summer. Domes, minarets, a billion dollars.'], ['walter', n ? 'Sell now and you sell at the top. Or hold on and see.' : 'You’ve nothing left to sell, boys. Well done.'],
         ['me',()=>bl('wal4')] ]; }
     tmTalk('win', L, done);
   }
-  const lotNextSell=S=>S.held.reduce((a,l)=>!a || LOT_BOOM(l)>LOT_BOOM(a) ? l : a, null);
+  // what they hold in paper, in a few words: '3 slices, 1 Inlet lot'
+  function mkSum(S){ const L=[], n=mkSlices(S); if(n) L.push(n+' slice'+(n===1?'':'s')+' of the averages'); for(const a of ['b','i','m']){ const k=mkLots(S,a).length; if(k) L.push(k+' '+(k===1 ? LANDS[a].one : LANDS[a].many)); } return L.join(', '); }
 
   // ---------- the bank's book on the screen, while one of them stands at the window ----------
-  const bookLine=e=>{ const d=e.d||{}, w=e.who==='tony'?'Tony':e.who==='vinny'?'Vinny':''; return e.k==='open' ? 'account opened' : e.k==='dep' ? 'put by '+money(d.c|0)+(w?' · '+w:'') : e.k==='lot' ? 'the '+esc(lotName(d.t))+' lot · '+money(d.c|0)
+  const bookLine=e=>{ const d=e.d||{}, w=e.who==='tony'?'Tony':e.who==='vinny'?'Vinny':''; return e.k==='open' ? 'account opened' : e.k==='dep' ? 'put by '+money(d.c|0)+(w?' · '+w:'') : e.k==='wd' ? 'took out '+money(d.c|0)+(w?' · '+w:'') : e.k==='sh' ? d.n+' slice'+(d.n===1?'':'s')+' bought at '+money(d.c|0) : e.k==='ss' ? d.n+' slice'+(d.n===1?'':'s')+' sold at '+money(d.c|0) : e.k==='lb' ? 'a '+LANDS[d.a].one+' · '+round$(d.c|0) : e.k==='ls' ? 'a lot sold · '+round$(d.c|0) : e.k==='lot' ? 'the '+esc(lotName(d.t))+' lot · '+money(d.c|0)
       : e.k==='note' ? 'a note, carried to Miss Wren' : e.k==='match' ? 'Mr. Finch & Miss Wren: Sunday at four' : e.k==='w89' ? 'Walter Finch finds your deeds'
       : e.k==='sell' ? (q=>'the '+esc(lotName(q && q.d && q.d.t))+' lot, sold to the casino men · '+cash(d.c|0))(REC.lines.find(x=>x.n===(d.n|0) && x.k==='lot')) : 'Robin Finch, great-granddaughter'; };
   const yrOf=e=>e.y===1927 || e.y===1929 || e.y===1989 ? String(e.y) : '2027';
   const checkLine=S=>{ const n=REC.lines.length, b=S.bad.length+REC.set; return 'The record, checked: '+n+' line'+(n===1?'':'s')+(b ? ', and '+b+' set aside (they did not add up).' : ', all in order.'); };
-  function lotNext(S){ const L=(W.lots||[]).filter(l=>!S.lots.some(o=>o.x0<l.x1 && l.x0<o.x1)); if(!L.length) return null;
+  function lotNext(S){ const L=(W.lots||[]).filter(l=>!S.held.some(o=>o.x0<l.x1 && l.x0<o.x1)); if(!L.length) return null;
     return L.reduce((a,l)=>Math.abs((l.x0+l.x1)/2-FIN.x)<Math.abs((a.x0+a.x1)/2-FIN.x)?l:a); }
   function bankShow(on){ const F=W.finch; if(!W.hud || !F) return; let el=W.hud.querySelector('.bank');
     if(!on){ if(el) el.classList.remove('on'); F.panel=false; return; }
@@ -336,68 +307,44 @@
     F.panel=true; bankDraw(); el.classList.add('on'); }
   function bankDraw(){ const F=W.finch, el=W.hud && W.hud.querySelector('.bank'); if(!el || !F) return;
     const S=fold(), H=W.haul||{}, key=k=>isTouch?'':'<kbd>'+k+'</kbd> ', n=S.lots.length; let h='';
-    if(Y89()){ const L=lotNextSell(S);
-      h+='<h3>'+(S.match?'Finch &amp; Wren Land':'Finch Land &amp; Title')+'</h3><i>Walter Finch, son of L. Finch · the deeds of Tony &amp; Vinny, bought 1927</i>';
-      h+='<p class="bal">'+(S.held.length ? S.held.length+' lot'+(S.held.length===1?'':'s')+' on the Boardwalk, yours'+'<br>The casino men offer <b>'+cash(S.held.reduce((a,l)=>a+LOT_BOOM(l),0))+'</b>' : n ? 'Every lot you had is sold.' : 'No land in your names.')+(S.soldN ? '<br>Sold this summer: <b>'+cash(S.sold89)+'</b>' : '')+'</p>';
-      if(L) h+='<button data-k="1">'+key(1)+'Sell the '+esc(lotName(L.t))+' lot, '+esc(lotWhere(L))+' · '+cash(LOT_BOOM(L))+'</button>';
-      else h+='<button data-k="1" disabled>'+key(1)+(n ? 'Nothing left to sell' : 'Nothing to sell: buy land in 1927')+'</button>';
+    const sum=mkSum(S);   // (what they hold in paper, in words)
+    if(Y89()){
+      h+='<h3>'+(S.match?'Finch &amp; Wren Land':'Finch Land &amp; Title')+'</h3><i>Walter Finch, son of L. Finch · keeps the deeds of Tony &amp; Vinny</i>';
+      h+='<p class="bal">'+(S.held.length ? S.held.length+' lot'+(S.held.length===1?'':'s')+' on the Boardwalk, yours<br>The casino men pay <b>'+round$(LANDPX['1989'].b)+'</b> a lot' : n ? 'Every lot you had on the boards is sold.' : 'No land on the boards in your names.')+(S.soldN ? '<br>Sold in 1989: <b>'+cash(S.sold89)+'</b>' : '')+'</p>';
       h+='<button data-k="2">'+key(2)+'“What’s it all worth, Mr. Finch?”</button>';
-      h+='<small>Bought '+(S.lots.every(l=>l.y===1929) ? 'in 1929' : S.lots.some(l=>l.y===1929) ? 'in 1927 and 1929' : 'in 1927')+' for '+money(S.lots.reduce((a,l)=>a+(l.c|0),0))+'. Held, a lot is worth '+cash(LOT_WORTH)+' today.</small>'; }
+      h+='<small>'+(sum ? 'You hold '+sum+'. ' : '')+'To buy or sell, see the price board next door.</small>'; }
     else if(NOW()){ const c=H.centsNow|0;
       h+='<h3>Finch &amp; Wren Trust</h3><i>Robin Finch, keeper · the account of Tony &amp; Vinny, opened 1927</i>';
-      h+='<p class="bal">In cash <b>'+cash(S.cash)+'</b>'+(S.held.length ? '<br>In land <b>'+cash(S.land)+'</b> · '+S.held.length+' shop'+(S.held.length===1?'':'s')+' on the boards' : '')+(S.soldN ? '<br>Sold in 1989: '+cash(S.sold89) : '')+'</p>';
-      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put in '+money(c)+' (what you found today)' : 'Nothing to put in yet')+'</button>';
+      h+='<p class="bal">Your savings, grown <b>'+cash(S.cash)+'</b>'+(S.land ? '<br>Your land, at today’s prices <b>'+cash(S.land)+'</b>' : '')+(S.soldN ? '<br>Sold in 1989: '+cash(S.sold89) : '')+'</p>';
+      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put in '+money(c)+' (today’s money you carry)' : 'Nothing to put in yet')+'</button>';
+      h+='<button data-k="3"'+(S.cash?'':' disabled')+'>'+key(3)+(S.cash ? 'Take out '+cash(S.cash)+', to spend today' : 'Nothing to take out')+'</button>';
       h+='<button data-k="2">'+key(2)+'“What do they say about us?”</button>';
-      h+='<small>'+money(S.bal27)+' left in the book in 1927, at 4½% a year for '+(NOW_YEAR-1927)+' years'+(S.putNow ? ', and '+money(S.putNow)+' put in since' : '')+'.</small>'; }
-    else if(Y29()){ const c=(H.cents|0)-goldFace(H), L=lotNext(S), price=LOT_CRASH(n), bk=book29(S);
-      h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny · autumn 1929</i>';
-      h+='<p class="bal">In the book <b>'+money(bk)+'</b>'+(n ? '<br>'+n+' lot'+(n===1?'':'s')+' on the boards, held' : '')+'</p>';
-      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
-      if(L) h+='<button data-k="2"'+(bk>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+' (half price)</button>';
-      h+='<button data-k="3">'+key(3)+'“What’s the news, Mr. Finch?”</button>';
+      h+='<small>'+money(S.bal27)+' left in the book in 1927, at 4½% a year for '+(NOW_YEAR-1927)+' years'+(S.putNow ? ', and '+money(S.putNow)+' put in since' : '')+(S.outNow ? ', less '+money(S.outNow)+' taken out' : '')+'.</small>'; }
+    else { const y29=Y29(), c=(H.cents|0)-goldFace(H), bk=y29 ? book29(S) : S.bal27;
+      h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny'+(y29 ? ' · autumn 1929' : '')+'</i>';
+      h+='<p class="bal">In the book <b>'+money(bk)+'</b><br>In your pocket '+money(H.cents|0)+'</p>';
+      h+='<button data-k="1"'+(c>0?'':' disabled')+'>'+key(1)+(c>0 ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
+      h+='<button data-k="2"'+(bk>0?'':' disabled')+'>'+key(2)+(bk>0 ? 'Take out '+money(bk)+', to carry' : 'Nothing in the book to take out')+'</button>';
+      if(y29) h+='<button data-k="3">'+key(3)+'“What’s the news, Mr. Finch?”</button>'; else if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>';
       h+='<button data-k="4"'+(goldCan() ? '' : ' disabled')+'>'+key(4)+'Twenty dollars of paper for a gold piece, at par'+goldNote()+'</button>';
-      if(S.put27) h+='<small>With two years’ interest at 4½% on what you put by in 1927.</small>'; }
-    else { const c=(H.cents|0)-goldFace(H), L=lotNext(S), price=LOT_PRICE(n);
-      h+='<h3>Penny Savings</h3><i>Mr. Finch, clerk · the book of Tony &amp; Vinny</i>';
-      h+='<p class="bal">In the book <b>'+money(S.bal27)+'</b>'+(n ? '<br>'+n+' lot'+(n===1?'':'s')+' on the boards, bought and paid for' : '')+'</p>';
-      h+='<button data-k="1"'+(c?'':' disabled')+'>'+key(1)+(c ? 'Put by '+money(c)+' (all you carry)' : 'Nothing to put by: go and find some')+'</button>';
-      if(L) h+='<button data-k="2"'+(S.bal27>=price?'':' disabled')+'>'+key(2)+'Buy the '+esc(lotName(L.t))+' lot · '+money(price)+'</button>';
-      if(!S.match) h+='<button data-k="3">'+key(3)+'“Something on your mind, Mr. Finch?”</button>';
-      if(S.open) h+='<button data-k="4"'+(goldCan() ? '' : ' disabled')+'>'+key(4)+'Twenty dollars of paper for a gold piece, at par'+goldNote()+'</button>'; }
+      h+='<small>'+(roadFound('now') ? 'Money in the book stays in the bank. To sell old coins at the pawn shop in 2027, carry them on you.' : y29 && S.put27 ? 'With two years’ interest at 4½% on what you put by in 1927.' : 'Land and shares: the price board next door.')+'</small>'; }
     h+='<ul>'+S.book.slice(-4).reverse().map(e=>'<li>No. '+e.n+' · '+yrOf(e)+' · '+bookLine(e)+'</li>').join('')+'</ul><small>'+checkLine(S)+'</small>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function bankAct(k){
     const F=W.finch; if(!F || !F.panel || F.talk || !W.haul) return; const S=fold(), H=W.haul, B=me();
-    if(Y89()){ if(!S.w89) return;
-      if(k===1){ const L=lotNextSell(S); if(!L) return; const c=LOT_BOOM(L), first=!S.soldN;
-        recAdd('sell',{n:L.n, c},B); H.cents89=(H.cents89|0)+c; haulSave(); hudHaul(true); if(W.au){ sfxCoin(5000); sfxChime(); } burst(F.x, F.y+40, F.z+2, 0x7adf8a, 16, 40, 0.7, 4);
-        sayAt(F.at.walter, anyOf(['Sold! Cash, too. Casino men always pay cash.','Signed and sealed. Dad would’ve laughed.','Two dollars in ’27. Mind the decimal point.']), 3.2, 'bird', 'fin:walter');
-        if(first) toast('★ Sold at the top', 'A lot bought in 1927 for pocket change, sold to the casino men in 1989 for '+cash(c)+'. It’s in your purse.');
-        setTimeout(()=>{ const O=mate(); if(W.on && O && Y89()) say(O, birdOne(O,'sold89'), 3.2); }, 3400); }
-      else if(k===2){ walterTalk('boom'); return; } else return; }
+    const put=(c, who, say_)=>{ if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3); sayAt(F.at[who], say_, 2.6, 'bird', 'fin:'+who); };
+    if(Y89()){ if(!S.w89) return; if(k===2){ walterTalk('boom'); return; } else return; }
     else if(NOW()){ if(!S.heir) return;
-      if(k===1){ const c=H.centsNow|0; if(!c) return; recAdd('dep',{c},B); H.centsNow=0; haulSave(); hudHaul(true); if(W.au) sfxCoin(c); sayAt(F.at.robin, anyOf(['In it goes.','Every little helps the trust.','Great-grandpa would be proud.']), 2.4, 'bird', 'fin:robin'); }
+      if(k===1){ const c=H.centsNow|0; if(!c) return; recAdd('dep',{c},B); H.centsNow=0; haulSave(); hudHaul(true); put(c, 'robin', anyOf(['In it goes.','Every little helps the trust.','Great-grandpa would be proud.'])); }
+      else if(k===3){ const c=S.cash; if(!c) return; recAdd('wd',{c},B); H.centsNow=(H.centsNow|0)+c; haulSave(); hudHaul(true); put(c, 'robin', anyOf(['It’s your money. Don’t eat it.','There you are. He’d want you to spend it.'])); }
       else if(k===2){ robinTalk('history'); return; } else return; }
-    else if(Y29()){ if(!S.open) return;
-      if(k===1){ const c=(H.cents|0)-goldFace(H); if(!(c>0)) return; recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
-        sayAt(F.at.leo, (c>=2000 && npcRespond('finch','deposit') && npcLine('finch')) || anyOf(['In the book. Safe as houses.','Not a bank in the country safer. Thank you, gentlemen.','Every nickel counted. Twice.','Cash! Nobody’s brought me cash all week.']), 2.6, 'bird', 'fin:leo'); }
-      else if(k===2){ const L=lotNext(S), c=LOT_CRASH(S.lots.length); if(!L || book29(S)<c) return; const first=!S.lots.some(l=>l.y===1929);
-        recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
-        sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours, at half price. The fellow selling it wanted cash today.', 3.6, 'bird', 'fin:leo');
-        if(first) toast('★ Bought in the crash','A lot on the boards, for half what it went for in 1927. See what the casino men pay for it in 1989.');
-        setTimeout(()=>{ const O=mate(); if(W.on && O && Y29()) say(O, birdOne(O,'buy29'), 3.4); }, 3800); }
-      else if(k===3){ leoTalk('news'); return; }
-      else if(k===4){ if(goldBuy()) sayAt(F.at.leo, anyOf(['Gold? Everybody wants gold this week.','A double eagle. Sound as the Treasury, they say.']), 3, 'bird', 'fin:leo'); }
-      else return; }
-    else { if(!S.open) return;
-      if(k===1){ const c=(H.cents|0)-goldFace(H); if(!(c>0)) return; recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true); if(W.au) sfxCoin(c); burst(F.x, F.y+22, F.z+2, 0xf0c040, 8, 26, 0.45, 3);
-        sayAt(F.at.leo, (c>=2000 && npcRespond('finch','deposit') && npcLine('finch')) || anyOf(['Entered in the book. Thank you, gentlemen.','Every nickel counted. Twice.','Safe as houses.','It will grow. You’ll see.']), 2.6, 'bird', 'fin:leo'); }
-      else if(k===2){ const L=lotNext(S), c=LOT_PRICE(S.lots.length); if(!L || S.bal27<c) return;
-        recAdd('lot',{c, x0:Math.round(L.x0), x1:Math.round(L.x1), t:L.t},B); soldPost(L); if(W.au) sfxChime();
-        sayAt(F.at.leo, 'Done. The '+lotName(L.t)+' lot is yours. The deed is in your book.', 3.4, 'bird', 'fin:leo');
-        if(!S.lots.length) toast('★ Landowners','A lot on the boards, bought in 1927 money. See whose name is over the door on the other side of the pipe.'); }
+    else { if(!S.open) return; const y29=Y29();
+      if(k===1){ const c=(H.cents|0)-goldFace(H); if(!(c>0)) return; recAdd('dep',{c},B); H.cents-=c; oldFix(H); haulSave(); hudHaul(true);
+        put(c, 'leo', (c>=2000 && npcRespond('finch','deposit') && npcLine('finch')) || (y29 ? anyOf(['In the book. Safe as houses.','Not a bank in the country safer. Thank you, gentlemen.','Every nickel counted. Twice.','Cash! Nobody’s brought me cash all week.']) : anyOf(['Entered in the book. Thank you, gentlemen.','Every nickel counted. Twice.','Safe as houses.','It will grow. You’ll see.']))); }
+      else if(k===2){ const c=y29 ? book29(S) : S.bal27; if(!(c>0)) return; recAdd('wd',{c},B); oldPay(H, c); haulSave(); hudHaul(true); put(c, 'leo', y29 ? anyOf(['All of it? Everybody wants all of it this week.','There. Count it. Everybody’s counting it.']) : anyOf(['All of it? Well. It’s your money.','There you are, gentlemen. Mind the wind.'])); }
+      else if(k===3 && y29){ leoTalk('news'); return; }
       else if(k===3 && !S.match){ leoTalk('court'); return; }
-      else if(k===4 && S.open){ if(goldBuy()) sayAt(F.at.leo, anyOf(['A twenty-dollar gold piece. Mind you don’t lose it.','Gold, at par. As good as the Treasury.','There. Heavier than it looks, eh?']), 3, 'bird', 'fin:leo'); }
+      else if(k===4){ if(goldBuy()) sayAt(F.at.leo, y29 ? anyOf(['Gold? Everybody wants gold this week.','A double eagle. Sound as the Treasury, they say.']) : anyOf(['A twenty-dollar gold piece. Mind you don’t lose it.','Gold, at par. As good as the Treasury.','There. Heavier than it looks, eh?']), 3, 'bird', 'fin:leo'); }
       else return; }
     timeHud(); bankDraw();
   }
@@ -406,10 +353,10 @@
   function timeJob(){ const F=W.finch; if(!F) return null; const S=fold(), win=[F.x, F.y+64, F.z], wr=[FIN.wx+10, F.y+66, FIN.wz-9];
     if(Y89()) return !S.w89 && F.called ? {key:'w89', text:'Finch Land & Title, on the boards · somebody there knows your names', pin:win} : null;
     if(NOW()){ if(S.match && !S.heir) return F.called ? {key:'heir', text:'Somebody at the Finch & Wren window knows your names', pin:win} : null;
-      if(!S.match && F.shutSeen) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:[PORT.x, (W.portal?W.portal.y:16)+20, PORT.z]};
+      if(!S.match && F.shutSeen) return {key:'shut', text:S.open ? 'Nobody here speaks bird · back in 1927, Mr. Finch needs a hand' : 'A clerk who spoke bird? Look him up, back in 1927', pin:ROAD.ray ? wayPin() : null};
       return null; }
     if(!S.open) return F.called ? {key:'call', text:'The man at the Penny Savings window speaks bird · land by him', pin:win} : null;
-    if(Y29()) return F.news ? null : {key:'crash', text:'Land on the boards at half price, they say · Mr. Finch’s window', pin:win};
+    if(Y29()) return F.news ? null : {key:'crash', text:'What’s everybody shouting about? · ask Mr. Finch, at his window', pin:win};
     if(F.carry==='note') return {key:'note', text:'Carry Mr. Finch’s note to Miss Wren · the taffy cart, up the boards', pin:wr};
     if(F.carry==='reply') return {key:'reply', text:'Bring Miss Wren’s answer back to Mr. Finch', pin:win};
     if(S.note && !S.match) return {key:'wren', text:'Miss Wren has an answer for Mr. Finch · the taffy cart', pin:wr};
@@ -421,7 +368,7 @@
       fig.mouth.scale.y=sp ? 1+1.5*Math.abs(Math.sin(t*13)) : 1; fig.body.position.y=Math.sin(t*1.4+p.x)*0.2;
       const a0=fig.arms[0], a1=fig.arms[1], g=sp ? Math.sin(t*6)*0.25 : 0;
       if(q.pose==='desk'){ a0.rotation.x=-0.95+g*0.4; a1.rotation.x=sp?-1.2+g:-0.95; }
-      else if(q.pose==='flag'){ a1.rotation.x=-2.75+Math.sin(t*2)*0.08; a0.rotation.x=sp?-1.1+g:0; }
+      else if(q.pose==='flag'){ a1.rotation.x=-1.6+Math.sin(t*2)*0.05; a1.rotation.z=0.3;   /* (the elbow bent, the hand up beside the head: an arm held straight up tore the coat at the armpit) */ a0.rotation.x=sp?-1.1+g:0; }
       else { a0.rotation.x=sp?-1.2+g:0; a1.rotation.x=(q.id==='wren' && F.wrenReads)?-1.35:0; } } }
   function timeTick(dt){
     const F=W.finch; if(!F) return; const B=me(), r=B.r, t=W.t, S=fold(), now=TODAY(), y89=Y89(), old=!NOW();
@@ -478,7 +425,7 @@
     if(!C.length) L.push('On this very spot, in 1927... nothing happened.','Not one thing worth a plaque. I checked.');
     for(const c of C){ L.push(confLead(c.conf)+' '+c.text+'.'); if(c.both) L.push('A gull, some say. A crow, say others. The record has both.'); }
     if(S.held.length) L.push('And a good piece of these boards belongs to a bird trust. Don’t ask.');
-    if(S.soldN) L.push('In ’89, at the height of the boom, two birds sold Boardwalk land to the casinos. For millions. Look it up.');
+    if(S.soldN) L.push('In ’89, at the height of the boom, two birds sold Boardwalk land to the casinos. Right at the top. Look it up.');
     if(C.length) L.push('That’s the tour. Tips are welcome. Mind the gulls.');
     const line=L[F.gi%L.length]; F.gi++; F.gT=clamp(2.6+line.length*0.05, 4, 7.2); F.speaking='guide'; sayAt(F.at.guide, line, F.gT-0.8, 'ppl', 'fin:guide'); setTimeout(()=>{ if(W.finch===F && F.speaking==='guide') F.speaking=null; }, (F.gT-0.8)*1000); }
   // what a tourist may say today, out of the same claims
@@ -487,7 +434,8 @@
 
   // ---------- on the screen: the account's chip, the journal's page of history, and what changed since the last visit ----------
   function timeHud(){ if(!W.hud) return; const S=fold(), now=NOW();
-    const el=W.hud.querySelector('.nestegg'); if(el){ const s=Y89() ? (S.held.length ? 'Land: '+S.held.length+' lot'+(S.held.length===1?'':'s')+' · offers '+cash(S.held.reduce((a,l)=>a+LOT_BOOM(l),0)) : S.soldN ? 'Land sold: '+cash(S.sold89) : '') : now ? (S.match ? 'Trust '+cash(S.cash+S.land) : S.open ? 'Unclaimed '+cash(S.cash) : '') : (S.open ? 'In the bank '+money(Y29() ? book29(S) : S.bal27)+(S.lots.length?' · '+S.lots.length+' lot'+(S.lots.length===1?'':'s'):'') : '');
+    const el=W.hud.querySelector('.nestegg'); if(el){ const sum=mkSum(S), paper=sum ? 'You hold '+sum : '', bk=now && !S.match ? S.cash : 0;
+      const s=Y89() ? paper : now ? (S.match ? 'Your trust '+cash(S.cash)+(S.land ? ' + land '+cash(S.land) : '') : bk ? 'Your old bank book: '+cash(bk)+' · nobody left to open it' : paper) : (S.open ? 'In the bank '+money(Y29() ? book29(S) : S.bal27)+(sum ? ' · '+sum : '') : paper);
       el.textContent=s; el.classList.toggle('on', !!s); }
     const J=W.hud.querySelector('.journal .hist'); if(J){ const C=S.claims; let h='';
       J.querySelector('b').textContent=now ? 'What history says' : Y29() ? 'Your marks on 1927, two years on' : 'Your marks on 1927';

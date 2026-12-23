@@ -80,6 +80,8 @@ file and read its first lines before you edit it, because the code moves faster 
   a pony cart in October 1929 (STR-074, STR-075, STR-076), the double-decked coach (TRN-022), the grey lamps of 1989 (STR-026), the crane
   (ARC-020), and today's dunes, fences and mats (STR-082, STR-083, MAP-066).
 - December 2026, the rolling chairs by year (`d6_chairs.js`): STR-020, STR-035, TRN-021, TRN-026, TRN-028, TRN-029, TRN-047, TRN-069, BRD-050.
+- December 2026, steps from the boards to the beach and the bins by the rail (`d7_stairs.js`): STR-023, STR-027, STR-042. Tony's schemes use BRD-041, CLO-067,
+  CEN-031 and FUN-063 (the roll of quarters given on the casino buses).
 - December 2026, the winter of early 2027: the present-day town in snow. Its news keeps the pieces that hold in any season (TOP-024, TOP-025,
   TOP-026, TOP-070, TOP-072, STR-050, TRN-067); the summer's own are out of the game but stay in the database. Records for a winter by the sea
   (coats, what stays open, how the boards are ploughed) have not been looked for yet.

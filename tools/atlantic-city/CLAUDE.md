@@ -12,12 +12,18 @@ sounds to judge, not code.
 ## The game
 
 - Live: https://barnickelus.github.io/Sperm-Racer/atlantic-city.html
-- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, late October
+- Two birds, Tony (a gull) and Vinny (a crow), over Atlantic City in summer 1927, 29 October to 14 November
   1929, summer 1989 and the winter of early 2027. The two are from 1989 and the page opens there
   (the steward's decision, 2026-12-22; `g_road.js` holds the story's order). A lady who feeds the
   birds tells them of a tunnel; it goes one way, to the winter of 2027, where the town has come
   down in the world; a homeless man who talks about doors shows them a dumpster; that opens on
-  1927, where people are happy; when they know a few of them the other pipes open.
+  1927, where people are happy; when they know a few of them a trunk on a hotel roof takes them to 1929;
+  and a great organ pipe lying by the hall takes them home. **Every way goes one way only and starts in a
+  place of its own** (the steward, 2026-12-23); nobody tells them the last one (`g9c_ways.js`).
+- **Prices are those of their day** (the steward, 2026-12-23: "make sure pricing is correct on a timeline basis"). Shares are the
+  real closes (`g_averages.js`); land comes from the research (`LANDPX` in `g9f_market.js`; `HISTORY.md`, "Prices"). A new price needs a record, or
+  is called a guess in `HISTORY.md`. Say what a sum of money is in plain words, with the year that takes it.
+- **The winter of 2027 is worn, not ruined** (`d8_worn.js`): most things tired, a few ruined, some fine. Its people are never the joke.
 - Jersey shore talk, sarcastic, forever sizing people up. Tony is out to impress and prove himself;
   Vinny is the harder on himself. In a new year nobody tells them where they are: they work it out,
   and the screen does not name a year they have not found. Most of what they say follows from
@@ -28,6 +34,9 @@ sounds to judge, not code.
   years in a browser, about two minutes). The checks read the code; they do not see the picture.
   After moving people, benches, kiosks or buildings: `node tools/atlantic-city/overlap-test.mjs` (about a
   minute; nobody may stand in or walk through anything).
+  After anything that changes the figure, how people sit or lie, towels, seats or the shape of the sand:
+  `node tools/atlantic-city/rest-test.mjs` (about a minute; it asks the graphics card where every point of
+  every resting person is; nobody may go through what is under them or through each other).
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
 
@@ -59,6 +68,34 @@ sounds to judge, not code.
   checks or keep the game's notes in them (his decision, 2026-12-21).
 - Do not change the repository's `index.html` (the racing game, which the build borrows from).
   If a tool changes `mcp/package-lock.json`, put it back.
+
+## How people are drawn (the steward's rules, 2026-12-22 and 23)
+
+He sent drawings and paintings of the game's own people, and marked up its pictures. What they teach:
+- **The line tells the light.** Thin and warm where the sun falls, heavy and nearly black on the side turned from it and
+  underneath ("weighting linework to indicate shadow or lightening linework to indicate lighted side can help a lot").
+- **Do not close a shape unless it is an overlap.** A dark ring round a finger's root, a knee or an elbow cuts it off the body
+  ("the look of a severed or detachable finger"). A crease is a stroke that begins and dies out. A line runs whole only where one
+  form passes before another: chin over neck, crown over brim, collar over coat.
+- **Two tones to a thing, one clean edge between them,** where the form turns from the sun; a thin warm edge on the sun's side when
+  the light is behind. No soft modelling round every limb near to.
+- **One body, not parts.** The skin or the cloth runs on through a joint; nothing is a jointed tube, and no pattern may ring a limb.
+- **Hands are not sausages:** a palm with weight, fingers of different lengths that taper and lie together.
+- Hems and folds are long curves; hair is a mass with a few locks and a flat plane of light.
+- **Draw them from the centre first.** ("Make sure you initially draw them from a centered perspective, not too high up, leading to a
+  large of shoulders and torso or too low and too large of a bottom half.") Shape and judge a figure with the lens level with the middle
+  of the body, well back, through a long lens (some 110 units off, 24 degrees), from the front, the three-quarter, the side and the back;
+  only then look at it from a bird's height. The game's own view on the ground follows this too (`camTick` in `f_birds.js`).
+- **When the sun is low, the two tones draw apart** (his film stills of 2026-12-23). The shade goes deep and warm, the light turns orange,
+  hair becomes one dark mass, and whoever stands against the sun has a crisp, thin edge of it down that side. At noon the tones are close
+  together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
+- **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
+  the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
+- His pictures are a manner to learn from. Do not copy one.
+
+Where it is done: `e3_figure.js` (the body and the clothes on it), `e3_body.js` (how it is joined and bent), `e_people.js` (`PPL_VTX`
+poses, `PPL_CONTOUR` the line, `pplFlat` the light, `pplLap` a skirt when she sits), `e2_paint.js` (what is painted on: faces, hair,
+lapels, the telephone). Near people (under about 200 units) get the fine figure; far ones are kept simple on purpose.
 
 ## Branches and going live
 
