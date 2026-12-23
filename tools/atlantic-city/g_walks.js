@@ -32,7 +32,7 @@
   function walkNext(q){ const K=q.wk, s=K.steps[++K.i]; K.lock=!!(s && s.lock); if(!s){ walkDone(q); return; } s.do(q, s); }
   function walkDone(q){ const i=WK.on.indexOf(q); if(i>=0) WK.on.splice(i,1); q.wk=null; q.wkT=W.t; }
   // (the clock was moved, or the year is left: whoever is out on something is back where they belong, at once)
-  function walkDrop(q){ const h=q.wk.home; Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:h.L,do:h.do}); if(q.pose!==h.pose) q.pose=h.pose; q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; if(q.wk.hid){ q.away=false; } townShade(q, h.pose!==2); roomPut(q); mindPut(q); walkDone(q); }
+  function walkDrop(q){ if(q.wk.over) q.wk.over(); const h=q.wk.home; Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:h.L,do:h.do}); if(q.pose!==h.pose) q.pose=h.pose; q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; if(q.wk.hid){ q.away=false; } townShade(q, h.pose!==2); roomPut(q); mindPut(q); walkDone(q); }
   // something else wants them (a bird, a shower): they stand where they are, and what they were at is taken up again afterwards.
   // Not in a doorway, nor halfway up from a bench.
   function walkHold(q){ const K=q.wk; if(K.lock || K.hid) return false; if(K.sat || K.held && !(q.act && q.act.wk)){ K.held=true; return true; } const p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); q.act=null; K.held=true; K.go=false; K.left=Math.max(1.5,K.end-W.t); return true; }
@@ -42,14 +42,14 @@
       if(W.t>=k.end) walkNext(q); }
     for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
-    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length<WALK_MAX()) walkLook(); }
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
   const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<q.act.t1+0.3) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
   function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
     for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
       if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
-        if(z<104 && open && walkShop(q,x,z,Math.sign(dx),wet)) return; if(z>196 && !wet && (Math.random()<0.5 ? walkRail(q,x,z,Math.sign(dx)) || walkBench(q,x,z,Math.sign(dx)) : walkBench(q,x,z,Math.sign(dx)) || walkRail(q,x,z,Math.sign(dx)))) return; }
+        if(z<104 && open && walkShop(q,x,z,Math.sign(dx),wet)) return; if(z>150 && !wet && h>7 && h<18.4 && Math.random()<(OFFS()?0.2:0.45) && walkSand(q,x,z,Math.sign(dx))) return; if(z>196 && !wet && (Math.random()<0.5 ? walkRail(q,x,z,Math.sign(dx)) || walkBench(q,x,z,Math.sign(dx)) : walkBench(q,x,z,Math.sign(dx)) || walkRail(q,x,z,Math.sign(dx)))) return; }
       else if(q.where==='beach' && q.pose===7 && !kid && !wet && !OFFS() && h>8.5 && h<17.6 && WX.ft<4.6 && Math.hypot(q.x-cx,q.z-cz)<700 && WK.on.filter(p=>p.wk && p.wk.what==='water').length<4 && walkWater(q)) return; } }
   // the steps, as they are strung together
   const wkTo=(x,z,stop,o)=>Object.assign({do:walkLeg, x, z, stop}, o||{}), wkDo=(n,ax,az,t,o)=>Object.assign({do:walkDwell, re:(q,s)=>walkDwell(q,Object.assign({},s,{t:q.wk.left||s.t})), n, ax, az, t}, o||{});
@@ -72,7 +72,7 @@
     steps.push(wkHome()); walkStart(q, steps, inn ? 'shop' : 'window'); q.wk.dir=walkDir(q,dir); return true; }
   const walkDir=(q,dir)=>Math.sign(Math.sin(q.wk.home.hd))*dir;   // (were they on the way out along their beat, or on the way back?)
   // to the rail, for a look at the sea
-  function walkRail(q, x, z, dir){ const Z=MAP.BW_Z1-12.8; for(let k=0;k<5;k++){ const rx=x+dir*(30+90*Math.random()); if(onPier(rx,MAP.BW_Z1+5) || onPier(rx+20,MAP.BW_Z1+5) || onPier(rx-20,MAP.BW_Z1+5) || !roomFor(rx,Z-2,4.2) || !walkFree(x,z,rx,Z-6)) continue;
+  function walkRail(q, x, z, dir){ const Z=MAP.BW_Z1-12.8; for(let k=0;k<5;k++){ const rx=x+dir*(30+90*Math.random()); if(nearStair(rx,STAIR_W+9)!=null || onPier(rx,MAP.BW_Z1+5) || onPier(rx+20,MAP.BW_Z1+5) || onPier(rx-20,MAP.BW_Z1+5) || !roomFor(rx,Z-2,4.2) || !walkFree(x,z,rx,Z-6)) continue;
       if(attention.around(rx,Z).some(p=>p!==q && !p.away && !(p.L>0.5) && Math.abs(p.x-rx)<13 && Math.abs(p.z-Z)<16) || WK.on.some(p=>p!==q && p.wk && p.wk.rx!=null && Math.abs(p.wk.rx-rx)<14)) continue;
       const n=Math.random()<0.8 ? 2 : (NOW() ? 0 : 5); walkStart(q, [wkTo(rx,Z,true), wkDo(n,rx,Z+30,11+20*Math.random()), wkHome()], 'rail'); q.wk.rx=rx; q.wk.dir=walkDir(q,dir); return true; } return false; }
   // to a bench: round in front of it, turn, sit; and when they have sat long enough, up and on
@@ -85,6 +85,30 @@
         {lock:true,do(q){ const K=q.wk; K.sat=false; walkSet(q,22,W.t,0,...front(),-1); K.end=W.t+1.25; }},
         {do(q){ q.do=q.wk.home.do; walkStand(q,S.x,fz,S.hd,MAP.DECK_Y,0); townShade(q,true); walkSet(q,24,W.t,0,...front(),-1); q.wk.end=W.t+0.35; free(); }}, wkHome());
       S.q=q; walkStart(q, way, 'bench'); q.wk.dir=walkDir(q,dir); return true; } return false; }
+  // down the steps to the sand, for a look at the sea from nearer, and up again (the steps: d7_stairs.js). Down on the right, up on the right
+  const wkSteps=(s,down,o)=>{ const x=s+(down?-1:1)*8.5, top=MAP.BW_Z1-3, foot=MAP.BW_Z1+STAIR_N*STAIR_D+3; return down ? [wkTo(x,top-12,false,o), wkTo(x,top,false,{lock:true}), wkTo(x,foot,false,{lock:true})] : [wkTo(x,foot,false,o), wkTo(x,top,false,{lock:true}), wkTo(x,top-12,false,{lock:true})]; };
+  function walkSand(q, x, z, dir){ const top=MAP.BW_Z1-15, foot=MAP.BW_Z1+STAIR_N*STAIR_D+3; for(const s of W.stairs||[]){ if((s-x)*dir<30 || (s-x)*dir>330 || !walkFree(x,z,s-8.5,top)) continue; if(WK.on.filter(p=>p.wk && p.wk.stair===s).length>2) return false;
+      for(let k=0;k<8;k++){ const tx=s+(Math.random()-0.5)*220, tz=MAP.BW_Z1+90+150*Math.random(); if(onPier(tx,tz) || !walkFree(s-8.5,foot,tx,tz) || !walkClear(q,s-8.5,foot,tx,tz) || !walkFree(tx,tz,s+8.5,foot) || !walkClear(q,tx,tz,s+8.5,foot)) continue;
+        walkStart(q, [...wkSteps(s,true), wkTo(tx,tz,true), wkDo(0,tx+60*(Math.random()-0.5),tz+90,10+14*Math.random()), ...wkSteps(s,false), wkHome()], 'sand'); q.wk.stair=s; q.wk.dir=walkDir(q,dir); return true; } return false; } return false; }
+  // home from the beach when the day is over: up from the towel, to the steps, up them, over the boards and in at a door; and in
+  // the morning the same way back. (Those far from any steps, or not near enough to be seen, go as they always did: g_town.js)
+  const walkHomers=()=>{ let n=0; for(const p of WK.on) if(p.wk && p.wk.what.startsWith('beach')) n++; return n; };
+  function walkBeach(q, out){ const sat=q.pose0===7 || q.pose===7; if(!q.gA || q.wk || q.L>0.5 || q.deck || !(sat || q.pose===0) || q.say || q.phone || q.act && q.act.id && W.t<q.act.t1+0.3 && !q.act.town || walkHomers()>=(W.quality<0.8 ? 8 : 14)) return false; const e=camera.matrixWorld.elements; if(Math.hypot(q.x-e[12],q.z-e[14])>760) return false;
+    const s=nearStair(q.x,420); if(s==null || !(W.stairs||[]).includes(s)) return false; const sc=q.sc||1, F=sat ? 8.2*sc : 0; if(q.off[0] || q.off[1]){ const a=Math.sin(q.hd), b=Math.cos(q.hd); q.x+=a*q.off[0]+b*q.off[1]; q.z+=b*q.off[0]-a*q.off[1]; q.off=[0,0]; pplOffPut(q); roomPut(q); }   // (their own place, not one beside somebody else's: on the sand nobody walks in step)
+    const h={x:q.x,z:q.z,hd:q.hd,y:q.y,do:q.do||0}, fx=q.x+Math.sin(q.hd)*F, fz=q.z+Math.cos(q.hd)*F, sx=s+(out?8.5:-8.5)+5*(mh(q,47)-0.5), foot=MAP.BW_Z1+STAIR_N*STAIR_D+3, top=MAP.BW_Z1-15, ax=q.x+Math.sin(q.hd)*60, az=q.z+Math.cos(q.hd)*60;
+    let d=null, bd=1e9; for(const D of W.doors||[]){ if(D.shut || D.busy && !(q.grp && D.co===q.grp)) continue; const u=Math.abs(D.x-s)+30*Math.random()-(q.grp && D.co===q.grp ? 400 : 0);   // (the same door as the rest of their company)
+      if(u<bd && u<330 && walkFree(sx,top,D.x,12)){ bd=u; d=D; } } if(!d) return false;
+    // (straight from the towel to the steps, or round by a point to one side)
+    let via=null; const ok=(a,b,c,e)=>walkFree(a,b,c,e) && walkClear(q,a,b,c,e); if(ok(fx,fz,sx,foot)) via=[]; else for(let k=0;k<16 && !via;k++){ const vx=lerp(fx,sx,0.2+0.6*Math.random())+(Math.random()-0.5)*160, vz=lerp(foot,fz,0.15+0.7*Math.random()); if(!onPier(vx,vz) && ok(fx,fz,vx,vz) && ok(vx,vz,sx,foot)) via=[wkTo(vx,vz,false)]; } if(!via) return false;
+    d.busy=true; d.co=q.grp||null; if(q.grp) sceneHeld(q); const sp0=q.sp, sp=13+6*Math.random(), rest={id:0,t0:0,t1:0,dl:0,ax:0,az:0,sp:0,free:0};
+    const over=q=>{ d.busy=false; d.co=null; q.sp=sp0; Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:0,do:h.do}); q.pose=sat?7:0; roomPut(q); q.act=Object.assign({},rest,{t0:W.t,t1:W.t}); mindPut(q); walkDone(q); };
+    if(out) walkStart(q, [{lock:sat,do(q){ if(!(q.sp>8)) q.sp=sp; if(!sat){ walkNext(q); return; } walkSet(q,22,W.t,0,ax,az,-1); q.wk.end=W.t+1.25; }}, {do(q){ q.do=0; walkStand(q,fx,fz,h.hd,sandY(fx,fz),0); walkSet(q,24,W.t,0,ax,az,-1); q.wk.end=W.t+0.4; }},
+        ...via, ...wkSteps(s,false), wkTo(d.x,12,false,{do(q,s){ q.wk.door=d; walkLeg(q,s); }}), wkTo(d.x,-20,false,{lock:true,do(q,s){ q.wk.at=true; d.want=1; walkLeg(q,s); }}),
+        {lock:true,do(q){ q.wk.at=false; over(q); q.away=true; q.pl=2; q.pose0=sat?7:0; townShade(q,false); }}], 'beach-home');
+    else { q.away=false; q.pl=0; walkStart(q, [{lock:true,do(q){ if(!(q.sp>8)) q.sp=sp; q.wk.hid=true; q.away=true; q.wk.door=d; q.do=0; walkStand(q,d.x,-20,0,MAP.DECK_Y,0); q.wk.at=true; d.want=1; walkDwell(q,{n:0,ax:d.x,az:10,t:0.45}); }},
+        wkTo(d.x,12,false,{lock:true,do(q,s){ q.wk.hid=false; q.away=false; townShade(q,true); walkLeg(q,s); }}), {do(q){ q.wk.at=false; q.wk.door=null; walkNext(q); }}, ...wkSteps(s,true), ...via.reverse(), wkTo(fx,fz,true), wkDo(0,ax,az,0.7),
+        {lock:true,do(q){ if(!sat){ walkNext(q); return; } walkStand(q,h.x,h.z,h.hd,h.y,7); q.do=h.do; roomPut(q); walkSet(q,23,W.t,0,ax,az,-1); q.wk.end=W.t+1.25; }}, {lock:true,do(q){ over(q); }}], 'beach-come'); }
+    q.wk.over=()=>{ d.busy=false; d.co=null; q.sp=sp0; }; return true; }
   // from the towel to the water's edge, a while in it, and back to the towel
   function walkWater(q){ const h={x:q.x,z:q.z,hd:q.hd,y:q.y,do:q.do||0}, s=q.sc||1, fx=q.x+Math.sin(q.hd)*8.2*s, fz=q.z+Math.cos(q.hd)*8.2*s, sz=shoreZ(q.x); if(sz-q.z>460 || Math.cos(q.hd)<0.5) return false;
     for(let k=0;k<5;k++){ const wx=q.x+(Math.random()-0.5)*160, wz=shoreZ(wx)+34+50*Math.random(); if(onPier(wx,wz) || !walkFree(fx,fz,wx,wz) || !walkClear(q,fx,fz,wx,wz)) continue; const ax=q.x+Math.sin(q.hd)*60, az=q.z+Math.cos(q.hd)*60, sp0=q.sp; if(!(q.sp>8)) q.sp=13+5*Math.random();
@@ -119,6 +143,7 @@
   // (called as the crowd is placed, when it is known who is with whom. Their own draw: nobody else moves)
   function walksCast(){ const keep=rnd, S=W.stats.doing={}, A=MAP, Y=A.DECK_Y, Q=Math.min(1,W.quality); rnd=bwRnd(0x3A11+(+W.era||2027)); const add=(r,k)=>{ r.do=k; S[k]=(S[k]||0)+1; };
     try{ const kid=r=>r.kind==='kid'||r.kind==='nkid', cold=OFFS();
+      for(const r of PPL.rec) if(r.where==='rail' && r.z>A.BW_Z1-30){ const s=nearStair(r.x,STAIR_W+9); if(s!=null) r.x=s+(r.x<s?-1:1)*(STAIR_W+24+14*mh(r,46)); }   // (nobody leans on the air where the steps go down)
       for(const r of PPL.rec){ if(r.say || r.L>0.5 || r.do) continue; const v=rnd(), w=rnd();
         if(r.where==='rail' && r.pose===0 && !r.phone && !(r.grp && r.grp.m) && !kid(r)){ if(v<0.52){ r.z=A.BW_Z1-12.8; r.hd=(w-0.5)*0.16; add(r,2); } else if(v<0.6 && !cold) add(r,5); else if(v<0.66 && !TODAY()) add(r,6); else if(v<(Y29()?0.86:0.74) && !TODAY()){ add(r,7); r.hd=Math.PI*(0.8+0.4*w); } }
         else if(r.where==='rail' && r.pose===0 && !r.phone && kid(r) && !cold && v<0.4) add(r,5);

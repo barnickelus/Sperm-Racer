@@ -50,8 +50,8 @@
       if(r.pl===3){ if(now>=r.plT){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act && r.act.town) r.act.free=0; } continue; }
       const rough=WX.ft>(r.pose===4 || r.pose0===4 ? 4.6+1.3*u : r.where==='surf' ? 6.6+2*u : 99);   // (a heavy surf: the swimmers come out of it first, and then the waders)
       const out=night || rough || (wet && (snap || T.wetT>(storm ? 0.5+4*u : 1+9*u))) || (!wet && T.dryT<(snap ? 0 : 10+26*u)) || (storm && !wet && T.dryT<40);
-      if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
-      else if(r.pl===2 && !out){ townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
+      if(r.pl===0 && out){ if(r.act && now<r.act.t1+1 && !snap) continue; if(!snap && !wet && !storm && walkBeach(r,true)){ if(Math.random()<0.4) townWord(r, scKid(r) ? TOWN_L.duskKid : TOWN_L.dusk, 300); continue; } townLeave(r, wet || storm, snap); if(snap){ r.pl=2; r.away=true; townShade(r, false); } }
+      else if(r.pl===2 && !out){ if(!snap && walkBeach(r,false)) continue; townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
   const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};

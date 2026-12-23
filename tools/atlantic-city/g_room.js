@@ -7,7 +7,7 @@
   // (mindPath). Checked by overlap-test.mjs, which looks at the town from above and knows nothing of this file.
   const ROOM={ C:4, g:null, nx:0, nz:0, X0:0, Z0:0, ms:0, stat:null };
   // left out: people, birds, what moves along (cars, horses, the rolling chairs), ink lines, and what can be picked up
-  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|rowboat|kerb|beachmat|shopdoor|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
+  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|kerb|beachmat|shopdoor|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
   const roomMark=(i,j)=>{ if(i<0||j<0||i>=ROOM.nx||j>=ROOM.nz) return; const q=j*ROOM.nx+i; ROOM.g[q>>3]|=1<<(q&7); };
   function roomAt(x,z){ const R=ROOM; if(!R.g) return false; const i=Math.floor((x-R.X0)/R.C), j=Math.floor((z-R.Z0)/R.C); if(i<0||j<0||i>=R.nx||j>=R.nz) return false; const q=j*R.nx+i; return (R.g[q>>3]>>(q&7)&1)===1; }
   // is there room for somebody of this radius here?
@@ -79,7 +79,7 @@
         const back=rnd()<0.5; set(U, ax&&back?x+L:x, !ax&&back?z+L:z, ax ? (back?-Math.PI/2:Math.PI/2) : (back?Math.PI:0), L); done=true; S.moved++; }
       if(done || U.chair){ if(!done) S.left++; continue; }
       for(let k=0;k<160 && !done;k++){ const x=pier ? pier.x+R1(-pier.w/2+14,pier.w/2-14) : r.x+R1(-60,60)*(1+k/20), z=pier ? R1(A.BW_Z1+14,pier.z1-20) : r.z+(B?R1(-60,60):R1(-14,14)), hd=pier||B ? R1(-0.6,0.6) : r.z<0 ? Math.PI*R1(-1,1) : r.hd; if(pier && Math.floor(x/2600)!==Math.floor(r.x/2600) || roomY(x,z)!==roomY(r.x,r.z)) continue;
-        if(U.m.every(q=>roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
+        if(U.m.every(q=>roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], k<120 ? 9 : 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
       if(!done) S.left++; }
     // those who stand: a step or two to where there is room
     for(const r of PPL.rec){ if(r.L>0.5 || !r.gA || moved.has(r) || r.pose===2 || r.pose===4 || r.pose===6 || r.where==='stand' || r.where==='chair' || r.where==='ride') continue; const R=r.pose===7 ? 4 : 5; if(roomFor(r.x,r.z,R)) continue; const y=roomY(r.x,r.z); let best=null;

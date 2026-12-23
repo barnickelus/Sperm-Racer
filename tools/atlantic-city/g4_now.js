@@ -148,8 +148,7 @@
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
       F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72}); neoTop(F,NEO_M,1,{belly:.08,ln:12});
       nfLimbs(F,false,{leg:12.6,loose:.5,sock:7,shoe:7,arm:27.6});
-      F.sph(1,0,26.3,-4.55,0,12,{sx:2.85,sy:3.6,sz:1.45,opt:6,w:8,h:5});                                    // a backpack, for some, and its straps
-      for(const s of [-1,1]) F.sph(.42,s*2.75,32.35,.1,0,12,{sz:3.4,sy:.62,opt:6,w:6,h:4}); }
+      nfPack(F); }                                                                                          // a backpack, for some, and its straps
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1989, off the bus)
       const hood=kind==='nhood';
       F.lathe(NEO_SEAT_M,0,2,{sx:1,sz:.72});
