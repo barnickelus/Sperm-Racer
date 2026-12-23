@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='d1395b8e';window.ACW_CAST='162dc4d7';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='98d519ae';window.ACW_CAST='162dc4d7';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; d1395b8e</small>
+    <small class="ed">Version of 23 December 2026 &middot; 98d519ae</small>
   </div>
 </div>
 <script>
@@ -129465,6 +129465,31 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float st=bwN(vec2(u*0.5, v*0.018)); c*=1.0-0.08*k*smoothstep(0.58,0.86,st);
       c*=1.0-0.14*k*(1.0-smoothstep(0.0,12.0,v))*step(0.0,v); } }`;
 
+  // a flat roof, which is where a bird spends half its life: a pale coping round it, and inside that the roofing, each house its own
+  // (tar, gravel, silver paint, old green felt), with the rain's stains and a shade along the coping at any distance. Close to, the
+  // felt lies in strips with tar along the laps, there is a mended patch or two, and grit. (Until 24 December 2026 every flat roof in
+  // town was one blank cream sheet, and birds on it looked cut out and laid on paper: the steward's pictures of the 23rd.)
+  // vRf: where on the roof (x, z from its middle), and half its size; vRh: this roof's own number
+  // (the roofing itself. a: where on the roof, along it and across; h: the roof's own number; e: how far in from the edge. Leaves q; needs fw)
+  const ROOF_FIELD=(a,h,e)=>`
+      vec3 q=${h}<0.24 ? ${bwG3(0x9c94a0)} : ${h}<0.46 ? ${bwG3(0xb9ac98)} : ${h}<0.62 ? ${bwG3(0xc4c4c8)} : ${h}<0.76 ? ${bwG3(0x93a294)} : ${h}<0.88 ? ${bwG3(0xa89084)} : ${bwG3(0x7c7484)};
+      float n=bwN(vSW.xz*0.023+${h}*19.0), n2=bwN(vSW.xz*0.071+${h}*7.0);
+      q*=0.93+0.14*n; q*=1.0-0.13*smoothstep(0.6,0.66,n)*smoothstep(0.25,0.4,n2);   // (where the rain stands and dries)
+      float nk=acwNear(190.0,560.0)*(1.0-smoothstep(0.5,1.4,fw));
+      if(nk>0.01){ vec2 a=${a}; float wb=(bwN(vSW.xz*0.11)-0.5)*0.9, s=a.y/22.0+${h}*3.0, id=floor(s), len=74.0+20.0*bwH(vec2(id,${h})), t=a.x/len+bwH(vec2(id,3.0+${h}))*5.0;
+        float lap=max(bwLine((fract(s)-0.5)*22.0+wb,0.55), bwLine((fract(t)-0.5)*len+wb,0.5)*step(0.08,abs(fract(s)-0.0)));
+        q*=mix(1.0, 0.95+0.09*bwH(vec2(id,floor(t))), nk); q=mix(q, q*0.66, lap*0.8*nk);
+        // (a mended patch: a square of new felt, tarred round its edge)
+        vec2 pc=floor(vSW.xz/86.0), pf=(fract(vSW.xz/86.0)-0.5)*86.0-(vec2(bwH(pc+1.7),bwH(pc+5.1))-0.5)*44.0; float ph=bwH(pc+${h}*31.0);
+        if(ph>0.62){ vec2 ps=vec2(8.0+9.0*fract(ph*17.0), 7.0+7.0*fract(ph*41.0)), d2=abs(pf+wb)-ps; float pd=max(d2.x,d2.y)+0.8*wb; q=mix(q, q*0.8, (1.0-smoothstep(-0.4,0.4,pd))*nk*step(3.0,${e})); q=mix(q, q*0.55, bwLine(pd,0.7)*nk*0.8*step(3.0,${e})); }
+        vec2 gp=mod(vSW.xz,vec2(211.0,197.0)); q*=1.0+nk*(1.0-smoothstep(0.08,0.26,fw))*(0.12*bwN(gp*1.7)-0.06+0.1*step(0.985,bwH(floor(gp*0.8)+9.0))); }`;
+  const ROOFTOP={ vdecl:'varying vec4 vRf; varying float vRh;\n', fdecl:'varying vec4 vRf; varying float vRh;\n',
+    vtx:'#ifdef USE_INSTANCING\n { vec2 rs=vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz)); vRf=vec4(position.xz*rs, rs*0.5); vRh=fract(sin(dot(floor(instanceMatrix[3].xz),vec2(12.9898,78.233)))*43758.5453); }\n #else\n vRf=vec4(0.0); vRh=0.0;\n #endif\n',
+    frag:`if(normalize(vSN).y>0.9 && vRf.z>1.0){ vec2 e=vRf.zw-abs(vRf.xy); float ed=min(e.x,e.y), fw=max(fwidth(vRf.x),fwidth(vRf.y)), rim=6.5, on=smoothstep(rim-0.3-fw,rim+0.3+fw,ed);
+      `+ROOF_FIELD('(vRf.z>=vRf.w ? vRf.xy : vRf.yx)','vRh','ed-rim')+`
+      q*=1.0-0.3*(1.0-smoothstep(0.0,11.0,ed-rim));   // (the coping's own shade)
+      diffuseColor.rgb=mix(diffuseColor.rgb, q, on); diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine(ed-rim,0.5)*0.55*bwRange(vSW.x+vSW.z)*(1.0-smoothstep(0.8,2.4,fw))); }` };
+
   // a window close to: the sashes' meeting rail and the bar down the middle, painted; a curtain drawn back in about half of
   // them, a blind half down in some; the sky's gleam on the upper glass by day
   const NEAR_WINDOW=`{ float nkw=acwNear(140.0,420.0)*step(st,2.5)*inW;
@@ -129987,6 +130012,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
         `+NEAR_SHOP+`
       }
+      if(N.y>0.9 && vWin<8.5){ float fw=max(fwidth(vSW.x),fwidth(vSW.z)), rh=fract(sin(floor(vSW.y+0.5)*12.9898)*43758.5453);   // (its roof, where it has no slab of its own: g_near.js)
+        `+ROOF_FIELD('vSW.xz','rh','9.0')+` c=mix(q, c, 0.3); }
       `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
@@ -130207,7 +130234,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     lighthouseYard(); graniteChurch();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, winNow(), {attr:{aWin:v=>v.win}, inkW:1.1}));
-    batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
+    batch(bwGeo('box'), flats, Object.assign({key:'flatroof'}, ROOFTOP)); batch(bwGeo('gable'), gables, {key:'roof'});
     // (the slabs, the slopes, and what stands on the roofs are what a bird stands on)
     batch(bwGeo('cyl'), tanks, {key:'tank', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract(vSW.y/9.0+0.5)-0.5)*9.0,0.5)*0.5); }`});
     const tanktops=tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a}));
@@ -132121,7 +132148,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       //  Who gives way to a bird walks: g_aside.js. Only where the line runs at body height; whoever is right beside the bird stays whole)
       { vec3 ab=uBird.xyz+vec3(0.0,6.0,0.0)-cameraPosition; float L2=max(dot(ab,ab),1.0), sat=pose>5.5 || pose>1.5 && pose<2.5 ? 1.0 : 0.0; vec3 q=vec3(pos.x, aPose.w+22.0, pos.y);
         float t=clamp(dot(q-cameraPosition,ab)/L2,0.0,1.0); vec3 cq=cameraPosition+ab*t; float dd=length(q.xz-cq.xz), hq=cq.y-aPose.w;
-        acwSee=uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(mix(40.0,20.0,sat),mix(52.0,30.0,sat),hq))*smoothstep(0.04,0.22,1.0-t)*(1.0-smoothstep(8.0,17.0,dd)); }
+        acwSee=0.8*uBird.w*smoothstep(-14.0,-4.0,hq)*(1.0-smoothstep(mix(40.0,20.0,sat),mix(52.0,30.0,sat),hq))*smoothstep(0.04,0.22,1.0-t)*(1.0-smoothstep(8.0,17.0,dd)); }
       return pos; }
   `;
   // THE WALK, worked out from the foot up. A foot comes down on its heel, lies flat while the body passes over it, and rolls off
@@ -137421,7 +137448,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(!now && lr()<0.35) chims.push({x:h.x+Rr(-h.hw/4,h.hw/4), y:top, z:h.z, s:10, sy:Rr(24,40), sz:10, ry:h.ry, c:0x8a4a3a}); }
     if(bodies.length) batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.0, chunk:6000}));
     if(lotsL.length) batch(bwGeo('box'), lotsL, {key:'lotpatch', chunk:6000, ink:false});
-    if(flats.length) batch(bwGeo('box'), flats, {key:'cornice', chunk:6000});
+    if(flats.length) batch(bwGeo('box'), flats, Object.assign({key:'flatroof', chunk:6000}, ROOFTOP));
     if(gables.length) batch(bwGeo('gable'), gables, {key:'roof', chunk:6000});
     if(chims.length) batch(bwGeo('boxc'), chims.map(c=>Object.assign(c,{y:c.y+c.sy/2})), {key:'chim', chunk:6000, ink:false});
     W.stats.landHouses=bodies.length; W.stats.landCand=cand.length;
@@ -147693,14 +147720,25 @@ const acFocus=(()=>{
   // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
   function sunBirdTwins(B){
     if(!B || !B.o) return;
-    const u={acwBG:{value:MAP.DECK_Y}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', castGround:'acwBG', uniforms:u});
+    const u={acwBG:{value:MAP.DECK_Y}, acwTop:{value:0}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', fdecl:'uniform float acwTop;\n', castGround:'acwBG', uniforms:u, frag:SUN_CAST_FRAG.replace('b=acwBaseY(vSW.xz);','b=acwTop>0.5 ? acwTop : acwBaseY(vSW.xz);')});
     const tw={B, m, u, parts:[]};
     B.o.updateMatrixWorld(true);
     B.o.traverse(s=>{ if(!s.isMesh || !s.geometry || !s.material || Array.isArray(s.material)) return; if(s.material.side===T.BackSide || s.name==='ink' || s.material.transparent) return;
       const c=new T.Mesh(s.geometry, m); c.matrixAutoUpdate=false; c.updateMatrixWorld=function(){}; c.frustumCulled=false; c.name='acw-bird';
       c.matrixWorld.copy(s.matrixWorld); add(c); sunCastAdd(c); tw.parts.push([s,c]); });
-    SUN.twins.push(tw);
+    birdFoot(tw); SUN.twins.push(tw);
   }
+  // under every bird, near the ground, a soft shade where it stands: at any hour, on the boards, the sand or a roof
+  let _footG=null;
+  function birdFoot(tw){
+    if(!_footG) _footG=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+    tw.fk={value:0}; const m=mat({key:'bfoot', cel:false, transparent:true, depthWrite:false, uniforms:{acwFk:tw.fk}, vdecl:'varying vec2 vFt;\n', vtx:'vFt=position.xz;', fdecl:'varying vec2 vFt; uniform float acwFk;\n',
+      frag:`{ float r=length(vFt); diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.25,1.0,r))*0.4+(1.0-smoothstep(0.05,0.6,r))*0.24)*acwFk); }`});
+    m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2;
+    const f=new T.Mesh(_footG, m); f.name='acw-bd-foot'; f.frustumCulled=false; f.visible=false; add(f); tw.foot=f; }
+  function birdFeet(){ for(const tw of SUN.twins){ const B=tw.B, r=B.r, f=tw.foot; if(!f) continue; const g=groundFor(r.x,r.z,r.y), up=Math.max(0,r.y-g-2.4), sea=groundKind(r.x,r.z)==='sea';
+    const k=(1-sm(3,60,up))*(1-0.4*W.night)*(1-0.4*SUN.kc); f.visible=k>0.02 && !sea && B.mode!=='water' && sunVisible(B.o); if(!f.visible) continue;
+    const S=(r.scale||1)*(1+up/60); tw.fk.value=k; f.position.set(r.x-7*Math.sin(r.head)*S, g+0.5, r.z-7*Math.cos(r.head)*S); f.rotation.y=r.head; f.scale.set(9.5*S,1,14*S); } }
   function sunVisible(o){ for(let p=o; p; p=p.parent){ if(!p.visible) return false; if(p===W.root || p===scene) return true; } return true; }
 
   // ---------- SHADE: how high the buildings' shade reaches over each spot ----------
@@ -147765,6 +147803,7 @@ const acFocus=(()=>{
   function sunTick(dt){
     camera.getWorldPosition(SUNU.acwCam.value);
     if(!SUN.built) return;
+    birdFeet();
     const d=SKYU.uSun.value, el=Math.asin(clamp(d.y,-1,1))*180/Math.PI, out=M_OUT();
     SUN.el=el;
     // how strong: full in a clear day's sun; less under cloud and in rain, none in fog, at night or indoors
@@ -147784,7 +147823,9 @@ const acFocus=(()=>{
     if(castOn) for(const tw of SUN.twins){ const B=tw.B, r=B.r; B.o.updateMatrixWorld(true);
       const g0=baseAt(r.x,r.z).y, kx=d.x/Math.max(d.y,0.18), kz=d.z/Math.max(d.y,0.18), hh=Math.max(0,r.y-g0), b=baseAt(r.x-kx*hh, r.z-kz*hh);
       tw.u.acwBG.value=b.k==='sand' ? -1000+b.y : b.y;
-      const fade=1-sm(250,900,r.y-b.y), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
+      // (over a roof, on the roof, if that is where the sun lays it. acwTop: the roof it is on, which the ground's own heights do not know)
+      const top=groundFor(r.x,r.z,r.y), h2=Math.max(0,r.y-top), roof=top>g0+6 && Math.abs(groundFor(r.x-kx*h2, r.z-kz*h2, r.y)-top)<2; tw.u.acwTop.value=roof ? top : 0; if(roof) tw.u.acwBG.value=top;
+      const fade=1-sm(250,900,r.y-(roof ? top : b.y)), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
       for(const [s,c] of tw.parts){ c.visible=vis && sunVisible(s); c.matrixWorld.copy(s.matrixWorld); } }
     // the shade map: start a new one when the sun has moved on; go on with one begun
     if(SUN.bad || SUN.ks<0.002 && SUN.band<0) return;

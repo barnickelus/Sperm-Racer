@@ -205,7 +205,7 @@
       if(!now && lr()<0.35) chims.push({x:h.x+Rr(-h.hw/4,h.hw/4), y:top, z:h.z, s:10, sy:Rr(24,40), sz:10, ry:h.ry, c:0x8a4a3a}); }
     if(bodies.length) batch(bwGeo('box'), bodies, Object.assign({}, WIN, {attr:{aWin:v=>v.win}, inkW:1.0, chunk:6000}));
     if(lotsL.length) batch(bwGeo('box'), lotsL, {key:'lotpatch', chunk:6000, ink:false});
-    if(flats.length) batch(bwGeo('box'), flats, {key:'cornice', chunk:6000});
+    if(flats.length) batch(bwGeo('box'), flats, Object.assign({key:'flatroof', chunk:6000}, ROOFTOP));
     if(gables.length) batch(bwGeo('gable'), gables, {key:'roof', chunk:6000});
     if(chims.length) batch(bwGeo('boxc'), chims.map(c=>Object.assign(c,{y:c.y+c.sy/2})), {key:'chim', chunk:6000, ink:false});
     W.stats.landHouses=bodies.length; W.stats.landCand=cand.length;

@@ -69,6 +69,8 @@
         acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
         `+NEAR_SHOP+`
       }
+      if(N.y>0.9 && vWin<8.5){ float fw=max(fwidth(vSW.x),fwidth(vSW.z)), rh=fract(sin(floor(vSW.y+0.5)*12.9898)*43758.5453);   // (its roof, where it has no slab of its own: g_near.js)
+        `+ROOF_FIELD('vSW.xz','rh','9.0')+` c=mix(q, c, 0.3); }
       `+NEAR_WALL+`
       diffuseColor.rgb=c; }`,
     post:`diffuseColor.rgb=mix(diffuseColor.rgb, acwGC, acwGlow);` };
@@ -289,7 +291,7 @@
     lighthouseYard(); graniteChurch();
     // the hotel zone's back (Pacific's sea side)
     const bodiesW=batch(bwGeo('box'), bodies, Object.assign({}, winNow(), {attr:{aWin:v=>v.win}, inkW:1.1}));
-    batch(bwGeo('box'), flats, {key:'cornice'}); batch(bwGeo('gable'), gables, {key:'roof'});
+    batch(bwGeo('box'), flats, Object.assign({key:'flatroof'}, ROOFTOP)); batch(bwGeo('gable'), gables, {key:'roof'});
     // (the slabs, the slopes, and what stands on the roofs are what a bird stands on)
     batch(bwGeo('cyl'), tanks, {key:'tank', frag:`{ diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract(vSW.y/9.0+0.5)-0.5)*9.0,0.5)*0.5); }`});
     const tanktops=tanks.map(t=>({x:t.x, y:t.y+t.sy, z:t.z, s:t.s, sy:t.s, c:0x5a4a6a}));
