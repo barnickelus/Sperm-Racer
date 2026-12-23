@@ -2548,6 +2548,7 @@ await check('Bataar Khan, the court\'s workshops: the same racer in better mater
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, seen = async (k) => (await node(k)).visible !== false;
   const own = ['khn-hat', 'khn-hat-fur', 'khn-strands', 'khn-deel', 'khn-gear', 'khn-fiddle', 'khn-bow', 'khn-arm-r', 'khn-arm-l'];
   for (const k of own) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  assert.equal((await node('kbn-fringe')).name, 'kbn-fringe', 'the brim has its fringe');
   // the same two seconds on both cuts, for the end of the check: nothing he is made of may touch the race
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
   const at = mark(run), probe = (m, n) => m.probes.find(q => q.probe === n);
