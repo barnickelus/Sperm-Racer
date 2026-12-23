@@ -113015,13 +113015,13 @@ void main(){ vec3 n=normalize(vNv), v=normalize(vV); if(dot(n,v)<0.0) n=-n; floa
 }`;
 /* THE WATER: fourteen lumps of foam that boil up off the screw and fall back, and a fan of wake flat on the road (aS: a lump's phase, way, size, pace; the wake's size is 0).
    uBo how hard it boils (0 .. 1), uWk how far the wake has fanned. Nothing in it goes above his rail, and nothing goes ahead of him */
-function stxFoamGeo(){ return tonyKeep('stxFoam', ()=>{ const it=[], aS=[]; for(let i=0;i<14;i++){ const g=new T.SphereGeometry(1,7,5), h=((i*7919)%97)/97, h2=((i*4271)%89)/89; it.push([g,null,dbLin('#ffffff'),0]); for(let j=0;j<g.attributes.position.count;j++) aS.push(i/14+0.02*h, (i%2?1:-1)*(0.12+1.1*h2), 0.78+0.55*h, 0.85+0.3*h2); }
+function stxFoamGeo(){ return tonyKeep('stxFoam', ()=>{ const it=[], aS=[]; for(let i=0;i<14;i++){ const g=new T.SphereGeometry(1,10,7), h=((i*7919)%97)/97, h2=((i*4271)%89)/89; it.push([g,null,dbLin('#ffffff'),0]); for(let j=0;j<g.attributes.position.count;j++) aS.push(i/14+0.02*h, (i%2?1:-1)*(0.12+1.1*h2), 0.78+0.55*h, 0.85+0.3*h2); }
   { const g=stxGrid(8,9,(u,v)=>[u*2-1,0,v,u*2-1,v]); it.push([g,null,dbLin('#ffffff'),1]); for(let j=0;j<g.attributes.position.count;j++) aS.push(0,0,0,0); }
   const G=kitMerge(it); G.setAttribute('aS',new T.Float32BufferAttribute(aS,4)); G.boundingSphere=new T.Sphere(new T.Vector3(0,0,-14),20); return G; }); }
 const STX_FOAM_VS=`
 attribute float aK; attribute vec4 aS; uniform float uT, uBo, uWk; uniform vec3 uAt; varying vec3 vNv, vV; varying vec2 vU; varying float vK, vA;
 #include <fog_pars_vertex>
-void main(){ vec3 p, n=normal; vK=aK; vU=uv; if(aK<0.5){ float t=fract(uT*(1.5+0.9*uBo)*aS.w+aS.x), u=sin(3.14159*pow(t,0.7)), s=aS.z*(0.25+0.75*uBo)*u*(0.75+0.7*t); vec3 c=vec3(uAt.x*(1.0-0.5*t)+sin(aS.y)*(0.35+3.3*t)*(0.4+0.6*uBo), 0.3+0.9*uBo*(1.0-t)+(1.5*uBo+0.12)*4.0*t*(1.0-t)*(0.55+0.45*cos(aS.y*2.0)), uAt.z-0.4-(1.2+8.2*uBo)*t); p=c+position*s*vec3(1.0,0.82,1.05); p.y=max(p.y,0.06); vA=t; }
+void main(){ vec3 p, n=normal; vK=aK; vU=uv; if(aK<0.5){ float t=fract(uT*(1.5+0.9*uBo)*aS.w+aS.x), u=sin(3.14159*pow(t,0.7)), s=aS.z*(0.25+0.75*uBo)*u*(0.75+0.7*t); vec3 c=vec3(uAt.x*(1.0-0.5*t)+sin(aS.y)*(0.35+3.3*t)*(0.4+0.6*uBo), 0.3+0.9*uBo*(1.0-t)+(1.5*uBo+0.12)*4.0*t*(1.0-t)*(0.55+0.45*cos(aS.y*2.0)), uAt.z-0.4-(1.2+8.2*uBo)*t); float lb=1.0+0.13*sin(position.x*3.4+aS.x*40.0)*cos(position.y*3.0+aS.x*23.0)+0.09*sin(position.z*3.6+aS.x*31.0+t*5.0); p=c+position*s*lb*vec3(1.1,0.55+0.2*uBo,1.15); p.y=max(p.y,0.06); vA=t; }
   else { float z=uv.y; p=vec3(uAt.x*(1.0-0.7*z)+uv.x*(0.9+3.6*z), 0.1, uAt.z-0.2-(2.0+12.5*uWk)*z); n=vec3(0.0,1.0,0.0); vA=z; }
   vNv=normalize(normalMatrix*n); vec4 mvPosition=modelViewMatrix*vec4(p,1.0); vV=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
@@ -113033,7 +113033,7 @@ float sfH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float sfN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(sfH(i),sfH(i+vec2(1.0,0.0)),f.x),mix(sfH(i+vec2(0.0,1.0)),sfH(i+vec2(1.0,1.0)),f.x),f.y); }
 void main(){ const vec3 WHT=${tonyV3('#fbfeff')}, AQ=${tonyV3('#a9d6ea')}, DP=${tonyV3('#3f7f9f')}; vec3 c; float a=1.0;
   if(vK<0.5){ if(uBo<0.02) discard; vec3 n=normalize(vNv), v=normalize(vV); float d=dot(n,DB_L)-0.12, w=fwidth(d)*0.7+1e-4, r=dot(n,v), rf=fwidth(r)+1e-4; c=mix(AQ,WHT,smoothstep(-w,w,d)); c=mix(DP,c,smoothstep(0.24-rf,0.24+rf,r)); }
-  else { if(uWk<0.02) discard; float x=abs(vU.x), z=vU.y, run=uT*3.4; float crest=1.0-smoothstep(0.08,0.2,abs(x-0.84+0.07*sin(z*17.0-run*2.0))), mid=smoothstep(0.52,0.62,sfN(vec2(vU.x*3.4,z*9.0-run))+0.3*(1.0-x)-0.34*z), lace=smoothstep(0.6,0.66,sfN(vec2(vU.x*7.0,z*18.0-run*1.6)))*(1.0-x); float m=max(max(crest*smoothstep(0.35,0.5,sfN(vec2(z*14.0-run,vU.x*3.0))+0.25),mid),lace); a=smoothstep(0.08,0.26,m)*min(1.0,uWk*1.25)*pow(1.0-z,0.42); if(a<0.05) discard; c=mix(AQ,WHT,smoothstep(0.14,0.4,m)); }
+  else { if(uWk<0.02) discard; float x=abs(vU.x), z=vU.y, run=uT*3.4; float crest=1.0-smoothstep(0.08,0.2,abs(x-0.84+0.07*sin(z*17.0-run*2.0))), mid=smoothstep(0.52,0.62,sfN(vec2(vU.x*3.4,z*9.0-run))+0.3*(1.0-x)-0.34*z), lace=smoothstep(0.6,0.66,sfN(vec2(vU.x*7.0,z*18.0-run*1.6)))*(1.0-x); float m=max(max(crest*smoothstep(0.35,0.5,sfN(vec2(z*14.0-run,vU.x*3.0))+0.25),mid),lace); a=smoothstep(0.08,0.26,m)*min(1.0,uWk*4.5)*pow(1.0-z,0.42); if(a<0.05) discard; c=mix(AQ,WHT,smoothstep(0.14,0.4,m)); }
   gl_FragColor=vec4(c,a);
   #include <fog_fragment>
   gl_FragColor=linearToOutputTexel(gl_FragColor);
@@ -113066,10 +113066,12 @@ function stxTick(o, R, now, dt, S, C, q){
   // ---- a hit: it clangs, the bell swings, the stern lamp is knocked crooked. He sees to his cap and his pipe first (sjTick), then to that
   if((E.takeT||-9)!==X.pTake){ X.pTake=E.takeT||-9; if(!P && now-X.pTake<0.2){ X.crook=true; X.crT=now; X.lampB=null; X.lkT=(dbRnd(S)<0.5?-1:1)*0.62; X.lkV+=X.lkT*16; X.beV+=11; X.sqV-=1.4; if(you) stxSound('clang'); } }
   if(X.crook && X.lampB==null && D.fixB!=null) X.lampB=D.fixB+3; if(X.crook && !P && (now-X.crT>13 || spin && X.lampB!=null)){ if(spin) X.lampB=null; else { X.crook=false; X.lampB=null; } }
-  const lu=X.lampB!=null ? x-X.lampB : -99, reach=!P && lu>-1.05 && lu<0.75 && !D.cbOn; if(X.crook && lu>=0){ X.crook=false; X.lkV-=X.lk*22; X.sqV-=0.8; X.beV+=3; if(you && typeof SFX!=='undefined' && SFX.punch) SFX.punch(0.4,0); } if(X.lampB!=null && (lu>1.2 || lu<-9)) X.lampB=null;
+  const lu=X.lampB!=null ? x-X.lampB : -99, reach=!P && lu>-1.05 && lu<0.95 && !D.cbOn; if(X.crook && lu>=0){ X.crook=false; X.lkV-=X.lk*22; X.sqV-=0.8; X.beV+=3; if(you && typeof SFX!=='undefined' && SFX.punch) SFX.punch(0.4,0); } if(X.lampB!=null && (lu>1.2 || lu<-9)) X.lampB=null;
   D.arms[1]=reach ? X.dum : X.arm; sjTick(o, R, now, dt, S, C, q);
-  if(reach){ X.lampO.updateWorldMatrix(true,false); X.lampO.getWorldPosition(X.v); D.rigB.updateWorldMatrix(true,false); D.rigB.worldToLocal(X.v); const A0=SJ_A0[1], b=lu<0 ? 0.9*wibE((-lu)/0.35)*(lu>-0.6?1:0.4) : 0, ay=[-0.42,0.3,-0.86], w=sjWrist(X.v, ay, 2.1); w[0]+=0.5+1.3*b; w[1]+=0.25*b; if(lu>0.25){ const a=wibE((lu-0.25)/0.5); w[0]+=1.2*a; w[2]+=2.6*a; w[1]-=0.8*a; }
+  if(reach){ X.lampO.updateWorldMatrix(true,false); X.lampO.getWorldPosition(X.v); D.rigB.updateWorldMatrix(true,false); D.rigB.worldToLocal(X.v); const A0=SJ_A0[1], l2=lu+0.12*ldClamp(C.rate||2,1,3), b=l2<0 ? 0.7*wibE((-l2)/0.3)*(l2>-0.5?1:0.3) : 0, ay=[-0.42,0.3,-0.86], w=sjWrist(X.v, ay, 1.9); w[0]+=0.02+1.3*b; w[1]+=0.12+0.25*b; if(l2>0.55){ const a=wibE((l2-0.55)/0.4); w[0]+=1.2*a; w[2]+=2.6*a; w[1]-=0.8*a; }   // (a tenth of a second early: the arm is on a spring, and the fist has to be there ON the beat)
     sjArmTo(X.arm, { w, el:[A0[0]+2.3,A0[1]+2.1,-3.6], ay, ax:[0.25,0.9,0.1], fg:[0,0,0.6,0] }, dt, P, lu>-0.35 ? 34 : 20); }
+  // ---- the cap, shoved back by the wind, rides up over his crown (the first cut's sank into it, and his head showed through)
+  if(!P && now-D.jumpT>0.75){ const t=ldClamp(-D.crx,0,0.36); D.cap.rotation.x+=0.05+0.55*t; D.cap.position.y+=0.1+0.75*t; }
   // ---- his record, and a boost: the whistle
   if(!P){ const s=castSchedule(X.sc, now, 'heaveAndHold', STX_FORM), nw=now+CAST_LEAD; for(let i=0;i<s.n;i++) if(nw>=s.t[i] && nw<s.t[i]+0.25 && Math.abs(s.t[i]-X.done)>1){ X.done=s.t[i]; stxToot(X, D, o, now, false, 1); X.beV+=4; } }
   if(boost && !X.pBoost) stxToot(X, D, o, now, you, 1); X.pBoost=boost; X.fl*=Math.exp(-dt*3.2);
@@ -113083,10 +113085,10 @@ function stxTick(o, R, now, dt, S, C, q){
   X.heel.rotation.set(X.sq, 0, X.he);
   // ---- the lamp on its post, and the bell on its hook
   if(P){ X.lk=cur==='askew' ? 0.62 : 0; X.lkV=0; X.be=0; X.beV=0; } else { dbSpring(X,'lk','lkV', X.crook ? X.lkT : 0, X.crook ? 9 : 15, X.crook ? 0.25 : 0.3, dt); dbSpring(X,'be','beV', ldClamp(-1.6*(S.ty||0)-1.2*X.he,-0.7,0.7)+0.1*(live?Math.sin(Math.PI*x/2-0.6):0), 6.8, 0.07, dt); X.be=ldClamp(X.be,-1.15,1.15); }
-  stxAbout(X.HM[1], STX_LAMP, 0.3*X.lk, X.lk); stxAbout(X.HM[2], [STX_BELL[0],STX_BELL[1],STX_BELL[2]], 0.35*X.be, X.be);
+  stxAbout(X.HM[1], STX_LAMP, 0.3*X.lk, X.lk); X.lampO.position.set(STX_LAMP[0],STX_LAMP[1]+1.0,STX_LAMP[2]).applyMatrix4(X.HM[1]); stxAbout(X.HM[2], [STX_BELL[0],STX_BELL[1],STX_BELL[2]], 0.35*X.be, X.be);
   const sput=X.crook ? (Math.sin(now*43)>0.2 ? 0.75 : 0.25) : 1; X.LM.value=P ? 0.95 : Math.min(1.75, 0.7+0.4*kick+(boost?0.55+0.15*Math.sin(now*30):0)+0.8*X.fl+(celeb?0.5*kick:0))*sput; X.GL.value=P ? 0 : 0.3+1.3*kick;
   // ---- the water
-  { const bo=P||R.air||spin ? 0 : boost ? 1 : 0.2*Math.min(1,spd/110), wk=P||R.air||spin||!boost ? 0 : 1; X.bo+=(bo-X.bo)*(1-Math.exp(-dt*(bo>X.bo?9:5))); X.wk+=(wk-X.wk)*(1-Math.exp(-dt*(wk>X.wk?6:4.6))); if(P && cur==='boost'){ X.bo=1; X.wk=0.8; } else if(P) X.bo=X.wk=0;
+  { const bo=P||R.air||spin ? 0 : boost ? 1 : 0.2*Math.min(1,spd/110), wk=P||R.air||spin ? 0 : boost ? 1 : 0.15*Math.min(1,spd/110); X.bo+=(bo-X.bo)*(1-Math.exp(-dt*(bo>X.bo?9:5))); X.wk+=(wk-X.wk)*(1-Math.exp(-dt*(wk>X.wk?6:4.6))); if(P && cur==='boost'){ X.bo=1; X.wk=0.8; } else if(P) X.bo=X.wk=0;
     X.shaft.getWorldPosition(X.v); if(P) X.at.set(0,0,STX.zs); else { o.worldToLocal(X.v); X.at.x+=(X.v.x-X.at.x)*(1-Math.exp(-dt*14)); X.at.z+=(X.v.z-X.at.z)*(1-Math.exp(-dt*14)); }
     const U=X.FU; U.uT.value=P ? 0.37 : now%1000; U.uBo.value=X.bo; U.uWk.value=X.wk; U.uAt.value.set(X.at.x,0,X.at.z); X.foam.visible=X.bo>0.03 || X.wk>0.03; }
   X.pr[0].position.set(0,0,X.a%62.8); X.pr[1].position.set(0,0,P?0:100*X.bo); X.pr[2].position.set(0,0,P?0:10*X.lk); X.pr[3].position.set(0,0,P?0:10*X.be);
