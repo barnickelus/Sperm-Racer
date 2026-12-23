@@ -1148,7 +1148,7 @@ await check('Eve as the only way in: the iron gate, the sky with the tree in its
   json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
   for (const n of ['eveGarden', 'evSky', 'evGate', 'evName', 'evTail', 'evEdge', 'evArbour', 'evLog', 'evArch0', 'evArch8', 'evCoils', 'evCoils4', 'evNeck', 'evHeadWay', 'evPool', 'evBank', 'evRoots', 'evDoor', 'evGold', 'evTree', 'evHollow', 'evTreeFruit', 'evHeadTree', 'evHeadWaySkin', 'evHeadWayInk', 'evMedusas', 'evMist', 'evCoil', 'evStalk', 'evMoths', 'evFlies', 'evPetals']) assert.ok((await node(n)).type, n + ' is in the garden');
-  for (const n of ['ev_bells', 'ev_frond', 'ev_trumpet', 'ev_toad', 'ev_lily', 'ev_rose', 'ev_lotus', 'ev_fruit', 'ev_creep', 'ev_seed', 'ev_moss']) assert.ok((await node(n)).instances > 1, n + ' grows there');
+  for (const n of ['ev_bells', 'ev_frond', 'ev_trumpet', 'ev_toad', 'ev_lily', 'ev_rose', 'ev_lotus', 'ev_fruit', 'ev_creep', 'ev_seed']) assert.ok((await node(n)).instances > 1, n + ' grows there');
   const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000 })).root, tg = (g.children || []).find(c => (c.children || []).some(k => k.name === 'road'));
   const stock = tg.children.filter(c => /Tube|Torus/.test(c.geometry || '') || c.type === 'Points' || c.type === 'Line');
   assert.equal(stock.length, 0, 'the old garden is put away: ' + JSON.stringify(stock.slice(0, 3)));
@@ -1176,7 +1176,7 @@ await check('Eve as the only way in: the iron gate, the sky with the tree in its
     let dry = null; for (let k = 0; k < 120 && !dry; k++){ dry = json(await call('scene_pages')).pages.find(q => /eve=2/.test(q.url)); if (!dry) await new Promise(r => setTimeout(r, 1000)); }
     assert.ok(dry, 'the ?eve=2 page connects');
     json(await call('race_setup', { course: 'Eve', character: 'king', seed: 3, page: dry.page })); json(await call('race_start', { page: dry.page }));
-    for (const n of ['evMedusas', 'evHeadWaySkin', 'evCoils4', 'ev_creep']) assert.ok((await node(n, dry.page)).type, '?eve=2 keeps ' + n);
+    for (const n of ['evMedusas', 'evHeadWaySkin', 'evCoils4', 'ev_creep', 'ev_moss']) assert.ok((await node(n, dry.page)).type, '?eve=2 keeps ' + n);
     assert.ok((await callRaw('scene_graph', { root: 'evMist', depth: 0, page: dry.page })).isError, '?eve=2 has no mist of the last pass');
     await p2.close();
     const p1 = await b.newPage({ viewport: { width: 640, height: 400 } }); await p1.goto(`http://localhost:${port0}/index.html?mcp=${port0}&eve=1`, { waitUntil: 'load', timeout: 180000 });
