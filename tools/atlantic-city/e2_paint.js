@@ -156,8 +156,14 @@
     float pplLock(vec4 L, float d, out float mul){ float far=1.0-smoothstep(170.0,300.0,d), j=L.w-28.0, u=L.x+0.16*sin(L.y*1.3+j*2.0), g=sin(L.y*1.05+j*1.7+L.z*0.6); mul=mix(1.0,(0.80+0.12*j)*(1.0+0.62*smoothstep(0.80,0.85,g-0.22*u*u-0.07*sin(u*9.0+j*4.0))),far); if(far<=0.0) return 0.0;
       float w=fwidth(L.x), r=0.0; for(float i=0.0;i<5.0;i+=1.0){ float s=sin(L.y*0.6+i*2.1+j*1.3); r=max(r,pplStroke(u-(i-2.0)*0.34-0.05*sin(L.y*0.9+i*1.7),0.022+0.035*max(s,0.0),w)*smoothstep(-0.8,0.0,s)*(0.55+0.45*sin(i*2.4+j))); }
       return r*far*(1.0-smoothstep(0.25,0.6,w)); }
+    // SHORT HAIR ENDS IN TIPS, and not at a ruled edge: at the brow, before the ear in a sideburn, round the ear, at the nape. Each lock
+    // comes to a point and leans back a little; between two of them the skin shows. (T: how far down from the crown, d: how far round from the
+    // brow. What lies past the end of its lock is cut away.)
+    bool pplTips(vec4 L){ float T=(L.w-2.0)*6.5; if(T<0.85) return false; float d=abs(atan(L.x,(L.z+0.04)/1.2)), v=d*4.4-1.15*T+(L.x>0.0 ? 0.37 : 0.0), g=abs(2.0*fract(v)-1.0), q=pplHash(floor(v)+(L.x>0.0 ? 3.0 : 11.0));
+      float brow=1.14-0.09*smoothstep(0.25,0.72,d), side=mix(mix(1.93,1.55,smoothstep(1.20,1.33,d)),2.17,smoothstep(1.62,2.02,d)), burn=smoothstep(-0.012,0.012,d-0.94-0.10*smoothstep(1.15,1.9,T));
+      float end=mix(brow,side,burn), amp=mix(0.17,mix(mix(0.2,0.07,smoothstep(1.18,1.33,d)),0.22,smoothstep(1.65,2.0,d)),burn)*(0.55+0.6*q); return T>end-amp*sqrt(g); }
     float pplHair(vec4 L, float d, out float mul){ mul=1.0; float far=1.0-smoothstep(170.0,300.0,d); if(far<=0.0) return 0.0; float u, w, sc, lt;
-      if(L.w<1.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z); if(abs(a)>3.05) return 0.0; sc=6.28318*r/15.0; u=a*15.0/6.28318+0.5+0.34*sin(q.y*1.35+a*1.6)+0.12*sin(q.y*3.3-a*3.0); w=smoothstep(0.35,1.2,r); lt=(q.y-1.35-0.22*sin(a*5.0+1.0))/0.34; }
+      if(L.w<2.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z); if(abs(a)>3.05) return 0.0; sc=6.28318*r/15.0; u=a*15.0/6.28318+0.5+0.34*sin(q.y*1.35+a*1.6)+0.12*sin(q.y*3.3-a*3.0); w=smoothstep(0.35,1.2,r); lt=(q.y-1.35-0.22*sin(a*5.0+1.0))/0.34; }
       else { u=L.x*1.7+0.5+0.42*sin(L.y*0.62+L.x*0.4)+0.15*sin(L.y*1.7+1.0); sc=1.0/1.7; w=1.0; lt=(fract(L.y*0.16+0.1*sin(L.x*2.0))-0.5)/0.13; }
       float c=floor(u), g=fract(u), j=pplHash(c+3.0); mul=mix(1.0,(0.80+0.24*j)*(1.0+0.7*smoothstep(0.12,-0.12,abs(lt)-1.0-0.5*(j-0.5)+1.6*abs(g-0.5))),far*w);   // (the gleam: a flat plane with an edge, longer on one lock than the next)
       float len=0.55+0.45*sin(c*2.4+L.y*0.9), dist=min(g,1.0-g)*sc; return pplStroke(dist,0.016+0.05*len,fwidth(u)*sc)*w*far; }

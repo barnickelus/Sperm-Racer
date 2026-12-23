@@ -80,6 +80,11 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   large of shoulders and torso or too low and too large of a bottom half.") Shape and judge a figure with the lens level with the middle
   of the body, well back, through a long lens (some 110 units off, 24 degrees), from the front, the three-quarter, the side and the back;
   only then look at it from a bird's height. The game's own view on the ground follows this too (`camTick` in `f_birds.js`).
+- **When the sun is low, the two tones draw apart** (his film stills of 2026-12-23). The shade goes deep and warm, the light turns orange,
+  hair becomes one dark mass, and whoever stands against the sun has a crisp, thin edge of it down that side. At noon the tones are close
+  together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
+- **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
+  the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
 - His pictures are a manner to learn from. Do not copy one.
 
 Where it is done: `e3_figure.js` (the body and the clothes on it), `e3_body.js` (how it is joined and bent), `e_people.js` (`PPL_VTX`
