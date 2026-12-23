@@ -2216,6 +2216,50 @@ await check('Sheikh Tariq Jr., the falconer: the same man and the same bird (she
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+await check('Salty Jr., the tugboat stern: Salty from the front (cap, pipe, telescope, squeeze-box, both arms), the back of his old boat from behind; the screw turns, a boost boils the water and it is gone within the second, a hit rings the bell and knocks the lamp, and he puts it right; ?sailorJr=0 races the first cut, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'sailorJr');
+  assert.ok(me && me.name === 'Salty Jr.', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'sailorJr', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  const watch = async (seconds) => { const P = json(await call('race_motion', { seconds })).probes, o = {}; for (const q of P) o[q.probe] = q; return o; };   // (every frame of it, in one go)
+  for (const k of ['sj-cap', 'sj-pipe', 'sj-scope', 'sj-squeezebox', 'sj-arm-right', 'sj-arm-left', 'stx-stern', 'stx-brass', 'stx-foam']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run);
+  json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 4 }));
+  const m = await watch(2); assert.ok(m.screw.travel > 8, 'the screw turns: ' + JSON.stringify(m.screw)); assert.ok(m.neck.snaps <= 2, 'his neck eases: ' + m.neck.snaps);
+  // a boost: the water boils up (again, if somebody had just knocked him spinning)
+  let b0 = null; for (let k = 0; k < 4; k++) { json(await call('race_drive', { seconds: 3 })); json(await call('race_fx', { boost: 'item' })); b0 = await watch(1); if (b0.water.travel > 50) break; }
+  assert.ok(b0.water.travel > 50, 'a boost: the water: ' + JSON.stringify(b0.water));
+  // and when the boost is over it falls away inside a second (frame by frame: from the moment it starts to go, a second later it has stopped going, and nearly all of it went)
+  let gone = null; for (let k = 0; k < 5 && !gone; k++) { json(await call('race_fx', { boost: 'item' })); const s = json(await call('race_motion', { seconds: 5, series: true })).probes.find(q => q.probe === 'water').speedSeries;
+    for (let i = 20; i < s.length - 62; i++) if (s[i] > 200 && s.slice(i - 10, i).every(v => v < 60)) { gone = { went: s.slice(i, i + 60).reduce((x, y) => x + y / 60, 0), left: Math.max(...s.slice(i + 58, i + 61)) / s[i] }; if (gone.went > 95 || gone.left > 0.05) gone = null; else break; } }   // (a second boost on top of the first is not a fall: look again)
+  assert.ok(gone && gone.went > 60 && gone.left < 0.05, 'the water is gone within the second: ' + JSON.stringify(gone));
+  // a hit: the bell swings, the lamp is knocked crooked and put right
+  json(await call('race_fx', { hit: 1 })); const h = await watch(9); assert.ok(h.bell.travel > 8 && h.lamp.travel > 8, 'a hit: ' + JSON.stringify([h.bell, h.lamp]));
+  assert.ok(Math.abs((await watch(0.1)).lamp.travel) < 1.5, 'and the lamp is still again');
+  await grid(); json(await call('race_warp', { to: 1.965, you: 'front', spread: 70 }));
+  const r = json(await call('race_drive', { seconds: 30, untilFinish: true })); assert.equal(r.you.place, 1, 'he wins'); const w = await watch(3); assert.ok(w.screw.travel > 8, 'the winner\'s screw: ' + JSON.stringify(w.screw));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?sailorJr=0, on a page of its own: the first cut, and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&sailorJr=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?sailorJr=0 page connected');
+    await grid(); assert.equal((await node('sj-collar')).name, 'sj-collar', 'the first cut has its collar');
+    assert.ok((await callRaw('scene_graph', { root: 'stx-stern', depth: 0 })).isError, 'and no boat');
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?sailorJr=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
   assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
