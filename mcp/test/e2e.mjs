@@ -1415,7 +1415,7 @@ await check('Stacey as seven channels: the street of the bars, the card over the
     assert.ok(li.glowMean < 0.08 && li.overBright < 0.35, `Stacey is not washed out at ${u}: ` + JSON.stringify(li)); day[u] = li.pictureLuma; }
   // where the eye goes: at any moment one thing is the star, held sharp; it is what is best placed, and it is handed on
   const eye = async page => { const l = json(await call('race_fx', page ? { page } : {})).lux; return { star: null, held: 0, ...(l.eye || {}), on: l.light.eye || 0, has: !!l.eye }; }, stars = [];
-  for (const [u, star] of [[0.03, /^set 1$/], [0.21, /^set 2$/], [0.69, /^set 6$/], [0.87, /^(channel 7|set 7)$/]]) { json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 1 }));
+  for (const [u, star] of [[0.03, /^set 1$/], [0.21, /^set 2$/], [0.69, /^(set|sky) 6$/], [0.87, /^(channel 7|set 7)$/]]) { json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 1 }));
     const e = await eye(); assert.ok(e.on === 1 && star.test(e.star || '') && e.held > 0.3, `at ${u} the star is ${star}, and it is held: ` + JSON.stringify(e)); stars.push(e.star); }
   assert.ok(new Set(stars).size >= 3, 'it is handed on: ' + stars);
   // closedown: the last lap is her own negative
