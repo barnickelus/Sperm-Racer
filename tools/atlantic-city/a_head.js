@@ -59,8 +59,9 @@ const ACW=(function(){
       g.strokeStyle='#141016'; g.lineWidth=Math.max(4,H*0.06); g.strokeRect(g.lineWidth/2,g.lineWidth/2,W2-g.lineWidth,H-g.lineWidth);
       if(o.inner){ g.strokeStyle=o.inner; g.lineWidth=Math.max(2,H*0.025); g.strokeRect(H*0.11,H*0.11,W2-H*0.22,H-H*0.22); }
       g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
-      const lines=String(text).split('\n'), n=lines.length, fs=Math.min(H*0.62/n, W2*1.5/Math.max(...lines.map(l=>l.length))/ (o.font==='Monoton'?1.05:0.82));
-      g.font=(o.weight||'')+' '+Math.floor(fs)+'px '+(o.font?('"'+o.font+'",'):'')+'"Bodoni Moda", Georgia, serif';
+      const lines=String(text).split('\n'), n=lines.length; let fs=Math.min(H*0.62/n, W2*1.5/Math.max(...lines.map(l=>l.length))/ (o.font==='Monoton'?1.05:0.82));
+      const font=()=>{ g.font=(o.weight||'')+' '+Math.floor(fs)+'px '+(o.font?('"'+o.font+'",'):'')+'"Bodoni Moda", Georgia, serif'; }; font();
+      { const wide=Math.max(...lines.map(l=>g.measureText(l).width)), room=W2-H*0.26; if(wide>room){ fs*=room/wide; font(); } }   // (whatever is written is written whole)
       lines.forEach((l,i)=>{ const y=H/2+(i-(n-1)/2)*fs*1.08; if(o.shadow){ g.fillStyle=o.shadow; g.fillText(l,W2/2+fs*0.05,y+fs*0.05); g.fillStyle=o.fg||'#141016'; } g.fillText(l,W2/2,y); });
     }, {clamp:true});
   }

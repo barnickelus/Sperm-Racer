@@ -105,10 +105,7 @@
     return {G, x, y, z, door, sw, a:0, out:0, sayT:6, humT:0}; }
 
   // ---- the man who made the pipe: Mr. Emil Vogel, in a leather apron, who hears everything as a note ----
-  function makeEmil(){ const SK=0xf0c8a8, HR=0xd8d2c8; return makeFolk({ top:0xe8e0d0, bot:0x4a4238, leg:0x4a4238, shoe:0x3a2a1c, skin:SK, sleeve:0xe8e0d0, who:'emil',
-    body:[ pt(CYL(4.7,6.2,17,14), bwM(0,16.5,0.5, 1,1,0.8), 0x7a4e2c), pt(BOX(5.4,9,0.8), bwM(0,27.6,3.2, 1,1,1, -0.06,0,0), 0x7a4e2c), pt(BOX(5,3.4,0.8), bwM(0,17.6,5.6, 1,1,1, -0.05,0,0), 0x5a3820), pt(BOX(0.7,4.6,0.5), bwM(-1.2,19.6,5.9, 1,1,1, 0,0,0.1), 0xe8b93a), pt(BOX(0.7,4,0.5), bwM(0.9,19.4,5.9, 1,1,1, 0,0,-0.12), 0x8a8e96) ],
-    arm:s=>s>0 ? [ pt(CYL(0.7,0.7,13,8), bwM(0,-13.6,3.6, 1,1,1, Math.PI/2,0,0), 0xc8a060) ] : [],
-    head:SPECS().concat([ pt(SPH(10,7), bwM(0,4.8,-1.2, 4,3.6,3.6), HR), pt(BOX(4.6,1.1,0.9), bwM(0,2.55,3.75,1), HR), pt(CYL(4.4,4.2,1.8,16), bwM(0,7.4,0,1), 0x4a4a52), pt(CYL(4.5,4.5,0.5,16), bwM(0,6.8,1.4, 1,1,1, 0.12,0,0), 0x3a3a42), pt(CYL(0.28,0.28,5.4,6), bwM(3.9,5.2,0.6, 1,1,1, 1.35,0,0.1), 0xe8b93a) ]) }); }
+  const makeEmil=()=>makeFolk({as:{k:'emil', c1:0xe8e0d0, c2:0x4a4238, c3:0x7a4e2c, hr:0xd8d2c8, sk:0xf0c8a8, age:3, vig:2, drive:'R', grip:[0,.95], who:'emil'}});
 
   // ---------- all of it, for this year ----------
   function buildWays(){ const Q=W.ways={ trunk:null, organ:null, booth:null, emil:null }; W.booth=null;

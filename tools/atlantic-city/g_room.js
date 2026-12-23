@@ -35,6 +35,8 @@
         if(o.isInstancedMesh){ const inst=new T.Matrix4(); for(let i=0;i<o.count;i++){ inst.fromArray(o.instanceMatrix.array,i*16); model(o.geometry, m4.multiplyMatrices(o.matrixWorld,inst)); } } else model(o.geometry,o.matrixWorld); }
       for(const c of o.children) walk(c); };
     W.root.updateMatrixWorld(true); walk(W.root); R._v=null;
+    // the story's own people (e4_cast.js: drawn like the crowd, so the models above do not hold them): the ground each one stands or sits on
+    castStand().forEach(([x,y,z,r])=>{ if(Math.abs(y-roomY(x,z))<20) for(let a=-r;a<=r;a+=C) for(let b=-r;b<=r;b+=C) if(a*a+b*b<=r*r) roomMark(Math.floor((x+a-R.X0)/C),Math.floor((z+b-R.Z0)/C)); });
     // the inside of whatever is as high as a house, off the sand (its walls are marked already: only squares with a roof all round)
     const tall=(x,z)=>hfAt(x,z)>MAP.DECK_Y+30; for(let j=0;j<R.nz;j+=3) for(let i=0;i<R.nx;i+=3){ const x=R.X0+i*C+6, z=R.Z0+j*C+6; if(z>MAP.BW_Z1 && !onPier(x,z) || !tall(x,z) || !tall(x-12,z) || !tall(x+12,z) || !tall(x,z-12) || !tall(x,z+12)) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) roomMark(i+a,j+b); }
     // what goes round: under the lowest cars of the wheel, and the whole of the carousel

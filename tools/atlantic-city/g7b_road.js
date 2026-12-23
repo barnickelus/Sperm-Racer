@@ -13,32 +13,11 @@
   FIND_KINDS.push(BREAD); FIND_LOOK.bread=()=>[{g:new T.BoxGeometry(6,4.4,2.2), m:bwM(0,1.4,0,1,1,1,-1.2,0,0), c:0xf0dcb0}, {g:new T.CylinderGeometry(3.2,3.2,2.3,12,1,false,-Math.PI/2,Math.PI), m:bwM(0,2.3,-1.9,1,1,0.62,0.37,0,0), c:0xb8743a}];
 
   // ---- the figures ----
-  function makeDot(){ const COAT=0xb0763a, HAT=0x6a3a78, HAIR=0xece6dc;   // (a mustard coat to the shins, a man's muffler, a violet hat with a whole garden on it, and a bird)
-    const f=makeFolk({ top:COAT, skirt:COAT, bot:COAT, leg:0x8a6a5a, shoe:0x3a2a2a, skin:0xf0c8a8, sleeve:COAT,
-      body:[ pt(CYL(5.2,7.4,14,14), bwM(0,13.2,0, 1,1,0.86), COAT), pt(SPH(12,8), bwM(0,22,0.2, 5.4,6.4,4.4), COAT), pt(new T.TorusGeometry(2.5,1.1,7,14), bwM(0,32,0.2, 1,1,1, Math.PI/2,0,0), 0x2f8a8a), pt(BOX(2.2,8,1), bwM(1.7,27.6,3.5, 1,1,1, 0.06,0,-0.1), 0x2f8a8a),
-        pt(SPH(5,4), bwM(-0.6,24.6,4.6,0.6), 0x3a2a1c), pt(SPH(5,4), bwM(-0.6,20.6,4.8,0.6), 0x3a2a1c), pt(SPH(5,4), bwM(-0.6,16.4,5.2,0.6), 0x3a2a1c) ],
-      arm:s=>s<0 ? [ pt(CYL(1.8,1.9,1.6,8), bwM(0,-10.6,0,1), 0xf0e4cc), pt(BOX(5.4,8.4,3.6), bwM(0,-17.6,0.4, 1,1,1, 0,0.2,0), 0xc89a62), pt(CYL(1.7,1.7,7.4,9), bwM(0.7,-13.2,0.4, 1,1,1, 0.1,0,0.35), 0xd8a35a), pt(CYL(1.6,1.6,6.4,9), bwM(-1.2,-13.4,0.8, 1,1,1, -0.1,0,-0.3), 0xb8743a) ] : [ pt(CYL(1.8,1.9,1.6,8), bwM(0,-10.6,0,1), 0xf0e4cc), pt(BOX(2.2,1.4,2.2), bwM(0,-14,0.8,1), 0xf0dcb0) ],
-      head:SPECS().concat([ pt(SPH(10,7), bwM(0,3.6,-1, 4.5,3.9,4.1), HAIR), pt(SPH(7,5), bwM(-3.9,2.6,0.8, 1.7,2.2,1.9), HAIR), pt(SPH(7,5), bwM(3.9,2.6,0.8, 1.7,2.2,1.9), HAIR),
-        pt(CYL(7.2,7.6,0.9,20), bwM(0,6.4,0.2, 1,1,0.94, -0.1,0,0.05), HAT), pt(CYL(4,4.6,3.6,16), bwM(0,8.3,-0.2, 1,1,1, -0.1,0,0.05), HAT), pt(CYL(4.7,4.75,1.2,16), bwM(0,7.3,-0.1, 1,1,1, -0.1,0,0.05), 0xe8b93a),
-        pt(SPH(7,5), bwM(-3.2,8.9,3, 1.7,1.5,1.5), 0xe85a7a), pt(SPH(7,5), bwM(-0.6,9.3,3.7, 1.5,1.3,1.3), 0xf6eee0), pt(SPH(7,5), bwM(-4.8,8.4,1, 1.4,1.3,1.3), 0xf0a030), pt(BOX(3,0.4,1.4), bwM(-1.9,8.3,4.6, 1,1,1, 0.3,0.4,0.2), 0x4a8a4a),
-        pt(SPH(8,6), bwM(2.7,10.6,1.2, 1.7,1.4,2.3), 0x7a8aa0), pt(SPH(7,5), bwM(2.7,11.9,3, 1.05), 0x7a8aa0), pt(CYL(0,0.42,1.2,6), bwM(2.7,11.8,4.3, 1,1,1, Math.PI/2,0,0), 0xe8b93a), pt(BOX(1.4,0.4,2.6), bwM(2.7,10.9,-1.6, 1,1,1, 0.35,0,0), 0x5a6a80),   // (the bird on the hat is stuffed. Probably)
-        pt(SPH(5,4), bwM(-1.7,2.5,3.35, 0.95,0.7,0.35), 0xe88a88), pt(SPH(5,4), bwM(1.7,2.5,3.35, 0.95,0.7,0.35), 0xe88a88) ]) });
-    f.root.scale.setScalar(0.94); return f; }
+  const makeDot=()=>makeFolk({as:{k:'dot', c1:0xb0763a, c2:0xb0763a, c3:0x2f8a8a, hr:0xece6dc, sk:0xf0c8a8, age:3, vig:3, fem:1, skt:1, size:108, sc:.94, drive:'LR', grip:[.9,.55], who:'dot'}});
   // Ray, sixty-six: the doorman's long coat, gone from wine to brown, two of its brass buttons left; a watch cap, a grey beard,
-  // a blanket for a shawl, one good shoe; and one white glove
-  function makeRay(young){ const COAT=young ? 0x9a2038 : 0x6e4a42, GOLD=young ? 0xf0c040 : 0xa88a48, SK=0x8a5a3c, B=[];
-    B.push(pt(CYL(4.9,6.4,15,14), bwM(0,14,0, 1,1,0.8), COAT), pt(BOX(0.7,24,0.6), bwM(0.2,19.6,4.1, 1,1,1, -0.05,0,0), young ? 0x7a1428 : 0x54362f));
-    for(const [i,y] of [[0,29],[1,25.6],[2,22.2],[3,18.8]]) for(const s of [-1,1]) if(young || (s>0 ? i<2 : i===2)) B.push(pt(SPH(6,5), bwM(s*1.7,y,3.35+i*0.32, 0.55,0.55,0.4), GOLD));
-    if(young){ for(const s of [-1,1]){ B.push(pt(BOX(4.2,0.8,3.4), bwM(s*4.5,31.8,0, 1,1,1, 0,0,-s*0.22), GOLD)); for(let i=0;i<4;i++) B.push(pt(CYL(0.22,0.22,1.8,5), bwM(s*(3.4+i*0.9),30.5-i*0.2,1.8,1), GOLD)); } B.push(pt(BOX(6.6,1.1,0.6), bwM(0,32,2.2,1), GOLD), pt(CYL(5.05,5.05,1.2,14), bwM(0,19.4,0, 1,1,0.8), 0x141016)); }
-    else { B.push(pt(CYL(4.9,6.6,9,12), bwM(0,28.6,-0.2, 1,1,0.86), 0x5a6a7a), pt(CYL(6.62,6.7,1.1,12), bwM(0,24.6,-0.2, 1,1,0.86), 0xc8b8a0), pt(new T.TorusGeometry(2.3,1.1,7,14), bwM(0,32,0.1, 1,1,1, Math.PI/2,0,0), 0x8a9a5a),
-      pt(new T.TorusGeometry(3.1,0.16,5,18), bwM(0,28.4,3.4, 1,1.25,1, -0.12,0,0), 0x3a2a1c), pt(BOX(1.1,3.4,0.7), bwM(0,24.4,4.7, 1,1,1, -0.12,0,0), 0xe8b93a), pt(SPH(6,5), bwM(0,22.4,5, 0.8), 0xe8b93a)); }   // (round his neck on a bootlace: the handle of the door)
-    const f=makeFolk({ top:COAT, bot:young ? 0x2a1a24 : 0x4a4a52, leg:young ? 0x2a1a24 : 0x4a4a52, shoe:young ? 0x141016 : 0x3a2a1c, skin:SK, sleeve:COAT, body:B,
-      arm:s=>[ pt(CYL(1.75,1.75,1.3,8), bwM(0,-10.4,0,1), young ? GOLD : 0x54362f) ].concat(young || s>0 ? [ pt(SPH(8,6), bwM(0,-12.6,0, 1.75,1.95,1.75), young ? 0xfaf8f2 : 0xdcd6c8) ] : []),
-      head:young ? [ pt(SPH(10,7), bwM(0,4.5,-0.6, 3.9,3.7,3.8), 0x1c1418), pt(CYL(4.5,4.1,2.6,16), bwM(0,7.1,-0.1,1), COAT), pt(CYL(4.9,4.6,1.1,16), bwM(0,8.8,-0.1,1), COAT), pt(CYL(4.25,4.25,0.8,16), bwM(0,6.1,-0.1,1), GOLD), pt(BOX(5.4,0.5,2.4), bwM(0,5.7,4.1, 1,1,1, 0.22,0,0), 0x141016), pt(BOX(2.6,0.55,0.5), bwM(0,2.75,3.6,1), 0x1c1418) ]
-        : [ pt(SPH(10,7), bwM(0,1.5,0.9, 3.75,2.9,3.5), 0xb8b2aa), pt(SPH(8,6), bwM(0,-0.6,2, 2.3,2.1,1.8), 0xc8c2ba), pt(BOX(3.2,0.8,0.7), bwM(0,2.75,3.7,1), 0xc8c2ba), pt(BOX(1.7,0.5,0.4), bwM(-1.5,5.5,3.5, 1,1,1, 0,0,0.14), 0xb8b2aa), pt(BOX(1.7,0.5,0.4), bwM(1.5,5.5,3.5, 1,1,1, 0,0,-0.14), 0xb8b2aa),
-          pt(SPH(10,6,0,Math.PI*2,0,Math.PI/2), bwM(0,5.2,-0.2, 4.3,4,4.3), 0x2c4a6a), pt(new T.TorusGeometry(4.05,0.95,7,18), bwM(0,5.5,-0.2, 1,1,1, Math.PI/2,0,0), 0x23394f) ] });
-    if(!young){ f.legs[1].add(mobSolid([ pt(BOX(3.5,2.5,6.2), bwM(0,-17.7,1,1), 0xc8a878), pt(BOX(3.6,0.7,6.3), bwM(0,-17.2,1,1), 0xe8e4dc) ])); f.root.scale.setScalar(1.03); } else f.root.scale.setScalar(1.05);
-    return f; }
+  // a blanket for a shawl, one good shoe; and one white glove; and round his neck on a bootlace the handle of the door
+  const makeRay=young=>makeFolk({as:young ? {k:'ry', c1:0x9a2038, c2:0x2a1a24, c3:0xf0c040, hr:0x1c1418, sk:0x8a5a3c, age:0, vig:3, skt:1, size:102, sc:1.05, who:'rayb'}
+    : {k:'ray', c1:0x6e4a42, c2:0x4a4a52, c3:0x2c4a6a, hr:0xb8b2aa, sk:0x8a5a3c, age:2, vig:2, skt:1, size:99, sc:1.03, walk:1, drive:'LR', who:'ray'}});
 
   // ---- the dumpster (2027), and the ash bin (1927) ----
   function buildDump(){ DUMP.at=null; const now=TODAY(); if(!now && W.era!=='1927') return null;
