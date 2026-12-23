@@ -7,13 +7,14 @@
   // same kind fetches less each time this week. The prices are from what such things cost then (HISTORY.md, "The trade"),
   // in the game's own round numbers; every name here is the game's own.
   const MARVELS={
-    radio:{ buy:1500, p27:3500, heat:22, name:'a pocket radio', many:'pocket radios', what:'A radio the size of a sandwich. It plays the 1927 stations, too.' },
-    calc: { buy:500,  p27:2500, heat:18, name:'a solar calculator', many:'solar calculators', what:'Does sums by sunlight. In 1927 an adding machine costs a hundred dollars.' },
-    watch:{ buy:1500, p27:1200, heat:8,  name:'a quartz wristwatch', many:'quartz wristwatches', what:'A plain face, and it never needs winding. A good wristwatch costs $47.50 in 1927.' },
-    pens: { buy:300,  p27:600,  heat:4,  name:'a box of ballpoint pens', many:'boxes of ballpoint pens', what:'Ten pens that never need an ink bottle. Nobody sells one till 1945.' },
-    nylon:{ buy:600,  p27:400,  heat:1,  name:'three pairs of nylons', many:'nylons, three pairs at a time', what:'Smoother than silk, and nobody can tell. Nylon isn’t invented till the thirties.' },
-    hooch:{ buy:1400, p27:400,  heat:6,  name:'a bottle of real bourbon', many:'bottles of real bourbon', what:'The real stuff, sealed. In 1927 it’s against the law.' },
-    torch:{ buy:500,  p27:150,  heat:3,  name:'a flashlight', many:'flashlights', what:'Bright, but 1927 has flashlights already, at a dollar and up.' } };
+    radio:{ buy:1500, p27:3500, heat:22, name:'a pocket radio', many:'pocket radios', what:'A radio the size of a sandwich.', then:'It plays the 1927 stations, too.' },
+    calc: { buy:500,  p27:2500, heat:18, name:'a solar calculator', many:'solar calculators', what:'Does sums by sunlight.', then:'In 1927 an adding machine costs a hundred dollars.' },
+    watch:{ buy:1500, p27:1200, heat:8,  name:'a quartz wristwatch', many:'quartz wristwatches', what:'A plain face, and it never needs winding.', then:'A good wristwatch costs $47.50 in 1927.' },
+    pens: { buy:300,  p27:600,  heat:4,  name:'a box of ballpoint pens', many:'boxes of ballpoint pens', what:'Ten pens that never need an ink bottle.', then:'Nobody sells one till 1945.' },
+    nylon:{ buy:600,  p27:400,  heat:1,  name:'three pairs of nylons', many:'nylons, three pairs at a time', what:'Smoother than silk, and nobody can tell.', then:'Nylon isn’t invented till the thirties.' },
+    hooch:{ buy:1400, p27:400,  heat:6,  name:'a bottle of real bourbon', many:'bottles of real bourbon', what:'The real stuff, sealed.', then:'In 1927 it’s against the law.' },
+    torch:{ buy:500,  p27:150,  heat:3,  name:'a flashlight', many:'flashlights', what:'Bright enough to read by.', then:'But 1927 has flashlights already, at a dollar and up.' } };
+  const mvWhat=m=>m.what+(roadFound('1927') ? ' '+m.then : '');   // (what it is worth back there they can only say when they have been)
   const MV_ORDER=['radio','calc','watch','pens','nylon','hooch','torch'];
   // the rules, in one place (cents; seconds of play; a game day is DAY seconds)
   // (tuned on a simulation of players looking for loops: HISTORY.md, "The trade")
@@ -62,8 +63,8 @@
     H.centsNow-=m.buy; H.sack.push(id); haulSave(); hudHaul(true); if(W.au) sfxCoin(100);
     if(n) sayAt(()=>[n.x, n.y+46, n.z], PAWN_BUY[id], 3, 'ppl', 'in:pawn');
     const B=me(), first=!H.tr.bought; H.tr.bought=(H.tr.bought|0)+1;
-    if(first) toast('★ '+cap1(m.name)+', in the sack', 'Cheap here. In 1927 nobody has seen one. Take it back there, to the Don’s fence, on the Hotel Pelican’s terrace.');
-    else toast(cap1(m.name)+', in the sack', m.what);
+    if(first && roadFound('1927')) toast('★ '+cap1(m.name)+', in the sack', 'Cheap here. In 1927 nobody has seen one. Take it back there, to the Don’s fence, on the Hotel Pelican’s terrace.');
+    else toast(cap1(m.name)+', in the sack', mvWhat(m));
     setTimeout(()=>{ if(IN.room===PWR && W.on) say(B, birdOne(B,'buy'), 2.6); }, 2400);
     pawnDraw(); }
   function pawnStockHtml(key){ const H=W.haul||{}, L=stockToday(), full=(H.sack||[]).length>=sackCap(), c=H.centsNow|0;
@@ -88,7 +89,7 @@
   // what the fence offers for each thing in the sack, in cents, before the family's cut
   function fenceOffers(){ const H=W.haul, t=trS(), L=[], seen={}; const mood=AUG.mood||{f:1};
     for(const id of H.sack){ const m=MARVELS[id]; const n=glutN(id)+(seen[id]|0); seen[id]=(seen[id]|0)+1;
-      let p=m.p27*Math.pow(TRD.GLUT, n)*(Y29() ? TRD.Y29 : 1)*((mood.k===id || !mood.k) && !(mood.f<1 && n>=1) ? mood.f : 1); L.push({id, c:Math.max(5, Math.round(p/5)*5), n}); }
+      let p=m.p27*Math.pow(TRD.GLUT, n)*(CRASH() || Y32() ? TRD.Y29 : 1)*((mood.k===id || !mood.k) && !(mood.f<1 && n>=1) ? mood.f : 1); L.push({id, c:Math.max(5, Math.round(p/5)*5), n}); }
     return L; }
   function tradeCut(){ const t=trS(), pr=t.pc>0 ? t.pc : TRD.PROT; return t.path==='prot' || t.clk<t.protUntil ? pr : TRD.CUT+(t.path==='crew' ? t.trib : 0); }
   // the fence's mind, once a visit: how he feels about what they bring (g_mind's drives, if there; else a plain coin toss)
@@ -150,7 +151,7 @@
       else h+='<p class="bal">Nothing in the sack. He wants things nobody here has ever seen.</p>';
       h+='<button data-k="1"'+(L.length && !shut ? '' : ' disabled')+'>'+key(1)+(shut ? (donCold() ? 'The Don says no business' : trS().clk<trS().lowUntil ? 'Augie’s lying low after the raid' : t.heat>=TRD.SHUT ? 'Too hot to sell: let it cool' : 'Augie won’t touch it today: too warm for him') : L.length ? 'Sell the sack · '+money(gross-cut)+(cut ? ' (the family’s cut: '+money(cut)+')' : '') : 'Nothing to sell: bring something from today')+'</button>';
       h+='<button data-k="2">'+key(2)+'“What sells, Augie?”</button>';
-      h+='<small>'+(Y29() ? 'Since the crash nobody’s buying: half price, near enough. ' : '')+'Heat '+Math.round(t.heat)+' of 100'+(t.heat>=TRD.SNOOP ? ': the revenue men are asking around' : '')+'. Sold here so far: '+t.sold+' thing'+(t.sold===1?'':'s')+' for '+money(t.take)+'.</small>'; }
+      h+='<small>'+(CRASH() ? 'Since the crash nobody’s buying: half price, near enough. ' : Y32() ? 'Nobody’s had money since ’29: half price, near enough. ' : '')+'Heat '+Math.round(t.heat)+' of 100'+(t.heat>=TRD.SNOOP ? ': the revenue men are asking around' : '')+'. Sold here so far: '+t.sold+' thing'+(t.sold===1?'':'s')+' for '+money(t.take)+'.</small>'; }
     else if(typeof tpDrawMore==='function') h=tpDrawMore(TP.kind, key);
     if(el._h!==h){ el._h=h; el.innerHTML=h; } }
   function tpAct(k){ if(!TP.kind) return false; if(TP.kind==='fence'){ if(k===1) fenceSell(); else if(k===2) augieTips(); else return false; return true; }
@@ -309,10 +310,10 @@
       M.root.visible=!IN.room; if(IN.room) return;
       const side=i%2 ? 1 : -1, row=i<2 ? 1 : 2; let tx, ty, tz;
       if(air){ tx=r.x-sn*30*row+cs*side*24*row; tz=r.z-cs*30*row-sn*side*24*row; ty=r.y+5*row; }
-      else { const a=r.head+Math.PI+side*(0.5+0.35*row), d=20+9*row; tx=r.x+Math.sin(a)*d; tz=r.z+Math.cos(a)*d; ty=groundAt(tx,tz)+0.2; }
+      else { const a=r.head+Math.PI+side*(0.5+0.35*row), d=20+9*row; tx=r.x+Math.sin(a)*d; tz=r.z+Math.cos(a)*d; ty=groundFor(tx,tz,B.g+1)+0.2; }
       const dx=tx-M.x, dy=ty-M.y, dz=tz-M.z, d3=Math.hypot(dx,dy,dz);
       if(d3>1600){ M.x=tx; M.y=ty; M.z=tz; } else if(d3>0.3){ const sp=Math.min(d3/dt, 120+d3*3.2); M.x+=dx/d3*sp*dt; M.y+=dy/d3*sp*dt; M.z+=dz/d3*sp*dt; }
-      const g=groundAt(M.x,M.z); if(d3>20 && M.y<g+10) M.y=g+10;
+      const g=groundFor(M.x,M.z,M.y); if(d3>20 && M.y<g+10) M.y=g+10;
       const fly=air || d3>4; if(Math.hypot(dx,dz)>2) M.hd+=wrapA(Math.atan2(dx,dz)-M.hd)*Math.min(1,6*dt); else M.hd+=wrapA(r.head-M.hd)*Math.min(1,4*dt);
       bdTick(M, dt, {at:fly ? null : [r.x,r.y+6,r.z], fly, flap:15+i*0.7});
       M.root.position.set(M.x, M.y, M.z); M.root.rotation.y=M.hd; }); }
@@ -373,7 +374,7 @@
 
   // ---------- the line on the screen, when nothing else is under way ----------
   function tradeJob(){ const t=trS(), H=W.haul; if(!t || !H) return null;
-    if(NOW()) return H.sack.length ? {key:'pipe', text:Y89() ? 'A sack of marvels for the Don’s fence · the pipe, then Ray’s door' : 'A sack of marvels · through Ray’s door to 1927, to the Don’s fence', pin:TODAY() && !ROAD.ray ? null : wayPin()} : null;
+    if(NOW()) return H.sack.length && roadFound('1927') ? {key:'pipe', text:Y87() ? 'A sack of marvels for the Don’s fence · the pipe, then Ray’s door' : 'A sack of marvels · through Ray’s door to 1927, to the Don’s fence', pin:TODAY() && !ROAD.ray ? null : wayPin()} : null;
     const D=W.don; if(!D) return null;
     if(t.riv===2 && D.stage==='square') return {key:'skua', text:'The Don wants a word about the skuas · the Hotel Pelican’s roof', pin:[D.x, D.y+46, D.z]};
     if((t.owe|0)>0 || t.don==='war') return {key:'cold', text:(t.owe ? 'A '+money(t.owe)+' fine' : money(TRD.WAR))+' on the Don’s table makes it right', pin:[D.x, D.y+46, D.z]};

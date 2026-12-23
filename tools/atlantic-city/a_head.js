@@ -34,14 +34,19 @@ const ACW=(function(){
   // ---------- the world's own state ----------
   const W={ on:false, built:false, root:null, t:0, now:0, last:0, birds:[], me:0, saved:null, hud:null, keysDown:new Set(), pressed:new Set(),
     hour:16.5, night:0, dayK:1, cam:{ yaw:0, pitch:0.18, dist:120, dyaw:0, dpitch:0, drag:null, dragT:-9, mode:0, zoom:1, lx:0, ly:0, lz:0, init:false },
-    sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1989' };   // (they are from 1989: the other years are down the road, g_road)
-  // which Atlantic City: '1927', '1929' (the crash: g4c_29), '1989' (the casino boom: g4b_89) or 'now' (a hundred years
-  // on). One way leads out of each, from a place of its own, and they go round in a ring (g9c_ways). NOW() is any
-  // modern year: 1989 is built as today is, with its own differences (Y89); what is only today's asks TODAY(). 1929 is the
-  // old town two years on, built as 1927 is, with its own differences where Y29() asks
-  const NOW=()=>W.era==='1989' || W.era==='now', Y89=()=>W.era==='1989', TODAY=()=>W.era==='now', Y29=()=>W.era==='1929';
-  const OFFS=()=>W.era==='1929' || W.era==='now';   // (the two years met out of season: late October 1929, and the winter of early 2027)
-  const eraYear=e=>e==='1927' ? 1927 : e==='1929' ? 1929 : e==='1989' ? 1989 : NOW_YEAR;
+    sights:{}, toastT:0, help:true, upd:[], anim:[], tex:{}, mats:[], quiet:false, stats:{}, era:'1987' };   // (they are from 1987: the other years are down the road, g_road)
+  // which Atlantic City: '1927', '1929' (the top and the crash: g4c_29), '1932' (the bottom: g4e_32), '1987' (the casino boom:
+  // g4b_87) or 'now' (a hundred years on). One way leads out of each, from a place of its own, and they go round in a ring
+  // (g9c_ways). NOW() is any modern year: 1987 is built as today is, with its own differences (Y87); what is only today's asks
+  // TODAY(). 1929 and 1932 are the old town later on, built as 1927 is: Y29() and Y32() ask for the one or the other, LATER() for
+  // what stands in both. A year also has its days (g_almanac): FALL() is whether the season was over when the town was built
+  // (from the first of October: 1929 and 1987), CRASH() whether the market has broken (from 24 October 1929)
+  const NOW=()=>W.era==='1987' || W.era==='now', Y87=()=>W.era==='1987', TODAY=()=>W.era==='now', Y29=()=>W.era==='1929', Y32=()=>W.era==='1932', LATER=()=>Y29() || Y32();
+  const FALL=()=>!!W.fall, OFFS=()=>FALL() || W.era==='now';   // (out of season: the autumn of 1929 and of 1987, and the winter of early 2027)
+  const CRASH=()=>Y29() && !!CAL.day && CAL.day[0]>='10-24';
+  const eraYear=e=>e==='1927' ? 1927 : e==='1929' ? 1929 : e==='1932' ? 1932 : e==='1987' ? 1987 : NOW_YEAR;
+  // the tag a line of talk goes by: 27; bm (September and October 1929, before it broke); 29 (after); 32; 87; nw
+  const eraTag=()=>Y87() ? '87' : TODAY() ? 'nw' : Y32() ? '32' : Y29() ? (CRASH() ? '29' : 'bm') : '27';
   // ---------- its own canvas textures (never the kit's BW_TEX: those go when a course is changed) ----------
   function tex(key, w, h, draw, o){
     if(W.tex[key]) return W.tex[key];
@@ -83,18 +88,52 @@ const ACW=(function(){
   // ---------- THE GROUND: one height field for everything a bird can stand on or fly into ----------
   // Cells of 12 units over the whole map: the top of whatever stands there (a roof, a rail, a lamp's globe), 0 for nothing.
   // The ground itself (the sea, the sand, the town, the boards, the piers) is worked out exactly (baseAt).
-  const HF={ C:12, X0:MAP.X0, Z0:MAP.Z0, nx:0, nz:0, h:null, k:null };
-  function hfInit(){ HF.nx=Math.ceil((MAP.X1-MAP.X0)/HF.C); HF.nz=Math.ceil((MAP.Z1-MAP.Z0)/HF.C); HF.h=new Float32Array(HF.nx*HF.nz); HF.k=new Uint8Array(HF.nx*HF.nz); }
+  const HF={ C:12, X0:MAP.X0, Z0:MAP.Z0, nx:0, nz:0, h:null, k:null, s:null };
+  function hfInit(){ HF.nx=Math.ceil((MAP.X1-MAP.X0)/HF.C); HF.nz=Math.ceil((MAP.Z1-MAP.Z0)/HF.C); HF.h=new Float32Array(HF.nx*HF.nz); HF.k=new Uint8Array(HF.nx*HF.nz); HF.s=new Uint8Array(HF.nx*HF.nz); HF.u=new Map(); }
   // a solid's top over a rectangle (axis-aligned), and what it is (1 a roof, 2 a rail or a perch, 3 a lamp, 4 a tree or a pole)
-  function hfBox(x0,x1,z0,z1,top,kind){ if(!HF.h || W.noHF) return;
+  // (rough: the top is only about right, a dome, a pitched roof; what is drawn there settles it afterwards, hfDrawn)
+  function hfBox(x0,x1,z0,z1,top,kind,rough){ if(!HF.h || W.noHF) return;
     const i0=clamp(Math.floor((Math.min(x0,x1)-HF.X0)/HF.C),0,HF.nx-1), i1=clamp(Math.floor((Math.max(x0,x1)-HF.X0)/HF.C),0,HF.nx-1);
     const j0=clamp(Math.floor((Math.min(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1), j1=clamp(Math.floor((Math.max(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1);
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; } } }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
+  // WHAT IS DRAWN IS WHAT IS STOOD ON. A building's own faces, those that look up, are laid into the cells where something solid is
+  // known to be: a roof gets the slab that lies on it, a gable its slope, a chimney, a tank and a dome their own heights; and a cell the
+  // building only just reaches into is let go, so that nobody stands on the air beside a roof. Nothing is made solid here that was not
+  // (an arch, a porch, a sign on legs stays as it was given), but for what is said to be. parts: models where they stand, or pairs of
+  // one shape and its list of places as batch() takes them. (24 December 2026: two thirds of all the roof there was had the birds in it
+  // up to the belly, by the slab's nine units: the field had the walls' height, and nobody had told it of the slabs. roof-test.mjs)
+  function hfDrawn(parts, solid){ if(!HF.h || W.noHF) return; const C=HF.C, D=new Map(), S=new Set(), v=new T.Vector3(), d=new T.Object3D(), A=new Float32Array(9); let i0=1e9, i1=-1, j0=1e9, j1=-1;
+    const tri=()=>{ const ax=A[0], ay=A[1], az=A[2], ux=A[3]-ax, uy=A[4]-ay, uz=A[5]-az, wx=A[6]-ax, wy=A[7]-ay, wz=A[8]-az, nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx, l=Math.hypot(nx,ny,nz); if(!(ny>0.2*l)) return;
+      const a0=Math.max(0,Math.floor((Math.min(ax,A[3],A[6])-HF.X0)/C)), a1=Math.min(HF.nx-1,Math.floor((Math.max(ax,A[3],A[6])-HF.X0)/C)), b0=Math.max(0,Math.floor((Math.min(az,A[5],A[8])-HF.Z0)/C)), b1=Math.min(HF.nz-1,Math.floor((Math.max(az,A[5],A[8])-HF.Z0)/C)), k=1/(ux*wz-uz*wx), e=-1e-4, flat=ny>0.985*l;
+      for(let j=b0;j<=b1;j++) for(let i=a0;i<=a1;i++){ const q=j*HF.nx+i, mx=HF.X0+(i+0.5)*C-ax, mz=HF.Z0+(j+0.5)*C-az; for(let m=0;m<4;m++){ const px=mx+(m&1?3:-3), pz=mz+(m&2?3:-3), s=(px*wz-pz*wx)*k, t=(ux*pz-uz*px)*k; if(s<e || t<e || s+t>1-e) continue;
+          // (on a slope: half way between the cell's middle and the highest spot looked at)
+          let y=ay+s*uy+t*wy; if(!flat) y=(y+ay+((mx*wz-mz*wx)*uy+(ux*mz-uz*mx)*wy)*k)/2; const h=D.get(q); if(h==null || y>h+0.01){ D.set(q,y); if(flat) S.delete(q); else S.add(q); } } }
+      if(a0<i0) i0=a0; if(a1>i1) i1=a1; if(b0<j0) j0=b0; if(b1>j1) j1=b1; };
+    for(const [geo,list] of Array.isArray(parts) ? parts : [[parts]]){ const g=geo.index ? geo.toNonIndexed() : geo, P=g.attributes.position.array, n=P.length;
+      if(list) for(const o of list){ d.position.set(o.x,o.y,o.z); if(o.q) d.quaternion.copy(o.q); else d.rotation.set(o.rx||0,o.ry||0,o.rz||0,o.o||'YXZ'); d.scale.set(o.s, o.sy!=null?o.sy:o.s, o.sz!=null?o.sz:o.s); d.updateMatrix(); for(let q=0;q<n;q+=9){ for(let m=0;m<9;m+=3){ v.set(P[q+m],P[q+m+1],P[q+m+2]).applyMatrix4(d.matrix); A[m]=v.x; A[m+1]=v.y; A[m+2]=v.z; } tri(); } }
+      else for(let q=0;q<n;q+=9){ for(let m=0;m<9;m++) A[m]=P[q+m]; tri(); }
+      if(g!==geo) g.dispose(); }
+    const was=new Map(); for(const [q,y] of D){ if(HF.k[q]!==1 && !(solid && !HF.k[q])) continue; const h=HF.h[q]; if(HF.s[q]===1 || y>h){ was.set(q,h); HF.h[q]=y; HF.k[q]=1; HF.s[q]=S.has(q)?2:0; } }
+    for(let j=Math.max(1,j0-2);j<=Math.min(HF.nz-2,j1+2);j++) for(let i=Math.max(1,i0-2);i<=Math.min(HF.nx-2,i1+2);i++){ const q=j*HF.nx+i; if(HF.s[q]!==1 || D.has(q)) continue; for(const e of [1,-1,HF.nx,-HF.nx,HF.nx+1,HF.nx-1,1-HF.nx,-1-HF.nx]) if(was.has(q+e) && Math.abs(was.get(q+e)-HF.h[q])<0.01){ HF.h[q]=0; HF.k[q]=0; HF.s[q]=0; break; } } }
+  // a thing that hangs or stands on posts, with room under it (a street's name board, a canopy over a door): its top is a perch like any
+  // other, and a bird lower than its underside goes beneath it. (Until 23 December 2026 each was a wall down to the ground.)
+  function hfHang(x0,x1,z0,z1,top,under,kind){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
+    for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i; if(top<=HF.h[q]) continue; HF.u.set(q,[top,under,HF.h[q],HF.k[q]]); HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=0; } }
+  // (a shop's awning, sloping down to its edge; a beach umbrella. Kind 5: on the buildings' shade map they are not walls: g_sun.js)
+  function hfAwning(a){ for(let x=a.x0+4;x<a.x1;x+=HF.C) for(let o=4;o<a.d+2;o+=HF.C){ const z=a.z+a.f*Math.min(o,a.d-1), y=a.y-o*a.k; hfHang(x,x,z,z,y,y-7,5); } }
+  function hfUmbrella(x,z,r,y,h){ for(let b=z-r;b<=z+r;b+=HF.C*0.9) for(let a=x-r;a<=x+r;a+=HF.C*0.9){ const d=Math.hypot(a-x,b-z); if(d<=r) hfHang(a,a,b,b,y+h*(1-d/r),y,5); } }
+  // what stands there from the ground up, whatever hangs over it
+  function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const q=Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C), o=HF.u.get(q); return o && Math.abs(o[0]-HF.h[q])<0.01 ? o[2] : h; }
+  // the ground for one whose feet are at a height: what hangs above him is not in his way
+  function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C), o=HF.u.get(j*HF.nx+i); if(!o || Math.abs(o[0]-HF.h[j*HF.nx+i])>0.01 || feet>o[1]-15) return g; return Math.max(baseAt(x,z).y, o[2], landTop(x,z)); }
+  function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const o=HF.u.get(Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C)); return o[3]===2 ? 'rail' : o[3]===3 ? 'lamp' : 'roof'; }
   // a rotated rectangle (centre, half sizes, angle about y)
   function hfRot(cx,cz,hx,hz,a,top,kind){ const c=Math.cos(a), s=Math.sin(a), R=Math.hypot(hx,hz);
     for(let z=cz-R; z<=cz+R; z+=HF.C*0.7) for(let x=cx-R; x<=cx+R; x+=HF.C*0.7){ const dx=x-cx, dz=z-cz, u=dx*c-dz*s, v=dx*s+dz*c; if(Math.abs(u)<=hx && Math.abs(v)<=hz) hfBox(x,x,z,z,top,kind); } }
-  function hfDisc(cx,cz,r,top,kind){ for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r) hfBox(x,x,z,z,top,kind); }
-  function hfAt(x,z){ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i<0||j<0||i>=HF.nx||j>=HF.nz) return 0; return HF.h[j*HF.nx+i]; }
+  function hfDisc(cx,cz,r,top,kind,rough){ for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r) hfBox(x,x,z,z,top,kind,rough); }
+  function hfAt(x,z){ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i<0||j<0||i>=HF.nx||j>=HF.nz) return 0; const q=j*HF.nx+i; return HF.s[q]===2 ? hfSlope(x,z,q) : HF.h[q]; }
+  // (a slope runs from one cell to the next, it does not go up in steps)
+  function hfSlope(x,z,q){ const u=(x-HF.X0)/HF.C-0.5, v=(z-HF.Z0)/HF.C-0.5, i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, h=HF.h[q], w=j*HF.nx+i, f=e=>{ const y=HF.h[w+e]; return Math.abs(y-h)<16 ? y : h; }; return (f(0)*(1-a)+f(1)*a)*(1-b)+(f(HF.nx)*(1-a)+f(HF.nx+1)*a)*b; }
   function hfKind(x,z){ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i<0||j<0||i>=HF.nx||j>=HF.nz) return 0; return HF.k[j*HF.nx+i]; }
   // what the ground is, without anything standing on it: its height and its kind ('sea' | 'sand' | 'town' | 'deck' | 'marsh')
   function onPier(x,z){ for(const p of PIERS) if(Math.abs(x-p.x)<=p.w/2 && z>=MAP.BW_Z1-2 && z<=p.z1) return p; return null; }

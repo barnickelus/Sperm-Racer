@@ -1,5 +1,5 @@
   // ---------- WHAT THE OTHER BIRDS SAY: the pigeons of the boards, the Don's table, the crew and the skuas ----------
-  // A piece is {y, w, l}: y the years it belongs to ('27' '29' '89' '26', none: any), w what the sky or the sea must be doing
+  // A piece is {y, w, l}: y the years it belongs to ('27' '29' '87' '26', none: any), w what the sky or the sea must be doing
   // (the weather's tags, or a kind of sea, or 'nt' for night), l its lines, [who, words]. Who: a and b, two pigeons; don, nicky,
   // sal, augie, the family; t and v, Tony and Vinny.
   // All of it is made up for the game. Nobody is quoted. flock-lines.mjs lists what has to be recorded.
@@ -62,13 +62,13 @@
     {y:['29'],l:[['a','He put a dime in the telescope and looked at nothing.'],['b','Maybe nothing’s what he wanted to see.']]},
     {y:['29'],l:[['b','He gave me the whole roll. Didn’t even tear it.'],['a','That’s not generous. That’s a bad day.']]},
     {y:['29'],l:[['a','Season’s over.'],['b','Is it the season, or is it everything?'],['a','Eat your seed.']]},
-    // 1989
-    {y:['89'],l:[['b','Busload just let out. Rolls of quarters.'],['a','I can’t eat a quarter. Where’s the sandwich people?']]},
-    {y:['89'],l:[['a','That guy lost his shirt in there.'],['b','He’s wearing a shirt.'],['a','It’s a figure of speech.'],['b','It’s a nice shirt.']]},
-    {y:['89'],l:[['b','She’s got more hair than I got feathers.'],['a','And it moves less.']]},
-    {y:['89'],l:[['a','No clocks in there. No windows either.'],['b','How do they know when to eat?'],['a','They don’t. That’s how come we do.']]},
-    {y:['89'],l:[['a','The whole block behind that place is gone.'],['b','I had a cousin on that block.'],['a','Everybody had a cousin on that block.']]},
-    {y:['89'],l:[['b','Guy’s carrying his radio on his shoulder.'],['a','Looks heavy.'],['b','Sounds heavy.']]},
+    // 1987
+    {y:['87'],l:[['b','Busload just let out. Rolls of quarters.'],['a','I can’t eat a quarter. Where’s the sandwich people?']]},
+    {y:['87'],l:[['a','That guy lost his shirt in there.'],['b','He’s wearing a shirt.'],['a','It’s a figure of speech.'],['b','It’s a nice shirt.']]},
+    {y:['87'],l:[['b','She’s got more hair than I got feathers.'],['a','And it moves less.']]},
+    {y:['87'],l:[['a','No clocks in there. No windows either.'],['b','How do they know when to eat?'],['a','They don’t. That’s how come we do.']]},
+    {y:['87'],l:[['a','The whole block behind that place is gone.'],['b','I had a cousin on that block.'],['a','Everybody had a cousin on that block.']]},
+    {y:['87'],l:[['b','Guy’s carrying his radio on his shoulder.'],['a','Looks heavy.'],['b','Sounds heavy.']]},
     // today
     {y:['26'],l:[['a','They put spikes on the ledge.'],['b','Which ledge?'],['a','The good ledge.']]},
     {y:['26'],l:[['a','She took a picture of me. Didn’t even ask.'],['b','What’d you do?'],['a','Walked toward her.']]},

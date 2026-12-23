@@ -143,7 +143,7 @@ function voiceExpress(p,{act,heat=0,cue,energy=1,lively=0,strength=1}={}){
 // each speaker gets what a life leaves in a voice: roughness (grain: the cycles of the voice uneven, more with age and in
 // anger), breath in the tone (husk), a creak as the line runs down (creak), long or short pauses (rest), a tune they fall
 // into at the end of a phrase (tune: 1 lifts, -1 drops, 2 sings, 0 none), and an in-breath before a long line or a heated one
-// (breath). own: three numbers from 0 to 1 that are this person's for good. now: 1989 and today, when more of the young let a
+// (breath). own: three numbers from 0 to 1 that are this person's for good. now: 1987 and today, when more of the young let a
 // plain statement rise at its end.
 function voiceWay(p,{age=40,size=100,fem=0,lively=0,own=[.5,.5,.5],text='',now=false}={}){
  const [a,b,c]=own, old=Math.max(0,Math.min(1,(age-48)/30)), hot=p.feeling==='hot'?p.stirred||0:0, afraid=p.feeling==='fear'?p.stirred||0:0;

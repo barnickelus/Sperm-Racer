@@ -55,8 +55,8 @@ LANES = {'CLO': 'Clothing and what people carry', 'BRD': 'Brands, advertising an
          'TOP': 'Topics, news, slang and customs', 'MAP': 'Maps and geography',
          'TRN': 'Transport and sounds', 'FUN': 'Food, shops, amusements and entertainment',
          'ECO': 'The economy by year and the price of land'}
-ERAS = ('1927', '1929', '1989', 'now')
-ERA_NAMES = {'1927': '1927, summer', '1929': '1929, late October', '1989': '1989, summer', 'now': 'Now (2025 to 2026)'}
+ERAS = ('1927', '1929', '1932', '1987', '1989', 'now')
+ERA_NAMES = {'1927': '1927, summer', '1929': '1929, September to November', '1932': '1932, summer', '1987': '1987, late August to October', '1989': '1989, summer', 'now': 'Now (2025 to 2026)'}
 TYPES = ('fact', 'number', 'term', 'event', 'object', 'place', 'reference')
 BASIS = ('stated', 'inferred', 'observed')
 CONF = ('high', 'medium', 'low')

@@ -7,9 +7,47 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-23, tenth round: five dates on the tops and bottoms, buying up the town, people with weight
+
+**Not live.** On the working branch only; the live game is still the ninth round (edition 08e10ed6). It needs his word for main.
+
+Done
+- **The five dates** (his "Yes"): home 25 August 1987, the winter of 2027, 1927, 3 September to 14 November 1929, and a new stop, July 1932. Real weather and
+  real closes for every day. 1932 is a town of its own (`g4e_32.js`): as many people as in 1927 with less in their pockets, shops shut, the savings window boarded, and
+  Mr. Finch paying everybody back off a card table (`g5_time.js`).
+- **The crash can be played** (`g9f_market.js`): the broker lends in 1927 and 1929 (three for one) and 1987 (two for one), takes bets on a fall, and sells them out when
+  it goes wrong. They can sleep to the next day, a week, or a date that matters. The house holds at most $5,000 of their money, or one crash bought the whole town.
+- **The town can be bought** (`g9g_land.js`): eleven blocks of four lots under their real street names. In 1932 for the taxes; at home a casino pays five times for a
+  whole one. Yellow posts, gold squares on the map, and an errand on the screen for each step.
+- **"There's an invisible boundary where you follow ray between buildings."** The house pulled down for the lane was not drawn, but its walls still stood.
+- **"Make sure the charactars dont know things from time travel before there supposed to. Event driven dialogue?"** `g_know.js`: a bird's line carries what he must have seen
+  first. The town's news and talk were written again for the new days, each from a record, and each piece told three ways: straight, as they say, and all wrong.
+- **"Roof top grounding overlapping"**: roofs have a surface the birds stand on, and a shade under them; the two are never in one place on the ground.
+- **"The beach towels glow and look kinda weird from far away"**: a colour below black in the far towels, blown up by the glow. Fixed for everything drawn that way.
+- **"When they bump into each other they kinda slide"**: a push moves the body over its feet, then a step follows. Everybody's feet stay where they are put.
+- Eight tests in a browser now (`CLAUDE.md`, "The game"), among them one that plays the money through its panels.
+- **All of it is recorded:** 2,845 new takes; 755 takes of 1989's talk that nobody says any more are gone, the first recordings all kept. Fifteen checks and all eight browser tests pass in
+  all five years. Against the live game the page and its list of voices are 116 KB more to fetch and the voices 48 MB more to store (a voice is only fetched when somebody is about to speak).
+
+Learned
+- **Lines written straight into code are silent**, and no check noticed for weeks: the birds' answers at Mr. Finch's window and at the Don's feast were never recorded. They live in
+  the tables now.
+- `pack-scenes.py drop` keeps only what the six line lists ask for, and other lists have voices too (`cast-v1.json`): to clear old takes out, give it everything except what the old lists had
+  and the new ones do not.
+- Check a sentence of history against its record before writing it, not after: six of the notes drafted for 1932 said more than their records did.
+- A test that turns the clock back between runs breaks the birds' strokes (`W.last` must never go backward). It is the test's fault, not the game's.
+- `foot-test.mjs` lets a foot slip by up to 15 per cent of the body's own movement (it was written with 10), and `glow-test.mjs` lets one dot in 200,000 by: both were loosened when the
+  rule proved stricter than the eye. If he sees sliding or glowing again, look there first.
+
+Open
+- His word on going live. The fixes to his pictures cannot go alone: they are in the same commits as the dates.
+- **What a lot cost in 1932 is a guess**, as is the autumn of 1929. `HISTORY.md` says so; the birds' screens do not.
+- The Sultana Palace stands open in 1987, three years early, as the game's licence.
+- Ears: the Don on the tablet, Tony's words, the transatlantic accent (for everybody in the old years, or only the well-to-do?).
+
 ## 2026-12-23, ninth round: whole signs, right prices, one-way tunnels, the story's people redrawn, a worn 2027
 
-Not live: on the working branch with the eighth round, waiting for his word. It began with five pictures from his tablet.
+**Live since 23 December 2026, edition 08e10ed6, together with the eighth round** (his word: "Put live"). It began with five pictures from his tablet.
 
 Done
 - "Some of the signs are missing half." The glaze that lays colour into shadows darkened the lower half of any sign it touched at an angle (`g_sun.js`). Signs are whole in all years.
@@ -31,13 +69,21 @@ Learned
 - The first worn town was overdone: flaking paint read as camouflage and too many boards were new. Wear reads best when most things are only tired and a few are ruined, next to a shop that is fine.
 - Rust and missing letters on signs must be few: he has just complained of half signs.
 
+Next (his word, 23 December 2026): "for the next iteration, i think we should move the dates to time the peaks and busts. But the current day is what it is."
+Then: "Let's get the dates dialed in first. I want them to play the crash on the market but the atlantic city acquiring land
+monopoly theme is important also. So they meed to buy up properties at some point." **Agreed and built in the tenth round:** summer 1927 (find money, buy shares, 186) → 3 September to 13 November 1929 (sell at 381, bet on the fall to 199) →
+a new stop, July 1932 (shares 41, land on the floor: buy whole blocks) → home, moved from 1989 to 25 August 1987 (2,722;
+the crash of 19 October is the deadline; casinos pay most for a block they need). 2027 stays. What a lot cost in 1932 is not
+recorded: the $100 sheriff's-sale bids (ECO-013, 038) are the lender's formality, so any 1932 price is a guess and must be
+called one in HISTORY.md. New records for this: ECO-052 to 054.
+
 Open
 - **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.
 - Ears: the new voices of Emil (the pipe maker) and the broker. The questions of the eighth round are still open: the Don on the tablet, Tony's words, the transatlantic accent.
 
 ## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
 
-Not live: on the working branch, waiting for his word.
+Live with the ninth round (edition 08e10ed6).
 
 Done
 - "Hands are hard to do without making them look like sausages", "too dark of a line rendering creases like this create the look of a severed or

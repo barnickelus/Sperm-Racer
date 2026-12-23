@@ -199,7 +199,7 @@
     const D=W.don; if(!D) return;
     const B=me(), r=B.r, t=W.t, dx=D.x-r.x, dz=D.z-r.z, d=Math.hypot(dx,dz), onRoof=B.mode!=='air' && Math.abs(B.g-D.y)<14 && d<130;
     mobAnim(dt, B, d); talkTick(dt); salTick(dt); agentTick(dt);
-    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, F2.gull?'Best fish in Jersey!':'Nice fella, that Don.', 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
+    if(D.feastDone){ const F2=D.feastDone; D.feastDone=null; say(F2, birdOne(F2,'feast'), 2.2); timeDeed('feast', F2); donStage('owe'); toast('Fed by the family','Lovely fish. Now you owe Don Pellicano a favor.'); }
     // the hat, carried: under the beak of whichever bird you fly
     if(D.carrying){ const h=D.carrying, s=Math.sin(r.head), c=Math.cos(r.head); h.position.set(r.x+s*5, r.y-(B.mode==='air'?7:4.5), r.z+c*5); h.rotation.set(Math.sin(t*5)*0.15*(B.mode==='air'?1:0), r.head, Math.sin(t*3.3)*0.12); }
     if(!W.cover){
@@ -248,13 +248,13 @@
       let tx, ty, tz; const side=Math.cos(r.head), sid=-Math.sin(r.head);
       if(S.mode==='home'){ const P=D.salPerch; tx=P[0]; ty=P[1]; tz=P[2]; }
       else if(B.mode==='air'){ tx=r.x+side*26-Math.sin(r.head)*6; tz=r.z+sid*26-Math.cos(r.head)*6; ty=r.y+4; }
-      else { tx=r.x+side*20; tz=r.z+sid*20; ty=groundAt(tx,tz)+0.2; }
+      else { tx=r.x+side*20; tz=r.z+sid*20; ty=groundFor(tx,tz,B.g+1)+0.2; }
       const dx=tx-S.x, dy=ty-S.y, dz=tz-S.z, dd=Math.hypot(dx,dz), d3=Math.hypot(dx,dy,dz);
       const sp=Math.min(d3/dt, S.mode==='home' ? 300 : 340*(d3>300?1:0.5+d3/600)+(B.mode==='air'?B.v:0)*0.6);
       if(d3>0.5){ S.x+=dx/d3*sp*dt; S.y+=dy/d3*sp*dt; S.z+=dz/d3*sp*dt; }
       if(dd>2) S.hd+=wrapA(Math.atan2(dx,dz)-S.hd)*Math.min(1,6*dt); else if(B.mode!=='air') S.hd+=wrapA(Math.atan2(r.x-S.x,r.z-S.z)-S.hd)*Math.min(1,4*dt); else S.hd+=wrapA(r.head-S.hd)*Math.min(1,4*dt);
       // (over the roofs, not through them)
-      const g=groundAt(S.x,S.z); if(d3>30 && S.y<g+14) S.y=g+14;
+      const g=groundFor(S.x,S.z,S.y); if(d3>30 && S.y<g+14) S.y=g+14;
       const settled=d3<3 && (S.mode==='home' || B.mode!=='air');
       fly=!settled;
       if(S.mode==='out' && d3<60){ S.mode='with'; salArrived(); }
@@ -268,9 +268,12 @@
 
   // the line on the screen: what comes next, and an arrow that points the way to it
   const _jf=new T.Vector3(), JOB_WAY=['straight ahead','ahead, to the right','to your right','behind you, to the right','behind you','behind you, to the left','to your left','ahead, to the left'], JW={a:0, k:0, t:0};
+  // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then what their land is waiting for: g9g_land; then the Don's; then the trade's: g9e_trade)
+  // (in 1932 the money and the land come before the way home: it is what they are there for, and the lit pipe will wait)
+  const jobMoney=()=>timeJob() || landJob(), jobNow=()=>(Y32() ? jobMoney() || roadJob() : roadJob() || jobMoney()) || (W.don && DON_JOB[W.don.stage] ? null : tradeJob() || roadJob(true));
   function hudJob(force){
     if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
-    const F=roadJob() || timeJob() || (D && DON_JOB[D.stage] ? null : tradeJob() || roadJob(true));   // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then the Don's; then the trade's: g9e_trade)
+    const F=jobNow();
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }
     if(!text) return;

@@ -50,7 +50,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uShy:PPL.u.uShy,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
@@ -63,7 +63,7 @@ const acFocus=(()=>{
     ).replace('N=normalMatrix*normal;', 'N=normalMatrix*hn;');
     mat.fragmentShader=PPL_COVERAGE+mat.fragmentShader.replace('void main(){',
       'void main(){ if(faceRank()>=uFaceMix)discard;');
-    return ()=>{for(const key of ['aAct','aAim'])u[key].value.fromBufferAttribute(read(key),q.gi)};
+    return ()=>{for(const key of ['aAct','aAim','aOff','aPose','aMove'])u[key].value.fromBufferAttribute(read(key),q.gi)};
   }
   function tick(r){
     if(!PPL.u||!W.root||W.cover||GATE.ph||IN.room||IN.ph){if(live||choice)reset();return}

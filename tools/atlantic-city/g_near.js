@@ -29,6 +29,31 @@
       float st=bwN(vec2(u*0.5, v*0.018)); c*=1.0-0.08*k*smoothstep(0.58,0.86,st);
       c*=1.0-0.14*k*(1.0-smoothstep(0.0,12.0,v))*step(0.0,v); } }`;
 
+  // a flat roof, which is where a bird spends half its life: a pale coping round it, and inside that the roofing, each house its own
+  // (tar, gravel, silver paint, old green felt), with the rain's stains and a shade along the coping at any distance. Close to, the
+  // felt lies in strips with tar along the laps, there is a mended patch or two, and grit. (Until 24 December 2026 every flat roof in
+  // town was one blank cream sheet, and birds on it looked cut out and laid on paper: the steward's pictures of the 23rd.)
+  // vRf: where on the roof (x, z from its middle), and half its size; vRh: this roof's own number
+  // (the roofing itself. a: where on the roof, along it and across; h: the roof's own number; e: how far in from the edge. Leaves q; needs fw)
+  const ROOF_FIELD=(a,h,e)=>`
+      vec3 q=${h}<0.24 ? ${bwG3(0x9c94a0)} : ${h}<0.46 ? ${bwG3(0xb9ac98)} : ${h}<0.62 ? ${bwG3(0xc4c4c8)} : ${h}<0.76 ? ${bwG3(0x93a294)} : ${h}<0.88 ? ${bwG3(0xa89084)} : ${bwG3(0x7c7484)};
+      float n=bwN(vSW.xz*0.023+${h}*19.0), n2=bwN(vSW.xz*0.071+${h}*7.0);
+      q*=0.93+0.14*n; q*=1.0-0.13*smoothstep(0.6,0.66,n)*smoothstep(0.25,0.4,n2);   // (where the rain stands and dries)
+      float nk=acwNear(190.0,560.0)*(1.0-smoothstep(0.5,1.4,fw));
+      if(nk>0.01){ vec2 a=${a}; float wb=(bwN(vSW.xz*0.11)-0.5)*0.9, s=a.y/22.0+${h}*3.0, id=floor(s), len=74.0+20.0*bwH(vec2(id,${h})), t=a.x/len+bwH(vec2(id,3.0+${h}))*5.0;
+        float lap=max(bwLine((fract(s)-0.5)*22.0+wb,0.55), bwLine((fract(t)-0.5)*len+wb,0.5)*step(0.08,abs(fract(s)-0.0)));
+        q*=mix(1.0, 0.95+0.09*bwH(vec2(id,floor(t))), nk); q=mix(q, q*0.66, lap*0.8*nk);
+        // (a mended patch: a square of new felt, tarred round its edge)
+        vec2 pc=floor(vSW.xz/86.0), pf=(fract(vSW.xz/86.0)-0.5)*86.0-(vec2(bwH(pc+1.7),bwH(pc+5.1))-0.5)*44.0; float ph=bwH(pc+${h}*31.0);
+        if(ph>0.62){ vec2 ps=vec2(8.0+9.0*fract(ph*17.0), 7.0+7.0*fract(ph*41.0)), d2=abs(pf+wb)-ps; float pd=max(d2.x,d2.y)+0.8*wb; q=mix(q, q*0.8, (1.0-smoothstep(-0.4,0.4,pd))*nk*step(3.0,${e})); q=mix(q, q*0.55, bwLine(pd,0.7)*nk*0.8*step(3.0,${e})); }
+        vec2 gp=mod(vSW.xz,vec2(211.0,197.0)); q*=1.0+nk*(1.0-smoothstep(0.08,0.26,fw))*(0.12*bwN(gp*1.7)-0.06+0.1*step(0.985,bwH(floor(gp*0.8)+9.0))); }`;
+  const ROOFTOP={ vdecl:'varying vec4 vRf; varying float vRh;\n', fdecl:'varying vec4 vRf; varying float vRh;\n',
+    vtx:'#ifdef USE_INSTANCING\n { vec2 rs=vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz)); vRf=vec4(position.xz*rs, rs*0.5); vRh=fract(sin(dot(floor(instanceMatrix[3].xz),vec2(12.9898,78.233)))*43758.5453); }\n #else\n vRf=vec4(0.0); vRh=0.0;\n #endif\n',
+    frag:`if(normalize(vSN).y>0.9 && vRf.z>1.0){ vec2 e=vRf.zw-abs(vRf.xy); float ed=min(e.x,e.y), fw=max(fwidth(vRf.x),fwidth(vRf.y)), rim=6.5, on=smoothstep(rim-0.3-fw,rim+0.3+fw,ed);
+      `+ROOF_FIELD('(vRf.z>=vRf.w ? vRf.xy : vRf.yx)','vRh','ed-rim')+`
+      q*=1.0-0.3*(1.0-smoothstep(0.0,11.0,ed-rim));   // (the coping's own shade)
+      diffuseColor.rgb=mix(diffuseColor.rgb, q, on); diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine(ed-rim,0.5)*0.55*bwRange(vSW.x+vSW.z)*(1.0-smoothstep(0.8,2.4,fw))); }` };
+
   // a window close to: the sashes' meeting rail and the bar down the middle, painted; a curtain drawn back in about half of
   // them, a blind half down in some; the sky's gleam on the upper glass by day
   const NEAR_WINDOW=`{ float nkw=acwNear(140.0,420.0)*step(st,2.5)*inW;

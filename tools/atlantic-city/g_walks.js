@@ -13,14 +13,15 @@
   const WALK_MAX=()=>W.quality<0.8 ? 8 : 14, _wp={};
   // ---- one person's own numbers ----
   // where they are and which way they face, now, without the step aside for a tram
-  function walkAt(q){ const a=q.act; pplPos(q,_wp); if(a && a.id>16.5){ const dx=a.ax-q.x, dz=a.az-q.z, dl=Math.hypot(dx,dz), go=a.sp>0 && dl>0.01 ? Math.min(dl,a.sp*Math.max(0,W.t-a.t0))/dl : 0; _wp.x=q.x+dx*go; _wp.z=q.z+dz*go; } return _wp; }
+  const walkWait=a=>a.id>18.999 && a.id<21 ? 0.3 : 0;   // (who starts from rest turns to where they are going first, and then goes)
+  function walkAt(q){ const a=q.act; pplPos(q,_wp); if(a && a.id>16.5){ const dx=a.ax-q.x, dz=a.az-q.z, dl=Math.hypot(dx,dz), go=a.sp>0 && dl>0.01 ? Math.min(dl,a.sp*Math.max(0,W.t-a.t0-walkWait(a)))/dl : 0; _wp.x=q.x+dx*go; _wp.z=q.z+dz*go; } return _wp; }
   const walkY=(x,z)=>z<0 ? MAP.DECK_Y : roomY(x,z);
   function walkStand(q, x, z, hd, y, pose){ q.x=x; q.z=z; q.hd=wrapA(hd); q.y=y; q.L=0; q.pose=pose||0; roomPut(q); }
   function walkSet(q, id, t0, dl, ax, az, sp){ q.act={id, t0, t1:1e9, dl, ax, az, sp, free:0, wk:true}; mindPut(q); }
   // a straight stretch from here to there. stop: the feet come together at the end; the start is from rest unless they are walking already
   function walkLeg(q, s){ const K=q.wk, p=walkAt(q), x=p.x, z=p.z, moving=!!K.go && q.act && q.act.id>16.5 && q.act.sp>0, hd=p.hd, w=s.w!=null ? s.w : moving ? q.act.dl+Math.hypot(q.act.ax-q.x,q.act.az-q.z) : 0;
     const y0=walkY(x,z), y1=walkY(s.x,s.z), sand=z>MAP.BW_Z1 && s.z>MAP.BW_Z1 && !onPier(x,z); walkStand(q, x, z, hd, y0, 0);
-    const f=sand ? 0.992 : clamp((y1-y0+64)/256,0,0.98); walkSet(q, 17+(s.stop?1:0)+(moving?0:2)+f, W.t, w, s.x, s.z, q.sp); K.go=true; K.end=W.t+Math.hypot(s.x-x,s.z-z)/q.sp; walkReach(q, s.x, s.z); }
+    const f=sand ? 0.992 : clamp((y1-y0+64)/256,0,0.98); walkSet(q, 17+(s.stop?1:0)+(moving?0:2)+f, W.t, w, s.x, s.z, q.sp); K.go=true; K.end=W.t+Math.hypot(s.x-x,s.z-z)/q.sp+(moving ? 0 : 0.3); walkReach(q, s.x, s.z); }
   // they stay where they are, turned to (ax,az), doing n
   function walkDwell(q, s){ const K=q.wk, p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); walkSet(q, 24+(s.n||0), W.t, 0, s.ax, s.az, -1); K.go=false; K.end=W.t+s.t; }
   // the pictures of their stretch of shore take in where they are going (its round of sight: e_people.js)
@@ -28,7 +29,9 @@
   // is the straight way free, for somebody of ordinary width?
   function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
   // ---- setting out, being interrupted, and going home ----
-  function walkStart(q, steps, what){ q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what; walkNext(q); }
+  function walkStart(q, steps, what){ if(q.L>0.5 && q.pose===1) steps.unshift({do(q){ const now=W.t, {dl,st}=actBegin(q); q.act={id:15, t0:now, t1:now+st+9, dl, st, tr:0, ax:0, az:0, sp:0, free:0, wk:true}; mindPut(q); q.wk.end=now+st+0.04; }});   // (they finish the step they are in)
+    q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what; walkNext(q);
+    if(q.sd || q.sh){ q.sd=0; q.sh=0; ASIDE.U.delete(q); pplOffPut(q); } }   // (they set out from where they are, the step aside and all)
   function walkNext(q){ const K=q.wk, s=K.steps[++K.i]; K.lock=!!(s && s.lock); if(!s){ walkDone(q); return; } s.do(q, s); }
   function walkDone(q){ const i=WK.on.indexOf(q); if(i>=0) WK.on.splice(i,1); q.wk=null; q.wkT=W.t; }
   // (the clock was moved, or the year is left: whoever is out on something is back where they belong, at once)
@@ -45,7 +48,7 @@
     if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
-  const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<q.act.t1+0.3) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
+  const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
   function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
     for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
       if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
@@ -145,16 +148,16 @@
     try{ const kid=r=>r.kind==='kid'||r.kind==='nkid', cold=OFFS();
       for(const r of PPL.rec) if(r.where==='rail' && r.z>A.BW_Z1-30){ const s=nearStair(r.x,STAIR_W+9); if(s!=null) r.x=s+(r.x<s?-1:1)*(STAIR_W+24+14*mh(r,46)); }   // (nobody leans on the air where the steps go down)
       for(const r of PPL.rec){ if(r.say || r.L>0.5 || r.do) continue; const v=rnd(), w=rnd();
-        if(r.where==='rail' && r.pose===0 && !r.phone && !(r.grp && r.grp.m) && !kid(r)){ if(v<0.52){ r.z=A.BW_Z1-12.8; r.hd=(w-0.5)*0.16; add(r,2); } else if(v<0.6 && !cold) add(r,5); else if(v<0.66 && !TODAY()) add(r,6); else if(v<(Y29()?0.86:0.74) && !TODAY()){ add(r,7); r.hd=Math.PI*(0.8+0.4*w); } }
+        if(r.where==='rail' && r.pose===0 && !r.phone && !(r.grp && r.grp.m) && !kid(r)){ if(v<0.52){ r.z=A.BW_Z1-12.8; r.hd=(w-0.5)*0.16; add(r,2); } else if(v<0.6 && !cold) add(r,5); else if(v<0.66 && !TODAY()) add(r,6); else if(v<(FALL()?0.86:0.74) && !TODAY()){ add(r,7); r.hd=Math.PI*(0.8+0.4*w); } }
         else if(r.where==='rail' && r.pose===0 && !r.phone && kid(r) && !cold && v<0.4) add(r,5);
         else if(r.where==='surf' && r.pose===0 && v<0.45) add(r,9);
-        else if(r.where==='bench' && !kid(r) && v<(Y29()?0.3:TODAY()?0.04:0.13)) add(r,3); }
+        else if(r.where==='bench' && !kid(r) && v<(FALL()?0.3:TODAY()?0.04:0.13)) add(r,3); }
       const put=(kind,x,z,hd,k,o)=>{ if(onPier(x,A.BW_Z1+5) && z>A.BW_Z1-40) return null; const r=person(kind,x,z,hd,Y,0,0,0,o); r.where='bw'; add(r,k); return r; };
       // sweepers, early and late and all day; somebody at a shop door calling the crowd in; those who dance where there is music
       for(let i=0,n=Math.round((TODAY()?3:7)*Q);i<n;i++) put('man', A.BW_X0+700+(A.BW_X1-A.BW_X0-1400)*(i+rnd())/n, 20+10*rnd(), Math.PI*(rnd()-0.5), 3, NOW()?{}:{c1:0xe8e4d8,c3:0xe8e4d8});
-      const D=(W.lots||[]).filter(l=>!(W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)); if(!TODAY()) for(let i=0,n=Math.round((Y29()?3:9)*Q);i<n && D.length;i++){ const l=D[Math.floor((i+rnd())*D.length/n)%D.length]; if(l) put('man', (l.x0+l.x1)/2+(rnd()<0.5?-1:1)*Math.min(38,(l.x1-l.x0)/2-8), 12+4*rnd(), (rnd()-0.5)*0.5, 10, NOW()?{}:{c1:PICK([0xb8402c,0x2c3a6b,0xd8b060]),c3:0xe8dcb8}); }
-      if(!cold && W.era==='1927') for(const x of [WK_DANCE[0],WK_DANCE[1]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*19+3*rnd(), 60+14*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.5, 4);
-      if(Y89() && !cold) for(const x of [WK_DANCE[2],WK_DANCE[3]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*18+3*rnd(), 62+16*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.7, 8);
+      const D=(W.lots||[]).filter(l=>!(W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)); if(!TODAY()) for(let i=0,n=Math.round((FALL()?3:9)*Q);i<n && D.length;i++){ const l=D[Math.floor((i+rnd())*D.length/n)%D.length]; if(l) put('man', (l.x0+l.x1)/2+(rnd()<0.5?-1:1)*Math.min(38,(l.x1-l.x0)/2-8), 12+4*rnd(), (rnd()-0.5)*0.5, 10, NOW()?{}:{c1:PICK([0xb8402c,0x2c3a6b,0xd8b060]),c3:0xe8dcb8}); }
+      if(!cold && !NOW()) for(const x of [WK_DANCE[0],WK_DANCE[1]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*19+3*rnd(), 60+14*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.5, Y32()?8:4);   // (by 1932 the Charleston was old hat)
+      if(Y87() && !cold) for(const x of [WK_DANCE[2],WK_DANCE[3]]) for(let i=0;i<Math.round(5*Q);i++) put(i%2?'man':'woman', x+(i-2)*18+3*rnd(), 62+16*(i%2)+4*rnd(), (i%2?Math.PI:0)+(rnd()-0.5)*0.7, 8);
     } finally { rnd=keep; } }
   const WK_DANCE=[-900,2600,-520,3300];
   // ---- what is in their hands ----
@@ -169,7 +172,7 @@
   const _we=new T.Euler(0,0,0,'YXZ'), _wq=new T.Quaternion(), _wv=new T.Vector3(), _ws=new T.Vector3();
   function walkProps(dt){ const K=WK; if(!K.prop) return; const e=camera.matrixWorld.elements, cx=e[12], cz=e[14];
     if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.pose===0 && !(q.L>0.5) && !q.wk ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
-    const used={}; for(const [q,k] of K.near){ if(q.away || q.act && q.act.id && W.t<q.act.t1+0.6 || q.wk) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
+    const used={}; for(const [q,k] of K.near){ if(q.away || q.act && q.act.id && W.t<actHome(q.act) || q.wk) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
       if(k==='paper'){ g=0.74; if(q.pose===2){ y=12.25; z=9.4; rx=-0.16; } else { y=29.6; z=9.6; rx=-0.3; } }
       else if(k==='cam'){ g=0.74; y=35.4; z=7.9; }
       else if(k==='broom'){ const a=Math.sin(t*2.7+h*20); y=21.2; z=8.6+1.4*a; rx=-0.16-0.12*a; rz=0.06; }
