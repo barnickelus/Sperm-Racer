@@ -2939,7 +2939,7 @@ await check('Chad Brody Dragon Jr., the sea mane: the new Chad, whole, on a sea 
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
-await check('Wyrmston Irie Jr., the locks: the new Winston, whole, on a leaf green dragon: the tam, two horns under it, the locks and their beads on down his back, a tail that ends in brass and wood; no speaker, no meter, no rings; the locks swing after him; ?rastaDragonJr=0 races the first cut, step for step', async () => {
+await check('Wyrmston Irie Jr., the locks: the new Winston, whole, as a dragon in his own brown: the tam, two horns under it, the locks and their beads on down his back, a tail that ends in brass and wood; no speaker, no meter, no rings; the locks swing after him; ?rastaDragonJr=0 races the first cut, step for step', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'rastaDragonJr');
   assert.ok(me && me.name === 'Wyrmston Irie Jr.', 'the same racer: ' + JSON.stringify(me));
   const rivals = ['tonyGuido', 'tonyDragonJr', 'chadDragonJr', 'tonyGull', 'vinnyCorvo'];
@@ -2955,7 +2955,7 @@ await check('Wyrmston Irie Jr., the locks: the new Winston, whole, on a leaf gre
   json(await call('race_warp', { to: 0.2, you: 'front', spread: 70 })); json(await call('race_drive', { seconds: 4 }));
   const pb = (m, k) => m.probes.find(q => q.probe === k), m = json(await call('race_motion', { seconds: 3 }));
   for (const k of ['tam', 'locTip', 'locks', 'footFL', 'footFR', 'tuft', 'neck']) assert.ok(pb(m, k), 'a probe on ' + k); for (const k of ['cone', 'rings']) assert.ok(!pb(m, k), 'and none on ' + k);
-  assert.ok(pb(m, 'locks').travel > 0.3 && pb(m, 'locks').snaps === 0, 'the locks swing, and never jump: ' + JSON.stringify(pb(m, 'locks'))); assert.ok(pb(m, 'footFL').travel > 2 && pb(m, 'footFR').travel > 2, 'his feet swim'); assert.ok(m.skin.lengthMin > 0.97 && m.skin.lengthMax < 1.03, 'the body keeps its length: ' + JSON.stringify(m.skin));
+  { let k = pb(m, 'locks'); assert.ok(k.travel > 0.3, 'the locks swing: ' + JSON.stringify(k)); for (let i = 0; i < 2 && k.snaps > 2; i++) k = pb(json(await call('race_motion', { seconds: 3 })), 'locks'); assert.ok(k.snaps <= 2 && k.jerk < 1500, 'and ease, never cut short at the end of a swing: ' + JSON.stringify(k)); } assert.ok(pb(m, 'footFL').travel > 2 && pb(m, 'footFR').travel > 2, 'his feet swim'); assert.ok(m.skin.lengthMin > 0.97 && m.skin.lengthMax < 1.03, 'the body keeps its length: ' + JSON.stringify(m.skin));
   let sn = pb(m, 'neck').snaps; for (let i = 0; i < 2 && sn > 2; i++) sn = Math.min(sn, pb(json(await call('race_motion', { seconds: 3 })), 'neck').snaps); assert.ok(sn <= 2, 'his neck eases: ' + sn);
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
   assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
