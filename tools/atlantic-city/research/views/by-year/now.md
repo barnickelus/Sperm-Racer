@@ -1,4 +1,4 @@
-# Now (2025 to 2026): everything recorded (199 records)
+# Now (2025 to 2026): everything recorded (217 records)
 
 > **Rule for builders:** a real name in a record (a brand, business, hotel, pier, show, person, slogan or phone number) is evidence. Do not put it on a game sign, shop front or prop, or in game talk. Take the style (colours, lettering, prices, how a slogan is built) and invent the game's own name.
 
@@ -2672,3 +2672,261 @@ Built in 1929 as Convention Hall, the building's 137-foot-high barrel-vault ceil
 - Years: 1929, now · Period: built 1929; renovated 1998 to 2001; read Dec 2026 · Place: atlantic-city · Basis: stated
 - To build with: The interior in every era: one vast arched hall, 137 ft to the crown. In 1929 it is brand new, in 1989 it hosts boxing and wrestling, today it is the arena. (buildings, lighting)
 - Data: `{"vault_height_ft": 137, "built": 1929, "renovation_usd": 90000000, "capacity": 14770, "landmark": 1987, "miss_america_home_since": 1940}`
+
+
+## The economy by year and the price of land (18)
+
+
+**ECO-042** · boardwalk/fires-and-shelter · event · high confidence · quote confirmed · sensitive
+
+People with nowhere else to go have sheltered under the Boardwalk, and fires there have cost lives and boards. One burned a stretch in front of Resorts in November 2023, one killed a man in April 2024, and in May 2024 a section about 80 by 60 feet was burned and shut off. The city now patrols beneath it daily.
+
+> "It follows an April 19 fire that killed a man in a homeless encampment under the Boardwalk, months after another fire suspected of being started by homeless people burned a section of the boardwalk in front of Resorts casino."
+> Under the Boardwalk officials vow to address homelessness in Atlantic City (Associated Press), New Jersey 101.5, 2024-07-01 (journalism) <https://nj1015.com/under-the-boardwalk-officials-vow-to-address-homelessness-in-atlantic-city/>
+> also: "Evans estimated an 80x60 section of the boardwalk was damaged and will be closed off for the foreseeable future." <https://951wayv.iheart.com/content/2024-05-07-atlantic-city-another-boardwalk-fire-erupts>
+
+- Years: now · Period: February 2023 to July 2024 · Place: atlantic-city · Basis: stated
+- To build with: A fenced-off, scorched patch of boards with new pale planks beside it is true to 2023 to 2024. If people without homes are shown, show them as residents with a name and a reason, never as a hazard. (boardwalk, street, story)
+- Data: `{"fires": ["2023-02-03 New Jersey Avenue", "2023-11-15 Resorts", "2024-04-19 one death", "2024-05 80 by 60 ft closed"]}`
+- Note: The cause was suspected, not proved, in the Resorts fire. City outreach reported more than 5,800 contacts with people without homes in 2025.
+
+
+**ECO-049** · economy/jobs-2026 · number · high confidence · quote confirmed
+
+Jobs at Atlantic City's casinos and hotels were down to 21,172 in 2026, the lowest in at least nine years. An economic report warned of some 5,100 more jobs lost in the area by 2035 as full casinos open in New York City. Casino floors took $214.0 million in November 2026, down 9.6 percent on the year.
+
+> "Employment at the resort town’s casinos and hotels fell to 21,172 earlier this year, the lowest figure in at least nine years"
+> Thousands of Atlantic City jobs are at risk as casinos struggle with inflation and New York competition, WHYY, 2026-09-07 (journalism) <https://whyy.org/articles/atlantic-city-new-jersey-casino-jobs-new-york-competition/>
+> also: "Internet Gaming Win for the casinos and their partners was $274.6 million for November 2026" <https://www.nj.gov/oag/ge/docs/Financials/PressRelease2026/November2026.pdf>
+
+- Years: now · Period: 2026 · Place: atlantic-city · Basis: stated
+- To build with: What a dealer or a chair pusher would complain of in early 2027: fewer shifts, New York taking the trade, and more money lost on telephones than at the tables. (economy, people.work, talk, story)
+- Data: `{"jobs": 21172, "jobs_at_risk_by_2035": 5100, "casino_win_nov_2026_usd_m": 214.0, "internet_win_nov_2026_usd_m": 274.6, "change_percent": -9.6}`
+- Note: The November fall may partly reflect the calendar; the jobs count is from a county business group.
+- See also: TOP-024
+
+
+**ECO-051** · economy/taj-and-2014 · number · high confidence · quote confirmed
+
+Four Atlantic City casinos closed in the single year 2014. A fifth, the Taj Mahal, which had cost $1.2 billion to build in 1990, was sold for $50 million in March 2017, about four cents on the dollar.
+
+> "4 cents on the dollar"
+> Trump's "8th Wonder Of The World" Sold For Fraction Of Cost, CBS Philadelphia (Associated Press), 2017-05 (journalism) <https://www.cbsnews.com/philadelphia/news/trump-taj-mahal-sold-fraction-of-cost>
+> also: "it became the fourth casino to close this year" <https://www.cbsnews.com/philadelphia/news/trump-plaza-shuts-down-4th-atlantic-city-casino-to-close>
+
+- Years: now · Period: 1990 to 2017 · Place: atlantic-city · Basis: stated
+- To build with: The Taj was still being built in August 1989, so a visitor who sees it rising then can be told what it later fetched. (economy, buildings, story)
+- Data: `{"built_usd": 1200000000, "sold_usd": 50000000, "closed_2014": 4}`
+- Note: It reopened as the Hard Rock in 2018 and is a busy casino today.
+
+
+**ECO-027** · land/assessed-total · number · high confidence · quote confirmed
+
+All the taxable property in Atlantic City was put at $20.5 billion in 2008. After the recession, new casinos in nearby states and a wave of successful tax appeals it was $14.4 billion in 2013 and $11.8 billion in 2014, while the tax rate climbed.
+
+> "The city's ratable base - like its gaming revenue - has been on a steady decline - down 30 percent from $20.5 billion in 2008 to $14.4 billion this year."
+> Casino closure means tax-revenue drop for A.C., The Philadelphia Inquirer, 2013-12-30 (journalism) <https://www.inquirer.com/philly/business/20131230_Casino_closure_means_tax-revenue_drop_for_A_C_.html>
+> also: "Atlantic City had an assessed value of $20 billion in 2010. That has been cut to $11.8 billion this year." <https://www.inquirer.com/philly/news/local/20140330_Fiscal_pain_from_Atlantic_City_s_decline_is_countywide.html>
+
+- Years: now · Period: 2008 to 2014 · Place: atlantic-city · Basis: stated
+- To build with: The modern top is about 2006 to 2008. Use the falling total as the ticker behind the present-day city. (economy, story)
+- Data: `{"usd_billion": {"2008": 20.5, "2010": 20, "2013": 14.4, "2014": 11.8}}`
+- Note: Assessments trail the market by a year or more.
+
+
+**ECO-028** · land/assessed-total-now · number · high confidence · quote confirmed
+
+In the 2026 county tax table Atlantic City's property is assessed at $2,401,713,645, taken to be 57.95 percent of true value, which gives $4,144,458,404. In 2008 the city's assessed total was $20.5 billion. Next-door Brigantine, a small beach town, now stands higher at $6.87 billion true value.
+
+> "Atlantic City 2,401,713,645 57.95% 4,144,458,404 1,742,744,759"
+> Final Equalization Table, County of Atlantic, for the year 2026, New Jersey Division of Taxation / Atlantic County Board of Taxation, 2026 (official) <https://nj.gov/treasury/taxation/pdf/lpt/county_equalized/2026/2026Atlantic.pdf>
+
+- Years: now · Period: 2026 · Place: atlantic-city · Basis: stated
+- To build with: The single most telling number of the collapse: the whole famous city is now worth less on paper than the quiet beach town across the inlet. (economy, map, story)
+- Data: `{"assessed_usd": 2401713645, "ratio_percent": 57.95, "true_value_usd": 4144458404, "brigantine_true_value_usd": 6873996735, "year": 2026}`
+- Note: Not like for like with 2008: since 2016 the casinos pay a separate yearly sum instead of ordinary property tax (see lane TOP on state control), so their buildings drop out of this figure.
+
+
+**ECO-033** · land/back-bay-lots-2026 · number · medium confidence · quote confirmed
+
+Cheap outlying lots in December 2026: 4,500 square feet at 1421 West Riverside Drive for $69,000 and 7,840 square feet at 414 Hobart Avenue for $75,000, on the back side of the city. Cut to 25 by 100 feet that is about $24,000 to $38,000. Undersized scraps in town were asking $15,000.
+
+> "$69,000 Land4,500 sq ft (lot) 1421 W Riverside Dr, Atlantic City, NJ 08401"
+> Land for sale in Atlantic City, NJ (37 listings, read 23 December 2026), Redfin, 2026-12-23 (catalog) <https://www.redfin.com/city/538/NJ/Atlantic-City/land>
+> also: "$75,000 Land7,840 sq ft (lot) 414 Hobart Ave, Atlantic City, NJ 08401" <https://www.redfin.com/city/538/NJ/Atlantic-City/land>
+
+- Years: now · Period: December 2026 · Place: atlantic-city · Basis: stated
+- To build with: The nearest present-day match for a cheap lot across the thoroughfare: about the same money as an Inlet lot, since people now prefer the quiet back bay. (economy, map)
+- Data: `{"asks": [{"address": "1421 W Riverside Dr", "sq_ft": 4500, "usd": 69000}, {"address": "414 Hobart Ave", "sq_ft": 7840, "usd": 75000}, {"address": "1434 Sewell Ave", "sq_ft": 1225, "usd": 15000}], "derived_25x100_usd": [23900, 38300]}`
+- Note: Asking prices. That these streets lie in Venice Park, across the water from the old town, is general map knowledge and not stated on the page. True marsh is protected and cannot be built on, so it has no ordinary lot price today.
+
+
+**ECO-035** · land/boardwalk-frontage-2026 · number · medium confidence · quote confirmed
+
+A Boardwalk building with 52 feet of frontage at 1435-1441 Boardwalk, on 0.46 acre, was for sale at $2,499,999 in December 2026: about $48,000 a front foot with 51,170 square feet of building thrown in. An earlier search listing had it at $2,995,000.
+
+> "Featuring 52 feet of Boardwalk frontage with dual access across two parcels, this rare mixed-use configuration combines a 30,975 SF multi-level structure with a 20,195 SF auxiliary/storage building"
+> 1435-1441 Boardwalk, Atlantic City NJ, for sale (read 23 December 2026), Weichert, 2026-12-23 (catalog) <https://www.weichert.com/124752438>
+
+- Years: now · Period: December 2026 · Place: atlantic-city · Basis: stated
+- To build with: Lets the present day speak in front feet like the 1927 land man: $48,000 a foot today against $4,000 to $9,000 then, and most of that rise is only the dollar shrinking. (economy, shops, boardwalk, signs)
+- Data: `{"ask_usd": 2499999, "frontage_ft": 52, "lot_acres": 0.46, "building_sq_ft": 51170, "derived_usd_per_front_foot": 48077, "derived_usd_per_sq_ft_land": 124.8}`
+- Note: An asking price, building included, so not a land price. The $2,995,000 figure came from a search result and was not on the page when read.
+
+
+**ECO-029** · land/boardwalk-site-2006-2013 · number · high confidence · quote confirmed
+
+A casino company paid $270 million in 2006 for the old Sands on the Boardwalk, blew it up a year later to build a $2 billion resort, and then gave up when the economy crashed. In 2013 it sold the empty 19-acre site for $30.6 million, about 11 cents on the dollar.
+
+> "The company bought the former Sands resort in 2006 for $270 million and imploded the property a year later. Pinnacle planned to build a $2 billion hotel-casino on the site but scrapped those plans when the economy crashed."
+> Las Vegas-based Pinnacle Entertainment sells Atlantic City land parcel for $30.6 million, Las Vegas Review-Journal, 2013-03-08 (journalism) <https://www.reviewjournal.com/business/las-vegas-based-pinnacle-entertainment-sells-atlantic-city-land-parcel-for-30-6-million/amp>
+> also: "Pinnacle had been trying to sell the 19-acre site along the Boardwalk since 2010." <https://www.reviewjournal.com/business/las-vegas-based-pinnacle-entertainment-sells-atlantic-city-land-parcel-for-30-6-million/amp>
+
+- Years: now · Period: 2006 to March 2013 · Place: atlantic-city · Basis: stated
+- To build with: Buy at the 2006 top, sell at the 2013 bottom: a big hole on the Boardwalk with a price at both ends. (economy, map, story, buildings)
+- Data: `{"bought_usd": 270000000, "bought": 2006, "sold_usd": 30600000, "sold": 2013, "acres": 19, "derived_sale_usd_per_acre": 1610000}`
+- Note: The 2006 price included a working casino hotel and neighbouring land, so it is not a clean price for land alone.
+
+
+**ECO-031** · land/boardwalk-site-2026 · number · high confidence · quote confirmed
+
+The empty Boardwalk site of the demolished Trump Plaza casino, about 10 acres in the middle of town, changed hands in September 2026. County records show three linked sales of $5.04 million, $1.26 million and $349,541, about $6.65 million in all: roughly $15 a square foot for Boardwalk ground.
+
+> "Atlantic County property records show three sales recorded on Sept. 3 associated with the site at 2201 Boardwalk: one for $5.04 million, another for $1.26 million, and the third for $349,541."
+> George Norcross has bought the old Trump Plaza site on Atlantic City Boardwalk, The Philadelphia Inquirer, 2026-10-21 (journalism) <https://www.inquirer.com/real-estate/commercial/atlantic-city-trump-plaza-casino-new-jersey-carl-icahn-20261021.html>
+> also: "All that remains of the hotel and casino built by Donald Trump in 1984 is a 10-acre vacant lot along the boardwalk." <https://nj1015.com/norcross-buys-former-trump-plaza-site/>
+
+- Years: now · Period: 3 September 2026 · Place: atlantic-city · Basis: stated
+- To build with: The most recent and most shocking land price there is: central Boardwalk ground in 2026 for about what an empty back lot near the Inlet is asking. Forty years earlier such ground was $110 to $325 a square foot (ECO-024). (economy, map, boardwalk, story)
+- Data: `{"sales_usd": [5040000, 1260000, 349541], "total_usd": 6649541, "acres": 10, "derived_usd_per_sq_ft": 15.3, "derived_25x100_usd": 38200, "address": "2201 Boardwalk"}`
+- Note: Several outlets give only the $5 million deed. A former tower, a garage and a restaurant stand on part of the site, and the rules bar a new casino there, which holds the price down. Per-foot figure worked out from 10 acres. The buyer need not be named.
+
+
+**ECO-032** · land/inlet-lot-2026 · number · high confidence · quote confirmed
+
+In December 2026 a bare 25 by 100 foot lot at 624 Drexel Avenue, back of the Inlet, was for sale at $24,000. Other small vacant lots around the Inlet were asking $19,900 for 2,178 square feet on North New Jersey Avenue and $45,000 for 2,613 square feet, fenced, nearer the beach.
+
+> "Vacant lot in Atlantic City measuring 25' x 100' (approx. 2,500 sq. ft. ), just minutes from the Boardwalk, beach, and casino and entertainment district."
+> North Inlet, Atlantic City: land for sale (read 23 December 2026), Redfin, 2026-12-23 (catalog) <https://www.redfin.com/neighborhood/362543/NJ/Atlantic-City/North-Inlet/land>
+> also: "$24,000 Land2,500 sq ft (lot) 624 Drexel Ave, Atlantic City, NJ 08401" <https://www.redfin.com/city/538/NJ/Atlantic-City/land>
+> also: "$19,900 Land2,178 sq ft (lot) 347 N New Jersey Ave, Atlantic City, NJ 08401" <https://www.redfin.com/city/538/NJ/Atlantic-City/land>
+
+- Years: now · Period: December 2026 · Place: atlantic-city · Basis: stated
+- To build with: The exact lot size wanted, with a present-day price: $20,000 to $45,000 for a plain Inlet lot. A "Land for sale" board on a weedy gap between houses is right for today. (economy, map, signs)
+- Data: `{"asks": [{"address": "624 Drexel Ave", "sq_ft": 2500, "usd": 24000}, {"address": "347 N New Jersey Ave", "sq_ft": 2178, "usd": 19900}, {"address": "110 N New Jersey Ave", "sq_ft": 2613, "usd": 45000}], "derived_25x100_usd": [22800, 43100]}`
+- Note: Asking prices on a listing page that will change. A bundle of 92 lots brought about $6,200 each in 2018 (ECO-030).
+
+
+**ECO-030** · land/ninety-two-lots · number · high confidence · quote confirmed
+
+In March 2018 the state's casino development agency auctioned 92 Atlantic City lots in one sale for $574,000 in all, an average of about $6,200 a lot. Eighty-four of them were good enough to build on.
+
+> "The auction included 16 packages, or 84 lots, with developable land and seven packages, or eight lots, of nonconforming lots. The sales grossed $574,000 overall"
+> Casino authority auctions off 92 properties in Atlantic City (Associated Press), Fox Business, 2018-03-29 (journalism) <https://www.foxbusiness.com/markets/casino-authority-auctions-off-92-properties-in-atlantic-city>
+
+- Years: now · Period: 28 March 2018 · Place: atlantic-city · Basis: stated
+- To build with: The bottom for back-street lots in our own time: about $6,000 each. (economy, map, story)
+- Data: `{"lots": 92, "gross_usd": 574000, "derived_usd_per_lot": 6239, "buildable_lots": 84, "packages": 23, "date": "2018-03-28"}`
+- Note: Sold in bundles, so the average hides a spread. The addresses are not given.
+
+
+**ECO-034** · land/ocean-end-lots · number · high confidence · quote confirmed
+
+Better ground by the Boardwalk at the Inlet end: in February 2017 the city sold twelve undersized lots, 26,900 square feet, for $660,000, and a 2.93-acre beach block for $3.8 million, both $25 to $30 a square foot. In December 2026 an oceanfront corner lot of 4,791 square feet was asking $475,000, about $99 a square foot.
+
+> "Block 61 lots 27 and 28 (the beach block of New Jersey Avenue) totals 2.93 acres and sold for $3.8M. Twelve undersized lots in block 80 totaling 26,900 square feet sold for $660,000."
+> Tower Investments Buys Nearly $6M of Property in Atlantic City, WPG Talk Radio 95.5, 2017-02-21 (journalism) <https://wpgtalkradio.com/tower-investments-buys-nearly-6m-of-property-in-atlantic-city/>
+> also: "$475,000 Land4,791 sq ft (lot) 150 N Maine Ave, Atlantic City, NJ 08401" <https://www.redfin.com/city/538/NJ/Atlantic-City/land>
+
+- Years: now · Period: February 2017 and December 2026 · Place: atlantic-city · Basis: stated
+- To build with: Upper end of today's range for a small lot near or on the Boardwalk: $60,000 to $250,000 for 25 by 100 feet. (economy, map)
+- Data: `{"sold_2017": [{"sq_ft": 26900, "usd": 660000, "usd_per_sq_ft": 24.5}, {"acres": 2.93, "usd": 3800000, "usd_per_sq_ft": 29.8}], "ask_2026": {"address": "150 N Maine Ave", "sq_ft": 4791, "usd": 475000, "usd_per_sq_ft": 99.1}, "derived_25x100_usd": [61000, 248000]}`
+- Note: The 2026 figure is an ask and includes drawings and part of the approvals.
+
+
+**ECO-026** · land/one-house-through-time · number · high confidence · quote confirmed
+
+One boarding house by the Boardwalk tells the whole land story. Bought for $20,000 in 1961, it was assessed at $20,900 in 1977, $111,000 in 1979 and $237,500 in 1983, when casino builders wanted its ground. In 2014 it was knocked down at auction for $530,000, having been offered at $995,000.
+
+> "Her property was assessed by the city at $20,900 for the years 1977 and 1978. Incident to a partial citywide reassessment in the resort/casino district in 1979, the same property was valued at $111,000. A comprehensive re-evaluation of all property for the 1983 tax year produced a new assessment of $237,500."
+> Casino Development in Atlantic City: Abuses and Remedies, 10 Vermont Law Review 383, Vermont Law Review, 1985 (scholarly) <https://lawreview.vermontlaw.edu/wp-content/uploads/2026/01/10VtLRev383.pdf>
+> also: "the 29-room boarding house she and her husband bought for $20,000 in 1961" <https://www.inman.com/wire/atlantic-city-boarding-house-that-was-thorn-in-trumps-side-sells-for-530k/>
+> also: "On the market last fall for $995,000, 127 South Columbia Place sold at auction Thursday for $530,000." <https://www.inman.com/wire/atlantic-city-boarding-house-that-was-thorn-in-trumps-side-sells-for-530k/>
+
+- Years: 1989, now · Period: 1961 to 2014 · Place: atlantic-city · Basis: stated
+- To build with: A price ladder for a single lot across the years, true at every step. The owner kept saying no; the moral about tops tells itself. (economy, map, story, talk)
+- Data: `{"usd": {"1961": 20000, "1977": 20900, "1979": 111000, "1983": 237500, "2014": 530000}, "address": "127 South Columbia Place"}`
+- Note: 1977 to 1983 are tax assessments, 1961 and 2014 are sales. The casino plan next door failed twice.
+
+
+**ECO-040** · look/closed-casinos-2026 · place · high confidence · quote confirmed
+
+Two big dead spots stand on the Boardwalk. The Atlantic Club casino hotel has been shut and empty since 13 January 2014 and is for sale again, cut from $55 million to $50 million. Trump Plaza, shut the same year, was imploded in 2021: its ground lay idle, with one old tower and a garage left at the side.
+
+> "The property was shuttered on Jan. 13, 2014, the first of four casinos in Atlantic City to close that year."
+> First Casino Ever Built by Steve Wynn Up for Sale Once Again in Atlantic City, Casino.org, 2025-07 (journalism) <https://www.casino.org/news/first-casino-built-steve-wynn-up-sale-again-atlantic-city/>
+> also: "Remaining on the site are the former casino’s East Tower and a parking garage. A Rainforest Cafe is still operational." <https://www.inquirer.com/real-estate/commercial/atlantic-city-trump-plaza-casino-new-jersey-carl-icahn-20261021.html>
+> also: "The asking price was recently lowered from $55 million to $50 million." <https://casino.org/news/atlantic-club-listing-price-slashed-to-50m>
+
+- Years: now · Period: 2014 to 2026 · Place: atlantic-city · Basis: stated
+- To build with: Put one dark, shut casino hotel at the Boston Avenue end of the Boardwalk and one ten-acre blank beside Boardwalk Hall, with a leftover slab of tower. No lights at night in either. (buildings, map, boardwalk, lighting)
+- Data: `{"atlantic_club": {"closed": "2014-01-13", "ask_usd": 50000000, "bought_2019_usd": 25000000}, "trump_plaza": {"closed": 2014, "demolished": 2021}}`
+- Note: See ARC-026 for the 2021 implosion. What the ground cover and fences look like was not described in any page read; look at a dated photograph before drawing.
+- See also: ARC-026
+
+
+**ECO-050** · look/closed-shops-2024 · event · medium confidence · quote confirmed
+
+Old names have gone dark on the Boardwalk lately. James' salt water taffy shut its Boardwalk shop in early 2024 after 103 years, the Ripley's oddities museum closed at the end of 2022, and a fire in December 2025 at a nut shop sent smoke over the boards and damaged three neighbouring buildings.
+
+> "James’ Salt Water Taffy spent 103 years on the iconic Atlantic City Boardwalk before closing shop in early 2024."
+> James' Salt Water Taffy Shop Closed: Here's Where to Buy It, 94.5 PST, 2024 (journalism) <https://wpst.com/salt-water-taffy-atlantic-city/>
+> also: "Heavy smoke billowed out onto the Boardwalk and damaged three other buildings" <https://www.inquirer.com/news/new-jersey/altantic-city-boardwalk-peanut-world-fire-20251206.html>
+
+- Years: now · Period: December 2022 to December 2025 · Place: atlantic-city · Basis: stated
+- To build with: A shut taffy shop that visitors knew in 1927 and 1989 is the strongest single picture of loss. Show a smoke-stained, boarded shop with sound ones either side. (shops, buildings, boardwalk, signs)
+- Data: `{"closings": [{"name": "James' Salt Water Taffy", "when": "early 2024"}, {"name": "Ripley's Believe It or Not", "when": "2022-12-31"}], "fire": "2025-12-05"}`
+- Note: James' taffy is still made and sold elsewhere (FUN-069). The Ripley's closing date comes from a December 2022 Inquirer notice read earlier. How the nut shop looks now was not checked.
+- See also: FUN-069
+
+
+**ECO-041** · look/downtown-plaza · place · high confidence · quote confirmed
+
+The downtown shopping plaza on Atlantic Avenue, home of the city's only sizeable food store, was described in 2024 as having an abandoned drugstore, a liquor store with a standing crowd outside, and a blood plasma centre, in a city of 38,500 people with a 32 percent poverty rate and no big full-service supermarket.
+
+> "with its history of ballyhooed and failed markets, an abandoned CVS, a problem liquor store that serves as the backdrop for an entrenched group of loiterers, a plasma donation center"
+> Can Atlantic City's original failed supermarket site be the key to its revival?, The Philadelphia Inquirer, 2024-01-26 (journalism) <https://www.inquirer.com/news/atlantic-city-supermarket-save-a-lot-20240126.html>
+> also: "Food desert community hasn't had comprehensive grocery store for more than two decades" <https://njbiz.com/crda-grocery-store-atlantic-city-redevelopment/>
+
+- Years: now · Period: January 2024 · Place: atlantic-city · Basis: stated
+- To build with: A present-day street scene off the Boardwalk: shut drugstore, plasma centre, discount grocery. In 1989 the city also had just one supermarket (FUN-056). (shops, street, buildings, economy)
+- Data: `{"population": 38500, "poverty_percent": 32, "address": "1501 Atlantic Avenue"}`
+- Note: A state agency bought the plaza in 2025 for $11 million to enlarge the food store by the end of 2026; whether that work is finished was not confirmed.
+- See also: FUN-056
+
+
+**ECO-039** · look/streets-2026 · fact · high confidence · quote confirmed
+
+A reporter walking the city in December 2026 found Atlantic Avenue freshly and smoothly paved, but with crumbling, uneven sidewalks beside it and shabby shopfronts, some with cracked windows or faded temporary signs. Neat blocks stood right next to worn ones.
+
+> "The sidewalks abutting these near-pristine streets, however, are often crumbling and uneven, while the accompanying storefronts look shoddy, sometimes having cracked windows or faded, temporary signage."
+> Legendary American city bets its future on moving beyond the vice that made it famous, Fox News Digital, 2026-12-13 (journalism) <https://www.foxnews.com/politics/legendary-american-city-bets-future-moving-beyond-vice-made-it-famous.amp>
+> also: "Parts of the town are manicured and well-kept such that they wouldn’t look out of place in a typical upper-middle-class suburb." <https://www.foxnews.com/politics/legendary-american-city-bets-future-moving-beyond-vice-made-it-famous.amp>
+
+- Years: now · Period: December 2026 · Place: atlantic-city · Basis: stated
+- To build with: Exactly what to draw: new black asphalt, broken pavement slabs, cracked glass, sun-faded banners used as shop signs, and a trim block next door. (street, shops, signs, buildings)
+- Note: One reporter's eye on a national news site. It describes Atlantic Avenue, one block inland of Pacific, not the Boardwalk.
+
+
+**ECO-048** · price/cinema · number · medium confidence · quote confirmed
+
+The average American cinema ticket cost $3.97 in 1989 and about $11.31 in 2024, the latter an estimate. The oldest figure in the same yearly table is 23 cents for 1933.
+
+> "1989 $3.97 $10.76 −3.4% 24 min NATO"
+> Movie Ticket Prices by Year: The Average Cost of a Ticket Since 1933, DaveManuel.com, 2026 (reference) <https://www.davemanuel.com/movie-ticket-prices-by-year.php>
+> also: "$11.31the average U.S. movie ticket in 2024 (estimate)." <https://www.davemanuel.com/movie-ticket-prices-by-year.php>
+
+- Years: 1989, now · Period: 1989 and 2024 · Place: us · Basis: stated
+- To build with: Ticket prices for a cinema front: about four dollars in 1989, eleven or twelve today. (economy, signs)
+- Data: `{"usd": {"1933": 0.23, "1989": 3.97, "2024": 11.31}}`
+- Note: A compiler's table; the 1989 figure is credited there to the theatre owners' association. No 1927 or 1929 average.
