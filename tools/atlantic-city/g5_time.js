@@ -121,7 +121,7 @@
   // Walter Finch, 1989: Leopold's boy, sixty, a grey suit, a maroon tie, his father's round spectacles, grey and not much on top
   const makeWalter=()=>makeFolk({as:{k:'walter', c1:0x5e6070, c2:0x5e6070, c3:0x7a2a3a, hr:0x9a968e, sk:0xf0c8a8, age:2, vig:1, size:104, drive:'LR', who:'walter'}});
   // the walking-tour man, today: a bright coat, a cap, and a little flag on a stick so his party can find him
-  const makeGuide=()=>makeFolk({as:{k:'guide', c1:0xf08030, c2:0x4a4438, c3:0x2c3a6b, hr:0x3a2a20, sk:0xd8a880, age:1, vig:3, drive:'R', grip:[0,.95], who:'guide'}});
+  const makeGuide=()=>makeFolk({as:{k:Y89() ? 'guide89' : 'guide', c1:0xf08030, c2:0x4a4438, c3:0x2c3a6b, hr:0x3a2a20, sk:0xd8a880, age:1, vig:3, drive:'R', grip:[0,.95], who:'guide'}});
 
   // ---------- the window on the boards: a little savings booth; and the taffy cart ----------
   const FIN={ x:580, z:23, wx:1880, wz:28, gx:470, gz:74 };   // (the booth's front; her cart; where the walking tour stops today)

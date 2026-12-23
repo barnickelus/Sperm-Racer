@@ -34,7 +34,6 @@ Learned
 Open
 - **The land prices of 1929 are a guess** (no sale of that autumn was found). `HISTORY.md` says so; the birds' screens do not.
 - Ears: the new voices of Emil (the pipe maker) and the broker. The questions of the eighth round are still open: the Don on the tablet, Tony's words, the transatlantic accent.
-- A person of 1927 says "Now that's a brand", which is a modern phrase.
 
 ## 2026-12-23, eighth round: people drawn by the light, errands, steps to the beach, Tony's schemes
 
