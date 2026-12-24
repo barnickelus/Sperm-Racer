@@ -132754,8 +132754,13 @@ function renderSolidBlack(skip){
 // the stragglers' times, projected. end: now, and they stop where they are; else only kept for them (r._finW), whatever they do next
 function finProject(meF, end){
   const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12, kept=meF._wrapW===null;
-  for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+(MAZE?(r._mzR||0)/95:NOVA_DEEP && TRACK_PULSE.nova ? Math.max(0,0.985-r.total)*(meF.finishT||raceTime)/0.985 : (lapsOf()-r.total)*paceLap);   // (Nova, on her new road: one run, so what is left of it at your own pace; the laps a loop would have are not hers)
-   
+  /* A ONE-WAY COURSE (Eve, Nova) is one run, r.total 0 to its line at 0.985, and has no laps to go: reckoned as a loop, whoever was still out
+     was given two more laps, some twenty-four seconds, on the board. What is left of the run is taken half at the winner's pace and half at the
+     racer's own (held to a fifth slower than the winner's: somebody stuck early drives the rest at a racer's pace). Driven on to the line, that
+     is within a second of when they really cross; and whoever is further along still has the earlier time. (A maze has its own way: the shortest way left.) */
+  const run=!MAZE && TRACKS[selTrack].loop===false, won=run ? Math.min(...racers.map(r=>r.finished && !r.spectator && isFinite(r.finishT) ? r.finishT : Infinity), raceTime)/0.985 : 0;
+  const left=r=>MAZE ? (r._mzR||0)/95 : run ? Math.max(0,0.985-r.total)*(won+Math.min(won*1.2, raceTime/Math.max(0.01,r.total)))/2 : (lapsOf()-r.total)*paceLap;
+  for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+left(r);
     if(!end){ r._finW=t; continue; }
     r.finished=true; r.finishT=t;
     r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }   // no freezing mid-jump
@@ -132785,7 +132790,7 @@ function raceStep(dt){
     meF._wrapT=(meF._wrapT===undefined?finWrap():meF._wrapT)-dt;   // long enough for the whole finish scene (FIN_CAM)
     if(meF._wrapT<=0){
       // project the stragglers from their remaining distance at the pace you just ran (order preserved);
-      // a course that keeps the default race length keeps the old flat 12 s per lap
+      // a course that keeps the default race length keeps the old flat 12 s per lap, and a one-way course has its own reckoning (finProject)
       finProject(meF, true);
       endRace();
     }
