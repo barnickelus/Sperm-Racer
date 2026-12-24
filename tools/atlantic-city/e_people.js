@@ -313,7 +313,7 @@
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBod[32]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
+  const PPL_WHERE=`uniform vec4 uBod[32]; uniform vec4 uVit[24]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw, acwLg, acwEz, acwVv, acwTd, acwTx, acwRs, acwSee, acwH0, acwWy, acwJz, acwRz; vec2 acwP0;
     // WEIGHT (24 December 2026: "when they bump into each other they kinda slide", the steward). A body goes nowhere without its feet:
     // acwGo 2: so many whole steps, fitted to the way there is to go, from the feet together to the feet together (acwLg: the way;
@@ -706,7 +706,10 @@
       else if(lie>0.5){ ftL=legL+knL>0.1 ? ftL : 0.5; ftR=legR+knR>0.1 ? ftR : 0.5; tout=0.5; }
       if(pose>2.5 && pose<3.5) gpR=-0.25; }
     // breathing, always: the chest fills and the shoulders ride on it (each at their own rate, about fourteen a minute)
-    { float br=sin(uT*(1.3+0.45*h2)+ph*40.0); rise=0.1*br; swell=0.022*br; }
+    // (whoever is near the birds has a breath of their own, worked out from what they are doing: g_vital.js. x whose it is, y the breath
+    //  just now, in breaths of one at rest, z how far they are bent over with their hands on their knees, w how high the shoulders are held)
+    vec4 vit=vec4(0.0); if(aHr.w>0.5){ vit=uVit[int(mod(aHr.w,24.0)+0.5)]; if(abs(vit.x-aHr.w)>0.5) vit=vec4(0.0); }
+    { float br=vit.x>0.5 ? vit.y : sin(uT*(1.3+0.45*h2)+ph*40.0); rise=0.1*br; swell=0.022*br; if(vit.x>0.5){ float up=max(vit.y,0.0); shrug+=0.55*vit.w+0.13*max(0.0,up-1.0); lean-=0.012*max(0.0,up-1.0)*(1.0-vit.z); } }
     // standing still, nobody stands square for long: the weight goes onto one leg, the other knee eases, the shoulders tip
     // the other way and the head stays level; then, after a while, the other leg
     float still=(1.0-walk)*step(pose,0.5);
@@ -890,6 +893,13 @@
       else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
     // (knocked: what the forces did to them, in place of what they were doing. g_knock.js says which number is which)
+    // out of breath: bent over, the hands on the knees, the back going up and down with every breath and the head up now and then to look
+    if(vit.z>0.002 && pose<1.5){ float o=vit.z, hy; lean=mix(lean,0.9-0.05*vit.y,o); twist*=1.0-o; roll*=1.0-0.6*o; sway*=1.0-0.7*o; legL=mix(legL,-0.52,o); legR=mix(legR,-0.56,o); knL=mix(knL,0.8,o); knR=mix(knR,0.84,o); ftL=mix(ftL,-0.28,o); ftR=mix(ftR,-0.28,o); spL=mix(spL,0.12,o); spR=mix(spR,0.12,o); acwCu=max(acwCu,0.45*o);
+      bodyY=mix(bodyY,-1.66*(acwTh+acwSh)/18.7,o); hy=bodyY; headP+=(-0.5+0.3*sin(uT*0.7+ph*9.0))*o; headY*=1.0-0.4*o;
+      // (each wrist comes to just over the thigh, a little above the knee, heights from the hip as acwReach has them; the hand lies on down over the kneecap)
+      if(pArm){ float n=2.25+over, d=acwTh-2.5; vec2 l=acwReach(d*sin(0.52)+n*cos(0.52),hy-d*cos(0.52)+n*sin(0.52),lean,hy), r=acwReach(d*sin(0.56)+n*cos(0.56),hy-d*cos(0.56)+n*sin(0.56),lean,hy);
+        armL=mix(armL,l.x,o); elL=mix(elL,l.y,o); armR=mix(armR,r.x,o); elR=mix(elR,r.y,o); armZL=mix(armZL,-0.13,o); armZR=mix(armZR,0.13,o); elZL=mix(elZL,0.1,o); elZR=mix(elZR,-0.1,o); gpL=mix(gpL,0.16,o); gpR=mix(gpR,0.16,o); wrL=mix(wrL,0.0,o); wrR=mix(wrR,0.0,o);
+        roL=mix(roL,-1.35,o); roR=mix(roR,-1.35,o); fxL=mix(fxL,clamp(-0.6-(l.x+lean+l.y),-1.15,0.4),o); fxR=mix(fxR,clamp(-0.64-(r.x+lean+r.y),-1.15,0.4),o); } }
     vec4 bFt=vec4(0.0,1.7,0.0,0.0), bE=vec4(0.0); float bL=0.0; if(acwBd>=0){ vec4 a=uBod[acwBd+1], h=uBod[acwBd+2], l=uBod[acwBd+3], r=uBod[acwBd+4], fl=uBod[acwBd+5], fr=uBod[acwBd+6]; bE=uBod[acwBd+7]; bL=h.w; float w=h.z;
       lean+=a.x; roll+=a.y; twist+=a.z; hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
       armL=mix(armL,l.x,w); armZL=mix(armZL,l.y,w); elL=mix(elL,l.z,w); elZL=mix(elZL,l.w,w); armR=mix(armR,r.x,w); armZR=mix(armZR,r.y,w); elR=mix(elR,r.z,w); elZR=mix(elZR,r.w,w); layL*=1.0-w; layR*=1.0-w; gpL=mix(gpL,fem>0.5 && h1<0.34 ? gpL : -0.15,w); gpR=mix(gpR,-0.15,w); wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w;
@@ -1098,7 +1108,7 @@
       if(acwOn>0.001 && (acwId<14.5 || acwId>15.5 && acwId<16.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
         md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
-      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
+      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : vit.x>0.5 ? 0.42*smoothstep(1.7,3.4,abs(vit.y))+0.12*vit.z : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
       vFd=vec4(pLg ? 2.0 : part<0.5 ? wA0 : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
@@ -1134,7 +1144,7 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, uVit:{value:VITAL.P}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);

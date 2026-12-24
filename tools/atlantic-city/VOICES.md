@@ -90,6 +90,7 @@ The recordings are read by clear, even voices, and two people of one age and bui
 | Creak | the voice drops into a low crackle as a line runs down | some calm speakers, never in a question or a raised voice |
 | Rest | pauses longer or shorter than recorded | longer in age, shorter in the lively |
 | Tune | the line ends up, down, or in a small sing-song; the rest keep the recorded ending | the person's habit; in 1987 and today more of the under-34s lift a plain statement |
+| Out of breath | short runs of words, with air drawn in between where the recording is quietest; a little higher, more breath in the tone | whoever has just run, by age and weight (`g_vital.js`) |
 | Breath | a breath drawn before the words | before a long line, in age, in a big body, in anger or fear |
 
 The story's birds have ways of their own (`ways` in `g_voice.js`). Where it is loud, everyone speaks up (`voiceOver`).
@@ -350,7 +351,7 @@ Movement is worked out in the people's vertex shader (`PPL_VTX`) from the clock 
 
 | When | What moves | Size |
 | --- | --- | --- |
-| Always | the chest rises and fills with the breath | 12 to 17 breaths a minute, each person at their own rate |
+| Always | the chest rises and fills with the breath | 12 to 17 breaths a minute, each person at their own rate; near the birds as their heart and lungs ask, up to about 40 (`g_vital.js`) |
 | Walking | the shoulders turn with the arms and the hips with the legs; the weight rides over the foot on the ground; the trunk leans into the walk | shoulders 10 degrees each way, hips 3; lean 3 to 5 degrees with speed |
 | Standing | the weight goes onto one leg, the other knee eases, the shoulders tip the other way and the head stays level; then the other leg | 85 in 100 people; a change every 11 to 18 seconds |
 | Standing or walking | the head glances somewhere, rests, glances elsewhere; standing, the shoulders follow a third of the way | up to 21 degrees each way |

@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='fe9ca1b4';window.ACW_CAST='4300c9f5';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='e8b461db';window.ACW_CAST='bbd49893';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; fe9ca1b4</small>
+    <small class="ed">Version of 23 December 2026 &middot; e8b461db</small>
   </div>
 </div>
 <script>
@@ -132097,7 +132097,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
     const open=(u,w)=>{ const k=Math.round(u)*4096+Math.round(w); let t=seen.get(k); if(t===undefined){ const X=x+Math.round(u), Z=z+Math.round(w); t=(clear || roomFor(X,Z,3)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };
     const b=BODY.make({sc:q.sc, hy:g.hy, fat:g.fat, old:g.old, hd, v, feet, dip, home:[_kn.x-x,_kn.z-z,_kn.hd], open, floor:sand ? (u,w)=>Math.max(-12,sandY(x+u,z+w))-y0 : null});
-    a.sp=-(10+s); a.body=b; a.slot=s; a.x0=x; a.z0=z; a.y0=y-q.y; K.S[s]=q; BODY.hit(b,jx,jy,jz,h,off); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
+    a.sp=-(10+s); a.body=b; a.slot=s; a.x0=x; a.z0=z; a.y0=y-q.y; K.S[s]=q; BODY.hit(b,jx,jy,jz,h,off); vitalJolt(q,0.85); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
   function knockShow(q){ const a=q.act, b=a.body, o=BODY.pose(b,_kq), P=KNOCK.P, i=a.slot*32, f=o.foot; a.px=a.x0+o.x; a.pz=a.z0+o.z; a.phd=o.hd; a.py=a.y0+o.gy;
     P.set([a.px,a.pz,o.hd,a.py, o.lean,o.roll,o.twist,o.dip, o.nod,o.tip,o.w,b.end ? 1-sm(0,0.3,b.end) : sm(0,0.09,b.t), ...o.arm[0], ...o.arm[1], f[0][0],f[0][1],f[0][2],f[0][3], f[1][0],f[1][1],f[1][2],f[1][3], f[0][4],f[1][4],f[0][5],f[1][5]], i); }
   // caught: from here on the crowd's own ways do for them. Some steps from home they stay a moment, and go back; what they meant to do about it, they do now
@@ -132107,6 +132107,75 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // a bird runs into somebody: how hard, by its weight and its pace. (Three kilograms and a bit: the birds of this story are big ones. A real gull is one.)
   function knockBird(B, q, sn, cs, v, how, nx, nz){ pplPos(q,_kn); const r=B.r, sc=q.sc||1, M=74*Math.pow(sc,2.4), J=clamp((B.gull ? 3.4 : 3.0)*1.5*Math.abs(v)*0.044, 13*sc*sc, 0.66*M*Math.sqrt(sc)), h=r.y-HOVER_H-_kn.y+(how==='foot' ? 6 : 3), c=Math.cos(_kn.hd), s=Math.sin(_kn.hd);
     let x=sn*0.75-nx*0.5, z=cs*0.75-nz*0.5; const l=Math.hypot(x,z)||1, off=clamp(((r.x-_kn.x)*c-(r.z-_kn.z)*s)*0.6,-4*sc,4*sc); x/=l; z/=l; return how==='top' ? knock(q,x*J*0.45,-J*1.1,z*J*0.45,Math.max(h,36*sc),off*0.4) : knock(q,x*J,how==='foot' ? 0 : -J*0.08,z*J,Math.max(h,5*sc),off); }
+  // ================= LIVING BODIES NEAR THE BIRDS =================
+  // "Is it possible to render interactions on a proximity basis. So any character could potentially trigger advanced behavioral diagnostics.
+  // Current activity 1-10 -> heart rate -> breathing pattern -> voice control adjust -> response execution?" (the steward, 2026-12-24)
+  // Whoever is near the birds has a body that is reckoned, not written: what they are doing (1 to 10) asks something of the heart, the
+  // heart and the lungs come after it in their own time, and the breath is seen in the ribs and shoulders, heard in the voice, and has a
+  // say in what they do next. Farther off a person breathes as before and costs nothing; coming near they take up their own breath where it
+  // was, so nobody jumps. What they went through stays with them and wears off while the birds are elsewhere.
+  //   what they do   in METs, the unit doctors use: 1 at rest, 3 at a stroll, 9 at a run. That is the 1 to 10.
+  //   the heart      at rest 55 to 90; at most 208 less 0.7 for each year of age. How far it goes up between the two is how much of what this
+  //                  body can do is being asked of it (cap: less with age and weight). Up quickly, down slowly, slowest in who is unfit.
+  //   the breath     how fast and how deep: work makes it deep, a fright makes it quick and shallow.
+  // The town's time is quicker than ours (a chase is over in three seconds), so the heart comes up about five times as fast as a real one.
+  const VT_N=24, VT_FAR=200, VITAL={P:new Float32Array(VT_N*4), S:new Array(VT_N).fill(null), rec:null, t:0};
+  const VT_WORK={1:3.4, 3:0, 4:2.4, 5:2, 6:2.6, 8:1.6, 9:3.2, 10:3, 11:5, 12:2.4, 13:1.6, 14:1.6}, VT_KD={1:1.6, 2:1.4, 3:4, 4:8, 5:1.6, 6:1.6, 7:1.4, 8:4.8, 9:4.5, 10:2.6};
+  // the body of one of them, from what the game knows of them: the age, the weight, how lively they are by nature
+  function vitalBody(q){ const m=mindOf(q), a=m.kid ? null : acCasting.actor(q,m), f=Math.fround(q.ph), h=fr32(f,171.31), g=gaitOf(q,20), age=a ? a.age : 7+Math.floor(5*h), fat=Math.max(0,g.fat);
+    const cap=Math.max(3.2,(m.kid ? 11.5 : 12-0.1*Math.max(0,age-25)-(m.fem ? 1.8 : 0)-3.4*fat)*(0.6+0.4*(a ? a.energy : 1))), unfit=clamp(1-(cap-4)/8,0,1);
+    return {age, kid:m.kid, cap, unfit, rest:(m.kid ? 84 : 56+12*unfit)+8*(fr32(h,5.3)-0.5), max:208-0.7*age, w0:1.3+0.45*h, ph:f*40}; }
+  // what they are at just now, 1 to 10. Going at v units a second: the sums for walking and for running; sand is twice the work
+  function vitalGo(v, run, sand){ const m=v*0.044*60; return 1+(run ? 0.2 : 0.1)*m/3.5*(sand ? 1.7 : 1); }
+  function vitalWork(q){ const o=q.act, now=W.t, on=o && o.id && now<o.t1+(o.tr||0); let a=1.7;
+    if(q.pose>5.5) a=1; else if(q.pose>1.5 && q.pose<2.5) a=1.3; else if(q.pose>3.5 && q.pose<4.5) a=6; else if(q.pose>4.5 && q.pose<5.5) a=7;
+    if(on){ if(o.body) return 4.5; const go=o.sp>0 && o.sp<5000 && now>=o.t0+(o.st||0) && now<o.t1, b=VT_WORK[Math.floor(o.id)]||0; return clamp(Math.max(b,go ? vitalGo(o.sp,o.sp>40) : a),1,10); }
+    if(q.pose===1 && q.L>0.5){ const v=paceOf(q); a=vitalGo(v,v>46,q.y<-1); if(q.pusher) a+=1.2; }
+    else if(q.pose<0.5 && !(q.L>0.5)) a=Math.max(a,VT_KD[Math.floor(paceOf(q))]||0);
+    return clamp(a,1,10); }
+  // the heart and the lungs after dt seconds of it. A long time (they were out of sight) is taken in one step
+  function vitalStep(v, work, dt){ const B=v.B, u=clamp((work-1)/(B.cap-1),0,1.2), up=(x,to,a,b)=>to+(x-to)*Math.exp(-dt/(to>x ? a : b));
+    v.act=work; v.hr=up(v.hr, Math.min(B.max, B.rest+(B.max-B.rest)*Math.min(1,u)+v.fear*36), 2.6+1.2*B.unfit, 13+11*B.unfit);
+    v.w=up(v.w, clamp((u-0.35)/0.65,0,1), 3, 8+8*B.unfit); v.fear*=Math.exp(-dt/8);
+    const r=B.w0*(1+(B.kid ? 0.45 : 0)*Math.min(1,v.near)+2.1*v.w+0.9*v.fear*(1-0.6*v.w)); v.near=Math.min(1,v.near+dt/3); v.rate=r*60/6.2832; v.deep=(1+2.7*v.w)*(1-0.35*v.fear*(1-v.w)); return r; }
+  // somebody is startled, frightened or worked up: how much, 0 to 1
+  function vitalJolt(q, k){ const v=vitalOf(q); if(v) v.fear=Math.min(1,v.fear+k*(1-v.fear)); }
+  // the body of q as it is now (made the first time it is asked for; whoever was out of sight is brought up to date)
+  function vitalOf(q){ if(!q || !q.speakerId || q.pl || !mindCan(q)) return null; let v=q.vit;
+    if(!v){ const B=vitalBody(q); v=q.vit={B, hr:B.rest, w:0, fear:0, act:1, near:0, bend:0, t:W.t, a:0, br:0, talk:null, rate:B.w0*9.55, deep:1}; vitalStep(v,vitalWork(q),30); }
+    else if(W.t-v.t>0.4 && !v.on){ vitalStep(v,vitalWork(q),W.t-v.t); v.t=W.t; } return v; }
+  // They say something: in-breath first, then the words on the out-breath, with a new breath as often as this body needs one
+  function vitalSpeak(q, lead, dur){ const v=vitalOf(q); if(v) v.talk={t:W.t, from:v.br, lead:Math.max(0.2,lead||0), dur, T:Math.max(0.9,3.4-2.3*v.w)}; }
+  function vitalBreath(v, r, dt){ v.a+=r*dt; const k=v.talk;
+    if(k){ const t=W.t-k.t-k.lead; if(t>k.dur){ v.talk=null; v.a=Math.PI*1.35; } else { const f=t<0 ? 1+t/k.lead : (t/k.T)%1, y=f<0.76 ? 1-f/0.76 : (f-0.76)/0.24; v.br+=((t<0 ? k.from+(1.4-k.from)*f : 1.4*(y*2-1))-v.br)*(1-Math.exp(-dt/0.06)); return; } }
+    v.br+=(Math.sin(v.a)*v.deep-v.br)*(v.near<0.02 ? 1 : 1-Math.exp(-dt/0.1)); }
+  function vitalTick(dt){ const V=VITAL; if(V.rec!==PPL.rec){ V.rec=PPL.rec; V.S.fill(null); V.P.fill(0); V.t=0; } if(!(dt>0) || !PPL.rec.length || !PPL.u) return; const now=W.t, r=me().r;
+    if((V.t-=dt)<=0){ V.t=0.25; const L=[]; for(const q of attention.around(r.x,r.z)){ if(!q.speakerId || !mindCan(q) || Math.abs(q.x-r.x)>(q.L||0)+VT_FAR || Math.abs(q.z-r.z)>(q.L||0)+VT_FAR) continue; pplPos(q,_vt); const d=Math.hypot(_vt.x-r.x,_vt.z-r.z); if(d<VT_FAR) L.push([d*vitalCalm(q),q]); }
+      // (a place in the list goes by the person's number, so that the picture finds it at once; of two with the same place the nearer has it,
+      //  and one who works, is frightened or is out of breath before one at rest, who breathes much the same without a place)
+      L.sort((a,b)=>a[0]-b[0]); const S=new Array(VT_N).fill(null); for(const [,q] of L){ const s=q.speakerId%VT_N; if(!S[s]) S[s]=q; }
+      for(let s=0;s<VT_N;s++){ const q=V.S[s], n=S[s]; if(q!==n){ if(q && q.vit){ q.vit.on=false; q.vit.t=now; } V.S[s]=n; if(n){ const v=vitalOf(n); v.on=true; v.near=0; v.a=now*v.B.w0+v.B.ph; v.br=Math.sin(v.a); } else V.P[s*4]=0; } } }
+    for(let s=0;s<VT_N;s++){ const q=V.S[s]; if(!q) continue; const v=q.vit; v.t=now; const r=vitalStep(v,vitalWork(q),dt); vitalBreath(v,r,dt); vitalDo(q,v,dt);
+      { const up=Math.cos(v.a)>0; if(up!==v.up){ v.up=up; if(v.w>0.3 && !v.talk) acAir.pant(q,up,v.w,Math.PI/r); } }   // (and it is heard)
+      V.P.set([q.speakerId, v.br, v.bend, clamp(0.55*v.w+0.8*v.fear,0,1)],s*4); } }
+  const _vt={}, vitalCalm=q=>1-Math.max(vitalWork(q)>4 ? 0.92 : q.act ? 0.5 : 0, q.vit ? Math.min(0.92,1.6*q.vit.w+q.vit.fear) : 0);
+  // What the body has to say about what they do. Out of breath, nobody goes on with a chase: they stop, the hands on the knees, till they have some back
+  function vitalDo(q, v, dt){ const o=q.act, now=W.t, free=!o || now>o.t1, still=q.pose<1.5 && !(q.wk && q.wk.lock);
+    if(v.w>0.62 && still && !v.puff && (free || o.id===9 && now>o.t0+1.2 || o.id===7 && now>o.t1-0.2) && !(o && o.body)){ const r=me().r; if(mindAct(q,'puff',r.x,r.z))v.puff=now; }
+    if(v.puff && now>v.puff+0.7 && !(q.vitSaid>v.puff-40)) vitalSay(q,v);   // (as soon as there is room for it among what the others say)
+    if(v.puff && (v.w<0.32 || now-v.puff>9 || q.act && q.act.t0>v.puff+0.6)) v.puff=0;
+    v.bend+=((v.puff && still ? sm(0.3,0.62,v.w) : 0)-v.bend)*(1-Math.exp(-dt/(v.puff ? 0.32 : 0.5))); }
+  function vitalSay(q, v){ if(storyTalk() || MIND.talk.filter(t=>t>W.t).length>2 || mindOf(q).kid) return; const young=vitalOf(q).B.age<45, l=FRESH.pick(young ? PUFF_P.filter(t=>!/anymore/.test(t)) : PUFF_P); if(l && mindSpeak(q,l,'ppl')) q.vitSaid=W.t; }
+  // (before they choose: g_mind)
+  function vitalBias(q, w){ const v=vitalOf(q); if(!v) return; const k=v.w, h=clamp((v.hr-v.B.rest)/(v.B.max-v.B.rest),0,1);
+    if(w.chase){ const was=w.chase; w.chase*=Math.max(0.02,1-1.5*k)*clamp((v.B.cap-3)/6,0.25,1); w.shoo=(w.shoo||0)+0.7*(was-w.chase); }
+    if(w.flee) w.flee*=1-0.75*k; if(w.closer) w.closer*=1-0.7*k; if(w.clap) w.clap*=1-0.6*k; if(w.scold) w.scold*=1-0.5*k; if(k>0.4) w.none=(w.none||0)+2*k;
+    if(v.fear>0.3){ if(w.flee) w.flee*=1+v.fear; if(w.back) w.back*=1+0.8*v.fear; if(w.closer) w.closer*=1-0.7*v.fear; } if(h>0.6 && w.toss) w.toss*=0.5; }
+  // What the body does to the voice. Out of breath: short runs of words with air taken between them, a shade higher, more breath in the
+  // tone, not steady; frightened: higher, tighter, trembling; quite at rest: long easy phrases and an even tone
+  function vitalVoice(p, v){ if(!v) return p; const w=clamp(v.w,0,1), f=clamp(v.fear*(1-0.5*w),0,1), easy=clamp(1-(v.act-1)/1.2,0,1)*(1-w)*(1-f);
+    p.breath=Math.max(p.breath||0,w>0.15 ? 0.3+0.7*w : 0); p.gasp=w>0.3 ? Math.min(1,(w-0.3)/0.6+0.15) : 0; p.husk=Math.min(0.9,(p.husk||0)+0.5*w); p.tremor=(p.tremor||0)+0.16*w+0.3*f;
+    p.pitch*=2**((1.1*w+1.5*f-0.4*easy)/12); p.rest=Math.min(1.9,(p.rest||1)*(1+0.25*w+0.12*easy)); p.stretch*=1+0.05*f-0.05*easy; p.volume*=1-0.1*w; return p; }
 
   // ---------- THE PEOPLE: the summer of 1927 on the boards, the beach, the piers and the sidewalks ----------
   // Every one is an instance drawn and moved on the graphics card: where it walks (back and forth along a line), how it
@@ -132422,7 +132491,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBod[32]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
+  const PPL_WHERE=`uniform vec4 uBod[32]; uniform vec4 uVit[24]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw, acwLg, acwEz, acwVv, acwTd, acwTx, acwRs, acwSee, acwH0, acwWy, acwJz, acwRz; vec2 acwP0;
     // WEIGHT (24 December 2026: "when they bump into each other they kinda slide", the steward). A body goes nowhere without its feet:
     // acwGo 2: so many whole steps, fitted to the way there is to go, from the feet together to the feet together (acwLg: the way;
@@ -132815,7 +132884,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(lie>0.5){ ftL=legL+knL>0.1 ? ftL : 0.5; ftR=legR+knR>0.1 ? ftR : 0.5; tout=0.5; }
       if(pose>2.5 && pose<3.5) gpR=-0.25; }
     // breathing, always: the chest fills and the shoulders ride on it (each at their own rate, about fourteen a minute)
-    { float br=sin(uT*(1.3+0.45*h2)+ph*40.0); rise=0.1*br; swell=0.022*br; }
+    // (whoever is near the birds has a breath of their own, worked out from what they are doing: g_vital.js. x whose it is, y the breath
+    //  just now, in breaths of one at rest, z how far they are bent over with their hands on their knees, w how high the shoulders are held)
+    vec4 vit=vec4(0.0); if(aHr.w>0.5){ vit=uVit[int(mod(aHr.w,24.0)+0.5)]; if(abs(vit.x-aHr.w)>0.5) vit=vec4(0.0); }
+    { float br=vit.x>0.5 ? vit.y : sin(uT*(1.3+0.45*h2)+ph*40.0); rise=0.1*br; swell=0.022*br; if(vit.x>0.5){ float up=max(vit.y,0.0); shrug+=0.55*vit.w+0.13*max(0.0,up-1.0); lean-=0.012*max(0.0,up-1.0)*(1.0-vit.z); } }
     // standing still, nobody stands square for long: the weight goes onto one leg, the other knee eases, the shoulders tip
     // the other way and the head stays level; then, after a while, the other leg
     float still=(1.0-walk)*step(pose,0.5);
@@ -132999,6 +133071,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
     // (knocked: what the forces did to them, in place of what they were doing. g_knock.js says which number is which)
+    // out of breath: bent over, the hands on the knees, the back going up and down with every breath and the head up now and then to look
+    if(vit.z>0.002 && pose<1.5){ float o=vit.z, hy; lean=mix(lean,0.9-0.05*vit.y,o); twist*=1.0-o; roll*=1.0-0.6*o; sway*=1.0-0.7*o; legL=mix(legL,-0.52,o); legR=mix(legR,-0.56,o); knL=mix(knL,0.8,o); knR=mix(knR,0.84,o); ftL=mix(ftL,-0.28,o); ftR=mix(ftR,-0.28,o); spL=mix(spL,0.12,o); spR=mix(spR,0.12,o); acwCu=max(acwCu,0.45*o);
+      bodyY=mix(bodyY,-1.66*(acwTh+acwSh)/18.7,o); hy=bodyY; headP+=(-0.5+0.3*sin(uT*0.7+ph*9.0))*o; headY*=1.0-0.4*o;
+      // (each wrist comes to just over the thigh, a little above the knee, heights from the hip as acwReach has them; the hand lies on down over the kneecap)
+      if(pArm){ float n=2.25+over, d=acwTh-2.5; vec2 l=acwReach(d*sin(0.52)+n*cos(0.52),hy-d*cos(0.52)+n*sin(0.52),lean,hy), r=acwReach(d*sin(0.56)+n*cos(0.56),hy-d*cos(0.56)+n*sin(0.56),lean,hy);
+        armL=mix(armL,l.x,o); elL=mix(elL,l.y,o); armR=mix(armR,r.x,o); elR=mix(elR,r.y,o); armZL=mix(armZL,-0.13,o); armZR=mix(armZR,0.13,o); elZL=mix(elZL,0.1,o); elZR=mix(elZR,-0.1,o); gpL=mix(gpL,0.16,o); gpR=mix(gpR,0.16,o); wrL=mix(wrL,0.0,o); wrR=mix(wrR,0.0,o);
+        roL=mix(roL,-1.35,o); roR=mix(roR,-1.35,o); fxL=mix(fxL,clamp(-0.6-(l.x+lean+l.y),-1.15,0.4),o); fxR=mix(fxR,clamp(-0.64-(r.x+lean+r.y),-1.15,0.4),o); } }
     vec4 bFt=vec4(0.0,1.7,0.0,0.0), bE=vec4(0.0); float bL=0.0; if(acwBd>=0){ vec4 a=uBod[acwBd+1], h=uBod[acwBd+2], l=uBod[acwBd+3], r=uBod[acwBd+4], fl=uBod[acwBd+5], fr=uBod[acwBd+6]; bE=uBod[acwBd+7]; bL=h.w; float w=h.z;
       lean+=a.x; roll+=a.y; twist+=a.z; hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
       armL=mix(armL,l.x,w); armZL=mix(armZL,l.y,w); elL=mix(elL,l.z,w); elZL=mix(elZL,l.w,w); armR=mix(armR,r.x,w); armZR=mix(armZR,r.y,w); elR=mix(elR,r.z,w); elZR=mix(elZR,r.w,w); layL*=1.0-w; layR*=1.0-w; gpL=mix(gpL,fem>0.5 && h1<0.34 ? gpL : -0.15,w); gpR=mix(gpR,-0.15,w); wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w;
@@ -133207,7 +133286,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(acwOn>0.001 && (acwId<14.5 || acwId>15.5 && acwId<16.5)){ float cr=acwId<1.5 || (acwId>8.5 && acwId<9.5) || (acwId>11.5 && acwId<12.5) ? 1.0 : 0.0, gl=(acwId>2.5 && acwId<4.5) || acwId>5.5 && acwId<6.5 || (acwId>7.5 && acwId<8.5) || (acwId>9.5 && acwId<10.5) || (acwId>12.5 && acwId<13.5) ? 1.0 : 0.0, wd=(acwId>1.5 && acwId<2.5) || (acwId>10.5 && acwId<11.5) || acwId>15.5 ? 1.0 : 0.0;
         md=mix(md,cr>0.5 ? -1.0 : gl>0.5 ? 0.95 : wd>0.5 ? -0.25 : md,acwOn); lid*=mix(1.0,cr>0.5 ? 0.82 : wd>0.5 ? 1.42 : acwId>9.5 && acwId<10.5 ? 0.6 : 1.0,acwOn); }
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
-      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
+      vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : vit.x>0.5 ? 0.42*smoothstep(1.7,3.4,abs(vit.y))+0.12*vit.z : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
       vFd=vec4(pLg ? 2.0 : part<0.5 ? wA0 : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
@@ -133243,7 +133322,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, uVit:{value:VITAL.P}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -140002,7 +140081,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
     toss:{id:4, d:2.6}, guard:{id:5, d:3.2}, call:{id:6, d:2.6}, flee:{id:7, d:3.0, mv:'away', lo:36, hi:56, sp:26}, film:{id:8, d:5.5},
     chase:{id:9, d:3.2, mv:'to', stop:6, max:140, sp:52}, clap:{id:10, d:2.6}, jump:{id:11, d:1.8, mv:'away', lo:6, hi:9, sp:40},
-    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
+    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, puff:{id:16, d:4.5}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
   const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
   function mindPath(x, z, tx, tz){ const y=baseAt(x,z).y+4, kindAt=(a,b)=>kindFor(a,b,y), floorAt=(a,b)=>groundFor(a,b,y), k0=kindAt(x,z), g0=floorAt(x,z), l=Math.hypot(tx-x,tz-z);
@@ -140135,6 +140214,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // the chaser, when the bird stayed on the ground too long
   const CAUGHT=['Ha! Gotcha!','That’s mine now.','e8|Who’s the boss? Huh?','e8|And stay out!','e1|That will teach you.','e6|I did it! I actually did it!'];
   const CAUGHT_NONE=['Nothing on you? Get lost.','Empty-handed. Figures.'];
+  // out of breath, the hands on the knees (g_vital.js)
+  const PUFF=['Hold on. Let me catch my breath.','All right. All right. You win.','Give me a minute here.','I can’t run like that. Not anymore.','My heart’s going like a drum.','I have to sit down.','Forget it. Keep it, bird.','Whew. That’s my exercise for the year.'];
   // the one sized up, overhearing: nobody here speaks bird, but they know squawking aimed at them when they hear it, and answer by
   // their nature as if they had caught every word (r, for 'read', in what each nature tends to do, below)
   const BACK={
@@ -140169,7 +140250,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
   for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); for(const e in BACK) prepAll(BACK[e]);
   const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','87|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
-  const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE);
+  const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE), PUFF_P=PUFF;
 
   // ---------- CHOOSING: what fits the moment, the person and the year ----------
   const ACT_W={   // what each nature tends to do: when the bird lands near (n), buzzes them (b), hangs about (l), takes their food (s), or someone else's (w)
@@ -140193,7 +140274,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // actions that conflict with this situation, pose, or the player's inventory.
     const previous=W.t-mi.reactedAt<90 ? mi.previousGesture : null;
     if(mi.kid && mi.e===6) w.flee=(w.flee||0)+2;   // (a worried child runs to its mother)
-    const free=mindFree(q);
+    const free=mindFree(q); if(typeof vitalBias==='function') vitalBias(q, w);   // (and what their own body says to it: g_vital.js)
     if(typeof townBias==='function') townBias(q, mi, w, stim, me());   // (what they remember of this bird, or have heard of it, tilts what they do: g_town)
     for(const a in w){ let f=a0 ? acCasting.weight(a0,a,previous) : 1;
       if(Lt[0]==='E' && BIG.has(a)) f*=1.5; if(Lt[0]==='I' && SMALL.has(a)) f*=1.5;
@@ -140244,10 +140325,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function mindReset(){ MIND.t=0; MIND.q.length=0; MIND.lineT=0; MIND.tossT=0; MIND.readT=0; MIND.still=0; MIND.talk.length=0; MIND.film.length=0; MIND.chase.length=0; MIND.fly.length=0; MIND.caughtT=-99; }
   const mindLater=(dt, fn)=>MIND.q.push({t:W.t+dt, fn});
   const _ms={};
+  // now, if fewer than three are talking already; says whether it was said
+  function mindSpeak(q, text, tone, reaction){ const M=MIND; M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return false;
+    const life=clamp(1.7+text.length*0.04, 2.2, 4.2), mi=mindOf(q), rp={}; M.talk.push(W.t+life);
+    sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, q, reaction); return true; }
   function mindSay(q, text, tone, delay, reaction){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
-    mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
-      const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref, reaction); }); }
+    mindLater(t-W.t, ()=>mindSpeak(q, text, tone, reaction)); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -140259,6 +140342,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(o.delay){ const d=o.delay; o.delay=0; mindLater(d, ()=>mindReact(q, stim, o)); return null; }
     const M=MIND, B=me(), mi=mindOf(q), gl=B.gull?'G':'V';
     if(stim==='n') mi.mem[gl]++;
+    vitalJolt(q, stim==='s' ? (o.own ? 0.7 : 0.25) : stim==='b' ? 0.45 : stim==='r' ? 0.2 : 0.08);
     // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
     let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
     if(!act) act=mindChoose(q, mi, stim, o);
@@ -140893,6 +140977,25 @@ function voicePauses(x,sr,k){
  const y=new Float32Array(size); let at=0; for(const q of parts){ y.set(q,at); at+=q.length; }
  return y;
 }
+// Out of breath: the line comes in short runs, with air taken in between. k: how badly (0 to 1). The cuts fall where the line is
+// quietest, which is between words or in the shut of a consonant, never in the middle of a vowel; runs of about 1.7 seconds down to 0.75.
+function voiceGasps(x,sr,k,seed){
+ if(!(k>.05)) return x;
+ const n=Math.round(sr*.01), N=Math.floor(x.length/n), e=new Float32Array(N), dice=voiceDice(seed+3);
+ for(let i=0;i<N;i++){ let q=0; for(let j=0;j<n;j++) q+=x[i*n+j]*x[i*n+j]; e[i]=Math.sqrt(q/n); }
+ const s=e.map((v,i)=>(e[Math.max(0,i-1)]+2*v+e[Math.min(N-1,i+1)])/4), loud=[...s].sort((a,b)=>a-b)[Math.floor(N*.8)]||1e-6;
+ const run=1.7-.95*k, cuts=[]; let at=run*(.8+.2*dice());
+ while(at*100<N-38){ const a=Math.round(at*100-28), b=Math.min(N-34,Math.round(at*100+34)); let best=-1, low=1e9; for(let i=Math.max(18,a);i<b;i++){ const v=s[i]+.12*loud*Math.abs(i-at*100)/40; if(v<low){ low=v; best=i; } }
+  if(best<0) break; if(s[best]<.3*loud){ cuts.push(best); at=best/100+run*(.85+.3*Math.abs(dice())); } else at+=.3; }
+ if(!cuts.length) return x;
+ const parts=[], fade=Math.round(sr*.012); let from=0, size=0;
+ for(const c of cuts){ const to=c*n, w=x.slice(from,to), g=voiceBreath(sr,.15+.45*k,loud*(.34+.3*k),seed+to); for(let i=0;i<Math.min(fade,w.length);i++){ w[w.length-1-i]*=i/fade; if(from) w[i]*=i/fade; }
+  parts.push(w,new Float32Array(Math.round(sr*.03)),g); from=to; }
+ const w=x.slice(from); for(let i=0;i<Math.min(fade,w.length);i++) w[i]*=i/fade; parts.push(w);
+ for(const q of parts) size+=q.length;
+ const y=new Float32Array(size); let o=0; for(const q of parts){ y.set(q,o); o+=q.length; }
+ return y;
+}
 // Breath in the tone: a soft hiss that rises and falls with the voice itself.
 function voiceHusk(x,sr,amount,seed){
  if(!(amount>.03)) return x;
@@ -141139,6 +141242,7 @@ async function voiceTake(raw,sr,p,valid,text){
  x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
  if(!x) return null;
  x=voicePauses(x,sr,p.rest||1);
+ x=voiceGasps(x,sr,p.gasp||0,p.seed||1);
  let pace=p.stretch;
  if(syllables>=4){
   // Between 2.8 and 6.4 syllables a second once played, when the line allows.
@@ -141175,7 +141279,7 @@ const voicePrepare=(()=>{
  // (the whole profile goes across. For a time only the pitch, the build and the pace did, and the feeling put in by voiceExpress
  //  was never heard where the worker did the work: check-voices.mjs now holds the two ways to the same samples.)
  function start(){
-  const source=[voiceDice,voicePauses,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
+  const source=[voiceDice,voicePauses,voiceGasps,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
    '\nconst VOICE_FLAT=new Set('+JSON.stringify([...VOICE_FLAT])+'),VOICE_ROUND=new Set('+JSON.stringify([...VOICE_ROUND])+');'+
    '\nonmessage=async e=>{const m=e.data;let take=null;try{take=await voiceTake(m.raw,m.sr,m.p,null,m.text)}catch(_){}'+
    'postMessage({id:m.id,take},take?[...new Set([take.pcm.buffer,take.mouth.buffer])]:[])};';
@@ -141756,7 +141860,7 @@ async function phraseSpeed(x,sr,speed,valid){
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
-      if(actor) p=voiceOver(acCasting.profile(actor,v.drives,text),acPlace.loud);
+      if(actor) p=voiceOver(vitalVoice(acCasting.profile(actor,v.drives,text),vitalOf(q)),acPlace.loud);   // (out of breath, or at their ease: g_vital.js)
       else {
         const [size,face,age,shift=0]=sizes[who];
         // The story's cast keep their own manner: the words move them, but less than a passer-by.
@@ -141784,7 +141888,7 @@ async function phraseSpeed(x,sr,speed,valid){
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
-        fade(); src.start(t); active=v; played++;
+        fade(); src.start(t); active=v; played++; if(actor) vitalSpeak(q,take.breath,play.duration-take.breath);
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }
@@ -141943,6 +142047,12 @@ function airBurst(ctx,dest,noise,t,kind,hz,q,peak,rise,fall,pan){
  if(pan!=null && ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(dest); } else g.connect(dest);
  s.start(t,Math.random()*(noise.duration-.1)); s.stop(t+rise+fall*2.2);
  return g;
+}
+// One breath of somebody out of breath, in or out. half: how long it takes
+function airPant(w){ return .11*Math.max(0,Math.min(1,(w-.3)/.5)); }
+function airBreath(ctx,dest,noise,t,up,level,half,pan){
+ airBurst(ctx,dest,noise,t,'bandpass',up?1900:1150,.9,level*(up?.8:1),half*(up?.55:.3),half*(up?.4:.75),pan);
+ airBurst(ctx,dest,noise,t,'bandpass',up?3600:2300,1.2,level*.35,half*(up?.6:.25),half*(up?.35:.5),pan);
 }
 // A wave: the swell gathers, breaks, and the foam hisses back down the sand.
 // (the bigger it is the longer it gathers and the lower it lands: past about six feet it shakes the boards)
@@ -142247,7 +142357,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),null);
-    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
+    const prof=voiceClear(voiceOver(vitalVoice(acCasting.profile(actor,drives,take.text),vitalOf(q)),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -142265,12 +142375,12 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
+    const prof=voiceClear(voiceOver(vitalVoice(acCasting.profile(actor,drives,text),vitalOf(q)),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
       chain(play.out,v.lp,v.g,v.pan,A.far);
-      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++;
+      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++; vitalSpeak(q,made.breath,play.duration-made.breath);
     }).catch(()=>drop(v));
     return v;
   }
@@ -142376,7 +142486,12 @@ const acAir=(()=>{
       if(A.slotT<0){ A.slotT=R1(3,9); const k=clamp(1-Math.hypot(Math.max(0,Math.abs(r.z-80)-260),Math.max(0,r.y-60))/500,0,1);
         if(k>.05){ airSlots(actx,A.bus,t+.05,.03*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
   }
-  return {init,tick,stop,say,thunder,
+  // Somebody near is out of breath (g_vital.js): the air going in, brighter, and out, duller. w: how badly; half: how long that takes, in seconds
+  function pant(q,up,w,half){
+    if(!A || acSpeech.mode!==0) return; pplPos(q,p); const r=me().r, dx=p.x-r.x, dy=p.y+30-r.y, dz=p.z-r.z, d=Math.hypot(dx,dy,dz), lv=airPant(w)*Math.pow(airGain(d),.8); if(lv<.002) return;
+    airBreath(actx,A.bus,A.noise,actx.currentTime+.02,up,lv,half,pan(dx,dy,dz,d)); counts.breaths=(counts.breaths||0)+1;
+  }
+  return {init,tick,stop,say,thunder,pant,
     get on(){return !!A;},
     // (how loud the road and the crowd are where the ear is, 0 to 1: g_noise.js)
     get road(){return A ? A.road||0 : 0;}, get crowd(){return Math.min(1,M/3);},
@@ -148327,7 +148442,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uBod:PPL.u.uBod,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uBod:PPL.u.uBod,uVit:PPL.u.uVit,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
@@ -149458,7 +149573,7 @@ const acNoise=(()=>{
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); knockTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); knockTick(dt); vitalTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {

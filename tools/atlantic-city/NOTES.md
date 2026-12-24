@@ -7,6 +7,29 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, eighteenth round: whoever is near has a heart and lungs
+
+"Is it possible to render interactions on a proximity basis. So any character could potentially trigger advanced behavioral diagnostics. Current activity 1-10 -> heart rate -> breathing pattern -> voice control adjust ->
+response execution?" Yes, and it is built in that order. **On the working branch only; not live.**
+
+Done
+- **`g_vital.js`.** Anyone within 200 units (about nine metres) of the bird the player flies, two dozen at most, has a body that is reckoned. *What they do*, 1 to 10, is in METs, the unit doctors use (1 at rest, about 3 at a stroll, about 9 at a run).
+  *The heart* lies between a resting rate and a highest one (208 less 0.7 for each year of age: Tanaka, Monahan and Seals, 2001), as far up as this body is being asked for; age and weight lower what it can do. It goes up quickly and comes
+  down slowly. *The breath* deepens with work and goes quick and shallow with a fright. Farther off, people breathe as before and cost nothing. What they went through stays with them and wears off while the birds are elsewhere.
+- **The voice** (`vitalVoice`, `voiceGasps`). Out of breath, a line comes in short runs with air drawn between them, cut where the recording is quietest, so never inside a vowel; a little higher, more breath in it. In a fright it is higher and
+  trembles. Between lines they are heard panting, in and out with their own ribs (`airBreath`).
+- **What they do next** (`vitalBias`, `vitalDo`). Out of breath they wave the bird off instead of chasing it; past a point they stop whatever they had begun and bend over with their hands on their knees, and say so (`PUFF`, eight lines, 64 new
+  takes with the free voice maker). An old stout man gets there in one chase, a lad of 22 hardly in four.
+- **No points added, no new numbers for each person**: 24 rows of four numbers a picture (`uVit`), found by the person's own number. The sums take about 0.02 ms a picture for two dozen people.
+- **`check-vital.mjs`** (in `check-all.mjs`): sixteen rules, no browser: rest is rest, a chase goes up by age and weight, the breath never jumps, a fright is not work, he has his breath back two minutes later.
+- **Town names** (`towns.py`): 44 New Jersey towns as they are said there, from the steward's list (Newark "Nork", Paramus "puh-RAM-us", Absecon "ab-SEE-con"). For recordings made from now on.
+- **Tony's accent, on trial**: the steward sent notes on the *th* that is neither *th* nor *d*. A sample with it was sent to him; nothing of Tony's in the game has changed. He decides by ear.
+
+Honest about it
+- The town's clock is quicker than ours: a chase is over in three seconds. So the heart and lungs answer about five times as fast as real ones, or nobody would ever be seen out of breath. The proportions are real, the seconds are not.
+- Resting rate, how much age and weight take off, and when somebody has to stop were set by hand, within ordinary ranges. They are not measured.
+- The numbers are nowhere on the screen in the game; they are read out only in the film made for him.
+
 ## 2026-12-24, seventeenth round: a push is a force
 
 "I think youre trying to puppet the look of gravity when a force needs to be applied and force the skeletal framework to hold to look natural." He was right: a knocked person played a movement written by hand
