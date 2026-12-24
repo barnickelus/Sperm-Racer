@@ -7,6 +7,9 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+**Live since 24 December 2026** at his word ("Yes put on main"): the people rebuilt on measured bones, the push as a force, the heart and lungs (the 24 December rounds below; edition `e8b461db`, main at `f77bb11`). All 1,064 live
+files match the build; all five years were played on the live page without an error. Tony's accent trial is not in it. Where an entry below says "not live", it was so when written.
+
 ## 2026-12-24, eighteenth round: whoever is near has a heart and lungs
 
 "Is it possible to render interactions on a proximity basis. So any character could potentially trigger advanced behavioral diagnostics. Current activity 1-10 -> heart rate -> breathing pattern -> voice control adjust ->
