@@ -577,7 +577,7 @@
     // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
     //  Nearly all of what a person costs is here, and it is paid at every point.)
     bool pSk=part>9.5, pLg=(part>0.5 && part<2.5) || (part>5.5 && part<7.5), pLf=part<1.5 || (part>5.5 && part<6.5), pArm=(part>2.5 && part<4.5) || (part>7.5 && part<9.5), pTh=part>0.5 && part<2.5 && bp.y>15.9 || part<0.5 && bp.y<21.85, pLeg=pLg || pTh;   // (pTh: a point of the seat or the groin, or of the shirt or coat that hangs over them, which goes with both thighs)
-    wA=pArm ? 1.0 : part<0.5 && wA>0.004 ? wA : 0.0; pArm=wA>0.0;
+    wA=pArm ? 1.0 : part<0.5 && wA>0.004 ? wA : 0.0; pArm=wA>0.0; float wA0=wA;   // (wA0: the same as it is at rest, whatever a pose spreads. Paint and light go by the place on the body: by the spread one the red of her suit stopped short at the side when she leaned back)
     float lnc=floor(fract(aPS.y)*32.0+0.5), lk=part>4.5 && part<5.5 && lnc>27.5 ? 1.0-smoothstep(31.0,35.4,bp.y) : 0.0; vLn=vec4(bp,lnc); if(part>4.5 && part<5.5 && lnc>27.5) vLn.x=(aPS.z-19.0)*2.5; if(part>4.5 && part<5.5 && lnc>1.5 && lnc<2.5) vLn.w=2.0+(aPS.z-19.0);   // (lk: how far a lock of long hair lies on the shoulders and not on the head; across it, in place of x)
                                                // (the place on the figure at rest, and what is drawn there: PPL_LINE)
     // (nobody stops dead with a foot in the air: they finish the step, the foot in the air is set down beside the other, and they set
@@ -660,7 +660,9 @@
     if(pose>6.5){ float hy=mix(2.15,acwHY,up), way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-acwHY; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
       acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5){ shrug+=1.65*(1.0-up); prp=1.0-up;
         if(part<0.5 && wA<1.0){ wA=mix(wA,1.0,0.66*prp*smoothstep(23.0,29.6,bp.y)*smoothstep(32.4,30.4,bp.y)*smoothstep(1.2,4.1,abs(bp.x))); pArm=wA>0.004; } }   // (the side of the ribs and the breast go some way with the arm, so the pull is spread over them and not pinched at the armpit)
-      lean=way<1.5 ? -0.4+0.24*(fract(ph*1699.3)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
+      lean=way<1.5 ? -0.4+0.24*(fract(ph*1699.3)*(0.05+0.95*grown)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
+      // (the shoulder is pushed up only as far as the straight arm reaches the ground: worked out for the trunk as for the arm, or the two part beside the neck)
+      if(way<1.5 && (part<0.5 || pArm)){ acwProp(163.4-1.0*h1,-0.65,lean,hy,0.13+0.1*fatP,0.28-0.08*fatP); shrug-=acwGap*(1.0-up); }
       if(pLeg || pSk || pArm){ vec2 l=vec2(17.4,1.95), r=vec2(16.2+1.1*h2,1.95); pitL=pitR=-1.15;
         if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
         else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
@@ -672,7 +674,7 @@
         else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
         else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
         l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy);
-        if(way<1.5){ l=acwProp(163.4-1.0*h2,-0.65,lean,hy,armZR,elZR); r=acwProp(163.4-1.0*h1,-0.65,lean,hy,armZR,elZR); shrug-=acwGap*(1.0-up); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
+        if(way<1.5){ l=acwProp(163.4-1.0*h2,-0.65,lean,hy,armZR,elZR); r=acwProp(163.4-1.0*h1,-0.65,lean,hy,armZR,elZR); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
         if(way>2.5 && way<4.5){ bool kl=way<3.5 && h1<0.5, kr=way<3.5 && !kl; vec3 q=pplOnLap(kl ? 6.6 : 5.6+0.8*h1,legL,knL,lean,hy,over); l=q.xy; fdL=q.z; q=pplOnLap(kr ? 6.6 : 5.4+1.1*h2,legR,knR,lean,hy,over); r=q.xy; fdR=q.z; layL=layR=1.0-up; wrL=wrR=0.0; }   // (on the thighs, or one of them on the raised knee)
         armL=mix(l.x,0.0,up); elL=mix(l.y,-0.3,up); armR=mix(r.x,0.0,up); elR=mix(r.y,-0.3,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
@@ -1034,7 +1036,7 @@
       if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*clamp((abs(bp.x)-1.6)/3.0,0.0,1.0),1.0,wA), cy=(bp.y-28.4)/2.6;
         p.y-=prp*0.45*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
       // (and the muscle from the neck to the shoulder fills when the shoulder comes up: the line climbs from the one to the other, as he drew it in blue)
-      if(part<0.5 || pArm){ float ax=abs(bp.x); p.y+=act*(0.62*prp+0.45*max(shrug,0.0)*(1.0-prp))*smoothstep(4.6,2.1,ax)*smoothstep(0.6,1.7,ax)*smoothstep(31.0,32.6,bp.y)*smoothstep(35.8,34.0,bp.y); }
+      if(part<0.5 || pArm){ float ax=abs(bp.x); p.y+=act*max(shrug,0.0)*mix(0.45,0.4,prp)*smoothstep(4.6,2.1,ax)*smoothstep(0.6,1.7,ax)*smoothstep(31.0,32.6,bp.y)*smoothstep(35.8,34.0,bp.y); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
@@ -1079,7 +1081,7 @@
       vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
-      vFd=vec4(pLg ? 2.0 : part<0.5 ? wA : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
+      vFd=vec4(pLg ? 2.0 : part<0.5 ? wA0 : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
   }`);
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;

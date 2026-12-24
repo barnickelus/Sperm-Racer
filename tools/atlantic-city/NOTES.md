@@ -45,6 +45,11 @@ Open
 - People who are knocked and step back quickly slide about 22 in a hundred of their way in every year; the foot test's whole scene stands right at its limit of 15 because of it. Older than this round. The test now
   watches longer where few people walk (in 2027 the same version came out at 0 and at 32); its limits are as they were. It also caught a fault of this round: for an hour the calf's shape went into the shoes too, and their
   soles into the boards.
+- Two more of its kind, found by looking at the sheet of twelve after every check had passed: a leaning child had flaps of skin beside the neck (the arm lowered its shoulder and the trunk was not told), and the red of a
+  leaning woman's suit stopped short at her side (the paint asked how far a place *goes* with the arm, which a pose changes, when it should ask where the place *is*). Both are held by `check-figure.mjs` now. Look at a child, a
+  woman and somebody short-legged, not only at the man the drawing was made from.
+- Points, counted over ten kinds of people, live version against this one: near 7,799 to 8,224 (5% more), middle distance 2,255 to 2,260, far 714 to 763 (7% more). The steward asked whether they are still being conserved:
+  held, not yet saved. The study's body needs 2,660 places where the game's uses 4,590; that cut comes once he is content with the form. ("No more points than before", further down, is against the round before.)
 - Not tried on an iPad.
 
 ## 2026-12-24, fourteenth round: real muscles on moving bones, in place of the painted ones
