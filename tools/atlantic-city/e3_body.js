@@ -23,7 +23,10 @@
   const FB_T_M=[[16.9,1.2,.7,1.3],[17.5,2.4,1.05,2.3],[18.1,3.3,1.3,3.2]].concat(FBT_M.T,[[35.1,1.44,1.38,1.33],[36.3,1.4,1.42,1.3]]);
   const FB_T_F=[[16.9,1.2,.7,1.5],[17.5,2.5,1.0,2.7],[18.1,3.5,1.2,3.6]].concat(FBT_F.T,[[35.1,1.2,1.2,1.14],[36.3,1.18,1.22,1.1]]);
   // the arm, by how far down from the shoulder's joint: [down, half its width, half its depth, how far out its middle is, how far forward]
-  const FB_A_M=[[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]]), FB_A_F=[[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]);
+  // (two bones lie side by side in the forearm, the ulna and the radius ("Did you include both the radius and the ulna", the steward,
+  // 2026-12-24): so toward the wrist it is flat, broad from the thumb to the little finger and thin from the palm to the back)
+  const wk=s=>{ const t=Math.max(0,Math.min(1,(s-8.6)/3.7)); return t*t*(3-2*t); }, fbWrist=T=>T.map(r=>[r[0],r[1]*(1-.25*wk(r[0])),r[2]*(1+.03*wk(r[0])),r[3],r[4]]);
+  const FB_A_M=fbWrist([[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]])), FB_A_F=fbWrist([[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]));
   // the leg: [height, half its width, half its depth, out from its line (1.88 or 2.03 from the middle), forward]
   const FB_L_M=[[1.6,.76,1.06,-.04,0]].concat(FBT_M.L,[[19,1.9,2.6,-.08,-.95]]), FB_L_F=[[1.6,.72,1.02,-.08,0]].concat(FBT_F.L,[[19,2.05,2.75,.2,-1.3]]);
   const fbSm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); }, fbMix=(a,b,t)=>a+(b-a)*t;
@@ -40,7 +43,10 @@
   // HOW THE TRUE OUTLINE GOES ROUND THE EGG, as so many hundredths of it: by height and by the way round (q: 0 straight ahead, 1 straight
   // out, 2 straight behind, and on to 4 for a limb). what: 'T' the trunk, 'L' a leg, 'A' an arm. Read as a function of the place
   // (height, or how far down the arm; x out, z forward), with cl how close the cloth lies: a hollow is spanned the more, the looser it is
-  const FB_SH={}, fbShape=(f,what)=>FB_SH[(f?'F':'M')+what]||(FB_SH[(f?'F':'M')+what]=fbGrid((f?FBT_F:FBT_M)['S'+what],what,FBQ.S0,FBQ.S1,1));
+  const FB_SH={}, fbShape=(f,what)=>FB_SH[(f?'F':'M')+what]||(FB_SH[(f?'F':'M')+what]=(g=>what!=='A' ? g : (s,x,z)=>g(s,x,z)+fbUlna(s,x,z))(fbGrid((f?FBT_F:FBT_M)['S'+what],what,FBQ.S0,FBQ.S1,1)));
+  // the two places where the ulna lies right under the skin: the point of the elbow, behind, and the knob on the back of the wrist, on
+  // the little finger's side (s: down the arm from the shoulder; x: outward; z: forward)
+  function fbUlna(s,x,z){ if(s<5.8 || s>13) return 0; const l=Math.hypot(x,z)||1, a=Math.max(0,(-z*.97-x*.24)/l), b=Math.max(0,(x*.8-z*.6)/l), e=(s-6.75)/.5, w=(s-12.15)/.4; return .19*a*a*a*Math.exp(-e*e)+.2*Math.pow(b,4)*Math.exp(-w*w); }
   const fbGrid=(str,what,a,b,out)=>{ const Y=FBQ[what==='T'?'YT':what==='L'?'YL':'SA'], n=FBQ[what==='T'?'NT':what==='L'?'NL':'NA'], m=Y.length, wrap=what!=='T', V=new Float32Array(m*n), k=(b-a)/(FBQ.CH.length-1), y0=Y[0], y1=Y[m-1], K=Math.ceil((y1-y0)*8)+1, IX=new Uint8Array(K+1), FX=new Float32Array(K+1); for(let i=0;i<V.length;i++) V[i]=a+k*FBQ.CH.indexOf(str[i]);
     for(let i=0;i<=K;i++){ const y=y0+(y1-y0)*i/K; let j=0; while(j<m-2 && y>Y[j+1]) j++; IX[i]=j; FX[i]=Math.min(1,Math.max(0,(y-Y[j])/(Y[j+1]-Y[j]))); }
     const e0=what==='A' ? 1.4 : .8, e1=what==='T' ? .8 : .7;                                             // (beyond the first and the last slice it dies away)

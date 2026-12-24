@@ -34,6 +34,11 @@ Done
   upper arm at the elbow, so the hands stand 11 to 14 cm wide of the shoulders; seen from the side the arm is almost upright; the shoulders are pushed up further; the fingers go nearly straight out (5 to 28
   degrees forward). All of it is in the pose now and in the check, which also holds the hand to the ground (within a centimetre). From behind, two faults showed: the skin of the back came through a pair of
   briefs when the back rounded (one ring of the skin lay lower than the briefs' edge at full width; it now lies at the edge, and what is under the cloth lies deeper), and dark glasses had no arms to the ears.
+- **"Did you include both the radius and the ulna"**: in the study, yes; in the game's arm, no. Now the forearm flattens toward the wrist (it was nearly round, about 5.7 by 6.4 cm on the man; 4.3 by 6.6 now),
+  the ulna shows where it lies under the skin (the point of the elbow, the knob on the back of the wrist: `fbUlna` in `e3_body.js`), and a turned forearm rolls over the ulna's side and not about its middle.
+- **"I think the shoulders can lock and the ribcage sags and stretch pectorials"** (looking at the same photographs): the shoulders stand 8 cm up from where the ribs hang, and 3 cm back; the neck and the
+  head go down with the ribs, so there is a hollow between the neck and each shoulder; the breastbone comes forward; the elbows are all but locked (11 degrees at most). The pull is spread over the side of the
+  ribs and the breast (they go part of the way with the arm), which draws the lower line of the breast up to the armpit and took most of a pinched fold out of it. The back leans about 23 degrees, not 29.
 - Tony's voice went live first: see the eleventh round.
 
 Learned

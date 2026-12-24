@@ -111,7 +111,8 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
 - **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
   the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
 - **Weight shows.** Who leans back on their hands has straight, nearly upright arms that go outward from the elbow, the hands
-  wide of the shoulders, flat palms, raised shoulders, the fingers spread out to the side and a little forward and the thumbs ahead (his photographs); who sits lets the back go round. Look at hands
+  wide of the shoulders, flat palms, shoulders locked (up by the chin and back)
+  with the ribs, the neck and the head hanging between them and the breast drawn long toward the arms, the fingers spread out to the side and a little forward and the thumbs ahead (his photographs); who sits lets the back go round. Look at hands
   from behind and above as well as from the side ("make sure the reclining man's hands and forearms are facing the right way", 2026-12-24).
 - His pictures are a manner to learn from. Do not copy one.
 

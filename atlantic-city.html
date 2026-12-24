@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='99eb3e03';window.ACW_CAST='4300c9f5';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='2af64fe3';window.ACW_CAST='4300c9f5';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 99eb3e03</small>
+    <small class="ed">Version of 23 December 2026 &middot; 2af64fe3</small>
   </div>
 </div>
 <script>
@@ -131516,7 +131516,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   const FB_T_M=[[16.9,1.2,.7,1.3],[17.5,2.4,1.05,2.3],[18.1,3.3,1.3,3.2]].concat(FBT_M.T,[[35.1,1.44,1.38,1.33],[36.3,1.4,1.42,1.3]]);
   const FB_T_F=[[16.9,1.2,.7,1.5],[17.5,2.5,1.0,2.7],[18.1,3.5,1.2,3.6]].concat(FBT_F.T,[[35.1,1.2,1.2,1.14],[36.3,1.18,1.22,1.1]]);
   // the arm, by how far down from the shoulder's joint: [down, half its width, half its depth, how far out its middle is, how far forward]
-  const FB_A_M=[[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]]), FB_A_F=[[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]);
+  // (two bones lie side by side in the forearm, the ulna and the radius ("Did you include both the radius and the ulna", the steward,
+  // 2026-12-24): so toward the wrist it is flat, broad from the thumb to the little finger and thin from the palm to the back)
+  const wk=s=>{ const t=Math.max(0,Math.min(1,(s-8.6)/3.7)); return t*t*(3-2*t); }, fbWrist=T=>T.map(r=>[r[0],r[1]*(1-.25*wk(r[0])),r[2]*(1+.03*wk(r[0])),r[3],r[4]]);
+  const FB_A_M=fbWrist([[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]])), FB_A_F=fbWrist([[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]));
   // the leg: [height, half its width, half its depth, out from its line (1.88 or 2.03 from the middle), forward]
   const FB_L_M=[[1.6,.76,1.06,-.04,0]].concat(FBT_M.L,[[19,1.9,2.6,-.08,-.95]]), FB_L_F=[[1.6,.72,1.02,-.08,0]].concat(FBT_F.L,[[19,2.05,2.75,.2,-1.3]]);
   const fbSm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); }, fbMix=(a,b,t)=>a+(b-a)*t;
@@ -131533,7 +131536,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // HOW THE TRUE OUTLINE GOES ROUND THE EGG, as so many hundredths of it: by height and by the way round (q: 0 straight ahead, 1 straight
   // out, 2 straight behind, and on to 4 for a limb). what: 'T' the trunk, 'L' a leg, 'A' an arm. Read as a function of the place
   // (height, or how far down the arm; x out, z forward), with cl how close the cloth lies: a hollow is spanned the more, the looser it is
-  const FB_SH={}, fbShape=(f,what)=>FB_SH[(f?'F':'M')+what]||(FB_SH[(f?'F':'M')+what]=fbGrid((f?FBT_F:FBT_M)['S'+what],what,FBQ.S0,FBQ.S1,1));
+  const FB_SH={}, fbShape=(f,what)=>FB_SH[(f?'F':'M')+what]||(FB_SH[(f?'F':'M')+what]=(g=>what!=='A' ? g : (s,x,z)=>g(s,x,z)+fbUlna(s,x,z))(fbGrid((f?FBT_F:FBT_M)['S'+what],what,FBQ.S0,FBQ.S1,1)));
+  // the two places where the ulna lies right under the skin: the point of the elbow, behind, and the knob on the back of the wrist, on
+  // the little finger's side (s: down the arm from the shoulder; x: outward; z: forward)
+  function fbUlna(s,x,z){ if(s<5.8 || s>13) return 0; const l=Math.hypot(x,z)||1, a=Math.max(0,(-z*.97-x*.24)/l), b=Math.max(0,(x*.8-z*.6)/l), e=(s-6.75)/.5, w=(s-12.15)/.4; return .19*a*a*a*Math.exp(-e*e)+.2*Math.pow(b,4)*Math.exp(-w*w); }
   const fbGrid=(str,what,a,b,out)=>{ const Y=FBQ[what==='T'?'YT':what==='L'?'YL':'SA'], n=FBQ[what==='T'?'NT':what==='L'?'NL':'NA'], m=Y.length, wrap=what!=='T', V=new Float32Array(m*n), k=(b-a)/(FBQ.CH.length-1), y0=Y[0], y1=Y[m-1], K=Math.ceil((y1-y0)*8)+1, IX=new Uint8Array(K+1), FX=new Float32Array(K+1); for(let i=0;i<V.length;i++) V[i]=a+k*FBQ.CH.indexOf(str[i]);
     for(let i=0;i<=K;i++){ const y=y0+(y1-y0)*i/K; let j=0; while(j<m-2 && y>Y[j+1]) j++; IX[i]=j; FX[i]=Math.min(1,Math.max(0,(y-Y[j])/(Y[j+1]-Y[j]))); }
     const e0=what==='A' ? 1.4 : .8, e1=what==='T' ? .8 : .7;                                             // (beyond the first and the last slice it dies away)
@@ -132256,7 +132262,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     vec2 acwReach(float z, float y, float ln, float hy){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); vec2 a=acwArm(z-c.y-cos(ln)*(acwPz+0.8)+0.8, y-hy-0.5-c.x+sin(ln)*(acwPz+0.8)); a.x-=ln; return a; }
     // An arm that props its owner up behind: all but straight (D: the square of shoulder to wrist), and z, ez out from the side, the upper
     // arm a little and the forearm more, as an arm turned palm forward does (its carrying angle): so the hands stand wide of the hips.
-    vec2 acwProp(float D, float y, float ln, float hy, float z, float ez){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); float v=(y-hy-0.5-c.x+sin(ln)*(acwPz+0.8))/(0.524*cos(z)+0.476*cos(z+ez)); vec2 a=acwArm(-sqrt(max(D-v*v,1.0)),v); a.x-=ln; return a; }
+    // (0.1, not 0.8: the shoulders have gone back by 0.7, below, "the shoulders lock".)
+    vec2 acwProp(float D, float y, float ln, float hy, float z, float ez){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); float v=(y-hy-0.5-c.x+sin(ln)*(acwPz+0.1))/(0.524*cos(z)+0.476*cos(z+ez)); vec2 a=acwArm(-sqrt(max(D-v*v,1.0)),v); a.x-=ln; return a; }
     // A palm laid flat on what is under it: the heel of the hand under a nearly upright arm, the fingers out to the side and turned yw
     // toward the front, the thumb ahead (the steward's own hand, photographed for this, 2026-12-24). For an arm at a (shoulder and elbow
     // together), z out from the side and ez more at the elbow, on a back at ln. x: how far the forearm rolls (hardly), y: the wrist bends back (nearly square),
@@ -132484,8 +132491,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // a lady's feet go through her towel). The sand falls toward the sea, and so do they: rgx, rgz.
     if(pose>5.5){ vec2 fw=vec2(sin(hd),cos(hd)), s0=pos-(pose<6.5 ? fw*acwHY*aSk.w : vec2(0.0)); float g0=acwSand(s0); rgz=(acwSand(s0+fw*14.0)-g0)/14.0; rgx=(acwSand(s0+vec2(fw.y,-fw.x)*8.0)-g0)/8.0; }
     if(pose>6.5){ float hy=mix(2.15,acwHY,up), way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-acwHY; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
-      acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5) shrug+=0.8*(1.0-up);
-      lean=way<1.5 ? -0.5+0.3*(fract(ph*1699.3)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
+      acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5){ shrug+=1.1*(1.0-up); prp=1.0-up;
+        if(part<0.5 && wA<1.0){ wA=mix(wA,1.0,0.66*prp*smoothstep(23.0,29.6,bp.y)*smoothstep(32.4,30.4,bp.y)*smoothstep(1.2,4.1,abs(bp.x))); pArm=wA>0.004; } }   // (the side of the ribs and the breast go some way with the arm, so the pull is spread over them and not pinched at the armpit)
+      lean=way<1.5 ? -0.4+0.24*(fract(ph*1699.3)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
       if(pLeg || pSk || pArm){ vec2 l=vec2(17.4,1.95), r=vec2(16.2+1.1*h2,1.95); pitL=pitR=-1.15;
         if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
         else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
@@ -132497,7 +132505,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
         else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
         l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy);
-        if(way<1.5){ l=acwProp(161.6-3.0*h2,0.2,lean,hy,armZR,elZR); r=acwProp(161.6-3.0*h1,0.2,lean,hy,armZR,elZR); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
+        if(way<1.5){ l=acwProp(163.4-1.0*h2,-0.1,lean,hy,armZR,elZR); r=acwProp(163.4-1.0*h1,-0.1,lean,hy,armZR,elZR); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
         if(way>2.5 && way<4.5){ bool kl=way<3.5 && h1<0.5, kr=way<3.5 && !kl; vec3 q=pplOnLap(kl ? 6.6 : 5.6+0.8*h1,legL,knL,lean,hy,over); l=q.xy; fdL=q.z; q=pplOnLap(kr ? 6.6 : 5.4+1.1*h2,legR,knR,lean,hy,over); r=q.xy; fdR=q.z; layL=layR=1.0-up; wrL=wrR=0.0; }   // (on the thighs, or one of them on the raised knee)
         armL=mix(l.x,0.0,up); elL=mix(l.y,-0.3,up); armR=mix(r.x,0.0,up); elR=mix(r.y,-0.3,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
@@ -132775,7 +132783,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           ACW_BEND(k1,sg*1.15*g*(fgr ? 1.0-smoothstep(17.1,17.5,bp.y) : 0.6*(1.0-smoothstep(16.8,17.3,bp.y)))) if(lf?gpL<0.0:gpR<0.0) p.z+=((0.71-0.42*j)*hs-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR)*(1.0+2.6*prp); }
         else if(thb){ p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y); if(prp>0.0){ vec2 c=vec2(18.3,0.2); p.yz=acwR(p.yz-c,-0.5*prp*smoothstep(18.4,17.5,bp.y))+c; n.yz=acwR(n.yz,-0.5*prp); } }
         p.y-=18.7; if(prp==0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } { float fx=sg*(lf?fxL:fxR); p.x-=sx; p.xy=acwR(p.xy,fx); n.xy=acwR(n.xy,fx); p.x+=sx; } if(prp>0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } p.y+=18.7; p.yz+=dh; }
-      { float ro=lf?roL:roR; if(ro!=0.0 && part>7.5){ ro*=(lf?1.0:-1.0)*(1.0-smoothstep(18.7,23.6,bp.y)); vec2 c=vec2(sx,0.1); p.xz=acwR(p.xz-c,ro)+c; n.xz=acwR(n.xz,ro); } }
+      { float ro=lf?roL:roR; if(ro!=0.0 && part>7.5){ float rw=1.0-smoothstep(18.7,23.6,bp.y); ro*=(lf?1.0:-1.0)*rw; vec2 c=vec2(sx,0.1-1.7*rw*(1.0-rw));   // (the forearm does not spin about its middle: the ulna, behind, keeps its line, and the radius rolls over it)
+        p.xz=acwR(p.xz-c,ro)+c; n.xz=acwR(n.xz,ro); } }
       if(phn>0.5 && (!lf || two>0.5 || ptL>0.5)) ez+=(lf?0.2:-0.2)*(abs(sx)-3.7);                          // (a broader one's hands come as far in to meet)
       // (a joint is not a hinge between two pipes: the bend is spread over a few inches of the arm, so the flesh goes round the
       //  elbow in one piece and the line along it does not break; the shoulder's share, wA, was worked out when the body was made)
@@ -132833,7 +132842,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     { bool head=part>4.5 && part<5.5; float act=1.0-lie;
       float up=head ? mix(1.0,smoothstep(19.5,30.5,p.y),lk) : mix(smoothstep(19.5,30.5,bp.y),1.0,wA);
       if(part<0.5) p.z*=1.0+swell*smoothstep(22.5,28.5,bp.y)*(1.0-smoothstep(31.0,33.6,bp.y))*(1.0-wA);
-      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25,0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.6,4.6,abs(bp.x)),1.0,wA) : 0.0));
+      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25*(1.0-prp),0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.6+prp,4.6+0.3*prp,abs(bp.x)),1.0,wA) : 0.0));
+      // Who leans on straight arms hangs between them: the shoulders lock, up by the chin and back, and the ribs, the neck and the head sag
+      // between them like a cloth between two posts; the breastbone comes forward, and the breast muscles are drawn long and flat from it up
+      // to the arms (the steward, 2026-12-24: "the shoulders can lock and the ribcage sags and stretch pectorials").
+      if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*smoothstep(1.6,4.9,abs(bp.x)),1.0,wA), cy=(bp.y-28.4)/2.6;
+        p.y-=prp*0.75*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
