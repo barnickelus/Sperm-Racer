@@ -107,14 +107,19 @@ for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[fa
   assert.ok(slots.count<65536,kind+' has more points than one mesh can index');
   assert.ok(g.attributes.position.array.every(Number.isFinite),kind);
   for(let i=0;i<slots.count;i++){
-    const part=slots.getX(i),tag=slots.getZ(i);
+    // As the shader reads them: a trunk's part carries its share of the arm beside it, and (but for the head) a tag carries how far
+    // the point moves out with weight.
+    const share=slots.getX(i)%1*2.5,part=Math.floor(slots.getX(i)+.002),raw=slots.getZ(i),tag=part===5?raw:Math.floor(raw+.002),grow=(raw-tag)*2.766;
     if(tag===18){
       assert.equal(part,5);
       assert.ok([0,7,8,9,10,11].includes(Math.floor(slots.getY(i))));count++;
     }
     if(part===5)assert.ok(tag>=8,kind+': something on the head would not turn with the face');
     else assert.ok(tag<32,kind);
-    if(part===3||part===4||part===8||part===9)assert.ok([3,15,20,21,22,26,27].includes(tag),kind+': an arm with no shoulder');
+    if(part===3||part===4||part===8||part===9||part===0&&share>.02)assert.ok([3,15,20,21,22,26,27].includes(tag),kind+': an arm with no shoulder ('+[part,raw]+')');
+    if(part===0)assert.ok(share>=0&&share<=1.01,kind+': a trunk that goes more than wholly with an arm');
+    else assert.ok(share<.02,kind+': only a trunk is shared with an arm');
+    if(part!==5)assert.ok(grow>-.01&&grow<2.7,kind+': a point with no sensible growth ('+grow+')');
   }
   assert.ok(count>0,kind+' has no face');g.dispose();
 }
@@ -196,18 +201,29 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
 // is by more than a hair, steps go with pace and size, and nobody spins on the spot.
 {
   const src=readFileSync(new URL('./e_people.js',import.meta.url),'utf8');
-  const js=t=>t.replace(/\/\/.*$/gm,'').replace(/\b(?:float|vec2|vec4|void) (acw\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/\b(float|vec2|vec4) /g,'')}){`)
-    .replace(/\bvec[24]\(/g,'V(').replace(/\bvec[24] /g,'let ').replace(/\bfloat /g,'let ').replace(/\b([A-Z])\.x\b/g,'$1[0]').replace(/\b([A-Z])\.y\b/g,'$1[1]');
-  const lib=`const V=(...a)=>a.flat(), {cos,sin,sqrt,pow,exp,acos,abs}=Math, max=Math.max, min=Math.min, atan=Math.atan2, clamp=(x,a,b)=>max(a,min(x,b)), mix=(a,b,t)=>a+(b-a)*t, mod=(a,b)=>a-b*Math.floor(a/b), smoothstep=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };`;
-  const g=src.slice(src.indexOf('const PPL_GAIT=`')+16); const G=new Function(lib+js(g.slice(0,g.indexOf('`;')))+'return {acwStride,acwFoot,acwHip,acwLeg,acwBody,legs:()=>[acwTh,acwSh]}')();
+  const js=t=>t.replace(/\/\/.*$/gm,'').replace(/\b(?:float|vec2|vec3|vec4|void) (acw\w+)\(([^)]*)\)\{/g,(m,n,a)=>`function ${n}(${a.replace(/\b(float|vec2|vec3|vec4) /g,'')}){`)
+    .replace(/\bvec[234]\(/g,'V(').replace(/\bvec[234] /g,'let ').replace(/\bfloat /g,'let ')
+    .replace(/\b([A-Za-z])\.([xyz])([xyz])\b/g,(m,v,a,b)=>`[${v}[${'xyz'.indexOf(a)}],${v}[${'xyz'.indexOf(b)}]]`).replace(/\b([A-Za-z])\.([xyz])\b/g,(m,v,a)=>`${v}[${'xyz'.indexOf(a)}]`);
+  const lib=`const V=(...a)=>a.flat(), {cos,sin,sqrt,pow,exp,acos,asin,abs}=Math, max=Math.max, min=Math.min, atan=(a,b=1)=>Math.atan2(a,b), clamp=(x,a,b)=>max(a,min(x,b)), mix=(a,b,t)=>a+(b-a)*t, mod=(a,b)=>a-b*Math.floor(a/b), smoothstep=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };`;
+  const g=src.slice(src.indexOf('const PPL_GAIT=`')+16); const acwR=src.match(/vec2 acwR\(.*/)[0], G=new Function(lib+js(acwR)+js(g.slice(0,g.indexOf('`;')))+'return {set:(pz,cu)=>{ acwPz=pz; acwCu=cu; },at:()=>[acwHY],acwR,acwSpine,acwReach,acwProp,acwPalm,acwStride,acwFoot,acwHip,acwLeg,acwBody,legs:()=>[acwTh,acwSh]}')();
   let slide=0, reach=0, knee=9, steps=[];
-  for(const [v,size] of [[10,1],[13,.6],[17,1],[22,.93],[30,1.05],[62,1]]){ G.acwBody(size); const [th,sh]=G.legs(), run=T.MathUtils.smoothstep(v,40,62), C=G.acwStride(v,size,0)/size, b=.62+(.38-.62)*run; steps.push([v,size,+(C*size).toFixed(1)]);
+  for(const [v,size] of [[10,1],[13,.6],[17,1],[22,.93],[30,1.05],[62,1]]){ G.acwBody(size,0); const [th,sh]=G.legs(), run=T.MathUtils.smoothstep(v,40,62), C=G.acwStride(v,size,0)/size, b=.62+(.38-.62)*run; steps.push([v,size,+(C*size).toFixed(1)]);
     const N=600; let at0=null; for(let i=0;i<=N;i++){ const f=i/N; const F=G.acwFoot(Math.min(f,.99999),C,b,run), H=G.acwHip(f,C,b,run), [a,k]=G.acwLeg(F[0],F[1]-H);
       const z=-th*Math.sin(a)-sh*Math.sin(a+k), y=H-th*Math.cos(a)-sh*Math.cos(a+k); knee=Math.min(knee,k); reach=Math.max(reach,Math.hypot(z-F[0],y-F[1]));
       // (flat on the ground: from when the toes are down to when the heel lifts, the foot goes back exactly as fast as the body goes on)
       if(f>.2*b && f<.5*b){ const w=F[0]+C*f; at0??=w; slide=Math.max(slide,Math.abs(w-at0)); } } }
   assert(slide<.12,'a foot slides on the ground: '+slide); assert(knee>=0,'a knee bends backwards'); assert(reach<.6,'a leg is pulled longer than it is: '+reach);
   assert(steps[0][2]<steps[2][2]&&steps[2][2]<steps[4][2]&&steps[1][2]<steps[0][2],'steps do not go with pace and size');
+  // LEANING BACK ON THE HANDS (the steward, 2026-12-24: "This motion looks wrong", then the hands): whatever the body, the arms are all but
+  // straight, the wrist is where it should be, and the palm lies flat with the fingers pointing back and the thumb to the outside.
+  { const m=src.match(/if\(way<1\.5\)\{ wrL=.*armZR=([\d.]+);[^]*?l=acwProp\(([\d.]+)-([\d.]+)\*h2,([\d.]+),/), [side,far,less,y0]=m.slice(1).map(Number), lean=-+src.match(/lean=way<1\.5 \? -([\d.]+)/)[1], cu=+src.match(/acwCu=\(1\.0-up\)\*\(way<1\.5 \? ([\d.]+)/)[1], hy=2.15;
+    const on=(v,i,j,a)=>{ const q=G.acwR([v[i],v[j]],a); v[i]=q[0]; v[j]=q[1]; return v; }; let flat=9, out=9, back=9, bent=0, miss=0;
+    for(const size of [.85,1,1.2]) for(const lg of [-.5,0,.5]) for(const pz of [-1.3,-.3]) for(const yw of [.12,.42]){ G.acwBody(size,lg); G.set(pz,cu); const [a,e]=G.acwProp(far-less*(yw>.2),y0,lean,hy), [ro,fx,wr]=G.acwPalm(a+e,side,lean,yw);
+      // (the right arm's own order: the wrist, to the side; the wrist, back; the forearm's roll; elbow, shoulder, back)
+      const arm=v=>on(on(on(v,1,2,a+e),0,1,side),1,2,lean), hand=v=>arm(on(on(on(v,1,2,wr),0,1,-fx),0,2,-ro)), palm=hand([-1,0,0]), fing=hand([0,-1,0]), thumb=hand([0,0,1]);
+      flat=Math.min(flat,-palm[1]); back=Math.min(back,-fing[2]); out=Math.min(out,thumb[0]); bent=Math.max(bent,Math.abs(e)); }
+    assert(flat>.995,'a palm that is leaned on does not lie flat: '+flat); assert(back>.85,'the fingers do not point back: '+back); assert(out>.85,'the thumb is on the wrong side: '+out); assert(bent<.45,'an arm that is leaned on is bent: '+bent);
+    console.log(`Leaning back: palms flat to ${(Math.acos(Math.min(1,flat))*57.3).toFixed(1)} degrees, fingers back, thumbs outside, elbows bent ${(bent*57.3).toFixed(0)} degrees at most.`); }
   // the turn: the shader's lines against pplBeat, and both without a jump
   const w=src.slice(src.indexOf('      if(L>0.5){ float u=mod(d, 2.0*L)')), body=w.slice(0,w.indexOf('at+=dir*s')).replace(/\bh\+=/g,'hd+='), end=new Function(lib+'return (L,d,hd)=>{'+js(body)+' return [s,la,hd]; }}')();
   let gap=0, jump=0, spin=0; for(const L of [12,40,300]){ let was=null; for(let d=-3*L;d<3*L;d+=.05){ const [s,la,h]=end(L,d,.7), q=pplBeat(d,L,.7), x=Math.sin(.7)*s+Math.cos(.7)*la, z=Math.cos(.7)*s-Math.sin(.7)*la;

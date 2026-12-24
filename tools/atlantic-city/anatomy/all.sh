@@ -1,6 +1,7 @@
 #!/bin/bash
 # The study of the figure from the bones out: makes every panel and the five sheets in the folder it is run from (an empty one, not
-# this one). About four minutes on four processors. The pictures are for judging; nothing here goes into the game.
+# this one). About four minutes on four processors. The pictures are for judging. What goes
+# into the game is a table of numbers: node to-game.mjs <this run's folder> cuts the four skins into slices and writes ../e3_tables.js.
 D=$(dirname "$(realpath "$0")"); [ "$PWD" = "$D" ] && { echo 'run this from an empty folder'; exit 1; }
 set -e; mkdir -p cells heads; node "$D/today.mjs" ntrunks,nbikini
 B="m_.4_.92 m_2.2_1 m_3.4_1 w_.45_.85 w_2.1_1 w_3.4_1"   # who_fat_muscle

@@ -10,7 +10,8 @@
     float pfSeg(vec2 p, vec2 a, vec2 b){ vec2 q=p-a, e=b-a; return length(q-e*clamp(dot(q,e)/dot(e,e),0.0,1.0)); }
     float pfOval(float x, float y, float rx, float ry){ vec2 q=vec2(x/rx,(y-33.9)/ry), g=vec2(q.x/rx,q.y/ry); float l=length(q); return (l-1.0)*max(l,0.3)/max(length(g),0.05); }
     // the chin's shadow on the neck: one shape with a clean edge
-    float pfChin(float x, float y, float f){ return pfFill(33.45+0.09*x*x+0.22*x*BW_L.x-y,f); }
+    float pfZ;                                                                                             // (how far forward the point is: under the ear the shade runs out upward along the jaw)
+    float pfChin(float x, float y, float f){ return pfFill(33.55+0.09*x*x+0.22*x*BW_L.x+1.5*pow(max(0.0,1.0-pfZ),1.5)-y,f); }
     // skin where a neckline is cut away: the chin's shadow, the collarbones in two fine strokes
     vec3 pfSkin(float x, float y, float fr, float f, inout float ink, float on){ float ax=abs(x);
       ink=max(ink, fr*on*0.55*pplStroke(pfSeg(vec2(ax,y),vec2(0.42,32.62),vec2(2.1,33.12)),0.028,f)*smoothstep(0.3,0.9,ax));
@@ -21,7 +22,7 @@
         r=max(r,pplStroke(ax-xs,0.05*pow(max(sin(3.1416*min(t*1.03,1.0)),0.0),0.7),f)*step(0.001,t)*step(t,0.97)*step(0.18,q)); }
       return r; }
     void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5) || k>27.5) return;
-      float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
+      float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; pfZ=L.z; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
       if(k>25.5){
         if(y>36.0){ // a straw hat: the plait goes round and round, its rows drawn finer than the edge
           float r=length(vec2(x,(L.z+0.17)/1.08)), cr=step(39.0,y)*step(r,2.95), u=cr>0.5 && r>1.9 ? y*2.6+r*1.2 : r*2.5, g=(fract(u)-0.5)/2.5, w=fwidth(u)/2.5; c*=0.97+0.06*step(0.5,fract(u*0.5)); ink=max(ink,0.42*pplStroke(g,0.022,w)*(1.0-smoothstep(0.12,0.3,w))); return; }
@@ -45,7 +46,7 @@
         if(w>0.5){ // the top of a bathing suit in two pieces: two cups drawn to a point, a band behind, a halter to the neck
           float up=29.75+0.5*exp(-pow((ax-1.75)/0.8,2.0))-0.75*exp(-pow(ax/0.55,2.0)), lo=27.86+0.12*cos(ax*1.7), d=fr>0.5 ? max(y-up,lo-y) : abs(y-28.45)-0.36; if(fr>0.5) d=min(d,pfSeg(q,vec2(1.72,30.0),vec2(1.05,33.3))-0.17);
           float in_=pfFill(d,f); c=mix(vSkn,c,in_); ink=max(ink,max(pplStroke(d,P,f),fr*0.5*in_*pplStroke(ax-0.12,P*0.6,f)*step(y,29.6))); if(in_>0.5) return; }                                                               // bare: the collarbones, the chest, the navel; behind, the spine and the shoulder blades
-        if(fr>0.5){ pfSkin(x,y,fr,f,ink,1.0); ink=max(ink,(0.5-0.22*w)*pplStroke(x,0.026,f)*smoothstep(22.9,23.6,y)*smoothstep(31.4,29.0,y)); float n=length(vec2(x/0.13,(y-22.5)/0.2)); c*=1.0-0.55*(1.0-smoothstep(0.7,1.2,n)); ink=max(ink,0.6*pplStroke(pfSeg(q,vec2(0.0,22.78),vec2(0.12,22.62)),0.02,f));
+        if(fr>0.5){ c*=pfSkin(x,y,fr,f,ink,1.0)/max(vSkn,vec3(0.01)); ink=max(ink,(0.5-0.22*w)*pplStroke(x,0.026,f)*smoothstep(22.9,23.6,y)*smoothstep(31.4,29.0,y)); float n=length(vec2(x/0.13,(y-22.5)/0.2)); c*=1.0-0.55*(1.0-smoothstep(0.7,1.2,n)); ink=max(ink,0.6*pplStroke(pfSeg(q,vec2(0.0,22.78),vec2(0.12,22.62)),0.02,f));
           if(w<0.5){ ink=max(ink,0.62*pplStroke(y-28.5-0.16*(ax-1.6)*(ax-1.6)-0.5*smoothstep(2.3,3.4,ax),0.03,f)*smoothstep(0.25,0.8,ax)*smoothstep(3.7,2.7,ax)); c=mix(c,c*vec3(0.74,0.58,0.56),pfFill(length(vec2(ax-1.95,y-29.35))-0.17,f)*0.85);
             ink=max(ink,0.24*max(pplStroke(y-26.4-0.1*ax*ax,0.02,f),pplStroke(y-24.8-0.08*ax*ax,0.02,f))*smoothstep(1.5,0.6,ax)*smoothstep(0.05,0.3,ax)); ink=max(ink,0.4*pplStroke(pfSeg(q,vec2(2.9,20.6),vec2(1.9,18.4)),0.024,f)); }
           c*=1.0-0.1*exp(-pow((y-28.15)/0.5,2.0)-pow((ax-1.7)/1.2,2.0))*(1.0-w); }

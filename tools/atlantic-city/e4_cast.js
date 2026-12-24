@@ -20,7 +20,7 @@
     F.rings((j,k)=>{ A(FB_PY-Y[j],q); const a=k/n*2*Math.PI, g=j===1||j===2?e:e-.12; return [x0+s*q[2]+(q[0]+g)*Math.sin(a), Y[j], q[3]+(q[1]+g)*Math.cos(a)]; },4,n,(y0>24.8?3:8)+(s>0?1:0),slot,{nh:1}); }
   const castButtons=(F,chest,list,slot,r)=>{ for(const [x,y] of list) F.sph(r||.3,x,y,chest(x,y)+.12,0,slot,{sz:.5,w:6,h:4,nh:1}); };
   // the skirts of a long coat, to a hem (men's as well as women's)
-  const castSkirts=(F,hem,w,slot)=>F.drape([[23.2,4.5,3.15],[22,4.62,3.3],[20.4,4.8,3.6]].concat([.2,.45,.72,1].map(t=>{ const r=4.8+(w-4.8)*Math.pow(t,.9); return [20.4+(hem-20.4)*t,r,r*.82]; })),10,slot==null?1:slot);
+  const castSkirts=(F,hem,w,slot)=>F.drape([[23.2,4.5,3.3,3.15],[22,4.62,3.4,3.6],[20.4,4.8,3.6,4.4],[19.2,4.86,3.66,4.7]].concat([.2,.45,.72,1].map(t=>{ const r=4.9+(w-4.9)*Math.pow(t,.9); return [19.2+(hem-19.2)*t,r,r*.82,Math.max(4.75,r*.86)]; })),10,slot==null?1:slot);
   // an apron over the lap: a front piece of the skirt's own form, a little outside it
   const castApron=(F,rows,y0,arc,slot)=>F.sections(rows.filter(r=>r[0]>=y0).map((r,i,a)=>{ const t=(a[0][0]-r[0])/20; return [r[0],r[1]+.26+.6*t,r[2]+.4+1.1*t]; }).reverse(),10,slot,{arc,seg:F.lo?6:F.fine?16:9,nh:1});
   // round spectacles
@@ -88,7 +88,7 @@
   // shoulders, one good shoe, one white glove, and the handle of a door round his neck on a bootlace
   CAST_K.ray=F=>{ const H=castHex, GD=H(0xa88a48), c=castCoat(F,false,{hem:18.4,loose:.6,shoes:[H(0x3a2a1c),H(0xc8a878)],hand:[0,H(0xdcd6c8)]}); castSkirts(F,8.2,6.2); castButtons(F,c,[[1.25,28.4],[1.25,25.4],[-1.25,22.6]],GD,.36);
     neoFace(F,false); neoHair(F,'short'); castBeard(F,{long:.6}); castTache(F,1.2); neoKnit(F,0);
-    F.drape([[33.7,2.35,2.25],[33.0,3.2,2.6],[32.0,4.9,3.1],[30.4,5.85,3.55],[28.4,6.1,3.8],[26.4,6.3,4.0]],0,H(0x5a6a7a),{amp:.045,dip:.5,from:31,ln:0}); F.drape([[27.2,6.32,4.02],[26.5,6.42,4.12]],0,H(0xc8b8a0),{amp:.045,dip:.5,from:31,ln:0,nh:1});
+    F.drape([[33.7,2.35,2.25],[33.0,3.4,2.7],[32.0,5.3,3.2],[30.4,6.35,3.65],[28.4,6.5,3.85],[26.4,6.6,4.05]],0,H(0x5a6a7a),{amp:.045,dip:.5,from:31,ln:0}); F.drape([[27.2,6.62,4.07],[26.5,6.72,4.17]],0,H(0xc8b8a0),{amp:.045,dip:.5,from:31,ln:0,nh:1});
     F.tor(1.5,.07,0,30.9,3.55,0,H(0x3a2a1c),{sy:1.25,rx:-.16,ts:12,nh:1}); F.sph(1,0,28.4,4.25,0,GD,{sx:.42,sy:1.1,sz:.22,w:7,h:5}); F.sph(.52,0,27.5,4.75,0,GD,{w:8,h:5}); };
   // Ray, thirty-eight years before: the doorman of the palace, in wine and gold
   CAST_K.ry=F=>{ const H=castHex, GD=H(0xf0c040), W7=H(0xfaf8f2), c=castCoat(F,false,{hem:18.4,loose:.4,crease:true,cuff:GD,hand:[W7,W7]}); castSkirts(F,8.8,6.0); castButtons(F,c,[29.4,27,24.6,22.2].flatMap(y=>[[-1.45,y],[1.45,y]]),GD,.34);
@@ -98,7 +98,7 @@
   // Mr. Emil Vogel, organ man: shirt sleeves, a leather apron with his tools in it, a pencil at his ear, a stick to sound the pipes
   CAST_K.emil=F=>{ const H=castHex, LE=H(0x7a4e2c), c=nfDress(F,false,{top:'blouse',hem:18.9,ln:0,leg:'long',loose:.7,shoe:4,arm:'long',cuff:7}); nfCollar(F,false,7,[[33.0,.1],[33.35,.2],[34.0,.2],[34.2,.12],[34.1,.02]]);
     const S=[[24.2,4.1,3.0],[22,4.35,3.2],[20.4,4.5,3.5],[16,4.9,3.9],[12,5.2,4.2],[9,5.4,4.4]]; castApron(F,S,8,3.3,LE); castPanel(F,c,23.4,30.4,y=>2.0+.13*(30.4-y),.16,LE); for(const s of [-1,1]) castPanel(F,c,30.2,33,()=>.24,.14,LE,{c:y=>s*(1.75-.12*(y-30.2)),nx:3});
-    F.sections([[16.6,2.75,4.5],[18.4,2.7,4.32],[20.2,2.6,4.12]],10,H(0x5a3820),{arc:1.5,seg:5,nh:1}); F.lim(.2,.2,22.4,18.6,-.9,3.9,10,H(0xe8b93a),{seg:5}); F.lim(.24,.24,22,18.6,.7,3.95,10,H(0x8a8e96),{seg:5});
+    F.sections([[16.6,2.75,4.95],[18.4,2.7,4.8],[20.2,2.6,4.62]],10,H(0x5a3820),{arc:1.5,seg:5,nh:1}); F.lim(.2,.2,22.4,18.6,-.9,4.3,10,H(0xe8b93a),{seg:5}); F.lim(.24,.24,22,18.6,.7,4.35,10,H(0x8a8e96),{seg:5});
     neoFace(F,false); neoHair(F,'thin'); castTache(F,1.1); castSpecs(F,H(0xc89030)); castFlatCap(F,H(0x4a4a52)); F.at(2.3,37.9,.4,1.35); F.lim(.1,.1,1.5,-1.5,0,0,5,H(0xe8b93a),{seg:5,nh:1}); F.at();
     F.lim(.26,.26,20.4,11.4,FB_PX_M-.5,2.4,9,H(0xc8a060),{seg:7,opt:28,closed:true,rx:Math.PI/2}); };
   // Mr. Twilley Crumb, land and shares, 1927 and 1929: a brown suit, a green tie, a straw hat (pushed over one ear by the Crash)
@@ -108,7 +108,7 @@
     for(const s of [-1,1]) castPanel(F,c,21.6,32.9,()=>.32,.09,RD,{c:y=>s*(2.15-.05*Math.max(0,y-28)),nx:3}); castPanel(F,c,23.2,31.9,y=>y>31?.36:.3+.052*(31-y),.13,YL,{nx:3}); F.sph(.42,0,32.25,c(0,32.2)+.12,0,YL,{sy:.9,sz:.5,w:6,h:4,nh:1});
     neoFace(F,false); neoHair(F,'short',{lock:19}); F.box(1.15,3.5,1.2,FB_PX_M-.75,16.0,.55,9,H(0x2a2a2e),{opt:28}); F.lim(.1,.13,20.6,17.6,FB_PX_M-.75,.95,9,4,{opt:28,seg:4}); };
   // the woman behind the pawnshop's counter: a plum cardigan, grey hair in a knot, and a jeweller's glass on a chain round her neck
-  CAST_K.pawn=F=>{ const c=nfDress(F,true,{top:'cardi',hem:20.4,bust:.8,web:1.8,ln:18,leg:0,shoe:4,arm:'long',cuff:15}); F.drape(NEO_SKIRT(10.4,5.4),10,2); F.at(0,32.3,.5,.75); F.tor(2.3,.13,0,0,0,0,castHex(0xe8b93a),{arc:Math.PI,rx:Math.PI/2-.55,sx:.8,sy:2.4,nh:1}); F.at();
+  CAST_K.pawn=F=>{ const c=nfDress(F,true,{top:'cardi',hem:20.4,bust:.8,web:1.8,ln:18,leg:0,shoe:4,arm:'long',cuff:15}); F.drape(NEO_SKIRT(10.4,5.4).filter(r=>r[0]<21.5),10,2); F.at(0,32.3,.5,.75); F.tor(2.3,.13,0,0,0,0,castHex(0xe8b93a),{arc:Math.PI,rx:Math.PI/2-.55,sx:.8,sy:2.4,nh:1}); F.at();
     neoFace(F,true); neoEarrings(F); neoHair(F,'tail0',{lock:19}); castKnot(F,39.2,-2.5,1.25); castSpecs(F,4); F.lim(.52,.4,28.9,27.7,0,c(0,28.4)+.5,0,4,{seg:9,closed:true}); F.lim(.56,.56,28.95,28.6,0,c(0,28.4)+.5,0,castHex(0xe8b93a),{seg:9,closed:true,nh:1}); };
   // the man from the revenue office: grey suit, grey fedora (it can be taken), a moustache, spectacles, a little notebook
   CAST_K.agent=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'short'); castTache(F); castFedora(F,castHex(0x5c5e66),castHex(0x26262c),{opt:8}); F.box(.24,2.4,1.7,FB_PX_M-.62,15.3,.5,9,castHex(0xf6eee0),{opt:28}); };

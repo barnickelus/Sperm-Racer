@@ -16,13 +16,13 @@
   const NF_FGR=[[17.3,15.2,.71,.2],[17.38,14.9,.29,.205],[17.3,15.08,-.13,.195],[17.14,15.55,-.53,.165]];
   // s: -1 left, 1 right. The arm itself is made with the trunk (fbTop: bare to the knuckles, or its sleeve); here is what a sleeve
   // leaves bare, the cuff, and the fingers. c.arm: 'long' for a sleeve to the wrist, a height for a sleeve's hem, 0 for a bare arm
-  function nfArm(F, f, s, c, tag){ const AT=fbTab(F, f?FB_A_F:FB_A_M), q4=[0,0,0,0], T1=y=>{ AT(FB_PY-y,q4); return [q4[0],q4[1],-q4[2],q4[3]]; }, x0=s*(f?FB_PX_F:FB_PX_M), hs=f?1:1.16, sl=c.arm, long=sl==='long', hsl=c.hand ? c.hand[s<0?0:1] : 0, n=F.fine?16:F.lo?5:8, loose=c.sleeve==null?(f?.12:.16):c.sleeve;
+  function nfArm(F, f, s, c, tag){ const AT=fbTab(F, f?FB_A_F:FB_A_M), q4=[0,0,0,0], T1=y=>{ AT(FB_PY-y,q4); return [q4[0],q4[1],-q4[2],q4[3]]; }, x0=s*(f?FB_PX_F:FB_PX_M), MA=fbShape(f,'A'), hs=f?1:1.16, sl=c.arm, long=sl==='long', hsl=c.hand ? c.hand[s<0?0:1] : 0, n=F.fine?16:F.lo?5:8, loose=c.sleeve==null?(f?.12:.16):c.sleeve;
     const part=y=>y>24.8 ? (s<0?3:4) : (s<0?8:9), PT=nfPalmTab(F,f);
-    const tube=(ys,fn,slot,o)=>F.rings((j,k)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=k/n*2*Math.PI, e=y<18.6 ? .78 : 1, q=v=>e<1 ? Math.sign(v)*Math.pow(Math.abs(v),e) : v; return [x0-s*m+w*q(Math.sin(a)),y,z+d*q(Math.cos(a))]; }, ys.length,n,0,slot,Object.assign({pt:part,opt:tag},o));
+    const tube=(ys,fn,slot,o,cl)=>F.rings((j,k)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=k/n*2*Math.PI, e=y<18.6 ? .78 : 1, q=v=>e<1 ? Math.sign(v)*Math.pow(Math.abs(v),e) : v, u=w*q(Math.sin(a)), v=d*q(Math.cos(a)), M=e<1 ? 1 : fbClose(MA(FB_PY-y,u*s,v),cl==null?1:cl); return [x0-s*m+u*M,y,z+v*M]; }, ys.length,n,0,slot,Object.assign({pt:part,opt:tag},o));
     if(sl){ const YS=F.fine ? [30.7,30.0,29.2,28.3,27.4,26.6,25.9,25.4,24.95,24.5,24.05,23.5,22.7,21.8,20.8,19.9,19.2,18.7] : [30.3,28.4,26.4,25.2,24.4,23.2,21.4,19.8,18.7];
       const palm=F.fine?[18.3,17.9,17.5,17.2,16.95,16.75]:[18.1,17.4,16.8], both=y=>{ if(y>18.5) return T1(y); const p=PT(y,[0,0,0]); return [p[0],p[1],0,p[2]]; };
-      tube((long ? [19.6,18.9] : [sl+1].concat(YS.filter(y=>y<sl+.4))).concat(palm), both, hsl, {ln:0}); }
-    if(c.cuff!=null && long) tube(F.fine?[19.75,19.6,18.9,18.72]:[19.7,18.75], y=>{ const [w,d,m,z]=T1(y), e=!F.fine ? .4 : y>19.7||y<18.8 ? .16 : .3; return [w+e+loose*.5,d+e+loose*.5,m,z]; }, c.cuff, {});
+      tube((long ? [19.6,18.9] : [sl+.7].concat(YS.filter(y=>y<sl+.3))).concat(palm), y=>{ const q=both(y); return !long && y>sl+.5 ? [q[0]-.22,q[1]-.22,q[2],q[3]] : q; }, hsl, {ln:0}); }
+    if(c.cuff!=null && long) tube(F.fine?[19.75,19.6,18.9,18.72]:[19.7,18.75], y=>{ const [w,d,m,z]=T1(y), e=!F.fine ? .42 : y>19.7||y<18.8 ? .2 : .36; return [w+e+loose*.5,d+e+loose*.5,m,z]; }, c.cuff, {}, .1);
     else if(c.cuff!=null) tube([19.6,19.5,18.95,18.85], y=>{ const [w,d,m,z]=T1(y), e=y>19.55||y<18.9 ? .04 : .13; return [w+e,d+e,m,z]; }, c.cuff, {});
     // THE FINGERS. A finger is no sausage (the steward, 2026-12-23): it is three bones, each shorter than the one before, with a
     // corner at every joint, flat along the back, full in the pads between the joints and narrow to its end; its knuckles lie on
@@ -48,12 +48,12 @@
   // c.leg: 'long' for cloth to the ankle, a height for a hem there, 0 for a bare leg (c.calf: the slot of a long sock; c.legSlot: of
   // stockings); loose: how freely the cloth hangs (0 leggings .. 1 joggers); gather: drawn in at the ankle; bags: the wide ones of the
   // twenties; sock: the slot of a short one; shoe: a slot, 'sandal', or nothing for bare feet; arm, cuff, quilt: the sleeves (nfArm)
-  function nfLeg(F, f, s, c){ const lx=s*(f?1.88:2.03), t=f?1:1.18, th=s<0?1:2, sh=s<0?6:7, part=y=>y>10.5?th:sh, LT=fbTab(F, f?FB_L_F:FB_L_M), L=y=>LT(y,[0,0,0,0]), n=F.fine?18:F.lo?5:8, long=c.leg==='long', k=f?.96:1.1;
-    const tube=(ys,fn,slot,o)=>F.rings((j,i)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=i/n*2*Math.PI; return [lx+s*m+w*Math.sin(a),y,z+d*Math.cos(a)]; }, ys.length,n,0,slot,Object.assign({pt:part},o));
+  function nfLeg(F, f, s, c){ const lx=s*(f?1.88:2.03), t=f?1:1.18, th=s<0?1:2, sh=s<0?6:7, part=y=>y>10.5?th:sh, LT=fbTab(F, f?FB_L_F:FB_L_M), shod=(q=>q!=null&&q!=='sandal')(c.shoes ? c.shoes[s<0?0:1] : c.shoe), L=y=>{ const q=LT(y,[0,0,0,0]); if(shod && y<2.2){ q[0]*=.72; q[1]*=.72; } return q; }, n=F.fine?18:F.lo?5:8, long=c.leg==='long', k=f?.96:1.1, ML=fbShape(f,'L');
+    const tube=(ys,fn,slot,o)=>F.rings((j,i)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=i/n*2*Math.PI, u=w*Math.sin(a), v=d*Math.cos(a), M=ML(y,u*s,v); return [lx+s*m+u*M,y,z+v*M]; }, ys.length,n,0,slot,Object.assign({pt:part},o));
     const YS=F.fine ? [18.6,17.6,16.6,15.2,13.8,12.6,11.9,11.3,10.8,10.3,9.8,9.2,8.4,7.4,6.3,5.2,4.2,3.3,2.5,1.9,1.5] : [18.4,17.2,14.2,12,11,10,9,7.6,5.6,3.6,1.6];
     const shoe=c.shoes ? c.shoes[s<0?0:1] : c.shoe, bareFoot=shoe==null||shoe==='sandal', up=shoe==='sandal'?.2:0;
     if(long){ if(c.gather) tube([2.1,1.7,1.35], ()=>[.86*t,1.02*t,0,-.05], 2, {ln:9}); if(c.loose<.2 || c.gather) tube([2.6,1.5], L, 0, {ln:0}); }
-    else { const cut=c.calf!=null ? 9.4 : -1, top=c.leg ? c.leg+.9 : 0; if(!c.skin) tube((top?[top]:[]).concat(YS.filter(y=>y>cut && (!top || y<top-.5))), y=>{ const q=L(y); return top && y===top ? [q[0]-(F.fine?.08:.3),q[1]-(F.fine?.08:.3),q[2],q[3]] : q; }, c.legSlot||0, {ln:0});
+    else { const cut=c.calf!=null ? 9.4 : -1, top=c.leg ? c.leg+.9 : 0; if(!c.skin) tube((top?[top]:[]).concat(YS.filter(y=>y>cut && (!top || y<top-.5))), y=>{ const q=L(y); if(!top && !c.skin){ const g=1-.24*fbSm(13.4,16.4,y); q[0]*=g; q[1]*=g; } return top && y===top ? [q[0]-(F.fine?.08:.3),q[1]-(F.fine?.08:.3),q[2],q[3]] : q; }, c.legSlot||0, {ln:0});
       if(cut>0) tube(YS.filter(y=>y<cut+.9), y=>{ const q=L(y); return [q[0]+.05,q[1]+.05,q[2],q[3]]; }, c.calf, {}); }
     if(c.sock!=null) tube(F.fine?[4.7,4.5,3.4,2.4,1.5]:[4.6,1.5], y=>{ const q=L(y), e=y>4.6?.05:.12; return [q[0]+e,q[1]+e,q[2],q[3]]; }, c.sock, {});
     if(bareFoot){ const sec=nfFoot(F,lx,s,sh,0,k,up);
@@ -68,7 +68,7 @@
       // (white sneakers, near to: a coloured sole and collar, a stripe down the side and laces, so they part from the white sock)
       if(shoe===7 && !F.lo){ const zk=k*(f?.94:1), S=(z,e)=>{ const [w]=C(z); return w*k+e; }, zz=F.fine?[-1.74,-1.5,-1.0,-.3,.5,1.3,2.2,3.1,3.8,4.25,4.48]:[-1.7,-.6,1.2,3.2,4.4];
         F.rings((j,i)=>{ const z=zz[j], a=i/n2*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+S(Math.max(-1.62,Math.min(4.36,z)),.09)*Math.sign(si)*Math.pow(Math.abs(si),.4), .27+.27*Math.sign(c1)*Math.pow(Math.abs(c1),.4), z*zk]; }, zz.length,n2,sh,12,{});
-        const nn=F.fine?16:7; F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[2.02,2.1,2.5,2.58][j]-.16*Math.cos(a), q=L(y), e=j===1||j===2?.27:.1; return [lx+(q[0]+e)*Math.sin(a), y, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{});
+        const nn=F.fine?16:7; F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[1.9,1.98,2.34,2.42][j]-.16*Math.cos(a), q=LT(y,[0,0,0,0]), e=j===1||j===2?.2:.05; return [lx+(q[0]+e)*Math.sin(a), y, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{});
         if(F.fine) for(let b=0;b<3;b++) F.rings((j,i)=>{ const u=-1+2*j/4, a=i/4*2*Math.PI, z=1.0+b*.5, [w,tp]=C(z); return [lx+s*.04*z+u*w*k*.62, tp-.02+.09*Math.sin(a)-.32*u*u*(tp-.1)*.5+.05, z*zk+.13*Math.cos(a)]; },5,4,sh,12,{}); } } }
   // A pack on the back: square at the base, round at the top, with a pocket on it, a flap, a loop to hang it by, and two straps
   // over the shoulders and under the arms
@@ -86,26 +86,26 @@
   // WHAT IS WORN, on that body. Cloth has its own cut from the hem to the armpits ([height, half its width, depth in front, behind]),
   // or lies `e` off the skin; a sleeve stands off the arm by `s(how far down)`.
   const NF_CUTS={
-    tee:   {e:.13, k:1.15, s:s=>.1+.3*Math.min(1,s/3.6), c:[[18.9,4.32,2.72,3.2],[20.6,4.24,2.72,3.1],[22.5,4.02,2.7,2.76],[24.5,3.86,2.74,2.52],[26.5,3.92,2.86,2.6],[28.4,4.06,3.0,2.84]]},
-    hood:  {e:.24, k:1.4, s:s=>.2+.12*Math.sin(Math.min(1,s/12)*3)+.1*Math.min(1,s/3), c:[[18.5,4.2,2.75,3.1],[19.2,4.5,2.95,3.3],[21,4.42,3.05,3.2],[23.5,4.16,3.04,2.92],[26,4.12,3.1,2.86],[28.4,4.24,3.2,3.02]]},
-    wind:  {e:.2,  k:1.3, s:s=>.18+.14*Math.min(1,s/4), c:[[18.6,4.12,2.7,3.05],[19.3,4.4,2.9,3.25],[21.5,4.24,3.0,3.05],[24,4.0,2.98,2.76],[26.5,4.0,3.02,2.76],[28.4,4.14,3.1,2.94]]},
-    jacket:{e:.2,  k:.95, s:s=>.2+.02*Math.min(1,s/4)+(s>11?.03:0), c:[[17.9,4.62,2.9,3.36],[19.4,4.5,2.86,3.24],[21.6,4.16,2.74,2.82],[24.2,3.78,2.64,2.42],[26.4,3.86,2.8,2.5],[28.4,4.1,3.02,2.86]]},
-    blouse:{e:.18, k:1.2, s:s=>.14+.2*Math.min(1,s/4), c:[[18.7,4.34,2.86,3.16],[20,4.4,2.95,3.2],[23,4.0,2.86,2.8],[26,3.92,2.9,2.6],[28.4,4.04,3.0,2.84]]},
-    puff:  {e:.55, k:1.7, s:s=>.52+.1*Math.sin(s*1.35), c:[[16.9,4.6,3.2,3.5],[17.8,4.86,3.5,3.75],[21,4.7,3.6,3.6],[24,4.56,3.6,3.4],[27,4.6,3.66,3.4],[28.6,4.66,3.66,3.46]]},
-    fpuff: {e:.42, k:1.5, s:s=>.38+.08*Math.sin(s*1.35), c:[[19.2,4.46,2.9,3.5],[20.2,4.62,3.06,3.6],[22.6,4.06,2.96,2.92],[25,3.62,2.84,2.6],[27.4,3.76,2.9,2.7],[28.6,3.9,2.9,2.8]]},
-    fcoat: {e:.36, k:1.4, s:s=>.28, c:[[19.2,4.5,2.8,3.4],[22.6,3.94,2.7,2.7],[25,3.44,2.6,2.36],[27.4,3.62,2.72,2.56],[28.6,3.78,2.76,2.7]]},
-    frock: {e:.1,  k:1.05, s:s=>.1+.2*Math.min(1,s/2.4), c:[[20.6,4.12,2.6,3.05],[22.6,3.94,2.56,2.7],[24.6,3.7,2.44,2.42],[26.6,3.58,2.4,2.36],[28.4,3.62,2.42,2.46]]},
-    bodice:{e:.07, k:1.05, s:s=>0},
-    fit:   {e:.08, k:1.05, s:s=>.05+.08*Math.min(1,s/2.6), c:[[20.2,4.2,2.3,3.0],[22.4,3.72,2.24,2.36],[24.6,3.22,2.16,2.06],[26.4,3.18,2.16,2.06]]},
-    tank:  {e:.08, k:1.05, s:s=>0, c:[[20.0,4.26,2.4,3.1],[22.4,3.84,2.36,2.5],[24.6,3.4,2.28,2.2],[26.4,3.3,2.26,2.14]]},
-    cardi: {e:.17, k:1.2, s:s=>.16+.08*Math.min(1,s/4), c:[[19.3,4.42,2.66,3.4],[21.4,4.24,2.66,3.0],[23.4,3.86,2.6,2.56],[25.4,3.6,2.54,2.36],[27.4,3.62,2.6,2.44]]},
-    wool:  {e:.06, k:1.05, s:s=>0, c:[[18.3,4.16,2.5,3.0],[22,3.9,2.46,2.5],[25,3.6,2.42,2.26]]} };
+    tee:   {cl:0.6, e:.13, k:1.15, s:s=>.1+.3*Math.min(1,s/3.6), c:[[18.9,4.32,2.72,4.5],[20.6,4.24,2.72,4.04],[22.5,4.02,2.7,3.34],[24.5,3.86,2.74,2.88],[26.5,3.92,2.86,2.7],[28.4,4.06,3,2.84]]},
+    hood:  {cl:0.25, e:.24, k:1.4, s:s=>.2+.12*Math.sin(Math.min(1,s/12)*3)+.1*Math.min(1,s/3), c:[[18.5,4.2,2.75,4.65],[19.2,4.5,2.95,4.57],[21,4.42,3.05,4.02],[23.5,4.16,3.04,3.19],[26,4.12,3.1,2.86],[28.4,4.24,3.2,3.02]]},
+    wind:  {cl:0.25, e:.2,  k:1.3, s:s=>.18+.14*Math.min(1,s/4), c:[[18.6,4.12,2.7,4.6],[19.3,4.4,2.9,4.5],[21.5,4.24,3,3.78],[24,4,2.98,3.03],[26.5,4,3.02,2.78],[28.4,4.14,3.1,2.94]]},
+    jacket:{cl:0.2, e:.2,  k:.95, s:s=>.2+.02*Math.min(1,s/4)+(s>11?.03:0), c:[[17.9,4.62,2.9,4.41],[19.4,4.5,2.86,4.27],[21.6,4.16,2.74,3.55],[24.2,3.78,2.64,2.84],[26.4,3.86,2.8,2.63],[28.4,4.1,3.02,2.86]]},
+    blouse:{cl:0.4, e:.18, k:1.2, s:s=>.14+.2*Math.min(1,s/4), c:[[18.7,4.34,2.86,4.47],[20,4.4,2.95,4.21],[23,4,2.86,3.17],[26,3.92,2.9,2.72],[28.4,4.04,3,2.84]]},
+    puff:  {cl:0.1, e:.55, k:1.7, s:s=>.52+.1*Math.sin(s*1.35), c:[[16.9,4.6,3.2,4.9],[17.8,4.86,3.5,4.9],[21,4.7,3.6,4.25],[24,4.56,3.6,3.4],[27,4.6,3.66,3.4],[28.6,4.66,3.66,3.46]]},
+    fpuff: {cl:0.12, e:.42, k:1.5, s:s=>.38+.08*Math.sin(s*1.35), c:[[19.2,4.46,2.9,4.56],[20.2,4.62,3.06,4.3],[22.6,4.06,2.96,3.44],[25,3.62,2.84,2.96],[27.4,3.76,2.9,2.83],[28.6,3.9,2.9,2.85]]},
+    fcoat: {cl:0.25, e:.36, k:1.4, s:s=>.28, c:[[19.2,4.5,2.8,4.37],[22.6,3.94,2.7,3.28],[25,3.44,2.6,2.8],[27.4,3.62,2.72,2.68],[28.6,3.78,2.76,2.7]]},
+    frock: {cl:0.6, e:.1,  k:1.05, s:s=>.1+.2*Math.min(1,s/2.4), c:[[20.6,4.12,2.6,3.05],[22.6,3.94,2.56,2.7],[24.6,3.7,2.44,2.42],[26.6,3.58,2.4,2.36],[28.4,3.62,2.42,2.46]]},
+    bodice:{cl:0.95, e:.07, k:1.05, s:s=>0},
+    fit:   {cl:0.85, e:.08, k:1.05, s:s=>.05+.08*Math.min(1,s/2.6), c:[[20.2,4.2,2.3,3.0],[22.4,3.72,2.24,2.36],[24.6,3.22,2.16,2.06],[26.4,3.18,2.16,2.06]]},
+    tank:  {cl:0.85, e:.08, k:1.05, s:s=>0, c:[[20.0,4.26,2.4,3.1],[22.4,3.84,2.36,2.5],[24.6,3.4,2.28,2.2],[26.4,3.3,2.26,2.14]]},
+    cardi: {cl:0.45, e:.17, k:1.2, s:s=>.16+.08*Math.min(1,s/4), c:[[19.3,4.42,2.66,4.28],[21.4,4.24,2.66,3.62],[23.4,3.86,2.6,2.99],[25.4,3.6,2.54,2.68],[27.4,3.62,2.6,2.61]]},
+    wool:  {cl:0.9, e:.06, k:1.05, s:s=>0, c:[[18.3,4.16,2.5,3.0],[22,3.9,2.46,2.5],[25,3.6,2.42,2.26]]} };
   // the leg of a pair of trousers or shorts, or a bare one, by height: what fbLow and the outline ask
   function nfLegOf(F,f,c){ const B=fbTab(F,f?FB_L_F:FB_L_M), t=f?1:1.18, loose=c.loose==null?.5:c.loose, bags=c.bags, q=[0,0,0,0], R=[], long=c.leg==='long', tight=Math.max(0,1-loose/.3), w1=bags?2.04:1.0*t+.62*loose, w0=bags?2.16:(c.gather?.92*t:.98*t+.62*loose);
     for(let y=1.3;y<=19.05;y+=.3){ B(y,q); let r;
       if(c.skin) r=[y,q[0],q[1],q[2],q[3]];
       else if(long){ const Q=B(18.2,[0,0,0,0]), top=Q[0]+.1+.2*Math.min(1,loose), td=Q[1]+.1+.2*Math.min(1,loose), u=fbSm(18.6,10.6,y)*.75+.25*Math.min(1,Math.max(0,(18.6-y)/8)), v=Math.max(0,Math.min(1,(10.6-y)/9)), cl=y>10.6 ? Math.max(q[0]+.1,fbMix(top,w1,u)) : Math.max(q[0]+.08,fbMix(w1,w0,v)), cd=y>10.6 ? Math.max(q[1]+.1,fbMix(td,w1*1.14,u)) : Math.max(q[1]+.08,fbMix(w1,w0,v)*1.14);
-        r=[y, fbMix(cl,q[0]+.06,tight), fbMix(cd,q[1]+.06,tight), q[2]*tight, fbMix(-.08+.1*fbSm(8,14,y),q[3],tight)]; if(c.gather && y<3.2) r[1]*=.9; }
+        r=[y, fbMix(cl,q[0]+.06,tight), fbMix(cd,q[1]+.06,tight), q[2]*Math.max(tight,fbSm(12.5,16.8,y)), fbMix(-.08+.1*fbSm(8,14,y),q[3],Math.max(tight,fbSm(12.5,16.8,y)))]; if(c.gather && y<3.2) r[1]*=.9; }
       else { const u=Math.max(0,Math.min(1,(18.4-y)/(18.4-c.leg))); r=[y,q[0]+.12+(.06+.5*loose)*u,q[1]+.12+(.06+.56*loose)*u,q[2]+.12*loose*u,q[3]]; }
       R.push(r); }
     return fbTab(F,R); }
@@ -114,15 +114,15 @@
   // Anybody's clothes by a few choices, so every year's people are drawn alike.
   //   top: a cut of NF_CUTS, or 'bare'; hem: how low it comes; slot, ln; arm: 'long', a height for a sleeve's hem, 0 for bare;
   //   low: false for none (a skirt: F.drape), else the trousers by nfLeg's words; waist: how high they come
-  function nfDress(F,f,c){ const bodyT=f?FB_T_F:FB_T_M, bodyA=f?FB_A_F:FB_A_M, U=c.top==='bare' ? {e:0,k:1.05,s:()=>0} : NF_CUTS[c.top], sl=c.arm, gr=c.grow||0;
+  function nfDress(F,f,c){ const lift=f && c.top!=='bare' ? .3*fbSm(.55,.9,c.bust||0) : 0, bodyT=f?(lift ? FB_T_F.map(r=>[r[0],r[1],r[2]+lift*Math.exp(-Math.pow((r[0]-29.3)/1.1,2)),r[3]]) : FB_T_F):FB_T_M, bodyA=f?FB_A_F:FB_A_M, U=c.top==='bare' ? {e:0,k:1.05,s:()=>0} : NF_CUTS[c.top], sl=c.arm, gr=c.grow||0;
     const T=c.top==='bare' ? bodyT : fbOver(F,bodyT,y=>U.e*(1-fbSm(32.6,34,y))+gr,U.c), A=sl ? fbArmOver(bodyA,U.s) : bodyA, hem=sl==='long' ? 12.5 : sl ? FB_PY-sl : 'palm';
-    let low=null; if(c.leg && !c.skirt){ const L=nfLegOf(F,f,c), out=[0,0,0,0], loose=c.loose==null?.5:c.loose, e=c.leg==='long' ? (c.bags?.26:.08+.16*Math.min(1,loose)) : .13+.08*Math.min(1,loose), hm=c.leg==='long' ? (c.gather?1.8:1.42) : c.leg;
-      low={f,T:fbOver(F,bodyT,e),L:y=>L(y,out),top:c.waist||21.9,hem:hm,slot:2,ln:c.crease||c.bags?(f?5:4):9}; low.form=fbLowForm(F,low); }
-    const chest=fbTop(F,{f,T,A,k:U.k,pad:/jacket|coat|blaz|suit/.test(c.top),y0:c.hem,slot:c.slot==null?1:c.slot,ln:c.ln,bust:c.bust,web:c.web,pec:!f && c.top==='bare',amp:F.lo?0:c.amp||0,dip:F.lo?0:c.dip||0,from:c.from,noNeck:c.noNeck,clear:low && c.top!=='bare' ? low.form.sd : null,tuck:low && c.top==='bare' ? c.waist : c.brief ? c.waist-.3 : 0,
+    const cl=c.top==='bare' ? 1 : c.cl!=null ? c.cl : U.cl; let low=null; if(c.leg && !c.skirt){ const L=nfLegOf(F,f,c), out=[0,0,0,0], loose=c.loose==null?.5:c.loose, e=c.leg==='long' ? (c.bags?.26:.08+.16*Math.min(1,loose)) : .13+.08*Math.min(1,loose), hm=c.leg==='long' ? (c.gather?1.8:1.42) : c.leg;
+      low={f,cl:c.leg==='long' ? .12+.75*Math.max(0,1-loose/.3) : .5-.3*Math.min(1,loose), T:fbOver(F,bodyT,e),L:y=>L(y,out),top:c.waist||21.9,hem:hm,slot:2,ln:c.crease||c.bags?(f?5:4):9,under:c.top!=='bare' && c.hem<(c.waist||21.9)-1}; low.form=fbLowForm(F,low); }
+    const chest=fbTop(F,{f,T,A,cl,k:U.k,pad:/jacket|coat|blaz|suit/.test(c.top),y0:c.hem,slot:c.slot==null?1:c.slot,ln:c.ln,bust:c.bust,amp:F.lo?0:c.amp||0,dip:F.lo?0:c.dip||0,from:c.from,noNeck:c.noNeck,clear:low && c.top!=='bare' ? low.form.sd : null,tuck:low && c.top==='bare' ? c.waist : c.brief ? c.waist-.3 : 0,
       sl:sl ? {hem,slot:c.sslot!=null?c.sslot:c.slot||1,ln:c.quilt?25:8,in:sl==='long'?.1:.16} : {hem,slot:0,ln:0}, over:c.over ? {hem:FB_PY-c.over[0],opt:c.over[1],e:.05} : null});
     if(low) fbLow(F,low);
     if(c.skin){ const L=nfLegOf(F,f,{skin:true}), out=[0,0,0,0]; fbLow(F,{f,T:bodyT,L:y=>L(y,out),top:c.top==='bare'?21.0:20.4,hem:1.5,slot:0,ln:0});
-      if(c.brief) fbLow(F,{f,T:fbOver(F,bodyT,.07),L:y=>{ L(y,out); return [out[0]+.07,out[1]+.07,out[2],out[3]]; },top:c.waist||20.9,brief:c.brief,slot:2,ln:0}); }
+      if(c.brief) fbLow(F,{f,cl:.92,T:fbOver(F,bodyT,.15),L:y=>{ L(y,out); return [out[0]+.15,out[1]+.15,out[2],out[3]]; },top:c.waist||20.9,brief:c.brief,slot:2,ln:0}); }
     for(const s of [-1,1]){ nfArm(F,f,s,c,F.armTag); nfLeg(F,f,s,c); }
     return chest; }
 
