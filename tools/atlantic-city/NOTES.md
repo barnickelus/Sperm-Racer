@@ -29,6 +29,8 @@ Honest about it
 - The town's clock is quicker than ours: a chase is over in three seconds. So the heart and lungs answer about five times as fast as real ones, or nobody would ever be seen out of breath. The proportions are real, the seconds are not.
 - Resting rate, how much age and weight take off, and when somebody has to stop were set by hand, within ordinary ranges. They are not measured.
 - The numbers are nowhere on the screen in the game; they are read out only in the film made for him.
+- Somebody winded still says nothing at times: when three others are talking, or the birds are in a line of their story.
+- Tested at commit 38a32ff: all of `check-all.mjs`, `body-test.mjs`, and the eight browser tests, one at a time; all pass (`foot`, `rest`, `play`, `overlap`, `roof` and `glow` in all five years). Not tried on an iPad.
 
 ## 2026-12-24, seventeenth round: a push is a force
 
