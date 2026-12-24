@@ -150,13 +150,13 @@
     for(const q of SLAP.near){ if(q.bonkT && W.t-q.bonkT<5) continue; pplPos(q,_slq); const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz), sc=q.sc||1, h=r.y-HOVER_H-_slq.y+(q.pose===2||q.pose===7?10:0), tall=41*sc;
       if(d>9.2*sc+1.5 || h>tall+3 || h<-6) continue; const sn=Math.sin(r.head), cs=Math.cos(r.head); if(-(dx*sn+dz*cs)<0.2*d && h<tall-7) continue;   // (only if he was heading into them)
       q.bonkT=W.t; bumpDo(B, q, d>0.1 ? dx/d : -sn, d>0.1 ? dz/d : -cs, air && h>tall-9 ? 'top' : air ? 'air' : 'foot'); break; } }
-  function bumpDo(B, q, nx, nz, how){ const r=B.r, fast=B.v>200;
+  function bumpDo(B, q, nx, nz, how){ const r=B.r, fast=B.v>200, was=[Math.sin(r.head),Math.cos(r.head),B.v], hurt=q.pose===2 || q.pose===7 ? false : knockBird(B, q, was[0], was[1], was[2], how, nx, nz);   // (first the person, while the bird is still where it struck and as fast)
     if(how==='foot'){ SLAP.walkT=W.t+3.5; SLAP.coolT=W.t+0.8; B.v=0; const x=r.x+nx*9, z=r.z+nz*9; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } B.fall=Math.max(B.fall||0,7); B.fv=0; r.head=wrapA(r.head+(Math.random()<0.5?-1:1)*0.7); sfxBoing(0.4); burst(r.x,r.y+8,r.z,B.gull?0xf6f2ea:0x2c3a6b,4,24,0.4,3); }
     else { SLAP.coolT=W.t+1.6; const away=Math.atan2(nx,nz), hd=how==='top' ? wrapA(r.head+(Math.random()-0.5)*0.8) : wrapA(away+(Math.random()-0.5)*0.7), v=how==='top' ? clamp(B.v*0.8,80,190) : clamp(B.v*0.62,75,190);
       const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); slapFlash(r.x-nx*4,r.y+8,r.z-nz*4,26); }
-    bumpFelt(B, q, how, fast); birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
-  function bumpFelt(B, q, how, fast){ if(!BONK_P) BONK_P=linesP(BONK); const mi=mindOf(q), kid=mi.kid, r=B.r, stuck=q.pose===2 || q.pose===7; acSpeech.stop(); birdsReset(4);
-    if(!stuck) mindAct(q, 'reel', r.x, r.z); mi.busy=W.t+6; mi.mem[B.gull?'G':'V']++; folkMark(q, B, FK.SEEN); newsBird('pl', B, q);
+    bumpFelt(B, q, how, fast, hurt); birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
+  function bumpFelt(B, q, how, fast, hurt){ if(!BONK_P) BONK_P=linesP(BONK); const mi=mindOf(q), kid=mi.kid, r=B.r, stuck=q.pose===2 || q.pose===7; acSpeech.stop(); birdsReset(4);
+    if(!stuck && !hurt) mindAct(q, 'jump', r.x, r.z); mi.busy=W.t+6; mi.mem[B.gull?'G':'V']++; folkMark(q, B, FK.SEEN); newsBird('pl', B, q);
     mindLater(0.22, ()=>{ const c=mindCtx(q, mi, 'n', {}, B), s=mindLine(kid ? BONK_P.k : Math.random()<0.3 ? BONK_P[0] : BONK_P[mi.e], c) || mindLine(BONK_P[0], c); if(s){ const ref=q, rp={}; sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, s, 2.9, 'ppl', 'm'+mi.id, ref, {act:'jump',intensity:1.35}); } });
     const then=kid ? 'clap' : {1:'scold',2:'stare',3:'back',4:'stare',5:'none',6:'back',7:'clap',8:'chase',9:'shrug'}[mi.e]; if(!stuck) mindLater(1.6, ()=>{ if(then!=='none' && mindFits(q,then) && !q.away) mindAct(q, then, B.r.x, B.r.z); });
     if((fast || Math.random()<0.34) && !kid){ const F=mindFoods(); if(F.length) mindLater(0.15, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop')); }

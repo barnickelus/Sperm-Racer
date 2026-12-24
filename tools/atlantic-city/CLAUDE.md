@@ -43,6 +43,7 @@ sounds to judge, not code.
   - `overlap-test.mjs`: nobody stands in or walks through anything. After moving people, benches, kiosks or buildings.
   - `rest-test.mjs`: nobody at rest goes through what is under them (it asks the graphics card where every point is). After changing the figure, seats, towels or sand.
   - `foot-test.mjs`: nobody slides; a foot on the ground stays where it is, and whoever is bumped takes a step.
+  - `body-test.mjs` (no browser, half a minute): who is knocked is a body with weight, and catches themselves. After any change to `g_body.js`.
   - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
@@ -83,6 +84,8 @@ sounds to judge, not code.
 - No colour goes below black or above white on the way through a shader: one bad dot of a thing far off is blown up by the glow into a block of light.
 - A panel that scrolls has paper of `rgba(251,244,228,.99)`, never solid: Chrome leaves out what is behind a solid one, and shows a black patch above it.
 - Nobody moves without a step. A push moves the body over its feet first, and then the feet follow.
+- **A push is a force, not a written movement** ("youre trying to puppet the look of gravity when a force needs to be applied", 2026-12-24). Who is knocked is a body with weight (`g_body.js`): change its weights, muscles or limits, never
+  its poses. The feet it starts from are the walker's own (`gaitFeet` in `g_knock.js`): what changes a step in `PPL_VTX` is changed there and in `gaitOf` too.
 
 ## How people are drawn (the steward's rules, 2026-12-22 and 23)
 

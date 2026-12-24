@@ -1,0 +1,31 @@
+// The body with weight (g_body.js), alone, on a bench: no browser, about half a minute.
+//   node tools/atlantic-city/body-test.mjs [-v]
+// First whether it is physics at all: a push gives the speed its own weight allows (momentum), who has nothing under them falls as
+// things fall, a heavier person is moved less, nobody moves whom nothing pushed, no bone changes its length.
+// Then whether they catch themselves: men, women's size, the old, the stout, children, standing and walking, pushed as hard as a
+// bird can push (g_knock.js), high and low, off to one side, from twelve sides. All must be up again and still within the time.
+import {readFileSync} from 'node:fs'; import {fileURLToPath} from 'node:url'; import {dirname, join} from 'node:path';
+const here=dirname(fileURLToPath(import.meta.url)), BODY=new Function(readFileSync(process.env.BODY||join(here,'g_body.js'),'utf8')+'; return BODY;')(), U=BODY.U, V=process.argv.includes('-v'), t0=Date.now();
+let bad=0; const say=(ok,s)=>{ if(!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ')+s); }, f2=x=>x.toFixed(2);
+const speed=b=>{ let x=0,y=0,z=0; for(const p of b.all){ x+=p.vx*p.m; y+=p.vy*p.m; z+=p.vz*p.m; } return [x/b.mt,y/b.mt,z/b.mt]; };
+
+{ // a push of so many newton-seconds on so many kilograms
+  let worst=0; for(const [o,j] of [[{sc:1},40],[{sc:1,fat:0.9},40],[{sc:0.62,hy:19},9]]){ const b=BODY.make({hd:0,...o}); b.F.forEach(q=>q.on=false); BODY.hit(b,j,0,0,24*(o.sc||1),0); while(b.t<0.06) BODY.step(b,1/600); worst=Math.max(worst,Math.abs(speed(b)[0]*b.mt/j-1)); }
+  say(worst<0.05,'a push gives the speed the weight allows: off by '+(worst*100).toFixed(1)+'% at most, with nothing under the feet'); }
+{ const b=BODY.make({sc:1,hd:0}); b.F.forEach(q=>{ q.on=false; q.trail=false; }); const y0=b.P.y; let n=0; for(;n<90;n++){ b.F.forEach(q=>q.on=false); b.go=null; BODY.step(b,1/600); } const v=speed(b)[1], t=n/600; say(Math.abs(v+9.81*t)<0.05,'who has nothing under them falls as a stone falls: '+f2(-v)+' m/s after '+f2(t)+' s (a stone '+f2(9.81*t)+')'); }
+{ const m=[0,0.5,0.9].map(fat=>{ const b=BODY.make({sc:1,hd:0,fat}); BODY.hit(b,25,0,0,24,0); BODY.step(b,1/600); const x=b.cx, z=b.cz; let w=0; while(b.t<0.6){ BODY.step(b,1/60); w=Math.max(w,Math.hypot(b.cx-x,b.cz-z)); } return w; }); say(m[0]>m[1] && m[1]>m[2],'the heavier, the less they are moved: '+m.map(x=>(x*100).toFixed(1)).join(', ')+' cm for '+[0,0.5,0.9].map(f=>(74*(1+0.34*f)).toFixed(0)).join(', ')+' kg'); }
+{ const b=BODY.make({sc:1,hd:0.4}); BODY.step(b,1/600); const x=b.cx, z=b.cz; let w=0; while(b.t<4){ BODY.step(b,1/60); w=Math.max(w,Math.hypot(b.cx-x,b.cz-z)); }   // (from where they stood: the hips are always some 3 cm ahead of the ankles)
+  say(w<0.02 && b.steps===0,'whom nothing pushes stands: they sway '+(w*100).toFixed(1)+' cm, and take no step'); }
+
+const WALK=[[-5,2.6,0.5,0],[1,3.2,0.6,1]], KINDS=[['a man',{}],['a woman',{sc:0.93,hy:20.1}],['an old man',{sc:0.95,old:1}],['a stout man',{fat:0.9}],['a child',{sc:0.62,hy:19}],['a man walking',{v:31,feet:WALK}],['an old woman walking',{sc:0.92,old:1,v:22,feet:WALK}],['a child walking',{sc:0.62,hy:19,v:26,feet:WALK}]];
+for(const [n,o] of KINDS){ const sc=o.sc||1; let N=0, S=0, T=0, tm=0, sm=0, low=9, tilt=0, bone=0, slide=0, leap=0, hand=0, hs=0, first=0, W=[];
+  for(const J of [0.25,0.6,1]) for(const h of [7,15,24,33]) for(let a=0;a<360;a+=30){ const b=BODY.make({hd:0,...o}), j=J*0.66*b.M*Math.sqrt(sc), an=a*Math.PI/180; BODY.hit(b,Math.sin(an)*j,0,Math.cos(an)*j,h*sc,a%60 ? 2.5*sc : 0);
+    const L=[[b.S[0],b.E[0],b.ua],[b.E[0],b.W[0],b.fa],[b.S[1],b.E[1],b.ua],[b.E[1],b.W[1],b.fa],[b.S[0],b.S[1],2*b.sh]], q={}; let was=null, s0=0, wrong=null; BODY.pose(b,q); if(![q.x,q.z,q.hd,q.gy,q.dip,q.lean,q.roll,q.twist,q.nod,q.tip,q.w,...q.arm.flat(),...q.foot.flat()].every(isFinite)) W.push('a number that is none, in the picture before the first step');
+      while(b.t<9 && !b.done){ BODY.step(b,1/60); BODY.pose(b,q); if(!isFinite(q.x+q.lean+q.arm[0][0]+q.arm[1][3]+q.foot[0][0]+q.foot[1][5])){ wrong='a number that is none'; break; } if(!s0 && b.steps) s0=b.t;
+      for(const [p,c,l] of L) bone=Math.max(bone,Math.abs(Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z)-l)); const now=b.F.map(f=>[f.ax,f.ay,f.az,f.x,f.z,f.on]); if(was) now.forEach((f,i)=>{ leap=Math.max(leap,Math.hypot(f[0]-was[i][0],f[1]-was[i][1],f[2]-was[i][2])*60); if(f[5] && was[i][5]) slide=Math.max(slide,Math.hypot(f[3]-was[i][3],f[4]-was[i][4])); }); was=now; }
+    if(!wrong){ if(!b.done) wrong='not still after 9 s'; else if(b.stat.low<0.7) wrong='hips down to '+f2(b.stat.low); else if(b.stat.tilt>0.7) wrong='trunk over by '+(b.stat.tilt*57.3).toFixed(0)+' degrees'; else if(b.steps>12) wrong=b.steps+' steps'; }
+    if(wrong) W.push(wrong+' (push '+j.toFixed(0)+' at '+h+' from '+a+')'); N++; S+=b.steps; sm=Math.max(sm,b.steps); T+=b.t; tm=Math.max(tm,b.t); low=Math.min(low,b.stat.low); tilt=Math.max(tilt,b.stat.tilt); hand=Math.max(hand,b.stat.hand||0); if(b.stat.hand) hs++; if(s0 && !o.v) first=first ? Math.min(first,s0) : s0; }
+  const w2=[]; if(bone>0.002) w2.push('a bone off by '+(bone*1000).toFixed(1)+' mm'); if(slide>0.002) w2.push('a foot on the ground slides '+(slide*1000).toFixed(1)+' mm'); if(leap>9*Math.max(1,sc)) w2.push('an ankle leaps ('+leap.toFixed(1)+' m/s)'); if(!o.v && first<0.08) w2.push('they step before they can have felt it ('+f2(first)+' s)');
+  say(W.length<=N*0.01 && !w2.length, n.padEnd(21)+' '+N+' pushes: '+(N-W.length)+' caught; '+f2(S/N)+' steps (most '+sm+'), still again after '+f2(T/N)+' s (most '+f2(tm)+'), hips never under '+f2(low)+', trunk '+(tilt*57.3).toFixed(0)+' degrees at most, held back a little in '+(100*hs/N).toFixed(0)+'%'+(w2.length ? '; '+w2.join('; ') : '')+(W.length ? '\n         '+W.slice(0,V?40:3).join('\n         ') : '')); }
+{ const b=BODY.make({sc:1,hd:0}); BODY.hit(b,40,0,0,24,1); const t=process.hrtime.bigint(); let n=0; while(b.t<2.5){ BODY.step(b,1/60); n++; } const ms=Number(process.hrtime.bigint()-t)/1e6/n; say(ms<1.5,'one body costs '+f2(ms)+' ms a picture here; there are four at most'); }
+console.log(bad ? 'FAIL: '+bad : 'PASS: the body holds, in '+((Date.now()-t0)/1000).toFixed(0)+' s'); process.exit(bad ? 1 : 0);

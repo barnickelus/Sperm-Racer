@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='5b8caae1';window.ACW_CAST='4300c9f5';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='fe9ca1b4';window.ACW_CAST='4300c9f5';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 5b8caae1</small>
+    <small class="ed">Version of 23 December 2026 &middot; fe9ca1b4</small>
   </div>
 </div>
 <script>
@@ -131915,6 +131915,198 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     F.rings((j,k)=>{ const [r,y]=K[j], a=k/n*2*Math.PI; return [r*Math.sin(a), y, -.18+r*1.13*Math.cos(a)]; }, K.length,n,5,3,{ln:27});
     F.rings((j,k)=>{ const [r,y]=[[2.83,.12],[2.92,.16],[2.87,.72],[2.76,.76]][j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+.02*Math.sin(a*3), -.18+r*1.13*Math.cos(a)]; }, 4,n,5,12,{nh:1});
     F.at(); }
+  // ================= A BODY WITH WEIGHT =================
+  // "I think youre trying to puppet the look of gravity when a force needs to be applied and force the skeletal framework to hold to
+  // look natural" (the steward, 24 December 2026, of people a bird knocks into). Until then a knock played a movement written by hand.
+  // Here it is a force. The body is weights at its joints (the hips, the two shoulders, the head, the elbows, the hands), in the
+  // shares of a body's weight that Dempster's and Winter's tables give, joined by bones that keep their length. Gravity pulls at every
+  // one of them. The bird's blow is a push, at the height and on the side where it struck. The muscles are turning forces at the
+  // joints, each with a limit, and what a joint pushes one way pushes back the other; they answer a tenth of a second late, as ours do.
+  // The feet push back at the ground through the legs, within the length of a foot and what a sole can hold. When the weight goes
+  // past the feet a foot has to go out and catch it: nobody wrote the step, it is taken because they would fall.
+  // A leg can push, never pull: when it is too short for where the hips have gone, its foot leaves the ground and comes along until the
+  // other one has landed.
+  // (What is simplified, honestly: the legs weigh nothing of their own, so a foot in the air is carried to its place, not swung there;
+  // and who is past what any step could catch is held back a little, as by a hand at the collar, because nobody in the game falls flat, yet.)
+  // Metres, kilograms, seconds. One unit of the game is 0.044 m. BODY knows nothing of the game: body-test.mjs runs it alone.
+  const BODY=(()=>{
+    const G=9.81, U=0.044, DT=1/600, LAG=0.09, AH=0.7, REST=0.95;   // AH: standing, the drawn figure's hips are so many of its units ahead of its ankles; REST: where they come to rest
+    const cl=(x,a,b)=>x<a?a:x>b?b:x, ss=(a,b,x)=>{ x=cl((x-a)/(b-a),0,1); return x*x*(3-2*x); }, wr=a=>{ a=(a+Math.PI)%(2*Math.PI); return (a<0?a+2*Math.PI:a)-Math.PI; };
+    const pt=(x,y,z,m)=>({x,y,z,vx:0,vy:0,vz:0,fx:0,fy:0,fz:0,m,ox:x,oy:y,oz:z});
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.hypot(a[0],a[1],a[2]), unit=a=>{ const l=len(a)||1; return [a[0]/l,a[1]/l,a[2]/l]; };
+    // (a foot rolls over the ball, or over the heel: where its ankle is then, ahead of where it stood flat, and how high. The figure's own numbers: acwRoll)
+    const roll=(t,k)=>{ const o=t>0 ? 2.1 : -1.35, c=Math.cos(t), s=Math.sin(t); return [(o+1.7*s-c*o)*k, (1.7*c+s*o)*k]; };
+
+    // o: sc (size, 1 a grown person), hy (hips' height on the figure, 20.4), fat, old (0 to 1), hd (which way they face), v (their pace, units a
+    // second), feet: [[ahead, up, pitch, in the air], the other] on the figure, dip (hips lower than standing), home [x, z, hd] of where they belong, less where they are (units)
+    // open(x, z): may a person be there (units, from where they are); floor(x, z): the ground's height there, less that here
+    function make(o){
+      const sc=o.sc||1, k=U*sc, hy=o.hy||20.4, fat=Math.max(o.fat||0,0), kid=sc<0.75, M=74*Math.pow(sc,2.4)*(1+0.34*fat), old=o.old||0;
+      const y0=(hy+(o.dip||0))*k, tr=(31-hy)*k, sh=4.1*k, f=[Math.sin(o.hd),0,Math.cos(o.hd)], r=[Math.cos(o.hd),0,-Math.sin(o.hd)], v=(o.v||0)*U;
+      const b={sc,k,M,kid,hy,y0:hy*k,tr,sh,ts:Math.sqrt(hy*k/0.9),nk:5*k,ua:6.7*k,fa:6.6*k,hw:1.95*k,lmax:o.lmax ? o.lmax*k : (hy-1.7)*k*1.0005,str:(1-0.3*old)*(kid?0.9:1),yaw:o.hd,yv:0,t:0,acc:0,hist:[],push:[],home:o.home||[0,0,o.hd],open:o.open||null,floor:o.floor||null,face:null,ref:null,calm:0,aw:0,steps:0,done:false,share:0.5,wob:0,stat:{tilt:0,low:1,bone:0,mu:0}};
+      b.P=pt(0,y0,0,0.459*M); b.S=[-1,1].map(s=>pt(r[0]*s*sh,y0+tr,r[2]*s*sh,0.157*M)); b.H=pt(0,y0+tr+b.nk,0,0.081*M);
+      b.E=[-1,1].map((s,i)=>pt(b.S[i].x+r[0]*s*0.03*sc,y0+tr-b.ua,b.S[i].z+r[2]*s*0.03*sc,0.022*M)); b.W=[-1,1].map((s,i)=>pt(b.E[i].x+f[0]*0.05*sc,y0+tr-b.ua-b.fa,b.E[i].z+f[2]*0.05*sc,0.014*M));
+      b.twist=0; b.all=[b.P,...b.S,b.H,...b.E,...b.W]; for(const p of b.all){ p.x+=f[0]*AH*k; p.z+=f[2]*AH*k; p.ox=p.x; p.oz=p.z; } b.mt=b.all.reduce((a,p)=>a+p.m,0); for(const p of b.all){ p.vx=f[0]*v; p.vz=f[2]*v; }
+      b.F=[-1,1].map((s,i)=>{ const q=(o.feet||[])[i]||[0,1.7,0,0], a=roll(q[2]||0,k), ah=q[0]*k-a[0]; return {s,x:r[0]*s*b.hw+f[0]*ah,z:r[2]*s*b.hw+f[2]*ah,y:q[3]?q[1]*k-a[1]:0,pit:q[2]||0,yaw:o.hd,on:!q[3],since:0,ax:0,ay:0,az:0}; });
+      { const i=b.F.findIndex(q=>!q.on); if(i>=0){ const q=b.F[i]; if(!b.F[1-i].on){ q.on=true; q.y=0; b.F[1-i].on=true; b.F[1-i].y=0; } else b.go={i,t:0,T:0.24,x:q.x,z:q.z,h:q.y,yaw:q.yaw,p0:q.pit,kind:'catch',tx:q.x+f[0]*0.15,tz:q.z+f[2]*0.15,ty:o.hd}; } }
+      b.gy=(x,z)=>b.floor ? b.floor(x/U,z/U)*U : 0; ankles(b); return b; }
+
+    // a push: so many newton-seconds, spread over a twentieth of a second, at a height (units above the ground) and so far to one side of the middle (units, + to the figure's x)
+    function hit(b, jx, jy, jz, h, off, T){ b.push.push({jx,jy,jz,h:h*U,off:(off||0)*U,t:0,T:T||0.05}); b.calm=0; b.ref=null; b.done=false; b.end=0; b.wake=b.t; }
+
+    function ankles(b){ for(const q of b.F){ const a=roll(q.pit,b.k); q.ax=q.x+Math.sin(q.yaw)*a[0]; q.az=q.z+Math.cos(q.yaw)*a[0]; q.ay=q.y+a[1]+b.gy(q.x,q.z); } }
+
+    // a turning force t (a vector, newton-metres) on the bone from a to c, taken as two equal and opposite pushes at its ends
+    const turn=(a,c,t,w)=>{ const d=[c.x-a.x,c.y-a.y,c.z-a.z], l2=dot(d,d)||1e-6, F=cross(t,d); c.fx+=F[0]/l2; c.fy+=F[1]/l2; c.fz+=F[2]/l2; a.fx-=F[0]/l2; a.fy-=F[1]/l2; a.fz-=F[2]/l2; };
+    const cap=(t,m)=>{ const l=len(t); return l>m ? [t[0]*m/l,t[1]*m/l,t[2]*m/l] : t; };
+    // the turning force that brings a bone's direction d to the direction w, against how fast it turns (om); I: how hard it is to turn; n: how briskly; lim: all the muscle has
+    const muscle=(d,w,om,I,n,z,lim)=>{ const c=cross(d,w), s=len(c), a=Math.atan2(s,dot(d,w)), g=s>1e-6 ? a/s : 0, kk=I*n*n, kc=2*z*I*n; return cap([kk*g*c[0]-kc*om[0],kk*g*c[1]-kc*om[1],kk*g*c[2]-kc*om[2]],lim); };
+    const spin=(a,c)=>{ const d=[c.x-a.x,c.y-a.y,c.z-a.z], l2=dot(d,d)||1e-6, w=cross(d,[c.vx-a.vx,c.vy-a.vy,c.vz-a.vz]); return [w[0]/l2,w[1]/l2,w[2]/l2]; };
+    const rod=(a,c,l)=>{ const dx=c.x-a.x, dy=c.y-a.y, dz=c.z-a.z, d=Math.hypot(dx,dy,dz)||1e-6, wa=1/a.m, wc=1/c.m, e=(d-l)/d/(wa+wc); a.x+=dx*e*wa; a.y+=dy*e*wa; a.z+=dz*e*wa; c.x-=dx*e*wc; c.y-=dy*e*wc; c.z-=dz*e*wc; };
+
+    // where the feet can hold the weight: the line between the two that stand, and a foot's length and breadth about it. Returns the nearest place to
+    // (x, z) that they reach, how far off it is, and how much of the weight is on the second foot
+    function hold(b, x, z, slack){ const k=b.k, on=b.F.filter(q=>q.on); if(!on.length) return null; const c=on.map(q=>[q.x+Math.sin(q.yaw)*1.25*k,q.z+Math.cos(q.yaw)*1.25*k]); let a=0, cx=c[0][0], cz=c[0][1];
+      if(on.length>1){ const dx=c[1][0]-cx, dz=c[1][1]-cz, l2=dx*dx+dz*dz||1e-6; a=cl(((x-cx)*dx+(z-cz)*dz)/l2,0,1); cx+=dx*a; cz+=dz*a; }
+      const y=on.length>1 ? on[0].yaw+wr(on[1].yaw-on[0].yaw)*a : on[0].yaw, s=Math.sin(y), co=Math.cos(y), ex=x-cx, ez=z-cz, u=ex*s+ez*co, w=ex*co-ez*s, u1=cl(u,-(2.45-slack)*k,(2.45-slack)*k), w1=cl(w,-(0.85-0.4*slack)*k,(0.85-0.4*slack)*k);
+      return {x:cx+u1*s+w1*co,z:cz+u1*co-w1*s,out:Math.hypot(u-u1,w-w1),a:on.length>1 ? a : on[0]===b.F[1] ? 1 : 0,n:on.length}; }
+
+    function plan(b, c, xi, om){ // which foot goes, and where to: under where the weight will be when it gets there
+      const f=[Math.sin(b.yaw),Math.cos(b.yaw)], r=[f[1],-f[0]], k=b.k; let best=null;
+      for(let i=0;i<2;i++){ const q=b.F[i], st=b.F[1-i]; if(!st.on || st.trail) continue; const T0=0.2*b.ts, g=Math.exp(om*T0), px=st.x+f[0]*1.25*k, pz=st.z+f[1]*1.25*k, X=px+(xi[0]-px)*g, Z=pz+(xi[1]-pz)*g, L=aim(b,i,X,Z,T0), d=Math.hypot(L[0]-q.x,L[1]-q.z), share=i ? b.share : 1-b.share;
+        const cost=L[2]*2.2+d*0.5+share*0.22+(b.last===i ? 0.45 : 0); if(!best || cost<best.cost) best={i,cost,L,d}; }
+      return best; }
+    function aim(b, i, X, Z, T){ const q=b.F[i], st=b.F[1-i], k=b.k, f=[Math.sin(b.yaw),Math.cos(b.yaw)], r=[f[1],-f[0]], s=q.s; let ex=X-b.cx, ez=Z-b.cz; const e=Math.hypot(ex,ez)||1; { const a=(0.03+0.1*b.sp)*b.y0/0.9; X+=ex/e*a; Z+=ez/e*a; }
+      let x=X+r[0]*s*b.hw*0.7-f[0]*1.25*k, z=Z+r[1]*s*b.hw*0.7-f[1]*1.25*k, miss=0; const lat=((x-st.x)*r[0]+(z-st.z)*r[1])*s, mn=2.6*k; if(lat<mn){ x+=r[0]*s*(mn-lat); z+=r[1]*s*(mn-lat); miss+=mn-lat; }   // (one leg does not go through the other)
+      const hx=b.P.x+b.P.vx*T*1.15+r[0]*s*b.hw, hz=b.P.z+b.P.vz*T*1.15+r[1]*s*b.hw, far=Math.sqrt(b.lmax*b.lmax-Math.pow(0.88*b.y0-1.7*b.k,2)), dx=x-hx, dz=z-hz, d=Math.hypot(dx,dz); if(d>far){ x=hx+dx*far/d; z=hz+dz*far/d; miss+=d-far; }
+      { const ex=x-st.x, ez=z-st.z, e=Math.hypot(ex,ez), m=0.92*b.y0; if(e>m){ x=st.x+ex*m/e; z=st.z+ez*m/e; miss+=e-m; } }
+      if(b.open){ for(let n=0;n<6 && !b.open(x/U,z/U);n++){ x+=(st.x-x)*0.3; z+=(st.z-z)*0.3; } }
+      return [x,z,miss]; }
+
+    function reach1(b, q){ const {P,k}=b, a=roll(q.pit,k), s=Math.sin(b.yaw), c=Math.cos(b.yaw), sy=Math.sin(q.yaw), cy=Math.cos(q.yaw), hx=P.x+c*q.s*b.hw, hz=P.z-s*q.s*b.hw, y=P.y-b.gy(P.x,P.z)-q.y-a[1], far=Math.sqrt(Math.max(0.01,b.lmax*b.lmax*0.998-y*y)), dx=q.x+sy*a[0]-hx, dz=q.z+cy*a[0]-hz, d=Math.hypot(dx,dz); if(d>far){ q.x-=dx*(1-far/d); q.z-=dz*(1-far/d); } }
+
+    function tick(b, h){
+      const {P,S,H,E,W,F,k,M,all}=b, f=[Math.sin(b.yaw),0,Math.cos(b.yaw)], r=[f[2],0,-f[0]], up=[0,1,0]; b.t+=h;
+      // the weight, where it is and where it is going (a tenth of a second ago is what the muscles know of it)
+      let cx=0, cy=0, cz=0, vx=0, vy=0, vz=0; for(const p of all){ cx+=p.x*p.m; cy+=p.y*p.m; cz+=p.z*p.m; vx+=p.vx*p.m; vy+=p.vy*p.m; vz+=p.vz*p.m; p.fx=0; p.fy=-G*p.m; p.fz=0; } const mt=b.mt; cx/=mt; cy/=mt; cz/=mt; vx/=mt; vy/=mt; vz/=mt; b.cx=cx; b.cz=cz; b.sp=Math.hypot(vx,vz);
+      const gy=b.gy(P.x,P.z), om=Math.sqrt(G/Math.max(0.4*b.y0,cy-gy)), now=[cx+vx/om,cz+vz/om]; b.hist.push(now); const xi=b.hist.length>LAG*b.ts/h ? b.hist.shift() : b.hist[0];
+      // the blow
+      for(let i=b.push.length;i--;){ const p=b.push[i]; p.t+=h; const w=Math.min(h,Math.max(0,p.T-p.t+h))/p.T/h*2*Math.pow(Math.sin(Math.PI*cl(p.t/p.T,0,1)),2), l=(p.h-(P.y-gy))/b.tr, hd=0.4*ss(1.05,1.35,l), up1=cl(l,0,1)*(1-hd), lo=(1-cl(l,0,1))*(1-hd), sd=cl(0.5+0.5*p.off/b.sh,-0.25,1.25);
+        for(const [q,a] of [[H,hd],[S[0],up1*(1-sd)],[S[1],up1*sd],[P,lo]]){ q.fx+=p.jx*w*a; q.fy+=p.jy*w*a; q.fz+=p.jz*w*a; } b.yt=(b.yt||0)+0; b.yv+=-(p.off*(p.jx*f[0]+p.jz*f[2]))*w*lo*h/(0.012*M); if(p.t>=p.T) b.push.splice(i,1); }
+      // the feet: do they still hold it? If not, one has to go
+      const need=hold(b,xi[0],xi[1],0.35), out=need ? need.out : 0; b.wob+=(cl(out*9+Math.hypot(xi[0]-(b.ref?b.ref[0]:(F[0].x+F[1].x)/2),xi[1]-(b.ref?b.ref[1]:(F[0].z+F[1].z)/2))*2.2-0.2,0,1)-b.wob)*h*(b.wob<0.5 ? 14 : 5);
+      const tr=F.find(q=>q.trail); if((!b.go || b.go.wait) && !b.end && need && (tr || out>0.004 && b.t-(b.wake||0)>0.1*b.ts && b.t-Math.max(F[0].since,F[1].since)>0.05*b.ts)){ b.go=null; const p=plan(b,[cx,cz],xi,om); if(p){ const q=F[p.i]; b.go={i:p.i,t:0,T:(0.17+0.12*Math.min(1,p.d/0.5))*b.ts,x:q.x,z:q.z,h:q.y,yaw:q.yaw,p0:q.pit,kind:'catch',tx:p.L[0],tz:p.L[1],ty:b.yaw}; q.on=false; q.trail=false; b.last=p.i; b.steps++; b.calm=0; b.ref=null; } }
+      if(b.go && b.go.wait){ const g=b.go, st=F[1-g.i], w=b.k; b.ref=[st.x+Math.sin(st.yaw)*1.1*w-Math.cos(st.yaw)*st.s*0.35*w,st.z+Math.cos(st.yaw)*1.1*w+Math.sin(st.yaw)*st.s*0.35*w]; g.wait+=h; if(b.share*(st===F[1]?1:-1)+(st===F[1]?0:1)>0.6 && Math.hypot(xi[0]-b.ref[0],xi[1]-b.ref[1])<0.09*b.sc || g.wait>0.7) g.wait=0; }
+      if(b.go && !b.go.wait){ const g=b.go, q=F[g.i], st=F[1-g.i]; g.t+=h*(st.trail ? 1.7 : 1); const u=cl(g.t/g.T,0,1);
+        if(g.kind==='catch' && u<0.7){ const T=Math.max(0,g.T-g.t), e=Math.exp(om*T), px=st.x+f[0]*1.25*k, pz=st.z+f[2]*1.25*k, L=aim(b,g.i,px+(xi[0]-px)*e,pz+(xi[1]-pz)*e,T), a=1-Math.exp(-h*30); g.tx+=(L[0]-g.tx)*a; g.tz+=(L[1]-g.tz)*a; g.ty=b.yaw; }
+        const s=u*u*u*(10-15*u+6*u*u), D=Math.hypot(g.tx-g.x,g.tz-g.z), fw=((g.tx-g.x)*f[0]+(g.tz-g.z)*f[2])/Math.max(D,0.02), big=Math.min(1,D/0.35); q.on=false; q.x=g.x+(g.tx-g.x)*s; q.z=g.z+(g.tz-g.z)*s; q.yaw=g.yaw+wr(g.ty-g.yaw)*s;
+        q.y=g.h*(1-ss(0,0.7,u))+(0.028+0.06*big)*b.sc*Math.sin(Math.PI*Math.pow(u,0.8)); q.pit=g.p0*(1-ss(0,0.5,u))+0.5*big*Math.sin(Math.PI*cl(u*1.35,0,1))*(0.4+0.6*Math.abs(fw))+(fw>0 ? -0.2 : 0.3)*big*Math.abs(fw)*ss(0.65,1,u);
+        reach1(b,q);   // (a foot in the air goes no farther than its leg)
+        if(u>=1){ if(g.kind==='tidy' && b.tid) b.ref=[b.tid.x+Math.sin(b.tid.y)*REST*k,b.tid.z+Math.cos(b.tid.y)*REST*k]; q.on=true; q.y=0; q.since=b.t; q.lp=q.pit; b.go=null; } }
+      if(tr && tr.trail){ tr.y+=(0.022*b.sc-tr.y)*h*20; tr.pit+=(0.8-tr.pit)*h*10; reach1(b,tr); }   // (the foot that was left behind comes along, toe down)
+      // the legs: they push the hips up and away from where the feet bear on the ground, never pull
+      const on=F.filter(q=>q.on); let reach=9; for(const q of on){ const hx=P.x+r[0]*q.s*b.hw, hz=P.z+r[2]*q.s*b.hw, a=roll(cl(q.pit,-0.2,0.9),k), d2=(hx-q.ax)**2+(hz-q.az)**2; reach=Math.min(reach,Math.sqrt(Math.max(0.05,b.lmax*b.lmax-d2))+a[1]+b.gy(q.x,q.z)-gy); }
+      const give=(0.055*b.wob+(b.go && b.go.kind==='catch' ? 0.015 : 0))*b.y0, want=Math.min(b.y0-give,reach-0.004);
+      if(on.length){ const n=14/b.ts, Fy=cl(mt*(G+n*n*(want+gy-P.y)-2*0.75*n*P.vy),0,2.3*M*G*b.str), rx=b.ref ? b.ref[0] : (F[0].x+F[1].x)/2+f[0]*REST*k, rz=b.ref ? b.ref[1] : (F[0].z+F[1].z)/2+f[2]*REST*k, g=b.go ? b.go.kind==='catch' ? 0.35 : b.go.wait ? 1.7 : 0.8 : 0.8, ux=(xi[0]-rx)*g, uz=(xi[1]-rz)*g, ul=Math.hypot(ux,uz), um=b.go && b.go.kind==='tidy' ? Math.min(1,0.17*b.y0/(ul||1)) : 1, c=hold(b,xi[0]+ux*um,xi[1]+uz*um,0);
+        const a=1-Math.exp(-h*26/b.ts); b.share+=(c.a-b.share)*a; b.qx=b.qx==null ? c.x : b.qx+(c.x-b.qx)*a; b.qz=b.qz==null ? c.z : b.qz+(c.z-b.qz)*a; const at=hold(b,b.qx,b.qz,-0.05); b.qx=at.x; b.qz=at.z;
+        const hh=Math.max(0.3*b.y0,P.y-gy); b.Fy=Fy; b.lx=Fy*(P.x-b.qx)/hh; b.lz=Fy*(P.z-b.qz)/hh; P.fy+=Fy; } else { b.Fy=0; b.lx=b.lz=0; b.qx=b.qz=null; }
+      // the back: the muscles about the hips hold the trunk up; it tips into a fall to throw the hips the other way. What turns the trunk turns the legs the other way, and the ground takes it
+      const m={x:(S[0].x+S[1].x)/2,y:(S[0].y+S[1].y)/2,z:(S[0].z+S[1].z)/2,vx:(S[0].vx+S[1].vx)/2,vy:(S[0].vy+S[1].vy)/2,vz:(S[0].vz+S[1].vz)/2,fx:0,fy:0,fz:0}, td=unit([m.x-P.x,m.y-P.y,m.z-P.z]), tw=spin(P,m), late=b.t-(b.wake||0)>LAG*b.ts ? 1 : 0.35, It=0.118*M*Math.pow(b.tr/0.47,2);
+      { const qx=need ? xi[0]-need.x : 0, qz=need ? xi[1]-need.z : 0, q=Math.hypot(qx,qz)||1, a=Math.min(0.3,q*1.3)*(b.go ? 0.5 : 1), t=muscle(td,unit([qx/q*a+f[0]*0.02,1,qz/q*a+f[2]*0.02]),tw,It,9.5*late/b.ts,0.8,2.6*M*b.str*b.sc); b.tt=t; turn(P,m,t);
+        if(on.length){ const c=[P.x-b.qx,P.y-gy,P.z-b.qz], l2=dot(c,c), R=cross([-t[0],-t[1],-t[2]],c); b.lx+=R[0]/l2; b.lz+=R[2]/l2; } }
+      { const l=Math.hypot(b.lx,b.lz), mx=0.75*b.Fy; b.stat.mu=Math.max(b.stat.mu,b.Fy>1 ? l/b.Fy : 0); if(l>mx && l>0){ b.lx*=mx/l; b.lz*=mx/l; } P.fx+=b.lx; P.fz+=b.lz;
+        // (the hand at the collar: the one force here that is not theirs, nor the ground's)
+        if(need && out>0.3*b.y0){ const e=(out-0.3*b.y0)*mt*10, x=xi[0]-need.x, z=xi[1]-need.z, q=Math.hypot(x,z)||1; b.stat.hand=Math.max(b.stat.hand||0,e/M/G); for(const p of all){ p.fx-=x/q*e*p.m/mt; p.fz-=z/q*e*p.m/mt; } } }   // (a sole holds three quarters of what presses on it, no more)
+      // the head on its neck: it is left behind, and then held level
+      { const hd=unit([H.x-m.x,H.y-m.y,H.z-m.z]), hw=spin(m,H), a=Math.acos(cl(dot(hd,td),-1,1)), t=muscle(hd,unit([td[0]*0.45,0.55+td[1]*0.45,td[2]*0.45]),[hw[0]-tw[0]*0.6,hw[1]-tw[1]*0.6,hw[2]-tw[2]*0.6],0.081*M*b.nk*b.nk,a>0.55 ? 26 : 13*(0.45+0.55*late),0.55,(a>0.55 ? 1.2 : 0.42)*M*b.sc); turn(m,H,t); turn(P,m,[-t[0],-t[1],-t[2]]); }
+      // the arms hang, and are thrown about; then they go out, to the side and against the fall, to hold the balance
+      const bar=unit([S[1].x-S[0].x,S[1].y-S[0].y,S[1].z-S[0].z]), fw=cross(bar,td), fall=need && out>0 ? [xi[0]-need.x,0,xi[1]-need.z] : [vx*0.12,0,vz*0.12], fl=Math.min(1,len(fall)*5), fu=unit(fall); let react=[0,0,0];
+      for(let i=0;i<2;i++){ const s=F[i].s, e=b.wob*(late>0.5 ? 1 : 0), side=dot(fu,bar)*s*fl, fwd=dot(fu,fw)*fl, ou=0.09+e*(0.75-0.55*side), fo=0.02+e*(0.32-0.5*fwd), w=unit([-td[0]+bar[0]*s*ou+fw[0]*fo,-td[1]+bar[1]*s*ou+fw[1]*fo+e*Math.max(0,0.5-0.8*side)*0.9,-td[2]+bar[2]*s*ou+fw[2]*fo]);
+        const a=S[i], el=E[i], ha=W[i], ud=unit([el.x-a.x,el.y-a.y,el.z-a.z]), fd=unit([ha.x-el.x,ha.y-el.y,ha.z-el.z]), uw=spin(a,el), fv=spin(el,ha), Iu=(0.022+0.022)*M*b.ua*b.ua, If=0.014*M*b.fa*b.fa, n=4.5+7.5*e;
+        const tf=muscle(fd,unit([ud[0]*(1-0.25*e)+fw[0]*(0.16+0.5*e),ud[1]*(1-0.25*e)+fw[1]*(0.16+0.5*e)+0.25*e,ud[2]*(1-0.25*e)+fw[2]*(0.16+0.5*e)]),[fv[0]-uw[0]*0.7,fv[1]-uw[1]*0.7,fv[2]-uw[2]*0.7],If,8+6*e,0.5,0.2*M*b.sc), tu=muscle(ud,w,[uw[0]-tw[0]*0.5,uw[1]-tw[1]*0.5,uw[2]-tw[2]*0.5],Iu,n,0.45,0.62*M*b.str*b.sc);
+        { const x=dot(ud,bar)*s, z=dot(ud,fw); if(x<0.02){ const q=cross(ud,[bar[0]*s,bar[1]*s,bar[2]*s]), g=Iu*900*(0.02-x); for(let j=0;j<3;j++) tu[j]+=q[j]*g-uw[j]*Iu*12; } if(z<-0.75){ const q=cross(ud,fw), g=Iu*700*(-0.75-z); for(let j=0;j<3;j++) tu[j]+=q[j]*g; } }   // (an arm does not go into the ribs, nor farther back than a shoulder lets it)
+        { const x=dot(fd,fw)-dot(ud,fw), z=dot(fd,ud); if(x<0 && z<0.995){ const q=cross(fd,unit([ud[0]+fw[0]*0.15,ud[1]+fw[1]*0.15,ud[2]+fw[2]*0.15])), g=If*900; for(let j=0;j<3;j++) tf[j]+=q[j]*g-(fv[j]-uw[j])*If*18; } }   // (nor does an elbow bend the wrong way)
+        turn(el,ha,tf); turn(a,el,[tu[0]-tf[0],tu[1]-tf[1],tu[2]-tf[2]]); for(let j=0;j<3;j++) react[j]-=tu[j]; }
+      turn(P,m,react); for(const s of S){ s.fx+=m.fx/2; s.fy+=m.fy/2; s.fz+=m.fz/2; }
+      // the twist of the shoulders over the hips, and the hips over the feet
+      { const ys=Math.atan2(-bar[2],bar[0]), a=wr(ys-b.yaw), w=spin(S[0],S[1])[1], I=2*0.157*M*b.sh*b.sh, ax=dot(react,up), T=cl(-I*81*a-2*0.6*I*9*(w-b.yv),-0.8*M*b.sc,0.8*M*b.sc), q=(T+ax*0.8)/(2*b.sh); S[1].fx+=bar[2]*q; S[1].fz-=bar[0]*q; S[0].fx-=bar[2]*q; S[0].fz+=bar[0]*q;
+        const Ip=0.012*M*b.sc*b.sc, my=on.length>1 ? on[0].yaw+wr(on[1].yaw-on[0].yaw)/2 : on.length ? on[0].yaw : b.yaw, to=b.face!=null ? my+cl(wr(b.face-my),-0.45,0.45) : my, tq=on.length ? cl(Ip*90*wr(to-b.yaw)-2*Ip*9*b.yv,-0.45*M*b.sc,0.45*M*b.sc) : 0; b.yv+=(-T+tq)*h/Ip; b.yaw+=b.yv*h; b.twist=a; }
+      // they go where the forces take them, and the bones hold
+      for(const p of all){ p.ox=p.x; p.oy=p.y; p.oz=p.z; p.vx+=p.fx/p.m*h; p.vy+=p.fy/p.m*h; p.vz+=p.fz/p.m*h; p.x+=p.vx*h; p.y+=p.vy*h; p.z+=p.vz*h; }
+      const side=Math.hypot(b.tr,b.sh); for(let n=0;n<5;n++){ rod(P,S[0],side); rod(P,S[1],side); rod(S[0],S[1],2*b.sh);
+        { const mx=(S[0].x+S[1].x)/2, my=(S[0].y+S[1].y)/2, mz=(S[0].z+S[1].z)/2, dx=H.x-mx, dy=H.y-my, dz=H.z-mz, d=Math.hypot(dx,dy,dz)||1e-6, wh=1/H.m, ws=0.25/S[0].m+0.25/S[1].m, e=(d-b.nk)/d/(wh+ws); H.x-=dx*e*wh; H.y-=dy*e*wh; H.z-=dz*e*wh; for(const s of S){ const w=0.5/s.m; s.x+=dx*e*w; s.y+=dy*e*w; s.z+=dz*e*w; } }
+        for(let i=0;i<2;i++){ rod(S[i],E[i],b.ua); rod(E[i],W[i],b.fa); }
+        // (a leg is no longer than it is. First the heel comes up, or the toe; then the hips have to go down to it)
+        for(const q of F){ if(!q.on) continue; const hx=P.x+r[0]*q.s*b.hw, hz=P.z+r[2]*q.s*b.hw; if(n===0){ const ahead=(hx-q.x)*Math.sin(q.yaw)+(hz-q.z)*Math.cos(q.yaw); let t=0, d=0; for(;t<1.0;t+=0.04){ const a=roll(t,k); d=Math.hypot(hx-q.x-Math.sin(q.yaw)*a[0],P.y-a[1]-b.gy(q.x,q.z),hz-q.z-Math.cos(q.yaw)*a[0]); if(d<=b.lmax*0.999 || ahead<-0.02) break; } q.lp=(q.lp||0)*Math.exp(-h*22); const w=Math.abs(q.lp)>t ? q.lp : t; q.pit+=(w-q.pit)*(1-Math.exp(-h*60)); }
+          const a=roll(q.pit,k), ax=q.x+Math.sin(q.yaw)*a[0], ay=a[1]+b.gy(q.x,q.z), az=q.z+Math.cos(q.yaw)*a[0], dx=hx-ax, dy=P.y-ay, dz=hz-az, d=Math.hypot(dx,dy,dz); if(n===0) q.over=d-b.lmax;  } }
+      if(b.open && b.t>0 && !b.open(P.x/U,P.z/U) && b.open(P.ox/U,P.oz/U)){ for(const p of all){ p.x-=P.x-P.ox; p.z-=P.z-P.oz; } const dx=0; for(const p of all){ p.vx*=0; p.vz*=0; } }
+      for(const p of all){ p.vx=(p.x-p.ox)/h; p.vy=(p.y-p.oy)/h; p.vz=(p.z-p.oz)/h; } for(let i=0;i<2;i++){ const q=F[i]; if(q.on && q.over>0.012*b.y0 && (!F[1-i].on || (i ? b.share : 1-b.share)<0.5)){ q.on=false; q.trail=true; } } ankles(b);   // (a leg pushes, it cannot pull: when it is too short the foot leaves the ground)
+      b.stat.tilt=Math.max(b.stat.tilt,Math.acos(cl(td[1],-1,1))); b.stat.low=Math.min(b.stat.low,(P.y-gy)/b.y0);
+      settle(b,h,out,xi); }
+
+    // when it has been caught: the feet are put under the hips again, one after the other, and they turn, a step at a time, to where they mean to face
+    function settle(b, h, out, xi){ const F=b.F, k=b.k; b.aw+=((b.wob>0.04 || b.t-(b.wake||0)<0.7 ? 1 : 0)-b.aw)*h*(b.wob>0.04 || b.t-(b.wake||0)<0.7 ? 20 : 4.5);
+      if(b.end && !b.push.length){} else if(b.go || out>0.002 || b.sp>(b.tid && b.ref ? 0.4 : 0.22) || F[0].trail || F[1].trail || b.push.length || b.t-(b.wake||0)<0.45){ if(!b.go || b.go.kind==='catch') b.calm=0; if(out>0.002) b.ref=null; if(!b.go) return; if(b.go.kind==='catch') return; } else b.calm+=h;
+      if(b.go || b.calm<(b.steps ? 0.06 : 0.25)) return;
+      if(!b.ref || !b.tid){ const hx=b.home[0]*U, hz=b.home[1]*U, d=Math.hypot(b.cx-hx,b.cz-hz); b.tid=d<0.15 ? {x:hx,z:hz,y:b.home[2],home:true} : (q=>{ const y=Math.atan2(hx-b.cx,hz-b.cz); return {x:q.x-Math.cos(q.yaw)*q.s*b.hw,z:q.z+Math.sin(q.yaw)*q.s*b.hw,y,home:false}; })(F[Math.hypot(F[0].x-F[1].x,F[0].z-F[1].z)>0.42*b.y0 && b.last!=null ? b.last : b.share>0.5 ? 1 : 0]);   // (after a long step the weight goes on to the foot that caught it, and the other is brought up)
+      b.ref=[b.tid.x+Math.sin(b.tid.y)*REST*k,b.tid.z+Math.cos(b.tid.y)*REST*k]; b.face=b.tid.y; }
+      let bi=-1, bd=0; const T=b.tid, ty=[0,0]; for(let i=0;i<2;i++){ const q=F[i], st=F[1-i], y=st.yaw+cl(wr(T.y-st.yaw),-1.15,1.15), x=T.x+Math.cos(y)*q.s*b.hw, z=T.z-Math.sin(y)*q.s*b.hw, d=Math.hypot(x-q.x,z-q.z)+0.25*Math.abs(wr(y-q.yaw)); ty[i]=y; if(d>bd+(b.last===i ? 0.03 : 0)){ bd=d; bi=i; } }
+      if(bi>=0 && bd>0.012){ const q=F[bi], y=ty[bi]; b.go={i:bi,t:0,T:(0.24+0.1*Math.min(1,bd/0.4))*b.ts,x:q.x,z:q.z,h:0,yaw:q.yaw,p0:q.pit,kind:'tidy',wait:1e-6,tx:T.x+Math.cos(y)*q.s*b.hw,tz:T.z-Math.sin(y)*q.s*b.hw,ty:y}; b.last=bi; return; }
+      const q=Math.hypot(b.P.x-b.ref[0],b.P.z-b.ref[1]); if(b.calm>0.12 && b.sp<0.12 && q<0.05*b.sc && Math.abs(wr(b.yaw-T.y))<0.06 || b.end){ b.end=(b.end||0)+h; if(b.end>=0.3) b.done=true; } }
+
+    function step(b, dt){ b.acc+=Math.min(dt,0.12); while(b.acc>=DT){ b.acc-=DT; tick(b,DT); } return b; }
+
+    // as the figure's joints want it (body units and radians; the figure's x and which way is plus: PPL_VTX)
+    function pose(b, o){ o=o||{}; const {P,S,H,E,W,F,k}=b, s=Math.sin(b.yaw), c=Math.cos(b.yaw), loc=v=>[v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c], gy=b.gy(P.x,P.z);
+      const X=P.x-s*AH*k, Z=P.z-c*AH*k; o.x=X/U; o.z=Z/U; o.hd=b.yaw; o.gy=gy/U; o.dip=(P.y-gy)/k-b.hy; const M=[(S[0].x+S[1].x)/2,(S[0].y+S[1].y)/2,(S[0].z+S[1].z)/2], t=unit(loc([M[0]-P.x,M[1]-P.y,M[2]-P.z]));
+      o.lean=Math.atan2(t[2],t[1]); o.roll=-Math.asin(cl(t[0],-1,1)); o.twist=-b.twist;
+      // (into the trunk's own frame: undo the lean and the tilt, then the twist)
+      const R=(v)=>{ v=loc(v); let [x,y,z]=v; { const a=-o.lean, C=Math.cos(a), Q=Math.sin(a); [y,z]=[C*y-Q*z,Q*y+C*z]; } { const a=-o.roll, C=Math.cos(a), Q=Math.sin(a); [x,y]=[C*x-Q*y,Q*x+C*y]; } { const a=-o.twist, C=Math.cos(a), Q=Math.sin(a); [x,z]=[C*x-Q*z,Q*x+C*z]; } return [x,y,z]; };
+      const hv=unit(R([H.x-M[0],H.y-M[1],H.z-M[2]])); o.nod=Math.atan2(hv[2],hv[1]); o.tip=-Math.asin(cl(hv[0],-1,1)); o.arm=[0,1].map(i=>{ const u=unit(R([E[i].x-S[i].x,E[i].y-S[i].y,E[i].z-S[i].z])), z=Math.asin(cl(Math.hypot(u[0],u[1])>1e-6 ? 0 : 0,-1,1));
+        // the upper arm hangs down (0,-1,0), is swung by a (fore and aft) and then by z (out to the side)
+        const a=-Math.asin(cl(u[2],-1,1)), zz=Math.atan2(u[0],-u[1]); let v=unit(R([W[i].x-E[i].x,W[i].y-E[i].y,W[i].z-E[i].z])); { const C=Math.cos(-zz), Q=Math.sin(-zz); v=[C*v[0]-Q*v[1],Q*v[0]+C*v[1],v[2]]; } { const C=Math.cos(-a), Q=Math.sin(-a); v=[v[0],C*v[1]-Q*v[2],Q*v[1]+C*v[2]]; }
+        return [a,zz,Math.min(-0.05,-Math.atan2(v[2],-v[1])),Math.asin(cl(v[0],-0.9,0.9))]; });
+      o.foot=F.map(q=>{ const dy=wr(q.yaw-b.yaw), v=loc([q.ax-X,0,q.az-Z]), ex=Math.cos(dy)*q.s*b.hw, ez=-Math.sin(dy)*q.s*b.hw; return [(v[0]-ex)/k,(q.ay-gy)/k,(v[2]-ez)/k,q.pit,dy,q.on ? Math.max(q.pit,0) : Math.max(q.pit,0)*0.25]; });
+      o.w=b.aw; if(b.end){ const e=1-ss(0,0.3,b.end), T=b.tid; o.w*=e; o.x=T.x/U+(o.x-T.x/U)*e; o.z=T.z/U+(o.z-T.z/U)*e; o.hd=T.y+wr(o.hd-T.y)*e; o.dip*=e; o.lean*=e; o.roll*=e; o.twist*=e; o.nod*=e; o.tip*=e; for(const f of o.foot){ f[0]*=e; f[1]=1.7+(f[1]-1.7)*e; for(const j of [2,3,4,5]) f[j]*=e; } }
+      return o; }
+    return {make, hit, step, pose, U}; })();
+  // ================= KNOCKED BY A BIRD =================
+  // Who is knocked is handed over to a body with weight (g_body.js) for as long as it takes them to catch themselves, put their feet
+  // together and turn round to see who it was; then they are the crowd's again. Four at once: more than two birds can knock over.
+  // The picture has it as numbers, eight fours for each of the four (uBod): 0 where they are, which way, how the ground rises; 1 the
+  // trunk's lean, tilt and twist, and how far the hips are down; 2 the head's nod and tilt, how much of the arms and of the legs is
+  // the body's; 3 and 4 the arms (fore and aft, out to the side, the elbow, the forearm to the side); 5 and 6 the feet (across, up,
+  // ahead, pitch); 7 how far each foot is turned from the hips, and the bend of its toes.
+  const KN_N=4, KNOCK={S:[null,null,null,null], P:new Float32Array(KN_N*32), rec:null}, _kn={}, _kq={};
+  // where a walker's feet are now, on the figure: the same sums as PPL_GAIT
+  function gaitFeet(q, c, g){ const s=q.sc, C=g.C/s, b=g.b, run=g.run, old=g.old, kid=s<0.75, lg=fr32(Math.fround(q.ph),1699.3)-0.5, Th=kid ? 8.5 : 9.1+1.05*lg, Sh=kid ? 8.8 : 9.6+1.35*lg, mx=(a,b,t)=>a+(b-a)*t;
+    const TO=mx(0.86,1.1,run), HS=mx(-0.32,-0.08,run), z0=C*b*0.5-2, rl=(z,t,o)=>[z+o+1.7*Math.sin(t)-Math.cos(t)*o, 1.7*Math.cos(t)+Math.sin(t)*o];
+    const foot=f=>{ if(f<b){ const u=f/b, t=TO*Math.pow(sm(0.56,1.08,u)*1.0681,1.25)+HS*(1-sm(0,0.17,u)), a=rl(z0-C*f,t,t>0 ? 2.1 : -1.35); return [a[0],a[1],t,0]; }
+      const u=(f-b)/(1-b), m=-C*(1-b)*0.75, u2=u*u, u3=u2*u, A=rl(z0-C*b,TO,2.1), B=rl(z0,HS,-1.35); return [(2*u3-3*u2+1)*A[0]+(2*u3-3*u2+u)*m+(3*u2-2*u3)*B[0], mx(A[1],B[1],sm(0,1,u))+mx(0.75,3,run)*Math.sin(Math.PI*Math.pow(u,0.7)), mx(TO,HS,sm(-0.05,0.8,u)), 1]; };
+    const z1=C*b*0.5-1.62, low=2.06+Math.sqrt(Math.max(40,(Th+Sh)*(Th+Sh)-2.8-z1*z1)), hy=g.hy, qh=Math.min(low+0.35*clamp(hy-0.3-low,0,1.5)-0.25*clamp((z1-5.5)*0.4,0,1),hy-0.15), H=mx(qh+0.97*Math.max(0,hy-0.2-qh)*(0.5-0.5*Math.cos(12.5664*(c-0.055))), low+0.55-1.15*(0.5+0.5*Math.cos(12.5664*(c-b*0.5))), run)-0.3*old, w=x=>x-Math.floor(x);
+    return {feet:[foot(w(c)),foot(w(c+0.5))], dip:H-hy}; }
+  // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
+  function knock(q, jx, jy, jz, h, off){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
+    if(q.act && q.act.body){ BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
+    const s=K.S.findIndex(x=>!x); if(s<0 || q.wk && !walkHold(q)) return false;
+    pplPos(q,_kn); const x=_kn.x, z=_kn.z, y=_kn.y; let hd=_kn.hd; const o=q.act, g=gaitOf(q,paceOf(q)), A=q.gA.getAttribute('aOff'), tw=A ? Math.floor(A.array[q.gi*4+3]/131072) : 0; if(tw>0.5 && !(o && now<o.t1)) hd+=(tw-32)/31*0.7;
+    // (a walker is struck in the middle of a step: the body starts with the feet where they are and the pace they have. Their walk waits at the next moment when the feet pass each other, to be taken up again from there)
+    let dl=actHeld(o), v=0, feet=null, dip=0; const walking=q.L>0.5 && q.pose===1 && !(o && o.id && now<actHome(o)-0.3);
+    if(walking){ v=paceOf(q); const f=Math.fround(q.ph), c=((now-dl)*v+f*q.L*2)/g.C+fr32(f,171.31), p=0.5*g.b-2*q.sc/g.C, e=gaitFeet(q,c,g); feet=e.feet; dip=e.dip; dl-=((Math.ceil((c-p)*2)/2+p)-c)*g.C/Math.max(v,1); }
+    const a={id:16, t0:now, t1:now+99, dl, st:0, tr:0, ax:x, az:z, sp:0, free:now+99}; q.act=a; pplPos(q,_kn); const sand=Math.abs(q.y-Math.max(-12,sandY(q.x,q.z)))<8, y0=sand ? Math.max(-12,sandY(x,z)) : 0, seen=new Map(), fy=y+4, k0=kindFor(x,z,fy), g0=groundFor(x,z,fy), clear=!roomFor(x,z,3);
+    // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
+    const open=(u,w)=>{ const k=Math.round(u)*4096+Math.round(w); let t=seen.get(k); if(t===undefined){ const X=x+Math.round(u), Z=z+Math.round(w); t=(clear || roomFor(X,Z,3)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };
+    const b=BODY.make({sc:q.sc, hy:g.hy, fat:g.fat, old:g.old, hd, v, feet, dip, home:[_kn.x-x,_kn.z-z,_kn.hd], open, floor:sand ? (u,w)=>Math.max(-12,sandY(x+u,z+w))-y0 : null});
+    a.sp=-(10+s); a.body=b; a.slot=s; a.x0=x; a.z0=z; a.y0=y-q.y; K.S[s]=q; BODY.hit(b,jx,jy,jz,h,off); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
+  function knockShow(q){ const a=q.act, b=a.body, o=BODY.pose(b,_kq), P=KNOCK.P, i=a.slot*32, f=o.foot; a.px=a.x0+o.x; a.pz=a.z0+o.z; a.phd=o.hd; a.py=a.y0+o.gy;
+    P.set([a.px,a.pz,o.hd,a.py, o.lean,o.roll,o.twist,o.dip, o.nod,o.tip,o.w,b.end ? 1-sm(0,0.3,b.end) : sm(0,0.09,b.t), ...o.arm[0], ...o.arm[1], f[0][0],f[0][1],f[0][2],f[0][3], f[1][0],f[1][1],f[1][2],f[1][3], f[0][4],f[1][4],f[0][5],f[1][5]], i); }
+  // caught: from here on the crowd's own ways do for them. Some steps from home they stay a moment, and go back; what they meant to do about it, they do now
+  function knockEnd(q){ const a=q.act, b=a.body, now=W.t, dl=a.dl+actHold(now-a.t0,1e9,0), n=a.next; KNOCK.S[a.slot]=null; pplPos(q,_kn); const x=_kn.x, z=_kn.z; q.act={id:16, t0:now-1, t1:now, dl:dl-actHold(1,1,0), st:0, tr:0, ax:0, az:0, sp:0, free:now+0.5}; pplPos(q,_kn); const l=Math.hypot(x-_kn.x,z-_kn.z);
+    if(b.tid && !b.tid.home && l>0.6){ const e=q.act; e.t1=now+0.7; e.ax=x; e.az=z; e.sp=1e4; e.tr=actBack(l); e.dl=dl-actHold(1,1.7+e.tr,0); e.free=e.t1+e.tr+0.6; } mindPut(q); if(n && mindFits(q,n[0])) mindAct(q,...n); }
+  function knockTick(dt){ const K=KNOCK; if(K.rec!==PPL.rec){ K.rec=PPL.rec; K.S.fill(null); } if(!(dt>0)) return; for(const q of K.S){ if(!q) continue; if(!q.act || !q.act.body || q.away){ K.S[K.S.indexOf(q)]=null; continue; } const b=q.act.body; BODY.step(b,dt); knockShow(q); if(b.done || b.t>12) knockEnd(q); } }
+  // a bird runs into somebody: how hard, by its weight and its pace. (Three kilograms and a bit: the birds of this story are big ones. A real gull is one.)
+  function knockBird(B, q, sn, cs, v, how, nx, nz){ pplPos(q,_kn); const r=B.r, sc=q.sc||1, M=74*Math.pow(sc,2.4), J=clamp((B.gull ? 3.4 : 3.0)*1.5*Math.abs(v)*0.044, 13*sc*sc, 0.66*M*Math.sqrt(sc)), h=r.y-HOVER_H-_kn.y+(how==='foot' ? 6 : 3), c=Math.cos(_kn.hd), s=Math.sin(_kn.hd);
+    let x=sn*0.75-nx*0.5, z=cs*0.75-nz*0.5; const l=Math.hypot(x,z)||1, off=clamp(((r.x-_kn.x)*c-(r.z-_kn.z)*s)*0.6,-4*sc,4*sc); x/=l; z/=l; return how==='top' ? knock(q,x*J*0.45,-J*1.1,z*J*0.45,Math.max(h,36*sc),off*0.4) : knock(q,x*J,how==='foot' ? 0 : -J*0.08,z*J,Math.max(h,5*sc),off); }
 
   // ---------- THE PEOPLE: the summer of 1927 on the boards, the beach, the piers and the sidewalks ----------
   // Every one is an instance drawn and moved on the graphics card: where it walks (back and forth along a line), how it
@@ -132230,7 +132422,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBird; uniform vec3 uTr[3];
+  const PPL_WHERE=`uniform vec4 uBod[32]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw, acwLg, acwEz, acwVv, acwTd, acwTx, acwRs, acwSee, acwH0, acwWy, acwJz, acwRz; vec2 acwP0;
     // WEIGHT (24 December 2026: "when they bump into each other they kinda slide", the steward). A body goes nowhere without its feet:
     // acwGo 2: so many whole steps, fitted to the way there is to go, from the feet together to the feet together (acwLg: the way;
@@ -132258,7 +132450,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     void acwFace(inout float hd, float to, float f, float x){ if(x<=0.0) return; x=min(x,1.0); float D=(mod(to-hd+3.14159,6.28318)-3.14159)*f; hd+=D*x*x*(3.0-2.0*x); if(x<1.0){ acwTd=D; acwTx=x; } }
     vec2 pplWhere(out float hd){
       float pose=aMove.w, L=aMove.x, ph=aMove.z; hd=aPose.z; vec2 dir=vec2(sin(hd),cos(hd)), pos=aPose.xy;
-      acwId=aAct.x; acwTa=uT-aAct.y; acwSt=0.0; acwTr=0.0; if(acwId>0.5 && acwId<16.5){ float q=floor(fract(acwId)/0.45*4096.0+0.5); acwId=floor(acwId+0.0001); acwTr=floor(q/64.0)*0.1; acwSt=mod(q,64.0)*0.025; } acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0; acwLg=0.0; acwEz=1.0; acwVv=aAim.z; acwTd=0.0; acwTx=0.0; acwRs=aAct.z+acwTr; acwSee=0.0; acwWy=0.0; acwJz=1.0; acwRz=0.0;
+      acwId=aAct.x; acwTa=uT-aAct.y; acwSt=0.0; acwTr=0.0; if(acwId>0.5 && acwId<16.5){ float q=floor(fract(acwId)/0.45*4096.0+0.5); acwId=floor(acwId+0.0001); acwTr=floor(q/64.0)*0.1; acwSt=mod(q,64.0)*0.025; } acwMv=0.0; acwGo=0.0; acwDy=0.0; acwFw=1.0; acwLg=0.0; acwEz=1.0; acwVv=aAim.z; acwTd=0.0; acwTx=0.0; acwRs=aAct.z+acwTr; acwSee=0.0; acwWy=0.0; acwJz=1.0; acwRz=0.0; acwBd=-1;
       if(acwId<-0.5){ acwTW=0.0; acwOn=0.0; return pos; }                                                 // (one of the story's own people, who is put where they stand each frame: e4_cast.js)
       acwTW=uT-aAct.w-(acwId>0.5 ? acwHeld(acwTa,aAct.z-aAct.y+acwTr) : 0.0);
       acwOn=acwId>0.5 ? smoothstep(0.0,0.2,acwTa)*(1.0-smoothstep(aAct.z,aAct.z+0.6,uT)) : 0.0;
@@ -132271,6 +132463,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(acwId>16.5){ vec2 dv=aAim.xy-pos, p0=pos; float dl=length(dv), f=fract(acwId);
         if(aAim.z>0.0){ acwMv=min(dl, aAim.z*max(0.0,acwTa-(acwId>18.999 ? 0.3 : 0.0))); acwGo=1.0; acwLg=dl; if(dl>0.01) pos+=dv/dl*acwMv; acwDy=f>0.985 ? acwSand(pos)-acwSand(p0) : (f*256.0-64.0)*acwMv/max(dl,0.01); }
         if(dl>0.05) acwFace(hd,atan(dv.x,dv.y),1.0,acwTa/(aAim.z>0.0 && acwId>18.999 ? 0.4 : 0.5)); }
+      // (one who has been knocked: a body with weight has them, g_body.js, and says where they are)
+      else if(acwId>15.5 && acwId<16.5 && aAim.z<-9.5){ acwBd=int(-aAim.z-9.5)*8; vec4 q=uBod[acwBd]; hd=q.z; acwDy=q.w; return q.xy; }
       // (what they do about a bird, or to give way: from 1 to 16. Those who go somewhere for it walk there, stand turned to the bird, and
       //  walk home after; who starts back (2, 11) or is knocked (16) goes backwards, the face to whatever it was)
       else if(acwId>0.5){ vec2 dv=aAim.xy-pos, p0=pos, tb=(aAim.z<-0.5 ? aAim.xy : uBird.xz)-pos; float dl=length(dv), te=uT-aAct.z, h0=hd, own15=step(14.5,acwId)*step(acwId,15.5);
@@ -132369,6 +132563,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (a hand laid on the lap, z ahead of the hips: the arm that takes the wrist to just over the thigh there, or over the skirt
     //  that lies on it, and how far the wrist bends back for the palm to lie along it)
     vec3 pplOnLap(float z, float a, float k, float ln, float hy, float over){ vec2 r=acwReach(z,pplLeg(z,a,k)-acwHY+hy+0.45+over,ln,hy); return vec3(r,clamp((z<acwTh*max(-sin(a),0.3)-1.6 ? a : -1.5)-(r.x+ln+r.y),-1.15,0.4)); }
+    // (where the middle of a leg is, s below its hip: x how far to the side it hangs, l and k its hip and its knee, f where its foot is, y how far that is turned)
+    vec2 acwPost(float x, float l, float k, vec2 f, float y, float s){ float c=max(cos(l),0.3), t=s/c, z=t<acwTh ? -sin(l)*t : -sin(l)*acwTh-tan(clamp(l+k,-1.1,1.1))*(s-acwTh*c); return mix(vec2(x,z),f+acwR(vec2(x,z-f.y),-y),clamp(s/(acwHY-1.7),0.0,1.0)); }
     vec3 pplLap(float fa, float s, vec4 G, float fl, float seat, float sd){ vec2 er=vec2(sin(fa),cos(fa)); float u=clamp(s/8.0,0.0,1.3), e2=er.y*er.y, sm=0.5*(max(-sin(G.x),0.3)+max(-sin(G.y),0.3));
       // (how far the hem reaches: before her along the thighs, square enough at the corners to cover both; at the sides; and behind)
       float sA=mix(0.66,0.24,seat), sB=er.y>0.0 ? mix(0.76,0.87,seat)*mix(0.5,1.0,sm) : mix(0.5,0.08,seat), ad=mix(sA,sB,e2), pw=er.y>0.0 ? 2.0+min(u,1.0)*mix(0.7,1.15,seat) : 2.0;
@@ -132492,7 +132688,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  had squeezed gave a slope of its own, and the breast broke into teeth: the steward's marks, 2026-12-24)
   const PPL_TURN=`vec3 pplTurn(vec3 N, float h){ vec3 R=normalize(vRN), B=pplBump(R,vLn.xyz,h,1.0), d=acwTan(vLn.x), t0=normalize(d-R*dot(d,R)), t=normalize(vTg-N*dot(vTg,N)); return normalize(N*dot(B,R)+t*dot(B,t0)+cross(N,t)*dot(B,cross(R,t0))); }\n`;
   const PPL_VTX=(ink)=>pplCarry(`{
-    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); { float q=floor(aOff.w/131072.0); if(q>0.5) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
+    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); { float q=floor(aOff.w/131072.0); if(q>0.5 && acwBd<0) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
     if(aMove.x>0.5 && acwGo<0.5 && (acwJz<0.999 || abs(acwRz)>0.001)) hd=acwTurn(hd,atan(sin(hd)+0.0001,cos(hd)*acwJz+acwRz),1.0-acwOn);   // (one who walks past the little tram turns their steps the way they are going: out of its lane as it comes, back in behind it)
     // (one who goes over to the side as they walk is turned that way: pplOffPut)
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=floor(aPS.x+0.002), wA=clamp((aPS.x-part)*2.5,0.0,1.0); acwBody(aSk.w,fract(ph*1699.3)-0.5);   // (wA: how far a point of the trunk goes with the arm on its side; an arm goes wholly: fbTop, e3_body.js)
@@ -132505,7 +132701,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (nobody stops dead with a foot in the air: they finish the step, the foot in the air is set down beside the other, and they set
     //  off again from there. ez: how much of the step is left)
     float ez=1.0; if(acwId>0.5 && acwId<16.5) ez=acwTa>=0.0 && uT<acwRs ? 1.0-smoothstep(acwSt-0.1,acwSt+0.15,acwTa) : smoothstep(0.0,0.2,uT-acwRs);
-    float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*step(0.004,ez);
+    float d=acwTW*aMove.y+ph*L*2.0, wph=0.0, walk=step(0.5,pose)*step(pose,1.5)*step(0.004,ez)*(acwBd<0 ? 1.0 : 0.0);
     // (the story's own people, e4_cast.js: their walk comes as the way gone so far and the pace; aAct and aAim hold the arms the story
     //  moves, how far into talk they are with the mouth in its fraction, and a nod)
     bool own=acwId<-0.5; if(own){ d=L-1.0; ez=smoothstep(1.0,9.0,aMove.y); if(ez<0.005) walk=0.0; }
@@ -132704,7 +132900,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // what one does about the bird (g_mind): 1 shoo, 2 step back, 3 come closer, 4 toss a crumb, 5 hold the food close, 6 call a
     // friend over, 7 walk off, 8 film it (or point), 9 chase it, 10 clap and laugh, 11 jump, 12 wag a finger, 13 a hand to the
     // heart, 14 shrug
-    if(acwOn>0.001 && acwId<16.5){ float ta=acwTa, tq=max(ta,0.0), sitn=max(sit,step(6.5,pose)), bY0=bodyY;
+    if(acwOn>0.001 && acwId<15.5){ float ta=acwTa, tq=max(ta,0.0), sitn=max(sit,step(6.5,pose)), bY0=bodyY;
       // (a movement starts by gathering itself, goes a little past its mark and comes back to it)
       float kick=exp(-4.0*tq)*sin(tq*13.0), ant=smoothstep(0.0,0.06,ta)*(1.0-smoothstep(0.06,0.24,ta))*(1.0-sitn), o=acwOn*(1.0+0.28*kick), ob=acwOn*(1.0-sitn*0.6);
       float beat=ta*(.82+.38*h3); layL*=1.0-min(o,1.0); layR*=1.0-min(o,1.0);
@@ -132725,7 +132921,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(acwId<12.5){ lean+=0.11*ob+0.025*sin(beat*14.0)*ob; twist+=0.12*ob; }                        // scolding: the finger's shoulder forward
       else if(acwId<13.5){ lean-=0.05*ob; rise+=0.2*ob; }                                                  // a hand to the heart: the chest lifts
       else if(acwId<14.5){ shrug+=0.75*ob; hroll+=0.14*(h1>0.5 ? 1.0 : -1.0)*ob; }                         // a shrug is in the shoulders
-      else if(acwId>15.5){ float k=exp(-3.1*tq), w=sin(tq*9.0); lean-=(0.34*k*(1.0-0.4*w))*ob*(acwLg>0.5 && acwFw>0.0 ? -0.8 : 1.0); twist+=0.5*w*k*ob; roll+=0.1*w*k*ob; hroll+=0.3*sin(tq*9.0-0.9)*k*ob; shrug+=0.4*k*ob; }   // knocked: back on the heels, and a wobble
       // (15: going somewhere of their own accord, off the beach at dusk or out of the rain: a walk and nothing else. g_town.js)
       if(acwId<14.5){ headP+=o*(h2-.45)*.31; headY+=o*(h1-.5)*.38; }
       if(acwId<1.5){ float w=sin(beat*13.0); armZL=mix(armZL,-2.2-0.35*w,o); armZR=mix(armZR,2.2+0.35*sin(beat*13.0+1.3),o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); }
@@ -132744,8 +132939,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(acwId<12.5){ armR=mix(armR,-1.55,o); elR=mix(elR,-0.95,o); elZR=mix(elZR,0.4*sin(beat*14.0),o); armZL=mix(armZL,-0.55,o); elL=mix(elL,-1.7,o); armL=mix(armL,0.2,o); }
       else if(acwId<13.5){ armR=mix(armR,-0.43,o); elR=mix(elR,-2.36,o); armZR=mix(armZR,0.05,o); elZR=mix(elZR,-.66,o); }
       else if(acwId<14.5){ armZL=mix(armZL,-0.4,o); armZR=mix(armZR,0.4,o); elL=mix(elL,-1.45,o); elR=mix(elR,-1.45,o); armL=mix(armL,-0.2,o); armR=mix(armR,-0.2,o); }
-      else if(acwId>15.5){ float k=1.0-smoothstep(0.35,1.25,ta), w=sin(ta*15.0);                          // (the arms go round like a mill's to keep the balance)
-        armZL=mix(armZL,-1.5*k-0.3-0.35*w*k,o); armZR=mix(armZR,1.5*k+0.3-0.35*w*k,o); armL=mix(armL,-0.6*w*k,o); armR=mix(armR,0.6*w*k,o); elL=mix(elL,-0.5,o); elR=mix(elR,-0.5,o); bodyY-=2.3*k*o*(1.0-sitn); }
       // (the feet stay on the ground whatever the hips do: when the body comes down, it is the knees that give)
       float dn=min(bodyY-bY0,0.0); if(dn<-0.02 && sitn<0.5 && lie<0.5){ vec2 g=acwLeg(0.02,1.7-acwHY-max(dn,-6.0)); legL+=g.x; legR+=g.x; knL+=g.y; knR+=g.y; ftL-=g.x+g.y; ftR-=g.x+g.y; } }
     if(prone>0.5){ headY=h2<0.5 ? 1.35 : -1.35; headP=0.0; } else if(lie>0.5) headP=0.16;
@@ -132805,6 +132998,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(aAim.x>5.0){ armR=-1.376; armZR=0.1; elR=-2.49; elZR=-0.02; gpR=0.8; layR=0.0; wrR=fxR=roR=0.0; }    // (a telephone at the ear: solved for once by a program)
       else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
+    // (knocked: what the forces did to them, in place of what they were doing. g_knock.js says which number is which)
+    vec4 bFt=vec4(0.0,1.7,0.0,0.0), bE=vec4(0.0); float bL=0.0; if(acwBd>=0){ vec4 a=uBod[acwBd+1], h=uBod[acwBd+2], l=uBod[acwBd+3], r=uBod[acwBd+4], fl=uBod[acwBd+5], fr=uBod[acwBd+6]; bE=uBod[acwBd+7]; bL=h.w; float w=h.z;
+      lean+=a.x; roll+=a.y; twist+=a.z; hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
+      armL=mix(armL,l.x,w); armZL=mix(armZL,l.y,w); elL=mix(elL,l.z,w); elZL=mix(elZL,l.w,w); armR=mix(armR,r.x,w); armZR=mix(armZR,r.y,w); elR=mix(elR,r.z,w); elZR=mix(elZR,r.w,w); layL*=1.0-w; layR*=1.0-w; gpL=mix(gpL,fem>0.5 && h1<0.34 ? gpL : -0.15,w); gpR=mix(gpR,-0.15,w); wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w;
+      vec2 u=acwLeg(fl.z,fl.y-acwHY-bodyY), v=acwLeg(fr.z,fr.y-acwHY-bodyY); legL=mix(legL,u.x,bL); knL=mix(knL,u.y,bL); legR=mix(legR,v.x,bL); knR=mix(knR,v.y,bL); ftL=mix(ftL,fl.w-u.x-u.y,bL); ftR=mix(ftR,fr.w-v.x-v.y,bL); toL=mix(toL,bE.z,bL); toR=mix(toR,bE.w,bL);
+      bFt=pLf ? fl : fr; }
     vec3 p=bp, n=hn, tg=acwTan(bp.x); vRN=hn; float bend=0.0, sgx=bp.x<0.0 ? -1.0 : 1.0;
     // (the muscles, near to: PPL_FLESH. Bare skin takes all of it; cloth lies over the small forms, and only follows half of what the joints change)
     float flS=aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.7 : 1.0), flJ=0.0; vMw=vec4(0.0);
@@ -132943,7 +133142,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       //  thighs and the light finds the two of them under it)
       { float strong=smoothstep(0.45,1.0,air)*smoothstep(0.1,0.6,hang), tgt=mix(1.0/length(vec2(er.x/4.5,er.y/(er.y<0.0 ? 4.6 : 3.4))), 2.3+2.3*abs(er.x), strong), cl=wnd*smoothstep(0.0,0.45,air)*(1.0-lap);
         p.xz*=mix(1.0, min(1.0,tgt/max(r0,0.01)), cl); n.x+=0.75*cl*strong*abs(er.y)*clamp((abs(p.x)-2.0)/1.9,-1.0,1.0)*sign(p.x); }
-      p.z+=push; p.x+=walk*0.45*hang*sin(wph-1.0*hang);
+      p.z+=push*(1.0-bL); p.x+=walk*0.45*hang*sin(wph-1.0*hang);
+      // (knocked, the legs go anywhere: the cloth lies round the two of them wherever they are, as a rope pulled round two posts would)
+      if(bL>0.0){ float s=max(0.0,acwHY-bp.y); vec2 A=acwPost(-1.95,legL,knL,uBod[acwBd+5].xz,bE.x,s), B=acwPost(1.95,legR,knR,uBod[acwBd+6].xz,bE.y,s); float R=mix(2.7,2.5,clamp(s/8.0,0.0,1.0))*bw, nd=max(dot(A,er),dot(B,er))+R-dot(p.xz,er); p.xz+=er*max(nd,0.0)*bL*smoothstep(0.5,3.0,s)*fr; bend=mix(bend,min(bend,0.45),bL*clamp(nd,0.0,1.0)); }
       // (the wind: laid on the legs to windward, filled out to leeward, all of it carried a little downwind, and the
       //  free edge on the lee side flutters and lifts)
       { float h2w=hang*hang, rip=sin(fa*9.0-uT*(9.0+4.0*h1)+ph*31.0+bp.y*0.8);
@@ -132975,6 +133176,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if((pLg || pTh) && part>0.5 && !own){ float w=clamp((acwHY-p.y)/(acwHY-1.7),0.0,1.0); if(abs(ftw)>0.01){ p.xz=mix(p.xz,acwR(p.xz,-ftw),w); n.xz=acwR(n.xz,-ftw*w); }
       if(walk>0.5 && L>0.5 && acwGo<0.5 && abs(ahead)>0.05){ float hf; vec2 q=acwBeat(d+ahead*aSk.w,L,hf); float dh=mod(hf-acwH0+3.14159,6.28318)-3.14159; if(abs(dh)>0.004){ vec2 a=acwR(q-acwP0,acwH0)/aSk.w, v=p.xz-vec2(0.0,ahead); p.xz=mix(p.xz,a+acwR(v,-dh),w); n.xz=acwR(n.xz,-dh*w); } }
       if(acwGo>1.5) p.xz+=w*ahead*(acwR(vec2(sin(acwWy),cos(acwWy)*acwJz),hd)-vec2(0.0,1.0)); }   // (a few steps aside, still turning: the feet step along the way they go (acwWy), wherever the body faces by then)
+    if(acwBd>=0){ float w=clamp((acwHY-p.y)/(acwHY-1.7),0.0,1.0)*bL;                                        // (a foot where the body set it down, turned as it was set)
+      if((pLg || pTh) && part>0.5){ float y=-(pLf ? bE.x : bE.y); vec2 v=p.xz-vec2(0.0,bFt.z); p.xz=mix(p.xz,bFt.xz+acwR(v,y),w); n.xz=acwR(n.xz,y*w); } }
     // (standing, the hips are carried ahead of the ankles, the whole leg leaning a little with them: the study's stance, anatomy/)
     p.z+=(0.7+0.3*(h3-0.5))*stnd*(1.0-lie)*step(pose,3.5)*(1.0-sit)*(1.0-st*step(0.5,kd))*clamp((p.y-1.7)/(acwHY-1.7),0.0,1.0);
     p.y+=bodyY; vGd=vec3(lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0), bend, own ? 0.0 : acwSee);
@@ -133040,7 +133243,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
@@ -133166,16 +133369,16 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // (the length of a pair of their steps, C, and the share of it a foot is down, b, by all that the picture goes by: the pace, the years, the
   //  legs, the weight, a limp. Until 2026-12-24 the legs and the weight were missing here, and people stopped with their feet apart)
   const fr32=(f,k)=>{ const x=Math.fround(f*Math.fround(k)); return x-Math.floor(x); };
-  function gaitOf(q, v){ const s=q.sc, f=Math.fround(q.ph), A=q.gA && q.gA.getAttribute('aOff'), old=A ? Math.floor((A.array[q.gi*4+3]%131072)/1024)%4/3 : 0, run=sm(40,62,v), b=(0.62+0.03*old)*(1-run)+0.38*run; let C=s*32*Math.pow(Math.max(v,4)/(31*Math.sqrt(s)),0.6)*(1-0.16*old);
-    if(s>=0.75){ const sz=A ? (A.array[q.gi*4+2]%128)*0.01 : 0, h2=fr32(f,171.31), fat=sz>0 ? clamp(-0.5+1.75*(sz-0.83)+50*Math.pow(Math.max(sz-0.83,0),4)+0.2*(fr32(h2,9.13)-0.5)+0.12*old,-0.5,1.2) : 0.9*h2*h2-0.3;
-      C*=(20.4+2.4*(fr32(f,1699.3)-0.5))/20.4*(1-0.08*Math.max(fat,0))*(old>0.6 && fr32(h2,17.3)>=0.8 ? 0.88 : 1); }
-    return {C, b}; }
+  function gaitOf(q, v){ const s=q.sc, f=Math.fround(q.ph), A=q.gA && q.gA.getAttribute('aOff'), old=A ? Math.floor((A.array[q.gi*4+3]%131072)/1024)%4/3 : 0, run=sm(40,62,v), b=(0.62+0.03*old)*(1-run)+0.38*run; let C=s*32*Math.pow(Math.max(v,4)/(31*Math.sqrt(s)),0.6)*(1-0.16*old), hy=19, fat=0;
+    if(s>=0.75){ const sz=A ? (A.array[q.gi*4+2]%128)*0.01 : 0, h2=fr32(f,171.31); fat=sz>0 ? clamp(-0.5+1.75*(sz-0.83)+50*Math.pow(Math.max(sz-0.83,0),4)+0.2*(fr32(h2,9.13)-0.5)+0.12*old,-0.5,1.2) : 0.9*h2*h2-0.3; hy=20.4+2.4*(fr32(f,1699.3)-0.5);
+      C*=hy/20.4*(1-0.08*Math.max(fat,0))*(old>0.6 && fr32(h2,17.3)>=0.8 ? 0.88 : 1); }
+    return {C, b, run, old, fat, hy}; }
   function actBegin(q){ const o=q.act, now=W.t, dl=actHeld(o); let st=0;
     if(q.L>0.5 && q.pose===1){ const e=o ? o.t1+(o.tr||0) : 0; if(o && o.id && now>=o.t0 && now<e+0.05) st=Math.max(0, o.t0+(o.st||0)-now);
       else { const v=paceOf(q), s=q.sc, f=Math.fround(q.ph), {C,b}=gaitOf(q,v), p=0.5*b-2*s/C;
         const c0=((now-dl)*v+f*q.L*2)/C+fr32(f,171.31), m=0.175*v+0.6, k=Math.ceil((c0+m/C-p)*2)/2+p; st=(k-c0)*C/Math.max(v,1)+0.175; } }
     return {dl, st:Math.round(clamp(st,0,1.55)*40)/40}; }
-  function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act;
+  function pplPos(r, out){ let x=r.x, z=r.z, hd=r.hd; const a=r.act; if(a && a.body){ out.x=a.px; out.z=a.pz; out.hd=a.phd; out.y=r.y+a.py; return out; }   // (knocked: g_knock.js)
     const tw=a ? W.t-actHeld(a) : W.t;
     if(r.L>0.5){ const q=pplBeat(tw*r.sp+r.ph*r.L*2, r.L, r.hd); x=r.x+q[0]; z=r.z+q[1]; hd=q[2]; }
     { const o0=r.off[0]+(r.dv?r.dv[0]:0), o1=r.off[1]+(r.dv?r.dv[1]:0)+(r.sd||0); if(o0||o1){ const sx=Math.sin(hd), cz=Math.cos(hd); x+=sx*o0+cz*o1; z+=cz*o0-sx*o1; } }   // (dv: how far company has drawn off or come closer just now: g_scene; sd: how far they have stepped aside for somebody: g_aside)
@@ -139810,7 +140013,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       A.array[i*4]=actCode(a); A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
       A.needsUpdate=true; M.needsUpdate=true; } }
   const _ma={};
-  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA || q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
+  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA) return false; if(q.act && q.act.body){ q.act.next=[name,bx,bz]; return true; }   // (still catching themselves: they do it as soon as they stand)
+    if(name==='reel'){ pplPos(q,_ma); const x=_ma.x-bx, z=_ma.z-bz, l=Math.hypot(x,z)||1, J=30*Math.pow(q.sc||1,2.4); return knock(q,x/l*J,0,z/l*J,24*(q.sc||1),1.5); }
+    if(q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
     // (the walk is held while they act: what earlier gestures held back is carried in dl, so the walk picks up where it stopped)
     const o=q.act, now=W.t, {dl,st}=actBegin(q), end=now+(A.mv ? st : st*0.5)+A.d;
     q.act={id:A.id, t0:now, t1:end, dl, st, tr:0, ax:0, az:0, sp:0, free:end+0.7};
@@ -147407,13 +147612,13 @@ C|Does it say where to eat?
     for(const q of SLAP.near){ if(q.bonkT && W.t-q.bonkT<5) continue; pplPos(q,_slq); const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz), sc=q.sc||1, h=r.y-HOVER_H-_slq.y+(q.pose===2||q.pose===7?10:0), tall=41*sc;
       if(d>9.2*sc+1.5 || h>tall+3 || h<-6) continue; const sn=Math.sin(r.head), cs=Math.cos(r.head); if(-(dx*sn+dz*cs)<0.2*d && h<tall-7) continue;   // (only if he was heading into them)
       q.bonkT=W.t; bumpDo(B, q, d>0.1 ? dx/d : -sn, d>0.1 ? dz/d : -cs, air && h>tall-9 ? 'top' : air ? 'air' : 'foot'); break; } }
-  function bumpDo(B, q, nx, nz, how){ const r=B.r, fast=B.v>200;
+  function bumpDo(B, q, nx, nz, how){ const r=B.r, fast=B.v>200, was=[Math.sin(r.head),Math.cos(r.head),B.v], hurt=q.pose===2 || q.pose===7 ? false : knockBird(B, q, was[0], was[1], was[2], how, nx, nz);   // (first the person, while the bird is still where it struck and as fast)
     if(how==='foot'){ SLAP.walkT=W.t+3.5; SLAP.coolT=W.t+0.8; B.v=0; const x=r.x+nx*9, z=r.z+nz*9; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } B.fall=Math.max(B.fall||0,7); B.fv=0; r.head=wrapA(r.head+(Math.random()<0.5?-1:1)*0.7); sfxBoing(0.4); burst(r.x,r.y+8,r.z,B.gull?0xf6f2ea:0x2c3a6b,4,24,0.4,3); }
     else { SLAP.coolT=W.t+1.6; const away=Math.atan2(nx,nz), hd=how==='top' ? wrapA(r.head+(Math.random()-0.5)*0.8) : wrapA(away+(Math.random()-0.5)*0.7), v=how==='top' ? clamp(B.v*0.8,80,190) : clamp(B.v*0.62,75,190);
       const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); slapFlash(r.x-nx*4,r.y+8,r.z-nz*4,26); }
-    bumpFelt(B, q, how, fast); birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
-  function bumpFelt(B, q, how, fast){ if(!BONK_P) BONK_P=linesP(BONK); const mi=mindOf(q), kid=mi.kid, r=B.r, stuck=q.pose===2 || q.pose===7; acSpeech.stop(); birdsReset(4);
-    if(!stuck) mindAct(q, 'reel', r.x, r.z); mi.busy=W.t+6; mi.mem[B.gull?'G':'V']++; folkMark(q, B, FK.SEEN); newsBird('pl', B, q);
+    bumpFelt(B, q, how, fast, hurt); birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
+  function bumpFelt(B, q, how, fast, hurt){ if(!BONK_P) BONK_P=linesP(BONK); const mi=mindOf(q), kid=mi.kid, r=B.r, stuck=q.pose===2 || q.pose===7; acSpeech.stop(); birdsReset(4);
+    if(!stuck && !hurt) mindAct(q, 'jump', r.x, r.z); mi.busy=W.t+6; mi.mem[B.gull?'G':'V']++; folkMark(q, B, FK.SEEN); newsBird('pl', B, q);
     mindLater(0.22, ()=>{ const c=mindCtx(q, mi, 'n', {}, B), s=mindLine(kid ? BONK_P.k : Math.random()<0.3 ? BONK_P[0] : BONK_P[mi.e], c) || mindLine(BONK_P[0], c); if(s){ const ref=q, rp={}; sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, s, 2.9, 'ppl', 'm'+mi.id, ref, {act:'jump',intensity:1.35}); } });
     const then=kid ? 'clap' : {1:'scold',2:'stare',3:'back',4:'stare',5:'none',6:'back',7:'clap',8:'chase',9:'shrug'}[mi.e]; if(!stuck) mindLater(1.6, ()=>{ if(then!=='none' && mindFits(q,then) && !q.away) mindAct(q, then, B.r.x, B.r.z); });
     if((fast || Math.random()<0.34) && !kid){ const F=mindFoods(); if(F.length) mindLater(0.15, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop')); }
@@ -148122,7 +148327,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uBod:PPL.u.uBod,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
@@ -149253,7 +149458,7 @@ const acNoise=(()=>{
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); knockTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {

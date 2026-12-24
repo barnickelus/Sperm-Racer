@@ -64,7 +64,9 @@
       A.array[i*4]=actCode(a); A.array[i*4+1]=a.t0; A.array[i*4+2]=a.t1; A.array[i*4+3]=a.dl; M.array[i*3]=a.ax; M.array[i*3+1]=a.az; M.array[i*3+2]=a.sp;
       A.needsUpdate=true; M.needsUpdate=true; } }
   const _ma={};
-  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA || q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
+  function mindAct(q, name, bx, bz){ const A=ACTS[name]; if(!A || !A.id || !q.gA) return false; if(q.act && q.act.body){ q.act.next=[name,bx,bz]; return true; }   // (still catching themselves: they do it as soon as they stand)
+    if(name==='reel'){ pplPos(q,_ma); const x=_ma.x-bx, z=_ma.z-bz, l=Math.hypot(x,z)||1, J=30*Math.pow(q.sc||1,2.4); return knock(q,x/l*J,0,z/l*J,24*(q.sc||1),1.5); }
+    if(q.wk && !walkHold(q)) return false;   // (out on something of their own: g_walks)
     // (the walk is held while they act: what earlier gestures held back is carried in dl, so the walk picks up where it stopped)
     const o=q.act, now=W.t, {dl,st}=actBegin(q), end=now+(A.mv ? st : st*0.5)+A.d;
     q.act={id:A.id, t0:now, t1:end, dl, st, tr:0, ax:0, az:0, sp:0, free:end+0.7};

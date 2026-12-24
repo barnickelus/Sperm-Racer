@@ -7,6 +7,30 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, seventeenth round: a push is a force
+
+"I think youre trying to puppet the look of gravity when a force needs to be applied and force the skeletal framework to hold to look natural." He was right: a knocked person played a movement written by hand
+(arms up, two steps back), whoever they were and wherever they were struck. **On the working branch only; not live.**
+
+Done
+- **`g_body.js`, a body with weight.** Weights at the joints in the shares the tables give, bones that keep their length, gravity on every one, muscles as turning forces with a limit that answer 0.09 s late, feet that hold only within a
+  sole's length and grip. When the weight goes past the feet a foot must go out and catch it. No step is written: it is taken because they would fall. A heavy man moves less than a light one from the same push, and an old one is weaker.
+- **`g_knock.js`, the hook-up.** The bird's weight, pace and height make the push; a walker begins with the feet where they are and the pace they have. Four bodies at once; everyone else stays the crowd's cheap figure.
+  The picture gets 32 numbers a body (`uBod`). No points were added.
+- **The skirt** lies round the two legs wherever they go (`acwPost`), as a rope round two posts. Before (and in the version before this one too) a leg came through it when she stumbled.
+- **`body-test.mjs`**: 1,152 pushes on eight kinds of people, high and low, from twelve sides, half a minute, no browser. It first asks whether this is physics at all: a push gives the speed the weight allows, who has nothing under them falls as a
+  stone falls, the heavier move less, nobody moves whom nothing pushed.
+
+Learned
+- A leg can push, never pull. While it could pull, a walking child struck from behind was dragged through the ground (52 of 216 pushes).
+- A landing foot a centimetre too long slams the hips down. The foot gives way, never the hips.
+- `foot-test.mjs` found what the films did not: for the first picture after the blow the figure had no place at all (a number that was only set at the body's first step). The body test looks at that moment now.
+
+Honest about it
+- The legs weigh nothing of their own: a foot in the air is carried to its place, not swung.
+- "A hand at the collar": who is past what a step can catch is held back a little. It comes into about half of the pushes on people who stand and all of those on people who walk, mostly for a moment. Nobody falls flat, yet.
+- A big man whom a bird bumps on foot hardly moves (4 cm). That is right by weight, and may be too little for a cartoon.
+
 ## 2026-12-24, sixteenth round: one skin over the muscles, and the line back in charge
 
 "I wonder if having some sort of fascia element could help with movement, range of motion, and hanging muscles. We still need to ultimately simplify and use the neoproto style linework." Yes to both, and they are the
