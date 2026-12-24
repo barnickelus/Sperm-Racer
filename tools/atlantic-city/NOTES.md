@@ -42,6 +42,9 @@ Cost: `e3_muscle.js` is 488 KB (was 77), the page 15.1 MB; near people only read
 Open
 - His shoulders are a little rounder on top than ours, and his hair finer. Arms straight out: the pit still shows a small gap close to. The heavy woman's leg table takes a huge number when it is cut in full (a ray finds
   nothing); the old one is kept.
+- People who are knocked and step back quickly slide about 22 in a hundred of their way in every year; the foot test's whole scene stands right at its limit of 15 because of it. Older than this round. The test now
+  watches longer where few people walk (in 2027 the same version came out at 0 and at 32); its limits are as they were. It also caught a fault of this round: for an hour the calf's shape went into the shoes too, and their
+  soles into the boards.
 - Not tried on an iPad.
 
 ## 2026-12-24, fourteenth round: real muscles on moving bones, in place of the painted ones

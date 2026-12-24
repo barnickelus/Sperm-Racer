@@ -882,8 +882,7 @@
     // (the muscles, near to: PPL_FLESH. Bare skin takes all of it; cloth lies over the small forms, and only follows half of what the joints change)
     float flS=aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.7 : 1.0), flJ=0.0; vMw=vec4(0.0);
     if(cd<300.0 && show>0.5 && (opt<0.5 || opt>19.5 && opt<22.5) && (part<0.5 || pLg || pArm)){ float sl0=floor(aPS.y+0.01), near=1.0-smoothstep(200.0,300.0,cd), bare=sl0<0.5 || lnc>19.5 && lnc<20.5 || lnc>21.5 && lnc<23.5 ? 1.0 : 0.0, q=(aSk.w<0.75 ? 0.4 : 1.0-0.45*fatP), h=0.0;
-      if(pLg){ flJ=q*clamp((pLf ? knL : knR)/1.6,0.0,1.1); bare=max(bare,1.0-smoothstep(6.4,8.0,bp.y)); if(bare>0.0) h=bare*acwFleshL(bp,fem,flS,flJ); }   // (a sock goes with the calf in it, or the calf comes through the sock)
-     
+      if(pLg){ flJ=q*clamp((pLf ? knL : knR)/1.6,0.0,1.1); bare=max(bare,(1.0-smoothstep(6.4,8.0,bp.y))*smoothstep(1.6,2.8,bp.y)); if(bare>0.0) h=bare*acwFleshL(bp,fem,flS,flJ); }   // (a sock goes with the calf in it, or the calf comes through the sock; a shoe does not, or its sole goes into the boards when the knee bends)
       else { float s=part<0.5 ? smoothstep(-1.0,1.0,bp.x) : step(0.0,bp.x); vMw=q*mix(acwArmWay(armL,-armZL,prp),acwArmWay(armR,armZR,prp),s); flJ=q*clamp(acos(clamp(mix(cos(elL)*cos(elZL),cos(elR)*cos(elZR),s),-1.0,1.0))/1.95,0.0,1.1)*(1.0-prp);
         float jo=max(bare,part<0.5 && (lnc>12.5 && lnc<14.5 || lnc>18.5 && lnc<19.5) ? smoothstep(0.55,0.95,wA) : 0.0); h=acwFleshU(bp,part<0.5 ? wA : 1.0,fem,0.8*flS*jo,vMw*vec4(0.6,0.5,0.45,0.45),0.7*flJ)*mix(0.5,1.0,jo); }   // (jo: a tank top, a sundress and a bathing suit have no sleeves: where the bare arm comes out of them the two must agree, or the shoulder has a crack round it)
         // (the points take less of it than the light does: where skin folds on skin the full measure would tear)
