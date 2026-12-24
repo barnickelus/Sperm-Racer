@@ -214,16 +214,19 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
       if(f>.2*b && f<.5*b){ const w=F[0]+C*f; at0??=w; slide=Math.max(slide,Math.abs(w-at0)); } } }
   assert(slide<.12,'a foot slides on the ground: '+slide); assert(knee>=0,'a knee bends backwards'); assert(reach<.6,'a leg is pulled longer than it is: '+reach);
   assert(steps[0][2]<steps[2][2]&&steps[2][2]<steps[4][2]&&steps[1][2]<steps[0][2],'steps do not go with pace and size');
-  // LEANING BACK ON THE HANDS (the steward, 2026-12-24: "This motion looks wrong", then the hands): whatever the body, the arms are all but
-  // straight, the wrist is where it should be, and the palm lies flat with the fingers pointing back and the thumb to the outside.
-  { const m=src.match(/if\(way<1\.5\)\{ wrL=.*armZR=([\d.]+);[^]*?l=acwProp\(([\d.]+)-([\d.]+)\*h2,([\d.]+),/), [side,far,less,y0]=m.slice(1).map(Number), lean=-+src.match(/lean=way<1\.5 \? -([\d.]+)/)[1], cu=+src.match(/acwCu=\(1\.0-up\)\*\(way<1\.5 \? ([\d.]+)/)[1], hy=2.15;
-    const on=(v,i,j,a)=>{ const q=G.acwR([v[i],v[j]],a); v[i]=q[0]; v[j]=q[1]; return v; }; let flat=9, out=9, back=9, bent=0, miss=0;
-    for(const size of [.85,1,1.2]) for(const lg of [-.5,0,.5]) for(const pz of [-1.3,-.3]) for(const yw of [.12,.42]){ G.acwBody(size,lg); G.set(pz,cu); const [a,e]=G.acwProp(far-less*(yw>.2),y0,lean,hy), [ro,fx,wr]=G.acwPalm(a+e,side,lean,yw);
-      // (the right arm's own order: the wrist, to the side; the wrist, back; the forearm's roll; elbow, shoulder, back)
-      const arm=v=>on(on(on(v,1,2,a+e),0,1,side),1,2,lean), hand=v=>arm(on(on(on(v,1,2,wr),0,1,-fx),0,2,-ro)), palm=hand([-1,0,0]), fing=hand([0,-1,0]), thumb=hand([0,0,1]);
-      flat=Math.min(flat,-palm[1]); back=Math.min(back,-fing[2]); out=Math.min(out,thumb[0]); bent=Math.max(bent,Math.abs(e)); }
-    assert(flat>.995,'a palm that is leaned on does not lie flat: '+flat); assert(back>.85,'the fingers do not point back: '+back); assert(out>.85,'the thumb is on the wrong side: '+out); assert(bent<.45,'an arm that is leaned on is bent: '+bent);
-    console.log(`Leaning back: palms flat to ${(Math.acos(Math.min(1,flat))*57.3).toFixed(1)} degrees, fingers back, thumbs outside, elbows bent ${(bent*57.3).toFixed(0)} degrees at most.`); }
+  // LEANING BACK ON THE HANDS (the steward, 2026-12-24: "This motion looks wrong", then "The hands should face to the side/slightly
+  // forward with thumbs face more forward", with photographs of his own): whatever the body, the arms are all but straight and not far from
+  // upright, the palm lies flat, the fingers go out to the side and a little ahead, the thumb ahead, and nothing twists that could not.
+  { const m=src.match(/if\(way<1\.5\)\{ prp=.*armZR=([\d.]+);[^]*?l=acwProp\(([\d.]+)-([\d.]+)\*h2,([\d.]+),.*lean,([\d.]+)\+([\d.]+)\*h2\)/), [side,far,less,y0,yw0,yw1]=m.slice(1).map(Number), [ln0,ln1]=src.match(/lean=way<1\.5 \? (-[\d.]+)\+([\d.]+)\*\(fract/).slice(1).map(Number), cu=+src.match(/acwCu=\(1\.0-up\)\*\(way<1\.5 \? ([\d.]+)/)[1], hy=2.15;
+    const on=(v,i,j,a)=>{ const q=G.acwR([v[i],v[j]],a); v[i]=q[0]; v[j]=q[1]; return v; }; let flat=9, ahead=9, out=9, fw=[9,-9], bent=0, slant=0, roll=0, dev=0;
+    for(const size of [.85,1,1.2]) for(const lg of [-.5,0,.5]) for(const pz of [-1.3,-.8]) for(const h of [0,1]){ G.acwBody(size,lg); G.set(pz,cu); const lean=ln0+ln1*lg, [a,e]=G.acwProp(far-less*h,y0,lean,hy), [ro,fx,wr]=G.acwPalm(a+e,side,lean,yw0+yw1*h);
+      // (the right arm's own order: the wrist, back; the wrist, to the side; the forearm's roll; elbow, shoulder, back)
+      const arm=v=>on(on(on(v,1,2,a+e),0,1,side),1,2,lean), hand=v=>arm(on(on(on(v,0,1,-fx),1,2,wr),0,2,-ro)), palm=hand([-1,0,0]), fing=hand([0,-1,0]), thumb=hand([0,0,1]), fore=arm([0,1,0]);
+      flat=Math.min(flat,-palm[1]); ahead=Math.min(ahead,thumb[2]); out=Math.min(out,fing[0]); fw=[Math.min(fw[0],fing[2]),Math.max(fw[1],fing[2])]; bent=Math.max(bent,Math.abs(e)); slant=Math.max(slant,Math.acos(fore[1])); roll=Math.max(roll,Math.abs(ro)); dev=Math.max(dev,Math.abs(wr)); }
+    const dg=v=>(v*57.3).toFixed(0);
+    assert(flat>.995,'a palm that is leaned on does not lie flat: '+flat); assert(out>.7&&fw[0]>.2&&fw[1]<.75,'the fingers do not go out to the side and a little ahead: '+[out,fw]); assert(ahead>.7,'the thumb does not point ahead: '+ahead);
+    assert(bent<.45,'an arm that is leaned on is bent: '+bent); assert(slant<.62,'an arm that is leaned on slants too far: '+slant); assert(roll<.9&&dev<.7,'a wrist that is leaned on is wrung: '+[roll,dev]);
+    console.log(`Leaning back: palms flat, thumbs ahead, fingers out and ${dg(Math.asin(fw[0]))} to ${dg(Math.asin(fw[1]))} degrees forward; arms ${dg(slant)} degrees off upright at most, elbows bent ${dg(bent)}, forearms rolled ${dg(roll)}, wrists to the side ${dg(dev)}.`); }
   // the turn: the shader's lines against pplBeat, and both without a jump
   const w=src.slice(src.indexOf('      if(L>0.5){ float u=mod(d, 2.0*L)')), body=w.slice(0,w.indexOf('at+=dir*s')).replace(/\bh\+=/g,'hd+='), end=new Function(lib+'return (L,d,hd)=>{'+js(body)+' return [s,la,hd]; }}')();
   let gap=0, jump=0, spin=0; for(const L of [12,40,300]){ let was=null; for(let d=-3*L;d<3*L;d+=.05){ const [s,la,h]=end(L,d,.7), q=pplBeat(d,L,.7), x=Math.sin(.7)*s+Math.cos(.7)*la, z=Math.cos(.7)*s-Math.sin(.7)*la;

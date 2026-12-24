@@ -25,13 +25,18 @@ Done
   The pawnbroker's cardigan covers her skirt's waist, Ray's blanket covers his shoulder, and the clockmaker's apron has its pocket back.
 - **"This motion looks wrong"** (a man leaning back on his hands on the sand): his elbows were bent and his back stiff, so no weight went into the arms. Now the arms are all but straight, the hands planted as far
   back as they reach, the shoulders pushed up, and the hips roll back under a rounded back. The rounding serves everyone who sits.
-- **"Make sure the reclining man's hands and forearms are facing the right way"**: they were not. He stood on the thumb edges of his hands, palms facing each other. The forearm now rolls a quarter turn
-  outward and the wrist bends back until the palm is flat: fingers back, thumbs to the outside. It is worked out for each body (`acwPalm`, `acwProp`), and `check-figure.mjs` holds it for every size.
+- **"Make sure the reclining man's hands and forearms are facing the right way"**: they were not. He stood on the thumb edges of his hands, palms facing each other. The first
+  answer laid the palms flat with the fingers pointing straight back. He corrected it with three photographs of his own hand on the floor: **"The hands should face to the side/slightly forward with thumbs face
+  more forward"**. So: the arm nearly upright over the heel of the hand, the wrist bent back almost square, the forearm hardly turned, the fingers fanned out to the side and 20 to 34 degrees forward, the
+  thumb opened ahead; and the back leans less (24 degrees, not 32), because the arm can only stand up if the shoulder is high enough. It is worked out for each body (`acwPalm`, `acwProp`), and
+  `check-figure.mjs` holds it for every size. It also cured the one browser test that had failed, two pairs of neighbours on the beach whose hands had met behind them. (His photographs are not in the repository.)
 - Tony's voice went live first: see the eleventh round.
 
 Learned
 - A pose set by one pair of numbers fits one body. With legs of different lengths the shoulders come to different heights: say what must be true (the arm straight, the palm flat) and let each body find it.
 - Look at a hand from behind and from above before believing it. From the side, a hand on its edge passes for a hand laid flat; it had passed several looks and he saw it at once.
+- Then try the pose with your own arm, or ask what the joint does by itself: hang the arm, bend the wrist back, and the fingers already point outward with the thumb ahead. The version that needed the forearm
+  wrung round was the wrong one. The same final hand can be reached by several turns; choose the one that asks least of the wrist (bend it back first, then a little to the side).
 - The arm's reach was worked out for shoulders in a place where they are not drawn (in the poses on the sand). When a pose is off by the same little everywhere, compare what the solver assumes with what is drawn.
 
 Where the measurements come from: as in the twelfth round below ("BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; TotalSegmentator small set, Wasserthal and
