@@ -25,8 +25,9 @@
   // the arm, by how far down from the shoulder's joint: [down, half its width, half its depth, how far out its middle is, how far forward]
   // (two bones lie side by side in the forearm, the ulna and the radius ("Did you include both the radius and the ulna", the steward,
   // 2026-12-24): so toward the wrist it is flat, broad from the thumb to the little finger and thin from the palm to the back)
-  const wk=s=>{ const t=Math.max(0,Math.min(1,(s-8.6)/3.7)); return t*t*(3-2*t); }, fbWrist=T=>T.map(r=>[r[0],r[1]*(1-.25*wk(r[0])),r[2]*(1+.03*wk(r[0])),r[3],r[4]]);
-  const FB_A_M=fbWrist([[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]])), FB_A_F=fbWrist([[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]));
+  const wk=s=>{ const t=Math.max(0,Math.min(1,(s-8.6)/3.7)); return t*t*(3-2*t); }, fbWrist=(T,k)=>T.map(r=>[r[0],r[1]*(1-.25*wk(r[0])),r[2]*(1-k*wk(r[0]))*(1+.09*Math.exp(-Math.pow((r[0]-8.1)/1.4,2))),r[3],r[4]]);   // (and it swells below the elbow, where its muscles are)
+ 
+  const FB_A_M=fbWrist([[0,1.2,1.22,0,.04],[.7,1.38,1.33,.06,.1]].concat(FBT_M.A,[[13,.6,.72,.3,.2]]),.09), FB_A_F=fbWrist([[0,1.0,1.1,0,0],[.7,1.16,1.27,.06,.02]].concat(FBT_F.A,[[13,.56,.68,.26,.22]]),.15);
   // the leg: [height, half its width, half its depth, out from its line (1.88 or 2.03 from the middle), forward]
   const FB_L_M=[[1.6,.76,1.06,-.04,0]].concat(FBT_M.L,[[19,1.9,2.6,-.08,-.95]]), FB_L_F=[[1.6,.72,1.02,-.08,0]].concat(FBT_F.L,[[19,2.05,2.75,.2,-1.3]]);
   const fbSm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); }, fbMix=(a,b,t)=>a+(b-a)*t;
@@ -57,7 +58,7 @@
   // how far it goes with the arm). Written on every point when a figure is put together, so that each person can be given their own
   // weight, and their own way of carrying it, in the shader: clothes, belts and bags go out with the body under them
   const FB_GR={}, fbGrow=f=>{ const k=f?'F':'M'; if(FB_GR[k]) return FB_GR[k]; const B=f?FBT_F:FBT_M, G=w=>fbGrid(B['G'+w],w,0,FBQ.G1,0), T=G('T'), L=G('L'), A=G('A'), lx=f?1.88:2.03, px=f?FB_PX_F:FB_PX_M;
-    return FB_GR[k]=(part,x,y,z,wA)=>{ if(y>35.2||y<1.8) return 0; const tr=q=>q<18.6 ? T(18.6,x,z)*(1-.5*Math.min(1,(18.6-q)/8)) : T(q,x,z), arm=()=>A(Math.max(1.4,FB_PY-y),(Math.abs(x)-px-.1),z-.15)*fbSm(18.4,19.6,y);
+    return FB_GR[k]=(part,x,y,z,wA)=>{ if(y>35.2||y<1.8) return 0; const tr=q=>q<18.6 ? T(18.6,x,z)*(1-.5*Math.min(1,(18.6-q)/8)) : T(q,x,z), arm=()=>A(Math.max(1.4,FB_PY-y),(Math.abs(x)-px-.1),z-.15)*fbSm(18.1,22.8,y);   // (fat lies on the upper arm and by the elbow; at the wrist there is hardly any on anybody)
       if(part===10) return tr(y); if(part===0) return tr(y)*(1-wA)+(wA>0 ? arm()*wA : 0); if(part===3||part===4||part===8||part===9) return arm();
       if(part===5||part>10) return 0; const b=fbSm(15.6,18.6,y), c=1.3*fbSm(14.5,18.2,y), ql=b<1 ? L(Math.max(2.3,Math.min(18.4,y)),Math.abs(x)-lx-.37,z+c) : 0; return ql*(1-b)+(b>0 ? tr(y)*b : 0); }; };
   const fbClose=(m,cl)=>m<1 ? 1+(m-1)*cl : 1+(m-1)*Math.min(1,.35+cl);
@@ -137,7 +138,7 @@
     const rowsA=run(0,end), arms=[];
     for(const sg of [1,-1]){ const id0=rid[sg]; let last=sleeve(1,id0,sg,rowsA,(s,p,s1)=>armAt(s,p,s1>2.7),true);
       if(palm){ const pq=v=>Math.sign(v)*Math.pow(Math.abs(v),.78), ys=F.fine?[18.1,17.75,17.45,17.2,16.95,16.75]:[17.8,17.2,16.78]; for(const y of ys){ const q=PT(y,[0,0,0]), cur=[]; for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, s=FB_PY-y, u=-pq(Math.cos(p))*q[0], x=axis(s); cur.push(N.add([(x[0]+u*FB_C)*sg,x[1]+u*FB_S,q[2]+pq(Math.sin(p))*q[1]],1)); } for(let i=0;i<L;i++){ const i1=(i+1)%L, x=axis(FB_PY-y); N.face(1,last[i],last[i1],cur[i1],cur[i],[x[0]*sg,x[1],0]); } last=cur; } }
-      else { const cur=[], s=end-.14; for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, q=A(s,[0,0,0,0]), x=axis(s), w=q[0]-(o.sl.in||.18), d=q[1]-(o.sl.in||.18), u=q[2]-Math.cos(p)*w; cur.push(N.add([(x[0]+u*FB_C)*sg,x[1]+u*FB_S,q[3]+Math.sin(p)*d],1)); } for(let i=0;i<L;i++){ const i1=(i+1)%L, x=axis(end+.6); N.face(3,last[i],last[i1],cur[i1],cur[i],[x[0]*sg,x[1],0]); } }   // (the hem of a sleeve, turned in: a piece of its own, so the light keeps its edge)
+      else { const cur=[], s=end-.14; for(let i=0;i<L;i++){ const p=i/L*2*Math.PI, q=A(s,[0,0,0,0]), x=axis(s), w=q[0]-(o.sl.in||.18), d=q[1]-(o.sl.in||.18), u=q[2]-Math.cos(p)*w; cur.push(N.add([(x[0]+u*FB_C)*sg,x[1]+u*FB_S,q[3]+Math.sin(p)*d],1)); } for(let i=0;i<L;i++){ const i1=(i+1)%L, x=axis(end-9); N.face(3,last[i],last[i1],cur[i1],cur[i],[x[0]*sg,x[1],0]); } }   // (the hem of a sleeve, turned in: a piece of its own, so the light keeps its edge)
       arms.push(last); }
     // (the neck goes on up from the trunk in the same net, so no seam shows where a bare throat meets a bare chest)
     if(!o.noNeck){ let prev=ids[J]; for(const y of F.fine?[34.5,35,35.5,36.2]:[35,36.2]){ const cur=[]; T(y,tr); for(let k=0;k<n;k++){ const a=k/n*2*Math.PI, z=Math.cos(a); cur.push(N.add([tr[0]*Math.sin(a),y,(z>0?tr[1]:tr[2])*z],0)); } for(let k=0;k<n;k++) N.face(4,prev[k],prev[(k+1)%n],cur[(k+1)%n],cur[k],[0,y,0]); prev=cur; } }
@@ -147,7 +148,8 @@
     N.v=N.v.map((p,i)=>N.w[i]>0 ? fold1(p,p[0]<0?-1:1,N.w[i]) : p);
     N.v=N.v.map(p=>settle(p)); fbRelight(N);
     const arm=i=>{ const p=N.v[i]; return p[1]>24.8 ? (p[0]<0?3:4) : (p[0]<0?8:9); }, sl=o.sl;
-    fbPiece(F,N,0,i=>.4*N.w[i],o.slot,{ln:o.ln}); if(!o.noNeck) fbPiece(F,N,4,()=>0,0,{ln:20});
+    fbPiece(F,N,0,i=>.4*(N.w[i]>.985 ? 1 : N.w[i]),o.slot,{ln:o.ln});   // (where the arm is sewn on, the trunk goes wholly with it: at 0.99 there was a hair's breadth of daylight at the shoulder)
+    if(!o.noNeck) fbPiece(F,N,4,()=>0,0,{ln:20});
     // (the arm's points near the shoulder still carry how far they go with it; from there on they are the arm's own)
     const up=i=>N.w[i]>.985 ? arm(i) : .4*N.w[i];
     fbPiece(F,N,1,up,sl.slot,{ln:sl.ln,opt:F.armTag}); fbPiece(F,N,3,arm,sl.slot,{ln:sl.ln,opt:F.armTag});
@@ -189,8 +191,9 @@
     const ys=brief ? [] : (F.fine ? [16.75,16.1,15.2,14.2,13.2,12.4,11.8,11.3,10.8,10.3,9.8,9.2,8.4,7.4,6.3,5.2,4.2,3.2,2.3] : F.lo ? [15.4,12,10.2,7.6,4] : [15.8,14,12.1,10.9,9.8,7.8,5.4,3.2]).filter(y=>y>hem+.35).concat([hem]);
     for(const sg of [1,-1]){ let prev=[]; for(let i=0;i<L;i++) prev.push(i<=2*m ? ids[Jp][sg>0 ? i : (n-i)%n] : cid[i-2*m-1]);
       const p0=prev.map(i=>N.v[i]), my=p0.reduce((a,p)=>a+p[1],0)/L; let last=-9; const ps0=p0.map((p,i)=>{ let a=Math.atan2(Math.abs(p[0])-lx,p[2]); while(a<last-.02) a+=2*Math.PI; last=a; return a; });
-      ys.concat(brief ? [] : [hem+.14]).forEach((y,j)=>{ const inn=!brief && j===ys.length, tl=Math.max(0,1-(j+1)/3), u=fbSm(0,1,(j+1)/3), cur=[]; for(let i=0;i<L;i++){ const a=fbMix(ps0[i],Math.PI/2+(i-m)*2*Math.PI/L,u), yy=y+(p0[i][1]-my)*tl*.7, g=o.L(yy), e=inn ? -.2 : 0, q0=(g[0]+e)*Math.sin(a), q1=(g[1]+e)*Math.cos(a), mm=fbClose(ML(yy,q0,q1),cl); let P=[lx+g[2]+q0*mm,yy,g[3]+q1*mm]; if(yy>14.6 && !inn) P=fbCast(sd,[lx+g[2],yy,g[3]],P); P[0]=Math.max(P[0],G0); cur.push(N.add([P[0]*sg,P[1],P[2]])); }
-        for(let i=0;i<L;i++) N.face(inn?2:0,prev[i],prev[(i+1)%L],cur[(i+1)%L],cur[i],[lx*sg,y+(inn?.8:0),0]); prev=cur; });
+      ys.concat(brief ? [] : F.fine && hem>6 ? [hem+.14,hem+.5] : [hem+.14]).forEach((y,j)=>{ const inn=!brief && j>=ys.length,   // (a short leg is closed inside, up toward the skin, so that nobody sees in)
+         tl=Math.max(0,1-(j+1)/3), u=fbSm(0,1,(j+1)/3), cur=[]; for(let i=0;i<L;i++){ const a=fbMix(ps0[i],Math.PI/2+(i-m)*2*Math.PI/L,u), yy=y+(p0[i][1]-my)*tl*.7, g=o.L(yy), e=inn ? (j>ys.length ? -.8 : -.2) : 0, q0=(g[0]+e)*Math.sin(a), q1=(g[1]+e)*Math.cos(a), mm=fbClose(ML(yy,q0,q1),cl); let P=[lx+g[2]+q0*mm,yy,g[3]+q1*mm]; if(yy>14.6 && !inn) P=fbCast(sd,[lx+g[2],yy,g[3]],P); P[0]=Math.max(P[0],G0); cur.push(N.add([P[0]*sg,P[1],P[2]])); }
+        for(let i=0;i<L;i++) N.face(inn?2:0,prev[i],prev[(i+1)%L],cur[(i+1)%L],cur[i],[lx*sg,y+(inn?9:0),0]); prev=cur; });   // (what is turned in looks down and inward: cloth, not the back of the line)
       if(brief){ const cur=prev.map(i=>{ const p=N.v[i]; return N.add([sg*lx+(p[0]-sg*lx)*.9,p[1]+.1,p[2]*.93]); }); for(let i=0;i<L;i++) N.face(2,prev[i],prev[(i+1)%L],cur[(i+1)%L],cur[i],[lx*sg,p0[i][1]+1.2,0]); } }
     fbLight(N); const part=i=>{ const p=N.v[i]; return p[1]>10.5 ? (p[0]<0?1:2) : (p[0]<0?6:7); };
     fbPiece(F,N,0,part,o.slot,{ln:o.ln,opt:0}); fbPiece(F,N,2,part,o.slot,{ln:o.ln,opt:0}); }

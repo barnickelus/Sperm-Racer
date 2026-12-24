@@ -110,6 +110,8 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
 - **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
   the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
+- **Light models the body, not lines** (his drawing over the twelve sitters, 2026-12-24). Near the lens each muscle that shows is a soft swelling the light falls on (`pplFlesh` in `e2_paint.js`): plain on a lean
+  man, half as strong on a woman, faint on a child or a stout person. Skin's shade is a warm brown, never mauve; the line round the figure is thin and dark brown.
 - **Weight shows.** Who leans back on their hands has straight, nearly upright arms that go outward from the elbow, the hands
   wide of the shoulders, flat palms, shoulders locked (up by the chin and back)
   with the ribs, the neck and the head hanging between them and the breast drawn long toward the arms, the fingers spread out to the side and a little forward and the thumbs ahead (his photographs); who sits lets the back go round. Look at hands

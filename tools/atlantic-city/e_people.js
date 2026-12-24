@@ -153,7 +153,7 @@
     const GR=fbGrow(armTag!==21); let nv=0, ni=0; for(const p of parts){ p.g.applyMatrix4(p.m); nv+=p.g.attributes.position.count; ni+=p.g.index.count; }
     const P=new Float32Array(nv*3), N=new Float32Array(nv*3), A=new Float32Array(nv*3), I=new Uint16Array(ni); let o=0, oi=0;
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
-      for(let i=0;i<c;i++){ A[(o+i)*3]=p.ps ? p.ps[i] : p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt+(p.ac ? 0.4*p.ac[i] : p.opt%1 ? 0 : (q=>.94*Math.min(1,(p.slot>0 ? 1.06 : 1)*GR(q,P[(o+i)*3],P[(o+i)*3+1],P[(o+i)*3+2],q===0 ? Math.min(1,(A[(o+i)*3]-q)*2.5) : 0)/2.6))(Math.floor(A[(o+i)*3]+.002))); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
+      for(let i=0;i<c;i++){ A[(o+i)*3]=p.ps ? p.ps[i] : p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=p.opt+(p.ac ? 0.4*p.ac[i] : p.opt%1 ? 0 : (q=>.94*Math.min(1,(p.slot>=1 ? 1.06 : 1)*GR(q,P[(o+i)*3],P[(o+i)*3+1],P[(o+i)*3+2],q===0 ? Math.min(1,(A[(o+i)*3]-q)*2.5) : 0)/2.6))(Math.floor(A[(o+i)*3]+.002))); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
     const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
     return g;
   }
@@ -491,10 +491,12 @@
     // WHEN THE SUN IS LOW (lo.x: 0 by day, 1 with the sun at the edge of the town; lo.y: the same, but only where its light reaches) the same two tones draw
     // apart: the shade goes deep, hair most of all, which becomes one dark mass (hr), and the light turns orange; and one who stands against
     // the sun has a crisp edge of it down that side. (The steward's film stills of 2026-12-23. By day hair is still the darkest thing there is.)
-    vec3 pplFlat(vec3 c, vec3 N, vec3 V, float skn, float soft, float hr, vec2 lo){ float low=lo.x, sun=lo.y; float nl=dot(N,BW_L), w=max(1.2*fwidth(nl),0.028+soft), lit=smoothstep(-w,w,nl-0.03), back=smoothstep(0.3,-0.3,dot(BW_L,V)), r=1.0-max(dot(N,V),0.0);
-      vec3 sh=mix(mix(vec3(0.665,0.585,0.625),vec3(0.70,0.535,0.50),skn),vec3(0.52,0.45,0.47),hr), lt=vec3(1.02,0.995,0.955)*(0.97+0.05*smoothstep(0.1,0.9,nl));
+    vec3 pplFlat(vec3 c, vec3 N, vec3 V, float skn, float soft, float hr, vec2 lo){ float low=lo.x, sun=lo.y; float nl=dot(N,BW_L), w=max(1.2*fwidth(nl),0.028+soft), lit=mix(smoothstep(-w,w,nl-0.03),smoothstep(-0.42,mix(0.62,0.98,skn),nl),mix(0.62,0.9,skn)*(1.0-0.3*hr)*(1.0-0.7*low)), amb=0.5+0.5*N.y, fill=max(dot(N,normalize(vec3(-BW_L.x,0.25,-BW_L.z))),0.0), back=smoothstep(0.3,-0.3,dot(BW_L,V)), r=1.0-max(dot(N,V),0.0);
+      vec3 sh=mix(mix(vec3(0.56,0.51,0.54),vec3(0.655,0.465,0.31),skn)*(0.80+0.30*amb+0.22*fill),vec3(0.52,0.45,0.47),hr), lt=vec3(1.02,0.995,0.955)*(0.95+0.08*smoothstep(0.1,0.9,nl));
+      // (skin: the shade is a warm brown and turns slowly, the edge that faces away goes a little deeper, and where the sky is mirrored there is a dull shine)
+      vec3 sheen=(skn*(1.0-hr)*(1.0-uNight)*(1.0-0.6*low))*0.075*pow(max(dot(N,normalize(BW_L+V)),0.0),22.0)*vec3(1.0,0.9,0.78); c*=1.0-(1.0-hr)*mix(0.2,0.34,skn)*smoothstep(0.4,1.0,r);
       sh=mix(sh,mix(mix(vec3(0.40,0.32,0.42),vec3(0.52,0.35,0.33),skn),vec3(0.24,0.17,0.19),hr),low); lt=mix(lt,vec3(1.18,0.84,0.55),sun);
-      vec3 o=mix(c*mix(sh,vec3(0.32,0.32,0.58),uNight), c*mix(lt,vec3(0.56,0.58,0.88),uNight), lit); float e=mix(0.62,0.52,sun), rim=lit*back*smoothstep(e,e+mix(0.08,0.05,sun),r)*(1.0-uNight);
+      vec3 o=mix(c*mix(sh,vec3(0.32,0.32,0.58),uNight), c*mix(lt,vec3(0.56,0.58,0.88),uNight), lit)+sheen; float e=mix(0.62,0.52,sun), rim=lit*back*smoothstep(e,e+mix(0.08,0.05,sun),r)*(1.0-uNight);
       return mix(o, mix(c*vec3(1.16,1.04,0.86)+vec3(0.085,0.05,0.018), c*0.5+vec3(0.60,0.255,0.065)*(1.0-0.62*hr),sun), rim); }
     // THE WRINKLES. Where cloth is gathered by a joint it buckles: inside a bent elbow, behind a knee, at the ankle where a
     // trouser breaks on the shoe, across a lap, across a shirt that is pulled. A height is worked out for the place (L, at
@@ -555,9 +557,9 @@
       //  steward, 2026-12-23). Far off, where a figure is an inch high, the line carries it, and stays as it was)
       float nr=1.0-smoothstep(130.0,330.0,cd), sw=mix(0.82+0.3*sin(vLn.y*0.42+vLn.x*0.55+ph*40.0),0.96+0.1*sin(vLn.y*0.31+vLn.x*0.4+ph*40.0),nr);
       float tp=(part>7.5 && part<9.5 && vLn.y<19.2) ? mix(0.5,0.62,nr) : (part>4.5 && part<5.5) ? (lnc>20.5 && lnc<21.5 && vLn.z>2.0 && vLn.y<37.9 ? mix(1.0,0.5,smoothstep(34.4,35.1,vLn.y)) : 0.7) : 1.0;   // (under the chin, where the head passes before the neck, it is whole)
-      float wd=mix(clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd), cd*0.00125*mix(0.5,1.85,smoothstep(0.12,0.88,sd)), nr)*sw*tp;
+      float wd=mix(clamp(cd*0.0029,0.032,3.0)*mix(0.55,1.5,sd), cd*0.00115*mix(0.5,1.2,smoothstep(0.12,0.88,sd)), nr)*sw*tp;
       wd*=1.0+0.3*smoothstep(240.0,700.0,cd)-0.4*smoothstep(900.0,1700.0,cd);
-      ${outer ? 'wd*=1.5; bp+=nn*wd*aSk.w; float gd=pose>5.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); vec3 vw=normalize(bp-cameraPosition); bp+=vw*min(5.5*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02));' : `wd*=mix(0.7,1.0,smoothstep(150.0,300.0,cd));
+      ${outer ? 'wd*=mix(1.5,1.1,nr); bp+=nn*wd*aSk.w; float gd=pose>5.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); vec3 vw=normalize(bp-cameraPosition); bp+=vw*min(5.5*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02));' : `wd*=mix(0.7,1.0,smoothstep(150.0,300.0,cd));
       float jn=1.0; if(part>7.5 && part<9.5 && vLn.y<18.6 && aPS.z<27.5) jn=lnc>25.5 && lnc<26.5 ? 1.0-smoothstep(16.15,16.95,vLn.y) : lnc>26.5 ? 1.0-smoothstep(17.25,18.05,vLn.y) : lnc<0.5 ? smoothstep(16.68,17.2,vLn.y) : 1.0;
       else if(part>5.5 && part<7.5 && aPS.y<1.0 && vLn.y<1.6) jn=lnc>25.5 ? smoothstep(3.05,3.75,vLn.z) : 1.0-smoothstep(2.7,3.3,vLn.z);
       else if(part<0.5 && lnc<27.5) jn=1.0-smoothstep(0.04,0.25,(aPS.x-part)*2.5);   // (and where the trunk runs into the arm it has none: it was left as a slit in the cloth beside the armpit)
@@ -1000,11 +1002,12 @@
     { bool head=part>4.5 && part<5.5; float act=1.0-lie;
       float up=head ? mix(1.0,smoothstep(19.5,30.5,p.y),lk) : mix(smoothstep(19.5,30.5,bp.y),1.0,wA);
       if(part<0.5) p.z*=1.0+swell*smoothstep(22.5,28.5,bp.y)*(1.0-smoothstep(31.0,33.6,bp.y))*(1.0-wA);
-      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25*(1.0-prp),0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.6+prp,4.6+0.3*prp,abs(bp.x)),1.0,wA) : 0.0));
+      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25*(1.0-prp),0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.6+0.3*prp,4.6+0.3*prp,abs(bp.x)),1.0,wA) : 0.0));
       // Who leans on straight arms hangs between them: the shoulders lock, up by the chin and back, and the ribs, the neck and the head sag
       // between them like a cloth between two posts; the breastbone comes forward, and the breast muscles are drawn long and flat from it up
       // to the arms (the steward, 2026-12-24: "the shoulders can lock and the ribcage sags and stretch pectorials").
-      if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*smoothstep(1.6,4.9,abs(bp.x)),1.0,wA), cy=(bp.y-28.4)/2.6;
+      if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.9,4.9,abs(bp.x)),1.0,wA), cy=(bp.y-28.4)/2.6;
+        { float o=abs(bp.x)-(fem>0.5 ? 3.5 : 4.2), b=(bp.y-29.6)/1.7; p.x+=(bp.x<0.0 ? -1.0 : 1.0)*prp*0.34*w*smoothstep(-0.2,1.0,o)*exp(-b*b); { float t=(o-0.85)/0.6, d=(o+1.4)/0.8; p.y+=prp*(0.24*exp(-t*t)*smoothstep(29.9,31.2,bp.y)-0.10*exp(-d*d)*smoothstep(30.9,31.9,bp.y)); } }   // (the cap of the shoulder is a dome over its joint, and there is a dip between it and the neck)
         p.y-=prp*0.75*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
@@ -1049,7 +1052,8 @@
       lid*=smoothstep(0.002,0.018,abs(bt-0.02)); if(lie>0.5 && look<0.5 && h1<0.6) lid=0.0;                 // (they blink, each at their own rate; some lying in the sun have their eyes shut)
       vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
-    else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); vFd=vec4(0.0); }`}
+    else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
+      vFd=vec4(pArm ? 1.0 : part>0.5 && part<2.5 || part>5.5 && part<7.5 ? 2.0 : 0.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, old, aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.55 : 1.0)); }`}   // (on the body: arm or leg, who, how old, and how much of the muscles shows: pplFlesh)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
@@ -1091,18 +1095,20 @@
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        vec3 Nn=pplBump(normalize(vSN), vSW, pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
+        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), skB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? step(0.5,skn) : 0.0, flH=skB>0.5 ? pplFlesh(vLn,vFd) : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too)
+        if(skB>0.5) c*=1.0+clamp(flH-0.05,-0.2,0.3)*0.95*(1.0-smoothstep(170.0,300.0,cdist));                  // (a hollow is a little darker than what stands up, in the shade too)
+        vec3 Nn=pplBump(normalize(vSN), vSW, skB>0.5 ? 1.7*flH*(1.0-smoothstep(170.0,300.0,cdist))*smoothstep(0.03,0.3,dot(normalize(vSN),normalize(cameraPosition-vSW))) : pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
         float inkL=mix(1.0,mix(0.5,1.0,smoothstep(0.6,-0.1,dot(Nn,BW_L))),1.0-smoothstep(130.0,330.0,cdist)); ik*=inkL; ik2*=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : inkL;   // (a line within the form is lighter where the sun falls on it; the features of a face are not lines of that kind)
         vec3 INKW=mix(BW_INK,${bwG3(0x4a2a22)},(1.0-smoothstep(130.0,330.0,cdist))*(1.0-uNight));     // (near to, a warm brown ink)
         if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.3+(vLn.w>27.5 ? vec3(0.026,0.016,0.011) : vec3(0.035,0.03,0.04)) : mix(c*0.34,INKW,0.55), ik); }
         if(ik2>0.0) c=mix(c, mix(c*0.12,INKW,0.75), min(ik2,1.0)*(1.0-0.6*smoothstep(260.0,900.0,cdist)));
         c*=mix(0.84,1.0,smoothstep(0.0,1.0,vGd.x)); c*=mix(vec3(1.0), mix(vec3(0.74,0.64,0.6), vec3(1.6), scr), uNight);
-        { vec3 V=normalize(cameraPosition-vSW); float nr=1.0-smoothstep(110.0,260.0,cdist), low=nr*smoothstep(0.55,0.25,BW_L.y)*(1.0-uNight)*acwShK.x, sun=low>0.01 ? low*(1.0-acwShadeRaw(vSW+vec3(0.0,3.0,0.0))) : 0.0; c=nr<0.001 ? pplTone(c,Nn,V) : mix(pplTone(c,Nn,V),pplFlat(c,Nn,V,1.0-smoothstep(0.004,0.03,distance(vPC.rgb,vSkn)),abs(vLn.w-3.0)<0.5 ? (vGd.y>1.5 ? 0.16 : 0.03) : 0.0,(vLn.w>0.5 && vLn.w<2.5) || vLn.w>27.5 ? 1.0 : 0.0,vec2(0.45*low+0.55*sun,sun)),nr); } diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
+        { vec3 V=normalize(cameraPosition-vSW); float nr=1.0-smoothstep(110.0,260.0,cdist), low=nr*smoothstep(0.55,0.25,BW_L.y)*(1.0-uNight)*acwShK.x, sun=low>0.01 ? low*(1.0-acwShadeRaw(vSW+vec3(0.0,3.0,0.0))) : 0.0; c=nr<0.001 ? pplTone(c,Nn,V) : mix(pplTone(c,Nn,V),pplFlat(c,Nn,V,skn,abs(vLn.w-3.0)<0.5 ? (vGd.y>1.5 ? 0.16 : 0.03) : 0.0,(vLn.w>0.5 && vLn.w<2.5) || vLn.w>27.5 ? 1.0 : 0.0,vec2(0.45*low+0.55*sun,sun)),nr); } diffuseColor.rgb=c; }`});   // (darker toward the feet; at night under the lamps, warm and lower)
     PPL.mi=inkMat({key:'ppl', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (the people draw their own contour: PPL_CONTOUR)
     PPL.mn=inkMat({key:'ppl', inkCol:0x3a2226, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(true), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});   // (near to, the lines within the figure: a warm dark brown, softer than the line round it)
     PPL.mo=inkMat({key:'pplo', uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(2), inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6});
     // (and the ink takes the light too: near to, a warm brown on the sun's side, nearly black in the shade)
-    for(const m of [PPL.mi,PPL.mn,PPL.mo]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
+    for(const m of [PPL.mi,PPL.mn,PPL.mo]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x2c1a18)},0.85*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\ndiffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
       frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.6*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
