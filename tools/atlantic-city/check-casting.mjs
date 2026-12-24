@@ -97,7 +97,7 @@ const T=createRequire(import.meta.url)('../../three.min.js');
 const people=read('e_people.js');
 assert(read('../../atlantic-city.html').includes(people.trim()),'Rebuild after changing the crowd');
 const paint=read('e2_paint.js'); assert(read('../../atlantic-city.html').includes(paint.trim()),'Rebuild after changing the painted clothes');
-assert(people.includes('+PPL_LINE+PPL_PAINT') && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
+assert(/\+PPL_LINE\+(PPL_FLESH\+)?PPL_PAINT/.test(people) && /who>2\.5|who==3\.0/.test(paint),'The clothes, faces and moustaches are painted on the people');
 const bwM=read('../../atlantic-city.html').match(/const bwM=.*$/m)[0];
 const geo=vm.runInNewContext(bwM+'\n'+read('e3_tables.js')+'\n'+read('e3_body.js')+'\n'+read('e3_figure.js')+'\n'+people.split('  const PPL_WHERE')[0]+'\npersonGeo',{W,T});
 for(W.quality of [1,.55])for(const fine of [undefined,0,1])for(const hull of [false,true])for(const kind of ['woman','man','kid','bather','guard']){   // (at a middle distance, far off, and near the lens)

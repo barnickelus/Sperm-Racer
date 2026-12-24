@@ -7,6 +7,36 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, fourteenth round: real muscles on moving bones, in place of the painted ones
+
+"We might want to go back to the original rigging with muscles instead of putting fake muscles and adjusting the simplified version?" and "Are the muscle too simplified or not the right elasticity?" Both were
+right. **On the working branch only; not live.**
+
+Done
+- **The study can move** (`anatomy/rig.mjs`). Its muscles are fixed to the bones at both ends, the bones turn at their joints, and fat and skin are laid over whatever shape results. The shoulder blade slides round the
+  ribs as the arm goes (`scapular rhythm`), and the biceps' tendon crosses the elbow, so bending the elbow pulls on it.
+- **Elasticity** was the bigger fault of the two. Each muscle had stretched evenly from end to end, tendon and all, like a rubber band. Now a tendon keeps its length and only the fleshy part changes: it bunches and
+  thickens when its ends come together, thins and goes taut when they part, and keeps its volume (`TENDON`, `TAUT`, `WORK`).
+- **Too simplified**, also yes: the breast is now several strands that fan out from the arm, and the belly has its separate swellings.
+- **Into the game as measurements.** `anatomy/to-muscle.mjs` poses the study seven ways (at rest; arm back, forward, out, up; elbow bent; knee bent), a man and a woman, and measures how far the skin lies outside
+  or inside the game's own smooth figure in the same pose. That is 26 small maps, 77 KB (`e3_muscle.js`), one picture for the graphics card. A person near the lens is the smooth figure with those maps on it: every
+  point is moved by them before its joints turn, in the proportion in which that person's arm is back, forward, out or up, and the light turns by their slope. The muscles that were painted on are gone.
+- Strength by person: plain on a lean man, 0.7 on a woman, faint on a child or a stout person; clothes take half of the change and none of the detail.
+- Faults cured on the way: a hairline of daylight round the shoulder (a person's fat was grown from two different middles, the trunk's and the arm's, and the two disagreed where they meet); a web of skin under a raised
+  arm (it now takes the short way across); skin over the top edge of a bikini bottom; a square round the navel; a crack where a bare arm leaves a bathing suit or a tank top.
+- `check-figure.mjs` holds the maps (whole, within reason, no step at their ends), that they reach every part they should, and that a dress without sleeves agrees with the bare arm. `check-all.mjs` runs its checks three
+  at a time: 40 seconds, was 80.
+
+Learned
+- For a day the arms and the trunk had the muscles' light and not their shape: the tag their points carry shut them out of the moving. It looked nearly right, which is why it lasted. When a change should alter an outline,
+  look at the outline.
+- Measured detail is not all wanted. The furrow down the forearm is in the maps and is true, but at this size it reads as a stray pen line, so it is softened before it is packed.
+- Where two pieces of a body meet, whatever moves one must move the other by the same rule: the shoulder's crack came back three times in three guises (the amount of fat, the amount of muscle, the light).
+
+Open
+- With both arms straight out to the sides the front of the shoulder is still a little patchy close to. Few people stand so. Shading has small steps in it at arm's length from the lens.
+- Not tried on an iPad. The figure has no more points than before; what is added is reading the maps, for near people only.
+
 ## 2026-12-24, thirteenth round: the game's people built on the study's bones
 
 "Yes to both": Tony's new voice to the main site, and the game's people from the study figure, rigged to the skeleton, on the working branch only, one man and one woman first, dressed, walking and

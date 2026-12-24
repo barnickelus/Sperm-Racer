@@ -236,3 +236,18 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   assert(gap<.001,'the page and the shader disagree on where a walker is: '+gap); assert(jump<.06,'a walker jumps at the end of a beat: '+jump); assert(spin<.05,'a walker flips at the end of a beat: '+spin);
   console.log(`Walk: a planted foot slides ${slide.toFixed(2)} at most, a pair of steps is`,steps.map(([v,s,c])=>`${c} at ${v} (size ${s})`).join(', ')+'; walkers walk round at the ends of a beat.');
 }
+// THE MUSCLES (e3_muscle.js; the study's rig, 2026-12-24). The maps are whole and within reason; the ends agree, so nothing steps where a map stops;
+// and the shape reaches every part it should. (For a day the arms and the trunk had the light of the muscles and not their form, because the tag their
+// points carry shut them out, and no picture had been looked at for it.)
+{ const src=readFileSync(new URL('e_people.js',import.meta.url),'utf8'), mus=readFileSync(new URL('e3_muscle.js',import.meta.url),'utf8');
+  const {FBM_AT:AT,FBM_M,FBM_F}=new Function(mus+';return {FBM_AT,FBM_M,FBM_F};')(); let most=0, end=0, n=0;
+  for(const D of [FBM_M,FBM_F]) for(const [m,poses] of Object.entries({T:['rest','back','fwd','side','up'],A:['rest','back','fwd','side','up','elbow'],L:['rest','knee']})) for(const k of poses){
+    const q=D[m][k]; assert(q,'a map of the muscles is missing: '+m+' '+k); const [sc,b64]=q, by=Buffer.from(b64,'base64'), {nu,nv}=AT[m]; assert.equal(by.length,nu*nv,'a map of the muscles is not whole: '+m+' '+k); n++;
+    for(let i=0;i<by.length;i++){ const v=Math.abs((by[i]>127?by[i]-256:by[i])*sc); most=Math.max(most,v); if(m==='A' && i>=nu*(nv-1) || m==='T' && k==='rest' && i<nu) end=Math.max(end,v); } }
+  assert(most<1.35,'a muscle stands out too far: '+most); assert(end<.03,'a map of the muscles stops with a step: '+end);
+  const tags=[...src.match(/const armTag=kind==='woman'\?(\d+):fem\?(\d+):(\d+);/)].slice(1).map(Number), cond=src.match(/if\(cd<300\.0 && show>0\.5 && \(([^()]*)\) && \(part<0\.5 \|\| pLg \|\| pArm\)\)/)[1], on=new Function('opt','return '+cond+';');
+  for(const t of [0,...tags]) assert(on(t),'the muscles do not reach the points that carry the tag '+t); assert(!on(26)&&!on(28)&&!on(18),'a thing that is carried has muscles');
+  // (a dress without sleeves: the bare arm and the cloth agree where they meet)
+  const jo=new Function('lnc','return '+src.match(/float jo=max\(bare,part<0\.5 && \(([^()]*)\)/)[1]+';'), bare=[22,23]; for(const f of ['e_people.js','g4_now.js','e4_cast.js']) for(const c of readFileSync(new URL(f,import.meta.url),'utf8').matchAll(/nfDress\(F,[^{]*\{([^}]*)\}/g)) if(/\barm:0\b/.test(c[1])){ const l=+c[1].match(/\bln:(\d+)/)[1]; assert(jo(l)||bare.includes(l),'a dress without sleeves has a crack at the shoulder: '+l+' in '+f); }
+  console.log(`Muscles: ${n} maps whole, ${(most*4.4).toFixed(1)} cm out or in at most, and they reach the trunk, the arms and the legs.`);
+}

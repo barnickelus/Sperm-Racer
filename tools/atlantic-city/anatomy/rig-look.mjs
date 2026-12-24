@@ -1,0 +1,10 @@
+// rig-look.mjs out.png px view stage pose.json|leaning|rest [woman] [fat] : the moved figure, one layer (bones flesh skin), seen level from one side
+import {posed,strata,skinOf,LEANING,ap} from './rig.mjs'; import {trace,shade,png,VIEW} from './draw.mjs'; import {raster,normals,mirror} from './mesh.mjs'; import {paint,suitOf} from './pen.mjs';
+const [,,out,px,view,stage,pose,who='man',fat='1']=process.argv, q=pose==='leaning'?LEANING:pose==='rest'?{}:JSON.parse(pose), t0=Date.now(), A=posed({woman:who==='woman',fat:+fat},q); if(!(view in VIEW)) VIEW[view]=+view;
+// where it is: the ends of all its bones, with room
+let b=[0,1e9,-1e9,1e9,-1e9]; for(const g of A.B.concat(A.M)){ const c=g.c, r=g.far; b[0]=Math.max(b[0],Math.abs(c[0])+r); b[1]=Math.min(b[1],c[1]-r); b[2]=Math.max(b[2],c[1]+r); b[3]=Math.min(b[3],c[2]-r); b[4]=Math.max(b[4],c[2]+r); } b=[b[0]+4,b[1]-4,b[2]+4,b[3]-4,b[4]+4];
+// (PART=1/3: only that strip of it, so that several can be drawn at once; rig.sh puts them together)
+const S=strata(A,b), XX=(process.env.X||'-62,62').split(',').map(Number), Y=process.env.Y?process.env.Y.split(',').map(Number):[Math.floor(b[1]),Math.ceil(b[2])], X=XX; { const m=(process.env.PART||'').split('/').map(Number); if(m.length===2){ const h=Math.round((Y[1]-Y[0])*px), a=Math.round(h*(m[0]-1)/m[1])-(m[0]>1?4:0), c=Math.round(h*m[0]/m[1])+(m[0]<m[1]?4:0), t=Y[1]; Y[1]=t-a/px; Y[0]=t-c/px; } } let G,D;
+if(process.env.LOG) console.log(A.LOG.map(l=>l.join(' ')).join('\n'));
+if(stage==='skin'){ S.soft=+process.env.SOFT||.45; const s=skinOf(S,+process.env.H||.6), M=mirror(s), suit=suitOf(who==='woman',S.H); M.N=normals(M); M.G=M.T.map((t,i)=>s.VA[s.T[i%s.T.length][0]]); G=raster(M,VIEW[view],+px,X,Y); D=paint(G,{soft:true,col:(x,y,z,g)=>{ if(g) return 'skin'; const p=S.rest(Math.abs(x),y,z,false); return suit(p[0],p[1],p[2]) ? (who==='woman'?'suitw':'suit') : 'skin'; }}); } else { G=trace(S[stage],VIEW[view],+px,X,Y,95); D=shade(G,S[stage].list,stage); }
+png(out,G.w,G.h,D); console.log(out,G.w+'x'+G.h,Date.now()-t0,'ms');
