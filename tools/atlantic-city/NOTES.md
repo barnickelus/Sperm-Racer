@@ -21,10 +21,12 @@ Done
 - **Flat colour and one shade** in place of the painterly modelling: the shade falls by the broad form, the relief leans on it softly.
 - **Neck to shoulder** of who leans back: down from the neck, a dip, then the round cap, as in his drawing. It ran level before.
 
-- **Feet hold through a start and a stop.** The foot test failed on this version in 2027 (15.9 of the 15 allowed), and it was right. Three causes. The page works out when a walker's feet come together, so that they stop
+- **Feet hold through a start and a stop.** The foot test failed on this version in 2027 (15.9 of the 15 allowed), and it was right. Five causes. The page works out when a walker's feet come together, so that they stop
   there; that sum did not know the new bodies' leg length, weight or limp, and they stopped in mid-stride (`gaitOf` now has all the picture has: **whatever changes a step in `PPL_VTX` has to be changed there too**). Setting off
-  and stopping, both feet were eased into place at once, and the standing one was dragged two units back: now it stays where it is and only the other one moves. And who walked past a little tram was shifted out of its lane
-  sideways: they turn their steps that way now. Slipping is 0 to 9 in a hundred over five years (it was 2 to 16); the test's limit went down from 15 to 12.
+  and stopping, both feet were eased into place at once, and the standing one was dragged two units back: now it stays where it is and only the other one moves. And who walked past a little tram, or
+  stepped aside in its lane, was moved by the tram and not by their feet: their steps go by it now (`acwJz`, `acwRz`). Who stood and was knocked went off at once while the body was still turning, the feet stepping the way
+  it faced: the feet now step the way they go (`acwWy`), whatever the body does above them. And who is knocked from behind stumbles forward and then turns round to see who it was; they used to spin half round and go
+  backwards. Slipping is 0 to 8 in a hundred over five years (it was 2 to 16); the test's limit went down from 15 to 12. Left: for a frame now and then a toe goes 5 cm into the boards in a quick jump back.
 
 Tried and dropped
 - A hard-edged shade that followed the relief broke into blotches. A line wherever the map lay deep came out as dark holes. What is drawn has to be a decision, not a threshold.
