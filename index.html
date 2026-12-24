@@ -50108,12 +50108,12 @@ function novaListen(P, me, t){
  *   SECOND DIVE      off the edge, the length of the wreck, which is going down beside you
  *   NEARER           the lowest pass, the nearest, the steepest lean
  *   FINAL APPROACH   long waves between the sails
- *   THE COUNT        down into the last hollow, and from there the whole climb, ten to one, into the star
+ *   THE COUNT        down into the last hollow, and from there the whole climb, ten to one, steeper all the way, so the star stands over it to the end
  * Her lanes run side by side (z -400, -250, -55; 250, 400), so at any place they are at different heights: the road you were on
  * and the road you will be on hang over you and under you.
  * NV_ROAD: how far along (in plan), how high. A natural cubic through them, so the curvature has no step in it. Grades to a
  * quarter; no crest tighter than the lens can see over (nvLens). The control points are the old road's, taken again every 43. */
-const NV_ROAD=[[0,14],[280,14],[470,15],[640,28],[820,64],[1000,108],[1160,140],[1310,152],[1480,142],[1680,104],[1880,62],[2090,33],[2340,23],[2650,22],[3000,21],[3300,25],[3560,42],[3780,82],[3960,120],[4120,142],[4260,147],[4464,136],[4640,104],[4800,64],[4960,36],[5120,32],[5320,48],[5560,80],[5780,108],[5950,119],[6090,115],[6260,84],[6430,40],[6590,4],[6760,-16],[6950,-22],[7250,-22],[7600,-21],[7860,-12],[8030,6],[8170,14],[8310,4],[8470,-14],[8620,-10],[8760,2],[8900,-10],[9060,-38],[9220,-60],[9380,-66],[9540,-54],[9700,-22],[9860,18],[10020,56],[10170,84],[10290,97],[10392,103]], NV_PLAN=10392;
+const NV_ROAD=[[0,14],[280,14],[470,15],[640,28],[820,64],[1000,108],[1160,140],[1310,152],[1480,142],[1680,104],[1880,62],[2090,33],[2340,23],[2650,22],[3000,21],[3300,25],[3560,42],[3780,82],[3960,120],[4120,142],[4260,147],[4464,136],[4640,104],[4800,64],[4960,36],[5120,32],[5320,48],[5560,80],[5780,108],[5950,119],[6090,115],[6260,84],[6430,40],[6590,4],[6760,-16],[6950,-22],[7250,-22],[7600,-21],[7860,-12],[8030,6],[8170,14],[8310,4],[8470,-14],[8620,-10],[8760,2],[8900,-10],[9060,-38],[9220,-60],[9380,-66],[9540,-59],[9700,-44],[9860,-22],[10020,6],[10170,39],[10290,70],[10392,102]], NV_PLAN=10392;
 // which Nova this is: the page's own choice when you race alone; in a room, always the road everybody else is on
 function novaRoad(){ const t=TRACKS.find(q=>q.nova), R=t._r; let room=false; try{ room=!!(NET.on || NET.lobby || NET.host); }catch(_){}   /* (NET is not there yet on the first call) */ const ask=room || NOVA_ASK==null ? null : NOVA_ASK;
   NOVA_ON=ask!=='0'; NOVA_DEEP=ask==null; t.ctrl=NOVA_DEEP ? (R.deep||(R.deep=nvLift(R.ctrl))) : R.ctrl; t.rev=NOVA_DEEP ? 1 : 0; t.jumps=NOVA_DEEP ? [0.3878] : R.jumps;   // (the ramp two hundred short of the summit: the flight goes over it)
@@ -50334,15 +50334,11 @@ function nvBarTex(){ const n=512, D=new Uint8Array(n*4); for(let i=0;i<n;i++){ c
   const t=new T.DataTexture(D,n,1,T.RGBAFormat); t.magFilter=t.minFilter=T.LinearFilter; t.needsUpdate=true; return t; }
 function nvRoad(road, bar){ const g=road.geometry, n=g.attributes.position.count, N=SAMP.length, C=new Float32Array(n*3), c=[0,0,0]; for(let i=0;i<n;i++){ nvNeon(Math.min(1,(i>>1)/(N-1)),c); C[i*3]=c[0]; C[i*3+1]=c[1]; C[i*3+2]=c[2]; } g.setAttribute('color',new T.BufferAttribute(C,3));
   road.material=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:Object.assign({tBar:{value:bar}}, NV_U),
-    defines:NOVA_DEEP ? {NV_DEEP:1} : {},
-    vertexShader:'attribute vec3 color; varying vec3 vW, vC, vN; varying vec2 vUv; void main(){ vUv=uv; vC=color; vN=normal; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-    fragmentShader:'precision highp float; varying vec3 vW, vC, vN; varying vec2 vUv; uniform sampler2D tNz; uniform vec3 uSun, uAmb; uniform float uLv, uT; uniform vec2 uWv; '+NV_NEB+NV_LINE+NV_BAR+`
+    vertexShader:'attribute vec3 color; varying vec3 vW, vC'+(NOVA_DEEP ? ', vN' : '')+'; varying vec2 vUv; void main(){ vUv=uv; vC=color; '+(NOVA_DEEP ? 'vN=normal; ' : '')+'vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'precision highp float; varying vec3 vW, vC'+(NOVA_DEEP ? ', vN' : '')+'; varying vec2 vUv; uniform sampler2D tNz; uniform vec3 uSun, uAmb; uniform float uLv, uT; uniform vec2 uWv; '+NV_NEB+NV_LINE+NV_BAR+`
       void main(){ float s=vUv.y*260.0, la=(vUv.x-0.5)*44.0, u=vUv.y/40.0; vec3 V=normalize(cameraPosition-vW), L=vec3(0.0,105.0,0.0)-vW; float r=length(L); L/=r;
-        vec2 nz=texture2D(tNz,vW.xz*0.021).rg-0.5; vec3 N=normalize(vec3(nz.x*0.05,1.0,nz.y*0.05)); float vy=V.y;
-        #ifdef NV_DEEP
-        N=normalize(vN); if(N.y<0.0) N=-N; vy=dot(V,N); N=normalize(N+vec3(nz.x*0.05,0.0,nz.y*0.05));
-        #endif
-        vec3 R=reflect(-V,N); float f=0.10+0.90*pow(1.0-max(0.0,vy),4.0), sh=nvBar(vW);
+        vec2 nz=texture2D(tNz,vW.xz*0.021).rg-0.5; `+(NOVA_DEEP ? 'vec3 N=normalize(vN); if(N.y<0.0) N=-N; float vy=dot(V,N); N=normalize(N+vec3(nz.x*0.05,0.0,nz.y*0.05)); vec3 R=reflect(-V,N); float f=0.10+0.90*pow(1.0-max(0.0,vy),4.0), sh=nvBar(vW);'   // (the glass holds the sky at the slope it lies at)
+          : 'vec3 N=normalize(vec3(nz.x*0.05,1.0,nz.y*0.05)), R=reflect(-V,N); float f=0.10+0.90*pow(1.0-max(0.0,V.y),4.0), sh=nvBar(vW);')+`
         vec3 c=vec3(0.006,0.006,0.020)+uAmb*0.09; c+=nvNeb(R)*min(f,0.42)*0.9;
         c+=vC*0.125+vec3(0.016,0.013,0.036);                                                  // the glass is stained the part's own colour, deep: the racers are drawn with a black line, and black glass swallowed it
         float g=max(0.0,dot(R,L)); c+=uSun*sh*(pow(g,190.0)*1.05+pow(g,14.0)*(0.10+0.32*smoothstep(150.0,520.0,r)))*(1.0-0.55*smoothstep(0.86,0.91,u));                          // the star, laid down the road
@@ -50361,7 +50357,7 @@ function nvDeck(B,i0,i1){ const I=nvSteps(i0,i1), c0=[0,0,0], c1=[0,0,0], M=SAMP
   const PR=[[22.0,0.16,23.0,0.16,1,1.35],[23.0,0.10,29.2,0.10,0,0x17142a],[29.2,0.10,29.35,1.5,0,0x2a2540],[29.35,1.5,30.05,1.5,1,1.2],[30.05,1.5,30.9,-3.8,0,0x1d1a30],[30.52,-1.5,30.66,-2.3,1,0.75]];
   for(const sd of [1,-1]) for(const [l0,y0,l1,y1,lamp,v] of PR){ let ny=l1-l0, nl=-(y1-y0); const h=Math.hypot(ny,nl); ny/=h; nl/=h; if(lamp && l0>30.1){ nl=1; ny=0; }
     for(let q=1;q<I.length;q++){ const s=SAMP[I[q-1]], e=SAMP[I[q]], us=I[q-1]/M, ue=I[q]/M; if(lamp){ nvNeon(us,c0); nvNeon(ue,c1); } else { c0[0]=c1[0]=(v>>16&255)/255; c0[1]=c1[1]=(v>>8&255)/255; c0[2]=c1[2]=(v&255)/255; }
-      const put=(k,l,y,c,u)=>{ const S=sb(k), Q=cb(k); P.push(k.p.x+k.bn.x*l*sd-k.n.x*S*y, k.p.y+S*l*sd+Q*y, k.p.z+k.bn.z*l*sd-k.n.z*S*y); N.push(k.bn.x*nl*sd-k.n.x*S*ny,S*nl*sd+Q*ny,k.bn.z*nl*sd-k.n.z*S*ny); C.push(c[0],c[1],c[2]); A.push(lamp ? v : 0, u); };
+      const put=(k,l,y,c,u)=>{ const S=sb(k), Q=cb(k); if(!S){ P.push(k.p.x+k.n.x*l*sd, k.p.y+y, k.p.z+k.n.z*l*sd); N.push(k.n.x*nl*sd,ny,k.n.z*nl*sd); } else { P.push(k.p.x+k.bn.x*l*sd-k.n.x*S*y, k.p.y+S*l*sd+Q*y, k.p.z+k.bn.z*l*sd-k.n.z*S*y); N.push(k.bn.x*nl*sd-k.n.x*S*ny,S*nl*sd+Q*ny,k.bn.z*nl*sd-k.n.z*S*ny); } C.push(c[0],c[1],c[2]); A.push(lamp ? v : 0, u); };
       put(s,l0,y0,c0,us); put(s,l1,y1,c0,us); put(e,l0,y0,c1,ue); put(s,l1,y1,c0,us); put(e,l1,y1,c1,ue); put(e,l0,y0,c1,ue); } } }
 /* the grid: the road's lines go on past its edge into the dark, on nothing, and fade: what the speed is read against */
 function nvGrid(){ const P=[], C=[], U=[], J=[], M=SAMP.length-1, I=nvSteps(0,M), c=[0,0,0], W=86;
