@@ -110,7 +110,10 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
 - **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
   the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
-- **Light models the body, not lines** (his drawing over the twelve sitters, 2026-12-24). Near the lens each muscle that shows is a soft swelling the light falls on (`pplFlesh` in `e2_paint.js`): plain on a lean
+- **Real muscles, not painted ones** ("go back to the original rigging with muscles instead of putting fake muscles", 2026-12-24). A muscle's shape comes from the study's rig (`anatomy/rig.mjs`: muscles fixed to
+  bones that move; a tendon keeps its length, the fleshy part bunches or thins). To change one, change the rig, look at it bent and straight (`anatomy/rig.sh`), then run `anatomy/to-muscle.sh` (about 4 minutes)
+  to measure `e3_muscle.js` again. Never draw a muscle on the game's figure.
+- **Light models the body, not lines** (his drawing over the twelve sitters, 2026-12-24). Near the lens the light falls on those muscles (`pplFlesh` in `e2_paint.js`): plain on a lean
   man, half as strong on a woman, faint on a child or a stout person. Skin's shade is a warm brown, never mauve; the line round the figure is thin and dark brown.
 - **Weight shows.** Who leans back on their hands has straight, nearly upright arms that go outward from the elbow, the hands
   wide of the shoulders, flat palms, shoulders locked (up by the chin and back)
@@ -119,6 +122,7 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
 - His pictures are a manner to learn from. Do not copy one.
 
 Where it is done: `e3_tables.js` (the measured body in slices; made by `anatomy/to-game.mjs` from the study, never by hand),
+`e3_muscle.js` (how the muscles push it out in each pose; made by `anatomy/to-muscle.mjs`, never by hand),
 `e3_figure.js` (the clothes on it), `e3_body.js` (how it is joined and bent), `e_people.js` (`PPL_VTX`
 poses, `PPL_CONTOUR` the line, `pplFlat` the light, `pplLap` a skirt when she sits), `e2_paint.js` (what is painted on: faces, hair,
 lapels, the telephone). Near people (under about 200 units) get the fine figure; far ones are kept simple on purpose.

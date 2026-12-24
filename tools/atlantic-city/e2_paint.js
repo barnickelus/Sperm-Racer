@@ -4,6 +4,33 @@
   // and thins. Nothing here has a triangle of its own. (The codes: 10 a jacket, 11 a frock, 12 a T-shirt, 13 a tank top, 14 a
   // sundress, 15 a fitted top with a bag's strap across it, 16 a hoodie, 17 a windbreaker, 18 a cardigan over a blouse, 19 a
   // bathing suit; 20 the neck; 21 the face; 22 a bare chest and back, 23 a woman's; 24 a boy's sailor blouse; 25 a quilted winter coat. vFc and vFd carry who it is: PPL_VTX.)
+  // THE FLESH. The study's muscles (anatomy/rig.mjs) hang on its bones; where they push the skin out, and how that changes as the arm, the elbow and
+  // the knee move, is measured and kept as maps (e3_muscle.js). A person near the eye is the smooth figure with those maps laid on it: every point
+  // is moved out or in by them before its joints turn, and the light turns by their slope. So the breast is drawn long when the arm goes back, the
+  // cap of the shoulder stands up when it is raised, and the upper arm fills when the elbow bends. (Until 24 December 2026 the muscles were painted on.
+  // The steward: "We might want to go back to the original rigging with muscles instead of putting fake muscles and adjusting the simplified version?")
+  const FBM_W=2*(FBM_AT.T.nu-1)+4*FBM_AT.A.nu+6, FBM_H=2*(2*FBM_AT.T.nv-1)+2;   // (one set of maps; two sets lie side by side, the woman's above the man's; each twice as fine as measured, on a smooth curve)
+  const PPL_FLESH=`
+    uniform sampler2D uFlesh; varying vec4 vMw;
+    vec4 acwFl(float x0, float n, float u, float v, float fem, float k){ return texture2D(uFlesh,vec2((x0+0.5+u*n+k*${FBM_W}.0)/${2*FBM_W}.0,(0.5+clamp(v,0.0,1.0)*${2*(FBM_AT.T.nv-1)}.0+fem*${2*FBM_AT.T.nv}.0)/${FBM_H}.0)); }
+    float acwTurn(float a, float b){ return fract(atan(a,b)/6.2831853+1.0); }
+    // the trunk and an arm: at rest, and the arm back, forward, out, up (M), and the elbow bent (el). g: how far this place goes with the arm
+    float acwFleshU(vec3 p, float g, float fem, float st, vec4 M, float el){ float h=0.0, t=smoothstep(0.55,0.95,g), ax=abs(p.x);
+      if(t<1.0){ vec2 m=vec2(atan(ax,p.z)/3.1415927,((p.y<29.0 ? p.y : 29.0+3.4*atan(p.y-29.0,length(p.xz)))-${FBM_AT.T.v0.toFixed(1)})/${(FBM_AT.T.v1-FBM_AT.T.v0).toFixed(1)}); vec4 a=acwFl(0.0,${2*(FBM_AT.T.nu-1)}.0,m.x,m.y,fem,0.0), b=acwFl(0.0,${2*(FBM_AT.T.nu-1)}.0,m.x,m.y,fem,1.0); h=a.x*st+dot(a.yzw,M.xyz)+b.x*M.w; }
+      if(t>0.0){ float o=ax-mix(3.92,3.2,fem), f=p.z-0.15, s=31.5-p.y; s=s>=1.9 ? s : 1.9-1.6*atan(1.9-s,length(vec2(o,f))); vec2 m=vec2(acwTurn(o,f),(s-(${FBM_AT.A.v0.toFixed(1)}))/${(FBM_AT.A.v1-FBM_AT.A.v0).toFixed(1)}); vec4 a=acwFl(${2*FBM_AT.T.nu}.0,${2*FBM_AT.A.nu}.0,m.x,m.y,fem,0.0), b=acwFl(${2*FBM_AT.T.nu}.0,${2*FBM_AT.A.nu}.0,m.x,m.y,fem,1.0); h=mix(h,a.x*st+dot(a.yzw,M.xyz)+b.x*M.w+b.y*el,t); }
+      return h; }
+    float acwFleshL(vec3 p, float fem, float st, float kn){ vec2 m=vec2(acwTurn(abs(p.x)-mix(2.13,1.98,fem),p.z),(p.y-${FBM_AT.L.v0.toFixed(1)})/${(FBM_AT.L.v1-FBM_AT.L.v0).toFixed(1)}); vec2 a=acwFl(${2*FBM_AT.T.nu+2*FBM_AT.A.nu+2}.0,${2*FBM_AT.L.nu}.0,m.x,m.y,fem,0.0).xy; return a.x*st+a.y*kn; }
+    // where the upper arm points, as shares of the ways it was measured in: back, forward, out to the side, up. a, z: the shoulder's two turns (z outward)
+    vec4 acwArmWay(float a, float z, float prp){ float c=cos(a), dn=c*cos(z), o=max(c*sin(z),0.0), f=-sin(a), b=max(-f,0.0), th=acos(clamp(dn,-1.0,1.0)), q=max(o*o+f*f,1e-4), up=smoothstep(0.05,-0.9,dn), k=(1.0-up)/q; f=max(f,0.0);
+      return mix(vec4(0.7*b*b*k*min(th/0.64,1.2),f*f*k*min(th/1.5,1.0),o*o*k*min(th/1.5,1.0),up),vec4(1.0,0.0,0.0,0.0),prp); }
+  `;
+  function pplFleshTex(){ const W=2*FBM_W, a=new Uint16Array(W*FBM_H*4), F=new Float32Array(1), I=new Uint32Array(F.buffer), half=v=>{ F[0]=v; const x=I[0], s=(x>>>16)&0x8000, e=((x>>>23)&255)-112; return e<=0 ? s : s|(e<<10)|((x>>>13)&1023); };
+    const at={T:0,A:2*FBM_AT.T.nu,L:2*FBM_AT.T.nu+2*FBM_AT.A.nu+2}, ch={T:['rest','back','fwd','side','up'],A:['rest','back','fwd','side','up','elbow'],L:['rest','knee']}, B=[[0,1/6,2/3,1/6],[1/48,23/48,23/48,1/48]];   // (a smooth curve through four cells, at a cell and halfway to the next)
+    [FBM_M,FBM_F].forEach((D,w)=>{ for(const m in ch) ch[m].forEach((n,c)=>{ if(!D[m][n]) return; const M=FBM_AT[m], [sc,b64]=D[m][n], q=atob(b64), wrap=m!=='T', H=(i,j)=>{ j=Math.max(0,Math.min(M.nv-1,j)); if(wrap) i=((i%M.nu)+M.nu)%M.nu; else { i=Math.abs(i); if(i>=M.nu) i=2*M.nu-2-i; } const v=q.charCodeAt(j*M.nu+i); return (v>127?v-256:v)*sc; };
+      const nx=wrap ? 2*M.nu+1 : 2*M.nu-1, x0=at[m]+(c>3?FBM_W:0), k=c>3?c-4:c, R=new Float32Array(nx*M.nv);
+      for(let j=0;j<M.nv;j++) for(let x=0;x<nx;x++){ const i=x>>1, g=B[x&1]; R[j*nx+x]=x&1 ? g[0]*H(i-1,j)+g[1]*H(i,j)+g[2]*H(i+1,j)+g[3]*H(i+2,j) : g[1]*H(i-1,j)+g[2]*H(i,j)+g[3]*H(i+1,j); }
+      const V=(x,j)=>R[Math.max(0,Math.min(M.nv-1,j))*nx+x]; for(let y=0;y<2*M.nv-1;y++) for(let x=0;x<nx;x++){ const j=y>>1, g=B[y&1]; a[((y+w*2*M.nv)*W+x0+x)*4+k]=half(y&1 ? g[0]*V(x,j-1)+g[1]*V(x,j)+g[2]*V(x,j+1)+g[3]*V(x,j+2) : g[1]*V(x,j-1)+g[2]*V(x,j)+g[3]*V(x,j+1)); } }); });
+    const t=new T.DataTexture(a,W,FBM_H,T.RGBAFormat,T.HalfFloatType); t.magFilter=t.minFilter=T.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; }
   const PPL_PAINT=`
     varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform float uLip;
     float pfFill(float d, float f){ return 1.0-smoothstep(-f,f,d); }
@@ -45,13 +72,13 @@
         return; }
       if(k>21.5){ float w=step(22.5,k), z=0.0;
         if(w>0.5){ // the top of a bathing suit in two pieces: two cups drawn to a point, a band behind, a halter to the neck
-          float up=29.75+0.5*exp(-pow((ax-1.75)/0.8,2.0))-0.75*exp(-pow(ax/0.55,2.0)), lo=27.86+0.12*cos(ax*1.7), d=fr>0.5 ? max(y-up,lo-y) : abs(y-28.45)-0.36; if(fr>0.5) d=min(d,pfSeg(q,vec2(1.72,30.0),vec2(1.05,33.3))-0.17);
+          float up=29.75+0.5*exp(-pow((ax-1.75)/0.8,2.0))-0.75*exp(-pow(ax/0.55,2.0)), lo=27.86+0.12*cos(ax*1.7), sdw=smoothstep(2.35,3.35,ax); up=mix(up,28.81,sdw); lo=mix(lo,28.09,sdw); float d=fr>0.5 ? max(y-up,lo-y) : abs(y-28.45)-0.36; if(fr>0.5) d=min(d,pfSeg(q,vec2(1.72,30.0),vec2(1.05,33.3))-0.17); d=max(d,(vFd.x-0.5)*0.8);   // (toward the armpit the cups draw in to the width of the band behind, and it passes under the arm, not onto it)
           float in_=pfFill(d,f); c=mix(vSkn,c,in_); ink=max(ink,max(pplStroke(d,P,f),fr*0.5*in_*pplStroke(ax-0.12,P*0.6,f)*step(y,29.6))); if(in_>0.5) return; }                                                               // bare: the collarbones, the chest, the navel; behind, the spine and the shoulder blades
         if(fr>0.5){ c*=pfSkin(x,y,fr,f,ink,1.0)/max(vSkn,vec3(0.01)); ink=max(ink,(0.3-0.08*w)*pplStroke(x,0.026,f)*smoothstep(22.9,23.6,y)*smoothstep(31.4,29.0,y)); float n=length(vec2(x/0.13,(y-22.5)/0.2)); c*=1.0-0.55*(1.0-smoothstep(0.7,1.2,n)); ink=max(ink,0.6*pplStroke(pfSeg(q,vec2(0.0,22.78),vec2(0.12,22.62)),0.02,f));
-          if(w<0.5){ ink=max(ink,0.42*pplStroke((pfPec(ax,y)-1.0)*1.9,0.03,f)*smoothstep(30.0,28.9,y)*smoothstep(0.35,1.1,ax)*smoothstep(3.6,2.6,ax)); c=mix(c,c*vec3(0.74,0.58,0.56),pfFill(length(vec2(ax-1.95,y-29.35))-0.17,f)*0.85);
-            ink=max(ink,0.10*max(pplStroke(y-26.4-0.1*ax*ax,0.02,f),pplStroke(y-24.8-0.08*ax*ax,0.02,f))*smoothstep(1.5,0.6,ax)*smoothstep(0.05,0.3,ax)); ink=max(ink,0.4*pplStroke(pfSeg(q,vec2(2.9,20.6),vec2(1.9,18.4)),0.024,f)); }
+          if(w<0.5){ ink=max(ink,0.26*pplStroke((pfPec(ax,y)-1.0)*1.9,0.03,f)*smoothstep(30.0,28.9,y)*smoothstep(0.35,1.1,ax)*smoothstep(3.6,2.6,ax)); c=mix(c,c*vec3(0.74,0.58,0.56),pfFill(length(vec2(ax-1.95,y-29.35))-0.17,f)*0.85);
+            ink=max(ink,0.3*pplStroke(pfSeg(q,vec2(2.9,20.6),vec2(1.9,18.4)),0.024,f)); }
           c*=1.0-0.1*exp(-pow((y-28.15)/0.5,2.0)-pow((ax-1.7)/1.2,2.0))*(1.0-w); }
-        else { ink=max(ink,0.36*pplStroke(x,0.03,f)*smoothstep(21.0,22.5,y)*smoothstep(32.6,31.0,y)); ink=max(ink,0.2*pplStroke(length(vec2((ax-2.9)/0.62,(y-30.2)/1.0))*1.6-1.6*1.05,0.026,f)*smoothstep(3.0,2.5,ax)*smoothstep(28.7,29.3,y)*smoothstep(31.6,30.8,y)); }
+        else { ink=max(ink,0.36*pplStroke(x,0.03,f)*smoothstep(21.0,22.5,y)*smoothstep(32.6,31.0,y)); }
         return; }
       if(k>19.5){ c*=mix(vec3(1.0),vec3(0.72,0.575,0.49),smoothstep(-0.25,0.75,L.z)*pfChin(x,y,f)); ink=max(ink,0.45*fr*pplStroke(pfSeg(q,vec2(0.16,32.9),vec2(0.86,34.9)),0.026,f)); return; }   // the neck: the jaw's shade, and the two cords of it
       if(k<10.5){
@@ -156,28 +183,10 @@
     // (pplBump), so it costs no triangles. st: how much of it shows on this person (lean and grown, much; stout, a woman, a child, little).
     float pfG(float v, float w){ v/=w; return exp(-v*v); }
     float pfW(float a, float b, float s, float y){ return smoothstep(a-s,a+s,y)*smoothstep(b+s,b-s,y); }                       // (from a to b, with soft ends)
-    float pplFlesh(vec4 L, vec4 B){ float k=L.w, x=L.x, y=L.y, z=L.z, ax=abs(x), st=B.w, fem=step(0.5,B.y)*step(B.y,1.5), h=0.0; if(st<0.01) return 0.0; vec2 q=vec2(ax,y);
-      if(k>19.5){ if(k>20.5 && k<21.5) return 0.0;                                                                              // the trunk and the neck
-        if(z>0.0){ float fr=smoothstep(0.0,0.9,z), m=1.0-fem;
-          h+=0.09*pfG(pfSeg(q,vec2(0.45,32.55),vec2(2.9,32.95)),0.17)-0.06*pfG(pfSeg(q,vec2(0.9,33.05),vec2(2.4,33.4)),0.25)+0.08*pfG(pfSeg(q,vec2(0.3,32.8),vec2(1.45,35.9)),0.16);
-          float pd=pfPec(ax,y);
-          h+=m*0.33*smoothstep(1.12,0.42,pd);
-          float ab=smoothstep(2.35,1.0,ax)*pfW(21.0,28.2,0.9,y); h+=mix(1.0,0.35,fem)*0.12*ab*smoothstep(0.0,0.55,ax);
-          h-=m*0.055*ab*smoothstep(1.7,0.5,ax)*(pfG(y-26.5-0.16*ax*ax,0.3)+0.8*pfG(y-24.9-0.12*ax*ax,0.3));
-          h+=m*0.028*sin((y+0.75*ax)*4.6)*pfW(24.8,27.4,0.7,y)*pfW(2.4,3.2,0.35,ax);
-          h-=mix(0.10,0.06,fem)*pfG(pfSeg(q,vec2(3.2,21.8),vec2(1.2,18.4)),0.3); h*=fr; }
-        else { float bk=smoothstep(0.0,0.9,-z); h-=0.18*pfG(ax,0.26)*pfW(19.8,32.0,0.8,y); h+=0.10*pfG(ax-0.9,0.5)*pfW(20.2,28.0,1.0,y);
-          { float d=length(vec2((ax-2.75)/1.5,(y-29.7)/2.2)); h+=0.17*exp(-1.7*d*d); } h-=0.045*pfG(pfSeg(q,vec2(1.5,31.0),vec2(1.95,28.2)),0.32);
-          h-=0.05*pfG(pfSeg(q,vec2(3.2,27.4),vec2(0.7,21.6)),0.32)+0.08*pfG(length(vec2(ax-0.95,y-20.6)),0.3); h*=bk; } }
-      else if(y>18.8 && ax>2.4){ float o=ax-mix(4.02,3.3,fem)-0.03*max(25.0-y,0.0), f=z-0.17, l=max(length(vec2(o,f)),0.05), co=o/l, ca=f/l, up=max(-ca,0.0); // an arm: co outward, ca forward
-        h+=0.17*smoothstep(-0.15,0.9,y-27.2-2.3*pow(1.0-max(co,0.0),1.3))*smoothstep(32.0,30.2,y)*smoothstep(-0.05,0.6,co);     // the cap of the shoulder, to its point halfway down the outside
-        h+=0.15*smoothstep(0.25,0.95,ca)*pfW(25.9,28.7,0.6,y)-0.07*pfG(ca+0.05,0.26)*pfW(25.6,28.4,0.5,y)+0.13*smoothstep(0.2,0.9,up)*pfW(26.6,29.3,0.7,y)-0.06*pfG(o,0.17)*smoothstep(0.3,0.8,up)*pfW(25.4,27.4,0.4,y);
-        h+=0.13*pfG(co-0.7,0.4)*smoothstep(-0.7,0.1,ca)*pfG(y-23.7,1.35)+0.08*pfG(co+0.7,0.45)*pfG(y-23.3,1.4)-0.06*pfG(o+0.1,0.16)*smoothstep(0.3,0.8,up)*pfW(20.6,23.9,0.6,y)-0.05*pfG(y-24.75,0.3)*smoothstep(0.4,0.95,ca); }
-      else if(B.x>1.5 && y<18.8){ float o=ax-mix(2.03,1.88,fem)-0.25*pfG(y-14.6,2.0), fr=smoothstep(-0.1,0.5,z), bk=smoothstep(0.35,-0.5,z);                    // a leg: o outward
-        h+=fr*(0.24*pfG(length(vec2(o/0.6,(y-10.65)/0.72)),1.0)+0.06*pfG(o,0.2)*pfW(8.9,9.9,0.3,y)-0.10*pfG(abs(o)-0.85,0.3)*pfG(y-10.4,0.9)+0.14*pfG(length(vec2((o+0.75)/0.55,(y-12.5)/1.05)),1.0)+0.10*pfG(length(vec2((o-0.8)/0.5,(y-13.6)/1.6)),1.0)+0.06*pfG(o-0.05,0.4)*pfW(12.8,16.6,0.8,y)+0.07*pfG(o+0.18,0.17)*pfW(3.2,9.0,0.6,y));
-        h+=bk*(0.13*pfG(length(vec2((o+0.5)/0.48,(y-7.3)/1.6)),1.0)+0.11*pfG(length(vec2((o-0.5)/0.48,(y-7.8)/1.5)),1.0)+0.07*pfG(o,0.17)*pfW(2.2,4.8,0.5,y)-0.07*pfG(y-10.4,0.4)*smoothstep(0.9,0.3,abs(o))+0.05*pfG(abs(o)-0.6,0.25)*pfW(10.4,12.0,0.5,y));
-        h+=0.11*pfG(length(vec2(z+0.12,y-(o<0.0 ? 2.1 : 1.85))),0.27)*smoothstep(0.3,0.55,abs(o)); }
-      return h*st; }
+    // (how far the skin stands out here, for the light to turn on: the same sum the points were moved by, PPL_FLESH. L the place at rest, B: x how
+    //  far it goes with the arm, 2 for a leg; y a woman; z how far the elbow or the knee is bent; w how much of the relief shows. M: the arm on this side)
+    float pplFlesh(vec4 L, vec4 B, vec4 M){ if(B.w<0.01 || L.w>20.5 && L.w<21.5) return 0.0; float fem=step(0.5,B.y)*step(B.y,1.5);
+      return B.x>1.5 ? acwFleshL(L.xyz,fem,B.w,B.z) : acwFleshU(L.xyz,B.x,fem,B.w,M,B.z); }
 
     // HAIR, in locks: flat ribbons of a few near tones laid side by side, each with its line, all of them running in one long
     // wave from the crown down; a flat plane of light goes across them where the head turns to the sky. (mul: the tone of the lock)

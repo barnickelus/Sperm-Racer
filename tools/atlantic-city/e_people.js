@@ -433,7 +433,7 @@
   `;
   const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying vec3 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
-  `+PPL_WHERE+PPL_GAIT+`
+  `+PPL_FLESH+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
     // that cross the town with the wind, about sixty metres from one to the next, so skirts and hair lift along the boards
     // in a wave and not all at once.
@@ -562,6 +562,7 @@
       ${outer ? 'wd*=mix(1.5,1.1,nr); bp+=nn*wd*aSk.w; float gd=pose>5.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); vec3 vw=normalize(bp-cameraPosition); bp+=vw*min(5.5*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02));' : `wd*=mix(0.7,1.0,smoothstep(150.0,300.0,cd));
       float jn=1.0; if(part>7.5 && part<9.5 && vLn.y<18.6 && aPS.z<27.5) jn=lnc>25.5 && lnc<26.5 ? 1.0-smoothstep(16.15,16.95,vLn.y) : lnc>26.5 ? 1.0-smoothstep(17.25,18.05,vLn.y) : lnc<0.5 ? smoothstep(16.68,17.2,vLn.y) : 1.0;
       else if(part>5.5 && part<7.5 && aPS.y<1.0 && vLn.y<1.6) jn=lnc>25.5 ? smoothstep(3.05,3.75,vLn.z) : 1.0-smoothstep(2.7,3.3,vLn.z);
+      else if(part>2.5 && part<4.5 && opt<22.5) jn=smoothstep(29.4,27.4,vLn.y);   // (nor has the arm, until it is clear of the trunk)
       else if(part<0.5 && lnc<27.5) jn=1.0-smoothstep(0.04,0.25,(aPS.x-part)*2.5);   // (and where the trunk runs into the arm it has none: it was left as a slit in the cloth beside the armpit)
       bp+=nn*(wd*jn-0.03*(1.0-jn))*aSk.w;`} }`;
   const PPL_VTX=(ink)=>`{
@@ -872,9 +873,17 @@
       else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
     vec3 p=bp, n=hn; float bend=0.0, sgx=bp.x<0.0 ? -1.0 : 1.0;
+    // (the muscles, near to: PPL_FLESH. Bare skin takes all of it; cloth lies over the small forms, and only follows half of what the joints change)
+    float flS=aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.7 : 1.0), flJ=0.0; vMw=vec4(0.0);
+    if(cd<300.0 && show>0.5 && (opt<0.5 || opt>19.5 && opt<22.5) && (part<0.5 || pLg || pArm)){ float sl0=floor(aPS.y+0.01), near=1.0-smoothstep(200.0,300.0,cd), bare=sl0<0.5 || lnc>19.5 && lnc<20.5 || lnc>21.5 && lnc<23.5 ? 1.0 : 0.0, q=(aSk.w<0.75 ? 0.4 : 1.0-0.45*fatP), h=0.0;
+      if(pLg){ flJ=q*clamp((pLf ? knL : knR)/1.6,0.0,1.1); if(bare>0.5) h=acwFleshL(bp,fem,flS,flJ); }
+      else { float s=part<0.5 ? smoothstep(-1.0,1.0,bp.x) : step(0.0,bp.x); vMw=q*mix(acwArmWay(armL,-armZL,prp),acwArmWay(armR,armZR,prp),s); flJ=q*clamp(acos(clamp(mix(cos(elL)*cos(elZL),cos(elR)*cos(elZR),s),-1.0,1.0))/1.95,0.0,1.1)*(1.0-prp);
+        float jo=max(bare,part<0.5 && (lnc>12.5 && lnc<14.5 || lnc>18.5 && lnc<19.5) ? smoothstep(0.55,0.95,wA) : 0.0); h=acwFleshU(bp,part<0.5 ? wA : 1.0,fem,0.8*flS*jo,vMw*vec4(0.6,0.5,0.45,0.45),0.7*flJ)*mix(0.5,1.0,jo); }   // (jo: a tank top, a sundress and a bathing suit have no sleeves: where the bare arm comes out of them the two must agree, or the shoulder has a crack round it)
+        // (the points take less of it than the light does: where skin folds on skin the full measure would tear)
+      p+=n*h*near; }
     // (the flesh on this one: out from the middle of whatever it lies on)
-    if(gro>0.0){ bool ar=part>2.5 && part<4.5 || part>7.5 && part<9.5; float w=fat*(ar ? 1.0-0.5*pear : mix(1.0-0.5*pear,1.0+0.7*pear,smoothstep(19.0,23.5,bp.y)));
-      vec2 v=bp.xz-(ar ? vec2(sgx*(fem>0.5 ? 3.3 : 4.02),0.15) : pLg ? vec2(sgx*2.3,-1.3*smoothstep(14.5,18.2,bp.y))*(1.0-smoothstep(15.6,18.6,bp.y)) : vec2(0.0)); v*=gro*w/max(length(v),0.4); p.xz+=v;
+    if(gro>0.0){ bool ar=part>2.5 && part<4.5 || part>7.5 && part<9.5; float aw=ar ? 1.0 : part<0.5 ? wA : 0.0, w=fat*mix(mix(1.0-0.5*pear,1.0+0.7*pear,smoothstep(19.0,23.5,bp.y)),1.0-0.5*pear,aw);
+      vec2 v=bp.xz-(pLg ? vec2(sgx*2.3,-1.3*smoothstep(14.5,18.2,bp.y))*(1.0-smoothstep(15.6,18.6,bp.y)) : vec2(0.0)), va=bp.xz-vec2(sgx*(fem>0.5 ? 3.3 : 4.02),0.15); v=mix(v/max(length(v),0.4),va/max(length(va),0.4),aw)*gro*w; p.xz+=v;   // (and where the arm grows out of the trunk, as much from the arm's own middle as the place goes with the arm: taken from one or the other, the two did not meet, and a hair of daylight ran round the shoulder)
       if(pLg) p.x=sgx*max(p.x*sgx,0.02); else if(!ar) n.y+=gro*w*(bp.y-22.8)*0.09*abs(n.z)*(1.0-wA); }
     if(part<0.5 || pLg || pSk){ float hy=(bp.y-18.5)/3.6, ky=(bp.y-10.5)/4.2; p.x*=1.0+0.095*(2.0*fract(h2*41.3)-1.0)*exp(-hy*hy)*(1.0-wA)*grown;
       if(pLg) p.x+=sgx*grown*(0.26*(2.0*fract(h3*5.7)-1.0-fatP)*exp(-ky*ky)+0.3*fatP*(1.0-smoothstep(14.0,19.0,bp.y))); }
@@ -949,7 +958,11 @@
       // (a joint is not a hinge between two pipes: the bend is spread over a few inches of the arm, so the flesh goes round the
       //  elbow in one piece and the line along it does not break; the shoulder's share, wA, was worked out when the body was made)
       { float w=part<0.5 ? 0.0 : 1.0-smoothstep(23.7,25.9,bp.y); if(w>0.0){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez*w); n.xy=acwR(n.xy,ez*w); p.yz=acwR(p.yz,e*w); n.yz=acwR(n.yz,e*w); p.x+=sx; p.y+=24.8; } }
-      { float w=wA; p.y-=31.5; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.x-=sx; p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w); p.x+=sx; p.y+=31.5;
+      { float w=wA; p.y-=31.5; p.x-=sx; vec3 p0=p; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w);
+        // (under a lifted arm the skin is drawn tight from the ribs to the arm, by the short way across; carried round the joint at its
+        //  full reach, as the top of the shoulder is, it stood out as a web with a corner to it: the steward's raised arms, 2026-12-24)
+        { float k=0.62*smoothstep(0.2,0.95,1.0-cos(a)*cos(z))*smoothstep(-0.9,-2.6,p0.y)*min(6.0*w*(1.0-w),1.0); if(k>0.0){ vec3 p1=p0; p1.yz=acwR(p1.yz,a); p1.xy=acwR(p1.xy,z); p=mix(p,mix(p0,p1,w),k); } }
+        p.x+=sx; p.y+=31.5;
         // (an arm that goes up past the level takes its shoulder blade and collar bone with it: up and in, toward the ear)
         float up2=smoothstep(0.5,1.7,1.0-cos(a)*cos(z))*w; p.y+=0.95*up2; p.x-=sign(sx)*0.55*up2; } if(opt>28.5 && opt<29.5){ p+=hung; n=hn0; } }
     else if(part>4.5 && part<5.5){
@@ -1007,14 +1020,13 @@
       // between them like a cloth between two posts; the breastbone comes forward, and the breast muscles are drawn long and flat from it up
       // to the arms (the steward, 2026-12-24: "the shoulders can lock and the ribcage sags and stretch pectorials").
       if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.9,4.9,abs(bp.x)),1.0,wA), cy=(bp.y-28.4)/2.6;
-        { float o=abs(bp.x)-(fem>0.5 ? 3.5 : 4.2), b=(bp.y-29.6)/1.7; p.x+=(bp.x<0.0 ? -1.0 : 1.0)*prp*0.34*w*smoothstep(-0.2,1.0,o)*exp(-b*b); { float t=(o-0.85)/0.6, d=(o+1.4)/0.8; p.y+=prp*(0.24*exp(-t*t)*smoothstep(29.9,31.2,bp.y)-0.10*exp(-d*d)*smoothstep(30.9,31.9,bp.y)); } }   // (the cap of the shoulder is a dome over its joint, and there is a dip between it and the neck)
         p.y-=prp*0.75*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
       p.z+=pz; p.y+=py; { float s=mix(p.y,31.5,wA)-acwHY-0.5, lw=pLg || part>9.5 ? smoothstep(-1.8,0.4,bp.y-acwHY-0.5) : 1.0; vec3 q=acwSpine(s,lean*act*lw,acwCu*act*(pLg ? mix(smoothstep(-5.0,-2.4,bp.y-acwHY-0.5),lw,smoothstep(-1.5,1.2,bp.z)) : lw));   // (a thigh lying along a seat is no higher than the hip it hangs from, however far the back bends)
         vec2 o=acwR(vec2(p.y-s-acwHY-0.5,p.z+0.8),q.z); p.yz=vec2(acwHY+0.5+q.x,q.y-0.8)+o; n.yz=acwR(n.yz,q.z); }
-      if(acwCu>0.0 && (pLg || part<0.5)){ float sq=(bp.y-19.7)/(bp.y>19.7 ? 1.7 : 2.4), bq=acwCu*exp(-sq*sq)*(1.0-wA); float sh=part<0.5 && aPS.y>=1.0 ? 0.5*acwCu*(1.0-smoothstep(21.0,24.5,bp.y))*(1.0-wA) : 0.0; p.z-=(2.7*bq+sh)*smoothstep(-0.4,-3.0,bp.z); p.x+=(1.3*bq+sh)*sgx*smoothstep(1.2,3.6,abs(bp.x)); }   // (and the seat spreads under the weight on it)
+      if(acwCu>0.0 && (pLg || part<0.5)){ float sq=(bp.y-19.7)/(bp.y>19.7 ? 1.7 : 2.4), bq=acwCu*exp(-sq*sq)*(1.0-wA); float sh=part<0.5 && aPS.y>=1.0 && abs(lnc-23.0)>0.5 ? 0.5*acwCu*(1.0-smoothstep(21.0,24.5,bp.y))*(1.0-wA) : 0.0; p.z-=(2.7*bq+sh)*smoothstep(-0.4,-3.0,bp.z); p.x+=(1.3*bq+sh)*sgx*smoothstep(1.2,3.6,abs(bp.x)); }   // (and the seat spreads under the weight on it; sh: a shirt that hangs over the trousers keeps clear of them)
       if(part<0.5) bend=clamp(abs(lean)*4.0+abs(twist)*2.5+abs(roll)*3.0,0.0,1.5);
       p.x+=sway*act*clamp(p.y/19.0,0.0,1.0); }
     // (the feet, on a turn. Each is where the walk itself was, or will be, when it is under the hips, and faces as they did there; so
@@ -1053,7 +1065,7 @@
       vFc=vec4(mix(1.5*(fract(sin(tk*12.9898+ph*78.2)*43758.5453)-0.5)*(1.0-0.7*phn),clamp((rel-headY)*1.3,-1.0,1.0),look), mix(0.9*(fract(sin(tk*7.31+ph*31.7)*24634.6345)-0.55)-0.9*phn,0.2,look), lid, own ? fract(aAim.y) : aHr.w==uSpeaker.x ? clamp(uSpeaker.z*3.7,0.0,1.0) : 0.0);
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
-      vFd=vec4(pArm ? 1.0 : part>0.5 && part<2.5 || part>5.5 && part<7.5 ? 2.0 : 0.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, old, aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.55 : 1.0)); }`}   // (on the body: arm or leg, who, how old, and how much of the muscles shows: pplFlesh)
+      vFd=vec4(pLg ? 2.0 : part<0.5 ? wA : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
   }`;
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
@@ -1086,8 +1098,8 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_PAINT,
+    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
+    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
         if(vLn.w>2.01 && vLn.w<2.5 && pplTips(vLn)) discard;                                             // (hair cut short ends in tips)
@@ -1095,9 +1107,9 @@
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), skB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? step(0.5,skn) : 0.0, flH=skB>0.5 ? pplFlesh(vLn,vFd) : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too)
+        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
         if(skB>0.5) c*=1.0+clamp(flH-0.05,-0.2,0.3)*0.95*(1.0-smoothstep(170.0,300.0,cdist));                  // (a hollow is a little darker than what stands up, in the shade too)
-        vec3 Nn=pplBump(normalize(vSN), vSW, skB>0.5 ? 1.7*flH*(1.0-smoothstep(170.0,300.0,cdist))*smoothstep(0.03,0.3,dot(normalize(vSN),normalize(cameraPosition-vSW))) : pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
+        vec3 Nn=pplBump(normalize(vSN), vSW, flB>0.5 ? 1.7*flH*(1.0-smoothstep(170.0,300.0,cdist))*(1.0-0.85*clamp(1.4*(vMw.y+vMw.z+vMw.w),0.0,1.0)*step(vFd.x,1.5)*smoothstep(0.1,0.35,vFd.x)*smoothstep(26.8,28.6,vLn.y))*smoothstep(0.03,0.3,dot(normalize(vSN),normalize(cameraPosition-vSW))) : pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
         float inkL=mix(1.0,mix(0.5,1.0,smoothstep(0.6,-0.1,dot(Nn,BW_L))),1.0-smoothstep(130.0,330.0,cdist)); ik*=inkL; ik2*=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : inkL;   // (a line within the form is lighter where the sun falls on it; the features of a face are not lines of that kind)
         vec3 INKW=mix(BW_INK,${bwG3(0x4a2a22)},(1.0-smoothstep(130.0,330.0,cdist))*(1.0-uNight));     // (near to, a warm brown ink)
         if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.3+(vLn.w>27.5 ? vec3(0.026,0.016,0.011) : vec3(0.035,0.03,0.04)) : mix(c*0.34,INKW,0.55), ik); }

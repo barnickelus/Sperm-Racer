@@ -3,9 +3,9 @@ import {layers} from './anatomy.mjs'; import {deflateSync} from 'node:zlib'; imp
 const crc=b=>{ let c=~0; for(const v of b){ c^=v; for(let k=0;k<8;k++) c=c&1?c>>>1^0xedb88320:c>>>1; } return ~c>>>0; };
 export function png(f,w,h,D){ const raw=Buffer.alloc((w*4+1)*h); for(let y=0;y<h;y++) D.copy(raw,y*(w*4+1)+1,y*w*4,(y+1)*w*4); const ch=(t,d)=>{ const b=Buffer.concat([Buffer.from(t),d]), l=Buffer.alloc(4), c=Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l,b,c]); }; const I=Buffer.alloc(13); I.writeUInt32BE(w); I.writeUInt32BE(h,4); I[8]=8; I[9]=6; writeFileSync(f,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',I),ch('IDAT',deflateSync(raw,{level:6})),ch('IEND',Buffer.alloc(0))])); }
 export const VIEW={front:0,left:90,back:180,right:-90,q:35,qb:145};
-export function trace(sd,deg,px,X=[-37,37],Y=[-1.5,178]){ const w=Math.round((X[1]-X[0])*px), h=Math.round((Y[1]-Y[0])*px), a=deg*Math.PI/180, C=Math.cos(a), S=Math.sin(a), Z=new Float32Array(w*h).fill(-99), N=new Float32Array(w*h*3), I=new Int16Array(w*h).fill(-1), out={w:-1};
+export function trace(sd,deg,px,X=[-37,37],Y=[-1.5,178],T0=40){ const w=Math.round((X[1]-X[0])*px), h=Math.round((Y[1]-Y[0])*px), a=deg*Math.PI/180, C=Math.cos(a), S=Math.sin(a), Z=new Float32Array(w*h).fill(-99), N=new Float32Array(w*h*3), I=new Int16Array(w*h).fill(-1), out={w:-1};
   // (the eye stands at angle a round the figure: right is (C,0,-S), toward the eye (S,0,C))
-  for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const u=X[0]+(i+.5)/px, y=Y[1]-(j+.5)/px; let t=40, d=9, hit=false; for(let n=0;n<110&&t>-40;n++){ d=sd(u*C+t*S,y,-u*S+t*C); if(d<.012){ hit=true; break; } t-=Math.min(3,Math.max(.012,d*.72)); } if(!hit) continue;
+  for(let j=0;j<h;j++) for(let i=0;i<w;i++){ const u=X[0]+(i+.5)/px, y=Y[1]-(j+.5)/px; let t=T0, d=9, hit=false; for(let n=0;n<110+T0-40&&t>-T0;n++){ d=sd(u*C+t*S,y,-u*S+t*C); if(d<.012){ hit=true; break; } t-=Math.min(3,Math.max(.012,d*.72)); } if(!hit) continue;
     const x=u*C+t*S, z=-u*S+t*C, e=.09; sd(x,y,z,out); const gx=sd(x+e,y,z)-sd(x-e,y,z), gy=sd(x,y+e,z)-sd(x,y-e,z), gz=sd(x,y,z+e)-sd(x,y,z-e), l=Math.hypot(gx,gy,gz)||1, k=j*w+i; Z[k]=t; I[k]=out.w; N[k*3]=(gx*C-gz*S)/l; N[k*3+1]=gy/l; N[k*3+2]=(gx*S+gz*C)/l; }
   return {w,h,Z,N,I,px}; }
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
