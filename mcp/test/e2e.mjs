@@ -2611,6 +2611,16 @@ await check('Kwon Jun-seo, the stylist: the same racer in better materials, his 
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
+await check('The pen: Nikandros, Sheikh Tariq, Oga Tunde, Ankhamun and Kenji each have the Neo line round what they wear and carry, and it goes where the thing itself goes', async () => {
+  const has = { spartan: ['spa-helmet', 'spa-cuirass', 'neo-tuft', 'spa-shield'], sheikhJr: ['skj-shemagh', 'skj-bisht', 'skj-falcon'], naijaJr: ['ntj-agbada', 'ntj-fila-cloth', 'ntj-coral'], pharaoh: ['pha-nemes', 'pha-collar', 'pha-uraeus'], samuraiJr: ['ktj-crescent', 'ktj-kabuto-mesh', 'kzn-armour', 'kzn-guard', 'ktj-hilt'] };
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const id of Object.keys(has)) {
+    json(await call('race_setup', { course: 'Victoria', character: id, seed: 3, rivals: ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'] })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+    json(await call('race_drive', { seconds: 1 }));
+    for (const k of has[id]) { const p = await node('pen-' + k); assert.equal(p.name, 'pen-' + k, id + ' has the line round his ' + k); assert.ok(p.visible !== false, 'and it is drawn: ' + k); }
+  }
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors: every shader is one the pen knows');
+});
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
   assert.ok(me && me.name === 'Sledge Ruckus', 'he is on the roster');
