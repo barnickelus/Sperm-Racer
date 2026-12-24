@@ -50554,19 +50554,23 @@ function nvSails(mat){ const B=nvBag(), q=new T.Quaternion(), S=[[-60,76,168,40]
   B.F=null; return B.mesh(mat,'nvSails'); }
 /* — THE COUNT: ten hoops wide enough to fly, and over each its number in neon. The housings stand still; the ring in each and
      its number are one draw, each lit by its own place in the count (uH) — */
-function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=[], K=[], J=[], col=[], cA=new T.Color(0.10,0.62,1.0), cB=new T.Color(1.0,0.78,0.30), cC=new T.Color(1.0,0.30,0.12), c=new T.Color(), m=new T.Matrix4(), v=new T.Vector3(), ring=new T.TorusGeometry(R-0.4,0.62,3,38), hs=new T.TorusGeometry(R+2.2,2.1,4,22);
+function nvHoops(P){ const U0=0.872, U1=0.985, B=nvBag(), R=NV.HOOP, pos=[], uv=[], K=[], JN=[], col=[], cA=new T.Color(0.10,0.62,1.0), cB=new T.Color(1.0,0.78,0.30), cC=new T.Color(1.0,0.30,0.12), c=new T.Color(), m=new T.Matrix4(), v=new T.Vector3(), ring=new T.TorusGeometry(R-0.4,0.62,3,38), hs=new T.TorusGeometry(R+2.2,2.1,4,22);
   for(let n=10;n>=1;n--){ const f=(10-n)/9, s=nvAt(U0+(U1-U0)*f), z=s.t.clone().negate().normalize(), x=new T.Vector3().crossVectors(new T.Vector3(0,1,0),z).normalize(), y=new T.Vector3().crossVectors(z,x); if(s.bank){ x.applyAxisAngle(z,-s.bank); y.applyAxisAngle(z,-s.bank); } m.makeBasis(x,y,z).setPosition(s.p.x,s.p.y+1,s.p.z);
     if(f<0.6) c.copy(cA).lerp(cB,f/0.6); else c.copy(cB).lerp(cC,(f-0.6)/0.4);
     B.F=m.clone(); B.put(hs,0,0,-1.2,{c:0x3a3650}); for(let k=0;k<6;k++){ const a=k/6*6.2832; B.box(Math.cos(a)*(R+3.6),Math.sin(a)*(R+3.6),-1.2,7,9,7.5,0x565070,0,0,[0,0,a]); } B.F=null;
     const add=(px,py,pz,tu,tv)=>{ v.set(px,py,pz).applyMatrix4(m); pos.push(v.x,v.y,v.z); uv.push(tu,tv); K.push(n); col.push(c.r,c.g,c.b); };
-    const b0=pos.length/3, rp=ring.attributes.position; for(let i=0;i<rp.count;i++) add(rp.getX(i),rp.getY(i),rp.getZ(i)+1.4,1270/1280,1-10/768); for(const k of ring.index.array) J.push(b0+k);
+    const J=JN[n]=[], b0=pos.length/3, rp=ring.attributes.position; for(let i=0;i<rp.count;i++) add(rp.getX(i),rp.getY(i),rp.getZ(i)+1.4,1270/1280,1-10/768); for(const k of ring.index.array) J.push(b0+k);
     const [sx,sy,sw,sh]=NV_NUM(n), b=pos.length/3, S=12.5; for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]) add(i*S,18.5+j*S,0,(sx+(i+1)/2*sw)/1280,1-(sy+(1-j)/2*sh)/768); J.push(b,b+1,b+2,b,b+2,b+3);
     P.hoops.push({k:n, u:s.u}); }
-  ring.dispose(); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); g.setIndex(J);
+  ring.dispose(); const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setAttribute('aK',new T.Float32BufferAttribute(K,1)); g.setAttribute('color',new T.Float32BufferAttribute(col,3)); 
+  // (WHAT IS NEAR COVERS WHAT IS FAR. Nothing here writes depth, so the ten are drawn from the far end to the near one: 1 first, 10 last. The list is there twice, the second time the other way round, for a lens that looks back down the run.)
+  const J1=[], J2=[]; for(let n=1;n<=10;n++) for(const k of JN[n]) J1.push(k); for(let n=10;n>=1;n--) for(const k of JN[n]) J2.push(k); g.setIndex(J1.concat(J2)); g.setDrawRange(0,J1.length);
   P.hot=new Float32Array(11); const mt=new T.ShaderMaterial({ transparent:true, depthWrite:false, side:T.DoubleSide, fog:false, uniforms:{tS:{value:nvArt().sign}, uH:{value:P.hot}},
     vertexShader:'attribute float aK; attribute vec3 color; uniform float uH[11]; varying vec2 vUv; varying vec3 vC; varying float vZ; void main(){ vUv=uv; float h=uH[int(aK+0.5)]; vC=mix(color,vec3(1.0,0.97,0.90),clamp(h-0.95,0.0,0.6)*1.1)*min(1.12,0.42+0.52*h); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); vZ=gl_Position.w; }',
     fragmentShader:'precision highp float; varying vec2 vUv; varying vec3 vC; varying float vZ; uniform sampler2D tS; void main(){ vec4 s=texture2D(tS,vUv); float a=s.a*(vUv.y>0.97 ? 1.0 : smoothstep(26.0,58.0,vZ)); if(a<0.02) discard; gl_FragColor=vec4(vC*1.25*s.r/max(s.a,0.02),a); }' });
-  const h=new T.Mesh(g,mt); h.name='nvCount'; h.frustumCulled=false; h.renderOrder=3; return {lit:h, housing:B}; }
+  const h=new T.Mesh(g,mt); h.name='nvCount'; h.frustumCulled=false; h.renderOrder=3;
+  { const a=nvAt(U0).p, b=nvAt(U1).p, way=new T.Vector3(b.x-a.x,0,b.z-a.z), e=new T.Vector3(), M=J1.length; h.onBeforeRender=(R,S,cam)=>{ g.setDrawRange(cam.getWorldDirection(e).dot(way)>=0 ? 0 : M, M); }; }
+  return {lit:h, housing:B}; }
 /* — THE ROCKS: facets and one hard light. Each part of the map has its own two shapes, turning slowly in the vertex shader; thick in the belt (the wide
      turn and the dive after it), a few everywhere else, always clear of the road and of what else stands there. — */
 function nvRockGeo(det,seed){ const g=new T.IcosahedronGeometry(1,det), p=g.attributes.position, v=new T.Vector3(), f=(x,y,z)=>Math.sin(x*2.1+seed)*Math.cos(y*1.7-seed*0.7)*Math.sin(z*2.3+seed*1.9); for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const k=1+0.34*f(v.x,v.y,v.z)+0.20*f(v.x*2.1+3,v.y*2.1,v.z*2.1)+0.07*f(v.x*5+1,v.y*5,v.z*5+2); p.setXYZ(i,v.x*k*1.18,v.y*k*0.86,v.z*k); }
