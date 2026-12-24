@@ -50564,10 +50564,11 @@ function nvStar(){ const G=new T.Group(), U=Object.assign({uA:{value:new T.Vecto
    the light ahead, dark toward the edges, and ahead, where the winner goes, the heart: the one bright thing in it. Kept low everywhere else, so a
    racer in his colours and his ink is the sharpest thing there. */
 function nvInside(m,U,skin){ m.material.dispose(); const e=SAMP[SAMP.length-1], a=SAMP[SAMP.length-8], d=new T.Vector3(e.p.x-a.p.x,0,e.p.z-a.p.z).normalize(); U.uHeart={value:new T.Vector3(e.p.x,e.p.y+34,e.p.z).addScaledVector(d,170)};
-  m.material=new T.ShaderMaterial({ side:T.BackSide, fog:false, uniforms:U, vertexShader:'varying vec3 vN, vW; void main(){ vN=normalize(position); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+  // (the angle round the heart is taken as whichever of its two countings does not jump just there: where one wraps, the noise would drop to its coarsest and draw a line)
+  m.material=new T.ShaderMaterial({ side:T.BackSide, fog:false, extensions:{derivatives:true}, uniforms:U, vertexShader:'varying vec3 vN, vW; void main(){ vN=normalize(position); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader:'precision highp float; varying vec3 vN, vW; uniform sampler2D tNz; uniform vec3 uA, uB, uHeart; uniform float uT, uK, uLv; '+skin+`void main(){ vec3 n=normalize(vN), v=normalize(vW-cameraPosition), h=normalize(uHeart-cameraPosition), sx=normalize(cross(vec3(0.0,1.0,0.0),h)), sy=cross(h,sx); float g=dot(v,h), an=acos(clamp(g,-1.0,1.0)), a=atan(dot(v,sy),dot(v,sx));
       float b=bo(n*0.62+uT*0.0016), b2=texture2D(tNz,n.xy*0.33+n.zz*0.21+uT*0.0022).r;                                                   // (granules: large, slow, soft)
-      float tw=a/6.28318+0.16*an, ar=texture2D(tNz,vec2(tw*2.0,an*0.16-uT*0.013)).g*0.62+texture2D(tNz,vec2(tw*5.0+0.3,an*0.34-uT*0.021)).r*0.38; ar=smoothstep(0.46,0.86,ar)*smoothstep(0.10,0.55,an)*mix(0.42,1.0,smoothstep(2.4,0.9,an));   // (arms of fire, out of the heart and round)
+      float t1=a/6.28318, t2=fract(t1), tw=(fwidth(t1)<=fwidth(t2)+0.00001 ? t1 : t2)+0.16*an, ar=texture2D(tNz,vec2(tw*2.0,an*0.16-uT*0.013)).g*0.62+texture2D(tNz,vec2(tw*5.0+0.3,an*0.34-uT*0.021)).r*0.38; ar=smoothstep(0.46,0.86,ar)*smoothstep(0.10,0.55,an)*mix(0.42,1.0,smoothstep(2.4,0.9,an));   // (arms of fire, out of the heart and round)
       vec3 c=mix(vec3(0.25,0.036,0.085),vec3(0.72,0.225,0.055),smoothstep(0.30,0.74,b*0.7+b2*0.4)); c=mix(c,vec3(0.98,0.54,0.15),smoothstep(0.58,0.95,b)*0.62);
       c+=vec3(0.86,0.36,0.09)*ar*(0.62+0.14*uLv); c*=mix(0.70,1.0,smoothstep(2.3,0.35,an))*(0.66+0.34*smoothstep(-0.6,0.3,n.y));
       c+=vec3(1.0,0.60,0.20)*(exp(-an*an*5.0)*0.42+exp(-an*3.2)*0.20)+vec3(1.0,0.93,0.74)*exp(-an*an*46.0)*(0.95+0.10*uLv);
@@ -50709,7 +50710,7 @@ function nvDress(){
   if(NOVA_DEEP){ P.dust=add(nvDust()); P.cr=nvCrests();
     // (for the tests: how low and how high the road goes, and its most lean; and, every frame, which hoop of the count is drawn first and which last)
     const q=new T.Object3D(); q.name='nvRoadTell'; let a=1e9, b=-1e9, l=0; for(const s of SAMP){ a=Math.min(a,s.p.y); b=Math.max(b,s.p.y); l=Math.max(l,Math.abs(s.bank||0)); } q.position.set(a,b,l); G.add(q); P.ord=new T.Object3D(); P.ord.name='nvOrder'; G.add(P.ord); }
-  P.shell=add(nvShell(mat)); P.star=nvStar(); add(P.star.g); add(nvFlares()); P.chev=add(nvChevrons());
+  P.shell=add(nvShell(mat)); P.star=nvStar(); add(P.star.g); P.flr=add(nvFlares()); P.chev=add(nvChevrons());
   P.rocket=add(nvRocket(mat)); P.smoke=add(nvSmoke());
   // her name over the gate, in neon, to be read from both ways
   { const x=nvAt(NV_GATE).p.x-3.0, g=new T.PlaneGeometry(80,18.8), uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, 0.04+uv.getX(i)*0.92, 1-(0.016+(1-uv.getY(i))*0.309)); P.sign=new T.MeshBasicMaterial({map:A.sign, color:new T.Color(1.9,1.0,0.16), transparent:true, depthWrite:false, fog:false});
@@ -50746,7 +50747,8 @@ function nvTick(P, t){
   // the star: red-gold far off, gold close, white at the end, and it swells
   { const s=P.star, hot=sm((u-0.60)/0.30), a=s.U.uA.value, b=s.U.uB.value; const fin=me && me.finished ? 1 : sm((u-0.975)/0.03); a.set(1.0,0.80+0.06*hot+0.12*fin,0.42+0.16*hot+0.36*fin); b.set(1.0,0.30+0.12*hot+0.40*fin,0.06+0.02*hot+0.60*fin); s.U.uK.value=0.98+0.08*Math.min(1.2,P.lv)+0.15*fin; s.U.uFl.value=0.6+0.32*fin; s.U.uCo.value=1-0.62*sm((u-0.86)/0.10); if(me && me.finished) P.finT=Math.min(1,P.finT+dt*1.8); else P.finT=0; s.g.scale.setScalar((1+0.02*Math.sin(t*1.3))*(1+0.55*near+1.15*sm(P.finT)));   // (at the line it goes: it swallows the road, and you, and the lens)
     s.co.quaternion.copy(camera.quaternion);
-    const d2=camera.position.x*camera.position.x+(camera.position.y-NV.SY)*(camera.position.y-NV.SY)+camera.position.z*camera.position.z, ins=d2<Math.pow(NV.STAR*0.97*s.g.scale.x,2); s.inn.visible=ins; s.co.visible=!ins; U.uHot.value.set(1.0,0.34+0.30*sm((u-0.60)/0.12),0.12+0.14*sm((u-0.60)/0.12)); }
+    const d2=camera.position.x*camera.position.x+(camera.position.y-NV.SY)*(camera.position.y-NV.SY)+camera.position.z*camera.position.z, ins=d2<Math.pow(NV.STAR*0.97*s.g.scale.x,2); s.inn.visible=ins; s.co.visible=!ins; if(NOVA_DEEP) P.flr.visible=!ins;   // (the loops outside her would be cut square at her skin)
+    U.uHot.value.set(1.0,0.34+0.30*sm((u-0.60)/0.12),0.12+0.14*sm((u-0.60)/0.12)); }
   // the giant and the world are measured in the lens's own pixels (their edges, the stars' size)
   NV_SKY.uPx.value=1.2*camera.fov*Math.PI/180/Math.max(200,(LUX.on && LUX.ok && LUX.h) || renderer.domElement.height);
   // the rocket: it goes when you go, leans over the road, passes you, and is a spark at the star before you are round the first bend
