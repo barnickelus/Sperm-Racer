@@ -386,7 +386,7 @@
   // length of a step goes with the pace and the size of the walker, as it does in people (about 22 units for a pair of steps
   // at a stroll, 32 at a brisk walk), so nobody glides. run: past a fast walk, both feet leave the ground.
   const PPL_GAIT=`
-    float acwHY=20.4, acwKY=11.3, acwTh=9.1, acwSh=9.6, acwPz=0.0, acwCu=0.0;
+    float acwHY=20.4, acwKY=11.3, acwTh=9.1, acwSh=9.6, acwPz=0.0, acwCu=0.0, acwGap=0.0;
     float acwStride(float v, float s, float old){ return s*32.0*pow(max(v,4.0)/(31.0*sqrt(s)),0.6)*(1.0-0.16*old)*(s<0.75 ? 1.0 : acwHY/20.4); }   // (long legs, long steps)
     vec2 acwRoll(float z, float t, float o){ float c=cos(t), s=sin(t); return vec2(z+o+1.7*s-c*o, 1.7*c+s*o); }
     // (f: 0 the heel comes down .. 1; C: a pair of steps, over the walker's size; b: the share of it a foot is down.
@@ -421,7 +421,7 @@
     // An arm that props its owner up behind: all but straight (D: the square of shoulder to wrist), and z, ez out from the side, the upper
     // arm a little and the forearm more, as an arm turned palm forward does (its carrying angle): so the hands stand wide of the hips.
     // (0.1, not 0.8: the shoulders have gone back by 0.7, below, "the shoulders lock".)
-    vec2 acwProp(float D, float y, float ln, float hy, float z, float ez){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); float v=(y-hy-0.5-c.x+sin(ln)*(acwPz+0.1))/(0.524*cos(z)+0.476*cos(z+ez)); vec2 a=acwArm(-sqrt(max(D-v*v,1.0)),v); a.x-=ln; return a; }
+    vec2 acwProp(float D, float y, float ln, float hy, float z, float ez){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); float k=0.524*cos(z)+0.476*cos(z+ez), v=(y-hy-0.5-c.x+sin(ln)*(acwPz+0.1))/k; acwGap=max(-v-sqrt(D-1.0),0.0)*k; vec2 a=acwArm(-sqrt(max(D-v*v,1.0)),v); a.x-=ln; return a; }   // (acwGap: how far a straight arm falls short of the ground: by so much less is the shoulder pushed up, in a long back over short legs)
     // A palm laid flat on what is under it: the heel of the hand under a nearly upright arm, the fingers out to the side and turned yw
     // toward the front, the thumb ahead (the steward's own hand, photographed for this, 2026-12-24). For an arm at a (shoulder and elbow
     // together), z out from the side and ez more at the elbow, on a back at ln. x: how far the forearm rolls (hardly), y: the wrist bends back (nearly square),
@@ -510,8 +510,8 @@
         return (0.22+0.78*min(b,1.5))*0.14*exp(-e*e*0.11)*sin(pplWave(L))+0.13*(1.0-smoothstep(2.4,6.2,y))*sin(y*3.6+w)+0.07*smoothstep(15.5,18.5,y)*sin((y-0.9*abs(L.x))*1.7+w); }
       if(k>5.5 && k<7.5) return (0.3+0.7*min(b,1.0))*0.09*smoothstep(19.5,22.5,y)*(1.0-smoothstep(27.0,30.5,y))*sin(y*1.5+L.x*0.75*clamp(L.z*0.8,-1.0,1.0)+0.7*sin(L.x*0.8+L.z));
       return 0.0; }
-    vec3 pplBump(vec3 N, vec3 P, float h){ vec3 dx=dFdx(P), dy=dFdy(P), r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1);
-      return normalize(abs(det)*N-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)); }
+    vec3 pplBump(vec3 N, vec3 P, float h, float s){ vec3 dx=dFdx(P), dy=dFdy(P), r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1);
+      return normalize(abs(det)*N-sign(det)*s*(dFdx(h)*r1+dFdy(h)*r2)); }
     float pplStroke(float v, float w, float f){ float a=f*0.9+1e-4; w=max(w,0.55*f); return 1.0-smoothstep(w-a,w+a,abs(v)); }
     float pplHash(float n){ return fract(sin(n*12.9898)*43758.5453); }
     float pplWrLine(vec4 L, float sl){ float sv=L.w>7.5 && L.w<8.5 ? 1.0 : 0.0, e=L.y-(sv>0.5 ? 24.8 : 10.5), fq=sv>0.5 ? 3.4 : 2.9;   // a wrinkle's line, in the two or three deepest at a bent elbow or knee
@@ -565,7 +565,13 @@
       else if(part>2.5 && part<4.5 && opt<22.5) jn=smoothstep(29.4,27.4,vLn.y);   // (nor has the arm, until it is clear of the trunk)
       else if(part<0.5 && lnc<27.5) jn=1.0-smoothstep(0.04,0.25,(aPS.x-part)*2.5);   // (and where the trunk runs into the arm it has none: it was left as a slit in the cloth beside the armpit)
       bp+=nn*(wd*jn-0.03*(1.0-jn))*aSk.w;`} }`;
-  const PPL_VTX=(ink)=>`{
+  // (whatever turns the way a point faces turns the second direction with it: written once, for every joint there is)
+  const pplCarry=s=>s.replace(/\bn\.(xy|yz|xz)=acwR\(n\.\1,([^;]*)\);/g,(m,a,b)=>m+` tg.${a}=acwR(tg.${a},${b});`);
+  // (the slope of the flesh is worked out on the body at rest, where the maps were measured, and carried round with the joint: vRN is the way the skin
+  //  faces at rest, vTg a second direction that turns with it, acwTan at rest. Worked out on the moved body, each small triangle that a swung arm
+  //  had squeezed gave a slope of its own, and the breast broke into teeth: the steward's marks, 2026-12-24)
+  const PPL_TURN=`vec3 pplTurn(vec3 N, float h){ vec3 R=normalize(vRN), B=pplBump(R,vLn.xyz,h,1.0), d=acwTan(vLn.x), t0=normalize(d-R*dot(d,R)), t=normalize(vTg-N*dot(vTg,N)); return normalize(N*dot(B,R)+t*dot(B,t0)+cross(N,t)*dot(B,cross(R,t0))); }\n`;
+  const PPL_VTX=(ink)=>pplCarry(`{
     float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); { float q=floor(aOff.w/131072.0); if(q>0.5) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }   // (one who goes over to the side as they walk is turned that way: pplOffPut)
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=floor(aPS.x+0.002), wA=clamp((aPS.x-part)*2.5,0.0,1.0); acwBody(aSk.w,fract(ph*1699.3)-0.5);   // (wA: how far a point of the trunk goes with the arm on its side; an arm goes wholly: fbTop, e3_body.js)
     // (which part this point is on: a leg works out its own foot, an arm its own habits, and the rest of the figure neither.
@@ -652,7 +658,7 @@
     // a lady's feet go through her towel). The sand falls toward the sea, and so do they: rgx, rgz.
     if(pose>5.5){ vec2 fw=vec2(sin(hd),cos(hd)), s0=pos-(pose<6.5 ? fw*acwHY*aSk.w : vec2(0.0)); float g0=acwSand(s0); rgz=(acwSand(s0+fw*14.0)-g0)/14.0; rgx=(acwSand(s0+vec2(fw.y,-fw.x)*8.0)-g0)/8.0; }
     if(pose>6.5){ float hy=mix(2.15,acwHY,up), way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-acwHY; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
-      acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5){ shrug+=1.1*(1.0-up); prp=1.0-up;
+      acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5){ shrug+=1.65*(1.0-up); prp=1.0-up;
         if(part<0.5 && wA<1.0){ wA=mix(wA,1.0,0.66*prp*smoothstep(23.0,29.6,bp.y)*smoothstep(32.4,30.4,bp.y)*smoothstep(1.2,4.1,abs(bp.x))); pArm=wA>0.004; } }   // (the side of the ribs and the breast go some way with the arm, so the pull is spread over them and not pinched at the armpit)
       lean=way<1.5 ? -0.4+0.24*(fract(ph*1699.3)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
       if(pLeg || pSk || pArm){ vec2 l=vec2(17.4,1.95), r=vec2(16.2+1.1*h2,1.95); pitL=pitR=-1.15;
@@ -666,7 +672,7 @@
         else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
         else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
         l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy);
-        if(way<1.5){ l=acwProp(163.4-1.0*h2,-0.1,lean,hy,armZR,elZR); r=acwProp(163.4-1.0*h1,-0.1,lean,hy,armZR,elZR); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
+        if(way<1.5){ l=acwProp(163.4-1.0*h2,-0.65,lean,hy,armZR,elZR); r=acwProp(163.4-1.0*h1,-0.65,lean,hy,armZR,elZR); shrug-=acwGap*(1.0-up); vec3 q=acwPalm(l.x+l.y,armZR,elZR,lean,0.08+0.4*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,elZR,lean,0.08+0.4*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
         if(way>2.5 && way<4.5){ bool kl=way<3.5 && h1<0.5, kr=way<3.5 && !kl; vec3 q=pplOnLap(kl ? 6.6 : 5.6+0.8*h1,legL,knL,lean,hy,over); l=q.xy; fdL=q.z; q=pplOnLap(kr ? 6.6 : 5.4+1.1*h2,legR,knR,lean,hy,over); r=q.xy; fdR=q.z; layL=layR=1.0-up; wrL=wrR=0.0; }   // (on the thighs, or one of them on the raised knee)
         armL=mix(l.x,0.0,up); elL=mix(l.y,-0.3,up); armR=mix(r.x,0.0,up); elR=mix(r.y,-0.3,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
@@ -872,15 +878,20 @@
       if(aAim.x>5.0){ armR=-1.376; armZR=0.1; elR=-2.49; elZR=-0.02; gpR=0.8; layR=0.0; wrR=fxR=roR=0.0; }    // (a telephone at the ear: solved for once by a program)
       else if(wr>0.0){ float W=wr; ACW_LIFT(aR,armR,elR) armZR=mix(armZR,aAim.x+0.09,W); elZR=mix(elZR,-0.22*smoothstep(0.2,1.0,-aR),W); layR*=1.0-W; gpR=mix(gpR,max(aOff.y,0.12),W); wrR*=1.0-W; fxR*=1.0-W; roR*=1.0-W; } }
     if(opt>23.5 && opt<24.5) show=step(0.01,umb); if(opt>25.5 && opt<27.5) show=phn*(1.0-step(0.01,umb));
-    vec3 p=bp, n=hn; float bend=0.0, sgx=bp.x<0.0 ? -1.0 : 1.0;
+    vec3 p=bp, n=hn, tg=acwTan(bp.x); vRN=hn; float bend=0.0, sgx=bp.x<0.0 ? -1.0 : 1.0;
     // (the muscles, near to: PPL_FLESH. Bare skin takes all of it; cloth lies over the small forms, and only follows half of what the joints change)
     float flS=aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.7 : 1.0), flJ=0.0; vMw=vec4(0.0);
     if(cd<300.0 && show>0.5 && (opt<0.5 || opt>19.5 && opt<22.5) && (part<0.5 || pLg || pArm)){ float sl0=floor(aPS.y+0.01), near=1.0-smoothstep(200.0,300.0,cd), bare=sl0<0.5 || lnc>19.5 && lnc<20.5 || lnc>21.5 && lnc<23.5 ? 1.0 : 0.0, q=(aSk.w<0.75 ? 0.4 : 1.0-0.45*fatP), h=0.0;
-      if(pLg){ flJ=q*clamp((pLf ? knL : knR)/1.6,0.0,1.1); if(bare>0.5) h=acwFleshL(bp,fem,flS,flJ); }
+      if(pLg){ flJ=q*clamp((pLf ? knL : knR)/1.6,0.0,1.1); bare=max(bare,1.0-smoothstep(6.4,8.0,bp.y)); if(bare>0.0) h=bare*acwFleshL(bp,fem,flS,flJ); }   // (a sock goes with the calf in it, or the calf comes through the sock)
+     
       else { float s=part<0.5 ? smoothstep(-1.0,1.0,bp.x) : step(0.0,bp.x); vMw=q*mix(acwArmWay(armL,-armZL,prp),acwArmWay(armR,armZR,prp),s); flJ=q*clamp(acos(clamp(mix(cos(elL)*cos(elZL),cos(elR)*cos(elZR),s),-1.0,1.0))/1.95,0.0,1.1)*(1.0-prp);
         float jo=max(bare,part<0.5 && (lnc>12.5 && lnc<14.5 || lnc>18.5 && lnc<19.5) ? smoothstep(0.55,0.95,wA) : 0.0); h=acwFleshU(bp,part<0.5 ? wA : 1.0,fem,0.8*flS*jo,vMw*vec4(0.6,0.5,0.45,0.45),0.7*flJ)*mix(0.5,1.0,jo); }   // (jo: a tank top, a sundress and a bathing suit have no sleeves: where the bare arm comes out of them the two must agree, or the shoulder has a crack round it)
         // (the points take less of it than the light does: where skin folds on skin the full measure would tear)
+      if(!pLg){ h*=(1.0-0.95*acwPit(bp,step(0.5,fem),0.0))*(1.0-0.85*smoothstep(28.6,30.4,bp.y)*smoothstep(1.4,2.6,abs(bp.x))); }   // (in the pit of the arm two skins lie on each other: there the points stay, or one comes through the other. By place alone, never by which piece a point belongs to: the two pieces meet there, and told apart they parted, a slit in his chest. And on top of the shoulder the bones say where the line runs)
       p+=n*h*near; }
+    // (a man's arms: the body measured was a slight one, 8 cm through the upper arm where most men have 10; his drawing of the twelve sitters has them fuller. From
+    //  person to person more or less; nothing at the wrist)
+    if(fem<0.5 && grown>0.0 && (part<0.5 ? wA>0.5 : pArm)){ vec2 v=bp.xz-vec2(sgx*4.02,0.15); float k=grown*(0.14+0.13*fract(h2*17.3))*(1.0-0.6*old)*smoothstep(18.9,21.6,bp.y)*(1.0-0.3*exp(-(bp.y-24.8)*(bp.y-24.8)*1.2))*smoothstep(30.6,28.6,bp.y)*(part<0.5 ? smoothstep(0.5,1.0,wA) : 1.0); p.xz+=v/max(length(v),0.4)*k; }
     // (the flesh on this one: out from the middle of whatever it lies on)
     if(gro>0.0){ bool ar=part>2.5 && part<4.5 || part>7.5 && part<9.5; float aw=ar ? 1.0 : part<0.5 ? wA : 0.0, w=fat*mix(mix(1.0-0.5*pear,1.0+0.7*pear,smoothstep(19.0,23.5,bp.y)),1.0-0.5*pear,aw);
       vec2 v=bp.xz-(pLg ? vec2(sgx*2.3,-1.3*smoothstep(14.5,18.2,bp.y))*(1.0-smoothstep(15.6,18.6,bp.y)) : vec2(0.0)), va=bp.xz-vec2(sgx*(fem>0.5 ? 3.3 : 4.02),0.15); v=mix(v/max(length(v),0.4),va/max(length(va),0.4),aw)*gro*w; p.xz+=v;   // (and where the arm grows out of the trunk, as much from the arm's own middle as the place goes with the arm: taken from one or the other, the two did not meet, and a hair of daylight ran round the shoulder)
@@ -958,13 +969,15 @@
       // (a joint is not a hinge between two pipes: the bend is spread over a few inches of the arm, so the flesh goes round the
       //  elbow in one piece and the line along it does not break; the shoulder's share, wA, was worked out when the body was made)
       { float w=part<0.5 ? 0.0 : 1.0-smoothstep(23.7,25.9,bp.y); if(w>0.0){ p.y-=24.8; p.x-=sx; p.xy=acwR(p.xy,ez*w); n.xy=acwR(n.xy,ez*w); p.yz=acwR(p.yz,e*w); n.yz=acwR(n.yz,e*w); p.x+=sx; p.y+=24.8; } }
-      { float w=wA; p.y-=31.5; p.x-=sx; vec3 p0=p; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w);
+      // (the cap of the shoulder is the shoulder blade's, not the arm's: the muscle hangs from it, and until the arm is well up its top stays while
+      //  the arm swings under it. Turned wholly with the arm it stood up behind as a ledge, and made a corner: the steward's marks, 2026-12-24)
+      { float w=wA*(1.0-0.65*smoothstep(30.2,32.2,bp.y+0.5*max(-bp.z,0.0)*clamp(1.6*a,0.0,1.0))*(1.0-smoothstep(1.0,1.9,acos(clamp(cos(a)*cos(z),-1.0,1.0))))); p.y-=31.5; p.x-=sx; vec3 p0=p; p.yz=acwR(p.yz,a*w); n.yz=acwR(n.yz,a*w); p.xy=acwR(p.xy,z*w); n.xy=acwR(n.xy,z*w);
         // (under a lifted arm the skin is drawn tight from the ribs to the arm, by the short way across; carried round the joint at its
         //  full reach, as the top of the shoulder is, it stood out as a web with a corner to it: the steward's raised arms, 2026-12-24)
         { float k=0.62*smoothstep(0.2,0.95,1.0-cos(a)*cos(z))*smoothstep(-0.9,-2.6,p0.y)*min(6.0*w*(1.0-w),1.0); if(k>0.0){ vec3 p1=p0; p1.yz=acwR(p1.yz,a); p1.xy=acwR(p1.xy,z); p=mix(p,mix(p0,p1,w),k); } }
         p.x+=sx; p.y+=31.5;
         // (an arm that goes up past the level takes its shoulder blade and collar bone with it: up and in, toward the ear)
-        float up2=smoothstep(0.5,1.7,1.0-cos(a)*cos(z))*w; p.y+=0.95*up2; p.x-=sign(sx)*0.55*up2; } if(opt>28.5 && opt<29.5){ p+=hung; n=hn0; } }
+        float up2=smoothstep(0.5,1.7,1.0-cos(a)*cos(z))*wA; p.y+=0.95*up2; p.x-=sign(sx)*0.55*up2; } if(opt>28.5 && opt<29.5){ p+=hung; n=hn0; } }
     else if(part>4.5 && part<5.5){
       if(shape.x>0.0){
         p.x*=mix(1.0+(shape.x-1.0)*.52,max(bw,0.97),lk);
@@ -1015,12 +1028,14 @@
     { bool head=part>4.5 && part<5.5; float act=1.0-lie;
       float up=head ? mix(1.0,smoothstep(19.5,30.5,p.y),lk) : mix(smoothstep(19.5,30.5,bp.y),1.0,wA);
       if(part<0.5) p.z*=1.0+swell*smoothstep(22.5,28.5,bp.y)*(1.0-smoothstep(31.0,33.6,bp.y))*(1.0-wA);
-      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25*(1.0-prp),0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.6+0.3*prp,4.6+0.3*prp,abs(bp.x)),1.0,wA) : 0.0));
+      p.y+=act*(rise*(part>9.5 ? 0.0 : up)+shrug*(head ? mix(0.25*(1.0-prp),0.7,lk) : part<0.5 || pArm ? mix(smoothstep(27.5,32.0,bp.y)*mix(smoothstep(0.6,4.6,abs(bp.x)),clamp((abs(bp.x)-1.6)/3.0,0.0,1.0),prp),1.0,wA) : 0.0));
       // Who leans on straight arms hangs between them: the shoulders lock, up by the chin and back, and the ribs, the neck and the head sag
       // between them like a cloth between two posts; the breastbone comes forward, and the breast muscles are drawn long and flat from it up
       // to the arms (the steward, 2026-12-24: "the shoulders can lock and the ribcage sags and stretch pectorials").
-      if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*smoothstep(0.9,4.9,abs(bp.x)),1.0,wA), cy=(bp.y-28.4)/2.6;
-        p.y-=prp*0.75*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
+      if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*clamp((abs(bp.x)-1.6)/3.0,0.0,1.0),1.0,wA), cy=(bp.y-28.4)/2.6;
+        p.y-=prp*0.45*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
+      // (and the muscle from the neck to the shoulder fills when the shoulder comes up: the line climbs from the one to the other, as he drew it in blue)
+      if(part<0.5 || pArm){ float ax=abs(bp.x); p.y+=act*(0.62*prp+0.45*max(shrug,0.0)*(1.0-prp))*smoothstep(4.6,2.1,ax)*smoothstep(0.6,1.7,ax)*smoothstep(31.0,32.6,bp.y)*smoothstep(35.8,34.0,bp.y); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
@@ -1036,13 +1051,13 @@
     // (standing, the hips are carried ahead of the ankles, the whole leg leaning a little with them: the study's stance, anatomy/)
     p.z+=(0.7+0.3*(h3-0.5))*stnd*(1.0-lie)*step(pose,3.5)*(1.0-sit)*(1.0-st*step(0.5,kd))*clamp((p.y-1.7)/(acwHY-1.7),0.0,1.0);
     p.y+=bodyY; vGd=vec3(lie>0.5 ? 1.0 : clamp(p.y/14.0,0.0,1.0), bend, own ? 0.0 : acwSee);
-    if(lie>0.5){ if(prone>0.5){ p.xz=-p.xz; n.xz=-n.xz; } p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); p.y+=prone>0.5 ? 3.3 : 3.1; }
+    if(lie>0.5){ if(prone>0.5){ p.xz=-p.xz; n.xz=-n.xz; tg.xz=-tg.xz; } p.yz=vec2(p.z, -p.y); n.yz=vec2(n.z,-n.y); tg.yz=vec2(tg.z,-tg.y); p.y+=prone>0.5 ? 3.3 : 3.1; }
     // (and what rests on something gives where it bears on it: nobody goes through a seat, a towel or the sand)
     if(sit>0.5 && p.z<4.4-8.2*up && (part<2.5 || part>9.5 && length(vLn.xz)>0.1)) p.y=max(p.y,0.05);
     if(pose>5.5){ if(part<9.5 || length(vLn.xz)>0.1) p.y=max(p.y,0.05); gyL=(rgx*p.x+rgz*p.z)*aSk.w; p.y+=rgx*p.x+rgz*p.z; }
     if(up>0.0 && sit>0.5) p.z+=8.2*up;
     p*=aSk.w;
-    p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd);
+    p.xz=acwR(p.xz,-hd); n.xz=acwR(n.xz,-hd); vTg=tg;
     bp=p+wp0; hn=n; if(pose>3.5 && pose<4.5) bp.y+=acwSurf(wp0.x, max(0.0,wp0.z-acwShoreZ(wp0.x))).x;   // (a swimmer goes up and down with the swell: g_surf.js)
     // the colour: by its slot; the face's marks give way to plain skin with distance, as a painter leaves them out
     float sl=floor(aPS.y+0.01), fd=smoothstep(190.0,380.0,cd); vec3 sk=aSk.rgb, c=sk;
@@ -1066,7 +1081,7 @@
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
       vFd=vec4(pLg ? 2.0 : part<0.5 ? wA : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
-  }`;
+  }`);
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
   `+PPL_WHERE;
@@ -1099,7 +1114,7 @@
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
     PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uFaceId:{value:0}, uFaceMix:{value:0}, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, cameraPosition:{value:new T.Vector3()} };
-    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_PAINT,
+    PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
       frag:PPL_FACE_MASK+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
         if(vLn.w>2.01 && vLn.w<2.5 && pplTips(vLn)) discard;                                             // (hair cut short ends in tips)
@@ -1107,9 +1122,16 @@
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
-        if(skB>0.5) c*=1.0+clamp(flH-0.05,-0.2,0.3)*0.95*(1.0-smoothstep(170.0,300.0,cdist));                  // (a hollow is a little darker than what stands up, in the shade too)
-        vec3 Nn=pplBump(normalize(vSN), vSW, flB>0.5 ? 1.7*flH*(1.0-smoothstep(170.0,300.0,cdist))*(1.0-0.85*clamp(1.4*(vMw.y+vMw.z+vMw.w),0.0,1.0)*step(vFd.x,1.5)*smoothstep(0.1,0.35,vFd.x)*smoothstep(26.8,28.6,vLn.y))*smoothstep(0.03,0.3,dot(normalize(vSN),normalize(cameraPosition-vSW))) : pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)));   // (the wrinkles, near to)
+        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, hol=flB>0.5 && vFd.w>0.01 ? acwHol : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
+        if(skB>0.5) c*=mix(vec3(1.0),vec3(0.62,0.42,0.33),clamp(hol*6.0-0.05,0.0,0.75)*(1.0-smoothstep(170.0,300.0,cdist)))*(1.0+0.12*clamp(-hol*4.0,0.0,1.0)*(1.0-smoothstep(170.0,300.0,cdist)));   // (in the hollow between two muscles the shade is warm and red, on the ridge of one a little light, in the shade too: his drawing of the twelve sitters)
+        vec3 Nn=flB>0.5 ? pplTurn(normalize(vSN),1.3*flH*(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-acwPit(vLn.xyz,step(0.5,vFd.y)*step(vFd.y,1.5),1.0-clamp(1.4*(vMw.z+vMw.w),0.0,1.0)) : 1.0)) : pplBump(normalize(vSN),vSW,pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)),1.0);   // (the flesh, or the wrinkles, near to)
+        // (THE FORM IS LIT AS A PAINTER LIGHTS IT: from above and from the side the sun is on, as seen from here, so that a muscle has a light side and a
+        //  shaded one even when the sun is behind the one who looks. The sun itself falls on the broad form, and so breaks into no patches. His twelve sitters.
+        //  The broad light is gentle, l0, and the muscles' own relief, rl, is laid on top of it at full strength and with a ceiling: so they show in the shade as in the sun,
+        //  and no one of them goes black. 24 December 2026)
+        if(flB>0.5){ vec3 N0=normalize(vSN), V=normalize(cameraPosition-vSW), Lf=normalize(cross(V,vec3(0.0,1.0,0.0))), Tn=BW_L-V*dot(BW_L,V); Tn=Tn/max(length(Tn),0.45)+0.55*Lf*(dot(Tn,Lf)<0.0 ? -1.0 : 1.0);
+          vec3 Sd=normalize(vec3(0.0,0.75,0.0)+0.85*Tn+0.42*V); float k=(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-smoothstep(32.6,34.2,vLn.y) : 1.0), l0=dot(N0,Sd), rl=dot(Nn,Sd)-l0, t=clamp(mix(0.57,0.88,smoothstep(-0.55,0.90,l0))+1.6*rl/(1.0+2.6*abs(rl)),0.0,1.0); t=t*t*(1.6-0.6*t);
+          c*=mix(vec3(1.0),mix(vec3(0.42,0.28,0.22),vec3(1.10,1.07,1.02),t),k); Nn=normalize(mix(Nn,N0,0.6*k)); }
         float inkL=mix(1.0,mix(0.5,1.0,smoothstep(0.6,-0.1,dot(Nn,BW_L))),1.0-smoothstep(130.0,330.0,cdist)); ik*=inkL; ik2*=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : inkL;   // (a line within the form is lighter where the sun falls on it; the features of a face are not lines of that kind)
         vec3 INKW=mix(BW_INK,${bwG3(0x4a2a22)},(1.0-smoothstep(130.0,330.0,cdist))*(1.0-uNight));     // (near to, a warm brown ink)
         if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.3+(vLn.w>27.5 ? vec3(0.026,0.016,0.011) : vec3(0.035,0.03,0.04)) : mix(c*0.34,INKW,0.55), ik); }

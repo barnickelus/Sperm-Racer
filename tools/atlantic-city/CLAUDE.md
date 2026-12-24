@@ -112,9 +112,10 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
 - **Real muscles, not painted ones** ("go back to the original rigging with muscles instead of putting fake muscles", 2026-12-24). A muscle's shape comes from the study's rig (`anatomy/rig.mjs`: muscles fixed to
   bones that move; a tendon keeps its length, the fleshy part bunches or thins). To change one, change the rig, look at it bent and straight (`anatomy/rig.sh`), then run `anatomy/to-muscle.sh` (about 4 minutes)
-  to measure `e3_muscle.js` again. Never draw a muscle on the game's figure.
+  to measure `e3_muscle.js` again; the same after any change to the study, to `e3_tables.js` or to the weights round the shoulder. The strands themselves are measured on a real body (`anatomy/muscles.mjs`, numbers
+  only; its source and licence stand in it and in NOTES.md): how developed they are is `fit` in `anatomy.mjs`. Never draw a muscle on the game's figure.
 - **Light models the body, not lines** (his drawing over the twelve sitters, 2026-12-24). Near the lens the light falls on those muscles (`pplFlesh` in `e2_paint.js`): plain on a lean
-  man, half as strong on a woman, faint on a child or a stout person. Skin's shade is a warm brown, never mauve; the line round the figure is thin and dark brown.
+  man, half as strong on a woman, faint on a child or a stout person. The broad light stays gentle; the muscles' relief is laid over it, in the shade too, and the hollows between them are warm and red. Skin's shade is a warm brown, never mauve; the line round the figure is thin and dark brown.
 - **Weight shows.** Who leans back on their hands has straight, nearly upright arms that go outward from the elbow, the hands
   wide of the shoulders, flat palms, shoulders locked (up by the chin and back)
   with the ribs, the neck and the head hanging between them and the breast drawn long toward the arms, the fingers spread out to the side and a little forward and the thumbs ahead (his photographs); who sits lets the back go round. Look at hands
