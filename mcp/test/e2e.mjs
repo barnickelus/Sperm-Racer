@@ -3942,6 +3942,40 @@ await check('the winner fixes himself up: first over the line he goes to the gla
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+// everybody still out when the race is called is given a time; it has to be the one they would have had
+await check('late times: whoever is still out on a one-way course (Eve, Nova as she was and as she is) when the race is called gets the time they would have had, within a second, not two laps more; in a maze it is the shortest way left at 95 a second, right within a second for a racer who is nearly there and does not get lost', async () => {
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-features=LocalNetworkAccessChecks'] });
+  try {
+    // (pages of our own that answer in the game's own scope, as Penelope's check has)
+    const open = async (tag, q) => { const pp = await b.newPage({ viewport: { width: 300, height: 560 } });
+      await pp.route(u => /\/index\.html/.test(u.pathname), async rt => { const t = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), anc = "if(new URLSearchParams(location.search).has('mcp')) import("; assert.ok(t.includes(anc)); await rt.fulfill({ status: 200, contentType: 'text/html', body: t.replace(anc, 'window.__ev=s=>eval(s);\n' + anc) }); });
+      await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&ltTest=${tag}${q}`, { waitUntil: 'load', timeout: 180000 });
+      let P = null; for (let k = 0; k < 120 && !P; k++){ P = json(await call('scene_pages')).pages.find(v => v.url.includes('ltTest=' + tag)); if (!P) await new Promise(s => setTimeout(s, 1000)); } assert.ok(P, 'the page connects: ' + tag); return { pp, page: P.page, ev: s => pp.evaluate(q => window.__ev(q), s) }; };
+    // the times are reckoned by the game, at the moment it reckons them; then the results are held back and everybody drives on home
+    const late = async (P, course) => { const { page, ev } = P;
+      json(await call('race_setup', { course, character: 'king', difficulty: 'easy', seed: 11, rivals: ['junseo', 'rastaJr', 'desiJr', 'vikingJr', 'choloJr'], page })); json(await call('race_start', { page }));
+      await ev(`window.__lt={ fp:finProject, er:endRace, us:updateRacer, at:0, L:new Map() }; finProject=(m,end)=>{ const l=__lt; if(l.at) return; l.at=raceTime; const k=racers.map(r=>r._finW); l.fp(m,false); for(const r of racers) if(!r.finished) l.L.set(r,{ n:r.name, total:+r.total.toFixed(3), shown:r._finW, hit:false }); racers.forEach((r,i)=>r._finW=k[i]); };
+        endRace=()=>{}; updateRacer=(r,dt)=>{ __lt.us(r,dt); const q=__lt.L.get(r); if(q && !r.finished && (r.spinT>0 || r.glueT>0)) q.hit=true; }; 0`);
+      let S = null; for (let k = 0; k < 40; k++){ json(await call('race_drive', { seconds: 10, page })); S = JSON.parse(await ev(`JSON.stringify({ at:__lt.at, home:racers.every(r=>r.finished), won:Math.min(...racers.map(r=>r.finished?r.finishT:1e9)), late:[...__lt.L].map(([r,q])=>({ ...q, real:r.finished?r.finishT:null })) })`)); if (S.home) break; }
+      await ev(`finProject=__lt.fp; updateRacer=__lt.us; endRace=__lt.er; 0`); const say = course + ' ' + JSON.stringify(S);
+      assert.ok(S.home && S.at > S.won && S.late.length >= 2, 'the times were reckoned with some still out, and then they all came home: ' + say);
+      const off = S.late.filter(q => !q.hit).map(q => Math.abs(q.shown - q.real)).sort((x, y) => x - y);   // (whoever was knocked about after it lost time nobody could have reckoned)
+      assert.ok(off.length && off[off.length >> 1] <= 1 && off[off.length - 1] <= 1.5, 'the time shown is the one they would have had: within a second, and nobody out by more than a second and a half: ' + say);
+      const byRoad = [...S.late].sort((x, y) => y.total - x.total).map(q => q.n), byTime = [...S.late].sort((x, y) => x.shown - y.shown).map(q => q.n); if (new Set(S.late.map(q => q.total)).size === S.late.length) assert.deepEqual(byTime, byRoad, 'in the order they had on the road: ' + say); };
+    const now = await open('now', ''); await late(now, 'Eve'); await late(now, 'Nova');
+    // the maze: nobody takes a wrong turning (that is chance, and no reckoning can know it); each racer's time is reckoned with 60 to 400 of the way to go, and then they drive it
+    const { page, ev } = now; await ev(`mzNextBy.Penelope={no:12,mode:'six'}; mzSeedNext=null; mzSkillP=()=>1; 0`); json(await call('race_setup', { course: 'Penelope', character: 'king', seed: 3, page })); json(await call('race_start', { page }));
+    const got = {}; for (let k = 0; k < 400; k++){ json(await call('race_drive', { seconds: 0.5, autopilot: false, page }));
+      const a = JSON.parse(await ev(`(()=>{ const m=racers.find(r=>r.you), k=racers.map(r=>r._finW); finProject(m,false); const o=racers.filter(r=>!r.you).map(r=>({n:r.name, R:r._mzR, now:raceTime, t:r._finW, done:r.finished?r.finishT:null, hit:r.spinT>0||r.glueT>0})); racers.forEach((r,i)=>r._finW=k[i]); return JSON.stringify(o); })()`));
+      for (const q of a){ const g = got[q.n] = got[q.n] || { s: [] }; if (!q.done && q.R > 60 && q.R < 400){ assert.ok(Math.abs(q.t - q.now - q.R / 95) < 0.01, 'the shortest way left, at 95 a second: ' + JSON.stringify(q)); g.s.push(+(q.t).toFixed(2)); if (q.hit) g.hit = true; } if (q.done) g.real = q.done; }
+      if (a.every(q => q.done)) break; }
+    const all = Object.values(got).filter(q => q.real && q.s.length && !q.hit), off = all.flatMap(q => q.s.map(t => Math.abs(t - q.real))).sort((x, y) => x - y); assert.ok(all.length >= 3, 'they came to the egg: ' + JSON.stringify(got));
+    assert.ok(off[off.length >> 1] <= 1 && off[off.length - 1] <= 1.5, 'the maze: within a second, and nobody out by more than a second and a half: ' + JSON.stringify(got));
+    await now.pp.close(); await late(await open('was', '&nova=1'), 'Nova');
+  } finally { await b.close(); }
+});
+
 await check('no page errors through all of it', async () => {
   const l = json(await call('page_logs', { level: 'error' }));
   assert.deepEqual(l.entries, []);
