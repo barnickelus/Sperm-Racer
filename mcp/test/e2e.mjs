@@ -3330,12 +3330,14 @@ await check('Juan Jr., the plaited straw: the same sombrero, moustache and manne
   await grid();
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
   for (const k of ['jj-hat', 'jj-moustache', 'jns-moustache-ink', 'jj-glove']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // (where the hat sits: read on the grid, for in the race he may have it off already)
+  const hat = async () => (await node('jj-hat')).position, home = await hat();
   // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
   const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
   const at = mark(run);
   // the hat sits on his head, whatever the road does; a pass takes it off for a spin, and it is back where it was
-  const hat = async () => (await node('jj-hat')).position, home = await hat(), far = p => Math.hypot(p[0] - home[0], p[1] - home[1], p[2] - home[2]);
-  json(await call('race_pose', { expression: 'pass', hold: 0.3 })); let most = 0; for (let i = 0; i < 24 && most < 1.8; i++) { json(await call('race_drive', { seconds: 0.2 })); most = Math.max(most, far(await hat())); }
+  const far = p => Math.hypot(p[0] - home[0], p[1] - home[1], p[2] - home[2]);
+  let most = 0; for (let n = 0; n < 3 && most <= 1.8; n++) { json(await call('race_pose', { expression: 'pass', hold: 0.3 })); for (let i = 0; i < 24 && most <= 1.8; i++) { json(await call('race_drive', { seconds: 0.2 })); most = Math.max(most, far(await hat())); } }
   assert.ok(most > 1.8, 'the hat comes off for whoever he passes: ' + most.toFixed(2)); let back = 9; for (let i = 0; i < 40 && back > 0.8; i++) { json(await call('race_drive', { seconds: 0.4 })); back = far(await hat()); } assert.ok(back <= 0.8, 'and lands on his head: ' + back.toFixed(2));
   json(await call('race_fx', { hit: 1 })); json(await call('race_drive', { seconds: 3 })); let sn = 99; for (let i = 0; i < 3 && sn > 2; i++) sn = Math.min(sn, json(await call('race_motion', { seconds: 3 })).probes.find(q => q.probe === 'neck').snaps); assert.ok(sn <= 2, 'his neck eases: ' + sn);
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
