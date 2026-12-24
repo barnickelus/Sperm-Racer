@@ -4,6 +4,7 @@ F='/usr/share/fonts/truetype/liberation/LiberationSerif-%s.ttf'
 def f(k,s): return ImageFont.truetype(F%k,s)
 PAPER=(246,240,228); INK=(58,40,32); SOFT=(128,104,88); RULE=(206,190,168)
 PX=6; CW=76*PX; CH=int(round(179.5*PX))
+def body(w): return '{:,}'.format(round(json.load(open('sk-%s.json'%w))['nb'],-1))   # points below the chin
 def cell(n): return Image.open('cells/%s.png'%n).convert('RGBA')
 def head(d,W,t,s):
     d.text((70,44),t,font=f('Bold',62),fill=INK); d.text((72,122),s,font=f('Italic',36),fill=SOFT)
@@ -27,7 +28,7 @@ def study(w,title,sub,out,pts,old):
     im.save(out,quality=92); print(out,im.size)
 def kept(out):
     top=300; left=60; lab=250; W=left*2+3*CW+4*lab+60; H=top+CH+60
-    im=Image.new('RGB',(W,H),PAPER); d=ImageDraw.Draw(im); head(d,W,'What is kept when it is simplified','The net is laid closer round the red points: places where bone comes near the skin on anybody, thin or heavy.')
+    im=Image.new('RGB',(W,H),PAPER); d=ImageDraw.Draw(im); head(d,W,'What is kept when it is simplified','The net is laid closer round the red points: places where bone comes near the skin on anybody, and the small forms of the face.')
     x=left+lab-30
     for n,(who,v,t,side) in enumerate((('m','front','The man, front','L'),('m','back','The man, back','R'),('w','front','The woman, front','R'))):
         c=cell('%s-net-%s'%(who,v)); im.paste(c,(x,top),c); fo=f('Bold',40); l=d.textlength(t,font=fo); d.text((x+CW/2-l/2,210),t,font=fo,fill=INK)
@@ -49,15 +50,15 @@ def kept(out):
         x+=CW+(2*lab-60 if n==0 else 2*lab-80) if n==0 else CW+2*lab-60
     im.save(out,quality=92); print(out,im.size)
 def builds(out):
-    top=290; left=60; gap=10; names=[('m_.4_.92','lean'),('m-simple-q','average'),('m_2.2_1','stout'),('m_3.2_.95','heavy'),('w_.45_.95','lean'),('w-simple-q','average'),('w_1.9_1','full'),('w_2.8_.95','heavy')]
-    W=left*2+8*CW+7*gap+70; H=top+CH+50; im=Image.new('RGB',(W,H),PAPER); d=ImageDraw.Draw(im); head(d,W,'The same bones, different people','Only the amount of fat and muscle is changed. The skeleton, the joints and the kept points stay where they are.')
+    top=290; left=60; gap=10; names=[('m_.4_.92','lean'),('m-simple-q','average'),('m_2.2_1','stout'),('m_3.4_1','heavy'),('w_.45_.85','lean'),('w-simple-q','average'),('w_2.1_1','full'),('w_3.4_1','heavy')]
+    W=left*2+8*CW+7*gap+70; H=top+CH+50; im=Image.new('RGB',(W,H),PAPER); d=ImageDraw.Draw(im); head(d,W,'The same bones, different people','Only fat and muscle change. The weight hangs at the belly, flanks, hips and upper arms; head, knees, wrists and ankles stay as they are, as in an X-ray of a large person.')
     x=left
     for i,(n,t) in enumerate(names):
         if i==4: x+=70
         c=cell(n); im.paste(c,(x,top),c); fo=f('Bold',40); l=d.textlength(t,font=fo); d.text((x+CW/2-l/2,205),t,font=fo,fill=INK); x+=CW+gap
     im.save(out,quality=92); print(out,im.size)
-study('m','The man, from the bones out','One figure in five steps, seen level from the front, the side and behind; the same light and the same pen for all.','sheet-1-man.jpg','body 2,770','body 4,590')
-study('w','The woman, from the bones out','The same five steps on her own skeleton: narrower ribs and shoulders, wider hips, thighs that run in to the knee.','sheet-2-woman.jpg','body 2,770','body 4,780')
+study('m','The man, from the bones out','One figure in five steps, seen level from the front, the side and behind; the same light and the same pen for all.','sheet-1-man.jpg','body %s'%body('m'),'body 4,590')
+study('w','The woman, from the bones out','The same five steps on her own skeleton: narrower ribs and shoulders, wider hips, thighs that run in to the knee.','sheet-2-woman.jpg','body %s'%body('w'),'body 4,780')
 kept('sheet-3-points-kept.jpg'); builds('sheet-4-builds.jpg')
 def heads(out):
     c0=Image.open('heads/m-bones-front.png'); cw,ch=c0.size; top=330; left=60; gap=14; mid=70; row=ch+34

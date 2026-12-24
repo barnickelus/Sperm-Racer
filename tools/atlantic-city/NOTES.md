@@ -14,18 +14,63 @@ game is touched. It is a study only: nothing in the game has changed.
 
 Done
 - `anatomy/` holds the study. `anatomy.mjs` is a man of 175 cm and a woman of 163: the bones; the muscles, each fixed from bone to bone; fat, thick where it gathers and thin over the bony
-  points; the skin over all. `skin.mjs` simplifies it, keeping the net closer round 32 named places, nearly all of them where bone lies near the skin, and grows the hair on the skull. `cell.mjs` draws one figure and `sheet.py` lays out
+  points; the skin over all. `skin.mjs` simplifies it, keeping the net closer round 37 named places, most of them where bone lies near the skin, the rest the small forms of the face, and grows the hair on the skull. `cell.mjs` draws one figure and `sheet.py` lays out
   five sheets (the man, the woman, what is kept, four builds of each, the heads). `all.sh` makes the lot; run it from an empty folder.
 - **"Necks look compressed"**: the shoulders sat about 3 cm too high and the muscle from neck to shoulder was too thick. Both put right.
 - **"Maybe a more realistic skull shape might help"**: the skull was a ball with a jaw. It is now drawn from its real parts (long back of the head, brow, sockets, cheekbone and its arch, jaw
   hung before the ear, two rows of teeth), and the face is that skull with its flesh on, not the game's old head put on top. It made the biggest difference of anything in the study.
-- Points, counted as separate places: body 2,770 against 4,590 (man) and 4,780 (woman) in the game today; heads about 300 and the hair 330 to 430 more.
+- **"Her nose profile is off"** (24 December): forms laid over each other swelled together and the simplifying wiped out what was only 2 or 3 mm. The face now follows one drawn line from
+  forehead to chin (`LINE` in `anatomy.mjs`: how far forward at each height), the nose is set on it by itself, and the net there is made four times finer before it is simplified. The bridge
+  runs nearly straight from the dip to the tip; before that it scooped in and ended in a knob.
+- **"It's getting good. I think we can do better though"**, with nine X-rays of standing people. The figure was laid over two of the women at the same height. A first correction (back, skull,
+  ankles, calves, kneecap, legs further apart) was shown to him, and he marked it: **"Still much room for improvement"**, with his own red lines down the skull, spine, back, belly, seat, thigh,
+  calf and shin of the second woman. His lines were read off the picture as centimetres at 21 heights, and the figure is now bent to them (`BEND` in `anatomy.mjs`: at each height, where the middle
+  line of the body stands, and how deep the body is before and behind it; found by fitting, not by eye). Her outline meets them to about 2 mm on average: the upper back is rounded, the waist
+  hollow, the seat lower and further back, the belly forward, calf and shin behind the knee, the neck leans and the skull sits back on it. The man has the same posture, milder.
+- **"Make sure the fit or lean woman's shoulders aren't too wide"**: at the upper arms hers were 17% wider than her hips; now 12% (38.7 against 34.5 cm), and in the average build 9%. Her arms hang a
+  little further out below, so that they clear the waist.
+- **"Careful with the convexity of the ribcage shape"**, with a side view of a seated skeleton beside ours. Ours was a wedge: a straight front that kept widening down to the last ribs. It was first redrawn
+  by eye as one egg hung from the spine; the next message replaced that with real bones.
+- **"Tops of rib cages are too wide. I think maybe you should download a male and female cad skeletons and copy measurements"**, with a ring round the first rib and strokes before and behind the top of the
+  trunk. Done: the ribs, breastbone, spine, collarbones, shoulder blades and pelvis of the man and of the woman are now set from numbers measured on real people (`bones.mjs`, made from the sources below).
+  What the real bones put right:
+  - the top of the trunk, front to back, at the marks: 18.4 to 16.6 cm at the collarbone (his), 16.9 to 15.3 just above it. The top of the breastbone sat level with the first chest bone of the spine; it
+    belongs about 4 cm below, so that the first rib runs down as it comes forward;
+  - every rib now drops from spine to front, by 4 cm at the first and up to 11 at the seventh to ninth, and is widest at the side and behind the middle, not at the front;
+  - the chest part of the spine was about 3 cm too long, and one low-back bone was missing (four, where there are five);
+  - the crest of the hip flared outward: its top belongs nearer the middle (9 to 10 cm out, not 14), its wings run back and join the tailbone, and the sitting bones were too low and too far apart;
+  - the chest muscle is a fan laid on those ribs, from the breastbone and the collarbone to the arm.
+  Her outline was then brought back to his red lines: 1.7 mm off on average before simplifying, 2.2 after; the worst place is the front of the neck, 9 mm.
+- **Where the measurements come from** (numbers only; no model or scan is kept in the repository):
+  - a whole male skeleton: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html, read
+    24 December 2026; older copies of the data name another licence);
+  - the ribs, spines and breastbones of nine women and six men, and the pelvises of eight women and eleven men, from body scans: TotalSegmentator, small set, Wasserthal and others, CC BY 4.0
+    (https://zenodo.org/records/10047263).
+  - No whole female skeleton was found free to use, so hers is the middle value of the nine women, brought to 163 cm. Most of them are over 60, and they are hospital scans; her lowest ribs are drawn in by 7% for a
+    slim younger woman, which is a judgement, not a measurement. Her arm, leg, hand, foot and skull bones are still the man's, scaled.
+- **"When lining up drawings, we need to make sure [they] are from the same viewpoint distance and height"**: the X-ray is level at every height (knee, ankle and the base of the skull are all seen
+  edge-on), but it was taken from close by: what is nearer spreads wider, by about a fifth between the two legs, from a point just before the ankle. That is why the calf and the thigh have two
+  edges. By that it was taken from about 85 cm (an estimate from the two edges, not a known figure). The figure is fitted to the middle of the two and drawn from there when it is laid over (`FAN=85,0`).
+- **Weight as a large person carries it**, from the X-ray of one: belly down over the front of the hips, flanks, hips, thighs, upper arms, under the chin; head, knees, wrists and ankles as
+  they were. Before, "heavy" was only a slightly wider man.
+- The shadow of the jaw on the neck is drawn; it does more for the jaw than any line. The hair has a few long strokes that run the way it grows. His ear has its folds.
+- Points, counted as separate places: body 2,660 (man) and 2,630 (woman) against 4,590 and 4,780 in the game today; the heads about 550 and 580, more than before because the face needs them, and the hair 330 to 430.
 
 Learned
 - The same bones with more or less fat and muscle give believable different people, and their joints stay put. That would serve the crowd better than scaling widths.
 - A drawn face wants one clean edge of shade: the light on it is taken mostly from a plain egg, not from every hollow.
+- Lay the figure over a real one, from the same viewpoint, before judging by eye: the straight back and the post-like shins had passed several looks. The X-rays are stock and medical pictures, for
+  measuring only; none is kept in the repository, nor is his marked picture.
+- A by-eye correction of a bone is a guess: the egg-shaped cage looked right and was still wrong in depth, slope and length. For anything with bones in it, look for measured, freely licensed data first,
+  copy the numbers, and lay ours beside the real thing, level and at one scale. That side-by-side also showed the wings of the pelvis standing apart, which no measurement had flagged.
+- Read a source's licence page again on the day it is written down: this one had changed.
+- A mark-up by him is a measurement: read the strokes off as numbers and fit to them. It got further in one pass than several rounds of correcting by eye.
 
 Open
+- He asked what fewer points allow, and whether joints rigged to the skeleton would move more naturally. Told: room for more people, for hands, faces and cloth, and cleaner bending (the saving is
+  expected, not yet measured on a phone); and yes, joints at their true places (hip inside the pelvis, shoulder riding on collarbone and blade, a spine that bends along its length), with timing,
+  weight and the folding of the skin to follow. To be tried on one man and one woman first.
+- The second woman's knees and hips sit 2 to 4 cm lower than the figure's; her legs are short for her height. The figure keeps ordinary leg lengths, lowered a little.
 - He judges the sheets first. If he likes it, the way in is `e3_body.js`: its tables of width and depth at each height, and its joint places, measured from this figure; or this net itself, with
   the part numbers the shader bends by. Not tried yet: how the new net bends at shoulder, hip and knee, clothes over it, and the cost on a phone. Toes and separate fingers are lost at this
   number of points and would be drawn or given more.
