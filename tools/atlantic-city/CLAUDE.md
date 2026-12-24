@@ -101,6 +101,10 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   large of shoulders and torso or too low and too large of a bottom half.") Shape and judge a figure with the lens level with the middle
   of the body, well back, through a long lens (some 110 units off, 24 degrees), from the front, the three-quarter, the side and the back;
   only then look at it from a bird's height. The game's own view on the ground follows this too (`camTick` in `f_birds.js`).
+- **Before two drawings are lined up, give them the same viewpoint: distance and height.** ("When lining up drawings, we need to make sure
+  [they] are from the same viewpoint distance and height", 2026-12-23.) A photograph or an X-ray is taken from close by and what is nearer
+  comes out larger; a figure drawn without perspective is not. Work out where the other picture was taken from, draw ours from there
+  (`FAN` in `anatomy/cell.mjs` does it for a standing X-ray), and only then compare.
 - **When the sun is low, the two tones draw apart** (his film stills of 2026-12-23). The shade goes deep and warm, the light turns orange,
   hair becomes one dark mass, and whoever stands against the sun has a crisp, thin edge of it down that side. At noon the tones are close
   together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
