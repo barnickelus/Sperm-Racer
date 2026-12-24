@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='0a182afb';window.ACW_CAST='4300c9f5';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='afceda55';window.ACW_CAST='4300c9f5';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 0a182afb</small>
+    <small class="ed">Version of 23 December 2026 &middot; afceda55</small>
   </div>
 </div>
 <script>
@@ -132256,11 +132256,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     vec2 acwReach(float z, float y, float ln, float hy){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); vec2 a=acwArm(z-c.y-cos(ln)*(acwPz+0.8)+0.8, y-hy-0.5-c.x+sin(ln)*(acwPz+0.8)); a.x-=ln; return a; }
     // An arm that props its owner up behind: set down as far back as it reaches, all but straight (D: the square of shoulder to wrist).
     vec2 acwProp(float D, float y, float ln, float hy){ vec3 c=acwSpine(31.0-acwHY,ln,acwCu); float v=y-hy-0.5-c.x+sin(ln)*(acwPz+0.8); vec2 a=acwArm(-sqrt(max(D-v*v,1.0)),v); a.x-=ln; return a; }
-    // A palm laid flat on what is under it, the fingers pointing back and a little out (yw), the thumb to the outside: how far the forearm
-    // rolls, and the wrist bends back and to the side, for an arm at a (shoulder and elbow together), z out from the side, on a back at
-    // ln. (He sat on the edges of his hands until 2026-12-24: the steward saw it.) x the roll, y the bend back, z to the side.
-    vec3 acwPalm(float a, float z, float ln, float yw){ vec3 v=vec3(0.0,1.0,0.0), u=vec3(0.0,1.0,0.0); v.yz=acwR(v.yz,a); v.xy=acwR(v.xy,z); v.yz=acwR(v.yz,ln); u.yz=acwR(u.yz,-ln); u.xy=acwR(u.xy,-z); u.yz=acwR(u.yz,-a);
-      return vec3(-atan(u.z,u.x),-asin(clamp(v.y,-1.0,1.0)),atan(-v.x*cos(yw)-v.z*sin(yw),v.z*cos(yw)-v.x*sin(yw))); }
+    // A palm laid flat on what is under it: the heel of the hand under a nearly upright arm, the fingers out to the side and turned yw
+    // toward the front, the thumb ahead (the steward's own hand, photographed for this, 2026-12-24). For an arm at a (shoulder and elbow
+    // together), z out from the side, on a back at ln. x: how far the forearm rolls (hardly), y: the wrist bends back (nearly square),
+    // z: and to the side, after that. So it is taken from the thumb, which only the roll and the last of these can move.
+    vec3 acwPalm(float a, float z, float ln, float yw){ vec3 t=vec3(-sin(yw),0.0,cos(yw)), u=vec3(0.0,1.0,0.0), f=vec3(cos(yw),0.0,sin(yw));
+      t.yz=acwR(t.yz,-ln); t.xy=acwR(t.xy,-z); t.yz=acwR(t.yz,-a); u.yz=acwR(u.yz,-ln); u.xy=acwR(u.xy,-z); u.yz=acwR(u.yz,-a); f.yz=acwR(f.yz,-ln); f.xy=acwR(f.xy,-z); f.yz=acwR(f.yz,-a);
+      return vec3(atan(t.x,t.z),-atan(u.y,-f.y),-asin(clamp(t.y,-1.0,1.0))); }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,(acwTh+acwSh)*(acwTh+acwSh)-2.8), k=acos(clamp((D-acwTh*acwTh-acwSh*acwSh)/(2.0*acwTh*acwSh),-1.0,1.0)); return vec2(atan(-z,-y)-atan(acwSh*sin(k),acwTh+acwSh*cos(k)), k); }
   `;
   const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; uniform float uFaceId; attribute vec4 aAct; attribute vec3 aAim;
@@ -132432,7 +132434,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // the feet (their pitch, less the leg's; the bend of the toes; how far they turn out) and the hands (the wrist; how far the
     // fingers are closed: 0 at ease, 1 a fist, below 0 spread; pt1: the first finger held straight)
     float ahead=0.0, ftw=0.0;                                                                              // (how far this leg's foot is ahead of the hips; how far it is turned from the way the body faces)
-    float ftL=0.0, ftR=0.0, toL=0.0, toR=0.0, tout=0.16, wrL=0.0, wrR=0.0, gpL=0.05, gpR=0.05, ptF=0.0, thA=0.0, thM=0.0, fxR=0.0, roR=0.0, fxL=0.0, roL=0.0;
+    float ftL=0.0, ftR=0.0, toL=0.0, toR=0.0, tout=0.16, wrL=0.0, wrR=0.0, gpL=0.05, gpR=0.05, ptF=0.0, thA=0.0, thM=0.0, fxR=0.0, roR=0.0, fxL=0.0, roL=0.0, prp=0.0;   // (prp: propped on the hands)
     if(walk>0.5){ float run=smoothstep(40.0,62.0,vv), C=acwStride(vv,aSk.w,old)*(1.0-0.08*fatP)*(1.0-0.12*abs(limp))/aSk.w, b=mix(0.62+0.03*old,0.38,run), c=d/(C*aSk.w)+h2;
       if(acwGo>1.5){ float n=max(1.0,floor(acwLg/(0.5*C*aSk.w)+0.75)); C=2.0*acwLg/(n*aSk.w); c=d/(C*aSk.w)+0.5*b; }   // (so many whole steps: each begins as one foot passes the other)
       wph=6.28318*fract(c)-1.5708; float sw=sin(wph), cw=cos(wph), H=acwHip(c,C,b,run)-0.3*old-0.6*max(0.0,limp*sw)*abs(limp);
@@ -132481,20 +132483,20 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // a lady's feet go through her towel). The sand falls toward the sea, and so do they: rgx, rgz.
     if(pose>5.5){ vec2 fw=vec2(sin(hd),cos(hd)), s0=pos-(pose<6.5 ? fw*acwHY*aSk.w : vec2(0.0)); float g0=acwSand(s0); rgz=(acwSand(s0+fw*14.0)-g0)/14.0; rgx=(acwSand(s0+vec2(fw.y,-fw.x)*8.0)-g0)/8.0; }
     if(pose>6.5){ float hy=mix(2.15,acwHY,up), way=kd<0.5 ? (h3<0.4 ? 1.0 : h3<0.6 ? 2.0 : h3<0.8 ? 3.0 : 4.0) : kd; bodyY=hy-acwHY; lap=1.0-smoothstep(0.25,0.9,up); gpL=gpR=0.2; elZL=0.3; elZR=-0.3; armZL=-0.12; armZR=0.12;
-      acwCu=(1.0-up)*(way<1.5 ? 0.46 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5) shrug+=0.55*(1.0-up);
-      lean=way<1.5 ? -0.56 : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
+      acwCu=(1.0-up)*(way<1.5 ? 0.38 : way<2.5 ? 0.32 : way<4.5 ? 0.24+0.08*h2 : 0.2); if(way<1.5) shrug+=0.55*(1.0-up);
+      lean=way<1.5 ? -0.42+0.2*(fract(ph*1699.3)-0.5) : way<2.5 ? 0.12 : way<3.5 ? 0.02 : way<4.5 ? -0.03 : 0.5+0.06*sin(uT*3.0+ph*20.0); lean=lean*(1.0-up)+0.85*sin(3.14159*up);
       if(pLeg || pSk || pArm){ vec2 l=vec2(17.4,1.95), r=vec2(16.2+1.1*h2,1.95); pitL=pitR=-1.15;
         if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
         else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
         if(up>0.0){ float uq=(1.0-up)*(1.0-up); l=vec2(l.x*uq,mix(l.y,1.7,min(1.0,up*3.0))); r=vec2(r.x*uq,mix(r.y,1.7,min(1.0,up*3.0))); pitL*=1.0-min(1.0,up*3.0); pitR*=1.0-min(1.0,up*3.0); }
         l=acwLeg(l.x,l.y-hy); r=acwLeg(r.x,r.y-hy); legL=l.x; knL=l.y; legR=r.x; knR=r.y; }
       if(pArm){ vec2 l=vec2(7.0,4.4), r=vec2(6.6,4.4); wrL=wrR=-0.4;
-        if(way<1.5){ wrL=wrR=0.0; elZL=elZR=0.0; armZL=-0.24; armZR=0.24; gpL=gpR=-0.24; }
+        if(way<1.5){ prp=1.0-up; wrL=wrR=0.0; elZL=elZR=0.0; armZL=-0.2; armZR=0.2; gpL=gpR=-0.24; }
         else if(way<2.5){ l=vec2(10.0,7.4); r=vec2(10.4,6.8); elZL=0.8; elZR=-0.8; gpL=gpR=0.5; }
         else if(way<3.5){ vec2 k=vec2(7.6,9.6); if(h1<0.5) l=k; else r=k; }
         else if(way>4.5){ float q=sin(uT*3.0+ph*20.0); l=vec2(10.4,2.6+1.4*max(0.0,-q)); r=vec2(10.6+1.6*q,2.2+2.2*max(0.0,q)); elZL=0.35; elZR=-0.35; gpL=gpR=0.6; }
         l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy);
-        if(way<1.5){ l=acwProp(161.6-3.0*h2,0.3,lean,hy); r=acwProp(161.6-3.0*h1,0.3,lean,hy); vec3 q=acwPalm(l.x+l.y,-armZL,lean,0.12+0.3*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,lean,0.12+0.3*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
+        if(way<1.5){ l=acwProp(161.6-3.0*h2,0.3,lean,hy); r=acwProp(161.6-3.0*h1,0.3,lean,hy); vec3 q=acwPalm(l.x+l.y,-armZL,lean,0.35+0.25*h2)*(1.0-up); roL=q.x; fxL=q.y; wrL=q.z; q=acwPalm(r.x+r.y,armZR,lean,0.35+0.25*h1)*(1.0-up); roR=q.x; fxR=q.y; wrR=q.z; }
         if(way>2.5 && way<4.5){ bool kl=way<3.5 && h1<0.5, kr=way<3.5 && !kl; vec3 q=pplOnLap(kl ? 6.6 : 5.6+0.8*h1,legL,knL,lean,hy,over); l=q.xy; fdL=q.z; q=pplOnLap(kr ? 6.6 : 5.4+1.1*h2,legR,knR,lean,hy,over); r=q.xy; fdR=q.z; layL=layR=1.0-up; wrL=wrR=0.0; }   // (on the thighs, or one of them on the raised knee)
         armL=mix(l.x,0.0,up); elL=mix(l.y,-0.3,up); armR=mix(r.x,0.0,up); elR=mix(r.y,-0.3,up); elZL*=1.0-up; elZR*=1.0-up; wrL*=1.0-up; wrR*=1.0-up; } }
     if(pose>2.5 && pose<3.5){ armZR=2.35; armR=-0.15; elR=-0.3; elZR=0.55*sin(uT*9.0+ph*30.0); }                                         // waving
@@ -132573,7 +132575,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(phw>1.5 && phw<2.5){ two=1.0; layL=0.0; armL=armR=-0.64; elL=elR=-1.12+0.08*(h3-0.5); armZL=-0.45; armZR=0.45; elZL=0.81; elZR=-0.81; fxL=fxR=0.46; roL=roR=1.45; gpL=0.0; wrL=0.0; sqr=0.08; thR=0.5+0.5*sin(uT*9.1+ph*40.0); thL=0.5+0.5*sin(uT*7.3+ph*70.0); }
       else if(phw>2.5){ float tk=fract(uT*(0.5+0.2*h1)+ph*5.0), tp=smoothstep(0.0,0.08,tk)*(1.0-smoothstep(0.12,0.24,tk)); armR=-0.446; elR=-1.257; armZR=0.264; elZR=-0.745; fxR=0.314; sqr=0.11;
         armL=mix(-0.315,-0.404,tp); elL=mix(-1.819,-1.816,tp); armZL=mix(-0.329,-0.44,tp); elZL=mix(0.38,0.5,tp); roL=mix(-0.442,-0.756,tp); fxL=mix(0.424,0.375,tp); gpL=0.95; ptL=1.0; wrL=0.0; } }
-    if(fem>0.5 && h1<0.34 && phn<0.5 && roL==0.0) gpL=max(gpL,0.85);                                                              // (the bag's strap is in the hand)
+    if(fem>0.5 && h1<0.34 && phn<0.5 && prp==0.0) gpL=max(gpL,0.85);                                                              // (the bag's strap is in the hand)
     vec3 wp0=vec3(pos.x, aPose.w+acwDy, pos.y), tb=uBird.xyz-wp0; float bd=length(tb.xz), cd=length(cameraPosition-wp0);
     float look=max(uBird.w*(1.0-smoothstep(170.0,280.0,length(tb))), acwOn*(acwId>14.5 && (acwId<15.5 || acwId>16.5) ? 0.0 : acwId>4.5 && acwId<5.5 ? 0.4 : 1.0)*uBird.w)*(1.0-lie);
     float rel=atan(tb.x,tb.z)-hd; rel=mod(rel+3.14159,6.28318)-3.14159;
@@ -132658,7 +132660,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // shared Three material is already at the WebGL attribute limit.
     vec2 shape=mod(aOff.zw,128.0)*.01;
     float style=floor(aOff.z/128.0), detail=mod(floor(aOff.w/128.0),8.0), hat=mod(style,2.0);
-    if(opt>0.5 && opt<2.5) show*=hat; if(opt>2.5 && opt<3.5 && pose>6.5 && roL!=0.0) show=0.0;            // (no purse in a hand that is leaned on)
+    if(opt>0.5 && opt<2.5) show*=hat; if(opt>2.5 && opt<3.5 && prp>0.0) show=0.0;            // (no purse in a hand that is leaned on)
     if(opt>7.5) show=opt<8.5 ? hat : opt<9.5 ? 1.0-hat :
       opt<10.5 ? float(style==2.0) : opt<11.5 ? float(style!=2.0) :
       opt<12.5 ? float(detail==1.0 || detail==3.0) : opt<13.5 ? float(detail==2.0 || detail==5.0) :
@@ -132769,9 +132771,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         else if(!thb && bp.y<17.6){ g=(g<0.0 ? g : g*(1.0-0.92*(lf?ptL:ptF)*step(j,0.5)))+0.26+(0.045*j+0.03*step(2.5,j))*step(0.0,g);
           vec2 k1=vec2(sx,17.35);
           if(fgr){ ACW_BEND(k3,sg*0.8*g*(1.0-smoothstep(k3.y-0.1,k3.y+0.1,bp.y))) ACW_BEND(k2,sg*1.4*g*(1.0-smoothstep(k2.y-0.14,k2.y+0.14,bp.y))) }
-          ACW_BEND(k1,sg*1.15*g*(fgr ? 1.0-smoothstep(17.1,17.5,bp.y) : 0.6*(1.0-smoothstep(16.8,17.3,bp.y)))) if(lf?gpL<0.0:gpR<0.0) p.z+=(fz-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR); }
-        else if(thb) p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y);
-        p.y-=18.7; p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); { float fx=sg*(lf?fxL:fxR); p.x-=sx; p.xy=acwR(p.xy,fx); n.xy=acwR(n.xy,fx); p.x+=sx; } p.y+=18.7; p.yz+=dh; }
+          ACW_BEND(k1,sg*1.15*g*(fgr ? 1.0-smoothstep(17.1,17.5,bp.y) : 0.6*(1.0-smoothstep(16.8,17.3,bp.y)))) if(lf?gpL<0.0:gpR<0.0) p.z+=((0.71-0.42*j)*hs-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR)*(1.0+2.6*prp); }
+        else if(thb){ p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y); if(prp>0.0){ vec2 c=vec2(18.3,0.2); p.yz=acwR(p.yz-c,-0.5*prp*smoothstep(18.4,17.5,bp.y))+c; n.yz=acwR(n.yz,-0.5*prp); } }
+        p.y-=18.7; if(prp==0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } { float fx=sg*(lf?fxL:fxR); p.x-=sx; p.xy=acwR(p.xy,fx); n.xy=acwR(n.xy,fx); p.x+=sx; } if(prp>0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } p.y+=18.7; p.yz+=dh; }
       { float ro=lf?roL:roR; if(ro!=0.0 && part>7.5){ ro*=(lf?1.0:-1.0)*(1.0-smoothstep(18.7,23.6,bp.y)); vec2 c=vec2(sx,0.1); p.xz=acwR(p.xz-c,ro)+c; n.xz=acwR(n.xz,ro); } }
       if(phn>0.5 && (!lf || two>0.5 || ptL>0.5)) ez+=(lf?0.2:-0.2)*(abs(sx)-3.7);                          // (a broader one's hands come as far in to meet)
       // (a joint is not a hinge between two pipes: the bend is spread over a few inches of the arm, so the flesh goes round the
