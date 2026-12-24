@@ -30,6 +30,10 @@ Done
   more forward"**. So: the arm nearly upright over the heel of the hand, the wrist bent back almost square, the forearm hardly turned, the fingers fanned out to the side and 20 to 34 degrees forward, the
   thumb opened ahead; and the back leans less (24 degrees, not 32), because the arm can only stand up if the shoulder is high enough. It is worked out for each body (`acwPalm`, `acwProp`), and
   `check-figure.mjs` holds it for every size. It also cured the one browser test that had failed, two pairs of neighbours on the beach whose hands had met behind them. (His photographs are not in the repository.)
+- **"Some better photos"** (the whole pose from the front, from behind and from the side; stock pictures, not in the repository). They showed what a hand alone could not: the forearm goes out from the
+  upper arm at the elbow, so the hands stand 11 to 14 cm wide of the shoulders; seen from the side the arm is almost upright; the shoulders are pushed up further; the fingers go nearly straight out (5 to 28
+  degrees forward). All of it is in the pose now and in the check, which also holds the hand to the ground (within a centimetre). From behind, two faults showed: the skin of the back came through a pair of
+  briefs when the back rounded (one ring of the skin lay lower than the briefs' edge at full width; it now lies at the edge, and what is under the cloth lies deeper), and dark glasses had no arms to the ears.
 - Tony's voice went live first: see the eleventh round.
 
 Learned
@@ -37,6 +41,7 @@ Learned
 - Look at a hand from behind and from above before believing it. From the side, a hand on its edge passes for a hand laid flat; it had passed several looks and he saw it at once.
 - Then try the pose with your own arm, or ask what the joint does by itself: hang the arm, bend the wrist back, and the fingers already point outward with the thumb ahead. The version that needed the forearm
   wrung round was the wrong one. The same final hand can be reached by several turns; choose the one that asks least of the wrist (bend it back first, then a little to the side).
+- When one layer comes through another, colour each layer differently and look, before changing how deep they lie. Two guesses about the briefs cost four pictures; the coloured one showed the cause at once.
 - The arm's reach was worked out for shoulders in a place where they are not drawn (in the poses on the sand). When a pose is off by the same little everywhere, compare what the solver assumes with what is drawn.
 
 Where the measurements come from: as in the twelfth round below ("BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; TotalSegmentator small set, Wasserthal and

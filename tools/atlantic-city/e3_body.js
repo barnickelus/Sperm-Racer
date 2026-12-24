@@ -118,7 +118,7 @@
     const amp=o.amp||0, dip=o.dip||0, from=o.from||26, id=(j,k)=>{ k=((k%n)+n)%n; const e=G[j][k]; return e==null ? -1 : e; }, ids=G.map(()=>[]);
     const fold=(p,hem)=>{ if(!amp || p[1]>from) return p; const a=Math.atan2(p[0],p[2]), q=7*(a+.25*Math.sin(2*a+1))+.6*Math.sin(p[1]*.22+.4), g=amp*Math.pow((from-p[1])/(from-y0),1.5)*Math.cos(q); return [p[0]*(1+g),p[1]-(hem?dip*Math.cos(q):0),p[2]*(1+g)]; };
     // (what is worn over the waist of something else stands clear of it all round: o.clear, the other's form)
-    const cg=F.fine?.13:F.lo?.3:.2, clear=p=>{ if(o.tuck && p[1]<o.tuck-.05) return [p[0]*.92,p[1],p[2]*.9]; if(!o.clear || p[1]>22.6) return p; let [x,y,z]=p; for(let i=0;i<3;i++){ const d=o.clear(x,y,z); if(d>=cg) break; const l=Math.hypot(x,z)||1; x+=x/l*(cg-d)*1.08; z+=z/l*(cg-d)*1.08; } return [x,y,z]; };
+    const cg=F.fine?.13:F.lo?.3:.2, clear=p=>{ if(o.tuck && p[1]<o.tuck-.05){ const g=o.deep?.72:1; return [p[0]*(o.deep?.85:.92),p[1],p[2]*.9*g]; } if(!o.clear || p[1]>22.6) return p; let [x,y,z]=p; for(let i=0;i<3;i++){ const d=o.clear(x,y,z); if(d>=cg) break; const l=Math.hypot(x,z)||1; x+=x/l*(cg-d)*1.08; z+=z/l*(cg-d)*1.08; } return [x,y,z]; };
     const rid={'1':[], '-1':[]};
     for(let j=0;j<=J;j++) for(let k=0;k<n;k++){ const h=k<=2*m ? k : n-k, p=G[j][h], sg=k<=2*m ? 1 : -1; if(!p){ ids[j][k]=-1; continue; } const r=rk(j,h); if(r>=0 && rid[sg][r]!=null){ ids[j][k]=rid[sg][r]; continue; }
       const q=clear(fold([p[0]*sg,p[1],p[2]],j===0)), w=j===J ? 0 : wt(p[0],p[1],p[2]); ids[j][k]=N.add(q,w); if(r>=0) rid[sg][r]=ids[j][k]; }
