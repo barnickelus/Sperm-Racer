@@ -110,9 +110,12 @@ He sent drawings and paintings of the game's own people, and marked up its pictu
   together again. (`pplFlat`; the sun counts only where it reaches: nobody in a building's shade has the edge.)
 - **Cut hair ends in tips**, at the brow, before the ear, round the ear and at the nape, never at a ruled edge; a loose curl or two breaks
   the line of the head (`pplTips` in `e2_paint.js`, `neoHair` in `e_people.js`).
+- **Weight shows.** Who leans on a hand has a straight arm, a flat palm and a raised shoulder; who sits lets the back go round. Look at hands
+  from behind and above as well as from the side ("make sure the reclining man's hands and forearms are facing the right way", 2026-12-24).
 - His pictures are a manner to learn from. Do not copy one.
 
-Where it is done: `e3_figure.js` (the body and the clothes on it), `e3_body.js` (how it is joined and bent), `e_people.js` (`PPL_VTX`
+Where it is done: `e3_tables.js` (the measured body in slices; made by `anatomy/to-game.mjs` from the study, never by hand),
+`e3_figure.js` (the clothes on it), `e3_body.js` (how it is joined and bent), `e_people.js` (`PPL_VTX`
 poses, `PPL_CONTOUR` the line, `pplFlat` the light, `pplLap` a skirt when she sits), `e2_paint.js` (what is painted on: faces, hair,
 lapels, the telephone). Near people (under about 200 units) get the fine figure; far ones are kept simple on purpose.
 

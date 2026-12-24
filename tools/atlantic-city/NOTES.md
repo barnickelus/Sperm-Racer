@@ -7,6 +7,45 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, thirteenth round: the game's people built on the study's bones
+
+"Yes to both": Tony's new voice to the main site, and the game's people from the study figure, rigged to the skeleton, on the working branch only, one man and one woman first, dressed, walking and
+sitting. **The people are on the branch only; not live.**
+
+Done
+- **The body is the study's.** `anatomy/to-game.mjs` cuts the study's skins (a man and a woman, each also heavy) into level slices about the skeleton's own joints and writes `e3_tables.js`: how wide, how deep before
+  and how deep behind at each height, how the true outline differs from an egg, and how much further out each place lies on a heavy person. `e3_body.js` builds the figure from those slices. No scan or model
+  is in the game, only numbers. One man and one woman serve everybody, so the children, the crowd of every year and the story's own people all changed with them.
+- **Joints where the bones have them.** The back bends along its length (half of a lean at the hips, half up the small of the back) instead of tipping at the waist like a lid; the seat stretches and the groin
+  folds; the shoulders are carried behind the hips; arms and legs are set by where the hand or the foot has to be.
+- **Dials for each person** ("Are you able to make subtle skeletal changes, gait movements and fat distribution changes to make enhanced character variations?"): length of leg, width of shoulders, hips and frame,
+  neck, knees in or out; weight from thin to stout; where it is carried (belly, or hips and thighs); and the walk follows from the body: stride by leg, a stout person's sway and wider stance, a sore hip among
+  some of the old.
+- Clothes were cut again for it: shirts fall from the chest and over the seat, skirts lie on a lap and on a bench instead of hanging through it, belts, cuffs, socks and shoes fit, trousers do not show through a shirt.
+  The pawnbroker's cardigan covers her skirt's waist, Ray's blanket covers his shoulder, and the clockmaker's apron has its pocket back.
+- **"This motion looks wrong"** (a man leaning back on his hands on the sand): his elbows were bent and his back stiff, so no weight went into the arms. Now the arms are all but straight, the hands planted as far
+  back as they reach, the shoulders pushed up, and the hips roll back under a rounded back. The rounding serves everyone who sits.
+- **"Make sure the reclining man's hands and forearms are facing the right way"**: they were not. He stood on the thumb edges of his hands, palms facing each other. The forearm now rolls a quarter turn
+  outward and the wrist bends back until the palm is flat: fingers back, thumbs to the outside. It is worked out for each body (`acwPalm`, `acwProp`), and `check-figure.mjs` holds it for every size.
+- Tony's voice went live first: see the eleventh round.
+
+Learned
+- A pose set by one pair of numbers fits one body. With legs of different lengths the shoulders come to different heights: say what must be true (the arm straight, the palm flat) and let each body find it.
+- Look at a hand from behind and from above before believing it. From the side, a hand on its edge passes for a hand laid flat; it had passed several looks and he saw it at once.
+- The arm's reach was worked out for shoulders in a place where they are not drawn (in the poses on the sand). When a pose is off by the same little everywhere, compare what the solver assumes with what is drawn.
+
+Where the measurements come from: as in the twelfth round below ("BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; TotalSegmentator small set, Wasserthal and
+others, CC BY 4.0). Numbers only.
+
+Cost, points and triangles of the near figure (counted; the far ones are the same or 2% more): man in a suit 6,907/11,852 before, 6,943/11,924 now; woman in a dress 8,921/15,206, now 9,185/15,734 (the skirt needs more
+rings to lie on a lap); a child the same. The study needs far fewer points than this; the game keeps its own rings because clothes, folds and hands hang on them. So nothing is saved yet, and nothing is lost.
+
+Open
+- He judges the people from the pictures and the film. Main only at his word.
+- One man and one woman carry every build. A child is still a small grown-up with a larger head; children's own proportions would be the next body to measure.
+- A woman's arms beside a full skirt hang a little wide, and a purse hangs at the fist rather than in the fingers.
+- An iPad has not been tried from here; the cost was measured by counting and on this machine.
+
 ## 2026-12-23, twelfth round: a study of the figure from the bones out
 
 His idea: "if you built the template from a skeletal system then overlay muscle fat and skin, then simplify while keeping important parts and points". He said yes to a study before the
@@ -77,7 +116,8 @@ Open
 
 ## 2026-12-23, eleventh round: Tony's accent, dialled in
 
-"Try dialing in tony's accent some more." On the branch only; not live.
+"Try dialing in tony's accent some more." **Live since 24 December 2026, edition 2d1f4d6a** (main `0bac1f8`; his word: "Yes to both"). Every file of the public page was compared with the built one, all five years
+were played, and Tony was heard there.
 
 Done
 - **Measured against eleven men, not one.** Six from Newark, Cranford, Brooklyn and Long Island and five from the Midwest and the West read the same passage (International Dialects of

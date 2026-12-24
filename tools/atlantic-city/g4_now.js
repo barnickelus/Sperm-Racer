@@ -123,7 +123,7 @@
     if(!fem){ chest=nfDress(F,false,{top:'puff',hem:17.2,ln:hood?17:25,leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
       if(!kid) nfPack(F,chest,.6); }
     else { chest=nfDress(F,true,{top:long?'fcoat':'fpuff',hem:19.4,bust:.45,web:1.8,ln:long?17:25,leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
-      if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3]),10,1);
+      if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3,q[3]*1.05+.3]),10,1);
       }
     if(!Y87()) phoneNow(F, ax);
     if(kid) F.grow(1.3,35.54);
