@@ -1072,10 +1072,12 @@ await check('Bataar Khan\'s record, "Thousand Hooves" (gallop-step): the dawn, t
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-await check('Nova as a flight: the moon she leaves, a sky with its two worlds, a road of light, the shell, the station, the wreck, the regatta and the count, all off the road; the rocket goes when you go, nothing is washed out; ?nova=0 builds her as she stands, and none of it is on another course', async () => {
+await check('Nova as a flight: the moon she leaves, a sky with its two worlds, a road of light, the shell, the station, the wreck, the regatta and the count, all off the road; the rocket goes when you go, nothing is washed out; her road climbs, dives and leans, a page with no switch is on it, and so is ?nova=2; in the count the near number covers the far ones; ?nova=1 is her flat road, ?nova=0 builds her as she stood before that, and none of it is on another course', async () => {
   json(await call('race_setup', { course: 'Nova', character: 'king', seed: 3 })); json(await call('race_start'));
   const node = async (n, page) => json(await call('scene_graph', { root: n, depth: 0, page })).root;
-  for (const n of ['novaFlight', 'nvSky', 'nvStars', 'nvMoon', 'nvPad', 'nvWay1', 'nvWay6', 'nvGrid', 'nvShell', 'nvCollar', 'nvWheel', 'nvWreck', 'nvSails', 'nvHousing', 'nvCount', 'nvStar', 'nvFlares', 'nvChevrons', 'nvRocket']) assert.ok((await node(n)).type, n + ' is on the course');
+  for (const n of ['novaFlight', 'nvSky', 'nvStars', 'nvMoon', 'nvPad', 'nvWay1', 'nvWay6', 'nvGrid', 'nvShell', 'nvCollar', 'nvWheel', 'nvWreck', 'nvSails', 'nvHousing', 'nvCount', 'nvStar', 'nvFlares', 'nvChevrons', 'nvRocket', 'nvDust']) assert.ok((await node(n)).type, n + ' is on the course');
+  // no switch on this page: it is on the road with height and lean
+  const road = (await node('nvRoadTell')).position; assert.ok(road[0] < -40 && road[1] > 130 && road[2] > 0.3 && road[2] <= 0.361, `without a switch Nova is on her new road (from ${road[0]} to ${road[1]}, leaning ${road[2]})`); assert.ok((await node('nvStation')).position[1] > 100, 'and the Wheel hangs high on it');
   assert.equal((await node('nvIce')).instances, 26, 'a lump of ice for each of the 26 smashables, in one draw');
   assert.ok((await callRaw('scene_graph', { root: 'nova', depth: 0 })).isError, 'the slabs and their plain are put away');
   const course = async page => { const g = json(await call('scene_graph', { depth: 2, maxNodes: 2000, page })).root; return (g.children || []).find(c => (c.children || []).some(k => k.name === 'road')); };
@@ -1088,13 +1090,23 @@ await check('Nova as a flight: the moon she leaves, a sky with its two worlds, a
   for (const u of [0.02, 0.27, 0.42, 0.62, 0.72, 0.93]) {
     json(await call('race_warp', { to: u })); json(await call('race_drive', { seconds: 0.6 }));
     const li = json(await call('race_light', {})); assert.ok(li.glowMean < 0.12 && li.overBright < 0.3, `Nova is not washed out at ${u}: ` + JSON.stringify(li)); }
+  // looking up the run, the count is painted from the far end to the near one: hoop 1 first, hoop 10 last, so the near number covers the far ones
+  json(await call('race_warp', { to: 0.93 })); json(await call('race_drive', { seconds: 0.3 })); json(await call('race_light', {})); json(await call('race_drive', { seconds: 0.1 }));
+  const ord = (await node('nvOrder')).position; assert.ok(ord[0] === 1 && ord[1] === 10, `the count is drawn far to near (hoop ${ord[0]} first, hoop ${ord[1]} last)`);
   assert.equal(json(await call('race_fx', {})).lux.light.mist, 0, 'there is no mist in space');
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors on the flight');
-  // ?nova=0: Nova exactly as she stands, on a page of its own
+  // ?nova=1: her flat road, dressed the same; ?nova=2: the link the preview had, the road she has now; ?nova=0: Nova exactly as she stood before; each on a page of its own
   const { chromium } = await import('playwright');
   const exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
   const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
   try {
+    for (const [q, high] of [['nova=1', false], ['nova=2', true]]) {
+      const p1 = await b.newPage({ viewport: { width: 640, height: 400 } }); await p1.goto(`http://localhost:${port0}/index.html?mcp=${port0}&${q}`, { waitUntil: 'load', timeout: 180000 });
+      let pg = null; for (let k = 0; k < 120 && !pg; k++){ pg = json(await call('scene_pages')).pages.find(v => v.url.includes(q)); if (!pg) await new Promise(r => setTimeout(r, 1000)); }
+      assert.ok(pg, `the ?${q} page connects`); json(await call('race_setup', { course: 'Nova', character: 'king', seed: 3, page: pg.page })); json(await call('race_start', { page: pg.page }));
+      for (const n of ['nvWay1', 'nvStation', 'nvWreck', 'nvCount']) assert.ok((await node(n, pg.page)).type, `?${q} keeps ` + n);
+      const y = (await node('nvStation', pg.page)).position[1]; assert.ok(high ? y > 100 : y < 40, `?${q} is on ${high ? 'the new road' : 'the flat one'} (the Wheel at ${y})`);
+      assert.equal(!!(await callRaw('scene_graph', { root: 'nvRoadTell', depth: 0, page: pg.page })).isError, !high, `?${q}: ${high ? 'the road that climbs' : 'nothing of the road that climbs'}`); await p1.close(); }
     const pp = await b.newPage({ viewport: { width: 960, height: 600 } }); await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&nova=0`, { waitUntil: 'load', timeout: 180000 });
     let off = null; for (let k = 0; k < 120 && !off; k++){ off = json(await call('scene_pages')).pages.find(q => /nova=0/.test(q.url)); if (!off) await new Promise(r => setTimeout(r, 1000)); }
     assert.ok(off, 'the ?nova=0 page connects');
@@ -2610,6 +2622,16 @@ await check('Kwon Jun-seo, the stylist: the same racer in better materials, his 
     assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?junseo=0');
   } finally { await b.close(); }
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+await check('The pen: Nikandros, Sheikh Tariq, Oga Tunde, Ankhamun and Kenji each have the Neo line round what they wear and carry, and it goes where the thing itself goes', async () => {
+  const has = { spartan: ['spa-helmet', 'spa-cuirass', 'neo-tuft', 'spa-shield'], sheikhJr: ['skj-shemagh', 'skj-bisht', 'skj-falcon'], naijaJr: ['ntj-agbada', 'ntj-fila-cloth', 'ntj-coral'], pharaoh: ['pha-nemes', 'pha-collar', 'pha-uraeus'], samuraiJr: ['ktj-crescent', 'ktj-kabuto-mesh', 'kzn-armour', 'kzn-guard', 'ktj-hilt'] };
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const id of Object.keys(has)) {
+    json(await call('race_setup', { course: 'Victoria', character: id, seed: 3, rivals: ['kingJr', 'chadJr', 'rastaJr', 'tonyGull', 'vinnyCorvo'] })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); }
+    json(await call('race_drive', { seconds: 1 }));
+    for (const k of has[id]) { const p = await node('pen-' + k); assert.equal(p.name, 'pen-' + k, id + ' has the line round his ' + k); assert.ok(p.visible !== false, 'and it is drawn: ' + k); }
+  }
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors: every shader is one the pen knows');
 });
 await check('Sledge Ruckus: on the roster with his own rows; his stacks belch fire on the beat and roar into a column on a boost; a pass raises a fist of flame; a hit blows them out in black smoke, soots his face, and he coughs and wipes it off; only the winner plays the air solo', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'sledge');
