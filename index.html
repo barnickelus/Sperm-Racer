@@ -80159,7 +80159,7 @@ function ambMantleMat(){ return ambMat({ transparent:true, depthWrite:false, sid
         vec2 eg=uEd; float thru=max(0.0,dot(normalize(-V.xz+1e-4),eg)); vec3 lt=mix(sat,lite,(0.10+0.40*v)*(1.0-0.7*smoothstep(90.0,240.0,D)))*(0.60+0.60*vL.y+0.95*vL.x)+vec3(1.0,0.66,0.44)*thru*thru*uWm*0.22;
         float mx=max(lt.r,max(lt.g,lt.b)); lt/=1.0+max(0.0,mx-0.92)*0.8; float fo=nr*(1.0-0.55*smoothstep(110.0,240.0,D))*(1.0-smoothstep(200.0,380.0,D))*smoothstep(0.05,0.9,vL.w); o.rgb+=(lt*dens*cov*(1.0-0.30*rib)+sat*rib*cov*0.10*(1.0-v)+mix(lite,wh,0.30)*edge*(0.30+0.40*vL.y+0.55*vL.x))*fo; o.a+=(dens*0.62*cov+edge*0.15)*fo; }
       if(o.a<0.004) discard; gl_FragColor=o; }` }); }
-function ambMantle(M){ const mt=ambMantleMat(), G=[]; for(const B of M.mantle){ if(!B.i.length) continue; const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aQ',new T.Float32BufferAttribute(B.q,4)); g.setAttribute('aM',new T.Float32BufferAttribute(B.m,2)); g.setIndex(B.i); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mt); m.renderOrder=2; G.push(m); } M.mantle=null; return G; }
+function ambMantle(M){ const mt=ambMantleMat(), G=[]; for(const B of M.mantle){ if(!B.i.length) continue; const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aQ',new T.Float32BufferAttribute(B.q,4)); g.setAttribute('aM',new T.Float32BufferAttribute(B.m,2)); g.setIndex(B.i); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mt); m.renderOrder=2; m.name='ariMantle'; G.push(m); } M.mantle=null; return G; }
 /* ---- THE LANTERNS at the gates: the kit's six shapes, each its own, grown of the same tissue: a stem with vessels in it, a head with a heart of light, wet; they sway a little and swell on the beat */
 function ambPostGeos(){ const V=(x,y)=>new T.Vector2(x,y), turn=pts=>{ const n=pts.length-1, P=[], at=(k,c)=>k<0?(c?pts[0][1]:-pts[1][0]):k>n?(c?pts[n][1]:-pts[n-1][0]):pts[k][c]; const F=[[0,0]], D=[0]; for(let i=1;i<=70;i++){ const t=i/70*n, k=Math.min(n-1,Math.floor(t)), f=t-k, q=c=>{ const a=at(k-1,c), b=at(k,c), d=at(k+1,c), e=at(k+2,c); return 0.5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f); }, z=[Math.max(0,q(0)),q(1)]; D.push(D[i-1]+Math.hypot(z[0]-F[i-1][0],z[1]-F[i-1][1])); F.push(z); }
     for(let i=0,j=0;i<=12;i++){ const w=D[70]*i/12; while(j<69&&D[j+1]<w) j++; const f=(w-D[j])/((D[j+1]-D[j])||1); P.push(V(i===0||i===12?0:Math.max(0.03,F[j][0]+(F[j+1][0]-F[j][0])*f),F[j][1]+(F[j+1][1]-F[j][1])*f)); } return new T.LatheGeometry(P,12); };
@@ -80249,7 +80249,7 @@ function mzBuildTrack(idx){
   // ---- the walls (eight sectors), their crown halos ----
   const wm=AMB ? ambWallMat() : mzWallMat();
   for(const s of AMB ? ambWallGeos(M) : mzWallGeos(M)) trackGroup.add(new T.Mesh(s.wall, wm));
-  if(AMB){ trackGroup.children.forEach(o=>{ if(o.material===wm) o.renderOrder=-1; }); skyDome.renderOrder=10; }   // (walls, then the floor round them, then the sky where nothing stands: nothing is painted twice)
+  if(AMB){ trackGroup.children.forEach(o=>{ if(o.material===wm){ o.renderOrder=-1; o.name='ariWalls'; } }); skyDome.renderOrder=10; skyDome.name='ariSky'; floor.name='ariFloor'; }   // (walls, then the floor round them, then the sky where nothing stands: nothing is painted twice)
   const col=new T.Color(), tc={r:0,g:0,b:0};
   // ---- cilia along the crowns: a slender stalk and a glowing tip ----
   if(AMB) trackGroup.add(...ambMantle(M)); else { const blade=(()=>{ const p=[], n=[]; const rs=[0.22,0.12,0.05], ys=[0,1.3,2.5], S=3;
@@ -80277,8 +80277,8 @@ function mzBuildTrack(idx){
         let onBulb=false; for(const b of M.noses) if(Math.hypot(b.x+b.ux*b.r-tx, b.z+b.uz*b.r-tz)<1.5){ x=b.x; z=b.z; h=b.r; onBulb=true; break; }
         if(!onBulb && mzNear(M,x,z)>-C.T/2*0.8) continue;   // (no wall end here — the wall turned away into a bend: no lantern standing in the lane)
         byShape[sh].push({x, z, y:Math.max(y,mzFloorY(q.r-2)), ring:q.ring, rot:a, s:Math.min(s0, 0.95*h/MZ_POST_R[sh])}); } }); }
-  byShape.forEach((list,sh)=>{ if(!list.length) return; trackGroup.add(mzInst(posts[sh], pm, list, (q,d,c)=>{ d.position.set(q.x,q.y-0.5,q.z); d.rotation.set(0,-q.rot,0); d.scale.setScalar(q.s);
-    mzTint(mzRingU(q.ring),tc); c.setRGB(tc.r,tc.g,tc.b); })); });
+  byShape.forEach((list,sh)=>{ if(!list.length) return; const im=mzInst(posts[sh], pm, list, (q,d,c)=>{ d.position.set(q.x,q.y-0.5,q.z); d.rotation.set(0,-q.rot,0); d.scale.setScalar(q.s);
+    mzTint(mzRingU(q.ring),tc); c.setRGB(tc.r,tc.g,tc.b); }); if(AMB) im.name='ariLanterns'; trackGroup.add(im); });
   // ---- turnaround islands: soft glowing domes, each in a luminous pool ----
   { const g=new T.SphereGeometry(1,16,10,0,MZ_TAU,0,Math.PI/2);
     const pg=new T.CircleGeometry(1,40); pg.rotateX(-Math.PI/2);
@@ -80307,7 +80307,7 @@ function mzBuildTrack(idx){
   // ---- the egg: a pearl lantern standing in its gold pool, a clear shell, a corona of light-beads ----
   const eggY=C.HC+C.EGG_R*1.18;
   const egg=new T.Mesh(new T.SphereGeometry(C.EGG_R,48,32), mzEggMat()); egg.material.fog=false;   // a lantern: the haze does not dim it
-  egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); trackGroup.add(egg);
+  egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); trackGroup.add(egg); if(AMB) egg.name='ariEgg';
   { const shell=new T.Mesh(new T.SphereGeometry(C.EGG_R*1.12,40,28), mzGlowMat(2)); shell.renderOrder=3; egg.add(shell); }   // (rides the egg's own pulse and swell)
   const halo=glowSprite(0xffe2b0,120); halo.material.fog=false; halo.position.copy(egg.position); trackGroup.add(halo);
   const halo2=glowSprite(0xff9a70,320); halo2.material.fog=false; halo2.material.opacity=0.24; halo2.position.set(0,eggY+10,0); trackGroup.add(halo2);
@@ -80435,7 +80435,7 @@ function mzTrails(M){
       for(let i=0;i<cap;i++){ ai[i*4]=ai[i*4+1]=i; ai[i*4+2]=ai[i*4+3]=i+1; as[i*4]=as[i*4+2]=-1; as[i*4+1]=as[i*4+3]=1; const a=(i*4)%65536; ix.set([a,a+1,a+2, a+1,a+3,a+2], i*6); }
       const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('aI',new T.BufferAttribute(ai,1)); g.setAttribute('aS',new T.BufferAttribute(as,1));
       g.setIndex(new T.BufferAttribute(ix,1)); g.setDrawRange(0,0);
-      const m=new T.Mesh(g, (M.amb ? ambTrailMat : mzTrailMat)(new T.Color(`hsl(${r.hue}, 90%, 66%)`).getHex())); m.frustumCulled=false; m.renderOrder=1; trackGroup.add(m);
+      const m=new T.Mesh(g, (M.amb ? ambTrailMat : mzTrailMat)(new T.Color(`hsl(${r.hue}, 90%, 66%)`).getHex())); if(M.amb) m.name='ariThread'; m.frustumCulled=false; m.renderOrder=1; trackGroup.add(m);
       tr={mesh:m, n:0, lx:r.x, lz:r.z, ly:0, pnx:0, pnz:0, started:false}; M.trails.set(r,tr); }
     const y=mzFloorAt(r.x,r.z)+0.22;
     if(!tr.started){ tr.started=true; tr.lx=r.x; tr.lz=r.z; tr.ly=y; continue; }
