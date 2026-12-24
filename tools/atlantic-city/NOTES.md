@@ -39,6 +39,14 @@ Done
 - **"I think the shoulders can lock and the ribcage sags and stretch pectorials"** (looking at the same photographs): the shoulders stand 8 cm up from where the ribs hang, and 3 cm back; the neck and the
   head go down with the ribs, so there is a hollow between the neck and each shoulder; the breastbone comes forward; the elbows are all but locked (11 degrees at most). The pull is spread over the side of the
   ribs and the breast (they go part of the way with the arm), which draws the lower line of the breast up to the armpit and took most of a pinched fold out of it. The back leans about 23 degrees, not 29.
+- **His drawing over my sheet of twelve sitters** (a finished illustration on the same bodies, no words; not in the repository). Taken as the finish to aim for on people near the lens, and measured against it:
+  the muscles are modelled by light instead of drawn with lines (`pplFlesh` in `e2_paint.js`: a height for each muscle that shows, strongest on a lean man, half on a woman, faint on a child or a stout person;
+  the light falls on that height, so nothing is added to the body itself); the shade on skin is a warm brown and no longer mauve; the line round the figure is thinner and dark brown, still heavier on the side away
+  from the sun; the shoulders of someone leaning back are domes with a dip toward the neck; heavy arms taper to the wrist; finer strands in the hair, fuller brows on men, calmer eyes.
+  Not taken over: stitching, elastic waistbands, leg hair, paper grain.
+- Three faults turned up on the way. The turned-in edge of a trouser leg or a sleeve faced the wrong way, so what one saw there was the back of the ink line, a thick brown ring: now it is cloth. A hair's breadth of
+  daylight stood between chest and arm at the shoulder, because the chest went only 99 hundredths of the way with the arm. And two people on one beach blanket could have a hand through each other since the leaning
+  hands went out to the side: a leaner now has the room the hands need (`REST_ARMS` in `g_rest.js`), or sits another way.
 - Tony's voice went live first: see the eleventh round.
 
 Learned
@@ -47,6 +55,7 @@ Learned
 - Then try the pose with your own arm, or ask what the joint does by itself: hang the arm, bend the wrist back, and the fingers already point outward with the thumb ahead. The version that needed the forearm
   wrung round was the wrong one. The same final hand can be reached by several turns; choose the one that asks least of the wrist (bend it back first, then a little to the side).
 - When one layer comes through another, colour each layer differently and look, before changing how deep they lie. Two guesses about the briefs cost four pictures; the coloured one showed the cause at once.
+- When a dark line is too thick to be a line, ask whether it is the back of the outline seen through a face that looks the wrong way.
 - The arm's reach was worked out for shoulders in a place where they are not drawn (in the poses on the sand). When a pose is off by the same little everywhere, compare what the solver assumes with what is drawn.
 
 Where the measurements come from: as in the twelfth round below ("BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; TotalSegmentator small set, Wasserthal and

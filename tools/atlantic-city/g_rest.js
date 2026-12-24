@@ -12,9 +12,10 @@
   function restHit(A,B){ const dx=B.x-A.x, dz=B.z-A.z; if(Math.hypot(dx,dz)>Math.hypot(A.hx,A.hz)+Math.hypot(B.hx,B.hz)) return false;
     for(const q of [A,B]) for(const [ux,uz] of [[q.c,-q.s],[q.s,q.c]]){ const w=b=>b.hx*Math.abs(b.c*ux-b.s*uz)+b.hz*Math.abs(b.s*ux+b.c*uz); if(Math.abs(dx*ux+dz*uz)>w(A)+w(B)) return false; } return true; }
   // the ground one takes up, from where their figure stands: sitting, the legs are ahead; lying, the figure's feet are at its place and the head behind
-  function restOf(r, x, z, a){ const s=r.sc||1, f=(b,hz,hx)=>restBox(x+Math.sin(a)*b*s, z+Math.cos(a)*b*s, a, hx*s, hz*s); return r.pose===7 ? f(r.do===1 ? 3.6 : 6.4, r.do===1 ? 15 : 12.4, 6.2) : r.pose===6 ? f(-19.5, 23, r.do===2 ? 9 : 7.6) : f(0, 6, 6); }
+  function restOf(r, x, z, a){ const s=r.sc||1, f=(b,hz,hx)=>restBox(x+Math.sin(a)*b*s, z+Math.cos(a)*b*s, a, hx*s, hz*s); return r.pose===7 ? f(r.do===1 ? 3.6 : 6.4, r.do===1 ? 15 : 12.4, r.do===1 ? REST_ARMS : 6.2) : r.pose===6 ? f(-19.5, 23, r.do===2 ? 9 : 7.6) : f(0, 6, 6); }
   // a flat thing laid on the sand where it is, on its slope
   function restLay(b, up){ const y=sandY(b.x,b.z), s=Math.sin(b.ry), c=Math.cos(b.ry); b.y=y+up-b.sy; b.rx=-Math.atan((sandY(b.x+s*12,b.z+c*12)-sandY(b.x-s*12,b.z-c*12))/24); b.rz=Math.atan((sandY(b.x+c*12,b.z-s*12)-sandY(b.x-c*12,b.z+s*12))/24); b.o='YXZ'; return b; }
+  const REST_ARMS=11.2;   // (how far to either side the fingers of one who leans back on the hands come: e_people.js, acwProp)
   const REST_TOP=0.5;   // (how high the cloth's upper side is over the sand)
   function restBeach(){
     const keep=rnd, own=bwRnd(0x7E57+(+W.era||2027)), S=W.stats.rest={blankets:0, shared:0, sand:0, towels:0, chairs:0, left:0}; rnd=own; const u01=k=>r=>{ const v=Math.sin(r.ph*(311.7+k*74.7)+k*9.1)*43758.5453; return v-Math.floor(v); }, h1=u01(1), h2=u01(2);
@@ -42,7 +43,8 @@
           for(let k=0;k<60 && !ok;k++){ const x=k?u[0]+R1(-34,34):b.x, z=k?u[2]+R1(-6,44):b.z, a=k?R1(-0.45,0.45):b.ry, q=restBox(x,z,a,b.s/2+0.6,b.sz/2+0.6); if(!free(q)) continue; b.x=x; b.z=z; b.ry=a; ok=true; }
           if(ok){ S.blankets++; laid.push(restLay(b,REST_TOP)); const s=Math.sin(b.ry), c=Math.cos(b.ry), on=(r,lx,lz,a)=>{ put(r, b.x+c*lx+s*lz, b.z-s*lx+c*lz, a, REST_TOP); M.splice(M.indexOf(r),1); S.shared++; };
             if(lie){ const r=lies[0], d=h2(r)<0.5?1:-1; on(r, d*19.5*(r.sc||1), 0, b.ry+d*Math.PI/2); }
-            else { const n=Math.min(sits.length, b.s>=30 ? 2 : 1); for(let k=0;k<n;k++) on(sits[k], n>1 ? (k?1:-1)*b.s*0.24 : R1(-0.12,0.12)*b.s, -b.sz/2+(sits[k].do===1 ? 9.5 : 6.5), b.ry); }
+            else { const n=Math.min(sits.length, b.s>=30 ? 2 : 1); if(n>1) for(const r of sits.slice(0,2)) if(r.do===1 && b.s*0.48<REST_ARMS+6.4) r.do=3;   // (two on one blanket: nobody leans back on a hand that would come down on the other)
+              for(let k=0;k<n;k++) on(sits[k], n>1 ? (k?1:-1)*b.s*0.24 : R1(-0.12,0.12)*b.s, -b.sz/2+(sits[k].do===1 ? 9.5 : 6.5), b.ry); }
             putBox(restBox(b.x,b.z+(lie?0:1.5),b.ry,b.s/2+0.6,b.sz/2+(lie?0.6:3))); } }
         for(const r of M){ let ok=false; const wide=NOW() && (r.pose===6 || h2(r)<0.75);   // (later on nearly everybody brings a towel of their own)
           for(let k=0;k<90 && !ok;k++){ const d=k?R1(12,34+k*0.5):0, e=R1(0,6.28), x=k?u[0]+Math.cos(e)*d:r.x, z=k?u[2]+Math.sin(e)*d:r.z, a=k?(r.pose===6?R1(-0.9,0.9)+(k%3?0:Math.PI):R1(-0.55,0.55)):r.hd, q=restOf(r,x,z,a); if(z<MAP.BW_Z1+60) continue; if(wide){ const s=r.sc||1, off=r.pose===6 ? -19.5*s : 5.2*s; q.x=x+Math.sin(a)*off; q.z=z+Math.cos(a)*off; q.hx=Math.max(q.hx,9.4); q.hz=Math.max(q.hz, (r.pose===6 ? 22.5*s : 17)+0.6); } if(!free(q)) continue; ok=true; putBox(q);

@@ -11,11 +11,12 @@
     float pfOval(float x, float y, float rx, float ry){ vec2 q=vec2(x/rx,(y-33.9)/ry), g=vec2(q.x/rx,q.y/ry); float l=length(q); return (l-1.0)*max(l,0.3)/max(length(g),0.05); }
     // the chin's shadow on the neck: one shape with a clean edge
     float pfZ;                                                                                             // (how far forward the point is: under the ear the shade runs out upward along the jaw)
-    float pfChin(float x, float y, float f){ return pfFill(33.55+0.09*x*x+0.22*x*BW_L.x+1.5*pow(max(0.0,1.0-pfZ),1.5)-y,f); }
+    float pfPec(float ax, float y){ vec2 a=abs(vec2((ax-1.78)/(ax<1.78 ? 1.55 : 1.95),(y-30.5)/(y<30.5 ? 2.0 : 2.5))); return pow(pow(a.x,2.3)+pow(a.y,2.3),0.4348); }   // (the breast of a man, a round lobe: 1 at its edge)
+    float pfChin(float x, float y, float f){ return pfFill(33.85+0.09*x*x+0.22*x*BW_L.x+1.5*pow(max(0.0,1.0-pfZ),1.5)-y,f+0.42); }
     // skin where a neckline is cut away: the chin's shadow, the collarbones in two fine strokes
     vec3 pfSkin(float x, float y, float fr, float f, inout float ink, float on){ float ax=abs(x);
       ink=max(ink, fr*on*0.55*pplStroke(pfSeg(vec2(ax,y),vec2(0.42,32.62),vec2(2.1,33.12)),0.028,f)*smoothstep(0.3,0.9,ax));
-      return vSkn*mix(vec3(1.0),vec3(0.70,0.535,0.50),fr*pfChin(x,y,f)); }
+      return vSkn*mix(vec3(1.0),vec3(0.72,0.575,0.49),fr*pfChin(x,y,f)); }
     // the folds of a bodice, as a pen draws them: a few strokes from under the bust, drawing together at the waist; no two dresses alike
     float pfGather(float x, float y, float fr, float h, float f){ if(y>28.6 || y<20.0) return 0.0; h=floor(h*61.0+0.5)/61.0; float r=0.0, sx=x<0.0 ? -1.0 : 1.0, ax=abs(x);
       for(float i=0.0;i<4.0;i+=1.0){ float q=pplHash(i*3.7+sx*1.3+h*17.0), t=clamp((27.5+0.7*q-0.3*i-y)/(3.0+2.6*q),0.0,1.0), xs=(0.42+0.8*i+0.3*q)*mix(1.16,0.86,smoothstep(0.0,0.8,t))+0.08*sin(y*1.1+i);
@@ -46,13 +47,13 @@
         if(w>0.5){ // the top of a bathing suit in two pieces: two cups drawn to a point, a band behind, a halter to the neck
           float up=29.75+0.5*exp(-pow((ax-1.75)/0.8,2.0))-0.75*exp(-pow(ax/0.55,2.0)), lo=27.86+0.12*cos(ax*1.7), d=fr>0.5 ? max(y-up,lo-y) : abs(y-28.45)-0.36; if(fr>0.5) d=min(d,pfSeg(q,vec2(1.72,30.0),vec2(1.05,33.3))-0.17);
           float in_=pfFill(d,f); c=mix(vSkn,c,in_); ink=max(ink,max(pplStroke(d,P,f),fr*0.5*in_*pplStroke(ax-0.12,P*0.6,f)*step(y,29.6))); if(in_>0.5) return; }                                                               // bare: the collarbones, the chest, the navel; behind, the spine and the shoulder blades
-        if(fr>0.5){ c*=pfSkin(x,y,fr,f,ink,1.0)/max(vSkn,vec3(0.01)); ink=max(ink,(0.5-0.22*w)*pplStroke(x,0.026,f)*smoothstep(22.9,23.6,y)*smoothstep(31.4,29.0,y)); float n=length(vec2(x/0.13,(y-22.5)/0.2)); c*=1.0-0.55*(1.0-smoothstep(0.7,1.2,n)); ink=max(ink,0.6*pplStroke(pfSeg(q,vec2(0.0,22.78),vec2(0.12,22.62)),0.02,f));
-          if(w<0.5){ ink=max(ink,0.62*pplStroke(y-28.5-0.16*(ax-1.6)*(ax-1.6)-0.5*smoothstep(2.3,3.4,ax),0.03,f)*smoothstep(0.25,0.8,ax)*smoothstep(3.7,2.7,ax)); c=mix(c,c*vec3(0.74,0.58,0.56),pfFill(length(vec2(ax-1.95,y-29.35))-0.17,f)*0.85);
-            ink=max(ink,0.24*max(pplStroke(y-26.4-0.1*ax*ax,0.02,f),pplStroke(y-24.8-0.08*ax*ax,0.02,f))*smoothstep(1.5,0.6,ax)*smoothstep(0.05,0.3,ax)); ink=max(ink,0.4*pplStroke(pfSeg(q,vec2(2.9,20.6),vec2(1.9,18.4)),0.024,f)); }
+        if(fr>0.5){ c*=pfSkin(x,y,fr,f,ink,1.0)/max(vSkn,vec3(0.01)); ink=max(ink,(0.3-0.08*w)*pplStroke(x,0.026,f)*smoothstep(22.9,23.6,y)*smoothstep(31.4,29.0,y)); float n=length(vec2(x/0.13,(y-22.5)/0.2)); c*=1.0-0.55*(1.0-smoothstep(0.7,1.2,n)); ink=max(ink,0.6*pplStroke(pfSeg(q,vec2(0.0,22.78),vec2(0.12,22.62)),0.02,f));
+          if(w<0.5){ ink=max(ink,0.42*pplStroke((pfPec(ax,y)-1.0)*1.9,0.03,f)*smoothstep(30.0,28.9,y)*smoothstep(0.35,1.1,ax)*smoothstep(3.6,2.6,ax)); c=mix(c,c*vec3(0.74,0.58,0.56),pfFill(length(vec2(ax-1.95,y-29.35))-0.17,f)*0.85);
+            ink=max(ink,0.10*max(pplStroke(y-26.4-0.1*ax*ax,0.02,f),pplStroke(y-24.8-0.08*ax*ax,0.02,f))*smoothstep(1.5,0.6,ax)*smoothstep(0.05,0.3,ax)); ink=max(ink,0.4*pplStroke(pfSeg(q,vec2(2.9,20.6),vec2(1.9,18.4)),0.024,f)); }
           c*=1.0-0.1*exp(-pow((y-28.15)/0.5,2.0)-pow((ax-1.7)/1.2,2.0))*(1.0-w); }
-        else { ink=max(ink,0.6*pplStroke(x,0.03,f)*smoothstep(21.0,22.5,y)*smoothstep(32.6,31.0,y)); ink=max(ink,0.42*pplStroke(length(vec2((ax-2.9)/0.62,(y-30.2)/1.0))*1.6-1.6*1.05,0.026,f)*smoothstep(3.0,2.5,ax)*smoothstep(28.7,29.3,y)*smoothstep(31.6,30.8,y)); }
+        else { ink=max(ink,0.36*pplStroke(x,0.03,f)*smoothstep(21.0,22.5,y)*smoothstep(32.6,31.0,y)); ink=max(ink,0.2*pplStroke(length(vec2((ax-2.9)/0.62,(y-30.2)/1.0))*1.6-1.6*1.05,0.026,f)*smoothstep(3.0,2.5,ax)*smoothstep(28.7,29.3,y)*smoothstep(31.6,30.8,y)); }
         return; }
-      if(k>19.5){ c*=mix(vec3(1.0),vec3(0.70,0.535,0.50),fr*pfChin(x,y,f)); ink=max(ink,0.45*fr*pplStroke(pfSeg(q,vec2(0.16,32.9),vec2(0.86,34.9)),0.026,f)); return; }   // the neck: the jaw's shade, and the two cords of it
+      if(k>19.5){ c*=mix(vec3(1.0),vec3(0.72,0.575,0.49),smoothstep(-0.25,0.75,L.z)*pfChin(x,y,f)); ink=max(ink,0.45*fr*pplStroke(pfSeg(q,vec2(0.16,32.9),vec2(0.86,34.9)),0.026,f)); return; }   // the neck: the jaw's shade, and the two cords of it
       if(k<10.5){
         if(fr>0.5){ // a jacket: its opening and the shirt in it, lapels with a notch, a tie or a bow, buttons, pockets
           float up=step(26.8,y), t=clamp((y-26.8)/6.8,0.0,1.0), w=2.05*pow(t,0.9), u=clamp((y-26.8)/4.5,0.0,1.0);
@@ -129,13 +130,13 @@
         c*=mix(vec3(1.0),vec3(1.1,0.72,0.66),exp(-dot(b,b))*(0.32+0.34*fem+0.3*kid)+0.3*exp(-dot(n,n))); c*=1.0-0.17*exp(-dot(e,e))-0.16*exp(-dot(u,u)); if(who<0.5 && r5>0.62) c*=mix(vec3(1.0),vec3(0.84,0.87,0.92),0.6*smoothstep(36.2,35.5,y)); }
       // the eyes
       float ex=0.86+0.05*(r1-0.5), ey=37.46, ew=0.46*(1.0+0.12*(r2-0.5)+0.09*fem+0.1*kid), tilt=0.02+0.08*r3+0.03*fem, lid=vFc.z; vec2 e=vec2((ax-ex)/ew,0.0); e.y=y-ey-tilt*e.x; float Q=1.0-e.x*e.x, Qp=max(Q,0.001);
-      float A=(0.235+0.05*fem+0.06*kid+0.06*(r4-0.5))*max(lid,0.0), up=A*pow(Qp,0.55)*(1.0-0.1*e.x), lo=-(0.13+0.03*r1)*pow(Qp,0.8)*mix(0.25,1.0,clamp(lid,0.0,1.0)), sl=A*1.1*abs(e.x)*pow(Qp,-0.45)/ew, dU=(e.y-up)/sqrt(1.0+sl*sl), on=step(0.0,Q);
-      float inE=pfFill(max(dU,lo-e.y),f)*on; if(inE>0.0){ vec2 g=vec2(x-sd*ex-0.17*vFc.x,y-ey-0.015-0.08*vFc.y); float r=length(g); vec3 ir=r5<0.5 ? vec3(0.13,0.055,0.025) : r5<0.75 ? vec3(0.12,0.15,0.07) : vec3(0.10,0.17,0.27), w=vec3(0.80,0.76,0.70)*(1.0-0.5*smoothstep(up-0.16,up,e.y))*(1.0-0.2*smoothstep(0.5,1.0,abs(e.x)));
+      float A=(0.178+0.055*fem+0.09*kid+0.05*(r4-0.5))*max(lid,0.0), up=A*pow(Qp,0.55)*(1.0-0.1*e.x), lo=-(0.13+0.03*r1)*pow(Qp,0.8)*mix(0.25,1.0,clamp(lid,0.0,1.0)), sl=A*1.1*abs(e.x)*pow(Qp,-0.45)/ew, dU=(e.y-up)/sqrt(1.0+sl*sl), on=step(0.0,Q);
+      float inE=pfFill(max(dU,lo-e.y),f)*on; if(inE>0.0){ vec2 g=vec2(x-sd*ex-0.17*vFc.x,y-ey-0.015-0.08*vFc.y); float r=length(g); vec3 ir=r5<0.5 ? vec3(0.13,0.055,0.025) : r5<0.75 ? vec3(0.12,0.15,0.07) : vec3(0.11,0.155,0.20), w=vec3(0.80,0.76,0.70)*(1.0-0.5*smoothstep(up-0.16,up,e.y))*(1.0-0.2*smoothstep(0.5,1.0,abs(e.x)));
         w=mix(w,ir*0.35,pfFill(r-0.205,f)); w=mix(w,ir*(1.0+1.6*smoothstep(0.1,-0.16,g.y)),pfFill(r-0.17,f)); w=mix(w,vec3(0.012,0.01,0.014),pfFill(r-0.085,f)); w=mix(w,vec3(0.95),pfFill(length(g-vec2(-0.075,0.085))-0.045,f)); c=mix(c,w,inE); }
       ink=max(ink,on*pplStroke(dU,(0.022+0.03*smoothstep(-0.9,1.0,e.x))*(1.0+0.6*fem),f)); if(fem>0.5) ink=max(ink,pplStroke(pfSeg(vec2(e.x*ew,e.y),vec2(0.92*ew,0.02),vec2(1.2*ew,0.11*max(lid,0.2)+0.03)),0.026,f)*step(0.6,e.x));
       ink=max(ink,far*on*0.6*pplStroke(e.y-up-0.115-0.03*fem,0.013,f)*smoothstep(0.05,0.35,Q)); ink=max(ink,far*on*(0.28+0.25*fem)*pplStroke(e.y-lo,0.011,f)*smoothstep(-0.5,0.7,e.x)); ink=max(ink,far*on*0.5*old*pplStroke(e.y-lo+0.15,0.011,f)*smoothstep(0.1,0.5,Q));
       // the brows
-      { float t=(ax-0.34)/(1.14+0.1*r2), T1=clamp(t,0.0,1.0), by=ey+0.56+0.1*fem+0.1*r1+0.17*sin(T1*2.3)-0.1*T1+0.3*(max(lid,1.0)-1.0)-0.16*max(-mood,0.0)*(1.0-1.6*T1)+0.05*max(mood,0.0), th=(0.055+0.05*r4+(who<0.5||who>2.5 ? 0.035 : 0.0)-0.02*kid)*(1.0-0.82*T1)*smoothstep(0.0,0.16,t);
+      { float t=(ax-0.34)/(1.14+0.1*r2), T1=clamp(t,0.0,1.0), by=ey+0.56+0.1*fem+0.1*r1+0.17*sin(T1*2.3)-0.1*T1+0.3*(max(lid,1.0)-1.0)-0.16*max(-mood,0.0)*(1.0-1.6*T1)+0.05*max(mood,0.0), th=(0.055+0.05*r4+(who<0.5||who>2.5 ? 0.06 : 0.018)-0.02*kid)*(1.0-0.82*T1)*smoothstep(0.0,0.16,t);
         float b=step(0.0,t)*step(t,1.0)*pfFill(abs(y-by)*0.93-th,f); c=mix(c,hr,b*0.94*(1.0-0.45*kid)); }
       // the nose
       { vec2 n=vec2((ax-0.17)/0.095,(y-36.35-0.2*(ax-0.17))/0.05); c=mix(c,sk*0.24,far*pfFill((length(n)-1.0)*0.05,f)*0.85); ink=max(ink,far*0.75*pplStroke(length(vec2(ax-0.2,y-36.5))-0.165,0.014,f)*smoothstep(0.24,0.34,ax)*smoothstep(36.68,36.5,y));
@@ -150,11 +151,39 @@
       ink=max(ink,far*0.4*smoothstep(0.35,1.0,old)*max(pplStroke(y-38.95-0.05*cos(x*2.2),0.013,f),pplStroke(y-39.25-0.05*cos(x*2.0),0.013,f))*smoothstep(1.2,0.7,ax)); ink=max(ink,far*0.5*max(-mood-0.2,0.0)*pplStroke(pfSeg(q,vec2(0.13,37.95),vec2(0.17,38.3)),0.014,f));
       if(who>2.5){ float t=ax/0.74, cu=step(0.6,r3), ym=36.13-0.15*t*t+0.3*cu*smoothstep(0.7,1.15,t)*t, th=(0.1+0.03*r1)*(1.0-0.85*min(t*t,1.0))*smoothstep(0.0,0.09,ax); c=mix(c,hr*0.8,step(t,1.12)*pfFill(abs(y-ym)-th,f)); } }
 
+    // THE FLESH UNDER THE SKIN (the steward's picture of 2026-12-24: the same twelve sitters with their muscles modelled softly). A height
+    // for each place on the bare body at rest, laid out by the bones and muscles of the study figure; the light is turned by its slope
+    // (pplBump), so it costs no triangles. st: how much of it shows on this person (lean and grown, much; stout, a woman, a child, little).
+    float pfG(float v, float w){ v/=w; return exp(-v*v); }
+    float pfW(float a, float b, float s, float y){ return smoothstep(a-s,a+s,y)*smoothstep(b+s,b-s,y); }                       // (from a to b, with soft ends)
+    float pplFlesh(vec4 L, vec4 B){ float k=L.w, x=L.x, y=L.y, z=L.z, ax=abs(x), st=B.w, fem=step(0.5,B.y)*step(B.y,1.5), h=0.0; if(st<0.01) return 0.0; vec2 q=vec2(ax,y);
+      if(k>19.5){ if(k>20.5 && k<21.5) return 0.0;                                                                              // the trunk and the neck
+        if(z>0.0){ float fr=smoothstep(0.0,0.9,z), m=1.0-fem;
+          h+=0.09*pfG(pfSeg(q,vec2(0.45,32.55),vec2(2.9,32.95)),0.17)-0.06*pfG(pfSeg(q,vec2(0.9,33.05),vec2(2.4,33.4)),0.25)+0.08*pfG(pfSeg(q,vec2(0.3,32.8),vec2(1.45,35.9)),0.16);
+          float pd=pfPec(ax,y);
+          h+=m*0.33*smoothstep(1.12,0.42,pd);
+          float ab=smoothstep(2.35,1.0,ax)*pfW(21.0,28.2,0.9,y); h+=mix(1.0,0.35,fem)*0.12*ab*smoothstep(0.0,0.55,ax);
+          h-=m*0.055*ab*smoothstep(1.7,0.5,ax)*(pfG(y-26.5-0.16*ax*ax,0.3)+0.8*pfG(y-24.9-0.12*ax*ax,0.3));
+          h+=m*0.028*sin((y+0.75*ax)*4.6)*pfW(24.8,27.4,0.7,y)*pfW(2.4,3.2,0.35,ax);
+          h-=mix(0.10,0.06,fem)*pfG(pfSeg(q,vec2(3.2,21.8),vec2(1.2,18.4)),0.3); h*=fr; }
+        else { float bk=smoothstep(0.0,0.9,-z); h-=0.18*pfG(ax,0.26)*pfW(19.8,32.0,0.8,y); h+=0.10*pfG(ax-0.9,0.5)*pfW(20.2,28.0,1.0,y);
+          { float d=length(vec2((ax-2.75)/1.5,(y-29.7)/2.2)); h+=0.17*exp(-1.7*d*d); } h-=0.045*pfG(pfSeg(q,vec2(1.5,31.0),vec2(1.95,28.2)),0.32);
+          h-=0.05*pfG(pfSeg(q,vec2(3.2,27.4),vec2(0.7,21.6)),0.32)+0.08*pfG(length(vec2(ax-0.95,y-20.6)),0.3); h*=bk; } }
+      else if(y>18.8 && ax>2.4){ float o=ax-mix(4.02,3.3,fem)-0.03*max(25.0-y,0.0), f=z-0.17, l=max(length(vec2(o,f)),0.05), co=o/l, ca=f/l, up=max(-ca,0.0); // an arm: co outward, ca forward
+        h+=0.17*smoothstep(-0.15,0.9,y-27.2-2.3*pow(1.0-max(co,0.0),1.3))*smoothstep(32.0,30.2,y)*smoothstep(-0.05,0.6,co);     // the cap of the shoulder, to its point halfway down the outside
+        h+=0.15*smoothstep(0.25,0.95,ca)*pfW(25.9,28.7,0.6,y)-0.07*pfG(ca+0.05,0.26)*pfW(25.6,28.4,0.5,y)+0.13*smoothstep(0.2,0.9,up)*pfW(26.6,29.3,0.7,y)-0.06*pfG(o,0.17)*smoothstep(0.3,0.8,up)*pfW(25.4,27.4,0.4,y);
+        h+=0.13*pfG(co-0.7,0.4)*smoothstep(-0.7,0.1,ca)*pfG(y-23.7,1.35)+0.08*pfG(co+0.7,0.45)*pfG(y-23.3,1.4)-0.06*pfG(o+0.1,0.16)*smoothstep(0.3,0.8,up)*pfW(20.6,23.9,0.6,y)-0.05*pfG(y-24.75,0.3)*smoothstep(0.4,0.95,ca); }
+      else if(B.x>1.5 && y<18.8){ float o=ax-mix(2.03,1.88,fem)-0.25*pfG(y-14.6,2.0), fr=smoothstep(-0.1,0.5,z), bk=smoothstep(0.35,-0.5,z);                    // a leg: o outward
+        h+=fr*(0.24*pfG(length(vec2(o/0.6,(y-10.65)/0.72)),1.0)+0.06*pfG(o,0.2)*pfW(8.9,9.9,0.3,y)-0.10*pfG(abs(o)-0.85,0.3)*pfG(y-10.4,0.9)+0.14*pfG(length(vec2((o+0.75)/0.55,(y-12.5)/1.05)),1.0)+0.10*pfG(length(vec2((o-0.8)/0.5,(y-13.6)/1.6)),1.0)+0.06*pfG(o-0.05,0.4)*pfW(12.8,16.6,0.8,y)+0.07*pfG(o+0.18,0.17)*pfW(3.2,9.0,0.6,y));
+        h+=bk*(0.13*pfG(length(vec2((o+0.5)/0.48,(y-7.3)/1.6)),1.0)+0.11*pfG(length(vec2((o-0.5)/0.48,(y-7.8)/1.5)),1.0)+0.07*pfG(o,0.17)*pfW(2.2,4.8,0.5,y)-0.07*pfG(y-10.4,0.4)*smoothstep(0.9,0.3,abs(o))+0.05*pfG(abs(o)-0.6,0.25)*pfW(10.4,12.0,0.5,y));
+        h+=0.11*pfG(length(vec2(z+0.12,y-(o<0.0 ? 2.1 : 1.85))),0.27)*smoothstep(0.3,0.55,abs(o)); }
+      return h*st; }
+
     // HAIR, in locks: flat ribbons of a few near tones laid side by side, each with its line, all of them running in one long
     // wave from the crown down; a flat plane of light goes across them where the head turns to the sky. (mul: the tone of the lock)
     // (a lock of long hair, e3_figure.js: L.x is how far across it the point is, L.w how light the lock is; strands along it, some of them
     //  fading out, and a gleam where it turns)
-    float pplLock(vec4 L, float d, out float mul){ float far=1.0-smoothstep(170.0,300.0,d), j=L.w-28.0, u=L.x+0.16*sin(L.y*1.3+j*2.0), g=sin(L.y*1.05+j*1.7+L.z*0.6); mul=mix(1.0,(0.80+0.12*j)*(1.0+0.62*smoothstep(0.80,0.85,g-0.22*u*u-0.07*sin(u*9.0+j*4.0))),far); if(far<=0.0) return 0.0;
+    float pplLock(vec4 L, float d, out float mul){ float far=1.0-smoothstep(170.0,300.0,d), j=L.w-28.0, u=L.x+0.16*sin(L.y*1.3+j*2.0), g=sin(L.y*1.05+j*1.7+L.z*0.6); mul=mix(1.0,(0.82+0.10*j)*(1.0+0.42*smoothstep(0.35,1.0,g-0.22*u*u-0.16*sin(u*13.0+j*4.0))),far); if(far<=0.0) return 0.0;
       float w=fwidth(L.x), r=0.0; for(float i=0.0;i<5.0;i+=1.0){ float s=sin(L.y*0.6+i*2.1+j*1.3); r=max(r,pplStroke(u-(i-2.0)*0.34-0.05*sin(L.y*0.9+i*1.7),0.022+0.035*max(s,0.0),w)*smoothstep(-0.8,0.0,s)*(0.55+0.45*sin(i*2.4+j))); }
       return r*far*(1.0-smoothstep(0.25,0.6,w)); }
     // SHORT HAIR ENDS IN TIPS, and not at a ruled edge: at the brow, before the ear in a sideburn, round the ear, at the nape. Each lock
@@ -166,6 +195,8 @@
     float pplHair(vec4 L, float d, out float mul){ mul=1.0; float far=1.0-smoothstep(170.0,300.0,d); if(far<=0.0) return 0.0; float u, w, sc, lt;
       if(L.w<2.5){ vec3 q=L.xyz-vec3(0.0,37.6,-0.1); float r=length(q.xz), a=atan(q.x,q.z); if(abs(a)>3.05) return 0.0; sc=6.28318*r/15.0; u=a*15.0/6.28318+0.5+0.34*sin(q.y*1.35+a*1.6)+0.12*sin(q.y*3.3-a*3.0); w=smoothstep(0.35,1.2,r); lt=(q.y-1.35-0.22*sin(a*5.0+1.0))/0.34; }
       else { u=L.x*1.7+0.5+0.42*sin(L.y*0.62+L.x*0.4)+0.15*sin(L.y*1.7+1.0); sc=1.0/1.7; w=1.0; lt=(fract(L.y*0.16+0.1*sin(L.x*2.0))-0.5)/0.13; }
-      float c=floor(u), g=fract(u), j=pplHash(c+3.0); mul=mix(1.0,(0.80+0.24*j)*(1.0+0.7*smoothstep(0.12,-0.12,abs(lt)-1.0-0.5*(j-0.5)+1.6*abs(g-0.5))),far*w);   // (the gleam: a flat plane with an edge, longer on one lock than the next)
-      float len=0.55+0.45*sin(c*2.4+L.y*0.9), dist=min(g,1.0-g)*sc; return pplStroke(dist,0.016+0.05*len,fwidth(u)*sc)*w*far; }
+      float c=floor(u), g=fract(u), j=pplHash(c+3.0); float v=u*5.0+0.9*sin(L.y*0.8+c*1.7), vs=pplHash(floor(v)+17.0), fv=fwidth(v), fine=1.0-smoothstep(0.22,0.5,fv);
+      mul=mix(1.0,(0.84+0.16*j)*(1.0+0.16*(vs-0.5)*fine)*(1.0+(0.34+0.4*vs*fine)*exp(-1.1*pow(max(abs(lt)-0.35*j,0.0),2.0))),far*w);   // (the gleam lies softly across the locks, stronger on one strand than the next)
+      float len=0.55+0.45*sin(c*2.4+L.y*0.9), dist=min(g,1.0-g)*sc, st=smoothstep(0.1,0.75,sin(L.y*(0.9+0.5*vs)+vs*21.0+c));                             // (between two locks a line that swells; within them hairs, each only part of the way)
+      return max(pplStroke(dist,0.012+0.034*len,fwidth(u)*sc)*0.85, 0.42*fine*st*pplStroke((fract(v)-0.5)*sc/5.0,0.012,fv*sc/5.0))*w*far; }
   `;
