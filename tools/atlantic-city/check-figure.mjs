@@ -250,5 +250,9 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   for(const t of [0,...tags]) assert(on(t),'the muscles do not reach the points that carry the tag '+t); assert(!on(26)&&!on(28)&&!on(18),'a thing that is carried has muscles');
   // (a dress without sleeves: the bare arm and the cloth agree where they meet)
   const jo=new Function('lnc','return '+src.match(/float jo=max\(bare,part<0\.5 && \(([^()]*)\)/)[1]+';'), bare=[22,23]; for(const f of ['e_people.js','g4_now.js','e4_cast.js']) for(const c of readFileSync(new URL(f,import.meta.url),'utf8').matchAll(/nfDress\(F,[^{]*\{([^}]*)\}/g)) if(/\barm:0\b/.test(c[1])){ const l=+c[1].match(/\bln:(\d+)/)[1]; assert(jo(l)||bare.includes(l),'a dress without sleeves has a crack at the shoulder: '+l+' in '+f); }
+  // (the drawn lines: few, each inside the map, each running from end to end without a jump)
+  const SEAM=new Function(mus+';return FBM_SEAM;')(); let lines=0; for(const S of SEAM) for(const v of ['F','K']) for(const p of ['rest','back']){ const L=S[v][p]; assert(L.length>1&&L.length<7,'too many lines are drawn on the body, or none: '+v+' '+p+' '+L.length); lines+=L.length;
+    for(const q of L){ assert(q[0]>0&&q[0]<.09&&q[1]>.3&&q[1]<4,'a line on the body is too heavy'); for(let i=2;i<q.length;i+=2){ assert(q[i]>=0&&q[i]<AT[v].x1&&q[i+1]>AT[v].v0&&q[i+1]<AT[v].v1,'a line leaves the body'); if(i>2) assert(Math.hypot(q[i]-q[i-2],q[i+1]-q[i-1])<1.4,'a line jumps'); } } }
+  console.log(`Lines on the body: ${lines} in all, a man's and a woman's, front and back, at rest and with the arm back.`);
   console.log(`Muscles: ${n} maps whole, ${(most*4.4).toFixed(1)} cm out or in at most, and they reach the trunk, the arms and the legs.`);
 }

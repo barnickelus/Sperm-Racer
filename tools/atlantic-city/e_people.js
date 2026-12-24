@@ -1036,7 +1036,7 @@
       if(prp>0.0 && (part<0.5 || pArm || head || part>9.5)){ float w=mix(smoothstep(27.5,32.0,bp.y)*clamp((abs(bp.x)-1.6)/3.0,0.0,1.0),1.0,wA), cy=(bp.y-28.4)/2.6;
         p.y-=prp*0.45*(1.0-w)*smoothstep(19.5,27.0,bp.y); p.z-=prp*0.7*w; p.z+=prp*0.4*(1.0-w)*exp(-cy*cy)*smoothstep(4.2,0.6,abs(bp.x))*smoothstep(0.0,1.5,bp.z)*(head ? 0.0 : 1.0); }
       // (and the muscle from the neck to the shoulder fills when the shoulder comes up: the line climbs from the one to the other, as he drew it in blue)
-      if(part<0.5 || pArm){ float ax=abs(bp.x); p.y+=act*max(shrug,0.0)*mix(0.45,0.4,prp)*smoothstep(4.6,2.1,ax)*smoothstep(0.6,1.7,ax)*smoothstep(31.0,32.6,bp.y)*smoothstep(35.8,34.0,bp.y); }
+      if(part<0.5 || pArm){ float ax=abs(bp.x); p.y+=act*max(shrug,0.0)*mix(0.45,0.56,prp)*smoothstep(mix(4.6,4.0,prp),mix(2.1,1.3,prp),ax)*max(smoothstep(0.6,1.7,ax),prp*smoothstep(1.4,0.2,bp.z))*smoothstep(31.0,32.6,bp.y)*smoothstep(35.8,34.0,bp.y); }
       float tw=act*(head ? mix(0.35*twist,mix(hipTw,twist,up),lk) : (part<0.5 || part>9.5 || pArm) ? mix(hipTw,twist,up) : mix(hipTw*smoothstep(16.0,20.0,bp.y),twist,up));   // (the top of a thigh turns with the pelvis it is in)
       p.xz=acwR(p.xz,tw); n.xz=acwR(n.xz,tw);
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
@@ -1122,17 +1122,22 @@
         float ik=pplInk(vLn,cdist,vGd.y), ik2=0.0;
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
-        else if(cdist<900.0){ if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, hol=flB>0.5 && vFd.w>0.01 ? acwHol : 0.0;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
-        if(skB>0.5) c*=mix(vec3(1.0),vec3(0.62,0.42,0.33),clamp(hol*6.0-0.05,0.0,0.75)*(1.0-smoothstep(170.0,300.0,cdist)))*(1.0+0.12*clamp(-hol*4.0,0.0,1.0)*(1.0-smoothstep(170.0,300.0,cdist)));   // (in the hollow between two muscles the shade is warm and red, on the ridge of one a little light, in the shade too: his drawing of the twelve sitters)
+        else if(cdist<900.0){ acwDrawn=vFd.w>0.01 ? 1.0-smoothstep(170.0,300.0,cdist) : 0.0; if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
+        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, seam=flB>0.5 && vFd.w>0.01 && vFd.x<1.5 ? acwSeam : -0.4;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
         vec3 Nn=flB>0.5 ? pplTurn(normalize(vSN),1.3*flH*(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-acwPit(vLn.xyz,step(0.5,vFd.y)*step(vFd.y,1.5),1.0-clamp(1.4*(vMw.z+vMw.w),0.0,1.0)) : 1.0)) : pplBump(normalize(vSN),vSW,pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)),1.0);   // (the flesh, or the wrinkles, near to)
         // (THE FORM IS LIT AS A PAINTER LIGHTS IT: from above and from the side the sun is on, as seen from here, so that a muscle has a light side and a
         //  shaded one even when the sun is behind the one who looks. The sun itself falls on the broad form, and so breaks into no patches. His twelve sitters.
         //  The broad light is gentle, l0, and the muscles' own relief, rl, is laid on top of it at full strength and with a ceiling: so they show in the shade as in the sun,
         //  and no one of them goes black. 24 December 2026)
         if(flB>0.5){ vec3 N0=normalize(vSN), V=normalize(cameraPosition-vSW), Lf=normalize(cross(V,vec3(0.0,1.0,0.0))), Tn=BW_L-V*dot(BW_L,V); Tn=Tn/max(length(Tn),0.45)+0.55*Lf*(dot(Tn,Lf)<0.0 ? -1.0 : 1.0);
-          vec3 Sd=normalize(vec3(0.0,0.75,0.0)+0.85*Tn+0.42*V); float k=(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-smoothstep(32.6,34.2,vLn.y) : 1.0), l0=dot(N0,Sd), rl=dot(Nn,Sd)-l0, t=clamp(mix(0.57,0.88,smoothstep(-0.55,0.90,l0))+1.6*rl/(1.0+2.6*abs(rl)),0.0,1.0); t=t*t*(1.6-0.6*t);
-          c*=mix(vec3(1.0),mix(vec3(0.42,0.28,0.22),vec3(1.10,1.07,1.02),t),k); Nn=normalize(mix(Nn,N0,0.6*k)); }
+          vec3 Sd=normalize(vec3(0.0,0.75,0.0)+0.85*Tn+0.42*V); float k=(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-smoothstep(32.6,34.2,vLn.y) : 1.0), l0=dot(N0,Sd), rl=dot(Nn,Sd)-l0;
+          // (FLAT COLOUR, ONE SHADE, A FEW LINES. The shade falls by the broad form, which has no small bumps in it, so it lies in one piece; the muscles' own
+          //  relief only leans on it, softly)
+          float tone=smoothstep(-0.16,0.16,l0-0.02), t=clamp(tone+1.3*rl/(1.0+3.0*abs(rl)),0.0,1.15);
+          c*=mix(vec3(1.0),mix(vec3(0.74,0.585,0.50),vec3(1.05,1.03,1.0),t),k);
+          // (and the line: where the sheet over the muscles is tied down. Heavier on the side away from the light, lighter in it, and it runs out at both ends. A child has none but the spine, faintly)
+          float s1=seam-mix(0.0,0.007,tone)-(vFd.y>1.5 ? 0.036 : 0.0), e2=max(0.012,0.8*fwidth(s1)); ik2=max(ik2,k*mix(0.8,0.5,tone)*smoothstep(-e2,e2,s1));
+          Nn=normalize(mix(Nn,N0,k)); }
         float inkL=mix(1.0,mix(0.5,1.0,smoothstep(0.6,-0.1,dot(Nn,BW_L))),1.0-smoothstep(130.0,330.0,cdist)); ik*=inkL; ik2*=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : inkL;   // (a line within the form is lighter where the sun falls on it; the features of a face are not lines of that kind)
         vec3 INKW=mix(BW_INK,${bwG3(0x4a2a22)},(1.0-smoothstep(130.0,330.0,cdist))*(1.0-uNight));     // (near to, a warm brown ink)
         if(ik>0.0){ float lum=dot(c,vec3(0.3,0.5,0.2)); c=mix(c, lum<0.05 ? c*2.3+(vLn.w>27.5 ? vec3(0.026,0.016,0.011) : vec3(0.035,0.03,0.04)) : mix(c*0.34,INKW,0.55), ik); }

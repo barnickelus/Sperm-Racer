@@ -7,6 +7,28 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, sixteenth round: one skin over the muscles, and the line back in charge
+
+"I wonder if having some sort of fascia element could help with movement, range of motion, and hanging muscles. We still need to ultimately simplify and use the neoproto style linework." Yes to both, and they are the
+same step. **On the working branch only; not live.**
+
+Done
+- **The sheet** (`anatomy/fascia.mjs`). In a body one taut skin of tendon-stuff lies over all the muscles and is fast to the bone along a few lines. The same is now laid over the measured maps when they are packed: it
+  presses the ridges of small muscles down, runs straight across the hollows between them, carries a pull on to its neighbours, and is held down at its ties. With the arm back the ties of the back lie elsewhere: the
+  blade slides toward the spine and its edge stands out. It costs the game nothing: the same maps, the same points, no new measuring.
+- **The line.** Only the ties are drawn: under the breast (one stroke, heaviest by the pit of the arm), the arch of the ribs, the middle, the spine, the edge of the shoulder blade. Each swells and runs out at both
+  ends, none closes a shape, and all are thinner in the light. The game gets the curves themselves (`FBM_SEAM`, 3 KB) and works out how far each place lies from them when it makes its picture for the graphics card.
+- **Flat colour and one shade** in place of the painterly modelling: the shade falls by the broad form, the relief leans on it softly.
+- **Neck to shoulder** of who leans back: down from the neck, a dip, then the round cap, as in his drawing. It ran level before.
+
+Tried and dropped
+- A hard-edged shade that followed the relief broke into blotches. A line wherever the map lay deep came out as dark holes. What is drawn has to be a decision, not a threshold.
+
+Honest about it: where the ties lie was set by hand, by the measured forms and by his drawing; they are not themselves measured. The sheet does not yet limit how far a joint goes.
+
+Open
+- The cap of the shoulder still shows its corners close to: it has few points there. Arms and legs have the sheet but no drawn lines yet. Hair is less fine than his.
+
 ## 2026-12-24, fifteenth round: the muscles measured on a real body, and lit so that they show
 
 "Dont give up. We still have to figure out this muscle issue", with his marks on the picture of the reclining man and on his own drawing: red lines through chin, shoulder joints, nipples and the last ribs, and a
