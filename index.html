@@ -75644,6 +75644,7 @@ function esTreeC(P,t,dt,still,me,on){ const H=P.th, G=H.g, sw=still?0:1; G.getWo
 
    Everything is gated on MAZE (null on every other course). Nothing here runs, allocates or
    draws a random number unless the Ariadne course is built. */
+const ARI_NEW=!/[?&]ariadne=0\b/.test(location.search);   // Ariadne as she is now (see ARIADNE, THE MEMBRANE, before the build); ?ariadne=0 is the labyrinth exactly as it was
 const MZ_SEED_DEFAULT=0x41D1E5;     // Ariadne's phase-1 seed (her TRACKS entry carries it as `seed`)
 const MZ_RIVAL_TRAILS=false;        // rivals' threads: off by default (owner's call); true draws every racer's
 const MZ={
@@ -79948,7 +79949,7 @@ function pnWallGeos(M){
     ss.sort((a,b)=>a-b); for(let i=ss.length-1;i>0;i--) if(ss[i]-ss[i-1]<0.5) ss.splice(i===ss.length-1?i-1:i,1);
     const pts=ss.map(s=>{ let q; if(w.t===0){ const a=w.a0+s/w.R; q={x:w.cx+w.R*Math.cos(a), z:w.cz+w.R*Math.sin(a), tx:-Math.sin(a), tz:Math.cos(a)}; } else { const tx=(w.x1-w.x0)/(L||1), tz=(w.z1-w.z0)/(L||1); q={x:w.x0+tx*s, z:w.z0+tz*s, tx, tz}; }
       q.h=mzHalfW(w,s); q.u=s; return q; });
-    const wk=i=>pnWedge(M,Math.atan2(pts[i].z+pts[i+1].z,pts[i].x+pts[i+1].x)); let i0=0, k0=wk(0);
+    if(pts.length<2) continue;   /* (a wall shorter than half a unit thins to one point: there is nothing of it to draw, and it is still a wall to run into) */ const wk=i=>pnWedge(M,Math.atan2(pts[i].z+pts[i+1].z,pts[i].x+pts[i+1].x)); let i0=0, k0=wk(0);
     for(let i=1;i<pts.length;i++){ const end=i===pts.length-1, k=end?-1:wk(i); if(end || k!==k0 || i-i0>=40){ lay(pts.slice(i0,i+1), w.ring, !full&&i0===0, !full&&end); i0=i; k0=k; } } }
   return buf.filter(B=>B.i.length).map(B=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aW',new T.Float32BufferAttribute(B.w,4)); g.setIndex(B.i); g.computeBoundingSphere(); return g; });
 }
@@ -80146,6 +80147,201 @@ function pnMapWalls(g,M,X,Z,sc){ for(let k=0;k<6;k++){ const H=pnHour(M,k), a=M.
 /* the air: hardly any, so the enamel keeps its colour; the light at your side is the hour's */
 function pnAirNow(S,X){ const P=MAZE&&MAZE.pn; pnDay(P?P.p:0,'lit',_pnB); X.litCol=(Math.round(_pnB.r*255)<<16)|(Math.round(_pnB.g*255)<<8)|Math.round(_pnB.b*255); }
 /*>PEN*/
+/* ============== ARIADNE, THE MEMBRANE (ARI_NEW; ?ariadne=0 is the labyrinth above exactly as it stands) ============== *
+ * The same maze, the same walls on the same centre lines, the same hues from periwinkle at the rim to gold at the egg. What changes is what it is made of: the walls are the egg's own living
+ * membranes. Nothing here draws a random number of the race's, and nothing here is asked by the race: collision, radar and map are the kit's.
+ *   THE FOLD    ambWallGeos: a fold of wet tissue where the kit sweeps a rounded ridge: its foot spreads, its waist pinches, it leans, its crest rises and falls; within the thickness and the
+ *               height it had (a bulb at a wall's end stays the bulb you hit).
+ *   THE LIGHT   ambWallMat: three depths, and each slides at its own rate as you pass. The skin: wet, creased, a sharp broken line of light along the crest. Under it, veins that branch up
+ *               from the root. Under them, small cells adrift, crowded and slow at the root. Light comes through where it is thin, and from the egg's side.
+ *   THE FLOOR   ambFloorMat: the floor there was, and the walls lying in it at their length, by height: dark at the root, bright at the crest, broken by the ripples.
+ *   THE THREAD  two plies, twisted, with loose hairs, light running in it, and its glow on the wet.
+ *   THE AIR     cells out of focus; far domes that go soft into the dark; and wherever you are, a warmth low down on the side where she is (uWm: nearer, stronger). */
+const AMB_LEN=64;            // units of wall to one length of the tissue's drawing
+let AMB_TX=null;
+// the tissue, drawn once: [0] the skin: its slopes along and up (R, G), how it stands (B), pores (A). [1] what is under it: veins (R), fine veins (G), cells (B), their hearts (A)
+function ambTex(){ if(AMB_TX) return AMB_TX; const W=1024, H=256, R=mzRnd(0x3EB7A), TAU=Math.PI*2, lat=(nx,ny,seed)=>{ const r=mzRnd(seed), a=new Float32Array(nx*(ny+1)); for(let i=0;i<a.length;i++) a[i]=r(); return (x,y)=>{ x=((x%1)+1)%1*nx; y=Math.max(0,Math.min(0.9999,y))*ny; const i=Math.floor(x), j=Math.floor(y); let f=x-i, g=y-j; f=f*f*(3-2*f); g=g*g*(3-2*g); const q=(a1,b1)=>a[b1*nx+a1%nx]; return (q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g; }; };
+  const w1=lat(6,2,11), w2=lat(15,3,12), f1=lat(90,14,13), f2=lat(210,34,14), hgt=new Float32Array(W*H);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) hgt[y*W+x]=0.62+0.22*(w1(x/W,y/H)-0.5)+0.10*(w2(x/W,y/H)-0.5);
+  // creases, laid one by one: a soft valley with full shoulders, that bends, and dies out at both ends; in drifts of two to five, with smooth skin between
+  { let x=0; while(x<W-30){ const n=1+Math.floor(R()*4.5), ln=(R()-0.5)*70; for(let c=0;c<n&&x<W;c++){ const wd=9+15*R(), dp=0.09+0.16*R(), v0=-0.1+0.55*R()*R(), v1=0.80+0.45*R(), bn=(R()-0.5)*46, le=ln+(R()-0.5)*24, x0=x; for(let y=0;y<H;y++){ const v=y/H, e=(v-v0)/(v1-v0); if(e<=0||e>=1) continue; const am=dp*Math.pow(Math.sin(Math.PI*e),0.7)*(0.55+0.45*v), xc=x0+le*v+bn*Math.sin(v*3.0), rg=Math.ceil(wd*3.6); for(let i=-rg;i<=rg;i++){ const xx=Math.round(xc)+i, d=(xx-xc)/wd; hgt[y*W+((xx%W)+W)%W]+=am*(0.55*Math.exp(-d*d*0.22)-1.25*Math.exp(-d*d*1.1)); } } x+=wd*(1.9+1.3*R()); } x+=40+110*R(); } }
+  const A=new Uint8Array(W*H*4), q8=v=>Math.max(0,Math.min(255,Math.round(v*255))), at=(x,y)=>hgt[Math.max(0,Math.min(H-1,y))*W+((x%W)+W)%W];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=(y*W+x)*4; A[k]=q8(0.5+(at(x+3,y)-at(x-3,y))*1.45); A[k+1]=q8(0.5+(at(x,y+2)-at(x,y-2))*4.0); A[k+2]=q8(at(x,y)); A[k+3]=q8(0.62*f1(x/W,y/H)+0.38*f2(x/W,y/H)); }
+  const cv=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,W,H); g.lineCap='round'; g.lineJoin='round'; return [c,g]; }, both=(g,f)=>{ for(const o of [-W,0,W]){ g.save(); g.translate(o,0); f(); g.restore(); } };
+  // veins: trees from the root, forking, thinner at each fork
+  const [cb,gb]=cv(), [cf,gf]=cv(); const tree=(g,x,y,a,w,n,fork)=>{ let px=x, py=y; const pts=[[x,y]]; for(let i=0;i<n;i++){ a+=(R()-0.5)*0.36; a+=(-Math.PI/2-a)*0.05; px+=Math.cos(a)*9; py+=Math.sin(a)*9; pts.push([px,py]); if(w>1.1 && i>1 && R()<fork) tree(R()<0.55?g:gf,px,py,a+(R()<0.5?-1:1)*(0.5+0.5*R()),w*(0.55+0.2*R()),Math.round(n*(0.45+0.4*R())),fork); }
+    both(g,()=>{ for(let i=1;i<pts.length;i++){ g.strokeStyle='rgba(255,255,255,0.92)'; g.lineWidth=Math.max(0.8,w*(1-0.72*i/pts.length)); g.beginPath(); g.moveTo(pts[i-1][0],pts[i-1][1]); g.lineTo(pts[i][0],pts[i][1]); g.stroke(); } }); };
+  for(let i=0;i<7;i++){ let x=(i+R())/7*W, y=H*(0.50+0.34*R()), a=(R()-0.5)*0.5, pts=[[x,y]], w=5.5+3.5*R(); const n=34+Math.floor(R()*22); for(let k=0;k<n;k++){ a+=(R()-0.5)*0.34-a*0.07-(y/H-0.62)*0.16; x+=Math.cos(a)*9; y+=Math.sin(a)*7; pts.push([x,y]); if(k>2 && R()<0.15) tree(R()<0.55?gb:gf,x,y,(R()<0.8?-1:1)*(0.6+0.6*R()),w*(0.42+0.25*R()),8+Math.floor(R()*12),0.24); }
+    both(gb,()=>{ for(let k=1;k<pts.length;k++){ const e=Math.sin(Math.PI*k/pts.length); gb.strokeStyle='rgba(255,255,255,0.9)'; gb.lineWidth=Math.max(0.7,w*(0.25+0.75*e)); gb.beginPath(); gb.moveTo(pts[k-1][0],pts[k-1][1]); gb.lineTo(pts[k][0],pts[k][1]); gb.stroke(); } }); }
+  // cells: a soft body, a paler skin, a heart; crowded at the root
+  const [cc,gc]=cv(), [ch,gh]=cv(); gc.globalCompositeOperation=gh.globalCompositeOperation='lighter'; for(let i=0;i<150;i++){ const y=H*(1-Math.pow(R(),1.5)*0.98), x=R()*W, r=7+17*R()*R(); both(gc,()=>{ const q=gc.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,'rgba(255,255,255,0.34)'); q.addColorStop(0.55,'rgba(255,255,255,0.36)'); q.addColorStop(0.78,'rgba(255,255,255,0.46)'); q.addColorStop(1,'rgba(255,255,255,0)'); gc.fillStyle=q; gc.beginPath(); gc.arc(x,y,r,0,TAU); gc.fill(); }); both(gh,()=>{ const q=gh.createRadialGradient(x+r*0.2,y-r*0.15,0,x+r*0.2,y-r*0.15,r*0.42); q.addColorStop(0,'rgba(255,255,255,0.9)'); q.addColorStop(1,'rgba(255,255,255,0)'); gh.fillStyle=q; gh.fillRect(x-r,y-r,2*r,2*r); }); }
+  const soft=(c,b)=>{ const [o,g]=cv(); g.filter=`blur(${b}px)`; for(const x of [-W,0,W]) g.drawImage(c,x,0); return o; }, D=[soft(cb,2.2),soft(cf,1.4),cc,ch].map(c=>c.getContext('2d').getImageData(0,0,W,H).data), Bt=new Uint8Array(W*H*4); for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=(y*W+x)*4, s=((H-1-y)*W+x)*4; for(let c=0;c<4;c++) Bt[k+c]=D[c][s]; }   // (the drawings have their root at the bottom: v runs up)
+  const mk=d=>{ const t=new T.DataTexture(d,W,H,T.RGBAFormat); t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping; t.magFilter=T.LinearFilter; t.minFilter=T.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=2; t.needsUpdate=true; return t; }; return AMB_TX=[mk(A),mk(Bt)]; }
+const AMB_GLSL=MZ_GLSL_COMMON+`
+uniform float uWm; uniform vec4 uMe; uniform vec2 uEd;
+// the haze, as it lies in a direction: warm, low down, on the side where she is
+vec3 ambAirH(vec2 h){ float t=0.5+0.5*dot(uEd,h); t*=t; return mix(uFog, vec3(0.78,0.42,0.42), t*(0.35+0.65*t)*uWm); }
+// the answer to her beat: slow waves of light that wind inward, nine arms, round every ring the same way and down to her: they say where the middle is, never which opening leads there
+float ambPulse(vec2 p, float rho){ float c=0.5+0.5*cos(atan(p.y,p.x)*9.0+rho*0.030+uT*1.10); c*=c; c*=c; return c*(0.30+0.70*smoothstep(150.0,300.0,rho)); }
+// a ring's hue: itself, as light takes it deep in flesh, where it comes through, and in a vessel
+void ambHue(vec3 c, out vec3 sat, out vec3 mid, out vec3 wh, out vec3 lite, out vec3 vs){ float lum=dot(c,vec3(0.3,0.55,0.15)); sat=clamp(mix(vec3(lum),c,1.30-0.25*smoothstep(0.05,0.40,c.b-c.r)-0.18*smoothstep(0.1,0.5,c.r-c.b)),0.0,1.0); mid=mix(sat*vec3(0.62,0.67+0.14*clamp((sat.g-sat.r)*3.0,0.0,1.0),0.84)+vec3(0.02,0.0,0.06),mix(sat*vec3(0.92,0.56,0.96)+vec3(0.0,0.0,0.05),sat*vec3(0.95,0.94,0.46),smoothstep(0.08,0.34,sat.g-sat.b)),smoothstep(0.1,0.5,sat.r-sat.b)); wh=mix(vec3(1.0,0.97,0.80),vec3(0.95,0.96,1.0),smoothstep(-0.25,0.10,sat.b-sat.g)); lite=mix(sat,wh,0.42); vs=sat*sat*vec3(0.92,0.52,1.02); }
+vec3 ambAir(vec3 d){ return ambAirH(normalize(d.xz+vec2(1e-4,0.0))); }
+`;
+function ambMat(o){ const p=Object.assign({}, o); p.uniforms=Object.assign({uT:MAZE.U.uT, uFog:MAZE.U.uFog, uFogR:MAZE.U.uFogR, uWm:MAZE.U.uWm, uMe:MAZE.U.uMe, uEd:MAZE.U.uEd}, o.uniforms||{}); return new T.ShaderMaterial(p); }
+/* ---- THE FOLD. f(u, k, a): the section at u along the wall, a from one foot (0) over the crest to the other (1); k how free it is to fold (0 in a bulb). Gives [across, up], in units of the
+   half width and the height. */
+const AMB_STEP=5.0, AMB_MSTEP=2.6, AMB_P=[[1.22,0],[1.00,0.10],[0.74,0.34],[0.84,0.60],[1.00,0.80],[0.72,0.955],[0,1.0]], AMB_NA=(AMB_P.length-1)*2;      // the section, foot to crest: a spread foot, a narrow waist, a full lip
+const ambPt=a=>{ const n=AMB_P.length-1, sg=a<0.5?-1:1, t=(1-Math.abs(2*a-1))*n, i=Math.min(n-1,Math.floor(t)), f=t-i, g=k=>k<0?AMB_P[0]:k>n?[-AMB_P[2*n-k][0],AMB_P[2*n-k][1]]:AMB_P[k], p0=g(i-1), p1=g(i), p2=g(i+1), p3=g(i+2), cr=c=>0.5*(2*p1[c]+(p2[c]-p0[c])*f+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*f*f+(3*p1[c]-p0[c]-3*p2[c]+p3[c])*f*f*f); return [sg*cr(0),cr(1),sg]; };
+const ambFold=(u,ph,k,a)=>{ const [x,up,sg]=ambPt(a), s1=Math.sin(u*0.105+ph), s2=Math.sin(u*0.213+ph*2.1), s3=Math.sin(u*0.31+ph*3.7), s4=Math.sin(u*0.17+ph*1.3+sg*1.1), w=Math.sin(Math.PI*Math.min(1,up*1.1));
+  const free=1-k+k*(1+0.16*s4*w+0.10*s3*sg*up), round=(1-k)*0.26*w*sg, lean=k*(0.26*s1+0.18*s2+0.05*s3)*Math.pow(Math.max(0,up),1.7); const un=Math.max(0,Math.min(1,up)), xd=sg*1.05*Math.sqrt(Math.max(0,1-Math.pow(un,2.3)))*(0.90+0.10*Math.min(1,un*5)); return [(x*free+round)*k+xd*(1-k)+lean, up*(1+k*(0.055*s1+0.045*s2+0.018*s3)*up)]; };      // (in a bulb, k 0, it is a round dome, as what you hit is)
+function ambWallGeos(M){ const C=M.C, NS=8, buf=[]; for(let s=0;s<NS*2;s++) buf.push({p:[],n:[],c:[],uh:[],t:[],i:[]}); const R=mzRnd(M.seed^0x7A5E), col={r:0,g:0,b:0}, NA=AMB_NA;
+  const RMID=C.R0+C.P*6.5, sectorOf=(x,z)=>{ let a=Math.atan2(z,x); if(a<0) a+=MZ_TAU; return Math.min(NS-1,Math.floor(a/MZ_TAU*NS))+(Math.hypot(x,z)>RMID?NS:0); }, H1=C.H+0.6;
+  const colOf=r=>{ const o={r:0,g:0,b:0}; mzTint(mzRingU(r),o); return o; };
+  // whose wall an end runs into: [ring, does it end in the middle of it]
+  const meets=(w,x,z)=>{ let b=null; for(const v of M.walls){ if(v===w||v.t===2) continue; let d=9, e=0; if(v.t===0){ const rr=Math.hypot(x-v.cx,z-v.cz); if(Math.abs(rr-v.R)>1) continue; let a=Math.atan2(z-v.cz,x-v.cx); while(a<v.a0-1e-3) a+=MZ_TAU; if(a>v.a1+1e-3) continue; d=Math.abs(rr-v.R); e=v.a1-v.a0>=MZ_TAU-1e-6?99:Math.min(a-v.a0,v.a1-a)*v.R; } else { const L=Math.hypot(v.x1-v.x0,v.z1-v.z0)||1, tx=(v.x1-v.x0)/L, tz=(v.z1-v.z0)/L, t=(x-v.x0)*tx+(z-v.z0)*tz; if(t<-0.1||t>L+0.1) continue; d=Math.hypot(v.x0+tx*t-x,v.z0+tz*t-z); e=Math.min(t,L-t); } if(d<1&&(!b||e>b[2]+1||(Math.abs(e-b[2])<=1&&d<b[0]))) b=[d,v.ring,e]; } return b&&[b[1],b[2]>1]; };
+  const ridge=(pts,hw,ring,caps,ph)=>{ if(pts.length<2) return; const mid=pts[pts.length>>1], B=buf[sectorOf(mid.x,mid.z)]; const v0=B.p.length/3; let nr=0;
+    const row=(pt,u)=>{ const nx=pt.tz, nz=-pt.tx, k=pt.k==null?1:pt.k, w=(pt.h||hw)*pt.j, H1=(C.H+0.6)*(0.62+0.38*pt.j), y0=mzFloorY(Math.hypot(pt.x,pt.z))-0.6, out=[], e=0.35, da=0.012; for(let j=0;j<=NA;j++){ const a=j/NA, q=ambFold(u,ph,k,a), qa=ambFold(u,ph,k,Math.max(0,a-da)), qb=ambFold(u,ph,k,Math.min(1,a+da)), q0=ambFold(u-e,ph,k,a), q1=ambFold(u+e,ph,k,a);
+        const ax=(qb[0]-qa[0])*w, ay=(qb[1]-qa[1])*H1, ux=(q1[0]-q0[0])*w/(2*e), uy=(q1[1]-q0[1])*H1/(2*e); let na=-ay, nu=ay*ux-ax*uy, ny=ax; na=-ay; const l=Math.hypot(na,nu,ny)||1; out.push([q[0]*w, y0+q[1]*H1, na/l, ny/l, nu/l, Math.min(1,q[1]), j<NA/2?-1:1]); } return out; };
+    const put=(pt,x,y,z,nx,ny,nz,u,h,s)=>{ B.p.push(x,y,z); B.n.push(nx,ny,nz); B.c.push(pt.c.r,pt.c.g,pt.c.b); B.uh.push(u+ph*17,h,s); B.t.push(pt.tx,pt.tz,pt.e); };
+    const nose=(pt,sgn,u,z)=>{ const base=row(pt,u), rows=[]; for(let s=1,m=z<1?3:8;s<=m;s++){ const a=s/m*Math.PI/2, ca=Math.cos(a), sa=Math.sin(a); rows.push(base.map(v=>{ const al=v[0], g=Math.sign(al||1), hn=Math.hypot(v[2],v[4])||1e-4; return [pt.x+pt.tz*al*ca+pt.tx*sgn*Math.abs(al)*sa*z, v[1], pt.z-pt.tx*al*ca+pt.tz*sgn*Math.abs(al)*sa*z, (pt.tz*g*ca+pt.tx*sgn*sa)*hn, v[3], (-pt.tx*g*ca+pt.tz*sgn*sa)*hn, u+sgn*sa*pt.h, v[5], v[6]]; })); } return rows; };
+    const emit=pt=>rw=>{ for(const v of rw) put(pt,...v); nr++; };
+    if(caps&&caps[0]) nose(pts[0],-1,pts[0].s,caps[0]).reverse().forEach(emit(pts[0]));
+    for(const pt of pts){ const nx=pt.tz, nz=-pt.tx; for(const v of row(pt,pt.s)) put(pt,pt.x+nx*v[0], v[1], pt.z+nz*v[0], nx*v[2]+pt.tx*v[4], v[3], nz*v[2]+pt.tz*v[4], pt.s, v[5], v[6]); nr++; }
+    if(caps&&caps[1]) nose(pts[pts.length-1],1,pts[pts.length-1].s,caps[1]).forEach(emit(pts[pts.length-1]));
+    for(let i=0;i<nr-1;i++) for(let j=0;j<NA;j++){ const a=v0+i*(NA+1)+j, b=a+NA+1; B.i.push(a,b,a+1, b,b+1,a+1); } };
+  const MB=[]; for(let i=0;i<NS*2;i++) MB.push({p:[],c:[],q:[],m:[],i:[]}); M.mantle=MB;
+  const ss3=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); }, GT=M.gates.map(q=>[q.r*Math.cos(q.th),q.r*Math.sin(q.th),q.r*q.hg]), low=(x,z)=>{ let f=1; for(const q of GT) f=Math.min(f,ss3(2,44,Math.hypot(x-q[0],z-q[1])-q[2])); for(const t of M.turns) f=Math.min(f,0.34+0.66*ss3(t.r1+4,t.r1+46,Math.hypot(x-t.x,z-t.z))); return f; };      // the veil sinks at every gate and lies low round every turning: a way in is seen at once
+  for(const w of M.walls){ if(w.t===2) continue; const pts=[], L=w.t===0?(w.a1-w.a0)*w.R:Math.hypot(w.x1-w.x0,w.z1-w.z0), ss=[], n=Math.max(w.t===0?2:1,Math.ceil(L/AMB_STEP)), ph=R()*40, closed=w.t===0 && w.a1-w.a0>=MZ_TAU-1e-6, f0=w.f0?1:0.4, f1=w.f1?1:0.4, c0=colOf(w.ring), at=(a)=>w.t===0?[w.cx+w.R*Math.cos(a?w.a1:w.a0),w.cz+w.R*Math.sin(a?w.a1:w.a0)]:a?[w.x1,w.z1]:[w.x0,w.z0], j0=closed||w.f0?null:meets(w,...at(0)), j1=closed||w.f1?null:meets(w,...at(1)), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }; if(j0) j0.c=colOf(j0[0]); if(j1) j1.c=colOf(j1[0]);
+    if(!closed) for(const q of [3,7]){ if(q<L*0.4){ ss.push(q,L-q); } } for(let i=0;i<=n;i++) ss.push(L*i/n); ss.sort((a,b)=>a-b);
+    if(w.fl){ const add=(a,b)=>{ const m=Math.ceil((b-a)/2); for(let i=1;i<m;i++) ss.push(a+(b-a)*i/m); }; if(w.f0) add(0,w.fl); if(w.f1) add(L-w.fl,L); ss.sort((a,b)=>a-b); for(let i=ss.length-1;i>0;i--) if(ss[i]-ss[i-1]<0.6) ss.splice(i-(i===ss.length-1?1:0),1); }
+    const spot=sv=>{ let p; if(w.t===0){ const a=w.a0+sv/w.R; p={x:w.cx+w.R*Math.cos(a), z:w.cz+w.R*Math.sin(a), tx:-Math.sin(a), tz:Math.cos(a)}; } else { const tx=(w.x1-w.x0)/(L||1), tz=(w.z1-w.z0)/(L||1); p={x:w.x0+tx*sv, z:w.z0+tz*sv, tx, tz}; }
+      p.s=sv; p.h=w.fl?mzHalfW(w,sv):w.hw; { const dm=Math.min(sv/(w.f0?w.fl*1.5:9),(L-sv)/(w.f1?w.fl*1.5:9)); p.k=dm>=1?1:dm*dm*(3-2*dm); p.e=sm(Math.min(w.f0?1:sv/3,w.f1?1:(L-sv)/3)); } p.j=1; p.c=c0; for(const [q,d] of [[j0,sv],[j1,L-sv]]){ if(!q||d>18) continue; if(q[1]) p.j=Math.min(p.j,0.42+0.58*sm(d/8)); const t=(q[1]?1:0.5)*(1-sm(d/18)); if(t>0&&q[0]!==w.ring) p.c={r:p.c.r+(q.c.r-p.c.r)*t,g:p.c.g+(q.c.g-p.c.g)*t,b:p.c.b+(q.c.b-p.c.b)*t}; } return p; }; for(const sv of ss) pts.push(spot(sv));
+    const CH=48;
+    if(pts.length<=CH+1) ridge(pts,w.hw,w.ring,closed?null:[f0,f1],ph); else for(let i0=0;i0<pts.length-1;i0+=CH){ const i1=Math.min(pts.length-1,i0+CH); ridge(pts.slice(i0,i1+1),w.hw,w.ring,closed?null:[i0===0?f0:0,i1===pts.length-1?f1:0],ph); }
+    // the mantle's strip along the lip: [how far along, foot to edge, the way the wall runs], and [how high here, how free]
+    { const n=Math.max(2,Math.ceil(L/AMB_MSTEP)); let B=null, had=0; for(let i=0;i<=n;i++){ const sv=L*i/n, p=spot(sv), q=ambFold(sv,ph,p.k,0.5), x=p.x+p.tz*q[0]*p.h, z=p.z-p.tx*q[0]*p.h, rho=Math.hypot(p.x,p.z), hn=0.5+0.27*Math.sin(p.x*0.031+p.z*0.044+1.0)+0.23*Math.sin(p.x*0.067-p.z*0.059), end=Math.min(w.f0?ss3(4,34,sv):1,w.f1?ss3(4,34,L-sv):1)*(p.j<1?ss3(0.5,1,p.j):1), H=(2.2+3.0*Math.max(0,Math.min(1,hn)))*low(p.x,p.z)*end, fr=Math.min(1,Math.min(sv,L-sv)/7);
+        if(i%24===0){ const o=B; B=MB[sectorOf(p.x,p.z)]; if(o&&had){ had=0; const k=o.p.length/3-3; for(let r=0;r<3;r++){ const a=(k+r); B.p.push(o.p[a*3],o.p[a*3+1],o.p[a*3+2]); B.c.push(o.c[a*3],o.c[a*3+1],o.c[a*3+2]); B.q.push(o.q[a*4],o.q[a*4+1],o.q[a*4+2],o.q[a*4+3]); B.m.push(o.m[a*2],o.m[a*2+1]); } had=1; } }
+        const v0=B.p.length/3; for(const y of [0,0.5,1]){ B.p.push(x,mzFloorY(rho)-0.6+q[1]*H1-0.22,z); B.c.push(p.c.r,p.c.g,p.c.b); B.q.push(sv+ph*17,y,p.tx,p.tz); B.m.push(H,fr*fr*(3-2*fr)*p.k); }
+        if(had) for(let r=0;r<2;r++){ const a=v0-3+r; B.i.push(a,a+3,a+1, a+1,a+3,a+4); } had=1; } } }
+  const out=[]; for(const B of buf){ if(!B.i.length) continue; const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aUH',new T.Float32BufferAttribute(B.uh,3)); g.setAttribute('aT',new T.Float32BufferAttribute(B.t,3)); g.setIndex(B.i); g.computeBoundingSphere(); out.push({wall:g}); } return out; }
+function ambWallMat(){ const tx=ambTex(); return ambMat({ uniforms:{uSkin:{value:tx[0]}, uIn:{value:tx[1]}},
+  vertexShader:`${AMB_GLSL}
+    attribute vec3 color; attribute vec3 aUH; attribute vec3 aT; varying vec3 vC, vN, vV, vUH, vA, vMo; varying vec4 vTE, vBF;
+    // aT: which way the wall runs; and 0 where two walls join: there the skin is smooth and plain, so that they are one
+    float w3(float x){ return 0.5+0.22*sin(x)+0.17*sin(x*2.17+1.3)+0.11*sin(x*4.31+4.0); }
+    void main(){ vec3 p=position; float rho=length(p.xz), b=mzBeat(rho); p+=normal*(0.10*aT.z*sin(uT*0.8-aUH.x*0.09)+0.30*b)*aUH.y;      // it breathes; and the beat goes along it, a little fuller as it passes
+      vec4 w=modelMatrix*vec4(p,1.0); vN=normalize(mat3(modelMatrix)*normal); vC=color; vUH=aUH; vTE=vec4(aT.xy,normalize(-w.xz+1e-4)); float q=aUH.x+4.0*aUH.y; vMo=vec3(mix(0.55,w3(q*0.171),aT.z),mix(0.25,smoothstep(0.44,0.74,w3(q*0.093+2.0)),aT.z),aT.z); vec4 mv=viewMatrix*w; vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*mv; vBF=vec4(b, smoothstep(uFogR.x,uFogR.y,-mv.z), ambPulse(w.xz,rho), 1.0-smoothstep(150.0,235.0,rho)); vA=ambAir(-normalize(vV)); }`,
+  fragmentShader:`${AMB_GLSL}
+    uniform sampler2D uSkin, uIn; varying vec3 vC, vN, vV, vUH, vA, vMo; varying vec4 vTE, vBF;
+    void main(){ vec3 n0=normalize(vN), V=normalize(vV); n0=normalize(n0+V*max(0.0,0.03-dot(n0,V))); float h=clamp(vUH.y,0.0,1.0), D=length(vV), u=vUH.x/${AMB_LEN.toFixed(1)}, far=smoothstep(60.0,260.0,D);
+      vec3 Tn=vec3(vTE.x,0.0,vTE.y), Bn=cross(n0,Tn); if(Bn.y<0.0) Bn=-Bn; float nv0=max(0.05,dot(n0,V)); vec2 pv=clamp(vec2(dot(V,Tn)/${AMB_LEN.toFixed(1)}, dot(V,Bn)/5.0)/max(nv0,0.40),vec2(-0.03,-0.22),vec2(0.03,0.22));        // which way the eye goes in: along the wall, and up it
+      vec4 sk=mix(vec4(0.5,0.5,0.62,0.5),texture2D(uSkin,vec2(u,h)),vMo.z); vec2 g=(sk.rg-0.5)*2.0;
+      vec3 n=normalize(n0-(Tn*g.x*0.95+Bn*g.y*0.6)*(1.0-0.65*far)); float nv=max(0.0,dot(n,V)), fr=1.0-nv;
+      // under the skin: veins a little way in; cells deeper, adrift, slower at the root (the deeper, the further it slides against the skin). With distance the cells go and the great vessels stay, larger and fewer: there is always something alive in it
+      vec4 a=texture2D(uIn,vec2(u,h)-pv*0.22); float big=smoothstep(26.0,58.0,D), cel=0.0, hrt=0.0, vein=clamp(a.r+a.g*0.6,0.0,1.0)*smoothstep(0.03,0.30,h)*(1.0-smoothstep(40.0,110.0,D)), bw=abs(2.0*big-1.0);
+      if(big<0.5){ vec4 b=texture2D(uIn,vec2(u*0.71+0.41+uT*0.0007+0.012*h*sin(uT*0.23+u*19.0),h*0.90+0.03+0.02*sin(uT*0.5+u*38.0))-pv*0.70); cel=b.b*bw; hrt=b.a*bw; }
+      else { vec4 b=texture2D(uIn,vec2(u*0.36+0.13,0.20+h*0.40)-pv*0.12); vein=max(vein,smoothstep(0.10,0.75,b.r+0.5*b.g)*bw*smoothstep(0.02,0.25,h)*(1.0-smoothstep(200.0,360.0,D))); }
+      vein*=vMo.z; cel*=vMo.z; hrt*=vMo.z; vec3 sat,mid,wh,lite,vs; ambHue(vC,sat,mid,wh,lite,vs);
+      // how much light comes out here: the root is thick, the lip is thin; and there are places where it is thin all the way down
+      vec2 eg=vTE.zw; float thin=vMo.y, up=smoothstep(0.0,0.95,h), L=0.04+0.54*up*up*(3.0-2.0*up)+0.34*thin*smoothstep(0.05,0.5,h)+0.10*dot(n.xz,eg)+0.12*(sk.b-0.5);
+      L+=0.22*cel+0.20*hrt; L-=vein*0.07; L+=0.16*(nv-0.6)+(0.12+0.16*far)*(0.45+0.55*thin)*smoothstep(20.0,60.0,D)*(1.0+0.7*smoothstep(0.05,0.40,vC.b-vC.r))+vBF.z*(0.20+0.30*up)+0.13*vBF.w*up; vein*=1.0-0.35*vBF.w; L=clamp(L,0.0,1.30);
+      vec3 c=mix(mix(mid,vs,0.5)*0.24,mid*0.80,smoothstep(0.0,0.40,L)); c=mix(c,sat*0.88,smoothstep(0.28,0.68,L)); c=mix(c,vs*(0.30+0.62*L),vein*0.50); c=mix(c,lite*1.02,smoothstep(0.80,1.22,L)); c+=sat*vBF.z*(0.06+0.16*up)*(1.0-0.6*vein);
+      c+=mix(sat,wh,0.45)*(1.0-nv0)*(1.0-nv0)*(1.0-0.6*nv0)*0.42*smoothstep(0.30,0.95,h);                          // where it turns away the skin is thin: light in its edge
+      float beat=vBF.x; c+=mix(sat,vec3(1.0,0.93,0.82),0.35)*beat*(0.16+0.98*h)*(1.0-0.5*vein);                    // the heartbeat, coming through
+      { float bl=smoothstep(0.05,0.40,vC.b-vC.r)*smoothstep(24.0,70.0,D); c*=1.0+0.20*bl; c=mix(c,vec3(max(c.r,max(c.g,c.b))),0.10*bl); float m=max(c.r,max(c.g,c.b)); c/=1.0+max(0.0,m-0.92)*0.80; }      // (periwinkle is pale far off, as hers was; and light keeps its hue: it never bleaches)
+      // WET. The skin mirrors: the haze low down, which ends sharp where the floor's dark begins; and a long light over the lane, in one line along the lip, wide here, a thread there, broken by the pleats
+      float ry=2.0*nv*n.y-V.y, F=0.05+0.80*fr*fr*fr; c=mix(c,vA*mix(0.55,1.50,smoothstep(-0.12,0.14,ry)*(1.0-0.55*smoothstep(0.12,0.55,ry))),F*smoothstep(0.02,0.18,h)*0.62);
+      vec3 Vp=normalize(V-Tn*dot(V,Tn)+vec3(0.0,0.05,0.0)); float s=dot(n,normalize(Vp+vec3(eg.x*0.30,0.95,eg.y*0.30))), fn=(sk.a-0.5)*(1.0-0.8*far), wd=mix(0.0015,0.016,vMo.x*vMo.x)*(1.0+1.0*far); s+=fn*0.017*(1.0-0.5*fn)-0.0005; float aw=fwidth(s)*0.6+0.0009;
+      float wet=smoothstep(1.0-wd-aw,1.0-wd*0.55+aw,s)*smoothstep(0.02,0.16,vMo.x+0.25*sk.b); c+=vec3(1.0,0.975,1.0)*wet*0.92*(1.0-0.86*smoothstep(34.0,95.0,D))*(1.0-0.45*vBF.w); c+=mix(lite,vec3(1.0),0.3*(1.0-far))*smoothstep(0.93,1.0,s)*(0.10+0.34*max(0.0,fn+0.12));                   // the line, and the wet round it
+      c*=mix(0.20,1.0,smoothstep(0.0,0.13,h)); gl_FragColor=vec4(mix(c,vA,vBF.y),1.0); }` }); }
+/* ---- THE FLOOR: the one there was (its hues, its cells, its ripples, its pools), and the walls lying in it at their length. The reflected ray meets a wall at a height: root dark, crest bright */
+function ambFloorMat(glowTex, wallTex){ const m=ambMat({ uniforms:{uGlowMap:{value:glowTex}, uWallMap:{value:wallTex}, uCell:{value:mzCellTex()}, uExt:{value:MAZE.ext}, uEggY:{value:MZ.HC+22}},
+  vertexShader:`${AMB_GLSL}
+    varying vec3 vW; varying float vDepth; varying vec4 vBWF;
+    void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vec4 mv=viewMatrix*w; vDepth=-mv.z; gl_Position=projectionMatrix*mv; float rho=length(w.xz); vBWF=vec4(mzBeat(rho), 1.0-smoothstep(70.0,330.0,rho), smoothstep(uFogR.x,uFogR.y,vDepth), ambPulse(w.xz,rho)); }`,
+  fragmentShader:`${AMB_GLSL}
+    uniform sampler2D uGlowMap, uWallMap, uCell; uniform float uExt, uEggY; varying vec3 vW; varying float vDepth; varying vec4 vBWF;
+    void main(){ vec2 uv=vW.xz/(2.0*uExt)+0.5; vec3 g=texture2D(uGlowMap,uv).rgb; float rho=length(vW.xz), warm=vBWF.y, beat=vBWF.x; vec3 toC=cameraPosition-vW, V=normalize(toC); float hl=max(1.0,length(toC.xz));
+      vec4 cl=texture2D(uCell, vW.xz*0.017-toC.xz/max(toC.y,4.0)*0.05+vec2(uT*0.004,uT*0.003)), n2=texture2D(uCell, vW.zx*0.009-vec2(uT*0.008,-uT*0.006)); vec2 rip=vec2(cl.b-n2.a, cl.a-n2.b);
+      vec3 base=mix(vec3(0.028,0.024,0.072), vec3(0.070,0.026,0.070), warm), sub=mix(vec3(0.24,0.20,0.55), vec3(0.55,0.22,0.36), warm), c=base+sub*(cl.r*cl.r*0.11)*(1.0+3.0*beat)+g*(0.86+0.45*vBWF.w);
+      vec2 hd=-toC.xz/hl, sd=vec2(-hd.y,hd.x); float f1=1.0-max(0.0,V.y), fres=f1*f1*f1, fd=1.0-smoothstep(uFogR.y*0.45,uFogR.y*0.8,vDepth); vec3 air=ambAirH(hd);
+      if(fd>0.0){ float k=min(5.6*hl/max(toC.y,0.5),80.0); vec2 a=hd*(k*(1.0+0.55*rip.x)), b=sd*rip.y; vec3 rf=texture2D(uWallMap,(vW.xz+a*0.36+b*(1.2+0.036*k))/(2.0*uExt)+0.5,1.0).rgb*0.72+texture2D(uWallMap,(vW.xz+a*0.82+b*(1.2+0.082*k))/(2.0*uExt)+0.5,2.0).rgb*1.30;
+        c+=rf*(0.11+0.48*fres)*(1.0+0.65*vBWF.w)*(0.45+0.95*smoothstep(-0.16,0.20,rip.x))*(1.0+0.7*beat)*fd; }                                                                                     // the walls, long, wet, and broken where the ripples turn
+      c+=mix(vec3(0.30,0.21,0.46),air,0.45)*fres*0.55; float c1=1.0-abs(cl.b-n2.a), c3=c1*c1*c1, c6=c3*c3; c+=mix(vec3(0.10,0.10,0.26),vec3(0.30,0.18,0.08),warm)*c6*c6*(0.5+g.g*1.4);
+      vec3 Le=normalize(vec3(0.0,uEggY,0.0)-vW); float sp=pow(max(0.0,dot(reflect(-V,vec3(rip.x*0.10,1.0,rip.y*0.10)),Le)),22.0); c+=vec3(1.0,0.78,0.46)*min(sp,1.0)*0.65*(1.0-smoothstep(150.0,820.0,rho)); c+=mix(vec3(0.42,0.36,0.85),vec3(1.0,0.72,0.38),warm)*beat*(0.30+0.22*warm);
+      // fog lying in the lane, low; whoever comes through parts it
+      vec2 dm=vW.xz-uMe.xy; c=mix(c,air*0.92,smoothstep(0.42,0.95,n2.b*0.6+cl.a*0.55)*smoothstep(26.0,120.0,vDepth)*smoothstep(64.0,900.0,dot(dm,dm))*0.30);
+      float ff=vBWF.z; if(ff>0.78){ float g1=max(0.0,dot(uEd,hd)), g2=g1*g1, g8=g2*g2*g2*g2; air+=(vec3(1.0,0.64,0.36)*g8*g2*0.50+vec3(0.95,0.46,0.52)*g2*0.19)*smoothstep(0.78,1.0,ff); }      // (at its far edge the floor is the sky's own colour there: no line)
+      gl_FragColor=vec4(mix(c,air,ff),1.0); }` }); m.mzGlow=glowTex; m.mzWalls=wallTex; return m; }
+/* ---- THE MANTLE: a veil of the same membrane that grows from the lip, two to five units high, in slow uneven frills, like a jellyfish's skirt. Only drawn: nothing asks it anything. Light gathers in it where it
+   folds (one looks through more of it) and along its edge; one sees racers, signs and her light through it. It sways, swells with the beat, and leans away from whoever comes close. Near the lens it is gone, and in its
+   place stand the cilia: a fringe on the lip, as fine as down, combed by one wave. One strip for both. */
+const AMB_MH=1.2;      // (three heights were tried, 0.7, 1 and 1.35: low, it is a hem on a pipe; at 1.35 it begins to stand before the lane behind)
+function ambMantleMat(){ return ambMat({ transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneMinusSrcAlphaFactor, uniforms:{uIn:{value:ambTex()[1]}, uRs:MAZE.U.uRs, uMH:MAZE.U.uMH},
+  vertexShader:`${AMB_GLSL}
+    attribute vec3 color; attribute vec4 aQ; attribute vec2 aM; uniform vec4 uRs[6]; uniform float uMH; varying vec3 vC, vN, vV; varying vec4 vQ, vL;
+    void main(){ vec3 b=position; float D=distance(b,cameraPosition), rho=length(b.xz), u=aQ.x, v=aQ.y; vC=color; vN=vec3(0.0,1.0,0.0); vV=vN; vQ=vec4(0.0); vL=vec4(0.0); if(D>380.0||(aM.x<0.05&&D>60.0)){ gl_Position=vec4(2.0,2.0,2.0,1.0); return; }
+      vec2 al=aQ.zw, ac=vec2(al.y,-al.x); float nr=smoothstep(14.0,40.0,D), bt=mzBeat(rho), pl=ambPulse(b.xz,rho), q=0.45+0.55*smoothstep(150.0,300.0,rho), H=aM.x*uMH*(1.0+(0.20+0.14*(1.0-q))*bt+0.10*pl), A=H*nr*aM.y*q;
+      float w0=u*0.037, p1=u*0.215+1.5*sin(w0)-uT*0.50, am=0.62+0.38*sin(u*0.061+2.0), sn=sin(p1), cs=cos(p1); vec2 vd=normalize(b.xz-cameraPosition.xz+1e-3); float sg=clamp(-3.5*dot(vd,ac)*dot(vd,al),-1.0,1.0), lat=(0.72*am*sn*sg+0.24*sin(u*0.043-uT*0.42)-0.18*bt)*A, dl=0.72*am*sg*(0.215+0.0555*cos(w0))*cs*A;
+      vec2 ps=vec2(0.0); float pg=0.0; for(int i=0;i<6;i++){ vec2 dm=b.xz-uRs[i].xy; float g=exp(-dot(dm,dm)/520.0)*min(1.0,length(uRs[i].zw)*1.4); ps+=(dm/(length(dm)+2.0)*1.55+uRs[i].zw*0.80)*g; pg+=g; } { float l=length(ps); ps*=1.0/(1.0+0.35*l); }
+      float Ht=mix(1.12,H*(1.0+0.24*am*aM.y*cs),nr), f=v*(0.35+0.65*v), wv=uT*2.0-u*0.16; vec2 o=ac*lat*f+ps*mix(0.9,H*0.85,nr)*v*v+ac*(0.40*cos(wv*0.5+u*0.05))*(1.0-nr)*v; vec3 w=b+vec3(o.x,Ht*v*(1.0-0.52*min(1.0,pg)*v),o.y);
+      vec3 tu=vec3(al.x+ac.x*dl*f,0.0,al.y+ac.y*dl*f), tv=vec3(ac.x*lat*(0.35+1.3*v),max(Ht,0.1),ac.y*lat*(0.35+1.3*v)); vN=cross(tu,tv); vV=cameraPosition-w; vQ=vec4(u,v,wv,nr); vL=vec4(bt,pl,D,H); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
+  fragmentShader:`${AMB_GLSL}
+    uniform sampler2D uIn; varying vec3 vC, vN, vV; varying vec4 vQ, vL; float hs(float x){ return fract(sin(x*127.1)*43758.5); }
+    void main(){ float v=vQ.y, u=vQ.x, nr=vQ.w, D=vL.z; vec4 o=vec4(0.0); vec3 V=normalize(vV);
+      if(nr<0.98){ float dr=smoothstep(0.05,0.55,sin(u*0.31)+0.7*sin(u*0.113+2.0)), y=v*mix(1.12,vL.w,nr)/1.12; if(y<1.0){ float x=(u-(0.42+0.34*sin(vQ.z))*y*y)*6.4, q=floor(x), hq=hs(q), l=0.38+0.62*hq, f=fract(x)-0.5-(fract(hq*17.0)-0.5)*0.6*y, w=0.10*(1.0-0.75*y/l), aw=fwidth(x)*0.75+0.01, k=(1.0-smoothstep(max(0.0,w-aw),w+aw,abs(f)))*min(1.0,(w*2.0+0.02)/aw)*(1.0-smoothstep(l-0.06,l,y)), tip=k*smoothstep(l-0.30,l-0.06,y), fo=dr*smoothstep(0.0,0.16,y)*(1.0-nr);
+        o=vec4((mix(vC*0.75,mix(vC,vec3(1.0,0.96,0.94),0.60),y)*k+vec3(1.0,0.95,0.9)*tip*(0.35+0.8*vL.x)*k)*fo*0.95,k*fo*0.7); } }
+      if(nr>0.0&&vL.w>0.05){ vec3 sat,mid,wh,lite,vs; ambHue(vC,sat,mid,wh,lite,vs); vec3 n=normalize(vN); float nv=abs(dot(n,V)), aw=fwidth(v)+0.002, e=0.97-v+0.022*sin(u*0.9+sin(u*0.31)), cov=smoothstep(0.0,aw*1.4+0.02,e), ew=0.05/max(vL.w,0.6), edge=cov*(1.0-smoothstep(ew,ew+aw*1.2+0.16,e))/(1.0+7.0*max(0.0,aw-0.05));
+        vec4 t=texture2D(uIn,vec2(u*0.0135+0.2,0.10+0.62*v)); float rib=clamp(t.r+0.7*t.g,0.0,1.0)*(1.0-smoothstep(60.0,220.0,D)), th=1.05-0.72*v, dens=1.0-exp(-th*0.62/max(nv,0.18));                         // the more of it one looks through, the more light
+        vec2 eg=uEd; float thru=max(0.0,dot(normalize(-V.xz+1e-4),eg)); vec3 lt=mix(sat,lite,(0.10+0.40*v)*(1.0-0.7*smoothstep(90.0,240.0,D)))*(0.60+0.60*vL.y+0.95*vL.x)+vec3(1.0,0.66,0.44)*thru*thru*uWm*0.22;
+        float mx=max(lt.r,max(lt.g,lt.b)); lt/=1.0+max(0.0,mx-0.92)*0.8; float fo=nr*(1.0-0.55*smoothstep(110.0,240.0,D))*(1.0-smoothstep(200.0,380.0,D))*smoothstep(0.05,0.9,vL.w); o.rgb+=(lt*dens*cov*(1.0-0.30*rib)+sat*rib*cov*0.10*(1.0-v)+mix(lite,wh,0.30)*edge*(0.30+0.40*vL.y+0.55*vL.x))*fo; o.a+=(dens*0.62*cov+edge*0.15)*fo; }
+      if(o.a<0.004) discard; gl_FragColor=o; }` }); }
+function ambMantle(M){ const mt=ambMantleMat(), G=[]; for(const B of M.mantle){ if(!B.i.length) continue; const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aQ',new T.Float32BufferAttribute(B.q,4)); g.setAttribute('aM',new T.Float32BufferAttribute(B.m,2)); g.setIndex(B.i); g.computeBoundingSphere(); g.boundingSphere.radius+=8; const m=new T.Mesh(g,mt); m.renderOrder=2; m.name='ariMantle'; G.push(m); } M.mantle=null; return G; }
+/* ---- THE LANTERNS at the gates: the kit's six shapes, each its own, grown of the same tissue: a stem with vessels in it, a head with a heart of light, wet; they sway a little and swell on the beat */
+function ambPostGeos(){ const V=(x,y)=>new T.Vector2(x,y), turn=pts=>{ const n=pts.length-1, P=[], at=(k,c)=>k<0?(c?pts[0][1]:-pts[1][0]):k>n?(c?pts[n][1]:-pts[n-1][0]):pts[k][c]; const F=[[0,0]], D=[0]; for(let i=1;i<=70;i++){ const t=i/70*n, k=Math.min(n-1,Math.floor(t)), f=t-k, q=c=>{ const a=at(k-1,c), b=at(k,c), d=at(k+1,c), e=at(k+2,c); return 0.5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f); }, z=[Math.max(0,q(0)),q(1)]; D.push(D[i-1]+Math.hypot(z[0]-F[i-1][0],z[1]-F[i-1][1])); F.push(z); }
+    for(let i=0,j=0;i<=12;i++){ const w=D[70]*i/12; while(j<69&&D[j+1]<w) j++; const f=(w-D[j])/((D[j+1]-D[j])||1); P.push(V(i===0||i===12?0:Math.max(0.03,F[j][0]+(F[j+1][0]-F[j][0])*f),F[j][1]+(F[j+1][1]-F[j][1])*f)); } return new T.LatheGeometry(P,12); };
+  const ring=(()=>{ const a=new T.TorusGeometry(2.6,0.85,9,22), b=new T.LatheGeometry([V(1.5,0),V(1.05,1.0),V(0.72,2.4),V(0.95,3.7),V(0.5,4.6)],12); a.translate(0,6.4,0); const p=[], n=[], u=[], ix=[]; let o=0; for(const g of [a,b]){ p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); u.push(...g.attributes.uv.array); for(const i of g.index.array) ix.push(i+o); o+=g.attributes.position.count; } const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(n,3)); g.setAttribute('uv',new T.Float32BufferAttribute(u,2)); g.setIndex(ix); return g; })();
+  return [ turn([[0,0],[1.3,0.3],[1.25,2.3],[0.9,4.4],[1.9,6.0],[2.15,7.4],[1.2,8.7],[0,9.0]]), turn([[0,0],[1.5,0.4],[0.95,2.4],[0.6,5.0],[0.75,7.0],[0.85,8.4],[0.4,9.6],[0,10]]), turn([[0,0],[1.1,0.3],[0.8,2.6],[0.75,4.9],[2.3,5.7],[3.0,6.5],[2.3,7.6],[0,8.2]]), turn([[0,0],[1.3,0.4],[1.85,1.9],[0.9,3.8],[1.7,5.2],[1.75,6.8],[0.8,8.1],[0,8.5]]), ring, turn([[0,0],[1.25,0.4],[1.05,2.0],[1.9,3.5],[1.1,5.0],[1.95,6.5],[1.0,8.0],[0,8.8]]) ]; }
+function ambPostMat(){ return ambMat({ uniforms:{uIn:{value:ambTex()[1]}}, vertexShader:`${AMB_GLSL}
+    varying vec3 vC, vN, vV, vA; varying vec4 vQ; varying vec2 vBF;
+    void main(){ vec3 b=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz, p=position; float rho=length(b.xz), k=clamp(p.y/8.8,0.0,1.0), ph=fract(b.x*0.137+b.z*0.071)*6.2832, bt=mzBeat(rho); p.xz*=1.0+0.11*bt*k; p.xz+=vec2(sin(uT*0.9+ph),cos(uT*0.7+ph*1.7))*0.38*k*k; vec4 w=modelMatrix*instanceMatrix*vec4(p,1.0);
+      vC=instanceColor; vN=mat3(modelMatrix)*mat3(instanceMatrix)*normal; vV=cameraPosition-w.xyz; vQ=vec4(uv.x,k,ph,ambPulse(b.xz,rho)); vA=ambAir(-normalize(vV)); vec4 mv=viewMatrix*w; vBF=vec2(bt,smoothstep(uFogR.x,uFogR.y,-mv.z)); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`${AMB_GLSL}
+    uniform sampler2D uIn; varying vec3 vC, vN, vV, vA; varying vec4 vQ; varying vec2 vBF;
+    void main(){ vec3 sat,mid,wh,lite,vs; ambHue(vC,sat,mid,wh,lite,vs); vec3 n=normalize(vN), V=normalize(vV); { float a=vQ.x*6.2832*7.0+sin(vQ.y*5.0+vQ.z)*0.9; n=normalize(n+normalize(cross(vec3(0.0,1.0,0.0),n)+1e-4)*cos(a)*0.34*sin(3.1416*min(1.0,vQ.y*1.02))); } float nv=max(0.0,dot(n,V)), k=vQ.y, head=smoothstep(0.38,0.86,k), D=length(vV); vec4 t=texture2D(uIn,vec2(vQ.x*0.11+vQ.z,0.10+0.50*k)+vec2(0.0,0.05*n.y)); float vein=clamp(t.r+0.6*t.g,0.0,1.0)*(1.0-smoothstep(70.0,170.0,D))*(1.0-0.30*head);
+      float L=0.06+0.24*smoothstep(0.0,0.5,k)+0.14*head+0.62*nv*nv*nv*head+0.20*vQ.w+0.16*(t.b-0.3)+0.12*dot(n.xz,uEd); vec3 c=mix(mix(mid,vs,0.5)*0.24,mid*0.80,smoothstep(0.0,0.40,L)); c=mix(c,sat*0.92,smoothstep(0.28,0.68,L)); c=mix(c,lite,smoothstep(0.78,1.15,L)); c=mix(c,vs*(0.24+0.6*L),vein*0.62);
+      c+=mix(sat,wh,0.55)*(pow(nv,7.0)*head*0.42+pow(1.0-nv,3.0)*0.24*smoothstep(0.1,0.6,k)); c+=mix(sat,wh,0.35)*vBF.x*(0.12+0.62*head); { float m=max(c.r,max(c.g,c.b)); c/=1.0+max(0.0,m-0.95)*0.7; }
+      float s=dot(n,normalize(V+vec3(0.0,1.15,0.0))), aw=fwidth(s)*0.7+0.001; c+=vec3(1.0,0.98,1.0)*0.80*smoothstep(0.985-aw,0.991+aw,s+0.010*(t.g-0.3))*(1.0-0.7*smoothstep(60.0,160.0,D)); c*=mix(0.35,1.0,smoothstep(0.0,0.10,k)); gl_FragColor=vec4(mix(c,vA,vBF.y),1.0); }` }); }
+// her heart: the same clock as the kit's, a fuller beat: she fills, and lets go slowly; the light in her goes with it, and the walls answer (mzBeat goes out from her; ambPulse comes back)
+function ambEggPulse(e,tsec){ const ph=tsec%1.6, bump=(t,a,r)=>{ const x=ph-t; return x<0?Math.exp(-x*x/(a*a)):Math.exp(-x*x/(r*r)); }, b=bump(0.10,0.05,0.13)+0.6*bump(0.40,0.05,0.19), s=1+0.050*b; e.scale.set(s,s*1.25-0.012*b,s); e.rotation.y=tsec*0.10; e.material.color.setRGB(0.74,0.60,0.52); e.material.emissive.setRGB(0.20+0.24*b,0.13+0.15*b,0.07+0.065*b); MZ_EGG_B.value=1.35*b; }
+// ---- the sky: hers, and low down on the side where she is, warmth
+function ambSkyMat(){ const m=mzSkyMat(); m.uniforms.uWm=MAZE.U.uWm; m.uniforms.uEd=MAZE.U.uEd; const a='gl_FragColor=vec4(c,1.0); }'; if(!m.fragmentShader.includes(a)) console.error('Ariadne: the sky has moved');
+  m.fragmentShader=m.fragmentShader.replace('uniform float uT;','uniform float uT; uniform float uWm; uniform vec2 uEd;').replace(a,()=>`if(y<0.5){ float t=0.5+0.5*dot(uEd,normalize(d.xz+1e-4)), lo=1.0-smoothstep(0.0,0.44,y), q=1.0-smoothstep(0.0,0.17,y); lo*=lo; t*=t; c=mix(c,vec3(0.86,0.46,0.44),t*(0.35+0.65*t)*uWm*0.85*lo); c+=vec3(1.0,0.60,0.34)*(t*t*uWm*0.30*q*q); }\n        `+a); return m; }
+// ---- the air: cells out of focus, a body and a faint heart, and no line round them
+function ambFloatMat(){ const m=mzFloatMat(), a=m.fragmentShader.indexOf('void main(){'), v='float L=length(rel)', q='varying float vA;'; if(!m.vertexShader.includes(v)) console.error('Ariadne: the cells have moved'); m.vertexShader=m.vertexShader.replace(q,q+' varying float vNr;').replace(v,'float L0=length(rel); vNr=smoothstep(45.0,150.0,L0); float L=length(rel)'); m.fragmentShader=m.fragmentShader.slice(0,a)+`varying float vNr; void main(){ float r=length(vQ); if(r>1.0) discard; float e=1.0-smoothstep(0.30,1.0,r), b=e*e*(3.0-2.0*e); vec2 nq=vQ-vec2(0.20,0.12); float nuc=exp(-dot(nq,nq)*7.0), lit=0.7+0.3*dot(vQ,vec2(-0.5,0.7)); gl_FragColor=vec4(vC*(b*0.17*lit+nuc*0.17*vA)*vNr,1.0); }`; return m; }
+function ambDomeMat(){ const m=mzDomeMat(), a=m.fragmentShader.indexOf('void main(){'), F=m.fragmentShader; m.uniforms.uWm=MAZE.U.uWm; m.uniforms.uMe=MAZE.U.uMe; m.uniforms.uEd=MAZE.U.uEd; if(!F.startsWith(MZ_GLSL_COMMON)) console.error('Ariadne: the domes have moved');
+  m.fragmentShader=AMB_GLSL+F.slice(MZ_GLSL_COMMON.length,a)+`void main(){ vec3 n=normalize(vN); float fac=abs(dot(n,vV)), soft=smoothstep(0.02,0.80,fac), up=smoothstep(-0.2,0.9,vY); gl_FragColor=vec4(ambAir(-vV)*1.04+vC*(0.10+0.16*up)*(0.4+0.6*fac), soft*0.75*(1.0-smoothstep(560.0,1400.0,vDepth))*smoothstep(-0.35,0.15,vY)); }`; m.transparent=true; m.depthWrite=false; return m; }
+/* ---- THE THREAD: two plies laid round each other, fibres along each, a few hairs come loose; light runs in it; and round it, its glow in the wet. (across: AMB_TW units to either side) */
+const AMB_TW=3.4;
+function ambTrailMat(hex){ return ambMat({ transparent:true, depthWrite:false, blending:T.AdditiveBlending, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4, uniforms:{uHead:{value:0}, uCol:{value:new T.Color(hex)}, uCell:{value:mzCellTex()}},
+  vertexShader:`${AMB_GLSL}
+    attribute float aI, aS; varying float vI, vS, vD; varying vec3 vW; void main(){ vI=aI; vS=aS; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`${AMB_GLSL}
+    uniform float uHead; uniform vec3 uCol; uniform sampler2D uCell; varying float vI, vS, vD; varying vec3 vW;
+    float ply(float x, float y, float r, float aw){ return 1.0-smoothstep(r-aw,r+aw,abs(x-y)); }
+    void main(){ float age=uHead-vI, fresh=exp(-age/220.0), s=vI*3.2, x=vS*${AMB_TW.toFixed(2)}, aw=fwidth(x)*0.9+0.002, ph=s*1.15, far=smoothstep(0.10,0.42,aw); x+=0.16*sin(s*0.21)+0.07*sin(s*0.53);
+      float r=0.27, y1=0.25*sin(ph), y2=-y1, z=cos(ph), a=ply(x,y1,r,aw), b=ply(x,y2,r,aw), k1=sqrt(max(0.0,1.0-pow((x-y1)/r,2.0))), k2=sqrt(max(0.0,1.0-pow((x-y2)/r,2.0)));
+      float f1=0.80+0.20*sin((x-y1)*38.0+s*4.0), f2=0.80+0.20*sin((x-y2)*38.0-s*4.0+2.0), p1=a*(0.22+0.78*k1)*f1, p2=b*(0.22+0.78*k2)*f2, body=z>0.0 ? max(p1,p2*(1.0-a)) : max(p2,p1*(1.0-b)); body=mix(body,0.62*(1.0-smoothstep(0.34,0.62,abs(x))),far);
+      float q=floor(s/7.0), t=fract(s/7.0), hs=fract(sin(q*91.7)*43758.5), hy=(hs<0.5?-1.0:1.0)*(0.35+(0.6+0.9*fract(hs*7.0))*sin(3.1416*t)*t), hair=(1.0-smoothstep(0.018,0.018+aw,abs(x-hy)))*step(0.25,fract(hs*13.0))*(1.0-t)*(1.0-far);
+      float run=0.80+0.20*sin(vI*0.35-uT*5.0)*(1.0-0.6*fresh), halo=exp(-x*x*0.62)*(0.75+0.6*texture2D(uCell,vW.xz*0.03+uT*0.004).b); float fo=(1.0-smoothstep(uFogR.x,uFogR.y,vD))*smoothstep(0.0,5.0,vI)*smoothstep(0.0,3.0,uHead-vI);
+      vec3 c=mix(uCol,vec3(1.0,0.96,0.90),0.22+0.16*fresh)*body*(0.60+0.24*fresh)*run*0.94+uCol*hair*0.42+uCol*halo*(0.10+0.10*fresh); gl_FragColor=vec4(c*fo*(1.0-smoothstep(0.80,1.0,abs(vS))),1.0); }` }); }
+// ---- signs: the same marks in the same colours, in light: a soft edge, a core that is brighter
+function ambSignMat(k){ return new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneMinusSrcAlphaFactor, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2, uniforms:{uK:{value:k}, uT:MAZE.U.uT, uCell:{value:mzCellTex()}},
+  vertexShader:`varying vec2 vQ, vP; varying vec3 vC; varying vec2 vS; void main(){ vQ=position.xz*2.0*vec2(1.0,1.75); vC=instanceColor; vS=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz)); vec4 w=modelMatrix*instanceMatrix*vec4(position.x,position.y,position.z*1.75,1.0); vP=w.xz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform float uK, uT; uniform sampler2D uCell; varying vec2 vQ, vP; varying vec3 vC; varying vec2 vS; void main(){ float rp=(texture2D(uCell,vP*0.045+vec2(uT*0.010,-uT*0.007)).b-0.5)*0.55, y=abs(vQ.y+rp*0.5), e=(1.0-abs(vQ.x))*vS.x*0.5, en=smoothstep(0.0,1.3,e), bar=1.0-smoothstep(0.80,1.22,y), hot=exp(-y*y*2.4), gl=exp(-y*y*1.35)*(1.0-smoothstep(1.3,1.75,abs(vQ.y)));
+    gl_FragColor=vec4((vC*(bar*(0.80+0.26*hot)+gl*0.24)+vec3(1.0,0.98,0.94)*hot*bar*0.16)*en*uK, bar*0.66*en); }` }); }      // (the same bar, as wide; its light spills a little, and trembles with the water)
+// ---- each frame: where you are and which way you go (the cilia, the mist); how near she is (the warmth)
+function ambTick(M){ const me=racers.find(r=>r.you), U=M.U, x=me?me.x:camera.position.x, z=me?me.z:camera.position.z, v=me?Math.min(1,Math.abs(me.spd||0)/90):0, h=me?me.head||0:0; U.uMe.value.set(x,z,Math.sin(h)*v,Math.cos(h)*v); { const a=camera.position.x, b=camera.position.z, l=Math.hypot(a,b)||1; U.uEd.value.set(-a/l,-b/l); } { const R=U.uRs.value; for(let i=0;i<6;i++){ const r=racers[i]; if(r){ const q=Math.min(1,Math.abs(r.spd||0)/90); R[i].set(r.x,r.z,Math.sin(r.head||0)*q,Math.cos(r.head||0)*q); } else R[i].set(0,1e5,0,0); } } const p=pnDeep(Math.hypot(camera.position.x,camera.position.z)); U.uWm.value=0.42+0.46*p; }
 /* ================= BUILD ================= */
 function mzBuildTrack(idx){
   // the maze: the one the race was handed (the multiplayer start, "Same maze"), else the one planned
@@ -80156,6 +80352,7 @@ function mzBuildTrack(idx){
   M.myGate=mzSlotGate(M, mzMySlot(), mzFieldSize());   // (your own gate: the countdown camera's road, the route the tests drive)
   MZ_LK=MZ_LOOKS[t.look]||MZ_LOOKS.ariadne;   // the course's own look (palette, haze, rig, shader colours)
   M.U={uT:{value:0}, uFog:{value:new T.Color(MZ_LK.haze)}, uFogR:{value:new T.Vector2(140,860)}};
+  const AMB=M.amb=ARI_NEW && MZ_LK===MZ_LOOKS.ariadne; if(AMB){ M.U.uWm={value:0.5}; M.U.uMe={value:new T.Vector4()}; M.U.uEd={value:new T.Vector2(0,1)}; M.U.uMH={value:AMB_MH}; M.U.uRs={value:[0,0,0,0,0,0].map(()=>new T.Vector4(0,1e5,0,0))}; }   // (Ariadne in her own tissue)
   STEPS=0;
   // ---- SAMP: the shortest route, ~10 units a sample (countdown camera, kart idx, test placement) ----
   SAMP.length=0;
@@ -80183,15 +80380,16 @@ function mzBuildTrack(idx){
     fill.color.setHex(g.fill[0]); fill.intensity=g.fill[1]; flesh.color.setHex(g.flesh[0]); flesh.intensity=g.flesh[1]; }
   if(PEN_ON && t.look==='penelope'){ mcpIsolate(()=>pnBuild(M), 71); return; }   // Penelope: the long clock (PENELOPE — THE LONG CLOCK, above), on numbers of its own
   // ---- the sky ----
-  const skyM=mzSkyMat(); skyDome=new T.Mesh(new T.SphereGeometry(1200,32,16), skyM); skyDome.frustumCulled=false; skyDome.renderOrder=-10; trackGroup.add(skyDome);
+  const skyM=AMB ? ambSkyMat() : mzSkyMat(); skyDome=new T.Mesh(new T.SphereGeometry(1200,32,16), skyM); skyDome.frustumCulled=false; skyDome.renderOrder=-10; trackGroup.add(skyDome);
   // ---- the floor ----
-  const floor=new T.Mesh(mzFloorGeo(M), mzFloorMat(mzGlowTex(M), mzWallTex(M))); trackGroup.add(floor);
+  const floor=new T.Mesh(mzFloorGeo(M), (AMB ? ambFloorMat : mzFloorMat)(mzGlowTex(M), mzWallTex(M))); trackGroup.add(floor);
   // ---- the walls (eight sectors), their crown halos ----
-  const wm=mzWallMat();
-  for(const s of mzWallGeos(M)) trackGroup.add(new T.Mesh(s.wall, wm));
+  const wm=AMB ? ambWallMat() : mzWallMat();
+  for(const s of AMB ? ambWallGeos(M) : mzWallGeos(M)) trackGroup.add(new T.Mesh(s.wall, wm));
+  if(AMB){ trackGroup.children.forEach(o=>{ if(o.material===wm){ o.renderOrder=-1; o.name='ariWalls'; } }); skyDome.renderOrder=10; skyDome.name='ariSky'; floor.name='ariFloor'; }   // (walls, then the floor round them, then the sky where nothing stands: nothing is painted twice)
   const col=new T.Color(), tc={r:0,g:0,b:0};
   // ---- cilia along the crowns: a slender stalk and a glowing tip ----
-  { const blade=(()=>{ const p=[], n=[]; const rs=[0.22,0.12,0.05], ys=[0,1.3,2.5], S=3;
+  if(AMB) trackGroup.add(...ambMantle(M)); else { const blade=(()=>{ const p=[], n=[]; const rs=[0.22,0.12,0.05], ys=[0,1.3,2.5], S=3;
       for(let k=0;k<2;k++) for(let s=0;s<S;s++){ const a0=s/S*MZ_TAU, a1=(s+1)/S*MZ_TAU;
         const q=(r,y,a)=>[Math.cos(a)*r+0.045*y*y, y, Math.sin(a)*r];   // (a gentle bend)
         const A=q(rs[k],ys[k],a0), B=q(rs[k],ys[k],a1), Cc=q(rs[k+1],ys[k+1],a1), D=q(rs[k+1],ys[k+1],a0);
@@ -80205,7 +80403,7 @@ function mzBuildTrack(idx){
       mzTint(mzRingU(q.ring),tc); c.setRGB(Math.min(1,tc.r*1.1),Math.min(1,tc.g*1.1),Math.min(1,tc.b*1.1)); });
     im.frustumCulled=false; trackGroup.add(im); }
   // ---- gate lanterns: a shape per gate, two per gate, standing on the wall noses ----
-  const pm=mzPropMat({glow:0.95, lantern:true}), posts=mzPostGeos(), byShape=posts.map(()=>[]);
+  const pm=AMB ? ambPostMat() : mzPropMat({glow:0.95, lantern:true}), posts=AMB ? ambPostGeos() : mzPostGeos(), byShape=posts.map(()=>[]);
   { const R=mzRnd(M.seed^0x6A7E);
     let last=-1;   // neighbouring gates never share a shape, so each one can be learnt
     M.gates.forEach((q,gi)=>{ let sh=q.kind==='egg'?0:q.kind==='rim'?2:Math.floor(R()*posts.length); if(sh===last) sh=(sh+1+Math.floor(R()*(posts.length-1)))%posts.length; last=sh; q.shape=sh;
@@ -80216,8 +80414,8 @@ function mzBuildTrack(idx){
         let onBulb=false; for(const b of M.noses) if(Math.hypot(b.x+b.ux*b.r-tx, b.z+b.uz*b.r-tz)<1.5){ x=b.x; z=b.z; h=b.r; onBulb=true; break; }
         if(!onBulb && mzNear(M,x,z)>-C.T/2*0.8) continue;   // (no wall end here — the wall turned away into a bend: no lantern standing in the lane)
         byShape[sh].push({x, z, y:Math.max(y,mzFloorY(q.r-2)), ring:q.ring, rot:a, s:Math.min(s0, 0.95*h/MZ_POST_R[sh])}); } }); }
-  byShape.forEach((list,sh)=>{ if(!list.length) return; trackGroup.add(mzInst(posts[sh], pm, list, (q,d,c)=>{ d.position.set(q.x,q.y-0.5,q.z); d.rotation.set(0,-q.rot,0); d.scale.setScalar(q.s);
-    mzTint(mzRingU(q.ring),tc); c.setRGB(tc.r,tc.g,tc.b); })); });
+  byShape.forEach((list,sh)=>{ if(!list.length) return; const im=mzInst(posts[sh], pm, list, (q,d,c)=>{ d.position.set(q.x,q.y-0.5,q.z); d.rotation.set(0,-q.rot,0); d.scale.setScalar(q.s);
+    mzTint(mzRingU(q.ring),tc); c.setRGB(tc.r,tc.g,tc.b); }); if(AMB) im.name='ariLanterns'; trackGroup.add(im); });
   // ---- turnaround islands: soft glowing domes, each in a luminous pool ----
   { const g=new T.SphereGeometry(1,16,10,0,MZ_TAU,0,Math.PI/2);
     const pg=new T.CircleGeometry(1,40); pg.rotateX(-Math.PI/2);
@@ -80230,10 +80428,10 @@ function mzBuildTrack(idx){
     const list=[]; M.turns.forEach(Tn=>{ const span=Tn.a1-Tn.a0, rm=(Tn.r0+Tn.r1)/2, n=Math.max(3,Math.round(span*rm/3.6)); Tn.i0=list.length;
       for(let i=0;i<=n;i++){ const a=Tn.a0+span*i/n; list.push({x:Tn.x+Math.cos(a)*rm, z:Tn.z+Math.sin(a)*rm, a, len:Tn.r1-Tn.r0, k:i%3}); }
       Tn.i1=list.length; Tn.vis=0; Tn.hitT=0; Tn.hitS=0; Tn.youT=0; Tn.youS=0; });
-    M.padMesh=mzInst(g, mk(false), list, (q,d,c)=>{ d.position.set(q.x, mzFloorAt(q.x,q.z)+0.16, q.z); d.rotation.set(0,-q.a,0); d.scale.set(q.len,1,1.5); const k=MZ_PAD_IDLE[q.k]; c.setRGB(k[0],k[1],k[2]); });
+    M.padMesh=mzInst(g, AMB ? ambSignMat(1.0) : mk(false), list, (q,d,c)=>{ d.position.set(q.x, mzFloorAt(q.x,q.z)+0.16, q.z); d.rotation.set(0,-q.a,0); d.scale.set(q.len,1,1.5); const k=MZ_PAD_IDLE[q.k]; c.setRGB(k[0],k[1],k[2]); });
     M.padMesh.frustumCulled=false; M.padMesh.renderOrder=1; M.padK=list.map(q=>q.k); trackGroup.add(M.padMesh);
     const bars=[]; for(const mk_ of M.marks) for(let i=0;i<mk_.n;i++) bars.push({x:mk_.x-mk_.dx*i*3.6, z:mk_.z-mk_.dz*i*3.6, a:Math.atan2(mk_.dx,-mk_.dz)});
-    if(bars.length){ const bm=mzInst(g, mk(true), bars, (q,d,c)=>{ d.position.set(q.x, mzFloorAt(q.x,q.z)+0.15, q.z); d.rotation.set(0,-q.a,0); d.scale.set(22,1,2.2); c.setRGB(0.70,0.88,1.0); });
+    if(bars.length){ const bm=mzInst(g, AMB ? ambSignMat(1.0) : mk(true), bars, (q,d,c)=>{ d.position.set(q.x, mzFloorAt(q.x,q.z)+0.15, q.z); d.rotation.set(0,-q.a,0); d.scale.set(22,1,2.2); c.setRGB(0.70,0.88,1.0); });
       bm.frustumCulled=false; bm.renderOrder=1; trackGroup.add(bm); } }
   mzTurnGrid(M);
   // ---- boost pads in the loops: chevrons pointing back out ----
@@ -80246,11 +80444,11 @@ function mzBuildTrack(idx){
   // ---- the egg: a pearl lantern standing in its gold pool, a clear shell, a corona of light-beads ----
   const eggY=C.HC+C.EGG_R*1.18;
   const egg=new T.Mesh(new T.SphereGeometry(C.EGG_R,48,32), mzEggMat()); egg.material.fog=false;   // a lantern: the haze does not dim it
-  egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); trackGroup.add(egg);
+  egg.scale.set(1,1.25,1); egg.position.set(0,eggY,0); trackGroup.add(egg); if(AMB) egg.name='ariEgg';
   { const shell=new T.Mesh(new T.SphereGeometry(C.EGG_R*1.12,40,28), mzGlowMat(2)); shell.renderOrder=3; egg.add(shell); }   // (rides the egg's own pulse and swell)
   const halo=glowSprite(0xffe2b0,120); halo.material.fog=false; halo.position.copy(egg.position); trackGroup.add(halo);
   const halo2=glowSprite(0xff9a70,320); halo2.material.fog=false; halo2.material.opacity=0.24; halo2.position.set(0,eggY+10,0); trackGroup.add(halo2);
-  egg.userData.edenPulse=mzEggPulse; TRACK_PULSE.egg=egg; M.halos=[halo,halo2];   // the halos breathe in mzTick, and fade as you reach them
+  egg.userData.edenPulse=AMB ? ambEggPulse : mzEggPulse; TRACK_PULSE.egg=egg; M.halos=[halo,halo2];   // the halos breathe in mzTick, and fade as you reach them
   const corona=new T.Group(); corona.position.set(0,eggY,0); trackGroup.add(corona); M.corona=corona;
   { const R=mzRnd(M.seed^0xC0C0), list=[];
     for(let i=0;i<40;i++){ const a=i/40*MZ_TAU+R()*0.12, band=R(), y=-6+band*24, rr=C.EGG_R*(1.30+R()*0.30)*Math.sqrt(Math.max(0.35,1-Math.pow((y-4)/30,2)));
@@ -80272,11 +80470,12 @@ function mzBuildTrack(idx){
     for(let i=0;i<48;i++){ const layer=i<16?0:i<32?1:2, a=R()*MZ_TAU, r=M.ext+40+layer*170+R()*150, s=(26+R()*40)*(1+layer*0.5);
       if(layer===0 && (M.sym>1?M.antes.map(A=>A.th):[C.ANG_IN]).some(th=>Math.abs(Math.atan2(Math.sin(a-th),Math.cos(a-th)))<0.22)) continue;   // keep the antechambers' view open
       list.push({x:Math.cos(a)*r, z:Math.sin(a)*r, s, sy:0.55+R()*0.5, u:0.55+R()*0.45}); }
-    trackGroup.add(mzInst(new T.IcosahedronGeometry(1,2), mzDomeMat(), list, (q,d,c)=>{ d.position.set(q.x,-q.s*0.22,q.z); d.scale.set(q.s,q.s*q.sy,q.s); mzTint(q.u,tc); c.setRGB(tc.r,tc.g,tc.b); })); }
+    trackGroup.add(mzInst(new T.IcosahedronGeometry(1,2), AMB ? ambDomeMat() : mzDomeMat(), list, (q,d,c)=>{ d.position.set(q.x,-q.s*0.22,q.z); d.scale.set(q.s,q.s*q.sy,q.s); mzTint(q.u,tc); c.setRGB(tc.r,tc.g,tc.b); })); }
   // ---- and high in the haze: floating cells, drifting ----
   { const R=mzRnd(M.seed^0xF10A), list=[];
     for(let i=0;i<28;i++){ const a=R()*MZ_TAU, r=M.ext+54+R()*480, lo=R()<0.7; list.push({x:Math.cos(a)*r, z:Math.sin(a)*r, y:lo?50+R()*150:200+R()*300, s:lo?30+R()*90:16+R()*40, u:R()<0.25?R()*0.3:0.5+R()*0.5}); }
-    const im=mzInst(new T.PlaneGeometry(1,1), mzFloatMat(), list, (q,d,c)=>{ d.position.set(q.x,q.y,q.z); d.scale.setScalar(q.s); mzTint(q.u,tc); c.setRGB(tc.r,tc.g,tc.b); });
+    if(AMB) for(let i=0;i<22;i++){ const near=i<5, a=R()*MZ_TAU, r=near?C.R0+R()*C.K*C.P:M.ext+260+R()*620; list.push({x:Math.cos(a)*r, z:Math.sin(a)*r, y:near?48+R()*50:40+R()*170, s:near?11+R()*12:14+R()*34, u:near?mzRingU((r-C.R0)/C.P+0.5):R()<0.25?R()*0.3:0.5+R()*0.5}); }   // (a few near, in the hue of the ring they drift over; more, small, far off)
+    const im=mzInst(new T.PlaneGeometry(1,1), AMB ? ambFloatMat() : mzFloatMat(), list, (q,d,c)=>{ d.position.set(q.x,q.y,q.z); d.scale.setScalar(q.s); mzTint(q.u,tc); c.setRGB(tc.r,tc.g,tc.b); });
     im.frustumCulled=false; im.renderOrder=-5; trackGroup.add(im); }
   // ---- a few friendly microbes drifting above the walls ----
   { const R=mzRnd(M.seed^0x31C2), crit=[]; for(let i=0;i<6;i++) crit.push({r:C.R0+(1.5+R()*(C.K-2))*C.P, a:R()*MZ_TAU, w:(R()<0.5?-1:1)*(0.03+R()*0.04), h:13+R()*10, s:2.0+R()*1.2, u:R(), ph:R()*6});
@@ -80322,6 +80521,7 @@ function mzItemBoxes(){
 function mzTick(M, tsec, dt){
   M.U.uT.value=tsec;
   if(M.pn){ pnTick(M, tsec, dt); return; }                 // (Penelope's clock keeps its own time)
+  if(M.amb) ambTick(M);
   if(M.corona) M.corona.rotation.y=tsec*0.05;              // the corona turns slowly round the egg
   if(typeof EDEN_T!=='undefined') EDEN_T.value=tsec;      // the egg's pearl shimmer runs on the same clock
   M.skyM.uniforms.uEgg.value.set(-camera.position.x, M.eggY-camera.position.y+40, -camera.position.z);
@@ -80372,7 +80572,7 @@ function mzTrails(M){
       for(let i=0;i<cap;i++){ ai[i*4]=ai[i*4+1]=i; ai[i*4+2]=ai[i*4+3]=i+1; as[i*4]=as[i*4+2]=-1; as[i*4+1]=as[i*4+3]=1; const a=(i*4)%65536; ix.set([a,a+1,a+2, a+1,a+3,a+2], i*6); }
       const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('aI',new T.BufferAttribute(ai,1)); g.setAttribute('aS',new T.BufferAttribute(as,1));
       g.setIndex(new T.BufferAttribute(ix,1)); g.setDrawRange(0,0);
-      const m=new T.Mesh(g, mzTrailMat(new T.Color(`hsl(${r.hue}, 90%, 66%)`).getHex())); m.frustumCulled=false; m.renderOrder=1; trackGroup.add(m);
+      const m=new T.Mesh(g, (M.amb ? ambTrailMat : mzTrailMat)(new T.Color(`hsl(${r.hue}, 90%, 66%)`).getHex())); if(M.amb) m.name='ariThread'; m.frustumCulled=false; m.renderOrder=1; trackGroup.add(m);
       tr={mesh:m, n:0, lx:r.x, lz:r.z, ly:0, pnx:0, pnz:0, started:false}; M.trails.set(r,tr); }
     const y=mzFloorAt(r.x,r.z)+0.22;
     if(!tr.started){ tr.started=true; tr.lx=r.x; tr.lz=r.z; tr.ly=y; continue; }
@@ -80380,7 +80580,7 @@ function mzTrails(M){
     const dx=r.x-tr.lx, dz=r.z-tr.lz, d=Math.hypot(dx,dz);
     if(d<3.2) continue;
     if(d>40){ tr.lx=r.x; tr.lz=r.z; tr.ly=y; tr.pnx=0; continue; }   // a rescue: start a fresh strand, no streak over the walls
-    const w=1.7, nx=-dz/d, nz=dx/d, ox=tr.pnx||nx, oz=tr.pnx?tr.pnz:nz, i=tr.n;
+    const w=M.amb?AMB_TW:1.7, nx=-dz/d, nz=dx/d, ox=tr.pnx||nx, oz=tr.pnx?tr.pnz:nz, i=tr.n;
     const pa=tr.mesh.geometry.attributes.position;
     pa.array.set([tr.lx+ox*w, tr.ly, tr.lz+oz*w, tr.lx-ox*w, tr.ly, tr.lz-oz*w, r.x+nx*w, y, r.z+nz*w, r.x-nx*w, y, r.z-nz*w], i*12);
     pa.updateRange.offset=i*12; pa.updateRange.count=12; pa.needsUpdate=true;
