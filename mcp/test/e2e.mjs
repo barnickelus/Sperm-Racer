@@ -2584,12 +2584,14 @@ await check('Kwon Jun-seo, the stylist: the same racer in better materials, his 
   const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root, probe = (m, n) => m.probes.find(q => q.probe === n);
   const own = ['neo-tuft', 'kwn-jacket', 'kwn-phones', 'kwn-hoop', 'kwn-hoop-ring', 'kwn-heart', 'kwn-arm-r', 'kwn-arm-l'];
   await grid(); for (const k of own) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  for (const k of ['kwb-hair-ink', 'kwb-phones-ink', 'kwb-hoop-ink']) assert.ok((await node(k)).name === k && (await node(k)).visible !== false, 'the Neo line round it: ' + k);
   // the same two seconds on both cuts, for the end of the check: nothing he is made of may touch the race
   const mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]), at = mark(json(await call('race_drive', { seconds: 2 })));
   // (how much of the hair is over his eyes, ten for all of it: nothing while he races; down with a knock; back up with the flick)
   const fringe = async () => (await node('kwb-hair-state')).position[0];
   assert.ok(Math.abs(await fringe()) < 0.5, 'racing, his hair is up: ' + await fringe());
-  json(await call('race_fx', { hit: 1 })); let low = 0; for (let i = 0; i < 6; i++) { json(await call('race_drive', { seconds: 0.25 })); low = Math.max(low, await fringe()); } assert.ok(low > 7, 'knocked, it falls over his eyes: ' + low);
+  json(await call('race_fx', { hit: 1 })); json(await call('race_drive', { seconds: 0.1 })); { const p = (await node('kwb-hair-state')).position; assert.ok(p[0] > p[1] + 0.8, 'the ends come after the roots: ' + p); }
+  let low = 0; for (let i = 0; i < 6; i++) { json(await call('race_drive', { seconds: 0.25 })); low = Math.max(low, await fringe()); } assert.ok(low > 7, 'knocked, it falls over his eyes: ' + low);
   let up = 9; for (let i = 0; i < 24 && Math.abs(up) > 0.6; i++) { json(await call('race_drive', { seconds: 0.5 })); up = await fringe(); } assert.ok(Math.abs(up) < 0.6, 'and the flick puts it back: ' + up);
   { const m = json(await call('race_motion', { seconds: 3 })); assert.ok(probe(m, 'neck').snaps <= 3, 'his neck eases: ' + probe(m, 'neck').snaps); }
   assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
