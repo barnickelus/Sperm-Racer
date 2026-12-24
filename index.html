@@ -132961,18 +132961,23 @@ function renderSolidBlack(skip){
   try{ renderer.render(scene,camera); }
   finally{ for(const [o,m] of swapped) o.material=m; for(const m of mats.values()) m.dispose(); }
 }
+/* A ONE-WAY COURSE (Eve, Nova) is one run, r.total 0 to its line at 0.985, and has no laps to go: reckoned as a loop, whoever was still out
+   was given two more laps, some twenty-four seconds, on the board. What is left of the run is taken half at the winner's pace and half at the
+   racer's own (held to a fifth slower than the winner's: somebody stuck early drives the rest at a racer's pace). Driven on to the line, that
+   is within a second of when they really cross; and whoever is further along still has the earlier time. (A maze has its own way: the shortest way left.) */
+function oneRun(){ return !MAZE && TRACKS[selTrack].loop===false; }
+function runLeft(r){   // the seconds racer r still has to go on a one-way course
+  const won=Math.min(...racers.map(q=>q.finished && !q.spectator && isFinite(q.finishT) ? q.finishT : Infinity), raceTime)/0.985, at=r.total||0;
+  return Math.max(0,0.985-at)*(won+Math.min(won*1.2, raceTime/Math.max(0.01,at)))/2;
+}
 // the stragglers' times, projected. end: now, and they stop where they are; else only kept for them (r._finW), whatever they do next
+// (r._reck: this time was reckoned and not driven, so it is never a best or a ghost: see endRace and ghostFinish)
 function finProject(meF, end){
-  const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12, kept=meF._wrapW===null;
-  /* A ONE-WAY COURSE (Eve, Nova) is one run, r.total 0 to its line at 0.985, and has no laps to go: reckoned as a loop, whoever was still out
-     was given two more laps, some twenty-four seconds, on the board. What is left of the run is taken half at the winner's pace and half at the
-     racer's own (held to a fifth slower than the winner's: somebody stuck early drives the rest at a racer's pace). Driven on to the line, that
-     is within a second of when they really cross; and whoever is further along still has the earlier time. (A maze has its own way: the shortest way left.) */
-  const run=!MAZE && TRACKS[selTrack].loop===false, won=run ? Math.min(...racers.map(r=>r.finished && !r.spectator && isFinite(r.finishT) ? r.finishT : Infinity), raceTime)/0.985 : 0;
-  const left=r=>MAZE ? (r._mzR||0)/95 : run ? Math.max(0,0.985-r.total)*(won+Math.min(won*1.2, raceTime/Math.max(0.01,r.total)))/2 : (lapsOf()-r.total)*paceLap;
+  const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12, kept=meF._wrapW===null, run=oneRun();
+  const left=r=>MAZE ? (r._mzR||0)/95 : run ? runLeft(r) : (lapsOf()-r.total)*paceLap;
   for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+left(r);
     if(!end){ r._finW=t; continue; }
-    r.finished=true; r.finishT=t;
+    r.finished=true; r.finishT=t; r._reck=true;
     r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }   // no freezing mid-jump
 }
 function raceStep(dt){
@@ -133332,7 +133337,7 @@ function ghostArm(){ GH.rec=(MAZE||!racers.some(r=>r.you&&!r.spectator)) ? null 
 // the race is over: pack this run, keep it as this race's ghost (a reply link may carry it), and as your best on the course if it is
 function ghostFinish(me){
   const rec=GH.rec; GH.rec=null;
-  if(!rec || !me || me.spectator || !me.finished || !isFinite(me.finishT) || rec.s.length<2 || rec.track!==selTrack) return;
+  if(!rec || !me || me.spectator || !me.finished || me._reck || !isFinite(me.finishT) || rec.s.length<2 || rec.track!==selTrack) return;
   const t=TRACKS[selTrack], g={v:1, n:(NET.name||(document.getElementById('mpname')||{}).value||'').trim()||'You', ty:me.id, c:t.name, cr:courseRev(t), t:+me.finishT.toFixed(2), hz:GH_HZ, at:Date.now()};
   GH.last={meta:g, samples:rec.s, d:null, bytes:0};
   ghostEncode(rec.s).then(d=>{ if(GH.last && GH.last.meta===g){ GH.last.d=d; GH.last.bytes=d.length;
@@ -134895,7 +134900,7 @@ function endRace(){
     if(chalIsRoom() && NET.on && NET.auth && NET.host) serRaceDone(ranked);   // a challenge series: the host counts the race (serResultsPaint below shows it)
     // best-time tracking (per track, persists across sessions) — every race counts for something
     const bt=$('besttime');
-    if(me.finished && isFinite(me.finishT)){
+    if(me.finished && !me._reck && isFinite(me.finishT)){
       const key='sr_best_'+courseRec(TRACKS[selTrack]);
       const prev=parseFloat(localStorage.getItem(key));
       if(!prev || me.finishT<prev){
@@ -135155,10 +135160,10 @@ function cupAskLeave(){
   $('cupleave').classList.remove('hidden'); $('cqkeep').focus();
 }
 function cupKeepRacing(){ $('cupleave').classList.add('hidden'); cupPause=false; last=performance.now(); }
-// a cup race that never finishes (a kart stuck for good) is called: the unfinished by their distance, order kept
+// a cup race that never finishes (a kart stuck for good) is called: the unfinished by their distance, order kept (a one-way course has no laps to count: runLeft)
 function cupForceEnd(){
-  const best=Math.max(0.2,...racers.map(r=>r.total||0)), pace=raceTime/best;
-  for(const r of racers) if(!r.finished){ r.finished=true; r.finishT=raceTime+(MAZE?(r._mzR||0)/95:Math.max(0,lapsOf()-(r.total||0))*pace);
+  const best=Math.max(0.2,...racers.map(r=>r.total||0)), pace=raceTime/best, run=oneRun();
+  for(const r of racers) if(!r.finished){ r.finishT=raceTime+(MAZE?(r._mzR||0)/95:run?runLeft(r):Math.max(0,lapsOf()-(r.total||0))*pace); r.finished=r._reck=true;
     r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }
   endRace();
 }
