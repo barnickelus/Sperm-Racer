@@ -4011,6 +4011,35 @@ await check('late times: whoever is still out on a one-way course (Eve, Nova as 
   } finally { await b.close(); }
 });
 
+// a cup race is called after ten minutes, whoever is still out: what they are given, and what is never kept of it
+await check('the called cup race: standing still for ten minutes on Eve you get the time a race\'s end would have given you, no laps she does not have; on Clara, a lap course, what it always was; neither is ever your best or your ghost, the cup counts on as ever, and a cup race you do drive home still leaves its ghost', async () => {
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port;
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-features=LocalNetworkAccessChecks'] });
+  try {
+    const pp = await b.newPage({ viewport: { width: 300, height: 560 } });   // (a page of our own that answers in the game's own scope, as Penelope's check has)
+    await pp.route(u => /\/index\.html/.test(u.pathname), async rt => { const t = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), anc = "if(new URLSearchParams(location.search).has('mcp')) import("; assert.ok(t.includes(anc)); await rt.fulfill({ status: 200, contentType: 'text/html', body: t.replace(anc, 'window.__ev=s=>eval(s);\n' + anc) }); });
+    await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&ceTest=1`, { waitUntil: 'load', timeout: 180000 });
+    let P = null; for (let k = 0; k < 120 && !P; k++){ P = json(await call('scene_pages')).pages.find(v => v.url.includes('ceTest')); if (!P) await new Promise(s => setTimeout(s, 1000)); } assert.ok(P, 'the page connects'); const page = P.page, ev = s => pp.evaluate(q => window.__ev(q), s), sleep = ms => new Promise(q => setTimeout(q, ms));
+    const kept = async () => { await sleep(1500); return ev(`JSON.stringify(Object.keys(localStorage).filter(k=>/^sr_(best|ghost)_/.test(k)).sort())`).then(JSON.parse); };   // (a ghost is packed a moment after the race)
+    const go = async () => { await ev(`SIM.manual=true; SIM.cam=null; SIM.t=performance.now()/1000; cupGo(); 0`); for (let k = 0; k < 180 && await ev('state') !== 'race'; k++) await sleep(1000); assert.equal(await ev('state'), 'race', 'the cup race starts'); };
+    // drive a little way, stand still till the others are home, and let the ten minutes be nearly up; what a race's end would give is asked of finProject just before
+    const called = async () => { json(await call('race_drive', { seconds: 12, page })); for (let k = 0; k < 40 && !(await ev(`racers.every(r=>r.you||r.finished)`)); k++) json(await call('race_drive', { seconds: 10, autopilot: false, page }));
+      assert.ok(await ev(`racers.every(r=>r.finished===!r.you)`), 'five home, you still out'); await ev(`raceTime=CUP_CAP-0.5; 0`); json(await call('race_drive', { seconds: 0.4, autopilot: false, page }));
+      const w = JSON.parse(await ev(`(()=>{ const m=racers.find(r=>r.you), k=racers.map(r=>r._finW); finProject(m,false); const end=m._finW; racers.forEach((r,i)=>r._finW=k[i]); return JSON.stringify({ state, end, samples:GH.rec.s.length, won:Math.min(...racers.filter(r=>r.finished).map(r=>r.finishT)), best:Math.max(...racers.map(r=>r.total)) }); })()`)); assert.equal(w.state, 'race'); assert.ok(w.samples > 2, 'the run was being recorded');
+      await call('race_drive', { seconds: 0.5, autopilot: false, page }); const d = JSON.parse(await ev(`(()=>{ const m=racers.find(r=>r.you); return JSON.stringify({ state, t:m.finishT, total:m.total, now:raceTime, laps:lapsOf(), place:gpRun.last[0], idx:gpRun.idx, pts:gpRun.pts.slice().sort((a,b)=>b-a), eggs:gpRun.eggs.reduce((a,b)=>a+b,0), mine:[gpRun.pts[0],gpRun.eggs[0]], table:document.querySelectorAll('#board .cr').length, next:document.getElementById('nextgpbtn').textContent }); })()`));
+      return { ...w, ...d, state: d.state }; };
+    await ev(`localStorage.setItem('sr_seen_home','1'); chosenType=SPERM_TYPES.find(t=>t.id==='king'); cupStart({ id:'c1', name:'Test Cup', courses:['Eve','Clara','Nova'] }); 0`);
+    await go(); let r = await called(); const say = () => JSON.stringify(r);
+    assert.equal(r.state, 'done', 'the race is called at ten minutes: ' + say()); assert.ok(Math.abs(r.t - r.end) < 0.5, 'Eve: the time a race\'s end would have given: ' + say()); const run = (r.t - r.now) / (0.985 - r.total); assert.ok(run > r.won && run < r.won * 1.2, 'Eve: what is left of one run, at a racer\'s pace: ' + say());
+    assert.deepEqual([r.place, r.idx, r.pts, r.eggs, r.mine, r.table, r.next], [6, 1, [6, 4, 2, 1, 0, 0], 1, [0, 0], 7, 'Next: Clara →'], 'the cup counts it as ever: ' + say()); assert.deepEqual(await kept(), [], 'Eve: no best and no ghost of a time nobody drove');
+    await ev(`document.getElementById('nextgpbtn').click(); 0`); await go(); r = await called();
+    assert.equal(r.state, 'done'); assert.ok(Math.abs((r.t - r.now) - (r.laps - r.total) * r.now / r.best) < 0.5, 'Clara: the laps left at the best racer\'s pace, as it always was: ' + say());
+    assert.deepEqual([r.place, r.idx, r.mine], [6, 2, [0, 0]], 'Clara: ' + say()); assert.deepEqual(await kept(), [], 'Clara: no best and no ghost of a time nobody drove');
+    await ev(`document.getElementById('nextgpbtn').click(); 0`); await go(); for (let k = 0; k < 30 && await ev('state') === 'race'; k++) await call('race_drive', { seconds: 10, page });
+    assert.equal(await ev('state'), 'done', 'Nova, driven home'); const k = await kept(); assert.ok(k.length === 1 && /^sr_ghost_Nova/.test(k[0]), 'a run that was driven leaves its ghost, as ever: ' + JSON.stringify(k)); assert.ok(await ev(`!document.getElementById('cuptrophy').classList.contains('hidden')`), 'and the cup comes to its trophy');
+  } finally { await b.close(); }
+});
+
 await check('no page errors through all of it', async () => {
   const l = json(await call('page_logs', { level: 'error' }));
   assert.deepEqual(l.entries, []);
