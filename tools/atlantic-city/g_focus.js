@@ -50,7 +50,7 @@ const acFocus=(()=>{
       const attr=read(key),v=attr.itemSize===3?new T.Vector3():new T.Vector4();
       u[key]={value:v.fromBufferAttribute(attr,q.gi)};
     }
-    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
+    Object.assign(u,{uT:BW_U.uT,uBird:PPL.u.uBird,uBod:PPL.u.uBod,uTr:PPL.u.uTr,uSpeaker:PPL.u.uSpeaker,uTalk:PPL.u.uTalk,uFaceId:PPL.u.uFaceId,uFaceMix:PPL.u.uFaceMix,uWind:PPL.u.uWind});
     // Slot 19 uses the same head pivot as the ears, and is never suppressed.
     // Time is also used inside pplWhere, so declare it before the shared functions.
     const decl=PPL_VDECL.replace('attribute vec3 aPS;','const vec3 aPS=vec3(5.,0.,19.);')
