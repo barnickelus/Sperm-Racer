@@ -21,6 +21,11 @@ Done
 - **Flat colour and one shade** in place of the painterly modelling: the shade falls by the broad form, the relief leans on it softly.
 - **Neck to shoulder** of who leans back: down from the neck, a dip, then the round cap, as in his drawing. It ran level before.
 
+- **Feet hold through a start and a stop.** The foot test failed on this version in 2027 (15.9 of the 15 allowed), and it was right. Three causes. The page works out when a walker's feet come together, so that they stop
+  there; that sum did not know the new bodies' leg length, weight or limp, and they stopped in mid-stride (`gaitOf` now has all the picture has: **whatever changes a step in `PPL_VTX` has to be changed there too**). Setting off
+  and stopping, both feet were eased into place at once, and the standing one was dragged two units back: now it stays where it is and only the other one moves. And who walked past a little tram was shifted out of its lane
+  sideways: they turn their steps that way now. Slipping is 0 to 9 in a hundred over five years (it was 2 to 16); the test's limit went down from 15 to 12.
+
 Tried and dropped
 - A hard-edged shade that followed the relief broke into blotches. A line wherever the map lay deep came out as dark holes. What is drawn has to be a decision, not a threshold.
 
@@ -64,7 +69,7 @@ Cost: `e3_muscle.js` is 488 KB (was 77), the page 15.1 MB; near people only read
 Open
 - His shoulders are a little rounder on top than ours, and his hair finer. Arms straight out: the pit still shows a small gap close to. The heavy woman's leg table takes a huge number when it is cut in full (a ray finds
   nothing); the old one is kept.
-- People who are knocked and step back quickly slide about 22 in a hundred of their way in every year; the foot test's whole scene stands right at its limit of 15 because of it. Older than this round. The test now
+- (Put right in the sixteenth round:) people who are knocked and step back quickly slide about 22 in a hundred of their way in every year; the foot test's whole scene stands right at its limit of 15 because of it. Older than this round. The test now
   watches longer where few people walk (in 2027 the same version came out at 0 and at 32); its limits are as they were. It also caught a fault of this round: for an hour the calf's shape went into the shoes too, and their
   soles into the boards.
 - Two more of its kind, found by looking at the sheet of twelve after every check had passed: a leaning child had flaps of skin beside the neck (the arm lowered its shoulder and the trunk was not told), and the red of a
