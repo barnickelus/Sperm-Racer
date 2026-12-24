@@ -50453,7 +50453,8 @@ function nvDeck(B,i0,i1){ const I=nvSteps(i0,i1), c0=[0,0,0], c1=[0,0,0], M=SAMP
 // how much of a crest each sample is (1: over the top of one). There the eye belongs to the drop: no lattice beside the road, no dust, no rocks
 function nvCrests(){ const N=SAMP.length, a=new Float32Array(N), y=i=>SAMP[Math.max(0,Math.min(N-1,i))].p.y; for(let i=0;i<N;i++){ let c=0; for(let k=-4;k<=4;k++) c+=(y(i+k+9)-2*y(i+k)+y(i+k-9))/(81.5*81.5*9); a[i]=Math.max(0,Math.min(1,(-c-0.00028)*1700)); } for(let q=0;q<2;q++){ const b=a.slice(); for(let i=0;i<N;i++){ let s=0; for(let k=-7;k<=7;k++) s+=b[Math.max(0,Math.min(N-1,i+k))]; a[i]=s/15; } } return a; }
 /* the grid: the road's lines go on past its edge into the dark, on nothing, and fade: what the speed is read against */
-function nvGrid(){ const P=[], C=[], U=[], J=[], M=SAMP.length-1, I=nvSteps(0,M), c=[0,0,0], W=86, cr=NOVA_DEEP ? nvCrests() : null;
+function nvGrid(){ const P=[], C=[], U=[], J=[], M=SAMP.length-1, I=nvSteps(0,M), c=[0,0,0], W=NOVA_DEEP ? 62 : 86, cr=NOVA_DEEP ? nvCrests() : null;   // (narrower on her new road, where it is looked down on: what lay beyond had faded out already)
+ 
   for(const sd of [1,-1]){ const b=P.length/3; I.forEach((i,q)=>{ const s=SAMP[i], u=i/M; nvNeon(u,c); if(cr){ const q=1-0.92*Math.min(1,cr[i]*1.5); c[0]*=q; c[1]*=q; c[2]*=q; } for(const l of [23,W]){ P.push(s.p.x+s.bn.x*l*sd, s.p.y+Math.sin(s.bank||0)*l*sd+0.14, s.p.z+s.bn.z*l*sd); C.push(c[0],c[1],c[2]); U.push(l,u); } if(q){ const a=b+q*2-2; J.push(a,a+1,a+2, a+1,a+3,a+2); } }); }
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('color',new T.Float32BufferAttribute(C,3)); g.setAttribute('uv',new T.Float32BufferAttribute(U,2)); g.setIndex(J);
   const m=new T.Mesh(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, side:T.DoubleSide, blending:T.AdditiveBlending, extensions:{derivatives:true}, uniforms:NV_U,
@@ -50670,12 +50671,12 @@ function nvRocks(){ const R=harbRnd(0x3be7), N=SAMP.length, road=[]; for(let i=0
 /* — THE DUST: what the speed is read against where there is nothing else: motes that hang still while you go through them, at three
      depths: a few big soft ones close by, fine ones in the middle distance, a haze of points far out. One draw; each depth is a box of
      them that travels with the lens and wraps. Thin over the crests (uDu). — */
-function nvDust(){ const R=harbRnd(0x6d1a), n=isTouch ? [70,190,230] : [90,260,320], P=[], A=[]; n.forEach((m,q)=>{ for(let i=0;i<m;i++){ P.push(R(),R(),R()); A.push(q,R(),R()); } });
+function nvDust(){ const R=harbRnd(0x6d1a), n=isTouch ? [34,150,190] : [48,220,280], P=[], A=[]; n.forEach((m,q)=>{ for(let i=0;i<m;i++){ P.push(R(),R(),R()); A.push(q,R(),R()); } });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aD',new T.Float32BufferAttribute(A,3));
   const m=new T.Points(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:Object.assign({uH:{value:800}}, NV_U, NV_U2),
     vertexShader:`attribute vec3 aD; uniform vec3 uC1, uC2, uC3, uSun; uniform float uH, uDu; varying vec4 vC; void main(){ float q=aD.x, B=q<0.5 ? 170.0 : q<1.5 ? 560.0 : 1700.0; vec3 p=mod(position*B-cameraPosition,B)-0.5*B, w=cameraPosition+p; float d=length(p), e=max(max(abs(p.x),abs(p.y)),abs(p.z))/B;
       float s=(q<0.5 ? 0.34 : q<1.5 ? 0.62 : 1.5)*(0.6+0.9*aD.y), px=s*uH/max(d,1.0), a=smoothstep(0.5,0.36,e)*smoothstep(q<0.5 ? 9.0 : 22.0,q<0.5 ? 34.0 : 70.0,d)*(q<0.5 ? 0.38 : q<1.5 ? 0.90 : 0.66)*uDu;
-      vec3 L=vec3(0.0,105.0,0.0)-w; float r=length(L), f=0.35+0.65*pow(max(0.0,dot(normalize(p),L/r)),3.0); vC=vec4(mix(mix(uC2,uC3,aD.z),uSun,0.45*f)*(0.5+f),a*min(1.0,px)); gl_PointSize=clamp(px,1.0,q<0.5 ? 13.0 : 5.0); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
+      vec3 L=vec3(0.0,105.0,0.0)-w; float r=length(L), f=0.35+0.65*pow(max(0.0,dot(normalize(p),L/r)),3.0); vC=vec4(mix(mix(uC2,uC3,aD.z),uSun,0.45*f)*(0.5+f),a*min(1.0,px)); gl_PointSize=a<0.012 ? 0.0 : clamp(px,1.0,q<0.5 ? 7.0 : 3.5); if(a<0.012){ gl_Position=vec4(2.0,2.0,2.0,1.0); return; } gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
     fragmentShader:'precision mediump float; varying vec4 vC; void main(){ vec2 q=gl_PointCoord-0.5; float a=smoothstep(0.5,0.05,length(q)); gl_FragColor=vec4(vC.rgb*vC.a*a,1.0); }' })); m.frustumCulled=false; m.renderOrder=2; m.name='nvDust'; return m; }
 /* — the arrows at the bends, one draw: where the road tightens, lit one after another in the way you turn — */
 function nvChevrons(){ const P=[], K=[], U=[], C=[], J=[], N=SAMP.length, c=[0,0,0]; let run=0;
