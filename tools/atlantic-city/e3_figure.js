@@ -121,8 +121,8 @@
     const chest=fbTop(F,{f,T,A,cl,k:U.k,pad:/jacket|coat|blaz|suit/.test(c.top),y0:c.hem,slot:c.slot==null?1:c.slot,ln:c.ln,bust:c.bust,amp:F.lo?0:c.amp||0,dip:F.lo?0:c.dip||0,from:c.from,noNeck:c.noNeck,clear:low && c.top!=='bare' ? low.form.sd : null,tuck:low && c.top==='bare' ? c.waist : c.brief ? c.waist-.04 : 0,deep:!!c.brief,
       sl:sl ? {hem,slot:c.sslot!=null?c.sslot:c.slot||1,ln:c.quilt?25:8,in:sl==='long'?.1:.16} : {hem,slot:0,ln:0}, over:c.over ? {hem:FB_PY-c.over[0],opt:c.over[1],e:.05} : null});
     if(low) fbLow(F,low);
-    if(c.skin){ const L=nfLegOf(F,f,{skin:true}), out=[0,0,0,0]; fbLow(F,{f,T:c.brief ? fbOver(F,bodyT,y=>-.5*fbSm(18.1,19.0,y)) : bodyT,L:y=>L(y,out),top:c.brief?20.2:c.top==='bare'?21.0:20.4,hem:1.5,slot:0,ln:0});   // (under a pair of briefs both skins lie well in, so that neither comes through when the back rounds)
-      if(c.brief) fbLow(F,{f,cl:.92,T:fbOver(F,bodyT,.15),L:y=>{ L(y,out); return [out[0]+.15,out[1]+.15,out[2],out[3]]; },top:c.waist||20.9,brief:c.brief,slot:2,ln:0}); }
+    if(c.skin){ const L=nfLegOf(F,f,{skin:true}), out=[0,0,0,0]; fbLow(F,{f,T:bodyT,below:c.brief||0,L:y=>L(y,out),top:c.brief?20.2:c.top==='bare'?21.0:20.4,hem:1.5,slot:0,ln:0});   // (under a pair of briefs both skins lie well in, so that neither comes through when the back rounds; at its edge it lies on the skin, as elastic does: cut a centimetre clear of it, it stood out from the hip like a shelf)
+      if(c.brief) fbLow(F,{f,cl:.92,T:fbOver(F,bodyT,y=>.07+.08*fbSm(19.0,19.8,y)),L:y=>{ L(y,out); return [out[0]+.07,out[1]+.07,out[2],out[3]]; },top:c.waist||20.9,brief:c.brief,slot:2,ln:0}); }
     for(const s of [-1,1]){ nfArm(F,f,s,c,F.armTag); nfLeg(F,f,s,c); }
     return chest; }
 

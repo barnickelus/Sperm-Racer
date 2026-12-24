@@ -7,6 +7,43 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
+## 2026-12-24, fifteenth round: the muscles measured on a real body, and lit so that they show
+
+"Dont give up. We still have to figure out this muscle issue", with his marks on the picture of the reclining man and on his own drawing: red lines through chin, shoulder joints, nipples and the last ribs, and a
+blue line from neck to shoulder that climbs all the way. **On the working branch only; not live.**
+
+What was wrong (several faults, which hid one another)
+- **The preview lit backs from the wrong side.** The picture box had the lens in the wrong place in its shader, so earlier pictures of backs, judged by both of us, showed light the game never had. The game itself was
+  right. (`h_tail.js` sets the lens's place each frame.)
+- **The muscles were guessed.** In the study they were thin cords between the right points. They are now 73 strands measured on a real body's muscles (`anatomy/muscles.mjs`, made from the open data named there;
+  numbers only, no mesh is kept here), with `fit` for how developed they are. The shoulder's cap lies over the breast muscle and turns with the shoulder blade; the muscle from neck to shoulder is filled in.
+- **Behind the hip there was nothing.** No large muscle lay there, so the skin fell in by up to 10 cm beside the spine: dimples above the waistband, a ridge through the back of a seated woman's suit, a suit that stood
+  out like a shelf. The measured muscles of the hip were laid in, the flank drawn in (`slim`: the measured man was thick there), and the trunk below the ribs cut anew into `e3_tables.js`
+  (`to-game.mjs <folder> <out> 26` cuts only what lies below that height).
+- **The maps were too coarse and seen only from the side.** There are now two more, the trunk from in front and from behind (`F`, `K`), two bytes to a cell instead of one, and the slope is right at rest.
+- **The light spent its contrast on the sunny and the shaded side** and left none for the muscles. Now the broad light is gentle, and the muscles' own relief is laid over it at full strength with a ceiling, in the shade as
+  in the sun; the hollows between muscles take a warm red shade (`PPL.mf` in `e_people.js`, "the form is lit as a painter lights it"). This did more for the likeness to his drawing than the last three changes of shape.
+
+Also put right
+- Shoulders of who leans back stand at the height of his red lines (9 cm above the hanging ribs). In a long back over short legs the straight arms would then not reach the ground (up to 3.7 cm short, found by
+  `check-figure.mjs`): there the shoulder is pushed up by that much less (`acwGap`).
+- Socks go with the calf in them (the calf came through). The suit's cloth lies on the skin at its edge. The light does not follow muscles in the stretched pit of a raised arm, where it broke into specks. Arms of grown
+  men are fuller.
+
+Learned
+- Look at the study's own skin, in slices, before blaming clothes, joints or shader: the hip's fault showed in four different places and was one missing muscle.
+- Compare light before form. Two figures of the same shape, one lit broadly and one lit for its relief, do not look like the same body.
+- After any change to the study, the tables or the shoulder's weights the maps have to be measured again (`anatomy/to-muscle.sh`).
+
+Where the muscles' measurements come from: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html).
+
+Cost: `e3_muscle.js` is 488 KB (was 77), the page 15.1 MB; near people only read the maps, twice as many of them.
+
+Open
+- His shoulders are a little rounder on top than ours, and his hair finer. Arms straight out: the pit still shows a small gap close to. The heavy woman's leg table takes a huge number when it is cut in full (a ray finds
+  nothing); the old one is kept.
+- Not tried on an iPad.
+
 ## 2026-12-24, fourteenth round: real muscles on moving bones, in place of the painted ones
 
 "We might want to go back to the original rigging with muscles instead of putting fake muscles and adjusting the simplified version?" and "Are the muscle too simplified or not the right elasticity?" Both were
