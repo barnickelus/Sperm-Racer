@@ -50219,7 +50219,8 @@ const NV={ MOON:{x:-2110, y:2, z:-400, r:1700}, STAR:92, SY:105, HOOP:31, DRAWS:
   ART:null };
 // the star's light and the course's own, shared by every material of the kit
 const NV_U={ uT:{value:0}, uSun:{value:new T.Vector3(1,0.8,0.5)}, uAmb:{value:new T.Vector3(0.1,0.08,0.16)}, uRim:{value:new T.Vector3(0.3,0.2,0.5)}, uLv:{value:0.5}, uWv:{value:new T.Vector2(-9,0)},
-  uC1:{value:new T.Vector3()}, uC2:{value:new T.Vector3()}, uC3:{value:new T.Vector3()}, tNeb:{value:null}, tNz:{value:null}, tCr:{value:null}, uHot:{value:new T.Vector3()}, uHz:{value:new T.Vector3()}, uDu:{value:1} };
+  uC1:{value:new T.Vector3()}, uC2:{value:new T.Vector3()}, uC3:{value:new T.Vector3()}, tNeb:{value:null}, tNz:{value:null}, tCr:{value:null}, uHot:{value:new T.Vector3()} };
+const NV_U2={ uHz:{value:new T.Vector3()}, uDu:{value:1} };   // (her new road's own: the colour distance takes, how thick the dust is)
 /* THE RUN'S KEYS: place on the road, then the sky's three (clouds, their bright hearts, the dust of far stars), the star's
    light, what is left in the shadows, and where the two worlds stand: azimuth from +x toward +z, height, half-width, in
    degrees (the giant is in the sky you dive toward the star in, the home world in the one you leave it in). The neon of the
@@ -50320,7 +50321,7 @@ const NV_VS=`attribute vec3 color; attribute vec2 aG; varying vec3 vW, vN, vC; v
 /* DEPTH OF TONE (her new road): what is near is rich and hard-edged, and with distance it gives up its contrast to the colour of that part's own
    clouds, a lamp more slowly than a stone: so a ribbon far below you is a ribbon of soft light, and the one beside you is steel. */
 const NV_FAR='uniform vec3 uHz; vec3 nvFar(vec3 c, vec3 W, float k){ float d=length(W-cameraPosition), q=1.0-exp(-max(0.0,d-240.0)/1150.0); return mix(c,uHz*(0.75+0.25*clamp(dot(c,vec3(0.5)),0.0,1.5)),q*k); } ';
-function nvMat(o){ o=o||{}; const m=new T.ShaderMaterial({ fog:false, side:o.side||T.DoubleSide, uniforms:Object.assign({}, NV_U, o.u||{}), defines:o.spin ? {NV_SPIN:1} : {}, vertexShader:NV_VS,
+function nvMat(o){ o=o||{}; const m=new T.ShaderMaterial({ fog:false, side:o.side||T.DoubleSide, uniforms:Object.assign({}, NV_U, NOVA_DEEP ? NV_U2 : null, o.u||{}), defines:o.spin ? {NV_SPIN:1} : {}, vertexShader:NV_VS,
     fragmentShader:'precision highp float; varying vec3 vW, vN, vC; varying vec2 vG; '+NV_LIT+(NOVA_DEEP ? NV_FAR : '')+`
       void main(){ vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 c=nvShade(vC,N,vW); if(vG.x>0.0) c=mix(c,vC*vG.x*nvLamp(vG.y),min(1.0,vG.x*2.0));${NOVA_DEEP ? ' c=nvFar(c,vW,vG.x>0.0 ? 0.52 : 0.80);' : ''}
         gl_FragColor=vec4(c,1.0); }` }); m.name=o.name||'nvSolid'; return m; }
@@ -50404,7 +50405,7 @@ function nvBarAt(x,z){ if(z>-204 || z<-320) return 1; const h=x*(NV.WRECK.z/z); 
 function nvBarTex(){ const n=512, D=new Uint8Array(n*4); for(let i=0;i<n;i++){ const x=-1000+(i+0.5)/n*800; let v=255; for(const [a,b] of NV.WRECK.solid) if(x>a && x<b) v=0; if(v && x>NV.WRECK.x0+20 && x<NV.WRECK.x1-10 && Math.abs(((x+960)%30)-15)<2.4) v=120; D[i*4]=D[i*4+1]=D[i*4+2]=v; D[i*4+3]=255; }
   const t=new T.DataTexture(D,n,1,T.RGBAFormat); t.magFilter=t.minFilter=T.LinearFilter; t.needsUpdate=true; return t; }
 function nvRoad(road, bar){ const g=road.geometry, n=g.attributes.position.count, N=SAMP.length, C=new Float32Array(n*3), c=[0,0,0]; for(let i=0;i<n;i++){ nvNeon(Math.min(1,(i>>1)/(N-1)),c); C[i*3]=c[0]; C[i*3+1]=c[1]; C[i*3+2]=c[2]; } g.setAttribute('color',new T.BufferAttribute(C,3));
-  road.material=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:Object.assign({tBar:{value:bar}}, NV_U),
+  road.material=new T.ShaderMaterial({ fog:false, side:T.DoubleSide, extensions:{derivatives:true}, uniforms:Object.assign({tBar:{value:bar}}, NV_U, NOVA_DEEP ? NV_U2 : null),
     vertexShader:'attribute vec3 color; varying vec3 vW, vC'+(NOVA_DEEP ? ', vN' : '')+'; varying vec2 vUv; void main(){ vUv=uv; vC=color; '+(NOVA_DEEP ? 'vN=normal; ' : '')+'vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader:'precision highp float; varying vec3 vW, vC'+(NOVA_DEEP ? ', vN' : '')+'; varying vec2 vUv; uniform sampler2D tNz; uniform vec3 uSun, uAmb; uniform float uLv, uT; uniform vec2 uWv; '+NV_NEB+NV_LINE+NV_BAR+(NOVA_DEEP ? NV_FAR : '')+`
       void main(){ float s=vUv.y*260.0, la=(vUv.x-0.5)*44.0, u=vUv.y/40.0; vec3 V=normalize(cameraPosition-vW), L=vec3(0.0,105.0,0.0)-vW; float r=length(L); L/=r;
@@ -50653,7 +50654,7 @@ function nvRocks(){ const R=harbRnd(0x3be7), N=SAMP.length, road=[]; for(let i=0
      them that travels with the lens and wraps. Thin over the crests (uDu). — */
 function nvDust(){ const R=harbRnd(0x6d1a), n=isTouch ? [70,190,230] : [90,260,320], P=[], A=[]; n.forEach((m,q)=>{ for(let i=0;i<m;i++){ P.push(R(),R(),R()); A.push(q,R(),R()); } });
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aD',new T.Float32BufferAttribute(A,3));
-  const m=new T.Points(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:Object.assign({uH:{value:800}}, NV_U),
+  const m=new T.Points(g,new T.ShaderMaterial({ transparent:true, depthWrite:false, fog:false, blending:T.AdditiveBlending, uniforms:Object.assign({uH:{value:800}}, NV_U, NV_U2),
     vertexShader:`attribute vec3 aD; uniform vec3 uC1, uC2, uC3, uSun; uniform float uH, uDu; varying vec4 vC; void main(){ float q=aD.x, B=q<0.5 ? 170.0 : q<1.5 ? 560.0 : 1700.0; vec3 p=mod(position*B-cameraPosition,B)-0.5*B, w=cameraPosition+p; float d=length(p), e=max(max(abs(p.x),abs(p.y)),abs(p.z))/B;
       float s=(q<0.5 ? 0.34 : q<1.5 ? 0.62 : 1.5)*(0.6+0.9*aD.y), px=s*uH/max(d,1.0), a=smoothstep(0.5,0.36,e)*smoothstep(q<0.5 ? 9.0 : 22.0,q<0.5 ? 34.0 : 70.0,d)*(q<0.5 ? 0.38 : q<1.5 ? 0.90 : 0.66)*uDu;
       vec3 L=vec3(0.0,105.0,0.0)-w; float r=length(L), f=0.35+0.65*pow(max(0.0,dot(normalize(p),L/r)),3.0); vC=vec4(mix(mix(uC2,uC3,aD.z),uSun,0.45*f)*(0.5+f),a*min(1.0,px)); gl_PointSize=clamp(px,1.0,q<0.5 ? 13.0 : 5.0); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
@@ -50750,8 +50751,8 @@ function nvTick(P, t){
   novaListen(P, me, t); P.lt=t;
 }
 // her new road, each frame: the colour distance takes (the part's own clouds, low), the dust, and the two worlds kept in the glass as the lens rides the slope
-function nvTone(P,S,u,on,dt,still){ const U=NV_U, N=SAMP.length, i=Math.round(u*(N-1)), k=Math.min(1,dt*2.5); U.uHz.value.set(0.030+S[0]*0.34+S[3]*0.055, 0.026+S[1]*0.34+S[4]*0.045, 0.050+S[2]*0.34+S[5]*0.05);
-  const q=on ? 1-0.75*Math.min(1,P.cr[i]*1.4) : 0.5; P.du=P.du==null || !dt ? q : P.du+(q-P.du)*k; { const g=P.cnt[1].geometry, d=g.drawRange, K=g.attributes.aK, I=g.index; P.ord.position.set(K.getX(I.getX(d.start)),K.getX(I.getX(Math.min(I.count,d.start+d.count)-1)),0); } U.uDu.value=P.du; if(P.dust) P.dust.material.uniforms.uH.value=((LUX.on && LUX.ok && LUX.h) || renderer.domElement.height)/(2*Math.tan(camera.fov*Math.PI/360));
+function nvTone(P,S,u,on,dt,still){ const U=NV_U, N=SAMP.length, i=Math.round(u*(N-1)), k=Math.min(1,dt*2.5); NV_U2.uHz.value.set(0.030+S[0]*0.34+S[3]*0.055, 0.026+S[1]*0.34+S[4]*0.045, 0.050+S[2]*0.34+S[5]*0.05);
+  const q=on ? 1-0.75*Math.min(1,P.cr[i]*1.4) : 0.5; P.du=P.du==null || !dt ? q : P.du+(q-P.du)*k; { const g=P.cnt[1].geometry, d=g.drawRange, K=g.attributes.aK, I=g.index; P.ord.position.set(K.getX(I.getX(d.start)),K.getX(I.getX(Math.min(I.count,d.start+d.count)-1)),0); } NV_U2.uDu.value=P.du; if(P.dust) P.dust.material.uniforms.uH.value=((LUX.on && LUX.ok && LUX.h) || renderer.domElement.height)/(2*Math.tan(camera.fov*Math.PI/360));
   if(on){ const e=nvTilt(u); P.tl=P.tl==null || SIM.warped ? e : P.tl+(e-P.tl)*Math.min(1,dt*3.5); S[16]+=P.tl*(P.tl>0 ? 0.35 : 0.9); S[19]+=P.tl*(P.tl>0 ? 0.5 : 1); } }   // (all the way down into a dive, part of the way up a climb: the launch goes up into the giant's face)
 /* how far the lens tilts, on this road, from where it looked on the flat one (degrees, along the run): the worlds in the sky go with it, or the
    blue edge of the home world would slide out of the top of an upright phone's narrow window wherever the road dips */
@@ -132192,7 +132193,8 @@ function renderSolidBlack(skip){
 // the stragglers' times, projected. end: now, and they stop where they are; else only kept for them (r._finW), whatever they do next
 function finProject(meF, end){
   const paceLap = TRACKS[selTrack].laps ? (meF.finishT||raceTime)/lapsOf() : 12, kept=meF._wrapW===null;
-  for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+(MAZE?(r._mzR||0)/95:(lapsOf()-r.total)*paceLap);
+  for(const r of racers) if(!r.finished){ const t=kept && end && r._finW!=null ? r._finW : raceTime+(MAZE?(r._mzR||0)/95:NOVA_DEEP && TRACK_PULSE.nova ? Math.max(0,0.985-r.total)*(meF.finishT||raceTime)/0.985 : (lapsOf()-r.total)*paceLap);   // (Nova, on her new road: one run, so what is left of it at your own pace; the laps a loop would have are not hers)
+   
     if(!end){ r._finW=t; continue; }
     r.finished=true; r.finishT=t;
     r.air=false; r.vy=0; if(r.surfY!=null) r.y=r.surfY+HOVER_H; }   // no freezing mid-jump
