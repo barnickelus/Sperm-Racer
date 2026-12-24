@@ -79812,7 +79812,7 @@ function pnWallGeos(M){
     ss.sort((a,b)=>a-b); for(let i=ss.length-1;i>0;i--) if(ss[i]-ss[i-1]<0.5) ss.splice(i===ss.length-1?i-1:i,1);
     const pts=ss.map(s=>{ let q; if(w.t===0){ const a=w.a0+s/w.R; q={x:w.cx+w.R*Math.cos(a), z:w.cz+w.R*Math.sin(a), tx:-Math.sin(a), tz:Math.cos(a)}; } else { const tx=(w.x1-w.x0)/(L||1), tz=(w.z1-w.z0)/(L||1); q={x:w.x0+tx*s, z:w.z0+tz*s, tx, tz}; }
       q.h=mzHalfW(w,s); q.u=s; return q; });
-    const wk=i=>pnWedge(M,Math.atan2(pts[i].z+pts[i+1].z,pts[i].x+pts[i+1].x)); let i0=0, k0=wk(0);
+    if(pts.length<2) continue;   /* (a wall shorter than half a unit thins to one point: there is nothing of it to draw, and it is still a wall to run into) */ const wk=i=>pnWedge(M,Math.atan2(pts[i].z+pts[i+1].z,pts[i].x+pts[i+1].x)); let i0=0, k0=wk(0);
     for(let i=1;i<pts.length;i++){ const end=i===pts.length-1, k=end?-1:wk(i); if(end || k!==k0 || i-i0>=40){ lay(pts.slice(i0,i+1), w.ring, !full&&i0===0, !full&&end); i0=i; k0=k; } } }
   return buf.filter(B=>B.i.length).map(B=>{ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(B.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3)); g.setAttribute('color',new T.Float32BufferAttribute(B.c,3)); g.setAttribute('aW',new T.Float32BufferAttribute(B.w,4)); g.setIndex(B.i); g.computeBoundingSphere(); return g; });
 }

@@ -1310,6 +1310,22 @@ await check('Penelope, the long clock: six timekeepers over six enamelled wedges
   for (const n of NEW) assert.ok((await callRaw('scene_graph', { root: n, depth: 0 })).isError, 'none of it is on Ariadne: ' + n);
 });
 
+await check('Penelope, every maze can be raced: three numbers whose maze has a wall shorter than half a unit (40, 99, 146) build and put the field on the grid', async () => {
+  // a page of our own, that answers in the game's own scope: the maze's number is set as the menu sets it
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync), port0 = json(await call('scene_pages')).port, tag = 'penTest=on';
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--disable-features=LocalNetworkAccessChecks'] });
+  try {
+    const pp = await b.newPage({ viewport: { width: 200, height: 356 } });
+    await pp.route(u => /\/index\.html/.test(u.pathname), async rt => { const t = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), anc = "if(new URLSearchParams(location.search).has('mcp')) import("; assert.ok(t.includes(anc)); await rt.fulfill({ status: 200, contentType: 'text/html', body: t.replace(anc, 'window.__ev=s=>eval(s);\n' + anc) }); });
+    await pp.goto(`http://localhost:${port0}/index.html?mcp=${port0}&${tag}`, { waitUntil: 'load', timeout: 180000 });
+    let r = null; for (let k = 0; k < 120 && !r; k++){ r = json(await call('scene_pages')).pages.find(v => v.url.includes(tag)); if (!r) await new Promise(q => setTimeout(q, 1000)); } assert.ok(r, 'the page connects');
+    for (const no of [40, 99, 146]) {
+      await pp.evaluate(n => window.__ev(`mzNextBy.Penelope={no:${n},mode:'six'}; mzSeedNext=null; 0`), no);
+      json(await call('race_setup', { course: 'Penelope', character: 'king', seed: 3, page: r.page })); json(await call('race_start', { page: r.page }));
+      assert.deepEqual(await pp.evaluate(() => window.__ev('[MAZE.no,racers.length,state]')), [no, 6, 'race'], 'maze ' + no + ' is raced');
+    }
+  } finally { await b.close(); }
+});
 await check('Ariadne, the membrane: her walls, their mantle, the lanterns, the thread and the egg are there, every shader compiles; the labyrinth is ?ariadne=0\'s to a hair, and so is a race by keys; the mantle is only drawn; as light as she was from the rim to the egg, and never washed out; the egg is reached and her winner has a scene; none of it is on Penelope', async () => {
   // two pages of our own, ?ariadne=0 and hers, that answer in the game's own scope (see Penelope's check, above)
   const NEW = ['ariWalls', 'ariMantle', 'ariFloor', 'ariSky', 'ariLanterns', 'ariEgg', 'ariThread'], { chromium } = await import('playwright');
