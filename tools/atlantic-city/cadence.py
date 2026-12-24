@@ -44,10 +44,13 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore', category=RuntimeWarning)
 WAY = {'tony': dict(
+    how='thick',                                   # how strong the accent is (HOW, below): he chose the strongest of three, "3 is the best. Slow it down 5 %" (2026-12-23)
+    slow=1.05,                                     # ... and all of it, pauses too, 5% slower than the rest of these numbers make it
     pace=1.28,                                     # over the model's own speed
     slack=1.4,                                     # spoken this much slower and drawn together afterwards: the model slurs when hurried
     punch=1.25, nuc=1.5, lean=1.75,                # the word that carries it: its first consonant, its vowel, its vowel when in capitals
-    str=.92, weak=.82, tail=.85,                   # other stressed vowels, the small ones before, the small ones after
+    str=1.0, weak=.76, tail=.85,                   # other stressed vowels, the small ones before, the small ones after
+    glide=1.5, open=1.2,                           # the "uh" that a drawled vowel and a lost r end in; the long "ah" and "I"
     comma=.05, gap=.12, beat=.26,                  # pauses, seconds
     most=7.0, word=.16, each=.17,                  # at most so many syllables a second in a thought; a thought of a few syllables: so long, and so much for each
     own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
@@ -65,18 +68,29 @@ END = r'(?=[+ ,.!?…]|$)'
 # hard d, and nearly every r after a vowel was gone. Measured against a man from Newark (International Dialects of English
 # Archive, dialectsarchive.com, "New Jersey 3"; for study only, nothing of his voice is used), a recogniser of sounds heard his
 # th at the start of a word as th 82 times in 100, as n 12 (after an n) and as d once; Tony's as d 57 times. He says his r's.
+# "Try dialing in tony's accent some more" (the steward, 2026-12-23): six men from Newark, Cranford, Brooklyn and Long Island set
+# beside five from Colorado, Missouri, Oregon and Washington, all reading the same passage (same archive, for study only). What sets
+# the six apart, against each speaker's own middle: "aw" is higher and further back and ends in "uh" (Tony's closed, like "oh");
+# "out" and "town" start further forward (his further back than either group's); "I" starts further back. His stressed and
+# small vowels were also more even in length than most of either group's. Each spelling below was tried on him and measured. How often
+# the six say an r after a vowel could not be measured (the third resonance would not show it even in "work"): "pahk" and "ovuh"
+# go by what is written of Newark and New York, and by his ear.
+# "Go" and "goose", which had looked wrong beside one man, do not set the six apart, and were let be.
 # Sounds the model has no letter for are made between two that it has: (the one, the other, and which of HOW says how far over)
-MIX = {'\ue000': ('ð', 'd', 'th'), '\ue001': ('ð', 'd', 'the'), '\ue002': ('θ', 't', 'th'), '\ue003': ('θ', 't', 'the'),
-       '\ue004': ('ɔ', 'o', 'aw'), '\ue005': ('æ', 'e', 'a'), '\ue006': ('ɚ', 'ə', 'er'), '\ue007': ('ɹ', 'ə', 'r')}
-HOW = {'light': dict(th=.60, the=.35, aw=.35, a=.35, er=0, r=0), 'mid': dict(th=.80, the=.50, aw=.55, a=.50, er=.70, r=.30), 'thick': dict(th=.93, the=.70, aw=.80, a=.70, er=1, r=.9)}
+MIX = {'\ue000': ('ð', 'd', 'th'), '\ue001': ('ð', 'd', 'the'), '\ue002': ('θ', 't', 'th'), '\ue003': ('θ', 't', 'the'), '\ue004': ('o', 'ʊ', 'aw'), '\ue005': ('æ', 'e', 'a'),
+       '\ue006': ('ɚ', 'ə', 'er'), '\ue007': ('ɹ', 'ə', 'r'), '\ue008': ('I', 'Y', 'i'), '\ue00a': ('W', 'æ', 'ow'), '\ue00c': ('ɑ', 'ɔ', 'ar'), '\ue00d': ('ɑ', 'a', 'ah'), '\ue00e': ('ə', 'ʌ', 'uh')}
+HOW = {'light': dict(th=.55, the=.30, aw=0, uh=0, a=.30, er=.40, r=.30, i=0, ow=.20, ar=0, ah=.20),
+       'mid': dict(th=.80, the=.50, aw=0, uh=0, a=.50, er=.85, r=.72, i=.10, ow=.40, ar=.05, ah=.40),
+       'thick': dict(th=.86, the=.55, aw=.50, uh=.60, a=.70, er=1, r=1, i=.30, ow=.55, ar=.25, ah=.50)}
 # "+" after a word: it is written in capitals
 
 # words the American speller gives a plain "ah" and the shore says with its "aw": dog, office, off, chocolate, across, gone, coffee, wrong, boss
 AW = [(r'(?<![^ ])([ˈˌ]?)d([ˈˌ]?)ɑːɡ', r'\1d\2ɔːɡ'), (r'ɑːf(?=ɪs|[+ ,.!?…]|$)', 'ɔːf'), ('tʃˈɑːkl', 'tʃˈɔːkl'), (r'kɹ([ˈˌ]?)ɑːs', r'kɹ\1ɔːs'),
       (r'ɡ([ˈˌ]?)ɑːn' + END, r'ɡ\1ɔːn'), (r'kˈɑːfi', 'kˈɔːfi'), (r'(?<=[lsɹ])([ˈˌ]?)ɑːŋ', r'\1ɔːŋ'), (r'(?<=[blkmt])([ˈˌ]?)ɑːs(?=[+ ,.!?…]|t?$)', r'\1ɔːs')]
-# run together: whaddaya, didja, doncha, wouldja, couldja, outta, lemme, gimme
+# run together: whaddaya, didja, doncha, wouldja, couldja; gotta, wanna, hafta, useta, needa, supposta (before a word); I dunno, outta, lemme, gimme
 RUN = [(r'wˌ?ʌt ɑːɹ juː', 'wʌɾəjə'), (r'wˌ?ʌt duː? ?juː', 'wʌɾəjə'), (r'dˈ?ɪd juː', 'dɪdʒə'), (r'dˈ?oʊnt juː', 'doʊntʃə'), (r'wˈ?ʊd juː', 'wʊdʒə'), (r'kˈ?ʊd juː', 'kʊdʒə'),
-       (r'ˌaʊɾəv', 'aʊɾə'), (r'lˈɛt mˌ?iː', 'lˈɛmi'), (r'ɡˈɪv mˌ?iː', 'ɡˈɪmi')]
+       (r'ɡ[ˈˌ]?ɑːt t[uəʊ]ː?(?= )', 'ɡˈɑːɾə'), (r'w[ˈˌ]?[ɔɑ]ː?nt t[uəʊ]ː?(?= )', 'wˈɑːnə'), (r'h[ˈˌ]?æv t[uəʊ]ː?(?= )', 'hˈæftə'), (r'j[ˈˌ]?uː[sz]d? ?t[uəʊ]ː?(?= )', 'jˈuːstə'),
+       (r'nˈ?iːd t[uəʊ]ː?(?= )', 'nˈiːɾə'), (r'səpˈoʊzd t[uəʊ]ː?(?= )', 'spˈoʊstə'), (r'aɪ d[ˈˌ]?oʊnt nˈoʊ', 'aɪ dənˈoʊ'), (r'ˌaʊɾəv', 'aʊɾə'), (r'lˈɛt mˌ?iː', 'lˈɛmi'), (r'ɡˈɪv mˌ?iː', 'ɡˈɪmi')]
 # the little words, swallowed
 WEAK = {'juː': 'jə', 'jʊ': 'jə', 'jʊɹ': 'jɚ', 'joːɹ': 'jɚ', 'jɔːɹ': 'jɚ', 'fɔːɹ': 'fɚ', 'ʌv': 'ə', 'ɔv': 'ə', 'ænd': 'ən', 'ɐnd': 'ən', 'tuː': 'tə', 'tʊ': 'tə', 'bɪkʌz': 'kəz', 'bɪkɔz': 'kəz',
         'aʊɚ': 'ɑɹ', 'ɔːɹ': 'ɚ', 'ɑːɹ': 'ɚ', 'dʒʌst': 'dʒəs', 'wʌz': 'wəz', 'hɪm': 'ɪm', 'hɪz': 'ɪz', 'ðɛm': 'əm', 'kæn': 'kən', 'æz': 'əz'}
@@ -132,13 +146,18 @@ def wise(ph):
                 got += '\ue007'
             else:
                 got += c
-        body = re.sub('Q(?=ː?[ɹ\ue007])', 'ɔ', got).replace('Qə', 'Q').replace('Q', '\ue004ə')
+        got = re.sub('ɑː?(?=\ue007)', '\ue00c', re.sub('[Qɔo]ː?(?=\ue007)', 'o', got))
+        body = re.sub('Q(?=ː?[ɹ\ue007])', 'ɔ', got).replace('Qə', 'Q').replace('Q', '\ue004\ue00e')
         out.append(body + ('+' if big else '') + end)
     ph = ' '.join(out)
+    ph = re.sub('(?<=[^aʊː][ɛæɑɪiə])ː?nt(?=[iəɪᵻɚ\ue006](?!ː?n[ +,.!?…]))', 'n', ph)  # twenny, wannid, Atlannic, winner for winter (not "countin'")
     # (the way the model was taught to write them)
     for a, b in (('eɪ', 'A'), ('oʊ', 'O'), ('aɪ', 'I'), ('aʊ', 'W'), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('ɜː', 'ɜ'), ('iː', 'i'), ('uː', 'u'), ('ɐ', 'ə'), ('ɾ', 'T'), ('ɑː', 'ɑ'), ('ɔː', 'ɔ')):
         ph = ph.replace(a, b)
-    return re.sub('(?<=[AIOWYæɛʌɪʊ])ː', '', ph)
+    ph = re.sub('(?<=[AIOWYæɛʌɪʊ])ː', '', ph)
+    ph = re.sub('ɑ(?!ɹ)', '\ue00d', ph)
+    ph = re.sub('I(?![ptkfsθʧʃT\ue002\ue003])', '\ue008', ph)
+    return ph.replace('W', '\ue00a')
 
 
 # ------------------------------------------------------- what is wanted of a line
@@ -246,6 +265,11 @@ def lengths(ph, d, U, P):
         a = u['key']['on']
         if a and ph[a - 1] == ' ':
             r[a] *= 1.5  # (a hair of waiting before it)
+    for j, c in enumerate(ph):  # the "uh" at the end of "ma-an", "the-uh" and "ca-uh" is given time
+        if c == 'ə' and j and ph[j - 1] in 'æɛɪ' or c == 'ɹ' and j and ph[j - 1] in 'ɑɛɪ' and not (j + 1 < len(ph) and ph[j + 1] in VOWEL):
+            r[j + 1] *= P.get('glide', 1)
+        elif c in 'ɑI':
+            r[j + 1] *= P.get('open', 1)
     at = np.repeat(np.arange(len(d)), np.maximum(1, np.round(d * 4)).astype(int))
     ahead = int(round(LEAD / .025 * 4))
     heard = r[np.concatenate([at[ahead:], np.full(ahead, len(d) - 1)])[:len(at)]]
@@ -393,8 +417,9 @@ class Speaker:
         f0, en, laid = self.run('B', sounds, text, np.maximum(1, np.round(d)).astype(np.int64), st)
         return self.run('C', f0, en, laid, st)[0], 24000
 
-    def say(self, ph, voice, P, how='mid'):
+    def say(self, ph, voice, P, how=None):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""
+        how = how or P['how']
         out, big, start, mix = '', [], 0, {}
         for c in ph:
             if c == '+':
@@ -428,7 +453,7 @@ class Speaker:
         pcm = pcm[max(0, loud[0] - 960):loud[-1] + 2400]
         if P['slack'] != 1:  # drawn together wave by wave, so that the note stays
             import parselmouth
-            pcm = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), 24000), 'Lengthen (overlap-add)', 70, 420, 1 / P['slack']).values[0].astype(np.float32)
+            pcm = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), 24000), 'Lengthen (overlap-add)', 70, 420, P.get('slow', 1) / P['slack']).values[0].astype(np.float32)
         return pcm, 24000
 
 
