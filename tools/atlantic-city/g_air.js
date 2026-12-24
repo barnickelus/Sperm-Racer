@@ -122,6 +122,12 @@ function airBurst(ctx,dest,noise,t,kind,hz,q,peak,rise,fall,pan){
  s.start(t,Math.random()*(noise.duration-.1)); s.stop(t+rise+fall*2.2);
  return g;
 }
+// One breath of somebody out of breath, in or out. half: how long it takes
+function airPant(w){ return .11*Math.max(0,Math.min(1,(w-.3)/.5)); }
+function airBreath(ctx,dest,noise,t,up,level,half,pan){
+ airBurst(ctx,dest,noise,t,'bandpass',up?1900:1150,.9,level*(up?.8:1),half*(up?.55:.3),half*(up?.4:.75),pan);
+ airBurst(ctx,dest,noise,t,'bandpass',up?3600:2300,1.2,level*.35,half*(up?.6:.25),half*(up?.35:.5),pan);
+}
 // A wave: the swell gathers, breaks, and the foam hisses back down the sand.
 // (the bigger it is the longer it gathers and the lower it lands: past about six feet it shakes the boards)
 function airWave(ctx,dest,noise,t,size,side){
@@ -425,7 +431,7 @@ const acAir=(()=>{
     if(!have || !have.length) return;
     const take=have[Math.floor(rnd()*have.length)], v={q,born:t}; q.heardT=W.t;
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),null);
-    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,take.text),acPlace.loud),acCasting.voices[actor.preset][0]);
+    const prof=voiceClear(voiceOver(vitalVoice(acCasting.profile(actor,drives,take.text),vitalOf(q)),acPlace.loud),acCasting.voices[actor.preset][0]);
     heard.push(v);
     voicePrepare(take.pcm,take.sr,prof,()=>!v.gone && actx.currentTime-t<1.6,take.text).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
@@ -443,12 +449,12 @@ const acAir=(()=>{
     if(!acSpeech.has(bank,text)) return null;
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
-    const prof=voiceClear(voiceOver(acCasting.profile(actor,drives,text),acPlace.loud),bank);
+    const prof=voiceClear(voiceOver(vitalVoice(acCasting.profile(actor,drives,text),vitalOf(q)),acPlace.loud),bank);
     acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
       chain(play.out,v.lp,v.g,v.pan,A.far);
-      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++;
+      v.src.onended=()=>drop(v); v.src.start(actx.currentTime+.02); counts.said++; vitalSpeak(q,made.breath,play.duration-made.breath);
     }).catch(()=>drop(v));
     return v;
   }
@@ -554,7 +560,12 @@ const acAir=(()=>{
       if(A.slotT<0){ A.slotT=R1(3,9); const k=clamp(1-Math.hypot(Math.max(0,Math.abs(r.z-80)-260),Math.max(0,r.y-60))/500,0,1);
         if(k>.05){ airSlots(actx,A.bus,t+.05,.03*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
   }
-  return {init,tick,stop,say,thunder,
+  // Somebody near is out of breath (g_vital.js): the air going in, brighter, and out, duller. w: how badly; half: how long that takes, in seconds
+  function pant(q,up,w,half){
+    if(!A || acSpeech.mode!==0) return; pplPos(q,p); const r=me().r, dx=p.x-r.x, dy=p.y+30-r.y, dz=p.z-r.z, d=Math.hypot(dx,dy,dz), lv=airPant(w)*Math.pow(airGain(d),.8); if(lv<.002) return;
+    airBreath(actx,A.bus,A.noise,actx.currentTime+.02,up,lv,half,pan(dx,dy,dz,d)); counts.breaths=(counts.breaths||0)+1;
+  }
+  return {init,tick,stop,say,thunder,pant,
     get on(){return !!A;},
     // (how loud the road and the crowd are where the ear is, 0 to 1: g_noise.js)
     get road(){return A ? A.road||0 : 0;}, get crowd(){return Math.min(1,M/3);},

@@ -53,7 +53,7 @@
   const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
     toss:{id:4, d:2.6}, guard:{id:5, d:3.2}, call:{id:6, d:2.6}, flee:{id:7, d:3.0, mv:'away', lo:36, hi:56, sp:26}, film:{id:8, d:5.5},
     chase:{id:9, d:3.2, mv:'to', stop:6, max:140, sp:52}, clap:{id:10, d:2.6}, jump:{id:11, d:1.8, mv:'away', lo:6, hi:9, sp:40},
-    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
+    scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, puff:{id:16, d:4.5}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
   const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
   function mindPath(x, z, tx, tz){ const y=baseAt(x,z).y+4, kindAt=(a,b)=>kindFor(a,b,y), floorAt=(a,b)=>groundFor(a,b,y), k0=kindAt(x,z), g0=floorAt(x,z), l=Math.hypot(tx-x,tz-z);
@@ -186,6 +186,8 @@
   // the chaser, when the bird stayed on the ground too long
   const CAUGHT=['Ha! Gotcha!','That’s mine now.','e8|Who’s the boss? Huh?','e8|And stay out!','e1|That will teach you.','e6|I did it! I actually did it!'];
   const CAUGHT_NONE=['Nothing on you? Get lost.','Empty-handed. Figures.'];
+  // out of breath, the hands on the knees (g_vital.js)
+  const PUFF=['Hold on. Let me catch my breath.','All right. All right. You win.','Give me a minute here.','I can’t run like that. Not anymore.','My heart’s going like a drum.','I have to sit down.','Forget it. Keep it, bird.','Whew. That’s my exercise for the year.'];
   // the one sized up, overhearing: nobody here speaks bird, but they know squawking aimed at them when they hear it, and answer by
   // their nature as if they had caught every word (r, for 'read', in what each nature tends to do, below)
   const BACK={
@@ -220,7 +222,7 @@
   for(const e in L) prepAll(L[e]); prepAll(K); prepAll(GEN); prepAll(PR);
   for(const b in READ) READ[b]=READ[b].map((a,i)=>i?prep(a):a); for(const e in BACK) prepAll(BACK[e]);
   const PAID_P=prep(['Pleasure doing business.','A natural. Truly.','27|Wait till they see this picture back home.','87|That one’s going on the fridge.','nw|Tagging you. Somehow.']);
-  const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE);
+  const GIFT_P=prep(GIFT), PAY_P=prep(PAY), CAUGHT_P=prep(CAUGHT), CAUGHT_NONE_P=prep(CAUGHT_NONE), PUFF_P=PUFF;
 
   // ---------- CHOOSING: what fits the moment, the person and the year ----------
   const ACT_W={   // what each nature tends to do: when the bird lands near (n), buzzes them (b), hangs about (l), takes their food (s), or someone else's (w)
@@ -244,7 +246,7 @@
     // actions that conflict with this situation, pose, or the player's inventory.
     const previous=W.t-mi.reactedAt<90 ? mi.previousGesture : null;
     if(mi.kid && mi.e===6) w.flee=(w.flee||0)+2;   // (a worried child runs to its mother)
-    const free=mindFree(q);
+    const free=mindFree(q); if(typeof vitalBias==='function') vitalBias(q, w);   // (and what their own body says to it: g_vital.js)
     if(typeof townBias==='function') townBias(q, mi, w, stim, me());   // (what they remember of this bird, or have heard of it, tilts what they do: g_town)
     for(const a in w){ let f=a0 ? acCasting.weight(a0,a,previous) : 1;
       if(Lt[0]==='E' && BIG.has(a)) f*=1.5; if(Lt[0]==='I' && SMALL.has(a)) f*=1.5;
@@ -295,10 +297,12 @@
   function mindReset(){ MIND.t=0; MIND.q.length=0; MIND.lineT=0; MIND.tossT=0; MIND.readT=0; MIND.still=0; MIND.talk.length=0; MIND.film.length=0; MIND.chase.length=0; MIND.fly.length=0; MIND.caughtT=-99; }
   const mindLater=(dt, fn)=>MIND.q.push({t:W.t+dt, fn});
   const _ms={};
+  // now, if fewer than three are talking already; says whether it was said
+  function mindSpeak(q, text, tone, reaction){ const M=MIND; M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return false;
+    const life=clamp(1.7+text.length*0.04, 2.2, 4.2), mi=mindOf(q), rp={}; M.talk.push(W.t+life);
+    sayAt(()=>{ pplPos(q,rp); return [rp.x, rp.y+52*q.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, q, reaction); return true; }
   function mindSay(q, text, tone, delay, reaction){ const M=MIND, t=Math.max(W.t+(delay||0), M.lineT); M.lineT=t+0.5;
-    mindLater(t-W.t, ()=>{ M.talk=M.talk.filter(e=>e>W.t); if(M.talk.length>=3) return;
-      const life=clamp(1.7+text.length*0.04, 2.2, 4.2), ref=q, mi=mindOf(q), rp={}; M.talk.push(W.t+life);
-      sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, text, life, tone||'ppl', 'm'+mi.id, ref, reaction); }); }
+    mindLater(t-W.t, ()=>mindSpeak(q, text, tone, reaction)); }
   // a friend beside them, by name, for the lines that call to one
   const _mp={};
   function mindPal(q){ pplPos(q,_mp); const x=_mp.x, z=_mp.z; let best=null, bd=40;
@@ -310,6 +314,7 @@
     if(o.delay){ const d=o.delay; o.delay=0; mindLater(d, ()=>mindReact(q, stim, o)); return null; }
     const M=MIND, B=me(), mi=mindOf(q), gl=B.gull?'G':'V';
     if(stim==='n') mi.mem[gl]++;
+    vitalJolt(q, stim==='s' ? (o.own ? 0.7 : 0.25) : stim==='b' ? 0.45 : stim==='r' ? 0.2 : 0.08);
     // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
     let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
     if(!act) act=mindChoose(q, mi, stim, o);

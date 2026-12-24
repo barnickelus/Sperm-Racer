@@ -49,6 +49,7 @@ import argparse, json, pathlib, re, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from cadence import AW, WAY, Speaker, wise
+from towns import TOWNS, local
 
 BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'pier0': ('am_liam', 'bm_george', .78, 1.01), 'pier1': ('af_kore', 'af_aoede', .80, 1.02),
@@ -139,6 +140,7 @@ def sounds(tokenizer, text):
     bare = lambda w: w.strip(',.!?…"').replace('ˈ', '').replace('ˌ', '')
     drop = {bare(tokenizer.phonemize(w + 'ing', 'en-us').strip()) for w in re.findall(r"([A-Za-z]+)in'(?![a-z]{2})", text)}
     ph = tokenizer.phonemize(re.sub(r"(?<=[A-Za-z])in'(?![a-z]{2})", 'ing', re.sub(r"(?<=[A-Za-z])in's\b", "ing's", text)), 'en-us').strip()
+    ph = local(tokenizer, text, ph)
     ph = ' '.join(re.sub('ɪŋ(?=z?[,.!?…]*$)', 'ɪn', w) if bare(w) in drop or (bare(w)[-1:] == 'z' and bare(w)[:-1] in drop) else w for w in ph.split(' '))
     return re.sub(r'(?<= )ˈeɪ$', 'ɐ', ph)
 
@@ -154,7 +156,7 @@ def leaned(tokenizer, text, mark=''):
         if not part.strip():
             continue
         if re.fullmatch(r"[A-Z’']{2,}", part) and part not in ('TV', 'OK', 'VIP'):
-            w = sounds(tokenizer, part.lower())
+            w = sounds(tokenizer, part.title() if part.title() in TOWNS else part.lower())
             if 'ˈ' not in w:
                 w = re.sub('([' + VOWEL + '])', r'ˈ\1', w.replace('ˌ', ''), count=1)
             out.append(re.sub('ˈ([' + VOWEL + '])ː?', r'ˈ\1ː', w, count=1) + mark)
@@ -179,10 +181,10 @@ def accent(tokenizer, text, kind):
     if kind == 'wise':
         return wise(leaned(tokenizer, text, '+'))
     if kind == 'us':
-        return tokenizer.phonemize(text, 'en-us')
+        return local(tokenizer, text, tokenizer.phonemize(text, 'en-us'))
     if kind == 'light':
-        return light(tokenizer.phonemize(text, 'en-us'))
-    ph = tokenizer.phonemize(text, 'en-gb')
+        return light(local(tokenizer, text, tokenizer.phonemize(text, 'en-us')))
+    ph = local(tokenizer, text, tokenizer.phonemize(text, 'en-gb'), 'en-gb')
     return ph if kind == 'brit' else ph.replace('əʊ', 'oʊ')
 
 

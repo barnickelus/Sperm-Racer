@@ -25,7 +25,7 @@
     // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
     const open=(u,w)=>{ const k=Math.round(u)*4096+Math.round(w); let t=seen.get(k); if(t===undefined){ const X=x+Math.round(u), Z=z+Math.round(w); t=(clear || roomFor(X,Z,3)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };
     const b=BODY.make({sc:q.sc, hy:g.hy, fat:g.fat, old:g.old, hd, v, feet, dip, home:[_kn.x-x,_kn.z-z,_kn.hd], open, floor:sand ? (u,w)=>Math.max(-12,sandY(x+u,z+w))-y0 : null});
-    a.sp=-(10+s); a.body=b; a.slot=s; a.x0=x; a.z0=z; a.y0=y-q.y; K.S[s]=q; BODY.hit(b,jx,jy,jz,h,off); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
+    a.sp=-(10+s); a.body=b; a.slot=s; a.x0=x; a.z0=z; a.y0=y-q.y; K.S[s]=q; BODY.hit(b,jx,jy,jz,h,off); vitalJolt(q,0.85); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
   function knockShow(q){ const a=q.act, b=a.body, o=BODY.pose(b,_kq), P=KNOCK.P, i=a.slot*32, f=o.foot; a.px=a.x0+o.x; a.pz=a.z0+o.z; a.phd=o.hd; a.py=a.y0+o.gy;
     P.set([a.px,a.pz,o.hd,a.py, o.lean,o.roll,o.twist,o.dip, o.nod,o.tip,o.w,b.end ? 1-sm(0,0.3,b.end) : sm(0,0.09,b.t), ...o.arm[0], ...o.arm[1], f[0][0],f[0][1],f[0][2],f[0][3], f[1][0],f[1][1],f[1][2],f[1][3], f[0][4],f[1][4],f[0][5],f[1][5]], i); }
   // caught: from here on the crowd's own ways do for them. Some steps from home they stay a moment, and go back; what they meant to do about it, they do now

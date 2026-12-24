@@ -206,7 +206,7 @@
       const base=performanceDrives(named,text,mi,reaction);
       v.drives=actor ? acCasting.feeling(actor,base,reaction?.act,reaction?.intensity) : base;
       let p;
-      if(actor) p=voiceOver(acCasting.profile(actor,v.drives,text),acPlace.loud);
+      if(actor) p=voiceOver(vitalVoice(acCasting.profile(actor,v.drives,text),vitalOf(q)),acPlace.loud);   // (out of breath, or at their ease: g_vital.js)
       else {
         const [size,face,age,shift=0]=sizes[who];
         // The story's cast keep their own manner: the words move them, but less than a passer-by.
@@ -234,7 +234,7 @@
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
-        fade(); src.start(t); active=v; played++;
+        fade(); src.start(t); active=v; played++; if(actor) vitalSpeak(q,take.breath,play.duration-take.breath);
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }

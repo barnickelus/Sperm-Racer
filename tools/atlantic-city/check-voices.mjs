@@ -42,7 +42,7 @@ console.log(count+' takes, '+blobs.size+' packs. Dialogue, offsets, hashes and g
 // sentence; a rule that fails prints its sentence.
 const tone=read('g_voice_tone.js').toString();
 let clock=0,yields=0;
-const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,voiceCue,voiceExpress,voicePunch,VOICE_HZ,voiceWay,voiceOver,voicePauses,voiceHusk,voiceBreath,voicePrepare})',{
+const dsp=vm.runInNewContext(tone+'\n({performanceProfile,voiceRange,voiceContour,voiceSpan,voiceTrack,voicePitch,voiceMouth,voiceLevel,voiceHold,voiceTake,voicePlay,voiceSyllables,voiceShapes,phraseSpeed,voiceCue,voiceExpress,voicePunch,VOICE_HZ,voiceWay,voiceOver,voiceGasps,voicePauses,voiceHusk,voiceBreath,voicePrepare})',{
   setTimeout,
   performance:{now:()=>++clock},scheduler:{yield:async()=>{yields++;}}
 });
@@ -213,6 +213,11 @@ function heardAt(x,part,about){
   const sound=x=>{ let c=0; for(let i=0;i<x.length;i+=240){ let q=0; for(let j=i;j<Math.min(x.length,i+240);j++) q+=x[j]*x[j]; if(q>.0001*240) c++; } return c; };
   const slow=dsp.voicePauses(two,sr,1.7), fast=dsp.voicePauses(two,sr,.5);
   rule('A pause is stretched or cut and the words on either side of it are not touched.',slow.length>two.length+.15*sr && fast.length<two.length-.1*sr && Math.abs(sound(slow)-sound(two))<=3 && Math.abs(sound(fast)-sound(two))<=3 && dsp.voicePauses(two,sr,1)===two);
+  // three words with short gaps between them: whoever is winded draws air in the gaps
+  const words=[.75,.6,.8], gap=.12, said=new Float32Array(Math.round((words.reduce((a,b)=>a+b)+gap*2)*sr)), at=[]; let wo=0; for(const w of words){ const v=vowel(120,w); said.set(v,Math.round(wo*sr)); at.push([Math.round(wo*sr),v.length]); wo+=w+gap; }
+  const puffed=dsp.voiceGasps(said,sr,.9,5), find=([a,n],from)=>{ const k=a+Math.round(n/2); for(let i=from;i<puffed.length-200;i++){ let same=true; for(let j=0;j<200;j+=7) if(Math.abs(puffed[i+j]-said[k+j])>1e-6){ same=false; break; } if(same) return i; } return -1; };
+  const found=[]; for(const w of at) found.push(find(w,found.length ? found[found.length-1]+1 : 0));
+  rule('Whoever is winded draws air between the words: the line grows longer, every word is still there, in order, and one who is not winded is left alone.',puffed.length>said.length+.15*sr && found.every(i=>i>=0) && dsp.voiceGasps(said,sr,0,5)===said);
   const loud=vowel(120,1), airy=dsp.voiceHusk(loud.slice(),sr,.8,9), hiss=airy.map((v,i)=>v-loud[i]);
   rule('Breath in the tone lies at least 10 dB under the voice, and there is none where the voice is silent.',20*Math.log10(rms(hiss)/rms(loud))<-10 && rms(dsp.voiceHusk(new Float32Array(sr),sr,.8,9))===0);
   const p=dsp.voiceRange(profile({}),'pier0'), plain=await dsp.voiceTake(two,sr,p,()=>true,'la la la la la la'), drawn=await dsp.voiceTake(two,sr,{...p,breath:.8,seed:4},()=>true,'la la la la la la'), lead=Math.round(drawn.breath*drawn.tract*sr);
@@ -325,7 +330,7 @@ const pendingReads=[];
 let staleReads=0;
 const W={on:true,au:{},don:{},era:'27'},IN={},actx={state:'running',currentTime:1,
   decodeAudioData:bytes=>new Promise(resolve=>pendingReads.push({n:bytes.byteLength,resolve}))};
-const env={window:{},W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
+const env={window:{},W,IN,actx,GATE:{},NOW:()=>false,acPlace:{loud:0,send(){}},vitalOf:()=>null,vitalVoice:p=>p,vitalSpeak(){},document:{addEventListener(){}},camera:{matrixWorld:{elements:[1,0,0]}},
   me:()=>({r:{x:0,y:0,z:0}}),mh:()=>.5,mindOf:q=>q.mi,Y29:()=>false,TODAY:()=>false,Y87:()=>false,Y32:()=>false,CRASH:()=>false,eraTag:()=>'27',acEar:{ok:false,x:0,y:0,z:0},
   clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),fetch:async(url,init)=>{
     // Three kinds of server: one that sends the bytes asked for (as the live

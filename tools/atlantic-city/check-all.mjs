@@ -15,7 +15,7 @@ function tell(name,r){
   if(ok && rules && TOLD.includes(name)) for(const line of out.filter(l=>l.startsWith('  '))) console.log('        '+line.trim());
   if(!ok){ failed.push(name); console.log((r.stderr+r.stdout).split('\n').filter(l=>/Broken rule|Error|assert|Rebuild|regenerate/.test(l)).slice(0,4).map(l=>'        '+l.trim()).join('\n')); }
 }
-const rules=process.argv.includes('--rules'), TOLD=['voices','air','noise','scenes','town'], NAMES=['voices','air','noise','scenes','town','casting','figure','corners','shore','attention','records','birds','know','names'];
+const rules=process.argv.includes('--rules'), TOLD=['voices','air','noise','scenes','town'], NAMES=['voices','air','noise','scenes','town','casting','figure','corners','shore','attention','records','birds','know','names','vital'];
 tell('build',await run('python3',[here('build.py')]));
 { const got={}, wait=[...NAMES].sort((p,q)=>LONG.indexOf(q)-LONG.indexOf(p)); let told=0; const lane=async()=>{ for(let n; n=wait.shift();){ got[n]=await run(process.execPath,[here('check-'+n+'.mjs'),...(rules&&TOLD.includes(n)?['--rules']:[])]); while(got[NAMES[told]]) tell(NAMES[told],got[NAMES[told++]]); } };
   await Promise.all([lane(),lane(),lane()]); }

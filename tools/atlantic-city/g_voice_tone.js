@@ -195,6 +195,25 @@ function voicePauses(x,sr,k){
  const y=new Float32Array(size); let at=0; for(const q of parts){ y.set(q,at); at+=q.length; }
  return y;
 }
+// Out of breath: the line comes in short runs, with air taken in between. k: how badly (0 to 1). The cuts fall where the line is
+// quietest, which is between words or in the shut of a consonant, never in the middle of a vowel; runs of about 1.7 seconds down to 0.75.
+function voiceGasps(x,sr,k,seed){
+ if(!(k>.05)) return x;
+ const n=Math.round(sr*.01), N=Math.floor(x.length/n), e=new Float32Array(N), dice=voiceDice(seed+3);
+ for(let i=0;i<N;i++){ let q=0; for(let j=0;j<n;j++) q+=x[i*n+j]*x[i*n+j]; e[i]=Math.sqrt(q/n); }
+ const s=e.map((v,i)=>(e[Math.max(0,i-1)]+2*v+e[Math.min(N-1,i+1)])/4), loud=[...s].sort((a,b)=>a-b)[Math.floor(N*.8)]||1e-6;
+ const run=1.7-.95*k, cuts=[]; let at=run*(.8+.2*dice());
+ while(at*100<N-38){ const a=Math.round(at*100-28), b=Math.min(N-34,Math.round(at*100+34)); let best=-1, low=1e9; for(let i=Math.max(18,a);i<b;i++){ const v=s[i]+.12*loud*Math.abs(i-at*100)/40; if(v<low){ low=v; best=i; } }
+  if(best<0) break; if(s[best]<.3*loud){ cuts.push(best); at=best/100+run*(.85+.3*Math.abs(dice())); } else at+=.3; }
+ if(!cuts.length) return x;
+ const parts=[], fade=Math.round(sr*.012); let from=0, size=0;
+ for(const c of cuts){ const to=c*n, w=x.slice(from,to), g=voiceBreath(sr,.15+.45*k,loud*(.34+.3*k),seed+to); for(let i=0;i<Math.min(fade,w.length);i++){ w[w.length-1-i]*=i/fade; if(from) w[i]*=i/fade; }
+  parts.push(w,new Float32Array(Math.round(sr*.03)),g); from=to; }
+ const w=x.slice(from); for(let i=0;i<Math.min(fade,w.length);i++) w[i]*=i/fade; parts.push(w);
+ for(const q of parts) size+=q.length;
+ const y=new Float32Array(size); let o=0; for(const q of parts){ y.set(q,o); o+=q.length; }
+ return y;
+}
 // Breath in the tone: a soft hiss that rises and falls with the voice itself.
 function voiceHusk(x,sr,amount,seed){
  if(!(amount>.03)) return x;
@@ -441,6 +460,7 @@ async function voiceTake(raw,sr,p,valid,text){
  x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
  if(!x) return null;
  x=voicePauses(x,sr,p.rest||1);
+ x=voiceGasps(x,sr,p.gasp||0,p.seed||1);
  let pace=p.stretch;
  if(syllables>=4){
   // Between 2.8 and 6.4 syllables a second once played, when the line allows.
@@ -477,7 +497,7 @@ const voicePrepare=(()=>{
  // (the whole profile goes across. For a time only the pitch, the build and the pace did, and the feeling put in by voiceExpress
  //  was never heard where the worker did the work: check-voices.mjs now holds the two ways to the same samples.)
  function start(){
-  const source=[voiceDice,voicePauses,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
+  const source=[voiceDice,voicePauses,voiceGasps,voiceHusk,voiceBreath,voiceLevel,voiceHold,voicePunch,voiceSpan,voiceContour,voiceTrack,voicePitch,voiceShapes,voiceMouth,voiceSyllables,voiceTake,phraseSpeed].join('\n')+
    '\nconst VOICE_FLAT=new Set('+JSON.stringify([...VOICE_FLAT])+'),VOICE_ROUND=new Set('+JSON.stringify([...VOICE_ROUND])+');'+
    '\nonmessage=async e=>{const m=e.data;let take=null;try{take=await voiceTake(m.raw,m.sr,m.p,null,m.text)}catch(_){}'+
    'postMessage({id:m.id,take},take?[...new Set([take.pcm.buffer,take.mouth.buffer])]:[])};';

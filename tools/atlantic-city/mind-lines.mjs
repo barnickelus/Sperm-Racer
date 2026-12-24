@@ -8,9 +8,9 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const ABC=[['pier0','pier1'],['pier2','pier3'],['pier4','pier5']], LOCAL=['local_m','local_f'], FAMILY=[0,0,2,2,1,1,0,2,0,1];
-export function tables(){ const s=read('g_mind.js'), a=s.indexOf('  const L={\n    1:'), b=s.indexOf('\n',s.indexOf('  const CAUGHT_NONE=')), back=/\n  const BACK=\{[\s\S]*?\n[^\n]*\};/.exec(s);
+export function tables(){ const s=read('g_mind.js'), a=s.indexOf('  const L={\n    1:'), b=s.indexOf('\n',s.indexOf('  const PUFF=')), back=/\n  const BACK=\{[\s\S]*?\n[^\n]*\};/.exec(s);
   if(a<0||b<0) throw Error('the words were not found in g_mind.js');
-  return vm.runInNewContext(s.slice(a,b)+(back && (back.index<a||back.index>b) ? back[0] : '')+'\n({L,GEN,PR,GIFT,PAY,CAUGHT,CAUGHT_NONE,BACK:typeof BACK==="undefined"?{}:BACK})'); }
+  return vm.runInNewContext(s.slice(a,b)+(back && (back.index<a||back.index>b) ? back[0] : '')+'\n({L,GEN,PR,GIFT,PAY,CAUGHT,CAUGHT_NONE,PUFF,BACK:typeof BACK==="undefined"?{}:BACK})'); }
 export function mindLines(){
   const T=tables(), out=new Map(), add=(e,raw)=>{ const i=raw.indexOf('|'), tg=i<0?[]:raw.slice(0,i).split(','), s=i<0?raw:raw.slice(i+1), own=tg.find(t=>/^e\d$/.test(t)); if(own) e=+own[1];
     if(tg.includes('k') || /\{(pal|thing|food|marvel|price)\}/.test(s) || !/[a-z]{2}/i.test(s)) return;
@@ -19,7 +19,7 @@ export function mindLines(){
   for(const e in T.L) for(const k in T.L[e]) for(const s of T.L[e][k]) add(+e,s);
   for(const e in T.BACK) for(const k in T.BACK[e]) for(const s of [].concat(T.BACK[e][k])) add(+e,s);
   for(const P of [T.GEN,T.PR]) for(const k in P) for(const s of P[k]) add(0,s);
-  for(const A of [T.GIFT,T.PAY,T.CAUGHT,T.CAUGHT_NONE]) for(const s of A) add(0,s);
+  for(const A of [T.GIFT,T.PAY,T.CAUGHT,T.CAUGHT_NONE,T.PUFF]) for(const s of A) add(0,s);
   // (what they say when a bird bounces off them, or hits a wall in front of them)
   { const B=vm.runInNewContext(read('g_events_lines.js')+'\n;[BONK,SAWIT]'); for(const W of B) for(const e in W) if(e!=='k') for(const s of W[e]) add(+e,s); }
   const quoted=t=>[...t.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m=>m[1]).filter(t=>/[a-z] .*[.!?]$/.test(t));
