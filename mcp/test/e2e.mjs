@@ -3355,6 +3355,37 @@ await check('Juan Jr., the plaited straw: the same sombrero, moustache and manne
   for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
 });
 
+await check('Tony Gabbiano, feather by feather: the same gull, his wings, legs, tail, beak, fry, shades, chain, horn and medal under their own names, in feathers, horn, scales and gold; the wings go through their poses; a hit stands his hair on end; ?tonyGull=0 races the first cut, step for step', async () => {
+  const me = json(await call('race_options')).characters.find(c => c.id === 'tonyGull');
+  assert.ok(me && me.name === 'Tony Gabbiano', 'the same racer: ' + JSON.stringify(me));
+  const rivals = ['vinnyCorvo', 'tonyGuido', 'migizi', 'khan', 'juanJr'];
+  const grid = async () => { json(await call('race_setup', { course: 'Victoria', character: 'tonyGull', seed: 3, rivals })); try { json(await call('race_start')); } finally { json(await call('race_setup', { rivals: null })); } };
+  await grid();
+  const node = async (name) => json(await call('scene_graph', { root: name, depth: 0 })).root;
+  for (const k of ['tgl-wing-l', 'tgl-wing-r', 'tgl-leg-l', 'tgl-leg-r', 'tgl-beak', 'tgl-beak-ink', 'tgl-fry', 'tony-shades', 'tony-chain', 'tony-horn', 'tony-medal']) assert.equal((await node(k)).name, k, 'he has his ' + k);
+  // the same two seconds on both cuts, for the end of the check: nothing he wears may touch the race
+  const run = json(await call('race_drive', { seconds: 2 })), mark = r => JSON.stringify([r.raceTime, r.you.distance, r.standings.map(q => [q.character, q.place, q.total])]);
+  const at = mark(run), hand = async () => (await node('tgl-hand-l')).position, a = await hand();
+  json(await call('race_pose', { expression: 'spread', hold: 0.5 })); let far = 0; for (let i = 0; i < 12; i++) { json(await call('race_drive', { seconds: 0.2 })); const b = await hand(); far = Math.max(far, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); }
+  assert.ok(far > 3, 'the wings open, feathers and all: ' + far.toFixed(2));
+  json(await call('race_fx', { hit: 1 })); json(await call('race_drive', { seconds: 3 }));
+  assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors');
+  assert.ok(image(await call('race_sheet', { rest: true, cell: 200 })), 'his sheet');
+  // ?tonyGull=0, on a page of its own: the first cut, and the same race to the step
+  const { chromium } = await import('playwright'), exe = ['/opt/pw-browsers/chromium'].find(fs.existsSync);
+  const b = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const sp = json(await call('scene_pages')), n = sp.pages.length, tab = await b.newPage({ viewport: { width: 420, height: 280 } });
+    await tab.goto(`http://localhost:${sp.port}/index.html?mcp=${sp.port}&tonyGull=0`, { waitUntil: 'load', timeout: 180000 });
+    for (let k = 0; k < 180 && json(await call('scene_pages')).pages.length <= n; k++) await new Promise(q => setTimeout(q, 1000));
+    assert.ok(json(await call('scene_pages')).pages.length > n, 'the ?tonyGull=0 page connected');
+    await grid(); for (const k of ['tgl-wing-l', 'tgl-beak', 'tony-shades']) assert.equal((await node(k)).name, k, 'the first cut has its ' + k); assert.ok((await callRaw('scene_graph', { root: 'tgl-beak-ink', depth: 0 })).isError, 'and no line of its own round the beak');
+    assert.equal(mark(json(await call('race_drive', { seconds: 2 }))), at, 'the same race, step for step');
+    assert.equal(json(await call('page_logs', { level: 'error' })).entries.length, 0, 'no page errors with ?tonyGull=0');
+  } finally { await b.close(); }
+  for (let k = 0; k < 30 && json(await call('scene_pages')).pages.length > 1; k++) await new Promise(q => setTimeout(q, 500));
+});
+
 await check('Tony the Guido, the boardwalk king: his name on his back spells itself a letter a beat and flashes whole, blazes on a boost as the shades drop, loses its N to a hit; the fist lands with a sunburst; only the winner pumps; ?tony=0 races the first cut, step for step', async () => {
   const me = json(await call('race_options')).characters.find(c => c.id === 'tonyGuido');
   assert.ok(me && me.name === 'Tony the Guido', 'the same racer: ' + JSON.stringify(me));
@@ -3570,8 +3601,12 @@ await check('Tony Gabbiano: on the roster; a beak, a fry, two wings, two legs an
   const flight = async () => (await node('tgl-flight')).position, sig = {};
   for (const sty of ['gull', 'raptor', 'pigeon', 'duck', 'swan', 'hummer']) {
     json(await call('race_pose', { expression: sty, hold: 0.1 })); json(await call('race_pose', { expression: 'fly', hold: 6 })); json(await call('race_drive', { seconds: 1.2 }));
-    const f0 = await flight(); json(await call('race_drive', { seconds: 2 })); const f1 = await flight(), up = await stance();
-    sig[sty] = { rate: +((f1[0] - f0[0]) / 2).toFixed(2), depth: +f1[1].toFixed(2), fold: +(1 - f1[2]).toFixed(2) };
+    let up = null;
+    for (let k = 0; k < 4 && !(sig[sty] && sig[sty].rate > 0.4); k++) {   // (a style that beats and then glides glides for some bars of the music, whose clock is the room's: two seconds may fall wholly in the glide, so it is looked at again)
+      if (k) json(await call('race_pose', { expression: 'fly', hold: 6 }));
+      const f0 = await flight(); json(await call('race_drive', { seconds: 2 })); const f1 = await flight(); up = await stance();
+      sig[sty] = { rate: +((f1[0] - f0[0]) / 2).toFixed(2), depth: +f1[1].toFixed(2), fold: +(1 - f1[2]).toFixed(2) };
+    }
     assert.ok(sig[sty].rate > 0.4 && up[2] > 3 && up[0] < 0.08, sty + ': in the air, flat, and beating: ' + JSON.stringify([sig[sty], up]));
   }
   // any two styles are told apart by the beat's rate (by a third), the stroke's depth (by a quarter of a radian) or the wrist's fold (by 0.15)
