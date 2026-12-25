@@ -272,3 +272,14 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   const wave=src.match(/if\(pose>2\.5 && pose<3\.5\)\{[^\n]*armZR=([\d.]+)\+([\d.]+)\*h1[^\n]*elZR=([\d.]+)-([\d.]+)\*h1/).slice(1).map(Number); for(const h of [0,1]){ const up=wave[0]+wave[1]*h, el=wave[2]-wave[3]*h; assert(up<1.95&&el>.8&&up+el>2.5&&up+el<3.2,'one who waves holds the arm up like a plank: '+[up,el]); }
   assert(/acwPA=-1\.42-clamp\(atan\(tb\.y-31\.0/.test(src),'one who points does not point at the bird');
 }
+{
+  // GROWN WOMEN (the steward, 2026-12-25: "that last woman's ribcage seemed too big", "no breast fat tissue", "neck and forearm bone thicknesses"): a woman's breast stands out
+  // from the ribs under it and her ribs narrow to a waist; a child has neither, and is never cut from her table. The wrist is thin, also with the measured skin laid on.
+  const T=new Function(readFileSync(new URL('e3_tables.js',import.meta.url),'utf8')+';return {M:FBT_M,F:FBT_F};')(), U=new Function(readFileSync(new URL('e3_muscle.js',import.meta.url),'utf8')+';return {AT:FBM_AT,M:FBM_M,F:FBM_F};')(), cm=163/39.45;
+  const row=y=>T.F.T.reduce((a,b)=>Math.abs(b[0]-y)<Math.abs(a[0]-y)?b:a), per=(a,b)=>Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))), round=y=>{ const [,w,f,b]=row(y); return per(w,(f+b)/2)*cm; };
+  const out=(row(28.6)[2]-row(25)[2])*cm; assert(out>3.8&&out<6.5,'her breast stands '+out.toFixed(1)+' cm out from under it'); assert(round(25)<79,'her ribs are '+round(25).toFixed(0)+' cm round under the breast'); assert(round(24)<78&&round(18.6)-round(24)>15,'she has no waist');
+  const front=kind=>{ const P=personGeo(kind,false,true).attributes, z=(a,b)=>{ let m=-9; for(let i=0;i<P.position.count;i++){ const y=P.position.getY(i), q=P.aPS.getX(i); if(Math.floor(q+.002)===0&&y>a&&y<b&&Math.abs(P.position.getX(i))<2.6) m=Math.max(m,P.position.getZ(i)); } return m; }; return z(28,30)-z(24.6,25.8); };
+  const her=front('nbikini'), kid=front('nkid'); assert(her>.7,'the built woman has lost her breast: '+her.toFixed(2)); assert(kid<.5,'a child has a grown figure: '+kid.toFixed(2));
+  const G={}; for(const [k,u] of [['M',175/39.45],['F',cm]]){ const M=U.AT.A, [q,b]=U[k].A.rest, B=Buffer.from(b,'base64'), H=new Int16Array(B.buffer.slice(B.byteOffset,B.byteOffset+B.length)), j=Math.round((10.6-M.v0)/(M.v1-M.v0)*(M.nv-1)); let m=0; for(let i=0;i<M.nu;i++) m+=H[j*M.nu+i]*q/M.nu; G[k]=m*2*Math.PI*u; assert(G[k]<.6,'the skin laid on makes the forearm '+G[k].toFixed(1)+' cm thicker above the wrist'); }
+  console.log(`Grown women: the breast stands ${out.toFixed(1)} cm out over what lies under it; as plain eggs the bottom of the ribs is ${round(26).toFixed(0)} cm round, the waist ${round(24).toFixed(0)}, the hips ${round(18.6).toFixed(0)}; a child's front is straight (${kid.toFixed(2)} against ${her.toFixed(2)}); forearms thicker by ${G.F.toFixed(1)} and ${G.M.toFixed(1)} cm at most from the skin laid on.`);
+}
