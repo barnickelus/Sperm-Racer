@@ -613,7 +613,7 @@
     float limp=old>0.6 ? step(0.8,fract(h2*17.3))*(fract(h3*3.3)>0.5 ? 1.0 : -1.0) : 0.0;                  // (a sore hip, now and then, among the old: which side)
     acwPz=(1.0-step(3.5,pose)*step(pose,6.5))*(0.83*old*old-(1.15+0.3*(h2-0.5))*(1.0-0.35*step(1.5,pose)*step(pose,2.5)));   // (as pz below, at the shoulders)
     // the joints: thighs and knees, shoulders and elbows (positive swings back), the arms' lift out to the side
-    float legL=0.0, legR=0.0, knL=0.04, knR=0.04, armL=-0.04, armR=-0.04, armZL=-0.12-0.05*fem, armZR=0.12+0.05*fem, elL=-0.2, elR=-0.2, elZL=0.0, elZR=0.0, bodyY=0.0, lie=0.0, lap=0.0, stnd=1.0;
+    float legL=0.0, legR=0.0, knL=0.04, knR=0.04, armL=-0.04, armR=-0.04, hng=0.12+fem*mix(-0.035,0.05,skt), armZL=-hng, armZR=hng, elL=-0.2, elR=-0.2, elZL=0.0, elZR=0.0, bodyY=0.0, lie=0.0, lap=0.0, stnd=1.0;
     armZL-=0.1*skt; armZR+=0.1*skt;                                                                       // (in a skirt or a long coat the arms hang a little wider, clear of it)
     // the trunk moves too, not only the limbs: lean (forward is positive), twist (the shoulders against the hips), roll (the
     // shoulders' tilt), sway (the hips over one foot or the other), rise (the chest with the breath), shrug, the head's own tilt
@@ -679,7 +679,7 @@
       // (the shoulder is pushed up only as far as the straight arm reaches the ground: worked out for the trunk as for the arm, or the two part beside the neck)
       if(way<1.5 && (part<0.5 || pArm)){ acwProp(163.4-1.0*h1,-0.65,lean,hy,0.13+0.1*fatP,0.28-0.08*fatP); shrug-=acwGap*(1.0-up); }
       if(pLeg || pSk || pArm){ vec2 l=vec2(17.4,1.95), r=vec2(16.2+1.1*h2,1.95); pitL=pitR=-1.15;
-        if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
+        if(way<1.5){ if(h3<0.4){ r=vec2(9.8+0.8*h1,1.7); pitR=0.0; } } else if(way>1.5 && way<2.5){ l=vec2(10.4,1.7); r=vec2(11.2,1.7); pitL=pitR=0.0; } else if(way>2.5 && way<3.5){ if(h1<0.5){ l=vec2(9.4,1.7); pitL=0.0; } else { r=vec2(9.4,1.7); pitR=0.0; } }
         else if(way>4.5){ l=r=vec2(14.6,1.95); spL=spR=0.3; }
         if(up>0.0){ float uq=(1.0-up)*(1.0-up); l=vec2(l.x*uq,mix(l.y,1.7,min(1.0,up*3.0))); r=vec2(r.x*uq,mix(r.y,1.7,min(1.0,up*3.0))); pitL*=1.0-min(1.0,up*3.0); pitR*=1.0-min(1.0,up*3.0); }
         l=acwLeg(l.x,l.y-hy); r=acwLeg(r.x,r.y-hy); legL=l.x; knL=l.y; legR=r.x; knR=r.y; }
