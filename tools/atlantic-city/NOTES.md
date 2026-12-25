@@ -10,6 +10,24 @@ were moved here on that day, lightly edited to leave out that project's own chec
 **Live since 24 December 2026** at his word ("Yes put on main"): the people rebuilt on measured bones, the push as a force, the heart and lungs (the 24 December rounds below; edition `e8b461db`, main at `f77bb11`). All 1,064 live
 files match the build; all five years were played on the live page without an error. Tony's accent trial is not in it. Where an entry below says "not live", it was so when written.
 
+## 2026-12-25, twentieth round: grown women, thin wrists
+
+The nineteenth round went live on 25 December at the steward's word (edition `2af18794`, main at `b94e924`; five years played there, voices and the racing game open, no errors).
+Then his words: "Study figure drawing. That last woman's ribcage seemed too big and possibly oriented wrongly. The women also seem to have no breast fat tissue. This is
+important to get correct if we want women to look like adults and not children", and, with rings round the study woman's neck and forearm, "Neck and forearm bone thicknesses".
+- **What was wrong.** Her bones were right (72 cm round the ribs, 76 with the muscles). The skin was laid on in one smooth coat that added 12 to 16 cm there: it padded the ribs and
+  ironed the breast flat (97 cm at the bust, 93 under it), and the belly stood as far forward as the ribs, so the cage read as an upright barrel.
+- **The breast** is a body of its own now (`breast` in `anatomy/anatomy.mjs`), laid on after the skin, in the pose too (`rig.mjs`): from the second rib to the sixth, sloping above, full
+  below, a fold under it. The skin over her ribs is thinner, her belly lies back under the arch of the ribs (`flat`). A heavy woman keeps her old weight there. Study woman: 97 at the bust,
+  about 76 to 80 where the breast ends, 72 at the waist, 103 at the hips. For comparison, two surveys found by search (women soldiers: about 91, 77, 84, 99; read from a table whose rows were partly out of line).
+- **Neck and forearm.** The study's neck went from 12.6 to 10.3 cm across, her wrist from 18.5 to 15 cm round, his from 18.5 to 16 (`taper`, `nk`). The game's tables had thin wrists already, but
+  the measured skin laid on whoever is near (`e3_muscle.js`) added 2 to 2.5 cm round the forearm above the wrist. It adds nothing there now.
+- **Made again:** `to-game.mjs <folder> <out> her 31` cuts only the woman's trunk below that height; all fourteen poses anew (`to-muscle.sh`, whose one argument is the file to write). The arm that leans draws
+  the ribs along by .3 in the measuring too, as in the game since the nineteenth round (it still said .66).
+- **Hair** in front lies on the breast and what is worn there (`over` in `nfLocks`); before, its ends came through the cloth. No points were added.
+- `check-figure.mjs` holds it: the breast, the waist, a child's straight front (children are never cut from her table), nothing added above the wrist.
+- Left: an end of hair can still slip into a wide summer dress; a frock of 1927 is flat by its cut.
+
 ## 2026-12-25, nineteenth round: the shoulder blade, lifted arms, ankles and hair
 
 From his iPad pictures: "The npc shoulder/arm movements are kinda weird, especially arms raised over head. The ankle joint with foot movement seems a little stiff and simplified"; "Some characters tops of heads have bald spots"; "Her arms and lean are still off, check reference for correction"; and, with two redrawn versions of one of my own pictures, "I think you are having issues with the floating scapulas and how muscles, bone and fascia hold with it". **On the working branch only; not live.**
