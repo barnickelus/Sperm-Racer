@@ -10,6 +10,23 @@ were moved here on that day, lightly edited to leave out that project's own chec
 **Live since 24 December 2026** at his word ("Yes put on main"): the people rebuilt on measured bones, the push as a force, the heart and lungs (the 24 December rounds below; edition `e8b461db`, main at `f77bb11`). All 1,064 live
 files match the build; all five years were played on the live page without an error. Tony's accent trial is not in it. Where an entry below says "not live", it was so when written.
 
+## 2026-12-25, nineteenth round: the shoulder blade, lifted arms, ankles and hair
+
+From his iPad pictures: "The npc shoulder/arm movements are kinda weird, especially arms raised over head. The ankle joint with foot movement seems a little stiff and simplified"; "Some characters tops of heads have bald spots"; "Her arms and lean are still off, check reference for correction"; and, with two redrawn versions of one of my own pictures, "I think you are having issues with the floating scapulas and how muscles, bone and fascia hold with it". **On the working branch only; not live.**
+
+Done
+- **The shoulder.** He was right about the cause. Leaning back, the ribs and the breast followed the arm by two thirds, so neck, shoulder and breast ran into one sheet. Now the ribs keep the breast (0.3 at most), the turn is spread down the length of the shoulder muscle, and the head of the arm bone is a ball under the skin (`THE CAP`, `e_people.js`), whichever way the arm goes. The armpit is a fold again. The belly goes flat when the trunk is drawn long. The top of a two-piece suit runs under the arm and slants to the back, clear of the fold.
+- **Lifted arms.** Waving, playing, calling, shooing and shaking a fist held the arm up like a plank. The upper arm now goes to about the level and the forearm stands up from there, the hand a little later than the forearm. One who points, points at the bird.
+- **The ankle** bends over the length of the heel cord instead of in a collar, and a foot in the air hangs with its inner edge up and comes level as it is set down.
+- **Bald spots.** The far figure's cap of hair had flat facets that cut under the skull, up to 9 % of the scalp. It stands off by as much now. On an iPad everybody but the nearest few is drawn with the far figure, and those few places went to whoever stood first in the list; now they go to the nearest.
+- **Long hair** on the far figure: three sides to a lock instead of four and more steps along it, so it curves (9 points more to a head). It lies on the shoulders and no longer stands on them as a box.
+
+Learned (opinion)
+- His redrawn pictures over the same view are the best measure there is: laid over mine they showed the height and the lean were right and only the holding together was wrong.
+
+Open
+- The far figure's seat has square corners. Tony's accent trial awaits his ear.
+
 ## 2026-12-24, eighteenth round: whoever is near has a heart and lungs
 
 "Is it possible to render interactions on a proximity basis. So any character could potentially trigger advanced behavioral diagnostics. Current activity 1-10 -> heart rate -> breathing pattern -> voice control adjust ->

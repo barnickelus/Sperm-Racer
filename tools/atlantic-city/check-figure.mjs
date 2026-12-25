@@ -256,3 +256,19 @@ console.log('Face-only triangles',old.children[0].geometry.index.count/3);consol
   console.log(`Lines on the body: ${lines} in all, a man's and a woman's, front and back, at rest and with the arm back.`);
   console.log(`Muscles: ${n} maps whole, ${(most*4.4).toFixed(1)} cm out or in at most, and they reach the trunk, the arms and the legs.`);
 }
+
+// NO BALD SPOTS (the steward, 2026-12-24: "Some characters tops of heads have bald spots"): from every side the hair lies outside the skull, in the far
+// figure too, which on a tablet is what all but the nearest few are drawn with. A cap of flat facets cuts under a round skull unless it stands off by as much.
+{
+  const c=[0,37.49,-.04]; let worst=0; for(const kind of KINDS){ const g=personGeo(kind,false,0), P=g.attributes.position.array, A=g.attributes.aPS.array, I=g.index.array, hair=[], skull=[];
+    for(let t=0;t<I.length;t+=3){ const i=I[t]; if(A[i*3]!==5) continue; (Math.floor(A[i*3+1])===0 && Math.floor(A[i*3+2]+.002)===18 ? skull : hair).push([0,1,2].map(k=>[0,1,2].map(q=>P[I[t+k]*3+q]-c[q]))); }
+    const out=(L,d)=>{ let m=0; for(const [a,b,e] of L){ const u=b.map((v,i)=>v-a[i]), v=e.map((w,i)=>w-a[i]), h=[d[1]*v[2]-d[2]*v[1],d[2]*v[0]-d[0]*v[2],d[0]*v[1]-d[1]*v[0]], det=u[0]*h[0]+u[1]*h[1]+u[2]*h[2]; if(Math.abs(det)<1e-9) continue; const s=a.map(w=>-w), p=(s[0]*h[0]+s[1]*h[1]+s[2]*h[2])/det; if(p<0||p>1) continue; const q=[s[1]*u[2]-s[2]*u[1],s[2]*u[0]-s[0]*u[2],s[0]*u[1]-s[1]*u[0]], w=(d[0]*q[0]+d[1]*q[1]+d[2]*q[2])/det; if(w<0||p+w>1) continue; m=Math.max(m,(v[0]*q[0]+v[1]*q[1]+v[2]*q[2])/det); } return m; };
+    let n=0, bad=0; for(let j=0;j<10;j++) for(let k=0;k<24;k++){ const a=(k+.5)/24*2*Math.PI, t=(j+.5)/10*(Math.cos(a)>.62?.85:1.35), d=[Math.sin(t)*Math.sin(a),1.28*Math.cos(t),1.2*Math.sin(t)*Math.cos(a)], s=out(skull,d); if(!s) continue; n++; const h=out(hair,d); if(h>0&&h<s) bad++; }
+    if(n){ worst=Math.max(worst,bad/n); assert(bad/n<.02,'the scalp shows through the hair of '+kind+': '+(100*bad/n).toFixed(0)+' %'); } }
+  console.log(`Hair: no scalp shows through it from any side, ${(100*worst).toFixed(1)} % at the worst, in the far figure.`);
+  // THE SHOULDER (the steward, 2026-12-24 and 25: "arms raised over head", "floating scapulas"): the ribs keep the breast when the arm goes back, the head of
+  // the arm bone is a ball under the skin, and an arm that waves or calls is lifted to about the level, the forearm standing up from there: no planks.
+  const src=readFileSync(new URL('e_people.js',import.meta.url),'utf8'), drag=+src.match(/wA=mix\(wA,1\.0,([\d.]+)\*prp/)[1]; assert(drag<=.35,'the arm drags the ribs and the breast along: '+drag); assert(src.includes('// (THE CAP.'),'the shoulder has lost its cap');
+  const wave=src.match(/if\(pose>2\.5 && pose<3\.5\)\{[^\n]*armZR=([\d.]+)\+([\d.]+)\*h1[^\n]*elZR=([\d.]+)-([\d.]+)\*h1/).slice(1).map(Number); for(const h of [0,1]){ const up=wave[0]+wave[1]*h, el=wave[2]-wave[3]*h; assert(up<1.95&&el>.8&&up+el>2.5&&up+el<3.2,'one who waves holds the arm up like a plank: '+[up,el]); }
+  assert(/acwPA=-1\.42-clamp\(atan\(tb\.y-31\.0/.test(src),'one who points does not point at the bird');
+}
