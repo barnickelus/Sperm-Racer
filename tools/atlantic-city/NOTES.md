@@ -28,6 +28,17 @@ important to get correct if we want women to look like adults and not children",
 - `check-figure.mjs` holds it: the breast, the waist, a child's straight front (children are never cut from her table), nothing added above the wrist.
 - Left: an end of hair can still slip into a wide summer dress; a frock of 1927 is flat by its cut.
 
+### The same day, after his pictures of her redrawn (seven: front, side, three-quarter, back, and leaning on a towel)
+
+- Her outline was measured in his pictures every 3 cm, from the front and the side, and laid over the study at the same height. The study was 2 cm too wide on each side at waist and hip, 5 cm too deep in
+  the upper back, and bulged at the outside of the thigh. Shoulders, knees and ankles agreed.
+- Taking the difference off the skin alone ate holes in her. So the whole frame is narrower (`FRAME`, `frame` in `anatomy/anatomy.mjs`): bone, muscle, breast and skin are drawn in together, as paths,
+  so the rig bends the same narrower muscles. What runs out to the arm keeps its end there. These are no longer the measured bones: they are those bones on a slighter woman.
+- Waist and back follow the pictures nearly whole; hip, thigh, seat and breast only part of the way, because the woman of the pictures is a slim one and a whole crowd starts from this figure
+  (tried whole: the slightest women looked like girls). Study: 87 at the bust, 63 at the waist, 94 at the hips.
+- Her legs are cut anew too (`her` in `to-game.mjs`). Her arms hang nearer the hips, wider only over a skirt (`hng` in `e_people.js`). Of those who lean on their hands, two in five have a knee up.
+- The pictures themselves stay out of the repository. The eight browser tests passed on the version before this one.
+
 ## 2026-12-25, nineteenth round: the shoulder blade, lifted arms, ankles and hair
 
 From his iPad pictures: "The npc shoulder/arm movements are kinda weird, especially arms raised over head. The ankle joint with foot movement seems a little stiff and simplified"; "Some characters tops of heads have bald spots"; "Her arms and lean are still off, check reference for correction"; and, with two redrawn versions of one of my own pictures, "I think you are having issues with the floating scapulas and how muscles, bone and fascia hold with it". **On the working branch only; not live.**
