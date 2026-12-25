@@ -6,8 +6,8 @@
   // one step down, and it never steps up again in the same sitting (a picture that keeps changing its mind is worse than either).
   const PACE={ lv:0, ema:16, slow:0, seen:0, on:typeof isTouch!=='undefined' && isTouch };
   // [the most points in the sheet; how near one must be to be drawn in the fine figure, and at most how many are; from where on
-  //  the thin one does]
-  const PACE_STEPS=[[2.0e6,140,9,460],[1.5e6,120,7,400],[1.15e6,95,5,330]];
+  //  the thin one does. The nearest come first, so the reach costs nothing beyond the number]
+  const PACE_STEPS=[[2.0e6,190,9,440],[1.5e6,160,7,390],[1.15e6,130,5,330]];
   function paceSet(){ if(!PACE.on) return; const s=PACE_STEPS[PACE.lv]; LUX.MAXPX=s[0]; crowdView.reach(s[1],s[2],s[3]); }
   function paceInit(){ if(!PACE.on) return; if(LUX.ok===null && SAFE.level<1 && renderer.capabilities.isWebGL2) LUX.aa='msaa'; paceSet(); }
   // (now: the clock of the frame, in seconds. A gap of a quarter of a second is a page that was put away, not a slow one)

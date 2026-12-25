@@ -130,7 +130,7 @@
   // over the outside of the arm, or down the back, by the way round it grows. Each waves in its own time and ends in a point that
   // turns out a little; neighbours wave nearly together, so that they read as one head of hair. What is on the head turns with it; the rest stays on the shoulders (PPL_VTX: the locks). ln 28 to 31: how
   // light a lock is, so that they stay apart. o.n: how many; o.end: how far down (a height); o.wave.
-  function nfLocks(F, o={}){ const n=F.lite?15:o.n||(F.fine?23:9), end=o.end||26.2, wave=o.wave==null?.52:o.wave, m=F.lite?11:F.fine?(F.hull?13:16):8, k=4, rq=(i,q)=>{ const v=Math.sin(i*127.1+q*311.7+3.3)*43758.5453; return v-Math.floor(v); };
+  function nfLocks(F, o={}){ const n=F.lite?15:o.n||(F.fine?23:9), end=o.end||26.2, wave=o.wave==null?.52:o.wave, m=F.lite?11:F.fine?(F.hull?13:16):11, k=F.fine?4:3, rq=(i,q)=>{ const v=Math.sin(i*127.1+q*311.7+3.3)*43758.5453; return v-Math.floor(v); };
     for(let i=0;i<n;i++){ const u=(i+.5)/n, d=(1.0+u*(2*Math.PI-2.0)), a=d>Math.PI?d-2*Math.PI:d, sd=a<0?-1:1, A=Math.abs(a), r1=rq(i,1), r2=rq(i,2), r3=rq(i,3), front=A<1.55, side=A>=1.55&&A<2.15;
       // (where it lies below the jaw: x out, z forward, at the shoulder, at the breast or the shoulder blade, and at its end)
       const X=front ? [2.1+.45*r1,2.3+1.1*(A-1.0)+.3*r2,2.15+1.5*(A-1.0)+.5*r3] : side ? [3.05+.4*r1,3.75+.45*r2,4.1+.7*r3] : [3.0*Math.sin(A)+.4,3.8*Math.sin(A)+.2+.4*r2,4.2*Math.sin(A)+.5*r3-.1], Z=front ? [1.35,3.05+.35*r1,3.15+.35*r2] : side ? [-1.0-.7*r1,-2.3-.6*r2,-2.7-.5*r3] : [-2.3+.5*Math.sin(A),-3.55-.3*r1,-3.75-.45*r2];
@@ -138,7 +138,7 @@
       const P=[sk(.82,1.06), sk(1.35,1.14+.05*r2), [2.62*Math.sin(a)+sd*.12,35.7,-.04+2.8*Math.cos(a)], [sd*X[0],33.4,Z[0]], [sd*X[1],31.4,Z[1]], [sd*(X[1]+X[2])/2,(31.2+E)/2,(Z[1]+Z[2])/2-.1], [sd*X[2],E+.7,Z[2]], [sd*(X[2]+.45),E,Z[2]+(front?.25:-.2)]], K=P.length-1;
       const at=t=>{ const v=t*K, q=Math.min(K-1,Math.floor(v)), e=v-q, p0=P[Math.max(0,q-1)], p1=P[q], p2=P[q+1], p3=P[Math.min(K,q+2)]; return [0,1,2].map(c=>.5*(2*p1[c]+(p2[c]-p0[c])*e+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*e*e+(3*p1[c]-p0[c]-3*p2[c]+p3[c])*e*e*e)); };
       const tx=Math.cos(a), tz=-Math.sin(a), ph=1.7*a+1.1*r3, fq=1.22+.2*r2, w=(o.w||.78)*(F.lite?1.25:1)*(.8+.4*r1), C=[]; for(let j=0;j<m;j++){ const c=at(j/(m-1)), g=wave*Math.max(0,Math.min(1,(36.4-c[1])/4)), b=Math.sin(c[1]*fq+ph)*g; C.push([c[0]+tx*b, c[1], c[2]+tz*b+Math.cos(c[1]*fq+ph)*g*.3*(front||side?1:-1)]); }
-      F.rings((j,q)=>{ const t=j/(m-1), c=C[j], e=C[Math.max(0,j-1)], h=C[Math.min(m-1,j+1)], dy=h[1]-e[1]||-1, wd=w*(.62+.38*Math.min(1,t*4))*Math.pow(Math.max(0,Math.min(1,(1-t)/.42)),.85), an=q/k*2*Math.PI, x=wd*Math.cos(an), y=wd*.36*Math.sin(an);
+      F.rings((j,q)=>{ const t=j/(m-1), c=C[j], e=C[Math.max(0,j-1)], h=C[Math.min(m-1,j+1)], dy=h[1]-e[1]||-1, wd=w*(.62+.38*Math.min(1,t*4))*Math.pow(Math.max(0,Math.min(1,(1-t)/.42)),.85), an=q/k*2*Math.PI+(k===3?Math.PI/2:0), x=wd*(k===3?1.4:1)*Math.cos(an), y=wd*.36*Math.sin(an);
         const sl=-((h[0]-e[0])*tx+(h[2]-e[2])*tz)/dy; return [c[0]+tx*x+Math.sin(a)*y, c[1]+sl*x*.9, c[2]+tz*x+Math.cos(a)*y]; }, m,k,5,8,Object.assign({opt:19,ln:28+Math.floor(rq(i,4)*3.99)},F.fine ? {across:(j,q)=>Math.cos(q/k*2*Math.PI)} : {})); } }
 
   // A straw hat for the beach: one line for its brim, a little lower before and behind than at the sides, a round crown, a band.
