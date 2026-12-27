@@ -21,7 +21,10 @@
       [['v','Leave me. I blend in.'],['t','Get up! People are lookin’!'],['v','That’s new.']],
       [['v','I’m okay. My face broke the fall.'],['t','Your face WAS the fall!']],
       [['v','I saw the wall. The wall saw me. Only one of us had plans.']],
-      [['v','I’d complain, but I was the one movin’.'],['t','That’s very mature, Vin.'],['v','That’s the concussion.']] ] },
+      [['v','I’d complain, but I was the one movin’.'],['t','That’s very mature, Vin.'],['v','That’s the concussion.']],
+      [['t','You see that wall, Vin? That wall’s FINISHED in this town.'],['v','It’s a wall, Tony.'],['t','Not for long!']],
+      [['t','Who put that there? WHO? I want a name!'],['v','A bricklayer. Years ago.'],['t','Then I want his KIDS!']],
+      [['t','Hey, WALL! You wanna try that with somebody your own size?'],['v','It’s forty feet tall, Tony.'],['t','So it’s a COWARD!']] ] },
     // down hard on the boards, a roof or the street
     crash:{ t:[
       [['t','And THAT is how you stick a landin’!'],['v','You stuck, all right.']],
@@ -65,10 +68,15 @@
     flop:{ t:[
       [['t','Water’s hard today. You feel that? Hard water.'],['v','That’s not what that means.']],
       [['t','Cannonball!'],['v','You say it BEFORE, Tony.']],
-      [['t','I’m a seabird. That was a sea thing. You wouldn’t get it.']] ],
+      [['t','I’m a seabird. That was a sea thing. You wouldn’t get it.']],
+      [['t','Belly first. That’s how the old-timers did it.'],['v','The old-timers are all dead, Tony.'],['t','Of NATURAL causes!']],
+      [['t','I slapped it and it slapped back. That’s respect.']] ],
       v:[
       [['v','Crows don’t do water. Now everybody knows why.']],
-      [['v','I’m wet, I’m cold, and a fish just gave me a look.'],['t','What kind of look?'],['v','Pity.']] ] },
+      [['v','I’m wet, I’m cold, and a fish just gave me a look.'],['t','What kind of look?'],['v','Pity.']],
+      [['t','Hey, OCEAN! Pick on somebody your own size!'],['v','It’s bigger than everybody, Tony. That’s its whole thing.']],
+      [['t','I’m comin’ in after ya! Hold on!'],['v','I’m in two inches of it.'],['t','I’m comin’ in anyway!']],
+      [['v','I went in the sea. I’d like to apologize to the sea.']] ] },
     // bounced off somebody
     boop:{ t:[
       [['t','I let that one win. Professional courtesy.'],['v','You bounced, Tony.'],['t','I RICOCHETED.']],
@@ -88,10 +96,14 @@
     boing:{ t:[
       [['t','Boing! Did you see the height on that?'],['v','They saw it. They’re holdin’ their head.']],
       [['t','That’s a good head. Lotta spring in it.']],
-      [['t','They were usin’ it as a hat rack. I’m the hat!']] ],
+      [['t','They were usin’ it as a hat rack. I’m the hat!']],
+      [['t','I bounced! You see that? I got BOUNCE!'],['v','So does a dropped roll.']],
+      [['t','That’s how you make an entrance, Vin. Off the top.'],['v','You made an exit. Off the top.']] ],
       v:[
       [['v','Excuse me. Pardon me. Was that your good head?']],
-      [['v','That’s the highest I’ve got off anybody else’s head.'],['t','That don’t mean nothin’, Vin.'],['v','I know. I heard it too.']] ] },
+      [['v','That’s the highest I’ve got off anybody else’s head.'],['t','That don’t mean nothin’, Vin.'],['v','I know. I heard it too.']],
+      [['v','I meant to land on that. I just kept goin’.'],['t','That’s called missin’, Vin.'],['v','It’s called optimism.']],
+      [['t','You okay? Who did that? Point ’em out!'],['v','I did that, Tony. To them.'],['t','Then they had it comin’!']] ] },
     // a good one, for once
     clean:{ t:[
       [['t','Right on the money! Who’s got it? Say it. Who’s got it?'],['v','You got it, Tony.'],['t','I GOT IT!']],
@@ -166,6 +178,108 @@
     spray:{ a:[
       [['v','That wave took a swing at us.'],['t','It MISSED! They always miss!']],
       [['t','I’m not wet! This is SHINE!'],['v','You’re drippin’, Tony.']] ] },
+    // ---- the third crash in a little while, and the ones after it: they have been counting (whose crash: t or v; n: which one) ----
+    streak:{ t:[
+      {n:3, L:[['v','That’s three.'],['t','Who’s countin’?'],['v','Me. I started a tab.']]},
+      {n:3, L:[['t','Third time’s the charm.'],['v','That WAS the third time.'],['t','Then the fourth. The fourth is the charm.']]},
+      {n:3, L:[['v','You wanna talk about it?'],['t','About what?'],['v','Okay.']]},
+      {n:4, L:[['t','I’m testin’ the town. Structurally.'],['v','And?'],['t','It’s holdin’ up better than me.']]},
+      {n:4, L:[['v','Four. I’m startin’ to think it’s personal.'],['t','The ground started it.']]},
+      {n:4, L:[['t','Don’t say a word.'],['v','I wasn’t gonna.'],['t','You were THINKIN’ a word.']]},
+      {n:5, L:[['v','Five. You get a free one at ten.'],['t','A free what?'],['v','Hat. For the lumps.']]},
+      {n:5, L:[['t','I meant every one of those.'],['v','That’s the part that worries me.']]},
+      {n:5, L:[['v','You know birds are supposed to be GOOD at this.'],['t','Says who?'],['v','Everybody. The whole sky.']]},
+      {n:6, L:[['t','Okay. New plan. I walk.'],['v','You fall down walkin’ too.'],['t','Not as FAR, Vin.']]},
+      {n:6, L:[['v','I’m outta jokes, Tony.'],['t','Good.'],['v','No, it’s bad. I had a lot.']]},
+      {n:6, L:[['t','Vin. Be honest. Is it the sunglasses?'],['v','It’s the everything.']]} ],
+      v:[
+      {n:3, L:[['v','Three. I’m consistent. Say that for me.'],['t','You’re consistent.'],['v','Thank you.']]},
+      {n:3, L:[['t','That’s three, Vin.'],['v','I know. I was there for all of ’em.']]},
+      {n:3, L:[['v','Third time. I’m beginnin’ to see a pattern.'],['t','What pattern?'],['v','Me, and then the floor.']]},
+      {n:4, L:[['v','Four. My mother said I’d go far.'],['t','You went down.'],['v','She didn’t say which way.']]},
+      {n:4, L:[['t','You okay?'],['v','Define okay.'],['t','Alive.'],['v','Then barely.']]},
+      {n:4, L:[['v','I’d like the record to show I tried.'],['t','What record?'],['v','You’re keepin’ one. I can tell.']]},
+      {n:5, L:[['v','Five. At this point it’s a hobby.'],['t','Get a better hobby.'],['v','I tried stamps. No thumbs.']]},
+      {n:5, L:[['t','Vin, you’re embarrassin’ me in front of the whole city.'],['v','The city’s seen worse.'],['t','Name one.'],['v','You. Tuesday.']]},
+      {n:5, L:[['v','Maybe I’m not a bird. Maybe I’m a rock with feathers.'],['t','A rock would’ve landed that.']]},
+      {n:6, L:[['v','I’m gonna lie here a minute.'],['t','Take your time.'],['v','I’m gonna lie here a year.']]},
+      {n:6, L:[['t','Six!'],['v','Don’t count ’em, Tony.'],['t','Somebody’s gotta. For the insurance.']]},
+      {n:6, L:[['v','You go on without me.'],['t','We’re not goin’ anywhere.'],['v','Then stay without me.']]} ] },
+    // past counting: a word, now and then, and mostly none
+    numb:{ t:[
+      [['t','Nothin’. I got nothin’.']],
+      [['v','I’m not even lookin’ anymore.']],
+      [['t','Same as the last one. Put it on my tab.']],
+      [['v','Mm.']] ],
+      v:[
+      [['v','Yep.']],
+      [['t','I didn’t see it. I’m choosin’ not to.']],
+      [['v','That one I’m not gonna explain.']],
+      [['t','Vin.'],['v','I know.']] ] },
+    // ---- somebody shooed Vinny, scolded him for flying into them, or came after him: Tony has his back, to a fault
+    //      (the steward, 2026-12-27). He says it to them; Vinny is the one who knows who was in the wrong ----
+    backup:{ v:[
+      [['t','HEY! You shoo him, you shoo ME, pal!'],['v','Tony. I flew into the guy’s head.'],['t','And the head was in the WAY!']],
+      [['t','You got a problem with my partner? You got a problem with ME!'],['v','Tony, you weigh two pounds.'],['t','Two pounds of PROBLEM, Vin!']],
+      [['t','Nobody waves a hand at Vinny Corvo! NOBODY!'],['v','Everybody does, Tony. It’s fine.'],['t','It is NOT fine!']],
+      [['t','I know where you sit! I know your whole TOWEL!'],['v','Tony. Let it go.'],['t','I’m just sayin’. Nice towel. Be a shame.']],
+      [['t','You apologize to the crow! Right now!'],['v','I’ll apologize. I’m sorry, everybody.'],['t','Not YOU, Vin!']],
+      [['t','That’s my best friend you’re swingin’ at!'],['v','I’m your only friend.'],['t','So I can’t afford to lose ya!']],
+      [['t','One more word to him and I do somethin’ on your hat!'],['v','That’s your whole plan? The hat?'],['t','It’s a classic, Vin.']],
+      [['t','You want a piece of him, you go through me!'],['v','They could go around you, Tony. You’re a seagull.'],['t','Then I’ll CIRCLE!']],
+      [['t','Say you’re sorry! He’s SENSITIVE!'],['v','I’m not sensitive.'],['t','He’s VERY sensitive!']],
+      [['t','Remember this face! This face remembers YOU!'],['v','All seagulls got the same face, Tony.'],['t','That’s what makes us dangerous.']],
+      [['t','Vin, you want I should handle this? Say the word.'],['v','The word is no.'],['t','That ain’t the word.']],
+      [['t','Touch one feather on him. ONE. See what happens.'],['v','What happens?'],['t','I ain’t decided. But it’s BAD.']],
+      [['t','He’s with me! Anybody got somethin’ to say, say it to the gull!'],['v','They’re not sayin’ anything, Tony. They’re eatin’.'],['t','Smart. They’re scared.']],
+      [['t','You’re lucky he’s the nice one!'],['v','I’m not that nice.'],['t','He’s VERY nice! And I’m NOT!']] ] },
+    // ---- Vinny comes down hard and fast and lands it, as a crow does ----
+    stick:{ v:[
+      [['t','How do you DO that?'],['v','I don’t know. I get scared and my feet handle it.']],
+      [['v','Huh. Stuck it.'],['t','Show-off.'],['v','It was an accident. I was aimin’ for worse.']],
+      [['t','Ten! Ten outta ten!'],['v','Don’t.'],['t','From the Jersey judge, a TEN!']],
+      [['v','That’s the one thing I’m good at. Stoppin’.'],['t','It’s a skill, Vin.'],['v','It’s my whole personality.']],
+      [['t','I coulda done that.'],['v','Sure.'],['t','I CHOOSE not to.']],
+      [['v','Feet first. It’s the only thing my father taught me.'],['t','What’d he say?'],['v','“Feet first, Vincent.” Then he left.']],
+      [['t','You don’t even slow down!'],['v','I slow down. Right at the end. All at once.']],
+      [['v','Nobody clap. It makes me nervous and then I fall off.']] ] },
+    // ---- Tony goes into the sea from a height, as a gull does, or ducks under from the top, and comes up with something ----
+    plunge:{ t:[
+      [['t','THAT is a gull, Vin! Didja see the entry? No splash!'],['v','There was a splash.'],['t','A SMALL splash!']],
+      [['t','Got one! Fresh! You want half?'],['v','It’s lookin’ at me, Tony.'],['t','So look back!']],
+      [['t','Down, grab, up. Like a professional.'],['v','You came up backwards.'],['t','That’s the advanced way.']],
+      [['t','The sea’s my office, Vin. I’m very big down there.'],['v','Who knows you down there?'],['t','Fish. Mostly the ones I ate.']],
+      [['v','How’s the water?'],['t','Like a bath! A cold, salty, terrible bath. Get in!'],['v','I’m good.']],
+      [['t','You ever see a crow do that? No. ’Cause you can’t.'],['v','I can’t. I got other qualities.'],['t','Name two.'],['v','I’m dry.']],
+      [['t','In the water, Vin, I’m a different bird.'],['v','A better one?'],['t','A WETTER one. Which is better.']],
+      [['v','You were under a long time.'],['t','You were worried!'],['v','I was countin’. It’s different.']] ] },
+    // he went under and came up with nothing
+    nofish:{ t:[
+      [['t','They saw me comin’. Word gets around down there.'],['v','You got a reputation with fish?'],['t','A BAD one. The best kind.']],
+      [['t','Nothin’. The sea’s closed.'],['v','It’s the sea, Tony. It don’t close.'],['t','Then they’re hidin’.']],
+      [['t','I was just lookin’. I’m not even hungry.'],['v','Your stomach’s talkin’ louder than you are.']] ] },
+    // ---- Vinny sets down where no gull could: on somebody's head, and they let him; on a car, a tram or a rolling chair, and rides ----
+    onhead:{ v:[
+      [['t','Vin. You’re on a person.'],['v','I know. Don’t make it weird.']],
+      [['v','Nice up here. Warm. Smells like shampoo.'],['t','Get down, you’ll get attached.']],
+      [['t','How come they let YOU sit there?'],['v','I got a trustworthy weight.']],
+      [['v','They didn’t even flinch. I think we’re engaged.'],['t','That’s not how it works, Vin.'],['v','It’s the furthest I ever got.']],
+      [['t','You look like a hat.'],['v','I feel like a hat. It’s not bad. Hats got purpose.']],
+      [['v','I can see everything from here. It’s all people’s heads.'],['t','So pick a better one!'],['v','I like this one. It’s steady.']],
+      [['t','What if they walk off with ya?'],['v','Then I live there now. I’ve had worse landlords.']] ] },
+    onride:{ v:[
+      [['v','I’m ridin’. Look at me. I’m a passenger.'],['t','You got wings, Vin!'],['v','And now I got wheels too.']],
+      [['t','Where’s it goin’?'],['v','Don’t know. That’s the beauty of it.']],
+      [['v','No fare, no ticket, no questions. I should’ve done this years ago.'],['t','You’re a stowaway.'],['v','I’m an ornament. There’s a difference.']],
+      [['t','That ain’t a perch, Vin.'],['v','It is now. I got low standards and good feet.']],
+      [['v','You can land on anything if you don’t think about it.'],['t','That your secret?'],['v','That’s my secret for everything.']],
+      [['t','I couldn’t land on that.'],['v','You could. Once.']] ] },
+    // ---- Tony comes in fast on a rail or a lamp, and keeps it, just ----
+    teeter:{ t:[
+      [['t','Whoa. Whoa! I got it. I got it. Nobody breathe.'],['v','I’m breathin’, Tony.'],['t','VIN!']],
+      [['t','It’s narrow! Who makes a rail this narrow?'],['v','It’s a rail, Tony. That’s the width they come in.']],
+      [['t','Stuck it. Mostly. The wobble’s part of it.']],
+      [['t','You do it with the little feet. I got a full-size foot, Vin.'],['v','You got a full-size everything.']] ] },
     // something seen for the first time (by the sight's own name in the book of sights)
     sight:{
       lucy:[['t','It’s LUCY! Look at her! She’s still an ELEPHANT!'],['v','Same tin. Same door in the leg. She’s the only one who never changed for nobody.']],

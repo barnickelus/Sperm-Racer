@@ -194,6 +194,21 @@
     {id:'window', w:()=>1, L:[['v','I passed a window before. Didn’t know it was me. I felt bad for the guy.'],['t','Stand up straight, Vin. Do like me.'],['v','Then who’d be embarrassed?']]},
     {id:'parts',  w:()=>1, L:[['v','I tried workin’ on myself.'],['t','Yeah? How’d it go?'],['v','They don’t make the parts no more.']]},
     {id:'unbeat', w:()=>1, L:[['t','I’m undefeated, Vin. In fights.'],['v','How many fights?'],['t','That’s not how you ask the question.']]},
+    // (2026-12-27: Tony has Vinny's back to a fault; Vinny lands like a crow and Tony swims like a gull)
+    {id:'back1',  w:()=>1, L:[['t','Anybody gives you trouble, Vin, you tell me. Anybody.'],['v','You give me trouble.'],['t','And I’ll deal with me later!']]},
+    {id:'back2',  w:()=>1, L:[['v','You don’t gotta yell at everybody for me, Tony.'],['t','Who’s yellin’? I’m ADVOCATIN’!'],['v','You called a baby a punk.'],['t','It looked at ya funny!']]},
+    {id:'back3',  w:()=>1, L:[['t','You know I’d take a rock for you, Vin.'],['v','Somebody throwin’ rocks?'],['t','No. But if they were. First rock’s mine.']]},
+    {id:'back4',  w:()=>1, L:[['v','Why d’you stick up for me, Tony?'],['t','’Cause nobody else is gonna.'],['v','That’s... thank you. I think.'],['t','Don’t make it a thing.']]},
+    {id:'back5',  w:()=>1, L:[['t','That pigeon back there. He say somethin’ about you?'],['v','He said “coo.”'],['t','I didn’t like his tone.']]},
+    {id:'back6',  w:()=>1, L:[['t','I got a list, Vin. People who crossed you.'],['v','Who’s on it?'],['t','A lady with a broom. A cat. The wind.'],['v','The wind?'],['t','It knows what it did.']]},
+    {id:'land1',  w:()=>1, L:[['t','How come you land so good and I land so... how I land?'],['v','You come in like you’re owed somethin’.'],['t','I AM owed somethin’!'],['v','That’s how you land.']]},
+    {id:'land2',  w:()=>1, L:[['v','Landin’s easy. You just give up at the right moment.'],['t','That’s the saddest thing I ever heard.'],['v','It works, though.']]},
+    {id:'land3',  w:()=>1, L:[['t','Teach me the feet thing.'],['v','There’s no thing. I got small feet and low hopes.'],['t','I can’t do EITHER of those!']]},
+    {id:'swim1',  w:()=>1, L:[['v','How d’you float like that?'],['t','Confidence, Vin.'],['v','It’s oil. You’re oily.'],['t','Confidence and oil.']]},
+    {id:'swim2',  w:()=>1, L:[['t','Come in the water once. Just to the knees.'],['v','I got bird knees. They bend the other way. It’s not the same.']]},
+    {id:'swim3',  w:()=>1, L:[['v','You’re good in the water, Tony. I mean that.'],['t','...What d’you want?'],['v','Nothin’. I can say a nice thing.'],['t','Say it again. Slower.']]},
+    {id:'flirt0', w:()=>1, L:[['t','You ever been in love, Vin?'],['v','Once. A magpie. She took my best button and left.'],['t','You still think about her?'],['v','I think about the button.']]},
+    {id:'flirt00',w:()=>1, L:[['v','You got a way with people, Tony.'],['t','It’s the walk.'],['v','You waddle.'],['t','With INTENT, Vin.']]},
     {id:'onenice',w:()=>1, L:[['t','Say one nice thing about yourself. One. Go.'],['v','I’m punctual.'],['t','You were late today.'],['v','See, now I got nothin’.']]},
     {id:'someday',w:()=>1, L:[['t','One day they’re gonna name somethin’ after me on these boards.'],['v','They named a wet floor sign after me.'],['t','That’s a start! That’s how it starts!']]},
     {id:'map',    w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where are we?'],['t','Look at the map, Vin. Real streets and everything.'],['v','I meant in life.']]} ];
@@ -569,3 +584,30 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       {L:[['v','Forgive the intrusion. Might one have the crust of that roll?',1], ['t','Vin. That is the classiest beggin’ I ever heard.'], ['v','Thank you. I hate that I’m good at it.']]},
       {L:[['t','Chin up, my good fellow! One’s luck turns, you know.',1], ['v','He’s sittin’ on a crate, Tone. Ask him if he wants the roll first.']]} ] };
   const SWELLS=new Set(Object.values(SWELL).flatMap(l=>l.flatMap(x=>x.L.filter(a=>a[2]).map(a=>a[1]))));
+
+  // ---- TRYING THEIR LUCK: on the sand, in the warm months, one of them makes up to a grown-up who is near, and the other hears it
+  //      ("they both hit on NPC characters on the beach": the steward, 2026-12-27). Tony is sure of himself; Vinny is sorry before he
+  //      starts. The joke is always on the bird. Said to grown-ups only (g_birds.js: flirtSubject) ----
+  const FLIRT={ t:[
+    [['t','How YOU doin’? Tony. Local celebrity.'],['v','He means local nuisance.'],['t','Same thing with better hair, Vin.']],
+    [['t','You come to this beach a lot? ’Cause I own it. Practically.'],['v','He owns a rock. It’s a nice rock.']],
+    [['t','Is it hot out here, or is it just me?'],['v','It’s the sun, Tony. It’s been there all day.'],['t','Let me have this.']],
+    [['t','You dropped somethin’. My jaw. Also, is that a sandwich?'],['v','And there it is.']],
+    [['t','I got a place on the pier. Great view. Very exclusive.'],['v','It’s a piling.'],['t','An EXCLUSIVE piling.']],
+    [['t','You like dancin’? I do a thing with my wings. Watch.'],['v','Don’t watch.']],
+    [['t','They call me Tony the Tide. ’Cause I always come back.'],['v','Nobody calls you that.'],['t','It’s catchin’ on!']],
+    [['t','I’d fly across the whole ocean for you. Or to the jetty. Whichever’s closer.'],['v','The jetty. It’s the jetty.']],
+    [['t','You, me, a french fry. Think about it.'],['v','He’d eat the fry before you sat down.'],['t','I’d SHARE the fry, Vin!'],['v','He would not.']],
+    [['t','I know I’m a seagull. But I’m a seagull with PLANS.'],['v','The plans are also seagull plans.']] ],
+    v:[
+    [['v','Hi. I’m Vinny. I’m sorry in advance.'],['t','THAT’S your line?'],['v','It’s honest.']],
+    [['v','You got nice eyes. I’d say more, but I only looked for a second. I got nervous.'],['t','Smooth, Vin.'],['v','I know. I felt it go wrong.']],
+    [['v','I’m a crow. We mate for life. No pressure.'],['t','That’s ALL pressure, Vin.']],
+    [['v','I brought you somethin’. It’s a bottle cap. It’s my best one.'],['t','He’s givin’ away the good cap! This is serious.']],
+    [['v','You probably get this a lot. From better birds.'],['t','Don’t open with the competition, Vin!']],
+    [['v','I can do voices. Crows can do voices. I won’t. It upsets people.'],['t','It upsets ME.']],
+    [['v','If you’re not doin’ anything later, I’m also not doin’ anything. Ever.'],['t','Vin, you gotta sell it.'],['v','That was the sale.']],
+    [['v','Hello. You don’t have to say hello back. Most don’t.'],['t','I can’t watch this.']],
+    [['v','I’m not like other birds. I’m worse, but I’m quiet about it.'],['t','Who TAUGHT you to talk to people?'],['v','Nobody. You can tell.']],
+    [['v','That’s a nice towel. I’d never do anything to it. I want you to know that.'],['t','Now they’re thinkin’ about it, Vin!']] ] };
+

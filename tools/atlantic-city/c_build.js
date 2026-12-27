@@ -195,14 +195,7 @@
       for(const r of SIGN_ROWS) r.slot=to[r.slot]; if(W.hallSlot!=null) W.hallSlot=to[W.hallSlot];
       SIGNS.list=order.map(i=>L0[i]); }
     const atlas=tex('signs', SW*2, SH*NS/2, (g)=>{
-      SIGNS.list.forEach((s,i)=>{ const ox=(i%2)*SW, oy=Math.floor(i/2)*SH, o=s.o;
-        g.save(); g.translate(ox,oy); g.fillStyle=o.bg||'#f3e3c0'; g.fillRect(0,0,SW,SH);
-        g.strokeStyle=o.inner||'#141016'; g.lineWidth=3; g.strokeRect(7,7,SW-14,SH-14);
-        g.strokeStyle='#141016'; g.lineWidth=5; g.strokeRect(2.5,2.5,SW-5,SH-5);
-        g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
-        const t=s.text, fam=o.font==='Monoton' ? '"Monoton", "Bodoni Moda", serif' : o.font==='Anton' ? '"Anton", Impact, sans-serif' : '"Bodoni Moda", Georgia, serif';
-        let fs=40; g.font=(o.font?'':'700 ')+fs+'px '+fam; while(g.measureText(t).width>SW-40 && fs>12){ fs-=2; g.font=(o.font?'':'700 ')+fs+'px '+fam; }
-        g.fillText(t, SW/2, SH/2+2); if(TODAY()) wornLetter(g, t, SW/2, SH/2+2, fs, o, i); g.restore(); });
+      SIGNS.list.forEach((s,i)=>{ g.save(); g.translate((i%2)*SW, Math.floor(i/2)*SH); g.beginPath(); g.rect(0,0,SW,SH); g.clip(); signPaint(g, s.text, s.o, i, 1, false); g.restore(); });   // (a2_letters.js)
     }, {clamp:true});
     atlas.wrapS=atlas.wrapT=T.ClampToEdgeWrapping; atlas.generateMipmaps=true; atlas.minFilter=T.LinearMipmapLinearFilter;
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
@@ -226,6 +219,7 @@
         if(!gl_FrontFacing) c=mix(${bwG3(0x4a3e52)}, ${bwG3(0x1c1626)}, n);   // (its back: the bare board, not its lettering backwards)
         diffuseColor.rgb=c; }`});
     batch(bwGeo('box'), W.signFrames.filter(s=>!inYd(s)), {key:'sframe'});
+    nearSignsBuild();   // (the nearest of them painted again, larger: a2_letters.js)
   }
 
   // ---------- the town: shop rows along the boards, and the blocks behind, every one a box with windows and a roof ----------

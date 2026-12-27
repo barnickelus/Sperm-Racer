@@ -339,7 +339,8 @@
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
-    if(did && !o.peer && B===me()){ if(act==='shoo') birdEvent('shooed',{delay:2.8}); else if(act==='film') birdEvent('filmed',{delay:3}); else if(act==='chase') birdEvent('chased',{delay:3.4}); }   // (and the two of them talk about it: g_events)
+    if(did && !o.peer && B===me()){ const on=B.perch && B.perch.o===q && act!=='film', back=on || ((act==='shoo' || act==='chase') && !B.gull && !mi.kid && Math.random()<0.6 && tonyBacks(q, 2.7));   // (they waved Vinny off: Tony has something to say to them. g_perch.js)
+      if(back){} else if(act==='shoo') birdEvent('shooed',{delay:2.8}); else if(act==='film') birdEvent('filmed',{delay:3}); else if(act==='chase') birdEvent('chased',{delay:3.4}); }   // (and the two of them talk about it: g_events)
     if(act==='film' && did && mi.e===3 && !mi.kid && !mi.paid && !M.film.some(f=>f.q===q)) M.film.push({q, still:0, t0:q.act.t0});
     if(act==='chase' && did && !mi.kid){ M.chase.push({q, t0:q.act.t0}); mindWarn(q, mi, B); }
     if(!o.peer){ const alarm=mi.e===6 && !mi.kid && stim!=='l' && (act==='jump'||act==='shoo'||act==='back'||act==='flee'||act==='guard');
