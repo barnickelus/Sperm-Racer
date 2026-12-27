@@ -216,7 +216,7 @@
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
-      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92); if(text[0]==='♪') Object.assign(p,{sung:1,tract:1,breath:0,husk:0,volume:text[2]==='M' ? .62 : .92});   // (Tony singing; humming, he keeps it down: g_song.js)
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92); if(text[0]==='♪') Object.assign(p,{sung:1,tract:1,breath:0,husk:0,punch:1,volume:text[2]==='M' ? .62 : .92});   // (Tony singing; humming, he keeps it down: g_song.js)
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{

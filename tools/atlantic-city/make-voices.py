@@ -5,7 +5,7 @@ transatlantic one (the stage and screen accent of the 1920s and 1930s).
 Nothing here runs in the game. It makes recordings on a desk machine:
 
   pip install kokoro-onnx==0.4.9 soundfile
-  pip install onnx praat-parselmouth   # for Tony only (cadence.py)
+  pip install onnx praat-parselmouth pyworld "setuptools<80"   # for Tony only (cadence.py; pyworld for his singing)
   # model and voices: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
   python3 tools/atlantic-city/make-voices.py --model kokoro-v1.0.onnx --voices voices-v1.0.bin \
       --bank pier0 --accent mid --out out/ "Let's take a rolling chair, darling."
