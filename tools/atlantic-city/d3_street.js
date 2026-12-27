@@ -81,14 +81,14 @@
     const x0=A.X0+400, x1=A.INLET_X, hsh=v=>Math.abs(Math.sin(v*0.01931+0.77)*43758.5453)%1;
     const skip=(x,z)=>hallHides(x,z) || (!now && x>BRIGHT.x0-60 && x<BRIGHT.x1+60 && z>-560);
     const stone=v=>PICK_H([0xc8c4bc,0xbcb8b2,0xd0ccc4,0xb4b0aa], v);
-    for(let k=Math.floor(x0/A.STREET); k*A.STREET<x1; k++){ const xa=k*A.STREET+42, xb=(k+1)*A.STREET-42;
+    for(let k=Math.floor(x0/A.STREET); k*A.STREET<x1; k++){ const xa=k*A.STREET+42, xb=Math.min((k+1)*A.STREET-42, x1-6);   // (none out past the sea wall)
       if(xb<x0+40 || xa>x1-40) continue;
       // along the avenues, both sides
       for(const av of AV) for(const s of [-1,1]){ k0.push({x:(xa+xb)/2, y:Y, z:av+s*(half+1.5), s:xb-xa, sy:3.6, sz:3, c:stone(xa+av*s)});
         if(hsh(xa*3+av+s)<0.45){ const hx=hsh(xa+av*s)<0.5 ? xa+16 : xb-16; hy.push({x:hx, y:Y, z:av+s*(half+7), s:1, c:now ? (TODAY()?0xd8b030:0xc8302a) : 0xa8302a, ry:hsh(hx)*6}); } }
       // along the streets, between the avenues, and from Pacific down to the boards' walk
       const bands=[[A.ARCTIC-half, A.BAY_Z+80], [A.ATLANTIC-half, A.ARCTIC+half], [A.PACIFIC-half, A.ATLANTIC+half], [A.BW_Z0-70, A.PACIFIC+half]];
-      for(const xs of [xa, xb]) for(const [za,zb] of bands){ const zc=(za+zb)/2; if(skip(xs, zc)) continue;
+      for(const xs of xb<x1-7 ? [xa, xb] : [xa]) for(const [za,zb] of bands){ const zc=(za+zb)/2; if(skip(xs, zc)) continue;
         k0.push({x:xs-Math.sign(xs-k*A.STREET-A.STREET/2)*1.5, y:Y, z:zc, s:3, sy:3.6, sz:Math.abs(za-zb), c:stone(xs+zc)}); } }
     batch(bwGeo('box'), k0, {key:'kerb', ink:false, chunk:9000});   // (no ink: the ground's own line at the road's edge draws it)
     // the hydrant: a squat iron post, a dome cap, a nozzle each side (2½ feet: STR-049 gives none of its looks; these are ours)
@@ -101,8 +101,12 @@
   // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1987 and today (STR-030, STR-032,
   // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
   function buildGroins(){ W.groinX=[];
-    if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
+    // (tumbled stone at the foot of the sea wall, at the Inlet, thinning out where the sand of the point begins: in every year)
+    { const wall=[]; for(let z=A.BAY_Z-60, i=0; z<130; z+=9.5, i++) for(let k=0;k<2;k++){ const q=z*1.7+k*31, r=(8+7*h(q))*(k?0.75:1)*(z>40?0.7:1); if(z>20 && h(q+9)<z/150) continue;
+        wall.push({x:A.INLET_X+3+k*(9+6*h(q+1))+4*h(q+2), y:z>0 ? Math.max(sandY(A.INLET_X+6,z),-4)+r*0.1 : k ? -1.5+r*0.1 : 3+r*0.3, z:z+5*h(q+3), s:r, sy:r*(0.6+0.3*h(q+4)), sz:r*(0.8+0.5*h(q+5)), ry:h(q+6)*6, rx:h(q+7)*0.7, c:PICK_H([0x5a5458,0x6a6262,0x4c474c,0x746c68], q), gy:0}); }
+      batch(new T.IcosahedronGeometry(1,0), wall, {key:'groin', inkW:0.8, chunk:6000}); }
+    if(!NOW()) return;
     // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella, a pair of chairs, a sand sculpture, a pier or the pipe)
     const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50]), ...(W.bchairs||[]).map(c=>[c.x,27]), ...PIERS.map(p=>[p.x,p.w/2+50]), ...STAIRS.map(x=>[x,60]), [PORT.x,110]];
     const clear=x=>{ for(let k=0;k<140;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*10; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };

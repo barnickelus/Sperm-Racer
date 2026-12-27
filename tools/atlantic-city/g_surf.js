@@ -33,7 +33,7 @@
     const m=new T.Mesh(g, mat({key:'surf', cel:false, side:T.DoubleSide, uniforms:Object.assign({}, SKYU, SURFU),
       vdecl:'uniform vec2 uSg; varying vec4 vSf; varying vec4 vSh;\n'+SURF_GLSL+`
   float acwSand0(float x, float z){ float t=clamp((z-300.0)/(acwShoreZ(x)-300.0),0.0,1.0); return 16.0-14.0*pow(t,1.4)+1.2*sin(x*0.013+z*0.02)*(1.0-t); }\n`,
-      vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s));
+      vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s))*(1.0-smoothstep(6250.0,6750.0,x));   // (the swell goes past the point: it does not turn in at the Inlet)
         vec4 v=acwSurf(x,s); float g=v.x/max(v.w,0.01), c=smoothstep(0.64,0.84,v.z)*(1.0-smoothstep(1.0,1.2,v.z));
         // the sheet that runs up the sand after each one, and draws back
         float p0=uSf.x+0.16*sin(x*0.0021+uSf.x*0.15)+0.07*sin(x*0.0083-uSf.x*0.3)-0.5, tau=fract(p0), nn=floor(p0);
@@ -43,14 +43,14 @@
         else y=acwSand0(x,zz)+0.5+0.9*clamp(1.0+s/max(run,1.0),0.0,1.0);
         bp.y=y; vSf=vec4(g*edge, v.y, v.z, v.w); vSh=vec4(x, s, run, c); }`,
       fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL,
-      frag:`{ float x=vSh.x, s=vSh.y, g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
+      frag:`{ float x=vSh.x, s=vSh.y, E=1.0-smoothstep(6250.0,6750.0,x+60.0*(bwN(vSh.xy*0.02)-0.5)), g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
         vec3 white=mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), ink=mix(${bwG3(0x1d3a5a)}, ${bwG3(0x0c1430)}, uNight);
         vec3 c;
-        if(s<0.0){ float sc=5.0*abs(sin(x*0.043))+3.0*sin(x*0.017), edge=vSh.z+sc-(-s); if(edge<0.0 || vSh.z<2.0) discard;
+        if(s<0.0){ float sc=5.0*abs(sin(x*0.043))+3.0*sin(x*0.017), edge=vSh.z*E+sc*E+s; if(edge<0.0 || vSh.z*E<2.0) discard;
           vec3 wet=mix(${bwG3(BW.SANDD)}, ${bwG3(0x3a4a6a)}, uNight*0.7), sh=mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight);
           c=mix(sh, wet, 0.62*smoothstep(0.0,0.9,-s/max(vSh.z,1.0))); float la=bwN(vec2(x*0.09, s*0.16)+vec2(0.0,uT*0.4)); c=mix(c, white, step(0.62,la)*0.75);
           c=mix(c, white, 1.0-smoothstep(2.2,3.6,edge)); }
-        else { c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), acwSea(vSW.xz, s, D), smoothstep(-6.0,46.0,s));
+        else { vec3 sea=acwSea(vSW.xz, s, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
           float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), up=smoothstep(0.1,0.5,g)*step(e,0.25);
           // the face: ribs of a second blue running up it and leaning over with the crest; the light comes through near the top
           vec3 f0=mix(${bwG3(0x2f8f9e)}, ${bwG3(0x1c3f6e)}, uNight), f1=mix(${bwG3(0x1f6c86)}, ${bwG3(0x142f58)}, uNight), f2=mix(${bwG3(0x9fe6cc)}, ${bwG3(0x4a86ae)}, uNight);
@@ -67,7 +67,7 @@
           c=mix(c, foam, cap);
           float back=step(0.0,e)*(1.0-cap)*smoothstep(0.02,0.4,br+0.5*step(b,0.7))*(1.0-smoothstep(1.0,9.0,e)), lace=bwN(vec2(x*0.045,s*0.075)+3.1);
           c=mix(c, white, back*step(0.52+0.05*e,lace)*0.9);
-          float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7);
+          float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7); c=mix(sea, c, E);
           c+=uGlow*0.16*smoothstep(0.6,1.0,g)*step(e,0.0)*(1.0-uNight)*(1.0-cap);
           c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85); }
         diffuseColor.rgb=c; }`}));
