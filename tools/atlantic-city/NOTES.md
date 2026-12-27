@@ -24,6 +24,9 @@ should use the approach used in cora's rendition".
 - **Cora's suit** ran 45 mm down the insides of the thighs. "It should be adjusted and not replicated onto the others." `fit-cora-suit.py` repaints that edge on her picture (all three figures and her page in `assets/cora-in-ink/`), closing it where the
   legs part; then `pack-cora.mjs`. The crowd's suits follow the same line, measured on each body, and `check-figure.mjs` holds it.
 
+- **Tony's singing again** (`g_song.js`, `cadence.py`): see `VOICES.md`. Eleven sung lines, two hums, 39 new lines of talk, all heard by a word recogniser; the ten old sung takes dropped.
+- He asked "for the cora derived characters, are we using less vertices?" Less than the old figure, more than Cora (1,816): 2,841, 2,981 and 3,994. Her surface with what is cut from it is 1,600 to 2,130 of that; the rest is hair, hat, skirt and sandals, made the old way.
+
 Open: his word on these figures; then tees, coats, trousers, shoes, the old years, children, the story's people.
 
 ## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora

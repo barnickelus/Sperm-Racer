@@ -7,7 +7,7 @@ const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 export const PRON=vm.runInNewContext('('+/const PRON=(\{[\s\S]*?\n?\s*\});/.exec(read('g_mind.js'))[1]+')');
 export function tables(){
   return vm.runInNewContext('const TL={done:{}}, FRESH={pick:a=>a[0]}, me=()=>({gull:true, r:{x:0,z:0}}), mate=me;\n'+read('g_birds_lines.js')+'\n'+read('g_tour_lines.js')+'\n'+read('g_scheme_lines.js')+'\n'+read('g_events_lines.js')+'\n'+/const SONGS=[\s\S]*?(?=\n  const TONY_SONG)/.exec(read('g_song.js'))[0]+
-    '\n;({SONGS,HUMS,SONG_CUT,HUM_CUT,READ,SPOT,RIPOSTE,LASTWORD,BIRD_SELF,BANTER_WX,BANTER_ANY,BANTER,BANTER_29,BANTER_BM,BANTER_32,BANTER_87,LIFE,NEWS_87,PLACES,SCHEMES,BANTER_TRADE,BIRD_LINES,BIRD_ONE,BIRD_STORY,EVT,FIND,PIPE_SAY,ROAD_SAY,ROOM_SAY,PHONES,MKT_SAY})');
+    '\n;({SONGS,HUMS,SONG_WORDS,SONG_CUT,HUM_CUT,READ,SPOT,RIPOSTE,LASTWORD,BIRD_SELF,BANTER_WX,BANTER_ANY,BANTER,BANTER_29,BANTER_BM,BANTER_32,BANTER_87,LIFE,NEWS_87,PLACES,SCHEMES,BANTER_TRADE,BIRD_LINES,BIRD_ONE,BIRD_STORY,EVT,FIND,PIPE_SAY,ROAD_SAY,ROOM_SAY,PHONES,MKT_SAY})');
 }
 // a line as it is said of a man, a woman or a child (null: it cannot be said of them)
 export const fill=(s,sx)=>{ let ok=true; const P=PRON[sx]||{}; const t=s.replace(/\{(\w+)\}/g,(w,k)=>P[k]!=null?P[k]:(ok=false,w)); return ok?t:null; };
@@ -23,7 +23,7 @@ export function birdLines(){
   const talk=L=>{ for(const [w,t] of L) add(w==='t'?G:V,t,'talk'); };
   for(const L of [T.BANTER_WX,T.BANTER_ANY,T.BANTER,T.BANTER_29,T.BANTER_BM,T.BANTER_32,T.BANTER_87,...Object.values(T.LIFE),T.NEWS_87,T.PLACES,T.SCHEMES]) for(const b of L) talk(b.L);
   for(const b of T.BANTER_TRADE) talk(b.L);
-  for(const t of [...T.SONGS.flat(),...T.HUMS]) add(G,t,'talk'); for(const L of [...T.SONG_CUT,...T.HUM_CUT]) talk(L);   // (what he sings, and what Vinny says to it: g_song.js)
+  for(const t of [...T.SONGS.flat(),...T.HUMS]) add(G,t,'talk'); for(const L of [...T.SONG_WORDS.flat(),...T.SONG_CUT,...T.HUM_CUT]) talk(L);   // (what he sings, and what Vinny says to it: g_song.js)
   for(const k in T.BIRD_LINES) for(const t of T.BIRD_LINES[k]) add(k.endsWith('G')?G:V,t,'one');
   for(const k in T.BIRD_STORY) T.BIRD_STORY[k].forEach((t,i)=>{ for(const s of [].concat(t)) add(i?V:G,s,'talk'); });
   // what is set off by something happening, and the finding out of each year (g_events_lines.js)
