@@ -27,6 +27,9 @@ His message of 27 December, in his words where it matters. **On the working bran
   home up the beach at dusk or in the rain. `pack-cora.mjs` packs her three figures (near, middle, far) and four movements into one file of 400 KB (`ac-people/`), fetched only in 1987. She has her own skeleton and ink, lit by the town's sun. The going-live list
   of folders has `ac-people/` in it now.
 
+- **Checked:** all quick checks, the body test and the eight browser tests on this version; every one of 1,667 new takes heard by a word recogniser (12 words in 100 misheard for Tony, 4 for Cora); 264 takes that moved to another pack
+  compared byte for byte. In the air the theme lies about 7 dB under the voices, and about 14 under when somebody talks. The old list `cast-v1.json` still names packs that are gone; the game does not read it.
+
 Learned (opinion)
 - Her line grows heavy on the side away from the light and thin on the lit side, which is what he asked of the crowd's line; the same recipe would cost the crowd no points.
 - A rule that a thing may happen again needs a test that waits for the second time: Tony's song had been set never to come back.

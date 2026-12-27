@@ -145,6 +145,6 @@ lapels, the telephone). Near people (under about 200 units) get the fine figure;
   two share a repository, and other sessions push the racing game to main all day. Do not merge main into
   this work, and do not take its new `index.html`: `build.py` draws with the engine at `ENGINE`, one fixed
   commit. To go live: fetch main; in a separate worktree at origin/main cherry-pick this work's own commits;
-  check that nothing outside `tools/atlantic-city/`, `atlantic-city.html`, `ac-edition.json`, `ac-voices/`
-  and `ac-music/` differs from main; run the checks there; push that to main (if main has moved, do it again on the new main);
+  check that nothing outside `tools/atlantic-city/`, `atlantic-city.html`, `ac-edition.json`, `ac-voices/`,
+  `ac-people/` and `ac-music/` differs from main; run the checks there; push that to main (if main has moved, do it again on the new main);
   then check that the live page matches the build and that it loads and plays.
