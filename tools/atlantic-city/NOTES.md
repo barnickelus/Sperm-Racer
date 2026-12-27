@@ -7,10 +7,12 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 27 December 2026** at his word ("Yes put live"): Tony's new voice and his singing, the arcades, the theme, the Inlet's shore, Cora (twenty-first round; edition `348426f8`, main at `749acc6`). All 1,078 live files match the
-build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not live", it was so when written.
+**Live since the evening of 27 December 2026** at his word ("Put live"): the twenty-fourth round, whole (speech cards and signs lettered by their year, the built
+rooms, the two new errands, the birds' new traits, crash remarks that count, Tony's natural voice with his accent and 10% more range, his wider singing). Edition
+`5114f784`, main at `c0daf30`. All 1,177 live files match the build (the typefaces in `ac-fonts/` among them); all five years, the voices and the racing game were
+opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
-## 2026-12-27, twenty-fourth round (in progress): the look of each year, and livelier people
+## 2026-12-27, twenty-fourth round (live): the look of each year, and livelier people
 
 His list: "Work on npc movement patterns / activity complexity and believability. Work on adding city details. Font variety and historical accuracy to them, on signs
 or other areas around. Building interior and accuracy to it in architectural believability. Higher resolution of details when closer to them. The speech dialogue
@@ -79,6 +81,11 @@ Done so far:
   kept as they were (111 packs, `ac-voices/` 1,126 files). Sample: `tony-range-10-percent.mp3`.
   `check-all` passes and all eight browser tests pass on that state (commit `72491fd`; they passed on `8671ece`, the voice before the widening, too). Not live:
   nothing after `c97d3b3` is. Going live must take `ac-voices/` along as it is now (Tony's packs are new files, the old ones are gone).
+- **Put live the same evening** at his word ("Put live"), the way `CLAUDE.md` says: a worktree at main (`c97d3b3`), the nine commits of this round picked onto it,
+  pushed as `c0daf30`. What was learned doing it: main's `NOTES.md` lacks the branch's own "live" note, so the first pick stops on `NOTES.md` alone; taking the
+  picked commit's own `NOTES.md` is right, and the game files then equal the branch's to the byte. `ac-fonts/` has to go along and be compared too (it now is). The
+  page calls the winter of 2027 `now`, which is the name a live play has to ask for. Checked after: edition `5114f784` on the site, 1,177 files compared and none
+  different, the five years opened and played (birds drawn, nothing broken, no failed file), voices playing, the racing game as it was.
 - **Rooms that are built, not boxes** (`g9a_trim.js`, a kit; used in the Sultana, the Marigold, the pawn shop and the arcade). Until now a room was floor, walls,
   ceiling and furniture, with nothing where one surface met another. A builder covers every such joint, and that is most of what makes a room look built: a
   skirting where wall meets floor, a rail at chair-back height with a panelled dado under it, a cornice where wall meets ceiling, an architrave round every door
