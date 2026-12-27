@@ -130,6 +130,13 @@
     C.push({g:new T.BoxGeometry(12,9,9), m:bwM(-30,30.5,cz,1), c:old?0xc89030:0xb8bcc4}); G.add(things(C,'arkc'));
     pic(G, 118, 50, tex('arkprize:'+(old?'o':now?'n':'8'),512,220,(g,w,h)=>{ g.fillStyle=old?'#6a2a20':'#1a1040'; g.fillRect(0,0,w,h); for(let r=0;r<3;r++){ g.fillStyle=old?'#c89030':'#50e0ff'; g.fillRect(0,64+r*66,w,5); for(let i=0;i<13;i++){ if(now && (i*5+r*3)%4<2) continue; const x=24+i*39, y=64+r*66, c=['#f0c040','#ff7ab0','#50c0e0','#7ad060','#f6eee0','#d6452f'][(i*5+r*2)%6]; g.fillStyle=c; g.strokeStyle='#141016'; g.lineWidth=2.5; if((i+r)%3===0){ g.beginPath(); g.arc(x,y-14,13,0,7); g.fill(); g.stroke(); g.beginPath(); g.arc(x,y-33,9,0,7); g.fill(); g.stroke(); for(const s of [-1,1]){ g.beginPath(); g.arc(x+s*8,y-41,4,0,7); g.fill(); g.stroke(); } } else if((i+r)%3===1){ g.fillRect(x-12,y-26,24,25); g.strokeRect(x-12,y-26,24,25); } else { g.beginPath(); g.arc(x,y-14,13,0,7); g.fill(); g.stroke(); } } } g.strokeStyle='#141016'; g.lineWidth=8; g.strokeRect(0,0,w,h); }, {clamp:true}), -66, 58, LZ-.8, Math.PI);
     pic(G, 36, 60, doorTex('ark'+(old?'o':''), old?'#f3e3c0':'#a8d8f0'), 0, 30, 0.8, 0, true);
+    // what finishes the room (g9a_trim.js). The penny arcade: skirting, a rail on the wainscot, timber joists across between the lamps,
+    // a cornice, a wooden case round the door. The video arcade is a black box on purpose: a rubber skirting and a door case, no more
+    { const TR=[];
+      if(old){ inTrim(TR, -HW, 0, HW, LZ, {H, skirt:[5,2,0x2a140c], dado:[31,2.4,1.9,0x5a2e1a], corn:[7,5,0xe8d4a8,0xc89030], gaps:{s:[[-25,25]]}});
+        inBeams(TR, null, [77,139,201,263,325], -HW, HW, 0, LZ, H, 6, 5, 0x6a4022); inCase(TR, 0, 0, 0, 0, 36, 60, {j:5.5, d:2.6, c:0x5a2e1a, c2:0xc89030, cap:true, plinth:true}); }
+      else { inTrim(TR, -HW, 0, HW, LZ, {H, skirt:[5,1.6,0x0c0a14], gaps:{s:[[-24,24]]}}); inCase(TR, 0, 0, 0, 0, 36, 60, {j:4, d:2, c:0x1a1430, c2:now?0x6a6a78:0xff3aa0, cap:true}); }
+      G.add(things(TR,'arktrim'+(old?'o':''))); }
     R.lamps=[]; if(old) for(let i=0;i<6;i++) for(const x of [-70,0,70]) R.lamps.push(glow(G,x,H-12,46+i*62,30,.5)); else for(let i=0;i<5;i++) R.lamps.push(glow(G,(i%2?1:-1)*66,46,70+i*62,150,now?.1:.22));
     const f=makeFolk({as: old ? {k:'suit', c1:0x8a2f2a, c2:0x3a3440, c3:0xe6a83a, hr:0x2e2018, sk:0xf0c8a8, style:2, age:2, vig:3, who:'barker'} : now ? {k:'jersey', c1:0x4a4a52, c2:0x2a2a32, c3:0xf6f4ee, hr:0x9a9490, sk:0xd8a27c, age:2, vig:1, who:'change'} : {k:'nsen', c1:0xd6452f, c2:0x2a2a32, c3:0xf6f4ee, hr:0x1c1410, sk:0xb87e5a, age:1, vig:2, who:'change'}});
     f.root.position.set(-58,0,cz+16); f.root.rotation.y=Math.PI; G.add(f.root);

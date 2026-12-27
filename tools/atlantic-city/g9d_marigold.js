@@ -96,6 +96,15 @@
     // windows on the sea, either side of the doors; the door itself, open
     const vt=viewTex('mg',{arch:true}); for(const wx of [-150,-75,75,150]) pic(G, 40, 88, vt, wx, 70, 0.8, 0, true);
     pic(G, 36, 66, doorTex('mg','#eee4cc'), 0, 33, 0.8, 0, true);
+    // what finishes the room (g9a_trim.js): a plaster cornice round the lobby and the stair hall, a foot of the dark marble along the
+    // walls, a case of the pale marble round the door, and a sill under each window
+    { const TR=[], TV=[], TS=[];
+      inTrim(TR, -LW, 0, LW, SZ0, {H:LH, corn:[11,8,0xf0e6cc,0xe2d4b0], cgaps:{n:[[-SW,SW]]}});
+      inTrim(TR, -SW, SZ0, SW, SZ1, {H:SH, corn:[13,9,0xf0e6cc,0xe2d4b0]});
+      inBand(TV, -LW, 0, LW, SZ0, 3.5, 7, 2.4, 0xffffff, {s:[[-25,25]], n:[[-SW,SW]]});
+      inCase(TS, 0, 0, 0, 0, 36, 66, {j:6.5, d:3, c:0xffffff, cap:true, plinth:true});
+      for(const wx of [-150,-75,75,150]) TS.push(trimBox(50,2.6,6,wx,24.7,3,0,0xffffff), trimBox(44,5,2.6,wx,20.9,1.3,0,0xffffff));
+      G.add(things(TR,'mgtrim')); G.add(mgMarble(TV,'foot','mgVerde')); G.add(mgMarble(TS,'case','mgSilv')); }
     // the desk along the left wall, its pigeonholes; armchairs and sofas between the columns and the walls; palms; lamp standards
     F.push({g:new T.BoxGeometry(24,28,100), m:bwM(-188,14,190,1), c:0x5a2e1a}); rs(R, ibox(-188,190,13,51,0,31));
     pic(G, 96, 50, tex('inpigeon',256,128,(g,w,h)=>{ g.fillStyle='#5a3218'; g.fillRect(0,0,w,h); g.fillStyle='#2a1408'; for(let y=0;y<4;y++) for(let x=0;x<10;x++) g.fillRect(6+x*25,6+y*30,19,24); g.fillStyle='#f6eee0'; for(let k=0;k<14;k++){ const x=(k*37)%10, y=(k*3)%4; g.fillRect(9+x*25,14+y*30,12,8); } }, {clamp:true}), -219, 82, 190, Math.PI/2);

@@ -76,6 +76,13 @@
     // the front: the door, a window each side of it, and PAWN in red neon in one of them (read backwards, from in here)
     pic(G, 30, 58, doorTex('pawn','#3a3026'), 0, 29, 0.8, 0, true);
     const vt=viewTex('pawn',{hz:0.5}); pic(G, 56, 44, vt, -62, 52, 0.8, 0, true); pic(G, 56, 44, vt, 62, 52, 0.8, 0, true);
+    // what finishes the room (g9a_trim.js): skirting, the rail on the dado, a cornice under the tin ceiling, and cases of dark wood
+    // round the door and the two shop windows, with their sills
+    { const TR=[], WD=0x3a2416;
+      inTrim(TR, -w, 0, w, D, {H, skirt:[5,1.8,0x10201a], dado:[35.5,3,1.7,0x8a5a2a], corn:[7,5,0xd8cca8,0xb8a880], gaps:{s:[[-21,21]]}, dgaps:{s:[[-96,96]]}});
+      inCase(TR, 0, 0, 0, 0, 30, 58, {j:4.5, d:2.4, c:WD, cap:true});
+      for(const wx of [-62,62]) inCase(TR, wx, 30, 0, 0, 56, 44, {j:4, d:2.2, c:WD, c2:WD, sill:true});
+      G.add(things(TR,'pawntrim')); }
     const neon=tex('inpawnneon',256,96,(g,W2,H2)=>{ g.clearRect(0,0,W2,H2); g.save(); g.translate(W2,0); g.scale(-1,1); g.font='400 64px Monoton, "Bodoni Moda", serif'; g.textAlign='center'; g.textBaseline='middle';
       g.shadowColor='#ff3a3a'; g.shadowBlur=14; g.fillStyle='#ff6a5a'; g.fillText('PAWN',W2/2,H2/2+4); g.restore(); }, {clamp:true});
     pic(G, 36, 14, neon, -62, 60, 1.4, 0); R.neon=glow(G, -62, 60, 3, 40, 0.35);
