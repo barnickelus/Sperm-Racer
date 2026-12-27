@@ -90,7 +90,7 @@ sounds to judge, not code.
 - **Tony has Vinny's back, to a fault**: whoever shoos Vinny hears from Tony. It is all bark: nobody is touched, and never a child.
 - **Both flirt with grown-ups on the beach**, mildly; the joke is on the bird, and never with a child.
 - **A remark that would repeat is left unsaid.** Crashes are counted (`EV.hits`); the lines know the count.
-- **Tony talks in the voice model's own timing and tune, with his Jersey accent** (accent `plain`; he chose it by ear on 2026-12-27 and said the accent stays). Do not
+- **Tony talks in the voice model's own timing and tune, with his Jersey accent** (accent `plain`; he chose it by ear on 2026-12-27 and said the accent stays; its rise and fall is 10% wider than the model's, `wide`, also at his word). Do not
   go back to the rule-made timing and tune (`wise`) unless he asks, and do not take the accent out. **His songs span an octave or more** and end on a note he has to
   reach for; the hums stay low and small.
 - **Signs and speech cards are lettered by their year** (`a2_letters.js`, `g_frame.js`; dates in `HISTORY.md`, "Lettering"). A new face needs its year there. The
