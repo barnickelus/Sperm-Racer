@@ -82,7 +82,7 @@
     const at=u=>C.map(c=>c(u)), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], one=v=>{ const l=Math.hypot(...v)||1; return v.map(q=>q/l); }, X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const S=[]; for(let j=0;j<m;j++){ const u=j/(m-1)*(P.length-1), c=at(u), t=sub(at(Math.min(u+.2,P.length-1)),at(Math.max(u-.2,0))), end=u<.6||u>P.length-1.6, n=end ? null : one(sub(chest.on(c,.4),chest.on(c,0))); S.push([c,n,end ? null : one(X(n,t)),end]); }
     { const a=S.findIndex(q=>q[1]), b=m-1-S.slice().reverse().findIndex(q=>q[1]); S.forEach((q,j)=>{ if(!q[1]){ const o=S[j<a?a:b]; q[1]=o[1]; q[2]=o[2]; } }); }                // (its two ends go straight on to the pack)
-    for(const s of [-1,1]) F.rings((j,i)=>{ const a=s*i/4*2*Math.PI, [c,n,w,end]=S[j], h=.5*Math.cos(a), k=.12*Math.sin(a), q=[c[0]+w[0]*h,c[1]+w[1]*h,c[2]+w[2]*h], g=end ? [q[0]+n[0]*k,q[1]+n[1]*k,q[2]+n[2]*k] : chest.on(q,.13+k+.14*Math.exp(-Math.pow((q[1]-32.8)/1.5,2))); return [s*g[0],g[1],g[2]]; },m,4,0,15,{opt:6}); }
+    for(const s of [-1,1]) F.rings((j,i)=>{ const a=s*i/4*2*Math.PI, [c,n,w,end]=S[j], h=.5*Math.cos(a), k=.12*Math.sin(a), q=[c[0]+w[0]*h,c[1]+w[1]*h,c[2]+w[2]*h], g=end ? [q[0]+n[0]*k,q[1]+n[1]*k,q[2]+n[2]*k] : chest.on(q,.19+k+.1*Math.exp(-Math.pow((q[1]-32.8)/1.5,2))); return [s*g[0],g[1],g[2]]; },m,4,0,12,{opt:6}); }
   // WHAT IS WORN, on that body. Cloth has its own cut from the hem to the armpits ([height, half its width, depth in front, behind]),
   // or lies `e` off the skin; a sleeve stands off the arm by `s(how far down)`.
   const NF_CUTS={
@@ -157,5 +157,5 @@
     F.rings((j,k)=>{ const [r,y]=B[j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+wavy(r,a), -.12+r*1.07*Math.cos(a)]; }, B.length,n,5,3,{ln:27});
     const K=F.fine?[[2.84,.06],[2.74,1.0],[2.52,1.62],[2.12,2.06],[1.4,2.38],[.02,2.54]]:[[2.84,.06],[2.7,1.1],[2.0,2.1],[.02,2.54]];
     F.rings((j,k)=>{ const [r,y]=K[j], a=k/n*2*Math.PI; return [r*Math.sin(a), y, -.18+r*1.13*Math.cos(a)]; }, K.length,n,5,3,{ln:27});
-    F.rings((j,k)=>{ const [r,y]=[[2.83,.12],[2.92,.16],[2.87,.72],[2.76,.76]][j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+.02*Math.sin(a*3), -.18+r*1.13*Math.cos(a)]; }, 4,n,5,12,{nh:1});
+    F.rings((j,k)=>{ const [r,y]=[[2.86,.07],[3.01,.14],[2.96,.74],[2.74,.82]][j], a=k/n*2*Math.PI; return [r*Math.sin(a), y+.02*Math.sin(a*3), -.18+r*1.13*Math.cos(a)]; }, 4,n,5,12,{nh:1});
     F.at(); }

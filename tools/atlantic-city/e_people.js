@@ -206,7 +206,9 @@
     const off=sl!==8 ? ()=>.035 : cut==='bob' ? (d,t)=>.05+.2*S(.6,1,d)*Math.sin(Math.PI*Math.min(1,t*1.08))+.012*Math.sin(d*9)*t :
       cut==='long' ? (d,t)=>.05+.1*S(.6,1.1,d)*t+.015*Math.sin(d*8)*t : cut==='perm' ? (d,t,a)=>.16+.05*Math.sin(a*7)*Math.sin(t*9+1)+.05*Math.sin(Math.PI*t) :
       cut==='tail' || cut==='tail0' ? (d,t)=>.04+.03*S(1.6,2.6,d)*t : (d,t)=>.035+.03*Math.sin(Math.PI*t)+.01*Math.sin(d*7)*t-.3*S(1.75,2.5,d)*t*t*t;   // (at the nape it lies on the neck)
-    F.shell(line,off,5,sl,Object.assign({},hair,cut==='thin'&&sl===8?{from:()=>.95}:{},near?{ln:2,down:1}:{}));
+    F.shell(line,cut==='thin' && sl===8 ? (d,t,a)=>off(d,t,a)-.13*(1-S(.72,.92,d)) : off,5,sl,Object.assign({},hair,cut==='thin'&&sl===8?{from:()=>.95}:{},near?{ln:2,down:1}:{}));
+    // (where the hair is thin the top of the head is bare, and has to be a head: the scalp under other people's hair is kept to a few points)
+    if(cut==='thin' && sl===8) F.shell(()=>1.14,(d,t)=>.012-.085*S(.62,1,t),5,0,hair);
     // loose curls, a few, that break the line of the head: at the nape, by the temple, and one at the crown of the hatless
     if(F.fine && !F.lite && sl===8){ const cu=(p,w)=>F.lock(p,w,5,8,{...hair,m:8,n:3,flat:.5});
       if(near){ cu([[.95,36.6,-1.66],[1.08,36.2,-1.7],[1.18,35.92,-1.78],[1.3,35.74,-1.92]],.12); cu([[-.35,36.45,-1.8],[-.42,36.1,-1.82],[-.52,35.82,-1.88],[-.66,35.62,-2.0]],.12); cu([[-1.25,36.8,-1.44],[-1.42,36.45,-1.46],[-1.54,36.2,-1.52],[-1.68,36.05,-1.64]],.1);
