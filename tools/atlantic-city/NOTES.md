@@ -72,6 +72,11 @@ Done so far:
   reach for; a song now spans 15 to 24 half steps (the low even one 9). Above `ROOF` he comes in under the note, stays a little flat, shakes more, and is louder;
   the four old free tunes keep their notes and are pitched three to six half steps higher. The hums are the song's shape at under half its size, low, as before.
   I cannot hear: what is claimed here is measured (pitch, span, length, level), and he judges the rest from `tony-new-voice.mp3` and `tony-singing-range.mp3`.
+  **Then, when he had heard it: "Give Tony's new voice vocal range 10% more range."** The model's own tune is made wider about its own middle (`wide` in `WAY`,
+  used by `Speaker.own`): higher where it was high, lower where it was low. The voice follows a widened tune by about three quarters, so `wide` is 1.13 for 10% as
+  heard (a recording at 1.10 measured 1.066 over 90 lines and was thrown away). Measured on {N} lines against the takes he had heard: spread {SPREAD} times what it
+  was, low to high {SPAN} times, the middle where it was ({HZ} Hz by the game's measure). His 1,766 spoken takes recorded again; the sung and the put-on ones were
+  kept as they were ({PACKS} packs, `ac-voices/` {FILES} files). Sample: `tony-range-10-percent.mp3`.
 - **Rooms that are built, not boxes** (`g9a_trim.js`, a kit; used in the Sultana, the Marigold, the pawn shop and the arcade). Until now a room was floor, walls,
   ceiling and furniture, with nothing where one surface met another. A builder covers every such joint, and that is most of what makes a room look built: a
   skirting where wall meets floor, a rail at chair-back height with a panelled dado under it, a cornice where wall meets ceiling, an architrave round every door

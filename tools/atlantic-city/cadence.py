@@ -54,7 +54,8 @@ WAY = {'tony': dict(
     comma=.05, gap=.12, beat=.26,                  # pauses, seconds
     most=7.0, word=.16, each=.17,                  # at most so many syllables a second in a thought; a thought of a few syllables: so long, and so much for each
     own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
-    floor=10, roof=14, key=1.06, loud=.35)}
+    floor=10, roof=14, key=1.06, loud=.35,
+    wide=1.13)}                                    # his own way (Speaker.own): the rise and fall of the model's tune made wider about its middle. "Give Tony's new voice vocal range 10% more range" (the steward, 2026-12-27): the voice follows a widened tune by about three quarters, so 1.13 here is 10% as heard (measured on 60 lines: spread 1.100, low to high 1.096, the middle where it was)
 LEAD = .06
 ROOF = 62.   # (singing: as high as he gets with ease, in half steps, 60 the middle C; his talk lies round 49)
 
@@ -473,7 +474,8 @@ class Speaker:
         """A line as sounds, his accent in it, said the voice model's own way: its own timing and its own tune, nothing bent.
         "Use the voice from putting on the airs for tony", then "He should still have the Jersey accent" (the steward, 27 December 2026). The put-on lines
         were the model left to itself, and that is the voice he chose; so of the rules only what is the accent stays: the sounds that lie between two
-        letters (MIX), the th passed over quickly, and a little time for the "uh" that a drawled vowel or a lost r ends in."""
+        letters (MIX), the th passed over quickly, and a little time for the "uh" that a drawled vowel or a lost r ends in. One thing is laid on it since,
+        at his word when he had heard it: the tune is P['wide'] times as wide."""
         how = how or P['how']
         out, mix = '', {}
         for c in ph:
@@ -501,6 +503,11 @@ class Speaker:
                 r[j + 1] = P.get('th', 1)
         n = np.maximum(1, np.round(d[0] * r)).astype(np.int64)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
+        f = f0[0, 0]
+        said = f > 40
+        if said.any() and P.get('wide', 1) != 1:   # (the same tune, wider: higher where it was high and lower where it was low, the middle where it was)
+            mid = np.exp(np.median(np.log(f[said])))
+            f0 = np.where(said, mid * (f / mid) ** P['wide'], f)[None, None].astype(np.float32)
         return self.run('C', f0, en, laid, st)[0], 24000
 
     def say(self, ph, voice, P, how=None):
