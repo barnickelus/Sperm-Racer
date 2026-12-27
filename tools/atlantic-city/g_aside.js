@@ -35,8 +35,17 @@
         for(const da of [0,0.5,-0.5,1,-1,1.6,-1.6]){ const a=a0+da*side, s=clamp(27-d*0.6,9,15), x=o.x+Math.sin(a)*s, z=o.z+Math.cos(a)*s; if(!mindPath(o.x,o.z,x,z) || P.some(p=>p!==o && Math.hypot(p.x+p.vx*0.6-x,p.z+p.vz*0.6-z)<p.R+7)) continue;
           if(mindAct(q,'give',o.x-Math.sin(a)*9,o.z-Math.cos(a)*9)){ const A=q.act; if(A.id===15 && A.sp>0 && A.sp<5e3){ A.ax=x; A.az=z; A.tr=actBack(s); mindPut(q); } G.push(q); ASIDE.stat.gave++; ok=true; } break; }
         q.giveT=now+(ok ? 7 : 1.5); if(G.length>3) return; } } }
-  function asideTick(dt){ const A=ASIDE; if(A.rec!==PPL.rec){ A.rec=PPL.rec; A.U.clear(); A.give.length=0; A.t=0.5; } if(!(dt>0) || !PPL.rec.length) return;
-    if((A.t-=dt)<=0){ A.t=0.12; if(A.on) asideLook(); }
+  // Who is about to be passed by a little tram takes a side, the one they are on when it is still some way off, and keeps it until it has
+  // gone by. Until 27 December 2026 the side went by where they were at each moment, and one who was drifting over the middle of its lane
+  // just then was put across it in a single picture. (r.ts, a figure in threes, one place to each tram: tramPart)
+  const TRSIDE=new Set();
+  function tramSides(){ for(const r of TRSIDE){ let ts=r.ts||0; for(let i=0;i<3;i++){ const t=Math.floor(ts/TS3[i])%3; if(!t) continue; const c=tramOn(i); if(c){ pplPos(r,_ta); if(Math.abs(_ta.x-c.x)<153) continue; } ts-=t*TS3[i]; }
+      if(ts!==(r.ts||0)){ r.ts=ts; pplOffPut(r); } if(!ts) TRSIDE.delete(r); }
+    for(let i=0;i<3;i++){ const c=tramOn(i); if(!c) continue; for(const r of attention.around(c.x,c.z)){ if(r.away || !r.gA || Math.floor((r.ts||0)/TS3[i])%3) continue; const ts=r.ts||0; r.ts=0; pplPos(r,_ta); r.ts=ts; const d=_ta.z-c.z;
+        if(Math.abs(_ta.x-c.x)>176 || Math.abs(d)>60 || Math.abs(Math.cos(_ta.hd))>0.6 && r.L>0.5) continue; r.ts=ts+(d<0 ? 1 : 2)*TS3[i]; TRSIDE.add(r); pplOffPut(r); } } }   // (who is crossing the boards goes on by where they are)
+  const _ta={x:0,z:0,y:0,hd:0};
+  function asideTick(dt){ const A=ASIDE; if(A.rec!==PPL.rec){ A.rec=PPL.rec; A.U.clear(); A.give.length=0; TRSIDE.clear(); A.t=0.5; } if(!(dt>0) || !PPL.rec.length) return;
+    if((A.t-=dt)<=0){ A.t=0.12; tramSides(); if(A.on) asideLook(); }
     let n=0; for(const [key,U] of A.U){ if(W.t-U.at>0.6 || !A.on) U.to=0; const back=Math.abs(U.to)<0.1, w=back ? 1.8 : 3.6, lim=Math.min(back ? 4 : 9.5, 0.5*U.m[0].sp); if(U.m.some(r=>r.act && r.act.id && W.t<r.act.t1+(r.act.tr||0)+0.1 && W.t>=r.act.t0)){ U.v=0; for(const r of U.m) if(r.sh){ r.sh*=Math.max(0,1-6*dt); if(Math.abs(r.sh)<0.02) r.sh=0; pplOffPut(r); } n++; continue; }   // (nobody who has stopped goes over to the side)
       U.v+=((U.to-U.sd)*w*w-2*w*U.v)*Math.min(dt,0.05); U.v=clamp(U.v,-lim,lim); const d=U.v*Math.min(dt,0.05);
       if(back && Math.abs(U.sd)<0.05 && Math.abs(U.v)<0.2){ for(const r of U.m){ r.sd=0; r.sh=0; pplOffPut(r); } A.U.delete(key); continue; }
