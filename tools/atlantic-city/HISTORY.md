@@ -333,6 +333,11 @@ MakeHuman Community core assets (CC0) and a skin from CC0 Skins 01 by Toigo; the
 says are the game's own. Behind her lines: the old domed hotel brought down in 1972, houses bought up round one that would not sell, and the diving horse that stopped in the
 1970s (all above). That the sea off this coast is still warm in September when the crowd has gone is what people here say; no figure was looked up for it.
 
+### The people made from Cora (`e6_base.js`; invented people, measured shapes)
+
+Each point of Cora's figure was found again on MakeHuman's base body, on which she was made (3.8 mm off on average), and moved as MakeHuman's own shapes for sex, age, muscle and weight move that body. Base body and shapes:
+MakeHuman, Data Collection AB, Joel Palmius and Jonas Hauquier, released as CC0 1.0. Only the resulting places of her points are in the game. The proportions were then set to the crowd's own (shoulders, hips and head; see `NOTES.md`).
+
 ## The arcades (`g9h_arcade.js`; mostly invented)
 
 Added on 2026-12-27 ("There needs to be some arcades and arcade noises"). From the records: in 1987 the front of the big pier, with its arcade, was the one part of it still open

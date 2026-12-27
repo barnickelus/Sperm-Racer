@@ -5,7 +5,7 @@
   // fetched when the summer of 1987 is built (pack-cora.mjs). Her light and her line are those of her own shader (CoraInk.mjs):
   // the line round her falls to a hair where the sun is on her and grows in the shade. Here the sun is the town's, and so are
   // the night, the buildings' shade and the shadow she throws. One person: 3,527 faces near to, 1,915 and 1,102 further off.
-  const CORA={ file:'ac-people/cora-96cd7c33.bin', S:25.3, a:735, b:1145, out:95, pack:null, ask:null, mats:null };
+  const CORA={ file:'ac-people/cora-0c707a78.bin', S:25.3, a:735, b:1145, out:95, pack:null, ask:null, mats:null };
   function coraLoad(){ if(CORA.ask) return CORA.ask; return CORA.ask=fetch(CORA.file).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b=>{
       const n=new DataView(b).getUint32(0,true), H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), o=4+n, A=(C,p)=>new C(b, o+p[0], p[1]), P={ up:H.up, rest:H.rest, ibm:A(Float32Array,H.ibm), clips:{}, tiers:[], at:{} }; H.joints.forEach((k,i)=>P.at[k]=i);
       for(const k in H.clips){ const c=H.clips[k]; P.clips[k]={ n:c.frames, dur:c.dur, q:A(Int16Array,c.q), h:A(Float32Array,c.hips) }; }
