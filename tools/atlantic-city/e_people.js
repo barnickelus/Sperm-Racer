@@ -120,7 +120,7 @@
       // can pull flat over a thigh and lift in the wind; the same numbers are in three places then: there, here and PPL_LINE.
       // (its points stand closer together in front, where it goes over the thighs of one who sits)
       drape:(rows,part,slot,o={})=>{
-        const live=part===10 && o.amp==null, N=7, n=lo?10:(o.n||(hi?live?slim?44:66:42:21)), amp=lo||live?0:(o.amp==null?.15:o.amp), dip=lo||live?0:(o.dip==null?.3:o.dip), R=soft(rows.map(r=>[r[0],r[1],r[2],r[3]==null?r[2]:r[3]]),1,0), ex=live&&rows[0][3]!=null?2.5:2, m=R.length, y0=o.from==null?R[0][0]:o.from, y1=R[m-1][0];
+        const live=part===10 && o.amp==null, N=7, n=lo?10:(o.n||(hi?live?F.cb?34:slim?44:66:42:21)), amp=lo||live?0:(o.amp==null?.15:o.amp), dip=lo||live?0:(o.dip==null?.3:o.dip), R=(live&&F.cb ? q=>q : soft)(rows.map(r=>[r[0],r[1],r[2],r[3]==null?r[2]:r[3]]),1,0), ex=live&&rows[0][3]!=null?2.5:2, m=R.length, y0=o.from==null?R[0][0]:o.from, y1=R[m-1][0];
         rings((j,k)=>{ const [y,w,df,db]=R[j], a0=(k/n-.5)*2*Math.PI, a=live ? a0-.42*Math.sin(a0) : a0, A=N*(a+.25*Math.sin(2*a+1))+.6*Math.sin(y*.22+.4), c=Math.cos(A), d=Math.cos(a)>0?df:db;
           const r=(1+amp*Math.pow(Math.max(0,(y0-y)/(y0-y1)),1.5)*c)/Math.pow(Math.pow(Math.abs(Math.sin(a))/w,ex)+Math.pow(Math.abs(Math.cos(a))/d,ex),1/ex);
           return [r*Math.sin(a), y-(j===m-1?dip*c:0), r*Math.cos(a)]; }, m,n,part,slot,Object.assign({end:[0,y1+.8,0]},live?{ln:lo?0:3}:{},o)); },
@@ -159,7 +159,7 @@
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
       for(let i=0;i<c;i++){ A[(o+i)*3]=p.ps ? p.ps[i] : p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=(p.po ? p.po[i] : p.opt)+(p.ac ? 0.4*p.ac[i] : p.opt%1 ? 0 : (q=>.94*Math.min(1,(p.slot>=1 && !p.g1 ? 1.06 : 1)*GR(q,P[(o+i)*3],P[(o+i)*3+1],P[(o+i)*3+2],q===0 ? Math.min(1,(A[(o+i)*3]-q)*2.5) : 0)/2.6))(Math.floor(A[(o+i)*3]+.002))); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
     const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
-    if(slim){ g.nhFrom=nhFrom; if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB:SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
+    if(slim){ g.nhFrom=nhFrom; if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB+(parts.some(p=>Math.floor(p.slot+.01)===3)?430:0)+(F.cbShoe?170:0):SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
   }
   // About seven and a half heads tall. Only the face (option 18) has
   // a second resolution. The scalp, ears, costume and limbs never switch.

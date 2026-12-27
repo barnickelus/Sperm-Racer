@@ -16,8 +16,8 @@ build; all five years, the voices and the racing game were opened on the live si
 should use the approach used in cora's rendition".
 
 - **People from Cora** (`e6_cora.js`, `e6_base.js`, thinning in `e5_slim.js`). Her 1,491 points joined as hers are, moved to make five bodies (woman, man, older woman, older man, heavier woman), standing as this crowd stands, so all movement
-  code moves them. How the shapes were measured: `HISTORY.md`. Clothes are cut from the same skin. So far: trunks, two-piece, sundress. Everybody else near to is still the old figure, thinned. Counts, near figure: man in trunks 7,137 points before, 2,841
-  now; two-piece 8,724, now 2,981; sundress 11,132, now 3,994 (hat, hair and skirt are most of that).
+  code moves them. How the shapes were measured: `HISTORY.md`. Clothes are cut from the same skin. So far: trunks, two-piece, sundress. Everybody else near to is still the old figure, thinned. Counts, near figure: man in trunks 7,137 points before, 2,264
+  now; two-piece 8,724, now 2,824; sundress with hat and sandals 11,132, now 3,565 (hat, hair and skirt are most of that).
 - **The mask is gone.** `g_focus.js` now only says who is being looked at (the birds talk about that one more). The face is painted on the head's skin and takes the light with it. `g_player.js` stays for the audition page
   (`boardwalk-casting.html`) and is no longer in the game; `render-boardwalk.mjs` and `render-gl.py`, which compared the mask with the face under it, were removed.
 - **Fingers**: a finger's first points belong to the palm (`aPS.x` + .4 on a hand), or the skin opens at the knuckles when a hand closes.
@@ -25,7 +25,8 @@ should use the approach used in cora's rendition".
   legs part; then `pack-cora.mjs`. The crowd's suits follow the same line, measured on each body, and `check-figure.mjs` holds it.
 
 - **Tony's singing again** (`g_song.js`, `cadence.py`): see `VOICES.md`. Eleven sung lines, two hums, 39 new lines of talk, all heard by a word recogniser; the ten old sung takes dropped.
-- He asked "for the cora derived characters, are we using less vertices?" Less than the old figure, more than Cora (1,816): 2,841, 2,981 and 3,994. Her surface with what is cut from it is 1,600 to 2,130 of that; the rest is hair, hat, skirt and sandals, made the old way.
+- He asked "for the cora derived characters, are we using less vertices?" Less than the old figure, more than Cora (1,816). It was 2,841, 2,981 and 3,994 when he asked; most of what lay over hers was
+  hair, hat and skirt, so those were thinned: 2,264, 2,824 and 3,565. A hat needs some 430 and sandals 170, or they fray. Thighs under a skirt are slimmer above the knee, where they came through the cloth of one who sat.
 
 Open: his word on these figures; then tees, coats, trousers, shoes, the old years, children, the story's people.
 
