@@ -55,7 +55,7 @@
   const STAND_OF=[[/FROZEN CUSTARD|ICE CREAM|FROZEN YOGURT/,'cone'],[/ORANGE JUICE|LEMONADE|SMOOTHIES|ICED COFFEE/,'cup'],[/FRANKFURTERS|HOT DOGS|CHEESESTEAKS|PIZZA|FUNNEL|FRIES|PRETZELS|DOUGHNUTS|PEANUTS|TAFFY/,'bag']];
   const STAND_WINTER=/PIZZA|FRIES|HOT DOGS|ICED COFFEE|CHEESESTEAKS|FRANKFURTERS|PEANUTS|DOUGHNUTS|TAFFY/, QUE_D=17, QUE_Z=16;
   function playStands(still, Q){ const A=MAP, Y=A.DECK_Y, most=Math.round((TODAY()?5:FALL()?8:14)*(Q<0.8?0.7:1)); let n=0; const lots=(W.lots||[]).filter(l=>!l.own && !(W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4) && !(W.pawnAt && W.pawnAt.x0===l.x0));
-    for(const l of lots){ if(n>=most) break; const w=STAND_OF.find(q=>q[0].test(l.t)); if(!w || OFFS() && !STAND_WINTER.test(l.t) || l.x1-l.x0<104) continue; const d=plDoor(l); let bx=null, dir=1;
+    for(const l of lots){ if(n>=most) break; const w=STAND_OF.find(q=>q[0].test(l.t)); if(!w || OFFS() && !STAND_WINTER.test(l.t) || l.x1-l.x0<104 || (W.nickel||[]).some(x=>x>l.x0-30 && x<l.x1+30)) continue; const d=plDoor(l); let bx=null, dir=1;
       for(const s of rnd()<0.5?[1,-1]:[-1,1]){ const x=s>0 ? (d+15+l.x1-3)/2 : (l.x0+3+d-15)/2, room=s>0 ? l.x1-d-18 : d-15-l.x0-3; if(room<37) continue; const len=k=>x+s*QUE_D*k, doors=lots.map(plDoor), ok=k=>!doors.some(v=>v!==d && (v-x)*s>0 && (v-x)*s<QUE_D*k+18) && !still.some(r=>Math.abs(r.z-QUE_Z)<16 && (r.x-x)*s>-30 && (r.x-x)*s<QUE_D*k+14) && !onPier(len(k),A.BW_Z1+5); if(!ok(3)) continue; bx=x; dir=s; l.most=ok(5)?6:ok(4)?5:4; break; }
       if(bx==null) continue; n++;
       const s={x:bx, w:36, dir, sells:w[1], t:l.t, line:[], cast:[], most:Math.min(l.most, W.quality<0.8 ? 5 : 6), T:null, join:0, on:false}; PLAY.stands.push(s);

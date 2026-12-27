@@ -28,13 +28,13 @@
         ...cWheel(-13.5,29,9,0xd8c8a0), ...cWheel(13.5,29,9,0xd8c8a0), ...cWheel(-13.5,-25,9,0xd8c8a0), ...cWheel(13.5,-25,9,0xd8c8a0)];
     const sedan=carGeo([...chassis(), ...front(20), cBox(24,14,6,0,22,11,0xffffff),
       cBox(26,22,40,0,36,-12,0xffffff), cBox(27.4,2.2,42,0,48,-12,BK,1), cBox(26.6,10,30,0,39,-10,GL,1), cBox(22,10,1.2,0,39,8.4,GL,1),
-      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(0,25,-34,1,1,1,Math.PI/2,0,0), c:BK, fix:1}, cBox(26,1.6,2,0,13,-38,NK,1)]);
+      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(0,25,-34,1,1,1,Math.PI/2,0,0), c:BK, fix:1}, cBox(26,1.6,2,0,13,-38,NK,1), ...plateBits(0,10.6,39.8,1,'C48127'), ...plateBits(-8,14.6,-39.4,-1,'C48127')]);
     const tour=carGeo([...chassis(), ...front(22), cBox(24,14,6,0,22,9,0xffffff),
       cBox(26,13,42,0,31.5,-13,0xffffff), cBox(22,1,36,0,38.2,-12,0x3a2a26,1), cBox(22,7,3,0,41,-2,0x3a2a26,1), cBox(22,7,3,0,41,-22,0x3a2a26,1),
       cBox(25,6,10,0,41,-33,0xb8a888,1), cBox(22,12,1,0,44,8,GL,1), cBox(23,1.2,1.4,0,50.2,8,BK,1),
-      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(17,22,-8,1,1,1,0,0,Math.PI/2), c:BK, fix:1}]);
+      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(17,22,-8,1,1,1,0,0,Math.PI/2), c:BK, fix:1}, ...plateBits(0,10.6,39.8,1,'A20563'), ...plateBits(-8,14.6,-36.6,-1,'A20563')]);
     const truck=carGeo([...chassis(), ...front(18), cBox(24,26,15,0,34,7,0xffffff), cBox(25,2,17,0,48,7,BK,1), cBox(24.6,9,10,0,40,8,GL,1),
-      cBox(30,36,44,0,37,-22,0xffffff), cBox(30.6,3,45,0,56,-22,0xe8dcc0,1), cBox(30.6,3,45,0,20,-22,0xe8dcc0,1)]);
+      cBox(30,36,44,0,37,-22,0xffffff), cBox(30.6,3,45,0,56,-22,0xe8dcc0,1), cBox(30.6,3,45,0,20,-22,0xe8dcc0,1), ...plateBits(0,10.6,39.8,1,'H1794'), ...plateBits(-9,15,-44.6,-1,'H1794')]);
     return [sedan, tour, truck]; }
 
   // 1987: long, low, square sedans with chrome bumpers; today: smaller rounded sedans and tall SUVs
@@ -44,15 +44,15 @@
     if(Y87()){
       const sedan=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,10,46,0,22,-8,GL,1), cBox(28.6,1.6,44,0,27.8,-8,0xffffff),
         cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), cBox(18,5,1,0,13,52.2,DK,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), L(-11,-52.4,0xc8202a), L(11,-52.4,0xc8202a),
-        cBox(32.4,1.4,96,0,14,0,CH,1), ...wh(32,7), ...wh(-32,7)]);
+        cBox(32.4,1.4,96,0,14,0,CH,1), ...wh(32,7), ...wh(-32,7), ...plateBits(0,9,53.7,1,'ALP-52C'), ...plateBits(0,14.4,-52.3,-1,'ALP-52C')]);
       const wagon=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,11,66,0,22.5,-16,GL,1), cBox(28.6,1.6,66,0,28.6,-16,0xffffff),
-        cBox(32.4,8,70,0,13,-14,0x7a4a2a,1), cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), ...wh(32,7), ...wh(-32,7)]);
+        cBox(32.4,8,70,0,13,-14,0x7a4a2a,1), cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), ...wh(32,7), ...wh(-32,7), ...plateBits(0,9,53.7,1,'CHE-19F'), ...plateBits(0,14.4,-52.3,-1,'CHE-19F')]);
       return [sedan, wagon]; }
     const sedan=carGeo([cBox(32,12,96,0,12,0,0xffffff), cBox(28,10,44,0,22,-4,GL,1), cBox(28.6,1.6,30,0,27.8,-6,0xffffff),
-      cBox(32.6,3,97,0,7.5,0,DK,1), L(-11,48.2,0xfff6dc), L(11,48.2,0xfff6dc), L(-11,-48.2,0xc8202a), L(11,-48.2,0xc8202a), ...wh(30,8), ...wh(-30,8)]);
+      cBox(32.6,3,97,0,7.5,0,DK,1), L(-11,48.2,0xfff6dc), L(11,48.2,0xfff6dc), L(-11,-48.2,0xc8202a), L(11,-48.2,0xc8202a), ...wh(30,8), ...wh(-30,8), ...plateBits(0,10,48.8,1,'F92-PEE'), ...plateBits(0,15.4,-48.2,-1,'F92-PEE')]);
     const suv=carGeo([cBox(34,18,98,0,16,0,0xffffff), cBox(30,12,62,0,31,-10,GL,1), cBox(30.6,2,60,0,38,-10,0xffffff),
       cBox(34.6,6,99,0,9,0,DK,1), cBox(26,1.2,50,-0,39.6,-10,DK,1), cBox(6,4,1,-12,20,49.2,0xfff6dc,1), cBox(6,4,1,12,20,49.2,0xfff6dc,1), cBox(6,5,1,-13,20,-49.2,0xc8202a,1), cBox(6,5,1,13,20,-49.2,0xc8202a,1),
-      ...wh(32,9), ...wh(-32,9)]);
+      ...wh(32,9), ...wh(-32,9), ...plateBits(0,13.6,49.6,1,'L37-HUJ'), ...plateBits(0,20.6,-49.2,-1,'L37-HUJ')]);
     return [sedan, suv]; }
 
   // the jitney today and in 1987: a little bus, its windows in a band, a white roof
