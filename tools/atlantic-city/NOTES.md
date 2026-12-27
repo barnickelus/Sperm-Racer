@@ -27,6 +27,8 @@ should use the approach used in cora's rendition".
 - **Tony's singing again** (`g_song.js`, `cadence.py`): see `VOICES.md`. Eleven sung lines, two hums, 39 new lines of talk, all heard by a word recogniser; the ten old sung takes dropped.
 - Then: "he's from the 80's … not going to be singing old timey songs unless he picks them up … event based … pop culture things we can use that is around the 80's". Seven hits by bent title to tunes of our own (twenty lines, two hums); the four old songs only after he has heard something
   (`songEar`). In an old year Vinny may say that nobody knows that one yet.
+- Then: "Get the songs close to the original tunes as legally possible and chalk up the rest to his mangled singing". Speed, minor or major, height, held notes and manner now follow each record; the hook's notes do not. (US courts treat tempo, key and
+  usual chords as free to all, a melody not; a parody has to be about the song itself, which these jokes are not, so that defence is not leaned on. Read from search results, not legal advice.) Real tunes would need the publishers' leave.
 - He asked "for the cora derived characters, are we using less vertices?" Less than the old figure, more than Cora (1,816). It was 2,841, 2,981 and 3,994 when he asked; most of what lay over hers was
   hair, hat and skirt, so those were thinned: 2,264, 2,824 and 3,565. A hat needs some 430 and sandals 170, or they fray. Thighs under a skirt are slimmer above the knee, where they came through the cloth of one who sat.
 

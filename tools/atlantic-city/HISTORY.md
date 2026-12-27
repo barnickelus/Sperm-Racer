@@ -341,7 +341,7 @@ MakeHuman, Data Collection AB, Joel Palmius and Jonas Hauquier, released as CC0 
 ### The songs Tony gets wrong (`g_song.js`)
 
 Hits he knows from home, by title only, all out before August 1987: "Eye of the Tiger" (Survivor, 1982, for a boxing picture), "Every Breath You Take" (The Police, 1983), "Girls Just Want to Have Fun" (Cyndi Lauper, 1983), "Born in the U.S.A." (Bruce Springsteen, 1984),
-"Take On Me" (a-ha, of Norway, 1985), "Livin' on a Prayer" (Bon Jovi, of New Jersey, 1986), "I Wanna Dance with Somebody" (Whitney Houston, 1987). Tunes and words he sings are the game's own.
+"Take On Me" (a-ha, of Norway, 1985), "Livin' on a Prayer" (Bon Jovi, of New Jersey, 1986), "I Wanna Dance with Somebody" (Whitney Houston, 1987). Tunes and words he sings are the game's own; the speeds follow the records (123, 120, 124, 109, 169, 119 and 117 to the minute, from published lists of tempos, looked up 27 December 2026).
 Old ones he picks up, with their real tunes: "Daisy Bell (Bicycle Built for Two)", Harry Dacre, 1892; "Take Me Out to the Ball Game", Jack Norworth and Albert Von Tilzer, 1908; "My Bonnie Lies over the Ocean" and "When the Saints Go Marching In", both traditional.
 Vinny quotes a few of the right words of these ("your answer, do", "take me out with the crowd", "bring back my Bonnie"). All dates and names here are from memory, not looked up for this.
 
