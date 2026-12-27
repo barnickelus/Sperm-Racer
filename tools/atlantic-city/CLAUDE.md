@@ -62,9 +62,10 @@ sounds to judge, not code.
   - A line of a song, a picture or a show is quoted only from a work published in 1930 or earlier
     (out of copyright in the United States), word for word as its research record has it. In 1987
     and today, works are named and talked about but never quoted.
-    One exception, at the steward's word (27 December 2026): Tony sings old songs with the words
-    wrong, in every year, and Vinny puts him right. Only tunes that are free (HISTORY.md lists
-    them): changed words do not free a tune that is still protected.
+    One exception, at the steward's word (27 December 2026): Tony sings with the words wrong, and
+    Vinny puts him right. Of a hit of the 1980s only the title is used, bent; the tune and all other
+    words must be the game's own, and not come nearer to the record. A real tune only where it is
+    free (HISTORY.md lists them), and he knows an old song only after he has heard it.
   - `check-town.mjs` holds these rules; `HISTORY.md` lists what is quoted.
 - Music is the game's own, or an old record in the public domain. The steward allowed public-domain recordings on
   2026-12-21 ("Use the public domain audio, start with 1920s recordings"). The limits Claude keeps, his to change: United
