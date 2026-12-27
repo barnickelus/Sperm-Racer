@@ -1,10 +1,12 @@
 // Offline integration checks with the shipped Three build and actual path math.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {T,boardwalk} from './boardwalk-fixture.mjs';
-const {acFocus:F,acFigure:R,acCasting:C,mindOf,drvFeel,citizen,people,IN,W,u,acSpeech,mindPut,personGeo,pplBeat,BW_U}=boardwalk();
+const {acFocus:F,acCasting:C,mindOf,drvFeel,citizen,people,IN,W,u,mindPut,personGeo,pplBeat,BW_U}=boardwalk();
+const R=vm.runInNewContext(readFileSync(new URL('g_player.js',import.meta.url),'utf8')+'\nacFigure',{Float32Array});   // (the figure of the audition page, boardwalk-casting.html)
 const page=readFileSync(new URL('../../atlantic-city.html',import.meta.url),'utf8');
-for(const p of ['e_people','g_mind','g_drives','g_casting','g_cameo','g_player','g_focus']){
+for(const p of ['e_people','g_mind','g_drives','g_casting','g_cameo','g_focus','e5_slim','e6_base','e6_cora']){
   assert.ok(page.includes(readFileSync(new URL(p+'.js',import.meta.url),'utf8').trim()),'regenerate the game');
 }
 const one=citizen(1,'woman',-21),two=citizen(2,'man',38);
@@ -79,25 +81,13 @@ assert.ok(sizes[1]<30000);
     slow.full.length/2>=7 && slow.full.length/2<=30 && slow.full.length>=.8*slow.blinks.length);
   console.log('9 rules of the eyes hold ('+perMinute+' blinks a minute, still '+Math.round(100*still)+'% of frames, '+Math.round(jumps/2)+' glances a minute).');
 }
+// Who is looked at (g_focus.js): one person, near and in the middle; whoever speaks comes first. Nothing is laid over them: until 27
+// December 2026 a second face was, with a light of its own, and the steward saw a mask. A face is the skin of the head.
 const r={x:0,y:1,z:47};
-function run(n){for(let i=0;i<n;i++){
-  W.t+=1/60;BW_U.uT.value=W.t;F.tick(r);
-  assert.equal(W.root.children.length,u.uFaceId.value?1:0);
-}}
+function run(n){for(let i=0;i<n;i++){ W.t+=1/60;BW_U.uT.value=W.t;F.tick(r); assert.equal(W.root.children.length,0,'something is laid over a person'); }}
+assert.ok(!page.includes('acFigure')&&!page.includes('uFaceMix'),'the laid-over face is back in the game');
 people.push(one,two,citizen(3,'kid',0),{...citizen(4,'man',0),pose:2});
-run(12);assert.equal(F.status,null);run(3);
-assert.ok(u.uFaceMix.value>0&&u.uFaceMix.value<1);
-run(12);assert.equal(F.status.id,1);assert.equal(u.uFaceMix.value,1);
-const old=W.root.children[0];
-assert.equal(old.children.length,1);
-assert.equal(old.children[0].name,'expression');
-const mat=old.children[0].material;
-const wardrobe=['aMove','aPose','aOff','aHr','aSk'].map(k=>mat.uniforms[k].value.toArray());
-one.act={id:12,t0:W.t,t1:W.t+1,ax:0,az:0,sp:0,dl:0};
-mindPut(one);run(3);
-assert.equal(mat.uniforms.aAct.value.x,12);
-assert.deepEqual(['aMove','aPose','aOff','aHr','aSk'].map(k=>mat.uniforms[k].value.toArray()),wardrobe);
-assert.equal(F.status.act,'scold');
+run(15);assert.equal(F.status.id,1);
 // Every kind of person in every year stands on the one figure: each has the
 // face the close-up is fitted to, arms hung from its own shoulders, and what
 // it wears on its head moves with the head.
@@ -132,22 +122,32 @@ for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[fa
     a.dispose();b.dispose();
   }
 }
-let disposed=false;
-old.children[0].geometry.addEventListener('dispose',()=>disposed=true);
-acSpeech.performance={person:two,act:'scold',drives:Array(8).fill(.5)};
-u.uSpeaker.value.set(2,.03,.24);
-run(1);assert.equal(F.status.id,1);
-run(9);assert.equal(F.status.id,2);assert.equal(F.status.act,'scold');assert.ok(disposed);
-assert.ok(u.uFaceMix.value>0&&u.uFaceMix.value<1);
-run(12);assert.equal(u.uFaceMix.value,1);
-assert.ok(W.root.children[0].children[0].material.uniforms.motion.value.x>1);
-IN.room={};run(1);assert.equal(u.uFaceMix.value,0);assert.equal(u.uFaceId.value,0);
-IN.room=null;W.era='now';run(25);assert.equal(F.status.id,2);   // (the close-up face is worn in every year)
+u.uSpeaker.value.set(2,.03,.24);run(2);assert.equal(F.status.id,2);
+IN.room={};run(1);assert.equal(F.status,null);
+IN.room=null;W.era='now';run(25);assert.equal(F.status.id,2);
 W.era='1929';run(20);assert.equal(F.status.id,2);
 W.cover=true;run(1);assert.equal(F.status,null);
-W.cover=false;run(3);F.reset();assert.equal(W.root.children.length,0);
-console.log('24 figure builds, 6 poses each. Maximum triangles in sample (studio, compact full figure)',sizes);
-console.log('Face-only triangles',old.children[0].geometry.index.count/3);console.log('Speaker handoff, jaw, filters, interrupted construction and geometry cleanup passed.');
+W.cover=false;run(3);F.reset();assert.equal(F.status,null);
+console.log('24 builds of the audition figure, 6 poses each. Maximum triangles (studio, compact full figure)',sizes);
+
+// THE FIGURE MADE FROM CORA (e6_cora.js): the near figure of whoever wears what is cut from her surface so far.
+{
+  const said=[];
+  for(const kind of ['ntrunks','nbikini','nsun']){
+    const g=personGeo(kind,false,true,true), P=g.attributes.position, S=g.attributes.aPS, N=g.attributes.normal, I=g.index.array; let face=0, palm=0;
+    for(const a of [P,S,N])assert.ok(a.array.every(Number.isFinite),kind);
+    assert.ok(P.count<4100,kind+' has '+P.count+' points: a near figure is a light one');
+    for(let i=0;i<P.count;i++){ const part=Math.floor(S.getX(i)+.002), share=(S.getX(i)-part)*2.5, y=S.getY(i), ln=Math.round((y-Math.floor(y))*32);
+      if(ln===21){ assert.equal(part,5,kind+': a face that is not on the head'); face++; }
+      if(part!==0&&share>.02){ assert.ok((part===8||part===9)&&(ln===26||ln===27),kind+': only a trunk is shared with an arm, and a finger with its palm'); palm++; } }
+    assert.ok(face>100,kind+' has no face of its own'); assert.ok(palm>10,kind+': the fingers do not grow from the palm');
+    for(let i=0;i<I.length;i++)assert.ok(I[i]<P.count);
+    if(kind==='nbikini'){ // the suit closes in one piece where the legs part (his picture, 27 December): it is not split over two thighs
+      let low=99, across=99; for(let t=0;t<I.length;t+=3){ const q=[I[t],I[t+1],I[t+2]]; if(!q.every(i=>Math.floor(S.getY(i))===2&&Math.floor(S.getX(i)+.002)<3))continue; const x=q.map(i=>P.getX(i)), h=q.map(i=>P.getY(i)); low=Math.min(low,...h); if(Math.min(...x)<-.02&&Math.max(...x)>.02)across=Math.min(across,...h); }
+      assert.ok(low>16.9&&across-low<.6,'the bathing suit runs down the thighs: '+low.toFixed(2)+', closed at '+across.toFixed(2)); }
+    said.push(kind+' '+P.count+' points, '+I.length/3+' faces'); g.dispose(); }
+  console.log('Made from Cora: '+said.join('; ')+'.');
+}
 
 // Reorder visibility and exercise updates while a row is hidden. Both passes
 // must draw the same person, including the most recent action and dimensions.

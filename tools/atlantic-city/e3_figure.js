@@ -39,9 +39,9 @@
     F.rings((i,k)=>{ const [t,br,th]=TR[i], [ox,y,z]=TC(t), a=k/dn*2*Math.PI, r=hs*br*pw(Math.cos(a),.85); return [x0-s*ox*hs+s*hs*th*pw(Math.sin(a),.85), y+r*.42, .1+(z-.1)*hs+r*.9]; }, TR.length,dn,sd,hsl,{opt:tag,ln:27}); }
   // the foot, from the heel to the ball: [how far forward, half its breadth, its top, its sole]
   const NF_FOOT=[[-1.4,.06,.95,.75],[-1.3,.42,1.3,.2],[-1.0,.66,1.72,.06],[-.45,.77,2.2,.05],[.2,.79,2.32,.05],[.9,.82,1.9,.05],[1.6,.92,1.45,.05],[2.3,1.02,1.08,.05],[2.9,1.03,.84,.05],[3.25,.92,.7,.05],[3.45,.6,.5,.1]];
-  function nfFoot(F, lx, s, sh, slot, k, up){ const zs=F.fine?[-1.4,-1.28,-.95,-.3,.4,1.1,1.8,2.5,3.1,3.45]:[-1.35,-.9,.1,1.2,2.4,3.4], n=F.fine?12:7, C=nfCurve(F, NF_FOOT);
+  function nfFoot(F, lx, s, sh, slot, k, up, dry){ const zs=F.fine?[-1.4,-1.28,-.95,-.3,.4,1.1,1.8,2.5,3.1,3.45]:[-1.35,-.9,.1,1.2,2.4,3.4], n=F.fine?12:7, C=nfCurve(F, NF_FOOT);
     const sec=(z,a,g)=>{ const [w,t,b]=C(z), c=Math.cos(a), si=Math.sin(a); return [lx+s*.04*z+w*k*g*Math.sign(si)*Math.pow(Math.abs(si),.8), up+(c>0 ? b+(t-b)*.38+(t-b)*.62*g*c : b+(t-b)*.38*(1+c*(.96+.04*g))), z*k]; };
-    F.rings((j,i)=>sec(zs[j],i/n*2*Math.PI,1), zs.length,n,sh,slot,{});
+    if(dry) return sec; F.rings((j,i)=>sec(zs[j],i/n*2*Math.PI,1), zs.length,n,sh,slot,{});
     for(let i=0;i<5;i++){ const r=[.33,.215,.205,.195,.185][i]*k, x=lx+s*.12-s*[.64,.13,-.23,-.55,-.83][i]*k, tip=[4.35,4.3,4.1,3.85,3.5][i]*k, L=[1.75,2.6,2.5,2.4,2.2][i];
       F.sph(r,x,up+r*.92+.03,tip-r*L,sh,slot,{sx:1,sy:.92,sz:L,w:5,h:4,ln:26}); }
     return sec; }
@@ -52,11 +52,11 @@
     const tube=(ys,fn,slot,o)=>F.rings((j,i)=>{ const y=ys[j], [w,d,m,z]=fn(y), a=i/n*2*Math.PI, u=w*Math.sin(a), v=d*Math.cos(a), M=ML(y,u*s,v); return [lx+s*m+u*M,y,z+v*M]; }, ys.length,n,0,slot,Object.assign({pt:part},o));
     const YS=F.fine ? [18.6,17.6,16.6,15.2,13.8,12.6,11.9,11.3,10.8,10.3,9.8,9.2,8.4,7.4,6.3,5.2,4.2,3.3,2.5,1.9,1.5] : [18.4,17.2,14.2,12,11,10,9,7.6,5.6,3.6,1.6];
     const shoe=c.shoes ? c.shoes[s<0?0:1] : c.shoe, bareFoot=shoe==null||shoe==='sandal', up=shoe==='sandal'?.2:0;
-    if(long){ if(c.gather) tube([2.1,1.7,1.35], ()=>[.86*t,1.02*t,0,-.05], 2, {ln:9}); if(c.loose<.2 || c.gather) tube([2.6,1.5], L, 0, {ln:0}); }
+    if(F.cb){} else if(long){ if(c.gather) tube([2.1,1.7,1.35], ()=>[.86*t,1.02*t,0,-.05], 2, {ln:9}); if(c.loose<.2 || c.gather) tube([2.6,1.5], L, 0, {ln:0}); }
     else { const cut=c.calf!=null ? 9.4 : -1, top=c.leg ? c.leg+.9 : 0; if(!c.skin) tube((top?[top]:[]).concat(YS.filter(y=>y>cut && (!top || y<top-.5))), y=>{ const q=L(y); if(!top && !c.skin){ const g=1-.24*fbSm(13.4,16.4,y); q[0]*=g; q[1]*=g; } return top && y===top ? [q[0]-(F.fine?.08:.3),q[1]-(F.fine?.08:.3),q[2],q[3]] : q; }, c.legSlot||0, {ln:0});
       if(cut>0) tube(YS.filter(y=>y<cut+.9), y=>{ const q=L(y); return [q[0]+.05,q[1]+.05,q[2],q[3]]; }, c.calf, {}); }
     if(c.sock!=null) tube(F.fine?[4.7,4.5,3.4,2.4,1.5]:[4.6,1.5], y=>{ const q=L(y), e=y>4.6?.05:.12; return [q[0]+e,q[1]+e,q[2],q[3]]; }, c.sock, {});
-    if(bareFoot){ const sec=nfFoot(F,lx,s,sh,0,k,up);
+    if(bareFoot){ const sec=nfFoot(F,lx,s,sh,0,k,up,!!F.cb);
       if(shoe==='sandal'){ // a flat sandal: the sole, a strap over the toes and one round the ankle
         const zs=F.fine?[-1.62,-1.45,-.8,.5,1.8,3.0,3.9,4.4]:[-1.6,-.6,1.4,3.2,4.4], S=F.curve([[-1.62,.1],[-1.4,.62],[-.6,.9],[.6,.92],[1.8,1.08],[3,1.14],[3.8,.96],[4.3,.5],[4.4,.08]]), m=F.fine?12:6;
         F.rings((j,i)=>{ const z=zs[j], w=S(z)*k, a=i/m*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*Math.sign(si)*Math.pow(Math.abs(si),.45), .13+.13*Math.sign(c1)*Math.pow(Math.abs(c1),.45), z*k]; }, zs.length,m,sh,12,{});
@@ -114,7 +114,7 @@
   // Anybody's clothes by a few choices, so every year's people are drawn alike.
   //   top: a cut of NF_CUTS, or 'bare'; hem: how low it comes; slot, ln; arm: 'long', a height for a sleeve's hem, 0 for bare;
   //   low: false for none (a skirt: F.drape), else the trousers by nfLeg's words; waist: how high they come
-  function nfDress(F,f,c){ const lift=f && c.top!=='bare' ? .3*fbSm(.55,.9,c.bust||0) : 0, bodyT=f?(lift ? FB_T_F.map(r=>[r[0],r[1],r[2]+lift*Math.exp(-Math.pow((r[0]-29.3)/1.1,2)),r[3]]) : FB_T_F):FB_T_M, bodyA=f?FB_A_F:FB_A_M, U=c.top==='bare' ? {e:0,k:1.05,s:()=>0} : NF_CUTS[c.top], sl=c.arm, gr=c.grow||0;
+  function nfDress(F,f,c){ if(F.fine && F.slim && cbCan(c)) return cbDress(F,f,c); const lift=f && c.top!=='bare' ? .3*fbSm(.55,.9,c.bust||0) : 0, bodyT=f?(lift ? FB_T_F.map(r=>[r[0],r[1],r[2]+lift*Math.exp(-Math.pow((r[0]-29.3)/1.1,2)),r[3]]) : FB_T_F):FB_T_M, bodyA=f?FB_A_F:FB_A_M, U=c.top==='bare' ? {e:0,k:1.05,s:()=>0} : NF_CUTS[c.top], sl=c.arm, gr=c.grow||0;
     const T=c.top==='bare' ? bodyT : fbOver(F,bodyT,y=>U.e*(1-fbSm(32.6,34,y))+gr,U.c), A=sl ? fbArmOver(bodyA,U.s) : bodyA, hem=sl==='long' ? 12.5 : sl ? FB_PY-sl : 'palm';
     const cl=c.top==='bare' ? 1 : c.cl!=null ? c.cl : U.cl; let low=null; if(c.leg && !c.skirt){ const L=nfLegOf(F,f,c), out=[0,0,0,0], loose=c.loose==null?.5:c.loose, e=c.leg==='long' ? (c.bags?.26:.08+.16*Math.min(1,loose)) : .13+.08*Math.min(1,loose), hm=c.leg==='long' ? (c.gather?1.8:1.42) : c.leg;
       low={f,cl:c.leg==='long' ? .12+.75*Math.max(0,1-loose/.3) : .5-.3*Math.min(1,loose), T:fbOver(F,bodyT,e),L:y=>L(y,out),top:c.waist||21.9,hem:hm,slot:2,ln:c.crease||c.bags?(f?5:4):9,under:c.top!=='bare' && c.hem<(c.waist||21.9)-1}; low.form=fbLowForm(F,low); }

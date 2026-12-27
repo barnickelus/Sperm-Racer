@@ -10,6 +10,22 @@ were moved here on that day, lightly edited to leave out that project's own chec
 **Live since 27 December 2026** at his word ("Yes put live"): Tony's new voice and his singing, the arcades, the theme, the Inlet's shore, Cora (twenty-first round; edition `348426f8`, main at `749acc6`). All 1,078 live files match the
 build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-27, twenty-second round (in progress): people made from Cora, no more mask
+
+**On the working branch only; not live.** His words: "use cora as a base and modify her to get the other characters"; "the face mask technique is strange and changes lighting at an uneven way that makes it look like a mask. I think we
+should use the approach used in cora's rendition".
+
+- **People from Cora** (`e6_cora.js`, `e6_base.js`, thinning in `e5_slim.js`). Her 1,491 points joined as hers are, moved to make five bodies (woman, man, older woman, older man, heavier woman), standing as this crowd stands, so all movement
+  code moves them. How the shapes were measured: `HISTORY.md`. Clothes are cut from the same skin. So far: trunks, two-piece, sundress. Everybody else near to is still the old figure, thinned. Counts, near figure: man in trunks 7,137 points before, 2,841
+  now; two-piece 8,724, now 2,981; sundress 11,132, now 3,994 (hat, hair and skirt are most of that).
+- **The mask is gone.** `g_focus.js` now only says who is being looked at (the birds talk about that one more). The face is painted on the head's skin and takes the light with it. `g_player.js` stays for the audition page
+  (`boardwalk-casting.html`) and is no longer in the game; `render-boardwalk.mjs` and `render-gl.py`, which compared the mask with the face under it, were removed.
+- **Fingers**: a finger's first points belong to the palm (`aPS.x` + .4 on a hand), or the skin opens at the knuckles when a hand closes.
+- **Cora's suit** ran 45 mm down the insides of the thighs. "It should be adjusted and not replicated onto the others." `fit-cora-suit.py` repaints that edge on her picture (all three figures and her page in `assets/cora-in-ink/`), closing it where the
+  legs part; then `pack-cora.mjs`. The crowd's suits follow the same line, measured on each body, and `check-figure.mjs` holds it.
+
+Open: his word on these figures; then tees, coats, trousers, shoes, the old years, children, the story's people.
+
 ## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora
 
 His message of 27 December, in his words where it matters. **On the working branch only; not live.**

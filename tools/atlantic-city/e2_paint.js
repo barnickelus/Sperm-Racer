@@ -163,7 +163,7 @@
       return -0.13*exp(-e.x*e.x*4.0-e.y*e.y*10.0)+0.055*exp(-m.x*m.x*4.0-m.y*m.y*45.0)-0.05*exp(-n.x*n.x*5.0-n.y*n.y*60.0)+0.07*exp(-b.x*b.x*4.5-b.y*b.y*9.0)+0.045*exp(-o.x*o.x*2.4-o.y*o.y*22.0); }
     void pplFace(vec4 L, float cd, inout vec3 c, inout float ink){ if(L.w<20.5 || L.w>21.5 || L.z<0.2) return;
       float x=L.x, y=L.y, ax=abs(x), sd=x<0.0 ? -1.0 : 1.0, f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), s=floor(vFd.x*61.0+0.5)/61.0, who=floor(vFd.y+0.5), old=vFd.z, mood=vFd.w, far=1.0-smoothstep(200.0,380.0,cd);
-      float fem=step(0.5,who)*step(who,1.5), kid=step(1.5,who)*step(who,2.5), r1=pplHash(s*31.0+1.0), r2=pplHash(s*47.0+2.0), r3=pplHash(s*59.0+3.0), r4=pplHash(s*71.0+4.0), r5=pplHash(s*83.0+5.0); vec3 sk=c, hr=mix(vTrm*0.5,vec3(0.34,0.33,0.33),old*0.6); vec2 q=vec2(ax,y);
+      float fem=step(0.5,who)*step(who,1.5), kid=step(1.5,who)*step(who,2.5), r1=pplHash(s*31.0+1.0), r2=pplHash(s*47.0+2.0), r3=pplHash(s*59.0+3.0), r4=pplHash(s*71.0+4.0), r5=pplHash(s*83.0+5.0); vec3 sk=c, hr=mix(vTrm*0.38,vec3(0.32,0.31,0.31),old*0.6); vec2 q=vec2(ax,y);
       // the planes: a warmth in the cheeks and the tip of the nose, the sockets, under the lip
       { vec2 b=vec2((ax-1.22)/0.52,(y-36.5)/0.46), n=vec2(x/0.34,(y-36.62)/0.26), e=vec2((ax-0.8)/0.62,(y-37.8)/0.3), u=vec2(x/0.42,(y-35.38)/0.1);
         c*=mix(vec3(1.0),vec3(1.1,0.72,0.66),exp(-dot(b,b))*(0.32+0.34*fem+0.3*kid)+0.3*exp(-dot(n,n))); c*=1.0-0.17*exp(-dot(e,e))-0.16*exp(-dot(u,u)); if(who<0.5 && r5>0.62) c*=mix(vec3(1.0),vec3(0.84,0.87,0.92),0.6*smoothstep(36.2,35.5,y)); }
@@ -172,17 +172,17 @@
       float A=(0.178+0.055*fem+0.09*kid+0.05*(r4-0.5))*max(lid,0.0), up=A*pow(Qp,0.55)*(1.0-0.1*e.x), lo=-(0.13+0.03*r1)*pow(Qp,0.8)*mix(0.25,1.0,clamp(lid,0.0,1.0)), sl=A*1.1*abs(e.x)*pow(Qp,-0.45)/ew, dU=(e.y-up)/sqrt(1.0+sl*sl), on=step(0.0,Q);
       float inE=pfFill(max(dU,lo-e.y),f)*on; if(inE>0.0){ vec2 g=vec2(x-sd*ex-0.17*vFc.x,y-ey-0.015-0.08*vFc.y); float r=length(g); vec3 ir=r5<0.5 ? vec3(0.13,0.055,0.025) : r5<0.75 ? vec3(0.12,0.15,0.07) : vec3(0.11,0.155,0.20), w=vec3(0.80,0.76,0.70)*(1.0-0.5*smoothstep(up-0.16,up,e.y))*(1.0-0.2*smoothstep(0.5,1.0,abs(e.x)));
         w=mix(w,ir*0.35,pfFill(r-0.205,f)); w=mix(w,ir*(1.0+1.6*smoothstep(0.1,-0.16,g.y)),pfFill(r-0.17,f)); w=mix(w,vec3(0.012,0.01,0.014),pfFill(r-0.085,f)); w=mix(w,vec3(0.95),pfFill(length(g-vec2(-0.075,0.085))-0.045,f)); c=mix(c,w,inE); }
-      ink=max(ink,on*pplStroke(dU,(0.022+0.03*smoothstep(-0.9,1.0,e.x))*(1.0+0.6*fem),f)); if(fem>0.5) ink=max(ink,pplStroke(pfSeg(vec2(e.x*ew,e.y),vec2(0.92*ew,0.02),vec2(1.2*ew,0.11*max(lid,0.2)+0.03)),0.026,f)*step(0.6,e.x));
+      ink=max(ink,on*pplStroke(dU,(0.032+0.036*smoothstep(-0.9,1.0,e.x))*(1.0+0.6*fem),f)); if(fem>0.5) ink=max(ink,pplStroke(pfSeg(vec2(e.x*ew,e.y),vec2(0.92*ew,0.02),vec2(1.2*ew,0.11*max(lid,0.2)+0.03)),0.026,f)*step(0.6,e.x));
       ink=max(ink,far*on*0.6*pplStroke(e.y-up-0.115-0.03*fem,0.013,f)*smoothstep(0.05,0.35,Q)); ink=max(ink,far*on*(0.28+0.25*fem)*pplStroke(e.y-lo,0.011,f)*smoothstep(-0.5,0.7,e.x)); ink=max(ink,far*on*0.5*old*pplStroke(e.y-lo+0.15,0.011,f)*smoothstep(0.1,0.5,Q));
       // the brows
-      { float t=(ax-0.34)/(1.14+0.1*r2), T1=clamp(t,0.0,1.0), by=ey+0.56+0.1*fem+0.1*r1+0.17*sin(T1*2.3)-0.1*T1+0.3*(max(lid,1.0)-1.0)-0.16*max(-mood,0.0)*(1.0-1.6*T1)+0.05*max(mood,0.0), th=(0.055+0.05*r4+(who<0.5||who>2.5 ? 0.06 : 0.018)-0.02*kid)*(1.0-0.82*T1)*smoothstep(0.0,0.16,t);
+      { float t=(ax-0.34)/(1.14+0.1*r2), T1=clamp(t,0.0,1.0), by=ey+0.56+0.1*fem+0.1*r1+0.17*sin(T1*2.3)-0.1*T1+0.3*(max(lid,1.0)-1.0)-0.16*max(-mood,0.0)*(1.0-1.6*T1)+0.05*max(mood,0.0), th=(0.065+0.05*r4+(who<0.5||who>2.5 ? 0.065 : 0.03)-0.03*kid)*(1.0-0.82*T1)*smoothstep(0.0,0.16,t);
         float b=step(0.0,t)*step(t,1.0)*pfFill(abs(y-by)*0.93-th,f); c=mix(c,hr,b*0.94*(1.0-0.45*kid)); }
       // the nose
       { vec2 n=vec2((ax-0.17)/0.095,(y-36.35-0.2*(ax-0.17))/0.05); c=mix(c,sk*0.24,far*pfFill((length(n)-1.0)*0.05,f)*0.85); ink=max(ink,far*0.75*pplStroke(length(vec2(ax-0.2,y-36.5))-0.165,0.014,f)*smoothstep(0.24,0.34,ax)*smoothstep(36.68,36.5,y));
         ink=max(ink,far*0.26*pplStroke(pfSeg(vec2(x,y),vec2(0.3,37.85),vec2(0.17,37.1)),0.016,f)); }
       // the mouth
       { float o=vFc.w, mw=0.52+0.13*r2+0.04*fem-0.07*kid+0.05*max(mood,0.0)-0.08*o, m=x/mw, Qm=max(1.0-m*m,0.0), b=35.87+0.105*mood*(m*m-0.25)-0.02*o, yu=b+(0.115+0.055*r4+0.03*fem)*pow(Qm,0.7)*(1.0-0.3*exp(-m*m*46.0))+o*0.09*Qm, yl=b-(0.15+0.08*r3+0.03*fem)*pow(Qm,0.75)-o*0.36*Qm, im=step(abs(m),1.0);
-        vec3 lp=mix(sk*vec3(0.80,0.56,0.53),fem>0.5 ? mix(sk*vec3(0.78,0.40,0.40),vec3(0.46,0.035,0.055),mix(0.8*r5*r5,0.75+0.25*r5,uLip)) : sk*vec3(0.80,0.56,0.53),0.9); float il=im*pfFill(max(y-yu,yl-y),f);
+        vec3 lp=mix(sk*vec3(0.80,0.56,0.53),fem>0.5 ? mix(sk*vec3(0.78,0.40,0.40),vec3(0.46,0.035,0.055),mix(0.55*r5*r5,0.75+0.25*r5,uLip)) : sk*vec3(0.80,0.56,0.53),0.9); float il=im*pfFill(max(y-yu,yl-y),f);
         vec3 lc=lp*(y<b ? 1.16 : 0.82); lc+=0.12*exp(-pow((x+0.08)/0.2,2.0)-pow((y-b+0.1+0.2*o)/0.035,2.0)); c=mix(c,lc,il);
         float yt=b+o*0.075*Qm, yb=b-o*0.33*Qm, g=im*pfFill(max(y-yt,yb-y),f)*step(0.04,o); c=mix(c,vec3(0.075,0.012,0.02),g); c=mix(c,vec3(0.80,0.76,0.70),g*pfFill(yt-0.11*o*Qm-0.01-y,f)*step(abs(m),0.8));
         ink=max(ink,im*(1.0-g)*pplStroke(y-b,0.012+0.02*pow(Qm,0.5)*(1.0-0.4*exp(-m*m*30.0)),f)*(1.0-smoothstep(0.04,0.3,o))); ink=max(ink,0.7*pplStroke(length(vec2(ax-mw,y-(35.87+0.079*mood-0.02*o)))-0.01,0.02,f));
