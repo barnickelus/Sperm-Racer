@@ -7,7 +7,7 @@
   // (g_tour_lines.js). A gold mark hangs over whoever, or whatever, is being talked about, and the bird who speaks
   // turns to look. All the words are written by hand (g_birds_lines.js) and recorded, one voice each; nothing is said twice
   // until everything that fits has been said (g_fresh.js).
-  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0, swell:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, swell:-60, look:0, been:new Set() };
+  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0, swell:0, flirt:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, swell:-60, flirt:-70, look:0, been:new Set() };
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   const birdBank=B=>B.gull ? 'tony' : 'vinny';
   const birdsBusy=()=>!!(BT.play || CHAT.play);
@@ -56,7 +56,7 @@
     P.read=clamp(1.5+txt.length*0.055, 1.9, 6); P.heard=false; P.t=0; P.b=say(who, txt, P.read+0.5); FRESH.said(txt);
     // (quick on the uptake; a beat before the last word of three)
     P.gap=0.1+0.22*Math.random()+(P.i===P.lines.length-2 && P.i>0 ? 0.24 : 0);
-    if(P.q){ pplPos(P.q, _bs); who.look=[_bs.x, _bs.z, W.t+P.read]; } else if(P.at && P.i<2) who.look=[P.at[0], P.at[2], W.t+P.read]; else { const O=W.birds.find(b=>b!==who); if(O) who.look=[O.r.x, O.r.z, W.t+Math.min(2.2,P.read)]; }
+    if(P.q){ pplPos(P.q, _bs); if(isFinite(_bs.x+_bs.z)) who.look=[_bs.x, _bs.z, W.t+P.read]; else console.warn('acw look: nowhere to look', P.q.where, P.q.pose, !!P.q.away); } else if(P.at && P.i<2) who.look=[P.at[0], P.at[2], W.t+P.read]; else { const O=W.birds.find(b=>b!==who); if(O) who.look=[O.r.x, O.r.z, W.t+Math.min(2.2,P.read)]; }
     BT.log.push({t:+W.t.toFixed(1), who:k, s:txt, q:P.q ? P.q.speakerId : null}); if(BT.log.length>120) BT.log.shift(); }
 
   // ---- the mark over whoever it is about: a small gold arrow, inked like everything else ----
@@ -124,6 +124,9 @@
     if(W.t-BT.scheme>40 && !roadGuess() && Math.random()<0.6){ const x=schemePick(); if(x){ BT.scheme=W.t; BT.n.scheme++; birdsSay(x[0].L, x[1] ? {q:x[1]} : null); return; } }
     // (in the old years, with somebody near on foot: one of them puts on airs for that person, and the other hears it)
     if(SWELL[W.era] && W.t-BT.swell>95 && B.mode!=='air' && !roadGuess()){ const x=SWELL[W.era].find(h=>!heardAll(h)), q=x && birdSubject(B); if(q){ BT.swell=W.t; BT.n.swell++; birdsSay(x.L, {q}); return; } }
+    // (on the sand, when it is warm enough for anybody to lie there: one of them tries his luck with a grown-up who is near, and the other hears it)
+    if(W.t-BT.flirt>130 && B.mode!=='air' && !roadGuess() && Math.random()<0.7){ const q=birdSubject(B), A=Math.random()<0.5 ? B : O, x=q && q.where==='beach' && !mindOf(q).kid ? FRESH.pick(FLIRT[A.gull ? 't' : 'v'], h=>h[0][1]) : null;
+      if(x && FRESH.age(x[0][1])>500){ BT.flirt=W.t; BT.n.flirt++; BT.seen.push(q.speakerId); if(BT.seen.length>40) BT.seen.shift(); birdsSay(x, {q}); if(Math.random()<0.8) mindReact(q, 'r', {delay:2.6+Math.random()*0.6}); return; } }
     if(Y87() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
     const q=Math.random()<(Y87() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }
@@ -131,4 +134,4 @@
     if(x<0.36){ const A=Math.random()<0.5 ? B : O, s=birdSelf(A); BT.n.self++; birdsSay([[birdK(A), s]]); return; }
     const b=banterPick(); if(b){ if(b.once) TL.done[b.id]=1; BT.n.talk++; birdsSay(b.L); } }
   // where a bird looks while he talks: a turn of the body on his feet, less in the air (f_birds.js: birdSync)
-  function birdTurn(B, dt){ const L=B.look; let w=0; if(L && W.t<L[2]) w=clamp(wrapA(Math.atan2(L[0]-B.r.x, L[1]-B.r.z)-B.r.head), -1, 1)*(B.mode==='air' ? 0.16 : 0.62); B.tw=(B.tw||0)+(w-(B.tw||0))*Math.min(1, dt*5); return B.tw; }
+  function birdTurn(B, dt){ const L=B.look; let w=0; if(L && W.t<L[2]) w=clamp(wrapA(Math.atan2(L[0]-B.r.x, L[1]-B.r.z)-B.r.head), -1, 1)*(B.mode==='air' ? 0.16 : 0.62); if(w!==w){ w=0; B.look=null; } if(B.tw!==B.tw) B.tw=0; B.tw=(B.tw||0)+(w-(B.tw||0))*Math.min(1, dt*5); return B.tw; }   // (a place to look at that is no place at all: he looks ahead)

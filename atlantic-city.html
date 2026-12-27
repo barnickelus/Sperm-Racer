@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='0c3a9cd0';window.ACW_CAST='e6db5fe5';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='94defbc5';window.ACW_CAST='349041f7';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2437,7 +2437,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 0c3a9cd0</small>
+    <small class="ed">Version of 23 December 2026 &middot; 94defbc5</small>
   </div>
 </div>
 <script>
@@ -128184,7 +128184,7 @@ const ACW=(function(){
       if(o.inner){ g.strokeStyle=o.inner; g.lineWidth=Math.max(2,H*0.025); g.strokeRect(H*0.11,H*0.11,W2-H*0.22,H-H*0.22); }
       g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
       const lines=String(text).split('\n'), n=lines.length; let fs=Math.min(H*0.62/n, W2*1.5/Math.max(...lines.map(l=>l.length))/ (o.font==='Monoton'?1.05:0.82));
-      const font=()=>{ g.font=(o.weight||'')+' '+Math.floor(fs)+'px '+(o.font?('"'+o.font+'",'):'')+'"Bodoni Moda", Georgia, serif'; }; font();
+      const F=signFace(text, o), low=F.low && n===1, font=()=>{ g.font=F.f.replace('{s}', Math.floor(fs)); }; if(low) lines[0]=letTitle(lines[0]); fs*=Math.min(1.15,F.k); font();   // (a2_letters.js: lettered as its year lettered)
       { const wide=Math.max(...lines.map(l=>g.measureText(l).width)), room=W2-H*0.26; if(wide>room){ fs*=room/wide; font(); } }   // (whatever is written is written whole)
       lines.forEach((l,i)=>{ const y=H/2+(i-(n-1)/2)*fs*1.08; if(o.shadow){ g.fillStyle=o.shadow; g.fillText(l,W2/2+fs*0.05,y+fs*0.05); g.fillStyle=o.fg||'#141016'; } g.fillText(l,W2/2,y); });
     }, {clamp:true});
@@ -128270,6 +128270,106 @@ const ACW=(function(){
   // the top of everything at (x,z): what a bird's feet would stand on
   function groundAt(x,z){ if(IN.room && inBox(IN.room,x,z)) return inGround(IN.room,x,z); const b=baseAt(x,z), h=Math.max(hfAt(x,z), landTop(x,z)); return h>b.y ? h : b.y; }
   function groundKind(x,z){ if(IN.room && inBox(IN.room,x,z)){ inGround(IN.room,x,z); return IN.k ? (IN.k.k||'floor') : 'floor'; } const b=baseAt(x,z), h=hfAt(x,z), l=landTop(x,z); if(l>h && l>b.y) return 'roof'; if(h>b.y) return hfKind(x,z)===2?'rail':hfKind(x,z)===3?'lamp':'roof'; return b.k; }
+  // ---------- LETTERING: what a sign is lettered in, by its year; and the nearest boards painted again, larger, as the bird comes up to them ----------
+  // "Font variety and historical accuracy to them, on signs or other areas around ... Higher resolution of details when closer to them"
+  // (the steward, 2026-12-27). Every face here is a free one (ac-fonts/, each with its licence) that stands for a kind of lettering of the
+  // time; HISTORY.md says which, and from when. A sign's face is drawn by a number made from its words, so a shop keeps its lettering.
+  const FACE={
+    bodoni:{f:'700 {s}px "Bodoni Moda", Georgia, serif', k:1},                                   // a modern roman, as cut in metal since the 1790s
+    fat:   {f:'400 {s}px "Abril Fatface", "Bodoni Moda", serif', k:.98},                          // the poster fat face
+    slab:  {f:'400 {s}px "Alfa Slab One", "Bodoni Moda", serif', k:.9},                           // the sign painter's block "Egyptian"
+    tuscan:{f:'400 {s}px "Rye", "Bodoni Moda", serif', k:.92},                                    // wood type of the show bill
+    roman: {f:'700 {s}px "Cinzel", "Bodoni Moda", serif', k:.95, sp:.04},                         // cut capitals: hotels, banks
+    goudy: {f:'400 {s}px "Goudy Bookletter 1911", "Bodoni Moda", serif', k:1.08, sp:.03},         // an old-style of 1911
+    gothic:{f:'400 {s}px "League Gothic", "Anton", sans-serif', k:1.22, sp:.03},                  // a condensed gothic of 1903
+    deco:  {f:'400 {s}px "Limelight", "Bodoni Moda", serif', k:.98},                              // the theatre face of the late twenties
+    geo:   {f:'600 {s}px "Josefin Sans", "Bodoni Moda", sans-serif', k:1.02, sp:.06, dy:.07},     // the new geometric sans, 1927
+    futura:{f:'600 {s}px "Jost", "Bodoni Moda", sans-serif', k:1, sp:.04},
+    italic:{f:'italic 700 {s}px "Bodoni Moda", Georgia, serif', k:1.04},                          // the sign painter's italic (Kelly, 1922, lists it with the romans)
+    script:{f:'400 {s}px "Yellowtail", cursive', k:1.22, low:1},                                  // a quick brush script: of the thirties and after, so not before 1987 here
+    helv:  {f:'700 {s}px "Helvetica Neue", Helvetica, Arial, sans-serif', k:.96},                 // the one face the vinyl cutter of 1983 came with (the device's own)
+    times: {f:'700 {s}px "Times New Roman", Times, serif', k:1},                                  // and the other the early vinyl signs wore
+    brush: {f:'400 {s}px "Mr Dafoe", cursive', k:1.16, low:1},                                    // a brush script, left over from the fifties
+    racing:{f:'400 {s}px "Racing Sans One", "Anton", sans-serif', k:1},                           // leaning "speed" letters
+    round: {f:'600 {s}px "Fredoka", sans-serif', k:1},                                            // the rounded sans of the seventies and eighties
+    right: {f:'400 {s}px "Righteous", sans-serif', k:1},                                          // deco come back, as the casinos had it
+    impact:{f:'400 {s}px "Anton", Impact, sans-serif', k:1},                                      // the heavy condensed sans of 1965
+    neon:  {f:'400 {s}px "Monoton", "Bodoni Moda", serif', k:1} };                                // letters of several lines: tubes, or rows of bulbs
+  // by year: what a sign with no face named is lettered in; what a bold one is (those that ask for 'Anton'); what a lit one is ('Monoton')
+  // (1927: no deco face yet, the theatre face came out in 1928; the lit signs are bulbs on block letters, not tubes. 1929: the deco face
+  //  and the first of the geometric sans, new that year in the magazines. 1932: letters of several lines, cut about 1930. 1987: plastic
+  //  boxes lit from behind in the vinyl cutter's Helvetica, neon come back, rub-down rounded letters. 2027: channel letters and boxes)
+  const FACE_BY={
+    '1927':[['bodoni','fat','goudy','slab','roman','gothic','tuscan','bodoni','italic'], ['gothic','slab','gothic','fat'], ['fat','tuscan','slab']],
+    '1929':[['bodoni','fat','goudy','slab','roman','gothic','deco','geo','italic'], ['gothic','slab','gothic','deco'], ['deco','fat']],
+    '1932':[['bodoni','deco','geo','futura','gothic','slab','goudy','italic'], ['gothic','futura','slab','deco'], ['neon','deco']],
+    '1987':[['helv','futura','right','round','times','brush','fat','helv','script','slab'], ['helv','impact','futura','helv','right','round','racing'], ['neon','right']],
+    'now': [['helv','futura','gothic','helv','round','impact','geo','slab'], ['helv','impact','gothic','futura','helv'], ['neon','gothic']] };
+  const letH=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); };
+  const letTitle=t=>t.toLowerCase().replace(/(^|[\s•·\-&/(“"])([a-z])/g, (m,a,b)=>a+b.toUpperCase());
+  function signFace(text, o){ o=o||{}; if(o.face && FACE[o.face]) return FACE[o.face];
+    const P=(FACE_BY[W.era]||FACE_BY['1927'])[o.font==='Anton' ? 1 : o.font==='Monoton' ? 2 : 0], h=letH(String(text)); let F=FACE[P[h%P.length]];
+    if(F.low && (String(text).length>20 || /\n|\d{3}/.test(text))) F=FACE[P[(h+1)%P.length]];   // (a script is for a few words)
+    return F.low && (String(text).length>20) ? FACE.bodoni : F; }
+  const letSpace=(g,px)=>{ if('letterSpacing' in g) g.letterSpacing=px.toFixed(1)+'px'; };
+  const letLum=c=>{ const n=parseInt(c.slice(1),16); return ((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255; };
+  const letMix=(c,d,k)=>{ const a=parseInt(c.slice(1),16), b=parseInt(d.slice(1),16), m=s=>Math.round((a>>s&255)*(1-k)+(b>>s&255)*k); return 'rgb('+m(16)+','+m(8)+','+m(0)+')'; };
+  // one board of the sheet (512 by 64, times K), at the origin. fine: what only a board seen close has: the grain or the panel's seams, the
+  // painter's shade under the letters, a second line inside the border, a mark at each end of the words, the screws
+  function signPaint(g, text, o, i, K, fine){
+    const SW=512*K, SH=64*K, F=signFace(text,o), bg=o.bg||'#f3e3c0', fg=o.fg||'#141016', old=!NOW(), rule=o.inner||'#141016', hh=letH(text+'|'+i);
+    g.fillStyle=bg; g.fillRect(0,0,SW,SH);
+    if(fine && old){ g.strokeStyle=letLum(bg)>.5 ? 'rgba(60,40,20,.10)' : 'rgba(255,240,210,.07)'; g.lineWidth=K*.6;   // boards, and the brush along them
+      for(const yy of [SH/3,SH*2/3]){ g.beginPath(); g.moveTo(0,yy); g.lineTo(SW,yy); g.stroke(); }
+      for(let k=0;k<26;k++){ const x=((hh>>>(k%13))*37+k*211)%SW, y=10*K+((hh>>>(k%7))*13+k*29)%(SH-20*K), w=(30+((hh>>>k%5)&63))*K; g.beginPath(); g.moveTo(x,y); g.lineTo(Math.min(SW,x+w),y+K*.4); g.stroke(); } }
+    if(fine && !old){ const gr=g.createLinearGradient(0,0,0,SH); gr.addColorStop(0,'rgba(255,255,255,.16)'); gr.addColorStop(.35,'rgba(255,255,255,0)'); gr.addColorStop(1,'rgba(0,0,0,.10)'); g.fillStyle=gr; g.fillRect(0,0,SW,SH);   // a lit panel
+      g.strokeStyle='rgba(0,0,0,.13)'; g.lineWidth=K*.7; for(const xx of [SW/3,SW*2/3]){ g.beginPath(); g.moveTo(xx,9*K); g.lineTo(xx,SH-9*K); g.stroke(); } }
+    g.strokeStyle=rule; g.lineWidth=3*K; g.strokeRect(7*K,7*K,SW-14*K,SH-14*K);
+    g.strokeStyle='#141016'; g.lineWidth=5*K; g.strokeRect(2.5*K,2.5*K,SW-5*K,SH-5*K);
+    if(fine && old){ g.strokeStyle=rule; g.lineWidth=K*.9; const a=11.5*K, c=4.5*K;   // the second line, its corners cut in as a sign painter cuts them
+      g.beginPath(); g.moveTo(a+c,a); g.lineTo(SW-a-c,a); g.arc(SW-a,a,c,Math.PI,Math.PI/2,true); g.lineTo(SW-a,SH-a-c); g.arc(SW-a,SH-a,c,-Math.PI/2,Math.PI,true); g.lineTo(a+c,SH-a); g.arc(a,SH-a,c,0,-Math.PI/2,true); g.lineTo(a,a+c); g.arc(a,a,c,Math.PI/2,0,true); g.stroke(); }
+    const t=F.low ? letTitle(String(text)) : String(text); let fs=Math.min(52, Math.round(40*F.k))*K;
+    const font=()=>{ g.font=F.f.replace('{s}',fs); letSpace(g, (F.sp||0)*fs); }; font();
+    while(g.measureText(t).width>SW-40*K && fs>12*K){ fs-=2*K; font(); }
+    g.textAlign='center'; g.textBaseline='middle'; const y=SH/2+2*K+(F.dy||0)*fs, tw=g.measureText(t).width;
+    if(fine && old){ g.fillStyle=letLum(bg)>.5 ? letMix(bg,'#000000',.3) : letMix(bg,'#ffffff',.2); g.fillText(t, SW/2+fs*.05, y+fs*.055); }   // the shade
+    if(fine && !old && F===FACE.neon){ g.save(); g.shadowColor=fg; g.shadowBlur=7*K; g.fillStyle=fg; g.fillText(t,SW/2,y); g.restore(); }       // the tubes' glow
+    g.fillStyle=fg; g.fillText(t, SW/2, y);
+    if(TODAY() && typeof wornLetter==='function') wornLetter(g, t, SW/2, y, fs, o, i);
+    letSpace(g, 0);
+    if(fine){ const room=(SW-tw)/2-22*K;
+      if(old && room>16*K) for(const s of [-1,1]){ const x=SW/2+s*(tw/2+Math.min(room*.5,22*K)), a=4.2*K; g.beginPath(); g.moveTo(x,y-a); g.lineTo(x+a,y); g.lineTo(x,y+a); g.lineTo(x-a,y); g.closePath(); g.fillStyle=rule==='#141016' ? fg : rule; g.fill(); }
+      g.fillStyle=old ? 'rgba(20,16,22,.55)' : 'rgba(40,40,48,.5)'; for(const [cx,cy] of [[16*K,SH/2],[SW-16*K,SH/2]]){ g.beginPath(); g.arc(cx,cy,1.7*K,0,7); g.fill(); } }   // the screws
+  }
+  // ---- the nearest boards, painted again three times the size and laid over their own places ----
+  const NEARS={ pool:[], N:6, K:3, R:430, t:0 };
+  function nearSignsBuild(){ NEARS.pool=[]; NEARS.rows=SIGN_ROWS.filter(s=>!(W.yards||[]).some(YD=>s.x>YD[0]-30 && s.x<YD[1]+30 && s.z>YD[2]-2 && s.z<YD[3]+30));
+    const gs=[new T.PlaneGeometry(1,1), new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2)];
+    for(let i=0;i<NEARS.N;i++){ const cv=document.createElement('canvas'); cv.width=512*NEARS.K; cv.height=64*NEARS.K; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
+      try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}
+      (W.d5tex=W.d5tex||[]).push(t);
+      const U={uOp:{value:0}, uBulb:{value:0}, uSl:{value:0}};
+      const m=mat({key:TODAY() ? 'nearsign27' : 'nearsign', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform float uOp, uBulb, uSl;\n',
+        frag:`{ vec3 c=mapTexelToLinear(texture2D(map, vUv)).rgb; float n=smoothstep(0.3,0.8,uNight), sl=uSl; c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
+          vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); if(uBulb>0.5 && e<0.075) discard;   // (the bulbs round it are the board's own, and go on chasing)
+          diffuseColor.rgb=c; diffuseColor.a=uOp; }`});
+      m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2;
+      const flat=new T.Mesh(gs[0], m), down=new T.Mesh(gs[1], m); for(const q of [flat,down]){ q.visible=false; q.renderOrder=3; q.frustumCulled=false; add(q); }
+      NEARS.pool.push({cv, t, U, flat, down, r:null}); }
+    W.anim.push(nearSignsTick); }
+  function nearSignsTick(dt){ const P=NEARS.pool, cp=camera.position; if(!P.length) return;
+    NEARS.t-=dt; if(NEARS.t<=0){ NEARS.t=0.2; const C=[];
+      for(const r of NEARS.rows){ const dx=cp.x-r.x, dy=cp.y-r.y, dz=cp.z-r.z; if(Math.abs(dx)>NEARS.R+220 || Math.abs(dz)>NEARS.R+220) continue;
+        const d=Math.hypot(dx,dy,dz)-Math.max(r.w,r.h)*.3; if(d>NEARS.R) continue; if(dx*Math.sin(r.ry)+dz*Math.cos(r.ry)<2) continue;   // (seen from the back, a bare board)
+        C.push([d,r]); }
+      C.sort((a,b)=>a[0]-b[0]); const want=C.slice(0,P.length).map(c=>c[1]);
+      for(const p of P) if(p.r && !want.includes(p.r)){ p.r=null; p.flat.visible=p.down.visible=false; p.U.uOp.value=0; }
+      const r=want.find(r=>!P.some(p=>p.r===r)), p=r && P.find(p=>!p.r);   // (one board painted at a time: it takes a moment)
+      if(p){ const s=SIGNS.list[r.slot], g=p.cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); if(s){ signPaint(g, s.text, s.o, r.slot, NEARS.K, true); p.t.needsUpdate=true; p.r=r;
+          const m=r.vert ? p.down : p.flat; m.position.set(r.x+Math.sin(r.ry)*.3, r.y, r.z+Math.cos(r.ry)*.3); m.rotation.set(0,r.ry,0); m.scale.set(r.w,r.h,1); m.visible=true; (r.vert ? p.flat : p.down).visible=false;
+          p.U.uBulb.value=r.bulbs ? 1 : 0; p.U.uSl.value=r.slot; p.U.uOp.value=0; } } }
+    for(const p of P) if(p.r){ const r=p.r, d=Math.hypot(cp.x-r.x,cp.y-r.y,cp.z-r.z)-Math.max(r.w,r.h)*.3, to=1-sm(NEARS.R*.72,NEARS.R,d); p.U.uOp.value+=(to-p.U.uOp.value)*Math.min(1,dt*6); }
+    W.stats.nearSigns=P.filter(p=>p.r).length; }
   // ---------- NOTHING SAID TWICE UNTIL IT HAS TO BE ----------
   // One memory for all the talk in the game: which lines have been heard, and how long ago, counted in lines and not in
   // minutes. It is kept from visit to visit (a few letters to a line, never the words). Whoever picks a line, for the birds, the
@@ -128485,6 +128585,21 @@ const ACW=(function(){
     {id:'window', w:()=>1, L:[['v','I passed a window before. Didn’t know it was me. I felt bad for the guy.'],['t','Stand up straight, Vin. Do like me.'],['v','Then who’d be embarrassed?']]},
     {id:'parts',  w:()=>1, L:[['v','I tried workin’ on myself.'],['t','Yeah? How’d it go?'],['v','They don’t make the parts no more.']]},
     {id:'unbeat', w:()=>1, L:[['t','I’m undefeated, Vin. In fights.'],['v','How many fights?'],['t','That’s not how you ask the question.']]},
+    // (2026-12-27: Tony has Vinny's back to a fault; Vinny lands like a crow and Tony swims like a gull)
+    {id:'back1',  w:()=>1, L:[['t','Anybody gives you trouble, Vin, you tell me. Anybody.'],['v','You give me trouble.'],['t','And I’ll deal with me later!']]},
+    {id:'back2',  w:()=>1, L:[['v','You don’t gotta yell at everybody for me, Tony.'],['t','Who’s yellin’? I’m ADVOCATIN’!'],['v','You called a baby a punk.'],['t','It looked at ya funny!']]},
+    {id:'back3',  w:()=>1, L:[['t','You know I’d take a rock for you, Vin.'],['v','Somebody throwin’ rocks?'],['t','No. But if they were. First rock’s mine.']]},
+    {id:'back4',  w:()=>1, L:[['v','Why d’you stick up for me, Tony?'],['t','’Cause nobody else is gonna.'],['v','That’s... thank you. I think.'],['t','Don’t make it a thing.']]},
+    {id:'back5',  w:()=>1, L:[['t','That pigeon back there. He say somethin’ about you?'],['v','He said “coo.”'],['t','I didn’t like his tone.']]},
+    {id:'back6',  w:()=>1, L:[['t','I got a list, Vin. People who crossed you.'],['v','Who’s on it?'],['t','A lady with a broom. A cat. The wind.'],['v','The wind?'],['t','It knows what it did.']]},
+    {id:'land1',  w:()=>1, L:[['t','How come you land so good and I land so... how I land?'],['v','You come in like you’re owed somethin’.'],['t','I AM owed somethin’!'],['v','That’s how you land.']]},
+    {id:'land2',  w:()=>1, L:[['v','Landin’s easy. You just give up at the right moment.'],['t','That’s the saddest thing I ever heard.'],['v','It works, though.']]},
+    {id:'land3',  w:()=>1, L:[['t','Teach me the feet thing.'],['v','There’s no thing. I got small feet and low hopes.'],['t','I can’t do EITHER of those!']]},
+    {id:'swim1',  w:()=>1, L:[['v','How d’you float like that?'],['t','Confidence, Vin.'],['v','It’s oil. You’re oily.'],['t','Confidence and oil.']]},
+    {id:'swim2',  w:()=>1, L:[['t','Come in the water once. Just to the knees.'],['v','I got bird knees. They bend the other way. It’s not the same.']]},
+    {id:'swim3',  w:()=>1, L:[['v','You’re good in the water, Tony. I mean that.'],['t','...What d’you want?'],['v','Nothin’. I can say a nice thing.'],['t','Say it again. Slower.']]},
+    {id:'flirt0', w:()=>1, L:[['t','You ever been in love, Vin?'],['v','Once. A magpie. She took my best button and left.'],['t','You still think about her?'],['v','I think about the button.']]},
+    {id:'flirt00',w:()=>1, L:[['v','You got a way with people, Tony.'],['t','It’s the walk.'],['v','You waddle.'],['t','With INTENT, Vin.']]},
     {id:'onenice',w:()=>1, L:[['t','Say one nice thing about yourself. One. Go.'],['v','I’m punctual.'],['t','You were late today.'],['v','See, now I got nothin’.']]},
     {id:'someday',w:()=>1, L:[['t','One day they’re gonna name somethin’ after me on these boards.'],['v','They named a wet floor sign after me.'],['t','That’s a start! That’s how it starts!']]},
     {id:'map',    w:c=>c.t>120 && !TL.done.map ? 1 : 0, once:true, L:[['v','Where are we?'],['t','Look at the map, Vin. Real streets and everything.'],['v','I meant in life.']]} ];
@@ -128860,6 +128975,33 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       {L:[['v','Forgive the intrusion. Might one have the crust of that roll?',1], ['t','Vin. That is the classiest beggin’ I ever heard.'], ['v','Thank you. I hate that I’m good at it.']]},
       {L:[['t','Chin up, my good fellow! One’s luck turns, you know.',1], ['v','He’s sittin’ on a crate, Tone. Ask him if he wants the roll first.']]} ] };
   const SWELLS=new Set(Object.values(SWELL).flatMap(l=>l.flatMap(x=>x.L.filter(a=>a[2]).map(a=>a[1]))));
+
+  // ---- TRYING THEIR LUCK: on the sand, in the warm months, one of them makes up to a grown-up who is near, and the other hears it
+  //      ("they both hit on NPC characters on the beach": the steward, 2026-12-27). Tony is sure of himself; Vinny is sorry before he
+  //      starts. The joke is always on the bird. Said to grown-ups only (g_birds.js: flirtSubject) ----
+  const FLIRT={ t:[
+    [['t','How YOU doin’? Tony. Local celebrity.'],['v','He means local nuisance.'],['t','Same thing with better hair, Vin.']],
+    [['t','You come to this beach a lot? ’Cause I own it. Practically.'],['v','He owns a rock. It’s a nice rock.']],
+    [['t','Is it hot out here, or is it just me?'],['v','It’s the sun, Tony. It’s been there all day.'],['t','Let me have this.']],
+    [['t','You dropped somethin’. My jaw. Also, is that a sandwich?'],['v','And there it is.']],
+    [['t','I got a place on the pier. Great view. Very exclusive.'],['v','It’s a piling.'],['t','An EXCLUSIVE piling.']],
+    [['t','You like dancin’? I do a thing with my wings. Watch.'],['v','Don’t watch.']],
+    [['t','They call me Tony the Tide. ’Cause I always come back.'],['v','Nobody calls you that.'],['t','It’s catchin’ on!']],
+    [['t','I’d fly across the whole ocean for you. Or to the jetty. Whichever’s closer.'],['v','The jetty. It’s the jetty.']],
+    [['t','You, me, a french fry. Think about it.'],['v','He’d eat the fry before you sat down.'],['t','I’d SHARE the fry, Vin!'],['v','He would not.']],
+    [['t','I know I’m a seagull. But I’m a seagull with PLANS.'],['v','The plans are also seagull plans.']] ],
+    v:[
+    [['v','Hi. I’m Vinny. I’m sorry in advance.'],['t','THAT’S your line?'],['v','It’s honest.']],
+    [['v','You got nice eyes. I’d say more, but I only looked for a second. I got nervous.'],['t','Smooth, Vin.'],['v','I know. I felt it go wrong.']],
+    [['v','I’m a crow. We mate for life. No pressure.'],['t','That’s ALL pressure, Vin.']],
+    [['v','I brought you somethin’. It’s a bottle cap. It’s my best one.'],['t','He’s givin’ away the good cap! This is serious.']],
+    [['v','You probably get this a lot. From better birds.'],['t','Don’t open with the competition, Vin!']],
+    [['v','I can do voices. Crows can do voices. I won’t. It upsets people.'],['t','It upsets ME.']],
+    [['v','If you’re not doin’ anything later, I’m also not doin’ anything. Ever.'],['t','Vin, you gotta sell it.'],['v','That was the sale.']],
+    [['v','Hello. You don’t have to say hello back. Most don’t.'],['t','I can’t watch this.']],
+    [['v','I’m not like other birds. I’m worse, but I’m quiet about it.'],['t','Who TAUGHT you to talk to people?'],['v','Nobody. You can tell.']],
+    [['v','That’s a nice towel. I’d never do anything to it. I want you to know that.'],['t','Now they’re thinkin’ about it, Vin!']] ] };
+
   // ---------- WHERE THEY COME FROM, AND WHAT THEY POINT AT: the words ----------
   // Three more things for Tony and Vinny to talk about at home in 1987 (g_birds.js says when):
   //   LIFE     their two lives and why they mean to own the town, in chapters. Each thread is told in order, a chapter at a
@@ -129131,7 +129273,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       [['v','Leave me. I blend in.'],['t','Get up! People are lookin’!'],['v','That’s new.']],
       [['v','I’m okay. My face broke the fall.'],['t','Your face WAS the fall!']],
       [['v','I saw the wall. The wall saw me. Only one of us had plans.']],
-      [['v','I’d complain, but I was the one movin’.'],['t','That’s very mature, Vin.'],['v','That’s the concussion.']] ] },
+      [['v','I’d complain, but I was the one movin’.'],['t','That’s very mature, Vin.'],['v','That’s the concussion.']],
+      [['t','You see that wall, Vin? That wall’s FINISHED in this town.'],['v','It’s a wall, Tony.'],['t','Not for long!']],
+      [['t','Who put that there? WHO? I want a name!'],['v','A bricklayer. Years ago.'],['t','Then I want his KIDS!']],
+      [['t','Hey, WALL! You wanna try that with somebody your own size?'],['v','It’s forty feet tall, Tony.'],['t','So it’s a COWARD!']] ] },
     // down hard on the boards, a roof or the street
     crash:{ t:[
       [['t','And THAT is how you stick a landin’!'],['v','You stuck, all right.']],
@@ -129175,10 +129320,15 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     flop:{ t:[
       [['t','Water’s hard today. You feel that? Hard water.'],['v','That’s not what that means.']],
       [['t','Cannonball!'],['v','You say it BEFORE, Tony.']],
-      [['t','I’m a seabird. That was a sea thing. You wouldn’t get it.']] ],
+      [['t','I’m a seabird. That was a sea thing. You wouldn’t get it.']],
+      [['t','Belly first. That’s how the old-timers did it.'],['v','The old-timers are all dead, Tony.'],['t','Of NATURAL causes!']],
+      [['t','I slapped it and it slapped back. That’s respect.']] ],
       v:[
       [['v','Crows don’t do water. Now everybody knows why.']],
-      [['v','I’m wet, I’m cold, and a fish just gave me a look.'],['t','What kind of look?'],['v','Pity.']] ] },
+      [['v','I’m wet, I’m cold, and a fish just gave me a look.'],['t','What kind of look?'],['v','Pity.']],
+      [['t','Hey, OCEAN! Pick on somebody your own size!'],['v','It’s bigger than everybody, Tony. That’s its whole thing.']],
+      [['t','I’m comin’ in after ya! Hold on!'],['v','I’m in two inches of it.'],['t','I’m comin’ in anyway!']],
+      [['v','I went in the sea. I’d like to apologize to the sea.']] ] },
     // bounced off somebody
     boop:{ t:[
       [['t','I let that one win. Professional courtesy.'],['v','You bounced, Tony.'],['t','I RICOCHETED.']],
@@ -129198,10 +129348,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     boing:{ t:[
       [['t','Boing! Did you see the height on that?'],['v','They saw it. They’re holdin’ their head.']],
       [['t','That’s a good head. Lotta spring in it.']],
-      [['t','They were usin’ it as a hat rack. I’m the hat!']] ],
+      [['t','They were usin’ it as a hat rack. I’m the hat!']],
+      [['t','I bounced! You see that? I got BOUNCE!'],['v','So does a dropped roll.']],
+      [['t','That’s how you make an entrance, Vin. Off the top.'],['v','You made an exit. Off the top.']] ],
       v:[
       [['v','Excuse me. Pardon me. Was that your good head?']],
-      [['v','That’s the highest I’ve got off anybody else’s head.'],['t','That don’t mean nothin’, Vin.'],['v','I know. I heard it too.']] ] },
+      [['v','That’s the highest I’ve got off anybody else’s head.'],['t','That don’t mean nothin’, Vin.'],['v','I know. I heard it too.']],
+      [['v','I meant to land on that. I just kept goin’.'],['t','That’s called missin’, Vin.'],['v','It’s called optimism.']],
+      [['t','You okay? Who did that? Point ’em out!'],['v','I did that, Tony. To them.'],['t','Then they had it comin’!']] ] },
     // a good one, for once
     clean:{ t:[
       [['t','Right on the money! Who’s got it? Say it. Who’s got it?'],['v','You got it, Tony.'],['t','I GOT IT!']],
@@ -129276,6 +129430,108 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     spray:{ a:[
       [['v','That wave took a swing at us.'],['t','It MISSED! They always miss!']],
       [['t','I’m not wet! This is SHINE!'],['v','You’re drippin’, Tony.']] ] },
+    // ---- the third crash in a little while, and the ones after it: they have been counting (whose crash: t or v; n: which one) ----
+    streak:{ t:[
+      {n:3, L:[['v','That’s three.'],['t','Who’s countin’?'],['v','Me. I started a tab.']]},
+      {n:3, L:[['t','Third time’s the charm.'],['v','That WAS the third time.'],['t','Then the fourth. The fourth is the charm.']]},
+      {n:3, L:[['v','You wanna talk about it?'],['t','About what?'],['v','Okay.']]},
+      {n:4, L:[['t','I’m testin’ the town. Structurally.'],['v','And?'],['t','It’s holdin’ up better than me.']]},
+      {n:4, L:[['v','Four. I’m startin’ to think it’s personal.'],['t','The ground started it.']]},
+      {n:4, L:[['t','Don’t say a word.'],['v','I wasn’t gonna.'],['t','You were THINKIN’ a word.']]},
+      {n:5, L:[['v','Five. You get a free one at ten.'],['t','A free what?'],['v','Hat. For the lumps.']]},
+      {n:5, L:[['t','I meant every one of those.'],['v','That’s the part that worries me.']]},
+      {n:5, L:[['v','You know birds are supposed to be GOOD at this.'],['t','Says who?'],['v','Everybody. The whole sky.']]},
+      {n:6, L:[['t','Okay. New plan. I walk.'],['v','You fall down walkin’ too.'],['t','Not as FAR, Vin.']]},
+      {n:6, L:[['v','I’m outta jokes, Tony.'],['t','Good.'],['v','No, it’s bad. I had a lot.']]},
+      {n:6, L:[['t','Vin. Be honest. Is it the sunglasses?'],['v','It’s the everything.']]} ],
+      v:[
+      {n:3, L:[['v','Three. I’m consistent. Say that for me.'],['t','You’re consistent.'],['v','Thank you.']]},
+      {n:3, L:[['t','That’s three, Vin.'],['v','I know. I was there for all of ’em.']]},
+      {n:3, L:[['v','Third time. I’m beginnin’ to see a pattern.'],['t','What pattern?'],['v','Me, and then the floor.']]},
+      {n:4, L:[['v','Four. My mother said I’d go far.'],['t','You went down.'],['v','She didn’t say which way.']]},
+      {n:4, L:[['t','You okay?'],['v','Define okay.'],['t','Alive.'],['v','Then barely.']]},
+      {n:4, L:[['v','I’d like the record to show I tried.'],['t','What record?'],['v','You’re keepin’ one. I can tell.']]},
+      {n:5, L:[['v','Five. At this point it’s a hobby.'],['t','Get a better hobby.'],['v','I tried stamps. No thumbs.']]},
+      {n:5, L:[['t','Vin, you’re embarrassin’ me in front of the whole city.'],['v','The city’s seen worse.'],['t','Name one.'],['v','You. Tuesday.']]},
+      {n:5, L:[['v','Maybe I’m not a bird. Maybe I’m a rock with feathers.'],['t','A rock would’ve landed that.']]},
+      {n:6, L:[['v','I’m gonna lie here a minute.'],['t','Take your time.'],['v','I’m gonna lie here a year.']]},
+      {n:6, L:[['t','Six!'],['v','Don’t count ’em, Tony.'],['t','Somebody’s gotta. For the insurance.']]},
+      {n:6, L:[['v','You go on without me.'],['t','We’re not goin’ anywhere.'],['v','Then stay without me.']]} ] },
+    // past counting: a word, now and then, and mostly none
+    numb:{ t:[
+      [['t','Nothin’. I got nothin’.']],
+      [['v','I’m not even lookin’ anymore.']],
+      [['t','Same as the last one. Put it on my tab.']],
+      [['v','Mm.']] ],
+      v:[
+      [['v','Yep.']],
+      [['t','I didn’t see it. I’m choosin’ not to.']],
+      [['v','That one I’m not gonna explain.']],
+      [['t','Vin.'],['v','I know.']] ] },
+    // ---- somebody shooed Vinny, scolded him for flying into them, or came after him: Tony has his back, to a fault
+    //      (the steward, 2026-12-27). He says it to them; Vinny is the one who knows who was in the wrong ----
+    backup:{ v:[
+      [['t','HEY! You shoo him, you shoo ME, pal!'],['v','Tony. I flew into the guy’s head.'],['t','And the head was in the WAY!']],
+      [['t','You got a problem with my partner? You got a problem with ME!'],['v','Tony, you weigh two pounds.'],['t','Two pounds of PROBLEM, Vin!']],
+      [['t','Nobody waves a hand at Vinny Corvo! NOBODY!'],['v','Everybody does, Tony. It’s fine.'],['t','It is NOT fine!']],
+      [['t','I know where you sit! I know your whole TOWEL!'],['v','Tony. Let it go.'],['t','I’m just sayin’. Nice towel. Be a shame.']],
+      [['t','You apologize to the crow! Right now!'],['v','I’ll apologize. I’m sorry, everybody.'],['t','Not YOU, Vin!']],
+      [['t','That’s my best friend you’re swingin’ at!'],['v','I’m your only friend.'],['t','So I can’t afford to lose ya!']],
+      [['t','One more word to him and I do somethin’ on your hat!'],['v','That’s your whole plan? The hat?'],['t','It’s a classic, Vin.']],
+      [['t','You want a piece of him, you go through me!'],['v','They could go around you, Tony. You’re a seagull.'],['t','Then I’ll CIRCLE!']],
+      [['t','Say you’re sorry! He’s SENSITIVE!'],['v','I’m not sensitive.'],['t','He’s VERY sensitive!']],
+      [['t','Remember this face! This face remembers YOU!'],['v','All seagulls got the same face, Tony.'],['t','That’s what makes us dangerous.']],
+      [['t','Vin, you want I should handle this? Say the word.'],['v','The word is no.'],['t','That ain’t the word.']],
+      [['t','Touch one feather on him. ONE. See what happens.'],['v','What happens?'],['t','I ain’t decided. But it’s BAD.']],
+      [['t','He’s with me! Anybody got somethin’ to say, say it to the gull!'],['v','They’re not sayin’ anything, Tony. They’re eatin’.'],['t','Smart. They’re scared.']],
+      [['t','You’re lucky he’s the nice one!'],['v','I’m not that nice.'],['t','He’s VERY nice! And I’m NOT!']] ] },
+    // ---- Vinny comes down hard and fast and lands it, as a crow does ----
+    stick:{ v:[
+      [['t','How do you DO that?'],['v','I don’t know. I get scared and my feet handle it.']],
+      [['v','Huh. Stuck it.'],['t','Show-off.'],['v','It was an accident. I was aimin’ for worse.']],
+      [['t','Ten! Ten outta ten!'],['v','Don’t.'],['t','From the Jersey judge, a TEN!']],
+      [['v','That’s the one thing I’m good at. Stoppin’.'],['t','It’s a skill, Vin.'],['v','It’s my whole personality.']],
+      [['t','I coulda done that.'],['v','Sure.'],['t','I CHOOSE not to.']],
+      [['v','Feet first. It’s the only thing my father taught me.'],['t','What’d he say?'],['v','“Feet first, Vincent.” Then he left.']],
+      [['t','You don’t even slow down!'],['v','I slow down. Right at the end. All at once.']],
+      [['v','Nobody clap. It makes me nervous and then I fall off.']] ] },
+    // ---- Tony goes into the sea from a height, as a gull does, or ducks under from the top, and comes up with something ----
+    plunge:{ t:[
+      [['t','THAT is a gull, Vin! Didja see the entry? No splash!'],['v','There was a splash.'],['t','A SMALL splash!']],
+      [['t','Got one! Fresh! You want half?'],['v','It’s lookin’ at me, Tony.'],['t','So look back!']],
+      [['t','Down, grab, up. Like a professional.'],['v','You came up backwards.'],['t','That’s the advanced way.']],
+      [['t','The sea’s my office, Vin. I’m very big down there.'],['v','Who knows you down there?'],['t','Fish. Mostly the ones I ate.']],
+      [['v','How’s the water?'],['t','Like a bath! A cold, salty, terrible bath. Get in!'],['v','I’m good.']],
+      [['t','You ever see a crow do that? No. ’Cause you can’t.'],['v','I can’t. I got other qualities.'],['t','Name two.'],['v','I’m dry.']],
+      [['t','In the water, Vin, I’m a different bird.'],['v','A better one?'],['t','A WETTER one. Which is better.']],
+      [['v','You were under a long time.'],['t','You were worried!'],['v','I was countin’. It’s different.']] ] },
+    // he went under and came up with nothing
+    nofish:{ t:[
+      [['t','They saw me comin’. Word gets around down there.'],['v','You got a reputation with fish?'],['t','A BAD one. The best kind.']],
+      [['t','Nothin’. The sea’s closed.'],['v','It’s the sea, Tony. It don’t close.'],['t','Then they’re hidin’.']],
+      [['t','I was just lookin’. I’m not even hungry.'],['v','Your stomach’s talkin’ louder than you are.']] ] },
+    // ---- Vinny sets down where no gull could: on somebody's head, and they let him; on a car, a tram or a rolling chair, and rides ----
+    onhead:{ v:[
+      [['t','Vin. You’re on a person.'],['v','I know. Don’t make it weird.']],
+      [['v','Nice up here. Warm. Smells like shampoo.'],['t','Get down, you’ll get attached.']],
+      [['t','How come they let YOU sit there?'],['v','I got a trustworthy weight.']],
+      [['v','They didn’t even flinch. I think we’re engaged.'],['t','That’s not how it works, Vin.'],['v','It’s the furthest I ever got.']],
+      [['t','You look like a hat.'],['v','I feel like a hat. It’s not bad. Hats got purpose.']],
+      [['v','I can see everything from here. It’s all people’s heads.'],['t','So pick a better one!'],['v','I like this one. It’s steady.']],
+      [['t','What if they walk off with ya?'],['v','Then I live there now. I’ve had worse landlords.']] ] },
+    onride:{ v:[
+      [['v','I’m ridin’. Look at me. I’m a passenger.'],['t','You got wings, Vin!'],['v','And now I got wheels too.']],
+      [['t','Where’s it goin’?'],['v','Don’t know. That’s the beauty of it.']],
+      [['v','No fare, no ticket, no questions. I should’ve done this years ago.'],['t','You’re a stowaway.'],['v','I’m an ornament. There’s a difference.']],
+      [['t','That ain’t a perch, Vin.'],['v','It is now. I got low standards and good feet.']],
+      [['v','You can land on anything if you don’t think about it.'],['t','That your secret?'],['v','That’s my secret for everything.']],
+      [['t','I couldn’t land on that.'],['v','You could. Once.']] ] },
+    // ---- Tony comes in fast on a rail or a lamp, and keeps it, just ----
+    teeter:{ t:[
+      [['t','Whoa. Whoa! I got it. I got it. Nobody breathe.'],['v','I’m breathin’, Tony.'],['t','VIN!']],
+      [['t','It’s narrow! Who makes a rail this narrow?'],['v','It’s a rail, Tony. That’s the width they come in.']],
+      [['t','Stuck it. Mostly. The wobble’s part of it.']],
+      [['t','You do it with the little feet. I got a full-size foot, Vin.'],['v','You got a full-size everything.']] ] },
     // something seen for the first time (by the sight's own name in the book of sights)
     sight:{
       lucy:[['t','It’s LUCY! Look at her! She’s still an ELEPHANT!'],['v','Same tin. Same door in the leg. She’s the only one who never changed for nobody.']],
@@ -130261,14 +130517,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       for(const r of SIGN_ROWS) r.slot=to[r.slot]; if(W.hallSlot!=null) W.hallSlot=to[W.hallSlot];
       SIGNS.list=order.map(i=>L0[i]); }
     const atlas=tex('signs', SW*2, SH*NS/2, (g)=>{
-      SIGNS.list.forEach((s,i)=>{ const ox=(i%2)*SW, oy=Math.floor(i/2)*SH, o=s.o;
-        g.save(); g.translate(ox,oy); g.fillStyle=o.bg||'#f3e3c0'; g.fillRect(0,0,SW,SH);
-        g.strokeStyle=o.inner||'#141016'; g.lineWidth=3; g.strokeRect(7,7,SW-14,SH-14);
-        g.strokeStyle='#141016'; g.lineWidth=5; g.strokeRect(2.5,2.5,SW-5,SH-5);
-        g.fillStyle=o.fg||'#141016'; g.textAlign='center'; g.textBaseline='middle';
-        const t=s.text, fam=o.font==='Monoton' ? '"Monoton", "Bodoni Moda", serif' : o.font==='Anton' ? '"Anton", Impact, sans-serif' : '"Bodoni Moda", Georgia, serif';
-        let fs=40; g.font=(o.font?'':'700 ')+fs+'px '+fam; while(g.measureText(t).width>SW-40 && fs>12){ fs-=2; g.font=(o.font?'':'700 ')+fs+'px '+fam; }
-        g.fillText(t, SW/2, SH/2+2); if(TODAY()) wornLetter(g, t, SW/2, SH/2+2, fs, o, i); g.restore(); });
+      SIGNS.list.forEach((s,i)=>{ g.save(); g.translate((i%2)*SW, Math.floor(i/2)*SH); g.beginPath(); g.rect(0,0,SW,SH); g.clip(); signPaint(g, s.text, s.o, i, 1, false); g.restore(); });   // (a2_letters.js)
     }, {clamp:true});
     atlas.wrapS=atlas.wrapT=T.ClampToEdgeWrapping; atlas.generateMipmaps=true; atlas.minFilter=T.LinearMipmapLinearFilter;
     try{ atlas.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}   // (a board seen slant from a bird's height would otherwise take a mip where its row runs into the next)
@@ -130292,6 +130541,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(!gl_FrontFacing) c=mix(${bwG3(0x4a3e52)}, ${bwG3(0x1c1626)}, n);   // (its back: the bare board, not its lettering backwards)
         diffuseColor.rgb=c; }`});
     batch(bwGeo('box'), W.signFrames.filter(s=>!inYd(s)), {key:'sframe'});
+    nearSignsBuild();   // (the nearest of them painted again, larger: a2_letters.js)
   }
 
   // ---------- the town: shop rows along the boards, and the blocks behind, every one a box with windows and a roof ----------
@@ -134238,6 +134488,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const was=r.y-HOVER_H, g=groundFor(nx,nz,was), feet=ny-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
+      // (Vinny, coming in to land, can set down on what the map of heights does not know: a head, a tram, a car. g_perch.js)
+      if(!B.gull && B.landing && feet<was){ const P=perchUnder(B, nx, nz, was, feet); if(P){ perchLand(B, P); return; } }
       // (skimming the sea: he lifts over a swell that stands up in front of him, and a crest that catches him wets him)
       if(g<=0 && feet<60 && !B.landing && !I.dive){ const wv=surfY(nx,nz); if(feet<wv+5){ ny=wv+5+HOVER_H; B.vy=Math.max(B.vy,wv>10 ? 26 : 0); if(wv>14 && (!B.sprayT || W.t-B.sprayT>1.2)){ B.sprayT=W.t; if(B===me()) birdEvent('spray',{delay:0.6}); burst(nx,wv+2,nz,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash(); } } }
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
@@ -134261,18 +134513,21 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);
     } else {
       B.groundT+=dt; B.airT=0; r._bank*=Math.max(0,1-6*dt); r.glide=0; r.stoop=0; r.air=false; r._flyOwn=false;
+      // (on a head or a roof that moves: he goes where it goes, and looks about; a beat of the wings and he is off it)
+      if(B.perch){ if(!perchHold(B, dt)){ B.mode='air'; B.vy=14; B.v=50; B.airT=0.4; flap(B,0.87); return; } if(I.flapPress || I.landPress){ B.perch=null; B.noPerchT=W.t+1.5; takeOff(B); return; } if(B.perch.k==='head') r.head=wrapA(r.head+walkInput(B, I, dt)[0]*2.1*dt); return; }
       const water=B.mode==='water', W2=walkInput(B, I, dt), tn=W2[0], wk=W2[1], fw=clamp(Math.abs(B.v)/FLT.WALK,0,1);
-      r.head=wrapA(r.head+tn*(water ? 1.2 : 2.1-0.6*fw)*dt);   // (he turns briskly on the spot, more steadily on the move)
-      const tv=wk>0.05 ? (water?FLT.PADDLE:FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
+      r.head=wrapA(r.head+tn*(water ? (B.gull ? 2 : 1.2) : 2.1-0.6*fw)*dt);   // (on the water Tony is at home: g_perch.js)   // (he turns briskly on the spot, more steadily on the move)
+      const tv=B.duck ? 0 : wk>0.05 ? (water ? FLT.PADDLE*(B.gull ? 1.8 : 1) : FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
       B.v+=(tv-B.v)*Math.min(1,(Math.abs(tv)>Math.abs(B.v) ? 6 : 10)*dt);   // (he gets going in a moment, and stops a little quicker)
-      if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, birdOne(B,'wet'), 2.4); return; }
+      if(water && I.dive) tonyDuck(B);   // (Dive, on the water: he goes under for a fish)
+      if(!B.duck && (I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6))){ takeOff(B); if(water && !B.gull && B===me()) say(B, birdOne(B,'wet'), 2.4); return; }
       if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundFor(nx,nz,B.g), k2=kindFor(nx,nz,B.g);
         if(g2>B.g+7){ if(!(IN.room ? inSlide(B, dt) : walkSlide(B, dt) || inSlide(B, dt))) B.v=0; }   // a step too high: he slides along it where he can (a kerb, a bench, a wall), or stops at it
         else if(g2<B.g-WALK_HOP && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); B.fall=0; return; }   // off a real edge: he spreads his wings
         else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
           r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
-      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
+      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0)+(B.duck ? duckY(B, dt) : 0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;
@@ -134301,6 +134556,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   const _ci={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
   function companion(B, L, dt){
     if(B.slap) return slapStep(B, null, dt);
+    if(B.ai.buzz && buzzStep(B, dt)) return;   // (Tony round somebody's head, on Vinny's account: g_perch.js)
     const r=B.r, A=B.ai, I=_ci; I.turn=0; I.pitch=0; I.flapHeld=false; I.flapPress=false; I.dive=false; I.landPress=false; I.slow=false;
     const lr=L.r, dx0=lr.x-r.x, dz0=lr.z-r.z, dist=Math.hypot(dx0,dz0);
     if(L.mode==='air' && !L.slap && A.hop) A.hop=null;
@@ -134391,19 +134647,20 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (ON THE GROUND the lens is level with the middle of the people, and further back with a longer lens, so that they are seen from
     //  the front as they are built. It used to look down from over their hats through a wide lens: all shoulders and no legs; from the
     //  boards it would be all legs. The steward, 2026-12-23. On the run it rises a little, to show the way; dragging still goes anywhere)
-    const low=!air && !IN.room && !C.mode, run=low ? clamp((Math.abs(B.v)-8)/40,0,1) : 0;
+    const low=!air && !IN.room && !C.mode && !B.perch, run=low ? clamp((Math.abs(B.v)-8)/40,0,1) : 0;
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(baseD, 150*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, 0.12, fk);   // (in a narrow stair, the lens looks down the well)
+    const BD=lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
     const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yawT=(cy==null ? r.head+Math.PI : cy)+C.dyaw;   // (on a spiral stair, the lens stands out in the open well)
     if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air ? 2.6 : cy!=null ? 4 : 3)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
     C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
-    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(r.y-C.ly)*k; C.lz+=(r.z-C.lz)*k;
-    if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }
+    const ty=B.duck ? Math.max(r.y, (r.surfY||0)+2) : r.y;   // (Tony under the sea: the lens stays up, on the place he went in. g_perch.js)
+    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(ty-C.ly)*k; C.lz+=(r.z-C.lz)*k;
+    if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
     let D=C.dist, cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
@@ -134650,6 +134907,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     W.cars.push(...sideCars(16,[0x141016,0x141016,0x203a30,0x3a2030,0x2c3a6b,0x6a4a30],38,56,18)); W.trolleys.forEach(t=>{ t.av=A.ATLANTIC; t.off=19; t.dir=1; driveStart(t,118); }); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,40); });
     const CG=carsOld(), KEYS=['car','car-t','car-v'];
     W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=h<0.6?0:h<0.86?1:2; });
+    W.carTop=CG.map(g=>{ g.computeBoundingBox(); return g.boundingBox.max.y; });   // (how high each kind's roof is: Vinny can ride on it, g_perch.js)
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.anim.push(dt=>{ const d=new T.Object3D();
       drive([W.cars,W.trolleys], dt, W.t);   // (they mind the lights and each other: d4_corners)
@@ -136146,6 +136404,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     W.cars.push(...sideCars(20,Y87() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a] : [0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0xc8202a,0x2a5ab8],44,64,19)); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,52); });
     const CG=carsNow(), KEYS=['carnow','carnow-b'];
     W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y87() ? (h<0.78?0:1) : (h<0.55?0:1); });
+    W.carTop=CG.map(g=>{ g.computeBoundingBox(); return g.boundingBox.max.y; });   // (how high each kind's roof is: Vinny can ride on it, g_perch.js)
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
     W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
     W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
@@ -140990,7 +141249,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // and what follows from it
     if(mv) marvelAfter(q, mi, mv);
     if(act==='toss' && did && o.food){ mi.tossed=true; M.tossT=W.t+7; const k=o.food; mindLater(0.7, ()=>mindDrop(q, k, 'gift')); }
-    if(did && !o.peer && B===me()){ if(act==='shoo') birdEvent('shooed',{delay:2.8}); else if(act==='film') birdEvent('filmed',{delay:3}); else if(act==='chase') birdEvent('chased',{delay:3.4}); }   // (and the two of them talk about it: g_events)
+    if(did && !o.peer && B===me()){ const on=B.perch && B.perch.o===q && act!=='film', back=on || ((act==='shoo' || act==='chase') && !B.gull && !mi.kid && Math.random()<0.6 && tonyBacks(q, 2.7));   // (they waved Vinny off: Tony has something to say to them. g_perch.js)
+      if(back){} else if(act==='shoo') birdEvent('shooed',{delay:2.8}); else if(act==='film') birdEvent('filmed',{delay:3}); else if(act==='chase') birdEvent('chased',{delay:3.4}); }   // (and the two of them talk about it: g_events)
     if(act==='film' && did && mi.e===3 && !mi.kid && !mi.paid && !M.film.some(f=>f.q===q)) M.film.push({q, still:0, t0:q.act.t0});
     if(act==='chase' && did && !mi.kid){ M.chase.push({q, t0:q.act.t0}); mindWarn(q, mi, B); }
     if(!o.peer){ const alarm=mi.e===6 && !mi.kid && stim!=='l' && (act==='jump'||act==='shoo'||act==='back'||act==='flee'||act==='guard');
@@ -148079,7 +148339,7 @@ C|Does it say where to eat?
   // (g_tour_lines.js). A gold mark hangs over whoever, or whatever, is being talked about, and the bird who speaks
   // turns to look. All the words are written by hand (g_birds_lines.js) and recorded, one voice each; nothing is said twice
   // until everything that fits has been said (g_fresh.js).
-  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0, swell:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, swell:-60, look:0, been:new Set() };
+  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0, swell:0, flirt:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, swell:-60, flirt:-70, look:0, been:new Set() };
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   const birdBank=B=>B.gull ? 'tony' : 'vinny';
   const birdsBusy=()=>!!(BT.play || CHAT.play);
@@ -148128,7 +148388,7 @@ C|Does it say where to eat?
     P.read=clamp(1.5+txt.length*0.055, 1.9, 6); P.heard=false; P.t=0; P.b=say(who, txt, P.read+0.5); FRESH.said(txt);
     // (quick on the uptake; a beat before the last word of three)
     P.gap=0.1+0.22*Math.random()+(P.i===P.lines.length-2 && P.i>0 ? 0.24 : 0);
-    if(P.q){ pplPos(P.q, _bs); who.look=[_bs.x, _bs.z, W.t+P.read]; } else if(P.at && P.i<2) who.look=[P.at[0], P.at[2], W.t+P.read]; else { const O=W.birds.find(b=>b!==who); if(O) who.look=[O.r.x, O.r.z, W.t+Math.min(2.2,P.read)]; }
+    if(P.q){ pplPos(P.q, _bs); if(isFinite(_bs.x+_bs.z)) who.look=[_bs.x, _bs.z, W.t+P.read]; else console.warn('acw look: nowhere to look', P.q.where, P.q.pose, !!P.q.away); } else if(P.at && P.i<2) who.look=[P.at[0], P.at[2], W.t+P.read]; else { const O=W.birds.find(b=>b!==who); if(O) who.look=[O.r.x, O.r.z, W.t+Math.min(2.2,P.read)]; }
     BT.log.push({t:+W.t.toFixed(1), who:k, s:txt, q:P.q ? P.q.speakerId : null}); if(BT.log.length>120) BT.log.shift(); }
 
   // ---- the mark over whoever it is about: a small gold arrow, inked like everything else ----
@@ -148196,6 +148456,9 @@ C|Does it say where to eat?
     if(W.t-BT.scheme>40 && !roadGuess() && Math.random()<0.6){ const x=schemePick(); if(x){ BT.scheme=W.t; BT.n.scheme++; birdsSay(x[0].L, x[1] ? {q:x[1]} : null); return; } }
     // (in the old years, with somebody near on foot: one of them puts on airs for that person, and the other hears it)
     if(SWELL[W.era] && W.t-BT.swell>95 && B.mode!=='air' && !roadGuess()){ const x=SWELL[W.era].find(h=>!heardAll(h)), q=x && birdSubject(B); if(q){ BT.swell=W.t; BT.n.swell++; birdsSay(x.L, {q}); return; } }
+    // (on the sand, when it is warm enough for anybody to lie there: one of them tries his luck with a grown-up who is near, and the other hears it)
+    if(W.t-BT.flirt>130 && B.mode!=='air' && !roadGuess() && Math.random()<0.7){ const q=birdSubject(B), A=Math.random()<0.5 ? B : O, x=q && q.where==='beach' && !mindOf(q).kid ? FRESH.pick(FLIRT[A.gull ? 't' : 'v'], h=>h[0][1]) : null;
+      if(x && FRESH.age(x[0][1])>500){ BT.flirt=W.t; BT.n.flirt++; BT.seen.push(q.speakerId); if(BT.seen.length>40) BT.seen.shift(); birdsSay(x, {q}); if(Math.random()<0.8) mindReact(q, 'r', {delay:2.6+Math.random()*0.6}); return; } }
     if(Y87() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
     const q=Math.random()<(Y87() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }
@@ -148203,7 +148466,7 @@ C|Does it say where to eat?
     if(x<0.36){ const A=Math.random()<0.5 ? B : O, s=birdSelf(A); BT.n.self++; birdsSay([[birdK(A), s]]); return; }
     const b=banterPick(); if(b){ if(b.once) TL.done[b.id]=1; BT.n.talk++; birdsSay(b.L); } }
   // where a bird looks while he talks: a turn of the body on his feet, less in the air (f_birds.js: birdSync)
-  function birdTurn(B, dt){ const L=B.look; let w=0; if(L && W.t<L[2]) w=clamp(wrapA(Math.atan2(L[0]-B.r.x, L[1]-B.r.z)-B.r.head), -1, 1)*(B.mode==='air' ? 0.16 : 0.62); B.tw=(B.tw||0)+(w-(B.tw||0))*Math.min(1, dt*5); return B.tw; }
+  function birdTurn(B, dt){ const L=B.look; let w=0; if(L && W.t<L[2]) w=clamp(wrapA(Math.atan2(L[0]-B.r.x, L[1]-B.r.z)-B.r.head), -1, 1)*(B.mode==='air' ? 0.16 : 0.62); if(w!==w){ w=0; B.look=null; } if(B.tw!==B.tw) B.tw=0; B.tw=(B.tw||0)+(w-(B.tw||0))*Math.min(1, dt*5); return B.tw; }   // (a place to look at that is no place at all: he looks ahead)
   // ---------- CARTOON CRASHES: what happens when the two of them do not land right ----------
   // Into a wall at speed: flat against it, spread out, a print of himself in it; then he slides down with a squeak, peels off,
   // and falls. Into the sand out of a stoop: beak first, feet in the air. Onto anything hard: flat, a bounce, another, and along
@@ -148278,7 +148541,7 @@ C|Does it say where to eat?
   // ---- INTO A WALL (f_birds). Only when he was really going (faster than he cruises: leaning forward, or in a dive) and nearly head on,
   // into something solid; and not again for a while. Everything less is the soft bump of old: feathers, and he turns away. ----
   const SLAP_V=205, SLAP_REST=28;
-  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<SLAP_V || W.t<(B.wallT||0)) return false; const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundFor(x,z,feet)>feet+16;
+  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<(B.gull ? SLAP_V : 268) || W.t<(B.wallT||0)) return false;   // (Vinny turns off a wall where Tony would not: only out of a stoop does he meet it) const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundFor(x,z,feet)>feet+16;
     let lo=0, hi=Math.max(2, Math.hypot(nx-r.x, nz-r.z)); for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(blk(r.x+sx*m, r.z+cz*m)) hi=m; else lo=m; } const hx=r.x+sx*lo, hz=r.z+cz*lo;
     // which way the wall faces: along x or along z (the town is square to the shore), whichever way alone is open
     const ax=blk(hx+Math.sign(sx||1)*3, hz), az=blk(hx, hz+Math.sign(cz||1)*3); let ex, ez; if(ax && !az){ ex=-Math.sign(sx||1); ez=0; } else if(az && !ax){ ex=0; ez=-Math.sign(cz||1); } else if(Math.abs(sx)>Math.abs(cz)){ ex=-Math.sign(sx); ez=0; } else { ex=0; ez=-Math.sign(cz); }
@@ -148290,6 +148553,11 @@ C|Does it say where to eat?
     slapSeen(B, 1.0); birdEvent('wall', {who:B, delay:B.slap.wide?1.7:1.1}); return true; }
   // ---- DOWN TOO HARD: true if it was, and is being seen to (else he lands as he always did) ----
   function slapGround(B, g, kind, I){ if(slapOff() || B.landing || W.t<(B.noSlapT||0)) return false; const vy=B.vy, dive=B.r.stoop===1 || (I && I.dive); if(vy>-95 || kind==='rail' || kind==='lamp') return false;
+    // (Tony, a gull, goes into the sea from a stoop as gulls do: clean, under, and up with something. g_perch.js)
+    if(kind==='sea' && B.gull && (dive || vy<-150)){ B.r.y=g+HOVER_H; tonyPlunge(B, vy<-220); return true; }
+    // (Vinny, a crow, brakes late and comes down on his feet: only a real stoop into the ground is too much for him, and then he rolls out of it)
+    if(!B.gull && kind!=='sea'){ if(!(dive && vy<-265)){ if(vy<-150){ flap(B,1); burst(B.r.x,g+3,B.r.z,0x2c3a6b,6,30,0.4,3); if(B===me()) birdEvent('stick',{who:B, delay:0.7}); } return false; }
+      B.r.y=g+HOVER_H; B.g=g; B.gk=kind; B.mode='ground'; slapStart(B,'roll',{v:clamp(B.v,70,190)}); sfxSkid(0.4,0.6*slapVol(B)); burst(B.r.x,g+3,B.r.z,kind==='sand'?0xe8d4a8:0xe8dcc0,9,34,0.45,4); birdEvent('roll',{who:B, delay:1.0}); return true; }
     const r=B.r, hard=vy<-200 || dive && vy<-150; r.y=g+HOVER_H; B.g=g; B.gk=kind; const own=B===me();
     if(kind==='sea'){ slapStart(B,'flop',{v:B.v}); B.mode='water'; sfxSplat(slapVol(B)); burst(r.x,2,r.z,0xeaf6ff,26,70,0.8,6); if(own) sfxSplash(); slapFlash(r.x,8,r.z,34); birdEvent('flop',{who:B, delay:1.0}); return true; }
     B.mode='ground';
@@ -148352,7 +148620,7 @@ C|Does it say where to eat?
     if(SLAP.nearT<=0){ SLAP.nearT=0.12; const L=SLAP.near=[], R=70+B.v*0.2; if(r.y-groundFor(r.x,r.z,r.y-HOVER_H)<90) for(const q of attention.around(r.x,r.z)){ if(q.away || q.pl || !q.gA || q.pose===4 || q.pose===6 || q.where==='chair' || q.where==='stand' || q.where==='guard') continue; if(Math.abs(q.x-r.x)>(q.L||0)+R+40 || Math.abs(q.z-r.z)>(q.L||0)+R+40) continue; pplPos(q,_slq); if(Math.hypot(_slq.x-r.x,_slq.z-r.z)<R) L.push(q); } }
     // (a person is solid to him: he is the lighter, so it is he who is stopped and goes round. Not off the edge of anything)
     if(!B.slap && B.mode==='ground' && !IN.room) for(const q of SLAP.near){ if(q.pose===2) continue; pplPos(q,_slq); if(Math.abs(_slq.y-B.g)>12) continue; const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz)||0.01, R=9*(q.sc||1); if(d<R && W.t-(q.bonkT||-9)>0.5 && (W.t<SLAP.walkT || Math.abs(B.v)<12)){ const u=Math.min(R-d,60*dt), x=r.x+dx/d*u, z=r.z+dz/d*u; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } } }
-    if(B.slap || W.t<SLAP.coolT) return; const air=B.mode==='air'; if(!air && (B.mode!=='ground' || Math.abs(B.v)<12 || W.t<SLAP.walkT)) return;
+    if(B.slap || W.t<SLAP.coolT || B.perch || (!B.gull && B.landing)) return; const air=B.mode==='air';   // (Vinny coming in to land sets down on them, he does not bounce off: g_perch.js) if(!air && (B.mode!=='ground' || Math.abs(B.v)<12 || W.t<SLAP.walkT)) return;
     for(const q of SLAP.near){ if(q.bonkT && W.t-q.bonkT<5) continue; pplPos(q,_slq); const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz), sc=q.sc||1, h=r.y-HOVER_H-_slq.y+(q.pose===2||q.pose===7?10:0), tall=41*sc;
       if(d>9.2*sc+1.5 || h>tall+3 || h<-6) continue; const sn=Math.sin(r.head), cs=Math.cos(r.head); if(-(dx*sn+dz*cs)<0.2*d && h<tall-7) continue;   // (only if he was heading into them)
       q.bonkT=W.t; bumpDo(B, q, d>0.1 ? dx/d : -sn, d>0.1 ? dz/d : -cs, air && h>tall-9 ? 'top' : air ? 'air' : 'foot'); break; } }
@@ -148360,13 +148628,99 @@ C|Does it say where to eat?
     if(how==='foot'){ SLAP.walkT=W.t+3.5; SLAP.coolT=W.t+0.8; B.v=0; const x=r.x+nx*9, z=r.z+nz*9; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } B.fall=Math.max(B.fall||0,7); B.fv=0; r.head=wrapA(r.head+(Math.random()<0.5?-1:1)*0.7); sfxBoing(0.4); burst(r.x,r.y+8,r.z,B.gull?0xf6f2ea:0x2c3a6b,4,24,0.4,3); }
     else { SLAP.coolT=W.t+1.6; const away=Math.atan2(nx,nz), hd=how==='top' ? wrapA(r.head+(Math.random()-0.5)*0.8) : wrapA(away+(Math.random()-0.5)*0.7), v=how==='top' ? clamp(B.v*0.8,80,190) : clamp(B.v*0.62,75,190);
       const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); slapFlash(r.x-nx*4,r.y+8,r.z-nz*4,26); }
-    bumpFelt(B, q, how, fast, hurt); birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
+    bumpFelt(B, q, how, fast, hurt);
+    // (it was Vinny, and they have had their say: more often than not Tony has his, to them)
+    if(!(B===me() && !B.gull && !mindOf(q).kid && Math.random()<0.55 && tonyBacks(q, 2.5))) birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }
   function bumpFelt(B, q, how, fast, hurt){ if(!BONK_P) BONK_P=linesP(BONK); const mi=mindOf(q), kid=mi.kid, r=B.r, stuck=q.pose===2 || q.pose===7; acSpeech.stop(); birdsReset(4);
     if(!stuck && !hurt) mindAct(q, 'jump', r.x, r.z); mi.busy=W.t+6; mi.mem[B.gull?'G':'V']++; folkMark(q, B, FK.SEEN); newsBird('pl', B, q);
     mindLater(0.22, ()=>{ const c=mindCtx(q, mi, 'n', {}, B), s=mindLine(kid ? BONK_P.k : Math.random()<0.3 ? BONK_P[0] : BONK_P[mi.e], c) || mindLine(BONK_P[0], c); if(s){ const ref=q, rp={}; sayAt(()=>{ pplPos(ref,rp); return [rp.x, rp.y+52*ref.sc, rp.z]; }, s, 2.9, 'ppl', 'm'+mi.id, ref, {act:'jump',intensity:1.35}); } });
     const then=kid ? 'clap' : {1:'scold',2:'stare',3:'back',4:'stare',5:'none',6:'back',7:'clap',8:'chase',9:'shrug'}[mi.e]; if(!stuck) mindLater(1.6, ()=>{ if(then!=='none' && mindFits(q,then) && !q.away) mindAct(q, then, B.r.x, B.r.z); });
     if((fast || Math.random()<0.34) && !kid){ const F=mindFoods(); if(F.length) mindLater(0.15, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop')); }
     let n=0; for(const [p] of slapNear({x:r.x,y:r.y,z:r.z}, 85)){ if(p===q || n>=2 || !mindFits(p,'clap') || !mindFree(p)) continue; n++; mindLater(0.5+n*0.3, ()=>mindAct(p,'clap',B.r.x,B.r.z)); } }
+  // ---------- WHERE VINNY CAN SET DOWN AND TONY CANNOT; WHAT TONY CAN DO IN THE SEA; AND TONY AT VINNY'S BACK ----------
+  // "Vin's landing agility should be much higher than Tony's. Vin should have a wider range of things he can land on and range of
+  // motion/ability to do it. Tony is more competent in water" (the steward, 2026-12-27).
+  // A crow comes down where he likes: late, steep, and on his feet (g_slap.js: slapGround, slapWall). And he can stand on what the
+  // map of heights does not know: somebody's head, the roof of a tram, the roof of a car, and ride there. Whoever's head it is takes
+  // it as their nature takes it: some let him stay, some wave him off. And whoever waves Vinny off hears from Tony, who has his
+  // back to a fault: he is round their head in a moment, telling them so.
+  // A gull is at home on the sea: Tony paddles nearly twice as fast, goes in from a stoop without a slap, and with Dive, on the
+  // water, ducks under and (more often than not) comes up with a fish.
+  const PERCH={ duckT:-9 };
+  const _pch={};
+  // the top of a thing to stand on, just now: [x, y, z], or null if it has gone
+  function perchTop(k, o){
+    if(k==='head'){ if(o.away || o.pl || !o.gA || o.pose===4 || o.pose===6 || o.where==='chair' || o.where==='stand' || o.where==='guard') return null; pplPos(o,_pch); const sc=o.sc||1, y=_pch.y+(41-(o.pose===2 || o.pose===7 ? 10 : 0))*sc+0.6; return isFinite(_pch.x+y+_pch.z) ? [_pch.x, y, _pch.z] : null; }
+    if(k==='tram') return W.tramB && W.tramB.m.visible ? [o.x, MAP.DECK_Y+45, o.z] : null;
+    return o.px!=null ? [o.px, MAP.TOWN_Y+((W.carTop && W.carTop[o.k])||19), o.pz] : null; }
+  // is (x,z) over it?  (a head: within a wing of it, for he reaches for it with his feet; a tram: its two cars' roofs; a car: its cabin)
+  function perchOver(k, o, P, x, z){ const dx=x-P[0], dz=z-P[2];
+    if(k==='head') return Math.hypot(dx,dz)<16*(o.sc||1);
+    if(k==='tram') return Math.abs(dx)<70 && Math.abs(dz)<15;
+    const s=Math.sin(o.ry||0), c=Math.cos(o.ry||0); return Math.abs(dx*s+dz*c)<32 && Math.abs(dx*c-dz*s)<14; }   // (wider than the cabin: he goes for it, and his feet find the roof. perchLand)
+  // coming down, Vinny's feet pass from `was` to `feet` over (x,z): what did they come to?
+  function perchUnder(B, x, z, was, feet){ if(B.gull || IN.room || slapOff() || W.t<(B.noPerchT||0)) return null; let best=null;
+    // (a roof that is moving he reaches for with his feet: a wing's length down, or it would be gone from under him)
+    const tryIt=(k,o)=>{ const P=perchTop(k,o); if(!P || P[1]>was+3 || P[1]<feet-(k==='head' ? 1 : 11) || !perchOver(k,o,P,x,z)) return; if(!best || P[1]>best.P[1]) best={k,o,P}; };
+    if(PPL.rec.length && feet<groundFor(x,z,was)+70) for(const q of attention.around(x,z)){ if(Math.abs(q.x-x)>(q.L||0)+14 || Math.abs(q.z-z)>(q.L||0)+14 || !q.speakerId || mindOf(q).kid) continue; tryIt('head',q); }
+    if(W.trams && z>80 && z<225) for(const c of W.trams) tryIt('tram',c);
+    if(W.cars && z<-20 && feet<MAP.TOWN_Y+60) for(const c of W.cars){ if(c.px==null || Math.abs(c.px-x)>36 || Math.abs(c.pz-z)>36) continue; tryIt('car',c); }
+    return best; }
+  function perchLand(B, p){ const r=B.r; B.perch={k:p.k, o:p.o, dx:clamp(r.x-p.P[0],-50,50), dz:clamp(r.z-p.P[2],p.k==='car' ? -50 : -12,p.k==='car' ? 50 : 12), t:0}; if(p.k==='head'){ B.perch.dx=0; B.perch.dz=0; }
+    // (a car: wherever over it he came down, his feet end on the cabin roof; perchHold draws him in over a quarter of a second)
+    if(p.k==='car'){ const P_=B.perch, s=Math.sin(p.o.ry||0), c=Math.cos(p.o.ry||0), al=clamp(P_.dx*s+P_.dz*c,-9,9), ac=clamp(P_.dx*c-P_.dz*s,-4,4); P_.tx=al*s+ac*c; P_.tz=al*c-ac*s; }
+    r.x=p.P[0]+B.perch.dx; r.z=p.P[2]+B.perch.dz; B.vy=Math.max(B.vy,-60); land(B, p.P[1], 'perch'); flap(B,0.7);
+    if(B!==me()) return;
+    if(p.k==='head') perchHead(B, p.o); else { hint('Riding. Flap to fly on.'); birdEvent('onride',{who:B, delay:2.2}); } }
+  // on somebody's head: they take it as they are. Those who wave him off (or come after him) have Tony to answer to
+  const PERCH_ACT={1:'scold', 2:'none', 3:'stare', 4:'stare', 5:'none', 6:'jump', 7:'clap', 8:'shoo', 9:'shrug'};
+  function perchHead(B, q){ const mi=mindOf(q), act=NOW() && mi.e===3 ? 'film' : PERCH_ACT[mi.e]||'none', off=act==='scold' || act==='jump' || act==='shoo';
+    mi.mem.V++; folkMark(q, B, FK.SEEN); vitalJolt(q, 0.5);
+    mindReact(q, 'l', {act, sure:1, delay:0.5});
+    if(off) mindLater(1.5, ()=>{ if(B.perch && B.perch.o===q) perchOff(B); tonyBacks(q, 0.9); });
+    else { hint('On a hat. Flap to fly on.'); birdEvent('onhead',{who:B, delay:2.6, q}); } }
+  // waved off: a flutter up and down again a few steps on, where he can watch what Tony makes of it
+  function perchOff(B){ const r=B.r; B.perch=null; B.noPerchT=W.t+3; B.noSlapT=W.t+2.5; B.mode='air'; B.fall=0; B.fv=0; B.v=44; B.vy=46; B.airT=0.5; B.liftT=0; r.air=true; r._flyOwn=true; r.flyLaunch='flap'; r.y+=2; B.landing=true; B.noLandT=0; B.flapT=FLT.FLAP; flap(B,1); }
+  // the lens: while Tony is round somebody's head on Vinny's account and Vinny is down, it takes in the two of them (after
+  // everybody else has had their say about the lens: h_tail.js)
+  function perchTick(dt){ const B=me(); if(!B || IN.room || GATE.ph) return; const p=B.perch;
+    if(p) return;   // (on a hat or a roof the lens is the old one, over the hats and looking down through a wide glass: f_birds.js, camTick)
+    const T_=mate(), Z=T_ && T_.ai && T_.ai.buzz; if(Z && B.mode!=='air' && isFinite(T_.r.x+T_.r.y+T_.r.z)) W.camFocus=[T_.r.x, T_.r.y-6, T_.r.z, 140, 0.24]; }
+  // every frame he is on it: he goes where it goes. false: it has gone from under him
+  function perchHold(B, dt){ const p=B.perch, P=perchTop(p.k, p.o); if(!P || (p.k==='head' && p.o.act && p.o.act.body)){ B.perch=null; return false; }
+    const r=B.r; p.t+=dt; if(p.tx!=null){ const k=Math.min(1,9*dt); p.dx+=(p.tx-p.dx)*k; p.dz+=(p.tz-p.dz)*k; } r.x=P[0]+p.dx; r.z=P[2]+p.dz; B.g=P[1]; r.y=P[1]+HOVER_H; r.surfY=P[1]; B.v=0; r.spd=0; r.vy=0;
+    if(p.k!=='head'){ const h=p.k==='tram' ? (p.o.east ? Math.PI/2 : -Math.PI/2) : (p.o.ry||0); r.head=wrapA(r.head+clamp(wrapA(h-r.head),-1,1)*2.5*dt); }   // (he faces the way he is going)
+    return true; }
+
+  // ---- TONY AT HIS BACK. He says it (EVT.backup), and if he is the one following he says it to their face ----
+  function tonyBacks(q, delay){ const V=W.birds.find(b=>!b.gull), T_=W.birds.find(b=>b.gull); if(!V || !T_ || V!==me() || W.t<(PERCH.backT||0)){ return false; } PERCH.backT=W.t+20;
+    mindLater(0.5, ()=>tonyBuzz(T_, q));   // (he does not wait to be asked: he is off at them while the words are still coming)
+    birdEvent('backup', {who:V, delay:delay==null ? 2.4 : delay, q, force:1}); return true; }
+  function tonyBuzz(B, q){ if(B===me() || B.slap || IN.room || !q || q.away) return; pplPos(q,_pch); if(Math.hypot(_pch.x-B.r.x,_pch.z-B.r.z)>330) return;
+    B.ai.buzz={q, t:0, T:4.6, a:Math.atan2(B.r.x-_pch.x, B.r.z-_pch.z), did:false}; B.ai.hop=null; if(B.mode!=='air'){ B.mode='air'; B.fall=0; flap(B,1); } }
+  // (the companion's step while he is at it: out to them, round their head at arm's length, and off)
+  function buzzStep(B, dt){ const A=B.ai, Z=A.buzz, q=Z.q, r=B.r; Z.t+=dt; if(Z.t>Z.T || q.away || !q.gA || B.slap){ A.buzz=null; B.v=70; B.vy=20; B.airT=1; return false; }
+    pplPos(q,_pch); if(!isFinite(_pch.x+_pch.y+_pch.z)){ A.buzz=null; return false; } const sc=q.sc||1, hy=_pch.y+(44-(q.pose===2 || q.pose===7 ? 10 : 0))*sc+HOVER_H, R=17, a=Z.a+Math.max(0,Z.t-0.5)*3.3, tx=_pch.x+Math.sin(a)*R, tz=_pch.z+Math.cos(a)*R, ty=hy+3+Math.sin(Z.t*8)*1.6, k=Math.min(1,(Z.t<0.5 ? 7 : 12)*dt);
+    const g=groundFor(tx,tz,r.y-HOVER_H); r.x+=(tx-r.x)*k; r.z+=(tz-r.z)*k; r.y+=(Math.max(ty,g+HOVER_H+4)-r.y)*k;
+    r.head=wrapA(r.head+clamp(wrapA(a+Math.PI/2+0.5-r.head),-1,1)*9*dt); r._bank+=(0.5-r._bank)*Math.min(1,4*dt);
+    B.mode='air'; B.v=62; B.vy=0; r.air=true; r._flyOwn=true; r.flyLaunch='flap'; r.glide=0; r.stoop=0; r.spd=62; r.vy=0; r.surfY=g; B.airT+=dt; B.groundT=0;
+    B.flapT-=dt; if(B.flapT<=0 && strokeDone(B)){ flap(B,0.9); B.flapT=FLT.FLAP*0.8; }
+    if(!Z.did && Z.t>1.1){ Z.did=true; const mi=mindOf(q), act=mi.kid ? 'clap' : {1:'scold',2:'back',3:'stare',4:'back',5:'none',6:'reel',7:'clap',8:'shoo',9:'shrug'}[mi.e]; if(act && act!=='none' && mindFits(q,act) && mindFree(q)) mindAct(q, act, r.x, r.z); }
+    return true; }
+
+  // ---- TONY IN THE SEA ----
+  // from the air, in a stoop: in clean, under, and up again a moment later (g_slap.js hands him here in place of the slap)
+  function tonyPlunge(B, deep){ const r=B.r; B.landing=false; B.vy=0; B.v=Math.min(B.v*0.2, 26); land(B, 0, 'sea'); burst(r.x,2,r.z,0xeaf6ff,20,60,0.7,5);
+    B.duck={t:0, T:deep ? 1.9 : 1.5, d:deep ? 20 : 13, air:true}; PERCH.duckT=W.t; }
+  // on the water, with Dive: he tips up and goes under
+  function tonyDuck(B){ if(!B.gull || B.mode!=='water' || B.duck || B.slap || W.t-PERCH.duckT<2.2) return false; PERCH.duckT=W.t; B.duck={t:0, T:1.7, d:13}; B.v*=0.4; splash(B); return true; }
+  // what he comes up with: by where he is (more over deep water and by the piers, where the anglers are), and never twice running for nothing
+  function duckDone(B){ const r=B.r, D=B.duck; B.duck=null; burst(r.x,2,r.z,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash();
+    const p=(D.air ? 0.8 : 0.6)+(PERCH.miss ? 0.3 : 0), got=Math.random()<p; PERCH.miss=!got;
+    if(got){ const H=W.haul; if(H){ H.food++; H.fish=(H.fish|0)+1; haulSave(); hudHaul(true); } burst(r.x,r.y+6,r.z,0xc8d8e8,7,26,0.5,3); if(W.au) sfxMunch(); if(B===me()) toast('A fish! Snacks '+(H ? H.food : '')); }
+    if(B===me() || Math.hypot(r.x-me().r.x,r.z-me().r.z)<300) birdEvent(got ? 'plunge' : 'nofish', {who:B, delay:0.9}); }
+  // (how far under he is just now, for birdStep)
+  function duckY(B, dt){ const D=B.duck; D.t+=dt; const u=D.t/D.T; if(u>=1){ duckDone(B); return 0; } return -Math.sin(Math.PI*Math.min(1,u*1.12))*D.d-(u<0.9 ? 3 : 0); }
   // ---------- SOMETHING HAPPENED: the two of them talk about it ----------
   // Their talk is led by events (the steward's wish, 2026-12-22). Whatever happens to them is handed here as birdEvent(id): a
   // crash, a bounce, a crust thrown their way, a shoo, the rain, the dark, a sight seen for the first time. If there are words
@@ -148375,21 +148729,28 @@ C|Does it say where to eat?
   // being said; a sight or the weather waits its turn, and is dropped if the moment has gone.
   //   rest: how many seconds before the same thing may be talked of again; loud: it breaks in
   const EV_RULE={ wall:{rest:9,loud:1}, crash:{rest:9,loud:1}, plant:{rest:8,loud:1}, roll:{rest:16,loud:1}, flop:{rest:9,loud:1}, boop:{rest:9,loud:1}, boing:{rest:9,loud:1}, clean:{rest:150,p:0.5}, dive:{rest:75,p:0.8},
+    streak:{rest:0,loud:1}, numb:{rest:0,loud:1}, backup:{rest:18, loud:1}, stick:{rest:45,p:0.75}, plunge:{rest:30,p:0.9}, nofish:{rest:30,p:0.7}, onhead:{rest:50}, onride:{rest:60}, teeter:{rest:50,p:0.85},
     fed:{rest:40,p:0.85}, filmed:{rest:70,p:0.8}, chased:{rest:35}, shooed:{rest:50,p:0.75}, high:{rest:220}, wetter:{rest:120}, dryer:{rest:120}, dusk:{rest:200}, still:{rest:110}, walk:{rest:160}, flock:{rest:70,p:0.8}, spray:{rest:60} };
-  const EV={ q:[], last:{}, any:-99, t:0, wet:null, dark:null, still:0, walked:0, wx:0, stoop:0, log:[] };
+  // a hard knock: these are counted. The third inside a minute and a half is not talked of like the first (EVT.streak); past the sixth
+  // there is little left to say, and mostly they say nothing (EVT.numb). And nothing that was said a moment ago is said again: better silence
+  const EV_HARD=new Set(['wall','crash','plant','roll','flop','boop','boing']);
+  const EV={ hits:[], q:[], last:{}, any:-99, t:0, wet:null, dark:null, still:0, walked:0, wx:0, stoop:0, log:[] };
   // which year an entry belongs to
   const evFits=e=>Array.isArray(e) || knows(e.k) && (!e.at || roadFound() && e.at.split(' ').some(t=>t==='27' ? W.era==='1927' : t==='29' ? CRASH() : t==='bm' ? Y29() && !CRASH() : t==='32' ? Y32() : t==='87' ? Y87() : t==='nw' ? TODAY() : t==='md' ? NOW() : !NOW()));
-  function birdEvent(id, o){ o=o||{}; const R=EV_RULE[id]; if(!R || !W.on || W.cover) return; if(W.t-(EV.last[id]||-999)<R.rest && !o.force) return; if(R.p && Math.random()>R.p) return;
-    const S=EVT[id], who=o.who || me(), L=S.a || S[who.gull ? 't' : 'v']; if(!L) return; const fit=L.filter(evFits); if(!fit.length) return;
+  function birdEvent(id, o){ o=o||{}; const R=EV_RULE[id]; if(!R || !W.on || W.cover) return; if(W.t-(EV.last[id]||-999)<R.rest && !o.force) return;
+    if(EV_HARD.has(id)){ const now=W.t, H=EV.hits=EV.hits.filter(t=>now-t<90); H.push(now); if(H.length>=3){ EV.last[id]=now; if(H.length>6){ if(H.length%3!==1) return; return birdEvent('numb', Object.assign({}, o, {force:1})); } return birdEvent('streak', Object.assign({}, o, {force:1, n:H.length})); } }
+    if(R.p && Math.random()>R.p) return;
+    const S=EVT[id], who=o.who || me(), L=S.a || S[who.gull ? 't' : 'v']; if(!L) return; const fit=L.filter(evFits).filter(e=>!o.n || e.n===o.n); if(!fit.length) return;
     let e=null, sum=0; const c=fit.map(x=>{ const l=x.L||x, w=FRESH.weight(l[0][1]); sum+=w; return [l,w]; }); let v=Math.random()*sum; for(const [l,w] of c){ v-=w; if(v<=0){ e=l; break; } } e=e||c[0][0];
-    EV.last[id]=W.t; EV.q=EV.q.filter(x=>x.loud && !R.loud); EV.q.push({id, L:e, at:W.t+(o.delay==null ? 0.5 : o.delay), until:W.t+(o.delay||0.5)+(R.loud ? 5 : 9), loud:!!R.loud}); if(R.loud) BT.t=Math.max(BT.t,8); }
+    if(R.loud && FRESH.age(e[0][1])<24) return;
+    EV.last[id]=W.t; EV.q=EV.q.filter(x=>x.loud && !R.loud); EV.q.push({q:o.q, go:o.go, id, L:e, at:W.t+(o.delay==null ? 0.5 : o.delay), until:W.t+(o.delay||0.5)+(R.loud ? 5 : 9), loud:!!R.loud}); if(R.loud) BT.t=Math.max(BT.t,8); }
   function sightEvent(id){ const L=EVT.sight[id]; if(!L || W.cover) return; EV.q=EV.q.filter(x=>x.loud); EV.q.push({id:'sight:'+id, L, at:W.t+1.1, until:W.t+16, loud:false}); }
   const evHeld=()=>GATE.ph || W.cover || IN.ph || (W.don && W.don.talk) || TL.talk || (W.finch && W.finch.talk) || (W.road && W.road.talk && !W.road.talk.walk);
   function eventsTick(dt){ const B=me(), O=mate(); if(!B) return; const r=B.r, t=W.t; roadFindTick(dt);   // (a year they do not know yet: g7b_road)
     // whatever is waiting to be said
     if(EV.q.length){ EV.q=EV.q.filter(x=>x.until>t && (x.loud || !roadGuess())); const x=EV.q[0]; if(x && t>=x.at && !evHeld()){ const near=!O || Math.hypot(O.r.x-r.x,O.r.y-r.y,O.r.z-r.z)<420, talk=acSpeech.busy && !BT.play;
         // (somebody has just been bounced off, or saw it: they have their word first, up to a point)
-        if(x.loud ? !(talk && t<x.at+2.2) && !W.birds.some(b=>b.slap && b.slap.k!=='spin' && b.slap.t<0.6) : near && !birdsBusy() && !acSpeech.busy && !mindTalking()){ EV.q.shift(); if(x.loud) birdsReset(6); if(W.road && W.road.find) W.road.find.next=Math.max(W.road.find.next, 3.5); BT.t=Math.max(BT.t, 6+4*Math.random()); EV.any=t; EV.log.push([+t.toFixed(1),x.id]); if(EV.log.length>60) EV.log.shift(); birdsSay(near ? x.L : x.L.slice(0,1)); } } }
+        if(x.loud ? !(talk && t<x.at+2.2) && !W.birds.some(b=>b.slap && b.slap.k!=='spin' && b.slap.t<0.6) : near && !birdsBusy() && !acSpeech.busy && !mindTalking()){ EV.q.shift(); if(x.loud) birdsReset(6); if(W.road && W.road.find) W.road.find.next=Math.max(W.road.find.next, 3.5); BT.t=Math.max(BT.t, 6+4*Math.random()); EV.any=t; EV.log.push([+t.toFixed(1),x.id]); if(EV.log.length>60) EV.log.shift(); birdsSay(near ? x.L : x.L.slice(0,1), x.q && !x.q.away ? {q:x.q} : undefined); if(x.go) x.go(); } } }
     // what is going on, looked at a few times a second
     EV.t-=dt; const still=B.mode==='ground' && Math.abs(B.v)<1; EV.still=still && !BT.play ? EV.still+dt : still ? EV.still : 0; if(B.mode==='ground' && B.v>8) EV.walked+=dt*Math.abs(B.v); else if(B.mode==='air') EV.walked=0;
     if(B.mode==='air' && r.stoop===1) EV.stoop+=dt; else { if(EV.stoop>0.9 && B.mode==='air' && !B.slap && B.v>260) EV.pull=t; EV.stoop=0; }
@@ -148405,11 +148766,11 @@ C|Does it say where to eat?
     ROAD.seen.ph=n+1; roadSave(); EV.phT=t+(n<3 ? 26 : 45)+20*Math.random(); if(Q && Q.find) Q.find.next=Math.max(Q.find.next, 9); BT.t=Math.max(BT.t,8); EV.log.push([+t.toFixed(1),'phone'+n]); birdsSay(PHONES[n]); }
   const _php={};
   // a year begun anew: nothing has changed yet, there is only what is
-  function eventsReset(){ EV.q=[]; EV.wet=EV.dark=null; EV.still=EV.walked=EV.stoop=0; EV.pull=0; EV.phT=9; ROAD_Q.length=0; for(const B of W.birds||[]){ B.slap=null; B.dz=0; } SLAP.near=[]; }
+  function eventsReset(){ EV.q=[]; EV.hits=[]; for(const B of W.birds||[]){ B.perch=null; B.duck=null; if(B.ai) B.ai.buzz=null; } EV.wet=EV.dark=null; EV.still=EV.walked=EV.stoop=0; EV.pull=0; EV.phT=9; ROAD_Q.length=0; for(const B of W.birds||[]){ B.slap=null; B.dz=0; } SLAP.near=[]; }
   // set down softly on a hard mark (a rail, a lamp, a post) with the Land key: worth a word now and then
-  function landEvent(B, k){ if((k==='rail' || k==='lamp') && B.vy>-90) birdEvent('clean',{who:B, delay:0.5}); }
+  function landEvent(B, k){ if(k==='rail' || k==='lamp'){ if(B.vy>-90) birdEvent('clean',{who:B, delay:0.5}); else if(B.gull) birdEvent('teeter',{who:B, delay:0.6}); } }
   // the other one does not always get it right either
-  function mateFlub(B, g, k){ const L=me(); if(slapOff() || W.t<(EV.flub||40) || k==='rail' || k==='lamp' || k==='sea' || (W.road && W.road.talk) || TL.talk || (W.don && W.don.talk) || Math.hypot(B.r.x-L.r.x,B.r.z-L.r.z)>160) return false; if(Math.random()>0.16) return false; EV.flub=W.t+75;
+  function mateFlub(B, g, k){ const L=me(); if(slapOff() || W.t<(EV.flub||40) || k==='rail' || k==='lamp' || k==='sea' || (W.road && W.road.talk) || TL.talk || (W.don && W.don.talk) || Math.hypot(B.r.x-L.r.x,B.r.z-L.r.z)>160) return false; if(Math.random()>(B.gull ? 0.2 : 0.03)) return false; EV.flub=W.t+75;   // (the one following comes down badly now and then: Tony one time in five, Vinny hardly ever)
     const r=B.r; B.g=g; B.gk=k; r.y=g+HOVER_H; B.mode='ground'; const hard=Math.random()<0.45; r.head=Math.atan2(L.r.x-r.x,L.r.z-r.z)+0.9; slapStart(B, hard ? 'crash' : 'roll', {v:hard ? 90 : 80}); sfxSplat(0.6*slapVol(B)); burst(r.x,g+4,r.z,B.gull?0xf6f2ea:0x2c3a6b,12,44,0.6,4); if(hard) slapFlash(r.x,g+10,r.z,30); birdEvent(hard ? 'crash' : 'roll',{who:B, delay:hard ? 1.9 : 1.1}); return true; }
 // Who the birds are looking at: the one nearest the middle of the picture and near enough to matter. Until 27 December 2026 a second
 // face was laid over that person's own, with a light of its own, and it read as a mask (the steward: "changes lighting at an uneven
@@ -149706,7 +150067,7 @@ const acNoise=(()=>{
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); knockTick(dt); vitalTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); songTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); knockTick(dt); vitalTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); songTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); perchTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {

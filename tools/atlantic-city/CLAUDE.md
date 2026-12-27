@@ -83,6 +83,16 @@ sounds to judge, not code.
 - Do not change the repository's `index.html` (the racing game, which the build borrows from).
   If a tool changes `mcp/package-lock.json`, put it back.
 
+## The two birds are not alike (the steward, 2026-12-27)
+
+- **Vinny is the nimble one on land**: he lands late and on his feet, and on more things than the map of heights knows (a grown-up's head, a tram, a car: `g_perch.js`).
+  **Tony is the one for the sea**: he goes in clean from a stoop, ducks under and fishes. A new skill goes to the bird it belongs to, not to both.
+- **Tony has Vinny's back, to a fault**: whoever shoos Vinny hears from Tony. It is all bark: nobody is touched, and never a child.
+- **Both flirt with grown-ups on the beach**, mildly; the joke is on the bird, and never with a child.
+- **A remark that would repeat is left unsaid.** Crashes are counted (`EV.hits`); the lines know the count.
+- **Signs and speech cards are lettered by their year** (`a2_letters.js`, `g_frame.js`; dates in `HISTORY.md`, "Lettering"). A new face needs its year there. The
+  birds' own cards stay 1980s, except when one of them puts on the old posh voice.
+
 ## What the steward's pictures of 2026-12-23 taught
 
 - What is drawn is what is stood on: a building pulled down takes its walls out of the birds' ground too, and a roof is felt where it is seen.

@@ -26,6 +26,38 @@ Done so far:
   own way of talking, and take the year's card with his feather on it. `SWELLS` is the set of such lines. Words with an r after a vowel in a name ("Newport",
   "Newark") were not understood in that voice, and were changed.
 - **Typefaces** (`ac-fonts/`, each with its licence; listed in `build.py` `FACES`): the page loads them by name; a test server needs `ac-fonts` beside the page.
+- **Signs lettered by year** (`a2_letters.js`): `FACE` is the table of faces, `FACE_BY` says which a year may use (1927 no deco, no neon script; 1929 deco and the
+  geometric sans arrive; 1932 the same with inline and streamline faces; 1987 the phototype years; 2027 plain vinyl and LED faces). `signFace(text, o)` picks one for
+  a sign from its words, so the same shop keeps its face; `signPaint` draws it. `signTex` (`a_head.js`) and the shop-sign atlas (`c_build.js`) both go through it.
+  Dates and sources: `HISTORY.md`, "Lettering". The stand-in faces are all free ones; the choice of stand-in is ours and is called so there.
+- **Signs sharper from close** (`NEARS`, `nearSignsBuild`, `nearSignsTick`, same file): the six shop signs nearest the bird are painted again three times as fine on
+  their own small canvases and laid over the atlas ones; further off the atlas serves. Six at most, one repaint a frame at most.
+- **Tony has Vin's back, to a fault** (`g_perch.js`: `tonyBacks`, `tonyBuzz`, `buzzStep`; lines `EVT.backup`). Whoever waves Vinny off, chases him or is bumped by
+  him (never a child) may hear from Tony: he flies a ring round their head (4.6 s) and says his piece, and Vinny tells him what really happened. At most once in
+  20 s. `backup` is a loud event, so it is said at once. While it lasts and Vinny is down, the lens takes in both birds (`perchTick` → `W.camFocus`, which now may
+  carry its own distance and pitch as 4th and 5th numbers).
+- **Both flirt on the beach** (`FLIRT` in `g_birds_lines.js`, picked in `chatterTick`): on foot on the sand beside a grown-up, never a child, never twice within
+  a few minutes; the joke is always on the bird.
+- **Crash remarks that know the count** (`g_events.js`: `EV.hits`, the last 90 s of hard knocks; `EVT.streak` from the third, `EVT.numb` from the seventh, and then
+  only every third is remarked on). His question, "is an internal background transcript running?": yes. `FRESH` (`g_fresh.js`) remembers every line heard, up to
+  2,600, between visits too, and a line never heard comes first; `BT.log` keeps the birds' last 120 lines and `EV.log` the last 60 events. The repeats came from
+  small pools (4 to 8 exchanges to a kind of crash) and from nothing counting crashes. Now a loud line already heard in the last 24 s is not said again: silence.
+- **Vinny lands on more things** (`g_perch.js`, handed over from `birdStep` in `f_birds.js` when he is coming down to land): a grown-up's head (`perchTop('head')`,
+  within 16 of it), a tram roof, a car roof (he reaches a wing's length down for a moving roof, and his feet are drawn onto the cabin). He rides where it goes
+  (`perchHold`). Each nature takes a bird on the head its own way (`PERCH_ACT`): some let him stay, three throw him off after a moment (`perchOff`: a flutter and
+  down again nearby), and then Tony is at them. On a perch the lens is the old one, over the hats (`camTick`: `low` is off while `B.perch`). Vinny also brakes late
+  and lands on his feet from falls that put Tony on his face (`slapGround`; `EVT.stick`). Tony cannot perch on any of these.
+- **Tony in the sea** (`tonyPlunge`, `tonyDuck`, `duckY`, `duckDone`): from a stoop with Dive held he goes in clean and under; afloat, Dive ducks him under; more
+  often than not he comes up with a fish (a snack; `H.fish` counts them), never empty twice running. He paddles nearly twice as fast as Vinny. While he is under,
+  the lens stays up on the place he went in (`camTick`, `ty`). Without Dive held a bird still skims the swells as before.
+- **A fault that came and went**: three times in about eight test runs some of the birds' parts had positions that were not numbers. Not caught in the act. The
+  likeliest way in was a bird told to look at a person who had gone (`birdsPlay` → `B.look` → `birdTurn`); both now refuse a position that is not a number, and
+  `perchTop`/`buzzStep` check theirs. Twelve runs since without it. The test harness lists such parts as `broken`; watch that line.
+- Tried in the browser (scratch scripts, not in the repo): head (natures that keep him and that throw him off), tram and car roofs in 1987, plunge and duck in
+  1927, nine crashes in a row, flirting on the 1987 beach. 338 new takes of the birds recorded (3,518 in all).
+
+Still open in this round: interiors (pictures of how they are now were taken; nothing built), more near detail than signs, people's activities, the pictures of
+the signs in all five years after the last corrections, and Tony's range (he has not picked).
 
 ## 2026-12-27, twenty-third round: Tony's singing made clear
 

@@ -1096,6 +1096,54 @@ Kamehameha March) and private collectors (Chattanooga Stomp, Margie), all throug
 Charleston (July 1925) rests on one collectors' listing; its recording date (2 April 1925) is in the Discography of
 American Historical Recordings.
 
+## Lettering: what each year's signs and speech are lettered in (dates looked up; the choice of stand-ins is the game's)
+
+Added 2026-12-27 at the steward's wish ("font variety and historical accuracy ... the speech dialogue boxes for the people
+should match their historical era graphic design"). The game cannot ship the metal and photo faces of the day, so each
+kind of lettering is stood in for by a free face (`ac-fonts/`, each with its licence beside it; `a2_letters.js` says which
+year wears which). What is dated below was looked up; what a boardwalk shop actually wore in a given year is the game's guess.
+
+- **1927.** A sign painter's letters, as a trade manual of 1922 lists them: romans in several cuts, the plain block letter
+  it calls "Gothic or Egyptian", full block, italic and script, shaded and outlined ("The easiest letters to shade are the
+  Gothic or so-called Egyptian, and the block letter") [KEL]. So: a modern roman (Bodoni Moda), a fat face (Abril Fatface),
+  a block slab (Alfa Slab One), cut capitals (Cinzel), an old-style of 1911 (Goudy Bookletter 1911, after Kennerley [KEN]),
+  a condensed gothic (League Gothic, after Alternate Gothic of 1903 [ALT]), wood type of the show bill (Rye) and an italic.
+  A board seen close has the painter's shade under its letters and a second line inside its border.
+  **No deco theatre face yet**: Broadway was designed in 1927 and published in 1928 [BWY]. The big lit signs of that summer
+  are **bulbs on block letters**, not tubes: the boardwalk's "electric spectaculars" were incandescent, one on a pier with
+  over 27,000 bulbs [MAX]; only about 750 neon signs were made in New York City in all of 1927 [NEO].
+- **1929.** The same, with the deco face (Limelight, standing for Broadway [BWY]) and the first geometric sans (Josefin
+  Sans, standing for the faces of 1927 that reached American magazines in 1929 [FUT, KAB]).
+- **1932.** Those, more of the geometric sans (Jost), and letters of several lines (Monoton, standing for a face cut about
+  1930 [PRI]) on what is lit.
+- **1987.** Plastic boxes lit from behind had long been "the dominant sign material", and neon had had "a renaissance,
+  beginning in the 1970s" [NPS]. The vinyl cutter of about 1983 came with one face, Helvetica Medium, and early vinyl signs
+  commonly wore it or Times Roman [VIN]: so the device's own Helvetica and Times, a heavy condensed sans (Anton, standing
+  for a face of 1965 [IMP]), rounded rub-down letters (Fredoka, standing for one of 1970 [FRK]), brush scripts of the
+  thirties and forties still hanging (Yellowtail, Mr Dafoe [KAU]) and deco come back (Righteous). Leaning "speed" letters
+  (Racing Sans One) are **a guess**: no record was found for them.
+- **Winter 2027.** Channel letters and lit cabinets, by now on LEDs [LED]: Helvetica, the condensed gothic, the heavy sans.
+- **The speech cards** (`g_frame.js`): 1927 a silent picture's title card (cream old-style on black, a fine border); 1929
+  a deco card with stepped corners; 1932 a streamlined one with speed lines; 1987 a bright card with a hard shadow, as
+  the decade's packaging had it; 2027 a phone message. Tony and Vinny keep an eighties neon card in every year, except
+  for a line said in a put-on swell's voice in the old years, which wears that year's card. The cards are the game's own
+  drawings in the manner of each time, not copies of any one.
+
+Sources: [KEL] A. A. Kelly, *The Expert Sign Painter* (1922), archive.org/details/expertsignpainte01kell. [KEN]
+en.wikipedia.org/wiki/Kennerley_Old_Style. [ALT] en.wikipedia.org/wiki/Alternate_Gothic. [BWY]
+en.wikipedia.org/wiki/Broadway_(typeface). [FUT] printmag.com/post/futura-turns-ninety. [KAB]
+en.wikipedia.org/wiki/Kabel_(typeface). [PRI] luc.devroye.org/fonts-24807.html. [MAX] Duke University Libraries, the R. C.
+Maxwell collection essay, exhibits.library.duke.edu/exhibits/show/maxwell/essay. [NEO] americanheritage.com/neon. [NPS]
+National Park Service, Preservation Brief 25, *The Preservation of Historic Signs*. [VIN] largeformatreview.com/?p=30170.
+[IMP] en.wikipedia.org/wiki/Impact_(typeface). [FRK] luc.devroye.org/fonts-24884.html. [KAU]
+en.wikipedia.org/wiki/Kaufmann_(typeface), en.wikipedia.org/wiki/Brush_Script. [LED] en.wikipedia.org/wiki/Neon_sign,
+en.wikipedia.org/wiki/Channel_letter.
+
+The faces in `ac-fonts/` (all under the SIL Open Font License 1.1, except Yellowtail under the Apache License 2.0; each
+licence is in the folder): Abril Fatface, Alfa Slab One, Cinzel, Goudy Bookletter 1911, Josefin Sans, Jost, League Gothic,
+Limelight, Mr Dafoe, Racing Sans One, Righteous, Rye, Yellowtail. Fredoka, Bodoni Moda, Anton and Monoton were in the
+page already.
+
 ## What was left out, for now
 
 - **The workers of 1927:** the Black hotel staff and the men who pushed the rolling chairs [PHE, INQ11].

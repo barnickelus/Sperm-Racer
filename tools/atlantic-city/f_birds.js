@@ -93,6 +93,8 @@
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       const was=r.y-HOVER_H, g=groundFor(nx,nz,was), feet=ny-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
+      // (Vinny, coming in to land, can set down on what the map of heights does not know: a head, a tram, a car. g_perch.js)
+      if(!B.gull && B.landing && feet<was){ const P=perchUnder(B, nx, nz, was, feet); if(P){ perchLand(B, P); return; } }
       // (skimming the sea: he lifts over a swell that stands up in front of him, and a crest that catches him wets him)
       if(g<=0 && feet<60 && !B.landing && !I.dive){ const wv=surfY(nx,nz); if(feet<wv+5){ ny=wv+5+HOVER_H; B.vy=Math.max(B.vy,wv>10 ? 26 : 0); if(wv>14 && (!B.sprayT || W.t-B.sprayT>1.2)){ B.sprayT=W.t; if(B===me()) birdEvent('spray',{delay:0.6}); burst(nx,wv+2,nz,0xeaf6ff,12,36,0.5,4); if(B===me()) sfxSplash(); } } }
       if(feet<g && B.noLandT>0 && g-was<=16){ r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,40); }
@@ -116,18 +118,21 @@
       r.spd=clamp(B.v*0.72,20,175)*(I.dive?1.15:1);
     } else {
       B.groundT+=dt; B.airT=0; r._bank*=Math.max(0,1-6*dt); r.glide=0; r.stoop=0; r.air=false; r._flyOwn=false;
+      // (on a head or a roof that moves: he goes where it goes, and looks about; a beat of the wings and he is off it)
+      if(B.perch){ if(!perchHold(B, dt)){ B.mode='air'; B.vy=14; B.v=50; B.airT=0.4; flap(B,0.87); return; } if(I.flapPress || I.landPress){ B.perch=null; B.noPerchT=W.t+1.5; takeOff(B); return; } if(B.perch.k==='head') r.head=wrapA(r.head+walkInput(B, I, dt)[0]*2.1*dt); return; }
       const water=B.mode==='water', W2=walkInput(B, I, dt), tn=W2[0], wk=W2[1], fw=clamp(Math.abs(B.v)/FLT.WALK,0,1);
-      r.head=wrapA(r.head+tn*(water ? 1.2 : 2.1-0.6*fw)*dt);   // (he turns briskly on the spot, more steadily on the move)
-      const tv=wk>0.05 ? (water?FLT.PADDLE:FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
+      r.head=wrapA(r.head+tn*(water ? (B.gull ? 2 : 1.2) : 2.1-0.6*fw)*dt);   // (on the water Tony is at home: g_perch.js)   // (he turns briskly on the spot, more steadily on the move)
+      const tv=B.duck ? 0 : wk>0.05 ? (water ? FLT.PADDLE*(B.gull ? 1.8 : 1) : FLT.WALK)*wk : wk<-0.05 ? -WALK_BACK*Math.min(1,-wk) : 0;
       B.v+=(tv-B.v)*Math.min(1,(Math.abs(tv)>Math.abs(B.v) ? 6 : 10)*dt);   // (he gets going in a moment, and stops a little quicker)
-      if(I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6)){ takeOff(B); if(water && !B.gull && B===me()) say(B, birdOne(B,'wet'), 2.4); return; }
+      if(water && I.dive) tonyDuck(B);   // (Dive, on the water: he goes under for a fish)
+      if(!B.duck && (I.flapPress || I.landPress || (water && !B.gull && B.groundT>0.6))){ takeOff(B); if(water && !B.gull && B===me()) say(B, birdOne(B,'wet'), 2.4); return; }
       if(Math.abs(B.v)>0.5){ const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, g2=groundFor(nx,nz,B.g), k2=kindFor(nx,nz,B.g);
         if(g2>B.g+7){ if(!(IN.room ? inSlide(B, dt) : walkSlide(B, dt) || inSlide(B, dt))) B.v=0; }   // a step too high: he slides along it where he can (a kerb, a bench, a wall), or stops at it
         else if(g2<B.g-WALK_HOP && !(water && k2==='sea')){ r.x=nx; r.z=nz; B.mode='air'; B.vy=0; B.v=Math.max(Math.abs(B.v),60); flap(B,0.87); B.fall=0; return; }   // off a real edge: he spreads his wings
         else { if(B.g-g2>2) B.fall=(B.fall||0)+(B.g-g2);                    // (a step or a kerb down: he hops down it, still on his feet)
           r.x=nx; r.z=nz; B.g=g2; B.gk=k2; if(k2==='sea' && B.mode!=='water'){ B.mode='water'; splash(B); } else if(k2!=='sea' && water) B.mode='ground'; } }
       if(B.fall>0){ B.fv=(B.fv||0)+420*dt; B.fall=Math.max(0, B.fall-B.fv*dt); if(!B.fall) B.fv=0; }
-      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
+      B.bob+=dt*1.7; { const wv=B.mode==='water' ? surfY(r.x,r.z) : 0; r.y=B.g+HOVER_H+(B.mode==='water'?-5.2+Math.sin(B.bob)*0.9+wv:0)+(B.fall||0)+(B.duck ? duckY(B, dt) : 0); r.surfY=B.g+wv; }   // (he rides up and down on the swells: g_surf.js)
       r.spd=Math.abs(B.v)*(water?0.6:1); r.vy=0;
     }
     r.vy=B.mode==='air'?B.vy:0;
@@ -156,6 +161,7 @@
   const _ci={turn:0,pitch:0,flapHeld:false,flapPress:false,dive:false,landPress:false,slow:false};
   function companion(B, L, dt){
     if(B.slap) return slapStep(B, null, dt);
+    if(B.ai.buzz && buzzStep(B, dt)) return;   // (Tony round somebody's head, on Vinny's account: g_perch.js)
     const r=B.r, A=B.ai, I=_ci; I.turn=0; I.pitch=0; I.flapHeld=false; I.flapPress=false; I.dive=false; I.landPress=false; I.slow=false;
     const lr=L.r, dx0=lr.x-r.x, dz0=lr.z-r.z, dist=Math.hypot(dx0,dz0);
     if(L.mode==='air' && !L.slap && A.hop) A.hop=null;
@@ -246,19 +252,20 @@
     // (ON THE GROUND the lens is level with the middle of the people, and further back with a longer lens, so that they are seen from
     //  the front as they are built. It used to look down from over their hats through a wide lens: all shoulders and no legs; from the
     //  boards it would be all legs. The steward, 2026-12-23. On the run it rises a little, to show the way; dragging still goes anywhere)
-    const low=!air && !IN.room && !C.mode, run=low ? clamp((Math.abs(B.v)-8)/40,0,1) : 0;
+    const low=!air && !IN.room && !C.mode && !B.perch, run=low ? clamp((Math.abs(B.v)-8)/40,0,1) : 0;
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(baseD, 150*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, 0.12, fk);   // (in a narrow stair, the lens looks down the well)
+    const BD=lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
     const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yawT=(cy==null ? r.head+Math.PI : cy)+C.dyaw;   // (on a spiral stair, the lens stands out in the open well)
     if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air ? 2.6 : cy!=null ? 4 : 3)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
     C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
-    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(r.y-C.ly)*k; C.lz+=(r.z-C.lz)*k;
-    if(snap){ C.lx=r.x; C.ly=r.y; C.lz=r.z; }
+    const ty=B.duck ? Math.max(r.y, (r.surfY||0)+2) : r.y;   // (Tony under the sea: the lens stays up, on the place he went in. g_perch.js)
+    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(ty-C.ly)*k; C.lz+=(r.z-C.lz)*k;
+    if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
     let D=C.dist, cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
